@@ -46,7 +46,7 @@ defK('s7', {
     const s = this.st;
     if (m.mode === 'rigid') return ['Rigid: a sharp, tall peak. The engine would have to rush through 4,000 rpm.', 1];
     if (m.mode === 'cage') return 'Soft cage: the peak moved down and out of the way, but it is still tall.';
-    if (s.cl < .075) return ['The film is now so stiff the bearing can not move, so it can not absorb anything. You have rebuilt the rigid mount.', 1];
+    if (s.cl < .075) return ['The film is now so stiff the bearing cannot move, so it cannot absorb anything. You have rebuilt the rigid mount.', 1];
     if (s.cl >= .085 && s.cl <= .13) return `Sweet spot. The film is working: peak cut by ${fmt(25 / m.pk.X)} times.`;
     return `A loose film barely squeezes: peak ${m.pk.X.toFixed(1)} × e. Tighten the clearance.`;
   },
@@ -97,7 +97,7 @@ defK('s8', {
   bindExtra() { this.paintGame(); },
   calc() { const s = this.st, P = PHYS.PHASES[s.phase], n = clamp(S.speedV, .25, 1.1); const o = PHYS.oil({ n, fuel: P.fuel, Tf: s.Tf, air: s.air, clog: s.clog / 100 }); return { o, n, P }; },
   vals() { const s = this.st; return { Tf: s.Tf + ' C', clog: s.clog + '%' }; },
-  scope(m) { const o = m.o; return { key: 's8', title: 'The oil system, live', views: [{ id: 'o', label: 'Schematic', html: oilSVG(o, this.st, this.game) }], readouts: [{ l: 'Oil hot (sumps out)', v: fmt(o.Tscav), u: 'C', hot: o.Tscav > 160, w: 'over temp' }, { l: 'Oil cold (to bearings)', v: fmt(o.Tcold), u: 'C' }, { l: 'Fuel out', v: fmt(o.fuelOut), u: 'C', hot: o.fuelOut > 130 || o.fuelOut < 0, w: o.fuelOut < 0 ? 'icing' : 'too hot' }, { l: 'Filter ΔP', v: o.dP.toFixed(2), u: 'bar', hot: o.dP >= 1.4, w: o.dP >= 2 ? 'bypass open' : 'impending bypass' }] }; },
+  scope(m) { const o = m.o; return { key: 's8', title: 'The oil system, live', views: [{ id: 'o', label: 'Schematic', html: oilSVG(o, this.st, this.game) }], readouts: [{ l: 'Oil hot (sumps out)', v: fmt(o.Tscav), u: 'C', hot: o.Tscav > 160, w: 'over temp' }, { l: 'Oil cold (to bearings) · idealised cooler', v: fmt(o.Tcold), u: 'C' }, { l: 'Fuel out', v: fmt(o.fuelOut), u: 'C', hot: o.fuelOut > 130 || o.fuelOut < 0, w: o.fuelOut < 0 ? 'icing' : 'too hot' }, { l: 'Filter ΔP', v: o.dP.toFixed(2), u: 'bar', hot: o.dP >= 1.4, w: o.dP >= 2 ? 'bypass open' : 'impending bypass' }] }; },
   fb(m) {
     const o = m.o, w = [];
     if (o.Tscav > 160) w.push('Oil over temperature: it cokes into varnish.'); if (o.fuelOut > 130) w.push('Fuel too hot: it lacquers the nozzles.'); if (o.fuelOut < 0) w.push('Ice can survive: filter icing risk.'); if (o.dP >= 2) w.push('Bypass open: unfiltered oil.'); else if (o.dP >= 1.4) w.push('Impending bypass.');

@@ -30,7 +30,7 @@ const sig = (v, n) => { if (!isFinite(v)) return '∞'; if (v === 0) return '0';
 const sci = v => { if (!isFinite(v)) return '∞'; const e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e); return m.toFixed(1) + ' × 10' + supd(e); };
 const supd = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || (c === '-' ? '⁻' : c)).join('');
 function friendlyTime(sec) {
-  if (!isFinite(sec) || sec > 3.15e7 * 1e4) return 'practically forever';
+  if (!isFinite(sec) || sec > 3.15e7 * 1e4) return '> 10,000 years';
   if (sec < 90) return fmt(sec, 0) + ' seconds';
   if (sec < 5400) return fmt(sec / 60, sec < 600 ? 1 : 0) + ' minutes';
   if (sec < 86400 * 2) return fmt(sec / 3600, 1) + ' hours';
@@ -119,28 +119,41 @@ const eq = s => `<div class="eqb"><span class="eq">${eqParse(s)}</span></div>`;
 /* ---------- layout ---------- */
 const LAY = { W: 800, H: 600, cls: 'pane', safe: { x: 0, y: 0, w: 800, h: 600 }, sheetH: 420 };
 const app = () => $('#app');
+function scopeStep() { const k = S.concept && K[S.concept]; return S.view === 'lesson' && !S.sheet && (S.step === 4 || (S.step === 1 && !!(k && k.feelScope))); }
 function computeLayout() {
   const a = app(); const W = a.clientWidth || W_.innerWidth || 800, H = a.clientHeight || W_.innerHeight || 600;
   LAY.W = W; LAY.H = H;
-  let cls = W < 600 ? 'phone' : W < 1100 ? 'pane' : 'wide'; if (W >= 600 && H < 420) cls = 'pane';
-  LAY.cls = cls; LAY.short = H < 520; LAY.narrow = cls === 'pane' && W < 760; LAY.land = cls === 'pane' && W >= 860 && W / H >= 1.25; a.classList.toggle('land', LAY.land);
+  const lp = W >= 600 && H < 480 && W / H > 1.4;
+  let cls = W < 600 || lp ? 'phone' : W < 1100 ? 'pane' : 'wide';
+  LAY.cls = cls; LAY.lp = lp; LAY.short = H < 520; LAY.narrow = cls === 'pane' && W < 760; LAY.land = cls === 'pane' && W >= 860 && W / H >= 1.25; a.classList.toggle('land', LAY.land); a.classList.toggle('lph', lp);
   ['phone', 'pane', 'wide'].forEach(c => a.classList.toggle(c, cls === c));
-  a.classList.toggle('short', LAY.short); a.classList.toggle('narrow', LAY.narrow);
-  const det = S.view === 'intro' ? 0 : S.detent === 'peek' ? 132 : S.detent === 'full' ? Math.round(H * .92) : Math.round(H * .52);
+  a.classList.toggle('short', LAY.short); a.classList.toggle('narrow', LAY.narrow); a.classList.toggle('lesson', S.view === 'lesson');
+  const ss = scopeStep(); LAY.dock = ss && ((cls === 'wide' && W < 1480) || LAY.land); LAY.band = ss && cls === 'pane' && !LAY.land;
+  a.classList.toggle('dock', LAY.dock); a.classList.toggle('band', LAY.band);
+  const half = S.view === 'lesson' ? (ss ? .515 : .46) : .52;
+  const det = S.view === 'intro' ? 0 : S.detent === 'peek' ? 132 : S.detent === 'full' ? Math.round(H * .92) : Math.round(H * half);
   LAY.sheetH = det; a.style.setProperty('--sheetH', det + 'px');
   placeScope();
   a.classList.toggle('tight', cls !== 'phone' && W < 1480); a.classList.toggle('tighter', cls !== 'phone' && W < 1000);
+  if (LAY.dock) { const sb = scopeEl().getBoundingClientRect().bottom || 400; a.style.setProperty('--dockT', Math.round(sb + 10) + 'px'); }
   computeSafe();
   if (typeof Lever !== 'undefined') { Lever.draw(); Lever.drawBands(); }
+  if (scopeEl().classList.contains('on') && typeof Scope !== 'undefined') Scope.redraw();
 }
 function bestSafe(a, b) {
   if (!(b.h > 100 && b.w > 100)) return a; const P = (typeof POSE2 !== 'undefined' && S.concept && POSE2[C[S.concept].pose]) || [0, 0, 0, 3, 3];
   const sc = r => Math.min(r.w / P[3], r.h / P[4]); return sc(b) > sc(a) * 1.08 ? b : a;
 }
 function computeSafe() {
-  const W = LAY.W, H = LAY.H, c = LAY.cls, sc = S.view === 'lesson' && S.step === 4 && !S.sheet;
+  const W = LAY.W, H = LAY.H, c = LAY.cls, sc = scopeStep();
   let s;
-  if (c === 'wide') {
+  if (LAY.dock) {
+    const rx = c === 'wide' ? 104 : 96, x = c === 'wide' ? 24 : 16, y0 = c === 'wide' ? 72 : 64, bot = H - 16 - 92 - 12;
+    const hd = $('#cardhd'), hb = hd ? hd.getBoundingClientRect().bottom + 8 : y0; const right = W - rx - 400 - 24;
+    s = { x, y: bot - hb >= 420 ? hb : y0, w: right - x, h: 0 }; s.h = bot - s.y;
+  } else if (LAY.band) {
+    const r = $('#cap').getBoundingClientRect(); s = { x: 16, y: 60, w: W - 96 - 16, h: Math.max(120, (r.top || H * .5) - 8 - 60) };
+  } else if (c === 'wide') {
     const left = S.sheet || S.view === 'intro' ? 24 : 448, right = S.sheet ? W - Math.min(560, W * .46) - 16 : sc ? W - 104 - 456 : W - 104;
     s = { x: left, y: 72, w: Math.max(160, right - left), h: H - 72 - 92 - 32 - 8 };
     if (sc) { const sb = scopeEl().getBoundingClientRect().bottom || 0; s = bestSafe(s, { x: left, y: sb + 8, w: W - 104 - left, h: H - 92 - 32 - 8 - sb - 8 }); }
@@ -148,12 +161,12 @@ function computeSafe() {
   } else if (c === 'pane') {
     const cap = $('#cap'); let top = H - 92 - 26 - 230; if (cap && S.view !== 'intro') { const r = cap.getBoundingClientRect(); if (r.height) top = r.top; }
     if (S.sheet) top = H * .38; if (S.view === 'intro') top = H - 140;
-    const right = sc ? W - 96 - Math.min(W * .46, 460) - 12 : W - 100;
-    s = { x: 16, y: 60, w: Math.max(160, right - 16), h: Math.max(120, top - 60 - 8) };
-    if (sc) { const sb = scopeEl().getBoundingClientRect().bottom || 0; s = bestSafe(s, { x: 16, y: sb + 8, w: W - 100 - 16, h: top - 8 - sb - 8 }); }
-    if (LAY.land && !S.sheet && S.view !== 'intro' && cap) { const r = cap.getBoundingClientRect(), y0 = sc ? (scopeEl().getBoundingClientRect().bottom || 60) + 8 : 60; s = bestSafe(s, { x: r.right + 12, y: y0, w: W - 100 - r.right - 12, h: H - 92 - 26 - y0 }); }
+    s = { x: 16, y: 60, w: W - 100 - 16, h: Math.max(120, top - 60 - 8) };
+    if (LAY.land && !S.sheet && S.view !== 'intro' && cap) { const r = cap.getBoundingClientRect(); s = bestSafe(s, { x: r.right + 12, y: 60, w: W - 100 - r.right - 12, h: H - 92 - 26 - 60 }); }
+  } else if (LAY.lp) {
+    s = S.view === 'intro' ? { x: 8, y: 48, w: W - 16, h: H - 48 - 120 } : { x: 8, y: 52, w: Math.round(W * .45) - 16, h: H - 52 - 56 - 8 };
   } else {
-    const top = S.view === 'intro' ? 52 : 100, bottom = S.view === 'intro' ? H - 150 : H - LAY.sheetH - 56 - 4;
+    const les = S.view === 'lesson', top = S.view === 'intro' ? 52 : les ? 52 : 100, bottom = S.view === 'intro' ? H - 150 : H - LAY.sheetH - 52 - 2;
     s = { x: 8, y: top, w: W - 16, h: Math.max(110, bottom - top) };
   }
   LAY.safe = s;
@@ -163,6 +176,7 @@ function computeSafe() {
   RIG.layout && RIG.layout();
   return s;
 }
+const insetSafe = s => { const m = Math.min(24, s.w * .06, s.h * .06); return { x: s.x + m, y: s.y + m, w: s.w - 2 * m, h: s.h - 2 * m }; };
 function placeTag() { const t = $('#tag'), s = LAY.safe; if (!t) return; t.style.left = (s.x + 8) + 'px'; t.style.top = (s.y + s.h - 34) + 'px'; }
 
 /* ---------- live region ---------- */
@@ -262,9 +276,10 @@ function renderRail() {
     out += `<span class="rcap${ci === CHOF[S.concept] ? ' cur' : ''}" style="left:${(x0 + x1) / 2}px">${esc(lab)}</span>`;
     x += gap;
   });
+  let runL = 0;
   ORDER.forEach(id => {
-    const c = C[id], cur = S.concept === id, above = c.l > S.level;
-    out += `<button class="rn${learned.has(id) ? ' ok' : ''}${above ? ' dim' : ''}" type="button" data-go="${id}" style="left:${RAILX[id]}px" ${cur ? 'aria-current="step"' : ''} aria-label="${esc(c.name)}${learned.has(id) ? ', learned' : ''}"><i></i>${above ? `<span class="tg2">${c.l === 5 ? 'PhD' : 'Grad'}</span>` : ''}</button>`;
+    const c = C[id], cur = S.concept === id, above = c.l > S.level, tag = above && c.l !== runL; runL = above ? c.l : 0;
+    out += `<button class="rn${learned.has(id) ? ' ok' : ''}${above ? ' dim' : ''}" type="button" data-go="${id}" style="left:${RAILX[id]}px" ${cur ? 'aria-current="step"' : ''} aria-label="${esc(c.name)}${learned.has(id) ? ', learned' : ''}${above ? ', ' + LVN[c.l] + ' level' : ''}"><i></i>${tag ? `<span class="tg2">${['', '', '', 'Adv', 'Grad', 'PhD'][c.l]}</span>` : ''}</button>`;
   });
   if (S.concept) out += `<span class="rlab" style="left:${clamp(RAILX[S.concept], 80, w - 80)}px">${esc(C[S.concept].name)}</span>`;
   rail.innerHTML = `<svg aria-hidden="true">${lines}</svg>` + out;
@@ -287,15 +302,20 @@ function nextUp() {
 
 /* ---------- caption card ---------- */
 const CARD = { key: null };
+const SHORT = { s1: 'Centrifugal stress', s2: 'Finite elements', s3: 'Fatigue', s5: 'Blade vibration', s7: 'Bearings', s8: 'Oil system', s9: 'Gearboxes', s4: 'Creep', s11: 'Fracture', s6: 'Rotordynamics', s10: 'Containment', s12: 'Probabilistic lifing', s13: 'Mistuning' };
+const shortName = id => SHORT[id] || C[id].name;
+function stepperHTML(c) {
+  const dots = STEPS.map((st, k) => { const l = STEPLEVEL(c, k); const reached = (stepsReached[c.id] || 0) >= k && k < S.step || (stepsReached[c.id] || 0) > k, cur = k === S.step; return `<button class="st${l > S.level ? ' above' : ''}${cur ? ' cur' : ''}${reached && !cur ? ' ok' : ''}" role="tab" type="button" data-step="${k}" aria-selected="${cur}" aria-label="${st.name}${l > S.level ? ', ' + LVS[l] + ' level' : ''}" title="${st.name} · ${LVS[l]}">${reached && !cur ? ico('tick', 'tk') : '<i></i>'}</button>`; }).join('');
+  return `<div class="steps" role="tablist" aria-label="Steps">${dots}<span class="stn"><b>${STEPS[S.step].name}</b> ${S.step + 1} of 7</span></div>`;
+}
 function cardHeader() {
   if (S.view !== 'lesson') return '';
   const c = C[S.concept], i = ORDER.indexOf(S.concept), pv = ORDER[i - 1], nx = ORDER[i + 1];
-  const steps = STEPS.map((st, k) => { const l = STEPLEVEL(c, k); const reached = (stepsReached[c.id] || 0) >= k && k < S.step || (stepsReached[c.id] || 0) > k; return `<button class="st${l > S.level ? ' above' : ''}" role="tab" type="button" data-step="${k}" aria-selected="${k === S.step}" title="${LVS[l]}">${reached && k !== S.step ? ico('tick', 'tk') : `<i class="ld l${l}" aria-hidden="true"></i>`}${st.name}</button>`; }).join('');
   return `<div class="grab" id="grab" aria-hidden="true"><i></i></div>
-  <div class="cstrip"><button class="nv" type="button" data-go="${pv || ''}" ${pv ? '' : 'disabled'} aria-label="Previous concept">${ico('chevL')}</button><span class="cur">${esc(CHAPTERS[c.ch].name)} · ${i + 1} of 13</span><button class="nv" type="button" data-go="${nx || ''}" ${nx ? '' : 'disabled'} aria-label="Next concept">${ico('chev')}</button></div>
+  <div class="cstrip"><button class="nv" type="button" data-go="${pv || ''}" ${pv ? '' : 'disabled'} aria-label="Previous concept">${ico('chevL')}</button><span class="cur"><small>${esc(CHAPTERS[c.ch].name)} · ${i + 1} of 13</small><b>${esc(c.name.length <= 26 ? c.name : shortName(c.id))}</b></span><button class="nv" type="button" data-go="${nx || ''}" ${nx ? '' : 'disabled'} aria-label="Next concept">${ico('chev')}</button></div>
   <div class="eyebrow"><span>${esc(CHAPTERS[c.ch].name)} · ${i + 1} of 13</span><span class="sp"></span>${lpill(c.l)}</div>
   <h2 class="ttl" id="ttl" tabindex="-1">${esc(c.name)}</h2>
-  <div class="steps" role="tablist" aria-label="Steps">${steps}</div>`;
+  ${stepperHTML(c)}`;
 }
 function homeHTML() {
   const nu = nextUp();
@@ -314,12 +334,12 @@ function homeFoot() {
   const nu = nextUp(); const id = nu ? (S.lastC && !learned.has(S.lastC) ? S.lastC : nu.id) : 's1';
   return `<div class="ftrow"><button class="btn-p" type="button" data-go="${id}">${S.lastC && !learned.has(S.lastC) ? 'Continue' : learned.size ? 'Continue' : 'Start'}${ico('chev')}</button><button class="btn-o" type="button" id="routeBtn2">${ico('route')}Route</button></div>`;
 }
-function primaryLabel() { const s = S.step; if (s < 6) return STEPS[s].btn; return learned.has(S.concept) ? 'Next concept' : 'Mark as learned'; }
+function primaryLabel() { const s = S.step; if (s < 6) return STEPS[s].btn; if (!learned.has(S.concept)) return 'Mark as learned'; const nx = ORDER[ORDER.indexOf(S.concept) + 1]; return nx ? 'Next: ' + shortName(nx) : 'Back to the route'; }
 function cardFoot() {
   const c = C[S.concept], i = ORDER.indexOf(S.concept), pv = ORDER[i - 1], nx = ORDER[i + 1], L = learned.has(c.id);
-  const earned = quizPassed(c.id) && !L;
+  const mk = S.step === 6 && L ? `<button class="mk" type="button" id="mkBtn" aria-pressed="true" title="Tap to unmark">${ico('tick')}Learned</button>` : '';
   return `<div class="ftrow"><button class="btn-p${S.step === 6 && L ? ' done' : ''}" type="button" id="primary">${esc(primaryLabel())}${ico('chev')}</button></div>
-  <div class="ftsub"><button class="nv" type="button" data-go="${pv || ''}" ${pv ? '' : 'disabled'}>${ico('chevL')}<span>${pv ? esc(C[pv].name.split(':')[0].split(' and ')[0]) : 'Start'}</span></button><button class="mk" type="button" id="mkBtn" aria-pressed="${L}">${ico('tick')}${L ? 'Learned' : earned ? 'Mark learned' : 'Mark learned'}</button><button class="nv" type="button" data-go="${nx || ''}" ${nx ? '' : 'disabled'}><span>${nx ? esc(C[nx].name.split(':')[0].split(' and ')[0]) : 'End'}</span>${ico('chev')}</button></div>`;
+  <div class="ftsub${mk ? ' w3' : ''}"><button class="nv" type="button" ${pv ? `data-go="${pv}"` : 'data-sheet="route"'} aria-label="${pv ? 'Previous: ' + esc(C[pv].name) : 'Open the route'}">${ico('chevL')}<span>${pv ? esc(shortName(pv)) : 'Route'}</span></button>${mk}<button class="nv nx" type="button" ${nx ? `data-go="${nx}"` : 'data-sheet="route"'} aria-label="${nx ? 'Next: ' + esc(C[nx].name) : 'Open the route'}"><span>${nx ? esc(shortName(nx)) : 'Route'}</span>${ico('chev')}</button></div>`;
 }
 function renderCard(force) {
   const key = S.view + ':' + S.concept + ':' + S.level + ':' + learned.has(S.concept);
@@ -327,15 +347,15 @@ function renderCard(force) {
   if (force || key !== CARD.key) {
     CARD.key = key;
     { const sc = scopeEl(); if (sc && cap.contains(sc)) app().insertBefore(sc, $('#lever')); }
-    if (S.view === 'lesson') cap.innerHTML = `<div class="cardhd" id="cardhd">${cardHeader()}</div><div class="cardbody" id="cbody"><div class="cb-in" id="cbin"></div></div><div class="cardft" id="cardft">${cardFoot()}</div>`;
-    else cap.innerHTML = `<div class="cardhd" id="cardhd"><div class="grab" id="grab" aria-hidden="true"><i></i></div></div><div class="cardbody" id="cbody"><div class="cb-in" id="cbin">${homeHTML()}</div></div><div class="cardft" id="cardft">${homeFoot()}</div>`;
+    if (S.view === 'lesson') cap.innerHTML = `<div class="cardhd" id="cardhd">${cardHeader()}</div><div class="cardlo" id="cardlo"><div class="cardbody" id="cbody"><div class="cb-in" id="cbin"></div></div><div class="cardft" id="cardft">${cardFoot()}</div></div>`;
+    else cap.innerHTML = `<div class="cardhd" id="cardhd"><div class="grab" id="grab" aria-hidden="true"><i></i></div></div><div class="cardlo" id="cardlo"><div class="cardbody" id="cbody"><div class="cb-in" id="cbin">${homeHTML()}</div></div><div class="cardft" id="cardft">${homeFoot()}</div></div>`;
     bindGrab();
   }
   if (S.view === 'lesson') { renderBody(); centerStep(); }
 }
 function renderHeadSteps() { const h = $('#cardhd'); if (!h || S.view !== 'lesson') return; h.innerHTML = cardHeader(); bindGrab(); centerStep(); }
-function centerStep() { const cur = $('#cardhd .st[aria-selected=true]'), s = $('#cardhd .steps'); if (cur && s) s.scrollLeft = cur.offsetLeft - s.offsetLeft - s.clientWidth / 2 + cur.clientWidth / 2; }
-function renderFoot() { const f = $('#cardft'); if (f && S.view === 'lesson') f.innerHTML = cardFoot(); }
+function centerStep() {}
+function renderFoot() { const f = $('#cardft'); if (f && S.view === 'lesson') { f.classList.remove('nz'); f.innerHTML = cardFoot(); } }
 function foldHTML(l, key) { return `<div class="folded"><p>This part is at ${LVN[l]} level, above your filter.</p><button class="btn-o" type="button" data-unfold="${key}">Show the ${LVS[l]} view</button></div>`; }
 function buildsOn(c) {
   const tl = treeLearned();
@@ -348,9 +368,11 @@ function buildsOn(c) {
   h += `<div class="bo"><a href="../../knowledge-tree/index.html#concept-${c.id}">${ico('tree')}Open in the knowledge tree</a></div>`;
   return h;
 }
+const PREDOPEN = {}, PREDQ = {};
 function predHTML(key, q, opts, ans, label) {
-  const ch = PRED[key];
-  return `<div class="pred" data-pred="${key}"><p class="ql">${esc(label || 'What do you think?')}</p><p class="q">${q}</p><div class="opts">${opts.map((o, i) => `<button class="opt" type="button" data-p="${i}" aria-pressed="${ch === i}">${o}</button>`).join('')}</div><div class="pv" id="pv-${key}">${ch != null ? predVerdict(key) : ''}</div></div>`;
+  PREDQ[key] = [q, opts, ans, label]; const ch = PRED[key], col = ch != null && !/:hook$/.test(key) && !PREDOPEN[key];
+  const mark = i => ch === i && ans != null && !/:hook$/.test(key) ? (i === ans ? ' right' : ' wrong') : '';
+  return `<div class="pred${col ? ' col' : ''}" data-pred="${key}"><button class="pc" type="button" aria-expanded="false">${ch != null ? `<span>You said: <b>${opts[ch]}</b>. ${K[S.concept] && K[S.concept].done[key] ? 'See how it came out' : 'Now test it'}</span>` : ''}${ico('chev')}</button><p class="ql">${esc(label || 'What do you think?')}</p><p class="q">${q}</p><div class="opts">${opts.map((o, i) => `<button class="opt${mark(i)}" type="button" data-p="${i}" aria-pressed="${ch === i}">${o}</button>`).join('')}</div><div class="pv" id="pv-${key}">${ch != null ? predVerdict(key) : ''}</div></div>`;
 }
 const PREDV = {};
 function predVerdict(key) { return PREDV[key] ? PREDV[key](PRED[key]) : ''; }
@@ -382,15 +404,17 @@ function renderBody(dir) {
   if (dir && !S.rm) { body.classList.add('out'); setTimeout(swap, 130); } else swap();
   $('#cbody') && ($('#cbody').scrollTop = 0);
 }
-function bindBody(root) {
-  $$('.pred', root).forEach(p => $$('.opt', p).forEach(b => b.addEventListener('click', () => {
-    const key = p.getAttribute('data-pred'), i = +b.getAttribute('data-p'); PRED[key] = i;
-    $$('.opt', p).forEach(x => x.setAttribute('aria-pressed', x === b));
-    $('#pv-' + CSS.escape(key), p).innerHTML = predVerdict(key);
+function bindBody(root) { $$('.pred', root).forEach(bindPred); }
+function bindPred(p) {
+  const key = p.getAttribute('data-pred');
+  $('.pc', p).addEventListener('click', () => { PREDOPEN[key] = 1; p.classList.remove('col'); placeScope(); });
+  $$('.opt', p).forEach(b => b.addEventListener('click', () => {
+    const i = +b.getAttribute('data-p'); PRED[key] = i; PREDOPEN[key] = 0;
     const k = K[S.concept]; if (k && k.onPredict) k.onPredict(key, i);
-  })));
+    const Q = PREDQ[key], n = D_.createElement('div'); n.innerHTML = predHTML(key, Q[0], Q[1], Q[2], Q[3]); const np = n.firstChild; np.classList.remove('col'); p.replaceWith(np); bindPred(np);
+    if (S.step === 4) setTimeout(() => { if (PRED[key] === i && !PREDOPEN[key] && np.isConnected) { np.classList.add('col'); placeScope(); } }, S.rm ? 0 : 1600);
+  }));
 }
-
 /* ---------- navigation ---------- */
 function setHash() { try { const h = S.view === 'lesson' ? `#concept=${S.concept}&step=${STEPS[S.step].id}` + (S.sheet === 'route' ? '&sheet=route' : '') : S.sheet === 'route' ? '#sheet=route' : ''; history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {} }
 function record() { APP.log.push(S.view + (S.concept ? ':' + S.concept + ':' + S.step : '') + (S.sheet ? '/' + S.sheet : '')); }
@@ -402,7 +426,7 @@ function openConcept(id, step, o) {
   S.view = 'lesson'; S.concept = id; S.lastC = id; store.set('jet-mod-s-last', id);
   if (changed) { S.explode = false; syncToggles(); if (S.detent === 'peek') S.detent = 'half'; }
   if (changed) { const k = K[id]; if (k && k.enter) safe('enter', () => k.enter()); }
-  app().classList.remove('home');
+  app().classList.remove('home'); $('#pull').classList.remove('on'); hideHint();
   setStep(step == null ? 0 : step, { changed, fromNav: true, keepSheet: o.keepSheet });
   renderChapters(); renderRail();
   if (changed) { Lever.bands(C[id].bands || (K[id] && K[id].bands && K[id].bands()) || []); }
@@ -419,7 +443,7 @@ function setStep(st, o) {
   else if (S.sheet === 'route') closeSheet(true);
   app().classList.toggle('trying', st === 4);
   if (o.changed) renderCard(true); else { renderHeadSteps(); renderBody(st > prev ? 1 : -1); renderFoot(); }
-  if (st === 4 && k.tryEnter) safe('tryEnter', () => k.tryEnter());
+  if (st === 4 && k.tryEnter) safe('tryEnter', () => { APP.tried = APP.tried || {}; if (APP.tried[c.id]) return k.tryEnter(); APP.tried[c.id] = 1; const sv = S.speed; S.speed = 0; k.tryEnter(); if (S.speed === 0) S.speed = sv; else { S.speedV = S.speed; S.speedVel = 0; Lever.draw(); } });
   showScope(st === 4 || (st === 1 && k.feelScope));
   if (st === 1 && k.feelScope && k.feelScopeShow) safe('feelScope', () => k.feelScopeShow());
   if (st === 4 && k.update) safe('update', () => k.update());
@@ -440,6 +464,7 @@ function goHome() {
   closeSheet(true); showScope(false); app().classList.remove('trying'); app().classList.add('home');
   Lever.bands([]); Lever.max = 1.1;
   renderCard(true); renderChapters(); renderRail(); rigFor(); setHash(); record(); computeLayout();
+  APP.pullChip = null; pullTick(); $('#pull').classList.toggle('on', LAY.cls !== 'phone');
 }
 function quizPassed(id) { const q = quizSave[id] || []; return q.filter(x => x === 1).length >= 3; }
 function markLearned(id, on) {
@@ -455,10 +480,9 @@ function markLearned(id, on) {
     announce(`${C[id].name} marked as learned.`);
   }
 }
-let nudgeT = 0;
 function showNudge(html, go) {
-  $('#nudgeT').innerHTML = html; const n = $('#nudge'); n.classList.add('on'); $('#nudgeGo').style.display = go ? '' : 'none'; n.dataset.go = go || '';
-  clearTimeout(nudgeT); nudgeT = setTimeout(() => n.classList.remove('on'), 9000);
+  const host = S.sheet && S.sheet !== 'route' ? $('#sft') : S.view === 'lesson' ? $('#cardft') : null; if (!host) return;
+  host.classList.add('nz'); host.innerHTML = `<div class="nudge" id="nudge" role="status"><p id="nudgeT">${html}</p><div class="nrow"><button class="bk" type="button" id="nudgeRoute">Back to route</button>${go ? `<button class="btn-p" type="button" id="nudgeGo" data-to="${go}">Next${ico('chev')}</button>` : ''}</div></div>`;
 }
 
 /* ---------- sheet ---------- */
@@ -489,10 +513,9 @@ function renderSheet() {
   renderSheetFoot();
 }
 function renderSheetFoot() {
-  const f = $('#sft'), k = S.sheet;
+  const f = $('#sft'), k = S.sheet; f.classList.remove('nz');
   if (k === 'route' || k === 'glossary' || k === 'exercises' || !S.concept) { f.innerHTML = `<a class="slnk" href="../../knowledge-tree/index.html#module-s">${ico('tree')}Back to the knowledge tree</a><span class="sp"></span>${k !== 'route' ? `<button class="btn-os" type="button" data-sheet="route">${ico('route')}Route</button>` : ''}`; return; }
-  const L = learned.has(S.concept);
-  f.innerHTML = `<button class="bk" type="button" id="shPrev">${ico('chevL')}${S.step > 0 ? STEPS[S.step - 1].name : 'Back'}</button><span class="sp"></span>${S.step === 6 ? `<button class="mk" type="button" id="mkBtn2" aria-pressed="${L}">${ico('tick')}${L ? 'Learned' : 'Mark learned'}</button>` : ''}<button class="btn-p" type="button" id="shNext">${esc(S.step === 6 && L ? 'Next concept' : primaryLabel())}${ico('chev')}</button>`;
+  f.innerHTML = `<button class="bk" type="button" id="shPrev" aria-label="Back: ${S.step > 0 ? STEPS[S.step - 1].name : 'close'}">${ico('chevL')}<span>${S.step > 0 ? STEPS[S.step - 1].name : 'Back'}</span></button><button class="btn-p" type="button" id="shNext"><span>${esc(primaryLabel())}</span>${ico('chev')}</button>`;
   paintIcons(f);
 }
 function mathsHTML(c) {
@@ -650,12 +673,20 @@ function showScope(on) { scopeEl().classList.toggle('on', !!on); placeScope(); i
 let SCOPE_EL = null;
 function scopeEl() { return SCOPE_EL || (SCOPE_EL = document.getElementById('scope')); }
 function placeScope() {
-  const sc = scopeEl(), cb = $('#cbin'), k = S.concept && K[S.concept];
-  const inCard = (LAY.cls === 'phone' || (LAY.cls === 'pane' && !LAY.land)) && cb && S.view === 'lesson' && (S.step === 4 || (S.step === 1 && k && k.feelScope));
-  const want = inCard ? cb : app(); app().classList.toggle('capTall', !!inCard && LAY.cls === 'pane');
-  if (sc.parentNode !== want) { if (inCard) cb.insertBefore(sc, cb.firstChild); else app().insertBefore(sc, $('#lever')); }
+  const sc = scopeEl(), cb = $('#cbin'), cap = $('#cap'), k = S.concept && K[S.concept];
+  const st = cb && S.view === 'lesson' && (S.step === 4 || (S.step === 1 && k && k.feelScope));
+  const inCard = LAY.cls === 'phone' && st, inBand = LAY.band && st;
+  const want = inCard ? cb : inBand ? cap : app();
+  if (sc.parentNode !== want || (inCard && cb.firstChild !== sc)) { if (inCard) cb.insertBefore(sc, cb.firstChild); else if (inBand) cap.insertBefore(sc, $('#cardlo')); else app().insertBefore(sc, $('#lever')); }
+  if (st && (inCard || LAY.dock || LAY.band)) orderTry(cb);
 }
-
+/* compact layouts: the first control sits right under the scope; an answered prediction folds to one line below it */
+function orderTry(cb) {
+  const pr = $(':scope > .pred', cb), ct = $(':scope > .ctls', cb); if (!ct) return;
+  const sc = scopeEl(), top = sc.parentNode === cb ? sc : null;
+  const seq = pr && pr.classList.contains('col') ? [ct, pr] : [pr, ct];
+  let at = top; seq.forEach(e => { if (!e) return; if (at) { if (at.nextSibling !== e) at.after(e); } else if (cb.firstChild !== e) cb.prepend(e); at = e; });
+}
 /* ---------- intro (first 30 seconds) ---------- */
 const CHIPS = [[0, 'nothing much'], [.5, 'a grand piano'], [1, 'a small car'], [6, 'an elephant'], [24, 'a loaded lorry'], [60, 'a main battle tank'], [90, 'a diesel locomotive']];
 const chipFor = t => { let c = CHIPS[0]; CHIPS.forEach(x => { if (t >= x[0] - 1e-9) c = x; }); return c; };
@@ -677,20 +708,24 @@ function introTick(t) {
     if (S.rm) { const a = $('#introActs'); a.innerHTML = `<button class="btn-o" type="button" id="showMe">Show me</button>`; a.classList.add('on'); $('#showMe').addEventListener('click', e => { e.stopPropagation(); const v = S.speed < .25 ? 25 : S.speed < .5 ? 50 : 100; Lever.user(v, true); }); }
   }
   if (I.phase >= 1) {
-    const rpm = S.speedV * 2400, tn = pullTonnes(rpm);
-    $('#pullV').textContent = tn < 10 ? tn.toFixed(1) : fmt(tn);
-    $('#pull small').textContent = tn < 1.05 && tn > .95 ? 'tonne' : 'tonnes';
-    const ch = chipFor(tn); if (ch !== I.chip) { I.chip = ch; const c = $('#pullC'); c.innerHTML = `${ico('bolt')}<span>${ch[1]}</span>`; c.classList.remove('tk'); void c.offsetWidth; c.classList.add('tk'); if (I.chip[0] > 0) sndTick(); }
+    const rpm = S.speedV * 2400; pullTick();
     [600, 1200, 2400].forEach(m => { if (rpm >= m - 1 && I.lastMark < m) { I.lastMark = m; const x = $('#x2'); x.classList.add('on'); clearTimeout(I.x2t); I.x2t = setTimeout(() => x.classList.remove('on'), 1400); APP.x2fired = (APP.x2fired || 0) + 1; } });
     if (!S.rm && !I.auto && !I.autoDone && t - Math.max(I.idle, APP.userLever || 0) > 4000 && S.speed < .99) { I.auto = true; I.autoT = t; I.autoFrom = S.speed; }
     if (I.auto) { const k = clamp((t - I.autoT) / 6000, 0, 1); S.speed = lerp(I.autoFrom, 1, k); Lever.draw(); if (k >= 1) { I.auto = false; I.autoDone = true; } if (APP.userLever > I.autoT) { I.auto = false; I.autoDone = true; } }
     if (S.speedV >= .995 && I.phase < 2) {
       I.phase = 2; app().classList.add('intro2'); $('#introLine').textContent = '97 tonnes. On one blade. There are 24. And it must hold for 30 years.';
-      const a = $('#introActs'); a.innerHTML = `<button class="btn-p" type="button" id="introGo">Start: why it doesn't fly apart${ico('chev')}</button><button class="lnk" type="button" id="introRoute">See the whole route</button>`; a.classList.add('on');
+      const a = $('#introActs'); a.innerHTML = `<p class="iro"><b>97 t</b> on one blade · a diesel locomotive</p><button class="btn-p" type="button" id="introGo">Start: why it doesn't fly apart${ico('chev')}</button><button class="lnk" type="button" id="introRoute">See the whole route</button>`; a.classList.add('on');
       $('#introGo').addEventListener('click', e => { e.stopPropagation(); openConcept('s1', 0); });
       $('#introRoute').addEventListener('click', e => { e.stopPropagation(); goHome(); openSheet('route'); });
     }
   }
+  placePull();
+}
+function pullTick() {
+  const tn = pullTonnes(S.speedV * 2400);
+  $('#pullV').textContent = tn < 10 ? tn.toFixed(1) : fmt(tn);
+  $('#pull small').textContent = tn < 1.05 && tn > .95 ? 'tonne' : 'tonnes';
+  const ch = chipFor(tn); if (ch !== APP.pullChip) { APP.pullChip = ch; const c = $('#pullC'); c.innerHTML = `${ico('bolt')}<span>${ch[1]}</span>`; c.classList.remove('tk'); void c.offsetWidth; c.classList.add('tk'); if (ch[0] > 0 && S.view === 'intro') sndTick(); }
   placePull();
 }
 function placePull() {
@@ -698,13 +733,14 @@ function placePull() {
   const a = RIG.screenOf ? RIG.screenOf('bladeMid0') : null, s = LAY.safe;
   let x, y;
   if (LAY.cls === 'phone') { x = 12; y = s.y + s.h - 110; }
-  else if (a) { x = clamp(a.x + 60, s.x, LAY.W - 300); y = clamp(a.y - 120, 70, LAY.H - 260); }
+  else if (LAY.lp) { x = LAY.W - 260; y = 60; }
+  else if (a) { x = Math.round(s.x + s.w * .66); y = Math.round(s.y + s.h * .06); }
   else { x = s.x + s.w * .62; y = s.y + s.h * .18; }
   if (S.view === 'home' && LAY.cls === 'wide') { x = LAY.W - 104 - 250; y = 80; }
   if (S.view === 'home' && LAY.cls === 'pane') { x = LAY.W - 96 - 250; y = 70; }
   if (S.view === 'home' && LAY.cls === 'phone') { x = 10; y = s.y + 4; }
   p.style.left = x + 'px'; p.style.top = y + 'px';
-  if (LAY.cls === 'phone') { x2.style.left = '50%'; x2.style.top = (LAY.H - 96) + 'px'; x2.style.transform = 'translateX(-50%)'; }
+  if (LAY.cls === 'phone') { x2.style.left = '50%'; x2.style.top = (LAY.lp ? 56 : 168) + 'px'; x2.style.transform = 'translateX(-50%)'; }
   else { const lv = $('#lvTr').getBoundingClientRect(); x2.style.left = (lv.left - 190) + 'px'; x2.style.top = (lv.top + lv.height * .3) + 'px'; x2.style.transform = ''; }
 }
 function endIntro(instant) {
@@ -712,6 +748,7 @@ function endIntro(instant) {
   store.set('jet-mod-s-intro', '1');
   $('#introLine').classList.remove('on'); $('#introActs').classList.remove('on'); $('#x2').classList.remove('on');
   app().classList.remove('intro', 'lvshow', 'intro2'); Lever.max = 1.1; Lever.drawBands();
+  $('#pull').classList.remove('on'); hideHint();
   if (S.view === 'intro') { S.view = 'home'; goHome(); }
 }
 
@@ -749,7 +786,7 @@ function bindUI() {
   $('#skip').addEventListener('click', () => endIntro());
   $('#stage').addEventListener('click', e => { if (S.view === 'intro' && APP.intro && APP.intro.phase >= 2 && !e.target.closest('button')) {} });
   $('#app').addEventListener('click', e => {
-    const t = e.target.closest('[data-go],[data-pick],[data-step],[data-sheet],[data-unfold],[data-ch],#primary,#mkBtn,#mkBtn2,#shPrev,#shNext,#routeBtn2,#xpl3');
+    const t = e.target.closest('[data-go],[data-pick],[data-step],[data-sheet],[data-unfold],[data-ch],#primary,#mkBtn,#shPrev,#shNext,#nudgeGo,#nudgeRoute,#routeBtn2,#xpl3');
     if (!t) { if (!e.target.closest('.pop') && !e.target.closest('#lvlBtn,#ctlBtn')) $$('.pop').forEach(p => p.classList.remove('open')); return; }
     if (t.tagName === 'A' && t.getAttribute('href') && !t.hasAttribute('data-go')) return;
     if (t.hasAttribute('data-go')) { e.preventDefault(); const id = t.getAttribute('data-go'); if (!id) return; const st = t.getAttribute('data-st'); if (t.closest('#sheet') && !st) closeSheet(true); openConcept(id, st != null ? STEPS.findIndex(s => s.id === st) : (id === S.concept ? S.step : 0)); return; }
@@ -758,13 +795,16 @@ function bindUI() {
     if (t.hasAttribute('data-sheet')) return openSheet(t.getAttribute('data-sheet'));
     if (t.hasAttribute('data-unfold')) { S.unfold[t.getAttribute('data-unfold')] = 1; if (S.sheet === 'route') return renderSheet(); return setStep(S.step); }
     if (t.hasAttribute('data-ch')) { const ch = CHAPTERS[+t.getAttribute('data-ch')]; const id = ch.ids.find(x => !learned.has(x)) || ch.ids[0]; return openConcept(id, id === S.concept ? S.step : 0); }
-    if (t.id === 'primary' || t.id === 'shNext') { if (S.step === 6 && learned.has(S.concept)) { const i = ORDER.indexOf(S.concept); return ORDER[i + 1] ? openConcept(ORDER[i + 1]) : goHome(); } return nextStep(); }
-    if (t.id === 'mkBtn' || t.id === 'mkBtn2') return markLearned(S.concept, !learned.has(S.concept));
+    if (t.id === 'nudgeGo') { closeSheet(true); return openConcept(t.dataset.to); }
+    if (t.id === 'primary' || t.id === 'shNext') { if (S.step === 6 && learned.has(S.concept)) { const i = ORDER.indexOf(S.concept); closeSheet(true); if (ORDER[i + 1]) return openConcept(ORDER[i + 1]); goHome(); return openSheet('route'); } return nextStep(); }
+    if (t.id === 'nudgeRoute') { closeSheet(true); return openSheet('route'); }
+    if (t.id === 'mkBtn') return markLearned(S.concept, !learned.has(S.concept));
     if (t.id === 'shPrev') { if (S.step > 0) return setStep(S.step - 1); return closeSheet(); }
     if (t.id === 'routeBtn2') return openSheet('route');
     if (t.id === 'xpl3') return toggle('explode');
   });
   $('#shClose').addEventListener('click', () => closeSheet());
+  $('#scR').addEventListener('click', e => { const b = e.target.closest('.more'); if (!b) return; const on = scopeEl().classList.toggle('all'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Fewer numbers' : '+' + ($$('#scR .r').length - 2); Scope.fitRo(); });
   $('#progBtn').addEventListener('click', () => S.sheet === 'route' ? closeSheet() : openSheet('route'));
   $('#searchBtn').addEventListener('click', openSearch);
   $('#qx').addEventListener('click', closeSearch);
@@ -773,8 +813,6 @@ function bindUI() {
   $('#lvlBtn').addEventListener('click', e => { e.stopPropagation(); togglePop('#lvlPop', $('#lvlBtn')); });
   $('#ctlBtn').addEventListener('click', e => { e.stopPropagation(); togglePop('#ctlPop', $('#ctlBtn')); });
   [['#xplBtn', 'explode'], ['#lblBtn', 'labels'], ['#strobeBtn', 'strobe'], ['#motionBtn', 'motion'], ['#soundBtn', 'sound'], ['#themeBtn', 'theme']].forEach(([s, t]) => $(s).addEventListener('click', () => toggle(t)));
-  $('#nudgeGo').addEventListener('click', () => { const id = $('#nudge').dataset.go; $('#nudge').classList.remove('on'); if (id) { closeSheet(true); openConcept(id); } });
-  $('#nudgeRoute').addEventListener('click', () => { $('#nudge').classList.remove('on'); openSheet('route'); });
   $('#note2dX').addEventListener('click', () => $('#note2d').classList.remove('on'));
   $('#rail').addEventListener('pointerover', e => { const n = e.target.closest('.rn'); const tp = $('#rtip'); if (!n) { tp.classList.remove('on'); return; } const c = C[n.getAttribute('data-go')]; tp.innerHTML = `${esc(c.name)} · ${LVS[c.l]}<i>${esc(c.every)}</i>`; const r = n.getBoundingClientRect(); tp.style.left = clamp(r.left + r.width / 2 - 140, 8, LAY.W - 290) + 'px'; tp.style.top = (r.top - 70) + 'px'; tp.classList.add('on'); });
   $('#rail').addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.rn')) $('#rtip').classList.remove('on'); });

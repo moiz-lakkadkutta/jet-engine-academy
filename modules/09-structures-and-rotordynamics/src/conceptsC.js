@@ -8,7 +8,7 @@ defK('s6', {
   enter() { this.bal = null; this.run = null; },
   feelLive() {
     const r = Lever.rpm() / 4000, b = C.s6.feel.beats, i = r < .85 ? 0 : r < 1.15 ? 1 : 2;
-    const e = $('#beat'); if (e) { const h = `<p class="p"><b>${['Slow', 'Critical', 'Fast'][i]}.</b> ${b[i].replace(/^[A-Za-z ]+: /, '')}</p>`; if (e.innerHTML !== h) e.innerHTML = h; }
+    const e = $('#beat'); if (e) { const t0 = b[i].replace(/^[A-Za-z ]+: /, ''), h = `<p class="p"><b>${['Slow', 'Critical', 'Fast'][i]}:</b> ${t0.charAt(0).toLowerCase() + t0.slice(1)}</p>`; if (e.innerHTML !== h) e.innerHTML = h; }
     const t = $('[data-x="strobe6"]'); if (t) t.setAttribute('aria-pressed', S.strobe);
   },
   tryHTML() {
@@ -109,11 +109,11 @@ defK('s10', {
   scope(m) {
     const s = this.st;
     if (m.T === 'b') { const b = m.b, n = Math.min(b.slices, 40); const w = 300, sl = w / Math.max(b.L / b.slice, 1); let stripes = ''; for (let i = 0; i < n; i++) stripes += `<rect x="${50 + i * sl}" y="70" width="${Math.max(1, sl - 2).toFixed(1)}" height="${(b.D / b.L * w).toFixed(1)}" rx="3" fill="${i % 2 ? '#e9dcb0' : '#ffb14a'}"/>`; return { key: 's10b', title: 'A bird meets 24 blades', views: [{ id: 'b', label: 'Slices', html: `<svg viewBox="0 0 400 230" role="img" aria-label="Bird cut into ${b.slices} slices"><text x="200" y="30" font-size="14" fill="#f4f1eaa8" text-anchor="middle" font-family="Inter Tight,sans-serif">Side view: the bird as a 2:1 cylinder, cut by passing blades</text>${stripes}<text x="200" y="${90 + b.D / b.L * w + 20}" font-size="14" fill="#f4f1ea" text-anchor="middle" font-family="JetBrains Mono,monospace">${b.slices} slices of ${(b.slice * 100).toFixed(1)} cm</text></svg>` }], readouts: [{ l: 'Slices', v: b.slices }, { l: 'Per blade', v: fmt(b.msl * 1000), u: 'g' }, { l: 'Relative speed', v: fmt(b.vrel), u: 'm/s' }, { l: 'Force, < 1 ms', v: (b.F / 9810).toFixed(1), u: 't' }], note: `Splash pressure about ${fmt(b.p / 1e6)} MPa. A bird is a splash, not a rock.` }; }
-    const o = m.o, rpm100 = 2400, mk = (x, cap) => ({ x: { label: 'Speed', unit: 'rpm', min: 0, max: 2640 }, y: { label: 'Energy', unit: 'MJ', min: 0, max: .3 } });
-    const P = mk(); P.series = [{ id: 'd', label: 'blade brings', tone: 'accent', w: 2.5, fn: r => PHYS.bladeOff({ m: s.m, rpm: r, t: s.t, type: s.type }).Ein }, { id: 'c', label: 'case can take', tone: 'cold', w: 2, pts: [[0, o.cap], [2640, o.cap]], labelAt: .2 }];
+    const o = m.o, rpm100 = 2400, bo = r => PHYS.bladeOff({ m: s.m, rpm: r, t: s.t, type: s.type }), ymax = Math.max(.1, Math.ceil(bo(2640).KE * 10) / 10, Math.ceil(o.cap * 11) / 10);
+    const P = { x: { label: 'Speed', unit: 'rpm', min: 0, max: 2640 }, y: { label: 'Energy', unit: 'MJ', min: 0, max: ymax } }; P.series = [{ id: 'k', label: "blade's total", tone: 'ink3', dash: 1, w: 1.5, fn: r => bo(r).KE, labelAt: .78 }, { id: 'd', label: 'reaches the case', tone: 'accent', w: 2.5, fn: r => bo(r).Ein, labelAt: .97 }, { id: 'c', label: 'case can take', tone: 'cold', w: 2, pts: [[0, o.cap], [2640, o.cap]], labelAt: .12 }];
     P.lines = [{ x: rpm100, label: '100%', tone: 'ink3', dash: 1 }]; if (o.capRpm < 2640) P.dots = [{ x: o.capRpm, y: o.cap, r: 5, tone: 'ink', label: `contained up to ${fmt(o.capRpm)} rpm` }];
-    P.live = { x: Lever.rpm(), y: Math.min(o.Ein, .3) };
-    return { key: 's10o', title: 'Blade brings vs case can take', views: [{ id: 'e', label: 'Energy', plots: [P] }], readouts: [{ l: `Blade energy · a car at ${fmt(o.carKmh)} km/h`, v: o.KE.toFixed(3), u: 'MJ' }, { l: 'Unbalance force', v: fmt(o.F / 9810), u: 't' }, { l: 'Margin', v: (o.cap / Math.max(o.Ein, 1e-9) * 100 - 100).toFixed(0), u: '%', hot: !o.contained, w: 'not contained' }, { l: 'Case mass', v: fmt(o.mass), u: 'kg' }] };
+    P.live = { x: Lever.rpm(), y: o.Ein };
+    return { key: 's10o', title: 'Energy in vs case can take', views: [{ id: 'e', label: 'Energy', plots: [P] }], readouts: [{ l: `Blade energy · a car at ${fmt(o.carKmh)} km/h`, v: o.KE.toFixed(3), u: 'MJ' }, { l: `Reaches the case (${fmt(o.Ein / Math.max(o.KE, 1e-9) * 100)}%)`, v: o.Ein.toFixed(3), u: 'MJ' }, { l: 'Unbalance force', v: fmt(o.F / 9810), u: 't' }, { l: 'Margin', v: (o.cap / Math.max(o.Ein, 1e-9) * 100 - 100).toFixed(0), u: '%', hot: !o.contained, w: 'not contained' }, { l: 'Case mass', v: fmt(o.mass), u: 'kg' }] };
   },
   fb(m) {
     if (m.T === 'b') return S.speedV < .6 ? 'Slow the fan and the slices get thicker: each blade takes more bird.' : `A ${this.st.bm >= 3 ? 'goose' : 'bird'} at take-off speed still becomes ${m.b.slices} slices. The blade must bend, not break (FAR 33.76).`;
@@ -213,7 +213,7 @@ defK('s13', {
   feelLive() {
     const s = this.st, key = s.fs.toFixed(2); if (this.fkey !== key) { this.fkey = key; const r = PHYS.mistune({ kc: .01, zeta: .003, E: 3, s: s.fs / 100, nf: 160 }); this.fres = r; this.famp = r.solveAt(r.wWorst); }
     const r = this.fres, sv = s.fs, line = sv === 0 ? 'Perfect wave: every blade the same size swing.' : sv < 3 ? 'The wave breaks into lumps; a few blades swing wide (orange), others nearly still.' : 'Now go further. The worst blade gets <em>calmer</em> again: strong difference isolates each blade from its neighbours\' trouble.';
-    const h = kit.ro([{ l: 'Worst blade works', v: '+' + fmt((r.AF - 1) * 100), u: '%', hot: r.AF > 1.2 }, { l: 'Worst blade', v: '#' + (r.worst + 1) }]) + `<p class="fb">${line}</p>`;
+    const tn = r.AF - 1 < .005, h = kit.ro([{ l: 'Worst blade works', v: tn ? '0' : '+' + fmt((r.AF - 1) * 100), u: tn ? '% extra' : '%', hot: r.AF > 1.2 }, { l: 'Worst blade', v: tn ? 'none' : 'Blade ' + (r.worst + 1) }]) + `<p class="fb">${line}</p>`;
     const e = $('#feelRo'); if (e && e.innerHTML !== h) e.innerHTML = h;
   },
   tryHTML() {
@@ -243,11 +243,11 @@ defK('s13', {
       ctx.strokeStyle = '#f4f1ea5c'; ctx.setLineDash([4, 4]); [1, wh].forEach(v => { ctx.beginPath(); ctx.arc(cx, cy, R0 + v * sc, 0, 7); ctx.stroke(); }); ctx.setLineDash([]);
       ctx.font = '500 14px "JetBrains Mono",monospace'; ctx.fillStyle = '#f4f1eaa8'; ctx.textAlign = 'left'; ctx.fillText('perfect', cx + R0 + sc + 4, cy - 4); ctx.fillText('Whitehead ' + wh.toFixed(2), cx + R0 + wh * sc * .72, cy - (R0 + wh * sc) * .72);
       r.peak.forEach((p, j) => { const a = -Math.PI / 2 + j / 24 * Math.PI * 2; ctx.strokeStyle = p > 1.0001 ? '#ff4f00' : '#b8b2a6'; ctx.lineWidth = j === r.worst ? 5 : 3; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R0, cy + Math.sin(a) * R0); ctx.lineTo(cx + Math.cos(a) * (R0 + p * sc), cy + Math.sin(a) * (R0 + p * sc)); ctx.stroke(); });
-      ctx.fillStyle = '#f4f1ea'; ctx.textAlign = 'center'; ctx.font = '600 14px "JetBrains Mono",monospace'; ctx.fillText('#' + (r.worst + 1), cx, cy + 5); };
+      ctx.fillStyle = '#f4f1ea'; ctx.textAlign = 'center'; ctx.font = '600 14px "JetBrains Mono",monospace'; if (r.AF - 1 >= .005) ctx.fillText('Blade ' + (r.worst + 1), cx, cy + 5); };
     const views = [{ id: 'ring', label: 'Blade ring', plots: [{ noXTicks: 1, padR: 10, x: { label: '', min: 0, max: 1, ticks: [] }, y: { label: 'Each blade\'s peak ÷ perfect', min: 0, max: 1, ticks: [] }, draw: ring }] },
       { id: 'fr', label: 'Response', plots: [{ x: { label: 'Frequency', unit: '× blade', min: r.freqs[0], max: r.freqs[r.freqs.length - 1] }, y: { label: 'Amplitude ÷ perfect peak', unit: '', min: 0, max: Math.max(1.6, Math.ceil(r.AF * 5) / 5 + .2) }, series: r.curves.map((c, j) => ({ id: 'c' + j, tone: j === r.worst ? 'accent' : 'metal', alpha: j === r.worst ? 1 : .35, w: j === r.worst ? 2.5 : 1, pts: Array.from(c, (v, q) => [r.freqs[q], v]) })).concat([{ id: 't', label: 'perfect', tone: 'ink', w: 1.5, dash: 1, pts: Array.from(r.freqs, w => [w, 1 / (r.tuned * Math.hypot(1 + 2 * s.kc * (1 - Math.cos(2 * Math.PI * s.E / 24)) - w * w, 2 * s.zeta * w))]) }]) }] }];
     if (this.t50) { const h = new Array(16).fill(0); this.t50.forEach(v => { const b = Math.floor((v - 1) / 1.5 * 16); h[clamp(b, 0, 15)]++; }); views.push({ id: 't50', label: '50 wheels', plots: [{ x: { label: 'Amplification', unit: '', min: 1, max: 2.5 }, y: { label: 'Wheels', unit: '', min: 0, max: Math.max(...h) + 2 }, series: [{ id: 'h', tone: 'warm', bars: 16, pts: h.map((c, i) => [1 + i * 1.5 / 16, c]) }], lines: [{ x: this.t50.reduce((a, b) => a + b, 0) / 50, label: 'mean', tone: 'ink' }] }] }); }
-    const out = { key: 's13m' + (this.t50 ? 't' : ''), title: 'Mistuned wheel', views, readouts: [{ l: 'Amplification factor', v: r.AF.toFixed(2), u: '×', hot: r.AF > 1.3, w: 'worst blade' }, { l: 'Worst blade', v: '#' + (r.worst + 1) }, { l: 'Its extra stress', v: '+' + fmt((r.AF - 1) * 100), u: '%' }, { l: 'Whitehead limit', v: wh.toFixed(2) }], note: r.AF > 1.2 ? `On the Goodman diagram (s3), ${fmt((r.AF - 1) * 100)}% more vibration stress can turn "forever" into minutes.` : '' };
+    const out = { key: 's13m' + (this.t50 ? 't' : ''), title: 'Mistuned wheel', views, readouts: [{ l: 'Amplification factor', v: r.AF.toFixed(2), u: '×', hot: r.AF > 1.3, w: 'worst blade' }, { l: 'Worst blade', v: r.AF - 1 < .005 ? 'none' : 'Blade ' + (r.worst + 1) }, { l: 'Its extra stress', v: r.AF - 1 < .005 ? '0' : '+' + fmt((r.AF - 1) * 100), u: '%' }, { l: 'Whitehead limit', v: wh.toFixed(2) }], note: r.AF > 1.2 ? `On the Goodman diagram (s3), ${fmt((r.AF - 1) * 100)}% more vibration stress can turn "forever" into minutes.` : '' };
     if (this.view != null) { out.view = this.view; out.forceView = 1; this.view = null; }
     return out;
   },
@@ -258,13 +258,14 @@ defK('s13', {
     if (this.sjump && s.s <= .6 && s.s > 0) return 'Half a percent of difference: one blade is already working a third harder.';
     if (s.s >= 4) return 'Past the peak. Strongly different blades stop sharing each other\'s energy.';
     if (this.kcUp) return 'A stiffer disc couples the blades more tightly and shares the load better.';
-    return s.s === 0 ? 'A perfect wheel: all 24 blades swing exactly alike.' : `Worst blade #${m.r.worst + 1} works ${fmt((m.r.AF - 1) * 100)}% harder than in a perfect wheel.`;
+    return s.s === 0 ? 'A perfect wheel: all 24 blades swing exactly alike.' : `Worst blade, Blade ${m.r.worst + 1}, works ${fmt((m.r.AF - 1) * 100)}% harder than in a perfect wheel.`;
   },
   say(m) { return m.T === 'm' ? `Amplification ${m.r.AF.toFixed(2)}` : ''; },
   rig(r, st) {
     r.pose = 'discFront'; r.lens = 'vib'; r.strobe = true;
     let amps = null; if (st === 1 && this.famp) amps = this.famp; if (st === 4 && this.st.tab === 'mist' && this.amps) amps = this.amps;
-    if (amps) { const mx = Math.max(...amps.map(a => a.a)); r.vib = { per: amps.map(a => a.a / Math.max(mx, 1e-9)), ph: amps.map(a => a.ph), mode: '1F' }; const w = amps.reduce((b, a, j) => a.a > amps[b].a ? j : b, 0); r.sel = w; r.labels = [{ at: 'bladeTip' + w, t: 'Blade #' + (w + 1), hot: 1 }]; }
+    if (amps && Math.min(...amps.map(a => a.a)) > .98 * Math.max(...amps.map(a => a.a))) amps = null;
+    if (amps) { const mx = Math.max(...amps.map(a => a.a)); r.vib = { per: amps.map(a => a.a / Math.max(mx, 1e-9)), ph: amps.map(a => a.ph), mode: '1F' }; const w = amps.reduce((b, a, j) => a.a > amps[b].a ? j : b, 0); r.sel = w; r.labels = [{ at: 'bladeTip' + w, t: 'Blade ' + (w + 1), hot: 1 }]; }
     else r.vib = { amp: .5, mode: '1F', travel: 3 };
     if (st === 4 && this.st.tab === 'fd') { r.damper = true; r.vib = { amp: clamp(this.m.pk.X / 250, .05, 1), mode: '1F' }; }
     r.ghost = true; r.tag = 'movement exaggerated';

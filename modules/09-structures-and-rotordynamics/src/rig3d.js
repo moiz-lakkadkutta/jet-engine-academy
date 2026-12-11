@@ -24,7 +24,7 @@ const RIG3 = {
     this.tier = SW.tier || (LAY.cls === 'phone' ? 'med' : 'high');
     const sc = new T.Scene(); this.scene = sc; sc.background = null;
     try { const pm = new T.PMREMGenerator(r); sc.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture; } catch (e) { errlog.push('env: ' + e.message); }
-    sc.add(new T.HemisphereLight(0xdfe6f0, 0x1a1d22, .35)); const dl = new T.DirectionalLight(0xffffff, 1.0); dl.position.set(-3, 4, 5); sc.add(dl); const rim = new T.DirectionalLight(0xffb070, .5); rim.position.set(4, 1, -4); sc.add(rim);
+    sc.add(new T.HemisphereLight(0xdfe6f0, 0x1a1d22, .35)); const dl = new T.DirectionalLight(0xffffff, 1.0); dl.position.set(-3, 4, 5); sc.add(dl); const rim = new T.DirectionalLight(0xdfe6f0, .45); rim.position.set(4, 1, -4); sc.add(rim);
     this.cam = new T.PerspectiveCamera(30, 1, .05, 80);
     this.build(); this.resize(); this.setupComposer(); this.bind();
     cv.classList.add('on');
@@ -195,11 +195,12 @@ const RIG3 = {
     const n = R.seal ? R.seal.fins : 5, fins = P.gSeal.userData.fins, m4 = new this.T.Matrix4(); fins.count = n; for (let i = 0; i < n; i++) { m4.makeTranslation(-.18 + (i + .5) * .36 / n, 0, 0); fins.setMatrixAt(i, m4); } fins.instanceMatrix.needsUpdate = true;
     const heat = R.lens === 'heat' && R.turbHeat ? R.turbHeat : 0; const hc = col3(ramp(HEAT_RAMP, .3 + heat * .7)); this.tmat.color.setRGB(heat ? hc[0] : .37, heat ? hc[1] : .32, heat ? hc[2] : .26); this.tmat.emissive.setRGB(heat * heat * .6, heat * heat * .25, heat * heat * .05);
     this.feedMat.color.set(R.lens === 'heat' ? ramp(HEAT_RAMP, .15 + R.oilHot * .4) : '#e0a030').convertSRGBToLinear(); this.scavMat.color.set(R.lens === 'heat' ? ramp(HEAT_RAMP, .3 + R.oilHot * .7) : '#e9dcb0').convertSRGBToLinear();
+    { const on = R.lens === 'stress' || R.lens === 'heat'; [this.dmat, this.parts.blades.material, this.parts.capY.material].forEach(m => { m.metalness = on ? .15 : .62; m.roughness = on ? .6 : .42; m.envMapIntensity = on ? .3 : .75; }); }
     this.paintDisc(); this.paintBlades(); this.dirtyBlades = true;
     const key = R.pose + (LAY.cls === 'phone' ? 'p' : '') + LAY.W + 'x' + LAY.H + (S.sheet ? 's' : '') + (S.view) + (S.step === 4 ? 't' : '') + LAY.safe.x + ',' + LAY.safe.y + ',' + LAY.safe.w;
     if (key !== this.poseKey) { const samePose = this.poseKey && this.poseKey.split(/[ps]?\d/)[0] === R.pose; this.poseKey = key; this.to = this.params(R.pose, LAY.safe); this.from = this.cur || this.to; this.t0 = now(); if (!samePose) this.user = { az: 0, el: 0, z: 1 }; if (S.rm || !this.cur) this.from = this.to; this.dur = samePose ? 450 : 1100; }
   },
-  params(pose, safe) { const p = POSE3[pose] || POSE3.overview, ph = LAY.cls === 'phone' && p.p ? Object.assign({}, p, p.p) : p, H = LAY.H; const dist = Math.max(ph.h * H / (2 * safe.h * TAN15), ph.w * H / (2 * safe.w * TAN15)); return { t: ph.t.slice(), az: ph.az, el: ph.el, dist, cx: safe.x + safe.w / 2, cy: safe.y + safe.h / 2 }; },
+  params(pose, safe) { safe = insetSafe(safe); const p = POSE3[pose] || POSE3.overview, ph = LAY.cls === 'phone' && p.p ? Object.assign({}, p, p.p) : p, H = LAY.H; const dist = Math.max(ph.h * H / (2 * safe.h * TAN15), ph.w * H / (2 * safe.w * TAN15)); return { t: ph.t.slice(), az: ph.az, el: ph.el, dist, cx: safe.x + safe.w / 2, cy: safe.y + safe.h / 2 }; },
   setCam(cam, c) { const d = dir3(c.az, c.el); cam.position.set(c.t[0] + d[0] * c.dist, c.t[1] + d[1] * c.dist, c.t[2] + d[2] * c.dist); cam.up.set(0, 1, 0); cam.lookAt(c.t[0], c.t[1], c.t[2]); cam.aspect = LAY.W / LAY.H; cam.setViewOffset(LAY.W, LAY.H, LAY.W / 2 - c.cx, LAY.H / 2 - c.cy, LAY.W, LAY.H); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); },
   frame(t, dt) {
     const P = this.parts, T = this.T; if (!P.gShaft) return;
@@ -250,12 +251,14 @@ const RIG3 = {
     if (/^bladeTip(\d+)$/.test(name) && !a) { const i = +name.slice(8), an = i / 24 * Math.PI * 2; a = [-1, 1.2 * Math.cos(an), 1.2 * Math.sin(an)]; }
     if (!a) return null; const v = new T.Vector3(a[0], a[1], a[2]);
     if (name === 'heavy' && P.heavy.visible) { P.heavy.getWorldPosition(v); return v; }
+    if (/^blade/.test(name)) { const q = P.gRotor.rotation.x, c = Math.cos(q), n = Math.sin(q), y = v.y, z = v.z; v.y = y * c - z * n; v.z = y * n + z * c; }
     if (/^(blade|rim|web|bore|disc|heavy)/.test(name)) { v.y += P.gRotor.position.y; v.z += P.gRotor.position.z; }
     if (name === 'ring' && S.explode) v.y += 1.2 * (this.exK || 0);
     return v;
   },
   project(v, cam) { const p = v.clone().project(cam || this.cam); if (p.z > 1) return null; return { x: (p.x + 1) / 2 * LAY.W, y: (1 - p.y) / 2 * LAY.H }; },
   screenOf(name) { const v = this.anchor(name); return v ? this.project(v) : null; },
+  focusBox(pose) { const T = this.T, cam = this.cam.clone(), c = this.params(pose, LAY.safe), p = POSE3[pose] || POSE3.overview, ph = LAY.cls === 'phone' && p.p ? Object.assign({}, p, p.p) : p; this.setCam(cam, c); const rt = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), t = new T.Vector3(c.t[0], c.t[1], c.t[2]); const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => this.project(t.clone().addScaledVector(rt, a * ph.w / 2).addScaledVector(up, b * ph.h / 2), cam)).filter(Boolean); return q.length ? { x0: Math.min(q[0].x, q[1].x, q[2].x, q[3].x), x1: Math.max(q[0].x, q[1].x, q[2].x, q[3].x), y0: Math.min(q[0].y, q[1].y, q[2].y, q[3].y), y1: Math.max(q[0].y, q[1].y, q[2].y, q[3].y) } : null; },
   keyPos(pose) { const cam = this.cam.clone(); this.setCam(cam, this.params(pose, LAY.safe)); const a = ANCH3[KEYPART[pose]]; return a ? this.project(new this.T.Vector3(...a), cam) : null; },
   budget() { let tris = 0, draws = 0; this.scene.traverseVisible(o => { if (!o.isMesh) return; const g = o.geometry, n = o.isInstancedMesh ? o.count : 1; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * n; draws++; }); const lim = { high: 380e3, med: 240e3, low: 130e3 }[this.tier]; return { tris: Math.round(tris), draws, tier: this.tier, ok: tris <= lim && draws <= 70 }; },
   bind() {
@@ -282,4 +285,4 @@ const RIG3 = {
   },
   dispose() { try { this.r && this.r.dispose(); } catch (e) {} }
 };
-RIG3.api = { kind: '3d', layout() { if (!RIG3.r) return; RIG3.resize(); RIG3.apply(); }, screenOf: n => RIG3.screenOf(n), apply: () => RIG3.apply(), frame: (t, dt) => RIG3.frame(t, dt), symHL() {}, celebrate() {}, keyPos: p => RIG3.keyPos(p), budget: () => RIG3.budget() };
+RIG3.api = { kind: '3d', layout() { if (!RIG3.r) return; RIG3.resize(); RIG3.apply(); }, screenOf: n => RIG3.screenOf(n), apply: () => RIG3.apply(), frame: (t, dt) => RIG3.frame(t, dt), symHL() {}, celebrate() {}, keyPos: p => RIG3.keyPos(p), focusBox: p => RIG3.focusBox(p), budget: () => RIG3.budget() };

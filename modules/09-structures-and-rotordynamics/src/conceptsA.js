@@ -59,7 +59,7 @@ const KB = {
     if (this.say) { const s = this.say(m); if (s && s !== this._said) { this._said = s; announce(s); } }
     rigFor();
   },
-  did(key) { if (this.done[key]) return; this.done[key] = 1; const el = $('#pv-' + CSS.escape(key)); if (el && PRED[key] != null) el.innerHTML = predVerdict(key); },
+  did(key) { if (this.done[key]) return; this.done[key] = 1; const p = $(`.pred[data-pred="${key}"]`); if (p && PRED[key] != null && PREDQ[key]) { const Q = PREDQ[key], n = D_.createElement('div'); n.innerHTML = predHTML(key, Q[0], Q[1], Q[2], Q[3]); const np = n.firstChild; np.classList.toggle('col', p.classList.contains('col')); p.replaceWith(np); bindPred(np); } },
   pred(key, q, opts, ans, reveal, testHint) {
     PREDV[key] = i => this.done[key] ? `<p class="verdict">${i === ans ? 'Yes, you called it.' : `You guessed <b>${opts[i]}</b>.`}</p><span class="pq">${reveal}</span>` : `<p class="verdict">Noted: <b>${opts[i]}</b>. ${testHint}</p>`;
     return predHTML(key, q, opts, ans, 'Predict first');
@@ -91,7 +91,7 @@ defK('s1', {
   feelHTML() { return kit.seg('fm', 'Same rim, different metal', [['steel', 'Steel'], ['ti64', 'Titanium'], ['cfrp', 'Carbon']], this.st.fm) + `<div id="feelRo"></div>`; },
   feelLive() {
     const rpm = Lever.rpm(), M = PHYS.MAT[this.st.fm], v = PHYS.W(rpm) * 1.0, s = PHYS.ringStress(M.rho, v), tn = PHYS.tonnes(PHYS.pull(15, 1, rpm));
-    const h = kit.ro([{ l: 'Pull on blade 0', v: tn < 10 ? tn.toFixed(1) : fmt(tn), u: 't' }, { l: `Rim stress, ${M.short.toLowerCase()}`, v: mpa(s), u: 'MPa' }, { l: 'of its strength', v: fmt(s / M.uts * 100), u: '%', hot: s >= M.uts * .9 }]);
+    const h = kit.ro([{ l: 'Pull on blade 1', v: tn < 10 ? tn.toFixed(1) : fmt(tn), u: 't' }, { l: `Rim stress, ${M.short.toLowerCase()}`, v: mpa(s), u: 'MPa' }, { l: 'of its strength', v: fmt(s / M.uts * 100), u: '%', hot: s >= M.uts * .9 }]);
     const e = $('#feelRo'); if (e && e.innerHTML !== h) e.innerHTML = h;
   },
   tryHTML() {
@@ -130,7 +130,7 @@ defK('s1', {
       const series = PHYS.MATKEYS.map(k => { const M = PHYS.MAT[k], vb = PHYS.burstRim(M.uts, M.rho); return { id: k, label: M.short, tone: k === s.mat ? 'accent' : 'metal', alpha: k === s.mat ? 1 : .55, w: k === s.mat ? 2.5 : 1.5, fn: null, pts: Array.from({ length: 41 }, (_, i) => { const v = vb * i / 40; return [v, M.rho * v * v / 1e6]; }) }; });
       const dots = PHYS.MATKEYS.map(k => { const M = PHYS.MAT[k], vb = PHYS.burstRim(M.uts, M.rho); return { x: vb, y: M.uts / 1e6, r: 5, ring: 1, tone: k === s.mat ? 'accent' : 'metal' }; });
       return { key: 's1ring', title: 'Hoop stress vs rim speed: five metals', views: [{ id: 'v', label: 'Ring', plots: [{ x: { label: 'Rim speed', unit: 'm/s', min: 0, max: 1100 }, y: { label: 'Stress', unit: 'MPa', min: 0, max: 1600 }, series, dots, live: { x: Math.min(m.v, 1100), y: MPa(m.sg), label: `${fmt(m.v)} m/s` } }] }],
-        readouts: [{ l: `Rim speed · Mach ${(m.v / 340).toFixed(2)}`, v: fmt(m.v), u: 'm/s' }, { l: 'Hoop stress', v: mpa(m.sg), u: 'MPa' }, { l: 'of strength', v: fmt(m.pct * 100), u: '%', hot: m.pct >= .9, w: m.pct >= 1 ? 'burst' : 'near the limit' }, { l: 'Burst speed', v: fmt(m.bRpm), u: 'rpm' }], note: 'Each line ends where that metal bursts. Same rim speed, same stress, whatever the radius.' };
+        readouts: [{ l: m.v > 343 ? "Rim speed · faster than sound" : "Rim speed", v: fmt(m.v), u: "m/s" }, { l: 'Hoop stress', v: mpa(m.sg), u: 'MPa' }, { l: 'of strength', v: fmt(m.pct * 100), u: '%', hot: m.pct >= .9, w: m.pct >= 1 ? 'burst' : 'near the limit' }, { l: 'Burst speed', v: fmt(m.bRpm), u: 'rpm' }], note: 'Each line ends where that metal bursts. Same rim speed, same stress, whatever the radius.' };
     }
     if (m.T === 'disc') {
       const a = s.a, b = s.b, M = m.M, rr = Array.from({ length: 81 }, (_, i) => a + (b - a) * i / 80);
@@ -170,7 +170,7 @@ defK('s2', {
   st: { n: 1, quad: 0, taper: false, sup: false, fn: 1 },
   pulseFor: { 's2:try': 'n' },
   anchors: ['bore', 'web', 'bladeRoot0', 'bladeMid0'],
-  feelHTML() { return kit.seg('fn', 'Bricks in blade 0', [[1, '1'], [2, '2'], [4, '4'], [8, '8']], this.st.fn) + '<div id="feelRo"></div>'; },
+  feelHTML() { return kit.seg('fn', 'Bricks in blade 1', [[1, '1'], [2, '2'], [4, '4'], [8, '8']], this.st.fn) + '<div id="feelRo"></div>'; },
   feelLive() { const f = PHYS.fe(this.st.fn, false, 1, 5175); const h = kit.ro([{ l: 'Root stress, FE', v: mpa(f.root), u: 'MPa' }, { l: 'Exact', v: mpa(f.exact.root), u: 'MPa' }, { l: 'Error', v: (f.errRoot * 100).toFixed(1), u: '%', hot: Math.abs(f.errRoot) > .1 }]); const e = $('#feelRo'); if (e && e.innerHTML !== h) e.innerHTML = h; },
   tryEnter() { if (S.speed < .5) Lever.set(100); },
   tryHTML() {
@@ -195,17 +195,17 @@ defK('s2', {
     if (s.sup && !s.quad) { const h = .525 / s.n; for (let e = 0; e < s.n; e++) { const xm = .25 + h * (e + .5); dots.push({ x: xm, y: MPa(ex.sig(xm)), r: 4, tone: 'cold' }); } }
     const pts = m.conv.filter(q => q[1] > 1e-6), tip = m.conv.filter(q => q[2] > 1e-6);
     const g0 = pts[0] ? pts[0][1] : 40;
-    return { key: 's2', title: 'Lego blade: FE against the exact answer', views: [
+    return { key: 's2', title: 'Lego blade: FE vs exact', views: [
       { id: 'st', label: 'Stress', plots: [{ x: { label: 'Radius', unit: 'm', min: .2, max: .8 }, y: { label: 'Stress', unit: 'MPa', min: 0, max: ymax }, series: [{ id: 'ex', label: 'exact', tone: 'ink', pts: exact, labelAt: .1 }, { id: 'fe', label: s.quad ? 'FE quadratic' : 'FE linear', tone: 'accent', pts: fe, w: 2.5, labelAt: .55 }], dots }] },
       { id: 'cv', label: 'Error', plots: [{ x: { label: 'Elements', unit: '', min: 1, max: 32, log: 1, ticks: [1, 2, 4, 8, 16, 32], tf: v => String(v) }, y: { label: 'Error', unit: '%', min: .001, max: 100, log: 1, tf: v => v >= 1 ? fmt(v) : v >= .01 ? String(v) : '10' + supd(Math.round(Math.log10(v))) }, series: [{ id: 'g1', label: 'halves each time', tone: 'ink3', dash: 1, w: 1, pts: [[1, g0], [32, g0 / 32]] }, { id: 'g2', label: 'quarters each time', tone: 'ink3', dash: 1, w: 1, pts: [[1, g0], [32, g0 / 1024]] }, { id: 'rt', label: 'root stress', tone: 'accent', pts, w: 2 }, { id: 'rd', tone: 'accent', dots: 1, pts, r: 4 }, { id: 'tp', label: tip.length ? 'tip movement' : '', tone: 'cold', pts: tip }, { id: 'td', tone: 'cold', dots: 1, pts: tip, r: 4 }], lines: [{ x: s.n, tone: 'accent' }] }], note: tip.length ? '' : 'Tip movement error is zero for every n here: a 1D quirk, so it does not appear on a log scale.' }
-    ], readouts: [{ l: 'Root stress, FE', v: mpa(f.root), u: 'MPa' }, { l: 'Exact', v: mpa(ex.root), u: 'MPa' }, { l: 'Error', v: (f.errRoot * 100 >= 0 ? '+' : '') + (f.errRoot * 100).toFixed(1), u: '%', hot: Math.abs(f.errRoot) > .1, w: 'too coarse' }, { l: 'Root reaction ✓', v: fmt(f.reaction / 1000, 1), u: 'kN' }], note: `Root reaction = total spin load: ${fmt(f.reaction / 1000, 1)} kN = ${fmt(f.total / 1000, 1)} kN ✓` };
+    ], readouts: [{ l: 'Root stress, FE', v: mpa(f.root), u: 'MPa' }, { l: 'Exact', v: mpa(ex.root), u: 'MPa' }, { l: 'Error', v: (f.errRoot * 100 >= 0 ? '+' : '') + (f.errRoot * 100).toFixed(1), u: '%', hot: Math.abs(f.errRoot) > .1, w: 'too coarse' }, { l: 'Root pull ✓ balances', v: fmt(f.rN / 1000), u: 'kN' }], note: `On a 6 cm² root the reaction, ${fmt(f.rN / 1000)} kN (${fmt(f.rN / 9810, 1)} tonnes), equals the total spin load, ${fmt(f.tN / 1000)} kN ✓` };
   },
   fb(m) { const f = m.f, s = this.st; if (s.quad && s.n >= 4) return 'Smarter bricks beat more bricks: 4 quadratic elements match 32 linear ones.'; if (s.n === 1 && !s.quad && !s.taper) return `One brick. Tip movement is spot on. Root stress is ${Math.abs(f.errRoot * 100).toFixed(1)}% low. The brick can only hold one stress, so it reports its average.`; if (s.n >= 8 && !s.quad) return 'Error halves every time you double the bricks. That steady pattern is how you know to trust it.'; if (s.taper) return `Tapered: now even the tip is off (${(f.errTip * 100).toFixed(2)}%). The 1D quirk only holds for a uniform bar.`; return `${s.n} bricks: root stress error ${(f.errRoot * 100).toFixed(1)}%. Keep doubling.`; },
   say(m) { return `Root stress error ${(m.f.errRoot * 100).toFixed(1)} percent`; },
   rig(r, st) {
     r.sel = 0; r.lens = 'stress'; r.iso = st === 4 || st === 1;
     if (st === 1 || st === 4) { const n = st === 1 ? this.st.fn : this.st.n, f = st === 1 ? PHYS.fe(n, false, 1, 5175) : this.m.f; r.bricks = n; r.nodes = true; const ys = 880e6; r.bladeStress = q => { const e = Math.min(n - 1, Math.floor(q * n)); const p = f.stress[e * 2] || f.stress[0]; return (p ? p[1] : 0) / ys * Math.max(S.speedV * S.speedV, st === 1 ? 1 : 0); }; r.stretch = st === 4 ? 1 : 0; r.tag = st === 4 ? 'stretch exaggerated × 200' : ''; }
-    r.aria = 'Blade 0 split into finite-element bricks, coloured by element stress';
+    r.aria = 'Blade 1 split into finite-element bricks, coloured by element stress';
   }
 });
 
@@ -245,7 +245,7 @@ defK('s3', {
       series: [life(1e4), life(1e5), life(1e6), { id: 'gl', label: 'Goodman', tone: 'ink', pts: [[0, F.se], [F.uts, 0]], w: 2, labelAt: .25 }, { id: 'yl', label: 'yield', tone: 'hot', dash: 1, pts: [[0, F.ys], [F.ys, 0]], labelAt: .5 }],
       points: [{ id: 'op', x: s.sm, y: s.sa, drag: 'xy', label: 'Operating point: mean and alternating stress', vt: `mean ${s.sm} MPa, alternating ${s.sa} MPa`, on: (x, y) => { s.tie = false; const t = $('[data-tg="tie"]'); t && t.setAttribute('aria-pressed', 'false'); s.sm = Math.round(x / 5) * 5; s.sa = Math.round(y / 5) * 5; const i = $('#c-sa'); if (i) { i.value = s.sa; i.style.setProperty('--f', s.sa / 8 + '%'); } this.update(); this.paintVals(); } }] };
     const sn = { x: { label: 'Cycles to failure', unit: '', min: 1e3, max: 1e9, log: 1 }, y: { label: 'σ fully reversed', unit: 'MPa', min: 0, max: 1200 }, series: [{ id: 'sn', label: 'S-N', tone: 'ink', fn: N => F.A * Math.pow(N, F.b), w: 2 }], lines: [{ y: F.se, label: 'endurance (10⁷)', tone: 'cold', dash: 1 }], live: isFinite(L.sar) ? { x: clamp(L.N, 1e3, 1e9), y: Math.min(L.sar, 1200), label: L.N > 1e9 ? '> 10⁹' : sci(L.N) } : null };
-    const friendly = L.N > 1e9 ? 'practically forever' : s.rate === 'hcf' ? friendlyTime(m.secs) : friendlyTime(m.secs);
+    const friendly = friendlyTime(m.secs);
     return { key: 's3', title: 'Goodman playground', views: [{ id: 'g', label: 'Goodman', plots: [gd] }, { id: 'sn', label: 'S-N curve', plots: [sn] }],
       readouts: [{ l: 'σ fully reversed', v: isFinite(L.sar) ? fmt(L.sar) : '∞', u: 'MPa' }, { l: 'Cycles to failure', v: L.N > 1e9 ? '> 10⁹' : sci(L.N) }, { l: 'Time to failure', v: friendly.replace(/ (seconds|minutes|hours|days|years)$/, ''), u: (friendly.match(/(seconds|minutes|hours|days|years)$/) || [''])[0], hot: L.N < 1e7 && s.rate === 'hcf', w: 'finite' }, { l: 'Safety factor', v: L.sf.toFixed(2), u: '×', hot: L.sf < 1, w: 'below 1' }] };
   },
@@ -262,7 +262,7 @@ defK('s3', {
     r.bladeStress = q => (400 * S.speedV * S.speedV + sa * .5) / 880 * (1 - q) ; r.vib = sa ? { amp: clamp(sa / 500, 0, 1), mode: '1F', others: 0 } : null;
     if (st === 4 && this.m.secs < 3600) { r.crack = .3; r.labels = [{ at: 'bladeRoot0', t: 'Crack starting', hot: 1 }]; }
     if (sa) r.tag = 'movement exaggerated';
-    r.aria = 'Blade 0 with its root coloured by stress' + (sa ? ', shivering' : '');
+    r.aria = 'Blade 1 with its root coloured by stress' + (sa ? ', shivering' : '');
   }
 });
 
@@ -328,6 +328,6 @@ defK('s5', {
     if (st === 1) { const tap = this.st.tapT ? Math.exp(-(now() - this.st.tapT) / 900) : 0, rpm = Lever.rpm(); const X = PHYS.bladeResponse(rpm, 1, .005, { 1: 0, 2: 0, 3: 1, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 }); r.vib = { amp: Math.max(tap, X.disp * 2.2), mode: '1F', others: .2 }; r.strobe = true; }
     if (st === 4) { const X = this.m.X; r.vib = { amp: X.disp, mode: X.dom.mode || '1F', others: .2 }; r.ghost = true; r.labels = [{ at: 'bladeTip0', t: `${X.dom.n || 1}EO × ${X.dom.mode || '1F'}`, hot: X.disp > .5 }]; }
     if (r.vib) r.tag = 'movement exaggerated';
-    r.aria = 'Blade 0 vibrating in its ' + ((r.vib && r.vib.mode) || '1F') + ' mode';
+    r.aria = 'Blade 1 vibrating in its ' + ((r.vib && r.vib.mode) || '1F') + ' mode';
   }
 });

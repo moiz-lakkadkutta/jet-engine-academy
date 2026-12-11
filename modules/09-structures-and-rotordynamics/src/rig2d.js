@@ -12,7 +12,7 @@ const ANCH2 = {
   side: { bladeTip0: [-1, 1.2], bladeMid0: [-1, .92], bladeRoot0: [-1, .6], rim: [-1, .55], web: [-1, .4], bore: [-1, .19], disc: [-1, .3], ring: [-1, 1.36], brgF: [-1.9, .14], brgR: [2.0, .14], seal: [.55, .26], gear: [-2.75, .5], tank: [0, -1.1], oilMid: [-1, -.75], turb: [1.25, .5], turbBlade: [1.25, .64], turbTip: [1.25, .74], shaft: [.3, .09], shaftMid: [0, .09], heavy: [-1, .3], stand: [-1.9, -1.2] },
   front: { bladeTip0: [FX, 1.2], bladeMid0: [FX, .92], bladeRoot0: [FX, .62], rim: [FX + .41, .41], web: [FX - .3, .3], bore: [FX + .12, .12], disc: [FX - .35, -.35], ring: [FX + .94, .94], heavy: [FX, .3], gear: [FX + .6, .6], stand: [FX, -1.5] }
 };
-const STRESS_RAMP = [[0, [142, 136, 128]], [.5, [255, 177, 74]], [.85, [255, 79, 0]], [1, [255, 42, 26]]];
+const STRESS_RAMP = [[0, [142, 136, 128]], [.35, [142, 136, 128]], [.6, [232, 162, 90]], [.85, [255, 79, 0]], [1, [255, 42, 26]]];
 const HEAT_RAMP = [[0, [63, 156, 255]], [.3, [142, 136, 128]], [.65, [255, 120, 30]], [1, [255, 236, 210]]];
 function ramp(R_, x) { x = clamp(x, 0, 1.2); let a = R_[0], b = R_[R_.length - 1]; for (let i = 0; i < R_.length - 1; i++) if (x >= R_[i][0] && x <= R_[i + 1][0]) { a = R_[i]; b = R_[i + 1]; break; } if (x > 1) return 'rgb(255,42,26)'; const t = (x - a[0]) / Math.max(1e-9, b[0] - a[0]); return `rgb(${a[1].map((v, i) => Math.round(lerp(v, b[1][i], t))).join(',')})`; }
 const R2 = {
@@ -81,7 +81,7 @@ const R2 = {
   apply() {
     if (!this.built) this.build();
     const P = POSE2[R.pose] || POSE2.overview; const key = R.pose + LAY.cls + LAY.W + 'x' + LAY.H + (S.sheet || '') + S.step + S.view;
-    if (key !== this.poseKey) { this.poseKey = key; this.vbTo = this.fit(P); this.vbFrom = this.vb || this.vbTo; this.t0 = now(); if (S.rm || !this.vb) this.vbFrom = this.vbTo; }
+    if (key !== this.poseKey) { this.poseKey = key; this.vbTo = this.fit(P); this.vbFrom = this.vb || this.vbTo; this.t0 = now(); if (S.rm || !this.vb) this.vbFrom = this.vbTo; ['#s2lab1', '#s2lab2'].forEach(id => { const e = $(id); if (e) { e.setAttribute('font-size', (14 / this.vbTo.sc).toFixed(4)); e.setAttribute('opacity', P[0] === 'both' ? 1 : 0); } }); }
     const show = (id, on, op) => { const e = $(id); if (e) e.setAttribute('opacity', on ? (op == null ? 1 : op) : 0); };
     const front = P[0] !== 'side', side = P[0] !== 'front';
     show('#f2', true); show('#s2gear', true, R.gear && R.gear.show ? 1 : .35);
@@ -96,12 +96,12 @@ const R2 = {
     this.paintLens();
   },
   fit(P) {
-    const s = LAY.safe; let [v, cx, cy, w, h] = P;
+    const s = insetSafe(LAY.safe); let [v, cx, cy, w, h] = P;
     if (v === 'both') { if (s.w / s.h > 1.5) { cx = 1.4; w = 9.6; h = 3.6; } else { cx = -.2; } }
     if (LAY.cls === 'phone' && R.pose === 'shaftSide') { w = 5.0; h = 3.2; }
     const sc = Math.min(s.w / w, s.h / h); // px per unit
     const W = LAY.W, H = LAY.H;
-    return { x: cx - (s.x + s.w / 2) / sc, y: -cy - (s.y + s.h / 2) / sc, w: W / sc, h: H / sc, sc };
+    return { x: cx - (s.x + s.w / 2) / sc, y: -cy - (s.y + s.h / 2) / sc, w: W / sc, h: H / sc, sc, box: [cx, cy, w, h] };
   },
   paintLens() {
     const st = R.stress, lens = R.lens;

@@ -71,7 +71,7 @@ const PHYS = (() => {
     for (let r = n - 1; r >= 0; r--) { let s = b[r]; for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k]; x[r] = s / A[r][r]; }
     return x;
   }
-  const FEB = { mat: 'ti64', rpm: 5175, rh: .25, rt: .775 };
+  const FEB = { mat: 'ti64', rpm: 5175, rh: .25, rt: .775, A0: 6e-4 };   // A0: a real 6 cm² blade root
   function feExact(k, rpm) {
     const M = MAT[FEB.mat], w2 = W(rpm || FEB.rpm) ** 2, rh = FEB.rh, rt = FEB.rt, L = rt - rh;
     const A = r => 1 - (1 - k) * (r - rh) / L;
@@ -120,7 +120,7 @@ const PHYS = (() => {
       }
     }
     const ex = feExact(k, rpm);
-    return { n, quad, u, tip: u[N - 1], root: rootS, stress, reaction: -reaction, total, exact: ex, errRoot: (rootS - ex.root) / ex.root, errTip: (u[N - 1] - ex.tip) / ex.tip };
+    return { n, quad, u, tip: u[N - 1], root: rootS, stress, reaction: -reaction, total, rN: -reaction * FEB.A0, tN: total * FEB.A0, exact: ex, errRoot: (rootS - ex.root) / ex.root, errTip: (u[N - 1] - ex.tip) / ex.tip };
   }
 
   /* ---------- s3 fatigue ---------- */
@@ -386,7 +386,7 @@ const PHYS = (() => {
     T('P9', 'Radial stress BC', () => { const M = MAT.in718, w = W(15000), a = .06, b = .25; const pk = discSt(M.rho, w, a, b, a), e1 = Math.abs(discSr(M.rho, w, a, b, a)), e2 = Math.abs(discSr(M.rho, w, a, b, b)); ck('P9', 'Radial stress zero at bore and rim', e1 < 1e-6 * pk && e2 < 1e-6 * pk, 'bore ' + e1.toExponential(1) + ', rim ' + e2.toExponential(1) + ' Pa'); });
     T('P10', 'FE linear', () => { const e = [1, 2, 4, 8].map(n => fe(n, false, 1)); const ex = [-41.5, -16.5, -7.2, -3.3]; const tip = Math.max(...e.map(x => Math.abs(x.errTip) * 100)); ck('P10', 'FE linear root errors and tip', e.every((x, i) => Math.abs(x.errRoot * 100 - ex[i]) < .06) && tip < 1e-6, e.map(x => f(x.errRoot * 100, 1)).join(', ') + '%; tip ' + tip.toExponential(1) + '%'); });
     T('P11', 'FE quadratic and tapered', () => { const q = [1, 2, 4].map(n => fe(n, true, 1).errRoot * 100), ex = [8.5, 2.1, .53]; const tr = feExact(.4).root / 1e6, t4 = fe(4, false, .4).errTip * 100; ck('P11', 'FE quadratic errors; tapered root; tapered tip', q.every((x, i) => Math.abs(Math.abs(x) - ex[i]) <= Math.max(.06, ex[i] * .02)) && near(tr, 227.1, .002) && Math.abs(t4 - .81) < .02, q.map(x => f(x, 2)).join(', ') + '%; ' + f(tr, 1) + ' MPa; ' + (t4 > 0 ? '+' : '') + f(t4, 2) + '%'); });
-    T('P12', 'FE reaction', () => { const r = [1, 4, 32].map(n => fe(n, false, 1)).concat([fe(3, true, .4)]); const w = Math.max(...r.map(x => Math.abs(x.reaction - x.total) / x.total)); ck('P12', 'Root reaction = total body force', w < 1e-9, 'max rel err ' + w.toExponential(1)); });
+    T('P12', 'FE reaction', () => { const r = [1, 4, 32].map(n => fe(n, false, 1)).concat([fe(3, true, .4)]); const w = Math.max(...r.map(x => Math.abs(x.rN - x.tN) / x.tN)), r70 = fe(4, false, 1, 5175 * .7).rN / 1e3; ck('P12', 'Root reaction = total body force; about 100 kN on a 6 cm² root at 70%', w < 1e-9 && r70 > 90 && r70 < 115, 'max rel err ' + w.toExponential(1) + '; ' + f(r70, 0) + ' kN at 70%'); });
     T('P13', 'Goodman', () => { const a = goodmanAllow(400, 500, 950), L = fatigueLife('ti64', 400, 350), mins = L.N / 1200 / 60; ck('P13', 'Goodman allowable; life; time', near(a, 289, .005) && near(L.N, 6.1e5, .03) && near(mins, 8.5, .02), f(a, 1) + ' MPa; ' + L.N.toExponential(2) + '; ' + f(mins, 2) + ' min'); });
     T('P14', '1e7 at 1200 Hz', () => { const h = 1e7 / 1200 / 3600; ck('P14', '10 million cycles at 1,200 Hz', near(h, 2.31), f(h, 3) + ' h'); });
     T('P15', 'Larson-Miller', () => { const v = [950, 965, 1050, 900].map(T => lmLife(T, 200)), ex = [4100, 2120, 67, 41600]; ck('P15', 'Larson-Miller lives at 200 MPa', v.every((x, i) => near(x, ex[i], .015)), v.map(x => f(x)).join(' / ') + ' h'); });

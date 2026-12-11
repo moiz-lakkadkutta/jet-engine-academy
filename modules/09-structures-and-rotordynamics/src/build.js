@@ -11,9 +11,9 @@ async function main() {
 let terser = null, CleanCSS = null;
 for (const d of [process.env.TOOLS || '', path.join(__dirname, 'node_modules')]) { try { terser = terser || require(path.join(d, 'terser')); CleanCSS = CleanCSS || require(path.join(d, 'clean-css')); } catch (e) {} }
 if (terser && !process.env.NOMIN) {
-  const r = await terser.minify(JS, { compress: { passes: 1, unsafe: false, keep_fargs: true, keep_fnames: false }, mangle: true, format: { comments: false, ascii_only: false } });
+  const r = await terser.minify(JS, { compress: { passes: 3, unsafe: true, unsafe_arrows: true, pure_getters: true, keep_fargs: true, keep_fnames: false }, mangle: true, format: { comments: false, ascii_only: false } });
   JS = r.code;
-  if (CleanCSS) CSS = new CleanCSS({ level: 1 }).minify(CSS).styles;
+  if (CleanCSS) CSS = new CleanCSS({ level: 2 }).minify(CSS).styles;
 } else console.log('(not minified: terser not found or NOMIN set)');
 const html = `<!DOCTYPE html>
 <html lang="en">

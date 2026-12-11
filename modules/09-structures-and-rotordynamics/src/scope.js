@@ -28,8 +28,8 @@ const Scope = {
   },
   paintMeta() {
     const cfg = this.cfg; if (!cfg) return;
-    const ro = (cfg.readouts || []).slice(0, 4).map(r => `<div class="r${r.hot ? ' hot' : ''}"><div class="v">${r.v}${r.u ? `<small>${r.u}</small>` : ''}</div><div class="l">${r.l}${r.hot && r.w ? ` · <span class="w">${r.w}</span>` : ''}</div></div>`).join('');
-    const sro = $('#scR'); if (sro.dataset.h !== ro) { sro.innerHTML = ro; sro.dataset.h = ro; }
+    const rs = (cfg.readouts || []).slice(0, 4), ro = rs.map(r => `<div class="r${r.hot ? ' hot' : ''}"><div class="v">${r.v}${r.u ? `<small>${r.u}</small>` : ''}</div><div class="l">${r.l}${r.u ? `<span class="lu"> (${r.u})</span>` : ''}${r.hot && r.w ? ` · <span class="w">${r.w}</span>` : ''}</div></div>`).join('') + (rs.length > 2 ? `<button class="more" type="button" aria-expanded="${scopeEl().classList.contains('all')}" aria-label="More numbers">+${rs.length - 2}</button>` : '');
+    const sro = $('#scR'); if (sro.dataset.h !== ro) { sro.innerHTML = ro; sro.dataset.h = ro; this.fitRo(); }
     const v = cfg.views[this.vi] || {};
     $('#scN').innerHTML = v.note || cfg.note || ''; $('#scN').style.display = (v.note || cfg.note) ? '' : 'none';
     const d = $('#scD'); d.innerHTML = cfg.views.length > 1 ? cfg.views.map((_, i) => `<i class="${i === this.vi ? 'on' : ''}"></i>`).join('') : '';
@@ -44,6 +44,7 @@ const Scope = {
     t += (cfg.readouts || []).map(r => `<tr><th>${r.l}</th><td>${String(r.v).replace(/<[^>]+>/g, '')} ${r.u || ''}${r.hot && r.w ? ' ' + r.w : ''}</td></tr>`).join('');
     $('#scTbl').innerHTML = t;
   },
+  fitRo() { $$('#scR .r').forEach(r => { r.classList.remove('sm', 'ul'); const v = $('.v', r); if (v.scrollWidth > v.clientWidth + 1) { r.classList.add('sm'); if (v.scrollWidth > v.clientWidth + 1) r.classList.add('ul'); } }); },
   pts(s, p) {
     if (s.pts) return s.pts;
     const n = s.n || 120, x = p.x, out = [];
@@ -61,8 +62,8 @@ const Scope = {
     const v = this.cfg.views[this.vi]; this.maps = [];
     const live = [];
     if (v && v.plots) {
-      let y0 = 0; const tot = v.plots.reduce((a, p) => a + (p.h || 1), 0);
-      v.plots.forEach((p, i) => { const ph = h * (p.h || 1) / tot; const M = this.plot(ctx, p, 0, y0, w, ph, v.id, i === v.plots.length - 1); this.maps.push([p, M]); y0 += ph; });
+      let y0 = 0; const pl = h < 190 && v.plots.length > 1 ? v.plots.slice(0, 1) : v.plots, tot = pl.reduce((a, p) => a + (p.h || 1), 0);
+      pl.forEach((p, i) => { const ph = h * (p.h || 1) / tot; const M = this.plot(ctx, p, 0, y0, w, ph, v.id, i === pl.length - 1); this.maps.push([p, M]); y0 += ph; });
     }
     this.handles(v);
     const k = this.from && this.anim ? clamp((now() - this.anim) / 250, 0, 1) : 1;
@@ -103,12 +104,13 @@ const Scope = {
     ctx.font = '500 14px "Inter Tight",system-ui,sans-serif'; ctx.fillStyle = TONE.ink2;
     if (!p.noXTicks) { ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(p.x.label + (p.x.unit ? ' (' + p.x.unit + ')' : ''), x1, Y + H - 1); }
     ctx.save(); ctx.translate(X + 11, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.y.label + (p.y.unit ? ' (' + p.y.unit + ')' : ''), 0, 0); ctx.restore();
-    // lines (markers)
+    // lines (markers); their labels are placed after the curves, with a halo and a collision pass
+    const labs = [], FUI = '500 14px "Inter Tight",system-ui,sans-serif', FMO = '500 14px "JetBrains Mono",ui-monospace,monospace';
     (p.lines || []).forEach(l => {
       ctx.strokeStyle = tone(l.tone || 'ink3'); ctx.lineWidth = l.w || 1; ctx.setLineDash(l.dash ? [5, 4] : []); ctx.beginPath();
       if (l.x != null) { const xx = sx(l.x); if (xx < x0 || xx > x1) { ctx.setLineDash([]); return; } ctx.moveTo(xx, y0); ctx.lineTo(xx, y1); } else { const yy = sy(l.y); if (yy < y0 || yy > y1) { ctx.setLineDash([]); return; } ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); }
       ctx.stroke(); ctx.setLineDash([]);
-      if (l.label) { ctx.font = '500 14px "Inter Tight",system-ui,sans-serif'; ctx.fillStyle = tone(l.ltone || l.tone || 'ink2'); ctx.textBaseline = 'bottom'; if (l.x != null) { const tw = ctx.measureText(l.label).width, xx = sx(l.x); ctx.textAlign = 'left'; ctx.fillText(l.label, xx + tw + 8 > x1 ? xx - tw - 4 : xx + 4, y0 + 16 + (l.row || 0) * 18); } else { ctx.textAlign = l.left ? 'left' : 'right'; ctx.fillText(l.label, l.left ? x0 + 6 : x1 - 4, sy(l.y) - 3); } }
+      if (l.label) { ctx.font = FUI; const tw = ctx.measureText(l.label).width; if (l.x != null) { const xx = sx(l.x); labs.push({ t: l.label, c: tone(l.ltone || l.tone || 'ink2'), x: xx + tw + 8 > x1 ? xx - tw - 6 : xx + 6, y: y0 + 2 + (l.row || 0) * 18, w: tw, f: FUI }); } else labs.push({ t: l.label, c: tone(l.ltone || l.tone || 'ink2'), x: l.left ? x0 + 6 : x1 - 4 - tw, y: sy(l.y) - 8 - 16, w: tw, f: FUI, up: 1 }); }
     });
     // series
     const k = this.from && this.anim ? easeIO(clamp((now() - this.anim) / 250, 0, 1)) : 1;
@@ -130,10 +132,14 @@ const Scope = {
       if (s.label) { let e = pts[pts.length - 1]; if (s.labelAt != null) e = pts[Math.round(clamp(s.labelAt, 0, 1) * (pts.length - 1))]; ends.push([sx(e[0]), sy(clamp(e[1], p.y.min, p.y.max)), s]); }
     });
     ctx.restore();
-    // end labels with simple de-overlap
-    ctx.font = '500 14px "JetBrains Mono",ui-monospace,monospace'; ctx.textBaseline = 'middle';
-    ends.sort((a, b) => a[1] - b[1]); let lastY = -1e9;
-    ends.forEach(([ex, ey, s]) => { let yy = clamp(ey, y0 + 8, y1 - 8); if (yy - lastY < 17) yy = lastY + 17; lastY = yy; const tw = ctx.measureText(s.label).width; let xx = ex + 6; ctx.textAlign = 'left'; if (xx + tw > W - 2) { xx = ex - 6; ctx.textAlign = 'right'; } ctx.fillStyle = tone(s.ltone || s.tone); ctx.fillText(s.label, xx, yy); });
+    // end labels: 8 px off their line, halo, no overlaps with each other or the live tag
+    ctx.font = FMO;
+    ends.forEach(([ex, ey, s]) => { const tw = ctx.measureText(s.label).width; let xx = ex + 8; if (xx + tw > X + W - 2) xx = ex - 8 - tw; labs.push({ t: s.label, c: tone(s.ltone || s.tone), x: xx, y: clamp(ey, y0 + 2, y1) - 8 - 16, w: tw, f: FMO, up: 1 }); });
+    const placed = [];
+    if (p.live && p.live.label) { ctx.font = '600 14px "JetBrains Mono",ui-monospace,monospace'; const L = p.live, lx = L.x != null ? sx(clamp(L.x, p.x.min, p.x.max)) : x1, ly = L.y != null ? sy(clamp(L.y, p.y.min, p.y.max)) : null, tw = ctx.measureText(L.label).width + 12; placed.push({ x: clamp(lx - tw / 2, x0, x1 - tw), y: ly != null ? clamp(ly - 34, y0, y1 - 24) : y0, w: tw, h: 22 }); }
+    const hit = (a, b) => a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && a.y < b.y + b.h + 2 && b.y < a.y + a.h + 2;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round';
+    labs.forEach(L => { const r = { x: clamp(L.x, X + 2, X + W - L.w - 2), y: clamp(L.y, y0, y1 - 18), w: L.w, h: 17 }; for (let k = 0; k < 8 && placed.some(q => hit(r, q)); k++) { const q = placed.find(q => hit(r, q)); const up = q.y - r.h - 3, dn = q.y + q.h + 3; r.y = (L.up ? up >= y0 : dn > y1 - 18) ? up : dn; r.y = clamp(r.y, y0, y1 - 18); } placed.push(r); ctx.font = L.f; ctx.strokeStyle = '#0f1319'; ctx.lineWidth = 4; ctx.strokeText(L.t, r.x, r.y + 1); ctx.fillStyle = L.c; ctx.fillText(L.t, r.x, r.y + 1); });
     // dots / rings
     (p.dots || []).forEach(d => { const xx = sx(d.x), yy = sy(d.y); if (xx < x0 - 2 || xx > x1 + 2 || yy < y0 - 2 || yy > y1 + 2) return; ctx.beginPath(); ctx.arc(xx, yy, d.r || 4, 0, 7); if (d.ring) { ctx.strokeStyle = tone(d.tone || 'warm'); ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = tone(d.tone || 'ink'); ctx.fill(); } if (d.label) { ctx.font = '500 14px "JetBrains Mono",ui-monospace,monospace'; ctx.fillStyle = tone(d.ltone || 'ink2'); ctx.textAlign = xx > (x0 + x1) / 2 ? 'right' : 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(d.label, xx + (xx > (x0 + x1) / 2 ? -8 : 8), yy - 6); } });
     if (p.draw) p.draw(ctx, M);
