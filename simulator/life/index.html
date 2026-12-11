@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Life Lab: will this turbine blade survive? · Jet Engine Academy</title>
+<meta name="claude:search" content="Interactive turbine blade and disc life simulator: materials, coatings, cooling, missions, creep, fatigue, vibration, EGT margin.">
 <meta name="description" content="Design a high-pressure turbine blade and disc, fly it for thousands of flights in seconds, and watch heat, creep, oxidation, fatigue and vibration decide when it comes off the wing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -379,6 +380,7 @@ html[data-prof="new"] .lv-new{display:block}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="../core/engine-sim.js"></script>
+<script>/* hosted copies keep the core next to the page */ if (!window.EngineSim) document.write('<script src="core/engine-sim.js"><\/script>');</script>
 <script src="life-model.js"></script>
 <script>
 {
@@ -1202,9 +1204,18 @@ function loadHash() {
   const m = location.hash.match(/design=([^&]+)/); if (!m) return false;
   try { const j = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); S.design = LM.normalizeDesign(j.d); S.ops = LM.normalizeOps(j.o); S.design.engine.useCore = S.coreOn && j.d.engine && j.d.engine.useCore !== false; S.preset = null; return true; } catch (e) { return false; }
 }
+// Inside a Claude artifact the page may not download directly: use its downloads capability when offered.
+let hostDownloads = null;
+if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { hostDownloads = d; }, () => {});
 function exportDesign() {
-  const blob = new Blob([JSON.stringify({ design: S.design, ops: S.ops, model: LM.version }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'life-lab-design.json'; a.click();
+  const text = JSON.stringify({ design: S.design, ops: S.ops, model: LM.version }, null, 2), filename = 'life-lab-design.json';
+  if (hostDownloads) {
+    hostDownloads.save({ filename, data: text }).then(() => toast({ sev: 'good', title: 'Design saved', text: filename }),
+      () => toast({ sev: 'info', title: 'Download not saved', text: 'Use Share link instead: it carries the whole design.' }));
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = filename;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 function importDesign() {
   const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/json';
@@ -1576,7 +1587,7 @@ window.__life = {
     t('Page: core simulator ' + (S.coreOn ? 'connected' : 'not found (stand-in cycle used)'), () => true);
     return { passed: r.passed + ui.filter(x => x.pass).length, failed: r.failed + ui.filter(x => !x.pass).length, results: ui.concat(r.results) };
   },
-  play, stop, openDetail, openLearn, applyPreset, setStab, setLens: l => { S.lens = l; update3D(); }, setCursor: c => { S.cursor = c; renderTimeline(); renderNow(); update3D(); }, closeIntro
+  play, stop, openDetail, openLearn, applyPreset, setStab, setLens: l => { S.lens = l; $$('[data-lens]').forEach(x => x.setAttribute('aria-pressed', x.dataset.lens === S.lens)); update3D(); }, setCursor: c => { S.cursor = c; renderTimeline(); renderNow(); update3D(); }, closeIntro
 };
 
 // ---------------------------------------------------------------- boot
