@@ -72,7 +72,7 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
     return p}
   /* ---------- arrows (3D triangles) ---------- */
   const lbl=$('#lbl'),ascene=new T.Scene();function mkArrow(col,name,cls){const g=new T.Group(),m=new T.MeshBasicMaterial({color:col,depthTest:false,transparent:true,toneMapped:false}),sh=new T.Mesh(new T.CylinderGeometry(1,1,1,12),m),hd=new T.Mesh(new T.ConeGeometry(1,1,16),m);
-    sh.renderOrder=hd.renderOrder=10;g.add(sh,hd);const el=h('div',{class:'tl '+(cls||''),style:`color:${col}`},name);lbl.append(el);el.style.display='none';
+    sh.renderOrder=hd.renderOrder=10;g.add(sh,hd);const el=h('div',{class:'s3-lbl'+(cls?' s3-'+cls:''),style:`color:${col}`},name);lbl.append(el);el.style.display='none';
     return {g,m,el,set(o,v,show,w){g.visible=show;el.style.display=show?'':'none';if(!show)return;const L=v.length();if(L<.05){g.visible=false;el.style.display='none';return}w=w||1;const dir=v.clone().normalize(),hl=Math.min(.22*w,L*.45),r=.024*w;g.position.copy(o);g.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);
       sh.scale.set(r,Math.max(.01,L-hl),r);sh.position.set(0,(L-hl)/2,0);hd.scale.set(.075*w,hl,.075*w);hd.position.set(0,L-hl/2,0);g.userData.tip=o.clone().add(v);g.userData.mid=o.clone().addScaledVector(v,.5);g.userData.o=o.clone()}}}
   /* ================= modes ================= */
@@ -195,12 +195,13 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
   let rotA=0,t=0,lastMode=null,stallA=0,wasStall=false,flashT=0,surgeT=0,lab8Key='',clrKey='',bsKey=-1,relofKey='';
   const arrows={V1:mkArrow('#5aa9ff','V₁','v'),W1:mkArrow('#ff6a26','W₁','w'),U1:mkArrow('#d9d4cb','U','u'),V2:mkArrow('#5aa9ff','V₂','v'),W2:mkArrow('#ff6a26','W₂','w'),U2:mkArrow('#d9d4cb','U','u')};
   /* scene tags: short names pinned to the part each lesson is about. sc = scene names, p = world point (or function), n = outward normal for a back-face test */
-  const TAGS=[],tg=(t,sc,p,o)=>{const el=h('div',{class:'tl tg'+(o&&o.c?' '+o.c:'')},t);if(o&&o.s){el.dataset.l=t;el.dataset.s=o.s}lbl.append(el);el.style.display='none';TAGS.push(Object.assign({el,sc:sc.split(' '),p},o||{}))};
+  const TAGS=[],tg=(t,sc,p,o)=>{const el=h('div',{class:'s3-lbl s3-tag'+(o&&o.c?' s3-'+o.c:'')},t);if(o&&o.s){el.dataset.l=t;el.dataset.s=o.s}lbl.append(el);el.style.display='none';TAGS.push(Object.assign({el,sc:sc.split(' '),p},o||{}))};
   tg('Rotor · spins, adds swirl','welcome',new V3(-.5,-2.05,3.45),{s:'Rotor · spins'});tg('Stator · still, swirl → pressure','welcome',new V3(1.05,-2.05,3.45),{s:'Stator · still'});
   tg('mean radius','m1',new V3(-.95,-1.2,3.2));tg('one blade passage','m3',new V3(-.75,-.95,3.4),{c:'acc'});
   tg('casing','m7',new V3(-.9,3.96,.02));tg('tip gap: air leaks over','m7',()=>new V3(.62,3.5,.02),{c:'bad',s:'tip gap'});tg('blade','m7',new V3(-.62,3.05,.05));
   tg('Impeller · spins','m5',new V3(.4,2.3,1.9));tg('Diffuser vanes · still','m5',new V3(1.5,-3.9,1.6),{s:'Diffuser · still'});
   tg('Nozzle vanes · still','m6 turbineHome',new V3(-.55,-1.05,3.55),{s:'Vanes · still'});tg('Rotor · spins','m6 turbineHome',new V3(.3,1.05,3.55));
+  tg('blade tips · faster than sound','fan m3fan',new V3(-.3,3.35,.8),{c:'acc',s:'tips · supersonic'});tg('spinner','fan m3fan',new V3(-1.9,0,0));tg('outlet guide vanes · still','fan',new V3(1.5,-2.9,2),{s:'guide vanes · still'});
   tg('stacking line','m8',new V3(.1,3.9,.4),{c:'acc'});tg('mixing plane','m10',new V3(.3,3.9,.5),{c:'v'});tg('pressure probes','m11',new V3(-.95,4.3,0),{c:'acc'});
   tg('exaggerated','m12',new V3(0,3.95,0));tg('vane wakes','m13',new V3(-1.15,-1.15,3.3),{c:'v'});
   tg('Stage 1 · tall blades','m9',new V3(-5.15,4.25,0),{s:'Stage 1'});tg('Stage 7 · short blades','m9',new V3(5.15,4.25,0),{s:'Stage 7'});tg('mean line','m9',new V3(.5,2.75,1.45),{c:'acc'});
@@ -225,8 +226,10 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
   /* ---------- camera ---------- */
   let pose=null,fly=null,lastIn=-1e9,offPose=false,need=true;const controls=new T.OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.08;controls.enablePan=false;controls.minPolarAngle=10*RAD;controls.maxPolarAngle=170*RAD;controls.rotateSpeed=.7;
   let dragging=false;controls.addEventListener('start',()=>{fly=null;dragging=true;lastIn=performance.now();offPose=true;$('#recenter').style.display='inline-flex'});controls.addEventListener('change',()=>{need=true});controls.addEventListener('end',()=>{dragging=false;lastIn=performance.now()});
-  function poseOf(s){const sr=safeRect(),W=canvas.clientWidth||1,H=canvas.clientHeight||1,ph=LAYOUT!=='wide',bx=ph?s.bp:s.bw,tn=Math.tan(15*RAD),d=Math.max(bx[1]*H/(2*tn*sr.h),bx[0]*H/(2*tn*sr.w));
-    return {az:s.az*RAD,el:s.el*RAD,t:new T.Vector3(...s.t),d,sx:sr.x+sr.w/2-W/2,sy:sr.y+sr.h/2-H/2}}
+  function poseOf(s){const sr=safeRect(),W=canvas.clientWidth||1,H=canvas.clientHeight||1,ph=LAYOUT!=='wide',bx=ph?s.bp:s.bw,tn=Math.tan(15*RAD),d0=Math.max(bx[1]*H/(2*tn*sr.h),bx[0]*H/(2*tn*sr.w));
+    /* Focus width leaves a tall narrow strip: the hand-tuned box underestimates the turned model there, so fit its bounding sphere instead */
+    const foc=LAYOUT==='wide'&&STATE.focus,d=foc?Math.max(d0,Math.hypot(bx[0],bx[1])*.47/((Math.min(sr.w,sr.h)/2-12)*2*tn/H)):d0;
+    return {az:s.az*RAD,el:s.el*RAD,t:new T.Vector3(...(foc&&s.tf||s.t)),d,sx:sr.x+sr.w/2-W/2,sy:sr.y+sr.h/2-H/2}}
   function placeCam(p){const dir=new T.Vector3(-Math.sin(p.az)*Math.cos(p.el),Math.sin(p.el),Math.cos(p.az)*Math.cos(p.el));camera.position.copy(p.t).addScaledVector(dir,p.d);controls.target.copy(p.t);camera.lookAt(p.t);scene.fog.near=p.d*.92;scene.fog.far=p.d*.92+(p.d<12?14:22);controls.minDistance=p.d*.6;controls.maxDistance=p.d*2.5}
   function viewOff(p){const W=canvas.clientWidth||1,H=canvas.clientHeight||1;camera.setViewOffset(W,H,-p.sx,-p.sy,W,H)}
   let scn=SCENES.welcome;function doFly(s,user){scn=s;quiet(1500);const to=poseOf(s);offPose=false;$('#recenter').style.display='none';
@@ -234,7 +237,7 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
     const from=curPose();fly={from,to,t0:performance.now(),D:1200};}
   function curPose(){const off=camera.position.clone().sub(controls.target),d=off.length(),el=Math.asin(clamp(off.y/d,-1,1)),az=Math.atan2(-off.x,off.z);return {az,el,t:controls.target.clone(),d,sx:pose?pose.sx:0,sy:pose?pose.sy:0}}
   $('#recenter').addEventListener('click',()=>doFly(scn,true));
-  function resize(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;renderer.setSize(W,H,false);PSCALE.value=H*renderer.getPixelRatio()/(2*Math.tan(15*RAD));PMAX.value=7*renderer.getPixelRatio();camera.aspect=W/H;camera.updateProjectionMatrix();if(scn){const p=poseOf(scn);if(!fly&&!offPose){pose=p;placeCam(p)}else if(pose){pose.sx=p.sx;pose.sy=p.sy}viewOff(p);if(pose){pose.sx=p.sx;pose.sy=p.sy}}need=true}
+  function resize(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;renderer.setSize(W,H,false);PSCALE.value=H*renderer.getPixelRatio()/(2*Math.tan(15*RAD));PMAX.value=7*renderer.getPixelRatio();camera.aspect=W/H;camera.updateProjectionMatrix();if(scn){const p=poseOf(scn);if(fly)fly.to=p;if(!fly&&!offPose){pose=p;placeCam(p)}else if(pose){pose.sx=p.sx;pose.sy=p.sy}viewOff(p);if(pose){pose.sx=p.sx;pose.sy=p.sy}}need=true}
   /* ---------- per-frame ---------- */
   let on=false,ft=[],slow=0,quietUntil=0;const quiet=ms=>{quietUntil=performance.now()+(ms||1500);ft=[]};document.addEventListener('visibilitychange',()=>quiet());
   function frame(dt){if(!on)return;const now=performance.now();const moving=HERO.motion&&!RM();
@@ -308,14 +311,18 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
       const push=(p,from,d)=>{let dx=p[0]-from[0],dy=p[1]-from[1];const n=Math.hypot(dx,dy)||1;return [p[0]+dx/n*d,p[1]+dy/n*d]};
       L.push({el:A[0].el,p:push(tv,[cx,cy],20)},{el:A[1].el,p:push(tw,[cx,cy],20)},{el:A[2].el,p:push(um,[cx,cy],22)})}
     const SN=Object.keys(SCENES).find(k=>SCENES[k]===scn);
-    for(const t of TAGS){const on=!offPose&&!fly&&!STATE.focus&&t.sc.includes(SN);if(!on){t.el.style.display='none';continue}const v=(typeof t.p==='function'?t.p():t.p).clone(),q=v.clone().project(camera);
+    for(const t of TAGS){const on=!fly&&!STATE.focus&&t.sc.includes(SN);if(!on){t.el.style.display='none';continue}const v=(typeof t.p==='function'?t.p():t.p).clone(),q=v.clone().project(camera);
       if(q.z>1){t.el.style.display='none';continue}if(t.el.dataset.s){const tx=LAYOUT!=='wide'?t.el.dataset.s:t.el.dataset.l;if(t.el.textContent!==tx)t.el.textContent=tx}L.push({el:t.el,p:[(q.x+1)/2*W,(1-q.y)/2*H],tag:1})}
     for(const l of L){l.w=(l.el.offsetWidth||34)+6;l.h=(l.el.offsetHeight||22)+4}
     const cl=l=>{if(!l.tag)return;l.p[0]=clamp(l.p[0],clip.x+l.w/2+6,clip.x+clip.w-l.w/2-6);l.p[1]=clamp(l.p[1],clip.y+l.h/2+10,clip.y+clip.h-l.h/2-6)};L.forEach(cl);
     for(let it=0;it<30;it++){let moved=false;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],ox=(a.w+b.w)/2-Math.abs(a.p[0]-b.p[0]),oy=(a.h+b.h)/2-Math.abs(a.p[1]-b.p[1]);
       if(ox>0&&oy>0){moved=true;const ka=a.tag&&!b.tag?2:b.tag&&!a.tag?0:1,kb=2-ka;if(ox<oy){const d=(a.p[0]<b.p[0]?-1:1)*ox/2;a.p[0]+=d*ka;b.p[0]-=d*kb}else{const d=(a.p[1]<b.p[1]?-1:1)*oy/2;a.p[1]+=d*ka;b.p[1]-=d*kb}cl(a);cl(b)}}if(!moved)break}
     /* a tag that still sits on a vector label gives way: the vectors carry the physics */
-    for(const a of L)if(a.tag)for(const b of L)if(!b.tag&&!b.hid&&Math.abs(a.p[0]-b.p[0])<(a.w+b.w)/2-2&&Math.abs(a.p[1]-b.p[1])<(a.h+b.h)/2-2)a.hid=1;
+    /* a tag that still sits on a vector label steps aside to the nearest free spot; only if there is none does it give way (the vectors carry the physics) */
+    const over=(a,b)=>Math.abs(a.p[0]-b.p[0])<(a.w+b.w)/2-2&&Math.abs(a.p[1]-b.p[1])<(a.h+b.h)/2-2;
+    for(const a of L)if(a.tag&&L.some(b=>b!==a&&!b.hid&&!b.tag&&over(a,b))){const p0=a.p.slice();let ok=false;
+      for(const [dx,dy] of [[0,-34],[0,34],[-60,0],[60,0],[0,-68],[0,68],[-60,-34],[60,-34],[-60,34],[60,34],[0,-102],[0,102]]){a.p=[p0[0]+dx,p0[1]+dy];cl(a);if(!L.some(b=>b!==a&&!b.hid&&over(a,b))){ok=true;break}}
+      if(!ok){a.p=p0;a.hid=1}}
     for(const l of L){const inside=!l.hid&&l.p[0]>clip.x+8&&l.p[0]<clip.x+clip.w-8&&l.p[1]>clip.y+8&&l.p[1]<clip.y+clip.h-8;l.el.style.display=inside?'':'none';l.el.style.left=l.p[0]+'px';l.el.style.top=l.p[1]+'px'}}
   function stepDown(){quiet(2000);if(tier==='high'){tier='medium'}else if(tier==='medium'){tier='low';if(modes.compressor)modes.compressor.userData.igvMesh.visible=false}else{STAGE.use2d('slow');return}NPt=NP[tier];renderer.setPixelRatio(Math.min(PRC[tier],window.devicePixelRatio||1));resize()}
   function setOn(v){on=v;canvas.classList.toggle('on',v);lbl.style.display=v?'':'none';if(v){resize();need=true}}

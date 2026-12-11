@@ -11,7 +11,7 @@ function start3D(){if(OPTS.nogl||window.__noThree||!window.THREE||!THREE.OrbitCo
   try{G3=make3D($('#gl'));STAGE.g3=G3;if(HERO.view==='3d'){STAGE.use3d();G3.update();G3.fly(SCENES[CUR_SCENE]||SCENES.welcome,false)}
     $('#gl').addEventListener('webglcontextlost',e=>{e.preventDefault();try{G3.setOn(false)}catch(_){}G3=null;STAGE.g3=null;STAGE.use2d(true)})}
   catch(e){console.warn('3D failed, using the flat view',e);G3=null;STAGE.g3=null;STAGE.use2d(true)}}
-function wire(){
+function wire(){/* the sheet animates its width/height: re-measure the clear stage once it settles */$('#sheet').addEventListener('transitionend',e=>{if(e.target.id==='sheet'&&/width|height/.test(e.propertyName)){deckH();if(window.STAGE)STAGE.resize();if(S2&&S2.on&&S2.redraw)S2.redraw()}});
   addEventListener('hashchange',route);
   $('#themeBtn').addEventListener('click',()=>{const seq=[null,'light','dark'],i=seq.indexOf(STATE.theme);STATE.theme=seq[(i+1)%3];ST.set('theme',STATE.theme);applyTheme();toast('Theme: '+(STATE.theme||'system'));if(G3)G3.update();renderVisibleWidgets()});
   $('#lvlBtn').addEventListener('click',e=>{e.stopPropagation();STATE.popFrom=e.currentTarget;openPop(e.currentTarget,levelPop)});
@@ -68,7 +68,7 @@ function domTests(R){const ck=(name,ok,got,want)=>R.push({name,ok:!!ok,got,want:
     ck('55 widgets: no NaN, undefined or Infinity in chips or labels on first render ('+Object.keys(WID.reg).length+' widgets)',!bad55.length,bad55.slice(0,3).join(' | ')||0,0)}
   // 56 / 57 stage layout: mode switch clear of the deck; the clear 3D rectangle is not under the sheet, deck or headline
   if(!hasLayout)skip('56 mode switch clear of the deck'),skip('57 3D safe rectangle clear of sheet, deck and text');
-  else{const R_=e=>e&&e.getBoundingClientRect(),vis2=e=>{if(!e)return false;const r=R_(e);return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};
+  else{const R_=e=>e&&e.getBoundingClientRect(),vis2=e=>{if(!e)return false;const r=R_(e);const cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>.05};
     const ov=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
     const c=$('#stctl'),d=$('#deck');if(vis2(c)&&vis2(d))ck('56 mode switch never covered by the deck',!ov(R_(c),R_(d)),`stctl ${Math.round(R_(c).top)}-${Math.round(R_(c).bottom)}, deck from ${Math.round(R_(d).top)}`);else skip('56 mode switch clear of the deck (no switch at this width)');
     const sr=safeRect(),S={left:sr.x,top:sr.y,right:sr.x+sr.w,bottom:sr.y+sr.h},hits=[];
@@ -78,6 +78,10 @@ function domTests(R){const ck=(name,ok,got,want)=>R.push({name,ok:!!ok,got,want:
   if(!hasLayout||LAYOUT!=='phone'||STATE.snap!=='half')skip('58 phone clear 3D >= 250 px at half snap');else{const g=$('#deck').getBoundingClientRect().top-$('#top').getBoundingClientRect().bottom;ck('58 phone clear 3D >= 250 px at half snap',g>=250,Math.round(g)+' px',250)}
   // 59 every concept's scene has its own insight line, short enough for two lines at 390 px
   {const bad=C.filter(c=>{const s=SCENES[c.scene];return !s||!s.ins||s.ins.length>95}).map(c=>c.id);ck('59 every concept scene speaks its own insight line (<= 95 chars)',!bad.length,bad.join(' ')||13,13)}
+  // 60 overlay classes are private: every 3D label/tag in #lbl uses only s3-* classes, and nothing outside #lbl uses an s3-* class (a shared class once pushed a page off-screen)
+  {const ov=$$('#lbl *'),bad=[];const oc=new Set();for(const e of ov)for(const c of e.classList){oc.add(c);if(!c.startsWith('s3-'))bad.push('overlay .'+c)}
+    for(const e of $$('body *')){if(e.closest('#lbl'))continue;for(const c of e.classList)if(c.startsWith('s3-')||oc.has(c))bad.push((e.id||e.tagName)+' .'+c)}
+    ck('60 3D overlay classes unique (s3-* only inside #lbl)',!bad.length,bad.slice(0,4).join(' | ')||ov.length+' overlay nodes',0)}
   // 54 3D
   if(!G3||!G3.on){skip('54 3D blade counts, triangles, draw calls')}
   else{const cm=G3.camera;try{const info=G3.renderer.info.render;const comp=G3._comp&&G3._comp();const n=comp?[comp.rotorMesh.count,comp.stMesh.count,comp.igvMesh.count]:[0,0,0];

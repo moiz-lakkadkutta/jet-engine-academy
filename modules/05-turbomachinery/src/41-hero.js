@@ -26,11 +26,11 @@ const SCENES={
  m8:{ins:'Each blade is a stack of wing sections. The orange stacking line shows how they line up.',mode:'fan',az:55,el:6,t:[0,0,2.4],bw:[4.4,3.8],bp:[3.8,3.8],fx:{lab8:1}},
  m9:{ins:'Seven stages. Each squeezes a little, so the air needs less room and the blades get shorter.',mode:'train',az:10,el:8,t:[0,2.55,.4],bw:[14.4,4.2],bp:[13.6,5],fx:{}},
  m10:{ins:'The blue plane between rotor and stator is where steady CFD averages the flow.',mode:'compressor',az:28,el:10,t:[.2,0,2.4],bw:[5.4,3.4],bp:[4.6,3.4],fx:{mix:1,igv:1}},
- m11:{ins:'Eight probes ring the casing ahead of the rotor, listening for the first wobble of stall.',mode:'compressor',az:80,el:15,t:[-.7,0,0],bw:[8,8],bp:[7.8,7.8],fx:{probes:1}},
+ m11:{ins:'Eight probes ring the casing ahead of the rotor, listening for the first wobble of stall.',mode:'compressor',az:58,el:20,t:[-.7,0,0],bw:[8,8],bp:[7.8,7.8],fx:{probes:1}},
  m12:{ins:'Each blade shakes a little after its neighbour: a wave running round the ring (exaggerated).',mode:'fan',az:62,el:6,t:[0,0,0],bw:[8,8],bp:[7.8,7.8],fx:{vib:1}},
  m13:{ins:'The fixed vanes shed wakes. The rotor slices through them thousands of times a second.',mode:'compressor',az:0,el:0,t:[-.4,0,3],bw:[4.6,2.6],bp:[3.4,2.6],fx:{wakes:1,igv:1}},
  turbineHome:{mode:'turbine',az:30,el:14,t:[0,0,1.3],bw:[7.6,6.2],bp:[6.4,5.4],fx:{tri:1}},
- lab:{mode:'compressor',az:24,el:16,t:[0,.1,1.2],bw:[8.2,6.9],bp:[7.6,6.4],fx:{},dim:1}};
+ lab:{mode:'compressor',az:24,el:16,t:[0,.1,1.2],tf:[-.35,-.1,-.1],bw:[8.2,6.9],bp:[7.6,6.4],fx:{},dim:1}};
 const MODE_SCENE={compressor:'welcome',fan:'fan',centrifugal:'m5',turbine:'m6'};const modeScene=m=>m==='turbine'&&STATE.route==='home'?'turbineHome':MODE_SCENE[m];
 let CUR_SCENE=null,INS_SIG='',FRAME_FORCED=0;const insSig=()=>[HERO.n,HERO.vx,HERO.fanVx,HERO.U2,HERO.bs,HERO.tU,HERO.tpsi,HERO.span].join();
 function setScene(name,user){const s=SCENES[name]||SCENES.welcome;if(CUR_SCENE===name&&!user)return;CUR_SCENE=name;
@@ -70,21 +70,22 @@ const DECK=(()=>{let sl=[],tab='f';const P=PHY;
     else if(m==='centrifugal'){const c=HS.cen;U=HERO.U2;V=[['V₂',c.Vr2,c.Vt2,'#3f9cff'],['W₂',c.Vr2,c.Vt2-U,'#ff4f00']];dsw=null;lab=`exit: V_θ2 = ${fmt(c.Vt2)} m/s, slip σ ${c.sig.toFixed(3)}`}
     else {const t=HS.tur;U=t.U;V=[['V₂',t.Vx,t.k.vin*U,'#3f9cff'],['W₂',t.Vx,t.k.win*U,'#ff4f00'],['V₃',t.Vx,t.k.vout*U,'#3f9cff',1],['W₃',t.Vx,t.k.wout*U,'#ff4f00',1]];dsw=[t.k.vout*U,t.k.vin*U,t.Vx];lab=`work = ${fmt(U)} × ${fmt((t.k.vin-t.k.vout)*U)} = ${(t.w/1000).toFixed(0)} kJ/kg`}
     const mini=svg.dataset.mini==='1',r=svg.getBoundingClientRect(),W=r.width||(mini?76:210),H=r.height||(mini?58:150);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
-    const padX=mini?8:34,padT=mini?6:10,padB=mini?8:(big?52:34);let xs=[0],ys=[0];V.forEach(v=>{xs.push(v[2]);ys.push(v[1])});const mnx=Math.min(...xs),mxx=Math.max(...xs),mxy=Math.max(...ys);
+    const padX=mini?8:34,padT=mini?6:10,padB=mini?8:(big?70:46);let xs=[0],ys=[0];V.forEach(v=>{xs.push(v[2]);ys.push(v[1])});const mnx=Math.min(...xs),mxx=Math.max(...xs),mxy=Math.max(...ys);
     const s=Math.min((W-2*padX)/(mxx-mnx||1),(H-padT-padB)/(mxy||1)),ox=padX+((W-2*padX)-(mxx-mnx)*s)/2-mnx*s,oy=padT;
     const P_=(a,t)=>[ox+t*s,oy+a*s],L=[];
     if(dsw){const a=P_(dsw[2],dsw[0]),b=P_(dsw[2],dsw[1]);sv('line',{x1:a[0],y1:a[1]+(mini?4:7),x2:b[0],y2:b[1]+(mini?4:7),stroke:'#ffb14a','stroke-width':mini?4:6,'stroke-linecap':'round',opacity:.95},svg);
-      if(!mini)L.push({t:'Δ swirl',x:(a[0]+b[0])/2,y:a[1]+26,c:'#ffb14a',fix:1,w:62})}
+      if(!mini)L.push({t:'Δ swirl',x:(a[0]+b[0])/2,c:'#ffb14a',fix:1,w:62})}
     sv('line',{x1:ox,y1:oy,x2:ox,y2:oy+mxy*s,stroke:'#f4f1ea55','stroke-dasharray':'3 4'},svg);
     for(const v of V){const p=P_(v[1],v[2]);arrow(svg,ox,oy,p[0],p[1],v[3],{dash:v[4]?'5 4':null,w:mini?(v[4]?1.6:2):(v[4]?2:2.6)})}
     const w1=P_(V[1][1],V[1][2]),v1=P_(V[0][1],V[0][2]);arrow(svg,w1[0],w1[1],v1[0],v1[1],'#c9c5bd',{w:mini?1.6:2});
-    if(!mini){for(const v of V){const p=P_(v[1],v[2]),dx=p[0]-ox,dy=p[1]-oy,n=Math.hypot(dx,dy)||1;L.push({t:v[0],x:p[0]+dx/n*14,y:p[1]+dy/n*10+4,c:v[3]==='#ff4f00'?'#ff9a66':'#9fd0ff'})}
-      L.push({t:'U',x:(w1[0]+v1[0])/2,y:w1[1]-8,c:'#c9c5bd'});
-      for(const l of L){l.w=l.w||(l.t.length*9+6);l.h=18;l.x=clamp(l.x,l.w/2+1,W-l.w/2-1)}
-      for(let it=0;it<30;it++){let mv=false;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],ox_=(A.w+B.w)/2+2-Math.abs(A.x-B.x),oy_=(A.h+B.h)/2-Math.abs(A.y-B.y);
-        if(ox_>0&&oy_>0){mv=true;const sx=A.x<B.x?-1:1;if(A.fix){B.x-=sx*ox_}else if(B.fix){A.x+=sx*ox_}else{A.x+=sx*ox_/2;B.x-=sx*ox_/2}}}
-        for(const l of L)l.x=clamp(l.x,l.w/2+1,W-l.w/2-1);if(!mv)break}
-      for(const l of L)svt(svg,l.x,l.y,l.t,{fill:l.c,'text-anchor':'middle',class:l.fix?null:'mono','font-weight':l.fix?600:null,'paint-order':'stroke',stroke:'#0c0f14','stroke-width':3})}
+    if(!mini){/* labels: tips all sit on one line (same axial speed), so place V/W names in rows under it, first free row wins; Δ swirl goes last */
+      const y0=oy+mxy*s,rowY=[y0+22,y0+39,y0+56].filter(y=>y<=H-(big?26:2)),placed=[{x:(w1[0]+v1[0])/2,y:w1[1]-8,w:14,h:18,t:'U',c:'#c9c5bd',up:1}];
+      const hit=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+4&&Math.abs(a.y-b.y)<(a.h+b.h)/2;
+      const put=(l,xs)=>{l.h=17;for(const y of rowY)for(const x0 of xs){const c=Object.assign({},l,{x:clamp(x0,l.w/2+1,W-l.w/2-1),y});if(!placed.some(q=>hit(q,c))){placed.push(c);return}}
+        placed.push(Object.assign(l,{x:clamp(xs[0],l.w/2+1,W-l.w/2-1),y:rowY[rowY.length-1]}))};
+      V.map(v=>({v,p:P_(v[1],v[2])})).sort((a,b)=>a.p[0]-b.p[0]).forEach(({v,p})=>put({t:v[0],w:v[0].length*9+6,c:v[3]==='#ff4f00'?'#ff9a66':'#9fd0ff'},[p[0],p[0]-10,p[0]+10,p[0]-20,p[0]+20]));
+      for(const l of L){const span=dsw?Math.abs(P_(0,dsw[1])[0]-P_(0,dsw[0])[0])/2:0;put(Object.assign({},l),[l.x,l.x-span*.6,l.x+span*.6,l.x-span,l.x+span])}
+      for(const l of placed)svt(svg,l.x,l.y,l.t,{fill:l.c,'text-anchor':'middle',class:l.fix?null:'mono','font-weight':l.fix?600:null,'paint-order':'stroke',stroke:'#0c0f14','stroke-width':3})}
     if(big){svt(svg,W/2,H-8,lab,{fill:'#f4f1eab8','text-anchor':'middle',class:'mono'})}
     return lab}
   function update(){build();const m=HERO.mode==='train'?'compressor':HERO.mode;let pr,lo=1,hi=1.8,arc=null,sub='',num='',chip=['working','ok'],cmx=0,cmw='',cmi='';

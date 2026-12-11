@@ -32,7 +32,7 @@ function deckH(){const d=$('#deck'),app=$('#app');if(!d)return;const r=d.getBoun
 /* the hero's safe rectangle: the part of the stage that nothing covers (top bar, headline, mode switch, deck, sheet) */
 function safeRect(){const A=$('#app'),app=A.getBoundingClientRect(),s=$('#sheet').getBoundingClientRect(),d=$('#deck').getBoundingClientRect(),home=A.classList.contains('home'),eng=A.classList.contains('engaged');
   const headB=0,c=$('#stctl').getBoundingClientRect();
-  if(LAYOUT==='wide'){let top=headB||72;if(!home&&c.height)top=c.bottom+10;let bot=d.top-12;if(home&&c.height)bot=Math.min(bot,c.top-10);return {x:24,y:top,w:Math.max(100,s.left-48),h:Math.max(100,bot-top)}}
+  if(LAYOUT==='wide'){let top=headB||72;const foc=A.classList.contains('focus');/* Focus width hides the deck and mode switch: the whole strip left of the sheet is free */if(!home&&c.height&&!foc)top=c.bottom+10;let bot=foc?app.bottom-24:d.top-12;if(home&&c.height)bot=Math.min(bot,c.top-10);return {x:24,y:top,w:Math.max(100,s.left-48),h:Math.max(100,bot-top)}}
   const mp=$('#mpill').getBoundingClientRect(),top=Math.max(LAYOUT==='pane'&&mp.height?mp.bottom+6:56,headB),deckOn=d.height&&getComputedStyle($('#deck')).opacity!=='0',bot=(deckOn?Math.min(s.top,d.top):s.top)-8;
   return {x:8,y:top,w:app.width-16,h:Math.max(80,bot-top)};}
 /* ---------- sheet snapping (pane/phone) ---------- */
@@ -187,10 +187,21 @@ function renderHome(sin){const nu=nextUp(),last=ST.get('last',null);
 function setProfile(k){STATE.prof=k;STATE.level={new:2,student:4,researcher:5}[k];ST.set('prof',k);ST.set('level',STATE.level);updateLevelBtn();const y=$('#sbody').scrollTop;renderSheet();renderRail();$('#sbody').scrollTop=y}
 function updateLevelBtn(){$('#lvlBtn .lt').textContent='Up to: '+LEVELS[STATE.level];$('#lvlBtn').setAttribute('aria-label','Level filter: up to '+LEVELS[STATE.level])}
 /* ---------- analogies ---------- */
-function renderAnalogies(sin){sin.append(h('div',{html:'<div class="eyeb">Everyday life first</div><h1 class="ctitle">Analogies</h1><p class="mean">Every hard idea in this module has a twin you have already felt. Tap a row to open its idea.</p>'}));
-  const t=h('table',{class:'tb'});t.innerHTML='<thead><tr><th>Idea</th><th>Everyday hook</th><th>Concept</th></tr></thead>';const tb=h('tbody');
-  for(const [i,a,c] of ANALOGIES){const id=c.split(',')[0].trim(),cc=C[CI(id)],nm=cc?`Idea ${CI(id)+1} · ${cc.short}`:c,tr=h('tr',{tabindex:0,style:'cursor:pointer',role:'link','aria-label':`${i}: ${a}. Open ${nm}.`},h('td',{'data-l':'Idea'},i),h('td',{'data-l':'Think of it like'},a),h('td',{'data-l':'Open'},h('span',{class:'alink'},nm+' ›')));
-    tr.onclick=()=>go(id);tr.onkeydown=e=>{if(e.key==='Enter')go(id)};tb.append(tr)}t.append(tb);sin.append(h('div',{class:'tbw'},t));}
+function renderAnalogies(sin){const LIM=(typeof ANALOGY_LIMITS!=='undefined'&&ANALOGY_LIMITS)||{};
+  sin.append(h('div',{class:'an-hd',html:`<div class="eyeb">Everyday life first</div><h1 class="ctitle">Analogies</h1><p class="mean">Every hard idea here has a twin you have already felt. A great teacher also tells you where the twin stops being true, because that is where the real physics starts. Tap a card to open its idea.</p>`}));
+  const groups=new Map();for(const a of ANALOGIES){const id=a[2].split(',')[0].trim();if(!groups.has(id))groups.set(id,[]);groups.get(id).push(a)}
+  const ids=[...groups.keys()].sort((x,y)=>CI(x)-CI(y));
+  const jump=h('nav',{class:'an-jump','aria-label':'Jump to an idea'});ids.forEach(id=>{const k=CI(id);jump.append(h('button',{type:'button',onclick:()=>{const t=document.getElementById('an-'+id);if(t)t.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})},'aria-label':k>=0?`Idea ${k+1}, ${C[k].short}`:id},k>=0?String(k+1):id))});sin.append(jump);
+  const crack='<svg class="an-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h6l-1.5 3M18 10h-6l1.5-3"/></svg>';
+  for(const id of ids){const k=CI(id),cc=C[k],sec=h('section',{class:'an-g',id:'an-'+id,'aria-label':cc?`Idea ${k+1}: ${cc.name}`:id});
+    sec.append(h('h2',{class:'an-gh',html:cc?`<span class="n">${k+1}</span>${esc(cc.name)}`:esc(id)}));const grid=h('div',{class:'an-grid'});
+    for(const [i,a,c] of groups.get(id)){const lim=LIM[i]||'',also=c.split(',').slice(1).map(x=>x.trim()).filter(x=>CI(x)>=0);
+      const card=h('a',{class:'an-card',href:'#'+id,'aria-label':`${i}. ${a}.${lim?' Where it breaks: '+lim:''} Open idea ${k+1}, ${cc?cc.short:id}.`});
+      card.append(h('span',{class:'an-k'},i),h('span',{class:'an-hook'},a));
+      if(lim)card.append(h('span',{class:'an-lim',html:`<span class="an-lk">${crack}Where it breaks</span>${esc(lim)}`}));
+      card.append(h('span',{class:'an-go',html:`Open idea ${k+1} · ${esc(cc?cc.short:id)} <span aria-hidden="true">›</span>${also.length?`<span class="an-also">also ${also.map(x=>'idea '+(CI(x)+1)).join(', ')}</span>`:''}`}));
+      grid.append(card)}
+    sec.append(grid);sin.append(sec)}}
 /* ---------- popovers ---------- */
 function openPop(anchor,build){const p=$('#pop');p.innerHTML='';build(p);p.classList.add('on');const r=anchor.getBoundingClientRect(),W=$('#app').clientWidth;
   p.style.top=(r.bottom+8)+'px';p.style.left=clamp(r.right-p.offsetWidth,8,W-p.offsetWidth-8)+'px';STATE.popFrom=anchor;const f=p.querySelector('button');if(f)f.focus()}

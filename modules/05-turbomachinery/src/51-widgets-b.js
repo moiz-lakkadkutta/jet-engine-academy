@@ -153,29 +153,85 @@ WID.reg.W6b=el=>{const fr=frame(el,{title:'The stadium gate',job:'Lower the pres
     fr.chips([['throat Mach',r.M.toFixed(2),r.choked?'warn':''],['mass flow',`${r.mdot.toFixed(1)} kg/s`],['flow function',r.F.toFixed(5)]]);
     if(r.choked&&PRn>=3)maxedPR=true;if(r.choked&&p0>30)raisedP=true;if(maxedPR&&raisedP)fr.aha('Past the gate\'s limit, only what happens upstream matters: more pressure in front pushes more through, lowering the pressure behind does nothing. This is why the turbine sets the compressor\'s working line.');}
   fr.onResize=draw;draw();if(!RM())fr.tick(dt=>{ph+=dt;draw()});return fr;};
-/* ---------- W7a loss budget ---------- */
-function lossWidget(el,simple){const fr=frame(el,simple?{title:'The loss budget',job:'Open the tip gap and load the blade harder. Watch which hole leaks most.',cap:'A teaching budget built from textbook rules of thumb. Real loss accounting needs measurements or CFD.'}:{title:'The loss budget',job:'This stage is 90.6% efficient. Get it above 92%. Then see what an old, worn engine looks like.',predict:['Which is the biggest single loss in this stage?',['friction on the blade surfaces','the tip gap','the end walls'],0],cap:'A teaching budget built from textbook rules of thumb. Real loss accounting needs measurements or CFD.'});
-  let df=.4,clr=1,AR=2,M=.78,ph=0;const P=h('div',{style:'display:flex;flex-wrap:wrap;gap:12px'});fr.vis.append(P);const s1=sv('svg',{role:'img','aria-label':'Leaky bucket'},P),s2=sv('svg',{role:'img','aria-label':'Where the work went'},P);
-  const sD=slider(fr.ctl,{l:'Blade loading (diffusion factor)',min:.25,max:.65,step:.01,v:df,f:v=>v.toFixed(2),on:v=>{df=v;draw()}}),sC=slider(fr.ctl,{l:'Tip clearance, % of blade height',min:0,max:4,step:.1,v:clr,f:v=>v.toFixed(1)+'%',on:v=>{clr=v;draw();HERO.clr=v;STAGE.update()}});let sA,sM;
-  if(!simple){sA=slider(fr.ctl,{l:'Blade aspect ratio (height/chord)',min:1,max:4,step:.1,v:AR,f:v=>v.toFixed(1),on:v=>{AR=v;draw()}});sM=slider(fr.ctl,{l:'Relative Mach number at the rotor',min:.6,max:1.6,step:.02,v:M,f:v=>v.toFixed(2),on:v=>{M=v;draw()}});
+/* ---------- W7a loss budget: a leaky pipe drawn as a Sankey, plus a tip-gap close-up ---------- */
+function lossWidget(el,simple){const fr=frame(el,simple?{title:'The loss budget',job:'Open the tip gap and load the blade harder. Watch which hole leaks most.',cap:'A teaching budget built from textbook rules of thumb. Real loss accounting needs measurements or CFD.'}:{title:'The loss budget',job:'This stage is 90.7% efficient. Get it above 92%. Then see what an old, worn engine looks like.',predict:['Which is the biggest single loss in this stage?',['friction on the blade surfaces','the tip gap','the end walls'],0],cap:'Read it like a leaky pipe: the shaft work flows in from the left, every hole lets some out, and what reaches the right is useful pressure. Each stream is drawn as thick as its loss. A teaching budget built from textbook rules of thumb; real loss accounting needs measurements or CFD.'});
+  let df=.4,clr=1,AR=2,M=.78,ph=0;el.classList.add('lossw');
+  const P=h('div',{class:'lw-p'});fr.vis.append(P);
+  const c1=h('div',{class:'lw-c'}),c2=h('div',{class:'lw-c'});P.append(c1,c2);
+  c1.append(h('div',{class:'lw-h'},'Where the shaft work goes'));c2.append(h('div',{class:'lw-h'},'Close-up: the tip gap'));
+  const s1=sv('svg',{role:'img'},c1),big=h('p',{class:'lw-big','aria-live':'polite'});c1.append(big);const s2=sv('svg',{role:'img'},c2);
+  const sD=slider(fr.ctl,{l:'Blade loading (diffusion factor)',ls:'Blade loading (DF)',min:.25,max:.65,step:.01,v:df,f:v=>v.toFixed(2),on:v=>{df=v;draw()}}),sC=slider(fr.ctl,{l:'Tip clearance, % of blade height',ls:'Tip gap, % of height',min:0,max:4,step:.1,v:clr,f:v=>v.toFixed(1)+'%',on:v=>{clr=v;draw();HERO.clr=v;STAGE.update()}});let sA,sM;
+  if(!simple){sA=slider(fr.ctl,{l:'Blade aspect ratio (height/chord)',ls:'Aspect ratio (h/c)',min:1,max:4,step:.1,v:AR,f:v=>v.toFixed(1),on:v=>{AR=v;draw()}});sM=slider(fr.ctl,{l:'Relative Mach number at the rotor',ls:'Rotor relative Mach',min:.6,max:1.6,step:.02,v:M,f:v=>v.toFixed(2),on:v=>{M=v;draw()}});
     fr.foot.append(h('button',{class:'btn-o',type:'button',onclick:()=>{clr=2.5;df=.45;sC.set(clr);sD.set(df);draw();fr.aha('The worn engine: rubs opened the gap to 2.5% and rough, thicker boundary layers raised the loading to DF 0.45. Efficiency falls to about 86.4%. Airlines wash compressors and fight for every tenth of a millimetre.',false)}},'Worn engine'))}
   fr.reset(()=>{df=.4;clr=1;AR=2;M=.78;sD.set(df);sC.set(clr);if(sA){sA.set(AR);sM.set(M)}fr.unaha();draw()});
-  function draw(){const c=COL(),W=fr.W(),two=W>=600,w1=two?Math.floor((W-12)*.42):W,H=250,b=PHY.lossBudget(df,clr,AR,M),Ls=[['surfaces',b.dp,c.cold],['end walls',b.de,c.warm],['tip gap',b.dt,c.acc],['shock',b.ds,c.bad]];
-    s1.setAttribute('width',w1);s1.setAttribute('height',H);s1.setAttribute('viewBox',`0 0 ${w1} ${H}`);s1.innerHTML='';const bx=w1/2-70,by=30,bw=140,bh=170,lvl=b.eta;
-    sv('path',{d:`M${bx} ${by}L${bx+12} ${by+bh}H${bx+bw-12}L${bx+bw} ${by}`,fill:c.tile,stroke:c.ink2,'stroke-width':3},s1);
-    const wy=by+bh*(1-clamp((lvl-.7)/.3,0,1));sv('path',{d:`M${bx+2+(wy-by)/bh*12} ${wy}H${bx+bw-2-(wy-by)/bh*12}L${bx+bw-12} ${by+bh}H${bx+12}Z`,fill:c.cold,opacity:.55},s1);
-    svt(s1,w1/2,wy-8,`${(lvl*100).toFixed(1)}%`,{fill:c.ink,'text-anchor':'middle','font-weight':600,class:'mono'});
-    Ls.forEach(([l,v,col],i)=>{if(v<=0)return;const left=i%2===0,hy=by+bh*(.45+.15*Math.floor(i/2)),hx=left?bx+6+(hy-by)/bh*12:bx+bw-6-(hy-by)/bh*12,len=10+v*700,dir=left?-1:1;
-      const jet=`M${hx} ${hy}Q${hx+dir*len*.6} ${hy} ${hx+dir*len} ${hy+len*.7}`;sv('path',{d:jet,stroke:col,'stroke-width':2+v*60,fill:'none','stroke-linecap':'round',opacity:.8,'stroke-dasharray':RM()?null:'10 6','stroke-dashoffset':(-ph*40).toFixed(0)},s1);
-      svt(s1,clamp(hx+dir*len*.5,40,w1-40),hy-8-v*30,l,{fill:col,'text-anchor':'middle','font-weight':600,'paint-order':'stroke',stroke:c.surf,'stroke-width':4})});
-    const w2=two?W-w1-12:W;s2.setAttribute('width',w2);s2.setAttribute('height',H);s2.setAttribute('viewBox',`0 0 ${w2} ${H}`);s2.innerHTML='';svt(s2,0,18,'Where the work went',{fill:c.ink,'font-weight':600});
-    const bw2=w2-4;let x=0;sv('rect',{x:0,y:30,width:bw2*b.eta,height:34,fill:c.ok,opacity:.7},s2);x=bw2*b.eta;svt(s2,6,52,`useful pressure ${(b.eta*100).toFixed(1)}%`,{fill:'#fff','font-weight':600});
-    Ls.forEach(([l,v,col],i)=>{const w=bw2*v;sv('rect',{x,y:30,width:w,height:34,fill:col,class:'lseg','data-l':l,style:'cursor:pointer'},s2);x+=w;svt(s2,0,92+i*24,`${l}: ${(v*100).toFixed(1)} points`,{fill:col===c.warm?c.warm:col})});
-    // tip cross-section
-    const ty=196,gap=clr*6;sv('rect',{x:10,y:ty-6,width:w2-20,height:6,fill:c.ink2},s2);sv('rect',{x:w2/2-50,y:ty+gap,width:100,height:40,rx:6,fill:c.metal},s2);
-    if(clr>0)sv('path',{d:`M${w2/2+60} ${ty+gap+14}C${w2/2+40} ${ty+gap/2},${w2/2-40} ${ty+gap/2},${w2/2-70} ${ty+gap+18}`,stroke:c.acc,'stroke-width':1.5+clr,fill:'none','marker-end':''},s2);
-    svt(s2,w2/2,ty-16,`tip gap ${clr.toFixed(1)}% · leakage jet`,{fill:c.ink2,'text-anchor':'middle'});
-    fr.chips([['η',(b.eta*100).toFixed(1)+'%',b.eta>=.92?'ok':''],['profile',b.dp.toFixed(4)],['end wall',b.de.toFixed(4)],['tip',b.dt.toFixed(4)],['shock',b.ds.toFixed(4)]]);
-    if(!simple&&b.eta>.92)fr.aha('Above 92%. There is no single villain. Efficiency is won a tenth of a point at a time, in the corners. And yet the biggest hole, the blade surfaces, is under half of the total.');}
+  const ink=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#fff';const n=parseInt(m[1],16),L=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;return L>.55?'#0c0f14':'#ffffff'};
+  const pt=v=>(v*100).toFixed(1);
+  function sankey(c,W,b){const Ls=[['surfaces',b.dp,c.cold],['end walls',b.de,c.warm],['tip gap',b.dt,c.acc]];if(!simple)Ls.push(['shock',b.ds,c.bad]);
+    const r0=10,n=Ls.length,sum=Ls.reduce((a,l)=>a+l[1]*100,0),k=Math.min(5,110/Math.max(sum,1e-6)),U=40,x0=6,x1=W-6,yt=34;
+    const th=Ls.map(l=>l[1]*100*k),tot=th.reduce((a,b)=>a+b,0),fr0=n===4?[.17,.38,.59,.78]:[.2,.45,.7],xs=fr0.map(f=>Math.round(x0+f*(x1-x0)));
+    const vt=(l,v)=>v*100*k<=.3?(l==='shock'?'0 (M < 1)':'0'):pt(v)+' pts',lw=Ls.map(([l,v])=>Math.max(l.length*7.6,vt(l,v).length*8.6)),cxs=xs.map((x,i)=>x+r0+th[i]/2);
+    let stag=false;for(let i=1;i<n;i++)if(cxs[i]-cxs[i-1]<(lw[i]+lw[i-1])/2+16)stag=true;
+    const yb0=yt+U+tot,wallB=yb0+4,dropA=wallB+30,dropB=wallB+(stag?78:30),H=dropB+(stag?44:44);
+    s1.setAttribute('width',W);s1.setAttribute('height',H);s1.setAttribute('viewBox',`0 0 ${W} ${H}`);s1.innerHTML='';
+    s1.setAttribute('aria-label',`Leaky pipe. Shaft work 100% flows in. ${Ls.map(l=>`${l[0]} leaks ${pt(l[1])} points`).join(', ')}. Useful pressure out: ${pt(b.eta)}%.`);
+    const g=sv('g',{},s1);
+    // pipe walls (top continuous; bottom with a gap where each stream leaves)
+    sv('line',{x1:x0,x2:x1-14,y1:yt-4,y2:yt-4,stroke:c.ink3,'stroke-width':3,'stroke-linecap':'round'},g);
+    // useful layer on top, ends in an arrow
+    sv('path',{d:`M${x0} ${yt}H${x1-14}L${x1} ${yt+U/2}L${x1-14} ${yt+U}H${x0}Z`,fill:c.ok},g);
+    // loss layers stacked from the bottom: layer i peels at hole i, so layer 0 is the bottom one
+    let yb=yb0;const r=10,cuts=[];
+    Ls.forEach(([l,v,col],i)=>{const t=th[i],xi=xs[i],ytop=yb-t,yEnd=i%2&&stag?dropB:dropA;
+      if(t>.3){const d=`M${x0} ${ytop}H${xi}A${r+t} ${r+t} 0 0 1 ${xi+r+t} ${yb+r}V${yEnd-10}L${xi+r+t/2} ${yEnd}L${xi+r} ${yEnd-10}V${yb+r}A${r} ${r} 0 0 0 ${xi} ${yb}H${x0}Z`;
+        sv('path',{d,fill:col,opacity:.9},g);
+        if(!RM()&&t>3)sv('path',{d:`M${x0} ${ytop+t/2}H${xi}A${r+t/2} ${r+t/2} 0 0 1 ${xi+r+t/2} ${yb+r}V${yEnd-12}`,fill:'none',stroke:'#ffffff','stroke-opacity':.45,'stroke-width':1.5,'stroke-dasharray':'2 12','stroke-dashoffset':(-ph*30).toFixed(1)},g);
+        cuts.push([xi+r-3,xi+r+t+3])}
+      else cuts.push(null);
+      // label at the end of its own stream, with a leader when the stream is thin
+      const lx=clamp(xi+r+t/2,lw[i]/2+2,W-lw[i]/2-2),ly=yEnd+18,zero=t<=.3;
+      if(zero){sv('line',{x1:xi+r,x2:xi+r,y1:wallB+2,y2:yEnd-2,stroke:col,'stroke-width':1.5,'stroke-dasharray':'3 4'},g)}
+      svt(g,lx,ly,l,{fill:col,'text-anchor':'middle','font-weight':600,'font-size':14});
+      svt(g,lx,ly+18,vt(l,v),{fill:c.ink2,'text-anchor':'middle',class:'mono','font-size':14});
+      yb=ytop});
+    // bottom wall with holes
+    let x=x0;const segs=[];cuts.forEach(cu=>{if(!cu)return;segs.push([x,cu[0]]);x=cu[1]});segs.push([x,x1-14]);
+    segs.forEach(([a,bq])=>{if(bq>a)sv('line',{x1:a,x2:bq,y1:wallB,y2:wallB,stroke:c.ink3,'stroke-width':3,'stroke-linecap':'round'},g)});
+    // labels on the pipe itself
+    svt(g,x0,yt-12,'shaft work in · 100%',{fill:c.ink,'font-weight':600,'font-size':14});
+    const ut=`useful pressure ${pt(b.eta)}%`;svt(g,x1-20,yt+U/2+5,ut,{fill:ink(c.ok),'text-anchor':'end','font-weight':700,'font-size':15});
+    if(!RM())sv('path',{d:`M${x0} ${yt+U*.72}H${x1-20}`,stroke:ink(c.ok),'stroke-opacity':.25,'stroke-width':1.5,'stroke-dasharray':'2 14','stroke-dashoffset':(-ph*30).toFixed(1),fill:'none'},g);
+    if(k<5)svt(g,x1,yt-12,`streams at ${Math.round(k/5*100)}% scale`,{fill:c.ink3,'text-anchor':'end','font-size':14});
+    // which hole is biggest
+    const ends=b.de+b.dt,mx=Ls.reduce((a,l)=>l[1]>a[1]?l:a);
+    const bh=`<b>Biggest hole: ${esc(mx[0])} (${pt(mx[1])} points).</b> `+(ends>b.dp?`But the blade <i>ends</i> together, end walls + tip gap, leak <b>${pt(ends)}</b> points: more than the whole blade surface (${pt(b.dp)}).`:`The blade surface (${pt(b.dp)}) now out-leaks end walls + tip gap together (${pt(ends)}).`);if(big._h!==bh){big._h=bh;big.innerHTML=bh}
+    return Ls}
+  function tipZoom(c,W){const H=180,cx=W/2,bw=Math.min(150,W*.4),gap=clr*9,ct=34,ty=ct+gap;s2.setAttribute('width',W);s2.setAttribute('height',H);s2.setAttribute('viewBox',`0 0 ${W} ${H}`);s2.innerHTML='';
+    s2.setAttribute('aria-label',`Tip gap close-up: gap ${clr.toFixed(1)}% of blade height. Air squirts over the tip from the high-pressure side to the low-pressure side and rolls into a vortex.`);
+    const g=sv('g',{},s2);
+    // casing with hatching
+    sv('rect',{x:0,y:ct-22,width:W,height:22,fill:c.tile},g);for(let x=-20;x<W;x+=12)sv('line',{x1:x,y1:ct,x2:x+16,y2:ct-22,stroke:c.ink3,'stroke-width':1.2},g);
+    sv('line',{x1:0,x2:W,y1:ct,y2:ct,stroke:c.ink2,'stroke-width':2.5},g);svt(g,8,ct-6,'casing',{fill:c.ink,'font-weight':600,'font-size':14,'paint-order':'stroke',stroke:c.tile,'stroke-width':5});
+    // blade tip (rounded top)
+    sv('path',{d:`M${cx-bw/2} ${H}V${ty+6}Q${cx-bw/2} ${ty} ${cx-bw/2+6} ${ty}H${cx+bw/2-6}Q${cx+bw/2} ${ty} ${cx+bw/2} ${ty+6}V${H}Z`,fill:c.metal,opacity:.85},g);
+    svt(g,cx,H-14,'blade tip',{fill:ink(c.metal),'text-anchor':'middle','font-weight':600,'font-size':14});
+    svt(g,cx-bw/2-8,H-40,'high p',{fill:c.ink2,'text-anchor':'end','font-size':14});svt(g,cx-bw/2-8,H-22,'side +',{fill:c.ink2,'text-anchor':'end','font-size':14});
+    svt(g,cx+bw/2+8,H-40,'low p',{fill:c.ink2,'font-size':14});svt(g,cx+bw/2+8,H-22,'side −',{fill:c.ink2,'font-size':14});
+    // gap dimension
+    if(gap>0){sv('line',{x1:cx+bw/2-18,x2:cx+bw/2-18,y1:ct+1,y2:ty-1,stroke:c.ink,'stroke-width':1.5},g)}
+    const mm=(clr*.5).toFixed(2).replace(/0$/,''),sheets=Math.round(clr*5);
+    svt(g,cx,ty+22,clr>0?`gap ${clr.toFixed(1)}%`:'rubbing',{fill:ink(c.metal),'text-anchor':'middle','font-weight':600,'font-size':14,class:'mono'});
+    // leakage jet: up the pressure side, over the tip, curling into a vortex on the suction side
+    if(clr>0){const w=2+clr*3,ym=ct+gap/2,vx=cx+bw/2+Math.min(40,W*.1),vy=ct+18+gap*.6,R0=8+clr*3;
+      let d=`M${cx-bw/2-26} ${H-58}C${cx-bw/2-14} ${ym+18},${cx-bw/2-6} ${ym},${cx-bw/2+10} ${ym}H${cx+bw/2-4}C${cx+bw/2+16} ${ym},${vx+R0} ${vy-R0},${vx+R0} ${vy}`;
+      for(let a=0;a<=Math.PI*3.2;a+=.25){const rr=R0*(1-a/(Math.PI*4.2));d+=`L${(vx+rr*Math.cos(a)).toFixed(1)} ${(vy+rr*Math.sin(a)).toFixed(1)}`}
+      sv('path',{d,fill:'none',stroke:c.acc,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',opacity:.9},g);
+      if(!RM())sv('path',{d,fill:'none',stroke:'#ffffff','stroke-opacity':.55,'stroke-width':Math.max(1.2,w*.35),'stroke-dasharray':'3 11','stroke-dashoffset':(-ph*34).toFixed(1)},g);
+      svt(g,Math.min(vx-R0,W-124),Math.min(H-64,vy+R0+22),'leakage vortex',{fill:c.acc,'font-weight':600,'font-size':14,'paint-order':'stroke',stroke:c.surf,'stroke-width':4})}
+    const note=h('p',{class:'lw-n'});note.innerHTML=clr>0?`On a 5 cm blade that is <b>${mm} mm</b>, about ${sheets} sheet${sheets===1?'':'s'} of paper. It costs <b>${pt(2*clr/100)}</b> points.`:'Zero gap means a rub: the blade grinds into the casing. Real engines live with a few tenths of a millimetre.';
+    const old=c2.querySelector('.lw-n');if(old){if(old.innerHTML!==note.innerHTML)old.replaceWith(note)}else c2.append(note)}
+  function draw(){const c=COL(),W=fr.W(),two=W>=720,w1=two?Math.floor((W-16)*.6):W,w2=two?W-w1-32:W,b=PHY.lossBudget(df,clr,AR,M);P.classList.toggle('two',two);
+    sankey(c,w1,b);tipZoom(c,w2);
+    const ck=[df,clr,AR,M].join();if(ck!==fr._ck){fr._ck=ck;fr.chips([['efficiency',pt(b.eta)+'%',b.eta>=.92?'ok':b.eta<.88?'warn':''],['total leak',pt(1-b.eta)+' pts'],['blade ends vs surface',`${pt(b.de+b.dt)} vs ${pt(b.dp)}`]])}
+    if(!simple&&b.eta>.92)fr.aha('Above 92%. There is no single villain. Efficiency is won a tenth of a point at a time, in the corners. And yet the biggest single hole, the blade surfaces, is under half of the total.');}
   fr.onResize=draw;draw();if(!RM())fr.tick(dt=>{ph+=dt;draw()});return fr;}
 WID.reg.W7a=el=>lossWidget(el,false);WID.reg.W7as=el=>lossWidget(el,true);

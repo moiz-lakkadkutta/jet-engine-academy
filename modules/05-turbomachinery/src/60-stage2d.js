@@ -16,8 +16,9 @@ const S2=(()=>{let cv,x,W=0,H=0,dpr=1,on=false,t=0,rotY=0,parts=[],sr={x:0,y:0,w
     x.strokeStyle=col;x.lineWidth=2.6;if(dash)x.setLineDash([6,5]);x.beginPath();x.moveTo(x1,y1);x.lineTo(x2-ux*hl*.8,y2-uy*hl*.8);x.stroke();x.setLineDash([]);x.fillStyle=col;x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-ux*hl-uy*hl*.5,y2-uy*hl+ux*hl*.5);x.lineTo(x2-ux*hl+uy*hl*.5,y2-uy*hl-ux*hl*.5);x.fill();
     if(lab)pill(x2+ux*14,y2+uy*14,lab,col);x.restore()}
   function pill(px,py,txt,col){x.font='500 14px "JetBrains Mono", monospace';const w=x.measureText(txt).width+12;x.fillStyle='#0c0f14cc';x.beginPath();x.roundRect?x.roundRect(px-w/2,py-11,w,22,8):x.rect(px-w/2,py-11,w,22);x.fill();x.fillStyle=col||SC.ink;x.textAlign='center';x.fillText(txt,px,py+5);x.textAlign='left'}
+  function tag(px,py,txt){x.font='600 14px "Inter Tight", system-ui, sans-serif';const w=x.measureText(txt).width+16;x.fillStyle='#0c0f14d9';x.beginPath();x.roundRect?x.roundRect(px-w/2,py-12,w,24,12):x.rect(px-w/2,py-12,w,24);x.fill();x.strokeStyle='#f4f1ea33';x.lineWidth=1;x.stroke();x.fillStyle=SC.ink;x.textAlign='center';x.fillText(txt,px,py+5);x.textAlign='left'}
   function label(px,py,txt){x.font='600 14px "Inter Tight", system-ui, sans-serif';x.fillStyle=SC.ink2;x.textAlign='center';x.fillText(txt,px,py);x.textAlign='left'}
-  function draw(dt){if(!on||!x)return;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const m=HERO.mode==='train'?'compressor':HERO.mode;
+  function draw(dt){if(!on||!x)return;try{sr=safeRect()}catch(e){}/* the deck can grow (longer insight text): re-measure the clear stage every frame */x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const m=HERO.mode==='train'?'compressor':HERO.mode;
     if(m==='centrifugal')return drawCen(dt);
     const rf=HERO.frame==='rotor'&&(m==='compressor'||m==='turbine');let s,ox,cy=sr.y+sr.h/2;
     let rows=[],U,Vx,vt,xin,xout,colAt,tri=[];
@@ -43,17 +44,24 @@ const S2=(()=>{let cv,x,W=0,H=0,dpr=1,on=false,t=0,rotY=0,parts=[],sr={x:0,y:0,w
       if(!RM()){p.x+=vx*sp;p.y+=vy*sp*s/H}if(p.x>xout+.4||p.x<xin-.4){p.x=xin+Math.random()*(xout-xin);p.y=Math.random()}else if(p.x>xout){p.x=xin+(p.x-xout)+Math.random()*.08;p.y=Math.random()}else if(p.x<xin-.2){p.x=xin+Math.random()*(xout-xin)*.5;p.y=Math.random()}p.y=((p.y%1)+1)%1;
       const X=ox+p.x*s,Y=H-p.y*H,L=Math.max(4,Math.hypot(vx,vy)*kv*s*.12);const n=Math.hypot(vx,vy)||1;x.strokeStyle=inCell?'rgba(255,90,79,.75)':colAt(p.x);x.lineWidth=2;x.globalAlpha=.85;x.beginPath();x.moveTo(X,Y);x.lineTo(X-vx/n*L,Y+vy/n*L);x.stroke();x.globalAlpha=1}
     // rows
-    for(const r of rows){row(r.chi1,r.chi2,r.cx,r.t,r.x,r.p,r.mov?rs:ss,s,ox,r.fill,r.al);label(ox+r.x*s,sr.y+18,r.lab)}
+    for(const r of rows)row(r.chi1,r.chi2,r.cx,r.t,r.x,r.p,r.mov?rs:ss,s,ox,r.fill,r.al);
+    /* row names: pills along the top of the clear stage, spread so neighbours never touch */
+    x.font='600 14px "Inter Tight", system-ui, sans-serif';const RL=rows.map(r=>({t:r.lab,x:ox+r.x*s,w:x.measureText(r.lab).width+16,y:sr.y+16,h:24,row:1})).sort((a,b)=>a.x-b.x);
+    for(let i=1;i<RL.length;i++){const a=RL[i-1],b=RL[i],need=(a.w+b.w)/2+6;if(b.x-a.x<need)b.x=a.x+need}
+    const over=RL.length?RL[RL.length-1].x+RL[RL.length-1].w/2-(sr.x+sr.w-4):0;if(over>0)RL.forEach(l=>l.x-=over);if(RL.length&&RL[0].x-RL[0].w/2<sr.x+4){const d=sr.x+4-(RL[0].x-RL[0].w/2);RL.forEach(l=>l.x+=d)}
+    for(const l of RL)tag(l.x,l.y,l.t);
     // triangles to scale at the rotor inlet and outlet: 0.35 units per 100 m/s
-    if(m!=='train'){const k=(m==='turbine'?.0016:.0035)*s,L=[];tri.forEach(([xx,vth,sub],j)=>{const X=ox+xx*s,Y=cy;const V=[X+Vx*k,Y-vth*k],Wt=[X+Vx*k,Y-(vth-U)*k];
+    if(m!=='train'){let k=(m==='turbine'?.0016:.0035)*s;const L=[];
+      {/* keep both triangles inside the clear stage, between the row names and the bottom edge */let hi=0,lo=0,wd=Vx;tri.forEach(([xx,vth])=>{hi=Math.max(hi,vth,vth-U,0);lo=Math.min(lo,vth,vth-U,0)});const room=Math.min(cy-(sr.y+48),sr.y+sr.h-28-cy);if(room>20)k=Math.min(k,room/Math.max(hi,-lo,1));k=Math.min(k,(sr.w/2.6)/Math.max(wd,1))}tri.forEach(([xx,vth,sub],j)=>{const X=ox+xx*s,Y=cy;const V=[X+Vx*k,Y-vth*k],Wt=[X+Vx*k,Y-(vth-U)*k];
       arr(X,Y,Wt[0],Wt[1],SC.acc,null,0);arr(X,Y,V[0],V[1],SC.cold,null,0);arr(Wt[0],Wt[1],V[0],V[1],SC.metal2,null,0);
       const gx=(X+V[0]+Wt[0])/3,gy=(Y+V[1]+Wt[1])/3,out=(p,d)=>{const dx=p[0]-gx,dy=p[1]-gy,n=Math.hypot(dx,dy)||1;return [p[0]+dx/n*d,p[1]+dy/n*d]};
       L.push({t:'V'+sub,c:SC.cold,p:out(V,20)},{t:'W'+sub,c:SC.acc,p:out(Wt,20)},{t:'U',c:SC.metal2,p:[V[0]+18,(V[1]+Wt[1])/2]})});
       x.font='500 14px "JetBrains Mono", monospace';for(const l of L){l.w=x.measureText(l.t).width+18;l.h=26}
-      for(let it=0;it<30;it++){let mv=false;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],ox_=(a.w+b.w)/2-Math.abs(a.p[0]-b.p[0]),oy_=(a.h+b.h)/2-Math.abs(a.p[1]-b.p[1]);if(ox_>0&&oy_>0){mv=true;const d=(a.p[1]<b.p[1]?-1:1)*oy_/2;a.p[1]+=d;b.p[1]-=d}}if(!mv)break}
+      const yTop=sr.y+16+24+4,yBot=sr.y+sr.h-(rf?40:8),cl=l=>{l.p[0]=clamp(l.p[0],sr.x+l.w/2+2,sr.x+sr.w-l.w/2-2);l.p[1]=clamp(l.p[1],yTop+l.h/2,yBot-l.h/2)};L.forEach(cl);
+      for(let it=0;it<40;it++){let mv=false;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],ox_=(a.w+b.w)/2-Math.abs(a.p[0]-b.p[0]),oy_=(a.h+b.h)/2-Math.abs(a.p[1]-b.p[1]);if(ox_>0&&oy_>0){mv=true;if(oy_<=ox_||it>20){const d=(a.p[1]<b.p[1]?-1:1)*oy_/2;a.p[1]+=d;b.p[1]-=d}else{const d=(a.p[0]<b.p[0]?-1:1)*ox_/2;a.p[0]+=d;b.p[0]-=d}cl(a);cl(b)}}if(!mv)break}
       for(const l of L)pill(l.p[0],l.p[1],l.t,l.c)}
-    if(rf)pill(sr.x+sr.w/2,sr.y+sr.h-14,'Riding the rotor: the stators sweep past',SC.ink2)}
-  function drawCen(dt){const c=HS.cen,U2=HERO.U2,s=Math.min(sr.w,sr.h)/2/4.8,cx=sr.x+sr.w/2,cy=sr.y+sr.h/2,kv=1/100,om=U2*kv/3.0*.5;if(!RM())rotY+=(dt||0)*om;
+    if(rf){x.font='500 14px "JetBrains Mono", monospace';const tx=LAYOUT==='phone'||sr.w<420?'Riding the rotor':'Riding the rotor: the stators sweep past';pill(sr.x+sr.w/2,sr.y+sr.h-18,tx,SC.ink2)}}
+  function drawCen(dt){const c=HS.cen,U2=HERO.U2,s=Math.min(sr.w,sr.h-34)/2/4.8,cx=sr.x+sr.w/2,cy=sr.y+(sr.h-30)/2,kv=1/100,om=U2*kv/3.0*.5;if(!RM())rotY+=(dt||0)*om;
     const bs=HERO.bs*Math.PI/180,cc=(1.95-Math.tan(bs)*3.3/3.0)/2,th=tt=>-(1.95*tt-cc*tt*tt),rr=tt=>((.9+2.1*(1-Math.cos(Math.PI*tt/2)))+(1.9+1.1*(1-Math.cos(Math.PI*tt/2))))/2;
     x.strokeStyle='#f4f1ea30';x.lineWidth=1.5;for(const R of [3.0,3.3,4.4]){x.beginPath();x.arc(cx,cy,R*s,0,7);x.stroke()}
     // diffuser vanes
@@ -66,7 +74,7 @@ const S2=(()=>{let cv,x,W=0,H=0,dpr=1,on=false,t=0,rotY=0,parts=[],sr={x:0,y:0,w
     for(const p of parts){if(p.R==null||p.R>4.7){p.R=1+Math.random()*.6;p.A=Math.random()*2*Math.PI}const R=p.R,vt=R<3?c.Vt2*(R-1)/2:c.Vt2*3/R,vr=R<3?c.Vr2*1.2:c.Vr2*3/R;
       if(!RM()){p.R+=vr*kv*(dt||0)*.5;p.A+=vt*kv*(dt||0)*.5/R}const px=cx+R*s*Math.cos(p.A),py=cy-R*s*Math.sin(p.A),n=Math.hypot(vt,vr)||1,L=6;
       x.strokeStyle=R<3?mixCol(SC.cold,SC.cold2,(R-1)/2):mixCol(SC.cold2,SC.pale,(R-3)/1.5);x.lineWidth=2;x.beginPath();x.moveTo(px,py);x.lineTo(px-(vr*Math.cos(p.A)-vt*Math.sin(p.A))/n*L,py+(vr*Math.sin(p.A)+vt*Math.cos(p.A))/n*L);x.stroke()}
-    label(cx,sr.y+18,'impeller (seen from the front) · vaned diffuser');
+    tag(cx,sr.y+sr.h-16,sr.w<420?'impeller · vaned diffuser':'impeller (seen from the front) · vaned diffuser');
     // exit triangle at the rim (top of the wheel): radial up, tangential to the left (rotation ccw)
     const k=.0045*s,X=cx,Y=cy-3.0*s;arr(X,Y,X-c.Vt2*k,Y-c.Vr2*k,SC.cold,'V₂');arr(X,Y,X-(c.Vt2-U2)*k,Y-c.Vr2*k,SC.acc,'W₂')}
   function fanDesign(sp){const f=[.3,.65,1][sp],r=3.6*f,Ut=420,U=Ut*f,Vx=170,dh=1005*288.15*(Math.pow(1.5,.2857)-1)/.9,Vt2=dh/U;const b1=R2D(Math.atan(U/Vx)),b2=R2D(Math.atan((U-Vt2)/Vx)),a2=R2D(Math.atan(Vt2/Vx));return {r,b1,b2,a2}}

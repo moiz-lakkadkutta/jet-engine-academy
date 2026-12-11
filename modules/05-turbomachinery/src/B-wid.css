@@ -1,7 +1,4 @@
 /* ===== builder B (lessons m1-m6) widget polish ===== */
-/* seg buttons created with aria-pressed=true are written as aria-pressed="" by h(); style them as pressed too */
-.wdg .seg button[aria-pressed=""]{background:var(--s-ink);color:var(--surface);box-shadow:none}
-.btn-o[aria-pressed=""]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--s-accent-text)}
 /* sticky control dock: the sliders stay on screen while the picture they drive is in view */
 .wdg.bstick .ctl{position:sticky;bottom:0;z-index:3;background:var(--surface);margin:0 -12px;padding:4px 12px 6px;border-top:1px solid var(--s-line);box-shadow:0 -10px 18px -14px #0008;grid-template-columns:1fr 1fr;column-gap:16px}
 .wdg.bstick .ctl .sl{margin:6px 0}
@@ -13,3 +10,12 @@
 .wdg .btop .seg{margin:0}
 .wdg .blegend{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 14px/20px var(--f-ui);color:var(--s-ink-2);margin:0 0 6px}
 .wdg .blegend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+/* W7a loss budget: leaky-pipe Sankey + tip-gap close-up */
+.lossw .lw-p{display:flex;flex-direction:column;gap:14px}
+.lossw .lw-p.two{flex-direction:row;align-items:flex-start;gap:16px}
+.lossw .lw-c{min-width:0}
+.lossw .lw-c+.lw-c{border-top:1px solid var(--s-line);padding-top:12px}
+.lossw .lw-p.two .lw-c+.lw-c{border-top:0;padding-top:0;border-left:1px solid var(--s-line);padding-left:15px}
+.lossw .lw-h{font:600 14px/20px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--s-ink-2);margin:0 0 6px}
+.lossw .lw-big,.lossw .lw-n{font:400 15px/22px var(--f-ui);color:var(--s-ink-2);margin:6px 0 0}
+.lossw .lw-big b,.lossw .lw-n b{color:var(--s-ink)}
