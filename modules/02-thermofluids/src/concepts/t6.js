@@ -68,11 +68,11 @@ TF.registerConcept({
     maths: html`
 <div class="step"><p class="before">Friction in a fluid: the shear stress is proportional to how fast the speed changes with height.</p><div class="eq">\[ \tau = \mu \frac{du}{dy} \]</div><p class="after">\(\mu\) is viscosity: \(1.79 \times 10^{-5}\) Pa·s for air at 15 °C. Unlike a liquid's, a gas's viscosity rises with temperature.</p></div>
 <div class="step"><p class="before">The one number that sets the character of the flow.</p><div class="eq">\[ Re_x = \frac{\rho U x}{\mu} = \frac{U x}{\nu} \]</div><p class="after">Momentum over stickiness, at distance x from the leading edge. For sea-level air \(\nu = 1.46 \times 10^{-5}\) m²/s.</p></div>
-<div class="step"><p class="before">A laminar layer on a flat plate, solved exactly by Blasius in 1908.</p><div class="eq">\[ \delta \approx \frac{5.0\,x}{\sqrt{Re_x}}, \qquad c_f = \frac{\tau_w}{\tfrac12 \rho U^2} = \frac{0.664}{\sqrt{Re_x}} \]</div><p class="after">Thickness grows like the square root of distance. Go four times as far and it is twice as thick.</p></div>
-<div class="step"><p class="before">A turbulent layer, from measurements (the one-seventh power law).</p><div class="eq">\[ \delta \approx \frac{0.37\,x}{Re_x^{1/5}}, \qquad c_f \approx \frac{0.0592}{Re_x^{1/5}} \]</div><p class="after">Thicker, faster-growing, with several times the friction. On a smooth plate in quiet air the change-over happens near \(Re_x = 5 \times 10^5\); in the disturbed flow inside an engine, much earlier.</p></div>
-<div class="step"><p class="before">Two better measures of thickness: how far the layer pushes the outer flow away, and how much momentum it has lost.</p><div class="eq">\[ \delta^* = \int_0^\infty \left(1 - \frac{u}{U}\right) dy, \qquad \theta = \int_0^\infty \frac{u}{U}\left(1 - \frac{u}{U}\right) dy, \qquad H = \frac{\delta^*}{\theta} \]</div><p class="after">The shape factor H tells you the layer's health: 2.6 for a laminar flat plate, about 1.4 for a turbulent one, and it climbs towards 3.5 (laminar) as separation approaches.</p></div>
+<div class="step"><p class="before">A laminar layer on a flat plate, solved exactly by Blasius in 1908.</p><div class="eq">\[ \begin{gathered} \delta \approx \frac{5.0\,x}{\sqrt{Re_x}} \\ c_f = \frac{\tau_w}{\tfrac12 \rho U^2} = \frac{0.664}{\sqrt{Re_x}} \end{gathered} \]</div><p class="after">Thickness grows like the square root of distance. Go four times as far and it is twice as thick.</p></div>
+<div class="step"><p class="before">A turbulent layer, from measurements (the one-seventh power law).</p><div class="eq">\[ \begin{gathered} \delta \approx \frac{0.37\,x}{Re_x^{1/5}} \\ c_f \approx \frac{0.0592}{Re_x^{1/5}} \end{gathered} \]</div><p class="after">Thicker, faster-growing, with several times the friction. On a smooth plate in quiet air the change-over happens near \(Re_x = 5 \times 10^5\); in the disturbed flow inside an engine, much earlier.</p></div>
+<div class="step"><p class="before">Two better measures of thickness: how far the layer pushes the outer flow away, and how much momentum it has lost.</p><div class="eq">\[ \begin{gathered} \delta^* = \int_0^\infty \left(1 - \frac{u}{U}\right) dy \\ \theta = \int_0^\infty \frac{u}{U}\left(1 - \frac{u}{U}\right) dy \\ H = \frac{\delta^*}{\theta} \end{gathered} \]</div><p class="after">The shape factor H tells you the layer's health: 2.6 for a laminar flat plate, about 1.4 for a turbulent one, and it climbs towards 3.5 (laminar) as separation approaches.</p></div>
 <div class="step"><p class="before">Put a control volume (<a data-go="t5">t5</a>) round a slice of the layer.</p><div class="eq">\[ \frac{d\theta}{dx} + (2 + H)\,\frac{\theta}{U}\frac{dU}{dx} = \frac{c_f}{2} \]</div><p class="after">Von Kármán's momentum-integral equation. When the outer flow slows (\(dU/dx < 0\)) the second term makes \(\theta\) grow fast. That is the uphill cyclist in one line.</p></div>
-<div class="step" data-lv="4"><p class="before">Thwaites turned that into a formula for any laminar layer.</p><div class="eq">\[ \theta^2 = \frac{0.45\,\nu}{U^6}\int_0^x U^5\,dx, \qquad \lambda = \frac{\theta^2}{\nu}\frac{dU}{dx}, \qquad \text{separation at } \lambda \approx -0.09 \]</div><p class="after">One integral and you know where a laminar layer separates.</p></div>
+<div class="step" data-lv="4"><p class="before">Thwaites turned that into a formula for any laminar layer.</p><div class="eq">\[ \begin{gathered} \theta^2 = \frac{0.45\,\nu}{U^6}\int_0^x U^5\,dx \\ \lambda = \frac{\theta^2}{\nu}\frac{dU}{dx} \\ \text{separation at } \lambda \approx -0.09 \end{gathered} \]</div><p class="after">One integral and you know where a laminar layer separates.</p></div>
 <div class="worked"><h3>A laminar layer</h3><p>Sea-level air at 30 m/s, 0.1 m from the leading edge.</p><details><summary>Show the working</summary><p>\(Re_x = 30 \times 0.1 / 1.46\times10^{-5} = 2.05 \times 10^5\), laminar. \(\delta = 5.0 \times 0.1/\sqrt{2.05\times10^5}\).</p><p class="answer">1.1 mm thick, c_f = 0.0015</p></details></div>
 <div class="worked"><h3>A turbulent layer</h3><p>Same air at 100 m/s, 1 m from the leading edge.</p><details><summary>Show the working</summary><p>\(Re_x = 6.85 \times 10^6\); transition happened back at x = 73 mm. \(\delta = 0.37 \times 1/(6.85\times10^6)^{0.2}\).</p><p class="answer">About 16 mm thick, c_f = 0.0025</p><p>Had it stayed laminar it would be only 1.9 mm thick with a tenth of the friction.</p></details></div>
 <div class="worked" data-lv="4"><h3>How little uphill a laminar layer can take</h3><p>Outer flow slowing linearly, \(U = U_0 (1 - x/L)\).</p><details><summary>Show the working</summary><p>Thwaites' integral reaches \(\lambda = -0.09\) at x/L = 0.123 (the exact numerical solution gives 0.120).</p><p class="answer">Separates after the outer flow has lost just 12% of its speed</p></details></div>`,
@@ -102,7 +102,7 @@ TF.registerConcept({
       prompt: 'A golf ball with dimples and a perfectly smooth one are hit equally hard. Which flies further?',
       options: [
         { t: 'The smooth one: less friction', common: true, why: 'It does have less friction. And it flies about half as far.' },
-        { t: 'The dimpled one', ok: true, why: 'Yes. Now find out why: trip the layer in the widget below and watch where it separates.' },
+        { t: 'The dimpled one', ok: true, why: 'Now find out why: trip the layer in the widget below and watch where it separates.' },
         { t: 'No difference', why: 'The difference is roughly a factor of two.' }
       ],
       gate: 't6-bl'
@@ -111,7 +111,7 @@ TF.registerConcept({
       prompt: 'Back in the widget: double the speed. The layer at the marker gets:',
       options: [
         { t: 'Thicker', common: true, why: 'Faster air feels like "more flow", but the layer is a record of how long the air has spent near the wall.' },
-        { t: 'Thinner', ok: true, why: 'Yes: faster flow has less time to feel the wall before it reaches this point.' },
+        { t: 'Thinner', ok: true, why: 'Faster flow has less time to feel the wall before it reaches this point.' },
         { t: 'Unchanged', why: 'Thickness depends on the Reynolds number, which doubles.' }
       ]
     },
@@ -119,17 +119,17 @@ TF.registerConcept({
       prompt: 'Set Outer flow to 0.4 (slowing down). Now trip the layer turbulent near the front. Separation will happen:',
       options: [
         { t: 'Sooner', common: true, why: 'More friction sounds like more trouble. But the churning feeds fast air down to the wall.' },
-        { t: 'Later, or not at all', ok: true, why: 'Yes. More friction, but the layer survives. That is the golf ball.' },
+        { t: 'Later, or not at all', ok: true, why: 'More friction, but the layer survives. That is the golf ball.' },
         { t: 'At the same place', why: 'The layer\'s state changes everything about how it handles rising pressure.' }
       ]
     }
   },
   widgets: {
     't6-bl': {
-      title: 'Grow a boundary layer', lv: 2, height: { wide: 880, phone: 1260 },
+      title: 'Grow a boundary layer', lv: 2,
       caption: 'A teaching model (Thwaites for laminar, the one-seventh-power momentum integral for turbulent, transition at Re<sub>x</sub> = 5 × 10<sup>5</sup>). Shown to two significant figures.',
       notice: [
-        'c_f jumps several-fold at transition.',
+        'The skin-friction coefficient jumps several-fold at transition.',
         'A laminar layer separates after a small slow-down of the outer flow, while a turbulent one rides out much more.',
         'Speeding the outer flow up thins the layer and makes it nearly impossible to separate.'
       ],
@@ -183,7 +183,7 @@ TF.registerConcept({
         });
         const plot = C.canvas(S.vis, { ctx, h: w => w < 420 ? 220 : 220, label: 'Layer thickness and friction coefficient along the plate', draw(g, w, h, th) {
           const r = lay, dmm = r.delta.map(d => d * 1000), cf = r.cf, dMax = Math.max(...dmm) * 1.1 || 1, cMax = Math.max(0.004, Math.max(...cf.slice(5)) * 1.15);
-          const m = C.chart(g, { x: 0, y: 4, w, h: h - 4 }, { x: { min: 0, max: L, label: 'Distance from the leading edge, m' }, y: { min: 0, max: dMax, label: 'δ, mm', color: th.cold, fmt: v => v < 10 ? v.toFixed(1) : v.toFixed(0) }, y2: { min: 0, max: cMax, label: 'c_f', color: C.isDark(th) ? th.hot : '#b93a00', fmt: v => v.toFixed(3) } }, th);
+          const m = C.chart(g, { x: 0, y: 4, w, h: h - 4 }, { x: { min: 0, max: L, label: 'Distance from the leading edge, m' }, y: { min: 0, max: dMax, label: 'δ, mm', color: th.cold, fmt: v => v < 10 ? v.toFixed(1) : v.toFixed(0) }, y2: { min: 0, max: cMax, label: 'skin friction', color: C.isDark(th) ? th.hot : '#b93a00', fmt: v => v.toFixed(3) } }, th);
           C.series(g, m, r.xs.map((x, i) => [x, dmm[i]]), { color: th.cold, width: 2.5 });
           C.series(g, m, r.xs.map((x, i) => i < 2 ? null : [x, cf[i]]).filter(Boolean), { color: th.hot, width: 2.5, axis: 'y2' });
           if (r.xTrans !== null) { C.vline(g, m, r.xTrans, { color: th.ink3, width: 1 }); C.text(g, 'transition', m.X(r.xTrans) + 6, m.T + 14, { th, color: th.ink2, bg: C.rgba(th.surface, 0.85) }); }
@@ -197,7 +197,7 @@ TF.registerConcept({
         C.ui.seg(grid, { label: 'Fluid', options: [['air', 'Air'], ['water', 'Water']], value: 'air', onChange: v => { fluid = v; calc(); upd(); } });
         C.ui.seg(S.ctl, { label: 'Trip', options: [['auto', 'Natural'], ['laminar', 'Stay laminar'], ['wire', 'Trip wire']], value: 'auto', onChange: v => { trip = v; calc(); upd(); } });
         const tag = C.ui.tag(S.ctl);
-        const R = C.readouts(S.ctl, [{ key: 're', label: 'Re_x at marker', unit: '' }, { key: 'd', label: 'Thickness δ', unit: 'mm', big: true }, { key: 'H', label: 'Shape factor H', unit: '' }, { key: 'cf', label: 'c_f', unit: '' }, { key: 'tw', label: 'Wall shear', unit: 'Pa' }, { key: 'D', label: 'Friction drag, whole plate', unit: 'N per m width' }]);
+        const R = C.readouts(S.ctl, [{ key: 're', label: 'Reynolds number at the marker', unit: '' }, { key: 'd', label: 'Thickness δ', unit: 'mm', big: true }, { key: 'H', label: 'Shape factor H', unit: '' }, { key: 'cf', label: 'Skin-friction coefficient', unit: '' }, { key: 'tw', label: 'Wall shear', unit: 'Pa' }, { key: 'D', label: 'Friction drag, whole plate', unit: 'N per m width' }]);
         function upd() {
           const r = lay, j = idx(xm), x = r.xs[j], st = r.state[j], ue = r.Ue[j], f = FLUIDS[fluid];
           R.re.set(C.sci(ue * x / f.nu, 2)); R.d.set((r.delta[j] * 1000).toPrecision(2)); R.H.set(r.H[j].toPrecision(2)); R.cf.set(st === 2 ? '0' : r.cf[j].toPrecision(2));
@@ -213,7 +213,7 @@ TF.registerConcept({
       }
     },
     't6-re': {
-      title: 'Where things live on the Reynolds scale', lv: 1, height: { wide: 420, phone: 620 },
+      title: 'Where things live on the Reynolds scale', lv: 1,
       notice: ['The low-pressure turbine and the golf ball sit together in the fragile band; that is why both care so much about transition.'],
       mount(el, ctx) {
         const S = C.scaffold(el, 'stack'); let V = 10, Lc = 0.05, fl = 'air';
@@ -224,7 +224,7 @@ TF.registerConcept({
           [[1e-5, 1, w < 560 ? 'always laminar' : 'syrupy, always laminar', th.cold], [1, 5e5, w < 560 ? 'fragile' : 'laminar but fragile', th.metal], [5e5, 1e9, 'turbulent', th.hot]].forEach(([a, b, lab, col]) => { g.fillStyle = C.rgba(col, 0.16); g.fillRect(X(a), y - 18, X(b) - X(a), 36); C.text(g, lab, (X(a) + X(b)) / 2, y - 30, { th, align: 'center', color: th.ink2, weight: 600 }); });
           g.strokeStyle = th.ink3; g.lineWidth = 1; g.beginPath(); g.moveTo(L0, y); g.lineTo(R0, y); g.stroke();
           g.font = '500 14px ' + th.fontMono; g.fillStyle = th.ink2; g.textAlign = 'center';
-          for (let e = -5; e <= 9; e++) { g.beginPath(); g.moveTo(X(pow10(e)), y - 4); g.lineTo(X(pow10(e)), y + 4); g.stroke(); if (e % (w < 420 ? 2 : 1) === 0) g.fillText(C.pow10(e), X(pow10(e)), y + 24); }
+          for (let e = -5; e <= 9; e++) { g.beginPath(); g.moveTo(X(pow10(e)), y - 4); g.lineTo(X(pow10(e)), y + 4); g.stroke(); if (e % (w < 640 ? (w < 400 ? 3 : 2) : 1) === 0) C.fillTick(g, C.pow10(e), X(pow10(e)), y + 24); }
           // landmarks placed in rows so labels never collide
           const rows = []; g.font = '500 14px ' + th.fontUI;
           marks.forEach(([r, lab]) => { const x = X(r), tw = g.measureText(lab).width; let left = Math.max(L0, Math.min(R0 - tw, x - tw / 2)), row = 0;

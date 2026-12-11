@@ -93,18 +93,21 @@ ui.button = function (parent, o) {
   return b;
 };
 
-/* readout(parent, { label, unit, big }) -> { el, set(valueString, tone) } */
+/* readout(parent, { label, unit, big, sig }) -> { el, set(value, tone) }
+   Numbers (and numeric strings) show three significant figures unless { sig: n } or { raw: true } says otherwise.
+   A tone marks the label with a small icon (a warning triangle or a tick), never a cross after the value. */
 ui.readout = function (parent, o) {
   const v = el('b', null, '–'), u = o.unit ? el('small', null, o.unit) : null;
-  const e = el('div', { class: 'rd' + (o.big ? ' big' : '') }, el('span', { class: 'rd-l' }, o.label || ''), el('span', { class: 'rd-v' }, v, u));
+  const lt = el('span', { class: 'rd-lt' }, o.label || ''), ic = el('span', { class: 'rd-ic', 'aria-hidden': 'true' });
+  const e = el('div', { class: 'rd' + (o.big ? ' big' : '') }, el('span', { class: 'rd-l' }, ic, lt), el('span', { class: 'rd-v' }, v, u));
+  const fmt = x => o.raw ? String(x) : typeof x === 'number' ? TF.fmt(x, o.sig || 3) : TF.sig3 ? TF.sig3(x) : String(x);
   if (parent) parent.append(e);
   return {
     el: e, set(s, tone) {
-      v.textContent = s; e.classList.toggle('good', tone === 'good'); e.classList.toggle('warn', tone === 'warn');
-      let ic = e.querySelector('.rd-ic');
-      if (tone) { if (!ic) { ic = el('span', { class: 'rd-ic' }); e.querySelector('.rd-v').append(ic); } ic.innerHTML = TF.icon(tone === 'good' ? 'check' : 'x'); }
-      else if (ic) ic.remove();
-    }, label(t) { e.querySelector('.rd-l').textContent = t; }, unit(t) { if (u) u.textContent = t; }
+      v.textContent = fmt(s); e.classList.toggle('good', tone === 'good'); e.classList.toggle('warn', tone === 'warn');
+      ic.innerHTML = tone ? TF.icon(tone === 'good' ? 'check' : 'warn') : '';
+      e.setAttribute('aria-label', lt.textContent + ': ' + v.textContent + (u ? ' ' + u.textContent : '') + (tone === 'warn' ? ' (warning)' : tone === 'good' ? ' (good)' : ''));
+    }, label(t) { lt.textContent = t; }, unit(t) { if (u) u.textContent = t; }
   };
 };
 
@@ -118,9 +121,20 @@ ui.note = function (parent, text, tone) {
   if (!text) { if (n) n.remove(); return null; }
   if (!n) { n = el('p', { class: 'ui-note', role: 'status' }); parent.append(n); }
   n.className = 'ui-note' + (tone ? ' ' + tone : '');
-  n.innerHTML = (tone === 'good' ? TF.icon('check') : tone === 'warn' ? TF.icon('x') : '') + '<span>' + text + '</span>';
+  n.innerHTML = (tone === 'good' ? TF.icon('check') : tone === 'warn' ? TF.icon('warn') : '') + '<span>' + text + '</span>';
   return n;
 };
+
+/* The feedback adds its own "Yes." / "Not quite." / "What happens:", so a why that already opens with
+   "Yes", "Right" or "Correct" loses that word (never "Yes. Yes." and never "Not quite ... Yes"). */
+function bareWhy(w) {
+  w = String(w || '');
+  const m = /^(\s*(?:<[^>]+>\s*)*)(?:yes|right|correct|exactly)\s*[.,:;!–—]+\s*/i.exec(w);
+  if (!m) return w;
+  const rest = w.slice(m[0].length);
+  return m[1] + rest.replace(/^(\s*(?:<[^>]+>\s*)*)([a-z])/, (all, tags, ch) => tags + ch.toUpperCase());
+}
+ui.bareWhy = bareWhy;
 
 /* predict(parent, { prompt, options:[{t, ok, why, common}], onReveal }) -> { el, answered } */
 ui.predict = function (parent, o) {
@@ -139,11 +153,11 @@ ui.predict = function (parent, o) {
       const right = (o.options || []).find(x => x.ok);
       fb.innerHTML = '';
       const p = el('p', { class: 'pr-why ' + (op.ok ? 'good' : 'warn') });
-      p.innerHTML = '<b>' + (op.ok ? 'Yes. ' : (op.common ? 'Most people say that. ' : 'Not quite. ')) + '</b>' + (op.why || '');
+      p.innerHTML = '<b>' + (op.ok ? 'Yes. ' : (op.common ? 'Most people say that. ' : 'Not quite. ')) + '</b>' + bareWhy(op.why);
       fb.append(p);
       if (!op.ok && right) {
         const rb = chips.children[(o.options || []).indexOf(right)]; if (rb) { rb.classList.add('ok', 'right'); rb.querySelector('.pr-ic').innerHTML = TF.icon('check'); }
-        if (right.why) { const r = el('p', { class: 'pr-why good' }); r.innerHTML = '<b>What happens: </b>' + right.why; fb.append(r); }
+        if (right.why) { const r = el('p', { class: 'pr-why good' }); r.innerHTML = '<b>What happens: </b>' + bareWhy(right.why); fb.append(r); }
       }
       box.classList.add('done');
       if (o.onReveal) o.onReveal(op, i);

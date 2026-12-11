@@ -66,7 +66,7 @@ TF.registerConcept({
     engine: html`
 <dl class="engine-facts">
 <dt>Why you cannot just burn at compressor-exit speed</dt>
-<dd>Air leaves the compressor at <span class="num">about Mach 0.3</span>. The combustor roughly doubles its total temperature (<span class="num">about 900 K to 1,873 K</span>, a ratio of 2.08). Burn at Mach 0.3 and the flow would leave at <span class="num">Mach 0.52</span> having lost <span class="num">7.8%</span> of its total pressure to heat addition alone. Start at Mach 0.37 and the pipe would choke before the fuel was all burnt.</dd>
+<dd>Air leaves the compressor at <span class="num">about Mach 0.3</span>. The combustor roughly doubles its total temperature (<span class="num">about 900 K to 1,873 K</span>, a ratio of 2.08). Burn at Mach 0.3 and the flow would leave at <span class="num">Mach 0.52</span> having lost <span class="num">7.8%</span> of its total pressure to heat addition alone. Start at about Mach 0.38 and the pipe would choke before the fuel was all burnt.</dd>
 <dt>So the diffuser slows it first</dt>
 <dd>In the flame zone the Mach number is <span class="num">about 0.05 to 0.1</span>, and the unavoidable "hot loss" is only <span class="num">about 0.2% to 0.8%</span>. (A real combustor loses <span class="num">about 4%</span> in total; most of that is deliberate, spent driving air through the liner holes to mix and cool. See module 06.)</dd>
 <dt>Afterburner</dt>
@@ -79,10 +79,10 @@ TF.registerConcept({
 
     maths: html`
 <div class="step"><p class="before">Friction, no heat, constant area. Total temperature is constant. Integrating the momentum equation from Mach M to the point where the flow would reach Mach 1 gives the length still available, \(L^*\).</p><div class="eq">\[ \frac{4 f L^*}{D} = \frac{1 - M^2}{\gamma M^2} + \frac{\gamma + 1}{2\gamma}\,\ln\!\frac{(\gamma + 1) M^2}{2 + (\gamma - 1) M^2} \]</div><p class="after">f is the Fanning friction factor (the Moody-chart Darcy factor is four times this, so with Darcy's f the left side is \(f L^*/D\)). The right side is 5.30 at Mach 0.3 and 1.07 at Mach 0.5: the slower the flow, the longer the pipe it can survive.</p></div>
-<div class="step"><p class="before">Fanno property ratios, relative to their values at Mach 1 (starred).</p><div class="eq">\[ \frac{T}{T^*} = \frac{\gamma + 1}{2 + (\gamma - 1) M^2}, \qquad \frac{p}{p^*} = \frac{1}{M}\sqrt{\frac{\gamma + 1}{2 + (\gamma - 1) M^2}}, \qquad \frac{p_0}{p_0^*} = \frac{1}{M}\left[\frac{2 + (\gamma - 1) M^2}{\gamma + 1}\right]^{\frac{\gamma + 1}{2(\gamma - 1)}} \]</div><p class="after">Total pressure always falls towards the choking point: friction is pure loss.</p></div>
-<div class="step"><p class="before">Heat, no friction, constant area. Now momentum (\(p + \rho V^2\)) is conserved and total temperature changes with the heat added, \(q = c_p (T_{02} - T_{01})\).</p><div class="eq">\[ \frac{T_0}{T_0^*} = \frac{2(\gamma + 1) M^2 \left(1 + \frac{\gamma - 1}{2} M^2\right)}{\left(1 + \gamma M^2\right)^2}, \qquad \frac{p}{p^*} = \frac{1 + \gamma}{1 + \gamma M^2}, \qquad \frac{T}{T^*} = \left[\frac{(1 + \gamma) M}{1 + \gamma M^2}\right]^2 \]</div><p class="after">The first ratio is 0.347 at Mach 0.3, so the most you can multiply the total temperature by before choking is 1/0.347 = 2.88. Static temperature peaks at \(M = 1/\sqrt{\gamma} = 0.845\).</p></div>
-<div class="step"><p class="before">The total-pressure cost of heating.</p><div class="eq">\[ \frac{p_0}{p_0^*} = \frac{1 + \gamma}{1 + \gamma M^2}\left[\frac{2 + (\gamma - 1) M^2}{\gamma + 1}\right]^{\gamma/(\gamma - 1)}, \qquad \frac{\Delta p_0}{p_{01}} \approx \frac{\gamma}{2}\,M_1^2\left(\frac{T_{02}}{T_{01}} - 1\right)\ \ (\text{low Mach}) \]</div><p class="after">The loss goes with the square of the Mach number at which you burn. Halve the speed, quarter the loss.</p></div>
-<div class="step" data-lv="4"><p class="before">On a temperature-entropy chart each process is a curve. Along the Fanno line (in units of R) and the Rayleigh line (in units of \(c_p\)):</p><div class="eq">\[ \frac{s - s^*}{R} = \ln\!\left[M\left(\frac{\gamma + 1}{2 + (\gamma - 1) M^2}\right)^{\frac{\gamma + 1}{2(\gamma - 1)}}\right], \qquad \frac{s - s^*}{c_p} = \ln\!\left[M^2\left(\frac{\gamma + 1}{1 + \gamma M^2}\right)^{\frac{\gamma + 1}{\gamma}}\right] \]</div><p class="after">Both have their maximum entropy exactly at Mach 1. To pass through Mach 1 the entropy would have to fall, which is why the flow chokes there.</p></div>
+<div class="step"><p class="before">Fanno property ratios, relative to their values at Mach 1 (starred).</p><div class="eq">\[ \begin{gathered} \frac{T}{T^*} = \frac{\gamma + 1}{2 + (\gamma - 1) M^2} \\ \frac{p}{p^*} = \frac{1}{M}\sqrt{\frac{\gamma + 1}{2 + (\gamma - 1) M^2}} \\ \frac{p_0}{p_0^*} = \frac{1}{M}\left[\frac{2 + (\gamma - 1) M^2}{\gamma + 1}\right]^{\frac{\gamma + 1}{2(\gamma - 1)}} \end{gathered} \]</div><p class="after">Total pressure always falls towards the choking point: friction is pure loss.</p></div>
+<div class="step"><p class="before">Heat, no friction, constant area. Now momentum (\(p + \rho V^2\)) is conserved and total temperature changes with the heat added, \(q = c_p (T_{02} - T_{01})\).</p><div class="eq">\[ \begin{gathered} \frac{T_0}{T_0^*} = \frac{2(\gamma + 1) M^2 \left(1 + \frac{\gamma - 1}{2} M^2\right)}{\left(1 + \gamma M^2\right)^2} \\ \frac{p}{p^*} = \frac{1 + \gamma}{1 + \gamma M^2} \\ \frac{T}{T^*} = \left[\frac{(1 + \gamma) M}{1 + \gamma M^2}\right]^2 \end{gathered} \]</div><p class="after">The first ratio is 0.347 at Mach 0.3, so the most you can multiply the total temperature by before choking is 1/0.347 = 2.88. Static temperature peaks at \(M = 1/\sqrt{\gamma} = 0.845\).</p></div>
+<div class="step"><p class="before">The total-pressure cost of heating.</p><div class="eq">\[ \begin{gathered} \frac{p_0}{p_0^*} = \frac{1 + \gamma}{1 + \gamma M^2}\left[\frac{2 + (\gamma - 1) M^2}{\gamma + 1}\right]^{\gamma/(\gamma - 1)} \\ \frac{\Delta p_0}{p_{01}} \approx \frac{\gamma}{2}\,M_1^2\left(\frac{T_{02}}{T_{01}} - 1\right)\ \ (\text{low Mach}) \end{gathered} \]</div><p class="after">The loss goes with the square of the Mach number at which you burn. Halve the speed, quarter the loss.</p></div>
+<div class="step" data-lv="4"><p class="before">On a temperature-entropy chart each process is a curve. Along the Fanno line (in units of R) and the Rayleigh line (in units of \(c_p\)):</p><div class="eq">\[ \begin{gathered} \frac{s - s^*}{R} = \ln\!\left[M\left(\frac{\gamma + 1}{2 + (\gamma - 1) M^2}\right)^{\frac{\gamma + 1}{2(\gamma - 1)}}\right] \\ \frac{s - s^*}{c_p} = \ln\!\left[M^2\left(\frac{\gamma + 1}{1 + \gamma M^2}\right)^{\frac{\gamma + 1}{\gamma}}\right] \end{gathered} \]</div><p class="after">Both have their maximum entropy exactly at Mach 1. To pass through Mach 1 the entropy would have to fall, which is why the flow chokes there.</p></div>
 <div class="worked"><h3>How long can a bleed pipe be?</h3><p>Pipe 50 mm in diameter, Darcy friction factor 0.02, air entering at Mach 0.3.</p><details><summary>Show the working</summary><p>\(f L^*/D = 5.299\), so \(L^* = 5.299 \times 0.05/0.02\). To reach Mach 0.5: \((5.299 - 1.069) \times 0.05/0.02\).</p><p class="answer">Chokes at 13.2 m; Mach 0.5 after 10.6 m, with 34% of total pressure lost</p><p>The last 2.7 m take it from Mach 0.5 to Mach 1.</p></details></div>
 <div class="worked"><h3>The price of burning fast</h3><p>Total temperature ratio 2.08, burning at Mach 0.3 and at Mach 0.05.</p><details><summary>Show the working</summary><p>At Mach 0.3: \(T_0/T_0^* = 0.347 \times 2.08 = 0.722\), which is Mach 0.52; the total-pressure ratio is \(1.114/1.199\). At Mach 0.05 the low-Mach formula gives \(0.7 \times 0.0025 \times 1.08\).</p><p class="answer">7.8% lost at Mach 0.3; 0.19% at Mach 0.05. Forty times less.</p></details></div>`,
 
@@ -110,7 +110,7 @@ TF.registerConcept({
       prompt: 'Air flows at Mach 0.3 into a long, rough, insulated pipe. What does friction do to its speed along the pipe?',
       options: [
         { t: 'Slows it down', common: true, why: 'Friction slows a sliding book, and it slows water in a hose. A gas is different because it can expand.' },
-        { t: 'Speeds it up', ok: true, why: 'Yes. Pressure falls, the gas thins, and it must go faster to carry the same mass.' },
+        { t: 'Speeds it up', ok: true, why: 'Pressure falls, the gas thins, and it must go faster to carry the same mass.' },
         { t: 'Nothing: the speed stays the same', why: 'That is true for water in a pipe of constant size, not for a gas.' }
       ],
       gate: 't10-lines'
@@ -119,14 +119,14 @@ TF.registerConcept({
       prompt: 'The flow is at Mach 0.9. Add a little heat. Its static temperature will:',
       options: [
         { t: 'Rise', common: true, why: 'Below Mach 0.845 it would. Here the flow speeds up so hard that it turns more heat into motion than you gave it.' },
-        { t: 'Fall', ok: true, why: 'Yes. Set Start at Mach to 0.9 in the widget above, choose Heat, and watch T/T_a dip below 1 as you add heat.' },
+        { t: 'Fall', ok: true, why: 'Set Start at Mach to 0.9 in the widget above, choose Heat, and watch T / T₁ dip below 1 as you add heat.' },
         { t: 'Stay the same', why: 'Only exactly at Mach 0.845, the top of the Rayleigh line.' }
       ]
     }
   },
   widgets: {
     't10-lines': {
-      title: 'Rub it and heat it', lv: 3, height: { wide: 860, phone: 1200 },
+      title: 'Rub it and heat it', lv: 3,
       notice: [
         'Both lines bend back at Mach 1: neither rubbing nor heating can carry the flow through it.',
         'On the Rayleigh line the highest temperature is not at the tip but a little before it (Mach 0.845).',
@@ -163,7 +163,7 @@ TF.registerConcept({
           const F = use.map(M => C.fannoTs(M, Ma)), Rl = use.map(M => C.rayTs(M, Ma));
           const all = F.concat(Rl), sMin = Math.min(...all.map(p => p.s)), sMax = Math.max(...all.map(p => p.s)), tMax = Math.max(...all.map(p => p.T)), tMin = Math.min(...all.map(p => p.T));
           const pad = (sMax - sMin) * 0.08;
-          tsm = C.chart(g, { x: 0, y: 4, w, h: h - 4 }, { x: { min: Math.max(sMin, -0.6) - pad, max: sMax + pad, label: 'Entropy rise, (s − s_in) / c_p', fmt: v => v.toFixed(2) }, y: { min: Math.max(0, tMin * 0.92), max: tMax * 1.06, label: 'T / T_in', fmt: v => v.toFixed(2) } }, th);
+          tsm = C.chart(g, { x: 0, y: 4, w, h: h - 4 }, { x: { min: Math.max(sMin, -0.6) - pad, max: sMax + pad, label: 'Entropy rise, (s − s₁) / cₚ', fmt: v => v.toFixed(2) }, y: { min: Math.max(0, tMin * 0.92), max: tMax * 1.06, label: 'T / T₁ (1 = inlet)', fmt: v => v.toFixed(2) } }, th);
           const line = (pts, col, wd, active) => { C.series(g, tsm, pts.map(p => [p.s, p.T]), { color: col, width: wd, alpha: active ? 1 : 0.55 }); };
           line(F, th.metal, mode === 'rub' ? 3 : 2, mode === 'rub'); line(Rl, th.hot, mode === 'heat' ? 3 : 2, mode === 'heat');
           const f1 = C.fannoTs(1, Ma), r1 = C.rayTs(1, Ma), rTop = C.rayTs(1 / Math.sqrt(1.4), Ma);
@@ -180,7 +180,7 @@ TF.registerConcept({
           const e = ductExit(Ma, mode, frac), pe = mode === 'rub' ? C.fannoTs(e.Me, Ma) : C.rayTs(e.Me, Ma);
           C.handle(g, tsm.X(pe.s), tsm.Y(pe.T), th); C.text(g, 'out', tsm.X(pe.s) + 12, tsm.Y(pe.T) - 12, { th, color: C.accentText(th), weight: 600 });
           if (showShock && sup) { const M2 = gas.shock(Ma).M2, p2 = C.fannoTs(M2, Ma); g.save(); g.setLineDash([6, 5]); g.strokeStyle = th.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(tsm.X(0), tsm.Y(1)); g.lineTo(tsm.X(p2.s), tsm.Y(p2.T)); g.stroke(); g.restore();
-            C.dot(g, tsm.X(p2.s), tsm.Y(p2.T), 6, th.good); C.text(g, 'normal shock: M ' + Ma.toFixed(2) + ' → ' + M2.toFixed(3) + ', Δs = ' + p2.s.toFixed(4) + ' c_p', tsm.X(p2.s) - 10, tsm.Y(p2.T) - 16, { th, align: 'right', color: th.good, weight: 600, bg: C.rgba(th.surface, 0.85) }); }
+            C.dot(g, tsm.X(p2.s), tsm.Y(p2.T), 6, th.good); C.text(g, 'normal shock: M ' + Ma.toFixed(2) + ' → ' + M2.toFixed(3) + ', Δs = ' + p2.s.toFixed(4) + ' cₚ', tsm.X(p2.s) - 10, tsm.Y(p2.T) - 16, { th, align: 'right', color: th.good, weight: 600, bg: C.rgba(th.surface, 0.85) }); }
         } });
         const undrag = C.drag(ts.cv, {
           pick: (x, y) => tsm ? 'e' : null,
@@ -194,7 +194,7 @@ TF.registerConcept({
         const sF = C.ui.slider(S.ctl, { label: 'Pipe length, of the choking length', min: -0.5, max: 1, step: 0.01, value: frac, fmt: v => (mode === 'rub' && v < 0 ? 0 : Math.round(v * 100)) + '%', marks: [{ v: 0, label: '0' }], onInput: v => { frac = mode === 'rub' ? Math.max(0, v) : v; upd(); } });
         const shockT = C.ui.toggle(S.ctl, { label: 'Show the shock (Graduate)', value: false, onChange: v => { showShock = v; upd(); } });
         const cap = C.el('p', { class: 't8-small', 'aria-live': 'polite' }); S.ctl.appendChild(cap);
-        const R = C.readouts(S.ctl, [{ key: 'Me', label: 'Exit Mach', unit: '', big: true }, { key: 'T', label: 'T / T_in', unit: '' }, { key: 'p', label: 'p / p_in', unit: '' }, { key: 'T0', label: 'T₀ / T₀_in', unit: '' }, { key: 'p0', label: 'p₀ / p₀_in', unit: '' }]);
+        const R = C.readouts(S.ctl, [{ key: 'Me', label: 'Exit Mach', unit: '', big: true }, { key: 'T', label: 'T / T₁', unit: '' }, { key: 'p', label: 'p / p₁', unit: '' }, { key: 'T0', label: 'T₀ / T₀₁', unit: '' }, { key: 'p0', label: 'p₀ / p₀₁', unit: '' }]);
         const bar = C.el('div', { class: 't10-room', role: 'meter', 'aria-label': 'Room left before choking', 'aria-valuemin': '0', 'aria-valuemax': '100' }, C.el('span', { class: 't10-room-l' }, 'Room left before choking'), C.el('div', { class: 't10-room-t' }, C.el('i')), C.el('b', {}, ''));
         S.ctl.appendChild(bar);
         function upd() {
@@ -211,7 +211,7 @@ TF.registerConcept({
       }
     },
     't10-burner': {
-      title: 'The price of burning fast', lv: 2, height: { wide: 560, phone: 820 },
+      title: 'The price of burning fast', lv: 2,
       notice: ['Loss grows with the square of the Mach number where you burn: halve the speed, quarter the loss.', 'Push too fast and the flow cannot accept the heat at all: thermal choking.'],
       mount(el, ctx) {
         const gas = TF.gas; let Mb = 0.3, r = 2.08; const S = C.scaffold(el, 'stack');

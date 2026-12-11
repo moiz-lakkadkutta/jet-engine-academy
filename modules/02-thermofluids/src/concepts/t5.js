@@ -325,12 +325,12 @@ TF.registerConcept({
   ],
   widgets: {
     't5-box': {
-      title: 'Draw the box', lv: 2, height: { wide: 760, phone: 1000 },
+      title: 'Draw the box', lv: 2,
       notice: ['The box round the whole engine needs only the last row.', 'The combustion chamber is the biggest forward pusher: a large forward-facing area at high pressure.', 'The turbine is the biggest backward puller.', 'Wherever the box is drawn, the forces inside add up to the difference of I across it.'],
       mount: mountBox
     },
     't5-jet': {
-      title: 'Same thrust, two ways', lv: 2, height: { wide: 440, phone: 760 },
+      title: 'Same thrust, two ways', lv: 2,
       notice: ['Fly at 200 m/s, switch on Hold thrust, then raise the mass flow: the jet slows, the wasted wake power falls, and propulsive efficiency climbs.', 'A big slow jet wastes far less energy than a small fast one. That is the rowing analogy from the knowledge tree, and the reason for the big fan.'],
       mount: mountJet
     }

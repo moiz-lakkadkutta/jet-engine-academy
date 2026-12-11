@@ -58,13 +58,13 @@ TF.registerConcept({
 </dl>`,
 
     maths: html`
-<div class="step"><p class="before">Split each quantity into a mean and a fluctuation.</p><div class="eq">\[ u = \bar u + u', \qquad \overline{u'} = 0 \quad\text{but}\quad \overline{u'v'} \ne 0 \]</div><p class="after">Fluctuations average to zero. Their products do not. That is the whole difficulty. (You saw it in the tilted cloud of the hot-wire widget.)</p></div>
+<div class="step"><p class="before">Split each quantity into a mean and a fluctuation.</p><div class="eq">\[ \begin{gathered} u = \bar u + u' \\ \overline{u'} = 0 \quad\text{but}\quad \overline{u'v'} \ne 0 \end{gathered} \]</div><p class="after">Fluctuations average to zero. Their products do not. That is the whole difficulty. (You saw it in the tilted cloud of the hot-wire widget.)</p></div>
 <div class="step"><p class="before">Average the momentum equation.</p><div class="eq">\[ \rho\,\bar u_j \frac{\partial \bar u_i}{\partial x_j} = -\frac{\partial \bar p}{\partial x_i} + \frac{\partial}{\partial x_j}\!\left(\mu \frac{\partial \bar u_i}{\partial x_j} - \rho\,\overline{u_i' u_j'}\right) \]</div><p class="after">The last term is the Reynolds stress: six new unknowns and no new equations. This is the closure problem.</p></div>
-<div class="step"><p class="before">The eddy-viscosity assumption (Boussinesq), written for a simple shear flow, and how the k-epsilon model builds the eddy viscosity.</p><div class="eq">\[ -\rho\,\overline{u'v'} = \mu_t \frac{\partial \bar u}{\partial y}, \qquad \mu_t = \rho\,C_\mu \frac{k^2}{\varepsilon}, \quad C_\mu = 0.09 \]</div><p class="after">k is the kinetic energy of the fluctuations per kilogram, \(\varepsilon\) the rate at which it is being turned into heat. The model carries a transport equation for each.</p></div>
+<div class="step"><p class="before">The eddy-viscosity assumption (Boussinesq), written for a simple shear flow, and how the k-epsilon model builds the eddy viscosity.</p><div class="eq">\[ \begin{gathered} -\rho\,\overline{u'v'} = \mu_t \frac{\partial \bar u}{\partial y} \\ \mu_t = \rho\,C_\mu \frac{k^2}{\varepsilon} \\ C_\mu = 0.09 \end{gathered} \]</div><p class="after">k is the kinetic energy of the fluctuations per kilogram, \(\varepsilon\) the rate at which it is being turned into heat. The model carries a transport equation for each.</p></div>
 <div class="step"><p class="before">The rate of the energy drain is set by the large eddies: their energy \(u'^2\) divided by their turnover time \(L/u'\).</p><div class="eq">\[ \varepsilon \approx \frac{u'^3}{L} \]</div><p class="after">No viscosity in it. That is the surprise, in symbols.</p></div>
-<div class="step"><p class="before">The smallest eddies are those for which viscosity acts within one turnover. Only \(\nu\) and \(\varepsilon\) can matter (Kolmogorov, 1941).</p><div class="eq">\[ \eta = \left(\frac{\nu^3}{\varepsilon}\right)^{1/4}, \qquad \tau_\eta = \left(\frac{\nu}{\varepsilon}\right)^{1/2}, \qquad \frac{L}{\eta} \approx Re_L^{3/4} \]</div><p class="after">The ratio of largest to smallest grows as the three-quarter power of the Reynolds number \(Re_L = u' L/\nu\).</p></div>
-<div class="step"><p class="before">Between the large and the small, the energy at each wavenumber \(\kappa\) (one over size) follows a universal law.</p><div class="eq">\[ E(\kappa) = C\,\varepsilon^{2/3}\,\kappa^{-5/3}, \qquad C \approx 1.5 \]</div><p class="after">Kolmogorov's five-thirds law, confirmed in tidal channels, wind tunnels and jet engines alike.</p></div>
-<div class="step"><p class="before">Close to a wall, speeds scale with the friction velocity \(u_\tau = \sqrt{\tau_w/\rho}\) and distances with \(\nu/u_\tau\). In those "plus" units every turbulent boundary layer looks the same.</p><div class="eq">\[ u^+ = y^+ \ \ (y^+ < 5), \qquad u^+ = \frac{1}{\kappa}\ln y^+ + B \ \ (y^+ > 30), \qquad \kappa \approx 0.41,\ B \approx 5.0 \]</div><p class="after">The law of the wall. It tells a CFD user where the first mesh point must sit: at \(y^+ \approx 1\) to resolve the layer, or at 30 to 300 to bridge it with a wall function.</p></div>
+<div class="step"><p class="before">The smallest eddies are those for which viscosity acts within one turnover. Only \(\nu\) and \(\varepsilon\) can matter (Kolmogorov, 1941).</p><div class="eq">\[ \begin{gathered} \eta = \left(\frac{\nu^3}{\varepsilon}\right)^{1/4} \\ \tau_\eta = \left(\frac{\nu}{\varepsilon}\right)^{1/2} \\ \frac{L}{\eta} \approx Re_L^{3/4} \end{gathered} \]</div><p class="after">The ratio of largest to smallest grows as the three-quarter power of the Reynolds number \(Re_L = u' L/\nu\).</p></div>
+<div class="step"><p class="before">Between the large and the small, the energy at each wavenumber \(\kappa\) (one over size) follows a universal law.</p><div class="eq">\[ \begin{gathered} E(\kappa) = C\,\varepsilon^{2/3}\,\kappa^{-5/3} \\ C \approx 1.5 \end{gathered} \]</div><p class="after">Kolmogorov's five-thirds law, confirmed in tidal channels, wind tunnels and jet engines alike.</p></div>
+<div class="step"><p class="before">Close to a wall, speeds scale with the friction velocity \(u_\tau = \sqrt{\tau_w/\rho}\) and distances with \(\nu/u_\tau\). In those "plus" units every turbulent boundary layer looks the same.</p><div class="eq">\[ \begin{gathered} u^+ = y^+ \ \ (y^+ < 5) \\ u^+ = \frac{1}{\kappa}\ln y^+ + B \ \ (y^+ > 30) \\ \kappa \approx 0.41,\ B \approx 5.0 \end{gathered} \]</div><p class="after">The law of the wall. It tells a CFD user where the first mesh point must sit: at \(y^+ \approx 1\) to resolve the layer, or at 30 to 300 to bridge it with a wall function.</p></div>
 <div class="worked"><h3>The smallest eddy in a compressor</h3><p>\(T = 800\) K, \(p = 3\) MPa, so \(\nu = 2.8\times10^{-6}\) m²/s; \(u' = 10\) m/s, \(L = 3\) mm.</p><details><summary>Show the working</summary><p>\(\varepsilon = 10^3/0.003 = 3.3\times10^5\) W/kg; \(\eta = (\nu^3/\varepsilon)^{1/4}\); \(Re_L = 10 \times 0.003/2.8\times10^{-6} = 10{,}800\).</p><p class="answer">η = 2.8 µm, lifetime 2.9 µs, L/η ≈ 1,060</p><p>Resolving every eddy in one blade passage (about 2,000 such cubes) would need of order \(10^{12}\) cells.</p></details></div>
 <div class="worked"><h3>Where to put the first mesh point</h3><p>Sea-level air at 100 m/s over a plate, \(c_f = 0.00254\) (from <a data-go="t6">t6</a>).</p><details><summary>Show the working</summary><p>\(u_\tau = 100\sqrt{0.00254/2} = 3.56\) m/s; one wall unit is \(\nu/u_\tau = 1.46\times10^{-5}/3.56\).</p><p class="answer">y+ = 1 is 4.1 µm from the wall</p></details></div>`,
 
@@ -95,7 +95,7 @@ TF.registerConcept({
       prompt: 'A stirred tank of fluid is turbulent. We swap the fluid for one with half the viscosity and stir just the same. The rate at which the turbulence turns motion into heat:',
       options: [
         { t: 'Halves: less friction', common: true, why: 'It seems obvious. Viscosity is what makes the heat, after all.' },
-        { t: 'Stays about the same', ok: true, why: 'Yes. The big eddies set how fast energy is fed down the cascade. With less viscosity the cascade simply runs further, to smaller eddies, before it is stopped.' },
+        { t: 'Stays about the same', ok: true, why: 'The big eddies set how fast energy is fed down the cascade. With less viscosity the cascade simply runs further, to smaller eddies, before it is stopped.' },
         { t: 'Doubles', why: 'No. Try it: press Halve the viscosity in the cascade widget and watch the dissipation readout.' }
       ],
       gate: 't7-cascade'
@@ -103,7 +103,7 @@ TF.registerConcept({
   },
   widgets: {
     't7-cascade': {
-      title: 'The energy cascade', lv: 3, height: { wide: 820, phone: 1150 },
+      title: 'The energy cascade', lv: 3,
       caption: 'The picture is synthetic turbulence with the right spectrum shape (sums of smooth noise, one octave per halving of size), not a simulation. The spectrum is Pope\'s model spectrum.',
       notice: [
         'Raising the Reynolds number does not change the left of the spectrum at all; it only extends the right.',
@@ -136,7 +136,7 @@ TF.registerConcept({
           move: (id, x) => { kc = Math.max(1, Math.min(1e5, sm.ix(x))); upd(); },
           key: (dx, dy, big) => { if (!kc) return; kc = Math.max(1, Math.min(1e5, kc * Math.pow(10, (dx || dy) * (big ? 0.2 : 0.05)))); upd(); }
         });
-        const sRe = C.ui.slider(S.ctl, { label: 'Reynolds number Re_L', min: 1e2, max: 1e6, step: 1, log: true, value: Re, fmt: v => C.sci(v, 1), onInput: v => { Re = v; upd(); } });
+        const sRe = C.ui.slider(S.ctl, { label: 'Reynolds number, Re', min: 1e2, max: 1e6, step: 1, log: true, value: Re, fmt: v => C.sci(v, 1), onInput: v => { Re = v; upd(); } });
         const row = C.el('div', { class: 'ui-row' }); S.ctl.appendChild(row);
         C.ui.button(row, { label: 'Halve the viscosity', kind: 'primary', onClick: () => { Re = Math.min(1e6, Re * 2); sRe.set(Re, true); upd(); const e = R.eps.el; e.classList.remove('t7-flash'); void e.offsetWidth; e.classList.add('t7-flash'); ctx.flash && ctx.flash('Viscosity halved. Dissipation rate: still 1.00.'); } });
         const cutT = C.ui.toggle(row, { label: 'Cut-off filter (Advanced)', value: false, onChange: v => { kc = v ? 20 : null; upd(); } });
@@ -150,7 +150,7 @@ TF.registerConcept({
       }
     },
     't7-signal': {
-      title: 'Average a turbulent signal', lv: 3, height: { wide: 560, phone: 820 },
+      title: 'Average a turbulent signal', lv: 3,
       notice: ['The running mean settles; the wiggles never do.', 'The cloud of (u′, v′) tilts down to the right: fast blobs come down, slow blobs go up. Its tilt is the Reynolds shear stress.', 'Switch the shear off and the cloud goes round: the average of u′v′ drops to zero.'],
       mount(el, ctx) {
         let win = 0.3, shear = true; const S = C.scaffold(el, 'split'), rng = C.rng(3), n = 40;
@@ -180,7 +180,7 @@ TF.registerConcept({
       }
     },
     't7-wall': {
-      title: 'Where does the first mesh point go?', lv: 4, height: { wide: 560, phone: 860 },
+      title: 'Where does the first mesh point go?', lv: 4,
       notice: ['Below y+ 5 the speed rises in a straight line; above 30 it follows the log law.', 'Between 5 and 30 is the buffer layer: neither a wall-resolved mesh nor a wall function is valid there.'],
       mount(el, ctx) {
         let yp = 1, U = 100, cf = 0.00254, nu = 1.46e-5; const S = C.scaffold(el, 'split'); let m = null;
@@ -194,10 +194,10 @@ TF.registerConcept({
         } });
         const undrag = C.drag(cv.cv, { pick: () => m ? 'y' : null, move: (id, x) => { yp = Math.max(0.1, Math.min(1e4, m.ix(x))); upd(); }, key: (dx, dy, big) => { yp = Math.max(0.1, Math.min(1e4, yp * Math.pow(10, (dx || dy) * (big ? 0.2 : 0.05)))); upd(); } });
         C.ui.slider(S.ctl, { label: 'Free-stream speed', min: 5, max: 400, step: 1, log: true, value: U, fmt: v => Math.round(v) + ' m/s', onInput: v => { U = v; upd(); } });
-        C.ui.slider(S.ctl, { label: 'Skin friction c_f', min: 0.001, max: 0.006, step: 0.00001, value: cf, fmt: v => v.toFixed(5), onInput: v => { cf = v; upd(); } });
+        C.ui.slider(S.ctl, { label: 'Skin-friction coefficient', min: 0.001, max: 0.006, step: 0.00001, value: cf, fmt: v => v.toFixed(5), onInput: v => { cf = v; upd(); } });
         C.ui.seg(S.ctl, { label: 'Fluid', options: [['1.46e-5', 'Air, sea level'], ['3.9e-5', 'Air, 11 km'], ['1e-6', 'Water']], value: '1.46e-5', onChange: v => { nu = +v; upd(); } });
         const tag = C.ui.tag(S.ctl);
-        const R = C.readouts(S.ctl, [{ key: 'yp', label: 'First cell at y+', unit: '' }, { key: 'h', label: 'Its height', unit: 'µm', big: true }, { key: 'ut', label: 'Friction velocity u_τ', unit: 'm/s' }]);
+        const R = C.readouts(S.ctl, [{ key: 'yp', label: 'First cell at y+', unit: '' }, { key: 'h', label: 'Its height', unit: 'µm', big: true }, { key: 'ut', label: 'Friction velocity, u_τ', unit: 'm/s' }]);
         function upd() { const ut = U * Math.sqrt(cf / 2), hgt = yp * nu / ut * 1e6; R.yp.set(yp < 10 ? yp.toFixed(2) : C.comma(yp)); R.h.set(hgt < 10 ? hgt.toFixed(2) : C.comma(hgt, hgt < 100 ? 1 : 0)); R.ut.set(ut.toFixed(2));
           if (yp <= 1.0001) tag.set('Wall-resolved: the mesh sees the sublayer', 'good'); else if (yp >= 30 && yp <= 300) tag.set('Wall function: bridge the inner layer with the log law', 'good'); else tag.set(yp < 30 && yp > 1 ? 'No-man\'s-land: neither approach is valid here' : 'Too far out: the first cell skips the log layer', 'warn');
           cv.redraw(); }
@@ -215,7 +215,7 @@ TF.registerConcept({
       { t: 'Computers round off numbers', why: 'Nothing to do with it.' },
       { t: 'The average of a product of fluctuations is not zero', ok: true, why: 'The average of u′v′ survives the averaging and has no equation of its own.' },
       { t: 'Viscosity changes with temperature', why: 'True, but not the source of the closure problem.' }] },
-    { q: 'For a turbulent flow with Re_L = 10,000, roughly how many times larger are the biggest eddies than the smallest?', lv: 4, numeric: { answer: 1000, tol: 50, unit: '' }, why: 'Re_L^(3/4) = (10⁴)^(3/4) = 10³.' },
+    { q: 'For a turbulent flow with a Reynolds number of 10,000, roughly how many times larger are the biggest eddies than the smallest?', lv: 4, numeric: { answer: 1000, tol: 50, unit: '' }, why: 'Re^(3/4) = (10⁴)^(3/4) = 10³.' },
     { q: 'Air (ν = 1.5 × 10⁻⁵ m²/s) is turbulent with a dissipation rate of 100 W/kg. What is the Kolmogorov length, in millimetres?', lv: 4, numeric: { answer: 0.076, tol: 0.0038, unit: 'mm' }, why: '(ν³/ε)^(1/4) = (3.375 × 10⁻¹⁷)^(1/4) m = 7.6 × 10⁻⁵ m = 0.076 mm.' },
     { q: 'Where is an eddy-viscosity RANS model most trustworthy?', lv: 4, options: [
       { t: 'An attached boundary layer on a smooth blade near its design point', ok: true, why: 'That is the kind of flow it was tuned on.' },

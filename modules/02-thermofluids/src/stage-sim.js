@@ -28,7 +28,8 @@ const POSES = {
   downPipe: { az: -72, el: 6, target: [-1, 0, 0], fit: [7, 3.2] },
   wall: { az: -12, el: 6, target: [1, -0.8, 0], fit: [5, 1.8] },
   engine: { az: -24, el: 12, target: [-0.2, 0, 0], fit: [11, 5] },
-  calm: { az: -20, el: 18, target: [0, 0, 0], fit: [14, 5.5] }
+  calm: { az: -20, el: 18, target: [0, 0, 0], fit: [14, 5.5] },
+  plume: { az: 14, el: 8, target: [4.2, 0, 0], fit: [9.5, 3.2] }
 };
 
 /* Camera maths shared by the 3D renderer and the self-test.
@@ -66,14 +67,30 @@ function poseCamera(name, rect, vw, vh, layout, sceneBox, over) {
 }
 /* the framing box each scene wants for a pose (shared by the flat and 3D renderers) */
 function sceneFrame(pose) {
-  const f = sim.field, id = sim.sceneId, P = POSES[pose] || POSES.side;
+  const f = sim.field, id = sim.sceneId, P = POSES[pose] || POSES.side, wideish = ['side', 'threeQuarter', 'calm'].indexOf(pose) >= 0;
   if (id === 'plate' && pose === 'wall') return { fit: [9, 2.4], target: [0.4, -0.1, 0] };
-  if (id === 'engine') return { fit: [10.4, 5], target: [-0.3, 0, 0], depth: 1.2 };
+  if (id === 'engine') {
+    // with the exergy ribbon the frame grows upwards to hold it and its labels
+    if (f && f.ribbon) return { fit: [12.2, 8.1], target: [0.35, 1.0, 0], depth: 1.2 };
+    return { fit: [10.6, 5.6], target: [-0.3, -0.12, 0], depth: 1.2 };
+  }
   if (id === 'wedge') return { fit: [10.5, 3.9], target: [0, 0.6, 0] };
-  if (id === 'cascade') return { fit: [11, 4.6], target: [0, 0, 0] };
+  if (id === 'cascade') {
+    // one wing: frame the foil itself (about two thirds of the width), not the whole tunnel
+    if (f && !f.row && pose !== 'calm') return { fit: [5.4, 2.3], target: [0.25, 0.25, 0], depth: 0.25 };
+    return { fit: [11, 4.6], target: [0, 0, 0] };
+  }
   if (id === 'piston') return { fit: [12.2, 3.2], target: [1, -0.1, 0] };
-  if (id === 'plate' && ['side', 'threeQuarter', 'calm'].indexOf(pose) < 0) return { fit: [10.8, 2.8], target: [0, 0.05, 0] };
-  if (['side', 'threeQuarter', 'calm'].indexOf(pose) >= 0 && f && f.box) return { fit: [Math.max(P.fit[0] * (pose === 'calm' ? 0.85 : 1), f.box[0]), Math.max(P.fit[1] * 0.8, f.box[1])], target: [0, 0, 0] };
+  if (id === 'plate' && !wideish) return { fit: [10.8, 2.8], target: [0, 0.05, 0] };
+  // the jet: from the throat to the third shock diamond
+  if (id === 'duct' && (pose === 'exit' || pose === 'plume') && f && f.plumeInfo) {
+    const pg = f.plumeInfo, L = pg.cellLen || 1, x0 = -0.8, x1 = Math.min(f.xEnd, 5 + (pg.kind === 'subsonic' ? 2.4 : Math.max(2.2, 3 * L)) + 0.3);
+    const h = Math.max(1.2, pg.He * 1.25, ...[5, 5 + L / 2, 5 + L].map(x => pg.jetH(x)));
+    return { fit: [x1 - x0, 2 * h + 0.7], target: [(x0 + x1) / 2, 0, 0] };
+  }
+  // gauges hang under the floor: grow the frame downwards so their dials and kPa tags stay inside the safe rectangle
+  if (wideish && f && f.box && id === 'duct' && sim.cur.overlay === 'gauges') return { fit: [Math.max(P.fit[0] * (pose === 'calm' ? 0.85 : 1), f.box[0]), Math.max(P.fit[1] * 0.8, f.box[1]) + 2.1], target: [0, -0.45, 0] };
+  if (wideish && f && f.box) return { fit: [Math.max(P.fit[0] * (pose === 'calm' ? 0.85 : 1), f.box[0]), Math.max(P.fit[1] * 0.8, f.box[1])], target: [0, 0, 0] };
   return null;
 }
 
@@ -170,7 +187,7 @@ function interpSt(arr, x) {
 /* ------------------------------------------------------------------ scene: duct */
 defineScene({
   id: 'duct', family: 'duct',
-  defaults: { shape: 'straight', throat: 1, exitRatio: 1, mode: 'compressible', Min: 0.2, pb: null, T0: 600, p0: 200, heat: 0, rough: 0, overlay: 'none', cells: 40, cvX0: -3, cvX1: 3, plume: null },
+  defaults: { shape: 'straight', throat: 1, exitRatio: 1, mode: 'compressible', Min: 0.2, pb: null, T0: 600, p0: 101.325, heat: 0, rough: 0, overlay: 'none', cells: 40, cvX0: -3, cvX1: 3, plume: null },
   ranges: { throat: [0.3, 1], exitRatio: [1, 4], Min: [0.05, 3], pb: [0.02, 1], T0: [250, 2000], heat: [0, 1], rough: [0, 1], cells: [8, 200], cvX0: [-5, 5], cvX1: [-5, 5] },
   enums: { shape: ['straight', 'venturi', 'converging', 'cd', 'diffuser'], mode: ['incompressible', 'compressible'], overlay: ['none', 'gauges', 'cv', 'mesh', 'stations'] },
   field(p) {
@@ -218,21 +235,36 @@ defineScene({
   probes: true,
   probeY: () => 0
 });
+/* The jet outside the exit, shared by both renderers: the boundary that swells (under-expanded) or necks (over-expanded)
+   once per cell and slowly spreads, and the shock-diamond pattern confined inside it, fading cell by cell. */
 function plumeGeometry(fl) {
   const pl = fl.plume; if (!pl) return null;
-  const He = fl.A[NST - 1], g = gas();
+  const He = fl.A[NST - 1];
   const Mj = pl.Mj || pl.Me;
-  const out = { He, regime: pl.regime, Mj, Me: pl.Me, cells: [] };
-  if (pl.regime === 'subsonic' || pl.regime === 'shock-inside') { out.kind = 'subsonic'; return out; }
-  const cell = Mj > 1 ? 1.306 * He * 2 * sq(Mj * Mj - 1) / 2 : 0;   // He is the half-height; the rule uses the exit height
-  out.cellLen = 1.306 * (2 * He) * sq(Math.max(0, Mj * Mj - 1)) / 2;
-  out.kind = pl.regime;
-  out.beta = pl.beta; out.turn = pl.turn;
-  // jet boundary: expands (under) or contracts (over) and oscillates
-  const amp = pl.regime === 'underexpanded' ? clamp((pl.pe / pl.pb - 1) * 0.08, 0.02, 0.5) * He : pl.regime === 'overexpanded' ? -clamp((pl.pb / pl.pe - 1) * 0.1, 0.02, 0.4) * He : 0;
+  const out = { He, regime: pl.regime, Mj, Me: pl.Me, kind: pl.regime, beta: pl.beta, turn: pl.turn, diamonds: [], glows: [], cellLen: 0, amp: 0 };
+  if (pl.regime === 'subsonic' || pl.regime === 'shock-inside') {
+    out.kind = 'subsonic';
+    out.jetH = x => He + 0.06 * Math.max(0, x - 5);
+    return out;
+  }
+  const L = Math.max(0.3, 1.306 * He * sq(Math.max(0, Mj * Mj - 1)));
+  out.cellLen = L;
+  const amp = pl.regime === 'underexpanded' ? clamp((pl.pe / pl.pb - 1) * 0.12, 0.03, 0.45) * He : pl.regime === 'overexpanded' ? -clamp((pl.pb / pl.pe - 1) * 0.14, 0.03, 0.32) * He : 0;
   out.amp = amp;
-  out.jetH = x => { const d = x - 5; if (d < 0) return He; const L = Math.max(0.3, out.cellLen || 1); return He + amp * Math.sin(PI * d / L) * Math.exp(-d / (5 * L)) + 0.02 * d; };
-  void cell;
+  // once per cell: sin^2 so the jet returns to the exit size at each cell boundary; the swing decays and the edge spreads
+  out.jetH = x => { const d = x - 5; if (d <= 0) return He; const s = Math.sin(PI * d / L); return He + amp * s * s * Math.exp(-d / (4.5 * L)) + 0.035 * d; };
+  const ang = pl.regime === 'overexpanded' && pl.beta ? pl.beta : Math.asin(1 / Math.max(1.01, Mj));
+  const strong = pl.regime === 'design' ? 0.35 : 1;
+  for (let c = 0; c < 7; c++) {
+    const xa = 5 + c * L; if (xa > 9.1) break;
+    const a = Math.pow(Math.max(0, 1 - c / 6), 1.4) * strong; if (a < 0.04) break;
+    const h0 = out.jetH(xa), h1 = out.jetH(xa + L), reach = Math.min(0.55 * L, h0 / Math.tan(ang)), xm = xa + reach;
+    // incident waves from the edge to the axis, then reflected waves back out to the edge
+    out.diamonds.push({ x0: xa, y0: h0 * 0.97, x1: xm, y1: 0, a, k: 0 }, { x0: xa, y0: -h0 * 0.97, x1: xm, y1: 0, a, k: 0 });
+    if (xa + L <= 9.4) out.diamonds.push({ x0: xm, y0: 0, x1: xa + L, y1: h1 * 0.97, a: a * 0.55, k: 1 }, { x0: xm, y0: 0, x1: xa + L, y1: -h1 * 0.97, a: a * 0.55, k: 1 });
+    // the bright lozenge just behind each crossing
+    out.glows.push({ x: xm + 0.12 * L, y: 0, rx: 0.32 * L, ry: 0.5 * Math.min(h0, h1), a });
+  }
   return out;
 }
 function ductLabel(p, fl) {
@@ -292,11 +324,15 @@ defineScene({
     const st = i => clamp(i, 0, n - 1);
     const idx = x => st(Math.round(((x - X0) / (X1 - X0)) * n - 0.5));
     const dRig = i => bl.delta[i] * sc * ys;
+    // the drawn layer: a trailing average over ~6% of the plate so transition ramps up over a short length instead of a cliff
+    const dSm = new Float64Array(n), wB = Math.max(1, Math.round(n * 0.06));
+    for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let j = Math.max(0, i - wB); j <= i; j++) { a += bl.delta[j]; c++; } dSm[i] = Math.min(bl.delta[i], a / c) * sc * ys; if (i < wB) dSm[i] = dRig(i); }
+    const dAt = x => { const q = clamp(((x - X0) / (X1 - X0)) * n - 0.5, 0, n - 1), i0 = Math.floor(q), i1 = Math.min(n - 1, i0 + 1); return lerp(dSm[i0], dSm[i1], q - i0); };
     const f = {
       xMin: -5, xMax: 5, xEnd: 5.6, bl, xs, Ue, ys, sc, floor, U, L, nu,
       wallTop: top, wallBot: () => floor,
       solids: [{ kind: 'plate', x0: X0, x1: X1, y: floor }],
-      deltaAt(x) { if (x < X0 || x > X1) return 0; return dRig(idx(x)); },
+      deltaAt(x) { if (x < X0 || x > X1) return 0; return dAt(x); },
       stateAt(x) { if (x < X0) return -1; if (x > X1) return bl.state[n - 1]; return bl.state[idx(x)]; },
       UeAt(x) { if (x < X0) return U; if (x > X1) return Ue[n - 1]; return Ue[idx(x)]; },
       sample(x, y) {
@@ -384,6 +420,33 @@ function cascadeSingle(p) {
   // grip on the leading edge: dragging up raises the nose
   f.gripAt = [le[0], le[1]];
   f.gripToInc = y => (Math.atan2(y - 0, -le[0] + 0.0001) / DEG) * 1 + 0;
+  // lift: an arrow at the quarter chord that grows with the lift coefficient (and sags after the stall)
+  const qc = toRig(xmin + 0.27 * (xmax - xmin), 0), clEff = stalled ? surf.cl * 0.62 : surf.cl;
+  f.lift = { x: qc[0], y: qc[1] + 0.12, len: clamp(clEff * 0.95, 0.12, 1.75), cl: clEff };
+  f.autoLabels = [{ x: qc[0] + 0.05, y: qc[1] + 0.12 + f.lift.len + 0.05, text: 'lift', kind: 'lift', dir: 'right' }];
+  // smoke lines: streamlines released upstream, each point tagged with its time of flight so markers released together
+  // bunch where the air is slow and spread where it is fast (over the top they arrive first)
+  let streams = null;
+  f.streamlines = () => {
+    if (streams) return streams;
+    streams = [];
+    const seeds = 17;
+    for (let k = 0; k < seeds; k++) {
+      const y0 = lerp(-1.95, 2.05, k / (seeds - 1)) + 0.035;
+      let x = -5.6, y = y0, t = 0; const pts = [[x, y, 0]];
+      for (let it = 0; it < 700 && x < 5.7; it++) {
+        const a = f.sample(x, y); if (a.inside) break;
+        const sp = Math.hypot(a.u, a.v) || 1e-3, ds = 0.035, dt = ds / Math.max(0.05, sp);
+        const b = f.sample(x + 0.5 * a.u * dt, y + 0.5 * a.v * dt); if (b.inside) break;
+        const sp2 = Math.hypot(b.u, b.v) || 1e-3, dt2 = ds / Math.max(0.05, sp2);
+        x += b.u * dt2; y += b.v * dt2; t += dt2;
+        if (Math.abs(y) > 2.6) break;
+        pts.push([x, y, t]);
+      }
+      if (pts.length > 8) streams.push(pts);
+    }
+    return streams;
+  };
   return f;
 }
 function cascadeRow(p) {
@@ -540,16 +603,20 @@ function bypassBounds(x) {
   const outer = x < 0.6 ? (x < -4.25 ? 1.93 : radiusAt(PROFILE.fanCaseIn, x)) : 1.8 - 0.1 * (x - 0.6);
   return [inner, Math.max(inner + 0.05, outer)];
 }
+const ZONE_NAMES = { inlet: 'Inlet', fan: 'Fan', bypass: 'Bypass duct', compressor: 'Compressor', diffuser: 'Diffuser', combustor: 'Combustor', hpt: 'High-pressure turbine', lpt: 'Low-pressure turbine', nozzle: 'Core nozzle', 'fan-nozzle': 'Fan nozzle' };
 defineScene({
   id: 'engine', family: 'engine',
-  defaults: { focus: 'all', flow: true, stations: false, ghost: 'none', bars: null },
+  defaults: { focus: 'all', flow: true, stations: false, ghost: 'none', bars: null, OPR: 40, T04: 1600, BPR: 10 },
   enums: { focus: ['all', 'inlet', 'fan', 'bypass', 'compressor', 'diffuser', 'combustor', 'hpt', 'lpt', 'nozzle', 'fan-nozzle'], ghost: ['none', 'duct'] },
   field(p) {
-    const tC = x => radiusAt(CORE_T, x), pC = x => radiusAt(CORE_P, x);
+    // hot-section temperatures follow the turbine entry temperature (the table is for about 1,600 K at take-off)
+    const hot = clamp(((p.T04 || 1600) - 273.15) / 1326.85, 0.6, 1.4);
+    const tC = x => { const t = radiusAt(CORE_T, x); return x > -0.3 ? 15 + (t - 15) * lerp(1, hot, clamp((x + 0.3) / 0.6, 0, 1)) : t; }, pC = x => radiusAt(CORE_P, x);
+    const bars = normBars(p.bars);
     const f = {
       xMin: -5.2, xMax: 4.6, xEnd: 5.6, engine: true, PROFILE, ZONES, ROWS, STATIONS, radiusAt, coreBounds, bypassBounds,
       wallTop: () => 2.3, wallBot: () => -2.3, noWalls: true, solids: [],
-      focus: p.focus, stations: !!p.stations, ghost: p.ghost, bars: normBars(p.bars),
+      focus: p.focus, stations: !!p.stations, ghost: p.ghost, bars, zoneName: ZONE_NAMES[p.focus] || null,
       coreT: x => 273.15 + tC(x), coreP: pC,
       sample(x, y) {
         const r = Math.abs(y), cb = coreBounds(x), bb = bypassBounds(x);
@@ -558,23 +625,82 @@ defineScene({
         return { u: 0.5, v: 0, T: 288, rho: 1, M: 0.4, p: 1, path: 'outside' };
       },
       shocks: [], fans: [], timeScale: 3.2,
-      label: 'A cut-away turbofan. ' + (p.focus && p.focus !== 'all' ? 'The ' + p.focus.replace('-', ' ') + ' is highlighted.' : 'Air enters at the left, is squeezed, burned and expanded, and leaves at the right.'),
+      label: 'A cut-away turbofan. ' + (p.focus && p.focus !== 'all' ? 'The ' + (ZONE_NAMES[p.focus] || p.focus).toLowerCase() + ' is highlighted.' : 'Air enters at the left, is squeezed, burned and expanded, and leaves at the right.') + (bars ? ' A ribbon above it shows where the fuel\'s ability to do work goes: strands peel off where each part destroys some of it.' : ''),
       box: [11, 5]
     };
+    f.ribbon = exergyRibbon(bars);
+    // one label per thing worth naming; the overlay keeps them apart and inside the frame
+    const L = [];
+    if (f.ribbon) f.ribbon.labels.forEach(l => L.push(l));
+    else if (p.focus && p.focus !== 'all' && ZONES[p.focus]) {
+      const z = ZONES[p.focus], xm = (z[0] + z[1]) / 2;
+      const top = p.focus === 'bypass' || p.focus === 'fan' || p.focus === 'inlet' || p.focus === 'fan-nozzle' ? radiusAt(PROFILE.cowlOut, clamp(xm, -4.25, 0.6)) : coreBounds(xm)[1];
+      L.push({ x: xm, y: top + 0.05, text: ZONE_NAMES[p.focus], kind: 'focus' });
+    }
+    if (p.ghost === 'duct' && ZONES[p.focus]) { const z = ZONES[p.focus], cx = clamp((z[0] + z[1]) / 2, -3.5, 3.5); L.push({ x: cx + 1.25, y: -2.48, text: 'your duct is this part', dir: 'right', kind: 'ghost' }); }
+    f.autoLabels = L;
     return f;
   },
   grips: [], probes: false
 });
 function normBars(b) {
   if (!b) return null;
-  if (Array.isArray(b)) return b.map(x => ({ key: x.key || x.zone, pct: +x.pct || +x.value || 0, label: x.label || '' }));
+  if (Array.isArray(b)) return b.map(x => ({ key: x.key || x.zone, pct: +x.pct || +x.value || 0, label: x.label || '', kind: x.kind || null }));
   return Object.keys(b).map(k => ({ key: k, pct: +b[k] || 0 }));
+}
+/* The exergy ribbon: the fuel's ability to do work as a band above the engine, 100% at the left. At each component a strand
+   as wide as the work it destroys peels upwards; at the nozzle what is left splits into thrust (useful), and the work
+   thrown away in the fast jet and in the hot exhaust. Polygons in rig units, shared by both renderers. */
+const RIBBON_X = { inlet: -4.55, fan: -3.5, compressor: -1.6, combustor: 0.45, turbines: 1.95 };
+const RIBBON_NAMES = { inlet: 'Inlet', fan: 'Fan', compressor: 'Compressor', combustor: 'Combustor', turbines: 'Turbines', exhaustHeat: 'Hot exhaust', jetKE: 'Fast jet', thrust: 'Thrust' };
+function exergyRibbon(bars) {
+  if (!bars || !bars.length) return null;
+  const by = {}; bars.forEach(b => { by[b.key] = b; });
+  const B = 2.62, K = 0.0105, x0 = -5.15, xs = 4.2, n = 140, ramp = 0.32;
+  const dest = ['inlet', 'fan', 'compressor', 'combustor', 'turbines'].filter(k => by[k]);
+  const outs = ['thrust', 'jetKE', 'exhaustHeat'].filter(k => by[k]);
+  const total = dest.reduce((a, k) => a + Math.max(0, by[k].pct), 0) + outs.reduce((a, k) => a + Math.max(0, by[k].pct), 0) || 100;
+  const pc = k => 100 * Math.max(0, by[k].pct) / total;
+  const remAt = x => { let r = 100; dest.forEach(k => { r -= pc(k) * smooth((x - RIBBON_X[k]) / ramp); }); return r; };
+  const top = [], bot = [];
+  for (let i = 0; i <= n; i++) { const x = lerp(x0, xs, i / n); top.push([x, B + K * remAt(x)]); bot.push([x, B]); }
+  const main = top.concat(bot.reverse());
+  const strands = [], labels = [];
+  const name = k => (by[k].label && by[k].label.length < 16 ? by[k].label : RIBBON_NAMES[k]);
+  const pctTxt = v => (v >= 10 ? v.toFixed(0) : v.toFixed(1)) + '%';
+  labels.push({ x: x0 + 0.35, y: B + K * 100 + 0.04, text: 'Fuel\'s work 100%', kind: 'fuel' });
+  dest.forEach((k, i) => {
+    const w = Math.max(0.03, K * pc(k)), xi = RIBBON_X[k], ys = B + K * (remAt(xi + ramp) + pc(k) / 2), R = 0.42 + 0.5 * w;
+    const yTop = B + K * 100 + 0.3 + 0.42 * (i % 2), pts = [], m = 28;
+    for (let j = 0; j <= m; j++) { const th = (j / m) * PI / 2; pts.push([xi + 0.06 + R * Math.sin(th), ys + (yTop - ys) * (1 - Math.cos(th))]); }
+    strands.push({ key: k, kind: 'd', w, poly: band(pts, w), tip: pts[m] });
+    labels.push({ x: pts[m][0], y: pts[m][1] + 0.02, text: name(k) + ' ' + pctTxt(pc(k)), kind: 'd' });
+  });
+  // the split at the nozzle: thrust carries straight on, the thrown-away work curves down into the jet
+  let yc = B + K * remAt(xs);
+  outs.forEach((k, i) => {
+    const w = Math.max(0.03, K * pc(k)), y0 = yc - w / 2; yc -= w;
+    const pts = [], m = 24, drop = k === 'thrust' ? 0 : (i === 1 ? 0.55 : 1.05), len = k === 'thrust' ? 1.15 : 0.95;
+    for (let j = 0; j <= m; j++) { const t = j / m; pts.push([xs + len * t, y0 - drop * smooth(t)]); }
+    strands.push({ key: k, kind: k === 'thrust' ? 'u' : 't', w, poly: band(pts, w), tip: pts[m], arrow: k === 'thrust' });
+    labels.push({ x: pts[m][0] + (k === 'thrust' ? 0.25 : 0.05), y: pts[m][1], text: name(k) + ' ' + pctTxt(pc(k)), kind: k === 'thrust' ? 'u' : 't', dir: 'right' });
+  });
+  return { main, strands, labels, B, K, x0, xs };
+}
+function band(pts, w) {
+  const L = [], R = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m * w / 2, ny = dx / m * w / 2;
+    L.push([pts[i][0] + nx, pts[i][1] + ny]); R.push([pts[i][0] - nx, pts[i][1] - ny]);
+  }
+  return L.concat(R.reverse());
 }
 
 /* ------------------------------------------------------------------ the simulation state */
 const MAXP = 6000;
 const P = {
   x: new Float32Array(MAXP), y: new Float32Array(MAXP), z: new Float32Array(MAXP), eta: new Float32Array(MAXP), age: new Float32Array(MAXP),
+  wu: new Float32Array(MAXP), wv: new Float32Array(MAXP),   // turbulent velocity fluctuation (Ornstein-Uhlenbeck: correlated, so eddies wander instead of fizzing)
   T: new Float32Array(MAXP), sp: new Float32Array(MAXP), u: new Float32Array(MAXP), v: new Float32Array(MAXP), path: new Uint8Array(MAXP), alpha: new Float32Array(MAXP)
 };
 const sim = {
@@ -623,7 +749,7 @@ function wallAt(x) {
 /* particles */
 function spawn(i, anywhere) {
   const f = sim.field, fam = sim.scene.family;
-  P.age[i] = anywhere ? rnd() * 2 : 0; P.z[i] = (rnd() - 0.5) * 1.1; P.alpha[i] = 1;
+  P.age[i] = anywhere ? rnd() * 2 : 0; P.z[i] = (rnd() - 0.5) * 1.1; P.alpha[i] = 1; P.wu[i] = 0; P.wv[i] = 0;
   if (fam === 'duct') {
     P.eta[i] = (rnd() * 2 - 1) * 0.96;
     P.x[i] = anywhere ? xByTravel(rnd()) : f.xMin - rnd() * 0.15;
@@ -711,7 +837,12 @@ function stepParticles(dt) {
     // free 2D advection, midpoint rule
     const s1 = f.sample(x, y), xm = x + 0.5 * s1.u * ts * dt, ym = y + 0.5 * s1.v * ts * dt, s2 = f.sample(xm, ym);
     let u = s2.u * ts, v = s2.v * ts;
-    if (fam === 'plate' && s2.inLayer && s2.state >= 1) { const jt = (s2.state === 2 ? 0.6 : 0.35) * Math.abs(f.U / 340) * ts; v += (rnd() - 0.5) * jt * 6; u += (rnd() - 0.5) * jt * 3; }
+    if (fam === 'plate') {
+      // fluctuation relaxes over ~0.25 s and is re-driven by noise: a smooth wander with the same spread as before
+      const on = s2.inLayer && s2.state >= 1, jt = on ? (s2.state === 2 ? 0.6 : 0.35) * Math.abs(f.U / 340) * ts : 0, k = Math.min(1, dt / 0.25), dr = Math.sqrt(2 * k);
+      P.wu[i] += -P.wu[i] * k + (rnd() - 0.5) * jt * 0.9 * dr; P.wv[i] += -P.wv[i] * k + (rnd() - 0.5) * jt * 1.6 * dr;
+      u += P.wu[i]; v += P.wv[i];
+    }
     if (s2.wake) { v += (rnd() - 0.5) * 1.6; u += (rnd() - 0.6) * 0.8; }
     x += u * dt; y += v * dt;
     if (fam === 'plate') { if (y < f.floor + 0.004) y = f.floor + 0.004 + rnd() * 0.01; const top = f.wallTop(x) - 0.01; if (y > top) y = top; }
@@ -766,7 +897,7 @@ function probeReadouts() {
   if (id === 'duct') {
     const s = f.sample(x, 0), T = s.T, a = sq(G * RAIR * T), V = s.M * a;
     const pk = s.p * (sim.cur.p0 || 200);
-    return [{ label: 'Mach', value: s.M.toFixed(s.M < 0.1 ? 3 : 2) }, { label: 'Pressure', value: f.flow.incomp ? pk.toFixed(pk < 1000 ? 2 : 1) : TF.fmt(pk, 3), unit: 'kPa' }, { label: 'Temperature', value: TF.fmt(T, 3), unit: 'K' }, { label: 'Speed', value: TF.fmt(V, 3), unit: 'm/s' }];
+    return [{ label: 'Mach', value: TF.fmt(s.M, s.M < 1 ? 2 : 3) }, { label: 'Pressure', value: TF.fmt(pk, f.flow.incomp ? 4 : 3), unit: 'kPa' }, { label: 'Temperature', value: TF.fmt(T, 3), unit: 'K' }, { label: 'Speed', value: TF.fmt(V, 3), unit: 'm/s' }];
   }
   if (id === 'plate') {
     const yy = sim.probeY, s = f.sample(x, yy), d = f.deltaAt(x), xm = (x - f.X0) / f.sc, hm = (yy - f.floor) / (f.sc * f.ys);
@@ -867,7 +998,16 @@ Object.assign(stage, {
   tick,
   setParticles(n) { const m = clamp(n | 0, 50, MAXP); if (m > sim.n) { for (let i = sim.n; i < m; i++) spawn(i, true); } sim.n = m; },
   aria() { return sim.aria || (sim.field && sim.field.label) || 'The rig.'; },
-  challenge() { const b = sim.beat; return b && b.challenge; },
+  challenge() {
+    const b = sim.beat; if (b && b.challenge) return b.challenge;
+    const id = sim.sceneId, f = sim.field || {};
+    if (id === 'engine') return f.ribbon ? 'Move the sliders and watch the strands: each one is work a part of the engine throws away.' : 'Drag to turn the engine and follow the air from the fan to the nozzle.';
+    if (id === 'cascade') return f.row ? 'Drag the orange grip to change the incidence and watch the diffusion factor.' : 'Drag the orange grip on the nose to tilt the wing and watch the smoke lines and the lift arrow.';
+    if (id === 'plate') return 'Drag the orange grip on the roof to slow the free stream and push the layer towards separation.';
+    if (id === 'wedge') return 'Drag the orange grip to turn the wall into the flow or away from it.';
+    if (id === 'piston') return 'Drag the piston and watch the crowd of molecules and the gauge.';
+    return 'Drag the orange grips and watch the colours, crowding and streaks change.';
+  },
   reseed: seedAll,
   framesDrawn() { return sim.frames; }
 });

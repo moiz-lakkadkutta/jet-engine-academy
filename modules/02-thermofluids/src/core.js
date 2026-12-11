@@ -19,6 +19,17 @@ TF.fmt = function (x, sig) {
   const parts = s.split('.'); parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return parts.join('.').replace(/^-/, '−');
 };
+/* readouts: numbers to three significant figures ("197.89" -> "198", "0.2412" -> "0.241"); words and short numbers pass through */
+TF.sig3 = function (v) {
+  if (typeof v === 'number') return TF.fmt(v, 3);
+  const str = v === null || v === undefined ? '–' : String(v), m = /^([−-]?)([\d,]+)\.(\d+)$/.exec(str.trim());
+  if (!m) return str;
+  const x = parseFloat((m[1] ? '-' : '') + m[2].replace(/,/g, '') + '.' + m[3]), ints = m[2].replace(/,/g, '').replace(/^0+/, '').length;
+  if (!isFinite(x)) return str;
+  if (ints >= 3) return TF.fmt(x, ints);
+  const want = ints ? 3 - ints : 3 - 1 - Math.floor(Math.log10(Math.abs(x) || 1));
+  return m[3].length <= want ? str : TF.fmt(x, 3);
+};
 function sup(n) { const m = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }; return String(n).split('').map(c => m[c]).join(''); }
 
 // temperature ramp (3): t = (T - 288.15) / 1585
@@ -81,6 +92,7 @@ const ICONS = {
   replay: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10 9l5 3-5 3z"/>',
   lesson: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>',
   tree: '<circle cx="12" cy="5" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M12 7v4M12 11l-6 5M12 11l6 5"/>',
+  warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>',
   hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 4 15.5V12a1.5 1.5 0 0 1 3 0v2"/>'
 };
 TF.icon = (name, cls) => '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -131,7 +143,7 @@ TF.registerConcept = function (def) {
 
 /* ------------------------------------------------------------------ state */
 const state = {
-  view: 'home', section: null, flags: {}, layout: 'wide', level: 2, theme: 'auto',
+  view: 'home', section: null, beatN: 0, flags: {}, layout: 'wide', level: 2, theme: 'auto',
   sheetHidden: false, snap: 'read', phoneSnap: 'learn', rm: false, introStep: 0
 };
 TF.state = state;
@@ -193,14 +205,14 @@ function parseHash() {
   const parts = h.split('&'), first = parts.shift() || '';
   const flags = {};
   parts.forEach(p => { if (!p) return; const i = p.indexOf('='); if (i < 0) flags[p] = true; else flags[p.slice(0, i)] = p.slice(i + 1); });
-  let view = 'home', section = null;
+  let view = 'home', section = null, beat = 0;
   if (first) {
     const vs = first.split('/');
-    if (/^t\d+$/.test(vs[0]) && TF.ROUTE.indexOf(vs[0]) >= 0) { view = vs[0]; section = vs[1] || null; }
+    if (/^t\d+$/.test(vs[0]) && TF.ROUTE.indexOf(vs[0]) >= 0) { view = vs[0]; section = vs[1] || null; beat = Math.max(0, (parseInt(vs[2], 10) || 1) - 1); }
     else if (vs[0] === 'home' || vs[0] === 'intro') view = vs[0];
     else if (/^(theme|level|nogl|rm|nointro|tier|focus|hide|debug)/.test(vs[0])) { const i = vs[0].indexOf('='); if (i < 0) flags[vs[0]] = true; else flags[vs[0].slice(0, i)] = vs[0].slice(i + 1); }
   }
-  return { view, section, flags, empty: !first };
+  return { view, section, beat, flags, empty: !first };
 }
 function flagStr() {
   const keep = ['theme', 'level', 'nogl', 'rm', 'tier', 'hide', 'debug'];
@@ -219,7 +231,7 @@ TF.go = function (target, opts) {
   route({ fromGo: true, section: section || null, scroll: opts.scroll !== false });
 };
 W.addEventListener('popstate', () => route({}));
-W.addEventListener('hashchange', () => { const p = parseHash(); if (p.view !== state.view || (p.section && p.section !== state.section)) route({}); });
+W.addEventListener('hashchange', () => { const p = parseHash(); if (p.view !== state.view || (p.section && (p.section !== state.section || p.beat !== state.beatN))) route({}); });
 
 function route(opts) {
   const p = parseHash();
@@ -228,13 +240,11 @@ function route(opts) {
   if (p.flags.level) setLevel(+p.flags.level, true);
   const prevView = state.view;
   state.view = p.view === 'intro' ? 'home' : p.view;
-  state.section = p.section;
+  if (state.view !== prevView) { state.section = p.section; state.beatN = p.beat || 0; }
   if (p.view === 'intro') { startIntro(); return; }
   if (state.view !== prevView || !TF._rendered) render();
-  if (state.view !== 'home') {
-    store.set('jet-tf-pos', state.view);
-    if (p.section) scrollToSection(p.section, !opts.fromGo || !opts.scroll ? false : true);
-  }
+  else if (state.view !== 'home' && p.section) goSection(p.section, p.beat || 0);
+  if (state.view !== 'home') store.set('jet-tf-pos', state.view);
 }
 
 /* ------------------------------------------------------------------ progress (2.11) */
@@ -270,7 +280,7 @@ function setTheme(t, fromFlag) {
   if (!fromFlag) store.set('jet-tf-theme', state.theme);
   themeCache = null;
   const b = D.getElementById('themeBtn');
-  if (b) { b.innerHTML = TF.icon(state.theme === 'light' ? 'sun' : state.theme === 'dark' ? 'moon' : 'auto'); b.setAttribute('aria-label', 'Theme: ' + state.theme + '. Change theme'); }
+  if (b) { b.innerHTML = TF.icon(state.theme === 'light' ? 'sun' : state.theme === 'dark' ? 'moon' : 'auto'); b.setAttribute('aria-label', 'Lesson paper: ' + state.theme + '. Change it'); b.title = 'Lesson paper: ' + state.theme; }
   onThemeFns.forEach(fn => { try { fn(TF.theme()); } catch (e) { console.error(e); } });
 }
 if (W.matchMedia) W.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.theme === 'auto') setTheme('auto', true); });
@@ -281,7 +291,7 @@ function setLevel(lv, fromFlag) {
   if (!fromFlag) store.set('jet-tf-level', lv);
   const b = D.getElementById('lvBtn');
   if (b) { b.querySelector('.lv-name').textContent = state.layout === 'phone' ? String(lv) : TF.LEVELS[lv - 1]; b.setAttribute('aria-label', 'Level: ' + TF.LEVELS[lv - 1] + '. Change level'); }
-  if (changed && TF._rendered) { const sc = sheetScroll(); const top = sc ? sc.scrollTop : 0; render(); if (sc) sheetScroll().scrollTop = top; }
+  if (changed && TF._rendered) { const sc = sheetScroll(); const top = sc ? sc.scrollTop : 0; render(); if (sc && sheetScroll() && state.view === 'home') sheetScroll().scrollTop = top; }
 }
 TF.setLevel = setLevel;
 
@@ -292,16 +302,19 @@ function computeLayout() {
   const app = D.getElementById('app');
   if (lay !== state.layout || !app.classList.contains(lay)) {
     app.classList.remove('phone', 'pane', 'wide'); app.classList.add(lay); state.layout = lay;
-    if (TF._rendered) { renderTop(); renderRail(); renderPhoneBar(); renderDock(); }
+    if (TF._rendered) { renderTop(); renderRail(); renderPhoneBar(); renderDock(); if (state.view !== 'home' && !app.classList.contains('intro')) render(); }
   }
   app.classList.toggle('short', h < 700);
+  applySheetWidth();
   return lay;
 }
-let resizeT = 0;
+let resizeT = 0, repagT = 0, lastWH = '';
 W.addEventListener('resize', () => {
   computeLayout(); themeCache = null;
   cancelAnimationFrame(resizeT);
   resizeT = requestAnimationFrame(() => { onResizeFns.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); updateSafe(); });
+  clearTimeout(repagT);
+  repagT = setTimeout(() => { const wh = Math.round(W.innerWidth / 40) + 'x' + Math.round(W.innerHeight / 60); if (wh !== lastWH && state.view !== 'home' && deck.beats.length) { lastWH = wh; paginate(null); showBeat(deck.i, { first: true }); } }, 260);
 });
 
 /* Stage safe rectangle (2.3): the free area the camera frames into. */
@@ -309,20 +322,23 @@ TF.safeRect = function () {
   const w = W.innerWidth, h = W.innerHeight, app = D.getElementById('app');
   const intro = app.classList.contains('intro');
   if (intro) {
-    if (state.layout === 'phone') return { x: 12, y: 64, w: w - 24, h: Math.max(200, h * 0.44) };
+    if (state.layout === 'phone') return { x: 8, y: 56, w: w - 16, h: Math.max(220, h * 0.5 - 60) };
     return { x: 32, y: 80, w: w - 64, h: Math.max(240, h * 0.56) };
   }
   const dock = D.getElementById('dock'), sheet = D.getElementById('sheet'), ro = D.getElementById('dkRo');
   const roH = ro && ro.children.length ? ro.offsetHeight : 0;   // live readouts float over the stage: keep the rig clear of them
   if (state.layout === 'wide') {
-    const left = state.sheetHidden ? w - 72 : sheet.getBoundingClientRect().left;
+    const cap = D.getElementById('miniCap');
+    const left = state.sheetHidden ? (cap ? cap.getBoundingClientRect().left - 8 : w - 72) : sheet.getBoundingClientRect().left;
     const dockTop = dock && dock.offsetHeight ? dock.getBoundingClientRect().top : h - 200;
     return { x: 24, y: 72, w: Math.max(200, left - 48), h: Math.max(160, dockTop - 16 - 72 - (roH ? roH + 8 : 0)) };
   }
   if (state.layout === 'pane') {
     const top = state.sheetHidden ? h - 56 : sheet.getBoundingClientRect().top;
+    const cap = state.sheetHidden && D.getElementById('miniCap');
     const dh = dock && dock.offsetHeight ? dock.offsetHeight + 12 : 0, y0 = 64 + (roH ? roH + 8 : 0);
-    return { x: 24, y: y0, w: w - 48, h: Math.max(120, top - dh - y0 - 12) };
+    const bottom = cap ? cap.getBoundingClientRect().top - 8 : top - dh - 12;
+    return { x: 24, y: y0, w: w - 48, h: Math.max(120, bottom - y0) };
   }
   const band = D.getElementById('app').style.getPropertyValue('--bandH');
   const bh = parseFloat(band) || Math.max(236, h * 0.34);
@@ -343,7 +359,7 @@ function renderTop() {
   lvBtn.setAttribute('aria-label', 'Level: ' + TF.LEVELS[state.level - 1] + '. Change level');
   const right = el('div', { class: 'tb-r' }, lvBtn,
     phone ? null : el('button', { class: 'ib', id: 'searchBtn', 'aria-label': 'Search this module (/)', html: TF.icon('search'), onclick: () => openSearch() }),
-    el('button', { class: 'ib', id: 'themeBtn', 'aria-label': 'Change theme', onclick: () => setTheme(state.theme === 'auto' ? 'light' : state.theme === 'light' ? 'dark' : 'auto') }),
+    el('button', { class: 'ib', id: 'themeBtn', 'aria-label': 'Lesson paper', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: e => themeMenu(e.currentTarget) }),
     el('button', { class: 'pill prog', id: 'progBtn', 'aria-label': 'Progress. Open the module home', onclick: () => TF.go('home') }, ringSvg(), el('span', { class: 'cnt', id: 'progCnt' }, '0/14')));
   top.append(left, right);
   setTheme(state.theme, true); renderProgress();
@@ -390,6 +406,19 @@ function levelMenu(anchor) {
     pop.addEventListener('keydown', e => menuKeys(e, pop));
   }, 'lv-menu');
 }
+/* the theme switch changes the lesson paper; the test stand is always lit for night so the air's colours read true */
+function themeMenu(anchor) {
+  popMenu(anchor, pop => {
+    pop.setAttribute('role', 'menu');
+    pop.append(el('p', { class: 'pop-h' }, 'Lesson paper'));
+    [['auto', 'auto', 'Match my device'], ['light', 'sun', 'Light paper'], ['dark', 'moon', 'Dark paper']].forEach(([v, ic, n]) => {
+      pop.append(el('button', { class: 'lv-row' + (state.theme === v ? ' on' : ''), role: 'menuitemradio', 'aria-checked': String(state.theme === v), onclick: () => { closeMenu(); setTheme(v); anchor.focus(); } },
+        el('span', { class: 'th-ic', html: TF.icon(ic) }), el('span', { class: 'lv-txt' }, el('b', null, n)), state.theme === v ? el('span', { html: TF.icon('check') }) : null));
+    });
+    pop.append(el('p', { class: 'pop-foot' }, 'The test stand stays lit for night in every setting, so the colours of the air always mean the same temperatures.'));
+    pop.addEventListener('keydown', e => menuKeys(e, pop));
+  }, 'lv-menu th-menu');
+}
 function menuKeys(e, pop) {
   const items = Array.from(pop.querySelectorAll('button')), i = items.indexOf(D.activeElement);
   if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
@@ -411,9 +440,16 @@ function renderRail() {
   const rail = D.getElementById('rail'); if (!rail) return; rail.innerHTML = '';
   if (state.layout !== 'wide') return;
   const learned = learnedAll();
+  const curC = TF.byId[state.view], curCh = curC ? (curC.chapter || chapterOf(curC.id)) : 0;
+  const row = el('div', { class: 'rail-row' });
+  rail.append(row);
+  const now = el('p', { class: 'rail-now' });
+  if (curC) now.append(el('b', null, curC.title), el('span', null, ' · Chapter ' + curCh + ', ' + TF.CHAPTERS[curCh - 1].title.replace(/^The /, 'the ') + ' · ' + (TF.ROUTE.indexOf(curC.id) + 1) + ' of 14'));
+  else now.append(el('b', null, learnedCount() + ' of 14 learned'), el('span', null, ' · hover a dot for its name'));
+  rail.append(now);
   TF.CHAPTERS.forEach(ch => {
     const ids = TF.ROUTE.filter(id => (TF.byId[id] || {}).chapter === ch.n || (!TF.byId[id] && chapterOf(id) === ch.n));
-    const g = el('div', { class: 'rail-ch' }, el('span', { class: 'rail-cht' }, ch.n + ' · ' + ch.title));
+    const g = el('div', { class: 'rail-ch' + (ch.n === curCh ? ' cur' : ''), title: 'Chapter ' + ch.n + ': ' + ch.title }, el('span', { class: 'rail-cht' }, String(ch.n)));
     const line = el('div', { class: 'rail-st' });
     ids.forEach(id => {
       const c = TF.byId[id] || { id, title: id, short: id, level: 2 };
@@ -426,7 +462,7 @@ function renderRail() {
         el('span', { class: 'st-tip', role: 'tooltip' }, el('b', null, c.title), c.everyday ? el('i', null, c.everyday.felt) : null, el('span', { class: 'st-lv' }, TF.LEVELS[(c.level || 1) - 1] + ((c.level || 1) > state.level ? ' · later' : ''))));
       line.append(b);
     });
-    g.append(line); rail.append(g);
+    g.append(line); row.append(g);
   });
 }
 function chapterOf(id) { const m = { t4: 1, t1: 1, t2: 1, t3: 1, t5: 2, t11: 2, t6: 2, t8: 3, t9: 3, t10: 3, t13: 4, t12: 5, t7: 5, t14: 5 }; return m[id]; }
@@ -435,6 +471,16 @@ function renderPhoneBar() {
   const bar = D.getElementById('phbar'); bar.innerHTML = '';
   if (state.layout !== 'phone') return;
   const i = TF.ROUTE.indexOf(state.view);
+  const b = state.view !== 'home' && deck.beats[deck.i];
+  if (b) {
+    const nb = deck.beats[deck.i + 1], pb = deck.beats[deck.i - 1], nextC = i < 13 ? TF.byId[TF.ROUTE[i + 1]] : null, prevC = i > 0 ? TF.byId[TF.ROUTE[i - 1]] : null;
+    const where = b.k === 'end' ? 'What next' : (SEC_SHORT[b.k] + (b.of > 1 ? ' ' + (b.n + 1) + '/' + b.of : ''));
+    bar.append(
+      el('button', { class: 'ib', 'aria-label': pb ? 'Back' : prevC ? 'Previous concept: ' + prevC.title : 'Module home', html: TF.icon('back'), onclick: () => stepBeat(-1) }),
+      el('button', { class: 'ph-route', onclick: openRouteSheet, 'aria-haspopup': 'dialog', 'aria-label': where + '. ' + (i + 1) + ' of 14. Open the route' }, el('span', { class: 'ph-w' }, where), el('span', { class: 'ph-n' }, (i + 1) + '/14'), el('span', { html: TF.icon('list') })),
+      el('button', { class: 'ib ib-acc ph-next' + (nb ? '' : ' wide'), 'aria-label': nb ? (nb.k !== b.k ? 'Next: ' + secName(nb.k) : 'Next part') : nextC ? 'Next concept: ' + nextC.title : 'Module home', onclick: () => stepBeat(1), html: nb ? TF.icon('next') : '<span>' + esc(nextC ? (nextC.short || nextC.title) : 'Home') + '</span>' + TF.icon('next') }));
+    return;
+  }
   const prev = i > 0 ? TF.ROUTE[i - 1] : null, next = i >= 0 && i < 13 ? TF.ROUTE[i + 1] : (i < 0 ? (nextUp() || {}).id : null);
   bar.append(
     el('button', { class: 'ib', 'aria-label': prev ? 'Previous: ' + (TF.byId[prev] || {}).title : 'Previous (none)', disabled: !prev, html: TF.icon('back'), onclick: () => prev && TF.go(prev) }),
@@ -490,8 +536,12 @@ function render() {
   const sheet = D.getElementById('sheet'); sheet.innerHTML = '';
   const app = D.getElementById('app');
   app.classList.toggle('v-home', state.view === 'home');
-  if (state.view === 'home') renderHome(sheet); else renderConcept(sheet, TF.byId[state.view]);
+  deck.beats = []; deck.groups = []; deck.c = null; deck.i = 0;
+  app.classList.remove('theatre');
+  if (state.view === 'home') { renderHome(sheet); applySheetWidth(); if (state.layout === 'pane') setSnap(state.snap); if (state.layout === 'phone') setPhoneSnap('learn'); }
+  else renderConcept(sheet, TF.byId[state.view]);
   renderRail(); renderPhoneBar(); renderProgress();
+  if (state.sheetHidden) setTimeout(renderMiniCap, 0);
   requestAnimationFrame(updateSafe);
 }
 TF.render = render;
@@ -541,30 +591,39 @@ function renderHome(sheet) {
   if (TF.stage && TF.stage.apply) TF.stage.apply({ scene: 'duct', pose: state.layout === 'phone' ? 'side' : 'threeQuarter', params: { shape: 'venturi', mode: 'compressible', throat: 0.62, Min: 0.35, T0: 600, overlay: 'none', pb: null }, controls: [{ key: 'throat', label: 'Squeeze', min: 0.35, max: 1, step: 0.01, fmt: v => Math.round((1 - v) * 100) + '%' }], labels: [], probeAt: 0, speed: 1, aria: 'A glass venturi duct on a night test stand. Air streams through it and speeds up in the narrow waist.' });
 }
 
-/* ---------- concept view (2.8) */
+/* ---------- concept view (2.8), read as a deck of full-height beats (polish pass)
+   Each section's blocks are packed into beats that fit one screen: one idea per screen, advanced with
+   Next, the arrow keys or a swipe. Widgets, predictions, worked examples and the quiz get a beat each.
+   Beats with a widget or maths open in theatre mode (a wider lesson column on desktop, the full sheet in
+   the pane layout). On a phone the stage folds to a strip unless the beat needs it. */
 const openFolds = new Set();
 function lvOf(c, sec) {
   const L = c.level || 2;
   return { hook: 1, intuition: 1, engine: 2, maths: Math.max(2, L), tryit: 2, deeper: TF.clamp(L + 1, 4, 5), quiz: 1 }[sec] || 1;
 }
+const SEC_SHORT = { hook: 'Hook', intuition: 'Intuition', engine: 'Engine', maths: 'Maths', tryit: 'Try it', deeper: 'Deeper', quiz: 'Quiz', end: 'Next' };
+const deck = { c: null, groups: [], beats: [], i: 0, user: false };
+TF.deck = {
+  get index() { return deck.i; }, get count() { return deck.beats.length; },
+  beat() { const b = deck.beats[deck.i]; return b ? { sec: b.k, n: b.n, of: b.of, theatre: b.theatre, stage: b.stage } : null; },
+  next() { stepBeat(1); }, prev() { stepBeat(-1); }, go(i) { showBeat(i); }, last() { showBeat(deck.beats.length - 1); },
+  section(k, n) { goSection(k, n); }, list() { return deck.beats.map(b => b.k + ':' + b.n); }
+};
 function renderConcept(sheet, c) {
   if (!c) { TF.go('home'); return; }
   const sc = sheetFrame(sheet);
-  const i = TF.ROUTE.indexOf(c.id), ch = TF.CHAPTERS[(c.chapter || chapterOf(c.id)) - 1];
+  sc.classList.add('deck');
+  const chN = c.chapter || chapterOf(c.id);
   const learned = TF.isLearned(c.id);
   const tick = el('button', { class: 'tick-btn' + (learned ? ' on' : ''), 'aria-pressed': String(learned), 'aria-label': 'Mark as learned', title: 'Mark as learned', html: TF.icon('check'), onclick: e => { const on = !TF.isLearned(c.id); TF.setLearned(c.id, on); e.currentTarget.classList.toggle('on', on); e.currentTarget.setAttribute('aria-pressed', String(on)); } });
   tick.setAttribute('data-learned-of', c.id);
-  const tabs = el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Sections' });
-  tabs.addEventListener('focusin', e => { const t = e.target.closest('.tab'); if (!t) return; const r = t.getBoundingClientRect(), b = tabs.getBoundingClientRect(); if (r.left < b.left + 24 || r.right > b.right - 24) tabs.scrollTo({ left: tabs.scrollLeft + (r.left < b.left + 24 ? r.left - b.left - 24 : r.right - b.right + 40), behavior: 'instant' }); });
-  TF.SECTIONS.forEach(([k, n], j) => {
-    const lv = lvOf(c, k);
-    tabs.append(el('a', { class: 'tab', href: '#' + c.id + '/' + k, 'data-tab': k, onclick: e => { e.preventDefault(); scrollToSection(k, true); } }, el('span', { class: 'tab-n' }, String(j + 1)), n, lv > state.level ? el('span', { class: 'tab-lv', title: TF.LEVELS[lv - 1] + ' and above' }) : null));
-  });
+  const prog = el('nav', { class: 'bt-prog', id: 'btProg', 'aria-label': 'Sections of this concept' });
   const hd = el('header', { class: 'sheet-hd' },
     el('div', { class: 'hd-row' }, el('div', { class: 'hd-tt' },
-      el('p', { class: 'eyebrow' }, 'CHAPTER ' + (c.chapter || chapterOf(c.id)) + ' · ' + TF.LEVELS[(c.level || 2) - 1].toUpperCase() + ' · ' + c.id),
+      el('p', { class: 'eyebrow' }, 'Chapter ' + chN + ' · ' + TF.LEVELS[(c.level || 2) - 1] + ' · ' + c.id),
       el('h1', { class: 'h1' }, c.title || c.id)), tick),
-    tabs);
+    prog);
+  sheet.insertBefore(hd, sc);
   const intro = el('div', { class: 'c-intro' },
     c.oneLine ? el('p', { class: 'summary' }, c.oneLine) : null,
     c.analogy ? el('div', { class: 'like' }, el('span', { class: 'like-l' }, 'Think of it like'), el('p', null, c.analogy)) : null);
@@ -574,8 +633,8 @@ function renderConcept(sheet, c) {
     if (k === 'quiz') return;
     const html = (c.sections || {})[k];
     const lv = lvOf(c, k);
-    const s = el('section', { class: 'sec', id: 'sec-' + k, 'data-sec': k, 'aria-labelledby': 'h-' + k },
-      el('h2', { class: 'sec-hd', id: 'h-' + k }, n, ' ', el('span', { class: 'lv-tag l' + lv }, TF.LEVELS[lv - 1])));
+    const s = el('section', { class: 'sec', 'data-sec': k },
+      el('h2', { class: 'sec-hd', id: 'h-' + k }, el('span', { class: 'sec-n' }, SEC_SHORT[k] === n ? n : n), ' ', el('span', { class: 'lv-tag l' + lv }, TF.LEVELS[lv - 1])));
     const content = el('div', { class: 'sec-bd' });
     content.innerHTML = html || '<p class="stub-note">Coming soon.</p>';
     if (lv > state.level) { content.setAttribute('data-lv', String(lv)); content.setAttribute('data-fold-label', n); }
@@ -583,28 +642,37 @@ function renderConcept(sheet, c) {
     if (k === 'tryit' && c.exercise) s.append(exerciseCard(c));
     body.append(s);
   });
-  const quiz = el('section', { class: 'sec', id: 'sec-quiz', 'data-sec': 'quiz', 'aria-labelledby': 'h-quiz' },
+  const quiz = el('section', { class: 'sec', 'data-sec': 'quiz' },
     el('h2', { class: 'sec-hd', id: 'h-quiz' }, 'Check yourself ', el('span', { class: 'lv-tag l1' }, (c.quiz && c.quiz.length ? c.quiz.length + ' questions' : 'Quiz'))));
   quiz.append(el('div', { class: 'quiz', id: 'quiz' }));
-  body.append(quiz, nextCard(c));
-  const foot = el('footer', { class: 'sheet-ft' });
-  const prev = i > 0 ? TF.byId[TF.ROUTE[i - 1]] : null, next = i < 13 ? TF.byId[TF.ROUTE[i + 1]] : null;
-  foot.append(
-    prev ? el('button', { class: 'btn-o', onclick: () => TF.go(prev.id), 'aria-label': 'Previous: ' + prev.title, html: TF.icon('back') + '<span>' + esc(prev.short || prev.title) + '</span>' }) : el('button', { class: 'btn-o', onclick: () => TF.go('home'), html: TF.icon('back') + '<span>Home</span>' }),
-    next ? el('button', { class: 'btn-p', onclick: () => TF.go(next.id), 'aria-label': 'Next: ' + next.title, html: '<span>' + esc(next.short || next.title) + '</span>' + TF.icon('next') }) : el('button', { class: 'btn-p', onclick: () => TF.go('home'), html: '<span>Module home</span>' + TF.icon('next') }));
-  const inner = el('div', { class: 'sheet-in' }, hd, intro, body);
+  body.append(quiz);
+  const inner = el('div', { class: 'sheet-in' }, intro, body);
   sc.append(inner);
+  // footer: back, where you are, next
+  const foot = el('footer', { class: 'sheet-ft', id: 'sheetFt' },
+    el('button', { class: 'btn-o ft-prev', id: 'ftPrev', onclick: () => stepBeat(-1) }),
+    el('div', { class: 'ft-mid', 'aria-hidden': 'true' }, el('span', { class: 'ft-where', id: 'ftWhere' }), el('span', { class: 'ft-keys' }, el('kbd', null, '←'), el('kbd', null, '→'))),
+    el('button', { class: 'btn-p ft-next', id: 'ftNext', onclick: () => stepBeat(1) }));
   sheet.append(foot);
   // enhance content
   decorate(body, c);
   renderQuiz(D.getElementById('quiz'), c);
   wireLinks(body); wireLinks(intro);
   setupWidgets(body, c);
-  setupSpy(sc, c);
-  // condensed header on scroll
-  sc.addEventListener('scroll', () => { hd.classList.toggle('condensed', sc.scrollTop > 40); }, { passive: true });
-  currentBeatSec = null;
-  applyBeat(c, state.section || 'hook', true);
+  // the deck
+  deck.c = c; deck.user = false;
+  deck.groups = buildGroups(c, intro, body);
+  body.remove(); intro.remove();
+  inner.classList.add('beats');
+  const cue = el('div', { class: 'more-cue', 'aria-hidden': 'true' }, el('span', { html: TF.icon('down') + '<span>More below</span>' }));
+  sc.append(cue);
+  sc.addEventListener('scroll', moreCue, { passive: true });
+  let k0 = state.section, n0 = state.beatN || 0;
+  if (!k0) { const pos = store.json('jet-tf-beat', {})[c.id]; if (pos && pos.k) { k0 = pos.k; n0 = pos.n || 0; } }
+  paginate(null);
+  const start = beatIndexFor(k0 || 'hook', n0);
+  attachSwipe(sc);
+  showBeat(start, { first: true });
   D.title = (c.title || c.id) + ' · Thermofluids · Jet Engine Academy';
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
@@ -685,12 +753,24 @@ function decorate(root, c) {
     fold.append(btn, bd);
     bd.hidden = !openFolds.has(key);
     btn.addEventListener('click', () => {
-      const open = bd.hidden; bd.hidden = !open; fold.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open));
+      const open = bd.hidden;
+      if (open && label && deck.c && bd.querySelector(':scope > .sec-bd')) { openFolds.add(key); bd.hidden = false; fold.classList.add('open'); if (unfoldSection(fold)) return; }
+      bd.hidden = !open; fold.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open));
       if (open) { openFolds.add(key); observeWidgets(bd); } else openFolds.delete(key);
     });
   });
-  // tables scroll sideways on phone
-  root.querySelectorAll('table').forEach(t => { if (!t.parentElement.classList.contains('tscroll')) { const w = el('div', { class: 'tscroll' }); t.parentNode.insertBefore(w, t); w.append(t); } });
+  // tables: a real table when there is room; stacked cards (label above value) in a narrow column
+  root.querySelectorAll('table').forEach(t => {
+    if (!t.parentElement.classList.contains('tscroll')) { const w = el('div', { class: 'tscroll' }); t.parentNode.insertBefore(w, t); w.append(t); }
+    const heads = Array.from(t.querySelectorAll('thead th')).map(th => th.textContent.trim());
+    if (heads.length) { t.classList.add('t-cards'); t.querySelectorAll('tbody tr').forEach(tr => Array.from(tr.children).forEach((td, j) => { if (heads[j] && !td.hasAttribute('data-label')) td.setAttribute('data-label', heads[j]); })); }
+  });
+  // fact lists: each label and value pair becomes one card
+  root.querySelectorAll('dl.engine-facts').forEach(dl => {
+    if (dl.__pairs) return; dl.__pairs = true;
+    if (Array.from(dl.querySelectorAll('dd')).some(d => d.textContent.trim().length > 90)) dl.classList.add('long');
+    Array.from(dl.children).forEach(dt => { if (dt.tagName !== 'DT') return; const row = el('div', { class: 'fact' }); dl.insertBefore(row, dt); row.append(dt); while (row.nextElementSibling && row.nextElementSibling.tagName === 'DD') row.append(row.nextElementSibling); });
+  });
   // display equations scroll inside their own box
   root.querySelectorAll('.eqd').forEach(e => { if (!e.closest('.eq')) e.classList.add('eq-solo'); });
   // glossary
@@ -705,7 +785,7 @@ function decorate(root, c) {
     if (!def) { p.append(el('p', { class: 'stub-note' }, 'Prediction ' + id + ' is not defined yet.')); return; }
     let gated = null;
     if (def.gate) gated = root.querySelector('[data-widget="' + def.gate + '"]');
-    if (gated) gated.setAttribute('data-gated', '1');
+    if (gated) { gated.setAttribute('data-gated', '1'); gated.__gateFrom = p; }
     TF.ui.predict(p, {
       prompt: def.prompt, options: def.options, onReveal: (opt) => {
         if (def.reveal) { const r = el('div', { class: 'predict-reveal' }); r.innerHTML = def.reveal; p.append(r); wireLinks(r); }
@@ -736,41 +816,248 @@ function wireLinks(root) {
   root.querySelectorAll('a[data-tree]').forEach(a => { a.setAttribute('href', '../../knowledge-tree/index.html#concept-' + a.getAttribute('data-tree')); });
 }
 
-/* ---------- scroll spy and beats (2.8) */
-function setupSpy(sc, c) {
-  const secs = Array.from(sc.querySelectorAll('.sec'));
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return; ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      const r = sc.getBoundingClientRect(), line = r.top + Math.min(r.height / 3, 260);
-      let cur = secs[0];
-      for (const s of secs) { if (s.getBoundingClientRect().top <= line) cur = s; }
-      if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4) cur = secs[secs.length - 1];
-      const k = cur.getAttribute('data-sec');
-      setTab(k);
-      if (k !== state.section) { state.section = k; history.replaceState(null, '', hashFor(c.id, k)); }
-      applyBeat(c, k);
+/* ---------- beats: grouping, packing, showing (polish pass) */
+function buildGroups(c, intro, body) {
+  // number the maths steps once, by container, so numbering survives being split across beats
+  body.querySelectorAll('.step').forEach(s => {
+    const box = s.parentElement && s.parentElement.closest('.sec-bd, .fold-bd'); if (!box) return;
+    const all = Array.from(box.querySelectorAll('.step')).filter(x => x.parentElement.closest('.sec-bd, .fold-bd') === box);
+    s.setAttribute('data-step', String(all.indexOf(s) + 1));
+  });
+  const groups = [];
+  body.querySelectorAll(':scope > .sec').forEach(s => {
+    const k = s.getAttribute('data-sec'), hd = s.querySelector(':scope > .sec-hd');
+    const items = [];
+    Array.from(s.children).forEach(ch => {
+      if (ch === hd) return;
+      if (ch.classList.contains('sec-bd')) items.push(...Array.from(ch.children));
+      else if (ch.classList.contains('fold') && ch.classList.contains('open') && ch.querySelector(':scope > .fold-bd > .sec-bd')) items.push(...Array.from(ch.querySelector(':scope > .fold-bd > .sec-bd').children));
+      else items.push(ch);
     });
-  };
-  sc.addEventListener('scroll', onScroll, { passive: true });
-  spy = onScroll;
+    if (k === 'hook' && intro.childElementCount) items.push(intro);   // the hook first, then the one-line summary and the analogy
+    if (s.querySelector(':scope > .fold > .fold-bd > .sec-bd') || s.querySelector(':scope > .sec-bd[data-lv]')) hd.classList.add('above');
+    groups.push({ k, hd, items, folded: !!s.querySelector(':scope > .fold:not(.open) > .fold-bd > .sec-bd') });
+  });
+  groups.push({ k: 'end', hd: null, items: [nextCard(c)] });
+  return groups;
 }
-function setTab(k) {
-  D.querySelectorAll('.tab').forEach(t => { const on = t.getAttribute('data-tab') === k; t.classList.toggle('on', on); if (on) { t.setAttribute('aria-current', 'true'); scrollTabIntoView(t); } else t.removeAttribute('aria-current'); });
+/* a section-level fold opened: its blocks join the deck as beats of their own */
+function unfoldSection(fold) {
+  const g = deck.groups.find(x => x.items.indexOf(fold) >= 0); if (!g) return false;
+  const inner = fold.querySelector(':scope > .fold-bd > .sec-bd'); if (!inner) return false;
+  const at = g.items.indexOf(fold), kids = Array.from(inner.children);
+  g.items.splice(at, 1, ...kids); g.folded = false;
+  fold.remove();
+  const keep = kids[0];
+  paginate(keep);
+  observeWidgets(sheetScroll());
+  return true;
 }
-function scrollTabIntoView(t) { const row = t.parentElement; if (!row) return; const l = t.offsetLeft - row.offsetLeft, r = l + t.offsetWidth; if (l < row.scrollLeft + 8 || r > row.scrollLeft + row.clientWidth - 8) row.scrollTo({ left: l - 24, behavior: state.rm ? 'auto' : 'smooth' }); }
-function scrollToSection(k, smooth) {
-  const sc = sheetScroll(), s = D.getElementById('sec-' + k); if (!sc || !s) return;
-  // open a folded section if needed
-  const f = s.querySelector(':scope > .fold'); if (f && !f.classList.contains('open') && k !== 'quiz') { /* leave folded; the fold row is the content */ }
-  const hd = sc.querySelector('.sheet-hd'), off = hd ? hd.offsetHeight - 4 : 0;
-  const top = s.offsetTop - off;
-  sc.scrollTo({ top, behavior: smooth && !state.rm ? 'smooth' : 'auto' });
-  setTab(k);
-  const c = TF.byId[state.view]; if (c) applyBeat(c, k);
+function deckBudget() {
+  const sc = sheetScroll(), H = W.innerHeight;
+  const hd = D.querySelector('#sheet .sheet-hd'), ft = D.getElementById('sheetFt');
+  const hdH = hd ? hd.offsetHeight : 90, ftH = ft && ft.offsetHeight ? ft.offsetHeight : 0;
+  let h;
+  if (state.layout === 'wide') h = sc.clientHeight;
+  else if (state.layout === 'pane') h = H * (1 - 0.42) - 22 - hdH - ftH;
+  else h = H - 52 - STRIP - 22 - hdH - 56;
+  return Math.max(220, h - 44);
 }
+const STRIP = 124;
+function sheetWidths() {
+  const w = W.innerWidth;
+  const normal = Math.round(TF.clamp(w * 0.48, 480, 740));
+  const theatre = Math.round(TF.clamp(w * 0.66, normal, Math.min(1060, w - 360)));
+  return { normal, theatre };
+}
+function applySheetWidth() {
+  const app = D.getElementById('app'); if (state.layout !== 'wide') { app.style.removeProperty('--sheetW'); return; }
+  const s = sheetWidths(), b = deck.beats[deck.i];
+  const th = state.view !== 'home' && b && b.theatre && !state.sheetHidden;
+  app.style.setProperty('--sheetW', (th ? s.theatre : s.normal) + 'px');
+  app.style.setProperty('--sheetWn', s.normal + 'px');
+}
+function outerH(n) {
+  const r = n.getBoundingClientRect().height, cs = getComputedStyle(n);
+  return r + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+}
+const isSolo = n => n.matches('.widget, .quiz, .next-card, .worked, .stepper, [data-predict]');
+const isHead = n => n.matches('h3, h4');
+function paginate(keepNode) {
+  const sc = sheetScroll(), inner = sc && sc.querySelector('.sheet-in.beats'); if (!inner) return;
+  const c = deck.c;
+  if (!keepNode && deck.beats[deck.i]) keepNode = deck.beats[deck.i].nodes[0];
+  // measure everything in one visible column at the normal (not theatre) width
+  const meas = el('section', { class: 'beat measure' }), mIn = el('div', { class: 'beat-in' }), mBd = el('div', { class: 'sec-bd' });
+  meas.append(mIn); mIn.append(mBd);
+  if (state.layout === 'wide') meas.style.width = sheetWidths().normal + 'px';
+  inner.append(meas);
+  const heights = new Map();
+  deck.groups.forEach(g => { if (g.hd) { mIn.insertBefore(g.hd, mBd); heights.set(g.hd, outerH(g.hd)); } g.items.forEach(n => { mBd.append(n); }); g.items.forEach(n => heights.set(n, outerH(n))); });
+  const budget0 = deckBudget(), budget = budget0;
+  // old beats go; build new ones
+  deck.beats.forEach(b => b.el.remove());
+  const beats = [];
+  const learnCut = state.layout === 'phone' ? Math.max(236, W.innerHeight * 0.34) + 70 - STRIP : 0;
+  deck.groups.forEach(g => {
+    const chunks = [], budget = g.k === 'hook' && learnCut ? Math.max(200, budget0 - learnCut) : budget0;
+    let cur = [], h = g.hd ? heights.get(g.hd) : 0;
+    const flush = () => { if (!cur.length) return; let carry = []; while (cur.length > 1 && isHead(cur[cur.length - 1])) carry.unshift(cur.pop()); chunks.push(cur); cur = carry; h = carry.reduce((a, n) => a + heights.get(n), 0); };
+    // a short lead-in ("One law, four machines.") travels with the block it introduces
+    const lead = n => n && n.matches('p') && !n.matches('.hookline') && heights.get(n) < budget * 0.16;
+    g.items.forEach(n => {
+      const nh = heights.get(n) || 0;
+      const solo = isSolo(n);
+      if (cur.length && !solo && h + nh > budget) {
+        if (cur.length === 1 && lead(cur[0]) && !n.matches('[data-predict]')) { cur.push(n); h += nh; return; }
+        if (cur.length > 1 && lead(cur[cur.length - 1])) { const l = cur.pop(); flush(); cur.push(l); h += heights.get(l); cur.push(n); h += nh; return; }
+      }
+      if (solo && cur.length && cur.length <= 2 && cur.every(x => lead(x) || isHead(x)) && n.matches('.widget, .stepper, [data-predict]')) { cur.push(n); h += nh; flush(); return; }   // "First a pulse, then the solver:" stays with its widget
+      if (cur.length && (solo || h + nh > budget || (isHead(n) && h > budget * 0.45))) flush();
+      cur.push(n); h += nh;
+      if (solo) flush();
+    });
+    flush();
+    // fold a small tail into the beat before it when both are plain text and fit together
+    for (let j = chunks.length - 1; j > 0; j--) {
+      const a = chunks[j - 1], b = chunks[j];
+      if (a.some(isSolo) || b.some(isSolo)) continue;
+      const ha = a.reduce((s, n) => s + heights.get(n), 0), hb = b.reduce((s, n) => s + heights.get(n), 0);
+      if (hb < budget * 0.18 && ha + hb < budget * 1.08) { a.push(...b); chunks.splice(j, 1); }
+    }
+    chunks.forEach((nodes, j) => beats.push({ k: g.k, n: j, of: chunks.length, nodes, hd: j === 0 ? g.hd : null, folded: g.folded, h: nodes.reduce((a, n) => a + (heights.get(n) || 0), j === 0 && g.hd ? heights.get(g.hd) : 0) }));
+  });
+  meas.remove();
+  // build beat elements
+  const explicit = (c && c.beats) || {};
+  beats.forEach((b, j) => {
+    const bd = el('div', { class: 'sec-bd' }), bin = el('div', { class: 'beat-in' });
+    if (b.hd) bin.append(b.hd);
+    b.nodes.forEach(n => bd.append(n));
+    bin.append(bd);
+    b.el = el('section', { class: 'beat', 'data-sec': b.k, 'data-n': String(b.n), id: b.n === 0 ? 'sec-' + b.k : null, role: 'group', 'aria-roledescription': 'part', 'aria-label': secName(b.k) + ', part ' + (b.n + 1) + ' of ' + b.of, tabindex: '-1', hidden: true }, bin);
+    const hasW = b.nodes.some(n => n.matches('.widget') || n.querySelector('.widget'));
+    b.widget = hasW;
+    b.theatre = hasW || (b.k === 'maths' && !b.nodes.some(n => n.matches('.fold:not(.open)') && n.querySelector('.fold-bd > .sec-bd')) && b.nodes.some(n => n.matches('.step, .worked, .eq') || n.querySelector('.eq, .eqd')));
+    b.stage = !hasW && b.k !== 'end' && (j === 0 || (b.n === 0 && !!explicit[b.k] && b.k !== 'maths' && b.k !== 'deeper' && b.k !== 'quiz'));
+    // on a phone the rig only springs back when the beat still fits under it
+    if (state.layout === 'phone' && b.stage && j !== 0 && b.h > budget - (Math.max(236, W.innerHeight * 0.34) + 70 - STRIP)) b.stage = false;
+    b.el.classList.toggle('is-theatre', b.theatre);
+    inner.append(b.el);
+  });
+  deck.beats = beats;
+  // keep the reader where they were
+  let at = 0;
+  if (keepNode) { const f = beats.findIndex(b => b.nodes.indexOf(keepNode) >= 0 || b.nodes.some(n => n.contains && n.contains(keepNode)) || b.hd === keepNode); if (f >= 0) at = f; }
+  deck.i = at;
+  beats.forEach((b, j) => { b.el.hidden = j !== at; });
+  renderProg();
+}
+function secName(k) { const s = TF.SECTIONS.find(x => x[0] === k); return s ? s[1] : k === 'end' ? 'What next' : k; }
+function beatIndexFor(k, n) {
+  const first = deck.beats.findIndex(b => b.k === k);
+  if (first < 0) return 0;
+  const of = deck.beats[first].of;
+  return first + TF.clamp(n | 0, 0, of - 1);
+}
+function goSection(k, n) { if (state.view === 'home' || !deck.beats.length) return; showBeat(beatIndexFor(k, n || 0), { dir: 0 }); }
+function stepBeat(d) {
+  const j = deck.i + d;
+  if (j < 0) { const i = TF.ROUTE.indexOf(state.view); if (i > 0) TF.go(TF.ROUTE[i - 1]); else TF.go('home'); return; }
+  if (j >= deck.beats.length) { const i = TF.ROUTE.indexOf(state.view); if (i >= 0 && i < 13) TF.go(TF.ROUTE[i + 1]); else TF.go('home'); return; }
+  showBeat(j, { dir: d, fromNav: true });
+}
+function showBeat(j, o) {
+  o = o || {};
+  const b = deck.beats[j]; if (!b) return;
+  const prev = deck.i, sc = sheetScroll(), app = D.getElementById('app');
+  deck.i = j;
+  deck.beats.forEach((x, q) => { x.el.hidden = q !== j; });
+  if (!o.first && !state.rm) { b.el.classList.remove('in-l', 'in-r'); void b.el.offsetWidth; b.el.classList.add(j >= prev ? 'in-r' : 'in-l'); }
+  if (sc) sc.scrollTop = 0;
+  // layout per beat: theatre width, pane snap, phone stage strip
+  app.classList.toggle('theatre', !!b.theatre);
+  applySheetWidth();
+  if (state.layout === 'pane') setSnap(b.theatre ? 'full' : state.snap);
+  if (state.layout === 'phone') setPhoneSnap(b.stage ? 'learn' : 'strip', true);
+  state.section = b.k === 'end' ? 'quiz' : b.k; state.beatN = b.n;
+  const pos = store.json('jet-tf-beat', {}); pos[deck.c.id] = { k: b.k, n: b.n }; store.setJSON('jet-tf-beat', pos);
+  if (!o.first || state.section !== 'hook') { const h = hashFor(state.view, b.k === 'end' ? 'quiz' : b.k) + ''; const hh = b.n ? h.replace(/^(#[^&]+)/, '$1/' + (b.n + 1)) : h; if (location.hash !== hh) history.replaceState(null, '', hh); }
+  applyBeat(deck.c, b.k === 'end' ? 'quiz' : b.k, !!o.first);
+  renderProg(); renderNav();
+  requestAnimationFrame(() => { checkEqs(b.el); observeWidgets(b.el); moreCue(); });
+  setTimeout(moreCue, 500);
+  setTimeout(updateSafe, 30); setTimeout(updateSafe, 480);
+  if (!o.first) {
+    const lv = D.getElementById('live'); if (lv) lv.textContent = secName(b.k) + ', part ' + (b.n + 1) + ' of ' + b.of;
+    if (!o.fromNav) b.el.focus({ preventScroll: true });
+  }
+}
+function renderProg() {
+  const prog = D.getElementById('btProg'); if (!prog || !deck.c) return;
+  prog.innerHTML = '';
+  const cur = deck.beats[deck.i];
+  const ks = []; deck.beats.forEach(b => { if (b.k !== 'end' && ks.indexOf(b.k) < 0) ks.push(b.k); });
+  ks.forEach(k => {
+    const bs = deck.beats.filter(b => b.k === k), first = deck.beats.indexOf(bs[0]);
+    const on = cur && cur.k === k, past = cur && deck.beats.indexOf(cur) > deck.beats.indexOf(bs[bs.length - 1]);
+    const above = lvOf(deck.c, k) > state.level;
+    const bar = el('span', { class: 'bt-bar' });
+    bs.forEach(b => bar.append(el('i', { class: b === cur ? 'cur' : deck.beats.indexOf(b) < deck.i ? 'done' : '' })));
+    prog.append(el('button', { class: 'bt-s' + (on ? ' on' : '') + (past ? ' past' : '') + (above ? ' above' : ''), 'data-tab': k, 'aria-current': on ? 'step' : null, 'aria-label': secName(k) + (bs.length > 1 ? ', ' + bs.length + ' parts' : '') + (above ? ', ' + TF.LEVELS[lvOf(deck.c, k) - 1] + ' level' : ''), onclick: () => showBeat(first, { fromNav: true }) },
+      el('span', { class: 'bt-l' }, SEC_SHORT[k] || k), bar));
+  });
+}
+function renderNav() {
+  const b = deck.beats[deck.i]; if (!b) return;
+  const i = TF.ROUTE.indexOf(state.view), prevC = i > 0 ? TF.byId[TF.ROUTE[i - 1]] : null, nextC = i >= 0 && i < 13 ? TF.byId[TF.ROUTE[i + 1]] : null;
+  const nb = deck.beats[deck.i + 1], pb = deck.beats[deck.i - 1];
+  let nextTxt, nextAria;
+  if (!nb) { nextTxt = nextC ? (nextC.short || nextC.title) : 'Module home'; nextAria = nextC ? 'Next concept: ' + nextC.title : 'Back to the module home'; }
+  else if (nb.k !== b.k) { nextTxt = nb.k === 'end' ? 'Finish' : SEC_SHORT[nb.k]; nextAria = 'Next: ' + secName(nb.k); }
+  else { nextTxt = 'Next'; nextAria = 'Next part'; }
+  let prevTxt, prevAria;
+  if (!pb) { prevTxt = prevC ? (prevC.short || prevC.title) : 'Home'; prevAria = prevC ? 'Previous concept: ' + prevC.title : 'Module home'; }
+  else { prevTxt = 'Back'; prevAria = 'Back to ' + secName(pb.k) + ', part ' + (pb.n + 1); }
+  const where = b.k === 'end' ? 'Done · what next' : secName(b.k) + (b.of > 1 ? ' · ' + (b.n + 1) + ' of ' + b.of : '');
+  const fn = D.getElementById('ftNext'), fp = D.getElementById('ftPrev'), fw = D.getElementById('ftWhere');
+  if (fn) { fn.innerHTML = '<span>' + esc(nextTxt) + '</span>' + TF.icon('next'); fn.setAttribute('aria-label', nextAria); fn.classList.toggle('to-concept', !nb); }
+  if (fp) { fp.innerHTML = TF.icon('back') + '<span>' + esc(prevTxt) + '</span>'; fp.setAttribute('aria-label', prevAria); }
+  if (fw) fw.textContent = where;
+  renderPhoneBar();
+}
+/* a beat taller than the screen says so at the bottom edge until it has been read to the end */
+function moreCue() {
+  const sc = sheetScroll(), cue = sc && sc.querySelector('.more-cue'); if (!cue) return;
+  cue.classList.toggle('on', sc.scrollHeight - sc.clientHeight - sc.scrollTop > 24);
+}
+/* display equations: fade the cut edge and say they scroll, only when they still do not fit */
+function checkEqs(root) {
+  (root || D).querySelectorAll('.eq, .eq-solo').forEach(e => {
+    if (!e.offsetWidth) return;
+    const over = e.scrollWidth > e.clientWidth + 2;
+    e.classList.toggle('eq-over', over);
+    let hint = e.nextElementSibling && e.nextElementSibling.classList.contains('eq-hint') ? e.nextElementSibling : null;
+    if (over && !hint) { hint = el('p', { class: 'eq-hint', 'aria-hidden': 'true', html: '<span>Scroll the equation sideways</span>' + TF.icon('arrow') }); e.after(hint); }
+    if (!over && hint) hint.remove();
+    if (over && !e.__eqs) { e.__eqs = true; e.tabIndex = 0; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Equation, scrolls sideways'); e.addEventListener('scroll', () => e.classList.toggle('eq-end', e.scrollLeft + e.clientWidth >= e.scrollWidth - 4), { passive: true }); }
+  });
+}
+/* phone: swipe the lesson sideways to move between beats (not on widgets, maths or controls) */
+function attachSwipe(sc) {
+  let x0 = 0, y0 = 0, t0 = 0, ok = false;
+  sc.addEventListener('touchstart', e => {
+    const t = e.target; ok = e.touches.length === 1 && !(t.closest && t.closest('.widget, input, textarea, .eq, .eqd, .tscroll, canvas, .grip, .plot, .q-opts, .q-num'));
+    if (ok) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = performance.now(); }
+  }, { passive: true });
+  sc.addEventListener('touchend', e => {
+    if (!ok) return; ok = false;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy) && performance.now() - t0 < 700) stepBeat(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
+function setTab(k) { renderProg(); }
+function scrollToSection(k, smooth) { goSection(k, 0); }
 TF.scrollToSection = scrollToSection;
 
 function beatFor(c, k) {
@@ -814,7 +1101,12 @@ function setupWidgets(root, c) {
       frame.append(el('div', { class: 'wn' }, el('p', { class: 'wn-h' }, 'What to notice'), ul));
     }
     if (w.caption) frame.append(el('p', { class: 'widget-cap', html: w.caption }));
-    if (slot.getAttribute('data-gated')) frame.append(el('div', { class: 'gate-cover' }, el('span', { html: TF.icon('hand') }), el('p', null, 'Make your prediction first')));
+    if (slot.getAttribute('data-gated')) {
+      const from = slot.__gateFrom;
+      frame.append(el('div', { class: 'gate-cover' }, el('span', { html: TF.icon('hand') }), el('p', null, 'Make your prediction first'),
+        el('p', { class: 'small' }, 'It unlocks this. Guessing wrong is fine: it is how the idea sticks.'),
+        from ? el('button', { class: 'btn-o sm', onclick: () => { const j = deck.beats.findIndex(b => b.nodes.some(n => n === from || n.contains(from))); if (j >= 0) showBeat(j); } }, el('span', { html: TF.icon('back') }), 'Go to the question') : null));
+    }
     frame.__w = { c, id, def: w, bd };
     frame.addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && e.target === frame) openFocus(c, id); });
     frame.tabIndex = -1;
@@ -852,6 +1144,7 @@ function mountWidget(frame, focus) {
     const t0 = performance.now();
     const h = info.def.mount(info.bd, ctx) || {};
     info.handle = h; info.ctx = ctx;
+    if (!focus) requestAnimationFrame(() => { if (info.bd.firstChild) info.bd.style.minHeight = ''; });
     if (state.flags.debug && performance.now() - t0 > 50) console.warn('[TF] widget ' + info.id + ' mount took ' + Math.round(performance.now() - t0) + ' ms');
     mounted.push(frame);
     if (h.resize) { const ro = new ResizeObserver(() => { try { h.resize(info.bd.clientWidth, info.bd.clientHeight); } catch (e) { console.error(e); } }); ro.observe(info.bd); ctx._unsubs.push(() => ro.disconnect()); }
@@ -884,11 +1177,12 @@ function openFocus(c, id) {
   D.getElementById('app').classList.add('focus-open');
   const w = inline.__w.def;
   const bd = el('div', { class: 'widget-bd' });
+  const close = el('button', { class: 'focus-x btn-o sm', 'aria-label': 'Close full screen (Esc)', html: TF.icon('collapse') + '<span>Close</span>', onclick: () => closeFocus() });
   const frame = el('div', { class: 'widget in-focus', 'data-wid': id },
-    el('div', { class: 'widget-hd' }, el('h3', null, w.title || id), el('span', { class: 'lv-tag l' + (w.lv || 2) }, TF.LEVELS[(w.lv || 2) - 1])), bd);
+    el('div', { class: 'widget-hd focus-hd' }, el('h3', null, w.title || id), el('span', { class: 'lv-tag l' + (w.lv || 2) }, TF.LEVELS[(w.lv || 2) - 1]), close), bd);
   frame.__w = { c, id, def: w, bd };
-  const close = el('button', { class: 'focus-x btn-p', html: TF.icon('collapse') + '<span>Close</span>', onclick: () => closeFocus() });
-  f.append(el('div', { class: 'focus-in' }, frame), close);
+  if (w.notice && w.notice.length) { const ul = el('ul', { class: 'widget-notice' }); w.notice.forEach(n => { const li = el('li'); li.innerHTML = n; ul.append(li); }); frame.append(el('div', { class: 'wn' }, el('p', { class: 'wn-h' }, 'What to notice'), ul)); }
+  f.append(el('div', { class: 'focus-in' }, frame));
   focusState.frame = frame; focusState.inline = inline; focusState.restore = inline.querySelector('.w-exp');
   focusState.close = () => closeFocus();
   mountWidget(frame, true);
@@ -931,7 +1225,7 @@ function renderQuiz(box, c) {
       let tries = 0;
       const inp = el('input', { class: 'q-in', type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': 'Your answer' + (q.numeric.unit ? ' in ' + q.numeric.unit : '') });
       const unit = q.numeric.unit ? el('span', { class: 'q-unit' }, q.numeric.unit) : null;
-      const tolTxt = q.numeric.tol ? 'Within ' + tolWords(q.numeric) + ' counts.' : '';
+      const tolTxt = q.numeric.tol ? 'Answers within ' + tolWords(q.numeric) + ' are accepted.' : '';
       const check = el('button', { class: 'btn-o', onclick: () => submit() }, 'Check');
       const row = el('div', { class: 'q-num' }, inp, unit, check);
       const submit = () => {
@@ -993,7 +1287,7 @@ function renderQuiz(box, c) {
   draw();
 }
 function refreshNext(c) { const old = D.getElementById('nextCard'); if (old) old.replaceWith(nextCard(c)); }
-function tolWords(n) { const r = n.tol / Math.abs(n.answer || 1); return r <= 0.011 && r >= 0.009 ? '1%' : '±' + TF.fmt(n.tol, 2) + (n.unit ? ' ' + n.unit : ''); }
+function tolWords(n) { const r = n.tol / Math.abs(n.answer || 1); if (r <= 0.011 && r >= 0.009) return '1% of the right answer'; const t = String(+Number(n.tol).toPrecision(2)); return t + (n.unit ? ' ' + n.unit : '') + ' of the right answer'; }
 function note(text, tone) { return el('p', { class: 'q-note' + (tone ? ' ' + tone : ''), html: (tone ? TF.icon(tone === 'good' ? 'check' : 'x') : '') + '<span>' + esc(text) + '</span>' }); }
 function rich(cls, html) { const p = el('p', { class: cls }); p.innerHTML = html; return p; }
 
@@ -1040,6 +1334,7 @@ function renderDock() {
   dock.append(row, banner, views);
   D.getElementById('stOver') && placeReadouts(ro);
   dock.classList.toggle('empty', !ctls.length);
+  if (phone && !ctls.length) { const g = TF.stage.grips ? TF.stage.grips() : []; row.prepend(el('span', { class: 'dk-hint' }, g.length ? 'Drag the orange ' + (g.length > 1 ? 'grips' : 'grip') + ' on the rig' : 'Drag the rig to turn it')); }
   drawReadouts(); setBanner(dockState.banner);
   if (TF.stage.mode === 'flat' && TF.stage.flatNote && !store.get('jet-tf-flatnote')) {
     dock.append(el('p', { class: 'dk-note' }, 'Showing the flat view of the rig. Everything still works.'));
@@ -1063,16 +1358,16 @@ function drawReadouts() {
   ro.hidden = false;
   if (ro.children.length !== list.length) {
     ro.innerHTML = ''; requestAnimationFrame(updateSafe);
-    list.forEach(r => ro.append(el('div', { class: 'rd st' }, el('span', { class: 'rd-l' }, r.label), el('span', { class: 'rd-v' }, el('b', null, r.value), r.unit ? el('small', null, r.unit) : null))));
-  } else list.forEach((r, i) => { const v = ro.children[i]; v.querySelector('.rd-l').textContent = r.label; v.querySelector('b').textContent = r.value; const sm = v.querySelector('small'); if (sm) sm.textContent = r.unit || ''; v.classList.toggle('warn', r.tone === 'warn'); v.classList.toggle('good', r.tone === 'good'); });
+    list.forEach(r => ro.append(el('div', { class: 'rd st' }, el('span', { class: 'rd-l' }, r.label), el('span', { class: 'rd-v' }, el('b', null, TF.sig3(r.value)), r.unit ? el('small', null, r.unit) : null))));
+  } else list.forEach((r, i) => { const v = ro.children[i]; v.querySelector('.rd-l').textContent = r.label; v.querySelector('b').textContent = TF.sig3(r.value); const sm = v.querySelector('small'); if (sm) sm.textContent = r.unit || ''; v.classList.toggle('warn', r.tone === 'warn'); v.classList.toggle('good', r.tone === 'good'); });
   const now = performance.now();
-  if (now - roLive > 1000) { roLive = now; const lv = D.getElementById('live'); if (lv) lv.textContent = list.map(r => r.label + ' ' + r.value + (r.unit ? ' ' + r.unit : '')).join(', '); }
+  if (now - roLive > 1000) { roLive = now; const lv = D.getElementById('live'); if (lv) lv.textContent = list.map(r => r.label + ' ' + TF.sig3(r.value) + (r.unit ? ' ' + r.unit : '')).join(', '); }
 }
 TF.drawReadouts = drawReadouts;
 function setBanner(b) {
   dockState.banner = b; const e = D.getElementById('dkBanner'); if (!e) return;
   if (!b || !b.text) { e.hidden = true; e.textContent = ''; return; }
-  e.hidden = false; e.className = 'dk-banner' + (b.tone ? ' ' + b.tone : ''); e.innerHTML = (b.tone === 'warn' ? TF.icon('x') : b.tone === 'good' ? TF.icon('check') : '') + '<span>' + esc(b.text) + '</span>';
+  e.hidden = false; e.className = 'dk-banner' + (b.tone ? ' ' + b.tone : ''); e.innerHTML = (b.tone === 'warn' ? TF.icon('warn') : b.tone === 'good' ? TF.icon('check') : '') + '<span>' + esc(b.text) + '</span>';
 }
 function colourHelp(anchor) {
   popMenu(anchor, pop => {
@@ -1093,7 +1388,7 @@ function toggleSheet(force) {
   state.sheetHidden = force === undefined ? !state.sheetHidden : force;
   const app = D.getElementById('app');
   app.classList.toggle('sheet-hidden', state.sheetHidden);
-  renderDock(); renderMiniCap();
+  applySheetWidth(); renderDock(); renderMiniCap();
   setTimeout(updateSafe, 20); setTimeout(updateSafe, 460);
 }
 TF.toggleSheet = toggleSheet;
@@ -1101,10 +1396,21 @@ function renderMiniCap() {
   let cap = D.getElementById('miniCap');
   if (!state.sheetHidden || state.view === 'home') { if (cap) cap.remove(); const t = D.getElementById('lessonTab'); if (t) t.remove(); return; }
   const c = TF.byId[state.view]; if (!c) return;
-  if (!cap) { cap = el('div', { id: 'miniCap', class: 'chrome' }); D.getElementById('app').append(cap); }
+  if (!cap) { cap = el('aside', { id: 'miniCap', class: 'chrome', 'aria-label': 'Free explore' }); D.getElementById('app').append(cap); }
   cap.innerHTML = '';
-  cap.append(el('p', { class: 'eyebrow' }, 'FREE EXPLORE · ' + c.id), el('h2', null, c.title), el('p', null, c.oneLine || ''), el('p', { class: 'mc-ch' }, (TF.stage.challenge && TF.stage.challenge()) || 'Drag the orange grips and watch the colours, crowding and streaks change.'));
-  if (!D.getElementById('lessonTab')) D.getElementById('app').append(el('button', { id: 'lessonTab', class: 'chrome', onclick: () => toggleSheet(false), html: TF.icon('lesson') + '<span>Lesson</span>' }));
+  cap.append(el('p', { class: 'eyebrow' }, 'Free explore · ' + c.id), el('h2', null, c.title), c.oneLine ? el('p', null, c.oneLine) : null,
+    el('p', { class: 'mc-ch' }, el('span', { html: TF.icon('hand') }), el('span', null, exploreHint(c))),
+    el('button', { class: 'btn-p sm', onclick: () => toggleSheet(false), html: TF.icon('lesson') + '<span>Back to the lesson</span>' }));
+  if (state.layout === 'pane' && !D.getElementById('lessonTab')) D.getElementById('app').append(el('button', { id: 'lessonTab', class: 'chrome', onclick: () => toggleSheet(false), html: TF.icon('lesson') + '<span>Lesson</span>' }));
+  requestAnimationFrame(updateSafe);
+}
+function exploreHint(c) {
+  const ch = (TF.stage.challenge && TF.stage.challenge()) || (c.stage && c.stage.challenge) || c.challenge;
+  if (ch) return ch;
+  const grips = TF.stage.grips ? TF.stage.grips() : [], ctl = (dockBeat && dockBeat.controls) || [];
+  if (grips.length) return 'Drag the orange ' + (grips.length > 1 ? 'grips' : 'grip') + ' on the rig, then watch the colours, crowding and streak lengths change.';
+  if (ctl.length) return 'Use the ' + (ctl.length > 1 ? 'controls' : 'control') + ' under the rig, then watch the colours and streaks change.';
+  return 'Drag empty space to turn the rig; scroll or pinch to zoom in.';
 }
 
 /* ---------- sheet drag (pane snaps 2.4, phone band snaps 2.5) */
@@ -1132,8 +1438,8 @@ function attachSheetDrag(grip) {
       setSnap(state.snap);
     } else {
       const b = bandPx();
-      if (moved < 6) state.phoneSnap = state.phoneSnap === 'learn' ? 'explore' : 'learn';
-      else state.phoneSnap = b < 140 ? 'read' : b < H * 0.48 ? 'learn' : 'explore';
+      if (moved < 6) state.phoneSnap = state.phoneSnap === 'strip' || state.phoneSnap === 'read' ? 'learn' : state.phoneSnap === 'learn' ? 'explore' : 'strip';
+      else state.phoneSnap = b < 90 ? 'read' : b < 200 ? 'strip' : b < H * 0.48 ? 'learn' : 'explore';
       setPhoneSnap(state.phoneSnap);
     }
   };
@@ -1143,7 +1449,7 @@ function attachSheetDrag(grip) {
   grip.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault();
     if (state.layout === 'pane') { const o = ['peek', 'read', 'full'], i = o.indexOf(state.snap); state.snap = o[e.key === 'ArrowDown' ? Math.max(0, i - 1) : (i + 1) % 3]; setSnap(state.snap); }
-    else { const o = ['read', 'learn', 'explore'], i = o.indexOf(state.phoneSnap); state.phoneSnap = o[e.key === 'ArrowUp' ? Math.max(0, i - 1) : (i + 1) % 3]; setPhoneSnap(state.phoneSnap); }
+    else { const o = ['strip', 'learn', 'explore'], i = Math.max(0, o.indexOf(state.phoneSnap)); state.phoneSnap = o[e.key === 'ArrowUp' ? Math.max(0, i - 1) : (i + 1) % 3]; setPhoneSnap(state.phoneSnap); }
   });
 }
 function setSnap(s) { const app = D.getElementById('app'); app.classList.remove('snap-peek', 'snap-read', 'snap-full'); app.classList.add('snap-' + s); setTimeout(updateSafe, 450); }
@@ -1151,9 +1457,10 @@ function bandPx() { return parseFloat(D.getElementById('app').style.getPropertyV
 function setBand(px, live) { const app = D.getElementById('app'); app.style.setProperty('--bandH', Math.round(px) + 'px'); if (live) updateSafe(); }
 function setPhoneSnap(s) {
   const H = W.innerHeight;
-  const px = s === 'read' ? 44 : s === 'explore' ? H * 0.62 : Math.max(236, H * 0.34);
+  const px = s === 'read' ? 44 : s === 'strip' ? STRIP : s === 'explore' ? H * 0.62 : Math.max(236, H * 0.34);
   const app = D.getElementById('app');
-  app.classList.remove('band-read', 'band-learn', 'band-explore'); app.classList.add('band-' + s);
+  state.phoneSnap = s;
+  app.classList.remove('band-read', 'band-learn', 'band-explore', 'band-strip'); app.classList.add('band-' + s);
   setBand(px); setTimeout(updateSafe, 30); setTimeout(updateSafe, 460);
   if (TF.stage && TF.stage.view && TF.stage.view.pause) TF.stage.view.pause(s === 'read' ? 'band' : false);
 }
@@ -1211,7 +1518,7 @@ function openSearch() {
   closeMenu();
   const f = D.getElementById('focus'); f.innerHTML = ''; f.hidden = false; f.className = 'search-p';
   D.getElementById('app').classList.add('focus-open', 'searching');
-  const inp = el('input', { type: 'search', class: 'sr-in', placeholder: 'Search: shock, friction, pump…', 'aria-label': 'Search this module', autocomplete: 'off', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'srList' });
+  const inp = el('input', { type: 'text', enterkeyhint: 'go', class: 'sr-in', placeholder: 'Search: shock, friction, pump…', 'aria-label': 'Search this module', autocomplete: 'off', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'srList' });
   const list = el('div', { class: 'sr-list', id: 'srList', role: 'listbox' });
   let sel = 0, res = [];
   const draw = () => {
@@ -1219,6 +1526,8 @@ function openSearch() {
     const q = inp.value.trim();
     if (!q) { list.append(el('p', { class: 'sr-empty' }, 'Search concept names, meanings, analogies, headings and terms.')); return; }
     res = searchFor(q);
+    const order = []; res.forEach(r => { if (order.indexOf(r.kind) < 0) order.push(r.kind); });
+    res = order.reduce((a, k) => a.concat(res.filter(r => r.kind === k)), []);
     if (!res.length) { list.append(el('p', { class: 'sr-empty', html: 'Nothing matches that yet. Try a simpler word, like <i>shock</i>, <i>friction</i> or <i>pump</i>.' })); return; }
     let lastKind = null;
     res.forEach((r, i) => {
@@ -1251,11 +1560,19 @@ D.addEventListener('keydown', e => {
   }
   if (typing || e.metaKey || e.ctrlKey) return;
   const i = TF.ROUTE.indexOf(state.view);
+  // beats: arrow keys and page keys move through the lesson, unless a control wants the arrows
+  const fOpen = !D.getElementById('focus').hidden || openMenu || D.getElementById('app').classList.contains('intro');
+  const ctlKeys = t && t.closest && t.closest('input, select, [role=radio], [role=slider], [role=switch], .grip, .probe-h, .plot-h, .widget-bd, .seg, canvas');
+  if (!fOpen && !e.altKey && state.view !== 'home' && deck.beats.length && !ctlKeys && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'PageDown' || e.key === 'PageUp')) {
+    const sc = sheetScroll(), fwd = e.key === 'ArrowRight' || e.key === 'PageDown';
+    if ((e.key === 'PageDown' || e.key === 'PageUp') && sc && (fwd ? sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4 : sc.scrollTop > 4)) return;   // let the page keys finish a long beat first
+    e.preventDefault(); stepBeat(fwd ? 1 : -1); return;
+  }
   if (e.key === '[' || (e.altKey && e.key === 'ArrowLeft')) { if (i > 0) TF.go(TF.ROUTE[i - 1]); e.preventDefault(); }
   else if (e.key === ']' || (e.altKey && e.key === 'ArrowRight')) { if (i < 13) TF.go(TF.ROUTE[i + 1]); e.preventDefault(); }
   else if (e.key === '/' ) { e.preventDefault(); openSearch(); }
   else if ((e.key === 'h' || e.key === 'H') && !e.altKey) { if (state.view !== 'home' && state.layout !== 'phone') toggleSheet(); }
-  else if (/^[1-7]$/.test(e.key) && state.view !== 'home' && !(t && t.type === 'range')) scrollToSection(TF.SECTIONS[+e.key - 1][0], true);
+  else if (/^[1-7]$/.test(e.key) && state.view !== 'home' && !(t && t.type === 'range')) goSection(TF.SECTIONS[+e.key - 1][0], 0);
 });
 
 /* ------------------------------------------------------------------ opening sequence (1.2) */
@@ -1269,67 +1586,94 @@ function startIntro(replay) {
   const timers = [];
   const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
   const stage = TF.stage;
-  stage.apply({ scene: 'duct', pose: state.layout === 'phone' ? 'side' : 'threeQuarter', params: { shape: 'venturi', mode: 'compressible', throat: 1, Min: 0.3, T0: 420, overlay: 'gauges', pb: null, heat: 0, rough: 0, exitRatio: 1 }, controls: [], labels: [], probeAt: 0, speed: 1, intro: true, aria: 'A straight glass duct with air drifting through it. An orange grip on the top wall can squeeze its middle.' });
-  stage.readouts(() => { const s = stage.sample(0, 0); return [{ label: 'Speed in the waist', value: TF.fmt(s.V, 3), unit: 'm/s' }, { label: 'Pressure in the waist', value: TF.fmt(s.pk, 3), unit: 'kPa' }]; });
+  // Bernoulli first, in still-ish sea-level air (Mach 0.1, 288 K, 101.3 kPa): halve the waist and the speed doubles.
+  stage.apply({ scene: 'duct', pose: state.layout === 'phone' ? 'side' : 'threeQuarter', params: { shape: 'venturi', mode: 'incompressible', throat: 1, Min: 0.1, T0: 288, p0: 101.325, overlay: 'gauges', pb: null, heat: 0, rough: 0, exitRatio: 1 }, controls: [], labels: [], probeAt: 0, speed: 1, intro: true, aria: 'A straight glass duct with air drifting through it at a tenth of the speed of sound. An orange grip on the top wall can squeeze its middle.' });
+  // Readouts: one value until something changes, then before -> after (inlet -> waist).
+  let ro = 'one';
+  const pDig = () => 3;
+  stage.readouts(() => {
+    const w = stage.sample(0, 0), i = stage.sample(-4, 0); if (!w || !i) return [];
+    if (ro === 'one') return [{ label: 'Speed', value: TF.fmt(i.V, 3), unit: 'm/s' }, { label: 'Pressure', value: TF.fmt(i.pk, pDig()), unit: 'kPa' }];
+    return [{ label: 'Speed, inlet → waist', value: TF.fmt(i.V, 3) + ' → ' + TF.fmt(w.V, 3), unit: 'm/s' }, { label: 'Pressure, inlet → waist', value: TF.fmt(i.pk, pDig()) + ' → ' + TF.fmt(w.pk, pDig()), unit: 'kPa' }];
+  });
   const q = el('h1', { class: 'in-q' }, 'Squeeze the air. What does it do?');
   const chips = el('div', { class: 'in-chips' });
   const cap = el('p', { class: 'in-cap', 'aria-live': 'polite' });
   const acts = el('div', { class: 'in-acts' });
   const skip = el('button', { class: 'lnk in-skip', onclick: () => endIntro() }, 'Skip the opening');
   box.append(el('div', { class: 'in-card' }, q, chips, cap, acts), skip);
-  let guess = null, squeezed = false, stepNo = 0;
+  let guess = null, guess2 = null, squeezed = false, stepNo = 0;
   ['Speeds up', 'Slows down'].forEach(t => chips.append(el('button', { class: 'chip big', onclick: e => onGuess(t, e.currentTarget) }, t)));
   const onGuess = (t, btn) => {
     if (guess) return; guess = t;
     chips.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.toggle('picked', b === btn); });
     stepNo = 1;
-    cap.textContent = state.layout === 'phone' ? 'Now drag the orange grip down and see.' : 'Now drag the orange grip down and see.';
+    cap.textContent = 'Now drag the orange grip down and see.';
     stage.pulse('throat');
     acts.innerHTML = '';
     const show = el('button', { class: 'btn-o', onclick: () => doSqueeze() }, el('span', { html: TF.icon('hand') }), 'Show me');
     acts.append(show);
     if (!state.rm) later(() => show.classList.add('nudge'), 4000);
   };
-  const onChange = (e) => {
+  const onChange = () => {
     if (stepNo !== 1 || squeezed) return;
     const p = stage.get().params; if (p.throat < 0.72) reveal1();
   };
   stage.on('change', onChange);
-  const doSqueeze = () => { if (squeezed) return; stage.set({ throat: 0.5 }, 'beat'); if (!state.rm) stage.view && stage.view.tween && stage.view.tween(900); reveal1(); };
+  const doSqueeze = () => { if (squeezed) return; stage.set({ throat: 0.5 }, 'beat'); reveal1(); };
   const reveal1 = () => {
     if (squeezed) return; squeezed = true; stepNo = 2;
+    ro = 'two'; stage.quietTips(true);
     later(() => {
-      q.textContent = 'Faster through the squeeze, and the pressure drops.';
-      cap.innerHTML = 'That is Bernoulli\'s principle, and every nozzle on Earth uses it. <b>' + (guess === 'Speeds up' ? 'You called it.' : 'Most people guess that. Watch the streaks.') + '</b>';
+      q.textContent = 'Twice as fast through the squeeze, and the pressure drops.';
+      cap.innerHTML = 'Half the area, so the same air has to move twice as fast. The push to speed it up comes from the pressure falling. That is Bernoulli\'s principle, and every nozzle on Earth uses it. <b>' + (guess === 'Speeds up' ? 'You called it.' : 'Most people guess that. Watch the streaks.') + '</b>';
       chips.innerHTML = '';
       acts.innerHTML = '';
       acts.append(el('button', { class: 'btn-p', onclick: twist }, 'Now go supersonic', el('span', { html: TF.icon('arrow') })));
-      stage.apply({ labels: [{ x: 0, y: 0.75, text: 'fast, low pressure' }], probeAt: 0 }, true);
-    }, state.rm ? 50 : 700);
+      stage.apply({ labels: [{ x: -3.2, y: 0.9, text: 'slow, higher pressure' }, { x: 0, y: 0.75, text: 'twice as fast, lower pressure' }], probeAt: 0 }, true);
+    }, state.rm ? 50 : 900);
   };
+  // Supersonic: the air in Concorde's intake at Mach 2 cruise (390 K total, 81 kPa total). Hold the straight duct first.
   const twist = () => {
-    stepNo = 3;
+    stepNo = 3; ro = 'one';
     acts.innerHTML = '';
-    stage.set({ throat: 1, Min: 2.0 }, 'beat');
     stage.apply({ labels: [] }, true);
+    stage.set({ throat: 1, mode: 'compressible', Min: 2.0, T0: 390, p0: 81 }, 'beat');
     q.textContent = 'Now the air arrives at Mach 2.';
-    cap.textContent = 'Same duct, same squeeze. Watch the streaks in the waist.';
-    later(() => { stage.set({ throat: 0.62 }, 'beat'); }, state.rm ? 30 : 900);
+    cap.textContent = 'Twice the speed of sound, like the air entering Concorde\'s engines. The duct is straight again. Squeeze it the same way: what happens now?';
+    later(() => { stage.apply({ labels: [{ x: -2.6, y: 0.9, text: 'Mach 2: 590 m/s, 10.4 kPa' }] }, true); }, state.rm ? 30 : 1600);
+    ['Faster again', 'Slower'].forEach(t => chips.append(el('button', { class: 'chip big', onclick: e => onGuess2(t, e.currentTarget) }, t)));
+    later(() => { const b = chips.querySelector('button'); b && b.focus({ preventScroll: true }); }, 200);
+  };
+  const onGuess2 = (t, btn) => {
+    if (guess2) return; guess2 = t; stepNo = 4;
+    chips.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.toggle('picked', b === btn); });
+    acts.innerHTML = '';
+    acts.append(el('button', { class: 'btn-o', onclick: squeeze2 }, el('span', { html: TF.icon('hand') }), 'Squeeze it'));
+    const b = acts.querySelector('button'); b && b.focus({ preventScroll: true });
+  };
+  const squeeze2 = () => {
+    if (stepNo !== 4) return; stepNo = 5;
+    acts.innerHTML = ''; ro = 'two';
+    stage.apply({ labels: [] }, true);
+    stage.set({ throat: 0.62 }, 'beat');
+    cap.textContent = 'Watch the streaks in the waist.';
     later(() => {
       q.textContent = 'Same duct. Opposite answer.';
-      cap.textContent = 'Faster than sound, squeezing slows air down, and widening speeds it up. By the end of this module that will feel obvious.';
-      stage.apply({ labels: [{ x: 0, y: 0.75, text: 'slower, squashed, hotter' }] }, true);
+      cap.innerHTML = 'Faster than sound, squeezing slows the air down, from 590 to 432 m/s, while its pressure triples. Widening would speed it up. By the end of this module that will feel obvious. <b>' + (guess2 === 'Slower' ? 'You called it.' : 'Almost everyone says faster.') + '</b>';
+      chips.innerHTML = '';
+      stage.apply({ labels: [{ x: -3.2, y: 0.9, text: 'Mach 2, 590 m/s' }, { x: 0, y: 0.75, text: 'slower, squashed, hotter' }] }, true);
       acts.append(el('button', { class: 'btn-p', onclick: () => { endIntro('t4'); } }, 'Start here: why fast air has low pressure', el('span', { html: TF.icon('arrow') })),
         el('button', { class: 'lnk', onclick: () => endIntro() }, 'See the whole route'));
       const b = acts.querySelector('.btn-p'); b && b.focus({ preventScroll: true });
-    }, state.rm ? 80 : 2400);
+    }, state.rm ? 80 : 2200);
   };
   const endIntro = (go) => {
     store.set('jet-tf-intro', '1');
     if (introCleanup) introCleanup();
     if (go) TF.go(go); else { history.replaceState(null, '', hashFor('home')); state.view = 'home'; render(); }
   };
-  introCleanup = () => { timers.forEach(clearTimeout); stage.off('change', onChange); app.classList.remove('intro'); box.innerHTML = ''; box.hidden = true; introCleanup = null; setTimeout(updateSafe, 30); };
+  introCleanup = () => { timers.forEach(clearTimeout); stage.off('change', onChange); stage.quietTips && stage.quietTips(false); app.classList.remove('intro'); box.innerHTML = ''; box.hidden = true; introCleanup = null; setTimeout(updateSafe, 30); };
   setTimeout(updateSafe, 30);
   later(() => { const b = chips.querySelector('button'); b && b.focus({ preventScroll: true }); }, 300);
   TF._introStep = () => stepNo;

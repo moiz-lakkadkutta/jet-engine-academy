@@ -12,7 +12,7 @@ const TF = window.TF, S = TF && TF.stage;
     mods = await Promise.all([
       import('three/addons/postprocessing/EffectComposer.js'), import('three/addons/postprocessing/RenderPass.js'),
       import('three/addons/postprocessing/UnrealBloomPass.js'), import('three/addons/postprocessing/OutputPass.js'),
-      import('three/addons/environments/RoomEnvironment.js')
+      import('three/addons/environments/RoomEnvironment.js'), import('three/addons/postprocessing/ShaderPass.js')
     ]);
   } catch (e) { console.warn('[TF] three.js did not load; the stage stays flat.', e && e.message); return; }
   if (!S.wantGL()) return;
@@ -23,7 +23,7 @@ const TF = window.TF, S = TF && TF.stage;
 })();
 
 function build(THREE, mods) {
-  const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { RoomEnvironment }] = mods;
+  const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }, { RoomEnvironment }, { ShaderPass }] = mods;
   const D = document, W = window, sim = S.sim, P = S.P, view = S.view;
   const clamp = TF.clamp, lerp = TF.lerp, PI = Math.PI, DEG = PI / 180;
   const DEP = 0.6;                                   // half-depth of the rig (glass to glass)
@@ -38,6 +38,7 @@ function build(THREE, mods) {
   // no tone mapping: the streak colours are the temperature legend and must match it exactly (and the backdrop must
   // match the page); the lights are set so metal highlights only just clip
   renderer.toneMapping = THREE.NoToneMapping;
+  renderer.localClippingEnabled = true;                 // the engine's blades spin through the cut plane and are cut by it
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1.6, 0.1, 400);
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -72,14 +73,14 @@ function build(THREE, mods) {
   /* ---------------------------------------------------------------- the night backdrop (same gradient as the page's #stage) */
   const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
-    uniforms: { uRes: { value: new THREE.Vector2(1, 1) }, uC: { value: new THREE.Vector2(0.4, 0.42) } },
+    uniforms: { uRes: { value: new THREE.Vector2(1, 1) }, uC: { value: new THREE.Vector2(0.4, 0.42) }, uA: { value: new THREE.Vector3(38, 45, 56) }, uB: { value: new THREE.Vector3(22, 26, 33) }, uK: { value: new THREE.Vector3(12, 15, 20) } },
     vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.9999, 1.0); }',
-    fragmentShader: `uniform vec2 uRes; uniform vec2 uC;
+    fragmentShader: `uniform vec2 uRes; uniform vec2 uC; uniform vec3 uA; uniform vec3 uB; uniform vec3 uK;
       vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
       void main(){
         vec2 p = gl_FragCoord.xy / uRes; p.y = 1.0 - p.y;
         float t = length((p - uC) / vec2(0.7, 0.62));
-        vec3 a = vec3(38.0, 45.0, 56.0) / 255.0, b = vec3(22.0, 26.0, 33.0) / 255.0, c = vec3(12.0, 15.0, 20.0) / 255.0;
+        vec3 a = uA / 255.0, b = uB / 255.0, c = uK / 255.0;
         vec3 col = t < 0.46 ? mix(a, b, t / 0.46) : mix(b, c, clamp((t - 0.46) / 0.32, 0.0, 1.0));
         col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
         gl_FragColor = vec4(lin(col), 1.0);
@@ -91,9 +92,9 @@ function build(THREE, mods) {
   /* ---------------------------------------------------------------- the floor: a fading grid under a pool of light */
   const floorMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { uA: { value: 1 } },
+    uniforms: { uA: { value: 1 }, uInk: { value: new THREE.Color(0.93, 0.9, 0.85) } },
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `varying vec3 vW; uniform float uA;
+    fragmentShader: `varying vec3 vW; uniform float uA; uniform vec3 uInk;
       void main(){
         vec2 g = vW.xz * 2.0; vec2 w = fwidth(g); vec2 l = abs(fract(g - 0.5) - 0.5) / max(w, vec2(1e-4));
         float line = 1.0 - min(min(l.x, l.y), 1.0);
@@ -102,7 +103,7 @@ function build(THREE, mods) {
         float r = length(vec2(vW.x * 0.085, vW.z * 0.2));
         float fade = smoothstep(1.0, 0.15, r);
         float a = (line * 0.07 + major * 0.1) * fade + 0.07 * smoothstep(0.75, 0.0, r);
-        gl_FragColor = vec4(vec3(0.93, 0.9, 0.85), a * uA);
+        gl_FragColor = vec4(uInk, a * uA);
         #include <colorspace_fragment>
       }`
   });
@@ -152,39 +153,46 @@ function build(THREE, mods) {
   const toLin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
   { const rgb = [0, 0, 0]; for (let i = 0; i < LUT_N; i++) { TF.rampRGB(LUT_T0 + i * LUT_DT, rgb); LUT[i * 3] = toLin(rgb[0]); LUT[i * 3 + 1] = toLin(rgb[1]); LUT[i * 3 + 2] = toLin(rgb[2]); } }
 
-  /* ---------------------------------------------------------------- shock sheets and glow bands */
-  const MAXSEG = 72;
+  /* ---------------------------------------------------------------- shock sheets, glow bands and the jet's diamond glows */
+  const MAXSEG = 96;
   const shGeo = new THREE.BufferGeometry();
-  const shPos = new Float32Array(MAXSEG * 8 * 3), shAtt = new Float32Array(MAXSEG * 8 * 3), shIdx = [];
+  const shPos = new Float32Array(MAXSEG * 8 * 3), shAtt = new Float32Array(MAXSEG * 8 * 4), shIdx = [];
   for (let s = 0; s < MAXSEG * 2; s++) { const b = s * 4; shIdx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); }
   shGeo.setAttribute('position', new THREE.BufferAttribute(shPos, 3).setUsage(THREE.DynamicDrawUsage));
-  shGeo.setAttribute('sh', new THREE.BufferAttribute(shAtt, 3).setUsage(THREE.DynamicDrawUsage));
+  shGeo.setAttribute('sh', new THREE.BufferAttribute(shAtt, 4).setUsage(THREE.DynamicDrawUsage));
   shGeo.setIndex(shIdx);
   const shockMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    vertexShader: 'attribute vec3 sh; varying vec3 vS; void main(){ vS = sh; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec3 vS;
+    uniforms: { uCol: { value: new THREE.Vector3(1.6, 1.41, 1.07) } },
+    vertexShader: 'attribute vec4 sh; varying vec4 vS; void main(){ vS = sh; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec4 vS; uniform vec3 uCol;
       void main(){
-        float v = vS.x, a;
-        if (vS.z < 0.5) a = vS.y * (exp(-v * v * 9.0) * 1.4 + exp(-v * v * 1.6) * 0.35);
-        else a = vS.y * 0.3 * smoothstep(1.0, 0.6, abs(v));
-        gl_FragColor = vec4(vec3(1.0, 0.88, 0.67) * 1.6, a);
+        float v = vS.x, u = vS.y, a;
+        if (vS.w < 0.5) a = vS.z * (exp(-v * v * 9.0) * 1.4 + exp(-v * v * 1.6) * 0.35);
+        else if (vS.w < 1.5) a = vS.z * 0.3 * smoothstep(1.0, 0.6, abs(v));
+        else a = vS.z * exp(-(u * u + v * v) * 3.2);
+        gl_FragColor = vec4(uCol, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   });
   const shocks = new THREE.Mesh(shGeo, shockMat); shocks.frustumCulled = false; shocks.renderOrder = 4; scene.add(shocks);
   let nSeg = 0;
-  function seg(x0, y0, x1, y1, strength, alpha, depth) {
+  const putV = (o4, x, y, z, a0, a1, al, kind) => { const o3 = o4 / 4 * 3; shPos[o3] = x; shPos[o3 + 1] = y; shPos[o3 + 2] = z; shAtt[o4] = a0; shAtt[o4 + 1] = a1; shAtt[o4 + 2] = al; shAtt[o4 + 3] = kind; };
+  function seg(x0, y0, x1, y1, strength, alpha, depth, width) {
     if (nSeg >= MAXSEG) return;
-    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, w = 0.09 + 0.05 * strength, a = (0.55 + 0.35 * strength) * (alpha === undefined ? 1 : alpha), dz = depth === undefined ? DEP : depth;
-    let o = nSeg * 24;
-    // band in the x-y plane (reads from the side)
-    const band = [[x0 - nx * w, y0 - ny * w, 0, -1], [x1 - nx * w, y1 - ny * w, 0, -1], [x0 + nx * w, y0 + ny * w, 0, 1], [x1 + nx * w, y1 + ny * w, 0, 1]];
-    // sheet across the depth (reads at an angle)
-    const sheet = [[x0, y0, -dz, -1], [x1, y1, -dz, -1], [x0, y0, dz, 1], [x1, y1, dz, 1]];
-    band.forEach(q => { shPos[o] = q[0]; shPos[o + 1] = q[1]; shPos[o + 2] = q[2]; shAtt[o] = q[3]; shAtt[o + 1] = a; shAtt[o + 2] = 0; o += 3; });
-    sheet.forEach(q => { shPos[o] = q[0]; shPos[o + 1] = q[1]; shPos[o + 2] = q[2]; shAtt[o] = q[3]; shAtt[o + 1] = a; shAtt[o + 2] = 1; o += 3; });
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, w = width || (0.09 + 0.05 * strength), a = (0.55 + 0.35 * strength) * (alpha === undefined ? 1 : alpha), dz = depth === undefined ? DEP : depth;
+    let o = nSeg * 32;
+    // band in the x-y plane (reads from the side), then a sheet across the depth (reads at an angle)
+    [[x0 - nx * w, y0 - ny * w, 0, -1], [x1 - nx * w, y1 - ny * w, 0, -1], [x0 + nx * w, y0 + ny * w, 0, 1], [x1 + nx * w, y1 + ny * w, 0, 1]].forEach(q => { putV(o, q[0], q[1], q[2], q[3], 0, a, 0); o += 4; });
+    [[x0, y0, -dz, -1], [x1, y1, -dz, -1], [x0, y0, dz, 1], [x1, y1, dz, 1]].forEach(q => { putV(o, q[0], q[1], q[2], q[3], 0, a * (dz > 0.05 ? 1 : 0), 1); o += 4; });
+    nSeg++;
+  }
+  function glow(x, y, rx, ry, a) {
+    if (nSeg >= MAXSEG) return;
+    let o = nSeg * 32;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { putV(o, x + q[0] * rx * 1.6, y + q[1] * ry * 1.6, 0, q[1] * 1.6, q[0] * 1.6, a, 2); o += 4; });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { putV(o, x + q[0] * rx * 1.6, y, q[1] * ry * 1.6, q[1] * 1.6, q[0] * 1.6, a * 0.6, 2); o += 4; });
     nSeg++;
   }
 
@@ -279,7 +287,8 @@ function build(THREE, mods) {
   function shapeKey() {
     const id = sim.sceneId, p = sim.cur, f = sim.field;
     if (id === 'duct') return (f.solids || []).map(s => s.kind).join(',');
-    if (id === 'cascade') return p.mode + ':' + (f.row ? [p.stagger, p.solidity, p.thick, p.camber, p.kind].map(v => (+v).toFixed ? (+v).toFixed(3) : v).join(',') : sim.fieldKey);
+    if (id === 'cascade') return p.mode + ':' + (f.row ? [p.stagger, p.solidity, p.thick, p.camber, p.kind].map(v => (+v).toFixed ? (+v).toFixed(3) : v).join(',') : sim.fieldKey) + (S.pal().light ? 'L' : '');
+    if (id === 'engine') return 'engine:' + Math.round((p.T04 || 1600) / 50) + (S.pal().light ? 'L' : '') + tier;
     if (id === 'wedge') return (+p.theta).toFixed(3);
     if (id === 'plate') return (+p.dpdx).toFixed(3) + ':' + f.floor.toFixed(3);
     if (id === 'piston') return String(!!p.insulated);
@@ -290,7 +299,7 @@ function build(THREE, mods) {
   const NF = 8, NST = S.NST;
   const ductXs = new Float32Array(NF + NST), ductHs = new Float32Array(NF + NST), lo = new Float32Array(NST), hi = new Float32Array(NST), pxs = new Float32Array(NST);
   function buildDuct(f) {
-    stands([-3.5, 3.5], sx => -S.wallAt(sx) - 0.08, floorY('duct'));
+    stands([-2.7, 2.7], sx => -S.wallAt(sx) - 0.08, floorY('duct'));
     hw.top = wallMesh(NF + NST, M.metal); hw.bot = wallMesh(NF + NST, M.metal);
     hw.back = panel(NST, M.glassBack, -DEP, 0); hw.front = panel(NST, M.glassFront, DEP, 6);
     hw.lines = [edgeLine(NST), edgeLine(NST), edgeLine(NST), edgeLine(NST)];
@@ -370,6 +379,30 @@ function build(THREE, mods) {
     const bk = panel(n, M.glassBack, -DEP, 0); setPanel(bk, xs, lw, hs);
     const fr = panel(n, M.glassFront, DEP, 6); setPanel(fr, xs, lw, hs);
     const l1 = edgeLine(n), l2 = edgeLine(n); setLine(l1, xs, hs, DEP); setLine(l2, xs, hs, -DEP);
+    // the boundary layer as a tinted slab with crisp edges on both glass faces
+    const N = 97, sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    const si = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; si.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); const b = N * 2 + i * 2; si.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); const c = N * 4 + i * 2; si.push(c, c + 1, c + 2, c + 1, c + 3, c + 2); }
+    sg.setIndex(si);
+    hw.slab = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x3f9cff, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, blending: S.pal().light ? THREE.NormalBlending : THREE.AdditiveBlending }));
+    hw.slab.renderOrder = 2; rig.add(hw.slab);
+    hw.slabEdge = [0, 1].map(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3).setUsage(THREE.DynamicDrawUsage)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.95 })); l.renderOrder = 7; rig.add(l); return l; });
+    hw.slabKey = '';
+  }
+  function updatePlate(f) {
+    if (!hw.slab || hw.slabKey === sim.fieldKey) return;
+    hw.slabKey = sim.fieldKey;
+    const N = 97, a = hw.slab.geometry.attributes.position.array, fl = f.floor + 0.004;
+    for (let i = 0; i < N; i++) {
+      const x = lerp(f.X0, f.X1, i / (N - 1)), y = fl + f.deltaAt(x);
+      // top surface (z from -DEP to DEP), front face and back face (floor to the edge)
+      let o = i * 6; a[o] = x; a[o + 1] = y; a[o + 2] = -DEP; a[o + 3] = x; a[o + 4] = y; a[o + 5] = DEP;
+      o = (N * 2 + i * 2) * 3; a[o] = x; a[o + 1] = fl; a[o + 2] = DEP - 0.002; a[o + 3] = x; a[o + 4] = y; a[o + 5] = DEP - 0.002;
+      o = (N * 4 + i * 2) * 3; a[o] = x; a[o + 1] = fl; a[o + 2] = -DEP + 0.002; a[o + 3] = x; a[o + 4] = y; a[o + 5] = -DEP + 0.002;
+      hw.slabEdge.forEach((l, k) => { const e = l.geometry.attributes.position.array; e[i * 3] = x; e[i * 3 + 1] = y; e[i * 3 + 2] = k ? -DEP + 0.003 : DEP - 0.003; });
+    }
+    hw.slab.geometry.attributes.position.needsUpdate = true; hw.slab.geometry.computeBoundingSphere();
+    hw.slabEdge.forEach(l => { l.geometry.attributes.position.needsUpdate = true; l.geometry.computeBoundingSphere(); });
   }
 
   /* cascade: an extruded aerofoil, or a row of them that can move */
@@ -380,13 +413,68 @@ function build(THREE, mods) {
     return pts;
   }
   function buildCascade(f) {
-    if (!f.row) { hw.blade = extrudePoly(f.outline.map(q => [q[0], q[1]]), f.stalled ? M.metalDark : M.metalBright, DEP); return; }
+    if (!f.row) { buildFoil(f); return; }
     const s = f.solids[0]; hw.s = s;
     const g = new THREE.ExtrudeGeometry(new THREE.Shape(bladePoly(s).map(q => new THREE.Vector2(q[0], q[1]))), { depth: DEP * 2, bevelEnabled: false, curveSegments: 1 });
     g.translate(0, 0, -DEP);
     hw.blades = s.blades.map(y0 => { const m = new THREE.Mesh(g, f.stalled ? M.metalDark : M.metalBright); m.userData.y0 = y0; rig.add(m); return m; });
   }
+  // one wing: side walls and caps coloured by the pressure coefficient (suction orange, pressure blue)
+  const foilMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.42, envMapIntensity: 0.6 });
+  const smokeMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uTime: { value: 0 }, uPeriod: { value: 1.1 }, uInk: { value: new THREE.Vector3(0.9, 0.88, 0.84) }, uA: { value: 1 } },
+    vertexShader: 'attribute float aT; attribute float aE; varying float vT; varying float vE; void main(){ vT = aT; vE = aE; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying float vT; varying float vE; uniform float uTime; uniform float uPeriod; uniform vec3 uInk; uniform float uA;
+      void main(){
+        float ph = fract((vT - uTime) / uPeriod), d = min(ph, 1.0 - ph);
+        float mk = 1.0 - smoothstep(0.0, 0.07, d);
+        float a = (0.2 + 0.8 * mk) * exp(-vE * vE * 2.5) * uA;
+        gl_FragColor = vec4(uInk, a);
+        #include <colorspace_fragment>
+      }`
+  });
+  const liftMat = new THREE.MeshStandardMaterial({ color: 0xff4f00, emissive: 0xff4f00, emissiveIntensity: 0.55, metalness: 0.1, roughness: 0.4 });
+  function buildFoil(f) {
+    const ol = f.outline, n = ol.length, colOn = sim.cur.overlay !== 'none', pos = [], col = [], idx = [];
+    const cOf = cp => { const c = colOn && S.cpColour ? S.cpColour(cp) : [150, 156, 164]; return [lin(c[0]), lin(c[1]), lin(c[2])]; };
+    for (let i = 0; i < n; i++) { const q = ol[i], c = cOf(q[2]); pos.push(q[0], q[1], DEP, q[0], q[1], -DEP); col.push(...c, ...c); const a = i * 2, b = ((i + 1) % n) * 2; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+    rig.add(new THREE.Mesh(g, foilMat));
+    for (const z of [DEP, -DEP]) {
+      const cg = new THREE.ShapeGeometry(new THREE.Shape(ol.map(q => new THREE.Vector2(q[0], q[1]))));
+      const p2 = cg.attributes.position, cc = new Float32Array(p2.count * 3);
+      for (let i = 0; i < p2.count; i++) { let best = 0, bd = 1e9; for (let j = 0; j < n; j++) { const d = (ol[j][0] - p2.getX(i)) ** 2 + (ol[j][1] - p2.getY(i)) ** 2; if (d < bd) { bd = d; best = j; } } const c = cOf(ol[best][2]); cc[i * 3] = c[0] * 0.8; cc[i * 3 + 1] = c[1] * 0.8; cc[i * 3 + 2] = c[2] * 0.8; }
+      cg.setAttribute('color', new THREE.BufferAttribute(cc, 3)); if (z < 0) cg.scale(1, 1, -1);
+      const m = new THREE.Mesh(cg, foilMat); m.position.z = z; rig.add(m);
+    }
+    // smoke lines on the near face of the air, with pulses released together upstream
+    const L = f.streamlines ? f.streamlines() : [], sp = [], st = [], se = [], si = [], w = 0.016;
+    L.forEach(pts => {
+      const base = sp.length / 3;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m * w, ny = dx / m * w;
+        sp.push(pts[i][0] + nx, pts[i][1] + ny, DEP + 0.03, pts[i][0] - nx, pts[i][1] - ny, DEP + 0.03); st.push(pts[i][2], pts[i][2]); se.push(1, -1);
+        if (i) { const o = base + (i - 1) * 2; si.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+      }
+    });
+    if (sp.length) {
+      const sg2 = new THREE.BufferGeometry(); sg2.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg2.setAttribute('aT', new THREE.Float32BufferAttribute(st, 1)); sg2.setAttribute('aE', new THREE.Float32BufferAttribute(se, 1)); sg2.setIndex(si);
+      const sm = new THREE.Mesh(sg2, smokeMat); sm.renderOrder = 5; sm.frustumCulled = false; rig.add(sm);
+    }
+    // the lift arrow, on the near face so the wing never hides it
+    hw.lift = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 12), liftMat); shaft.position.y = 0.5;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 16), liftMat);
+    hw.lift.add(shaft, head); hw.lift.userData = { shaft, head }; rig.add(hw.lift);
+  }
   function updateCascade(f) {
+    if (!f.row && hw.lift && f.lift) {
+      const L = f.lift, len = Math.max(0.05, L.len - 0.2);
+      hw.lift.position.set(L.x, L.y, DEP + 0.06); hw.lift.userData.shaft.scale.y = len; hw.lift.userData.shaft.position.y = len / 2; hw.lift.userData.head.position.y = len + 0.1;
+      smokeMat.uniforms.uTime.value = sim.time * 0.5;
+      const ink = S.pal().ink; smokeMat.uniforms.uInk.value.set(lin(ink[0]), lin(ink[1]), lin(ink[2])); smokeMat.uniforms.uA.value = S.pal().light ? 1.1 : 0.85;
+    }
     if (f.row && hw.blades) {
       const s = f.solids[0], off = f.moving ? ((sim.time * f.U * f.timeScale) % s.pitch) : 0;
       hw.blades.forEach(m => { const yy = m.userData.y0 + off; m.position.y = yy; m.visible = yy > -3.4 && yy < 3.4; });
@@ -400,38 +488,215 @@ function build(THREE, mods) {
     const l = edgeLine(3); setLine(l, [-6, xc, 6], [fl, fl, f.wallBot(6)], DEP + 0.002);
   }
 
-  /* engine: the same profile table as the tree's section, turned into a half cut-away */
-  function lathe(pts, mat, order) {
-    const g = new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(Math.max(0.0001, q[1]), q[0])), 64, PI / 2, PI);
+  /* engine: the profile table revolved into a half cut-away (the near half removed), with real blade rows that spin through
+     the cut, a hollow rotor (drum, discs, two shafts), a burning combustor, cut faces lit and warmed by the gas temperature,
+     and, for t13, the exergy ribbon as solid bands above it. */
+  const focusU = { uZ0: { value: -99 }, uZ1: { value: 99 }, uDim: { value: 1 } };
+  function focusable(mat) {
+    // everything outside the focused zone dims (by axial position, so long shells dim in part)
+    mat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, focusU);
+      sh.vertexShader = 'varying float vWX;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 twx = vec4(transformed, 1.0);\n #ifdef USE_INSTANCING\n twx = instanceMatrix * twx;\n #endif\n vWX = (modelMatrix * twx).x;');
+      sh.fragmentShader = 'varying float vWX; uniform float uZ0; uniform float uZ1; uniform float uDim;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float inZ = smoothstep(uZ0 - 0.08, uZ0 + 0.08, vWX) * (1.0 - smoothstep(uZ1 - 0.08, uZ1 + 0.08, vWX));\n gl_FragColor.rgb *= mix(uDim, 1.0, inZ);');
+    };
+    mat.customProgramCacheKey = () => 'focus';
+    return mat;
+  }
+  const clipZ = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.002)];
+  const EM = {
+    paint: focusable(new THREE.MeshStandardMaterial({ color: 0xbdbab3, metalness: 0.05, roughness: 0.55, envMapIntensity: 0.4, side: THREE.DoubleSide })),
+    acoustic: focusable(new THREE.MeshStandardMaterial({ color: 0x3b4048, metalness: 0.3, roughness: 0.75, envMapIntensity: 0.3, side: THREE.DoubleSide })),
+    ti: focusable(new THREE.MeshStandardMaterial({ color: 0x8f969e, metalness: 0.7, roughness: 0.4, envMapIntensity: 0.45, side: THREE.DoubleSide })),
+    steel: focusable(new THREE.MeshStandardMaterial({ color: 0x7c838b, metalness: 0.85, roughness: 0.42, envMapIntensity: 0.6, side: THREE.DoubleSide })),
+    dark: focusable(new THREE.MeshStandardMaterial({ color: 0x4a5059, metalness: 0.8, roughness: 0.48, envMapIntensity: 0.5, side: THREE.DoubleSide })),
+    nickel: focusable(new THREE.MeshStandardMaterial({ color: 0x857a72, metalness: 0.82, roughness: 0.46, envMapIntensity: 0.55, emissive: 0xff5a1f, emissiveIntensity: 0.05, side: THREE.DoubleSide })),
+    cut: focusable(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.18, roughness: 0.62, envMapIntensity: 0.4, side: THREE.DoubleSide })),
+    fan: focusable(new THREE.MeshStandardMaterial({ color: 0xb9bfc7, metalness: 0.6, roughness: 0.32, envMapIntensity: 0.8, side: THREE.DoubleSide, clippingPlanes: clipZ })),
+    bladeC: focusable(new THREE.MeshStandardMaterial({ color: 0xa9b0b8, metalness: 0.55, roughness: 0.38, envMapIntensity: 0.7, side: THREE.DoubleSide, clippingPlanes: clipZ })),
+    bladeS: focusable(new THREE.MeshStandardMaterial({ color: 0x8a9199, metalness: 0.55, roughness: 0.42, envMapIntensity: 0.6, side: THREE.DoubleSide, clippingPlanes: clipZ })),
+    bladeH: focusable(new THREE.MeshStandardMaterial({ color: 0x8a7a6e, metalness: 0.8, roughness: 0.45, envMapIntensity: 0.55, emissive: 0xff4f00, emissiveIntensity: 0.22, side: THREE.DoubleSide, clippingPlanes: clipZ })),
+    bladeL: focusable(new THREE.MeshStandardMaterial({ color: 0x7d746d, metalness: 0.8, roughness: 0.46, envMapIntensity: 0.55, emissive: 0xff4f00, emissiveIntensity: 0.07, side: THREE.DoubleSide, clippingPlanes: clipZ })),
+    liner: focusable(new THREE.MeshStandardMaterial({ color: 0x5a4436, metalness: 0.5, roughness: 0.6, emissive: 0xff6a1f, emissiveIntensity: 0.9, side: THREE.DoubleSide })),
+    flame: new THREE.MeshBasicMaterial({ color: 0xff7a2e, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }),
+    gas: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }),
+    edge: new THREE.LineBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: 0.38 }),
+    rib: {}
+  };
+  const RC = S.RIB_COL || { main: [255, 154, 60], d: [232, 67, 42], t: [125, 135, 148], u: [255, 217, 160] };
+  ['main', 'd', 't', 'u'].forEach(k => { const c = RC[k]; EM.rib[k] = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(lin(c[0]), lin(c[1]), lin(c[2])), emissive: new THREE.Color().setRGB(lin(c[0]), lin(c[1]), lin(c[2])), emissiveIntensity: k === 't' ? 0.06 : 0.17, metalness: 0.1, roughness: 0.5 }); });
+  function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  // resample a polyline so long straight runs still carry enough vertices for smooth colour along x
+  function dense(pts, step) {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length]; out.push(a);
+      if (i === pts.length - 1) break;
+      const n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / step);
+      for (let k = 1; k < n; k++) out.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]);
+    }
+    return out;
+  }
+  function latheHalf(pts, mat, segs, order) {
+    const g = new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(Math.max(0.0005, q[1]), q[0])), segs || 72, PI / 2, PI);
     g.rotateZ(-PI / 2);
     const m = new THREE.Mesh(g, mat); if (order !== undefined) m.renderOrder = order; rig.add(m); return m;
   }
-  function cap(pts, mat, z) {
+  // a part: revolved solid from a closed section, its two cut faces coloured by the local gas temperature, and outlines
+  function part(loop, mat, tone, f, heat, noLathe) {
+    const pts = dense(loop, 0.08), hk = heat === undefined ? 1 : heat;
+    if (!noLathe) latheHalf(pts.concat([pts[0]]), mat);
     for (const sg of [1, -1]) {
-      const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], sg * q[1]))));
-      const m = new THREE.Mesh(g, mat); m.position.z = z || 0; rig.add(m);
+      const shp = new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], sg * q[1])));
+      const g = new THREE.ShapeGeometry(shp);
+      const pos = g.attributes.position, col = new Float32Array(pos.count * 3), rgb = [0, 0, 0];
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), T = f.coreT(clamp(x, -5, 4.5)), k = clamp((T - 330) / 1300, 0, 1);
+        S.pal().streakRGB(T, rgb);
+        for (let j = 0; j < 3; j++) col[i * 3 + j] = lin(lerp(tone[j], rgb[j], hk * (0.1 + 0.5 * k)));
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const m = new THREE.Mesh(g, EM.cut); m.position.z = 0.001; rig.add(m);
+      const lg = new THREE.BufferGeometry().setFromPoints(pts.map(q => new THREE.Vector3(q[0], sg * q[1], 0.004)));
+      rig.add(new THREE.LineLoop(lg, EM.edge));
     }
   }
+  /* one unit blade: hub at y = 0, tip at y = 1, chord along x (-0.5..0.5), thickness and camber along z, stagger twisting
+     with span. Instances scale it to each row and turn it round the axis. */
+  function bladeGeo(o) {
+    const nc = o.nc || 8, ns = o.ns || 5, pos = [], idx = [];
+    for (let side = 0; side < 2; side++) for (let j = 0; j <= ns; j++) {
+      const s = j / ns, st = (o.st0 + (o.st1 - o.st0) * s) * DEG, cw = lerp(1, o.tipChord || 1, s), sweep = (o.sweep || 0) * s * s;
+      for (let i = 0; i <= nc; i++) {
+        const t = i / nc, xc = t - 0.5, th = o.thick * 4 * t * (1 - t) * (1 - 0.5 * s) * (side ? -1 : 1) * 0.5, zc = o.camber * 4 * t * (1 - t) + th;
+        const X0 = xc * cw, Z0 = zc * cw;
+        pos.push(X0 * Math.cos(st) - Z0 * Math.sin(st) + sweep, s, X0 * Math.sin(st) + Z0 * Math.cos(st));
+      }
+    }
+    const row = nc + 1, sideOff = (ns + 1) * row;
+    for (let side = 0; side < 2; side++) for (let j = 0; j < ns; j++) for (let i = 0; i < nc; i++) {
+      const a = side * sideOff + j * row + i, b = a + 1, c = a + row, d = c + 1;
+      if (side) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  const spin = { LP: null, HP: null, w: { LP: 2.2, HP: 4.1 } };
   function buildEngine(f) {
-    const PR = f.PROFILE, R = f.radiusAt;
+    const PR = f.PROFILE, R = f.radiusAt, low = tier === 'low';
     const loop = (a, b) => a.concat(b.slice().reverse());
-    const nac = loop(PR.fanCaseIn, PR.cowlOut), core = loop(PR.coreCowlOut, PR.coreOuter);
-    const hub = [[-4.45, 0]].concat(PR.spinner, PR.fanHub, PR.coreInner.filter(q => q[0] > -3.25), PR.plug, [[4.5, 0]]);
-    lathe(nac.concat([nac[0]]), M.nacelle); lathe(PR.lip.concat([PR.lip[0]]), M.metal); lathe(core.concat([core[0]]), M.core); lathe(hub, M.hub);
-    cap(nac, M.cut); cap(PR.lip, M.cut); cap(core, M.cut); cap(hub, M.cut);
-    for (const sg of [1, -1]) [PR.linerOuter, PR.linerInner].forEach(line => {
-      const g = new THREE.BufferGeometry().setFromPoints(line.map(q => new THREE.Vector3(q[0], sg * q[1], 0.01))); rig.add(new THREE.Line(g, M.liner));
+    const tPaint = [222, 218, 210], tMetal = [143, 150, 158], tDark = [96, 102, 110];
+    // shells
+    // nacelle: painted cowl outside, dark acoustic lining inside, a bright lip
+    latheHalf(dense(PR.cowlOut, 0.08), EM.paint); latheHalf(dense(PR.fanCaseIn, 0.08), EM.acoustic);
+    part(loop(PR.fanCaseIn, PR.cowlOut), EM.paint, tPaint, f, 0, true);
+    part(PR.lip, EM.ti, [205, 210, 216], f, 0);
+    latheHalf(dense(PR.coreCowlOut, 0.08), EM.paint); latheHalf(dense(PR.coreOuter, 0.08), EM.steel);
+    part(loop(PR.coreCowlOut, PR.coreOuter), EM.steel, [170, 174, 180], f, 0.45, true);
+    const drum = []; for (let i = 0; i <= 50; i++) { const x = lerp(-3.25, 2.7, i / 50); drum.push([x, f.coreBounds(x)[0]]); }
+    part(drum.concat(drum.map(q => [q[0], Math.max(0.06, q[1] - 0.07)]).reverse()), EM.steel, tMetal, f);
+    part([[-4.45, 0.0005]].concat(PR.spinner, PR.fanHub, [[-3.25, 0.58], [-3.9, 0.45], [-4.2, 0.22], [-4.33, 0.0005]]), EM.dark, tDark, f, 0);
+    part(PR.plug.concat([[4.3, 0.0005], [3.75, 0.24], [3.3, 0.44], [2.95, 0.52], [2.7, 0.52]]), EM.nickel, tMetal, f);
+    part([[-3.6, 0.13], [2.9, 0.13], [2.9, 0.09], [-3.6, 0.09]], EM.dark, tDark, f);
+    part([[-2.3, 0.23], [1.4, 0.23], [1.4, 0.19], [-2.3, 0.19]], EM.steel, tMetal, f);
+    // discs under the rotor rows
+    const rows = []; let last = null, k = 0;
+    f.ROWS.forEach(r => { if (r.zone !== last) { k = 0; last = r.zone; } rows.push(Object.assign({ rotor: r.zone === 'fan' ? true : (r.zone === 'hpt' || r.zone === 'lpt') ? k % 2 === 1 : k % 2 === 0 }, r)); k++; });
+    rows.filter(r => r.rotor && r.zone !== 'fan').forEach(r => {
+      const rim = f.coreBounds(r.x)[0] - 0.05, bore = r.zone === 'compressor' && r.x > -2.2 ? 0.28 : r.zone === 'hpt' ? 0.3 : 0.19, w = r.w * 0.8;
+      part([[r.x - 0.025, rim], [r.x + 0.025, rim], [r.x + 0.02, bore + 0.09], [r.x + w / 2, bore + 0.05], [r.x + w / 2, bore], [r.x - w / 2, bore], [r.x - w / 2, bore + 0.05], [r.x - 0.02, bore + 0.09]], r.zone === 'compressor' ? EM.steel : EM.nickel, tMetal, f);
     });
-    hw.rows = f.ROWS.map(r => {
-      const isFan = r.zone === 'fan';
-      const lo = isFan ? R(PR.fanHub, r.x) : f.coreBounds(r.x)[0], hi2 = isFan ? R(PR.fanCaseIn, r.x) : f.coreBounds(r.x)[1];
-      const m = lathe([[r.x - r.w / 2, lo], [r.x + r.w / 2, lo], [r.x + r.w / 2, hi2], [r.x - r.w / 2, hi2], [r.x - r.w / 2, lo]], M.blades.clone(), 2);
-      m.userData.zone = r.zone; return m;
+    // each blade row cut by the section plane: its meridional outline, so the rows read even where the spinning blades are edge-on
+    const silPos = [], silCol = [], rgbS = [0, 0, 0];
+    const silhouette = (pts, c) => { const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(q[0], q[1])))); const pa = g.attributes.position; for (let i = 0; i < (g.index ? g.index.count : pa.count); i++) { const vi = g.index ? g.index.getX(i) : i; silPos.push(pa.getX(vi), pa.getY(vi), 0.0015); silCol.push(c[0], c[1], c[2]); } g.dispose(); };
+    rows.forEach(r => {
+      const isFan = r.zone === 'fan', hot = r.zone === 'hpt' || r.zone === 'lpt';
+      S.pal().streakRGB(f.coreT(r.x), rgbS);
+      const base = isFan ? [214, 218, 223] : hot ? [0, 1, 2].map(j => lerp(150, rgbS[j], r.zone === 'hpt' ? 0.45 : 0.25)) : r.rotor ? [205, 210, 216] : [160, 167, 175];
+      const c = base.map(lin);
+      for (const sg of [1, -1]) {
+        const lo = isFan ? R(PR.fanHub, r.x) + 0.02 : f.coreBounds(r.x)[0] + 0.01, hi = isFan ? R(PR.fanCaseIn, r.x) - 0.025 : f.coreBounds(r.x)[1] - 0.012, w = r.w, sweep = isFan ? 0.1 : 0.02, pts = [];
+        for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push([r.x - w / 2 + sweep * t * t, sg * lerp(lo, hi, t)]); }
+        for (let i = 10; i >= 0; i--) { const t = i / 10; pts.push([r.x + w / 2 - (isFan ? 0.06 : 0.015) * t, sg * lerp(lo, hi, t)]); }
+        silhouette(pts, c);
+      }
+    });
+    for (const sg of [1, -1]) { const x = -2.62, b = f.bypassBounds(x); silhouette([[x - 0.09, sg * b[0]], [x + 0.09, sg * b[0]], [x + 0.06, sg * b[1]], [x - 0.07, sg * b[1]]], [160, 167, 175].map(lin)); }
+    { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(silPos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(silCol, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(silPos.length).map((v, i) => i % 3 === 2 ? 1 : 0), 3)); const m = new THREE.Mesh(g, EM.cut); rig.add(m); }
+    // combustor: liner walls glowing, a flame volume between them
+    [PR.linerOuter, PR.linerInner].forEach(line => latheHalf(dense(line, 0.05), EM.liner, 48));
+    const flameLoop = dense(PR.linerOuter.concat(PR.linerInner.slice().reverse()), 0.05);
+    latheHalf(flameLoop.concat([flameLoop[0]]), EM.flame, 48, 3);
+    for (const sg of [1, -1]) { const g = new THREE.ShapeGeometry(new THREE.Shape(flameLoop.map(q => new THREE.Vector2(q[0], sg * q[1])))); const m = new THREE.Mesh(g, EM.flame); m.position.z = 0.003; m.renderOrder = 3; rig.add(m); }
+    // gas in the cut plane: core by temperature, bypass a cool wash (sits just behind the air)
+    const gasStrip = (lo, hi, x0, x1, colFn, z) => {
+      const n = 120, pos = [], col = [], idx = [], rgb = [0, 0, 0];
+      for (const sg of [1, -1]) {
+        const base = pos.length / 3;
+        for (let i = 0; i <= n; i++) {
+          const x = lerp(x0, x1, i / n); colFn(x, rgb);
+          pos.push(x, sg * lo(x), z, x, sg * hi(x), z);
+          for (let r = 0; r < 2; r++) col.push(rgb[0], rgb[1], rgb[2]);
+          if (i) { const a = base + (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+        }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+      const m = new THREE.Mesh(g, EM.gas); m.renderOrder = 2; rig.add(m); return m;
+    };
+    const lightK = S.pal().light ? 0.5 : 1;
+    gasStrip(x => f.coreBounds(x)[0], x => f.coreBounds(x)[1], -4.4, 4.5, (x, out) => { S.pal().streakRGB(f.coreT(x), out); const fade = clamp((4.5 - x) / 1.1, 0, 1), a = 0.2 * lightK * fade * fade * (0.55 + 0.45 * clamp((f.coreT(x) - 288) / 900, 0, 1)); out[0] = lin(out[0]) * a; out[1] = lin(out[1]) * a; out[2] = lin(out[2]) * a; }, -0.36);
+    gasStrip(x => f.bypassBounds(x)[0], x => f.bypassBounds(x)[1], -4.4, 0.6, (x, out) => { out[0] = 0.012 * lightK; out[1] = 0.05 * lightK; out[2] = 0.14 * lightK; }, -0.36);
+    // blade rows, instanced; rotors on two spinning spools, stators fixed
+    spin.LP = new THREE.Group(); spin.HP = new THREE.Group(); const fixed = new THREE.Group(); rig.add(spin.LP, spin.HP, fixed);
+    const geos = {
+      fan: bladeGeo({ st0: 22, st1: 62, camber: 0.09, thick: 0.05, tipChord: 1.25, sweep: 0.12, nc: 10, ns: 8 }),
+      comp: bladeGeo({ st0: 32, st1: 52, camber: 0.08, thick: 0.09, tipChord: 0.9 }),
+      turb: bladeGeo({ st0: 18, st1: 30, camber: 0.22, thick: 0.16, tipChord: 1 })
+    };
+    const M4 = new THREE.Matrix4(), Rx = new THREE.Matrix4(), T4 = new THREE.Matrix4(), S4 = new THREE.Matrix4();
+    const addRow = (geo, mat, list, group) => {
+      const im = new THREE.InstancedMesh(geo, mat, list.length);
+      list.forEach((o, i) => { Rx.makeRotationX(o.phi); T4.makeTranslation(o.x, o.r0, 0); S4.makeScale(o.c, o.r1 - o.r0, o.c * o.flip); M4.copy(Rx).multiply(T4).multiply(S4); im.setMatrixAt(i, M4); });
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; group.add(im); return im;
+    };
+    const fanList = [], byMat = {};
+    const nFan = low ? 14 : 20;
+    for (let i = 0; i < nFan; i++) fanList.push({ phi: 2 * PI * i / nFan, x: -3.55, r0: R(PR.fanHub, -3.55), r1: R(PR.fanCaseIn, -3.55) - 0.025, c: 0.3, flip: 1 });
+    addRow(geos.fan, EM.fan, fanList, spin.LP);
+    rows.filter(r => r.zone !== 'fan').forEach(r => {
+      const cb = f.coreBounds(r.x), hot = r.zone === 'hpt' || r.zone === 'lpt';
+      const n = Math.round((hot ? (r.zone === 'hpt' ? 40 : 48) : 36) * (low ? 0.5 : 1)), group = r.rotor ? (r.zone === 'hpt' || (r.zone === 'compressor' && r.x > -2.2) ? spin.HP : spin.LP) : fixed;
+      const mat = r.zone === 'hpt' ? EM.bladeH : r.zone === 'lpt' ? EM.bladeL : r.rotor ? EM.bladeC : EM.bladeS;
+      const key = (hot ? 'turb' : 'comp') + '|' + (group === fixed ? 'S' : group === spin.HP ? 'H' : 'L') + '|' + mat.uuid;
+      (byMat[key] = byMat[key] || { geo: hot ? geos.turb : geos.comp, mat, group, list: [] }).list;
+      for (let i = 0; i < n; i++) byMat[key].list.push({ phi: 2 * PI * (i + (r.rotor ? 0 : 0.5)) / n, x: r.x, r0: cb[0] + 0.005, r1: cb[1] - 0.008, c: r.w * 0.95, flip: r.rotor ? 1 : -1 });
+    });
+    Object.keys(byMat).forEach(k2 => { const b = byMat[k2]; addRow(b.geo, b.mat, b.list, b.group); });
+    // fan outlet guide vanes across the bypass
+    const ogv = []; const nO = low ? 16 : 28;
+    for (let i = 0; i < nO; i++) { const b = f.bypassBounds(-2.62); ogv.push({ phi: 2 * PI * (i + 0.5) / nO, x: -2.62, r0: b[0], r1: b[1], c: 0.2, flip: -1 }); }
+    addRow(geos.comp, EM.bladeS, ogv, fixed);
+    hw.rows = true;
+    hw.ribKey = null;
+  }
+  function buildRibbon(f) {
+    if (hw.rib) { hw.rib.forEach(m => { rig.remove(m); m.geometry.dispose(); }); }
+    hw.rib = [];
+    const rb = f.ribbon; if (!rb) return;
+    const solid = (poly, mat, d) => {
+      const g = new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(q => new THREE.Vector2(q[0], q[1]))), { depth: d * 2, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 1, curveSegments: 1 });
+      g.translate(0, 0, -d); const m = new THREE.Mesh(g, mat); rig.add(m); hw.rib.push(m);
+    };
+    solid(rb.main, EM.rib.main, 0.12);
+    rb.strands.forEach(s => {
+      solid(s.poly, EM.rib[s.kind], 0.1);
+      if (s.arrow) { const t = s.tip, w = s.w; solid([[t[0] - 0.02, t[1] + w * 0.9], [t[0] + 0.24, t[1]], [t[0] - 0.02, t[1] - w * 0.9]], EM.rib.u, 0.1); }
     });
   }
-  function updateEngine(f) {
-    const focus = f.focus || 'all';
-    hw.rows.forEach(m => { const on = focus === 'all' || m.userData.zone === focus; m.material.opacity = on ? 0.42 : 0.14; });
+  function updateEngine(f, dt) {
+    const focus = f.focus || 'all', z = f.ZONES[focus];
+    focusU.uZ0.value = z ? z[0] : -99; focusU.uZ1.value = z ? z[1] : 99; focusU.uDim.value = z ? 0.34 : 1;
+    const key = f.ribbon ? JSON.stringify(f.bars.map(b => b.pct.toFixed(2))) : '';
+    if (key !== hw.ribKey) { hw.ribKey = key; buildRibbon(f); }
+    if (spin.LP && !view.rm && !view.userPaused) { spin.LP.rotation.x += spin.w.LP * dt; spin.HP.rotation.x += spin.w.HP * dt; }
   }
 
   /* ---------------------------------------------------------------- camera: poses, a slow breathing drift, and the user's orbit */
@@ -475,7 +740,7 @@ function build(THREE, mods) {
   });
   const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
   canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); user.tzoom = clamp(user.tzoom * Math.exp(-e.deltaY * 0.0015), 0.6, 2.2); view.wake(); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); user.tzoom = clamp(user.tzoom * Math.exp(-e.deltaY * 0.0015), 0.8, 1.8); view.wake(); }, { passive: false });
   canvas.addEventListener('dblclick', () => resetView());
   function resetView() { user.taz = 0; user.tel = 0; user.tzoom = 1; view.wake(); }
 
@@ -491,9 +756,32 @@ function build(THREE, mods) {
     composer.setPixelRatio(pr); composer.setSize(vw, vh);
     composer.addPass(new RenderPass(scene, camera));
     const bw = tier === 'high' ? vw : vw / 2, bh = tier === 'high' ? vh : vh / 2;
-    bloom = new UnrealBloomPass(new THREE.Vector2(bw, bh), 0.42, 0.3, 0.94);
+    // a tight bloom on the brightest things only (shock glows, the flame), so there is no soft blocky halo round the rig
+    bloom = new UnrealBloomPass(new THREE.Vector2(bw, bh), S.pal().light ? 0.18 : 0.34, 0.18, 0.96);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
+    // the composer works in half floats and its last pass would quantise to 8 bits with no dither: the dark gradient
+    // would band. Add a final triangular-noise dither of one step.
+    composer.addPass(new ShaderPass({
+      uniforms: { tDiffuse: { value: null } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        void main(){ vec4 c = texture2D(tDiffuse, vUv); float n = h(gl_FragCoord.xy) + h(gl_FragCoord.xy + 17.31) - 1.0; gl_FragColor = vec4(c.rgb + n / 255.0, c.a); }`
+    }));
+  }
+
+  /* ---------------------------------------------------------------- the stand's palette (night by default, daylight if the page asks) */
+  function applyPalette() {
+    const pl = S.pal();
+    backdrop.material.uniforms.uA.value.set(...pl.glow); backdrop.material.uniforms.uB.value.set(...pl.mid); backdrop.material.uniforms.uK.value.set(...pl.base);
+    floorMat.uniforms.uInk.value.setRGB(lin(pl.ink[0]), lin(pl.ink[1]), lin(pl.ink[2])); floorMat.uniforms.uA.value = pl.light ? 1.4 : 1;
+    streakMat.blending = pl.light ? THREE.NormalBlending : THREE.AdditiveBlending; streakMat.needsUpdate = true;
+    shockMat.uniforms.uCol.value.set(...(pl.light ? [0.85, 0.42, 0.12] : [1.6, 1.41, 1.07])); shockMat.blending = pl.light ? THREE.NormalBlending : THREE.AdditiveBlending; shockMat.needsUpdate = true;
+    EM.gas.blending = pl.light ? THREE.NormalBlending : THREE.AdditiveBlending; EM.gas.opacity = pl.light ? 0.55 : 1; EM.gas.needsUpdate = true;
+    EM.edge.color.setRGB(lin(pl.ink[0]), lin(pl.ink[1]), lin(pl.ink[2]));
+    const rgb = [0, 0, 0]; for (let i = 0; i < LUT_N; i++) { pl.streakRGB(LUT_T0 + i * LUT_DT, rgb); LUT[i * 3] = toLin(rgb[0]); LUT[i * 3 + 1] = toLin(rgb[1]); LUT[i * 3 + 2] = toLin(rgb[2]); }
+    builtKey = '';
   }
 
   /* ---------------------------------------------------------------- per-frame */
@@ -535,14 +823,9 @@ function build(THREE, mods) {
     (f.fans || []).forEach(fn => { for (let k = 0; k <= 6; k++) { const a = lerp(fn.a0, fn.a1, k / 6), L = 4; seg(fn.x, fn.y, fn.x + L * Math.cos(a), fn.y + L * Math.sin(a), 0.05, 0.22, DEP); } });
     const pg = id === 'duct' && f.plumeInfo;
     if (pg && pg.kind !== 'subsonic') {
-      const He = pg.He, L = Math.max(0.25, pg.cellLen || 1), angle = pg.kind === 'overexpanded' && pg.beta ? pg.beta : Math.asin(1 / Math.max(1.01, pg.Mj));
-      const jh = x => pg.jetH ? pg.jetH(x) : He;
-      for (let c = 0; c < 5; c++) {
-        const xa = 5 + c * L, a = Math.max(0.12, 1 - c / 5) * (pg.kind === 'design' ? 0.3 : 0.85), h = jh(xa), reach = Math.min(L * 0.5, h / Math.tan(angle)), dz = Math.min(DEP, h);
-        seg(xa, h, xa + reach, 0, 0.3, a, dz); seg(xa, -h, xa + reach, 0, 0.3, a, dz);
-        seg(xa + reach, 0, xa + L, jh(xa + L), 0.2, a * 0.7, dz); seg(xa + reach, 0, xa + L, -jh(xa + L), 0.2, a * 0.7, dz);
-        if (xa + L > f.xEnd) break;
-      }
+      // thin shock lines confined to the jet, the bright lozenges behind each crossing doing the glowing
+      (pg.diamonds || []).forEach(d => seg(d.x0, d.y0, d.x1, d.y1, 0.1, d.a * (d.k ? 0.3 : 0.42), 0, 0.028));
+      (pg.glows || []).forEach(g => glow(g.x, g.y, g.rx, g.ry, 0.3 * g.a));
     }
     shGeo.setDrawRange(0, nSeg * 12);
     shGeo.attributes.position.needsUpdate = true; shGeo.attributes.sh.needsUpdate = true;
@@ -579,7 +862,7 @@ function build(THREE, mods) {
     if (sim.pose !== lastPose) { lastPose = sim.pose; if (view.rm) tweening = false; else startTween(); }
     const dist = applyCamera(now);
     const pxPerUnit = vh / (2 * dist * Math.tan(camera.fov * DEG / 2));
-    if (id === 'duct') updateDuct(f); else if (id === 'piston') updatePiston(f); else if (id === 'cascade') updateCascade(f); else if (id === 'engine') updateEngine(f);
+    if (id === 'duct') updateDuct(f); else if (id === 'plate') updatePlate(f); else if (id === 'piston') updatePiston(f); else if (id === 'cascade') updateCascade(f); else if (id === 'engine') updateEngine(f, Math.min(0.05, dt || 0.016));
     fillParticles(id, sim.scene.family, f, pxPerUnit);
     fillShocks(id, f);
     paintLayers(id, f, pxPerUnit);
@@ -605,6 +888,7 @@ function build(THREE, mods) {
 
   // first build, compile, one test frame; any shader error means flat
   vw = W.innerWidth; vh = W.innerHeight; rect = view.rect || rect;
+  applyPalette();
   setupPost();
   rebuildHardware();
   applyCamera(performance.now());
@@ -618,6 +902,7 @@ function build(THREE, mods) {
     setPose(pose, cut) { if (cut || view.rm) { tweening = false; lastPose = sim.pose; } },
     onScene() { lastScene = null; },
     setTier(t) { if (t === tier) return; tier = t; setupPost(); },
+    onTheme() { applyPalette(); setupPost(); },
     resetView,
     dispose() { try { renderer.dispose(); renderer.forceContextLoss(); pmrem.dispose(); envTex.dispose(); } catch (e) { } },
     get lastRender() { return lastRender; }

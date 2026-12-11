@@ -114,6 +114,21 @@ function niceTicks(min, max, n) {
 }
 function logTicks(min, max) { const out = []; for (let e = Math.ceil(Math.log10(min) - 1e-9); e <= Math.floor(Math.log10(max) + 1e-9); e++) out.push(pow(10, e)); return out; }
 C.tickFmt = (v, ax) => ax.fmt ? ax.fmt(v) : ax.log ? (v >= 0.001 && v <= 1000 && Math.abs(Math.log10(v) % 1) < 1e-9 && v >= 1 && v <= 100 ? String(v) : C.pow10(Math.round(Math.log10(v)))) : (Math.abs(v) >= 1000 ? C.comma(v) : String(+v.toFixed(4)));
+// tick text: a power of ten ("10⁻²", "3.4 × 10⁴") is drawn with a real raised exponent in the same font, never a font-fallback superscript
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻', SUPN = '0123456789-';
+C.fillTick = function (g, s, x, y) {
+  const m = /^(.*?10)([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)$/.exec(s);
+  if (!m) { g.fillText(s, x, y); return; }
+  const exp = m[2].split('').map(c => SUPN[SUP.indexOf(c)]).join('').replace('-', '−');
+  const f0 = g.font, align = g.textAlign, base = g.textBaseline, bw = g.measureText(m[1]).width;
+  const fs = parseFloat((/(\d+(?:\.\d+)?)px/.exec(f0) || [0, 14])[1]), f1 = f0.replace(/\d+(?:\.\d+)?px/, Math.max(14, Math.round(fs * 0.86)) + 'px');
+  g.font = f1; const ew = g.measureText(exp).width; g.font = f0;
+  const tw = bw + ew + 1, x0 = align === 'center' ? x - tw / 2 : align === 'right' || align === 'end' ? x - tw : x;
+  g.textAlign = 'left'; g.fillText(m[1], x0, y);
+  g.font = f1; g.textBaseline = 'alphabetic'; const digitBase = base === 'top' ? y + fs * 0.78 : base === 'bottom' ? y - fs * 0.22 : base === 'middle' ? y + fs * 0.36 : y; g.fillText(exp, x0 + bw + 1, digitBase - fs * 0.48);
+  g.font = f0; g.textAlign = align; g.textBaseline = base;
+};
+C.tickW = (g, s) => { const m = /^(.*?10)([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)$/.exec(s); return m ? g.measureText(m[1]).width + m[2].length * 8 + 1 : g.measureText(s).width; };
 C.chart = function (g, box, o, th) {
   const mono = '500 14px ' + th.fontMono, ui = '500 14px ' + th.fontUI;
   const pad = Object.assign({ l: o.y && o.y.label === '' ? 40 : 54, r: o.y2 ? 54 : 14, t: (o.y && o.y.label) || (o.y2 && o.y2.label) ? 34 : 12, b: o.x && o.x.label ? 46 : 28 }, o.pad || {});
@@ -129,11 +144,11 @@ C.chart = function (g, box, o, th) {
   g.textAlign = 'center'; g.textBaseline = 'top';
   let lastX = -1e9;
   xt.slice().sort((a, b) => mx.f(a) - mx.f(b)).forEach(v => { const px = Math.round(mx.f(v)) + 0.5; g.strokeStyle = th.grid; g.beginPath(); g.moveTo(px, T); g.lineTo(px, B); g.stroke();
-    const s = C.tickFmt(v, o.x), tw = g.measureText(s).width; if (px - tw / 2 > lastX + 6 && px + tw / 2 <= box.x + box.w + 2) { g.fillText(s, px, B + 6); lastX = px + tw / 2; } });
+    const s = C.tickFmt(v, o.x), tw = C.tickW(g, s); if (px - tw / 2 > lastX + 6 && px + tw / 2 <= box.x + box.w + 2) { C.fillTick(g, s, px, B + 6); lastX = px + tw / 2; } });
   const yAxis = (ax, m, right) => { if (!ax) return; const yt = ax.ticks || (ax.log ? logTicks(ax.min, ax.max) : niceTicks(ax.min, ax.max, Math.max(2, Math.floor((B - T) / 44))));
     g.textAlign = right ? 'left' : 'right'; g.textBaseline = 'middle'; let lastY = 1e9;
     yt.forEach(v => { const py = Math.round(m.f(v)) + 0.5; if (!right) { g.strokeStyle = th.grid; g.beginPath(); g.moveTo(L, py); g.lineTo(R, py); g.stroke(); }
-      if (py < lastY - 16) { g.fillStyle = ax.color || th.ink2; g.fillText(C.tickFmt(v, ax), right ? R + 6 : L - 6, py); lastY = py; } }); };
+      if (py < lastY - 16) { g.fillStyle = ax.color || th.ink2; C.fillTick(g, C.tickFmt(v, ax), right ? R + 6 : L - 6, py); lastY = py; } }); };
   yAxis(o.y, my, false); yAxis(o.y2, my2, true);
   g.strokeStyle = th.ink3; g.beginPath(); g.moveTo(L + 0.5, T); g.lineTo(L + 0.5, B + 0.5); g.lineTo(R, B + 0.5); g.stroke();
   g.font = ui; g.fillStyle = th.ink2;
@@ -194,7 +209,10 @@ C.ICON = {
   dot: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="5"/></svg>'
 };
 // Standard widget scaffold: .w-split or .w-stack with a visual column and a controls column.
+// C.root(el): tag the widget body with its concept's root class (.t6-w ...) so the shared widget layout in styles-c.css applies.
+C.root = function (el) { const fr = el.closest && el.closest('[data-wid]'), id = fr ? String(fr.getAttribute('data-wid')).split('-')[0] : ''; if (/^t\d+$/.test(id)) el.classList.add(id + '-w'); return el; };
 C.scaffold = function (el, kind) {
+  C.root(el);
   const root = C.el('div', { class: kind === 'split' ? 'w-split' : 'w-stack' }), vis = C.el('div', { class: 'w-vis', style: { minWidth: '0' } }), ctl = C.el('div', { class: 'w-controls' });
   root.append(vis, ctl); el.appendChild(root); return { root, vis, ctl };
 };
@@ -202,7 +220,10 @@ C.readouts = function (parent, defs) { const row = C.el('div', { class: 'w-reado
 
 /* ---------- nozzle painter (t8, t9, t12) ----------
    C.drawNozzle(g, box, o): o = { area(x) -> A/At, x0, x1, xt, M(x) | cells:{xc[],M[]}, shockX, exitPlume:{regime, Mj, Me, turn, beta}, maxA, label }
-   Draws on a night panel: the nozzle in section, filled by Mach colour, static streaks whose length is speed and whose spacing is density. */
+   Draws on a night panel: the nozzle in section, filled by STATIC TEMPERATURE on the module's one colour ramp (o.T0, default 1,000 K,
+   so the reservoir glows orange and a supersonic exit runs cold blue, jumping warmer across a shock); Mach is shown by streak length
+   (speed) and spacing (density), plus optional numeric Mach tags (o.machTags: [x, ...]). */
+C.flowT = (o, M) => (o.T0 || 1000) * TF.gas.T_T0(Math.max(0, M), o.g || 1.4);
 C.drawNozzle = function (g, box, o) {
   const pad = 14, plumeW = o.plume ? box.w * 0.30 : 0;
   const x0 = o.x0, x1 = o.x1, maxA = o.maxA || 4;
@@ -212,12 +233,12 @@ C.drawNozzle = function (g, box, o) {
   // fill
   if (o.cells) {
     const { xc, M } = o.cells, dx = xc[1] - xc[0];
-    xc.forEach((x, i) => { const a = X(x - dx / 2), b = X(x + dx / 2); g.fillStyle = C.mach(M[i]); g.beginPath();
+    xc.forEach((x, i) => { const a = X(x - dx / 2), b = X(x + dx / 2); g.fillStyle = C.ramp(C.flowT(o, M[i])); g.beginPath();
       g.moveTo(a, cy - H(x - dx / 2)); g.lineTo(b, cy - H(x + dx / 2)); g.lineTo(b, cy + H(x + dx / 2)); g.lineTo(a, cy + H(x - dx / 2)); g.closePath(); g.fill();
       if (o.cellLines) { g.strokeStyle = 'rgba(12,15,20,0.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(a, cy - H(x - dx / 2)); g.lineTo(a, cy + H(x - dx / 2)); g.stroke(); } });
   } else {
     for (let i = 0; i < n; i++) { const xa = x0 + (x1 - x0) * i / n, xb = x0 + (x1 - x0) * (i + 1) / n, xm = 0.5 * (xa + xb);
-      g.fillStyle = C.mach(o.M(xm)); g.beginPath(); g.moveTo(X(xa), cy - H(xa)); g.lineTo(X(xb) + 0.6, cy - H(xb)); g.lineTo(X(xb) + 0.6, cy + H(xb)); g.lineTo(X(xa), cy + H(xa)); g.closePath(); g.fill(); }
+      g.fillStyle = C.ramp(C.flowT(o, o.M(xm))); g.beginPath(); g.moveTo(X(xa), cy - H(xa)); g.lineTo(X(xb) + 0.6, cy - H(xb)); g.lineTo(X(xb) + 0.6, cy + H(xb)); g.lineTo(X(xa), cy + H(xa)); g.closePath(); g.fill(); }
   }
   // streaks: length ~ speed (M scaled by sqrt(T/T0)), spacing ~ 1/density
   if (o.streaks !== false && o.M) {
@@ -235,26 +256,44 @@ C.drawNozzle = function (g, box, o) {
   [-1, 1].forEach(s => { g.beginPath(); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; const yy = cy + s * (H(x) + 2); i ? g.lineTo(X(x), yy) : g.moveTo(X(x), yy); } g.stroke(); });
   g.restore();
   if (o.tank) { g.save(); g.fillStyle = '#262d38'; g.strokeStyle = C.STEEL; g.lineWidth = 3; C.rrect(g, box.x + pad, cy - halfMax - 2, 46, 2 * halfMax + 4, 8); g.fill(); g.stroke();
-    g.fillStyle = C.mach(0.02); g.fillRect(box.x + pad + 4, cy - halfMax + 2, 38, 2 * halfMax - 4); g.restore(); }
+    g.fillStyle = C.ramp(o.T0 || 1000); g.fillRect(box.x + pad + 4, cy - halfMax + 2, 38, 2 * halfMax - 4); g.restore(); }
   // throat tick
   if (o.xt !== undefined && o.throatMark !== false) { const px = X(o.xt); g.save(); g.setLineDash([3, 4]); g.strokeStyle = C.NINK3; g.lineWidth = 1; g.beginPath(); g.moveTo(px, cy - H(o.xt) - 10); g.lineTo(px, cy - halfMax - 6); g.stroke(); g.restore(); }
   // shock
   if (o.shockX !== null && o.shockX !== undefined) { const px = X(o.shockX), hh = H(o.shockX); g.save(); g.shadowColor = '#fff1d6'; g.shadowBlur = 10; g.strokeStyle = '#fff1d6'; g.lineWidth = 3.5;
     g.beginPath(); g.moveTo(px, cy - hh); g.lineTo(px, cy + hh); g.stroke(); g.restore(); }
   // plume
-  if (o.plume) C.drawPlume(g, { x: R, cy, he: H(x1), w: plumeW + pad - 4, maxH: halfMax + 4 }, o.plume);
+  if (o.plume) C.drawPlume(g, { x: R, cy, he: H(x1), w: plumeW + pad - 4, maxH: halfMax + 4, T0: o.T0 || 1000, g: o.g || 1.4 }, o.plume);
+  // numeric Mach tags just inside the lower wall: Mach is a number here, never a colour
+  if (o.machTags && o.M) {
+    g.save(); g.font = '600 14px ' + '"JetBrains Mono",ui-monospace,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    let lastR = -1e9;
+    o.machTags.forEach(x => { const M = o.M(x); if (!isFinite(M)) return; const s = 'M ' + (M < 0.995 || M > 1.005 ? M.toFixed(M < 1 ? 2 : 1) : '1'), tw = g.measureText(s).width + 10;
+      let px = X(x); px = Math.min(R - tw / 2, Math.max(L + tw / 2, px)); if (px - tw / 2 < lastR + 4) return; lastR = px + tw / 2;
+      const py = cy + Math.max(10, H(x) * 0.62);
+      g.fillStyle = 'rgba(12,15,20,0.72)'; C.rrect(g, px - tw / 2, py - 10, tw, 20, 6); g.fill(); g.fillStyle = '#f4f1ea'; g.fillText(s, px, py + 0.5); });
+    g.restore();
+  }
   return { X, H, cy, L, R };
+};
+/* temperature key for the night panels: a strip of the module ramp from Tlo to Thi with its two end values and a caption */
+C.tempKey = function (g, x, y, w, Tlo, Thi, th, cap) {
+  const n = Math.max(2, Math.round(w));
+  for (let i = 0; i < n; i++) { g.fillStyle = C.ramp(Tlo + (Thi - Tlo) * i / (n - 1)); g.fillRect(x + i * w / n, y, w / n + 0.6, 8); }
+  C.text(g, C.comma(Tlo) + ' K', x, y + 22, { th, mono: true, color: C.NINK2 });
+  C.text(g, C.comma(Thi) + ' K', x + w, y + 22, { th, mono: true, color: C.NINK2, align: 'right' });
+  if (cap) C.text(g, cap, x + w + 12, y + 4, { th, color: C.NINK2 });
 };
 /* plume beyond the exit. p: {regime, Mj, Me, beta, turn} ; computed spacing 1.306 D sqrt(Mj^2-1) (Prandtl-Pack), shapes sketched */
 C.drawPlume = function (g, b, p) {
   const he = b.he, D = 2 * he; g.save(); g.beginPath(); g.rect(b.x, b.cy - b.maxH - 6, b.w + 6, 2 * b.maxH + 12); g.clip();
   if (p.regime === 'subsonic' || p.regime === 'shock-inside') {
     // gentle subsonic jet, slowly spreading and mixing
-    const gr = g.createLinearGradient(b.x, 0, b.x + b.w, 0); gr.addColorStop(0, C.mach(p.Me || 0.3, 0.85)); gr.addColorStop(1, C.mach(0.1, 0));
+    const gr = g.createLinearGradient(b.x, 0, b.x + b.w, 0); gr.addColorStop(0, C.ramp(b.T0 * TF.gas.T_T0(p.Me || 0.3, b.g), 0.85)); gr.addColorStop(1, C.ramp(b.T0, 0));
     g.fillStyle = gr; g.beginPath(); g.moveTo(b.x, b.cy - he); g.lineTo(b.x + b.w, b.cy - he * 1.5); g.lineTo(b.x + b.w, b.cy + he * 1.5); g.lineTo(b.x, b.cy + he); g.closePath(); g.fill();
   } else {
     const Mj = p.Mj || p.Me, cell = 1.306 * D * sq(Math.max(Mj * Mj - 1, 0.01)), jetH = p.regime === 'overexpanded' ? he * 0.86 : p.regime === 'underexpanded' ? he * 1.18 : he;
-    const gr = g.createLinearGradient(b.x, 0, b.x + b.w, 0); gr.addColorStop(0, C.mach(p.Me, 0.9)); gr.addColorStop(1, C.mach(Math.max(1, Mj * 0.7), 0.05));
+    const gr = g.createLinearGradient(b.x, 0, b.x + b.w, 0); gr.addColorStop(0, C.ramp(b.T0 * TF.gas.T_T0(p.Me, b.g), 0.9)); gr.addColorStop(1, C.ramp(b.T0 * TF.gas.T_T0(Mj, b.g), 0.05));
     g.fillStyle = gr; g.beginPath(); g.moveTo(b.x, b.cy - he);
     for (let x = 0; x <= b.w; x += 3) { const ph = (x / cell) * 2 * Math.PI, wob = p.regime === 'design' ? 0 : 0.10 * Math.sin(ph) * (p.regime === 'overexpanded' ? -1 : 1) * Math.exp(-x / (5 * cell));
       g.lineTo(b.x + x, b.cy - (jetH + (he - jetH) * Math.exp(-x / (0.4 * cell))) * (1 + wob) * (1 + 0.15 * x / b.w)); }

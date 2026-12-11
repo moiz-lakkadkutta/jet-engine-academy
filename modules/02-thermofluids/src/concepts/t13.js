@@ -35,7 +35,7 @@ function mountAudit(el, ctx) {
         if (kind === 'd') B.hatch(cx, bx, y + 4, Math.max(1, v / 45 * bw), 20, B.alpha(th.ink, 0.3));
         B.text(cx, th, `${B.f(v, 1)}%`, w, y + 14, { align: 'right', mono: true, color: th.ink, weight: kind === 'u' ? 600 : 500 });
       });
-      B.text(cx, th, 'Destroyed: inlet to turbines · Thrown away: exhaust', 0, h - 6, { color: th.ink3 });
+      B.text(cx, th, w < 460 ? 'Hatched: destroyed · plain: thrown away' : 'Destroyed: inlet to turbines · Thrown away: exhaust', 0, h - 6, { color: th.ink3 });
       cx.globalAlpha = 1; return;
     }
     const l = 46, r = w - 6, t = 26, b = h - 58, n = KEYS.length + 1, bw = (r - l) / n, Y = v => b - v / 100 * (b - t);
@@ -190,7 +190,7 @@ const ledgerRows = LEDGER.map(([t, v, u]) => '<tr' + (u ? ' class="t13-use"' : '
 
 const engine = html`
 <p>The audit of a modern high-bypass turbofan at cruise (Mach 0.8, 11 km; pressure ratio 40, turbine temperature 1,600 K, bypass ratio 10, fan pressure ratio 1.5; component efficiencies about 0.90; simple air-standard model).</p>
-<div class="tscroll"><table class="engine-facts t13-ledger"><thead><tr><th>Where the fuel's work potential went</th><th></th><th>Share</th></tr></thead><tbody>` + ledgerRows + html`</tbody></table></div>
+<div class="tscroll"><table class="t13-ledger"><thead><tr><th scope="col">Where the fuel's work potential went</th><th scope="col"><span class="sr">Bar</span></th><th scope="col">Share</th></tr></thead><tbody>` + ledgerRows + html`</tbody></table></div>
 <p>The model is deliberately simple and a little generous: it treats the gas as cold air throughout and ignores cooling air, leakage and bleed. Real engines of this class turn about 35% to 40% of the fuel's energy into thrust power at cruise. The ranking of the entries is right, and it is the ranking that guides design.</p>
 <ul class="t13-list">
 <li>Give this model perfect components (every efficiency 1, no pressure losses) and thrust power rises only from 39% to 43%, while the speed left in the jet nearly doubles to 26%. Perfect blades do not help much unless the fan grows to use what they save.</li>
@@ -200,7 +200,7 @@ const engine = html`
 const maths = html`
 <div class="step"><p class="before">The exergy of a flowing stream, per kilogram, relative to surroundings at \(T_0\), \(p_0\) and at rest.</p><div class="eq">\[ \psi = (h - h_0) - T_0\,(s - s_0) + \tfrac12 V^2 \]</div><p class="after">Enthalpy above ambient, minus the part that the second law says can never become work, plus kinetic energy (which is all work).</p></div>
 <div class="step"><p class="before">Heat is worth less than work, by Carnot's factor (<a data-go="t2">t2</a>).</p><div class="eq">\[ \psi_Q = Q\left(1 - \frac{T_0}{T}\right) \]</div><p class="after">A megajoule of heat at 1,500 K with surroundings at 300 K holds 0.8 MJ of exergy. At 400 K it holds only 0.25 MJ.</p></div>
-<div class="step"><p class="before">The exergy balance for any steady component.</p><div class="eq">\[ \sum \dot m\,\psi_\text{in} + \dot X_\text{fuel} = \sum \dot m\,\psi_\text{out} + \dot W + \dot X_\text{destroyed}, \qquad \dot X_\text{destroyed} = T_0\,\dot S_\text{gen} \ge 0 \]</div><p class="after">Unlike energy, exergy is not conserved. The destroyed term is the Gouy-Stodola theorem from <a data-go="t2">t2</a>.</p></div>
+<div class="step"><p class="before">The exergy balance for any steady component.</p><div class="eq">\[ \begin{gathered} \sum \dot m\,\psi_\text{in} + \dot X_\text{fuel} = \sum \dot m\,\psi_\text{out} + \dot W + \dot X_\text{destroyed} \\ \dot X_\text{destroyed} = T_0\,\dot S_\text{gen} \ge 0 \end{gathered} \]</div><p class="after">Unlike energy, exergy is not conserved. The destroyed term is the Gouy-Stodola theorem from <a data-go="t2">t2</a>.</p></div>
 <div class="step"><p class="before">For the combustor treated as heat added to air between \(T_{03}\) and \(T_{04}\), the fraction of the fuel's exergy destroyed by the heating itself is one minus the average Carnot factor.</p><div class="eq">\[ \frac{\dot X_\text{destroyed}}{\dot X_\text{fuel}} \approx \frac{T_0 \ln(T_{04}/T_{03})}{T_{04} - T_{03}} \]</div><p class="after">The only way to shrink it is to raise the temperatures at which the heat goes in.</p></div>
 <div class="step"><p class="before">What the jet throws away, per kilogram, when it leaves at \(V_j\) from an aircraft flying at \(V_0\).</p><div class="eq">\[ \tfrac12\,(V_j - V_0)^2 \]</div><p class="after">The air behind the aircraft is left moving. That is the propulsive loss, and it is why bypass ratio keeps rising.</p></div>
 <div class="step"><p class="before">For one blade row, loss is quoted as an entropy loss coefficient.</p><div class="eq">\[ \zeta = \frac{T_2\,\Delta s}{\tfrac12 V_2^2} \]</div><p class="after">Entropy made, scaled by the exit kinetic energy (for a compressor row the inlet value is used). Unlike a total-pressure loss coefficient, it means the same thing in a rotating row as in a stationary one.</p></div>
@@ -294,12 +294,12 @@ TF.registerConcept({
   ],
   widgets: {
     't13-audit': {
-      title: "Follow the fuel's work", lv: 4, height: { wide: 760, phone: 1240 },
+      title: "Follow the fuel's work", lv: 4,
       notice: ['The combustor bar barely moves whatever you do to component efficiencies.', 'Pressure ratio shrinks exhaust heat.', 'Bypass ratio shrinks leftover jet speed.', 'Turbine temperature on its own makes the jet faster and can lower the thrust share.'],
       mount: mountAudit
     },
     't13-meter': {
-      title: 'What does a loss cost?', lv: 4, height: { wide: 420, phone: 760 },
+      title: 'What does a loss cost?', lv: 4,
       notice: ['A 1% loss sounds small. On 1,200 kg/s it is about a megawatt of work potential, gone for good.', 'The same loss costs less on a cold day: the exchange rate is ambient temperature times entropy.'],
       mount: mountMeter
     }

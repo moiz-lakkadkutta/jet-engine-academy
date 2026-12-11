@@ -66,12 +66,12 @@ TF.registerConcept({
 <div data-widget="t8-nose"></div>`,
 
     maths: html`
-<div class="step"><p class="before">Speed of sound, and Mach number.</p><div class="eq">\[ a = \sqrt{\gamma R T}, \qquad M = \frac{V}{a} \]</div><p class="after">Sound is faster in hot gas (<a data-go="t3">t3</a>). The same 300 m/s is Mach 1.0 at altitude and Mach 0.36 in the turbine.</p></div>
+<div class="step"><p class="before">Speed of sound, and Mach number.</p><div class="eq">\[ \begin{gathered} a = \sqrt{\gamma R T} \\ M = \frac{V}{a} \end{gathered} \]</div><p class="after">Sound is faster in hot gas (<a data-go="t3">t3</a>). The same 300 m/s is Mach 1.0 at altitude and Mach 0.36 in the turbine.</p></div>
 <div class="step"><p class="before">Energy conservation with no heat or work (<a data-go="t1">t1</a>): \(c_p T_0 = c_p T + \tfrac12 V^2\). Divide by \(c_p T\).</p><div class="eq">\[ \frac{T_0}{T} = 1 + \frac{\gamma - 1}{2} M^2 \]</div><p class="after">For air, \(1 + 0.2 M^2\). True even with friction, as long as no heat or work crosses.</p></div>
-<div class="step"><p class="before">If also nothing is lost (isentropic, <a data-go="t2">t2</a>), pressure and density follow.</p><div class="eq">\[ \frac{p_0}{p} = \left(1 + \frac{\gamma - 1}{2} M^2\right)^{\gamma/(\gamma - 1)}, \qquad \frac{\rho_0}{\rho} = \left(1 + \frac{\gamma - 1}{2} M^2\right)^{1/(\gamma - 1)} \]</div><p class="after">Exponents 3.5 and 2.5 for air. This is the grown-up Bernoulli.</p></div>
+<div class="step"><p class="before">If also nothing is lost (isentropic, <a data-go="t2">t2</a>), pressure and density follow.</p><div class="eq">\[ \begin{gathered} \frac{p_0}{p} = \left(1 + \frac{\gamma - 1}{2} M^2\right)^{\gamma/(\gamma - 1)} \\ \frac{\rho_0}{\rho} = \left(1 + \frac{\gamma - 1}{2} M^2\right)^{1/(\gamma - 1)} \end{gathered} \]</div><p class="after">Exponents 3.5 and 2.5 for air. This is the grown-up Bernoulli.</p></div>
 <div class="step"><p class="before">Combine mass and momentum conservation for a duct whose area changes slowly.</p><div class="eq">\[ \frac{dA}{A} = \left(M^2 - 1\right)\frac{dV}{V} \]</div><p class="after">The whole intuition in one line. The bracket changes sign at Mach 1, so the same area change does opposite things on either side.</p></div>
 <div class="step"><p class="before">Integrate from the throat, where M = 1 and the area is \(A^*\).</p><div class="eq">\[ \frac{A}{A^*} = \frac{1}{M}\left[\frac{2}{\gamma + 1}\left(1 + \frac{\gamma - 1}{2} M^2\right)\right]^{\frac{\gamma + 1}{2(\gamma - 1)}} \]</div><p class="after">Each area ratio has two answers: one subsonic, one supersonic. Which one you get depends on the pressure downstream (<a data-go="t9">t9</a>).</p></div>
-<div class="step"><p class="before">The most a throat can pass.</p><div class="eq">\[ \dot m_\text{max} = \frac{A^* p_0}{\sqrt{T_0}}\,\sqrt{\frac{\gamma}{R}}\left(\frac{2}{\gamma + 1}\right)^{\frac{\gamma + 1}{2(\gamma - 1)}} = 0.0404\,\frac{A^* p_0}{\sqrt{T_0}}\ \text{(air, SI units)} \]</div><p class="after">Proportional to supply pressure, inversely to the square root of supply temperature, and that is all. It happens when \(p/p_0\) at the throat falls to \((2/(\gamma + 1))^{\gamma/(\gamma - 1)} = 0.528\).</p></div>
+<div class="step"><p class="before">The most a throat can pass.</p><div class="eq">\[ \begin{aligned} \dot m_\text{max} &= \frac{A^* p_0}{\sqrt{T_0}}\,\sqrt{\frac{\gamma}{R}}\left(\frac{2}{\gamma + 1}\right)^{\frac{\gamma + 1}{2(\gamma - 1)}} \\ &= 0.0404\,\frac{A^* p_0}{\sqrt{T_0}} \quad \text{(air, SI)} \end{aligned} \]</div><p class="after">Proportional to supply pressure, inversely to the square root of supply temperature, and that is all. It happens when \(p/p_0\) at the throat falls to \((2/(\gamma + 1))^{\gamma/(\gamma - 1)} = 0.528\).</p></div>
 <div class="worked"><h3>What the engine meets at cruise</h3><p>Mach 0.8 at 11 km: 216.65 K, 22.63 kPa.</p><details><summary>Show the working</summary><p>\(T_0 = 216.65 \times (1 + 0.2 \times 0.64) = 216.65 \times 1.128\); \(p_0 = 22.63 \times 1.128^{3.5}\).</p><p class="answer">244.4 K and 34.5 kPa</p></details></div>
 <div class="worked"><h3>A Mach 2 nozzle</h3><p>Air, \(\gamma = 1.4\). How big is the exit, and what state does the gas leave in?</p><details><summary>Show the working</summary><p>\(A/A^* = \tfrac12\,[\tfrac{2}{2.4}(1.8)]^{3} = \tfrac12 \times 1.5^3\); \(T/T_0 = 1/1.8\); \(p/p_0 = 1.8^{-3.5}\).</p><p class="answer">Exit = 1.6875 x throat; T = 55.6% of T0; p = 12.8% of p0</p></details></div>
 <div class="worked" data-lv="4"><h3>The turbine gate</h3><p>120 kg/s at 3.9 MPa and 1,873 K with \(\gamma = 1.333\) (coefficient 0.0397).</p><details><summary>Show the working</summary><p>\(A^* = \dot m \sqrt{T_0}/(0.0397\,p_0) = 120 \times 43.3/(0.0397 \times 3.9\times10^6)\).</p><p class="answer">0.0335 m², about 335 cm²</p></details></div>`,
@@ -108,7 +108,7 @@ TF.registerConcept({
       prompt: 'You are at Mach 2 and want Mach 2.5. The duct must:',
       options: [
         { t: 'Narrow', common: true, why: 'That is the subsonic answer, from every garden hose you have pinched. Above Mach 1 it slows the flow.' },
-        { t: 'Widen', ok: true, why: 'Yes: A/A* rises from 1.69 to 2.64. Drag the dial past Mach 1 and watch the density bar overtake the speed bar.' },
+        { t: 'Widen', ok: true, why: 'A/A* rises from 1.69 to 2.64. Drag the dial past Mach 1 and watch the density bar overtake the speed bar.' },
         { t: 'Stay the same', why: 'Then nothing would change: in a duct with no friction or heat, only area changes the Mach number.' }
       ]
     }
@@ -116,7 +116,7 @@ TF.registerConcept({
   widgets: {
     /* ------------------------------------------------------------------ */
     't8-mach': {
-      title: 'The Mach dial', lv: 2, height: { wide: 640, phone: 980 },
+      title: 'The Mach dial', lv: 2,
       notice: [
         'Mass flow per unit area peaks at exactly Mach 1: the throat is the busiest place in any nozzle.',
         'The area curve is flat near Mach 1, so tiny area changes make big Mach changes there. That is why transonic flow is so touchy.',
@@ -159,10 +159,10 @@ TF.registerConcept({
         });
         cv.cv.setAttribute('aria-label', 'Mach dial plot. Use the arrow keys to change the Mach number.');
         // the hourglass: the same curve, drawn as a duct
-        const duct = C.canvas(S.ctl, { ctx, h: 196, label: 'A nozzle whose shape is the area curve, with your station marked', draw(gc, w, h, th) {
+        const duct = C.canvas(S.vis, { ctx, h: 196, label: 'A nozzle whose shape is the area curve, coloured by static temperature, with your station marked', draw(gc, w, h, th) {
           C.night(gc, 0, 0, w, h);
           const x0 = 0.12, x1 = Mmax;
-          const r = C.drawNozzle(gc, { x: 0, y: 0, w, h: 128 }, { area: x => AA(x), x0, x1, xt: 1, maxA: AA(x0), M: x => x, throatMark: true });
+          const r = C.drawNozzle(gc, { x: 0, y: 0, w, h: 128 }, { area: x => AA(x), x0, x1, xt: 1, maxA: AA(x0), M: x => x, throatMark: true, T0, g, machTags: [0.3, 1, 2, 2.9] });
           const px = r.X(Math.max(x0, M)), hh = r.H(Math.max(x0, M));
           gc.save(); gc.strokeStyle = '#ff4f00'; gc.lineWidth = 2.5; gc.beginPath(); gc.moveTo(px, r.cy - hh - 4); gc.lineTo(px, r.cy + hh + 4); gc.stroke(); gc.restore();
           C.text(gc, 'throat', r.X(1), 12, { th, align: 'center', color: C.NINK2 });
@@ -185,7 +185,7 @@ TF.registerConcept({
         function setM(v, fromSlider) { M = v; if (!fromSlider) sM.set(v, true); upd(); }
         function upd() {
           const T = T0 * gas.T_T0(M, g), p = p0 * gas.p_p0(M, g), rho = p * 1000 / (287.05 * T), V = M * gas.a(T, g), A = AA(M);
-          R.T.set(C.comma(T) + ' (' + C.comma(T - 273.15) + ' °C)'); R.p.set(p >= 100 ? C.comma(p) : p.toFixed(1)); R.rho.set(rho.toFixed(rho < 1 ? 3 : 2)); R.V.set(C.comma(V));
+          R.T.set(C.comma(T)); R.T.label('Static temperature (' + C.comma(T - 273.15) + ' °C)'); R.p.set(p >= 100 ? C.comma(p) : p.toFixed(1)); R.rho.set(rho.toFixed(rho < 1 ? 3 : 2)); R.V.set(C.comma(V));
           R.A.set(A.toFixed(3)); R.mf.set((100 / A).toFixed(1), Math.abs(M - 1) < 0.005 ? 'good' : null);
           verdict.textContent = M < 0.995 ? 'Below Mach 1 the speed bar wins: to go faster, squeeze.' : M > 1.005 ? 'Above Mach 1 the density bar wins: to go faster, widen.' : 'Mach 1: the bars tie. This can only happen at the throat.';
           cv.redraw(); duct.redraw();
@@ -196,7 +196,7 @@ TF.registerConcept({
     },
     /* ------------------------------------------------------------------ */
     't8-gate': {
-      title: 'The stadium gate', lv: 2, height: { wide: 760, phone: 1080 },
+      title: 'The stadium gate', lv: 2,
       notice: [
         'Below a back pressure of 0.528 the slider does nothing to the flow.',
         'Doubling the supply pressure doubles the flow; doubling the supply temperature cuts it to 71%.',
@@ -216,23 +216,23 @@ TF.registerConcept({
           const chX = 14 + 46 + nozW;
           gc.fillStyle = 'rgba(63,156,255,' + (0.05 + 0.22 * pb) + ')'; C.rrect(gc, chX, 14, w - chX - 14, h - 28, 10); gc.fill();
           gc.strokeStyle = C.STEEL; gc.lineWidth = 2; C.rrect(gc, chX, 14, w - chX - 14, h - 28, 10); gc.stroke();
-          C.drawNozzle(gc, { x: 0, y: 0, w: 14 + 46 + nozW + 14, h }, { area, x0: 0, x1: 1, maxA: 3.4, M: Mx, tank: true, throatMark: false });
+          C.drawNozzle(gc, { x: 0, y: 0, w: 14 + 46 + nozW + 14, h }, { area, x0: 0, x1: 1, maxA: 3.4, M: Mx, tank: true, throatMark: false, T0, machTags: [0.5, 0.99] });
           // jet into chamber
           const jx = chX, jw = (w - chX - 14) * (s.choked ? 0.9 : 0.5) * Math.min(1, 0.3 + s.Me);
-          const gr = gc.createLinearGradient(jx, 0, jx + jw, 0); gr.addColorStop(0, C.mach(s.Me, 0.8)); gr.addColorStop(1, C.mach(s.Me, 0));
+          const gr = gc.createLinearGradient(jx, 0, jx + jw, 0); const Tj = T0 * gas.T_T0(s.Me); gr.addColorStop(0, C.ramp(Tj, 0.8)); gr.addColorStop(1, C.ramp(Tj, 0));
           gc.fillStyle = gr; const he = (h / 2 - 18) * sq(1 / 3.4); gc.beginPath(); gc.moveTo(jx, h / 2 - he); gc.lineTo(jx + jw, h / 2 - he * 2.2); gc.lineTo(jx + jw, h / 2 + he * 2.2); gc.lineTo(jx, h / 2 + he); gc.fill();
           C.text(gc, 'tank ' + C.comma(p0) + ' kPa', 14, h - 14, { th, color: C.NINK, bg: 'rgba(15,17,21,0.75)' });
-          C.text(gc, 'chamber ' + C.comma(pb * p0) + ' kPa', w - 20, 34, { th, color: C.NINK2, align: 'right' });
+          C.text(gc, 'chamber ' + C.comma(pb * p0) + ' kPa', w - 20, w < 480 ? h - 14 : 34, { th, color: C.NINK2, align: 'right', bg: 'rgba(15,17,21,0.75)' });
           C.text(gc, 'exit Mach ' + s.Me.toFixed(2), chX - 8, 30, { th, mono: true, color: s.choked ? '#fff1d6' : C.NINK, align: 'right', weight: 600 });
         } });
         const plot = C.canvas(S.vis, { ctx, h: w => w < 420 ? 250 : 270, label: 'Mass flow against back pressure', draw(gc, w, h, th) {
-          const mm = mdMax(), m = C.chart(gc, { x: 0, y: 6, w, h: h - 6 }, { x: { min: 0, max: 1, rev: true, label: 'Back pressure / supply pressure  (lower to the right)', ticks: [1, 0.8, 0.6, 0.4, 0.2, 0] }, y: { min: 0, max: mm * 1.18, label: 'Mass flow, kg/s', fmt: v => v.toFixed(mm * 1.18 < 1 ? 2 : 1) } }, th);
+          const mm = mdMax(), m = C.chart(gc, { x: 0, y: 6, w, h: h - 6 }, { x: { min: 0, max: 1, rev: true, label: w < 560 ? 'Back pressure / supply pressure' : 'Back pressure / supply pressure  (lower to the right)', ticks: [1, 0.8, 0.6, 0.4, 0.2, 0] }, y: { min: 0, max: mm * 1.18, label: 'Mass flow, kg/s', fmt: v => v.toFixed(mm * 1.18 < 1 ? 2 : 1) } }, th);
           const reached = trace.some(p => p[0] < crit);
           if (reached) { gc.fillStyle = C.rgba(th.warn, 0.08); gc.fillRect(m.X(crit), m.T, m.X(0) - m.X(crit), m.B - m.T); C.text(gc, 'choked', (m.X(crit) + m.X(0)) / 2, m.T + 14, { th, align: 'center', color: th.warn, weight: 600 }); C.vline(gc, m, crit, { color: th.warn, width: 1 }); C.text(gc, '0.528', m.X(crit) + 4, m.B - 12, { th, mono: true, color: th.warn }); }
           if (ghost.length) C.series(gc, m, ghost, { color: th.ink3, width: 1.5, dash: [4, 4] });
           C.series(gc, m, trace, { color: '#ff4f00', width: 3 });
           const s = state(); C.handle(gc, m.X(pb), m.Y(s.md), th);
-          if (trace.length < 3) C.text(gc, 'Drag the back pressure and the curve draws itself', (m.L + m.R) / 2, (m.T + m.B) / 2, { th, align: 'center', color: th.ink3 });
+          if (trace.length < 3) C.text(gc, w < 420 ? 'Drag the back pressure' : 'Drag the back pressure and the curve draws itself', (m.L + m.R) / 2, m.B - 20, { th, align: 'center', color: th.ink2, bg: C.rgba(th.surface, 0.85) });
         } });
         const sPb = C.ui.slider(S.ctl, { label: 'Back pressure', min: 0, max: 1, step: 0.005, value: pb, fmt: v => v.toFixed(3) + ' p₀', marks: [{ v: crit, label: '0.528' }], onInput: v => { pb = v; record(); upd(); toStage(); } });
         const resetTrace = () => { if (trace.length > 3) ghost = trace; trace = []; record(); };
@@ -241,7 +241,7 @@ TF.registerConcept({
         C.ui.slider(S.ctl, { label: 'Throat area', min: 1, max: 20, step: 0.5, value: At, unit: 'cm²', fmt: v => v.toFixed(1) + ' cm²', onInput: v => { At = v; resetTrace(); upd(); } });
         C.ui.button(S.ctl, { label: 'Sweep it for me', kind: 'outline', onClick: sweep });
         const tag = C.ui.tag(S.ctl);
-        const R = C.readouts(S.ctl, [{ key: 'md', label: 'Mass flow', unit: 'kg/s', big: true }, { key: 'Me', label: 'Exit Mach', unit: '' }, { key: 'pe', label: 'Exit pressure', unit: 'kPa' }, { key: 'pb', label: 'Back pressure', unit: 'kPa' }, { key: 'cf', label: 'Corrected flow ṁ√T₀/p₀', unit: '' }]);
+        const R = C.readouts(S.ctl, [{ key: 'md', label: 'Mass flow', unit: 'kg/s', big: true }, { key: 'Me', label: 'Exit Mach', unit: '' }, { key: 'pe', label: 'Exit pressure', unit: 'kPa' }, { key: 'pb', label: 'Back pressure', unit: 'kPa' }, { key: 'cf', label: 'Corrected flow ṁ√T₀/p₀', unit: 'kg·√K/(s·kPa)' }]);
         function record() { const s = state(); trace = trace.filter(p => Math.abs(p[0] - pb) > 0.004); trace.push([pb, s.md]); trace.sort((a, b) => b[0] - a[0]); }
         function toStage() { try { const st = ctx.stage && ctx.stage.get && ctx.stage.get(); if (st && st.scene === 'duct' && st.params && st.params.shape === 'converging') ctx.stage.set({ pb: Math.max(0.05, pb) }); } catch (e) { /* stage optional */ } }
         function upd() {
@@ -261,7 +261,7 @@ TF.registerConcept({
     },
     /* ------------------------------------------------------------------ */
     't8-nose': {
-      title: 'The thermometer that reads high', lv: 2, height: { wide: 520, phone: 760 },
+      title: 'The thermometer that reads high', lv: 2,
       notice: ['Total temperature rises with the square of the Mach number: double the speed, four times the extra heat.', 'At Mach 3 the nose is hotter than a kitchen oven, in air at -57 °C.'],
       mount(el, ctx) {
         let M = 0.85, h = 10.7; const S = C.scaffold(el, 'stack');

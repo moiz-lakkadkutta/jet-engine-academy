@@ -6,6 +6,9 @@ Usage:
   python3 build.py --allow-missing  stub missing concept files (and shared files) so the page still builds
   python3 build.py --test           build, then run node tools/selftest.js
   python3 build.py --math=runtime   leave TeX in place for runtime KaTeX (last resort, see DESIGN.md 5.6)
+  python3 build.py --no-minify      skip esbuild minification (readable index.html for debugging)
+Minification: JS and CSS go through esbuild (tools/node_modules, `cd tools && npm ci`) after every check has run on the
+readable sources. If esbuild is missing the build warns and ships unminified.
 
 Standard library only. Node is used for syntax checks and maths pre-rendering.
 """
@@ -173,6 +176,19 @@ def check_prefix(sel, allowed):
     return any(re.match(r'^\.%s-' % re.escape(a), rest) for a in allowed)
 
 
+ESBUILD = os.path.join(HERE, 'tools', 'node_modules', '.bin', 'esbuild')
+def minify(code, loader, module=False):
+    """esbuild transform: whitespace, syntax and local identifiers. Top-level names of classic scripts are kept
+    (they are not renamed outside a bundle), template literal contents (the lesson HTML and MathML) are untouched."""
+    if not os.path.exists(ESBUILD):
+        return None
+    args = [ESBUILD, '--loader=' + loader, '--minify', '--charset=utf8', '--legal-comments=none', '--log-level=error']
+    if module:
+        args.append('--format=esm')
+    p = subprocess.run(args, input=code, capture_output=True, text=True, encoding='utf-8')
+    if p.returncode != 0:
+        raise SystemExit('esbuild failed (%s):\n%s' % (loader, p.stderr.strip()[:2000]))
+    return p.stdout
 def node_check(code, module=False):
     suffix = '.mjs' if module else '.js'
     with tempfile.NamedTemporaryFile('w', suffix=suffix, delete=False, encoding='utf-8') as f:
@@ -296,7 +312,19 @@ def main():
     report['checks'] = {'syntax': 'ok' if not any('node --check' in e for e in errors) else 'fail',
                         'registered': sorted(registered, key=lambda x: int(x[1:]))}
 
-    classic_js = '<script>\n' + ''.join(wrapped) + 'TF.boot();\n</script>'
+    classic_src = ''.join(wrapped) + 'TF.boot();\n'
+    report['minify'] = 'off'
+    if '--no-minify' not in args and not errors:
+        mc, mm, mcss = minify(classic_src, 'js'), minify(s3, 'js', module=True), minify(css, 'css')
+        if mc is None:
+            report.setdefault('warnings_pre', []).append('esbuild not installed (cd tools && npm ci): shipping unminified')
+        else:
+            ok, err = node_check(mc)
+            if not ok:
+                raise SystemExit('minified classic script fails node --check:\n' + err)
+            report['minify'] = {'js_in': len(classic_src.encode()), 'js_out': len(mc.encode()), 'module_in': len(s3.encode()), 'module_out': len(mm.encode()), 'css_in': len(css.encode()), 'css_out': len(mcss.encode())}
+            classic_src, s3, css = mc, mm, mcss
+    classic_js = '<script>\n' + classic_src + '</script>'
     module_js = '<script type="module">\n' + s3 + '\n</script>'
     out = shell
     for slot, val in (('<!--@STYLES-->', '<style>\n' + css + '\n</style>'), ('<!--@IMPORTMAP-->', IMPORTMAP),
@@ -311,9 +339,14 @@ def main():
     size = len(out.encode())
     report['sizes']['index.html'] = size
     report['total'] = size
-    report['warnings'] = []
-    if size > 700 * 1024:
-        report['warnings'].append('index.html is %d KB, over the 700 KB hard cap (DESIGN.md 9.5); see BUILD-NOTES.md' % (size // 1024))
+    import gzip
+    gz = len(gzip.compress(out.encode(), 9))
+    report['sizes']['index.html.gz'] = gz
+    report['warnings'] = report.pop('warnings_pre', [])
+    if gz > 320 * 1024:
+        report['warnings'].append('index.html is %d KB gzipped, over the 320 KB gzip budget (BUILD-NOTES.md)' % (gz // 1024))
+    if size > 900 * 1024:
+        report['warnings'].append('index.html is %d KB raw, over the 900 KB raw ceiling (BUILD-NOTES.md)' % (size // 1024))
     with open(os.path.join(HERE, 'build-report.json'), 'w', encoding='utf-8') as f:
         json.dump(report, f, indent=1)
     if errors:
@@ -325,7 +358,7 @@ def main():
         f.write(out)
     for w in report['warnings']:
         print('WARNING: ' + w)
-    print('built index.html: %d KB, %d maths, %d stubs%s' % (size // 1024, report['math']['expressions'], len(report['stubs']),
+    print('built index.html: %d KB (%d KB gzipped, minify %s), %d maths, %d stubs%s' % (size // 1024, gz // 1024, 'on' if isinstance(report['minify'], dict) else 'off', report['math']['expressions'], len(report['stubs']),
           (' (' + ', '.join(report['stubs']) + ')') if report['stubs'] else ''))
     if test:
         p = subprocess.run(['node', os.path.join(HERE, 'tools', 'selftest.js')])

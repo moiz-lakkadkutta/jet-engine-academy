@@ -106,7 +106,7 @@ function mountVenturi(el, ctx) {
     });
     // scale note
     const hw = (m.pIn - m.pT) / (1000 * 9.81);
-    const s = st.fluid === 'air' ? `waist column is ${hw < 1 ? B.f(hw * 1000, 0) + ' mm' : B.f(hw, 2) + ' m'} of water lower than the first` : `waist is ${B.f((m.pIn - m.pT) / 1000, 0)} kPa lower than the inlet`;
+    const nar = w < 460, s = st.fluid === 'air' ? (nar ? `waist: ${hw < 1 ? B.f(hw * 1000, 0) + ' mm' : B.f(hw, 2) + ' m'} of water lower` : `waist column is ${hw < 1 ? B.f(hw * 1000, 0) + ' mm' : B.f(hw, 2) + ' m'} of water lower than the first`) : `waist is ${B.f((m.pIn - m.pT) / 1000, 0)} kPa lower than the inlet`;
     B.text(c, th, s, w / 2, h - 14, { align: 'center', color: th.ink2 });
     if (gripH) gripH.place();
   }
@@ -407,12 +407,12 @@ TF.registerConcept({
   ],
   widgets: {
     't4-venturi': {
-      title: 'The squeeze', lv: 1, height: { wide: 760, phone: 980 },
+      title: 'The squeeze', lv: 1,
       notice: ['The black total-pressure line stays flat: static and dynamic just swap.', 'The lowest gauge is always at the waist.', 'The pressure comes back by the exit, nearly all of it.', 'Switch the fan on: total pressure steps up at the fan. Bernoulli only holds between energy inputs.'],
       mount: mountVenturi
     },
     't4-column': {
-      title: 'The weight of everything above you', lv: 1, height: { wide: 500, phone: 820 },
+      title: 'The weight of everything above you', lv: 1,
       notice: ['Under water the pressure climbs in a straight line: one atmosphere every 10 m.', 'In air it curves, because air is squashed by its own weight, so most of it sits near the ground.'],
       mount: mountColumn
     }

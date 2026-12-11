@@ -60,10 +60,10 @@ TF.registerConcept({
 </dl>`,
 
     maths: html`
-<div class="step"><p class="before">DNS must span from the largest eddy L to the Kolmogorov size \(\eta\) in each direction, and its time step must follow the smallest eddies.</p><div class="eq">\[ N_\text{points} \approx \left(\frac{L}{\eta}\right)^3 = Re_L^{9/4}, \qquad \text{work} \propto Re_L^{3} \]</div><p class="after">Ten times the Reynolds number: 178 times the points and about a thousand times the work.</p></div>
-<div class="step"><p class="before">LES solves for a filtered velocity. Filtering the momentum equation leaves a term for the effect of the eddies smaller than the filter.</p><div class="eq">\[ \tilde u_i = \int G(\mathbf{x} - \mathbf{x}'; \Delta)\,u_i(\mathbf{x}')\,d\mathbf{x}', \qquad \tau_{ij}^\text{sgs} = \widetilde{u_i u_j} - \tilde u_i \tilde u_j \]</div><p class="after">The same closure problem as RANS, but for a much smaller, more universal part of the motion.</p></div>
-<div class="step"><p class="before">The oldest subgrid model (Smagorinsky, 1963, invented for weather prediction) is an eddy viscosity built from the filter width and the resolved strain rate.</p><div class="eq">\[ \nu_\text{sgs} = (C_s \Delta)^2\,|\tilde S|, \qquad C_s \approx 0.1 \text{ to } 0.2 \]</div><p class="after">Its job is to drain energy from the smallest resolved eddies at the right rate. The dynamic procedure (Germano, 1991) computes \(C_s\) from the resolved field itself; the WALE model fixes its behaviour near walls.</p></div>
-<div class="step"><p class="before">Mesh spacing rules, in wall units (<a data-go="t7">t7</a>): streamwise, spanwise, and first point off the wall.</p><div class="eq">\[ \text{DNS: } \Delta x^+ \approx 10,\ \Delta z^+ \approx 5,\ y_1^+ < 1 \qquad \text{wall-resolved LES: } \Delta x^+ \approx 50\text{-}100,\ \Delta z^+ \approx 15\text{-}30,\ y_1^+ < 1 \]</div><p class="after">Wall-modelled LES instead uses about 20 to 50 cells across the boundary-layer thickness, whatever the Reynolds number. That independence is what makes it affordable.</p></div>
+<div class="step"><p class="before">DNS must span from the largest eddy L to the Kolmogorov size \(\eta\) in each direction, and its time step must follow the smallest eddies.</p><div class="eq">\[ \begin{gathered} N_\text{points} \approx \left(\frac{L}{\eta}\right)^3 = Re_L^{9/4} \\ \text{work} \propto Re_L^{3} \end{gathered} \]</div><p class="after">Ten times the Reynolds number: 178 times the points and about a thousand times the work.</p></div>
+<div class="step"><p class="before">LES solves for a filtered velocity. Filtering the momentum equation leaves a term for the effect of the eddies smaller than the filter.</p><div class="eq">\[ \begin{gathered} \tilde u_i = \int G(\mathbf{x} - \mathbf{x}'; \Delta)\,u_i(\mathbf{x}')\,d\mathbf{x}' \\ \tau_{ij}^\text{sgs} = \widetilde{u_i u_j} - \tilde u_i \tilde u_j \end{gathered} \]</div><p class="after">The same closure problem as RANS, but for a much smaller, more universal part of the motion.</p></div>
+<div class="step"><p class="before">The oldest subgrid model (Smagorinsky, 1963, invented for weather prediction) is an eddy viscosity built from the filter width and the resolved strain rate.</p><div class="eq">\[ \begin{gathered} \nu_\text{sgs} = (C_s \Delta)^2\,|\tilde S| \\ C_s \approx 0.1 \text{ to } 0.2 \end{gathered} \]</div><p class="after">Its job is to drain energy from the smallest resolved eddies at the right rate. The dynamic procedure (Germano, 1991) computes \(C_s\) from the resolved field itself; the WALE model fixes its behaviour near walls.</p></div>
+<div class="step"><p class="before">Mesh spacing rules, in wall units (<a data-go="t7">t7</a>): streamwise, spanwise, and first point off the wall. "LES" here is wall-resolved LES.</p><div class="eq">\[ \begin{gathered} \text{DNS: } \Delta x^+ \approx 10,\ \ \Delta z^+ \approx 5 \\ \text{LES: } \Delta x^+ \approx 50\text{--}100,\ \ \Delta z^+ \approx 15\text{--}30 \\ \text{both: } y_1^+ < 1 \end{gathered} \]</div><p class="after">Wall-modelled LES instead uses about 20 to 50 cells across the boundary-layer thickness, whatever the Reynolds number. That independence is what makes it affordable.</p></div>
 <div class="step"><p class="before">A quality check (Pope): an LES should resolve most of the turbulent kinetic energy.</p><div class="eq">\[ \frac{k_\text{resolved}}{k_\text{resolved} + k_\text{sgs}} \ge 0.8 \]</div><p class="after">Below that, the model is doing the work, and you have an expensive RANS.</p></div>
 <div class="worked"><h3>Ten times the Reynolds number</h3><p>How many more grid points, for each method?</p><details><summary>Show the working</summary><p>\(10^{9/4} = 178\) for free turbulence; \(10^{37/14} = 439\) for a boundary layer; \(10^{13/7} = 72\) for wall-resolved LES; 10 for wall-modelled LES.</p><p class="answer">178, 439, 72 and 10</p></details></div>
 <div class="worked"><h3>One fan blade</h3><p>Cruise: chord 0.3 m, span 0.7 m, 350 m/s, \(\nu = 3.9\times10^{-5}\) m²/s, \(c_f \approx 0.003\).</p><details><summary>Show the working</summary><p>\(u_\tau = 350\sqrt{0.0015} = 13.6\) m/s; one wall unit is \(\nu/u_\tau = 2.9\) micrometres. Wall-resolved LES at \(\Delta x^+ = 60\), \(\Delta z^+ = 20\): cells 0.17 mm by 0.058 mm on the surface, so \((0.3/0.00017) \times (0.7/0.000058) = 21\) million surface cells per side; two sides; about 100 layers through the boundary layer.</p><p class="answer">About 4 billion cells, for one blade</p></details></div>`,
@@ -121,7 +121,7 @@ TF.registerConcept({
   },
   widgets: {
     't14-res': {
-      title: 'Three cameras on one flow', lv: 4, height: { wide: 900, phone: 1250 },
+      title: 'Three cameras on one flow', lv: 4,
       caption: 'The pictures are synthetic turbulence with the correct spectrum, not a simulation. The cost and energy numbers are computed from the spectrum. Near walls the saving is much smaller: see the next widget.',
       notice: [
         'All three share the same mean, and the RANS line passes through the middle of the other two traces.',
@@ -181,15 +181,16 @@ TF.registerConcept({
         const R = C.readouts(S.ctl, [{ key: 'eR', label: 'RANS energy captured', unit: '%' }, { key: 'eL', label: 'LES energy captured', unit: '%', big: true }, { key: 'eD', label: 'DNS energy captured', unit: '%' }, { key: 'pL', label: 'LES grid points, of DNS', unit: '' }, { key: 'wL', label: 'LES work, of DNS', unit: '' }]);
         function draw() { panes.redraw(); tr.redraw(); }
         function upd() { const sp = C.spectrum(Re), kc = kcOf(), f = sp.frac(kc), rel = Math.min(1, kc * sp.eta);
-          R.eR.set('0'); R.eL.set((100 * f).toFixed(1), f >= 0.8 ? 'good' : 'warn'); R.eD.set('100'); R.pL.set(rel >= 1 ? '1 (as fine as DNS)' : C.sci(Math.pow(rel, 3), 1)); R.wL.set(rel >= 1 ? '1' : C.sci(Math.pow(rel, 4), 1));
-          tag.set(f >= 0.8 ? 'Good LES: it resolves at least 80% of the energy' : 'Under-resolved: the model is doing the work', f >= 0.8 ? 'good' : 'warn'); draw(); spec.redraw(); }
+          const ok = Math.round(1000 * f) >= 800; // inclusive: a displayed 80.0% is Pope's criterion met
+          R.eR.set('0'); R.eL.set((100 * f).toFixed(1), ok ? 'good' : 'warn'); R.eD.set('100'); R.pL.set(rel >= 1 ? '1 (as fine as DNS)' : C.sci(Math.pow(rel, 3), 1)); R.wL.set(rel >= 1 ? '1' : C.sci(Math.pow(rel, 4), 1));
+          tag.set(ok ? 'Good LES: it resolves at least 80% of the energy' : 'Under-resolved: the model is doing the work', ok ? 'good' : 'warn'); draw(); spec.redraw(); }
         stop = ctx.anim(dt => { t += dt; if (t - last > 0.08) { last = t; draw(); } });
         upd();
         return { unmount() { if (stop) stop(); undrag(); panes.destroy(); tr.destroy(); spec.destroy(); } };
       }
     },
     't14-cost': {
-      title: 'What can we afford?', lv: 4, height: { wide: 640, phone: 920 },
+      title: 'What can we afford?', lv: 4,
       caption: 'Order of magnitude. Flat-plate estimates of Choi and Moin (2012), spanwise extent equal to length, transition at Re = 5 × 10<sup>5</sup>; dashed below 6 × 10<sup>5</sup>, where the estimates do not apply. RANS is typical practice, not a formula.',
       notice: [
         'The low-pressure turbine sits where DNS just fits on the largest machines of the last decade, which is why it came first.',

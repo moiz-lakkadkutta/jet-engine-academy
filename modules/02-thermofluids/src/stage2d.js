@@ -38,7 +38,7 @@ S.init = function (opts) {
   S.on('change', () => wake());
   S.on('probe', () => wake());
   S.on('field', () => { if (view.rm) S.reseed(); updateAriaSoon(); });
-  TF.onTheme(() => wake());
+  TF.onTheme(() => { palCache = null; paintBackdropSoon(); if (view.gl && view.gl.onTheme) view.gl.onTheme(); wake(); });
   TF.loop.add(frame);
   // if three.js never arrives, stay flat
   if (view.glWanted) setTimeout(() => { if (!view.gl) { view.glWanted = false; S.glWanted = false; S.flatNote = true; S.emit('mode', 'flat'); } }, 6100);
@@ -101,6 +101,7 @@ function layout() {
   stageEl.style.setProperty('--sx', ((view.rect.x + view.rect.w / 2) / w * 100).toFixed(1) + '%');
   stageEl.style.setProperty('--sy', ((view.rect.y + view.rect.h / 2) / h * 100).toFixed(1) + '%');
   fit2D();
+  paintBackdropSoon();
   if (view.gl && view.gl.resize) view.gl.resize(w, h, view.rect);
   setCount();
   syncOverlay(true); wake();
@@ -178,7 +179,7 @@ function drawFloor(f) {
   const base = id => id === 'engine' ? -2.75 : id === 'wedge' ? -1.6 : -1.75;
   const yb = base(sim.sceneId), y = Y(yb);
   const g = ctx.createLinearGradient(X(-9), 0, X(9), 0);
-  g.addColorStop(0, 'rgba(244,241,234,0)'); g.addColorStop(0.5, 'rgba(244,241,234,.13)'); g.addColorStop(1, 'rgba(244,241,234,0)');
+  g.addColorStop(0, inkA(0)); g.addColorStop(0.5, inkA(.13)); g.addColorStop(1, inkA(0));
   ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(-9), y + 0.5); ctx.lineTo(X(9), y + 0.5); ctx.stroke();
   if (sim.sceneId === 'duct' || sim.sceneId === 'piston' || sim.sceneId === 'plate') {
     [-3.5, 3.5].forEach(sx => {
@@ -203,30 +204,92 @@ function metalStrip(sign, x0, x1, thick) {
   g.addColorStop(0, '#b4bac2'); g.addColorStop(0.5, '#8f969e'); g.addColorStop(1, '#5d636b');
   ctx.fillStyle = g; ctx.fill();
   // lighter top edge (gas side)
-  ctx.strokeStyle = 'rgba(244,241,234,.55)'; ctx.lineWidth = 1; wallPath(sign, x0, x1, n); ctx.stroke();
+  ctx.strokeStyle = inkA(.55); ctx.lineWidth = 1; wallPath(sign, x0, x1, n); ctx.stroke();
 }
 function streaks(scale, fam) {
-  const n = sim.n, lw = Math.max(1.2, Math.min(2.4, view.sc * 0.026)), rm = view.rm, lenK = rm ? 0.18 * 1.6 : 0.18;
-  ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineWidth = lw;
-  const baseA = rm ? 0.6 : 0.75;
+  const n = sim.n, lw = Math.max(1.2, Math.min(2.4, view.sc * 0.026)), rm = view.rm, pl = pal(), f = sim.field;
+  ctx.globalCompositeOperation = pl.blend; ctx.lineCap = 'round'; ctx.lineWidth = lw;
+  const baseA = (rm ? 0.6 : 0.75) * (sim.sceneId === 'cascade' && !f.row ? 0.55 : 1) * (pl.light ? 0.95 : 1);
+  const ref = streakRef();
   for (let i = 0; i < n; i++) {
     const sp = P.sp[i];
-    let len = clamp(sp * lenK, 0.04, 0.9);
+    let len = streakLen(sp, ref);
     if (fam === 'box') len = clamp(0.05 + sp * 0.05, 0.05, 0.22);
     const ux = sp > 1e-6 ? P.u[i] / sp : 1, vy = sp > 1e-6 ? P.v[i] / sp : 0;
     const x = P.x[i], y = P.y[i];
     let a = baseA * Math.min(1, P.age[i] / 0.2 + (rm ? 1 : 0));
     if (fam === 'duct' && x <= 5) { const h = S.wallAt(Math.max(-5, x)); const e = Math.abs(y) / h; if (e > 0.85) a *= (1 - e) / 0.15 * 0.7 + 0.3; }
-    if (fam === 'duct' && x > 5) a *= clamp(1 - (x - 5) / (sim.field.xEnd - 5), 0, 1);
+    if (fam === 'duct' && x > 5) a *= clamp(1 - (x - 5) / (f.xEnd - 5), 0, 1);
     if (x < -5.1 && fam === 'duct') a *= clamp(1 + (x + 5.1) * 5, 0, 1);
     if (a <= 0.02) continue;
-    TF.rampRGB(P.T[i], RGB);
+    pl.streakRGB(P.T[i], RGB);
     ctx.strokeStyle = 'rgba(' + RGB[0] + ',' + RGB[1] + ',' + RGB[2] + ',' + a.toFixed(3) + ')';
     ctx.beginPath(); ctx.moveTo(X(x - ux * len), Y(y - vy * len)); ctx.lineTo(X(x), Y(y)); ctx.stroke();
   }
   ctx.globalCompositeOperation = 'source-over';
   void scale;
 }
+/* streak length: in a duct it grows faster than the speed (speed^1.7 against the inlet), so "twice as fast" reads at a glance */
+function streakRef() {
+  const f = sim.field; if (!f) return 0;
+  if (sim.sceneId === 'duct' && f.flow && f.flow.uIn) return Math.max(0.05, Math.abs(f.flow.uIn) * f.timeScale * sim.speed);
+  return 0;
+}
+function streakLen(sp, ref) {
+  const k = view.rm ? 1.6 : 1;
+  if (ref > 0) return clamp(0.2 * k * Math.min(ref, 2.6) * Math.pow(sp / ref, 1.7), 0.04, 1.25);
+  return clamp(sp * 0.18 * k, 0.04, 0.9);
+}
+S.streakRef = streakRef; S.streakLen = streakLen;
+
+/* ------------------------------------------------------------------ the stand's palette: the night test cell by default; a
+   daylight cell when the page sets light --stage tokens (read from #stage, so the Layout's theme decides) */
+let palCache = null;
+function hexRGB(h) { h = (h || '').trim(); const m = /^#([0-9a-f]{3,8})$/i.exec(h); if (m) { let x = m[1]; if (x.length <= 4) x = x.split('').map(c => c + c).join(''); return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)]; } const r = /rgba?\(([^)]+)\)/.exec(h); if (r) return r[1].split(',').slice(0, 3).map(v => +v); return null; }
+function pal() {
+  if (palCache) return palCache;
+  const cs = stageEl ? getComputedStyle(stageEl) : null, v = k => cs ? (cs.getPropertyValue(k) || '').trim() : '';
+  const base = hexRGB(v('--stage-bg')) || hexRGB(v('--stage')) || [12, 15, 20], glow = hexRGB(v('--stage-glow')) || [38, 45, 56];
+  const mid = hexRGB(v('--stage-mid')) || glow.map((c, i) => Math.round(c * 0.4 + base[i] * 0.6 + (glow[i] > base[i] ? 3 : -3)));
+  const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const light = lum(base) > 0.5;
+  const ink = hexRGB(v('--stage-ink')) || (light ? [27, 31, 36] : [244, 241, 234]);
+  palCache = {
+    light, base, glow, mid, ink,
+    blend: light ? 'source-over' : 'lighter',
+    interior: light ? 'rgba(255,255,255,.42)' : 'rgba(12,15,20,.6)',
+    labelBg: light ? 'rgba(255,255,255,.9)' : 'rgba(12,15,20,.8)',
+    // on a pale stand the brightest ramp stops would vanish: darken them a little, keep the hue
+    streakRGB: light ? (T, out) => { TF.rampRGB(T, out); const l = lum(out); if (l > 0.55) { const k = 0.55 / l; out[0] *= k; out[1] *= k; out[2] *= k; out[0] |= 0; out[1] |= 0; out[2] |= 0; } return out; } : (T, out) => TF.rampRGB(T, out)
+  };
+  return palCache;
+}
+function inkA(a) { const c = pal().ink; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (+a).toFixed(3) + ')'; }
+S.pal = () => pal(); S.inkA = inkA;
+/* the backdrop: the same radial gradient as the page's #stage, painted once with dithering so it shows no bands */
+let bgCv = null;
+function paintBackdrop() {
+  if (!stageEl) return;
+  if (!bgCv) { bgCv = D.createElement('canvas'); bgCv.id = 'stBg'; bgCv.setAttribute('aria-hidden', 'true'); bgCv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none'; stageEl.insertBefore(bgCv, stageEl.firstChild); }
+  const pl = pal(), k = Math.min(1.5, view.dpr || 1), w = Math.max(1, Math.round(view.W * k)), h = Math.max(1, Math.round(view.H * k));
+  if (bgCv.width !== w || bgCv.height !== h) { bgCv.width = w; bgCv.height = h; }
+  const c2 = bgCv.getContext('2d'), img = c2.createImageData(w, h), d = img.data;
+  const r = view.rect, cx = (r.x + r.w / 2) / view.W, cy = (r.y + r.h / 2) / view.H, A = pl.glow, B = pl.mid, C = pl.base;
+  let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  for (let y = 0; y < h; y++) {
+    const py = (y / h - cy) / 0.62;
+    for (let x = 0; x < w; x++) {
+      const px = (x / w - cx) / 0.7, t = Math.sqrt(px * px + py * py);
+      const u = t < 0.46 ? t / 0.46 : clamp((t - 0.46) / 0.32, 0, 1), P0 = t < 0.46 ? A : B, P1 = t < 0.46 ? B : C;
+      const n = rnd() + rnd() - 1, o = (y * w + x) * 4;
+      d[o] = P0[0] + (P1[0] - P0[0]) * u + n; d[o + 1] = P0[1] + (P1[1] - P0[1]) * u + n; d[o + 2] = P0[2] + (P1[2] - P0[2]) * u + n; d[o + 3] = 255;
+    }
+  }
+  c2.putImageData(img, 0, 0);
+}
+S.paintBackdrop = paintBackdrop;
+let bgT = 0;
+function paintBackdropSoon() { clearTimeout(bgT); bgT = setTimeout(paintBackdrop, 60); }
 function shockLine(x0, y0, x1, y1, strength, alpha) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
@@ -244,7 +307,7 @@ function drawDuct(f) {
   // plume region
   if (f.plumeInfo) drawPlume(f);
   // interior
-  ctx.fillStyle = 'rgba(12,15,20,.6)';
+  ctx.fillStyle = pal().interior;
   ctx.beginPath(); for (let i = 0; i <= 96; i++) { const x = -5 + 10 * i / 96; const y = S.wallAt(x); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); }
   for (let i = 96; i >= 0; i--) { const x = -5 + 10 * i / 96; ctx.lineTo(X(x), Y(-S.wallAt(x))); } ctx.closePath(); ctx.fill();
   // glass sheen
@@ -290,32 +353,175 @@ function drawDuct(f) {
   drawGrips(f);
   void fl;
 }
+/* the jet outside the exit: a tinted body whose edge swells or necks once per cell, the diamond pattern inside it */
 function drawPlume(f) {
-  const pg = f.plumeInfo, He = pg.He, n = 60;
-  // jet core tint
-  const x0 = 5, x1 = f.xEnd;
+  const pg = f.plumeInfo, n = 80, x0 = 5, x1 = f.xEnd, pl = pal();
+  const Tj = sim.field.sample(5.4, 0).T; TF.rampRGB(Tj, RGB);
+  const col = RGB.join(',');
   ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); const h = pg.jetH ? pg.jetH(x) : He; i ? ctx.lineTo(X(x), Y(h)) : ctx.moveTo(X(x), Y(h)); }
-  for (let i = n; i >= 0; i--) { const x = lerp(x0, x1, i / n); const h = pg.jetH ? pg.jetH(x) : He; ctx.lineTo(X(x), Y(-h)); }
-  ctx.closePath();
-  const g = ctx.createLinearGradient(X(x0), 0, X(x1), 0); g.addColorStop(0, 'rgba(255,154,60,.08)'); g.addColorStop(1, 'rgba(255,154,60,0)');
-  ctx.fillStyle = g; ctx.fill();
+  // body: wide soft pass, then the core
+  for (const [grow, a] of [[0.18, 0.05], [0, 0.13]]) {
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), h = pg.jetH(x) + grow * (x - 5) / 4; i ? ctx.lineTo(X(x), Y(h)) : ctx.moveTo(X(x), Y(h)); }
+    for (let i = n; i >= 0; i--) { const x = lerp(x0, x1, i / n), h = pg.jetH(x) + grow * (x - 5) / 4; ctx.lineTo(X(x), Y(-h)); }
+    ctx.closePath();
+    const g = ctx.createLinearGradient(X(x0), 0, X(x1), 0); g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(0.55, 'rgba(' + col + ',' + (a * 0.55).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
+    ctx.fillStyle = g; ctx.fill();
+  }
+  // the jet edge (the shear layer)
+  for (const sg of [1, -1]) {
+    ctx.beginPath(); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); i ? ctx.lineTo(X(x), Y(sg * pg.jetH(x))) : ctx.moveTo(X(x), Y(sg * pg.jetH(x))); }
+    const g = ctx.createLinearGradient(X(x0), 0, X(x1), 0); g.addColorStop(0, inkA(0.42)); g.addColorStop(1, inkA(0));
+    ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.globalCompositeOperation = pl.blend;
+  (pg.glows || []).forEach(gl => {
+    const rx = gl.rx * view.sc, ry = gl.ry * view.sc; if (rx < 1 || ry < 1) return;
+    ctx.save(); ctx.translate(X(gl.x), Y(gl.y)); ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, 'rgba(255,241,214,' + (0.62 * gl.a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,241,214,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 2 * PI); ctx.fill(); ctx.restore();
+  });
+  (pg.diamonds || []).forEach(d => {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,241,214,' + (0.06 * d.a).toFixed(3) + ')'; ctx.lineWidth = Math.max(3, view.sc * 0.045);
+    ctx.beginPath(); ctx.moveTo(X(d.x0), Y(d.y0)); ctx.lineTo(X(d.x1), Y(d.y1)); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,241,214,' + (0.48 * d.a).toFixed(3) + ')'; ctx.lineWidth = Math.max(1, view.sc * 0.011);
+    ctx.beginPath(); ctx.moveTo(X(d.x0), Y(d.y0)); ctx.lineTo(X(d.x1), Y(d.y1)); ctx.stroke();
+  });
   ctx.restore();
-  if (pg.kind === 'overexpanded' || pg.kind === 'underexpanded' || pg.kind === 'design') {
-    const L = Math.max(0.25, pg.cellLen || 1);
-    const angle = pg.kind === 'overexpanded' && pg.beta ? pg.beta : Math.asin(1 / Math.max(1.01, pg.Mj));
-    // shock diamonds fading over 5 cells
-    for (let c = 0; c < 5; c++) {
-      const xa = 5 + c * L, a = Math.max(0.12, 1 - c / 5) * (pg.kind === 'design' ? 0.3 : 0.9);
-      const h = pg.jetH ? pg.jetH(xa) : He;
-      const reach = Math.min(L * 0.5, h / Math.tan(angle));
-      shockLine(xa, h, xa + reach, 0, 0.3, a); shockLine(xa, -h, xa + reach, 0, 0.3, a);
-      shockLine(xa + reach, 0, xa + L, pg.jetH ? pg.jetH(xa + L) : h, 0.2, a * 0.7); shockLine(xa + reach, 0, xa + L, -(pg.jetH ? pg.jetH(xa + L) : h), 0.2, a * 0.7);
-      if (xa + L > f.xEnd) break;
-    }
+}
+function drawPlumeEdge(f) {
+  const pg = f.plumeInfo, n = 80, x0 = 5, x1 = f.xEnd;
+  for (const sg of [1, -1]) {
+    ctx.beginPath(); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); i ? ctx.lineTo(X(x), Y(sg * pg.jetH(x))) : ctx.moveTo(X(x), Y(sg * pg.jetH(x))); }
+    const g = ctx.createLinearGradient(X(x0), 0, X(x1), 0); g.addColorStop(0, inkA(0.5)); g.addColorStop(1, inkA(0));
+    ctx.strokeStyle = g; ctx.lineWidth = Math.max(1.5, view.sc * 0.016); ctx.setLineDash([8, 6]); ctx.stroke(); ctx.setLineDash([]);
   }
 }
+/* three wall gauges: each needle swings from the inlet's reading (straight up) towards low or high pressure, and prints its value */
+function drawGauges(f) {
+  const xs = sim.cur.shape === 'converging' ? [-4.2, 1, 4.6] : sim.cur.shape === 'straight' ? [-4, 0, 4] : [-4.2, 0, 4.4];
+  const plist = xs.map(x => f.sample(x, 0).p), p0k = sim.cur.p0 || 101.325, pl = pal();
+  const ref = plist[0], span = Math.max(0.05 * ref, ...plist.map(p => Math.abs(p - ref)));
+  ctx.font = '600 14px ' + TF.theme().fontMono; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  xs.forEach((x, k) => {
+    const y = -S.wallAt(x) - 0.07, cx = X(x), r = Math.max(12, Math.min(22, view.sc * 0.24)), cy = Y(y) + r + 8;
+    ctx.strokeStyle = '#8f969e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, Y(y)); ctx.lineTo(cx, cy - r); ctx.stroke();
+    ctx.fillStyle = pl.light ? '#fbfaf7' : '#12161c'; ctx.strokeStyle = pl.light ? '#7c838b' : '#b4bac2'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * PI); ctx.fill(); ctx.stroke();
+    // low side blue, high side orange
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(63,156,255,.75)'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, PI * 0.75, PI * 1.5); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,122,61,.75)'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, PI * 1.5, PI * 2.25); ctx.stroke();
+    const v = clamp(0.5 + 0.5 * (plist[k] - ref) / span, 0, 1), a = PI * (0.75 + 1.5 * v);
+    ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r * 0.78, cy + Math.sin(a) * r * 0.78); ctx.stroke();
+    ctx.fillStyle = pl.light ? '#16181d' : '#f4f1ea'; ctx.beginPath(); ctx.arc(cx, cy, 2.4, 0, 2 * PI); ctx.fill();
+    const txt = TF.fmt(plist[k] * p0k, 3) + ' kPa';
+    const tw = ctx.measureText(txt).width + 10;
+    ctx.fillStyle = pl.light ? 'rgba(255,255,255,.85)' : 'rgba(12,15,20,.78)'; roundRect(cx - tw / 2, cy + r + 5, tw, 19, 6); ctx.fill();
+    ctx.fillStyle = pl.light ? '#16181d' : '#f4f1ea'; ctx.fillText(txt, cx, cy + r + 8);
+  });
+}
+function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+/* the boundary layer: a tinted slab with a crisp edge (the 3D view builds the slab itself and only paints the edge) */
+function drawLayerSlab(f, fillIt) {
+  const pts = []; for (let i = 0; i <= 96; i++) { const x = lerp(f.X0, f.X1, i / 96); pts.push([x, f.floor + f.deltaAt(x)]); }
+  if (fillIt) {
+    polyPath(pts.concat([[f.X1, f.floor], [f.X0, f.floor]]), true);
+    const g = ctx.createLinearGradient(0, Y(f.floor), 0, Y(f.floor + Math.max(0.1, f.deltaAt(f.X1)))); g.addColorStop(0, 'rgba(63,156,255,.26)'); g.addColorStop(1, 'rgba(63,156,255,.1)');
+    ctx.fillStyle = g; ctx.fill();
+  }
+  polyPath(pts); ctx.strokeStyle = 'rgba(143,208,255,.85)'; ctx.lineWidth = Math.max(1.5, view.sc * 0.018); ctx.stroke();
+  // separation: the edge lifts off and a pale bubble sits under it
+  if (f.bl.xSep !== null) { const xs = f.X0 + f.bl.xSep * f.sc; ctx.fillStyle = '#ff7a3d'; ctx.beginPath(); ctx.moveTo(X(xs), Y(f.floor) - 2); ctx.lineTo(X(xs) - 7, Y(f.floor) - 14); ctx.lineTo(X(xs) + 7, Y(f.floor) - 14); ctx.closePath(); ctx.fill(); }
+}
+/* velocity profiles at three stations: arrows from a vertical rake, their tips joined into the profile, area tinted */
+function drawCombs(f) {
+  const xs = [0.18, 0.52, 0.86].map(t => lerp(f.X0, f.X1, t)), pl = pal();
+  const k = 0.95 / Math.max(1e-6, f.U / 340.3);
+  xs.forEach(x => {
+    const d = Math.max(0.16, f.deltaAt(x) * 1.25), N = 9;
+    const tip = j => { const y = f.floor + d * j / N, s = f.sample(x, y); return [x + Math.max(0, s.u) * k, y]; };
+    // tinted area under the profile
+    ctx.beginPath(); ctx.moveTo(X(x), Y(f.floor)); for (let j = 0; j <= 24; j++) { const y = f.floor + d * j / 24, s = f.sample(x, y); ctx.lineTo(X(x + Math.max(-0.2, s.u) * k), Y(y)); } ctx.lineTo(X(x), Y(f.floor + d)); ctx.closePath();
+    ctx.fillStyle = 'rgba(255,122,61,.13)'; ctx.fill();
+    ctx.strokeStyle = inkA(0.6); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(x), Y(f.floor)); ctx.lineTo(X(x), Y(f.floor + d)); ctx.stroke();
+    ctx.strokeStyle = '#ff7a3d'; ctx.fillStyle = '#ff7a3d'; ctx.lineWidth = 1.6;
+    for (let j = 1; j <= N; j++) {
+      const [tx, ty] = tip(j); if (tx - x < 0.03) continue;
+      ctx.beginPath(); ctx.moveTo(X(x), Y(ty)); ctx.lineTo(X(tx), Y(ty)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X(tx) + 1, Y(ty)); ctx.lineTo(X(tx) - 5, Y(ty) - 3.5); ctx.lineTo(X(tx) - 5, Y(ty) + 3.5); ctx.closePath(); ctx.fill();
+    }
+    ctx.lineWidth = 2; ctx.beginPath(); for (let j = 0; j <= 24; j++) { const y = f.floor + d * j / 24, s = f.sample(x, y); const px = X(x + Math.max(-0.2, s.u) * k), py = Y(y); j ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+    void pl;
+  });
+}
+/* rolling vortices in the turbulent part: a few big ones near the edge that grow downstream as they ride along, and
+   (for DNS, or LES above the filter size) smaller ones nearer the wall */
+function drawEddies(f) {
+  const p = sim.cur, rs = p.resolve, pl = pal();
+  if (rs === 'rans') return;
+  const span = f.X1 - f.X0, t = sim.time;
+  const minFrac = rs === 'les' ? clamp(p.cut, 0.02, 1) : 0.08;
+  const tiers = [[1, 7], [0.45, 12], [0.2, 20], [0.09, 30]].filter(q => q[0] >= minFrac * 0.999);
+  ctx.save(); ctx.globalCompositeOperation = pl.blend; ctx.lineCap = 'round';
+  tiers.forEach(([frac, n], ti) => {
+    for (let i = 0; i < n; i++) {
+      const ph = (i + 0.37 * ti) / n, x = f.X0 + ((ph * span + t * 0.55 * (0.6 + 0.4 * frac) * Math.sqrt(f.U / 20)) % span);
+      if (f.stateAt(x) < 1) continue;
+      const d = f.deltaAt(x); if (d < 0.03) continue;
+      const r = Math.max(0.012, d * 0.36 * frac), yc = f.floor + clamp(d * (0.62 - 0.25 * (1 - frac)) + ((i * 0.618) % 1 - 0.5) * d * 0.3 * (1 - frac), r, d - r * 0.6);
+      const rot = -t * (1.6 + 0.9 / frac) + i;
+      const fade = Math.min(1, (x - f.X0) / 0.4, (f.X1 - x) / 0.4);
+      ctx.strokeStyle = 'rgba(143,208,255,' + ((0.3 + 0.45 * frac) * fade).toFixed(3) + ')'; ctx.lineWidth = Math.max(1, (0.8 + 1.6 * frac) * Math.min(1.5, view.sc / 60));
+      // a spiral: two turns tightening to the centre, rolling clockwise (flow left to right over a wall below)
+      ctx.beginPath();
+      for (let k = 0; k <= 36; k++) { const u = k / 36, a = rot - u * 4 * PI, rr = r * (1 - 0.82 * u); const px = X(x) + Math.cos(a) * rr * view.sc, py = Y(yc) + Math.sin(a) * rr * view.sc; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.stroke();
+    }
+  });
+  ctx.restore();
+}
+/* one wing: smoke lines with time markers, surface coloured by pressure, the lift arrow */
+function cpColour(cp) {
+  // suction (cp < 0) warms to orange, pressure (cp > 0) cools to blue; same convention as the pressure arrows
+  const s = clamp(-cp / 1.6, -1, 1);
+  const base = [150, 156, 164];
+  if (s >= 0) return [0, 1, 2].map(j => Math.round(lerp(base[j], [255, 122, 61][j], Math.pow(s, 0.7))));
+  return [0, 1, 2].map(j => Math.round(lerp(base[j], [63, 156, 255][j], Math.pow(-s, 0.7))));
+}
+S.cpColour = cpColour;
+function drawSmoke(f, layerOnly) {
+  const L = f.streamlines ? f.streamlines() : null; if (!L) return;
+  const pl = pal(), period = 1.1, now = sim.time * 0.5;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  L.forEach(pts => {
+    ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])));
+    ctx.strokeStyle = inkA(pl.light ? 0.35 : 0.28); ctx.lineWidth = Math.max(1.2, view.sc * 0.016); ctx.stroke();
+    if (layerOnly) return;
+    // markers released together upstream: equal time apart, so they spread where the air is fast
+    ctx.fillStyle = inkA(pl.light ? 0.85 : 0.9);
+    let j = 1;
+    for (let m = 0; m < 40; m++) {
+      const tt = ((now % period) + m * period) * 1; let found = false;
+      while (j < pts.length && pts[j][2] < tt) j++;
+      if (j >= pts.length) break;
+      const a = pts[j - 1], b = pts[j], u = (tt - a[2]) / ((b[2] - a[2]) || 1), x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u);
+      ctx.beginPath(); ctx.arc(X(x), Y(y), Math.max(1.6, view.sc * 0.022), 0, 2 * PI); ctx.fill(); found = true;
+      void found;
+    }
+  });
+  ctx.restore();
+}
+function drawLift(f) {
+  const L = f.lift; if (!L) return;
+  const x = X(L.x), y0 = Y(L.y), y1 = Y(L.y + L.len), w = Math.max(3, view.sc * 0.05);
+  ctx.save(); ctx.fillStyle = '#ff4f00'; ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1 + w * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, y1 - 2); ctx.lineTo(x - w * 2.2, y1 + w * 3); ctx.lineTo(x + w * 2.2, y1 + w * 3); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
 function drawMesh(f) {
   const n = Math.round(clamp(sim.cur.cells, 8, 200)), fl = f.flow;
   for (let i = 0; i < n; i++) {
@@ -324,26 +530,9 @@ function drawMesh(f) {
     TF.rampRGB(s.T, RGB);
     ctx.fillStyle = 'rgba(' + RGB.join(',') + ',.42)';
     ctx.beginPath(); ctx.moveTo(X(xa), Y(S.wallAt(xa))); ctx.lineTo(X(xb), Y(S.wallAt(xb))); ctx.lineTo(X(xb), Y(-S.wallAt(xb))); ctx.lineTo(X(xa), Y(-S.wallAt(xa))); ctx.closePath(); ctx.fill();
-    if (n <= 120) { ctx.strokeStyle = 'rgba(244,241,234,.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(xa), Y(S.wallAt(xa))); ctx.lineTo(X(xa), Y(-S.wallAt(xa))); ctx.stroke(); }
+    if (n <= 120) { ctx.strokeStyle = inkA(.22); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(xa), Y(S.wallAt(xa))); ctx.lineTo(X(xa), Y(-S.wallAt(xa))); ctx.stroke(); }
   }
   void fl;
-}
-function drawGauges(f) {
-  // three needle dials hanging under the floor of the duct, so the top wall stays free for the grip and labels
-  const xs = sim.cur.shape === 'converging' ? [-4.2, 1, 4.6] : sim.cur.shape === 'straight' ? [-4, 0, 4] : [-4.2, 0, 4.4];
-  const plist = xs.map(x => f.sample(x, 0).p);
-  const lo = f.flow.incomp ? Math.min.apply(null, plist) - 0.004 : 0, hi = f.flow.incomp ? Math.max(1, Math.max.apply(null, plist)) : 1;
-  xs.forEach((x, k) => {
-    const y = -S.wallAt(x) - 0.07, cx = X(x), r = Math.max(12, Math.min(24, view.sc * 0.26)), cy = Y(y) + r + 8;
-    ctx.strokeStyle = '#8f969e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, Y(y)); ctx.lineTo(cx, cy - r); ctx.stroke();
-    ctx.fillStyle = '#12161c'; ctx.strokeStyle = '#b4bac2'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * PI); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = 'rgba(244,241,234,.45)'; ctx.lineWidth = 1;
-    for (let t = 0; t <= 8; t++) { const a = PI * (0.75 + 1.5 * t / 8); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r * 0.76, cy + Math.sin(a) * r * 0.76); ctx.lineTo(cx + Math.cos(a) * r * 0.92, cy + Math.sin(a) * r * 0.92); ctx.stroke(); }
-    const v = clamp((plist[k] - lo) / (hi - lo), 0, 1), a = PI * (0.75 + 1.5 * v);
-    ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r * 0.8, cy + Math.sin(a) * r * 0.8); ctx.stroke();
-    ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.arc(cx, cy, 2.2, 0, 2 * PI); ctx.fill();
-  });
 }
 function drawCV(f) {
   const p = sim.cur, x0 = p.cvX0, x1 = p.cvX1, pad = 0.16;
@@ -366,9 +555,9 @@ function drawStations(f) {
   const xs = [-4.5, -2, 0, 2.5, 4.8];
   xs.forEach((x, i) => {
     const h = S.wallAt(x);
-    ctx.strokeStyle = 'rgba(244,241,234,.5)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = inkA(.5); ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
     ctx.beginPath(); ctx.moveTo(X(x), Y(h + 0.1)); ctx.lineTo(X(x), Y(-h - 0.1)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.font = '500 14px ' + TF.theme().fontMono; ctx.fillStyle = 'rgba(244,241,234,.75)'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.font = '500 14px ' + TF.theme().fontMono; ctx.fillStyle = inkA(.75); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillText(String(i + 1), X(x), Y(-h - 0.14));
   });
 }
@@ -377,7 +566,7 @@ function drawStations(f) {
 function drawPiston(f) {
   const p = sim.cur, xp = f.xMax, top = 1, bot = -1, th = 0.08;
   // interior
-  ctx.fillStyle = 'rgba(12,15,20,.6)'; ctx.fillRect(X(-4), Y(top), X(xp) - X(-4), Y(bot) - Y(top));
+  ctx.fillStyle = pal().interior; ctx.fillRect(X(-4), Y(top), X(xp) - X(-4), Y(bot) - Y(top));
   // lagging
   if (p.insulated) {
     ctx.fillStyle = 'rgba(185,168,140,.16)';
@@ -411,7 +600,7 @@ function drawPiston(f) {
     const y = sg * top;
     const g = ctx.createLinearGradient(0, Y(y), 0, Y(y + sg * th)); g.addColorStop(0, '#b4bac2'); g.addColorStop(1, '#5d636b');
     ctx.fillStyle = g; ctx.fillRect(X(-4.1), Math.min(Y(y), Y(y + sg * th)), X(4.1) - X(-4.1), th * view.sc);
-    ctx.strokeStyle = 'rgba(244,241,234,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(-4.1), Y(y)); ctx.lineTo(X(4.1), Y(y)); ctx.stroke();
+    ctx.strokeStyle = inkA(.55); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(-4.1), Y(y)); ctx.lineTo(X(4.1), Y(y)); ctx.stroke();
   }
   // end cap
   ctx.fillStyle = '#8f969e'; ctx.fillRect(X(-4.12), Y(top + th), 0.12 * view.sc, (2 * top + 2 * th) * view.sc);
@@ -432,72 +621,33 @@ function drawPiston(f) {
 
 /* ---------- plate */
 function drawPlate(f) {
-  const p = sim.cur, floor = f.floor;
+  const p = sim.cur, floor = f.floor, pl = pal();
   // interior between floor and roof
-  ctx.fillStyle = 'rgba(12,15,20,.55)';
+  ctx.fillStyle = pl.interior;
   ctx.beginPath(); ctx.moveTo(X(-5), Y(floor)); for (let i = 0; i <= 40; i++) { const x = -5 + 10 * i / 40; ctx.lineTo(X(x), Y(f.wallTop(x))); } ctx.lineTo(X(5), Y(floor)); ctx.closePath(); ctx.fill();
-  // boundary layer edge band
-  ctx.beginPath();
-  for (let i = 0; i <= 96; i++) { const x = lerp(f.X0, f.X1, i / 96); const y = floor + f.deltaAt(x); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); }
-  ctx.lineTo(X(f.X1), Y(floor)); ctx.lineTo(X(f.X0), Y(floor)); ctx.closePath();
-  ctx.fillStyle = 'rgba(63,156,255,.07)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(244,241,234,.35)'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1;
-  ctx.beginPath(); for (let i = 0; i <= 96; i++) { const x = lerp(f.X0, f.X1, i / 96); const y = floor + f.deltaAt(x); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); } ctx.stroke(); ctx.setLineDash([]);
   if (p.overlay === 'mesh' || p.overlay === 'yplus') drawPlateMesh(f);
+  drawLayerSlab(f, true);
   streaks(1, 'plate');
   if (p.overlay === 'eddies') drawEddies(f);
   if (p.overlay === 'profiles') drawCombs(f);
-  // separation marker
-  if (f.bl.xSep !== null) { const xs = f.X0 + f.bl.xSep * f.sc; ctx.fillStyle = '#ff7a3d'; ctx.beginPath(); ctx.moveTo(X(xs), Y(floor) - 2); ctx.lineTo(X(xs) - 6, Y(floor) - 12); ctx.lineTo(X(xs) + 6, Y(floor) - 12); ctx.closePath(); ctx.fill(); }
   // plate (floor) and roof
   const g = ctx.createLinearGradient(0, Y(floor), 0, Y(floor - 0.1)); g.addColorStop(0, '#b4bac2'); g.addColorStop(1, '#5d636b');
   ctx.fillStyle = g; ctx.fillRect(X(-5), Y(floor), X(5) - X(-5), 0.1 * view.sc);
   ctx.fillStyle = '#c9ced4'; ctx.beginPath(); ctx.moveTo(X(f.X0 - 0.2), Y(floor)); ctx.lineTo(X(f.X0), Y(floor + 0.025)); ctx.lineTo(X(f.X1), Y(floor + 0.025)); ctx.lineTo(X(f.X1), Y(floor)); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(244,241,234,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(f.X0), Y(floor + 0.025)); ctx.lineTo(X(f.X1), Y(floor + 0.025)); ctx.stroke();
+  ctx.strokeStyle = inkA(0.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(f.X0), Y(floor + 0.025)); ctx.lineTo(X(f.X1), Y(floor + 0.025)); ctx.stroke();
   ctx.beginPath(); for (let i = 0; i <= 40; i++) { const x = -5 + 10 * i / 40; i ? ctx.lineTo(X(x), Y(f.wallTop(x))) : ctx.moveTo(X(x), Y(f.wallTop(x))); }
   ctx.strokeStyle = '#8f969e'; ctx.lineWidth = Math.max(3, 0.06 * view.sc); ctx.stroke();
   drawGrips(f);
-  stageTag('layer height ×' + Math.round(f.ys) + (f.bl.state.indexOf(1) >= 0 && f.bl.xSep !== null && f.bl.state[f.bl.state.length - 1] === 2 ? ' · turbulent separation: simple estimate' : ''));
 }
 function drawCpNormals(f) {
   const ol = f.outline;
-  for (let i = 0; i < ol.length; i += 3) {
+  for (let i = 0; i < ol.length; i += 4) {
     const a = ol[i], b = ol[(i + 1) % ol.length], cp = a[2];
     let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const m = Math.hypot(nx, ny) || 1; nx /= m; ny /= m;
-    const L = clamp(-cp, -1.2, 3) * 0.28;
-    if (Math.abs(L) < 0.01) continue;
-    ctx.strokeStyle = L > 0 ? 'rgba(255,122,61,.9)' : 'rgba(63,156,255,.9)'; ctx.lineWidth = Math.max(1.5, view.sc * 0.02);
+    const L = clamp(-cp, -1.2, 3) * 0.26;
+    if (Math.abs(L) < 0.015) continue;
+    ctx.strokeStyle = L > 0 ? 'rgba(255,122,61,.7)' : 'rgba(63,156,255,.75)'; ctx.lineWidth = Math.max(1.2, view.sc * 0.014);
     ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(a[0] + nx * L), Y(a[1] + ny * L)); ctx.stroke();
-  }
-}
-function drawPlumeLines(f) {
-  const pg = f.plumeInfo; if (!pg || pg.kind === 'subsonic') return;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const He = pg.He, L = Math.max(0.25, pg.cellLen || 1), angle = pg.kind === 'overexpanded' && pg.beta ? pg.beta : Math.asin(1 / Math.max(1.01, pg.Mj));
-  for (let c = 0; c < 5; c++) {
-    const xa = 5 + c * L, a = Math.max(0.12, 1 - c / 5) * (pg.kind === 'design' ? 0.3 : 0.75), h = pg.jetH ? pg.jetH(xa) : He, reach = Math.min(L * 0.5, h / Math.tan(angle));
-    ctx.strokeStyle = 'rgba(255,241,214,' + a.toFixed(3) + ')'; ctx.lineWidth = Math.max(2, view.sc * 0.03);
-    ctx.beginPath(); ctx.moveTo(X(xa), Y(h)); ctx.lineTo(X(xa + reach), Y(0)); ctx.lineTo(X(xa), Y(-h)); ctx.moveTo(X(xa + reach), Y(0)); ctx.lineTo(X(xa + L), Y(pg.jetH ? pg.jetH(xa + L) : h)); ctx.moveTo(X(xa + reach), Y(0)); ctx.lineTo(X(xa + L), Y(-(pg.jetH ? pg.jetH(xa + L) : h))); ctx.stroke();
-    if (xa + L > f.xEnd) break;
-  }
-  ctx.restore();
-}
-function drawEngineTint(f) {
-  const zone = f.ZONES[f.focus || 'all'], dimA = (f.focus || 'all') === 'all' ? 1 : 0.42;
-  for (const sg of [1, -1]) for (let i = 0; i < 90; i++) {
-    const xa = lerp(-4.4, 4.5, i / 90), xb = lerp(-4.4, 4.5, (i + 1) / 90), xm = (xa + xb) / 2, cb = f.coreBounds(xm);
-    TF.rampRGB(f.coreT(xm), RGB); const on = !zone || (xm >= zone[0] && xm <= zone[1]);
-    ctx.fillStyle = 'rgba(' + RGB.join(',') + ',' + (on ? 0.3 : 0.3 * dimA) + ')';
-    ctx.fillRect(X(xa), Math.min(Y(sg * cb[0]), Y(sg * cb[1])), X(xb) - X(xa) + 0.5, Math.abs(Y(sg * cb[1]) - Y(sg * cb[0])));
-  }
-}
-function drawEngineMarks(f) {
-  const zone = f.ZONES[f.focus];
-  if (zone) { const isBy = f.focus === 'bypass' || f.focus === 'fan-nozzle'; const top = isBy ? 2.05 : f.focus === 'fan' || f.focus === 'inlet' ? 2.1 : 1.42; ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = Math.max(2, view.sc * 0.025); ctx.setLineDash([12, 9]); ctx.strokeRect(X(zone[0]), Y(top), X(zone[1]) - X(zone[0]), Y(-top) - Y(top)); ctx.setLineDash([]); }
-  if (f.stations) {
-    const fs = Math.max(14, Math.round(view.sc * 0.2));
-    ctx.font = '500 ' + fs + 'px ' + TF.theme().fontMono; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = 'rgba(244,241,234,.85)';
-    f.STATIONS.forEach(([n, x]) => { const y = n === '13' || n === '19' || n === '0' ? 2.36 : (x > 3.3 ? 1.2 : f.coreBounds(x)[1] + 0.12); ctx.fillText(n, X(x), Y(y) - 2); });
   }
 }
 function drawPistonMarks(f) {
@@ -524,41 +674,10 @@ function drawPistonMarks(f) {
     ctx.globalAlpha = 1;
   }
 }
-function drawCombs(f) {
-  const xs = [0.1, 0.3, 0.5, 0.7, 0.9].map(t => lerp(f.X0, f.X1, t));
-  xs.forEach(x => {
-    const d = Math.max(0.12, f.deltaAt(x) * 1.15), ue = f.UeAt(x) / 340.3, k = 0.55 / Math.max(1e-6, f.U / 340.3);
-    ctx.strokeStyle = 'rgba(244,241,234,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(x), Y(f.floor)); ctx.lineTo(X(x), Y(f.floor + d)); ctx.stroke();
-    ctx.strokeStyle = '#ff7a3d'; ctx.fillStyle = '#ff7a3d'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); let first = true;
-    for (let j = 0; j <= 12; j++) { const y = f.floor + d * j / 12, s = f.sample(x, y), L = s.u * k; const px = X(x + L), py = Y(y); if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py); }
-    ctx.stroke();
-    for (let j = 1; j <= 12; j += 2) { const y = f.floor + d * j / 12, s = f.sample(x, y), L = s.u * k; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(X(x), Y(y)); ctx.lineTo(X(x + L), Y(y)); ctx.stroke(); ctx.globalAlpha = 1; }
-    void ue;
-  });
-}
-function drawEddies(f) {
-  const p = sim.cur, rs = p.resolve, n = 70;
-  if (rs === 'rans') return;
-  const rng = mul(11);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < n; i++) {
-    const x = lerp(f.X0, f.X1, rng()); if (f.stateAt(x) < 1) continue;
-    const d = f.deltaAt(x); if (d < 0.02) continue;
-    // sizes from delta down to a cut-off: dns reaches small, les stops at cut*delta
-    const minFrac = rs === 'les' ? clamp(p.cut, 0.02, 1) : Math.max(0.02, 0.6 * Math.pow(f.U / 100, 0.75) * 0.05);
-    const frac = Math.exp(lerp(Math.log(1), Math.log(minFrac), rng()));
-    const r = d * frac * 0.45, y = f.floor + r + rng() * Math.max(0, d - 2 * r);
-    const ang = sim.time * (2 + 3 / frac) * (rng() < 0.5 ? 1 : 1) + rng() * 6;
-    ctx.strokeStyle = 'rgba(143,208,255,' + (0.22 + 0.3 * (1 - frac)).toFixed(2) + ')'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(X(x), Y(y), Math.max(1.5, r * view.sc), ang, ang + 4.4); ctx.stroke();
-  }
-  ctx.restore();
-}
 function mul(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function drawPlateMesh(f) {
   const p = sim.cur, rs = p.resolve;
-  ctx.strokeStyle = 'rgba(244,241,234,.18)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = inkA(.18); ctx.lineWidth = 1;
   const nx = rs === 'dns' ? 80 : rs === 'les' ? Math.round(clamp(24 / p.cut / 6, 10, 60)) : 16;
   for (let i = 0; i <= nx; i++) { const x = lerp(f.X0, f.X1, i / nx); ctx.beginPath(); ctx.moveTo(X(x), Y(f.floor)); ctx.lineTo(X(x), Y(f.wallTop(x))); ctx.stroke(); }
   const ny = rs === 'dns' ? 18 : rs === 'les' ? 12 : 8, top = 1;
@@ -567,25 +686,20 @@ function drawPlateMesh(f) {
 
 /* ---------- cascade */
 function drawCascade(f) {
-  const p = sim.cur;
+  const p = sim.cur, pl = pal();
   if (!f.row) {
-    // pressure overlay: suction side orange normals (length -Cp), pressure side blue
+    drawSmoke(f);
     streaks(1, 'free');
     const ol = f.outline;
-    if (p.overlay === 'pressure') {
-      for (let i = 0; i < ol.length; i += 3) {
-        const a = ol[i], b = ol[(i + 1) % ol.length], cp = a[2];
-        let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const m = Math.hypot(nx, ny) || 1; nx /= m; ny /= m;
-        const L = clamp(-cp, -1.2, 3) * 0.28;
-        if (Math.abs(L) < 0.01) continue;
-        ctx.strokeStyle = L > 0 ? 'rgba(255,122,61,.85)' : 'rgba(63,156,255,.85)'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(a[0] + nx * L), Y(a[1] + ny * L)); ctx.stroke();
-      }
-    }
+    if (p.overlay === 'pressure') drawCpNormals(f);
+    // the wing, its skin coloured by the pressure on it
     ctx.beginPath(); ol.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); ctx.closePath();
-    const g = ctx.createLinearGradient(0, Y(0.5), 0, Y(-0.5)); g.addColorStop(0, '#c9ced4'); g.addColorStop(1, '#6b7179');
-    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(244,241,234,.6)'; ctx.lineWidth = 1; ctx.stroke();
-    if (f.stalled) stageTag('stalled · illustrative stall model'); else stageTag(null);
+    ctx.fillStyle = pl.light ? '#b4bac2' : '#6b7179'; ctx.fill();
+    if (p.overlay !== 'none') {
+      ctx.lineWidth = Math.max(3, view.sc * 0.05); ctx.lineCap = 'round';
+      for (let i = 0; i < ol.length; i++) { const a = ol[i], b = ol[(i + 1) % ol.length], c = cpColour((a[2] + b[2]) / 2); ctx.strokeStyle = 'rgb(' + c.join(',') + ')'; ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(b[0]), Y(b[1])); ctx.stroke(); }
+    } else { ctx.strokeStyle = inkA(0.6); ctx.lineWidth = 1; ctx.stroke(); }
+    drawLift(f);
   } else {
     const s = f.solids[0], off = f.moving ? ((sim.time * f.U * f.timeScale) % s.pitch) : 0;
     streaks(1, 'free');
@@ -596,7 +710,7 @@ function drawCascade(f) {
       const n = 24;
       for (let i = 0; i <= n; i++) { const x = lerp(s.x0, s.x1, i / n), c = s.camberY(x), t = s.thick * Math.sin(PI * Math.pow(i / n, 0.8)) * 0.5; ctx[i ? 'lineTo' : 'moveTo'](X(x), Y(yy + c + t)); }
       for (let i = n; i >= 0; i--) { const x = lerp(s.x0, s.x1, i / n), c = s.camberY(x), t = s.thick * Math.sin(PI * Math.pow(i / n, 0.8)) * 0.5; ctx.lineTo(X(x), Y(yy + c - t)); }
-      ctx.closePath(); ctx.fillStyle = f.stalled ? '#8a7a70' : '#9aa1a9'; ctx.fill(); ctx.strokeStyle = 'rgba(244,241,234,.5)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.closePath(); ctx.fillStyle = f.stalled ? '#8a7a70' : '#9aa1a9'; ctx.fill(); ctx.strokeStyle = inkA(.5); ctx.lineWidth = 1; ctx.stroke();
     });
     if (p.overlay === 'triangles') drawTriangles(f);
     stageTag('diffusion factor ' + f.DF.toFixed(2) + (f.stalled ? ' · stalled' : ''));
@@ -617,7 +731,7 @@ function drawTriangles(f) {
 function drawWedge(f) {
   const fl = f.floorY, xc = f.corner[0];
   if (f.machLines) {
-    ctx.strokeStyle = 'rgba(244,241,234,.12)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = inkA(.12); ctx.lineWidth = 1;
     const mu = Math.asin(1 / f.M1);
     for (let x = -6; x < xc; x += 0.5) { ctx.beginPath(); ctx.moveTo(X(x), Y(fl)); ctx.lineTo(X(x + 3.6 / Math.tan(mu)), Y(fl + 3.6)); ctx.stroke(); }
   }
@@ -628,92 +742,166 @@ function drawWedge(f) {
   ctx.beginPath(); ctx.moveTo(X(-6), Y(fl)); ctx.lineTo(X(xc), Y(fl)); ctx.lineTo(X(6), Y(f.wallBot(6))); ctx.lineTo(X(6), Y(fl - 0.6)); ctx.lineTo(X(-6), Y(fl - 0.6)); ctx.closePath();
   const g = ctx.createLinearGradient(0, Y(fl + 0.4), 0, Y(fl - 0.6)); g.addColorStop(0, '#b4bac2'); g.addColorStop(1, '#3a3f47');
   ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = 'rgba(244,241,234,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(-6), Y(fl)); ctx.lineTo(X(xc), Y(fl)); ctx.lineTo(X(6), Y(f.wallBot(6))); ctx.stroke();
+  ctx.strokeStyle = inkA(.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(-6), Y(fl)); ctx.lineTo(X(xc), Y(fl)); ctx.lineTo(X(6), Y(f.wallBot(6))); ctx.stroke();
   stageTag(f.detached ? 'detached bow shock' : null);
   drawGrips(f);
 }
 
 /* ---------- engine (the tree's 2D section built from the same profile table) */
+/* ---------- engine: a clean section of the turbofan from the same profile table as the tree and the 3D cut-away.
+   Gas path tinted by temperature, metal cut faces warming towards the hot end, blade rows as aerofoil shapes, the exergy
+   ribbon above, station numbers on a lane below. */
+const RIB_COL = { main: [255, 154, 60], d: [232, 67, 42], t: [125, 135, 148], u: [255, 217, 160] };
+S.RIB_COL = RIB_COL;
+function enginePaths(f) {
+  const PR = f.PROFILE;
+  const coreLine = (k, sg) => { const pts = []; for (let i = 0; i <= 120; i++) { const x = lerp(-4.42, 4.5, i / 120), b = f.coreBounds(x); pts.push([x, sg * b[k]]); } return pts; };
+  const byLine = (k, sg) => { const pts = []; for (let i = 0; i <= 90; i++) { const x = lerp(-4.42, 0.6, i / 90), b = f.bypassBounds(x); pts.push([x, sg * b[k]]); } return pts; };
+  return { PR, coreLine, byLine };
+}
+function polyPath(pts, close) { ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1]))); if (close) ctx.closePath(); }
+function heatGradient(f, mixK, alpha) {
+  // a horizontal gradient that warms metal (or gas) with the local gas temperature
+  const g = ctx.createLinearGradient(X(-5.2), 0, X(4.6), 0), base = [143, 150, 158];
+  for (let i = 0; i <= 24; i++) {
+    const x = lerp(-5.2, 4.6, i / 24); TF.rampRGB(f.coreT(clamp(x, -5, 4.5)), RGB);
+    const k = mixK === 1 ? 1 : mixK * clamp((f.coreT(clamp(x, -5, 4.5)) - 300) / 900, 0.12, 1);
+    g.addColorStop(i / 24, 'rgba(' + [0, 1, 2].map(j => Math.round(lerp(base[j], RGB[j], k))).join(',') + ',' + alpha + ')');
+  }
+  return g;
+}
 function drawEngine(f) {
-  const PR = f.PROFILE, R = f.radiusAt, focus = f.focus || 'all';
-  const dimA = focus === 'all' ? 1 : 0.42;
-  const zone = f.ZONES[focus];
+  const PR = f.PROFILE, focus = f.focus || 'all', zone = f.ZONES[focus];
+  const { coreLine, byLine } = enginePaths(f);
+  const pl = pal();
+  // gas: bypass a cool wash, core by temperature
   for (const sg of [1, -1]) {
-    // gas path tint by temperature
-    for (let i = 0; i < 90; i++) {
-      const xa = lerp(-4.4, 4.5, i / 90), xb = lerp(-4.4, 4.5, (i + 1) / 90), xm = (xa + xb) / 2, cb = f.coreBounds(xm);
-      TF.rampRGB(f.coreT(xm), RGB);
-      const on = !zone || (xm >= zone[0] && xm <= zone[1]);
-      ctx.fillStyle = 'rgba(' + RGB.join(',') + ',' + (on ? 0.24 : 0.24 * dimA) + ')';
-      ctx.fillRect(X(xa), Math.min(Y(sg * cb[0]), Y(sg * cb[1])), X(xb) - X(xa) + 0.5, Math.abs(Y(sg * cb[1]) - Y(sg * cb[0])));
-    }
+    polyPath(byLine(0, sg).concat(byLine(1, sg).reverse()), true); ctx.fillStyle = pl.light ? 'rgba(63,156,255,.10)' : 'rgba(63,156,255,.09)'; ctx.fill();
+    polyPath(coreLine(0, sg).concat(coreLine(1, sg).reverse()), true); ctx.fillStyle = heatGradient(f, 1, pl.light ? 0.3 : 0.26); ctx.fill();
   }
   if (f.ghost === 'duct' && zone) drawGhost(f, zone);
+  drawEngineBlades(f, 'all');
   streaks(1, 'engine');
-  const shell = (line, sg, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); line.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(sg * q[1])) : ctx.moveTo(X(q[0]), Y(sg * q[1]))); ctx.stroke(); };
-  ctx.globalAlpha = focus === 'all' ? 1 : 0.6;
-  for (const sg of [1, -1]) {
-    ctx.fillStyle = '#5d636b';
-    // nacelle as a filled band between fanCaseIn and cowlOut
-    ctx.beginPath(); PR.fanCaseIn.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(sg * q[1])) : ctx.moveTo(X(q[0]), Y(sg * q[1]))); for (let i = PR.cowlOut.length - 1; i >= 0; i--) ctx.lineTo(X(PR.cowlOut[i][0]), Y(sg * PR.cowlOut[i][1])); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#c9ced4'; ctx.beginPath(); PR.lip.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(sg * q[1])) : ctx.moveTo(X(q[0]), Y(sg * q[1]))); ctx.closePath(); ctx.fill();
-    // core cowl band between coreOuter and coreCowlOut
-    ctx.fillStyle = '#4a5059'; ctx.beginPath(); PR.coreCowlOut.forEach((q, i) => i ? ctx.lineTo(X(q[0]), Y(sg * q[1])) : ctx.moveTo(X(q[0]), Y(sg * q[1]))); for (let i = PR.coreOuter.length - 1; i >= 0; i--) ctx.lineTo(X(PR.coreOuter[i][0]), Y(sg * PR.coreOuter[i][1])); ctx.closePath(); ctx.fill();
-    // hub: spinner + fan hub + core inner + plug down to the axis
-    ctx.fillStyle = '#3a3f47'; ctx.beginPath(); ctx.moveTo(X(-4.45), Y(0));
-    [].concat(PR.spinner, PR.fanHub, PR.coreInner.filter(q => q[0] > -3.25), PR.plug).forEach(q => ctx.lineTo(X(q[0]), Y(sg * q[1]))); ctx.lineTo(X(4.5), Y(0)); ctx.closePath(); ctx.fill();
-    shell(PR.coreOuter, sg, 'rgba(244,241,234,.45)', 1); shell(PR.coreInner, sg, 'rgba(244,241,234,.35)', 1); shell(PR.fanCaseIn, sg, 'rgba(244,241,234,.45)', 1);
-    shell(PR.linerOuter, sg, 'rgba(255,154,60,.7)', 1.5); shell(PR.linerInner, sg, 'rgba(255,154,60,.7)', 1.5);
-    // blade rows as translucent bands with tick lines
-    f.ROWS.forEach(r => {
-      const isFan = r.zone === 'fan';
-      const lo = isFan ? R(PR.fanHub, r.x) : f.coreBounds(r.x)[0], hi = isFan ? R(PR.fanCaseIn, r.x) : f.coreBounds(r.x)[1];
-      const on = focus === 'all' || r.zone === focus || (focus === 'compressor' && r.zone === 'compressor');
-      ctx.fillStyle = on ? 'rgba(201,206,212,.42)' : 'rgba(201,206,212,.16)';
-      ctx.fillRect(X(r.x - r.w / 2), Math.min(Y(sg * lo), Y(sg * hi)), r.w * view.sc, Math.abs(Y(sg * hi) - Y(sg * lo)));
-    });
-  }
-  ctx.globalAlpha = 1;
-  // focused zone outline
+  drawEngineMetal(f);
+  // focus: veil everything outside the zone, outline the zone's gas path
   if (zone) {
-    const isBy = focus === 'bypass' || focus === 'fan-nozzle';
-    ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
-    const top = isBy ? 2.05 : focus === 'fan' || focus === 'inlet' ? 2.1 : 1.42;
-    const bot = isBy ? 0.9 : 0;
-    ctx.strokeRect(X(zone[0]), Y(top), X(zone[1]) - X(zone[0]), Y(-top) - Y(top)); ctx.setLineDash([]);
-    void bot;
+    ctx.fillStyle = pl.light ? 'rgba(247,245,240,.62)' : 'rgba(12,15,20,.5)';
+    ctx.fillRect(X(-6), Y(2.45), X(zone[0]) - X(-6), Y(-2.45) - Y(2.45));
+    ctx.fillRect(X(zone[1]), Y(2.45), X(6) - X(zone[1]), Y(-2.45) - Y(2.45));
   }
-  if (f.stations) {
-    ctx.font = '500 14px ' + TF.theme().fontMono; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    f.STATIONS.forEach(([n, x]) => { const isBy = n === '13' || n === '19'; const y = isBy ? 2.0 : (x > 3.3 ? 1.2 : f.coreBounds(x)[1] + 0.12); ctx.fillStyle = 'rgba(244,241,234,.8)'; if (!isBy || n === '13') ctx.fillText(n, X(x), Y(n === '13' ? 2.36 : n === '0' ? 2.36 : y) - 2); if (n === '19') ctx.fillText(n, X(x), Y(2.36) - 2); });
+  drawEngineFront(f);
+  if (f.ribbon) drawRibbon(f.ribbon);
+}
+function drawEngineMetal(f) {
+  const PR = f.PROFILE, pl = pal(), edge = inkA(pl.light ? 0.5 : 0.32);
+  const metal = heatGradient(f, 0.55, 1);
+  const shape = (pts, fill) => { for (const sg of [1, -1]) { polyPath(pts.map(q => [q[0], sg * q[1]]), true); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke(); } };
+  const loop = (a, b) => a.concat(b.slice().reverse());
+  // nacelle: painted outside, titanium inside, lip
+  shape(loop(PR.fanCaseIn, PR.cowlOut), pl.light ? '#c7ccd2' : '#7d848c');
+  shape(PR.lip, pl.light ? '#e9e6df' : '#c9ced4');
+  shape(loop(PR.coreCowlOut, PR.coreOuter), metal);
+  // the rotor: a thin drum under the gas path, discs under the rotor rows, two shafts and the plug
+  const drum = []; for (let i = 0; i <= 60; i++) { const x = lerp(-3.25, 2.7, i / 60); drum.push([x, f.coreBounds(x)[0]]); }
+  const drumIn = drum.map(q => [q[0], Math.max(0.06, q[1] - 0.07)]).reverse();
+  shape(drum.concat(drumIn), metal);
+  ROWS2D(f).filter(r => r.rotor && r.zone !== 'fan').forEach(r => {
+    const rim = f.coreBounds(r.x)[0] - 0.05, bore = r.zone === 'compressor' && r.x > -2.2 ? 0.28 : r.zone === 'hpt' ? 0.3 : 0.19, w = r.w * 0.8;
+    shape([[r.x - 0.025, rim], [r.x + 0.025, rim], [r.x + 0.02, bore + 0.09], [r.x + w / 2, bore + 0.05], [r.x + w / 2, bore], [r.x - w / 2, bore], [r.x - w / 2, bore + 0.05], [r.x - 0.02, bore + 0.09]], metal);
+  });
+  shape([[-3.6, 0.13], [2.9, 0.13], [2.9, 0.09], [-3.6, 0.09]], pl.light ? '#9aa1a9' : '#5d636b');
+  shape([[-2.3, 0.23], [1.4, 0.23], [1.4, 0.19], [-2.3, 0.19]], pl.light ? '#9aa1a9' : '#6b7179');
+  shape([[-4.45, 0.0001]].concat(PR.spinner, PR.fanHub, [[-3.25, 0.58], [-3.9, 0.45], [-4.2, 0.22], [-4.33, 0.0001]]), pl.light ? '#b4bac2' : '#5d636b');
+  shape(PR.plug.concat([[4.3, 0.0001], [3.75, 0.24], [3.3, 0.44], [2.95, 0.52], [2.7, 0.52]]), metal);
+  // combustor liner and its glow
+  for (const sg of [1, -1]) {
+    const yi = sg * 0.72, g = ctx.createRadialGradient(X(0.5), Y(yi), 0, X(0.5), Y(yi), 0.55 * view.sc);
+    g.addColorStop(0, 'rgba(255,190,110,.55)'); g.addColorStop(0.5, 'rgba(255,110,40,.22)'); g.addColorStop(1, 'rgba(255,79,0,0)');
+    ctx.save(); ctx.globalCompositeOperation = pl.blend; ctx.fillStyle = g; polyPath(PR.linerOuter.concat(PR.linerInner.slice().reverse()).map(q => [q[0], sg * q[1]]), true); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,154,60,.85)'; ctx.lineWidth = 1.5;
+    polyPath(PR.linerOuter.map(q => [q[0], sg * q[1]])); ctx.stroke(); polyPath(PR.linerInner.map(q => [q[0], sg * q[1]])); ctx.stroke();
   }
-  if (f.bars && f.bars.length) drawBars(f);
 }
-function drawGhost(f, zone) {
-  const cx = (zone[0] + zone[1]) / 2, w = 2.2, h = 0.5, oy = -2.75 + 0.15, ox = clamp(cx, -3.5, 3.5);
-  ctx.save();
-  ctx.strokeStyle = '#ff7a3d'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
-  ctx.beginPath(); ctx.moveTo(X(cx), Y(-1.45)); ctx.lineTo(X(ox), Y(oy + h + 0.1)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = '#b4bac2'; ctx.lineWidth = 1.5;
-  for (const sg of [1, -1]) { ctx.beginPath(); for (let i = 0; i <= 40; i++) { const x = -5 + 10 * i / 40; const y = sg * S.wallAt(x) * h; i ? ctx.lineTo(X(ox + x * w / 10), Y(oy + y)) : ctx.moveTo(X(ox + x * w / 10), Y(oy + y)); } ctx.stroke(); }
-  ctx.restore();
+function ROWS2D(f) {
+  // the profile's rows, alternately rotor and stator inside each module, plus the fan's outlet guide vanes in the bypass
+  if (f._rows) return f._rows;
+  const out = []; let last = null, k = 0;
+  f.ROWS.forEach(r => { if (r.zone !== last) { k = 0; last = r.zone; } out.push(Object.assign({ rotor: r.zone === 'fan' ? true : (r.zone === 'hpt' || r.zone === 'lpt') ? k % 2 === 1 : k % 2 === 0 }, r)); k++; });
+  f._rows = out; return out;
 }
-function drawBars(f) {
-  const map = { inlet: -4.6, fan: -3.55, compressor: -1.5, combustor: 0.5, turbines: 1.85 };
-  const lab = { inlet: 'inlet', fan: 'fan', compressor: 'compressor', combustor: 'combustor', turbines: 'turbines' };
-  const scale = 0.06;
-  ctx.font = '500 14px ' + TF.theme().fontMono; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  f.bars.forEach(b => {
-    if (map[b.key] !== undefined) {
-      const x = map[b.key], hgt = Math.max(0.04, b.pct * scale), y0 = 2.35;
-      ctx.fillStyle = '#ff7a2e'; ctx.fillRect(X(x) - 0.16 * view.sc, Y(y0 + hgt), 0.32 * view.sc, hgt * view.sc);
-      ctx.fillStyle = 'rgba(244,241,234,.85)'; ctx.fillText(b.pct.toFixed(1) + '%', X(x), Y(y0 + hgt) - 3);
-      void lab;
+function drawEngineBlades(f) {
+  const PR = f.PROFILE, R = f.radiusAt, pl = pal();
+  ROWS2D(f).forEach(r => {
+    const isFan = r.zone === 'fan';
+    for (const sg of [1, -1]) {
+      const lo = isFan ? R(PR.fanHub, r.x) + 0.02 : f.coreBounds(r.x)[0] + 0.01, hi = isFan ? R(PR.fanCaseIn, r.x) - 0.02 : f.coreBounds(r.x)[1] - 0.012;
+      const w = r.w, sweep = isFan ? 0.1 : 0.02, pts = [];
+      // meridional view of a blade: leading edge swept back towards the tip, a little narrower at the tip
+      for (let i = 0; i <= 10; i++) { const t = i / 10, y = lerp(lo, hi, t); pts.push([r.x - w / 2 + sweep * t * t, y]); }
+      for (let i = 10; i >= 0; i--) { const t = i / 10, y = lerp(lo, hi, t); pts.push([r.x + w / 2 - (isFan ? 0.06 : 0.015) * t, y]); }
+      polyPath(pts.map(q => [q[0], sg * q[1]]), true);
+      const hot = r.zone === 'hpt' || r.zone === 'lpt';
+      TF.rampRGB(f.coreT(r.x), RGB);
+      const c = hot ? [0, 1, 2].map(j => Math.round(lerp(150, RGB[j], r.zone === 'hpt' ? 0.4 : 0.22))) : r.rotor ? [201, 206, 212] : [158, 165, 173];
+      ctx.fillStyle = 'rgba(' + c.join(',') + ',' + (pl.light ? 0.9 : 0.78) + ')'; ctx.fill();
+      ctx.strokeStyle = inkA(pl.light ? 0.4 : 0.25); ctx.lineWidth = 1; ctx.stroke();
     }
   });
-  const th = f.bars.find(b => b.key === 'thrust');
-  if (th) { const L = 0.5 + th.pct * 0.04; ctx.strokeStyle = '#ff4f00'; ctx.fillStyle = '#ff4f00'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X(-5.4), Y(-2.5)); ctx.lineTo(X(-5.4 - L), Y(-2.5)); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X(-5.4 - L) - 12, Y(-2.5)); ctx.lineTo(X(-5.4 - L) + 4, Y(-2.5) - 9); ctx.lineTo(X(-5.4 - L) + 4, Y(-2.5) + 9); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(244,241,234,.9)'; ctx.textAlign = 'left'; ctx.fillText('thrust ' + th.pct.toFixed(1) + '%', X(-5.4 - L), Y(-2.5) - 12); }
-  ['exhaustHeat', 'jetKE'].forEach((k, i) => { const b = f.bars.find(q => q.key === k); if (!b) return; const w = Math.max(3, b.pct * 0.6); const y = (i ? -0.3 : 0.3); ctx.strokeStyle = i ? 'rgba(255,154,60,.6)' : 'rgba(255,79,0,.5)'; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(X(4.5), Y(y)); ctx.bezierCurveTo(X(5.2), Y(y), X(5.6), Y(y * 3), X(6.3), Y(y * 4)); ctx.stroke(); });
+  // fan outlet guide vanes across the bypass
+  for (const sg of [1, -1]) { const x = -2.62, b = f.bypassBounds(x); polyPath([[x - 0.09, b[0]], [x + 0.09, b[0]], [x + 0.06, b[1]], [x - 0.07, b[1]]].map(q => [q[0], sg * q[1]]), true); ctx.fillStyle = 'rgba(158,165,173,.6)'; ctx.fill(); }
+}
+/* everything drawn in the cut plane in front of the gas (the 3D view paints this onto its overlay plane) */
+function drawEngineFront(f) {
+  const focus = f.focus || 'all', zone = f.ZONES[focus], pl = pal();
+  if (zone) {
+    const by = focus === 'bypass' || focus === 'fan-nozzle', wide = focus === 'fan' || focus === 'inlet';
+    for (const sg of [1, -1]) {
+      const top = [], bot = [];
+      for (let i = 0; i <= 30; i++) {
+        const x = lerp(zone[0], zone[1], i / 30), cb = f.coreBounds(x), bb = f.bypassBounds(x);
+        const lo = wide ? cb[0] : by ? bb[0] : cb[0], hi = wide ? (x < -4.25 ? 1.95 : f.radiusAt(f.PROFILE.fanCaseIn, x)) : by ? bb[1] : cb[1];
+        top.push([x, sg * hi]); bot.push([x, sg * lo]);
+      }
+      polyPath(top.concat(bot.reverse()), true);
+      ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = Math.max(2, view.sc * 0.028); ctx.setLineDash([]); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,79,0,.07)'; ctx.fill();
+    }
+  }
+  if (f.ghost === 'duct' && zone && view.gl) drawGhost(f, zone);
+  if (f.stations) drawStationLane(f);
+}
+function drawStationLane(f) {
+  const lane = -2.47, fs = 14, rowH = 17;
+  ctx.font = '500 ' + fs + 'px ' + TF.theme().fontMono; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const items = f.STATIONS.map(([n, x]) => ({ n, x, px: X(x), w: ctx.measureText(n).width + 8 })).sort((a, b) => a.x - b.x);
+  const rows = [];   // pack into rows so no two numbers touch
+  items.forEach(it => { let r = 0; while (rows[r] !== undefined && rows[r] > it.px - it.w / 2) r++; rows[r] = it.px + it.w / 2; it.row = r; });
+  const ink = inkA(0.85), tick = inkA(0.28);
+  items.forEach(it => {
+    const isBy = it.n === '13' || it.n === '19', yTop = isBy ? -f.bypassBounds(it.x)[0] - 0.02 : it.x < -4.4 ? -1.9 : -f.coreBounds(Math.min(it.x, 4.4))[1];
+    const y0 = Y(lane) + 2 + it.row * rowH;
+    ctx.strokeStyle = tick; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(it.px, Y(yTop)); ctx.lineTo(it.px, y0 - 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = ink; ctx.fillText(it.n, it.px, y0);
+  });
+}
+function drawGhost(f, zone) {
+  const cx = clamp((zone[0] + zone[1]) / 2, -3.5, 3.5), w = 2.2, h = 0.42, oy = -2.48, pl = pal();
+  ctx.save();
+  ctx.strokeStyle = '#ff7a3d'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]);
+  ctx.beginPath(); ctx.moveTo(X(cx), Y(-1.3)); ctx.lineTo(X(cx), Y(oy + h + 0.08)); ctx.stroke(); ctx.setLineDash([]);
+  for (const sg of [1, -1]) { ctx.beginPath(); for (let i = 0; i <= 40; i++) { const x = -5 + 10 * i / 40; const y = sg * S.wallAt(x) * h; i ? ctx.lineTo(X(cx + x * w / 10), Y(oy + y)) : ctx.moveTo(X(cx + x * w / 10), Y(oy + y)); } ctx.strokeStyle = pl.light ? '#5d636b' : '#c9ced4'; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.restore();
+}
+function drawRibbon(rb) {
+  const pl = pal();
+  const fill = (poly, c, a) => { polyPath(poly, true); ctx.fillStyle = 'rgba(' + c.join(',') + ',' + a + ')'; ctx.fill(); };
+  const g = ctx.createLinearGradient(X(rb.x0), 0, X(rb.xs), 0); g.addColorStop(0, 'rgba(255,180,90,.95)'); g.addColorStop(1, 'rgba(255,154,60,.9)');
+  polyPath(rb.main, true); ctx.fillStyle = g; ctx.fill();
+  rb.strands.forEach(s => {
+    fill(s.poly, RIB_COL[s.kind], s.kind === 't' ? (pl.light ? 0.75 : 0.85) : 0.95);
+    if (s.arrow) { const t = s.tip, w = s.w; polyPath([[t[0] - 0.02, t[1] + w * 0.9], [t[0] + 0.22, t[1]], [t[0] - 0.02, t[1] - w * 0.9]], true); ctx.fillStyle = 'rgba(' + RIB_COL.u.join(',') + ',.95)'; ctx.fill(); }
+  });
+  ctx.strokeStyle = inkA(0.25); ctx.lineWidth = 1; polyPath(rb.main, true); ctx.stroke();
 }
 
 /* ---------- grips and probe drawn on the canvas (hit proxies are DOM) */
@@ -739,7 +927,7 @@ function drawProbe(f) {
   if (!sim.scene.probes || sim.sceneId === 'engine') return;
   const x = sim.probeX, top = sim.sceneId === 'duct' ? S.wallAt(clamp(x, -5, 5)) : f.wallTop ? f.wallTop(x) : 1;
   const bot = sim.sceneId === 'duct' ? -top : f.wallBot ? f.wallBot(x) : -1;
-  ctx.strokeStyle = 'rgba(244,241,234,.55)'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+  ctx.strokeStyle = inkA(.55); ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
   ctx.beginPath(); ctx.moveTo(X(x), Y(Math.min(top, 2.4))); ctx.lineTo(X(x), Y(Math.max(bot, -2.4))); ctx.stroke(); ctx.setLineDash([]);
   const py = sim.sceneId === 'duct' ? 0 : sim.probeY;
   ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.arc(X(x), Y(py), Math.max(4, 0.07 * view.sc), 0, 2 * PI); ctx.fill();
@@ -772,18 +960,14 @@ S.paintOverlay = function (c2, map, layer) {
     if (layer === 'back') {
       if (id === 'duct' && p.overlay === 'mesh') drawMesh(f);
       if (id === 'plate' && (p.overlay === 'mesh' || p.overlay === 'yplus')) drawPlateMesh(f);
-      if (id === 'plate') {
-        ctx.strokeStyle = 'rgba(244,241,234,.45)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2;
-        ctx.beginPath(); for (let i = 0; i <= 96; i++) { const x = lerp(f.X0, f.X1, i / 96); const y = f.floor + f.deltaAt(x); i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); } ctx.stroke(); ctx.setLineDash([]);
-      }
-      if (id === 'engine') drawEngineTint(f);
     } else {
       if (id === 'duct') { if (p.overlay === 'gauges') drawGauges(f); if (p.overlay === 'cv') drawCV(f); if (p.overlay === 'stations') drawStations(f); }
       if (id === 'plate') { if (p.overlay === 'profiles') drawCombs(f); if (p.overlay === 'eddies') drawEddies(f); if (f.bl.xSep !== null) { const xs = f.X0 + f.bl.xSep * f.sc; ctx.fillStyle = '#ff7a3d'; ctx.beginPath(); ctx.moveTo(X(xs), Y(f.floor) - 2); ctx.lineTo(X(xs) - 9, Y(f.floor) - 18); ctx.lineTo(X(xs) + 9, Y(f.floor) - 18); ctx.closePath(); ctx.fill(); } }
+      if (id === 'duct' && f.plumeInfo && f.plumeInfo.kind !== 'subsonic') drawPlumeEdge(f);
       if (id === 'cascade' && f.row && p.overlay === 'triangles') drawTriangles(f);
       if (id === 'cascade' && !f.row && p.overlay === 'pressure') drawCpNormals(f);
-      if (id === 'engine') { if (f.ghost === 'duct' && f.ZONES[f.focus]) drawGhost(f, f.ZONES[f.focus]); if (f.bars && f.bars.length) drawBars(f); drawEngineMarks(f); }
-      if (id === 'wedge' && f.machLines) { const mu = Math.asin(1 / f.M1); ctx.strokeStyle = 'rgba(244,241,234,.16)'; ctx.lineWidth = 1.5; for (let x = -6; x < f.corner[0]; x += 0.5) { ctx.beginPath(); ctx.moveTo(X(x), Y(f.floorY)); ctx.lineTo(X(x + 3.6 / Math.tan(mu)), Y(f.floorY + 3.6)); ctx.stroke(); } }
+      if (id === 'engine') drawEngineFront(f);
+      if (id === 'wedge' && f.machLines) { const mu = Math.asin(1 / f.M1); ctx.strokeStyle = inkA(.16); ctx.lineWidth = 1.5; for (let x = -6; x < f.corner[0]; x += 0.5) { ctx.beginPath(); ctx.moveTo(X(x), Y(f.floorY)); ctx.lineTo(X(x + 3.6 / Math.tan(mu)), Y(f.floorY + 3.6)); ctx.stroke(); } }
       if (id === 'piston') drawPistonMarks(f);
       drawProbe(f);
     }
@@ -792,7 +976,7 @@ S.paintOverlay = function (c2, map, layer) {
 S.setTag = t => { view.extTag = t || null; wake(); };
 
 /* ------------------------------------------------------------------ DOM overlay: grips, probe, labels, tag */
-const overEls = { grips: {}, labels: [], probe: null, tag: null };
+const overEls = { grips: {}, labels: [], probe: null, tag: null, labelKey: '' };
 function syncOverlay(rebuildAll) {
   if (!over) return;
   const grips = S.grips(), want = new Set(grips.map(g => g.id));
@@ -811,6 +995,7 @@ function syncOverlay(rebuildAll) {
     }
     const pt = S.project(g.at[0], g.at[1], sim.sceneId === 'duct' || sim.sceneId === 'piston' || sim.sceneId === 'plate' ? 0.6 : 0);
     e.style.transform = 'translate(' + Math.round(pt[0]) + 'px,' + Math.round(pt[1]) + 'px)';
+    e._at = pt; if (!e._tip) e._tip = e.querySelector('.grip-tip');
     e.setAttribute('aria-valuetext', S.gripValueText(g.id));
   });
   // probe handle
@@ -823,31 +1008,96 @@ function syncOverlay(rebuildAll) {
     }
     const py = sim.sceneId === 'duct' ? 0 : sim.probeY;
     const pt = S.project(sim.probeX, py, 0);
-    overEls.probe.style.transform = 'translate(' + Math.round(pt[0]) + 'px,' + Math.round(pt[1]) + 'px)';
+    overEls.probe.style.transform = 'translate(' + Math.round(pt[0]) + 'px,' + Math.round(pt[1]) + 'px)'; overEls.probe._at = pt;
     overEls.probe.hidden = false;
     overEls.probe.setAttribute('aria-valuetext', (S.probeReadouts() || []).map(r => r.label + ' ' + r.value + (r.unit ? ' ' + r.unit : '')).join(', '));
   } else if (overEls.probe) overEls.probe.hidden = true;
-  // labels: at most three, mono 14 px with a 1 px leader
-  const L = sim.labels || [];
-  if (rebuildAll || overEls.labels.length !== L.length) {
-    overEls.labels.forEach(e => e.remove()); overEls.labels = [];
-    L.forEach(l => { const e = TF.el('div', { class: 'st-label' }, TF.el('span', null, l.text)); over.append(e); overEls.labels.push(e); });
-  }
-  L.forEach((l, i) => {
-    const e = overEls.labels[i]; if (!e) return;
-    const pt = S.project(l.x, l.y, 0), anchor = S.project(l.x, l.ay !== undefined ? l.ay : (sim.sceneId === 'duct' ? S.wallAt(clamp(l.x, -5, 5)) * (l.y >= 0 ? 1 : -1) : l.y), 0);
-    const above = l.y >= 0;
-    const ly = Math.min(pt[1], anchor[1]) - (above ? 36 : -36);
-    e.style.transform = 'translate(' + Math.round(pt[0]) + 'px,' + Math.round(above ? Math.min(anchor[1] - 34, ly) : Math.max(anchor[1] + 34, ly)) + 'px)';
-    e.style.setProperty('--lead', Math.max(8, Math.abs((above ? anchor[1] - Math.min(anchor[1] - 34, ly) : Math.max(anchor[1] + 34, ly) - anchor[1]))) + 'px');
-    e.classList.toggle('below', !above);
-  });
+  placeLabels(rebuildAll);
   // corner tag
   if (!overEls.tag) { overEls.tag = TF.el('div', { class: 'st-tag' }); over.append(overEls.tag); }
   view.tag = sceneTag();
   overEls.tag.textContent = view.tag || ''; overEls.tag.hidden = !view.tag;
   const r = view.rect; overEls.tag.style.transform = 'translate(' + Math.round(r.x + 4) + 'px,' + Math.round(r.y + 4) + 'px)';
 }
+/* Labels: the beat's own (at most three) plus the scene's (one per component, e.g. the exergy strands). Each sits above,
+   below or right of its anchor with a leader; they are kept apart from each other and from the grips, and inside the
+   stage's safe rectangle. A grip's hint hides when a label would cover it. */
+function allLabels() {
+  const out = [], f = sim.field, p = sim.cur, id = sim.sceneId; out.hint = null;
+  (sim.labels || []).forEach(l => {
+    // "fastest here" pointing at a waist that is not squeezed would be wrong: hand over to the grip's own hint instead
+    if (id === 'duct' && l.y >= 0 && Math.abs(l.x) < 0.8 && (p.shape === 'venturi' || p.shape === 'cd') && p.throat > 0.9) { out.hint = 'throat'; return; }
+    out.push(Object.assign({ beat: true }, l));
+  });
+  ((f && f.autoLabels) || []).forEach(l => out.push(l));
+  return out;
+}
+const KIND_CHIP = { d: [232, 67, 42], t: [125, 135, 148], u: [255, 217, 160], fuel: [255, 154, 60] };
+function placeLabels(rebuild) {
+  const L = allLabels(), pl = pal(), key = L.map(l => l.text + '|' + (l.kind || '')).join('§') + (pl.light ? 'L' : 'D');
+  if (rebuild || key !== overEls.labelKey) {
+    overEls.labels.forEach(e => e.remove()); overEls.labels = []; overEls.labelKey = key;
+    L.forEach(l => {
+      const chip = KIND_CHIP[l.kind] ? TF.el('i', { 'aria-hidden': 'true', style: 'display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:0;background:rgb(' + KIND_CHIP[l.kind].join(',') + ')' }) : null;
+      const span = TF.el('span', null, chip, l.text);
+      span.style.cssText = 'left:0;top:0;bottom:auto' + (pl.light ? ';background:' + pl.labelBg + ';color:#16181d;border-color:#16181d22' : '') + (l.kind === 'focus' ? ';border-color:#ff4f00aa' : '');
+      const lead = TF.el('i', { 'aria-hidden': 'true' }), dot = TF.el('i', { 'aria-hidden': 'true' });
+      lead.style.cssText = 'position:absolute;left:0;top:0;width:1px;transform-origin:0 0;background:' + inkA(0.5);
+      dot.style.cssText = 'position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:' + inkA(0.75);
+      const e = TF.el('div', { class: 'st-label' + (l.kind ? ' k-' + l.kind : '') }, lead, dot, span);
+      e.style.setProperty('--lead', '0px'); e.style.transform = 'none';
+      e._span = span; e._lead = lead; e._dot = dot;
+      over.append(e); overEls.labels.push(e);
+    });
+  }
+  const r = view.rect, placed = [], obst = [], id = sim.sceneId;
+  const gripPts = [];
+  Object.keys(overEls.grips).forEach(k => { const g = overEls.grips[k]; if (g._at) { gripPts.push([k, g]); obst.push({ x: g._at[0] - 20, y: g._at[1] - 20, w: 40, h: 40 }); } });
+  if (overEls.probe && !overEls.probe.hidden && overEls.probe._at) obst.push({ x: overEls.probe._at[0] - 9, y: overEls.probe._at[1] - 9, w: 18, h: 18 });
+  // live readout cards float over the stage: keep labels and tips off them too
+  { const ob = over.getBoundingClientRect(); D.querySelectorAll('#dkRo .rd').forEach(e => { const q = e.getBoundingClientRect(); if (q.width && q.height && q.bottom > ob.top && q.top < ob.bottom) obst.push({ x: q.left - ob.left, y: q.top - ob.top, w: q.width, h: q.height }); }); }
+  const hit = (b, pad) => placed.concat(obst).find(o => b.x < o.x + o.w + pad && b.x + b.w + pad > o.x && b.y < o.y + o.h + pad && b.y + b.h + pad > o.y);
+  const order = L.map((l, i) => i).sort((a, b) => (L[b].beat ? 1 : 0) - (L[a].beat ? 1 : 0) || L[a].x - L[b].x);
+  order.forEach(i => {
+    const l = L[i], e = overEls.labels[i]; if (!e) return;
+    const ay = l.ay !== undefined ? l.ay : (id === 'duct' && l.x >= -5 && l.x <= 5 ? S.wallAt(clamp(l.x, -5, 5)) * (l.y >= 0 ? 1 : -1) : l.y);
+    const A = S.project(l.x, ay, 0);
+    const dir = l.dir || (l.y >= 0 ? 'up' : 'down');
+    if (!e._w || rebuild) { e._w = e._span.offsetWidth || 120; e._h = e._span.offsetHeight || 26; }
+    const w = e._w, h = e._h, lead = l.beat ? 30 : l.kind === 'd' || l.kind === 'fuel' ? 8 : 14;
+    const b = { x: 0, y: 0, w, h };
+    if (dir === 'up') { b.x = A[0] - w / 2; b.y = A[1] - lead - h; }
+    else if (dir === 'down') { b.x = A[0] - w / 2; b.y = A[1] + lead; }
+    else { b.x = A[0] + 10; b.y = A[1] - h / 2; }
+    const fit = () => { b.x = clamp(b.x, r.x + 2, Math.max(r.x + 2, r.x + r.w - w - 2)); b.y = clamp(b.y, Math.max(56, r.y - 18), Math.max(r.y, r.y + r.h - h + 6)); };
+    fit();
+    for (let it = 0; it < 14; it++) {
+      const o = hit(b, 4); if (!o) break;
+      if (dir === 'down' || (dir === 'right' && it % 2 === 0)) b.y = o.y + o.h + 5; else b.y = o.y - h - 5;
+      const before = b.y; fit(); if (Math.abs(before - b.y) > 1 && it > 6) { b.x += (it % 2 ? -1 : 1) * (w / 2 + 6); fit(); }
+    }
+    placed.push({ x: b.x, y: b.y, w, h });
+    const nx = clamp(A[0], b.x + 8, b.x + w - 8), ny = clamp(A[1], b.y, b.y + h), dx = nx - A[0], dy = ny - A[1], dist = Math.hypot(dx, dy);
+    e._span.style.transform = 'translate(' + Math.round(b.x) + 'px,' + Math.round(b.y) + 'px)';
+    e._lead.style.transform = 'translate(' + Math.round(A[0]) + 'px,' + Math.round(A[1]) + 'px) rotate(' + Math.atan2(-dx, dy).toFixed(4) + 'rad)';
+    e._lead.style.height = Math.max(0, dist - 1).toFixed(1) + 'px'; e._lead.hidden = dist < 5;
+    e._dot.style.transform = 'translate(' + Math.round(A[0]) + 'px,' + Math.round(A[1]) + 'px)'; e._dot.hidden = dist < 5;
+  });
+  // grip hints: hidden when asked to be quiet, or when a label sits where the hint would be; shown on their own when a
+  // label was withdrawn in their favour
+  gripPts.forEach(([k, g]) => {
+    const tip = g._tip; if (!tip) return;
+    if (!g._tw) { g._tw = tip.offsetWidth || 200; g._th = tip.offsetHeight || 30; }
+    const tb = { x: g._at[0] - g._tw / 2, y: g._at[1] - 22 - 4 - g._th, w: g._tw, h: g._th };
+    const covered = placed.some(o => tb.x < o.x + o.w && tb.x + tb.w > o.x && tb.y < o.y + o.h && tb.y + tb.h > o.y);
+    const show = L.hint === k && !view.quietTips;
+    tip.style.opacity = view.quietTips || covered ? '0' : show ? '1' : '';
+    tip.style.visibility = view.quietTips || covered ? 'hidden' : '';
+    const shift = clamp(tb.x, r.x, r.x + r.w - tb.w) - tb.x;
+    tip.style.transform = show || Math.abs(shift) > 1 ? 'translate(calc(-50% + ' + Math.round(shift) + 'px),0)' : '';
+  });
+}
+S.quietTips = on => { view.quietTips = !!on; wake(); };
 let dragId = null, dragPtr = null;
 function startGrip(ev, id) {
   ev.preventDefault(); ev.stopPropagation();
@@ -875,7 +1125,7 @@ function bindPointer() {
     if (view.gl) return;
     if (e.target !== cv && e.target !== stageEl && e.target !== over) return;
     if (!e.ctrlKey && Math.abs(e.deltaY) < 1) return;
-    e.preventDefault(); view.zoom = clamp((view.zoom || 1) * Math.exp(-e.deltaY * 0.0015), 0.6, 2.2); fit2D(); syncOverlay(true); wake();
+    e.preventDefault(); view.zoom = clamp((view.zoom || 1) * Math.exp(-e.deltaY * 0.0015), 0.8, 1.8); fit2D(); syncOverlay(true); wake();
   }, { passive: false });
 }
 

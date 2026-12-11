@@ -116,7 +116,7 @@ function mountModes(el, ctx) {
       const n = 10; for (let i = 0; i <= n; i++) { const u = i / n, px = cx - ux + 2 * ux * u, py = cy - uy + 2 * uy * u, z = (i % 2 ? 6 : -6) * (i > 0 && i < n ? 1 : 0); c.lineTo(px - Math.sin(ang) * z, py + Math.cos(ang) * z); } c.stroke();
       [[-1], [1]].forEach(([sg]) => { c.beginPath(); c.arc(cx + sg * ux, cy + sg * uy, 17, 0, 2 * Math.PI); c.fill(); });
     }
-    B.text(c, th, st.gas === 'AR' ? 'one atom: it can only fly' : 'two atoms on a spring', mid / 2, 172, { align: 'center', color: th.ink2 });
+    B.text(c, th, st.gas === 'AR' ? (mid < 200 ? 'one atom' : 'one atom: it can only fly') : (mid < 200 ? 'two atoms' : 'two atoms on a spring'), mid / 2, 172, { align: 'center', color: th.ink2 });
     // jars
     const jx = mid + 8, jw = Math.min(64, (w - jx - 10) / 3 - 10), jH = 130, jy = 34;
     [['Flying', '3/2', f], ['Tumbling', '1', r], ['Ringing', '0 to 1', v]].forEach(([lab, cap, val], i) => {
@@ -177,13 +177,13 @@ const intuition = html`
 <p class="keyidea">Pressure is molecules drumming on the walls; \(c_p\) counts the ways they can hold energy, and that count grows as they heat up.</p>`;
 
 const engine = html`
-<div class="tscroll"><table class="engine-facts t3-table">
+<div class="tscroll"><table class="t-cards t3-table">
 <thead><tr><th>Where (take-off)</th><th>Temperature</th><th>\(c_p\) J/kg·K</th><th>\(\gamma\)</th><th>Speed of sound</th></tr></thead>
 <tbody>
-<tr><td>Inlet air</td><td><span class="num">288 K</span></td><td><span class="num">1,002</span></td><td><span class="num">1.40</span></td><td><span class="num">340 m/s</span></td></tr>
-<tr><td>Compressor exit air</td><td><span class="num">about 873 K</span></td><td><span class="num">1,115</span></td><td><span class="num">1.35</span></td><td><span class="num">580 m/s</span></td></tr>
-<tr><td>Combustor exit gas</td><td><span class="num">about 1,873 K</span></td><td><span class="num">1,310</span></td><td><span class="num">1.28</span></td><td><span class="num">830 m/s</span></td></tr>
-<tr><td>Turbine exit gas</td><td><span class="num">about 920 K</span></td><td><span class="num">1,175</span></td><td><span class="num">1.32</span></td><td><span class="num">590 m/s</span></td></tr>
+<tr><td>Inlet air</td><td data-label="Temperature"><span class="num">288 K</span></td><td data-label="cₚ, J/kg·K"><span class="num">1,002</span></td><td data-label="γ"><span class="num">1.40</span></td><td data-label="Speed of sound"><span class="num">340 m/s</span></td></tr>
+<tr><td>Compressor exit air</td><td data-label="Temperature"><span class="num">about 873 K</span></td><td data-label="cₚ, J/kg·K"><span class="num">1,115</span></td><td data-label="γ"><span class="num">1.35</span></td><td data-label="Speed of sound"><span class="num">580 m/s</span></td></tr>
+<tr><td>Combustor exit gas</td><td data-label="Temperature"><span class="num">about 1,873 K</span></td><td data-label="cₚ, J/kg·K"><span class="num">1,310</span></td><td data-label="γ"><span class="num">1.28</span></td><td data-label="Speed of sound"><span class="num">830 m/s</span></td></tr>
+<tr><td>Turbine exit gas</td><td data-label="Temperature"><span class="num">about 920 K</span></td><td data-label="cₚ, J/kg·K"><span class="num">1,175</span></td><td data-label="γ"><span class="num">1.32</span></td><td data-label="Speed of sound"><span class="num">590 m/s</span></td></tr>
 </tbody></table></div>
 <ul class="t3-list">
 <li>Burnt gas is still mostly air: at this fuel flow it is about 5.5% CO₂ and 5.3% water vapour by volume. Those three-atom molecules have even more ways to store energy, so \(c_p\) goes up a few per cent more. The gas constant R hardly moves (287.0 against 287.1).</li>
@@ -191,11 +191,11 @@ const engine = html`
 </ul>`;
 
 const maths = html`
-<div class="step"><p class="before">The ideal gas law, in the form engineers use.</p><div class="eq">\[ p = \rho R T, \qquad R = \frac{R_u}{W} = \frac{8.314}{0.02896} = 287\ \text{J/kg·K} \]</div><p class="after">\(R_u\) is universal; dividing by the molar mass W makes it per kilogram of air.</p></div>
-<div class="step"><p class="before">Two specific heats and their ratio.</p><div class="eq">\[ c_p - c_v = R, \qquad \gamma = \frac{c_p}{c_v}, \qquad c_p = \frac{\gamma R}{\gamma - 1} \]</div><p class="after">\(\gamma\) is the springiness. It sets how much temperature you get for a given squeeze, and the speed of sound \(a = \sqrt{\gamma R T}\).</p></div>
+<div class="step"><p class="before">The ideal gas law, in the form engineers use.</p><div class="eq">\[ \begin{gathered} p = \rho R T \\ R = \frac{R_u}{W} = \frac{8.314}{0.02896} = 287\ \text{J/kg·K} \end{gathered} \]</div><p class="after">\(R_u\) is universal; dividing by the molar mass W makes it per kilogram of air.</p></div>
+<div class="step"><p class="before">Two specific heats and their ratio.</p><div class="eq">\[ \begin{gathered} c_p - c_v = R \\ \gamma = \frac{c_p}{c_v} \\ c_p = \frac{\gamma R}{\gamma - 1} \end{gathered} \]</div><p class="after">\(\gamma\) is the springiness. It sets how much temperature you get for a given squeeze, and the speed of sound \(a = \sqrt{\gamma R T}\).</p></div>
 <div class="step"><p class="before">Real \(c_p\) varies with temperature. NASA fits it, for each gas, with a polynomial.</p><div class="eq">\[ \frac{c_p}{R} = a_1 + a_2 T + a_3 T^2 + a_4 T^3 + a_5 T^4 \]</div><p class="after">Five numbers per gas per temperature range (one set below 1,000 K, one above). Two more, \(a_6\) and \(a_7\), give enthalpy and entropy by integrating: \( h/RT = a_1 + a_2 T/2 + a_3 T^2/3 + a_4 T^3/4 + a_5 T^4/5 + a_6/T \).</p></div>
 <div class="step"><p class="before">A mixture's \(c_p\) is the mole-weighted sum, turned back into per-kilogram.</p><div class="eq">\[ c_{p,\text{mix}} = \frac{\sum_i X_i\, \bar c_{p,i}}{\sum_i X_i W_i} \]</div><p class="after">Air is 78.08% N₂, 20.95% O₂ and 0.97% argon by mole. Burnt gas swaps some O₂ for CO₂ and H₂O.</p></div>
-<div class="step" data-lv="3"><p class="before">Where the curve comes from: each way of storing energy holds \(\tfrac12 R\) per mole, and vibration switches on gradually.</p><div class="eq">\[ \frac{c_v}{R} = \frac32 + 1 + \frac{(\theta/T)^2 e^{\theta/T}}{\left(e^{\theta/T} - 1\right)^2}, \qquad \theta_{N_2} = 3{,}390\ \text{K},\ \theta_{O_2} = 2{,}270\ \text{K} \]</div><p class="after">Flying, tumbling, ringing. At room temperature the last term is nearly zero; by 1,700 K it is 0.7 for nitrogen. This simple model lands within 2% of the NASA fit.</p></div>
+<div class="step" data-lv="3"><p class="before">Where the curve comes from: each way of storing energy holds \(\tfrac12 R\) per mole, and vibration switches on gradually.</p><div class="eq">\[ \begin{gathered} \frac{c_v}{R} = \frac32 + 1 + \frac{(\theta/T)^2 e^{\theta/T}}{\left(e^{\theta/T} - 1\right)^2} \\ \theta_{N_2} = 3{,}390\ \text{K} \\ \theta_{O_2} = 2{,}270\ \text{K} \end{gathered} \]</div><p class="after">Flying, tumbling, ringing. At room temperature the last term is nearly zero; by 1,700 K it is 0.7 for nitrogen. This simple model lands within 2% of the NASA fit.</p></div>
 <div class="worked"><p class="worked-t">Worked example: the fuel you would miss</p><p>Heat 1 kg of air from 288.15 K to 1,700 K.</p>
 <details><summary>Show the working</summary><p>With constant \(c_p = 1005\): \(1005 \times 1411.85 = 1{,}419\) kJ. Integrating the NASA polynomial for air: 1,591 kJ (a mean \(c_p\) of 1,127).</p><p class="answer">the constant value is 10.8% low</p></details></div>
 <div class="worked"><p class="worked-t">Worked example: the exhaust temperature you would get wrong</p><p>Gas at 1,700 K expands ideally through a pressure ratio of 4.</p>
@@ -279,12 +279,12 @@ TF.registerConcept({
   ],
   widgets: {
     't3-cp': {
-      title: 'How hard is it to heat?', lv: 2, height: { wide: 560, phone: 1060 },
+      title: 'How hard is it to heat?', lv: 2,
       notice: ['Argon is a flat line: a single atom cannot tumble or ring.', 'CO₂ and H₂O sit far above air and climb fastest.', 'The air curve is nearly flat to 400 K, which is why the school value works for weather and wings but not for turbines.'],
       mount: mountCp
     },
     't3-modes': {
-      title: 'Fly, tumble, ring', lv: 2, height: { wide: 420, phone: 760 },
+      title: 'Fly, tumble, ring', lv: 2,
       notice: ['The third jar is empty until about 500 K, then fills slowly.', 'Oxygen starts ringing earlier than nitrogen because its bond is softer.'],
       mount: mountModes
     }

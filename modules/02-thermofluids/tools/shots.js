@@ -9,6 +9,7 @@
             --keep-intro (do not pre-mark the opening as seen)  --full (full-page sheet scroll capture is not possible; ignored)
             --scroll SECTION (scroll the sheet to a section id first)  --eval "js" (run in the page before the shot)
 
+   The lesson is a deck of beats (core.js "beats"): --eval "TF.deck.next()" or a route like #t4/intuition/2 picks a beat.
    CDN handling: three@0.160.0 is served from /tmp/tf/package (npm pack of three), KaTeX CSS from tools/node_modules/katex,
    Google Fonts aborted (system fonts). With --cdn blocked everything external is aborted.
    Any console error fails the run. */
@@ -134,7 +135,20 @@ async function interact(browser, base) {
   // Next 13 times from t4 follows the route
   await go('#t4');
   const seen = [await page.evaluate(() => TF.state.view)];
-  for (let i = 0; i < 13; i++) { await page.click('.sheet-ft .btn-p'); await page.waitForTimeout(150); seen.push(await page.evaluate(() => TF.state.view)); }
+  // the lesson is a deck of beats: walk every beat of t4 with Next, then jump to the last beat of each concept and press Next
+  const nT4 = await page.evaluate(() => TF.deck.count);
+  for (let i = 1; i < nT4; i++) { await page.click('#ftNext'); await page.waitForTimeout(60); }
+  const atEnd = await page.evaluate(() => TF.deck.index === TF.deck.count - 1 && TF.state.view === 't4');
+  (atEnd ? ok : bad)('Next walks all ' + nT4 + ' beats of t4 (' + (await page.evaluate(() => TF.deck.list().join(' '))) + ')');
+  for (let i = 0; i < 13; i++) { await page.evaluate(() => TF.deck.last()); await page.click('#ftNext'); await page.waitForTimeout(150); seen.push(await page.evaluate(() => TF.state.view)); }
+  // arrow keys move between beats; deep links land on a section's beat
+  await go('#t9/maths');
+  const dl = await page.evaluate(() => TF.deck.beat());
+  (dl && dl.sec === 'maths' ? ok : bad)('deep link #t9/maths lands on ' + JSON.stringify(dl));
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(100);
+  const ar = await page.evaluate(() => TF.deck.beat());
+  (ar && ar.sec !== 'maths' || (ar && ar.n === 1) ? ok : bad)('ArrowRight moves to the next beat: ' + JSON.stringify(ar));
   const want = ['t4', 't1', 't2', 't3', 't5', 't11', 't6', 't8', 't9', 't10', 't13', 't12', 't7', 't14'];
   (seen.join() === want.join() ? ok : bad)('Next x13 follows the route: ' + seen.join(' '));
   // tick t4, reload, still ticked, foreign ids kept

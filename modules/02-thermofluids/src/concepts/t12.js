@@ -72,9 +72,9 @@ TF.registerConcept({
 <div class="step"><p class="before">Any conservation law has the same shape: rate of change of the amount, plus the divergence of its flux, equals sources.</p><div class="eq">\[ \frac{\partial U}{\partial t} + \frac{\partial F(U)}{\partial x} = S \]</div><p class="after">For our nozzle \(U = [\rho A,\ \rho u A,\ E A]\), \(F = [\rho u A,\ (\rho u^2 + p) A,\ u (E + p) A]\) and \(S = [0,\ p\,dA/dx,\ 0]\): mass, momentum, energy (<a data-go="t5">t5</a>).</p></div>
 <div class="step"><p class="before">Integrate over cell i, of width \(\Delta x\).</p><div class="eq">\[ \frac{dU_i}{dt} = -\frac{F_{i+1/2} - F_{i-1/2}}{\Delta x} + S_i \]</div><p class="after">The finite-volume method. The flux at face \(i + \tfrac12\) appears with opposite signs in cells i and i+1, so summed over the mesh everything cancels except the boundaries. Conservation is exact, whatever the cell size.</p></div>
 <div class="step"><p class="before">The simplest face flux for something carried along at speed \(u > 0\): take the value from the cell upstream.</p><div class="eq">\[ F_{i+1/2} = u\,U_i \]</div><p class="after">"Upwind": information comes from where the flow comes from. It is robust and only first-order accurate: its error behaves like an added diffusion of size \(\tfrac12 u\,\Delta x\,(1 - C)\), which smears sharp features.</p></div>
-<div class="step"><p class="before">For gas dynamics, information travels both ways at speeds \(u \pm a\). The Rusanov flux averages left and right and adds just enough upwinding to cover the fastest wave.</p><div class="eq">\[ F_{i+1/2} = \tfrac12\left(F_L + F_R\right) - \tfrac12\,\lambda_\text{max}\left(U_R - U_L\right), \qquad \lambda_\text{max} = \max(|u| + a) \]</div><p class="after">This is the scheme in the live solver. Fancier fluxes (Roe, HLLC, AUSM) add less smearing; the idea is the same.</p></div>
+<div class="step"><p class="before">For gas dynamics, information travels both ways at speeds \(u \pm a\). The Rusanov flux averages left and right and adds just enough upwinding to cover the fastest wave.</p><div class="eq">\[ \begin{gathered} F_{i+1/2} = \tfrac12\left(F_L + F_R\right) - \tfrac12\,\lambda_\text{max}\left(U_R - U_L\right) \\ \lambda_\text{max} = \max(|u| + a) \end{gathered} \]</div><p class="after">This is the scheme in the live solver. Fancier fluxes (Roe, HLLC, AUSM) add less smearing; the idea is the same.</p></div>
 <div class="step"><p class="before">An explicit time step must not let information skip a cell.</p><div class="eq">\[ C = \frac{(|u| + a)\,\Delta t}{\Delta x} \le 1 \]</div><p class="after">The Courant-Friedrichs-Lewy (CFL) condition. Break it and errors grow without limit.</p></div>
-<div class="step" data-lv="4"><p class="before">Run three meshes, each r times finer than the last, giving results \(f_3\) (coarse), \(f_2\), \(f_1\) (fine). The observed order of accuracy, the extrapolated answer and the grid convergence index are:</p><div class="eq">\[ p = \frac{\ln\!\big[(f_3 - f_2)/(f_2 - f_1)\big]}{\ln r}, \qquad f_\text{exact} \approx f_1 + \frac{f_1 - f_2}{r^p - 1}, \qquad \text{GCI} = \frac{1.25\,\left|(f_1 - f_2)/f_1\right|}{r^p - 1} \]</div><p class="after">Richardson extrapolation and Roache's GCI: an error bar for your fine-mesh answer. A CFD number without one is an anecdote.</p></div>
+<div class="step" data-lv="4"><p class="before">Run three meshes, each r times finer than the last, giving results \(f_3\) (coarse), \(f_2\), \(f_1\) (fine). The observed order of accuracy, the extrapolated answer and the grid convergence index are:</p><div class="eq">\[ \begin{gathered} p = \frac{\ln\!\big[(f_3 - f_2)/(f_2 - f_1)\big]}{\ln r} \\ f_\text{exact} \approx f_1 + \frac{f_1 - f_2}{r^p - 1} \\ \text{GCI} = \frac{1.25\,\left|(f_1 - f_2)/f_1\right|}{r^p - 1} \end{gathered} \]</div><p class="after">Richardson extrapolation and Roache's GCI: an error bar for your fine-mesh answer. A CFD number without one is an anecdote.</p></div>
 <div class="worked" data-lv="4"><h3>A grid study on this page's solver</h3><p>Mass flow through the nozzle on 100, 200 and 400 cells with the first-order scheme: 0.70003, 0.69257, 0.68870 (non-dimensional, as the widget reports it).</p><details><summary>Show the working</summary><p>\(p = \ln(0.00746/0.00387)/\ln 2 = 0.95\) (first order, as designed). Extrapolated: \(0.68870 - 0.00387/(2^{0.95} - 1) = 0.6845\). GCI \(= 1.25 \times 0.00562/0.928 = 0.76\%\).</p><p class="answer">0.6845 ± 0.76%. Exact: 0.6847</p><p>The fine-mesh answer itself was 0.58% out, safely inside its error bar.</p></details></div>
 <div class="worked"><h3>The time step</h3><p>Cells 1 mm long; fastest wave 700 m/s.</p><details><summary>Show the working</summary><p>\(\Delta t \le \Delta x/(|u| + a) = 0.001/700\) s.</p><p class="answer">Under 1.4 µs; 10 ms of flow takes about 7,000 steps</p></details></div>`,
 
@@ -123,14 +123,15 @@ TF.registerConcept({
   },
   widgets: {
     't12-refine': {
-      title: 'Refine the mesh', lv: 1, height: { wide: 230, phone: 260 },
+      title: 'Refine the mesh', lv: 1,
       mount(el, ctx) {
-        let N = 8, stop = null; const ex = exactNozzle(0.6784, 400);
-        const cv = C.canvas(el, { ctx, h: w => w < 420 ? 150 : 160, label: 'The nozzle drawn as boxes, each one flat colour', draw(g, w, h, th) {
+        let N = 8, stop = null; const ex = exactNozzle(0.6784, 400); C.root(el);
+        const cv = C.canvas(el, { ctx, h: w => w < 420 ? 176 : 190, label: 'The nozzle drawn as boxes, each one flat colour', draw(g, w, h, th) {
           C.night(g, 0, 0, w, h); const xc = [], M = [];
           for (let i = 0; i < N; i++) { const a = i * 3 / N, b = (i + 1) * 3 / N; xc.push((a + b) / 2); let s = 0, c = 0; ex.xs.forEach((x, j) => { if (x >= a && x < b + 1e-9) { s += ex.M[j]; c++; } }); M.push(c ? s / c : 0); }
-          C.drawNozzle(g, { x: 0, y: 0, w, h }, { area: AND, x0: 0, x1: 3, xt: 1.5, maxA: 5.95, cells: { xc, M }, cellLines: N <= 60, streaks: false });
-          C.text(g, Math.round(N) + ' boxes', 14, 16, { th, mono: true, color: C.NINK, weight: 600 });
+          C.drawNozzle(g, { x: 0, y: 26, w, h: h - 26 }, { area: AND, x0: 0, x1: 3, xt: 1.5, maxA: 5.95, cells: { xc, M }, cellLines: N <= 60, streaks: false });
+          C.text(g, Math.round(N) + ' boxes, one number each', 14, 16, { th, mono: true, color: C.NINK, weight: 600 });
+          if (w > 420) C.text(g, 'colour: temperature', w - 14, 16, { th, color: C.NINK2, align: 'right' });
         } });
         const row = C.el('div', { class: 'ui-row' }); el.appendChild(row);
         const go = () => { if (stop) { stop(); stop = null; } N = 8; set();
@@ -143,7 +144,7 @@ TF.registerConcept({
       }
     },
     't12-advect': {
-      title: 'Carry a pulse round the track', lv: 2, height: { wide: 640, phone: 900 },
+      title: 'Carry a pulse round the track', lv: 2,
       notice: [
         'Upwind smears; central blows up at any CFL (it takes information from downstream, where there is none).',
         'Lax-Wendroff keeps the pulse sharp but rings; the limiter keeps it sharp without ringing.',
@@ -199,7 +200,7 @@ TF.registerConcept({
       }
     },
     't12-nozzle': {
-      title: 'A live CFD solver', lv: 3, height: { wide: 1000, phone: 1400 },
+      title: 'A live CFD solver', lv: 3,
       notice: [
         'The residual falls in a straight line on the log plot once the shock has settled.',
         'Coarse meshes smear the shock over several cells and clip the peak.',
@@ -210,9 +211,9 @@ TF.registerConcept({
         let N = 50, pb = 0.6784, cfl = 0.8, order = 1, solver, hist = [], running = false, stop = null, status = 'Iterating', divergedAt = null;
         const S = C.scaffold(el, 'stack'); let ex = exactNozzle(pb);
         const build = () => { const c = order === 2 ? Math.min(cfl, 0.5) : cfl; solver = TF.q1d({ N: order === 2 ? Math.min(N, 100) : N, pb, cfl: c, order }); hist = []; status = 'Iterating'; divergedAt = null; ex = exactNozzle(pb); };
-        const pic = C.canvas(S.vis, { ctx, h: w => w < 420 ? 140 : 160, label: 'The nozzle as cells, each coloured by its Mach number', draw(g, w, h, th) {
+        const pic = C.canvas(S.vis, { ctx, h: w => w < 420 ? 166 : 186, label: 'The nozzle as cells, each coloured by its temperature', draw(g, w, h, th) {
           C.night(g, 0, 0, w, h); const M = solver.alive ? solver.mach() : solver.xc.map(() => 0);
-          C.drawNozzle(g, { x: 0, y: 0, w, h }, { area: AND, x0: 0, x1: 3, xt: 1.5, maxA: 5.95, cells: { xc: solver.xc, M }, cellLines: solver.xc.length <= 100, streaks: false });
+          C.drawNozzle(g, { x: 0, y: 26, w, h: h - 26 }, { area: AND, x0: 0, x1: 3, xt: 1.5, maxA: 5.95, cells: { xc: solver.xc, M }, cellLines: solver.xc.length <= 100, streaks: false });
           if (status === 'Diverged') { g.fillStyle = 'rgba(255,79,0,0.35)'; C.rrect(g, 0, 0, w, h, 12); g.fill(); C.text(g, 'Diverged', w / 2, h / 2, { th, align: 'center', color: '#fff1d6', weight: 600, size: 18 }); }
           C.text(g, solver.xc.length + ' cells · iteration ' + C.comma(solver.iter), 14, 16, { th, mono: true, color: C.NINK });
         } });
@@ -261,7 +262,7 @@ TF.registerConcept({
           const alive = solver.alive, M = alive ? solver.mach() : null, sh = alive ? findShock(solver.xc, M) : null;
           R.pk.set((alive ? Math.max(...M).toFixed(2) : '–') + ' / ' + ex.peak.toFixed(2)); R.sh.set((sh === null ? 'none' : sh.toFixed(2)) + ' / ' + (ex.shock === null ? 'none' : ex.shock.toFixed(2)));
           R.md.set((alive && solver.mdot().length ? solver.mdot()[0].toFixed(4) : '–') + ' / ' + (ex.st.regime === 'subsonic' ? (ex.st.mdot * MDOT_EXACT).toFixed(4) : MDOT_EXACT.toFixed(4)));
-          R.it.set(C.comma(solver.iter)); R.res.set(alive ? solver.residual.toExponential(1) : '–');
+          R.it.set(C.comma(solver.iter)); R.res.set(alive ? (solver.residual >= 0.95 ? '1' : C.sci(solver.residual, 1)) : '–');
           if (status === 'Diverged') { tag.set('Diverged', 'warn'); note('Diverged at iteration ' + divergedAt + '. At CFL ' + cfl.toFixed(2) + ' information jumps more than one cell per step. Lower the CFL and reset.'); }
           else tag.set(status === 'Converged' ? 'Converged: the sums are done. Whether they are the right sums is the mesh\'s question.' : 'Iterating', status === 'Converged' ? 'good' : null);
           pic.redraw(); mp.redraw(); rp.redraw();
@@ -271,7 +272,7 @@ TF.registerConcept({
       }
     },
     't12-gci': {
-      title: 'Put an error bar on it', lv: 4, height: { wide: 540, phone: 820 },
+      title: 'Put an error bar on it', lv: 4,
       mount(el, ctx) {
         let f = [0.70003, 0.69257, 0.68870], r = 2; const S = C.scaffold(el, 'split');
         const calc = () => { const [f3, f2, f1] = f, e32 = f3 - f2, e21 = f2 - f1, mono = e32 * e21 > 0 && Math.abs(e21) < Math.abs(e32);

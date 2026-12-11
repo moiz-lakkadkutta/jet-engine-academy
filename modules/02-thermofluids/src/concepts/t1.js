@@ -376,20 +376,20 @@ const intuition = html`
 
 const engine = html`
 <p>One law, four machines.</p>
-<div class="tscroll"><table class="engine-facts t1-table">
+<div class="tscroll"><table class="t-cards t1-table">
 <thead><tr><th>Component</th><th>Work</th><th>Heat</th><th>What the first law says</th></tr></thead>
 <tbody>
-<tr><td>Compressor</td><td>In: <span class="num">about 615 kJ</span> for every kilogram</td><td>Almost none</td><td>Air goes from 15 °C to <span class="num">about 600 °C</span> by squeezing alone</td></tr>
-<tr><td>Combustor</td><td>None</td><td>In: <span class="num">about 1,250 kJ/kg</span> from the fuel</td><td><span class="num">About 600 °C</span> to <span class="num">about 1,600 °C</span> at nearly constant pressure</td></tr>
-<tr><td>Turbine</td><td>Out: enough to drive the compressor and fan</td><td>Almost none</td><td>The gas gives up <span class="num">about 1,000 °C</span></td></tr>
-<tr><td>Inlet and nozzle</td><td>None</td><td>None</td><td>Total enthalpy is constant: temperature is traded for speed, or speed for temperature</td></tr>
+<tr><td>Compressor</td><td data-label="Work">In: <span class="num">about 615 kJ</span> for every kilogram</td><td data-label="Heat">Almost none</td><td data-label="What the first law says">Air goes from 15 °C to <span class="num">about 600 °C</span> by squeezing alone</td></tr>
+<tr><td>Combustor</td><td data-label="Work">None</td><td data-label="Heat">In: <span class="num">about 1,250 kJ/kg</span> from the fuel</td><td data-label="What the first law says"><span class="num">About 600 °C</span> to <span class="num">about 1,600 °C</span> at nearly constant pressure</td></tr>
+<tr><td>Turbine</td><td data-label="Work">Out: enough to drive the compressor and fan</td><td data-label="Heat">Almost none</td><td data-label="What the first law says">The gas gives up <span class="num">about 1,000 °C</span></td></tr>
+<tr><td>Inlet and nozzle</td><td data-label="Work">None</td><td data-label="Heat">None</td><td data-label="What the first law says">Total enthalpy is constant: temperature is traded for speed, or speed for temperature</td></tr>
 </tbody></table></div>
 <p>Compressing the core flow of our engine at take-off (<span class="num">about 120 kg/s</span>) takes <span class="num">about 74 MW</span>, the full-throttle power of roughly 500 family cars, delivered down one shaft.</p>`;
 
 const maths = html`
-<div class="step"><p class="before">The energy account of a fixed lump of gas. Q is heat in, W is work done by the gas.</p><div class="eq">\[ \Delta U = Q - W, \qquad du = \delta q - p\,dv \]</div><p class="after">Compress it (dv negative) with no heat flow and u must rise.</p></div>
-<div class="step"><p class="before">For an ideal gas the account depends on temperature only.</p><div class="eq">\[ u = c_v T, \qquad h \equiv u + pv = c_p T, \qquad c_p - c_v = R \]</div><p class="after">\(c_p\) is bigger than \(c_v\) by exactly the toll \(pv = RT\). For air near room temperature \(c_p \approx 1005\), \(c_v \approx 718\), \(R = 287\) J/kg·K.</p></div>
-<div class="step"><p class="before">Squeeze with no heat flow and no friction. Put step 2 into step 1 and integrate.</p><div class="eq">\[ p\,v^{\gamma} = \text{constant}, \qquad \frac{T_2}{T_1} = \left(\frac{p_2}{p_1}\right)^{(\gamma-1)/\gamma}, \qquad \gamma = \frac{c_p}{c_v} = 1.4 \]</div><p class="after">This one line is the bicycle pump, the compressor and the turbine. Remember the exponent: 0.286 for air.</p></div>
+<div class="step"><p class="before">The energy account of a fixed lump of gas. Q is heat in, W is work done by the gas.</p><div class="eq">\[ \begin{gathered} \Delta U = Q - W \\ du = \delta q - p\,dv \end{gathered} \]</div><p class="after">Compress it (dv negative) with no heat flow and u must rise.</p></div>
+<div class="step"><p class="before">For an ideal gas the account depends on temperature only.</p><div class="eq">\[ \begin{gathered} u = c_v T \\ h \equiv u + pv = c_p T \\ c_p - c_v = R \end{gathered} \]</div><p class="after">\(c_p\) is bigger than \(c_v\) by exactly the toll \(pv = RT\). For air near room temperature \(c_p \approx 1005\), \(c_v \approx 718\), \(R = 287\) J/kg·K.</p></div>
+<div class="step"><p class="before">Squeeze with no heat flow and no friction. Put step 2 into step 1 and integrate.</p><div class="eq">\[ \begin{gathered} p\,v^{\gamma} = \text{constant} \\ \frac{T_2}{T_1} = \left(\frac{p_2}{p_1}\right)^{(\gamma-1)/\gamma} \\ \gamma = \frac{c_p}{c_v} = 1.4 \end{gathered} \]</div><p class="after">This one line is the bicycle pump, the compressor and the turbine. Remember the exponent: 0.286 for air.</p></div>
 <div class="step"><p class="before">Now a steady flow through a machine. Add kinetic energy to the account and use enthalpy for the toll.</p><div class="eq">\[ q - w_s = \left(h_2 + \tfrac12 V_2^2\right) - \left(h_1 + \tfrac12 V_1^2\right) = h_{02} - h_{01} \]</div><p class="after">Heat in minus shaft work out equals the rise in total (stagnation) enthalpy \(h_0\). Every row of the table above is this equation with one or two terms set to zero.</p></div>
 <div class="worked"><p class="worked-t">Worked example: the pump</p><p>Air at 20 °C and 1 bar is squeezed quickly to 4 bar (a tyre at 3 bar on the gauge). How hot does it get?</p>
 <details><summary>Show the working</summary><div class="eq">\[ T_2 = 293.15 \times 4^{0.2857} = 435.6\ \text{K} \]</div><p class="answer">about 162 °C</p><p>A real pump runs cooler only because the barrel carries heat away between strokes.</p></details></div>
@@ -473,12 +473,12 @@ TF.registerConcept({
   ],
   widgets: {
     't1-pump': {
-      title: 'The pump and the can', lv: 2, height: { wide: 820, phone: 1180 },
+      title: 'The pump and the can', lv: 2,
       notice: ['Fast strokes ride the steep curve and the air glows orange; slow strokes hug the shallow one.', 'Squeeze fast, then wait with a bare barrel: the trace sinks straight down as heat leaks out.', 'Squeeze, wait, release: you end colder than you started. You did not get your work back.', 'The three bars always balance: work in minus heat out equals what is now in the air.'],
       mount: mountPump
     },
     't1-pv': {
-      title: 'Four ways to squeeze', lv: 2, height: { wide: 520, phone: 900 },
+      title: 'Four ways to squeeze', lv: 2,
       notice: ['The same two end states can be joined by many paths with different work and heat, but always the same Δu.', 'Work and heat belong to the journey; internal energy belongs to the place.', 'Advanced: add legs and close the loop. Clockwise loops are engines.'],
       mount: mountPV
     }

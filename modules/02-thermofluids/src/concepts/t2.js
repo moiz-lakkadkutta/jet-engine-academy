@@ -286,16 +286,16 @@ const engine = html`
 </dl>`;
 
 const maths = html`
-<div class="step"><p class="before">Entropy is defined by how much heat a perfect (reversible) process would need, weighted by the temperature it arrives at.</p><div class="eq">\[ ds = \frac{\delta q_\text{rev}}{T}, \qquad \Delta S_\text{isolated} \ge 0 \]</div><p class="after">A joule of heat arriving at low temperature raises entropy more than a joule arriving hot. That is why heat falling down a temperature gap makes entropy.</p></div>
+<div class="step"><p class="before">Entropy is defined by how much heat a perfect (reversible) process would need, weighted by the temperature it arrives at.</p><div class="eq">\[ \begin{gathered} ds = \frac{\delta q_\text{rev}}{T} \\ \Delta S_\text{isolated} \ge 0 \end{gathered} \]</div><p class="after">A joule of heat arriving at low temperature raises entropy more than a joule arriving hot. That is why heat falling down a temperature gap makes entropy.</p></div>
 <div class="step"><p class="before">Combine this with the first law for an ideal gas and integrate between two states.</p><div class="eq">\[ s_2 - s_1 = c_p \ln\frac{T_2}{T_1} - R \ln\frac{p_2}{p_1} \]</div><p class="after">Heating raises entropy; squeezing lowers it. In a perfect compressor the two cancel exactly.</p></div>
 <div class="step"><p class="before">Set the change to zero.</p><div class="eq">\[ \frac{T_2}{T_1} = \left(\frac{p_2}{p_1}\right)^{(\gamma-1)/\gamma} \]</div><p class="after">The pump formula from <a data-go="t1">t1</a> again. "No heat, no friction" and "constant entropy" are the same statement.</p></div>
-<div class="step"><p class="before">Score a real machine against the perfect one between the same pressures.</p><div class="eq">\[ \eta_c = \frac{h_{02s} - h_{01}}{h_{02} - h_{01}}, \qquad \eta_t = \frac{h_{03} - h_{04}}{h_{03} - h_{04s}} \]</div><p class="after">Subscript s is the isentropic end state. A compressor needs more work than ideal; a turbine gives less.</p></div>
+<div class="step"><p class="before">Score a real machine against the perfect one between the same pressures.</p><div class="eq">\[ \begin{gathered} \eta_c = \frac{h_{02s} - h_{01}}{h_{02} - h_{01}} \\ \eta_t = \frac{h_{03} - h_{04}}{h_{03} - h_{04s}} \end{gathered} \]</div><p class="after">Subscript s is the isentropic end state. A compressor needs more work than ideal; a turbine gives less.</p></div>
 <div class="step"><p class="before">Turn entropy into money. \(T_0\) is the temperature of the surroundings.</p><div class="eq">\[ W_\text{lost} = T_0\, S_\text{gen} \]</div><p class="after">The Gouy-Stodola theorem: every unit of entropy made costs \(T_0\) units of work, forever.</p></div>
 <div class="step"><p class="before">The ceiling for any heat engine.</p><div class="eq">\[ \eta_\text{Carnot} = 1 - \frac{T_\text{cold}}{T_\text{hot}} \]</div><p class="after">Between 1,873 K and 288 K the ceiling is 85%. Real engines reach about half of that as shaft or jet power.</p></div>
 <div class="worked"><p class="worked-t">Worked example: how much did the compressor waste?</p><p>Same compressor as <a data-go="t1">t1</a>: 288.15 K to 900.1 K at 40:1.</p>
 <details><summary>Show the working</summary><div class="eq">\[ \Delta s = 1005 \ln\frac{900.1}{288.15} - 287 \ln 40 = 1144.8 - 1058.7 \]</div><p class="answer">86 J/kg·K; lost work T₀Δs = 288.15 × 86.1 = 24.8 kJ/kg</p><p data-lv="4"><em>Graduate note:</em> the compressor took 73.8 kJ/kg more than the ideal one, yet only 24.8 kJ/kg counts as lost. The rest left as extra-hot air, which the rest of the cycle can still partly use.</p></details></div>
 <div class="worked"><p class="worked-t">Worked example: two blocks</p><p>1,000 J of heat flows from a block at 600 K to one at 300 K.</p>
-<details><summary>Show the working</summary><div class="eq">\[ S_\text{gen} = 1000 \left(\frac{1}{300} - \frac{1}{600}\right) = 1.67\ \text{J/K}, \qquad W_\text{lost} = 300 \times 1.67 \]</div><p class="answer">500 J lost</p><p>which is exactly the work a perfect engine placed between the blocks would have produced, \(1000 \times (1 - 300/600)\).</p></details></div>`;
+<details><summary>Show the working</summary><div class="eq">\[ \begin{gathered} S_\text{gen} = 1000 \left(\frac{1}{300} - \frac{1}{600}\right) = 1.67\ \text{J/K} \\ W_\text{lost} = 300 \times 1.67 \end{gathered} \]</div><p class="answer">500 J lost</p><p>which is exactly the work a perfect engine placed between the blocks would have produced, \(1000 \times (1 - 300/600)\).</p></details></div>`;
 
 const tryit = html`<p>Now the whole engine. Drag the two orange handles: point 2 up or down sets the pressure ratio, point 3 sets the turbine entry temperature. Then make the components imperfect and watch the hatched lost work appear under the ambient line.</p>
 <div data-widget="t2-ts"></div>`;
@@ -370,12 +370,12 @@ TF.registerConcept({
   ],
   widgets: {
     't2-blocks': {
-      title: 'The one-way street', lv: 2, height: { wide: 760, phone: 960 },
+      title: 'The one-way street', lv: 2,
       notice: ['The energy bar shuffles colours but its length is frozen.', 'The total entropy only climbs.', 'The bigger the temperature gap, the more work is thrown away by simply letting them touch.', 'With the perfect engine, total entropy stays flat and the blocks end colder.'],
       mount: mountBlocks
     },
     't2-ts': {
-      title: 'Draw the engine on a T-s chart', lv: 2, height: { wide: 640, phone: 1260 },
+      title: 'Draw the engine on a T-s chart', lv: 2,
       notice: ['Ideal legs are vertical; lower efficiency leans them right.', 'The hatched rectangles under the ambient line are the lost work, T₀ times entropy made.', 'Raise the pressure ratio: the loop grows tall and thin, and with poor components the net work collapses to nothing.'],
       mount: mountTS
     }

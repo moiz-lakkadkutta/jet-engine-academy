@@ -86,10 +86,10 @@ TF.registerConcept({
 </dl>`,
 
     maths: html`
-<div class="step"><p class="before">Draw a thin control volume (<a data-go="t5">t5</a>) around a normal shock and apply mass, momentum and energy conservation. Three equations give the state behind from the Mach number in front.</p><div class="eq">\[ M_2^2 = \frac{1 + \frac{\gamma - 1}{2} M_1^2}{\gamma M_1^2 - \frac{\gamma - 1}{2}}, \qquad \frac{p_2}{p_1} = 1 + \frac{2\gamma}{\gamma + 1}\left(M_1^2 - 1\right), \qquad \frac{\rho_2}{\rho_1} = \frac{(\gamma + 1) M_1^2}{(\gamma - 1) M_1^2 + 2} \]</div><p class="after">Temperature follows from the gas law, \(T_2/T_1 = (p_2/p_1)/(\rho_2/\rho_1)\). Total temperature does not change: no heat, no work.</p></div>
-<div class="step"><p class="before">The price.</p><div class="eq">\[ \frac{p_{02}}{p_{01}} = \left(\frac{\rho_2}{\rho_1}\right)^{\gamma/(\gamma - 1)} \left(\frac{p_1}{p_2}\right)^{1/(\gamma - 1)}, \qquad \Delta s = -R \ln\frac{p_{02}}{p_{01}} \]</div><p class="after">The same equations allow a jump the other way, from subsonic to supersonic, but that one would lower entropy. The second law is what forbids it. For weak shocks the loss grows like the cube of \((M_1^2 - 1)\), which is why they are nearly free.</p></div>
+<div class="step"><p class="before">Draw a thin control volume (<a data-go="t5">t5</a>) around a normal shock and apply mass, momentum and energy conservation. Three equations give the state behind from the Mach number in front.</p><div class="eq">\[ \begin{gathered} M_2^2 = \frac{1 + \frac{\gamma - 1}{2} M_1^2}{\gamma M_1^2 - \frac{\gamma - 1}{2}} \\ \frac{p_2}{p_1} = 1 + \frac{2\gamma}{\gamma + 1}\left(M_1^2 - 1\right) \\ \frac{\rho_2}{\rho_1} = \frac{(\gamma + 1) M_1^2}{(\gamma - 1) M_1^2 + 2} \end{gathered} \]</div><p class="after">Temperature follows from the gas law, \(T_2/T_1 = (p_2/p_1)/(\rho_2/\rho_1)\). Total temperature does not change: no heat, no work.</p></div>
+<div class="step"><p class="before">The price.</p><div class="eq">\[ \begin{gathered} \frac{p_{02}}{p_{01}} = \left(\frac{\rho_2}{\rho_1}\right)^{\gamma/(\gamma - 1)} \left(\frac{p_1}{p_2}\right)^{1/(\gamma - 1)} \\ \Delta s = -R \ln\frac{p_{02}}{p_{01}} \end{gathered} \]</div><p class="after">The same equations allow a jump the other way, from subsonic to supersonic, but that one would lower entropy. The second law is what forbids it. For weak shocks the loss grows like the cube of \((M_1^2 - 1)\), which is why they are nearly free.</p></div>
 <div class="step"><p class="before">An oblique shock is a normal shock for the part of the velocity that crosses it; the part along it is untouched. With wave angle \(\beta\) and turning angle \(\theta\):</p><div class="eq">\[ \tan\theta = 2\cot\beta\,\frac{M_1^2 \sin^2\beta - 1}{M_1^2(\gamma + \cos 2\beta) + 2} \]</div><p class="after">Use \(M_1 \sin\beta\) in the normal-shock formulas. For each turn there are two solutions, weak and strong; nature usually picks the weak one. Past a maximum turn (23° at Mach 2) there is no solution and the shock detaches and stands off as a bow wave.</p></div>
-<div class="step"><p class="before">For smooth turning away from the flow, the Prandtl-Meyer function gives the total angle a flow has turned through to reach Mach M from Mach 1.</p><div class="eq">\[ \nu(M) = \sqrt{\frac{\gamma + 1}{\gamma - 1}}\,\tan^{-1}\!\sqrt{\frac{\gamma - 1}{\gamma + 1}\left(M^2 - 1\right)} - \tan^{-1}\!\sqrt{M^2 - 1} \]</div><p class="after">Turn a further angle \(\theta\) and \(\nu(M_2) = \nu(M_1) + \theta\). No loss: total pressure is unchanged.</p></div>
+<div class="step"><p class="before">For smooth turning away from the flow, the Prandtl-Meyer function gives the total angle a flow has turned through to reach Mach M from Mach 1.</p><div class="eq">\[ \begin{aligned} \nu(M) = {} &\sqrt{\frac{\gamma + 1}{\gamma - 1}}\,\tan^{-1}\!\sqrt{\frac{\gamma - 1}{\gamma + 1}\left(M^2 - 1\right)} \\ &- \tan^{-1}\!\sqrt{M^2 - 1} \end{aligned} \]</div><p class="after">Turn a further angle \(\theta\) and \(\nu(M_2) = \nu(M_1) + \theta\). No loss: total pressure is unchanged.</p></div>
 <div class="step" data-lv="4"><p class="before">Shock diamonds repeat with a spacing set by the jet's fully expanded Mach number \(M_j\) and its width D (Prandtl's formula, refined by Pack).</p><div class="eq">\[ L \approx 1.306\, D \sqrt{M_j^2 - 1} \]</div><p class="after">Count diamonds in a photo and you can estimate the jet's Mach number. Exercise 03 does exactly that.</p></div>
 <div class="worked"><h3>Normal shock at Mach 2</h3><p>Air, \(\gamma = 1.4\), \(M_1 = 2\).</p><details><summary>Show the working</summary><p>\(p_2/p_1 = 1 + \tfrac{2.8}{2.4}(4 - 1) = 4.5\); \(\rho_2/\rho_1 = 2.4 \times 4/(0.4 \times 4 + 2) = 2.667\); \(T_2/T_1 = 4.5/2.667\).</p><p class="answer">M2 = 0.577; p x 4.5; ρ x 2.667; T x 1.6875; p0 x 0.721</p></details></div>
 <div class="worked"><h3>The same job done gently</h3><p>Mach 2 flow meets a 10° wedge, then a normal shock.</p><details><summary>Show the working</summary><p>The weak solution is \(\beta = 39.3°\), so the normal component is \(2 \sin 39.3° = 1.267\); pressure x 1.707, total pressure x 0.985, and \(M_2 = 1.64\). Follow it with a normal shock at Mach 1.64: total pressure x 0.880.</p><p class="answer">0.985 x 0.880 = 0.866 kept, against 0.721 for one normal shock</p></details></div>
@@ -124,7 +124,7 @@ TF.registerConcept({
       options: [
         { t: 'It slows down smoothly through the widening part', common: true, why: 'A subsonic flow would. But supersonic flow speeds up in a widening duct. It is going the wrong way and cannot hear the room.' },
         { t: 'It cannot: the room pressure drops to match', why: 'The room is very large.' },
-        { t: 'With a sudden jump: a shock', ok: true, why: 'Yes. Drag the back pressure and watch where it stands.' }
+        { t: 'With a sudden jump: a shock', ok: true, why: 'Drag the back pressure and watch where it stands.' }
       ],
       gate: 't9-cd'
     }
@@ -132,7 +132,7 @@ TF.registerConcept({
   widgets: {
     /* ------------------------------------------------------------------ */
     't9-walk': {
-      title: 'Walking the nozzle', lv: 2, height: { wide: 520, phone: 610 },
+      title: 'Walking the nozzle', lv: 2,
       mount(el, ctx) {
         const steps = [
           [0.97, 'Subsonic everywhere: a venturi. Speeds up to the throat, slows down after.'],
@@ -141,10 +141,10 @@ TF.registerConcept({
           [0.513, 'The shock is exactly at the exit.'],
           [0.3, 'The nozzle is now supersonic all the way, but the jet comes out at lower pressure than the room. The room squeezes it through slanted shocks: <b>over-expanded</b>. Diamonds appear.'],
           [0.094, 'Jet pressure equals room pressure. No waves. This is the <b>design point</b>. Any lower and the jet comes out at higher pressure than the room and bursts outwards through expansion fans: <b>under-expanded</b>. Diamonds again.']];
-        let pb = steps[0][0], ready = false;
+        let pb = steps[0][0], ready = false; C.root(el);
         const pic = C.canvas(el, { ctx, h: w => w < 420 ? 200 : 220, label: 'The nozzle at the current step', draw(g, w, h, th) {
           const s = nozzleState(2, pb); C.night(g, 0, 0, w, h);
-          C.drawNozzle(g, { x: 0, y: 30, w, h: h - 62 }, { area: s.area, x0: 0, x1: 1, xt: s.xt, maxA: 2.3, M: s.M, shockX: s.xs, plume: s.plume });
+          C.drawNozzle(g, { x: 0, y: 30, w, h: h - 62 }, { area: s.area, x0: 0, x1: 1, xt: s.xt, maxA: 2.3, M: s.M, shockX: s.xs, plume: s.plume, machTags: tagsFor(s) });
           C.text(g, 'back pressure ' + pb.toFixed(3) + ' p₀', 12, 17, { th, mono: true, color: C.NINK });
           C.text(g, s.name, 12, h - 15, { th, color: C.NINK });
         } });
@@ -156,7 +156,7 @@ TF.registerConcept({
     },
     /* ------------------------------------------------------------------ */
     't9-cd': {
-      title: 'Throttle the nozzle', lv: 2, height: { wide: 900, phone: 1250 },
+      title: 'Throttle the nozzle', lv: 2,
       notice: [
         'The mass-flow readout freezes as soon as the throat chokes.',
         'The shock walks down the nozzle as the back pressure falls, getting stronger as it goes.',
@@ -169,14 +169,12 @@ TF.registerConcept({
         const uOf = pb => pb >= 0.2 ? (1 - pb) * 0.75 / 0.8 : 0.75 + 0.25 * (Math.log10(pb) - Math.log10(0.2)) / (Math.log10(0.01) - Math.log10(0.2));
         const S = C.scaffold(el, 'stack');
         const cur = () => nozzleState(ar, pbOf(u), g);
-        const pic = C.canvas(S.vis, { ctx, h: w => w < 420 ? 210 : 240, label: 'Converging-diverging nozzle coloured by Mach number, with its jet', draw(gc, w, h, th) {
+        const pic = C.canvas(S.vis, { ctx, h: w => w < 420 ? 230 : 250, label: 'Converging-diverging nozzle coloured by static temperature, with Mach numbers marked and its jet', draw(gc, w, h, th) {
           const s = cur(); C.night(gc, 0, 0, w, h);
-          const r = C.drawNozzle(gc, { x: 0, y: 28, w, h: h - 74 }, { area: s.area, x0: 0, x1: 1, xt: s.xt, maxA: Math.max(2.3, ar), M: s.M, shockX: s.xs, plume: s.plume });
-          if (s.xs !== null) C.text(gc, 'shock, Mach ' + s.st.Mshock.toFixed(2), r.X(s.xs), 14, { th, mono: true, align: 'center', color: '#fff1d6' });
-          // Mach key: the two-ended scale
-          const kx = 12, ky = h - 18, kw = Math.min(220, w * 0.45);
-          for (let i = 0; i < kw; i++) { gc.fillStyle = C.mach(3 * i / kw); gc.fillRect(kx + i, ky, 1.2, 8); }
-          C.text(gc, '0', kx, ky - 8, { th, mono: true, color: C.NINK2 }); C.text(gc, 'Mach 1', kx + kw / 3, ky - 8, { th, mono: true, color: C.NINK2, align: 'center' }); C.text(gc, '3', kx + kw, ky - 8, { th, mono: true, color: C.NINK2, align: 'right' });
+          const r = C.drawNozzle(gc, { x: 0, y: 28, w, h: h - 80 }, { area: s.area, x0: 0, x1: 1, xt: s.xt, maxA: Math.max(2.3, ar), M: s.M, shockX: s.xs, plume: s.plume, g, machTags: tagsFor(s) });
+          if (s.xs !== null) C.text(gc, 'shock: Mach ' + s.st.Mshock.toFixed(2) + ' → ' + s.M(Math.min(1, s.xs + 1e-4)).toFixed(2), Math.min(Math.max(r.X(s.xs), 120), w - 120), 14, { th, mono: true, align: 'center', color: '#fff1d6' });
+          // temperature key: colour is temperature everywhere in this module; Mach is the streak length and the tags
+          const kw = Math.min(200, w - 24); C.tempKey(gc, 12, h - 36, kw, 300, 1000, th, w - kw - 24 > 150 ? 'colour: static temperature' : '');
         } });
         const plot = C.canvas(S.vis, { ctx, h: w => w < 420 ? 240 : 260, label: 'Pressure along the nozzle', draw(gc, w, h, th) {
           const s = cur(), pb = pbOf(u);
@@ -197,11 +195,11 @@ TF.registerConcept({
         C.ui.chips(S.ctl, [{ label: 'Sea level, fighter at full reheat', ar: 1.6, pb: 0.25 }, { label: 'Design point', ar: null, pb: 'design' }, { label: 'Vacuum', ar: null, pb: 0.01 }], c => {
           if (c.ar) { ar = c.ar; sAr.set(ar, true); } const pb = c.pb === 'design' ? TF.gas.nozzle(ar, 0.5, g).pb3 : c.pb; u = uOf(pb); sPb.set(u, true); traces.length = 0; upd(); syncStage(ctx, { exitRatio: ar, pb: Math.max(0.03, pb) }); });
         const banner = C.ui.tag(S.ctl);
-        const R = C.readouts(S.ctl, [{ key: 'mf', label: 'Mass flow, of choked', unit: '%' }, { key: 'Me', label: 'Exit Mach', unit: '' }, { key: 'sh', label: 'Shock at A/A_t (Mach)', unit: '' }, { key: 'loss', label: 'Total pressure lost in nozzle', unit: '%' }, { key: 'cf', label: 'Thrust coefficient C_F', unit: '', big: true }]);
+        const R = C.readouts(S.ctl, [{ key: 'mf', label: 'Mass flow, of choked', unit: '%' }, { key: 'Me', label: 'Exit Mach', unit: '' }, { key: 'sh', label: 'Shock at A/A* (Mach before it)', unit: '' }, { key: 'loss', label: 'Total pressure lost in nozzle', unit: '%' }, { key: 'cf', label: 'Thrust coefficient', unit: '', big: true }]);
         const adv = C.el('details', { class: 't9-adv' }, C.el('summary', {}, 'Advanced: which exit size gives the most thrust at this back pressure?')); S.ctl.appendChild(adv);
         const cfp = C.canvas(adv, { ctx, h: 220, label: 'Thrust coefficient against exit area ratio', draw(gc, w, h, th) {
           const pb = pbOf(u), f = a => C.thrustCoef(a, pb, g).CF, ars = C.linspace(1.02, 4, 150), vals = ars.map(f), mx = Math.max(...vals);
-          const m = C.chart(gc, { x: 0, y: 4, w, h: h - 4 }, { x: { min: 1, max: 4, label: 'Exit area / throat area' }, y: { min: Math.max(0, Math.min(...vals) - 0.05), max: mx * 1.06, label: 'C_F' } }, th);
+          const m = C.chart(gc, { x: 0, y: 4, w, h: h - 4 }, { x: { min: 1, max: 4, label: 'Exit area / throat area' }, y: { min: Math.max(0, Math.min(...vals) - 0.05), max: mx * 1.06, label: 'Thrust coefficient' } }, th);
           C.series(gc, m, ars.map((a, i) => [a, vals[i]]), { color: th.ink, width: 2.5 });
           const ib = vals.indexOf(mx); C.dot(gc, m.X(ars[ib]), m.Y(mx), 5, th.good); C.text(gc, 'peak: perfectly expanded', m.X(ars[ib]), m.Y(mx) - 14, { th, align: ars[ib] > 3 ? 'right' : 'center', color: th.good, weight: 600 });
           C.handle(gc, m.X(ar), m.Y(f(ar)), th);
@@ -222,7 +220,7 @@ TF.registerConcept({
     },
     /* ------------------------------------------------------------------ */
     't9-wedge': {
-      title: 'Turn a supersonic flow', lv: 3, height: { wide: 900, phone: 1300 },
+      title: 'Turn a supersonic flow', lv: 3,
       notice: [
         'The same 10° turn costs 1.5% of total pressure as a compression and nothing as an expansion.',
         'Shocks get steeper and stronger as the turn grows.',
@@ -339,36 +337,87 @@ TF.registerConcept({
     },
     /* ------------------------------------------------------------------ */
     't9-jam': {
-      title: 'Make a traffic jam', lv: 1, height: { wide: 460, phone: 640 },
-      caption: 'This is an analogy, not gas dynamics. But the mathematics of the sharp front is the same family.',
-      notice: ['The jam\'s edges are sharp.', 'The jam travels backwards while every car moves forwards.', 'Cars enter it fast and leave it slowly.'],
+      title: 'Make a traffic jam', lv: 1,
+      caption: 'An analogy, not gas dynamics: the cars follow a standard "optimal velocity" driver model. But a sharp front that cars (or molecules) enter fast and leave slow is the same mathematics as a shock.',
+      notice: ['Brake lights ripple <b>backwards</b> round the ring while every car keeps driving forwards. In the time chart the red band leans the other way from the car tracks.', 'The front of the jam is sharp: you arrive at full speed and stop within a few car lengths. That is your shock.', 'Make the drivers more alert and the jam melts away. Sluggish drivers keep it alive for ever.'],
       mount(el, ctx) {
-        const N = 30, Lr = 60, V = h => Math.tanh(h - 2) + Math.tanh(2);
-        let x, v, t, brake, stop = null; const reset = () => { x = Float64Array.from({ length: N }, (_, i) => i * Lr / N); v = new Float64Array(N).fill(V(2)); t = 0; brake = 0; };
+        const S = C.scaffold(el, 'stack');
+        const N = 30, Lr = 60, V = h => Math.tanh(h - 2) + Math.tanh(2), V0 = V(Lr / N), KMH = 120 / V(1e9), YOU = 12; // top speed on an empty road = 120 km/h
+        let x, v, acc, t, brake, alert = 1, hist, nextRec, stop = null, playing = true;
+        const reset = () => { x = Float64Array.from({ length: N }, (_, i) => i * Lr / N); v = new Float64Array(N).fill(V0); acc = new Float64Array(N); t = 0; brake = 0; hist = []; nextRec = 0; };
         reset();
-        const step = dt => { const a = new Float64Array(N); for (let i = 0; i < N; i++) { const h = ((x[(i + 1) % N] - x[i]) % Lr + Lr) % Lr; a[i] = 1 * (V(h) - v[i]); }
-          for (let i = 0; i < N; i++) { if (i === 0 && brake > 0) { v[0] = 0.1; } else v[i] = Math.max(0, v[i] + a[i] * dt); x[i] = (x[i] + v[i] * dt) % Lr; } brake = Math.max(0, brake - dt); t += dt; };
-        const vmax = V(1e9);
-        const cv = C.canvas(el, { ctx, h: w => w < 520 ? 440 : 300, label: 'Cars on a ring road, coloured by speed, and the density of cars around the ring', draw(g, w, h, T) {
-          const narrow = w < 520, ringW = narrow ? Math.min(w - 12, 200) : Math.min(w * 0.46, h - 20), ringH = narrow ? 200 : h;
-          const cx = narrow ? w / 2 : ringW / 2 + 6, cy = ringH / 2, R = Math.min(ringW, ringH) / 2 - 14;
-          if (narrow) C.night(g, 0, 0, w, ringH); else C.night(g, 0, 0, ringW + 12, h);
-          g.strokeStyle = '#2b3038'; g.lineWidth = 16; g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.stroke();
-          for (let i = 0; i < N; i++) { const a = x[i] / Lr * 2 * Math.PI - Math.PI / 2, s = Math.min(1, v[i] / vmax); C.dot(g, cx + R * Math.cos(a), cy + R * Math.sin(a), i === 0 ? 6 : 5, C.mach(2.6 * s), i === 0 ? '#f4f1ea' : null, 1.5); }
-          C.text(g, 't = ' + t.toFixed(0) + ' s', cx, cy, { th: T, mono: true, align: 'center', color: C.NINK2 });
-          // density around the ring
-          const px = narrow ? 0 : ringW + 24, py = narrow ? ringH + 12 : 4, m = C.chart(g, { x: px, y: py, w: w - px, h: h - py }, { x: { min: 0, max: Lr, label: 'Position round the ring', ticks: [0, 20, 40, 60] }, y: { min: 0, max: 1.2, label: 'Cars per unit road', ticks: [0, 0.5, 1] }, pad: { l: 44 } }, T);
-          const pts = []; for (let k = 0; k <= 120; k++) { const X = k * Lr / 120; let d = 0; for (let i = 0; i < N; i++) { let dx = Math.abs(X - x[i]); dx = Math.min(dx, Lr - dx); d += Math.exp(-dx * dx / (2 * 1.6 * 1.6)) / (1.6 * sq(2 * Math.PI)); } pts.push([X, d]); }
-          C.series(g, m, pts, { color: '#ff4f00', width: 2.5 });
-          C.hline(g, m, N / Lr, { color: T.ink3, width: 1 });
+        const head = i => ((x[(i + 1) % N] - x[i]) % Lr + Lr) % Lr;
+        const step = dt => {
+          for (let i = 0; i < N; i++) acc[i] = alert * (V(head(i)) - v[i]);
+          for (let i = 0; i < N; i++) { if (i === 0 && brake > 0) { acc[0] = (0.05 - v[0]) / dt; v[0] = 0.05; } else v[i] = Math.max(0, v[i] + acc[i] * dt); x[i] = (x[i] + v[i] * dt) % Lr; }
+          brake = Math.max(0, brake - dt); t += dt;
+          if (t >= nextRec) { hist.push({ t, x: Float32Array.from(x), b: Uint8Array.from(acc, a => a < -0.12 ? 1 : 0), s: Float32Array.from(v) }); nextRec = t + 0.4; if (hist.length > 150) hist.shift(); }
+        };
+        const braking = () => { let n = 0; for (let i = 0; i < N; i++) if (acc[i] < -0.12 || v[i] < 0.35 * V0) n++; return n; };
+        // how fast does the jam pattern move? slide the "slow car" profile of 5 s ago round the ring until it best matches now
+        const slowProfile = sn => { const p = new Float32Array(60); for (let i = 0; i < N; i++) if (sn.s[i] < 0.5 * V0) p[Math.floor(sn.x[i] / Lr * 60) % 60] += 1; return p; };
+        const jamSpeed = () => { if (hist.length < 14) return null; const a = hist[hist.length - 14], b = hist[hist.length - 1], pa = slowProfile(a), pb = slowProfile(b);
+          let na = 0, nb = 0; for (let k = 0; k < 60; k++) { na += pa[k]; nb += pb[k]; } if (na < 2 || nb < 2) return null;
+          let best = -1, bs = 0; for (let d = -15; d <= 15; d++) { let o = 0; for (let k = 0; k < 60; k++) { const kk = (k + d + 60) % 60; o += pa[k] * (pb[kk] + 0.5 * pb[(kk + 1) % 60] + 0.5 * pb[(kk + 59) % 60]); } if (o > best) { best = o; bs = d; } }
+          return bs * (Lr / 60) / (b.t - a.t); };
+        const car = (g, px, py, ang, body, lights, trail) => {
+          g.save(); g.translate(px, py); g.rotate(ang);
+          if (trail > 1) { const gr = g.createLinearGradient(-trail - 7, 0, -7, 0); gr.addColorStop(0, 'rgba(244,241,234,0)'); gr.addColorStop(1, 'rgba(244,241,234,0.35)'); g.strokeStyle = gr; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-trail - 7, 0); g.lineTo(-8, 0); g.stroke(); }
+          if (lights) { g.shadowColor = '#ff3b30'; g.shadowBlur = 12; }
+          g.fillStyle = lights ? '#ff3b30' : '#5b616b'; g.fillRect(-8.5, -4.5, 2.5, 3); g.fillRect(-8.5, 1.5, 2.5, 3); g.shadowBlur = 0;
+          g.fillStyle = body; C.rrect(g, -7, -5, 14, 10, 3); g.fill();
+          g.fillStyle = 'rgba(12,15,20,0.55)'; C.rrect(g, 1.5, -3.5, 3.5, 7, 1.5); g.fill();
+          g.restore();
+        };
+        const cv = C.canvas(S.vis, { ctx, h: w => w < 560 ? Math.min(w, 300) + 250 : 330, label: 'Thirty cars on a ring road with their brake lights, and a chart of every car’s journey over time', draw(g, w, h, T) {
+          const narrow = w < 560, side = narrow ? Math.min(w, 300) : Math.min(330, w * 0.46), ringH = narrow ? side : h;
+          const ox = narrow ? (w - side) / 2 : 0, cx = ox + side / 2, cy = ringH / 2, R = side / 2 - 26;
+          C.night(g, ox, 0, side, ringH);
+          // the road: asphalt, kerbs and a dashed centre line
+          g.strokeStyle = '#262b33'; g.lineWidth = 30; g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.stroke();
+          g.strokeStyle = 'rgba(244,241,234,0.16)'; g.lineWidth = 1.5; [R - 15, R + 15].forEach(r => { g.beginPath(); g.arc(cx, cy, r, 0, 2 * Math.PI); g.stroke(); });
+          g.save(); g.setLineDash([6, 9]); g.strokeStyle = 'rgba(244,241,234,0.22)'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.stroke(); g.restore();
+          // driving direction
+          C.text(g, 'traffic flows clockwise →', cx, 16, { th: T, align: 'center', color: C.NINK2 });
+          for (let i = 0; i < N; i++) {
+            const a = x[i] / Lr * 2 * Math.PI - Math.PI / 2, lights = acc[i] < -0.12 || (i === 0 && brake > 0);
+            car(g, cx + R * Math.cos(a), cy + R * Math.sin(a), a + Math.PI / 2, i === YOU ? '#ff4f00' : '#d9dde3', lights, 14 * v[i] / V0);
+          }
+          const ay = x[YOU] / Lr * 2 * Math.PI - Math.PI / 2; C.text(g, 'you', cx + (R - 34) * Math.cos(ay), cy + (R - 34) * Math.sin(ay), { th: T, align: 'center', color: '#ff7a3d', weight: 600 });
+          const nb = braking();
+          C.text(g, nb ? nb + ' cars in the jam' : 'free flow', cx, cy - 10, { th: T, align: 'center', color: nb ? '#ff8a80' : C.NINK, weight: 600 });
+          C.text(g, Math.round(t) + ' s', cx, cy + 14, { th: T, align: 'center', mono: true, color: C.NINK2 });
+          // the space-time chart: one line per car; red where its brake lights were on
+          const px = narrow ? 0 : side + 18, py = narrow ? ringH + 10 : 0, pw = w - px, ph = h - py;
+          const span = 60, tNow = t;
+          const m = C.chart(g, { x: px, y: py, w: pw, h: ph }, { x: { min: 0, max: Lr, label: 'Position round the ring (cars drive →)', ticks: [0, 15, 30, 45, 60], fmt: v => v === 0 ? 'start' : v === Lr ? 'lap' : '' }, y: { min: tNow - span, max: tNow, label: 'Time (now at the top)', fmt: v => Math.round(v - tNow) === 0 ? 'now' : Math.round(v - tNow) + ' s' , ticks: [tNow - 60, tNow - 40, tNow - 20, tNow] }, pad: { l: 60 } }, T);
+          g.save(); g.beginPath(); g.rect(m.L, m.T, m.R - m.L, m.B - m.T); g.clip();
+          for (let i = 0; i < N; i++) {
+            g.strokeStyle = i === YOU ? '#ff4f00' : C.rgba(T.ink, 0.28); g.lineWidth = i === YOU ? 2.2 : 1; g.beginPath(); let prev = null;
+            hist.forEach(sn => { const X = m.X(sn.x[i]), Y = m.Y(sn.t); if (prev !== null && Math.abs(sn.x[i] - prev) < Lr / 2) g.lineTo(X, Y); else g.moveTo(X, Y); prev = sn.x[i]; });
+            g.stroke();
+          }
+          g.fillStyle = '#ff3b30';
+          hist.forEach(sn => { for (let i = 0; i < N; i++) if (sn.b[i]) { g.beginPath(); g.arc(m.X(sn.x[i]), m.Y(sn.t), 2.2, 0, 2 * Math.PI); g.fill(); } });
+          g.restore();
+          const js = jamSpeed();
+          if (js !== null && js < -0.02 && hist.length > 30) C.text(g, '← the jam drifts backwards', m.R - 4, m.T + 12, { th: T, align: 'right', color: T.dark === false ? '#c62f26' : '#ff8a80', weight: 600, bg: C.rgba(T.surface, 0.85) });
+          else if (!hist.length || t < 1) C.text(g, 'Tap the brakes to start a jam', (m.L + m.R) / 2, (m.T + m.B) / 2, { th: T, align: 'center', color: T.ink2, bg: C.rgba(T.surface, 0.85) });
         } });
-        const row = C.el('div', { class: 'w-controls t9-row' }); el.appendChild(row);
-        const run = () => { if (stop) return; if (ctx.reducedMotion) { for (let i = 0; i < 400; i++) step(0.05); cv.redraw(); return; }
-          stop = ctx.anim(dt => { const n = Math.max(1, Math.round(Math.min(dt, 0.05) * 5 / 0.05)); for (let i = 0; i < n; i++) step(0.05); cv.redraw(); if (t > 240) halt(); }); };
+        const sA = C.ui.slider(S.ctl, { label: 'How alert the drivers are', min: 0.5, max: 2.6, step: 0.05, value: alert, fmt: v => v < 1.2 ? 'sluggish' : v < 2 ? 'average' : 'very alert', marks: [{ v: 2, label: 'jams die' }], onInput: v => { alert = v; } });
+        const row = C.el('div', { class: 'ui-row' }); S.ctl.appendChild(row);
+        const loop = () => { if (stop) return; if (ctx.reducedMotion) { for (let i = 0; i < 400; i++) step(0.05); paint(); return; }
+          stop = ctx.anim(dt => { if (!playing) return; const n = Math.max(1, Math.round(Math.min(dt, 0.05) * 4 / 0.05)); for (let i = 0; i < n; i++) step(0.05); paint(); }); };
         const halt = () => { if (stop) { stop(); stop = null; } };
-        C.ui.button(row, { label: 'Tap the brakes', kind: 'primary', onClick: () => { brake = 1; run(); } });
-        C.ui.button(row, { label: ctx.reducedMotion ? 'Advance 20 s' : 'Pause', kind: 'outline', onClick: () => { if (ctx.reducedMotion) run(); else halt(); } });
-        C.ui.button(row, { label: 'Reset', kind: 'outline', onClick: () => { halt(); reset(); cv.redraw(); } });
+        C.ui.button(row, { label: 'Tap the brakes', kind: 'primary', onClick: () => { brake = 1.2; playing = true; if (!ctx.reducedMotion) pb.querySelector('span').textContent = 'Pause'; loop(); } });
+        const pb = ctx.reducedMotion ? C.ui.button(row, { label: 'Advance 20 s', kind: 'outline', onClick: () => loop() }) : C.ui.button(row, { label: 'Pause', kind: 'outline', onClick: () => { playing = !playing; pb.querySelector('span').textContent = playing ? 'Pause' : 'Play'; } });
+        C.ui.button(row, { label: 'Reset', kind: 'outline', onClick: () => { reset(); paint(); } });
+        const R = C.readouts(S.ctl, [{ key: 'you', label: 'Your speed', unit: 'km/h', big: true }, { key: 'n', label: 'Cars in the jam', unit: '' }, { key: 'js', label: 'The jam moves', unit: '' }]);
+        let lastRo = -1;
+        function paint() { cv.redraw(); if (t - lastRo < 0.25 && lastRo >= 0) return; lastRo = t;
+          R.you.set(String(Math.round(v[YOU] * KMH))); R.n.set(String(braking())); const js = jamSpeed();
+          R.js.set(js === null ? 'no jam' : Math.abs(js) < 0.02 ? 'standing still' : Math.round(Math.abs(js) * KMH) + ' km/h ' + (js < 0 ? 'backwards' : 'forwards')); }
+        paint(); loop();
         return { unmount() { halt(); cv.destroy(); } };
       }
     }
@@ -408,3 +457,5 @@ TF.registerConcept({
     ];
   }
 });
+
+function tagsFor(s) { const t = [0.04, s.xt]; if (s.xs !== null && s.xs !== undefined) { if (s.xs - s.xt > 0.12) t.push(s.xs - 0.012); } else if (s.st && s.st.regime !== 'subsonic') t.push(0.72); t.push(0.985); return t; }

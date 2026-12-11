@@ -197,11 +197,11 @@ function mountCascade(el, ctx) {
   const st = { inc: 0, cam: 30, stag: 35, sol: 1.2, ride: false, off: 0 };
   let C = TF.cascade({ stagger: st.stag, camber: st.cam, solidity: st.sol, incidence: st.inc });
   const lay = B.layout(el, 'split');
-  const cv = B.canvas(lay.fig, { height: w => B.clamp(Math.round(w * 1.15), 380, 480), label: 'A row of compressor blades with the flow through their passages and the velocity triangles.', draw });
+  const cv = B.canvas(lay.fig, { height: w => w < 480 ? B.clamp(Math.round(w * 1.38), 440, 560) : B.clamp(Math.round(w * 1.15), 380, 480), label: 'A row of compressor blades with the flow through their passages and the velocity triangles.', draw });
   function draw(c, w, h, th) {
     const s = 1 / st.sol, cl = camberLine(st.stag, st.cam), cx = cl[cl.length - 1][0], cyEnd = cl[cl.length - 1][1];
     const triH = 124, area = { l: 10, r: w - 10, t: 10, b: h - triH - 10 };
-    const spanX = cx + 1.6, spanY = 2.3 * s + Math.abs(cyEnd) + 0.4;
+    const nar = w < 480, spanX = cx + (nar ? 1.15 : 1.6), spanY = (nar ? 1.45 : 2.3) * s + Math.abs(cyEnd) + (nar ? 0.2 : 0.4); // phone: zoom in on fewer passages so the blades read
     const sc = Math.min((area.r - area.l) / spanX, (area.b - area.t) / spanY), ox = area.l + 0.8 * sc + ((area.r - area.l) - spanX * sc) / 2, oy = area.t + (area.b - area.t) / 2 + (cyEnd / 2) * sc;
     const P = (x, y) => [ox + x * sc, oy - y * sc];
     const shift = st.ride ? st.off : 0;
@@ -332,16 +332,16 @@ const engine = html`
 </dl>`;
 
 const maths = html`
-<div class="step"><p class="before">Lift scales with dynamic pressure (<a data-go="t4">t4</a>) and area. Everything else is packed into one coefficient.</p><div class="eq">\[ L = \tfrac12 \rho V^2\, S\, C_L, \qquad C_L \approx 2\pi\,(\alpha - \alpha_0) \]</div><p class="after">For a thin wing, with the angle in radians: about 0.11 per degree. \(\alpha_0\) is the (negative) angle at which a cambered wing gives no lift.</p></div>
+<div class="step"><p class="before">Lift scales with dynamic pressure (<a data-go="t4">t4</a>) and area. Everything else is packed into one coefficient.</p><div class="eq">\[ \begin{gathered} L = \tfrac12 \rho V^2\, S\, C_L \\ C_L \approx 2\pi\,(\alpha - \alpha_0) \end{gathered} \]</div><p class="after">For a thin wing, with the angle in radians: about 0.11 per degree. \(\alpha_0\) is the (negative) angle at which a cambered wing gives no lift.</p></div>
 <div class="step"><p class="before">The local pressure on the surface, made dimensionless.</p><div class="eq">\[ C_p = \frac{p - p_\infty}{\tfrac12 \rho V_\infty^2} = 1 - \left(\frac{V}{V_\infty}\right)^2 \]</div><p class="after">\(C_p = 1\) where the flow stops (the stagnation point). Negative means suction. Plots put negative upwards so the top surface is on top.</p></div>
 <div class="step"><p class="before">Lift per unit span is tied to the net swirl of the flow around the section, the <dfn data-term title="The net swirl of the flow round a closed loop; it sets the lift.">circulation</dfn> \(\Gamma\).</p><div class="eq">\[ L' = \rho V \Gamma \]</div><p class="after">The Kutta-Joukowski theorem. A wing lifts because the flow goes round it faster on top than below.</p></div>
 <div class="step"><p class="before">For a blade moving at speed U, subtract the blade's velocity from the air's.</p><div class="eq">\[ \vec W = \vec V - \vec U \]</div><p class="after">W is what the blade sees: the rain in your face. Drawing V, U and W as a triangle is the daily bread of turbomachinery (<a data-tree="m1">m1</a>).</p></div>
-<div class="step"><p class="before">Across a compressor row, with the through-flow (axial) speed unchanged, the flow turns from angle \(\alpha_1\) to \(\alpha_2\) (measured from the axis).</p><div class="eq">\[ \frac{V_2}{V_1} = \frac{\cos\alpha_1}{\cos\alpha_2}, \qquad \frac{\Delta p}{\tfrac12\rho V_1^2} = 1 - \left(\frac{V_2}{V_1}\right)^2 \]</div><p class="after">Turning the flow towards the axis slows it, and Bernoulli turns the lost speed into pressure. The first ratio is the de Haller number.</p></div>
+<div class="step"><p class="before">Across a compressor row, with the through-flow (axial) speed unchanged, the flow turns from angle \(\alpha_1\) to \(\alpha_2\) (measured from the axis).</p><div class="eq">\[ \begin{gathered} \frac{V_2}{V_1} = \frac{\cos\alpha_1}{\cos\alpha_2} \\ \frac{\Delta p}{\tfrac12\rho V_1^2} = 1 - \left(\frac{V_2}{V_1}\right)^2 \end{gathered} \]</div><p class="after">Turning the flow towards the axis slows it, and Bernoulli turns the lost speed into pressure. The first ratio is the de Haller number.</p></div>
 <div class="step" data-lv="3"><p class="before">Lieblein's measure of how hard the suction surface is being asked to diffuse; \(\sigma\) is chord divided by blade spacing.</p><div class="eq">\[ DF = 1 - \frac{V_2}{V_1} + \frac{\Delta V_\theta}{2\,\sigma\,V_1} \]</div><p class="after">Below about 0.45 the row is comfortable; near 0.6 losses climb steeply and it stalls.</p></div>
 <div class="worked"><p class="worked-t">Worked example: a healthy compressor row</p><p>Flow enters at 50° and leaves at 27.8°; solidity 1.2.</p>
-<details><summary>Show the working</summary><p>\(V_2/V_1 = \cos 50°/\cos 27.8° = 0.727\); ideal pressure rise coefficient \(1 - 0.727^2 = 0.47\).</p><div class="eq">\[ \frac{\Delta V_\theta}{V_1} = \cos 50°\,(\tan 50° - \tan 27.8°) = 0.427, \qquad DF = 1 - 0.727 + \frac{0.427}{2.4} \]</div><p class="answer">de Haller 0.73 (just legal), DF 0.45 (comfortable)</p></details></div>
+<details><summary>Show the working</summary><p>\(V_2/V_1 = \cos 50°/\cos 27.8° = 0.727\); ideal pressure rise coefficient \(1 - 0.727^2 = 0.47\).</p><div class="eq">\[ \begin{gathered} \frac{\Delta V_\theta}{V_1} = \cos 50°\,(\tan 50° - \tan 27.8°) = 0.427 \\ DF = 1 - 0.727 + \frac{0.427}{2.4} \end{gathered} \]</div><p class="answer">de Haller 0.73 (just legal), DF 0.45 (comfortable)</p></details></div>
 <div class="worked"><p class="worked-t">Worked example: your hand</p><p>Flat hand, 0.015 m², at 5° in a 100 km/h airstream (dynamic pressure 473 Pa).</p>
-<details><summary>Show the working</summary><div class="eq">\[ C_L \approx 2\pi \times \frac{5\pi}{180} = 0.55, \qquad L = 473 \times 0.015 \times 0.55 \]</div><p class="answer">lift about 3.9 N</p><p>Enough to hold up a 400 g tin of beans. (A real hand is a poor wing; this is the right size of answer, not a precise one.)</p></details></div>`;
+<details><summary>Show the working</summary><div class="eq">\[ \begin{gathered} C_L \approx 2\pi \times \frac{5\pi}{180} = 0.55 \\ L = 473 \times 0.015 \times 0.55 \end{gathered} \]</div><p class="answer">lift about 3.9 N</p><p>Enough to hold up a 400 g tin of beans. (A real hand is a poor wing; this is the right size of answer, not a precise one.)</p></details></div>`;
 
 const tryit = html`
 <div data-widget="t11-foil"></div>
@@ -393,7 +393,7 @@ TF.registerConcept({
       options: [
         { t: 'They arrive together', common: true, why: 'Many school books say this. It is not true, and nothing in physics requires it.' },
         { t: 'The one underneath', why: 'It has the shorter path but it is also slowed down.' },
-        { t: 'The one over the top', ok: true, why: "Yes, and by a wide margin. Press 'Race' in the widget." }
+        { t: 'The one over the top', ok: true, why: "By a wide margin. Press 'Race' in the widget." }
       ],
       reveal: html`<p>Run the race yourself in <a data-go="t11/tryit">Try it</a>.</p>`,
       gate: 't11-foil'
@@ -429,12 +429,12 @@ TF.registerConcept({
   ],
   widgets: {
     't11-foil': {
-      title: 'The wing in the tunnel', lv: 2, height: { wide: 760, phone: 1020 },
+      title: 'The wing in the tunnel', lv: 2,
       notice: ['The suction peak near the nose grows fast with tilt.', "That tall thin peak is followed by a long climb back to free-stream pressure: exactly the 'uphill' that causes stall (t6).", 'The top tracer always wins the race.', 'A symmetric section (curve 0) at 0° lifts nothing.'],
       mount: mountFoil
     },
     't11-cascade': {
-      title: 'A row of blades', lv: 2, height: { wide: 640, phone: 1240 },
+      title: 'A row of blades', lv: 2,
       notice: ["The flow never quite follows the blade's exit angle: the deviation.", 'More blades (higher solidity) guide the flow better but add wetted area.', 'For a compressor the exit passage is always wider than the inlet.'],
       mount: mountCascade
     }
