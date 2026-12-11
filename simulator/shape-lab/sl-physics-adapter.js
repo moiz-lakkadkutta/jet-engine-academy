@@ -70,16 +70,16 @@
     const phiPZ0 = ({ conventional: 1.0, rql: 1.8, 'lean-premix': 0.6 })[concept];
     const nz = A.mixedExhaust ? A.nozzle.mixed : A.nozzle.core, ramps = (A.inlet && A.inlet.ramps) || [];
     const condId = pre.cond || 'takeoff', cond = clone((DATA.CONDITIONS.find(c => c.id === condId) || DATA.CONDITIONS[0]).cond);
-    const opr = eng.OPR || (eng.cards ? eng.cards.fan.PRcore * eng.cards.booster.PR * P.CONSTANTS.engine.piICD * eng.cards.hpc.PR : 20);
+    const opr = (eng.cards && Bridge && Bridge.labOPR ? Bridge.labOPR(eng.cards) : null) || eng.OPR || (eng.cards ? eng.cards.fan.PRcore * eng.cards.booster.PR * P.CONSTANTS.engine.piICD * eng.cards.hpc.PR : 20);
     const T4C = A.T4 - K0;
     const cool = Math.max(0, Math.round(naturalCool(A.T4) * techOf(tech).coolFactor * 100));
     const isRamp = A.inlet && A.inlet.type === 'ramp';
     const design = {
       v: 1, preset: id, cond,
-      arch: { spools: A.spools, bpr: +(A.bypassRatio || 0).toFixed(1), opr: r1(opr, 0.5), t4: r1(T4C, 10), fpr: +((fanD.designPR || 1.6)).toFixed(2), fprAuto: false,
+      arch: { spools: A.spools, bpr: +(A.bypassRatio || 0).toFixed(1), opr: r1(opr, 0.5), t4: r1(T4C, 10), fpr: +((eng.cards && eng.cards.fan && eng.cards.fan.stages > 0 && fin(eng.cards.fan.PR) ? eng.cards.fan.PR : (fanD.designPR || 1.6))).toFixed(2), fprAuto: false,
         geared: !!A.gearedFan, gearRatio: A.gearRatio || 3, exhaust: A.mixedExhaust ? 'mixed' : 'separate', hpcType: A.lastStageCentrifugal ? 'centrifugal' : 'axial',
         stages: { fan: A.stages.fan || 0, lpc: A.spools === 3 ? 3 : (A.stages.booster || 0), ipc: A.spools === 3 ? (A.stages.booster || 6) : 6, hpc: A.stages.hpc, hpt: A.stages.hpt || 1, ipt: A.spools === 3 ? (A.stages.ipt || 1) : 1, lpt: A.stages.lpt || 0 },
-        cooling: Math.min(30, cool), coolingAuto: true, afterburner: !!(pre.lab && pre.lab.afterburner), abT: 1700, flow: r1(A.W2, 5), tech },
+        cooling: Math.min(30, cool), coolingAuto: true, afterburner: false, abT: 1700, flow: r1(A.W2, 5), tech },
       inlet: { type: isRamp ? (ramps.length > 1 ? 'ramp2' : 'ramp1') : 'pitot', ramp1: ramps[0] != null ? ramps[0] : 10, ramp2: ramps[1] != null ? ramps[1] : 12, throat: 80, demand: 100,
         lip: r1(1 + ((A.inlet && A.inlet.contractionRatio || 1.25) - 1.05) / 0.55 * 7, 0.5), ld: 1.5, bleed: 0 },
       rows: { fan: fanRow, comp: compRow, turb: turbRow },
@@ -89,12 +89,30 @@
       nozzle: { type: nz && nz.type === 'cd' ? 'cd' : 'conv', ar: nz && nz.type === 'cd' ? +(nz.AeAt || 1.5).toFixed(2) : 1.6, throat: 100, half: Math.round((nz && nz.divergentHalfAngleDeg) || 10), chev: 0, chevDepth: 8 },
       rig: { blade: { linked: true, speed: 100, flow: 100 }, comb: { linked: true, p3: null, t3: null, far: null } }
     };
+    /* lab-level tuning of a preset, in lab units (ENGINE_PRESETS[].lab: { 'design.path': value }) */
+    if (pre.lab) for (const k of Object.keys(pre.lab)) U.setPath(design, k, clone(pre.lab[k]));
     presetCache[id] = design;
     return clone(design);
   }
 
   /* ------------------------------------------------------------------ lab design -> physics architecture */
-  const cache = { opr: new Map(), fpr: new Map(), engine: new Map(), phiOverall: new Map() };
+  const cache = { opr: new Map(), fpr: new Map(), engine: new Map(), phiOverall: new Map(), fanStage: new Map(), mix: new Map() };
+  /* The fan pressure ratio control is the whole fan's (all stages, bypass side); the blade model is set per stage.
+     Find the stage design ratio that stacks to the asked whole-fan ratio. */
+  function fanPRof(A, stagePR) { const q = Object.assign({}, A, { fan: Object.assign({}, A.fan, { designPR: stagePR, staggerDelta: 0, camberDelta: 0, twistFactor: 1 }) }); try { const c = P.buildCards(q, SLS); return c.fan && fin(c.fan.PR) ? c.fan.PR : NaN; } catch (e) { return NaN; } }
+  function fanStagePR(A, total, presetId) {
+    const n = Math.max(1, A.stages.fan | 0), f = A.fan;
+    const key = U.hashOf([presetId, n, total, A.W2, A.bypassRatio, A.spools, A.gearedFan, A.gearRatio, f.tipR, f.hubR, f.rpm, f.chord, f.bladeCount, f.thicknessRatio, f.sweepDeg, f.tipClearance, f.material]);
+    if (cache.fanStage.has(key)) return cache.fanStage.get(key);
+    let lo = 1.02, hi = Math.max(1.1, Math.min(3.2, Math.pow(Math.max(1.03, total), 1 / n) * 1.5)), g = Math.pow(Math.max(1.03, total), 1 / n);
+    const fg = fanPRof(A, g);
+    let best = g;
+    if (fin(fg) && Math.abs(fg / total - 1) > 0.002) {
+      for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2, fm = fanPRof(A, m); if (!fin(fm) || fm > total) hi = m; else lo = m; }
+      best = (lo + hi) / 2;
+    }
+    return lru(cache.fanStage, key, best, 120);
+  }
   const lru = (m, k, v, n) => { m.set(k, v); if (m.size > (n || 60)) m.delete(m.keys().next().value); return v; };
 
   function rowDeltas(row, pre) {
@@ -110,6 +128,7 @@
     A.W2 = a.flow; A.T4 = T4K; A.bypassRatio = bpr; A.spools = a.spools;
     A.gearedFan = !!a.geared && bpr > 0; A.gearRatio = a.gearRatio; A.mixedExhaust = a.exhaust === 'mixed' && bpr > 0;
     A.lastStageCentrifugal = a.hpcType === 'centrifugal';
+    A.afterburner = !!a.afterburner && (bpr === 0 || a.exhaust === 'mixed'); A.abT = a.abT;
     if (A.lastStageCentrifugal && !(A.centrifugal && A.centrifugal.tipR)) A.centrifugal = { tipR: (A.hpcStage.tipR || 0.38) * 1.1, backsweepDeg: 30, bladeCount: 20, flowCoefficient: 0.25 };
     if (A.centrifugal && A.centrifugal.tipR) A.centrifugal = Object.assign({}, A.centrifugal, { tipR: A.centrifugal.tipR * sc });
     const st = a.stages;
@@ -121,8 +140,8 @@
     fan.rpm = fr.tipSpeed / (2 * Math.PI * fan.tipR) * 60; fan.chord = fr.chord / 100 * fspan; fan.bladeCount = Math.round(fr.count);
     fan.thicknessRatio = fr.tc / 100; fan.sweepDeg = fr.sweep; fan.tipClearance = fr.clearance / 100 * fspan; fan.material = fr.material; fan.taperFactor = taperFactor(fr.taper);
     Object.assign(fan, rowDeltas(fr, pre.rows.fan));
-    fan.designPR = a.fpr;
     A.fan = fan;
+    if (bpr > 0) A.fan.designPR = fanStagePR(A, a.fpr, d.preset);
     /* core compressor rows scale with core airflow */
     const hpc = Object.assign({}, P.BLADE_DEFAULTS.compressor, A.hpcStage), cr = d.rows.comp;
     hpc.tipR *= sc; hpc.hubR = cr.hubTip * hpc.tipR; const cspan = hpc.tipR - hpc.hubR;
@@ -166,7 +185,7 @@
 
   /* pressure ratio: set the HP compressor's design loading so the take-off OPR matches the control */
   function solveOpr(d, A) {
-    const key = archKey(d, [d.arch.fpr, d.arch.fprAuto, d.rows.comp.tipSpeed, d.rows.comp.hubTip, d.rows.fan.tipSpeed, d.rows.fan.hubTip]);
+    const key = archKey(d, [A.fan && A.fan.designPR, d.rows.comp.tipSpeed, d.rows.comp.hubTip, d.rows.fan.tipSpeed, d.rows.fan.hubTip]);
     if (cache.opr.has(key)) return cache.opr.get(key);
     const probe = clone(A);
     /* solve with the row shapes as designed (the learner's shape changes then move the real OPR) */
@@ -175,14 +194,21 @@
     const cen = probe.lastStageCentrifugal && (probe.stages.hpc | 0) <= 1 && probe.centrifugal && probe.centrifugal.tipR;
     const cen0 = cen ? probe.centrifugal.tipR : 0, psi0 = probe.hpcStage.psiDesign || 0.38;
     const setK = k => { if (cen) probe.centrifugal = Object.assign({}, probe.centrifugal, { tipR: cen0 * k }); else probe.hpcStage = Object.assign({}, probe.hpcStage, { psiDesign: k }); };
-    const oprAt = k => { setK(k); try { const c = P.buildCards(probe, SLS); const v = c.fan.PRcore * c.booster.PR * P.CONSTANTS.engine.piICD * c.hpc.PR; return fin(v) ? v : NaN; } catch (e) { return NaN; } };
-    let lo = cen ? 0.6 : Math.min(0.12, psi0 * 0.5), hi = cen ? 1.6 : 0.75;
-    const flo = oprAt(lo), fhi = oprAt(hi), target = d.arch.opr;
+    /* the lab's overall pressure ratio from its cards (Bridge.labOPR: no fan stage, no fan term) */
+    const oprOf = c => Bridge && Bridge.labOPR ? Bridge.labOPR(c) : c.fan.PRcore * c.booster.PR * P.CONSTANTS.engine.piICD * c.hpc.PR;
+    const oprAt = k => { setK(k); try { const v = oprOf(P.buildCards(probe, SLS)); return fin(v) ? v : NaN; } catch (e) { return NaN; } };
+    const lo0 = cen ? 0.6 : Math.min(0.12, psi0 * 0.5), hi0 = cen ? 1.6 : 0.75;
+    const flo = oprAt(lo0), fhi = oprAt(hi0), target = d.arch.opr;
+    const solveFor = tg => { let lo = lo0, hi = hi0; if (tg <= flo) return lo; if (tg >= fhi) return hi; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2, fm = oprAt(m); if (!fin(fm)) { hi = m; continue; } if (fm < tg) lo = m; else hi = m; } return (lo + hi) / 2; };
+    /* the whole-engine evaluation refines the cards once with the cycle's own works; match the refined OPR */
+    const oprRefined = kk => { setK(kk); try { const v = oprOf(P.engine(probe, SLS).cards); return fin(v) ? v : NaN; } catch (e) { return NaN; } };
     let k, reached;
     if (!(fin(flo) && fin(fhi))) { k = cen ? 1 : psi0; reached = null; }
-    else if (target <= flo) { k = lo; reached = flo; }
-    else if (target >= fhi) { k = hi; reached = fhi; }
-    else { for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2, fm = oprAt(m); if (!fin(fm)) { hi = m; continue; } if (fm < target) lo = m; else hi = m; } k = (lo + hi) / 2; reached = oprAt(k); }
+    else {
+      k = solveFor(target); reached = oprRefined(k);
+      for (let it = 0; it < 2 && fin(reached) && Math.abs(reached / target - 1) > 0.002; it++) { const r0 = reached / oprAt(k); if (!fin(r0) || r0 <= 0) break; k = solveFor(target / r0); reached = oprRefined(k); }
+      if (!fin(reached)) reached = oprAt(k);
+    }
     return lru(cache.opr, key, cen ? { knob: 'impeller', k, cenTipR: cen0 * k, psi: psi0, reached, target } : { knob: 'loading', psi: k, reached, target });
   }
   /* best fan pressure ratio for this bypass: golden-section on fuel per thrust (built-in cycle, take-off) */
@@ -198,11 +224,18 @@
   }
   function toArch(d) {
     const A = archCore(d);
-    if (d.arch.fprAuto && A.bypassRatio > 0) A.fan.designPR = solveFpr(d, A);
-    const o = solveOpr(d, A);
-    A.hpcStage = Object.assign({}, A.hpcStage, { psiDesign: o.psi });
-    if (o.knob === 'impeller') A.centrifugal = Object.assign({}, A.centrifugal, { tipR: o.cenTipR });
-    A.labOpr = o;
+    if (A.mixedExhaust && A.bypassRatio > 0) { /* the mixer sets the fan ratio (below) */ }
+    else if (d.arch.fprAuto && A.bypassRatio > 0) A.fan.designPR = solveFpr(d, A);
+    const applyOpr = () => { const o = solveOpr(d, A); A.hpcStage = Object.assign({}, A.hpcStage, { psiDesign: o.psi }); if (o.knob === 'impeller') A.centrifugal = Object.assign({}, A.centrifugal, { tipR: o.cenTipR }); A.labOpr = o; };
+    applyOpr();
+    /* mixed exhaust: the bypass air must reach the mixer at about the core gas pressure, so the whole-engine model
+       solves the fan pressure ratio for your bypass ratio; the blade model is then set to that ratio */
+    if (A.mixedExhaust && A.bypassRatio > 0 && Bridge && Bridge.mixerFanPR) {
+      const key = archKey(d, [A.fan.designPR, d.rows.fan.tipSpeed, d.rows.fan.hubTip, d.rows.comp.tipSpeed, d.rows.comp.hubTip]);
+      let m = cache.mix.get(key);
+      if (m === undefined) { let t = null; try { t = Bridge.mixerFanPR(A); } catch (e) { t = null; } m = fin(t) ? { total: t, stage: fanStagePR(A, t, d.preset) } : null; lru(cache.mix, key, m, 60); }
+      if (m) { A.fan.designPR = m.stage; A.mixerFanPR = m.total; applyOpr(); }
+    }
     return A;
   }
 
@@ -263,6 +296,17 @@
       map = { speedLines: lines, stallLine: cm.map.surgeLine.map(p => ({ flow: p.flow, pr: p.PR })), workingLine: cm.map.workingLine.map(p => ({ flow: p.flow, pr: p.PR })), op, design: { flow: 1, pr: cm.map.operatingPoint.PR }, prOverall: cm.PR, stages: nSt };
     } catch (e) { map = null; }
     const pr = kind === 'fan' ? st.PRbypass || st.PR : st.PR;
+    /* one source for the tile and the map (critique 13): the generic map is scaled so its operating point is this
+       row's pressure ratio (for the compressor, the map is the whole HP compressor, so its point is the HPC's ratio) */
+    if (map && fin(pr) && map.op && map.op.pr > 1.0001) {
+      const hpcPR = eng.br.local && eng.br.local.cards && eng.br.local.cards.hpc ? eng.br.local.cards.hpc.PR : null;
+      const target = kind === 'fan' ? pr : (linked && fin(hpcPR) ? hpcPR : map.op.pr), k = (target - 1) / (map.op.pr - 1), sc = q => ({ flow: q.flow, pr: 1 + (q.pr - 1) * k });
+      if (fin(k) && k > 0) {
+        map.speedLines = map.speedLines.map(l => ({ N: l.N, points: l.points.map(sc) }));
+        map.stallLine = map.stallLine.map(sc); map.workingLine = map.workingLine.map(sc);
+        map.op = sc(map.op); map.design = sc(map.design); map.prOverall = target; map.prScale = k;
+      }
+    }
     return {
       pr, eta: st.eta, stallMargin: st.stallMargin, stalled: !!r.flags.stall, stallLimiter: st.stallLimiter, mrelTip: st.MrelTip, shockLoss: Math.max(0, shock),
       sepStart: r.flags.stall ? 0 : clamp(0.25 + minHead * 1.5, 0, 1), work: st.psi, stress: st.stress.sigma, stressAllow: st.stress.allow, stressRatio: st.stress.ratio,
@@ -354,6 +398,7 @@
       shockX: r.shock ? clamp((r.shock.areaRatio - 1) / Math.max(0.01, (n.ar || 1) - 1), 0, 1) : null, vj: r.Ve, noise, chevPenalty: r.chevrons ? r.chevrons.thrustPenalty : 0,
       diamonds: { count: cells, spacing: sc.spacing || 0, strength: clamp(Math.abs(r.pe_pa - 1), 0, 1) }, profile, cfgCurve, separation: r.separation, model: r.model, Tt };
   }
+  const STAGE_MARGIN = 1.3;
   function combPart(d, eng) {
     const c = d.comb, rig = d.rig.comb, br = eng.br, st = br.stations || {}, A = eng.A;
     const s3 = st['3'] || {}, s4 = st['4'] || {};
@@ -364,7 +409,12 @@
     if (far != null) state.far = far; else state.T4 = A.T4;
     const phiOv = (far != null ? far : 0.028) / P.CONSTANTS.gas.FARstoich;
     const des = Object.assign({}, A.combustor, { phiPZ: clamp(phiOv / (c.primaryAir / 100), 0.15, 3) });
-    const r = P.combustor(des, state);
+    let r = P.combustor(des, state), staged = false;
+    /* Lean-burn combustors stage their fuel: below full power a pilot zone takes it so the flame holds (the front
+       zone is held at 1.3 x its blow-out mixture). The test rig and full power run unstaged. */
+    if (c.strategy === 'lean-premix' && rig.linked !== false && d.cond.throttle < 0.999 && fin(r.lboMargin) && r.lboMargin < STAGE_MARGIN && fin(r.phiLBO)) {
+      r = P.combustor(Object.assign({}, des, { phiPZ: r.phiLBO * STAGE_MARGIN }), state); staged = true;
+    }
     /* physics gives phi_pz / phi_LBO; below 1 the front zone is leaner than the blow-out limit */
     const blownOut = !(r.lboMargin >= 1), bom = fin(r.lboMargin) && r.lboMargin > 0 ? (1 - 1 / r.lboMargin) * 100 : -100;
     /* zones along the liner: front (primary), quench / intermediate, dilution, exit */
@@ -388,7 +438,7 @@
     }
     /* rescale so (Tmax - T4)/(T4 - T3) equals the physics pattern factor exactly */
     if (amp > 0 && maxv > T4) { const k = amp / (maxv - T4); for (let q = 0; q < T.length; q++) T[q] = T4 + (T[q] - T4) * k; }
-    return { eta: r.etaB, pf: r.patternFactor, nox: r.EINOx, co: null, blowoutMargin: bom, blownOut, phiLBO: r.phiLBO, phiPZ: r.phiPZ, phiOverall: r.phiOverall, linerT: r.linerWallT - K0, tRes: r.residenceTime * 1000,
+    return { eta: r.etaB, pf: r.patternFactor, nox: r.EINOx, co: null, blowoutMargin: bom, blownOut, staged, lboRatio: r.lboMargin, phiLBO: r.phiLBO, phiPZ: r.phiPZ, phiOverall: r.phiOverall, linerT: r.linerWallT - K0, tRes: r.residenceTime * 1000,
       coolNeed: r.coolingAirNeeded, coolGiven: r.coolingAirFraction, dPoP: r.dPoP, T3: T3c, P3: P3 / 1e5, T4, far: r.far, zones, exitPattern: { nTheta, nR, T, max: T4 + amp, mean: T4 }, model: r.model, rig: rig.linked === false };
   }
 
@@ -403,8 +453,10 @@
     for (const id of ids) { const t = T(id); if (t == null) continue; const s = st[id]; stations.push({ id, x: DATA.STRIP.stations[id] != null ? DATA.STRIP.stations[id] : 0.5, T: t - K0, P: (Pk(id) || 0) / 1000, W: s.W, M: s.M != null ? s.M : null }); }
     if (!stations.some(s => s.id === '21') && st['13']) { const s = st['13']; stations.splice(2, 0, { id: '13', x: DATA.STRIP.stations['21'], T: (s.Tt || s.T) - K0, P: (s.Pt || s.P) / 1000, W: s.W, M: null }); }
     stations.sort((a, b) => a.x - b.x);
-    const vjCore = st['9'] && st['9'].V ? st['9'].V : (loc.nozzles && loc.nozzles[0] ? loc.nozzles[0].Videal : null);
-    const vjBypass = st['19'] && st['19'].V ? st['19'].V : (loc.nozzles && loc.nozzles[1] ? loc.nozzles[1].Videal : null);
+    /* jet speeds: each stream's effective (fully expanded) speed = its gross thrust / its mass flow, from the live result */
+    const jv = n => { const j = (br.jetsEff || []).find(x => x.name === n); return j && fin(j.Veff) ? j.Veff : null; };
+    const vjCore = jv('core') != null ? jv('core') : jv('mixed');
+    const vjBypass = jv('bypass');
     const spools = [];
     if (br.spools) for (const k of Object.keys(br.spools)) spools.push({ id: k, rpm: br.spools[k].N_rpm, rel: br.spools[k].NRel });
     else if (loc.cards) { spools.push({ id: 'LP', rpm: loc.cards.cycle.N1 }); spools.push({ id: 'HP', rpm: loc.cards.cycle.N2 }); }
@@ -415,11 +467,27 @@
     return {
       thrust, tsfc: br.TSFC_gkNs, fuelFlow: wf, t3: (br.T3 || T('3') || 0) - K0, t4: (br.T4 || T('4') || A.T4) - K0, egt: (br.EGT || T('5') || 0) - K0, t45: (br.T45 || T('45') || 0) - K0,
       opr: br.OPR, bpr: br.BPR != null ? br.BPR : A.bypassRatio, airflow: W, fanDia: 2 * (A.bypassRatio > 0 ? A.fan.tipR : (A.hpcStage.tipR || 0.4)), n: spools,
-      vjCore, vjBypass, vj: vjCore, etaThermal: br.etaThermal, etaPropulsive: br.etaPropulsive, etaOverall: br.etaOverall, stations, source: br.source, rematch: br.rematch || null,
+      vjCore, vjBypass, vj: vjCore, jets: (br.jetsEff || []).map(j => ({ name: j.name, W: j.W, Veff: j.Veff })), etaThermal: br.etaThermal, etaPropulsive: br.etaPropulsive, etaOverall: br.etaOverall, stations, source: br.source, rematch: br.rematch || null,
       fuelSplit: fin(fuelPower) && fuelPower > 0 ? (() => { const jetKE = fuelPower * (br.etaThermal || 0.4); const useful = Math.max(0, thrustPower); return { useful: useful / fuelPower, jet: Math.max(0, jetKE - useful) / fuelPower, heat: Math.max(0, 1 - jetKE / fuelPower) }; })() : null,
-      limits: br.limits || [], ts: tsPoints(stations), fprUsed: A.fan ? A.fan.designPR : null, coolingUsed: A.coolingTech != null ? Math.max(0, naturalCool(A.T4) * A.coolingTech * 100) : null, throttleApplied: !!br.throttleApplied, oprReached: A.labOpr ? A.labOpr.reached : null, oprTarget: A.labOpr ? A.labOpr.target : null
+      limits: br.limits || [], ts: tsPoints(stations), fprUsed: fin(br.fanPRMatched) ? br.fanPRMatched : (loc.cards && loc.cards.fan && loc.cards.fan.stages > 0 && fin(loc.cards.fan.PR) ? loc.cards.fan.PR : null), fprSetByMixer: !!(A.mixedExhaust && fin(br.fanPRMatched)), coolingUsed: A.coolingTech != null ? Math.max(0, naturalCool(A.T4) * A.coolingTech * 100) : null, throttleApplied: !!br.throttleApplied, afterburnerLit: !!br.afterburnerLit, nprCore: fin(br.nprCore) ? br.nprCore : null, model: br.source === 'core' ? 'core' : 'fallback', now: nowValues(d, br), oprReached: A.labOpr ? A.labOpr.reached : null, oprTarget: A.labOpr ? A.labOpr.target : null
     };
   }
+  /* The three architecture sliders are take-off (design point) values. Away from take-off the engine runs elsewhere
+     on its maps; this is what each one is now, for the row to show as "now X at cruise" (only when it differs by
+     more than 1 %). */
+  function condShort(c) {
+    for (const k of DATA.CONDITIONS) if (Math.abs(k.cond.alt - c.alt) < 1 && Math.abs(k.cond.M - c.M) < 0.001 && !(Math.abs(c.dT || 0) > 0.01)) return ({ takeoff: 'take-off', cruise: 'cruise', super: 'Mach 2' })[k.id] + (c.throttle < 0.995 ? `, ${Math.round(c.throttle * 100)} %` : '');
+    return 'this condition';
+  }
+  function nowValues(d, br) {
+    const out = {}, at = condShort(d.cond);
+    const put = (path, v, slider, dec, unit) => { if (!fin(v) || !fin(slider)) return; const differs = Math.abs(v - slider) > Math.max(0.01 * Math.abs(slider), dec === 0 ? 0.5 : 0.05); out[path] = { value: v, differs, text: differs ? `now ${fmtNow(v, dec)}${unit || ''} at ${at}` : null }; };
+    put('arch.opr', br.OPR, d.arch.opr, 1);
+    if (d.arch.bpr >= 0.05) put('arch.bpr', br.BPR, d.arch.bpr, 2);
+    put('arch.t4', fin(br.T4) ? br.T4 - K0 : null, d.arch.t4, 0, ' °C');
+    return out;
+  }
+  const fmtNow = (v, dec) => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-GB') : v.toFixed(dec);
   /* T-s points from station T and P (perfect gas, relative entropy) */
   function tsPoints(stations) {
     const cp = 1100, R = 287;
@@ -450,47 +518,75 @@
 
   function classify(msg) { if (/^Single spool|^Ram heating|^Mixer/.test(msg)) return 'model'; return /stall|surge|over its limit|above the .*limit|overstress|too high|chokes?\b|choked|blow|windmill|cannot|unstart|buzz|melt|too hot|no useful work|over temperature|overloaded/i.test(msg) ? 'physics' : 'model'; }
 
+  /* Every warning: { id, kind: 'physics' | 'model', part, title (at most five plain words), text (one plain sentence),
+     detail (the model's own line, or null), fix }. 'note' messages go to res.notes (model card), not the warning list. */
+  function plainFor(msg) { for (const e of (DATA.WARN_PLAIN || [])) if (e.re.test(msg)) return e; return null; }
   function buildWarnings(d, res, eng) {
-    const W = [], add = (id, kind, part, title, text, fix) => { if (!W.some(w => w.id === id)) W.push({ id, kind, part, title, text, fix: fix || DATA.FIXES.generic }); };
-    const p = res.parts, F = DATA.FIXES;
-    if (p.fan && p.fan.stalled) add('fanStall', 'physics', 'fan', 'Fan stalled', `The air cannot follow the fan blades (${p.fan.stallLimiter === 'incidence' ? 'the angle is too steep' : p.fan.stallLimiter === 'DF' ? 'they are asked to slow it down too much' : 'the passage slows the air too hard'}).`, F.fanStall);
-    if (p.comp && p.comp.stalled) add('compStall', 'physics', 'comp', 'Compressor stage stalled', 'The air cannot follow this compressor stage\'s blades.', F.compStall);
-    for (const k of ['fan', 'comp', 'turb']) if (p[k] && p[k].stressRatio > 1) add(k + 'Stress', 'physics', k, 'Blade stress over the limit', `The ${k === 'fan' ? 'fan' : k === 'comp' ? 'compressor' : 'turbine'} blade root carries ${Math.round(p[k].stressRatio * 100)} % of what its material can take.`, F.overstress);
-    if (p.turb && p.turb.flags && p.turb.flags.overloaded) add('hptLoad', 'physics', 'turb', 'HP turbine overloaded', `Each stage must turn the gas so hard (loading ${p.turb.psi.toFixed(2)}) that losses soar.`, F.turbOverload);
-    if (p.inlet && p.inlet.unstarted) add('unstart', 'physics', 'inlet', 'Inlet unstart', 'A ramp turns the air more than an attached shock can, so the shock pops out in front of the inlet.', F.unstart);
-    if (p.inlet && p.inlet.buzz) add('buzz', 'physics', 'inlet', 'Inlet buzz', 'So little air is captured that the shock would oscillate at the lip.', F.unstart);
-    if (p.nozzle && p.nozzle.regime === 'shock-in-divergent') add('shockInside', 'physics', 'nozzle', 'Shock inside the nozzle', 'The bell is too big for this pressure: a shock stands inside it and wastes thrust.', F.shockInside);
-    if (p.comb && p.comb.blownOut) add('blowout', 'physics', 'comb', 'Flame blown out', 'The front zone is too lean for the flame to hold.', F.blowout);
+    const W = [], notes = res.notes || (res.notes = []);
+    const add = (id, kind, part, title, text, fix, detail) => { if (!W.some(w => w.id === id)) W.push({ id, kind, part, title, text, detail: detail || null, fix: fix || DATA.FIXES.generic }); };
+    const note = t => { if (t && !notes.includes(t)) notes.push(t); };
+    const p = res.parts, F = DATA.FIXES, core = !!(eng && eng.br && eng.br.source === 'core');
+    if (p.fan && p.fan.stalled) add('fanStall', 'physics', 'fan', 'Fan stalled', `The air cannot follow the fan blades: ${p.fan.stallLimiter === 'incidence' ? 'the angle is too steep' : p.fan.stallLimiter === 'DF' ? 'they are asked to slow it down too much' : 'the passage slows the air too hard'}.`, F.fanStall);
+    if (p.comp && p.comp.stalled) add('compStall', 'physics', 'comp', 'Compressor stalled', 'The air cannot follow this compressor stage\'s blades.', F.compStall);
+    for (const k of ['fan', 'comp', 'turb']) if (p[k] && p[k].stressRatio > 1) add(k + 'Stress', 'physics', k, 'Blade stress over limit', `The ${k === 'fan' ? 'fan' : k === 'comp' ? 'compressor' : 'turbine'} blade root carries ${Math.round(p[k].stressRatio * 100)} % of what its material can take.`, F.overstress);
+    if (p.turb && p.turb.flags && p.turb.flags.overloaded) add('hptLoad', 'physics', 'turb', 'HP turbine overloaded', 'Each HP turbine stage must turn the gas so hard that losses soar.', F.turbOverload, `Stage loading ψ = ${p.turb.psi.toFixed(2)}.`);
+    if (p.inlet && p.inlet.unstarted) add('unstart', 'physics', 'inlet', 'Inlet unstarted', 'A ramp turns the air more than an attached shock can, so the shock pops out in front of the inlet.', F.unstart);
+    if (p.inlet && p.inlet.buzz) add('buzz', 'physics', 'inlet', 'Inlet may buzz', 'So little air is captured that the shock could oscillate at the lip.', F.unstart);
+    if (p.nozzle && p.nozzle.regime === 'shock-in-divergent') add('shockInside', 'physics', 'nozzle', 'Shock inside the nozzle', 'The nozzle is too big for this pressure: a shock stands inside it and wastes thrust.', F.shockInside);
+    if (p.comb && p.comb.blownOut && p.comb.rig) add('blowout', 'physics', 'comb', 'Flame blown out', 'On the test rig the front zone is too lean for the flame to hold.', F.blowout);
+    else if (p.comb && !p.comb.blownOut && fin(p.comb.lboRatio) && p.comb.lboRatio < 1.25) add('nearBlowout', 'physics', 'comb', 'Close to blow-out', 'The front of the combustor is so lean that a quick throttle chop could put the flame out.', F.blowout, `Front-zone mixture is ${p.comb.lboRatio.toFixed(2)} times the blow-out mixture (keep it above 1.25).`);
     const T4C = d.arch.t4, tech = techOf(d.arch.tech);
-    if (T4C > tech.t4Max + 5) add('t4Tech', 'physics', 'engine', 'Turbine too hot for its time', `About ${Math.round(tech.t4Max)} °C is the most ${tech.name} materials and cooling can take; you run ${Math.round(T4C)} °C.`, F.t4);
+    if (T4C > tech.t4Max + 5) add('t4Tech', 'physics', 'engine', 'Turbine hotter than its era', `About ${Math.round(tech.t4Max)} °C is the most ${tech.name} materials and cooling can take; you run ${Math.round(T4C)} °C.`, F.t4);
     if (eng && eng.A && !d.arch.coolingAuto && eng.A.labCoolNeed > 0 && d.arch.cooling / 100 < eng.A.labCoolNeed * 0.8) add('cooling', 'physics', 'turb', 'Turbine blades will overheat', `At ${Math.round(T4C)} °C with ${tech.name} cooling, the turbine needs about ${Math.round(eng.A.labCoolNeed * 100)} % cooling air; it gets ${Math.round(d.arch.cooling)} %.`, F.cooling);
     if (res.engine && eng && eng.br) {
-      /* the core's T4, T45 and P3 ratings belong to its own reference engines, not to yours: the lab's technology rule covers temperature */
-      for (const L of (eng.br.limits || [])) if (L.violated && !['T4', 'T45', 'P3', 'T3'].includes(L.id)) add('limit-' + L.id, 'physics', /SM_|surge/i.test(L.id) ? 'comp' : 'engine', /SM_/.test(L.id) ? `${({ FAN: 'Fan', LPC: 'Booster', HPC: 'HP compressor', IPC: 'IP compressor' })[L.label.replace(/ surge margin/i, '')] || L.label.replace(/ surge margin/i, '')} near surge` : `${L.label.replace(/ \(.*\)/, '')} over its limit`, L.min != null ? `Surge margin ${Math.round(L.value * 100)} % is under the ${Math.round(L.min * 100)} % a real engine keeps.` : `${fmtN(L.unit === 'K' ? L.value - K0 : L.value)}${L.unit === 'K' ? ' °C' : ''} against a limit of ${fmtN(L.unit === 'K' ? L.max - K0 : L.max)}${L.unit === 'K' ? ' °C' : ''}.`, F.limit);
-      const lw = (eng.br.local && eng.br.local.warnings) || [];
-      for (const m of lw) { const s = typeof m === 'string' ? m : m.message; if (/LP turbine stage loading/i.test(s)) add('lptLoad', 'physics', 'engine', 'LP turbine overloaded', s, F.turbOverload); }
+      /* the core's T4, T45, T3 and P3 ratings belong to its own reference engines, not to yours: the lab's technology rule covers temperature */
+      const SPOOL = { FAN: 'Fan', LPC: 'Booster', HPC: 'HP compressor', IPC: 'IP compressor' };
+      for (const L of (eng.br.limits || [])) {
+        if (!L.violated || ['T4', 'T45', 'P3', 'T3'].includes(L.id)) continue;
+        if (/^SM_/.test(L.id)) { const nm = SPOOL[L.label.replace(/ surge margin/i, '')] || L.label.replace(/ surge margin/i, ''); add('limit-' + L.id, 'physics', L.id === 'SM_fan' ? 'fan' : 'comp', `${nm} near surge`, `${nm} surge margin is ${Math.round(L.value * 100)} %, under the ${Math.round(L.min * 100)} % a real engine keeps: a gust or a fast throttle slam could stall it.`, F.limit); }
+        else { const nm = L.label.replace(/ \(.*\)/, ''); add('limit-' + L.id, 'physics', 'engine', ({ N1: 'Fan overspeed', N2: 'Core overspeed', T2: 'Inlet air too hot', fanTipMach: 'Fan tip too fast' })[L.id] || 'Rating limit crossed', `${nm} is past what the engine is rated for.`, F.limit, `${fmtN(L.unit === 'K' ? L.value - K0 : L.unit === '' ? L.value * 100 : L.value)}${L.unit === 'K' ? ' °C' : L.unit === '' ? ' %' : ''} against a limit of ${fmtN(L.unit === 'K' ? L.max - K0 : L.unit === '' ? L.max * 100 : L.max)}${L.unit === 'K' ? ' °C' : L.unit === '' ? ' %' : ''}.`); }
+      }
+      /* the core jet: when the turbines take nearly all the gas's pressure, the core nozzle has almost nothing left */
+      const npr = eng.br.nprCore;
+      if (fin(npr) && npr < 1.05 && d.arch.exhaust !== 'mixed') add('coreJetWeak', 'physics', 'engine', 'Core jet almost spent', 'The turbines take nearly everything; the core jet has almost no push left.', 'Try: a lower bypass ratio, a higher turbine entry temperature, or a higher fan pressure ratio.', `Core nozzle pressure ratio ${npr.toFixed(3)}.`);
     }
-    /* free-text warnings from the physics library and the core */
+    /* the matched core gave up here and the simple cycle answers: say so, in the list both layouts count */
+    if (eng && eng.br && eng.br.source === 'fallback' && eng.br.fallbackReason) add('fallbackModel', 'model', 'engine', 'Simpler model answering', eng.br.fallbackReason, 'Treat these numbers as a design-point estimate.', eng.br.coreError ? 'Matched core: ' + eng.br.coreError : null);
+    /* free-text messages from the physics library and the core, in plain words */
     const msgs = [];
-    const collect = (arr, part) => { for (const m of (arr || [])) { const s = typeof m === 'string' ? m : m && m.message; if (s && !msgs.some(x => x.s === s)) msgs.push({ s, part, level: m && m.level }); } };
+    const collect = (arr, part) => { for (const m of (arr || [])) { const s = typeof m === 'string' ? m : m && m.message; if (s && !msgs.some(x => x.s === s)) msgs.push({ s, part, level: m && m.level, id: m && m.id, from: m && m.from }); } };
     if (eng && eng.br) collect(eng.br.warnings, 'engine');
     for (const k of Object.keys(p)) if (p[k] && p[k].model) collect(p[k].model.warnings, k);
+    for (const n of ((eng && eng.br && eng.br.notes) || [])) { const e = plainFor(n); note(e ? e.text : n); }
     for (const m of msgs) {
-      if (/over its limit/i.test(m.s) && /T4|Compressor exit pressure|P3/.test(m.s)) continue;            // the lab's own T4 rule covers T4; P3 is a casing rating, noted in the card
-      if (/LP turbine stage loading|surge margin is only|stall/i.test(m.s) && W.length) { if (W.some(w => /Stall|stall|surge/.test(w.title)) && /stall|surge/i.test(m.s)) continue; }
+      if (m.id && /^(limit_|lowSM_)/.test(m.id)) continue;                                   // the limits above cover them
+      if (/over its limit/i.test(m.s)) continue;
       if (m.level === 'info') continue;
-      /* a blade row's meanline throat check off its design flight condition: the matched whole-engine model still runs it */
-      if (/^Choke:/.test(m.s) && (m.part === 'fan' || m.part === 'comp') && res.engine && !(p[m.part] && p[m.part].stalled)) { add('rowChoke-' + m.part, 'model', m.part, `${m.part === 'fan' ? 'Fan' : 'Compressor'} near choke`, 'The blade model finds a passage at its sonic limit at this flight condition. The whole-engine model still runs the engine, so read it as a row working hard, not as a failure.', 'Treat this as a trend.'); continue; }
-      const kind = m.level === 'danger' ? 'physics' : classify(m.s);
-      const title = /^Mixer rematched/.test(m.s) ? 'Bypass ratio rematched' : firstWords(m.s);
-      add('msg-' + U.hashOf(m.s), kind, m.part, title, m.s, kind === 'physics' ? (/cooling air/i.test(m.s) ? 'Try: more wall cooling air.' : F.generic) : 'Treat this number as a trend, not a value.');
+      const e = plainFor(m.s);
+      if (e && e.kind === 'note') { if (!(e.skipWhenCore && core)) note(e.text); continue; }
+      if (e && e.skipWhenCore && core) continue;
+      if (/^Lean blow-out margin is thin/.test(m.s)) continue;                               // covered by nearBlowout above
+      if (/^Stall:|stall/i.test(m.s) && W.some(w => /stall/i.test(w.title))) continue;
+      if (e && e.id && W.some(w => w.id === e.id)) continue;
+      const part = (e && e.part) || m.part;
+      if (e && /^Choke:/.test(m.s)) { if (!res.engine || (p[m.part] && p[m.part].stalled)) continue; add('rowChoke-' + m.part, 'model', m.part, `${m.part === 'fan' ? 'Fan' : m.part === 'comp' ? 'Compressor' : 'Row'} near choke`, e.text, e.fix, m.s); continue; }
+      const kind = e ? e.kind : (m.level === 'danger' ? 'physics' : classify(m.s));
+      const title = e ? e.title : (kind === 'physics' ? 'A limit is crossed' : 'Model unsure here');
+      const text = e ? e.text : (kind === 'physics' ? 'One of the models found a physical limit crossed; the detail says which.' : 'One of the models is unsure here; the detail says why.');
+      add((e && e.id) || ('msg-' + U.hashOf(e ? e.title + part : m.s)), kind, part, title, text, e ? e.fix : (kind === 'physics' ? F.generic : 'Treat this number as a trend, not a value.'), m.s);
     }
-    for (const k of Object.keys(res.range)) { const r = res.range[k]; if (r.state === 'out') add('range-' + k, 'model', k.split('.')[1] || 'engine', 'Outside the model\'s range', r.why + '.', 'Treat the trend as a guess.'); }
+    for (const k of Object.keys(res.range)) { const r = res.range[k]; if (r.state === 'out') add('range-' + k, 'model', k.split('.')[1] || 'engine', 'Outside the model\'s range', 'This number comes from beyond what its model was fitted on, so read it as a trend.', 'Treat the trend as a guess.', r.why + '.'); }
     W.sort((a, b) => (a.kind === 'physics' ? 0 : 1) - (b.kind === 'physics' ? 0 : 1));
     return W;
   }
-  const firstWords = s => { const t = s.split(/[.:;](?=\s|$)/)[0]; return t.length > 48 ? t.slice(0, 46).replace(/\s+\S*$/, '') + '…' : t; };
 
+  /* which whole-engine model answered, in words the chip and the card can use (DESIGN.md 8.3) */
+  function modelAnswer(br) {
+    if (br.source === 'core') return { id: 'core', chip: 'Whole-engine core (matched)', short: 'Matched core', fallback: false, reason: null };
+    const loaded = !!(Bridge && Bridge.hasCore && Bridge.hasCore());
+    return { id: 'fallback', chip: 'Simple 0-D cycle (fallback)', short: 'Simple cycle', fallback: true,
+      reason: loaded ? (br.fallbackReason || 'The matched model found no steady point here, so the simple design-point cycle answers.') : 'The matched whole-engine core is not loaded, so the simple design-point cycle answers.' };
+  }
   function modelsFrom(res, eng) {
     const M = clone(DATA.MODELS), from = (key, m) => { if (m && m.assumptions && m.assumptions.length) M[key].assumesPhysics = m.assumptions.slice(0, 5); if (m && m.name) M[key].physicsName = m.name; };
     if (res.parts.fan) from('blade', res.parts.fan.model); else if (res.parts.comp && res.parts.comp.model) from('blade', res.parts.comp.model);
@@ -500,6 +596,71 @@
     if (eng && eng.br && eng.br.model) { from('cycle', eng.br.model); M.cycle.source = eng.br.source; }
     for (const k of Object.keys(M)) M[k].valid = res.valid.filter(v => v.part === k || (k === 'blade' && (v.part === 'parts.fan.' || v.part === 'parts.comp.')) || (k === 'turb' && v.part === 'parts.turb.') || (k === 'duct' && (v.part === 'parts.inlet.' || v.part === 'parts.nozzle.')) || (k === 'comb' && v.part === 'parts.comb.') || (k === 'cycle' && v.part === 'engine.'));
     return M;
+  }
+
+  /* ------------------------------------------------------------------ "Why did this change?" (DESIGN 2.4, critique 19)
+     A cause chain, not a list of symptoms: the control you moved, how it acts, the one or two numbers it moves most
+     directly, then the result. prev / next are results, paths the design paths that changed. */
+  function familyOf(path) {
+    if (!path) return null;
+    if (path === 'preset') return 'preset';
+    if (path.startsWith('cond.')) return path === 'cond.throttle' ? 'throttle' : 'cond';
+    if (path === 'arch.bpr') return 'bpr'; if (path === 'arch.fpr' || path === 'arch.fprAuto') return 'fpr'; if (path === 'arch.opr') return 'opr'; if (path === 'arch.t4') return 't4';
+    if (path === 'arch.flow') return 'flow'; if (path === 'arch.afterburner') return 'afterburner'; if (path === 'arch.abT') return 'abT';
+    if (path === 'arch.cooling' || path === 'arch.coolingAuto') return 'cooling'; if (path === 'arch.tech') return 'tech'; if (path === 'arch.geared' || path === 'arch.gearRatio') return 'geared';
+    if (path === 'arch.exhaust') return 'exhaust'; if (path.startsWith('arch.stages') || path === 'arch.spools' || path === 'arch.hpcType') return 'stages';
+    if (path.startsWith('rows.fan')) return 'fanRow'; if (path.startsWith('rows.comp')) return 'compRow'; if (path.startsWith('rows.turb')) return 'turbRow';
+    if (path.startsWith('comb.')) return 'comb'; if (path.startsWith('inlet.')) return 'inlet'; if (path.startsWith('nozzle.')) return 'nozzle';
+    return null;
+  }
+  function meanJet(e) { const j = e && e.jets; if (!j || !j.length) return null; const W = j.reduce((a, x) => a + x.W, 0); return W > 0 ? j.reduce((a, x) => a + x.W * x.Veff, 0) / W : null; }
+  function whyChain(prev, next, paths, prevDesign, nextDesign) {
+    if (!prev || !next || !prev.engine || !next.engine) return null;
+    const T = DATA.CHAIN, pe = prev.engine, ne = next.engine, pf = prev.parts || {}, nx = next.parts || {};
+    const pct = (a, b) => (a / b - 1) * 100, n1 = v => Math.abs(v) >= 10 ? Math.round(Math.abs(v)).toString() : Math.abs(v).toFixed(1);
+    const fill = (tpl, v, more) => tpl.replace('{dir}', v > 0 ? 'rose' : 'fell').replace('{abs}', n1(v)).replace('{hotter}', v > 0 ? 'hotter' : 'cooler').replace('{more}', (more == null ? v > 0 : more) ? 'more' : 'less');
+    prevDesign = prevDesign || prev.design; nextDesign = nextDesign || next.design;
+    if ((!paths || !paths.length) && prevDesign && nextDesign) paths = U.diffPaths(prevDesign, nextDesign);
+    const ps = (paths || []).filter(p => familyOf(p)).sort((a, b) => (b === 'preset') - (a === 'preset'));
+    const lead = ps[0], fam = familyOf(lead);
+    const steps = [];
+    /* 1. the control, in its own words and units */
+    if (lead && prevDesign && nextDesign) {
+      const c = SL.controlFor ? SL.controlFor(lead) : null, a = U.getPath(prevDesign, lead), b = U.getPath(nextDesign, lead);
+      const show = v => { if (c && c.type === 'enum') { const o = (c.options || []).find(o => String(o[0]) === String(v)); return o ? o[1] : String(v); } if (typeof v === 'number') { const m = c && c.mult || 1; return fmtNow(v * m, c && c.step ? Math.max(0, -Math.floor(Math.log10(c.step) + 1e-9)) : 1) + (c && c.unit ? (c.unit === '%' ? ' %' : c.unit.startsWith(':') ? c.unit : ' ' + c.unit) : ''); } return String(v); };
+      const label = lead === 'cond.throttle' ? 'Throttle' : lead === 'cond.M' ? 'Flight speed' : lead === 'cond.alt' ? 'Altitude' : lead === 'preset' ? 'Starting point' : c ? c.label : lead;
+      if (a !== undefined && b !== undefined && typeof a !== 'object') steps.push(`${label} ${show(a)} → ${show(b)}${ps.length > 1 ? ` (and ${ps.length - 1} more change${ps.length > 2 ? 's' : ''})` : ''}`);
+    }
+    /* 2. how that control acts */
+    const a0 = lead && prevDesign ? U.getPath(prevDesign, lead) : null, b0 = lead && nextDesign ? U.getPath(nextDesign, lead) : null;
+    const up = typeof a0 === 'number' && typeof b0 === 'number' ? b0 > a0 : (b0 === true || b0 === 'mixed' || (typeof b0 === 'string' && b0 > a0));
+    if (fam && T.cause && T.cause[fam]) steps.push(T.cause[fam][up ? 'up' : 'down']);
+    /* 3. the numbers that control moves most directly */
+    const mids = [];
+    const jet = () => { const a = meanJet(pe), b = meanJet(ne); if (fin(a) && fin(b) && Math.abs(pct(b, a)) >= 0.3) mids.push(fill(T.jet, pct(b, a))); };
+    const etaP = () => { if (fin(pe.etaPropulsive) && fin(ne.etaPropulsive)) { const v = (ne.etaPropulsive - pe.etaPropulsive) * 100; if (Math.abs(v) >= 0.2) mids.push(fill(T.etaP, v)); } };
+    const etaTh = () => { if (fin(pe.etaThermal) && fin(ne.etaThermal)) { const v = (ne.etaThermal - pe.etaThermal) * 100; if (Math.abs(v) >= 0.2) mids.push(fill(T.etaTh, v)); } };
+    const opr = () => { if (fin(pe.opr) && fin(ne.opr) && Math.abs(ne.opr - pe.opr) >= 0.2) mids.push(T.opr.replace('{dir}', ne.opr > pe.opr ? 'rose' : 'fell').replace('{abs}', Math.abs(ne.opr - pe.opr).toFixed(1))); };
+    const t4 = () => { const v = ne.t4 - pe.t4; if (Math.abs(v) >= 3) mids.push(fill(T.t4, v)); };
+    const t3 = () => { const v = ne.t3 - pe.t3; if (Math.abs(v) >= 3) mids.push(fill(T.t3, v)); };
+    const flow = () => { if (fin(ne.airflow) && fin(pe.airflow)) { const v = pct(ne.airflow, pe.airflow); if (Math.abs(v) >= 0.3) mids.push(fill(T.flow, v)); } };
+    const partEta = (k, tpl) => { if (pf[k] && nx[k] && fin(pf[k].eta) && fin(nx[k].eta)) { const v = (nx[k].eta - pf[k].eta) * 100; if (Math.abs(v) >= 0.1) mids.push(fill(tpl, v)); } };
+    const by = {
+      bpr: [jet, etaP], fpr: [jet, etaP], geared: [() => partEta('fan', T.fanEta), etaTh], exhaust: [jet, etaTh], afterburner: [jet, etaTh], abT: [jet, etaTh],
+      opr: [t3, etaTh], t4: [jet, etaTh], cooling: [etaTh, t4], tech: [etaTh], flow: [flow], throttle: [t4, jet], stages: [opr, etaTh],
+      fanRow: [() => partEta('fan', T.fanEta), jet], compRow: [() => partEta('comp', T.compEta), opr], turbRow: [etaTh],
+      comb: [() => partEta('comb', T.combEta), t4], inlet: [() => { if (pf.inlet && nx.inlet) { const v = (nx.inlet.recovery - pf.inlet.recovery) * 100; if (Math.abs(v) >= 0.1) mids.push(fill(T.inletRec, v)); } }, flow],
+      nozzle: [() => { if (pf.nozzle && nx.nozzle) { const v = (nx.nozzle.cfg - pf.nozzle.cfg) * 100; if (Math.abs(v) >= 0.1) mids.push(fill(T.cfg, v)); } }, jet], cond: [flow, jet], preset: [opr, jet]
+    };
+    for (const f of (by[fam] || [jet, etaTh, t4])) f();
+    if (!mids.length) { jet(); etaTh(); }
+    for (const m of mids.slice(0, 2)) steps.push(m);
+    /* 4. the result */
+    const dt = pct(ne.thrust, pe.thrust), ds = pct(ne.tsfc, pe.tsfc), out = [];
+    if (Math.abs(dt) >= 0.1) out.push(fill(T.thrust, dt)); if (Math.abs(ds) >= 0.1) out.push(fill(T.tsfc, ds));
+    if (out.length) steps.push(out.join(', '));
+    if (steps.length < 2) return null;
+    return steps.map(x => x[0].toUpperCase() + x.slice(1));
   }
 
   /* ------------------------------------------------------------------ evaluate (DESIGN 11.3) */
@@ -544,14 +705,27 @@
       if (res.parts.comb) { const c = res.parts.comb; rangesFrom(c.model, { P3: c.P3 * 1e5, T3: c.T3 + K0, linerDpP: d.comb.dp / 100, linerLD: d.comb.length, phiPZ: c.phiPZ }, 'parts.comb.', pr, { P3: 'nox', T3: 'nox', linerDpP: 'pf', linerLD: 'pf', phiPZ: 'nox' }); }
       if (res.engine && eng.br.model && eng.br.model.valid) rangesFrom(eng.br.model, { T4: res.engine.t4 + K0, OPR: res.engine.opr, BPR: res.engine.bpr, M0: d.cond.M }, 'engine.', pr, { T4: 't4', OPR: 'thrust', BPR: 'tsfc', M0: 'thrust' });
       if (!eng.br.throttleApplied && d.cond.throttle < 0.999) res.range['engine.thrust'] = { state: 'out', why: 'Part throttle needs the matched whole-engine core, which is not loaded, so these numbers are at full power' };
-      if (d.arch.afterburner) res.notes = ['The afterburner is drawn but not burned: numbers are dry thrust.'];
+      /* a flame that blows out stops the engine (on the test rig only the rig goes out) */
+      if (res.ok && res.parts.comb && res.parts.comb.blownOut && !res.parts.comb.rig) {
+        res.ok = false; res.engine = null;
+        res.fail = { id: 'blowout', text: 'The flame went out: the front of the combustor is too lean to burn, so the engine stops and makes no thrust.', part: 'comb' };
+      }
+      res.notes = [];
+      if (d.arch.spools === 3) res.notes.push('Drawn with three shafts; the whole-engine numbers use a two-shaft model (the IP spool is folded onto the LP and HP shafts).');
+      if (eng.br.source === 'fallback' && eng.br.fallbackReason) res.notes.push(eng.br.fallbackReason);
       res.warnings = buildWarnings(d, res, eng);
       res.models = modelsFrom(res, eng);
       res.source = eng.br.source;
+      res.modelAnswer = modelAnswer(eng.br);
     } catch (e) {
       if (typeof console !== 'undefined') console.error('[ShapeLab] physics threw', e);
       res = { ok: false, fail: { id: 'threw', text: DATA.COPY.failThrow, part: 'engine' }, engine: null, parts: {}, range: {}, warnings: [], models: clone(DATA.MODELS), chain: null, valid: [], scope };
     }
+    /* a design that will not run still shows numbers: its preset's, at the same condition, labelled as such */
+    if (res && !res.ok && !opts.noPresetFallback && d.preset) {
+      try { const pd = presetDesign(d.preset); pd.cond = clone(d.cond); const pr = evaluate(pd, { light: true, noPresetFallback: true }); if (pr.ok && pr.engine) res.presetEngine = pr.engine; } catch (e) { /* none */ }
+    }
+    res.design = clone(d);
     res.ms = now() - t0;
     res.engineMs = eng ? eng.ms : null;
     return res;
@@ -562,7 +736,7 @@
   }
 
   /* ------------------------------------------------------------------ scheduling: part now, engine later */
-  const api = { evaluate, caps, presetDesign, toArch, runEngine, baseArch, engineKey, _cache: cache, PART_OF_BENCH };
+  const api = { evaluate, whyChain, familyOf, modelAnswer, caps, presetDesign, toArch, runEngine, baseArch, engineKey, _cache: cache, PART_OF_BENCH };
   SL.physics = api;
   SL.presets.design = presetDesign;
   if (!SL.state.design) SL.state.design = presetDesign(DATA.ENGINE_PRESETS[0].id);

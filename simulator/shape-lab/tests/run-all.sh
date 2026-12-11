@@ -22,6 +22,7 @@ counted() {
 counted node physics.js
 counted node core-bridge.js
 counted node cycle-fallback.js
+run node tests/numbers.mjs
 run node tests/ui-smoke.mjs
 if [ $status -eq 0 ]; then echo "ALL TESTS PASSED"; else echo "SOME TESTS FAILED"; fi
 exit $status

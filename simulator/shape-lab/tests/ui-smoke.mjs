@@ -102,8 +102,8 @@ const MISSION_STEPS = {
   E1: [{ 'arch.bpr': 10 }],
   E2: [{ 'arch.geared': true, 'arch.stages.lpt': 3 }],
   E3: [{ preset: 'supersonic', 'cond.M': 2, 'cond.alt': 15000, 'cond.throttle': 1 }],
-  E4: [{ 'arch.opr': 25, 'arch.t4': 1000, 'arch.bpr': 3 }],
-  E5: [{ 'arch.bpr': 11 }]
+  E4: [{ 'arch.spools': 2, 'arch.stages.lpt': 1, 'arch.bpr': 6, 'arch.opr': 8, 'arch.t4': 1450, 'arch.tech': 2025 }],
+  E5: [{ 'arch.bpr': 10, 'arch.opr': 45 }]
 };
 
 async function main() {
@@ -153,6 +153,34 @@ async function main() {
         await page.click(`[data-pp="${id}"]`); await wait; await page.waitForTimeout(100);
         const r = await page.evaluate(() => { const r = window.ShapeLab.state.result; return { ok: r.ok, thrust: r.engine && r.engine.thrust, tsfc: r.engine && r.engine.tsfc, preset: window.ShapeLab.state.design.preset, phys: r.warnings.filter(w => w.kind === 'physics').map(w => w.title) }; });
         ok(`preset ${id}: runs with thrust and fuel per thrust`, r.ok && r.preset === id && r.thrust > 0 && r.tsfc > 0, `${r.thrust && r.thrust.toFixed(1)} kN, ${r.tsfc && r.tsfc.toFixed(2)} g/(kN s)${r.phys.length ? ', ' + r.phys.join('; ') : ''}`);
+        ok(`preset ${id}: no warnings at its default condition`, r.phys.length === 0, r.phys.join('; '));
+      }
+
+      /* numbers honesty in the page (CRITIQUE-1 items 4, 7): warning count = list, model chip = model card, now line */
+      {
+        await COMMIT(page, { preset: 'early' });
+        await COMMIT(page, { 'arch.spools': 2, 'arch.stages.lpt': 1, 'arch.bpr': 6, 'arch.opr': 8, 'arch.t4': 1450 });
+        const n = await page.evaluate(() => window.ShapeLab.state.result.warnings.length);
+        const lbl = (await page.locator('#sl-warn').count()) ? (await page.getAttribute('#sl-warn', 'aria-label')) : '';
+        ok('desktop: warning chip count = number of warnings', n > 0 && new RegExp('^' + n + ' ').test(lbl), `${n} warnings, chip "${lbl}"`);
+        if (n) {
+          await page.click('#sl-warn'); await page.waitForTimeout(200);
+          const listed = await page.locator('#sl-popover .wl').count(), more = await page.locator('#sl-popover').textContent();
+          ok('desktop: warning list shows the same count', listed === Math.min(5, n) && (n <= 5 || new RegExp('and ' + (n - 5) + ' more').test(more)), `${listed} listed of ${n}`);
+          await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+        }
+        const chip = (await page.locator('#sl-model-engine').textContent()).trim(), want = await page.evaluate(() => window.ShapeLab.state.result.modelAnswer && window.ShapeLab.state.result.modelAnswer.chip);
+        ok('desktop: engine model chip names the model that answered', !!want && (chip === 'Model: ' + want || chip === 'Model: outside range'), `${chip} / ${want}`);
+        await COMMIT(page, { preset: 'airliner' });
+        await COMMIT(page, { 'cond.alt': 11000, 'cond.M': 0.8 });
+        await page.evaluate(() => window.ShapeLab.ui.setWorkbench('engine', 'engine')); await page.waitForTimeout(200);
+        const nowLine = await page.evaluate(() => { const el = document.querySelector('#sl-dock .row[data-path="arch.opr"] .now-line'); const r = window.ShapeLab.state.result; return el ? el.textContent : 'MISSING; row ' + !!document.querySelector('#sl-dock .row[data-path="arch.opr"]') + ', now ' + JSON.stringify(r.engine && r.engine.now) + ', cond ' + JSON.stringify(window.ShapeLab.state.design.cond); });
+        ok('desktop: pressure-ratio slider says what it is now at cruise', !/^MISSING/.test(nowLine) && /now .* at cruise/.test(nowLine), nowLine);
+        await COMMIT(page, { 'cond.alt': 0, 'cond.M': 0 });
+        await page.click('#sl-numbers-link'); await page.waitForTimeout(200);
+        const numTxt = await page.evaluate(() => { const c = document.getElementById('sl-card'), p = document.getElementById('sl-popover'); return (!c.hidden ? c : p).textContent || ''; });
+        ok('desktop: static propulsive efficiency says it needs flight speed', /Needs flight speed/.test(numTxt), numTxt.replace(/\s+/g, ' ').slice(0, 200));
+        await page.keyboard.press('Escape'); await page.waitForTimeout(100);
       }
       /* part presets on each part */
       for (const [wb, part] of [['blade', 'fan'], ['blade', 'comp'], ['blade', 'turb'], ['duct', 'inlet'], ['duct', 'nozzle'], ['comb', 'comb']]) {
@@ -305,6 +333,11 @@ async function main() {
       ok('phone: tabs all reachable', (await page.getAttribute('#sl-app', 'data-workbench')) === 'engine');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       ok('phone: no horizontal overflow', !overflow);
+      await COMMIT(page, { preset: 'early' });
+      await COMMIT(page, { 'arch.spools': 2, 'arch.stages.lpt': 1, 'arch.bpr': 6, 'arch.opr': 8, 'arch.t4': 1450 });
+      const pw = await page.evaluate(() => ({ n: window.ShapeLab.state.result.warnings.length, chip: (document.querySelector('#sl-warn .n') || {}).textContent }));
+      ok('phone: warning chip count = number of warnings (same as desktop)', pw.n > 0 && String(pw.n) === String(pw.chip).trim(), JSON.stringify(pw));
+      await COMMIT(page, { preset: 'airliner' });
       const small = await page.evaluate(() => { let n = 0; for (const el of document.querySelectorAll('#sl-app *')) { if (!el.childNodes.length || el.offsetParent === null) continue; const t = [...el.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()); if (!t) continue; const fs = parseFloat(getComputedStyle(el).fontSize); if (fs < 14) n++; } return n; });
       ok('phone: no visible text under 14 px', small === 0, small + ' elements');
       await shot(page, 'phone');

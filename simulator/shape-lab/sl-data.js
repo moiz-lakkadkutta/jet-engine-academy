@@ -236,9 +236,9 @@
         maths: 'A_e/A* fixes the exit Mach on the supersonic branch; perfect expansion when the exit pressure equals the outside pressure (p_e/p_a = 1).',
         deeper: ['i4'] },
       { id: 'throttle', path: 'cond.throttle', label: 'Throttle', unit: '%', mult: 100, min: 20, max: 100, step: 1, group: 'basic', level: 1, heroWhen: d => d.nozzle.type !== 'cd',
-        meaning: 'Sets the pressure pushing gas through the nozzle.',
+        meaning: 'The power lever. It sets the pressure pushing gas through the nozzle. Throttle sets the power lever, not a share of thrust: 80 % throttle gives less than 80 % thrust.',
         analogy: 'Opening a tap further.',
-        real: 'Take-off at 100 %; cruise at about 85 to 90 % of take-off fan speed.',
+        real: 'Take-off at 100 %; cruise at about 85 to 90 % of take-off fan speed. The lever runs from this model\'s idle (0 %: the lowest steady point its generic maps reach, with every compressor clear of surge) to full power. That idle still gives a good share of take-off thrust; a real engine idles nearer 5 to 8 %. Full throttle in flight is the max-continuous rating, about 80 °C cooler at the turbine than take-off.',
         maths: 'Nozzle pressure ratio NPR = p_t/p_a. Above about 1.89 a convergent nozzle chokes: Mach 1 at the exit and the flow per area stops rising.',
         deeper: ['i4', 'c8'] },
       { id: 'nozM', path: 'cond.M', label: 'Flight speed', unit: 'Mach', min: 0, max: 3, step: 0.05, group: 'basic', level: 1, prefixUnit: true,
@@ -299,14 +299,14 @@
       { id: 'preset', path: 'preset', label: 'Starting point', type: 'preset', group: 'basic', level: 1,
         meaning: 'A known engine to change.', analogy: 'Starting a recipe from a classic, then making it yours.', real: 'Every engine here is generic; the description says what it is about like.', deeper: ['a2'] },
       { id: 'bpr', path: 'arch.bpr', label: 'Bypass ratio', unit: '', min: 0, max: 15, step: 0.1, group: 'basic', level: 1, hero: true,
-        meaning: 'Air going around the core for each part going through it. 0 is a turbojet.', analogy: 'Rowing: many slow strokes with a big oar beat frantic splashing with a spoon.', real: 'About 5 on 1990s airliners, 9 to 12 today.',
+        meaning: 'Air going around the core for each part going through it. 0 is a turbojet.', analogy: 'Rowing: many slow strokes with a big oar beat frantic splashing with a spoon.', real: 'About 5 on 1990s airliners, 9 to 12 today. This is the take-off value; in flight the bypass ratio drifts a little as the fan and core rematch.',
         maths: 'Propulsive efficiency η_p ≈ 2/(1 + V_jet/V_flight): a big slow jet wastes less kinetic energy than a small fast one.', deeper: ['a5', 'c3'] },
       { id: 'opr', path: 'arch.opr', label: 'Pressure ratio', unit: '', min: 4, max: 60, step: 0.5, group: 'basic', level: 1,
         meaning: 'How hard the compressors squeeze the air in total.', analogy: 'A bicycle pump: squeeze harder and the air gets hotter before you even burn anything.', real: 'About 4 for a 1940s engine, about 40 to 50 today.',
-        maths: 'Ideal Brayton thermal efficiency η_th = 1 − 1/OPR^((γ−1)/γ). The lab reaches your pressure ratio by setting the HP compressor stage loading.', deeper: ['c2', 'c6'] },
+        maths: 'Ideal Brayton thermal efficiency η_th = 1 − 1/OPR^((γ−1)/γ). This is the take-off (design point) value: fan root × booster × HP compressor. In cold cruise air the same engine squeezes harder; the row shows the value now. The lab reaches your pressure ratio by setting the HP compressor stage loading.', deeper: ['c2', 'c6'] },
       { id: 't4', path: 'arch.t4', label: 'Turbine entry temperature', unit: '°C', min: 700, max: 1750, step: 10, group: 'basic', level: 1,
         meaning: 'How hot the gas is allowed to be leaving the combustor.', analogy: 'A pan on the hob: hotter cooks faster until the pan itself gives up.', real: 'About 800 °C in 1945, about 1,600 °C today.',
-        maths: 'Specific thrust grows with T4; the turbine metal survives only with cooling air and coatings.', deeper: ['c4', 'h3'] },
+        maths: 'Specific thrust grows with T4; the turbine metal survives only with cooling air and coatings. This is the take-off value; full throttle in flight runs about 80 °C cooler (max continuous).', deeper: ['c4', 'h3'] },
       { id: 'spools', path: 'arch.spools', label: 'Spools', type: 'enum', options: [[1, '1'], [2, '2'], [3, '3']], group: 'basic', level: 1,
         meaning: 'How many independent shafts.', analogy: 'Runners in a relay each running at their own best pace, not tied together.', real: 'Most airliner engines have 2; Rolls-Royce uses 3.',
         maths: 'Each spool balances its own turbine work against its compressor work; more spools let each compressor run at its best speed.', deeper: ['a11'] },
@@ -320,7 +320,8 @@
         disabled: d => d.arch.bpr < 0.05 ? 'Mixing needs bypass air. Raise the bypass ratio first.' : null,
         meaning: 'Two jets, or core and bypass blended into one.', analogy: 'Pouring hot and cold water into the bath together.', real: 'Fighters and business jets mix; big airliners keep them separate.',
         maths: 'Mixing two streams at equal static pressure gains a little thrust; it needs the two to arrive with about equal total pressure.', deeper: ['i5'] },
-      { id: 'fpr', path: 'arch.fpr', label: 'Fan pressure ratio', unit: '', min: 1.2, max: 4, step: 0.01, group: 'more', section: 'Compressors', level: 2, when: d => d.arch.bpr >= 0.05,
+      { id: 'fpr', path: 'arch.fpr', label: 'Fan pressure ratio', unit: '', min: 1.2, max: 5, step: 0.01, group: 'more', section: 'Compressors', level: 2, when: d => d.arch.bpr >= 0.05,
+        disabled: d => d.arch.exhaust === 'mixed' ? 'Set by the mixer: the fan must deliver the bypass air at the core gas pressure, so the lab solves it for your bypass ratio.' : null,
         auto: 'arch.fprAuto', autoLabel: 'Best for this bypass',
         meaning: 'How hard the fan squeezes the bypass air.', analogy: 'How hard each oar stroke pulls.', real: 'About 1.4 to 1.7 on airliners; 3 or more on fighters.',
         maths: 'For a given bypass ratio there is a fan pressure ratio that gives the lowest fuel per thrust; "Best for this bypass" searches for it.', deeper: ['c6'] },
@@ -346,11 +347,12 @@
         meaning: 'Swap the front end.', analogy: 'A different mouth for a different speed.', real: 'Pitot for subsonic, ramps for Mach 2.', maths: 'See the Inlet & nozzle bench.', deeper: ['i2'] },
       { id: 'engNozzle', path: 'nozzle.type', label: 'Nozzle', type: 'enum', options: [['conv', 'Convergent'], ['cd', 'Con-di']], group: 'more', section: 'Ends', level: 2,
         meaning: 'Swap the back end.', analogy: 'A different hose end.', real: 'Con-di for supersonic flight.', maths: 'See the Inlet & nozzle bench.', deeper: ['i4'] },
-      { id: 'afterburner', path: 'arch.afterburner', label: 'Afterburner', type: 'enum', options: [[false, 'Off'], [true, 'On']], group: 'more', section: 'Ends', level: 2, drawnOnly: true,
-        meaning: 'Burn more fuel in the exhaust for a burst of thrust.', analogy: 'Throwing petrol on a bonfire: a huge burst, and a terrible use of fuel.', real: 'About +50 % thrust for about 3× the fuel.',
-        maths: 'The lab draws the afterburner tube but its whole-engine model does not burn it yet, so the numbers are dry thrust.', deeper: ['a12', 'i5'] },
-      { id: 'abT', path: 'arch.abT', label: 'Afterburner temperature', unit: '°C', min: 1300, max: 1900, step: 20, group: 'more', section: 'Ends', level: 3, drawnOnly: true, when: d => !!d.arch.afterburner,
-        meaning: 'How hot the afterburner runs.', analogy: 'How much petrol you throw.', real: 'About 1,700 to 1,900 °C.', maths: 'Drawn only.', deeper: ['a12'] },
+      { id: 'afterburner', path: 'arch.afterburner', label: 'Afterburner', type: 'enum', options: [[false, 'Off'], [true, 'On']], group: 'more', section: 'Ends', level: 2,
+        disabled: d => d.arch.bpr >= 0.05 && d.arch.exhaust !== 'mixed' ? 'An afterburner needs one hot exhaust: a turbojet, or a turbofan with a mixed exhaust.' : null,
+        meaning: 'Burn more fuel in the exhaust for a burst of thrust.', analogy: 'Throwing petrol on a bonfire: a huge burst, and a terrible use of fuel.', real: 'About +50 % thrust for about 2 to 3× the fuel per thrust.',
+        maths: 'Fuel burned again behind the turbine heats the jet to the afterburner temperature: jet speed rises with √T, so thrust rises about 50 %, but the heat is added at low pressure, so fuel per thrust roughly doubles. The nozzle throat opens so the engine behind it runs as before.', deeper: ['a12', 'i5'] },
+      { id: 'abT', path: 'arch.abT', label: 'Afterburner temperature', unit: '°C', min: 1300, max: 1900, step: 20, group: 'more', section: 'Ends', level: 3, when: d => !!d.arch.afterburner,
+        meaning: 'How hot the afterburner runs.', analogy: 'How much petrol you throw.', real: 'About 1,700 to 1,900 °C.', maths: 'Jet speed ∝ √T₇: hotter gives more thrust for much more fuel.', deeper: ['a12'] },
       { id: 'flow', path: 'arch.flow', label: 'Size (airflow)', unit: 'kg/s', min: 20, max: 1500, step: 5, group: 'more', section: 'Size & technology', level: 2,
         meaning: 'Air swallowed each second at take-off. Every part scales with it.', analogy: 'The same recipe for 4 people or for 40.', real: 'About 25 kg/s for a 1940s jet, over 1,000 kg/s for the biggest fans.',
         maths: 'Thrust = airflow × specific thrust. Radii scale with √airflow and shaft speeds with 1/√airflow, so tip speeds stay the same.', deeper: ['c4'] },
@@ -376,8 +378,8 @@
     { id: 'geared', name: 'Geared airliner turbofan', desc: 'Geared fan, bypass 12, three-stage LP turbine. About like a PW1100G-class engine.', physics: 'geared-airliner', tech: 2025, cond: 'takeoff' },
     { id: 'threeSpool', name: 'Big twin three-spool', desc: 'Three spools, bypass 9, very high pressure ratio. About like a Trent-class engine.', physics: 'three-spool-airliner', tech: 2025, cond: 'takeoff' },
     { id: 'bizjet', name: 'Business-jet turbofan', desc: 'Small two-spool, bypass 4, centrifugal last stage, mixed exhaust.', physics: 'business-jet', tech: 2000, cond: 'takeoff' },
-    { id: 'fighter', name: 'Fighter turbofan', desc: 'Bypass 0.7, mixed exhaust, con-di nozzle, ramp inlet. About like an F100-class engine (dry).', physics: 'low-bypass-fighter', tech: 2025, cond: 'takeoff', lab: { afterburner: true } },
-    { id: 'supersonic', name: 'Supersonic turbojet', desc: 'No bypass, two spools, two-ramp inlet, con-di nozzle, cruise at Mach 2. About like an Olympus 593-class engine.', physics: 'early-turbojet', tech: 1970, cond: 'super',
+    { id: 'fighter', name: 'Fighter turbofan', desc: 'Bypass 0.7, mixed exhaust, con-di nozzle, ramp inlet. About like an F100-class engine (dry).', physics: 'low-bypass-fighter', tech: 2025, cond: 'takeoff' },
+    { id: 'supersonic', name: 'Supersonic turbojet', desc: 'No bypass, two spools, two-ramp inlet, con-di nozzle, cruise at Mach 2. About like an Olympus 593-class engine (dry).', physics: 'early-turbojet', tech: 1970, cond: 'super', lab: { 'arch.opr': 15.5, 'nozzle.ar': 1.5 },
       override: { name: 'Supersonic turbojet', spools: 2, W2: 186, T4: 1450, stages: { fan: 0, booster: 7, hpc: 7, hpt: 1, lpt: 1 }, N2: 8800, hptMeanR: 0.36, lptMeanR: 0.38,
         boosterStage: { hubR: 0.26, tipR: 0.52, psiDesign: 0.3, flowCoefficient: 0.55, inletSwirlDeg: 15, chord: 0.07, bladeCount: 36, material: 'titanium' },
         hpcStage: { hubR: 0.28, tipR: 0.38, psiDesign: 0.3, flowCoefficient: 0.55, inletSwirlDeg: 20, chord: 0.05, bladeCount: 50, tipClearance: 0.0006, material: 'nickel-disk' },
@@ -445,10 +447,10 @@
       { key: 'spillDrag', label: 'Spill drag', tech: '', fmt: 'kn2', unit: 'kN', meaning: 'Drag from air pushed aside at the mouth.', deeper: ['i1'], analogy: 'A snowplough pushing snow aside.', maths: 'Additive drag ≈ q₀ A_capture (1 − MFR) × C_D, here with a simple drag coefficient.', real: 'Small at cruise; larger when the engine is throttled back.' }
     ],
     nozzle: [
-      { key: 'me', label: 'Exit Mach', tech: '', fmt: 'm2', unit: '', meaning: 'How fast the jet leaves, against the local speed of sound.', deeper: ['i4'], analogy: 'A thumb over the hose.', maths: 'From A_e/A* on the supersonic branch, or from the pressure ratio if unchoked.', real: 'About 1 for an airliner core nozzle; about 2 for Concorde.' },
+      { key: 'me', label: 'Exit Mach', tech: '', fmt: 'm2', unit: '', meaning: 'How fast the jet leaves, against the local speed of sound.', deeper: ['i4'], analogy: 'A thumb over the hose.', maths: 'From A_e/A* on the supersonic branch, or from the pressure ratio if unchoked.', real: 'Just under 1 for an airliner core nozzle at take-off (its pressure ratio sits near the 1.89 needed to choke); about 2 for Concorde.' },
       { key: 'cfg', label: 'Thrust coefficient', tech: 'C_fg', fmt: 'pct1', unit: '%', meaning: 'Thrust as a share of the ideal perfectly expanded jet.', deeper: ['i4'], analogy: 'How much of the hose\'s push you keep.', maths: 'C_fg = F_g / (W V_ideal). Losses: friction, divergence, wrong expansion.', real: 'About 98 to 99.5 %.' },
-      { key: 'expansion', label: 'Expansion', tech: '', fmt: 'word', unit: '', meaning: 'Whether the jet leaves at the outside pressure.', deeper: ['i4'], analogy: 'A fizzy bottle opened too soon sprays; a balloon let go too late just sighs.', maths: 'p_e/p_a > 1 under-expanded, = 1 perfect, < 1 over-expanded.', real: 'Fixed nozzles are perfectly expanded at one condition only.' },
-      { key: 'noise', label: 'Jet noise', tech: 'hint', fmt: 'db', unit: 'dB', meaning: 'Change in jet noise against this engine as it started. A scaling-law hint.', deeper: ['i9'], analogy: 'Faster jets roar much louder: noise grows as speed to the eighth power.', maths: 'Lighthill: acoustic power ∝ ρ V⁸ D²/a⁵, so ΔdB ≈ 80 log₁₀(V/V_ref), minus the chevron benefit.', real: 'Bypass ratio is what made airliners quiet.' }
+      { key: 'expansion', label: 'Expansion', tech: '', fmt: 'word', unit: '', meaning: 'Whether the jet leaves at the outside pressure.', deeper: ['i4'], analogy: 'A fizzy bottle opened too soon sprays; a balloon let go too late just sighs.', maths: 'p_e/p_a > 1 under-expanded, = 1 perfect, < 1 over-expanded.', real: 'Fixed nozzles are perfectly expanded at one condition only. A big-fan airliner\'s core nozzle is often not choked even at take-off: the turbines take so much of the core gas\'s energy to drive the fan that the nozzle pressure ratio stays near 1.9, right at the edge of choking.' },
+      { key: 'noise', label: 'Jet noise vs standard', tech: 'hint', fmt: 'db', unit: 'dB', meaning: 'Change in jet noise against this engine\'s standard nozzle at the same condition (0 dB = no change, not silence). A scaling-law hint.', deeper: ['i9'], analogy: 'Faster jets roar much louder: noise grows as speed to the eighth power.', maths: 'Lighthill: acoustic power ∝ ρ V⁸ D²/a⁵, so ΔdB ≈ 80 log₁₀(V/V_ref), minus the chevron benefit.', real: 'Bypass ratio is what made airliners quiet.' }
     ],
     comb: [
       { key: 'eta', label: 'Burned', tech: 'combustion efficiency', fmt: 'pct2', unit: '%', meaning: 'How much of the fuel actually burns.', deeper: ['b3'], analogy: 'A good barbecue leaves no unburned charcoal.', maths: 'Lefebvre θ = P3^1.75 A_ref D_ref^0.75 exp(T3/300)/W3; efficiency rises with θ.', real: 'Above 99.9 % at take-off; lower at idle.' },
@@ -458,7 +460,8 @@
     ],
     engine: [
       { key: 'etaThermal', label: 'Thermal efficiency', tech: 'η_th', fmt: 'pct1', unit: '%', meaning: 'How much of the fuel\'s energy the core turns into jet kinetic energy.', deeper: ['c3'], analogy: 'How much of the petrol\'s energy reaches the wheels, before any is wasted on wheelspin.', maths: 'η_th = Δ(½ W V²) / (W_f LHV): set by pressure ratio and turbine temperature. Overall efficiency η₀ = η_th × η_p is zero when standing still, so the lab shows η_th here and η₀ under All engine numbers.', real: 'About 50 % for a modern airliner core.' },
-      { key: 'vj', label: 'Jet speed', tech: 'core', fmt: 'int', unit: 'm/s', meaning: 'How fast the hot jet leaves.', deeper: ['c1'], analogy: 'A garden hose with your thumb over it.', maths: 'F = W (V_j − V₀) + (p_e − p_a) A_e.', real: 'About 400 to 500 m/s for an airliner core.' },
+      { key: 'vjCore', label: 'Core jet speed', tech: 'V_j', fmt: 'int', unit: 'm/s', meaning: 'How fast the hot core jet leaves (the mixed jet if the exhaust is mixed), counting its pressure push as speed.', deeper: ['c1'], analogy: 'A garden hose with your thumb over it.', maths: 'Effective jet speed V_j = F_gross / W_jet, so F = W_j V_j − W₀ V₀ exactly.', real: 'About 400 to 600 m/s for an airliner core at take-off.' },
+      { key: 'vjBypass', label: 'Bypass jet speed', tech: 'V_19', fmt: 'int', unit: 'm/s', meaning: 'How fast the cool bypass jet leaves.', deeper: ['c1', 'a5'], analogy: 'The big oar: lots of air, gently.', maths: 'Effective jet speed V = F_gross / W of the bypass stream.', real: 'About 250 to 300 m/s for a big fan at take-off.' },
       { key: 'airflow', label: 'Airflow', tech: 'W2', fmt: 'int', unit: 'kg/s', meaning: 'Air swallowed each second at this flight condition.', deeper: ['c4'], analogy: 'Breaths per second.', maths: 'W ∝ δ/√θ at the same corrected point.', real: 'About 1,000 kg/s at take-off for a big fan.' },
       { key: 'fanDia', label: 'Fan diameter', tech: '', fmt: 'm2', unit: 'm', meaning: 'Tip-to-tip size of the fan (or the first compressor).', deeper: ['a5'], analogy: 'The size of the oar.', maths: 'Annulus area sized for the airflow at a fan-face Mach of about 0.6.', real: 'About 2.8 m for a GEnx; 3.4 m for a GE9X.' }
     ]
@@ -468,8 +471,8 @@
   /* the three engine readouts (DESIGN.md 2.3) */
   const ENGINE_READOUTS = [
     { key: 'thrust', label: 'Thrust', short: 'Thrust', unit: 'kN', words: 'kilonewtons', meaning: 'How hard the engine pushes.', analogy: 'Letting go of an untied balloon.', maths: 'F = W_j V_j − W₀ V₀ + (p_e − p_a) A_e, summed over each nozzle.', real: 'About 120 kN for a CFM56; about 500 kN for a GE9X.', deeper: ['a1', 'c1'] },
-    { key: 'tsfc', label: 'Fuel per thrust', short: 'Fuel/thrust', unit: 'g/(kN s)', words: 'grams per kilonewton second', meaning: 'Fuel burned each second for each kilonewton. Lower is better.', analogy: 'Litres per 100 km for an engine.', maths: 'TSFC = W_f / F. It is ∝ 1/(η_th η_p) at a given flight speed.', real: 'About 8 at take-off and 15 in cruise for a modern airliner engine.', deeper: ['c4', 'c3'] },
-    { key: 't4', label: 'Turbine entry', short: 'T entry', unit: '°C', words: 'degrees Celsius', meaning: 'How hot the gas is when it hits the first turbine blades.', analogy: 'A pan on the hob: hotter cooks faster until the pan itself gives up.', maths: 'Set by the fuel flow: W_f LHV η_b = W₄ h₄ − W₃ h₃.', real: 'About 1,500 to 1,700 °C at take-off today.', deeper: ['c2', 'h3'] }
+    { key: 'tsfc', label: 'Fuel per thrust', short: 'Fuel use', unit: 'g/(kN s)', words: 'grams per kilonewton second', meaning: 'Fuel burned each second for each kilonewton. Lower is better.', analogy: 'Litres per 100 km for an engine.', maths: 'TSFC = W_f / F. It is ∝ 1/(η_th η_p) at a given flight speed.', real: 'About 8 at take-off and 15 in cruise for a modern airliner engine.', deeper: ['c4', 'c3'] },
+    { key: 't4', label: 'Turbine entry', short: 'Turbine', unit: '°C', words: 'degrees Celsius', meaning: 'How hot the gas is when it hits the first turbine blades.', analogy: 'A pan on the hob: hotter cooks faster until the pan itself gives up.', maths: 'Set by the fuel flow: W_f LHV η_b = W₄ h₄ − W₃ h₃.', real: 'About 1,500 to 1,700 °C at take-off today.', deeper: ['c2', 'h3'] }
   ];
 
   /* ------------------------------------------------------------------ charts per part (DESIGN.md 5) */
@@ -531,8 +534,9 @@
       research: 'Large-eddy simulation with finite-rate chemistry and spray models (see b11).', deeper: ['b3', 'b8', 'b11'] },
     cycle: { chip: '0-D cycle', name: 'Whole-engine cycle', what: 'Energy and mass balance station by station, matched to fixed nozzles and turbines.',
       assumes: ['Components from the benches feed the cycle as cards.', 'Real-gas properties; cooling air bypasses the combustor.', 'Throttle and flight condition move the engine along its working line (with the matched core).'],
-      leaves: ['Transients, installation drag and weight.', 'Afterburner burning (drawn only).', 'Rematching the engine to a changed nozzle throat.'],
-      trust: 'Thrust and fuel trends; absolute values within about 5 %.', distrust: 'Very low throttle, deep stall, or far outside today\'s engines.',
+      leaves: ['Transients, installation drag and weight.', 'A third spool: three-spool engines are drawn with three shafts, but the numbers use a two-shaft model.', 'Rematching the engine to a changed nozzle throat.', 'Fuel staging in lean-burn combustors beyond a simple pilot rule.'],
+      trust: 'Thrust and fuel trends; absolute values within about 5 %. The matched core reproduces six NASA pyCycle reference cases: design points within 0.7 %, off-design within 2.2 %.', distrust: 'Very low throttle, deep stall, or far outside today\'s engines.',
+      answer: { core: 'Whole-engine core (matched)', fallback: 'Simple 0-D cycle (fallback)' },
       research: 'NPSS and pyCycle with measured maps and multi-fidelity zooming (see c12 and c13).', deeper: ['c6', 'c8', 'c13'] }
   };
 
@@ -573,6 +577,7 @@
     failUndo: 'Undo last change',
     failShow: 'Show me what to fix',
     lastRunning: 'Last running design',
+    presetRunning: 'Preset (your design will not run)',
     rigNote: 'Rig test. Engine numbers show this blade at the engine\'s own operating point.',
     relink: 'Back to the engine\'s operating point',
     copied: 'Link copied. Anyone who opens it gets this exact engine.',
@@ -604,8 +609,86 @@
     flow: 'airflow {dir} {abs} %',
     fuel: 'fuel flow {dir} {abs} %',
     thrust: 'thrust {dir} {abs} %',
-    tsfc: 'fuel per thrust {dir} {abs} %'
+    tsfc: 'fuel per thrust {dir} {abs} %',
+    jet: 'the average jet speed {dir} {abs} %',
+    etaTh: 'the core turns {abs} points {more} of the fuel\'s energy into jet power',
+    etaP: 'propulsive efficiency {dir} {abs} points',
+    /* the "why" chain leads with the control you moved and how it acts, then the one or two numbers it moves, then
+       the result (DESIGN.md 2.4). Mechanisms by control family, for the direction you moved it. */
+    cause: {
+      bpr: { up: 'More air goes round the core: the same core energy pushes more air, more gently', down: 'Less air goes round the core: the same core energy pushes less air, harder' },
+      fpr: { up: 'The fan pushes the bypass air harder', down: 'The fan pushes the bypass air more gently' },
+      opr: { up: 'The compressors squeeze harder before the fuel burns', down: 'The compressors squeeze less before the fuel burns' },
+      t4: { up: 'The gas leaves the combustor hotter, so each kilogram carries more energy', down: 'The gas leaves the combustor cooler, so each kilogram carries less energy' },
+      flow: { up: 'A bigger engine swallows more air', down: 'A smaller engine swallows less air' },
+      throttle: { up: 'More fuel: the turbines spin the compressors faster', down: 'Less fuel: the turbines spin the compressors slower' },
+      afterburner: { up: 'Fuel burns again behind the turbine, heating the jet', down: 'The afterburner goes out' },
+      abT: { up: 'The afterburner burns hotter', down: 'The afterburner burns cooler' },
+      cooling: { up: 'More compressor air cools the turbine instead of burning', down: 'Less compressor air is spent on cooling' },
+      tech: { up: 'Later materials need less cooling air', down: 'Earlier materials need more cooling air' },
+      geared: { up: 'A gearbox lets the fan turn slowly and its turbine fast', down: 'Without a gearbox the fan and its turbine turn together' },
+      exhaust: { up: 'The two streams mix before the nozzle', down: 'The two streams leave separately' },
+      stages: { up: 'More stages share the work', down: 'Fewer stages share the work' },
+      fanRow: { up: 'The fan blade\'s shape changes how it turns the air', down: 'The fan blade\'s shape changes how it turns the air' },
+      compRow: { up: 'The compressor blades\' shape changes how they turn the air', down: 'The compressor blades\' shape changes how they turn the air' },
+      turbRow: { up: 'The turbine blades\' shape changes how they take work', down: 'The turbine blades\' shape changes how they take work' },
+      comb: { up: 'The combustor\'s shape changes how fully and evenly it burns', down: 'The combustor\'s shape changes how fully and evenly it burns' },
+      inlet: { up: 'The inlet\'s shape changes how much pressure it keeps', down: 'The inlet\'s shape changes how much pressure it keeps' },
+      nozzle: { up: 'The nozzle\'s shape changes how well it turns pressure into jet speed', down: 'The nozzle\'s shape changes how well it turns pressure into jet speed' },
+      cond: { up: 'The flight condition changes the air the engine meets', down: 'The flight condition changes the air the engine meets' },
+      preset: { up: 'A different engine', down: 'A different engine' }
+    }
   };
+
+  /* Plain words for the models' own messages (DESIGN.md 8.4). Each warning shows a title of at most five words, one
+     plain sentence, and the model's original line under "Detail". kind: 'physics' (the engine says no), 'model' (the
+     model is unsure) or 'note' (true, worth knowing, not a problem: it goes to the model card, not the warning count).
+     coreOnly / localOnly: shown only when that model answers (the other one has its own version of the check). */
+  const WARN_PLAIN = [
+    { re: /^Single spool/, kind: 'note', text: 'One shaft turns every compressor stage at one speed, so front and rear stages cannot all run at their best.' },
+    { re: /^Ram heating/, kind: 'note', skipWhenCore: true, text: 'Fast flight heats the air before it reaches the engine, so the shafts reach their speed limit with less corrected speed.' },
+    { re: /^Three-spool engines are folded/, kind: 'note', text: 'Drawn with three shafts; the whole-engine numbers use a two-shaft model.' },
+    { re: /^Mixer total-pressure ratio/, kind: 'physics', skipWhenCore: true, title: 'Mixer streams mismatched', part: 'engine', text: 'The bypass air and the core gas reach the mixer at very different pressures, so one would push back into the other.', fix: 'Try: change the bypass ratio or use separate exhausts.' },
+    { re: /^Mixer: the bypass air arrives/, kind: 'physics', title: 'Bypass air flows backwards', part: 'engine', text: 'The bypass air reaches the mixer weaker than the core gas, so it would flow backwards.', fix: 'Try: a lower bypass ratio.' },
+    { re: /^Liner wall about/, kind: 'physics', title: 'Combustor wall too hot', part: 'comb', text: 'The combustor liner is hotter than its metal can take.', fix: 'Try: more wall cooling air.' },
+    { re: /^Lean blow-out margin is thin/, kind: 'physics', title: 'Close to blow-out', part: 'comb', id: 'nearBlowout', text: 'The front of the combustor is so lean that a quick throttle chop could put the flame out.', fix: 'Try: a smaller front air share, or more throttle.' },
+    { re: /^Combustion efficiency/, kind: 'physics', title: 'Combustor overloaded', part: 'comb', text: 'Too little pressure or room for this much flow: some fuel leaves unburned, as smoke and CO.', fix: 'Try: a longer liner, or a higher pressure ratio.' },
+    { re: /^Pattern factor/, kind: 'physics', title: 'Hot streaks at the turbine', part: 'comb', text: 'The gas leaves the combustor unevenly, so hot streaks hit the turbine vanes.', fix: 'Try: a longer liner or a bigger pressure drop.' },
+    { re: /^An RQL primary zone below/, kind: 'model', title: 'Rich zone not rich', part: 'comb', text: 'A rich-quench-lean front zone this lean is not really rich, so the NOx number is optimistic.', fix: 'Try: a smaller front air share.' },
+    { re: /^A lean-premix zone above/, kind: 'physics', title: 'Lean zone runs hot', part: 'comb', text: 'A lean-premixed front zone this rich runs hot: NOx climbs and the flame can creep upstream.', fix: 'Try: a bigger front air share.' },
+    { re: /^Primary zone is leaner than the overall/, kind: 'model', title: 'Front air share impossible', part: 'comb', text: 'The front zone cannot be leaner than the whole combustor.', fix: 'Try: a smaller front air share.' },
+    { re: /^A pitot \(normal-shock\) intake/, kind: 'physics', title: 'Wrong inlet for Mach 2', part: 'inlet', text: 'A plain round inlet meets supersonic air with one strong shock and throws away much of its pressure.', fix: 'Try: a ramp inlet (Engine bench, More, Ends).' },
+    { re: /^Above the design Mach the ramp shock/, kind: 'model', title: 'Shock inside the cowl', part: 'inlet', text: 'Faster than its design speed, the ramp shock slips inside the lip; the extra loss is not modelled.', fix: 'Treat the recovery as optimistic.' },
+    { re: /^Mass-flow ratio is low for a supersonic intake/, kind: 'physics', title: 'Inlet may buzz', part: 'inlet', text: 'The inlet captures so little air that its shock could start to oscillate.', fix: 'Try: more engine airflow, or a smaller inlet.' },
+    { re: /^The inlet throat is choked/, kind: 'physics', title: 'Inlet throat choked', part: 'inlet', text: 'The inlet throat is too small to pass the air the engine wants.', fix: 'Try: a bigger throat.' },
+    { re: /^Ramp of .* detaches the shock/, kind: 'physics', title: 'Ramp too steep', part: 'inlet', text: 'The ramp turns the air more than an attached shock can, so the shock stands off in front.', fix: 'Try: a smaller ramp angle.' },
+    { re: /^Strongly overexpanded/, kind: 'physics', title: 'Jet leaves the nozzle wall', part: 'nozzle', text: 'The nozzle opens far too wide for this pressure, so the jet separates from its walls.', fix: 'Try: a smaller exit size.' },
+    { re: /^The nozzle is badly over-expanded/, kind: 'physics', title: 'Shock inside the nozzle', part: 'nozzle', id: 'shockInside', text: 'The nozzle is too big for this pressure: a shock stands inside it and wastes thrust.', fix: 'Try: a smaller exit size or more throttle.' },
+    { re: /^Chevron penetration above/, kind: 'physics', title: 'Chevrons cost too much', part: 'nozzle', text: 'Chevrons this deep lose thrust faster than they cut noise.', fix: 'Try: shallower chevrons.' },
+    { re: /^Choke:/, kind: 'model', title: 'Row near choke', text: 'The blade model finds a passage at its sonic limit here. The whole-engine model still runs it: read it as a row working hard.', fix: 'Treat this as a trend.' },
+    { re: /^Stall:/, kind: 'physics', title: 'Blade row stalled', text: 'The air cannot follow these blades.', fix: 'Try: a smaller blade angle, or less work per stage.' },
+    { re: /de Haller ratio .* below/, kind: 'model', title: 'Blades slow air hard', text: 'The blades slow the air more than designers usually allow, so the loss numbers are less certain.', fix: 'Try: less work per stage.' },
+    { re: /^Negative reaction at the hub/, kind: 'model', title: 'Hub section works backwards', text: 'At the hub the rotor speeds the air up and the stator does all the slowing; the model is less sure here.', fix: 'Try: a lower hub-to-tip ratio or less work.' },
+    { re: /^The blade does no work at this setting/, kind: 'physics', title: 'Blades windmilling', text: 'The air arrives so steeply that the blades take energy out instead of putting it in.', fix: 'Try: a bigger blade angle.' },
+    { re: /^Positive incidence of/, kind: 'physics', title: 'Blade angle too steep', text: 'Part of the blade meets the air at a steeper angle than it can take.', fix: 'Try: a smaller blade angle or more twist.' },
+    { re: /^Root stress|^Impeller rim stress/, kind: 'physics', title: 'Blade stress over limit', text: 'The spinning blade pulls on its root harder than its material can take.', fix: 'Try: a lower tip speed, a lighter material, or more taper.' },
+    { re: /^Stage loading psi = .* is very high/, kind: 'physics', title: 'Turbine stage overloaded', part: 'turb', text: 'Each turbine stage must turn the gas so hard that losses soar.', fix: 'Try: another stage or a higher blade speed.' },
+    { re: /^Vane exit Mach well above 1/, kind: 'model', title: 'Supersonic turbine vane', part: 'turb', text: 'The gas leaves the turbine vanes faster than sound; the shock losses this makes are not modelled.', fix: 'Treat the efficiency as optimistic.' },
+    { re: /^Surge margin along the working line falls/, kind: 'physics', title: 'Hard to start', part: 'comp', text: 'At part speed this long compressor runs close to surge; real engines add variable vanes or bleed valves.', fix: 'Try: fewer stages on this spool, or more spools.' },
+    { re: /^The design stage itself is stalled/, kind: 'model', title: 'Map drawn for a stall', text: 'The design point is already stalled, so the map is only an illustration.', fix: 'Fix the stall first.' },
+    { re: /^More than about 12 stages on one spool/, kind: 'physics', title: 'Too many stages, one shaft', part: 'comp', text: 'With this many stages on one shaft, front and rear cannot both work well at part speed.', fix: 'Try: split the compressor across two spools.' },
+    { re: /^HP turbine stage loading .* is too high/, kind: 'physics', title: 'HP turbine overloaded', part: 'turb', id: 'hptLoad', text: 'Each HP turbine stage must turn the gas so hard that losses soar.', fix: 'Try: another stage or a higher blade speed.' },
+    { re: /^LP turbine stage loading .* is too high/, kind: 'physics', title: 'LP turbine overloaded', part: 'engine', id: 'lptLoad', text: 'The slow LP turbine must take so much work per stage that losses soar.', fix: 'Try: more LP turbine stages, or a geared fan.' },
+    { re: /has no stages but must deliver/, kind: 'physics', title: 'Turbine stage missing', part: 'engine', text: 'A turbine with no stages is asked to drive a compressor.', fix: 'Try: add turbine stages.' },
+    { re: /^There is no LP turbine but the fan/, kind: 'physics', title: 'Nothing drives the fan', part: 'engine', text: 'The fan needs power but there is no LP turbine to give it.', fix: 'Try: add LP turbine stages.' },
+    { re: /^T4 above about 2,000 K/, kind: 'physics', title: 'Beyond any turbine metal', part: 'engine', text: 'No turbine material or cooling today survives gas this hot.', fix: 'Try: a lower turbine entry temperature.' },
+    { re: /past the surge line/, kind: 'physics', title: 'Compressor surging', part: 'comp', text: 'A compressor is past its surge line: in a real engine the flow would reverse with a bang.', fix: 'Try: a lower pressure ratio, or more stall margin.' },
+    { re: /^Net thrust is negative/, kind: 'physics', title: 'No net thrust', part: 'engine', text: 'The jet pushes less than the drag of swallowing the air.', fix: 'Try: more throttle, or a lower flight speed.' },
+    { re: /^Fuel-air ratio is beyond stoichiometric/, kind: 'physics', title: 'No oxygen left', part: 'comb', text: 'There is no oxygen left to burn more fuel.', fix: 'Try: a lower turbine entry or afterburner temperature.' },
+    { re: /^The solver went to a non-physical bypass/, kind: 'model', title: 'Solver lost the bypass', part: 'engine', text: 'The matching found a bypass ratio that cannot exist; the numbers are not to be trusted.', fix: 'Try: a less extreme flight condition.' },
+    { re: /^The matching did not converge/, kind: 'model', title: 'No steady running point', part: 'engine', text: 'The matched model found no steady running point here.', fix: 'Try: a less extreme setting.' },
+    { re: /is outside the range this model was fitted for/, kind: 'model', title: 'Outside the model\'s range', text: 'An input is outside the range this model was fitted on, so treat the result as a rough trend.', fix: 'Treat the trend as a guess.' }
+  ];
 
   /* fix suggestions for physical warnings, by id */
   const FIXES = {
@@ -718,12 +801,12 @@
       check: (r, d) => Math.abs(d.cond.M - 2) <= 0.05 && Math.abs(d.cond.alt - 15000) <= 600 && r.ok && r.engine && r.engine.thrust > 0 && !(r.warnings || []).some(w => w.kind === 'physics'),
       hints: ['Start from the Supersonic turbojet, or lower the bypass ratio a lot.', 'Ramp inlets and con-di nozzles are under More, Ends.'],
       lesson: 'Fast engines need low bypass, ramp inlets and con-di nozzles.', analogy: 'A sprinter, not a rower.', deeper: ['i2', 'a12'] },
-    { id: 'E4', bench: 'engine', part: 'engine', level: 3, title: '1945 to 2025.', goal: 'Start from the 1940s turbojet; halve fuel per thrust changing at most five controls.',
+    { id: 'E4', bench: 'engine', part: 'engine', level: 3, title: '1945 to 2025.', goal: 'Start from the 1940s turbojet; cut fuel per thrust by 40 % with no warnings, changing at most six controls.',
       setup: { preset: 'early' },
       start: (r, d, s) => { s.tsfc = r.engine ? r.engine.tsfc : null; s.design = JSON.parse(JSON.stringify(d)); },
-      progress: (r, d, s, ctx) => { if (!r.engine || !s.tsfc) return { text: '', frac: 0 }; const n = ctx && ctx.changedCount ? ctx.changedCount(s.design, d) : 0, dt = pct(r.engine.tsfc, s.tsfc); return { text: `Fuel per thrust ${dt.toFixed(0)} % (target −50 %) · ${n} of 5 controls changed`, frac: Math.max(0, Math.min(1, -dt / 50)) }; },
-      check: (r, d, s, ctx) => r.engine && s.tsfc && r.engine.tsfc <= 0.5 * s.tsfc && (!ctx || !ctx.changedCount || ctx.changedCount(s.design, d) <= 5),
-      hints: ['Pressure ratio, turbine temperature and bypass are the big three.', 'Technology year lets the turbine run hotter.'],
+      progress: (r, d, s, ctx) => { if (!r.engine || !s.tsfc) return { text: '', frac: 0 }; const n = ctx && ctx.changedCount ? ctx.changedCount(s.design, d) : 0, dt = pct(r.engine.tsfc, s.tsfc); const w = (r.warnings || []).filter(x => x.kind === 'physics').length; return { text: `Fuel per thrust ${dt.toFixed(0)} % (target −40 %) · ${n} of 6 controls changed · ${w} warning${w === 1 ? '' : 's'}`, frac: Math.max(0, Math.min(1, -dt / 40)) * (w ? 0.9 : 1) }; },
+      check: (r, d, s, ctx) => r.engine && s.tsfc && r.engine.tsfc <= 0.6 * s.tsfc && !(r.warnings || []).some(w => w.kind === 'physics') && (!ctx || !ctx.changedCount || ctx.changedCount(s.design, d) <= 6),
+      hints: ['Pressure ratio, turbine temperature and bypass are the big three.', 'A fan needs its own turbine: two spools and one LP turbine stage.', 'One centrifugal stage tops out near pressure ratio 8; technology year lets the turbine run hotter.'],
       lesson: 'Eighty years of progress is mostly pressure ratio, temperature and bypass.', analogy: 'A 1940s stove against an induction hob.', deeper: ['a9', 'c2'] },
     { id: 'E5', bench: 'engine', part: 'engine', level: 4, title: 'Beat the preset.', goal: 'Lower cruise fuel per thrust of the Airliner turbofan by 5 % with every warning clear.',
       setup: { preset: 'airliner', 'cond.alt': 11000, 'cond.M': 0.8, 'cond.throttle': 1 },
@@ -748,5 +831,5 @@
     stations: { '0': 0.0, '2': 0.08, '21': 0.18, '24': 0.27, '25': 0.30, '3': 0.46, '4': 0.58, '41': 0.62, '45': 0.68, '5': 0.80, '8': 0.92, '9': 0.95 }
   };
 
-  return { LEVELS, WORKBENCHES, CONCEPTS, COURSE_URL, CONDITIONS, CONTROLS, MATERIALS, TECH, ENGINE_PRESETS, PART_PRESETS, READOUTS, ENGINE_READOUTS, CHARTS, MODELS, COPY, CHAIN, FIXES, MISSIONS, STRIP };
+  return { LEVELS, WORKBENCHES, CONCEPTS, COURSE_URL, CONDITIONS, CONTROLS, MATERIALS, TECH, ENGINE_PRESETS, PART_PRESETS, READOUTS, ENGINE_READOUTS, CHARTS, MODELS, COPY, CHAIN, FIXES, WARN_PLAIN, MISSIONS, STRIP };
 });
