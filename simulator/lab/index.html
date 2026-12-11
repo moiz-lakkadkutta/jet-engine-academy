@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engine Lab</title>
+<meta name="claude:search" content="An interactive jet engine design lab and flight simulator. Pick an airliner turbofan, a combat afterburning engine, a turboprop, turboshaft, turbojet or ramjet, change every design parameter, fly it through altitude, speed and throttle, and watch a live 3D engine, T-s diagram, compressor map and station table respond. Includes missions, throttle-slam transients, side-by-side comparison and guided challenges.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+ --stage:#0c0f14;--raise:#151920;--panel:#12161ccc;--panel-solid:#14181f;--ink:#f4f1ea;--ink2:#f4f1eab8;--ink3:#f4f1ea85;--line:#f4f1ea24;--line2:#f4f1ea3d;
+ --accent:#ff4f00;--accent2:#ff7a3d;--on-accent:#1a0b03;--cold:#5aa9ff;--ok:#5ed39a;--warn:#ffc24a;--bad:#ff5a4f;
+ --f-ui:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+ --ease:cubic-bezier(.16,1,.3,1);--r:14px}
+:root[data-theme=light]{color-scheme:light;--stage:#e9e6df;--raise:#fff;--panel:#fbfaf7e6;--panel-solid:#fbfaf7;--ink:#16181d;--ink2:#16181dc4;--ink3:#16181d8f;--line:#16181d1f;--line2:#16181d33;--accent2:#b93a00;--cold:#1f6fe0;--ok:#16884f;--warn:#a26400;--bad:#d1281d}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--stage:#e9e6df;--raise:#fff;--panel:#fbfaf7e6;--panel-solid:#fbfaf7;--ink:#16181d;--ink2:#16181dc4;--ink3:#16181d8f;--line:#16181d1f;--line2:#16181d33;--accent2:#b93a00;--cold:#1f6fe0;--ok:#16884f;--warn:#a26400;--bad:#d1281d}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font:15px/1.5 var(--f-ui);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{margin:0;font-weight:600}
+.serif{font-family:var(--f-serif);font-weight:400}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+#stage{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 40%,var(--raise) 0%,var(--stage) 70%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#flat{position:absolute;inset:0;width:100%;height:100%;display:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;transform:translate(-50%,-100%);font-size:13px;line-height:1.2;white-space:nowrap;padding:4px 8px;border-radius:8px;background:var(--panel-solid);border:1px solid var(--line);color:var(--ink);box-shadow:0 4px 16px #0004;transition:opacity .2s}
+.lab b{font-weight:600}.lab span{color:var(--ink3);margin-left:6px}
+.lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:var(--line2)}
+/* top bar */
+header{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{display:flex;align-items:baseline;gap:10px;flex:none}
+.brand h1{font-family:var(--f-serif);font-weight:400;font-size:28px;letter-spacing:-.01em}
+.brand a{color:var(--ink3);font-size:13px;text-decoration:none}.brand a:hover{color:var(--ink)}
+.archs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;flex:1}
+.archs::-webkit-scrollbar{display:none}
+.pill{flex:none;border:1px solid var(--line2);background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;min-height:40px;display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
+.pill:hover{border-color:var(--ink3)}
+.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pill.ghost{background:transparent}
+.tools{display:flex;gap:6px;flex:none}
+/* panels */
+.panel{position:fixed;z-index:10;background:var(--panel);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 40px #0005}
+#design{left:16px;top:72px;bottom:150px;width:310px;display:flex;flex-direction:column}
+#results{right:16px;top:72px;bottom:150px;width:380px;display:flex;flex-direction:column}
+#fly{left:342px;right:412px;bottom:16px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) auto;gap:14px;align-items:end}
+#fly.noab{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr)}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px}
+.phead h2{font-size:15px;letter-spacing:.01em}
+.pbody{overflow:auto;padding:0 16px 16px;flex:1;scrollbar-width:thin}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:2px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;padding:5px 10px;font-size:12.5px;white-space:nowrap;color:var(--ink2);min-height:30px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--stage)}
+/* sliders */
+.ctl{padding:10px 0;border-bottom:1px solid var(--line)}
+.ctl:last-child{border-bottom:0}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl label{font-size:14px;font-weight:500}
+.ctl output{font:500 13px var(--f-mono);color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl .help{font-size:13px;color:var(--ink3);margin:2px 0 4px;line-height:1.4}
+.ctl .lvl{font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:500;vertical-align:1px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--line2) var(--p,50%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--line2) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--accent);margin-top:-8px;box-shadow:0 1px 6px #0006}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--accent)}
+.flyctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);gap:6px}
+.flyctl label b{color:var(--ink);font:500 13px var(--f-mono)}
+.throttle input[type=range]{height:36px}
+.throttle input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:8px}
+.throttle input[type=range]::-webkit-slider-runnable-track{height:6px}
+.abtog{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.toggle{border:1px solid var(--line2);background:transparent;border-radius:10px;padding:8px 12px;font-weight:600;min-height:44px;font-size:14px}
+.toggle[aria-pressed=true]{background:linear-gradient(90deg,#ff4f00,#ffb020);color:#1a0b03;border-color:transparent;box-shadow:0 0 24px #ff4f0088}
+.toggle:disabled{opacity:.35;cursor:not-allowed}
+/* results */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 16px 8px}
+.big{font-family:var(--f-serif);font-size:44px;line-height:1;letter-spacing:-.01em}
+.big small{font-family:var(--f-ui);font-size:15px;color:var(--ink3);margin-left:4px}
+.kv{font-size:13px;color:var(--ink3)}
+.kv b{display:block;color:var(--ink);font:500 15px var(--f-mono);font-variant-numeric:tabular-nums}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:0 16px 10px}
+.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
+.tabs button{flex:none;border:0;background:none;padding:10px 8px;font-size:13.5px;color:var(--ink3);border-bottom:2px solid transparent;white-space:nowrap;min-height:40px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.limits{display:grid;gap:6px;margin:10px 0}
+.lim{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 10px;align-items:center;font-size:13px}
+.lim .bar{grid-column:1/-1;height:5px;border-radius:5px;background:var(--line);overflow:hidden;position:relative}
+.lim .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ok)}
+.lim.hot .bar i{background:var(--warn)}.lim.over .bar i{background:var(--bad)}
+.lim.bind span:first-child::after{content:" · sets max thrust";color:var(--accent2);font-weight:600}
+.lim span:last-child{text-align:right;font-family:var(--f-mono);font-size:12px;color:var(--ink2)}
+.warn{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13.5px;line-height:1.45;border:1px solid var(--line2)}
+.warn.danger{border-color:#ff5a4f80;background:#ff5a4f14}.warn.warn_{border-color:#ffc24a80;background:#ffc24a12}.warn.info{background:#5aa9ff10}
+svg text{font-family:var(--f-ui)}
+.chart{width:100%;display:block}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:500;color:var(--ink3);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:6px 11px;font-size:13px;min-height:34px;text-align:left}
+.chip:hover{border-color:var(--accent);color:var(--accent2)}
+.btn{border:0;background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.note{font-size:13px;color:var(--ink3);line-height:1.45}
+p{margin:6px 0}
+/* coach / toast */
+#coach{position:fixed;z-index:15;left:342px;bottom:150px;max-width:440px;padding:14px 16px;display:none}
+#coach.show{display:block;animation:pop .35s var(--ease)}
+#coach h3{font-family:var(--f-serif);font-weight:400;font-size:22px;line-height:1.15;margin-bottom:4px}
+#coach .x{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--ink3);font-size:20px;width:36px;height:36px}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#toast{position:fixed;z-index:30;left:50%;top:72px;transform:translateX(-50%);padding:10px 14px;font-size:14px;display:none;max-width:min(560px,92vw)}
+#toast.show{display:block;animation:pop .3s var(--ease)}
+.delta-up{color:var(--ok)}.delta-dn{color:var(--bad)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:linear-gradient(180deg,#0c0f14cc,#0c0f14ee);padding:20px}
+#intro .card{max-width:620px;padding:28px;border-radius:20px;background:var(--panel-solid);border:1px solid var(--line);box-shadow:0 30px 80px #000a}
+#intro h2{font-family:var(--f-serif);font-weight:400;font-size:clamp(34px,6vw,52px);line-height:1.02;letter-spacing:-.015em}
+#intro p{font-size:16.5px;color:var(--ink2);max-width:60ch}
+#intro .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+#intro .grid button{border:1px solid var(--line2);background:transparent;border-radius:12px;padding:12px;text-align:left;min-height:84px}
+#intro .grid button:hover{border-color:var(--accent)}
+#intro .grid b{display:block;font-size:14.5px}#intro .grid span{font-size:12.5px;color:var(--ink3);line-height:1.35;display:block;margin-top:2px}
+/* sheet (compare, challenges) */
+#sheet{position:fixed;z-index:35;right:16px;top:72px;bottom:16px;width:min(560px,calc(100vw - 32px));display:none;flex-direction:column}
+#sheet.show{display:flex;animation:pop .3s var(--ease)}
+.cbar{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.cbar .t{height:14px;border-radius:4px;background:var(--line)}
+.cbar .t i{display:block;height:100%;border-radius:4px}
+.chal{border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin:8px 0}
+.chal.done{border-color:var(--ok)}
+.chal h3{font-size:15px}
+.chal .st{font-size:12.5px;font-weight:600;color:var(--ink3)}.chal.done .st{color:var(--ok)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* pane widths */
+@media (max-width:1180px){#design{width:280px}#results{width:340px}#fly{left:308px;right:368px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);}#fly .envwrap{display:none}#coach{left:308px}}
+@media (max-width:900px) and (min-width:701px){#design{display:none}#design.open{display:flex;z-index:33}#fly{left:16px}#coach{left:16px}.only-phone{display:none}}
+@media (min-width:901px){.only-narrow{display:none}}
+/* phone */
+@media (max-width:700px){
+ body{overflow:auto}
+ #stage{position:fixed;height:44vh;bottom:auto}
+ header{padding:8px 10px;gap:8px;background:linear-gradient(var(--stage),transparent)}
+ .brand h1{font-size:22px}.brand a{display:none}
+ .tools .pill span{display:none}
+ .archs{position:fixed;top:calc(44vh - 52px);left:0;right:0;padding:0 10px}
+ .panel{position:static;border-radius:0;border-left:0;border-right:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--panel-solid)}
+ main{position:relative;z-index:12;margin-top:44vh;background:var(--panel-solid);border-top:1px solid var(--line);min-height:56vh}
+ #fly,#fly.noab{display:grid;grid-template-columns:1fr 1fr;padding:14px 16px;gap:12px}
+ #fly .throttle{grid-column:1/-1}#fly .envwrap{display:none}
+ #results,#design{width:auto;display:flex}
+ #design{display:none}#design.open{display:flex}
+ .phone-tabs{display:flex;position:sticky;top:0;z-index:5;background:var(--panel-solid);border-bottom:1px solid var(--line)}
+ .phone-tabs button{flex:1;border:0;background:none;padding:12px 4px;font-weight:600;font-size:14px;color:var(--ink3);border-bottom:2px solid transparent;min-height:46px}
+ .phone-tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+ .flyctl label,.flyctl label b{font-size:12px;white-space:nowrap}
+ #results .pbody{overflow:visible}
+ #coach{left:10px;right:10px;bottom:10px;max-width:none;position:fixed}
+ #sheet{left:0;right:0;top:0;bottom:0;width:auto;border-radius:0}
+ .lab{font-size:12px;padding:3px 6px}
+ #intro .grid{grid-template-columns:1fr 1fr}
+}
+@media (min-width:701px){.phone-tabs{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl" aria-label="Live 3D model of the engine you are designing. Drag to orbit, pinch or scroll to zoom."></canvas><svg id="flat" role="img" aria-label="Side section of the engine, coloured by gas temperature"></svg><div id="labels"></div></div>
+
+<header>
+  <div class="brand"><h1>Engine Lab</h1><a href="../../knowledge-tree/index.html">Jet Engine Academy</a></div>
+  <nav class="archs" id="archs" aria-label="Engine type"></nav>
+  <div class="tools">
+    <button class="pill only-narrow" id="openDesign" aria-label="Design panel"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="4" r="1.8" fill="currentColor"/><circle cx="10" cy="8" r="1.8" fill="currentColor"/><circle cx="7" cy="12" r="1.8" fill="currentColor"/></svg><span>Design</span></button>
+    <button class="pill" id="openChal" aria-label="Challenges"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 4 4.4.5-3.3 3 .9 4.4L8 11.2 4.1 13.4 5 9 1.7 6l4.4-.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Challenges</span></button>
+    <button class="pill" id="openCompare" aria-label="Compare designs"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V7M8 13V3M13 13V9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Compare</span></button>
+  </div>
+</header>
+
+<main>
+<div class="phone-tabs" role="tablist" aria-label="Lab sections">
+  <button role="tab" data-pt="fly" aria-selected="true">Fly</button>
+  <button role="tab" data-pt="design" aria-selected="false">Design</button>
+  <button role="tab" data-pt="results" aria-selected="false">Results</button>
+</div>
+
+<section id="fly" class="panel" aria-label="Flight conditions and throttle">
+  <div class="flyctl throttle"><label for="pla">Throttle <b id="plaV">80%</b></label><input type="range" id="pla" min="0" max="1" step="0.005" value="0.8"></div>
+  <div class="flyctl"><label for="alt">Altitude <b id="altV">0 m</b></label><input type="range" id="alt" min="0" max="15000" step="50" value="0"></div>
+  <div class="flyctl"><label for="mach">Speed <b id="machV">M 0.00</b></label><input type="range" id="mach" min="0" max="0.95" step="0.01" value="0"></div>
+  <div class="flyctl"><label for="dT">Day <b id="dTV">ISA</b></label><input type="range" id="dT" min="-40" max="40" step="1" value="0"></div>
+  <div class="abtog"><button class="toggle" id="ab" aria-pressed="false">Afterburner</button></div>
+  <div class="envwrap hide"></div>
+</section>
+
+<aside id="design" class="panel" aria-label="Design">
+  <div class="phead"><h2 id="designTitle">Design</h2>
+    <div class="seg" role="group" aria-label="Detail level"><button data-lv="1" aria-pressed="true">Essentials</button><button data-lv="3" aria-pressed="false">Engineer</button></div></div>
+  <div class="pbody">
+    <p class="note" id="archBlurb"></p>
+    <div class="chips" id="whatif" aria-label="What if"></div>
+    <div id="sliders"></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:14px;padding:6px 0">Wear and damage</summary>
+      <p class="note">Engines lose efficiency as blades erode and seals open. The control has to burn more fuel and run hotter for the same thrust.</p>
+      <div id="wear"></div>
+    </details>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn sec" id="reset">Reset to preset</button><button class="btn sec" id="pin">Pin for compare</button></div>
+    <p class="note" id="designErr" role="alert"></p>
+  </div>
+</aside>
+
+<aside id="results" class="panel" aria-label="Results">
+  <div class="phead"><h2>What your engine does</h2><span class="note" id="conv"></span></div>
+  <div class="hero">
+    <div><div class="kv" id="mainLabel">Net thrust</div><div class="big num" id="Fn">0<small>kN</small></div></div>
+    <div><div class="kv" id="sfcLabel">Fuel per unit thrust</div><div class="big num" id="sfc">0<small>g/kN·s</small></div></div>
+  </div>
+  <div class="minis" id="minis"></div>
+  <div class="tabs" role="tablist" id="rtabs">
+    <button role="tab" data-t="limits" aria-selected="true">Limits</button>
+    <button role="tab" data-t="cycle" aria-selected="false">Cycle</button>
+    <button role="tab" data-t="map" aria-selected="false">Map</button>
+    <button role="tab" data-t="stations" aria-selected="false">Stations</button>
+    <button role="tab" data-t="mission" aria-selected="false">Mission</button>
+    <button role="tab" data-t="transient" aria-selected="false">Slam</button>
+  </div>
+  <div class="pbody" id="tabBody"></div>
+</aside>
+</main>
+
+<div id="coach" class="panel" role="status" aria-live="polite"><button class="x" aria-label="Close">×</button><div id="coachBody"></div></div>
+<div id="toast" class="panel" role="status" aria-live="polite"></div>
+<section id="sheet" class="panel" aria-modal="false" role="dialog" aria-labelledby="sheetTitle"><div class="phead"><h2 id="sheetTitle">Compare</h2><button class="pill ghost" id="closeSheet">Close</button></div><div class="pbody" id="sheetBody"></div></section>
+
+<div id="intro" role="dialog" aria-labelledby="introTitle">
+  <div class="card">
+    <h2 id="introTitle">Build a jet engine.<br>Fly it. Push it to its limits.</h2>
+    <p>Every number here comes from a real cycle model: compressor and turbine maps, shafts that must balance, nozzles that choke. It is the same method engine companies use, checked against NASA's engine code.</p>
+    <p style="color:var(--ink)">Pick an engine to start. You can switch any time.</p>
+    <div class="grid" id="introPick"></div>
+    <button class="btn" id="introGo">Start with the airliner engine</button>
+  </div>
+</div>
+
+<script>
+/* load the core: repo layout first (../core), published layout second (core/) */
+window.__coreLoad = new Promise((res, rej) => {
+  const tryLoad = (src, next) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => next ? tryLoad(next) : rej(new Error('core')); document.head.appendChild(s); };
+  tryLoad('../core/engine-sim.js', 'core/engine-sim.js');
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const nf = (v, d = 0) => Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isPhone = () => innerWidth <= 700;
+let Sim;
+
+/* ---------------------------------------------------------------- engine catalogue */
+const KINDS = [
+  { id: 'airliner', preset: 'highBypassTurbofan', label: 'Airliner', cls: 'airliner', blurb: 'High-bypass turbofan, CFM56 class', fly: { alt: 10668, mach: 0.78, pla: 0.85 }, env: { alt: 13000, mach: 0.9 } },
+  { id: 'geared', preset: 'ultraHighBypassGeared', label: 'Geared fan', cls: 'airliner', blurb: 'Bypass ratio 12, fan on a gearbox', fly: { alt: 10668, mach: 0.78, pla: 0.85 }, env: { alt: 13000, mach: 0.9 } },
+  { id: 'widebody', preset: 'widebodyTurbofan', label: 'Wide-body', cls: 'airliner', blurb: '400 kN, a 3 m fan', fly: { alt: 0, mach: 0, pla: 1 }, env: { alt: 13000, mach: 0.9 } },
+  { id: 'combat', preset: 'lowBypassAB', label: 'Combat', cls: 'combat', blurb: 'Afterburning low-bypass turbofan', fly: { alt: 0, mach: 0, pla: 1 }, env: { alt: 18000, mach: 2.2 } },
+  { id: 'turbojet', preset: 'turbojetAB', label: 'Turbojet', cls: 'combat', blurb: 'Classic afterburning turbojet', fly: { alt: 0, mach: 0, pla: 1 }, env: { alt: 18000, mach: 2.0 } },
+  { id: 'turboprop', preset: 'turboprop', label: 'Turboprop', cls: 'prop', blurb: 'Free turbine and propeller', fly: { alt: 7600, mach: 0.45, pla: 0.9 }, env: { alt: 9000, mach: 0.65 } },
+  { id: 'turboshaft', preset: 'turboshaft', label: 'Helicopter', cls: 'shaft', blurb: 'Turboshaft: all power on a shaft', fly: { alt: 0, mach: 0, pla: 1 }, env: { alt: 6000, mach: 0.3 } },
+  { id: 'ramjet', preset: 'ramjet', label: 'Ramjet', cls: 'ram', blurb: 'No moving parts, needs Mach 2+', fly: { alt: 15000, mach: 3.0, pla: 0.85 }, env: { alt: 25000, mach: 4.5 } }
+];
+const PART_NAMES = { '0': 'Free stream', '2': 'Fan face', '13': 'Fan exit (bypass)', '21': 'Fan exit (core)', '24': 'Booster exit', '25': 'Compressor inlet', '3': 'Compressor exit', '31': 'Burner inlet', '4': 'Burner exit', '41': 'HP turbine rotor in', '44': 'HP turbine exit', '45': 'LP / power turbine in', '5': 'Turbine exit', '6': 'Mixer core in', '16': 'Mixer bypass in', '64': 'Mixed flow', '7': 'Afterburner exit', '18': 'Bypass nozzle', '8': 'Nozzle throat', '9': 'Nozzle exit' };
+
+/* ---------------------------------------------------------------- state */
+const S = { kind: KINDS[0], spec: null, eng: null, res: null, lv: 1, tab: 'limits', mapKey: 'hpc', trail: [], pins: [], health: { hpc: 0, hpt: 0, fan: 0, leak: 0 }, op: { alt_m: 10668, mach: 0.78, dT_K: 0, pla: 0.85, ab: false }, done: {}, mission: null, transient: null, pt: 'fly' };
+const store = { get(k, d) { try { const v = localStorage.getItem('engine-lab-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('engine-lab-' + k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------------------------------------------------------------- heat colours (cold air blue -> hot gas orange/red) */
+const HEAT = [[220, [0.16, 0.36, 1.0]], [300, [0.35, 0.66, 1.0]], [450, [0.78, 0.86, 0.95]], [700, [1.0, 0.78, 0.35]], [1000, [1.0, 0.45, 0.08]], [1400, [1.0, 0.31, 0.0]], [1800, [0.92, 0.12, 0.05]], [2300, [1.0, 0.85, 0.75]]];
+function heat(T) { if (T <= HEAT[0][0]) return HEAT[0][1]; for (let i = 1; i < HEAT.length; i++) if (T <= HEAT[i][0]) { const [t0, c0] = HEAT[i - 1], [t1, c1] = HEAT[i], u = (T - t0) / (t1 - t0); return c0.map((v, j) => v + (c1[j] - v) * u); } return HEAT[HEAT.length - 1][1]; }
+const heatCss = T => { const c = heat(T); return `rgb(${c.map(v => Math.round(v * 255)).join(',')})`; };
+
+/* ---------------------------------------------------------------- engine design + solve */
+function presetSpec(k) { return Sim.clone(Sim.presets[k.preset]); }
+function loadKind(id, keepFly) {
+  const k = KINDS.find(x => x.id === id) || KINDS[0]; S.kind = k; S.spec = presetSpec(k); S.trail = []; S.mission = null; S.transient = null;
+  const saved = store.get('spec-' + k.id, null); if (saved && saved.presetId === k.preset) S.spec = saved;
+  if (!keepFly) Object.assign(S.op, { alt_m: k.fly.alt, mach: k.fly.mach, pla: k.fly.pla, ab: false });
+  S.mapKey = S.spec.arch === 'turbofan' || S.spec.arch === 'mixedTurbofan' ? 'fan' : 'hpc';
+  if (S.spec.arch === 'ramjet') S.tab = S.tab === 'map' || S.tab === 'transient' ? 'limits' : S.tab;
+  store.set('kind', k.id);
+  redesign(true); buildArchs(); buildSliders(); buildWear(); setupFly(); buildWhatIf();
+}
+let designTimer = 0;
+function redesign(now) {
+  clearTimeout(designTimer);
+  const go = () => {
+    try { S.eng = Sim.design(S.spec); $('#designErr').textContent = ''; store.set('spec-' + S.kind.id, S.spec); }
+    catch (e) { $('#designErr').textContent = e.message; return; }
+    S.trail = []; S.mission = null; S.transient = null; build3D(); solve();
+  };
+  now ? go() : (designTimer = setTimeout(go, 70));
+}
+function opFor(extra) {
+  const o = { alt_m: S.op.alt_m, mach: Math.max(S.op.mach, 1e-4), dT_K: S.op.dT_K, control: { mode: 'PLA', value: S.op.pla } };
+  if (S.op.ab) o.afterburner = { on: true };
+  const h = {}; if (S.health.hpc) h.hpc = { dEff: -S.health.hpc, dFlow: -S.health.hpc * 0.6 }; if (S.health.hpt) h.hpt = { dEff: -S.health.hpt, dFlow: S.health.hpt * 0.5 }; if (S.health.fan) h.fan = { dEff: -S.health.fan, dFlow: -S.health.fan * 0.5 }; if (S.health.leak) h.cooling = { extra: S.health.leak };
+  if (Object.keys(h).length) o.health = h;
+  return Object.assign(o, extra || {});
+}
+let solveQueued = false;
+function solve() { if (solveQueued) return; solveQueued = true; requestAnimationFrame(() => { solveQueued = false; doSolve(); }); }
+function doSolve() {
+  if (!S.eng) return;
+  let r; try { r = S.eng.run(opFor()); } catch (e) { r = { converged: false, error: e.message, warnings: [{ level: 'danger', message: e.message }], limits: [], stations: {}, components: {}, spools: {} }; }
+  S.res = r;
+  if (r.converged && r.components && r.components[S.mapKey]) { S.trail.push({ Wc: r.components[S.mapKey].Wc, PR: r.components[S.mapKey].PR }); if (S.trail.length > 400) S.trail.shift(); }
+  render(); update3D(); checkChallenges();
+}
+
+/* ---------------------------------------------------------------- architecture pills */
+function buildArchs() {
+  $('#archs').innerHTML = KINDS.map(k => `<button class="pill" data-k="${k.id}" aria-pressed="${k.id === S.kind.id}" title="${esc(k.blurb)}">${esc(k.label)}</button>`).join('');
+  $$('#archs .pill').forEach(b => b.onclick = () => { if (b.dataset.k !== S.kind.id) { loadKind(b.dataset.k); coachFor(); } });
+  $('#archBlurb').textContent = (Sim.ARCH_INFO[S.spec.arch] || {}).blurb + ' ' + (S.spec.name ? `This preset is a generic ${S.spec.name.replace(/\s*\(.*\)/, '').toLowerCase()}, built from textbook numbers.` : '');
+  $('#designTitle').textContent = S.kind.label;
+}
+
+/* ---------------------------------------------------------------- design sliders */
+const FMT = {
+  K: v => `${nf(v)} K`, m: v => `${nf(v)} m`, 'kg/s': v => `${nf(v, v < 20 ? 1 : 0)} kg/s`, rpm: v => `${nf(v)} rpm`, W: v => `${nf(v / 1000)} kW`, m2: v => `${nf(v, 3)} m²`,
+  fraction: v => `${nf(v * 100, 1)}%`, '': v => nf(v, Math.abs(v) < 10 ? 3 : 1).replace(/\.?0+$/, m => m.includes('.') && m.length > 1 ? '' : m)
+};
+const fmtVal = (unit, v) => (FMT[unit] || (x => nf(x, 2) + ' ' + unit))(v);
+function schemaFor() {
+  const sc = Sim.schema(S.spec.arch).filter((x, i, a) => a.findIndex(y => y.path === x.path) === i);
+  const base = Sim.presets[S.kind.preset];
+  const PRI = ['BPR', 'fan.PR', 'hpc.PR', 'lpc.PR', 'burner.T4_K', 'afterburner.T7_K', 'prop.diameter_m', 'ramjet.captureArea_m2', 'design.W_kgps', 'fan.gearRatio'];
+  const LV = { 'design.alt_m': 3, 'design.mach': 3, 'design.W_kgps': 1, 'fan.gearRatio': 2 };
+  sc.forEach(f => { if (LV[f.path] && !(S.spec.arch === 'ramjet' && f.path === 'design.mach')) f.level = LV[f.path]; });
+  sc.sort((a, b) => { const ia = PRI.indexOf(a.path), ib = PRI.indexOf(b.path); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  return sc.map(f => {
+    const o = Object.assign({}, f), v0 = Sim.getPath(base, f.path);
+    if (f.path === 'design.W_kgps' && v0) { o.min = Math.max(0.5, Math.round(v0 * 0.25)); o.max = Math.round(v0 * 2.5); o.step = v0 < 20 ? 0.1 : 1; }
+    if (f.path === 'hpc.N_rpm' || f.path === 'fan.N_rpm' || f.path === 'pt.N_rpm') { o.min = Math.round(v0 * 0.6); o.max = Math.round(v0 * 1.4); o.step = 10; }
+    if (f.path === 'design.mach' && S.spec.arch !== 'ramjet') { o.max = S.kind.cls === 'combat' ? 2 : 0.9; }
+    if (f.path === 'BPR' && S.spec.arch === 'mixedTurbofan') o.max = 2;
+    if (f.path === 'BPR' && S.spec.arch === 'turbofan') o.min = 1;
+    if (f.path === 'fan.PR' && S.spec.arch === 'turbofan') o.max = 2.2;
+    if (f.path === 'design.W_kgps' && S.spec.arch === 'ramjet') return null;
+    return o;
+  }).filter(Boolean);
+}
+function buildSliders() {
+  const fields = schemaFor().filter(f => f.level <= S.lv);
+  $('#sliders').innerHTML = fields.map((f, i) => {
+    const v = Sim.getPath(S.spec, f.path) ?? f.min;
+    return `<div class="ctl"><div class="row"><label for="s${i}">${esc(f.label)}${f.level > 1 ? `<span class="lvl">${f.level === 2 ? 'student' : 'engineer'}</span>` : ''}</label><output id="o${i}">${fmtVal(f.unit, v)}</output></div>${f.help ? `<div class="help">${esc(f.help)}</div>` : ''}<input type="range" id="s${i}" data-path="${esc(f.path)}" data-unit="${esc(f.unit)}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"></div>`;
+  }).join('');
+  $$('#sliders input').forEach((el, i) => {
+    paint(el);
+    el.oninput = () => {
+      const p = el.dataset.path, v = +el.value, old = Sim.getPath(S.spec, p);
+      Sim.setPath(S.spec, p, v); $('#o' + i).textContent = fmtVal(el.dataset.unit, v); paint(el);
+      if (p === 'burner.T4_K' && S.spec.arch !== 'ramjet') { const d = v - old; S.spec.limits.T4_K += d; S.spec.limits.T45_K += d * 0.55; }
+      if (p === 'hpc.PR' || p === 'fan.PR' || p === 'lpc.PR') { const pr = Sim.presets[S.kind.preset]; const opr = x => (x.fan && (x.arch === 'turbofan' || x.arch === 'mixedTurbofan') ? x.fan.PR * (x.lpc.PR || 1) : (x.lpc && x.arch === 'turbojet2' ? x.lpc.PR : 1)) * x.hpc.PR; const ratio = opr(S.spec) / opr(pr); S.spec.limits.P3_Pa = Math.max(pr.limits.P3_Pa, pr.limits.P3_Pa * ratio * 1.02); S.spec.limits.T3_K = Math.max(pr.limits.T3_K, pr.limits.T3_K + 120 * Math.log(ratio)); }
+      redesign();
+    };
+  });
+}
+function paint(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
+function buildWear() {
+  const W = [['hpc', 'Compressor wear (efficiency lost)', 0.06], ['hpt', 'Turbine wear (efficiency lost)', 0.06], ['fan', 'Fan erosion (efficiency lost)', 0.05], ['leak', 'Extra seal leakage (of core flow)', 0.04]];
+  const show = W.filter(w => w[0] !== 'fan' || S.spec.arch === 'turbofan' || S.spec.arch === 'mixedTurbofan');
+  $('#wear').innerHTML = S.spec.arch === 'ramjet' ? '<p class="note">A ramjet has no rotating parts to wear.</p>' : show.map(([k, l, mx]) => `<div class="ctl"><div class="row"><label for="w_${k}">${l}</label><output id="wo_${k}">${nf(S.health[k] * 100, 1)}%</output></div><input type="range" id="w_${k}" min="0" max="${mx}" step="0.001" value="${S.health[k]}"></div>`).join('');
+  show.forEach(([k]) => { const el = $('#w_' + k); if (!el) return; paint(el); el.oninput = () => { S.health[k] = +el.value; $('#wo_' + k).textContent = nf(S.health[k] * 100, 1) + '%'; paint(el); S.trail = []; solve(); }; });
+}
+
+/* ---------------------------------------------------------------- flight controls */
+function setupFly() {
+  const k = S.kind, ram = S.spec.arch === 'ramjet';
+  const alt = $('#alt'), mach = $('#mach'), dT = $('#dT'), pla = $('#pla'), ab = $('#ab');
+  alt.max = k.env.alt; mach.max = k.env.mach; mach.min = ram ? 0.5 : 0; mach.step = k.env.mach > 1 ? 0.02 : 0.01;
+  alt.value = S.op.alt_m; mach.value = S.op.mach; dT.value = S.op.dT_K; pla.value = S.op.pla;
+  const hasAB = !!(S.spec.afterburner && S.spec.afterburner.present) && ['turbojet', 'turbojet2', 'mixedTurbofan'].includes(S.spec.arch);
+  ab.disabled = !hasAB; ab.setAttribute('aria-pressed', S.op.ab && hasAB); ab.title = hasAB ? 'Light the afterburner' : 'This engine has no afterburner';
+  ab.parentElement.classList.toggle('hide', !hasAB); $('#fly').classList.toggle('noab', !hasAB);
+  flyLabels();
+}
+function flyLabels() {
+  $('#plaV').textContent = S.spec.arch === 'ramjet' ? `${nf(S.op.pla * 100)}% fuel` : S.op.pla >= 0.995 ? 'Max' : S.op.pla <= 0.005 ? 'Idle' : `${nf(S.op.pla * 100)}%`;
+  $('#altV').textContent = S.op.alt_m < 1000 ? `${nf(S.op.alt_m)} m` : `${nf(S.op.alt_m / 1000, 1)} km`;
+  const kt = S.res && S.res.ambient ? S.res.ambient.V0 * 1.94384 : 0;
+  $('#machV').textContent = `M ${nf(S.op.mach, 2)}`; $('#mach').title = kt > 5 ? `${nf(kt)} knots true airspeed` : 'Standing still';
+  $('#dTV').textContent = S.op.dT_K === 0 ? 'ISA' : `ISA ${S.op.dT_K > 0 ? '+' : '−'}${Math.abs(S.op.dT_K)} °C`;
+  $$('#fly input[type=range]').forEach(paint);
+}
+['pla', 'alt', 'mach', 'dT'].forEach(id => {
+  $('#' + id).addEventListener('input', e => { const v = +e.target.value; if (id === 'pla') S.op.pla = v; if (id === 'alt') S.op.alt_m = v; if (id === 'mach') S.op.mach = v; if (id === 'dT') S.op.dT_K = v; flyLabels(); solve(); });
+});
+$('#ab').onclick = () => { S.op.ab = !S.op.ab; $('#ab').setAttribute('aria-pressed', S.op.ab); S.trail = []; solve(); };
+
+/* ---------------------------------------------------------------- what-if chips */
+function buildWhatIf() {
+  const a = S.spec.arch, L = [];
+  if (a === 'turbofan') L.push(['A bigger, slower fan', s => { s.BPR = +(s.BPR * 1.35).toFixed(1); s.fan.PR = +(1 + (s.fan.PR - 1) * 0.82).toFixed(3); }]);
+  if (a === 'turbofan' || a === 'mixedTurbofan') L.push(['Squeeze the core harder', s => { s.hpc.PR = +(s.hpc.PR * 1.25).toFixed(2); }]);
+  if (a !== 'ramjet') L.push(['Blades that take 100 K more', s => { s.burner.T4_K += 100; s.limits.T4_K += 100; s.limits.T45_K += 55; }]);
+  if (a !== 'ramjet') L.push(['A sloppier compressor (−3 pts)', s => { s.hpc.eff -= 0.03; }]);
+  if (a === 'mixedTurbofan') L.push(['More bypass for cruise', s => { s.BPR = +(s.BPR + 0.4).toFixed(2); }]);
+  if (a === 'turboprop') L.push(['A bigger propeller', s => { s.prop.diameter_m = +(s.prop.diameter_m * 1.25).toFixed(2); }]);
+  if (a === 'ramjet') L.push(['A bigger inlet', s => { s.ramjet.captureArea_m2 *= 1.3; }], ['A cooler burner', s => { s.burner.T4_K -= 200; }]);
+  $('#whatif').innerHTML = L.map((x, i) => `<button class="chip" data-i="${i}">What if: ${esc(x[0][0].toLowerCase() + x[0].slice(1))}?</button>`).join('');
+  $$('#whatif .chip').forEach(b => b.onclick = () => {
+    const before = S.res; const [lab, fn] = L[+b.dataset.i]; fn(S.spec);
+    redesign(true); buildSliders(); solveQueued = false; doSolve();
+    const after = S.res; if (before && after && before.converged && after.converged) toastDelta(lab, before, after);
+  });
+}
+function pct(a, b) { return (b / a - 1) * 100; }
+function toastDelta(lab, a, b) {
+  const main = mainOut(a), main2 = mainOut(b), d1 = pct(main.v, main2.v), d2 = pct(a.TSFC_mgNs || a.PSFC_kgkWh, b.TSFC_mgNs || b.PSFC_kgkWh);
+  const cls = (d, good) => (d > 0) === good ? 'delta-up' : 'delta-dn';
+  const sfcName = S.spec.arch === 'turboshaft' || S.spec.arch === 'turboprop' ? 'fuel per kW' : 'fuel per kN';
+  toast(`<b>${esc(lab)}.</b> ${main.label} <span class="${cls(d1, true)}">${d1 >= 0 ? '+' : ''}${nf(d1, 1)}%</span>, ${sfcName} <span class="${cls(d2, false)}">${d2 >= 0 ? '+' : ''}${nf(d2, 1)}%</span> at this flight condition.`);
+}
+let toastT = 0; function toast(html) { const t = $('#toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 5200); }
+function mainOut(r) { const a = S.spec.arch; if (a === 'turboshaft') return { v: r.shaftPower_W / 1000, label: 'shaft power', unit: 'kW' }; return { v: r.Fn_N / 1000, label: 'thrust', unit: 'kN' }; }
+
+/* ---------------------------------------------------------------- results */
+function render() {
+  const r = S.res; if (!r) return; flyLabels();
+  const a = S.spec.arch, prop = a === 'turboprop', shaft = a === 'turboshaft';
+  $('#conv').textContent = r.converged ? (r.rating && S.op.pla >= 0.995 ? 'At max rating' : '') : 'No solution here';
+  if (shaft) { $('#mainLabel').textContent = 'Shaft power'; $('#Fn').innerHTML = `${nf(r.shaftPower_W / 1000)}<small>kW</small>`; }
+  else { $('#mainLabel').textContent = prop ? 'Net thrust (prop + jet)' : 'Net thrust'; $('#Fn').innerHTML = `${nf(r.Fn_N / 1000, r.Fn_N < 1e5 ? 1 : 0)}<small>kN</small>`; }
+  if (prop || shaft) { $('#sfcLabel').textContent = 'Fuel per kWh of shaft work'; $('#sfc').innerHTML = `${nf((r.PSFC_kgkWh || 0) * 1000)}<small>g/kWh</small>`; }
+  else { $('#sfcLabel').textContent = 'Fuel per kN each second'; $('#sfc').innerHTML = `${Number.isFinite(r.TSFC_mgNs) && r.Fn_N > 0 ? nf(r.TSFC_mgNs, 1) : '–'}<small>g/kN·s</small>`; }
+  const st = r.stations || {}, sp = r.spools || {};
+  const m = [];
+  m.push(['Fuel flow', `${nf((r.Wf_total_kgps ?? r.Wf_kgps) * 3600, 0)} kg/h`]);
+  m.push(['Air in', `${nf(r.W2_kgps, r.W2_kgps < 20 ? 1 : 0)} kg/s`]);
+  if (a === 'ramjet') { m.push(['Inlet', (r.components.inlet || {}).regime || '–']); m.push(['Burner exit', st['4'] ? `${nf(st['4'].Tt - 273.15)} °C` : '–']); m.push(['Ram compression', st['2'] && r.ambient ? `${nf(st['2'].Pt / r.ambient.P, 1)}×` : '–']); m.push(['Fuel-air', `${nf((r.FAR || 0) * 100, 2)}%`]); }
+  else {
+    m.push(['Turbine entry', st['4'] ? `${nf(st['4'].Tt - 273.15)} °C` : '–']);
+    if (sp.LP) m.push(['Fan speed N1', `${nf(sp.LP.NRel * 100, 1)}%`]); m.push(['Core speed N2', sp.HP ? `${nf(sp.HP.NRel * 100, 1)}%` : '–']);
+    if (a === 'turbofan' || a === 'mixedTurbofan') m.push(['Bypass ratio', nf(r.BPR, 2)]); else m.push(['Pressure ratio', nf(r.OPR, 1)]);
+    if (prop) m.push(['Propeller η', nf((r.components.prop || {}).eta || 0, 2)]);
+  }
+  if (!prop && !shaft && r.ambient && r.ambient.V0 > 30) m.push(['Overall efficiency', `${nf(r.etaOverall * 100, 1)}%`]);
+  $('#minis').innerHTML = m.slice(0, 6).map(([k, v]) => `<div class="kv">${esc(k)}<b>${esc(v)}</b></div>`).join('');
+  renderTab();
+  if ($('#sheet').classList.contains('show') && sheetMode === 'compare') renderCompare();
+  labels3D();
+}
+const TABS = { limits: renderLimits, cycle: renderCycle, map: renderMap, stations: renderStations, mission: renderMission, transient: renderTransient };
+function renderTab() {
+  const ram = S.spec.arch === 'ramjet';
+  $$('#rtabs button').forEach(b => { b.classList.toggle('hide', ram && (b.dataset.t === 'map' || b.dataset.t === 'transient')); b.setAttribute('aria-selected', b.dataset.t === S.tab); });
+  if (S.res) (TABS[S.tab] || renderLimits)();
+}
+$$('#rtabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; renderTab(); });
+
+function renderLimits() {
+  const r = S.res, W = (r.warnings || []).slice();
+  let h = '';
+  if (!r.converged) h += `<div class="warn danger">${esc(r.error || 'No steady operating point here.')}</div>`;
+  for (const w of W.slice(0, 4)) h += `<div class="warn ${w.level === 'warn' ? 'warn_' : w.level}">${esc(w.message)}</div>`;
+  const L = (r.limits || []).filter(l => !(l.id === 'T2' && l.value < l.max * 0.85));
+  const bind = r.rating && S.op.pla >= 0.995 ? r.rating.binding : null;
+  h += '<div class="limits">' + L.map(l => {
+    const sm = l.id.startsWith('SM_');
+    const frac = sm ? Math.max(0, Math.min(1, 1 - (l.value - l.min) / 0.3)) : Math.max(0, Math.min(1.08, l.value / l.max));
+    const cls = l.violated ? 'over' : (sm ? (l.value < l.min * 1.6 ? 'hot' : '') : (frac > 0.97 ? 'hot' : ''));
+    const val = l.id === 'fanTipMach' ? `M ${nf(l.value, 2)}` : sm ? `${nf(l.value * 100, 1)}%` : l.unit === 'K' ? `${nf(l.value - 273.15)} °C` : l.unit === 'Pa' ? `${nf(l.value / 1e5, 1)} bar` : `${nf(l.value * 100, 0)}%`;
+    const lab = sm ? `${l.label} (keep above ${nf(l.min * 100)}%)` : l.label;
+    return `<div class="lim ${cls} ${bind && l.id === bind ? 'bind' : ''}"><span>${esc(lab)}</span><span>${val}</span><div class="bar"><i style="width:${Math.min(100, frac * 92.5)}%"></i></div></div>`;
+  }).join('') + '</div>';
+  h += `<p class="note">Bars fill toward each limit. At full throttle the engine control pushes until the first limit is reached: that one sets the engine's maximum thrust${r.rating ? `. Right now it is <b style="color:var(--ink)">${esc(r.rating.label || '')}</b>` : ''}.</p>`;
+  if (r.components && r.components.burner && r.components.burner.EI_NOx_gkg) h += `<p class="note">NOx: about ${nf(r.components.burner.EI_NOx_gkg, 0)} g per kg of fuel (indicative). Jet noise index ${nf(r.jetNoise_dB, 0)} dB (relative; lower is quieter).</p>`;
+  $('#tabBody').innerHTML = h;
+}
+
+/* T-s diagram */
+function svgBox(el, h) { const w = Math.max(280, el.clientWidth || 340); return { w, h }; }
+function renderCycle() {
+  const r = S.res; const box = $('#tabBody');
+  box.innerHTML = `<div class="seg" role="group" aria-label="Diagram" style="margin:10px 0 6px"><button data-d="Ts" aria-pressed="${(S.diag || 'Ts') === 'Ts'}">Temperature–entropy</button><button data-d="hs" aria-pressed="${S.diag === 'hs'}">Enthalpy–entropy</button></div><svg class="chart" id="ts" role="img" aria-label="Thermodynamic cycle diagram"></svg><p class="note">Each loop is one breath of air. Compression climbs steeply (squeezing heats air), the burner pushes it right and up, turbines and nozzle bring it down. The wider the loop, the more work each kilogram of air gives. Pinned designs show as grey.</p>`;
+  $$('#tabBody .seg button').forEach(b => b.onclick = () => { S.diag = b.dataset.d; renderCycle(); });
+  if (!r.diagram || !r.diagram.Ts || !r.diagram.Ts.length) return;
+  drawTs($('#ts'), r, S.diag || 'Ts');
+}
+function drawTs(svg, r, mode) {
+  const { w } = svgBox(svg), h = Math.round(w * 0.78), pad = { l: 46, r: 12, t: 12, b: 34 };
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('height', h);
+  const key = mode === 'hs' ? 'hs' : 'Ts';
+  const sets = [{ pts: r.diagram[key], main: true }].concat(S.pins.map(p => ({ pts: p.res && p.res.diagram ? p.res.diagram[key] : null, color: p.color })).filter(x => x.pts));
+  const all = sets.flatMap(s => s.pts);
+  let x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0])), y0 = Math.min(...all.map(p => p[1])), y1 = Math.max(...all.map(p => p[1]));
+  const dx = (x1 - x0) * 0.06 || 1, dy = (y1 - y0) * 0.06 || 1; x0 -= dx; x1 += dx; y0 -= dy; y1 += dy;
+  const X = v => pad.l + (v - x0) / (x1 - x0) * (w - pad.l - pad.r), Y = v => h - pad.b - (v - y0) / (y1 - y0) * (h - pad.t - pad.b);
+  let g = '';
+  const ticks = (a, b, n) => { const s = Math.pow(10, Math.floor(Math.log10((b - a) / n))); const st = [1, 2, 5, 10].map(k => k * s).find(k => (b - a) / k <= n) || s * 10; const o = []; for (let v = Math.ceil(a / st) * st; v <= b; v += st) o.push(v); return o; };
+  for (const v of ticks(y0, y1, 5)) g += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pad.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--ink3)">${mode === 'hs' ? nf(v / 1000) : nf(v)}</text>`;
+  g += `<text x="${pad.l}" y="${h - 8}" font-size="12" fill="var(--ink3)">Entropy →</text><text x="${w - pad.r}" y="${h - 8}" font-size="12" text-anchor="end" fill="var(--ink3)">${mode === 'hs' ? 'enthalpy, kJ/kg' : 'temperature, K'} ↑</text>`;
+  for (const s of sets.slice(1)) g += `<polyline fill="none" stroke="${s.color}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="5 4" points="${s.pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`;
+  const P = sets[0].pts;
+  for (let i = 1; i < P.length; i++) { const T = key === 'Ts' ? (P[i][1] + P[i - 1][1]) / 2 : 300 + (P[i][1] + P[i - 1][1]) / 2 / 1150; g += `<line x1="${X(P[i - 1][0]).toFixed(1)}" y1="${Y(P[i - 1][1]).toFixed(1)}" x2="${X(P[i][0]).toFixed(1)}" y2="${Y(P[i][1]).toFixed(1)}" stroke="${heatCss(T)}" stroke-width="3.2" stroke-linecap="round" ${String(P[i][2]).endsWith('s') || P[i - 1][2] === '9s' ? 'stroke-dasharray="2 5"' : ''}/>`; }
+  const named = { '2': 'inlet', '3': 'compressor exit', '4': 'burner exit', '5': 'turbine exit', '9': 'jet', '7': 'afterburner', '64': 'mixed' };
+  const used = [];
+  for (const p of P) if (p[2] && named[p[2]]) { const x = X(p[0]), y = Y(p[1]); const left = x > w * 0.6; let ty = y - 8; if (used.some(u => Math.abs(u - ty) < 14)) ty += 22; used.push(ty); g += `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--panel-solid)" stroke="var(--ink)" stroke-width="2"/><text x="${left ? x - 8 : x + 8}" y="${ty}" text-anchor="${left ? 'end' : 'start'}" font-size="12" fill="var(--ink)">${p[2]} ${named[p[2]]}</text>`; }
+  svg.innerHTML = g;
+}
+
+/* compressor map */
+function renderMap() {
+  const r = S.res, comps = ['fan', 'lpc', 'hpc'].filter(k => r.components && r.components[k]);
+  if (!comps.includes(S.mapKey)) S.mapKey = comps[0] || 'hpc';
+  const names = { fan: 'Fan', lpc: S.spec.arch === 'turbojet2' ? 'LP compressor' : 'Booster', hpc: S.spec.arch === 'turbojet' || S.spec.arch === 'turboprop' || S.spec.arch === 'turboshaft' ? 'Compressor' : 'HP compressor' };
+  const c = r.components[S.mapKey] || {};
+  $('#tabBody').innerHTML = `<div class="seg" role="group" aria-label="Which compressor" style="margin:10px 0 6px">${comps.map(k => `<button data-m="${k}" aria-pressed="${k === S.mapKey}">${names[k]}</button>`).join('')}</div><svg class="chart" id="map" role="img" aria-label="Compressor map"></svg>
+  <p class="note">Each grey line is one shaft speed. The red line is <b style="color:var(--ink)">surge</b>: step over it and the airflow breaks down and reverses, like trying to blow up a balloon that is already too full. The orange dot is where your engine runs now (surge margin ${nf((c.SM || 0) * 100, 1)}%); the trail is its <b style="color:var(--ink)">working line</b> as you move the throttle.</p>`;
+  $$('#tabBody .seg button').forEach(b => b.onclick = () => { S.mapKey = b.dataset.m; S.trail = []; renderMap(); });
+  const curves = S.eng.mapCurves(S.mapKey); if (!curves) return;
+  const svg = $('#map'), { w } = svgBox(svg), h = Math.round(w * 0.8), pad = { l: 42, r: 12, t: 10, b: 34 };
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('height', h);
+  const pts = curves.lines.flatMap(l => l.pts).concat(curves.surge).concat(S.trail).concat(c.Wc ? [{ Wc: c.Wc, PR: c.PR }] : []);
+  let x0 = Math.min(...pts.map(p => p.Wc)) * 0.95, x1 = Math.max(...pts.map(p => p.Wc)) * 1.03, y0 = 1, y1 = Math.max(...pts.map(p => p.PR)) * 1.05;
+  const X = v => pad.l + (v - x0) / (x1 - x0) * (w - pad.l - pad.r), Y = v => h - pad.b - (v - y0) / (y1 - y0) * (h - pad.t - pad.b);
+  let g = '';
+  for (const l of curves.lines) { g += `<polyline fill="none" stroke="var(--ink3)" stroke-width="1.3" points="${l.pts.map(p => X(p.Wc).toFixed(1) + ',' + Y(p.PR).toFixed(1)).join(' ')}"/>`; const e = l.pts[0]; g += `<text x="${X(e.Wc) + 4}" y="${Y(e.PR) + 12}" font-size="10.5" fill="var(--ink3)">${nf(l.n * 100)}%</text>`; }
+  g += `<polyline fill="none" stroke="var(--bad)" stroke-width="2.4" points="${curves.surge.map(p => X(p.Wc).toFixed(1) + ',' + Y(p.PR).toFixed(1)).join(' ')}"/>`;
+  const sl = curves.surge[Math.floor(curves.surge.length * 0.55)]; g += `<text x="${X(sl.Wc) - 6}" y="${Y(sl.PR) - 6}" text-anchor="end" font-size="12" fill="var(--bad)" font-weight="600">surge line</text>`;
+  if (S.trail.length > 1) g += `<polyline fill="none" stroke="var(--accent)" stroke-opacity=".55" stroke-width="2" points="${S.trail.map(p => X(p.Wc).toFixed(1) + ',' + Y(p.PR).toFixed(1)).join(' ')}"/>`;
+  if (S.transient && S.transient.results) { const T = S.transient.results.map(q => q.components && q.components[S.mapKey]).filter(Boolean); g += `<polyline fill="none" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 3" points="${T.map(p => X(p.Wc).toFixed(1) + ',' + Y(p.PR).toFixed(1)).join(' ')}"/>`; }
+  g += `<circle cx="${X(curves.design.Wc)}" cy="${Y(curves.design.PR)}" r="4" fill="none" stroke="var(--ink2)" stroke-width="1.5"/><text x="${X(curves.design.Wc) + 7}" y="${Y(curves.design.PR) + 4}" font-size="11" fill="var(--ink2)">design</text>`;
+  if (c.Wc) g += `<circle cx="${X(c.Wc)}" cy="${Y(c.PR)}" r="7" fill="var(--accent)" stroke="var(--panel-solid)" stroke-width="2"/>`;
+  g += `<text x="${pad.l}" y="${h - 8}" font-size="12" fill="var(--ink3)">Corrected airflow, kg/s →</text><text x="${pad.l - 4}" y="${pad.t + 10}" font-size="12" fill="var(--ink3)">pressure ratio ↑</text>`;
+  for (let v = Math.ceil(y0); v <= y1; v += Math.max(1, Math.round((y1 - y0) / 5))) g += `<text x="${pad.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--ink3)">${v}</text>`;
+  svg.innerHTML = g;
+}
+
+/* stations */
+function renderStations() {
+  const r = S.res, st = r.stations || {};
+  const order = ['0', '2', '13', '18', '21', '24', '25', '3', '4', '41', '44', '45', '5', '16', '6', '64', '7', '8', '9'].filter(k => st[k]);
+  $('#tabBody').innerHTML = `<p class="note" style="margin-top:10px">Engineers number the stations along the gas path. Total temperature and pressure are what a probe facing the flow would read.</p><div class="scroll"><table class="stack"><thead><tr><th>Station</th><th>Temp °C</th><th>Pressure bar</th><th>Flow kg/s</th></tr></thead><tbody>${order.map(k => { const s = st[k]; return `<tr><td><span class="swatch" style="background:${heatCss(s.Tt)}"></span><b>${k}</b> ${esc(PART_NAMES[k] || '')}</td><td>${nf(s.Tt - 273.15)}</td><td>${nf(s.Pt / 1e5, 2)}</td><td>${nf(s.W, s.W < 20 ? 2 : 1)}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+
+/* missions */
+const MISSIONS = {
+  airliner: { name: 'A two-hour airline hop', segs: [['Take-off', 0, 0.25, 1, 60], ['Climb', 6000, 0.6, 0.95, 900], ['Cruise', 10668, 0.78, 0.8, 7200], ['Descent', 5000, 0.6, 0.15, 900]] },
+  combat: { name: 'An interception sortie', segs: [['Take-off with reheat', 0, 0.25, 1, 30, 1], ['Climb', 8000, 0.85, 1, 300], ['Supersonic dash', 11000, 1.5, 1, 300, 1], ['Combat', 6000, 0.9, 1, 120, 1], ['Cruise home', 11000, 0.85, 0.75, 2400]] },
+  prop: { name: 'A regional flight', segs: [['Take-off', 0, 0.15, 1, 60], ['Climb', 4000, 0.35, 0.95, 600], ['Cruise', 7600, 0.45, 0.8, 5400], ['Descent', 3000, 0.35, 0.3, 600]] },
+  shaft: { name: 'A helicopter rescue', segs: [['Hover', 0, 0.0, 1, 300], ['Transit', 1500, 0.2, 0.8, 2400], ['Search', 600, 0.1, 0.65, 1800], ['Hover and hoist', 100, 0.0, 0.95, 600]] },
+  ram: { name: 'A cruise missile flight (after rocket boost)', segs: [['Hand-over', 6000, 2.2, 1, 10], ['Climb', 14000, 2.8, 1, 60], ['Cruise', 18000, 3.0, 0.8, 480], ['Terminal dive', 6000, 2.6, 1, 30]] }
+};
+function runMission(eng, cls) {
+  const M = MISSIONS[cls], hasAB = S.spec.afterburner && S.spec.afterburner.present;
+  return eng.mission(M.segs.map(s => ({ name: s[0], alt_m: s[1], mach: Math.max(s[2], 1e-4), control: { mode: 'PLA', value: s[3] }, duration_s: s[4], afterburner: s[5] && hasAB ? { on: true } : undefined })));
+}
+function renderMission() {
+  const M = MISSIONS[S.kind.cls];
+  let h = `<p class="note" style="margin-top:10px"><b style="color:var(--ink)">${esc(M.name)}.</b> Flown at your engine's settings, one segment at a time, fuel added up.</p><button class="btn" id="fly1">Fly the mission</button>`;
+  if (S.mission) {
+    const m = S.mission, mx = Math.max(...m.points.map(p => p.fuel_kg));
+    h += `<div style="margin:14px 0 6px" class="big num">${nf(m.fuel_kg)}<small>kg of fuel</small></div><p class="note">${nf(m.time_s / 60)} minutes${m.distance_m > 1000 ? `, ${nf(m.distance_m / 1852)} nautical miles` : ''}.</p>`;
+    h += m.points.map(p => { const r = p.result; const thr = S.spec.arch === 'turboshaft' ? `${nf(r.shaftPower_W / 1000)} kW` : `${nf(r.Fn_N / 1000, 1)} kN`; return `<div class="cbar"><span>${esc(p.segment)}</span><div class="t"><i style="width:${(p.fuel_kg / mx * 100).toFixed(1)}%;background:${r.converged ? 'var(--accent)' : 'var(--bad)'}"></i></div><span class="mono" style="font-size:12px;text-align:right">${r.converged ? `${nf(p.fuel_kg)} kg` : 'no solution'}<br><span style="color:var(--ink3)">${thr}</span></span></div>`; }).join('');
+    h += `<p class="note">Try changing the design and flying it again, or pin it and compare missions side by side.</p>`;
+  }
+  $('#tabBody').innerHTML = h;
+  $('#fly1').onclick = () => { S.mission = runMission(S.eng, S.kind.cls); S.done.mission = true; renderMission(); checkChallenges(); };
+}
+
+/* transients */
+function renderTransient() {
+  let h = `<p class="note" style="margin-top:10px">Real engines can't change speed instantly: the spools are heavy flywheels. The control adds fuel as fast as it dares, watching surge margin, temperature and speed.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="slamUp">Slam: idle to full</button><button class="btn sec" id="slamDn">Chop: full to idle</button></div>`;
+  if (S.transient) h += `<svg class="chart" id="trc" role="img" aria-label="Transient time history" style="margin-top:12px"></svg><div id="trtxt" class="note"></div>`;
+  $('#tabBody').innerHTML = h;
+  $('#slamUp').onclick = () => runTransient(0.0, 1.0); $('#slamDn').onclick = () => runTransient(1.0, 0.0);
+  if (S.transient) drawTransient();
+}
+function runTransient(a, b) {
+  const t0 = performance.now();
+  let tr; try { tr = S.eng.transient({ t_end: 8, dt: 0.05, op: { alt_m: S.op.alt_m, mach: Math.max(S.op.mach, 1e-4), dT_K: S.op.dT_K, health: opFor().health }, pla: t => (t < 0.4 ? a : b) }); }
+  catch (e) { toast(esc(e.message)); return; }
+  S.transient = Object.assign(tr, { a, b, ms: performance.now() - t0 }); S.done.slam = true; S.playT = 0; renderTransient(); checkChallenges();
+}
+function drawTransient() {
+  const tr = S.transient, svg = $('#trc'), { w } = svgBox(svg), h = Math.round(w * 0.6), pad = { l: 36, r: 10, t: 10, b: 30 };
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('height', h);
+  const R = tr.results.filter(q => q.converged), T = R.map(q => q.time), t1 = Math.max(...T);
+  const lp = !!(R[0] && R[0].spools.LP), F0 = Math.max(...R.map(q => S.spec.arch === 'turboshaft' || S.spec.arch === 'turboprop' ? q.shaftPower_W : q.Fn_N)) || 1;
+  const series = [
+    ['Thrust' + (S.spec.arch === 'turboshaft' || S.spec.arch === 'turboprop' ? ' (shaft power)' : ''), 'var(--accent)', q => (S.spec.arch === 'turboshaft' || S.spec.arch === 'turboprop' ? q.shaftPower_W : q.Fn_N) / F0],
+    lp ? ['Fan speed N1', 'var(--cold)', q => q.spools.LP.NRel] : null,
+    ['Core speed N2', 'var(--ink2)', q => q.spools.HP.NRel],
+    ['Surge margin ×3', 'var(--warn)', q => q.components.hpc.SM * 3]
+  ].filter(Boolean);
+  const X = t => pad.l + t / t1 * (w - pad.l - pad.r), Y = v => h - pad.b - v / 1.15 * (h - pad.t - pad.b);
+  let g = '';
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) g += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pad.l - 5}" y="${Y(v) + 4}" text-anchor="end" font-size="10.5" fill="var(--ink3)">${v * 100}%</text>`;
+  for (let s = 0; s <= t1; s += 2) g += `<text x="${X(s)}" y="${h - 10}" text-anchor="middle" font-size="10.5" fill="var(--ink3)">${s} s</text>`;
+  // limiter bands
+  let prev = null, start = 0; const bands = [];
+  R.forEach((q, i) => { const l = q.limiter || null; if (l !== prev) { if (prev) bands.push([start, q.time, prev]); prev = l; start = q.time; } if (i === R.length - 1 && prev) bands.push([start, q.time, prev]); });
+  for (const [a, b, l] of bands) g += `<rect x="${X(a)}" y="${pad.t}" width="${Math.max(1, X(b) - X(a))}" height="${h - pad.t - pad.b}" fill="${l.includes('accel') ? '#ffc24a' : l.includes('decel') ? '#5aa9ff' : '#ff5a4f'}" opacity=".08"/>`;
+  for (const [, c, f] of series) g += `<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${R.map(q => X(q.time).toFixed(1) + ',' + Y(Math.max(0, f(q))).toFixed(1)).join(' ')}"/>`;
+  g += `<line id="playhead" x1="${X(0)}" x2="${X(0)}" y1="${pad.t}" y2="${h - pad.b}" stroke="var(--ink)" stroke-opacity=".5"/>`;
+  svg.innerHTML = g;
+  const t90 = (() => { const f = series[0][2], a = f(R[0]), b = f(R[R.length - 1]); const tgt = a + 0.9 * (b - a); const q = R.find(q => (b > a ? f(q) >= tgt : f(q) <= tgt)); return q ? q.time - 0.4 : null; })();
+  const minSM = Math.min(...R.map(q => q.components.hpc.SM));
+  const lims = [...new Set(R.map(q => q.limiter).filter(Boolean))];
+  $('#trtxt').innerHTML = `<p>${series.map(s => `<span class="swatch" style="background:${s[1]}"></span>${esc(s[0])}`).join(' &nbsp; ')}</p><p>${t90 != null ? `90% of the change took <b style="color:var(--ink)">${nf(t90, 1)} s</b>. ` : ''}Lowest compressor surge margin: <b style="color:${minSM < 0.03 ? 'var(--bad)' : 'var(--ink)'}">${nf(minSM * 100, 1)}%</b>${minSM < 0 ? ' — it surged!' : ''}. ${lims.length ? `The control leaned on: ${lims.map(esc).join(', ')} (shaded).` : ''} Airliners must go from idle to 95% thrust in about 5 seconds to make a go-around safe.</p><p>The dashed line on the compressor map shows this trip: watch it swing toward surge as fuel arrives before the shaft has sped up.</p>`;
+}
+
+/* ---------------------------------------------------------------- compare */
+let sheetMode = null;
+const PIN_COLORS = ['#5aa9ff', '#c07cff', '#5ed39a'];
+function pinCurrent() {
+  if (!S.res || !S.res.converged) { toast('Find a working design first.'); return; }
+  const letter = 'ABC'[S.pins.length % 3];
+  if (S.pins.length >= 3) S.pins.shift();
+  S.pins.push({ name: `${letter}: ${S.kind.label}`, spec: Sim.clone(S.spec), color: PIN_COLORS[S.pins.length % 3], kind: S.kind.id, health: Object.assign({}, S.health) });
+  store.set('pins', S.pins.map(p => ({ name: p.name, spec: p.spec, color: p.color, kind: p.kind, health: p.health })));
+  toast(`Pinned <b>${esc(S.pins[S.pins.length - 1].name)}</b>. Change the design, then open Compare.`);
+  render(); openSheet('compare');
+}
+function evalPins() {
+  for (const p of S.pins) { try { p.res = Sim.solve(p.spec, Object.assign(opFor(), { health: undefined })); } catch (e) { p.res = null; } }
+}
+function renderCompare() {
+  evalPins();
+  const cur = { name: 'Now: ' + S.kind.label, res: S.res, color: 'var(--accent)' };
+  const rows = [cur].concat(S.pins);
+  const metric = (lab, f, unit, d, lowerBetter) => {
+    const vals = rows.map(r => (r.res && r.res.converged ? f(r.res) : NaN)), mx = Math.max(...vals.filter(Number.isFinite), 1e-9);
+    return `<h3 style="font-size:14px;margin:14px 0 4px">${esc(lab)}${lowerBetter ? ' <span class="note">(lower is better)</span>' : ''}</h3>` + rows.map((r, i) => `<div class="cbar"><span>${esc(r.name)}</span><div class="t"><i style="width:${Number.isFinite(vals[i]) ? (vals[i] / mx * 100).toFixed(1) : 0}%;background:${r.color}"></i></div><span class="mono" style="font-size:12px;text-align:right">${Number.isFinite(vals[i]) ? nf(vals[i], d) + ' ' + unit : '–'}</span></div>`).join('');
+  };
+  let h = `<p class="note">All designs fly the same condition: ${nf(S.op.alt_m)} m, Mach ${nf(S.op.mach, 2)}, throttle ${nf(S.op.pla * 100)}%. Move the flight controls and the bars follow.</p>`;
+  if (!S.pins.length) h += `<div class="warn info">Nothing pinned yet. Press <b>Pin for compare</b> under the design sliders, change something, and come back.</div>`;
+  h += metric('Thrust', r => r.Fn_N / 1000, 'kN', 1) + metric('Fuel per kN each second', r => r.Fn_N > 0 ? r.TSFC_mgNs : NaN, 'g/kN·s', 1, true) + metric('Fuel flow', r => (r.Wf_total_kgps ?? r.Wf_kgps) * 3600, 'kg/h', 0, true)
+    + metric('Turbine entry temperature', r => r.stations['4'] ? r.stations['4'].Tt - 273.15 : NaN, '°C', 0, true) + metric('Jet noise index', r => r.jetNoise_dB + 40, 'dB', 0, true)
+    + metric('Engine diameter (fan or inlet)', r => r.geometry ? r.geometry.fanDiameter_m : NaN, 'm', 2, true);
+  if (S.pins.length) h += `<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn sec" id="clearPins">Clear pins</button>${S.pins.map((p, i) => `<button class="btn sec" data-load="${i}">Load ${esc(p.name.slice(0, 1))}</button>`).join('')}</div>`;
+  $('#sheetBody').innerHTML = h;
+  const cp = $('#clearPins'); if (cp) cp.onclick = () => { S.pins = []; store.set('pins', []); renderCompare(); render(); };
+  $$('[data-load]').forEach(b => b.onclick = () => { const p = S.pins[+b.dataset.load]; S.kind = KINDS.find(k => k.id === p.kind) || S.kind; S.spec = Sim.clone(p.spec); S.health = Object.assign({ hpc: 0, hpt: 0, fan: 0, leak: 0 }, p.health); redesign(true); buildArchs(); buildSliders(); buildWear(); setupFly(); buildWhatIf(); });
+}
+
+/* ---------------------------------------------------------------- challenges */
+const CHAL = [
+  { id: 'throttle', kind: 'airliner', title: 'Feel the throttle', text: 'Pull the throttle back to idle, then push it all the way. Watch the fan and core speeds: the fan barely turns at idle, the core keeps spinning fast.', check: () => S.seenIdle && S.op.pla > 0.98 },
+  { id: 'hotday', kind: 'airliner', title: 'Hot and high', text: 'Take off from a 1,600 m high airport on a +30 °C day (altitude about 1,600 m, Mach 0.2, Day ISA +30, full throttle). How much thrust is gone? Which limit stops the engine?', check: () => S.op.alt_m >= 1400 && S.op.dT_K >= 25 && S.op.pla > 0.98 && S.op.mach < 0.35 },
+  { id: 'bypass', kind: 'airliner', title: 'Why airliners have huge fans', text: 'At cruise (10,668 m, Mach 0.78, 85% throttle), get fuel per kN below 15.5 g/kN·s by changing the design, without breaking a limit at full throttle.', check: () => S.kind.cls === 'airliner' && S.op.alt_m > 9000 && S.op.mach > 0.7 && S.res.converged && S.res.TSFC_mgNs < 15.5 && !(S.res.warnings || []).some(w => w.level === 'danger') },
+  { id: 'reheat', kind: 'combat', title: 'Light the afterburner', text: 'With the combat engine on the runway at full throttle, light the afterburner. Thrust jumps about 50%. What happens to fuel per kN?', check: () => S.kind.cls === 'combat' && S.op.ab && S.op.pla > 0.98 && S.res.converged },
+  { id: 'supercruise', kind: 'combat', title: 'Supercruise', text: 'Fly the combat engine at Mach 1.5, 11,000 m, without the afterburner, and still make more than 35 kN. You may redesign it.', check: () => S.kind.cls === 'combat' && !S.op.ab && S.op.mach >= 1.45 && S.op.alt_m >= 10000 && S.res.Fn_N > 35000 },
+  { id: 'ramstart', kind: 'ramjet', title: 'When does a ramjet work?', text: 'Slow the ramjet down. Find the lowest Mach number at 15,000 m where it still makes positive thrust.', check: () => S.kind.id === 'ramjet' && S.op.mach < 1.6 && S.res.Fn_N > 0 },
+  { id: 'slam', kind: 'airliner', title: 'Slam the throttle', text: 'Open "Throttle slam" and slam from idle to full. How long does it take, and how close does the compressor get to surge?', check: () => S.done.slam },
+  { id: 'wear', kind: 'airliner', title: 'An old engine', text: 'Open "Wear and damage" and add 3% compressor and 3% turbine wear. Then hold the same thrust: how much hotter does the exhaust run? That is how airlines decide when to send an engine to the shop.', check: () => S.health.hpc >= 0.029 && S.health.hpt >= 0.029 },
+  { id: 'prop', kind: 'turboprop', title: 'Propellers and speed', text: 'Fly the turboprop faster and faster at 7,600 m. Watch propeller efficiency and tip Mach. Above about Mach 0.65 the tips go supersonic and efficiency collapses.', check: () => S.kind.id === 'turboprop' && S.op.mach >= 0.62 },
+  { id: 'mission', kind: null, title: 'Fly a mission', text: 'Open "Mission" and fly it. Then make one design change, fly again, and see how many kilograms of fuel you saved.', check: () => S.done.mission }
+];
+function checkChallenges() {
+  if (S.op.pla < 0.02) S.seenIdle = true;
+  if (!S.res) return;
+  let changed = false;
+  for (const c of CHAL) if (!S.done['c_' + c.id] && (!c.kind || KINDS.find(k => k.id === S.kind.id).cls === c.kind || S.kind.id === c.kind) && safe(c.check)) { S.done['c_' + c.id] = true; changed = true; celebrate(c); }
+  if (changed) { store.set('done', S.done); if (sheetMode === 'chal') renderChal(); }
+}
+const safe = f => { try { return !!f(); } catch (e) { return false; } };
+function celebrate(c) {
+  const msgs = { throttle: 'The fan is driven by the low-pressure turbine, which loses its push fast as fuel comes off. The core spins on.', hotday: `Hot, thin air is lighter: each turn of the fan moves fewer kilograms, and the turbine hits its temperature limit sooner. ${S.res.rating ? 'Here the binding limit is ' + S.res.rating.label + '.' : ''}`, bypass: 'Moving more air more slowly wastes less energy in the jet: the propulsive efficiency goes up.', reheat: `Thrust ${nf(S.res.Fn_N / 1000)} kN, but fuel per kN more than doubles. That is why fighters only use it for minutes.`, supercruise: 'Supercruise needs a high fan pressure ratio and a hot core: thrust without the afterburner fuel bill.', ramstart: 'Below about Mach 1.5 there is too little ram compression: the burner adds heat at low pressure and the cycle barely makes work.', slam: 'The control kept fuel on a schedule so the compressor would not surge while the heavy spool caught up.', wear: 'Worn engines run hotter for the same thrust. When EGT margin is used up, the engine comes off the wing.', prop: 'Faster than about Mach 0.65 the propeller tips are supersonic. That is the wall turbofans were invented to get past.', mission: 'Fuel is weight. Every kilogram saved per flight is thousands of tonnes a year across a fleet.' };
+  coach(`<h3>Challenge done: ${esc(c.title)}</h3><p>${esc(msgs[c.id] || '')}</p>`);
+}
+function renderChal() {
+  const n = CHAL.filter(c => S.done['c_' + c.id]).length;
+  $('#sheetBody').innerHTML = `<p class="note">${n} of ${CHAL.length} done. Each one teaches one idea by making you do it. The engine type switches for you when you start one.</p>` + CHAL.map(c => `<div class="chal ${S.done['c_' + c.id] ? 'done' : ''}"><div class="st">${S.done['c_' + c.id] ? 'Done' : 'To do'} · ${esc((KINDS.find(k => k.id === c.kind || k.cls === c.kind) || { label: 'Any engine' }).label)}</div><h3>${esc(c.title)}</h3><p class="note" style="color:var(--ink2)">${esc(c.text)}</p><button class="btn sec" data-c="${c.id}">Start</button></div>`).join('');
+  $$('[data-c]').forEach(b => b.onclick = () => { const c = CHAL.find(x => x.id === b.dataset.c); const k = KINDS.find(x => x.id === c.kind) || KINDS.find(x => x.cls === c.kind); if (k && k.cls !== S.kind.cls) loadKind(k.id); if (c.id === 'slam' || c.id === 'mission') { S.tab = c.id === 'slam' ? 'transient' : 'mission'; renderTab(); if (isPhone()) phoneTab('results'); } if (c.id === 'wear') { const d = $('#design details'); if (d) d.open = true; if (isPhone()) phoneTab('design'); } closeSheet(); coach(`<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>`); });
+}
+function openSheet(mode) { sheetMode = mode; $('#sheetTitle').textContent = mode === 'compare' ? 'Compare designs' : 'Challenges'; $('#sheet').classList.add('show'); mode === 'compare' ? renderCompare() : renderChal(); }
+function closeSheet() { $('#sheet').classList.remove('show'); sheetMode = null; }
+$('#openCompare').onclick = () => sheetMode === 'compare' ? closeSheet() : openSheet('compare');
+$('#openChal').onclick = () => sheetMode === 'chal' ? closeSheet() : openSheet('chal');
+$('#closeSheet').onclick = closeSheet;
+$('#pin').onclick = pinCurrent;
+$('#reset').onclick = () => { S.spec = presetSpec(S.kind); S.health = { hpc: 0, hpt: 0, fan: 0, leak: 0 }; store.set('spec-' + S.kind.id, null); redesign(true); buildSliders(); buildWear(); };
+$$('[data-lv]').forEach(b => b.onclick = () => { S.lv = +b.dataset.lv; $$('[data-lv]').forEach(x => x.setAttribute('aria-pressed', x === b)); buildSliders(); });
+$('#openDesign').onclick = () => { if (isPhone()) phoneTab('design'); else $('#design').classList.toggle('open'); };
+
+/* coach */
+function coach(html) { $('#coachBody').innerHTML = html; $('#coach').classList.add('show'); }
+$('#coach .x').onclick = () => $('#coach').classList.remove('show');
+function coachFor() {
+  const tips = { airliner: '<h3>Start here: drag the throttle</h3><p>Pull it to idle and back. Thrust, fuel and both shaft speeds follow, and the 3D engine changes colour with the gas temperature. Then try the <b>What if</b> buttons in the Design panel.</p>', combat: '<h3>A fighter engine</h3><p>Small fan, high pressure ratio, and an afterburner. Light it, then fly to Mach 1.6 at 11,000 m and watch the inlet air heat up before it even reaches the compressor.</p>', prop: '<h3>A turboprop</h3><p>The gas turbine drives a big propeller through a gearbox. Very efficient when slow. Push the speed up and watch the propeller tips.</p>', shaft: '<h3>A helicopter engine</h3><p>Almost all the energy leaves on a shaft to the rotor. The jet is barely a breeze. The power turbine spins at a fixed speed set by the rotor governor.</p>', ram: '<h3>A ramjet</h3><p>No compressor, no turbine. At Mach 3 the air arriving is already squeezed 30 times. Slow it down and see what happens.</p>' };
+  coach(tips[S.kind.cls] || tips.airliner);
+}
+
+/* phone tabs */
+function phoneTab(t) {
+  S.pt = t; $$('.phone-tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.pt === t));
+  if (!isPhone()) return;
+  $('#fly').classList.toggle('hide', t !== 'fly'); $('#design').classList.toggle('open', t === 'design'); $('#results').classList.toggle('hide', t !== 'results' && t !== 'fly');
+  if (t !== 'fly') $('#coach').classList.remove('show');
+  if (t === 'results' || t === 'fly') renderTab();
+}
+$$('.phone-tabs button').forEach(b => b.onclick = () => phoneTab(b.dataset.pt));
+
+/* ================================================================ 3D */
+let R3 = null;
+function init3D() {
+  const canvas = $('#gl');
+  if (!window.THREE || location.hash === '#flat') return false;
+  let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
+  if (!renderer.getContext()) return false;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.05, 200);
+  if (THREE.RoomEnvironment) { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; }
+  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a2018, 0.6)); const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(3, 6, 5); scene.add(key);
+  const controls = new THREE.OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false; controls.minDistance = 2; controls.maxDistance = 60;
+  R3 = { renderer, scene, camera, controls, group: null, rotors: [], flows: [], clock: new THREE.Clock(), anchors: [] };
+  const resize = () => { const el = $('#stage'), w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); frame(); };
+  new ResizeObserver(resize).observe($('#stage')); resize();
+  let raf = 0; const loop = () => { raf = requestAnimationFrame(loop); tick(); }; loop();
+  return true;
+}
+function frame() {
+  if (!R3 || !R3.group) return;
+  const box = R3.box, len = box.len, rad = box.rad, phone = isPhone(), wide = innerWidth > 900;
+  // frame the engine in the free space between the panels
+  const frac = wide ? 0.4 : phone ? 0.68 : 0.6, tn = Math.tan(R3.camera.fov * Math.PI / 360);
+  const dW = len / frac / (2 * tn * R3.camera.aspect), dH = rad * 2 / (phone ? 0.62 : 0.5) / (2 * tn), dist = Math.max(dW, dH) * 0.92;
+  const dir = new THREE.Vector3(-0.42, 0.34, 1).normalize();
+  R3.camera.position.copy(dir.multiplyScalar(dist)); R3.controls.target.set(0, 0, 0);
+  const W = R3.renderer.domElement.clientWidth, H = R3.renderer.domElement.clientHeight;
+  if (wide) { const left = innerWidth > 1180 ? 342 : 308, right = innerWidth > 1180 ? 412 : 368; R3.camera.setViewOffset(W, H, -(left - right) / 2 * 0.9 - W * 0.045, 30, W, H); }
+  else if (!phone) R3.camera.setViewOffset(W, H, -150, 20, W, H); else R3.camera.setViewOffset(W, H, -W * 0.05, 14, W, H);
+  R3.controls.update();
+}
+const MET = (c, r = 0.35, m = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+const CUT = 0.62 * Math.PI, CUTC = -0.35;
+function lathe(pts, mat, open) { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[1], p[0])), 72, open ? CUTC + CUT / 2 : 0, open ? Math.PI * 2 - CUT : Math.PI * 2); const m = new THREE.Mesh(g, mat); m.rotation.z = -Math.PI / 2; return m; }
+function bladeRow(x, rHub, rTip, n, chord, twist, mat, thick = 0.012) {
+  const span = rTip - rHub, geo = new THREE.BoxGeometry(chord, span, thick); geo.translate(0, rHub + span / 2, 0);
+  // twist along span
+  const pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), t = (y - rHub) / span, a = twist * (t - 0.5); const xx = pos.getX(i), zz = pos.getZ(i); pos.setX(i, xx * Math.cos(a) - zz * Math.sin(a)); pos.setZ(i, xx * Math.sin(a) + zz * Math.cos(a)); }
+  geo.computeVertexNormals();
+  const im = new THREE.InstancedMesh(geo, mat, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  for (let i = 0; i < n; i++) { e.set(i / n * Math.PI * 2, 0, 0); q.setFromEuler(e); const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.55); q.multiply(tilt); m4.compose(new THREE.Vector3(x, 0, 0), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m4); }
+  const g = new THREE.Group(); g.add(im); return g;
+}
+function build3D() {
+  if (!R3) { drawFlat(); return; }
+  if (R3.group) { R3.scene.remove(R3.group); R3.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  const d = S.eng.designPoint, geo = d.geometry, a = S.spec.arch, grp = new THREE.Group(); R3.group = grp; R3.rotors = []; R3.anchors = []; R3.box = null; R3.prop = null; R3.flame = null; R3.burner = null; R3.gas = null; R3.plume = null; R3.byp = null; R3.flows = [];
+  const metal = MET(0x8c8f96, 0.38, 0.9), dark = MET(0x3a3d44, 0.5, 0.8), warm = MET(0x9a8a7a, 0.4, 0.85), blade = MET(0xc9ccd2, 0.25, 0.95), hotBlade = MET(0xb98a6a, 0.35, 0.85);
+  const shell = new THREE.MeshStandardMaterial({ color: 0x5b6069, roughness: 0.45, metalness: 0.7, side: THREE.DoubleSide });
+  const nac = new THREE.MeshStandardMaterial({ color: 0x737a84, roughness: 0.42, metalness: 0.5, side: THREE.DoubleSide });
+  if (a === 'ramjet') {
+    const r0 = Math.sqrt(S.spec.ramjet.captureArea_m2 / Math.PI), L = r0 * 12, sc = 6 / L;
+    grp.add(lathe([[0, r0 * 0.02], [r0 * 2.2, r0 * 0.55], [r0 * 3.2, r0 * 0.5], [r0 * 4.5, 0.01]].map(p => [p[0] * sc, p[1] * sc]), metal));
+    grp.add(lathe([[r0 * 1.9, r0 * 1.0], [r0 * 2.2, r0 * 1.03], [L * 0.8, r0 * 1.05], [L, r0 * 0.75 * 1.4]].map(p => [p[0] * sc, p[1] * sc]), shell, true));
+    const fl = new THREE.Mesh(new THREE.CylinderGeometry(r0 * 0.9 * sc, r0 * 0.9 * sc, r0 * 1.2 * sc, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xff6a20, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false })); fl.rotation.z = Math.PI / 2; fl.position.x = L * 0.55 * sc; grp.add(fl); R3.burner = fl;
+    R3.anchors = [['Inlet spike', new THREE.Vector3(r0 * 1.5 * sc, r0 * 0.8 * sc, 0), '2'], ['Burner', new THREE.Vector3(L * 0.55 * sc, r0 * 1.2 * sc, 0), '4'], ['Nozzle', new THREE.Vector3(L * 0.95 * sc, r0 * 1.2 * sc, 0), '9']];
+    addPlume(grp, L * sc, r0 * 0.75 * 1.4 * sc); grp.position.x = -3; R3.box = { len: 6, rad: r0 * 1.2 * sc };
+    R3.scene.add(grp); addParticles(grp, { x0: 0, x1: L * sc, rIn: 0.05 * sc, rOut: r0 * sc, core: true }); frame(); return;
+  }
+  const S0 = geo.stations, sx = id => (S0.find(s => s.id === id) || {}).x_m, sr = id => S0.find(s => s.id === id) || null;
+  const L = geo.length_m, fanR = geo.fanDiameter_m / 2;
+  const sc = 6 / Math.max(L * 1.25, fanR * 2.6);
+  const P = v => v * sc;
+  const st = geo.stages, rows = [];
+  const hasFan = a === 'turbofan' || a === 'mixedTurbofan';
+  const xs = { fan0: 0, lpc0: sx('24'), hpc0: sx('25b') ?? sx('25'), hpc1: sx('3'), b1: sx('4'), hpt1: sx('44'), lpt1: sx('5') };
+  if (!hasFan) xs.hpc0 = sx('25b');
+  const c25 = sr('25'), c3 = sr('3'), t4 = sr('4'), t44 = sr('44'), t5 = sr('5'), f2 = sr('2'), l24 = sr('24');
+  // spinner + fan
+  let x = 0; const lpGroup = [], hpGroup = [], ptGroup = [];
+  if (hasFan) {
+    const r = f2; const nb = a === 'mixedTurbofan' ? 26 : (S.spec.BPR > 9 ? 18 : 22);
+    for (let i = 0; i < st.fan; i++) { const xr = (xs.lpc0 || sx('25')) * (i + 0.5) / (st.fan + 0.4); const row = bladeRow(P(xr), P(r.rHub_m), P(r.rTip_m * (1 - i * 0.07)), nb, P((r.rTip_m - r.rHub_m) * 0.35), 0.9, blade, P(0.012 * fanR)); grp.add(row); lpGroup.push(row); }
+    grp.add(lathe([[-P(fanR * 0.45), 0.001], [-P(fanR * 0.2), P(r.rHub_m * 0.75)], [P(0.02), P(r.rHub_m)], [P(sx('25') || 0.4), P((c25 || r).rHub_m)]], metal));
+  }
+  if (a === 'turboprop') {
+    const D = S.spec.prop.diameter_m, nb = 6; const hub = new THREE.Mesh(new THREE.SphereGeometry(P(D * 0.07), 24, 16), metal); hub.scale.set(1.6, 1, 1); hub.position.x = -P(D * 0.25); grp.add(hub);
+    const pr = bladeRow(-P(D * 0.25), P(D * 0.06), P(D / 2), nb, P(D * 0.07), 1.0, MET(0x2b2e33, 0.5, 0.3), P(D * 0.012)); grp.add(pr); R3.prop = pr;
+    grp.add(lathe([[-P(D * 0.2), P(D * 0.05)], [0, P((c25.rTip_m) * 1.5)], [P(L * 0.9), P(c25.rTip_m * 1.5)], [P(L * 1.05), P(t5.rTip_m * 1.2)]], shell, true));
+    R3.box = { len: P(L) + P(D * 0.3), rad: P(D / 2) };
+  }
+  // booster
+  if (st.lpc) { const a0 = xs.lpc0, a1 = sx('25'); for (let i = 0; i < st.lpc; i++) { const t = (i + 0.5) / st.lpc, xr = a0 + (a1 - a0) * t, ri = l24.rHub_m + (c25.rHub_m - l24.rHub_m) * t, ro = l24.rTip_m + (c25.rTip_m - l24.rTip_m) * t; const row = bladeRow(P(xr), P(ri), P(ro), 40, P((ro - ri) * 0.5), 0.6, blade); grp.add(row); lpGroup.push(row); } }
+  // HPC
+  { const a0 = xs.hpc0, a1 = xs.hpc1; for (let i = 0; i < st.hpc; i++) { const t = (i + 0.5) / st.hpc, xr = a0 + (a1 - a0) * t, ri = c25.rHub_m + (c3.rHub_m - c25.rHub_m) * t, ro = c25.rTip_m + (c3.rTip_m - c25.rTip_m) * t; const row = bladeRow(P(xr), P(ri), P(ro), 48, P((ro - ri) * 0.6 + 0.01), 0.5, blade); grp.add(row); hpGroup.push(row); } }
+  // combustor (glowing torus)
+  const cx = (xs.hpc1 + xs.b1) / 2, cr = (c3.rHub_m + t4.rTip_m) / 2;
+  const flameMat = new THREE.MeshStandardMaterial({ color: 0x331100, emissive: 0xff5a10, emissiveIntensity: 1.2, roughness: 0.6, metalness: 0.2 });
+  const tor = new THREE.Mesh(new THREE.TorusGeometry(P(cr), P(Math.max(0.02, (t4.rTip_m - c3.rHub_m) * 0.45)), 16, 72), flameMat); tor.rotation.y = Math.PI / 2; tor.position.x = P(cx); grp.add(tor); R3.flame = flameMat;
+  // turbines
+  const tRows = (x0, x1, s0, s1, n, grpArr, cnt) => { for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, xr = x0 + (x1 - x0) * t, ri = s0.rHub_m + (s1.rHub_m - s0.rHub_m) * t, ro = s0.rTip_m + (s1.rTip_m - s0.rTip_m) * t; const row = bladeRow(P(xr), P(ri), P(ro), cnt, P((ro - ri) * 0.7 + 0.01), -0.6, hotBlade); grp.add(row); grpArr.push(row); } };
+  tRows(xs.b1, xs.hpt1, t4, t44, st.hpt || 1, hpGroup, 60);
+  if (st.lpt) tRows(xs.hpt1, xs.lpt1, t44, t5, st.lpt, lpGroup, 70);
+  if (st.pt) tRows(xs.hpt1, xs.lpt1, t44, t5, st.pt, ptGroup, 50);
+  // core casing (cut away) and inner hub
+  const corePts = [[xs.hpc0 || sx('25'), c25.rTip_m * 1.06], [xs.hpc1, c3.rTip_m * 1.15], [cx, (t4.rTip_m + 0.03 * fanR) * 1.25], [xs.b1, t4.rTip_m * 1.08], [xs.lpt1, t5.rTip_m * 1.06]];
+  grp.add(lathe(corePts.map(p => [P(p[0]), P(p[1])]), shell, true));
+  const hubPts = [[xs.hpc0 || sx('25'), c25.rHub_m * 0.98], [xs.hpc1, c3.rHub_m * 0.97], [xs.b1, t4.rHub_m * 0.97], [xs.lpt1, t5.rHub_m * 0.97]];
+  grp.add(lathe(hubPts.map(p => [P(p[0]), P(p[1])]), dark));
+  // hot gas tube (heat view)
+  const gas = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+  const gasGeo = new THREE.LatheGeometry([[xs.hpc0 || 0, c25.rTip_m], [xs.hpc1, c3.rTip_m], [xs.b1, t4.rTip_m], [xs.hpt1, t44.rTip_m], [xs.lpt1, t5.rTip_m]].map(p => new THREE.Vector2(P(p[1]) * 0.98, P(p[0]))), 48);
+  const gasMesh = new THREE.Mesh(gasGeo, gas); gasMesh.rotation.z = -Math.PI / 2; grp.add(gasMesh); R3.gas = gasMesh;
+  const cols = new Float32Array(gasGeo.attributes.position.count * 3); gasGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  R3.gasX = [xs.hpc0 || 0, xs.hpc1, xs.b1, xs.hpt1, xs.lpt1].map(P);
+  // nozzle / jet pipe
+  const xEnd = P(L);
+  const ab = S.spec.afterburner && S.spec.afterburner.present && ['turbojet', 'turbojet2', 'mixedTurbofan'].includes(a);
+  if (hasFan && a === 'turbofan') {
+    // nacelle and bypass duct
+    const nr = P(fanR * 1.07), nx1 = P((xs.hpc1 + xs.b1) / 2);
+    grp.add(lathe([[-P(fanR * 0.35), nr * 0.96], [0, nr * 1.03], [nx1 * 0.6, nr * 1.02], [nx1, P(c3.rTip_m * 1.15 + (fanR - c3.rTip_m) * 0.55)]], nac, true));
+    grp.add(lathe([[P(xs.lpt1), P(t5.rTip_m * 1.06)], [xEnd, P(t5.rTip_m * 0.8)]], shell, true));
+    grp.add(lathe([[P(xs.lpt1), P(t5.rHub_m)], [xEnd + P(t5.rTip_m * 0.9), 0.001]], dark));
+    R3.box = { len: xEnd + P(fanR * 0.6), rad: nr };
+    addPlume(grp, xEnd, P(t5.rTip_m * 0.8));
+  } else {
+    const r8 = Math.sqrt(S.eng.designPoint.components.nozzle.A8 / Math.PI);
+    const pipeEnd = xEnd + P(ab ? r8 * 4 : r8 * 1.2);
+    const outer = hasFan ? fanR * 1.06 : (a === 'turboprop' || a === 'turboshaft' ? t5.rTip_m * 1.25 : c25.rTip_m * 1.15);
+    if (a !== 'turboprop') grp.add(lathe([[hasFan ? -P(fanR * 0.2) : P((xs.hpc0 || 0) - 0.1 * outer), P(outer)], [P(xs.hpc1), P(outer * 0.98)], [P(xs.lpt1), P(Math.max(outer * 0.9, t5.rTip_m * 1.1))], [pipeEnd, P(r8 * 1.25)]], shell, true));
+    if (ab) { const ring = new THREE.Mesh(new THREE.TorusGeometry(P(t5.rTip_m * 0.75), P(0.01 + t5.rTip_m * 0.03), 8, 48), dark); ring.rotation.y = Math.PI / 2; ring.position.x = xEnd + P(r8 * 1.2); grp.add(ring); }
+    if (a === 'turboshaft') { const sh = new THREE.Mesh(new THREE.CylinderGeometry(P(c25.rHub_m * 0.4), P(c25.rHub_m * 0.4), P(L * 0.5), 16), metal); sh.rotation.z = Math.PI / 2; sh.position.x = -P(L * 0.2); grp.add(sh); ptGroup.push(sh); const ex = new THREE.Mesh(new THREE.CylinderGeometry(P(t5.rTip_m * 1.1), P(t5.rTip_m * 1.2), P(L * 0.25), 24, 1, true), shell); ex.rotation.z = Math.PI / 2; ex.position.x = xEnd + P(L * 0.1); grp.add(ex); }
+    if (!R3.box) R3.box = { len: pipeEnd + P(outer), rad: P(outer) };
+    addPlume(grp, pipeEnd, P(r8 * 1.25));
+  }
+  R3.rotors = [[lpGroup, 'LP'], [hpGroup, 'HP'], [ptGroup, 'PT']];
+  // labels anchored on the model
+  const lab = (t, xx, rr, stn) => R3.anchors.push([t, new THREE.Vector3(P(xx), P(rr), 0), stn]);
+  if (hasFan) lab('Fan', (xs.lpc0 || sx('25')) * 0.35, fanR * (a === 'turbofan' ? 1.12 : 1.1), '13');
+  if (a === 'turboprop') lab('Propeller', -S.spec.prop.diameter_m * 0.25, S.spec.prop.diameter_m * 0.48, '2');
+  lab('Compressor', (xs.hpc0 + xs.hpc1) / 2, c25.rTip_m * 1.2 + (hasFan && a === 'turbofan' ? 0.0 : 0), '3');
+  lab('Burner', cx, t4.rTip_m * 1.5, '4');
+  lab('Turbine', (xs.b1 + xs.lpt1) / 2, t5.rTip_m * 1.25, a === 'turboshaft' || a === 'turboprop' ? '45' : '5');
+  if (ab) lab('Afterburner', (L + (Math.sqrt(S.eng.designPoint.components.nozzle.A8 / Math.PI)) * 2), t5.rTip_m * 1.1, '7');
+  R3.scene.add(grp);
+  grp.position.x = -R3.box.len / 2 + (a === 'turboprop' ? P(S.spec.prop.diameter_m * 0.15) : 0);
+  // flow particles
+  addParticles(grp, { x0: -P(fanR * 0.3), x1: xEnd + P(fanR * 0.4), rIn: P((c25 || f2).rHub_m), rOut: P((c25 || f2).rTip_m), core: true, xs: R3.gasX });
+  if (a === 'turbofan') addParticles(grp, { x0: -P(fanR * 0.3), x1: P((xs.hpc1 + xs.b1) / 2) + P(fanR * 0.5), rIn: P(c3.rTip_m * 1.3), rOut: P(fanR * 0.95), core: false });
+  frame();
+}
+function addPlume(grp, x, r) {
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uCol: { value: new THREE.Color(1, 0.5, 0.2) }, uI: { value: 0.5 }, uT: { value: 0 }, uDiam: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform vec3 uCol; uniform float uI,uT,uDiam; varying vec2 vUv; void main(){ float a=(1.-vUv.y); float d=uDiam*smoothstep(.0,.2,a)*(.6+.4*sin(vUv.y*42.-uT*0.0)); float f=pow(a,1.6)*uI*(0.65+0.35*sin(vUv.y*80.-uT*30.)); gl_FragColor=vec4(uCol*(f+d*0.8), f+d*0.5);}' });
+  const len = r * 6, geo = new THREE.CylinderGeometry(r * 0.95, r * 0.3, len, 32, 24, true); geo.rotateZ(Math.PI / 2); geo.translate(x + len / 2, 0, 0);
+  const m = new THREE.Mesh(geo, mat); grp.add(m); R3.plume = mat;
+}
+function addBypassPlume(grp, x, r) {
+  const mat = new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const len = r * 3, geo = new THREE.CylinderGeometry(r, r * 0.7, len, 40, 1, true); geo.rotateZ(Math.PI / 2); geo.translate(x + len / 2, 0, 0); grp.add(new THREE.Mesh(geo, mat)); R3.byp = mat;
+}
+function addParticles(grp, o) {
+  const n = reduced ? 0 : (isPhone() ? 260 : 700); if (!n) return;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), seed = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { seed[i * 3] = Math.random(); seed[i * 3 + 1] = Math.random() * Math.PI * 2; seed[i * 3 + 2] = Math.random(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.035, vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  grp.add(pts); R3.flows.push({ pts, seed, o, n });
+}
+function update3D() {
+  if (!R3) { drawFlat(); return; }
+  const r = S.res; if (!r || !r.stations) return;
+  const st = r.stations, T = k => (st[k] ? st[k].Tt : 300);
+  if (R3.flame) { const T4 = T('4'); R3.flame.emissiveIntensity = Math.max(0.15, (T4 - 600) / 900); R3.flame.emissive.setRGB(...heat(T4)); }
+  if (R3.burner) { R3.burner.material.opacity = Math.min(0.8, Math.max(0.05, (T('4') - T('2')) / 1600)); R3.burner.material.color.setRGB(...heat(Math.min(T('4'), 1500))); }
+  if (R3.gas) { const keys = ['25', '3', '4', '44', '5'].map(T), g = R3.gas.geometry, p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { const y = p.getY(i); let k = 0; while (k < R3.gasX.length - 2 && y > R3.gasX[k + 1]) k++; const u = Math.max(0, Math.min(1, (y - R3.gasX[k]) / Math.max(1e-6, R3.gasX[k + 1] - R3.gasX[k]))); const cc = heat(keys[k] + (keys[k + 1] - keys[k]) * u); c.setXYZ(i, cc[0], cc[1], cc[2]); } c.needsUpdate = true; }
+  const nozT = st['9'] ? st['9'].Tt : T('5');
+  if (R3.plume) { const V = st['9'] ? st['9'].V : 300; R3.plume.uniforms.uCol.value.setRGB(...heat(nozT)); R3.plume.uniforms.uI.value = Math.min(1.6, Math.max(0.05, (nozT - 400) / 900)) * (r.converged ? 1 : 0.2); R3.plume.uniforms.uDiam.value = (r.components.nozzle && (r.components.nozzle.NPR > 3 || (st['9'] && st['9'].M > 1.2))) ? Math.min(1, (nozT - 800) / 900) : 0; }
+  if (R3.byp && st['18']) R3.byp.opacity = Math.min(0.22, 0.04 + (st['18'].V || 0) / 2500);
+}
+function tick() {
+  if (!R3) return;
+  const dt = Math.min(0.05, R3.clock.getDelta()), r = S.res, sp = r && r.spools ? r.spools : {};
+  let speeds = { LP: sp.LP ? sp.LP.NRel : 0, HP: sp.HP ? sp.HP.NRel : 0, PT: sp.PT ? sp.PT.NRel : 0 };
+  if (S.transient && S.playT != null && S.playT < S.transient.t[S.transient.t.length - 1]) { S.playT += dt; const q = S.transient.results.find(x => x.time >= S.playT) || S.transient.results[S.transient.results.length - 1]; if (q && q.spools) { speeds = { LP: q.spools.LP ? q.spools.LP.NRel : 0, HP: q.spools.HP.NRel, PT: 1 }; const ph = $('#playhead'); if (ph) { const svg = $('#trc'); const w = svg.viewBox.baseVal.width, t1 = S.transient.t[S.transient.t.length - 1]; const xx = 36 + S.playT / t1 * (w - 46); ph.setAttribute('x1', xx); ph.setAttribute('x2', xx); } } }
+  if (!reduced) {
+    for (const [arr, k] of R3.rotors) for (const g of arr) g.rotation.x += speeds[k] * dt * (k === 'LP' ? 9 : k === 'HP' ? 16 : 12);
+    if (R3.prop) R3.prop.rotation.x += (S.res && S.res.spools && S.res.spools.PT ? 7 : 0) * dt;
+    R3.plume && (R3.plume.uniforms.uT.value += dt);
+    for (const f of R3.flows) {
+      const p = f.pts.geometry.attributes.position, c = f.pts.geometry.attributes.color, o = f.o, st = r && r.stations ? r.stations : {};
+      const vIn = st['2'] && st['2'].V ? st['2'].V : 150, vOut = (o.core ? (st['9'] || {}).V : (st['18'] || {}).V) || 250, Tcols = o.core ? ['2', '3', '4', '5', '9'].map(k => st[k] ? st[k].Tt : 300) : null, bypT = st['13'] ? st['13'].Tt : 300;
+      for (let i = 0; i < f.n; i++) {
+        let u = f.seed[i * 3]; const spd = (0.15 + 0.9 * (vIn + (vOut - vIn) * u) / 600) * (0.2 + 0.8 * (speeds.LP || speeds.HP || 0.6));
+        u += dt * spd * 0.35; if (u > 1) u -= 1; f.seed[i * 3] = u;
+        const x = o.x0 + (o.x1 - o.x0) * u, th = f.seed[i * 3 + 1] + u * 2.5, rr = o.rIn + (o.rOut - o.rIn) * f.seed[i * 3 + 2] * (o.core ? (1 - 0.5 * Math.max(0, Math.min(1, (u - 0.2) * 2))) : 1);
+        p.setXYZ(i, x, Math.cos(th) * rr, Math.sin(th) * rr);
+        const T = o.core ? (Tcols[Math.min(4, Math.floor(u * 5))]) : bypT; const cc = heat(T); c.setXYZ(i, cc[0], cc[1], cc[2]);
+      }
+      p.needsUpdate = true; c.needsUpdate = true;
+    }
+  }
+  R3.controls.update(); R3.renderer.render(R3.scene, R3.camera); labels3D();
+}
+function labels3D() {
+  const box = $('#labels'); if (!R3 || !R3.group || !S.res || !S.res.stations) { box.innerHTML = ''; return; }
+  const st = S.res.stations, W = R3.renderer.domElement.clientWidth, H = R3.renderer.domElement.clientHeight;
+  if (box.children.length !== R3.anchors.length) box.innerHTML = R3.anchors.map(() => '<div class="lab"></div>').join('');
+  const rects = ['#design', '#results', '#fly', '#coach.show', '#sheet.show', 'header .tools'].map(q => document.querySelector(q)).filter(e => e && e.offsetParent !== null && getComputedStyle(e).position === 'fixed').map(e => e.getBoundingClientRect());
+  const sr = $('#stage').getBoundingClientRect();
+  const items = R3.anchors.map(([t, v, k], i) => { const p = v.clone(); R3.group.localToWorld(p); p.project(R3.camera); return { i, t, k, x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H - 18, ok: p.z < 1 }; }).sort((a, b) => a.y - b.y);
+  const placed = [];
+  for (const it of items) {
+    const el = box.children[it.i], T = st[it.k] ? st[it.k].Tt : null;
+    const txt = `<b>${it.t}</b>${T ? `<span>${nf(T - 273.15)} °C</span>` : ''}`; if (el.innerHTML !== txt) el.innerHTML = txt;
+    const w = el.offsetWidth || 120, hgt = el.offsetHeight || 26;
+    for (const q of placed) if (Math.abs(q.x - it.x) < (w + q.w) / 2 + 6 && Math.abs(q.y - it.y) < hgt + 4) it.y = q.y - hgt - 6;
+    if (it.ok && it.x > -w && it.x < W + w) it.x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, it.x));
+    const ax = sr.left + it.x, ay = sr.top + it.y;
+    const hidden = !it.ok || it.x < 0 || it.x > W || it.y - hgt < 56 || it.y > H || rects.some(r => ax + w / 2 > r.left && ax - w / 2 < r.right && ay > r.top && ay - hgt < r.bottom);
+    placed.push({ x: it.x, y: it.y, w });
+    el.style.opacity = hidden ? 0 : 1; el.style.left = it.x + 'px'; el.style.top = it.y + 'px';
+  }
+}
+/* flat fallback: side section coloured by temperature */
+function drawFlat() {
+  const svg = $('#flat'); svg.style.display = 'block'; if (!S.eng || !S.res || !S.res.stations) return;
+  const w = svg.clientWidth || innerWidth, h = svg.clientHeight || innerHeight; svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const st = S.res.stations, g = S.eng.designPoint.geometry, a = S.spec.arch;
+  if (!g || !g.stations || g.stations.length < 2) { svg.innerHTML = `<text x="${w / 2}" y="${h * 0.4}" text-anchor="middle" fill="var(--ink2)" font-size="16">Ramjet: inlet, burner, nozzle</text>`; return; }
+  const L = g.length_m, R = g.fanDiameter_m / 2, sc = Math.min(w * (innerWidth > 900 ? 0.36 : 0.6) / L, h * (isPhone() ? 0.16 : 0.18) / R), cx = w * (isPhone() ? 0.5 : 0.48) - L * sc / 2, cy = isPhone() ? h * 0.25 : h * 0.42;
+  const X = v => cx + v * sc, Yp = v => cy - v * sc, Yn = v => cy + v * sc;
+  let s = '';
+  const seq = g.stations; const tk = { '2': '2', '24': '24', '25': '25', '25b': '25', '3': '3', '4': '4', '44': '44', '5': '5' };
+  for (let i = 0; i < seq.length - 1; i++) { const p = seq[i], q = seq[i + 1], T = st[tk[p.id]] ? st[tk[p.id]].Tt : 300, c = heatCss(T); s += `<path d="M${X(p.x_m)},${Yp(p.rTip_m)} L${X(q.x_m)},${Yp(q.rTip_m)} L${X(q.x_m)},${Yp(q.rHub_m)} L${X(p.x_m)},${Yp(p.rHub_m)}Z M${X(p.x_m)},${Yn(p.rTip_m)} L${X(q.x_m)},${Yn(q.rTip_m)} L${X(q.x_m)},${Yn(q.rHub_m)} L${X(p.x_m)},${Yn(p.rHub_m)}Z" fill="${c}" opacity=".85"/>`; }
+  if (a === 'turbofan') s += `<path d="M${X(-0.1 * R)},${Yp(R * 1.08)} L${X(L * 0.6)},${Yp(R * 0.8)} M${X(-0.1 * R)},${Yn(R * 1.08)} L${X(L * 0.6)},${Yn(R * 0.8)}" stroke="var(--ink2)" stroke-width="3" fill="none"/>`;
+  s += `<line x1="${X(-0.2 * L)}" x2="${X(L * 1.2)}" y1="${cy}" y2="${cy}" stroke="var(--line2)" stroke-dasharray="6 6"/>`;
+  svg.innerHTML = s;
+}
+
+/* ---------------------------------------------------------------- intro */
+function intro() {
+  const seen = store.get('seen', false);
+  $('#introPick').innerHTML = KINDS.filter(k => ['airliner', 'combat', 'turboprop', 'turboshaft', 'ramjet', 'geared'].includes(k.id)).map(k => `<button data-k="${k.id}"><b>${esc(k.label)}</b><span>${esc(k.blurb)}</span></button>`).join('');
+  const go = id => { $('#intro').remove(); store.set('seen', true); if (id && id !== S.kind.id) loadKind(id); coachFor(); };
+  $$('#introPick button').forEach(b => b.onclick = () => go(b.dataset.k));
+  $('#introGo').onclick = () => go('airliner');
+  if (seen || location.hash === '#nointro') { $('#intro').remove(); }
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#intro')) go(null); else closeSheet(); } });
+}
+
+/* ---------------------------------------------------------------- boot */
+window.__coreLoad.then(() => {
+  Sim = window.EngineSim;
+  S.done = store.get('done', {});
+  const savedPins = store.get('pins', []); S.pins = Array.isArray(savedPins) ? savedPins.filter(p => p && p.spec) : [];
+  const hashKind = KINDS.find(k => '#' + k.id === location.hash);
+  const ok3d = init3D(); if (!ok3d) { $('#gl').style.display = 'none'; }
+  loadKind(hashKind ? hashKind.id : store.get('kind', 'airliner'));
+  intro(); if (!$('#intro')) coachFor();
+  if (isPhone()) phoneTab('fly');
+  addEventListener('resize', () => { if (R3) frame(); else drawFlat(); if (isPhone()) phoneTab(S.pt); else { $('#fly').classList.remove('hide'); $('#results').classList.remove('hide'); } renderTab(); });
+  window.__lab = { R3: () => R3, S, solve: doSolve, loadKind, openSheet, closeSheet, runTransient, phoneTab, coach };
+}).catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="panel" style="position:fixed;left:16px;right:16px;top:80px;padding:16px;z-index:50">The simulator core could not load (${esc(e.message)}). Open this page from the repository's simulator/lab folder.</div>`); });
+}
+</script>
+</body>
+</html>

@@ -13,6 +13,12 @@
      node tools/build.mjs            build every page in tools/pages.json
      node tools/build.mjs --check    fail if any built page is out of date with its sources
      node tools/build.mjs <src> <out>  build one page
+
+   JS bundles: a pages.json entry { "bundle": ["kit/physics/gas.js", "simulator/core/src/engine-sim.js"], "out": "..." }
+   concatenates the files into one self-contained script. Every part but the last runs in a function
+   scope where module, exports, define and require are undefined, so a UMD part takes its browser branch
+   and sets its global (globalThis.JetGas) in Node and in the browser alike. The last part is left as
+   written, so the bundle still exports through module.exports in Node and runs its own self-test.
 */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
@@ -50,14 +56,25 @@ export function build(srcPath) {
   return { html, used };
 }
 
+export function bundle(parts) {
+  const files = parts.map(p => resolve(ROOT, p)), used = files.map(rel);
+  const body = files.map((f, i) => {
+    const code = read(f, f).replace(/\s+$/, '');
+    return i < files.length - 1
+      ? `/* ---- ${rel(f)} (bundled: runs with module/exports/define/require hidden, so it sets its global) ---- */\n;(function (module, exports, define, require) {\n${code}\n}).call(globalThis);`
+      : `/* ---- ${rel(f)} ---- */\n${code}`;
+  }).join('\n\n');
+  return { html: `/* built by tools/build.mjs from ${used.join(' + ')}. Edit the sources, not this file. */\n${body}\n`, used };
+}
+
 function main(argv) {
   const check = argv.includes('--check');
   const args = argv.filter(a => !a.startsWith('--'));
   const pages = args.length === 2 ? [{ src: args[0], out: args[1] }]
-    : JSON.parse(readFileSync(resolve(ROOT, 'tools/pages.json'), 'utf8')).pages.map(p => ({ src: resolve(ROOT, p.src), out: resolve(ROOT, p.out) }));
+    : JSON.parse(readFileSync(resolve(ROOT, 'tools/pages.json'), 'utf8')).pages.map(p => p.bundle ? { bundle: p.bundle, out: resolve(ROOT, p.out) } : { src: resolve(ROOT, p.src), out: resolve(ROOT, p.out) });
   let stale = 0;
   for (const p of pages) {
-    const { html, used } = build(p.src);
+    const { html, used } = p.bundle ? bundle(p.bundle) : build(p.src);
     const cur = existsSync(p.out) ? readFileSync(p.out, 'utf8') : null;
     if (check) {
       if (cur !== html) { stale++; console.log(`STALE  ${rel(resolve(p.out))}  (rebuild: node tools/build.mjs)`); }

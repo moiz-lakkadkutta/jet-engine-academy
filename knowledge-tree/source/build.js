@@ -1,0 +1,18 @@
+const fs=require('fs');const path=require('path');
+const SRC=path.join(__dirname,'src'), TJ=path.join(__dirname,'node_modules/three')+'/';
+const ADD=['build/three.min.js','examples/js/controls/OrbitControls.js','examples/js/environments/RoomEnvironment.js','examples/js/shaders/CopyShader.js','examples/js/shaders/LuminosityHighPassShader.js','examples/js/postprocessing/EffectComposer.js','examples/js/postprocessing/RenderPass.js','examples/js/postprocessing/ShaderPass.js','examples/js/postprocessing/UnrealBloomPass.js'];
+ADD.forEach(a=>{if(!fs.existsSync(TJ+a))throw new Error('missing '+a)});
+const files=fs.readdirSync(SRC).filter(f=>/^\d\d-.*\.js$/.test(f)).sort();
+const app=files.map(f=>fs.readFileSync(path.join(SRC,f),'utf8')).join('\n');
+if(app.includes('</script'))throw new Error('script close in app');
+const page=fs.readFileSync(SRC+'/page.html','utf8');
+const appBlock='{\n'+app+'\n}';
+fs.writeFileSync(path.join(__dirname,'dist')+'/app.js',appBlock);
+const cdn=ADD.map(a=>`<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/${a}" onerror="window.__jetCdnFail=1"></script>`).join('\n');
+const prod=page.replace('<!--SCRIPTS-->',cdn).replace('/*APP*/',()=>appBlock);
+fs.writeFileSync(path.join(__dirname,'dist')+'/index.html',prod);
+const inl=ADD.map(a=>'<script>\n'+fs.readFileSync(TJ+a,'utf8').replace(/<\/script/g,'<\\/script')+'\n</script>').join('\n');
+const opts=process.argv[2]||'';
+const test=page.replace('<!--SCRIPTS-->',()=>`<script>window.__JET_PROOF=true;${opts}</script>\n`+inl).replace('/*APP*/',()=>appBlock);
+fs.writeFileSync(path.join(__dirname,'dist')+'/test.html',test);
+console.log('prod',prod.length,'test',test.length);

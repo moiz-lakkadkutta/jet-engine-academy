@@ -11,6 +11,8 @@
             (from NIST/JANAF data). kJ/kg/K.
      [N1135] NACA Report 1135, "Equations, tables and charts for compressible flow"
             (Ames Research Staff, 1953), gamma = 1.4.
+     [JANAF] NIST-JANAF Thermochemical Tables, 4th ed. (Chase 1998): cp of N2, O2 and Ar,
+            combined as frozen dry air (78.08 / 20.95 / 0.93 mol%, 28.965 g/mol).
      [W&F]  Walsh & Fletcher, Gas Turbine Performance, 2nd ed., chapter 3 (the cp
             polynomials themselves; used here only for a combustion-products spot check).
    ============================================================================ */
@@ -90,6 +92,10 @@
     add('limit', 'real critical PR vs ideal, 300 K air', 1e5 / s.ps, I.critPR(G.gamma(260)), 2e-3);
 
     /* --- combustion products spot check */
+    /* --- above the polynomial fit: frozen air from JANAF species (N2 37.405 / 37.777, O2 39.087 / 40.050, Ar 20.786 J/mol/K at 2,500 / 3,000 K) */
+    add('JANAF', 'cp air 2,500 K (frozen)', G.cp(2500) / 1000, 1.2977, 0.02);
+    add('JANAF', 'cp air 3,000 K (frozen)', G.cp(3000) / 1000, 1.3147, 0.02);
+    add('JANAF', 'h(3,000) − h(2,000) air (MJ/kg), cp stays positive', (G.thermo.h(3000) - G.thermo.h(2000)) / 1e6, 1.290, 0.03);
     add('W&F', 'cp kerosene products f 0.02 at 1,000 K (kJ/kg/K)', G.cp(1000, 0.02) / 1000, 1.18, 0.02);
 
     /* --- FlowStation consistency */

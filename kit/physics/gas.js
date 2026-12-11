@@ -32,7 +32,7 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
 
   /* ================================================================ constants */
   const R = 287.05;            // J/kg/K. Changes by < 0.1% with fuel-air ratio; held constant.
@@ -53,18 +53,31 @@
   const pH = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * z + c[i] / (i + 1); return s * z; };   // integral of cp dz
   const pS = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 1; i--) s = s * z + c[i] / i; return s * z + c[0] * Math.log(z); }; // integral of cp/z dz
   const fr = f => f / (1 + f);
-  const clampT = T => Math.min(Math.max(T, 150), 3200);
-  const cp = (T, f = 0) => { T = clampT(T); return 1000 * (pv(CA, T / 1000) + fr(f) * pv(CB, T / 1000)); };   // J/kg/K
-  const hA = T => 1e6 * pH(CA, T / 1000), hB = T => 1e6 * pH(CB, T / 1000);
+  /* Above T_HI = 2,000 K the polynomials leave their fitted range and turn over (cp of air
+     goes negative near 2,800 K), so each species' cp continues as a straight line along its
+     slope at 2,000 K, with h and phi integrated exactly. This tracks frozen-composition
+     JANAF air within about 1.5% to 3,000 K (no dissociation). Added in 1.2.0; nothing at or
+     below 2,000 K changes. */
+  const T_HI = 2000, T_MAX = 4000, zH = T_HI / 1000;
+  const dpv = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 1; i--) s = s * z + i * c[i]; return s; };   // d(cp)/dz
+  const ext = c => ({ c0: 1000 * pv(c, zH), s: dpv(c, zH), h0: 1e6 * pH(c, zH), p0: 1000 * pS(c, zH) });            // s in J/kg/K per K
+  const XA = ext(CA), XB = ext(CB);
+  const clampT = T => Math.min(Math.max(T, 150), T_MAX);
+  const cpS = (c, X, T) => T <= T_HI ? 1000 * pv(c, T / 1000) : X.c0 + X.s * (T - T_HI);
+  const hS = (c, X, T) => { if (T <= T_HI) return 1e6 * pH(c, T / 1000); const d = T - T_HI; return X.h0 + X.c0 * d + X.s * d * d / 2; };
+  const phiS = (c, X, T) => T <= T_HI ? 1000 * pS(c, T / 1000) : X.p0 + (X.c0 - X.s * T_HI) * Math.log(T / T_HI) + X.s * (T - T_HI);
+  const cp = (T, f = 0) => { T = clampT(T); return cpS(CA, XA, T) + fr(f) * cpS(CB, XB, T); };   // J/kg/K
+  const hA = T => hS(CA, XA, T), hB = T => hS(CB, XB, T);
+  const phiA = T => phiS(CA, XA, T), phiB = T => phiS(CB, XB, T);
   const h = (T, f = 0) => hA(T) + fr(f) * hB(T);                                   // J/kg (zero at 0 K; only differences matter)
-  const phi = (T, f = 0) => 1000 * (pS(CA, T / 1000) + fr(f) * pS(CB, T / 1000));  // J/kg/K, entropy function: ds = dphi - R dlnP
+  const phi = (T, f = 0) => phiA(T) + fr(f) * phiB(T);                             // J/kg/K, entropy function: ds = dphi - R dlnP
   const gamma = (T, f = 0) => { const c = cp(T, f); return c / (c - R); };
   /* invert h(T) and phi(T) by Newton (cp > 0 so both are monotonic). 4 to 5 iterations. */
   function TofH(hh, f = 0, T = 800) { for (let i = 0; i < 40; i++) { const d = (h(T, f) - hh) / cp(T, f); T -= d; if (T < 60) T = 60; if (Math.abs(d) < 1e-8) break; } return T; }
   function TofPhi(p, f = 0, T = 800) { for (let i = 0; i < 40; i++) { const d = (phi(T, f) - p) * T / cp(T, f); T -= d; if (T < 60) T = 60; if (Math.abs(d) < 1e-8) break; } return T; }
   const S_REF = phi(T_STD, 0);
   const entropy = (T, P, f = 0) => phi(T, f) - S_REF - R * Math.log(P / P_STD);   // J/kg/K, zero at ISA sea level
-  const thermo = Object.freeze({ R, LHV, T_REF, cp, h, phi, gamma, TofH, TofPhi, entropy, hA, hB, CA, CB, pv, pH, pS });
+  const thermo = Object.freeze({ R, LHV, T_REF, T_HI, cp, h, phi, gamma, TofH, TofPhi, entropy, hA, hB, phiA, phiB, CA, CB, pv, pH, pS });
 
   /* ================================================================ atmosphere: U.S. Standard 1976 / ICAO to 71 km
      Geopotential layers: [base altitude m, base T K, lapse K/m, base P Pa]. Base pressures are the
@@ -166,20 +179,20 @@
   /* adiabatic expansion that extracts specific work dh (J per kg of gas) */
   function expandDh(T1, P1, dh, eff, effType = 'poly', f = 0) {
     const T2 = TofH(h(T1, f) - dh, f, T1 - dh / 1200);
-    if (effType === 'poly') { const P2 = P1 * Math.exp((phi(T2, f) - phi(T1, f)) / (eff * R)); return { T: T2, P: P2, pr: P1 / P2, dh }; }
+    if (effType === 'poly') { const P2 = P1 * Math.exp((phi(T2, f) - phi(T1, f)) / (eff * R)); return { T: T2, P: P2, pr: P1 / P2, PR: P1 / P2, dh }; }
     const T2s = TofH(h(T1, f) - dh / eff, f, T2);
     const P2 = P1 * Math.exp((phi(T2s, f) - phi(T1, f)) / R);
-    return { T: T2, P: P2, pr: P1 / P2, dh };
+    return { T: T2, P: P2, pr: P1 / P2, PR: P1 / P2, dh };
   }
   /* adiabatic expansion through pressure ratio PR (P1/P2 > 1) */
   function expandPR(T1, P1, PR, eff, effType = 'poly', f = 0) {
     if (effType === 'poly') {
       const T2 = TofPhi(phi(T1, f) - eff * R * Math.log(PR), f, T1 * Math.pow(PR, -0.25));
-      return { T: T2, P: P1 / PR, pr: PR, dh: h(T1, f) - h(T2, f) };
+      return { T: T2, P: P1 / PR, pr: PR, PR, dh: h(T1, f) - h(T2, f) };
     }
     const T2s = TofPhi(phi(T1, f) - R * Math.log(PR), f, T1 * Math.pow(PR, -0.25));
     const dh = eff * (h(T1, f) - h(T2s, f));
-    return { T: TofH(h(T1, f) - dh, f, T2s), P: P1 / PR, pr: PR, dh };
+    return { T: TofH(h(T1, f) - dh, f, T2s), P: P1 / PR, pr: PR, PR, dh };
   }
   /* burner energy balance: fuel-air ratio that takes gas at (Tin, fin) to Tout, and the inverse */
   function farForT(Tin, fin, Tout, eta = 1, lhv = LHV) {
