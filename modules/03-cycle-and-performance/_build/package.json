@@ -1,0 +1,4 @@
+{
+  "private": true,
+  "dependencies": { "terser": "^5", "three": "0.147.0" }
+}
