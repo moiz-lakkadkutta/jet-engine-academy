@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foundations · Jet Engine Academy</title>
+<meta name="claude:search" content="Thirteen questions a jet engine asks, and the thirteen tools of maths, physics and computing that answer them: units, calculus, forces, vectors, ODEs, vibration, statistics, Python, drawing and CAD, numerical methods, optimisation, tensors and PDEs. Every idea starts with an everyday hook, lets you predict and play on a live 3D turbofan, then builds the maths from a 14-year-old's level to PhD research, with quizzes, notebooks and a fan-blade design review to finish.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+{{CSS}}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js" onerror="window.__jetCdnFail=1"></script>
+</head>
+<body>
+<div id="app" class="booting">
+  <div id="stage">
+    <div id="s2d"></div>
+    <div class="scrim scrim-top"></div><div class="scrim scrim-side"></div><div class="scrim scrim-bot"></div>
+    <div id="labels" aria-hidden="true"></div>
+    <svg id="leader" aria-hidden="true"></svg>
+    <div id="leaderT" aria-hidden="true"></div>
+    <div id="stagenote"></div>
+  </div>
+  <header id="top" class="chrome">
+    <a id="wm" class="wordmark" href="../../knowledge-tree/index.html" aria-label="Back to the knowledge tree" data-tip="Back to the knowledge tree"><svg class="ico mk" viewBox="0 0 24 24" data-i="mark"></svg><span class="wm-long">Jet Engine Academy</span><span class="wm-short">Foundations</span></a>
+    <span class="tdiv"></span>
+    <button id="modBtn" type="button">Foundations</button>
+    <nav id="rail" aria-label="Your toolbox"><ol></ol></nav>
+    <div class="top-r">
+      <button id="searchBtn" class="ib" type="button" aria-label="Search" data-tip="Search (/)"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg></button>
+      <button id="viewBtn" class="ib" type="button" aria-label="View" aria-expanded="false" data-tip="View: theme, motion, 3D"><svg class="ico" viewBox="0 0 24 24" data-i="eye"></svg></button>
+      <button id="toolsBtn" class="pill" type="button" aria-haspopup="dialog"><svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.69" stroke-dashoffset="59.69"/></svg><span>Tools</span><span class="cnt" id="cnt">0/13</span><i class="rosette"></i></button>
+    </div>
+  </header>
+  <section id="panel" class="chrome float" aria-label="Lesson">
+    <div id="grab" aria-hidden="true"><i></i></div>
+    <div class="ph" id="ph"></div>
+    <div class="chips" id="chips" hidden><ol role="tablist" aria-label="Beats"></ol></div>
+    <div id="pbody" tabindex="-1"></div>
+    <div class="pf" id="pf"></div>
+    <div class="nudge" id="nudge" role="status"><p id="nudgeT"></p><button class="btn-p" type="button" id="nudgeGo">Go<svg class="ico" viewBox="0 0 24 24" data-i="chev"></svg></button></div>
+  </section>
+  <div id="dock" class="chrome"></div>
+  <aside id="sheet" role="dialog" aria-modal="true" aria-label="Your toolbox">
+    <div class="shh"><span>All 13 tools</span><span class="sp"></span><button class="sib" type="button" id="shClose" aria-label="Close" data-tip="Close (Esc)"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div>
+    <div class="shb" id="shb"></div>
+  </aside>
+  <div id="view" role="dialog" aria-label="View settings"></div>
+  <div id="depthPop" role="dialog" aria-label="Lesson menu"></div>
+  <div id="fv" role="dialog" aria-modal="true" aria-labelledby="fvT"><div class="dim"></div><div class="fvp desk"><div class="fvh"><span id="fvT"></span><span class="sp"></span><button class="sib" type="button" id="fvX" aria-label="Close" data-tip="Close (Esc)"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div><div id="fvb"></div></div></div>
+  <div id="srch" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="dim"></div>
+    <div class="panel"><div class="inr"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg><input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="qres" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search tools, ideas, everyday things…"><button class="sib" type="button" id="qClose" aria-label="Close search"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div>
+    <div id="qres" role="listbox" aria-label="Results"></div></div>
+  </div>
+  <div id="symPop" role="tooltip"></div>
+  <div id="glPop" role="tooltip"></div>
+  <div id="tip" role="tooltip"></div>
+  <div id="live" aria-live="polite"></div>
+  <div id="dbg"></div>
+</div>
+<script>
+{
+{{JS}}
+}
+</script>
+</body>
+</html>
