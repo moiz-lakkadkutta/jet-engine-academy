@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jet engine knowledge tree</title>
-<meta name="claude:search" content="A friendly, guided course map for understanding jet engines from first principles to PhD research. It opens with a step-by-step tour of the air through an engine cutaway with live temperature and pressure, then a next-up suggestion and a six-leg route through thirteen modules. Each module has a readable concept map and a step-by-step list where every concept has an everyday analogy, a hands-on exercise and prerequisites, with progress you can tick off. A curriculum, syllabus and learning path.">
+<meta name="claude:search" content="An immersive 3D jet engine you can fly through, plus a guided course map for understanding jet engines from first principles to PhD research. A cut-open turbofan with spinning blades, glowing combustor and flowing air opens the page; a seven-stop tour flies the camera through it with live temperature and pressure, a throttle and an explode view. A course overlay holds a six-leg route through thirteen modules, concept maps and step-by-step concept cards with everyday analogies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -199,36 +199,108 @@ ul.add{margin:10px 0 0;padding-left:20px}ul.add li{margin:6px 0}
 body.inmod .hdr .lede{display:none}body.inmod .hrow{align-items:center}a.chip{text-decoration:none}body.inmod .hdr h1{font-size:clamp(26px,3vw,32px)}
 @media(max-width:900px){.hrow,.mhero,.two{grid-template-columns:minmax(0,1fr)}.leg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.drawer{top:auto;bottom:0;height:auto;max-height:90vh;width:100%;border-radius:20px 20px 0 0;transform:translateY(105%)}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.leg{padding-left:34px}.ncard{min-height:0}}
+/* ---------- immersive stage and HUD (night palette, fixed) ---------- */
+html,body{height:100%}
+body{overflow:hidden;background:#070a0f}
+#stage,.hud{--ink:#eef0f3;--mut:#a9b1bc;--card:#151b23;--rule:#2c3542;--bg:#0b0f15;--soft:#111821;--panel:#0f151d;--air:#6aa3ff;color-scheme:dark;color:var(--ink)}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 45% 42%,#1a2533 0,#0b1017 55%,#06080c 100%);overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#flat{display:none;position:absolute;inset:96px 16px 16px;align-items:center;justify-content:center}
+#flat .eng{width:min(1100px,100%);margin:0}
+body.noGL #flat{display:flex;inset:92px 16px 0;align-items:flex-start}body.noGL #flat .eng{width:min(1000px,100%,calc((100vh - 480px)*2.3))}#flat .parts{display:none!important}body.noGL #gl,body.noGL #pins{display:none}
+.load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;color:#a9b1bc;letter-spacing:.01em}
+.hud{position:fixed;z-index:12;background:rgba(12,16,23,.74);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.09);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.45)}
+.top{top:12px;left:12px;right:12px;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:10px 10px 10px 18px;z-index:31}
+.brand{display:grid;gap:1px}
+.brand b{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.brand span{font-size:13px;color:var(--mut)}
+.hr{display:flex;gap:12px;align-items:center}
+.hr .srch{width:290px}
+.hr .srch input{height:44px;background:var(--card);border-color:var(--rule)}
+.hr .prog{width:170px;font-size:13px}
+.cta{background:var(--acc);color:#fff!important;text-decoration:none;font-weight:600;border-radius:12px;padding:0 18px;height:44px;display:inline-flex;align-items:center;white-space:nowrap;border:0;cursor:pointer}
+.cta:hover{filter:brightness(1.08)}
+body.cOpen .cta{background:#eef0f3;color:#0b0f15!important}
+.tourc{left:16px;bottom:16px;width:min(470px,calc(100% - 32px));max-height:calc(100% - 120px);overflow:auto;padding:18px 20px;display:block!important;margin:0!important;border-color:rgba(255,255,255,.09)}
+.tourc .st{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tourc .st button{all:unset;cursor:pointer;color:var(--mut);font-size:13px;padding:6px 8px;border-radius:8px}
+.tourc .st button:focus-visible{outline:2px solid var(--acc)}
+.tourc.min .body{display:none}
+.tourc h3{font-size:24px}
+.tourc .intro{font-size:16px;color:var(--ink)}
+.tourc .hint{font-size:13px;color:var(--mut);margin-top:10px}
+.ctl{right:16px;bottom:16px;width:300px;padding:16px;display:grid;gap:12px}
+.ctl .rowb{display:flex;gap:8px;flex-wrap:wrap}
+.ctl .rowb button{flex:1;height:40px;border-radius:10px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;font-size:14px;font-weight:500}
+.ctl .rowb button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.thr label{display:flex;justify-content:space-between;font-size:14px}
+.thr b{color:var(--acc)}
+.thr input{width:100%;accent-color:var(--acc);height:32px}
+.ctl small{color:var(--mut);font-size:12px;line-height:1.4}
+#pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;border:0;background:rgba(12,16,23,.78);color:#eef0f3;font-size:13px;font-weight:600;padding:6px 11px 6px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;border:1px solid rgba(255,255,255,.14);transition:background .2s,opacity .2s;will-change:transform}
+.pin i{width:10px;height:10px;border-radius:50%;background:#6aa3ff;box-shadow:0 0 0 3px rgba(106,163,255,.25)}
+.pin.on{background:var(--acc);border-color:var(--acc)}
+.pin.on i{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.pin:hover{background:rgba(30,38,50,.95)}
+.pin.on:hover{background:var(--acc)}
+.course{position:fixed;inset:0;z-index:25;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain;transform:translateY(103%);visibility:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s;padding-top:84px}
+.course.open{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+body.cOpen .tourc,body.cOpen .ctl{display:none!important}
+.drawer{z-index:40}.scrim{z-index:39}.toast{z-index:45}
+@media(max-width:1000px){.hr .prog{display:none}.brand span{display:none}}
+@media(max-width:760px){
+ .top{top:8px;left:8px;right:8px;padding:8px 8px 8px 14px;border-radius:14px}
+ .brand b{font-size:16px}
+ .hr .srch{display:none}
+ .course .srch{display:block;margin-top:6px}
+ .tourc{left:8px;right:8px;bottom:8px;width:auto;max-height:50vh;padding:14px 16px;border-radius:16px}
+ .tourc h3{font-size:20px}
+ .ctl{top:68px;bottom:auto;left:8px;right:8px;width:auto;padding:10px 12px;gap:6px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:14px}
+ .thr label{display:none}.ctl .rowb button{height:36px;font-size:13px}
+ .brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cta{padding:0 12px;font-size:14px}
+ body.noGL #flat{inset:220px 8px 0}body.noGL #flat .eng{width:100%}
+ .ctl .meter{display:contents}
+ .ctl .meter>small,.ctl>small{display:none}
+ .ctl .meter .tr{height:6px}
+ .ctl .meter div{font-size:12px}
+ .ctl .thr,.ctl .rowb{grid-column:1/-1}
+ .ctl .thr input{height:24px}
+ .pin span{display:none}.pin.on span{display:inline}.pin{padding:6px}.pin.on{padding:6px 11px 6px 8px}
+ #flat{inset:150px 8px 52vh}
+ .course{padding-top:66px}
+}
+@media(prefers-reduced-motion:reduce){.course{transition:none}}
 </style>
 </head>
 <body>
-<header class="band hdr"><div class="wrap">
-  <div class="hrow">
-    <div>
-      <h1>Jet engine knowledge tree</h1>
-      <p class="lede">Everything you need to understand a jet engine, from your very first idea to PhD research, as a guided route. Start with the engine below, follow the suggestions, and tick concepts off as you go.</p>
-    </div>
-    <div class="ctrl">
-      <div class="srch"><input id="q" type="search" placeholder="Search, e.g. surge, film cooling, thrust" aria-label="Search concepts" autocomplete="off"><div class="sres" id="sres" role="listbox"></div></div>
-      <div class="seg" id="prof" role="group" aria-label="Where are you starting from"><span>Where are you starting from?</span></div>
-      <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptxt">0 of 171 learned</span></div>
-    </div>
+<div id="stage" aria-label="Interactive 3D turbofan engine. Drag to look around, scroll or pinch to zoom.">
+  <canvas id="gl"></canvas>
+  <div id="flat"><div class="eng"><svg id="cut" viewBox="0 0 1000 410" role="img" aria-label="Cutaway of a turbofan engine. Tap a part to jump to it in the tour."></svg><div class="parts" id="parts" hidden></div></div></div>
+  <div id="pins"></div>
+  <div class="load" id="load">Building the engine…</div>
+</div>
+
+<header class="hud top" id="hud">
+  <div class="brand"><b>Jet engine knowledge tree</b><span>Fly through a working turbofan, then follow the route from first ideas to PhD.</span></div>
+  <div class="hr">
+    <div class="srch" id="srch"><input id="q" type="search" placeholder="Search, e.g. surge, film cooling" aria-label="Search concepts" autocomplete="off"><div class="sres" id="sres" role="listbox"></div></div>
+    <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptxt">0 of 171 learned</span></div>
+    <a class="cta" id="cmap" href="#course">Course map</a>
   </div>
-</div></header>
+</header>
 
-<main id="home">
-  <section class="band" style="padding-top:0"><div class="wrap">
-    <div class="eng">
-      <svg id="cut" viewBox="0 0 1000 410" role="img" aria-label="Cutaway of a turbofan engine. Tap a part to open its module."></svg>
-      <div class="ecap"><span>Follow the air through the engine, or tap any part to jump there.</span><span class="key"><span><i style="background:var(--air)"></i>Cool air in</span><span><i style="background:var(--acc)"></i>Hot gas out</span></span></div>
-      <div class="parts" id="parts"></div>
-      <div class="tour" id="tour" aria-live="polite"></div>
-    </div>
-  </div></section>
+<section class="hud tourc tour" id="tour" aria-live="polite"></section>
+<section class="hud ctl" id="ctl" aria-label="Engine controls"></section>
 
+<div class="course" id="course" aria-hidden="true">
+  <div id="srchSlot" class="band" style="padding-block:0 8px"></div>
+  <main id="home">
   <section class="band soft"><div class="wrap">
     <h2>Next up for you</h2>
     <p class="lede">Picked from what you have ticked off so far. Each one only needs things you already know.</p>
+    <div class="seg" id="prof" role="group" aria-label="Where are you starting from" style="margin-top:14px"><span>Where are you starting from?</span></div>
     <div class="next" id="next"></div>
   </div></section>
 
@@ -285,11 +357,14 @@ body.inmod .hdr .lede{display:none}body.inmod .hrow{align-items:center}a.chip{te
     <div id="ladder"></div>
   </div></section>
 </main>
+</div>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Concept details" aria-hidden="true"></aside>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
 const MODS=[{"k":"F","name":"Foundations: maths, physics & computing","short":"Foundations","scope":"The toolkit every later module leans on: algebra and units, calculus, linear algebra, ODEs and PDEs, Newtonian mechanics and vibration, probability, numerical methods, optimisation and scientific Python, plus CAD. Taught \"just enough, just in time\" with jet-engine examples (blade-tip speed, spool inertia, thrust unit conversions), climbing to continuum mechanics and spectral methods needed for PhD-level CFD and structures. Practical: a set of Python notebooks that become the computing backbone for every other module.","tag":"The toolkit","hook":"Like learning your way round a kitchen before you cook: scales, timers, knives."},{"k":"A","name":"How jet engines work: architectures & history","short":"Architectures & history","scope":"The orientation module. Thrust from momentum, the five-part gas turbine, station numbering, and every architecture: turbojet, turbofan, turboprop, turboshaft, ramjet and scramjet, APU, multi-spool and geared layouts, afterburning military engines. History from Whittle and von Ohain to the GE9X and geared turbofans, with a comparative tour of today's engine families. Signature 3D model: an explodable turbofan cutaway with animated flow. Practical: identify every module on cutaways and teardown photos.","tag":"Meet the engine","hook":"Suck, squeeze, bang, blow: the whole idea fits on a napkin."},{"k":"T","name":"Thermofluids: thermodynamics, fluids & gas dynamics","short":"Thermofluids","scope":"First and second laws, entropy, ideal-gas properties, control-volume conservation, boundary layers and turbulence, then compressible flow: isentropic relations, choking, normal and oblique shocks, Fanno and Rayleigh flow, and finally CFD from finite volumes to LES and DNS. This is the physics language that cycles, turbomachinery, inlets and combustors are written in. 3D: draggable T-s diagrams, shock trains, a growing boundary layer. Practical: SU2 or OpenFOAM nozzle and airfoil cases.","tag":"How air and heat behave","hook":"Why a bicycle pump gets hot and a spray can gets cold."},{"k":"C","name":"Cycle analysis & engine performance","short":"Cycle & performance","scope":"Thermodynamic design of the whole engine: the thrust equation, Brayton cycle, thermal, propulsive and overall efficiency, specific thrust and TSFC, polytropic efficiency, on-design parametric analysis, off-design matching on component maps, ratings and flat rating, transients, deterioration, mission-based sizing and variable-cycle research. 3D: a live engine whose station temperatures and pressures update as you change bypass ratio, pressure ratio and turbine entry temperature. Practical: write a cycle model in Python, then rebuild it in pyCycle or GasTurb.","tag":"The engine as one system","hook":"A budget for energy: where every bit of fuel ends up."},{"k":"I","name":"Inlets, nozzles, installation & acoustics","short":"Inlets, nozzles & noise","scope":"Everything the air meets before the fan and after the turbine, and the noise it makes: subsonic and supersonic inlets, distortion, nacelles and pylons, convergent and convergent-divergent nozzles, mixers, afterburners, vectoring and thrust reversers, propulsion-airframe integration and boundary-layer ingestion. Acoustics from decibels to Lighthill's analogy, fan tones, acoustic liners and noise certification. 3D: supersonic inlet shock system, cascade reverser deployment. Practical: nozzle CFD and a phone-based noise measurement lab.","tag":"Doorways, exhaust and noise","hook":"The engine's mouth, its exhaust pipe and its voice."},{"k":"M","name":"Turbomachinery aerodynamics","short":"Turbomachinery","scope":"The heart of the engine: Euler's equation, velocity triangles, flow and loading coefficients, reaction, axial fans and compressors, centrifugal compressors, axial turbines, loss mechanisms, stall and surge, meanline and throughflow design, 3D blade shaping with sweep and lean, turbomachinery CFD, and research topics such as stall inception, rotor-stator interaction, flutter and forced response. 3D: a rotating stage with live velocity triangles and a compressor map with a surge line. Practical: a meanline design code and blade-row CFD.","tag":"Spinning blades","hook":"Hundreds of tiny wings working together in a relay."},{"k":"B","name":"Combustion, fuels & emissions","short":"Combustion & fuels","scope":"Stoichiometry, heating value, flame temperature and equilibrium, chemical kinetics, premixed and diffusion flames, sprays, ignition and blowout, combustor architecture and liner layout, NOx, CO and soot formation, low-emission rich-quench-lean and lean-burn concepts, thermoacoustics and turbulent combustion modelling, plus fuels: Jet A specifications, SAF pathways and contrails. 3D: an annular combustor cutaway with swirling spray and flame zones. Practical: Cantera flame temperature and NOx calculations.","tag":"Fire in a hurricane","hook":"Keeping a candle lit in a 300 km/h wind."},{"k":"H","name":"Heat transfer, cooling & secondary air","short":"Heat transfer & cooling","scope":"How turbine blades survive gas hotter than their own melting point: conduction, convection and radiation, correlations, internal cooling with ribs, pins and impingement, film cooling, thermal barrier coatings, combustor liner cooling, the secondary air system with cavities and rim seals, rotating-disc heat transfer, oil and fuel thermal management, conjugate simulation and experimental methods. 3D: a transparent cooled turbine blade showing internal passages and film rows. Practical: a 1D blade-cooling model and a conjugate heat transfer case.","tag":"Staying cool","hook":"Blowing on hot soup, done with extreme engineering."},{"k":"X","name":"Materials & manufacturing","short":"Materials & manufacturing","scope":"From crystal structure to engine metal: mechanical properties, titanium alloys, nickel superalloys and gamma-prime strengthening, single-crystal casting, powder-metallurgy discs, ceramic matrix composites, composite fan blades, coatings, oxidation and corrosion, and manufacturing (forging, investment casting, machining, blisks, additive). Non-destructive testing and alloy design by ICME at the frontier. 3D: zoom from blade to grain to gamma-prime cuboids, and the investment-casting sequence. Practical: tensile data analysis and a materials selection study.","tag":"What it's made of","hook":"Metals that stay strong while glowing red hot."},{"k":"S","name":"Mechanical design, structures & rotordynamics","short":"Structures & rotordynamics","scope":"Keeping a 10,000 rpm machine in one piece for tens of thousands of hours: centrifugal stress in blades and discs, finite elements, low- and high-cycle fatigue, creep and lifing, fracture mechanics and damage tolerance, blade vibration and Campbell diagrams, rotordynamics, bearings, seals and squeeze-film dampers, lubrication, gearboxes, containment and bird strike, plus probabilistic lifing and mistuning research. 3D: whirling rotor mode shapes and a blade-off event. Practical: CalculiX disc stress and a critical-speed code.","tag":"Holding it together","hook":"A washing machine on spin, at 10,000 rpm, for 30 years."},{"k":"K","name":"Controls, sensors & engine systems","short":"Controls & sensors","scope":"The engine's nervous system: feedback control, control laws and limiters, FADEC architecture and redundancy, fuel pumps and metering, variable-geometry actuators, starting and ignition, accessories, bleed and electrical power extraction, anti-ice, and sensors for temperature, pressure, speed, vibration and oil debris. Up to certified software (DO-178C) and model-based robust control. 3D: a fuel system with live flows and an animated FADEC loop. Practical: simulate a spool-speed controller and build an Arduino thermocouple rig.","tag":"The brain and nerves","hook":"Cruise control and a dashboard full of senses."},{"k":"O","name":"Testing, certification, operations & MRO","short":"Test, certify & maintain","scope":"An engine's life after design: test cells and correlation, the certification basis (EASA CS-E, FAA Part 33), blade-off, bird, ice and endurance tests, reliability and safety analysis, operations and EGT margin, maintenance philosophy and life-limited parts, borescope inspection, shop visits, engine economics, health monitoring, gas path diagnostics, prognostics with machine learning and digital twins. 3D: a test cell walk-through and a borescope view. Practical: NASA C-MAPSS trend analysis, and the capstone of instrumenting a model turbojet.","tag":"Testing and staying healthy","hook":"An MOT, a crash test and a doctor's check-up, for engines."},{"k":"N","name":"Future propulsion","short":"Future propulsion","scope":"Where the field is heading: climate targets, ultra-high-bypass geared fans, open fan, hybrid-electric power trains and electric machines, hydrogen combustion and cryogenic tanks, fuel cells, intercooled and recuperated cycles, distributed propulsion, pressure-gain and rotating-detonation combustion, hypersonic combined cycles, and design optimisation under uncertainty. 3D: open fan against turbofan, a rotating detonation wave. Practical: a trade study of a hybrid-electric regional aircraft.","tag":"What comes next","hook":"Electric, hydrogen and open fans: the next 30 years."}];
@@ -545,30 +620,147 @@ function cutaway(){
 
 /* ---------- follow-the-air tour ---------- */
 const TOUR=[
- {k:'I',mods:'I',t:'Air arrives at the inlet',x:'A big airliner engine swallows over a tonne of air every second at take-off. The smooth inlet lip slows it and straightens it so the fan gets a calm, even flow.',a:'A trumpet mouthpiece: shape the opening and the air enters smoothly.',T:15,P:1,r:[[40,40,140,330]]},
- {k:'M',mods:'M C',t:'The fan does most of the work',x:'The giant fan pushes a huge mass of air backwards. About nine-tenths of it flows around the core, not through it, and this bypass air makes most of the thrust.',a:'Rowing with a big oar beats splashing with a spoon: move lots of air gently.',T:50,P:1.5,r:[[166,66,54,278],[214,84,520,44],[214,282,520,44]]},
- {k:'M',mods:'M T',t:'The compressor squeezes the air',x:'Rows of small spinning blades squeeze the core air about 40 times. Squeezing alone heats it to around 600 °C before any fuel is burned.',a:'A bicycle pump getting hot as you pump.',T:600,P:40,r:[[240,124,184,162]]},
- {k:'B',mods:'B',t:'Fuel burns in the combustor',x:'Fuel is sprayed in as a fine mist and burned. The gas reaches about 1,600 °C, hotter than the melting point of the metal around it, while the pressure stays almost the same.',a:'Keeping a candle lit in a hurricane.',T:1600,P:38,r:[[424,144,100,122]]},
- {k:'H',mods:'H X',t:'The turbine takes energy back out',x:'The hot gas spins the turbine, which drives the fan and compressor through shafts. Its blades survive only because cool air runs inside them and out through tiny holes, under a ceramic coating.',a:'A windmill in a hurricane of fire, wearing an oven glove.',T:650,P:1.4,r:[[528,116,160,178]]},
- {k:'I',mods:'I C',t:'The exhaust makes the push',x:'What is left blasts out of the nozzle at around 400 m/s, joined by the bypass air. Throwing all that air backwards is what pushes the aircraft forwards.',a:'Let go of an untied balloon: air rushes one way, the balloon flies the other.',T:550,P:1,r:[[716,120,270,170]]},
- {k:'S',mods:'S K',t:'The backbone and the brain',x:'Two or three shafts link each turbine to the fan or compressor it drives, spinning at up to about 10,000 rpm on bearings. A computer, the FADEC, trims the fuel many times a second to keep everything within limits.',a:'A washing machine on spin cycle, run by cruise control.',T:null,P:null,r:[[176,184,560,42],[294,44,60,30]]}
+ {k:'I',mods:'I',t:'Air arrives at the inlet',x:'A big airliner engine swallows over a tonne of air every second at take-off. The smooth inlet lip slows it and straightens it so the fan gets a calm, even flow.',a:'A trumpet mouthpiece: shape the opening and the air enters smoothly.',T:15,P:1,r:[[40,40,140,330]],pin:'Inlet',an:[-5.15,1.45,1.45],cam:[[-9.6,2.6,6.2],[-4.6,0.4,0.4]],ring:[-5.1,2.12]},
+ {k:'M',mods:'M C',t:'The fan does most of the work',x:'The giant fan pushes a huge mass of air backwards. About nine-tenths of it flows around the core, not through it, and this bypass air makes most of the thrust.',a:'Rowing with a big oar beats splashing with a spoon: move lots of air gently.',T:50,P:1.5,r:[[166,66,54,278],[214,84,520,44],[214,282,520,44]],pin:'Fan',an:[-3.95,1.15,1.15],cam:[[-6.4,3.1,5.6],[-3.6,0.5,0.5]],ring:[-3.95,2.06]},
+ {k:'M',mods:'M T',t:'The compressor squeezes the air',x:'Rows of small spinning blades squeeze the core air about 40 times. Squeezing alone heats it to around 600 °C before any fuel is burned.',a:'A bicycle pump getting hot as you pump.',T:600,P:40,r:[[240,124,184,162]],pin:'Compressor',an:[-1.7,0.55,0.55],cam:[[-1.2,2.4,3.9],[-1.7,0.35,0.35]],ring:[-1.6,1.0]},
+ {k:'B',mods:'B',t:'Fuel burns in the combustor',x:'Fuel is sprayed in as a fine mist and burned. The gas reaches about 1,600 °C, hotter than the melting point of the metal around it, while the pressure stays almost the same.',a:'Keeping a candle lit in a hurricane.',T:1600,P:38,r:[[424,144,100,122]],pin:'Combustor',an:[0.42,0.47,0.47],cam:[[1.6,2.0,3.3],[0.4,0.3,0.3]],ring:[0.42,0.88]},
+ {k:'H',mods:'H X',t:'The turbine takes energy back out',x:'The hot gas spins the turbine, which drives the fan and compressor through shafts. Its blades survive only because cool air runs inside them and out through tiny holes, under a ceramic coating.',a:'A windmill in a hurricane of fire, wearing an oven glove.',T:650,P:1.4,r:[[528,116,160,178]],pin:'Turbine',an:[1.8,0.55,0.55],cam:[[3.2,2.0,3.5],[1.8,0.3,0.3]],ring:[1.8,1.06]},
+ {k:'I',mods:'I C',t:'The exhaust makes the push',x:'What is left blasts out of the nozzle at around 400 m/s, joined by the bypass air. Throwing all that air backwards is what pushes the aircraft forwards.',a:'Let go of an untied balloon: air rushes one way, the balloon flies the other.',T:550,P:1,r:[[716,120,270,170]],pin:'Nozzle',an:[3.4,0.5,0.5],cam:[[8.6,2.8,6.0],[3.4,0.2,0.2]],ring:[3.1,0.98]},
+ {k:'S',mods:'S K',t:'The backbone and the brain',x:'Two or three shafts link each turbine to the fan or compressor it drives, spinning at up to about 10,000 rpm on bearings. A computer, the FADEC, trims the fuel many times a second to keep everything within limits.',a:'A washing machine on spin cycle, run by cruise control.',T:null,P:null,r:[[176,184,560,42],[294,44,60,30]],pin:'Shafts & FADEC',an:[-0.6,0.16,0.16],cam:[[-0.4,1.6,3.0],[-0.6,0,0]],ring:[-0.6,0.3]}
 ];
-let stop=0,playT=null;
-function renderTour(){
-  const s=TOUR[stop],el=document.getElementById('tour');el.setAttribute('style',cv(s.k));
-  document.getElementById('thl').innerHTML=s.r.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="var(--acc)" fill-opacity=".12" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="7 5"/>`).join('');
-  const m=(lab,v,max,unit,col,fmt)=>`<div><div class="row"><span>${lab}</span><b>${v==null?'Not on this stop':(fmt(v)+' '+unit).trim()}</b></div><div class="tr"><i style="width:${v==null?0:Math.max(3,100*v/max)}%;background:${col}"></i></div></div>`;
-  el.innerHTML=`<div><span class="st">Stop ${stop+1} of ${TOUR.length}</span><h3>${esc(s.t)}</h3><p class="tx">${esc(s.x)}</p><p class="ta">${esc(s.a)}</p>
-   <div class="chips">${s.mods.split(' ').map(k=>`<a class="chip" href="#module-${k.toLowerCase()}" style="${cv(k)}"><span class="dt"></span>Learn more: ${esc(MO[k].short)}</a>`).join('')}</div></div>
-   <div class="meter">${m('Air temperature',s.T,1700,'°C','linear-gradient(90deg,#3b82f6,#f59e0b,#ff4f00)',v=>'about '+v.toLocaleString('en'))}${m('Pressure, compared with outside air',s.P,42,'','#6366f1',v=>v===1?'the same':'about '+v+' times')}
-   <small>Typical values for a large airliner engine at take-off, rounded.</small>
-   <div class="tnav"><button type="button" id="tprev" aria-label="Previous stop"${stop?'':' disabled'}>←</button><button type="button" class="pri" id="tnext">${stop<TOUR.length-1?'Next stop →':'Start again'}</button><button type="button" id="tplay" aria-pressed="${!!playT}">${playT?'Pause':'Play'}</button>
-   <div class="dots">${TOUR.map((t,i)=>`<button type="button" data-stop="${i}" aria-label="Stop ${i+1}: ${esc(t.t)}" aria-current="${i===stop}"></button>`).join('')}</div></div></div>`;
-  document.getElementById('tprev').onclick=()=>go(stop-1,true);document.getElementById('tnext').onclick=()=>go(stop<TOUR.length-1?stop+1:0,true);
-  document.getElementById('tplay').onclick=()=>{if(playT){clearInterval(playT);playT=null}else{playT=setInterval(()=>go((stop+1)%TOUR.length),6500);go((stop+1)%TOUR.length)}renderTour()};
+const OVER=[[2.2,3.4,11.5],[-0.3,0,0]];
+let stop=-1,playT=null,th=1,exploded=false,gl=null,tourMin=false;
+const thName=()=>th>=.95?'Take-off':th>=.7?'Climb':th>=.4?'Cruise':'Idle';
+function gaugesHTML(s){
+  const T=s&&s.T!=null?15+(s.T-15)*(.5+.5*th):null,P=s&&s.P!=null?1+(s.P-1)*(.35+.65*th):null;
+  const fT=v=>'about '+(v>100?Math.round(v/10)*10:Math.round(v)).toLocaleString('en')+' °C',fP=v=>v<1.05?'same as outside':'about '+(v<10?v.toFixed(1):Math.round(v))+'×';
+  const m=(lab,v,max,col,fmt)=>`<div><div class="row"><span>${lab}</span><b>${v==null?(s?'Not on this stop':'Start the tour'):fmt(v)}</b></div><div class="tr"><i style="width:${v==null?0:Math.max(3,100*v/max)}%;background:${col}"></i></div></div>`;
+  return `<div class="meter">${m('Air temperature',T,1700,'linear-gradient(90deg,#3b82f6,#f59e0b,#ff4f00)',fT)}${m('Pressure',P,42,'#7c83ff',fP)}<small>Typical values for a large airliner engine at ${thName().toLowerCase()} power, rounded.</small></div>`;
 }
-function go(i,user){stop=Math.max(0,Math.min(TOUR.length-1,i));if(user&&playT){clearInterval(playT);playT=null}renderTour()}
-document.querySelector('.eng').addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight'){go(stop+1,true)}if(e.key==='ArrowLeft'){go(stop-1,true)}});
+function renderCtl(){
+  const s=TOUR[stop];
+  document.getElementById('ctl').innerHTML=`${gaugesHTML(s)}
+  <div class="thr"><label for="thr"><span>Throttle</span><b id="thrn">${thName()}</b></label><input id="thr" type="range" min="0" max="100" value="${Math.round(th*100)}" aria-label="Throttle"></div>
+  <div class="rowb"><button type="button" id="xpl" aria-pressed="${exploded}">${exploded?'Put it back together':'Explode view'}</button><button type="button" id="ovw">Overview</button></div>
+  <small>${gl?'Drag to look around, scroll or pinch to zoom. Spinning is slowed down a lot so you can see it.':'Your device is showing the flat drawing because 3D is not available.'}</small>`;
+  const r=document.getElementById('thr');r.oninput=()=>{th=r.value/100;document.getElementById('thrn').textContent=thName();document.querySelector('#ctl .meter').outerHTML=gaugesHTML(TOUR[stop])};
+  document.getElementById('xpl').onclick=()=>{exploded=!exploded;renderCtl()};
+  document.getElementById('ovw').onclick=()=>gl&&gl.fly(OVER);
+}
+function renderTour(){
+  const s=TOUR[stop],el=document.getElementById('tour');el.setAttribute('style',cv(s?s.k:'C'));el.classList.toggle('min',tourMin);
+  const thl=document.getElementById('thl');if(thl)thl.innerHTML=s?s.r.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="var(--acc)" fill-opacity=".12" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="7 5"/>`).join(''):'';
+  const nav=`<div class="tnav"><button type="button" id="tprev" aria-label="Previous stop"${stop>=0?'':' disabled'}>←</button><button type="button" class="pri" id="tnext">${stop<0?'Start the tour →':stop<TOUR.length-1?'Next stop →':'Start again'}</button><button type="button" id="tplay" aria-pressed="${!!playT}">${playT?'Pause':'Play'}</button>
+   <div class="dots">${TOUR.map((t,i)=>`<button type="button" data-stop="${i}" aria-label="Stop ${i+1}: ${esc(t.t)}" aria-current="${i===stop}"></button>`).join('')}</div></div>`;
+  const head=`<div class="st"><span>${s?`Stop ${stop+1} of ${TOUR.length}`:'Welcome aboard'}</span><button type="button" id="tmin" aria-expanded="${!tourMin}">${tourMin?'Show':'Hide'}</button></div>`;
+  el.innerHTML=s?`${head}<h3>${esc(s.t)}</h3><div class="body"><p class="tx">${esc(s.x)}</p><p class="ta">${esc(s.a)}</p>
+   <div class="chips">${s.mods.split(' ').map(k=>`<a class="chip" href="#module-${k.toLowerCase()}" style="${cv(k)}"><span class="dt"></span>Learn more: ${esc(MO[k].short)}</a>`).join('')}</div>${nav}</div>`
+   :`${head}<h3>This is a jet engine. Let's go inside.</h3><div class="body"><p class="intro">You are looking at a turbofan, the kind of engine on almost every airliner, cut open so you can see it working. Blue specks are cool air coming in; orange ones are hot gas going out.</p><p class="hint">Drag to look around. Try the throttle and the explode button. When you are ready, follow the air from front to back.</p>${nav}<div class="chips" style="margin-top:12px"><a class="chip" href="#course" style="${cv('A')}"><span class="dt"></span>Or skip to the course map</a></div></div>`;
+  document.getElementById('tprev').onclick=()=>go(stop-1,true);document.getElementById('tnext').onclick=()=>go(stop<TOUR.length-1?stop+1:0,true);
+  document.getElementById('tplay').onclick=()=>{if(playT){clearInterval(playT);playT=null}else{playT=setInterval(()=>go((stop+1)%TOUR.length),7000);go((stop+1)%TOUR.length)}renderTour()};
+  document.getElementById('tmin').onclick=()=>{tourMin=!tourMin;renderTour()};
+  document.querySelectorAll('.pin').forEach(p=>p.classList.toggle('on',+p.dataset.stop===stop));
+  renderCtl();
+  if(gl){gl.fly(s?s.cam:OVER);gl.ring(s?s.ring:null)}
+}
+function go(i,user){stop=Math.max(-1,Math.min(TOUR.length-1,i));if(user&&playT){clearInterval(playT);playT=null}renderTour()}
+document.addEventListener('keydown',e=>{if(document.body.classList.contains('cOpen')||curNode||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(stop+1,true);if(e.key==='ArrowLeft')go(stop-1,true)});
+
+/* ---------- the 3D engine ---------- */
+function initGL(){
+  const T3=window.THREE;if(!T3||!T3.OrbitControls)return null;
+  const canvas=document.getElementById('gl');let R;
+  try{R=new T3.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});if(!R.getContext())return null}catch(e){return null}
+  const phone=matchMedia('(max-width:760px)').matches;
+  R.setPixelRatio(Math.min(devicePixelRatio||1,phone?1.75:2));R.outputEncoding=T3.sRGBEncoding;R.toneMapping=T3.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.setClearColor(0x000000,0);
+  const scene=new T3.Scene();scene.fog=new T3.Fog(0x070a0f,18,42);
+  const cam=new T3.PerspectiveCamera(phone?50:38,1,.05,120);cam.position.set(-15,7,18);
+  const ctrl=new T3.OrbitControls(cam,canvas);ctrl.enableDamping=true;ctrl.dampingFactor=.08;ctrl.minDistance=1.6;ctrl.maxDistance=22;ctrl.target.set(-.3,0,0);ctrl.rotateSpeed=.7;
+  scene.add(new T3.HemisphereLight(0xdfe8ff,0x161b24,1.0));
+  const key=new T3.DirectionalLight(0xffffff,1.5);key.position.set(4,9,8);scene.add(key);
+  const rim=new T3.DirectionalLight(0x6aa3ff,1.0);rim.position.set(-7,3,-6);scene.add(rim);
+  const fire=new T3.PointLight(0xff6a1a,4,5,2);fire.position.set(.42,.3,.3);scene.add(fire);
+  const V=(r,x)=>new T3.Vector2(r,x),CUT=Math.PI*1.5;
+  const mat=(c,o={})=>new T3.MeshStandardMaterial(Object.assign({color:c,metalness:.3,roughness:.42,side:T3.DoubleSide},o));
+  const lathe=(pts,m,full,seg)=>{const g=new T3.LatheGeometry(pts.map(([r,x])=>V(r,x)),seg||(phone?64:110),0,full?Math.PI*2:CUT);g.rotateZ(-Math.PI/2);return new T3.Mesh(g,m)};
+  const root=new T3.Group();scene.add(root);
+  const G={};['nac','fan','comp','comb','turb','noz','core'].forEach(k=>{G[k]=new T3.Group();root.add(G[k])});
+  // nacelle shell, core casing, hub, spinner, plug
+  G.nac.add(lathe([[2.05,-5.3],[2.25,-5.05],[2.33,-4.6],[2.34,-3.5],[2.29,-1.5],[2.13,.4],[1.96,1.42],[1.86,1.42],[1.96,.2],[2.02,-1.5],[2.03,-3.5],[2.0,-4.6],[1.94,-5.1],[2.05,-5.3]],mat(0xc5ced8,{metalness:.45,roughness:.32})));
+  G.core.add(lathe([[1.08,-3.55],[1.13,-3.2],[1.06,-1.5],[.99,-.6],[1.03,.4],[1.16,1.4],[1.13,2.4],[.99,3.1],[.93,3.1],[1.02,2.4],[.99,1.0],[.86,.4],[.8,-.6],[.92,-1.5],[1.02,-3.2],[1.08,-3.55]],mat(0x8e9aa8)));
+  G.core.add(lathe([[.5,-3.9],[.38,-3.6],[.42,-1.5],[.46,-.6],[.5,.4],[.48,1.0],[.46,2.6]],mat(0x4b5563,{metalness:.3,roughness:.6})));
+  G.fan.add(lathe([[0,-5.05],[.24,-4.9],[.44,-4.55],[.55,-4.15],[.57,-3.88],[0,-3.88]],mat(0xdfe5ec,{metalness:.7,roughness:.25}),true));
+  G.noz.add(lathe([[.46,2.6],[.42,3.2],[.3,3.9],[.12,4.4],[0,4.6]],mat(0x7b8794,{metalness:.6,roughness:.4}),true));
+  // instanced blade rows
+  const dummy=new T3.Object3D(),rotHP=[],rotLP=[];
+  const ring=(grp,x,rIn,rOut,n,thick,chord,pitch,m)=>{const h=rOut-rIn,g=new T3.BoxGeometry(thick,h,chord),im=new T3.InstancedMesh(g,m,n);
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=rIn+h/2;dummy.position.set(0,r*Math.cos(a),r*Math.sin(a));dummy.rotation.set(a,pitch,0);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix)}
+    im.position.x=x;grp.add(im);return im};
+  const pts=(P,x)=>{if(x<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(x<=P[i][0]){const [x0,y0]=P[i-1],[x1,y1]=P[i];return y0+(y1-y0)*(x-x0)/(x1-x0)}return P[P.length-1][1]};
+  const HUB=[[-3.9,.5],[-3.6,.38],[-1.5,.42],[-.6,.46],[.4,.5],[1.0,.48],[2.6,.46],[3.2,.42],[3.9,.3],[4.4,.12],[4.6,0]];
+  const CIN=[[-3.55,1.08],[-3.2,1.02],[-1.5,.92],[-.6,.8],[.4,.86],[1.0,.99],[2.4,1.02],[3.1,.93]];
+  const COUT=[[-3.55,1.08],[-3.2,1.13],[-1.5,1.06],[-.6,.99],[.4,1.03],[1.4,1.16],[2.4,1.13],[3.1,.99]];
+  const NIN=[[-5.1,1.94],[-4.6,2.0],[-3.5,2.03],[-1.5,2.02],[.2,1.96],[1.42,1.86]];
+  rotLP.push(ring(G.fan,-3.95,.56,1.99,22,.05,.55,.62,mat(0xc4d0de,{metalness:.5,roughness:.28})));
+  ring(G.fan,-3.3,1.14,2.0,40,.03,.2,-.35,mat(0x6b7684));
+  const rotorM=mat(0xc9d2dc,{metalness:.5,roughness:.3}),statM=mat(0x768291);
+  for(let i=0;i<9;i++){const x=-2.55+i*.215;rotHP.push(ring(G.comp,x,pts(HUB,x)+.01,pts(CIN,x)-.02,phone?28:36,.035,.12,.75,rotorM));ring(G.comp,x+.1,pts(HUB,x)+.01,pts(CIN,x)-.02,phone?30:40,.03,.1,-.55,statM)}
+  const comb=new T3.Mesh(new T3.TorusGeometry(.66,.13,24,phone?64:110).rotateY(Math.PI/2),new T3.MeshStandardMaterial({color:0x2a1206,emissive:0xff4a00,emissiveIntensity:1.6,roughness:.5}));comb.position.x=.42;G.comb.add(comb);
+  const tm=[];for(let i=0;i<7;i++){const x=1.05+i*.24,hot=1-i/6;const m1=mat(0x9a8f88,{emissive:new T3.Color().setHSL(.05,1,.5),emissiveIntensity:hot*1.1,metalness:.6,roughness:.35});tm.push([m1,hot]);
+    ring(G.turb,x-.09,pts(HUB,x)+.01,pts(CIN,x)-.02,phone?26:34,.035,.1,-.6,m1);(i<2?rotHP:rotLP).push(ring(G.turb,x,pts(HUB,x)+.01,pts(CIN,x)-.02,phone?32:44,.035,.1,.8,m1))}
+  const shaft=(r,a,b,c)=>{const m=new T3.Mesh(new T3.CylinderGeometry(r,r,b-a,24).rotateZ(Math.PI/2),mat(c,{metalness:.8,roughness:.3}));m.position.x=(a+b)/2;G.core.add(m);return m};
+  rotLP.push(shaft(.1,-3.9,2.8,0x9aa3ad));rotHP.push(shaft(.2,-2.6,1.45,0xc0c7cf));
+  [-3.6,-.75,2.45].forEach(x=>{const b=new T3.Mesh(new T3.TorusGeometry(.24,.05,12,40).rotateY(Math.PI/2),mat(0x334155));b.position.x=x;G.core.add(b)});
+  const fadec=new T3.Mesh(new T3.BoxGeometry(.6,.2,.4),mat(0x2b3442,{metalness:.2}));fadec.position.set(-2.6,-1.22,2.11);fadec.lookAt(-2.6,0,0);G.nac.add(fadec);const led=new T3.Mesh(new T3.SphereGeometry(.05,12,8),new T3.MeshBasicMaterial({color:0x22d3ee}));led.position.set(-2.45,-1.3,2.26);G.nac.add(led);
+  // highlight ring
+  const hl=new T3.Mesh(new T3.TorusGeometry(1,.018,8,160).rotateY(Math.PI/2),new T3.MeshBasicMaterial({color:0xff4f00,transparent:true,opacity:0}));scene.add(hl);let hlT=null;
+  // particles: bypass (0) and core (1)
+  const N=phone?1500:3200,pos=new Float32Array(N*3),col=new Float32Array(N*3),P=[];
+  const rnd=Math.random,spawn=(p,x0)=>{p.typ=rnd()<.55?0:1;p.x=x0!=null?x0:-8+rnd()*.6;p.s=rnd();p.ph=rnd()*Math.PI*2;p.v=.8+rnd()*.4};
+  for(let i=0;i<N;i++){const p={};spawn(p,-8+rnd()*16);P.push(p)}
+  const pg=new T3.BufferGeometry();pg.setAttribute('position',new T3.BufferAttribute(pos,3).setUsage(T3.DynamicDrawUsage));pg.setAttribute('color',new T3.BufferAttribute(col,3).setUsage(T3.DynamicDrawUsage));
+  const pm=new T3.PointsMaterial({size:phone?.07:.055,vertexColors:true,transparent:true,opacity:.95,depthWrite:false,blending:T3.AdditiveBlending,sizeAttenuation:true});
+  const pts3=new T3.Points(pg,pm);pts3.frustumCulled=false;scene.add(pts3);
+  const TC=[[-8,15],[-2.6,50],[-.6,600],[.3,1500],[.75,1600],[1.1,1450],[2.6,650],[3.2,560],[8,350]];
+  const lerp=(a,b,t)=>a+(b-a)*t,cl=t=>Math.max(0,Math.min(1,t));
+  const radius=p=>{const x=p.x;if(x<-3.6){return p.typ?lerp(.62,1.05,p.s):lerp(1.15,1.95,p.s)}
+    if(p.typ){if(x<3.1)return lerp(pts(HUB,x)+.03,pts(CIN,x)-.03,p.s);return lerp(x<4.6?pts(HUB,x)+.02:0,.95+(x-3.1)*.05,p.s)}
+    if(x<1.42)return lerp(pts(COUT,x)+.03,pts(NIN,x)-.03,p.s);return lerp(pts(COUT,Math.min(x,3.1))+.03,1.86-(x-1.42)*.04,p.s)};
+  const vel=p=>{const x=p.x;if(p.typ){if(x>-.6&&x<.9)return .55;if(x>2.6)return 1.9;return 1.0}return x>-3.9?1.45:1.0};
+  function updParticles(dt,on){const k=dt*2.4*(.25+.75*th);
+    for(let i=0;i<N;i++){const p=P[i];p.x+=k*vel(p)*p.v;if(p.x>8)spawn(p);const r=radius(p);pos[i*3]=p.x;pos[i*3+1]=r*Math.cos(p.ph);pos[i*3+2]=r*Math.sin(p.ph);
+      let cr,cg,cb;if(p.typ&&p.x>-2.6){const T=15+(pts(TC,p.x)-15)*(.5+.5*th);if(T<600){const t=T/600;cr=lerp(.3,1,t);cg=lerp(.55,.82,t);cb=lerp(1,.4,t)}else{const t=cl((T-600)/1000);cr=1;cg=lerp(.82,.42,t);cb=lerp(.4,.08,t)}}else{cr=.32;cg=.58;cb=1}
+      const f=(p.x>3.5?cl(1-(p.x-3.5)/4.5):1)*(p.x<-6.5?cl((p.x+8)/1.5):1)*on;col[i*3]=cr*f;col[i*3+1]=cg*f;col[i*3+2]=cb*f}
+    pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true}
+  // camera flights
+  let flight=null;const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+  function fly([p,t]){const to={p:new T3.Vector3(...p),t:new T3.Vector3(...t)};if(phone){to.p.sub(to.t).multiplyScalar(1.35).add(to.t)}
+    if(reduce){cam.position.copy(to.p);ctrl.target.copy(to.t);ctrl.update();return}flight={t0:performance.now(),d:1500,fp:cam.position.clone(),ft:ctrl.target.clone(),to}}
+  ctrl.addEventListener('start',()=>{flight=null});
+  function setRing(rg){hlT=rg}
+  // explode offsets
+  const EX={nac:[0,3.2,-1.2],fan:[-1.7,0,0],comp:[-.7,0,0],comb:[0,0,0],turb:[.8,0,0],noz:[1.7,0,0],core:[0,0,0]};let ex=0;
+  // pins
+  const pinsEl=document.getElementById('pins');pinsEl.innerHTML=TOUR.map((s,i)=>`<button class="pin" type="button" data-stop="${i}" aria-label="Go to stop ${i+1}: ${esc(s.t)}"><i></i><span>${esc(s.pin)}</span></button>`).join('');
+  const pinEls=[...pinsEl.children],anc=TOUR.map(s=>new T3.Vector3(...s.an)),tmp=new T3.Vector3();
+  function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;const ph=w<=760;cam.setViewOffset(w,h,ph?0:-Math.min(110,w*.07),ph?Math.round(h*.12):Math.round(Math.min(110,h*.11)),w,h);cam.updateProjectionMatrix()}
+  const rs=new ResizeObserver(size);rs.observe(canvas);size();
+  let last=performance.now(),run=true;
+  function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!run||document.hidden)return;
+    const w=.3+2.2*th;rotLP.forEach(m=>m.rotation.x+=dt*w);rotHP.forEach(m=>m.rotation.x+=dt*w*1.6);
+    ex+=((exploded?1:0)-ex)*Math.min(1,dt*4);for(const k in G){const o=EX[k];G[k].position.set(o[0]*ex,o[1]*ex,o[2]*ex)}
+    comb.material.emissiveIntensity=.35+1.6*th+Math.sin(now/90)*.08*th;fire.intensity=1+4*th;tm.forEach(([m,h])=>m.emissiveIntensity=h*(.25+.95*th));
+    updParticles(dt,cl(1-ex*2.5));
+    if(hlT){hl.position.x+=(hlT[0]+(stop>=0?EX[['nac','fan','comp','comb','turb','noz','core'][[0,1,2,3,4,5,6][stop]]][0]*ex:0)-hl.position.x)*Math.min(1,dt*6);const sc=hl.scale.x+(hlT[1]-hl.scale.x)*Math.min(1,dt*6);hl.scale.set(sc,sc,sc);hl.material.opacity=.55+.35*Math.sin(now/300)}else hl.material.opacity*=.9;
+    if(flight){const t=Math.min(1,(now-flight.t0)/flight.d),e=ease(t);cam.position.lerpVectors(flight.fp,flight.to.p,e);ctrl.target.lerpVectors(flight.ft,flight.to.t,e);if(t>=1)flight=null}
+    ctrl.update();R.render(scene,cam);
+    const w2=canvas.clientWidth,h2=canvas.clientHeight;
+    for(let i=0;i<pinEls.length;i++){tmp.copy(anc[i]);const k=['nac','fan','comp','comb','turb','noz','core'][i];if(EX[k])tmp.x+=EX[k][0]*ex,tmp.y+=EX[k][1]*ex,tmp.z+=EX[k][2]*ex;tmp.project(cam);const vis=tmp.z<1&&Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05;
+      pinEls[i].style.opacity=vis?1:0;pinEls[i].style.pointerEvents=vis?'auto':'none';pinEls[i].style.transform=`translate(${(tmp.x+1)/2*w2}px,${(1-tmp.y)/2*h2}px) translate(-12px,-50%)`}
+  }
+  requestAnimationFrame(frame);
+  return {fly,ring:setRing,pause:v=>{run=!v;last=performance.now()}};
+}
 
 /* ---------- next up ---------- */
 function nextUp(n){
@@ -679,14 +871,21 @@ q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=sres.querySelector(
 sres.addEventListener('keydown',e=>{const b=e.target.closest('button');if(!b)return;if(e.key==='ArrowDown'){e.preventDefault();(b.nextElementSibling||b).focus()}if(e.key==='ArrowUp'){e.preventDefault();(b.previousElementSibling||q).focus()}});
 
 /* ---------- routing ---------- */
-const home=document.getElementById('home'),modv=document.getElementById('modv');
+const home=document.getElementById('home'),modv=document.getElementById('modv'),course=document.getElementById('course');
+function setCourse(open){document.body.classList.toggle('cOpen',open);course.classList.toggle('open',open);course.setAttribute('aria-hidden',String(!open));const c=document.getElementById('cmap');c.textContent=open?'Back to engine':'Course map';c.setAttribute('href',open?'#engine':'#course');if(gl)gl.pause(open)}
 function route(){const h=location.hash.slice(1);const k=h.startsWith('module-')?h.slice(7).toUpperCase():null;
-  if(k&&MO[k]){if(curNode)closeDrawer();document.body.classList.add('inmod');home.hidden=true;modv.hidden=false;renderModule(k);window.scrollTo(0,0)}
-  else{curMod=null;document.body.classList.remove('inmod');modv.hidden=true;home.hidden=false;renderNext();renderRoute();renderNet();if(h==='route')document.getElementById('route').scrollIntoView({behavior:reduce?'auto':'smooth'})}}
+  if(k&&MO[k]){if(curNode)closeDrawer();document.body.classList.add('inmod');setCourse(true);home.hidden=true;modv.hidden=false;renderModule(k);course.scrollTop=0}
+  else if(h==='course'||h==='route'){curMod=null;document.body.classList.remove('inmod');setCourse(true);modv.hidden=true;home.hidden=false;renderNext();renderRoute();renderNet();if(h==='route')document.getElementById('route').scrollIntoView({behavior:reduce?'auto':'smooth'});else course.scrollTop=0}
+  else{curMod=null;document.body.classList.remove('inmod');setCourse(false)}}
 addEventListener('hashchange',route);
-const ro=new ResizeObserver(entries=>{for(const en of entries){const el=en.target;if(String(Math.round(el.clientWidth))===String(Math.round(+el.dataset.w||0)))continue;if(el.id==='net'&&!curMod)renderNet();if(el.id==='mmap'&&curMod)renderModule(curMod)}});
+const ro=new ResizeObserver(entries=>{for(const en of entries){const el=en.target;if(String(Math.round(el.clientWidth))===String(Math.round(+el.dataset.w||0)))continue;if(el.id==='net'&&!curMod&&!home.hidden)renderNet();if(el.id==='mmap'&&curMod)renderModule(curMod)}});
 ro.observe(document.getElementById('net'));ro.observe(document.getElementById('mmap'));
-cutaway();renderTour();{const cut=document.getElementById('cut'),mq=matchMedia('(max-width:600px)'),fit=()=>cut.setAttribute('viewBox',mq.matches?'70 36 820 338':'0 0 1000 410');fit();mq.addEventListener('change',fit)}progress();route();
+{const mq=matchMedia('(max-width:760px)'),sr=document.getElementById('srch'),place=()=>{(mq.matches?document.getElementById('srchSlot'):document.querySelector('.hr')).prepend(sr)};place();mq.addEventListener('change',place)}
+cutaway();
+try{gl=initGL()}catch(e){console.error(e);gl=null}
+if(!gl)document.body.classList.add('noGL');
+document.getElementById('load').remove();
+renderTour();progress();renderNext();renderRoute();route();
 }
 </script>
 </body>

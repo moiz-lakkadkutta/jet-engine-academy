@@ -75,7 +75,8 @@ This gate applies to every page, 3D model, exercise and diagram in this repo, in
 5. **Is it beautiful and calm?** Consistent colour language, generous space, readable type, smooth purposeful motion, light and dark themes, no clutter.
 6. **Does it work perfectly on a phone?** Checked at about 390 px as carefully as on a laptop.
 7. **Has it been seen?** Screenshots at desktop and phone widths, in light and dark, of the first screen, a deep section and an open detail view, reviewed and fixed before publishing.
-8. **Would you be proud to show it next to the best learning products in the world?** If you hesitate, rebuild it.
+8. **Is it fully immersive?** The subject fills the screen as a living 3D world you can explore (orbit, zoom, explode, throttle), with the lessons floating over it rather than beside it. A flat fallback exists for devices without 3D, but it is the backup, not the experience.
+9. **Would you be proud to show it next to the best learning products in the world?** If you hesitate, rebuild it.
 
 Every module page in this repo follows these rules. They exist so that a learner who opens any module feels taught by the same brilliant, passionate teacher.
 
