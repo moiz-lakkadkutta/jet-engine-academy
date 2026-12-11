@@ -11,6 +11,7 @@ const steps = [
   ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
   ['engine simulator core (bundle, standalone)', ['tools/run-standalone.mjs', 'simulator/core/engine-sim.js']],
+  ['sandbox physics self-test', ['simulator/sandbox/src/sandbox-physics.js']],
   ['built pages up to date', ['tools/build.mjs', '--check']]
 ];
 let bad = 0;
