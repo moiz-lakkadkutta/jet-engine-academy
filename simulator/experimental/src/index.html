@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experimental engines lab · Jet Engine Academy</title>
+<meta name="claude:search" content="An interactive lab for experimental jet engines: open rotors, geared fans, hybrid-electric and hydrogen turbofans, detonation cores, ramjets, scramjets and precooled engines. Learners turn knobs and see fuel use, efficiency and temperatures change live beside a 3D cutaway of each engine. A Mach ladder chart shows which engine gives the most thrust per kilogram of fuel from standstill to Mach 15. Also known as a jet engine simulator or propulsion cycle sandbox.">
+<meta name="description" content="Fly thirteen experimental jet engines in your browser: open rotors, geared fans, adaptive three-stream, hybrid-electric, hydrogen, detonation, ramjets, scramjets and precooled engines. Every knob changes real physics.">
+<meta name="theme-color" content="#0c0f14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="ui/style.css" data-inline>
+</head>
+<body>
+<div id="app" class="home">
+  <div id="stage" aria-hidden="false">
+    <canvas id="gl" tabindex="0" aria-label="3D model of the selected engine. Drag to orbit, scroll or pinch to zoom."></canvas>
+    <svg id="flat" role="img" aria-label="Flat diagram of the selected engine"></svg>
+    <div class="floor"></div>
+    <div id="stageTag"></div>
+    <div id="stageHint">Drag to turn it around · scroll to zoom</div>
+    <div id="zoomBtns"><button id="focusBtn" aria-pressed="false" aria-label="Focus mode: hide the panels (F)" title="Focus mode (F)"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button><button id="soundBtn" aria-pressed="false" aria-label="Engine sound" title="Engine sound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="zin" aria-label="Zoom in"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zfit" aria-label="Reset view"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  </div>
+
+  <div id="hots" aria-label="Stations inside the engine"></div>
+  <div id="hotcard" role="dialog" aria-live="polite" hidden></div>
+  <div id="lever" role="slider" tabindex="0" aria-label="Power lever" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+    <div class="lt">Power</div>
+    <div class="track"><div class="fill"></div><div class="det" style="--p:100%"></div><div class="det" style="--p:0%"></div><div class="knob"><span id="levPct">100</span></div></div>
+    <div class="lb">Idle</div>
+  </div>
+  <div id="eicas" aria-live="off"></div>
+  <button id="flyBtn" class="pill primary" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M2 16l20-6-20-6 4 6-4 6zM6 10h8"/></svg><span>Fly a flight</span></button>
+  <section id="mission" aria-label="Flight in progress" aria-live="polite"></section>
+  <header id="top">
+    <div class="brand">
+      <a class="back" href="../../knowledge-tree/index.html" aria-label="Back to the course map"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Course</span></a>
+      <h1>Experimental <em>engines</em></h1>
+    </div>
+    <div class="sp"></div>
+    <button class="pill" id="hangarBtn" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24"><path d="M3 20V9l9-5 9 5v11M7 20v-6h10v6"/></svg><span class="lbl">All engines</span></button>
+    <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark panels"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+  </header>
+
+  <aside id="left" class="panel" aria-label="About this engine">
+    <div class="ehead" id="ehead"></div>
+    <div id="live" aria-live="polite"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="scroll" id="leftScroll"><div class="tabbody" id="tabbody"></div></div>
+  </aside>
+
+  <aside id="right" class="panel" aria-label="Instruments">
+    <div class="scroll"><div id="inst"></div></div>
+  </aside>
+
+  <div id="flight" role="group" aria-label="Flight condition"></div>
+
+  <section id="hangar" role="dialog" aria-label="All experimental engines" aria-modal="false">
+    <div class="hwrap">
+      <div class="kicker">Experimental engines lab</div>
+      <h2>Every engine has a speed it <em>loves</em>.</h2>
+      <p class="lede">Drag along the ladder below. Each line is a real engine idea, computed live in your browser. Higher means more thrust from every kilogram of fuel. Watch which one wins as you fly faster, then open any engine and change it yourself.</p>
+      <div class="ladder">
+        <div class="lh"><b>The Mach ladder</b><span class="tip">Specific impulse: seconds a kilogram of fuel could hold up its own weight in thrust. Higher is better.</span></div>
+        <svg id="ladderSvg" viewBox="0 0 1000 420" role="slider" tabindex="0" aria-label="Flight Mach number" aria-valuemin="0" aria-valuemax="15"></svg>
+        <div class="lleg" id="lleg" hidden></div>
+        <div class="lread" id="lread"></div>
+      </div>
+      <div class="groups" id="groups"></div>
+      <p class="honest"><b>How honest are these numbers?</b> Every engine here is a "rubber engine": a fresh design worked out for the flight condition you pick, using open-literature methods and real gas properties (including hydrogen and very hot gas). They show the right trends and the right size of numbers, not any company's product. Each engine says how sure we are it works (flying, flight-tested, ground-tested or concept) and what the model leaves out.</p>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="../../../kit/physics/gas.js" data-inline></script>
+<script src="xthermo.js" data-inline></script>
+<script src="models.js" data-inline></script>
+<script src="catalog.js" data-inline></script>
+<script src="selftest.js" data-inline></script>
+<script src="../components.js" data-inline></script>
+<script src="ui/scene.js" data-inline></script>
+<script src="ui/app.js" data-inline></script>
+<script>/* optional: the shared core simulator, used only for cross-checks in the self-test (repo path first, then hosted copy) */
+(function () { var tries = ['../core/engine-sim.js', 'core/engine-sim.js']; (function next() { var u = tries.shift(); if (!u) return; var s = document.createElement('script'); s.src = u; s.async = true; s.onerror = function () { s.remove(); next(); }; document.head.appendChild(s); })(); })();</script>
+</body>
+</html>
