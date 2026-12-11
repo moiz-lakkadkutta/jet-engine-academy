@@ -1,0 +1,57 @@
+/* builder C: m7-m13, lab */
+table.tbc{border-collapse:collapse;width:100%;margin:0 0 8px;font:400 15px/20px var(--f-ui);font-variant-numeric:tabular-nums}
+table.tbc th{text-align:left;font:600 14px/18px var(--f-ui);color:var(--s-ink-2);padding:6px 6px;border-bottom:1px solid var(--s-line);white-space:nowrap}
+table.tbc td{padding:7px 6px;border-bottom:1px solid var(--s-line);white-space:nowrap}
+table.tbc tr.r0 td{color:var(--s-ink-2)}
+table.tbc td.ok{color:var(--c-ok);font-weight:600}table.tbc td.bad{color:var(--c-bad);font-weight:600}
+table.tbc td.mbar{position:relative;min-width:64px}
+table.tbc .mb{position:absolute;left:6px;top:50%;height:6px;margin-top:8px;border-radius:3px;background:var(--c-ok);opacity:.55;max-width:calc(100% - 12px)}
+table.tbc .mb.hot{background:var(--c-bad)}
+p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
+.phone table.tbc th,.phone table.tbc td{padding-left:4px;padding-right:4px}
+.wdg .strip{flex-wrap:wrap;overflow:visible;gap:3px}
+.wdg .strip button{flex:1 1 44px;min-width:44px;max-width:60px}
+.wdg .strip button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.phone table.tb.stack td{display:block;text-align:left;padding:4px 0}
+.phone table.tb.stack td::before{display:block;max-width:none;margin-bottom:2px}
+.phone table.tb.stack td:first-child{font-size:16px;padding-top:6px}
+.code pre{padding-top:56px}
+.code .cp{top:6px;right:6px}
+/* phone: long equation lines wrap instead of hiding off the right edge */
+.phone .eqt pre{white-space:pre-wrap;overflow-wrap:anywhere}
+/* analogies: one card per hook, grouped by idea, each with "where it breaks" */
+.an-jump{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
+.an-jump button{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--s-line);background:var(--surface);color:var(--s-ink);font:600 15px/20px var(--f-mono);text-decoration:none}
+.an-jump button:hover{border-color:var(--accent);color:var(--s-accent-text)}
+.an-g{margin:0 0 22px;scroll-margin-top:12px}
+.an-gh{display:flex;align-items:center;gap:10px;font:600 14px/20px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--s-ink-2);margin:0 0 10px}
+.an-gh .n{flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--s-ink);color:var(--sheet);font:600 14px/1 var(--f-mono);letter-spacing:0}
+.an-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.an-card{display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--s-line);color:var(--s-ink);text-decoration:none;position:relative;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.an-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 30%,transparent))}
+.an-card:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--s-line));box-shadow:0 8px 24px -14px #0008;transform:translateY(-1px)}
+.rm .an-card,.rm .an-card:hover{transition:none;transform:none}
+.an-k{font:600 14px/18px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--s-ink-3)}
+.an-hook{font:400 22px/28px var(--f-serif);color:var(--s-ink);text-wrap:pretty}
+.an-lim{display:block;font:400 15px/22px var(--f-ui);color:var(--s-ink-2);background:var(--tile);border-radius:12px;padding:10px 12px}
+.an-lk{display:flex;align-items:center;gap:6px;font:600 14px/18px var(--f-ui);color:var(--s-ink);margin:0 0 3px}
+.an-ic{width:18px;height:18px;flex:none;fill:none;stroke:var(--c-warn);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.an-go{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:32px;font:600 15px/20px var(--f-ui);color:var(--s-accent-text);margin-top:auto}
+.an-also{font:500 14px/18px var(--f-ui);color:var(--s-ink-3)}
+.phone .an-hook{font-size:21px;line-height:27px}
+/* ---- wide but short window (a laptop browser panel, ~600-760 px tall): the mode switch folds into one pill in the top bar and the deck tightens,
+   so the free stage keeps most of its height and the machine is framed whole ---- */
+.short .wordmark .wl{display:none}
+.short #stctl{display:none}
+.short #mpill{display:inline-flex;position:static;margin-left:4px;flex:none}
+.short #glnote{top:64px}
+.wide.short #deck{padding:8px 14px 8px;row-gap:4px;column-gap:14px;grid-template-columns:150px 128px minmax(0,1fr) auto;grid-template-areas:"ins ins ins btn" "hud gau sl sl" "cm cm cm cm"}
+.short #insight{font-size:15px;line-height:20px;min-height:40px}
+.short #hud{height:100px}
+.short #gauge{width:124px;height:69px}
+.short .gnum{font-size:22px;line-height:24px}.short .gnum.long{font-size:19px}
+.short .gsub{display:none}
+.short .dsl{gap:0}
+.short .dsl .sl{margin:0}
+.short .cm{grid-template-columns:auto minmax(80px,1fr) auto minmax(0,max-content);row-gap:0}
+.short #cmi{grid-column:auto}

@@ -1,0 +1,11 @@
+/* ---- A: scene tags (short names pinned to the part a lesson is about) ---- */
+.s3-lbl.s3-tag{font:600 14px/18px var(--f-ui);padding:3px 10px;border-radius:999px;background:#0c0f14d9;border:1px solid #f4f1ea33;color:#f4f1ea;box-shadow:0 4px 14px #0006;letter-spacing:.01em}
+.s3-lbl.s3-tag.s3-bad{color:#ffb0a8;border-color:#ff5a4f80}.s3-lbl.s3-tag.s3-acc{color:#ffb38a;border-color:#ff4f0080}.s3-lbl.s3-tag.s3-v{color:#bfe0ff;border-color:#5aa9ff80}
+/* ---- A: phone deck, tighter so the 3D keeps at least 260 px at the half snap ---- */
+.phone #deck{padding:4px 10px 4px;row-gap:0}
+.phone .ph-row{min-height:44px}
+.phone #mini{height:52px}
+.phone #insight{min-height:38px}
+/* phone deck row: three tabs (fan) left the status chip cut to "M …"; trim side padding so "M 0.97" fits */
+.phone .ph-tabs button{padding-left:7px;padding-right:7px;min-width:44px}
+.phone .ph-row .cchip{padding-left:8px;padding-right:8px}

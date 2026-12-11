@@ -1,0 +1,4 @@
+# Handoff from builder B (m1-m6)
+1. 40-ui.js `h()` writes boolean `true` attributes as "" so `seg(...,{v:0})` renders `aria-pressed=""` and the CSS `[aria-pressed=true]` never matches on first render: no seg in the whole page showed its initial selection. B-wid.css now styles `[aria-pressed=""]` as pressed (covers `.wdg .seg` and `.btn-o`). Cleaner fix for the shell owner: in seg() use `'aria-pressed':String(i===val)`.
+2. B-wid.css adds an opt-in `.wdg.bstick` sticky control dock (sliders stay at the bottom of the sheet while the widget's picture is in view; 2 columns). Used by W1c W2 W3a W3b W4b W11b W5 W6a W6b. Other builders can opt in with `el.classList.add('bstick')` once only sliders live in `fr.ctl` (put segs/presets in a `.btop`/`.bpre` div before `fr.vis`).
+3. Desktop HUD mini-triangle (shell): in turbine mode the "W3/V3/W2" labels crowd at the left edge, and "Δ swirl" touches V labels (crit item 19). Not mine to fix.

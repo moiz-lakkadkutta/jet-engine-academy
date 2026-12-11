@@ -1,0 +1,52 @@
+<div id="app" class="wide home">
+ <div id="stage" aria-label="Live compressor stage">
+  <canvas id="c2d" aria-hidden="true"></canvas>
+  <canvas id="gl" tabindex="0" aria-label="3D compressor stage. Drag to orbit."></canvas>
+  <div id="lbl"></div>
+  <div class="scrim scrim-top"></div>
+  <div id="stctl">
+   <div class="segs" role="group" aria-label="Machine" id="modeSeg"><button data-v="compressor">Compressor</button><button data-v="fan">Fan</button><button data-v="centrifugal">Centrifugal</button><button data-v="turbine">Turbine</button></div>
+   <div class="segs" role="group" aria-label="View" id="viewSeg"><button data-v="3d">3D</button><button data-v="flat">Unwrapped</button></div>
+   <div class="segs" role="group" aria-label="Frame" id="frameSeg"><button data-v="ground">From the ground</button><button data-v="rotor">Riding the rotor</button></div>
+  </div>
+  <button class="ib" id="recenter" aria-label="Recentre the view"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <div id="glnote" role="status"></div>
+  <button class="pill" id="mpill" aria-haspopup="dialog" aria-label="Machine, view and motion settings"><span id="mpillT">Compressor · 3D</span><svg class="ico chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+ </div>
+ <header id="top">
+  <a class="back" href="../../knowledge-tree/index.html" aria-label="Back to the knowledge tree"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Knowledge tree</span></a>
+  <div class="wordmark"><svg class="mk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C12 6 14 3.5 16.5 3.2M14.2 12c3.8 0 6.3 2 6.6 4.5M12 14.2c0 3.8-2 6.3-4.5 6.6M9.8 12C6 12 3.5 10 3.2 7.5"/></svg><span>Spinning blades</span><span class="wl">· Turbomachinery</span></div>
+  <div class="top-r">
+   <button class="pill" id="lvlBtn" aria-haspopup="dialog" aria-label="Level filter"><svg class="ico" viewBox="0 0 24 24"><path d="M4 18h4V12H4zM10 18h4V8h-4zM16 18h4V4h-4z"/></svg><span class="lt">Up to: Intermediate</span></button>
+   <button class="pill" id="progBtn" aria-haspopup="dialog" aria-label="Progress and concept list"><svg class="ring" viewBox="0 0 24 24"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.7" stroke-dashoffset="59.7"/></svg><span class="cnt">0 / 13</span></button>
+   <button class="ib" id="themeBtn" aria-label="Theme: system"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor"/></svg></button>
+  </div>
+ </header>
+ <section id="deck" aria-label="Flight deck">
+  <p id="insight" aria-live="polite"></p>
+  <div class="ph-row"><span class="gnum" id="pgnum">1.35×</span><span class="cchip ok" id="pchip">working</span><div class="segs ph-tabs" role="group" aria-label="Slider"><button data-t="n" aria-pressed="false">Speed</button><button data-t="f" aria-pressed="true">Flow</button></div><button class="ib" id="mbtn" aria-haspopup="dialog" aria-label="Machine, view and motion settings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C12 6 14 3.5 16.5 3.2M14.2 12c3.8 0 6.3 2 6.6 4.5M12 14.2c0 3.8-2 6.3-4.5 6.6M9.8 12C6 12 3.5 10 3.2 7.5"/></svg></button></div>
+  <div id="hudc"><svg id="hud" role="img" aria-label="Velocity triangle"></svg></div>
+  <div class="gwrap"><svg id="gauge" viewBox="0 0 150 84" role="img" aria-label="Pressure ratio gauge"></svg><div class="gnum" id="gnum">1.35×</div><div class="gpk" id="gpk"></div><div class="gsub" id="gsub"></div></div>
+  <div class="dsl" id="dsl"></div>
+  <button id="mini" aria-label="Show the velocity triangle large"></button>
+  <div class="cm" id="cm"><span class="cmt">Blade comfort</span><div class="bar"><i class="mk" id="cmk"></i></div><span id="cmw">working</span><span id="cmi"></span></div>
+ </section>
+ <div id="coach"></div>
+ <aside id="sheet" aria-label="Lesson">
+  <div class="grab" id="grab" tabindex="0" role="slider" aria-label="Resize the lesson sheet" aria-valuemin="30" aria-valuemax="100" aria-valuenow="56"><i></i></div>
+  <div id="shead">
+   <div class="shrow">
+    <button class="shbtn wonly" id="prevC" aria-label="Previous concept"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <nav id="rail" aria-label="Concepts"></nav>
+    <button class="shbtn wonly" id="nextC" aria-label="Next concept"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button class="shbtn wonly" id="focusBtn" aria-label="Focus width" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+   </div>
+   <div id="stepper" hidden></div>
+  </div>
+  <div id="sbody" tabindex="-1"><div class="sin" id="sin"></div></div>
+ </aside>
+ <div id="bigtri"><svg id="bigsvg"></svg></div>
+ <div id="pop" role="dialog" aria-modal="false"></div>
+ <div id="reveal" role="region" aria-label="You stalled it" hidden><div class="k">You stalled it</div><p>You just did what every compressor designer fears: you stalled it. In ten minutes you will be able to predict the exact point where that happens, using a triangle.</p><div class="acts"><button class="btn-p" id="revGo">Start lesson 1: the triangle</button><button class="lnk" id="revAll">Show me all 13 ideas</button><button class="shbtn" id="revX" aria-label="Close" style="margin-left:auto;color:var(--s-ink-2)"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+ <div id="toast" role="status" aria-live="polite"></div>
+</div>
