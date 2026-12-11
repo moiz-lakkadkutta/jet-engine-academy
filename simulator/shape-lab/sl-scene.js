@@ -449,7 +449,7 @@ const MATDEF = {
   paint: { c: '#e9e6df', m: 0, r: .42, phys: 1 }, dark: { c: '#1d2126', m: .3, r: .55 }, liner: { c: '#2a2e34', m: 0, r: .85 },
   hole: { c: '#07080a', m: 0, r: .9 }, bolt: { c: '#b9bec5', m: 1, r: .25 },
   cutCold: { c: '#3c6ea8', m: 0, r: .6 }, cutAmber: { c: '#c9963a', m: 0, r: .6 }, cutRed: { c: '#c4472b', m: 0, r: .6 },
-  cutHeat: { c: '#ffffff', m: 0, r: .62, vc: 1 }
+  cutHeat: { c: '#ffffff', m: 0, r: .62, vc: 1 }, section: { c: '#2c333c', m: 0, r: .78 }
 };
 function makeMat(key, extra) {
   const d = MATDEF[key] || MATDEF.steel;
@@ -497,8 +497,8 @@ function spiralTex() {
     x.stroke();
   });
 }
-/* ribbons: screen-facing strips with comet heads moving downstream; separation widens, wobbles and fades them;
-   stall breaks them into short pale segments (no red: DESIGN §4.1) */
+/* ribbons: screen-facing strips with comet heads moving downstream; separated air widens, slows and turns grey-violet
+   (low-energy air), and recirculation bubbles are closed loops (no red, no broken glass: DESIGN §4.1, critique 11) */
 function ribbonMat(U) {
   return new T.ShaderMaterial({
     uniforms: { uTime: U.time, uSpeed: { value: .35 }, uW: { value: .012 }, uStall: { value: 0 }, uAlpha: { value: 1 }, uRep: { value: 2.5 }, uRev: { value: 0 } },
@@ -511,7 +511,7 @@ void main(){vU=aU;vSeed=aSeed;vSide=aSide;vT=aT;vSep=aSep;
  vec3 vd=normalize(-mv.xyz);
  vec3 sd=cross(normalize(tv+vec3(1e-5)),vd);float sl=length(sd);sd=sl>1e-4?sd/sl:vec3(0.0,1.0,0.0);
  float w=uW*(1.0+1.8*aSep);
- float wob=aSep*(0.012+0.05*uStall)*sin(aU*38.0+uTime*(5.0+6.0*uStall)+aSeed*31.0);
+ float wob=step(aSep,0.97)*aSep*(0.008+0.03*uStall)*sin(aU*30.0+uTime*(3.0+4.0*uStall)+aSeed*31.0);
  mv.xyz+=sd*(aSide*w*0.5+wob);
  gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `uniform float uTime;uniform float uSpeed;uniform float uStall;uniform float uAlpha;uniform float uRep;uniform float uRev;
@@ -521,17 +521,17 @@ float comet(float p){return smoothstep(0.0,0.85,p)*(1.0-smoothstep(0.92,1.0,p));
 void main(){
  vec3 c=rampC(vT);
  float dir=1.0-2.0*uRev*step(0.35,vSep);
- float p=fract(vU*uRep-uTime*uSpeed*dir+vSeed);
+ /* separated, low-energy air: slower, wider, grey-violet (no red, no broken glass) */
+ float sp=smoothstep(0.05,0.6,vSep);
+ float bub=step(0.97,vSep);
+ float p=fract(vU*mix(uRep,1.6,bub)-uTime*uSpeed*dir*mix(1.0,0.32,sp)+vSeed);
  float a=0.2+0.8*comet(p);
- float edge=smoothstep(0.0,0.06,vU)*(1.0-smoothstep(0.9,1.0,vU));
+ float edge=mix(smoothstep(0.0,0.06,vU)*(1.0-smoothstep(0.9,1.0,vU)),1.0,bub);
  float side=1.0-smoothstep(0.45,1.0,abs(vSide));
- a*=edge*(0.55+0.45*side)*(1.0-0.5*vSep);
- if(uStall>0.001){
-   float seg=step(0.52,fract(vU*16.0+vSeed*13.0-uTime*0.5*dir));
-   float k=uStall*smoothstep(0.02,0.25,vSep);
-   a=mix(a,seg*0.5*edge*(0.55+0.45*side),k);
-   c=mix(c,vec3(0.78,0.80,0.84),k*0.65);
- }
+ a*=edge*(0.55+0.45*side)*(1.0-0.35*sp);
+ vec3 violet=vec3(0.50,0.44,0.78);
+ c=mix(c,violet,sp*0.85);
+ a*=mix(1.0,0.75,bub)*(1.0+0.25*uStall*sp);
  a*=uAlpha;
  gl_FragColor=vec4(c*a*1.5,a);
 ${SHADER_TAIL}}`,
@@ -678,7 +678,7 @@ const FinalShader = {
   fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uRes;uniform vec2 uCenter;uniform float uFrame;uniform float uGrain;uniform float uFade;varying vec2 vUv;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
 vec3 toSRGB(vec3 c){vec3 lo=c*12.92;vec3 hi=1.055*pow(max(c,vec3(0.0)),vec3(1.0/2.4))-0.055;return mix(lo,hi,step(vec3(0.0031308),c));}
-void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*1.05;c=aces(c);
+void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*0.82;c=aces(c);
  float hd=0.5*length(uRes);float d=length(gl_FragCoord.xy-uCenter)/hd;c*=1.0-0.22*smoothstep(0.55,1.05,d);
  float n=fract(sin(dot(gl_FragCoord.xy+vec2(uFrame*0.618,uFrame*0.377),vec2(12.9898,78.233)))*43758.5453);
  c*=1.0+(n-0.5)*0.024*uGrain;
@@ -720,6 +720,25 @@ void main(){vec2 d=(gl_FragCoord.xy-uC)/uRes.y;float r=length(d*vec2(0.62,1.0));
   return scene;
 }
 function sharedMat(key) { return G.matCache[key] || (G.matCache[key] = makeMat(key)); }
+/* the cut face: one neutral dark section colour with a faint engineering-drawing hatch (uv = (x, r) on revolved cut faces).
+   Temperature belongs to the gas, not to the metal (critique 10). */
+const SECTION_HEX = '#2c333c';
+function hatchTex() {
+  if (G.hatch) return G.hatch;
+  const t = canvasTex(64, 64, (x, w, h) => {
+    x.fillStyle = SECTION_HEX; x.fillRect(0, 0, w, h);
+    x.strokeStyle = 'rgba(160,172,188,0.16)'; x.lineWidth = 2;
+    for (let k = -w; k <= w * 2; k += 16) { x.beginPath(); x.moveTo(k, h); x.lineTo(k + h, 0); x.stroke(); }
+  });
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(16, 16); t.anisotropy = 4;
+  return (G.hatch = t);
+}
+function sectionMat(vc) {
+  /* a fresh material per bench (benches fade and dispose their own); the hatch texture is shared */
+  const m = new T.MeshStandardMaterial({ color: new T.Color('#ffffff'), map: hatchTex(), metalness: 0, roughness: .78, envMapIntensity: .25, vertexColors: !!vc, emissive: new T.Color('#11151a'), emissiveIntensity: 1 });
+  m.name = 'section';
+  return m;
+}
 function makeRenderer() {
   const useComposer = G.tier.bloom > 0 && T.EffectComposer && T.RenderPass && T.UnrealBloomPass && T.ShaderPass;
   const r = new T.WebGLRenderer({ canvas: G.canvas, antialias: !useComposer, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
@@ -727,7 +746,7 @@ function makeRenderer() {
   r.localClippingEnabled = true; G.renderer = r; G.isGL2 = !!(r.capabilities && r.capabilities.isWebGL2);
   try { const pm = new T.PMREMGenerator(r); G.scene.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture; pm.dispose(); } catch (e) { G.errors.push('env: ' + e.message); }
   if (useComposer) { try { setupComposer(); } catch (e) { G.errors.push('composer: ' + e.message); disposeComposer(); } }
-  else { r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; }
+  else { r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.82; }
 }
 function setupComposer() {
   disposeComposer();
@@ -739,7 +758,9 @@ function setupComposer() {
   const c = new T.EffectComposer(r, rt);
   c.addPass(new T.RenderPass(G.scene, G.camera));
   const div = G.tier.bloom;
-  const bloom = new T.UnrealBloomPass(new T.Vector2(Math.round(w * dpr / div), Math.round(h * dpr / div)), G.tierName === 'high' ? .55 : .45, .6, 1.0);
+  const bloom = new T.UnrealBloomPass(new T.Vector2(Math.round(w * dpr / div), Math.round(h * dpr / div)), G.tierName === 'high' ? .5 : .42, .4, 1.25);
+  /* the widest mips spread a grey box-shaped haze over the night stage: keep the glow tight (critique 10, 11) */
+  try { bloom.compositeMaterial.uniforms.bloomFactors.value = [1.0, 0.7, 0.32, 0.08, 0.0]; } catch (e) { }
   c.addPass(bloom);
   const fin = new T.ShaderPass(FinalShader);
   fin.uniforms.uRes.value = new T.Vector2(w * dpr, h * dpr); fin.uniforms.uCenter.value = new T.Vector2(w * dpr / 2, h * dpr / 2);
@@ -752,7 +773,7 @@ function disposeComposer() {
   if (!G.composer) return;
   try { G.composer.renderTarget1.dispose(); G.composer.renderTarget2.dispose(); G.bloom && G.bloom.dispose && G.bloom.dispose(); } catch (e) { }
   G.composer = null; G.bloom = null; G.final = null;
-  if (G.renderer) { G.renderer.toneMapping = T.ACESFilmicToneMapping; G.renderer.toneMappingExposure = 1.05; }
+  if (G.renderer) { G.renderer.toneMapping = T.ACESFilmicToneMapping; G.renderer.toneMappingExposure = 0.82; }
 }
 
 /* ======================================================================
@@ -914,14 +935,14 @@ function makeBladeBench() {
   B.S = S;
   let bladeIM = null, vaneIM = null, shockIM = null, ribbons = null, rings = null, handle = null, ghost = null;
   const mats = {};
-  const CAP = { fan: '#3c6ea8', comp: '#c9963a', turb: '#c4472b' };
+  const CAP = { fan: SECTION_HEX, comp: SECTION_HEX, turb: SECTION_HEX };
   const clip = [];                      // the cascade section plane lives here while that pose is on
-  function lmat(key) { const k = 'l-' + key; if (!mats[k]) { mats[k] = B.own(makeMat(key)); mats[k].clippingPlanes = clip; addCap(mats[k], '#2b3038'); } return mats[k]; }
+  function lmat(key) { const k = 'l-' + key; if (!mats[k]) { mats[k] = B.own(key === 'section' ? sectionMat(false) : makeMat(key)); mats[k].clippingPlanes = clip; addCap(mats[k], SECTION_HEX); } return mats[k]; }
   function bladeMat(kind) {
     const key = 'blade-' + kind + (S.part === 'turb' ? '-hot' : '');
     if (mats[key]) return mats[key];
     let m;
-    if (S.part === 'turb') m = instEmissiveMat(kind === 'composite' ? 'composite' : kind, '#ff3d00', 0.6);
+    if (S.part === 'turb') m = instEmissiveMat(kind === 'composite' ? 'composite' : kind, '#b3300c', 0.6);
     else m = makeMat(kind, { vertexColors: true });
     if (S.part !== 'turb') m.vertexColors = true;
     m.clippingPlanes = clip; addCap(m, CAP[S.part]);
@@ -972,7 +993,7 @@ function makeBladeBench() {
     /* casing ring, 120 deg wedge cut from phi = 0, painted cut faces (house §4.5) */
     const xc0 = x0 - 0.2, xc1 = x1 + 0.2, rin = 1.0, t = 0.07;
     const loop = [[xc0, rin], [xc1, rin], [xc1, rin + t + 0.07], [xc1 - 0.045, rin + t + 0.07], [xc1 - 0.045, rin + t], [xc0 + 0.045, rin + t], [xc0 + 0.045, rin + t + 0.07], [xc0, rin + t + 0.07]];
-    const cutKey = S.part === 'fan' ? 'cutCold' : S.part === 'comp' ? 'cutAmber' : 'cutRed';
+    const cutKey = 'section';
     const cg = toGeo(revolve(loop, 120, 360, segs));
     statics.add(mesh(B.own(cg), [lmat(S.part === 'turb' ? 'nickel' : 'casing'), lmat(cutKey)], 'casing'));
     /* abradable rub strip over the tips: a darker band inside the casing */
@@ -989,7 +1010,7 @@ function makeBladeBench() {
       const vx = a0 - 0.07 - cv * 0.75;
       xformMesh(vm, (x, y, z) => [x + vx, y, z]);
       const phis = []; for (let i = 0; i < nv; i++) { const ph = i * 360 / nv; if (ph >= 124 && ph <= 356) phis.push(ph); }
-      vaneIM = new T.InstancedMesh(B.own(toGeo(vm)), mats.vane || (mats.vane = B.own(addCap(Object.assign(instEmissiveMat('nickel', '#ff3d00', 1.0), { clippingPlanes: clip }), '#c4472b'))), phis.length);
+      vaneIM = new T.InstancedMesh(B.own(toGeo(vm)), mats.vane || (mats.vane = B.own(addCap(Object.assign(instEmissiveMat('nickel', '#b3300c', 1.0), { clippingPlanes: clip }), SECTION_HEX))), phis.length);
       const M4 = new T.Matrix4(), c = new T.Color(1, 1, 1);
       phis.forEach((ph, i) => { M4.makeRotationX(ph * DEG); vaneIM.setMatrixAt(i, M4); vaneIM.setColorAt(i, c); });
       vaneIM.name = 'vanes'; statics.add(vaneIM);
@@ -1004,36 +1025,49 @@ function makeBladeBench() {
   function clearGroup(g) { B.clear(g); }
 
   /* ---- hero overlays: ribbons, section rings, handle (they ride on the hero blade) ---- */
-  function passagePath(s, f, passage, sepAmt) {
+  /* passage geometry at span s for passage index pg: at(u, ff) gives (a, b) with ff measured from the suction surface (0) to the
+     next blade's pressure surface (1); u beyond 1 runs on along the outflow into the wake */
+  function passageFrame(s, passage) {
     const spec = S.spec, n = 16, sc = sectionAt(spec, s, n, spec.turb ? .55 : 0), r = sc.p.r, pr = TAU * r / spec.count, c = sc.p.chord;
     const suc = spec.turb ? -1 : 1;   // compressor rows: suction on +b (upper); turbines: suction on -b (lower)
     const off = passage * pr;
-    const at = (k, ff) => {
-      /* passage between blade (0) and blade (+1); ff measured from the suction surface */
-      const A = suc > 0 ? sc.up[k] : [sc.up[k][0], sc.up[k][1]], Bq = suc > 0 ? [sc.lo[k][0], sc.lo[k][1] + pr] : [sc.lo[k][0], sc.lo[k][1] + pr];
+    const atK = (k, ff) => {
+      const A = sc.up[k], Bq = [sc.lo[k][0], sc.lo[k][1] + pr];
       const fr = suc > 0 ? ff : 1 - ff;
       return [lerp(A[0], Bq[0], fr), lerp(A[1], Bq[1], fr) + off];
     };
-    const res = S.res || {};
-    const sepStart = S.sepStart, sev = S.sev;
+    const dev = spec.turb ? 2 : 3 + Math.abs(sc.p.camber) * 0.12, bOut = sc.outAngle + dev, dout = [Math.cos(bOut * DEG), Math.sin(bOut * DEG)];
+    const at = (u, ff) => {
+      if (u >= 1) { const t = atK(n, ff); return [t[0] + dout[0] * (u - 1) * c, t[1] + dout[1] * (u - 1) * c]; }
+      let k = 0; while (k < n - 1 && sc.u[k + 1] < u) k++;
+      const u0 = sc.u[k], u1 = sc.u[k + 1], t = clamp((u - u0) / ((u1 - u0) || 1), 0, 1), p0 = atK(k, ff), p1 = atK(k + 1, ff);
+      return [lerp(p0[0], p1[0], t), lerp(p0[1], p1[1], t)];
+    };
+    return { sc, r, pr, c, n, atK, at, dout, bOut };
+  }
+  function passagePath(s, f, passage, sepAmt) {
+    const F = passageFrame(s, passage), sc = F.sc, r = F.r, c = F.c, n = F.n;
+    const sepStart = S.sepStart, sev = S.sev, sevP = S.sevP || 0;
     const inc = S.incAt(s);
-    const bIn = (spec.turb ? sc.inAngle : sc.inAngle) + inc;
-    const dev = spec.turb ? 2 : 3 + Math.abs(sc.p.camber) * 0.12;
-    const bOut = sc.outAngle + (spec.turb ? dev : dev);
+    const bIn = sc.inAngle + inc;
     const pts = [], sepA = [], ts = [];
-    const di = [Math.cos(bIn * DEG), Math.sin(bIn * DEG)], dout = [Math.cos(bOut * DEG), Math.sin(bOut * DEG)];
-    const lead = at(0, f), Lup = 1.25 * c;
+    const di = [Math.cos(bIn * DEG), Math.sin(bIn * DEG)];
+    const lead = F.atK(0, f), Lup = 1.25 * c;
     for (let i = 10; i >= 1; i--) { const q = i / 10 * Lup; pts.push([lead[0] - di[0] * q, lead[1] - di[1] * q]); sepA.push(0); ts.push(0); }
     for (let k = 0; k <= n; k++) {
       const u = sc.u[k];
-      const lift = sepAmt * sev * sstep(sepStart, Math.min(1.02, sepStart + 0.35), u);
-      const ff = f + (0.9 - f) * lift * (f < 0.5 ? 1 : 0.35);
-      pts.push(at(k, ff)); sepA.push(lift); ts.push(u);
+      /* too steep (positive incidence): the air leaves the suction surface at sepStart and never comes back */
+      const lift = sepAmt * sev * sstep(sepStart, Math.min(1.02, sepStart + 0.3), u) * (f < 0.6 ? 1 : 0.3);
+      /* too flat (negative incidence): a bubble on the pressure surface near the nose, then the air reattaches */
+      const uR = 0.3 + 0.35 * sevP, liftP = sepAmt * sevP * sstep(0, 0.06, u) * (1 - sstep(uR, uR + 0.25, u)) * (f > 0.4 ? 1 : 0.2);
+      let ff = f + (0.92 - f) * lift * 0.85;
+      ff = ff - (ff - 0.3) * liftP * 0.55;
+      pts.push(F.atK(k, ff)); sepA.push(Math.max(lift, liftP * 0.5)); ts.push(u);
     }
     const tail = pts[pts.length - 1], Ldn = 1.5 * c, sepEnd = sepA[sepA.length - 1];
     for (let i = 1; i <= 12; i++) {
-      const q = i / 12 * Ldn, spread = 0;
-      pts.push([tail[0] + dout[0] * q, tail[1] + dout[1] * q + spread]); sepA.push(sepEnd * (1 - 0.3 * i / 12)); ts.push(1);
+      const q = i / 12 * Ldn;
+      pts.push([tail[0] + F.dout[0] * q, tail[1] + F.dout[1] * q]); sepA.push(sepEnd * (1 - 0.3 * i / 12)); ts.push(1);
     }
     /* Chaikin smoothing rounds the incidence kink without hiding it */
     let P = pts, SA = sepA, TS = ts;
@@ -1045,15 +1079,39 @@ function makeBladeBench() {
     const tIn = tOfC(S.temps[0]), tOut = tOfC(S.temps[1]);
     return { pts: P.map(p => { const ph = p[1] / r; return [p[0], r * Math.cos(ph), r * Math.sin(ph)]; }), sep: SA, T: TS.map(u => lerp(tIn, tOut, u)) };
   }
+  /* a recirculation bubble: nested closed loops (outer edge runs downstream, the edge on the wall runs back upstream),
+     drawn as slow, low-energy grey-violet ribbons. side 'suction' sits on the blade back from sepStart into the wake;
+     side 'pressure' sits on the next blade's face just behind the nose. */
+  function bubbleLoops(s, passage, side, amt) {
+    const F = passageFrame(s, passage), out = [], tIn = tOfC(S.temps[0]), tOut = tOfC(S.temps[1]);
+    const suct = side === 'suction';
+    const u0 = suct ? clamp(S.sepStart, 0.05, 0.9) : 0.03, u1 = suct ? 1.0 + 0.55 * amt : 0.03 + 0.3 + 0.35 * amt;
+    const hMax = suct ? 0.2 + 0.5 * amt : 0.12 + 0.22 * amt;
+    const hAt = u => { const t = clamp((u - u0) / (u1 - u0), 0, 1); return hMax * (suct ? Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.62 + 0.0)), 0.7) * (0.35 + 0.65 * sstep(0, 0.45, t)) : Math.pow(Math.sin(Math.PI * t), 0.75)); };
+    [[1, 0.44], [0.8, 0.3], [0.6, 0.16]].forEach(([span, amp], li) => {
+      const a0 = lerp(u0, u1, (1 - span) * 0.35), a1 = lerp(u1, u0, (1 - span) * 0.45), pts = [], T_ = [], N = 40;
+      for (let i = 0; i <= N; i++) {
+        const th = i / N * TAU, u = lerp(a0, a1, (1 - Math.cos(th)) / 2), rel = 0.5 + amp * Math.sin(th);
+        const h = hAt(u) * rel, ff = suct ? h : 1 - h, q = F.at(u, ff);
+        const ph = q[1] / F.r; pts.push([q[0], F.r * Math.cos(ph), F.r * Math.sin(ph)]); T_.push(lerp(tIn, tOut, clamp(u, 0, 1)));
+      }
+      out.push({ pts, T: T_, sep: 1, seed: (li * 0.37 + passage * 0.13 + s) % 1 });
+    });
+    return out;
+  }
   function buildRibbons() {
     if (ribbons) { hero.remove(ribbons); B.owned.delete(ribbons.geometry); ribbons.geometry.dispose(); }
     const lines = [], lowT = G.tierName === 'low';
     const casc = B.poseName === 'cascade', ssel = { hub: 0.08, mid: 0.5, tip: 0.92 }[S.span] || 0.5;
-    const spans = casc ? [ssel] : lowT ? [.25, .7] : [.18, .5, .82], fr = casc ? [.08, .3, .55, .8] : [.14, .5], passages = casc ? [-1, 0, 1] : lowT ? [-1, 0, 1] : [-2, -1, 0, 1, 2];
+    const spans = casc ? [ssel] : lowT ? [.25, .7] : [.18, .5, .82], fr = casc ? [.08, .3, .55, .8] : [.12, .4, .7], passages = casc ? [-1, 0, 1] : lowT ? [-1, 0, 1] : [-2, -1, 0, 1, 2];
     let seed = 0.13;
     passages.forEach(pg => spans.forEach(s => fr.forEach(f => { const p = passagePath(s, f, pg, 1); p.seed = (seed = (seed * 7.31 + 0.37) % 1); lines.push(p); })));
-    /* the separation bubble: short reversed streaks hugging the suction side once the flow has left it */
-    if (S.sev > 0.25) passages.forEach(pg => spans.forEach(s => { const p = passagePath(s, 0.04, pg, 0.2); const k0 = Math.floor(p.pts.length * 0.42); const sub = { pts: p.pts.slice(k0, k0 + Math.floor(p.pts.length * 0.3)), sep: 1, T: p.T.slice(k0, k0 + Math.floor(p.pts.length * 0.3)), seed: Math.random() }; if (sub.pts.length > 3) lines.push(sub); }));
+    /* the separation bubbles: suction side when too steep, pressure side when too flat */
+    if (!S.failedDark) {
+      const bSpans = casc ? [ssel] : lowT ? [.5] : [.3, .7];
+      if (S.sev > 0.18) passages.forEach(pg => bSpans.forEach(s => bubbleLoops(s, pg, 'suction', S.sev).forEach(l => lines.push(l))));
+      if (S.sevP > 0.18) passages.forEach(pg => bSpans.forEach(s => bubbleLoops(s, pg, 'pressure', S.sevP).forEach(l => lines.push(l))));
+    }
     const geo = ribbonGeo(lines);
     if (!mats.rib) mats.rib = B.own(ribbonMat(G.U));
     ribbons = new T.Mesh(B.own(geo), mats.rib); ribbons.name = 'ribbons'; ribbons.frustumCulled = false; ribbons.renderOrder = 5; hero.add(ribbons);
@@ -1176,16 +1234,20 @@ function makeBladeBench() {
     };
     const iH = S.spanRes('hub').incidence, iM = S.spanRes('mid').incidence, iT = S.spanRes('tip').incidence;
     S.incAt = s => quad3(iH, iM, iT, clamp(s, 0, 1));
-    const stalled = !!(pr.stalled || (result && result.ok === false && /fan|comp|turb|blade/.test(dget(result, 'fail.part', ''))));
+    const iMean = (iH + iM + iT) / 3, iMax = Math.max(iH, iM, iT), iMin = Math.min(iH, iM, iT);
+    const failedHere = !!(result && result.ok === false && /fan|comp|turb|blade/.test(dget(result, 'fail.part', '')));
+    /* too steep (positive incidence) stalls the suction side; too flat (negative incidence) separates the pressure side */
+    const stalled = !!(pr.stalled || (failedHere && iMean >= 0));
     const sm = fin(+pr.stallMargin, 15);
     let sepStart = fin(+pr.sepStart, NaN);
-    if (!isFinite(sepStart)) {
-      /* derive where the flow leaves the suction side from DF and incidence when the physics does not say */
-      const df = Math.max(S.spanRes('hub').df, S.spanRes('mid').df, S.spanRes('tip').df), inc = Math.max(iH, iM, iT);
-      const sev = Math.max(sstep(0.45, 0.68, df), sstep(3, 9, inc), sstep(8, -2, sm));
-      sepStart = 1 - 0.85 * sev;
-    }
-    S.sepStart = clamp(sepStart, 0.05, 1); S.sev = stalled ? 1 : clamp((1 - S.sepStart) / 0.85, 0, 1);
+    const df = Math.max(S.spanRes('hub').df, S.spanRes('mid').df, S.spanRes('tip').df);
+    if (!isFinite(sepStart)) sepStart = 1 - 0.85 * Math.max(sstep(0.45, 0.68, df), sstep(3, 9, iMax), sstep(8, -2, sm));
+    /* the picture reads the physics' separation point, but only calls it separation once it is clearly forward of the
+       trailing edge region or the incidence is past +3 deg: a healthy design point must look attached */
+    const sevS = Math.max(sstep(0.42, 0.08, sepStart) * (iMean > -2 ? 1 : 0.3), sstep(3, 10, iMax), sstep(6, -6, sm) * (iMean > -2 ? 1 : 0));
+    S.sepStart = clamp(Math.min(sepStart, 1 - 0.75 * sevS), 0.05, 1);
+    S.sev = stalled ? 1 : clamp(sevS, 0, 1);
+    S.sevP = (failedHere && iMean < 0) ? 1 : clamp(sstep(-3, -14, iMin), 0, 1);
     S.mrelTip = fin(+pr.mrelTip, fin(S.spanRes('tip').mrel, 0)); S.shockLoss = fin(+pr.shockLoss, 0);
     /* sonic span: interpolate relative Mach over hub/mid/tip, or scale with blade speed */
     const mh = S.spanRes('hub').mrel, mm = S.spanRes('mid').mrel, mt = S.mrelTip;
@@ -1201,7 +1263,7 @@ function makeBladeBench() {
   function applyFlowLook() {
     const m = mats.rib; if (!m) return;
     m.uniforms.uStall.value = S.stalled ? 1 : 0;
-    m.uniforms.uRev.value = S.sev > 0.35 ? 1 : 0;
+    m.uniforms.uRev.value = 0;
     m.uniforms.uAlpha.value = S.failed ? 0.45 : 1;
     const sp = dget(SL, 'state.design.rig.blade.speed', 100) / 100;
     m.uniforms.uSpeed.value = S.failed ? 0.05 : 0.22 + 0.25 * sp;
@@ -1209,8 +1271,8 @@ function makeBladeBench() {
     /* turbine glow from its gas temperature */
     if (S.part === 'turb') {
       const tIn = S.temps[0], g = clamp((tIn - 700) / 900, 0, 1);
-      const bm = bladeIM && bladeIM.material; if (bm && bm.emissiveIntensity != null) bm.emissiveIntensity = 0.15 + 1.1 * g * g;
-      if (mats.vane) mats.vane.emissiveIntensity = 0.3 + 1.8 * g * g;
+      const bm = bladeIM && bladeIM.material; if (bm && bm.emissiveIntensity != null) bm.emissiveIntensity = 0.1 + 0.7 * g * g;
+      if (mats.vane) mats.vane.emissiveIntensity = 0.2 + 1.1 * g * g;
     }
   }
   function applyStress() {
@@ -1273,6 +1335,14 @@ function makeBladeBench() {
   };
   function applyClip(name) {
     clip.length = 0;
+    /* looking down the blade: only the sections, the flow and the triangles; the casing and disc would cut across the view */
+    statics.visible = name !== 'cascade'; hubG.visible = name !== 'cascade';
+    if (name === 'passage' && S.spec) {
+      /* a museum sector: only the blades in view and the casing and drum over them, cut on two radial planes */
+      const pitch = 360 / S.spec.count, nb = S.spec.count > 40 ? 2 : 1, hw = (nb + 0.75) * pitch, f0 = (HERO - hw) * DEG, f1 = (HERO + hw) * DEG;
+      clip.push(new T.Plane(new T.Vector3(0, -Math.sin(f0), Math.cos(f0)), 0));
+      clip.push(new T.Plane(new T.Vector3(0, Math.sin(f1), -Math.cos(f1)), 0));
+    }
     if (name === 'cascade' && S.spec) {
       const s = { hub: 0.08, mid: 0.5, tip: 0.92 }[S.span] || 0.5, r = S.spec.at(s).r, H = HERO * DEG;
       clip.push(new T.Plane(new T.Vector3(0, -Math.cos(H), -Math.sin(H)), r + 0.004));
@@ -1294,9 +1364,18 @@ function makeBladeBench() {
   /* anchors ride on the hero blade: while the wheel turns, project() turns them with it */
   B.anchorRot = () => (B.poseName === 'wheel' ? spin.rotation.x + hero.rotation.x - HERO * DEG : 0);
   /* poses (DESIGN §4.1); fit points are the real silhouettes, not bounding-box corners */
-  B.poses = ['wheel', 'blade', 'cascade'];
+  B.poses = ['wheel', 'blade', 'cascade', 'passage'];
   B.pose = function (name, portrait) {
     const c = S.casing || [-.5, .5, 1.14], spec = S.spec;
+    if (name === 'passage') {
+      /* a close-up of four or five blades and the casing over them: the default for the compressor and turbine,
+         whose short blades are lost in a whole-wheel view (critique 11) */
+      const pts = [], pitch = 360 / spec.count, nb = spec.count > 40 ? 2 : 1;
+      for (let k = -nb; k <= nb; k++) [0, .5, 1].forEach(s => { const q = sectionAt(spec, s, 8); q.up.concat(q.lo).forEach(p => { const r = q.p.r, ph = (HERO + k * pitch) * DEG + p[1] / r; pts.push([p[0], r * Math.cos(ph), r * Math.sin(ph)]); }); });
+      const hr = spec.hubR;
+      [HERO - (nb + 0.75) * pitch, HERO + (nb + 0.75) * pitch].forEach(ph => { [hr - 0.03, c[2]].forEach(r => { [S.ext ? S.ext[0] - 0.04 : -0.2, S.ext ? S.ext[1] + 0.04 : 0.2].forEach(x => pts.push([x, r * Math.cos(ph * DEG), r * Math.sin(ph * DEG)])); }); });
+      return { az: portrait ? 40 : 30, el: 30, pts, pad: 18, target: null };
+    }
     if (name === 'blade') {
       const H = HERO * DEG, pts = [];
       [0, .5, 1].forEach(s => { const q = sectionAt(spec, s, 8); q.up.concat(q.lo).forEach(p => { const r = q.p.r, ph = H + p[1] / r; pts.push([p[0], r * Math.cos(ph), r * Math.sin(ph)]); }); });
@@ -1341,7 +1420,7 @@ function makeBladeBench() {
     else { wheel.rotation.x = 0; wheel.rotation.z = 0; }
     if (shockIM) shockIM.visible = B.poseName !== 'cascade' && S.overlay === 'flow';
     if (mats.shock) mats.shock.uniforms.uA.value = clamp(0.28 + (S.mrelTip - 1) * 1.1 + fin(S.shockLoss, 0) * 12, 0.25, 1.2) * (0.85 + 0.15 * Math.sin(t * 3.1));
-    if (handle && !G.rm && handle.visible) { const pulse = G.handlePulse > 0 ? 1 + 0.35 * Math.sin((1 - G.handlePulse) * Math.PI) : 1; handle.scale.setScalar((G.hover === 'blade' || (G.drag && G.drag.kind === 'blade') ? 1.3 : 1) * pulse); }
+    if (handle && !G.rm && handle.visible) { const pulse = G.handlePulse > 0 ? 1 + 0.35 * Math.sin((1 - G.handlePulse) * Math.PI) : 1; handle.scale.setScalar((G.hover === 'blade' || (G.drag && G.drag.kind === 'blade') ? 1.3 : 1) * pulse * (B.poseName === 'passage' ? 0.6 : 1)); }
     return !G.rm || S.rock > 0;
   };
   B.handles = () => handle && handle.visible ? [handle] : [];
@@ -1366,7 +1445,7 @@ function makeBladeBench() {
   };
   B.describe = function () {
     const r = S.row, nm = { fan: 'Fan', comp: 'Compressor', turb: 'Turbine' }[S.part];
-    const flow = S.stalled ? 'Stalled: the air has broken away from the blades.' : S.sev > 0.35 ? 'Flow separating from the blade backs.' : S.sev > 0.1 ? 'Flow starting to lift off the blade backs.' : 'Flow attached.';
+    const flow = S.stalled ? 'Stalled: the air has broken away from the blade backs and churns in a slow bubble.' : S.sevP > 0.35 ? 'Blade too flat: the air hits the front face and a bubble forms behind the nose.' : S.sev > 0.35 ? 'Flow separating from the blade backs.' : S.sev > 0.1 ? 'Flow starting to lift off the blade backs.' : 'Flow attached.';
     return `${nm} wheel, ${r.count} blades, blade angle ${Math.round(r.stagger)} degrees. ${flow}${S.mrelTip > 1 ? ' A shock stands near the tips.' : ''}`;
   };
   return B;
@@ -1521,7 +1600,7 @@ function makeDuctBench() {
   function fieldTex() { if (!mats.ftex) { mats.ftex = B.own(canvasTex(256, 64, () => { })); mats.ftex.minFilter = T.LinearFilter; mats.ftex.wrapS = mats.ftex.wrapT = T.ClampToEdgeWrapping; } return mats.ftex; }
   function plumeTex() { if (!mats.ptex) { mats.ptex = B.own(canvasTex(256, 64, () => { })); mats.ptex.minFilter = T.LinearFilter; } return mats.ptex; }
   function fieldMat(tex) { const m = B.own(new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false })); return m; }
-  function cutMat(hex) { const k = 'cut' + hex; if (!mats[k]) mats[k] = B.own(new T.MeshStandardMaterial({ color: new T.Color(hex), metalness: 0, roughness: .62, envMapIntensity: .4 })); return mats[k]; }
+  function cutMat() { return mats.cut || (mats.cut = B.own(sectionMat(false))); }
   function buildFan() {
     B.clear(fan);
     const row = rowOf(designNow(), 'fan'), spec = bladeSpec(row, 'fan');
@@ -1924,8 +2003,8 @@ function makeCombBench() {
   const clip = [new T.Plane(new T.Vector3(0, 0, -1), 0.0015)];
   const SECT = [-90, 0];
   function caseMat() { return mats.case || (mats.case = B.own(makeMat('casing', { color: new T.Color('#3f454d'), envMapIntensity: .35 }))); }
-  function lmat(key, cap) { const k = 'l-' + key + (cap || ''); if (!mats[k]) { mats[k] = B.own(makeMat(key)); mats[k].clippingPlanes = clip; addCap(mats[k], cap || '#8a6a3c'); } return mats[k]; }
-  function cutMat(hex) { const k = 'cut' + hex; if (!mats[k]) mats[k] = B.own(new T.MeshStandardMaterial({ color: new T.Color(hex), metalness: 0, roughness: .62, envMapIntensity: .4 })); return mats[k]; }
+  function lmat(key, cap) { const k = 'l-' + key + (cap || ''); if (!mats[k]) { mats[k] = B.own(makeMat(key)); mats[k].clippingPlanes = clip; addCap(mats[k], SECTION_HEX); } return mats[k]; }
+  function cutMat() { return mats.cut || (mats.cut = B.own(sectionMat(false))); }
   /* where each burner (fuel nozzle / can) sits: phi_i = -i * 360 / N, i = 0 on the cut */
   function burners(M) { if (M.single) return [0]; const out = []; for (let i = 0; i * 360 / M.N <= 90.01; i++) out.push(-i * 360 / M.N); return out; }
   /* wall profile of one liner side, with small louvre steps (film-cooling slots) every ~0.12 */
@@ -2504,10 +2583,10 @@ function makeEngineBench() {
   const SPOOL_COL = { LP: COL.lp, IP: COL.ip, HP: COL.hp, fan: COL.lp };
   function rmat(key, spool) {
     const k = 'r-' + key + spool;
-    if (!mats[k]) { const m = B.own(makeMat(key)); m.clippingPlanes = clip; m.clipIntersection = true; addCap(m, '#3a4048'); m.userData.spool = spool; mats[k] = m; }
+    if (!mats[k]) { const m = B.own(makeMat(key)); m.clippingPlanes = clip; m.clipIntersection = true; addCap(m, SECTION_HEX); m.userData.spool = spool; mats[k] = m; }
     return mats[k];
   }
-  function heatMat() { return mats.heat || (mats.heat = B.own(new T.MeshStandardMaterial({ vertexColors: true, metalness: 0, roughness: .62, envMapIntensity: .35 }))); }
+  function heatMat() { return mats.heat || (mats.heat = B.own(sectionMat(false))); }
   function smat(key, spool) {
     const k = 's-' + key + (spool || '');
     if (!mats[k]) { mats[k] = B.own(makeMat(key)); mats[k].userData.spool = spool || null; mats[k].userData.base = mats[k].color.clone(); }
@@ -2558,7 +2637,7 @@ function makeEngineBench() {
   }
   function turbMat(spool) {
     const k = 'turb' + spool; if (mats[k]) return mats[k];
-    const m = B.own(makeMat('nickel', { emissive: new T.Color('#ff5a14'), emissiveIntensity: 0 })); m.clippingPlanes = clip; m.clipIntersection = true; addCap(m, '#3a4048'); m.userData.spool = spool; m.userData.hot = true;
+    const m = B.own(makeMat('nickel', { emissive: new T.Color('#a8300e'), emissiveIntensity: 0 })); m.clippingPlanes = clip; m.clipIntersection = true; addCap(m, SECTION_HEX); m.userData.spool = spool; m.userData.hot = true;
     return (mats[k] = m);
   }
   function buildFan() {
@@ -2665,7 +2744,7 @@ function makeEngineBench() {
     /* nacelle */
     if (L.nac) {
       const n = L.nac, loop = n.inner.concat(n.outer.slice().reverse()), xIn = n.inner[3][0];
-      if (!mats.nacPaint) mats.nacPaint = B.own(makeMat('paint', { color: new T.Color('#cdcac3') }));
+      if (!mats.nacPaint) mats.nacPaint = B.own(makeMat('paint', { color: new T.Color('#a9adb2'), clearcoat: .35, roughness: .5 }));
       const inSet = new Set(n.inner.map(p => p[0].toFixed(5) + ',' + p[1].toFixed(5))), isIn = p => inSet.has(p[0].toFixed(5) + ',' + p[1].toFixed(5));
       const m = mesh(B.own(toGeo(revolve(loop, KEEP[0], KEEP[1], segs, { colorFn: x => heatCol(x), edgeGroup: (a, b) => isIn(a) && isIn(b) && a[0] > xIn ? 2 : 0 }))), [mats.nacPaint, heatMat(), smat('casing')], 'nacelle'); tagBlock(m, 'inlet'); stat.add(m);
       const lip = n.inner.slice(0, 4).concat(n.outer.slice(0, 2).reverse()).map(p => [p[0] - 0.002, p[1]]);
@@ -2885,7 +2964,7 @@ function makeEngineBench() {
       const c = new T.Color(SPOOL_COL[m.userData.spool] || '#c9ced4');
       if (!m.userData.base) m.userData.base = m.color.clone();
       m.color.copy(m.userData.base).lerp(c, 0.65 * k);
-      if (m.userData.cap) m.userData.cap.value.set('#3a4048').lerp(c, 0.8 * k);
+      if (m.userData.cap) m.userData.cap.value.set(SECTION_HEX).lerp(c, 0.8 * k);
     });
     fx.visible = k < 0.5;
   }

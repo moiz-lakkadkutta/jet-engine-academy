@@ -90,13 +90,18 @@
     emitSafeRect();
   }
   function emitSafeRect() {
-    const s = $('sl-stage').getBoundingClientRect(), cap = $('sl-caption');
-    const capH = cap.offsetParent ? cap.getBoundingClientRect().height : 0;
+    /* the camera fits the model inside this rectangle: below the caption's real bottom edge (with its links and
+       predict buttons), above the engine bar and the sheet, left of the view column (critique 17) */
+    const s = $('sl-stage').getBoundingClientRect(), cap = $('sl-caption'), eng = $('sl-engine');
+    const capB = cap.offsetParent ? cap.getBoundingClientRect().bottom - s.top : 0;
+    const engT = eng && eng.offsetParent ? eng.getBoundingClientRect().top - s.top : s.height - 160;
     let r;
-    if (ui.layout === 'dock') r = { x: 24, y: 72 + Math.min(200, capH) + 16, w: s.width - 24 - 84, h: 0 };
+    if (ui.layout === 'dock') r = { x: 24, y: Math.max(72, capB + 16), w: s.width - 24 - 84, h: 0 };
     else if (ui.detent === 'half') r = { x: 12, y: 100, w: s.width - 24, h: 0 };
-    else { const cb = cap.offsetParent ? cap.getBoundingClientRect().bottom - s.top : 100; r = { x: 12, y: Math.max(100, Math.min(100 + 190, cb + 8)), w: s.width - 24, h: 0 }; }
-    const bottom = ui.layout === 'dock' ? s.height - 160 : s.height - sheetH() - (ui.detent === 'half' ? 64 : 100);
+    else r = { x: 12, y: Math.max(100, capB + 16), w: s.width - 24, h: 0 };
+    let bottom = ui.layout === 'dock' ? engT - 12 : Math.min(engT - 8, s.height - sheetH() - (ui.detent === 'half' ? 64 : 100));
+    /* never squeeze the model below a usable height: let the top edge give way first */
+    if (bottom - r.y < 200 && ui.detent !== 'half') r.y = Math.max(72, bottom - 200);
     r.h = Math.max(120, bottom - r.y); r.layout = ui.layout;
     SL.emit('safe-rect', r);
     if (SL.scene && SL.scene.resize) try { SL.scene.resize(); } catch (e) { /* scene owns its errors */ }
@@ -132,7 +137,7 @@
     emitSafeRect();
   }
   const partName = p => ({ fan: 'Fan', comp: 'Compressor', turb: 'Turbine', inlet: 'Inlet', nozzle: 'Nozzle', comb: 'Combustor', engine: 'Engine' })[p] || p;
-  function setPart(p) { if (p === ui.part || partWhyNot(p)) return; const from = ui.workbench; ui.part = p; chartTab = null; analogyShown = true; renderDock(); renderCaption(); renderStrip(); renderView(); SL.emit('workbench-change', { workbench: ui.workbench, part: p, from }); scheduleSave(); }
+  function setPart(p) { if (p === ui.part || partWhyNot(p)) return; const from = ui.workbench; ui.part = p; if (POSES[poseBench()]) ui.pose = POSES[poseBench()][0]; chartTab = null; analogyShown = true; renderDock(); renderCaption(); renderStrip(); renderView(); SL.emit('workbench-change', { workbench: ui.workbench, part: p, from }); scheduleSave(); }
 
   /* ------------------------------------------------------------------ the dock: head, controls, local, chart */
   let moreOpen = false, openSection = null, chartTab = null, showTable = false;
@@ -431,73 +436,125 @@
 
   /* ------------------------------------------------------------------ the engine strip (SVG) */
   const SVGNS = 'http://www.w3.org/2000/svg';
+  /* The engine strip: a readable half-section of the current engine (critique 9). Drawn in the zone coordinates of
+     D.STRIP (so taps, the ripple and the zone deltas line up) with radial proportions from the architecture: a big fan
+     and a small core for an airliner, a slim tube for a turbojet, a radial impeller bulge for a centrifugal compressor,
+     a long jet pipe and petal nozzle for an afterburner. Gas is tinted by the live station temperatures. */
   function stripGeom() {
-    const h = ui.layout === 'sheet' ? 36 : 56, a = st.design.arch, fanless = !(a.bpr > 0.05);
-    const cy = h - 4, coreH = h * (fanless ? 0.42 : 0.26);
-    return { h, cy, coreH, fanless, gasY: cy - coreH * 0.8 };
+    const sheet = ui.layout === 'sheet', h = sheet ? 56 : 72, a = st.design.arch, fanless = !(a.bpr > 0.05);
+    const cy = h - 3, R = h - 6;
+    const rc = fanless ? 0.62 : Math.max(0.5, clamp(1.1 / Math.sqrt(1 + a.bpr) + 0.1, 0.32, 0.86) * 0.86);
+    return { h, cy, R, rc, fanless, labels: !sheet, total: sheet ? h + 4 : h + 24, coreH: R * rc, gasY: cy - R * rc * 0.62 };
   }
   function renderStrip() {
     const svg = $('sl-strip'), wrap = $('sl-strip-wrap'); const w = Math.max(200, wrap.clientWidth || 600);
-    const G = stripGeom(), h = G.h, cy = G.cy, coreH = G.coreH, fanless = G.fanless;
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const SG = stripGeom(), h = SG.h, cy = SG.cy, RR = SG.R, rc = SG.rc, fanless = SG.fanless, lerp = (p, q, t) => p + (q - p) * t;
+    svg.setAttribute('viewBox', `0 0 ${w} ${SG.total}`);
     const d = st.design, a = d.arch, res = R() && R().engine ? R() : lastGood, E = res && res.engine;
-    const bpr = a.bpr, fanH = fanless ? coreH * 1.35 : Math.min(cy - 3, coreH * (1.75 + 1.6 * clamp(bpr / 12, 0, 1)));
+    const failed = !!(R() && R().ok === false);
     const zx = id => { const z = D.STRIP.zones.find(z => z.id === id); return [z.x0 * w, z.x1 * w]; };
+    const [ix0, ix1] = zx('inlet'), [fx0, fx1] = zx('fan'), [cx0, cx1] = zx('comp'), [bx0, bx1] = zx('comb'), [tx0, tx1] = zx('turb'), [nx0, nx1] = zx('nozzle');
+    const Y = r => cy - RR * r, L = (x0, x1, t) => x0 + (x1 - x0) * t;
+    const P = pts => pts.map((p, i) => `${i ? 'L' : 'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    const cd = d.nozzle.type === 'cd', ramp = d.inlet.type !== 'pitot', mixed = !fanless && a.exhaust === 'mixed', ab = !!a.afterburner;
+    const centrif = a.hpcType === 'centrifugal', cans = /can/.test(String(d.comb.layout)), geared = !!a.geared && !fanless;
+    const bpr = a.bpr;
     let g = '';
     const stops = E && E.stations.length ? E.stations.map(s => `<stop offset="${clamp(s.x, 0, 1)}" stop-color="${CH ? CH.tempColor(s.T) : '#8fd0ff'}"/>`).join('') : '<stop offset="0" stop-color="#3f9cff"/><stop offset="1" stop-color="#ff9a3c"/>';
     g += `<defs><linearGradient id="slg" x1="0" x2="${w}" y1="0" y2="0" gradientUnits="userSpaceOnUse">${stops}</linearGradient></defs>`;
-    const [fx0, fx1] = zx('fan'), [cx0, cx1] = zx('comp'), [bx0, bx1] = zx('comb'), [tx0, tx1] = zx('turb'), [nx0, nx1] = zx('nozzle');
-    const Y = k => cy - coreH * k, P = pts => pts.map((p, i) => `${i ? 'L' : 'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
-    const cd = d.nozzle.type === 'cd';
-    /* core casing (outer wall of the core gas path) and hub (inner wall), as heights above the axis */
-    const casing = fanless
-      ? [[fx0, Y(1.2)], [fx1, Y(1.25)], [cx0, Y(1.25)], [cx1, Y(0.95)], [bx0, Y(1.0)], [bx1, Y(1.0)], [tx0, Y(0.95)], [tx1, Y(1.15)], [a.afterburner ? nx0 : tx1 + 8, Y(1.15)], [nx1, Y(cd ? 1.1 : 0.8)]]
-      : [[fx1, Y(1.3)], [cx0, Y(1.28)], [cx1, Y(0.95)], [bx0, Y(1.0)], [bx1, Y(1.0)], [tx0, Y(0.95)], [tx1, Y(1.2)], [nx1, Y(cd ? 1.05 : 0.8)]];
-    const hub = fanless
-      ? [[fx0 + 2, cy], [fx1, Y(0.5)], [cx0, Y(0.5)], [cx1, Y(0.7)], [bx0, Y(0.62)], [tx0, Y(0.62)], [tx1, Y(0.5)], [nx1 - 6, Y(0.15)], [nx1, cy]]
-      : [[fx0 + 2, cy], [(fx0 + fx1) / 2, Y(0.6)], [fx1, Y(0.62)], [cx0, Y(0.6)], [cx1, Y(0.72)], [bx0, Y(0.65)], [tx0, Y(0.65)], [tx1, Y(0.5)], [nx1 - 6, Y(0.15)], [nx1, cy]];
-    /* bypass duct: nacelle above the core */
-    if (!fanless) {
-      const exitX = a.exhaust === 'mixed' ? nx0 + (nx1 - nx0) * 0.6 : cx0 + (cx1 - cx0) * (bpr > 4 ? 0.95 : 0.8), exitY = a.exhaust === 'mixed' ? Y(1.25) : cy - fanH * 0.86;
-      const lipY = cy - fanH - 1, outY = lipY - Math.max(3, h * 0.07);
-      const coreCowl = a.exhaust === 'mixed' ? [[fx1, Y(1.3)], [cx1, Y(1.45)], [nx0, Y(1.3)]] : [[fx1, Y(1.3)], [cx0 + (cx1 - cx0) * 0.55, Y(1.7)], [exitX, Y(1.55)], [bx1, Y(1.25)], [tx1, Y(1.2)]];
-      const bypass = [[fx0 + 2, lipY], [exitX, exitY]].concat(coreCowl.slice().reverse()).concat([[fx1, Y(0.62)], [fx0 + 2, Y(0.62)]]);
-      g += `<path d="${P(bypass)} Z" fill="#3f9cff" fill-opacity=".10"/>`;
-      g += `<path d="M ${fx0 - 2} ${lipY + 2} Q ${fx0 - 3} ${outY} ${fx0 + 6} ${outY} L ${fx0 + (exitX - fx0) * 0.55} ${outY - 1} L ${exitX} ${exitY - 2} L ${exitX} ${exitY} L ${fx0 + 2} ${lipY} Z" fill="var(--ink-3)" fill-opacity=".35" stroke="var(--ink-2)" stroke-width="1"/>`;
-      g += `<path d="${P(coreCowl)}" fill="none" stroke="var(--ink-2)" stroke-width="1"/>`;
-      /* fan blade */
-      const fxm = fx0 + (fx1 - fx0) * 0.45;
-      g += `<path d="M ${fxm - 2} ${Y(0.6)} L ${fxm + 2} ${lipY + 1.5} L ${fxm + 5} ${lipY + 1.5} L ${fxm + 4} ${Y(0.6)} Z" fill="var(--ink-2)"/>`;
-      if (a.geared) g += `<rect x="${fx1 + 2}" y="${Y(0.58)}" width="10" height="${coreH * 0.45}" rx="3" fill="none" stroke="var(--ink-2)"/>`;
+    /* the core gas path: casing (outer wall) and hub (inner wall) as radii along x */
+    const c0 = fanless ? rc : rc, cxS = fanless ? ix1 : fx1;     // where the core starts
+    const casing = [], hub = [];
+    const pushC = (x, rCas, rHub) => { casing.push([x, Y(rCas)]); hub.push([x, Y(rHub)]); };
+    if (fanless) { pushC(ix0 + 4, c0 * 0.92, 0.0); pushC(ix1, c0, c0 * 0.3); pushC(fx1, c0, c0 * 0.32); }
+    else pushC(fx1, c0, c0 * 0.36);
+    if (centrif) {
+      /* one radial impeller: the casing sweeps out to a big radius, then turns back into the combustor */
+      const rImp = fanless ? 0.97 : Math.min(0.98, c0 * 1.5);
+      pushC(L(cx0, cx1, 0.25), c0 * 0.98, c0 * 0.46); pushC(L(cx0, cx1, 0.55), rImp * 0.9, c0 * 0.5); pushC(L(cx0, cx1, 0.75), rImp, c0 * 0.78); pushC(cx1, rImp * 0.86, c0 * 0.62);
+    } else {
+      for (let i = 1; i <= 6; i++) { const t = i / 6; pushC(L(cx0, cx1, t), c0 * (1 - 0.2 * t), c0 * (0.36 + 0.2 * t)); }
     }
-    /* core annulus filled with the live temperature ramp */
-    g += `<path d="${P(casing.concat(hub.slice().reverse()))} Z" fill="url(#slg)" fill-opacity=".28"/>`;
+    const rCb = centrif ? Math.max(c0 * 0.86, 0.72) : c0 * 0.86;
+    pushC(L(bx0, bx1, 0.15), rCb * 1.04, c0 * 0.42); pushC(L(bx0, bx1, 0.85), rCb * 1.04, c0 * 0.42); pushC(bx1, rCb, c0 * 0.46);
+    for (let i = 1; i <= 4; i++) { const t = i / 4; pushC(L(tx0, tx1, t), lerp(c0 * 0.84, c0 * 1.0, t), lerp(c0 * 0.46, c0 * 0.3, t)); }
+    const rT = c0 * 1.0, hubEnd = c0 * 0.3;
+    /* exhaust: plug for a separate-flow turbofan, open pipe otherwise; afterburner = long straight pipe, petal nozzle */
+    const plug = !fanless && !mixed && !ab && !cd;
+    let rThroat, rExit;
+    if (plug) { rThroat = c0 * 0.72; pushC(L(nx0, nx1, 0.55), rThroat, hubEnd * 0.45); pushC(L(nx0, nx1, 0.8), rThroat * 0.98, 0.02); }
+    else if (ab) { const rP = Math.max(rT, mixed ? c0 * 1.02 : rT); pushC(L(nx0, nx1, 0.12), rP, hubEnd * 0.4); pushC(L(nx0, nx1, 0.2), rP, 0); pushC(L(nx0, nx1, 0.72), rP, 0); rThroat = rP * 0.78; rExit = cd ? rP * 0.94 : rThroat; pushC(L(nx0, nx1, 0.84), rThroat, 0); pushC(nx1 - 2, rExit, 0); }
+    else { rThroat = rT * (cd ? 0.7 : 0.78); rExit = cd ? rT * 0.86 : rThroat; pushC(L(nx0, nx1, 0.2), rT * 0.98, hubEnd * 0.3); pushC(L(nx0, nx1, 0.32), rT * 0.94, 0); pushC(L(nx0, nx1, cd ? 0.6 : 0.85), rThroat, 0); if (cd) pushC(nx1 - 2, rExit, 0); }
+    /* nacelle and bypass duct */
+    if (!fanless) {
+      const rFan = 0.9, rNi = 0.92, rNo = 1.0;
+      const xB = mixed ? L(nx0, nx1, ab ? 0.12 : 0.35) : L(cx0, cx1, bpr > 4 ? 0.55 : 0.85);
+      const cowlAt = x => { let k = 1; while (k < casing.length - 1 && casing[k][0] < x) k++; const p = casing[k - 1], q = casing[k], f = clamp((x - p[0]) / ((q[0] - p[0]) || 1), 0, 1); return p[1] + (q[1] - p[1]) * f - 3; };
+      const rExitB = mixed ? c0 * 1.06 : Math.min(rNi * 0.96, rc + (rNi - rc) * 0.7);
+      const nacIn = [[ix0 + 3, Y(rNi * 0.94)], [fx0, Y(rNi * 0.98)], [fx1, Y(rNi)], [L(fx1, xB, 0.4), Y(rNi * 0.99)], [xB, Y(rExitB)]];
+      const nacOut = [[xB, Y(rExitB + 0.08)], [L(fx1, xB, 0.5), Y(rNo)], [fx0, Y(rNo)], [ix0 + 8, Y(rNo * 0.99)], [ix0, Y(rNi * 0.97)]];
+      /* bypass air */
+      const coreTop = []; for (let i = 0; i <= 10; i++) { const x = L(fx1, xB, i / 10); coreTop.push([x, cowlAt(x) - (mixed ? 0 : 2)]); }
+      const byp = [[fx0, Y(rNi)], [fx1, Y(rNi)]].concat(nacIn.slice(3), coreTop.slice().reverse(), [[fx1, Y(c0 + 0.02)], [fx0, Y(rFan * 0.36)]]);
+      g += `<path d="${P(byp)} Z" fill="#3f9cff" fill-opacity="${failed ? 0.1 : 0.3}"/>`;
+      g += `<path d="${P(nacIn.concat(nacOut))} Z" fill="#5d646d" fill-opacity=".85" stroke="var(--ink-2)" stroke-width="1"/>`;
+      /* core cowl over the compressor (the splitter lip) */
+      g += `<path d="${P(coreTop)}" fill="none" stroke="var(--ink-2)" stroke-width="1"/>`;
+      /* fan blade and outlet guide vanes */
+      const fb = L(fx0, fx1, 0.32);
+      g += `<path d="M ${fb} ${Y(rFan * 0.36)} L ${fb + 3} ${Y(rFan * 0.98)} L ${fb + 11} ${Y(rFan * 0.98)} L ${fb + 8} ${Y(rFan * 0.36)} Z" fill="#aeb6c0"/>`;
+      const og = L(fx0, fx1, 0.8);
+      g += `<line x1="${og}" y1="${Y(c0 + 0.04)}" x2="${og + 3}" y2="${Y(rNi * 0.99)}" stroke="var(--ink-2)" stroke-width="2"/>`;
+      /* spinner */
+      g += `<path d="M ${fx0 - 2} ${cy} Q ${fx0 - 1} ${Y(rFan * 0.3)} ${fb} ${Y(rFan * 0.36)} L ${fx1} ${Y(c0 * 0.5)} L ${fx1} ${cy} Z" fill="#2a3038" stroke="var(--ink-3)"/>`;
+      if (geared) g += `<rect x="${fx1 - 4}" y="${Y(c0 * 0.46)}" width="14" height="${(RR * c0 * 0.3).toFixed(1)}" rx="3" fill="#b08d57" fill-opacity=".8"/>`;
+    } else {
+      /* turbojet intake lip and bullet */
+      g += `<path d="M ${ix0} ${Y(c0 * 1.06)} L ${ix0 + 8} ${Y(c0 * 1.1)} L ${fx1} ${Y(c0 + 0.06)} L ${fx1} ${Y(c0)} L ${ix0 + 4} ${Y(c0 * 0.96)} Z" fill="#5d646d" stroke="var(--ink-2)"/>`;
+    }
+    if (ramp) {
+      /* a two-dimensional intake: sharp lip and a ramp angled into the flow */
+      const top = fanless ? c0 * 1.1 : 0.99;
+      const rx = L(ix0, ix1, 0.62);
+      g += `<path d="M ${ix0} ${Y(top * 0.96)} L ${ix1} ${Y(top)} L ${ix1} ${Y(top * 0.9)} L ${rx} ${Y(top * 0.76)} Z" fill="#8f969e" stroke="var(--ink-2)" stroke-linejoin="round"/>`;
+    }
+    /* the core gas path, filled by temperature */
+    const core = P(casing.concat(hub.slice().reverse())) + ' Z';
+    g += `<path d="${core}" fill="url(#slg)" fill-opacity="${failed ? 0.18 : 0.55}"/>`;
+    /* metal: casing wall and the rotor drum (hub down to the axis) */
     g += `<path d="${P(casing)}" fill="none" stroke="var(--ink-2)" stroke-width="1.25"/>`;
-    g += `<path d="${P(hub)} L ${fx0 + 2} ${cy} Z" fill="#1b2129" stroke="var(--ink-3)" stroke-width="1"/>`;
-    /* inlet ramp for supersonic inlets */
-    if (d.inlet.type !== 'pitot') g += `<path d="M ${fx0 - (fanless ? 0 : 0)} ${Y(1.2)} L 2 ${Y(1.2) + coreH * 0.5}" stroke="var(--ink-2)" stroke-width="1.5"/>`;
-    /* one tick per stage */
+    g += `<path d="${P(hub)} L ${hub[hub.length - 1][0]} ${cy} L ${hub[0][0]} ${cy} Z" fill="#2a3038" stroke="var(--ink-3)" stroke-width="1"/>`;
     const lerpY = (pts, x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const p = pts[i - 1], q = pts[i], f = (x - p[0]) / ((q[0] - p[0]) || 1); return p[1] + (q[1] - p[1]) * f; } return pts[pts.length - 1][1]; };
-    const tick = x => `<line x1="${x.toFixed(1)}" y1="${(lerpY(hub, x) - 1).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(lerpY(casing, x) + 1).toFixed(1)}" stroke="var(--ink-2)" stroke-opacity=".7" stroke-width="1"/>`;
+    const blade = (x, col, op) => `<line x1="${x.toFixed(1)}" y1="${(lerpY(hub, x) - 0.5).toFixed(1)}" x2="${(x + 1.5).toFixed(1)}" y2="${(lerpY(casing, x) + 0.5).toFixed(1)}" stroke="${col}" stroke-opacity="${op}" stroke-width="1.6"/>`;
+    /* compressor stages (an impeller is drawn as a solid sweep) */
     const nC = (a.spools === 3 ? a.stages.ipc : a.stages.lpc) + a.stages.hpc;
-    for (let i = 0; i < nC; i++) g += tick(cx0 + (i + 0.5) / nC * (cx1 - cx0));
+    if (centrif) {
+      const x0 = L(cx0, cx1, 0.3), x1 = L(cx0, cx1, 0.78);
+      g += `<path d="M ${x0} ${lerpY(hub, x0)} Q ${L(x0, x1, 0.75)} ${lerpY(hub, x0)} ${x1} ${lerpY(casing, x1) + 2} L ${x1 - 3} ${lerpY(casing, x1) + 2} Q ${L(x0, x1, 0.55)} ${lerpY(casing, x0) + 2} ${x0} ${lerpY(casing, x0) + 1} Z" fill="#aeb6c0" fill-opacity=".9"/>`;
+      const nAx = Math.max(0, nC - 1); for (let i = 0; i < nAx; i++) g += blade(L(cx0, x0, (i + 0.5) / nAx), '#c9ced4', 0.8);
+    } else for (let i = 0; i < nC; i++) g += blade(cx0 + (i + 0.5) / nC * (cx1 - cx0) - 1, '#c9ced4', 0.75);
+    /* combustor: one annular liner, or separate cans */
+    const lt = Y(rCb * 0.92), lb = Y(c0 * 0.52), lw = bx1 - bx0 - 10;
+    if (cans) { g += `<rect x="${bx0 + 5}" y="${(lt - 3).toFixed(1)}" width="${lw.toFixed(1)}" height="${(lb - lt + 6).toFixed(1)}" rx="${((lb - lt + 6) / 2).toFixed(1)}" fill="#ff7a2e" fill-opacity="${failed ? 0 : 0.28}" stroke="var(--ink-2)"/><line x1="${bx0 + 5 + lw * 0.5}" y1="${(lt - 3).toFixed(1)}" x2="${bx0 + 5 + lw * 0.5}" y2="${(lb + 3).toFixed(1)}" stroke="var(--ink-3)" stroke-dasharray="2 2"/>`; }
+    else g += `<rect x="${bx0 + 5}" y="${lt.toFixed(1)}" width="${lw.toFixed(1)}" height="${(lb - lt).toFixed(1)}" rx="${((lb - lt) / 2).toFixed(1)}" fill="#ff7a2e" fill-opacity="${failed ? 0 : 0.5}" stroke="var(--ink-2)"/>`;
+    /* turbine stages */
     const nT = a.stages.hpt + (a.spools === 3 ? a.stages.ipt : 0) + a.stages.lpt;
-    for (let i = 0; i < nT; i++) g += tick(tx0 + (i + 0.5) / Math.max(1, nT) * (tx1 - tx0));
-    /* combustor can */
-    g += `<rect x="${bx0 + 4}" y="${(Y(0.92)).toFixed(1)}" width="${bx1 - bx0 - 8}" height="${(coreH * 0.24).toFixed(1)}" rx="${coreH * 0.12}" fill="none" stroke="var(--ink-2)" stroke-opacity=".8"/>`;
-    if (a.afterburner) g += `<line x1="${tx1 + 6}" y1="${Y(0.9)}" x2="${nx0}" y2="${Y(0.9)}" stroke="var(--ink-2)" stroke-dasharray="3 2"/>`;
-    /* spools under the gas path */
-    const sp = [['#7fb2ff', fx0 + 6, tx1], ['#ffb14a', cx0 + (cx1 - cx0) * 0.4, tx0 + (tx1 - tx0) * 0.35]];
-    if (a.spools === 3) sp.splice(1, 0, ['#c9ced4', cx0, tx0 + (tx1 - tx0) * 0.6]);
-    if (a.spools === 1) sp.length = 1;
-    sp.forEach((s, i) => { g += `<line x1="${s[1]}" y1="${cy - 1 - i * 3}" x2="${s[2]}" y2="${cy - 1 - i * 3}" stroke="${s[0]}" stroke-width="2" stroke-linecap="round" opacity=".9"/>`; });
-    /* gas-path line stroked with the temperature ramp */
-    g += `<line x1="${fx0}" y1="${G.gasY}" x2="${nx1}" y2="${G.gasY}" stroke="url(#slg)" stroke-width="2" stroke-linecap="round"/>`;
+    for (let i = 0; i < nT; i++) g += blade(tx0 + (i + 0.5) / Math.max(1, nT) * (tx1 - tx0) - 1, '#d8b9a2', 0.8);
+    /* afterburner flame holders */
+    if (ab) { [0.3, 0.38].forEach((t, k) => { const x = L(nx0, nx1, t), r = Y(c0 * (k ? 0.35 : 0.62)); g += `<path d="M ${x} ${r - 4} L ${x + 5} ${r} L ${x} ${r + 4}" fill="none" stroke="var(--ink-2)" stroke-width="1.2"/>`; }); }
+    /* nozzle wall over the exhaust */
+    /* shafts under the gas path, in the house spool colours */
+    const sp = [['#7fb2ff', fanless ? cx0 : fx0 + 6, tx1 - 2], ['#ffb14a', L(cx0, cx1, centrif ? 0.3 : 0.4), L(tx0, tx1, 0.35)]];
+    if (a.spools === 3) sp.splice(1, 0, ['#c9ced4', cx0, L(tx0, tx1, 0.6)]);
+    if (a.spools === 1) { sp.length = 1; sp[0][1] = cx0; sp[0][2] = L(tx0, tx1, 0.5); }
+    sp.forEach((s, i) => { g += `<line x1="${s[1]}" y1="${cy - 2 - i * 3}" x2="${s[2]}" y2="${cy - 2 - i * 3}" stroke="${s[0]}" stroke-width="2" stroke-linecap="round" opacity=".9"/>`; });
+    g += `<line x1="${fanless ? ix0 : fx0}" y1="${cy + 0.5}" x2="${nx1}" y2="${cy + 0.5}" stroke="var(--ink-3)" stroke-dasharray="6 3 1 3" stroke-width="1"/>`;
     g += `<g id="sl-pulse"></g>`;
     const active = ui.workbench === 'engine' ? 'engine' : ui.workbench === 'comb' ? 'comb' : ui.part;
     for (const z of D.STRIP.zones) {
-      const x0 = z.x0 * w, x1 = z.x1 * w, on = z.id === active;
-      g += `<g class="zone" role="button" tabindex="0" data-zone="${z.id}" aria-label="${z.id === 'engine' ? 'Open the Engine bench' : 'Edit the ' + z.label.toLowerCase()}${on ? ', selected' : ''}"><title>${esc(z.label)}</title><rect class="zhit" x="${x0}" y="${h - 44}" width="${x1 - x0}" height="${Math.max(44, h)}" fill="transparent"/>${on ? `<line x1="${x0 + 3}" y1="${h + 3}" x2="${x1 - 3}" y2="${h + 3}" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>` : ''}${z.id === 'engine' ? `<path d="M ${x0 + 8} ${cy - 16} l 7 8 l -7 8" stroke="var(--ink-2)" fill="none" stroke-width="1.5"/>` : ''}</g>`;
+      const x0 = z.x0 * w, x1 = z.x1 * w, on = z.id === active, none = z.id === 'fan' && fanless;
+      const lab = SG.labels && z.id !== 'engine' ? `<text class="zlabel${on ? ' on' : ''}${none ? ' none' : ''}" x="${((x0 + x1) / 2).toFixed(1)}" y="${h + 19}" text-anchor="middle">${esc(none ? 'No fan' : z.label)}</text>` : '';
+      g += `<g class="zone" role="button" tabindex="0" data-zone="${z.id}" aria-label="${z.id === 'engine' ? 'Open the Engine bench' : 'Edit the ' + z.label.toLowerCase()}${on ? ', selected' : ''}"><title>${esc(z.label)}</title>${on ? `<rect x="${x0}" y="0" width="${x1 - x0}" height="${h}" rx="6" fill="#ffffff" fill-opacity=".07"/>` : ''}<rect class="zhit" x="${x0}" y="${Math.min(0, SG.total - 44)}" width="${x1 - x0}" height="${Math.max(44, SG.total)}" fill="transparent"/>${on && z.id !== 'engine' ? `<line x1="${x0 + 3}" y1="${h + 2}" x2="${x1 - 3}" y2="${h + 2}" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>` : ''}${lab}${z.id === 'engine' ? `<path d="M ${x0 + 10} ${cy - 30} l 8 9 l -8 9" stroke="${on ? 'var(--ink)' : 'var(--ink-2)'}" fill="none" stroke-width="${on ? 2 : 1.5}"/>` : ''}</g>`;
     }
     g += `<g id="sl-zdeltas"></g>`;
     svg.innerHTML = g;
@@ -727,11 +784,11 @@
   }
 
   /* ------------------------------------------------------------------ view column (scene through events) */
-  const POSES = { blade: ['wheel', 'blade', 'cascade'], inlet: ['home'], nozzle: ['home'], comb: ['section', 'exit'], engine: ['home', 'shafts'] };
-  const POSE_NAMES = { wheel: 'Whole wheel', blade: 'One blade, side on', cascade: 'Look down the blade', home: 'Home view', section: 'Cut section', exit: 'Exit plane', shafts: 'The shafts' };
-  const OVERLAYS = { blade: ['flow', 'stress'], inlet: ['temperature', 'mach', 'pressure'], nozzle: ['temperature', 'mach', 'pressure'], comb: ['section'], engine: ['flow'] };
+  const POSES = { blade: ['wheel', 'blade', 'cascade'], bladeHot: ['passage', 'wheel', 'cascade'], inlet: ['home'], nozzle: ['home'], comb: ['section', 'exit'], engine: ['home', 'shafts'] };
+  const POSE_NAMES = { passage: 'Close on the blades', wheel: 'Whole wheel', blade: 'One blade, side on', cascade: 'Look down the blade', home: 'Home view', section: 'Cut section', exit: 'Exit plane', shafts: 'The shafts' };
+  const OVERLAYS = { blade: ['flow', 'stress'], bladeHot: ['flow', 'stress'], inlet: ['temperature', 'mach', 'pressure'], nozzle: ['temperature', 'mach', 'pressure'], comb: ['section'], engine: ['flow'] };
   const OV_NAMES = { flow: 'Flow', stress: 'Stress', temperature: 'Temperature', mach: 'Mach', pressure: 'Pressure', section: 'Section' };
-  const poseBench = () => ui.workbench === 'blade' ? 'blade' : ui.workbench === 'duct' ? ui.part : ui.workbench === 'comb' ? 'comb' : 'engine';
+  const poseBench = () => ui.workbench === 'blade' ? (ui.part === 'fan' ? 'blade' : 'bladeHot') : ui.workbench === 'duct' ? ui.part : ui.workbench === 'comb' ? 'comb' : 'engine';
   let wholeEngine = false;
   function renderView() {
     const pb = poseBench(), poses = POSES[pb], ovs = OVERLAYS[pb].filter(o => o !== 'stress' || ui.level >= 3);
