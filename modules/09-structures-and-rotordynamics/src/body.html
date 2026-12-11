@@ -1,0 +1,75 @@
+<div id="app" class="intro booting">
+  <div id="stage">
+    <canvas id="gl" tabindex="0" role="img" aria-label="The spin rig"></canvas>
+    <svg id="r2d" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The spin rig, flat view"></svg>
+    <div class="scrim scrim-top"></div><div class="scrim scrim-side chrome"></div><div class="scrim scrim-bot chrome"></div><div class="scrim scrim-right chrome"></div>
+    <div id="lbl"><svg aria-hidden="true"></svg></div>
+    <div id="tag" aria-hidden="true"></div>
+    <div id="flash"></div>
+    <div id="note2d" role="status"><span>Showing the flat view (3D is not available on this device).</span><button type="button" id="note2dX" aria-label="Dismiss"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div>
+    <div id="introLine" aria-live="polite"></div>
+    <div id="introActs"><button class="btn-p" type="button" id="introGo">Start: why it doesn't fly apart<svg class="ico" viewBox="0 0 24 24" data-i="chev"></svg></button><button class="lnk" type="button" id="introRoute">See the whole route</button></div>
+    <div id="pull" aria-hidden="true"><div class="pl">Pull on this one blade</div><div class="pv"><span id="pullV">1.0</span><small>tonne</small></div><span class="chipc" id="pullC"></span></div>
+    <div id="x2" aria-hidden="true">speed ×2 → pull ×4</div>
+    <div id="dbgsafe"></div>
+  </div>
+  <button id="skip" type="button">Skip intro</button>
+  <header id="top" class="chrome">
+    <a id="wm" class="wordmark" href="../../knowledge-tree/index.html#module-s" title="Back to the knowledge tree"><svg class="ico" viewBox="0 0 24 24" data-i="chevL"></svg><span class="wm-long">Jet Engine Academy</span><span class="wm-short">JEA</span></a>
+    <nav id="chap" aria-label="Chapters"></nav>
+    <div class="top-r">
+      <button id="progBtn" class="pill" type="button" aria-haspopup="dialog"><svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.69" stroke-dashoffset="59.69"/></svg><span class="cnt" id="cnt">0 / 13</span></button>
+      <button id="lvlBtn" class="pill" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="dots" id="lvlDots"></span><span class="lvt" id="lvlT">Student</span></button>
+      <button id="searchBtn" class="ib" type="button" aria-label="Search" data-tip="Search (/)"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg></button>
+      <div class="tools">
+        <button id="xplBtn" class="ib" type="button" aria-pressed="false" aria-label="Explode" data-tip="Explode (E)"><svg class="ico" viewBox="0 0 24 24" data-i="explode"></svg></button>
+        <button id="lblBtn" class="ib" type="button" aria-pressed="true" aria-label="Labels" data-tip="Labels"><svg class="ico" viewBox="0 0 24 24" data-i="label"></svg></button>
+        <button id="strobeBtn" class="ib" type="button" aria-pressed="false" aria-label="Strobe" data-tip="Strobe (S)"><svg class="ico" viewBox="0 0 24 24" data-i="strobe"></svg></button>
+        <button id="motionBtn" class="ib" type="button" aria-pressed="true" aria-label="Motion" data-tip="Motion"><svg class="ico" viewBox="0 0 24 24" data-i="play"></svg></button>
+        <button id="soundBtn" class="ib" type="button" aria-pressed="false" aria-label="Sound" data-tip="Sound"><svg class="ico" viewBox="0 0 24 24" data-i="sound"></svg></button>
+        <button id="themeBtn" class="ib" type="button" aria-label="Sheet theme" data-tip="Light or dark sheet"><svg class="ico" viewBox="0 0 24 24" data-i="theme"></svg></button>
+      </div>
+      <button id="ctlBtn" class="ib" type="button" aria-expanded="false" aria-label="Controls" data-tip="Controls"><svg class="ico" viewBox="0 0 24 24" data-i="controls"></svg></button>
+    </div>
+  </header>
+  <nav id="chips" class="chrome" aria-label="Chapters"></nav>
+  <section id="cap" class="chrome" aria-label="Lesson"></section>
+  <div id="scope" class="chrome" role="group" aria-label="The scope">
+    <div class="sch"><div class="tt" id="scT"></div><div class="vt" id="scV" role="tablist" aria-label="Scope views"></div></div>
+    <div class="scv" id="scBox"><canvas id="scC" aria-hidden="true"></canvas><div class="sh" id="scH"></div></div>
+    <div class="sdots" id="scD"></div>
+    <div class="snote" id="scN"></div>
+    <div class="sro" id="scR" aria-live="off"></div>
+    <table class="sr" id="scTbl"></table>
+  </div>
+  <div id="lever" class="chrome">
+    <div class="lv-ro" id="lvRo"><b>0%</b><span>0 rpm</span></div>
+    <div class="lv-tr" id="lvTr" role="slider" tabindex="0" aria-label="Rotor speed" aria-valuemin="0" aria-valuemax="110" aria-valuenow="0" aria-valuetext="0 percent">
+      <div class="lv-over" id="lvOver"></div>
+      <div class="lv-rail"><i class="lv-fill" id="lvFill"></i></div>
+      <div id="lvBands"></div>
+      <i class="lv-notch" id="lvNotch"></i>
+      <div class="lv-knob" id="lvKnob"><i></i></div>
+      <div class="lv-hint" id="lvHint">Drag me</div>
+    </div>
+    <div class="lv-name">Speed</div>
+  </div>
+  <nav id="rail" class="chrome" aria-label="The route"><svg aria-hidden="true"></svg></nav>
+  <div id="rtip" role="tooltip"></div>
+  <aside id="sheet" aria-label="Sheet" role="dialog">
+    <div class="shh"><i class="shgrab"></i><div class="crumb" id="crumb"></div><button class="sib" type="button" id="shClose" aria-label="Close sheet"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div>
+    <div class="shb" id="shb"></div>
+    <div class="sft" id="sft"></div>
+  </aside>
+  <div class="nudge" id="nudge" role="status"><p id="nudgeT"></p><button class="bk2" type="button" id="nudgeRoute">Back to route</button><button class="btn-p" type="button" id="nudgeGo">Next<svg class="ico" viewBox="0 0 24 24" data-i="chev"></svg></button></div>
+  <div class="pop" id="lvlPop" role="dialog" aria-label="Level filter"></div>
+  <div class="pop" id="ctlPop" role="dialog" aria-label="Controls"></div>
+  <div id="srch" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="dim"></div>
+    <div class="panel"><div class="inr"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg><input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="qres" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search ideas, parts, everyday things"><button class="sib" type="button" id="qx" aria-label="Close search"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div><div class="res" id="qres" role="listbox" aria-label="Results"></div></div>
+  </div>
+  <div id="symtip" role="tooltip"></div>
+  <div id="tipx" role="tooltip"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+  <div id="dbg"></div>
+</div>
