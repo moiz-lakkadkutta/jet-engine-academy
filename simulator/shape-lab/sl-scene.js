@@ -444,7 +444,7 @@ const SHADER_TAIL = `
 /* materials shared by every bench (house §4.7) */
 const MATDEF = {
   titanium: { c: '#858c95', m: 1, r: .38, e: .55 }, steel: { c: '#737a83', m: 1, r: .42, e: .58 }, nickel: { c: '#6e6862', m: 1, r: .46, e: .55 },
-  composite: { c: '#23272e', m: .2, r: .4, e: .6 }, aluminium: { c: '#b9bec5', m: 1, r: .28, e: .62 }, polished: { c: '#dfe3e8', m: 1, r: .12, e: .8 },
+  composite: { c: '#23272e', m: .2, r: .4, e: .6 }, aluminium: { c: '#b9bec5', m: 1, r: .28, e: .62 }, polished: { c: '#c9ced4', m: 1, r: .18, e: .55 },
   casing: { c: '#5d636b', m: .85, r: .5, e: .45 }, drum: { c: '#666d75', m: 1, r: .4, e: .55 },
   paint: { c: '#e9e6df', m: 0, r: .42, phys: 1 }, dark: { c: '#1d2126', m: .3, r: .55 }, liner: { c: '#2a2e34', m: 0, r: .85 },
   hole: { c: '#07080a', m: 0, r: .9 }, bolt: { c: '#b9bec5', m: 1, r: .25 },
@@ -1603,7 +1603,9 @@ function makeDuctBench() {
   function cutMat() { return mats.cut || (mats.cut = B.own(sectionMat(false))); }
   function buildFan() {
     B.clear(fan);
-    const row = rowOf(designNow(), 'fan'), spec = bladeSpec(row, 'fan');
+    /* a turbojet has no fan: show the face of its first compressor stage instead (critique 21) */
+    const noFan = !(sec(designNow(), 'arch').bpr > 0.05);
+    const row = noFan ? Object.assign({}, rowOf(designNow(), 'comp'), { hubTip: 0.42, count: 30, chord: 30, twist: 30, sweep: 0, lean: 0 }) : rowOf(designNow(), 'fan'), spec = bladeSpec(row, noFan ? 'comp' : 'fan');
     const m = loftBlade(spec, 3, 6, { rootCap: true });
     const g = toGeo(m); const N = row.count;
     const im = new T.InstancedMesh(B.own(g), sharedMat('titanium'), N); const M4 = new T.Matrix4();
@@ -1709,14 +1711,36 @@ function makeDuctBench() {
         for (let k = 0; k <= 70; k++) { const x = lerp(M.xStart, 0.4, k / 70), lo_ = x < M.x0 ? M.y0 : M.wallLo(x), hi_ = x < M.xC ? M.yC : M.wallHi(x); const y = lerp(lo_ + 0.02, hi_ - 0.02, f * (x < M.xC ? Math.min(1, F.mfr) : 1)); pts.push([x, y, 0.014]); T_.push(tOfC(ff(clamp((x - xa) / (xb - xa), 0, 1), f).T)); }
         lines.push({ pts, T: T_, seed: i * 0.29 % 1 });
       }
+      /* unstart: the air the engine will not take spills over the cowl lip (critique 21) */
+      const spill = F.M0 > 1 && F.mode === 'spill';
+      if (spill) {
+        const NS = G.tierName === 'low' ? 3 : 5, xs0 = isFinite(sh.normalX) ? sh.normalX : M.xC - 0.3;
+        for (let i = 0; i < NS; i++) {
+          const f = (i + 0.5) / NS, y0 = lerp(M.yC - 0.25, M.yC + 0.15, f), pts = [], T_ = [];
+          for (let k = 0; k <= 60; k++) {
+            const x = lerp(M.xStart, M.xC + 1.2, k / 60), bend = sstep(xs0 - 0.35, M.xC + 0.1, x);
+            const y = y0 + bend * (0.32 + 0.25 * (1 - f)) + 0.08 * sstep(M.xC, M.xC + 1.2, x);
+            pts.push([x, y, 0.016]); T_.push(tOfC(x < xs0 ? F.T0t - 60 : F.T0t - 10));
+          }
+          lines.push({ pts, T: T_, seed: (0.13 + i * 0.37) % 1 });
+        }
+      }
       addRibbons(lines, 0.35 + 0.25 * Math.min(2, F.M0));
+      if (spill) {
+        /* the expelled shock: a bright bowed sheet standing off the cowl lip, curving downstream at both ends */
+        const yA = M.wallLo(Math.max(M.x0, Math.min(sh.normalX || M.xC, M.xC))) + 0.01, yB = M.yC + 0.42, xm = isFinite(sh.normalX) ? Math.min(sh.normalX, M.xC - 0.12) : M.xC - 0.3;
+        const curve = []; for (let i = 0; i <= 8; i++) { const t = i / 8, y = lerp(yA, yB, t), k = (t - 0.45) / 0.55; curve.push([xm + 0.28 * k * k, y]); }
+        for (let i = 0; i < 8; i++) addShockPlane(curve[i], curve[i + 1], -1, 0, 1.25);
+        S.spillPulse = S.wasSpill ? S.spillPulse || 0 : 1;
+      }
+      S.wasSpill = spill;
       /* oblique shock planes from each ramp corner, the terminal normal shock */
       sh.forEach(q => {
         if (q.kind !== 'oblique') return;
         const L = q.len, a = q.ang * DEG, e = [q.p[0] + L * Math.cos(a), q.p[1] + L * Math.sin(a)];
         addShockPlane(q.p, e, -1, 0.0, q.detached ? 0.4 : 0.75);
       });
-      if (F.M0 > 1 && isFinite(sh.normalX)) { const x = sh.normalX; addShockPlane([x, x < M.xC ? M.wallLo(x) + 0.01 : M.wallLo(x) + 0.01], [x + (x < M.xC ? 0.18 : 0), x < M.xC ? M.yC + 0.22 : M.wallHi(x) - 0.01], -1, 0, 1.0); S.shockAt = [x, (M.wallLo(x) + M.wallHi(Math.max(x, M.xC))) / 2]; }
+      if (F.M0 > 1 && isFinite(sh.normalX) && !spill) { const x = sh.normalX; addShockPlane([x, x < M.xC ? M.wallLo(x) + 0.01 : M.wallLo(x) + 0.01], [x + (x < M.xC ? 0.18 : 0), x < M.xC ? M.yC + 0.22 : M.wallHi(x) - 0.01], -1, 0, 1.0); S.shockAt = [x, (M.wallLo(x) + M.wallHi(Math.max(x, M.xC))) / 2]; }
       B.anchors['inlet.shock'] = S.shockAt ? [S.shockAt[0], S.shockAt[1], 0] : [M.P1[0], M.P1[1] + 0.2, 0];
       B.anchors['inlet.lip'] = [M.xC, M.yC, 0]; B.anchors['inlet.ramp'] = [M.P1[0], M.P1[1], 0]; B.anchors['inlet.fan'] = [0, 0.7, 0];
       B.anchors['inlet.handle'] = [M.P1[0], M.P1[1], 0.02];
@@ -1818,16 +1842,17 @@ function makeDuctBench() {
     const pAt = (u, v) => {
       const xi = u * Lp, cell = F.count ? Math.cos(TAU * xi / s) * Math.exp(-xi / (F.count * s + 1e-6)) : 0, decay = Math.exp(-xi / (3 * D));
       const Mx = Math.max(0.05, (end.M * (1 + 0.18 * F.strength * cell * (F.regime === 'overexpanded' ? -1 : 1))) * (0.4 + 0.6 * decay));
-      const Tx = lerp(15, end.T, 0.25 + 0.75 * decay);
+      const Tx = lerp(15, (end.T + 273.15) * (1 + 0.2 * end.M * end.M) - 273.15, 0.25 + 0.75 * decay);   // how hot the jet is: its total temperature
       return { M: Mx, T: Tx, p01: clamp(0.5 - 0.35 * cell, 0, 1) };
     };
     paintField(pt, (u, v, o) => fieldRGB(S.field, pAt(u, v), o), { alphaAt: (u, v) => (1 - sstep(0.45, 1, u)) * (1 - 0.7 * sstep(0.6, 1, v)) * 0.75, wall: false });
     fx.add(mesh(B.own(toGeo(fieldStrip(pxs, plo, phi, (x, r) => [x, r, 0.003], 10))), fieldMat(pt), 'plume-field'));
     /* 3D plume body */
     const prof = pxs.map((x, i) => [x, phi[i] * 1.02]);
-    const Ttot = (F.Te + 273.15) * (1 + 0.2 * F.me * F.me) - 273.15, core = css(tempRGB(clamp(Ttot, 700, 1400)));
+    const Ttot = (F.Te + 273.15) * (1 + 0.2 * F.me * F.me) - 273.15; F.Tt = Ttot;
+    const core = css(tempRGB(clamp(Ttot, 500, 1500))), edgeC = css(tempRGB(clamp(Ttot * 0.55, 250, 900)));
     const pb = lathe(prof, 56, 0, 360, (i) => { const t = i / (prof.length - 1); return Math.pow(1 - t, 1.6) * sstep(0, 0.03, t); });
-    const pm = B.own(glowMat(core, F.regime === 'ideal' ? 0.13 : 0.16, { core: '#ffd9a0', pow: 1.4, side: T.DoubleSide }));
+    const pm = B.own(glowMat(edgeC, F.regime === 'ideal' ? 0.16 : 0.2, { core, pow: 1.4, side: T.DoubleSide }));
     fx.add(Object.assign(new T.Mesh(B.own(pb), pm), { renderOrder: 3 }));
     /* shock diamonds: alternating bright diamonds and dim barrels */
     if (F.count > 0) {
@@ -1837,7 +1862,14 @@ function makeDuctBench() {
         const xc = M.xE + s * (i + (F.regime === 'overexpanded' ? 0.15 : 0.5)), half = s * 0.32, rmax = M.rE * (0.55 - 0.03 * i), br = Math.pow(0.78, i) * clamp(0.5 + F.strength, 0.4, 1.4);
         parts.push({ prof: [[xc - half, 0], [xc - half * 0.4, rmax * 0.85], [xc, rmax], [xc + half * 0.4, rmax * 0.85], [xc + half, 0]], br });
       }
-      parts.forEach(q => { const g = lathe(q.prof, 28, 0, 360, () => q.br); const m = B.own(glowMat('#ff9a3c', 0.9, { core: '#fff1d6', pow: 0.7, side: T.DoubleSide })); fx.add(Object.assign(new T.Mesh(B.own(g), m), { renderOrder: 8 })); });
+      /* luminous, soft-edged, translucent cells on the axis: bright diamond, dim barrel, fading downstream (critique 20) */
+      parts.forEach((q, i) => {
+        const prD = []; const x0 = q.prof[0][0], x1 = q.prof[q.prof.length - 1][0], rm = q.prof[2][1];
+        for (let k = 0; k <= 14; k++) { const t = k / 14; prD.push([lerp(x0, x1, t), rm * Math.pow(Math.sin(Math.PI * t), 1.3)]); }
+        const amp = (i % 2 ? 0.45 : 1) * q.br, hotC = css(tempRGB(clamp(S.flow.Tt || 900, 600, 1500)));
+        const g = lathe(prD, 32, 0, 360, () => 1); const m = B.own(glowMat(hotC, 0.55 * amp, { core: '#fff1d6', pow: 1.8, side: T.FrontSide }));
+        fx.add(Object.assign(new T.Mesh(B.own(g), m), { renderOrder: 8 }));
+      });
       if (F.regime === 'underexpanded' && F.pe_pa > 2.2) addShockLathe([[M.xE + s * 0.45, 0], [M.xE + s * 0.45, M.rE * 0.45]], 0.9);
     }
     /* a normal shock standing inside the bell */
@@ -1850,8 +1882,11 @@ function makeDuctBench() {
     const lines = [], NR = G.tierName === 'low' ? 6 : 9;
     for (let i = 0; i < NR; i++) {
       const f = (i + 0.5) / NR, pts = [], T_ = [];
-      for (let k = 0; k <= 70; k++) { const x = lerp(-0.7, xP1 * 0.9 + M.xE * 0.1, k / 70); const r = x <= M.xE ? lerp(M.plugAt(x), M.wallAt(x), f) : f * plumeR(F, M, x); pts.push([x, r, 0.012]); const u = x <= M.xE ? clamp(x / Math.max(.3, M.xE), 0, 1) : 1; T_.push(tOfC(x <= M.xE ? F.prof(u).T : pAt(clamp((x - M.xE) / Lp, 0, 1), f).T)); }
+      const Ttot_ = q => (q.T + 273.15) * (1 + 0.2 * q.M * q.M) - 273.15;
+      for (let k = 0; k <= 70; k++) { const x = lerp(-0.7, xP1 * 0.9 + M.xE * 0.1, k / 70); const r = x <= M.xE ? lerp(M.plugAt(x), M.wallAt(x), f) : f * plumeR(F, M, x); pts.push([x, r, 0.012]); const u = x <= M.xE ? clamp(x / Math.max(.3, M.xE), 0, 1) : 1; T_.push(tOfC(x <= M.xE ? Ttot_(F.prof(u)) : lerp(15, Ttot_(F.prof(1)), Math.exp(-(x - M.xE) / (3 * D))))); }
       lines.push({ pts, T: T_, seed: i * 0.41 % 1 });
+      /* the lower half of the jet too, so the diamonds sit visibly on the jet's axis */
+      lines.push({ pts: pts.filter((p, k) => k % 1 === 0 && p[0] > M.xE - 0.02).map(p => [p[0], -p[1], p[2]]), T: T_.filter((t, k) => pts[k][0] > M.xE - 0.02), seed: (i * 0.41 + 0.5) % 1 });
     }
     addRibbons(lines, 0.35 + 0.3 * Math.min(2.5, F.me));
     B.anchors['nozzle.plume'] = [M.xE + Math.min(Lp, 2 * D), 0, 0];
@@ -1877,7 +1912,7 @@ function makeDuctBench() {
     B.floorY = S.part === 'inlet' ? -1.55 : -1.45; B.floorW = S.part === 'inlet' ? 6 : 9; B.floorD = 3.2; B.floorX = S.part === 'inlet' ? -1.4 : 2.5;
     B.built = true; B.dirty = false;
   };
-  function keyOf(d) { return S.part === 'inlet' ? JSON.stringify(sec(d, 'inlet')) + rowOf(d, 'fan').count + G.tierName : JSON.stringify(sec(d, 'nozzle')) + G.tierName; }
+  function keyOf(d) { return S.part === 'inlet' ? JSON.stringify(sec(d, 'inlet')) + rowOf(d, 'fan').count + (sec(d, 'arch').bpr > 0.05 ? 'f' : 'c') + G.tierName : JSON.stringify(sec(d, 'nozzle')) + G.tierName; }
   B.onDesign = function (design, paths, ui) {
     const t0 = now();
     const k = keyOf(design);
@@ -1907,6 +1942,7 @@ function makeDuctBench() {
     return { az: portrait ? -58 : -14, el: 8, pts, pad: 6 };
   };
   B.tick = function (dt, t) {
+    if (S.spillPulse > 0) { S.spillPulse = G.rm ? 0 : Math.max(0, S.spillPulse - dt / 0.7); fx.children.forEach(o => { const u = o.material && o.material.uniforms && o.material.uniforms.uA; if (u) { if (o.userData.a0 == null) o.userData.a0 = u.value; u.value = o.userData.a0 * (1 + 1.2 * Math.sin(Math.PI * (1 - S.spillPulse)) * (S.spillPulse > 0 ? 1 : 0)); } }); }
     if (S.handle) { const hov = G.hover === S.part || (G.drag && G.drag.kind === S.part); S.handle.scale.setScalar(hov ? 1.3 : 1); S.handle.visible = !G.handleHidden; if (S.handle.visible) S.handle.quaternion.copy(G.camera.quaternion); }
     return !G.rm;
   };
@@ -2412,16 +2448,19 @@ function engineLayout(design) {
     if (cen) {
       /* the last stage is an impeller: axial in, radial out, then a radial diffuser */
       const rOut = rm + 0.42 * rCore + h, Li = 0.32 * rCore + 0.1;
-      imp = { x0: x + 0.02, x1: x + Li, rIn: rm - h / 2, rTipIn: rm + h / 2, rOut, b2: Math.max(0.025, h * 0.45) };
-      rows.push({ kind: 'impeller', part: 'comp', spool: c.spool, x0: imp.x0, x1: imp.x1, rh: imp.rIn, rt: imp.rTipIn, block: c.id, imp });
-      x += Li;
-      rm = rOut * 0.9; h = Math.max(0.05, h * 1.2);
+      /* a turbojet's lone impeller is double-sided (the 1940s layout): air enters both faces, the tip sits mid-way */
+      const dbl = !hasFan;
+      imp = { x0: x + 0.02, x1: x + Li, rIn: rm - h / 2, rTipIn: rm + h / 2, rOut, b2: Math.max(0.025, h * 0.45), double: dbl };
+      rows.push({ kind: 'impeller', part: 'comp', spool: c.spool, x0: imp.x0, x1: dbl ? imp.x1 + Li : imp.x1, rh: imp.rIn, rt: imp.rTipIn, block: c.id, imp });
+      if (dbl) { push(imp.x1 - 0.02, imp.rIn, rOut + 0.07); push(imp.x1 + 0.05, imp.rIn, rOut + 0.07); x += 2 * Li + 0.04; push(x, imp.rIn, rOut * 0.86); }
+      else x += Li;
+      rm = rOut * (dbl ? 0.8 : 0.9); h = Math.max(0.05, h * 1.2);
     }
     blk(c.id, x0 - 0.01, x + 0.01, 0, (cen && imp ? imp.rOut + 0.08 : rm + h / 2 + 0.06), c.spool, { n: c.n, imp });
     c.x0 = x0; c.x1 = x;
   });
   /* combustor */
-  const hc = Math.max(0.12, Math.min(0.5, 2.6 * h + 0.05)), Lc = clamp(Cb.length, 1.5, 5) * hc * 0.85, gapD = 0.35 * hc;
+  const hc = centrif && !hasFan ? 0.3 : Math.max(0.12, Math.min(0.5, 2.6 * h + 0.05)), Lc = clamp(Cb.length, 1.5, 5) * hc * 0.85, gapD = 0.35 * hc;
   const rmc = centrif ? rm : rm * 1.04 + 0.02;
   const xc0 = x + gapD;
   /* the gas path through the combustor region is the liner's mean line; the case walls are drawn separately */
@@ -2432,6 +2471,12 @@ function engineLayout(design) {
   x = xc0 + Lc;
   /* turbines: HPT, IPT, LPT */
   let rmt = rmc * 0.98, ht = hc * 0.62;
+  if (centrif && !hasFan) {
+    /* the cans sit out at the impeller's radius; the single turbine wheel is much smaller: a transition duct turns in */
+    const rm2 = Math.max(core0.rt * 0.95, rmc * 0.6), h2 = Math.max(0.2, hc * 0.9), Lt = 0.35;
+    for (let i = 1; i <= 4; i++) { const t = i / 4, r = lerp(rmc, rm2, sstep(0, 1, t)), hh = lerp(hc * 0.62, h2, t); push(x + Lt * t, r - hh / 2, r + hh / 2); }
+    x += Lt; rmt = rm2; ht = h2;
+  }
   push(x, rmt - ht / 2, rmt + ht / 2);
   const turbs = [{ id: 'hpt', n: Math.max(1, S.hpt), spool: 'HP' }];
   if (sp === 3) turbs.push({ id: 'ipt', n: Math.max(1, S.ipt), spool: 'IP' });
@@ -2467,8 +2512,10 @@ function engineLayout(design) {
     const rIn = abT ? abT.r : mixer ? mixer.r + 0.06 : tipEnd;
     const plug = !abT && !mixed && hasFan && !cdi;
     const rT = abT ? rIn * 0.78 : plug ? Math.sqrt(Math.max(0.01, rIn * rIn - hubEnd * hubEnd) * 0.72 + (hubEnd * 0.55) ** 2) : rIn * (cdi ? 0.72 : 0.8);
-    const Lconv = (abT || mixer ? 0.55 : 0.45) * rIn + 0.1, rE = cdi ? Math.min(rT * Math.sqrt(ar), rIn * 1.25) : rT, Ldiv = cdi ? Math.max(0.05, (rE - rT) / Math.tan(clamp(N.half, 3, 25) * DEG)) : 0;
-    noz = { x0, xT: x0 + Lconv, xE: x0 + Lconv + Ldiv, rIn, rT, rE, cdi, plug, plugTip: plug ? x0 + Lconv + 0.7 * hubEnd : null, hubEnd };
+    /* a plain jet pipe behind a turbojet's turbine (no afterburner): long, straight, then a short taper */
+    const pipe = !hasFan && !abT ? 1.5 * rIn + 0.25 : 0;
+    const Lconv = pipe + (abT || mixer ? 0.55 : pipe ? 0.3 : 0.45) * rIn + 0.1, rE = cdi ? Math.min(rT * Math.sqrt(ar), rIn * 1.25) : rT, Ldiv = cdi ? Math.max(0.05, (rE - rT) / Math.tan(clamp(N.half, 3, 25) * DEG)) : 0;
+    noz = { x0, xT: x0 + Lconv, xE: x0 + Lconv + Ldiv, rIn, rT, rE, cdi, plug, plugTip: plug ? x0 + Lconv + 0.7 * hubEnd : null, hubEnd, pipe };
     blk('nozzle', x0, noz.xE + 0.02, 0, Math.max(rIn, rE) + 0.08, null, { noz });
   }
   /* exhaust gas path */
@@ -2477,7 +2524,8 @@ function engineLayout(design) {
   else {
     const x1 = noz.x0, rr = abT ? abT.r : mixer ? mixer.r + 0.06 : tipEnd;
     for (let i = 1; i <= 4; i++) { const t = i / 4, xx = lerp(xs0, x1, t); push(xx, hubEnd * (1 - sstep(0, 1, Math.min(1, t * (abT || mixer ? 1.6 : 1)))) * (1 - t * 0.3), lerp(tipEnd, rr, sstep(0, 1, t))); }
-    for (let i = 1; i <= 5; i++) { const t = i / 5; push(lerp(noz.x0, noz.xT, t), 0, lerp(noz.rIn, noz.rT, sstep(0, 1, t))); }
+    if (noz.pipe) push(noz.x0 + noz.pipe, 0, noz.rIn);
+    for (let i = 1; i <= 5; i++) { const t = i / 5; push(lerp(noz.x0 + noz.pipe, noz.xT, t), 0, lerp(noz.rIn, noz.rT, sstep(0, 1, t))); }
     if (noz.cdi) for (let i = 1; i <= 4; i++) { const t = i / 4; push(lerp(noz.xT, noz.xE, t), 0, lerp(noz.rT, noz.rE, t)); }
   }
   /* core cowl (outer skin of the core) and nacelle */
@@ -2515,8 +2563,14 @@ function engineLayout(design) {
   const shafts = [];
   const sr = { LP: 0.045, IP: 0.075, HP: 0.105 };
   ['LP', 'IP', 'HP'].forEach(id => { const rg = spoolRange(id); if (rg) shafts.push({ id, x0: rg[0] - (id === 'LP' && hasFan ? 0.05 : 0.02), x1: rg[1] + 0.03, r: (sp === 1 ? 0.09 : sr[id]) * Math.max(0.6, rCore / 0.55) * 0.9 }); });
-  const xMin = hasFan ? -inletLen : -inletLen, xMax = Math.max(noz.xE, nac ? nac.xB : 0);
-  return { A, hasFan, sp, geared, gear, mixed, ab, centrif, bpr, fpr, opr, rCore, core0, xS, ogv, blocks, rows, hub, tip, cowl, nac, comb, noz, mixer, abT, shafts, fanRow, fanHub, fanLen, inletLen, ramp, xMin, xMax, xTurbEnd, comps, turbs, rMax: hasFan ? 1.13 : Math.max(...cowl.map(p => p[1])) };
+  /* a supersonic engine breathes through a two-dimensional ramp intake ahead of its face (critique 10) */
+  let rampBox = null;
+  if (ramp) {
+    const R0 = hasFan ? 1.13 : Math.max(...cowl.map(p => p[1])) * 1.05, x1 = -inletLen + 0.02, Lb = 1.35 * R0;
+    rampBox = { x0: x1 - Lb, x1, H: R0, W: R0 * 0.92, r1: clamp(+I.ramp1 || 10, 0, 30), r2: inletKind(I.type) === 2 ? clamp(+I.ramp2 || 0, 0, 25) : 0, lip: 0.38 * R0 };
+  }
+  const xMin = rampBox ? rampBox.x0 : -inletLen, xMax = Math.max(noz.xE, nac ? nac.xB : 0);
+  return { rampBox, A, hasFan, sp, geared, gear, mixed, ab, centrif, bpr, fpr, opr, rCore, core0, xS, ogv, blocks, rows, hub, tip, cowl, nac, comb, noz, mixer, abT, shafts, fanRow, fanHub, fanLen, inletLen, ramp, xMin, xMax, xTurbEnd, comps, turbs, rMax: hasFan ? 1.13 : Math.max(...cowl.map(p => p[1])) };
 }
 /* station temperatures (deg C) at engine x, from result.engine.stations by id, or a believable default from the design */
 function engineTemps(L, result) {
@@ -2658,7 +2712,10 @@ function makeEngineBench() {
     /* hub: a curved disc from the axial inlet to the radial tip */
     const prof = [];
     for (let i = 0; i <= 12; i++) { const t = i / 12, a = t * Math.PI / 2; prof.push([imp.x0 + (imp.x1 - imp.x0) * Math.sin(a), imp.rIn + (imp.rOut - imp.rIn) * (1 - Math.cos(a))]); }
-    const loop = prof.concat([[imp.x1, imp.rOut], [imp.x1 + 0.03, imp.rOut], [imp.x1 + 0.03, 0.14], [imp.x0, 0.14]]);
+    const xm = imp.x1 + 0.015, mir = x => 2 * xm - x;
+    const loop = imp.double
+      ? prof.concat(prof.slice().reverse().map(p => [mir(p[0]), p[1]]), [[mir(imp.x0), 0.14], [imp.x0, 0.14]])
+      : prof.concat([[imp.x1, imp.rOut], [imp.x1 + 0.03, imp.rOut], [imp.x1 + 0.03, 0.14], [imp.x0, 0.14]]);
     S.spools[spool].still.add(tagBlock(rev(loop, 'titanium', 'impeller', { spool }), r.block));
     /* vanes: thin shells on the meridional path, swept back at the tip */
     const nB = G.tierName === 'low' ? 14 : 20, list = [];
@@ -2666,10 +2723,13 @@ function makeEngineBench() {
       const ph0 = k / nB * TAU;
       const sh = shellGrid((u, v) => { const a = u * Math.PI / 2, x0 = imp.x0 + (imp.x1 - imp.x0) * Math.sin(a), r0 = imp.rIn + (imp.rOut - imp.rIn) * (1 - Math.cos(a)); const hgt = lerp(imp.rTipIn - imp.rIn, imp.b2, u) * v; const x = x0 - hgt * Math.sin(a) * 0 - hgt * (1 - Math.sin(a)) * 0, rr = r0 + hgt * Math.cos(a), xx = x0 - hgt * Math.sin(a); const ph = ph0 - 0.5 * u * u; return [xx, rr * Math.cos(ph), rr * Math.sin(ph)]; }, 10, 2, 0.008);
       list.push(sh);
+      if (imp.double) { const ix = sh.idx.slice(); for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } list.push(xformMesh({ pos: sh.pos.slice(), idx: ix }, (x, y, z) => [mir(x), y, z])); }
     }
     const ms = mesh(B.own(toGeo(mergeMeshes(list))), rmat('titanium', spool), 'impeller-vanes'); tagBlock(ms, r.block); S.spools[spool].rot.add(ms);
     /* radial diffuser and the case turning back into the combustor */
-    const d = [[imp.x1 - 0.01, imp.rOut + 0.02], [imp.x1 + 0.04, imp.rOut + 0.02], [imp.x1 + 0.04, imp.rOut + 0.14], [imp.x1 - 0.06, imp.rOut + 0.14], [imp.x1 - 0.06, imp.rOut + 0.06]];
+    const d = imp.double
+      ? [[xm - 0.06, imp.rOut + 0.02], [xm + 0.06, imp.rOut + 0.02], [xm + 0.06, imp.rOut + 0.1], [xm + 0.03, imp.rOut + 0.13], [xm - 0.03, imp.rOut + 0.13], [xm - 0.06, imp.rOut + 0.1]]
+      : [[imp.x1 - 0.01, imp.rOut + 0.02], [imp.x1 + 0.04, imp.rOut + 0.02], [imp.x1 + 0.04, imp.rOut + 0.14], [imp.x1 - 0.06, imp.rOut + 0.14], [imp.x1 - 0.06, imp.rOut + 0.06]];
     stat.add(tagBlock(rev(d, 'casing', 'diffuser'), r.block));
   }
   /* discs (rim to bore) under each rotor row, drum shells, shafts: axisymmetric, so they stay still and keep their cut faces */
@@ -2757,13 +2817,29 @@ function makeEngineBench() {
       const om = mesh(B.own(fastMerge(list)), smat('composite'), 'ogv'); tagBlock(om, 'fan'); stat.add(om);
       /* pylon-free: a thin bifurcation fairing at the bottom keeps the bypass honest */
     }
+    /* the ramp intake box: far wall, floor (with the cowl lip set back) and roof, with the hinged ramp plates on the roof;
+       the near wall is cut away so the ramps and the shock geometry read from the side */
+    if (L.rampBox) {
+      const b = L.rampBox, t = 0.035, zN = b.W * 0.3, xl = b.x0 + b.lip;
+      const swap = m => { xformMesh(m, (x, y, z) => [x, z, y]); for (let i = 0; i < m.idx.length; i += 3) { const q = m.idx[i + 1]; m.idx[i + 1] = m.idx[i + 2]; m.idx[i + 2] = q; } return m; };
+      const parts = [];
+      parts.push(extrude([[b.x0, b.H + t], [xl, -b.H - t], [b.x1, -b.H - t], [b.x1, b.H + t]], -b.W - t, -b.W));
+      parts.push(swap(extrude([[xl, -b.W], [b.x1, -b.W], [b.x1, zN], [xl, zN]], -b.H - t, -b.H)));
+      parts.push(swap(extrude([[b.x0, -b.W], [b.x1, -b.W], [b.x1, zN], [b.x0, zN]], b.H, b.H + t)));
+      const La = (b.x1 - b.x0) * 0.42, Lb2 = b.r2 ? (b.x1 - b.x0) * 0.22 : 0, ya = b.H - La * Math.tan(b.r1 * DEG), yb = ya - Lb2 * Math.tan((b.r1 + b.r2) * DEG);
+      const rp = [[b.x0, b.H], [b.x0 + La, ya]]; if (Lb2) rp.push([b.x0 + La + Lb2, yb]); rp.push([b.x1, Math.max(yb, b.H * 0.6) + 0.05], [b.x1, b.H]);
+      parts.push(extrude(rp, -b.W, zN));
+      const box = mesh(B.own(toGeo(mergeMeshes(parts.map(m => { m.groups = null; return m; })))), smat('casing'), 'ramp-intake');
+      tagBlock(box, 'inlet'); stat.add(box);
+    }
     /* hub fairings under stators and the turbine rear frame / exhaust plug */
     if (L.noz.plug) {
       const x0 = L.xTurbEnd, pl = [[x0 - 0.02, 0.0], [x0 - 0.02, L.noz.hubEnd], [lerp(x0, L.noz.plugTip, 0.5), L.noz.hubEnd * 0.75], [L.noz.plugTip, 0]];
       stat.add(tagBlock(rev(smoothLine(pl, 4), 'nickel', 'plug'), 'nozzle'));
     } else {
       /* a tail cone behind the last turbine */
-      const x0 = L.xTurbEnd, hb = L.noz.hubEnd, pl = [[x0 - 0.02, 0], [x0 - 0.02, hb], [x0 + 0.5 * hb, hb * 0.7], [x0 + 1.4 * hb, 0]];
+      /* a slim exhaust cone behind the last turbine (not a cone that fills the jet pipe) */
+      const x0 = L.xTurbEnd, hb = Math.min(L.noz.hubEnd, 0.6 * sampleLine(L.tip, L.xTurbEnd) - 0.05), pl = [[x0 - 0.02, 0], [x0 - 0.02, hb], [x0 + 0.5 * hb, hb * 0.8], [x0 + 1.3 * hb, hb * 0.3], [x0 + 1.8 * hb, 0]];
       stat.add(tagBlock(rev(smoothLine(pl, 4), 'nickel', 'tailcone'), L.mixer ? 'mixer' : 'nozzle'));
     }
     /* inner casings under the combustor (the hub line there is static) */
@@ -2796,9 +2872,20 @@ function makeEngineBench() {
     {
       const z = L.noz, wall = [];
       if (!z.plug) {
-        for (let i = 0; i <= 8; i++) { const t = i / 8; wall.push([lerp(z.x0, z.xT, t), lerp(z.rIn, z.rT, sstep(0, 1, t))]); }
-        if (z.cdi) for (let i = 1; i <= 6; i++) { const t = i / 6; wall.push([lerp(z.xT, z.xE, t), lerp(z.rT, z.rE, t)]); }
+        if (z.pipe) wall.push([z.x0, z.rIn]);
+        for (let i = 0; i <= 8; i++) { const t = i / 8; wall.push([lerp(z.x0 + (z.pipe || 0), z.xT, t), lerp(z.rIn, z.rT, sstep(0, 1, t))]); }
+        const petals = z.cdi || !!L.abT;
+        if (z.cdi && !petals) for (let i = 1; i <= 6; i++) { const t = i / 6; wall.push([lerp(z.xT, z.xE, t), lerp(z.rT, z.rE, t)]); }
         stat.add(tagBlock(rev(offsetLoop(wall, 0.025, 1), 'nickel', 'nozzle'), 'nozzle'));
+        if (petals) {
+          /* a fighter's variable nozzle: overlapping petals from the throat to the exit, with small gaps between them */
+          const pw = [[z.xT - 0.02, z.rT]]; const xe = z.cdi ? z.xE : z.xT + 0.35 * z.rT, re = z.cdi ? z.rE : z.rT * 1.04;
+          for (let i = 1; i <= 5; i++) { const t = i / 5; pw.push([lerp(z.xT, xe, t), lerp(z.rT, re, t)]); }
+          const loop = offsetLoop(pw, 0.02, 1), nP = 18, step = 360 / nP, list = [];
+          for (let k = 0; k < nP; k++) { const p0 = k * step; if (p0 + step <= KEEP[0] + 0.1 || p0 >= KEEP[1]) continue; const a0 = Math.max(p0, KEEP[0]), a1 = Math.min(p0 + step - 2.2, KEEP[1]); if (a1 - a0 < 1) continue; list.push({ m: revolve(loop, a0, a1, Math.max(4, Math.round(G.tier.segs / nP))) }); }
+          if (list.length) { const pm = mesh(B.own(fastMerge(list)), smat('nickel'), 'petals'); tagBlock(pm, 'nozzle'); stat.add(pm); }
+          if (!z.cdi) { z.xE = xe; }
+        }
       }
     }
     /* thin frames (struts) at the fan frame and the turbine rear frame, behind the cut */
@@ -2860,34 +2947,56 @@ function makeEngineBench() {
       });
     }
     if (!mats.rib) mats.rib = B.own(ribbonMat(G.U));
-    mats.rib.uniforms.uSpeed.value = 0.3; mats.rib.uniforms.uW.value = G.tierName === 'low' ? 0.014 : 0.011; mats.rib.uniforms.uRep.value = 6; mats.rib.uniforms.uStall.value = stall ? 1 : 0;
+    mats.rib.uniforms.uSpeed.value = 0.3 * (S.live == null ? 1 : S.live); mats.rib.uniforms.uW.value = G.tierName === 'low' ? 0.014 : 0.011; mats.rib.uniforms.uRep.value = 6; mats.rib.uniforms.uStall.value = stall ? 1 : 0;
     const rm = new T.Mesh(B.own(ribbonGeo(lines)), mats.rib); rm.frustumCulled = false; rm.renderOrder = 5; rm.userData.noFit = true; fx.add(rm);
+    /* a failed engine goes dark: flame and glow fade out over 600 ms, ribbons stop (critique 12) */
+    const failed = !!(R && R.ok === false);
+    S.liveTarget = failed ? 0 : 1; if (S.live == null) S.live = S.liveTarget;
+    S.glowMats = [];
+    const keepGlow = (m, base) => { m.userData.baseA = base; S.glowMats.push(m); m.uniforms.uA.value = base * S.live; return m; };
     /* flame: a glowing annulus in the primary zone */
     const c = L.comb, blown = !!dget(R, 'parts.comb.blownOut', false);
     if (!blown) {
       const Lf = (c.x1 - c.x0) * 0.6, prof = [];
       for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU; prof.push([c.x0 + Lf * (0.5 - 0.5 * Math.cos(a)) * 0.95 + 0.02, c.rm + c.h * 0.28 * Math.sin(a)]); }
       const fm = B.own(glowMat(css(tempRGB(clamp(S.temps.T4 + 200, 1200, 1800))), 0.55, { core: '#fff1d6', pow: 1.1, flicker: 0.6, time: G.U.time, side: T.DoubleSide }));
-      const fl = new T.Mesh(B.own(lathe(prof, 48, KEEP[0], KEEP[1], () => 1)), fm); fl.renderOrder = 6; fl.userData.noFit = true; fx.add(fl);
+      const fl = new T.Mesh(B.own(lathe(prof, 48, KEEP[0], KEEP[1], () => 1)), keepGlow(fm, 0.55)); fl.renderOrder = 6; fl.userData.noFit = true; fx.add(fl);
     }
-    if (L.abT && L.A.afterburner) {
-      const a = L.abT, prof = []; for (let i = 0; i <= 14; i++) { const t = i / 14; prof.push([lerp(a.x0 + 0.3, a.x1 + 0.4, t), a.r * 0.85 * Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.05))]); }
-      const fm = B.own(glowMat('#ff9a3c', 0.5, { core: '#fff1d6', pow: 1.0, flicker: 0.8, time: G.U.time, side: T.DoubleSide }));
-      const fl = new T.Mesh(B.own(lathe(prof, 48, 0, 360, i => 1 - i / 14 * 0.5)), fm); fl.renderOrder = 6; fl.userData.noFit = true; fx.add(fl);
+    const abOn = !!(L.abT && (L.A.afterburner === true || L.A.afterburner === 'true'));
+    if (abOn) {
+      /* afterburner: a long flame that grows from the flame holders and fills the pipe towards the nozzle */
+      const a = L.abT, z0 = L.noz, prof = [];
+      for (let i = 0; i <= 18; i++) { const t = i / 18, x = lerp(a.x0 + 0.3, z0.xT, t); prof.push([x, a.r * (0.25 + 0.6 * Math.pow(t, 0.6)) * (1 - 0.15 * sstep(0.85, 1, t))]); }
+      const fm = B.own(glowMat('#ff7a2e', 0.32, { core: '#ffd9a0', pow: 1.6, flicker: 0.7, time: G.U.time, side: T.DoubleSide }));
+      const fl = new T.Mesh(B.own(lathe(prof, 48, 0, 360, i => 0.35 + 0.65 * i / 18)), keepGlow(fm, 0.32)); fl.renderOrder = 6; fl.userData.noFit = true; fx.add(fl);
     }
-    /* plume, with shock cells when the nozzle result has them */
-    const z = L.noz, rE = z.plug ? z.rT : z.rE, xE = z.plug ? z.xT : z.xE, Lp = 2.2 * rE + 0.8, prof = [];
-    for (let i = 0; i <= 30; i++) { const t = i / 30; prof.push([xE + t * Lp, rE * (1 - 0.35 * t) * (z.plug ? 1 : 1) + 0.04 * t]); }
-    const Tj = S.temps.at(xE), pm = B.own(glowMat(css(tempRGB(clamp(Tj + 150, 500, 1500))), 0.16, { core: '#ffd9a0', pow: 1.4, side: T.DoubleSide }));
-    const pl = new T.Mesh(B.own(lathe(prof, 40, 0, 360, i => Math.pow(1 - i / 30, 1.5))), pm); pl.renderOrder = 3; pl.userData.noFit = true; fx.add(pl);
-    const dm = dget(R, 'parts.nozzle.diamonds', null), cnt = dm && dm.count ? Math.min(6, dm.count) : 0;
+    /* the jet: coloured by its own temperature (orange-red core, cooler edges); long and bright with the afterburner lit */
+    const z = L.noz, rE = z.plug ? z.rT : z.rE, xE = z.plug ? z.xT : z.xE, Tj = abOn ? fin(+L.A.abT, 1700) : S.temps.at(xE);
+    const hot = clamp((Tj - 250) / 900, 0, 1), Lp = (abOn ? 5.5 : 2.2 + 1.6 * hot) * rE + 0.8, prof = [];
+    for (let i = 0; i <= 30; i++) { const t = i / 30; prof.push([xE + t * Lp, rE * (1 - (abOn ? 0.15 : 0.35) * t) + 0.04 * t]); }
+    const edge = hot > 0.15 ? css(tempRGB(clamp(Tj * 0.55, 300, 900))) : '#8fd0ff', core = hot > 0.15 ? css(tempRGB(clamp(Tj, 500, 1500))) : '#cfe6ff';
+    const pa = abOn ? 0.5 : 0.08 + 0.22 * hot;
+    const pm = B.own(glowMat(edge, pa, { core, pow: 1.3, flicker: abOn ? 0.35 : 0, time: G.U.time, side: T.DoubleSide }));
+    const pl = new T.Mesh(B.own(lathe(prof, 40, 0, 360, i => Math.pow(1 - i / 30, abOn ? 1.1 : 1.6))), keepGlow(pm, pa)); pl.renderOrder = 3; pl.userData.noFit = true; fx.add(pl);
+    /* shock diamonds: luminous, soft-edged, translucent cells on the jet axis, alternating bright and dim, fading downstream */
+    const dm = dget(R, 'parts.nozzle.diamonds', null);
+    let cnt = dm && dm.count ? Math.min(6, dm.count) : 0;
+    if (abOn && !cnt) cnt = 4;
     if (cnt) {
-      const sp = clamp(fin(+dm.spacingD, fin(+dm.spacing, 1.2)), 0.5, 2.5) * 2 * rE;
-      for (let i = 0; i < cnt; i++) { const xc = xE + sp * (i + 0.5); if (xc > xE + Lp * 0.9) break; const hw_ = sp * 0.3, rr = rE * (0.5 - 0.04 * i); const g = lathe([[xc - hw_, 0], [xc, rr], [xc + hw_, 0]], 20, 0, 360, () => Math.pow(0.78, i)); const m = new T.Mesh(B.own(g), B.own(glowMat('#ff9a3c', 0.8, { core: '#fff1d6', pow: 0.7, side: T.DoubleSide }))); m.renderOrder = 8; m.userData.noFit = true; fx.add(m); }
+      const sp = clamp(fin(+(dm && dm.spacingD), fin(+(dm && dm.spacing), 1.2)), 0.5, 2.5) * 2 * rE;
+      for (let i = 0; i < cnt; i++) {
+        const xc = xE + sp * (i + 0.55); if (xc > xE + Lp * 0.92) break;
+        const hw_ = sp * 0.32, rr = rE * (0.42 - 0.03 * i), prD = [];
+        for (let k = 0; k <= 12; k++) { const t = k / 12; prD.push([xc - hw_ + 2 * hw_ * t, rr * Math.pow(Math.sin(Math.PI * t), 1.4)]); }
+        const amp = (i % 2 ? 0.45 : 1) * Math.pow(0.72, i) * (abOn ? 1 : 0.8);
+        const dmm = B.own(glowMat(abOn ? '#ffb070' : css(tempRGB(clamp(Tj + 300, 700, 1500))), 0.34 * amp, { core: '#fff1d6', pow: 2.4, side: T.FrontSide }));
+        const m = new T.Mesh(B.own(lathe(prD, 28, 0, 360, () => 1)), keepGlow(dmm, 0.34 * amp)); m.renderOrder = 8; m.userData.noFit = true; fx.add(m);
+      }
     }
-    /* over-temperature turbines glow */
-    const hot = clamp((S.temps.T4 - 1550) / 300, 0, 1);
-    Object.keys(mats).forEach(k => { const m = mats[k]; if (m && m.userData && m.userData.hot) m.emissiveIntensity = 0.15 + 1.6 * hot; });
+    /* hot turbines glow dull red with their gas temperature, and go dark with the engine */
+    S.hotK = clamp((S.temps.T4 - 1250) / 500, 0, 1);
+    Object.keys(mats).forEach(k => { const m = mats[k]; if (m && m.userData && m.userData.hot) m.emissiveIntensity = (0.1 + 0.9 * S.hotK) * S.live; });
+    mats.rib.uniforms.uAlpha.value = lerp(0.35, 1, S.live);
     /* station heat on cut faces needs the static parts repainted when the temperatures move */
   }
   function buildProxies() {
@@ -2974,16 +3083,24 @@ function makeEngineBench() {
     const L = S.L, pts = [], skin = L.nac ? L.nac.outer.concat(L.cowl.filter(p => p[0] > L.nac.xB)) : L.cowl.slice();
     if (!L.hasFan) skin.unshift([-L.inletLen, L.core0.rt * 1.13]);
     skin.push([L.noz.xE, Math.max(L.noz.rE, L.noz.rT) + 0.03]);
+    if (L.rampBox) { const b = L.rampBox; [b.x0, b.x1].forEach(x => [b.H, -b.H].forEach(y => [-b.W, b.W * 0.3].forEach(z => pts.push([x, y, z])))); }
     skin.forEach(p => { for (let a = 120; a <= 360; a += 20) pts.push([p[0], p[1] * Math.cos(a * DEG), p[1] * Math.sin(a * DEG)]); pts.push([p[0], p[1] * 0.98, 0]); });
     if (name === 'shafts') return { az: portrait ? 30 : 4, el: 16, pts, pad: 6 };
     return { az: portrait ? 64 : 22, el: portrait ? 9 : 12, pts, pad: 6 };
   };
   B.tick = function (dt) {
     let moving = false;
+    if (S.live != null && S.liveTarget != null && Math.abs(S.live - S.liveTarget) > 1e-3) {
+      S.live = G.rm ? S.liveTarget : clamp(S.live + Math.sign(S.liveTarget - S.live) * dt / 0.6, 0, 1);
+      (S.glowMats || []).forEach(m => { m.uniforms.uA.value = m.userData.baseA * S.live; });
+      Object.keys(mats).forEach(k => { const m = mats[k]; if (m && m.userData && m.userData.hot) m.emissiveIntensity = (0.1 + 0.9 * (S.hotK || 0)) * S.live; });
+      if (mats.rib) { mats.rib.uniforms.uAlpha.value = lerp(0.35, 1, S.live); mats.rib.uniforms.uSpeed.value = 0.3 * S.live; }
+      moving = true;
+    }
     if (S.targetShafts != null && Math.abs(S.targetShafts - S.shaftsK) > 0.001) { applyShafts(S.shaftsK + clamp(S.targetShafts - S.shaftsK, -dt * 2.5, dt * 2.5)); moving = true; }
     if (S.heatDirty && !G.drag && !G.flight) { S.heatDirty = false; B.build(designNow(), resultNow(), uiNow()); }
     if (!G.rm) {
-      const base = S.shaftsK > 0.5 ? 1.6 : 0.5, gr = S.L.geared ? clamp(fin(+S.L.A.gearRatio, 3), 1.5, 5) : 1;
+      const base = (S.shaftsK > 0.5 ? 1.6 : 0.5) * (S.live == null ? 1 : 0.08 + 0.92 * S.live), gr = S.L.geared ? clamp(fin(+S.L.A.gearRatio, 3), 1.5, 5) : 1;
       const w = { LP: base, IP: base * 1.35, HP: base * 1.8, fan: base / gr };
       Object.keys(S.spools).forEach(id => { S.spools[id].rot.rotation.x -= w[id] * dt; });
       if (S.planets) S.planets.forEach(p => { p.rotation.x += w.LP * dt * 1.8; });
