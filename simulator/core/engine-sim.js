@@ -437,7 +437,7 @@
       if (fanArch) add('bleed.bypass', 'secondary', 'Bypass duct leakage', 'frac', 0, 0.05, 0.001, 'Fraction of bypass flow lost overboard.');
       if (hasLP) {
         out.push({ path: 'bleed.vbv', group: 'secondary', label: 'Scheduled handling bleed (VBV)', unit: '', type: 'bool', default: true, help: 'Opens the booster/LPC bleed valve automatically below 85% corrected speed.' });
-        add('bleed.vbvMax', 'secondary', 'VBV fully-open flow', 'frac', 0, 0.3, 0.005, 'Handling bleed fraction with the valve fully open (at about 50% speed).', { default: 0.08 });
+        add('bleed.vbvMax', 'secondary', 'VBV fully-open flow', 'frac', 0, 0.3, 0.005, 'Handling bleed fraction with the valve fully open. The valve opens at low corrected speed and as the booster loads toward surge.', { default: 0.15 });
       }
       add('offtake.HP_W', 'shafts', 'HP power offtake', 'W', 0, 2e6, 1000, 'Shaft power taken from the HP spool (generators, pumps).');
       if (hasLP || prop) add('offtake.LP_W', 'shafts', prop ? 'Output shaft offtake' : 'LP power offtake', 'W', 0, 2e6, 1000, 'Shaft power taken from the LP spool or output shaft.');
@@ -831,6 +831,8 @@
       const st2 = duct(ST(0, f0.Tt, f0.Pt * rec), S.ducts.inlet);
 
       /* compressor helper */
+      /* variable bleed valve: opens at low corrected speed, and opens further as the booster loads up toward surge (beta > 0.75), as a booster-protection schedule */
+      const vbvOpen = c => { if (D) return 0; const sp = Math.min(1, Math.max(0, (0.85 - c.n) / 0.35)) ** 1.5, ld = Math.min(1, Math.max(0, (c.beta - 0.6) / 0.3)) ** 1.5; return (S.bleed.vbvMax ?? 0.15) * Math.min(1, 0.53 * sp + ld); };
       const comp = (key, sin, N, beta, setsFlow) => {
         const c = S[key], m = this.maps[key], cr = corr(sin), Nc = N / Math.sqrt(cr.theta);
         let PR, eff, WcMap, n = 1, b = beta;
@@ -900,7 +902,7 @@
         if (F.hasLpc) {
           if (D) { st21d.W = W2 / (1 + S.BPR); lpcR = comp('lpc', st21d, NLx, null, false); }
           else lpcR = comp('lpc', st21d, NLx, x.bLpc, true);
-          if (vbvAuto) { const nn = lpcR.n; handling += (S.bleed.vbvMax ?? 0.08) * Math.min(1, Math.max(0, (0.85 - nn) / 0.35)) ** 1.5; }
+          if (vbvAuto) handling += vbvOpen(lpcR);
           Wcore = st21d.W; st24 = ST(Wcore, lpcR.o.T, lpcR.o.P);
           st25 = duct(st24, S.ducts.lpcHpc); st25.W = Wcore * (1 - handling);
           hpcR = comp('hpc', st25, NHx, D ? null : x.bHpc, false);
@@ -916,7 +918,7 @@
       } else {
         if (F.hasLpc) { // two-spool turbojet
           st2.W = D ? Z.W2 : 0; lpcR = comp('lpc', st2, NLx, x && x.bLpc, !D); W2 = st2.W; Wcore = W2;
-          if (vbvAuto) { const nn = lpcR.n; handling += (S.bleed.vbvMax ?? 0.08) * Math.min(1, Math.max(0, (0.85 - nn) / 0.35)) ** 1.5; }
+          if (vbvAuto) handling += vbvOpen(lpcR);
           st24 = ST(W2, lpcR.o.T, lpcR.o.P); st25 = duct(st24, S.ducts.lpcHpc); st25.W = W2 * (1 - handling);
           hpcR = comp('hpc', st25, NHx, D ? null : x.bHpc, false);
           if (!D) res.push((corr(st25).Wc - hpcR.WcMap) / Z.hpc.Wc);
@@ -1361,8 +1363,9 @@
       // idle: a minimum core speed (higher in flight, as real flight idle), cached per flight condition
       this._ic = this._ic || new Map(); let idle = this._ic.get(ck);
       if (idle == null) {
-        const n2i = Math.min(0.9, S.control.idleN2 + 0.14 * Math.min(1, (op.mach || 0) / 0.8) + 0.05 * Math.min(1, (op.alt_m || 0) / 11000));
-        const ri = this._solve(Object.assign({}, op, { control: { mode: 'N2', value: n2i } }), rt);
+        const n2i = Math.min(0.9, S.control.idleN2 + 0.07 * Math.min(1, (op.mach || 0) / 0.8) + 0.02 * Math.min(1, (op.alt_m || 0) / 11000));
+        let ri = this._solve(Object.assign({}, op, { control: { mode: 'N2', value: n2i } }), rt);
+        for (let k = 1; k <= 5 && !ri.converged; k++) ri = this._solve(Object.assign({}, op, { control: { mode: 'N2', value: Math.min(0.95, n2i + 0.02 * k) } }), rt);
         idle = ri.converged ? (F.hasLP ? ri.spools.LP.NRel : ri.spools.HP.NRel) : (F.hasLP ? Math.max(S.control.idleN1, 0.3 + 0.3 * (op.mach || 0)) : n2i);
         idle = Math.min(idle, top * 0.95); this._ic.set(ck, idle);
       }
