@@ -1,0 +1,3 @@
+# Models
+
+There are no model files here, on purpose. The Rig (the glass duct on its test stand, the piston barrel, the flat plate tunnel, the blade cascade, the supersonic wedge and the half cut-away turbofan) is built procedurally at run time: the geometry comes from the same numbers the physics uses (the duct's 96 wall stations, the cascade's blade outline, the engine profile table in `src/stage-sim.js`), so the picture can never disagree with the maths. `src/stage-sim.js` holds the simulation and geometry, `src/stage3d.js` turns it into three.js meshes, and `src/stage2d.js` draws the same state flat when WebGL or the CDN is unavailable.

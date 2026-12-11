@@ -1,0 +1,63 @@
+{
+ "missing": [],
+ "stubs": [],
+ "sizes": {
+  "styles.css": 54780,
+  "styles-b.css": 8344,
+  "styles-c.css": 5426,
+  "core.js": 92417,
+  "gas.js": 22360,
+  "ui.js": 11039,
+  "plot.js": 20228,
+  "stage-sim.js": 63868,
+  "stage2d.js": 59816,
+  "concepts/_shared-b.js": 23861,
+  "concepts/_shared-c.js": 35951,
+  "concepts/t4.js": 37540,
+  "concepts/t1.js": 45288,
+  "concepts/t2.js": 39044,
+  "concepts/t3.js": 35860,
+  "concepts/t5.js": 34271,
+  "concepts/t11.js": 44280,
+  "concepts/t6.js": 38654,
+  "concepts/t8.js": 42110,
+  "concepts/t9.js": 53852,
+  "concepts/t10.js": 40624,
+  "concepts/t13.js": 36019,
+  "concepts/t12.js": 45333,
+  "concepts/t7.js": 38039,
+  "concepts/t14.js": 36971,
+  "stage3d.js": 40394,
+  "index.html": 1012516
+ },
+ "checks": {
+  "syntax": "ok",
+  "registered": [
+   "t1",
+   "t2",
+   "t3",
+   "t4",
+   "t5",
+   "t6",
+   "t7",
+   "t8",
+   "t9",
+   "t10",
+   "t11",
+   "t12",
+   "t13",
+   "t14"
+  ]
+ },
+ "errors": [],
+ "math": {
+  "mode": "prerender",
+  "output": "mathml",
+  "expressions": 294,
+  "cache": 265
+ },
+ "total": 1012516,
+ "warnings": [
+  "index.html is 988 KB, over the 700 KB hard cap (DESIGN.md 9.5); see BUILD-NOTES.md"
+ ]
+}

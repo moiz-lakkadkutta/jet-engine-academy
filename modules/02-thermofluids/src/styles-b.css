@@ -1,0 +1,98 @@
+/* styles-b.css · Builder B (t1 t2 t3 t4 t5 t11 t13). Only selectors under .t1- .t2- .t3- .t4- .t5- .t11- .t13- (spec 5.1).
+   Widget roots carry .tN-w; shared helper elements from _shared-b.js (.b-*) are styled under each root. */
+
+/* ---------- shared helper elements (handles, canvases, live notes) ---------- */
+.t1-w .b-cv, .t2-w .b-cv, .t3-w .b-cv, .t4-w .b-cv, .t5-w .b-cv, .t11-w .b-cv, .t13-w .b-cv { position: relative; width: 100%; touch-action: pan-y; }
+.t1-w .b-cv canvas, .t2-w .b-cv canvas, .t3-w .b-cv canvas, .t4-w .b-cv canvas, .t5-w .b-cv canvas, .t11-w .b-cv canvas, .t13-w .b-cv canvas { display: block; width: 100%; border-radius: 10px; }
+
+.t1-w .b-handle, .t2-w .b-handle, .t3-w .b-handle, .t4-w .b-handle, .t5-w .b-handle, .t11-w .b-handle, .t13-w .b-handle {
+  position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%;
+  cursor: grab; touch-action: none; outline: none; z-index: 2;
+}
+.t1-w .b-handle::after, .t2-w .b-handle::after, .t3-w .b-handle::after, .t4-w .b-handle::after, .t5-w .b-handle::after, .t11-w .b-handle::after, .t13-w .b-handle::after {
+  content: ""; position: absolute; left: 12px; top: 12px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.25);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.t1-w .b-handle:hover::after, .t2-w .b-handle:hover::after, .t3-w .b-handle:hover::after, .t4-w .b-handle:hover::after, .t5-w .b-handle:hover::after, .t11-w .b-handle:hover::after, .t13-w .b-handle:hover::after,
+.t1-w .b-handle.drag::after, .t2-w .b-handle.drag::after, .t3-w .b-handle.drag::after, .t4-w .b-handle.drag::after, .t5-w .b-handle.drag::after, .t11-w .b-handle.drag::after, .t13-w .b-handle.drag::after { transform: scale(1.18); }
+.t1-w .b-handle.drag, .t2-w .b-handle.drag, .t3-w .b-handle.drag, .t4-w .b-handle.drag, .t5-w .b-handle.drag, .t11-w .b-handle.drag, .t13-w .b-handle.drag { cursor: grabbing; }
+.t1-w .b-handle:focus-visible, .t2-w .b-handle:focus-visible, .t3-w .b-handle:focus-visible, .t4-w .b-handle:focus-visible, .t5-w .b-handle:focus-visible, .t11-w .b-handle:focus-visible, .t13-w .b-handle:focus-visible { box-shadow: 0 0 0 2px var(--s-focus); }
+.t1-w .b-handle[hidden], .t2-w .b-handle[hidden], .t3-w .b-handle[hidden], .t4-w .b-handle[hidden], .t5-w .b-handle[hidden], .t11-w .b-handle[hidden], .t13-w .b-handle[hidden] { display: none; }
+
+/* the waist grip in t4 is a pill, so it reads as "grab the wall" */
+.t4-w .b-handle.t4-grip::after { width: 34px; height: 14px; left: 5px; top: 15px; border-radius: 999px; }
+/* t5 box faces are tall bars */
+.t5-w .b-handle.t5-face::after { width: 10px; height: 30px; left: 17px; top: 7px; border-radius: 999px; }
+
+.t1-w .b-note, .t2-w .b-note, .t3-w .b-note, .t4-w .b-note, .t5-w .b-note, .t11-w .b-note, .t13-w .b-note {
+  margin: 10px 0 0; font-size: 14px; line-height: 20px; color: var(--s-ink-2);
+  padding: 8px 12px; border-radius: 10px; background: var(--tile);
+}
+.t1-w .b-note[hidden], .t2-w .b-note[hidden], .t3-w .b-note[hidden], .t4-w .b-note[hidden], .t5-w .b-note[hidden], .t11-w .b-note[hidden], .t13-w .b-note[hidden] { display: none; }
+.t1-w .b-note[data-tone="warn"], .t2-w .b-note[data-tone="warn"], .t3-w .b-note[data-tone="warn"], .t4-w .b-note[data-tone="warn"], .t5-w .b-note[data-tone="warn"], .t11-w .b-note[data-tone="warn"], .t13-w .b-note[data-tone="warn"] { color: var(--s-ink); box-shadow: inset 3px 0 0 var(--warn); }
+
+/* rows of buttons and chips inside B's widgets */
+.t1-btns, .t2-btns, .t4-chips, .t5-chips, .t11-row, .t13-btns, .t3-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; align-content: flex-start; align-self: start; }
+.t1-btns > *, .t2-btns > *, .t4-chips > *, .t5-chips > *, .t11-row > *, .t13-btns > *, .t3-chips > * { min-height: 44px; }
+
+/* ---------- t4 ---------- */
+.t4-ctl { display: grid; gap: 4px 16px; }
+.t4-angle { margin-top: 4px; }
+.t4-angle[hidden] { display: none; }
+.t4-bar { height: 14px; border-radius: 999px; background: var(--tile); overflow: hidden; margin: 8px 0 4px; }
+.t4-bar > span { display: block; height: 100%; background: var(--cold); border-radius: 999px; transition: width var(--t-med) var(--ease-out); }
+.t4-list, .t1-list, .t2-list, .t3-list, .t5-list, .t11-list, .t13-list { padding-left: 1.2em; margin: 0 0 16px; }
+.t4-list > li, .t1-list > li, .t2-list > li, .t3-list > li, .t5-list > li, .t11-list > li, .t13-list > li { margin: 0 0 10px; }
+.t2-rules { padding-left: 1.4em; }
+.t2-rules > li { margin: 0 0 8px; }
+
+/* ---------- t1 ---------- */
+.t1-head { margin-bottom: 12px; }
+.t1-duo { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 12px; align-items: start; }
+.t1-pane[hidden] { display: none; }
+.t1-cap2 { font-size: 14px; line-height: 20px; color: var(--s-ink-2); margin: 8px 0 0; }
+.t1-adv { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--s-line); }
+.t1-adv > * { min-height: 44px; }
+@media (max-width: 600px) { .t1-duo { grid-template-columns: 1fr; } }
+
+/* tables in the engine sections */
+.t1-table, .t3-table, .t13-ledger { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 21px; }
+.t1-table th, .t3-table th, .t13-ledger th { text-align: left; font-weight: 600; font-size: 14px; color: var(--s-ink-2); padding: 8px 10px 8px 0; border-bottom: 1px solid var(--s-line); }
+.t1-table td, .t3-table td, .t13-ledger td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--s-line); vertical-align: top; }
+.t1-table td:first-child, .t3-table td:first-child { font-weight: 600; }
+.t1-table { min-width: 560px; }
+.t3-table { min-width: 480px; }
+.t13-ledger td:nth-child(2) { width: 40%; vertical-align: middle; }
+.t13-ledger td:last-child { text-align: right; white-space: nowrap; }
+.t13-bar { display: inline-block; height: 12px; border-radius: 3px; background: var(--metal); vertical-align: middle; max-width: 100%; }
+.t13-use .t13-bar { background: var(--accent); }
+
+/* ---------- t2 ---------- */
+.t2-pred, .t2-pred2, .t11-pred, .t13-pred { margin: 10px 0; }
+.t2-eng[hidden] { display: none; }
+.t2-eng { margin: 8px 0; }
+
+/* ---------- t13 ---------- */
+.t13-verdict { font-size: 20px; line-height: 26px; font-weight: 600; margin: 0 0 12px; color: var(--s-ink); }
+.t13-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+@media (max-width: 600px) { .t13-grid { grid-template-columns: 1fr; } }
+.t13-adv { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--s-line); }
+.t13-h { font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--s-ink-3); margin: 0 0 8px; }
+
+/* readouts: pack two-up where they fit, never clip a number (values keep their width, labels wrap) */
+.t1-w .w-readouts, .t2-w .w-readouts, .t3-w .w-readouts, .t4-w .w-readouts, .t5-w .w-readouts, .t11-w .w-readouts, .t13-w .w-readouts { display: flex; flex-wrap: wrap; gap: 8px; }
+.t1-w .w-readouts .rd, .t2-w .w-readouts .rd, .t3-w .w-readouts .rd, .t4-w .w-readouts .rd,
+.t5-w .w-readouts .rd, .t11-w .w-readouts .rd, .t13-w .w-readouts .rd { flex: 1 1 104px; min-width: auto; }
+
+.t13-w .w-stack > .w-controls { grid-template-columns: 1fr; }
+
+/* never let a long control or number widen the layout past the widget on a phone */
+.t1-w .w-split > *, .t2-w .w-split > *, .t3-w .w-split > *, .t4-w .w-split > *, .t5-w .w-split > *, .t11-w .w-split > *, .t13-w .w-split > *,
+.t1-w .w-stack > *, .t2-w .w-stack > *, .t3-w .w-stack > *, .t4-w .w-stack > *, .t5-w .w-stack > *, .t11-w .w-stack > *, .t13-w .w-stack > *,
+.t1-w .w-controls > *, .t2-w .w-controls > *, .t3-w .w-controls > *, .t4-w .w-controls > *, .t5-w .w-controls > *, .t11-w .w-controls > *, .t13-w .w-controls > * { min-width: 0; }
+.t1-btns > button, .t2-btns > button, .t4-chips > button, .t5-chips > button, .t11-row > button, .t13-btns > button, .t3-chips > button { white-space: normal; max-width: 100%; text-align: left; }
+.t4-col .w-readouts .rd { flex-basis: 140px; }
+.t2-tsw .w-readouts .rd { flex-basis: 130px; }
+.t1-w .w-readouts .rd-v, .t2-w .w-readouts .rd-v, .t3-w .w-readouts .rd-v, .t4-w .w-readouts .rd-v,
+.t5-w .w-readouts .rd-v, .t11-w .w-readouts .rd-v, .t13-w .w-readouts .rd-v { flex-wrap: wrap; }
