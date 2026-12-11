@@ -1,0 +1,27 @@
+id,engine,maker,layout,flies_on,thrust_kN,reheat_kN,shaft_kW,bypass_ratio,pressure_ratio,diameter_m,diameter_kind,dry_mass_kg,first_run,in_service,in_service_year,group,approx,notes
+w1,W.1,Power Jets,"turbojet, centrifugal, one shaft",Gloster E.28/39,3.8,,,0,4,1.1,engine,250,1941,1941 (first flight),1941,Pioneers,pressure_ratio diameter_m dry_mass_kg,
+jumo,Jumo 004B,Junkers,"turbojet, axial, one shaft",Me 262,8.8,,,0,3.1,0.81,engine,719,1940,1944,1944,Pioneers,,
+jt3c,JT3C-6,Pratt & Whitney,"turbojet, two shafts",Boeing 707-120,60,,,0,12.5,0.99,engine,1920,1950 (as J57),1958,1958,Pioneers,thrust_kN dry_mass_kg,thrust about 60 (with water injection)
+conway,Conway RCo.12,Rolls-Royce,"turbofan, two shafts","707-420, DC-8-40",78,,,0.3,14,1.07,fan,2060,1952,1960,1960,Pioneers,pressure_ratio diameter_m dry_mass_kg,
+jt3d,JT3D-3B,Pratt & Whitney,"turbofan, two shafts","707-320B, DC-8-50",80,,,1.4,13.5,1.35,fan,1970,1958,1961,1961,Airliners,pressure_ratio dry_mass_kg,
+jt9d,JT9D-3A,Pratt & Whitney,"turbofan, two shafts",Boeing 747-100,193,,,5,21.5,2.34,fan,3900,1966,1970,1970,Airliners,bypass_ratio pressure_ratio dry_mass_kg,
+rb211,RB211-22B,Rolls-Royce,"turbofan, three shafts",Lockheed L-1011,187,,,5,25,2.15,fan,4170,1968,1972,1972,Airliners,bypass_ratio pressure_ratio dry_mass_kg,
+oly,Olympus 593 Mk 610,Rolls-Royce / SNECMA,"turbojet with reheat, two shafts",Concorde,139,169,,0,15.5,1.21,engine,3175,1966,1976,1976,Airliners,,
+cfm56,CFM56-7B27,CFM International,"turbofan, two shafts",Boeing 737-800,121,,,5.1,32.8,1.55,fan,2366,1974 (family),1997 (this model),1997,Airliners,pressure_ratio,
+ge90,GE90-115B,GE,"turbofan, two shafts",Boeing 777-300ER,513,,,9,42,3.25,fan,8760,2001,2004,2004,Airliners,bypass_ratio dry_mass_kg,
+xwb,Trent XWB-84,Rolls-Royce,"turbofan, three shafts",Airbus A350-900,375,,,9.6,50,3.00,fan,7277,2010,2015,2015,Airliners,,
+leap,LEAP-1A,CFM International,"turbofan, two shafts",Airbus A320neo,143,,,11,40,1.98,fan,3000,2013,2016,2016,Airliners,dry_mass_kg,
+gtf,PW1100G-JM,Pratt & Whitney,"geared turbofan, two shafts",Airbus A320neo,147,,,12.5,50,2.06,fan,2858,about 2012,2016,2016,Airliners,pressure_ratio first_run,
+ge9x,GE9X,GE,"turbofan, two shafts",Boeing 777-9,470,,,10,60,3.40,fan,9630,2016,certified 2020; airline service expected 2027,2020,Airliners,dry_mass_kg,in_service_year is certification
+ultrafan,UltraFan demonstrator,Rolls-Royce,geared turbofan,test bed only,380,,,15,70,3.56,fan,,2023,demonstrator,,Tomorrow,thrust_kN bypass_ratio pressure_ratio,dry mass not published
+rise,RISE open fan,CFM International,"open fan, geared",test bed only,,,,,,4,propeller,,tests under way,demonstrator,,Tomorrow,diameter_m,thrust not published; bypass: maker says above 70; pressure ratio not published; dry mass not published
+pt6,PT6A-42,Pratt & Whitney Canada,"turboprop, free turbine, reverse flow",King Air 200,,,634,,8,2.4,propeller,183,1960 (family),1964 (family),1964,Props and shafts,pressure_ratio diameter_m dry_mass_kg,
+pw127,PW127M,Pratt & Whitney Canada,"turboprop, three shafts",ATR 72-600,,,2050,,15,3.93,propeller,481,1981 (family),1984 (family),1984,Props and shafts,pressure_ratio,
+tp400,TP400-D6,Europrop,"turboprop, three shafts",Airbus A400M,,,8200,,25,5.33,propeller,1890,2005,2013,2013,Props and shafts,pressure_ratio dry_mass_kg,
+t700,T700-GE-701D,GE,"turboshaft, free turbine","UH-60, AH-64",,,1490,,18,,,207,1973 (family),1978 (family),1978,Props and shafts,pressure_ratio dry_mass_kg,
+f100,F100-PW-229,Pratt & Whitney,low-bypass turbofan with reheat,"F-15E, F-16",79,129,,0.36,32,0.88,fan,1740,1970 (family),about 1991 (this model),1991,Military,dry_mass_kg in_service_year,
+ej200,EJ200,Eurojet,low-bypass turbofan with reheat,Eurofighter Typhoon,60,90,,0.4,26,0.74,fan,990,1991,2003,2003,Military,dry_mass_kg,
+f119,F119-PW-100,Pratt & Whitney,"low-bypass turbofan with reheat, vectoring",F-22,116,156,,0.30,26,,,1770,about 1990,2005,2005,Military,thrust_kN pressure_ratio dry_mass_kg first_run,diameter not published
+f135,F135-PW-100,Pratt & Whitney,low-bypass turbofan with reheat,F-35A,125,191,,0.57,28,1.09,fan,2900,2003,2015,2015,Military,dry_mass_kg,
+j58,J58,Pratt & Whitney,turbojet with reheat and compressor bleed bypass,SR-71,111,151,,0,8.8,,,2700,1958,1966,1966,Military,thrust_kN pressure_ratio dry_mass_kg,diameter not published
+lm2500,LM2500,GE,aeroderivative turboshaft (from the TF39 / CF6 core),"warships, power plants",,,25000,,18,,,,1969,1969,1969,Props and shafts,shaft_kW pressure_ratio,
