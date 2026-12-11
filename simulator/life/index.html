@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life Lab: will this turbine blade survive? · Jet Engine Academy</title>
+<meta name="claude:search" content="Interactive turbine blade and disc life simulator: materials, coatings, cooling, missions, creep, fatigue, vibration, EGT margin.">
+<meta name="description" content="Design a high-pressure turbine blade and disc, fly it for thousands of flights in seconds, and watch heat, creep, oxidation, fatigue and vibration decide when it comes off the wing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --stage:#0c0f14;--stage-2:#141922;--ink:#f4f1ea;--ink-2:#f4f1eac2;--ink-3:#f4f1ea8a;--line:#f4f1ea24;--line-2:#f4f1ea3d;
+  --panel:#12161dd9;--panel-solid:#141920;--raise:#1b212b;--raise-2:#232a35;
+  --accent:#ff4f00;--accent-hover:#ff6a26;--accent-text:#ff7a3d;--on-accent:#1a0b03;
+  --cold:#5aa9ff;--cold-2:#8cc5ff;--good:#4cc38a;--warn:#ffb020;--bad:#ff5a4f;
+  --c-creep:#ff7a3d;--c-coat:#e0b341;--c-tbc:#e9dfc8;--c-lcf:#b48cff;--c-disc:#5aa9ff;--c-egt:#4cc38a;--c-hcf:#ff5a8a;--c-vib:#7fd1c7;
+  --f-ui:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ease-out:cubic-bezier(.16,1,.3,1);--t-fast:150ms;--t-med:250ms;
+  --shadow:0 0 0 1px rgba(0,0,0,.25),0 18px 50px rgba(0,0,0,.45);
+  --r:14px;
+}
+html[data-theme="light"]{
+  --stage:#e9e6df;--stage-2:#f4f2ed;--ink:#16181d;--ink-2:#16181dc4;--ink-3:#16181d8f;--line:#16181d1f;--line-2:#16181d33;
+  --panel:#fbfaf7e6;--panel-solid:#fbfaf7;--raise:#f0ede6;--raise-2:#e6e2d9;
+  --accent-text:#b93a00;--cold:#1f6fd1;--cold-2:#1f6fd1;--good:#1d8a57;--warn:#a86a00;--bad:#c9302c;
+  --c-creep:#d4540f;--c-coat:#a77d00;--c-tbc:#8a7a55;--c-lcf:#7a4fd6;--c-disc:#1f6fd1;--c-egt:#1d8a57;--c-hcf:#c42a63;--c-vib:#1e8f84;
+  --shadow:0 0 0 1px rgba(0,0,0,.06),0 14px 40px rgba(40,30,10,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--stage);color:var(--ink);font:15px/1.45 var(--f-ui);-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent-text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mono{font-family:var(--f-mono);font-feature-settings:"tnum"}
+.serif{font-family:var(--f-serif);font-weight:400}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;background:radial-gradient(120% 90% at 55% 35%,var(--stage-2),var(--stage) 70%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
+#fallback svg{width:min(62vw,520px);height:auto}
+.tag3d{position:absolute;left:0;top:0;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;font-size:14px;transition:opacity var(--t-med)}
+.tag3d b{font-weight:600}
+.tag3d .chip{display:inline-flex;gap:6px;align-items:center;padding:4px 9px;border-radius:999px;background:var(--panel);backdrop-filter:blur(8px);box-shadow:var(--shadow);border:1px solid var(--line)}
+.tag3d .stem{width:1px;height:22px;background:var(--line-2);margin:0 auto}
+.tag3d .dot{width:8px;height:8px;border-radius:50%}
+
+/* ---------- top bar ---------- */
+#top{position:fixed;left:0;right:0;top:0;height:60px;display:flex;align-items:center;gap:14px;padding:0 18px;z-index:20;pointer-events:none}
+#top > *{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand a.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink-2);font-size:14px;padding:7px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand a.back:hover{color:var(--ink)}
+.brand h1{margin:0;font:400 28px/1 var(--f-serif);letter-spacing:.2px;white-space:nowrap}
+.brand h1 small{font:500 14px var(--f-ui);color:var(--ink-3);margin-left:10px;letter-spacing:0}
+.spacer{flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:999px;font-size:14px;color:var(--ink-2);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--raise-2);color:var(--ink);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px;font-size:14px;color:var(--ink);white-space:nowrap}
+.pill:hover{border-color:var(--line-2)}
+.pill.accent{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:600}
+.pill.accent:hover{background:var(--accent-hover)}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);font-size:16px}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--raise-2);font-size:14px;font-weight:600}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 16px 6px}
+.ph h2{margin:0;font:400 23px/1.1 var(--f-serif)}
+.ph .sub{font-size:14px;color:var(--ink-3)}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.lvl{display:inline-block;font-size:14px;line-height:1;padding:3px 7px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-3);vertical-align:middle;white-space:nowrap}
+.lvl.Beginner{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.lvl.Intermediate{color:var(--cold-2);border-color:color-mix(in srgb,var(--cold) 45%,transparent)}
+.lvl.Advanced{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.lvl.Graduate,.lvl.PhD{color:var(--c-lcf);border-color:color-mix(in srgb,var(--c-lcf) 45%,transparent)}
+
+/* build panel */
+#side{position:fixed;right:16px;top:72px;bottom:16px;width:404px;display:flex;flex-direction:column;z-index:10;overflow:hidden}
+#side > section{display:none;flex:1 1 auto;min-height:0;flex-direction:column;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+body[data-stab="build"] #build, body[data-stab="results"] #now{display:flex}
+body[data-stab="fly"] #dock{display:block;overflow:auto}
+#stackTabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
+#stackTabs button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:10px;font-size:14.5px;color:var(--ink-2)}
+#stackTabs button[aria-selected="true"]{background:var(--raise-2);color:var(--ink);font-weight:600}
+#tlbar{position:fixed;left:16px;right:436px;bottom:16px;height:172px;z-index:11;display:flex}
+#tlbar #timeline{flex:1}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:6px 10px 8px;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:transparent;color:var(--ink-2);padding:7px 2px;justify-content:center;border-radius:10px;font-size:14px;display:flex;align-items:center;gap:6px}
+.tabs button[aria-selected="true"]{background:var(--raise-2);color:var(--ink);font-weight:600}
+.tabs button .n{font:500 14px var(--f-mono);color:var(--ink-3)}
+#buildBody{padding:12px 16px 18px;flex:1}
+.lead{font-size:14.5px;color:var(--ink-2);margin:0 0 12px}
+.lead b{color:var(--ink);font-weight:600}
+.field{margin:0 0 16px}
+.field > label,.field > .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:14.5px;margin-bottom:6px}
+.field .val{font:500 14px var(--f-mono);color:var(--accent-text);white-space:nowrap}
+.field .help{font-size:14px;color:var(--ink-3);margin-top:5px}
+.field .effect{font-size:14px;margin-top:6px;color:var(--ink-2);min-height:1em}
+.effect .up{color:var(--bad)} .effect .down{color:var(--good)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+.cards{display:grid;gap:7px}
+.card{display:block;text-align:left;width:100%;border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 12px;transition:border-color var(--t-fast),background var(--t-fast)}
+.card:hover{border-color:var(--line-2);background:color-mix(in srgb,var(--raise) 50%,transparent)}
+.card[aria-checked="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.card .t{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:600;font-size:14.5px}
+.card .d{font-size:14px;color:var(--ink-3);margin-top:3px}
+.card .era{font:500 14px var(--f-mono);color:var(--ink-3)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 12px;text-align:left}
+.switch .k{width:40px;height:24px;border-radius:999px;background:var(--raise-2);position:relative;flex:0 0 auto;transition:background var(--t-fast)}
+.switch .k::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform var(--t-med) var(--ease-out)}
+.switch[aria-checked="true"] .k{background:var(--accent)}
+.switch[aria-checked="true"] .k::after{transform:translateX(16px);background:#fff}
+.switch .t{font-weight:600;font-size:14.5px}
+.switch .d{font-size:14px;color:var(--ink-3)}
+.analogy{font-size:14px;color:var(--ink-2);border-left:2px solid var(--accent);padding:2px 0 2px 10px;margin:0 0 14px}
+.analogy b{color:var(--ink)}
+.rowbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.mini{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:14px;color:var(--ink-2)}
+.mini:hover{color:var(--ink);border-color:var(--line-2)}
+.mini.on{border-color:var(--accent);color:var(--ink)}
+
+/* readout panel */
+
+#nowBody{padding:4px 16px 16px;flex:1}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--raise) 40%,transparent)}
+.stat .k{font-size:14px;color:var(--ink-3)}
+.stat .v{font:500 26px/1.15 var(--f-mono);letter-spacing:-.5px;margin-top:2px}
+.stat .v small{font-size:14px;color:var(--ink-3);letter-spacing:0;margin-left:3px}
+.stat .s{font-size:14px;color:var(--ink-2);margin-top:2px}
+.stat.big{grid-column:1/-1}
+.stat.big .v{font-size:32px}
+.verdict{font-size:14.5px;color:var(--ink-2);margin:2px 0 0}
+.verdict b{color:var(--ink)}
+.sec{margin:14px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sec h3{margin:0;font:600 14.5px var(--f-ui)}
+.sec .more{font-size:14px;border:0;background:transparent;color:var(--accent-text);padding:2px 0}
+.mech{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;width:100%;border:0;background:transparent;padding:7px 6px;border-radius:10px;text-align:left}
+.mech:hover{background:color-mix(in srgb,var(--raise) 60%,transparent)}
+.mech .sw{width:10px;height:10px;border-radius:3px}
+.mech .nm{font-size:14.5px;display:flex;gap:6px;align-items:center;min-width:0}
+.mech .lf{font:500 14px var(--f-mono);color:var(--ink-2);white-space:nowrap}
+.mech .bar{grid-column:2/4;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.mech .bar i{display:block;height:100%;border-radius:99px}
+.mech.limit .nm{font-weight:600}
+.mech.limit .lf{color:var(--accent-text)}
+.flag{font-size:14px;padding:1px 6px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600}
+svg text{font-family:var(--f-ui)}
+.chart{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--line-2);stroke-width:1}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .lbl{fill:var(--ink-3);font-size:14px}
+.chart .lbl2{fill:var(--ink-2);font-size:14px}
+.chart .lblb{fill:var(--ink);font-size:14px;font-weight:600}
+
+/* dock */
+#fly{padding:8px 16px 16px;display:grid;grid-template-columns:1fr;gap:12px;align-content:start}
+#fly .span2{grid-column:1/-1}
+#fly .lab{font-size:14px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;white-space:nowrap}
+#fly .lab b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips .mini{padding:4px 10px}
+#timeline{position:relative;padding:10px 16px 8px 12px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.tl-head{display:flex;align-items:center;gap:10px;min-height:40px}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:0 0 auto;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 40%,transparent)}
+.play:hover{background:var(--accent-hover)}
+.play svg{width:18px;height:18px}
+.counter{display:flex;flex-direction:column;flex:0 0 auto;min-width:0}
+.counter .c{font:500 22px/1.05 var(--f-mono);letter-spacing:-.4px;white-space:nowrap}
+.counter .y{font-size:14px;color:var(--ink-3);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--ink-2);margin-left:auto;justify-content:flex-end;flex:1 1 160px;min-width:0}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+#tlSvg{flex:1 1 0;min-height:0;height:100%;width:100%;cursor:pointer;touch-action:none;overflow:hidden}
+
+/* toasts */
+#toasts{position:fixed;left:calc((100vw - 420px) / 2);transform:translateX(-50%);bottom:250px;z-index:30;display:flex;flex-direction:column-reverse;gap:8px;width:min(460px,calc(100vw - 24px));pointer-events:none}
+.toast{pointer-events:auto;padding:12px 14px;border-radius:14px;background:var(--panel-solid);border:1px solid var(--line-2);box-shadow:var(--shadow);animation:pop .35s var(--ease-out)}
+.toast.warn{border-left:4px solid var(--warn)} .toast.danger{border-left:4px solid var(--bad)} .toast.info{border-left:4px solid var(--cold)} .toast.good{border-left:4px solid var(--good)}
+.toast .h{font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.toast .h .c{font:500 14px var(--f-mono);color:var(--ink-3);white-space:nowrap}
+.toast p{margin:4px 0 0;font-size:14px;color:var(--ink-2)}
+.toast ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--ink-2)}
+.toast .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+
+/* intro card */
+#intro{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(560px,calc(100vw - 28px));padding:24px 26px;border-radius:20px;background:var(--panel-solid);box-shadow:var(--shadow);border:1px solid var(--line-2)}
+#intro .kicker{font-size:14px;color:var(--accent-text);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+#intro h2{font:400 36px/1.08 var(--f-serif);margin:8px 0 10px}
+#intro p{color:var(--ink-2);margin:0 0 10px;font-size:15.5px}
+#intro .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 16px}
+#intro .fact{border:1px solid var(--line);border-radius:12px;padding:10px}
+#intro .fact .v{font:500 21px var(--f-mono)}
+#intro .fact .k{font-size:14px;color:var(--ink-3)}
+#intro .predict{margin:4px 0 14px}
+#intro .predict .q{font-weight:600;margin-bottom:8px}
+#intro .acts{display:flex;gap:10px;flex-wrap:wrap}
+.scrim{position:fixed;inset:0;background:rgba(5,7,10,.5);z-index:35;backdrop-filter:blur(2px)}
+html[data-theme="light"] .scrim{background:rgba(30,25,15,.25)}
+
+/* drawer (detail / experiments) */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);z-index:50;background:var(--panel-solid);box-shadow:var(--shadow);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .42s var(--ease-out);display:flex;flex-direction:column}
+#drawer.open{transform:none}
+#drawer .dh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+#drawer .dh h2{margin:0;font:400 26px/1.1 var(--f-serif);flex:1}
+#drawerBody{padding:16px 18px 40px;flex:1}
+#drawerBody h3{font:600 16px var(--f-ui);margin:20px 0 8px}
+#drawerBody p{margin:0 0 10px;color:var(--ink-2)}
+#drawerBody p b{color:var(--ink)}
+.eq{font:500 14.5px/1.6 var(--f-mono);background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 12px;overflow-x:auto;white-space:pre}
+.eq .c{color:var(--ink-3)}
+.dnav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 14px;font-size:14px;margin:6px 0 12px}
+.kv span:nth-child(odd){color:var(--ink-3)} .kv span:nth-child(even){font-family:var(--f-mono);text-align:right}
+.levelonly{display:none}
+html[data-prof="student"] .lv-student, html[data-prof="researcher"] .lv-student, html[data-prof="researcher"] .lv-researcher{display:block}
+html[data-prof="new"] .lv-new{display:block}
+.try{display:flex;gap:10px;align-items:center;border:1px dashed var(--line-2);border-radius:12px;padding:10px 12px;margin:12px 0}
+.try .t{flex:1;font-size:14px;color:var(--ink-2)}
+.task{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.task .t{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:600}
+.task p{font-size:14px;margin:6px 0 8px !important}
+.task.done{border-color:color-mix(in srgb,var(--good) 55%,transparent)}
+.task .ok{color:var(--good);font-weight:600;font-size:14px}
+.opts{display:grid;gap:6px;margin:8px 0}
+.opt{border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 12px;text-align:left;font-size:14.5px}
+.opt:hover{border-color:var(--line-2)}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.opt.picked{border-color:var(--accent)}
+.goal{font-size:14px;color:var(--ink-2)}
+.goal .bar{height:6px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}
+.goal .bar i{display:block;height:100%;background:var(--good)}
+
+/* view controls on stage */
+#viewbar{position:fixed;left:calc((100vw - 420px) / 2);transform:translateX(-50%);bottom:202px;z-index:9;display:flex;gap:8px;align-items:center}
+#viewbar .seg button{font-size:14px}
+#scale{position:fixed;left:calc((100vw - 420px) / 2);transform:translateX(-50%);top:70px;z-index:8;pointer-events:none;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;backdrop-filter:blur(8px)}
+#scale .ramp{width:150px;height:8px;border-radius:99px}
+
+#miniHud{display:flex;flex-direction:column;position:fixed;left:16px;top:76px;z-index:9;gap:8px;align-items:flex-start;pointer-events:none}
+#miniHud #mhPlay{display:none}
+#miniHud .stat:first-child{display:none}
+#miniHud .stat{max-width:280px;padding:10px 14px}
+#miniHud .stat .v{font-size:30px}
+#miniHud > *{pointer-events:auto}
+#miniHud .stat{background:var(--panel);backdrop-filter:blur(8px)}
+#miniHud .play{width:52px;height:52px}
+
+/* ---------- stacked layout: phones and narrow windows ---------- */
+@media (max-width:1099px){
+  body{overflow:auto}
+  #stage{position:relative;height:46vh;min-height:300px;inset:auto}
+  #top{position:absolute;height:54px;padding:0 10px;gap:8px}
+  .brand h1{font-size:23px} .brand h1 small{display:none}
+  .brand a.back span{display:none}
+  #top .seg{display:none}
+  #top .hide-s{display:none}
+  #viewbar{position:absolute;top:calc(46vh - 52px);bottom:auto;transform:translateX(-50%)}
+  #scale{position:absolute;top:58px}
+  #side{display:contents}
+  #stackTabs{position:sticky;top:0;z-index:15;background:var(--panel-solid);padding:6px 8px}
+  #side > section{margin:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+  #tlbar{position:static;height:auto;margin:10px;display:none}
+  body[data-stab="fly"] #tlbar{display:flex}
+  #timeline{height:300px}
+  .tl-head{flex-wrap:wrap;row-gap:8px}
+  .legend{width:100%;justify-content:flex-start;margin-left:0}
+  .scroll{overflow:visible}
+  #toasts{position:fixed;top:auto;bottom:12px;flex-direction:column}
+  #miniHud{position:absolute;left:10px;right:10px;top:calc(46vh - 106px);flex-direction:row;justify-content:space-between;align-items:flex-end}
+  #miniHud #mhPlay{display:grid}
+  #miniHud .stat .v{font-size:19px} #miniHud .stat{padding:7px 10px} #mhW{display:none}
+  #viewbar,#scale,#toasts{left:50%}
+  #viewbar .hide-s{display:none}
+  #scale{display:none}
+  .tag3d{font-size:14px}
+}
+@media (max-width:1099px) and (min-width:700px){
+  #stage{height:52vh}
+  #viewbar{top:calc(52vh - 52px)} #miniHud{top:calc(52vh - 106px)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+@media (max-height:760px) and (min-width:1100px){
+  #tlbar{height:156px} #viewbar{bottom:186px}
+}
+</style>
+</head>
+<body data-stab="results">
+<a class="sr" href="#build">Skip to the controls</a>
+
+<div id="stage" aria-label="3D view of a high-pressure turbine blade on its disc">
+  <div id="fallback" role="img" aria-label="Flat drawing of the turbine blade coloured by temperature"></div>
+  <div id="tags"></div>
+</div>
+
+<header id="top">
+  <div class="brand">
+    <a class="back" href="../../knowledge-tree/index.html" title="Back to the course map">&larr; <span>Course</span></a>
+    <h1>Life Lab</h1>
+  </div>
+  <div class="spacer"></div>
+  <div class="seg" role="group" aria-label="Who is learning">
+    <button data-prof="new" aria-pressed="true">New to this</button>
+    <button data-prof="student" aria-pressed="false">Student</button>
+    <button data-prof="researcher" aria-pressed="false">Researcher</button>
+  </div>
+  <button class="pill" id="btnLearn" title="Guided experiments and challenges">Experiments <span class="badge" id="learnBadge">6</span></button>
+  <button class="pill hide-s" id="btnPin" title="Keep this design as a baseline to compare against">Pin as A</button>
+  <button class="icon-btn hide-s" id="btnShare" title="Copy a link to this design" aria-label="Copy a link to this design">&#128279;</button>
+  <button class="icon-btn" id="btnTheme" title="Light or dark" aria-label="Switch light or dark theme">&#9681;</button>
+</header>
+
+<div id="scale" aria-hidden="true"><span id="scaleLo">600 &deg;C</span><span class="ramp" id="scaleRamp"></span><span id="scaleHi">1,200 &deg;C</span></div>
+
+<div id="viewbar">
+  <div class="seg" role="group" aria-label="What the colours show">
+    <button data-lens="real" aria-pressed="false">Real look</button>
+    <button data-lens="heat" aria-pressed="true">Heat</button>
+    <button data-lens="life" aria-pressed="false">Life used</button>
+  </div>
+  <div class="seg hide-s" role="group" aria-label="Camera">
+    <button data-cam="blade" aria-pressed="true">Blade</button>
+    <button data-cam="stage" aria-pressed="false">Whole disc</button>
+  </div>
+</div>
+
+<div id="miniHud" aria-hidden="false">
+  <div class="stat"><div class="k">Hot spot metal</div><div class="v mono" id="mhT">-</div></div>
+  <div class="stat"><div class="k" id="mhK">First shop visit</div><div class="v mono" id="mhL">-</div><div class="s" id="mhW"></div></div>
+  <button class="play" id="mhPlay" aria-label="Fly it"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
+</div>
+
+<aside id="side" class="panel" aria-label="Controls and results">
+<nav id="stackTabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-stab="build" aria-selected="false">Build</button>
+  <button role="tab" data-stab="fly" aria-selected="false">Fly</button>
+  <button role="tab" data-stab="results" aria-selected="true">Results</button>
+  <button role="tab" data-stab="learn" aria-selected="false">Learn</button>
+</nav>
+
+<section id="build" class="panel" aria-label="Build your blade">
+  <div class="ph" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>Build your blade</h2><span class="sub" id="presetName"></span></div>
+  <div class="tabs" role="tablist" id="buildTabs"></div>
+  <div id="buildBody" class="scroll"></div>
+</section>
+
+<section id="now" class="panel" aria-label="What happens to it">
+  <div class="ph"><h2>What happens to it</h2><span class="sub" id="nowAt">new part</span></div>
+  <div id="nowBody" class="scroll"></div>
+</section>
+
+<section id="dock" class="panel" aria-label="How it flies">
+  <div class="ph" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>How it flies</h2><span class="sub">The missions, weather and air it lives in</span></div>
+  <div id="fly"></div>
+</section>
+</aside>
+<section id="tlbar" class="panel" aria-label="Fly it">
+  <div id="timeline">
+    <div class="tl-head">
+      <button class="play" id="btnPlay" aria-label="Fly it"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
+      <div class="counter"><div class="c" id="tlCount">Flight 0</div><div class="y" id="tlYears">a brand-new engine</div></div>
+      <div class="seg" role="group" aria-label="Playback speed" style="margin-left:6px">
+        <button data-speed="1" aria-pressed="true">1x</button><button data-speed="4" aria-pressed="false">4x</button>
+      </div>
+      <div class="legend" id="tlLegend"></div>
+    </div>
+    <svg id="tlSvg" role="img" aria-label="Timeline of EGT margin and life used over the engine's flights"></svg>
+  </div>
+</section>
+
+<div id="toasts" aria-live="polite"></div>
+<aside id="drawer" aria-hidden="true" aria-label="Details">
+  <div class="dh"><h2 id="drawerTitle">Inside the numbers</h2><button class="icon-btn" id="drawerClose" aria-label="Close">&times;</button></div>
+  <div class="dnav" id="drawerNav"></div>
+  <div id="drawerBody" class="scroll"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="../core/engine-sim.js"></script>
+<script>/* hosted copies keep the core next to the page */ if (!window.EngineSim) document.write('<script src="core/engine-sim.js"><\/script>');</script>
+<script src="life-model.js"></script>
+<script>
+{
+'use strict';
+const LM = window.LifeModel;
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const K2C = LM.K2C;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = (n, d = 0) => (n == null || !isFinite(n)) ? '-' : Number(n).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+const about = n => { if (!isFinite(n)) return 'never'; if (n >= 1e6) return 'over 1,000,000'; if (n >= 10000) return fmt(Math.round(n / 100) * 100); if (n >= 1000) return fmt(Math.round(n / 10) * 10); if (n >= 10) return fmt(Math.round(n)); return n <= 1 ? '1' : fmt(Math.round(n)); };
+const degC = K => fmt(Math.round(K2C(K))) + ' °C';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const FLIGHTS_PER_DAY = { short: 6, medium: 4, long: 1.2, circuits: 3 };
+const TREE = '../../knowledge-tree/index.html#concept=';
+
+// ---------------------------------------------------------------- state
+const S = {
+  design: LM.normalizeDesign({}), ops: LM.normalizeOps({}),
+  prof: localStorage.getItem('life-prof') || 'new', lens: 'heat', cam: 'blade', theme: localStorage.getItem('life-theme') || 'dark',
+  tab: 'material', result: null, fl: null, cursor: 0, playing: false, speed: 1, pinned: null, preset: 'baseline',
+  done: JSON.parse(localStorage.getItem('life-done') || '{}'), stab: 'results', passed: new Set(), coreOn: false
+};
+document.documentElement.dataset.theme = S.theme;
+document.documentElement.dataset.prof = S.prof;
+
+// simulator core, if it is beside us
+if (window.EngineSim && LM.useCore(window.EngineSim)) { S.coreOn = true; S.design.engine.useCore = true; }
+
+function horizonFor(ops) { return Math.round(25 * 365 * (FLIGHTS_PER_DAY[ops.mission] || 4) / 100) * 100; }
+function yearsOf(c) { return c / ((FLIGHTS_PER_DAY[S.ops.mission] || 4) * 365); }
+
+// ---------------------------------------------------------------- compute
+let computeTimer = 0, computeId = 0;
+function computeNow() {
+  S.fl = LM.flight(S.design, S.ops, LM.newState(S.design));
+}
+function computeLife() {
+  const t0 = performance.now();
+  S.ops.policy.horizon = horizonFor(S.ops);
+  S.result = LM.runLife(S.design, S.ops, { horizon: S.ops.policy.horizon });
+  S.result.ms = performance.now() - t0;
+  S.cursor = Math.min(S.cursor, S.result.state.cycles);
+  checkChallenges();
+}
+function recompute(full) {
+  computeNow();
+  renderNow(); update3D();
+  clearTimeout(computeTimer);
+  const go = () => { computeLife(); renderNow(); renderTimeline(); update3D(); renderLearnBadge(); saveHash(); };
+  if (full) go(); else computeTimer = setTimeout(go, 90);
+}
+
+// cursor state: damage and condition at flight c
+function histAt(c) {
+  const H = S.result ? S.result.history : [];
+  if (!H.length) return null;
+  let lo = 0, hi = H.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (H[m].c <= c) lo = m; else hi = m - 1; }
+  return H[lo];
+}
+function flightAt(c) {
+  const h = histAt(c);
+  if (!h || c <= 0) return S.fl;
+  const st = LM.newState(S.design);
+  st.tbcSpalled = !!h.spalled;
+  st.dEGTinit = Math.max(0, S.result.first.egtMargin - h.egt);
+  return LM.flight(S.design, S.ops, st);
+}
+
+// ---------------------------------------------------------------- build panel
+const TABS = [
+  { id: 'material', label: 'Alloy' }, { id: 'coat', label: 'Coats' }, { id: 'cool', label: 'Cool' },
+  { id: 'shape', label: 'Shape' }, { id: 'disc', label: 'Disc' }, { id: 'engine', label: 'Engine' }
+];
+const SCHEMA = {}; LM.SCHEMA.forEach(f => SCHEMA[f.path] = f);
+const OSCHEMA = {}; LM.OPS_SCHEMA.forEach(f => OSCHEMA[f.path] = f);
+
+function renderBuildTabs() {
+  $('#buildTabs').innerHTML = TABS.filter(t => t.id !== 'engine' || S.prof !== 'new').map((t, i) =>
+    `<button role="tab" aria-selected="${S.tab === t.id}" data-tab="${t.id}">${t.label}</button>`).join('');
+}
+function choiceCards(path, list, extra) {
+  const cur = LM.getPath(S.design, path);
+  return `<div class="cards" role="radiogroup" aria-label="${esc(SCHEMA[path] ? SCHEMA[path].label : path)}">` + Object.keys(list).filter(k => !(extra && extra.filter && !extra.filter(k, list[k]))).map(k => {
+    const o = list[k];
+    return `<button class="card" role="radio" aria-checked="${cur === k}" data-set="${path}" data-val="${k}">
+      <div class="t"><span>${esc(o.name)}</span>${o.era ? `<span class="era">${esc(o.era)}</span>` : (o.level ? `<span class="lvl ${o.level.split(' ')[0]}">${esc(o.level)}</span>` : '')}</div>
+      <div class="d">${esc(o.detail || o.blurb || '')}</div></button>`;
+  }).join('') + '</div>';
+}
+function slider(path, opts = {}) {
+  const f = SCHEMA[path] || OSCHEMA[path], src = SCHEMA[path] ? S.design : S.ops;
+  const v = LM.getPath(src, path), sc = f.scale || 1;
+  const shown = opts.fmt ? opts.fmt(v) : fmt(v * sc, f.step * sc < 1 ? (f.step * sc < 0.1 ? 2 : 1) : 0) + (f.unit ? ' ' + f.unit.replace('% of core flow', '%') : '');
+  return `<div class="field"><label for="f_${path}">${esc(opts.label || f.label)} <span class="val" id="v_${path.replace('.', '_')}">${shown}</span></label>
+    <input type="range" id="f_${path}" data-set="${path}" data-ops="${SCHEMA[path] ? '' : '1'}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}">
+    ${f.help || opts.help ? `<div class="help">${esc(opts.help || f.help)}</div>` : ''}<div class="effect" data-effect="${path}"></div></div>`;
+}
+function toggle(path, title, desc) {
+  const v = !!LM.getPath(S.design, path);
+  return `<div class="field"><button class="switch" role="switch" aria-checked="${v}" data-toggle="${path}"><span><span class="t">${esc(title)}</span><br><span class="d">${esc(desc)}</span></span><span class="k"></span></button></div>`;
+}
+function renderBuild() {
+  renderBuildTabs();
+  const d = S.design, mat = LM.BLADE_MATERIALS[d.blade.material];
+  let h = '';
+  if (S.tab === 'material') {
+    h += `<p class="analogy"><b>Think of it like</b> a bookshelf sagging over years. Hot metal under a steady pull slowly stretches: that is creep. Better alloys sag less at the same heat.</p>`;
+    h += `<p class="lead">This blade melts at about <b>${fmt(mat.solidusC)} &deg;C</b> and is spun so hard each one pulls like a <b>${fmt(Math.round(LM.bladeGeom(d).massBlade * Math.pow(d.engine.N2max_rpm * Math.PI / 30, 2) * (LM.bladeGeom(d).rh + 0.02) / 9.81 / 1000))}-tonne</b> weight. Pick what it is made of.</p>`;
+    h += choiceCards('blade.material', LM.BLADE_MATERIALS);
+    h += `<p class="help" style="font-size:14px;color:var(--ink-3);margin-top:12px">Go deeper: <a href="${TREE}x4">single-crystal casting</a> · <a href="${TREE}x3">nickel superalloys</a> · <a href="${TREE}s4">creep and lifing</a></p>`;
+  } else if (S.tab === 'coat') {
+    h += `<p class="analogy"><b>Think of it like</b> an oven glove. A layer of ceramic a third of a millimetre thick keeps the metal underneath far cooler than the gas.</p>`;
+    if (mat.ceramic) h += `<p class="lead">A ceramic composite blade does not use a metal bond coat or a TBC. It needs an <b>environmental barrier coat</b>, because hot steam slowly turns silicon carbide into gas.</p>` + choiceCards('blade.coating', LM.COATINGS, { filter: k => k === 'ebc' });
+    else {
+      h += `<p class="lead"><b>Thermal barrier coat</b> on top: it insulates.</p>` + choiceCards('blade.tbc', LM.TBCS);
+      if (d.blade.tbc !== 'none') h += '<div style="height:12px"></div>' + slider('blade.tbcThk_um', { fmt: v => fmt(v) + ' µm' });
+      h += `<p class="lead" style="margin-top:14px"><b>Bond coat</b> underneath: it stops oxygen reaching the alloy and glues the ceramic on.</p>` + choiceCards('blade.coating', LM.COATINGS, { filter: k => k !== 'ebc' });
+    }
+    h += `<p class="help" style="font-size:14px;color:var(--ink-3);margin-top:12px">Go deeper: <a href="${TREE}h5">thermal barrier coatings</a> · <a href="${TREE}x5">coatings</a> · <a href="${TREE}x13">oxidation and degradation</a></p>`;
+  } else if (S.tab === 'cool') {
+    h += `<p class="analogy"><b>Think of it like</b> blowing on hot soup. Air from the compressor, "only" about ${degC(S.fl.TO.cyc.T3)}, runs through the blade and out of tiny holes to blanket the surface.</p>`;
+    h += choiceCards('blade.cooling', LM.COOLING);
+    if (d.blade.cooling !== 'none') h += '<div style="height:12px"></div>' + slider('blade.coolFrac', { fmt: v => fmt(v * 100, 2) + ' % of core air' }) + slider('blade.wall_mm');
+    h += `<p class="help" style="font-size:14px;color:var(--ink-3);margin-top:4px">Go deeper: <a href="${TREE}h3">internal cooling</a> · <a href="${TREE}h4">film cooling</a> · <a href="${TREE}h12">blade cooling design</a></p>`;
+  } else if (S.tab === 'shape') {
+    h += `<p class="analogy"><b>Think of it like</b> swinging a bucket round your head: the bigger and heavier it is, and the faster you spin, the harder it pulls on your arm. Here the arm is the blade root.</p>`;
+    h += slider('blade.span_mm') + slider('blade.chord_mm') + slider('blade.tOverC', { fmt: v => fmt(v * 100) + ' %' }) + slider('blade.taper', { fmt: v => fmt(v, 2) }) + slider('blade.count');
+    h += toggle('blade.damper', 'Friction damper under the platform', 'A small weight that rubs between blades and soaks up vibration.');
+    h += slider('engine.ngvCount', { help: 'Each blade passes this many vane wakes per turn: a push at that "engine order". Line it up with a blade frequency and it rings like a wine glass.' });
+    h += `<p class="help" style="font-size:14px;color:var(--ink-3)">Go deeper: <a href="${TREE}s1">centrifugal stress</a> · <a href="${TREE}s5">blade vibration and Campbell diagrams</a></p>`;
+  } else if (S.tab === 'disc') {
+    h += `<p class="analogy"><b>Think of it like</b> a spinning pizza base: the faster it turns, the harder it tries to tear itself apart, and the middle feels it most.</p>`;
+    h += choiceCards('disc.material', LM.DISC_MATERIALS) + '<div style="height:12px"></div>';
+    h += slider('disc.boreR_mm') + slider('disc.webRatio', { fmt: v => fmt(v, 1) + 'x' });
+    h += toggle('rotor.sfd', 'Squeeze-film damper bearing', 'A thin film of oil around the bearing: it softens the support and damps whirl.');
+    h += slider('rotor.shaftOD_mm') + slider('rotor.span_mm') + slider('rotor.balanceGrade', { fmt: v => 'G' + fmt(v, 1) });
+    h += `<p class="help" style="font-size:14px;color:var(--ink-3)">Go deeper: <a href="${TREE}x9">powder-metal discs</a> · <a href="${TREE}s3">LCF and HCF</a> · <a href="${TREE}s6">rotordynamics</a></p>`;
+  } else if (S.tab === 'engine') {
+    h += `<p class="lead">The engine around the blade. Hotter and higher pressure means a more efficient engine, and a harder life for the hot section.</p>`;
+    if (S.coreOn) h += toggle('engine.useCore', 'Use the full engine simulator', 'Solve every flight phase with the course\'s thermodynamic engine model (component maps, flat rating, wear) instead of the quick stand-in.');
+    h += slider('engine.T4TO_K', { fmt: v => fmt(v) + ' K (' + fmt(K2C(v)) + ' °C)' }) + slider('engine.OPR_TO', { fmt: v => fmt(v, 1) }) + slider('engine.N2max_rpm') + slider('engine.rtdf', { fmt: v => fmt(v, 3) }) + slider('engine.nozzleCount');
+    h += `<h3 style="font:600 15px var(--f-ui);margin:16px 0 6px">What is approximate</h3><ul style="padding-left:18px;margin:0;font-size:14px;color:var(--ink-2)">${LM.ACCURACY.map(a => `<li style="margin-bottom:6px">${esc(a)}</li>`).join('')}</ul>`;
+    h += `<div class="rowbtns" style="margin-top:12px"><button class="mini" id="btnExport">Export design (JSON)</button><button class="mini" id="btnImport">Import</button><button class="mini" id="btnSelfTest">Run self-tests</button></div>`;
+  }
+  h += `<div class="rowbtns" style="margin-top:14px">${Object.keys(LM.PRESETS).map(k => `<button class="mini ${S.preset === k ? 'on' : ''}" data-preset="${k}">${esc(LM.PRESETS[k].name)}</button>`).join('')}</div>`;
+  $('#buildBody').innerHTML = h;
+  $('#presetName').textContent = S.preset && LM.PRESETS[S.preset] ? LM.PRESETS[S.preset].name : 'your design';
+  renderEffects();
+}
+
+// small live "what it did" line under the slider you touched
+let lastTouched = null, beforeTouch = null;
+function snapshot() { const f = S.fl, r = S.result; return { Tm: f.TO.th.hot.Tmean, life: r ? r.firstRun : null, fuel: f.fuelPenaltyPct, sRoot: f.TO.sRoot, hcf: f.hcf.margin }; }
+function renderEffects() {
+  if (!lastTouched || !beforeTouch) return;
+  const el = document.querySelector(`[data-effect="${lastTouched}"]`); if (!el) return;
+  const a = beforeTouch, b = snapshot(), parts = [];
+  const dT = b.Tm - a.Tm;
+  if (Math.abs(dT) >= 1) parts.push(`metal <span class="${dT > 0 ? 'up' : 'down'}">${dT > 0 ? '+' : ''}${fmt(dT)} °C</span>`);
+  if (a.life && b.life && Math.abs(b.life / a.life - 1) > 0.02) parts.push(`first shop visit <span class="${b.life < a.life ? 'up' : 'down'}">${b.life > a.life ? '+' : ''}${fmt(Math.round((b.life / a.life - 1) * 100))}%</span>`);
+  if (Math.abs(b.fuel - a.fuel) > 0.05) parts.push(`fuel <span class="${b.fuel > a.fuel ? 'up' : 'down'}">${b.fuel > a.fuel ? '+' : ''}${fmt(b.fuel - a.fuel, 1)}%</span>`);
+  if (Math.abs(b.sRoot - a.sRoot) > 2) parts.push(`root pull <span class="${b.sRoot > a.sRoot ? 'up' : 'down'}">${b.sRoot > a.sRoot ? '+' : ''}${fmt(b.sRoot - a.sRoot)} MPa</span>`);
+  el.innerHTML = parts.length ? 'Since you moved it: ' + parts.join(' · ') : '';
+}
+
+function setValue(path, val, isOps) {
+  if (!beforeTouch || lastTouched !== path) { beforeTouch = snapshot(); lastTouched = path; }
+  if (isOps) { LM.setPath(S.ops, path, val); S.ops = LM.normalizeOps(S.ops); }
+  else { LM.setPath(S.design, path, val); S.design = LM.normalizeDesign(S.design); }
+  S.preset = null; S.cursor = 0;
+}
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.set || t.type !== 'range') return;
+  const path = t.dataset.set, isOps = t.dataset.ops === '1';
+  setValue(path, Number(t.value), isOps);
+  const f = SCHEMA[path] || OSCHEMA[path];
+  const lab = document.getElementById('v_' + path.replace('.', '_'));
+  if (lab) {
+    const v = Number(t.value);
+    lab.textContent = path === 'blade.coolFrac' ? fmt(v * 100, 2) + ' % of core air' : path === 'blade.tbcThk_um' ? fmt(v) + ' µm' : path === 'engine.T4TO_K' ? fmt(v) + ' K (' + fmt(K2C(v)) + ' °C)'
+      : path === 'derate' ? fmt(v * 100) + ' %' : path === 'oatC' ? fmt(v) + ' °C' : path === 'rotor.balanceGrade' ? 'G' + fmt(v, 1) : path === 'disc.webRatio' ? fmt(v, 1) + 'x'
+      : path === 'blade.tOverC' ? fmt(v * 100) + ' %' : path === 'blade.taper' ? fmt(v, 2) : path === 'engine.rtdf' ? fmt(v, 3) : path === 'policy.washEvery' ? (v ? fmt(v) + ' flights' : 'never')
+      : fmt(v * (f.scale || 1), f.step * (f.scale || 1) < 1 ? 1 : 0) + (f.unit ? ' ' + f.unit : '');
+  }
+  if (isOps) renderFlyLabels();
+  recompute(false);
+  setTimeout(renderEffects, 140);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.set && b.dataset.val !== undefined) {
+    setValue(b.dataset.set, b.dataset.val, false);
+    if (b.dataset.set === 'blade.cooling' && b.dataset.val !== 'none' && S.design.blade.coolFrac === 0) { S.design.blade.coolFrac = 0.03; }
+    renderBuild(); recompute(false); setTimeout(renderEffects, 140);
+  } else if (b.dataset.toggle) {
+    setValue(b.dataset.toggle, !LM.getPath(S.design, b.dataset.toggle), false);
+    renderBuild(); recompute(false); setTimeout(renderEffects, 140);
+  } else if (b.dataset.tab) { S.tab = b.dataset.tab; lastTouched = null; renderBuild(); }
+  else if (b.dataset.preset) applyPreset(b.dataset.preset);
+  else if (b.dataset.opsChoice) { setValue(b.dataset.opsChoice, b.dataset.val, true); renderFly(); recompute(false); }
+  else if (b.dataset.mech) openDetail(b.dataset.mech);
+  else if (b.dataset.lens) { S.lens = b.dataset.lens; $$('[data-lens]').forEach(x => x.setAttribute('aria-pressed', x.dataset.lens === S.lens)); update3D(); }
+  else if (b.dataset.cam) { S.cam = b.dataset.cam; $$('[data-cam]').forEach(x => x.setAttribute('aria-pressed', x.dataset.cam === S.cam)); flyCam(); }
+  else if (b.dataset.prof) setProf(b.dataset.prof);
+  else if (b.dataset.speed) { S.speed = Number(b.dataset.speed); $$('[data-speed]').forEach(x => x.setAttribute('aria-pressed', x.dataset.speed === b.dataset.speed)); }
+  else if (b.dataset.stab) setStab(b.dataset.stab);
+  else if (b.dataset.dnav) openDetail(b.dataset.dnav);
+  else if (b.dataset.apply) applyTry(b.dataset.apply);
+  else if (b.dataset.exp) runExperimentUI(b.dataset.exp, b.dataset.opt);
+  else if (b.dataset.chal) startChallenge(b.dataset.chal);
+  else if (b.id === 'btnExport') exportDesign();
+  else if (b.id === 'btnImport') importDesign();
+  else if (b.id === 'btnSelfTest') showSelfTest();
+});
+
+function applyPreset(k) {
+  const p = LM.PRESETS[k];
+  S.design = LM.normalizeDesign(p.design); S.ops = LM.normalizeOps(p.ops);
+  S.design.engine.useCore = S.coreOn;
+  S.preset = k; S.cursor = 0; lastTouched = null;
+  renderBuild(); renderFly(); recompute(true);
+  toast({ sev: 'info', title: 'Loaded: ' + p.name, text: presetLine(k) });
+}
+function presetLine(k) {
+  return { baseline: 'A modern single-crystal blade with a ceramic coat and shaped film holes, on a medium-haul airliner.', seventies: 'An equiaxed blade, simple cooling, no ceramic coat, in a cooler 1970s engine.', noTBC: 'Today\'s blade with the thermal barrier coat stripped off. Watch the hot spot.', desert: 'Same blade, flown from a hot, dusty desert hub. Sand melts on the hot parts.', cmc: 'A ceramic composite blade: a third of the weight, runs much hotter, needs an environmental barrier coat.', resonance: 'A vane count that puts a vibration crossing right where the engine climbs, and no damper.' }[k] || '';
+}
+
+// ---------------------------------------------------------------- fly panel
+function renderFly() {
+  const o = S.ops, short = { short: 'Short hops', medium: 'Medium', long: 'Long haul', circuits: 'Training' }, rs = { clean: 'Clean air', dusty: 'Dusty', salty: 'Salty' };
+  $('#fly').innerHTML = `
+    <div class="span2"><div class="lab"><span>How it flies</span><b id="flyMission">${esc(LM.MISSIONS[o.mission].blurb)}</b></div>
+      <div class="chips" role="radiogroup" aria-label="Mission">${Object.keys(LM.MISSIONS).map(k => `<button class="mini ${o.mission === k ? 'on' : ''}" role="radio" aria-checked="${o.mission === k}" data-ops-choice="mission" data-val="${k}" title="${esc(LM.MISSIONS[k].blurb)}">${esc(short[k])}</button>`).join('')}</div></div>
+    <div><div class="lab"><span>Outside air</span><b id="v_oatC">${fmt(o.oatC)} &deg;C</b></div><input type="range" data-set="oatC" data-ops="1" min="-20" max="50" step="1" value="${o.oatC}" aria-label="Outside air temperature at take-off"></div>
+    <div><div class="lab"><span title="Taking off with less thrust than allowed">Take-off derate</span><b id="v_derate">${fmt(o.derate * 100)} %</b></div><input type="range" data-set="derate" data-ops="1" min="0" max="0.25" step="0.01" value="${o.derate}" aria-label="Take-off derate"></div>
+    <div class="span2"><div class="lab"><span>Air it breathes</span><b>${esc(LM.REGIONS[o.region].blurb)}</b></div>
+      <div class="chips" role="radiogroup" aria-label="Region">${Object.keys(LM.REGIONS).map(k => `<button class="mini ${o.region === k ? 'on' : ''}" role="radio" aria-checked="${o.region === k}" data-ops-choice="region" data-val="${k}" title="${esc(LM.REGIONS[k].blurb)}">${esc(rs[k])}</button>`).join('')}</div></div>`;
+}
+function renderFlyLabels() {}
+
+// ---------------------------------------------------------------- results panel
+const MECH = {
+  creep: { name: 'Creep', color: 'var(--c-creep)', tree: 's4' }, coat: { name: 'Oxidation', color: 'var(--c-coat)', tree: 'x13' },
+  tbc: { name: 'TBC spallation', color: 'var(--c-tbc)', tree: 'h5' }, lcfB: { name: 'Root fatigue (LCF)', color: 'var(--c-lcf)', tree: 's3' },
+  hcf: { name: 'Vibration (HCF)', color: 'var(--c-hcf)', tree: 's5' }, llp: { name: 'Disc life limit', color: 'var(--c-disc)', tree: 'x9' },
+  egt: { name: 'EGT margin', color: 'var(--c-egt)', tree: 'o13' }
+};
+function renderNow() {
+  if (!S.fl) return;
+  const f = S.result ? flightAt(S.cursor) : S.fl, R = S.result, mat = LM.BLADE_MATERIALS[S.design.blade.material];
+  const h = f.TO.th.hot, limitC = mat.solidusC;
+  const marginC = limitC - K2C(h.Tmean);
+  let html = '';
+  html += `<div class="hero">
+    <div class="stat"><div class="k">Hot-spot metal at take-off</div><div class="v" style="color:${marginC < 60 ? 'var(--bad)' : marginC < 200 ? 'var(--warn)' : 'var(--ink)'}">${fmt(Math.round(K2C(h.Tmean)))}<small>&deg;C</small></div><div class="s">${marginC > 0 ? fmt(Math.round(marginC)) + ' °C below where it starts to melt' : 'above its melting point!'}</div></div>
+    <div class="stat"><div class="k">Gas around it</div><div class="v">${fmt(Math.round(K2C(h.Tg)))}<small>&deg;C</small></div><div class="s">${K2C(h.Tg) > limitC ? fmt(Math.round(K2C(h.Tg) - limitC)) + ' °C hotter than the blade can melt' : 'cooler than the alloy\'s melting point'}</div></div>`;
+  if (R) {
+    const yrs = yearsOf(R.firstRun);
+    const why = R.grounded ? 'a vibration crack: the fleet would be grounded' : (R.firstReasons[0] ? R.firstReasons.map(r => r.t.toLowerCase()).join(', ') : 'nothing: it reached the end of the 25-year run');
+    const pinned = S.pinned ? deltaChip(R.firstRun, S.pinned.firstRun, true) : '';
+    html += `<div class="stat big"><div class="k">${R.grounded ? 'Blade cracks after' : 'Comes off the wing for its first shop visit after'}</div>
+      <div class="v" style="color:${R.grounded ? 'var(--bad)' : 'var(--ink)'}">${about(R.firstRun)}<small>flights</small> ${pinned}</div>
+      <div class="verdict">About <b>${fmt(yrs, yrs < 10 ? 1 : 0)} years</b> at ${fmt(FLIGHTS_PER_DAY[S.ops.mission], 1)} flights a day. Why: <b>${esc(why)}</b>.</div></div>`;
+  }
+  html += `</div>`;
+  if (R) {
+    const items = R.summary.items.slice().filter(x => x.life !== null).sort((a, b) => a.life - b.life);
+    const lim = R.summary.firstLimit.k;
+    html += `<div class="sec"><h3>How long each threat takes (new part, these conditions)</h3></div>`;
+    html += items.map(it => {
+      const m = MECH[it.k], L = it.life, w = !isFinite(L) ? 0 : clamp(Math.log10(Math.max(L, 1)) / 6, 0.02, 1);
+      return `<button class="mech ${it.k === lim ? 'limit' : ''}" data-mech="${it.k}" title="Open the numbers behind ${esc(m.name)}">
+        <span class="sw" style="background:${m.color}"></span><span class="nm">${esc(m.name)}${it.k === lim ? ' <span class="flag">first</span>' : ''}</span><span class="lf">${isFinite(L) ? about(L) : 'safe'}</span>
+        <span class="bar"><i style="width:${w * 100}%;background:${m.color}"></i></span></button>`;
+    }).join('');
+    html += `<div class="sec"><h3>Through the wall at the hot spot</h3><button class="more" data-mech="heat">Open &rarr;</button></div>`;
+    html += wallChart(f, 340, 170);
+    const rot = LM.rotor(S.design);
+    html += `<div class="sec"><h3>Health checks</h3><button class="more" data-mech="hcf">Vibration &rarr;</button></div>
+      <div class="kv">
+        <span>Vibration margin (Goodman)</span><span style="color:${f.hcf.margin < 1 ? 'var(--bad)' : f.hcf.margin < 1.5 ? 'var(--warn)' : 'var(--good)'}">${fmt(f.hcf.margin, 1)}x ${f.hcf.margin < 1 ? 'cracks' : f.hcf.margin < 1.5 ? 'too close' : 'safe'}</span>
+        <span>Disc burst speed</span><span style="color:${f.burst.pass ? 'var(--good)' : 'var(--bad)'}">${fmt(f.burst.burstSpeed * 100)}% of max ${f.burst.pass ? '(needs 122%)' : 'FAILS 122% rule'}</span>
+        <span>Rotor critical speed</span><span>${fmt(Math.round(rot.Ncr_rpm / 10) * 10)} rpm (idle ${fmt(Math.round(S.design.engine.N2max_rpm * 0.62 / 10) * 10)})</span>
+        <span>EGT margin, new engine</span><span>${fmt(Math.round(S.fl.egtMargin))} °C</span>
+        <span>Fuel vs. baseline cooling</span><span>${f.fuelPenaltyPct >= 0 ? '+' : ''}${fmt(S.fl.fuelPenaltyPct - 0.1 * 0, 2)}%</span>`;
+    if (R) html += `<span>Cost per engine flight hour</span><span>$${fmt(Math.round(R.totalPerEFH))} ${S.pinned ? deltaChip(R.totalPerEFH, S.pinned.totalPerEFH, false) : ''}</span>
+        <span>Shop visits in 25 years</span><span>${R.cost.sv}${R.cost.unscheduled ? ' (' + R.cost.unscheduled + ' unscheduled)' : ''}</span>`;
+    html += `</div>`;
+    html += `<div class="rowbtns"><button class="mini" data-mech="money">Money &rarr;</button><button class="mini" data-mech="disc">Disc &rarr;</button><button class="mini" data-mech="rotor">Rotor &rarr;</button></div>`;
+  }
+  $('#nowBody').innerHTML = html;
+  $('#nowAt').textContent = S.cursor > 0 ? 'at flight ' + fmt(S.cursor) : 'new part';
+  $('#mhT').innerHTML = fmt(Math.round(K2C(h.Tmean))) + '<small>&deg;C</small>';
+  if (R) { $('#mhK').textContent = R.grounded ? 'Blade cracks after' : 'Off the wing after'; $('#mhW').innerHTML = (yearsOf(R.firstRun) < 0.1 ? 'Almost at once. ' : 'About ' + fmt(yearsOf(R.firstRun), yearsOf(R.firstRun) < 10 ? 1 : 0) + ' years. ') + esc((R.grounded ? 'a vibration crack: the fleet would be grounded' : (R.firstReasons[0] ? R.firstReasons[0].t : 'nothing wore out')).replace(/^./, c => c.toUpperCase())) + '.'; }
+  if (R) $('#mhL').innerHTML = (R.grounded ? '<span style="color:var(--bad)">' + about(R.firstRun) + '</span>' : about(R.firstRun)) + '<small>flights</small>';
+}
+function deltaChip(a, b, higherBetter) {
+  if (!isFinite(a) || !isFinite(b) || b === 0) return '';
+  const r = a / b - 1; if (Math.abs(r) < 0.01) return `<span class="lvl" title="vs pinned A">= A</span>`;
+  const good = higherBetter ? r > 0 : r < 0;
+  return `<span class="lvl" style="color:${good ? 'var(--good)' : 'var(--bad)'};border-color:currentColor" title="vs pinned A">${r > 0 ? '+' : ''}${fmt(r * 100)}% vs A</span>`;
+}
+
+// ---------------------------------------------------------------- charts
+function wallChart(f, W, H, big) {
+  const h = f.TO.th.hot, mat = LM.BLADE_MATERIALS[S.design.blade.material];
+  const tbcW = h.tbc > 0 ? 70 : 0, metalW = 70, glW = 54, clW = 54, gasW = 40;
+  const x0 = 44, xs = [x0, x0 + gasW, x0 + gasW + glW, x0 + gasW + glW + tbcW, x0 + gasW + glW + tbcW + metalW, x0 + gasW + glW + tbcW + metalW + clW];
+  const xEnd = xs[5] + 40;
+  const Ts = [h.Tg, h.Taw, h.Ts, h.Tbc, h.Tmi, h.Tcw, h.Tc];
+  const lo = Math.min(h.Tc, 500) - 30, hi = Math.max(h.Tg, C2K(mat.solidusC)) + 40;
+  const sx = W / (xEnd + 6), y = T => 18 + (H - 44) * (1 - (T - lo) / (hi - lo));
+  const melt = y(LM.C2K ? LM.C2K(mat.solidusC) : mat.solidusC + 273.15);
+  let s = `<svg class="chart" viewBox="0 0 ${xEnd + 6} ${H}" width="${W}" role="img" aria-label="Temperature falling through the gas, ceramic coat, metal wall and into the coolant">`;
+  s += `<rect x="${xs[2]}" y="12" width="${tbcW}" height="${H - 34}" fill="var(--c-tbc)" opacity=".16"/>`;
+  s += `<rect x="${xs[3]}" y="12" width="${metalW}" height="${H - 34}" fill="#9a8f80" opacity=".2"/>`;
+  s += `<rect x="${xs[4]}" y="12" width="${clW}" height="${H - 34}" fill="var(--cold)" opacity=".1"/>`;
+  s += `<line x1="${x0}" x2="${xEnd}" y1="${melt}" y2="${melt}" stroke="var(--bad)" stroke-dasharray="4 4" opacity=".8"/><text class="lbl" x="${xEnd}" y="${melt - 4}" text-anchor="end" style="fill:var(--bad)">alloy melts</text>`;
+  const pts = [[x0, h.Tg], [xs[1], h.Taw], [xs[2], h.Ts], [xs[3], h.Tbc], [xs[4], h.Tmi], [xs[4] + 6, h.Tcw], [xs[5], h.Tc], [xEnd, h.Tc]];
+  s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => p[0] + ',' + y(p[1])).join(' ')}"/>`;
+  const dots = [[x0, h.Tg, 'gas'], [xs[2], h.Ts, h.tbc > 0 ? 'coat surface' : 'surface'], [xs[3], h.Tbc, 'metal'], [xs[5], h.Tc, 'coolant']];
+  dots.forEach((p, i) => {
+    s += `<circle cx="${p[0]}" cy="${y(p[1])}" r="3.5" fill="var(--accent)"/>`;
+    s += `<text class="lbl2" x="${p[0] + (i === 3 ? -4 : 5)}" y="${y(p[1]) - 7}" text-anchor="${i === 3 ? 'end' : 'start'}">${fmt(Math.round(K2C(p[1])))}&deg;</text>`;
+  });
+  const lab = [[x0 + gasW / 2, 'gas'], [xs[1] + glW / 2, 'film'], [xs[2] + tbcW / 2, tbcW ? 'TBC' : ''], [xs[3] + metalW / 2, 'metal'], [xs[4] + clW / 2, 'cool air']];
+  lab.forEach(l => { if (l[1]) s += `<text class="lbl" x="${l[0]}" y="${H - 6}" text-anchor="middle">${l[1]}</text>`; });
+  if (big) {
+    s += `<text class="lbl" x="${xs[2] + tbcW / 2}" y="${H - 24}" text-anchor="middle">${h.tbc > 0 ? fmt(h.tbc * 1e6) + ' µm' : ''}</text><text class="lbl" x="${xs[3] + metalW / 2}" y="${H - 24}" text-anchor="middle">${fmt(S.design.blade.wall_mm, 2)} mm</text>`;
+  }
+  return s + '</svg>';
+}
+function C2K(c) { return c + 273.15; }
+
+function axis(s, x0, y0, w, h, xt, yt, xl, yl) {
+  s.push(`<line class="ax" x1="${x0}" y1="${y0 + h}" x2="${x0 + w}" y2="${y0 + h}"/><line class="ax" x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 + h}"/>`);
+  xt.forEach(t => s.push(`<line class="grid" x1="${t[0]}" x2="${t[0]}" y1="${y0}" y2="${y0 + h}"/><text class="lbl" x="${t[0]}" y="${y0 + h + 16}" text-anchor="middle">${t[1]}</text>`));
+  yt.forEach(t => s.push(`<line class="grid" x1="${x0}" x2="${x0 + w}" y1="${t[0]}" y2="${t[0]}"/><text class="lbl" x="${x0 - 6}" y="${t[0] + 4}" text-anchor="end">${t[1]}</text>`));
+  if (xl) s.push(`<text class="lbl2" x="${x0 + w}" y="${y0 + h + 32}" text-anchor="end">${xl}</text>`);
+  if (yl) s.push(`<text class="lbl2" x="${x0}" y="${y0 - 8}">${yl}</text>`);
+}
+function lmpChart(f) {
+  const W = 500, H = 300, x0 = 52, y0 = 26, w = W - x0 - 16, h = H - y0 - 46, s = [];
+  const P0 = 22, P1 = 36, sx = P => x0 + w * (P - P0) / (P1 - P0), sy = sig => y0 + h * (1 - (Math.log10(sig) - Math.log10(50)) / (Math.log10(1000) - Math.log10(50)));
+  s.push(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Larson-Miller chart: stress against temperature-time parameter for each alloy">`);
+  axis(s, x0, y0, w, h, [24, 26, 28, 30, 32, 34].map(P => [sx(P), P]), [50, 100, 200, 500, 1000].map(v => [sy(v), v]), 'Larson-Miller parameter  T(20 + log t) / 1000', 'Stress, MPa');
+  Object.keys(LM.BLADE_MATERIALS).forEach(k => {
+    const pts = LM.lmpCurve(k).filter(p => p[0] > P0 && p[0] < P1 && p[1] >= 50 && p[1] <= 1000);
+    const on = k === S.design.blade.material;
+    s.push(`<polyline fill="none" stroke="${on ? 'var(--c-creep)' : 'var(--ink-3)'}" stroke-width="${on ? 3 : 1.2}" opacity="${on ? 1 : .5}" points="${pts.map(p => sx(p[0]) + ',' + sy(p[1])).join(' ')}"/>`);
+    const last = pts[Math.floor(pts.length * 0.15)];
+    if (last) s.push(`<text class="lbl" x="${sx(last[0]) + 4}" y="${sy(last[1]) - 4}" style="fill:${on ? 'var(--c-creep)' : 'var(--ink-3)'}">${esc(LM.BLADE_MATERIALS[k].short)}</text>`);
+  });
+  const mat = LM.BLADE_MATERIALS[S.design.blade.material];
+  [['hot spot', f.TO.th.hot.Tmean, f.TO.sHot], ['root', f.TO.th.root.Tmean, f.TO.sRoot]].forEach(p => {
+    const tAllow = LM.creepAllowHours(mat, p[2], p[1]) / 0.3, P = LM.lmpOfStress(mat, p[2]);
+    s.push(`<circle cx="${sx(P)}" cy="${sy(p[2])}" r="6" fill="var(--accent)" stroke="var(--panel-solid)" stroke-width="2"/><text class="lblb" x="${sx(P) + 9}" y="${sy(p[2]) + 5}">${p[0]}: ${fmt(Math.round(K2C(p[1])))}&deg;C, ${fmt(p[2])} MPa</text>`);
+  });
+  s.push('</svg>');
+  return s.join('');
+}
+function campbellChart(f) {
+  const d = S.design;
+  const W = 500, H = 320, x0 = 56, y0 = 26, w = W - x0 - 18, h = H - y0 - 46, s = [];
+  const cb = LM.campbell(S.design, f.TO.th.hot.Tmean), Nmax = cb.Nmax;
+  const fmax = Math.max(...cb.modes.map(m => LM.modeFreq(m, Nmax))) * 1.15;
+  const sx = N => x0 + w * N / Nmax, sy = F => y0 + h * (1 - F / fmax);
+  s.push(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Campbell diagram: blade natural frequencies and engine-order lines against shaft speed">`);
+  const xt = []; for (let N = 0; N <= Nmax; N += 4000) xt.push([sx(N), fmt(N / 1000) + 'k']);
+  const yt = []; for (let F = 0; F <= fmax; F += 2000) yt.push([sy(F), fmt(F / 1000) + 'k']);
+  axis(s, x0, y0, w, h, xt, yt, 'HP shaft speed, rpm', 'Frequency, Hz');
+  const bands = f.phases.filter(p => p.cyc.power > 0.3).map(p => [p.cyc.N2 * (1 - LM.DWELL_BAND), p.cyc.N2 * (1 + LM.DWELL_BAND)]).sort((a, b) => a[0] - b[0]);
+  const merged = []; bands.forEach(b => { const m = merged[merged.length - 1]; if (m && b[0] <= m[1]) m[1] = Math.max(m[1], b[1]); else merged.push(b.slice()); });
+  merged.forEach((b, i) => s.push(`<rect x="${sx(b[0])}" y="${y0}" width="${sx(b[1]) - sx(b[0])}" height="${h}" fill="var(--accent)" opacity=".12"/>`));
+  if (merged.length) s.push(`<text class="lbl2" x="${sx(merged[0][0]) - 6}" y="${y0 + 14}" text-anchor="end">where the engine dwells &rarr;</text>`);
+  cb.orders.forEach(o => {
+    const N2 = Math.min(Nmax, fmax * 60 / o.eo), named = o.src.indexOf('distortion') < 0 || o.eo === 4;
+    s.push(`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(N2)}" y2="${sy(o.eo * N2 / 60)}" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="${o.src.indexOf('vane') >= 0 ? '0' : '3 3'}"/>`);
+    const close = Math.abs(d.engine.ngvCount - d.engine.nozzleCount) <= 3;
+    if (named && o.eo !== 2 * d.engine.ngvCount && !(o.src === 'fuel nozzles' && close)) s.push(`<text class="lbl" x="${sx(N2 * 0.55)}" y="${sy(o.eo * N2 * 0.55 / 60) - 5}" text-anchor="end">${o.src === 'distortion' ? '1-4 x speed' : o.src === 'vane wakes' && close ? o.eo + ' vanes, ' + d.engine.nozzleCount + ' nozzles' : o.eo + ' ' + (o.src === 'vane wakes' ? 'vanes' : 'nozzles')}</text>`);
+  });
+  const col = { '1F': 'var(--c-creep)', '1T': 'var(--c-lcf)', '2F': 'var(--c-disc)' };
+  cb.modes.forEach(m => {
+    const pts = []; for (let i = 0; i <= 40; i++) { const N = Nmax * i / 40; pts.push(sx(N) + ',' + sy(LM.modeFreq(m, N))); }
+    s.push(`<polyline fill="none" stroke="${col[m.id]}" stroke-width="2.6" points="${pts.join(' ')}"/><text class="lblb" x="${sx(Nmax) - 4}" y="${sy(LM.modeFreq(m, Nmax)) - 6}" text-anchor="end" style="fill:${col[m.id]}">${m.id} ${esc(m.name)}</text>`);
+  });
+  const dwell = f.phases.filter(p => p.cyc.power > 0.3).map(p => p.cyc.N2);
+  cb.crossings.forEach(c => {
+    const inBand = dwell.some(N => Math.abs(c.N_rpm / N - 1) <= LM.DWELL_BAND + 0.005);
+    const col = !inBand ? 'var(--ink-2)' : f.hcf.margin < 1 ? 'var(--bad)' : f.hcf.margin < 1.5 ? 'var(--warn)' : 'var(--good)';
+    s.push(`<circle cx="${sx(c.N_rpm)}" cy="${sy(c.f)}" r="${inBand ? 7 : 4}" fill="${inBand ? col : 'var(--panel-solid)'}" stroke="${col}" stroke-width="1.5"><title>${c.mode} x ${c.eo}EO at ${fmt(Math.round(c.N_rpm))} rpm</title></circle>`);
+  });
+  s.push('</svg>');
+  return s.join('');
+}
+function goodmanChart(f) {
+  const g = f.hcf, W = 500, H = 250, x0 = 56, y0 = 26, w = W - x0 - 18, h = H - y0 - 46, s = [];
+  const xm = g.uts * 1.05, ym = Math.max(g.se, g.sigmaV) * 1.2;
+  const sx = v => x0 + w * v / xm, sy = v => y0 + h * (1 - v / ym);
+  s.push(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Goodman diagram: allowed vibration stress against steady stress">`);
+  axis(s, x0, y0, w, h, [0, 250, 500, 750, 1000].filter(v => v < xm).map(v => [sx(v), v]), [0, 100, 200, 300, 400].filter(v => v < ym).map(v => [sy(v), v]), 'Steady stress (pull + bending), MPa', 'Vibration stress, MPa');
+  s.push(`<polygon points="${sx(0)},${sy(0)} ${sx(0)},${sy(g.se)} ${sx(g.uts)},${sy(0)}" fill="var(--good)" opacity=".12"/><line x1="${sx(0)}" y1="${sy(g.se)}" x2="${sx(g.uts)}" y2="${sy(0)}" stroke="var(--good)" stroke-width="2"/>`);
+  s.push(`<text class="lbl2" x="${sx(0) + 8}" y="${sy(0) - 10}" style="fill:var(--good)">safe below the line</text>`);
+  s.push(`<circle cx="${sx(g.sm)}" cy="${sy(Math.min(g.sigmaV, ym))}" r="7" fill="${g.margin < 1 ? 'var(--bad)' : 'var(--accent)'}"/><text class="lblb" x="${sx(g.sm) + (g.sm > g.uts * 0.5 ? -10 : 10)}" y="${sy(Math.min(g.sigmaV, ym)) - 10}" text-anchor="${g.sm > g.uts * 0.5 ? 'end' : 'start'}">${fmt(g.sigmaV)} MPa wobble on ${fmt(g.sm)} MPa pull</text>`);
+  s.push('</svg>');
+  return s.join('');
+}
+function discChart(f) {
+  const W = 500, H = 250, x0 = 56, y0 = 26, w = W - x0 - 18, h = H - y0 - 46, s = [];
+  const prof = LM.discProfile(S.design, f.TO.cyc.N2), dm = LM.DISC_MATERIALS[S.design.disc.material];
+  const r0 = prof[0][0], r1 = prof[prof.length - 1][0], uts = LM.discBurst(S.design, f.TO.cyc).uts;
+  const ym = Math.max(uts * 1.1, ...prof.map(p => p[1]) );
+  const sx = r => x0 + w * (r - r0) / (r1 - r0), sy = v => y0 + h * (1 - v / ym);
+  s.push(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hoop stress across the disc from bore to rim">`);
+  axis(s, x0, y0, w, h, [0, .25, .5, .75, 1].map(t => [sx(r0 + (r1 - r0) * t), fmt((r0 + (r1 - r0) * t) * 1000)]), [0, 400, 800, 1200, 1600].filter(v => v < ym).map(v => [sy(v), v]), 'Radius, mm (bore to rim)', 'Hoop stress at take-off, MPa');
+  s.push(`<line x1="${x0}" x2="${x0 + w}" y1="${sy(uts)}" y2="${sy(uts)}" stroke="var(--bad)" stroke-dasharray="4 4"/><text class="lbl" x="${x0 + w}" y="${sy(uts) - 5}" text-anchor="end" style="fill:var(--bad)">tensile strength when hot</text>`);
+  s.push(`<polyline fill="none" stroke="var(--c-disc)" stroke-width="3" points="${prof.map(p => sx(p[0]) + ',' + sy(p[1])).join(' ')}"/>`);
+  s.push('</svg>');
+  return s.join('');
+}
+function rotorChart(f, ecc) {
+  const W = 500, H = 250, x0 = 56, y0 = 26, w = W - x0 - 18, h = H - y0 - 46, s = [];
+  const pts = LM.rotorCurve(S.design, ecc), Nm = pts[pts.length - 1][0], ym = Math.max(LM.VIB_LIMIT * 1.4, ...pts.map(p => Math.min(p[1], 120)));
+  const sx = N => x0 + w * N / Nm, sy = v => y0 + h * (1 - Math.min(v, ym) / ym);
+  s.push(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rotor vibration against shaft speed">`);
+  axis(s, x0, y0, w, h, [0, 4000, 8000, 12000, 16000].filter(v => v < Nm).map(v => [sx(v), fmt(v / 1000) + 'k']), [0, 10, 20, 30, 40, 60, 80].filter(v => v < ym).map(v => [sy(v), v]), 'HP shaft speed, rpm', 'Vibration, mm/s');
+  const idle = S.design.engine.N2max_rpm * 0.62, mx = S.design.engine.N2max_rpm;
+  s.push(`<rect x="${sx(idle)}" y="${y0}" width="${sx(mx) - sx(idle)}" height="${h}" fill="var(--accent)" opacity=".1"/><text class="lbl" x="${(sx(idle) + sx(mx)) / 2}" y="${y0 + 12}" text-anchor="middle">where it runs</text>`);
+  s.push(`<line x1="${x0}" x2="${x0 + w}" y1="${sy(LM.VIB_LIMIT)}" y2="${sy(LM.VIB_LIMIT)}" stroke="var(--bad)" stroke-dasharray="4 4"/><text class="lbl" x="${x0 + 4}" y="${sy(LM.VIB_LIMIT) - 5}" style="fill:var(--bad)">removal limit</text>`);
+  s.push(`<polyline fill="none" stroke="var(--c-vib)" stroke-width="3" points="${pts.map(p => sx(p[0]) + ',' + sy(p[1])).join(' ')}"/>`);
+  s.push('</svg>');
+  return s.join('');
+}
+function coatChart(f) {
+  const W = 500, H = 250, x0 = 56, y0 = 26, w = W - x0 - 18, h = H - y0 - 46, s = [];
+  const T0 = 900, T1 = 1250, mat = LM.BLADE_MATERIALS[S.design.blade.material];
+  const coat = mat.ceramic ? LM.COATINGS.ebc : LM.COATINGS[S.design.blade.coating];
+  const sx = Tc => x0 + w * (Tc - T0) / (T1 - T0), sy = t => y0 + h * (1 - (Math.log10(Math.max(t, 1)) - 0) / 6);
+  s.push(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Coating life in hours against metal surface temperature">`);
+  axis(s, x0, y0, w, h, [900, 1000, 1100, 1200].map(v => [sx(v), v + '°']), [1, 10, 100, 1000, 1e4, 1e5, 1e6].map(v => [sy(v), v >= 1e3 ? fmt(v / 1000) + 'k' : v]), 'Metal surface temperature, °C', 'Hours until the coating is used up');
+  Object.keys(LM.COATINGS).forEach(k => {
+    const c = LM.COATINGS[k], on = c === coat, pts = [];
+    if (!!c.ceramicOnly !== !!mat.ceramic) return;
+    for (let T = T0; T <= T1; T += 10) pts.push(sx(T) + ',' + sy(LM.coatingHours(c, T + 273.15, S.ops.region)));
+    s.push(`<polyline fill="none" stroke="${on ? 'var(--c-coat)' : 'var(--ink-3)'}" stroke-width="${on ? 3 : 1.2}" opacity="${on ? 1 : .6}" points="${pts.join(' ')}"/>`);
+    s.push(`<text class="lbl" x="${sx(T0) + 4}" y="${sy(LM.coatingHours(c, T0 + 273.15, S.ops.region)) - 4}" style="fill:${on ? 'var(--c-coat)' : 'var(--ink-3)'}">${esc(c.name)}</text>`);
+  });
+  f.phases.filter(p => p.cyc.power > 0.3).forEach(p => {
+    const T = K2C(p.th.hot.Tbc); if (T < T0 || T > T1) return;
+    s.push(`<circle cx="${sx(T)}" cy="${sy(p.coatH)}" r="5.5" fill="var(--accent)"/><text class="lbl2" x="${sx(T) + 8}" y="${sy(p.coatH) + 4}">${esc(p.label)}</text>`);
+  });
+  s.push('</svg>');
+  return s.join('');
+}
+
+// ---------------------------------------------------------------- timeline
+function renderTimeline() {
+  const R = S.result; if (!R) return;
+  const svg = $('#tlSvg'), bb = svg.getBoundingClientRect();
+  const W = Math.max(300, bb.width), H = Math.max(90, bb.height);
+  const x0 = 46, x1 = W - 8, y0 = 16, y1 = H - 20;
+  const C = R.ops.policy.horizon, sx = c => x0 + (x1 - x0) * c / C;
+  const maxEgt = Math.max(140, R.first.egtMargin + 10);
+  const sy = v => y0 + (y1 - y0) * (1 - clamp(v, 0, 1));
+  const H2 = R.history;
+  let s = `<line class="ax" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/>`;
+  for (let i = 0; i <= 4; i++) { const v = i / 4; s += `<line class="grid" x1="${x0}" x2="${x1}" y1="${sy(v)}" y2="${sy(v)}"/>`; }
+  s += `<text class="lbl" x="${x0 - 5}" y="${sy(1) + 4}" text-anchor="end">100%</text><text class="lbl" x="${x0 - 5}" y="${sy(0) + 4}" text-anchor="end">0</text>`;
+  const step = C >= 30000 ? 10000 : C >= 15000 ? 5000 : 2000;
+  for (let c = step; c < C; c += step) s += `<text class="lbl" x="${sx(c)}" y="${H - 4}" text-anchor="middle">${fmt(c / 1000)}k</text>`;
+  if (S.pinned && S.pinned.history) {
+    const P = S.pinned.history.filter(h => h.c <= C);
+    s += `<polyline fill="none" stroke="var(--c-egt)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".55" points="${P.map(h => sx(h.c) + ',' + sy(h.egt / maxEgt)).join(' ')}"/>`;
+  }
+  const series = [['egt', h => h.egt / maxEgt, 'var(--c-egt)'], ['creep', h => h.creep, 'var(--c-creep)'], ['coat', h => h.coat, 'var(--c-coat)'], ['tbc', h => h.tbc, 'var(--c-tbc)'], ['disc', h => h.disc, 'var(--c-disc)']];
+  series.forEach(([k, fn, col]) => {
+    if (k === 'tbc' && H2[0].tbc === null) return;
+    s += `<polyline fill="none" stroke="${col}" stroke-width="${k === 'egt' ? 2.6 : 1.8}" stroke-linejoin="round" points="${H2.map(h => sx(h.c) + ',' + sy(fn(h) || 0)).join(' ')}"/>`;
+  });
+  R.events.forEach(e => {
+    const x = sx(e.c), col = e.type === 'tbc' ? 'var(--c-tbc)' : e.sev === 'danger' ? 'var(--bad)' : e.sev === 'warn' ? 'var(--warn)' : 'var(--ink-2)';
+    s += `<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="${col}" stroke-width="1.2" stroke-dasharray="${e.type === 'sv' ? '0' : '2 3'}" opacity=".8"/>`;
+    if (e.type === 'sv') s += `<path d="M${x - 5},${y0} h10 l-5,7z" fill="${col}"/>`;
+  });
+  const cx = sx(S.cursor);
+  s += `<line x1="${cx}" x2="${cx}" y1="${y0 - 2}" y2="${y1}" stroke="var(--accent)" stroke-width="2"/><circle cx="${cx}" cy="${y1}" r="5" fill="var(--accent)"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+  const yrs = yearsOf(S.cursor);
+  $('#tlCount').textContent = 'Flight ' + fmt(Math.round(S.cursor));
+  $('#tlYears').textContent = S.cursor <= 0 ? 'a brand-new engine' : 'about ' + fmt(yrs, yrs < 10 ? 1 : 0) + ' years in service';
+  $('#tlLegend').innerHTML = [['EGT margin', 'var(--c-egt)'], ['creep used', 'var(--c-creep)'], ['oxidation', 'var(--c-coat)'], H2[0].tbc === null ? null : ['TBC', 'var(--c-tbc)'], ['disc life', 'var(--c-disc)'], ['shop visit', 'var(--ink-2)']].filter(Boolean).map(l => `<span><i style="background:${l[1]}"></i>${l[0]}</span>`).join('');
+}
+(function scrub() {
+  const svg = $('#tlSvg'); let down = false;
+  const at = e => {
+    const R = S.result; if (!R) return;
+    const bb = svg.getBoundingClientRect(), x = (e.clientX - bb.left) / bb.width * Math.max(300, bb.width);
+    const C = R.ops.policy.horizon; S.cursor = clamp((x - 46) / (Math.max(300, bb.width) - 54) * C, 0, R.state.cycles);
+    lastEventIdx = R.events.filter(ev => ev.c <= S.cursor).length;
+    renderTimeline(); renderNow(); update3D();
+  };
+  svg.addEventListener('pointerdown', e => { down = true; stop(); svg.setPointerCapture(e.pointerId); at(e); });
+  svg.addEventListener('pointermove', e => { if (down) at(e); });
+  svg.addEventListener('pointerup', () => { down = false; });
+})();
+
+// ---------------------------------------------------------------- playback
+let raf = 0, lastT = 0, lastEventIdx = 0;
+function play() {
+  const R = S.result; if (!R) return;
+  closeIntro();
+  if (S.cursor >= R.state.cycles - 1) { S.cursor = 0; lastEventIdx = 0; }
+  S.playing = true; setPlayIcon(); lastT = performance.now();
+  if (S.lens === 'real') {} // keep
+  const tick = now => {
+    if (!S.playing) return;
+    const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+    const total = R.state.cycles, dur = 16 / S.speed;
+    S.cursor = Math.min(total, S.cursor + total / dur * dt);
+    const evs = R.events;
+    let paused = false;
+    while (lastEventIdx < evs.length && evs[lastEventIdx].c <= S.cursor) {
+      const e = evs[lastEventIdx++];
+      eventToast(e);
+      if (!paused && (e.type === 'sv' && R.events.filter(x => x.type === 'sv').indexOf(e) === 0 || e.type === 'grounded' || (e.type === 'tbc' && evs.indexOf(e) === 0))) {
+        S.cursor = e.c; paused = true;
+      }
+    }
+    renderTimeline(); renderNow(); update3D();
+    if (paused || S.cursor >= total) { stop(); if (S.cursor >= total) endToast(); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+function stop() { S.playing = false; cancelAnimationFrame(raf); setPlayIcon(); }
+function setPlayIcon() {
+  const ic = S.playing ? '<svg viewBox="0 0 20 20"><path d="M5 3h4v14H5zM11 3h4v14h-4z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>';
+  $('#btnPlay').innerHTML = ic; $('#mhPlay').innerHTML = ic;
+  $('#btnPlay').setAttribute('aria-label', S.playing ? 'Pause' : 'Fly it'); $('#mhPlay').setAttribute('aria-label', S.playing ? 'Pause' : 'Fly it');
+}
+$('#btnPlay').onclick = () => S.playing ? stop() : play();
+$('#mhPlay').onclick = () => S.playing ? stop() : play();
+
+function eventToast(e) {
+  if (e.type === 'tbc') toast({ sev: 'warn', title: e.title, c: e.c, text: e.text });
+  else if (e.type === 'grounded') toast({ sev: 'danger', title: e.title, c: e.c, text: e.text, acts: [['Open the vibration numbers', () => openDetail('hcf')]] });
+  else if (e.type === 'sv') toast({ sev: e.sev, title: e.title, c: e.c, html: `<p>${e.reasons.map(r => esc(r.t)).join('. ')}.</p><ul>${e.work.map(w => `<li>${esc(w)}</li>`).join('')}</ul><p>About $${fmt(e.cost / 1e6, 1)} million.</p>`, acts: S.playing || true ? [['Keep flying', () => play()], ['Why?', () => openDetail(e.reasons[0].k === 'llp' ? 'disc' : e.reasons[0].k === 'vib' ? 'rotor' : e.reasons[0].k === 'lcfB' ? 'lcfB' : e.reasons[0].k)]] : null });
+}
+function endToast() {
+  const R = S.result;
+  toast({ sev: 'good', title: `25 years flown: ${fmt(R.state.cycles)} flights, ${R.cost.sv} shop visits`, text: `Maintenance and wear cost about $${fmt(Math.round(R.totalPerEFH))} per engine flight hour. Now change one thing and fly again, or pin this as A to compare.`, acts: [['Pin as A', pin], ['Try an experiment', () => openLearn()]] });
+}
+let toastN = 0;
+function toast(o) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + (o.sev || 'info');
+  el.innerHTML = `<div class="h"><span>${esc(o.title)}</span>${o.c ? `<span class="c">flight ${fmt(o.c)}</span>` : ''}</div>${o.text ? `<p>${esc(o.text)}</p>` : ''}${o.html || ''}${o.acts ? `<div class="acts">${o.acts.map((a, i) => `<button class="pill ${i === 0 ? 'accent' : ''}" data-ti="${i}">${esc(a[0])}</button>`).join('')}</div>` : ''}`;
+  const box = $('#toasts'); box.appendChild(el);
+  while (box.children.length > 2) box.removeChild(box.firstChild);
+  if (o.acts) el.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { el.remove(); o.acts[+b.dataset.ti][1](); });
+  const id = ++toastN;
+  setTimeout(() => { if (el.parentNode) el.remove(); }, o.acts ? 14000 : 7000);
+}
+
+// ---------------------------------------------------------------- detail drawer
+const DETAILS = ['heat', 'creep', 'coat', 'tbc', 'lcfB', 'hcf', 'disc', 'rotor', 'egt', 'money'];
+const DNAMES = { heat: 'Heat & cooling', creep: 'Creep', coat: 'Oxidation', tbc: 'Ceramic coat', lcfB: 'Root fatigue', hcf: 'Vibration', disc: 'Disc', llp: 'Disc', rotor: 'Rotor whirl', egt: 'EGT margin', money: 'Money' };
+let drawerKey = null, kbd = false;
+addEventListener('keydown', e => { if (e.key === 'Tab') kbd = true; });
+addEventListener('pointerdown', () => { kbd = false; });
+function openDetail(k) {
+  if (k === 'llp') k = 'disc';
+  drawerKey = k; stop();
+  $('#drawerTitle').textContent = DNAMES[k] || 'Inside the numbers';
+  $('#drawerNav').innerHTML = DETAILS.map(x => `<button class="mini ${x === k ? 'on' : ''}" data-dnav="${x}">${DNAMES[x]}</button>`).join('');
+  $('#drawerBody').innerHTML = detailHTML(k);
+  $('#drawerBody').scrollTop = 0;
+  $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false');
+  if (kbd) setTimeout(() => $('#drawerClose').focus(), 50);
+}
+function closeDrawer() { $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); drawerKey = null; }
+$('#drawerClose').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (drawerKey !== null || $('#drawer').classList.contains('open')) closeDrawer(); closeIntro(); } if (e.key === ' ' && e.target === document.body) { e.preventDefault(); S.playing ? stop() : play(); } });
+
+function tryBtn(text, key) { return `<div class="try"><span class="t">${text}</span><button class="pill accent" data-apply="${key}">Try it</button></div>`; }
+const TRIES = {
+  tbcThick: () => { setValue('blade.tbcThk_um', Math.min(400, S.design.blade.tbcThk_um + 100), false); },
+  moreCool: () => { setValue('blade.coolFrac', Math.min(0.08, S.design.blade.coolFrac + 0.015), false); },
+  betterAlloy: () => { const ks = ['in738', 'mm247ds', 'cmsx4', 'sx3', 'sx4']; const i = ks.indexOf(S.design.blade.material); setValue('blade.material', ks[Math.min(ks.length - 1, i + 1)], false); },
+  derate: () => { setValue('derate', Math.min(0.25, S.ops.derate + 0.1), true); },
+  damper: () => { setValue('blade.damper', !S.design.blade.damper, false); },
+  vanes: () => { setValue('engine.ngvCount', S.design.engine.ngvCount + 3, false); },
+  web: () => { setValue('disc.webRatio', Math.min(5, S.design.disc.webRatio + 0.8), false); },
+  sfd: () => { setValue('rotor.sfd', !S.design.rotor.sfd, false); },
+  gzo: () => { setValue('blade.tbc', 'gzo', false); },
+  wash: () => { setValue('policy.washEvery', S.ops.policy.washEvery ? 0 : 400, true); },
+  taper: () => { setValue('blade.taper', Math.max(0.3, S.design.blade.taper - 0.2), false); }
+};
+function applyTry(k) { if (!TRIES[k]) return; TRIES[k](); renderBuild(); renderFly(); recompute(true); setTimeout(() => { if (drawerKey) openDetail(drawerKey); renderEffects(); }, 30); toast({ sev: 'info', title: 'Changed. The numbers above are live.', text: 'First shop visit is now about ' + about(S.result.firstRun) + ' flights.' }); }
+
+function detailHTML(k) {
+  const f = S.result ? flightAt(S.cursor) : S.fl, d = S.design, mat = LM.BLADE_MATERIALS[d.blade.material], R = S.result;
+  const h = f.TO.th.hot, r = f.TO.th.root, c = f.TO.cyc;
+  const life = R ? R.summary.items.reduce((a, x) => (a[x.k] = x.life, a), {}) : {};
+  const lv = (who, inner) => `<div class="levelonly ${who}">${inner}</div>`;
+  let s = '';
+  if (k === 'heat') {
+    s += `<p class="analogy"><b>Think of it like</b> holding a hot pan with an oven glove while running cold water over the inside of the handle.</p>`;
+    s += `<p>At take-off the gas reaching the blade's hot spot is about <b>${degC(h.Tg)}</b>. The alloy starts to melt at about <b>${fmt(mat.solidusC)} &deg;C</b>. It survives because of three layers of defence, which you can see as steps in this chart:</p>`;
+    s += wallChart(f, 500, 260, true);
+    s += `<p><b>1. Film cooling</b> blankets the surface with spent coolant, so the blade "feels" about <b>${degC(h.Taw)}</b> instead of ${degC(h.Tg)}. <b>2. The ceramic coat</b> ${h.tbc > 0 ? `drops another <b>${fmt(Math.round(h.Ts - h.Tbc))} &deg;C</b> across just ${fmt(h.tbc * 1e6)} &micro;m` : 'is missing, so nothing insulates the metal'}. <b>3. Air inside</b> at about ${degC(f.TO.th.Tcin)} pulls heat out through the ${fmt(d.blade.wall_mm, 2)} mm wall.</p>`;
+    s += `<div class="kv"><span>Heat flowing through the wall</span><span>${fmt(h.q / 1e6, 2)} MW/m&sup2;</span><span>Cooling effectiveness &phi;</span><span>${fmt(h.phi, 2)}</span><span>Film effectiveness &eta;</span><span>${fmt(f.TO.th.etaF, 2)}</span><span>Coolant per blade</span><span>${fmt(f.TO.th.mcb * 1000, 1)} g/s</span><span>Coolant warms up by</span><span>${fmt(Math.round(f.TO.th.pickup))} &deg;C</span><span>Temperature drop across the metal</span><span>${fmt(Math.round(h.dTwall))} &deg;C (thermal stress about ${fmt(LM.thermalStress(mat, h.dTwall))} MPa)</span></div>`;
+    s += lv('lv-student', `<h3>The maths: resistances in series</h3><p>Heat flows from gas to coolant through four resistances, like current through resistors. The same heat flux q passes through each, and each drops temperature by q times its resistance.</p>
+      <div class="eq">q = (T_aw - T_c) / (1/h_g + t_TBC/k_TBC + t_wall/k_metal + 1/h_c)
+  = (${fmt(Math.round(h.Taw))} - ${fmt(Math.round(h.Tc))}) K / (${fmt(h.R.gas * 1e4, 2)} + ${fmt(h.R.tbc * 1e4, 2)} + ${fmt(h.R.metal * 1e4, 2)} + ${fmt(h.R.cool * 1e4, 2)}) x 10^-4 m&sup2;K/W
+  = ${fmt(h.q / 1e6, 2)} MW/m&sup2;
+T_aw = T_g - &eta;_film (T_g - T_coolant,exit)        <span class="c">film cooling</span>
+&phi;    = (T_g - T_metal) / (T_g - T_coolant)        <span class="c">overall cooling effectiveness</span></div>`);
+    s += lv('lv-researcher', `<p>Model: 1D network at two stations (55% span hot spot and root), Dittus-Boelter-like scaling h_c ~ m^0.8 with a scheme enhancement factor, h_g ~ P3^0.8, coolant pickup solved by fixed-point iteration, film effectiveness saturating with coolant fraction. Real blades need conjugate 3D CFD: expect tens of degrees of error.</p>`);
+    s += tryBtn('Add 100 &micro;m of ceramic and watch the metal step down.', 'tbcThick') + tryBtn('Blow 1.5% more cooling air through it. Cooler metal, but fuel goes up.', 'moreCool');
+  } else if (k === 'creep') {
+    s += `<p class="analogy"><b>Think of it like</b> a bookshelf sagging over years: a steady load, a little warmth, and time.</p>`;
+    s += `<p>Each blade is pulled outward by spinning at about <b>${fmt(Math.round(c.N2 / 10) * 10)} rpm</b>: about <b>${fmt(f.TO.sRoot)} MPa</b> at the root and ${fmt(f.TO.sHot)} MPa at the hot spot. At red heat, metal under that pull slowly stretches. Let it stretch too far and the tip rubs the casing, or the blade breaks.</p>`;
+    s += lmpChart(f);
+    s += `<p>Each line is an alloy. Your two spots sit at the dots. The further right a dot is from its line, the more life you have. Creep life for a new blade here: <b>about ${about(life.creep)} flights</b>, set by the <b>${R ? R.summary.items[0].where : ''}</b>.</p>`;
+    s += `<div class="kv">${f.phases.filter(p => p.cyc.power > 0.3).map(p => `<span>${esc(p.label)}: ${fmt(Math.round(K2C(p.th.hot.Tmean)))} &deg;C, ${fmt(p.sHot)} MPa</span><span>${p.tHot > 1e7 ? 'over 10 million' : about(p.tHot)} h allowed</span>`).join('')}</div>`;
+    s += `<p>Notice how take-off, which lasts a minute or two, eats as much life as hours of cruise. Creep life roughly <b>halves for every 10 to 15 &deg;C hotter</b>. That is why airlines derate take-off thrust whenever the runway allows.</p>`;
+    s += lv('lv-student', `<h3>The maths: Larson-Miller and Robinson's rule</h3><div class="eq">P = T (C + log10 t_r) / 1000,   C = 20
+P(&sigma;) = A - B ln &sigma;   (${esc(mat.short)}: A = ${mat.lmpA}, B = ${mat.lmpB})
+t_allow = 0.3 t_r          <span class="c">about 1% creep strain</span>
+Damage per flight = &Sigma; t_phase / t_allow(T_phase, &sigma;_phase)   <span class="c">Robinson's rule</span></div>`);
+    s += lv('lv-researcher', `<p>The CMSX-4 constants are fitted to the open rupture table in module 08 (worst error about 2.4x, typical for Larson-Miller). Other generations are shifted by their quoted temperature advantage. Real lifing uses creep-strain curves (theta projection, CDM), anisotropy of the single crystal, and probabilistic scatter.</p>`);
+    s += tryBtn('Step up one alloy generation.', 'betterAlloy') + tryBtn('Take off with 10% less thrust.', 'derate') + tryBtn('Thin the blade tip so it pulls less on the root.', 'taper');
+  } else if (k === 'coat' || k === 'tbc') {
+    s += `<p class="analogy"><b>Think of it like</b> rust on a car, sped up a thousand times by heat. ${k === 'tbc' ? 'And like old paint flaking off a hot radiator.' : ''}</p>`;
+    s += `<p>Hot nickel reacts with oxygen. The bond coat sacrifices its aluminium to grow a thin, slow alumina skin. When the aluminium runs out, the alloy itself starts burning away. Oxidation life for a new coat here: <b>about ${about(life.coat)} flights</b>.</p>`;
+    s += coatChart(f);
+    if (!mat.ceramic && d.blade.tbc !== 'none') {
+      const hc = LM.tgoCritical(d, S.ops.region);
+      s += `<h3>Why the ceramic coat eventually flakes off</h3><p>Under the ceramic, the alumina skin keeps thickening. Alumina and nickel expand differently with heat, so every flight's heat-up and cool-down strains the interface. Once the oxide reaches about <b>${fmt(hc, 1)} &micro;m</b> (thinner for thick coats, in sandy air, or with a poor bond coat), the ceramic spalls off. TBC life here: <b>about ${about(life.tbc)} flights</b>. After that, the hot spot runs hotter and everything speeds up.</p>`;
+      if (S.ops.region === 'dusty') s += `<p><b>Sand matters.</b> Dust sucked in at a desert airport melts in the combustor into glass (CMAS), soaks into the ceramic and stiffens it so it cracks. Newer gadolinium zirconate top coats react with the glass and seal it out.</p>` + tryBtn('Switch to a sand-resistant gadolinium zirconate top coat.', 'gzo');
+    }
+    s += lv('lv-student', `<h3>The maths: Arrhenius and parabolic growth</h3><div class="eq">t_coat(T) = t_ref exp[ Q/R (1/T - 1/1373 K) ]     <span class="c">Q about 300 kJ/mol</span>
+h_oxide&sup2; = h0&sup2; + k_p t,   k_p = k_p,ref exp[-Q_p/R (1/T - 1/1373)]
+TBC damage = h_oxide / h_crit + N / N_cycle     <span class="c">spalls at 1</span></div>`);
+    s += lv('lv-researcher', `<p>Real TBC lifing couples oxide growth, bond-coat rumpling, sintering of the top coat, CMAS infiltration and erosion, with scatter of about 3x. Hot corrosion (types I and II) is lumped into one salt factor in the 680-980 &deg;C window.</p>`);
+    s += tryBtn('Make the ceramic thicker (it insulates more, but spalls sooner).', 'tbcThick');
+  } else if (k === 'lcfB') {
+    s += `<p class="analogy"><b>Think of it like</b> bending a paperclip back and forth until it snaps. Every flight is one big bend: spin up, pull hard, spin down.</p>`;
+    s += `<p>The fir-tree root that holds the blade in the disc has sharp notches. The notch multiplies the stress by about <b>${fmt(f.lcf.Kt, 1)}x</b>, so each flight swings the local stress through about <b>${fmt(f.lcf.dSig)} MPa</b> at about ${degC(f.lcf.Tatt)}. Mean life to a crack: <b>${about(f.lcf.Nblade)} flights</b>, and we allow a third of that: <b>${about(life.lcfB)}</b>.</p>`;
+    s += lv('lv-student', `<h3>The maths: strain-life with mean stress</h3><div class="eq">&Delta;&epsilon;/2 = (&sigma;'f - &sigma;_mean)/E (2N)^b + &epsilon;'f (2N)^c     <span class="c">Coffin-Manson-Basquin + Morrow</span>
+&Delta;&epsilon;/2 = ${fmt(f.lcf.dSig / 2)} MPa / E  ->  N = ${about(f.lcf.Nblade)} flights
+Miner: &Sigma; n_i / N_i = 1 at failure          <span class="c">touch-and-go circuits add partial cycles</span></div>`);
+    s += tryBtn('Thin the blade tip to cut the root pull.', 'taper');
+  } else if (k === 'hcf') {
+    s += `<p class="analogy"><b>Think of it like</b> a singer shattering a wine glass: a small push, repeated at exactly the right rhythm, builds a huge wobble.</p>`;
+    s += `<p>Every turn, each blade flies through the wakes of <b>${d.engine.ngvCount} vanes</b> and the hot streaks of <b>${d.engine.nozzleCount} fuel nozzles</b>. Those pushes come at ${d.engine.ngvCount} and ${d.engine.nozzleCount} times shaft speed ("engine orders"). Where a slanted engine-order line crosses one of the blade's own frequencies, it resonates. Shaded bands are speeds where the engine sits for minutes. A big dot inside a band is a resonance you live with: green if damping keeps it small, red if it will crack the blade.</p>`;
+    s += campbellChart(f);
+    s += goodmanChart(f);
+    s += `<p>Worst case: <b>${f.hcf.worst ? esc(f.hcf.worst.mode) + ' mode excited by ' + f.hcf.worst.eo + 'EO (' + esc(f.hcf.worst.src) + ')' : '-'}</b> during ${esc(f.hcf.phase)}, a ${fmt(f.hcf.sigmaV)} MPa wobble against an allowed ${fmt(f.hcf.allow)} MPa: margin <b>${fmt(f.hcf.margin, 2)}x</b>. ${f.hcf.margin < 1 ? 'Above 1 is needed: this blade would crack in hours, at thousands of wobbles a second.' : f.hcf.margin < 1.5 ? 'Designers want at least about 1.5x.' : 'Comfortable.'} Damping ratio: ${fmt(LM.bladeDamping(d) * 100, 1)}%.</p>`;
+    s += lv('lv-student', `<h3>The maths</h3><div class="eq">f_mode(N)&sup2; = f0&sup2; + K_s (N/60)&sup2;          <span class="c">spinning stiffens the blade</span>
+f_1F,0 = (1.875&sup2;/2&pi;) &radic;(EI / &rho;A L&#8308;)
+response = F / &radic;((1 - r&sup2;)&sup2; + (2&zeta;r)&sup2;),  r = EO N/60 / f_mode
+Goodman: &sigma;_a,allow = &sigma;_e (1 - &sigma;_m / &sigma;_UTS)</div>`);
+    s += lv('lv-researcher', `<p>Three modes with fixed ratios, single-DOF response and root-sum-square over orders. Real bladed discs have families of nodal-diameter modes, mistuning that localises energy in a few blades, aero damping and flutter. See <a href="${TREE}m13">rotor-stator interaction</a>.</p>`);
+    s += tryBtn(d.blade.damper ? 'Remove the friction damper and watch the margin collapse.' : 'Fit a friction damper under the platforms.', 'damper') + tryBtn('Add three vanes upstream to move the crossing.', 'vanes');
+  } else if (k === 'disc') {
+    const b = f.burst;
+    s += `<p class="analogy"><b>Think of it like</b> a spinning pizza base: it wants to fly apart, and the middle has to hold everything else in.</p>`;
+    s += `<p>The disc holds ${d.blade.count} blades, each pulling about <b>${fmt(Math.round(LM.discStress(d, c.N2, 0.1).F / d.blade.count / 9.81 / 1000 * 10) / 10)} tonnes</b>. A disc that bursts cannot be contained by the casing, so discs are "life-limited parts": they are retired after a fixed, certified number of flights whatever they look like.</p>`;
+    s += discChart(f);
+    s += `<div class="kv"><span>Bore stress at take-off</span><span>${fmt(f.lcf.sBore)} MPa at ${degC(f.lcf.discT.bore)}</span><span>Rim slot (with notch)</span><span>${fmt(f.lcf.sRim)} MPa at ${degC(f.lcf.discT.rim)}</span><span>Mean life to a crack</span><span>${about(Math.min(f.lcf.Nbore, f.lcf.Nrim))} flights (${f.lcf.Nbore < f.lcf.Nrim ? 'bore' : 'rim slots'})</span><span>Certified life (a third, capped)</span><span>${R ? fmt(R.discCert) : '-'} flights</span><span>Burst speed</span><span style="color:${b.pass ? 'var(--good)' : 'var(--bad)'}">${fmt(b.burstSpeed * 100)}% of max (rule: at least 122%)</span></div>`;
+    s += lv('lv-student', `<h3>The maths: rotating annulus (Lam&eacute;)</h3><div class="eq">&sigma;_&theta;(r) = (3+&nu;)/8 &rho;&omega;&sup2; [r_i&sup2; + r_o&sup2; + r_i&sup2;r_o&sup2;/r&sup2; - (1+3&nu;)/(3+&nu;) r&sup2;]
+       + p r_o&sup2;/(r_o&sup2; - r_i&sup2;) (1 + r_i&sup2;/r&sup2;)      <span class="c">blade pull p on the rim</span>
+burst speed / max speed = &radic;(0.85 &sigma;_UTS / &sigma;_avg hoop)</div>`);
+    s += tryBtn('Make the bore fatter: the classic dumbbell disc.', 'web');
+  } else if (k === 'rotor') {
+    const ro = LM.rotor(d), ecc = R ? LM.initialEccentricity(d) : null;
+    s += `<p class="analogy"><b>Think of it like</b> a washing machine walking across the floor on spin: a little unbalance, at the wrong speed, shakes everything.</p>`;
+    s += `<p>No rotor is perfectly balanced. The HP spool behaves like a mass on a spring with a natural "critical speed" of about <b>${fmt(Math.round(ro.Ncr_rpm / 10) * 10)} rpm</b>. Run near it and the shaft whirls. As blade tips erode unevenly in service, unbalance grows and so does vibration, until the engine is removed. Peak vibration in the operating range now: <b>${fmt(f.vib.max, 1)} mm/s</b> (limit about ${LM.VIB_LIMIT}).</p>`;
+    s += rotorChart(f, null);
+    s += lv('lv-student', `<h3>The maths: Jeffcott rotor</h3><div class="eq">&omega;_cr = &radic;(k_eff / m),   1/k_eff = 1/k_shaft + 1/(2 k_bearing)
+X = e r&sup2; / &radic;((1 - r&sup2;)&sup2; + (2&zeta;r)&sup2;),   r = &omega;/&omega;_cr
+k_shaft = ${fmt(ro.ks / 1e6, 1)} MN/m,  k_bearing = ${fmt(ro.kb / 1e6, 1)} MN/m,  &zeta; = ${fmt(ro.zeta, 3)}</div>`);
+    s += tryBtn(d.rotor.sfd ? 'Lock the squeeze-film damper solid and see where the critical speed goes.' : 'Fit a squeeze-film damper.', 'sfd');
+  } else if (k === 'egt') {
+    s += `<p class="analogy"><b>Think of it like</b> a smartwatch noticing your resting heart rate creeping up: the engine has to work harder for the same thrust as it wears.</p>`;
+    s += `<p>A new engine reaches take-off thrust on the hottest day it is rated for (${d.engine.flatRateC} &deg;C) with its exhaust <b>${fmt(Math.round(S.fl.egtMargin))} &deg;C</b> below the red line. Dirt, eroded blades and opening seal gaps eat that margin flight by flight. At zero, it comes off for a shop visit. Here: <b>about ${about(life.egt)} flights</b>.</p>`;
+    s += `<p>Hotter running eats margin faster, which heats the blades, which wears them faster: a slow spiral. Engine washes claw back some of the dirt. </p>`;
+    s += tryBtn(S.ops.policy.washEvery ? 'Stop washing the engine.' : 'Wash the engine every 400 flights.', 'wash') + tryBtn('Derate take-off by another 10%.', 'derate');
+  } else if (k === 'money') {
+    s += `<p class="analogy"><b>Think of it like</b> running a car: tyres, servicing and fuel. The cheapest car to buy is rarely the cheapest to run.</p>`;
+    if (R) {
+      s += `<div class="kv"><span>Flights in 25 years</span><span>${fmt(R.state.cycles)}</span><span>Flight hours</span><span>${fmt(Math.round(R.state.hours))}</span><span>Shop visits</span><span>${R.cost.sv}${R.cost.unscheduled ? ' (' + R.cost.unscheduled + ' unscheduled)' : ''}</span><span>Maintenance</span><span>$${fmt(R.cost.maint / 1e6, 1)} M = $${fmt(Math.round(R.maintPerEFH))} per flight hour</span><span>Extra fuel from wear and cooling air</span><span>$${fmt(R.cost.fuelExtra / 1e6, 1)} M = $${fmt(Math.round(R.fuelPerEFH))} per flight hour</span><span><b>Total</b></span><span><b>$${fmt(Math.round(R.totalPerEFH))} per flight hour</b></span></div>`;
+      s += `<p>Round numbers, about: a shop visit $${fmt(LM.COSTS.shopVisit / 1e6, 1)} M, a set of HPT blades $${fmt(LM.COSTS.bladeSet / 1e6, 1)} M times the alloy's price factor (${fmt(mat.cost, 1)}x), a disc $${fmt(LM.COSTS.disc / 1e6, 2)} M, fuel $${fmt(S.ops.fuelPrice, 2)} per kg. They are here to show the trade-offs, not to price a real engine.</p>`;
+      s += `<h3>Shop visit log</h3>` + (R.events.filter(e => e.type !== 'tbc').map(e => `<div class="task"><div class="t"><span>${esc(e.title)}</span><span class="mono" style="font-size:14px">${e.cost ? '$' + fmt(e.cost / 1e6, 1) + ' M' : ''}</span></div><p>${esc(e.reasons ? e.reasons.map(r => r.t).join('. ') : e.text)}${e.work ? '. Work: ' + esc(e.work.join(', ')) : ''}.</p></div>`).join('') || '<p>None in 25 years.</p>');
+    }
+  }
+  s += `<p style="margin-top:18px;font-size:14px;color:var(--ink-3)">In the course: <a href="${TREE}${(MECH[k] || {}).tree || { heat: 'h12', disc: 'x9', rotor: 's6', money: 'o5' }[k] || 's4'}">open this idea on the course map</a>. Every number here is an approximation, labelled "about"; see the Engine tab for the list.</p>`;
+  return s;
+}
+
+// ---------------------------------------------------------------- experiments & challenges
+const EXPERIMENTS = [
+  { id: 'tbc', title: 'Take the ceramic coat off', q: 'The thermal barrier coat is only about 0.15 mm thick. Strip it off. The first shop visit comes...', metric: R => R.firstRun,
+    patch: { design: { blade: { tbc: 'none' } } }, opts: [['About the same: it is so thin', r => r > 0.75], ['About a third to a half sooner', r => r <= 0.75 && r > 0.45], ['Less than half as long', r => r <= 0.45]],
+    explain: (a, b) => `Without its oven glove the hot spot runs ${fmt(Math.round(K2C(b.first.TO.th.hot.Tmean) - K2C(a.first.TO.th.hot.Tmean)))} °C hotter. Creep and oxidation speed up exponentially with temperature, so a thin layer of ceramic buys thousands of flights.` },
+  { id: 'desert', title: 'Move to a hot, dusty hub', q: 'Same engine, now based at a desert airport: 40 °C and sandy air. The first shop visit comes...', metric: R => R.firstRun,
+    patch: { ops: { oatC: 40, region: 'dusty' } }, opts: [['A little sooner', r => r > 0.7], ['About twice as soon', r => r <= 0.7 && r > 0.4], ['Three or more times sooner', r => r <= 0.4]],
+    explain: (a, b) => `Hot air means a hotter take-off; sand melts into glass on the ceramic and scours the blades. Desert operators see engines come off far sooner, which is why they derate hard and wash often.` },
+  { id: 'cool', title: 'Double the cooling air', q: 'Blow twice as much compressor air through the blades. What happens?', metric: R => R.first.TO.th.hot.Tmean,
+    patch: { design: { blade: { coolFrac: 0.06 } } }, opts: [['Metal cooler, fuel burn the same', null], ['Metal cooler, but the engine burns more fuel', 'x'], ['Metal hotter', null]],
+    judge: (a, b) => (b.first.TO.th.hot.Tmean < a.first.TO.th.hot.Tmean && b.first.fuelPenaltyPct > a.first.fuelPenaltyPct) ? 1 : 0,
+    explain: (a, b) => `Metal ${fmt(Math.round(a.first.TO.th.hot.Tmean - b.first.TO.th.hot.Tmean))} °C cooler, but fuel up about ${fmt(b.first.fuelPenaltyPct - a.first.fuelPenaltyPct, 1)}%. That air was compressed at great cost and then skips the turbine. Engineers fight for every tenth of a percent.` },
+  { id: 'alloy', title: 'Go back to a 1970s alloy', q: 'Swap the single-crystal blade for an equiaxed one, everything else the same. Creep life...', metric: R => R.summary.items[0].life,
+    patch: { design: { blade: { material: 'in738' } } }, opts: [['Drops by about a quarter', r => r > 0.5], ['Halves', r => r <= 0.5 && r > 0.2], ['Falls by ten times or more', r => r <= 0.2]],
+    explain: (a, b) => `Creep life goes from about ${about(a.summary.items[0].life)} to ${about(b.summary.items[0].life)} flights. Grain boundaries across the pull are where creep cavities form. Growing the blade as one crystal removed them: one of the great materials stories of the 20th century.` },
+  { id: 'derate', title: 'Take off at full thrust', q: 'Pilots usually take off with less than full thrust if the runway allows. Use full thrust every time. The first shop visit comes...', metric: R => R.firstRun,
+    patch: { ops: { derate: 0 } }, opts: [['About the same', r => r > 0.85], ['About 15-40% sooner', r => r <= 0.85 && r > 0.6], ['Twice as soon or worse', r => r <= 0.6]],
+    explain: (a, b) => `Full thrust makes take-off about ${fmt(Math.round(b.first.TO.cyc.T4 - a.first.TO.cyc.T4))} °C hotter, for only a minute or two per flight, yet that minute dominates the blade's creep and the engine's wear.` },
+  { id: 'reso', title: 'Change the vane count by one', q: 'Change the upstream vanes from 21 to 20 and leave out the friction damper. What happens?', metric: R => R.firstRun,
+    patch: { design: { engine: { ngvCount: 20 }, blade: { damper: false } } }, opts: [['Nothing much: it is one vane', null], ['Somewhat shorter life', null], ['A blade cracks almost at once', 'x']],
+    judge: (a, b) => b.grounded ? 2 : b.firstRun < a.firstRun * 0.9 ? 1 : 0,
+    explain: (a, b) => b.grounded ? `With 20 vanes the push at 20 times shaft speed lines up with the blade's first torsion frequency right where the engine climbs. Without a damper the wobble grows past the Goodman line and the blade cracks within a flight or two. Open the Vibration view to see the crossing.` : 'This time the crossing missed the climb band.' }
+];
+function patched(p) {
+  const d = LM.normalizeDesign(LM.deepMerge(S.design, (p.design) || {})), o = LM.normalizeOps(LM.deepMerge(S.ops, (p.ops) || {}));
+  return { d, o };
+}
+const expState = {};
+function openLearn() {
+  stop();
+  drawerKey = 'learn';
+  $('#drawerTitle').textContent = 'Experiments and challenges';
+  $('#drawerNav').innerHTML = '';
+  $('#drawerBody').innerHTML = learnHTML();
+  $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false');
+}
+function learnHTML() {
+  let s = `<p>Each experiment starts from <b>your current design</b>. Predict first, then run it. Guessing wrong is how this sticks.</p>`;
+  EXPERIMENTS.forEach(x => {
+    const st = expState[x.id];
+    s += `<div class="task ${S.done['e_' + x.id] ? 'done' : ''}" id="exp_${x.id}"><div class="t"><span>${esc(x.title)}</span>${S.done['e_' + x.id] ? '<span class="ok">done</span>' : ''}</div><p>${esc(x.q)}</p><div class="opts">`;
+    x.opts.forEach((o, i) => {
+      let cls = '';
+      if (st) { if (i === st.right) cls = 'right'; else if (i === st.pick) cls = 'wrong'; }
+      s += `<button class="opt ${cls}" data-exp="${x.id}" data-opt="${i}" ${st ? 'disabled' : ''}>${esc(o[0])}</button>`;
+    });
+    s += `</div>`;
+    if (st) s += `<p>${st.pick === st.right ? '<b style="color:var(--good)">Right.</b> ' : '<b style="color:var(--bad)">Not quite.</b> '}${esc(st.text)}</p><div class="rowbtns"><button class="mini" data-exp="${x.id}" data-opt="keep">Keep this change in my design</button><button class="mini" data-exp="${x.id}" data-opt="reset">Try again</button></div>`;
+    s += `</div>`;
+  });
+  s += `<h3>Challenges</h3><p>Open goals with live checks. Start one and play with the Build and Fly controls until it turns green.</p>`;
+  CHALLENGES.forEach(c => {
+    const ok = S.done['c_' + c.id], cur = S.result && S.activeChal === c.id ? c.progress(S.result) : null;
+    s += `<div class="task ${ok ? 'done' : ''}"><div class="t"><span>${esc(c.title)}</span>${ok ? '<span class="ok">solved</span>' : `<button class="mini ${S.activeChal === c.id ? 'on' : ''}" data-chal="${c.id}">${S.activeChal === c.id ? 'Restart' : 'Start'}</button>`}</div><p>${esc(c.goal)}</p>${S.activeChal === c.id && cur ? `<div class="goal">${esc(cur.text)}<div class="bar"><i style="width:${clamp(cur.frac, 0, 1) * 100}%"></i></div></div>` : ''}</div>`;
+  });
+  return s;
+}
+function runExperimentUI(id, opt) {
+  const x = EXPERIMENTS.find(e => e.id === id); if (!x) return;
+  if (opt === 'reset') { delete expState[id]; $('#drawerBody').innerHTML = learnHTML(); return; }
+  const { d, o } = patched(x.patch);
+  if (opt === 'keep') { S.design = d; S.ops = o; S.design.engine.useCore = S.coreOn; S.preset = null; renderBuild(); renderFly(); recompute(true); closeDrawer(); toast({ sev: 'info', title: 'Kept. Press Fly to watch it age.', text: '' }); return; }
+  const a = S.result, b = LM.runLife(d, o, { horizon: horizonFor(o) });
+  let right;
+  if (x.judge) right = x.judge(a, b);
+  else { const r = x.metric(b) / x.metric(a); right = x.opts.findIndex(op => op[1] && op[1](r)); if (right < 0) right = x.opts.length - 1; }
+  expState[id] = { pick: Number(opt), right, text: x.explain(a, b) + ` (Before: ${about(a.firstRun)} flights to the first shop visit; after: ${about(b.firstRun)}.)` };
+  S.done['e_' + id] = true; localStorage.setItem('life-done', JSON.stringify(S.done));
+  $('#drawerBody').innerHTML = learnHTML(); renderLearnBadge();
+  const el = document.getElementById('exp_' + id); if (el) el.scrollIntoView({ block: 'nearest' });
+}
+const CHALLENGES = [
+  { id: 'gulf', title: 'Survive a Gulf summer', goal: 'Based at a 40 °C dusty hub, reach 10,000 flights before the first shop visit. Do not touch the combustor temperature.', start: () => { applyPreset('desert'); },
+    check: R => R.firstRun >= 10000 && !R.grounded && R.design.engine.T4TO_K <= 1760 && R.ops.region === 'dusty' && R.ops.oatC >= 40, progress: R => ({ frac: R.firstRun / 10000, text: `First shop visit at ${about(R.firstRun)} of 10,000 flights` }) },
+  { id: 'cheap', title: 'Cheapest flight hour', goal: 'On the baseline mission, get the total cost per engine flight hour under $120 with no unscheduled removals.', start: () => applyPreset('baseline'),
+    check: R => R.totalPerEFH < 120 && R.cost.unscheduled === 0 && R.ops.mission === 'medium' && R.ops.region === 'clean' && R.ops.oatC >= 15, progress: R => ({ frac: clamp(120 / R.totalPerEFH, 0, 1), text: `$${fmt(Math.round(R.totalPerEFH))} per flight hour (goal under $120)` }) },
+  { id: 'reso', title: 'Silence the resonance', goal: 'Start from the resonant design. Get the vibration margin to 1.5x or better without fitting the friction damper.', start: () => applyPreset('resonance'),
+    check: R => !R.design.blade.damper && R.first.hcf.margin >= 1.5 && !R.grounded, progress: R => ({ frac: R.first.hcf.margin / 1.5, text: `Vibration margin ${fmt(R.first.hcf.margin, 2)}x of 1.5x, damper ${R.design.blade.damper ? 'fitted (not allowed)' : 'off'}` }) },
+  { id: 'hot', title: 'Run it hotter', goal: 'Raise the combustor exit to at least 1,850 K (more efficient engine) and still reach 12,000 flights before the first shop visit.', start: () => { applyPreset('baseline'); setProf(S.prof === 'new' ? 'student' : S.prof); S.tab = 'engine'; renderBuild(); },
+    check: R => R.design.engine.T4TO_K >= 1850 && R.firstRun >= 12000 && R.ops.region === 'clean' && R.ops.oatC >= 15, progress: R => ({ frac: Math.min(R.design.engine.T4TO_K >= 1850 ? 1 : 0.5, R.firstRun / 12000), text: `T4 ${fmt(R.design.engine.T4TO_K)} K (goal 1,850), first shop visit ${about(R.firstRun)} (goal 12,000)` }) },
+  { id: 'seventies', title: 'Time machine', goal: 'Take the 1970s blade to 15,000 flights before its first shop visit, using only blade, coating and cooling technology. Keep the 1970s combustor temperature.', start: () => applyPreset('seventies'),
+    check: R => R.firstRun >= 15000 && R.design.engine.T4TO_K <= 1450 && !R.grounded, progress: R => ({ frac: R.firstRun / 15000, text: `First shop visit ${about(R.firstRun)} of 15,000 flights` }) }
+];
+function startChallenge(id) { const c = CHALLENGES.find(x => x.id === id); S.activeChal = id; c.start(); $('#drawerBody').innerHTML = learnHTML(); toast({ sev: 'info', title: 'Challenge: ' + c.title, text: c.goal }); }
+function checkChallenges() {
+  if (!S.activeChal || !S.result) return;
+  const c = CHALLENGES.find(x => x.id === S.activeChal);
+  if (c && c.check(S.result) && !S.done['c_' + c.id]) {
+    S.done['c_' + c.id] = true; localStorage.setItem('life-done', JSON.stringify(S.done));
+    setTimeout(() => toast({ sev: 'good', title: 'Challenge solved: ' + c.title, text: 'Pin this design as A, then try another challenge.', acts: [['More challenges', openLearn]] }), 200);
+  }
+  if (drawerKey === 'learn') $('#drawerBody').innerHTML = learnHTML();
+}
+function renderLearnBadge() { const n = EXPERIMENTS.length + CHALLENGES.length - Object.keys(S.done).length; $('#learnBadge').textContent = Math.max(0, n); }
+$('#btnLearn').onclick = openLearn;
+
+// ---------------------------------------------------------------- misc controls
+function setProf(p) {
+  S.prof = p; document.documentElement.dataset.prof = p; localStorage.setItem('life-prof', p);
+  $$('[data-prof]').forEach(b => b.setAttribute('aria-pressed', b.dataset.prof === p));
+  if (p === 'new' && S.tab === 'engine') S.tab = 'material';
+  renderBuild(); if (drawerKey && drawerKey !== 'learn') openDetail(drawerKey);
+}
+function setStab(t) {
+  if (t === 'learn') { openLearn(); return; }
+  S.stab = t; document.body.dataset.stab = t;
+  $$('#stackTabs [data-stab]').forEach(b => b.setAttribute('aria-selected', b.dataset.stab === t));
+  if (t === 'fly') setTimeout(renderTimeline, 0);
+}
+function pin() { S.pinned = S.result; toast({ sev: 'info', title: 'Pinned as A', text: 'Change anything: the results show the difference from A, and the timeline shows A\'s EGT margin dashed.' }); renderNow(); renderTimeline(); }
+$('#btnPin').onclick = pin;
+$('#btnTheme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; localStorage.setItem('life-theme', S.theme); renderTimeline(); setSceneTheme(); };
+$('#btnShare').onclick = () => { saveHash(); const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast({ sev: 'good', title: 'Link copied', text: 'Anyone opening it gets this exact design and flying.' }), () => toast({ sev: 'info', title: 'Copy this link', text: u })); };
+function saveHash() {
+  try { const j = JSON.stringify({ d: S.design, o: S.ops }); history.replaceState(null, '', '#design=' + encodeURIComponent(btoa(unescape(encodeURIComponent(j))))); } catch (e) {}
+}
+function loadHash() {
+  const m = location.hash.match(/design=([^&]+)/); if (!m) return false;
+  try { const j = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))); S.design = LM.normalizeDesign(j.d); S.ops = LM.normalizeOps(j.o); S.design.engine.useCore = S.coreOn && j.d.engine && j.d.engine.useCore !== false; S.preset = null; return true; } catch (e) { return false; }
+}
+// Inside a Claude artifact the page may not download directly: use its downloads capability when offered.
+let hostDownloads = null;
+if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { hostDownloads = d; }, () => {});
+function exportDesign() {
+  const text = JSON.stringify({ design: S.design, ops: S.ops, model: LM.version }, null, 2), filename = 'life-lab-design.json';
+  if (hostDownloads) {
+    hostDownloads.save({ filename, data: text }).then(() => toast({ sev: 'good', title: 'Design saved', text: filename }),
+      () => toast({ sev: 'info', title: 'Download not saved', text: 'Use Share link instead: it carries the whole design.' }));
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = filename;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function importDesign() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/json';
+  i.onchange = () => { const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); S.design = LM.normalizeDesign(j.design); S.ops = LM.normalizeOps(j.ops); S.preset = null; renderBuild(); renderFly(); recompute(true); toast({ sev: 'good', title: 'Design imported' }); } catch (e) { toast({ sev: 'danger', title: 'That file is not a Life Lab design', text: String(e.message) }); } }; r.readAsText(i.files[0]); };
+  i.click();
+}
+function showSelfTest() {
+  const r = window.__life.selfTest();
+  openDetailRaw('Self-tests', `<p><b>${r.passed} passed, ${r.failed} failed.</b> Physics checks run on the model; page checks run on what you see.</p>` + r.results.map(x => `<div class="task ${x.pass ? 'done' : ''}"><div class="t"><span>${esc(x.name)}</span><span class="${x.pass ? 'ok' : ''}" style="${x.pass ? '' : 'color:var(--bad);font-weight:600'}">${x.pass ? 'pass' : 'FAIL'}</span></div>${x.detail ? `<p class="mono" style="font-size:14px">${esc(x.detail)}</p>` : ''}</div>`).join(''));
+}
+function openDetailRaw(title, html) { drawerKey = 'raw'; $('#drawerTitle').textContent = title; $('#drawerNav').innerHTML = ''; $('#drawerBody').innerHTML = html; $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false'); }
+
+// ---------------------------------------------------------------- intro
+function showIntro() {
+  if (localStorage.getItem('life-intro') === 'done' || /nointro/.test(location.hash)) return;
+  const f = S.fl, h = f.TO.th.hot, mat = LM.BLADE_MATERIALS[S.design.blade.material];
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.id = 'scrim';
+  const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'introH');
+  el.innerHTML = `<div class="kicker">Life Lab · Hot section</div><h2 id="introH">This blade lives in gas hotter than its own melting point.</h2>
+    <p>It is one of ${S.design.blade.count} turbine blades right behind the combustor of an airliner engine. Each one is smaller than your hand and pulls on its root like a <b>${fmt(Math.round(LM.bladeGeom(S.design).massBlade * Math.pow(S.design.engine.N2max_rpm * Math.PI / 30, 2) * (LM.bladeGeom(S.design).rh + 0.02) / 9.81 / 1000))}-tonne</b> weight.</p>
+    <div class="facts"><div class="fact"><div class="v">${fmt(Math.round(K2C(h.Tg)))}&deg;C</div><div class="k">gas hitting it</div></div><div class="fact"><div class="v">${fmt(mat.solidusC)}&deg;C</div><div class="k">where its metal melts</div></div><div class="fact"><div class="v">${fmt(Math.round(K2C(h.Tmean)))}&deg;C</div><div class="k">its metal, thanks to cooling</div></div></div>
+    <div class="predict"><div class="q">Before you fly it: what do you think retires it first?</div><div class="opts" id="introOpts">
+      ${[['Creep: it slowly stretches', 'creep'], ['Its ceramic coat flakes off', 'tbc'], ['Fatigue: it cracks', 'lcfB'], ['The engine just wears out (EGT margin)', 'egt']].map(o => `<button class="opt" data-intro="${o[1]}">${o[0]}</button>`).join('')}</div></div>
+    <div class="acts"><button class="pill accent" id="introFly">Fly it for 25 years</button><button class="pill" id="introBuild">Let me build my own</button></div>`;
+  document.body.append(scrim, el);
+  let pick = null;
+  el.querySelectorAll('[data-intro]').forEach(b => b.onclick = () => { pick = b.dataset.intro; el.querySelectorAll('[data-intro]').forEach(x => x.classList.toggle('picked', x === b)); });
+  $('#introFly').onclick = () => {
+    closeIntro();
+    const first = S.result.firstReasons.map(r => r.k);
+    const tbcFirst = S.result.events.length && S.result.events[0].type === 'tbc';
+    if (pick) {
+      const right = (pick === 'tbc' && tbcFirst) || first.indexOf(pick) >= 0;
+      setTimeout(() => toast({ sev: right ? 'good' : 'info', title: right ? 'Good call. Watch it happen.' : 'Interesting guess. Watch what really happens.', text: 'Flying 25 years in 16 seconds. It pauses at the big moments.' }), 50);
+    }
+    play();
+  };
+  $('#introBuild').onclick = () => { closeIntro(); setStab('build'); S.tab = 'material'; renderBuild(); };
+  setTimeout(() => $('#introFly').focus(), 60);
+}
+function closeIntro() { const a = $('#intro'), b = $('#scrim'); if (a) a.remove(); if (b) b.remove(); localStorage.setItem('life-intro', 'done'); }
+
+// ---------------------------------------------------------------- 3D
+let R3 = null;
+function webglOK() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
+function heatRGB(Tc) {   // blackbody-ish ramp, deg C
+  const stops = [[400, [0.23, 0.22, 0.24]], [650, [0.42, 0.13, 0.08]], [800, [0.78, 0.18, 0.05]], [900, [1.0, 0.37, 0.02]], [1000, [1.0, 0.62, 0.12]], [1100, [1.0, 0.80, 0.34]], [1200, [1.0, 0.93, 0.70]]];
+  if (Tc <= stops[0][0]) return stops[0][1];
+  for (let i = 1; i < stops.length; i++) if (Tc <= stops[i][0]) { const t = (Tc - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]); return stops[i - 1][1].map((v, j) => v + (stops[i][1][j] - v) * t); }
+  return stops[stops.length - 1][1];
+}
+function lifeRGB(x) { x = clamp(x, 0, 1); const a = [0.20, 0.55, 0.42], b = [0.95, 0.75, 0.15], c = [0.92, 0.18, 0.15]; return x < 0.5 ? a.map((v, i) => v + (b[i] - v) * x * 2) : b.map((v, i) => v + (c[i] - v) * (x - 0.5) * 2); }
+const rampCSS = () => 'linear-gradient(90deg,' + [450, 650, 800, 900, 1000, 1100, 1200].map(T => { const c = heatRGB(T); return `rgb(${c.map(v => Math.round(v * 255)).join(',')})`; }).join(',') + ')';
+
+function init3D() {
+  if (!window.THREE || !webglOK()) { initFallback(); return; }
+  try {
+    const stage = $('#stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    stage.prepend(renderer.domElement);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 100);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.9; controls.maxDistance = 14; controls.enablePan = false;
+    scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a2018, 0.75));
+    const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 6, 5); scene.add(key);
+    const rim = new THREE.DirectionalLight(0xffa060, 0.9); rim.position.set(-5, 2, -4); scene.add(rim);
+    if (THREE.RoomEnvironment) { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; }
+    const root = new THREE.Group(); scene.add(root);
+    R3 = { renderer, scene, camera, controls, root, key, rim, stage, t: 0, cam: { pos: new THREE.Vector3(), tgt: new THREE.Vector3(), from: null, k: 1 } };
+    buildScene();
+    setSceneTheme();
+    const ro = new ResizeObserver(resize3D); ro.observe(stage); resize3D();
+    flyCam(true);
+    renderer.setAnimationLoop(loop3D);
+  } catch (err) { console.error(err); initFallback(); }
+}
+function resize3D() { if (!R3) return; const b = R3.stage.getBoundingClientRect(); R3.renderer.setSize(b.width, b.height, false); R3.camera.aspect = b.width / Math.max(1, b.height); R3.camera.updateProjectionMatrix(); setViewOffset(); }
+function setViewOffset() {
+  // keep the blade in the free space between the panels on wide screens
+  const b = R3.stage.getBoundingClientRect(), wide = innerWidth >= 1100;
+  if (wide) { const left = 0, right = 420, bottom = 190, top = 64; const fw = b.width - left - right, fh = b.height - bottom - top; R3.camera.setViewOffset(b.width, b.height, (right - left) / 2, (bottom - top) / 2 * 0.9, b.width, b.height); }
+  else R3.camera.clearViewOffset();
+  R3.camera.updateProjectionMatrix();
+}
+const U = 10; // world units per metre
+function aerofoilSection(chord, tc, stagger, camber) {
+  // closed loop: suction side LE->TE then pressure side TE->LE. returns [{x,z,s,side}]
+  const N = 22, pts = [];
+  const ca = Math.cos(stagger), sa = Math.sin(stagger);
+  const yt = x => 5 * tc * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1036 * x * x * x * x) * (1 + 0.35 * Math.exp(-x * 9)) + 0.004;   // blunter, turbine-like nose; finite trailing edge
+  const yc = x => camber * 4 * x * (1 - x), dyc = x => camber * 4 * (1 - 2 * x);
+  const P = (x, side) => { const th = Math.atan(dyc(x)), t = yt(x) * side; const u = x - t * Math.sin(th), v = yc(x) + t * Math.cos(th); const X = (u - 0.42) * chord, Z = v * chord; return { x: X * ca - Z * sa, z: X * sa + Z * ca }; };
+  for (let i = 0; i <= N; i++) { const x = (1 - Math.cos(Math.PI * i / N)) / 2; const p = P(x, 1); pts.push({ x: p.x, z: p.z, s: x, side: 1 }); }
+  for (let i = N - 1; i >= 1; i--) { const x = (1 - Math.cos(Math.PI * i / N)) / 2; const p = P(x, -1); pts.push({ x: p.x, z: p.z, s: x, side: -1 }); }
+  return pts;
+}
+function bladeGeometry(d) {
+  const b = d.blade, L = b.span_mm / 1000 * U, c = b.chord_mm / 1000 * U, rh = b.hubR_mm / 1000 * U;
+  const NS = 18, ring = aerofoilSection(1, b.tOverC, 0, 0.3).length;
+  const pos = [], meta = [], idx = [];
+  for (let j = 0; j <= NS; j++) {
+    const x = j / NS, sc = 1 - (1 - Math.pow(b.taper, 0.4)) * x, tcS = Math.pow(b.taper, 0.6) / Math.pow(b.taper, 0.4);
+    const sec = aerofoilSection(c * sc, b.tOverC * (1 - (1 - tcS) * x), -0.6 + 0.2 * x, 0.30 - 0.06 * x);
+    sec.forEach(p => { pos.push(p.x, rh + x * L, p.z); meta.push(x, p.s, p.side); });
+  }
+  for (let j = 0; j < NS; j++) for (let i = 0; i < ring; i++) {
+    const a = j * ring + i, bb = j * ring + (i + 1) % ring, cc = (j + 1) * ring + i, dd = (j + 1) * ring + (i + 1) % ring;
+    idx.push(a, cc, bb, bb, cc, dd);
+  }
+  // tip cap
+  const tip0 = pos.length / 3, top = NS * ring; let cx = 0, cz = 0;
+  for (let i = 0; i < ring; i++) { cx += pos[(top + i) * 3]; cz += pos[(top + i) * 3 + 2]; }
+  pos.push(cx / ring, rh + L, cz / ring); meta.push(1, 0.5, 0);
+  for (let i = 0; i < ring; i++) idx.push(top + i, top + (i + 1) % ring, tip0);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(pos.length).fill(0.6), 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  g.userData = { meta, base: pos.slice(), L, rh, ring, NS };
+  return g;
+}
+function platformGeometry(d) {
+  const b = d.blade, c = b.chord_mm / 1000 * U, rh = b.hubR_mm / 1000 * U, pitch = 2 * Math.PI * rh / b.count;
+  const grp = new THREE.Group();
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(c * 1.1, 0.035, pitch * 0.96), null); plat.position.set(0, rh - 0.018, 0); grp.add(plat);
+  const shank = new THREE.Mesh(new THREE.BoxGeometry(c * 0.9, 0.12, pitch * 0.3), null); shank.position.set(0, rh - 0.095, 0); grp.add(shank);
+  // fir-tree: three lobes
+  const sh = new THREE.Shape(); const w0 = pitch * 0.48;
+  sh.moveTo(-w0 * 0.42, 0);
+  [[0.5, -0.03], [0.3, -0.06], [0.42, -0.09], [0.24, -0.12], [0.34, -0.15], [0.16, -0.18], [0.2, -0.2]].forEach(p => sh.lineTo(-w0 * p[0], p[1]));
+  [[0.2, -0.2], [0.16, -0.18], [0.34, -0.15], [0.24, -0.12], [0.42, -0.09], [0.3, -0.06], [0.5, -0.03], [0.42, 0]].forEach(p => sh.lineTo(w0 * p[0], p[1]));
+  const ft = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: c * 0.9, bevelEnabled: false }), null);
+  ft.rotation.y = Math.PI / 2; ft.position.set(-c * 0.45, rh - 0.17, 0); grp.add(ft);
+  return grp;
+}
+function discGeometry(d) {
+  const ri = d.disc.boreR_mm / 1000 * U, rh = d.blade.hubR_mm / 1000 * U, ro = rh - 0.25, wr = d.disc.rimW_mm / 1000 * U, wb = wr * d.disc.webRatio, ww = wr * 0.45;
+  const prof = [[ri, -wb / 2], [ri + 0.15, -wb / 2], [ri + 0.35, -ww / 2], [ro - 0.18, -ww / 2], [ro - 0.08, -wr / 2], [rh - 0.06, -wr / 2], [rh - 0.06, wr / 2], [ro - 0.08, wr / 2], [ro - 0.18, ww / 2], [ri + 0.35, ww / 2], [ri + 0.15, wb / 2], [ri, wb / 2], [ri, -wb / 2]];
+  const pts = prof.map(p => new THREE.Vector2(p[0], p[1]));
+  const g = new THREE.LatheGeometry(pts, 120); g.rotateZ(-Math.PI / 2); g.rotateX(0);
+  // after rotateZ(-90): lathe axis (y) -> x axis. profile x(radius) -> -y ; ok since symmetric
+  g.computeVertexNormals();
+  return g;
+}
+function buildScene() {
+  const d = S.design, root = R3.root;
+  while (root.children.length) { const o = root.children.pop(); o.traverse && o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
+  const metal = new THREE.MeshStandardMaterial({ color: 0x5f5a53, metalness: 0.85, roughness: 0.42, envMapIntensity: 0.55 });
+  const discMat = new THREE.MeshStandardMaterial({ color: 0x7d7870, metalness: 0.9, roughness: 0.36, envMapIntensity: 0.45 });
+  const heroMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.55 });
+  heroMat.onBeforeCompile = sh => { sh.uniforms.uGlow = R3.uGlow; sh.fragmentShader = 'uniform float uGlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * uGlow;'); };
+  R3.uGlow = { value: 0.6 };
+  const otherMat = new THREE.MeshStandardMaterial({ color: 0xb3ab9c, metalness: 0.4, roughness: 0.6, emissive: 0x000000 });
+  // disc
+  const disc = new THREE.Mesh(discGeometry(d), discMat); root.add(disc);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(d.rotor.shaftOD_mm / 2000 * U, d.rotor.shaftOD_mm / 2000 * U, 4, 48, 1, true), new THREE.MeshStandardMaterial({ color: 0x5d5952, metalness: 0.9, roughness: 0.35, side: THREE.DoubleSide }));
+  shaft.rotation.z = Math.PI / 2; root.add(shaft);
+  // blades
+  const bg = bladeGeometry(d);
+  const N = d.blade.count;
+  // the hero blade stands in a gap: its neighbours are "pulled for inspection" so you can see it whole
+  const GAP = Math.min(5, Math.floor(N / 10));
+  const keep = []; for (let i = 1; i < N; i++) if (i > GAP && i < N - GAP) keep.push(i);
+  const others = new THREE.InstancedMesh(bg, otherMat, keep.length);
+  const plat = platformGeometry(d);
+  const platParts = [];
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), ax = new THREE.Vector3(1, 0, 0);
+  keep.forEach((i, j) => { q.setFromAxisAngle(ax, i * 2 * Math.PI / N); m4.makeRotationFromQuaternion(q); others.setMatrixAt(j, m4); });
+  root.add(others);
+  const platIdx = [0].concat(keep);
+  plat.children.forEach(p => { const im = new THREE.InstancedMesh(p.geometry, metal, platIdx.length); const local = new THREE.Matrix4().compose(p.position, p.quaternion, p.scale); platIdx.forEach((i, j) => { q.setFromAxisAngle(ax, i * 2 * Math.PI / N); m4.makeRotationFromQuaternion(q).multiply(local); im.setMatrixAt(j, m4); }); root.add(im); platParts.push(im); });
+  const hero = new THREE.Mesh(bg.clone(), heroMat); hero.geometry.userData = bg.userData; root.add(hero);
+  // film holes on hero: dark dots
+  const holes = new THREE.Group(); const hg = new THREE.CircleGeometry(0.0075, 10), hm = new THREE.MeshBasicMaterial({ color: 0x1b1d22 });
+  R3.holePts = [];
+  const meta = bg.userData.meta, P = bg.userData.base, ring = bg.userData.ring;
+  if (LM.COOLING[d.blade.cooling].etaMax > 0.1) {
+    const rows = d.blade.cooling === 'effusion' ? [0.03, 0.12, 0.22, 0.35, 0.5, 0.65] : [0.02, 0.06, 0.2, 0.45];
+    for (let j = 2; j < bg.userData.NS; j += d.blade.cooling === 'effusion' ? 1 : 2) rows.forEach(sr => {
+      let best = -1, bd = 9;
+      for (let i = 0; i < ring; i++) { const k = j * ring + i; if (meta[k * 3 + 2] < 0 && Math.abs(meta[k * 3 + 1] - sr) < bd) { bd = Math.abs(meta[k * 3 + 1] - sr); best = k; } }
+      if (best >= 0) R3.holePts.push({ k: best, x: meta[best * 3], v: new THREE.Vector3(P[best * 3], P[best * 3 + 1], P[best * 3 + 2]) });
+    });
+    R3.holePts.forEach(h => { const m = new THREE.Mesh(hg, hm); m.position.copy(h.v); m.lookAt(h.v.clone().add(new THREE.Vector3(0, 0, -1))); m.position.z -= 0.004; holes.add(m); });
+  }
+  hero.add(holes);
+  // crack line at root leading edge
+  const crack = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.006, 0.12), new THREE.MeshBasicMaterial({ color: 0xff2a1a })); crack.visible = false;
+  crack.position.set(-d.blade.chord_mm / 1000 * U * 0.3, d.blade.hubR_mm / 1000 * U + 0.02, 0); hero.add(crack);
+  // gas particles
+  const NP = innerWidth < 700 ? 160 : 280, gp = new Float32Array(NP * 3), gs = [];
+  const rhU = d.blade.hubR_mm / 1000 * U, LU = d.blade.span_mm / 1000 * U;
+  for (let i = 0; i < NP; i++) { gs.push({ x: -1.4 + Math.random() * 2.8, y: rhU + 0.03 + Math.random() * (LU - 0.06), z: (Math.random() - 0.5) * 1.6, v: 0.7 + Math.random() * 0.6 }); }
+  const gGeo = new THREE.BufferGeometry(); gGeo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+  const gMat = new THREE.PointsMaterial({ size: 0.022, map: dotTexture(), color: 0xff7a2a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const gas = new THREE.Points(gGeo, gMat); root.add(gas);
+  // coolant film particles
+  const NC = Math.min(300, R3.holePts.length * 6), cp = new Float32Array(NC * 3), cs = [];
+  for (let i = 0; i < NC; i++) cs.push({ h: i % Math.max(1, R3.holePts.length), t: Math.random() });
+  const cGeo = new THREE.BufferGeometry(); cGeo.setAttribute('position', new THREE.BufferAttribute(cp, 3));
+  const cMat = new THREE.PointsMaterial({ size: 0.022, map: dotTexture(), color: 0x6fb7ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false });
+  const cool = new THREE.Points(cGeo, cMat); hero.add(cool);
+  Object.assign(R3, { hero, others, disc, discMat, otherMat, heroMat, gas, gs, cool, cs, crack, holes, shaft, platParts, designKey: geomKey(d) });
+  R3.tags = buildTags();
+  update3D();
+}
+let _dot = null;
+function dotTexture() {
+  if (_dot) return _dot;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); _dot = new THREE.CanvasTexture(c); return _dot;
+}
+function geomKey(d) { const b = d.blade; return [b.span_mm, b.chord_mm, b.tOverC, b.taper, b.count, b.hubR_mm, b.cooling, d.disc.boreR_mm, d.disc.webRatio, d.disc.rimW_mm, d.rotor.shaftOD_mm].join('|'); }
+function buildTags() {
+  const box = $('#tags'); box.innerHTML = '';
+  const mk = (id) => { const el = document.createElement('div'); el.className = 'tag3d'; el.innerHTML = `<span class="chip" id="${id}"></span><div class="stem"></div>`; box.appendChild(el); return el; };
+  return { hot: mk('tagHot'), root: mk('tagRoot'), disc: mk('tagDisc') };
+}
+function fieldT(f, x, s, side) {
+  // metal temperature field over the hero blade, deg C (span x 0..1, chord s 0..1, side +1 suction / -1 pressure)
+  const th = f.TO.th, Th = K2C(th.hot.Tmean), Tr = K2C(th.root.Tmean);
+  const prof = Math.sin(Math.PI * clamp(x / 1.1, 0, 1)) ** 0.8;
+  let T = Tr + (Th - Tr) * (x < 0.55 ? prof / Math.sin(Math.PI * 0.5) : 1 - (1 - 0.85) * (x - 0.55) / 0.45);
+  T += (s < 0.08 ? 18 : 0) + (s > 0.85 ? 28 * (s - 0.85) / 0.15 : 0) - (side > 0 ? 10 : 0);
+  return T;
+}
+function update3D() {
+  if (!S.fl) return;
+  if (!R3) { updateFallback(); return; }
+  if (R3.designKey !== geomKey(S.design)) buildScene();
+  const f = S.result ? flightAt(S.cursor) : S.fl, h = histAt(S.cursor) || {}, d = S.design, mat = LM.BLADE_MATERIALS[d.blade.material];
+  const g = R3.hero.geometry, meta = g.userData.meta, base = g.userData.base, pos = g.attributes.position.array, col = g.attributes.color.array;
+  const spalled = !!h.spalled, coat = clamp(h.coat || 0, 0, 1.2), creep = clamp(h.creep || 0, 0, 1.2);
+  const hasTBC = !mat.ceramic && d.blade.tbc !== 'none';
+  const stretch = 1 + creep * 0.05, L = g.userData.L, rh = g.userData.rh;
+  const n = meta.length / 3;
+  let Tmax = 0;
+  for (let i = 0; i < n; i++) {
+    const x = meta[i * 3], s = meta[i * 3 + 1], side = meta[i * 3 + 2];
+    const inSpall = spalled && side < 0 && Math.hypot((x - 0.55) / 0.2, (s - 0.45) / 0.3) < 1 + 0.25 * Math.sin(x * 37 + s * 23);
+    let T = fieldT(f, x, s, side); if (inSpall) T += 15;
+    Tmax = Math.max(Tmax, T);
+    let c;
+    if (S.lens === 'heat') c = heatRGB(T);
+    else if (S.lens === 'life') { const life = Math.max(creep * (0.3 + 0.7 * Math.exp(-((x - 0.5) ** 2) / 0.05)), coat * (0.2 + 0.8 * Math.exp(-((x - 0.6) ** 2) / 0.04)), (h.lcfB || 0) * Math.exp(-x / 0.08)); c = lifeRGB(life); }
+    else {
+      if (mat.ceramic) c = [0.29, 0.29, 0.31];
+      else if (hasTBC && !inSpall) c = [0.76, 0.72, 0.64].map(v => v - 0.25 * coat * 0.5);
+      else c = [0.62, 0.55, 0.43].map((v, j) => v * (1 - 0.45 * coat) + [0.25, 0.22, 0.15][j] * 0.45 * coat);
+      if (x > 0.96 && coat > 0.6) c = [0.2, 0.17, 0.14];
+    }
+    col[i * 3] = c[0] ** 2.2; col[i * 3 + 1] = c[1] ** 2.2; col[i * 3 + 2] = c[2] ** 2.2;   // sRGB -> linear
+    const y0 = base[i * 3 + 1];
+    let y = rh + (y0 - rh) * stretch;
+    if (x > 0.93 && coat > 0.5) y -= (coat - 0.5) * 0.05 * (0.5 + 0.5 * Math.sin(s * 40));
+    pos[i * 3 + 1] = y;
+  }
+  g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
+  R3.heroMat.color.setScalar(S.lens === 'heat' ? 0.3 : S.lens === 'life' ? 0.55 : 1); R3.heroMat.envMapIntensity = S.lens === 'real' ? 1 : 0.25;
+  R3.uGlow.value = S.lens === 'heat' ? 0.7 : S.lens === 'real' ? clamp((Tmax - 750) / 600, 0, 0.35) : 0.15;
+  R3.heroMat.roughness = S.lens === 'real' ? (hasTBC ? 0.8 : 0.45) : 0.62; R3.heroMat.metalness = S.lens === 'real' ? (hasTBC || mat.ceramic ? 0.05 : 0.7) : 0;
+  const meanC = K2C(f.TO.th.hot.Tmean) - 60;
+  const oc = S.lens === 'heat' ? heatRGB(meanC) : S.lens === 'life' ? lifeRGB(Math.max(creep, coat) * 0.8) : (hasTBC ? [0.82, 0.79, 0.71] : mat.ceramic ? [0.3, 0.3, 0.32] : [0.6, 0.54, 0.44]);
+  const dim = S.lens === 'real' ? 0.8 : 0.5;
+  R3.otherMat.color.setRGB(oc[0] * dim, oc[1] * dim, oc[2] * dim).convertSRGBToLinear();
+  R3.otherMat.emissive.setRGB(oc[0] * (S.lens === 'heat' ? 0.12 : 0), oc[1] * (S.lens === 'heat' ? 0.12 : 0), oc[2] * (S.lens === 'heat' ? 0.12 : 0));
+  const dc0 = S.lens === 'heat' ? heatRGB(K2C(f.lcf.discT.rim) - 40) : S.lens === 'life' ? lifeRGB(h.disc || 0) : [0.5, 0.48, 0.45];
+  const dc = dc0.map((v, i) => v * 0.3 + [0.36, 0.36, 0.37][i] * 0.7);
+  R3.discMat.color.setRGB(dc[0] * 0.9, dc[1] * 0.9, dc[2] * 0.9).convertSRGBToLinear();
+  R3.discMat.emissive = R3.discMat.emissive || new THREE.Color(); R3.discMat.emissive.setRGB(S.lens === 'heat' ? dc[0] * 0.12 : 0, S.lens === 'heat' ? dc[1] * 0.12 : 0, 0);
+  R3.crack.visible = (h.lcfB || 0) > 0.75 || (S.result && S.result.grounded && S.cursor >= S.result.firstRun - 1);
+  R3.cool.visible = d.blade.cooling !== 'none' && R3.holePts.length > 0;
+  // tags
+  const hot = $('#tagHot'), rt = $('#tagRoot'), dt = $('#tagDisc');
+  const tcol = T => { const c = heatRGB(T); return `rgb(${c.map(v => Math.round(v * 255)).join(',')})`; };
+  hot.innerHTML = `<span class="dot" style="background:${tcol(K2C(f.TO.th.hot.Tmean))}"></span>Hot spot <b class="mono">${fmt(Math.round(K2C(f.TO.th.hot.Tmean)))}&deg;C</b>${spalled ? ' <span style="color:var(--warn)">coat gone</span>' : ''}`;
+  rt.innerHTML = `<span class="dot" style="background:${tcol(K2C(f.TO.th.root.Tmean))}"></span>Root <b class="mono">${fmt(Math.round(K2C(f.TO.th.root.Tmean)))}&deg;C</b> · ${fmt(f.TO.sRoot)} MPa`;
+  dt.innerHTML = `<span class="dot" style="background:var(--c-disc)"></span>Disc bore <b class="mono">${fmt(f.lcf.sBore)} MPa</b>`;
+  $('#scaleRamp').style.background = S.lens === 'life' ? 'linear-gradient(90deg,rgb(51,140,107),rgb(242,191,38),rgb(235,46,38))' : rampCSS();
+  $('#scaleLo').textContent = S.lens === 'life' ? 'fresh' : '450 °C'; $('#scaleHi').textContent = S.lens === 'life' ? 'used up' : '1,200 °C';
+  $('#scale').style.visibility = S.lens === 'real' ? 'hidden' : 'visible';
+}
+function setSceneTheme() {
+  if (!R3) return;
+  R3.renderer.setClearColor(0x000000, 0);
+}
+const CAMS = {
+  blade: () => { const rh = S.design.blade.hubR_mm / 1000 * U, L = S.design.blade.span_mm / 1000 * U; const narrow = innerWidth < 700; return { pos: new THREE.Vector3(narrow ? -0.95 : -0.85, rh + L * 0.45 + (narrow ? 0.8 : 0.75), narrow ? 1.6 : 1.45), tgt: new THREE.Vector3(0, rh + L * 0.45, 0) }; },
+  stage: () => ({ pos: new THREE.Vector3(9.5, 3.4, 9.0), tgt: new THREE.Vector3(0, 0.2, 0) })
+};
+function flyCam(instant) {
+  if (!R3) return;
+  const c = CAMS[S.cam]();
+  if (instant || REDUCED) { R3.camera.position.copy(c.pos); R3.controls.target.copy(c.tgt); R3.camera.lookAt(c.tgt); R3.cam.from = null; return; }
+  R3.cam.from = { pos: R3.camera.position.clone(), tgt: R3.controls.target.clone() }; R3.cam.to = c; R3.cam.k = 0;
+}
+const _v = new (window.THREE ? THREE.Vector3 : Object)();
+function loop3D(now) {
+  const dt = Math.min(0.05, (now - (R3.last || now)) / 1000); R3.last = now; R3.t += dt;
+  if (R3.cam.from) {
+    R3.cam.k = Math.min(1, R3.cam.k + dt / 1.1); const e = 1 - Math.pow(1 - R3.cam.k, 3);
+    R3.camera.position.lerpVectors(R3.cam.from.pos, R3.cam.to.pos, e); R3.controls.target.lerpVectors(R3.cam.from.tgt, R3.cam.to.tgt, e);
+    if (R3.cam.k >= 1) R3.cam.from = null;
+  }
+  R3.controls.update();
+  // gas
+  if (!REDUCED) {
+    const p = R3.gas.geometry.attributes.position.array, sp = S.playing ? 2.2 : 1;
+    R3.gs.forEach((g, i) => {
+      g.x += g.v * dt * sp * 1.4; if (g.x > 1.4) { g.x = -1.4; g.z = (Math.random() - 0.5) * 1.6; }
+      const turn = g.x < -0.2 ? 0.35 : g.x < 0.3 ? 0.35 - (g.x + 0.2) * 2.2 : -0.75;
+      g.z += turn * dt * sp * 0.9; if (g.z > 0.85) g.z -= 1.7; if (g.z < -0.85) g.z += 1.7;
+      p[i * 3] = g.x; p[i * 3 + 1] = g.y; p[i * 3 + 2] = g.z;
+    });
+    R3.gas.geometry.attributes.position.needsUpdate = true;
+    if (R3.holePts.length) {
+      const c = R3.cool.geometry.attributes.position.array;
+      R3.cs.forEach((q, i) => { q.t += dt * 0.9 * sp; if (q.t > 1) q.t -= 1; const h = R3.holePts[q.h]; c[i * 3] = h.v.x + q.t * 0.35; c[i * 3 + 1] = h.v.y + (S.result ? 0 : 0); c[i * 3 + 2] = h.v.z - 0.015 - q.t * 0.03; });
+      R3.cool.geometry.attributes.position.needsUpdate = true;
+      R3.cool.material.opacity = 0.85 * (S.lens === 'real' ? 0.5 : 1);
+    }
+  }
+  R3.renderer.render(R3.scene, R3.camera);
+  // project tags
+  const b = R3.stage.getBoundingClientRect();
+  const g = R3.hero.geometry.userData, rh = g.rh, L = g.L;
+  const place = (el, v, show) => {
+    _v.copy(v).project(R3.camera);
+    const x = (_v.x + 1) / 2 * b.width, y = (1 - _v.y) / 2 * b.height;
+    const ok = show && _v.z < 1 && x > 20 && x < b.width - 20 && y > 70 && y < b.height - 20;
+    el.style.opacity = ok ? 1 : 0; el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+  };
+  if (R3.tags) {
+    const chord = S.design.blade.chord_mm / 1000 * U;
+    place(R3.tags.hot, new THREE.Vector3(-chord * 0.1, rh + L * 0.6, 0.05), true);
+    place(R3.tags.root, new THREE.Vector3(chord * 0.55, rh + 0.03, 0), S.cam === 'blade' && innerWidth >= 700);
+    place(R3.tags.disc, new THREE.Vector3(0, S.design.disc.boreR_mm / 1000 * U + 0.1, S.design.disc.rimW_mm / 1000 * U * S.design.disc.webRatio / 2), S.cam === 'stage');
+  }
+}
+function initFallback() {
+  $('#fallback').style.display = 'flex';
+  updateFallback();
+  toast({ sev: 'info', title: 'Showing a flat drawing', text: 'Your browser could not start 3D here. Everything else works the same.' });
+}
+function updateFallback() {
+  const el = $('#fallback'); if (el.style.display !== 'flex' || !S.fl) return;
+  const f = S.result ? flightAt(S.cursor) : S.fl, Th = K2C(f.TO.th.hot.Tmean), Tr = K2C(f.TO.th.root.Tmean);
+  const c = T => { const x = heatRGB(T); return `rgb(${x.map(v => Math.round(v * 255)).join(',')})`; };
+  el.innerHTML = `<svg viewBox="0 0 300 260"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c(Tr)}"/><stop offset=".55" stop-color="${c(Th)}"/><stop offset="1" stop-color="${c(Th - 60)}"/></linearGradient></defs>
+    <rect x="40" y="200" width="220" height="40" rx="6" fill="#6d675f"/><path d="M110 200 C 100 140, 105 80, 120 30 L 190 30 C 200 80, 205 140, 195 200 Z" fill="url(#fg)"/>
+    <text x="210" y="95" fill="currentColor" font-size="14">hot spot ${fmt(Math.round(Th))}°C</text><text x="210" y="190" fill="currentColor" font-size="14">root ${fmt(Math.round(Tr))}°C</text></svg>`;
+}
+
+// ---------------------------------------------------------------- self-test hook
+window.__life = {
+  S, LM, get R3() { return R3; },
+  selfTest() {
+    const r = LM.selfTest();
+    const ui = [];
+    const t = (name, fn) => { try { const v = fn(); ui.push({ name, pass: v === true || (v && v.pass), detail: v && v.detail }); } catch (e) { ui.push({ name, pass: false, detail: String(e) }); } };
+    t('Page: every slider changes the result or a readout', () => { let dead = []; LM.SCHEMA.filter(f => !f.type).forEach(f => { const d1 = LM.normalizeDesign(S.design), d2 = LM.normalizeDesign(LM.setPath(JSON.parse(JSON.stringify(S.design)), f.path, f.max)); const a = LM.flight(d1, S.ops, LM.newState(d1)), b = LM.flight(d2, S.ops, LM.newState(d2)); if (JSON.stringify([a.TO.th.hot.Tmean, a.TO.sRoot, a.rates, a.hcf.margin, a.vib.max, a.burst.burstSpeed, a.lcf.sBore]) === JSON.stringify([b.TO.th.hot.Tmean, b.TO.sRoot, b.rates, b.hcf.margin, b.vib.max, b.burst.burstSpeed, b.lcf.sBore])) dead.push(f.path); }); return { pass: dead.length === 0, detail: dead.join(', ') || 'all live' }; });
+    t('Page: no visible text under 14 px', () => { const bad = []; document.querySelectorAll('body *').forEach(el => { if (!el.childNodes.length || el.closest('svg') || el.closest('.sr')) return; const hasText = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim()); if (!hasText) return; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || el.offsetParent === null) return; if (parseFloat(cs.fontSize) < 13.9) bad.push(el.tagName + ':' + el.textContent.trim().slice(0, 20) + '@' + cs.fontSize); }); return { pass: !bad.length, detail: bad.slice(0, 5).join(' | ') || 'ok' }; });
+    t('Page: life run is fast enough to feel live', () => ({ pass: S.result.ms < 600, detail: fmt(S.result.ms) + ' ms for ' + fmt(S.result.state.cycles) + ' flights' }));
+    t('Page: 3D or flat fallback is showing', () => !!R3 || $('#fallback').style.display === 'flex');
+    t('Page: core simulator ' + (S.coreOn ? 'connected' : 'not found (stand-in cycle used)'), () => true);
+    return { passed: r.passed + ui.filter(x => x.pass).length, failed: r.failed + ui.filter(x => !x.pass).length, results: ui.concat(r.results) };
+  },
+  play, stop, openDetail, openLearn, applyPreset, setStab, setLens: l => { S.lens = l; $$('[data-lens]').forEach(x => x.setAttribute('aria-pressed', x.dataset.lens === S.lens)); update3D(); }, setCursor: c => { S.cursor = c; renderTimeline(); renderNow(); update3D(); }, closeIntro
+};
+
+// ---------------------------------------------------------------- boot
+loadHash();
+$$('[data-prof]').forEach(b => b.setAttribute('aria-pressed', b.dataset.prof === S.prof));
+computeNow(); computeLife();
+renderBuild(); renderFly(); renderNow(); renderLearnBadge();
+init3D();
+requestAnimationFrame(() => renderTimeline());
+addEventListener('resize', () => renderTimeline());
+setStab(innerWidth < 1100 ? 'results' : 'build');
+if (/selftest/.test(location.hash)) setTimeout(showSelfTest, 300);
+else setTimeout(showIntro, 400);
+}
+</script>
+</body>
+</html>
