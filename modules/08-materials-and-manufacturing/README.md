@@ -51,7 +51,7 @@ A turbine blade works in gas hotter than its own melting point. The page's stage
 - `build.py`: assembles `src/` and `models/x-sims.js` into `index.html`. Run `python3 build.py`.
   - If `terser` is on your PATH, or set as `$TERSER`, it minifies the JS (about 480 KB).
   - Otherwise, or with `--plain`, it writes a readable build (about 620 KB).
-- `models/x-sims.js`: every simulator model as pure functions, with no DOM. `node models/test-x-sims.js` runs 45 checks against the spec's numbers.
+- `models/x-sims.js`: every simulator model as pure functions, with no DOM. `node models/test-x-sims.js` runs 51 checks against the spec's numbers.
 - `exercises/`:
   - `01_tensile_analysis`, `02_larson_miller_life`, `03_materials_selection` and `04_crack_growth`. Each comes as a student `.ipynb` and a `_solutions.ipynb`.
   - `make_data.py` writes the seeded datasets to `assets/`.
