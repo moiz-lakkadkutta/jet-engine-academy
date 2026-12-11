@@ -188,6 +188,7 @@ function selfTest() {
     ok('no text under 14 px', small.length === 0, small.slice(0, 5).join(' | '));
     ok('no horizontal scroll', D_.documentElement.scrollWidth <= innerWidth + 1, D_.documentElement.scrollWidth);
   });
+  safe('st-loop', () => ok('render loop: one frame per display tick', loopDup === 0, loopDup + ' duplicate frames'));
   safe('st-rm', () => { if (S.rm) ok('reduced motion: loop idle', !rafId || HOOKT.active || !LAG.settled, rafId); else skip('reduced motion', 'run with #rm'); });
   safe('st-links', () => {
     ok('back link', $('#back').getAttribute('href') === '../../knowledge-tree/index.html#module=H');

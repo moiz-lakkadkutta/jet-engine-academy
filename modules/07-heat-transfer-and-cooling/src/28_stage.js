@@ -306,17 +306,23 @@ on('play-blade', () => { applyStage({ scene: 'A', pose: 'hero', view: 'xray' });
 on('seeit', ({ pose, extra }) => { if (extra) setCtl(extra, true); R && R.setPose && R.setPose(pose, false, true); });
 
 /* ---------- the loop: render on demand ---------- */
-let rafId = 0, lastT = 0, kickUntil = 0;
-function kick(ms) { kickUntil = Math.max(kickUntil, now() + (ms || 300)); if (!rafId) { lastT = now(); rafId = requestAnimationFrame(loop); } }
+let rafId = 0, lastT = 0, kickUntil = 0, inLoop = false, loopT = -1, loopDup = 0;
+/* one loop only: a kick() fired from inside a frame (orbit 'change', emits) just extends kickUntil;
+   the frame itself decides whether to queue the next one, so loops can never fork and double up */
+function kick(ms) { kickUntil = Math.max(kickUntil, now() + (ms || 300)); if (!rafId && !inLoop) { lastT = now(); rafId = requestAnimationFrame(loop); } }
 function loop(t) {
   rafId = 0;
-  const dt = Math.min(0.1, Math.max(0, (t - lastT) / 1000)); lastT = t;
-  const lagging = safe('lag', () => lagStep(dt));
-  if (lagging) { paintReadouts(); emit('lagframe'); }
-  let busy = false;
-  safe('render', () => { busy = R && R.frame ? R.frame(dt, t) : false; });
-  emit('tick', dt);
+  if (t === loopT) loopDup++; loopT = t;
+  inLoop = true;
+  let lagging = false, busy = false;
+  try {
+    const dt = Math.min(0.1, Math.max(0, (t - lastT) / 1000)); lastT = t;
+    lagging = safe('lag', () => lagStep(dt));
+    if (lagging) { paintReadouts(); emit('lagframe'); }
+    safe('render', () => { busy = R && R.frame ? R.frame(dt, t) : false; });
+    emit('tick', dt);
+  } finally { inLoop = false; }
   const motion = S.play && !S.rm && !D_.hidden;
-  if (lagging || busy || motion || now() < kickUntil || HOOKT.active) rafId = requestAnimationFrame(loop);
+  if (!rafId && (lagging || busy || motion || now() < kickUntil || HOOKT.active)) rafId = requestAnimationFrame(loop);
 }
 const HOOKT = { active: false };
