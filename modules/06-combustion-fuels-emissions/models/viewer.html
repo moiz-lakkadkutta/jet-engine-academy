@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JetCombustor viewer</title>
+<style>
+html,body{margin:0;height:100%;background:#0c0f14;color:#f4f1ea;font:15px/22px system-ui,sans-serif;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#ui{position:absolute;left:12px;top:12px;background:#14171ce6;border:1px solid #2b3038;border-radius:12px;padding:12px 14px;max-width:280px}
+#ui h1{font-size:16px;margin:0 0 8px}
+#ui label{display:flex;align-items:center;gap:8px;min-height:32px}
+#ui input[type=range]{width:100%}
+#note{position:absolute;left:12px;bottom:12px;color:#f4f1eab8;font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h1>Annular combustor (representative)</h1>
+  <label>Throttle <select id="pt"><option value="idle">Idle</option><option value="app">Approach</option><option value="climb">Climb</option><option value="to" selected>Take-off</option></select></label>
+  <label>Explode <input id="ex" type="range" min="0" max="1" step="0.01" value="0"></label>
+  <label>Slice at x (mm) <input id="sl" type="range" min="0" max="290" step="1" value="120"></label>
+  <div id="layers"></div>
+</div>
+<p id="note">Drag to orbit, scroll to zoom. 1 unit = 100 mm. Dimensions are representative, not from any real engine.</p>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="combustor.js"></script>
+<script>
+(function () {
+  if (!window.THREE || !window.JetCombustor) { document.getElementById('note').textContent = 'three.js r147 could not load (offline?). The model needs WebGL and the CDN.'; return; }
+  const canvas = document.getElementById('c');
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true });
+  r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.setPixelRatio(Math.min(2, devicePixelRatio));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0c0f14);
+  const pm = new THREE.PMREMGenerator(r); const env = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; scene.environment = env;
+  scene.add(new THREE.HemisphereLight(0x8fa6c4, 0x1a1410, 0.35));
+  const key = new THREE.DirectionalLight(0xfff4e6, 0.55); key.position.set(-3, 8, 6); scene.add(key);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 300); cam.position.set(-6, 9, 12);
+  const ctl = new THREE.OrbitControls(cam, canvas); ctl.target.set(1, 2.5, 0); ctl.enableDamping = true;
+  const model = JetCombustor.build(THREE, { tier: 'medium', envMap: env }); scene.add(model.group);
+  const PTS = { idle: { T3: 500, P3: 4.5, far: 0.0113 }, app: { T3: 650, P3: 13, far: 0.0143 }, climb: { T3: 860, P3: 34, far: 0.0267 }, to: { T3: 900, P3: 40, far: 0.0289 } };
+  const L = document.getElementById('layers');
+  ['air', 'spray', 'flame', 'temperature', 'emissions', 'sound', 'slice'].forEach(n => {
+    const lab = document.createElement('label'); lab.innerHTML = `<input type="checkbox" ${n === 'flame' ? 'checked' : ''}> ${n}`; L.appendChild(lab);
+    lab.firstChild.onchange = e => model.setLayer(n, e.target.checked);
+  });
+  document.getElementById('pt').onchange = e => model.setState(PTS[e.target.value]);
+  document.getElementById('ex').oninput = e => model.explode(+e.target.value);
+  document.getElementById('sl').oninput = e => model.slice(+e.target.value);
+  function size() { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  addEventListener('resize', size); size();
+  let last = performance.now(), t = 0;
+  r.setAnimationLoop(now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt / 2000 * 1000; ctl.update(); model.update(t, dt, true); r.render(scene, cam); });
+})();
+</script>
+</body>
+</html>
