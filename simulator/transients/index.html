@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transients Lab · Jet Engine Academy</title>
+<meta name="claude:search" content="An interactive jet engine simulator for learning how engines behave over time. Fly an airliner turbofan or an afterburning fighter engine in a 3D test cell, slam the thrust lever, start it, make it surge or flame out, hit it with birds and blade failures, and rewrite its FADEC fuel control. Live gauges, compressor map, strip charts and a scenario script language with pass or fail checks.">
+<meta name="description" content="Fly a jet engine through starts, slams, surges, flameouts, bird strikes and afterburner lights. Rewrite its FADEC and script your own failures.">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<a class="skip" href="#side">Skip to the lab panels</a>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div><b>Transients Lab</b><span class="sub">Jet Engine Academy</span></div>
+  </div>
+  <div class="seg" role="radiogroup" aria-label="Engine">
+    <button role="radio" data-engine="airliner" aria-checked="true">Airliner <small>turbofan</small></button>
+    <button role="radio" data-engine="fighter" aria-checked="false">Fighter <small>afterburning</small></button>
+  </div>
+  <div class="top-r">
+    <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+
+<main class="lab">
+  <section class="stage" aria-label="Engine test cell">
+    <canvas id="cell" aria-label="3D cut-away engine on a test stand, driven by the live simulation"></canvas>
+    <div class="fallback" id="fallback" hidden>
+      <svg viewBox="0 0 600 220" id="fb2d" aria-hidden="true"></svg>
+    </div>
+    <div class="now" id="now" aria-live="polite">
+      <div class="now-eyebrow" id="nowEyebrow">Free run · Airliner</div>
+      <h1 class="now-title" id="nowTitle">Fly a jet engine</h1>
+      <p class="now-hook" id="nowHook"></p>
+      <div class="coach" id="coach"></div>
+      <ol class="feed" id="feed"></ol>
+    </div>
+    <div class="tags" id="tags">
+      <span class="tag" id="tagMode">RUN</span>
+      <span class="tag tag-loop" id="tagLoop" title="The control loop the FADEC is obeying right now">Governor</span>
+    </div>
+    <div class="flash-msg" id="flashMsg" role="status"></div>
+    <div class="busy" id="busy" hidden><span></span>Settling the engine…</div>
+    <div class="replay-badge" id="replayBadge" hidden>REPLAY · <button id="takeOver">Take over from here</button> <button id="backLive">Back to live</button></div>
+  </section>
+
+  <section class="cockpit" aria-label="Instruments and controls">
+    <div class="gauges">
+      <div class="gauge" id="gN1"></div>
+      <div class="gauge" id="gN2"></div>
+      <div class="gauge" id="gEGT"></div>
+    </div>
+    <div class="reads">
+      <div class="read big"><span class="k">Thrust</span><span class="v" id="rFn">0</span><span class="u">kN</span></div>
+      <div class="read"><span class="k">Fuel flow</span><span class="v" id="rWf">0</span><span class="u">kg/h</span></div>
+      <div class="read"><span class="k">Compressor margin</span><span class="smbar"><i id="rSMbar"></i></span><span class="v sm" id="rSM">–</span></div>
+      <div class="read env" id="rEnv">Sea level · static · ISA</div>
+    </div>
+    <div class="ctrls">
+      <button class="btn start" id="btnStart">Start engine</button>
+      <button class="btn ghost" id="btnIgn" aria-pressed="false" title="Continuous ignition">Ignition: auto</button>
+    </div>
+    <div class="lever-wrap">
+      <div class="lever" id="lever" role="slider" tabindex="0" aria-label="Thrust lever" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="lever-track"><div class="lever-fill" id="leverFill"></div><div class="lever-ab" id="leverAB"></div></div>
+        <div class="lever-marks" id="leverMarks"></div>
+        <div class="lever-knob" id="leverKnob"><span id="leverVal">IDLE</span></div>
+      </div>
+    </div>
+    <div class="transport">
+      <button class="icon-btn" id="btnPlay" aria-label="Pause"><svg viewBox="0 0 24 24" width="18" height="18"><path id="playIco" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+      <span class="clock" id="clock">0.0 s</span>
+      <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Replay timeline" aria-valuemin="0" aria-valuenow="0">
+        <canvas id="scrubCv"></canvas><div class="scrub-head" id="scrubHead"></div>
+      </div>
+      <div class="speed" role="radiogroup" aria-label="Simulation speed">
+        <button data-speed="0.25">¼×</button><button data-speed="1" class="on">1×</button><button data-speed="4">4×</button>
+      </div>
+      <button class="icon-btn" id="btnRestart" aria-label="Restart this run" title="Restart"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg></button>
+    </div>
+  </section>
+
+  <aside class="side" id="side" aria-label="Lab panels">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="learn" aria-selected="true">Learn</button>
+      <button role="tab" data-tab="map" aria-selected="false">Map</button>
+      <button role="tab" data-tab="traces" aria-selected="false">Traces</button>
+      <button role="tab" data-tab="fadec" aria-selected="false">FADEC</button>
+      <button role="tab" data-tab="faults" aria-selected="false">Faults</button>
+      <button role="tab" data-tab="script" aria-selected="false">Script</button>
+    </nav>
+
+    <div class="panel" data-panel="learn" role="tabpanel">
+      <div class="card lesson-card" id="lessonCard"></div>
+      <div class="lib-head"><h2>Lessons and challenges</h2>
+        <div class="chips" id="libChips"><button data-f="all" class="on">All</button><button data-f="airliner">Airliner</button><button data-f="fighter">Fighter</button><button data-f="challenge">Challenges</button></div>
+      </div>
+      <div class="lib" id="lib"></div>
+    </div>
+
+    <div class="panel" data-panel="map" role="tabpanel" hidden>
+      <div class="p-head"><h2>Compressor map</h2>
+        <div class="chips" id="mapChips"><button data-c="fan">Fan</button><button data-c="boost">Booster</button><button data-c="hpc" class="on">Core (HPC)</button></div>
+      </div>
+      <p class="p-note">Each curve is one speed. Pressure ratio climbs as flow is squeezed until the <b class="c-surge">surge line</b>: past it the blades stall and the flow breaks down. The <b class="c-op">dot</b> is the compressor right now; its tail is the last few seconds.</p>
+      <div class="chart-box"><canvas id="mapCv" class="chart" aria-label="Live compressor map"></canvas></div>
+      <div class="margins" id="margins"></div>
+    </div>
+
+    <div class="panel" data-panel="traces" role="tabpanel" hidden>
+      <div class="p-head"><h2>Traces</h2>
+        <div class="row-btns"><button class="btn sm" id="btnPin">Pin this run</button><button class="btn sm ghost" id="btnUnpin" hidden>Unpin</button><button class="btn sm ghost" id="btnCsv">Copy CSV</button></div>
+      </div>
+      <p class="p-note" id="traceNote">Every channel the engine and FADEC record, 20 times a second. Tap a chart to rewind to that moment. Pin a run, change something, run again: the pinned run stays as a dashed ghost.</p>
+      <div class="chips wrap" id="chChips"></div>
+      <div class="chart-box tall"><canvas id="trCv" class="chart" aria-label="Strip charts"></canvas></div>
+    </div>
+
+    <div class="panel" data-panel="fadec" role="tabpanel" hidden>
+      <div class="p-head"><h2>Your FADEC</h2><div class="row-btns"><span class="pill mod" id="fadecMod" hidden>Modified</span><button class="btn sm ghost" id="fadecReset">Reset to factory</button></div></div>
+      <p class="p-note">The engine's computer picks one fuel command 50 times a second. Every loop proposes a fuel ratio (fuel flow ÷ compressor pressure, <i>Wf/P3</i>); the lowest of the limiters wins, but never below the decel floor. The glowing loop is in charge now.</p>
+      <div class="loops" id="loops"></div>
+      <h3>Acceleration and deceleration schedules <span class="hint">drag the points</span></h3>
+      <div class="chart-box"><canvas id="schedCv" class="chart" aria-label="Fuel schedule editor"></canvas></div>
+      <div class="sched-btns"><button class="btn sm ghost" data-sched="accel" data-f="0.9">Accel −10%</button><button class="btn sm ghost" data-sched="accel" data-f="1.1">Accel +10%</button><button class="btn sm ghost" data-sched="decel" data-f="0.9">Decel −10%</button><button class="btn sm ghost" data-sched="decel" data-f="1.1">Decel +10%</button></div>
+      <h3>Gains, limits and idle</h3>
+      <div class="form" id="fadecForm"></div>
+      <h3>Protections</h3>
+      <div class="toggles" id="fadecToggles"></div>
+      <h3>Sensor voting</h3>
+      <div class="chips" id="selChips"></div>
+      <p class="p-note small">Every sensor has two channels, A and B. <b>Model</b> votes against an onboard model of the engine, so a single bad channel is caught. <b>A</b> trusts channel A blindly.</p>
+      <h3>Write your own fuel law <span class="hint">JavaScript, runs 50×/s</span></h3>
+      <textarea id="customSrc" class="code" spellcheck="false" rows="7" aria-label="Custom fuel law"></textarea>
+      <div class="row-btns"><button class="btn sm" id="customOn">Use my law</button><button class="btn sm ghost" id="customOff">Switch it off</button><span class="p-note small" id="customMsg"></span></div>
+    </div>
+
+    <div class="panel" data-panel="faults" role="tabpanel" hidden>
+      <div class="p-head"><h2>Break it</h2><button class="btn sm ghost" id="clearFaults">Clear all faults</button></div>
+      <p class="p-note">Throw anything at the engine while it runs. Each fault is written into your script, so you can replay it exactly.</p>
+      <div class="faults" id="faultGrid"></div>
+      <h3>Where are we flying?</h3>
+      <div class="form env-form" id="envForm"></div>
+      <h3>Lie to the FADEC: sensor faults</h3>
+      <div class="sensor-form">
+        <label>Sensor<select id="sfName"><option>N1</option><option>N2</option><option>EGT</option><option>P3</option><option>T2</option></select></label>
+        <label>Channel<select id="sfCh"><option>A</option><option>B</option><option>both</option></select></label>
+        <label>Failure<select id="sfMode"><option value="bias">Bias</option><option value="drift">Drift / s</option><option value="stuck">Stuck</option><option value="fail">Dead</option><option value="noise">Noisy</option><option value="intermittent">Intermittent</option><option value="ok">Healthy</option></select></label>
+        <label>Amount<input id="sfVal" type="number" value="-8" step="1"></label>
+        <button class="btn sm" id="sfApply">Apply</button>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="script" role="tabpanel" hidden>
+      <div class="p-head"><h2>Scenario script</h2><div class="row-btns"><button class="btn sm" id="scRun">Run script</button><button class="btn sm ghost" id="scMine">Use my actions</button></div></div>
+      <p class="p-note">Every lesson is a script you can edit. <code>expect</code> lines turn it into a test that passes or fails when the run ends.</p>
+      <textarea id="scSrc" class="code" spellcheck="false" rows="14" aria-label="Scenario script"></textarea>
+      <div class="sc-err" id="scErr"></div>
+      <div class="row-btns"><button class="btn sm ghost" id="scSave">Save in this browser</button><button class="btn sm ghost" id="scShare">Copy script</button><select id="scSaved" aria-label="Saved scripts"><option value="">Saved scripts…</option></select></div>
+      <div class="results" id="scRes"></div>
+      <details class="ref"><summary>Script language reference</summary>
+<pre>engine airliner | fighter
+init idle | running | off | windmill
+flight alt=7000 mach=0.65 disa=15
+at 2  tla 100 over 1      lever, ramped over 1 s
+at 2  alt 5000 over 30    also mach, disa, aoa, beta, water
+at 0  start | stop | airstart | ign on | bleed 10 | antiice on
+at 8  fault bird mass=2.5 core=0.3
+      fault bladeoff | shaftshear | fod | fuelinterrupt dur=2
+      fault fmvstuck | vsvmisrig deg=-12 | vbvstuck open
+      fault a8stuck | starterweak factor=0.6 | ice | iceshed
+      fault hotgas dt=150 | distortion level=0.3 | unstart
+      fault leak frac=0.05 | deterioration
+at 9  sensor N1 A bias -6   (drift, stuck, fail, noise, ok)
+at 0  set accel x1.3        scale a schedule
+at 0  set limits.EGT 900    any FADEC value
+at 0  clear | note Any text
+at 30 end
+expect reach Fn > 110 before 6
+expect never EGT > 950     never surge | never flameout
+expect at 20 N1 > 90       max / min / always / event idle before 40</pre></details>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="engine.js"></script>
+<script src="fadec.js"></script>
+<script src="sim.js"></script>
+<script src="scenarios.js"></script>
+<script src="view3d.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
