@@ -23,8 +23,28 @@
     return a;
   }
   function P(key, label, unit, min, max, step, def, help) { return { key: key, label: label, unit: unit, min: min, max: max, step: step, default: def, help: help || '' }; }
+  // exit temperature: follows the sandbox throttle off-design when the host offers ctx.burnerT
+  function T4of(p, ctx, io) { var t = ctx && typeof ctx.burnerT === 'function' ? ctx.burnerT(p.T4, null, io.gas[0]) : p.T4; return t > 0 ? t : p.T4; }
   var parts = [];
-  function add(o) { parts.push(o); return o; }
+  var DESC = {
+    propfan: 'Like rowing with a giant oar instead of a teaspoon: huge open blades push lots of air gently. Without a nacelle the blades can be far larger, so propulsive efficiency rises, until the helical tip Mach number nears 1 and shock losses bite.',
+    gearbox: 'Like bicycle gears, it lets the fan turn slowly while the turbine spins fast. A planetary gearbox at about 3:1 loses around half a percent of the power as heat in the oil.',
+    thirdStream: "Like a car's gearbox for air: a valve chooses whether outer air is pushed hard or gently. An extra low-pressure stream trades thrust for efficiency in flight and also gives a cool air source for heat loads.",
+    motor: 'Like the motor in an electric scooter, it turns electricity into shaft power. Modern aircraft motors convert about 95 to 98 percent; the rest is heat that must be carried away.',
+    generator: 'A motor run backwards: the shaft spins it and electricity comes out. About 95 to 98 percent efficient, it lets one turbine feed many fans through cables.',
+    powerElectronics: 'Like the charger brick for a laptop, it shapes electricity for the motor. Inverters and cables lose a few percent as heat and add weight that grows with power.',
+    battery: "Like a phone battery scaled up to a car or a truck. Today's cells store about 0.25 kWh per kg, roughly fifty times less than kerosene, which is why batteries help with boost rather than whole flights.",
+    h2burner: 'Burns hydrogen instead of kerosene: the same heat comes from about a third of the fuel mass, and the exhaust is water vapour instead of carbon dioxide. Cryogenic hydrogen is also a heat sink before it burns.',
+    intercooler: "Like a car turbo's intercooler: cooling air between compressors makes the second one's job easier. Less compressor work per kilogram, but extra fuel is needed to heat the cooler air back up.",
+    recuperator: 'Like a heat-recovery fan in a house, it passes exhaust heat back to the air going into the burner. Less fuel is needed for the same turbine temperature, at the cost of weight and pressure loss.',
+    pressureGainCombustor: 'Like a pressure cooker that bangs instead of simmers: detonation burns so fast that pressure rises instead of falling. The ideal gain follows the Humphrey cycle; real exit flow is unsteady and hard on turbines.',
+    ramBurner: 'Like blowing on a campfire at supersonic speed: the intake squeezes the air, so no compressor is needed. Combustion is subsonic, and above about 2200 K dissociation starts to hold back heat.',
+    scramjet: 'Like lighting a match in a hurricane: the air never slows below supersonic while fuel burns. It works from about Mach 5, where slowing the air fully would make it too hot to add more heat.',
+    precooler: 'Like breath on a frosty window: liquid hydrogen chills the incoming air before the compressor. Cooler air is far easier to compress, so the engine keeps working at very high Mach, if frost can be prevented.',
+    bliIntake: 'Like a swimmer drafting behind another: the engine swallows the slow air next to the fuselage. Re-energising that wake saves propulsive power, but the uneven inflow costs fan efficiency.',
+    ductedFanArray: 'Like replacing one big shower head with a row of garden sprinklers: many small electric fans push air more gently over a wider span. Higher propulsive efficiency and wing integration, minus electrical losses and duct drag.'
+  };
+  function add(o) { if (!o.desc) o.desc = DESC[o.id.replace('xlab.', '')] || ''; parts.push(o); return o; }
 
   add({ id: 'xlab.propfan', name: 'Open rotor / propfan', category: 'Propulsors', status: 'ground', ports: { gasIn: 0, gasOut: 0, shaft: 'in' },
     params: [P('D', 'Diameter', 'm', 1, 6, 0.1, 4.2), P('contra', 'Counter-rotating (1 = yes)', '', 0, 1, 1, 1), P('tipSpeed', 'Tip speed', 'm/s', 150, 280, 5, 225), P('gearEta', 'Gearbox efficiency', '', 0.97, 0.998, 0.001, 0.99)],
@@ -61,7 +81,7 @@
 
   add({ id: 'xlab.h2burner', name: 'Hydrogen combustor', category: 'Combustion', status: 'ground', ports: { gasIn: 1, gasOut: 1, heat: 'in' },
     params: [P('T4', 'Exit temperature', 'K', 900, 2200, 10, 1650), P('dP', 'Pressure loss', '', 0, 0.08, 0.005, 0.04), P('Tfuel', 'Fuel delivery temperature', 'K', 40, 600, 10, 250)],
-    solve: function (io, p) { io = norm(io); var s = gs(io.gas[0]), b = X.burn(s, { T4: p.T4, fuel: 'H2', dPqP: p.dP, Tfuel: p.Tfuel });
+    solve: function (io, p, ctx) { io = norm(io); var s = gs(io.gas[0]), b = X.burn(s, { T4: T4of(p, ctx, io), fuel: 'H2', dPqP: p.dP, Tfuel: p.Tfuel });
       return { out: b.out, fuel_kgps: b.Wf, fuelPower_W: b.fuelPower, heatSinkAvailable_W: b.Wf * X.h2HeatSink(p.Tfuel), notes: ['Water vapour made: ' + (b.Wf * X.FUELS.H2.dm.H2O).toFixed(3) + ' kg/s; no CO2'] }; } });
 
   add({ id: 'xlab.intercooler', name: 'Intercooler (two-stream heat exchanger)', category: 'Heat exchangers', status: 'ground', ports: { gasIn: 2, gasOut: 2 },
@@ -78,7 +98,7 @@
 
   add({ id: 'xlab.pressureGainCombustor', name: 'Detonation combustor (RDE / PDE)', category: 'Combustion', status: 'ground', ports: { gasIn: 1, gasOut: 1 },
     params: [P('T4', 'Exit temperature', 'K', 900, 2200, 10, 1650), P('ratio', 'Total-pressure ratio (0.96 = normal burner)', '', 0.85, 1.4, 0.005, 1.05), P('fuelIsH2', 'Hydrogen fuel (1 = yes)', '', 0, 1, 1, 0)],
-    solve: function (io, p) { io = norm(io); var s = gs(io.gas[0]), b = X.burn(s, { T4: p.T4, fuel: p.fuelIsH2 ? 'H2' : 'jetA', dPqP: 0 }), ideal = M.humphreyGain(s.Tt, p.T4, 1.33);
+    solve: function (io, p, ctx) { io = norm(io); var T4 = T4of(p, ctx, io), s = gs(io.gas[0]), b = X.burn(s, { T4: T4, fuel: p.fuelIsH2 ? 'H2' : 'jetA', dPqP: 0 }), ideal = M.humphreyGain(s.Tt, T4, 1.33);
       var o = X.clone(b.out, { Pt: s.Pt * Math.min(p.ratio, ideal) }); return { out: o, fuel_kgps: b.Wf, fuelPower_W: b.fuelPower, notes: ['Ideal constant-volume limit here: ' + ideal.toFixed(2) + (p.ratio > ideal ? ' (your ratio was capped at it)' : ''), 'Speculative: unsteady exit flow and turbine losses not modelled'] }; } });
 
   add({ id: 'xlab.ramBurner', name: 'Ramjet burner (subsonic)', category: 'High speed', status: 'flying', ports: { gasIn: 1, gasOut: 1 },
