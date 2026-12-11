@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cycle analysis &amp; engine performance: where the fuel goes</title>
+<meta name="claude:search" content="An interactive lesson on jet engine cycle analysis and performance: drag bypass ratio, pressure ratio and turbine temperature on a living 3D turbofan and watch station temperatures, thrust, fuel burn and an energy budget respond. Thirteen concepts from the thrust equation to adaptive cycles, plus a lab with a T-s diagram, compressor map, exploded view, mission planner and engine detective game. Night test-cell stage with a paper or graphite lesson sheet.">
+<meta name="description" content="Module C of the Jet Engine Academy. A living turbofan on a night test cell: drag bypass ratio, pressure ratio and turbine temperature and watch an energy budget show where every kilowatt of fuel goes. Thirteen lessons from the thrust equation to adaptive cycles, a T-s diagram, a trade-off carpet, a compressor map with surge, a mission playground and an engine detective game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/*@@CSS@@*/
+</style>
+<script>(function () { var B = "https://cdn.jsdelivr.net/npm/three@0.147.0/", R = ["examples/js/controls/OrbitControls.js", "examples/js/environments/RoomEnvironment.js", "examples/js/shaders/CopyShader.js", "examples/js/shaders/LuminosityHighPassShader.js", "examples/js/postprocessing/EffectComposer.js", "examples/js/postprocessing/RenderPass.js", "examples/js/postprocessing/ShaderPass.js", "examples/js/postprocessing/UnrealBloomPass.js"]; function add(p, ok) { var s = document.createElement("script"); s.src = B + p; s.async = false; if (ok) s.onload = ok; s.onerror = function () { window.__jetCdnFail = 1; }; document.head.appendChild(s); } add("build/three.min.js", function () { R.forEach(function (p) { add(p); }); }); })();</script>
+</head>
+<body>
+<div id="app" class="booting">
+  <div id="stage">
+    <svg id="sec" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    <canvas id="gl" aria-label="3D engine. Drag to orbit, scroll or pinch to zoom." tabindex="-1"></canvas>
+    <svg id="ovl" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    <div class="scrim scrim-top"></div><div class="scrim scrim-bot"></div>
+    <div id="chips" role="group" aria-label="Engine stations"></div>
+    <div id="chipTip" role="tooltip"></div>
+    <header id="top">
+      <a class="backl tree" href="../../knowledge-tree/index.html#module-C" aria-label="Back to the knowledge tree"><svg class="ico" viewBox="0 0 24 24" data-i="chevL"></svg><span>Knowledge tree</span></a>
+      <button class="pill" id="labBack" type="button"><svg class="ico" viewBox="0 0 24 24" data-i="chevL"></svg>Back to lesson</button>
+      <div class="ttl"><b>Cycle &amp; performance</b></div>
+      <div class="topro" id="topro" aria-hidden="true"></div>
+      <div class="top-r">
+        <button class="pill" id="progBtn" type="button" aria-label="Module home"><svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.69" stroke-dashoffset="59.69"/></svg><span class="cnt" id="progTxt">0 of 13</span></button>
+        <button class="pill" id="lvlBtn" type="button" aria-haspopup="true" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" data-i="layers"></svg><span class="lt" id="lvlTxt">Essentials</span></button>
+        <button class="ib" id="themeBtn" type="button" aria-label="Theme"><svg class="ico" viewBox="0 0 24 24" data-i="sun"></svg></button>
+      </div>
+    </header>
+    <div id="ros" aria-live="off"></div>
+    <div id="tools">
+      <button class="ib" id="labBtn" type="button" aria-label="Open the lab" data-tip="Open the lab"><svg class="ico" viewBox="0 0 24 24" data-i="flask"></svg></button>
+      <button class="ib" id="heatBtn" type="button" aria-pressed="true" aria-label="Heat view" data-tip="Heat view"><svg class="ico" viewBox="0 0 24 24" data-i="heat"></svg></button>
+      <button class="ib tool-x" id="forceBtn" type="button" aria-pressed="false" aria-label="Forces" data-tip="Forces"><svg class="ico" viewBox="0 0 24 24" data-i="arrows"></svg></button>
+      <button class="ib tool-x" id="motionBtn" type="button" aria-pressed="false" aria-label="Motion" data-tip="Motion"><svg class="ico" viewBox="0 0 24 24" data-i="play"></svg></button>
+      <button class="ib tool-x" id="viewBtn" type="button" aria-label="Reset view" data-tip="Reset view"><svg class="ico" viewBox="0 0 24 24" data-i="reset"></svg></button>
+      <button class="ib tool-x" id="btnExplode" type="button" aria-pressed="false" aria-label="Exploded view" data-tip="Exploded view"><svg class="ico" viewBox="0 0 24 24" data-i="explode"></svg></button>
+    </div>
+    <div id="msg" role="status"></div>
+    <div id="budget" class="bud chrome-b" role="img"></div>
+    <div id="desk" class="dk"></div>
+    <div id="chipStrip" role="status"></div>
+    <div id="flatNote">Showing the flat view (3D is not available here)</div>
+    <div id="heroT"><div class="ln" id="hl1"></div><div class="ln" id="hl2"></div></div>
+    <div id="heroDock"></div>
+    <section id="labPanel" aria-label="Lab instruments"><div class="ltabs" role="tablist" id="ltabs"></div><div class="lbody" id="lbody" role="tabpanel"></div></section>
+  </div>
+  <aside id="sheet" aria-label="Lessons">
+    <div class="shh"><div class="crumb" id="crumb"></div>
+      <button class="sib round" type="button" id="shHome" aria-label="Module home"><svg class="ico" viewBox="0 0 24 24" data-i="home"></svg></button></div>
+    <nav class="slinks" id="slinks" aria-label="Sections"></nav>
+    <div class="shb" id="shb"></div>
+    <div id="cfootSlot"></div>
+    <div class="nudge" id="nudge" role="status"><div class="nb"><p class="nh"><b id="nudgeH"></b> <button type="button" class="nu" id="nudgeU" hidden>Undo</button></p><p id="nudgeT"></p></div><button class="btn-p" type="button" id="nudgeGo">Next<svg class="ico" viewBox="0 0 24 24" data-i="chev"></svg></button></div>
+    <div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="toastU">Undo</button></div>
+    <div class="steplist" id="steplist"></div>
+  </aside>
+  <div class="pop" id="lvlPop" role="menu" aria-label="Show levels"></div>
+  <div id="gtip" role="tooltip"></div>
+  <div id="keys" role="dialog" aria-label="Keyboard shortcuts"></div>
+  <div id="selftest" role="dialog" aria-label="Model self test"></div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>

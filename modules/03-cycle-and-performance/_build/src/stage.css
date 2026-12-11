@@ -1,0 +1,23 @@
+/* ================= stage.css: 3D stage overlays owned by stage.js / gl3d.js ================= */
+/* station readouts can sit left of their chip when the right side is taken */
+.chip3.lf.up .rd,.chip3.lf.dn .rd{left:auto;right:34px}
+/* exploded view: module names on two rows with leader lines to each module */
+#xlabs{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s}
+#xlabs.on{opacity:1}
+#xlabs svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#xlabs svg path{stroke:#f4f1ea8c;stroke-width:1.25;fill:none}
+#xlabs svg circle{fill:#f4f1ea;stroke:#0c0f14;stroke-width:1.5}
+#xlabs .xl{position:absolute;left:0;top:0;height:30px;padding:0 11px;display:flex;align-items:center;border-radius:15px;background:#0c0f14d0;box-shadow:0 0 0 1px #f4f1ea2e,0 6px 18px #0006;color:#f4f1ea;font:600 14px/16px "Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;white-space:nowrap;will-change:transform,opacity}
+.phone #xlabs .xl{height:26px;padding:0 9px;font-size:13px}
+#app.hero #xlabs{display:none}
+/* pane band (600 to 1099 px): the control desk takes one compact row, like the phone desk,
+   so the engine gets the height (critique-2 P1-4) */
+.pane #desk .chooser,.short #desk .chooser{padding-right:96px}
+.pane #desk .chooser~.sliders .sld label,.short #desk .chooser~.sliders .sld label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pane #desk .chooser~.sliders .sld .vw,.short #desk .chooser~.sliders .sld .vw{position:absolute;right:0;top:10px}
+.pane #desk .chooser~.sliders .sld .val,.short #desk .chooser~.sliders .sld .val{min-width:0}
+.pane #desk .chooser~.sliders .sld,.short #desk .chooser~.sliders .sld{display:block}
+.short #desk .chooser button{height:34px;padding:0 10px}
+.short #desk .chooser{padding-right:78px}
+.short .bud .bl{height:10px}
+.short .bud .sg{border-radius:4px}
