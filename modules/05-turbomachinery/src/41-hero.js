@@ -1,5 +1,5 @@
 /* ================= hero state, scenes, flight deck ================= */
-const HERO={mode:'compressor',n:1,vx:165,frame:'ground',view:OPTS.nogl?'flat':'3d',motion:true,span:1,fanVx:170,U2:500,bs:30,tU:500,tpsi:1.73,fx:{},dim:false,surgePhi:null,stallJ:0,tipGap:0,nd:3,lab8:{twist:100,sweep:null,lean:0,bow:false},clr:1};
+const HERO={mode:'compressor',n:1,vx:165,frame:'ground',view:OPTS.nogl?'flat':'3d',motion:true,span:1,fanVx:170,U2:500,bs:30,tU:450,tpsi:1.4,fx:{},dim:false,surgePhi:null,stallJ:0,tipGap:0,nd:3,lab8:{twist:100,sweep:null,lean:0,bow:false},clr:1};
 let HS=PHY.offDesign(1,165);const HLIS=[];
 function heroCalc(){const P=PHY;HS=P.offDesign(HERO.n,HERO.vx);
   if(HERO.mode==='fan'){const f=[.3,.65,1][HERO.span],Ut=420*HERO.n,U=Ut*f,Vx=HERO.fanVx,T1=288.15-Vx*Vx/2010,a=Math.sqrt(1.4*287*T1),dh=1005*288.15*(Math.pow(1.5,.2857)-1)/.9*HERO.n*HERO.n,Vt2=dh/U,FPR=Math.pow(1+.9*dh/(1005*288.15),3.5);
@@ -13,24 +13,24 @@ function setHero(o){Object.assign(HERO,o);heroCalc();DECK.update();if(window.STA
   $('#frameSeg').style.display=HERO.mode==='compressor'||HERO.mode==='turbine'?'':'none';
   $$('[data-frame]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.frame===HERO.frame));updateMPill();}
 const SCENES={
- welcome:{mode:'compressor',az:24,el:16,t:[-.2,0,1.2],bw:[8.8,7.6],bp:[8.4,6.9],fx:{tri:1}},
+ welcome:{fit:1,mode:'compressor',az:14,el:16,t:[-.2,0,1.2],bw:[8.8,7.6],bp:[8.4,6.9],fx:{tri:1}},
  m1:{ins:"The rotor bends the air's path, so it leaves with more swirl. Work = U × change in swirl.",mode:'compressor',az:10,el:8,t:[-.3,0,3],bw:[3.6,2.4],bp:[3,2.4],fx:{tri:1,ring:1,hl:1}},
  m2:{ins:'Straight down the row: the blade-to-blade view that φ, ψ and R describe.',mode:'compressor',az:0,el:0,t:[0,0,3],bw:[4.2,2.6],bp:[3.2,2.6],fx:{tri:1,igv:1,hl:1}},
  m3:{ins:'Riding the rotor, the orange wedge is one passage. It widens, so air slows and pressure climbs.',frame:'rotor',mode:'compressor',az:22,el:12,t:[0,.2,2.6],bw:[5.6,3.8],bp:[4.4,3.4],fx:{tri:1,wedge:1}},
- m3fan:{ins:'At the tip the fan blade meets the air faster than sound. A shock does part of the squeeze.',mode:'fan',az:40,el:8,t:[0,0,0],bw:[8.4,7.8],bp:[7.8,7.8],fx:{mach:1}},
- fan:{mode:'fan',az:40,el:8,t:[0,0,0],bw:[8.4,7.8],bp:[7.8,7.8],fx:{mach:1}},
- m4:{ins:'Drag Air flow down to climb the speed line. Near the top the blades give up: stall.',mode:'compressor',az:24,el:16,t:[0,.1,1.2],bw:[8.2,6.9],bp:[7.6,6.4],fx:{tri:1}},
- m5:{ins:'The impeller flings air outwards. Like a salad spinner, the spin does half the squeezing.',mode:'centrifugal',az:62,el:28,t:[.5,.2,.3],bw:[8.4,6.8],bp:[8.6,7],fx:{tri:1}},
+ m3fan:{fit:1,ins:'At the tip the fan blade meets the air faster than sound. A shock does part of the squeeze.',mode:'fan',az:40,el:8,t:[0,0,0],bw:[8.4,7.8],bp:[7.8,7.8],fx:{mach:1}},
+ fan:{fit:1,mode:'fan',az:40,el:8,t:[0,0,0],bw:[8.4,7.8],bp:[7.8,7.8],fx:{mach:1}},
+ m4:{fit:1,ins:'Drag Air flow down to climb the speed line. Near the top the blades give up: stall.',mode:'compressor',az:24,el:16,t:[0,.1,1.2],bw:[8.2,6.9],bp:[7.6,6.4],fx:{tri:1}},
+ m5:{fit:1,ins:'The impeller flings air outwards. Like a salad spinner, the spin does half the squeezing.',mode:'centrifugal',az:62,el:28,t:[.5,.2,.3],bw:[8.4,6.8],bp:[8.6,7],fx:{tri:1}},
  m6:{ins:'Still vanes fling hot gas sideways; the spinning rotor turns it back and keeps the energy.',mode:'turbine',az:12,el:6,t:[-.1,0,3],bw:[3,2],bp:[2.8,2],fx:{tri:1,throat:1}},
  m7:{ins:'Air leaks through the small gap above the blade tip, from the high-pressure side to the low.',mode:'compressor',az:6,el:2,t:[-.2,3.45,.2],bw:[2.4,1.3],bp:[2.2,1.3],fx:{tip:1}},
  m8:{ins:'Each blade is a stack of wing sections. The orange stacking line shows how they line up.',mode:'fan',az:55,el:6,t:[0,0,2.4],bw:[4.4,3.8],bp:[3.8,3.8],fx:{lab8:1}},
  m9:{ins:'Seven stages. Each squeezes a little, so the air needs less room and the blades get shorter.',mode:'train',az:10,el:8,t:[0,2.55,.4],bw:[14.4,4.2],bp:[13.6,5],fx:{}},
  m10:{ins:'The blue plane between rotor and stator is where steady CFD averages the flow.',mode:'compressor',az:28,el:10,t:[.2,0,2.4],bw:[5.4,3.4],bp:[4.6,3.4],fx:{mix:1,igv:1}},
- m11:{ins:'Eight probes ring the casing ahead of the rotor, listening for the first wobble of stall.',mode:'compressor',az:58,el:20,t:[-.7,0,0],bw:[8,8],bp:[7.8,7.8],fx:{probes:1}},
- m12:{ins:'Each blade shakes a little after its neighbour: a wave running round the ring (exaggerated).',mode:'fan',az:62,el:6,t:[0,0,0],bw:[8,8],bp:[7.8,7.8],fx:{vib:1}},
+ m11:{fit:1,ins:'Eight probes ring the casing ahead of the rotor, listening for the first wobble of stall.',mode:'compressor',az:58,el:20,t:[-.7,0,0],bw:[8,8],bp:[7.8,7.8],fx:{probes:1}},
+ m12:{fit:1,ins:'Each blade shakes a little after its neighbour: a wave running round the ring (exaggerated).',mode:'fan',az:62,el:6,t:[0,0,0],bw:[8,8],bp:[7.8,7.8],fx:{vib:1}},
  m13:{ins:'The fixed vanes shed wakes. The rotor slices through them thousands of times a second.',mode:'compressor',az:0,el:0,t:[-.4,0,3],bw:[4.6,2.6],bp:[3.4,2.6],fx:{wakes:1,igv:1}},
- turbineHome:{mode:'turbine',az:30,el:14,t:[0,0,1.3],bw:[7.6,6.2],bp:[6.4,5.4],fx:{tri:1}},
- lab:{mode:'compressor',az:24,el:16,t:[0,.1,1.2],tf:[-.35,-.1,-.1],bw:[8.2,6.9],bp:[7.6,6.4],fx:{},dim:1}};
+ turbineHome:{fit:1,mode:'turbine',az:16,el:14,t:[0,0,1.3],bw:[7.6,6.2],bp:[6.4,5.4],fx:{tri:1}},
+ lab:{fit:1,mode:'compressor',az:24,el:16,t:[0,.1,1.2],tf:[-.35,-.1,-.1],bw:[8.2,6.9],bp:[7.6,6.4],fx:{},dim:1}};
 const MODE_SCENE={compressor:'welcome',fan:'fan',centrifugal:'m5',turbine:'m6'};const modeScene=m=>m==='turbine'&&STATE.route==='home'?'turbineHome':MODE_SCENE[m];
 let CUR_SCENE=null,INS_SIG='',FRAME_FORCED=0;const insSig=()=>[HERO.n,HERO.vx,HERO.fanVx,HERO.U2,HERO.bs,HERO.tU,HERO.tpsi,HERO.span].join();
 function setScene(name,user){const s=SCENES[name]||SCENES.welcome;if(CUR_SCENE===name&&!user)return;CUR_SCENE=name;
@@ -70,7 +70,7 @@ const DECK=(()=>{let sl=[],tab='f';const P=PHY;
     else if(m==='centrifugal'){const c=HS.cen;U=HERO.U2;V=[['V₂',c.Vr2,c.Vt2,'#3f9cff'],['W₂',c.Vr2,c.Vt2-U,'#ff4f00']];dsw=null;lab=`exit: V_θ2 = ${fmt(c.Vt2)} m/s, slip σ ${c.sig.toFixed(3)}`}
     else {const t=HS.tur;U=t.U;V=[['V₂',t.Vx,t.k.vin*U,'#3f9cff'],['W₂',t.Vx,t.k.win*U,'#ff4f00'],['V₃',t.Vx,t.k.vout*U,'#3f9cff',1],['W₃',t.Vx,t.k.wout*U,'#ff4f00',1]];dsw=[t.k.vout*U,t.k.vin*U,t.Vx];lab=`work = ${fmt(U)} × ${fmt((t.k.vin-t.k.vout)*U)} = ${(t.w/1000).toFixed(0)} kJ/kg`}
     const mini=svg.dataset.mini==='1',r=svg.getBoundingClientRect(),W=r.width||(mini?76:210),H=r.height||(mini?58:150);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
-    const padX=mini?8:34,padT=mini?6:10,padB=mini?8:(big?70:46);let xs=[0],ys=[0];V.forEach(v=>{xs.push(v[2]);ys.push(v[1])});const mnx=Math.min(...xs),mxx=Math.max(...xs),mxy=Math.max(...ys);
+    const padX=mini?8:m==='turbine'?16:34,padT=mini?6:10,padB=mini?8:(big?70:46);let xs=[0],ys=[0];V.forEach(v=>{xs.push(v[2]);ys.push(v[1])});const mnx=Math.min(...xs),mxx=Math.max(...xs),mxy=Math.max(...ys);
     const s=Math.min((W-2*padX)/(mxx-mnx||1),(H-padT-padB)/(mxy||1)),ox=padX+((W-2*padX)-(mxx-mnx)*s)/2-mnx*s,oy=padT;
     const P_=(a,t)=>[ox+t*s,oy+a*s],L=[];
     if(dsw){const a=P_(dsw[2],dsw[0]),b=P_(dsw[2],dsw[1]);sv('line',{x1:a[0],y1:a[1]+(mini?4:7),x2:b[0],y2:b[1]+(mini?4:7),stroke:'#ffb14a','stroke-width':mini?4:6,'stroke-linecap':'round',opacity:.95},svg);
@@ -95,7 +95,7 @@ const DECK=(()=>{let sl=[],tab='f';const P=PHY;
       const inc=HS.inc;cmi=Math.abs(inc)<.5?'air meets the blade head-on':`air meets the blade ${fmt(Math.abs(inc))}° ${inc>0?'steeper':'flatter'} than designed`;}
     else if(m==='fan'){const f=HS.fan;pr=f.FPR;hi=1.8;num=pr.toFixed(2)+'×';sub=`fan pressure ratio · ${f.M>=1?'supersonic':'subsonic'} here`;cmx=f.M/1.6;chip=f.M>1.4?['shock heavy','bad']:f.M>=1?['supersonic','warn']:['subsonic','ok'];cmi=`relative Mach ${f.M.toFixed(2)}`}
     else if(m==='centrifugal'){const c=HS.cen;pr=c.PR;hi=8;num=pr.toFixed(2)+'×';sub=`about ${fmt(c.dT0)} °C warmer · one wheel`;cmx=c.M2/1.6;chip=c.M2>1.05?['exit supersonic','bad']:c.M2>.95?['near sonic','warn']:['comfortable','ok'];cmi=`exit Mach ${c.M2.toFixed(2)}`}
-    else{const t=HS.tur;pr=t.w/1000;lo=0;hi=800;num=fmt(pr)+' kJ/kg';sub=`power out per kg · efficiency ${(t.eta*100).toFixed(1)}%`;cmx=(1-t.eta)/.2;chip=t.eta>.9?['efficient','ok']:t.eta>.87?['working hard','warn']:['lossy','bad'];cmi=`rotor turns gas ${fmt(t.eR)}°`}
+    else{const t=HS.tur;pr=t.w/1000;lo=0;hi=800;num=fmt(pr)+' kJ/kg';sub=`power out per kg · efficiency ${(t.eta*100).toFixed(1)}%`;cmx=t.eta>=.9?.5*(.93-t.eta)/.03:t.eta>=.87?.5+.15*(.9-t.eta)/.03:.65+.35*Math.min(1,(.87-t.eta)/.04);chip=t.eta>.9?['efficient','ok']:t.eta>.87?['working hard','warn']:['lossy','bad'];cmi=`rotor turns gas ${fmt(t.eR)}°`}
     let peak=null,gp='';if(m==='compressor'&&HS.stalled){peak=arc[1];gp=`peak ${peak.toFixed(2)} · ${fmt((pr/peak-1)*100)}%`}
     gaugeDraw(pr,lo,hi,arc,peak);const gk=$('#gpk');gk.textContent=gp;gk.classList.toggle('on',!!gp);$('#gnum').textContent=num;$('#gnum').classList.toggle('long',num.length>6);$('#pgnum').textContent=num;$('#pgnum').classList.toggle('long',num.length>6);$('.gwrap').classList.toggle('fan',m==='fan');$('#gsub').textContent=sub;$('#gauge').setAttribute('aria-label',`Gauge: ${num}. ${sub}`);
     $('#cmk').style.left=clamp(cmx*100,0,100)+'%';$('#cmw').textContent=chip[0];$('#cmi').textContent=cmi;const pc=$('#pchip');pc.textContent=LAYOUT==='phone'?(m==='fan'?'M '+HS.fan.M.toFixed(2):{'working hard':'hard','near stall':'near stall'}[chip[0]]||chip[0]):chip[0];pc.title=chip[0];pc.className='cchip '+chip[1];
@@ -115,7 +115,7 @@ const DECK=(()=>{let sl=[],tab='f';const P=PHY;
     const sc=SCENES[CUR_SCENE];if(sc&&sc.ins&&window.STAGE&&STAGE.g3&&STAGE.g3.on&&STATE.route!=='home'&&(HERO.mode!=='compressor'||!HS.stalled)&&insSig()===INS_SIG)t=sc.ins;
     const coach=STATE.route==='home'&&!touched&&HERO.mode==='compressor';if(coach)t='Drag the Air flow slider down. Watch the gauge.';
     if(t!==lastIns){lastIns=t;const el=$('#insight');el.textContent=t;el.classList.toggle('coach',coach)}}
-  function reset(){const s=SCENES[CUR_SCENE]||{};setHero({n:1,vx:165,fanVx:170,U2:500,bs:30,tU:500,tpsi:1.73,frame:'ground'});built=null;build();STAGE.fly(s,true)}
+  function reset(){const s=SCENES[CUR_SCENE]||{};setHero({n:1,vx:165,fanVx:170,U2:500,bs:30,tU:450,tpsi:1.4,frame:'ground'});built=null;build();STAGE.fly(s,true)}
   function layout(){built=null;build();update()}
   return {update,layout,tabSel,hud,reset,get sliders(){return sl},build:()=>{built=null;build()}};})();
 /* ---------- coach mark, ghost drag, reveal ---------- */

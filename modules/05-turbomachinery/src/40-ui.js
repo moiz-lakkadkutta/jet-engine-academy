@@ -26,13 +26,16 @@ let LAYOUT='wide';
 function layout(){const app=$('#app'),w=app.clientWidth;const L=w>=1100?'wide':w>=720?'pane':'phone';
   if(L!==LAYOUT){app.classList.remove(LAYOUT);LAYOUT=L;}app.classList.add(L);app.classList.toggle('rm',RM());
   const sw=STATE.focus&&L==='wide'?Math.min(880,innerWidth*.7):Math.max(480,Math.min(560,innerWidth*.44));app.style.setProperty('--sheetW',sw+'px');
-  app.classList.toggle('focus',!!STATE.focus);applySnap();try{DECK.layout()}catch(e){}deckH();if(window.STAGE)STAGE.resize();}
+  app.classList.toggle('focus',!!STATE.focus);
+  {/* short wide window: the mode switch becomes the pill in the top bar */const sh=L==='wide'&&app.clientHeight<760,mp=$('#mpill');app.classList.toggle('short',sh);
+   if(sh&&mp.parentElement.id!=='top')$('#top').insertBefore(mp,$('#top .top-r'));else if(!sh&&mp.parentElement.id==='top')$('#stage').append(mp);}
+  applySnap();try{DECK.layout()}catch(e){}deckH();if(window.STAGE)STAGE.resize();}
 function deckH(){const d=$('#deck'),app=$('#app');if(!d)return;const r=d.getBoundingClientRect(),a=app.getBoundingClientRect();app.style.setProperty('--deckH',(a.bottom-r.top+10)+'px');
   const sr=safeRect();app.style.setProperty('--rcx',(LAYOUT==='wide'?sr.x+sr.w-44:a.width-56)+'px');app.style.setProperty('--rcy',(sr.y+sr.h-48)+'px')}
 /* the hero's safe rectangle: the part of the stage that nothing covers (top bar, headline, mode switch, deck, sheet) */
 function safeRect(){const A=$('#app'),app=A.getBoundingClientRect(),s=$('#sheet').getBoundingClientRect(),d=$('#deck').getBoundingClientRect(),home=A.classList.contains('home'),eng=A.classList.contains('engaged');
   const headB=0,c=$('#stctl').getBoundingClientRect();
-  if(LAYOUT==='wide'){let top=headB||72;const foc=A.classList.contains('focus');/* Focus width hides the deck and mode switch: the whole strip left of the sheet is free */if(!home&&c.height&&!foc)top=c.bottom+10;let bot=foc?app.bottom-24:d.top-12;if(home&&c.height)bot=Math.min(bot,c.top-10);return {x:24,y:top,w:Math.max(100,s.left-48),h:Math.max(100,bot-top)}}
+  if(LAYOUT==='wide'){let top=headB||72;const foc=A.classList.contains('focus');/* Focus width hides the deck and mode switch: the whole strip left of the sheet is free */if(!home&&c.height&&!foc)top=c.bottom+10;{const n=$('#glnote'),nr=n&&n.style.display&&n.style.display!=='none'?n.getBoundingClientRect():null;if(nr&&nr.height)top=Math.max(top,nr.bottom+8)}let bot=foc?app.bottom-24:d.top-12;if(home&&c.height)bot=Math.min(bot,c.top-10);return {x:24,y:top,w:Math.max(100,s.left-48),h:Math.max(100,bot-top)}}
   const mp=$('#mpill').getBoundingClientRect(),top=Math.max(LAYOUT==='pane'&&mp.height?mp.bottom+6:56,headB),deckOn=d.height&&getComputedStyle($('#deck')).opacity!=='0',bot=(deckOn?Math.min(s.top,d.top):s.top)-8;
   return {x:8,y:top,w:app.width-16,h:Math.max(80,bot-top)};}
 /* ---------- sheet snapping (pane/phone) ---------- */

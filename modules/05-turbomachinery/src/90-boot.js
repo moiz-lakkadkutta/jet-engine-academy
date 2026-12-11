@@ -82,6 +82,10 @@ function domTests(R){const ck=(name,ok,got,want)=>R.push({name,ok:!!ok,got,want:
   {const ov=$$('#lbl *'),bad=[];const oc=new Set();for(const e of ov)for(const c of e.classList){oc.add(c);if(!c.startsWith('s3-'))bad.push('overlay .'+c)}
     for(const e of $$('body *')){if(e.closest('#lbl'))continue;for(const c of e.classList)if(c.startsWith('s3-')||oc.has(c))bad.push((e.id||e.tagName)+' .'+c)}
     ck('60 3D overlay classes unique (s3-* only inside #lbl)',!bad.length,bad.slice(0,4).join(' | ')||ov.length+' overlay nodes',0)}
+  // 61 whole-machine scenes: the machine's projected box lies inside the free stage rectangle with a margin, at this viewport (never under the top bar, mode switch, deck or sheet)
+  {const b=G3&&G3.on&&G3.modelBox?G3.modelBox():null;if(!b)skip('61 3D machine framed inside the free stage (close-up scene, user orbit or no 3D)');
+   else{const sr=safeRect(),m=6,ok=b.x0>=sr.x+m&&b.x1<=sr.x+sr.w-m&&b.y0>=sr.y+m&&b.y1<=sr.y+sr.h-m,r=v=>Math.round(v);
+    ck('61 3D machine framed inside the free stage rectangle (6 px margin)',ok,`box ${r(b.x0)},${r(b.y0)}-${r(b.x1)},${r(b.y1)} in ${r(sr.x)},${r(sr.y)}-${r(sr.x+sr.w)},${r(sr.y+sr.h)}`,0)}}
   // 54 3D
   if(!G3||!G3.on){skip('54 3D blade counts, triangles, draw calls')}
   else{const cm=G3.camera;try{const info=G3.renderer.info.render;const comp=G3._comp&&G3._comp();const n=comp?[comp.rotorMesh.count,comp.stMesh.count,comp.igvMesh.count]:[0,0,0];

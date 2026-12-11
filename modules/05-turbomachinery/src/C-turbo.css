@@ -39,3 +39,19 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
 .an-go{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:32px;font:600 15px/20px var(--f-ui);color:var(--s-accent-text);margin-top:auto}
 .an-also{font:500 14px/18px var(--f-ui);color:var(--s-ink-3)}
 .phone .an-hook{font-size:21px;line-height:27px}
+/* ---- wide but short window (a laptop browser panel, ~600-760 px tall): the mode switch folds into one pill in the top bar and the deck tightens,
+   so the free stage keeps most of its height and the machine is framed whole ---- */
+.short .wordmark .wl{display:none}
+.short #stctl{display:none}
+.short #mpill{display:inline-flex;position:static;margin-left:4px;flex:none}
+.short #glnote{top:64px}
+.wide.short #deck{padding:8px 14px 8px;row-gap:4px;column-gap:14px;grid-template-columns:150px 128px minmax(0,1fr) auto;grid-template-areas:"ins ins ins btn" "hud gau sl sl" "cm cm cm cm"}
+.short #insight{font-size:15px;line-height:20px;min-height:40px}
+.short #hud{height:100px}
+.short #gauge{width:124px;height:69px}
+.short .gnum{font-size:22px;line-height:24px}.short .gnum.long{font-size:19px}
+.short .gsub{display:none}
+.short .dsl{gap:0}
+.short .dsl .sl{margin:0}
+.short .cm{grid-template-columns:auto minmax(80px,1fr) auto minmax(0,max-content);row-gap:0}
+.short #cmi{grid-column:auto}

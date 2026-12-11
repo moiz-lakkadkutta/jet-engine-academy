@@ -13,7 +13,7 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
   const C3={cold:new T.Color('#3f9cff'),cold2:new T.Color('#9fd0ff'),pale:new T.Color('#ffe2b8'),bad:new T.Color('#ff5a4f'),warm:new T.Color('#ffb14a'),hot:new T.Color('#ff5a1f'),acc:new T.Color('#ff4f00'),wake:new T.Color('#c8d8ff')};
   const std=(c,m,r,e,x)=>new T.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r,envMapIntensity:e},x||{}));
   /* materials: brushed titanium rotor (the subject, brightest), darker steel stators, gunmetal hub, matte dark casing with painted accent cut faces */
-  const MAT={hub:std('#262a31',.6,.42,.45),hubRim:std('#6b717b',.9,.28,.8),spin:std('#30353c',.7,.48,.55),rim:std('#3a4048',.8,.36,.6),
+  const MAT={hub:std('#4c535d',.8,.4,.7),hubRim:std('#9aa1ab',.9,.28,.85),spin:std('#646b75',.8,.36,.75),rim:std('#3a4048',.8,.36,.6),
     metal:std('#5a5f67',.75,.4,.6,{side:T.DoubleSide}),
     blade:std('#ffffff',.82,.3,.75,{vertexColors:true,side:T.DoubleSide}),vane:std('#ffffff',.78,.38,.6,{vertexColors:true,side:T.DoubleSide}),
     metal2:std('#d4d7dc',.88,.28,.8,{side:T.DoubleSide}),
@@ -159,7 +159,7 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
   /* ---- turbine ---- */
   function buildTur(){const G=new T.Group(),rot=new T.Group();G.add(rot);G.userData.rot=rot;
     G.add(new T.Mesh(revolve([[-1.82,.5],[-1.82,2.48],[-1.76,2.58],[-1.68,2.6],[-.2,2.6]],0,2*Math.PI,96),MAT.hub));rot.add(new T.Mesh(revolve([[-.18,2.5],[-.18,2.61],[.7,2.61],[.7,2.5]],0,2*Math.PI,96),MAT.hubRim));G.add(new T.Mesh(revolve([[.72,2.6],[1.68,2.6],[1.76,2.58],[1.82,2.48],[1.82,.5]],0,2*Math.PI,96),MAT.hub));
-    G.add(shell(0,0,0,0,{prof:[[-1.8,3.4],[1.8,3.4]],profo:[[-1.8,3.7],[-1.68,3.7],[-1.68,3.52],[1.68,3.52],[1.68,3.7],[1.8,3.7]]}));const k=PHY.stageKin('turbine',.6,1.73,.5),tv=k.vin/.6,to=k.vout/.6;
+    G.add(shell(0,0,0,0,{prof:[[-1.8,3.4],[1.8,3.4]],profo:[[-1.8,3.7],[-1.68,3.7],[-1.68,3.52],[1.68,3.52],[1.68,3.7],[1.8,3.7]]}));const k=PHY.stageKin('turbine',.6,1.4,.5),tv=k.vin/.6,to=k.vout/.6;
     const ngv=loft([2.6,3.0,3.4].map(r=>({r,chi1:0,chi2:Math.atan(tv*3/r)/RAD,cx:.48,t:.2})),{x:-.55});G.add(inst(ngv,std('#ffffff',.85,.38,.7,{vertexColors:true,side:T.DoubleSide,emissive:new T.Color('#ff4a10'),emissiveIntensity:.45}),36,0,null,'#a08372'));
     const rb=loft([2.6,3.0,3.385].map(r=>{const u=r/3/.6;return {r,chi1:Math.atan(tv*3/r-u)/RAD,chi2:Math.atan(to*3/r-u)/RAD,cx:.355,t:.22-.08*(r-2.6)/.8}}),{x:.25});rot.add(inst(rb,std('#ffffff',.95,.3,.9,{vertexColors:true,side:T.DoubleSide,emissive:new T.Color('#ff9a3a'),emissiveIntensity:.22}),62,0,null,'#d8c2ae'));
     // throat marks on the near side
@@ -200,7 +200,7 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
   tg('mean radius','m1',new V3(-.95,-1.2,3.2));tg('one blade passage','m3',new V3(-.75,-.95,3.4),{c:'acc'});
   tg('casing','m7',new V3(-.9,3.96,.02));tg('tip gap: air leaks over','m7',()=>new V3(.62,3.5,.02),{c:'bad',s:'tip gap'});tg('blade','m7',new V3(-.62,3.05,.05));
   tg('Impeller · spins','m5',new V3(.4,2.3,1.9));tg('Diffuser vanes · still','m5',new V3(1.5,-3.9,1.6),{s:'Diffuser · still'});
-  tg('Nozzle vanes · still','m6 turbineHome',new V3(-.55,-1.05,3.55),{s:'Vanes · still'});tg('Rotor · spins','m6 turbineHome',new V3(.3,1.05,3.55));
+  tg('Nozzle vanes · still','m6 turbineHome',new V3(-1.05,-1.75,3.1),{s:'Vanes · still'});tg('Rotor · spins','m6 turbineHome',new V3(.3,2.25,2.75));
   tg('blade tips · faster than sound','fan m3fan',new V3(-.3,3.35,.8),{c:'acc',s:'tips · supersonic'});tg('spinner','fan m3fan',new V3(-1.9,0,0));tg('outlet guide vanes · still','fan',new V3(1.5,-2.9,2),{s:'guide vanes · still'});
   tg('stacking line','m8',new V3(.1,3.9,.4),{c:'acc'});tg('mixing plane','m10',new V3(.3,3.9,.5),{c:'v'});tg('pressure probes','m11',new V3(-.95,4.3,0),{c:'acc'});
   tg('exaggerated','m12',new V3(0,3.95,0));tg('vane wakes','m13',new V3(-1.15,-1.15,3.3),{c:'v'});
@@ -226,7 +226,23 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
   /* ---------- camera ---------- */
   let pose=null,fly=null,lastIn=-1e9,offPose=false,need=true;const controls=new T.OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.08;controls.enablePan=false;controls.minPolarAngle=10*RAD;controls.maxPolarAngle=170*RAD;controls.rotateSpeed=.7;
   let dragging=false;controls.addEventListener('start',()=>{fly=null;dragging=true;lastIn=performance.now();offPose=true;$('#recenter').style.display='inline-flex'});controls.addEventListener('change',()=>{need=true});controls.addEventListener('end',()=>{dragging=false;lastIn=performance.now()});
+  /* whole-machine framing: sample the machine's silhouette (two rims of its bounding cylinder about the shaft) and solve for the camera distance and
+     screen shift that put its projected box in the middle of the free stage rectangle with a margin. Exact for any aspect, short or tall. */
+  const fitCam=new T.PerspectiveCamera(30,1,.1,200),FITP={};
+  function modelPts(m){if(FITP[m])return FITP[m];const G=ensure(m),rx=root.rotation.x;root.rotation.x=0;root.updateMatrixWorld(true);const B=new T.Box3(),b=new T.Box3();
+    G.traverseVisible(o=>{if((o.isMesh||o.isInstancedMesh)&&o.geometry&&!(o.material&&o.material.blending===T.AdditiveBlending)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);B.union(b)}});
+    root.rotation.x=rx;root.updateMatrixWorld(true);if(B.isEmpty())B.set(new V3(-3,-4,-4),new V3(3,4,4));
+    const R=m==='train'?Math.max(B.max.y,-B.min.y,B.max.z,-B.min.z):Math.max(B.max.y,-B.min.y,B.max.z,-B.min.z),P=[];
+    for(const x of [B.min.x,B.max.x])for(let i=0;i<48;i++){const a=i/48*2*Math.PI;P.push(new V3(x,R*Math.cos(a),R*Math.sin(a)))}
+    return FITP[m]=P}
+  function projBox(P,cam,W,H){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const q=new V3(),e=cam.matrixWorldInverse;for(const p of P){q.copy(p).applyMatrix4(e);if(q.z>-cam.near*2)return null;q.copy(p).project(cam);const x=(q.x+1)/2*W,y=(1-q.y)/2*H;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return {x0,y0,x1,y1,w:x1-x0,h:y1-y0}}
+  function fitAll(s,t,az,el,sr,W,H){const P=modelPts(s.mode),dir=new V3(-Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
+    fitCam.aspect=W/H;fitCam.clearViewOffset();fitCam.updateProjectionMatrix();const mg=Math.max(16,Math.min(sr.w,sr.h)*.05),bw=sr.w-2*mg,bh=sr.h-2*mg;
+    const at=d=>{fitCam.position.copy(t).addScaledVector(dir,d);fitCam.lookAt(t);fitCam.updateMatrixWorld();return projBox(P,fitCam,W,H)};
+    let lo=1,hi=150;for(let i=0;i<28;i++){const mid=(lo+hi)/2,b=at(mid);if(b&&b.w<=bw&&b.h<=bh)hi=mid;else lo=mid}
+    const b=at(hi);return {d:hi,sx:sr.x+sr.w/2-(b.x0+b.x1)/2,sy:sr.y+sr.h/2-(b.y0+b.y1)/2}}
   function poseOf(s){const sr=safeRect(),W=canvas.clientWidth||1,H=canvas.clientHeight||1,ph=LAYOUT!=='wide',bx=ph?s.bp:s.bw,tn=Math.tan(15*RAD),d0=Math.max(bx[1]*H/(2*tn*sr.h),bx[0]*H/(2*tn*sr.w));
+    if(s.fit&&W>1&&H>1){const t=new T.Vector3(...(LAYOUT==='wide'&&STATE.focus&&s.tf||s.t)),f=fitAll(s,t,s.az*RAD,s.el*RAD,sr,W,H);return {az:s.az*RAD,el:s.el*RAD,t,d:f.d,sx:f.sx,sy:f.sy}}
     /* Focus width leaves a tall narrow strip: the hand-tuned box underestimates the turned model there, so fit its bounding sphere instead */
     const foc=LAYOUT==='wide'&&STATE.focus,d=foc?Math.max(d0,Math.hypot(bx[0],bx[1])*.47/((Math.min(sr.w,sr.h)/2-12)*2*tn/H)):d0;
     return {az:s.az*RAD,el:s.el*RAD,t:new T.Vector3(...(foc&&s.tf||s.t)),d,sx:sr.x+sr.w/2-W/2,sy:sr.y+sr.h/2-H/2}}
@@ -237,10 +253,13 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
     const from=curPose();fly={from,to,t0:performance.now(),D:1200};}
   function curPose(){const off=camera.position.clone().sub(controls.target),d=off.length(),el=Math.asin(clamp(off.y/d,-1,1)),az=Math.atan2(-off.x,off.z);return {az,el,t:controls.target.clone(),d,sx:pose?pose.sx:0,sy:pose?pose.sy:0}}
   $('#recenter').addEventListener('click',()=>doFly(scn,true));
-  function resize(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;renderer.setSize(W,H,false);PSCALE.value=H*renderer.getPixelRatio()/(2*Math.tan(15*RAD));PMAX.value=7*renderer.getPixelRatio();camera.aspect=W/H;camera.updateProjectionMatrix();if(scn){const p=poseOf(scn);if(fly)fly.to=p;if(!fly&&!offPose){pose=p;placeCam(p)}else if(pose){pose.sx=p.sx;pose.sy=p.sy}viewOff(p);if(pose){pose.sx=p.sx;pose.sy=p.sy}}need=true}
+  function refit(){if(!scn)return;const p=poseOf(scn);if(fly)fly.to=p;if(!fly&&!offPose){pose=p;placeCam(p)}else if(pose){pose.sx=p.sx;pose.sy=p.sy}viewOff(p);if(pose){pose.sx=p.sx;pose.sy=p.sy}need=true}
+  function resize(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;renderer.setSize(W,H,false);PSCALE.value=H*renderer.getPixelRatio()/(2*Math.tan(15*RAD));PMAX.value=7*renderer.getPixelRatio();camera.aspect=W/H;camera.updateProjectionMatrix();srKey=srSig();refit();need=true}
+  /* the free rectangle moves without a window resize (deck grows a row, sheet snaps, mode switch wraps): re-frame whenever it changes */
+  let srKey='';const srSig=()=>{const r=safeRect();return [r.x,r.y,r.w,r.h].map(Math.round).join()+','+canvas.clientWidth+'x'+canvas.clientHeight};
   /* ---------- per-frame ---------- */
   let on=false,ft=[],slow=0,quietUntil=0;const quiet=ms=>{quietUntil=performance.now()+(ms||1500);ft=[]};document.addEventListener('visibilitychange',()=>quiet());
-  function frame(dt){if(!on)return;const now=performance.now();const moving=HERO.motion&&!RM();
+  function frame(dt){if(!on)return;const now=performance.now();const moving=HERO.motion&&!RM();{const k=srSig();if(k!==srKey){srKey=k;if(canvas.clientWidth&&canvas.clientHeight)refit()}}
     if(fly){const u=Math.min(1,(now-fly.t0)/fly.D),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,a=fly.from,b=fly.to;let daz=b.az-a.az;while(daz>Math.PI)daz-=2*Math.PI;while(daz<-Math.PI)daz+=2*Math.PI;
       const p={az:a.az+daz*e,el:lerp(a.el,b.el,e),t:a.t.clone().lerp(b.t,e),d:lerp(a.d,b.d,e),sx:lerp(a.sx,b.sx,e),sy:lerp(a.sy,b.sy,e)};placeCam(p);viewOff(p);if(u>=1){fly=null;pose=b}need=true}
     else if(offPose&&now-lastIn>4000&&!dragging){doFly(scn,false)}
@@ -282,7 +301,7 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
         a[i*3]=x;a[i*3+1]=rr*Math.cos(tt);a[i*3+2]=rr*Math.sin(tt);const k=.4+.6*Math.min(1,(HERO.clr||0)/1.5);c[i*3]=C3.bad.r*k;c[i*3+1]=C3.bad.g*k;c[i*3+2]=C3.bad.b*k}lk.geometry.attributes.position.needsUpdate=true;lk.geometry.attributes.color.needsUpdate=true}
     // 3D triangles at mean radius, near side (fixed in the camera's world, not counter-rotated)
     const showT=(m==='compressor'&&(HERO.fx.tri||HERO.fx.ring))||(m==='turbine'&&HERO.fx.tri)||(m==='centrifugal'&&HERO.fx.tri);
-    const AF=afit[m]||(afit[m]=1),s=(m==='turbine'?.0013:m==='centrifugal'?.0032:.005)*AF,aw=scn&&scn.bw&&scn.bw[1]<3?.7:1;
+    const AF=afit[m]||(afit[m]=1),s=(m==='turbine'?.003:m==='centrifugal'?.0032:.005)*AF,aw=scn&&scn.bw&&scn.bw[1]<3?.7:1;
     if(showT&&m!=='centrifugal'){let a1,a2,b1x,b2x,u;if(m==='compressor'){a1=[Vx,Vt1];a2=[Vx,Vt2];u=U;b1x=-.95;b2x=.25}else{const k=PHY.stageKin('turbine',.6,HERO.tpsi,.5);a1=[Vx,k.vin*U];a2=[Vx,k.vout*U];u=U;b1x=-.2;b2x=.6}
       const o1=new V3(b1x,0,3.02),o2=new V3(b2x,0,3.02),dimV=rf?.35:1;
       arrows.V1.set(o1,new V3(a1[0]*s,a1[1]*s,0),true,aw);arrows.W1.set(o1,new V3(a1[0]*s,(a1[1]-u)*s,0),true,aw);arrows.U1.set(o1.clone().add(new V3(a1[0]*s,(a1[1]-u)*s,0)),new V3(0,u*s,0),true,aw);
@@ -294,7 +313,7 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
       const sr0=safeRect(),W0=canvas.clientWidth,H0=canvas.clientHeight;let out=false,roomy=true;
       for(const k in arrows){const g=arrows[k].g;if(!g.visible||!g.userData.tip)continue;for(const v of [g.userData.o,g.userData.tip]){const q=v.clone().project(camera),x=(q.x+1)/2*W0,y=(1-q.y)/2*H0;
         if(x<sr0.x+26||x>sr0.x+sr0.w-26||y<sr0.y+22||y>sr0.y+sr0.h-22)out=true;if(x<sr0.x+70||x>sr0.x+sr0.w-70||y<sr0.y+60||y>sr0.y+sr0.h-60)roomy=false}}
-      if(out&&AF>.35){afit[m]=AF*.92;need=true}else if(roomy&&AF<1){afit[m]=Math.min(1,AF*1.03);need=true}}
+      if(fly){}else if(out&&AF>.35){afit[m]=AF*.92;need=true}else if(roomy&&AF<1){afit[m]=Math.min(1,AF*1.03);need=true}}
     renderer.info.reset();renderer.render(scene,camera);
     // arrows: second pass clipped to the visible stage (never drawn over the sheet or the deck)
     const sr=safeRect(),pr=renderer.getPixelRatio(),cw=canvas.clientWidth,ch=canvas.clientHeight,cx0=Math.max(0,sr.x-16),cy0=Math.max(0,sr.y-8),cw0=Math.min(cw-cx0,sr.w+32),ch0=Math.min(ch-cy0,sr.h+16);
@@ -310,22 +329,26 @@ function make3D(canvas){const T=window.THREE;if(!T||window.__noThree)throw new E
       const O=sp(A[0].g.userData.o),tv=sp(A[0].g.userData.tip),tw=sp(A[1].g.userData.tip),um=sp(A[2].g.userData.mid),cx=(O[0]+tv[0]+tw[0])/3,cy=(O[1]+tv[1]+tw[1])/3;
       const push=(p,from,d)=>{let dx=p[0]-from[0],dy=p[1]-from[1];const n=Math.hypot(dx,dy)||1;return [p[0]+dx/n*d,p[1]+dy/n*d]};
       L.push({el:A[0].el,p:push(tv,[cx,cy],20)},{el:A[1].el,p:push(tw,[cx,cy],20)},{el:A[2].el,p:push(um,[cx,cy],22)})}
+    /* arrow shafts are obstacles for the scene tags (a tag never sits across a vector); vector labels may touch them */
+    for(const k in arrows){const g=arrows[k].g;if(!g.visible||!g.userData.tip)continue;const O=sp(g.userData.o),T_=sp(g.userData.tip);for(const f of [.2,.4,.6,.8])L.push({obs:1,p:[O[0]+(T_[0]-O[0])*f,O[1]+(T_[1]-O[1])*f],w:12,h:12})}
     const SN=Object.keys(SCENES).find(k=>SCENES[k]===scn);
     for(const t of TAGS){const on=!fly&&!STATE.focus&&t.sc.includes(SN);if(!on){t.el.style.display='none';continue}const v=(typeof t.p==='function'?t.p():t.p).clone(),q=v.clone().project(camera);
       if(q.z>1){t.el.style.display='none';continue}if(t.el.dataset.s){const tx=LAYOUT!=='wide'?t.el.dataset.s:t.el.dataset.l;if(t.el.textContent!==tx)t.el.textContent=tx}L.push({el:t.el,p:[(q.x+1)/2*W,(1-q.y)/2*H],tag:1})}
-    for(const l of L){l.w=(l.el.offsetWidth||34)+6;l.h=(l.el.offsetHeight||22)+4}
+    for(const l of L)if(!l.obs){l.w=(l.el.offsetWidth||34)+6;l.h=(l.el.offsetHeight||22)+4}
     const cl=l=>{if(!l.tag)return;l.p[0]=clamp(l.p[0],clip.x+l.w/2+6,clip.x+clip.w-l.w/2-6);l.p[1]=clamp(l.p[1],clip.y+l.h/2+10,clip.y+clip.h-l.h/2-6)};L.forEach(cl);
-    for(let it=0;it<30;it++){let moved=false;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],ox=(a.w+b.w)/2-Math.abs(a.p[0]-b.p[0]),oy=(a.h+b.h)/2-Math.abs(a.p[1]-b.p[1]);
-      if(ox>0&&oy>0){moved=true;const ka=a.tag&&!b.tag?2:b.tag&&!a.tag?0:1,kb=2-ka;if(ox<oy){const d=(a.p[0]<b.p[0]?-1:1)*ox/2;a.p[0]+=d*ka;b.p[0]-=d*kb}else{const d=(a.p[1]<b.p[1]?-1:1)*oy/2;a.p[1]+=d*ka;b.p[1]-=d*kb}cl(a);cl(b)}}if(!moved)break}
+    for(let it=0;it<30;it++){let moved=false;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if((a.obs||b.obs)&&!(a.tag||b.tag))continue;const ox=(a.w+b.w)/2-Math.abs(a.p[0]-b.p[0]),oy=(a.h+b.h)/2-Math.abs(a.p[1]-b.p[1]);
+      if(ox>0&&oy>0){moved=true;const ka=b.obs?2:a.obs?0:a.tag&&!b.tag?2:b.tag&&!a.tag?0:1,kb=2-ka;if(ox<oy){const d=(a.p[0]<b.p[0]?-1:1)*ox/2;a.p[0]+=d*ka;b.p[0]-=d*kb}else{const d=(a.p[1]<b.p[1]?-1:1)*oy/2;a.p[1]+=d*ka;b.p[1]-=d*kb}cl(a);cl(b)}}if(!moved)break}
     /* a tag that still sits on a vector label gives way: the vectors carry the physics */
     /* a tag that still sits on a vector label steps aside to the nearest free spot; only if there is none does it give way (the vectors carry the physics) */
     const over=(a,b)=>Math.abs(a.p[0]-b.p[0])<(a.w+b.w)/2-2&&Math.abs(a.p[1]-b.p[1])<(a.h+b.h)/2-2;
     for(const a of L)if(a.tag&&L.some(b=>b!==a&&!b.hid&&!b.tag&&over(a,b))){const p0=a.p.slice();let ok=false;
       for(const [dx,dy] of [[0,-34],[0,34],[-60,0],[60,0],[0,-68],[0,68],[-60,-34],[60,-34],[-60,34],[60,34],[0,-102],[0,102]]){a.p=[p0[0]+dx,p0[1]+dy];cl(a);if(!L.some(b=>b!==a&&!b.hid&&over(a,b))){ok=true;break}}
       if(!ok){a.p=p0;a.hid=1}}
-    for(const l of L){const inside=!l.hid&&l.p[0]>clip.x+8&&l.p[0]<clip.x+clip.w-8&&l.p[1]>clip.y+8&&l.p[1]<clip.y+clip.h-8;l.el.style.display=inside?'':'none';l.el.style.left=l.p[0]+'px';l.el.style.top=l.p[1]+'px'}}
+    for(const l of L){if(l.obs)continue;const inside=!l.hid&&l.p[0]>clip.x+8&&l.p[0]<clip.x+clip.w-8&&l.p[1]>clip.y+8&&l.p[1]<clip.y+clip.h-8;l.el.style.display=inside?'':'none';l.el.style.left=l.p[0]+'px';l.el.style.top=l.p[1]+'px'}}
   function stepDown(){quiet(2000);if(tier==='high'){tier='medium'}else if(tier==='medium'){tier='low';if(modes.compressor)modes.compressor.userData.igvMesh.visible=false}else{STAGE.use2d('slow');return}NPt=NP[tier];renderer.setPixelRatio(Math.min(PRC[tier],window.devicePixelRatio||1));resize()}
   function setOn(v){on=v;canvas.classList.toggle('on',v);lbl.style.display=v?'':'none';if(v){resize();need=true}}
   // compile once to catch shader errors early
   ensure('compressor');apply();
-  return {renderer,resize,update:apply,fly:doFly,reloft,setOn,frame,get on(){return on},get tier(){return tier},flash(){flashT=1},quiet,surge(k){surgeT=k},get needs(){return need||fly||offPose||(HERO.motion&&!RM())},clearNeed(){need=false},controls,camera,scene,_comp:()=>modes.compressor&&modes.compressor.userData};}
+  return {renderer,resize,update:apply,fly:doFly,reloft,setOn,frame,get on(){return on},get tier(){return tier},flash(){flashT=1},quiet,surge(k){surgeT=k},get needs(){return need||fly||offPose||(HERO.motion&&!RM())||srSig()!==srKey},clearNeed(){need=false},controls,camera,scene,modelBox(){/* projected box of the whole machine with the camera where it is headed (null for close-up scenes or a user orbit) */
+    if(!scn||!scn.fit||offPose||!on)return null;const W=canvas.clientWidth,H=canvas.clientHeight;if(fly){const p=fly.to,c=fitCam;c.aspect=W/H;c.updateProjectionMatrix();const dir=new V3(-Math.sin(p.az)*Math.cos(p.el),Math.sin(p.el),Math.cos(p.az)*Math.cos(p.el));c.position.copy(p.t).addScaledVector(dir,p.d);c.lookAt(p.t);c.setViewOffset(W,H,-p.sx,-p.sy,W,H);c.updateMatrixWorld();const b=projBox(modelPts(scn.mode),c,W,H);c.clearViewOffset();return b}
+    camera.updateMatrixWorld();return projBox(modelPts(scn.mode),camera,W,H)},get scene_(){return scn},_comp:()=>modes.compressor&&modes.compressor.userData};}
