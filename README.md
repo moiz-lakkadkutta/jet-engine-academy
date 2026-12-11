@@ -62,6 +62,21 @@ modules.json           module list and status
 
 # Course style guide
 
+## The quality gate (Moiz's standing rule)
+
+> **Anything that is not up to the standard of a highly interactive, world's-best learning experience and world's-best UI/UX gets rebuilt, rethought, reimagined, even reinvented.**
+
+This gate applies to every page, 3D model, exercise and diagram in this repo, including ones already shipped. "Good enough" is a fail. Before anything is published, review it honestly against these questions. Any "no" means it goes back for a rebuild, not a patch:
+
+1. **Does it teach something in the first 30 seconds?** A newcomer should learn a real idea (not just see a menu) before scrolling. The knowledge tree does this with a guided "follow the air" tour of an engine, showing temperature and pressure as you go.
+2. **Is it something you do, not just read?** Every concept has something to drag, play, step through, predict or calculate, with instant feedback.
+3. **Is the next step always obvious?** There is a clear "Start here", "Next" and "Go deeper" everywhere, plus a nudge after each thing learned.
+4. **Would a 14-year-old and a PhD student both stay?** Everyday analogies up front, rigour one tap away, and levels you can filter.
+5. **Is it beautiful and calm?** Consistent colour language, generous space, readable type, smooth purposeful motion, light and dark themes, no clutter.
+6. **Does it work perfectly on a phone?** Checked at about 390 px as carefully as on a laptop.
+7. **Has it been seen?** Screenshots at desktop and phone widths, in light and dark, of the first screen, a deep section and an open detail view, reviewed and fixed before publishing.
+8. **Would you be proud to show it next to the best learning products in the world?** If you hesitate, rebuild it.
+
 Every module page in this repo follows these rules. They exist so that a learner who opens any module feels taught by the same brilliant, passionate teacher.
 
 ## 0. The bar: a first-time learner must feel at home in five seconds

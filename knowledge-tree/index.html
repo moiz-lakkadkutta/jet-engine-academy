@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jet engine knowledge tree</title>
-<meta name="claude:search" content="A friendly, guided map of everything needed to understand jet engines, from first principles to PhD research. Starts with a clickable engine cutaway and a 'next up' suggestion, then a six-leg route through thirteen modules. Each module opens into a readable concept map and a step-by-step list where every concept has a plain explanation, an everyday analogy, a hands-on exercise and its prerequisites. Progress can be ticked off as you learn. A curriculum, syllabus and learning path.">
+<meta name="claude:search" content="A friendly, guided course map for understanding jet engines from first principles to PhD research. It opens with a step-by-step tour of the air through an engine cutaway with live temperature and pressure, then a next-up suggestion and a six-leg route through thirteen modules. Each module has a readable concept map and a step-by-step list where every concept has an everyday analogy, a hands-on exercise and prerequisites, with progress you can tick off. A curriculum, syllabus and learning path.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -64,9 +64,42 @@ a{color:inherit}
 .ecap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-top:6px;font-size:14px;color:var(--mut)}
 .key{display:flex;gap:14px;flex-wrap:wrap}
 .key i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:2px;margin-right:6px}
-.parts{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}
+.parts{display:none;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.parts .chip{flex:none}
 @media(max-width:760px){.eng .lbl,.eng .lead{display:none}.parts{display:flex}}
 @media(prefers-reduced-motion:reduce){.eng .flow{animation:none}.bar i,.drawer{transition:none!important}}
+/* tour */
+.tour{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px 28px;margin-top:10px;padding:18px;border-radius:16px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--c) 40%,var(--rule))}
+.tour .st{font-size:13px;font-weight:600;color:var(--c)}
+.tour h3{font-size:22px;margin:4px 0 6px;letter-spacing:-.01em}
+.tour .tx{font-size:16px}
+.tour .ta{margin-top:10px;font-size:16px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.tour .ta::before{content:"Think of it like: ";font-weight:600;color:var(--c)}
+.tour .chips{margin-top:12px}
+.meter{display:grid;gap:12px;align-content:start}
+.meter div{font-size:14px}
+.meter .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px}.eng .hot:focus{outline:none}
+.meter .row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter .tr{height:12px;border-radius:99px;background:var(--rule);overflow:hidden;margin-top:4px}
+.meter .tr i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+.meter small{color:var(--mut);font-size:13px}
+.tnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.tnav button{height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--rule);background:var(--card);cursor:pointer;font-weight:500}
+.tnav button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots button{all:unset;width:12px;height:12px;border-radius:50%;background:var(--rule);cursor:pointer}
+.dots button[aria-current=true]{background:var(--acc);width:26px;border-radius:6px}
+.dots button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#thl rect{transition:all .45s ease}
+.toast{position:fixed;left:50%;bottom:20px;visibility:hidden;transform:translate(-50%,calc(100% + 40px));z-index:30;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 12px 12px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 32px #0004;max-width:calc(100% - 32px);transition:transform .3s ease}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast button{border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;padding:0 14px;height:40px;cursor:pointer;white-space:nowrap}
+.dnav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
+.dnav button{all:unset;cursor:pointer;border:1.5px solid var(--rule);border-radius:12px;padding:10px 12px;font-size:14px}
+.dnav button small{display:block;color:var(--mut);font-size:12px}
+.dnav button:last-child{text-align:right}
+.dnav button:hover,.dnav button:focus-visible{border-color:var(--c)}
+@media(max-width:760px){.tour{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.meter .tr i,#thl rect,.toast{transition:none}}
 /* chips and cards share module colour var --c */
 .chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid color-mix(in srgb,var(--c,var(--mut)) 45%,var(--rule));background:color-mix(in srgb,var(--c,var(--mut)) 9%,var(--card));border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;line-height:1.25;cursor:pointer;text-align:left}
 .chip:hover{border-color:var(--c,var(--ink))}
@@ -187,8 +220,9 @@ body.inmod .hdr .lede{display:none}body.inmod .hrow{align-items:center}a.chip{te
   <section class="band" style="padding-top:0"><div class="wrap">
     <div class="eng">
       <svg id="cut" viewBox="0 0 1000 410" role="img" aria-label="Cutaway of a turbofan engine. Tap a part to open its module."></svg>
-      <div class="ecap"><span>Tap any part of the engine to open its module.</span><span class="key"><span><i style="background:var(--air)"></i>Cool air in</span><span><i style="background:var(--acc)"></i>Hot gas out</span></span></div>
+      <div class="ecap"><span>Follow the air through the engine, or tap any part to jump there.</span><span class="key"><span><i style="background:var(--air)"></i>Cool air in</span><span><i style="background:var(--acc)"></i>Hot gas out</span></span></div>
       <div class="parts" id="parts"></div>
+      <div class="tour" id="tour" aria-live="polite"></div>
     </div>
   </div></section>
 
@@ -252,6 +286,7 @@ body.inmod .hdr .lede{display:none}body.inmod .hrow{align-items:center}a.chip{te
   </div></section>
 </main>
 
+<div class="toast" id="toast" role="status"></div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Concept details" aria-hidden="true"></aside>
 
@@ -501,11 +536,39 @@ function cutaway(){
   s+=`<path d="M716,178 C770,186 820,198 852,205 C820,212 770,224 716,232 Z" fill="url(#metal2)"/>`;
   s+=`<path d="M98,205 C100,174 128,150 182,148 L182,262 C128,260 100,236 98,205 Z" fill="url(#spin)"/><path d="M130,180 C150,190 150,214 128,228" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`;
   // hotspots: [module, label, x,y,w,h, labelX, labelY, pointX, pointY, name]
-  const H=[['I','Inlet',40,40,140,330,84,24,90,96],['M','Fan',172,70,42,270,194,24,194,82],['K','FADEC',294,44,60,30,330,24,324,50],['M','Compressor',240,124,184,162,330,398,330,272],['B','Combustor',424,144,100,122,474,24,474,150],['H','Turbine cooling',528,116,160,178,600,24,600,124],['X','Hot-section materials',528,116,160,178,640,398,628,290],['S','Shafts & bearings',176,184,560,42,470,398,470,214],['C','Bypass stream',214,84,520,44,860,24,700,108],['I','Nozzle & noise',716,140,180,130,900,398,830,232]];
-  s+=H.map(([k,t,x,y,w,h,lx,ly,px,py],i)=>`<g class="hot" tabindex="0" role="button" data-go="${k}" aria-label="${esc(t)}: ${esc(MO[k].name)}" style="${cv(k)}"><rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="var(--c)"/><line class="lead" x1="${lx}" y1="${ly<200?ly+8:ly-20}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="4.5" fill="var(--c)" stroke="var(--panel)" stroke-width="2"/><text class="lbl" x="${lx}" y="${ly}" text-anchor="middle">${esc(t)}</text></g>`).join('');
+  const H=[['I','Inlet',40,40,140,330,84,24,90,96,0],['M','Fan',172,70,42,270,194,24,194,82,1],['K','FADEC',294,44,60,30,330,24,324,50,6],['M','Compressor',240,124,184,162,330,398,330,272,2],['B','Combustor',424,144,100,122,474,24,474,150,3],['H','Turbine cooling',528,116,160,178,600,24,600,124,4],['X','Hot-section materials',528,116,160,178,640,398,628,290,4],['S','Shafts & bearings',176,184,560,42,470,398,470,214,6],['C','Bypass stream',214,84,520,44,860,24,700,108,1],['I','Nozzle & noise',716,140,180,130,900,398,830,232,5]];
+  s+='<g id="thl"></g>';
+  s+=H.map(([k,t,x,y,w,h,lx,ly,px,py,st],i)=>`<g class="hot" tabindex="0" role="button" data-stop="${st}" aria-label="${esc(t)}: stop ${st+1} of the tour" style="${cv(k)}"><rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="var(--c)"/><line class="lead" x1="${lx}" y1="${ly<200?ly+8:ly-20}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="4.5" fill="var(--c)" stroke="var(--panel)" stroke-width="2"/><text class="lbl" x="${lx}" y="${ly}" text-anchor="middle">${esc(t)}</text></g>`).join('');
   document.getElementById('cut').innerHTML=s;
-  const seen=new Set();document.getElementById('parts').innerHTML=H.filter(h=>{const k=h[1];if(seen.has(k))return false;seen.add(k);return true}).map(([k,t])=>`<button class="chip" type="button" data-go="${k}" style="${cv(k)}"><span class="dt"></span>${esc(t)}</button>`).join('');
+  const seen=new Set();document.getElementById('parts').innerHTML=H.filter(h=>{const k=h[1];if(seen.has(k))return false;seen.add(k);return true}).map(([k,t,,,,,,,,,st])=>`<button class="chip" type="button" data-stop="${st}" style="${cv(k)}"><span class="dt"></span>${esc(t)}</button>`).join('');
 }
+
+/* ---------- follow-the-air tour ---------- */
+const TOUR=[
+ {k:'I',mods:'I',t:'Air arrives at the inlet',x:'A big airliner engine swallows over a tonne of air every second at take-off. The smooth inlet lip slows it and straightens it so the fan gets a calm, even flow.',a:'A trumpet mouthpiece: shape the opening and the air enters smoothly.',T:15,P:1,r:[[40,40,140,330]]},
+ {k:'M',mods:'M C',t:'The fan does most of the work',x:'The giant fan pushes a huge mass of air backwards. About nine-tenths of it flows around the core, not through it, and this bypass air makes most of the thrust.',a:'Rowing with a big oar beats splashing with a spoon: move lots of air gently.',T:50,P:1.5,r:[[166,66,54,278],[214,84,520,44],[214,282,520,44]]},
+ {k:'M',mods:'M T',t:'The compressor squeezes the air',x:'Rows of small spinning blades squeeze the core air about 40 times. Squeezing alone heats it to around 600 °C before any fuel is burned.',a:'A bicycle pump getting hot as you pump.',T:600,P:40,r:[[240,124,184,162]]},
+ {k:'B',mods:'B',t:'Fuel burns in the combustor',x:'Fuel is sprayed in as a fine mist and burned. The gas reaches about 1,600 °C, hotter than the melting point of the metal around it, while the pressure stays almost the same.',a:'Keeping a candle lit in a hurricane.',T:1600,P:38,r:[[424,144,100,122]]},
+ {k:'H',mods:'H X',t:'The turbine takes energy back out',x:'The hot gas spins the turbine, which drives the fan and compressor through shafts. Its blades survive only because cool air runs inside them and out through tiny holes, under a ceramic coating.',a:'A windmill in a hurricane of fire, wearing an oven glove.',T:650,P:1.4,r:[[528,116,160,178]]},
+ {k:'I',mods:'I C',t:'The exhaust makes the push',x:'What is left blasts out of the nozzle at around 400 m/s, joined by the bypass air. Throwing all that air backwards is what pushes the aircraft forwards.',a:'Let go of an untied balloon: air rushes one way, the balloon flies the other.',T:550,P:1,r:[[716,120,270,170]]},
+ {k:'S',mods:'S K',t:'The backbone and the brain',x:'Two or three shafts link each turbine to the fan or compressor it drives, spinning at up to about 10,000 rpm on bearings. A computer, the FADEC, trims the fuel many times a second to keep everything within limits.',a:'A washing machine on spin cycle, run by cruise control.',T:null,P:null,r:[[176,184,560,42],[294,44,60,30]]}
+];
+let stop=0,playT=null;
+function renderTour(){
+  const s=TOUR[stop],el=document.getElementById('tour');el.setAttribute('style',cv(s.k));
+  document.getElementById('thl').innerHTML=s.r.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="var(--acc)" fill-opacity=".12" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="7 5"/>`).join('');
+  const m=(lab,v,max,unit,col,fmt)=>`<div><div class="row"><span>${lab}</span><b>${v==null?'Not on this stop':(fmt(v)+' '+unit).trim()}</b></div><div class="tr"><i style="width:${v==null?0:Math.max(3,100*v/max)}%;background:${col}"></i></div></div>`;
+  el.innerHTML=`<div><span class="st">Stop ${stop+1} of ${TOUR.length}</span><h3>${esc(s.t)}</h3><p class="tx">${esc(s.x)}</p><p class="ta">${esc(s.a)}</p>
+   <div class="chips">${s.mods.split(' ').map(k=>`<a class="chip" href="#module-${k.toLowerCase()}" style="${cv(k)}"><span class="dt"></span>Learn more: ${esc(MO[k].short)}</a>`).join('')}</div></div>
+   <div class="meter">${m('Air temperature',s.T,1700,'°C','linear-gradient(90deg,#3b82f6,#f59e0b,#ff4f00)',v=>'about '+v.toLocaleString('en'))}${m('Pressure, compared with outside air',s.P,42,'','#6366f1',v=>v===1?'the same':'about '+v+' times')}
+   <small>Typical values for a large airliner engine at take-off, rounded.</small>
+   <div class="tnav"><button type="button" id="tprev" aria-label="Previous stop"${stop?'':' disabled'}>←</button><button type="button" class="pri" id="tnext">${stop<TOUR.length-1?'Next stop →':'Start again'}</button><button type="button" id="tplay" aria-pressed="${!!playT}">${playT?'Pause':'Play'}</button>
+   <div class="dots">${TOUR.map((t,i)=>`<button type="button" data-stop="${i}" aria-label="Stop ${i+1}: ${esc(t.t)}" aria-current="${i===stop}"></button>`).join('')}</div></div></div>`;
+  document.getElementById('tprev').onclick=()=>go(stop-1,true);document.getElementById('tnext').onclick=()=>go(stop<TOUR.length-1?stop+1:0,true);
+  document.getElementById('tplay').onclick=()=>{if(playT){clearInterval(playT);playT=null}else{playT=setInterval(()=>go((stop+1)%TOUR.length),6500);go((stop+1)%TOUR.length)}renderTour()};
+}
+function go(i,user){stop=Math.max(0,Math.min(TOUR.length-1,i));if(user&&playT){clearInterval(playT);playT=null}renderTour()}
+document.querySelector('.eng').addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight'){go(stop+1,true)}if(e.key==='ArrowLeft'){go(stop-1,true)}});
 
 /* ---------- next up ---------- */
 function nextUp(n){
@@ -554,7 +617,7 @@ function renderModule(k){
   const outside=[...new Set(ns.flatMap(n=>n.pre).filter(p=>by[p].m!==k))];
   const w=wave[k],prev=STAGES[w][2].split(' ').concat(),all=STAGES.flatMap(s=>s[2].split(' ')),ix=all.indexOf(k);
   document.getElementById('mtop').innerHTML=`<div class="wrap" style="${cv(k)}"><a class="back" href="#route">← All modules</a>
-  <div class="mhero"><div><div class="t"><span class="dt"></span>${esc(m.tag)}, ${STAGES[w][0].toLowerCase()} leg</div><h1>${esc(m.name)}</h1><p class="lede" style="margin-top:12px">${esc(m.scope)}</p></div>
+  <div class="mhero"><div><div class="t"><span class="dt"></span>${esc(m.tag)}, ${STAGES[w][0].toLowerCase()} leg</div><h1>${esc(m.name)}</h1><p class="lede" style="margin-top:12px">${esc(m.scope.replace(/\s*(Signature 3D model|3D|Practical):[\s\S]*$/,''))}</p></div>
   <div class="hookbox"><b>In one line</b><p>${esc(m.hook)}</p><div class="prog"><div class="bar"><i style="width:${100*done/ns.length}%;background:var(--c)"></i></div><span>${done} of ${ns.length} learned</span></div>
   <p style="font-size:14px;color:var(--mut);margin-top:12px">${ns.length} concepts from ${LV[lo]} to ${LV[hi]}, ${ns.filter(n=>n.p).length} with hands-on exercises.</p>
   <div class="chips" style="margin-top:14px">${ix>0?`<a class="chip" href="#module-${all[ix-1].toLowerCase()}" style="${cv(all[ix-1])}">← ${esc(MO[all[ix-1]].short)}</a>`:''}${ix<all.length-1?`<a class="chip" href="#module-${all[ix+1].toLowerCase()}" style="${cv(all[ix+1])}">${esc(MO[all[ix+1]].short)} →</a>`:''}</div></div></div>${outside.length?`<div class="sec" style="margin-top:22px"><b>Handy to know first, from other modules</b><div class="chips">${outside.map(chip).join('')}</div></div>`:''}</div>`;
@@ -574,17 +637,26 @@ function renderDrawer(){
    <div class="box think"><b>Think of it like</b><p>${esc(n.a)}</p></div>
    <p class="what">${esc(n.d)}</p>
    ${n.p?`<div class="box try"><b>Try this</b><p>${esc(n.p)}</p></div>`:''}
-   <button class="big" type="button" data-tick="${n.id}" aria-pressed="${on}">${on?'Learned ✓':'Mark as learned'}</button>
+   <button class="big" type="button" data-tick="${n.id}" aria-pressed="${on}">${on?'Learned ✓ (tap to undo)':'Got it, mark as learned'}</button>
    <div class="sec"><b>Learn first</b><div class="chips">${n.pre.length?n.pre.map(chip).join(''):'<span style="color:var(--mut)">Nothing. This is a starting point.</span>'}</div></div>
    <div class="sec"><b>This unlocks</b><div class="chips">${n.kids.length?n.kids.map(chip).join(''):'<span style="color:var(--mut)">This is the research frontier. Nothing builds on it yet.</span>'}</div></div>
    ${path.length>1?`<details><summary>Full path from zero: ${path.length-1} steps before this${left?`, ${left} still to learn`:', all done'}</summary><ol>${path.slice(0,-1).map(x=>`<li class="${learned.has(x)?'done':''}"><button type="button" data-open="${x}">${esc(by[x].name)}</button></li>`).join('')}</ol></details>`:''}
+   ${(()=>{const o=modOrder(n.m),i=o.indexOf(n),a=o[i-1],b=o[i+1];return `<div class="dnav">${a?`<button type="button" data-open="${a.id}"><small>← Previous in module</small>${esc(a.name)}</button>`:'<span></span>'}${b?`<button type="button" data-open="${b.id}"><small>Next in module →</small>${esc(b.name)}</button>`:'<span></span>'}</div>`})()}
   </div>`;
   document.getElementById('dx').addEventListener('click',closeDrawer);
 }
 function openDrawer(id){if(!curNode)lastFocus=document.activeElement;curNode=id;renderDrawer();drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');scrim.classList.add('on');drawer.scrollTop=0;document.getElementById('sres').innerHTML='';setTimeout(()=>document.getElementById('dx')?.focus(),60)}
 function closeDrawer(){curNode=null;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');scrim.classList.remove('on');lastFocus?.focus?.()}
 scrim.addEventListener('click',closeDrawer);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(curNode)closeDrawer();document.getElementById('sres').innerHTML=''}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hot')){e.preventDefault();location.hash='module-'+e.target.dataset.go.toLowerCase()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(curNode)closeDrawer();document.getElementById('sres').innerHTML=''}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hot')){e.preventDefault();go(+e.target.dataset.stop,true)}});
+
+/* ---------- toast ---------- */
+const toastEl=document.getElementById('toast');let toastT=null;
+function toast(id){const n=by[id],mod=modOrder(n.m),{ns,done}=modStats(n.m),nx=mod.find(x=>!learned.has(x.id)&&x.l>=n.l&&x!==n)||nextUp(1)[0];
+  const msg=done===ns.length?`Module complete: ${MO[n.m].short}! ${learned.size} of ${nodes.length} learned.`:`Nice, ${learned.size} of ${nodes.length} learned.`;
+  toastEl.innerHTML=`<span>${esc(msg)}${nx?` Next: ${esc(nx.name)}`:''}</span>${nx?`<button type="button" data-open="${nx.id}">Go</button>`:''}`;
+  toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),6000)}
+const modOrder=k=>nodes.filter(n=>n.m===k).sort((a,b)=>a.l-b.l||a.i-b.i);
 
 /* ---------- refresh after changes ---------- */
 function refresh(){progress();if(curMod)renderModule(curMod);else{renderNext();renderRoute();renderNet()}if(curNode)renderDrawer()}
@@ -592,7 +664,8 @@ function refresh(){progress();if(curMod)renderModule(curMod);else{renderNext();r
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){e.preventDefault();openDrawer(o.dataset.open);return}
-  const t=e.target.closest('[data-tick]');if(t){const id=t.dataset.tick;learned.has(id)?learned.delete(id):learned.add(id);save();refresh();return}
+  const t=e.target.closest('[data-tick]');if(t){const id=t.dataset.tick,add=!learned.has(id);add?learned.add(id):learned.delete(id);save();refresh();if(add)toast(id);return}
+  const sp=e.target.closest('[data-stop]');if(sp){go(+sp.dataset.stop,true);if(sp.closest('#parts'))document.getElementById('tour').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});return}
   const g=e.target.closest('[data-go]');if(g){location.hash='module-'+g.dataset.go.toLowerCase();return}
   const p=e.target.closest('[data-prof]');if(p){prof=p.dataset.prof;save();profEl.querySelectorAll('[data-prof]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prof===prof));refresh();return}
   if(!e.target.closest('.srch'))document.getElementById('sres').innerHTML='';
@@ -613,7 +686,7 @@ function route(){const h=location.hash.slice(1);const k=h.startsWith('module-')?
 addEventListener('hashchange',route);
 const ro=new ResizeObserver(entries=>{for(const en of entries){const el=en.target;if(String(Math.round(el.clientWidth))===String(Math.round(+el.dataset.w||0)))continue;if(el.id==='net'&&!curMod)renderNet();if(el.id==='mmap'&&curMod)renderModule(curMod)}});
 ro.observe(document.getElementById('net'));ro.observe(document.getElementById('mmap'));
-cutaway();progress();route();
+cutaway();renderTour();{const cut=document.getElementById('cut'),mq=matchMedia('(max-width:600px)'),fit=()=>cut.setAttribute('viewBox',mq.matches?'70 36 820 338':'0 0 1000 410');fit();mq.addEventListener('change',fit)}progress();route();
 }
 </script>
 </body>
