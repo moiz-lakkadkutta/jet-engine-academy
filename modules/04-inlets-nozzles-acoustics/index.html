@@ -192,7 +192,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(-
 .h1x{font:600 24px/30px var(--f-ui);margin:2px 0 6px;letter-spacing:-.01em;color:var(--s-ink)}
 .phone .h1x{font-size:21px;line-height:26px;margin:0 0 4px}
 .h1x:focus{outline:none}
-.steps{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -6px;padding:0 0 0}
+.steps{display:flex;justify-content:space-between;gap:2px;max-width:560px;overflow-x:auto;scrollbar-width:none;margin:0 -6px;padding:0 0 0}
 .steps::-webkit-scrollbar{display:none}
 .stp{position:relative;flex:none;min-height:44px;padding:0 8px;font:500 14px/16px var(--f-ui);color:var(--s-ink-3);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border-radius:8px 8px 0 0}
 .stp:hover{color:var(--s-ink)}
@@ -201,8 +201,10 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(-
 .stp .n{font:500 14px/16px var(--f-mono);width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--s-line);color:var(--s-ink-3)}
 .stp.seen .n{background:var(--tile)}
 .stp[aria-current=step] .n{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.phone .stp .t{display:none}
-.phone .stp[aria-current=step] .t{display:inline}
+/* inactive steps collapse to their number (label kept for screen readers and as a tooltip); the current step spells itself out */
+.stp:not([aria-current=step]) .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.stp:not([aria-current=step]){padding:0 6px;min-width:36px;justify-content:center}
+.stp:not([aria-current=step]):hover .n{border-color:var(--s-ink-3);color:var(--s-ink)}
 .shb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth}
 .col{max-width:640px;margin:0 auto;padding:22px 24px 40px}
 .phone .col{padding:16px 16px 32px}
@@ -1368,7 +1370,7 @@ function renderConcept(prev) {
   const act = ACTOF[cid];
   const pos = S.path === 'beg' && BEG.includes(cid) ? `Beginner path · ${BEG.indexOf(cid) + 1} of 6` : `Act ${ACTS.indexOf(act) + 1} · ${act.n}`;
   shh.innerHTML = `<div class="crumb"><span>${pos}</span><span class="lvpill">${lvDot(M.lv)}${LVN[M.lv]}</span></div><h1 class="h1x" id="h1" tabindex="-1">${esc(C.name)}</h1>
-  <div class="steps" role="tablist" aria-label="Parts of this idea">${PARTS.map((p, i) => `<button class="stp${S.seen[cid] && S.seen[cid][p.k] ? ' seen' : ''}" type="button" role="tab" data-go="#${cid}${p.suf}" aria-current="${i === pi ? 'step' : 'false'}" aria-selected="${i === pi}"><span class="n">${i + 1}</span><span class="t">${p.n}</span></button>`).join('')}</div>`;
+  <div class="steps" role="tablist" aria-label="Parts of this idea">${PARTS.map((p, i) => `<button class="stp${S.seen[cid] && S.seen[cid][p.k] ? ' seen' : ''}" type="button" role="tab" title="${i + 1} ${p.n}" data-go="#${cid}${p.suf}" aria-current="${i === pi ? 'step' : 'false'}" aria-selected="${i === pi}"><span class="n">${i + 1}</span><span class="t">${p.n}</span></button>`).join('')}</div>`;
   const cur = $('.stp[aria-current=step]', shh); if (cur) setTimeout(() => { const s = $('.steps', shh); if (s) s.scrollLeft = cur.offsetLeft - s.clientWidth / 2 + cur.clientWidth / 2; }, 0);
   col.innerHTML = ''; col.className = 'col view';
   const lvp = (lv, extra) => `<span class="lvpill">${lvDot(lv)}${LVN[lv]}${extra || ''}</span>`;
@@ -1441,7 +1443,9 @@ function predictVerdict(cid) {
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function shuffled(arr, seed) { const a = arr.map((x, i) => [x, i]); let s = seed || 1; for (let i = a.length - 1; i > 0; i--) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function renderQuiz(col, cid) {
-  const qs = SPEC.C[cid].quiz.map((q, i) => Object.assign({ i }, q)).filter(q => S.path === 'all' || q.lv <= 3);
+  const allQs = SPEC.C[cid].quiz.map((q, i) => Object.assign({ i }, q));
+  let qs = allQs.filter(q => S.path === 'all' || q.lv <= 3);
+  if (!qs.length) qs = allQs;
   const hidden = SPEC.C[cid].quiz.length - qs.length;
   const res = S.quiz[cid] = S.quiz[cid] || {};
   const score = H('div', { class: 'score' }); col.appendChild(score);
@@ -2780,8 +2784,9 @@ const PROF = (() => {
   const sleeve = fn(cowlOut, .55, 1.55, 16).concat(fn(duct, 1.55, .55, 4).map(p => [p[0], p[1] - .02]));
   const coreOut = x => x < .1 ? .30 + .20 * smooth((x + .05) / .15) : x < .9 ? .5 + .12 * Math.sin(Math.PI / 2 * (x - .1) / .8) : x < 1.55 ? .62 - .07 * smooth((x - .9) / .65) : .55 - .19 * ((x - 1.55) / .8);
   const core = fn(coreOut, -.05, 2.35, 30).concat([[2.35, .32], [1.2, .28], [-.05, .28]]);
-  const spinR = x => x < -.35 ? .30 * (1 - Math.pow(1 - (x + .85) / .5, 1.6)) : .30;
-  const spinner = fn(spinR, -.85, -.05, 20).concat([[-.05, 0]]);
+  /* spinner: a 'coniptical' nose (cone with a softly rounded tip) blending into the hub */
+  const spinR = x => { if (x >= -.32) return .30; const t = (x + .86) / .54; return .30 * Math.pow(1 - Math.pow(1 - t, 1.5), .78); };
+  const spinner = [[-.86, 0]].concat(fn(spinR, -.86, -.05, 40).slice(1)).concat([[-.05, 0]]);
   const plug = [[1.75, 0], [1.75, .25]].concat(fn(x => .22 * Math.pow(1 - (x - 2) / .9, 1.15), 2.0, 2.9, 14));
   const innerR = x => x < -1.55 ? 0 : x < -1.25 ? (() => { const t = Math.acos(clamp((x + 1.25) / -.30, -1, 1)); return 1.08 - .13 * Math.sin(t); })() : x < -.35 ? diff(x) : duct(x);
   const outerR = x => x < -1.55 ? 0 : x < -1.2 ? (() => { const t = Math.acos(clamp((x + 1.2) / -.35, -1, 1)); return 1.08 + .16 * Math.sin(t); })() : x <= 1.55 ? cowlOut(x) : 0;
@@ -2833,12 +2838,24 @@ const POSES = {
   i12: { s: 'E', az: -30, el: 14, w: 9, h: 4.5, t: [-1.5, 0, 0] }
 };
 /* the liner patch sits on the barrel at this angle (phi measured from +y toward +z) */
+/* phone stages are short and wide: frame the whole nacelle plus pylon (and its labels) instead of the desktop crop */
+const PHONE_POSE = {
+  hook: { w: 9.6, h: 5.4, t: [1.6, .25, 0] },
+  i1: { az: 48, el: 9, w: 5.2, h: 4.7, t: [-1.3, .3, 0] },
+  'i1-ground': { az: 62, el: 6, w: 6.6, h: 6.0, t: [-1.5, -.1, 0] },
+  i3: { w: 4.6, h: 4.9, t: [-.6, .32, 0] },
+  i6: { w: 9.0, h: 5.6, t: [1.0, .45, 0] },
+  i7: { w: 9.5, h: 6.4, t: [.9, .55, 0] },
+  i9: { w: 12.5, h: 6.4, t: [3.6, .2, 0] },
+  i10: { w: 4.9, h: 4.9, t: [-.5, .38, 0] },
+  i2: { w: 4.2, h: 3.4, t: [2.0, 1.0, 0] }
+};
 const LINER = { x0: -1.15, x1: -.45, p0: -3, p1: 37, r: .97 };
 const sph = (x, r, phiDeg) => [x, r * Math.cos(phiDeg * DEG), r * Math.sin(phiDeg * DEG)];
 
 function poseFor(key, P) {
   const b = POSES[key] || POSES.hook, o = Object.assign({}, b, { t: b.t.slice() });
-  if (key === 'i2' && LAY.cls === 'phone') { o.w = 4.2; o.h = 3.4; o.t = [2.0, 1.0, 0]; }
+  if (LAY.cls === 'phone' && PHONE_POSE[key]) { const q = PHONE_POSE[key]; Object.assign(o, q, { t: q.t ? q.t.slice() : o.t }); }
   if (key === 'i7' && P.pos === 'over') { o.t[1] += 1.9; o.h = 7.5; }
   if ((key === 'i9' || key === 'hook') && P.fat > .3) o.t[1] -= (P.fat - .3) * .9;
   return o;
@@ -2855,7 +2872,7 @@ const LBL = {
     { t: 'Highlight', p: () => sph(-1.55, 1.08 * RIG.k(), 128) },
     { t: 'Throat', p: () => sph(-1.25, .95 * RIG.k(), 232) },
     { t: 'Fan face', p: () => sph(-.25, .72 * RIG.k(), 300), l: 1 },
-    { t: 'Capture streamtube', p: P => { const R = Math.sqrt(Math.max(.2, P.MFR || 1)) * 1.08 * RIG.k(); return sph(-4.2, R, 150); }, show: P => P.M0 > .04 },
+    { t: 'Capture streamtube', p: P => { const R = Math.sqrt(Math.max(.2, P.MFR || 1)) * 1.08 * RIG.k(); return LAY.cls === 'phone' ? sph(-3.4, R, 35) : sph(-4.2, R, 150); }, show: P => P.M0 > .04 },
     { t: 'Stagnation point', p: () => { const s = RIG.stag(); return sph(s[0], s[1], 128); }, c: 'hot', l: 1 }
   ],
   'i1-ground': [
@@ -3006,7 +3023,7 @@ const LBLS = {
         o.e.classList.toggle('l', !!left);
         const w = o.e.offsetWidth || 120;
         const bx = left ? x - w : x;
-        if (y < sf.y - 6 || y > sf.y + sf.h + 24 || x < 0 || x > W) vis = false;
+        if (y < sf.y - 6 || y > sf.y + sf.h + (LAY.cls === 'phone' ? 2 : 24) || x < 0 || x > W) vis = false;
         /* nudge away from labels already placed */
         for (const u of used) { if (Math.abs(u[1] - y) < 26 && bx < u[0] + u[2] && bx + w > u[0]) y = u[1] + (y >= u[1] ? 28 : -28); }
         used.push([bx, y, w]);
@@ -3217,10 +3234,21 @@ const MAT = {
       cap: std(0x8a8378, .9, 0, { side: T3.DoubleSide }), stand: std(0x3b4048, .7, .3), glass: new T3.MeshStandardMaterial({ color: 0xcfe0ff, roughness: .1, metalness: 0, transparent: true, opacity: .1, depthWrite: false, side: T3.DoubleSide }),
       orange: new T3.MeshBasicMaterial({ color: 0xff6a1a }), blue: new T3.MeshBasicMaterial({ color: 0x3f9cff }), violet: new T3.MeshBasicMaterial({ color: 0xb9a7ff }),
       vcol: new T3.MeshBasicMaterial({ vertexColors: true, side: T3.DoubleSide, transparent: true, opacity: .92 }),
-      grey: std(0x7d8189, .6, .3)
+      grey: std(0x7d8189, .6, .3),
+      blade: std(0x9a9893, .32, .78, { side: T3.DoubleSide, envMapIntensity: .8 })
     });
     const c = D_.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
     this.dot = new T3.CanvasTexture(c);
+    /* spinner swirl: u runs nose -> hub along the canvas x, v runs round the canvas y */
+    const sc = D_.createElement('canvas'); sc.width = 256; sc.height = 512; const sx = sc.getContext('2d'), id = sx.createImageData(256, 512);
+    for (let yy = 0; yy < 512; yy++) for (let xx = 0; xx < 256; xx++) {
+      const u = xx / 255, v = yy / 511, f = ((v + .55 * Math.sqrt(u)) % 1 + 1) % 1, w = .05 + .05 * u;
+      const on = u > .02 && u < .62 && (f < w) ? 1 : 0, k = (xx + yy * 256) * 4, edge = u > .62 ? 0 : 1;
+      const base = [96, 102, 112], hub = [150, 146, 139], b = u > .62 ? hub : base;
+      id.data[k] = on ? 236 : b[0]; id.data[k + 1] = on ? 236 : b[1]; id.data[k + 2] = on ? 232 : b[2]; id.data[k + 3] = 255 * edge + 255 * (1 - edge);
+    }
+    sx.putImageData(id, 0, 0); const st = new T3.CanvasTexture(sc); st.encoding = T3.sRGBEncoding; st.anisotropy = 4;
+    this.spin = new T3.MeshStandardMaterial({ map: st, roughness: .3, metalness: .45, envMapIntensity: 1 });
   },
   pts(size) { return new T3.PointsMaterial({ size: size || 5, sizeAttenuation: false, map: this.dot, vertexColors: true, transparent: true, depthWrite: false, blending: T3.AdditiveBlending }); },
   add(fs, uniforms, opts) {
@@ -3272,6 +3300,37 @@ function bladeGeo(x0, x1, r0, r1, st0, st1, nr, nc, camber) {
   for (let j = 0; j < nr; j++) for (let i = 0; i < nc; i++) { const a = j * (nc + 1) + i, b = a + 1, c = a + nc + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
   const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
+/* a real wide-chord fan blade: a closed, cambered, thickened aerofoil stacked from hub to tip,
+   with chord growing outboard, stagger twisting from ~22 deg (hub) to ~60 deg (tip), a swept leading
+   edge and a rounded tip cap. Centred at phi = 0 (top); spun about +x. */
+function fanBladeGeo(o) {
+  o = Object.assign({ xm: -.20, r0: .27, r1: .975, c0: .25, c1: .40, st0: 22, st1: 60, cb0: .085, cb1: .022, t0: .10, t1: .045, sweep: .05, lean: .05, nr: 22, nc: 16 }, o || {});
+  const pos = [], idx = [], nc = o.nc, ring = 2 * nc, rows = [];
+  for (let j = 0; j <= o.nr; j++) {
+    const u = j / o.nr, r = lerp(o.r0, o.r1, u), uu = u * u;
+    const c = lerp(o.c0, o.c1, Math.pow(u, .8)), st = lerp(o.st0, o.st1, Math.pow(u, .85)) * DEG, cb = lerp(o.cb0, o.cb1, u), tm = lerp(o.t0, o.t1, Math.pow(u, .7));
+    const dx = Math.cos(st), da = Math.sin(st), nx = -da, na = dx;
+    /* centre of the section: aft sweep of the leading edge and a gentle circumferential lean toward the tip (scimitar) */
+    const xc = o.xm + o.sweep * uu, ac = o.lean * uu * r;
+    const pt = (sx, side) => {
+      const xx = .5 - .5 * Math.cos(Math.PI * sx);           /* cosine spacing: dense at LE and TE */
+      const yt = 5 * tm * c * (.2969 * Math.sqrt(xx) - .126 * xx - .3516 * xx * xx + .2843 * xx * xx * xx - .1036 * xx * xx * xx * xx);
+      const yc = cb * c * 4 * xx * (1 - xx);
+      const lx = (xx - .5) * c, ly = yc + side * yt;
+      const X = xc + lx * dx + ly * nx, Aa = ac + lx * da + ly * na, ph = Aa / r;
+      return [X, r * Math.cos(ph), r * Math.sin(ph)];
+    };
+    const row = [];
+    for (let i = 0; i <= nc; i++) row.push(pt(i / nc, 1));              /* suction side LE -> TE */
+    for (let i = nc - 1; i >= 1; i--) row.push(pt(i / nc, -1));         /* pressure side TE -> LE */
+    rows.push(row); row.forEach(p => pos.push(p[0], p[1], p[2]));
+  }
+  for (let j = 0; j < o.nr; j++) for (let i = 0; i < ring; i++) { const a = j * ring + i, b = j * ring + (i + 1) % ring, c = a + ring, d = b + ring; idx.push(a, b, c, b, d, c); }
+  /* tip cap: a fan of triangles about the tip mean line */
+  const tipBase = o.nr * ring, cIdx = pos.length / 3; const tr = rows[o.nr]; let mx = 0, my = 0, mz = 0; tr.forEach(p => { mx += p[0]; my += p[1]; mz += p[2]; }); pos.push(mx / ring, my / ring, mz / ring);
+  for (let i = 0; i < ring; i++) idx.push(tipBase + i, cIdx, tipBase + (i + 1) % ring);
+  const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
 function instRing(geo, mat, n, skip) {
   const list = []; for (let i = 0; i < n; i++) { const ph = 360 * i / n; if (skip && skip(ph)) continue; list.push(ph); }
   const m = new T3.InstancedMesh(geo, mat, Math.max(1, list.length)); const M = new T3.Matrix4();
@@ -3290,16 +3349,17 @@ const SETA = {
     const fanSide = new T3.Group(); A.fanSide = fanSide; eng.add(fanSide);
     A.front = shell(PROF.front, MAT.cowl); fanSide.add(A.front);
     A.sleeveG = new T3.Group(); A.sleeve = shell(PROF.sleeve, MAT.cowl); A.sleeveG.add(A.sleeve); fanSide.add(A.sleeveG);
-    A.spinner = shell(PROF.spinner, MAT.dark, 64); fanSide.add(A.spinner);
+    /* spinner: solid, never cut, painted with the ground-crew spiral so you can see it turn */
+    A.spinner = new T3.Mesh(revolve(PROF.spinner, 96, 0, 360, true), MAT.spin);
     A.coreS = shell(PROF.core, MAT.core); eng.add(A.coreS);
     A.plug = shell(PROF.plug, MAT.hot, 64); eng.add(A.plug);
     /* fan: 18 wide-chord twisted blades, spun as a group */
-    A.fan = new T3.Group(); fanSide.add(A.fan);
-    const bg = bladeGeo(-.35, -.05, .30, .985, 25, 60, 10, 8, .06);
-    A.fanI = instRing(bg, MAT.ti.clone(), 18); A.fan.add(A.fanI);
+    A.fan = new T3.Group(); fanSide.add(A.fan); A.fan.add(A.spinner);
+    const bg = fanBladeGeo();
+    A.fanI = instRing(bg, MAT.blade, 18); A.fan.add(A.fanI);
     for (let i = 0; i < 18; i++) A.fanI.setColorAt(i, new T3.Color(1, 1, 1)); A.fanI.instanceColor.needsUpdate = true;
-    A.ogv = instRing(bladeGeo(.30, .50, .52, 1.0, 8, 12, 4, 3, .05), MAT.grey, 40); fanSide.add(A.ogv);
-    A.ogvCut = instRing(bladeGeo(.30, .50, .52, 1.0, 8, 12, 4, 3, .05), MAT.grey, 40, ph => ph < 110); fanSide.add(A.ogvCut);
+    A.ogv = instRing(bladeGeo(.30, .50, .52, 1.0, 8, 12, 8, 6, .05), MAT.grey, 40); fanSide.add(A.ogv);
+    A.ogvCut = instRing(bladeGeo(.30, .50, .52, 1.0, 8, 12, 8, 6, .05), MAT.grey, 40, ph => ph < 110); fanSide.add(A.ogvCut);
     /* pylon and wing */
     const ps = new T3.Shape(PROF.pylon.map(p => new T3.Vector2(p[0], p[1])));
     const pg = new T3.ExtrudeGeometry(ps, { depth: .18, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 2 }); pg.translate(0, 0, -.09);
@@ -3386,7 +3446,7 @@ const SETA = {
     A.vortex = new T3.Points(vg, MAT.pts(5)); A.vSeed = Array.from({ length: VN }, () => [Math.random(), Math.random() * 6.283, .05 + Math.random() * .12]); A.eng.add(A.vortex);
     /* total-pressure map disc at the fan face (i3) */
     A.ptex = canvasTex(256, 256);
-    A.pmap = new T3.Mesh(new T3.RingGeometry(.31, .97, 96, 1), new T3.MeshBasicMaterial({ map: A.ptex.t, transparent: true, opacity: .9, side: T3.DoubleSide, depthWrite: false }));
+    A.pmap = new T3.Mesh(new T3.RingGeometry(.30, .995, 96, 1), new T3.MeshBasicMaterial({ map: A.ptex.t, transparent: true, opacity: .9, side: T3.DoubleSide, depthWrite: false }));
     A.pmap.rotation.y = -Math.PI / 2; A.pmap.position.x = -.42; A.fanSide.add(A.pmap);
     /* drag arrows (i7) */
     A.dragG = new T3.Group(); A.eng.add(A.dragG);
@@ -3452,7 +3512,7 @@ const SETA = {
   /* ---------- parameter changes ---------- */
   update(P, ch) {
     const A = this, cut = !!P.cut, m = P.mode;
-    [A.front, A.sleeve, A.spinner, A.coreS, A.plug].forEach(g => setCut(g, cut));
+    [A.front, A.sleeve, A.coreS, A.plug].forEach(g => setCut(g, cut));
     A.ogv.visible = !cut; A.ogvCut.visible = cut; A.modeW.visible = !cut && P.modeOn; A.modeC.visible = cut && P.modeOn;
     const k = RIG.k(), off = RIG.engOff();
     A.fanSide.scale.set(1, k, k);
@@ -4250,7 +4310,7 @@ function selfTest(opts) {
   const pass = R.filter(r => r.ok).length;
   return { pass, fail: R.length - pass, total: R.length, ok: pass === R.length, renderer: STAGE.mode(), failures: R.filter(r => !r.ok), results: R };
 }
-W_.__modI = { selfTest, get state() { return { view: S.view, cid: S.cid, part: S.part, set: STAGE.cs, pose: STAGE.key, renderer: STAGE.mode(), errors: errlog.slice() }; }, STAGE, PH, errlog };
+W_.__modI = { selfTest, get dbg() { return { LAY, GLR }; }, get state() { return { view: S.view, cid: S.cid, part: S.part, set: STAGE.cs, pose: STAGE.key, renderer: STAGE.mode(), errors: errlog.slice() }; }, STAGE, PH, errlog };
 
 
 /* ================================================================
