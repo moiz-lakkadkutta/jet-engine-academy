@@ -477,8 +477,12 @@
       let cause = '';
       if (Wf < 1e-4) cause = 'fuel';
       else if (far < farLBO) cause = env.water > 0.01 ? 'water' : 'lean';
-      else if (far > 0.075 && W25 > 0 && !s.stall.hpc) cause = 'rich';
-      if (W25 < 0) { s.reverseT += dt; if (s.reverseT > 0.10) cause = 'surge'; } else s.reverseT = Math.max(0, s.reverseT - dt);
+      // at running speeds a burner rides through one short surge pop (flow re-establishes within ~0.2 s);
+      // at starting speeds there is no such margin
+      const running = s.N2 * RPM / D.N2d > 0.45;
+      if (W25 < 0) s.lastRevT = e.t;
+      if (!cause && far > 0.075 && W25 > 0 && !s.stall.hpc && !(running && e.t - (s.lastRevT || -9) < 0.6)) cause = 'rich';
+      if (W25 < 0) { s.reverseT += dt; if (s.reverseT > (running ? 0.22 : 0.10)) cause = 'surge'; } else s.reverseT = Math.max(0, s.reverseT - dt);
       if (cause) { s.lit = false; s.ignT = 0; out.flameoutCause = cause; out.events.push({ t: e.t, type: 'flameout', cause }); }
     } else {
       s.reverseT = 0;

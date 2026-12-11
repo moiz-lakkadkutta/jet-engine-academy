@@ -307,12 +307,16 @@
       L.N2lim = lim('N2lim', p.limits.N2 - s.N2, p.limits.kN, p.limits.kiN, 4);
       L.EGTlim = lim('EGTlim', p.limits.EGT - s.EGT, p.limits.kEGT, p.limits.kiEGT, 90);
       L.P3lim = lim('P3lim', p.limits.P3 - s.P3, p.limits.kP3, p.limits.kiP3, 300);
-      const accel = interp(p.accel, N2c), decel = interp(p.decel, N2c);
+      // surge accommodation: every detected surge trims the accel schedule 15%, which then heals at 2%/s after 5 s of calm
+      if (F.accTrim == null) F.accTrim = 1;
+      if (t - F.lastSurgeT > 5) F.accTrim = Math.min(1, F.accTrim + 0.02 * dt);
+      const accel = interp(p.accel, N2c) * F.accTrim, decel = interp(p.decel, N2c);
       let ru, who;
       if (L.gov >= L.idle) { ru = L.gov; who = 'gov'; } else { ru = L.idle; who = 'idle'; }
       const mins = [['accel', accel], ['N1lim', L.N1lim], ['N2lim', L.N2lim], ['EGTlim', L.EGTlim], ['P3lim', L.P3lim]];
       for (const [k, v] of mins) if (v < ru) { ru = v; who = k; }
       if (decel > ru) { ru = decel; who = 'decel'; }
+      F.lv = { gov: L.gov, idle: L.idle, accel, decel, N1lim: L.N1lim, N2lim: L.N2lim, EGTlim: L.EGTlim, P3lim: L.P3lim, N1dem, N2c };
       // learner's custom law
       if (F.customFn) {
         try {
@@ -323,8 +327,8 @@
       // surge detection and recovery
       if (p.surge.detect && F.p3rate < -p.surge.rate * s.P3 && s.N2 > 40 && t - F.lastSurgeT > 0.3) {
         F.lastSurgeT = t; F.surgeCount++;
-        msg('surge', 'Surge detected: P3 collapsed ' + (-F.p3rate / s.P3 * 100).toFixed(0) + '%/s. ' + (p.surge.recover ? 'Recovery: fuel cut back to the decel schedule and bleed valves opened' : 'Recovery logic is OFF'));
-        if (p.surge.recover) F.dipUntil = t + p.surge.dip;
+        msg('surge', 'Surge detected: P3 collapsed ' + (-F.p3rate / s.P3 * 100).toFixed(0) + '%/s. ' + (p.surge.recover ? 'Recovery: fuel cut to the decel floor, bleeds opened, accel schedule trimmed 15% for the next try' : 'Recovery logic is OFF'));
+        if (p.surge.recover) { F.dipUntil = t + p.surge.dip; F.accTrim = Math.max(0.55, (F.accTrim || 1) * 0.85); }
       }
       if (t < F.dipUntil) { ru = decel; who = 'surgeRec'; vbv = 1; vsv += 4; }
       F.RU = ru;

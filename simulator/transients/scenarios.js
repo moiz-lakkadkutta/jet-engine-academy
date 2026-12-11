@@ -108,7 +108,7 @@ expect never lightoff`
     title: 'Surge from an over-eager acceleration',
     hook: 'Blow too hard into a straw and it pushes back at you. A compressor does the same, violently.',
     watch: 'The acceleration schedule is set 60% too high. Fuel floods in, pressure behind the compressor shoots up and the operating point runs over the surge line on the map. Bang: flow reverses.',
-    lessonText: 'The compressor can only push air uphill against a pressure it can hold. Extra fuel heats the gas, which chokes the turbine and raises pressure behind the compressor. Cross the surge line and the flow breaks down and reverses for a moment: a surge. The FADEC detects the pressure collapse, cuts fuel and opens bleed valves.',
+    lessonText: 'The compressor can only push air uphill against a pressure it can hold. Extra fuel heats the gas, which chokes the turbine and raises pressure behind the compressor. Cross the surge line and the flow breaks down and reverses for a moment: a surge. The FADEC detects the pressure collapse, cuts fuel and opens bleed valves, then trims its own acceleration schedule so the second attempt clears the surge line.',
     tryThis: ['Change x1.6 to x1.2: fast and safe.', 'Turn off surge recovery: "at 0 set surge.recover off".'],
     script: `title Surge from over-fuelling
 engine airliner
@@ -116,7 +116,9 @@ init idle
 at 0  set accel x1.6
 at 1  tla 100
 at 15 end
-expect event surge before 4`
+expect event surge before 4
+expect never flameout
+expect at 10 Fn > 110`
   });
   add({
     id: 'vsv-misrig', group: 'Surge and stall', engine: 'airliner', level: 3, kind: 'lesson',
