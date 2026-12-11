@@ -1,6 +1,12 @@
 # Controls, sensors & engine systems
 
-Status: not started. A module thread will build `index.html` here.
+Status: first version shipped. Open [`index.html`](index.html) in a browser.
+
+**Be the FADEC.** You are the engine's computer for one flight, gate to gate. The 13 concepts are 13 moments of that flight: on the ground (sensors, fuel system, start, control theory, instrumentation lab), take-off and climb (control laws, variable geometry, FADEC architecture, bleed and power, anti-ice), cruise and descent (vibration and oil debris, certified software) and after shutdown (model-based control). Every stop has hook, intuition, in the engine, the maths, try it, go deeper and check yourself, over a live 3D engine with its fuel system, FADEC and harness. Twelve interactive benches include a spool-speed PI loop with windup, a slam-the-lever acceleration schedule, the fuel system with its bypass loop, a dual-channel FADEC fault panel, a start simulator (hot, hung, wet, bowed-rotor starts), sensor benches, vibration FFT and trial-weight balancing, and a Kalman health estimator.
+
+- Hands-on work: [`exercises/`](exercises/README.md) (Python notebooks with worked solutions, NASA C-MAPSS health monitoring, Arduino thermocouple rig in [`exercises/rig/`](exercises/rig/README.md)).
+- Design spec: [`DESIGN.md`](DESIGN.md).
+- Source: `src/` is built into `index.html` with `node tools/build.js` (run `npm i` in `tools/min/` once for the minifiers, or pass `--raw`). Playwright checks live in `test/`.
 
 ## Scope
 
