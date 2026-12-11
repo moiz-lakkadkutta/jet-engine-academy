@@ -1,55 +1,35 @@
 /* Build-your-own-engine sandbox: physics.
  * Free-wiring graph solver for gas-turbine, ram, electric and hybrid engines.
- * Dependency-free UMD. Browser: window.SandboxPhysics. Node: require('./sandbox-physics.js').
+ * UMD on top of the shared kit (kit/physics/gas.js, JetGas). Browser: window.SandboxPhysics. Node: require("./sandbox-physics.js").
  * Units are SI: K, Pa, kg/s, J/kg, W, N, m, rpm.
- * Self-test: `node simulator/sandbox/sandbox-physics.js` (exits non-zero on failure).
+ * Self-test: `node simulator/sandbox/src/sandbox-physics.js` (exits non-zero on failure).
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.SandboxPhysics = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('../../../kit/physics/gas.js'));
+  else root.SandboxPhysics = factory(root.JetGas);
+})(typeof self !== 'undefined' ? self : this, function (JetGas) {
   'use strict';
-  const VERSION = '0.1.0';
-  const R_AIR = 287.05, G0 = 9.80665, P_REF = 101325;
+  if (!JetGas) throw new Error('SandboxPhysics needs the shared kit (kit/physics/gas.js, JetGas) loaded first.');
+  const VERSION = '0.2.0';
+  const R_AIR = JetGas.thermo.R, G0 = 9.80665, P_REF = 101325;
 
   /* ------------------------------------------------------------------ */
-  /* 1. Thermodynamics: variable cp, tabulated h(T) and phi(T)            */
+  /* 1. Thermodynamics: the shared kit's real gas (JetGas)                */
   /* ------------------------------------------------------------------ */
-  // Dry air cp, J/kg/K (ideal gas, no dissociation), standard tables (about).
-  const CP_AIR = [[150,1002],[200,1002.5],[250,1003],[300,1005],[350,1008],[400,1013],[450,1020],[500,1029],[600,1051],[700,1075],[800,1099],[900,1121],[1000,1142],[1100,1160],[1200,1175],[1300,1189],[1400,1201],[1500,1211],[1600,1221],[1700,1229],[1800,1237],[2000,1250],[2200,1260],[2500,1275],[3000,1295],[3600,1315]];
-  // Extra cp of kerosene combustion products per unit f/(1+f), J/kg/K (fitted to Walsh & Fletcher, about).
-  const CP_PROD = [[150,200],[300,300],[600,900],[1000,1400],[1500,1750],[2000,2000],[3000,2300],[3600,2400]];
-  const TMIN = 150, TMAX = 3600, DT = 1;
-  const N = Math.round((TMAX - TMIN) / DT) + 1;
-  function interp(tab, T) {
-    if (T <= tab[0][0]) return tab[0][1];
-    for (let i = 1; i < tab.length; i++) if (T <= tab[i][0]) { const a = tab[i - 1], b = tab[i]; return a[1] + (b[1] - a[1]) * (T - a[0]) / (b[0] - a[0]); }
-    return tab[tab.length - 1][1];
-  }
-  const hA = new Float64Array(N), hP = new Float64Array(N), sA = new Float64Array(N), sP = new Float64Array(N);
-  (function build() {
-    // reference h = 0 at 298.15 K handled by offset after integration
-    for (let i = 1; i < N; i++) {
-      const T0 = TMIN + (i - 1) * DT, T1 = T0 + DT, Tm = (T0 + T1) / 2;
-      const ca = interp(CP_AIR, Tm), cp = interp(CP_PROD, Tm);
-      hA[i] = hA[i - 1] + ca * DT; hP[i] = hP[i - 1] + cp * DT;
-      sA[i] = sA[i - 1] + ca * Math.log(T1 / T0); sP[i] = sP[i - 1] + cp * Math.log(T1 / T0);
-    }
-    const iref = Math.round((298.15 - TMIN) / DT);
-    const ha = hA[iref], hp = hP[iref], sa = sA[iref], sp = sP[iref];
-    for (let i = 0; i < N; i++) { hA[i] -= ha; hP[i] -= hp; sA[i] -= sa; sP[i] -= sp; }
-  })();
-  function lookup(arr, T) {
-    if (!(T > TMIN)) T = TMIN; if (T > TMAX - 1e-6) T = TMAX - 1e-6;
-    const x = (T - TMIN) / DT, i = Math.floor(x), f = x - i;
-    return arr[i] + (arr[i + 1] - arr[i]) * f;
-  }
+  // cp(T) of dry air and of kerosene products come from JetGas (Walsh & Fletcher polynomials).
+  // The sandbox adds two fuel-chemistry knobs on top: cpm scales the products term
+  // (hydrogen, methane, ammonia burn to different products) and kR raises R with FAR.
+  // Enthalpy and entropy are referenced to zero at 298.15 K, the heating-value reference.
+  const TH = JetGas.thermo, TMIN = 150, TMAX = 3600, T_REF = 298.15;
+  const phiA = TH.phiA, phiB = TH.phiB;
+  const H0A = TH.hA(T_REF), H0B = TH.hB(T_REF), S0A = phiA(T_REF), S0B = phiB(T_REF);
+  const clampT = (T) => (!(T > TMIN) ? TMIN : T > TMAX ? TMAX : T);
   // gas = { FAR, cpm, kR } ; cpm scales the products term (fuel chemistry), kR raises R with FAR
   function prodFrac(g) { const f = g && g.FAR || 0; return f / (1 + f) * (g && g.cpm != null ? g.cpm : 1); }
   function Rgas(g) { const f = g && g.FAR || 0; return R_AIR * (1 + (g && g.kR || 0) * f); }
-  function h(T, g) { return lookup(hA, T) + prodFrac(g) * lookup(hP, T); }
-  function phi(T, g) { return lookup(sA, T) + prodFrac(g) * lookup(sP, T); }
-  function cp(T, g) { return interp(CP_AIR, T) + prodFrac(g) * interp(CP_PROD, T); }
+  function h(T, g) { T = clampT(T); return TH.hA(T) - H0A + prodFrac(g) * (TH.hB(T) - H0B); }
+  function phi(T, g) { T = clampT(T); return phiA(T) - S0A + prodFrac(g) * (phiB(T) - S0B); }
+  function cp(T, g) { return TH.cp(T, 0) + prodFrac(g) * (TH.cp(T, 1e9) - TH.cp(T, 0)); }
   function gamma(T, g) { const c = cp(T, g); return c / (c - Rgas(g)); }
   function invert(fn, target, g, lo, hi) {
     lo = lo || TMIN + 0.5; hi = hi || TMAX - 1;
@@ -78,14 +58,11 @@
   /* ------------------------------------------------------------------ */
   /* 2. Atmosphere (ISA + dT, to 32 km), flow helpers                      */
   /* ------------------------------------------------------------------ */
+  // ISA from the shared kit, limited to 32 km (the top of the sandbox's flight envelope)
   function atmosphere(alt, dT) {
     alt = Math.max(-500, Math.min(alt || 0, 32000)); dT = dT || 0;
-    let Tstd, P;
-    if (alt <= 11000) { Tstd = 288.15 - 0.0065 * alt; P = 101325 * Math.pow(Tstd / 288.15, 5.25588); }
-    else if (alt <= 20000) { Tstd = 216.65; P = 22632.06 * Math.exp(-G0 * (alt - 11000) / (R_AIR * 216.65)); }
-    else { Tstd = 216.65 + 0.001 * (alt - 20000); P = 5474.89 * Math.pow(Tstd / 216.65, -G0 / (R_AIR * 0.001)); }
-    const T = Tstd + dT, rho = P / (R_AIR * T), a = Math.sqrt(1.4 * R_AIR * T);
-    return { T, P, rho, a, Tstd };
+    const A = JetGas.atmosphere(alt, dT);
+    return { T: A.T, P: A.P, rho: A.rho, a: A.a, Tstd: A.T - dT };
   }
   // static -> total for a given Mach (variable cp, isentropic)
   function totalFromStatic(Ts, Ps, M, g) {

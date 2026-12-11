@@ -14,7 +14,7 @@ This is the reference for `gas.js` (`JetGas`) and `flowstation.js` (`JetFlowStat
 - **Derived quantities:** enthalpy h and the entropy function φ = ∫cp/T dT are integrated exactly. Isentropic processes satisfy Δφ = R·ln(P2/P1). TofH and TofPhi invert by Newton iteration, to 1e-8 K.
 - **R = 287.05 J/kg/K**, held constant. The effect of FAR on R is below 0.1%.
 - **Fuel:** Jet A-1, LHV 43.1 MJ/kg referenced at 298.15 K, density 800 kg/m³.
-- **Valid range:** 200 to 2,000 K for the fit. cp is clamped to 150 to 3,200 K so solvers stay smooth outside the range. Above 2,000 K, use a species model: the Experimental lab's model covers H2 and scramjets up to 4,000 K.
+- **Valid range:** 200 to 2,000 K for the fit. Above 2,000 K (since 1.2.0) each species' cp continues as a straight line along its slope at 2,000 K, with h and φ integrated exactly, because the polynomials themselves turn over (air's cp would go negative near 2,800 K). That tracks frozen-composition JANAF air within about 1.5% to 3,000 K. cp is clamped to 150 to 4,000 K. Above 2,000 K, use a species model: the Experimental lab's model covers H2 and scramjets up to 4,000 K.
 - **Not modelled:** dissociation (it matters above about 2,200 K), humidity, real-gas (compressibility) effects, and species-resolved products. For hydrogen fuel and scramjet temperatures, the Experimental lab's species model is the planned extension: it will be added here as a second property set, not as a copy.
 
 ## Atmosphere

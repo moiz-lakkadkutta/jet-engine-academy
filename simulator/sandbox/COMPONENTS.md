@@ -1,7 +1,7 @@
 # Engine Workshop: adding your own parts
 
 The workshop (`simulator/sandbox/`) accepts parts from other labs. A part is a plain object passed to
-`window.SandboxComponents.register(def)` (browser) or `require('./sandbox-physics.js').register(def)` (Node).
+`window.SandboxComponents.register(def)` (browser) or `require('./src/sandbox-physics.js').register(def)` (Node).
 `simulator/experimental/components.js` is loaded automatically if it exists, after the physics and before the UI,
 so anything it registers appears in the parts bin, the inspector, the wiring view and the solver.
 
