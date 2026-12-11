@@ -35,7 +35,8 @@ const m = JetCombustor.build(THREE, { tier: 'high' | 'medium' | 'low', envMap })
 scene.add(m.group);
 m.setState({ T3, P3, far, split: {dome, primary, dilution, cooling}, lit, mode: 'spray'|'premixed'|'diffusion', smd, arch: 'conv'|'rql'|'lean', pf });
 m.setLayer('air' | 'spray' | 'flame' | 'temperature' | 'emissions' | 'sound' | 'slice', on);
-m.explode(k);            // 0..1
+m.explode(k, offsets?);  // 0..1; offsets: optional { gCasing: [x, y, z], ... } in scene units (1 = 100 mm), replacing the built-in layout
+m.groupPoints(name);     // sampled vertices of one part group (gDiffuser, gCasing, gInnerCasing, gInj, gCowl, gDome, gOuterLiner, gInnerLiner, gNGV), for screen-space layout
 m.slice(xmm);            // temperature slice position
 m.setInterior('conv' | 'rql' | 'lean');
 m.update(t, dt, moving); // call every frame

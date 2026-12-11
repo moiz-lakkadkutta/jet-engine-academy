@@ -61,8 +61,8 @@ svg{display:block}
 .lab.dot small{display:none}
 #app.intro.introRail #rail{opacity:1}
 #app.phone.intro #stage{height:100%!important}
-.nudging .lfoot .btn-p{background:transparent;color:var(--s-ink);border:1px solid var(--s-line);box-shadow:none}
-#app.lab:not(.phone) #lesson{display:none}
+#app.nudging .lfoot .btn-p{background:transparent;color:var(--s-ink);border:1px solid var(--s-line);box-shadow:none}
+#app.v-lab:not(.phone) #lesson{display:none}
 #app:not(.phone) #lesson.fit{bottom:auto;max-height:calc(100% - var(--topH) - var(--railH) - 32px)}
 #app.intro #slowTag{display:none}
 #slowTag{position:absolute;font:500 14px/18px var(--f-mono);color:var(--ink-3);pointer-events:none;white-space:nowrap}
@@ -120,7 +120,7 @@ html.theme-dark .card,html:not(.theme-light) .card{}
 .card[hidden]{display:none}
 #lesson{left:16px;top:calc(var(--topH) + 8px);bottom:calc(var(--railH) + 24px);width:var(--cardW)}
 #bench{right:16px;top:calc(var(--topH) + 8px);bottom:calc(var(--railH) + 24px);width:var(--benchW)}
-#app.explore #lesson,#app.explore #bench{opacity:0;pointer-events:none;transform:translateY(12px)}
+#app.v-explore #lesson,#app.v-explore #bench{opacity:0;pointer-events:none;transform:translateY(12px)}
 #app.intro #lesson,#app.intro #bench,#app.intro #rail,#app.intro #stagectl,#app.intro .tb-nav,#app.intro #searchWrap,#app.intro #menuBtn,#app.intro .tb-title{opacity:0;pointer-events:none}
 .lhead{padding:20px 24px 0;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
@@ -323,7 +323,7 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 #layersPop.on{display:block}
 #layersPop h4{margin:4px 0 4px;font:600 14px/18px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--s-ink-2)}
 #explorePill{position:absolute;z-index:12;left:50%;top:calc(var(--topH) + 8px);transform:translateX(-50%);display:none}
-#app.explore #explorePill{display:inline-flex}
+#app.v-explore #explorePill{display:inline-flex}
 #explorePill.btn-o{background:var(--ctl);color:var(--ink);border-color:var(--line)}
 /* intro */
 #introLine{position:absolute;left:50%;bottom:22%;transform:translate(-50%,8px);width:min(720px,calc(100% - 40px));text-align:center;font:600 30px/36px var(--f-ui);letter-spacing:-.01em;opacity:0;transition:opacity .5s,transform .5s var(--ease-out);text-shadow:0 2px 24px #0c0f14;pointer-events:none;z-index:15;text-wrap:balance}
@@ -408,8 +408,10 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 #app.phone .tabs{padding:4px 10px 6px}
 #app.tiny .tabs{padding:4px 6px 6px}
 #app.phone .nudge{bottom:84px}
-#app.phone.explore #stage{height:100%}
-#app.phone.explore #rail{top:auto;bottom:0}
+#app.phone.v-explore #stage{height:100%}
+#app.pane.v-explore #stage{height:100%}
+#app.pane.v-explore #rail{top:auto;bottom:12px}
+#app.phone.v-explore #rail{top:auto;bottom:0}
 #app.phone #introLine{font-size:22px;line-height:28px;bottom:30%}
 #app.phone #introCard{bottom:calc(30% - 120px)}
 #app.phone #menu{left:8px;right:8px;width:auto}
@@ -471,6 +473,41 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 #app.rm *{transition-duration:1ms!important}
 .fadein{animation:fi .42s var(--ease-out)}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* ---------- exploded view ---------- */
+#xv{position:absolute;inset:0;pointer-events:none;display:none;z-index:6}
+#xv.on{display:block}
+#xlead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;transition:opacity .3s}
+#xv.ready #xlead{opacity:1}
+#xlead .xl{fill:none;stroke:#f4f1ea99;stroke-width:1.25;stroke-linejoin:round}
+#xlead .xl.xldim{stroke:#f4f1ea47}
+#xlead .xlh{fill:none;stroke:var(--accent-text);stroke-width:1.75;stroke-linejoin:round}
+#xlead .xd{fill:var(--ink);stroke:#0c0f14;stroke-width:1.5}
+#xlead .xdd{fill:#f4f1ea80;stroke:#0c0f14;stroke-width:1.5}
+#xhead{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .3s;padding:8px 10px 10px 14px;border-radius:14px;background:#0c0f14c4;border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#xhead .xh-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#xhead .xe{margin:0;font:500 14px/18px var(--f-mono);color:var(--ink-2)}
+#xhead .xasm{min-height:44px;padding:0 14px;background:var(--ctl);color:var(--ink);border-color:var(--line);flex:none}
+#xhead .xsent{margin:2px 0 0;font:400 15px/20px var(--f-ui);color:var(--ink)}
+#xhead .xsent b{font-weight:600}
+#xhead .xlearn{color:var(--accent-text);font-weight:500;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:12px 0;margin:-12px 0}
+#xlabs{list-style:none;margin:0;padding:0}
+.xlab{position:absolute;left:0;top:0;display:block;text-align:left;pointer-events:auto;padding:5px 12px 7px 10px;min-height:44px;border-radius:10px;background:#0c0f14cc;border:1px solid var(--line);color:var(--ink);opacity:0;transition:opacity .3s,background .15s,box-shadow .15s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#xv.ready .xlab{opacity:1}
+#xv.ready #xhead{opacity:1;pointer-events:auto}
+#xv:not(.ready) .xlab{pointer-events:none}
+#app.rm #xv,#app.rm #xv *{transition:none!important}
+#xv.ready .xlab.dim{opacity:.6}
+.xlab .xn{display:flex;align-items:baseline;gap:7px;font:600 15px/20px var(--f-ui)}
+.xlab .num{font:600 14px/20px var(--f-mono);color:var(--accent-text);min-width:10px;flex:none}
+.xlab .xr{display:block;font:400 14px/18px var(--f-ui);color:var(--ink-2);padding-left:17px}
+.xlab:hover,.xlab.hov{background:#171b22f0;box-shadow:0 0 0 1px #f4f1ea47}
+.xlab.sel{background:#22160ff2;box-shadow:0 0 0 1.5px var(--accent-text)}
+#app.v-exploded #slowTag,#app.v-exploded #exitCounter,#app.v-exploded #explorePill,#app.v-exploded #flatNote{display:none!important}
+#app.phone .xlab{padding:4px 8px 6px 8px}
+#sec .xdim{opacity:.3}
+#sec .xon{filter:drop-shadow(0 0 6px #ff7a3d)}
+#sec g[data-g]{transition:opacity .2s}
+@media (prefers-contrast:more){.xlab{background:#0c0f14}#xlead .xl{stroke:var(--ink)}}
 </style>
 </head>
 <body>
@@ -517,7 +554,7 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 (function(){'use strict';
 window.B = window.B || {};
 try { B.data = JSON.parse(document.getElementById('bdata').textContent); } catch (e) { B.data = null; }
-B.MODEL_HASH = 'aa74265d'; B.MODEL_VERSION = '1.0.0';
+B.MODEL_HASH = 'e4aaed0d'; B.MODEL_VERSION = '1.1.0';
 }());
 /*<combustor-model>*/
 /* JetCombustor: a procedural annular combustor for three.js r147 (UMD).
@@ -525,7 +562,7 @@ B.MODEL_HASH = 'aa74265d'; B.MODEL_VERSION = '1.0.0';
    Engine axis +x (flow direction). The cut window is centred on +y (azimuth 0). */
 (function (root) {
 'use strict';
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 var PROFILE = {
   outerCasing: [[-170, 412], [-120, 412], [-60, 420], '|', [-50, 505], [0, 520], [200, 520], [290, 492], [350, 472]],
   innerCasing: [[-170, 388], [-120, 388], [-60, 380], '|', [-50, 300], [0, 285], [200, 290], [290, 368], [350, 388]],
@@ -534,7 +571,7 @@ var PROFILE = {
   outerCowl: [[0, 462], [-25, 455], [-48, 428]],
   innerCowl: [[0, 338], [-25, 345], [-48, 372]]
 };
-var N_INJ = 18, INJ_R = 400, CUT_CASING = 80, CUT_LINER = 40;
+var N_INJ = 18, INJ_R = 400, CUT_CASING = 80, CUT_LINER = 40, DIFF_X = -60;
 var DEG = Math.PI / 180;
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function lerp(a, b, k) { return a + (b - a) * k; }
@@ -778,19 +815,25 @@ function build(THREE, opts) {
   /* ---------------- shells ---------------- */
   var seg = TIER.seg;
   // outer casing: removed from -80 to +80 degrees
+  // the walls ahead of the dump (x <= -60) are the pre-diffuser: their own group, so the exploded view can lift them off
+  function splitAt(pts) { var i = 0; while (i < pts.length - 1 && pts[i][0] < DIFF_X - 1e-6) i++; return i; }
   (function () {
-    var p = S.outerCasing, po = offsetPts(p, -8);
+    var p = S.outerCasing, po = offsetPts(p, -8), n = splitAt(p);
     var a0 = CUT_CASING * DEG, a1 = (360 - CUT_CASING) * DEG;
-    mesh(revolve(p, a0, a1, seg), M.casing, 'casing', groups.gCasing);
-    mesh(revolve(po, a0, a1, seg, { flip: true }), M.casing, 'casing', groups.gCasing);
-    mesh(capStrip(p, po, a0), M.capCasing, 'casing', groups.gCasing);
-    mesh(capStrip(p, po, a1), M.capCasing, 'casing', groups.gCasing);
+    [[p.slice(0, n + 1), po.slice(0, n + 1), 'diffuser', groups.gDiffuser], [p.slice(n), po.slice(n), 'casing', groups.gCasing]].forEach(function (w) {
+      mesh(revolve(w[0], a0, a1, seg), M.casing, w[2], w[3]);
+      mesh(revolve(w[1], a0, a1, seg, { flip: true }), M.casing, w[2], w[3]);
+      mesh(capStrip(w[0], w[1], a0), M.capCasing, w[2], w[3]);
+      mesh(capStrip(w[0], w[1], a1), M.capCasing, w[2], w[3]);
+    });
     // inner casing: full ring (8 mm inward)
-    var q = S.innerCasing, qo = offsetPts(q, 8);
-    mesh(revolve(q, 0, 2 * Math.PI, seg, { flip: true }), M.casing, 'casing', groups.gInnerCasing);
-    mesh(revolve(qo, 0, 2 * Math.PI, seg), M.casing, 'casing', groups.gInnerCasing);
+    var q = S.innerCasing, qo = offsetPts(q, 8), m = splitAt(q);
+    [[q.slice(0, m + 1), qo.slice(0, m + 1), 'diffuser', groups.gDiffuser], [q.slice(m), qo.slice(m), 'casing', groups.gInnerCasing]].forEach(function (w) {
+      mesh(revolve(w[0], 0, 2 * Math.PI, seg, { flip: true }), M.casing, w[2], w[3]);
+      mesh(revolve(w[1], 0, 2 * Math.PI, seg), M.casing, w[2], w[3]);
+    });
   })();
-  // diffuser walls are the first part of the casing profiles: mark proxies there
+  // diffuser walls are the first part of the casing profiles (their own group, above): mark proxies there
   // liners
   var linerMeshes = {};
   (function () {
@@ -1255,9 +1298,25 @@ function build(THREE, opts) {
     fx.sound.visible = layers.sound;
     if (on) { if (name === 'temperature') paintFaces(); if (name === 'slice') paintSlice(); if (name === 'air') recolorRibbons(); }
   }
-  function explode(k) {
+  function explode(k, offs) { // offs: optional { group: [x, y, z] } in scene units, replacing the built-in layout
     explodeK = clamp(k, 0, 1);
+    if (offs) Object.keys(offs).forEach(function (g) { if (offsets[g]) offsets[g] = offs[g].slice(); });
     Object.keys(offsets).forEach(function (g) { var o = offsets[g]; groups[g].position.set(o[0] * explodeK, o[1] * explodeK, o[2] * explodeK); });
+  }
+  // sample points of each group's visible geometry, in the group's own frame (assembled), for screen-space layout
+  function groupPoints(name, maxPer) {
+    var out = [], g = groups[name]; if (!g) return out; maxPer = maxPer || 240;
+    var v = new THREE.Vector3(), mi = new THREE.Matrix4();
+    g.children.forEach(function (o) {
+      if (!o.isMesh || o.userData.proxy || !o.geometry || (o.material && o.material.visible === false)) return;
+      var pos = o.geometry.attributes.position, n = pos.count, inst = o.isInstancedMesh ? o.count : 1;
+      var per = Math.max(8, Math.floor(maxPer / Math.max(1, Math.sqrt(inst)))), step = Math.max(1, Math.floor(n / per));
+      for (var j = 0; j < inst; j++) {
+        if (o.isInstancedMesh) o.getMatrixAt(j, mi);
+        for (var i = (j * 7) % step; i < n; i += step) { v.fromBufferAttribute(pos, i); if (o.isInstancedMesh) v.applyMatrix4(mi); v.applyMatrix4(o.matrix); out.push(v.x, v.y, v.z); }
+      }
+    });
+    return out;
   }
   function slice(x) { placeSlice(x); if (layers.slice) paintSlice(); }
   function setEmissionRates(r) { for (var k in r) emRates[k] = r[k]; }
@@ -1310,7 +1369,8 @@ function build(THREE, opts) {
   }
   function exposedInjectors() { var n = 0; for (var i = 0; i < N_INJ; i++) { var a = ((injAngles[i] / DEG + 180) % 360 + 360) % 360 - 180; if (Math.abs(a) <= CUT_LINER + 0.01) n++; } return n; }
   function explodeCheck() { // meridional outlines of each group, moved by the exploded offsets; no two groups may touch
-    var L = { gCasing: [S.outerCasing, [[38, 470], [38, 560]]], gInnerCasing: [S.innerCasing], gDiffuser: [[[-160, 392], [-120, 408]]], gCowl: [sampleProfile(PROFILE.outerCowl, 6), sampleProfile(PROFILE.innerCowl, 6)],
+    var oc = S.outerCasing, ic = S.innerCasing, on = splitAt(oc), inn = splitAt(ic);
+    var L = { gCasing: [oc.slice(on), [[38, 470], [38, 560]]], gInnerCasing: [ic.slice(inn)], gDiffuser: [oc.slice(0, on + 1), ic.slice(0, inn + 1), [[-160, 392], [-120, 408]]], gCowl: [sampleProfile(PROFILE.outerCowl, 6), sampleProfile(PROFILE.innerCowl, 6)],
       gInj: [[[-40, 575], [-40, 430], [-8, 400]], [[-60, 575], [-20, 575]]], gDome: [[[-6, 340], [6, 460]], [[0, 385], [0, 415]]], gOuterLiner: [S.outerLiner], gInnerLiner: [S.innerLiner], gNGV: [[[300, 405], [300, 455]], [[345, 388], [345, 472]]] };
     var segs = []; Object.keys(L).forEach(function (g) { var o = offsets[g]; L[g].forEach(function (pl) { var pts = pl.filter(function (p) { return Array.isArray(p); }); for (var i = 0; i + 1 < pts.length; i++) segs.push({ g: g, a: [pts[i][0] + o[0] * 100, pts[i][1] + o[1] * 100], b: [pts[i + 1][0] + o[0] * 100, pts[i + 1][1] + o[1] * 100] }); }); });
     function dPS(p, a, b) { var vx = b[0] - a[0], vy = b[1] - a[1], l = vx * vx + vy * vy, t = l ? clamp(((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l, 0, 1) : 0; return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy); }
@@ -1336,7 +1396,7 @@ function build(THREE, opts) {
   setState({}); explode(0); setLayer('flame', true);
   return { group: group, parts: parts, groups: groups, proxies: proxies, anchors: anchors, layers: layers, fx: fx, state: ST, exitCount: exitCount,
     setState: setState, setLayer: setLayer, explode: explode, slice: slice, setInterior: setInterior, setEmissionRates: setEmissionRates, setSound: setSound,
-    update: update, stats: stats, holeCount: holeCount, exposedInjectors: exposedInjectors, explodeCheck: explodeCheck, dispose: dispose, uTime: uTime, getSliceX: function () { return sliceX; }, P3: P3, tier: tier };
+    update: update, stats: stats, holeCount: holeCount, exposedInjectors: exposedInjectors, explodeCheck: explodeCheck, groupPoints: groupPoints, getOffsets: function () { return JSON.parse(JSON.stringify(offsets)); }, dispose: dispose, uTime: uTime, getSliceX: function () { return sliceX; }, P3: P3, tier: tier };
 }
 var JetCombustor = { VERSION: VERSION, PROFILE: PROFILE, SAMPLED: S, N_INJ: N_INJ, INJ_R: INJ_R, CUT_CASING: CUT_CASING, CUT_LINER: CUT_LINER, SLOTS: SLOTS,
   sampleProfile: sampleProfile, radiusAt: radiusAt, linerH: linerH, build: build, field: field, airFrac: airFrac, rampRGB: rampRGB };
@@ -2530,12 +2590,12 @@ B.freeRect = () => {
   let x0 = 0, x1 = W, y0 = topH, y1 = H;
   if (B.layout === 'wide') {
     y1 = H - railH - 24;
-    if (!a.classList.contains('explore') && !a.classList.contains('intro')) {
+    if (!a.classList.contains('v-explore') && !a.classList.contains('intro')) {
       const ls = $('#lesson'), bs = $('#bench');
       if (ls && !ls.hidden) x0 = ls.offsetLeft + (ls.classList.contains('tucked') ? 76 : ls.offsetWidth) + 8; // the target width, not mid-transition
       if (bs && !bs.hidden) x1 = bs.offsetLeft - 8;
     }
-  } else if (a.classList.contains('explore') && B.layout === 'phone') { y1 = H - 56; }
+  } else if (a.classList.contains('v-explore')) { y1 = B.layout === 'phone' ? H - 56 : H - railH - 24; }
   if (x1 - x0 < 200) { x0 = 0; x1 = W; }
   return { x: x0, y: y0, w: Math.max(50, x1 - x0), h: Math.max(50, y1 - y0) };
 };
@@ -2712,7 +2772,7 @@ function openConcept(id, part) {
   const sameConcept = cur.view === 'concept' && cur.id === id;
   Object.assign(cur, { view: 'concept', id, part }); card().classList.remove('fit');
   ST.last = id; ST.part[id] = part; (ST.seen[id] = ST.seen[id] || []).includes(part) || ST.seen[id].push(part); B.save();
-  setNav(null); hideNudge(); app().classList.remove('explore', 'lab');
+  setNav(null); hideNudge(); app().classList.remove('v-explore', 'v-lab');
   const c = card(); c.hidden = false; c.classList.toggle('glass', false);
   if (!sameConcept || !$('.tabs', c)) {
     c.innerHTML = `<button class="tuckBtn" aria-expanded="true" aria-label="Tuck the lesson away to give the bench and 3D view more room" title="Tuck the lesson away"><svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M15 6l-6 6 6 6"/></svg></button>` + head(L) + `<div class="tabs" role="tablist" aria-label="Parts of this idea, 7 steps">${B.PARTS.map(([k, n], i) => `<button role="tab" data-p="${k}" aria-selected="false" aria-label="Step ${i + 1} of 7: ${n}" title="${n}" tabindex="-1"><span class="tdot"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TAB_ICO[k]}</svg></span><span class="tl" aria-hidden="true">${n}</span><span class="ts" aria-hidden="true">${TAB_SHORT[k]}</span></button>`).join('')}</div><div class="lbody" tabindex="-1"></div><div class="lfoot"></div>`;
@@ -2835,7 +2895,7 @@ B.goalList = (host, id, list) => {
 function setNav(v) { $$('.tb-nav a').forEach(a => a.setAttribute('aria-current', a.dataset.v === v ? 'page' : 'false')); }
 function panel(html, cls) { const c = card(); c.hidden = false; c.classList.toggle('fit', cur.view === 'home'); c.classList.remove('compact'); c.innerHTML = `<div class="lbody panel ${cls || ''}">${html}</div>`; return $('.lbody', c); }
 function view(v) {
-  hideNudge(); closeBench(); app().classList.remove('explore', 'lab');
+  hideNudge(); closeBench(); app().classList.remove('v-explore', 'v-lab');
   Object.assign(cur, { view: v, id: null, part: null });
   setNav(v === 'analogies' ? null : v); document.title = 'Fire in a hurricane: combustion, fuels & emissions';
   B.labels && B.labels.set([]);
@@ -2862,7 +2922,7 @@ const VIEWS = {
   },
   practice() { const b = panel(''); renderPractice(b); },
   analogies() { const b = panel(''); renderAnalogies(b); },
-  lab() { app().classList.add('lab'); B.openLabBench(); B.stage && B.stage.flyTo('home'); }
+  lab() { app().classList.add('v-lab'); B.openLabBench(); B.stage && B.stage.flyTo('home'); }
 };
 function warmup(host) {
   const pool = [];
@@ -3006,7 +3066,7 @@ function openMenu(on) {
 }
 function closePops() { openMenu(false); $('#layersPop').classList.remove('on'); }
 function describe() {
-  const t = B.stage ? B.stage.describe() : 'The combustor is not shown.';
+  const t = B.xv && B.xv.active() ? 'Exploded view, front to back in assembly order: ' + B.XPARTS.map((p, i) => (i + 1) + ', ' + p.n.toLowerCase() + ': ' + p.r.toLowerCase()).join('; ') + '.' : B.stage ? B.stage.describe() : 'The combustor is not shown.';
   B.say(t);
   const d = document.createElement('div'); d.className = 'speedTag'; d.style.cssText = 'left:16px;right:16px;white-space:normal;border-radius:14px;top:' + (B.freeRect().y + 8) + 'px;pointer-events:auto;z-index:30'; d.textContent = t; $('#stage').appendChild(d); setTimeout(() => d.remove(), 9000); d.onclick = () => d.remove();
 }
@@ -3072,9 +3132,16 @@ function buildStageCtl() {
   placeStageCtl();
 }
 B.buildStageCtl = buildStageCtl;
+function setExplode(on, instant) {
+  SC.explode = !!on;
+  // on phones and panes the stage is too small for six labelled parts: taking it apart opens the stage full screen, assembling closes it again
+  if (B.layout !== 'wide') { if (SC.explode && !app().classList.contains('v-explore')) { xAuto = true; B.toggleExplore(true, true); } else if (!SC.explode && xAuto) { xAuto = false; B.toggleExplore(false, true); } }
+  B.stage.explode(SC.explode, instant);
+}
+B.setExplode = (on, instant) => { if (!B.stage || !!on === SC.explode) return; setExplode(on, instant); buildStageCtl(); };
 B.act = (a) => {
   if (!B.stage) return;
-  if (a === 'explode') { SC.explode = !SC.explode; B.stage.explode(SC.explode); }
+  if (a === 'explode') setExplode(!SC.explode);
   if (a === 'slice') { SC.slice = !SC.slice; B.stage.setLayer('slice', SC.slice); if (SC.slice) B.stage.slice(B.stage.sliceX || 120); }
   if (a === 'heat') { SC.heat = !SC.heat; B.setFlame({ heat: SC.heat }); }
   if (a === 'play') { SC.playing = !SC.playing; B.stage.setPlay(SC.playing); }
@@ -3098,11 +3165,14 @@ function layersPop(btn, withActions, keep) {
   $$('[data-ts]', p).forEach(b => b.onclick = () => { B.stage.setTimeScale(+b.dataset.ts); layersPop(null, withActions, true); });
   const sl = $('#slX', p); if (sl) sl.oninput = () => { B.stage.slice(+sl.value); $('#slXo').textContent = sl.value + ' mm'; };
 }
-B.toggleExplore = on => {
-  const a = app(); const v = on == null ? !a.classList.contains('explore') : on;
-  a.classList.toggle('explore', v); const b = $('#scExplore'); if (b) b.setAttribute('aria-pressed', v);
-  requestAnimationFrame(() => { layout(); });
-  B.say(v ? 'Explore mode. Press H or Back to lesson to return.' : 'Back to the lesson.');
+let xAuto = false;
+B.toggleExplore = (on, fromExplode) => {
+  const a = app(); const v = on == null ? !a.classList.contains('v-explore') : on;
+  a.classList.toggle('v-explore', v); const b = $('#scExplore'); if (b) b.setAttribute('aria-pressed', v);
+  if (!v && !fromExplode && SC.explode && B.layout !== 'wide' && B.stage) { SC.explode = false; xAuto = false; B.stage.explode(false); buildStageCtl(); }
+  if (!fromExplode) xAuto = false;
+  layout(); requestAnimationFrame(() => { layout(); });
+  if (!fromExplode) B.say(v ? 'Explore mode. Press H or Back to lesson to return.' : 'Back to the lesson.');
 };
 
 /* ---------- intro (section 1.1) ---------- */
@@ -3158,7 +3228,7 @@ function keys(e) {
   const t = e.target, typing = t && (t.tagName === 'INPUT' && t.type !== 'range' || t.tagName === 'TEXTAREA' || t.isContentEditable);
   if (typing) return;
   if (e.key === '/' ) { e.preventDefault(); B.openSearch(); return; }
-  if (e.key === 'Escape') { closePops(); hideNudge(); if (app().classList.contains('explore')) B.toggleExplore(false); if ($('#bench').classList.contains('full')) $('#bFull').click(); return; }
+  if (e.key === 'Escape') { closePops(); hideNudge(); if (app().classList.contains('v-explore')) B.toggleExplore(false); if ($('#bench').classList.contains('full')) $('#bFull').click(); return; }
   if (t && t.tagName === 'INPUT') return;
   const onStage = t === document.body || (t && t.closest && (t.closest('#stage') || t.id === 'gl' || t.id === 'sec'));
   const k = e.key.toLowerCase();
@@ -3205,6 +3275,8 @@ B.boot = () => {
   let rz = 0; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { const was = B.layout; layout(); if (was !== B.layout) { buildStageCtl(); route(); } }); });
   if (mq.addEventListener) mq.addEventListener('change', layout);
   $('#stage').addEventListener('transitionend', e => { if (e.target.id === 'stage' && e.propertyName === 'height') layout(); });
+  // the phone stage animates its height (explore, exploded view, Try it): keep the renderer and camera in step every frame, not only at the end
+  if (window.ResizeObserver) { let q = 0; new ResizeObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; if (B.stage) B.stage.resize(); placeStageCtl(); }); }).observe($('#stage')); }
   B.stage = B.stage2d; // until 3D proves itself
   B.stage.init();
   layout(); buildStageCtl();
@@ -3213,7 +3285,7 @@ B.boot = () => {
   const wantIntro = !ST.introSeen && !B.OPT.nointro && (!r || r === 'home');
   if (wantIntro) startIntro(); else { app().classList.remove('intro'); route(); }
   let last = performance.now();
-  const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; tweenStep(now); B.guard(() => { if (B.stage && B.stage.frame) B.stage.frame(now, dt); }, null, 'frame'); if (B.labels) B.labels.update(); if (introOn) posTags(); requestAnimationFrame(loop); };
+  const loop = now => { const dt = Math.min(0.1, (now - last) / 1000); last = now; tweenStep(now); B.guard(() => { if (B.stage && B.stage.frame) B.stage.frame(now, dt); }, null, 'frame'); if (B.labels) B.labels.update(); if (B.xv) B.guard(() => B.xv.update(), null, 'xv'); if (introOn) posTags(); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
   layout();
   const t3 = () => B.guard(B.try3d, null, '3D stage');
@@ -3225,6 +3297,7 @@ B.swapStage = s => {
   try { s.init(); } catch (e) { ok = false; ERR.push('stage init: ' + (e && e.message)); }
   if (!ok) { if (s.hide) try { s.hide(); } catch (e) {} if (s === B.stage2d) return false; if (old !== B.stage2d) { B.stage = B.stage2d; B.stage2d.init(); } return false; }
   B.stage = s; if (old && old.hide) old.hide();
+  if (B.SC && B.SC.explode) { if (old && old.explode) try { old.explode(false, true); } catch (e) {} s.explode(true, true); } // a stage swap keeps the exploded view
   push();
   layout(); buildStageCtl();
   if (introOn) { const b = B.curBeat || 'dark'; B.stage.intro(b); B.stage.flyTo(b === 'home' ? 'home' : 'intro', true); }
@@ -3252,7 +3325,7 @@ B.STOPS = {
   injector: [-10, 400, 'face', -38, 280, 210], flameFace: [50, 400, 'face', -25, 380, 270], section: [120, 400, 'face', -12, 560, 300],
   fuelPath: [-45, 500, 70, 30, 420, 300], ring: [0, 0, 90, 0, 1250, 1250, 1150, 1150], exit: [320, 430, 'face', -25, 360, 260] };
 B.stopBox = name => { const s = B.STOPS[name] || B.STOPS.home; const ph = B.layout === 'phone' && s[6]; return { x: s[0], r: s[1], yaw: s[2], el: s[3], w: ph ? s[6] : s[4], h: ph ? s[7] : s[5] }; };
-B.ANCH = { diffuser: [-110, 400, -30], cowl: [-30, 360, 20], swirler: [0, 430, 0], injector: [-38, 470, 20], manifold: [-40, 575, 70], igniter: [38, 520, 50], dome: [2, 352, -20], liner: [200, 345, -10], primaryHoles: [72, 457, 10], dilutionHoles: [158, 360, 10], coolingSlots: [104, 462, 10], casing: [120, 520, 85], ngv: [320, 455, 5], flame: [45, 400, 0], exit: [300, 430, 0], primary: [45, 400, 0] };
+B.ANCH = { diffuser: [-110, 400, -30], cowl: [-30, 360, 20], swirler: [0, 430, 0], injector: [-38, 470, 20], manifold: [-40, 575, 70], igniter: [38, 520, 50], dome: [2, 352, -20], liner: [200, 345, -10], primaryHoles: [72, 457, 10], dilutionHoles: [158, 360, 10], coolingSlots: [104, 345, 25], casing: [120, 520, 85], ngv: [320, 455, 5], flame: [45, 400, 0], exit: [300, 430, 0], primary: [45, 400, 0] };
 
 /* ---------- labels: direct, leader lines, never overlapping ---------- */
 B.labels = {
@@ -3284,6 +3357,10 @@ B.labels = {
   },
   hidePick() { if (this.pick) { this.pick.remove(); this.pick = null; document.removeEventListener('pointerdown', this._off); } },
   update(force) {
+    if (B.xv && B.xv.active()) { // the exploded view owns the stage labels: lesson pins would float over empty space
+      this.hidePick(); this.items.forEach(it => { if (it.last !== 'h') { it.el.style.visibility = 'hidden'; it.last = 'h'; } });
+      const ld = document.getElementById('leaders'); if (ld && ld.innerHTML) ld.innerHTML = ''; return;
+    }
     const S = B.stage; if (!S || !this.items.length) { const ld = document.getElementById('leaders'); if (ld && ld.innerHTML) ld.innerHTML = ''; return; }
     const fr = B.freeRect(), placed = [];
     let lines = '';
@@ -3315,6 +3392,161 @@ B.labels = {
   boxes() { return this.items.filter(it => it.el.style.visibility === 'visible').map(it => it.el.getBoundingClientRect()); }
 };
 
+/* ---------- the exploded view (shared by the 3D and the 2D stage) ----------
+   The parts sit in assembly order along one axis. Bench (wide stages): the axis runs across, numbered labels sit in one row above and one
+   below, alternating. Stack (tall stages): the axis runs down, the labels sit in one column on the right. Every leader runs straight out of
+   its part to a bus line clear of all parts, then slants to its label. The labels keep the parts' order, so no two leaders cross. */
+B.XPARTS = [
+  { id: 'diffuser', n: 'Diffuser', r: 'Slows the air so a flame can live in it', m: 'Air leaves the compressor at about 160 m/s. This widening passage slows it before it meets the flame.', l: 'b3' },
+  { id: 'casing', n: 'Casings, outer and inner', r: 'Hold 40 bar; carry the two igniters', m: 'The pressure vessel round everything, about 40 bar at take-off. The two igniters pass through it.', l: 'b3' },
+  { id: 'injector', n: 'Fuel manifold and injectors', r: 'Spray the fuel as a fine mist', m: 'Two ring pipes share the fuel among 18 injectors. Each tears it into drops of 20 to 60 µm.', l: 'b6' },
+  { id: 'dome', n: 'Swirlers and dome', r: 'Spin the air into a sheltering vortex', m: 'Each swirler spins its air so hot gas circles back and relights the fresh mix. The dome holds all 18.', l: 'b3' },
+  { id: 'liner', n: 'Liner, outer and inner', r: 'Holds the flame; rows of holes feed air in', m: 'Thin walls that hold the flame. Rows of holes let air in by stages; films of cool air shield the metal.', l: 'b3' },
+  { id: 'ngv', n: 'Nozzle guide vanes', r: 'Turn the hot gas into the turbine', m: 'The first turbine vanes turn the gas about 72° and speed it up. They meet the hottest streaks.', l: 'b8' }];
+B.XPART_OF = { diffuser: 'diffuser', casing: 'casing', igniter: 'casing', manifold: 'injector', injector: 'injector', pigtail: 'injector', swirler: 'dome', dome: 'dome', cowl: 'dome', liner: 'liner', primaryHoles: 'liner', dilutionHoles: 'liner', coolingSlots: 'liner', ngv: 'ngv' };
+const XV = B.xv = {
+  k: 0, sel: null, el: null, shown: false, last: '', lay: null, sizeKey: '', hMax: 0,
+  active() { return this.k > 0.001; },
+  build() {
+    if (this.el) return;
+    const d = document.createElement('div'); d.id = 'xv';
+    d.innerHTML = `<svg id="xlead" aria-hidden="true"></svg><div id="xhead"><div class="xh-row"><p class="xe">Exploded view · assembly order</p><button class="btn-o xasm" type="button">Assemble</button></div><p class="xsent" aria-live="polite"></p></div><ol id="xlabs" aria-label="The six parts, front to back">${B.XPARTS.map((p, i) => `<li><button class="xlab" type="button" data-x="${p.id}" aria-pressed="false" aria-label="${i + 1}. ${B.esc(p.n)}: ${B.esc(p.r)}"><span class="xn"><span class="num">${i + 1}</span><span>${B.esc(p.n)}</span></span><span class="xr">${B.esc(p.r)}</span></button></li>`).join('')}</ol>`;
+    document.getElementById('stage').appendChild(d); this.el = d;
+    d.querySelector('.xasm').onclick = () => { if (B.SC && B.SC.explode) B.act('explode'); };
+    d.querySelector('.xsent').addEventListener('click', e => { if (e.target.closest('.xlearn') && B.layout !== 'wide' && B.SC && B.SC.explode) B.act('explode'); });
+    d.querySelectorAll('.xlab').forEach(b => {
+      b.onclick = () => this.select(this.sel === b.dataset.x ? null : b.dataset.x);
+      b.onpointerenter = () => this.hover(b.dataset.x); b.onpointerleave = () => this.hover(null);
+    });
+    this.sentence();
+  },
+  sentence() {
+    const s = this.el && this.el.querySelector('.xsent'); if (!s) return;
+    const p = this.sel && B.XPARTS.find(q => q.id === this.sel);
+    if (!p) { s.innerHTML = 'Six parts, front to back, in the order they go together. Tap a part or its label to see what it does.'; return; }
+    const L = B.lesson(p.l);
+    s.innerHTML = `<b>${B.XPARTS.indexOf(p) + 1}. ${B.esc(p.n)}.</b> ${B.esc(p.m)} ${L ? `<a class="xlearn" href="#${p.l}">Learn more: ${B.esc(L.name)}</a>` : ''}`;
+  },
+  select(id, quiet) {
+    if (id && !B.XPARTS.some(p => p.id === id)) id = null;
+    this.sel = id || null; this.last = '';
+    const S = B.stage; if (S && S.xHighlight) S.xHighlight(this.sel);
+    if (this.el) this.el.querySelectorAll('.xlab').forEach(b => b.setAttribute('aria-pressed', b.dataset.x === this.sel ? 'true' : 'false'));
+    this.sentence();
+    if (!quiet && this.sel) { const p = B.XPARTS.find(q => q.id === this.sel); B.say(p.n + '. ' + p.m); }
+  },
+  hover(id) { this.hov = id; this.last = ''; },
+  limits() {
+    const fr = B.freeRect(), ph = B.layout === 'phone', st = document.getElementById('stage').getBoundingClientRect();
+    const lim = { l: fr.x + (ph ? 8 : 16), r: fr.x + fr.w - (ph ? 8 : 16), t: fr.y + (ph ? 6 : 10), b: fr.y + fr.h - 8 };
+    const tb = document.getElementById('stagectl');
+    if (tb && tb.offsetWidth) { const r = tb.getBoundingClientRect(), top = r.top - st.top; if (top > lim.t + 120 && top < lim.b + 8 && r.left - st.left < lim.r) lim.b = Math.min(lim.b, top - 10); }
+    return lim;
+  },
+  /* where things go: the header, the orientation, the rectangle the camera fits the parts into */
+  geom() {
+    this.build();
+    const vis = this.el.classList.contains('on'); if (!vis) this.el.classList.add('on'); // measured sizes need layout
+    try { return this.geom0(); } finally { if (!vis) this.el.classList.remove('on'); }
+  },
+  geom0() {
+    const lim = this.limits(), ph = B.layout === 'phone', W = lim.r - lim.l;
+    const hw = Math.min(W, 640), hd = this.el.querySelector('#xhead');
+    if (this.headKey !== hw) { // the header keeps one height whatever part is picked: measure the longest text once per width
+      hd.style.width = hw + 'px'; hd.style.minHeight = ''; const keep = this.sel; let mh = 0;
+      [null].concat(B.XPARTS.map(p => p.id)).forEach(id => { this.sel = id; this.sentence(); mh = Math.max(mh, hd.offsetHeight); });
+      this.sel = keep; this.sentence(); hd.style.minHeight = mh + 'px'; this.headKey = hw; this.headH = mh;
+    }
+    const headH = Math.max(this.headH || 0, ph ? 96 : 74);
+    const t = lim.t + headH + 10, H = lim.b - t;
+    const orient = W / Math.max(H, 1) >= 1.2 ? 'bench' : 'stack';
+    const head = { x: lim.l + (W - hw) / 2, y: lim.t, w: hw, h: headH };
+    const labs = [...this.el.querySelectorAll('.xlab')];
+    if (orient === 'bench') {
+      const lw = Math.floor(Math.min(236, (W - 12 * 2) / 3));
+      const key = 'b' + lw; if (key !== this.sizeKey) { labs.forEach(b => { b.style.width = ''; b.style.maxWidth = lw + 'px'; }); this.sizeKey = key; this.hMax = Math.max(44, ...labs.map(b => b.offsetHeight)); }
+      const band = this.hMax + 38;
+      return { lim, orient, head, t, lw, band, parts: { x: lim.l + 8, y: t + band, w: W - 16, h: Math.max(60, H - 2 * band) } };
+    }
+    const cw = Math.round(clamp(W * 0.5, 160, 260));
+    const key = 's' + cw; if (key !== this.sizeKey) { labs.forEach(b => { b.style.maxWidth = ''; b.style.width = cw + 'px'; }); this.sizeKey = key; this.hMax = Math.max(44, ...labs.map(b => b.offsetHeight)); }
+    /* a tall stage leaves the stack narrower than its slot: centre parts and labels together instead of pinning them to the edges */
+    const full = Math.max(60, W - cw - 48), pw = this.fitW && this.fitW.key === W + 'x' + H ? Math.min(full, this.fitW.w) : full, x0 = lim.l + 4 + Math.max(0, (full - pw) / 2);
+    return { lim, orient, head, t, cw, col: x0 + pw + 44, parts: { x: x0, y: t + 6, w: pw, h: Math.max(60, H - 12) }, key: W + 'x' + H };
+  },
+  /* screen box of a flat [x, y, x, y, ...] list, and an anchor on the part's own outline facing side s ('a' above, 'b' below, 'r' right) */
+  box(P) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i = 0; i < P.length; i += 2) { const x = P[i], y = P[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return { x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; },
+  anchor(P, B0, s) {
+    let best = null;
+    for (const f of [0.25, 0.4, 0.5]) {
+      for (let i = 0; i < P.length; i += 2) { const x = P[i], y = P[i + 1];
+        if (s === 'r') { if (Math.abs(y - B0.cy) > B0.h * f) continue; if (!best || x > best[0]) best = [x, y]; }
+        else { if (Math.abs(x - B0.cx) > B0.w * f) continue; if (!best || (s === 'a' ? y < best[1] : y > best[1])) best = [x, y]; } }
+      if (best) break;
+    }
+    return best || [s === 'r' ? B0.x1 : B0.cx, s === 'a' ? B0.y0 : s === 'b' ? B0.y1 : B0.cy];
+  },
+  /* lay out labels for the parts' current screen points; returns { L: [...], boxes } and applies it to the DOM */
+  layout(items) {
+    const g = this.geom(), boxes = {}, pts = {};
+    items.forEach(it => { if (it.pts.length) { boxes[it.id] = this.box(it.pts); pts[it.id] = it.pts; } });
+    const els = {}; this.el.querySelectorAll('.xlab').forEach(b => els[b.dataset.x] = b);
+    const sz = id => ({ w: els[id].offsetWidth || 200, h: els[id].offsetHeight || 44 });
+    const L = [];
+    const hd = this.el.querySelector('#xhead'); hd.style.left = g.head.x + 'px'; hd.style.top = g.head.y + 'px';
+    if (g.orient === 'bench') {
+      const ord = B.XPARTS.map(p => p.id).filter(id => boxes[id]).sort((a, b) => boxes[a].cx - boxes[b].cx);
+      const pTop = Math.min(...ord.map(id => boxes[id].y0)), pBot = Math.max(...ord.map(id => boxes[id].y1));
+      [['a', ord.filter((id, i) => i % 2 === 0)], ['b', ord.filter((id, i) => i % 2 === 1)]].forEach(([side, ids]) => {
+        const bus = side === 'a' ? pTop - 12 : pBot + 12;
+        const row = ids.map(id => { const s = sz(id), an = this.anchor(pts[id], boxes[id], side); return { id, side, w: s.w, h: s.h, an, x: an[0] - s.w / 2, y: side === 'a' ? bus - 24 - s.h : bus + 24, bus }; });
+        const gap = 12, l = g.lim.l, r = g.lim.r;
+        for (let i = 0; i < row.length; i++) row[i].x = Math.max(row[i].x, i ? row[i - 1].x + row[i - 1].w + gap : l);
+        for (let i = row.length - 1; i >= 0; i--) row[i].x = Math.min(row[i].x, i < row.length - 1 ? row[i + 1].x - gap - row[i].w : r - row[i].w);
+        for (let i = 0; i < row.length; i++) row[i].x = Math.max(row[i].x, i ? row[i - 1].x + row[i - 1].w + gap : l);
+        row.forEach(q => { q.y = side === 'a' ? Math.max(q.y, g.t) : Math.min(q.y, g.lim.b - q.h);
+          const ly = side === 'a' ? q.y + q.h : q.y, lx = clamp(q.an[0], q.x + 16, q.x + q.w - 16);
+          q.lead = [q.an, [q.an[0], q.bus], [lx, ly]]; L.push(q); });
+      });
+    } else {
+      const ord = B.XPARTS.map(p => p.id).filter(id => boxes[id]).sort((a, b) => boxes[a].cy - boxes[b].cy);
+      const bus = Math.max(...ord.map(id => boxes[id].x1)) + 12, gap = 8, t = g.t, b = g.lim.b;
+      const col = ord.map(id => { const s = sz(id), an = this.anchor(pts[id], boxes[id], 'r'); return { id, side: 'r', w: s.w, h: s.h, an, x: g.col, y: an[1] - s.h / 2, bus }; });
+      for (let i = 0; i < col.length; i++) col[i].y = Math.max(col[i].y, i ? col[i - 1].y + col[i - 1].h + gap : t);
+      for (let i = col.length - 1; i >= 0; i--) col[i].y = Math.min(col[i].y, i < col.length - 1 ? col[i + 1].y - gap - col[i].h : b - col[i].h);
+      for (let i = 0; i < col.length; i++) col[i].y = Math.max(col[i].y, i ? col[i - 1].y + col[i - 1].h + gap : t);
+      col.forEach(q => { q.lead = [q.an, [bus, q.an[1]], [q.x, clamp(q.an[1], q.y + 14, q.y + q.h - 14)]]; L.push(q); });
+    }
+    /* apply */
+    const sel = this.sel, hov = this.hov;
+    let d = '', dh = '', dots = '';
+    L.forEach(q => {
+      const b = els[q.id]; b.style.transform = `translate3d(${Math.round(q.x)}px,${Math.round(q.y)}px,0)`;
+      b.classList.toggle('sel', sel === q.id); b.classList.toggle('dim', !!sel && sel !== q.id); b.classList.toggle('hov', hov === q.id && sel !== q.id);
+      const seg = 'M' + q.lead.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
+      if (sel === q.id || hov === q.id) dh += seg; else d += seg;
+      dots += `<circle class="${sel && sel !== q.id ? 'xdd' : 'xd'}" cx="${q.an[0].toFixed(1)}" cy="${q.an[1].toFixed(1)}" r="3.5"/>`;
+    });
+    Object.keys(els).forEach(id => { if (!L.some(q => q.id === id)) els[id].style.transform = 'translate3d(-9999px,0,0)'; });
+    this.el.querySelector('#xlead').innerHTML = `<path class="xl${sel ? ' xldim' : ''}" d="${d}"/>${dh ? `<path class="xlh" d="${dh}"/>` : ''}${dots}`;
+    this.lay = { L, boxes, g };
+    return this.lay;
+  },
+  update(force) {
+    const S = B.stage, k = S && S.xk ? S.xk() : 0; this.k = k;
+    const app = document.getElementById('app'), on = k > 0.001;
+    if (app.classList.contains('v-exploded') !== on) { app.classList.toggle('v-exploded', on); if (B.placeStageCtl) B.placeStageCtl(); }
+    if (!on) { if (this.shown) { this.el.classList.remove('on', 'ready'); this.shown = false; this.lay = null; this.last = ''; } if (this.sel) this.select(null, true); return; }
+    this.build(); if (!this.shown) { this.el.classList.add('on'); this.shown = true; }
+    const ready = k > 0.985 && !(S.xFlying && S.xFlying());
+    if (this.el.classList.contains('ready') !== ready) this.el.classList.toggle('ready', ready);
+    if (!ready) { this.last = ''; return; }
+    const sig = (S.xSig ? S.xSig() : '') + '|' + this.sel + '|' + this.hov + '|' + innerWidth + 'x' + innerHeight;
+    if (!force && sig === this.last) return; this.last = sig;
+    const items = S.xItems ? S.xItems() : null; if (items) this.layout(items);
+  }
+};
+
 /* ---------- the 2D stage ---------- */
 const S2 = B.stage2d = { kind: '2d', layers: { air: false, spray: false, flame: true, temperature: false, emissions: false, sound: false, slice: false }, sliceX: 120, timeScale: 2000, playing: true, ready: false };
 let svg, cv, vb = { x: -200, y: -620, w: 600, h: 400 }, flight = null, st = null, dirty = true, beat = 'off', beatT = 0, explodeK = 0, explodeTo = 0, pulseT = 0, pulsePart = null, ringBig = false;
@@ -3343,10 +3575,15 @@ function build() {
   // gas space backdrop (dark) so the hot region reads as a cavity
   g('gGas'); el('path', { d: pathD(sOL.concat(sIL.slice().reverse())) + 'Z', fill: '#141820' }, G.gGas);
   G.flameG = el('g', { 'clip-path': 'url(#gasClip)' }, G.gGas);
+  // the casing walls ahead of the dump (x <= -60) are the pre-diffuser: their own group, as in 3D
+  const cut = pts => { let i = 0; while (i < pts.length - 1 && pts[i][0] < -60 - 1e-6) i++; return i; };
+  const oc = JC.SAMPLED.outerCasing, ic = JC.SAMPLED.innerCasing, on = cut(oc), inn = cut(ic);
   g('gCasing');
-  el('path', { d: band(JC.SAMPLED.outerCasing, 8, true), fill: '#8a857f', 'data-part': 'casing' }, G.gCasing);
-  el('path', { d: band(JC.SAMPLED.innerCasing, 8, false), fill: '#8a857f', 'data-part': 'casing' }, G.gCasing);
+  el('path', { d: band(oc.slice(on), 8, true), fill: '#8a857f', 'data-part': 'casing' }, G.gCasing);
+  el('path', { d: band(ic.slice(inn), 8, false), fill: '#8a857f', 'data-part': 'casing' }, G.gCasing);
   g('gDiffuser');
+  el('path', { d: band(oc.slice(0, on + 1), 8, true), fill: '#8a857f', 'data-part': 'diffuser' }, G.gDiffuser);
+  el('path', { d: band(ic.slice(0, inn + 1), 8, false), fill: '#8a857f', 'data-part': 'diffuser' }, G.gDiffuser);
   el('path', { d: pathD([[-165, 400], [-60, 400]]), stroke: '#f4f1ea33', 'stroke-dasharray': '4 6', 'stroke-width': 1.5, fill: 'none' }, G.gDiffuser);
   el('rect', { x: -165, y: -412, width: 35, height: 24, fill: '#6e6a66', rx: 3, 'data-part': 'diffuser' }, G.gDiffuser);
   el('rect', { x: -170, y: -430, width: 120, height: 60, fill: 'transparent', 'data-part': 'diffuser' }, G.gDiffuser);
@@ -3356,9 +3593,9 @@ function build() {
   g('gDome');
   el('path', { d: pathD([[2, 342], [0, 364]]) + pathD([[0, 436], [-2, 458]]), stroke: '#6e6a66', 'stroke-width': 5, fill: 'none', 'data-part': 'dome' }, G.gDome);
   el('path', { d: pathD([[6, 342], [4, 364]]) + pathD([[4, 436], [2, 458]]), stroke: '#a39d96', 'stroke-width': 3, fill: 'none', 'data-part': 'dome' }, G.gDome);
+  el('rect', { x: -14, y: -436, width: 18, height: 72, fill: 'url(#vanes)', 'data-part': 'swirler', class: 'swirlerR' }, G.gDome);
+  el('path', { d: pathD([[4, 436], [12, 442]]) + pathD([[4, 364], [12, 358]]), stroke: '#a39d96', 'stroke-width': 3, fill: 'none', 'data-part': 'swirler' }, G.gDome);
   g('gInj');
-  el('rect', { x: -14, y: -436, width: 18, height: 72, fill: 'url(#vanes)', 'data-part': 'swirler', class: 'swirlerR' }, G.gInj);
-  el('path', { d: pathD([[4, 436], [12, 442]]) + pathD([[4, 364], [12, 358]]), stroke: '#a39d96', 'stroke-width': 3, fill: 'none', 'data-part': 'swirler' }, G.gInj);
   el('path', { d: pathD([[-16, 400], [-40, 440], [-40, 520]]), stroke: '#9aa0a6', 'stroke-width': 14, fill: 'none', 'stroke-linejoin': 'round', 'data-part': 'injector' }, G.gInj);
   el('path', { d: pathD([[-16, 400], [-40, 440], [-40, 520]]), stroke: '#e9d58a', 'stroke-width': 3, fill: 'none', 'stroke-linejoin': 'round', class: 'fuelCore', 'data-part': 'injector' }, G.gInj);
   el('rect', { x: -16, y: -409, width: 12, height: 18, rx: 3, fill: '#b8bec4', 'data-part': 'injector' }, G.gInj);
@@ -3369,7 +3606,7 @@ function build() {
   G.wax = el('g', { opacity: 0 }, G.gInj); for (let i = 0; i < 9; i++) el('circle', { cx: -40 + (i % 3 - 1) * 4 - (i > 5 ? 22 : 0), cy: -575 + (Math.floor(i / 3) % 2 - 0.5) * 6, r: 1.6, fill: '#ffffff' }, G.wax);
   G.varnish = el('rect', { x: -15, y: -404, width: 10, height: 8, fill: '#3b2412', opacity: 0, rx: 2 }, G.gInj);
   // igniter (lies at 50° azimuth: drawn dashed, behind the section plane)
-  el('rect', { x: 30, y: -540, width: 16, height: 78, fill: 'none', stroke: '#b8bec4', 'stroke-dasharray': '4 3', 'stroke-width': 2, 'data-part': 'igniter' }, G.gInj);
+  el('rect', { x: 30, y: -540, width: 16, height: 78, fill: 'none', stroke: '#b8bec4', 'stroke-dasharray': '4 3', 'stroke-width': 2, 'data-part': 'igniter' }, G.gCasing);
   G.spark = el('circle', { cx: 38, cy: -458, r: 0, fill: '#d7e9ff', filter: 'url(#soft)' }, G.gInj);
   const liner = (key, gname, sign) => {
     g(gname); const pts = JC.SAMPLED[key];
@@ -3427,6 +3664,7 @@ function applyVB() {
   scale = W / vb.w; dirty = true;
 }
 function targetVB(name) {
+  if (name === 'explode') return xVB();
   const b = B.stopBox(name), fr = B.freeRect(), W = svg.clientWidth || window.innerWidth, H = svg.clientHeight || window.innerHeight;
   let cx = b.x, cr = b.r, bw = b.w, bh = b.h;
   if (name === 'ring') { cx = 90; cr = 420; bw = 640; bh = 460; }
@@ -3438,7 +3676,9 @@ function targetVB(name) {
 S2.project = (x, r) => { const W = svg ? svg.clientWidth : 0; return { x: (x - vb.x) * scale, y: (-r - vb.y) * scale, vis: !!W }; };
 let curStop = 'home';
 S2.flyTo = (name, instant) => {
-  if (!svg) return; curStop = name; const t = targetVB(name); ringBig = !!t.ring;
+  if (!svg) return;
+  if (explodeTo === 1 && name !== 'explode') { xBack2 = name; name = 'explode'; }
+  curStop = name; const t = targetVB(name); ringBig = !!t.ring;
   if (instant || B.rm() || !S2.ready) { vb = t; flight = null; applyVB(); return; }
   flight = { a: Object.assign({}, vb), b: t, t0: performance.now(), d: 1000 };
 };
@@ -3578,7 +3818,53 @@ function heatLook() {
 S2.setState = sv => { st = sv; S2.F = sv; dirty = true; heatLook(); };
 S2.setLayer = (n, on) => { S2.layers[n] = !!on; dirty = true; };
 S2.slice = x => { S2.sliceX = clamp(x, 0, 290); dirty = true; };
-S2.explode = on => { explodeTo = on ? 1 : 0; };
+/* ---------- exploded view (2D): the same six parts and labels as the 3D stage ---------- */
+const XG2 = { diffuser: ['gDiffuser'], casing: ['gCasing'], injector: ['gInj'], dome: ['gCowl', 'gDome'], liner: ['gOuterLiner', 'gInnerLiner'], ngv: ['gNGV'] };
+let xLoc2 = null, xOff2 = null, xOr2 = null, xBack2 = 'home';
+function xPts2() { // outline points of each part's drawn shapes (hit areas and guide lines left out), in section units
+  if (xLoc2) return xLoc2; xLoc2 = {};
+  Object.keys(XG2).forEach(id => { const a = []; XG2[id].forEach(gn => G[gn].querySelectorAll('[data-part]').forEach(n => {
+    const fill = n.getAttribute('fill'), stroke = n.getAttribute('stroke');
+    if ((!fill || fill === 'transparent' || fill === 'none') && (!stroke || stroke === 'none')) return;
+    if (n.tagName === 'path') { const L = n.getTotalLength(), k = Math.max(8, Math.min(90, Math.round(L / 5))); for (let i = 0; i <= k; i++) { const q = n.getPointAtLength(L * i / k); a.push(q.x, q.y); } }
+    else if (n.tagName === 'rect') { const x = +n.getAttribute('x'), y = +n.getAttribute('y'), w = +n.getAttribute('width'), h = +n.getAttribute('height'); for (let i = 0; i <= 4; i++) a.push(x + w * i / 4, y, x + w * i / 4, y + h, x, y + h * i / 4, x + w, y + h * i / 4); }
+    else if (n.tagName === 'circle') { const cx = +n.getAttribute('cx'), cy = +n.getAttribute('cy'), r = +n.getAttribute('r'); for (let i = 0; i < 12; i++) a.push(cx + r * Math.cos(i / 6 * Math.PI), cy + r * Math.sin(i / 6 * Math.PI)); }
+  })); xLoc2[id] = a; });
+  return xLoc2;
+}
+const bbox2 = a => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < a.length; i += 2) { if (a[i] < x0) x0 = a[i]; if (a[i] > x1) x1 = a[i]; if (a[i + 1] < y0) y0 = a[i + 1]; if (a[i + 1] > y1) y1 = a[i + 1]; } return { x0, x1, y0, y1 }; };
+function xLayout2(orient) { // bench: side by side along the axis; stack: one under the other, centred
+  const P = xPts2(), off = {}; let prev = null;
+  B.XPARTS.forEach(p => { const b = bbox2(P[p.id]);
+    if (orient === 'bench') { const s = prev == null ? 0 : prev + 46 - b.x0; off[p.id] = [s, 0]; prev = b.x1 + s; }
+    else { const dy = prev == null ? 0 : prev + 44 - b.y0; off[p.id] = [100 - (b.x0 + b.x1) / 2, dy]; prev = b.y1 + dy; } });
+  return off;
+}
+function xEnsure2() { const g = B.xv.geom(); if (g.orient !== xOr2 || !xOff2) { xOff2 = xLayout2(g.orient); xOr2 = g.orient; xApply2(); } return g; }
+function xApply2() { const e = ease(explodeK); Object.keys(XG2).forEach(id => { const o = xOff2 ? xOff2[id] : [0, 0]; XG2[id].forEach(gn => G[gn].setAttribute('transform', e ? `translate(${(o[0] * e).toFixed(2)} ${(o[1] * e).toFixed(2)})` : '')); }); }
+function xVB() {
+  const g = xEnsure2(), pr = g.parts, P = xPts2(), W = svg.clientWidth || innerWidth, H = svg.clientHeight || innerHeight;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  B.XPARTS.forEach(p => { const b = bbox2(P[p.id]), o = xOff2[p.id]; x0 = Math.min(x0, b.x0 + o[0]); x1 = Math.max(x1, b.x1 + o[0]); y0 = Math.min(y0, b.y0 + o[1]); y1 = Math.max(y1, b.y1 + o[1]); });
+  const s = Math.min(pr.w / (x1 - x0), pr.h / (y1 - y0));
+  if (g.orient === 'stack' && !(B.xv.fitW && B.xv.fitW.key === g.key)) { B.xv.fitW = { key: g.key, w: Math.ceil((x1 - x0) * s) + 8 }; return xVB(); }
+  return { x: (x0 + x1) / 2 - (pr.x + pr.w / 2) / s, y: (y0 + y1) / 2 - (pr.y + pr.h / 2) / s, w: W / s, h: H / s };
+}
+S2.probe = () => { if (!svg) return null; const n = svg.querySelectorAll('[data-part]').length, b = svg.getBoundingClientRect(); return { ok: n > 20 && b.width > 50 && b.height > 50, detail: n + ' shapes' }; };
+S2.xk = () => S2.ready && document.getElementById('app').classList.contains('flat') ? explodeK : 0;
+S2.xFlying = () => !!flight && curStop === 'explode';
+S2.xSig = () => [vb.x, vb.y, vb.w, vb.h, explodeK, xOr2].join();
+S2.xItems = () => {
+  if (!xOff2) return null; const P = xPts2(), e = ease(explodeK);
+  return B.XPARTS.map(p => { const a = P[p.id], o = xOff2[p.id], out = []; for (let i = 0; i < a.length; i += 2) out.push((a[i] + o[0] * e - vb.x) * scale, (a[i + 1] + o[1] * e - vb.y) * scale); return { id: p.id, pts: out }; });
+};
+S2.xHighlight = id => { if (!svg) return; Object.keys(XG2).forEach(pid => XG2[pid].forEach(gn => { G[gn].classList.toggle('xdim', !!id && pid !== id); G[gn].classList.toggle('xon', pid === id); })); };
+S2.explode = (on, instant) => {
+  explodeTo = on ? 1 : 0; if (!svg) return;
+  if (on) { if (curStop !== 'explode') xBack2 = curStop; xOr2 = null; if (instant) explodeK = 1; S2.flyTo('explode', instant); }
+  else { if (B.xv) B.xv.select(null, true); S2.xHighlight(null); if (instant) explodeK = 0; S2.flyTo(xBack2 || 'home', instant); }
+  if (instant) { xApply2(); dirty = true; }
+};
 S2.setInterior = () => { dirty = true; };
 S2.setEmissionRates = r => Object.assign(emRates, r);
 S2.setSound = o => Object.assign(sound, o);
@@ -3613,7 +3899,8 @@ function wirePointer() {
   let drag = null;
   svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, moved: false }; svg.setPointerCapture(e.pointerId); });
   svg.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (drag.moved) { vb.x = drag.vx - dx / scale; vb.y = drag.vy - dy / scale; applyVB(); } });
-  svg.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && !d.moved) { const t = document.elementFromPoint(e.clientX, e.clientY); const p = t && t.closest && t.closest('[data-part]'); const rc = document.getElementById('stage').getBoundingClientRect(); if (p) B.labels.showPick(p.dataset.part, e.clientX - rc.left, e.clientY - rc.top); else B.labels.hidePick(); } });
+  svg.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && !d.moved && explodeK > 0.5) { const t = document.elementFromPoint(e.clientX, e.clientY), p = t && t.closest && t.closest('[data-part]'), id = p ? B.XPART_OF[p.dataset.part] : null; B.xv.select(id && id !== B.xv.sel ? id : null); return; }
+    if (d && !d.moved) { const t = document.elementFromPoint(e.clientX, e.clientY); const p = t && t.closest && t.closest('[data-part]'); const rc = document.getElementById('stage').getBoundingClientRect(); if (p) B.labels.showPick(p.dataset.part, e.clientX - rc.left, e.clientY - rc.top); else B.labels.hidePick(); } });
   svg.addEventListener('wheel', e => { e.preventDefault(); S2.zoom(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
   svg.addEventListener('dblclick', () => S2.flyTo(curStop));
 }
@@ -3621,11 +3908,8 @@ let lastPaint = 0;
 S2.frame = (now, dt) => {
   if (!S2.ready || !document.getElementById('app').classList.contains('flat')) return;
   if (flight) { const k = clamp((now - flight.t0) / flight.d, 0, 1), e = ease(k); vb = { x: lerp(flight.a.x, flight.b.x, e), y: lerp(flight.a.y, flight.b.y, e), w: lerp(flight.a.w, flight.b.w, e), h: lerp(flight.a.h, flight.b.h, e) }; applyVB(); if (k >= 1) flight = null; }
-  if (explodeK !== explodeTo) { explodeK = B.rm() ? explodeTo : clamp(explodeK + Math.sign(explodeTo - explodeK) * dt * 1.6, 0, 1); const e = ease(explodeK);
-    const off = { gCasing: [0, -160], gDiffuser: [-160, 0], gCowl: [-90, 0], gInj: [0, -120], gDome: [-30, 0], gOuterLiner: [0, -70], gInnerLiner: [0, 50], gNGV: [140, 0] };
-    Object.keys(off).forEach(k => G[k].setAttribute('transform', `translate(${off[k][0] * e} ${off[k][1] * e})`)); G.gGas.setAttribute('opacity', 1 - 0.7 * e); G.fx.setAttribute('opacity', 1 - e); dirty = true;
-    if (explodeK > 0.6 && !S2.exLabels) { S2.exLabels = true; B.labels.set([['casing', 'Casing'], ['diffuser', 'Diffuser'], ['injector', 'Fuel injector'], ['dome', 'Dome'], ['liner', 'Liner'], ['ngv', 'Guide vanes']].map((l, i) => ({ id: 'x' + i, at: explodedAnchor(l[0]), text: l[1], pri: 6 - i }))); }
-    if (explodeK < 0.4 && S2.exLabels) { S2.exLabels = false; B.labels.set([]); } }
+  if (explodeK !== explodeTo) { explodeK = B.rm() ? explodeTo : clamp(explodeK + Math.sign(explodeTo - explodeK) * dt * 1.4, 0, 1); const e = ease(explodeK);
+    xApply2(); [G.gGas, G.fx, G.tags, G.ring].forEach(n => n && n.setAttribute('opacity', (1 - e).toFixed(3))); dirty = true; }
   // air paths: animated dashes
   const airOn = S2.layers.air && explodeK < 0.5;
   G.air.style.display = airOn ? '' : 'none';
@@ -3653,7 +3937,6 @@ S2.frame = (now, dt) => {
   else if (dirty && flight) { paintField(); }
   const ec = document.getElementById('exitCounter'); if (ec && ec.classList.contains('on') && B.emReadout) ec.innerHTML = B.emReadout();
 };
-function explodedAnchor(name) { const a = B.ANCH[name].slice(); const off = { casing: [0, 160], diffuser: [-160, 0], injector: [0, 120], dome: [-30, 0], liner: [0, -50], ngv: [140, 0] }[name] || [0, 0]; a[0] += off[0]; a[1] += off[1]; return a; }
 })(window.B = window.B || {});
 
 /* ================= B.stage3d: the living combustor (three.js r147) ================= */
@@ -3707,7 +3990,7 @@ S3.init = () => {
   backdrop = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { uRes: { value: new T.Vector2(1, 1) }, uC: { value: new T.Vector2(0, 0) } }, vertexShader: BackShader.vertexShader, fragmentShader: BackShader.fragmentShader, depthWrite: false, depthTest: false }));
   backdrop.frustumCulled = false; backdrop.renderOrder = -10; scene.add(backdrop);
   controls = new T.OrbitControls(cam, canvas);
-  controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false; controls.minDistance = 0.8; controls.maxDistance = 60; controls.rotateSpeed = 0.7; controls.zoomSpeed = 0.8;
+  controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false; controls.minDistance = 0.8; controls.maxDistance = 160; controls.rotateSpeed = 0.7; controls.zoomSpeed = 0.8;
   controls.addEventListener('start', () => { flight = null; needs = true; S3.userMoved = true; });
   controls.addEventListener('change', () => { needs = true; });
   resizeNow();
@@ -3725,9 +4008,10 @@ function buildModel() {
   scene.add(model.group);
   fuelMats = null;
   Object.keys(S3.layers).forEach(k => model.setLayer(k, S3.layers[k]));
-  model.slice(S3.sliceX); model.explode(explodeK);
+  model.slice(S3.sliceX); xLocal = null; xCache.sig = ''; model.explode(ease(explodeK), explodeK > 0 || explodeTo ? xOff || undefined : undefined); // a rebuilt model (tier change) keeps the exploded layout
   if (stTarget) model.setState(stTarget);
   model.setInterior((stTarget && stTarget.arch) || 'conv');
+  if (xSel) S3.xHighlight(xSel);
 }
 function setupComposer() {
   const isGL2 = r.capabilities.isWebGL2;
@@ -3770,6 +4054,7 @@ S3.resize = () => { if (!S3.ok) return; resizeNow(); if (flight) flight.b = pose
 
 /* ---------- camera stops ---------- */
 function poseFor(name) {
+  if (name === 'explode') return xPose();
   const b = B.stopBox(name), fr = B.freeRect();
   let t, dir, up = new T.Vector3(0, 1, 0);
   if (b.yaw === 'face') {
@@ -3791,7 +4076,9 @@ function applyPose(p) {
   controls.target.copy(p.t); needs = true;
 }
 S3.flyTo = (name, instant) => {
-  if (!S3.ok) return; curStop = name; S3.userMoved = false; ride && endRide();
+  if (!S3.ok) return;
+  if (explodeTo === 1 && name !== 'explode') { xBack = name; name = 'explode'; } // while taken apart, keep the whole assembly framed
+  curStop = name; S3.userMoved = false; ride && endRide();
   const b = poseFor(name);
   if (instant || B.rm() || !pose) { flight = null; pose = b; applyPose(b); return; }
   const a = { t: controls.target.clone(), dir: cam.position.clone().sub(controls.target).normalize(), up: cam.up.clone(), dist: cam.position.distanceTo(controls.target), cx: pose.cx, cy: pose.cy };
@@ -3809,18 +4096,144 @@ S3.zoom = k => { if (!S3.ok) return; const off = cam.position.clone().sub(contro
 S3.project = (x, rr, thd) => {
   if (!S3.ok) return { x: 0, y: 0, vis: false };
   const th = (thd || 0) * DEG, v = new T.Vector3(x / 100, rr / 100 * Math.cos(th), rr / 100 * Math.sin(th));
-  if (exLabels) { const off = { casing: [0, 1.6], diffuser: [-1.6, 0] }; }
   const camDir = new T.Vector3(); cam.getWorldDirection(camDir);
   const behind = v.clone().sub(cam.position).dot(camDir) < 0;
   v.project(cam);
   return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, vis: !behind && v.z < 1 };
 };
 
+/* ---------- exploded view: one axis, assembly order, framed into the free area ---------- */
+const XG = { diffuser: ['gDiffuser'], casing: ['gCasing', 'gInnerCasing'], injector: ['gInj'], dome: ['gCowl', 'gDome'], liner: ['gOuterLiner', 'gInnerLiner'], ngv: ['gNGV'] };
+let xLocal = null, xOff = null, xShift = null, xOrient = null, xBack = 'home', xSel = null, xCache = { sig: '', items: null };
+function xBasis(orient) { // bench: flow left to right, seen from a little upstream and above; stack: flow top to bottom
+  const y = (orient === 'stack' ? 26 : 24) * DEG, e = (orient === 'stack' ? 16 : 18) * DEG;
+  const dir = new T.Vector3(-Math.sin(y) * Math.cos(e), Math.sin(e), Math.cos(y) * Math.cos(e)).normalize();
+  const up0 = orient === 'stack' ? new T.Vector3(-1, 0, 0) : new T.Vector3(0, 1, 0);
+  const fwd = dir.clone().negate(), right = new T.Vector3().crossVectors(fwd, up0).normalize(), up = new T.Vector3().crossVectors(right, fwd).normalize();
+  return { dir, up, right, fwd };
+}
+function xPoints() {
+  if (xLocal) return xLocal;
+  xLocal = {}; model.group.updateMatrixWorld(true);
+  Object.keys(XG).forEach(id => { const a = []; XG[id].forEach(g => { const p = model.groupPoints(g, 220); for (let i = 0; i < p.length; i++) a.push(p[i]); }); xLocal[id] = new Float32Array(a); });
+  return xLocal;
+}
+/* axial shifts so that, seen along this orientation's screen axis, each part clears the one before it by a gap */
+function xLayout(orient) {
+  const P = xPoints(), bs = xBasis(orient), ax = orient === 'bench' ? bs.right : bs.up.clone().negate(), c = Math.max(0.2, ax.x);
+  let across = 0; Object.keys(P).forEach(id => { const Q = P[id]; for (let i = 0; i < Q.length; i += 3) across = Math.max(across, Math.abs(Q[i + 1] * (orient === 'bench' ? bs.up.y : bs.right.y) + Q[i + 2] * (orient === 'bench' ? bs.up.z : bs.right.z))); });
+  const gap = across * (orient === 'bench' ? 0.13 : 0.12), shift = {};
+  let prev = null;
+  B.XPARTS.forEach(p => { const Q = P[p.id]; let mn = 1e9, mx = -1e9; for (let i = 0; i < Q.length; i += 3) { const v = Q[i] * ax.x + Q[i + 1] * ax.y + Q[i + 2] * ax.z; if (v < mn) mn = v; if (v > mx) mx = v; }
+    const s = prev == null ? 0 : (prev + gap - mn) / c; shift[p.id] = s; prev = mx + s * c; });
+  const ids = B.XPARTS.map(p => p.id), mid = (shift[ids[0]] + shift[ids[ids.length - 1]]) / 2 + 0.6;
+  ids.forEach(id => shift[id] -= mid);
+  const off = { gFx: [shift.liner, 0, 0] }; ids.forEach(id => XG[id].forEach(g => off[g] = [shift[id], 0, 0]));
+  return { off, shift };
+}
+function xEnsure() {
+  const g = B.xv.geom();
+  if (g.orient !== xOrient || !xOff) { const L = xLayout(g.orient); xOff = L.off; xShift = L.shift; xOrient = g.orient; model.explode(ease(explodeK), xOff); xCache.sig = ''; }
+  return g;
+}
+function xFrame(g, bs) { // fit every sampled point of the exploded assembly into the parts rectangle
+  const pr = g.parts, P = xPoints();
+  const pts = []; Object.keys(P).forEach(id => { const Q = P[id], s = xShift[id]; for (let i = 0; i < Q.length; i += 6) pts.push(new T.Vector3(Q[i] + s, Q[i + 1], Q[i + 2])); });
+  const f = (H / 2) / TAN15, t = new T.Vector3(); pts.forEach(p => t.add(p)); t.multiplyScalar(1 / pts.length);
+  let d = 20;
+  const ext = (tt, dd) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const C = tt.clone().addScaledVector(bs.dir, dd), q = new T.Vector3();
+    for (const p of pts) { q.subVectors(p, C); const Z = q.dot(bs.fwd); if (Z < 0.05) return null; const X = q.dot(bs.right) / Z * f, Y = -q.dot(bs.up) / Z * f; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+    return { x0, x1, y0, y1 }; };
+  for (let it = 0; it < 3; it++) {
+    let lo = 2, hi = 150;
+    for (let k = 0; k < 24; k++) { const m = Math.sqrt(lo * hi), e = ext(t, m); if (e && e.x1 - e.x0 <= pr.w && e.y1 - e.y0 <= pr.h) hi = m; else lo = m; }
+    d = hi; const span = ext(t, d);
+    t.addScaledVector(bs.right, (span.x0 + span.x1) / 2 / f * d).addScaledVector(bs.up, -(span.y0 + span.y1) / 2 / f * d);
+  }
+  return { t, dir: bs.dir, up: bs.up, dist: d, cx: pr.x + pr.w / 2, cy: pr.y + pr.h / 2 };
+}
+/* screen extents of each part along the spread axis for a pose (perspective, as drawn) */
+function xSpans(pose, bench) {
+  const c = new T.PerspectiveCamera(30, W / H, 0.05, 400);
+  c.position.copy(pose.t).addScaledVector(pose.dir, pose.dist); c.up.copy(pose.up); c.lookAt(pose.t);
+  c.setViewOffset(W, H, W / 2 - pose.cx, H / 2 - pose.cy, W, H); c.updateProjectionMatrix(); c.updateMatrixWorld();
+  const P = xPoints(), v = new T.Vector3(), out = {};
+  B.XPARTS.forEach(p => { const Q = P[p.id], s = xShift[p.id]; let mn = 1e9, mx = -1e9, sx = 0, sy = 0, sz = 0, n = 0;
+    for (let i = 0; i < Q.length; i += 3) { v.set(Q[i] + s, Q[i + 1], Q[i + 2]); sx += v.x; sy += v.y; sz += v.z; n++; v.project(c); const a = bench ? (v.x + 1) / 2 * W : (1 - v.y) / 2 * H; if (a < mn) mn = a; if (a > mx) mx = a; }
+    const m0 = new T.Vector3(sx / n, sy / n, sz / n), m1 = m0.clone(); m1.x += 1; m0.project(c); m1.project(c);
+    const ppu = bench ? Math.abs(m1.x - m0.x) / 2 * W : Math.abs(m1.y - m0.y) / 2 * H;
+    out[p.id] = { mn, mx, ppu: Math.max(ppu, 1) }; });
+  return out;
+}
+function xPose() {
+  const g = xEnsure(), bs = xBasis(g.orient), bench = g.orient === 'bench', ids = B.XPARTS.map(p => p.id);
+  let pose = xFrame(g, bs);
+  if (!bench && !(B.xv.fitW && B.xv.fitW.key === g.key)) { // first fit: measure how wide the stack really is, then centre it with its labels
+    const sp = xSpans(pose, true), w = Math.max(...ids.map(id => sp[id].mx)) - Math.min(...ids.map(id => sp[id].mn));
+    B.xv.fitW = { key: g.key, w: Math.ceil(w) + 8 }; return xPose();
+  }
+  /* perspective makes near parts bigger: even out the on-screen gaps, then frame again */
+  for (let it = 0; it < 3; it++) {
+    const sp = xSpans(pose, bench), len = sp[ids[ids.length - 1]].mx - sp[ids[0]].mn, gp = Math.max(12, len * (bench ? 0.045 : 0.05));
+    let acc = 0, worst = 0;
+    ids.forEach((id, i) => { if (i) { const c = sp[id].mn - sp[ids[i - 1]].mx; worst = Math.max(worst, Math.abs(gp - c)); acc += (gp - c) / sp[id].ppu; } xShift[id] += acc; });
+    const mid = (xShift[ids[0]] + xShift[ids[ids.length - 1]]) / 2 + 0.6; ids.forEach(id => xShift[id] -= mid);
+    ids.forEach(id => XG[id].forEach(gn => xOff[gn] = [xShift[id], 0, 0])); xOff.gFx = [xShift.liner, 0, 0];
+    pose = xFrame(g, bs);
+    if (worst < 2) break;
+  }
+  model.explode(ease(explodeK), xOff); xCache.sig = '';
+  return pose;
+}
+S3.xk = () => S3.ok ? explodeK : 0;
+S3.xFlying = () => !!flight && curStop === 'explode';
+S3.xSig = () => S3.ok ? cam.matrixWorld.elements.map(v => v.toFixed(4)).join() + cam.projectionMatrix.elements[8].toFixed(4) + cam.projectionMatrix.elements[9].toFixed(4) + explodeK + W + 'x' + H : '';
+S3.xItems = () => {
+  if (!S3.ok || !xOff) return null;
+  const sig = S3.xSig(); if (sig === xCache.sig && xCache.items) return xCache.items;
+  const P = xPoints(), k = ease(explodeK), v = new T.Vector3();
+  const items = B.XPARTS.map(p => { const Q = P[p.id], s = xShift[p.id] * k, out = []; for (let i = 0; i < Q.length; i += 3) { v.set(Q[i] + s, Q[i + 1], Q[i + 2]).project(cam); if (v.z < 1) out.push((v.x + 1) / 2 * W, (1 - v.y) / 2 * H); } return { id: p.id, pts: out }; });
+  xCache = { sig, items }; return items;
+};
+/* highlight one part: it glows, the rest dim; null restores the real materials */
+S3.xHighlight = id => {
+  if (!S3.ok) return; xSel = id || null; needs = true;
+  Object.keys(XG).forEach(pid => XG[pid].forEach(gn => model.groups[gn].traverse(o => {
+    if (!o.isMesh || o.userData.proxy || !o.material || o.material.visible === false) return;
+    if (!xSel) { if (o.userData.xo) { o.material = o.userData.xo; delete o.userData.xo; } return; }
+    if (!o.userData.xo) o.userData.xo = o.material;
+    const on = pid === xSel, key = on ? 'xm1' : 'xm0';
+    if (!o.userData[key] || o.userData[key + 'src'] !== o.userData.xo) {
+      const m = o.userData.xo.clone();
+      if (on) { if (m.emissive) { m.emissive.setRGB(0.22, 0.075, 0.012); m.emissiveMap = null; m.emissiveIntensity = 1; } }
+      else { if (m.color) m.color.multiplyScalar(0.42); if (m.envMapIntensity != null) m.envMapIntensity *= 0.45; if (m.emissive) m.emissiveIntensity = 0; }
+      o.userData[key] = m; o.userData[key + 'src'] = o.userData.xo;
+    }
+    o.material = o.userData[key];
+  })));
+};
+/* is anything drawn? render once and read a grid of pixels over the free area */
+S3.probe = () => {
+  if (!S3.ok || !visible) return null;
+  const gl = r.getContext(), mid = flight && pose; if (mid) { applyPose(flight.b); if (flight.xm) model.explode(explodeTo); } // judge where the camera (and the parts) are going, not a frame inside a fly-through
+  r.setRenderTarget(null); r.render(scene, cam); needs = true;
+  const f0 = B.freeRect(), x0 = clamp(f0.x, 0, W - 2), y0 = clamp(f0.y, 0, H - 2), fr = { x: x0, y: y0, w: Math.min(f0.x + f0.w, W) - x0, h: Math.min(f0.y + f0.h, H) - y0 }, px = new Uint8Array(4), v = []; // the stage may be mid-resize: sample inside the canvas
+  for (let i = 1; i < 9; i++) for (let j = 1; j < 7; j++) { gl.readPixels(Math.round((fr.x + fr.w * i / 9) * dpr), Math.round((H - (fr.y + fr.h * j / 7)) * dpr), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); v.push(px[0] + px[1] + px[2]); }
+  if (mid) { applyPose(pose); model.explode(ease(explodeK)); }
+  const lo = Math.min(...v), hi = Math.max(...v); return { ok: hi - lo > 40, detail: 'pixel spread ' + (hi - lo) };
+};
+S3.xCheck = () => S3.ok && model.explodeCheck ? model.explodeCheck() : null;
+
 /* ---------- state, layers, effects ---------- */
 S3.setState = st => { stTarget = st; if (model) model.setState(st); needs = true; };
 S3.setLayer = (n, on) => { S3.layers[n] = !!on; if (model) model.setLayer(n, !!on); needs = true; };
 S3.slice = x => { S3.sliceX = clamp(x, 0, 290); model && model.slice(S3.sliceX); needs = true; };
-S3.explode = on => { explodeTo = on ? 1 : 0; needs = true; };
+S3.explode = (on, instant) => {
+  explodeTo = on ? 1 : 0; needs = true; if (!S3.ok) return;
+  if (on) { if (curStop !== 'explode') xBack = curStop; xOrient = null; if (instant) { explodeK = 1; } S3.flyTo('explode', instant); if (instant) model.explode(1, xOff); }
+  else { if (B.xv) B.xv.select(null, true); S3.xHighlight(null); if (instant) { explodeK = 0; model.explode(0); } S3.flyTo(xBack || 'home', instant); }
+  if (flight) { flight.xm = on ? 'out' : 'in'; flight.d = Math.max(flight.d, 1100); }
+};
 S3.setInterior = arch => { model && model.setInterior(arch); needs = true; };
 S3.setEmissionRates = r2 => { model && model.setEmissionRates(r2); };
 S3.setSound = o => { model && model.setSound(o); needs = true; };
@@ -3888,6 +4301,10 @@ function wirePick(canvas) {
     const rc = canvas.getBoundingClientRect(), m = new T.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1);
     ray.setFromCamera(m, cam);
     const hits = ray.intersectObjects(model.group.children, true).filter(h => { let o = h.object; while (o) { if (o.visible === false && !o.userData.proxy) return false; o = o.parent; } return h.object.userData.part && h.object.userData.part !== 'flame'; });
+    if (explodeK > 0.5) { // taken apart: a tap picks one of the six parts (by its group, so every mesh counts)
+      let id = null; if (hits.length) { let o = hits[0].object; while (o && !id) { id = Object.keys(XG).find(k => XG[k].includes(o.name)) || null; o = o.parent; } }
+      B.xv.select(id && id !== B.xv.sel ? id : null); return;
+    }
     if (hits.length) { const part = hits[0].object.userData.part === 'pigtail' ? 'manifold' : hits[0].object.userData.part; B.labels.showPick(part, e.clientX - rc.left, e.clientY - rc.top); }
     else B.labels.hidePick();
   });
@@ -3904,9 +4321,14 @@ S3.frame = (now, dt) => {
   else controls.update();
   const moving = S3.playing && !B.rm();
   if (moving) simT += dt * 1000 / (S3.timeScale || 2000);
-  if (explodeK !== explodeTo) { explodeK = B.rm() ? explodeTo : clamp(explodeK + Math.sign(explodeTo - explodeK) * dt * 1.4, 0, 1); model.explode(ease(explodeK)); needs = true;
-    if (explodeK > 0.6 && !exLabels) { exLabels = true; B.labels.set([['casing', 'Casing', [120, 680, 60]], ['diffuser', 'Diffuser', [-270, 400, 30]], ['injector', 'Fuel injectors', [-140, 720, 30]], ['liner', 'Outer liner', [150, 530, 50]], ['ngv', 'Guide vanes', [460, 430, 20]], ['dome', 'Dome', [-28, 400, 30]]].map((l, i) => ({ id: 'x' + i, at: l[2], text: l[1], pri: 6 - i }))); }
-    if (explodeK < 0.4 && exLabels) { exLabels = false; B.labels.set([]); } }
+  if (explodeK !== explodeTo) {
+    if (B.rm()) explodeK = explodeTo;
+    else if (flight && flight.xm) { // the parts move with the camera: they spread once it has pulled back, and close up before it moves in
+      const p = clamp((now - flight.t0) / flight.d, 0, 1), want = flight.xm === 'out' ? clamp((p - 0.12) / 0.8, 0, 1) : 1 - clamp(p / 0.7, 0, 1);
+      explodeK = explodeTo ? Math.max(explodeK, want) : Math.min(explodeK, want);
+    } else explodeK = clamp(explodeK + Math.sign(explodeTo - explodeK) * dt * 1.4, 0, 1);
+    model.explode(ease(explodeK)); needs = true;
+  }
   model.update(simT, dt, moving || !!flight);
   // flame light follows heat release
   const st = stTarget || {}; const lit = st.lit !== false && S3.layers.flame;
@@ -5243,6 +5665,80 @@ async function selfTest(opts) {
       ok('content', 'level badge on every part', !nb.length, nb.join(',') || '7 parts of b5');
       location.hash = keep || '#home'; B.ui.route(); await frame();
     }
+  }
+
+  /* ---------- sweep: every view, every stage control, the exploded view (would have caught a view class pushing #app off screen) ---------- */
+  if (want('sweep')) {
+    const G = 'sweep', errs0 = B.errorsList.length, keep = location.hash, seen = new Set(['v-lab', 'v-explore', 'v-exploded']), vw = innerWidth, vh = innerHeight;
+    const onScreen = (probe) => {
+      const bad = [], ae = document.getElementById('app'), a = ae.getBoundingClientRect(); [...ae.classList].forEach(c => seen.add(c));
+      if (Math.abs(a.left) > 1 || Math.abs(a.top) > 1 || Math.abs(a.width - vw) > 1 || Math.abs(a.height - vh) > 1) bad.push('#app at ' + [a.left, a.top, a.width, a.height].map(Math.round).join(','));
+      ['#top', '#stage', '#rail', '#stagectl', '#lesson', '#bench'].forEach(sel => { const e = document.querySelector(sel); if (!e || e.hidden) return; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.5) return; const r = e.getBoundingClientRect(); if (!r.width || !r.height) return; if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) bad.push(sel + ' off screen (' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(',') + ')'); });
+      if (probe !== false) { const pr = B.stage && B.stage.probe ? B.stage.probe() : null; if (pr && !pr.ok) bad.push('stage looks empty (' + pr.detail + ')'); }
+      return bad;
+    };
+    const routes = ['home', 'path', 'map', 'lab', 'practice', 'analogies'].concat(B.ORDER).concat(B.PARTS.map(p => 'b5-' + p[0]));
+    const bad = [];
+    for (const r of routes) { location.hash = '#' + r; B.ui.route(); await frame(); const b = onScreen(!/-/.test(r)); if (b.length) bad.push(r + ': ' + b.join('; ')); }
+    const sIn = document.getElementById('search');
+    if (sIn && sIn.offsetParent) { sIn.focus(); sIn.value = 'swirl'; sIn.dispatchEvent(new Event('input', { bubbles: true })); await frame(); const b = onScreen(false); if (b.length) bad.push('search: ' + b.join('; ')); sIn.value = ''; sIn.dispatchEvent(new Event('input', { bubbles: true })); sIn.blur(); }
+    const mb = document.getElementById('menuBtn'); if (mb) { mb.click(); await frame(); const b = onScreen(false); if (b.length) bad.push('menu: ' + b.join('; ')); mb.click(); await frame(); }
+    ok(G, 'app on screen in every view (' + routes.length + ' routes, search, menu)', !bad.length, bad.slice(0, 4).join(' | ') || 'app at 0,0 full size, panels on screen, stage drawn');
+
+    location.hash = '#b3'; B.ui.route(); await frame();
+    const bad2 = [], chk = async (what, probe) => { await frame(); const b = onScreen(probe); if (b.length) bad2.push(what + ': ' + b.join('; ')); };
+    for (const a of ['explode', 'explode', 'slice', 'slice', 'heat', 'heat', 'flame', 'flame', 'play', 'play', 'reset']) { B.act(a); await chk(a, a === 'explode' || a === 'reset'); }
+    B.toggleExplore(true); await chk('explore'); B.toggleExplore(false); await chk('explore off');
+    for (const L of Object.keys(B.stage.layers)) { const was = B.stage.layers[L]; B.stage.setLayer(L, !was); await chk('layer ' + L, false); B.stage.setLayer(L, was); }
+    B.describe(); await chk('describe', false);
+    const pt0 = B.F.pt; for (const k of ['idle', 'app', 'cruise', 'climb', 'to']) { if (P.POINTS[k]) { B.setPoint(k, true); await chk('throttle ' + k, false); } } B.setPoint(pt0, true);
+    ok(G, 'stage controls, layers and throttle keep the app on screen', !bad2.length && B.errorsList.length === errs0, bad2.slice(0, 4).concat(B.errorsList.slice(errs0, errs0 + 2)).join(' | ') || '11 actions, explore, ' + Object.keys(B.stage.layers).length + ' layers, describe, 5 throttle points');
+
+    /* the exploded view, in three views */
+    const hit = (a, b, m) => a.x0 < b.x1 - m && b.x0 < a.x1 - m && a.y0 < b.y1 - m && b.y0 < a.y1 - m;
+    const segRect = (a, b, R) => { const inR = p => p[0] > R.x0 && p[0] < R.x1 && p[1] > R.y0 && p[1] < R.y1; if (inR(a) || inR(b)) return true; const c = [[R.x0, R.y0], [R.x1, R.y0], [R.x1, R.y1], [R.x0, R.y1]]; return c.some((p, i) => segX(a, b, p, c[(i + 1) % 4])); };
+    const xcheck = async where => {
+      location.hash = '#' + where; B.ui.route(); await frame();
+      B.setExplode(true, true);
+      { let h = -1, same = 0; for (let i = 0; i < 60 && same < 3; i++) { await frame(); const nh = document.getElementById('stage').clientHeight; same = nh === h ? same + 1 : 0; h = nh; } } // phones grow the stage first
+      await frame(); B.xv.update(true);
+      const out = [], lay = B.xv.lay; if (!lay) return [where + ': no layout'];
+      const st = document.getElementById('stage').getBoundingClientRect(), fr = B.freeRect(), rel = r => ({ x0: r.left - st.left, y0: r.top - st.top, x1: r.right - st.left, y1: r.bottom - st.top });
+      const inFr = (r, m) => r.x0 >= fr.x - m && r.y0 >= fr.y - m && r.x1 <= fr.x + fr.w + m && r.y1 <= fr.y + fr.h + m;
+      const ids = Object.keys(lay.boxes); if (ids.length !== 6) out.push(ids.length + ' parts drawn');
+      ids.forEach((a, i) => { if (!inFr(lay.boxes[a], 2)) out.push(a + ' outside the free area'); ids.slice(i + 1).forEach(b => { if (hit(lay.boxes[a], lay.boxes[b], 1)) out.push(a + '/' + b + ' overlap'); }); });
+      const labs = [...document.querySelectorAll('#xlabs .xlab')].map(e => Object.assign(rel(e.getBoundingClientRect()), { id: e.dataset.x, vis: +getComputedStyle(e).opacity > 0.5 }));
+      const hd = rel(document.getElementById('xhead').getBoundingClientRect());
+      if (!inFr(hd, 1)) out.push('header outside');
+      labs.forEach((L, i) => { if (!L.vis || L.x1 - L.x0 < 40) out.push(L.id + ' label hidden'); if (!inFr(L, 1)) out.push(L.id + ' label outside'); if (hit(L, hd, 0)) out.push(L.id + ' label under header');
+        labs.slice(i + 1).forEach(M => { if (hit(L, M, 0)) out.push(L.id + '/' + M.id + ' labels overlap'); }); ids.forEach(b => { if (hit(L, lay.boxes[b], 1)) out.push(L.id + ' label over ' + b); }); });
+      ids.forEach(b => { if (hit(lay.boxes[b], hd, 0)) out.push(b + ' under header'); });
+      const segs = []; lay.L.forEach(q => { const b = lay.boxes[q.id], d = q.an; if (d[0] < b.x0 - 2 || d[0] > b.x1 + 2 || d[1] < b.y0 - 2 || d[1] > b.y1 + 2) out.push(q.id + ' dot off its part'); for (let i = 0; i + 1 < q.lead.length; i++) segs.push({ id: q.id, a: q.lead[i], b: q.lead[i + 1] }); });
+      for (let i = 0; i < segs.length; i++) { for (let j = i + 1; j < segs.length; j++) if (segs[i].id !== segs[j].id && segX(segs[i].a, segs[i].b, segs[j].a, segs[j].b)) out.push(segs[i].id + '/' + segs[j].id + ' leaders cross');
+        labs.forEach(L => { if (L.id !== segs[i].id && segRect(segs[i].a, segs[i].b, { x0: L.x0 + 1, y0: L.y0 + 1, x1: L.x1 - 1, y1: L.y1 - 1 })) out.push(segs[i].id + ' leader through label ' + L.id); }); }
+      const dots = document.querySelectorAll('#xlead circle').length; if (dots !== 6) out.push(dots + ' leader dots (want 6)');
+      const stray = [...document.querySelectorAll('#labels .lab')].filter(e => e.style.visibility !== 'hidden').length; if (stray) out.push(stray + ' stray stage markers');
+      B.xv.select('dome', true); await frame(); const sx = document.querySelector('#xhead .xsent').textContent;
+      if (!/Swirlers/.test(sx) || document.querySelector('.xlab[data-x="dome"]').getAttribute('aria-pressed') !== 'true') out.push('picking a part does not explain it');
+      B.xv.select(null, true);
+      onScreen().forEach(x => out.push(x));
+      B.setExplode(false, true); for (let i = 0; i < 3; i++) await frame();
+      if (document.getElementById('app').classList.contains('v-exploded') || document.getElementById('xv').classList.contains('on')) out.push('did not reassemble');
+      if (B.layout !== 'wide' && document.getElementById('app').classList.contains('v-explore')) out.push('explore left on after assembling');
+      return out.map(x => where + ': ' + x);
+    };
+    const xbad = []; for (const w of ['path', 'b3', 'lab']) (await xcheck(w)).forEach(x => xbad.push(x));
+    ok(G, 'explode: no part overlap, all labels visible and non-overlapping, leaders clean, framed', !xbad.length, xbad.slice(0, 5).join(' | ') || 'path, b3, lab: 6 parts apart and framed, 6 labels, 6 leaders, none crossing');
+
+    /* a class put on #app must never also style a component (".lab" on #app once matched the 3D label rule and threw the page off screen) */
+    run(G, 'no #app view or state class is also a component class', () => {
+      const comps = new Set();
+      const walk = rules => { for (const r of rules) { if (r.cssRules) walk(r.cssRules); if (!r.selectorText) continue; r.selectorText.split(',').forEach(sel => sel.trim().split(/[\s>+~]+/).forEach(cmp => { if (!cmp || /^(#app|html|:root|body)\b/.test(cmp)) return; (cmp.replace(/:not\([^)]*\)/g, '').match(/\.[A-Za-z_][\w-]*/g) || []).forEach(c => comps.add(c.slice(1))); })); } };
+      for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch (e) {} }
+      const clash = [...seen].filter(c => comps.has(c));
+      return [!clash.length, clash.length ? 'clash: ' + clash.join(', ') : seen.size + ' classes seen on #app, none styles a component'];
+    });
+    location.hash = keep || '#home'; B.ui.route(); await frame();
   }
 
   /* ---------- layout ---------- */

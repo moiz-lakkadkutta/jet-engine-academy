@@ -4,7 +4,7 @@
    Engine axis +x (flow direction). The cut window is centred on +y (azimuth 0). */
 (function (root) {
 'use strict';
-var VERSION = '1.0.0';
+var VERSION = '1.1.0';
 var PROFILE = {
   outerCasing: [[-170, 412], [-120, 412], [-60, 420], '|', [-50, 505], [0, 520], [200, 520], [290, 492], [350, 472]],
   innerCasing: [[-170, 388], [-120, 388], [-60, 380], '|', [-50, 300], [0, 285], [200, 290], [290, 368], [350, 388]],
@@ -13,7 +13,7 @@ var PROFILE = {
   outerCowl: [[0, 462], [-25, 455], [-48, 428]],
   innerCowl: [[0, 338], [-25, 345], [-48, 372]]
 };
-var N_INJ = 18, INJ_R = 400, CUT_CASING = 80, CUT_LINER = 40;
+var N_INJ = 18, INJ_R = 400, CUT_CASING = 80, CUT_LINER = 40, DIFF_X = -60;
 var DEG = Math.PI / 180;
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function lerp(a, b, k) { return a + (b - a) * k; }
@@ -257,19 +257,25 @@ function build(THREE, opts) {
   /* ---------------- shells ---------------- */
   var seg = TIER.seg;
   // outer casing: removed from -80 to +80 degrees
+  // the walls ahead of the dump (x <= -60) are the pre-diffuser: their own group, so the exploded view can lift them off
+  function splitAt(pts) { var i = 0; while (i < pts.length - 1 && pts[i][0] < DIFF_X - 1e-6) i++; return i; }
   (function () {
-    var p = S.outerCasing, po = offsetPts(p, -8);
+    var p = S.outerCasing, po = offsetPts(p, -8), n = splitAt(p);
     var a0 = CUT_CASING * DEG, a1 = (360 - CUT_CASING) * DEG;
-    mesh(revolve(p, a0, a1, seg), M.casing, 'casing', groups.gCasing);
-    mesh(revolve(po, a0, a1, seg, { flip: true }), M.casing, 'casing', groups.gCasing);
-    mesh(capStrip(p, po, a0), M.capCasing, 'casing', groups.gCasing);
-    mesh(capStrip(p, po, a1), M.capCasing, 'casing', groups.gCasing);
+    [[p.slice(0, n + 1), po.slice(0, n + 1), 'diffuser', groups.gDiffuser], [p.slice(n), po.slice(n), 'casing', groups.gCasing]].forEach(function (w) {
+      mesh(revolve(w[0], a0, a1, seg), M.casing, w[2], w[3]);
+      mesh(revolve(w[1], a0, a1, seg, { flip: true }), M.casing, w[2], w[3]);
+      mesh(capStrip(w[0], w[1], a0), M.capCasing, w[2], w[3]);
+      mesh(capStrip(w[0], w[1], a1), M.capCasing, w[2], w[3]);
+    });
     // inner casing: full ring (8 mm inward)
-    var q = S.innerCasing, qo = offsetPts(q, 8);
-    mesh(revolve(q, 0, 2 * Math.PI, seg, { flip: true }), M.casing, 'casing', groups.gInnerCasing);
-    mesh(revolve(qo, 0, 2 * Math.PI, seg), M.casing, 'casing', groups.gInnerCasing);
+    var q = S.innerCasing, qo = offsetPts(q, 8), m = splitAt(q);
+    [[q.slice(0, m + 1), qo.slice(0, m + 1), 'diffuser', groups.gDiffuser], [q.slice(m), qo.slice(m), 'casing', groups.gInnerCasing]].forEach(function (w) {
+      mesh(revolve(w[0], 0, 2 * Math.PI, seg, { flip: true }), M.casing, w[2], w[3]);
+      mesh(revolve(w[1], 0, 2 * Math.PI, seg), M.casing, w[2], w[3]);
+    });
   })();
-  // diffuser walls are the first part of the casing profiles: mark proxies there
+  // diffuser walls are the first part of the casing profiles (their own group, above): mark proxies there
   // liners
   var linerMeshes = {};
   (function () {
@@ -734,9 +740,25 @@ function build(THREE, opts) {
     fx.sound.visible = layers.sound;
     if (on) { if (name === 'temperature') paintFaces(); if (name === 'slice') paintSlice(); if (name === 'air') recolorRibbons(); }
   }
-  function explode(k) {
+  function explode(k, offs) { // offs: optional { group: [x, y, z] } in scene units, replacing the built-in layout
     explodeK = clamp(k, 0, 1);
+    if (offs) Object.keys(offs).forEach(function (g) { if (offsets[g]) offsets[g] = offs[g].slice(); });
     Object.keys(offsets).forEach(function (g) { var o = offsets[g]; groups[g].position.set(o[0] * explodeK, o[1] * explodeK, o[2] * explodeK); });
+  }
+  // sample points of each group's visible geometry, in the group's own frame (assembled), for screen-space layout
+  function groupPoints(name, maxPer) {
+    var out = [], g = groups[name]; if (!g) return out; maxPer = maxPer || 240;
+    var v = new THREE.Vector3(), mi = new THREE.Matrix4();
+    g.children.forEach(function (o) {
+      if (!o.isMesh || o.userData.proxy || !o.geometry || (o.material && o.material.visible === false)) return;
+      var pos = o.geometry.attributes.position, n = pos.count, inst = o.isInstancedMesh ? o.count : 1;
+      var per = Math.max(8, Math.floor(maxPer / Math.max(1, Math.sqrt(inst)))), step = Math.max(1, Math.floor(n / per));
+      for (var j = 0; j < inst; j++) {
+        if (o.isInstancedMesh) o.getMatrixAt(j, mi);
+        for (var i = (j * 7) % step; i < n; i += step) { v.fromBufferAttribute(pos, i); if (o.isInstancedMesh) v.applyMatrix4(mi); v.applyMatrix4(o.matrix); out.push(v.x, v.y, v.z); }
+      }
+    });
+    return out;
   }
   function slice(x) { placeSlice(x); if (layers.slice) paintSlice(); }
   function setEmissionRates(r) { for (var k in r) emRates[k] = r[k]; }
@@ -789,7 +811,8 @@ function build(THREE, opts) {
   }
   function exposedInjectors() { var n = 0; for (var i = 0; i < N_INJ; i++) { var a = ((injAngles[i] / DEG + 180) % 360 + 360) % 360 - 180; if (Math.abs(a) <= CUT_LINER + 0.01) n++; } return n; }
   function explodeCheck() { // meridional outlines of each group, moved by the exploded offsets; no two groups may touch
-    var L = { gCasing: [S.outerCasing, [[38, 470], [38, 560]]], gInnerCasing: [S.innerCasing], gDiffuser: [[[-160, 392], [-120, 408]]], gCowl: [sampleProfile(PROFILE.outerCowl, 6), sampleProfile(PROFILE.innerCowl, 6)],
+    var oc = S.outerCasing, ic = S.innerCasing, on = splitAt(oc), inn = splitAt(ic);
+    var L = { gCasing: [oc.slice(on), [[38, 470], [38, 560]]], gInnerCasing: [ic.slice(inn)], gDiffuser: [oc.slice(0, on + 1), ic.slice(0, inn + 1), [[-160, 392], [-120, 408]]], gCowl: [sampleProfile(PROFILE.outerCowl, 6), sampleProfile(PROFILE.innerCowl, 6)],
       gInj: [[[-40, 575], [-40, 430], [-8, 400]], [[-60, 575], [-20, 575]]], gDome: [[[-6, 340], [6, 460]], [[0, 385], [0, 415]]], gOuterLiner: [S.outerLiner], gInnerLiner: [S.innerLiner], gNGV: [[[300, 405], [300, 455]], [[345, 388], [345, 472]]] };
     var segs = []; Object.keys(L).forEach(function (g) { var o = offsets[g]; L[g].forEach(function (pl) { var pts = pl.filter(function (p) { return Array.isArray(p); }); for (var i = 0; i + 1 < pts.length; i++) segs.push({ g: g, a: [pts[i][0] + o[0] * 100, pts[i][1] + o[1] * 100], b: [pts[i + 1][0] + o[0] * 100, pts[i + 1][1] + o[1] * 100] }); }); });
     function dPS(p, a, b) { var vx = b[0] - a[0], vy = b[1] - a[1], l = vx * vx + vy * vy, t = l ? clamp(((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l, 0, 1) : 0; return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy); }
@@ -815,7 +838,7 @@ function build(THREE, opts) {
   setState({}); explode(0); setLayer('flame', true);
   return { group: group, parts: parts, groups: groups, proxies: proxies, anchors: anchors, layers: layers, fx: fx, state: ST, exitCount: exitCount,
     setState: setState, setLayer: setLayer, explode: explode, slice: slice, setInterior: setInterior, setEmissionRates: setEmissionRates, setSound: setSound,
-    update: update, stats: stats, holeCount: holeCount, exposedInjectors: exposedInjectors, explodeCheck: explodeCheck, dispose: dispose, uTime: uTime, getSliceX: function () { return sliceX; }, P3: P3, tier: tier };
+    update: update, stats: stats, holeCount: holeCount, exposedInjectors: exposedInjectors, explodeCheck: explodeCheck, groupPoints: groupPoints, getOffsets: function () { return JSON.parse(JSON.stringify(offsets)); }, dispose: dispose, uTime: uTime, getSliceX: function () { return sliceX; }, P3: P3, tier: tier };
 }
 var JetCombustor = { VERSION: VERSION, PROFILE: PROFILE, SAMPLED: S, N_INJ: N_INJ, INJ_R: INJ_R, CUT_CASING: CUT_CASING, CUT_LINER: CUT_LINER, SLOTS: SLOTS,
   sampleProfile: sampleProfile, radiusAt: radiusAt, linerH: linerH, build: build, field: field, airFrac: airFrac, rampRGB: rampRGB };
