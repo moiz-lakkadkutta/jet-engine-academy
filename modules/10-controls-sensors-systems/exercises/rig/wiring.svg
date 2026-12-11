@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="title desc" font-family="Inter Tight, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="title">k13 rig wiring: MAX31855 thermocouple amplifier and MPX5700AP pressure sensor on an Arduino Uno</title>
+  <desc id="desc">MAX31855 Vin to 5V, GND to GND, DO to D12, CS to D10, CLK to D13. Thermocouple yellow plus and red minus to the T plus and T minus terminals. MPX5700AP pin 1 Vout to A0, pin 2 to GND, pin 3 to 5V with a 100 nanofarad capacitor from pin 3 to GND. A 60 millilitre syringe connects to the sensor port by a silicone tube.</desc>
+  <style>
+    .bg{fill:#0c0f14}
+    .board{fill:#171b22;stroke:#f4f1ea29;stroke-width:1.5}
+    .uno{fill:#12324a;stroke:#3f9cff;stroke-width:1.5}
+    .lbl{fill:#f4f1ea;font-size:15px;font-weight:600}
+    .pin{fill:#c9c6bf;font-size:14px}
+    .pinr{fill:#c9c6bf;font-size:14px;text-anchor:end}
+    .note{fill:#8a8780;font-size:14px}
+    .warn{fill:#ff7a3d;font-size:14px;font-weight:600}
+    .w5v{stroke:#ff4f00;stroke-width:3;fill:none}
+    .wgnd{stroke:#8a8780;stroke-width:3;fill:none}
+    .wsig{stroke:#b58cff;stroke-width:3;fill:none}
+    .wsig2{stroke:#ff8fcf;stroke-width:3;fill:none;stroke-dasharray:8 5}
+    .wan{stroke:#3f9cff;stroke-width:3;fill:none}
+    .tcp{stroke:#ffd23f;stroke-width:3.5;fill:none}
+    .tcm{stroke:#e5484d;stroke-width:3.5;fill:none}
+    .dot{fill:#f4f1ea}
+  </style>
+  <rect class="bg" width="960" height="600" rx="16"/>
+  <text class="lbl" x="32" y="40" style="font-size:20px">The k13 rig: wiring</text>
+  <text class="note" x="32" y="64">Line colours: orange 5 V, grey GND, purple / pink logic, blue analogue. Pins named as printed on the boards.</text>
+
+  <!-- Arduino Uno -->
+  <rect class="uno" x="360" y="120" width="250" height="360" rx="12"/>
+  <text class="lbl" x="485" y="150" text-anchor="middle">Arduino Uno (5 V)</text>
+  <text class="note" x="485" y="172" text-anchor="middle">USB to the laptop</text>
+  <g>
+    <circle class="dot" cx="610" cy="220" r="5"/><text class="pinr" x="598" y="225">D13 (CLK)</text>
+    <circle class="dot" cx="610" cy="260" r="5"/><text class="pinr" x="598" y="265">D12 (DO)</text>
+    <circle class="dot" cx="610" cy="300" r="5"/><text class="pinr" x="598" y="305">D10 (CS)</text>
+    <circle class="dot" cx="360" cy="330" r="5"/><text class="pin" x="372" y="335">5V</text>
+    <circle class="dot" cx="360" cy="380" r="5"/><text class="pin" x="372" y="385">GND</text>
+    <circle class="dot" cx="360" cy="430" r="5"/><text class="pin" x="372" y="435">A0</text>
+  </g>
+
+  <!-- MAX31855 -->
+  <rect class="board" x="690" y="150" width="230" height="250" rx="12"/>
+  <text class="lbl" x="805" y="180" text-anchor="middle">MAX31855 breakout</text>
+  <text class="note" x="805" y="200" text-anchor="middle">(MAX6675 wires the same)</text>
+  <g>
+    <circle class="dot" cx="690" cy="220" r="5"/><text class="pin" x="702" y="225">CLK</text>
+    <circle class="dot" cx="690" cy="260" r="5"/><text class="pin" x="702" y="265">DO</text>
+    <circle class="dot" cx="690" cy="300" r="5"/><text class="pin" x="702" y="305">CS</text>
+    <circle class="dot" cx="690" cy="340" r="5"/><text class="pin" x="702" y="345">Vin</text>
+    <circle class="dot" cx="690" cy="375" r="5"/><text class="pin" x="702" y="380">GND</text>
+    <rect x="850" y="225" width="56" height="70" rx="6" fill="#242932" stroke="#f4f1ea29"/>
+    <circle class="dot" cx="878" cy="245" r="5"/><text class="pin" x="830" y="250" text-anchor="end">T+</text>
+    <circle class="dot" cx="878" cy="275" r="5"/><text class="pin" x="830" y="280" text-anchor="end">T−</text>
+  </g>
+  <path class="wsig" d="M610 220 H690"/>
+  <path class="wsig2" d="M610 260 H690"/>
+  <path class="wsig" d="M610 300 H690"/>
+  <path class="w5v" d="M690 340 H650 V510 H300 V330 H360"/>
+  <path class="wgnd" d="M690 375 H665 V530 H280 V380 H360"/>
+
+  <!-- thermocouple -->
+  <path class="tcp" d="M878 245 H935 V470 Q935 520 890 540"/>
+  <path class="tcm" d="M878 275 H925 V470 Q925 512 884 532"/>
+  <circle cx="884" cy="540" r="7" fill="#ff9a3c"/>
+  <text class="pinr" x="870" y="566">K-type bead: the only part that goes in the heat</text>
+  <text class="note" x="700" y="425">Yellow +, red − (ANSI colours)</text>
+  <text class="note" x="700" y="445">IEC colours: green +, white −</text>
+  <text class="note" x="700" y="465">Falls when heated? Swap them.</text>
+
+  <!-- MPX5700AP -->
+  <rect class="board" x="40" y="300" width="190" height="170" rx="12"/>
+  <text class="lbl" x="135" y="328" text-anchor="middle">MPX5700AP</text>
+  <text class="note" x="135" y="348" text-anchor="middle">absolute, 15 to 700 kPa</text>
+  <g>
+    <circle class="dot" cx="230" cy="380" r="5"/><text class="pinr" x="218" y="385">pin 2 GND</text>
+    <circle class="dot" cx="230" cy="430" r="5"/><text class="pinr" x="218" y="435">pin 1 Vout</text>
+  </g>
+  <text class="pinr" x="218" y="410" style="fill:#c9c6bf">pin 3 Vs</text>
+  <circle class="dot" cx="230" cy="405" r="5"/>
+  <path class="wan" d="M230 430 H360"/>
+  <path class="wgnd" d="M230 380 H280"/>
+  <path class="w5v" d="M230 405 H300"/>
+  <!-- decoupling capacitor between Vs (300) and GND (280), drawn below -->
+  <path class="w5v" d="M300 405 V560"/>
+  <path class="wgnd" d="M280 380 V575"/>
+  <line x1="286" y1="560" x2="314" y2="560" stroke="#f4f1ea" stroke-width="3"/>
+  <line x1="286" y1="568" x2="314" y2="568" stroke="#f4f1ea" stroke-width="3"/>
+  <path class="wgnd" d="M300 568 V575 H280"/>
+  <text class="note" x="320" y="572">100 nF, close to the sensor</text>
+  <circle cx="300" cy="405" r="5" fill="#ff4f00"/><circle cx="300" cy="510" r="5" fill="#ff4f00"/>
+  <circle cx="280" cy="380" r="5" fill="#8a8780"/><circle cx="280" cy="530" r="5" fill="#8a8780"/>
+  <text class="note" x="320" y="500">dots = joined; crossings without a dot are not</text>
+  <!-- syringe -->
+  <rect x="40" y="110" width="120" height="40" rx="6" fill="none" stroke="#c9c6bf" stroke-width="2"/>
+  <path d="M75 150 V300" stroke="#c9c6bf" stroke-width="6" fill="none"/>
+  <text class="pin" x="40" y="100">60 ml syringe + silicone tube</text>
+  <text class="warn" x="120" y="200">Keep under 2 bar.</text>
+  <text class="note" x="120" y="220">Eye protection when</text>
+  <text class="note" x="120" y="238">squeezing.</text>
+</svg>

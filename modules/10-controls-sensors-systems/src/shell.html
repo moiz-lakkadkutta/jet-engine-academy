@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Controls, sensors &amp; engine systems · Jet Engine Academy</title>
+<meta name="description" content="Be the FADEC: fly one flight from power-up to shutdown as the engine's computer. Thirteen stops, each with a live bench: sensors, fuel metering, starting, PI control, a thermocouple rig, the slam, variable vanes, dual-channel voting, bleed, icing, vibration, certified software and a Kalman-filter digital twin.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/*CSS*/
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js" onerror="window.__jetCdnFail=1"></script>
+</head>
+<body>
+<div id="app" class="wide st-intro" aria-busy="true">
+  <div id="stage">
+    <div id="schem" aria-hidden="true"></div>
+    <div class="scrim scrim-top"></div>
+    <div class="scrim scrim-side"></div>
+    <div class="scrim scrim-bot"></div>
+    <svg id="leader" aria-hidden="true"></svg>
+    <div id="flash" aria-hidden="true"></div>
+  </div>
+
+  <header id="top" class="chrome">
+    <div class="top-l">
+      <a class="back" id="backTree" href="../../knowledge-tree/index.html" aria-label="Back to the knowledge tree"><svg class="ico"><use href="#i-arrowL"/></svg><svg class="ico mk"><use href="#i-mark"/></svg><span class="bt">Knowledge tree</span></a>
+      <span class="modname" aria-hidden="true"><svg class="ico"><use href="#i-chipk"/></svg>Controls, sensors &amp; systems</span>
+    </div>
+    <div class="top-r">
+      <button class="ib" id="bSearch" aria-label="Search (slash)" aria-haspopup="dialog"><svg class="ico"><use href="#i-search"/></svg></button>
+      <button class="pill" id="bDepth" aria-haspopup="dialog" aria-expanded="false"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="pl">Depth: <b>Intermediate</b></span></button>
+      <button class="pill" id="bProg" aria-haspopup="dialog" aria-expanded="false"><svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.7" stroke-dashoffset="59.7"/></svg><span class="cnt">0/13</span><span class="sr">stops learned</span></button>
+      <button class="ib" id="bView" aria-label="Show the schematic" aria-pressed="false"><svg class="ico i-s"><use href="#i-schem"/></svg><svg class="ico i-c"><use href="#i-cube"/></svg></button>
+    </div>
+  </header>
+
+  <section id="cap" class="chrome" aria-live="polite"></section>
+
+  <div id="ro" class="chrome" aria-label="Engine readouts">
+    <div class="ros">
+      <div class="r" data-k="n1"><div class="v"><span class="n">20</span><span class="u">%</span></div><div class="l"><button class="gt-term" data-g="N1">N1</button> fan speed</div></div>
+      <div class="r" data-k="n2"><div class="v"><span class="n">60</span><span class="u">%</span></div><div class="l"><button class="gt-term" data-g="N2">N2</button> core speed</div></div>
+      <div class="r" data-k="egt"><div class="v"><span class="n">420</span><span class="u">°C</span></div><div class="l"><button class="gt-term" data-g="EGT">EGT</button> exhaust</div></div>
+      <div class="r" data-k="wf"><div class="v"><span class="n">0.11</span><span class="u">kg/s</span></div><div class="l">Fuel flow</div></div>
+    </div>
+    <div class="ann" id="ann" aria-live="polite"></div>
+    <canvas id="tape" role="img" aria-label="Rolling 12 second chart of lever, fuel and fan speed"></canvas>
+  </div>
+
+  <div id="lever" class="chrome">
+    <div class="lv-l">Thrust lever</div>
+    <div class="lv-t">
+      <div class="track"><i></i></div>
+      <span class="tk" style="--p:0"><b>Idle</b></span><span class="tk" style="--p:.8"><b>Climb</b></span><span class="tk" style="--p:1"><b>Take-off</b></span>
+      <div class="thumb"><i></i><i></i><i></i></div>
+      <input type="range" id="leverIn" min="0" max="100" step="1" value="0" aria-label="Thrust lever" aria-valuetext="Idle, 0%">
+    </div>
+  </div>
+  <div id="stagebtns" class="chrome">
+    <button class="ib" id="bReset" aria-label="Reset view"><svg class="ico"><use href="#i-reset"/></svg></button>
+    <button class="ib" id="bPlay" aria-label="Play motion" aria-pressed="false"><svg class="ico"><use href="#i-play"/></svg></button>
+  </div>
+
+  <nav id="rail" class="chrome" aria-label="Flight plan"></nav>
+
+  <aside id="sheet" aria-label="Lesson" class="sh-closed">
+    <button class="sh-tab" id="shTab" aria-label="Hide the lesson"><svg class="ico"><use href="#i-chevR"/></svg></button>
+    <div class="sh-grab" id="shGrab" role="button" tabindex="0" aria-label="Lesson panel size. Press to change; arrow keys up and down."><i></i></div>
+    <div class="sh-head" id="shHead"></div>
+    <nav class="sh-chips" id="shChips" aria-label="Parts of this stop"></nav>
+    <div class="sh-pr"><i id="shPr"></i></div>
+    <div class="sh-body" id="shBody" tabindex="-1"></div>
+  </aside>
+
+  <div id="pop" role="dialog" aria-modal="false" hidden></div>
+  <div id="gpop" role="tooltip" hidden></div>
+  <div id="srch" role="dialog" aria-modal="true" aria-label="Search this module" hidden>
+    <div class="dim"></div>
+    <div class="panel">
+      <div class="inr"><svg class="ico"><use href="#i-search"/></svg><input id="sq" type="search" autocomplete="off" spellcheck="false" placeholder="Search parts, ideas, abbreviations" aria-label="Search" aria-controls="sres"><span class="esc">Esc</span><button class="sib" id="sx" aria-label="Close search"><svg class="ico"><use href="#i-close"/></svg></button></div>
+      <div class="res" id="sres" role="listbox" aria-label="Results"></div>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="dbg"></div>
+</div>
+<noscript><p style="color:#f4f1ea;padding:24px;font:16px system-ui">This module needs JavaScript to run its simulations.</p></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-chevR" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-chevL" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chevD" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-chevU" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+  <symbol id="i-arrowL" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrowR" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></symbol>
+  <symbol id="i-schem" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M9 6.5h6M6 9v3.5h6V15M18 9v3.5h-6"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="4" ry="8"/><path d="M12 4h7c1.5 0 2.5 3.6 2.5 8s-1 8-2.5 8h-7M8.5 8.5L3 10v4l5.5 1.5"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></symbol>
+  <symbol id="i-chipk" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M10 9.5v5M10 12l3.5-2.5M11.4 11l2.1 3.5"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2.5 13l3-.5L9 15l2-1-3-5 2-.5 6 4 4.5-1c1-.2 1.8.4 1.5 1.2-.2.6-.8.9-1.4 1L5 17.5z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-engine" viewBox="0 0 24 24"><path d="M3 8l4-1v10l-4-1zM7 7h9l5 3v4l-5 3H7"/><path d="M11 7v10M15 7v10"/></symbol>
+</svg>
+<script>
+//SCRIPT
+</script>
+</body>
+</html>
