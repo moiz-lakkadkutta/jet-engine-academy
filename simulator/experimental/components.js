@@ -1,6 +1,6 @@
 /* Jet Engine Academy · Experimental engines lab · pluggable parts for the "Build your own engine" sandbox.
 
-   Load after src/xthermo.js (and src/models.js for the ramjet / scramjet parts).  In the browser each part registers
+   Load after kit/physics/gas.js (JetGas), then src/xthermo.js (and src/models.js for the ramjet / scramjet parts).  In the browser each part registers
    itself into window.SandboxComponents if it exists; in Node, require() returns { parts, registerAll }.
 
    Interface (draft agreed with the sandbox thread; sign conventions: power INTO this part is positive):

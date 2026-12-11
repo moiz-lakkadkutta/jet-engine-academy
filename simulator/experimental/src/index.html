@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
-<style>/*CSS*/</style>
+<link rel="stylesheet" href="ui/style.css" data-inline>
 </head>
 <body>
 <div id="app" class="home">
@@ -77,7 +77,14 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
-<script>/*JS*/</script>
+<script src="../../../kit/physics/gas.js" data-inline></script>
+<script src="xthermo.js" data-inline></script>
+<script src="models.js" data-inline></script>
+<script src="catalog.js" data-inline></script>
+<script src="selftest.js" data-inline></script>
+<script src="../components.js" data-inline></script>
+<script src="ui/scene.js" data-inline></script>
+<script src="ui/app.js" data-inline></script>
 <script>/* optional: the shared core simulator, used only for cross-checks in the self-test (repo path first, then hosted copy) */
 (function () { var tries = ['../core/engine-sim.js', 'core/engine-sim.js']; (function next() { var u = tries.shift(); if (!u) return; var s = document.createElement('script'); s.src = u; s.async = true; s.onerror = function () { s.remove(); next(); }; document.head.appendChild(s); })(); })();</script>
 </body>

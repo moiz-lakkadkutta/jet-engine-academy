@@ -11,13 +11,19 @@
    200 K to 3500 K.  Dissociation is NOT modelled (it matters above ~2200 K);
    results there are flagged as approximate.
 
+   Air-side atmosphere comes from the shared kit (JetGas); the species model here is the kit's named
+   extension for hydrogen products and temperatures above JetGas's 2000 K range (see kit/physics/MODELS.md).
+
    Units: SI throughout (K, Pa, kg/s, J/kg, W, N, m).
    Flow state: { W, Tt, Pt, Y:[N2,O2,Ar,CO2,H2O,H2] mass fractions, FAR, fuel }
 */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.XThermo = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('../../../kit/physics/gas.js'));
+  else {
+    if (!root.JetGas) throw new Error('XThermo needs the shared kit: load kit/physics/gas.js (JetGas) first');
+    root.XThermo = factory(root.JetGas);
+  }
+})(typeof self !== 'undefined' ? self : this, function (JetGas) {
   'use strict';
   var RU = 8.314462618, G0 = 9.80665, T_REF = 298.15;
 
@@ -116,18 +122,12 @@
   function airState(W, Tt, Pt) { return { W: W, Tt: Tt, Pt: Pt, Y: AIR_Y.slice(), FAR: 0, fuel: null }; }
   function clone(s, o) { var r = { W: s.W, Tt: s.Tt, Pt: s.Pt, Y: s.Y.slice(), FAR: s.FAR || 0, fuel: s.fuel || null }; if (s.Vdef) r.Vdef = s.Vdef; if (o) for (var k in o) r[k] = o[k]; return r; }
 
-  /* ---------------- atmosphere (ISA, 0 to 51 km) ---------------- */
-  var LAY = [[0, 288.15, -0.0065, 101325], [11000, 216.65, 0, 22632.06], [20000, 216.65, 0.001, 5474.889],
-             [32000, 228.65, 0.0028, 868.0187], [47000, 270.65, 0, 110.9063], [51000, 270.65, -0.0028, 66.93887]];
+  /* ---------------- atmosphere: the shared kit's U.S. Standard Atmosphere 1976 (JetGas, to 85 km) ----------------
+     Temperature and pressure come from JetGas; density and speed of sound use this file's air mixture,
+     so the free stream is consistent with every gas property below. */
   function atmosphere(alt, dT) {
-    alt = Math.max(0, Math.min(70000, alt || 0)); var L = LAY[0];
-    for (var i = LAY.length - 1; i >= 0; i--) if (alt >= LAY[i][0]) { L = LAY[i]; break; }
-    var Tb = L[1], lap = L[2], dh = alt - L[0], T = Tb + lap * dh, P;
-    var gMR = G0 * 0.0289644 / RU;
-    P = lap === 0 ? L[3] * Math.exp(-gMR * dh / Tb) : L[3] * Math.pow(T / Tb, -gMR / lap);
-    T += dT || 0;
-    var R = Rmix(AIR_Y), rho = P / (R * T);
-    return { T: T, P: P, rho: rho, a: Math.sqrt(gamma(T) * R * T), alt: alt };
+    var g = JetGas.atmosphere(Math.max(0, alt || 0), dT || 0), T = g.T, P = g.P, R = Rmix(AIR_Y);
+    return { T: T, P: P, rho: P / (R * T), a: Math.sqrt(gamma(T) * R * T), alt: Math.max(0, alt || 0) };
   }
   /* free stream totals from static + velocity (exact, variable cp) */
   function freestream(alt, M, dT) {

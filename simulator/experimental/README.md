@@ -40,9 +40,11 @@ with it, so the same engine gives about four times its cruise thrust at take-off
 
 ## How the models work
 
-* `src/xthermo.js`: variable-cp gas model for N2, O2, Ar, CO2, H2O and H2 (JANAF-style tables, 200 to 4000 K),
+* `src/xthermo.js`: builds on the shared kit (`kit/physics/gas.js`, JetGas): the atmosphere is the kit's US Standard
+  Atmosphere 1976 to 85 km, and self-tests hold this file's air within 0.2 % and kerosene products within 0.5 % of
+  JetGas's cp. On top of that it is the kit's named extension for hydrogen and very hot gas: a variable-cp gas model for N2, O2, Ar, CO2, H2O and H2 (JANAF-style tables, 200 to 4000 K),
   polytropic compression and expansion, burners for Jet-A, hydrogen and methane with real product composition,
-  ISA atmosphere to 70 km, convergent and con-di nozzles, MIL-E-5007D intake recovery, actuator-disk propellers.
+  convergent and con-di nozzles, MIL-E-5007D intake recovery, actuator-disk propellers.
 * `src/models.js`: design-point "rubber engine" cycles. Each engine is resized to give the requested thrust after
   paying for its own nacelle drag and weight (where that applies), so comparisons are at the same delivered thrust.
   An engine whose turbines cannot drive its fans is reported as impossible rather than given numbers.
@@ -56,7 +58,7 @@ with it, so the same engine gives about four times its cruise thrust at take-off
 node simulator/experimental/test/run.js
 ```
 
-50 physics checks (energy conservation, gas properties, nozzle choking, momentum theory, known trends and published
+53 physics checks (energy conservation, gas properties, nozzle choking, momentum theory, known trends and published
 ranges for every engine, part-power trends). Two more cross-check against the core simulator (`simulator/core/engine-sim.js`) when it is
 present. In the browser, `window.__xlab.selfTest()` runs the same checks plus UI checks (3D builds, no text under
 14 px, panels inside the viewport).
@@ -65,13 +67,14 @@ present. In the browser, `window.__xlab.selfTest()` runs the same checks plus UI
 
 `components.js` exposes 16 parts (propfan, gearbox, third stream, motor, generator, power electronics, battery,
 hydrogen burner, intercooler, recuperator, pressure-gain combustor, ram burner, scramjet combustor, precooler, BLI
-intake, ducted-fan array). In the browser they register into `window.SandboxComponents`; in Node,
+intake, ducted-fan array). In the browser they register into `window.SandboxComponents` (load `kit/physics/gas.js` first); in Node,
 `require('./components.js')` returns `{ parts, registerAll }`. The interface is documented at the top of the file.
 
 ## Building and checking
 
 ```
-node simulator/experimental/build.js        # concatenates src/ into index.html
+node tools/build.mjs                        # inlines the shared kit and src/ into index.html (from src/index.html)
+node tools/test.mjs                         # every kit and model check, and a stale-build check
 PW=<path to playwright> THREE_DIR=<path to three@0.147 npm package> \
   node simulator/experimental/tools/shots.js /tmp/shots "home|home=1|1440x900|dark|" "gtf-test|engine=gtf|390x844|light|"
 ```

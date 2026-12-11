@@ -1,8 +1,8 @@
 /* Experimental engines lab: self-tests shared by Node (test/run.js) and the page (__xlab.selfTest()). */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./xthermo.js'), require('./models.js'), require('./catalog.js'));
-  else root.XSelfTest = factory(root.XThermo, root.XModels, root.XCatalog);
-})(typeof self !== 'undefined' ? self : this, function (X, M, C) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./xthermo.js'), require('./models.js'), require('./catalog.js'), require('../../../kit/physics/gas.js'));
+  else root.XSelfTest = factory(root.XThermo, root.XModels, root.XCatalog, root.JetGas);
+})(typeof self !== 'undefined' ? self : this, function (X, M, C, J) {
   'use strict';
   function near(a, b, tol) { return Math.abs(a - b) <= tol * Math.abs(b); }
   function run(opts) {
@@ -92,6 +92,15 @@
 
     /* ---------- cross-check against the core simulator, when it is loaded ---------- */
     var core = opts.core;
+    t('Air matches the shared kit (JetGas) within 0.2 % in cp, 220 to 2000 K', function () {
+      var w = 0; for (var T = 220; T <= 2000; T += 20) w = Math.max(w, Math.abs(X.cp(T) / J.cp(T, 0) - 1));
+      return { pass: w < 0.002, detail: 'worst ' + (w * 100).toFixed(2) + ' %' };
+    });
+    t('Kerosene products match the shared kit within 0.5 % in cp, 400 to 2000 K', function () {
+      var w = 0; [0.01, 0.02, 0.03].forEach(function (f) { var Y = X.burntY(X.airState(1, 300, 1e5), f, 'jetA').Y; for (var T = 400; T <= 2000; T += 100) w = Math.max(w, Math.abs(X.cp(T, Y) / J.cp(T, f) - 1)); });
+      return { pass: w < 0.005, detail: 'worst ' + (w * 100).toFixed(2) + ' %' };
+    });
+    t('Atmosphere is the shared kit ISA, including above 32 km', function () { return [0, 11000, 40000, 60000].every(function (z) { var a = X.atmosphere(z), b = J.atmosphere(z); return near(a.T, b.T, 1e-9) && near(a.P, b.P, 1e-9); }); });
     t('Matches core simulator gas properties (cp within 0.5 %)', function () {
       if (!core || !core.thermo) return 'skip';
       var worst = 0; [300, 600, 1000, 1400, 1800].forEach(function (T) { worst = Math.max(worst, Math.abs(X.cp(T) / core.thermo.cp(T, 0) - 1)); });
