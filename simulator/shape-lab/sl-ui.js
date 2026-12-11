@@ -199,7 +199,7 @@
   function displayValue(c, path) {
     const d = st.design, r = R(), v = U.getPath(d, path);
     if (path.startsWith('rig.comb.') && (d.rig.comb.linked !== false || v == null)) { const cb = r && r.parts && r.parts.comb; if (cb) return path.endsWith('p3') ? cb.P3 : path.endsWith('t3') ? cb.T3 : cb.far; return null; }
-    if (path === 'arch.fpr' && d.arch.fprAuto && r && r.engine && fin(r.engine.fprUsed)) return +r.engine.fprUsed.toFixed(2);
+    if (path === 'arch.fpr' && (d.arch.fprAuto || d.arch.exhaust === 'mixed') && r && r.engine && fin(r.engine.fprUsed)) return +r.engine.fprUsed.toFixed(2);
     if (path === 'arch.cooling' && d.arch.coolingAuto && r && r.engine && fin(r.engine.coolingUsed)) return Math.round(r.engine.coolingUsed);
     return v;
   }
@@ -244,6 +244,7 @@
       }
     }
     $('sl-more-controls').innerHTML = mh;
+    for (const row of Doc.querySelectorAll('#sl-dock .row[data-path]')) syncNowLine(row, row.dataset.path); /* now line survives a rebuild */
     updateFills();
   }
   function condRowHTML() {
@@ -261,9 +262,18 @@
       if (c.type === 'preset') { const s = row.querySelector('select'); if (s) s.value = st.design.preset; continue; }
       const v = displayValue(c, path), inp = row.querySelector('input[type=range]'), vb = row.querySelector('.val');
       if (vb) vb.textContent = ctlText(c, v);
+      syncNowLine(row, path);
       if (inp && (!dragging || dragging.path !== path) && fin(v)) { inp.value = v * (c.mult || 1); inp.setAttribute('aria-valuetext', ariaText(c, v)); setFill(inp); }
       if (dragging && dragging.path === path && ui.layout === 'sheet') { let dh = row.querySelector('.drag-hero'); const hv = heroLocalText(); if (hv) { if (!dh) { dh = Doc.createElement('span'); dh.className = 'drag-hero'; row.querySelector('.row-label').appendChild(dh); } dh.textContent = hv; } }
     }
+  }
+  /* numbers: a take-off (design point) slider shows its value at the current condition when that differs (critique 4) */
+  function nowText(path) { const r = R(), n = r && r.engine && r.engine.now && r.engine.now[path]; return n && n.text ? n.text : ''; }
+  function syncNowLine(row, path) {
+    const t = nowText(path); let el = row.querySelector('.now-line');
+    if (!t) { if (el) el.remove(); return; }
+    if (!el) { el = Doc.createElement('div'); el.className = 'now-line mono'; el.style.cssText = 'font-size:14px;color:var(--s-ink-2);margin-top:2px'; const tr = row.querySelector('.track'); if (tr) tr.after(el); else row.appendChild(el); }
+    if (el.textContent !== t) el.textContent = t;
   }
   function findControl(id) { for (const k of Object.keys(D.CONTROLS)) { const c = D.CONTROLS[k].find(x => x.id === id); if (c) return c; } return null; }
   /* if the set of visible rows changed (a type switch), rebuild when not dragging */
@@ -288,7 +298,7 @@
   }
   function renderLocal() {
     const el = $('sl-local'), res = R(), part = partKey(), list = D.READOUTS[part] || [];
-    const mk = modelKey(), M = D.MODELS[mk];
+    const mk = modelKey(), M0 = D.MODELS[mk], M = mk === 'cycle' && res && res.modelAnswer ? Object.assign({}, M0, { chip: res.modelAnswer.chip }) : M0;
     const states = rangeStatesFor(part, res);
     const anyOut = states.some(s => s.state === 'out'), anyEdge = states.some(s => s.state === 'edge');
     const chip = `<button class="chip" id="sl-model-part" aria-label="Model card: ${esc(M.chip)}${anyOut ? ', outside range' : anyEdge ? ', near the edge of its range' : ''}">${anyOut ? 'Model: outside range' : 'Model: ' + esc(M.chip)}${anyOut || anyEdge ? '<i class="amber" aria-hidden="true"></i>' : ''}</button>`;
@@ -311,14 +321,15 @@
   }
   function cellHTML(rd, v, part, res) {
     const key = (part === 'engine' ? 'engine.' : 'parts.' + part + '.') + rd.key, rs = res && res.range && res.range[key];
-    const t = fmtReadout(rd.fmt, v), word = rd.fmt === 'word';
+    const pastStall = rd.key === 'stallMargin' && fin(v) && v < 0;
+    const t = pastStall ? 'Stalled' : fmtReadout(rs && rs.state === 'out' && /^pct[12]$/.test(rd.fmt) ? 'pct0' : rd.fmt, v), word = rd.fmt === 'word' || pastStall;
     const base = deltaRef(), bv = base ? readoutValue(rd.key, rd, part, base) : null;
     const dl = !word && fin(bv) && fin(v) ? deltaChip(v, bv, rd.fmt === 'int' && rd.unit === '%' ? 'pts' : 'pct') : '';
     const tech = ui.level >= 2 && rd.tech ? `<span class="tech">· ${esc(rd.tech)}</span>` : '';
     const unit = word ? '' : `<span class="u">${esc(rd.unit)}</span>`;
     return `<button class="lc st-${rs ? rs.state : 'ok'}" id="sl-l-${rd.key}" data-readout="${rd.key}" aria-label="${esc(rd.label)}, ${esc(t)} ${esc(rd.unit || '')}${rs ? ', ' + (rs.state === 'out' ? 'outside the model range' : 'near the edge of the model range') : ''}, more information">
-      <span class="lc-v">${word ? `<span class="word">${esc(t)}</span>` : `<span class="mono">${rs && rs.state === 'out' ? '≈' : ''}${esc(t)}</span>${unit}`}</span>
-      <span class="lc-l">${esc(rd.label)}${tech}${dl}</span></button>`;
+      <span class="lc-v">${word ? `<span class="word">${esc(t)}</span>` : `<span class="mono">${rs && rs.state === 'out' ? '≈ ' : ''}${esc(t)}</span>${unit}`}</span>
+      <span class="lc-l">${esc(rd.label)}${tech}${pastStall ? ` · about ${Math.round(-v)} % past the limit` : dl}</span></button>`;
   }
   /* delta chip: vs pinned A (sticky) or vs the design when the drag began (cleared 4 s after release) */
   function deltaRef() { return st.pinned ? st.pinned.result : deltaBase; }
@@ -393,7 +404,8 @@
   let shown = { thrust: null, tsfc: null, t4: null }, countAnim = null, whyTimer = null, whyChain = null;
   function renderEngineBar() {
     const res = R(), E = res && res.ok && res.engine ? res.engine : null, failed = res && !res.ok;
-    const src = E || (lastGood && lastGood.engine);
+    const presetSrc = !E && !(lastGood && lastGood.engine) && res && res.presetEngine ? res.presetEngine : null;
+    const src = E || (lastGood && lastGood.engine) || presetSrc;
     const base = deltaRef(), BE = base && base.engine;
     const stale = res && res.engineStale && !failed;
     const html = D.ENGINE_READOUTS.map(rd => {
@@ -409,12 +421,13 @@
         <span class="er-l">${esc(lab)}${stale ? ' · updating' : ''}${dl}</span></button>`;
     }).join('');
     const nW = res && res.warnings ? res.warnings.length : 0, nPhys = res && res.warnings ? res.warnings.filter(w => w.kind === 'physics').length : 0;
-    const warn = nW ? `<button class="pill warn-ib" id="sl-warn" aria-label="${nW} warning${nW === 1 ? '' : 's'}, ${nPhys} physical">${icon(nPhys ? 'warn' : 'unsure', 's20')}<span class="lbl">${nPhys ? `${nPhys} warning${nPhys === 1 ? '' : 's'}` : 'Model unsure'}</span>${ui.layout === 'sheet' ? `<span class="n mono">${nW}</span>` : ''}</button>` : '';
-    const M = D.MODELS.cycle, cycOut = res && res.range && Object.keys(res.range).some(k => k.startsWith('engine.') && res.range[k].state === 'out');
-    const right = `<div class="er-right">${whyChain ? `<button class="why" id="sl-why">Why did this change?</button>` : ''}${warn}<button class="pill" id="sl-cond" aria-haspopup="dialog">${esc(condName(st.design.cond))}</button>${ui.layout === 'dock' ? `<button class="chip" id="sl-model-engine">${cycOut ? 'Model: outside range' : 'Model: ' + esc(M.chip)}${cycOut ? '<i class="amber"></i>' : ''}</button><button class="link" id="sl-numbers-link" style="font-size:14px">All engine numbers</button>` : ''}</div>`;
+    const warnLbl = nW ? `${nW} ${nPhys ? 'warning' : 'model note'}${nW === 1 ? '' : 's'}` : '';
+    const warn = nW ? `<button class="pill warn-ib" id="sl-warn" aria-label="${warnLbl}, ${nPhys} physical">${icon(nPhys ? 'warn' : 'unsure', 's20')}<span class="lbl">${ui.layout === 'sheet' ? '' : esc(warnLbl)}</span>${ui.layout === 'sheet' ? `<span class="n mono">${nW}</span>` : ''}</button>` : '';
+    const mAns = (res && res.modelAnswer) || { chip: D.MODELS.cycle.chip, fallback: false }, cycOut = res && res.range && Object.keys(res.range).some(k => k.startsWith('engine.') && res.range[k].state === 'out');
+    const right = `<div class="er-right">${whyChain ? `<button class="why" id="sl-why">Why did this change?</button>` : ''}${warn}<button class="pill" id="sl-cond" aria-haspopup="dialog">${esc(condName(st.design.cond))}</button>${ui.layout === 'dock' ? `<button class="chip" id="sl-model-engine" aria-label="Model card: ${esc(mAns.chip)}${mAns.fallback ? '. ' + esc(mAns.reason || '') : ''}" title="${esc(mAns.fallback ? (mAns.reason || '') : '')}">${cycOut ? 'Model: outside range' : 'Model: ' + esc(mAns.chip)}${cycOut || mAns.fallback ? '<i class="amber" aria-hidden="true"></i>' : ''}</button><button class="link" id="sl-numbers-link" style="font-size:14px">All engine numbers</button>` : ''}</div>`;
     /* phone: the warnings button sits at the right end of the strip row, so the strip gives it room */
     if (app.classList.contains('has-warn') !== !!nW) { app.classList.toggle('has-warn', !!nW); if (ui.layout === 'sheet') requestAnimationFrame(renderStrip); }
-    $('sl-engine-readout').innerHTML = (failed ? `<div style="display:flex;flex-direction:column"><span class="lastrun">${esc(D.COPY.lastRunning)}</span><div style="display:flex;gap:28px">${html}</div></div>` : html) + right;
+    $('sl-engine-readout').innerHTML = (failed ? `<div style="display:flex;flex-direction:column"><span class="lastrun">${esc(presetSrc ? (D.COPY.presetRunning || 'Preset (your design will not run)') : D.COPY.lastRunning)}</span><div style="display:flex;gap:28px">${html}</div></div>` : html) + right;
     const rigNote = ui.workbench === 'blade' && st.design.rig.blade.linked === false ? D.COPY.rigNote : ui.workbench === 'comb' && st.design.rig.comb.linked === false ? 'Rig test. Engine numbers show this combustor at the engine\'s own operating point.' : '';
     $('sl-rig-note').hidden = !rigNote; $('sl-rig-note').textContent = rigNote;
   }
@@ -608,6 +621,8 @@
   /* ------------------------------------------------------------------ "Why did this change?" (DESIGN 2.4) */
   function buildChain(prev, next) {
     if (next.chain && next.chain.length) return next.chain;
+    /* numbers: the cause chain comes from the physics adapter (control -> mechanism -> numbers -> result) */
+    if (SL.physics && SL.physics.whyChain) { try { const c = SL.physics.whyChain(prev, next, lastCommitPaths); if (c && c.length) return c; } catch (e) { /* fall back to the list below */ } }
     if (!prev || !next || !prev.engine || !next.engine) return null;
     const T = D.CHAIN, steps = [], pe = prev.engine, ne = next.engine;
     const pct = (a, b) => (a / b - 1) * 100;
@@ -677,8 +692,9 @@
     an.hidden = anl.hidden = !analogyShown; an.textContent = D.COPY.benchAnalogy[k] || '';
     /* the engine bench speaks about the engine on screen; the rowing analogy stays with the airliner (critique 30) */
     if (ui.workbench === 'engine') { const pp = D.ENGINE_PRESETS.find(p => p.id === st.design.preset); if (pp && pp.id !== 'airliner' && pp.desc) { an.textContent = `${pp.name}: ${pp.desc}`; an.hidden = anl.hidden = false; } }
-    const nm = nextMission();
-    ac.innerHTML = nm ? `<button class="link" data-mission="${nm.id}">Try a mission: ${esc(nm.title)}${icon('chevR', 's20')}</button>` : '';
+    /* the caption offers a mission for the part on screen, or the next part (critique 16) */
+    const cn = captionNext();
+    ac.innerHTML = cn && cn.mission ? `<button class="link" data-mission="${cn.mission.id}">Try a mission: ${esc(cn.mission.title)}${icon('chevR', 's20')}</button>` : cn && cn.part ? `<button class="link" data-goto="${cn.part}">Next: ${esc(partName(cn.part))}${icon('chevR', 's20')}</button>` : '';
     $('sl-flatnote').hidden = !usingFallback; $('sl-flatnote').textContent = D.COPY.flatView;
   }
   const benchName = () => D.WORKBENCHES.find(w => w.id === ui.workbench).name;
@@ -715,6 +731,13 @@
     const ok = x => x.level <= ui.level && !done.has(x.id) && !partWhyNot(x.part);
     const here = D.MISSIONS.find(x => x.bench === ui.workbench && x.part === ui.part && ok(x)); if (here) return here;
     for (let k = 0; k < order.length; k++) { const wb = order[(start + k) % order.length]; const m = D.MISSIONS.find(x => x.bench === wb && ok(x)); if (m) return m; }
+    return null;
+  }
+  function captionNext() {
+    const done = new Set(missionsStore.done), k = partKey();
+    const m = D.MISSIONS.find(x => x.part === k && x.level <= ui.level && !done.has(x.id) && !partWhyNot(x.part)); if (m) return { mission: m };
+    const order = D.STRIP.zones.map(z => z.part), i = order.indexOf(k);
+    for (let j = 1; j < order.length; j++) { const p = order[(i + j) % order.length]; if (p !== k && !partWhyNot(p)) return { part: p }; }
     return null;
   }
   function startMission(id) {
@@ -872,8 +895,8 @@
     key = key || modelKey(); const res = R(), Mb = D.MODELS[key], Mr = res && res.models && res.models[key] || Mb;
     const assumes = (Mr.assumesPhysics && Mr.assumesPhysics.length ? Mr.assumesPhysics : Mb.assumes).slice(0, 3);
     const valid = (Mr.valid || []).filter((v, i, a) => a.findIndex(q => q.field === v.field) === i);
-    let h = `<h2>Model: ${esc(Mb.chip)}</h2><h3>What it is</h3><p>${esc(Mb.what)}</p>`;
-    if (key === 'cycle' && res) h += `<p>${res.source === 'core' ? 'Numbers come from the matched whole-engine core (validated against NASA pyCycle).' : 'The matched whole-engine core is not loaded, so numbers come from the simpler built-in design-point cycle.'}</p>`;
+    let h = `<h2>Model: ${esc(key === 'cycle' && res && res.modelAnswer ? res.modelAnswer.chip : Mb.chip)}</h2><h3>What it is</h3><p>${esc(Mb.what)}</p>`;
+    if (key === 'cycle' && res) { const ma = res.modelAnswer || {}; h += `<p><b>Answering now: ${esc(ma.chip || Mb.chip)}.</b> ${ma.fallback ? esc(ma.reason || '') : 'Numbers come from the matched whole-engine core, which reproduces six NASA pyCycle reference cases (design points within 0.7 %, off-design within 2.2 %).'}</p>`; }
     h += `<h3>What it assumes</h3><ul>${assumes.map(a => `<li>${esc(a)}</li>`).join('')}</ul><h3>What it leaves out</h3><ul>${Mb.leaves.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`;
     h += `<h3>Trust it for</h3><p>${esc(Mb.trust)}</p><h3>Do not trust it for</h3><p>${esc(Mb.distrust)}</p>`;
     if (valid.length) h += `<h3>Valid range</h3><table><thead><tr><th>Input</th><th>Trusted</th><th class="n">Now</th></tr></thead><tbody>${valid.map(v => `<tr class="${v.state === 'out' ? 'out' : ''}"><td>${esc(v.name)}${v.state === 'out' ? ' (outside)' : v.state === 'edge' ? ' (edge)' : ''}</td><td>${sig(v.lo, 3)} to ${sig(v.hi, 3)}</td><td class="n">${sig(v.value, 3)}</td></tr>`).join('')}</tbody></table>`;
@@ -886,7 +909,7 @@
     const top = ws.slice(0, 5), more = ws.length - top.length;
     let h = `<h2>${ws.length ? 'What the lab noticed' : 'All clear'}</h2>`;
     if (!ws.length) h += '<p>No physical limits are crossed and every model is inside its range.</p>';
-    h += top.map(w => `<div class="wl">${icon(w.kind === 'physics' ? 'warn' : 'unsure')}<div><b>${esc(w.title)}</b><em>${w.kind === 'physics' ? 'The engine says no' : 'The model is unsure'}</em><span>${esc(w.text)}</span><em>${esc(w.fix || '')}</em>${w.part && benchOfPart(w.part) ? `<button class="link go" data-goto="${w.part}">Go to the ${esc(partName(w.part).toLowerCase())}</button>` : ''}</div></div>`).join('');
+    h += top.map(w => `<div class="wl">${icon(w.kind === 'physics' ? 'warn' : 'unsure')}<div><b>${esc(w.title)}</b><em>${w.kind === 'physics' ? 'The engine says no' : 'The model is unsure'}</em><span>${esc(w.text)}</span><em>${esc(w.fix || '')}</em>${w.detail ? `<small class="detail" style="display:block;font-size:14px;color:var(--s-ink-2)"><span class="eyebrow">Detail</span> ${esc(w.detail)}</small>` : ''}${w.part && benchOfPart(w.part) && w.part !== partKey() ? `<button class="link go" data-goto="${w.part}">Go to the ${esc(partName(w.part).toLowerCase())}</button>` : ''}</div></div>`).join('');
     if (more > 0) h += `<p>and ${more} more.</p>`;
     openPop(h, $('sl-warn'), { label: 'Warnings', card: ui.layout === 'sheet' });
   }
@@ -897,10 +920,11 @@
     const rows = [['Thrust', sig(E.thrust, 3) + ' kN'], ['Fuel per thrust', sig(E.tsfc, 3) + ' g/(kN s)'], ['Fuel flow', sig(E.fuelFlow, 3) + ' kg/s'], ['Overall pressure ratio', sig(E.opr, 3)], ['Bypass ratio', sig(E.bpr, 3)],
       ['Compressor exit', nf(Math.round(E.t3), 0) + ' °C'], ['Turbine entry', nf(Math.round(E.t4), 0) + ' °C'], ['Exhaust', nf(Math.round(E.egt), 0) + ' °C'], ['Airflow', sig(E.airflow, 3) + ' kg/s'],
       ['Core jet speed', fin(E.vjCore) ? Math.round(E.vjCore) + ' m/s' : '–'], ['Bypass jet speed', fin(E.vjBypass) ? Math.round(E.vjBypass) + ' m/s' : '–'],
-      ['Thermal efficiency', fin(E.etaThermal) ? nf(E.etaThermal * 100, 1) + ' %' : '–'], ['Propulsive efficiency', fin(E.etaPropulsive) ? nf(E.etaPropulsive * 100, 1) + ' %' : '–'], ['Overall efficiency', fin(E.etaOverall) ? nf(E.etaOverall * 100, 1) + ' %' : '–']]
+      ['Thermal efficiency', fin(E.etaThermal) ? nf(E.etaThermal * 100, 1) + ' %' : '–'], ['Propulsive efficiency', fin(E.etaPropulsive) ? nf(E.etaPropulsive * 100, 1) + ' %' : 'Needs flight speed'], ['Overall efficiency', fin(E.etaOverall) ? nf(E.etaOverall * 100, 1) + ' %' : 'Needs flight speed']]
+      .concat(fin(E.fprUsed) ? [['Fan pressure ratio', sig(E.fprUsed, 3) + (E.fprSetByMixer ? ' (set by the mixer)' : '')]] : []).concat(E.afterburnerLit ? [['Afterburner', 'lit']] : [])
       .concat(E.n.map(s => [`${s.id} shaft speed`, fin(s.rpm) ? nf(Math.round(s.rpm), 0) + ' rpm' : '–']));
     if (E.oprTarget && E.oprReached && Math.abs(E.oprReached / E.oprTarget - 1) > 0.03) rows.push(['Pressure ratio asked for', `${sig(E.oprTarget, 3)} (the HP compressor reached ${sig(E.oprReached, 3)} at take-off)`]);
-    openPop(`<h2>All engine numbers</h2><p style="color:var(--s-ink-2);font-size:14px">${esc(condName(st.design.cond))}. ${E.source === 'core' ? 'Matched whole-engine core.' : 'Built-in design-point cycle.'}</p><table><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td></tr>`).join('')}</tbody></table>`, null, { card: true, label: 'All engine numbers' });
+    openPop(`<h2>All engine numbers</h2><p style="color:var(--s-ink-2);font-size:14px">${esc(condName(st.design.cond))}. ${esc((R() && R().modelAnswer && R().modelAnswer.chip) || (E.source === 'core' ? 'Whole-engine core (matched)' : 'Simple 0-D cycle (fallback)'))}.${E.n.length === 2 && st.design.arch.spools === 3 ? ' Drawn with three shafts; the numbers use a two-shaft model.' : ''}</p><table><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td></tr>`).join('')}</tbody></table>`, null, { card: true, label: 'All engine numbers' });
   }
   function openPartNumbers() {
     const part = partKey(), p = R() && (part === 'engine' ? null : R().parts[part]); if (part === 'engine') return openNumbers(); if (!p) return;
@@ -976,11 +1000,11 @@
     const er = D.ENGINE_READOUTS.map(rd => { const a = A.result && A.result.engine ? A.result.engine[rd.key] : null, b = B.result && B.result.engine ? B.result.engine[rd.key] : null; return [rd.label + ' (' + rd.unit + ')', a, b]; });
     const part = partKey(), prs = (D.READOUTS[part] || []).filter(r => r.fmt !== 'word').map(rd => [rd.label + (rd.unit ? ' (' + rd.unit + ')' : ''), readoutValue(rd.key, rd, part, A.result), readoutValue(rd.key, rd, part, B.result), rd.fmt]);
     const cell = (v, fmt) => fin(v) ? esc(fmt ? fmtReadout(fmt, v) : sig(v, 3)) : '–';
-    const dcell = (a, b) => fin(a) && fin(b) && Math.abs(a) > 1e-9 ? `${b >= a ? '+' : '−'}${nf(Math.abs((b / a - 1) * 100), 1)} %` : '';
+    const dcell = (a, b, fmt) => { if (!(fin(a) && fin(b) && Math.abs(a) > 1e-9)) return ''; if (/^pct/.test(fmt || '')) { const pts = (b - a) * 100; return Math.abs(pts) < 0.05 ? '' : `${pts > 0 ? '+' : '−'}${nf(Math.abs(pts), 1)} pts`; } const pc = (b / a - 1) * 100; return Math.abs(pc) < 0.1 ? '' : `${pc > 0 ? '+' : '−'}${nf(Math.abs(pc), 1)} %`; };
     const wa = (A.result && A.result.warnings || []).filter(w => w.kind === 'physics').map(w => w.title), wb = (B.result && B.result.warnings || []).filter(w => w.kind === 'physics').map(w => w.title);
     c.innerHTML = `<div class="cmp-h"><h2 style="margin:0;font-size:20px">Compare A and B</h2><span><button class="ib plain" style="color:var(--s-ink)" data-swap aria-label="Swap A and B">${icon('swap')}</button><button class="ib plain" style="color:var(--s-ink)" data-closecompare aria-label="Close">${icon('close')}</button></span></div>
       <div class="cmp-b cmp"><h3 class="eyebrow" style="color:var(--s-ink-2);margin:12px 0 4px">What changed</h3>${changed.length ? `<table><thead><tr><th>Control</th><th>A</th><th>B</th></tr></thead><tbody>${changed.map(p => `<tr><td>${esc(lab(p))}</td><td class="n">${esc(val(p, A.design))}</td><td class="n">${esc(val(p, B.design))}</td></tr>`).join('')}</tbody></table>` : '<p>Nothing yet: B is the same as A.</p>'}
-      <h3 class="eyebrow" style="color:var(--s-ink-2);margin:16px 0 4px">What it did</h3><table><thead><tr><th></th><th>A</th><th>B</th><th>Change</th></tr></thead><tbody>${er.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${cell(r[1])}</td><td class="n">${cell(r[2])}</td><td class="n">${dcell(r[1], r[2])}</td></tr>`).join('')}${prs.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${cell(r[1], r[3])}</td><td class="n">${cell(r[2], r[3])}</td><td class="n">${dcell(r[1], r[2])}</td></tr>`).join('')}</tbody></table>
+      <h3 class="eyebrow" style="color:var(--s-ink-2);margin:16px 0 4px">What it did</h3><table><thead><tr><th></th><th>A</th><th>B</th><th>Change</th></tr></thead><tbody>${er.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${cell(r[1])}</td><td class="n">${cell(r[2])}</td><td class="n">${dcell(r[1], r[2])}</td></tr>`).join('')}${prs.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${cell(r[1], r[3])}</td><td class="n">${cell(r[2], r[3])}</td><td class="n">${dcell(r[1], r[2], r[3])}</td></tr>`).join('')}</tbody></table>
       <h3 class="eyebrow" style="color:var(--s-ink-2);margin:16px 0 4px">Warnings</h3><p style="font-size:15px">A: ${wa.length ? esc(wa.join(', ')) : 'none'}<br>B: ${wb.length ? esc(wb.join(', ')) : 'none'}</p>
       <div class="acts2"><button class="outlined" data-keepb>Keep B</button><button class="outlined" data-backa>Go back to A</button><button class="outlined" data-pinb>Pin B as the new A</button></div></div>`;
     c.hidden = false; requestAnimationFrame(() => c.classList.add('on'));
