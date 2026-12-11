@@ -90,10 +90,27 @@ const R2 = {
     show('#s2hp', R.hp, .9); show('#f2gear', R.gear && !R.gear.small && R.pose === 'gear'); show('#f2rot', true, R.gear && !R.gear.small && R.pose === 'gear' ? .18 : 1);
     if (R.gear && !R.gear.small && R.pose === 'gear') this.gearFront();
     // fleet
-    $('#f2fleet').innerHTML = R.fleet ? Array.from({ length: R.fleet }, (_, i) => `<circle cx="${(.07 * (i + 1)).toFixed(2)}" cy="${(-.05 * (i + 1)).toFixed(2)}" r="1.25" fill="none" stroke="#f4f1ea" stroke-opacity="${(.22 - i * .015).toFixed(3)}" stroke-width=".01"/>`).join('') : '';
+    $('#f2fleet').innerHTML = R.fleet && !FLEET.lives ? Array.from({ length: R.fleet }, (_, i) => `<circle cx="${(.07 * (i + 1)).toFixed(2)}" cy="${(-.05 * (i + 1)).toFixed(2)}" r="1.25" fill="none" stroke="#f4f1ea" stroke-opacity="${(.22 - i * .015).toFixed(3)}" stroke-width=".01"/>`).join('') : '';
     // seal fins
     const n = R.seal ? R.seal.fins : 5; let f = ''; for (let i = 0; i < n; i++) { const x = .37 + (i + .5) * .36 / n; f += `<rect x="${(x - .008).toFixed(3)}" y="-.28" width=".016" height=".04" fill="#b8b2a6"/><rect x="${(x - .008).toFixed(3)}" y=".24" width=".016" height=".04" fill="#b8b2a6"/>`; } $('#s2fins').innerHTML = f;
     this.paintLens();
+    // close-up focus (s11, s1 In the engine): ghost everything but the disc section
+    const gh = this.ghostOn = S.view === 'lesson' && (R.pose === 'discSection' || R.pose === 'bore') && (S.concept === 's11' || (S.concept === 's1' && S.step === 2)) && !R.burst;
+    ['#s2bladeSide', '#s2ringS', '#s2shaft', '#s2shaftHi', '#s2brgF', '#s2brgR', '#s2seal', '#s2turb', '#s2gear', '#s2oil', '#s2stand'].forEach(id => { const e = $(id); if (!e) return; e.style.opacity = gh ? '.12' : ''; });
+  },
+  /* fleet grid (RIG.fleet) in the front view: 10 x 10 discs, tinted by life */
+  fleetFrame() {
+    const on = !!FLEET.lives && FLEET.owner === fleetOwner(), f2 = $('#f2'); if (!f2) return;
+    let g = $('#f2grid'); if (!g) { g = D_.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'f2grid'; f2.insertBefore(g, $('#f2ring')); }
+    if (!on) { if (this.flVer != null) { this.flVer = null; g.innerHTML = ''; $('#f2rot').style.opacity = ''; $('#f2ring').style.opacity = ''; } return; }
+    $('#f2rot').style.opacity = '0'; $('#f2ring').style.opacity = '0';
+    const sp = .27, tf = (i, k, ap) => { const x = (i % 10 - 4.5) * sp, y = (Math.floor(i / 10) - 4.5) * sp + .06 * k, sc = Math.max(.001, ap * (1 - .38 * k)); return `translate(${x.toFixed(3)}px,${y.toFixed(3)}px) rotate(${(k * 32).toFixed(1)}deg) scale(${sc.toFixed(3)})`; };
+    if (this.flVer !== FLEET.ver) {
+      this.flVer = FLEET.ver; this.flCut = null;
+      g.innerHTML = FLEET.lives.map((v, i) => `<g class="fd" data-i="${i}" style="transform:${tf(i, 0, S.rm ? 1 : 0)};transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;transition-delay:${S.rm ? 0 : i * 8}ms"><path d="M-.116 0a.116 .116 0 1 0 .232 0a.116 .116 0 1 0 -.232 0ZM-.036 0a.036 .036 0 1 1 .072 0a.036 .036 0 1 1 -.072 0Z" fill-rule="evenodd" fill="${ramp(FLEET_RAMP, fleetK(v))}"/><path d="M-.09 0a.09 .09 0 1 0 .18 0a.09 .09 0 1 0 -.18 0" fill="none" stroke="#0c0f14" stroke-opacity=".35" stroke-width=".008"/></g>`).join('');
+      void g.getBoundingClientRect(); clearTimeout(this.flTo); this.flTo = setTimeout(() => $$('#f2grid .fd').forEach(e => { e.style.transitionDelay = '0ms'; }), 1400);
+    }
+    if (this.flCut !== FLEET.cut) { this.flCut = FLEET.cut; $$('#f2grid .fd').forEach(e => { const i = +e.dataset.i, k = FLEET.lives[i] < FLEET.cut ? 1 : 0; e.style.transform = tf(i, k, 1); e.style.opacity = k ? .2 : 1; }); }
   },
   fit(P) {
     const s = insetSafe(LAY.safe); let [v, cx, cy, w, h] = P;
@@ -143,8 +160,8 @@ const R2 = {
     // turbine creep
     const cr = clamp(R.creep, 0, 1); $('#s2tblade').setAttribute('height', (.17 * (1 + cr * .6)).toFixed(3)); $('#s2tblade').setAttribute('y', (-.72 - .17 * cr * .6).toFixed(3)); $('#s2tgap').setAttribute('opacity', R.tip ? 1 : 0); $('#s2tgap').setAttribute('stroke', cr >= 1 ? '#ff4f00' : '#f4f1ea8c');
     // crack at bore (side section, upper half)
-    if (R.crack) { const a = clamp(R.crack / 30, .003, 1) * .12 + .004; let c = `<path d="M${-1 - a} -.19 A${a} ${a} 0 0 1 ${-1 + a} -.19" fill="none" stroke="#ff4f00" stroke-width=".008"/>`; (R.beach || []).forEach(b => { const r = clamp(b / 30, .003, 1) * .12 + .004; c += `<path d="M${-1 - r} -.19 A${r} ${r} 0 0 1 ${-1 + r} -.19" fill="none" stroke="#ffb14a88" stroke-width=".003"/>`; }); $('#s2crack').innerHTML = c; } else $('#s2crack').innerHTML = '';
-    this.front(t, ang);
+    if (R.crack) { const ar = mm => .016 + .11 * Math.pow(clamp(mm, 0, 30) / 30, .4), el = a => { const w = Math.min(.165, a * 1.3); return `M${(-1 - w).toFixed(4)} -.18 A${w.toFixed(4)} ${a.toFixed(4)} 0 0 1 ${(-1 + w).toFixed(4)} -.18`; }, a = ar(R.crack); let c = `<path d="${el(a)} Z" fill="#0c0f14" fill-opacity=".55"/>`; (R.beach || []).forEach(b => { if (b > 0 && b < R.crack - 1e-6) c += `<path d="${el(ar(b))}" fill="none" stroke="#ffd7a8" stroke-opacity=".85" stroke-width="1" vector-effect="non-scaling-stroke"/>`; }); c += `<path d="${el(a)}" fill="none" stroke="#0c0f14" stroke-opacity=".7" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="${el(a)}" fill="none" stroke="#ff4f00" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`; if (c !== this.crackH) { this.crackH = c; $('#s2crack').innerHTML = c; } } else if (this.crackH) { this.crackH = ''; $('#s2crack').innerHTML = ''; }
+    this.front(t, ang); this.fleetFrame();
   },
   front(t, ang) {
     const deg = ang * 180 / Math.PI, rot = $('#f2rot');

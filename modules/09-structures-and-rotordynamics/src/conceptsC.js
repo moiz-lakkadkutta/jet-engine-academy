@@ -141,7 +141,7 @@ defK('s12', {
   st: { sa: .35, sC: .30, ss: 5, n: 1000, seed: 1, flag: null, insp: false, noise: false },
   anchors: ['disc', 'disc', 'bore', 'disc'],
   feelScope: true,
-  feelHTML() { return `<div class="btnrow">${kit.btn('forge', 'Forge 100 discs', { p: 1 })}${kit.btn('fclear', 'Empty the box')}</div><p class="mini">Then drag the orange flag on the histogram: "retire them here".</p>`; },
+  feelHTML() { return `<div class="btnrow">${kit.btn('forge', 'Forge 100 discs', { p: 1 })}${kit.btn('fclear', 'Empty the box')}</div><p class="mini">Each small disc on the rig is one you forged, tinted by its life. Drag the orange flag on the histogram ("retire them here"): every disc that would burst before that flag drops out of the grid.</p>`; },
   enter() { this.feel = this.feel || { lives: [], seed: 7 }; },
   acts: withReset({
     forge() { const f = this.feel; const a = PHYS.mcSample(100, {}, f.seed++); this.drop = { t0: now(), from: f.lives.length }; f.lives = f.lives.concat(Array.from(a)); if (f.flag == null) f.flag = 10000; },
@@ -163,7 +163,7 @@ defK('s12', {
     const s = this.st, n = s.n, o = this.opts(), out = new Float64Array(n); this.res = null; this.job = { i: 0, n, out, o, seed: s.seed * 7919 + n };
     if (n <= 20000) { PHYS.mcSample(n, o, this.job.seed, out); this.finish(); }
   },
-  finish() { const j = this.job; this.res = PHYS.mcStats(j.out); this.job = null; const s = this.st; if (s.flag == null) s.flag = this.res.b01; this.res.avgLife = PHYS.mcLife(PHYS.MC0.a0, PHYS.MC0.C, PHYS.MC0.s); this.update(); },
+  finish() { const j = this.job; this.res = PHYS.mcStats(j.out); this.res.raw = Array.from(j.out.subarray(0, 100)); this.job = null; const s = this.st; if (s.flag == null) s.flag = this.res.b01; this.res.avgLife = PHYS.mcLife(PHYS.MC0.a0, PHYS.MC0.C, PHYS.MC0.s); this.update(); },
   hist(arr) { const B = 60, h = new Array(B).fill(0); for (let i = 0; i < arr.length; i++) { const b = Math.floor((Math.log10(arr[i]) - 3) / 3 * B); if (b >= 0 && b < B) h[b]++; } return h; },
   calc() {
     const s = this.st;
@@ -198,10 +198,17 @@ defK('s12', {
     if (this.tight && (s.sa < .35 || s.sC < .3 || s.ss < 5)) { this.tight = 0; return 'You did not make the average disc any better. You made the worst one better. That is what quality control buys.'; }
     if (Math.abs(Math.log10(s.flag / r.median)) < .05) return ['Half your fleet has burst.', 1];
     if (Math.abs(Math.log10(s.flag / r.b01)) < .03) { this.did('s12:try'); return `One in a thousand. The typical disc here has used ${fmt(m.used * 100)}% of its life.`; }
-    return `${m.fails.toFixed(1)} in 1,000 fail before the flag. Typical disc has used ${fmt(m.used * 100)}% of its life.`;
+    return `${m.fails.toFixed(1)} in 1,000 fail before the flag. The typical disc has used ${fmt(m.used * 100)}% of its life.`;
   },
   say(m) { return m.r ? `B 0.1 life ${fmt(m.r.b01)} flights` : ''; },
-  rig(r, st) { r.pose = 'discFront'; r.fleet = 12; if (st === 4 && this.res && this.st.flag > this.res.b01 * 1.05) { r.crack = 2; r.labels = [{ at: 'bore', t: 'An unlucky disc', hot: 1 }]; } r.aria = 'A fleet of discs, ghosted copies fading back'; }
+  /* 100 lives for the rig's 10 x 10 fleet grid: the latest forged batch (Intuition) or the first 100 sampled discs (Try it) */
+  fleetLives(st) { if (st === 1) { const L = (this.feel || {}).lives || []; return L.length ? [L.slice(-100), this.feel.flag || 1e4] : null; } return st === 4 && this.res && this.res.raw ? [this.res.raw, this.st.flag] : null; },
+  rig(r, st) {
+    r.pose = 'discFront'; const fl = this.fleetLives(st), on = !!(fl && RIG.fleet);
+    if (RIG.fleet) safe('fleet', () => fl ? RIG.fleet(fl[0], fl[1]) : RIG.fleet(null));
+    if (on) { r.aria = 'A fleet of 100 discs in a 10 by 10 grid, each tinted by its life: orange died young, blue-grey lasted. Discs that would fail before the retirement flag drop out.'; return; }
+    r.fleet = 12; if (st === 4 && this.res && this.st.flag > this.res.b01 * 1.05) { r.crack = 2; r.labels = [{ at: 'bore', t: 'An unlucky disc', hot: 1 }]; } r.aria = 'A fleet of discs, ghosted copies fading back';
+  }
 });
 K.s12.frame = function () { if (this.job && S.concept === 's12') this.frameJob(); if (this.drop && now() - this.drop.t0 < 1200 && S.step === 1) this.update(); };
 
@@ -212,7 +219,7 @@ defK('s13', {
   feelHTML() { return `<div class="ctls">${kit.sl('fs', 'How different are the blades?', 0, 5, .1, this.st.fs, v => v.toFixed(1) + '%')}</div><div id="feelRo"></div>`; },
   feelLive() {
     const s = this.st, key = s.fs.toFixed(2); if (this.fkey !== key) { this.fkey = key; const r = PHYS.mistune({ kc: .01, zeta: .003, E: 3, s: s.fs / 100, nf: 160 }); this.fres = r; this.famp = r.solveAt(r.wWorst); }
-    const r = this.fres, sv = s.fs, line = sv === 0 ? 'Perfect wave: every blade the same size swing.' : sv < 3 ? 'The wave breaks into lumps; a few blades swing wide (orange), others nearly still.' : 'Now go further. The worst blade gets <em>calmer</em> again: strong difference isolates each blade from its neighbours\' trouble.';
+    const r = this.fres, sv = s.fs, line = sv === 0 ? 'Perfect wave: every blade swings by the same amount.' : sv < 3 ? 'The wave breaks into lumps; a few blades swing wide (orange), others nearly still.' : 'Now go further. The worst blade gets <em>calmer</em> again: strong difference isolates each blade from its neighbours\' trouble.';
     const tn = r.AF - 1 < .005, h = kit.ro([{ l: 'Worst blade works', v: tn ? '0' : '+' + fmt((r.AF - 1) * 100), u: tn ? '% extra' : '%', hot: r.AF > 1.2 }, { l: 'Worst blade', v: tn ? 'none' : 'Blade ' + (r.worst + 1) }]) + `<p class="fb">${line}</p>`;
     const e = $('#feelRo'); if (e && e.innerHTML !== h) e.innerHTML = h;
   },

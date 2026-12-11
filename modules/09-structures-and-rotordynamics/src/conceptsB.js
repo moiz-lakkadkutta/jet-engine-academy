@@ -47,7 +47,7 @@ defK('s7', {
     if (m.mode === 'rigid') return ['Rigid: a sharp, tall peak. The engine would have to rush through 4,000 rpm.', 1];
     if (m.mode === 'cage') return 'Soft cage: the peak moved down and out of the way, but it is still tall.';
     if (s.cl < .075) return ['The film is now so stiff the bearing cannot move, so it cannot absorb anything. You have rebuilt the rigid mount.', 1];
-    if (s.cl >= .085 && s.cl <= .13) return `Sweet spot. The film is working: peak cut by ${fmt(25 / m.pk.X)} times.`;
+    if (s.cl >= .085 && s.cl <= .13) return `Sweet spot. The film is working: peak cut ${fmt(25 / m.pk.X)}-fold.`;
     return `A loose film barely squeezes: peak ${m.pk.X.toFixed(1)} × e. Tighten the clearance.`;
   },
   say(m) { return m.T === 'd' ? `Whirl amplitude ${fmt(m.A)} microns` : ''; },
@@ -81,7 +81,7 @@ defK('s8', {
       + kit.seg('phase', 'Flight phase', [['to', 'Take-off'], ['cr', 'Cruise'], ['di', 'Descent idle'], ['gi', 'Ground idle']], s.phase)
       + `<div class="ctls">${kit.sl('Tf', 'Fuel temperature', -30, 40, 1, s.Tf, v => v + ' C')}</div>${kit.tg('air', 'Air-oil cooler', s.air)}`
       + kit.more('More controls', kit.sl('clog', 'Filter clog', 0, 90, 1, s.clog, v => v + '%'))
-      + `<p class="fb" id="fb"></p>` + kit.more('Game: find the failing bearing', `<p class="mini">One sump is shedding steel flakes. Pull each plug, then name the culprit.</p><div class="btnrow">${kit.btn('game', 'New game')}</div><div id="game"></div>`, !!this.game) + `<div class="btnrow">${resetBtn}</div>`;
+      + `<p class="mini">The model's cooler is idealised: it pulls the oil almost down to fuel temperature. Real oil to the bearings runs nearer 80-120 C, because the fuel arrives already warmed by pumps and other coolers, and the cooler is kept small and light.</p><p class="fb" id="fb"></p>` + kit.more('Game: find the failing bearing', `<p class="mini">One sump is shedding steel flakes. Pull each plug, then name the culprit.</p><div class="btnrow">${kit.btn('game', 'New game')}</div><div id="game"></div>`, !!this.game) + `<div class="btnrow">${resetBtn}</div>`;
   },
   changed(k, v) { if (k === 'phase') { const P = PHYS.PHASES[v]; Lever.set(P.n * 100); if (v === 'di') this.did('s8:try'); } },
   tryEnter() { Lever.set(PHYS.PHASES[this.st.phase].n * 100); },
@@ -97,7 +97,7 @@ defK('s8', {
   bindExtra() { this.paintGame(); },
   calc() { const s = this.st, P = PHYS.PHASES[s.phase], n = clamp(S.speedV, .25, 1.1); const o = PHYS.oil({ n, fuel: P.fuel, Tf: s.Tf, air: s.air, clog: s.clog / 100 }); return { o, n, P }; },
   vals() { const s = this.st; return { Tf: s.Tf + ' C', clog: s.clog + '%' }; },
-  scope(m) { const o = m.o; return { key: 's8', title: 'The oil system, live', views: [{ id: 'o', label: 'Schematic', html: oilSVG(o, this.st, this.game) }], readouts: [{ l: 'Oil hot (sumps out)', v: fmt(o.Tscav), u: 'C', hot: o.Tscav > 160, w: 'over temp' }, { l: 'Oil cold (to bearings) · idealised cooler', v: fmt(o.Tcold), u: 'C' }, { l: 'Fuel out', v: fmt(o.fuelOut), u: 'C', hot: o.fuelOut > 130 || o.fuelOut < 0, w: o.fuelOut < 0 ? 'icing' : 'too hot' }, { l: 'Filter ΔP', v: o.dP.toFixed(2), u: 'bar', hot: o.dP >= 1.4, w: o.dP >= 2 ? 'bypass open' : 'impending bypass' }] }; },
+  scope(m) { const o = m.o; return { key: 's8', title: 'The oil system, live', views: [{ id: 'o', label: 'Schematic', html: oilSVG(o, this.st, this.game) }], readouts: [{ l: 'Oil hot (sumps out)', v: fmt(o.Tscav), u: 'C', hot: o.Tscav > 160, w: 'over temp' }, { l: 'Oil to bearings', v: fmt(o.Tcold), u: 'C' }, { l: 'Fuel out', v: fmt(o.fuelOut), u: 'C', hot: o.fuelOut > 130 || o.fuelOut < 0, w: o.fuelOut < 0 ? 'icing' : 'too hot' }, { l: 'Filter ΔP', v: o.dP.toFixed(2), u: 'bar', hot: o.dP >= 1.4, w: o.dP >= 2 ? 'bypass open' : 'impending bypass' }], note: 'Idealised cooler: real engines feed the bearings oil at about 80-120 C.' }; },
   fb(m) {
     const o = m.o, w = [];
     if (o.Tscav > 160) w.push('Oil over temperature: it cokes into varnish.'); if (o.fuelOut > 130) w.push('Fuel too hot: it lacquers the nozzles.'); if (o.fuelOut < 0) w.push('Ice can survive: filter icing risk.'); if (o.dP >= 2) w.push('Bypass open: unfiltered oil.'); else if (o.dP >= 1.4) w.push('Impending bypass.');
@@ -151,7 +151,7 @@ defK('s9', {
     return { key: 's9', title: 'Build the fan drive', views: [{ id: 'g', label: 'Gears', html: gearSVG(g) }, { id: 'w', label: 'Why gear it', html: why }],
       readouts: [{ l: 'Ratio', v: g.ratio.toFixed(4).replace(/0+$/, '').replace(/\.$/, '') }, { l: g.dir < 0 ? 'Fan rpm, opposite way ↺' : 'Fan rpm, same way ↻', v: fmt(g.outRpm) }, { l: 'Torque out / in', v: fmt(g.Tout / 1000, 1) + ' / ' + fmt(g.Tin / 1000, 1), u: 'kN m' }, { l: `Heat · ${fmt(g.heat / 2000)} kettles`, v: fmt(g.heat / 1000), u: 'kW' }], note: `Mesh frequency ${fmt(g.mesh)} Hz. Ring has ${g.Zr} teeth (Z_r = Z_s + 2 Z_p, handled for you).` };
   },
-  fb(m) { const g = m.g; if (g.clash) return ['Planets collide: too many or too big.', 1]; if (!g.assembles) return [`${g.N} planets will not assemble: (Z_s + Z_r)/N must be whole.${g.suggest ? ` Try N = ${g.suggest}.` : ''}`, 1]; return `Fits. ${g.dir < 0 ? 'The fan turns opposite to the turbine.' : 'The fan turns the same way as the turbine.'} ${fmt(g.heat / 1000)} kW of heat at full power: the oil system's hardest customer.`; },
+  fb(m) { const g = m.g; if (g.clash) return ['Planets collide: too many or too big.', 1]; if (!g.assembles) return [`${g.N} planets will not assemble: (sun teeth + ring teeth) ÷ planets must be a whole number.${g.suggest ? ` Try N = ${g.suggest}.` : ''}`, 1]; return `Fits. ${g.dir < 0 ? 'The fan turns opposite to the turbine.' : 'The fan turns the same way as the turbine.'} ${fmt(g.heat / 1000)} kW of heat at full power: the oil system's hardest customer.`; },
   say(m) { return `Ratio ${m.g.ratio.toFixed(2)}, fan ${fmt(m.g.outRpm)} rpm`; },
   rig(r, st) {
     r.pose = 'gear'; const g = st === 4 ? this.m.g : PHYS.gear({ Zs: 32, Zp: 33, N: 5, mode: 'star', rpm: 10000 });
@@ -189,7 +189,7 @@ defK('s4', {
   vals() { const s = this.st; return { years: s.years.toFixed(1), T: s.T + ' C', s: s.s + ' MPa', toMin: s.toMin + ' min', toT: s.toT + ' C', clT: s.clT + ' C', crH: s.crH + ' h', crT: s.crT + ' C', derate: s.derate + ' C' }; },
   tryHTML() {
     const s = this.st;
-    return this.pred('s4:try', 'A turbine blade runs 15 C hotter than designed, about 1.5% in absolute terms. Its creep life drops by...', ['1.5%', '15%', 'half'], 2, 'Half. Creep is brutally sensitive to temperature: the life is an exponential of temperature.', 'Now press +15 C.')
+    return this.pred('s4:try', 'A turbine blade runs 15 C hotter than designed, about 1.2% in absolute terms. Its creep life drops by...', ['1.2%', '15%', 'half'], 2, 'Half. Creep is brutally sensitive to temperature: life depends exponentially on it.', 'Now press +15 C.')
       + `<div class="ctls">${kit.sl('T', 'Metal temperature', 800, 1150, 1, s.T, v => v + ' C')}${kit.sl('s', 'Stress', 100, 500, 5, s.s, v => v + ' MPa')}</div><div class="btnrow">${kit.btn('tcool', '−15 C')}${kit.btn('thot', '+15 C', { pulse: 'thot' })}</div>${kit.tg('tie', 'Tie stress to the lever (200 MPa × speed²)', s.tie)}<p class="mini">Larson-Miller fit, C = 20. ${kit.toy}</p>`
       + kit.more('One flight\'s damage', `<div class="ctls">${kit.sl('toMin', 'Take-off minutes', .5, 5, .5, s.toMin, v => v + ' min')}${kit.sl('toT', 'Take-off temperature', 950, 1100, 5, s.toT, v => v + ' C')}${kit.sl('crH', 'Cruise hours', 1, 14, .5, s.crH, v => v + ' h')}${kit.sl('derate', 'Derate take-off by', 0, 60, 5, s.derate, v => v + ' C')}</div><div id="fdmg"></div><p class="mini">Climb 20 min at ${s.clT} C, cruise at ${s.crT} C; 200 MPa throughout. Toy numbers for the hottest spot of the blade.</p>`)
       + `<p class="fb" id="fb"></p><div class="btnrow">${resetBtn}</div>`;

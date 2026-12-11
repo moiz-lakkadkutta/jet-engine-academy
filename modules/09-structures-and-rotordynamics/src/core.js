@@ -388,7 +388,7 @@ function renderBody(dir) {
     h = `<p class="p">${c.feel.text}</p>${k.feelHTML ? k.feelHTML() : ''}${c.feel.aside ? `<p class="aside">${c.feel.aside}</p>` : ''}`;
   } else if (st === 2) {
     const E = c.engine;
-    h = `<ol class="callouts">${E.callouts.map((t, i) => `<li data-co="${i}">${t}</li>`).join('')}</ol>${E.surprise ? `<span class="pq">${E.surprise}</span>` : ''}<div class="facts">${E.facts.map(f => `<div class="fact">${f}</div>`).join('')}</div><p class="src">Sources: ${E.src}</p>${k.engineHTML ? k.engineHTML() : ''}<div class="btnrow"><button class="btn-o" type="button" id="xpl3" aria-pressed="${S.explode}">${ico('explode')}${S.explode ? 'Put it back together' : 'Explode the rig'}</button></div>${buildsOn(c)}`;
+    h = `<ol class="callouts">${E.callouts.map((t, i) => `<li data-co="${i}">${t}</li>`).join('')}</ol>${E.surprise ? `<span class="pq">${E.surprise}</span>` : ''}<details class="more facts-d"><summary>Real engine facts · ${E.facts.length}</summary><div class="facts">${E.facts.map(f => `<div class="fact">${f}</div>`).join('')}</div><p class="src">Sources: ${E.src}</p></details>${k.engineHTML ? k.engineHTML() : ''}<div class="btnrow"><button class="btn-o" type="button" id="xpl3" aria-pressed="${S.explode}">${ico('explode')}${S.explode ? 'Put it back together' : 'Explode the rig'}</button></div>${buildsOn(c)}`;
   } else if (st === 3) {
     h = `<p class="p">The maths is on the sheet: ${c.maths.steps.length} steps, each in words first, then a worked example with real engine numbers.</p><div class="btnrow"><button class="btn-o" type="button" data-sheet="maths">${ico('book')}Open the maths</button></div>`;
   } else if (st === 4) {
