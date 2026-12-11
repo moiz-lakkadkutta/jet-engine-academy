@@ -1,0 +1,272 @@
+{
+ "about": "Validation cases from the Module C design spec, section 5.7. The page's CYC.selfTest() checks the same numbers. Tolerances are relative unless the key ends in _abs.",
+ "defaults": {
+  "pi_i": 0.99,
+  "ep_f": 0.9,
+  "ep_b": 0.9,
+  "ep_c": 0.9,
+  "ep_ht": 0.89,
+  "ep_lt": 0.9,
+  "pi_b": 0.955,
+  "eta_b": 0.995,
+  "eta_m": 0.99,
+  "pi_byp": 0.985,
+  "pi_jp": 0.99,
+  "cool": 0.0
+ },
+ "constants": {
+  "CPA": 1004.5,
+  "GA": 1.4,
+  "CPG": 1148.0,
+  "GG": 1.333,
+  "R": 287.05,
+  "LHV": 43100000.0
+ },
+ "A": {
+  "title": "Design point, CFM56-7B-like preset",
+  "inputs": {
+   "M": 0.8,
+   "h": 10668,
+   "dT": 0,
+   "BPR": 5.3,
+   "FPR": 1.65,
+   "LPR": 2.3,
+   "OPR": 30,
+   "T4": 1430,
+   "W": 150,
+   "cool": 0.07,
+   "ep_f": 0.9,
+   "ep_b": 0.9,
+   "ep_c": 0.905,
+   "ep_ht": 0.9,
+   "ep_lt": 0.9
+  },
+  "tol": 0.005,
+  "tol_T_abs": 1.0,
+  "expected": {
+   "T2": 247,
+   "T13": 289,
+   "T25": 322,
+   "T3": 723,
+   "T45": 1036,
+   "T5": 776,
+   "p2_kPa": 36.0,
+   "p13_kPa": 59.4,
+   "p25_kPa": 82.8,
+   "p3_kPa": 1079,
+   "p45_kPa": 268,
+   "p5_kPa": 74.2,
+   "f": 0.0222,
+   "V0": 237,
+   "V19": 311,
+   "V9": 505,
+   "sp": 173.6,
+   "tsfc": 18.87,
+   "eth": 0.438,
+   "eprop": 0.666,
+   "eo": 0.292,
+   "thrustP": 0.292,
+   "wakeKE": 0.146,
+   "heat": 0.562,
+   "F_kN": 26.0,
+   "Wf": 0.491,
+   "A9": 0.232,
+   "A19": 0.908,
+   "ch9": true,
+   "ch19": true
+  }
+ },
+ "B": {
+  "title": "Design point, LEAP-1A-like preset",
+  "inputs": {
+   "M": 0.8,
+   "h": 10668,
+   "dT": 0,
+   "BPR": 10.5,
+   "FPR": 1.5,
+   "LPR": 2.6,
+   "OPR": 42,
+   "T4": 1620,
+   "W": 205,
+   "cool": 0.12,
+   "ep_f": 0.92,
+   "ep_b": 0.9,
+   "ep_c": 0.915,
+   "ep_ht": 0.905,
+   "ep_lt": 0.915
+  },
+  "tol": 0.005,
+  "tol_T_abs": 1.0,
+  "expected": {
+   "sp": 124.1,
+   "tsfc": 15.93,
+   "eth": 0.462,
+   "eprop": 0.748,
+   "eo": 0.346,
+   "T3": 797,
+   "T45": 1128,
+   "T5": 752,
+   "F_kN": 25.4
+  }
+ },
+ "D": {
+  "title": "Case A engine run to sea-level static ISA (off-design)",
+  "design": "A",
+  "tol": 0.01,
+  "points": [
+   {
+    "T4": 1500,
+    "F_kN": 104.5,
+    "BPR": 5.74,
+    "W": 347,
+    "OPR": 23.6,
+    "tsfc": 10.41,
+    "T45": 1089,
+    "ch9": false,
+    "ch19": false
+   },
+   {
+    "T4": 1600,
+    "F_kN": 122.2,
+    "BPR": 5.43,
+    "W": 372,
+    "OPR": 27.5,
+    "tsfc": 10.86,
+    "T45": 1160,
+    "ch9": true,
+    "ch19": false
+   },
+   {
+    "T4": 1700,
+    "F_kN": 141.1,
+    "BPR": 5.12,
+    "W": 396,
+    "OPR": 31.7,
+    "tsfc": 11.34,
+    "T45": 1232,
+    "ch9": true,
+    "ch19": false
+   }
+  ]
+ },
+ "I": {
+  "title": "Textbook ideal turbojet: eth = 1 - 1/(tau_r * OPR^0.2857)",
+  "inputs": {
+   "M": 0.8,
+   "h": 10668,
+   "BPR": 0,
+   "FPR": 1,
+   "LPR": 1,
+   "T4": 1500,
+   "ideal": true,
+   "fluid": "textbook"
+  },
+  "tol": 0.005,
+  "points": [
+   {
+    "OPR": 10,
+    "eth": 0.541
+   },
+   {
+    "OPR": 20,
+    "eth": 0.623
+   },
+   {
+    "OPR": 30,
+    "eth": 0.665
+   },
+   {
+    "OPR": 40,
+    "eth": 0.691
+   },
+   {
+    "OPR": 50,
+    "eth": 0.71
+   }
+  ]
+ },
+ "J": {
+  "title": "Fixed-BPR turbine temperature sweep (surprise 1)",
+  "inputs": {
+   "M": 0.8,
+   "h": 10668,
+   "dT": 0,
+   "BPR": 5.3,
+   "FPR": 1.65,
+   "LPR": 2.3,
+   "OPR": 29,
+   "T4": 1430,
+   "W": 150,
+   "cool": 0.1,
+   "ep_f": 0.9,
+   "ep_b": 0.9,
+   "ep_c": 0.9,
+   "ep_ht": 0.89,
+   "ep_lt": 0.9
+  },
+  "tol": 0.005,
+  "points": [
+   {
+    "T4": 1300,
+    "tsfc": 18.73,
+    "eth": 0.386,
+    "eprop": 0.761
+   },
+   {
+    "T4": 1450,
+    "tsfc": 19.05,
+    "eth": 0.43,
+    "eprop": 0.673
+   },
+   {
+    "T4": 1600,
+    "tsfc": 20.11,
+    "eth": 0.451,
+    "eprop": 0.606
+   },
+   {
+    "T4": 1800,
+    "tsfc": 21.86,
+    "eth": 0.463,
+    "eprop": 0.544
+   }
+  ]
+ },
+ "K": {
+  "title": "Parametric sweep with FPR Auto (LPR = clamp(1.4 FPR, 1.2, OPR/8))",
+  "inputs": {
+   "M": 0.8,
+   "h": 10668,
+   "OPR": 35,
+   "cool": 0.08,
+   "T4": 1600
+  },
+  "tol": 0.015,
+  "points": [
+   {
+    "BPR": 5,
+    "tsfc": 18.33,
+    "sp": 218,
+    "FPR_opt": 2.3
+   },
+   {
+    "BPR": 8,
+    "tsfc": 16.93,
+    "sp": 157,
+    "FPR_opt": 1.82
+   },
+   {
+    "BPR": 11,
+    "tsfc": 16.24,
+    "sp": 123,
+    "FPR_opt": 1.59
+   },
+   {
+    "BPR": 15,
+    "tsfc": 15.79,
+    "sp": 95,
+    "FPR_opt": 1.42
+   }
+  ]
+ }
+}
