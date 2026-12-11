@@ -256,7 +256,64 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
 #app.phone .ladder{padding:12px 10px 10px;border-radius:16px}
 #app.phone .ladder .lh b{font-size:20px}
 #app.phone .tiles{grid-template-columns:1fr 1fr 1fr}
-#app.phone #zoomBtns{display:none}
+#app.phone #zin,#app.phone #zout,#app.phone #zfit{display:none}
+#app.phone #zoomBtns{flex-direction:row}
 #app.phone .pill .lbl{display:none}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------------- immersive stage: power lever, gauges, hotspots, focus ---------------- */
+#lever{position:absolute;z-index:14;width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#lever .lt,#lever .lb{font:500 14px/18px var(--f-ui);color:var(--ink-2)}
+#lever .track{position:relative;width:16px;flex:1;border-radius:10px;background:#1d222b;border:1px solid var(--line);cursor:ns-resize}
+#lever .fill{position:absolute;left:0;right:0;bottom:0;height:var(--lv,100%);border-radius:10px;background:linear-gradient(0deg,#ff4f0055,#ff4f00)}
+#lever .det{position:absolute;left:-7px;right:-7px;bottom:var(--p);height:2px;background:#f4f1ea40}
+#lever .knob{position:absolute;left:50%;bottom:var(--lv,100%);transform:translate(-50%,50%);width:56px;height:40px;border-radius:12px;background:linear-gradient(#3a414d,#232830);border:1px solid #f4f1ea33;box-shadow:0 6px 18px #000a,inset 0 1px 0 #ffffff22;display:grid;place-items:center;cursor:grab}
+#lever .knob span{font:500 15px/1 var(--f-mono);color:#fff}
+#lever:focus-visible .knob{outline:3px solid var(--accent);outline-offset:2px}
+#lever.drag .knob{cursor:grabbing}
+#lever[hidden]{display:none}
+#eicas{position:absolute;z-index:13;display:flex;gap:10px;align-items:stretch;pointer-events:none}
+#eicas .g{background:#0e1116d9;border:1px solid var(--line);border-radius:14px;padding:8px 10px 6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center;min-width:104px}
+#eicas .g svg{display:block;width:84px;height:56px;margin:0 auto}
+#eicas .g .v{font:500 17px/20px var(--f-mono);color:#fff}
+#eicas .g .k{font:400 14px/18px var(--f-ui);color:#f4f1eab8;white-space:nowrap}
+#eicas .dg{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:132px;text-align:left}
+#eicas .dg .v{font-size:20px;line-height:24px}
+#eicas .dg .d{font:500 14px/18px var(--f-mono)}
+#eicas .note{align-self:flex-end;font:400 14px/18px var(--f-ui);color:#f4f1ea8a;max-width:170px}
+#hots{position:absolute;inset:0;z-index:11;pointer-events:none}
+#hots button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 6px;border-radius:15px;background:#0c0f14cc;border:1px solid #f4f1ea33;color:#fff;font:500 14px/1 var(--f-mono);white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .25s}
+#hots button i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px #0c0f14,0 0 12px currentColor;background:currentColor}
+#hots button:hover,#hots button[aria-expanded=true]{border-color:var(--accent)}
+#hotcard{position:absolute;z-index:30;width:280px;padding:14px 16px;border-radius:14px;background:#13161bf2;border:1px solid var(--line);color:var(--ink);box-shadow:0 12px 40px #000a;font-size:15px;line-height:22px}
+#hotcard h4{margin:0 0 4px;font:500 16px/22px var(--f-ui)}
+#hotcard .nums{display:flex;gap:16px;font:500 16px/22px var(--f-mono);margin:4px 0 8px}
+#hotcard p{margin:0;color:var(--ink-2)}
+#hotcard button{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:10px;color:var(--ink-2);display:grid;place-items:center}
+#soundBtn[aria-pressed=false] .w{opacity:.25}
+#soundBtn[aria-pressed=true],#focusBtn[aria-pressed=true]{background:#ff4f00;border-color:#ff4f00}
+#app.home #lever,#app.home #eicas,#app.home #hots,#app.home #hotcard{display:none}
+#app.focus #left,#app.focus #right,#app.focus #flight{display:none}
+#app.phone #eicas{gap:6px;right:64px}
+#app.phone #eicas .g{min-width:0;padding:4px 8px;text-align:left;border-radius:10px}
+#app.phone #eicas .g svg{display:none}
+#app.phone #eicas .g .v{font-size:15px;line-height:18px}
+#app.phone #eicas .dg{flex-direction:row;gap:6px;align-items:baseline}
+#app.phone #eicas .dg .k{display:none}
+#app.phone #eicas .dg .v{font-size:15px;line-height:18px}
+#app.phone #eicas .note{display:none}
+#app.phone #lever{width:52px}
+#app.phone #lever .knob{width:46px;height:36px}
+@media (prefers-reduced-motion:reduce){#hots button{transition:none}}
+#eicas .p{display:none}
+#app.phone #eicas .p{display:inline;color:#f4f1eab8}
+#app.phone #eicas .g .k{display:none}
+#lever.coach .knob::after{content:"";position:absolute;inset:-6px;border-radius:16px;border:2px solid #ff4f00;animation:coach 1.6s ease-out infinite}
+@keyframes coach{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){#lever.coach .knob::after{animation:none}}
+#app.phone #eicas .v{white-space:nowrap}
+#app.phone #eicas{gap:4px}
+#app.phone #eicas .g{padding:4px 7px}
+#app.phone #eicas .g .v{font-size:14px}
+#app.phone #eicas .dg .v:last-child{display:none}

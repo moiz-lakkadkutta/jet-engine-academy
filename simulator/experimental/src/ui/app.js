@@ -11,7 +11,7 @@
   var st = { id: 'openRotor', params: {}, flight: {}, tab: 'learn', expert: false, theme: null, done: {}, seen: {}, pinned: {}, home: true, corridor: true, ladderM: 0.78, sweepX: {}, sweepY: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) for (var k in saved) st[k] = saved[k]; } catch (e) {}
   st.home = true;
-  function save() { try { var o = {}; ['id', 'params', 'flight', 'expert', 'theme', 'done', 'seen', 'pinned', 'corridor', 'ladderM', 'sweepX', 'sweepY'].forEach(function (k) { o[k] = st[k]; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function save() { try { var o = {}; ['leverUsed', 'id', 'params', 'flight', 'expert', 'theme', 'done', 'seen', 'pinned', 'corridor', 'ladderM', 'sweepX', 'sweepY'].forEach(function (k) { o[k] = st[k]; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function P(id) { id = id || st.id; var d = C.defaults(id), s = st.params[id] || {}; for (var k in s) if (k in d) d[k] = s[k]; return d; }
   function F(id) { id = id || st.id; var e = C.byId[id], f = {}, s = st.flight[id] || {}; for (var k in e.flight) f[k] = e.flight[k]; for (var q in s) f[q] = s[q]; if (HIGH[id] && st.corridor) f.alt = Mo.altForQ(f.M, CORR_Q); return f; }
 
@@ -66,16 +66,21 @@
     if (st.home) {
       if (mode === 'phone') safe = { x: 0, y: 40, w: W, h: Math.min(300, Hh * 0.36) };
       else safe = { x: W * 0.5, y: top + 6, w: W * 0.48, h: 290 };
-    } else if (mode === 'wide') safe = { x: lw + 32, y: top, w: W - lw - rw - 64, h: Hh - top - 96 };
+    } else if (app.classList.contains('focus') && mode !== 'phone') safe = { x: 16, y: top, w: W - 32, h: Hh - top - 16 };
+    else if (mode === 'wide') safe = { x: lw + 32, y: top, w: W - lw - rw - 64, h: Hh - top - 96 };
     else if (mode === 'pane') safe = { x: lw + 24, y: top, w: W - lw - 40, h: Hh - top - 96 };
-    else { var sh = Math.round(Math.max(250, Math.min(Hh * 0.42, 380))); app.style.setProperty('--stageH', sh + 'px'); safe = { x: 0, y: top - 6, w: W, h: sh - top + 4 }; }
+    else { var sh = app.classList.contains('focus') ? Hh : Math.round(Math.max(250, Math.min(Hh * 0.42, 380))); app.style.setProperty('--stageH', sh + 'px'); safe = { x: 0, y: top - 6, w: W, h: sh - top + 4 }; }
     lastSafe = safe;
     if (S.ready) { S.setSafe(safe, W, Hh); S.frame(); }
-    var tag = $('#stageTag'), hint = $('#stageHint'), zb = $('#zoomBtns');
+    var tag = $('#stageTag'), hint = $('#stageHint'), zb = $('#zoomBtns'), lv = $('#lever'), ei = $('#eicas'), ph = mode === 'phone';
     tag.style.left = (safe.x + 12) + 'px'; tag.style.top = (safe.y + 8) + 'px';
-    hint.style.left = (safe.x + 12) + 'px'; hint.style.top = (safe.y + safe.h - 28) + 'px';
-    zb.style.left = (safe.x + safe.w - 52) + 'px'; zb.style.top = (safe.y + safe.h / 2 - 66) + 'px';
-    tag.style.display = hint.style.display = zb.style.display = st.home ? 'none' : '';
+    hint.style.left = (safe.x + 12) + 'px'; hint.style.top = (safe.y + 34) + 'px'; hint.style.display = ph ? 'none' : '';
+    var lx = safe.x + safe.w - (ph ? 58 : 76), lh = ph ? safe.h - 70 : Math.min(320, safe.h - 170);
+    lv.style.left = lx + 'px'; lv.style.top = (safe.y + (ph ? 44 : 60)) + 'px'; lv.style.height = lh + 'px';
+    if (ph) { zb.style.left = (safe.x + 8) + 'px'; zb.style.top = (safe.y + 40) + 'px'; }
+    else { zb.style.left = (lx - 50) + 'px'; zb.style.top = (safe.y + 60) + 'px'; }
+    ei.style.left = (safe.x + (ph ? 8 : 12)) + 'px'; ei.style.top = ''; ei.style.bottom = (Hh - (safe.y + safe.h) + (ph ? 8 : 10)) + 'px';
+    tag.style.display = zb.style.display = st.home ? 'none' : '';
     if (!S.ready) drawFlat();
   }
   var lastSafe = null;
@@ -342,6 +347,7 @@
     if (mode === 'wide' || st.tab === 'numbers') renderInst(); else sweepSoon();
     tryMsg(); checkChallenges();
     show3D(!!first);
+    refreshLive();
   }
   function show3D(reframe) {
     if (S.ready) S.show(st.id, res, P(), F(), !reframe);
@@ -349,11 +355,167 @@
   }
   function renderAll(reframe) { renderHead(); renderTabs(); renderTab(); renderFlight(); update(reframe); }
   function go(id) {
-    st.id = id; st.home = false; st.seen[id] = true; st.tab = 'learn'; app.classList.remove('home');
+    closeHot(); st.id = id; st.home = false; st.seen[id] = true; st.tab = 'learn'; app.classList.remove('home');
     try { history.replaceState(null, '', '#engine=' + id); } catch (e) {}
     layout(); renderAll(true); save();
     var l = $('#leftScroll'); if (l) l.scrollTop = 0;
   }
+
+  /* ---------------- immersive stage: power lever, spool, gauges, hotspots, sound, focus ---------------- */
+  var FAM = { baseline: 1, gtf: 1, hybrid: 1, bli: 1, hydrogen: 1, icr: 1, detonation: 1 };
+  var lev = 1, spool = 1, liveRes = null, liveAt = -1, liveT = 0, spRaf = 0, spLast = 0;
+  function powerOK(id) { return id !== 'turboelectric'; }
+  function runLive(th) {
+    var id = st.id, p = P(), f = F(), q, k, g = res && res.geo || {};
+    if (!res || !res.ok) return res;
+    if (th >= 0.999) return res;
+    if (FAM[id]) { f.part = { W: g.Wtot, D: g.fanD, thr: th }; return run(id, p, f); }
+    if (id === 'openRotor') { f.part = { k: g.k, thr: th }; return run(id, p, f); }
+    q = {}; for (k in p) q[k] = p[k];
+    if (id === 'adaptive') q.Freq = (p.Freq || 25000) * (0.25 + 0.75 * th);
+    else if (id === 'scramjet') q.phi = Math.max(0.2, p.phi * (0.25 + 0.75 * th));
+    else q.throttle = th;
+    return run(id, q, f);
+  }
+  function spoolOf(th) { return 0.55 + 0.45 * th; } // same law as the model's part-power speed
+  function setLever(v, instant) {
+    lev = Math.max(0, Math.min(1, v)); var el = $('#lever');
+    el.style.setProperty('--lv', (lev * 100) + '%'); el.setAttribute('aria-valuenow', Math.round(lev * 100)); el.setAttribute('aria-valuetext', Math.round(lev * 100) + ' % power' + (lev === 1 ? ', the design point' : lev === 0 ? ', idle' : ''));
+    $('#levPct').textContent = Math.round(lev * 100);
+    if (instant || reduced) spool = lev;
+    spinUp(); sound.set();
+  }
+  function spinUp() { if (!spRaf) { spLast = performance.now(); spRaf = requestAnimationFrame(spTick); } }
+  function spTick(now) {
+    spRaf = 0; var dt = Math.min(0.1, (now - spLast) / 1000); spLast = now;
+    var tau = lev > spool ? 1.5 : 0.8; spool += (lev - spool) * (1 - Math.exp(-dt / tau)); if (Math.abs(lev - spool) < 0.002) spool = lev;
+    if (S.ready) S.setPower(spool);
+    if (Math.abs(spool - liveAt) > 0.003 && now - liveT > 80) { liveT = now; liveAt = spool; liveRes = runLive(spool); renderEicas(); }
+    sound.tick();
+    if (spool !== lev || liveAt !== spool) spRaf = requestAnimationFrame(spTick);
+  }
+  function refreshLive() { $('#lever').classList.toggle('coach', !st.leverUsed); liveAt = -1; liveRes = null; if (!powerOK(st.id)) { lev = spool = 1; } var lv = $('#lever'); lv.hidden = !powerOK(st.id); liveRes = runLive(spool); liveAt = spool; if (S.ready) S.setPower(spool); renderEicas(); }
+  // lever input: drag, click, wheel, keys
+  (function () {
+    var el = $('#lever'), tr = el.querySelector('.track');
+    function fromY(y) { var b = tr.getBoundingClientRect(); return 1 - (y - b.top) / b.height; }
+    el.addEventListener('pointerdown', function (e) { coachDone(); el.setPointerCapture(e.pointerId); el.classList.add('drag'); setLever(fromY(e.clientY)); hideHint(); });
+    el.addEventListener('pointermove', function (e) { if (el.classList.contains('drag')) setLever(fromY(e.clientY)); });
+    el.addEventListener('pointerup', function () { el.classList.remove('drag'); if (lev > 0.97) setLever(1); });
+    el.addEventListener('wheel', function (e) { e.preventDefault(); setLever(lev - Math.sign(e.deltaY) * 0.05); }, { passive: false });
+    el.addEventListener('keydown', function (e) { coachDone(); var d = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05, PageUp: 0.2, PageDown: -0.2 }[e.key]; if (e.key === 'Home') { setLever(0); e.preventDefault(); } else if (e.key === 'End') { setLever(1); e.preventDefault(); } else if (d) { setLever(lev + d); e.preventDefault(); } });
+  })();
+  function coachDone() { if (!st.leverUsed) { st.leverUsed = true; $('#lever').classList.remove('coach'); save(); } }
+  function hideHint() { $('#stageHint').style.opacity = 0; }
+
+  // gauges
+  function arc(v, max, amber, col) {
+    var a0 = -210, a1 = 30, u = Math.max(0, Math.min(1, v / max)), cx = 42, cy = 40, R = 32;
+    function pt(a) { var r = a * Math.PI / 180; return (cx + R * Math.cos(r)).toFixed(1) + ' ' + (cy + R * Math.sin(r)).toFixed(1); }
+    function path(f0, f1) { var x0 = a0 + (a1 - a0) * f0, x1 = a0 + (a1 - a0) * f1; return 'M' + pt(x0) + 'A' + R + ' ' + R + ' 0 ' + (x1 - x0 > 180 ? 1 : 0) + ' 1 ' + pt(x1); }
+    var s = '<svg viewBox="0 0 84 56" aria-hidden="true"><path d="' + path(0, 1) + '" fill="none" stroke="#f4f1ea26" stroke-width="6" stroke-linecap="round"/>';
+    if (amber != null && amber < max) s += '<path d="' + path(Math.min(1, amber / max), 1) + '" fill="none" stroke="#ffb24d" stroke-width="6" opacity=".5"/>';
+    s += '<path d="' + path(0, Math.max(0.005, u)) + '" fill="none" stroke="' + col + '" stroke-width="6" stroke-linecap="round"/>';
+    var na = (a0 + (a1 - a0) * u) * Math.PI / 180; s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + (R - 9) * Math.cos(na)).toFixed(1) + '" y2="' + (cy + (R - 9) * Math.sin(na)).toFixed(1) + '" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="#fff"/></svg>';
+    return s;
+  }
+  function stTt(r, ids) { if (!r || !r.stations) return null; for (var j = 0; j < ids.length; j++) for (var i = 0; i < r.stations.length; i++) if (r.stations[i].id === ids[j]) return r.stations[i].Tt; return null; }
+  function renderEicas() {
+    var el = $('#eicas'); if (st.home) return;
+    var r = liveRes || res; if (!r) { el.innerHTML = ''; return; }
+    if (!r.ok) { el.innerHTML = '<div class="g dg"><div class="k">Engine</div><div class="v" style="color:#ff6b6b">Cannot run here</div></div>'; return; }
+    var hs = HIGH[st.id], spin = !hs || st.id === 'tbcc' || st.id === 'precooled', egtIds = hs ? ['5', '4'] : ['5'], egt = stTt(r, egtIds), egtD = stTt(res, egtIds) || egt || 1000;
+    var egtMax = Math.ceil(egtD * 1.3 / 100) * 100, n1 = spoolOf(spool) * 100;
+    var h = '';
+    if (spin && powerOK(st.id)) h += '<div class="g">' + arc(n1, 110, 100, '#45d0b4') + '<div class="v"><span class="p">N1 </span>' + fmt(n1, 1) + ' %</div><div class="k">Fan speed N1</div></div>';
+    if (egt) h += '<div class="g">' + arc(egt, egtMax, egtD * 1.04, S.tcss(egt)) + '<div class="v"><span class="p">' + (hs && !stTt(r, ['5']) ? 'Burner ' : 'EGT ') + '</span>' + fmt(egt, 0) + ' K</div><div class="k">' + (hs && !stTt(r, ['5']) ? 'Burner exit' : 'Exhaust gas temp') + '</div></div>';
+    if (hs) h += '<div class="g dg"><div class="k">Specific impulse</div><div class="v">' + fmt(r.Isp, 0) + ' s</div><div class="k">Thrust per kg/s of air</div><div class="v">' + fmt(r.specThrust, 0) + ' N·s/kg</div></div>';
+    else { var Fn = r.Finst != null ? r.Finst : r.F; h += '<div class="g dg"><div class="k">Thrust</div><div class="v">' + fmt(Fn / 1000, 1) + ' kN</div><div class="k">Fuel flow</div><div class="v">' + fmt(r.Wf * 3600, 0) + ' kg/h</div></div>'; }
+    if (powerOK(st.id) && spool < 0.995 && !hs) h += '<div class="note">Part power: same engine, slower spool. Fuel per kN rises at low power.</div>';
+    el.innerHTML = h;
+  }
+
+  // hotspots inside the cutaway, live at the current power
+  var HOTX = {
+    '2': 'Air arrives at the fan, already a little warmer and higher in pressure from being rammed in by the flight speed.',
+    '3': 'The hottest, densest air before the fire. Squeezing harder raises efficiency, but the last compressor blades must survive this temperature.',
+    '4': 'Fuel burns here. This is the hottest gas in the engine, hotter than the turbine metal can stand without film cooling.',
+    '5': 'After the turbines have taken the work they need. What heat is left leaves with the exhaust, which is the biggest loss in the engine.'
+  }, openHot = null;
+  function stationOf(r, id) { if (!r || !r.stations) return null; for (var i = 0; i < r.stations.length; i++) if (r.stations[i].id === id) return r.stations[i]; return null; }
+  function placeHots() {
+    var box = $('#hots'); if (st.home || !S.ready) { if (box.innerHTML) box.innerHTML = ''; return; }
+    var tags = S.tagPos(W, Hh), r = liveRes || res, s = lastSafe || { x: 0, y: 0, w: W, h: Hh };
+    if (box.dataset.id !== st.id || box.children.length !== tags.length) { box.dataset.id = st.id; box.innerHTML = tags.map(function (t) { return '<button data-hot="' + t.id + '" aria-expanded="false"><i></i><span></span></button>'; }).join(''); }
+    tags.forEach(function (t, i) {
+      var b = box.children[i], sn = stationOf(r, t.id), inside = t.vis && t.x > s.x + 20 && t.x < s.x + s.w - (mode === "phone" ? 90 : 160) && t.y > s.y + 30 && t.y < s.y + s.h - 20;
+      b.style.left = t.x + 'px'; b.style.top = t.y + 'px'; b.style.opacity = inside && sn ? 1 : 0; b.style.pointerEvents = inside && sn ? 'auto' : 'none';
+      if (sn) { var lbl = fmt(sn.Tt, 0) + ' K'; if (b.lastChild.textContent !== lbl) { b.lastChild.textContent = lbl; b.firstChild.style.color = S.tcss(sn.Tt); } b.setAttribute('aria-label', t.label + ': ' + lbl); }
+    });
+    // keep the labels from sitting on top of each other: push later ones down
+    var placed = [];
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.style.opacity === '0') return; var x = parseFloat(b.style.left), y = parseFloat(b.style.top), w = b.offsetWidth || 90;
+      for (var k = 0; k < 4; k++) { var hit = placed.some(function (q) { return Math.abs(q.x - x) < (q.w + w) / 2 + 4 && Math.abs(q.y - y) < 34; }); if (!hit) break; y -= 36; }
+      b.style.top = y + 'px'; placed.push({ x: x, y: y, w: w });
+    });
+    if (openHot) showHot(openHot, true);
+  }
+  function showHot(id, keep) {
+    var card = $('#hotcard'), btn = $('#hots [data-hot="' + id + '"]'), r = liveRes || res, sn = stationOf(r, id);
+    if (!btn || !sn) { card.hidden = true; openHot = null; return; }
+    var tg = S.tagPos(W, Hh).filter(function (t) { return t.id === id; })[0];
+    if (!keep || card.dataset.v !== id + fmt(sn.Tt, 0)) {
+      card.dataset.v = id + fmt(sn.Tt, 0);
+      card.innerHTML = '<button aria-label="Close" data-close="1"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h4>' + esc(tg ? tg.label : sn.name) + '</h4><div class="nums"><span style="color:' + S.tcss(sn.Tt) + '">' + fmt(sn.Tt, 0) + ' K</span><span>' + fmt(sn.Pt / 1e5, 1) + ' bar</span></div><p>' + esc(HOTX[id] || sn.name) + '</p>';
+    }
+    var sf = lastSafe || { x: 0, y: 0, w: W, h: Hh }, bx = parseFloat(btn.style.left), by = parseFloat(btn.style.top);
+    var x = Math.min(sf.x + sf.w - 290, Math.max(sf.x + 8, bx + 24)), y = Math.min(sf.y + sf.h - card.offsetHeight - 8, Math.max(sf.y + 8, by + 22));
+    if (mode === 'phone') { x = 8; y = Math.max(8, sf.y + sf.h - card.offsetHeight - 8); card.style.width = (W - 16) + 'px'; } else card.style.width = '';
+    card.style.left = x + 'px'; card.style.top = y + 'px'; card.hidden = false;
+    document.querySelectorAll('#hots button').forEach(function (b) { b.setAttribute('aria-expanded', b.dataset.hot === id); });
+    openHot = id;
+  }
+  $('#hots').addEventListener('click', function (e) { var b = e.target.closest('[data-hot]'); if (!b) return; if (openHot === b.dataset.hot) { closeHot(); } else showHot(b.dataset.hot); });
+  $('#hotcard').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeHot(); });
+  function closeHot() { $('#hotcard').hidden = true; openHot = null; document.querySelectorAll('#hots button').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); }
+
+  // engine sound: synthesised (noise for the jet roar, a tone for the fan blade-passing whine); off until asked for
+  var sound = (function () {
+    var ctx = null, on = false, g, nf, tone, tf, whine, wg;
+    function build() {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      ctx = new AC(); g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);
+      var len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0), last = 0;
+      for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+      var n = ctx.createBufferSource(); n.buffer = buf; n.loop = true; nf = ctx.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 500; n.connect(nf); nf.connect(g); n.start();
+      tone = ctx.createOscillator(); tone.type = 'sawtooth'; tf = ctx.createBiquadFilter(); tf.type = 'bandpass'; tf.Q.value = 6; var tg = ctx.createGain(); tg.gain.value = 0.05; tone.connect(tf); tf.connect(tg); tg.connect(g); tone.start();
+      whine = ctx.createOscillator(); whine.type = 'sine'; wg = ctx.createGain(); wg.gain.value = 0.012; whine.connect(wg); wg.connect(g); whine.start();
+      return true;
+    }
+    function set() {
+      if (!ctx || !on) return; var s = spoolOf(spool), t = ctx.currentTime, hs = HIGH[st.id];
+      nf.frequency.setTargetAtTime(300 + 1400 * spool, t, 0.1);
+      tone.frequency.setTargetAtTime(hs ? 40 : 90 + 260 * s, t, 0.1); tf.frequency.setTargetAtTime(hs ? 60 : 120 + 320 * s, t, 0.1);
+      whine.frequency.setTargetAtTime(hs ? 30 : 1500 + 2600 * s, t, 0.1); wg.gain.setTargetAtTime(hs || st.id === 'ramjet' ? 0 : 0.01 * s, t, 0.1);
+      g.gain.setTargetAtTime(0.05 + 0.2 * spool, t, 0.15);
+    }
+    function toggle() {
+      if (!ctx && !build()) { toast('Sound is not available in this browser.'); return; }
+      on = !on; if (on) { if (ctx.resume) ctx.resume(); set(); } else g.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+      $('#soundBtn').setAttribute('aria-pressed', on);
+    }
+    function mute() { if (ctx && on) g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); }
+    return { toggle: toggle, set: set, tick: set, mute: mute, get on() { return on; } };
+  })();
+  $('#soundBtn').addEventListener('click', function () { sound.toggle(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) sound.mute(); else sound.set(); });
+
+  // focus mode
+  function setFocus(v) { app.classList.toggle('focus', v); $('#focusBtn').setAttribute('aria-pressed', v); $('#focusBtn').setAttribute('aria-label', v ? 'Show the panels again (F)' : 'Focus mode: hide the panels (F)'); layout(); if (S.ready) S.frame(); }
+  $('#focusBtn').addEventListener('click', function () { setFocus(!app.classList.contains('focus')); });
+  document.addEventListener('keydown', function (e) { if (st.home || e.target.closest('input,textarea,[role=slider]:not(#lever)')) return; if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey) setFocus(!app.classList.contains('focus')); });
+  S.onFrame = placeHots;
 
   /* ---------------- 2D fallback ---------------- */
   function drawFlat() {
@@ -456,7 +618,7 @@
       }).join('') + '</div></div>';
     }).join('');
   }
-  function openHangar() { st.home = true; app.classList.add('home'); renderGroups(); layout(); drawLadder(); homeShown = ''; homeEngineSoon(); try { history.replaceState(null, '', '#home=1'); } catch (e) {} $('#hangar').scrollTop = 0; }
+  function openHangar() { closeHot(); if (S.ready) S.setPower(1); st.home = true; app.classList.add('home'); renderGroups(); layout(); drawLadder(); homeShown = ''; homeEngineSoon(); try { history.replaceState(null, '', '#home=1'); } catch (e) {} $('#hangar').scrollTop = 0; }
   $('#hangarBtn').addEventListener('click', function () { if (st.home && st.seen[st.id]) go(st.id); else openHangar(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.home && st.seen[st.id]) go(st.id); });
 
@@ -486,6 +648,7 @@
 
   /* ---------------- test hooks (not visible to learners) ---------------- */
   window.__xlab = {
+    lever: function (v) { setLever(v, true); liveRes = runLive(spool); liveAt = spool; if (S.ready) S.setPower(spool); renderEicas(); }, get live() { return liveRes; }, focus: setFocus, hot: showHot,
     state: st, get result() { return res; }, get compare() { return cmp; }, go: go, home: openHangar, set: function (k, v) { setParam(k, v); update(); renderTab(); }, flight: function (k, v) { setFlight(k, v); update(); },
     tab: function (t) { st.tab = t; renderTabs(); renderTab(); }, mode: function () { return mode; }, gl: function () { return S.ready; }, stats: function () { return S.ready ? S.stats() : null; },
     ladder: function (M) { st.ladderM = M; drawLadder(); homeEngineSoon(); }, ladderReady: function () { return !!ladData; },

@@ -3,7 +3,7 @@
 var XScene = (function () {
   'use strict';
   var T = null, R, scene, cam, ctl, composer, bloom, root, clock, envTex, raf = 0, running = false;
-  var current = null, flow = null, spinners = [], animFns = [], safe = { x: 0, y: 0, w: 1, h: 1 }, reduced = false, fitInfo = null;
+  var power = 1, current = null, flow = null, spinners = [], animFns = [], safe = { x: 0, y: 0, w: 1, h: 1 }, reduced = false, fitInfo = null;
   var M = {};
 
   /* ---------------- colour: temperature to colour (cold air blue -> white -> orange -> red) ---------------- */
@@ -192,7 +192,7 @@ var XScene = (function () {
     } else {
       g.add(lathe([[xcomb0, Rc * 0.98], [xcomb0 + 0.1, Rc * 1.02], [xcomb1, Rc * 0.95]], M.hot));
       var fx = new T.Mesh(new T.CylinderGeometry(Rc * 0.84, Rc * 0.84, xcomb1 - xcomb0, 48, 1, true), glow(o.h2 ? 0x8fd8ff : 0xff7a2a, 0.55)); fx.rotation.z = Math.PI / 2; fx.position.x = (xcomb0 + xcomb1) / 2; g.add(fx);
-      animFns.push(function (t) { fx.material.opacity = 0.45 + 0.12 * Math.sin(t * 17) * Math.sin(t * 5.3); });
+      animFns.push(function (t) { fx.material.opacity = (0.15 + 0.4 * power) + 0.12 * Math.sin(t * 17) * Math.sin(t * 5.3); });
     }
     // turbines
     g.add(spin(blades(60, xhpt, Rc * 0.7, Rc * 0.98, 0.08, M.hot, { stagger: -0.8, twist: -0.1, camber: 0.3, dir: -1 }), 9));
@@ -228,7 +228,12 @@ var XScene = (function () {
     var flows = [by, core];
     if (o.third) { flows.push({ pts: [[x0 - 1.2, Rf * 0.98], [x0, Rf * 0.98], [xNacEnd, lip * 0.95], [xNacEnd + 1.5, lip * 0.95]], T: [T0, T0, stT(r, '3S', T13), stT(r, '3S', T13)], n: Math.round(260 * o.third), speed: 0.2, spread: Rf * 0.03 }); }
     if (o.bli) { flows.push({ pts: [[x0 - 4, -Rf * 0.6], [x0 - 1, -Rf * 0.6], [x0, -Rf * 0.5]], T: [T0, T0, T0], n: 120, speed: 0.07, spread: Rf * 0.15, flat: true, width: Rf * 1.5 }); }
-    return { g: g, flows: flows, box: [x0 - 0.4, xCoreEnd + 0.6, lip + 0.1] };
+    // hot core plume: grows and brightens with the power lever
+    var plume = new T.Mesh(new T.ConeGeometry(Rc * 0.42, 1, 32, 1, true), glow(o.h2 ? 0x9fdcff : 0xffa060, 0.0)); plume.rotation.z = Math.PI / 2; plume.position.x = xCoreEnd + 0.45 + 0.5; g.add(plume);
+    animFns.push(function (t) { var pw = power; plume.scale.set(1, 0.6 + 2.6 * pw, 1); plume.position.x = xCoreEnd + 0.4 + (0.6 + 2.6 * pw) / 2; plume.material.opacity = (0.05 + 0.22 * pw) * (0.9 + 0.1 * Math.sin(t * 23)); });
+    // station hotspots: points inside the cutaway, facing the camera
+    var tags = [{ id: '2', x: xFan, r: rHubFan * 1.6, label: 'Fan' }, { id: '3', x: xhpc1, r: Rc * 0.9, label: 'Compressor exit' }, { id: '4', x: (xcomb0 + xcomb1) / 2, r: Rc * 0.82, label: o.pgc ? 'Detonation combustor' : 'Combustor' }, { id: '5', x: xlpt1, r: Rc * 0.85, label: 'Turbine exit' }];
+    return { g: g, flows: flows, box: [x0 - 0.4, xCoreEnd + 0.6, lip + 0.1], tags: tags };
   }
   function clampN(v, a, b) { return v < a ? a : v > b ? b : v; }
 
@@ -268,7 +273,7 @@ var XScene = (function () {
     var T0 = stT(r, '0', 250), Tj = stT(r, '5', 800);
     var flows = [{ pts: [[x0 - 2, Rp * 0.65], [xr, Rp * 0.63], [xr + 2, Rp * 0.55], [x0 + L + 2.5, Rp * 0.5]], T: [T0, T0, T0 + 8, T0 + 8], n: 700, speed: 0.2, spread: Rp * 0.33 },
       { pts: [[x0 + 3.9, 0.25], [x0 + L + 2, 0.3]], T: [Tj, Tj * 0.9], n: 120, speed: 0.4, spread: 0.06 }];
-    return { g: g, flows: flows, box: [x0 - 0.6, x0 + L + 0.2, Rp * 1.3] };
+    return { g: g, flows: flows, box: [x0 - 0.6, x0 + L + 0.2, Rp * 1.3], tags: [{ id: '3', x: x0 + 2.3, r: 0.3, label: 'Compressor exit' }, { id: '4', x: x0 + 2.65, r: 0.22, label: 'Combustor' }, { id: '5', x: x0 + 3.9, r: 0.25, label: 'Power turbine exit' }] };
   };
 
   B.turboelectric = function (r, p) {
@@ -386,7 +391,7 @@ var XScene = (function () {
     var b = B[id] || B.baseline, m = b(r || {}, p || {}, flt || {});
     root.add(m.g);
     flow = Flow(m.flows); root.add(flow.obj);
-    current = { id: id, box: m.box, wide: m.wide, flat: m.flat };
+    current = { id: id, box: m.box, wide: m.wide, flat: m.flat, tags: m.tags || [] };
     if (!keepView) frame(true);
     kick();
   }
@@ -416,17 +421,25 @@ var XScene = (function () {
   var tAcc = 0;
   function loop() {
     raf = 0; var dt = Math.min(0.05, clock.getDelta()); tAcc += dt;
-    if (!reduced) { spinners.forEach(function (s) { s.o.rotation.x += s.w * dt; }); animFns.forEach(function (f) { f(tAcc); }); if (flow) flow.step(dt); }
+    var pw = 0.18 + 0.82 * power;
+    if (!reduced) { spinners.forEach(function (s) { s.o.rotation.x += s.w * dt * pw; }); animFns.forEach(function (f) { f(tAcc); }); if (flow) flow.step(dt * (0.35 + 0.65 * power)); }
+    if (onFrame) onFrame();
     ctl.update();
     R.render(scene, cam);
     if (document.hidden) { running = false; return; }
     raf = requestAnimationFrame(loop);
   }
-  var lowPower = false;
+  var lowPower = false, onFrame = null;
+  function setPower(v) { power = Math.max(0, Math.min(1, v)); kick(); }
+  // screen positions (CSS px of the full-window canvas) of the current model's station hotspots
+  function tagPos(W, H) {
+    if (!current || !current.tags) return [];
+    return current.tags.map(function (t) { var v = new T.Vector3(t.x, t.r * Math.sin(0.5), t.r * Math.cos(0.5)).project(cam); return { id: t.id, label: t.label, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, vis: v.z < 1 }; });
+  }
   function setReduced(v) { reduced = v; kick(); }
   function setLowPower(v) { lowPower = v; }
   function stats() { var tri = 0, draws = 0; scene.traverse(function (o) { if (o.isMesh) { draws++; var g = o.geometry; tri += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.count || 1); } }); return { triangles: Math.round(tri), meshes: draws, camera: cam.position.toArray().map(function (v) { return +v.toFixed(2); }) }; }
   function project(v3) { var v = new T.Vector3(v3[0], v3[1], v3[2]).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; }
   function zoom(f) { var dir = cam.position.clone().sub(ctl.target); dir.multiplyScalar(f); cam.position.copy(ctl.target.clone().add(dir)); ctl.update(); kick(); }
-  return { init: init, show: show, frame: frame, setSafe: setSafe, setReduced: setReduced, setLowPower: setLowPower, tcol: tcol, tcss: tcss, stats: stats, project: project, zoom: zoom, builders: B, get ready() { return !!R; } };
+  return { setPower: setPower, tagPos: tagPos, set onFrame(f) { onFrame = f; }, init: init, show: show, frame: frame, setSafe: setSafe, setReduced: setReduced, setLowPower: setLowPower, tcol: tcol, tcss: tcss, stats: stats, project: project, zoom: zoom, builders: B, get ready() { return !!R; } };
 })();

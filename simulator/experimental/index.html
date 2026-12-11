@@ -268,10 +268,67 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
 #app.phone .ladder{padding:12px 10px 10px;border-radius:16px}
 #app.phone .ladder .lh b{font-size:20px}
 #app.phone .tiles{grid-template-columns:1fr 1fr 1fr}
-#app.phone #zoomBtns{display:none}
+#app.phone #zin,#app.phone #zout,#app.phone #zfit{display:none}
+#app.phone #zoomBtns{flex-direction:row}
 #app.phone .pill .lbl{display:none}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------------- immersive stage: power lever, gauges, hotspots, focus ---------------- */
+#lever{position:absolute;z-index:14;width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#lever .lt,#lever .lb{font:500 14px/18px var(--f-ui);color:var(--ink-2)}
+#lever .track{position:relative;width:16px;flex:1;border-radius:10px;background:#1d222b;border:1px solid var(--line);cursor:ns-resize}
+#lever .fill{position:absolute;left:0;right:0;bottom:0;height:var(--lv,100%);border-radius:10px;background:linear-gradient(0deg,#ff4f0055,#ff4f00)}
+#lever .det{position:absolute;left:-7px;right:-7px;bottom:var(--p);height:2px;background:#f4f1ea40}
+#lever .knob{position:absolute;left:50%;bottom:var(--lv,100%);transform:translate(-50%,50%);width:56px;height:40px;border-radius:12px;background:linear-gradient(#3a414d,#232830);border:1px solid #f4f1ea33;box-shadow:0 6px 18px #000a,inset 0 1px 0 #ffffff22;display:grid;place-items:center;cursor:grab}
+#lever .knob span{font:500 15px/1 var(--f-mono);color:#fff}
+#lever:focus-visible .knob{outline:3px solid var(--accent);outline-offset:2px}
+#lever.drag .knob{cursor:grabbing}
+#lever[hidden]{display:none}
+#eicas{position:absolute;z-index:13;display:flex;gap:10px;align-items:stretch;pointer-events:none}
+#eicas .g{background:#0e1116d9;border:1px solid var(--line);border-radius:14px;padding:8px 10px 6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center;min-width:104px}
+#eicas .g svg{display:block;width:84px;height:56px;margin:0 auto}
+#eicas .g .v{font:500 17px/20px var(--f-mono);color:#fff}
+#eicas .g .k{font:400 14px/18px var(--f-ui);color:#f4f1eab8;white-space:nowrap}
+#eicas .dg{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:132px;text-align:left}
+#eicas .dg .v{font-size:20px;line-height:24px}
+#eicas .dg .d{font:500 14px/18px var(--f-mono)}
+#eicas .note{align-self:flex-end;font:400 14px/18px var(--f-ui);color:#f4f1ea8a;max-width:170px}
+#hots{position:absolute;inset:0;z-index:11;pointer-events:none}
+#hots button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 6px;border-radius:15px;background:#0c0f14cc;border:1px solid #f4f1ea33;color:#fff;font:500 14px/1 var(--f-mono);white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .25s}
+#hots button i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 3px #0c0f14,0 0 12px currentColor;background:currentColor}
+#hots button:hover,#hots button[aria-expanded=true]{border-color:var(--accent)}
+#hotcard{position:absolute;z-index:30;width:280px;padding:14px 16px;border-radius:14px;background:#13161bf2;border:1px solid var(--line);color:var(--ink);box-shadow:0 12px 40px #000a;font-size:15px;line-height:22px}
+#hotcard h4{margin:0 0 4px;font:500 16px/22px var(--f-ui)}
+#hotcard .nums{display:flex;gap:16px;font:500 16px/22px var(--f-mono);margin:4px 0 8px}
+#hotcard p{margin:0;color:var(--ink-2)}
+#hotcard button{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:10px;color:var(--ink-2);display:grid;place-items:center}
+#soundBtn[aria-pressed=false] .w{opacity:.25}
+#soundBtn[aria-pressed=true],#focusBtn[aria-pressed=true]{background:#ff4f00;border-color:#ff4f00}
+#app.home #lever,#app.home #eicas,#app.home #hots,#app.home #hotcard{display:none}
+#app.focus #left,#app.focus #right,#app.focus #flight{display:none}
+#app.phone #eicas{gap:6px;right:64px}
+#app.phone #eicas .g{min-width:0;padding:4px 8px;text-align:left;border-radius:10px}
+#app.phone #eicas .g svg{display:none}
+#app.phone #eicas .g .v{font-size:15px;line-height:18px}
+#app.phone #eicas .dg{flex-direction:row;gap:6px;align-items:baseline}
+#app.phone #eicas .dg .k{display:none}
+#app.phone #eicas .dg .v{font-size:15px;line-height:18px}
+#app.phone #eicas .note{display:none}
+#app.phone #lever{width:52px}
+#app.phone #lever .knob{width:46px;height:36px}
+@media (prefers-reduced-motion:reduce){#hots button{transition:none}}
+#eicas .p{display:none}
+#app.phone #eicas .p{display:inline;color:#f4f1eab8}
+#app.phone #eicas .g .k{display:none}
+#lever.coach .knob::after{content:"";position:absolute;inset:-6px;border-radius:16px;border:2px solid #ff4f00;animation:coach 1.6s ease-out infinite}
+@keyframes coach{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){#lever.coach .knob::after{animation:none}}
+#app.phone #eicas .v{white-space:nowrap}
+#app.phone #eicas{gap:4px}
+#app.phone #eicas .g{padding:4px 7px}
+#app.phone #eicas .g .v{font-size:14px}
+#app.phone #eicas .dg .v:last-child{display:none}
 </style>
 </head>
 <body>
@@ -282,9 +339,17 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
     <div class="floor"></div>
     <div id="stageTag"></div>
     <div id="stageHint">Drag to turn it around · scroll to zoom</div>
-    <div id="zoomBtns"><button id="zin" aria-label="Zoom in"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zfit" aria-label="Reset view"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div id="zoomBtns"><button id="focusBtn" aria-pressed="false" aria-label="Focus mode: hide the panels (F)" title="Focus mode (F)"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button><button id="soundBtn" aria-pressed="false" aria-label="Engine sound" title="Engine sound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="zin" aria-label="Zoom in"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zfit" aria-label="Reset view"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   </div>
 
+  <div id="hots" aria-label="Stations inside the engine"></div>
+  <div id="hotcard" role="dialog" aria-live="polite" hidden></div>
+  <div id="lever" role="slider" tabindex="0" aria-label="Power lever" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+    <div class="lt">Power</div>
+    <div class="track"><div class="fill"></div><div class="det" style="--p:100%"></div><div class="det" style="--p:0%"></div><div class="knob"><span id="levPct">100</span></div></div>
+    <div class="lb">Idle</div>
+  </div>
+  <div id="eicas" aria-live="off"></div>
   <header id="top">
     <div class="brand">
       <a class="back" href="../../knowledge-tree/index.html" aria-label="Back to the course map"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Course</span></a>
@@ -721,7 +786,17 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
      Generic configurable turbofan.  Used by the baseline and by many of the
      experimental engines through option blocks.
      ===================================================================== */
+  // Part power (approximate): an engine already sized at full power (f.part = { W, D, thr }) keeps its size; spool
+  // speed falls with the lever, so pressure ratios fall roughly with speed squared and mass flow with speed.
+  function partSpeed(thr) { return 0.55 + 0.45 * clamp(thr, 0, 1); }
   function turbofan(p, f) {
+    if (f && f.part && !p.fixedW) {
+      var q0 = {}, kk; for (kk in p) q0[kk] = p[kk];
+      var sN = partSpeed(f.part.thr), s2N = sN * sN;
+      q0.throttle = clamp(f.part.thr, 0, 1); q0.FPR = 1 + (p.FPR - 1) * s2N; q0.HPC = 1 + (p.HPC - 1) * s2N; if (p.LPC) q0.LPC = 1 + (p.LPC - 1) * s2N;
+      if (p.PR3) q0.PR3 = 1 + (p.PR3 - 1) * s2N;
+      q0.fixedW = f.part.W * sN; q0.partD = f.part.D; p = q0;
+    }
     var fl = flight(f), L = new Ledger(fl), W = 100, a = fl.amb;
     var fuel = p.fuel || 'jetA', etaM = 0.99;
     var thr = p.throttle == null ? 1 : p.throttle;
@@ -825,7 +900,10 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
     // ---- scale to thrust demand, with installation drag ----
     var r0 = L.finish(1), Fper = r0.F;
     var k = 1, Freq = p.Freq || 25000, D, Dnac = 0, Dwt = 0, mEng = 0;
-    if (p.fixedW) { k = p.fixedW / W; D = fanDiameter(W * k, s2.Tt, s2.Pt, 0.3); }
+    if (p.fixedW) {
+      k = p.fixedW / W; D = p.partD || fanDiameter(W * k, s2.Tt, s2.Pt, 0.3);
+      if (p.partD && p.install !== false) { Dnac = nacelleDrag(D, fl.q); mEng = engineMass(D) * (p.massFactor || 1); Dwt = fl.V0 > 1 ? mEng * G0 / 17 : 0; }
+    }
     for (var q = 0; q < 6 && Fper > 0 && !p.fixedW; q++) {
       k = (Freq + Dnac + Dwt) / Fper;   // engine must also pay for its own nacelle drag and weight
       D = fanDiameter(W * k * (1 - w3) + W * k * w3, s2.Tt, s2.Pt, 0.3);
@@ -875,10 +953,10 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
   /* 2. open rotor (counter-rotating propfan) */
   E.openRotor = function (p, f) {
     var fl = flight(f), a = fl.amb, L = new Ledger(fl), W = 10, fuel = p.fuel || 'jetA';
-    var thr = p.throttle == null ? 1 : p.throttle, T4 = p.T4 * (0.62 + 0.38 * thr);
+    var part = f && f.part, thr = part ? clamp(part.thr, 0, 1) : p.throttle == null ? 1 : p.throttle, T4 = p.T4 * (0.62 + 0.38 * thr), sN = part ? partSpeed(thr) : 1;
     var s0 = X.airState(W, fl.Tt, fl.Pt); L.S('0', 'Free stream', s0); L.Wair = W; L.ram = W * fl.V0;
     var s2 = X.duct(s0, 1 - X.inletRecovery(fl.M, 0.985)); L.S('2', 'Core intake (S-duct)', s2);
-    var c1 = X.compress(s2, p.OPR, 0.905); L.S('3', 'Compressor exit', c1.out);
+    var c1 = X.compress(s2, 1 + (p.OPR - 1) * sN * sN, 0.905); L.S('3', 'Compressor exit', c1.out);
     var cf = coolingFrac(T4, c1.out.Tt, 0.6), sp = X.split(c1.out, cf);
     var b = X.burn(sp[1], { T4: T4, fuel: fuel, dPqP: 0.04 }); L.burnt(b); L.S('4', 'Combustor exit', b.out);
     var sT = X.mix(b.out, sp[0], 0), e1 = X.expandWork(sT, c1.power / 0.99 / sT.W, 0.90); L.S('45', 'Gas-generator turbine exit', e1.out);
@@ -894,8 +972,8 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
     L.props.push({ name: 'Propfan', T: ad.T, eta: ad.eta, Vjet: ad.Vjet, dKE: ad.T * fl.V0 + 0.5 * ad.mdot * Math.pow(2 * ad.vi, 2) });
     L.loss('blade drag and swirl', Pprop - ad.T * (fl.V0 + ad.vi));
     // scale: actuator disk is not linear in power, so iterate core flow to meet thrust
-    var r0 = L.finish(1), Freq = p.Freq || 25000, k = Freq / Math.max(1, r0.F), r;
-    for (var it = 0; it < 8; it++) {
+    var r0 = L.finish(1), Freq = p.Freq || 25000, k = part ? part.k * sN : Freq / Math.max(1, r0.F), r;
+    for (var it = 0; it < 8 && !part; it++) {
       var ad2 = X.actuatorDisk(Pprop * k, fl.V0, a.rho, p.D, { hub: 0.3, etaProfile: bladeEta, swirlLoss: contra ? 0.01 : 0.07 });
       var Fk = ad2.T + (nz.Fg - W * fl.V0) * k;
       k *= Freq / Fk; ad = ad2;
@@ -907,13 +985,13 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
     var mEng = 2400 + 260 * p.D * p.D * 0.5 * (contra ? 1 : 0.6);
     L.extraDrag = fl.V0 > 1 ? (mEng * G0 / 17 + nacelleDrag(1.4, fl.q)) / k : 0;
     // re-solve k including install drag
-    for (var it2 = 0; it2 < 6; it2++) {
+    for (var it2 = 0; it2 < (part ? 1 : 6); it2++) {
       var ad3 = X.actuatorDisk(Pprop * k, fl.V0, a.rho, p.D, { hub: 0.3, etaProfile: bladeEta, swirlLoss: contra ? 0.01 : 0.07 });
-      var Fk2 = ad3.T + (nz.Fg - W * fl.V0) * k - L.extraDrag * k; k *= Freq / Fk2;
+      var Fk2 = ad3.T + (nz.Fg - W * fl.V0) * k - L.extraDrag * k; if (!part) k *= Freq / Fk2;
       L.props = [{ name: 'Propfan', T: ad3.T / k, eta: ad3.eta, Vjet: ad3.Vjet, dKE: (ad3.T * fl.V0 + 0.5 * ad3.mdot * Math.pow(2 * ad3.vi, 2)) / k }]; ad = ad3;
     }
     r = L.finish(k);
-    r.geo = { D: p.D, blades: p.blades, contra: contra, tipSpeed: p.tipSpeed, shaftPower: Pprop * k };
+    r.geo = { D: p.D, blades: p.blades, contra: contra, tipSpeed: p.tipSpeed, shaftPower: Pprop * k, k: k };
     r.extras.unshift({ key: 'shaft', label: 'Shaft power to the blades', value: Pprop * k / 1e6, unit: 'MW', d: 1 });
     r.extras.push({ key: 'propEta', label: 'Propfan efficiency', value: ad.eta * 100, unit: '%', d: 1 });
     r.extras.push({ key: 'Mh', label: 'Blade tip helical Mach', value: Mh, unit: '', note: 'above 1 the tips are supersonic: more noise and drag', d: 2 });
@@ -1580,6 +1658,10 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
       var best = 0, bv = 1e9; for (var B = 6; B <= 28; B += 1) { var r = eng('gtf', { BPR: B }, CR); if (r.TSFCinst < bv) { bv = r.TSFCinst; best = B; } }
       return { pass: best >= 12 && best <= 26, detail: 'best BPR ' + best };
     });
+    t('Power lever: a sized engine at full lever gives its design thrust', function () { var d = eng('baseline', {}, CR), r = eng('baseline', {}, { alt: CR.alt, M: CR.M, part: { W: d.geo.Wtot, D: d.geo.fanD, thr: 1 } }); return Math.abs(r.Finst / d.Finst - 1) < 0.01; });
+    t('Power lever: less lever gives less thrust and higher fuel per kN (every turbofan)', function () {
+      return ['baseline', 'gtf', 'hybrid', 'bli', 'hydrogen', 'icr', 'detonation'].every(function (id) { var d = eng(id, {}, CR), prevF = Infinity, prevT = 0; return [1, 0.7, 0.4, 0.1].every(function (th) { var r = eng(id, {}, { alt: CR.alt, M: CR.M, part: { W: d.geo.Wtot, D: d.geo.fanD, thr: th } }); var ok = r.ok && r.Finst < prevF + 1 && r.TSFCinst >= prevT - 0.01; prevF = r.Finst; prevT = r.TSFCinst; return ok; }); });
+    });
     t('Geared fan beats the same fan without a gearbox', function () { return eng('gtf', { BPR: 16, geared: true }, CR).TSFCinst < eng('gtf', { BPR: 16, geared: false }, CR).TSFCinst; });
     t('Open rotor saves 15 to 30 % fuel against the reference at Mach 0.75', function () { var b = eng('baseline', {}, { alt: 10668, M: 0.75 }), o = eng('openRotor', {}, { alt: 10668, M: 0.75 }), s = 1 - o.TSFC / b.TSFC; return { pass: s > 0.15 && s < 0.30, detail: (s * 100).toFixed(1) + ' %' }; });
     t('Open rotor loses efficiency faster than the turbofan as Mach rises', function () { var o1 = eng('openRotor', {}, { M: 0.7 }), o2 = eng('openRotor', {}, { M: 0.86 }), b1 = eng('baseline', {}, { alt: 10668, M: 0.7 }), b2 = eng('baseline', {}, { alt: 10668, M: 0.86 }); return o2.TSFC / o1.TSFC > b2.TSFC / b1.TSFC; });
@@ -1773,7 +1855,7 @@ svg.chart .pt{fill:var(--accent);stroke:var(--p-raise);stroke-width:2}
 var XScene = (function () {
   'use strict';
   var T = null, R, scene, cam, ctl, composer, bloom, root, clock, envTex, raf = 0, running = false;
-  var current = null, flow = null, spinners = [], animFns = [], safe = { x: 0, y: 0, w: 1, h: 1 }, reduced = false, fitInfo = null;
+  var power = 1, current = null, flow = null, spinners = [], animFns = [], safe = { x: 0, y: 0, w: 1, h: 1 }, reduced = false, fitInfo = null;
   var M = {};
 
   /* ---------------- colour: temperature to colour (cold air blue -> white -> orange -> red) ---------------- */
@@ -1962,7 +2044,7 @@ var XScene = (function () {
     } else {
       g.add(lathe([[xcomb0, Rc * 0.98], [xcomb0 + 0.1, Rc * 1.02], [xcomb1, Rc * 0.95]], M.hot));
       var fx = new T.Mesh(new T.CylinderGeometry(Rc * 0.84, Rc * 0.84, xcomb1 - xcomb0, 48, 1, true), glow(o.h2 ? 0x8fd8ff : 0xff7a2a, 0.55)); fx.rotation.z = Math.PI / 2; fx.position.x = (xcomb0 + xcomb1) / 2; g.add(fx);
-      animFns.push(function (t) { fx.material.opacity = 0.45 + 0.12 * Math.sin(t * 17) * Math.sin(t * 5.3); });
+      animFns.push(function (t) { fx.material.opacity = (0.15 + 0.4 * power) + 0.12 * Math.sin(t * 17) * Math.sin(t * 5.3); });
     }
     // turbines
     g.add(spin(blades(60, xhpt, Rc * 0.7, Rc * 0.98, 0.08, M.hot, { stagger: -0.8, twist: -0.1, camber: 0.3, dir: -1 }), 9));
@@ -1998,7 +2080,12 @@ var XScene = (function () {
     var flows = [by, core];
     if (o.third) { flows.push({ pts: [[x0 - 1.2, Rf * 0.98], [x0, Rf * 0.98], [xNacEnd, lip * 0.95], [xNacEnd + 1.5, lip * 0.95]], T: [T0, T0, stT(r, '3S', T13), stT(r, '3S', T13)], n: Math.round(260 * o.third), speed: 0.2, spread: Rf * 0.03 }); }
     if (o.bli) { flows.push({ pts: [[x0 - 4, -Rf * 0.6], [x0 - 1, -Rf * 0.6], [x0, -Rf * 0.5]], T: [T0, T0, T0], n: 120, speed: 0.07, spread: Rf * 0.15, flat: true, width: Rf * 1.5 }); }
-    return { g: g, flows: flows, box: [x0 - 0.4, xCoreEnd + 0.6, lip + 0.1] };
+    // hot core plume: grows and brightens with the power lever
+    var plume = new T.Mesh(new T.ConeGeometry(Rc * 0.42, 1, 32, 1, true), glow(o.h2 ? 0x9fdcff : 0xffa060, 0.0)); plume.rotation.z = Math.PI / 2; plume.position.x = xCoreEnd + 0.45 + 0.5; g.add(plume);
+    animFns.push(function (t) { var pw = power; plume.scale.set(1, 0.6 + 2.6 * pw, 1); plume.position.x = xCoreEnd + 0.4 + (0.6 + 2.6 * pw) / 2; plume.material.opacity = (0.05 + 0.22 * pw) * (0.9 + 0.1 * Math.sin(t * 23)); });
+    // station hotspots: points inside the cutaway, facing the camera
+    var tags = [{ id: '2', x: xFan, r: rHubFan * 1.6, label: 'Fan' }, { id: '3', x: xhpc1, r: Rc * 0.9, label: 'Compressor exit' }, { id: '4', x: (xcomb0 + xcomb1) / 2, r: Rc * 0.82, label: o.pgc ? 'Detonation combustor' : 'Combustor' }, { id: '5', x: xlpt1, r: Rc * 0.85, label: 'Turbine exit' }];
+    return { g: g, flows: flows, box: [x0 - 0.4, xCoreEnd + 0.6, lip + 0.1], tags: tags };
   }
   function clampN(v, a, b) { return v < a ? a : v > b ? b : v; }
 
@@ -2038,7 +2125,7 @@ var XScene = (function () {
     var T0 = stT(r, '0', 250), Tj = stT(r, '5', 800);
     var flows = [{ pts: [[x0 - 2, Rp * 0.65], [xr, Rp * 0.63], [xr + 2, Rp * 0.55], [x0 + L + 2.5, Rp * 0.5]], T: [T0, T0, T0 + 8, T0 + 8], n: 700, speed: 0.2, spread: Rp * 0.33 },
       { pts: [[x0 + 3.9, 0.25], [x0 + L + 2, 0.3]], T: [Tj, Tj * 0.9], n: 120, speed: 0.4, spread: 0.06 }];
-    return { g: g, flows: flows, box: [x0 - 0.6, x0 + L + 0.2, Rp * 1.3] };
+    return { g: g, flows: flows, box: [x0 - 0.6, x0 + L + 0.2, Rp * 1.3], tags: [{ id: '3', x: x0 + 2.3, r: 0.3, label: 'Compressor exit' }, { id: '4', x: x0 + 2.65, r: 0.22, label: 'Combustor' }, { id: '5', x: x0 + 3.9, r: 0.25, label: 'Power turbine exit' }] };
   };
 
   B.turboelectric = function (r, p) {
@@ -2156,7 +2243,7 @@ var XScene = (function () {
     var b = B[id] || B.baseline, m = b(r || {}, p || {}, flt || {});
     root.add(m.g);
     flow = Flow(m.flows); root.add(flow.obj);
-    current = { id: id, box: m.box, wide: m.wide, flat: m.flat };
+    current = { id: id, box: m.box, wide: m.wide, flat: m.flat, tags: m.tags || [] };
     if (!keepView) frame(true);
     kick();
   }
@@ -2186,19 +2273,27 @@ var XScene = (function () {
   var tAcc = 0;
   function loop() {
     raf = 0; var dt = Math.min(0.05, clock.getDelta()); tAcc += dt;
-    if (!reduced) { spinners.forEach(function (s) { s.o.rotation.x += s.w * dt; }); animFns.forEach(function (f) { f(tAcc); }); if (flow) flow.step(dt); }
+    var pw = 0.18 + 0.82 * power;
+    if (!reduced) { spinners.forEach(function (s) { s.o.rotation.x += s.w * dt * pw; }); animFns.forEach(function (f) { f(tAcc); }); if (flow) flow.step(dt * (0.35 + 0.65 * power)); }
+    if (onFrame) onFrame();
     ctl.update();
     R.render(scene, cam);
     if (document.hidden) { running = false; return; }
     raf = requestAnimationFrame(loop);
   }
-  var lowPower = false;
+  var lowPower = false, onFrame = null;
+  function setPower(v) { power = Math.max(0, Math.min(1, v)); kick(); }
+  // screen positions (CSS px of the full-window canvas) of the current model's station hotspots
+  function tagPos(W, H) {
+    if (!current || !current.tags) return [];
+    return current.tags.map(function (t) { var v = new T.Vector3(t.x, t.r * Math.sin(0.5), t.r * Math.cos(0.5)).project(cam); return { id: t.id, label: t.label, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, vis: v.z < 1 }; });
+  }
   function setReduced(v) { reduced = v; kick(); }
   function setLowPower(v) { lowPower = v; }
   function stats() { var tri = 0, draws = 0; scene.traverse(function (o) { if (o.isMesh) { draws++; var g = o.geometry; tri += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.count || 1); } }); return { triangles: Math.round(tri), meshes: draws, camera: cam.position.toArray().map(function (v) { return +v.toFixed(2); }) }; }
   function project(v3) { var v = new T.Vector3(v3[0], v3[1], v3[2]).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; }
   function zoom(f) { var dir = cam.position.clone().sub(ctl.target); dir.multiplyScalar(f); cam.position.copy(ctl.target.clone().add(dir)); ctl.update(); kick(); }
-  return { init: init, show: show, frame: frame, setSafe: setSafe, setReduced: setReduced, setLowPower: setLowPower, tcol: tcol, tcss: tcss, stats: stats, project: project, zoom: zoom, builders: B, get ready() { return !!R; } };
+  return { setPower: setPower, tagPos: tagPos, set onFrame(f) { onFrame = f; }, init: init, show: show, frame: frame, setSafe: setSafe, setReduced: setReduced, setLowPower: setLowPower, tcol: tcol, tcss: tcss, stats: stats, project: project, zoom: zoom, builders: B, get ready() { return !!R; } };
 })();
 
 /* ---- src/ui/app.js ---- */
@@ -2215,7 +2310,7 @@ var XScene = (function () {
   var st = { id: 'openRotor', params: {}, flight: {}, tab: 'learn', expert: false, theme: null, done: {}, seen: {}, pinned: {}, home: true, corridor: true, ladderM: 0.78, sweepX: {}, sweepY: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) for (var k in saved) st[k] = saved[k]; } catch (e) {}
   st.home = true;
-  function save() { try { var o = {}; ['id', 'params', 'flight', 'expert', 'theme', 'done', 'seen', 'pinned', 'corridor', 'ladderM', 'sweepX', 'sweepY'].forEach(function (k) { o[k] = st[k]; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function save() { try { var o = {}; ['leverUsed', 'id', 'params', 'flight', 'expert', 'theme', 'done', 'seen', 'pinned', 'corridor', 'ladderM', 'sweepX', 'sweepY'].forEach(function (k) { o[k] = st[k]; }); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function P(id) { id = id || st.id; var d = C.defaults(id), s = st.params[id] || {}; for (var k in s) if (k in d) d[k] = s[k]; return d; }
   function F(id) { id = id || st.id; var e = C.byId[id], f = {}, s = st.flight[id] || {}; for (var k in e.flight) f[k] = e.flight[k]; for (var q in s) f[q] = s[q]; if (HIGH[id] && st.corridor) f.alt = Mo.altForQ(f.M, CORR_Q); return f; }
 
@@ -2270,16 +2365,21 @@ var XScene = (function () {
     if (st.home) {
       if (mode === 'phone') safe = { x: 0, y: 40, w: W, h: Math.min(300, Hh * 0.36) };
       else safe = { x: W * 0.5, y: top + 6, w: W * 0.48, h: 290 };
-    } else if (mode === 'wide') safe = { x: lw + 32, y: top, w: W - lw - rw - 64, h: Hh - top - 96 };
+    } else if (app.classList.contains('focus') && mode !== 'phone') safe = { x: 16, y: top, w: W - 32, h: Hh - top - 16 };
+    else if (mode === 'wide') safe = { x: lw + 32, y: top, w: W - lw - rw - 64, h: Hh - top - 96 };
     else if (mode === 'pane') safe = { x: lw + 24, y: top, w: W - lw - 40, h: Hh - top - 96 };
-    else { var sh = Math.round(Math.max(250, Math.min(Hh * 0.42, 380))); app.style.setProperty('--stageH', sh + 'px'); safe = { x: 0, y: top - 6, w: W, h: sh - top + 4 }; }
+    else { var sh = app.classList.contains('focus') ? Hh : Math.round(Math.max(250, Math.min(Hh * 0.42, 380))); app.style.setProperty('--stageH', sh + 'px'); safe = { x: 0, y: top - 6, w: W, h: sh - top + 4 }; }
     lastSafe = safe;
     if (S.ready) { S.setSafe(safe, W, Hh); S.frame(); }
-    var tag = $('#stageTag'), hint = $('#stageHint'), zb = $('#zoomBtns');
+    var tag = $('#stageTag'), hint = $('#stageHint'), zb = $('#zoomBtns'), lv = $('#lever'), ei = $('#eicas'), ph = mode === 'phone';
     tag.style.left = (safe.x + 12) + 'px'; tag.style.top = (safe.y + 8) + 'px';
-    hint.style.left = (safe.x + 12) + 'px'; hint.style.top = (safe.y + safe.h - 28) + 'px';
-    zb.style.left = (safe.x + safe.w - 52) + 'px'; zb.style.top = (safe.y + safe.h / 2 - 66) + 'px';
-    tag.style.display = hint.style.display = zb.style.display = st.home ? 'none' : '';
+    hint.style.left = (safe.x + 12) + 'px'; hint.style.top = (safe.y + 34) + 'px'; hint.style.display = ph ? 'none' : '';
+    var lx = safe.x + safe.w - (ph ? 58 : 76), lh = ph ? safe.h - 70 : Math.min(320, safe.h - 170);
+    lv.style.left = lx + 'px'; lv.style.top = (safe.y + (ph ? 44 : 60)) + 'px'; lv.style.height = lh + 'px';
+    if (ph) { zb.style.left = (safe.x + 8) + 'px'; zb.style.top = (safe.y + 40) + 'px'; }
+    else { zb.style.left = (lx - 50) + 'px'; zb.style.top = (safe.y + 60) + 'px'; }
+    ei.style.left = (safe.x + (ph ? 8 : 12)) + 'px'; ei.style.top = ''; ei.style.bottom = (Hh - (safe.y + safe.h) + (ph ? 8 : 10)) + 'px';
+    tag.style.display = zb.style.display = st.home ? 'none' : '';
     if (!S.ready) drawFlat();
   }
   var lastSafe = null;
@@ -2546,6 +2646,7 @@ var XScene = (function () {
     if (mode === 'wide' || st.tab === 'numbers') renderInst(); else sweepSoon();
     tryMsg(); checkChallenges();
     show3D(!!first);
+    refreshLive();
   }
   function show3D(reframe) {
     if (S.ready) S.show(st.id, res, P(), F(), !reframe);
@@ -2553,11 +2654,167 @@ var XScene = (function () {
   }
   function renderAll(reframe) { renderHead(); renderTabs(); renderTab(); renderFlight(); update(reframe); }
   function go(id) {
-    st.id = id; st.home = false; st.seen[id] = true; st.tab = 'learn'; app.classList.remove('home');
+    closeHot(); st.id = id; st.home = false; st.seen[id] = true; st.tab = 'learn'; app.classList.remove('home');
     try { history.replaceState(null, '', '#engine=' + id); } catch (e) {}
     layout(); renderAll(true); save();
     var l = $('#leftScroll'); if (l) l.scrollTop = 0;
   }
+
+  /* ---------------- immersive stage: power lever, spool, gauges, hotspots, sound, focus ---------------- */
+  var FAM = { baseline: 1, gtf: 1, hybrid: 1, bli: 1, hydrogen: 1, icr: 1, detonation: 1 };
+  var lev = 1, spool = 1, liveRes = null, liveAt = -1, liveT = 0, spRaf = 0, spLast = 0;
+  function powerOK(id) { return id !== 'turboelectric'; }
+  function runLive(th) {
+    var id = st.id, p = P(), f = F(), q, k, g = res && res.geo || {};
+    if (!res || !res.ok) return res;
+    if (th >= 0.999) return res;
+    if (FAM[id]) { f.part = { W: g.Wtot, D: g.fanD, thr: th }; return run(id, p, f); }
+    if (id === 'openRotor') { f.part = { k: g.k, thr: th }; return run(id, p, f); }
+    q = {}; for (k in p) q[k] = p[k];
+    if (id === 'adaptive') q.Freq = (p.Freq || 25000) * (0.25 + 0.75 * th);
+    else if (id === 'scramjet') q.phi = Math.max(0.2, p.phi * (0.25 + 0.75 * th));
+    else q.throttle = th;
+    return run(id, q, f);
+  }
+  function spoolOf(th) { return 0.55 + 0.45 * th; } // same law as the model's part-power speed
+  function setLever(v, instant) {
+    lev = Math.max(0, Math.min(1, v)); var el = $('#lever');
+    el.style.setProperty('--lv', (lev * 100) + '%'); el.setAttribute('aria-valuenow', Math.round(lev * 100)); el.setAttribute('aria-valuetext', Math.round(lev * 100) + ' % power' + (lev === 1 ? ', the design point' : lev === 0 ? ', idle' : ''));
+    $('#levPct').textContent = Math.round(lev * 100);
+    if (instant || reduced) spool = lev;
+    spinUp(); sound.set();
+  }
+  function spinUp() { if (!spRaf) { spLast = performance.now(); spRaf = requestAnimationFrame(spTick); } }
+  function spTick(now) {
+    spRaf = 0; var dt = Math.min(0.1, (now - spLast) / 1000); spLast = now;
+    var tau = lev > spool ? 1.5 : 0.8; spool += (lev - spool) * (1 - Math.exp(-dt / tau)); if (Math.abs(lev - spool) < 0.002) spool = lev;
+    if (S.ready) S.setPower(spool);
+    if (Math.abs(spool - liveAt) > 0.003 && now - liveT > 80) { liveT = now; liveAt = spool; liveRes = runLive(spool); renderEicas(); }
+    sound.tick();
+    if (spool !== lev || liveAt !== spool) spRaf = requestAnimationFrame(spTick);
+  }
+  function refreshLive() { $('#lever').classList.toggle('coach', !st.leverUsed); liveAt = -1; liveRes = null; if (!powerOK(st.id)) { lev = spool = 1; } var lv = $('#lever'); lv.hidden = !powerOK(st.id); liveRes = runLive(spool); liveAt = spool; if (S.ready) S.setPower(spool); renderEicas(); }
+  // lever input: drag, click, wheel, keys
+  (function () {
+    var el = $('#lever'), tr = el.querySelector('.track');
+    function fromY(y) { var b = tr.getBoundingClientRect(); return 1 - (y - b.top) / b.height; }
+    el.addEventListener('pointerdown', function (e) { coachDone(); el.setPointerCapture(e.pointerId); el.classList.add('drag'); setLever(fromY(e.clientY)); hideHint(); });
+    el.addEventListener('pointermove', function (e) { if (el.classList.contains('drag')) setLever(fromY(e.clientY)); });
+    el.addEventListener('pointerup', function () { el.classList.remove('drag'); if (lev > 0.97) setLever(1); });
+    el.addEventListener('wheel', function (e) { e.preventDefault(); setLever(lev - Math.sign(e.deltaY) * 0.05); }, { passive: false });
+    el.addEventListener('keydown', function (e) { coachDone(); var d = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05, PageUp: 0.2, PageDown: -0.2 }[e.key]; if (e.key === 'Home') { setLever(0); e.preventDefault(); } else if (e.key === 'End') { setLever(1); e.preventDefault(); } else if (d) { setLever(lev + d); e.preventDefault(); } });
+  })();
+  function coachDone() { if (!st.leverUsed) { st.leverUsed = true; $('#lever').classList.remove('coach'); save(); } }
+  function hideHint() { $('#stageHint').style.opacity = 0; }
+
+  // gauges
+  function arc(v, max, amber, col) {
+    var a0 = -210, a1 = 30, u = Math.max(0, Math.min(1, v / max)), cx = 42, cy = 40, R = 32;
+    function pt(a) { var r = a * Math.PI / 180; return (cx + R * Math.cos(r)).toFixed(1) + ' ' + (cy + R * Math.sin(r)).toFixed(1); }
+    function path(f0, f1) { var x0 = a0 + (a1 - a0) * f0, x1 = a0 + (a1 - a0) * f1; return 'M' + pt(x0) + 'A' + R + ' ' + R + ' 0 ' + (x1 - x0 > 180 ? 1 : 0) + ' 1 ' + pt(x1); }
+    var s = '<svg viewBox="0 0 84 56" aria-hidden="true"><path d="' + path(0, 1) + '" fill="none" stroke="#f4f1ea26" stroke-width="6" stroke-linecap="round"/>';
+    if (amber != null && amber < max) s += '<path d="' + path(Math.min(1, amber / max), 1) + '" fill="none" stroke="#ffb24d" stroke-width="6" opacity=".5"/>';
+    s += '<path d="' + path(0, Math.max(0.005, u)) + '" fill="none" stroke="' + col + '" stroke-width="6" stroke-linecap="round"/>';
+    var na = (a0 + (a1 - a0) * u) * Math.PI / 180; s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + (R - 9) * Math.cos(na)).toFixed(1) + '" y2="' + (cy + (R - 9) * Math.sin(na)).toFixed(1) + '" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="#fff"/></svg>';
+    return s;
+  }
+  function stTt(r, ids) { if (!r || !r.stations) return null; for (var j = 0; j < ids.length; j++) for (var i = 0; i < r.stations.length; i++) if (r.stations[i].id === ids[j]) return r.stations[i].Tt; return null; }
+  function renderEicas() {
+    var el = $('#eicas'); if (st.home) return;
+    var r = liveRes || res; if (!r) { el.innerHTML = ''; return; }
+    if (!r.ok) { el.innerHTML = '<div class="g dg"><div class="k">Engine</div><div class="v" style="color:#ff6b6b">Cannot run here</div></div>'; return; }
+    var hs = HIGH[st.id], spin = !hs || st.id === 'tbcc' || st.id === 'precooled', egtIds = hs ? ['5', '4'] : ['5'], egt = stTt(r, egtIds), egtD = stTt(res, egtIds) || egt || 1000;
+    var egtMax = Math.ceil(egtD * 1.3 / 100) * 100, n1 = spoolOf(spool) * 100;
+    var h = '';
+    if (spin && powerOK(st.id)) h += '<div class="g">' + arc(n1, 110, 100, '#45d0b4') + '<div class="v"><span class="p">N1 </span>' + fmt(n1, 1) + ' %</div><div class="k">Fan speed N1</div></div>';
+    if (egt) h += '<div class="g">' + arc(egt, egtMax, egtD * 1.04, S.tcss(egt)) + '<div class="v"><span class="p">' + (hs && !stTt(r, ['5']) ? 'Burner ' : 'EGT ') + '</span>' + fmt(egt, 0) + ' K</div><div class="k">' + (hs && !stTt(r, ['5']) ? 'Burner exit' : 'Exhaust gas temp') + '</div></div>';
+    if (hs) h += '<div class="g dg"><div class="k">Specific impulse</div><div class="v">' + fmt(r.Isp, 0) + ' s</div><div class="k">Thrust per kg/s of air</div><div class="v">' + fmt(r.specThrust, 0) + ' N·s/kg</div></div>';
+    else { var Fn = r.Finst != null ? r.Finst : r.F; h += '<div class="g dg"><div class="k">Thrust</div><div class="v">' + fmt(Fn / 1000, 1) + ' kN</div><div class="k">Fuel flow</div><div class="v">' + fmt(r.Wf * 3600, 0) + ' kg/h</div></div>'; }
+    if (powerOK(st.id) && spool < 0.995 && !hs) h += '<div class="note">Part power: same engine, slower spool. Fuel per kN rises at low power.</div>';
+    el.innerHTML = h;
+  }
+
+  // hotspots inside the cutaway, live at the current power
+  var HOTX = {
+    '2': 'Air arrives at the fan, already a little warmer and higher in pressure from being rammed in by the flight speed.',
+    '3': 'The hottest, densest air before the fire. Squeezing harder raises efficiency, but the last compressor blades must survive this temperature.',
+    '4': 'Fuel burns here. This is the hottest gas in the engine, hotter than the turbine metal can stand without film cooling.',
+    '5': 'After the turbines have taken the work they need. What heat is left leaves with the exhaust, which is the biggest loss in the engine.'
+  }, openHot = null;
+  function stationOf(r, id) { if (!r || !r.stations) return null; for (var i = 0; i < r.stations.length; i++) if (r.stations[i].id === id) return r.stations[i]; return null; }
+  function placeHots() {
+    var box = $('#hots'); if (st.home || !S.ready) { if (box.innerHTML) box.innerHTML = ''; return; }
+    var tags = S.tagPos(W, Hh), r = liveRes || res, s = lastSafe || { x: 0, y: 0, w: W, h: Hh };
+    if (box.dataset.id !== st.id || box.children.length !== tags.length) { box.dataset.id = st.id; box.innerHTML = tags.map(function (t) { return '<button data-hot="' + t.id + '" aria-expanded="false"><i></i><span></span></button>'; }).join(''); }
+    tags.forEach(function (t, i) {
+      var b = box.children[i], sn = stationOf(r, t.id), inside = t.vis && t.x > s.x + 20 && t.x < s.x + s.w - (mode === "phone" ? 90 : 160) && t.y > s.y + 30 && t.y < s.y + s.h - 20;
+      b.style.left = t.x + 'px'; b.style.top = t.y + 'px'; b.style.opacity = inside && sn ? 1 : 0; b.style.pointerEvents = inside && sn ? 'auto' : 'none';
+      if (sn) { var lbl = fmt(sn.Tt, 0) + ' K'; if (b.lastChild.textContent !== lbl) { b.lastChild.textContent = lbl; b.firstChild.style.color = S.tcss(sn.Tt); } b.setAttribute('aria-label', t.label + ': ' + lbl); }
+    });
+    // keep the labels from sitting on top of each other: push later ones down
+    var placed = [];
+    Array.prototype.forEach.call(box.children, function (b) {
+      if (b.style.opacity === '0') return; var x = parseFloat(b.style.left), y = parseFloat(b.style.top), w = b.offsetWidth || 90;
+      for (var k = 0; k < 4; k++) { var hit = placed.some(function (q) { return Math.abs(q.x - x) < (q.w + w) / 2 + 4 && Math.abs(q.y - y) < 34; }); if (!hit) break; y -= 36; }
+      b.style.top = y + 'px'; placed.push({ x: x, y: y, w: w });
+    });
+    if (openHot) showHot(openHot, true);
+  }
+  function showHot(id, keep) {
+    var card = $('#hotcard'), btn = $('#hots [data-hot="' + id + '"]'), r = liveRes || res, sn = stationOf(r, id);
+    if (!btn || !sn) { card.hidden = true; openHot = null; return; }
+    var tg = S.tagPos(W, Hh).filter(function (t) { return t.id === id; })[0];
+    if (!keep || card.dataset.v !== id + fmt(sn.Tt, 0)) {
+      card.dataset.v = id + fmt(sn.Tt, 0);
+      card.innerHTML = '<button aria-label="Close" data-close="1"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h4>' + esc(tg ? tg.label : sn.name) + '</h4><div class="nums"><span style="color:' + S.tcss(sn.Tt) + '">' + fmt(sn.Tt, 0) + ' K</span><span>' + fmt(sn.Pt / 1e5, 1) + ' bar</span></div><p>' + esc(HOTX[id] || sn.name) + '</p>';
+    }
+    var sf = lastSafe || { x: 0, y: 0, w: W, h: Hh }, bx = parseFloat(btn.style.left), by = parseFloat(btn.style.top);
+    var x = Math.min(sf.x + sf.w - 290, Math.max(sf.x + 8, bx + 24)), y = Math.min(sf.y + sf.h - card.offsetHeight - 8, Math.max(sf.y + 8, by + 22));
+    if (mode === 'phone') { x = 8; y = Math.max(8, sf.y + sf.h - card.offsetHeight - 8); card.style.width = (W - 16) + 'px'; } else card.style.width = '';
+    card.style.left = x + 'px'; card.style.top = y + 'px'; card.hidden = false;
+    document.querySelectorAll('#hots button').forEach(function (b) { b.setAttribute('aria-expanded', b.dataset.hot === id); });
+    openHot = id;
+  }
+  $('#hots').addEventListener('click', function (e) { var b = e.target.closest('[data-hot]'); if (!b) return; if (openHot === b.dataset.hot) { closeHot(); } else showHot(b.dataset.hot); });
+  $('#hotcard').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeHot(); });
+  function closeHot() { $('#hotcard').hidden = true; openHot = null; document.querySelectorAll('#hots button').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); }
+
+  // engine sound: synthesised (noise for the jet roar, a tone for the fan blade-passing whine); off until asked for
+  var sound = (function () {
+    var ctx = null, on = false, g, nf, tone, tf, whine, wg;
+    function build() {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      ctx = new AC(); g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);
+      var len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0), last = 0;
+      for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+      var n = ctx.createBufferSource(); n.buffer = buf; n.loop = true; nf = ctx.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 500; n.connect(nf); nf.connect(g); n.start();
+      tone = ctx.createOscillator(); tone.type = 'sawtooth'; tf = ctx.createBiquadFilter(); tf.type = 'bandpass'; tf.Q.value = 6; var tg = ctx.createGain(); tg.gain.value = 0.05; tone.connect(tf); tf.connect(tg); tg.connect(g); tone.start();
+      whine = ctx.createOscillator(); whine.type = 'sine'; wg = ctx.createGain(); wg.gain.value = 0.012; whine.connect(wg); wg.connect(g); whine.start();
+      return true;
+    }
+    function set() {
+      if (!ctx || !on) return; var s = spoolOf(spool), t = ctx.currentTime, hs = HIGH[st.id];
+      nf.frequency.setTargetAtTime(300 + 1400 * spool, t, 0.1);
+      tone.frequency.setTargetAtTime(hs ? 40 : 90 + 260 * s, t, 0.1); tf.frequency.setTargetAtTime(hs ? 60 : 120 + 320 * s, t, 0.1);
+      whine.frequency.setTargetAtTime(hs ? 30 : 1500 + 2600 * s, t, 0.1); wg.gain.setTargetAtTime(hs || st.id === 'ramjet' ? 0 : 0.01 * s, t, 0.1);
+      g.gain.setTargetAtTime(0.05 + 0.2 * spool, t, 0.15);
+    }
+    function toggle() {
+      if (!ctx && !build()) { toast('Sound is not available in this browser.'); return; }
+      on = !on; if (on) { if (ctx.resume) ctx.resume(); set(); } else g.gain.setTargetAtTime(0, ctx.currentTime, 0.08);
+      $('#soundBtn').setAttribute('aria-pressed', on);
+    }
+    function mute() { if (ctx && on) g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); }
+    return { toggle: toggle, set: set, tick: set, mute: mute, get on() { return on; } };
+  })();
+  $('#soundBtn').addEventListener('click', function () { sound.toggle(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) sound.mute(); else sound.set(); });
+
+  // focus mode
+  function setFocus(v) { app.classList.toggle('focus', v); $('#focusBtn').setAttribute('aria-pressed', v); $('#focusBtn').setAttribute('aria-label', v ? 'Show the panels again (F)' : 'Focus mode: hide the panels (F)'); layout(); if (S.ready) S.frame(); }
+  $('#focusBtn').addEventListener('click', function () { setFocus(!app.classList.contains('focus')); });
+  document.addEventListener('keydown', function (e) { if (st.home || e.target.closest('input,textarea,[role=slider]:not(#lever)')) return; if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey) setFocus(!app.classList.contains('focus')); });
+  S.onFrame = placeHots;
 
   /* ---------------- 2D fallback ---------------- */
   function drawFlat() {
@@ -2660,7 +2917,7 @@ var XScene = (function () {
       }).join('') + '</div></div>';
     }).join('');
   }
-  function openHangar() { st.home = true; app.classList.add('home'); renderGroups(); layout(); drawLadder(); homeShown = ''; homeEngineSoon(); try { history.replaceState(null, '', '#home=1'); } catch (e) {} $('#hangar').scrollTop = 0; }
+  function openHangar() { closeHot(); if (S.ready) S.setPower(1); st.home = true; app.classList.add('home'); renderGroups(); layout(); drawLadder(); homeShown = ''; homeEngineSoon(); try { history.replaceState(null, '', '#home=1'); } catch (e) {} $('#hangar').scrollTop = 0; }
   $('#hangarBtn').addEventListener('click', function () { if (st.home && st.seen[st.id]) go(st.id); else openHangar(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.home && st.seen[st.id]) go(st.id); });
 
@@ -2690,6 +2947,7 @@ var XScene = (function () {
 
   /* ---------------- test hooks (not visible to learners) ---------------- */
   window.__xlab = {
+    lever: function (v) { setLever(v, true); liveRes = runLive(spool); liveAt = spool; if (S.ready) S.setPower(spool); renderEicas(); }, get live() { return liveRes; }, focus: setFocus, hot: showHot,
     state: st, get result() { return res; }, get compare() { return cmp; }, go: go, home: openHangar, set: function (k, v) { setParam(k, v); update(); renderTab(); }, flight: function (k, v) { setFlight(k, v); update(); },
     tab: function (t) { st.tab = t; renderTabs(); renderTab(); }, mode: function () { return mode; }, gl: function () { return S.ready; }, stats: function () { return S.ready ? S.stats() : null; },
     ladder: function (M) { st.ladderM = M; drawLadder(); homeEngineSoon(); }, ladderReady: function () { return !!ladData; },

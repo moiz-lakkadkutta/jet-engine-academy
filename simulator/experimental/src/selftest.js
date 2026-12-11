@@ -51,6 +51,10 @@
       var best = 0, bv = 1e9; for (var B = 6; B <= 28; B += 1) { var r = eng('gtf', { BPR: B }, CR); if (r.TSFCinst < bv) { bv = r.TSFCinst; best = B; } }
       return { pass: best >= 12 && best <= 26, detail: 'best BPR ' + best };
     });
+    t('Power lever: a sized engine at full lever gives its design thrust', function () { var d = eng('baseline', {}, CR), r = eng('baseline', {}, { alt: CR.alt, M: CR.M, part: { W: d.geo.Wtot, D: d.geo.fanD, thr: 1 } }); return Math.abs(r.Finst / d.Finst - 1) < 0.01; });
+    t('Power lever: less lever gives less thrust and higher fuel per kN (every turbofan)', function () {
+      return ['baseline', 'gtf', 'hybrid', 'bli', 'hydrogen', 'icr', 'detonation'].every(function (id) { var d = eng(id, {}, CR), prevF = Infinity, prevT = 0; return [1, 0.7, 0.4, 0.1].every(function (th) { var r = eng(id, {}, { alt: CR.alt, M: CR.M, part: { W: d.geo.Wtot, D: d.geo.fanD, thr: th } }); var ok = r.ok && r.Finst < prevF + 1 && r.TSFCinst >= prevT - 0.01; prevF = r.Finst; prevT = r.TSFCinst; return ok; }); });
+    });
     t('Geared fan beats the same fan without a gearbox', function () { return eng('gtf', { BPR: 16, geared: true }, CR).TSFCinst < eng('gtf', { BPR: 16, geared: false }, CR).TSFCinst; });
     t('Open rotor saves 15 to 30 % fuel against the reference at Mach 0.75', function () { var b = eng('baseline', {}, { alt: 10668, M: 0.75 }), o = eng('openRotor', {}, { alt: 10668, M: 0.75 }), s = 1 - o.TSFC / b.TSFC; return { pass: s > 0.15 && s < 0.30, detail: (s * 100).toFixed(1) + ' %' }; });
     t('Open rotor loses efficiency faster than the turbofan as Mach rises', function () { var o1 = eng('openRotor', {}, { M: 0.7 }), o2 = eng('openRotor', {}, { M: 0.86 }), b1 = eng('baseline', {}, { alt: 10668, M: 0.7 }), b2 = eng('baseline', {}, { alt: 10668, M: 0.86 }); return o2.TSFC / o1.TSFC > b2.TSFC / b1.TSFC; });

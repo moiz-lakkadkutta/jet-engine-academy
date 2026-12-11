@@ -20,9 +20,17 @@
     <div class="floor"></div>
     <div id="stageTag"></div>
     <div id="stageHint">Drag to turn it around · scroll to zoom</div>
-    <div id="zoomBtns"><button id="zin" aria-label="Zoom in"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zfit" aria-label="Reset view"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div id="zoomBtns"><button id="focusBtn" aria-pressed="false" aria-label="Focus mode: hide the panels (F)" title="Focus mode (F)"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg></button><button id="soundBtn" aria-pressed="false" aria-label="Engine sound" title="Engine sound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button><button id="zin" aria-label="Zoom in"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Zoom out"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zfit" aria-label="Reset view"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   </div>
 
+  <div id="hots" aria-label="Stations inside the engine"></div>
+  <div id="hotcard" role="dialog" aria-live="polite" hidden></div>
+  <div id="lever" role="slider" tabindex="0" aria-label="Power lever" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+    <div class="lt">Power</div>
+    <div class="track"><div class="fill"></div><div class="det" style="--p:100%"></div><div class="det" style="--p:0%"></div><div class="knob"><span id="levPct">100</span></div></div>
+    <div class="lb">Idle</div>
+  </div>
+  <div id="eicas" aria-live="off"></div>
   <header id="top">
     <div class="brand">
       <a class="back" href="../../knowledge-tree/index.html" aria-label="Back to the course map"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>Course</span></a>

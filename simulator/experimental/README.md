@@ -28,6 +28,13 @@ expert knobs, flight condition), Numbers (thrust, fuel use, efficiency product, 
 and pressures along the engine, an Explore chart sweeping any knob) and Goals (challenges that tick themselves off).
 The home screen is the Mach ladder: drag through Mach 0 to 15 and watch which engine wins.
 
+On the 3D stage every engine can be flown: a **power lever** spools the engine up and down with a realistic lag
+(blades, flow particles, combustor glow and the exhaust plume all follow it), **cockpit-style gauges** show fan speed,
+exhaust gas temperature, thrust and fuel flow live, **hotspots** inside the cutaway show the temperature and pressure
+at each station (tap one for what happens there), an optional synthesised **engine sound** follows the spool, and
+**focus mode** (button or the F key) hides the panels. Part power is approximate: the engine keeps the size it was
+designed at, spool speed falls with the lever, pressure ratios fall with speed squared and mass flow with speed.
+
 ## How the models work
 
 * `src/xthermo.js`: variable-cp gas model for N2, O2, Ar, CO2, H2O and H2 (JANAF-style tables, 200 to 4000 K),
@@ -46,8 +53,8 @@ The home screen is the Mach ladder: drag through Mach 0 to 15 and watch which en
 node simulator/experimental/test/run.js
 ```
 
-47 physics checks (energy conservation, gas properties, nozzle choking, momentum theory, known trends and published
-ranges for every engine). Two more cross-check against the core simulator (`simulator/core/engine-sim.js`) when it is
+49 physics checks (energy conservation, gas properties, nozzle choking, momentum theory, known trends and published
+ranges for every engine, part-power trends). Two more cross-check against the core simulator (`simulator/core/engine-sim.js`) when it is
 present. In the browser, `window.__xlab.selfTest()` runs the same checks plus UI checks (3D builds, no text under
 14 px, panels inside the viewport).
 

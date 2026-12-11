@@ -94,7 +94,17 @@
      Generic configurable turbofan.  Used by the baseline and by many of the
      experimental engines through option blocks.
      ===================================================================== */
+  // Part power (approximate): an engine already sized at full power (f.part = { W, D, thr }) keeps its size; spool
+  // speed falls with the lever, so pressure ratios fall roughly with speed squared and mass flow with speed.
+  function partSpeed(thr) { return 0.55 + 0.45 * clamp(thr, 0, 1); }
   function turbofan(p, f) {
+    if (f && f.part && !p.fixedW) {
+      var q0 = {}, kk; for (kk in p) q0[kk] = p[kk];
+      var sN = partSpeed(f.part.thr), s2N = sN * sN;
+      q0.throttle = clamp(f.part.thr, 0, 1); q0.FPR = 1 + (p.FPR - 1) * s2N; q0.HPC = 1 + (p.HPC - 1) * s2N; if (p.LPC) q0.LPC = 1 + (p.LPC - 1) * s2N;
+      if (p.PR3) q0.PR3 = 1 + (p.PR3 - 1) * s2N;
+      q0.fixedW = f.part.W * sN; q0.partD = f.part.D; p = q0;
+    }
     var fl = flight(f), L = new Ledger(fl), W = 100, a = fl.amb;
     var fuel = p.fuel || 'jetA', etaM = 0.99;
     var thr = p.throttle == null ? 1 : p.throttle;
@@ -198,7 +208,10 @@
     // ---- scale to thrust demand, with installation drag ----
     var r0 = L.finish(1), Fper = r0.F;
     var k = 1, Freq = p.Freq || 25000, D, Dnac = 0, Dwt = 0, mEng = 0;
-    if (p.fixedW) { k = p.fixedW / W; D = fanDiameter(W * k, s2.Tt, s2.Pt, 0.3); }
+    if (p.fixedW) {
+      k = p.fixedW / W; D = p.partD || fanDiameter(W * k, s2.Tt, s2.Pt, 0.3);
+      if (p.partD && p.install !== false) { Dnac = nacelleDrag(D, fl.q); mEng = engineMass(D) * (p.massFactor || 1); Dwt = fl.V0 > 1 ? mEng * G0 / 17 : 0; }
+    }
     for (var q = 0; q < 6 && Fper > 0 && !p.fixedW; q++) {
       k = (Freq + Dnac + Dwt) / Fper;   // engine must also pay for its own nacelle drag and weight
       D = fanDiameter(W * k * (1 - w3) + W * k * w3, s2.Tt, s2.Pt, 0.3);
@@ -248,10 +261,10 @@
   /* 2. open rotor (counter-rotating propfan) */
   E.openRotor = function (p, f) {
     var fl = flight(f), a = fl.amb, L = new Ledger(fl), W = 10, fuel = p.fuel || 'jetA';
-    var thr = p.throttle == null ? 1 : p.throttle, T4 = p.T4 * (0.62 + 0.38 * thr);
+    var part = f && f.part, thr = part ? clamp(part.thr, 0, 1) : p.throttle == null ? 1 : p.throttle, T4 = p.T4 * (0.62 + 0.38 * thr), sN = part ? partSpeed(thr) : 1;
     var s0 = X.airState(W, fl.Tt, fl.Pt); L.S('0', 'Free stream', s0); L.Wair = W; L.ram = W * fl.V0;
     var s2 = X.duct(s0, 1 - X.inletRecovery(fl.M, 0.985)); L.S('2', 'Core intake (S-duct)', s2);
-    var c1 = X.compress(s2, p.OPR, 0.905); L.S('3', 'Compressor exit', c1.out);
+    var c1 = X.compress(s2, 1 + (p.OPR - 1) * sN * sN, 0.905); L.S('3', 'Compressor exit', c1.out);
     var cf = coolingFrac(T4, c1.out.Tt, 0.6), sp = X.split(c1.out, cf);
     var b = X.burn(sp[1], { T4: T4, fuel: fuel, dPqP: 0.04 }); L.burnt(b); L.S('4', 'Combustor exit', b.out);
     var sT = X.mix(b.out, sp[0], 0), e1 = X.expandWork(sT, c1.power / 0.99 / sT.W, 0.90); L.S('45', 'Gas-generator turbine exit', e1.out);
@@ -267,8 +280,8 @@
     L.props.push({ name: 'Propfan', T: ad.T, eta: ad.eta, Vjet: ad.Vjet, dKE: ad.T * fl.V0 + 0.5 * ad.mdot * Math.pow(2 * ad.vi, 2) });
     L.loss('blade drag and swirl', Pprop - ad.T * (fl.V0 + ad.vi));
     // scale: actuator disk is not linear in power, so iterate core flow to meet thrust
-    var r0 = L.finish(1), Freq = p.Freq || 25000, k = Freq / Math.max(1, r0.F), r;
-    for (var it = 0; it < 8; it++) {
+    var r0 = L.finish(1), Freq = p.Freq || 25000, k = part ? part.k * sN : Freq / Math.max(1, r0.F), r;
+    for (var it = 0; it < 8 && !part; it++) {
       var ad2 = X.actuatorDisk(Pprop * k, fl.V0, a.rho, p.D, { hub: 0.3, etaProfile: bladeEta, swirlLoss: contra ? 0.01 : 0.07 });
       var Fk = ad2.T + (nz.Fg - W * fl.V0) * k;
       k *= Freq / Fk; ad = ad2;
@@ -280,13 +293,13 @@
     var mEng = 2400 + 260 * p.D * p.D * 0.5 * (contra ? 1 : 0.6);
     L.extraDrag = fl.V0 > 1 ? (mEng * G0 / 17 + nacelleDrag(1.4, fl.q)) / k : 0;
     // re-solve k including install drag
-    for (var it2 = 0; it2 < 6; it2++) {
+    for (var it2 = 0; it2 < (part ? 1 : 6); it2++) {
       var ad3 = X.actuatorDisk(Pprop * k, fl.V0, a.rho, p.D, { hub: 0.3, etaProfile: bladeEta, swirlLoss: contra ? 0.01 : 0.07 });
-      var Fk2 = ad3.T + (nz.Fg - W * fl.V0) * k - L.extraDrag * k; k *= Freq / Fk2;
+      var Fk2 = ad3.T + (nz.Fg - W * fl.V0) * k - L.extraDrag * k; if (!part) k *= Freq / Fk2;
       L.props = [{ name: 'Propfan', T: ad3.T / k, eta: ad3.eta, Vjet: ad3.Vjet, dKE: (ad3.T * fl.V0 + 0.5 * ad3.mdot * Math.pow(2 * ad3.vi, 2)) / k }]; ad = ad3;
     }
     r = L.finish(k);
-    r.geo = { D: p.D, blades: p.blades, contra: contra, tipSpeed: p.tipSpeed, shaftPower: Pprop * k };
+    r.geo = { D: p.D, blades: p.blades, contra: contra, tipSpeed: p.tipSpeed, shaftPower: Pprop * k, k: k };
     r.extras.unshift({ key: 'shaft', label: 'Shaft power to the blades', value: Pprop * k / 1e6, unit: 'MW', d: 1 });
     r.extras.push({ key: 'propEta', label: 'Propfan efficiency', value: ad.eta * 100, unit: '%', d: 1 });
     r.extras.push({ key: 'Mh', label: 'Blade tip helical Mach', value: Mh, unit: '', note: 'above 1 the tips are supersonic: more noise and drag', d: 2 });
