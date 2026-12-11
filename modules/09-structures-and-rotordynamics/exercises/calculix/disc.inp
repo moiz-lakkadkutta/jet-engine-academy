@@ -1,0 +1,30 @@
+*HEADING
+Flat rotating disc, axisymmetric, IN718 (bore 0.06 m, rim 0.25 m, thickness 0.03 m), SI units
+** Make the mesh first:  python make_mesh.py 8 2   (writes mesh.inp)
+*INCLUDE, INPUT=mesh.inp
+** Material: Inconel 718
+*MATERIAL, NAME=IN718
+*ELASTIC
+200.E9, 0.30
+*DENSITY
+8190.
+*SOLID SECTION, ELSET=DISC, MATERIAL=IN718
+** Hold the mid-plane axially (DOF 2 = y = axial); radial growth stays free
+*BOUNDARY
+ZMID, 2, 2, 0.
+*STEP
+*STATIC
+** Centrifugal load: omega^2 for 15,000 rpm = (1570.8 rad/s)^2; axis through (0,0,0) along y
+*DLOAD
+DISC, CENTRIF, 2467401., 0.,0.,0., 0.,1.,0.
+** Task 3: blade pull as a rim traction (tension = negative pressure) on face 2 of the rim elements
+** RIMEL, P2, -80.E6
+*NODE FILE
+U
+*EL FILE
+S
+*NODE PRINT, NSET=BORE
+U
+*EL PRINT, ELSET=DISC
+S
+*END STEP
