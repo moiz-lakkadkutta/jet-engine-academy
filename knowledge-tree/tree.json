@@ -1,8 +1,17 @@
 {
+ "levels": [
+  "Beginner",
+  "Intermediate",
+  "Advanced",
+  "Graduate",
+  "PhD / research"
+ ],
  "modules": [
   {
    "key": "F",
    "name": "Foundations: maths, physics & computing",
+   "tagline": "The toolkit",
+   "hook": "Like learning your way round a kitchen before you cook: scales, timers, knives.",
    "scope": "The toolkit every later module leans on: algebra and units, calculus, linear algebra, ODEs and PDEs, Newtonian mechanics and vibration, probability, numerical methods, optimisation and scientific Python, plus CAD. Taught \"just enough, just in time\" with jet-engine examples (blade-tip speed, spool inertia, thrust unit conversions), climbing to continuum mechanics and spectral methods needed for PhD-level CFD and structures. Practical: a set of Python notebooks that become the computing backbone for every other module.",
    "concepts": [
     {
@@ -11,6 +20,7 @@
      "level": 1,
      "prerequisites": [],
      "summary": "Manipulating equations, angles and SI or imperial units; dimensional analysis catches most engineering mistakes.",
+     "analogy": "Like a recipe that mixes cups and grams: get the units wrong and the cake, or the engine, fails.",
      "handsOn": "Convert 100,000 lbf of thrust to kN and a fuel flow in lb/h to kg/s, then check each by dimensional analysis."
     },
     {
@@ -21,6 +31,7 @@
       "f1"
      ],
      "summary": "Derivatives and integrals: rates of change, areas and the language of every conservation law.",
+     "analogy": "A car's speedometer is a derivative and its odometer is an integral.",
      "handsOn": null
     },
     {
@@ -31,6 +42,7 @@
       "f2"
      ],
      "summary": "Vectors, matrices, eigenvalues; needed for velocity triangles, stress tensors and vibration modes.",
+     "analogy": "Swimming across a river: your direction and the current's add up like arrows.",
      "handsOn": null
     },
     {
@@ -41,6 +53,7 @@
       "f2"
      ],
      "summary": "First and second order ODEs, damping and response; models spool dynamics, heat-up and control loops.",
+     "analogy": "A cup of tea cooling: how fast it cools depends on how hot it still is.",
      "handsOn": null
     },
     {
@@ -51,6 +64,7 @@
       "f1"
      ],
      "summary": "Forces, moments, momentum and free-body diagrams: where thrust comes from.",
+     "analogy": "Push a shopping trolley and it pushes back on your hands just as hard.",
      "handsOn": null
     },
     {
@@ -62,6 +76,7 @@
       "f4"
      ],
      "summary": "Rigid-body rotation, inertia, natural frequency and resonance of spring-mass systems.",
+     "analogy": "A child on a swing goes highest when you push at just the right rhythm.",
      "handsOn": "Measure the natural frequency of a ruler clamped to a desk with a phone accelerometer app and compare with theory."
     },
     {
@@ -72,6 +87,7 @@
       "f2"
      ],
      "summary": "Distributions, regression and uncertainty; the basis of reliability, lifing and health monitoring.",
+     "analogy": "A weather forecast is never certain, but you can still plan around a 70% chance of rain.",
      "handsOn": null
     },
     {
@@ -83,6 +99,7 @@
       "f4"
      ],
      "summary": "Root finding, interpolation, quadrature, ODE integrators and linear solvers.",
+     "analogy": "Guess and improve, like tuning a guitar string closer and closer to the note.",
      "handsOn": "Write a Newton-Raphson solver and use it to find the Mach number for a given area ratio."
     },
     {
@@ -93,6 +110,7 @@
       "f2"
      ],
      "summary": "NumPy, SciPy and Matplotlib; the tool you will use for every calculation in this tree.",
+     "analogy": "A calculator that remembers every step and can repeat it a million times.",
      "handsOn": "Set up a Jupyter environment and plot the ISA standard atmosphere from 0 to 15 km."
     },
     {
@@ -103,6 +121,7 @@
       "f1"
      ],
      "summary": "Reading drawings, tolerances and 3D modelling in a tool such as FreeCAD or Onshape.",
+     "analogy": "Lego instructions for real parts: everyone builds the same thing from the drawing.",
      "handsOn": "Model a simple compressor blade and disc in FreeCAD or Onshape from published dimensions."
     },
     {
@@ -114,6 +133,7 @@
       "f4"
      ],
      "summary": "Stress and strain tensors and the general balance laws that unify fluids and solids.",
+     "analogy": "Treating sand on a beach as one smooth surface, even though it is made of grains.",
      "handsOn": null
     },
     {
@@ -125,6 +145,7 @@
       "f8"
      ],
      "summary": "Wave, heat and Navier-Stokes type equations, Fourier analysis and their numerical solution.",
+     "analogy": "How a drop of ink spreads through water, in space and time at once.",
      "handsOn": null
     },
     {
@@ -136,6 +157,7 @@
       "f8"
      ],
      "summary": "Gradient-based and evolutionary optimisation, constraints and adjoints.",
+     "analogy": "Finding the lowest point of a foggy valley by always stepping downhill.",
      "handsOn": null
     }
    ]
@@ -143,6 +165,8 @@
   {
    "key": "A",
    "name": "How jet engines work: architectures & history",
+   "tagline": "Meet the engine",
+   "hook": "Suck, squeeze, bang, blow: the whole idea fits on a napkin.",
    "scope": "The orientation module. Thrust from momentum, the five-part gas turbine, station numbering, and every architecture: turbojet, turbofan, turboprop, turboshaft, ramjet and scramjet, APU, multi-spool and geared layouts, afterburning military engines. History from Whittle and von Ohain to the GE9X and geared turbofans, with a comparative tour of today's engine families. Signature 3D model: an explodable turbofan cutaway with animated flow. Practical: identify every module on cutaways and teardown photos.",
    "concepts": [
     {
@@ -153,6 +177,7 @@
       "f5"
      ],
      "summary": "An engine pushes air backwards so the air pushes the engine forwards; thrust equals mass flow times velocity change.",
+     "analogy": "Let go of an untied balloon: air rushes out one way and the balloon flies the other.",
      "handsOn": "Inflate a balloon, let it go along a string, and estimate its thrust from the travel time."
     },
     {
@@ -163,6 +188,7 @@
       "a1"
      ],
      "summary": "Inlet, compressor, combustor, turbine and nozzle, and what each does to the air.",
+     "analogy": "Suck, squeeze, bang, blow: a car engine's four strokes, happening all at once in different places.",
      "handsOn": null
     },
     {
@@ -173,6 +199,7 @@
       "a2"
      ],
      "summary": "The standard numbering of positions through the engine (SAE ARP755), used in every textbook and data sheet.",
+     "analogy": "Like platform numbers at a station, so everyone knows exactly where \"station 4\" is.",
      "handsOn": null
     },
     {
@@ -183,6 +210,7 @@
       "a2"
      ],
      "summary": "The simplest jet engine: all air goes through the core and leaves as a fast, hot jet.",
+     "analogy": "A garden hose with your thumb over the end: a narrow, very fast jet.",
      "handsOn": null
     },
     {
@@ -193,6 +221,7 @@
       "a4"
      ],
      "summary": "Most air bypasses the core and is pushed by a large fan; the key to quiet, efficient airliners.",
+     "analogy": "Rowing with a big oar beats splashing with a spoon: move lots of air gently.",
      "handsOn": null
     },
     {
@@ -203,6 +232,7 @@
       "a4"
      ],
      "summary": "The turbine drives a propeller or a helicopter rotor through a gearbox instead of making jet thrust.",
+     "analogy": "A hairdryer motor driving a propeller, except the motor is a jet engine core.",
      "handsOn": null
     },
     {
@@ -213,6 +243,7 @@
       "a4"
      ],
      "summary": "Engines with no rotating machinery, compressing air by forward speed alone.",
+     "analogy": "A funnel pushed through the air so fast that the air squeezes itself.",
      "handsOn": null
     },
     {
@@ -223,6 +254,7 @@
       "a6"
      ],
      "summary": "Auxiliary power units, marine and power-generation gas turbines derived from aero engines.",
+     "analogy": "The small engine in the tail that keeps the lights and air conditioning on at the gate.",
      "handsOn": null
     },
     {
@@ -233,6 +265,7 @@
       "a2"
      ],
      "summary": "From Frank Whittle and Hans von Ohain in the 1930s through the 747's JT9D to today's giant fans.",
+     "analogy": "Like the jump from steam trains to bullet trains, inside one lifetime.",
      "handsOn": null
     },
     {
@@ -244,6 +277,7 @@
       "a9"
      ],
      "summary": "GE90 and GE9X, Rolls-Royce Trent, CFM LEAP, Pratt & Whitney GTF, and military F119 and F135.",
+     "analogy": "Comparing car models: same physics, different trade-offs in size, power and fuel use.",
      "handsOn": "Build a comparison table of five engines: thrust, bypass ratio, pressure ratio, fan diameter, weight."
     },
     {
@@ -254,6 +288,7 @@
       "a5"
      ],
      "summary": "Two and three shafts at different speeds, and gearboxes that let the fan turn slowly.",
+     "analogy": "Bicycle gears letting your legs and the wheel each turn at a comfortable speed.",
      "handsOn": null
     },
     {
@@ -264,6 +299,7 @@
       "a11"
      ],
      "summary": "Low-bypass fans, reheat, variable cycles and the trade-offs of supersonic flight.",
+     "analogy": "A sprinter versus a marathon runner: fighters trade fuel economy for bursts of power.",
      "handsOn": null
     },
     {
@@ -274,6 +310,7 @@
       "a3"
      ],
      "summary": "Recognising every part on a real engine or museum cutaway.",
+     "analogy": "Taking apart an old clock to see how every gear fits together.",
      "handsOn": "Visit a museum cutaway or use teardown photos to label every station and component, then sketch the gas path."
     }
    ]
@@ -281,6 +318,8 @@
   {
    "key": "T",
    "name": "Thermofluids: thermodynamics, fluids & gas dynamics",
+   "tagline": "How air and heat behave",
+   "hook": "Why a bicycle pump gets hot and a spray can gets cold.",
    "scope": "First and second laws, entropy, ideal-gas properties, control-volume conservation, boundary layers and turbulence, then compressible flow: isentropic relations, choking, normal and oblique shocks, Fanno and Rayleigh flow, and finally CFD from finite volumes to LES and DNS. This is the physics language that cycles, turbomachinery, inlets and combustors are written in. 3D: draggable T-s diagrams, shock trains, a growing boundary layer. Practical: SU2 or OpenFOAM nozzle and airfoil cases.",
    "concepts": [
     {
@@ -291,6 +330,7 @@
       "f2"
      ],
      "summary": "Energy conservation, enthalpy, work and heat in open and closed systems.",
+     "analogy": "A bank account for energy: whatever comes in as heat or work must show up somewhere.",
      "handsOn": null
     },
     {
@@ -301,6 +341,7 @@
       "t1"
      ],
      "summary": "Why real processes lose work, and how entropy measures it.",
+     "analogy": "A room never tidies itself; mess spreads, and entropy keeps the score.",
      "handsOn": null
     },
     {
@@ -311,6 +352,7 @@
       "t1"
      ],
      "summary": "Specific heats, gamma, and how they change with temperature and fuel-air ratio.",
+     "analogy": "Air is a springy crowd of molecules, and how springy it is changes as it heats up.",
      "handsOn": "Code temperature-dependent cp for air from NASA polynomials and compare constant-cp errors at 1,700 K."
     },
     {
@@ -321,6 +363,7 @@
       "f5"
      ],
      "summary": "Pressure, buoyancy and the trade between pressure and velocity in a flow.",
+     "analogy": "Hold your hand out of a car window: faster air means lower pressure, and your hand lifts.",
      "handsOn": null
     },
     {
@@ -333,6 +376,7 @@
       "f3"
      ],
      "summary": "Mass, momentum and energy balances on a box drawn around any component.",
+     "analogy": "Counting people walking in and out of a shop to know how many are inside.",
      "handsOn": null
     },
     {
@@ -344,6 +388,7 @@
       "f4"
      ],
      "summary": "Friction near walls, laminar and turbulent layers, separation and adverse pressure gradients.",
+     "analogy": "Honey on a spoon: the layer touching the metal barely moves.",
      "handsOn": null
     },
     {
@@ -355,6 +400,7 @@
       "f12"
      ],
      "summary": "Turbulent energy cascade and RANS, LES and DNS approaches to predicting it.",
+     "analogy": "Smoke rising from a candle: smooth at first, then breaking into swirls.",
      "handsOn": null
     },
     {
@@ -366,6 +412,7 @@
       "t5"
      ],
      "summary": "Mach number, stagnation properties, area-velocity relation and choking.",
+     "analogy": "Pinch a hose and the water speeds up, until in air you hit the speed of sound and can't go faster.",
      "handsOn": "Tabulate isentropic flow functions in Python and reproduce a textbook gas table."
     },
     {
@@ -376,6 +423,7 @@
       "t8"
      ],
      "summary": "Normal and oblique shocks and Prandtl-Meyer expansions.",
+     "analogy": "A traffic jam that appears suddenly on a motorway: the flow changes in an instant.",
      "handsOn": "Photograph shock diamonds in a video of an afterburner and estimate the jet Mach number from their spacing."
     },
     {
@@ -386,6 +434,7 @@
       "t8"
      ],
      "summary": "Compressible flow with friction and with heat addition: the physics of ducts and combustors.",
+     "analogy": "Water slowing in a long rough pipe, or changing as you heat the pipe.",
      "handsOn": null
     },
     {
@@ -396,6 +445,7 @@
       "t4"
      ],
      "summary": "Lift, drag, incidence and how blades in a row behave like wings.",
+     "analogy": "Tilt your hand out of a car window and you feel it lift: every blade is a little wing.",
      "handsOn": null
     },
     {
@@ -408,6 +458,7 @@
       "f9"
      ],
      "summary": "Finite-volume discretisation, meshing, boundary conditions and verifying results.",
+     "analogy": "Weather forecasting for a tiny world: chop the air into boxes and solve each one.",
      "handsOn": "Run a 2D convergent-divergent nozzle in SU2 or OpenFOAM and compare the shock position with 1D theory."
     },
     {
@@ -418,6 +469,7 @@
       "t2"
      ],
      "summary": "Tracing where useful work is destroyed across an engine, component by component.",
+     "analogy": "Tracking where your salary goes each month, but for useful energy.",
      "handsOn": null
     },
     {
@@ -429,6 +481,7 @@
       "t12"
      ],
      "summary": "Scale-resolving simulation, high-order schemes and exascale computing for turbomachinery.",
+     "analogy": "Filming turbulence frame by frame in ultra-high definition instead of a blurry average.",
      "handsOn": null
     }
    ]
@@ -436,6 +489,8 @@
   {
    "key": "C",
    "name": "Cycle analysis & engine performance",
+   "tagline": "The engine as one system",
+   "hook": "A budget for energy: where every bit of fuel ends up.",
    "scope": "Thermodynamic design of the whole engine: the thrust equation, Brayton cycle, thermal, propulsive and overall efficiency, specific thrust and TSFC, polytropic efficiency, on-design parametric analysis, off-design matching on component maps, ratings and flat rating, transients, deterioration, mission-based sizing and variable-cycle research. 3D: a live engine whose station temperatures and pressures update as you change bypass ratio, pressure ratio and turbine entry temperature. Practical: write a cycle model in Python, then rebuild it in pyCycle or GasTurb.",
    "concepts": [
     {
@@ -447,6 +502,7 @@
       "t5"
      ],
      "summary": "Net thrust from momentum change and nozzle pressure terms, minus ram drag.",
+     "analogy": "The kick of a fire hose: thrust is how much air you throw back, and how fast.",
      "handsOn": "Compute thrust for a turbojet given mass flow, jet velocity and flight speed, with and without a pressure term."
     },
     {
@@ -458,6 +514,7 @@
       "t3"
      ],
      "summary": "Compression, heat addition, expansion and rejection; efficiency set by pressure ratio.",
+     "analogy": "A pressure cooker joined to a pinwheel: squeeze, heat, then let it spin something.",
      "handsOn": null
     },
     {
@@ -469,6 +526,7 @@
       "c2"
      ],
      "summary": "Why a big slow jet beats a small fast one, and how the two efficiencies combine.",
+     "analogy": "A car's fuel economy, split into how well the engine burns fuel and how well the wheels push.",
      "handsOn": null
     },
     {
@@ -479,6 +537,7 @@
       "c3"
      ],
      "summary": "The two figures of merit every engine is judged by.",
+     "analogy": "Miles per gallon and power per kilo: the two numbers every engine brags about.",
      "handsOn": null
     },
     {
@@ -490,6 +549,7 @@
       "t8"
      ],
      "summary": "Real compressors and turbines, pressure losses and why polytropic efficiency is used.",
+     "analogy": "Friction in a bike chain: every real part loses a little energy.",
      "handsOn": null
     },
     {
@@ -501,6 +561,7 @@
       "c5"
      ],
      "summary": "Choosing bypass ratio, pressure ratio and turbine entry temperature for a design point.",
+     "analogy": "Designing a recipe for one exact occasion before you ever cook it.",
      "handsOn": "Write a Python turbofan cycle model and plot TSFC against specific thrust for a sweep of bypass ratios."
     },
     {
@@ -512,6 +573,7 @@
       "m4"
      ],
      "summary": "How components on a shaft find a joint operating point away from the design condition.",
+     "analogy": "A team of rowers who must keep the same pace even when some of them tire.",
      "handsOn": null
     },
     {
@@ -522,6 +584,7 @@
       "c7"
      ],
      "summary": "Take-off, climb and cruise ratings, flat rating and how thrust changes with altitude and speed.",
+     "analogy": "A car feels weaker on a hot mountain road; engines are rated with that in mind.",
      "handsOn": null
     },
     {
@@ -532,6 +595,7 @@
       "c6"
      ],
      "summary": "Sizing an engine for a whole aircraft mission, not one point.",
+     "analogy": "Choosing a car for your actual daily commute, not for its top speed.",
      "handsOn": null
     },
     {
@@ -543,6 +607,7 @@
       "f4"
      ],
      "summary": "Accelerations, decelerations, spool inertia, heat soakage and surge margin use.",
+     "analogy": "Stamp on a car's accelerator and the engine needs a moment to spin up.",
      "handsOn": null
     },
     {
@@ -553,6 +618,7 @@
       "c7"
      ],
      "summary": "How wear shifts component efficiencies, and inferring them from measurements.",
+     "analogy": "A runner slowing with age, and a coach working out which muscle is weak.",
      "handsOn": null
     },
     {
@@ -564,6 +630,7 @@
       "f9"
      ],
      "summary": "Industry and open-source tools for building full engine performance models.",
+     "analogy": "A professional spreadsheet built just for engines.",
      "handsOn": "Rebuild your Python model in NASA pyCycle and match its design point within one percent."
     },
     {
@@ -575,6 +642,7 @@
       "f13"
      ],
      "summary": "Three-stream adaptive engines and optimising cycles with mission and technology uncertainty.",
+     "analogy": "A car that can switch between sport and eco mode mid-journey.",
      "handsOn": null
     }
    ]
@@ -582,6 +650,8 @@
   {
    "key": "I",
    "name": "Inlets, nozzles, installation & acoustics",
+   "tagline": "Doorways, exhaust and noise",
+   "hook": "The engine's mouth, its exhaust pipe and its voice.",
    "scope": "Everything the air meets before the fan and after the turbine, and the noise it makes: subsonic and supersonic inlets, distortion, nacelles and pylons, convergent and convergent-divergent nozzles, mixers, afterburners, vectoring and thrust reversers, propulsion-airframe integration and boundary-layer ingestion. Acoustics from decibels to Lighthill's analogy, fan tones, acoustic liners and noise certification. 3D: supersonic inlet shock system, cascade reverser deployment. Practical: nozzle CFD and a phone-based noise measurement lab.",
    "concepts": [
     {
@@ -593,6 +663,7 @@
       "t8"
      ],
      "summary": "Delivering uniform, low-loss air to the fan at take-off, cruise and crosswind.",
+     "analogy": "A trumpet's mouthpiece: shape the opening so air enters smoothly.",
      "handsOn": null
     },
     {
@@ -604,6 +675,7 @@
       "i1"
      ],
      "summary": "Shock systems, ramps, bleed, buzz and unstart.",
+     "analogy": "A snowplough's angle: slow fast air with gentle shocks instead of one big slam.",
      "handsOn": null
     },
     {
@@ -615,6 +687,7 @@
       "m3"
      ],
      "summary": "Non-uniform flow into the fan and its effect on stall margin and blade vibration.",
+     "analogy": "Wind gusting unevenly onto a pinwheel makes it wobble.",
      "handsOn": null
     },
     {
@@ -625,6 +698,7 @@
       "t8"
      ],
      "summary": "Choking, under- and over-expansion, and nozzle sizing.",
+     "analogy": "A garden hose nozzle: shape the exit and you choose the speed.",
      "handsOn": "Build a printed or cardboard C-D nozzle on a shop-vac or compressed air line and measure pressures."
     },
     {
@@ -636,6 +710,7 @@
       "b3"
      ],
      "summary": "Mixing core and bypass flows, reheat systems and thrust vectoring nozzles.",
+     "analogy": "Throwing extra fuel on a campfire: afterburners burn fuel after the turbine for a big boost.",
      "handsOn": null
     },
     {
@@ -646,6 +721,7 @@
       "i4"
      ],
      "summary": "Cascade, target and pivoting-door reversers and their loads.",
+     "analogy": "Cupping your hand over a hose so the water sprays forwards and pushes you back.",
      "handsOn": null
     },
     {
@@ -657,6 +733,7 @@
       "t11"
      ],
      "summary": "Installed drag, interference and why engine placement matters.",
+     "analogy": "A roof box adds drag to a car; where the engine hangs on the wing matters the same way.",
      "handsOn": null
     },
     {
@@ -667,6 +744,7 @@
       "f2"
      ],
      "summary": "Sound waves, decibels, spectra and tones versus broadband noise.",
+     "analogy": "Ripples spreading on a pond, measured in decibels.",
      "handsOn": "Record take-off noise with a phone at an airport fence and plot its spectrum in Python."
     },
     {
@@ -678,6 +756,7 @@
       "t7"
      ],
      "summary": "Turbulent mixing as a sound source and how bypass ratio reduces it.",
+     "analogy": "Wind howling round a building: the turbulence itself makes the sound.",
      "handsOn": null
     },
     {
@@ -689,6 +768,7 @@
       "m3"
      ],
      "summary": "Rotor-stator tones, buzz-saw noise and honeycomb liners that absorb them.",
+     "analogy": "A siren's steady tone: blades passing vanes chop the air at a fixed pitch.",
      "handsOn": null
     },
     {
@@ -699,6 +779,7 @@
       "i8"
      ],
      "summary": "ICAO Annex 16 Volume I, EPNdB and the three certification points.",
+     "analogy": "A driving test for noise, measured at three set points around the airport.",
      "handsOn": null
     },
     {
@@ -710,6 +791,7 @@
       "c9"
      ],
      "summary": "Swallowing the airframe's slow air for efficiency, and propulsion-airframe integration research.",
+     "analogy": "A cyclist drafting behind a truck, reusing slow air to save effort.",
      "handsOn": null
     }
    ]
@@ -717,6 +799,8 @@
   {
    "key": "M",
    "name": "Turbomachinery aerodynamics",
+   "tagline": "Spinning blades",
+   "hook": "Hundreds of tiny wings working together in a relay.",
    "scope": "The heart of the engine: Euler's equation, velocity triangles, flow and loading coefficients, reaction, axial fans and compressors, centrifugal compressors, axial turbines, loss mechanisms, stall and surge, meanline and throughflow design, 3D blade shaping with sweep and lean, turbomachinery CFD, and research topics such as stall inception, rotor-stator interaction, flutter and forced response. 3D: a rotating stage with live velocity triangles and a compressor map with a surge line. Practical: a meanline design code and blade-row CFD.",
    "concepts": [
     {
@@ -728,6 +812,7 @@
       "f3"
      ],
      "summary": "Work done by a rotor equals the change in swirl times blade speed.",
+     "analogy": "Running in the rain: the rain falls straight down but hits you at an angle.",
      "handsOn": "Draw velocity triangles for a fan blade at hub and tip from published dimensions and rpm."
     },
     {
@@ -738,6 +823,7 @@
       "m1"
      ],
      "summary": "Dimensionless parameters and the Smith chart for choosing stage shapes.",
+     "analogy": "Gear ratios for blades: a few numbers tell you whether a stage is relaxed or strained.",
      "handsOn": null
     },
     {
@@ -749,6 +835,7 @@
       "t6"
      ],
      "summary": "Diffusion, stage pressure ratio, transonic fans and multi-stage matching.",
+     "analogy": "A relay team of tiny wings, each squeezing the air a little more.",
      "handsOn": null
     },
     {
@@ -759,6 +846,7 @@
       "m3"
      ],
      "summary": "Speed lines, working line, rotating stall, surge cycles and margin.",
+     "analogy": "Blow too hard into a thin straw and the flow suddenly chokes and coughs back.",
      "handsOn": "Use a car turbocharger map to plot the working line of a small engine and find the surge margin."
     },
     {
@@ -769,6 +857,7 @@
       "m2"
      ],
      "summary": "Impellers, diffusers and their use in small engines and helicopter turboshafts.",
+     "analogy": "A salad spinner flinging air outwards.",
      "handsOn": null
     },
     {
@@ -779,6 +868,7 @@
       "m2"
      ],
      "summary": "Nozzle guide vanes, rotors, high work stages and choking.",
+     "analogy": "A windmill in a hurricane of hot gas, taking energy out to turn the shaft.",
      "handsOn": null
     },
     {
@@ -791,6 +881,7 @@
       "t9"
      ],
      "summary": "Profile, secondary, tip-leakage and shock losses and how to predict them.",
+     "analogy": "Leaks in a bucket: every gap and rough patch loses a bit of energy.",
      "handsOn": null
     },
     {
@@ -802,6 +893,7 @@
       "f10"
      ],
      "summary": "From 2D profiles to stacked 3D blades with sweep, lean and end-wall contouring.",
+     "analogy": "Sculpting a blade like a wing that twists and leans to fit the flow.",
      "handsOn": null
     },
     {
@@ -813,6 +905,7 @@
       "c6"
      ],
      "summary": "First-pass design of a multi-stage machine along its mean radius, then across the span.",
+     "analogy": "Planning a road trip along the main road before checking every side street.",
      "handsOn": "Write a meanline code for a 3-stage compressor and check it against a published design."
     },
     {
@@ -824,6 +917,7 @@
       "t12"
      ],
      "summary": "Multi-row steady and unsteady RANS with mixing planes.",
+     "analogy": "A virtual wind tunnel for spinning blades.",
      "handsOn": "Run a single blade-row case (e.g. NASA Rotor 37) and compare the speed line with test data."
     },
     {
@@ -835,6 +929,7 @@
       "t7"
      ],
      "summary": "Spikes and modal waves, casing treatment and active control.",
+     "analogy": "Spotting the first wobble of a spinning top before it falls.",
      "handsOn": null
     },
     {
@@ -846,6 +941,7 @@
       "s5"
      ],
      "summary": "Coupled fluid-structure vibration of blades.",
+     "analogy": "A flag flapping in the wind: air and structure feeding each other.",
      "handsOn": null
     },
     {
@@ -856,6 +952,7 @@
       "m10"
      ],
      "summary": "Wakes, potential fields, clocking and harmonic-balance methods.",
+     "analogy": "Rowers feeling the wake of the boat in front.",
      "handsOn": null
     }
    ]
@@ -863,6 +960,8 @@
   {
    "key": "B",
    "name": "Combustion, fuels & emissions",
+   "tagline": "Fire in a hurricane",
+   "hook": "Keeping a candle lit in a 300 km/h wind.",
    "scope": "Stoichiometry, heating value, flame temperature and equilibrium, chemical kinetics, premixed and diffusion flames, sprays, ignition and blowout, combustor architecture and liner layout, NOx, CO and soot formation, low-emission rich-quench-lean and lean-burn concepts, thermoacoustics and turbulent combustion modelling, plus fuels: Jet A specifications, SAF pathways and contrails. 3D: an annular combustor cutaway with swirling spray and flame zones. Practical: Cantera flame temperature and NOx calculations.",
    "concepts": [
     {
@@ -873,6 +972,7 @@
       "f1"
      ],
      "summary": "Fuel plus oxygen gives heat, CO2 and water; stoichiometry and heating value.",
+     "analogy": "A cake recipe: get the ratio of fuel to oxygen wrong and it goes badly.",
      "handsOn": "Compute the stoichiometric fuel-air ratio of kerosene and how much air a 777 burns per second at cruise."
     },
     {
@@ -884,6 +984,7 @@
       "t1"
      ],
      "summary": "Adiabatic flame temperature, dissociation and chemical equilibrium.",
+     "analogy": "The hottest a campfire could ever get, if no heat escaped.",
      "handsOn": null
     },
     {
@@ -894,6 +995,7 @@
       "a2"
      ],
      "summary": "Annular and can combustors, swirlers, primary, intermediate and dilution zones.",
+     "analogy": "A fireplace with a chimney: a fire zone first, then extra air to cool the gases.",
      "handsOn": null
     },
     {
@@ -905,6 +1007,7 @@
       "f4"
      ],
      "summary": "Reaction rates, mechanisms and ignition delay.",
+     "analogy": "Some reactions are slow rust, others a lightning flash; kinetics is the timing.",
      "handsOn": "Use Cantera to compute ignition delay of a kerosene surrogate against temperature."
     },
     {
@@ -916,6 +1019,7 @@
       "t6"
      ],
      "summary": "Flame speed, stretch, stabilisation and flammability limits.",
+     "analogy": "A gas-stove flame versus a candle flame: premixed versus diffusion.",
      "handsOn": null
     },
     {
@@ -926,6 +1030,7 @@
       "t6"
      ],
      "summary": "Pressure-swirl and airblast atomisers, droplet size and evaporation.",
+     "analogy": "Perfume spray versus pouring from the bottle: tiny drops burn fast.",
      "handsOn": null
     },
     {
@@ -937,6 +1042,7 @@
       "b6"
      ],
      "summary": "Starting at altitude and keeping the flame alight.",
+     "analogy": "Lighting a match in a strong wind, and keeping it lit.",
      "handsOn": null
     },
     {
@@ -947,6 +1053,7 @@
       "b4"
      ],
      "summary": "How each pollutant forms and the trade-offs between them.",
+     "analogy": "A car's exhaust test: everything that comes out besides CO2 and water.",
      "handsOn": "Use Cantera to map thermal NOx against equivalence ratio and residence time."
     },
     {
@@ -958,6 +1065,7 @@
       "b5"
      ],
      "summary": "Rich-quench-lean, lean-burn (e.g. TAPS) and lean premixed prevaporised concepts.",
+     "analogy": "Burning lean, like a gas stove's clean blue flame, to make less NOx.",
      "handsOn": null
     },
     {
@@ -969,6 +1077,7 @@
       "i8"
      ],
      "summary": "Flame-acoustic coupling that can shake a combustor apart, and how to damp it.",
+     "analogy": "Microphone feedback squeal, but with fire.",
      "handsOn": null
     },
     {
@@ -980,6 +1089,7 @@
       "t7"
      ],
      "summary": "Flamelet, PDF and LES approaches to reacting flow.",
+     "analogy": "Forecasting where every flicker of a bonfire will go.",
      "handsOn": null
     },
     {
@@ -990,6 +1100,7 @@
       "b1"
      ],
      "summary": "Jet A, Jet A-1 and JP-8: properties, freezing point and thermal stability.",
+     "analogy": "Diesel versus petrol at the pump: jet fuel has its own strict recipe.",
      "handsOn": null
     },
     {
@@ -1000,6 +1111,7 @@
       "b12"
      ],
      "summary": "HEFA, Fischer-Tropsch, alcohol-to-jet and e-fuels, blending limits and lifecycle CO2.",
+     "analogy": "Used cooking oil and farm waste turned into jet fuel.",
      "handsOn": null
     },
     {
@@ -1010,6 +1122,7 @@
       "b8"
      ],
      "summary": "Soot, water vapour and contrail cirrus and their climate impact.",
+     "analogy": "The white trails behind planes, which can warm the planet more than you'd think.",
      "handsOn": null
     }
    ]
@@ -1017,6 +1130,8 @@
   {
    "key": "H",
    "name": "Heat transfer, cooling & secondary air",
+   "tagline": "Staying cool",
+   "hook": "Blowing on hot soup, done with extreme engineering.",
    "scope": "How turbine blades survive gas hotter than their own melting point: conduction, convection and radiation, correlations, internal cooling with ribs, pins and impingement, film cooling, thermal barrier coatings, combustor liner cooling, the secondary air system with cavities and rim seals, rotating-disc heat transfer, oil and fuel thermal management, conjugate simulation and experimental methods. 3D: a transparent cooled turbine blade showing internal passages and film rows. Practical: a 1D blade-cooling model and a conjugate heat transfer case.",
    "concepts": [
     {
@@ -1028,6 +1143,7 @@
       "f4"
      ],
      "summary": "The three modes of heat transfer and simple resistance networks.",
+     "analogy": "A spoon in hot soup (conduction), wind on your face (convection), sun on your skin (radiation).",
      "handsOn": null
     },
     {
@@ -1039,6 +1155,7 @@
       "t6"
      ],
      "summary": "Nusselt, Reynolds and Prandtl numbers, and estimating heat transfer coefficients.",
+     "analogy": "Why a breeze cools you faster than still air, put into numbers.",
      "handsOn": null
     },
     {
@@ -1050,6 +1167,7 @@
       "m6"
      ],
      "summary": "Serpentine passages, rib turbulators, pin fins and impingement.",
+     "analogy": "Cool air running through channels inside the blade, like veins carrying blood.",
      "handsOn": null
     },
     {
@@ -1060,6 +1178,7 @@
       "h2"
      ],
      "summary": "Blowing a protective layer of cool air over the surface, and its effectiveness.",
+     "analogy": "Blowing on hot soup: a thin layer of cool air shields the surface.",
      "handsOn": null
     },
     {
@@ -1071,6 +1190,7 @@
       "x5"
      ],
      "summary": "Ceramic layers that drop metal temperature by 100 K or more.",
+     "analogy": "An oven glove for turbine blades.",
      "handsOn": null
     },
     {
@@ -1082,6 +1202,7 @@
       "s7"
      ],
      "summary": "Internal flows that cool discs, seal cavities and balance bearing loads.",
+     "analogy": "A building's hidden ventilation system, inside the engine.",
      "handsOn": null
     },
     {
@@ -1093,6 +1214,7 @@
       "b3"
      ],
      "summary": "Effusion, film and tile cooling of the combustor walls.",
+     "analogy": "A double-walled pan that keeps its outer wall cool.",
      "handsOn": null
     },
     {
@@ -1104,6 +1226,7 @@
       "t12"
      ],
      "summary": "Solving fluid and solid temperature together for accurate blade life.",
+     "analogy": "Working out how hot the soup and the bowl get, together.",
      "handsOn": null
     },
     {
@@ -1114,6 +1237,7 @@
       "h2"
      ],
      "summary": "Oil and fuel heat exchangers and the growing heat loads of electrified aircraft.",
+     "analogy": "A car radiator: oil and fuel swap heat to stay in the right range.",
      "handsOn": null
     },
     {
@@ -1124,6 +1248,7 @@
       "h6"
      ],
      "summary": "Buoyancy-driven flow and heat transfer in rotating disc cavities.",
+     "analogy": "Air swirling inside a spinning salad bowl that is warm at the rim.",
      "handsOn": null
     },
     {
@@ -1134,6 +1259,7 @@
       "h2"
      ],
      "summary": "Liquid crystals, infrared thermography and transient techniques.",
+     "analogy": "A thermal camera turning heat into a colour picture.",
      "handsOn": "Measure a heat transfer coefficient on a heated plate in a fan jet with a thermal camera or thermocouples."
     },
     {
@@ -1145,6 +1271,7 @@
       "h4"
      ],
      "summary": "1D network models linking coolant flow to metal temperature and life.",
+     "analogy": "Working out how much cooling a pot needs so it never boils over.",
      "handsOn": "Build a 1D cooled-blade model in Python and find the coolant flow that keeps metal below 1,300 K."
     }
    ]
@@ -1152,6 +1279,8 @@
   {
    "key": "X",
    "name": "Materials & manufacturing",
+   "tagline": "What it's made of",
+   "hook": "Metals that stay strong while glowing red hot.",
    "scope": "From crystal structure to engine metal: mechanical properties, titanium alloys, nickel superalloys and gamma-prime strengthening, single-crystal casting, powder-metallurgy discs, ceramic matrix composites, composite fan blades, coatings, oxidation and corrosion, and manufacturing (forging, investment casting, machining, blisks, additive). Non-destructive testing and alloy design by ICME at the frontier. 3D: zoom from blade to grain to gamma-prime cuboids, and the investment-casting sequence. Practical: tensile data analysis and a materials selection study.",
    "concepts": [
     {
@@ -1162,6 +1291,7 @@
       "f1"
      ],
      "summary": "Atoms, crystals, grains and phases: why metals behave as they do.",
+     "analogy": "Metals are oranges stacked in a crate; how they stack decides how strong they are.",
      "handsOn": null
     },
     {
@@ -1173,6 +1303,7 @@
       "f5"
      ],
      "summary": "Stress-strain curves, strength, ductility, toughness and hardness.",
+     "analogy": "A rubber band versus chewing gum: strength, stiffness and toughness are different things.",
      "handsOn": "Analyse a published tensile test data set to extract modulus, yield and ultimate strength."
     },
     {
@@ -1183,6 +1314,7 @@
       "x2"
      ],
      "summary": "Gamma-prime precipitation strengthening and why these alloys survive in turbines.",
+     "analogy": "Reinforced concrete at the atomic scale: tiny cubes block slipping and cracks.",
      "handsOn": null
     },
     {
@@ -1193,6 +1325,7 @@
       "x3"
      ],
      "summary": "Removing grain boundaries to beat creep in turbine blades.",
+     "analogy": "One giant crystal, like a single block of ice with no cracks between grains.",
      "handsOn": null
     },
     {
@@ -1203,6 +1336,7 @@
       "x3"
      ],
      "summary": "Bond coats, aluminides, thermal and environmental barrier coatings.",
+     "analogy": "Sunscreen and paint for metal.",
      "handsOn": null
     },
     {
@@ -1213,6 +1347,7 @@
       "x2"
      ],
      "summary": "Light, strong alloys for fans and compressors, and titanium fire risk.",
+     "analogy": "As strong as steel at about half the weight, like a bike frame upgrade.",
      "handsOn": null
     },
     {
@@ -1223,6 +1358,7 @@
       "x2"
      ],
      "summary": "SiC/SiC parts that run hotter than metal with less cooling.",
+     "analogy": "Pottery that doesn't shatter: ceramic fibres woven inside ceramic.",
      "handsOn": null
     },
     {
@@ -1233,6 +1369,7 @@
       "x2"
      ],
      "summary": "Carbon-fibre fan blades and Kevlar-wrapped containment cases.",
+     "analogy": "A carbon-fibre bicycle or tennis racket, shaped into a fan blade.",
      "handsOn": null
     },
     {
@@ -1243,6 +1380,7 @@
       "x3"
      ],
      "summary": "Fine-grain nickel discs for the highest-stressed rotating parts.",
+     "analogy": "Pressing metal powder like a cake mix so every bit is identical.",
      "handsOn": null
     },
     {
@@ -1254,6 +1392,7 @@
       "f10"
      ],
      "summary": "Investment casting, closed-die forging, blisks and precision machining.",
+     "analogy": "A blacksmith's hammer, a chocolate mould and a precision lathe.",
      "handsOn": null
     },
     {
@@ -1264,6 +1403,7 @@
       "x10"
      ],
      "summary": "3D-printed fuel nozzles, brackets and repair of blades.",
+     "analogy": "A 3D printer that prints metal.",
      "handsOn": null
     },
     {
@@ -1274,6 +1414,7 @@
       "x2"
      ],
      "summary": "Ultrasonic, eddy current, X-ray and fluorescent penetrant inspection.",
+     "analogy": "An X-ray at the doctor's, for metal parts.",
      "handsOn": "Try a dye-penetrant kit on a cracked metal part and document the indication."
     },
     {
@@ -1284,6 +1425,7 @@
       "x3"
      ],
      "summary": "Hot corrosion, oxidation and rafting of superalloys in service.",
+     "analogy": "Rust, but at 1,000 °C and much sneakier.",
      "handsOn": null
     },
     {
@@ -1295,6 +1437,7 @@
       "x9"
      ],
      "summary": "Designing new alloys computationally with CALPHAD and multiscale models.",
+     "analogy": "Inventing a new recipe on a computer before baking it.",
      "handsOn": null
     }
    ]
@@ -1302,6 +1445,8 @@
   {
    "key": "S",
    "name": "Mechanical design, structures & rotordynamics",
+   "tagline": "Holding it together",
+   "hook": "A washing machine on spin, at 10,000 rpm, for 30 years.",
    "scope": "Keeping a 10,000 rpm machine in one piece for tens of thousands of hours: centrifugal stress in blades and discs, finite elements, low- and high-cycle fatigue, creep and lifing, fracture mechanics and damage tolerance, blade vibration and Campbell diagrams, rotordynamics, bearings, seals and squeeze-film dampers, lubrication, gearboxes, containment and bird strike, plus probabilistic lifing and mistuning research. 3D: whirling rotor mode shapes and a blade-off event. Practical: CalculiX disc stress and a critical-speed code.",
    "concepts": [
     {
@@ -1313,6 +1458,7 @@
       "x2"
      ],
      "summary": "Rotating parts pull themselves apart; hoop and radial stresses in discs.",
+     "analogy": "Swing a bucket of water round your head and feel it pull outwards.",
      "handsOn": "Compute the root stress of a fan blade at red-line speed with a simple tapered-beam model."
     },
     {
@@ -1324,6 +1470,7 @@
       "f8"
      ],
      "summary": "Meshing, element types, boundary conditions and verifying results.",
+     "analogy": "Cutting a part into thousands of tiny Lego bricks and solving each one.",
      "handsOn": "Model a turbine disc in CalculiX and compare burst margin with hand calculation."
     },
     {
@@ -1334,6 +1481,7 @@
       "x2"
      ],
      "summary": "Low-cycle fatigue from flights and high-cycle fatigue from vibration; Goodman diagrams.",
+     "analogy": "Bend a paperclip back and forth and it eventually snaps.",
      "handsOn": null
     },
     {
@@ -1345,6 +1493,7 @@
       "x3"
      ],
      "summary": "Larson-Miller curves and calculating safe life of hot parts.",
+     "analogy": "A bookshelf slowly sagging over the years under heavy books.",
      "handsOn": null
     },
     {
@@ -1356,6 +1505,7 @@
       "s1"
      ],
      "summary": "Natural frequencies, engine-order excitation and resonance crossings.",
+     "analogy": "A wine glass shattering when a singer hits its exact note.",
      "handsOn": "Tap-test a metal ruler or blade, find its modes from a microphone recording, and draw a Campbell diagram."
     },
     {
@@ -1367,6 +1517,7 @@
       "s2"
      ],
      "summary": "Critical speeds, unbalance response, whirl and stability of shafts.",
+     "analogy": "A washing machine walking across the floor on its spin cycle.",
      "handsOn": "Write a Jeffcott rotor model and then a transfer-matrix code to find the first two critical speeds."
     },
     {
@@ -1377,6 +1528,7 @@
       "f6"
      ],
      "summary": "Ball and roller bearings, labyrinth and brush seals, squeeze-film dampers.",
+     "analogy": "Skateboard wheel bearings, for a shaft spinning at 10,000 rpm.",
      "handsOn": null
     },
     {
@@ -1387,6 +1539,7 @@
       "s7"
      ],
      "summary": "Oil pumps, scavenge, filters, chip detectors and oil cooling.",
+     "analogy": "Engine oil in a car: it cools, cleans and lubricates.",
      "handsOn": null
     },
     {
@@ -1397,6 +1550,7 @@
       "s7"
      ],
      "summary": "Accessory gearboxes and the fan reduction gear of geared turbofans.",
+     "analogy": "Bicycle gears built to carry tens of thousands of horsepower.",
      "handsOn": null
     },
     {
@@ -1408,6 +1562,7 @@
       "x8"
      ],
      "summary": "Keeping a released blade inside the case and surviving ingested birds.",
+     "analogy": "A safety cage that catches a flying blade.",
      "handsOn": null
     },
     {
@@ -1418,6 +1573,7 @@
       "s3"
      ],
      "summary": "Crack growth, Paris law and inspection intervals.",
+     "analogy": "A chip in a windscreen: know how fast it grows and inspect before it spreads.",
      "handsOn": null
     },
     {
@@ -1429,6 +1585,7 @@
       "f7"
      ],
      "summary": "Treating material and load scatter statistically to set part lives.",
+     "analogy": "Planning for the weakest part in the batch, not the average one.",
      "handsOn": null
     },
     {
@@ -1440,6 +1597,7 @@
       "s6"
      ],
      "summary": "Blade-to-blade variation, friction dampers and localisation of vibration.",
+     "analogy": "A choir slightly out of tune, where small differences make some voices much louder.",
      "handsOn": null
     }
    ]
@@ -1447,6 +1605,8 @@
   {
    "key": "K",
    "name": "Controls, sensors & engine systems",
+   "tagline": "The brain and nerves",
+   "hook": "Cruise control and a dashboard full of senses.",
    "scope": "The engine's nervous system: feedback control, control laws and limiters, FADEC architecture and redundancy, fuel pumps and metering, variable-geometry actuators, starting and ignition, accessories, bleed and electrical power extraction, anti-ice, and sensors for temperature, pressure, speed, vibration and oil debris. Up to certified software (DO-178C) and model-based robust control. 3D: a fuel system with live flows and an animated FADEC loop. Practical: simulate a spool-speed controller and build an Arduino thermocouple rig.",
    "concepts": [
     {
@@ -1457,6 +1617,7 @@
       "f4"
      ],
      "summary": "Feedback, Laplace transforms, stability and PID controllers.",
+     "analogy": "Adjusting a shower by hand until it is just the right temperature.",
      "handsOn": "Simulate a first-order spool model with a PID speed controller in Python and tune it."
     },
     {
@@ -1468,6 +1629,7 @@
       "c4"
      ],
      "summary": "Thrust setting by fan speed or EPR, acceleration schedules and protective limits.",
+     "analogy": "Cruise control rules: accelerate smoothly and never exceed the limits.",
      "handsOn": null
     },
     {
@@ -1478,6 +1640,7 @@
       "k2"
      ],
      "summary": "Dual-channel electronic control, redundancy and fault accommodation.",
+     "analogy": "Two pilots instead of one: if one computer fails, the other takes over.",
      "handsOn": null
     },
     {
@@ -1488,6 +1651,7 @@
       "a2"
      ],
      "summary": "Pumps, metering valves, manifolds and fuel nozzles.",
+     "analogy": "A heart pumping exactly the right amount of blood.",
      "handsOn": null
     },
     {
@@ -1499,6 +1663,7 @@
       "m4"
      ],
      "summary": "Variable stator vanes, bleed valves and their scheduling.",
+     "analogy": "Venetian blinds that open and close to manage the airflow.",
      "handsOn": null
     },
     {
@@ -1509,6 +1674,7 @@
       "f1"
      ],
      "summary": "Thermocouples, EGT, pressure transducers and speed pickups.",
+     "analogy": "A meat thermometer and a tyre pressure gauge.",
      "handsOn": null
     },
     {
@@ -1520,6 +1686,7 @@
       "s6"
      ],
      "summary": "Accelerometers, tracking filters and magnetic chip detectors.",
+     "analogy": "A doctor's stethoscope listening to the engine.",
      "handsOn": null
     },
     {
@@ -1530,6 +1697,7 @@
       "k4"
      ],
      "summary": "Air and electric starters, igniters and the start sequence.",
+     "analogy": "Starting a lawnmower: spin it up first, then light it.",
      "handsOn": null
     },
     {
@@ -1540,6 +1708,7 @@
       "k8"
      ],
      "summary": "Customer bleed, generators and their effect on engine performance.",
+     "analogy": "Borrowing a little engine power to run the plane's electrics and cabin air.",
      "handsOn": null
     },
     {
@@ -1551,6 +1720,7 @@
       "f3"
      ],
      "summary": "On-board engine models, state estimation and robust multivariable control.",
+     "analogy": "A smart thermostat that predicts how the house will warm up.",
      "handsOn": null
     },
     {
@@ -1561,6 +1731,7 @@
       "k3"
      ],
      "summary": "DO-178C and DO-254 assurance for flight-critical code.",
+     "analogy": "The strictest homework checking in the world, for software.",
      "handsOn": null
     },
     {
@@ -1571,6 +1742,7 @@
       "k9"
      ],
      "summary": "Inlet anti-icing and supplying cabin air.",
+     "analogy": "A car's heated windscreen, for the engine's inlet.",
      "handsOn": null
     },
     {
@@ -1582,6 +1754,7 @@
       "f9"
      ],
      "summary": "Building and calibrating a small sensor rig.",
+     "analogy": "Building your own little weather station.",
      "handsOn": "Wire a K-type thermocouple and pressure sensor to an Arduino and log a heat-gun test in Python."
     }
    ]
@@ -1589,6 +1762,8 @@
   {
    "key": "O",
    "name": "Testing, certification, operations & MRO",
+   "tagline": "Testing and staying healthy",
+   "hook": "An MOT, a crash test and a doctor's check-up, for engines.",
    "scope": "An engine's life after design: test cells and correlation, the certification basis (EASA CS-E, FAA Part 33), blade-off, bird, ice and endurance tests, reliability and safety analysis, operations and EGT margin, maintenance philosophy and life-limited parts, borescope inspection, shop visits, engine economics, health monitoring, gas path diagnostics, prognostics with machine learning and digital twins. 3D: a test cell walk-through and a borescope view. Practical: NASA C-MAPSS trend analysis, and the capstone of instrumenting a model turbojet.",
    "concepts": [
     {
@@ -1600,6 +1775,7 @@
       "k6"
      ],
      "summary": "Indoor and outdoor test beds, measurement uncertainty and cell correlation.",
+     "analogy": "A treadmill fitness test for engines.",
      "handsOn": null
     },
     {
@@ -1610,6 +1786,7 @@
       "a2"
      ],
      "summary": "EASA CS-E, FAA 14 CFR Part 33 and ICAO environmental annexes.",
+     "analogy": "A driving licence for engines.",
      "handsOn": null
     },
     {
@@ -1621,6 +1798,7 @@
       "s10"
      ],
      "summary": "Blade-off, bird ingestion, ice, water, hail and 150-hour endurance tests.",
+     "analogy": "Car crash tests, but firing birds, ice and hail at the engine.",
      "handsOn": null
     },
     {
@@ -1632,6 +1810,7 @@
       "o2"
      ],
      "summary": "FMEA, fault trees, ARP4761 and ETOPS in-flight shutdown rates.",
+     "analogy": "Checking every way a bridge could fail before opening it.",
      "handsOn": null
     },
     {
@@ -1642,6 +1821,7 @@
       "a2"
      ],
      "summary": "On-condition maintenance, life-limited parts and modular design.",
+     "analogy": "Servicing a car by its condition, not just the calendar.",
      "handsOn": null
     },
     {
@@ -1652,6 +1832,7 @@
       "o5"
      ],
      "summary": "Looking inside an assembled engine to find damage.",
+     "analogy": "An endoscope camera, peeking inside without taking anything apart.",
      "handsOn": "Use a cheap USB borescope inside a car engine or lawnmower and grade what you see."
     },
     {
@@ -1662,6 +1843,7 @@
       "o5"
      ],
      "summary": "Disassembly, repair, part replacement and performance restoration.",
+     "analogy": "A full car restoration in a workshop.",
      "handsOn": null
     },
     {
@@ -1673,6 +1855,7 @@
       "o5"
      ],
      "summary": "Trend monitoring of EGT, fuel flow and vibration from flight data.",
+     "analogy": "A smartwatch noticing your resting heart rate creeping up.",
      "handsOn": "Plot EGT margin trends from the NASA C-MAPSS turbofan degradation data set."
     },
     {
@@ -1684,6 +1867,7 @@
       "c11"
      ],
      "summary": "Isolating which component has degraded from measured deltas.",
+     "analogy": "A doctor using test results to work out which organ is the problem.",
      "handsOn": null
     },
     {
@@ -1695,6 +1879,7 @@
       "f7"
      ],
      "summary": "Remaining useful life prediction with physics and data models.",
+     "analogy": "Predicting when your tyres will wear out from how you drive.",
      "handsOn": "Train a remaining-useful-life model on C-MAPSS and compare with a physics-informed baseline."
     },
     {
@@ -1706,6 +1891,7 @@
       "c10"
      ],
      "summary": "Per-engine models that update with fleet data to plan maintenance.",
+     "analogy": "A virtual copy of your engine that ages alongside the real one.",
      "handsOn": null
     },
     {
@@ -1716,6 +1902,7 @@
       "o5"
      ],
      "summary": "Cost of ownership, shop-visit costs and power-by-the-hour contracts.",
+     "analogy": "Leasing versus buying a car, but for engines.",
      "handsOn": null
     },
     {
@@ -1726,6 +1913,7 @@
       "c4"
      ],
      "summary": "Derate, flight envelope, hot-and-high operation and EGT margin erosion.",
+     "analogy": "Not flooring the accelerator every time, so the car lasts longer.",
      "handsOn": null
     },
     {
@@ -1738,6 +1926,7 @@
       "c6"
      ],
      "summary": "Instrument and run a hobby-class micro turbojet under supervision, then match a cycle model to it.",
+     "analogy": "Building and test-firing a model engine, like a rocketry club.",
      "handsOn": "With a club or university lab and proper safety, log thrust, EGT, rpm and fuel flow from a micro turbojet and calibrate your cycle model."
     }
    ]
@@ -1745,6 +1934,8 @@
   {
    "key": "N",
    "name": "Future propulsion",
+   "tagline": "What comes next",
+   "hook": "Electric, hydrogen and open fans: the next 30 years.",
    "scope": "Where the field is heading: climate targets, ultra-high-bypass geared fans, open fan, hybrid-electric power trains and electric machines, hydrogen combustion and cryogenic tanks, fuel cells, intercooled and recuperated cycles, distributed propulsion, pressure-gain and rotating-detonation combustion, hypersonic combined cycles, and design optimisation under uncertainty. 3D: open fan against turbofan, a rotating detonation wave. Practical: a trade study of a hybrid-electric regional aircraft.",
    "concepts": [
     {
@@ -1755,6 +1946,7 @@
       "b1"
      ],
      "summary": "Net-zero goals, CORSIA, ICAO CO2 standard and technology roadmaps.",
+     "analogy": "A diet plan for aviation's carbon footprint.",
      "handsOn": null
     },
     {
@@ -1766,6 +1958,7 @@
       "c6"
      ],
      "summary": "Bigger, slower fans and the gearbox, nacelle and weight challenges.",
+     "analogy": "An even bigger, slower oar for rowing.",
      "handsOn": null
     },
     {
@@ -1777,6 +1970,7 @@
       "i10"
      ],
      "summary": "Unducted fans for a step change in propulsive efficiency, and their noise.",
+     "analogy": "Taking the casing off a fan so it can be bigger still.",
      "handsOn": null
     },
     {
@@ -1788,6 +1982,7 @@
       "c9"
      ],
      "summary": "Series, parallel and turboelectric architectures.",
+     "analogy": "A hybrid car, but flying.",
      "handsOn": "Size a parallel-hybrid power train for a 50-seat regional aircraft and compare fuel burn."
     },
     {
@@ -1798,6 +1993,7 @@
       "f4"
      ],
      "summary": "Motors, generators, inverters and batteries for aircraft.",
+     "analogy": "The motor and battery in an electric car.",
      "handsOn": null
     },
     {
@@ -1808,6 +2004,7 @@
       "b9"
      ],
      "summary": "Fast-burning hydrogen, flashback and micromix combustors.",
+     "analogy": "Burning hydrogen: a fast, hot flame that likes to flash backwards.",
      "handsOn": null
     },
     {
@@ -1818,6 +2015,7 @@
       "h2"
      ],
      "summary": "Liquid hydrogen tanks, boil-off and fuel heating.",
+     "analogy": "A super-cold flask holding liquid hydrogen at -253 °C.",
      "handsOn": null
     },
     {
@@ -1829,6 +2027,7 @@
       "n5"
      ],
      "summary": "PEM and solid oxide fuel cells as aircraft power sources.",
+     "analogy": "A battery you refuel instead of recharge.",
      "handsOn": null
     },
     {
@@ -1840,6 +2039,7 @@
       "t9"
      ],
      "summary": "Rotating detonation engines and constant-volume combustion.",
+     "analogy": "A chain of tiny explosions chasing each other round a ring.",
      "handsOn": null
     },
     {
@@ -1851,6 +2051,7 @@
       "i2"
      ],
      "summary": "Scramjets, turbine-based combined cycle and precooled engines.",
+     "analogy": "Flying so fast that the air does all the squeezing for you.",
      "handsOn": null
     },
     {
@@ -1862,6 +2063,7 @@
       "h2"
      ],
      "summary": "Heat exchangers inside the engine to raise efficiency.",
+     "analogy": "Cooling the air between squeezes so the next squeeze takes less effort.",
      "handsOn": null
     },
     {
@@ -1873,6 +2075,7 @@
       "n4"
      ],
      "summary": "Many small propulsors spread across the airframe.",
+     "analogy": "Many small fans along the wing instead of two big ones.",
      "handsOn": null
     },
     {
@@ -1885,6 +2088,7 @@
       "f7"
      ],
      "summary": "Optimising engine and aircraft together under uncertainty.",
+     "analogy": "Designing the whole car at once instead of each part on its own.",
      "handsOn": "Couple your cycle model to an optimiser (e.g. OpenMDAO) and find the minimum-fuel bypass ratio for a mission."
     }
    ]

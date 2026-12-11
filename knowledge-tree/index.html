@@ -4,499 +4,616 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jet engine knowledge tree</title>
-<meta name="claude:search" content="An interactive brain map of every concept needed to understand jet engines, from first-principles maths to PhD research topics, drawn like the front face of a turbofan. Concepts sit on rings from beginner at the hub to research level at the rim, grouped into thirteen study modules, with lines showing prerequisites. Click any concept to see what to learn first, what it unlocks, a hands-on exercise and a full study path. Also a curriculum outline and concept map.">
+<meta name="claude:search" content="A friendly, guided map of everything needed to understand jet engines, from first principles to PhD research. Starts with a clickable engine cutaway and a 'next up' suggestion, then a six-leg route through thirteen modules. Each module opens into a readable concept map and a step-by-step list where every concept has a plain explanation, an everyday analogy, a hands-on exercise and its prerequisites. Progress can be ticked off as you learn. A curriculum, syllabus and learning path.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning, precise like an engineering reference
-   IDEA the front face of a turbofan seen head-on: spinner at the hub, concept rings, module sectors as fan blades, nacelle at the rim
-   PICTURE the radial brain map itself, zoomable, with prerequisite chains lighting up
-   COLOUR aluminium ground, black ink, orange #ff4f00 pointer; map band is always night-dark with a cold-to-hot spectrum across modules
-   TYPE Geist 500 display + Geist 400 text
-   LAYOUT laptop: title and figures across the top, map two-thirds with detail panel one-third; phone: title, map, panel, modules */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#0f1012,#eceef0);--mut:light-dark(#555a62,#a2a7ae);--card:light-dark(#ffffff,#1c1e21);--rule:light-dark(#cfd2d6,#2c2f33);--acc:#ff4f00}
+/* VOICE everyday learning: a passionate teacher's field guide, warm and clear
+   IDEA a museum engine cutaway with a route map beside it: you see the engine, then follow a guided route through it
+   PICTURE a clickable side cutaway of a turbofan, cold blue air flowing in and hot orange gas flowing out
+   COLOUR white or night ground, ink, air blue #2563eb, hot orange #ff4f00 accent, a cold-to-hot spectrum for modules
+   TYPE Geist 700 display + Geist 400 text
+   LAYOUT title and controls on top, engine picture full width, next-up cards, route; phone stacks title, picture, next-up, route */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111316);--soft:light-dark(#f2f4f7,#181b1f);--card:light-dark(#ffffff,#1c1f24);--ink:light-dark(#101317,#eef0f3);--mut:light-dark(#525a66,#a7aeb8);--rule:light-dark(#dde1e6,#2b3037);--acc:#ff4f00;--air:light-dark(#2563eb,#6aa3ff);--panel:light-dark(#eef3f9,#0f151d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,3.5vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-weight:600;font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
-h2{font-weight:600;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px;text-wrap:balance}
-h3{font-weight:600;font-size:18px;line-height:1.25;margin:0}
+.band{padding-block:clamp(24px,3.6vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.soft{background:var(--soft)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h2{font-weight:700;font-size:clamp(24px,2.8vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h3{font-weight:600;font-size:19px;line-height:1.25;margin:0}
 p{margin:0}
-.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end}
-.lede{margin-top:14px;max-width:62ch;color:var(--mut);font-size:17px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:0;border-top:1px solid var(--ink)}
-.figs div{padding:10px 12px 0 0}
-.figs b{display:block;font-size:clamp(28px,3vw,40px);font-weight:500;line-height:1.1;letter-spacing:-.02em}
-.figs span{font-size:13px;color:var(--mut)}
-/* map band: fixed night palette */
-.night{background:#0d0f12;color:#e8eaed}
-.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;max-width:1400px;margin:0 auto}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.tools input{font:inherit;font-size:16px;height:44px;padding:0 14px;border-radius:8px;border:1px solid #3a3f46;background:#16191d;color:#e8eaed;flex:1 1 220px;max-width:340px}
-.tools input:focus,.btn:focus-visible,.chip:focus-visible,.lv:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.btn,.lv{font:inherit;font-size:14px;height:44px;padding:0 14px;border-radius:8px;border:1px solid #3a3f46;background:#16191d;color:#e8eaed;cursor:pointer}
-.btn:hover,.lv:hover{border-color:#6b727b}
-.lv[aria-pressed=false]{opacity:.45;text-decoration:line-through}
-.lvs{display:flex;flex-wrap:wrap;gap:6px}
-.fig{position:relative;height:min(82vh,820px);min-height:420px;border-radius:14px;background:radial-gradient(circle at 50% 50%,#171b21 0,#0d0f12 70%);overflow:hidden;touch-action:none}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
-.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:#8d939b;pointer-events:none}
-#tip{position:absolute;pointer-events:none;background:#000c;color:#fff;font-size:13px;padding:5px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
-#res{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-#res:empty{display:none}
-.panel{background:#15181c;border:1px solid #262a30;border-radius:14px;padding:18px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
-.panel .mod{font-size:14px;font-weight:500}
-.panel h3{font-size:22px;margin:4px 0 8px;letter-spacing:-.01em}
-.panel p{color:#c9cdd2;font-size:15px}
-.lvl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#a2a7ae;margin-bottom:10px}
-.pips{display:inline-flex;gap:3px}.pips i{width:14px;height:5px;border-radius:2px;background:#3a3f46}.pips i.f{background:var(--acc)}
-.prac{margin-top:14px;padding:12px;border-radius:10px;background:#1f1610;border:1px solid #5a2a10}
-.prac b{display:block;font-size:13px;color:#ff8a4f;font-weight:500;margin-bottom:2px}
-.prac p{color:#f0d9cc}
-.sec{margin-top:16px}.sec>b{display:block;font-size:13px;color:#a2a7ae;font-weight:500;margin-bottom:6px}
+.lede{color:var(--mut);font-size:17px;max-width:62ch}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.hdr{padding-bottom:18px}
+.hrow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:end}
+.hrow .lede{margin-top:12px}
+.ctrl{display:grid;gap:12px}
+.srch{position:relative}
+.srch input{width:100%;font:inherit;font-size:16px;height:48px;padding:0 16px;border-radius:12px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink)}
+.srch input:focus{border-color:var(--acc);outline:none}
+.sres{position:absolute;left:0;right:0;top:52px;background:var(--card);border:1px solid var(--rule);border-radius:12px;box-shadow:0 12px 32px #0003;z-index:15;max-height:360px;overflow:auto}
+.sres:empty{display:none}
+.sres button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:10px 14px;cursor:pointer;min-height:48px}
+.sres button:hover,.sres button:focus-visible{background:var(--soft)}
+.sres small{color:var(--mut);font-size:13px;display:block}
+.sres .none{padding:12px 14px;color:var(--mut);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg span{font-size:14px;color:var(--mut);width:100%}
+.seg button{border:1.5px solid var(--rule);background:var(--card);border-radius:999px;padding:0 14px;height:40px;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mut)}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+/* engine picture */
+.eng{background:var(--panel);border-radius:20px;padding:12px clamp(8px,2vw,24px) 10px;margin-top:22px}
+.eng svg{display:block;width:100%;height:auto}
+.eng .hot{cursor:pointer}
+.eng .hot:hover .hl,.eng .hot:focus-visible .hl{opacity:.28}
+.eng .hl{opacity:0;transition:opacity .2s}
+.eng .lbl{font-size:16px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:5px}
+.eng .lead{stroke:var(--mut);stroke-width:1.2}
+.eng .flow{stroke-dasharray:14 18;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.ecap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-top:6px;font-size:14px;color:var(--mut)}
+.key{display:flex;gap:14px;flex-wrap:wrap}
+.key i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:2px;margin-right:6px}
+.parts{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}
+@media(max-width:760px){.eng .lbl,.eng .lead{display:none}.parts{display:flex}}
+@media(prefers-reduced-motion:reduce){.eng .flow{animation:none}.bar i,.drawer{transition:none!important}}
+/* chips and cards share module colour var --c */
+.chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid color-mix(in srgb,var(--c,var(--mut)) 45%,var(--rule));background:color-mix(in srgb,var(--c,var(--mut)) 9%,var(--card));border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;line-height:1.25;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--c,var(--ink))}
+.chip.done::after{content:"✓";color:var(--c);font-weight:700}
+.dt{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.ncard{display:flex;flex-direction:column;gap:8px;text-align:left;border:1.5px solid color-mix(in srgb,var(--c) 35%,var(--rule));background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:16px;padding:18px;cursor:pointer;min-height:180px}
+.ncard:hover{border-color:var(--c)}
+.ncard .mn{font-size:13px;font-weight:600;color:var(--c)}
+.ncard b{font-size:20px;line-height:1.2;font-weight:600}
+.ncard .an{color:var(--mut);font-size:15px;flex:1}
+.ncard .go{align-self:flex-start;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
+.ncard:first-child .go{background:var(--acc);color:#fff}
+/* route */
+.route{margin-top:22px;position:relative}
+.leg{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px 28px;padding:0 0 26px 40px}
+.leg::before{content:"";position:absolute;left:11px;top:8px;bottom:-8px;width:3px;background:repeating-linear-gradient(var(--rule) 0 8px,transparent 8px 14px)}
+.leg:last-child::before{display:none}
+.leg::after{content:"";position:absolute;left:3px;top:4px;width:19px;height:19px;border-radius:50%;background:var(--bg);border:4px solid var(--acc)}
+.leg h3{font-size:20px}
+.leg .lh p{color:var(--mut);font-size:14px;margin-top:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.mcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--card);border:1.5px solid var(--rule);border-radius:16px;padding:16px;transition:border-color .15s,transform .15s}
+.mcard:hover{border-color:var(--c);transform:translateY(-2px)}
+.mcard .t{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600;color:var(--c)}
+.mcard h4{margin:0;font-size:18px;line-height:1.25;font-weight:600}
+.mcard p{color:var(--mut);font-size:15px}
+.mcard .meta{font-size:13px;color:var(--mut);margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:10px}
+.mini{flex:1;height:6px;border-radius:9px;background:var(--rule);overflow:hidden}.mini i{display:block;height:100%;background:var(--c)}
+/* graph */
+.gr{position:relative;margin-top:18px}
+.gr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.gr path{fill:none;stroke:color-mix(in srgb,var(--mut) 55%,transparent);stroke-width:1.5;transition:opacity .15s}
+.gr.hov path{opacity:.12}.gr.hov path.on{opacity:1;stroke:var(--acc);stroke-width:2.5}
+.gl{position:absolute;font-size:13px;font-weight:600;color:var(--mut)}
+.pill{position:absolute;display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid color-mix(in srgb,var(--c) 45%,var(--rule));background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:14px;padding:8px 12px;cursor:pointer;line-height:1.2}
+.pill:hover,.pill:focus-visible{border-color:var(--c);z-index:2}
+.pill b{font-weight:600;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pill small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.pill.done{background:color-mix(in srgb,var(--c) 26%,var(--card))}
+.pill.done b::after{content:" ✓";color:var(--c)}
+/* module view */
+.back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:15px;font-weight:500;border:1.5px solid var(--rule);border-radius:999px;padding:8px 16px;background:var(--card)}
+.mhero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 40px;margin-top:18px;align-items:start}
+.mhero .t{font-size:15px;font-weight:600;color:var(--c);display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.hookbox{background:color-mix(in srgb,var(--c) 10%,var(--card));border:1.5px solid color-mix(in srgb,var(--c) 35%,var(--rule));border-radius:16px;padding:18px}
+.hookbox b{display:block;font-size:14px;color:var(--c);margin-bottom:4px}
+.hookbox p{font-size:18px;line-height:1.4}
+.hookbox .prog{margin-top:14px}
+.lsec{margin-top:26px}
+.lsec>h3{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pips{display:inline-flex;gap:3px}.pips i{width:16px;height:6px;border-radius:3px;background:var(--rule)}.pips i.f{background:var(--acc)}
+.crow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;border-top:1px solid var(--rule);padding:12px 0}
+.tick{width:40px;height:40px;border-radius:50%;border:2px solid var(--rule);background:var(--card);cursor:pointer;font-weight:700;color:transparent}
+.tick[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.cbody{all:unset;cursor:pointer;display:grid;gap:3px;border-radius:8px}
+.cbody b{font-size:17px;font-weight:600}
+.cbody span{color:var(--mut);font-size:15px}
+.cbody em{font-style:normal;font-size:15px}
+.cbody em::before{content:"Think of it like: ";color:var(--c);font-weight:600}
+.cbody small{font-size:13px;color:var(--acc);font-weight:600}
+.cbody:hover b{text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:4px}
+details.more summary{cursor:pointer;font-weight:500;padding:12px 16px;border:1.5px dashed var(--rule);border-radius:12px;list-style:none;color:var(--mut)}
+details.more summary::-webkit-details-marker{display:none}
+details.more[open] summary{margin-bottom:6px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:#0006;z-index:19;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:var(--bg);z-index:20;overflow:auto;transform:translateX(105%);transition:transform .25s ease;box-shadow:-12px 0 40px #0004;overscroll-behavior:contain}
+.drawer.open{transform:none}
+.dh{padding:20px 22px 16px;background:color-mix(in srgb,var(--c) 12%,var(--bg));position:relative}
+.dh .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);cursor:pointer;font-size:24px;line-height:1}
+.dh a{font-size:14px;font-weight:600;color:var(--c);text-decoration:none;display:inline-block;margin-right:52px}
+.dh h2{margin:6px 52px 8px 0;font-size:28px}
+.dl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.db{padding:18px 22px 40px;display:grid;gap:16px}
+.db .what{font-size:17px}
+.box{border-radius:14px;padding:14px 16px}
+.box b{display:block;font-size:14px;margin-bottom:4px}
+.think{background:color-mix(in srgb,var(--c) 12%,var(--card))}.think b{color:var(--c)}
+.think p{font-size:18px;line-height:1.4}
+.try{background:color-mix(in srgb,var(--acc) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--acc) 35%,transparent)}.try b{color:var(--acc)}
+.big{height:48px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-weight:600;cursor:pointer}
+.big[aria-pressed=true]{background:var(--c);color:#fff}
+.sec b{display:block;font-size:14px;color:var(--mut);font-weight:600;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:inherit;font-size:13px;line-height:1.3;padding:7px 10px;min-height:34px;border-radius:999px;border:1px solid #333840;background:#1c2025;color:#e8eaed;cursor:pointer;text-align:left}
-.chip:hover{border-color:#8d939b}
-.chip i{font-style:normal;color:#8d939b;margin-left:6px;font-size:12px}
-.chip .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
-ol.path{margin:0;padding-left:22px;font-size:14px;color:#c9cdd2}
-ol.path li{margin:3px 0}
-ol.path button{all:unset;cursor:pointer;color:#e8eaed;text-decoration:underline;text-decoration-color:#4a5058;text-underline-offset:3px}
-details summary{cursor:pointer;font-size:14px;color:#e8eaed;padding:6px 0}
-.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin-top:12px}
-.legend button{all:unset;cursor:pointer;font-size:13px;color:#c9cdd2;padding:6px 4px;border-radius:6px;display:flex;align-items:center;gap:8px}
-.legend button:hover,.legend button:focus-visible{background:#1c2025;color:#fff}
-.legend span{width:10px;height:10px;border-radius:50%;flex:none}
-svg text{font-family:Geist,system-ui,sans-serif}
-.nd{cursor:pointer;transition:opacity .2s}
-.nd circle.c{stroke:#0d0f12;stroke-width:1.5}
-.nd.off,.nd.dim{opacity:.13}
-.nd.anc circle.c{stroke:#7fd0ff;stroke-width:2.5}
-.nd.des circle.c{stroke:#ff8a4f;stroke-width:2.5}
-.nd.sel circle.c{stroke:#fff;stroke-width:3}
-.lab{display:none;fill:#e8eaed;paint-order:stroke;stroke:#0d0f12;stroke-width:3.5px;pointer-events:none}
-.z .lab,.lab.on{display:block}
-.edges path{fill:none;stroke-width:.8;opacity:.22}
-.hasSel .edges path{opacity:.05}
-.hl path{fill:none;stroke-width:1.8}
-.spin{animation:spin 14s linear infinite;transform-box:fill-box;transform-origin:center}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spin{animation:none}.nd{transition:none}}
-/* modules */
-.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:20px}
-.mc{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
-.mc .hd{display:flex;gap:10px;align-items:center}
-.mc .hd span{width:14px;height:14px;border-radius:50%;flex:none}
-.mc .meta{font-size:13px;color:var(--mut)}
-.mc p{font-size:15px}
-.mc .chips .chip{background:transparent;color:var(--ink);border-color:var(--rule)}
-.mc .chips .chip i{color:var(--mut)}
-.stages{display:grid;gap:0;margin-top:18px;border-top:1px solid var(--ink)}
-.st{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 20px;padding:14px 0;border-bottom:1px solid var(--rule);align-items:center}
-.st b{font-weight:500}
-.st small{display:block;color:var(--mut);font-size:13px}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--rule);font-size:14px;margin:3px 6px 3px 0}
-.pill span{width:10px;height:10px;border-radius:50%}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
-ul.add{margin:10px 0 0;padding-left:20px}ul.add li{margin:6px 0}
-.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
-.levels div{border-top:3px solid var(--ink);padding-top:6px;font-size:14px}
-.levels b{display:block;font-weight:500}
+.db details summary{cursor:pointer;font-weight:500;padding:6px 0}
+.db ol{margin:6px 0 0;padding-left:24px}.db li{margin:4px 0}
+.db li button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
+.db li.done{color:var(--mut)}.db li.done::marker{color:var(--c)}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.levels div{border-top:3px solid var(--acc);padding-top:8px;font-size:14px}
+.levels b{display:block}
 .levels span{color:var(--mut);font-size:13px}
-.note{font-size:13px;color:var(--mut);margin-top:16px}
-@media(max-width:1000px){.mapgrid{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}.top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:minmax(0,1fr)}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:440px}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+ul.add{margin:10px 0 0;padding-left:20px}ul.add li{margin:6px 0}
+body.inmod .hdr .lede{display:none}body.inmod .hrow{align-items:center}a.chip{text-decoration:none}body.inmod .hdr h1{font-size:clamp(26px,3vw,32px)}
+@media(max-width:900px){.hrow,.mhero,.two{grid-template-columns:minmax(0,1fr)}.leg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.drawer{top:auto;bottom:0;height:auto;max-height:90vh;width:100%;border-radius:20px 20px 0 0;transform:translateY(105%)}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.leg{padding-left:34px}.ncard{min-height:0}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap top">
-  <div>
-    <h1>Jet engine knowledge tree</h1>
-    <p class="lede">Everything you need to understand a jet engine, from units and calculus to research frontiers, laid out like the face of a turbofan. Beginner topics sit near the hub, PhD topics at the rim, and each coloured blade is one study module. Click a concept to light up what to learn first and what it unlocks.</p>
+<header class="band hdr"><div class="wrap">
+  <div class="hrow">
+    <div>
+      <h1>Jet engine knowledge tree</h1>
+      <p class="lede">Everything you need to understand a jet engine, from your very first idea to PhD research, as a guided route. Start with the engine below, follow the suggestions, and tick concepts off as you go.</p>
+    </div>
+    <div class="ctrl">
+      <div class="srch"><input id="q" type="search" placeholder="Search, e.g. surge, film cooling, thrust" aria-label="Search concepts" autocomplete="off"><div class="sres" id="sres" role="listbox"></div></div>
+      <div class="seg" id="prof" role="group" aria-label="Where are you starting from"><span>Where are you starting from?</span></div>
+      <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptxt">0 of 171 learned</span></div>
+    </div>
   </div>
-  <div class="figs" id="figs"><div><b>…</b><span>concepts</span></div></div>
 </div></header>
 
-<section class="band night" id="mapband" aria-label="Brain map">
-  <div class="mapgrid">
-    <div>
-      <div class="tools">
-        <input id="q" type="search" placeholder="Search concepts, e.g. surge, film cooling" aria-label="Search concepts" autocomplete="off">
-        <div class="lvs" id="lvs" role="group" aria-label="Show levels"></div>
-        <button class="btn" id="reset" type="button">Reset view</button>
-      </div>
-      <div id="res" aria-live="polite"></div>
-      <div class="fig" id="map"><svg id="svg" role="img" aria-label="Radial brain map of jet engine concepts"></svg><div id="tip"></div><div class="hint">Scroll or pinch to zoom, drag to pan. Labels appear as you zoom in.</div></div>
-      <div class="legend" id="legend"></div>
+<main id="home">
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="eng">
+      <svg id="cut" viewBox="0 0 1000 410" role="img" aria-label="Cutaway of a turbofan engine. Tap a part to open its module."></svg>
+      <div class="ecap"><span>Tap any part of the engine to open its module.</span><span class="key"><span><i style="background:var(--air)"></i>Cool air in</span><span><i style="background:var(--acc)"></i>Hot gas out</span></span></div>
+      <div class="parts" id="parts"></div>
     </div>
-    <aside class="panel" id="panel" aria-live="polite"></aside>
-  </div>
-</section>
+  </div></section>
 
-<section class="band"><div class="wrap">
-  <h2>Thirteen modules, each a from-scratch-to-PhD course</h2>
-  <p class="lede" style="margin-top:0">Each module is big enough for its own deep-dive page with 3D models and hands-on work. Tap any concept to find it on the map.</p>
-  <div class="levels">
-    <div><b>Beginner</b><span>School maths and curiosity</span></div>
-    <div><b>Intermediate</b><span>Core undergraduate</span></div>
-    <div><b>Advanced</b><span>Final-year and MSc</span></div>
-    <div><b>Graduate</b><span>MSc and early PhD</span></div>
-    <div><b>PhD / research</b><span>Open questions and frontier methods</span></div>
-  </div>
-  <div class="mods" id="mods"></div>
-</div></section>
+  <section class="band soft"><div class="wrap">
+    <h2>Next up for you</h2>
+    <p class="lede">Picked from what you have ticked off so far. Each one only needs things you already know.</p>
+    <div class="next" id="next"></div>
+  </div></section>
 
-<section class="band"><div class="wrap two">
-  <div>
-    <h2>Study the modules in six waves</h2>
-    <p class="lede" style="margin-top:0">Modules in the same wave can run side by side. Each wave depends on the ones above it, worked out from the prerequisite links on the map.</p>
-    <div class="stages" id="stages"></div>
-  </div>
-  <div>
-    <h2>Added beyond your list</h2>
-    <p class="lede" style="margin-top:0">Topics you didn't name that a jet engine specialist cannot do without.</p>
-    <ul class="add">
-      <li><b>Math, physics and computing foundations</b>, so you can genuinely start from scratch.</li>
-      <li><b>Compressible flow and shock waves</b>, the language of inlets, nozzles and transonic fans.</li>
-      <li><b>Secondary air system</b>, the hidden plumbing that cools discs and seals cavities.</li>
-      <li><b>Structural integrity and lifing</b>: fatigue, creep, fracture mechanics, containment, bird strike.</li>
-      <li><b>Aeromechanics</b>: flutter, forced response and mistuning, where aero meets structures.</li>
-      <li><b>Lubrication, gearboxes and accessory systems</b>, including electrical power extraction.</li>
-      <li><b>Reliability and safety analysis</b>, ETOPS and certified software (DO-178C).</li>
-      <li><b>Engine economics</b>: cost of ownership and power-by-the-hour contracts.</li>
-      <li><b>Contrails and non-CO2 climate effects</b>, alongside fuels and SAF.</li>
-      <li><b>Digital twins, prognostics and machine learning</b> for engine health.</li>
-      <li><b>Multidisciplinary design optimisation and uncertainty quantification</b>, the PhD-level glue.</li>
-      <li><b>Hands-on track</b>: Python cycle codes, open-source CFD and FEA, a sensor rig, borescope practice, and a capstone of instrumenting a model turbojet.</li>
-    </ul>
-  </div>
-</div></section>
+  <section class="band" id="route"><div class="wrap">
+    <h2>Your route through the course</h2>
+    <p class="lede">Thirteen modules in six legs. Finish a leg before the next; modules within a leg can be done in any order.</p>
+    <div class="route" id="legs"></div>
+  </div></section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <section class="band soft"><div class="wrap">
+    <h2>How the modules feed each other</h2>
+    <p class="lede">Each line means ideas from one module are needed in another. Hover or tap a module to see its links, or open it.</p>
+    <div class="gr" id="net"></div>
+  </div></section>
+
+  <section class="band"><div class="wrap two">
+    <div>
+      <h2>Five levels, one tree</h2>
+      <p class="lede">Every concept is tagged with the level it is usually met at. Your starting point above decides which levels open by default.</p>
+      <div class="levels">
+        <div><b>Beginner</b><span>School maths and curiosity</span></div>
+        <div><b>Intermediate</b><span>Core undergraduate</span></div>
+        <div><b>Advanced</b><span>Final year and MSc</span></div>
+        <div><b>Graduate</b><span>MSc and early PhD</span></div>
+        <div><b>PhD</b><span>Research frontier</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Also in the tree</h2>
+      <p class="lede">Topics you may not think of first, but every engine expert needs.</p>
+      <ul class="add">
+        <li>Maths, physics and coding foundations, so you can truly start from zero</li>
+        <li>Compressible flow and shock waves</li>
+        <li>The secondary air system that cools discs and seals cavities</li>
+        <li>Fatigue, creep and fracture: how long parts can safely live</li>
+        <li>Blade flutter and vibration, where air meets structure</li>
+        <li>Lubrication, gearboxes, reliability, certification and engine economics</li>
+        <li>Contrails, digital twins, design optimisation, and a capstone model-jet project</li>
+      </ul>
+    </div>
+  </div></section>
+</main>
+
+<main id="modv" hidden>
+  <section class="band" id="mtop"></section>
+  <section class="band soft" id="mmapsec"><div class="wrap">
+    <h2>Concept map</h2>
+    <p class="lede">Simplest on the left (or top), most advanced on the right. Lines show what to learn first. Tap a concept to open it.</p>
+    <div class="gr" id="mmap"></div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <h2>Step by step</h2>
+    <p class="lede">Work down the list. Tick the circle when a concept makes sense to you.</p>
+    <div id="ladder"></div>
+  </div></section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Concept details" aria-hidden="true"></aside>
+
 <script>
 {
-/* ===DATA=== */
-const MODS=[
-{k:'F',name:'Foundations: maths, physics & computing',short:'Foundations',scope:'The toolkit every later module leans on: algebra and units, calculus, linear algebra, ODEs and PDEs, Newtonian mechanics and vibration, probability, numerical methods, optimisation and scientific Python, plus CAD. Taught "just enough, just in time" with jet-engine examples (blade-tip speed, spool inertia, thrust unit conversions), climbing to continuum mechanics and spectral methods needed for PhD-level CFD and structures. Practical: a set of Python notebooks that become the computing backbone for every other module.'},
-{k:'A',name:'How jet engines work: architectures & history',short:'Architectures & history',scope:'The orientation module. Thrust from momentum, the five-part gas turbine, station numbering, and every architecture: turbojet, turbofan, turboprop, turboshaft, ramjet and scramjet, APU, multi-spool and geared layouts, afterburning military engines. History from Whittle and von Ohain to the GE9X and geared turbofans, with a comparative tour of today\'s engine families. Signature 3D model: an explodable turbofan cutaway with animated flow. Practical: identify every module on cutaways and teardown photos.'},
-{k:'T',name:'Thermofluids: thermodynamics, fluids & gas dynamics',short:'Thermofluids',scope:'First and second laws, entropy, ideal-gas properties, control-volume conservation, boundary layers and turbulence, then compressible flow: isentropic relations, choking, normal and oblique shocks, Fanno and Rayleigh flow, and finally CFD from finite volumes to LES and DNS. This is the physics language that cycles, turbomachinery, inlets and combustors are written in. 3D: draggable T-s diagrams, shock trains, a growing boundary layer. Practical: SU2 or OpenFOAM nozzle and airfoil cases.'},
-{k:'C',name:'Cycle analysis & engine performance',short:'Cycle & performance',scope:'Thermodynamic design of the whole engine: the thrust equation, Brayton cycle, thermal, propulsive and overall efficiency, specific thrust and TSFC, polytropic efficiency, on-design parametric analysis, off-design matching on component maps, ratings and flat rating, transients, deterioration, mission-based sizing and variable-cycle research. 3D: a live engine whose station temperatures and pressures update as you change bypass ratio, pressure ratio and turbine entry temperature. Practical: write a cycle model in Python, then rebuild it in pyCycle or GasTurb.'},
-{k:'I',name:'Inlets, nozzles, installation & acoustics',short:'Inlets, nozzles & noise',scope:'Everything the air meets before the fan and after the turbine, and the noise it makes: subsonic and supersonic inlets, distortion, nacelles and pylons, convergent and convergent-divergent nozzles, mixers, afterburners, vectoring and thrust reversers, propulsion-airframe integration and boundary-layer ingestion. Acoustics from decibels to Lighthill\'s analogy, fan tones, acoustic liners and noise certification. 3D: supersonic inlet shock system, cascade reverser deployment. Practical: nozzle CFD and a phone-based noise measurement lab.'},
-{k:'M',name:'Turbomachinery aerodynamics',short:'Turbomachinery',scope:'The heart of the engine: Euler\'s equation, velocity triangles, flow and loading coefficients, reaction, axial fans and compressors, centrifugal compressors, axial turbines, loss mechanisms, stall and surge, meanline and throughflow design, 3D blade shaping with sweep and lean, turbomachinery CFD, and research topics such as stall inception, rotor-stator interaction, flutter and forced response. 3D: a rotating stage with live velocity triangles and a compressor map with a surge line. Practical: a meanline design code and blade-row CFD.'},
-{k:'B',name:'Combustion, fuels & emissions',short:'Combustion & fuels',scope:'Stoichiometry, heating value, flame temperature and equilibrium, chemical kinetics, premixed and diffusion flames, sprays, ignition and blowout, combustor architecture and liner layout, NOx, CO and soot formation, low-emission rich-quench-lean and lean-burn concepts, thermoacoustics and turbulent combustion modelling, plus fuels: Jet A specifications, SAF pathways and contrails. 3D: an annular combustor cutaway with swirling spray and flame zones. Practical: Cantera flame temperature and NOx calculations.'},
-{k:'H',name:'Heat transfer, cooling & secondary air',short:'Heat transfer & cooling',scope:'How turbine blades survive gas hotter than their own melting point: conduction, convection and radiation, correlations, internal cooling with ribs, pins and impingement, film cooling, thermal barrier coatings, combustor liner cooling, the secondary air system with cavities and rim seals, rotating-disc heat transfer, oil and fuel thermal management, conjugate simulation and experimental methods. 3D: a transparent cooled turbine blade showing internal passages and film rows. Practical: a 1D blade-cooling model and a conjugate heat transfer case.'},
-{k:'X',name:'Materials & manufacturing',short:'Materials & manufacturing',scope:'From crystal structure to engine metal: mechanical properties, titanium alloys, nickel superalloys and gamma-prime strengthening, single-crystal casting, powder-metallurgy discs, ceramic matrix composites, composite fan blades, coatings, oxidation and corrosion, and manufacturing (forging, investment casting, machining, blisks, additive). Non-destructive testing and alloy design by ICME at the frontier. 3D: zoom from blade to grain to gamma-prime cuboids, and the investment-casting sequence. Practical: tensile data analysis and a materials selection study.'},
-{k:'S',name:'Mechanical design, structures & rotordynamics',short:'Structures & rotordynamics',scope:'Keeping a 10,000 rpm machine in one piece for tens of thousands of hours: centrifugal stress in blades and discs, finite elements, low- and high-cycle fatigue, creep and lifing, fracture mechanics and damage tolerance, blade vibration and Campbell diagrams, rotordynamics, bearings, seals and squeeze-film dampers, lubrication, gearboxes, containment and bird strike, plus probabilistic lifing and mistuning research. 3D: whirling rotor mode shapes and a blade-off event. Practical: CalculiX disc stress and a critical-speed code.'},
-{k:'K',name:'Controls, sensors & engine systems',short:'Controls & sensors',scope:'The engine\'s nervous system: feedback control, control laws and limiters, FADEC architecture and redundancy, fuel pumps and metering, variable-geometry actuators, starting and ignition, accessories, bleed and electrical power extraction, anti-ice, and sensors for temperature, pressure, speed, vibration and oil debris. Up to certified software (DO-178C) and model-based robust control. 3D: a fuel system with live flows and an animated FADEC loop. Practical: simulate a spool-speed controller and build an Arduino thermocouple rig.'},
-{k:'O',name:'Testing, certification, operations & MRO',short:'Test, certify & maintain',scope:'An engine\'s life after design: test cells and correlation, the certification basis (EASA CS-E, FAA Part 33), blade-off, bird, ice and endurance tests, reliability and safety analysis, operations and EGT margin, maintenance philosophy and life-limited parts, borescope inspection, shop visits, engine economics, health monitoring, gas path diagnostics, prognostics with machine learning and digital twins. 3D: a test cell walk-through and a borescope view. Practical: NASA C-MAPSS trend analysis, and the capstone of instrumenting a model turbojet.'},
-{k:'N',name:'Future propulsion',short:'Future propulsion',scope:'Where the field is heading: climate targets, ultra-high-bypass geared fans, open fan, hybrid-electric power trains and electric machines, hydrogen combustion and cryogenic tanks, fuel cells, intercooled and recuperated cycles, distributed propulsion, pressure-gain and rotating-detonation combustion, hypersonic combined cycles, and design optimisation under uncertainty. 3D: open fan against turbofan, a rotating detonation wave. Practical: a trade study of a hybrid-electric regional aircraft.'}
-];
-/* [id, module, level 1-5, name, prerequisites, what it is, practical exercise] */
+const MODS=[{"k":"F","name":"Foundations: maths, physics & computing","short":"Foundations","scope":"The toolkit every later module leans on: algebra and units, calculus, linear algebra, ODEs and PDEs, Newtonian mechanics and vibration, probability, numerical methods, optimisation and scientific Python, plus CAD. Taught \"just enough, just in time\" with jet-engine examples (blade-tip speed, spool inertia, thrust unit conversions), climbing to continuum mechanics and spectral methods needed for PhD-level CFD and structures. Practical: a set of Python notebooks that become the computing backbone for every other module.","tag":"The toolkit","hook":"Like learning your way round a kitchen before you cook: scales, timers, knives."},{"k":"A","name":"How jet engines work: architectures & history","short":"Architectures & history","scope":"The orientation module. Thrust from momentum, the five-part gas turbine, station numbering, and every architecture: turbojet, turbofan, turboprop, turboshaft, ramjet and scramjet, APU, multi-spool and geared layouts, afterburning military engines. History from Whittle and von Ohain to the GE9X and geared turbofans, with a comparative tour of today's engine families. Signature 3D model: an explodable turbofan cutaway with animated flow. Practical: identify every module on cutaways and teardown photos.","tag":"Meet the engine","hook":"Suck, squeeze, bang, blow: the whole idea fits on a napkin."},{"k":"T","name":"Thermofluids: thermodynamics, fluids & gas dynamics","short":"Thermofluids","scope":"First and second laws, entropy, ideal-gas properties, control-volume conservation, boundary layers and turbulence, then compressible flow: isentropic relations, choking, normal and oblique shocks, Fanno and Rayleigh flow, and finally CFD from finite volumes to LES and DNS. This is the physics language that cycles, turbomachinery, inlets and combustors are written in. 3D: draggable T-s diagrams, shock trains, a growing boundary layer. Practical: SU2 or OpenFOAM nozzle and airfoil cases.","tag":"How air and heat behave","hook":"Why a bicycle pump gets hot and a spray can gets cold."},{"k":"C","name":"Cycle analysis & engine performance","short":"Cycle & performance","scope":"Thermodynamic design of the whole engine: the thrust equation, Brayton cycle, thermal, propulsive and overall efficiency, specific thrust and TSFC, polytropic efficiency, on-design parametric analysis, off-design matching on component maps, ratings and flat rating, transients, deterioration, mission-based sizing and variable-cycle research. 3D: a live engine whose station temperatures and pressures update as you change bypass ratio, pressure ratio and turbine entry temperature. Practical: write a cycle model in Python, then rebuild it in pyCycle or GasTurb.","tag":"The engine as one system","hook":"A budget for energy: where every bit of fuel ends up."},{"k":"I","name":"Inlets, nozzles, installation & acoustics","short":"Inlets, nozzles & noise","scope":"Everything the air meets before the fan and after the turbine, and the noise it makes: subsonic and supersonic inlets, distortion, nacelles and pylons, convergent and convergent-divergent nozzles, mixers, afterburners, vectoring and thrust reversers, propulsion-airframe integration and boundary-layer ingestion. Acoustics from decibels to Lighthill's analogy, fan tones, acoustic liners and noise certification. 3D: supersonic inlet shock system, cascade reverser deployment. Practical: nozzle CFD and a phone-based noise measurement lab.","tag":"Doorways, exhaust and noise","hook":"The engine's mouth, its exhaust pipe and its voice."},{"k":"M","name":"Turbomachinery aerodynamics","short":"Turbomachinery","scope":"The heart of the engine: Euler's equation, velocity triangles, flow and loading coefficients, reaction, axial fans and compressors, centrifugal compressors, axial turbines, loss mechanisms, stall and surge, meanline and throughflow design, 3D blade shaping with sweep and lean, turbomachinery CFD, and research topics such as stall inception, rotor-stator interaction, flutter and forced response. 3D: a rotating stage with live velocity triangles and a compressor map with a surge line. Practical: a meanline design code and blade-row CFD.","tag":"Spinning blades","hook":"Hundreds of tiny wings working together in a relay."},{"k":"B","name":"Combustion, fuels & emissions","short":"Combustion & fuels","scope":"Stoichiometry, heating value, flame temperature and equilibrium, chemical kinetics, premixed and diffusion flames, sprays, ignition and blowout, combustor architecture and liner layout, NOx, CO and soot formation, low-emission rich-quench-lean and lean-burn concepts, thermoacoustics and turbulent combustion modelling, plus fuels: Jet A specifications, SAF pathways and contrails. 3D: an annular combustor cutaway with swirling spray and flame zones. Practical: Cantera flame temperature and NOx calculations.","tag":"Fire in a hurricane","hook":"Keeping a candle lit in a 300 km/h wind."},{"k":"H","name":"Heat transfer, cooling & secondary air","short":"Heat transfer & cooling","scope":"How turbine blades survive gas hotter than their own melting point: conduction, convection and radiation, correlations, internal cooling with ribs, pins and impingement, film cooling, thermal barrier coatings, combustor liner cooling, the secondary air system with cavities and rim seals, rotating-disc heat transfer, oil and fuel thermal management, conjugate simulation and experimental methods. 3D: a transparent cooled turbine blade showing internal passages and film rows. Practical: a 1D blade-cooling model and a conjugate heat transfer case.","tag":"Staying cool","hook":"Blowing on hot soup, done with extreme engineering."},{"k":"X","name":"Materials & manufacturing","short":"Materials & manufacturing","scope":"From crystal structure to engine metal: mechanical properties, titanium alloys, nickel superalloys and gamma-prime strengthening, single-crystal casting, powder-metallurgy discs, ceramic matrix composites, composite fan blades, coatings, oxidation and corrosion, and manufacturing (forging, investment casting, machining, blisks, additive). Non-destructive testing and alloy design by ICME at the frontier. 3D: zoom from blade to grain to gamma-prime cuboids, and the investment-casting sequence. Practical: tensile data analysis and a materials selection study.","tag":"What it's made of","hook":"Metals that stay strong while glowing red hot."},{"k":"S","name":"Mechanical design, structures & rotordynamics","short":"Structures & rotordynamics","scope":"Keeping a 10,000 rpm machine in one piece for tens of thousands of hours: centrifugal stress in blades and discs, finite elements, low- and high-cycle fatigue, creep and lifing, fracture mechanics and damage tolerance, blade vibration and Campbell diagrams, rotordynamics, bearings, seals and squeeze-film dampers, lubrication, gearboxes, containment and bird strike, plus probabilistic lifing and mistuning research. 3D: whirling rotor mode shapes and a blade-off event. Practical: CalculiX disc stress and a critical-speed code.","tag":"Holding it together","hook":"A washing machine on spin, at 10,000 rpm, for 30 years."},{"k":"K","name":"Controls, sensors & engine systems","short":"Controls & sensors","scope":"The engine's nervous system: feedback control, control laws and limiters, FADEC architecture and redundancy, fuel pumps and metering, variable-geometry actuators, starting and ignition, accessories, bleed and electrical power extraction, anti-ice, and sensors for temperature, pressure, speed, vibration and oil debris. Up to certified software (DO-178C) and model-based robust control. 3D: a fuel system with live flows and an animated FADEC loop. Practical: simulate a spool-speed controller and build an Arduino thermocouple rig.","tag":"The brain and nerves","hook":"Cruise control and a dashboard full of senses."},{"k":"O","name":"Testing, certification, operations & MRO","short":"Test, certify & maintain","scope":"An engine's life after design: test cells and correlation, the certification basis (EASA CS-E, FAA Part 33), blade-off, bird, ice and endurance tests, reliability and safety analysis, operations and EGT margin, maintenance philosophy and life-limited parts, borescope inspection, shop visits, engine economics, health monitoring, gas path diagnostics, prognostics with machine learning and digital twins. 3D: a test cell walk-through and a borescope view. Practical: NASA C-MAPSS trend analysis, and the capstone of instrumenting a model turbojet.","tag":"Testing and staying healthy","hook":"An MOT, a crash test and a doctor's check-up, for engines."},{"k":"N","name":"Future propulsion","short":"Future propulsion","scope":"Where the field is heading: climate targets, ultra-high-bypass geared fans, open fan, hybrid-electric power trains and electric machines, hydrogen combustion and cryogenic tanks, fuel cells, intercooled and recuperated cycles, distributed propulsion, pressure-gain and rotating-detonation combustion, hypersonic combined cycles, and design optimisation under uncertainty. 3D: open fan against turbofan, a rotating detonation wave. Practical: a trade study of a hybrid-electric regional aircraft.","tag":"What comes next","hook":"Electric, hydrogen and open fans: the next 30 years."}];
 const RAW=[
-['f1','F',1,'Algebra, trigonometry & units','','Manipulating equations, angles and SI or imperial units; dimensional analysis catches most engineering mistakes.','Convert 100,000 lbf of thrust to kN and a fuel flow in lb/h to kg/s, then check each by dimensional analysis.'],
-['f2','F',1,'Calculus','f1','Derivatives and integrals: rates of change, areas and the language of every conservation law.',''],
-['f3','F',2,'Vectors & linear algebra','f2','Vectors, matrices, eigenvalues; needed for velocity triangles, stress tensors and vibration modes.',''],
-['f4','F',2,'Ordinary differential equations','f2','First and second order ODEs, damping and response; models spool dynamics, heat-up and control loops.',''],
-['f5','F',1,'Newtonian mechanics & statics','f1','Forces, moments, momentum and free-body diagrams: where thrust comes from.',''],
-['f6','F',2,'Dynamics & vibration basics','f5 f4','Rigid-body rotation, inertia, natural frequency and resonance of spring-mass systems.','Measure the natural frequency of a ruler clamped to a desk with a phone accelerometer app and compare with theory.'],
-['f7','F',2,'Probability & statistics','f2','Distributions, regression and uncertainty; the basis of reliability, lifing and health monitoring.',''],
-['f8','F',3,'Numerical methods','f3 f4','Root finding, interpolation, quadrature, ODE integrators and linear solvers.','Write a Newton-Raphson solver and use it to find the Mach number for a given area ratio.'],
-['f9','F',2,'Scientific programming in Python','f2','NumPy, SciPy and Matplotlib; the tool you will use for every calculation in this tree.','Set up a Jupyter environment and plot the ISA standard atmosphere from 0 to 15 km.'],
-['f10','F',2,'Engineering drawing & CAD','f1','Reading drawings, tolerances and 3D modelling in a tool such as FreeCAD or Onshape.','Model a simple compressor blade and disc in FreeCAD or Onshape from published dimensions.'],
-['f11','F',4,'Tensor calculus & continuum mechanics','f3 f4','Stress and strain tensors and the general balance laws that unify fluids and solids.',''],
-['f12','F',4,'PDEs & spectral methods','f4 f8','Wave, heat and Navier-Stokes type equations, Fourier analysis and their numerical solution.',''],
-['f13','F',3,'Optimisation methods','f3 f8','Gradient-based and evolutionary optimisation, constraints and adjoints.',''],
-
-['a1','A',1,'Newton\'s third law & thrust','f5','An engine pushes air backwards so the air pushes the engine forwards; thrust equals mass flow times velocity change.','Inflate a balloon, let it go along a string, and estimate its thrust from the travel time.'],
-['a2','A',1,'Anatomy of a gas turbine','a1','Inlet, compressor, combustor, turbine and nozzle, and what each does to the air.',''],
-['a3','A',2,'Engine station numbering','a2','The standard numbering of positions through the engine (SAE ARP755), used in every textbook and data sheet.',''],
-['a4','A',1,'Turbojet','a2','The simplest jet engine: all air goes through the core and leaves as a fast, hot jet.',''],
-['a5','A',1,'Turbofan & bypass ratio','a4','Most air bypasses the core and is pushed by a large fan; the key to quiet, efficient airliners.',''],
-['a6','A',1,'Turboprop & turboshaft','a4','The turbine drives a propeller or a helicopter rotor through a gearbox instead of making jet thrust.',''],
-['a7','A',2,'Ramjets, scramjets & pulse jets','a4','Engines with no rotating machinery, compressing air by forward speed alone.',''],
-['a8','A',2,'APUs & industrial derivatives','a6','Auxiliary power units, marine and power-generation gas turbines derived from aero engines.',''],
-['a9','A',1,'History: Whittle to the high-bypass era','a2','From Frank Whittle and Hans von Ohain in the 1930s through the 747\'s JT9D to today\'s giant fans.',''],
-['a10','A',2,'Engine families compared','a5 a9','GE90 and GE9X, Rolls-Royce Trent, CFM LEAP, Pratt & Whitney GTF, and military F119 and F135.','Build a comparison table of five engines: thrust, bypass ratio, pressure ratio, fan diameter, weight.'],
-['a11','A',2,'Multi-spool & geared architectures','a5','Two and three shafts at different speeds, and gearboxes that let the fan turn slowly.',''],
-['a12','A',3,'Military engines & afterburning','a11','Low-bypass fans, reheat, variable cycles and the trade-offs of supersonic flight.',''],
-['a13','A',2,'Cutaway & teardown study','a3','Recognising every part on a real engine or museum cutaway.','Visit a museum cutaway or use teardown photos to label every station and component, then sketch the gas path.'],
-
-['t1','T',2,'First law & thermodynamic properties','f2','Energy conservation, enthalpy, work and heat in open and closed systems.',''],
-['t2','T',2,'Second law & entropy','t1','Why real processes lose work, and how entropy measures it.',''],
-['t3','T',2,'Ideal gas & gas properties','t1','Specific heats, gamma, and how they change with temperature and fuel-air ratio.','Code temperature-dependent cp for air from NASA polynomials and compare constant-cp errors at 1,700 K.'],
-['t4','T',1,'Fluid statics & Bernoulli','f5','Pressure, buoyancy and the trade between pressure and velocity in a flow.',''],
-['t5','T',2,'Control-volume conservation laws','t1 t4 f3','Mass, momentum and energy balances on a box drawn around any component.',''],
-['t6','T',3,'Viscous flow & boundary layers','t5 f4','Friction near walls, laminar and turbulent layers, separation and adverse pressure gradients.',''],
-['t7','T',4,'Turbulence & its modelling','t6 f12','Turbulent energy cascade and RANS, LES and DNS approaches to predicting it.',''],
-['t8','T',3,'Compressible flow & isentropic relations','t3 t5','Mach number, stagnation properties, area-velocity relation and choking.','Tabulate isentropic flow functions in Python and reproduce a textbook gas table.'],
-['t9','T',3,'Shocks & expansion waves','t8','Normal and oblique shocks and Prandtl-Meyer expansions.','Photograph shock diamonds in a video of an afterburner and estimate the jet Mach number from their spacing.'],
-['t10','T',3,'Fanno & Rayleigh flow','t8','Compressible flow with friction and with heat addition: the physics of ducts and combustors.',''],
-['t11','T',2,'Airfoil & cascade aerodynamics','t4','Lift, drag, incidence and how blades in a row behave like wings.',''],
-['t12','T',3,'CFD fundamentals','t5 f8 f9','Finite-volume discretisation, meshing, boundary conditions and verifying results.','Run a 2D convergent-divergent nozzle in SU2 or OpenFOAM and compare the shock position with 1D theory.'],
-['t13','T',4,'Exergy & loss accounting','t2','Tracing where useful work is destroyed across an engine, component by component.',''],
-['t14','T',5,'High-fidelity CFD: LES & DNS','t7 t12','Scale-resolving simulation, high-order schemes and exascale computing for turbomachinery.',''],
-
-['c1','C',2,'The thrust equation','a1 t5','Net thrust from momentum change and nozzle pressure terms, minus ram drag.','Compute thrust for a turbojet given mass flow, jet velocity and flight speed, with and without a pressure term.'],
-['c2','C',2,'Ideal Brayton cycle','t2 t3','Compression, heat addition, expansion and rejection; efficiency set by pressure ratio.',''],
-['c3','C',2,'Thermal, propulsive & overall efficiency','c1 c2','Why a big slow jet beats a small fast one, and how the two efficiencies combine.',''],
-['c4','C',2,'Specific thrust & TSFC','c3','The two figures of merit every engine is judged by.',''],
-['c5','C',3,'Component losses & polytropic efficiency','c2 t8','Real compressors and turbines, pressure losses and why polytropic efficiency is used.',''],
-['c6','C',3,'Parametric on-design cycle analysis','c4 c5','Choosing bypass ratio, pressure ratio and turbine entry temperature for a design point.','Write a Python turbofan cycle model and plot TSFC against specific thrust for a sweep of bypass ratios.'],
-['c7','C',4,'Off-design & component matching','c6 m4','How components on a shaft find a joint operating point away from the design condition.',''],
-['c8','C',4,'Ratings & performance maps','c7','Take-off, climb and cruise ratings, flat rating and how thrust changes with altitude and speed.',''],
-['c9','C',4,'Mission analysis & engine sizing','c6','Sizing an engine for a whole aircraft mission, not one point.',''],
-['c10','C',4,'Transient performance','c7 f4','Accelerations, decelerations, spool inertia, heat soakage and surge margin use.',''],
-['c11','C',4,'Deterioration & gas path analysis','c7','How wear shifts component efficiencies, and inferring them from measurements.',''],
-['c12','C',3,'Cycle tools: GasTurb, NPSS, pyCycle','c6 f9','Industry and open-source tools for building full engine performance models.','Rebuild your Python model in NASA pyCycle and match its design point within one percent.'],
-['c13','C',5,'Adaptive cycles & cycle optimisation','c9 f13','Three-stream adaptive engines and optimising cycles with mission and technology uncertainty.',''],
-
-['i1','I',3,'Subsonic inlets & lip design','t6 t8','Delivering uniform, low-loss air to the fan at take-off, cruise and crosswind.',''],
-['i2','I',4,'Supersonic inlets','t9 i1','Shock systems, ramps, bleed, buzz and unstart.',''],
-['i3','I',4,'Inlet distortion & fan coupling','i1 m3','Non-uniform flow into the fan and its effect on stall margin and blade vibration.',''],
-['i4','I',3,'Nozzles: convergent & C-D','t8','Choking, under- and over-expansion, and nozzle sizing.','Build a printed or cardboard C-D nozzle on a shop-vac or compressed air line and measure pressures.'],
-['i5','I',4,'Mixers, afterburners & vectoring','i4 b3','Mixing core and bypass flows, reheat systems and thrust vectoring nozzles.',''],
-['i6','I',3,'Thrust reversers','i4','Cascade, target and pivoting-door reversers and their loads.',''],
-['i7','I',3,'Nacelle & pylon integration','i1 t11','Installed drag, interference and why engine placement matters.',''],
-['i8','I',2,'Acoustics basics','f2','Sound waves, decibels, spectra and tones versus broadband noise.','Record take-off noise with a phone at an airport fence and plot its spectrum in Python.'],
-['i9','I',4,'Jet noise & Lighthill\'s analogy','i8 t7','Turbulent mixing as a sound source and how bypass ratio reduces it.',''],
-['i10','I',4,'Fan noise & acoustic liners','i8 m3','Rotor-stator tones, buzz-saw noise and honeycomb liners that absorb them.',''],
-['i11','I',3,'Noise certification','i8','ICAO Annex 16 Volume I, EPNdB and the three certification points.',''],
-['i12','I',5,'Boundary-layer ingestion & PAI','i7 c9','Swallowing the airframe\'s slow air for efficiency, and propulsion-airframe integration research.',''],
-
-['m1','M',2,'Euler equation & velocity triangles','c1 f3','Work done by a rotor equals the change in swirl times blade speed.','Draw velocity triangles for a fan blade at hub and tip from published dimensions and rpm.'],
-['m2','M',3,'Flow coefficient, loading & reaction','m1','Dimensionless parameters and the Smith chart for choosing stage shapes.',''],
-['m3','M',3,'Axial compressors & fans','m2 t6','Diffusion, stage pressure ratio, transonic fans and multi-stage matching.',''],
-['m4','M',3,'Compressor maps, stall & surge','m3','Speed lines, working line, rotating stall, surge cycles and margin.','Use a car turbocharger map to plot the working line of a small engine and find the surge margin.'],
-['m5','M',3,'Centrifugal compressors','m2','Impellers, diffusers and their use in small engines and helicopter turboshafts.',''],
-['m6','M',3,'Axial turbines','m2','Nozzle guide vanes, rotors, high work stages and choking.',''],
-['m7','M',4,'Loss mechanisms','m3 m6 t9','Profile, secondary, tip-leakage and shock losses and how to predict them.',''],
-['m8','M',4,'3D blade design','m7 f10','From 2D profiles to stacked 3D blades with sweep, lean and end-wall contouring.',''],
-['m9','M',4,'Meanline & throughflow design','m2 c6','First-pass design of a multi-stage machine along its mean radius, then across the span.','Write a meanline code for a 3-stage compressor and check it against a published design.'],
-['m10','M',4,'Turbomachinery CFD','m8 t12','Multi-row steady and unsteady RANS with mixing planes.','Run a single blade-row case (e.g. NASA Rotor 37) and compare the speed line with test data.'],
-['m11','M',5,'Stall inception & stability control','m4 t7','Spikes and modal waves, casing treatment and active control.',''],
-['m12','M',5,'Flutter & forced response','m8 s5','Coupled fluid-structure vibration of blades.',''],
-['m13','M',5,'Unsteady rotor-stator interaction','m10','Wakes, potential fields, clocking and harmonic-balance methods.',''],
-
-['b1','B',1,'Combustion chemistry basics','f1','Fuel plus oxygen gives heat, CO2 and water; stoichiometry and heating value.','Compute the stoichiometric fuel-air ratio of kerosene and how much air a 777 burns per second at cruise.'],
-['b2','B',2,'Flame temperature & equilibrium','b1 t1','Adiabatic flame temperature, dissociation and chemical equilibrium.',''],
-['b3','B',2,'Combustor architecture','a2','Annular and can combustors, swirlers, primary, intermediate and dilution zones.',''],
-['b4','B',3,'Chemical kinetics','b2 f4','Reaction rates, mechanisms and ignition delay.','Use Cantera to compute ignition delay of a kerosene surrogate against temperature.'],
-['b5','B',3,'Premixed & diffusion flames','b4 t6','Flame speed, stretch, stabilisation and flammability limits.',''],
-['b6','B',3,'Atomisation & sprays','t6','Pressure-swirl and airblast atomisers, droplet size and evaporation.',''],
-['b7','B',3,'Ignition, relight & lean blowout','b5 b6','Starting at altitude and keeping the flame alight.',''],
-['b8','B',3,'Emissions: NOx, CO, UHC & soot','b4','How each pollutant forms and the trade-offs between them.','Use Cantera to map thermal NOx against equivalence ratio and residence time.'],
-['b9','B',4,'Low-emission combustors','b8 b5','Rich-quench-lean, lean-burn (e.g. TAPS) and lean premixed prevaporised concepts.',''],
-['b10','B',5,'Thermoacoustic instabilities','b9 i8','Flame-acoustic coupling that can shake a combustor apart, and how to damp it.',''],
-['b11','B',5,'Turbulent combustion modelling','b5 t7','Flamelet, PDF and LES approaches to reacting flow.',''],
-['b12','B',2,'Jet fuels & specifications','b1','Jet A, Jet A-1 and JP-8: properties, freezing point and thermal stability.',''],
-['b13','B',3,'Sustainable aviation fuels','b12','HEFA, Fischer-Tropsch, alcohol-to-jet and e-fuels, blending limits and lifecycle CO2.',''],
-['b14','B',4,'Contrails & non-CO2 effects','b8','Soot, water vapour and contrail cirrus and their climate impact.',''],
-
-['h1','H',2,'Conduction, convection & radiation','t1 f4','The three modes of heat transfer and simple resistance networks.',''],
-['h2','H',3,'Convective correlations','h1 t6','Nusselt, Reynolds and Prandtl numbers, and estimating heat transfer coefficients.',''],
-['h3','H',4,'Internal blade cooling','h2 m6','Serpentine passages, rib turbulators, pin fins and impingement.',''],
-['h4','H',4,'Film cooling','h2','Blowing a protective layer of cool air over the surface, and its effectiveness.',''],
-['h5','H',3,'Thermal barrier coatings','h1 x5','Ceramic layers that drop metal temperature by 100 K or more.',''],
-['h6','H',4,'Secondary air system','h2 s7','Internal flows that cool discs, seal cavities and balance bearing loads.',''],
-['h7','H',3,'Combustor liner cooling','h2 b3','Effusion, film and tile cooling of the combustor walls.',''],
-['h8','H',5,'Conjugate heat transfer','h3 t12','Solving fluid and solid temperature together for accurate blade life.',''],
-['h9','H',3,'Thermal management','h2','Oil and fuel heat exchangers and the growing heat loads of electrified aircraft.',''],
-['h10','H',5,'Rotating-cavity heat transfer','h6','Buoyancy-driven flow and heat transfer in rotating disc cavities.',''],
-['h11','H',4,'Experimental heat transfer','h2','Liquid crystals, infrared thermography and transient techniques.','Measure a heat transfer coefficient on a heated plate in a fan jet with a thermal camera or thermocouples.'],
-['h12','H',4,'Blade cooling design model','h3 h4','1D network models linking coolant flow to metal temperature and life.','Build a 1D cooled-blade model in Python and find the coolant flow that keeps metal below 1,300 K.'],
-
-['x1','X',1,'Materials science basics','f1','Atoms, crystals, grains and phases: why metals behave as they do.',''],
-['x2','X',2,'Mechanical properties','x1 f5','Stress-strain curves, strength, ductility, toughness and hardness.','Analyse a published tensile test data set to extract modulus, yield and ultimate strength.'],
-['x3','X',3,'Nickel superalloys','x2','Gamma-prime precipitation strengthening and why these alloys survive in turbines.',''],
-['x4','X',4,'Single-crystal & DS casting','x3','Removing grain boundaries to beat creep in turbine blades.',''],
-['x5','X',3,'Coatings','x3','Bond coats, aluminides, thermal and environmental barrier coatings.',''],
-['x6','X',3,'Titanium alloys','x2','Light, strong alloys for fans and compressors, and titanium fire risk.',''],
-['x7','X',4,'Ceramic matrix composites','x2','SiC/SiC parts that run hotter than metal with less cooling.',''],
-['x8','X',3,'Polymer composite fan blades & cases','x2','Carbon-fibre fan blades and Kevlar-wrapped containment cases.',''],
-['x9','X',4,'Powder-metallurgy discs','x3','Fine-grain nickel discs for the highest-stressed rotating parts.',''],
-['x10','X',3,'Forging, casting & machining','x2 f10','Investment casting, closed-die forging, blisks and precision machining.',''],
-['x11','X',3,'Additive manufacturing','x10','3D-printed fuel nozzles, brackets and repair of blades.',''],
-['x12','X',3,'Non-destructive testing','x2','Ultrasonic, eddy current, X-ray and fluorescent penetrant inspection.','Try a dye-penetrant kit on a cracked metal part and document the indication.'],
-['x13','X',4,'Oxidation, corrosion & degradation','x3','Hot corrosion, oxidation and rafting of superalloys in service.',''],
-['x14','X',5,'Alloy design & ICME','x3 x9','Designing new alloys computationally with CALPHAD and multiscale models.',''],
-
-['s1','S',2,'Centrifugal stress in blades & discs','f5 x2','Rotating parts pull themselves apart; hoop and radial stresses in discs.','Compute the root stress of a fan blade at red-line speed with a simple tapered-beam model.'],
-['s2','S',3,'Finite element analysis','s1 f8','Meshing, element types, boundary conditions and verifying results.','Model a turbine disc in CalculiX and compare burst margin with hand calculation.'],
-['s3','S',3,'Fatigue: LCF & HCF','x2','Low-cycle fatigue from flights and high-cycle fatigue from vibration; Goodman diagrams.',''],
-['s4','S',4,'Creep & lifing','s3 x3','Larson-Miller curves and calculating safe life of hot parts.',''],
-['s5','S',3,'Blade vibration & Campbell diagrams','f6 s1','Natural frequencies, engine-order excitation and resonance crossings.','Tap-test a metal ruler or blade, find its modes from a microphone recording, and draw a Campbell diagram.'],
-['s6','S',4,'Rotordynamics','f6 s2','Critical speeds, unbalance response, whirl and stability of shafts.','Write a Jeffcott rotor model and then a transfer-matrix code to find the first two critical speeds.'],
-['s7','S',3,'Bearings, seals & dampers','f6','Ball and roller bearings, labyrinth and brush seals, squeeze-film dampers.',''],
-['s8','S',3,'Lubrication & oil system','s7','Oil pumps, scavenge, filters, chip detectors and oil cooling.',''],
-['s9','S',3,'Gearboxes','s7','Accessory gearboxes and the fan reduction gear of geared turbofans.',''],
-['s10','S',4,'Containment, bird strike & FOD','s2 x8','Keeping a released blade inside the case and surviving ingested birds.',''],
-['s11','S',4,'Fracture mechanics & damage tolerance','s3','Crack growth, Paris law and inspection intervals.',''],
-['s12','S',5,'Probabilistic design & lifing','s11 f7','Treating material and load scatter statistically to set part lives.',''],
-['s13','S',5,'Mistuning & nonlinear dynamics','s5 s6','Blade-to-blade variation, friction dampers and localisation of vibration.',''],
-
-['k1','K',2,'Control theory','f4','Feedback, Laplace transforms, stability and PID controllers.','Simulate a first-order spool model with a PID speed controller in Python and tune it.'],
-['k2','K',3,'Engine control laws & limiters','k1 c4','Thrust setting by fan speed or EPR, acceleration schedules and protective limits.',''],
-['k3','K',3,'FADEC architecture','k2','Dual-channel electronic control, redundancy and fault accommodation.',''],
-['k4','K',2,'Fuel system','a2','Pumps, metering valves, manifolds and fuel nozzles.',''],
-['k5','K',3,'Variable geometry & actuators','k4 m4','Variable stator vanes, bleed valves and their scheduling.',''],
-['k6','K',2,'Engine sensors','f1','Thermocouples, EGT, pressure transducers and speed pickups.',''],
-['k7','K',4,'Vibration & oil debris monitoring','k6 s6','Accelerometers, tracking filters and magnetic chip detectors.',''],
-['k8','K',2,'Starting, ignition & accessories','k4','Air and electric starters, igniters and the start sequence.',''],
-['k9','K',3,'Bleed & electrical power extraction','k8','Customer bleed, generators and their effect on engine performance.',''],
-['k10','K',5,'Model-based & robust control','k2 f3','On-board engine models, state estimation and robust multivariable control.',''],
-['k11','K',4,'Certified software & hardware','k3','DO-178C and DO-254 assurance for flight-critical code.',''],
-['k12','K',3,'Anti-ice & environmental systems','k9','Inlet anti-icing and supplying cabin air.',''],
-['k13','K',2,'Instrumentation lab','k6 f9','Building and calibrating a small sensor rig.','Wire a K-type thermocouple and pressure sensor to an Arduino and log a heat-gun test in Python.'],
-
-['o1','O',3,'Test cells & correlation','c4 k6','Indoor and outdoor test beds, measurement uncertainty and cell correlation.',''],
-['o2','O',3,'Certification basis','a2','EASA CS-E, FAA 14 CFR Part 33 and ICAO environmental annexes.',''],
-['o3','O',4,'Certification tests','o2 s10','Blade-off, bird ingestion, ice, water, hail and 150-hour endurance tests.',''],
-['o4','O',4,'Reliability & safety analysis','f7 o2','FMEA, fault trees, ARP4761 and ETOPS in-flight shutdown rates.',''],
-['o5','O',2,'Maintenance philosophy','a2','On-condition maintenance, life-limited parts and modular design.',''],
-['o6','O',2,'Borescope inspection','o5','Looking inside an assembled engine to find damage.','Use a cheap USB borescope inside a car engine or lawnmower and grade what you see.'],
-['o7','O',3,'Shop visits & overhaul','o5','Disassembly, repair, part replacement and performance restoration.',''],
-['o8','O',3,'Engine health monitoring','k6 o5','Trend monitoring of EGT, fuel flow and vibration from flight data.','Plot EGT margin trends from the NASA C-MAPSS turbofan degradation data set.'],
-['o9','O',4,'Gas path diagnostics','o8 c11','Isolating which component has degraded from measured deltas.',''],
-['o10','O',5,'Prognostics & machine learning','o9 f7','Remaining useful life prediction with physics and data models.','Train a remaining-useful-life model on C-MAPSS and compare with a physics-informed baseline.'],
-['o11','O',5,'Digital twins','o10 c10','Per-engine models that update with fleet data to plan maintenance.',''],
-['o12','O',3,'Engine economics','o5','Cost of ownership, shop-visit costs and power-by-the-hour contracts.',''],
-['o13','O',3,'Operations & EGT margin','c4','Derate, flight envelope, hot-and-high operation and EGT margin erosion.',''],
-['o14','O',4,'Capstone: run a model turbojet','o1 k13 c6','Instrument and run a hobby-class micro turbojet under supervision, then match a cycle model to it.','With a club or university lab and proper safety, log thrust, EGT, rpm and fuel flow from a micro turbojet and calibrate your cycle model.'],
-
-['n1','N',2,'Climate targets & roadmaps','b1','Net-zero goals, CORSIA, ICAO CO2 standard and technology roadmaps.',''],
-['n2','N',3,'Geared & ultra-high-bypass fans','a11 c6','Bigger, slower fans and the gearbox, nacelle and weight challenges.',''],
-['n3','N',4,'Open rotor & open fan','n2 i10','Unducted fans for a step change in propulsive efficiency, and their noise.',''],
-['n4','N',4,'Hybrid-electric propulsion','k9 c9','Series, parallel and turboelectric architectures.','Size a parallel-hybrid power train for a 50-seat regional aircraft and compare fuel burn.'],
-['n5','N',3,'Electric machines & power electronics','f4','Motors, generators, inverters and batteries for aircraft.',''],
-['n6','N',4,'Hydrogen combustion','b9','Fast-burning hydrogen, flashback and micromix combustors.',''],
-['n7','N',4,'Cryogenic hydrogen systems','h2','Liquid hydrogen tanks, boil-off and fuel heating.',''],
-['n8','N',4,'Fuel cells','b2 n5','PEM and solid oxide fuel cells as aircraft power sources.',''],
-['n9','N',5,'Pressure-gain & detonation combustion','b5 t9','Rotating detonation engines and constant-volume combustion.',''],
-['n10','N',5,'Hypersonic & combined cycles','a7 i2','Scramjets, turbine-based combined cycle and precooled engines.',''],
-['n11','N',4,'Intercooled & recuperated cycles','c6 h2','Heat exchangers inside the engine to raise efficiency.',''],
-['n12','N',4,'Distributed propulsion','i7 n4','Many small propulsors spread across the airframe.',''],
-['n13','N',5,'MDO & uncertainty quantification','f13 c9 f7','Optimising engine and aircraft together under uncertainty.','Couple your cycle model to an optimiser (e.g. OpenMDAO) and find the minimum-fuel bypass ratio for a mission.']
+["f1","F",1,"Algebra, trigonometry & units","","Manipulating equations, angles and SI or imperial units; dimensional analysis catches most engineering mistakes.","Convert 100,000 lbf of thrust to kN and a fuel flow in lb/h to kg/s, then check each by dimensional analysis.","Like a recipe that mixes cups and grams: get the units wrong and the cake, or the engine, fails."],
+["f2","F",1,"Calculus","f1","Derivatives and integrals: rates of change, areas and the language of every conservation law.","","A car's speedometer is a derivative and its odometer is an integral."],
+["f3","F",2,"Vectors & linear algebra","f2","Vectors, matrices, eigenvalues; needed for velocity triangles, stress tensors and vibration modes.","","Swimming across a river: your direction and the current's add up like arrows."],
+["f4","F",2,"Ordinary differential equations","f2","First and second order ODEs, damping and response; models spool dynamics, heat-up and control loops.","","A cup of tea cooling: how fast it cools depends on how hot it still is."],
+["f5","F",1,"Newtonian mechanics & statics","f1","Forces, moments, momentum and free-body diagrams: where thrust comes from.","","Push a shopping trolley and it pushes back on your hands just as hard."],
+["f6","F",2,"Dynamics & vibration basics","f5 f4","Rigid-body rotation, inertia, natural frequency and resonance of spring-mass systems.","Measure the natural frequency of a ruler clamped to a desk with a phone accelerometer app and compare with theory.","A child on a swing goes highest when you push at just the right rhythm."],
+["f7","F",2,"Probability & statistics","f2","Distributions, regression and uncertainty; the basis of reliability, lifing and health monitoring.","","A weather forecast is never certain, but you can still plan around a 70% chance of rain."],
+["f8","F",3,"Numerical methods","f3 f4","Root finding, interpolation, quadrature, ODE integrators and linear solvers.","Write a Newton-Raphson solver and use it to find the Mach number for a given area ratio.","Guess and improve, like tuning a guitar string closer and closer to the note."],
+["f9","F",2,"Scientific programming in Python","f2","NumPy, SciPy and Matplotlib; the tool you will use for every calculation in this tree.","Set up a Jupyter environment and plot the ISA standard atmosphere from 0 to 15 km.","A calculator that remembers every step and can repeat it a million times."],
+["f10","F",2,"Engineering drawing & CAD","f1","Reading drawings, tolerances and 3D modelling in a tool such as FreeCAD or Onshape.","Model a simple compressor blade and disc in FreeCAD or Onshape from published dimensions.","Lego instructions for real parts: everyone builds the same thing from the drawing."],
+["f11","F",4,"Tensor calculus & continuum mechanics","f3 f4","Stress and strain tensors and the general balance laws that unify fluids and solids.","","Treating sand on a beach as one smooth surface, even though it is made of grains."],
+["f12","F",4,"PDEs & spectral methods","f4 f8","Wave, heat and Navier-Stokes type equations, Fourier analysis and their numerical solution.","","How a drop of ink spreads through water, in space and time at once."],
+["f13","F",3,"Optimisation methods","f3 f8","Gradient-based and evolutionary optimisation, constraints and adjoints.","","Finding the lowest point of a foggy valley by always stepping downhill."],
+["a1","A",1,"Newton's third law & thrust","f5","An engine pushes air backwards so the air pushes the engine forwards; thrust equals mass flow times velocity change.","Inflate a balloon, let it go along a string, and estimate its thrust from the travel time.","Let go of an untied balloon: air rushes out one way and the balloon flies the other."],
+["a2","A",1,"Anatomy of a gas turbine","a1","Inlet, compressor, combustor, turbine and nozzle, and what each does to the air.","","Suck, squeeze, bang, blow: a car engine's four strokes, happening all at once in different places."],
+["a3","A",2,"Engine station numbering","a2","The standard numbering of positions through the engine (SAE ARP755), used in every textbook and data sheet.","","Like platform numbers at a station, so everyone knows exactly where \"station 4\" is."],
+["a4","A",1,"Turbojet","a2","The simplest jet engine: all air goes through the core and leaves as a fast, hot jet.","","A garden hose with your thumb over the end: a narrow, very fast jet."],
+["a5","A",1,"Turbofan & bypass ratio","a4","Most air bypasses the core and is pushed by a large fan; the key to quiet, efficient airliners.","","Rowing with a big oar beats splashing with a spoon: move lots of air gently."],
+["a6","A",1,"Turboprop & turboshaft","a4","The turbine drives a propeller or a helicopter rotor through a gearbox instead of making jet thrust.","","A hairdryer motor driving a propeller, except the motor is a jet engine core."],
+["a7","A",2,"Ramjets, scramjets & pulse jets","a4","Engines with no rotating machinery, compressing air by forward speed alone.","","A funnel pushed through the air so fast that the air squeezes itself."],
+["a8","A",2,"APUs & industrial derivatives","a6","Auxiliary power units, marine and power-generation gas turbines derived from aero engines.","","The small engine in the tail that keeps the lights and air conditioning on at the gate."],
+["a9","A",1,"History: Whittle to the high-bypass era","a2","From Frank Whittle and Hans von Ohain in the 1930s through the 747's JT9D to today's giant fans.","","Like the jump from steam trains to bullet trains, inside one lifetime."],
+["a10","A",2,"Engine families compared","a5 a9","GE90 and GE9X, Rolls-Royce Trent, CFM LEAP, Pratt & Whitney GTF, and military F119 and F135.","Build a comparison table of five engines: thrust, bypass ratio, pressure ratio, fan diameter, weight.","Comparing car models: same physics, different trade-offs in size, power and fuel use."],
+["a11","A",2,"Multi-spool & geared architectures","a5","Two and three shafts at different speeds, and gearboxes that let the fan turn slowly.","","Bicycle gears letting your legs and the wheel each turn at a comfortable speed."],
+["a12","A",3,"Military engines & afterburning","a11","Low-bypass fans, reheat, variable cycles and the trade-offs of supersonic flight.","","A sprinter versus a marathon runner: fighters trade fuel economy for bursts of power."],
+["a13","A",2,"Cutaway & teardown study","a3","Recognising every part on a real engine or museum cutaway.","Visit a museum cutaway or use teardown photos to label every station and component, then sketch the gas path.","Taking apart an old clock to see how every gear fits together."],
+["t1","T",2,"First law & thermodynamic properties","f2","Energy conservation, enthalpy, work and heat in open and closed systems.","","A bank account for energy: whatever comes in as heat or work must show up somewhere."],
+["t2","T",2,"Second law & entropy","t1","Why real processes lose work, and how entropy measures it.","","A room never tidies itself; mess spreads, and entropy keeps the score."],
+["t3","T",2,"Ideal gas & gas properties","t1","Specific heats, gamma, and how they change with temperature and fuel-air ratio.","Code temperature-dependent cp for air from NASA polynomials and compare constant-cp errors at 1,700 K.","Air is a springy crowd of molecules, and how springy it is changes as it heats up."],
+["t4","T",1,"Fluid statics & Bernoulli","f5","Pressure, buoyancy and the trade between pressure and velocity in a flow.","","Hold your hand out of a car window: faster air means lower pressure, and your hand lifts."],
+["t5","T",2,"Control-volume conservation laws","t1 t4 f3","Mass, momentum and energy balances on a box drawn around any component.","","Counting people walking in and out of a shop to know how many are inside."],
+["t6","T",3,"Viscous flow & boundary layers","t5 f4","Friction near walls, laminar and turbulent layers, separation and adverse pressure gradients.","","Honey on a spoon: the layer touching the metal barely moves."],
+["t7","T",4,"Turbulence & its modelling","t6 f12","Turbulent energy cascade and RANS, LES and DNS approaches to predicting it.","","Smoke rising from a candle: smooth at first, then breaking into swirls."],
+["t8","T",3,"Compressible flow & isentropic relations","t3 t5","Mach number, stagnation properties, area-velocity relation and choking.","Tabulate isentropic flow functions in Python and reproduce a textbook gas table.","Pinch a hose and the water speeds up, until in air you hit the speed of sound and can't go faster."],
+["t9","T",3,"Shocks & expansion waves","t8","Normal and oblique shocks and Prandtl-Meyer expansions.","Photograph shock diamonds in a video of an afterburner and estimate the jet Mach number from their spacing.","A traffic jam that appears suddenly on a motorway: the flow changes in an instant."],
+["t10","T",3,"Fanno & Rayleigh flow","t8","Compressible flow with friction and with heat addition: the physics of ducts and combustors.","","Water slowing in a long rough pipe, or changing as you heat the pipe."],
+["t11","T",2,"Airfoil & cascade aerodynamics","t4","Lift, drag, incidence and how blades in a row behave like wings.","","Tilt your hand out of a car window and you feel it lift: every blade is a little wing."],
+["t12","T",3,"CFD fundamentals","t5 f8 f9","Finite-volume discretisation, meshing, boundary conditions and verifying results.","Run a 2D convergent-divergent nozzle in SU2 or OpenFOAM and compare the shock position with 1D theory.","Weather forecasting for a tiny world: chop the air into boxes and solve each one."],
+["t13","T",4,"Exergy & loss accounting","t2","Tracing where useful work is destroyed across an engine, component by component.","","Tracking where your salary goes each month, but for useful energy."],
+["t14","T",5,"High-fidelity CFD: LES & DNS","t7 t12","Scale-resolving simulation, high-order schemes and exascale computing for turbomachinery.","","Filming turbulence frame by frame in ultra-high definition instead of a blurry average."],
+["c1","C",2,"The thrust equation","a1 t5","Net thrust from momentum change and nozzle pressure terms, minus ram drag.","Compute thrust for a turbojet given mass flow, jet velocity and flight speed, with and without a pressure term.","The kick of a fire hose: thrust is how much air you throw back, and how fast."],
+["c2","C",2,"Ideal Brayton cycle","t2 t3","Compression, heat addition, expansion and rejection; efficiency set by pressure ratio.","","A pressure cooker joined to a pinwheel: squeeze, heat, then let it spin something."],
+["c3","C",2,"Thermal, propulsive & overall efficiency","c1 c2","Why a big slow jet beats a small fast one, and how the two efficiencies combine.","","A car's fuel economy, split into how well the engine burns fuel and how well the wheels push."],
+["c4","C",2,"Specific thrust & TSFC","c3","The two figures of merit every engine is judged by.","","Miles per gallon and power per kilo: the two numbers every engine brags about."],
+["c5","C",3,"Component losses & polytropic efficiency","c2 t8","Real compressors and turbines, pressure losses and why polytropic efficiency is used.","","Friction in a bike chain: every real part loses a little energy."],
+["c6","C",3,"Parametric on-design cycle analysis","c4 c5","Choosing bypass ratio, pressure ratio and turbine entry temperature for a design point.","Write a Python turbofan cycle model and plot TSFC against specific thrust for a sweep of bypass ratios.","Designing a recipe for one exact occasion before you ever cook it."],
+["c7","C",4,"Off-design & component matching","c6 m4","How components on a shaft find a joint operating point away from the design condition.","","A team of rowers who must keep the same pace even when some of them tire."],
+["c8","C",4,"Ratings & performance maps","c7","Take-off, climb and cruise ratings, flat rating and how thrust changes with altitude and speed.","","A car feels weaker on a hot mountain road; engines are rated with that in mind."],
+["c9","C",4,"Mission analysis & engine sizing","c6","Sizing an engine for a whole aircraft mission, not one point.","","Choosing a car for your actual daily commute, not for its top speed."],
+["c10","C",4,"Transient performance","c7 f4","Accelerations, decelerations, spool inertia, heat soakage and surge margin use.","","Stamp on a car's accelerator and the engine needs a moment to spin up."],
+["c11","C",4,"Deterioration & gas path analysis","c7","How wear shifts component efficiencies, and inferring them from measurements.","","A runner slowing with age, and a coach working out which muscle is weak."],
+["c12","C",3,"Cycle tools: GasTurb, NPSS, pyCycle","c6 f9","Industry and open-source tools for building full engine performance models.","Rebuild your Python model in NASA pyCycle and match its design point within one percent.","A professional spreadsheet built just for engines."],
+["c13","C",5,"Adaptive cycles & cycle optimisation","c9 f13","Three-stream adaptive engines and optimising cycles with mission and technology uncertainty.","","A car that can switch between sport and eco mode mid-journey."],
+["i1","I",3,"Subsonic inlets & lip design","t6 t8","Delivering uniform, low-loss air to the fan at take-off, cruise and crosswind.","","A trumpet's mouthpiece: shape the opening so air enters smoothly."],
+["i2","I",4,"Supersonic inlets","t9 i1","Shock systems, ramps, bleed, buzz and unstart.","","A snowplough's angle: slow fast air with gentle shocks instead of one big slam."],
+["i3","I",4,"Inlet distortion & fan coupling","i1 m3","Non-uniform flow into the fan and its effect on stall margin and blade vibration.","","Wind gusting unevenly onto a pinwheel makes it wobble."],
+["i4","I",3,"Nozzles: convergent & C-D","t8","Choking, under- and over-expansion, and nozzle sizing.","Build a printed or cardboard C-D nozzle on a shop-vac or compressed air line and measure pressures.","A garden hose nozzle: shape the exit and you choose the speed."],
+["i5","I",4,"Mixers, afterburners & vectoring","i4 b3","Mixing core and bypass flows, reheat systems and thrust vectoring nozzles.","","Throwing extra fuel on a campfire: afterburners burn fuel after the turbine for a big boost."],
+["i6","I",3,"Thrust reversers","i4","Cascade, target and pivoting-door reversers and their loads.","","Cupping your hand over a hose so the water sprays forwards and pushes you back."],
+["i7","I",3,"Nacelle & pylon integration","i1 t11","Installed drag, interference and why engine placement matters.","","A roof box adds drag to a car; where the engine hangs on the wing matters the same way."],
+["i8","I",2,"Acoustics basics","f2","Sound waves, decibels, spectra and tones versus broadband noise.","Record take-off noise with a phone at an airport fence and plot its spectrum in Python.","Ripples spreading on a pond, measured in decibels."],
+["i9","I",4,"Jet noise & Lighthill's analogy","i8 t7","Turbulent mixing as a sound source and how bypass ratio reduces it.","","Wind howling round a building: the turbulence itself makes the sound."],
+["i10","I",4,"Fan noise & acoustic liners","i8 m3","Rotor-stator tones, buzz-saw noise and honeycomb liners that absorb them.","","A siren's steady tone: blades passing vanes chop the air at a fixed pitch."],
+["i11","I",3,"Noise certification","i8","ICAO Annex 16 Volume I, EPNdB and the three certification points.","","A driving test for noise, measured at three set points around the airport."],
+["i12","I",5,"Boundary-layer ingestion & PAI","i7 c9","Swallowing the airframe's slow air for efficiency, and propulsion-airframe integration research.","","A cyclist drafting behind a truck, reusing slow air to save effort."],
+["m1","M",2,"Euler equation & velocity triangles","c1 f3","Work done by a rotor equals the change in swirl times blade speed.","Draw velocity triangles for a fan blade at hub and tip from published dimensions and rpm.","Running in the rain: the rain falls straight down but hits you at an angle."],
+["m2","M",3,"Flow coefficient, loading & reaction","m1","Dimensionless parameters and the Smith chart for choosing stage shapes.","","Gear ratios for blades: a few numbers tell you whether a stage is relaxed or strained."],
+["m3","M",3,"Axial compressors & fans","m2 t6","Diffusion, stage pressure ratio, transonic fans and multi-stage matching.","","A relay team of tiny wings, each squeezing the air a little more."],
+["m4","M",3,"Compressor maps, stall & surge","m3","Speed lines, working line, rotating stall, surge cycles and margin.","Use a car turbocharger map to plot the working line of a small engine and find the surge margin.","Blow too hard into a thin straw and the flow suddenly chokes and coughs back."],
+["m5","M",3,"Centrifugal compressors","m2","Impellers, diffusers and their use in small engines and helicopter turboshafts.","","A salad spinner flinging air outwards."],
+["m6","M",3,"Axial turbines","m2","Nozzle guide vanes, rotors, high work stages and choking.","","A windmill in a hurricane of hot gas, taking energy out to turn the shaft."],
+["m7","M",4,"Loss mechanisms","m3 m6 t9","Profile, secondary, tip-leakage and shock losses and how to predict them.","","Leaks in a bucket: every gap and rough patch loses a bit of energy."],
+["m8","M",4,"3D blade design","m7 f10","From 2D profiles to stacked 3D blades with sweep, lean and end-wall contouring.","","Sculpting a blade like a wing that twists and leans to fit the flow."],
+["m9","M",4,"Meanline & throughflow design","m2 c6","First-pass design of a multi-stage machine along its mean radius, then across the span.","Write a meanline code for a 3-stage compressor and check it against a published design.","Planning a road trip along the main road before checking every side street."],
+["m10","M",4,"Turbomachinery CFD","m8 t12","Multi-row steady and unsteady RANS with mixing planes.","Run a single blade-row case (e.g. NASA Rotor 37) and compare the speed line with test data.","A virtual wind tunnel for spinning blades."],
+["m11","M",5,"Stall inception & stability control","m4 t7","Spikes and modal waves, casing treatment and active control.","","Spotting the first wobble of a spinning top before it falls."],
+["m12","M",5,"Flutter & forced response","m8 s5","Coupled fluid-structure vibration of blades.","","A flag flapping in the wind: air and structure feeding each other."],
+["m13","M",5,"Unsteady rotor-stator interaction","m10","Wakes, potential fields, clocking and harmonic-balance methods.","","Rowers feeling the wake of the boat in front."],
+["b1","B",1,"Combustion chemistry basics","f1","Fuel plus oxygen gives heat, CO2 and water; stoichiometry and heating value.","Compute the stoichiometric fuel-air ratio of kerosene and how much air a 777 burns per second at cruise.","A cake recipe: get the ratio of fuel to oxygen wrong and it goes badly."],
+["b2","B",2,"Flame temperature & equilibrium","b1 t1","Adiabatic flame temperature, dissociation and chemical equilibrium.","","The hottest a campfire could ever get, if no heat escaped."],
+["b3","B",2,"Combustor architecture","a2","Annular and can combustors, swirlers, primary, intermediate and dilution zones.","","A fireplace with a chimney: a fire zone first, then extra air to cool the gases."],
+["b4","B",3,"Chemical kinetics","b2 f4","Reaction rates, mechanisms and ignition delay.","Use Cantera to compute ignition delay of a kerosene surrogate against temperature.","Some reactions are slow rust, others a lightning flash; kinetics is the timing."],
+["b5","B",3,"Premixed & diffusion flames","b4 t6","Flame speed, stretch, stabilisation and flammability limits.","","A gas-stove flame versus a candle flame: premixed versus diffusion."],
+["b6","B",3,"Atomisation & sprays","t6","Pressure-swirl and airblast atomisers, droplet size and evaporation.","","Perfume spray versus pouring from the bottle: tiny drops burn fast."],
+["b7","B",3,"Ignition, relight & lean blowout","b5 b6","Starting at altitude and keeping the flame alight.","","Lighting a match in a strong wind, and keeping it lit."],
+["b8","B",3,"Emissions: NOx, CO, UHC & soot","b4","How each pollutant forms and the trade-offs between them.","Use Cantera to map thermal NOx against equivalence ratio and residence time.","A car's exhaust test: everything that comes out besides CO2 and water."],
+["b9","B",4,"Low-emission combustors","b8 b5","Rich-quench-lean, lean-burn (e.g. TAPS) and lean premixed prevaporised concepts.","","Burning lean, like a gas stove's clean blue flame, to make less NOx."],
+["b10","B",5,"Thermoacoustic instabilities","b9 i8","Flame-acoustic coupling that can shake a combustor apart, and how to damp it.","","Microphone feedback squeal, but with fire."],
+["b11","B",5,"Turbulent combustion modelling","b5 t7","Flamelet, PDF and LES approaches to reacting flow.","","Forecasting where every flicker of a bonfire will go."],
+["b12","B",2,"Jet fuels & specifications","b1","Jet A, Jet A-1 and JP-8: properties, freezing point and thermal stability.","","Diesel versus petrol at the pump: jet fuel has its own strict recipe."],
+["b13","B",3,"Sustainable aviation fuels","b12","HEFA, Fischer-Tropsch, alcohol-to-jet and e-fuels, blending limits and lifecycle CO2.","","Used cooking oil and farm waste turned into jet fuel."],
+["b14","B",4,"Contrails & non-CO2 effects","b8","Soot, water vapour and contrail cirrus and their climate impact.","","The white trails behind planes, which can warm the planet more than you'd think."],
+["h1","H",2,"Conduction, convection & radiation","t1 f4","The three modes of heat transfer and simple resistance networks.","","A spoon in hot soup (conduction), wind on your face (convection), sun on your skin (radiation)."],
+["h2","H",3,"Convective correlations","h1 t6","Nusselt, Reynolds and Prandtl numbers, and estimating heat transfer coefficients.","","Why a breeze cools you faster than still air, put into numbers."],
+["h3","H",4,"Internal blade cooling","h2 m6","Serpentine passages, rib turbulators, pin fins and impingement.","","Cool air running through channels inside the blade, like veins carrying blood."],
+["h4","H",4,"Film cooling","h2","Blowing a protective layer of cool air over the surface, and its effectiveness.","","Blowing on hot soup: a thin layer of cool air shields the surface."],
+["h5","H",3,"Thermal barrier coatings","h1 x5","Ceramic layers that drop metal temperature by 100 K or more.","","An oven glove for turbine blades."],
+["h6","H",4,"Secondary air system","h2 s7","Internal flows that cool discs, seal cavities and balance bearing loads.","","A building's hidden ventilation system, inside the engine."],
+["h7","H",3,"Combustor liner cooling","h2 b3","Effusion, film and tile cooling of the combustor walls.","","A double-walled pan that keeps its outer wall cool."],
+["h8","H",5,"Conjugate heat transfer","h3 t12","Solving fluid and solid temperature together for accurate blade life.","","Working out how hot the soup and the bowl get, together."],
+["h9","H",3,"Thermal management","h2","Oil and fuel heat exchangers and the growing heat loads of electrified aircraft.","","A car radiator: oil and fuel swap heat to stay in the right range."],
+["h10","H",5,"Rotating-cavity heat transfer","h6","Buoyancy-driven flow and heat transfer in rotating disc cavities.","","Air swirling inside a spinning salad bowl that is warm at the rim."],
+["h11","H",4,"Experimental heat transfer","h2","Liquid crystals, infrared thermography and transient techniques.","Measure a heat transfer coefficient on a heated plate in a fan jet with a thermal camera or thermocouples.","A thermal camera turning heat into a colour picture."],
+["h12","H",4,"Blade cooling design model","h3 h4","1D network models linking coolant flow to metal temperature and life.","Build a 1D cooled-blade model in Python and find the coolant flow that keeps metal below 1,300 K.","Working out how much cooling a pot needs so it never boils over."],
+["x1","X",1,"Materials science basics","f1","Atoms, crystals, grains and phases: why metals behave as they do.","","Metals are oranges stacked in a crate; how they stack decides how strong they are."],
+["x2","X",2,"Mechanical properties","x1 f5","Stress-strain curves, strength, ductility, toughness and hardness.","Analyse a published tensile test data set to extract modulus, yield and ultimate strength.","A rubber band versus chewing gum: strength, stiffness and toughness are different things."],
+["x3","X",3,"Nickel superalloys","x2","Gamma-prime precipitation strengthening and why these alloys survive in turbines.","","Reinforced concrete at the atomic scale: tiny cubes block slipping and cracks."],
+["x4","X",4,"Single-crystal & DS casting","x3","Removing grain boundaries to beat creep in turbine blades.","","One giant crystal, like a single block of ice with no cracks between grains."],
+["x5","X",3,"Coatings","x3","Bond coats, aluminides, thermal and environmental barrier coatings.","","Sunscreen and paint for metal."],
+["x6","X",3,"Titanium alloys","x2","Light, strong alloys for fans and compressors, and titanium fire risk.","","As strong as steel at about half the weight, like a bike frame upgrade."],
+["x7","X",4,"Ceramic matrix composites","x2","SiC/SiC parts that run hotter than metal with less cooling.","","Pottery that doesn't shatter: ceramic fibres woven inside ceramic."],
+["x8","X",3,"Polymer composite fan blades & cases","x2","Carbon-fibre fan blades and Kevlar-wrapped containment cases.","","A carbon-fibre bicycle or tennis racket, shaped into a fan blade."],
+["x9","X",4,"Powder-metallurgy discs","x3","Fine-grain nickel discs for the highest-stressed rotating parts.","","Pressing metal powder like a cake mix so every bit is identical."],
+["x10","X",3,"Forging, casting & machining","x2 f10","Investment casting, closed-die forging, blisks and precision machining.","","A blacksmith's hammer, a chocolate mould and a precision lathe."],
+["x11","X",3,"Additive manufacturing","x10","3D-printed fuel nozzles, brackets and repair of blades.","","A 3D printer that prints metal."],
+["x12","X",3,"Non-destructive testing","x2","Ultrasonic, eddy current, X-ray and fluorescent penetrant inspection.","Try a dye-penetrant kit on a cracked metal part and document the indication.","An X-ray at the doctor's, for metal parts."],
+["x13","X",4,"Oxidation, corrosion & degradation","x3","Hot corrosion, oxidation and rafting of superalloys in service.","","Rust, but at 1,000 °C and much sneakier."],
+["x14","X",5,"Alloy design & ICME","x3 x9","Designing new alloys computationally with CALPHAD and multiscale models.","","Inventing a new recipe on a computer before baking it."],
+["s1","S",2,"Centrifugal stress in blades & discs","f5 x2","Rotating parts pull themselves apart; hoop and radial stresses in discs.","Compute the root stress of a fan blade at red-line speed with a simple tapered-beam model.","Swing a bucket of water round your head and feel it pull outwards."],
+["s2","S",3,"Finite element analysis","s1 f8","Meshing, element types, boundary conditions and verifying results.","Model a turbine disc in CalculiX and compare burst margin with hand calculation.","Cutting a part into thousands of tiny Lego bricks and solving each one."],
+["s3","S",3,"Fatigue: LCF & HCF","x2","Low-cycle fatigue from flights and high-cycle fatigue from vibration; Goodman diagrams.","","Bend a paperclip back and forth and it eventually snaps."],
+["s4","S",4,"Creep & lifing","s3 x3","Larson-Miller curves and calculating safe life of hot parts.","","A bookshelf slowly sagging over the years under heavy books."],
+["s5","S",3,"Blade vibration & Campbell diagrams","f6 s1","Natural frequencies, engine-order excitation and resonance crossings.","Tap-test a metal ruler or blade, find its modes from a microphone recording, and draw a Campbell diagram.","A wine glass shattering when a singer hits its exact note."],
+["s6","S",4,"Rotordynamics","f6 s2","Critical speeds, unbalance response, whirl and stability of shafts.","Write a Jeffcott rotor model and then a transfer-matrix code to find the first two critical speeds.","A washing machine walking across the floor on its spin cycle."],
+["s7","S",3,"Bearings, seals & dampers","f6","Ball and roller bearings, labyrinth and brush seals, squeeze-film dampers.","","Skateboard wheel bearings, for a shaft spinning at 10,000 rpm."],
+["s8","S",3,"Lubrication & oil system","s7","Oil pumps, scavenge, filters, chip detectors and oil cooling.","","Engine oil in a car: it cools, cleans and lubricates."],
+["s9","S",3,"Gearboxes","s7","Accessory gearboxes and the fan reduction gear of geared turbofans.","","Bicycle gears built to carry tens of thousands of horsepower."],
+["s10","S",4,"Containment, bird strike & FOD","s2 x8","Keeping a released blade inside the case and surviving ingested birds.","","A safety cage that catches a flying blade."],
+["s11","S",4,"Fracture mechanics & damage tolerance","s3","Crack growth, Paris law and inspection intervals.","","A chip in a windscreen: know how fast it grows and inspect before it spreads."],
+["s12","S",5,"Probabilistic design & lifing","s11 f7","Treating material and load scatter statistically to set part lives.","","Planning for the weakest part in the batch, not the average one."],
+["s13","S",5,"Mistuning & nonlinear dynamics","s5 s6","Blade-to-blade variation, friction dampers and localisation of vibration.","","A choir slightly out of tune, where small differences make some voices much louder."],
+["k1","K",2,"Control theory","f4","Feedback, Laplace transforms, stability and PID controllers.","Simulate a first-order spool model with a PID speed controller in Python and tune it.","Adjusting a shower by hand until it is just the right temperature."],
+["k2","K",3,"Engine control laws & limiters","k1 c4","Thrust setting by fan speed or EPR, acceleration schedules and protective limits.","","Cruise control rules: accelerate smoothly and never exceed the limits."],
+["k3","K",3,"FADEC architecture","k2","Dual-channel electronic control, redundancy and fault accommodation.","","Two pilots instead of one: if one computer fails, the other takes over."],
+["k4","K",2,"Fuel system","a2","Pumps, metering valves, manifolds and fuel nozzles.","","A heart pumping exactly the right amount of blood."],
+["k5","K",3,"Variable geometry & actuators","k4 m4","Variable stator vanes, bleed valves and their scheduling.","","Venetian blinds that open and close to manage the airflow."],
+["k6","K",2,"Engine sensors","f1","Thermocouples, EGT, pressure transducers and speed pickups.","","A meat thermometer and a tyre pressure gauge."],
+["k7","K",4,"Vibration & oil debris monitoring","k6 s6","Accelerometers, tracking filters and magnetic chip detectors.","","A doctor's stethoscope listening to the engine."],
+["k8","K",2,"Starting, ignition & accessories","k4","Air and electric starters, igniters and the start sequence.","","Starting a lawnmower: spin it up first, then light it."],
+["k9","K",3,"Bleed & electrical power extraction","k8","Customer bleed, generators and their effect on engine performance.","","Borrowing a little engine power to run the plane's electrics and cabin air."],
+["k10","K",5,"Model-based & robust control","k2 f3","On-board engine models, state estimation and robust multivariable control.","","A smart thermostat that predicts how the house will warm up."],
+["k11","K",4,"Certified software & hardware","k3","DO-178C and DO-254 assurance for flight-critical code.","","The strictest homework checking in the world, for software."],
+["k12","K",3,"Anti-ice & environmental systems","k9","Inlet anti-icing and supplying cabin air.","","A car's heated windscreen, for the engine's inlet."],
+["k13","K",2,"Instrumentation lab","k6 f9","Building and calibrating a small sensor rig.","Wire a K-type thermocouple and pressure sensor to an Arduino and log a heat-gun test in Python.","Building your own little weather station."],
+["o1","O",3,"Test cells & correlation","c4 k6","Indoor and outdoor test beds, measurement uncertainty and cell correlation.","","A treadmill fitness test for engines."],
+["o2","O",3,"Certification basis","a2","EASA CS-E, FAA 14 CFR Part 33 and ICAO environmental annexes.","","A driving licence for engines."],
+["o3","O",4,"Certification tests","o2 s10","Blade-off, bird ingestion, ice, water, hail and 150-hour endurance tests.","","Car crash tests, but firing birds, ice and hail at the engine."],
+["o4","O",4,"Reliability & safety analysis","f7 o2","FMEA, fault trees, ARP4761 and ETOPS in-flight shutdown rates.","","Checking every way a bridge could fail before opening it."],
+["o5","O",2,"Maintenance philosophy","a2","On-condition maintenance, life-limited parts and modular design.","","Servicing a car by its condition, not just the calendar."],
+["o6","O",2,"Borescope inspection","o5","Looking inside an assembled engine to find damage.","Use a cheap USB borescope inside a car engine or lawnmower and grade what you see.","An endoscope camera, peeking inside without taking anything apart."],
+["o7","O",3,"Shop visits & overhaul","o5","Disassembly, repair, part replacement and performance restoration.","","A full car restoration in a workshop."],
+["o8","O",3,"Engine health monitoring","k6 o5","Trend monitoring of EGT, fuel flow and vibration from flight data.","Plot EGT margin trends from the NASA C-MAPSS turbofan degradation data set.","A smartwatch noticing your resting heart rate creeping up."],
+["o9","O",4,"Gas path diagnostics","o8 c11","Isolating which component has degraded from measured deltas.","","A doctor using test results to work out which organ is the problem."],
+["o10","O",5,"Prognostics & machine learning","o9 f7","Remaining useful life prediction with physics and data models.","Train a remaining-useful-life model on C-MAPSS and compare with a physics-informed baseline.","Predicting when your tyres will wear out from how you drive."],
+["o11","O",5,"Digital twins","o10 c10","Per-engine models that update with fleet data to plan maintenance.","","A virtual copy of your engine that ages alongside the real one."],
+["o12","O",3,"Engine economics","o5","Cost of ownership, shop-visit costs and power-by-the-hour contracts.","","Leasing versus buying a car, but for engines."],
+["o13","O",3,"Operations & EGT margin","c4","Derate, flight envelope, hot-and-high operation and EGT margin erosion.","","Not flooring the accelerator every time, so the car lasts longer."],
+["o14","O",4,"Capstone: run a model turbojet","o1 k13 c6","Instrument and run a hobby-class micro turbojet under supervision, then match a cycle model to it.","With a club or university lab and proper safety, log thrust, EGT, rpm and fuel flow from a micro turbojet and calibrate your cycle model.","Building and test-firing a model engine, like a rocketry club."],
+["n1","N",2,"Climate targets & roadmaps","b1","Net-zero goals, CORSIA, ICAO CO2 standard and technology roadmaps.","","A diet plan for aviation's carbon footprint."],
+["n2","N",3,"Geared & ultra-high-bypass fans","a11 c6","Bigger, slower fans and the gearbox, nacelle and weight challenges.","","An even bigger, slower oar for rowing."],
+["n3","N",4,"Open rotor & open fan","n2 i10","Unducted fans for a step change in propulsive efficiency, and their noise.","","Taking the casing off a fan so it can be bigger still."],
+["n4","N",4,"Hybrid-electric propulsion","k9 c9","Series, parallel and turboelectric architectures.","Size a parallel-hybrid power train for a 50-seat regional aircraft and compare fuel burn.","A hybrid car, but flying."],
+["n5","N",3,"Electric machines & power electronics","f4","Motors, generators, inverters and batteries for aircraft.","","The motor and battery in an electric car."],
+["n6","N",4,"Hydrogen combustion","b9","Fast-burning hydrogen, flashback and micromix combustors.","","Burning hydrogen: a fast, hot flame that likes to flash backwards."],
+["n7","N",4,"Cryogenic hydrogen systems","h2","Liquid hydrogen tanks, boil-off and fuel heating.","","A super-cold flask holding liquid hydrogen at -253 °C."],
+["n8","N",4,"Fuel cells","b2 n5","PEM and solid oxide fuel cells as aircraft power sources.","","A battery you refuel instead of recharge."],
+["n9","N",5,"Pressure-gain & detonation combustion","b5 t9","Rotating detonation engines and constant-volume combustion.","","A chain of tiny explosions chasing each other round a ring."],
+["n10","N",5,"Hypersonic & combined cycles","a7 i2","Scramjets, turbine-based combined cycle and precooled engines.","","Flying so fast that the air does all the squeezing for you."],
+["n11","N",4,"Intercooled & recuperated cycles","c6 h2","Heat exchangers inside the engine to raise efficiency.","","Cooling the air between squeezes so the next squeeze takes less effort."],
+["n12","N",4,"Distributed propulsion","i7 n4","Many small propulsors spread across the airframe.","","Many small fans along the wing instead of two big ones."],
+["n13","N",5,"MDO & uncertainty quantification","f13 c9 f7","Optimising engine and aircraft together under uncertainty.","Couple your cycle model to an optimiser (e.g. OpenMDAO) and find the minimum-fuel bypass ratio for a mission.","Designing the whole car at once instead of each part on its own."]
 ];
-/* ===END DATA=== */
-const STAGES=[['Start here','Orientation and toolkit','F A'],['Core science','Physics and materials basics','T X'],['Engine core','The thermodynamic and aero heart','C M B'],['Hot section & structure','Surviving heat, speed and vibration','H S'],['Integration','Inlets, nozzles, noise, control','I K'],['Life & frontier','In service, and what comes next','O N']];
-const LV=['','Beginner','Intermediate','Advanced','Graduate','PhD / research'];
+const STAGES=[['Start here','Get your bearings and your toolkit','A F'],['Core science','How air, heat and metals behave','T X'],['The engine core','The thermodynamic and aerodynamic heart','C M B'],['Hot section and structure','Surviving heat, speed and vibration','H S'],['Integration','Inlets, nozzles, noise and control','I K'],['Life and the future','In service, and what comes next','O N']];
+const LV=['','Beginner','Intermediate','Advanced','Graduate','PhD'];
 const ORDER='F A T C I M B H X S K O N'.split(' ');
-const mods=ORDER.map(k=>MODS.find(m=>m.k===k));
-const col={};mods.forEach((m,i)=>{const h=(205-i*(235/(mods.length-1))+360)%360;col[m.k]=`hsl(${h} 78% 62%)`});
-const nodes=RAW.map(([id,m,l,name,pre,d,p])=>({id,m,l,name,pre:pre?pre.split(' '):[],d,p,kids:[]}));
+const HUE={};ORDER.forEach((k,i)=>HUE[k]=Math.round((205-i*235/12+360)%360));
+const cv=k=>`--c:light-dark(hsl(${HUE[k]} 72% 38%),hsl(${HUE[k]} 80% 68%))`;
+const nodes=RAW.map(([id,m,l,name,pre,d,p,a],i)=>({id,m,l,name,pre:pre?pre.split(' '):[],d,p,a,i,kids:[]}));
 const by={};nodes.forEach(n=>by[n.id]=n);
-nodes.forEach(n=>n.pre.forEach(p=>by[p]&&by[p].kids.push(n.id)));
-const modOf=k=>MODS.find(m=>m.k===k);
+nodes.forEach(n=>n.pre.forEach(p=>by[p].kids.push(n.id)));
+const MO={};MODS.forEach(m=>MO[m.k]=m);
+const wave={};STAGES.forEach((s,i)=>s[2].split(' ').forEach(k=>wave[k]=i));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const closure=(id,key)=>{const out=new Set(),st=[id];while(st.length){const x=st.pop();for(const y of by[x][key])if(!out.has(y)){out.add(y);st.push(y)}}return out};
-const studyPath=id=>{const seen=new Set(),out=[];const v=x=>{if(seen.has(x))return;seen.add(x);by[x].pre.slice().sort((a,b)=>by[a].l-by[b].l).forEach(v);out.push(x)};v(id);return out};
+const PROF={new:['New to this',2,0],student:['Engineering student',4,2],research:['Researcher',5,3]};
+let learned=new Set(),prof='new';
+try{learned=new Set(JSON.parse(localStorage.getItem('jet-tree-learned')||'[]').filter(x=>by[x]));prof=PROF[localStorage.getItem('jet-tree-prof')]?localStorage.getItem('jet-tree-prof'):'new'}catch(e){}
+const save=()=>{try{localStorage.setItem('jet-tree-learned',JSON.stringify([...learned]));localStorage.setItem('jet-tree-prof',prof)}catch(e){}};
+const pips=l=>`<span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=l?'f':''}"></i>`).join('')}</span>`;
+const chip=id=>{const n=by[id];return `<button class="chip${learned.has(id)?' done':''}" type="button" data-open="${id}" style="${cv(n.m)}"><span class="dt"></span>${esc(n.name)}</button>`};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let curMod=null,curNode=null;
 
-document.getElementById('figs').innerHTML=[[nodes.length,'concepts'],[mods.length,'modules'],[nodes.filter(n=>n.p).length,'hands-on exercises'],[nodes.reduce((a,n)=>a+n.pre.length,0),'prerequisite links']].map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('');
+/* ---------- header ---------- */
+const profEl=document.getElementById('prof');
+profEl.insertAdjacentHTML('beforeend',Object.entries(PROF).map(([k,v])=>`<button type="button" data-prof="${k}" aria-pressed="${k===prof}">${v[0]}</button>`).join(''));
+function progress(){const n=learned.size,t=nodes.length;document.getElementById('pbar').style.width=(100*n/t)+'%';document.getElementById('ptxt').textContent=`${n} of ${t} learned`}
 
-const state={sel:null,levels:new Set([1,2,3,4,5]),mod:null,hits:null};
-const svg=d3.select('#svg'),fig=document.getElementById('map'),tip=document.getElementById('tip');
-const root=svg.append('g');
-let k=1,pos={},R=300;
-const zoom=d3.zoom().scaleExtent([1,8]).on('zoom',e=>{root.attr('transform',e.transform);k=e.transform.k;svg.classed('z',k>=1.9);root.selectAll('.lab').attr('font-size',12/k).attr('stroke-width',3.5/k);root.selectAll('.nd circle.c').attr('r',d=>rad(d)/Math.sqrt(k)*1.25)});
-svg.call(zoom).on('dblclick.zoom',null);
-const rad=d=>Math.max(3.5,R*0.014);
-const GAP=0.24;
-function layout(){
-  const total=nodes.length,span=2*Math.PI-GAP;let a0=GAP/2;const R0=R*0.2;
-  const sect={};
-  mods.forEach(m=>{const ns=nodes.filter(n=>n.m===m.k);const s=span*ns.length/total;sect[m.k]=[a0,a0+s];
-    for(let l=1;l<=5;l++){const L=ns.filter(n=>n.l===l);const r=R0+(l-1)*(R-R0)/4+R*0.06;const pad=0.08*s;
-      L.forEach((n,i)=>{const t=a0+pad+(i+0.5)/L.length*(s-2*pad);const rr=r+(L.length>3?(i%2?R*0.035:-R*0.0):0);pos[n.id]={x:rr*Math.sin(t),y:-rr*Math.cos(t),t}})}
-    a0+=s});
-  return {sect,R0};
+/* ---------- engine cutaway ---------- */
+function cutaway(){
+  const M=(d,f,extra='')=>`<path d="${d}" fill="${f}" ${extra}/>`;
+  const mir=s=>`<g transform="matrix(1 0 0 -1 0 410)">${s}</g>`;
+  let top='';
+  // nacelle
+  top+=M('M64,96 C72,58 112,42 172,40 L650,52 C700,56 730,70 748,92 L742,98 C708,86 668,82 626,82 L184,74 C140,74 110,84 88,102 Z','url(#metal)');
+  // core casing
+  top+=M('M236,128 C300,126 360,134 420,146 L522,146 C600,132 660,120 720,122 L780,150 L772,156 L716,132 C660,132 604,142 524,156 L418,156 C356,146 300,136 236,136 Z','url(#metal2)');
+  // fan blade
+  top+=M('M174,150 L170,80 C184,70 206,70 216,80 L218,150 Z','url(#fan)');
+  // exit guide vanes
+  for(let i=0;i<2;i++)top+=`<rect x="${252+i*14}" y="82" width="5" height="${44}" rx="2" fill="#7b8794"/>`;
+  // compressor
+  for(let i=0;i<11;i++){const x=246+i*16.5,o=136+i*1.25;top+=`<rect x="${x}" y="${o}" width="7" height="${176-o}" rx="2" fill="${i%2?'#5f6b78':'#a9b4c0'}"/>`}
+  // combustor
+  top+=`<rect x="430" y="150" width="88" height="26" rx="13" fill="url(#fire)"/><ellipse cx="462" cy="163" rx="20" ry="6" fill="#ffd166" opacity=".9"/><rect x="424" y="160" width="12" height="6" rx="2" fill="#4b5563"/>`;
+  // turbine
+  for(let i=0;i<8;i++){const x=532+i*19,o=150-i*3.4;top+=`<rect x="${x}" y="${o}" width="8" height="${178-o}" rx="2" fill="${['#e8590c','#f06d1f','#f08a3c','#e8a066','#c9a07f','#b3a497','#a8a9ab','#9aa0a8'][i]}"/>`}
+  // fadec
+  top+=`<rect x="300" y="50" width="48" height="20" rx="4" fill="#334155"/><rect x="306" y="56" width="8" height="8" rx="1" fill="#22d3ee"/>`;
+  const both=top;
+  let s=`<defs>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd6de"/><stop offset="1" stop-color="#7d8894"/></linearGradient>
+  <linearGradient id="metal2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa5b1"/><stop offset="1" stop-color="#5b6672"/></linearGradient>
+  <linearGradient id="fan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8c4d2"/><stop offset="1" stop-color="#6f7d8c"/></linearGradient>
+  <linearGradient id="fire" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb347"/><stop offset=".6" stop-color="#ff4f00"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+  <linearGradient id="gas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b82f6"/><stop offset=".42" stop-color="#60a5fa"/><stop offset=".48" stop-color="#ff8a3d"/><stop offset=".62" stop-color="#ff4f00"/><stop offset="1" stop-color="#f59e0b" stop-opacity=".4"/></linearGradient>
+  <linearGradient id="plume" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a2e" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></linearGradient>
+  <linearGradient id="bplume" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#60a5fa" stop-opacity=".14"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></linearGradient>
+  <radialGradient id="spin" cx="30%" cy="40%" r="80%"><stop offset="0" stop-color="#eef2f6"/><stop offset="1" stop-color="#7d8894"/></radialGradient>
+  </defs>`;
+  // plumes
+  s+=`<path d="M744,96 C840,92 920,84 1000,76 L1000,334 C920,326 840,318 744,314 Z" fill="url(#bplume)"/>`;
+  s+=`<path d="M776,152 C850,150 920,140 1000,132 L1000,278 C920,270 850,260 776,258 Z" fill="url(#plume)"/>`;
+  // flows
+  [104,118].forEach(y=>{s+=`<path class="flow" d="M30,${y} L980,${y-8}" stroke="var(--air)" stroke-width="3" fill="none" stroke-linecap="round"/><path class="flow" d="M30,${410-y} L980,${410-y+8}" stroke="var(--air)" stroke-width="3" fill="none" stroke-linecap="round"/>`});
+  [168].forEach(y=>{s+=`<path class="flow" d="M30,${y} L236,${y} L420,${y-6} L760,${y-4} L990,${y-14}" stroke="url(#gas)" stroke-width="4" fill="none" stroke-linecap="round"/><path class="flow" d="M30,${410-y} L236,${410-y} L420,${410-y+6} L760,${410-y+4} L990,${410-y+14}" stroke="url(#gas)" stroke-width="4" fill="none" stroke-linecap="round"/>`});
+  s+=both+mir(both);
+  // shafts and plug
+  s+=`<rect x="176" y="197" width="560" height="16" rx="4" fill="#6b7280"/><rect x="246" y="190" width="300" height="30" rx="5" fill="#94a3b8"/><rect x="246" y="186" width="300" height="4" fill="#64748b"/><rect x="246" y="220" width="300" height="4" fill="#64748b"/>`;
+  [222,560,700].forEach(x=>s+=`<circle cx="${x}" cy="205" r="9" fill="#334155" stroke="#cbd5e1" stroke-width="3"/>`);
+  s+=`<path d="M716,178 C770,186 820,198 852,205 C820,212 770,224 716,232 Z" fill="url(#metal2)"/>`;
+  s+=`<path d="M98,205 C100,174 128,150 182,148 L182,262 C128,260 100,236 98,205 Z" fill="url(#spin)"/><path d="M130,180 C150,190 150,214 128,228" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  // hotspots: [module, label, x,y,w,h, labelX, labelY, pointX, pointY, name]
+  const H=[['I','Inlet',40,40,140,330,84,24,90,96],['M','Fan',172,70,42,270,194,24,194,82],['K','FADEC',294,44,60,30,330,24,324,50],['M','Compressor',240,124,184,162,330,398,330,272],['B','Combustor',424,144,100,122,474,24,474,150],['H','Turbine cooling',528,116,160,178,600,24,600,124],['X','Hot-section materials',528,116,160,178,640,398,628,290],['S','Shafts & bearings',176,184,560,42,470,398,470,214],['C','Bypass stream',214,84,520,44,860,24,700,108],['I','Nozzle & noise',716,140,180,130,900,398,830,232]];
+  s+=H.map(([k,t,x,y,w,h,lx,ly,px,py],i)=>`<g class="hot" tabindex="0" role="button" data-go="${k}" aria-label="${esc(t)}: ${esc(MO[k].name)}" style="${cv(k)}"><rect class="hl" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="var(--c)"/><line class="lead" x1="${lx}" y1="${ly<200?ly+8:ly-20}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="4.5" fill="var(--c)" stroke="var(--panel)" stroke-width="2"/><text class="lbl" x="${lx}" y="${ly}" text-anchor="middle">${esc(t)}</text></g>`).join('');
+  document.getElementById('cut').innerHTML=s;
+  const seen=new Set();document.getElementById('parts').innerHTML=H.filter(h=>{const k=h[1];if(seen.has(k))return false;seen.add(k);return true}).map(([k,t])=>`<button class="chip" type="button" data-go="${k}" style="${cv(k)}"><span class="dt"></span>${esc(t)}</button>`).join('');
 }
-function arc(r,a,b){const f=(a+b)/2>Math.PI/2&&(a+b)/2<3*Math.PI/2;const P=t=>[r*Math.sin(t),-r*Math.cos(t)];const [s,e]=f?[b,a]:[a,b];const p1=P(s),p2=P(e);return `M${p1[0]},${p1[1]}A${r},${r} 0 0 ${f?0:1} ${p2[0]},${p2[1]}`}
-function draw(){
-  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
-  R=Math.min(W,H)/2-(W<520?20:56);
-  svg.attr('viewBox',[-W/2,-H/2,W,H].join(' '));
-  root.selectAll('*').remove();
-  const {sect,R0}=layout();
-  const defs=root.append('defs');
-  defs.html(`<radialGradient id="sp" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#f2f4f6"/><stop offset=".6" stop-color="#9aa1aa"/><stop offset="1" stop-color="#3b4048"/></radialGradient><linearGradient id="nac" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d646d"/><stop offset=".5" stop-color="#2a2e34"/><stop offset="1" stop-color="#5d646d"/></linearGradient>`);
-  const deco=root.append('g');
-  deco.append('circle').attr('r',R+(W<520?12:44)).attr('fill','none').attr('stroke','url(#nac)').attr('stroke-width',W<520?6:10);
-  mods.forEach(m=>{const [a,b]=sect[m.k];
-    deco.append('path').attr('d',`M0,0L${(R+8)*Math.sin(a)},${-(R+8)*Math.cos(a)}A${R+8},${R+8} 0 ${b-a>Math.PI?1:0} 1 ${(R+8)*Math.sin(b)},${-(R+8)*Math.cos(b)}Z`).attr('fill',col[m.k]).attr('opacity',state.mod===m.k?.16:.06);
-    const bl=(t)=>{const c=[0.55*R*Math.sin(t+0.05),-0.55*R*Math.cos(t+0.05)];return `M${R0*Math.sin(t)},${-R0*Math.cos(t)}Q${c[0]},${c[1]} ${(R+8)*Math.sin(t+0.1)},${-(R+8)*Math.cos(t+0.1)}`};
-    deco.append('path').attr('d',bl(a)).attr('fill','none').attr('stroke','#2d333a').attr('stroke-width',1);
-    if(W>=520){const id='ml'+m.k;deco.append('path').attr('id',id).attr('d',arc(R+22,a,b)).attr('fill','none');
-      deco.append('text').attr('font-size',12).attr('font-weight',500).attr('fill',col[m.k]).attr('dy',4).append('textPath').attr('href','#'+id).attr('startOffset','50%').attr('text-anchor','middle').text(m.short)}
-  });
-  for(let l=1;l<=5;l++){const r=R0+(l-1)*(R-R0)/4+R*0.06;deco.append('circle').attr('r',r).attr('fill','none').attr('stroke','#2a2f36').attr('stroke-dasharray','2 4');
-    deco.append('text').attr('x',0).attr('y',-r+4).attr('text-anchor','middle').attr('font-size',W<520?9:11).attr('fill','#8d939b').text(LV[l])}
-  const sp=deco.append('g');
-  sp.append('circle').attr('r',R0*0.82).attr('fill','url(#sp)');
-  sp.append('g').attr('class','spin').html(`<path d="${(()=>{let d='';for(let i=0;i<=60;i++){const t=i/60*Math.PI*2.2,r=R0*0.72*i/60;d+=(i?'L':'M')+(r*Math.cos(t)).toFixed(1)+','+(r*Math.sin(t)).toFixed(1)}return d})()}" fill="none" stroke="#fff" stroke-width="${Math.max(2,R0*0.07)}" stroke-linecap="round" opacity=".9"/>`);
-  const curve=(a,b)=>{const p=pos[a],q=pos[b];const cx=(p.x+q.x)/2*0.35,cy=(p.y+q.y)/2*0.35;return `M${p.x},${p.y}Q${cx},${cy} ${q.x},${q.y}`};
-  const eg=root.append('g').attr('class','edges');
-  nodes.forEach(n=>n.pre.forEach(p=>eg.append('path').attr('d',curve(p,n.id)).attr('stroke',col[n.m])));
-  root.append('g').attr('class','hl');
-  const ng=root.append('g').selectAll('g').data(nodes).join('g').attr('class','nd').attr('transform',d=>`translate(${pos[d.id].x},${pos[d.id].y})`).attr('tabindex',0).attr('role','button').attr('aria-label',d=>d.name+', '+LV[d.l]);
-  ng.append('circle').attr('class','c').attr('r',d=>rad(d)*1.25).attr('fill',d=>col[d.m]);
-  ng.filter(d=>d.p).append('circle').attr('r',d=>rad(d)*0.45).attr('fill','#0d0f12').attr('stroke','none').style('pointer-events','none');
-  ng.append('text').attr('class','lab').attr('font-size',12).attr('x',d=>pos[d.id].x>=0?rad(d)*2:-rad(d)*2).attr('dy','.35em').attr('text-anchor',d=>pos[d.id].x>=0?'start':'end').text(d=>d.name);
-  ng.on('click',(e,d)=>{e.stopPropagation();select(d.id)}).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(d.id)}})
-    .on('pointerenter',(e,d)=>{tip.textContent=d.name+' · '+LV[d.l];tip.style.display='block'}).on('pointermove',e=>{const b=fig.getBoundingClientRect();tip.style.left=Math.min(e.clientX-b.left+12,b.width-200)+'px';tip.style.top=(e.clientY-b.top+14)+'px'}).on('pointerleave',()=>tip.style.display='none');
-  svg.on('click',()=>{});
-  root.attr('transform',d3.zoomTransform(svg.node()));
-  const t=d3.zoomTransform(svg.node());k=t.k;svg.classed('z',k>=1.9);root.selectAll('.lab').attr('font-size',12/k).attr('stroke-width',3.5/k);
-  paint();
-  root.__sect=sect;
+
+/* ---------- next up ---------- */
+function nextUp(n){
+  const assumed=PROF[prof][2],known=id=>learned.has(id)||by[id].l<=assumed;
+  return nodes.filter(x=>!known(x.id)&&x.pre.every(p=>known(p)||by[p].l===1)).sort((a,b)=>wave[a.m]-wave[b.m]||a.l-b.l||STAGES[wave[a.m]][2].indexOf(a.m)-STAGES[wave[b.m]][2].indexOf(b.m)||a.i-b.i).slice(0,n);
 }
-function paint(){
-  const s=state.sel,anc=s?closure(s,'pre'):new Set(),des=s?closure(s,'kids'):new Set();
-  svg.classed('hasSel',!!s);
-  root.selectAll('.nd').attr('class',d=>{let c='nd';if(!state.levels.has(d.l))c+=' off';else if(state.hits&&!state.hits.has(d.id))c+=' dim';else if(s&&d.id!==s&&!anc.has(d.id)&&!des.has(d.id))c+=' dim';else if(state.mod&&!s&&!state.hits&&d.m!==state.mod)c+=' dim';if(d.id===s)c+=' sel';if(anc.has(d.id))c+=' anc';if(des.has(d.id))c+=' des';return c});
-  root.selectAll('.lab').classed('on',d=>d.id===s||anc.has(d.id)||des.has(d.id)||(state.hits&&state.hits.has(d.id))||(!s&&state.mod===d.m));
-  const hl=root.select('.hl');hl.selectAll('*').remove();
-  if(s){const curve=(a,b)=>{const p=pos[a],q=pos[b];return `M${p.x},${p.y}Q${(p.x+q.x)/2*0.35},${(p.y+q.y)/2*0.35} ${q.x},${q.y}`};
-    const inA=new Set([...anc,s]),inD=new Set([...des,s]);
-    nodes.forEach(n=>n.pre.forEach(p=>{if(inA.has(n.id)&&anc.has(p))hl.append('path').attr('d',curve(p,n.id)).attr('stroke','#7fd0ff').attr('opacity',.85);
-      else if(inD.has(p)&&des.has(n.id))hl.append('path').attr('d',curve(p,n.id)).attr('stroke','#ff8a4f').attr('opacity',.7)}))}
+function renderNext(){
+  const L=nextUp(3);
+  document.getElementById('next').innerHTML=L.length?L.map((x,i)=>`<button class="ncard" type="button" data-open="${x.id}" style="${cv(x.m)}"><span class="mn">${esc(MO[x.m].short)}, ${LV[x.l]}</span><b>${esc(x.name)}</b><span class="an">${esc(x.a)}</span><span class="go">${i?'Or try this':'Start here'}</span></button>`).join(''):'<p class="lede">You have ticked off everything. Time to write your own research paper.</p>';
 }
-const chip=id=>{const n=by[id];return `<button class="chip" type="button" data-id="${n.id}"><span class="d" style="background:${col[n.m]}"></span>${esc(n.name)}<i>${LV[n.l]}</i></button>`};
-function panel(){
-  const P=document.getElementById('panel');const n=by[state.sel];
-  if(!n){P.innerHTML='<p>Select a concept on the map.</p>';return}
-  const m=modOf(n.m),anc=closure(n.id,'pre'),path=studyPath(n.id);
-  P.innerHTML=`<div class="mod" style="color:${col[n.m]}">${esc(m.name)}</div><h3>${esc(n.name)}</h3>
-  <div class="lvl"><span class="pips">${[1,2,3,4,5].map(i=>`<i class="${i<=n.l?'f':''}"></i>`).join('')}</span>${LV[n.l]}</div>
-  <p>${esc(n.d)}</p>
-  ${n.p?`<div class="prac"><b>Hands-on</b><p>${esc(n.p)}</p></div>`:''}
-  <div class="sec"><b>Learn first</b><div class="chips">${n.pre.length?n.pre.map(chip).join(''):'<span style="font-size:14px;color:#a2a7ae">Nothing, start here.</span>'}</div></div>
-  <div class="sec"><b>Unlocks</b><div class="chips">${n.kids.length?n.kids.map(chip).join(''):'<span style="font-size:14px;color:#a2a7ae">A frontier topic, nothing builds on it yet.</span>'}</div></div>
-  ${anc.size?`<details class="sec"><summary>Full study path to here, ${path.length} steps</summary><ol class="path">${path.map(id=>`<li><button type="button" data-id="${id}">${esc(by[id].name)}</button></li>`).join('')}</ol></details>`:''}`;
+
+/* ---------- route ---------- */
+function modStats(k){const ns=nodes.filter(n=>n.m===k);return {ns,done:ns.filter(n=>learned.has(n.id)).length}}
+function renderRoute(){
+  document.getElementById('legs').innerHTML=STAGES.map(([t,s,ks])=>`<div class="leg"><div class="lh"><h3>${t}</h3><p>${s}</p></div><div class="cards">${ks.split(' ').map(k=>{const m=MO[k],{ns,done}=modStats(k);return `<a class="mcard" href="#module-${k.toLowerCase()}" style="${cv(k)}"><span class="t"><span class="dt"></span>${esc(m.tag)}</span><h4>${esc(m.name)}</h4><p>${esc(m.hook)}</p><span class="meta"><span>${done?`${done} of ${ns.length} learned`:`${ns.length} concepts`}</span><span class="mini"><i style="width:${100*done/ns.length}%"></i></span></span></a>`}).join('')}</div></div>`).join('');
 }
-function select(id,scroll){state.sel=id;state.mod=null;paint();panel();if(scroll)document.getElementById('mapband').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-function focusMod(key){state.mod=key;state.sel=null;const sect=root.__sect[key];const t=(sect[0]+sect[1])/2,r=R*0.6,x=r*Math.sin(t),y=-r*Math.cos(t),kk=2.1;
-  draw();svg.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches?0:700).call(zoom.transform,d3.zoomIdentity.translate(-kk*x,-kk*y).scale(kk));
-  const P=document.getElementById('panel'),m=modOf(key),ns=nodes.filter(n=>n.m===key).sort((a,b)=>a.l-b.l);
-  P.innerHTML=`<div class="mod" style="color:${col[key]}">Module</div><h3>${esc(m.name)}</h3><p>${esc(m.scope)}</p><div class="sec"><b>${ns.length} concepts</b><div class="chips">${ns.map(n=>chip(n.id)).join('')}</div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){select(b.dataset.id,!e.target.closest('#mapband'))}const mb=e.target.closest('[data-mod]');if(mb)focusMod(mb.dataset.mod)});
-document.getElementById('legend').innerHTML=mods.map(m=>`<button type="button" data-mod="${m.k}"><span style="background:${col[m.k]}"></span>${esc(m.short)}</button>`).join('');
-document.getElementById('lvs').innerHTML=[1,2,3,4,5].map(l=>`<button class="lv" type="button" data-l="${l}" aria-pressed="true" title="${LV[l]}">${LV[l].split(' ')[0]}</button>`).join('');
-document.getElementById('lvs').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;const l=+b.dataset.l;if(state.levels.has(l)&&state.levels.size>1)state.levels.delete(l);else state.levels.add(l);b.setAttribute('aria-pressed',state.levels.has(l));document.querySelectorAll('.lv').forEach(x=>x.setAttribute('aria-pressed',state.levels.has(+x.dataset.l)));paint()});
-const q=document.getElementById('q'),res=document.getElementById('res');
-q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();if(!v){state.hits=null;res.innerHTML='';paint();return}
-  const h=nodes.filter(n=>(n.name+' '+n.d+' '+n.p).toLowerCase().includes(v));state.hits=new Set(h.map(n=>n.id));res.innerHTML=h.length?h.slice(0,10).map(n=>chip(n.id)).join(''):'<span style="font-size:14px;color:#a2a7ae">No concept matches that yet.</span>';paint()});
-q.addEventListener('keydown',e=>{if(e.key==='Enter'&&state.hits&&state.hits.size){select([...state.hits][0])}if(e.key==='Escape'){q.value='';q.dispatchEvent(new Event('input'))}});
-document.getElementById('reset').addEventListener('click',()=>{state.sel=null;state.mod=null;state.hits=null;q.value='';res.innerHTML='';state.levels=new Set([1,2,3,4,5]);document.querySelectorAll('.lv').forEach(x=>x.setAttribute('aria-pressed','true'));draw();svg.transition().duration(400).call(zoom.transform,d3.zoomIdentity);select('m4')});
-document.getElementById('mods').innerHTML=mods.map(m=>{const ns=nodes.filter(n=>n.m===m.k).sort((a,b)=>a.l-b.l);const lo=ns[0].l,hi=ns[ns.length-1].l;const pr=ns.filter(n=>n.p).length;
-  return `<article class="mc"><div class="hd"><span style="background:${col[m.k]}"></span><h3>${esc(m.name)}</h3></div><div class="meta">${ns.length} concepts, ${LV[lo]} to ${LV[hi]}, ${pr} hands-on</div><p>${esc(m.scope)}</p><div class="chips">${ns.map(n=>`<button class="chip" type="button" data-id="${n.id}">${esc(n.name)}<i>${LV[n.l].split(' ')[0]}</i></button>`).join('')}</div><div><button class="btn" type="button" data-mod="${m.k}" style="background:transparent;color:var(--ink);border-color:var(--rule)">Show on map</button></div></article>`}).join('');
-document.getElementById('stages').innerHTML=STAGES.map(([t,s,ks])=>`<div class="st"><div><b>${t}</b><small>${s}</small></div><div>${ks.split(' ').map(x=>`<span class="pill"><span style="background:${col[x]}"></span>${esc(modOf(x).short)}</span>`).join('')}</div></div>`).join('');
-document.querySelectorAll('[data-mod]').forEach(b=>b.addEventListener('click',()=>{if(b.closest('.mc'))document.getElementById('mapband').scrollIntoView({behavior:'smooth'})}));
-const ro=new ResizeObserver(()=>draw());ro.observe(fig);
-draw();select('m4');
+
+/* ---------- layered graph (HTML pills over SVG curves) ---------- */
+function graph(el,layers,labels,edges,pill){
+  const W=el.clientWidth;if(!W)return;el.dataset.w=W;
+  const hz=W>=700,ph=hz?62:58,gap=12,pos={};let H=0,lab='';
+  if(hz){const n=layers.length,cw=W/n,pw=Math.min(cw-22,240),mx=Math.max(...layers.map(l=>l.length)),top=34;H=top+mx*(ph+gap);
+    layers.forEach((L,i)=>{lab+=`<div class="gl" style="left:${i*cw+(cw-pw)/2}px;top:0">${esc(labels[i])}</div>`;const t=top+(mx-L.length)*(ph+gap)/2;L.forEach((it,j)=>pos[it.id]={x:i*cw+(cw-pw)/2,y:t+j*(ph+gap),w:pw,h:ph,L:i})})}
+  else{let y=0;layers.forEach((L,i)=>{lab+=`<div class="gl" style="left:0;top:${y}px">${esc(labels[i])}</div>`;y+=26;const cols=Math.min(2,L.length),pw=(W-(cols-1)*10)/cols;L.forEach((it,j)=>pos[it.id]={x:(j%cols)*(pw+10),y:y+Math.floor(j/cols)*(ph+gap),w:pw,h:ph,L:i});y+=Math.ceil(L.length/cols)*(ph+gap)+20});H=y}
+  const path=(a,b)=>{const p=pos[a],q=pos[b];if(!p||!q)return '';
+    if(hz){if(p.L===q.L){const x1=p.x,y1=p.y+p.h/2,x2=q.x,y2=q.y+q.h/2,o=14+Math.abs(y2-y1)*0.18;return `M${x1},${y1}C${x1-o},${y1} ${x2-o},${y2} ${x2},${y2}`}
+      const f=q.L>p.L,x1=f?p.x+p.w:p.x,x2=f?q.x:q.x+q.w,y1=p.y+p.h/2,y2=q.y+q.h/2,m=(x1+x2)/2;return `M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}`}
+    if(Math.abs(p.y-q.y)<5){return `M${p.x+p.w/2},${p.y+p.h}C${p.x+p.w/2},${p.y+p.h+18} ${q.x+q.w/2},${q.y+q.h+18} ${q.x+q.w/2},${q.y+q.h}`}
+    const d=q.y>p.y,x1=p.x+p.w/2,y1=d?p.y+p.h:p.y,x2=q.x+q.w/2,y2=d?q.y:q.y+q.h,m=(y1+y2)/2;return `M${x1},${y1}C${x1},${m} ${x2},${m} ${x2},${y2}`};
+  el.style.height=H+'px';
+  el.innerHTML=`<svg aria-hidden="true">${edges.map(([a,b,w])=>`<path data-a="${a}" data-b="${b}" d="${path(a,b)}" style="stroke-width:${w||1.5}px"/>`).join('')}</svg>`+lab+layers.flat().map(it=>{const p=pos[it.id];return pill(it,`left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px`)}).join('');
+  const hov=id=>{el.classList.toggle('hov',!!id);el.querySelectorAll('path').forEach(p=>p.classList.toggle('on',!!id&&(p.dataset.a===id||p.dataset.b===id)))};
+  el.querySelectorAll('.pill').forEach(b=>{b.addEventListener('pointerenter',()=>hov(b.dataset.k));b.addEventListener('pointerleave',()=>hov(null));b.addEventListener('focus',()=>hov(b.dataset.k));b.addEventListener('blur',()=>hov(null))});
+}
+function renderNet(){
+  const el=document.getElementById('net');const cnt={};
+  nodes.forEach(n=>n.pre.forEach(p=>{const a=by[p].m,b=n.m;if(a!==b){const k=a+'>'+b;cnt[k]=(cnt[k]||0)+1}}));
+  const edges=Object.entries(cnt).filter(([k,v])=>v>=2).map(([k,v])=>{const [a,b]=k.split('>');return [a,b,1+Math.min(v,8)*0.45]});
+  graph(el,STAGES.map(s=>s[2].split(' ').map(k=>({id:k}))),STAGES.map(s=>s[0]),edges,(it,st)=>{const m=MO[it.id],{ns,done}=modStats(it.id);return `<button class="pill" type="button" data-k="${it.id}" data-go="${it.id}" style="${st};${cv(it.id)}"><span class="dt"></span><span><b>${esc(m.short)}</b><small>${done?`${done} of ${ns.length} learned`:`${ns.length} concepts`}</small></span></button>`});
+}
+
+/* ---------- module view ---------- */
+function renderModule(k){
+  curMod=k;const m=MO[k],{ns,done}=modStats(k),max=PROF[prof][1];
+  const lo=Math.min(...ns.map(n=>n.l)),hi=Math.max(...ns.map(n=>n.l));
+  const outside=[...new Set(ns.flatMap(n=>n.pre).filter(p=>by[p].m!==k))];
+  const w=wave[k],prev=STAGES[w][2].split(' ').concat(),all=STAGES.flatMap(s=>s[2].split(' ')),ix=all.indexOf(k);
+  document.getElementById('mtop').innerHTML=`<div class="wrap" style="${cv(k)}"><a class="back" href="#route">← All modules</a>
+  <div class="mhero"><div><div class="t"><span class="dt"></span>${esc(m.tag)}, ${STAGES[w][0].toLowerCase()} leg</div><h1>${esc(m.name)}</h1><p class="lede" style="margin-top:12px">${esc(m.scope)}</p></div>
+  <div class="hookbox"><b>In one line</b><p>${esc(m.hook)}</p><div class="prog"><div class="bar"><i style="width:${100*done/ns.length}%;background:var(--c)"></i></div><span>${done} of ${ns.length} learned</span></div>
+  <p style="font-size:14px;color:var(--mut);margin-top:12px">${ns.length} concepts from ${LV[lo]} to ${LV[hi]}, ${ns.filter(n=>n.p).length} with hands-on exercises.</p>
+  <div class="chips" style="margin-top:14px">${ix>0?`<a class="chip" href="#module-${all[ix-1].toLowerCase()}" style="${cv(all[ix-1])}">← ${esc(MO[all[ix-1]].short)}</a>`:''}${ix<all.length-1?`<a class="chip" href="#module-${all[ix+1].toLowerCase()}" style="${cv(all[ix+1])}">${esc(MO[all[ix+1]].short)} →</a>`:''}</div></div></div>${outside.length?`<div class="sec" style="margin-top:22px"><b>Handy to know first, from other modules</b><div class="chips">${outside.map(chip).join('')}</div></div>`:''}</div>`;
+  const levels=[1,2,3,4,5].filter(l=>ns.some(n=>n.l===l));
+  graph(document.getElementById('mmap'),levels.map(l=>ns.filter(n=>n.l===l).map(n=>({id:n.id}))),levels.map(l=>LV[l]),ns.flatMap(n=>n.pre.filter(p=>by[p].m===k).map(p=>[p,n.id])),(it,st)=>{const n=by[it.id];return `<button class="pill${learned.has(n.id)?' done':''}" type="button" data-k="${n.id}" data-open="${n.id}" style="${st};${cv(k)}"><span><b>${esc(n.name)}</b>${n.p?'<small>Hands-on</small>':''}</span></button>`});
+  document.getElementById('ladder').innerHTML=levels.map(l=>{const L=ns.filter(n=>n.l===l);const rows=L.map(n=>`<div class="crow" style="${cv(k)}"><button class="tick" type="button" data-tick="${n.id}" aria-pressed="${learned.has(n.id)}" aria-label="Mark ${esc(n.name)} as learned">✓</button><button class="cbody" type="button" data-open="${n.id}"><b>${esc(n.name)}</b><span>${esc(n.d)}</span><em>${esc(n.a)}</em>${n.p?'<small>Includes a hands-on exercise</small>':''}</button></div>`).join('');
+    return `<section class="lsec"><h3>${LV[l]} ${pips(l)}</h3>${l<=max?rows:`<details class="more"><summary>Show ${L.length} ${LV[l]} concept${L.length>1?'s':''}</summary>${rows}</details>`}</section>`}).join('');
+}
+
+/* ---------- drawer ---------- */
+const drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');let lastFocus=null;
+function studyPath(id){const seen=new Set(),out=[];const v=x=>{if(seen.has(x))return;seen.add(x);by[x].pre.slice().sort((a,b)=>by[a].l-by[b].l).forEach(v);out.push(x)};v(id);return out}
+function renderDrawer(){
+  const n=by[curNode];if(!n)return;const path=studyPath(n.id),left=path.filter(x=>!learned.has(x)&&x!==n.id).length,on=learned.has(n.id);
+  drawer.innerHTML=`<div class="dh" style="${cv(n.m)}"><button class="x" type="button" id="dx" aria-label="Close">×</button><a href="#module-${n.m.toLowerCase()}">${esc(MO[n.m].name)}</a><h2>${esc(n.name)}</h2><div class="dl">${pips(n.l)} ${LV[n.l]}</div></div>
+  <div class="db" style="${cv(n.m)}">
+   <div class="box think"><b>Think of it like</b><p>${esc(n.a)}</p></div>
+   <p class="what">${esc(n.d)}</p>
+   ${n.p?`<div class="box try"><b>Try this</b><p>${esc(n.p)}</p></div>`:''}
+   <button class="big" type="button" data-tick="${n.id}" aria-pressed="${on}">${on?'Learned ✓':'Mark as learned'}</button>
+   <div class="sec"><b>Learn first</b><div class="chips">${n.pre.length?n.pre.map(chip).join(''):'<span style="color:var(--mut)">Nothing. This is a starting point.</span>'}</div></div>
+   <div class="sec"><b>This unlocks</b><div class="chips">${n.kids.length?n.kids.map(chip).join(''):'<span style="color:var(--mut)">This is the research frontier. Nothing builds on it yet.</span>'}</div></div>
+   ${path.length>1?`<details><summary>Full path from zero: ${path.length-1} steps before this${left?`, ${left} still to learn`:', all done'}</summary><ol>${path.slice(0,-1).map(x=>`<li class="${learned.has(x)?'done':''}"><button type="button" data-open="${x}">${esc(by[x].name)}</button></li>`).join('')}</ol></details>`:''}
+  </div>`;
+  document.getElementById('dx').addEventListener('click',closeDrawer);
+}
+function openDrawer(id){if(!curNode)lastFocus=document.activeElement;curNode=id;renderDrawer();drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');scrim.classList.add('on');drawer.scrollTop=0;document.getElementById('sres').innerHTML='';setTimeout(()=>document.getElementById('dx')?.focus(),60)}
+function closeDrawer(){curNode=null;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');scrim.classList.remove('on');lastFocus?.focus?.()}
+scrim.addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(curNode)closeDrawer();document.getElementById('sres').innerHTML=''}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.hot')){e.preventDefault();location.hash='module-'+e.target.dataset.go.toLowerCase()}});
+
+/* ---------- refresh after changes ---------- */
+function refresh(){progress();if(curMod)renderModule(curMod);else{renderNext();renderRoute();renderNet()}if(curNode)renderDrawer()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');if(o){e.preventDefault();openDrawer(o.dataset.open);return}
+  const t=e.target.closest('[data-tick]');if(t){const id=t.dataset.tick;learned.has(id)?learned.delete(id):learned.add(id);save();refresh();return}
+  const g=e.target.closest('[data-go]');if(g){location.hash='module-'+g.dataset.go.toLowerCase();return}
+  const p=e.target.closest('[data-prof]');if(p){prof=p.dataset.prof;save();profEl.querySelectorAll('[data-prof]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prof===prof));refresh();return}
+  if(!e.target.closest('.srch'))document.getElementById('sres').innerHTML='';
+});
+const q=document.getElementById('q'),sres=document.getElementById('sres');
+function search(){const v=q.value.trim().toLowerCase();if(!v){sres.innerHTML='';return}
+  const words=v.split(/\s+/),h=nodes.map(n=>{const nm=n.name.toLowerCase(),all=(n.name+' '+n.d+' '+n.a+' '+n.p+' '+MO[n.m].name).toLowerCase();if(!words.every(w=>all.includes(w)))return null;return [n,words.every(w=>nm.includes(w))?0:1]}).filter(Boolean).sort((a,b)=>a[1]-b[1]||a[0].l-b[0].l).map(x=>x[0]);
+  sres.innerHTML=h.length?h.slice(0,8).map(n=>`<button type="button" data-open="${n.id}" style="${cv(n.m)}"><span class="dt"></span><span>${esc(n.name)}<small>${esc(MO[n.m].short)}, ${LV[n.l]}</small></span></button>`).join(''):'<div class="none">Nothing matches that yet. Try a simpler word, like "fan" or "heat".</div>'}
+q.addEventListener('input',search);q.addEventListener('focus',search);
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=sres.querySelector('[data-open]');if(b)openDrawer(b.dataset.open)}if(e.key==='ArrowDown'){const b=sres.querySelector('button');if(b){e.preventDefault();b.focus()}}});
+sres.addEventListener('keydown',e=>{const b=e.target.closest('button');if(!b)return;if(e.key==='ArrowDown'){e.preventDefault();(b.nextElementSibling||b).focus()}if(e.key==='ArrowUp'){e.preventDefault();(b.previousElementSibling||q).focus()}});
+
+/* ---------- routing ---------- */
+const home=document.getElementById('home'),modv=document.getElementById('modv');
+function route(){const h=location.hash.slice(1);const k=h.startsWith('module-')?h.slice(7).toUpperCase():null;
+  if(k&&MO[k]){if(curNode)closeDrawer();document.body.classList.add('inmod');home.hidden=true;modv.hidden=false;renderModule(k);window.scrollTo(0,0)}
+  else{curMod=null;document.body.classList.remove('inmod');modv.hidden=true;home.hidden=false;renderNext();renderRoute();renderNet();if(h==='route')document.getElementById('route').scrollIntoView({behavior:reduce?'auto':'smooth'})}}
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(entries=>{for(const en of entries){const el=en.target;if(String(Math.round(el.clientWidth))===String(Math.round(+el.dataset.w||0)))continue;if(el.id==='net'&&!curMod)renderNet();if(el.id==='mmap'&&curMod)renderModule(curMod)}});
+ro.observe(document.getElementById('net'));ro.observe(document.getElementById('mmap'));
+cutaway();progress();route();
 }
 </script>
 </body>

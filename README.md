@@ -2,8 +2,8 @@
 
 A from-scratch-to-PhD course on jet engines: theory, practice, interactive 3D models and hands-on exercises, organised as a knowledge tree of 171 concepts in 13 modules.
 
-- **Start here:** open [`knowledge-tree/index.html`](knowledge-tree/index.html) in a browser. It is the brain map of the whole course: beginner concepts at the hub, PhD topics at the rim, prerequisite links between them.
-- **Machine-readable tree:** [`knowledge-tree/tree.json`](knowledge-tree/tree.json) (every concept with id, level, prerequisites, summary and hands-on exercise) and [`knowledge-tree/modules.md`](knowledge-tree/modules.md).
+- **Start here:** open [`knowledge-tree/index.html`](knowledge-tree/index.html) in a browser. It is the guided map of the whole course: a clickable engine cutaway, a "next up" suggestion, a six-leg route through the modules, and a concept map and step-by-step list for each module. Tick concepts off as you learn; progress is remembered in your browser.
+- **Machine-readable tree:** [`knowledge-tree/tree.json`](knowledge-tree/tree.json) (every concept with id, level, prerequisites, summary, everyday analogy and hands-on exercise) and [`knowledge-tree/modules.md`](knowledge-tree/modules.md).
 - **Module status:** [`modules.json`](modules.json).
 
 ## Levels
@@ -63,6 +63,20 @@ modules.json           module list and status
 # Course style guide
 
 Every module page in this repo follows these rules. They exist so that a learner who opens any module feels taught by the same brilliant, passionate teacher.
+
+## 0. The bar: a first-time learner must feel at home in five seconds
+
+The first version of the knowledge tree was a dense radial graph of 171 dots, and it failed this bar. It was rebuilt around the rules below, which every module page must meet before it ships.
+
+- **One obvious first step.** The first screen shows a "Start here" action and a picture of the real thing. A learner never has to work out where to begin.
+- **Progressive disclosure.** Show the few things that matter now and reveal the rest on demand. Advanced and PhD material is folded under "Show more" for beginners and open by default for researchers. Never put more than about 15 items in one view.
+- **Readable at every size.** All text 14 px or larger, labels never overlapping, nothing that needs zooming to read. On a phone, diagrams either stay legible or switch to a list.
+- **Explain, don't just name.** Every concept shows a plain one-line meaning and an everyday analogy ("Think of it like: ...") before any jargon.
+- **Two ways in.** A visual map for explorers and a simple step-by-step list for people who want to be told what to do next.
+- **Progress you can see.** Learners can tick concepts off; the page remembers (localStorage) and suggests what to do next.
+- **Search that forgives.** Search names, meanings and analogies, and say something helpful when nothing matches.
+- **Polish is part of teaching.** Smooth, purposeful motion (none under reduced-motion), one colour language, no clutter, light and dark themes both checked.
+- **Check before publishing.** Screenshot at desktop (about 1280 px) and phone (about 390 px) widths, in light and dark: the first screen, a deep section and an open detail view. Fix anything cramped, overlapping or confusing before anyone sees it.
 
 ## 1. The teacher's voice
 
