@@ -1,0 +1,1564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Engine Workbench: performance and test workstation</title>
+<meta name="claude:search" content="A jet engine performance and test workstation, in the style of an engine maker's performance deck and test cell. Pick an engine from airliner turbofan to combat afterburning engine or ramjet, edit every component input on a station-numbered schematic, and study station data, compressor maps, flight envelopes, sensitivities and injected faults. Dense, keyboard-driven engineering interface in light and dark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wb-bg:#f2f4f7;--wb-panel:#fff;--wb-raise:#f6f8fa;--wb-sunk:#eef1f5;--wb-line:#e0e5eb;--wb-line2:#c9d1db;
+  --wb-text:#141a22;--wb-mut:#566170;--wb-faint:#8491a1;--wb-acc:#1b5fd1;--wb-acc-bg:#e6effc;--wb-acc-ink:#fff;
+  --wb-ok:#0f8a5f;--wb-warn:#a56200;--wb-bad:#c62f2f;--wb-ok-bg:#e3f4ec;--wb-warn-bg:#fbf0db;--wb-bad-bg:#fbe7e7;
+  --wb-ref:#7c8898;--wb-s1:#1b5fd1;--wb-s2:#cf5f0a;--wb-s3:#0c8a7a;--wb-s4:#8448cf;--wb-s5:#bd2f79;--wb-s6:#66750f;
+  --wb-pos:#cf5f0a;--wb-neg:#1b5fd1;--wb-shadow:0 8px 30px rgba(20,30,50,.16);
+  --wb-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--wb-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --wb-bg:#0b0e12;--wb-panel:#11151a;--wb-raise:#171c23;--wb-sunk:#0e1216;--wb-line:#222932;--wb-line2:#343e4b;
+  --wb-text:#e3e7ed;--wb-mut:#98a3b2;--wb-faint:#697484;--wb-acc:#5fa5ff;--wb-acc-bg:#14294a;--wb-acc-ink:#07121f;
+  --wb-ok:#40c08d;--wb-warn:#e3a43c;--wb-bad:#f26d6d;--wb-ok-bg:#10291f;--wb-warn-bg:#2d220d;--wb-bad-bg:#321616;
+  --wb-ref:#8a95a5;--wb-s1:#5fa5ff;--wb-s2:#f59c4d;--wb-s3:#3ec8b3;--wb-s4:#b790f7;--wb-s5:#f073b1;--wb-s6:#b8c54a;
+  --wb-pos:#f59c4d;--wb-neg:#5fa5ff;--wb-shadow:0 10px 36px rgba(0,0,0,.55);color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --wb-bg:#0b0e12;--wb-panel:#11151a;--wb-raise:#171c23;--wb-sunk:#0e1216;--wb-line:#222932;--wb-line2:#343e4b;
+  --wb-text:#e3e7ed;--wb-mut:#98a3b2;--wb-faint:#697484;--wb-acc:#5fa5ff;--wb-acc-bg:#14294a;--wb-acc-ink:#07121f;
+  --wb-ok:#40c08d;--wb-warn:#e3a43c;--wb-bad:#f26d6d;--wb-ok-bg:#10291f;--wb-warn-bg:#2d220d;--wb-bad-bg:#321616;
+  --wb-ref:#8a95a5;--wb-s1:#5fa5ff;--wb-s2:#f59c4d;--wb-s3:#3ec8b3;--wb-s4:#b790f7;--wb-s5:#f073b1;--wb-s6:#b8c54a;
+  --wb-pos:#f59c4d;--wb-neg:#5fa5ff;--wb-shadow:0 10px 36px rgba(0,0,0,.55);color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--wb-bg);color:var(--wb-text);font:13px/1.4 var(--wb-ui);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wb-app{display:grid;grid-template-rows:44px 1fr;height:100vh;height:100dvh}
+.wb-mono,.wb-num,.wb-t td,.wb-kv{font-family:var(--wb-mono);font-variant-numeric:tabular-nums}
+
+/* top bar */
+.wb-top{display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--wb-panel);border-bottom:1px solid var(--wb-line);min-width:0}
+.wb-brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.wb-brand svg{color:var(--wb-acc)}
+.wb-brand small{font-weight:500;color:var(--wb-faint)}
+.wb-build{display:flex;align-items:center;gap:6px;min-width:0;max-width:340px;height:30px;padding:0 10px;border:1px solid var(--wb-line);border-radius:7px;background:var(--wb-raise)}
+.wb-build b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-build span{color:var(--wb-faint);white-space:nowrap}
+.wb-grow{flex:1;min-width:0}
+.wb-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--wb-line);background:var(--wb-raise);color:var(--wb-mut);font-size:12px;white-space:nowrap}
+.wb-chip i{width:7px;height:7px;border-radius:50%;background:var(--wb-faint);flex:none}
+.wb-chip.is-ok i{background:var(--wb-ok)}.wb-chip.is-warn{color:var(--wb-warn);border-color:color-mix(in srgb,var(--wb-warn) 40%,var(--wb-line))}.wb-chip.is-warn i{background:var(--wb-warn)}
+.wb-chip.is-bad{color:var(--wb-bad);border-color:color-mix(in srgb,var(--wb-bad) 45%,var(--wb-line));background:var(--wb-bad-bg)}.wb-chip.is-bad i{background:var(--wb-bad)}
+button.wb-chip:hover{border-color:var(--wb-line2);color:var(--wb-text)}
+.wb-btn{height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--wb-line);background:var(--wb-raise);color:var(--wb-text);font-weight:500;font-size:12.5px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.wb-btn:hover{border-color:var(--wb-line2)}
+.wb-btn.is-pri{background:var(--wb-acc);border-color:var(--wb-acc);color:var(--wb-acc-ink);font-weight:600}
+.wb-btn.is-ghost{background:transparent}
+.wb-btn.is-sm{height:24px;padding:0 8px;font-size:12px}
+.wb-btn kbd,.wb-kbd{font:500 10.5px var(--wb-mono);padding:1px 5px;border-radius:4px;border:1px solid var(--wb-line2);color:var(--wb-mut);background:var(--wb-panel)}
+.wb-seg{display:inline-flex;border:1px solid var(--wb-line);border-radius:7px;overflow:hidden;background:var(--wb-raise);flex:none}
+.wb-seg button{border:0;background:transparent;height:26px;padding:0 9px;font-size:12px;font-weight:500;color:var(--wb-mut);white-space:nowrap}
+.wb-seg button+button{border-left:1px solid var(--wb-line)}
+.wb-seg button.is-on{background:var(--wb-acc-bg);color:var(--wb-acc);font-weight:600}
+:focus-visible{outline:2px solid var(--wb-acc);outline-offset:1px}
+
+/* shell */
+.wb-shell{display:grid;grid-template-columns:64px 262px minmax(0,1fr);min-height:0}
+.wb-nav{background:var(--wb-panel);border-right:1px solid var(--wb-line);display:flex;flex-direction:column;padding:6px 5px;gap:2px;overflow:auto}
+.wb-nav button{border:0;background:transparent;border-radius:8px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--wb-mut);font-size:10.5px;font-weight:500;position:relative}
+.wb-nav button:hover{background:var(--wb-raise);color:var(--wb-text)}
+.wb-nav button.is-on{background:var(--wb-acc-bg);color:var(--wb-acc);font-weight:600}
+.wb-nav button em{position:absolute;top:3px;right:5px;font:500 9px var(--wb-mono);color:var(--wb-faint);font-style:normal}
+.wb-op{background:var(--wb-panel);border-right:1px solid var(--wb-line);overflow:auto;min-height:0}
+.wb-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.wb-view{flex:1;min-height:0;overflow:auto;padding:10px}
+
+/* generic panel */
+.wb-card{background:var(--wb-panel);border:1px solid var(--wb-line);border-radius:10px;min-width:0}
+.wb-card-h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--wb-line);min-height:40px;flex-wrap:wrap}
+.wb-card-h h3{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.wb-card-h .wb-sub{color:var(--wb-faint);font-size:12px}
+.wb-card-b{padding:10px}
+.wb-h{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--wb-faint)}
+.wb-note{color:var(--wb-mut);font-size:12px;line-height:1.45}
+.wb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wb-grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+.wb-grid2.is-wide{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.wb-grid2.is-map{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.wb-stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.wb-scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* inputs */
+.wb-num,.wb-sel,.wb-txt{height:26px;border:1px solid var(--wb-line);border-radius:6px;background:var(--wb-sunk);padding:0 7px;font-size:12.5px;min-width:0}
+.wb-num{text-align:right;width:92px}
+.wb-sel{padding-right:4px;max-width:100%;font-family:var(--wb-ui)}
+.wb-num:hover,.wb-sel:hover,.wb-txt:hover{border-color:var(--wb-line2)}
+.wb-num:focus,.wb-sel:focus,.wb-txt:focus{outline:none;border-color:var(--wb-acc);box-shadow:0 0 0 2px var(--wb-acc-bg)}
+.wb-num.is-bad{border-color:var(--wb-bad);background:var(--wb-bad-bg)}
+.wb-unit{color:var(--wb-faint);font-size:11.5px;white-space:nowrap}
+input[type=range].wb-rng{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;margin:0}
+.wb-rng::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--wb-line2)}
+.wb-rng::-moz-range-track{height:3px;border-radius:2px;background:var(--wb-line2)}
+.wb-rng::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--wb-acc);border:2px solid var(--wb-panel);margin-top:-5px;box-shadow:0 0 0 1px var(--wb-acc)}
+.wb-rng::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--wb-acc);border:2px solid var(--wb-panel);box-shadow:0 0 0 1px var(--wb-acc)}
+.wb-chk{display:inline-flex;align-items:center;gap:6px;color:var(--wb-mut);font-size:12px;white-space:nowrap}
+.wb-chk input{accent-color:var(--wb-acc);margin:0}
+
+/* operating point panel */
+.wb-op-sec{padding:10px 12px;border-bottom:1px solid var(--wb-line)}
+.wb-op-sec>.wb-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.wb-fld{display:grid;grid-template-columns:1fr 88px 36px;align-items:center;gap:2px 6px;margin-bottom:6px}
+.wb-fld label{color:var(--wb-mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-fld .wb-rng{grid-column:1/-1}
+.wb-fld .wb-sel{grid-column:2/-1;width:100%}
+.wb-quick{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px}
+.wb-quick button{height:22px;padding:0 8px;border-radius:5px;border:1px solid var(--wb-line);background:var(--wb-raise);font-size:11.5px;color:var(--wb-mut)}
+.wb-quick button:hover{color:var(--wb-text);border-color:var(--wb-line2)}
+.wb-quick button.is-on{background:var(--wb-acc-bg);color:var(--wb-acc);border-color:transparent;font-weight:600}
+.wb-op details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.wb-op details summary::-webkit-details-marker{display:none}
+.wb-op details summary:after{content:"+";font:500 14px var(--wb-mono);color:var(--wb-faint)}
+.wb-op details[open] summary:after{content:"–"}
+.wb-op details[open] summary{margin-bottom:8px}
+.wb-lim{display:grid;grid-template-columns:54px 1fr auto;gap:2px 8px;align-items:center;font-size:12px;margin-bottom:5px}
+.wb-lim b{font-weight:600;color:var(--wb-mut);white-space:nowrap}
+.wb-lim .wb-kv{text-align:right;white-space:nowrap}
+.wb-lim .wb-bar{grid-column:1/-1;height:3px;border-radius:2px;background:var(--wb-line);position:relative;overflow:hidden}
+.wb-lim .wb-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--wb-ok);border-radius:2px}
+.wb-lim.is-warn .wb-bar i{background:var(--wb-warn)}.wb-lim.is-bad .wb-bar i{background:var(--wb-bad)}
+.wb-lim.is-bad .wb-kv,.wb-lim.is-bad b{color:var(--wb-bad)}
+.wb-lim small{color:var(--wb-faint)}
+.wb-msg{display:flex;gap:8px;font-size:12px;line-height:1.4;color:var(--wb-mut);margin-bottom:7px}
+.wb-msg i{flex:none;width:7px;height:7px;border-radius:50%;margin-top:5px;background:var(--wb-faint)}
+.wb-msg.is-warn i{background:var(--wb-warn)}.wb-msg.is-danger i{background:var(--wb-bad)}
+
+/* KPI strip */
+.wb-kpis{display:flex;gap:0;background:var(--wb-panel);border-bottom:1px solid var(--wb-line);overflow-x:auto;flex:none;scrollbar-width:none}
+.wb-kpis::-webkit-scrollbar{display:none}
+.wb-kpi{flex:1 0 auto;min-width:74px;padding:7px 9px 6px;border-right:1px solid var(--wb-line)}
+.wb-kpi .wb-h{font-size:10px;white-space:nowrap}
+.wb-kpi .wb-kv{font-size:15px;font-weight:500;white-space:nowrap;line-height:1.25}
+.wb-kpi .wb-kv small{font-size:10.5px;color:var(--wb-faint);font-family:var(--wb-ui);font-weight:400;margin-left:3px}
+.wb-kpi .wb-kd{font:11px var(--wb-mono);color:var(--wb-faint);white-space:nowrap;min-height:15px}
+.wb-kpi.is-bad .wb-kv{color:var(--wb-bad)}
+.wb-kpis.is-stale .wb-kv{opacity:.45}
+
+/* tables */
+.wb-t{border-collapse:collapse;width:100%;font-size:12px}
+.wb-t th{font:600 11px var(--wb-ui);letter-spacing:.01em;color:var(--wb-faint);text-align:right;padding:6px 8px;border-bottom:1px solid var(--wb-line);white-space:nowrap;position:sticky;top:0;background:var(--wb-panel);z-index:1}
+.wb-t td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--wb-line);white-space:nowrap}
+.wb-t tr:last-child td{border-bottom:0}
+.wb-t th:first-child,.wb-t td:first-child{text-align:left}
+.wb-t td.wb-l,.wb-t th.wb-l{text-align:left;font-family:var(--wb-ui)}
+.wb-t td small,.wb-dim{color:var(--wb-faint)}
+.wb-t tbody tr:hover td{background:var(--wb-raise)}
+.wb-t th.is-sort{color:var(--wb-acc)}
+.wb-t-fit td:first-child{max-width:0;width:99%;overflow:hidden;text-overflow:ellipsis}
+.wb-t th[data-act]{cursor:pointer}
+.wb-t td .wb-btn,.wb-t td .wb-chk,.wb-t td .wb-sel{font-family:var(--wb-ui)}
+.wb-t .wb-stn{display:inline-block;min-width:26px;text-align:center;font:600 11px var(--wb-mono);padding:1px 5px;border-radius:5px;background:var(--wb-sunk);border:1px solid var(--wb-line)}
+.wb-up{color:var(--wb-pos)}.wb-dn{color:var(--wb-neg)}
+.wb-badtxt{color:var(--wb-bad)}.wb-oktxt{color:var(--wb-ok)}.wb-warntxt{color:var(--wb-warn)}
+
+/* model view */
+.wb-schem{padding:6px 8px 2px}
+.wb-schem svg{display:block;width:100%;height:auto;min-width:720px;max-height:262px}
+.wb-schem text{font-family:var(--wb-ui);fill:var(--wb-text)}
+.wb-sb{cursor:pointer}
+.wb-sb .wb-sb-s{fill:var(--wb-raise);stroke:var(--wb-line2);stroke-width:1.2;transition:fill .12s}
+.wb-sb:hover .wb-sb-s{stroke:var(--wb-mut)}
+.wb-sb.is-on .wb-sb-s{fill:var(--wb-acc-bg);stroke:var(--wb-acc);stroke-width:1.8}
+.wb-sb.is-flt .wb-sb-s{stroke:var(--wb-warn);stroke-dasharray:4 3}
+.wb-groups{display:flex;gap:4px;padding:8px 10px;overflow-x:auto;border-top:1px solid var(--wb-line);scrollbar-width:thin}
+.wb-groups button{flex:none;height:26px;padding:0 10px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--wb-mut);font-size:12px;font-weight:500;white-space:nowrap}
+.wb-groups button:hover{background:var(--wb-raise);color:var(--wb-text)}
+.wb-groups button.is-on{background:var(--wb-acc-bg);color:var(--wb-acc);font-weight:600}
+.wb-groups button sup{font:600 9.5px var(--wb-mono);color:var(--wb-warn);margin-left:3px}
+.wb-vg{padding:9px 12px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid var(--wb-line)}
+.wb-vg:first-child{border-top:0}
+.wb-vr{display:grid;grid-template-columns:minmax(0,1fr) 100px 46px 74px 58px 22px;gap:6px;align-items:center;padding:3px 12px;min-height:32px}
+.wb-vr:hover,.wb-vr:focus-within{background:var(--wb-raise)}
+.wb-vr-n{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.wb-vr-n b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-vr-n code{font:10.5px var(--wb-mono);color:var(--wb-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-vr .wb-num,.wb-vr .wb-sel{width:100%}
+.wb-vr-ref{font:11.5px var(--wb-mono);color:var(--wb-faint);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-vr-d{font:11.5px var(--wb-mono);text-align:right;color:var(--wb-warn);white-space:nowrap}
+.wb-vr-x{border:0;background:transparent;color:var(--wb-faint);padding:0;width:22px;height:22px;border-radius:5px;visibility:hidden}
+.wb-vr.is-mod .wb-vr-x{visibility:visible}
+.wb-vr-x:hover{background:var(--wb-line);color:var(--wb-text)}
+.wb-vr.is-mod .wb-vr-n b:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--wb-warn);margin-right:6px;vertical-align:1px}
+.wb-vr.is-off{opacity:.45}
+.wb-vr-help{display:none;grid-column:1/-1;color:var(--wb-mut);font-size:11.5px;padding:0 0 5px;line-height:1.4}
+.wb-vr:focus-within .wb-vr-help{display:block}
+.wb-vr-help em{font-style:normal;color:var(--wb-faint);font-family:var(--wb-mono);font-size:11px}
+.wb-vhead{display:grid;grid-template-columns:minmax(0,1fr) 100px 46px 74px 58px 22px;gap:6px;padding:6px 12px;border-bottom:1px solid var(--wb-line);position:sticky;top:0;background:var(--wb-panel);z-index:2}
+.wb-vhead span{font:600 11px var(--wb-ui);letter-spacing:.01em;color:var(--wb-faint);text-align:right}
+.wb-vhead span:first-child{text-align:left}
+.wb-pane{max-height:calc(100dvh - 44px - 62px - 20px - 318px);min-height:300px;overflow:auto}
+.wb-banner{margin:8px 10px;padding:8px 10px;border-radius:8px;font-size:12.5px;line-height:1.45;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.wb-banner.is-bad{background:var(--wb-bad-bg);color:var(--wb-bad);border:1px solid color-mix(in srgb,var(--wb-bad) 35%,transparent)}
+.wb-banner.is-warn{background:var(--wb-warn-bg);color:var(--wb-warn);border:1px solid color-mix(in srgb,var(--wb-warn) 35%,transparent)}
+.wb-banner.is-info{background:var(--wb-acc-bg);color:var(--wb-text);border:1px solid color-mix(in srgb,var(--wb-acc) 30%,transparent)}
+.wb-search{position:relative;flex:1;min-width:150px;max-width:320px}
+.wb-search input{width:100%;height:28px;border:1px solid var(--wb-line);border-radius:7px;background:var(--wb-sunk);padding:0 30px 0 28px;font-size:12.5px}
+.wb-search input:focus{outline:none;border-color:var(--wb-acc);box-shadow:0 0 0 2px var(--wb-acc-bg)}
+.wb-search svg{position:absolute;left:8px;top:7px;color:var(--wb-faint)}
+.wb-search kbd{position:absolute;right:6px;top:5px}
+
+/* charts */
+.wb-chart{position:relative;width:100%}
+.wb-chart svg{display:block;width:100%;overflow:visible}
+.wb-chart text{font-family:var(--wb-ui);fill:var(--wb-mut);font-size:11px}
+.wb-chart .wb-ax{stroke:var(--wb-line2);stroke-width:1}
+.wb-chart .wb-gr{stroke:var(--wb-line);stroke-width:1}
+.wb-chart .wb-tk{font-family:var(--wb-mono);font-size:10.5px;fill:var(--wb-faint)}
+.wb-chart .wb-axl{font-size:11px;fill:var(--wb-mut);font-weight:500}
+.wb-tip{position:fixed;z-index:60;pointer-events:none;background:var(--wb-text);color:var(--wb-panel);border-radius:7px;padding:6px 9px;font:11.5px/1.45 var(--wb-mono);box-shadow:var(--wb-shadow);white-space:pre;display:none;max-width:320px}
+.wb-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--wb-mut)}
+.wb-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.wb-legend i{width:14px;height:0;border-top:2px solid currentColor;flex:none}
+.wb-legend i.is-dash{border-top-style:dashed}
+.wb-legend i.is-dot{width:8px;height:8px;border-radius:50%;border:0;background:currentColor}
+.wb-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 14px;align-items:end}
+.wb-ff{display:flex;flex-direction:column;gap:3px;min-width:0}
+.wb-ff>label{font-size:11.5px;color:var(--wb-mut)}
+.wb-ff .wb-sel,.wb-ff .wb-txt{width:100%}
+.wb-ff .wb-row{flex-wrap:nowrap;gap:5px}
+.wb-ff .wb-num{width:100%;min-width:48px}
+.wb-prog{height:2px;background:var(--wb-line);overflow:hidden}
+.wb-prog i{display:block;height:100%;background:var(--wb-acc);width:0}
+.wb-hm rect{shape-rendering:crispEdges}
+.wb-hm rect.wb-cell{cursor:pointer}
+.wb-hm rect.wb-cell:hover{stroke:var(--wb-text);stroke-width:1.5}
+.wb-sens td.wb-c{font-size:11.5px;min-width:70px}
+.wb-swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* test cell */
+.wb-tc{display:grid;grid-template-columns:330px minmax(0,1fr);gap:10px;align-items:start}
+.wb-hr{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:0 8px;align-items:center;padding:3px 0}
+.wb-hr label{font-size:12px;color:var(--wb-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-hr .wb-num{width:78px}
+.wb-hr .wb-rng{grid-column:1/-1}
+.wb-hr.is-mod label{color:var(--wb-text);font-weight:500}
+.wb-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-bottom:1px solid var(--wb-line)}
+.wb-big>div{padding:10px 12px;border-right:1px solid var(--wb-line)}
+.wb-big .wb-kv{font-size:22px;font-weight:500;line-height:1.2}
+.wb-big .wb-kv small{font:400 12px var(--wb-ui);color:var(--wb-faint);margin-left:4px}
+.wb-big .wb-kd{font:11.5px var(--wb-mono);color:var(--wb-mut)}
+.wb-gbar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle}
+
+/* builds */
+.wb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.wb-pc{border:1px solid var(--wb-line);border-radius:9px;background:var(--wb-raise);padding:9px 10px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
+.wb-pc:hover{border-color:var(--wb-line2)}
+.wb-pc.is-on{border-color:var(--wb-acc);background:var(--wb-acc-bg)}
+.wb-pc b{font-weight:600;font-size:12.5px;line-height:1.3}
+.wb-pc span{color:var(--wb-mut);font-size:11.5px}
+.wb-pc code{font:11px var(--wb-mono);color:var(--wb-faint)}
+.wb-ta{width:100%;min-height:210px;resize:vertical;border:1px solid var(--wb-line);border-radius:8px;background:var(--wb-sunk);padding:8px 10px;font:11.5px/1.5 var(--wb-mono);color:var(--wb-text)}
+.wb-ta:focus{outline:none;border-color:var(--wb-acc)}
+
+/* overlays */
+.wb-ov{position:fixed;inset:0;background:rgba(8,12,18,.45);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:9vh 14px 14px}
+.wb-ov.is-open{display:flex}
+.wb-pal{width:min(620px,100%);background:var(--wb-panel);border:1px solid var(--wb-line2);border-radius:12px;box-shadow:var(--wb-shadow);overflow:hidden;display:flex;flex-direction:column;max-height:74vh}
+.wb-pal input{border:0;border-bottom:1px solid var(--wb-line);background:transparent;height:46px;padding:0 14px;font-size:15px;outline:none}
+.wb-pal-list{overflow:auto;padding:5px}
+.wb-pal-i{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:7px;cursor:pointer;align-items:baseline}
+.wb-pal-i.is-on{background:var(--wb-acc-bg)}
+.wb-pal-i span{color:var(--wb-faint);font-size:11.5px;white-space:nowrap}
+.wb-pal-i code{font:11px var(--wb-mono);color:var(--wb-faint);margin-left:8px}
+.wb-dlg{width:min(760px,100%);background:var(--wb-panel);border:1px solid var(--wb-line2);border-radius:12px;box-shadow:var(--wb-shadow);padding:14px;max-height:80vh;overflow:auto}
+.wb-dlg h3{margin:0 0 8px;font-size:14px}
+.wb-keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12.5px;align-items:center}
+.wb-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--wb-text);color:var(--wb-panel);padding:8px 14px;border-radius:8px;font-size:12.5px;z-index:70;box-shadow:var(--wb-shadow);display:none;max-width:90vw}
+.wb-only-ph{display:none}
+.wb-empty{padding:28px 14px;text-align:center;color:var(--wb-faint)}
+
+@media (max-width:1180px){.wb-shell{grid-template-columns:60px 248px minmax(0,1fr)}.wb-fld{grid-template-columns:1fr 84px 34px}.wb-brand small,.wb-hide-md{display:none}}
+@media (max-width:1020px){.wb-grid2,.wb-grid2.is-wide,.wb-grid2.is-map,.wb-tc{grid-template-columns:minmax(0,1fr)}.wb-pane{max-height:none}.wb-tc>.wb-card:first-child>.wb-card-b{max-height:46vh;overflow:auto}}
+@media (max-width:860px){
+  body{overflow:auto}
+  .wb-app{grid-template-rows:44px 1fr;height:100dvh}
+  .wb-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 54px}
+  .wb-nav{grid-row:2;flex-direction:row;border-right:0;border-top:1px solid var(--wb-line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));overflow-x:auto;gap:2px}
+  .wb-nav button{flex:1 0 42px;padding:5px 0 4px;font-size:9px;letter-spacing:-.01em;min-width:0}
+  .wb-top .wb-grow{display:none}
+  .wb-schem svg{min-width:var(--wb-sw,720px);max-height:none}
+  .wb-t td small.wb-mono{display:none}
+  .wb-nav button em{display:none}
+  .wb-op{position:fixed;left:0;right:0;bottom:0;top:44px;z-index:40;border-right:0;transform:translateY(105%);transition:transform .2s ease;padding-bottom:20px}
+  .wb-op.is-open{transform:none}
+  .wb-main{grid-row:1}
+  .wb-only-ph{display:inline-flex}.wb-hide-ph{display:none!important}
+  .wb-view{padding:8px}
+  .wb-kpi{min-width:88px;padding:6px 10px 5px}.wb-kpi .wb-kv{font-size:15px}
+  .wb-vr,.wb-vhead{grid-template-columns:minmax(0,1fr) 92px 40px 22px}
+  .wb-vr-ref,.wb-vr-d,.wb-vhead span:nth-child(4),.wb-vhead span:nth-child(5){display:none}
+  .wb-vr.is-mod .wb-vr-d{display:block;grid-column:1/-1;text-align:left;padding-left:12px}
+  .wb-build{max-width:none;flex:1}
+  .wb-num,.wb-sel,.wb-txt{height:30px;font-size:13px}
+  .wb-fld{grid-template-columns:1fr 104px 40px}
+  .wb-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .wb-ov{padding-top:5vh}
+}
+</style>
+</head>
+<body>
+<div class="wb-app" id="wbApp">
+  <header class="wb-top" id="wbTop"></header>
+  <div class="wb-shell">
+    <nav class="wb-nav" id="wbNav" aria-label="Views"></nav>
+    <aside class="wb-op" id="wbOp" aria-label="Operating point"></aside>
+    <main class="wb-main">
+      <section class="wb-kpis" id="wbKpis" aria-label="Key results"></section>
+      <div class="wb-prog"><i id="wbProg"></i></div>
+      <div class="wb-view" id="wbView"></div>
+    </main>
+  </div>
+</div>
+<div class="wb-ov" id="wbOv"></div>
+<div class="wb-tip" id="wbTip"></div>
+<div class="wb-toast" id="wbToast" role="status"></div>
+<script>
+/* load the core: repo layout first (../core), published layout second (core/) */
+window.__coreLoad = new Promise((res, rej) => {
+  const tryLoad = (src, next) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => next ? tryLoad(next) : rej(new Error('engine-sim.js not found')); document.head.appendChild(s); };
+  tryLoad('../core/engine-sim.js', 'core/engine-sim.js');
+});
+</script>
+<script>
+(() => {
+'use strict';
+let Sim;
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const clone = o => JSON.parse(JSON.stringify(o));
+const lin = (a, b, n) => Array.from({ length: n }, (_, i) => n === 1 ? a : a + (b - a) * i / (n - 1));
+const store = { get(k, d) { try { const v = localStorage.getItem('wb1-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('wb1-' + k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ------------------------------------------------------------------ state */
+const S = { units: 'si', view: 'model', sel: 'all', q: '', modOnly: false, spec: null, base: null, op: null, health: {}, cases: [], ui: {} };
+const E = { eng: null, r: null, err: null, base: null, rb: null, clean: null, checks: [], scale: null };
+const C = {};                      // per-view computation caches
+let hist = [], redo = [];
+
+/* ------------------------------------------------------------------ units and number formats */
+const UN = {
+  K: ['K', 1, '°R', 1.8], dK: ['K', 1, '°R', 1.8], Pa: ['kPa', 1e-3, 'psia', 1 / 6894.757293], 'kg/s': ['kg/s', 1, 'lbm/s', 2.2046226],
+  N: ['kN', 1e-3, 'lbf', 0.22480894], W: ['kW', 1e-3, 'hp', 1 / 745.69987], m: ['m', 1, 'ft', 3.2808399], m2: ['m²', 1, 'in²', 1550.0031],
+  'm/s': ['m/s', 1, 'ft/s', 3.2808399], rpm: ['rpm', 1, 'rpm', 1], 'J/kg': ['kJ/kg', 1e-3, 'Btu/lbm', 1 / 2326], 'J/kgK': ['J/kg·K', 1, 'Btu/lbm·°R', 1 / 4186.8],
+  tsfc: ['mg/N·s', 1, 'lbm/lbf·h', 0.03530394], psfc: ['kg/kW·h', 1, 'lbm/hp·h', 1.6439868], 'kg m2': ['kg·m²', 1, 'slug·ft²', 0.73756215],
+  sfn: ['N·s/kg', 1, 'lbf·s/lbm', 1 / 9.80665], pct: ['%', 100, '%', 100], frac: ['', 1, '', 1], deg: ['°', 1, '°', 1], dB: ['dB', 1, 'dB', 1], 'g/kg': ['g/kg', 1, 'g/kg', 1], '': ['', 1, '', 1]
+};
+const uf = k => { const u = UN[k] || UN['']; return S.units === 'imp' ? u[3] : u[1]; };
+const ul = k => { const u = UN[k] || UN['']; return S.units === 'imp' ? u[2] : u[0]; };
+function nf(x, sig = 5) {
+  if (x == null || typeof x !== 'number' || !Number.isFinite(x)) return '–';
+  const a = Math.abs(x); if (a < 1e-7) return '0';
+  const d = clamp(sig - 1 - Math.floor(Math.log10(a)), 0, 7);
+  return x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+const fv = (v, kind, sig) => (v == null || typeof v !== 'number') ? (v == null ? '–' : String(v)) : nf(v * uf(kind), sig);
+const fi = (v, kind) => (v == null || typeof v !== 'number' || !Number.isFinite(v)) ? (v == null ? '' : String(v)) : String(+(v * uf(kind)).toPrecision(7));
+/* delta of cur against ref in the natural form for the unit kind */
+function fd(cur, ref, kind) {
+  if (typeof cur !== 'number' || typeof ref !== 'number' || !Number.isFinite(cur) || !Number.isFinite(ref)) return { txt: '', d: 0 };
+  const d = cur - ref, sg = d > 0 ? '+' : '−';
+  let m, u;
+  if (kind === 'K' || kind === 'dK') { m = Math.abs(d) * uf('K'); u = ' ' + ul('K'); }
+  else if (kind === 'pct' || kind === 'frac') { m = Math.abs(d) * 100; u = ' pt'; }
+  else if (Math.abs(ref) < 1e-12) { m = Math.abs(d) * uf(kind); u = ''; }
+  else { m = Math.abs(d / ref) * 100; u = '%'; }
+  if (m < 5e-4) return { txt: '', d: 0 };
+  return { txt: sg + (m >= 100 ? nf(m, 4) : m.toFixed(m >= 10 ? 1 : m >= 0.1 ? 2 : 3)) + u, d };
+}
+const dcls = d => d > 0 ? 'wb-up' : d < 0 ? 'wb-dn' : '';
+const parseNum = s => { s = String(s).trim().replace(/[,\s ]/g, '').replace('−', '-'); if (s === '') return null; const x = Number(s); return Number.isFinite(x) ? x : undefined; };
+
+/* ------------------------------------------------------------------ registries */
+const STN_ORDER = ['0', '2', '13', '18', '21', '24', '25', '3', '31', '4', '41', '44', '45', '5', '6', '16', '64', '7', '8', '9'];
+const STN = { 0: 'Free stream', 2: 'Engine face', 13: 'Fan exit (bypass)', 18: 'Bypass nozzle throat', 21: 'Fan exit (core)', 24: 'LPC exit', 25: 'HPC inlet', 3: 'HPC exit', 31: 'Burner inlet', 4: 'Burner exit', 41: 'HPT rotor inlet', 44: 'HPT exit', 45: 'LPT inlet', 5: 'Turbine exit', 6: 'Mixer core side', 16: 'Mixer bypass side', 64: 'Mixer exit', 7: 'Nozzle inlet', 8: 'Nozzle throat', 9: 'Nozzle exit' };
+const GST = { inlet: ['0', '2'], fan: ['2', '13', '21'], lpc: ['21', '24'], hpc: ['25', '3'], burner: ['31', '4'], hpt: ['4', '41', '44'], lpt: ['45', '5'], pt: ['45', '5'], mixer: ['6', '16', '64'], afterburner: ['7'], nozzle: ['7', '8', '9'], bypassNozzle: ['13', '18'], ramjet: ['0', '2', '4', '9'], ducts: ['13', '18', '16'] };
+const LIMN = { T4: 'T4', T45: 'EGT', T3: 'T3', P3: 'P3', N1: 'N1', N2: 'N2', T2: 'T2', SM_fan: 'SM fan', SM_lpc: 'SM LPC', SM_hpc: 'SM HPC', fanTipMach: 'Tip M', inletBuzz: 'Spill', flameout: 'FAR' };
+const V = { arch: null, list: [], by: {}, hv: [], groups: [] };
+function loadVars() {
+  const a = S.spec.arch; if (V.arch === a) return;
+  V.arch = a; V.list = Sim.variables(a); V.by = {}; V.list.forEach(v => V.by[v.path] = v); V.hv = Sim.healthVariables(a);
+  const has = new Set(V.list.map(v => v.group)); V.groups = Sim.VAR_GROUPS.filter(g => has.has(g[0]));
+}
+const getVal = (spec, v) => { const x = Sim.getPath(spec, v.path); return x === undefined ? v.default : x; };
+const refVal = v => (S.base && S.base.arch === S.spec.arch) ? getVal(S.base, v) : v.default;
+const same = (a, b) => a === b || (typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-9 * Math.max(1e-9, Math.abs(a), Math.abs(b))) || (a == null && b == null);
+const modCount = g => V.list.filter(v => (!g || v.group === g) && !same(getVal(S.spec, v), refVal(v))).length + (!g || g === 'secondary' ? (JSON.stringify(S.spec.secondary || null) !== JSON.stringify((S.base && S.base.arch === S.spec.arch ? S.base.secondary : null) || null) ? 1 : 0) : 0);
+const hGet = (h, p) => Sim.getPath(h, p) || 0;
+const cleanHealth = h => { const o = {}; for (const k of Object.keys(h || {})) for (const f of Object.keys(h[k] || {})) if (h[k][f]) (o[k] = o[k] || {})[f] = h[k][f]; return o; };
+const healthCount = (h = S.health) => Object.values(cleanHealth(h)).reduce((a, o) => a + Object.keys(o).length, 0);
+
+/* every numeric (and a few text) output of a result, grouped by component */
+function outDefs(r) {
+  const A = [];
+  const O = (id, label, kind, group, get) => { const g = rr => { try { const x = get(rr); return (x == null || (typeof x === 'number' && !Number.isFinite(x))) ? null : x; } catch (e) { return null; } }; if (g(r) != null) A.push({ id, label, kind, group, get: g }); };
+  const st = (id, f) => rr => rr.stations[id][f];
+  O('Fn', 'Net thrust', 'N', 'perf', x => x.Fn_N); O('Fg', 'Gross thrust', 'N', 'perf', x => x.Fg_N); O('ramDrag', 'Ram drag', 'N', 'perf', x => x.ramDrag_N);
+  O('shaftPower', 'Shaft power', 'W', 'perf', x => x.shaftPower_W || null);
+  O('TSFC', 'TSFC', 'tsfc', 'perf', x => x.Fn_N > 1 ? x.TSFC_mgNs : null); O('PSFC', 'PSFC', 'psfc', 'perf', x => x.PSFC_kgkWh);
+  O('Wf', 'Fuel flow, total', 'kg/s', 'perf', x => x.Wf_total_kgps ?? x.Wf_kgps); O('WfAB', 'Fuel flow, reheat', 'kg/s', 'afterburner', x => x.WfAB_kgps || null);
+  O('W2', 'Inlet mass flow W2', 'kg/s', 'perf', x => x.W2_kgps); O('Wcore', 'Core mass flow', 'kg/s', 'perf', x => x.arch === 'ramjet' ? null : x.Wcore_kgps);
+  O('BPR', 'Bypass ratio', '', 'perf', x => x.BPR > 0 ? x.BPR : null); O('OPR', 'Overall pressure ratio', '', 'perf', x => x.OPR); O('EPR', 'Engine pressure ratio Pt5/Pt2', '', 'perf', x => x.EPR);
+  O('FAR', 'Fuel-air ratio, burner', '', 'burner', x => x.FAR); O('sFn', 'Specific thrust', 'sfn', 'perf', x => x.specificThrust);
+  O('etaTh', 'Thermal efficiency', 'frac', 'perf', x => x.etaThermal || null); O('etaProp', 'Propulsive efficiency', 'frac', 'perf', x => x.etaPropulsive || null); O('etaOv', 'Overall efficiency', 'frac', 'perf', x => x.etaOverall || null);
+  O('noise', 'Jet noise index', 'dB', 'perf', x => x.jetNoise_dB || null); O('NOx', 'NOx emission index', 'g/kg', 'burner', x => x.components.burner.EI_NOx_gkg);
+  O('binding', 'Rating limited by', 'text', 'perf', x => x.rating ? x.rating.label : null);
+  O('T4', 'T4 burner exit', 'K', 'burner', st('4', 'Tt')); O('T45', 'EGT (T45)', 'K', 'hpt', st('45', 'Tt')); O('T3', 'T3 compressor exit', 'K', 'hpc', x => x.arch === 'ramjet' ? null : x.stations['3'].Tt); O('P3', 'P3 compressor exit', 'Pa', 'hpc', x => x.arch === 'ramjet' ? null : x.stations['3'].Pt);
+  O('N1', 'N1 (LP spool)', 'pct', 'shafts', x => x.spools.LP.NRel); O('N1rpm', 'LP spool speed', 'rpm', 'shafts', x => x.spools.LP.N_rpm); O('fanrpm', 'Fan speed', 'rpm', 'fan', x => x.spools.LP.fan_rpm !== x.spools.LP.N_rpm ? x.spools.LP.fan_rpm : null);
+  O('N2', 'N2 (HP spool)', 'pct', 'shafts', x => x.spools.HP.NRel); O('N2rpm', 'HP spool speed', 'rpm', 'shafts', x => x.spools.HP.N_rpm);
+  O('NPT', 'Power turbine speed', 'rpm', 'shafts', x => x.spools.PT.N_rpm); O('QPT', 'Output shaft torque', '', 'shafts', x => x.spools.PT.torque_Nm);
+  O('PHP', 'HP turbine power to shaft', 'W', 'shafts', x => x.spools.HP.powerTurbine_W); O('PLP', 'LP turbine power to shaft', 'W', 'shafts', x => x.spools.LP.powerTurbine_W);
+  for (const [k, nm] of [['fan', 'Fan'], ['lpc', 'LPC'], ['hpc', 'HPC']]) {
+    const c = f => x => x.components[k][f];
+    O(k + '.PR', nm + ' pressure ratio', '', k, c('PR')); O(k + '.eff', nm + ' efficiency', 'frac', k, c('eff')); O(k + '.Wc', nm + ' corrected flow', 'kg/s', k, c('Wc'));
+    O(k + '.Nc', nm + ' corrected speed', 'pct', k, c('NcRel')); O(k + '.beta', nm + ' map beta', '', k, c('beta')); O(k + '.SM', nm + ' surge margin', 'pct', k, c('SM'));
+    O(k + '.N', nm + ' speed', 'rpm', k, c('N_rpm')); O(k + '.P', nm + ' power', 'W', k, c('power_W'));
+  }
+  O('fan.tipM', 'Fan tip relative Mach', '', 'fan', x => x.components.fan.tipMach); O('fan.tipU', 'Fan tip speed', 'm/s', 'fan', x => x.components.fan.tipSpeed_ms);
+  for (const [k, nm] of [['hpt', 'HPT'], ['lpt', 'LPT'], ['pt', 'PT']]) {
+    const c = f => x => x.components[k][f];
+    O(k + '.PR', nm + ' expansion ratio', '', k, c('PR')); O(k + '.eff', nm + ' efficiency', 'frac', k, c('eff')); O(k + '.Wc', nm + ' corrected flow', 'kg/s', k, c('Wc'));
+    O(k + '.Nc', nm + ' corrected speed', 'pct', k, c('NcRel')); O(k + '.P', nm + ' power', 'W', k, c('power_W')); O(k + '.Tin', nm + ' rotor inlet temperature', 'K', k, c('Tin')); O(k + '.Tout', nm + ' exit temperature', 'K', k, c('Tout'));
+    O(k + '.cool', nm + ' cooling flow / W25', 'pct', k, c('coolingFrac'));
+  }
+  O('hpt.Tm', 'HPT blade metal temperature', 'K', 'hpt', x => x.components.hpt.metalT_K); O('hpt.Tg', 'HPT hot-streak gas temperature', 'K', 'hpt', x => x.components.hpt.gasT_K);
+  O('burner.dP', 'Burner pressure loss', 'frac', 'burner', x => x.components.burner.dPqP); O('burner.eta', 'Combustion efficiency', 'frac', 'burner', x => x.components.burner.eta); O('burner.Q', 'Heat release', 'W', 'burner', x => x.components.burner.heatRelease_W); O('burner.Wf', 'Burner fuel flow', 'kg/s', 'burner', x => x.components.burner.Wf);
+  O('inlet.rec', 'Inlet pressure recovery', 'frac', 'inlet', x => x.components.inlet.recovery); O('inlet.spill', 'Inlet spillage', 'pct', 'inlet', x => x.components.inlet.spillage); O('inlet.regime', 'Inlet regime', 'text', 'inlet', x => x.components.inlet.regime);
+  O('amb.T', 'Ambient temperature', 'K', 'inlet', x => x.ambient.T); O('amb.P', 'Ambient pressure', 'Pa', 'inlet', x => x.ambient.P); O('amb.V', 'Flight speed', 'm/s', 'inlet', x => x.ambient.V0);
+  O('noz.A8', 'Throat area A8', 'm2', 'nozzle', x => x.components.nozzle.A8); O('noz.A9', 'Exit area A9', 'm2', 'nozzle', x => x.components.nozzle.Ae); O('noz.NPR', 'Nozzle pressure ratio', '', 'nozzle', x => x.components.nozzle.NPR);
+  O('noz.V', 'Jet velocity', 'm/s', 'nozzle', x => x.components.nozzle.Ve); O('noz.M', 'Exit Mach', '', 'nozzle', x => x.components.nozzle.Me); O('noz.Fg', 'Core gross thrust', 'N', 'nozzle', x => x.components.nozzle.Fg);
+  O('noz.choked', 'Throat', 'text', 'nozzle', x => x.components.nozzle.choked ? 'choked' : 'unchoked'); O('noz.regime', 'Expansion', 'text', 'nozzle', x => ({ under: 'under-expanded', ideal: 'ideally expanded', over: 'over-expanded', shockInNozzle: 'shock in nozzle' })[x.components.nozzle.regime]);
+  O('byp.A18', 'Throat area A18', 'm2', 'bypassNozzle', x => x.components.bypassNozzle.A18); O('byp.NPR', 'Bypass nozzle pressure ratio', '', 'bypassNozzle', x => x.components.bypassNozzle.NPR); O('byp.V', 'Bypass jet velocity', 'm/s', 'bypassNozzle', x => x.components.bypassNozzle.Ve);
+  O('byp.Fg', 'Bypass gross thrust', 'N', 'bypassNozzle', x => x.components.bypassNozzle.Fg); O('byp.choked', 'Throat', 'text', 'bypassNozzle', x => x.components.bypassNozzle.choked ? 'choked' : 'unchoked');
+  O('mix.M6', 'Core Mach at mixer', '', 'mixer', x => x.components.mixer.M6); O('mix.M16', 'Bypass Mach at mixer', '', 'mixer', x => x.components.mixer.M16); O('mix.ps', 'Mixer static pressure', 'Pa', 'mixer', x => x.components.mixer.ps6);
+  O('ab.T7', 'Reheat exit temperature', 'K', 'afterburner', x => x.components.afterburner.T7); O('ab.FAR', 'Total fuel-air ratio', '', 'afterburner', x => x.components.afterburner.FAR); O('ab.state', 'Reheat', 'text', 'afterburner', x => x.components.afterburner.on ? 'lit' : 'off');
+  O('prop.F', 'Propeller thrust', 'N', 'prop', x => x.components.prop.thrust_N); O('prop.eta', 'Propeller efficiency', 'frac', 'prop', x => x.components.prop.eta); O('prop.tipM', 'Propeller tip Mach', '', 'prop', x => x.components.prop.tipMach);
+  O('sec.ovb', 'Overboard bleed flow', 'kg/s', 'secondary', x => x.components.secondary.overboard_kgps); O('sec.hdl', 'Handling bleed flow', 'kg/s', 'secondary', x => x.components.secondary.handling_kgps);
+  for (const s of ((r.components || {}).secondary || {}).streams || []) O('sec.' + s.name, `Flow "${s.name}" to ${s.to}`, 'kg/s', 'secondary', x => x.components.secondary.streams.find(q => q.name === s.name).W);
+  O('geo.Dfan', 'Inlet / fan diameter', 'm', 'design', x => x.geometry.fanDiameter_m); O('geo.L', 'Flow-path length (estimate)', 'm', 'design', x => x.geometry.length_m); O('geo.Dcore', 'Core diameter', 'm', 'design', x => x.geometry.coreDiameter_m);
+  O('geo.stages', 'Stage count (estimate)', 'text', 'design', x => Object.entries(x.geometry.stages).map(([k, n]) => `${k} ${n}`).join(', ') || null);
+  for (const l of r.limits || []) {
+    const kind = l.id.startsWith('SM_') ? 'pct' : l.unit === 'K' ? 'dK' : l.unit === 'Pa' ? 'Pa' : (l.id === 'N1' || l.id === 'N2' || l.id === 'inletBuzz') ? 'pct' : '';
+    O('mg.' + l.id, (LIMN[l.id] || l.id) + ' margin', kind, 'limits', x => limMargin(x.limits.find(z => z.id === l.id)));
+  }
+  for (const id of STN_ORDER) { if (!r.stations || !r.stations[id]) continue; O(`s${id}.Tt`, `Tt${id}`, 'K', 'station', st(id, 'Tt')); O(`s${id}.Pt`, `Pt${id}`, 'Pa', 'station', st(id, 'Pt')); O(`s${id}.W`, `W${id}`, 'kg/s', 'station', st(id, 'W')); }
+  return A;
+}
+const limMargin = q => { if (!q) return null; const m = q.min != null ? q.value - q.min : q.max - q.value; return Math.abs(m) < 2e-6 * Math.abs(q.min != null ? 1 : q.max) ? 0 : m; };
+let ODEF = [], OBY = {};
+const og = (id, r = E.r) => (OBY[id] && r) ? OBY[id].get(r) : null;
+const OGRP = { perf: 'Performance', station: 'Stations', limits: 'Limit margins', design: 'Geometry' };
+function outSelect(bind, cur, extra = '') {
+  const groups = {}; for (const d of ODEF) if (d.kind !== 'text') (groups[d.group] = groups[d.group] || []).push(d);
+  const gname = g => OGRP[g] || (Sim.VAR_GROUPS.find(x => x[0] === g) || [0, g])[1];
+  return `<select class="wb-sel" data-bind="${bind}">${extra}${Object.keys(groups).map(g => `<optgroup label="${esc(gname(g))}">${groups[g].map(d => `<option value="${d.id}" ${d.id === cur ? 'selected' : ''}>${esc(d.label)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+}
+
+/* ------------------------------------------------------------------ operating point and control modes */
+const dpt = () => E.eng.designPoint;
+const MODES = {
+  rating: { label: 'Max rating (all limits)' },
+  PLA: { label: 'Power lever (idle to max)', kind: 'pct', get: r => r.pla ?? 1, range: () => [0, 1], step: 0.005 },
+  T4: { label: 'T4 burner exit', kind: 'K', get: r => r.stations['4'].Tt, range: e => [Math.max(600, 0.42 * e.spec.burner.T4_K), e.spec.limits.T4_K * 1.04], step: 1 },
+  N1: { label: 'N1 LP spool speed', kind: 'pct', get: r => r.spools.LP.NRel, range: () => [0.2, 1.12], step: 0.001 },
+  N2: { label: 'N2 HP spool speed', kind: 'pct', get: r => r.spools.HP.NRel, range: () => [0.5, 1.1], step: 0.001 },
+  Fn: { label: 'Net thrust', kind: 'N', get: r => r.Fn_N, range: () => [0.02 * E.scale.Fn, 1.3 * E.scale.Fn], step: 0 },
+  Wf: { label: 'Fuel flow', kind: 'kg/s', get: r => r.Wf_kgps, range: () => [0.04 * E.scale.Wf, 1.4 * E.scale.Wf], step: 0 },
+  EPR: { label: 'EPR (Pt5/Pt2)', kind: '', get: r => r.EPR, range: () => [0.95, 1.3 * E.scale.EPR], step: 0.001 },
+  shaftPower: { label: 'Shaft power', kind: 'W', get: r => r.shaftPower_W, range: () => [0.03 * E.scale.P, 1.3 * E.scale.P], step: 0 },
+  T45: { label: 'EGT (T45)', kind: 'K', get: r => r.stations['45'].Tt, range: e => [450, e.spec.limits.T45_K * 1.04], step: 1 },
+  P3: { label: 'P3 compressor exit', kind: 'Pa', get: r => r.stations['3'].Pt, range: () => [0.05 * E.scale.P3, 1.25 * E.scale.P3], step: 0 },
+  T3: { label: 'T3 compressor exit', kind: 'K', get: r => r.stations['3'].Tt, range: e => [350, e.spec.limits.T3_K * 1.04], step: 1 }
+};
+function modesFor(spec = S.spec) {
+  const a = spec.arch;
+  if (a === 'ramjet') return ['rating', 'PLA', 'T4', 'Wf'];
+  if (a === 'turboprop' || a === 'turboshaft') return ['rating', 'PLA', 'shaftPower', 'T4', 'N2', 'Wf', 'T45', 'Fn', 'P3', 'T3'];
+  return ['rating', 'PLA', 'Fn', 'T4', ...(a === 'turbojet' ? [] : ['N1']), 'N2', 'Wf', 'EPR', 'T45', 'P3', 'T3'];
+}
+const MACHMAX = { turbofan: 0.95, mixedTurbofan: 2.4, turbojet: 2.2, turbojet2: 2.2, turboprop: 0.7, turboshaft: 0.5, ramjet: 5 };
+function defaultOp(spec) {
+  const ram = spec.arch === 'ramjet';
+  return { alt_m: ram ? spec.design.alt_m : 0, mach: ram ? spec.design.mach : 0, dT_K: 0, mode: 'rating', value: null, ab: false, abT7: null, bleedCustomer: null, bleedHandling: null, offHP: null, offLP: null, vsv: null, ptN: null };
+}
+function buildOp(o = S.op, health = S.health) {
+  const op = { alt_m: o.alt_m, mach: o.mach, dT_K: o.dT_K, control: o.mode === 'rating' ? { mode: 'rating' } : { mode: o.mode, value: o.value } };
+  if (o.ab) op.afterburner = o.abT7 != null ? { on: true, T7_K: o.abT7 } : { on: true };
+  const b = {}; if (o.bleedCustomer != null) b.customer = o.bleedCustomer; if (o.bleedHandling != null) b.handling = o.bleedHandling; if (Object.keys(b).length) op.bleed = b;
+  const k = {}; if (o.offHP != null) k.HP_W = o.offHP; if (o.offLP != null) k.LP_W = o.offLP; if (Object.keys(k).length) op.offtake = k;
+  if (o.vsv != null) op.vsv = o.vsv; if (o.ptN != null) op.ptN_rpm = o.ptN;
+  const h = cleanHealth(health); if (Object.keys(h).length) op.health = h;
+  return op;
+}
+const BAD = msg => ({ converged: false, error: msg, stations: {}, components: {}, spools: {}, limits: [], warnings: [{ id: 'err', level: 'danger', message: msg }], Fn_N: NaN });
+function safeRun(eng, op) { try { const r = eng.run(op); if (!r.stations) r.stations = {}; if (!r.components) r.components = {}; if (!r.spools) r.spools = {}; if (!r.limits) r.limits = []; if (!r.warnings) r.warnings = []; return r; } catch (e) { return BAD(e.message || String(e)); } }
+const full = spec => { const s = Sim.merge(Sim.defaults(spec.arch || 'turbofan'), clone(spec)); return s; };
+function tryDesign(spec) { try { return Sim.design(spec); } catch (e) { return null; } }
+
+function redesign() {
+  loadVars();
+  E.checks = Sim.checkSpec(S.spec);
+  try {
+    const e = Sim.design(S.spec); E.eng = e; E.err = null;
+    const d = e.designPoint, sls = S.spec.arch === 'ramjet' ? d : safeRun(tryDesign(S.spec) || e, { alt_m: 0, mach: 0, control: { mode: 'rating' } });
+    const mx = f => Math.max(Math.abs(f(d)) || 0, (sls.converged && Math.abs(f(sls))) || 0) || 1;
+    E.scale = { Fn: mx(r => r.Fn_N), Wf: mx(r => r.Wf_kgps), EPR: mx(r => r.EPR), P: mx(r => r.shaftPower_W), P3: mx(r => r.stations['3'] ? r.stations['3'].Pt : 0) };
+  } catch (e) { E.err = { path: e.path || '', message: e.message || String(e) }; }
+}
+function rebase() { E.base = S.base ? tryDesign(S.base) : null; }
+function solve() {
+  if (!E.eng) return;
+  const o = S.op, ms = modesFor(E.eng.spec);
+  if (!ms.includes(o.mode)) { o.mode = 'rating'; o.value = null; }
+  E.r = safeRun(E.eng, buildOp());
+  E.clean = healthCount() ? safeRun(E.eng, buildOp(S.op, null)) : E.r;
+  E.rb = E.base ? (modesFor(E.base.spec).includes(o.mode) ? safeRun(E.base, buildOp(S.op, null)) : null) : null;
+  if (E.rb && !E.rb.converged) E.rb = null;
+  const src = E.r.converged || !E.clean.converged ? E.r : E.clean;
+  ODEF = outDefs(src.stations && Object.keys(src.stations).length ? src : dpt()); OBY = {}; ODEF.forEach(d => OBY[d.id] = d);
+}
+const isModified = () => JSON.stringify(S.spec) !== JSON.stringify(S.base);
+const showRef = () => !!E.rb && (isModified() || healthCount() > 0);
+
+function pushHist() { hist.push(JSON.stringify(S.spec)); if (hist.length > 120) hist.shift(); redo = []; }
+function setVar(path, val) {
+  pushHist();
+  if (path.startsWith('sec:')) { const [, i, f] = path.split(':'); S.spec.secondary[+i][f] = val; }
+  else Sim.setPath(S.spec, path, val);
+  redesign(); solve(); refresh({ top: true });
+}
+function setHealth(path, val) { Sim.setPath(S.health, path, val || 0); S.health = cleanHealth(S.health); solve(); }
+function setMode(m) {
+  const o = S.op, M = MODES[m]; o.mode = m;
+  if (m === 'rating') { o.value = null; return; }
+  let v = null; try { v = E.r && E.r.converged ? M.get(E.r) : null; } catch (e) {}
+  if (v == null || !Number.isFinite(v)) { try { v = M.get(dpt()); } catch (e) { v = null; } }
+  if (m === 'PLA') v = E.r && E.r.pla != null ? E.r.pla : 1;
+  o.value = v;
+}
+function loadBuild(spec, opt = {}) {
+  S.spec = full(spec); if (!opt.keepRef) S.base = clone(S.spec);
+  S.health = {}; S.sel = 'all'; S.q = ''; hist = []; redo = [];
+  if (!opt.keepOp) S.op = defaultOp(S.spec);
+  redesign(); rebase(); solve(); refresh({ structure: true });
+}
+function persist() { store.set('state', { units: S.units, view: S.view, spec: S.spec, base: S.base, op: S.op, health: S.health, ui: S.ui }); }
+const ui = (k, d) => { if (S.ui[k] === undefined) S.ui[k] = d; return S.ui[k]; };
+
+/* ------------------------------------------------------------------ top bar, nav, KPI strip */
+const ICON = {
+  model: 'M2 5h4v6H2zM10 3h4v10h-4zM6 8h4', stations: 'M2 3h12v10H2zM2 6.5h12M2 10h12M6 3v10', maps: 'M2 13V3M2 13h12M4 11c3-1 5-3 6-7M7 12c3-1 5-3 6-6',
+  studies: 'M2 13h12M2 13V3M4 10l3-3 2 2 4-5', envelope: 'M2 2h12v12H2zM6 2v12M10 2v12M2 6h12M2 10h12', sens: 'M8 2v12M8 4h5M8 7H4M8 10h3M8 13H6',
+  cell: 'M3 12a6 6 0 1 1 10 0M8 9l3-4', builds: 'M2 5l6-3 6 3-6 3zM2 8l6 3 6-3M2 11l6 3 6-3'
+};
+const ico = (k, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const VIEWLIST = [['model', 'Model'], ['stations', 'Stations'], ['maps', 'Maps'], ['studies', 'Studies'], ['envelope', 'Envelope'], ['sens', 'Sensitivity'], ['cell', 'Test cell'], ['builds', 'Builds']];
+const VIEWS = {};
+const archLabel = a => (Sim.ARCH_INFO[a] || { label: a }).label;
+const altTxt = () => `${fv(S.op.alt_m, 'm', 5)} ${ul('m')} · M ${nf(S.op.mach, 3)} · ISA${S.op.dT_K ? (S.op.dT_K > 0 ? '+' : '−') + nf(Math.abs(S.op.dT_K) * uf('dK'), 3) : ''}`;
+function ctlTxt() { const o = S.op, M = MODES[o.mode]; return o.mode === 'rating' ? 'max rating' : `${o.mode} ${fv(o.value, M.kind, 5)} ${ul(M.kind)}`.trim(); }
+function renderNav() { $('#wbNav').innerHTML = VIEWLIST.map(([k, l], i) => `<button data-act="view" data-v="${k}" class="${S.view === k ? 'is-on' : ''}" title="${l} (${i + 1})"><em>${i + 1}</em>${ico(k, 18)}<span>${l}</span></button>`).join(''); }
+function renderTop() {
+  const r = E.r || {}, mods = modCount(), hc = healthCount();
+  const viol = (r.limits || []).filter(l => l.violated), warn = (r.warnings || []).filter(w => w.level !== 'info');
+  let stc = 'is-ok', stt = `Converged${r.iterations ? ' · ' + r.iterations + ' it' : ''}`;
+  if (r.rating) stt += ` · limited by ${r.rating.binding === 'T45' ? 'EGT' : r.rating.binding}`;
+  if (viol.length) { stc = 'is-warn'; stt = 'Over limit: ' + viol.map(l => LIMN[l.id] || l.id).join(', '); }
+  if (r.converged === false) { stc = 'is-bad'; stt = 'Not converged'; }
+  if (E.err) { stc = 'is-bad'; stt = 'Design failed'; }
+  $('#wbTop').innerHTML = `
+    <div class="wb-brand"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 6.5l5-2v11l-5-2zM7 6h6l5 2.5v3L13 14H7z"/><path d="M10 6v8M13 6v8" stroke-width="1.1"/></svg><span class="wb-hide-ph">Engine Workbench <small>performance &amp; test</small></span></div>
+    <button class="wb-build" data-act="view" data-v="builds" title="Builds, presets, import and export (8)"><b>${esc(S.spec.name)}</b><span class="wb-hide-ph">${esc(archLabel(S.spec.arch))}</span></button>
+    ${mods ? `<button class="wb-chip is-warn wb-hide-ph" data-act="modonly" title="Show edited variables">${mods} edit${mods > 1 ? 's' : ''}</button>` : ''}
+    ${hc ? `<button class="wb-chip is-warn wb-hide-ph" data-act="view" data-v="cell" title="Faults are injected: open the test cell">${hc} fault${hc > 1 ? 's' : ''}</button>` : ''}
+    <span class="wb-grow"></span>
+    <button class="wb-chip ${stc}" data-act="opdrawer" title="${esc(r.error || stt)}"><i></i><span class="wb-hide-ph">${esc(stt)}</span>${warn.length ? `<b class="wb-hide-ph" style="font-weight:600">· ${warn.length} msg</b>` : ''}</button>
+    <button class="wb-btn wb-only-ph" data-act="opdrawer">${esc(S.op.mode === 'rating' ? 'Rating' : S.op.mode)} · M${nf(S.op.mach, 2)}</button>
+    <button class="wb-btn is-sm wb-hide-ph wb-hide-md" data-act="setref" title="Make the current build the reference for every delta (B)">Set reference</button>
+    <div class="wb-seg wb-hide-ph" role="group" aria-label="Units"><button data-act="units" data-u="si" class="${S.units === 'si' ? 'is-on' : ''}">SI</button><button data-act="units" data-u="imp" class="${S.units === 'imp' ? 'is-on' : ''}">Imperial</button></div>
+    <button class="wb-btn" data-act="palette" title="Search variables, builds and commands"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/></svg><span class="wb-hide-ph">Find</span><kbd class="wb-hide-ph">Ctrl K</kbd></button>
+    <button class="wb-btn is-ghost wb-hide-ph" data-act="help" title="Keyboard shortcuts (?)">?</button>`;
+}
+function kpiList() {
+  const a = S.spec.arch, V0 = E.r && E.r.ambient ? E.r.ambient.V0 : 0;
+  if (a === 'ramjet') return ['Fn', 'TSFC', 'Wf', 'W2', 'inlet.rec', 'T4', 'noz.M', 'sFn', 'etaOv'];
+  if (a === 'turboprop' || a === 'turboshaft') return ['shaftPower', 'PSFC', 'Fn', 'Wf', 'W2', 'OPR', 'T4', 'T45', 'N2', 'hpc.SM', 'etaTh'];
+  return ['Fn', 'TSFC', 'Wf', 'W2', 'OPR', 'BPR', 'T4', 'T45', 'N1', 'N2', 'hpc.SM', V0 > 1 ? 'etaOv' : 'etaTh'].filter(k => OBY[k]);
+}
+const KSHORT = { Fn: 'Net thrust', TSFC: 'TSFC', Wf: 'Fuel flow', W2: 'Airflow W2', OPR: 'OPR', BPR: 'BPR', T4: 'T4', T45: 'EGT T45', N1: 'N1', N2: 'N2', 'hpc.SM': 'HPC SM', etaOv: 'η overall', etaTh: 'η thermal', shaftPower: 'Shaft power', PSFC: 'PSFC', 'inlet.rec': 'Inlet recovery', 'noz.M': 'Exit Mach', sFn: 'Specific thrust' };
+function renderKpis() {
+  const r = E.r, ref = showRef() ? E.rb : null, el = $('#wbKpis'); if (!r) return;
+  const lim = id => (r.limits || []).find(l => l.id === id && l.violated);
+  el.classList.toggle('is-stale', !!E.err || r.converged === false);
+  el.innerHTML = kpiList().filter(k => OBY[k]).map(k => {
+    const d = OBY[k], v = d.get(r), dl = ref ? fd(v, d.get(ref), d.kind) : { txt: '' };
+    const bad = lim({ T4: 'T4', T45: 'T45', N1: 'N1', N2: 'N2', 'hpc.SM': 'SM_hpc' }[k]);
+    return `<div class="wb-kpi ${bad ? 'is-bad' : ''}"><div class="wb-h">${KSHORT[k] || d.label}</div><div class="wb-kv">${fv(v, d.kind, 4)}<small>${ul(d.kind)}</small></div><div class="wb-kd ${dcls(dl.d)}" title="Change against the reference build">${dl.txt || ''}</div></div>`;
+  }).join('');
+}
+
+/* ------------------------------------------------------------------ operating point panel */
+function quickOps() {
+  const a = S.spec.arch, d = S.spec.design;
+  const Q = { sls: ['SLS', { alt_m: 0, mach: 0, dT_K: 0 }], hot: ['Hot T/O', { alt_m: 0, mach: 0.25, dT_K: 15 }] };
+  if (a === 'turbofan') Object.assign(Q, { clb: ['Climb', { alt_m: 6096, mach: 0.6, dT_K: 10 }], crz: ['Cruise', { alt_m: 10668, mach: 0.8, dT_K: 0 }] });
+  else if (a === 'turboprop') Object.assign(Q, { clb: ['Climb', { alt_m: 3048, mach: 0.3, dT_K: 10 }], crz: ['Cruise', { alt_m: 7620, mach: 0.45, dT_K: 0 }] });
+  else if (a === 'turboshaft') Object.assign(Q, { clb: ['Hover 1.2 km', { alt_m: 1219, mach: 0, dT_K: 20 }], crz: ['Cruise', { alt_m: 1500, mach: 0.22, dT_K: 0 }] });
+  else if (a === 'ramjet') return { low: ['M2 / 10 km', { alt_m: 10000, mach: 2, dT_K: 0 }], crz: ['M3 / 15 km', { alt_m: 15000, mach: 3, dT_K: 0 }], hi: ['M4 / 22 km', { alt_m: 22000, mach: 4, dT_K: 0 }], des: ['Design', { alt_m: d.alt_m, mach: d.mach, dT_K: d.dT_K, design: 1 }] };
+  else Object.assign(Q, { crz: ['M0.9 / 11 km', { alt_m: 11000, mach: 0.9, dT_K: 0 }], sup: ['M1.6 / 11 km', { alt_m: 11000, mach: 1.6, dT_K: 0 }] });
+  Q.des = ['Design', { alt_m: d.alt_m, mach: d.mach, dT_K: d.dT_K, design: 1 }];
+  return Q;
+}
+function renderOp() {
+  const a = S.spec.arch, o = S.op, F = E.eng ? E.eng.F : {}, sp = S.spec, M = MODES[o.mode];
+  const fld = (label, bind, kind, min, max, step, opt = {}) => `<div class="wb-fld"><label title="${esc(opt.tip || label)}">${label}</label><input class="wb-num" data-bind="${bind}" data-kind="${kind}" data-step="${step}" ${opt.ph != null ? `data-null="1" placeholder="${esc(opt.ph)}"` : ''} inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${esc(label)}"><span class="wb-unit">${ul(kind)}</span>${opt.noSlider ? '' : `<input type="range" class="wb-rng" data-bind="${bind}" min="${min}" max="${max}" step="${step || (max - min) / 400}" aria-label="${esc(label)} slider">`}</div>`;
+  const Q = quickOps(), rg = M.range ? M.range(E.eng) : [0, 1];
+  const inst = [o.bleedCustomer, o.bleedHandling, o.offHP, o.offLP, o.vsv, o.ptN].some(v => v != null);
+  $('#wbOp').innerHTML = `
+    <div class="wb-op-sec"><div class="wb-h"><span>Flight condition</span><button class="wb-btn is-sm wb-only-ph" data-act="opdrawer">Done</button></div>
+      <div class="wb-quick">${Object.keys(Q).map(k => `<button data-act="opq" data-q="${k}">${Q[k][0]}</button>`).join('')}</div>
+      ${fld('Altitude', 'op:alt_m', 'm', 0, a === 'ramjet' ? 30000 : 20000, 50)}
+      ${fld('Mach number', 'op:mach', '', 0, MACHMAX[a] || 1, 0.005)}
+      ${fld('ISA deviation', 'op:dT_K', 'dK', -40, 40, 1)}
+    </div>
+    <div class="wb-op-sec"><div class="wb-h"><span>Power setting</span></div>
+      <div class="wb-fld"><label>Control</label><select class="wb-sel" data-bind="op:mode" aria-label="Control mode">${modesFor().map(m => `<option value="${m}" ${m === o.mode ? 'selected' : ''}>${MODES[m].label}</option>`).join('')}</select></div>
+      ${o.mode === 'rating' ? `<div class="wb-note" id="wbRate"></div>` : fld(o.mode === 'PLA' ? 'Lever' : 'Target', 'op:value', M.kind, rg[0], rg[1], M.step)}
+      ${F.hasAB ? `<div class="wb-fld" style="margin-top:8px"><label class="wb-chk"><input type="checkbox" data-bind="op:ab" ${o.ab ? 'checked' : ''}> Reheat lit</label><input class="wb-num" data-bind="op:abT7" data-kind="K" data-step="10" data-null="1" placeholder="${fi(sp.afterburner.T7_K, 'K')}" inputmode="decimal" aria-label="Reheat temperature"><span class="wb-unit">${ul('K')}</span></div>` : ''}
+    </div>
+    ${a === 'ramjet' ? '' : `<div class="wb-op-sec"><details ${inst ? 'open' : ''}><summary class="wb-h"><span>Installation and overrides${inst ? ' •' : ''}</span></summary>
+      ${fld('Customer bleed', 'op:bleedCustomer', 'frac', 0, 0.1, 0.001, { ph: fi(sp.bleed.customer, 'frac'), noSlider: 1, tip: 'Fraction of HPC exit flow taken overboard. Empty = build value.' })}
+      ${fld('Handling bleed', 'op:bleedHandling', 'frac', 0, 0.3, 0.005, { ph: F.hasLpc ? 'sched.' : fi(sp.bleed.handling, 'frac'), noSlider: 1, tip: 'Fraction of core flow dumped before the HPC. Empty = build value or the VBV schedule.' })}
+      ${fld('HP offtake', 'op:offHP', 'W', 0, 1e6, 1000, { ph: fi(sp.offtake.HP_W, 'W'), noSlider: 1 })}
+      ${F.hasLP || F.hasPT ? fld(F.hasPT ? 'Shaft offtake' : 'LP offtake', 'op:offLP', 'W', 0, 1e6, 1000, { ph: fi(sp.offtake.LP_W, 'W'), noSlider: 1 }) : ''}
+      ${fld('VSV reset', 'op:vsv', 'deg', -15, 15, 0.5, { ph: fi(sp.hpc.vsv || 0, 'deg'), noSlider: 1 })}
+      ${F.hasPT ? fld('PT speed', 'op:ptN', 'rpm', 3000, 60000, 10, { ph: fi(sp.pt.N_rpm, 'rpm'), noSlider: 1 }) : ''}
+      <div class="wb-note">Empty fields use the build value.</div></details></div>`}
+    <div class="wb-op-sec"><div class="wb-h"><span>Limit margins</span></div><div id="wbLims"></div></div>
+    <div class="wb-op-sec" style="border-bottom:0"><div class="wb-h"><span>Messages</span></div><div id="wbMsgs"></div></div>`;
+  syncOp(); updateOpDyn();
+}
+function syncOp() {
+  const o = S.op;
+  for (const el of $$('#wbOp [data-bind^="op:"]')) {
+    const k = el.dataset.bind.slice(3), v = o[k];
+    if (el === document.activeElement && el.type !== 'range') continue;
+    if (el.type === 'range') { if (v != null) el.value = v; }
+    else if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.tagName === 'SELECT') el.value = v;
+    else el.value = fi(v, el.dataset.kind);
+  }
+  const Q = quickOps();
+  for (const b of $$('#wbOp [data-q]')) { const q = Q[b.dataset.q][1]; b.classList.toggle('is-on', Math.abs(q.alt_m - o.alt_m) < 1 && Math.abs(q.mach - o.mach) < 1e-4 && Math.abs(q.dT_K - o.dT_K) < 0.01 && (!q.design || (o.mode === 'T4' && Math.abs(o.value - S.spec.burner.T4_K) < 0.01))); }
+}
+function limRow(l) {
+  const isSM = l.min != null, K = l.unit === 'K' ? 'K' : l.unit === 'Pa' ? 'Pa' : (isSM || l.id === 'N1' || l.id === 'N2' || l.id === 'inletBuzz') ? 'pct' : '';
+  const frac = isSM ? clamp(1 - (l.value - l.min) / 0.3, 0, 1) : clamp(l.value / l.max, 0, 1);
+  let mg = isSM ? l.value - l.min : l.max - l.value; if (Math.abs(mg) < 2e-6 * Math.abs(isSM ? 1 : l.max)) mg = 0;
+  const near = isSM ? mg < 0.02 : l.margin < 0.015;
+  const mtxt = (mg >= 0 ? '+' : '−') + nf(Math.abs(mg) * uf(K === 'K' ? 'dK' : K), 3);
+  return `<div class="wb-lim ${l.violated ? 'is-bad' : near ? 'is-warn' : ''}" title="${esc(l.label)}: value / limit, then margin${K === 'pct' ? ' in points' : ''}"><b>${LIMN[l.id] || l.id}</b><span class="wb-kv">${fv(l.value, K, 4)} <small>/ ${fv(isSM ? l.min : l.max, K, 4)} ${ul(K)}</small></span><span class="wb-kv">${mtxt}</span><div class="wb-bar"><i style="width:${(frac * 100).toFixed(1)}%"></i></div></div>`;
+}
+function updateOpDyn() {
+  const r = E.r; if (!r || !$('#wbLims')) return;
+  $('#wbLims').innerHTML = (r.limits || []).length ? r.limits.map(limRow).join('') : '<div class="wb-note">No limits evaluated at this point.</div>';
+  const msgs = (E.err ? [{ level: 'danger', message: 'Design point: ' + E.err.message }] : []).concat(E.checks.map(c => ({ level: 'warn', message: c.message }))).concat(r.warnings || []);
+  $('#wbMsgs').innerHTML = msgs.length ? msgs.map(w => `<div class="wb-msg is-${w.level}"><i></i><span>${esc(w.message)}</span></div>`).join('') : '<div class="wb-note">None. All limits respected.</div>';
+  const rt = $('#wbRate'); if (rt) rt.innerHTML = r.rating ? `Maximum thrust inside every limit. Here the <b>${esc(r.rating.label)}</b> limit binds.` : 'Maximum thrust inside every limit.';
+}
+
+/* ------------------------------------------------------------------ render pipeline */
+function refresh(o = {}) {
+  if (o.structure) { renderNav(); renderTop(); renderOp(); }
+  else { renderTop(); syncOp(); updateOpDyn(); }
+  renderKpis(); renderView(o.live); persist();
+}
+function renderView(live) {
+  const v = VIEWS[S.view], el = $('#wbView');
+  if (live && v.update && el.dataset.v === S.view) { v.update(); return; }
+  const ae = document.activeElement, inside = ae && el.contains(ae), fk = inside ? (ae.dataset.bind || ae.dataset.fk) : null, ty = inside ? ae.type : null;
+  let ss = null; try { if (fk && ae.selectionStart != null) ss = [ae.selectionStart, ae.selectionEnd]; } catch (e) {}
+  const keep = {}; $$('[data-keep]', el).forEach(n => keep[n.dataset.keep] = [n.scrollTop, n.scrollLeft]);
+  const st = el.dataset.v === S.view ? el.scrollTop : 0;
+  el.dataset.v = S.view;
+  try { el.innerHTML = v.render(); if (v.after) v.after(); } catch (e) { console.error(e); el.innerHTML = `<div class="wb-banner is-bad">This view could not be drawn: ${esc(e.message)}</div>`; }
+  $$('[data-keep]', el).forEach(n => { const k = keep[n.dataset.keep]; if (k) { n.scrollTop = k[0]; n.scrollLeft = k[1]; } }); el.scrollTop = st;
+  if (fk) { const n = $$('[data-bind],[data-fk]', el).find(x => (x.dataset.bind || x.dataset.fk) === fk && x.type === ty); if (n) { n.focus({ preventScroll: true }); if (ss && n.setSelectionRange) try { n.setSelectionRange(ss[0], ss[1]); } catch (e) {} } }
+}
+function drawCharts(map) { for (const el of $$('#wbView [data-ch]')) { const f = map[el.dataset.ch]; if (f) el.innerHTML = f(el.clientWidth || 600, el); } }
+let jobTok = 0;
+function runJob(n, step, done) {
+  const tok = ++jobTok, bar = $('#wbProg'); let i = 0;
+  const tick = () => { if (tok !== jobTok) return; const t0 = performance.now(); while (i < n && performance.now() - t0 < 16) { try { step(i); } catch (e) { console.error(e); } i++; } bar.style.width = (100 * i / n) + '%'; if (i < n) setTimeout(tick, 0); else { bar.style.width = '0'; done(); } };
+  setTimeout(tick, 0);
+}
+function toast(msg) { const t = $('#wbToast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2200); }
+function copyText(text, what) {
+  const fallback = () => { openDialog(`<h3>Copy ${esc(what || 'text')}</h3><p class="wb-note">Clipboard access is blocked here. Select all and copy.</p><textarea class="wb-ta" id="wbCopyTa" readonly></textarea><div class="wb-row" style="justify-content:flex-end;margin-top:8px"><button class="wb-btn" data-act="closeov">Close</button></div>`); const ta = $('#wbCopyTa'); ta.value = text; ta.focus(); ta.select(); };
+  const legacy = () => { try { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); if (ok) toast(`Copied ${what || ''}`.trim()); else fallback(); } catch (e) { fallback(); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(`Copied ${what || ''}`.trim()), legacy); else legacy();
+}
+const csv = rows => rows.map(r => r.map(c => { const s = c == null ? '' : String(c); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
+const cnum = (v, kind) => (typeof v === 'number' && Number.isFinite(v)) ? +(v * uf(kind)).toPrecision(8) : (v == null ? '' : v);
+function openDialog(html) { const o = $('#wbOv'); o.innerHTML = `<div class="wb-dlg" role="dialog" aria-modal="true">${html}</div>`; o.classList.add('is-open'); }
+function closeOv() { $('#wbOv').classList.remove('is-open'); $('#wbOv').innerHTML = ''; }
+
+/* ------------------------------------------------------------------ charts (SVG, theme-aware through CSS variables) */
+const HOV = {}; let chSeq = 0;
+function ticks(lo, hi, n = 6) {
+  if (!(hi > lo)) hi = lo + 1; const raw = (hi - lo) / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))), q = raw / p, st = (q < 1.5 ? 1 : q < 3 ? 2 : q < 7 ? 5 : 10) * p, out = [];
+  for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-9; v += st) out.push(+v.toPrecision(12));
+  const d = Math.max(0, -Math.floor(Math.log10(st) + 1e-9));
+  return { t: out, f: v => v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) };
+}
+function xyChart(o) {
+  const w = Math.max(240, o.w), h = o.h || 300, endL = o.series.some(s => s.end && !s.endFirst), m = { l: 56, r: endL ? 58 : 14, t: 14, b: 38 };
+  const ok = p => p && Number.isFinite(p[0]) && Number.isFinite(p[1]);
+  const all = []; for (const s of o.series) for (const p of s.pts) if (ok(p)) all.push(p);
+  for (const k of o.marks || []) if (ok([k.x, k.y])) all.push([k.x, k.y]);
+  if (!all.length) return `<div class="wb-empty" style="height:${h}px">No converged points to plot.</div>`;
+  let x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0])), y0 = Math.min(...all.map(p => p[1])), y1 = Math.max(...all.map(p => p[1]));
+  if (o.y0 != null) y0 = Math.min(y0, o.y0);
+  const px = (x1 - x0) * 0.04 || Math.abs(x0) * 0.05 || 1, py = (y1 - y0) * 0.07 || Math.abs(y0) * 0.05 || 1;
+  x0 -= px; x1 += px; y0 -= py; y1 += py;
+  const iw = w - m.l - m.r, ih = h - m.t - m.b, X = x => m.l + (x - x0) / (x1 - x0) * iw, Y = y => m.t + ih - (y - y0) / (y1 - y0) * ih;
+  const tx = ticks(x0, x1, Math.max(2, Math.round(iw / 84))), ty = ticks(y0, y1, Math.max(2, Math.round(ih / 44)));
+  const id = 'c' + (++chSeq), hov = HOV[id] = [];
+  let g = '';
+  for (const v of ty.t) g += `<line class="wb-gr" x1="${m.l}" x2="${w - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="wb-tk" x="${m.l - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${ty.f(v)}</text>`;
+  for (const v of tx.t) g += `<line class="wb-gr" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${m.t}" y2="${m.t + ih}" stroke-dasharray="2 4"/><text class="wb-tk" x="${X(v).toFixed(1)}" y="${m.t + ih + 15}" text-anchor="middle">${tx.f(v)}</text>`;
+  g += `<line class="wb-ax" x1="${m.l}" x2="${w - m.r}" y1="${m.t + ih}" y2="${m.t + ih}"/><line class="wb-ax" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t + ih}"/>`;
+  g += `<text class="wb-axl" x="${m.l + iw / 2}" y="${h - 5}" text-anchor="middle">${esc(o.xl || '')}</text><text class="wb-axl" transform="translate(12 ${m.t + ih / 2}) rotate(-90)" text-anchor="middle">${esc(o.yl || '')}</text>`;
+  const xf = o.xf || (v => nf(v, 5)), yf = o.yf || (v => nf(v, 5));
+  for (const s of o.series) {
+    let d = '', pen = false, last = null;
+    for (const p of s.pts) { if (!ok(p)) { pen = false; continue; } d += (pen ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); pen = true; last = p; if (!s.mute) hov.push({ x: X(p[0]), y: Y(p[1]), t: (s.label ? s.label + '\n' : '') + (p[2] || `${o.xs || 'x'}  ${xf(p[0])}\n${o.ys || 'y'}  ${yf(p[1])}`) }); }
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 1.6}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} stroke-linejoin="round" stroke-linecap="round" opacity="${s.op || 1}"/>`;
+    if (s.dots) for (const p of s.pts) if (ok(p)) g += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${p[3] ? 3.6 : 2.4}" fill="${p[3] ? 'var(--wb-panel)' : s.color}" stroke="${p[3] ? 'var(--wb-bad)' : 'none'}" stroke-width="1.5"/>`;
+    const ep = s.endFirst ? s.pts.find(ok) : last; if (s.end && ep) g += `<text x="${(X(ep[0]) + (s.endFirst ? 0 : 6)).toFixed(1)}" y="${(Y(ep[1]) + (s.endFirst ? 13 : 3.5)).toFixed(1)}" ${s.endFirst ? 'text-anchor="middle"' : ''} style="fill:${s.color};font-family:var(--wb-mono);font-size:10.5px">${esc(s.end)}</text>`;
+  }
+  for (const k of o.marks || []) {
+    if (!ok([k.x, k.y])) continue; const cx = X(k.x).toFixed(1), cy = Y(k.y).toFixed(1);
+    g += k.ring ? `<circle cx="${cx}" cy="${cy}" r="5.5" fill="var(--wb-panel)" stroke="${k.color}" stroke-width="2"/>` : `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${k.color}" stroke="var(--wb-panel)" stroke-width="2"/>`;
+    if (k.label) g += `<text x="${+cx + (k.left ? -9 : 9)}" y="${+cy + (k.below ? 14 : -7)}" text-anchor="${k.left ? 'end' : 'start'}" style="fill:${k.color === 'var(--wb-ref)' ? 'var(--wb-mut)' : 'var(--wb-text)'};font-weight:600;font-size:11px;paint-order:stroke;stroke:var(--wb-panel);stroke-width:3px">${esc(k.label)}</text>`;
+    hov.push({ x: +cx, y: +cy, t: (k.tip || k.label || '') });
+  }
+  return `<svg viewBox="0 0 ${w} ${h}" height="${h}" data-hov="${id}" role="img" aria-label="${esc((o.yl || '') + ' against ' + (o.xl || ''))}">${g}<circle class="wb-hd" r="4.5" fill="none" stroke="var(--wb-text)" stroke-width="1.5" style="display:none"/></svg>`;
+}
+function hoverChart(e) {
+  const svg = e.target.closest ? e.target.closest('svg[data-hov]') : null, tip = $('#wbTip');
+  if (hoverChart.last && hoverChart.last !== svg) { const d = hoverChart.last.querySelector('.wb-hd'); if (d) d.style.display = 'none'; }
+  hoverChart.last = svg;
+  if (!svg) { tip.style.display = 'none'; return; }
+  const pts = HOV[svg.dataset.hov] || [], rc = svg.getBoundingClientRect(), k = svg.viewBox.baseVal.width / rc.width, mx = (e.clientX - rc.left) * k, my = (e.clientY - rc.top) * k;
+  let best = null, bd = 34 * 34; for (const p of pts) { const d = (p.x - mx) ** 2 + (p.y - my) ** 2; if (d < bd) { bd = d; best = p; } }
+  const dot = svg.querySelector('.wb-hd');
+  if (!best) { tip.style.display = 'none'; if (dot) dot.style.display = 'none'; return; }
+  if (dot) { dot.setAttribute('cx', best.x); dot.setAttribute('cy', best.y); dot.style.display = best.nodot ? 'none' : ''; }
+  tip.textContent = best.t; tip.style.display = 'block';
+  const tw = tip.offsetWidth, th = tip.offsetHeight; let tx = e.clientX + 14, tyy = e.clientY - th - 10;
+  if (tx + tw > innerWidth - 6) tx = e.clientX - tw - 14; if (tyy < 6) tyy = e.clientY + 16;
+  tip.style.left = Math.max(6, tx) + 'px'; tip.style.top = tyy + 'px';
+}
+const SER = ['var(--wb-s1)', 'var(--wb-s2)', 'var(--wb-s3)', 'var(--wb-s4)', 'var(--wb-s5)', 'var(--wb-s6)'];
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const mixc = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+function seqColor(t) { t = clamp(t, 0, 1); const st = isDark() ? [[20, 30, 46], [28, 78, 150], [84, 160, 255], [196, 228, 255]] : [[236, 242, 251], [150, 190, 240], [46, 110, 214], [16, 52, 120]]; const k = t * 3, i = Math.min(2, Math.floor(k)); return mixc(st[i], st[i + 1], k - i); }
+function tColor(T) { const st = [[250, [70, 130, 230]], [550, [60, 170, 170]], [900, [215, 165, 60]], [1400, [232, 110, 50]], [2100, [215, 50, 60]]]; if (T <= st[0][0]) return mixc(st[0][1], st[0][1], 0); for (let i = 1; i < st.length; i++) if (T <= st[i][0]) return mixc(st[i - 1][1], st[i][1], (T - st[i - 1][0]) / (st[i][0] - st[i - 1][0])); return mixc(st[4][1], st[4][1], 0); }
+
+/* ------------------------------------------------------------------ view 1: model (schematic, every input, every output) */
+function schematic() {
+  const r = (E.r.stations && E.r.stations['2']) ? E.r : dpt(), F = E.eng.F, a = E.eng.spec.arch, st = r.stations || {}, c = r.components || {}, sp = r.spools || {};
+  const B = [], add = (key, label, shape, lines, out, x) => B.push(Object.assign({ key, label, shape, lines: lines.filter(Boolean), out }, x || {}));
+  const pe = k => c[k] ? ['PR ' + nf(c[k].PR, 4), 'η ' + nf(c[k].eff, 3)] : [];
+  if (a === 'turboprop') add('prop', 'Propeller', 'load', [c.prop ? 'η ' + nf(c.prop.eta, 3) : '', fv(r.shaftPower_W, 'W', 4) + ' ' + ul('W')], '0');
+  if (a === 'turboshaft') add('shafts', 'Load', 'load', [fv(r.shaftPower_W, 'W', 4) + ' ' + ul('W')], '0');
+  add('inlet', 'Inlet', 'inlet', [c.inlet ? 'rec ' + nf(c.inlet.recovery, 4) : ''], '2');
+  if (F.hasFan) add('fan', 'Fan', 'fan', pe('fan'), F.hasLpc ? '21' : '25');
+  if (F.hasLpc) add('lpc', F.hasFan ? 'Booster' : 'LPC', 'comp', pe('lpc'), '25');
+  if (a !== 'ramjet') add('hpc', 'HPC', 'comp', pe('hpc'), '3');
+  add('burner', 'Burner', 'burn', [c.burner ? 'FAR ' + nf(c.burner.FAR, 3) : '', c.burner ? 'ΔP ' + nf((c.burner.dPqP || 0) * 100, 2) + '%' : ''], '4');
+  if (a !== 'ramjet') add('hpt', 'HPT', 'turb', pe('hpt'), F.hasLP || F.hasPT ? '45' : '5');
+  if (F.hasLP) add('lpt', 'LPT', 'turb', pe('lpt'), '5'); else if (F.hasPT) add('pt', 'Power turb.', 'turb', pe('pt'), '5');
+  if (F.mixed) add('mixer', 'Mixer', 'box', [c.mixer ? 'M6 ' + nf(c.mixer.M6, 3) : '', c.mixer ? 'M16 ' + nf(c.mixer.M16, 3) : ''], '64');
+  if (F.hasAB) add('afterburner', 'Reheat', 'box', [c.afterburner && c.afterburner.on ? 'lit' : 'off', c.afterburner && c.afterburner.on ? fv(c.afterburner.T7, 'K', 4) + ' ' + ul('K') : ''], '7');
+  add('nozzle', 'Nozzle', E.eng.spec.nozzle.type === 'cd' ? 'cd' : 'noz', [c.nozzle ? 'NPR ' + nf(c.nozzle.NPR, 3) : '', c.nozzle ? (c.nozzle.choked ? 'choked' : 'unchoked') : ''], '9');
+  const BW = 80, G = 54, hasLoad = B[0].shape === 'load', T = F.hasFan ? 56 : 12, yc = T + 62, x0 = hasLoad ? 8 : 52;
+  B.forEach((b, i) => { b.x = x0 + i * (BW + G); b.cx = b.x + BW / 2; });
+  const W = x0 + B.length * (BW + G) - 6, H = yc + 118, by = k => B.find(b => b.key === k);
+  const hk = cleanHealth(S.health);
+  const cls = b => `wb-sb${S.sel === b.key ? ' is-on' : ''}${hk[b.key] ? ' is-flt' : ''}`;
+  const P = pts => `<polygon class="wb-sb-s" points="${pts.map(p => p.join(',')).join(' ')}"/>`;
+  const shape = b => {
+    const x = b.x, r = x + BW, t = yc - 40, bt = yc + 40;
+    switch (b.shape) {
+      case 'comp': return P([[x, t], [r, t + 15], [r, bt - 15], [x, bt]]);
+      case 'fan': return P([[x, 10], [r, 16], [r, bt - 13], [x, bt]]);
+      case 'turb': return P([[x, t + 15], [r, t], [r, bt], [x, bt - 15]]);
+      case 'inlet': return P([[x, t + 9], [r, t], [r, bt], [x, bt - 9]]);
+      case 'noz': return P([[x, t], [r, t + 18], [r, bt - 18], [x, bt]]);
+      case 'cd': return P([[x, t], [x + BW * .45, t + 20], [r, t + 7], [r, bt - 7], [x + BW * .45, bt - 20], [x, bt]]);
+      case 'burn': return `<rect class="wb-sb-s" x="${x}" y="${t + 7}" width="${BW}" height="66" rx="16"/>`;
+      case 'load': return `<rect class="wb-sb-s" x="${x}" y="${t + 4}" width="${BW}" height="72" rx="5" stroke-dasharray="5 3"/>`;
+      default: return `<rect class="wb-sb-s" x="${x}" y="${t + 2}" width="${BW}" height="76" rx="5"/>`;
+    }
+  };
+  let g = '';
+  const bub = (id, x, y, bare) => { const s = st[id]; if (!s) return ''; const tp = `<g><title>Station ${id}: ${esc(STN[id] || '')}</title><circle cx="${x}" cy="${y}" r="11.5" fill="var(--wb-panel)" stroke="${tColor(s.Tt)}" stroke-width="2.2"/><text x="${x}" y="${y + 3.6}" text-anchor="middle" style="font:600 10.5px var(--wb-mono)">${id}</text>`; if (bare) return tp + '</g>'; return tp + `<text x="${x}" y="${y - 17}" text-anchor="middle" style="font:10px var(--wb-mono);fill:var(--wb-mut)">${fv(s.Tt, 'K', 4)}</text><text x="${x}" y="${y + 25}" text-anchor="middle" style="font:10px var(--wb-mono);fill:var(--wb-mut)">${fv(s.Pt, 'Pa', 4)}</text></g>`; };
+  // gas-path centre line
+  g += `<line x1="${hasLoad ? B[1].x - G + 6 : 6}" x2="${W - 2}" y1="${yc}" y2="${yc}" stroke="var(--wb-line2)" stroke-width="1.2"/><path d="M${W - 8} ${yc - 4}l7 4-7 4" fill="none" stroke="var(--wb-line2)" stroke-width="1.2"/>`;
+  // bypass stream
+  if (F.hasFan) {
+    const f = by('fan'), tgt = F.mixed ? by('mixer') : by('hpt'), xe = F.mixed ? tgt.cx : tgt.x;
+    g += `<g class="wb-sb${S.sel === 'ducts' ? ' is-on' : ''}" data-act="sel" data-g="ducts"><title>Bypass duct</title><path class="wb-sb-s" d="M${f.x + BW} 14H${xe}${F.mixed ? `V${yc - 38}h-16V40H${f.x + BW}z` : `V40H${f.x + BW}z`}"/><text x="${(f.x + BW + xe) / 2 + 20}" y="31" text-anchor="middle" style="font:10px var(--wb-mono);fill:var(--wb-mut)">bypass ${fv(st['13'] ? st['13'].W : null, 'kg/s', 4)} ${ul('kg/s')} · BPR ${nf(r.BPR, 3)}</text></g>`;
+    g += bub('13', f.x + BW + 22, 27, true);
+    if (!F.mixed) { const b = { x: xe, key: 'bypassNozzle' }, n = c.bypassNozzle || {}; g += `<g class="${cls(b)}" data-act="sel" data-g="bypassNozzle"><title>Bypass nozzle</title><polygon class="wb-sb-s" points="${xe},8 ${xe + BW},17 ${xe + BW},37 ${xe},46"/><text x="${xe + BW / 2}" y="24" text-anchor="middle" style="font:600 10.5px var(--wb-ui)">Bypass nozzle</text><text x="${xe + BW / 2}" y="36" text-anchor="middle" style="font:9.5px var(--wb-mono);fill:var(--wb-mut)">NPR ${nf(n.NPR, 3)}</text></g><path d="M${xe + BW} 27h24m-6-4l6 4-6 4" fill="none" stroke="var(--wb-line2)" stroke-width="1.2"/><text x="${xe + BW + 30}" y="31" style="font:10px var(--wb-mono);fill:var(--wb-mut)">18 · ${fv(n.Ve, 'm/s', 3)} ${ul('m/s')}</text>`; }
+  }
+  // blocks and stations
+  if (!hasLoad) g += bub('0', 24, yc);
+  for (const b of B) {
+    g += `<g class="${cls(b)}" data-act="sel" data-g="${b.key}" tabindex="0" role="button" aria-label="${esc(b.label)}"><title>${esc(b.label)}: click to inspect</title>${shape(b)}<text x="${b.cx}" y="${yc - (b.lines.length ? 9 : -4)}" text-anchor="middle" style="font:600 11.5px var(--wb-ui)">${esc(b.label)}</text>${b.lines.map((l, i) => `<text x="${b.cx}" y="${yc + 6 + i * 13}" text-anchor="middle" style="font:10px var(--wb-mono);fill:var(--wb-mut)">${esc(l)}</text>`).join('')}</g>`;
+    if (b.out) g += bub(b.out === '9' && !st['9'] ? '8' : b.out, b.x + BW + G / 2, yc);
+  }
+  // shafts
+  const shaft = (keys, y, label, col) => { const bs = keys.map(by).filter(Boolean); if (bs.length < 2) return ''; const xs = bs.map(b => b.cx), a0 = Math.min(...xs), a1 = Math.max(...xs); return bs.map(b => `<line x1="${b.cx}" x2="${b.cx}" y1="${yc + (b.shape === 'load' ? 40 : 34)}" y2="${y}" stroke="${col}" stroke-width="1.6"/><circle cx="${b.cx}" cy="${y}" r="2.6" fill="${col}"/>`).join('') + `<line x1="${a0}" x2="${a1}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2.2"/><text x="${(a0 + a1) / 2}" y="${y + 3.5}" text-anchor="middle" style="font:10px var(--wb-mono);fill:var(--wb-text);paint-order:stroke;stroke:var(--wb-panel);stroke-width:7px">${label}</text>`; };
+  const g1 = `<g class="wb-sb" data-act="sel" data-g="shafts"><title>Shafts</title>`;
+  if (sp.HP) g += g1 + shaft(['hpc', 'hpt'], yc + 62, `HP ${nf(sp.HP.N_rpm, 5)} rpm · ${nf(sp.HP.NRel * 100, 4)}%`, 'var(--wb-s2)') + '</g>';
+  if (sp.LP) g += g1 + shaft(['fan', 'lpc', 'lpt'], yc + 86, `LP ${nf(sp.LP.N_rpm, 5)} rpm · ${nf(sp.LP.NRel * 100, 4)}%${E.eng.spec.fan.gearRatio > 1 && F.hasFan ? ' · gear ' + nf(E.eng.spec.fan.gearRatio, 3) : ''}`, 'var(--wb-s1)') + '</g>';
+  if (sp.PT) g += g1 + shaft([a === 'turboprop' ? 'prop' : 'shafts', 'pt'], yc + 86, `PT ${nf(sp.PT.N_rpm, 5)} rpm · ${fv(sp.PT.power_W, 'W', 4)} ${ul('W')}`, 'var(--wb-s3)') + '</g>';
+  // secondary air
+  const hc = by('hpc'), ht = by('hpt'), sec = c.secondary;
+  if (hc && ht && sec) {
+    const wc = (sec.streams || []).filter(s => s.to !== 'overboard').reduce((q, s) => q + s.W, 0), w25 = st['25'] ? st['25'].W : 1, ya = yc - 34, ym = yc - 58;
+    g += `<g class="wb-sb${S.sel === 'secondary' ? ' is-on' : ''}" data-act="sel" data-g="secondary"><title>Secondary air: cooling and bleeds</title><path d="M${hc.x + BW - 12} ${ya}C${hc.x + BW + 10} ${ym - 8},${ht.x - 10} ${ym - 8},${ht.x + 14} ${ya - 2}" fill="none" stroke="var(--wb-s3)" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M${ht.x + 6} ${ya - 9}l8 7-10 2" fill="none" stroke="var(--wb-s3)" stroke-width="1.5"/><text x="${(hc.x + BW + ht.x) / 2}" y="${ym - 1}" text-anchor="middle" style="font:10px var(--wb-mono);fill:var(--wb-s3);paint-order:stroke;stroke:var(--wb-panel);stroke-width:5px">cooling ${nf(wc / w25 * 100, 3)}%${sec.overboard_kgps > 1e-6 ? ' · bleed ' + nf(sec.overboard_kgps / w25 * 100, 3) + '%' : ''}</text></g>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" style="aspect-ratio:${W}/${H};--wb-sw:${Math.round(W * 0.9)}px;max-width:${Math.round(W * 1.15)}px;margin:0 auto" role="group" aria-label="Engine schematic with station numbers">${g}<text x="${W - 4}" y="${H - 6}" text-anchor="end" style="font:10px var(--wb-ui);fill:var(--wb-faint)">station rings: number, Tt ${ul('K')} above, Pt ${ul('Pa')} below</text></svg>`;
+}
+function inactive(v) {
+  const s = S.spec, p = v.path;
+  if (s.secondary && (/^cooling\./.test(p) || p === 'bleed.customer')) return 'Replaced by the explicit secondary-air network below.';
+  if (s.cooling.mode === 'auto' && /^cooling\.(ngv|rotor|lpt)$/.test(p)) return 'Sized automatically (cooling mode auto).';
+  if (s.cooling.mode !== 'auto' && /^cooling\.(metalT_K|techLevel)$/.test(p)) return 'Only used when cooling mode is auto.';
+  if (p === 'nozzle.areaRatio' && s.nozzle.type !== 'cd') return 'Only used by a con-di nozzle.';
+  if (p === 'design.W_kgps' && (s.design.Fn_N || (s.design.shaftPower_W && (s.arch === 'turboprop' || s.arch === 'turboshaft')))) return 'Ignored: a thrust or power target sets the flow.';
+  if (/^afterburner\.(T7_K|eta|dPqP)/.test(p) && !s.afterburner.present) return 'No afterburner fitted.';
+  if (p === 'bleed.vbvMax' && s.bleed.vbv === false) return 'Scheduled bleed is switched off.';
+  return '';
+}
+function varRow(v) {
+  const cur = getVal(S.spec, v), ref = refVal(v), mod = !same(cur, ref), chk = E.checks.find(c => c.path === v.path), off = inactive(v), errHere = E.err && E.err.path === v.path;
+  const b = `data-bind="var:${v.path}"`; let ctl, refTxt;
+  if (v.type === 'enum') { ctl = `<select class="wb-sel" ${b}>${v.options.map(o => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`; refTxt = ref; }
+  else if (v.type === 'bool') { ctl = `<label class="wb-chk"><input type="checkbox" ${b} ${cur ? 'checked' : ''}> ${cur ? 'yes' : 'no'}</label>`; refTxt = ref ? 'yes' : 'no'; }
+  else { ctl = `<input class="wb-num ${chk || errHere ? 'is-bad' : ''}" ${b} data-kind="${v.unit}" data-step="${v.step}" value="${esc(fi(cur, v.unit))}" ${v.nullable ? 'data-null="1" placeholder="auto"' : ''} ${v.special ? `data-special="${v.special}"` : ''} inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${esc(v.label)}">`; refTxt = ref == null ? 'auto' : typeof ref === 'number' ? fi(ref, v.unit) : ref; }
+  const d = (v.type === 'number' && mod) ? fd(cur, ref, v.unit === '' ? 'x' : v.unit) : { txt: mod ? 'changed' : '' };
+  const rng = v.type === 'number' ? `<em>range ${fv(v.min, v.unit, 4)} to ${fv(v.max, v.unit, 4)}${ul(v.unit) ? ' ' + ul(v.unit) : ''}${v.special ? ', or "' + v.special + '"' : ''}</em>` : '';
+  return `<div class="wb-vr ${mod ? 'is-mod' : ''} ${off ? 'is-off' : ''}" data-path="${v.path}"><div class="wb-vr-n"><b title="${esc(v.label)}">${esc(v.label)}</b><code>${v.path}</code></div>${ctl}<span class="wb-unit">${ul(v.unit)}</span><span class="wb-vr-ref" title="Reference value">${esc(refTxt)}</span><span class="wb-vr-d">${d.txt || ''}</span><button class="wb-vr-x" data-act="resetvar" data-p="${v.path}" title="Reset to reference" aria-label="Reset ${esc(v.label)}">↺</button><div class="wb-vr-help">${chk ? `<span class="wb-badtxt">${esc(chk.message)}</span> ` : ''}${off ? `<span class="wb-warntxt">${esc(off)}</span> ` : ''}${esc(v.help)} ${rng}</div></div>`;
+}
+function hvRow(h) {
+  const cur = hGet(S.health, h.path);
+  return `<div class="wb-vr ${cur ? 'is-mod' : ''}"><div class="wb-vr-n"><b>${esc(h.label)}</b><code>health.${h.path}</code></div><input class="wb-num" data-bind="hv:${h.path}" data-kind="pct" data-step="${h.step}" value="${fi(cur, 'pct')}" inputmode="decimal" autocomplete="off" aria-label="${esc(h.label)}"><span class="wb-unit">${h.path.endsWith('dEff') || h.path.endsWith('dEta') ? 'pt' : '%'}</span><span class="wb-vr-ref">0</span><span class="wb-vr-d">${cur ? 'fault' : ''}</span><button class="wb-vr-x" data-act="resethv" data-p="${h.path}" title="Clear" aria-label="Clear">↺</button><div class="wb-vr-help">${esc(h.help)} Applies to the built hardware without re-sizing it: this is how wear, damage and faults are modelled.</div></div>`;
+}
+function secEditor() {
+  const L = S.spec.secondary;
+  if (!L) return `<div class="wb-vg"><span class="wb-h">Explicit secondary-air network</span><button class="wb-btn is-sm" data-act="secon">Convert to explicit network</button></div><div class="wb-note" style="padding:0 12px 10px">Replace the simple cooling fractions with a list of named flows, each with its own off-take point, work fraction and return point.</div>`;
+  const sel = (i, f, opts, cur) => `<select class="wb-sel" data-bind="sec:${i}:${f}">${opts.map(o => `<option ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+  const num = (i, f, cur) => `<input class="wb-num" style="width:66px" data-bind="sec:${i}:${f}" data-kind="frac" data-step="0.005" value="${fi(cur ?? 1, 'frac')}" inputmode="decimal">`;
+  return `<div class="wb-vg"><span class="wb-h">Explicit secondary-air network</span><span class="wb-row"><button class="wb-btn is-sm" data-act="secadd">Add flow</button><button class="wb-btn is-sm" data-act="secoff">Back to simple fractions</button></span></div>
+  <div class="wb-scrollx" style="padding:0 6px 8px"><table class="wb-t"><thead><tr><th>Name</th><th>From</th><th title="Fraction of the source flow">Flow frac</th><th title="Fraction of compressor work done on it (inter-stage only)">Work frac</th><th title="Fraction of compressor pressure rise (inter-stage only)">Press frac</th><th>To</th><th title="1 = before the rotor (does work), 0 = after the rotor">Entry</th><th></th></tr></thead><tbody>
+  ${L.map((b, i) => `<tr><td class="wb-l"><input class="wb-txt" style="width:84px" data-bind="sec:${i}:name" value="${esc(b.name || '')}"></td><td>${sel(i, 'from', ['hpc', 'hpcExit'], b.from)}</td><td>${num(i, 'fracW', b.fracW)}</td><td>${b.from === 'hpc' ? num(i, 'fracWork', b.fracWork) : '<small>1</small>'}</td><td>${b.from === 'hpc' ? num(i, 'fracP', b.fracP) : '<small>1</small>'}</td><td>${sel(i, 'to', ['hpt', 'lpt', 'pt', 'overboard'], b.to)}</td><td>${b.to === 'overboard' ? '<small>–</small>' : num(i, 'toFracP', b.toFracP)}</td><td><button class="wb-vr-x" style="visibility:visible" data-act="secdel" data-i="${i}" title="Remove flow">×</button></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function modelPanes() {
+  const q = S.q.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), hit = (...t) => words.every(w => t.join(' ').toLowerCase().includes(w));
+  const gname = k => (Sim.VAR_GROUPS.find(g => g[0] === k) || [k, OGRP[k] || k])[1];
+  let vars = V.list.filter(v => q ? hit(v.label, v.path, gname(v.group)) : (S.sel === 'all' || v.group === S.sel));
+  if (S.modOnly) vars = vars.filter(v => !same(getVal(S.spec, v), refVal(v)));
+  const hvs = V.hv.filter(h => q ? hit(h.label, 'health.' + h.path, 'health fault') : (S.sel === 'all' ? false : h.group === S.sel)).filter(h => !S.modOnly || hGet(S.health, h.path));
+  let inp = '';
+  for (const [g, name] of V.groups) {
+    const vs = vars.filter(v => v.group === g); if (!vs.length) continue;
+    const main = vs.filter(v => !v.map), maps = vs.filter(v => v.map);
+    inp += `<div class="wb-vg"><span class="wb-h">${esc(name)}</span><span class="wb-dim" style="font-size:11.5px">${vs.length} variable${vs.length > 1 ? 's' : ''}</span></div>` + main.map(varRow).join('') + (maps.length ? `<div class="wb-vg" style="border-top:0;padding-top:6px"><span class="wb-h">${esc(name)} map shape</span></div>` + maps.map(varRow).join('') : '');
+  }
+  if (hvs.length) inp += `<div class="wb-vg"><span class="wb-h">Condition modifiers (fixed hardware)</span><span class="wb-dim" style="font-size:11.5px">deterioration and faults</span></div>` + hvs.map(hvRow).join('');
+  if (!q && !S.modOnly && S.sel === 'secondary' && S.spec.arch !== 'ramjet') inp += secEditor();
+  if (!inp) inp = `<div class="wb-empty">${S.modOnly ? 'No edited variables' + (q || S.sel !== 'all' ? ' match here' : '') + '. The build equals its reference.' : 'No variable matches "' + esc(S.q) + '".'}</div>`;
+  // outputs
+  const r = E.r, ref = showRef() ? E.rb : null;
+  const oRow = d => { const v = d.get(r), rv = ref ? d.get(ref) : null, dl = d.kind === 'text' ? { txt: '' } : fd(v, rv, d.kind); return `<tr><td class="wb-l">${esc(d.label)} <small class="wb-mono">${d.id}</small></td><td>${d.kind === 'text' ? esc(v ?? '–') : fv(v, d.kind, 5)}</td><td class="wb-l wb-dim">${ul(d.kind === 'text' ? '' : d.kind)}</td><td class="wb-dim">${ref && d.kind !== 'text' ? fv(rv, d.kind, 5) : ''}</td><td class="${dcls(dl.d)}">${dl.txt || ''}</td></tr>`; };
+  let defs = q ? ODEF.filter(d => hit(d.label, d.id, gname(d.group))) : ODEF.filter(d => S.sel === 'all' ? (d.group === 'perf' || d.group === 'shafts') : d.group === S.sel || (S.sel === 'limits' && d.group === 'limits'));
+  let out = defs.length ? `<table class="wb-t wb-t-fit"><thead><tr><th>Output</th><th>Value</th><th class="wb-l">Unit</th><th>Ref</th><th>Δ</th></tr></thead><tbody>${defs.slice(0, 160).map(oRow).join('')}</tbody></table>` : '';
+  const sts = (GST[S.sel] || []).filter(id => r.stations && r.stations[id]);
+  if (!q && sts.length) out += `<div class="wb-vg"><span class="wb-h">Stations</span><button class="wb-btn is-sm is-ghost" data-act="view" data-v="stations">All stations</button></div><table class="wb-t"><thead><tr><th>Stn</th><th>W ${ul('kg/s')}</th><th>Tt ${ul('K')}</th><th>Pt ${ul('Pa')}</th><th>FAR</th></tr></thead><tbody>${sts.map(id => { const s = r.stations[id]; return `<tr><td class="wb-l"><span class="wb-stn">${id}</span> ${esc(STN[id] || '')}</td><td>${fv(s.W, 'kg/s', 5)}</td><td>${fv(s.Tt, 'K', 5)}</td><td>${fv(s.Pt, 'Pa', 5)}</td><td>${nf(s.FAR, 4)}</td></tr>`; }).join('')}</tbody></table>`;
+  if (!out) out = `<div class="wb-empty">${q ? 'No output matches.' : 'This group has inputs only. Its effect shows in Performance and in the limit margins.'}</div>`;
+  return { inp, out, nIn: vars.length + hvs.length, nOut: defs.length };
+}
+VIEWS.model = {
+  render() {
+    const p = modelPanes(), gname = S.sel === 'all' ? 'All groups' : (Sim.VAR_GROUPS.find(g => g[0] === S.sel) || [0, S.sel])[1];
+    const flt = E.eng.spec !== S.spec && E.err;
+    return `<div class="wb-stack">
+      <div class="wb-card">
+        <div class="wb-card-h"><h3>Engine model</h3><span class="wb-sub wb-hide-ph">${esc(archLabel(S.spec.arch))} · ${V.list.length} inputs · click a component or a station group</span><span class="wb-grow"></span>
+          <div class="wb-search"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14" stroke-linecap="round"/></svg><input id="wbQ" data-live="q" data-fk="q" value="${esc(S.q)}" placeholder="Filter inputs and outputs" autocomplete="off" spellcheck="false" aria-label="Filter variables"><kbd class="wb-kbd wb-hide-ph">/</kbd></div>
+          <label class="wb-chk"><input type="checkbox" data-bind="x:modonly" ${S.modOnly ? 'checked' : ''}> Edited only</label>
+          <button class="wb-btn is-sm" data-act="undo" title="Undo (Ctrl Z)" ${hist.length ? '' : 'disabled style="opacity:.45"'}>Undo</button>
+          <button class="wb-btn is-sm" data-act="resetall" title="Reset every input to the reference build">Reset all</button></div>
+        <div class="wb-schem wb-scrollx" data-keep="schem">${schematic()}</div>
+        <div class="wb-groups" data-keep="groups"><button data-act="sel" data-g="all" class="${S.sel === 'all' ? 'is-on' : ''}">All${modCount() ? `<sup>${modCount()}</sup>` : ''}</button>${V.groups.map(([k, n]) => { const m = modCount(k); return `<button data-act="sel" data-g="${k}" class="${S.sel === k ? 'is-on' : ''}">${esc(n)}${m ? `<sup>${m}</sup>` : ''}</button>`; }).join('')}</div>
+      </div>
+      ${E.err ? `<div class="wb-banner is-bad" style="margin:0"><span><b>Design point failed${E.err.path ? ' (' + esc(E.err.path) + ')' : ''}.</b> ${esc(E.err.message)} Results below are from the last valid build.</span><button class="wb-btn is-sm" data-act="undo">Undo last edit</button></div>` : ''}
+      <div class="wb-grid2">
+        <div class="wb-card"><div class="wb-card-h"><h3>Inputs</h3><span class="wb-sub">${esc(S.q ? 'search' : gname)} · ${p.nIn}</span><span class="wb-grow"></span><span class="wb-sub wb-hide-ph">↑ ↓ step · Shift ×10 · Enter apply</span></div>
+          <div class="wb-pane" data-keep="in" id="wbIn"><div class="wb-vhead"><span>Variable</span><span>Value</span><span style="text-align:left">Unit</span><span>Ref</span><span>Δ</span><span></span></div>${p.inp}</div></div>
+        <div class="wb-card"><div class="wb-card-h"><h3>Outputs</h3><span class="wb-sub">${esc(S.q ? 'search' : (S.sel === 'all' ? 'Performance' : gname))} · at ${esc(altTxt())} · ${esc(ctlTxt())}</span></div>
+          <div class="wb-pane wb-scrollx" data-keep="out" id="wbOut">${p.out}</div></div>
+      </div></div>`;
+  }
+};
+
+/* ------------------------------------------------------------------ view 2: stations */
+const STCOLS = [['W', 'kg/s'], ['Wc', 'kg/s'], ['Tt', 'K'], ['Pt', 'Pa'], ['FAR', ''], ['ht', 'J/kg'], ['s', 'J/kgK'], ['Ts', 'K'], ['Ps', 'Pa'], ['M', ''], ['V', 'm/s'], ['A', 'm2']];
+const stVal = (s, f) => !s ? null : f === 'Wc' ? (s.W > 0 ? s.W * Math.sqrt(s.Tt / 288.15) / (s.Pt / 101325) : null) : s[f];
+function resultsCsv() {
+  const r = E.r, rows = [['build', S.spec.name], ['architecture', S.spec.arch], ['altitude_' + ul('m'), cnum(S.op.alt_m, 'm')], ['mach', S.op.mach], ['dISA_' + ul('dK'), cnum(S.op.dT_K, 'dK')], ['control', ctlTxt()], ['converged', r.converged !== false], [], ['id', 'output', 'value', 'unit', 'reference']];
+  for (const d of ODEF) rows.push([d.id, d.label, d.kind === 'text' ? d.get(r) : cnum(d.get(r), d.kind), d.kind === 'text' ? '' : ul(d.kind), E.rb ? (d.kind === 'text' ? d.get(E.rb) : cnum(d.get(E.rb), d.kind)) : '']);
+  return csv(rows);
+}
+VIEWS.stations = {
+  render() {
+    const r = E.r, ref = showRef() ? E.rb : null, dm = ui('stDelta', false) && ref, ids = STN_ORDER.filter(id => r.stations[id]);
+    if (!ids.length) return `<div class="wb-card"><div class="wb-empty">No station data at this operating point. ${esc(r.error || '')}</div></div>`;
+    const cell = (id, f, k) => { const v = stVal(r.stations[id], f); if (!dm) return `<td>${v == null ? '<small>–</small>' : fv(v, k, 5)}</td>`; const d = fd(v, stVal(ref.stations[id], f), k === '' ? 'x' : k); return `<td class="${dcls(d.d)}">${d.txt || '<small>0</small>'}</td>`; };
+    const comps = ['fan', 'lpc', 'hpc', 'hpt', 'lpt', 'pt'].filter(k => r.components[k]);
+    const cv = (k, f, kind) => { const v = r.components[k][f]; if (v == null) return '<td><small>–</small></td>'; if (!dm) return `<td>${fv(v, kind, 5)}</td>`; const d = fd(v, ref.components[k] ? ref.components[k][f] : null, kind === '' ? 'x' : kind); return `<td class="${dcls(d.d)}">${d.txt || '<small>0</small>'}</td>`; };
+    return `<div class="wb-stack">
+      <div class="wb-card"><div class="wb-card-h"><h3>Station table</h3><span class="wb-sub">${esc(altTxt())} · ${esc(ctlTxt())}</span><span class="wb-grow"></span>
+        ${ref ? `<div class="wb-seg"><button data-act="uiset" data-k="stDelta" data-val="0" class="${dm ? '' : 'is-on'}">Values</button><button data-act="uiset" data-k="stDelta" data-val="1" class="${dm ? 'is-on' : ''}">Δ vs reference</button></div>` : ''}
+        <button class="wb-btn is-sm" data-act="copyst">Copy stations CSV</button><button class="wb-btn is-sm" data-act="copyres">Copy all results CSV</button></div>
+        <div class="wb-scrollx" data-keep="stt"><table class="wb-t"><thead><tr><th>Station</th>${STCOLS.map(([f, k]) => `<th>${f}${ul(k) ? ' <span style="text-transform:none;font-weight:500">' + ul(k) + '</span>' : ''}</th>`).join('')}</tr></thead>
+        <tbody>${ids.map(id => `<tr><td class="wb-l"><span class="wb-stn" style="border-color:${tColor(r.stations[id].Tt)}">${id}</span> ${esc(STN[id] || '')}</td>${STCOLS.map(([f, k]) => cell(id, f, k)).join('')}</tr>`).join('')}</tbody></table></div></div>
+      <div class="wb-grid2 is-wide">
+        <div class="wb-stack">
+          ${comps.length ? `<div class="wb-card"><div class="wb-card-h"><h3>Turbomachinery</h3></div><div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Component</th><th>PR</th><th>η</th><th>Wc ${ul('kg/s')}</th><th>Nc %</th><th>β</th><th>SM %</th><th>N rpm</th><th>Power ${ul('W')}</th></tr></thead><tbody>
+            ${comps.map(k => `<tr><td class="wb-l"><button class="wb-btn is-sm is-ghost" data-act="gomap" data-k="${k}" title="Open its map">${k.toUpperCase()}</button></td>${cv(k, 'PR', '')}${cv(k, 'eff', 'frac')}${cv(k, 'Wc', 'kg/s')}${cv(k, 'NcRel', 'pct')}${cv(k, 'beta', '')}${cv(k, 'SM', 'pct')}${cv(k, 'N_rpm', 'rpm')}${cv(k, 'power_W', 'W')}</tr>`).join('')}</tbody></table></div></div>` : ''}
+          ${Object.keys(r.spools).length ? `<div class="wb-card"><div class="wb-card-h"><h3>Spools</h3></div><div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Spool</th><th>N rpm</th><th>N %</th><th>Turbine ${ul('W')}</th><th>Compressor ${ul('W')}</th><th>Offtake ${ul('W')}</th><th>Net ${ul('W')}</th></tr></thead><tbody>
+            ${Object.entries(r.spools).map(([k, s]) => `<tr><td class="wb-l">${k}</td><td>${nf(s.N_rpm, 6)}</td><td>${nf(s.NRel * 100, 5)}</td><td>${fv(s.powerTurbine_W, 'W', 5)}</td><td>${fv(s.powerCompressor_W, 'W', 5)}</td><td>${fv(s.offtake_W, 'W', 4)}</td><td>${fv(s.netPower_W ?? s.power_W, 'W', 3)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+          ${(r.components.secondary && r.components.secondary.streams.length) ? `<div class="wb-card"><div class="wb-card-h"><h3>Secondary air</h3></div><div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Flow</th><th class="wb-l">To</th><th>W ${ul('kg/s')}</th><th>% W25</th></tr></thead><tbody>${r.components.secondary.streams.map(s => `<tr><td class="wb-l">${esc(s.name)}</td><td class="wb-l">${esc(s.to)}</td><td>${fv(s.W, 'kg/s', 4)}</td><td>${nf(s.W / r.stations['25'].W * 100, 3)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+        </div>
+        <div class="wb-card"><div class="wb-card-h"><h3>Cycle diagram</h3><span class="wb-grow"></span><div class="wb-seg"><button data-act="uiset" data-k="diag" data-val="Ts" class="${ui('diag', 'Ts') === 'Ts' ? 'is-on' : ''}">T-s</button><button data-act="uiset" data-k="diag" data-val="hs" class="${S.ui.diag === 'hs' ? 'is-on' : ''}">h-s</button></div></div>
+          <div class="wb-card-b"><div class="wb-chart" data-ch="cyc"></div><div class="wb-legend" style="margin-top:6px"><span style="color:var(--wb-s1)"><i></i>current</span>${ref ? '<span style="color:var(--wb-ref)"><i class="is-dash"></i>reference</span>' : ''}<span class="wb-dim">total states; dashed tail is exhaust heat rejection</span></div></div></div>
+      </div></div>`;
+  },
+  after() {
+    drawCharts({ cyc: w => {
+      const r = E.r, ref = showRef() ? E.rb : null, k = S.ui.diag === 'hs' ? 'hs' : 'Ts', yk = k === 'hs' ? 'J/kg' : 'K';
+      const conv = d => (d && d[k] ? d[k] : []).map(p => [p[0] * uf('J/kgK'), p[1] * uf(yk), p[2]]);
+      const pts = conv(r.diagram), marks = pts.filter(p => p[2] && !/s$/.test(p[2])).map((p, i) => ({ x: p[0], y: p[1], color: 'var(--wb-s1)', label: p[2], tip: `Station ${p[2]}: ${STN[p[2]] || ''}\ns  ${nf(p[0], 5)} ${ul('J/kgK')}\n${k === 'hs' ? 'h' : 'Tt'}  ${nf(p[1], 5)} ${ul(yk)}`, left: i % 2 === 1 }));
+      const series = [{ pts, color: 'var(--wb-s1)', width: 2, mute: true }]; if (ref) series.unshift({ pts: conv(ref.diagram), color: 'var(--wb-ref)', dash: '5 4', mute: true });
+      return xyChart({ w, h: Math.min(430, Math.max(300, w * 0.72)), series, marks, xl: `Entropy s, ${ul('J/kgK')}`, yl: k === 'hs' ? `Enthalpy h, ${ul('J/kg')}` : `Temperature T, ${ul('K')}` });
+    } });
+  }
+};
+
+/* ------------------------------------------------------------------ view 3: component maps */
+function runningLine() {
+  const key = JSON.stringify([S.spec, S.op.alt_m, S.op.mach, S.op.dT_K, S.op.ab, S.health]);
+  if (C.rl && C.rl.key === key) return C.rl.pts;
+  const eng = tryDesign(S.spec), pts = [];
+  if (eng) for (const p of lin(1, 0, 13)) { const r = safeRun(eng, buildOp(Object.assign({}, S.op, { mode: 'PLA', value: p }))); if (r.converged) pts.push(r); }
+  C.rl = { key, pts }; return pts;
+}
+VIEWS.maps = {
+  keys() { const e = E.eng; return ['fan', 'lpc', 'hpc', 'hpt', 'lpt', 'pt'].filter(k => e.sized[k] && e.maps[k] && E.r.components[k]); },
+  render() {
+    const ks = this.keys(); if (!ks.length) return `<div class="wb-card"><div class="wb-empty">${S.spec.arch === 'ramjet' ? 'A ramjet has no turbomachinery, so there are no maps. Its inlet regime is in the Model view.' : 'No map data at this operating point.'}</div></div>`;
+    let k = ui('map', 'hpc'); if (!ks.includes(k)) k = S.ui.map = ks.includes('hpc') ? 'hpc' : ks[0];
+    const isC = ['fan', 'lpc', 'hpc'].includes(k), c = E.r.components[k], z = E.eng.sized[k], rc = showRef() && E.rb.components[k] ? E.rb.components[k] : null, dc = dpt().components[k];
+    const rows = isC ? [['Corrected flow Wc', 'Wc', 'kg/s'], ['Pressure ratio', 'PR', ''], ['Efficiency', 'eff', 'frac'], ['Corrected speed', 'NcRel', 'pct'], ['Beta (0 choke, 1 surge)', 'beta', ''], ['Surge margin', 'SM', 'pct']] : [['Corrected flow Wc', 'Wc', 'kg/s'], ['Expansion ratio', 'PR', ''], ['Efficiency', 'eff', 'frac'], ['Corrected speed', 'NcRel', 'pct'], ['Power', 'power_W', 'W']];
+    return `<div class="wb-stack"><div class="wb-card"><div class="wb-card-h"><h3>Component maps</h3><div class="wb-seg">${ks.map(x => `<button data-act="uiset" data-k="map" data-val="${x}" class="${x === k ? 'is-on' : ''}">${x.toUpperCase()}</button>`).join('')}</div><span class="wb-grow"></span><span class="wb-sub">running line: idle to max at ${esc(altTxt())}</span></div>
+      <div class="wb-card-b"><div class="wb-grid2 is-map">
+        <div><div class="wb-chart" data-ch="m1"></div>
+          <div class="wb-legend" style="margin-top:6px">${isC ? '<span style="color:var(--wb-faint)"><i></i>speed lines, % Nc</span><span style="color:var(--wb-bad)"><i></i>surge line</span>' : '<span style="color:var(--wb-faint)"><i></i>flow capacity</span>'}<span style="color:var(--wb-s1)"><i></i>running line</span><span style="color:var(--wb-s1)"><i class="is-dot"></i>operating point</span><span style="color:var(--wb-s2)"><i class="is-dot"></i>design</span>${rc ? '<span style="color:var(--wb-ref)"><i class="is-dot"></i>reference</span>' : ''}</div></div>
+        <div class="wb-stack"><div class="wb-chart" data-ch="m2"></div>
+          <div class="wb-scrollx"><table class="wb-t"><thead><tr><th>${k.toUpperCase()}</th><th>Now</th><th>Design</th>${rc ? '<th>Ref</th>' : ''}<th class="wb-l">Unit</th></tr></thead><tbody>${rows.map(([l, f, kind]) => `<tr><td class="wb-l">${l}</td><td>${fv(c[f], kind, 5)}</td><td class="wb-dim">${fv(dc[f], kind, 5)}</td>${rc ? `<td class="wb-dim">${fv(rc[f], kind, 5)}</td>` : ''}<td class="wb-l wb-dim">${ul(kind)}</td></tr>`).join('')}</tbody></table></div>
+          <div class="wb-note">${isC ? 'Generic parametric map scaled through the design point. Edit its shape under Model, ' + k.toUpperCase() + ' map shape.' : 'Stodola-type capacity curve scaled through the design point; efficiency falls with loading away from design.'}</div></div>
+      </div></div></div></div>`;
+  },
+  after() {
+    const k = S.ui.map, e = E.eng, c = E.r.components[k], z = e.sized[k], isC = ['fan', 'lpc', 'hpc'].includes(k), rl = runningLine().filter(r => r.components[k]), rc = showRef() && E.rb.components[k] ? E.rb.components[k] : null, dc = dpt().components[k], F = uf('kg/s');
+    const tipC = (nm, q) => `${nm}\nWc  ${fv(q.Wc, 'kg/s', 5)} ${ul('kg/s')}\nPR  ${nf(q.PR, 5)}\nη   ${nf(q.eff, 4)}\nNc  ${nf(q.NcRel * 100, 4)}%` + (q.SM != null ? `\nSM  ${nf(q.SM * 100, 3)}%` : '');
+    const h1 = w => Math.min(470, Math.max(280, w * 0.62));
+    if (isC) {
+      const mc = e.mapCurves(k);
+      drawCharts({
+        m1: w => xyChart({ w, h: h1(w), xl: `Corrected flow Wc, ${ul('kg/s')}`, yl: 'Pressure ratio', series: mc.lines.map(l => ({ pts: l.pts.map(p => [p.Wc * F, p.PR]), color: 'var(--wb-faint)', width: 1.1, end: String(Math.round(l.n * 100)), endFirst: true, mute: true })).concat([{ pts: mc.surge.map(p => [p.Wc * F, p.PR]), color: 'var(--wb-bad)', width: 1.8, mute: true }, { pts: rl.map(r => [r.components[k].Wc * F, r.components[k].PR, tipC('PLA ' + nf((r.pla ?? 1) * 100, 3) + '%', r.components[k])]), color: 'var(--wb-s1)', width: 2, dots: true }]),
+          marks: [{ x: dc.Wc * F, y: dc.PR, color: 'var(--wb-s2)', tip: tipC('Design point', dc) }].concat(rc ? [{ x: rc.Wc * F, y: rc.PR, color: 'var(--wb-ref)', ring: true, tip: tipC('Reference', rc) }] : [], [{ x: c.Wc * F, y: c.PR, color: 'var(--wb-s1)', label: 'OP', tip: tipC('Operating point', c) }]) }),
+        m2: w => xyChart({ w, h: 230, xl: `Corrected flow Wc, ${ul('kg/s')}`, yl: 'Efficiency', series: mc.lines.map(l => ({ pts: l.pts.map(p => [p.Wc * F, z.eff * p.effRel]), color: 'var(--wb-faint)', width: 1.1, mute: true })).concat([{ pts: rl.map(r => [r.components[k].Wc * F, r.components[k].eff]), color: 'var(--wb-s1)', width: 2, mute: true }]), marks: [{ x: c.Wc * F, y: c.eff, color: 'var(--wb-s1)', tip: tipC('Operating point', c) }] })
+      });
+    } else {
+      const g = e.maps[k].g, prMax = Math.max(z.PR * 1.5, c.PR * 1.15, 1.6), cap = lin(1.02, prMax, 60).map(pr => [pr, z.Wc * g(pr) / g(z.PR) * F]);
+      drawCharts({
+        m1: w => xyChart({ w, h: h1(w), xl: 'Expansion ratio', yl: `Corrected flow Wc, ${ul('kg/s')}`, series: [{ pts: cap, color: 'var(--wb-faint)', width: 1.4, mute: true }, { pts: rl.map(r => [r.components[k].PR, r.components[k].Wc * F, tipC('PLA ' + nf((r.pla ?? 1) * 100, 3) + '%', r.components[k])]), color: 'var(--wb-s1)', width: 2, dots: true }],
+          marks: [{ x: dc.PR, y: dc.Wc * F, color: 'var(--wb-s2)', tip: tipC('Design point', dc) }].concat(rc ? [{ x: rc.PR, y: rc.Wc * F, color: 'var(--wb-ref)', ring: true, tip: tipC('Reference', rc) }] : [], [{ x: c.PR, y: c.Wc * F, color: 'var(--wb-s1)', label: 'OP', below: true, tip: tipC('Operating point', c) }]) }),
+        m2: w => xyChart({ w, h: 230, xl: 'Expansion ratio', yl: 'Efficiency', series: [{ pts: rl.map(r => [r.components[k].PR, r.components[k].eff]), color: 'var(--wb-s1)', width: 2, dots: true, mute: true }], marks: [{ x: c.PR, y: c.eff, color: 'var(--wb-s1)', tip: tipC('Operating point', c) }] })
+      });
+    }
+  }
+};
+
+/* ------------------------------------------------------------------ study parameters: anything that can be varied */
+function studyParams() {
+  const A = [], a = S.spec.arch, F = E.eng.F;
+  const P = (id, label, kind, grp, min, max, get, set, x) => A.push(Object.assign({ id, label, kind, grp, min, max, get, set }, x || {}));
+  const G = 'Operating point';
+  P('op:alt_m', 'Altitude', 'm', G, 0, a === 'ramjet' ? 30000 : 15000, c => c.op.alt_m, (c, v) => c.op.alt_m = v);
+  P('op:mach', 'Mach number', '', G, a === 'ramjet' ? 1.5 : 0, MACHMAX[a] || 1, c => c.op.mach, (c, v) => c.op.mach = v);
+  P('op:dT_K', 'ISA deviation', 'dK', G, -40, 40, c => c.op.dT_K, (c, v) => c.op.dT_K = v);
+  P('op:pla', 'Power lever (idle to max)', 'pct', G, a === 'ramjet' ? 0.3 : 0.1, 1, c => c.op.mode === 'PLA' ? c.op.value : 1, (c, v) => { c.op.mode = 'PLA'; c.op.value = v; });
+  for (const m of modesFor()) { if (m === 'rating' || m === 'PLA') continue; const M = MODES[m]; let rg = [0, 1], cur = null; try { rg = M.range(E.eng); cur = M.get(E.r); } catch (e) {} P('ctl:' + m, 'Control: ' + M.label, M.kind, G, rg[0], cur != null && Number.isFinite(cur) ? Math.max(cur, rg[0] + 0.6 * (rg[1] - rg[0])) : rg[1], c => c.op.mode === m ? c.op.value : cur, (c, v) => { c.op.mode = m; c.op.value = v; }, { lo: cur != null ? Math.max(rg[0], cur * 0.4) : rg[0] }); }
+  if (a !== 'ramjet') {
+    P('op:bleedCustomer', 'Customer bleed', 'pct', G, 0, 0.08, c => c.op.bleedCustomer ?? S.spec.bleed.customer, (c, v) => c.op.bleedCustomer = v);
+    P('op:offHP', 'HP power offtake', 'W', G, 0, Math.max(3e5, 4 * S.spec.offtake.HP_W), c => c.op.offHP ?? S.spec.offtake.HP_W, (c, v) => c.op.offHP = v);
+    P('op:vsv', 'VSV reset', 'deg', G, -8, 8, c => c.op.vsv ?? 0, (c, v) => c.op.vsv = v);
+  }
+  if (F.hasAB) P('op:abT7', 'Reheat temperature (lit)', 'K', G, 1300, 2250, c => c.op.abT7 ?? S.spec.afterburner.T7_K, (c, v) => { c.op.ab = true; c.op.abT7 = v; });
+  for (const h of V.hv) P('h:' + h.path, h.label, 'pct', 'Condition (fixed hardware)', Math.min(0, h.min < 0 ? -0.04 : 0), h.min < 0 ? 0 : 0.03, c => hGet(c.health, h.path), (c, v) => Sim.setPath(c.health, h.path, v), { rev: h.min < 0, h });
+  for (const v of V.list) {
+    if (v.type !== 'number' || v.group === 'control' || /^inertia\./.test(v.path)) continue; const cur = getVal(S.spec, v); if (typeof cur !== 'number') continue;
+    const sp = v.unit === 'frac' ? 0.03 : Math.abs(cur) * 0.2 || (v.max - v.min) * 0.2;
+    P('s:' + v.path, v.label, v.unit, 'Design: ' + (Sim.VAR_GROUPS.find(g => g[0] === v.group) || [0, v.group])[1], Math.max(v.min, cur - sp), Math.min(v.max, cur + sp), c => getVal(c.spec, v), (c, x) => { if (!c.own) { c.spec = clone(c.spec); c.own = 1; } Sim.setPath(c.spec, v.path, x); }, { design: true, v });
+  }
+  return A;
+}
+function paramSelect(bind, cur, PS, none) {
+  const gs = []; for (const p of PS) if (!gs.includes(p.grp)) gs.push(p.grp);
+  return `<select class="wb-sel" data-bind="${bind}">${none ? `<option value="">${none}</option>` : ''}${gs.map(g => `<optgroup label="${esc(g)}">${PS.filter(p => p.grp === g).map(p => `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+}
+const ctx0 = (spec = S.spec, health = S.health) => ({ spec, op: Object.assign({}, S.op), health: clone(health) });
+function evaluator(baseSpec) { let shared = null; return c => { let eng; try { eng = c.own ? Sim.design(c.spec) : (shared = shared || Sim.design(baseSpec)); } catch (e) { return BAD(e.message); } return safeRun(eng, buildOp(c.op, c.health)); }; }
+
+/* ------------------------------------------------------------------ view 4: studies (sweeps, families, carpets) */
+function recipes() {
+  const a = S.spec.arch, prop = a === 'turboprop' || a === 'turboshaft', ram = a === 'ramjet', fanA = a === 'turbofan' || a === 'mixedTurbofan', mm = MACHMAX[a];
+  const cur = p => getVal(S.spec, V.by[p]);
+  const R = {
+    hook: ['Throttle hook', () => ({ x: 'op:pla', x0: ram ? 0.3 : 0.15, x1: 1, n: 18, fam: '', fvs: [], y: prop ? 'PSFC' : 'TSFC', px: prop ? 'shaftPower' : 'Fn' })],
+    lapse: ['Altitude lapse', () => ({ x: 'op:alt_m', x0: ram ? 8000 : 0, x1: ram ? 26000 : prop ? 8000 : 12000, n: 13, fam: 'op:mach', fvs: ram ? [2.5, 3, 3.5] : prop ? [0, 0.2, 0.4] : a === 'turbofan' ? [0, 0.4, 0.8] : [0, 0.6, 1.2], y: prop ? 'shaftPower' : 'Fn', px: '@', rating: 1 })],
+    mach: ['Mach lapse', () => ({ x: 'op:mach', x0: ram ? 1.8 : 0, x1: ram ? 4.2 : mm * 0.92, n: 14, fam: 'op:alt_m', fvs: ram ? [12000, 18000, 24000] : prop ? [0, 3000, 6000] : [0, 5000, 10000], y: prop ? 'shaftPower' : 'Fn', px: '@', rating: 1 })],
+    flat: ['Flat rating', () => ({ x: 'op:dT_K', x0: -30, x1: 35, n: 14, fam: '', fvs: [], y: prop ? 'shaftPower' : 'Fn', px: '@', rating: 1 })]
+  };
+  if (!ram) {
+    R.carpet = ['Design carpet', () => fanA ? { x: 's:BPR', x0: cur('BPR') * 0.6, x1: cur('BPR') * 1.5, n: 7, fam: 's:fan.PR', fvs: [-1, 0, 1].map(k => +(cur('fan.PR') + k * 0.12 * (cur('fan.PR') - 1)).toFixed(3)), y: 'TSFC', px: 'sFn' }
+      : { x: 's:hpc.PR', x0: cur('hpc.PR') * 0.6, x1: Math.min(40, cur('hpc.PR') * 1.6), n: 8, fam: 's:burner.T4_K', fvs: [-120, 0, 120].map(d => cur('burner.T4_K') + d), y: prop ? 'PSFC' : 'TSFC', px: prop ? 'shaftPower' : 'sFn' }];
+    R.wear = ['HPC wear vs EGT margin', () => ({ x: 'h:hpc.dEff', x0: 0, x1: -0.04, n: 9, fam: '', fvs: [], y: 'mg.T45', px: '@' })];
+  }
+  return R;
+}
+function studyCfg() {
+  let c = S.ui.st; const PS = studyParams();
+  if (!c || !PS.find(p => p.id === c.x) || (c.fam && !PS.find(p => p.id === c.fam))) c = S.ui.st = Object.assign({ ref: true, id: 'hook' }, recipes().hook[1]());
+  if (!OBY[c.y]) c.y = OBY.TSFC ? 'TSFC' : OBY.PSFC ? 'PSFC' : 'Fn'; if (c.px !== '@' && !OBY[c.px]) c.px = '@';
+  return { c, PS, px: PS.find(p => p.id === c.x), pf: c.fam ? PS.find(p => p.id === c.fam) : null };
+}
+function studyRun() {
+  const { c, px, pf } = studyCfg(), key = JSON.stringify([S.spec, S.op, S.health, c, c.ref && showRef() ? S.base : 0]);
+  if (C.st && C.st.key === key) return true; if (C.stBusy === key) return false; C.stBusy = key;
+  const xs = lin(c.x0, c.x1, clamp(Math.round(c.n) || 2, 2, 80)), fs = pf && c.fvs.length ? c.fvs : [null], rows = [], t0 = performance.now();
+  const ev = evaluator(S.spec), useRef = c.ref && showRef() && S.base.arch === S.spec.arch, evR = useRef ? evaluator(S.base) : null;
+  runJob(xs.length * fs.length, i => {
+    const fi_ = Math.floor(i / xs.length), xi = i % xs.length, mk = (spec, health) => { const q = ctx0(spec, health); if (pf && fs[fi_] != null) pf.set(q, fs[fi_]); px.set(q, xs[xi]); return q; };
+    rows.push({ fi: fi_, xi, x: xs[xi], f: fs[fi_], r: ev(mk(S.spec, S.health)), rr: evR ? evR(mk(S.base, {})) : null });
+  }, () => { C.st = { key, rows, xs, fs, ms: performance.now() - t0, useRef }; C.stBusy = null; if (S.view === 'studies') renderView(); });
+  return false;
+}
+VIEWS.studies = {
+  render() {
+    const { c, PS, px, pf } = studyCfg(), R = recipes(), ready = studyRun(), d = C.st;
+    const yd = OBY[c.y], xd = c.px === '@' ? null : OBY[c.px];
+    const nOk = d ? d.rows.filter(q => q.r.converged).length : 0;
+    let table = '';
+    if (d && d.key && d.rows.length) {
+      const cols = [...new Set([c.y, ...(xd ? [c.px] : []), 'Fn', 'shaftPower', 'TSFC', 'PSFC', 'Wf', 'W2', 'T4', 'T45', 'N1', 'N2'])].filter(k => OBY[k]);
+      table = `<table class="wb-t"><thead><tr><th>${esc(px.label)} ${ul(px.kind)}</th>${pf ? `<th>${esc(pf.label)} ${ul(pf.kind)}</th>` : ''}${cols.map(k => `<th>${esc(KSHORT[k] || OBY[k].label)} <span style="text-transform:none;font-weight:500">${ul(OBY[k].kind)}</span></th>`).join('')}<th class="wb-l">Status</th></tr></thead><tbody>${d.rows.map(q => `<tr><td>${fv(q.x, px.kind, 5)}</td>${pf ? `<td>${fv(q.f, pf.kind, 5)}</td>` : ''}${cols.map(k => `<td>${q.r.converged ? fv(OBY[k].get(q.r), OBY[k].kind, 5) : '<small>–</small>'}</td>`).join('')}<td class="wb-l">${statusTxt(q.r)}</td></tr>`).join('')}</tbody></table>`;
+    }
+    return `<div class="wb-stack">
+      <div class="wb-card"><div class="wb-card-h"><h3>Study</h3><span class="wb-sub wb-hide-ph">vary any input, plot any output</span><span class="wb-grow"></span><div class="wb-quick" style="margin:0">${Object.keys(R).map(k => `<button data-act="recipe" data-r="${k}" class="${c.id === k ? 'is-on' : ''}">${R[k][0]}</button>`).join('')}</div></div>
+        <div class="wb-card-b"><div class="wb-form">
+          <div class="wb-ff"><label>Sweep</label>${paramSelect('x:stx', c.x, PS)}</div>
+          <div class="wb-ff"><label>From / to / points${ul(px.kind) ? ' (' + ul(px.kind) + ')' : ''}</label><div class="wb-row"><input class="wb-num" data-bind="ui:st.x0" data-kind="${px.kind}" value="${fi(c.x0, px.kind)}" inputmode="decimal" aria-label="From"><input class="wb-num" data-bind="ui:st.x1" data-kind="${px.kind}" value="${fi(c.x1, px.kind)}" inputmode="decimal" aria-label="To"><input class="wb-num" style="max-width:54px" data-bind="ui:st.n" data-kind="" data-step="1" value="${c.n}" inputmode="numeric" aria-label="Points"></div></div>
+          <div class="wb-ff"><label>Family (second parameter)</label>${paramSelect('x:stfam', c.fam, PS.filter(p => p.id !== c.x), 'None')}</div>
+          <div class="wb-ff"><label>Family values${pf && ul(pf.kind) ? ' (' + ul(pf.kind) + ')' : ''}</label><input class="wb-txt wb-mono" data-bind="x:stfv" value="${pf ? c.fvs.map(v => fi(v, pf.kind)).join(', ') : ''}" ${pf ? '' : 'disabled'} placeholder="comma separated" aria-label="Family values"></div>
+          <div class="wb-ff"><label>Plot Y</label>${outSelect('ui:st.y', c.y)}</div>
+          <div class="wb-ff"><label>Plot X</label>${outSelect('ui:st.px', c.px, `<option value="@" ${c.px === '@' ? 'selected' : ''}>The swept input</option>`)}</div>
+        </div>
+        <div class="wb-note" style="margin-top:8px">Other inputs held at the current operating point: ${esc(altTxt())} · ${esc(ctlTxt())}.${px.design || (pf && pf.design) ? ' Design inputs re-size the engine at every point.' : ''}${pf && xd ? ' Two parameters against an output X axis draw a carpet.' : ''}</div></div></div>
+      <div class="wb-card"><div class="wb-card-h"><h3>${esc(yd.label)} against ${esc(xd ? xd.label : px.label)}</h3><span class="wb-sub">${ready && d ? `${d.rows.length} points · ${nOk} converged · ${nf(d.ms, 3)} ms` : 'computing…'}</span><span class="wb-grow"></span>
+        ${showRef() ? `<label class="wb-chk"><input type="checkbox" data-bind="ui:st.ref" ${c.ref ? 'checked' : ''}> Overlay reference</label>` : ''}<button class="wb-btn is-sm" data-act="copystudy">Copy CSV</button></div>
+        <div class="wb-card-b"><div class="wb-chart" data-ch="st" style="min-height:120px"></div><div class="wb-legend" id="wbStLeg" style="margin-top:6px"></div></div></div>
+      <div class="wb-card"><div class="wb-card-h"><h3>Points</h3></div><div class="wb-scrollx" style="max-height:340px;overflow:auto" data-keep="stt">${table || '<div class="wb-empty">computing…</div>'}</div></div></div>`;
+  },
+  after() {
+    const d = C.st; if (!d || !d.rows.length) return;
+    const { c, px, pf } = studyCfg(), yd = OBY[c.y], xd = c.px === '@' ? null : OBY[c.px];
+    const X = (q, r) => xd ? xd.get(r) * uf(xd.kind) : q.x * uf(px.kind), Yv = r => { const v = yd.get(r); return v == null ? NaN : v * uf(yd.kind); };
+    const pt = (q, r) => r && r.converged ? [X(q, r), Yv(r), `${px.label}  ${fv(q.x, px.kind, 5)} ${ul(px.kind)}${pf ? `\n${pf.label}  ${fv(q.f, pf.kind, 5)} ${ul(pf.kind)}` : ''}\n${yd.label}  ${fv(yd.get(r), yd.kind, 5)} ${ul(yd.kind)}${xd ? `\n${xd.label}  ${fv(xd.get(r), xd.kind, 5)} ${ul(xd.kind)}` : ''}${(r.limits || []).some(l => l.violated) ? '\nover limit: ' + r.limits.filter(l => l.violated).map(l => LIMN[l.id] || l.id).join(', ') : ''}`, (r.limits || []).some(l => l.violated)] : null;
+    const series = [];
+    d.fs.forEach((f, i) => { const rows = d.rows.filter(q => q.fi === i).sort((p, q) => p.xi - q.xi); if (d.useRef) series.push({ pts: rows.map(q => pt(q, q.rr)), color: 'var(--wb-ref)', dash: '5 4', width: 1.4, label: 'reference' }); });
+    if (pf && xd) d.xs.forEach((x, j) => series.push({ pts: d.rows.filter(q => q.xi === j).sort((p, q) => p.fi - q.fi).map(q => pt(q, q.r)), color: 'var(--wb-faint)', width: 1, end: j === 0 || j === d.xs.length - 1 || d.xs.length <= 9 ? fv(x, px.kind, 3) : '', mute: true }));
+    d.fs.forEach((f, i) => series.push({ pts: d.rows.filter(q => q.fi === i).sort((p, q) => p.xi - q.xi).map(q => pt(q, q.r)), color: SER[i % 6], width: 2, dots: true, end: pf && !xd ? fv(f, pf.kind, 4) : '', label: pf ? `${pf.label} ${fv(f, pf.kind, 4)} ${ul(pf.kind)}` : '' }));
+    drawCharts({ st: w => xyChart({ w, h: Math.min(440, Math.max(280, w * 0.42)), series, xl: xd ? `${xd.label}${ul(xd.kind) ? ', ' + ul(xd.kind) : ''}` : `${px.label}${ul(px.kind) ? ', ' + ul(px.kind) : ''}`, yl: `${yd.label}${ul(yd.kind) ? ', ' + ul(yd.kind) : ''}` }) });
+    $('#wbStLeg').innerHTML = (pf ? d.fs.map((f, i) => `<span style="color:${SER[i % 6]}"><i></i>${esc(pf.label)} ${fv(f, pf.kind, 4)} ${ul(pf.kind)}</span>`).join('') : `<span style="color:${SER[0]}"><i></i>${esc(S.spec.name)}</span>`) + (pf && xd ? `<span style="color:var(--wb-faint)"><i></i>constant ${esc(px.label.toLowerCase())}</span>` : '') + (d.useRef ? '<span style="color:var(--wb-ref)"><i class="is-dash"></i>reference build</span>' : '') + '<span class="wb-dim">hollow red marker: a limit is exceeded</span>';
+  }
+};
+function statusTxt(r) { if (!r.converged) return '<span class="wb-badtxt">not converged</span>'; const v = (r.limits || []).filter(l => l.violated); if (v.length) return `<span class="wb-warntxt">over ${v.map(l => LIMN[l.id] || l.id).join(', ')}</span>`; return r.rating ? `<span class="wb-dim">limited by ${r.rating.binding === 'T45' ? 'EGT' : r.rating.binding}</span>` : '<span class="wb-dim">ok</span>'; }
+function studyCsv() {
+  const d = C.st; if (!d) return ''; const { px, pf } = studyCfg(), defs = ODEF.filter(o => o.kind !== 'text' && o.group !== 'station');
+  const rows = [[`${px.id} [${ul(px.kind)}]`, ...(pf ? [`${pf.id} [${ul(pf.kind)}]`] : []), 'converged', ...defs.map(o => `${o.id} [${ul(o.kind)}]`)]];
+  for (const q of d.rows) rows.push([cnum(q.x, px.kind), ...(pf ? [cnum(q.f, pf.kind)] : []), q.r.converged ? 1 : 0, ...defs.map(o => q.r.converged ? cnum(o.get(q.r), o.kind) : '')]);
+  return csv(rows);
+}
+
+/* ------------------------------------------------------------------ view 5: flight envelope */
+const BINDCOL = { T4: 'var(--wb-s2)', T45: 'var(--wb-s5)', N1: 'var(--wb-s1)', N2: 'var(--wb-s3)', P3: 'var(--wb-s4)', T3: 'var(--wb-s6)' };
+function envCfg() { const a = S.spec.arch, c = ui('env', { out: 'Fn', pwr: 'rating', res: 1 }); if (c.arch !== a) { c.arch = a; c.altMax = a === 'ramjet' ? 28000 : a === 'turboshaft' ? 6000 : a === 'turboprop' ? 9000 : a === 'turbofan' ? 13000 : 16000; c.machMax = a === 'turbofan' ? 0.9 : a === 'turboprop' ? 0.6 : a === 'turboshaft' ? 0.35 : a === 'ramjet' ? 4.5 : 2.0; } if (c.out[0] !== '@' && !OBY[c.out]) c.out = 'Fn'; return c; }
+function envRun() {
+  const c = envCfg(), key = JSON.stringify([S.spec, S.health, c.pwr, c.res, c.altMax, c.machMax, c.pwr === 'rating' ? [S.op.dT_K, S.op.ab] : S.op]);
+  if (C.env && C.env.key === key) return true; if (C.envBusy === key) return false; C.envBusy = key;
+  const nx = [9, 13, 19][c.res] || 13, ny = [7, 10, 14][c.res] || 10, ms = lin(S.spec.arch === 'ramjet' ? 1.5 : 0, c.machMax, nx), as = lin(0, c.altMax, ny), grid = [], eng = tryDesign(S.spec), t0 = performance.now();
+  runJob(nx * ny, i => { const j = Math.floor(i / nx), k = j % 2 ? nx - 1 - (i % nx) : i % nx; const o = Object.assign({}, S.op, { alt_m: as[j], mach: ms[k] }); if (c.pwr === 'rating') { o.mode = 'rating'; o.value = null; } const am = Sim.atmosphere(o.alt_m, o.dT_K), T2 = am.T * (1 + 0.2 * o.mach * o.mach), lim = S.spec.arch !== 'ramjet' && S.spec.limits.T2_K;
+    grid[j * nx + k] = !eng ? BAD('design') : (lim && T2 > lim * 1.03) ? BAD('outside the inlet temperature (T2) limit') : safeRun(eng, buildOp(o)); },
+    () => { C.env = { key, nx, ny, ms, as, grid, t: performance.now() - t0 }; C.envBusy = null; if (S.view === 'envelope') renderView(); });
+  return false;
+}
+const envVal = (c, r) => { if (!r || !r.converged || !r.stations || !r.stations['2']) return null; if (c.out === '@margin') { const ls = (r.limits || []).map(l => l.min != null ? l.value - l.min : l.margin).filter(Number.isFinite); return ls.length ? Math.min(...ls) : null; } return OBY[c.out] ? OBY[c.out].get(r) : null; };
+VIEWS.envelope = {
+  render() {
+    const c = envCfg(), ready = envRun(), d = C.env;
+    return `<div class="wb-stack"><div class="wb-card"><div class="wb-card-h"><h3>Flight envelope</h3><span class="wb-sub">${ready && d ? `${d.nx * d.ny} points · ${d.grid.filter(r => r && r.converged).length} converged · ${nf(d.t, 3)} ms` : 'computing…'}</span><span class="wb-grow"></span><span class="wb-sub wb-hide-ph">click a cell to fly there</span></div>
+      <div class="wb-card-b"><div class="wb-form">
+        <div class="wb-ff"><label>Map</label>${outSelect('ui:env.out', c.out, `<optgroup label="Limits"><option value="@binding" ${c.out === '@binding' ? 'selected' : ''}>Binding limit at max rating</option><option value="@margin" ${c.out === '@margin' ? 'selected' : ''}>Smallest limit margin</option></optgroup>`)}</div>
+        <div class="wb-ff"><label>Power setting</label><select class="wb-sel" data-bind="ui:env.pwr"><option value="rating" ${c.pwr === 'rating' ? 'selected' : ''}>Max rating at every point</option><option value="current" ${c.pwr !== 'rating' ? 'selected' : ''}>Current: ${esc(ctlTxt())}</option></select></div>
+        <div class="wb-ff"><label>Max altitude (${ul('m')}) / max Mach</label><div class="wb-row"><input class="wb-num" data-bind="ui:env.altMax" data-kind="m" data-step="500" value="${fi(c.altMax, 'm')}" inputmode="decimal" aria-label="Max altitude"><input class="wb-num" data-bind="ui:env.machMax" data-kind="" data-step="0.05" value="${fi(c.machMax, '')}" inputmode="decimal" aria-label="Max Mach"></div></div>
+        <div class="wb-ff"><label>Grid</label><div class="wb-seg">${['Coarse', 'Medium', 'Fine'].map((l, i) => `<button data-act="envres" data-i="${i}" class="${c.res === i ? 'is-on' : ''}">${l}</button>`).join('')}</div></div>
+      </div>
+      <div class="wb-chart wb-hm" data-ch="env" style="margin-top:10px;min-height:200px"></div><div class="wb-legend" id="wbEnvLeg" style="margin-top:8px"></div></div></div></div>`;
+  },
+  after() {
+    const d = C.env; if (!d) return; const c = envCfg(), od = OBY[c.out], cat = c.out === '@binding', kind = c.out === '@margin' ? 'pct' : od ? od.kind : '';
+    const vals = d.grid.map(r => cat ? null : envVal(c, r)), fin = vals.filter(v => v != null && Number.isFinite(v)), lo = Math.min(...fin), hi = Math.max(...fin);
+    drawCharts({ env: w => {
+      const m = { l: 58, r: 10, t: 6, b: 38 }, h = Math.min(520, Math.max(260, w * 0.5)), cw = (w - m.l - m.r) / d.nx, chh = (h - m.t - m.b) / d.ny, id = 'c' + (++chSeq), hov = HOV[id] = [];
+      let g = `<defs><pattern id="wbHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--wb-sunk)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--wb-line2)" stroke-width="2"/></pattern></defs>`;
+      const dark = isDark();
+      for (let j = 0; j < d.ny; j++) for (let k = 0; k < d.nx; k++) {
+        const r = d.grid[j * d.nx + k], x = m.l + k * cw, y = m.t + (d.ny - 1 - j) * chh, v = vals[j * d.nx + k], okr = r && r.converged && r.stations && r.stations['2'];
+        let fill = 'url(#wbHatch)', txt = '', tcol = 'var(--wb-text)';
+        if (okr && cat) { const b = r.rating ? r.rating.binding : null; fill = b ? BINDCOL[b] : 'var(--wb-sunk)'; txt = b === 'T45' ? 'EGT' : (b || ''); tcol = 'var(--wb-panel)'; }
+        else if (okr && v != null) { const t = hi > lo ? (v - lo) / (hi - lo) : 0.5; fill = seqColor(t); txt = nf(v * uf(kind), 3); tcol = dark ? (t > 0.6 ? '#0b0e12' : '#dfe6ef') : (t > 0.45 ? '#fff' : '#17202b'); }
+        const over = okr && (r.limits || []).some(l => l.violated);
+        g += `<rect class="wb-cell" data-act="envgo" data-a="${d.as[j]}" data-m="${d.ms[k]}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cw + 0.6).toFixed(1)}" height="${(chh + 0.6).toFixed(1)}" fill="${fill}"/>`;
+        if (txt && cw >= 40 && chh >= 17) g += `<text x="${(x + cw / 2).toFixed(1)}" y="${(y + chh / 2 + 3.5).toFixed(1)}" text-anchor="middle" style="font:10px var(--wb-mono);fill:${tcol};pointer-events:none">${txt}</text>`;
+        if (over) g += `<circle cx="${(x + cw - 5).toFixed(1)}" cy="${(y + 5).toFixed(1)}" r="2.5" fill="var(--wb-bad)" stroke="var(--wb-panel)" stroke-width="1" style="pointer-events:none"/>`;
+        hov.push({ x: x + cw / 2, y: y + chh / 2, nodot: true, t: `M ${nf(d.ms[k], 3)} · ${fv(d.as[j], 'm', 5)} ${ul('m')}\n` + (okr ? (cat ? `limited by ${r.rating ? r.rating.label : 'n/a'}` : `${c.out === '@margin' ? 'Smallest margin' : od.label}  ${fv(v, kind, 5)} ${ul(kind)}`) + `\nFn ${fv(r.Fn_N, 'N', 4)} ${ul('N')} · T4 ${fv(r.stations['4'].Tt, 'K', 4)} ${ul('K')}` + (over ? '\nover limit: ' + r.limits.filter(l => l.violated).map(l => LIMN[l.id] || l.id).join(', ') : '') : (r && r.error && /T2/.test(r.error) ? r.error : 'no solution here')) });
+      }
+      const tx = ticks(d.ms[0], d.ms[d.nx - 1], Math.max(3, Math.round(w / 110))), ty = ticks(0, d.as[d.ny - 1] * uf('m'), 6);
+      const X = v => m.l + cw / 2 + (v - d.ms[0]) / (d.ms[d.nx - 1] - d.ms[0]) * (cw * (d.nx - 1)), Y = v => m.t + chh / 2 + (1 - v / (d.as[d.ny - 1] * uf('m'))) * (chh * (d.ny - 1));
+      for (const v of tx.t) g += `<text class="wb-tk" x="${X(v).toFixed(1)}" y="${h - m.b + 15}" text-anchor="middle">${tx.f(v)}</text>`;
+      for (const v of ty.t) g += `<text class="wb-tk" x="${m.l - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${ty.f(v)}</text>`;
+      g += `<text class="wb-axl" x="${m.l + (w - m.l - m.r) / 2}" y="${h - 5}" text-anchor="middle">Flight Mach number</text><text class="wb-axl" transform="translate(12 ${m.t + (h - m.t - m.b) / 2}) rotate(-90)" text-anchor="middle">Altitude, ${ul('m')}</text>`;
+      const mark = (a, mm, col, lab) => (mm >= d.ms[0] && mm <= d.ms[d.nx - 1] && a <= d.as[d.ny - 1]) ? `<circle cx="${X(mm).toFixed(1)}" cy="${Y(a * uf('m')).toFixed(1)}" r="6" fill="none" stroke="var(--wb-panel)" stroke-width="4" style="pointer-events:none"/><circle cx="${X(mm).toFixed(1)}" cy="${Y(a * uf('m')).toFixed(1)}" r="6" fill="none" stroke="${col}" stroke-width="2" style="pointer-events:none"/>` : '';
+      g += mark(S.spec.design.alt_m, S.spec.design.mach, 'var(--wb-s2)') + mark(S.op.alt_m, S.op.mach, 'var(--wb-text)');
+      return `<svg viewBox="0 0 ${w} ${h}" height="${h}" data-hov="${id}" role="img" aria-label="Flight envelope map">${g}</svg>`;
+    } });
+    const leg = $('#wbEnvLeg'); if (!leg) return;
+    leg.innerHTML = (cat ? Object.keys(BINDCOL).filter(b => d.grid.some(r => r && r.rating && r.rating.binding === b)).map(b => `<span><i class="wb-swatch" style="background:${BINDCOL[b]};border:0;height:10px"></i>${b === 'T45' ? 'EGT (T45)' : b}</span>`).join('')
+      : `<span class="wb-mono">${fv(lo, kind, 4)}</span><span style="display:inline-block;width:150px;height:10px;border-radius:2px;background:linear-gradient(90deg,${[0, .25, .5, .75, 1].map(seqColor).join(',')})"></span><span class="wb-mono">${fv(hi, kind, 4)} ${ul(kind)}</span>`)
+      + `<span><i class="is-dot" style="background:none;border:2px solid var(--wb-text);width:10px;height:10px"></i>operating point</span><span><i class="is-dot" style="background:none;border:2px solid var(--wb-s2);width:10px;height:10px"></i>design point</span><span><i class="is-dot" style="background:var(--wb-bad)"></i>over a limit</span><span class="wb-dim">hatched: no solution, or beyond the T2 limit</span>`;
+  }
+};
+
+/* ------------------------------------------------------------------ view 6: sensitivity (influence coefficients / exchange rates) */
+function sensCfg() {
+  const a = S.spec.arch, c = ui('sens', { type: 'hw', cols: null, sort: null });
+  const def = (a === 'ramjet' ? ['Fn', 'TSFC', 'Wf', 'T4', 'W2', 'inlet.rec'] : a === 'turboprop' || a === 'turboshaft' ? ['shaftPower', 'PSFC', 'Wf', 'T4', 'T45', 'N2', 'hpc.SM', 'W2'] : ['Fn', 'TSFC', 'Wf', 'T4', 'T45', 'N1', 'N2', 'hpc.SM', 'W2']).filter(k => OBY[k]);
+  c.cols = (c.cols || def).filter(k => OBY[k]); if (!c.cols.length) c.cols = def; return c;
+}
+function sensRows(type) {
+  const PS = studyParams(), rows = [], add = (p, d, lab) => rows.push({ p, d, lab });
+  if (type === 'hw') {
+    for (const p of PS.filter(p => p.h)) { const k = p.h.path; if (/dEff$|dEta$/.test(k)) add(p, -0.01, '−1 pt'); else if (/dFlow$|dRec$/.test(k)) add(p, -0.01, '−1%'); else if (k === 'burner.dPqP') add(p, 0.01, '+1 pt'); else add(p, 0.01, '+1%'); }
+    const by = id => PS.find(p => p.id === id);
+    add(by('op:alt_m'), 304.8, S.units === 'imp' ? '+1,000 ft' : '+304.8 m'); add(by('op:mach'), 0.01, '+0.01'); add(by('op:dT_K'), 10, '+' + nf(10 * uf('dK'), 3) + ' ' + ul('dK'));
+    if (by('op:bleedCustomer')) { add(by('op:bleedCustomer'), 0.01, '+1 pt'); add(by('op:offHP'), 1e5, '+' + fv(1e5, 'W', 3) + ' ' + ul('W')); add(by('op:vsv'), 1, '+1°'); }
+  } else {
+    for (const p of PS.filter(p => p.design)) {
+      const v = p.v, cur = getVal(S.spec, v); if (v.group === 'limits' && S.op.mode !== 'rating' && S.op.mode !== 'PLA') continue; if (inactive(v)) continue;
+      if (v.unit === 'frac') add(p, cur + 0.01 > v.max + 1e-9 ? -0.01 : 0.01, cur + 0.01 > v.max + 1e-9 ? '−1 pt' : '+1 pt');
+      else if (v.unit === 'K') add(p, 10, '+' + nf(10 * uf('dK'), 3) + ' ' + ul('dK'));
+      else if (v.unit === 'deg') add(p, 1, '+1°');
+      else if (cur === 0) add(p, v.unit === 'W' ? 1e5 : v.step * 10, '+' + fv(v.unit === 'W' ? 1e5 : v.step * 10, v.unit, 3) + ' ' + ul(v.unit));
+      else add(p, cur * 0.01, '+1%');
+    }
+  }
+  return rows.filter(r => r.p);
+}
+function sensRun() {
+  const c = sensCfg(), key = JSON.stringify([S.spec, S.op, S.health, c.type, S.units]);
+  if (C.sens && C.sens.key === key) return true; if (C.sensBusy === key) return false; C.sensBusy = key;
+  const rows = sensRows(c.type), ev = evaluator(S.spec), base = ev(ctx0()), out = [], t0 = performance.now();
+  runJob(rows.length, i => { const q = ctx0(), rw = rows[i]; rw.p.set(q, rw.p.get(q) + rw.d); out.push({ rw, r: ev(q) }); }, () => { C.sens = { key, base, out, t: performance.now() - t0 }; C.sensBusy = null; if (S.view === 'sens') renderView(); });
+  return false;
+}
+/* numeric measure of a change: K for temperatures, points for percentages and fractions, percent otherwise */
+const dMeasure = (v, b, kind) => (v == null || b == null) ? null : (kind === 'K' || kind === 'dK') ? (v - b) * uf('K') : (kind === 'pct' || kind === 'frac') ? (v - b) * 100 : Math.abs(b) > 1e-12 ? (v / b - 1) * 100 : null;
+const dUnit = kind => (kind === 'K' || kind === 'dK') ? ul('K') : (kind === 'pct' || kind === 'frac') ? 'pt' : '%';
+VIEWS.sens = {
+  render() {
+    const c = sensCfg(), ready = sensRun(), d = C.sens, held = S.op.mode === 'rating' ? 'the max rating (limits re-applied)' : S.op.mode === 'PLA' ? `the power lever at ${fv(S.op.value, 'pct', 4)}%` : `${MODES[S.op.mode].label} held at ${fv(S.op.value, MODES[S.op.mode].kind, 5)} ${ul(MODES[S.op.mode].kind)}`;
+    let body = '<div class="wb-empty">computing…</div>';
+    if (d && d.out.length) {
+      let rows = d.out.map(o => ({ o, m: c.cols.map(k => o.r.converged && d.base.converged ? dMeasure(OBY[k].get(o.r), OBY[k].get(d.base), OBY[k].kind) : null) }));
+      const mx = c.cols.map((k, j) => Math.max(1e-9, ...rows.map(r => Math.abs(r.m[j] || 0))));
+      if (c.sort != null && c.cols[c.sort]) rows = rows.slice().sort((p, q) => Math.abs(q.m[c.sort] || 0) - Math.abs(p.m[c.sort] || 0));
+      let grp = '';
+      body = `<table class="wb-t wb-sens"><thead><tr><th>Input</th><th>Change</th>${c.cols.map((k, j) => `<th data-act="senssort" data-j="${j}" class="${c.sort === j ? 'is-sort' : ''}" title="Sort by size of effect. Shift-click to remove the column.">Δ ${esc(KSHORT[k] || OBY[k].label)} <span style="text-transform:none;font-weight:500">${dUnit(OBY[k].kind)}</span>${c.sort === j ? ' ↓' : ''}</th>`).join('')}</tr></thead><tbody>` + rows.map(({ o, m }) => {
+        const head = c.sort == null && o.rw.p.grp !== grp ? `<tr><td class="wb-l" colspan="${c.cols.length + 2}" style="padding-top:9px"><span class="wb-h">${esc(grp = o.rw.p.grp)}</span></td></tr>` : '';
+        return head + `<tr><td class="wb-l">${esc(o.rw.p.label)} <small class="wb-mono">${esc(o.rw.p.id.replace(/^(s|h|op|ctl):/, ''))}</small></td><td class="wb-dim">${o.rw.lab}</td>` + (o.r.converged ? m.map((v, j) => { if (v == null) return '<td class="wb-c"><small>–</small></td>'; const a = Math.abs(v), z = a < 5e-4 ? 0 : a / mx[j]; return `<td class="wb-c" style="${z ? `background:color-mix(in srgb,var(${v > 0 ? '--wb-pos' : '--wb-neg'}) ${(6 + z * 34).toFixed(0)}%,transparent)` : ''}">${a < 5e-4 ? '<small>0</small>' : (v > 0 ? '+' : '−') + nf(a, 3)}</td>`; }).join('') : `<td class="wb-l wb-badtxt" colspan="${c.cols.length}">no solution with this change</td>`) + '</tr>';
+      }).join('') + '</tbody></table>';
+    }
+    return `<div class="wb-stack"><div class="wb-card"><div class="wb-card-h"><h3>Sensitivity</h3><div class="wb-seg"><button data-act="uiset2" data-k="sens.type" data-val="hw" class="${c.type === 'hw' ? 'is-on' : ''}">Fixed hardware</button><button data-act="uiset2" data-k="sens.type" data-val="design" class="${c.type === 'design' ? 'is-on' : ''}">Design exchange rates</button></div>
+      <span class="wb-sub">${ready && d ? `${d.out.length} inputs · ${nf(d.t, 3)} ms` : 'computing…'}</span><span class="wb-grow"></span>
+      ${outSelect('x:senscol', '', '<option value="">Add output column…</option>')}<button class="wb-btn is-sm" data-act="copysens">Copy CSV</button></div>
+      <div class="wb-card-b" style="padding-bottom:4px"><div class="wb-note">${c.type === 'hw' ? 'Influence coefficients of the built engine: each row changes one condition, fault or installation input and re-solves the same hardware.' : 'Design exchange rates: each row changes one design input, re-sizes the engine at its design point and re-solves.'} Evaluated at ${esc(altTxt())} with <b>${esc(held)}</b>. Change the power setting to see the same table at constant thrust, speed or temperature.</div></div>
+      <div class="wb-scrollx" data-keep="sens">${body}</div></div></div>`;
+  }
+};
+function sensCsv() { const d = C.sens, c = sensCfg(); if (!d) return ''; return csv([['input', 'path', 'change', ...c.cols.map(k => `d_${k} [${dUnit(OBY[k].kind)}]`)]].concat(d.out.map(o => [o.rw.p.label, o.rw.p.id, o.rw.lab, ...c.cols.map(k => { const v = o.r.converged ? dMeasure(OBY[k].get(o.r), OBY[k].get(d.base), OBY[k].kind) : null; return v == null ? '' : +v.toPrecision(5); })]))); }
+
+/* ------------------------------------------------------------------ view 7: test cell (instrumented test article against the model) */
+function rng(seed) { let a = seed >>> 0; const u = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; return () => Math.sqrt(-2 * Math.log(u() + 1e-12)) * Math.cos(2 * Math.PI * u()); }
+function sensors(r) {
+  const A = [], st = r.stations || {}, s = (id, label, kind, get, acc, abs) => { let v = null; try { v = get(r); } catch (e) {} if (v != null && Number.isFinite(v)) A.push({ id, label, kind, get: x => { try { return get(x); } catch (e) { return null; } }, acc, abs: !!abs }); };
+  s('N1', 'N1 fan speed', 'pct', x => x.spools.LP.NRel, 0.0005); s('N2', 'N2 core speed', 'pct', x => x.spools.HP.NRel, 0.0005);
+  s('Wf', 'Fuel flow', 'kg/s', x => x.Wf_total_kgps ?? x.Wf_kgps, 0.003); if (r.arch !== 'turboshaft') s('Fn', 'Thrust (stand)', 'N', x => x.Fn_N, 0.0025);
+  s('PWSD', 'Shaft power (torque × speed)', 'W', x => x.shaftPower_W || null, 0.004); s('W2', 'Inlet airflow (bellmouth)', 'kg/s', x => x.W2_kgps, 0.004);
+  s('T2', 'T2 inlet', 'K', x => x.stations['2'].Tt, 0.5, 1); s('P2', 'P2 inlet', 'Pa', x => x.stations['2'].Pt, 0.001);
+  if (st['13']) s('P13', 'P13 fan exit', 'Pa', x => x.stations['13'].Pt, 0.0015);
+  if (st['21'] || st['24']) { s('T25', 'T25 HPC inlet', 'K', x => x.stations['25'].Tt, 1.5, 1); s('P25', 'P25 HPC inlet', 'Pa', x => x.stations['25'].Pt, 0.0015); }
+  if (r.arch !== 'ramjet') { s('T3', 'T3 HPC exit', 'K', x => x.stations['3'].Tt, 2, 1); s('P3', 'Ps3 / P3 HPC exit', 'Pa', x => x.stations['3'].Pt, 0.0015); s('T45', 'EGT (T45)', 'K', x => x.stations['45'].Tt, 3, 1); s('P5', 'P5 turbine exit', 'Pa', x => x.stations['5'].Pt, 0.0015); s('T5', 'T5 turbine exit', 'K', x => x.stations['5'].Tt, 3, 1); }
+  else s('P4', 'P4 burner exit', 'Pa', x => x.stations['4'].Pt, 0.002);
+  return A;
+}
+function measure(art, model, seedOff = 0) {
+  const t = ui('tc', { noise: true, seed: 1, bias: {}, tab: 'log' }), g = rng(t.seed * 7919 + seedOff * 104729 + 211), SS = sensors(model.stations && model.stations['2'] ? model : art);
+  return SS.map(s => { const tru = s.get(art), mod = s.get(model), sig = tru == null ? 0 : s.abs ? s.acc : Math.abs(tru) * s.acc, n = g(), meas = tru == null ? null : tru * (1 + (t.bias[s.id] || 0)) + (t.noise ? n * sig : 0); return { s, tru, mod, meas, sig }; });
+}
+const FAULTS = [
+  ['HPC fouling', { 'hpc.dEff': -0.01, 'hpc.dFlow': -0.02 }], ['HPT erosion', { 'hpt.dEff': -0.015, 'hpt.dFlow': 0.02 }], ['Fan damage (FOD)', { 'fan.dEff': -0.015, 'fan.dFlow': -0.02 }], ['LPT wear', { 'lpt.dEff': -0.01 }], ['PT wear', { 'pt.dEff': -0.01 }],
+  ['Seal leak 1.5%', { 'cooling.extra': 0.015 }], ['Nozzle +2% area', { 'nozzle.dArea': 0.02 }], ['Inlet damage', { 'inlet.dRec': -0.02 }],
+  ['Mid-life engine', { 'fan.dEff': -0.004, 'fan.dFlow': -0.006, 'lpc.dEff': -0.005, 'hpc.dEff': -0.012, 'hpc.dFlow': -0.02, 'hpt.dEff': -0.012, 'hpt.dFlow': 0.012, 'lpt.dEff': -0.006, 'pt.dEff': -0.006, 'cooling.extra': 0.005 }]
+];
+function gpa(reads) {
+  const unk = V.hv.filter(h => /\.(dEff|dFlow)$/.test(h.path)); if (!unk.length || !E.clean.converged) return null;
+  const key = JSON.stringify([S.spec, S.op]);
+  if (!C.gpa || C.gpa.key !== key) {
+    const eng = tryDesign(S.spec), base = safeRun(eng, buildOp(S.op, null)), SS = sensors(base);
+    const H = unk.map(u => { const h = {}; Sim.setPath(h, u.path, -0.01); const r = safeRun(eng, buildOp(S.op, h)); return SS.map(s => r.converged ? (s.get(r) - s.get(base)) / -0.01 : 0); });
+    C.gpa = { key, H, ids: SS.map(s => s.id) };
+  }
+  const { H, ids } = C.gpa, n = unk.length, z = [], rowsH = [];
+  reads.forEach(q => { const i = ids.indexOf(q.s.id); if (i < 0 || q.meas == null || !q.sig) return; z.push((q.meas - q.mod) / q.sig); rowsH.push(H.map(col => col[i] / q.sig)); });
+  const A = Array.from({ length: n }, () => new Array(n).fill(0)), b = new Array(n).fill(0);
+  for (let k = 0; k < z.length; k++) for (let i = 0; i < n; i++) { b[i] += rowsH[k][i] * z[k]; for (let j = 0; j < n; j++) A[i][j] += rowsH[k][i] * rowsH[k][j]; }
+  const tr = A.reduce((a, r, i) => a + r[i], 0) / n; for (let i = 0; i < n; i++) A[i][i] += 2e-4 * tr + 1e-9;
+  for (let i = 0; i < n; i++) { let p = i; for (let k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k; [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]]; const d = A[i][i] || 1e-12; for (let k = i + 1; k < n; k++) { const f = A[k][i] / d; b[k] -= f * b[i]; for (let j = i; j < n; j++) A[k][j] -= f * A[i][j]; } }
+  const x = new Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let j = i + 1; j < n; j++) s -= A[i][j] * x[j]; x[i] = s / (A[i][i] || 1e-12); }
+  return unk.map((u, i) => ({ u, est: x[i], act: hGet(S.health, u.path) })).concat([{ n: z.length }]);
+}
+function tcRight() {
+  const t = ui('tc', { noise: true, seed: 1, bias: {}, tab: 'log' }), art = E.r, mod = E.clean, okA = art.converged && art.stations['2'], reads = okA ? measure(art, mod) : [];
+  const big = (lab, id, sub) => { const d = OBY[id]; if (!d) return ''; const a = d.get(art), m = d.get(mod), dl = fd(a, m, d.kind); return `<div><div class="wb-h">${lab}</div><div class="wb-kv">${fv(a, d.kind, 4)}<small>${ul(d.kind)}</small></div><div class="wb-kd ${dcls(dl.d)}">${dl.txt ? dl.txt + ' vs new' : sub || 'as new'}</div></div>`; };
+  const lims = (art.limits || []).map(l => { const m = (mod.limits || []).find(x => x.id === l.id), K = l.unit === 'K' ? 'dK' : l.unit === 'Pa' ? 'Pa' : (l.min != null || l.id === 'N1' || l.id === 'N2') ? 'pct' : '', mg = limMargin, a = mg(l), b = mg(m), dd = a != null && b != null ? a - b : 0;
+    return `<tr><td class="wb-l">${LIMN[l.id] || l.id} margin</td><td class="wb-dim">${fv(b, K, 4)}</td><td class="${l.violated ? 'wb-badtxt' : ''}">${fv(a, K, 4)}</td><td class="${dd < -1e-9 ? 'wb-badtxt' : dd > 1e-9 ? 'wb-oktxt' : ''}">${Math.abs(dd) < 1e-9 ? '<small>0</small>' : (dd > 0 ? '+' : '−') + fv(Math.abs(dd), K, 3)}</td><td class="wb-l wb-dim">${K === 'pct' ? 'pt' : ul(K)}</td></tr>`; }).join('');
+  const rows = reads.map(q => { const d = q.meas != null && q.mod != null ? q.meas - q.mod : null, band = 3 * (q.s.abs ? q.s.acc : Math.abs(q.mod || 0) * q.s.acc), sh = d != null && Math.abs(d) > band; const K = q.s.kind, dK = K === 'K' ? 'dK' : K;
+    return `<tr><td class="wb-l">${esc(q.s.label)} <small class="wb-mono">${q.s.id}</small></td><td class="wb-dim">${fv(q.mod, K, 5)}</td><td>${fv(q.meas, K, 5)}</td><td class="${sh ? (d > 0 ? 'wb-up' : 'wb-dn') : 'wb-dim'}">${d == null ? '' : (d >= 0 ? '+' : '−') + fv(Math.abs(d), dK, 3)}</td><td class="${sh ? (d > 0 ? 'wb-up' : 'wb-dn') : 'wb-dim'}">${d == null || !q.mod ? '' : (d >= 0 ? '+' : '−') + nf(Math.abs(d / q.mod) * 100, 3)}</td><td class="wb-l wb-dim">${ul(K)}</td><td class="wb-dim">±${q.s.abs ? fv(q.s.acc, 'dK', 2) + ' ' + ul('K') : nf(q.s.acc * 100, 2) + '%'}</td><td class="wb-l">${sh ? '<span class="wb-warntxt">shift</span>' : '<span class="wb-dim">in band</span>'}</td><td><input class="wb-num" style="width:58px" data-bind="x:tcb:${q.s.id}" data-kind="pct" data-step="0.001" value="${fi(t.bias[q.s.id] || 0, 'pct')}" inputmode="decimal" aria-label="Sensor bias ${q.s.id}"></td></tr>`; }).join('');
+  let tab = '';
+  if (t.tab === 'gpa') {
+    const g = okA && mod.converged ? gpa(reads) : null;
+    if (!g) tab = '<div class="wb-empty">Diagnosis needs a converged test point on an engine with turbomachinery.</div>';
+    else { const n = g.pop().n, mx = Math.max(0.005, ...g.map(q => Math.max(Math.abs(q.est), Math.abs(q.act)))), bar = (v, col) => `<span class="wb-gbar" style="width:${(Math.abs(v) / mx * 70).toFixed(0)}px;background:${col}"></span>`;
+      tab = `<div class="wb-card-b" style="padding-bottom:0"><div class="wb-note">Linear gas-path analysis: a weighted least-squares fit of component efficiency and flow-capacity shifts to the ${n} measured deviations, using influence coefficients of the model at this test point. It is blind to leaks, nozzle area and sensor bias, which it smears onto the components.</div></div>
+      <div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Health parameter</th><th>Injected %</th><th>Estimated %</th><th class="wb-l">Injected / estimated</th></tr></thead><tbody>${g.map(q => `<tr><td class="wb-l">${esc(q.u.label)} <small class="wb-mono">${q.u.path}</small></td><td>${q.act ? nf(q.act * 100, 3) : '<small>0</small>'}</td><td class="${Math.abs(q.est) > 0.003 ? 'wb-warntxt' : 'wb-dim'}">${nf(q.est * 100, 3)}</td><td class="wb-l">${bar(q.act, 'var(--wb-ref)')}<br>${bar(q.est, 'var(--wb-s1)')}</td></tr>`).join('')}</tbody></table></div>`; }
+  } else {
+    const L = C.log || [], ids = L.length ? L[0].reads.map(q => q.id) : [];
+    tab = L.length ? `<div class="wb-scrollx" style="max-height:300px;overflow:auto" data-keep="log"><table class="wb-t"><thead><tr><th>#</th><th class="wb-l">Condition</th><th class="wb-l">Power</th><th>Faults</th>${L[0].reads.map(q => `<th>${q.id} <span style="text-transform:none;font-weight:500">${ul(q.kind)}</span></th>`).join('')}</tr></thead><tbody>${L.map((p, i) => `<tr><td>${i + 1}</td><td class="wb-l">${esc(p.cond)}</td><td class="wb-l">${esc(p.ctl)}</td><td>${p.nf}</td>${ids.map(id => { const q = p.reads.find(x => x.id === id); return `<td>${q ? fv(q.meas, q.kind, 5) : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="wb-empty">No test points recorded. Record the current point, or run a power calibration (eight points from 30% lever to max).</div>';
+  }
+  return `<div class="wb-card"><div class="wb-big">${S.spec.arch === 'ramjet' ? big('Net thrust', 'Fn') + big('TSFC', 'TSFC') + big('T4', 'T4') : big('EGT margin', 'mg.T45', 'limit minus T45') + big('EGT (T45)', 'T45') + (OBY.shaftPower ? big('Shaft power', 'shaftPower') + big('PSFC', 'PSFC') : big('Net thrust', 'Fn') + big('TSFC', 'TSFC')) + big('Fuel flow', 'Wf') + big('N2', 'N2') + big('HPC surge margin', 'hpc.SM')}</div>
+      ${!okA ? `<div class="wb-banner is-bad">The test article does not reach a steady state at this point with these faults. ${esc(art.error || '')}</div>` : ''}
+      ${lims ? `<div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Limit margin</th><th>New engine</th><th>Test article</th><th>Change</th><th class="wb-l">Unit</th></tr></thead><tbody>${lims}</tbody></table></div>` : ''}</div>
+    <div class="wb-card"><div class="wb-card-h"><h3>Instrumentation</h3><span class="wb-sub">measured on the test article against the model of a new engine, same control</span><span class="wb-grow"></span><label class="wb-chk"><input type="checkbox" data-bind="x:tcnoise" ${t.noise ? 'checked' : ''}> Sensor noise</label><button class="wb-btn is-sm" data-act="reseed" title="Take a new reading">New reading</button></div>
+      <div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Sensor</th><th>Model</th><th>Measured</th><th>Δ</th><th>Δ %</th><th class="wb-l">Unit</th><th>1σ</th><th class="wb-l">Check (3σ)</th><th title="Inject a sensor fault: bias as % of reading">Bias %</th></tr></thead><tbody>${rows || '<tr><td class="wb-l" colspan="9">No readings.</td></tr>'}</tbody></table></div></div>
+    <div class="wb-card"><div class="wb-card-h"><div class="wb-seg"><button data-act="uiset2" data-k="tc.tab" data-val="log" class="${t.tab !== 'gpa' ? 'is-on' : ''}">Test log</button><button data-act="uiset2" data-k="tc.tab" data-val="gpa" class="${t.tab === 'gpa' ? 'is-on' : ''}">Diagnosis</button></div><span class="wb-grow"></span>
+      <button class="wb-btn is-sm is-pri" data-act="record" title="Record the current point (R)">Record point</button><button class="wb-btn is-sm" data-act="calib">Run power calibration</button><button class="wb-btn is-sm" data-act="copylog">Copy CSV</button><button class="wb-btn is-sm is-ghost" data-act="clearlog">Clear</button></div>${tab}</div>`;
+}
+function recordPoint(art = E.r, mod = E.clean, op = S.op, k = 0) { if (!art.converged) return false; C.log = C.log || []; C.log.push({ cond: `${fv(op.alt_m, 'm', 5)} ${ul('m')} M${nf(op.mach, 3)} ISA${op.dT_K >= 0 ? '+' : '−'}${nf(Math.abs(op.dT_K) * uf('dK'), 3)}`, ctl: op.mode === 'rating' ? 'max rating' : `${op.mode} ${fv(op.value, MODES[op.mode].kind, 5)}`, nf: healthCount(), reads: measure(art, mod, (C.log.length + 1) * 3 + k).map(q => ({ id: q.s.id, kind: q.s.kind, meas: q.meas, mod: q.mod })) }); return true; }
+VIEWS.cell = {
+  render() {
+    const have = new Set(V.hv.map(h => h.path)), fl = FAULTS.filter(f => Object.keys(f[1]).some(k => have.has(k)));
+    const groups = []; for (const h of V.hv) { const n = (Sim.VAR_GROUPS.find(g => g[0] === h.group) || [0, h.group])[1]; if (!groups.includes(n)) groups.push(n); }
+    return `<div class="wb-tc">
+      <div class="wb-card"><div class="wb-card-h"><h3>Test article condition</h3><span class="wb-grow"></span><button class="wb-btn is-sm" data-act="clearfaults">Clear all</button></div>
+        <div class="wb-card-b"><div class="wb-note" style="margin-bottom:8px">Inject wear and faults into the built hardware. The model stays a new engine, so every shift you see is what a test cell would measure.</div>
+          <div class="wb-quick">${fl.map(f => `<button data-act="fault" data-f="${FAULTS.indexOf(f)}">${f[0]}</button>`).join('')}</div>
+          ${V.hv.map(h => { const cur = hGet(S.health, h.path); return `<div class="wb-hr ${cur ? 'is-mod' : ''}" title="${esc(h.help)}"><label>${esc(h.label)}</label><input class="wb-num" data-bind="hv:${h.path}" data-kind="pct" data-step="${h.step}" value="${fi(cur, 'pct')}" inputmode="decimal" aria-label="${esc(h.label)}"><input type="range" class="wb-rng" data-bind="hv:${h.path}" min="${h.min < 0 ? Math.max(h.min, -0.06) : 0}" max="${Math.min(h.max, 0.06)}" step="${h.step}" value="${cur}" aria-label="${esc(h.label)} slider"></div>`; }).join('')}
+          <div class="wb-note" style="margin-top:6px">Values in percent (efficiency in points). The same modifiers are in Model under each component.</div></div></div>
+      <div class="wb-stack" id="wbTcDyn">${tcRight()}</div></div>`;
+  },
+  update() {
+    const el = $('#wbTcDyn'); if (!el) return renderView(); el.innerHTML = tcRight();
+    for (const n of $$('#wbView .wb-hr')) { const i = n.querySelector('.wb-num'), cur = hGet(S.health, i.dataset.bind.slice(3)); n.classList.toggle('is-mod', !!cur); if (i !== document.activeElement) i.value = fi(cur, 'pct'); }
+  }
+};
+function logCsv() { const L = C.log || []; if (!L.length) return ''; const ids = L[0].reads; return csv([['point', 'condition', 'power', 'faults', ...ids.flatMap(q => [`${q.id}_meas [${ul(q.kind)}]`, `${q.id}_model [${ul(q.kind)}]`])]].concat(L.map((p, i) => [i + 1, p.cond, p.ctl, p.nf, ...ids.flatMap(q => { const x = p.reads.find(z => z.id === q.id) || {}; return [cnum(x.meas, q.kind), cnum(x.mod, q.kind)]; })]))); }
+
+/* ------------------------------------------------------------------ view 8: builds (presets, saved cases, compare, import / export) */
+const PGROUPS = [['Commercial', ['highBypassTurbofan', 'ultraHighBypassGeared', 'widebodyTurbofan']], ['Combat', ['lowBypassAB', 'turbojetAB', 'simpleTurbojet']], ['Shaft power', ['turboprop', 'turboshaft']], ['High speed', ['ramjet']], ['NASA pyCycle reference cycles', Object.keys(0 || {})]];
+function presetSum(k) {
+  C.ps = C.ps || {}; if (C.ps[k]) return C.ps[k];
+  const e = tryDesign(Sim.presets[k]); if (!e) return C.ps[k] = { a: '', b: 'does not design' };
+  const d = e.designPoint, s = e.spec, pw = d.shaftPower_W > 0;
+  return C.ps[k] = { d, a: `${pw ? fv(d.shaftPower_W, 'W', 4) + ' ' + ul('W') : fv(d.Fn_N, 'N', 4) + ' ' + ul('N')} · ${fv(d.W2_kgps, 'kg/s', 4)} ${ul('kg/s')}`, b: `${s.arch === 'ramjet' ? '' : 'OPR ' + nf(d.OPR, 3) + ' · '}${d.BPR > 0 ? 'BPR ' + nf(d.BPR, 3) + ' · ' : ''}T4 ${fv(s.burner.T4_K, 'K', 4)} ${ul('K')}`, c: `sized at ${fv(s.design.alt_m, 'm', 5)} ${ul('m')}, M ${nf(s.design.mach, 2)}` };
+}
+function diffSpec(a, b) { if (a && typeof a === 'object' && !Array.isArray(a) && b && typeof b === 'object' && !Array.isArray(b)) { const o = {}; for (const k of Object.keys(a)) { const d = diffSpec(a[k], b[k]); if (d !== undefined) o[k] = d; } return Object.keys(o).length ? o : undefined; } return JSON.stringify(a) === JSON.stringify(b) ? undefined : a; }
+function specJson(mode) { const s = clone(S.spec); delete s.cardNotes; if (mode === 'diff') { const d = diffSpec(s, Sim.defaults(s.arch)) || {}; return JSON.stringify(Object.assign({ name: s.name, arch: s.arch }, d), null, 2); } return JSON.stringify(s, null, 2); }
+function cmpCols() {
+  const cols = [{ name: 'Current', spec: S.spec, eng: E.eng, r: E.clean }];
+  if (E.base && isModified()) cols.push({ name: 'Reference', spec: S.base, eng: E.base, r: E.rb });
+  for (const id of ui('cmp', [])) { const c = S.cases.find(x => x.id === id); if (!c) continue; const eng = tryDesign(c.spec); let r = null; if (eng) { const o = Object.assign({}, S.op); if (!modesFor(eng.spec).includes(o.mode) || !['rating', 'PLA', 'T4'].includes(o.mode)) { o.mode = 'rating'; o.value = null; } r = safeRun(eng, buildOp(o, null)); } cols.push({ name: c.name, spec: c.spec, eng, r }); }
+  return cols;
+}
+VIEWS.builds = {
+  render() {
+    PGROUPS[4][1] = Object.keys(Sim.presets).filter(k => k.startsWith('pyc_'));
+    const cols = cmpCols(), ids = ['Fn', 'shaftPower', 'TSFC', 'PSFC', 'Wf', 'W2', 'OPR', 'BPR', 'T4', 'T45', 'N1', 'N2', 'hpc.SM', 'etaTh', 'geo.Dfan', 'geo.L'];
+    const defs = outDefs(dpt()); const dby = {}; defs.forEach(d => dby[d.id] = d); for (const c of cols) if (c.r && c.r.converged) outDefs(c.r).forEach(d => dby[d.id] = dby[d.id] || d);
+    const mods = V.list.filter(v => !same(getVal(S.spec, v), refVal(v)));
+    return `<div class="wb-stack">
+      <div class="wb-card"><div class="wb-card-h"><h3>Engine library</h3><span class="wb-sub">generic open-literature engines, from airliner to combat to ramjet</span><span class="wb-grow"></span>
+        <select class="wb-sel" id="wbNewArch" aria-label="Architecture">${Sim.ARCHES.map(a => `<option value="${a}">${esc(archLabel(a))}</option>`).join('')}</select><button class="wb-btn is-sm" data-act="newarch">New blank build</button></div>
+        <div class="wb-card-b">${PGROUPS.map(([g, ks]) => `<div class="wb-h" style="margin:2px 0 6px">${g}</div><div class="wb-cards" style="margin-bottom:12px">${ks.filter(k => Sim.presets[k]).map(k => { const p = Sim.presets[k], s = presetSum(k); return `<button class="wb-pc ${S.spec.presetId === k ? 'is-on' : ''}" data-act="loadpreset" data-k="${k}"><b>${esc(p.name)}</b><span>${esc(archLabel(p.arch))}</span><code>${esc(s.a)}</code><code>${esc(s.b)}</code><code>${esc(s.c || '')}</code></button>`; }).join('')}</div>`).join('')}</div></div>
+      <div class="wb-grid2">
+        <div class="wb-card"><div class="wb-card-h"><h3>Saved builds</h3><span class="wb-grow"></span><input class="wb-txt" id="wbCaseName" style="width:190px" value="${esc(S.spec.name)}" aria-label="Build name"><button class="wb-btn is-sm is-pri" data-act="savecase">Save current</button></div>
+          ${S.cases.length ? `<div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Build</th><th class="wb-l">Type</th><th class="wb-l">Compare</th><th></th></tr></thead><tbody>${S.cases.map(c => `<tr><td class="wb-l">${esc(c.name)}</td><td class="wb-l wb-dim">${esc(archLabel(c.spec.arch))}</td><td class="wb-l"><label class="wb-chk"><input type="checkbox" data-bind="x:cmp:${c.id}" ${S.ui.cmp.includes(c.id) ? 'checked' : ''}> in table</label></td><td><button class="wb-btn is-sm" data-act="loadcase" data-id="${c.id}">Load</button> <button class="wb-btn is-sm" data-act="refcase" data-id="${c.id}" title="Use as the reference for every delta">As reference</button> <button class="wb-btn is-sm is-ghost" data-act="delcase" data-id="${c.id}" aria-label="Delete">×</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="wb-empty">No saved builds yet. Edit the model, name it and save: builds stay in this browser.</div>'}
+          <div class="wb-card-h" style="border-top:1px solid var(--wb-line)"><h3>Edits against the reference</h3><span class="wb-sub">${mods.length || 'none'}</span><span class="wb-grow"></span><button class="wb-btn is-sm" data-act="setref" title="B">Set reference = current</button></div>
+          ${mods.length ? `<div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Variable</th><th>Reference</th><th>Current</th><th class="wb-l">Unit</th></tr></thead><tbody>${mods.map(v => `<tr><td class="wb-l">${esc(v.label)} <small class="wb-mono">${v.path}</small></td><td class="wb-dim">${typeof refVal(v) === 'number' ? fv(refVal(v), v.unit, 5) : esc(refVal(v) ?? 'auto')}</td><td>${typeof getVal(S.spec, v) === 'number' ? fv(getVal(S.spec, v), v.unit, 5) : esc(getVal(S.spec, v) ?? 'auto')}</td><td class="wb-l wb-dim">${ul(v.unit)}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>
+        <div class="wb-card"><div class="wb-card-h"><h3>Compare</h3><span class="wb-sub">all at ${esc(altTxt())}, as new · small figures: difference from Current</span></div>
+          <div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Output</th>${cols.map(c => `<th title="${esc(c.name)}">${esc(c.name.length > 22 ? c.name.slice(0, 21) + '…' : c.name)}</th>`).join('')}<th class="wb-l">Unit</th></tr></thead><tbody>
+          ${ids.filter(k => dby[k]).map(k => { const d = dby[k], b = cols[0].r; return `<tr><td class="wb-l">${esc(KSHORT[k] || d.label)}</td>${cols.map((c, i) => { const v = c.r && c.r.converged ? d.get(c.r) : null, dl = i && v != null ? fd(v, d.get(b), d.kind) : { txt: '' }; return `<td>${v == null ? '<small>–</small>' : fv(v, d.kind, 5)}${dl.txt ? `<br><small class="${dcls(dl.d)}">${dl.txt}</small>` : ''}</td>`; }).join('')}<td class="wb-l wb-dim">${ul(d.kind)}</td></tr>`; }).join('')}
+          <tr><td class="wb-l">Power setting</td>${cols.map(c => `<td class="wb-dim" style="font-family:var(--wb-ui)">${c.r && c.r.converged ? (c.r.rating ? 'rating, ' + (c.r.rating.binding === 'T45' ? 'EGT' : c.r.rating.binding) : esc(c.r.op.control.mode)) : 'no solution'}</td>`).join('')}<td></td></tr></tbody></table></div></div>
+      </div>
+      <div class="wb-card"><div class="wb-card-h"><h3>Import and export</h3><span class="wb-sub">JSON build definition for the simulator core (<code class="wb-mono">EngineSim.design(spec)</code>)</span><span class="wb-grow"></span>
+        <button class="wb-btn is-sm" data-act="jsonfull">Show full build</button><button class="wb-btn is-sm" data-act="jsondiff">Show changes from defaults</button><button class="wb-btn is-sm" data-act="jsoncopy">Copy</button><button class="wb-btn is-sm is-pri" data-act="jsonapply">Load this JSON</button></div>
+        <div class="wb-card-b"><textarea class="wb-ta" id="wbJson" spellcheck="false" aria-label="Build JSON">${esc(specJson('diff'))}</textarea><div class="wb-note" id="wbJsonMsg" style="margin-top:6px">Paste a build here and load it, or copy this one. Results export as CSV from Stations, Studies, Sensitivity and the Test cell.</div></div></div>
+    </div>`;
+  }
+};
+
+/* ------------------------------------------------------------------ command palette and help */
+let PAL = { items: [], shown: [], i: 0 };
+function paletteItems() {
+  const A = [], add = (t, s, run, code) => A.push({ t, s, run, code });
+  VIEWLIST.forEach(([k, l], i) => add('Go to ' + l, 'view · ' + (i + 1), () => setView(k)));
+  add('Set reference = current build', 'action · B', () => ACT.setref()); add('Reset all inputs to reference', 'action', () => ACT.resetall());
+  add('Switch units (SI / Imperial)', 'action · U', () => ACT.units({ dataset: { u: S.units === 'si' ? 'imp' : 'si' } })); add('Undo last edit', 'action · Ctrl Z', () => ACT.undo());
+  add('Copy all results as CSV', 'export', () => copyText(resultsCsv(), 'results CSV')); add('Copy build JSON', 'export', () => copyText(specJson('full'), 'build JSON'));
+  add('Clear all injected faults', 'test cell', () => ACT.clearfaults()); add('Record test point', 'test cell · R', () => { setView('cell'); ACT.record(); });
+  const Q = quickOps(); Object.keys(Q).forEach(k => add('Fly: ' + Q[k][0], 'operating point', () => ACT.opq({ dataset: { q: k } })));
+  modesFor().forEach(m => add('Control by ' + MODES[m].label, 'power setting', () => applyBind('op:mode', m)));
+  Object.keys(Sim.presets).forEach(k => add('Load ' + Sim.presets[k].name, 'engine', () => loadBuild(Sim.presets[k])));
+  const gn = g => (Sim.VAR_GROUPS.find(x => x[0] === g) || [0, g])[1];
+  V.list.forEach(v => add(v.label, gn(v.group) + ' · input', () => jumpVar(v), v.path));
+  V.hv.forEach(h => add(h.label, 'fault / wear', () => { setView('cell'); const n = $(`#wbView [data-bind="hv:${h.path}"]`); if (n) { n.focus(); n.select(); } }, 'health.' + h.path));
+  ODEF.forEach(d => add(d.label, 'output', () => { S.q = d.label; S.modOnly = false; setView('model'); }, d.id));
+  return A;
+}
+function jumpVar(v) { S.sel = v.group; S.q = ''; S.modOnly = false; setView('model'); const n = $(`#wbView [data-bind="var:${v.path}"]`); if (n) { n.scrollIntoView({ block: 'center' }); n.focus(); if (n.select) n.select(); } }
+function openPalette() { PAL.items = paletteItems(); const o = $('#wbOv'); o.innerHTML = `<div class="wb-pal" role="dialog" aria-label="Find"><input id="wbPalQ" placeholder="Find a variable, output, engine, view or command" autocomplete="off" spellcheck="false"><div class="wb-pal-list" id="wbPalL"></div></div>`; o.classList.add('is-open'); palFilter(''); $('#wbPalQ').focus(); }
+function palFilter(q) { const w = q.toLowerCase().split(/\s+/).filter(Boolean); PAL.shown = PAL.items.filter(it => { const t = (it.t + ' ' + it.s + ' ' + (it.code || '')).toLowerCase(); return w.every(x => t.includes(x)); }).slice(0, 80); PAL.i = 0; palDraw(); }
+function palDraw() { const L = $('#wbPalL'); if (!L) return; L.innerHTML = PAL.shown.length ? PAL.shown.map((it, i) => `<div class="wb-pal-i ${i === PAL.i ? 'is-on' : ''}" data-act="palgo" data-i="${i}"><div>${esc(it.t)}${it.code ? `<code>${esc(it.code)}</code>` : ''}</div><span>${esc(it.s)}</span></div>`).join('') : '<div class="wb-empty">Nothing matches.</div>'; const on = L.querySelector('.is-on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+function palGo(i) { const it = PAL.shown[i]; closeOv(); if (it) it.run(); }
+function openHelp() {
+  const k = (a, b) => `<span>${a.split(' ').map(x => `<kbd class="wb-kbd">${x}</kbd>`).join(' ')}</span><span>${b}</span>`;
+  openDialog(`<h3>Engine Workbench</h3><p class="wb-note" style="margin:0 0 10px">A performance and test workstation on the Jet Engine Academy simulator core (v${esc(Sim.version)}). Build an engine from its components, run it anywhere in the envelope under any control law, and test it the way a performance engineer would: sweeps, maps, exchange rates, and an instrumented test cell with fault injection. Every number is SI inside; the Imperial switch only changes the display.</p>
+  <div class="wb-keys">${k('1 … 8', 'Switch view: Model, Stations, Maps, Studies, Envelope, Sensitivity, Test cell, Builds')}${k('Ctrl K', 'Find any variable, output, engine, view or command')}${k('/', 'Filter inputs and outputs in the Model view')}${k('[ ]', 'Previous / next component group')}${k('↑ ↓', 'Step the focused number. Shift = ×10, Alt = ÷10')}${k('Enter', 'Apply the focused number. Esc reverts it')}${k('Ctrl Z', 'Undo the last build edit. Ctrl Shift Z redoes')}${k('B', 'Make the current build the reference for every delta')}${k('U', 'Switch SI / Imperial')}${k('R', 'Record a test point (Test cell)')}${k('?', 'This help')}</div>
+  <p class="wb-note" style="margin:12px 0 0"><b>Accuracy.</b> ${esc(Sim.ACCURACY.models[1])} Validated against NASA pyCycle reference cycles: see the core's VALIDATION.md.</p>
+  <div class="wb-row" style="justify-content:flex-end;margin-top:10px"><button class="wb-btn is-pri" data-act="closeov">Close</button></div>`);
+}
+
+/* ------------------------------------------------------------------ actions */
+function setView(v) { if (!VIEWS[v]) return; jobTok++; C.stBusy = C.envBusy = C.sensBusy = null; $('#wbProg').style.width = '0'; S.view = v; renderNav(); renderView(); $('#wbOp').classList.remove('is-open'); persist(); }
+function applyHealthAll(h) { S.health = cleanHealth(h); solve(); refresh(); }
+const ACT = {
+  view: el => setView(el.dataset.v),
+  sel: el => { S.sel = el.dataset.g; S.q = ''; if (S.view !== 'model') setView('model'); else renderView(); },
+  modonly: () => { S.modOnly = true; S.sel = 'all'; S.q = ''; setView('model'); },
+  opdrawer: () => $('#wbOp').classList.toggle('is-open'),
+  setref: () => { S.base = clone(S.spec); rebase(); solve(); refresh({ structure: true }); toast('Reference set to the current build'); },
+  units: el => { S.units = el.dataset.u; refresh({ structure: true }); },
+  palette: openPalette, help: openHelp, closeov: closeOv, palgo: el => palGo(+el.dataset.i),
+  opq: el => { const q = quickOps()[el.dataset.q][1]; Object.assign(S.op, { alt_m: q.alt_m, mach: q.mach, dT_K: q.dT_K }); if (q.design) { S.op.mode = 'T4'; S.op.value = S.spec.burner.T4_K; S.op.ab = false; } solve(); renderOp(); refresh(); },
+  resetvar: el => { const v = V.by[el.dataset.p]; setVar(v.path, clone(refVal(v) ?? null)); },
+  resethv: el => { setHealth(el.dataset.p, 0); refresh(); },
+  undo: () => { if (!hist.length) return toast('Nothing to undo'); redo.push(JSON.stringify(S.spec)); S.spec = JSON.parse(hist.pop()); redesign(); solve(); refresh({ structure: true }); },
+  redo: () => { if (!redo.length) return; hist.push(JSON.stringify(S.spec)); S.spec = JSON.parse(redo.pop()); redesign(); solve(); refresh({ structure: true }); },
+  resetall: () => { if (!isModified()) return toast('The build already equals its reference'); pushHist(); S.spec = clone(S.base); redesign(); solve(); refresh({ structure: true }); toast('Inputs reset to the reference build'); },
+  secon: () => { pushHist(); const s = S.spec, c = s.cooling, L = []; if (c.ngv > 0) L.push({ name: 'ngv', from: 'hpcExit', fracW: c.ngv, to: 'hpt', toFracP: 1 }); if (c.rotor > 0) L.push({ name: 'hptRotor', from: 'hpcExit', fracW: c.rotor, to: 'hpt', toFracP: 0 }); if (c.lpt > 0) L.push({ name: 'lptCool', from: 'hpc', fracW: c.lpt, fracWork: 0.5, fracP: 0.5, to: E.eng.F.hasLP ? 'lpt' : E.eng.F.hasPT ? 'pt' : 'hpt', toFracP: 1 }); if (s.bleed.customer > 0) L.push({ name: 'customer', from: 'hpcExit', fracW: s.bleed.customer, to: 'overboard' }); s.secondary = L; redesign(); solve(); refresh({ structure: true }); },
+  secadd: () => { pushHist(); S.spec.secondary.push({ name: 'flow' + (S.spec.secondary.length + 1), from: 'hpcExit', fracW: 0.01, to: 'hpt', toFracP: 0 }); redesign(); solve(); refresh({ structure: true }); },
+  secdel: el => { pushHist(); S.spec.secondary.splice(+el.dataset.i, 1); redesign(); solve(); refresh({ structure: true }); },
+  secoff: () => { pushHist(); S.spec.secondary = null; redesign(); solve(); refresh({ structure: true }); },
+  uiset: el => { const v = el.dataset.val; S.ui[el.dataset.k] = v === '0' ? false : v === '1' ? true : v; renderView(); persist(); },
+  uiset2: el => { Sim.setPath(S.ui, el.dataset.k, el.dataset.val); renderView(); persist(); },
+  gomap: el => { S.ui.map = el.dataset.k; setView('maps'); },
+  copyst: () => { const r = E.r, ids = STN_ORDER.filter(id => r.stations[id]); copyText(csv([['station', 'name', ...STCOLS.map(([f, k]) => `${f} [${ul(k)}]`)]].concat(ids.map(id => [id, STN[id], ...STCOLS.map(([f, k]) => cnum(stVal(r.stations[id], f), k))]))), 'station table'); },
+  copyres: () => copyText(resultsCsv(), 'results CSV'),
+  recipe: el => { const R = recipes()[el.dataset.r]; S.ui.st = Object.assign({ ref: true, id: el.dataset.r }, R[1]()); if (S.ui.st.rating && S.op.mode !== 'rating') { S.op.mode = 'rating'; S.op.value = null; solve(); renderOp(); refresh(); toast('Power setting changed to max rating for this study'); } else { renderView(); persist(); } },
+  copystudy: () => copyText(studyCsv(), 'study CSV'),
+  envres: el => { envCfg().res = +el.dataset.i; renderView(); persist(); },
+  envgo: el => { S.op.alt_m = +el.dataset.a; S.op.mach = +el.dataset.m; if (envCfg().pwr === 'rating') { S.op.mode = 'rating'; S.op.value = null; } solve(); renderOp(); refresh(); },
+  senssort: (el, e) => { const c = sensCfg(), j = +el.dataset.j; if (e && e.shiftKey) { c.cols.splice(j, 1); c.sort = null; } else c.sort = c.sort === j ? null : j; renderView(); persist(); },
+  copysens: () => copyText(sensCsv(), 'sensitivity CSV'),
+  fault: el => { const h = clone(S.health); for (const [p, v] of Object.entries(FAULTS[+el.dataset.f][1])) if (V.hv.find(x => x.path === p)) Sim.setPath(h, p, v); applyHealthAll(h); },
+  clearfaults: () => applyHealthAll({}),
+  reseed: () => { ui('tc', {}).seed = (S.ui.tc.seed || 1) + 1; renderView(true); },
+  record: () => { if (recordPoint()) { S.ui.tc.tab = 'log'; renderView(S.view === 'cell'); toast(`Test point ${C.log.length} recorded`); } else toast('Not recorded: this point has no steady solution'); },
+  calib: () => { const eng = tryDesign(S.spec); if (!eng) return; let n = 0; lin(0.3, 1, 8).forEach((p, i) => { const o = Object.assign({}, S.op, { mode: 'PLA', value: p }), art = safeRun(eng, buildOp(o)), mod = healthCount() ? safeRun(eng, buildOp(o, null)) : art; if (art.converged && mod.converged && recordPoint(art, mod, o, i)) n++; }); S.ui.tc.tab = 'log'; renderView(true); toast(`${n} calibration points recorded`); },
+  clearlog: () => { C.log = []; renderView(true); },
+  copylog: () => { const t = logCsv(); if (t) copyText(t, 'test log CSV'); else toast('The test log is empty'); },
+  loadpreset: el => { loadBuild(Sim.presets[el.dataset.k]); toast('Loaded ' + Sim.presets[el.dataset.k].name); },
+  newarch: () => { const a = $('#wbNewArch').value, s = Sim.defaults(a); s.name = 'New ' + archLabel(a).toLowerCase(); loadBuild(s); setView('model'); },
+  savecase: () => { const name = ($('#wbCaseName').value || '').trim() || S.spec.name; S.spec.name = name; const c = { id: 'c' + Date.now().toString(36), name, spec: clone(S.spec) }; S.cases.unshift(c); store.set('cases', S.cases); refresh({ structure: true }); toast('Saved "' + name + '"'); },
+  loadcase: el => { const c = S.cases.find(x => x.id === el.dataset.id); if (c) loadBuild(c.spec); },
+  refcase: el => { const c = S.cases.find(x => x.id === el.dataset.id); if (!c) return; S.base = full(c.spec); rebase(); solve(); refresh({ structure: true }); toast('Reference is now "' + c.name + '"'); },
+  delcase: el => { S.cases = S.cases.filter(x => x.id !== el.dataset.id); S.ui.cmp = (S.ui.cmp || []).filter(x => x !== el.dataset.id); store.set('cases', S.cases); renderView(); },
+  jsonfull: () => { $('#wbJson').value = specJson('full'); }, jsondiff: () => { $('#wbJson').value = specJson('diff'); },
+  jsoncopy: () => copyText($('#wbJson').value, 'build JSON'),
+  jsonapply: () => {
+    const msg = $('#wbJsonMsg'), fail = t => { msg.innerHTML = `<span class="wb-badtxt">${esc(t)}</span>`; };
+    let o; try { o = JSON.parse($('#wbJson').value); } catch (e) { return fail('Not valid JSON: ' + e.message); }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return fail('Expected a JSON object with at least an "arch" field.');
+    if (!Sim.ARCHES.includes(o.arch || 'turbofan')) return fail(`Unknown architecture "${o.arch}". Use one of: ${Sim.ARCHES.join(', ')}.`);
+    let s; try { s = full(o); Sim.design(s); } catch (e) { return fail('This build does not design: ' + (e.path ? e.path + ': ' : '') + e.message); }
+    if (!s.name) s.name = 'Imported build'; const w = Sim.checkSpec(s).length; loadBuild(s); toast(w ? `Build loaded. ${w} value${w > 1 ? 's are' : ' is'} outside the supported range: see Messages` : 'Build loaded');
+  }
+};
+const LIVE = { q: el => { S.q = el.value; renderView(); } };
+const XB = {
+  modonly: v => { S.modOnly = v; renderView(); },
+  stx: v => { const { c, PS } = studyCfg(), p = PS.find(x => x.id === v); c.x = v; c.id = ''; c.x0 = p.rev ? p.max : (p.lo ?? p.min); c.x1 = p.rev ? p.min : p.max; if (c.fam === v) { c.fam = ''; c.fvs = []; } renderView(); },
+  stfam: v => { const { c, PS } = studyCfg(), p = PS.find(x => x.id === v); c.fam = v; c.id = ''; c.fvs = p ? lin(p.rev ? p.max : (p.lo ?? p.min), p.rev ? p.min : p.max, 3).map(x => +x.toPrecision(4)) : []; renderView(); },
+  stfv: v => { const { c, pf } = studyCfg(); if (!pf) return; c.fvs = String(v).split(/[,;]+/).map(parseNum).filter(x => typeof x === 'number').slice(0, 8).map(x => x / uf(pf.kind)); c.id = ''; renderView(); },
+  senscol: v => { if (!v) return; const c = sensCfg(); if (!c.cols.includes(v)) c.cols.push(v); renderView(); },
+  tcnoise: v => { ui('tc', {}).noise = v; renderView(true); }
+};
+function applyBind(bind, v, live, el) {
+  const i = bind.indexOf(':'), ns = bind.slice(0, i), key = bind.slice(i + 1);
+  if (ns === 'op') {
+    if (key === 'mode') { setMode(v); solve(); renderOp(); refresh(); return; }
+    S.op[key] = v; solve(); if (key === 'ab') renderOp();
+    if (live && el) { const p = el.parentNode.querySelector('.wb-num'); if (p) p.value = fi(v, p.dataset.kind); }
+    refresh({ live });
+  } else if (ns === 'var') { const d = V.by[key]; if (d && same(getVal(S.spec, d), v)) return; setVar(key, v); }
+  else if (ns === 'sec') { setVar('sec:' + key, v); }
+  else if (ns === 'hv') { setHealth(key, v); if (live && el) { const p = el.parentNode.querySelector('.wb-num'); if (p) p.value = fi(v, 'pct'); } refresh({ live }); }
+  else if (ns === 'ui') { if (key === 'st.n') v = clamp(Math.round(v) || 2, 2, 80); if (/^st\./.test(key) && key !== 'st.ref' && S.ui.st) S.ui.st.id = key === 'st.y' || key === 'st.px' ? S.ui.st.id : ''; Sim.setPath(S.ui, key, v); renderView(); persist(); }
+  else if (ns === 'x') { if (key.startsWith('cmp:')) { const id = key.slice(4), a = ui('cmp', []); S.ui.cmp = v ? a.concat(a.includes(id) ? [] : [id]).slice(-4) : a.filter(x => x !== id); renderView(); } else if (key.startsWith('tcb:')) { ui('tc', {}).bias[key.slice(4)] = v || 0; renderView(true); } else if (XB[key]) XB[key](v, el); persist(); }
+}
+function commit(el, live) {
+  const bind = el.dataset.bind; let v;
+  if (el.type === 'checkbox') v = el.checked;
+  else if (el.type === 'range') v = +el.value;
+  else if (el.tagName === 'SELECT' || !el.classList.contains('wb-num')) v = el.value;
+  else {
+    const raw = el.value.trim();
+    if (el.dataset.special && raw.toLowerCase() === el.dataset.special) v = el.dataset.special;
+    else { const x = parseNum(raw); if (x === undefined || (x === null && !el.dataset.null)) { el.classList.add('is-bad'); return; } v = x === null ? null : x / uf(el.dataset.kind || ''); }
+    el.classList.remove('is-bad');
+  }
+  el.dataset.done = el.value;
+  applyBind(bind, v, live, el);
+}
+
+/* ------------------------------------------------------------------ events */
+document.addEventListener('change', e => { const el = e.target.closest ? e.target.closest('[data-bind]') : null; if (!el) return; if (el.classList.contains('wb-num') && el.dataset.done === el.value) return; commit(el); });
+document.addEventListener('input', e => { const el = e.target; if (el.type === 'range' && el.dataset.bind) commit(el, true); else if (el.dataset && el.dataset.live) LIVE[el.dataset.live](el); else if (el.id === 'wbPalQ') palFilter(el.value); });
+document.addEventListener('click', e => { const el = e.target.closest ? e.target.closest('[data-act]') : null; if (el) { if (el.disabled) return; const f = ACT[el.dataset.act]; if (f) f(el, e); return; } if (e.target.id === 'wbOv') closeOv(); });
+document.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') S.ui.instOpen = e.target.open; }, true);
+document.addEventListener('pointermove', hoverChart); document.addEventListener('pointerdown', hoverChart);
+document.addEventListener('keydown', e => {
+  const el = e.target, tag = el.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
+  if ($('#wbOv').classList.contains('is-open')) {
+    if (e.key === 'Escape') { closeOv(); return; }
+    if (el.id === 'wbPalQ') { if (e.key === 'ArrowDown') { e.preventDefault(); PAL.i = Math.min(PAL.shown.length - 1, PAL.i + 1); palDraw(); } else if (e.key === 'ArrowUp') { e.preventDefault(); PAL.i = Math.max(0, PAL.i - 1); palDraw(); } else if (e.key === 'Enter') { e.preventDefault(); palGo(PAL.i); } }
+    return;
+  }
+  if (el.classList && el.classList.contains('wb-num')) {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault(); const k = el.dataset.kind || ''; let cur = parseNum(el.value); if (cur == null) cur = parseNum(el.placeholder); if (typeof cur !== 'number') cur = 0;
+      let st = (+el.dataset.step || 0) * uf(k); if (!st) st = Math.pow(10, Math.floor(Math.log10(Math.abs(cur) || 1)) - 2); st *= e.shiftKey ? 10 : e.altKey ? 0.1 : 1;
+      el.value = String(+(cur + (e.key === 'ArrowUp' ? st : -st)).toPrecision(10)); commit(el); return;
+    }
+    if (e.key === 'Enter') { e.preventDefault(); commit(el); const n = document.activeElement; if (n && n.select) n.select(); return; }
+    if (e.key === 'Escape') { el.value = el.defaultValue; el.classList.remove('is-bad'); el.blur(); return; }
+  }
+  if (e.key === 'Enter' && el.dataset && el.dataset.act && tag !== 'BUTTON') { ACT[el.dataset.act](el, e); return; }
+  if (e.key === 'Escape') { if (typing) el.blur(); $('#wbOp').classList.remove('is-open'); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !(typing && tag !== 'SELECT' && el.type !== 'checkbox' && el.type !== 'range')) { e.preventDefault(); e.shiftKey ? ACT.redo() : ACT.undo(); return; }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key >= '1' && e.key <= '8') { setView(VIEWLIST[+e.key - 1][0]); return; }
+  if (e.key === '/') { e.preventDefault(); if (S.view !== 'model') setView('model'); const q = $('#wbQ'); if (q) { q.focus(); q.select(); } return; }
+  if (e.key === '?') return openHelp();
+  if (e.key === 'b' || e.key === 'B') return ACT.setref();
+  if (e.key === 'u' || e.key === 'U') return ACT.units({ dataset: { u: S.units === 'si' ? 'imp' : 'si' } });
+  if (e.key === 'r' || e.key === 'R') { if (S.view === 'cell') ACT.record(); return; }
+  if (e.key === '[' || e.key === ']') { const gs = ['all'].concat(V.groups.map(g => g[0])), i = gs.indexOf(S.sel); S.sel = gs[(i + (e.key === ']' ? 1 : gs.length - 1)) % gs.length]; S.q = ''; if (S.view !== 'model') setView('model'); else renderView(); const b = $('#wbView .wb-groups .is-on'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+});
+let rsT = 0, lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rsT); rsT = setTimeout(() => renderView(), 140); });
+new MutationObserver(() => renderView()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderView()); } catch (e) {}
+
+/* ------------------------------------------------------------------ boot */
+window.__coreLoad.then(() => {
+  Sim = window.EngineSim;
+  if (!Sim || !Sim.variables) throw new Error('this page needs simulator core 0.1 with variables()');
+  const saved = store.get('state', null), hash = new URLSearchParams(location.hash.slice(1));
+  S.cases = store.get('cases', []); if (!Array.isArray(S.cases)) S.cases = [];
+  let ok = false;
+  if (saved && saved.spec && !hash.get('preset')) {
+    try { S.spec = full(saved.spec); S.base = saved.base ? full(saved.base) : clone(S.spec); S.op = Object.assign(defaultOp(S.spec), saved.op || {}); S.health = cleanHealth(saved.health || {}); S.units = saved.units === 'imp' ? 'imp' : 'si'; S.view = VIEWS[saved.view] ? saved.view : 'model'; S.ui = saved.ui && typeof saved.ui === 'object' ? saved.ui : {}; redesign(); ok = !!E.eng; } catch (e) { ok = false; }
+  }
+  if (!ok) { const p = Sim.presets[hash.get('preset')] || Sim.presets.highBypassTurbofan; S.spec = full(p); S.base = clone(S.spec); S.op = defaultOp(S.spec); S.health = {}; S.ui = {}; redesign(); }
+  if (hash.get('view') && VIEWS[hash.get('view')]) S.view = hash.get('view');
+  if (hash.get('units') === 'imp') S.units = 'imp';
+  rebase(); solve(); refresh({ structure: true });
+  window.__wb = { S, E, C, Sim: () => Sim, setView, loadBuild, refresh, applyBind, ACT, busy: () => !!(C.stBusy || C.envBusy || C.sensBusy) };
+}).catch(e => { document.getElementById('wbView').innerHTML = `<div class="wb-banner is-bad">The simulator core could not load (${esc(e.message)}). Open this page from the repository's simulator/workbench folder, with simulator/core next to it.</div>`; console.error(e); });
+})();
+</script>
+</body>
+</html>

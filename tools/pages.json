@@ -6,6 +6,13 @@
       "out": "knowledge-tree/index.html"
     },
     {
+      "bundle": [
+        "kit/physics/gas.js",
+        "simulator/core/src/engine-sim.js"
+      ],
+      "out": "simulator/core/engine-sim.js"
+    },
+    {
       "src": "simulator/sandbox/src/index.html",
       "out": "simulator/sandbox/index.html"
     }

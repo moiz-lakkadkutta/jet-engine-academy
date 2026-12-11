@@ -46,6 +46,16 @@ See `physics/MODELS.md` for every equation, assumption, validity range and sourc
 
 The source page also works directly when served from the repository root, which helps while editing.
 
+### JS bundles (a library other pages load as one file)
+
+The engine simulator core is authored at `simulator/core/src/engine-sim.js` and built from the kit, so the file pages load (`simulator/core/engine-sim.js`) still needs nothing beside it. A bundle entry in `tools/pages.json` lists the parts in order:
+
+```json
+{ "bundle": ["kit/physics/gas.js", "simulator/core/src/engine-sim.js"], "out": "simulator/core/engine-sim.js" }
+```
+
+`node tools/build.mjs` concatenates them. Every part but the last runs in a function scope where `module`, `exports`, `define` and `require` are undefined, so a UMD part takes its browser branch and sets its global (`globalThis.JetGas`) in Node and in the browser alike. The last part is left as written, so the bundle still exports through `module.exports` and runs its own self-test. `--check` covers bundles too, and `tools/test.mjs` runs the bundle from an empty temporary folder (`tools/run-standalone.mjs`) to prove it is self-contained.
+
 ## Rules
 
 - **Don't copy kit code into a page.** If a page needs something the kit lacks, add it to the kit with a test, or ask the layer's owner.
