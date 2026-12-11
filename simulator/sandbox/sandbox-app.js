@@ -99,7 +99,8 @@
     else items.push(['Battery draw', fx(r.elec.battery_W / 1e3, 0), 'kW', same ? delta(r.elec.battery_W, p.elec.battery_W, true) : '']);
     items.push(['Hottest gas', r.T4 ? fx(r.T4, 0) : fx(maxT(r), 0), 'K', '']);
     items.push(['Thrust / weight', shaft ? fx(r.shaftPower_W / 1e3 / r.mass_kg, 1) : fx(r.TW, 1), shaft ? 'kW/kg' : '', '<div class="d" style="color:var(--ink-3)">' + fx(r.mass_kg, 0) + ' kg</div>']);
-    el.innerHTML = items.map((i) => '<div class="ro"><small>' + i[0] + '</small><b>' + i[1] + '<em>' + i[2] + '</em></b>' + (i[3] || '<div class="d"></div>') + '</div>').join('');
+    const SHORT = { 'Net thrust': 'Thrust', 'Shaft power': 'Power', 'Fuel per thrust': 'Fuel use', 'Fuel per power': 'Fuel use', 'Battery draw': 'Battery', 'Hottest gas': 'Hottest', 'Thrust / weight': 'T/W' };
+    el.innerHTML = items.map((i) => '<div class="ro"><small><span class="lf">' + i[0] + '</span><span class="ls">' + (SHORT[i[0]] || i[0]) + '</span></small><b>' + i[1] + '<em>' + i[2] + '</em></b>' + (i[3] || '<div class="d"></div>') + '</div>').join('');
     renderLimitsChip();
   }
   function maxT(r) { let m = 0; Object.keys(r.links || {}).forEach((k) => { m = Math.max(m, r.links[k].Tt); }); return m; }
@@ -828,7 +829,7 @@
     anchors.sort((a, b) => a.x - b.x).forEach((a) => {
       const n = nodeById(a.id); if (!n) return; seen[a.id] = 1;
       let el = labelEls[a.id];
-      if (!el) { el = document.createElement('div'); el.className = 'lbl'; el.addEventListener('click', () => select(a.id)); host.appendChild(el); labelEls[a.id] = el; }
+      if (!el) { el = document.createElement('div'); el.className = 'ws-lbl'; el.addEventListener('click', () => select(a.id)); host.appendChild(el); labelEls[a.id] = el; }
       const rn = r && r.nodes[a.id], o = rn && rn.outs && (rn.outs.out || rn.outs.core);
       const html = '<b>' + esc(abbr(n)) + '</b>' + (o ? ' <span class="t">' + fx(o.Tt, 0) + ' K</span>' : rn && rn.thrust_N ? ' <span class="t">' + fx(rn.thrust_N / 1e3, 0) + ' kN</span>' : rn && rn.shaftPower_W ? ' <span class="t">' + fx(rn.shaftPower_W / 1e6, 1) + ' MW</span>' : '');
       if (el.__h !== html) { el.innerHTML = html; el.__h = html; }
@@ -847,21 +848,40 @@
   const NW = 150, NH0 = 44, PH = 20;
   let wireDrag = null, wirePan = { x: 30, y: 60, k: 1 };
   function autoPositions() {
-    const L = SC.available && SC.getLayout ? SC.getLayout() : null;
-    const placed = {};
-    if (L && L.nodes && Object.keys(L.nodes).length) {
-      const xs = st.graph.nodes.map((n) => L.nodes[n.id] ? L.nodes[n.id].x : 0); const minx = Math.min.apply(null, xs);
-      // order columns by x
-      const sorted = st.graph.nodes.slice().sort((a, b) => ((L.nodes[a.id] || {}).x || 0) - ((L.nodes[b.id] || {}).x || 0));
-      let col = -1, lastX = -1e9; const cols = {}; const lanes = {};
-      sorted.forEach((n) => { const q = L.nodes[n.id] || { x: 0, layer: 0 }; if (q.x - lastX > 0.03) { col++; lastX = q.x; } cols[n.id] = col; lanes[n.id] = typeof q.layer === 'number' ? -q.layer : q.layer === 'below' ? 2 : 1; });
-      const nCols = col + 1, svgW = ($('#wiring').clientWidth || 900) - 40;
-      const maxCols = Math.max(3, Math.floor(svgW / (0.8 * (NW + 34))));
-      const laneVals = Object.values(lanes), lMin = Math.min.apply(null, laneVals), lMax = Math.max.apply(null, laneVals);
-      const band = (lMax - lMin + 1) * 128 + 70;
-      const rowsUsed = {};
-      sorted.forEach((n) => { const c = cols[n.id], row = Math.floor(c / maxCols), cc = c % maxCols; const lane = lanes[n.id] - lMin; const key = c + ':' + lane; const k = rowsUsed[key] = (rowsUsed[key] || 0) + 1; placed[n.id] = { x: cc * (NW + 34), y: row * band + lane * 128 + (k - 1) * 118 }; });
-    } else st.graph.nodes.forEach((n, i) => { placed[n.id] = { x: (i % 6) * (NW + 46), y: 80 + Math.floor(i / 6) * 160 }; });
+    // layered layout from the graph itself: columns follow the gas flow, the bypass rides above the core,
+    // shafts, electrics and propellers sit on a lane below, next to the part they serve
+    const g = st.graph, placed = {}, ids = g.nodes.map((n) => n.id), byId = {}; g.nodes.forEach((n) => { byId[n.id] = n; });
+    const isGas = (n) => S.LIB[n.type] && S.LIB[n.type].ports.some((q) => q.type === 'gas');
+    const gasLinks = g.links.filter((l) => byId[l.from[0]] && byId[l.to[0]] && gasPorts(byId[l.from[0]].type, 'out').some((q) => q.id === l.from[1]));
+    const col = {}; ids.forEach((id) => { col[id] = 0; });
+    // longest path, ignoring edges that close loops (recuperators): relax a bounded number of times
+    for (let it = 0; it < ids.length; it++) { let ch = false; gasLinks.forEach((l) => { const a = l.from[0], b = l.to[0]; if (col[b] < col[a] + 1 && col[a] + 1 <= ids.length) { col[b] = col[a] + 1; ch = true; } }); if (!ch) break; }
+    const cmax = Math.max.apply(null, ids.map((id) => col[id]).concat([0]));
+    if (Object.values(col).some((c) => c >= ids.length)) ids.forEach((id, k) => { col[id] = k; });
+    // lanes: 0 core, -1 bypass branch (non-main splitter outputs until a merge), +1 for non-gas parts
+    const lane = {}; ids.forEach((id) => { lane[id] = isGas(byId[id]) ? 0 : 1; });
+    g.nodes.filter((n) => n.type === 'splitter').forEach((sp) => {
+      const br = gasLinks.filter((l) => l.from[0] === sp.id && l.from[1] !== mainOut(sp.type));
+      br.forEach((l) => { let cur = l.to[0], guard = 0; while (cur && guard++ < 30) { const n = byId[cur]; const ins = gasLinks.filter((q) => q.to[0] === cur).length; if (n.type === 'mixer' || ins > 1 || n.type === 'hx') break; lane[cur] = -1; const nx = gasLinks.find((q) => q.from[0] === cur); cur = nx && nx.to[0]; } });
+    });
+    // non-gas parts: column of the first gas part on the same shaft, or of what they are wired to
+    g.nodes.filter((n) => !isGas(n)).forEach((n) => {
+      const p = S.paramsOf(n), sh = p.shaft || p.from;
+      let mate = sh ? g.nodes.find((q) => isGas(q) && S.paramsOf(q).shaft === sh) : null;
+      if (!mate) { const l = g.links.find((q) => q.from[0] === n.id || q.to[0] === n.id); const o = l && byId[l.from[0] === n.id ? l.to[0] : l.from[0]]; if (o && isGas(o)) mate = o; }
+      const front = n.type === 'prop' || n.type === 'output' || (S.LIB[n.type] && S.LIB[n.type].absorber);
+      col[n.id] = mate ? col[mate.id] : front ? 0 : cmax;
+    });
+    // electric parts with no shaft (battery): next to what they feed
+    g.nodes.filter((n) => !isGas(n) && n.type === 'battery').forEach((n) => { const l = g.links.find((q) => q.from[0] === n.id || q.to[0] === n.id); const o = l && byId[l.from[0] === n.id ? l.to[0] : l.from[0]]; if (o && o.id !== n.id) col[n.id] = col[o.id]; lane[n.id] = 2; });
+    const used = {}, GX = NW + 30, LY = 140;
+    ids.slice().sort((a, b) => col[a] - col[b] || lane[a] - lane[b]).forEach((id) => {
+      const key = col[id] + ':' + lane[id]; const k = used[key] = (used[key] || 0) + 1;
+      let y = lane[id] * LY + (k - 1) * (lane[id] < 0 ? -LY * 0.8 : LY * 0.8);
+      placed[id] = { x: col[id] * GX, y: y };
+    });
+    // spread stacked non-gas parts sideways rather than overlapping
+    const seen = {}; ids.forEach((id) => { const p = placed[id], key = p.x + ':' + p.y; if (seen[key]) { p.x += seen[key] * (NW * 0.55); } seen[key] = (seen[key] || 0) + 1; });
     return placed;
   }
   function wirePos() { const auto = autoPositions(); const out = {}; st.graph.nodes.forEach((n) => { out[n.id] = n.x != null && n.y != null && n.wx ? { x: n.x, y: n.y } : auto[n.id]; }); return out; }
@@ -951,7 +971,7 @@
     });
     svg.addEventListener('wheel', (e) => { e.preventDefault(); const r = svg.getBoundingClientRect(); const k0 = wirePan.k, k = Math.max(0.35, Math.min(2, k0 * (e.deltaY < 0 ? 1.1 : 0.9))); const mx = e.clientX - r.left, my = e.clientY - r.top; wirePan.x = mx - (mx - wirePan.x) * k / k0; wirePan.y = my - (my - wirePan.y) * k / k0; wirePan.k = k; drawWiring(); }, { passive: false });
   }
-  function fitWiring() { const pos = wirePos(); const svg = $('#wiring'); const xs = Object.values(pos); if (!xs.length) return; const x0 = Math.min.apply(null, xs.map((p) => p.x)), x1 = Math.max.apply(null, xs.map((p) => p.x)) + NW, y0 = Math.min.apply(null, xs.map((p) => p.y)), y1 = Math.max.apply(null, xs.map((p) => p.y)) + 160; const W = svg.clientWidth, H = svg.clientHeight - (isPhone() ? 20 : 130); const k = Math.max(0.45, Math.min(1.05, Math.min(W / (x1 - x0 + 60), H / (y1 - y0 + 80)))); wirePan.k = k; wirePan.x = (W - (x1 - x0) * k) / 2 - x0 * k; wirePan.y = 70 + (H - 70 - (y1 - y0) * k) / 2 - y0 * k; }
+  function fitWiring() { const pos = wirePos(); const svg = $('#wiring'); const xs = Object.values(pos); if (!xs.length) return; const x0 = Math.min.apply(null, xs.map((p) => p.x)), x1 = Math.max.apply(null, xs.map((p) => p.x)) + NW, y0 = Math.min.apply(null, xs.map((p) => p.y)), y1 = Math.max.apply(null, xs.map((p) => p.y)) + 160; const W = svg.clientWidth, H = svg.clientHeight - (isPhone() ? 20 : 130); const k = Math.max(isPhone() ? 0.5 : 0.52, Math.min(1.05, Math.min(W / (x1 - x0 + 60), H / (y1 - y0 + 80)))); wirePan.k = k; wirePan.x = (x1 - x0) * k + 40 > W ? 24 - x0 * k : (W - (x1 - x0) * k) / 2 - x0 * k; wirePan.y = 70 + (H - 70 - (y1 - y0) * k) / 2 - y0 * k; }
 
   /* ---------------- challenges ---------------- */
   let chTimer = null;
@@ -1028,20 +1048,35 @@
   /* ---------------- share / save ---------------- */
   function b64u(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
-  function shareLink() { return location.href.split('#')[0] + '#d=' + b64u(S.pack(st.graph)); }
+  // the design travels in the address as a plain #name (letters, digits, hyphens), which hosted pages pass through
+  function designHash(g) { return 'd-' + b64u(S.pack(g)).replace(/-/g, '-m').replace(/_/g, '-u'); }
+  function graphFromHash(h) {
+    let m = (h || '').match(/^#d-([A-Za-z0-9-]+)$/);
+    if (m) return S.unpack(unb64u(m[1].replace(/-([mu])/g, (x, c) => (c === 'm' ? '-' : '_'))));
+    m = (h || '').match(/#d=([\w-]+)/); if (m) return S.unpack(unb64u(m[1]));
+    return null;
+  }
+  const framed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+  function shareLink() { return location.href.split('#')[0] + '#' + designHash(st.graph); }
+  function putDesignInAddress() { const h = '#' + designHash(st.graph); st.lastHash = h; try { history.replaceState(null, '', h); } catch (e) { location.hash = h; } }
   function renderShare() {
-    const link = shareLink();
+    putDesignInAddress();
+    const link = shareLink(), code = b64u(S.pack(st.graph));
     $('#shareBody').innerHTML = '<p class="lede">Your design lives in the link itself: anyone who opens it gets your exact engine. Nothing is uploaded.</p>' +
-      '<div class="field"><label for="shLink">Share link</label><input id="shLink" readonly value="' + esc(link) + '" style="width:100%;background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:9px;font:12px var(--f-mono)"></div>' +
-      '<div class="row-actions"><button class="btn primary" id="shCopy">Copy link</button><button class="btn" id="shSave">Save in this browser</button><button class="btn" id="shExport">Download design file</button><label class="btn" for="shImport">Open a design file</label><input type="file" id="shImport" accept=".json,application/json" hidden></div>' +
+      (framed ? '<div class="note">Your design is now in this page’s address. Copy the page’s own link (the Share button or the address bar of this page) and send it: whoever opens it gets this engine.</div>' :
+        '<div class="field"><label for="shLink">Share link</label><input id="shLink" readonly value="' + esc(link) + '" class="sh-in"></div>') +
+      '<div class="row-actions">' + (framed ? '' : '<button class="btn primary" id="shCopy">Copy link</button>') + '<button class="btn' + (framed ? ' primary' : '') + '" id="shCode">Copy design code</button><button class="btn" id="shSave">Save in this browser</button><label class="btn" for="shImport">Open a design file</label><input type="file" id="shImport" accept=".json,application/json,text/plain" hidden></div>' +
+      '<div class="field" style="margin-top:12px"><label for="shPaste">Paste a design code someone sent you</label><textarea id="shPaste" rows="2" class="sh-in" placeholder="Paste the code here"></textarea></div><div class="row-actions"><button class="btn" id="shOpen">Open pasted design</button></div>' +
       '<p style="font-size:12px;color:var(--ink-3)">Saved designs appear in the Compare tab.</p>';
-    $('#shCopy').addEventListener('click', () => { const i = $('#shLink'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => toast('Link copied.'), () => { document.execCommand && document.execCommand('copy'); toast('Link copied.'); }); });
+    const copy = (txt, msg) => { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(msg), () => { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast(msg); } catch (e) { toast('Copy was blocked. Select the text and copy it by hand.'); } t.remove(); }); };
+    const sc = $('#shCopy'); if (sc) sc.addEventListener('click', () => copy(link, 'Link copied.'));
+    $('#shCode').addEventListener('click', () => copy(code, 'Design code copied. Paste it into Share → “Paste a design code”.'));
     $('#shSave').addEventListener('click', () => { saveDesign(); });
-    $('#shExport').addEventListener('click', () => { const blob = new Blob([JSON.stringify(JSON.parse(S.pack(st.graph)), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (st.graph.name || 'engine').replace(/[^\w-]+/g, '-').toLowerCase() + '.engine.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
-    $('#shImport').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { loadGraph(S.unpack(t)); closeModals(); toast('Design opened.'); } catch (err) { toast('That file isn’t an engine design.'); } }); });
+    $('#shOpen').addEventListener('click', () => { const v = $('#shPaste').value.trim(); let g = null; try { g = /^\s*\{/.test(v) ? S.unpack(v) : (graphFromHash(v.indexOf('#') >= 0 ? v.slice(v.indexOf('#')) : '') || S.unpack(unb64u(v))); } catch (e) { g = null; } if (!g) { toast('That isn’t a design code.'); return; } commit(); loadGraph(g); closeModals(); toast('Design opened: ' + (g.name || 'engine')); });
+    $('#shImport').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { loadGraph(S.unpack(t.trim().charAt(0) === '{' ? t : unb64u(t.trim()))); closeModals(); toast('Design opened.'); } catch (err) { toast('That file isn’t an engine design.'); } }); });
   }
   let saveT = null;
-  function autosave() { clearTimeout(saveT); saveT = setTimeout(() => LS.set('jet-ws-current', S.pack(st.graph)), 600); }
+  function autosave() { clearTimeout(saveT); saveT = setTimeout(() => { LS.set('jet-ws-current', S.pack(st.graph)); if (/^#d[-=]/.test(location.hash)) putDesignInAddress(); }, 600); }
 
   /* ---------------- coach (first 30 seconds) ---------------- */
   function coach(step) {
@@ -1120,8 +1155,8 @@
     if (isPhone()) $('#tBin').hidden = false;
     // load: shared link > autosave > airliner
     let g = null, fromLink = false;
-    const m = location.hash.match(/#d=([\w-]+)/);
-    if (m) { try { g = S.unpack(unb64u(m[1])); fromLink = true; } catch (e) { toast('That share link is damaged.'); } }
+    if (/^#d[-=]/.test(location.hash)) { try { g = graphFromHash(location.hash); fromLink = !!g; st.lastHash = location.hash; } catch (e) { toast('That share link is damaged.'); } }
+    window.addEventListener('hashchange', () => { if (location.hash === st.lastHash || !/^#d[-=]/.test(location.hash)) return; try { const h = graphFromHash(location.hash); if (h) { st.lastHash = location.hash; commit(); loadGraph(h); toast('Opened a shared design: ' + (h.name || 'engine')); } } catch (e) { toast('That share link is damaged.'); } });
     const firstVisit = !LS.get('jet-ws-coach', 0);
     if (!g && !firstVisit) { const c = LS.get('jet-ws-current', null); if (c) { try { g = S.unpack(c); } catch (e) { g = null; } } }
     if (!g) g = S.template('turbofan');
