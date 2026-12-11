@@ -48,7 +48,8 @@ INST.f1 = host => {
     host.setAttribute('aria-label', `Tip speed instrument: ${fmt(sim.params.rpm)} rpm, ring at ${fmt(sim.params.r, 2)} m, speed ${fmt(x.v, 1)} metres per second, Mach ${fmt(x.mach, 2)}.`);
     poke();
   }
-  upd(); LIVE.f1 = { rpm: sR, r: sr };
+  upd(); if (host.dataset.inst && !questDocked()) questCard(host, 'f1');
+  LIVE.f1 = { rpm: sR, r: sr };
 };
 
 /* ---------------- I-f2 fly the flight ---------------- */
@@ -99,7 +100,8 @@ INST.f2 = host => {
     hs.forEach(h => h.place());
   }
   function upd() { const x = sim.get(); ro.set('u', U_(fmt(x.usedNow), 'kg')); ro.set('f', U_(fmt(x.now, 2), 'kg/s')); ro.set('tot', U_(fmt(x.total), 'kg')); draw(); poke(); }
-  upd(); LIVE.f2 = { t: tS, A, B };
+  upd(); if (host.dataset.inst && !questDocked()) questCard(host, 'f2');
+  LIVE.f2 = { t: tS, A, B };
 };
 
 /* ---------------- I-f5 free body ---------------- */
@@ -121,7 +123,8 @@ INST.f5 = host => {
     host.setAttribute('aria-label', `Free body: thrust ${fmt(x.T, 1)} kN, front mount ${fmt(x.A, 1)} kN, rear mount ${fmt(x.B, 1)} kN.`);
     poke();
   }
-  upd(); LIVE.f5 = { T: s };
+  upd(); if (host.dataset.inst && !questDocked()) questCard(host, 'f5');
+  LIVE.f5 = { T: s };
 };
 
 /* ---------------- I-f3 velocity triangle ---------------- */
@@ -152,7 +155,7 @@ INST.f3 = host => {
       p.avoidLine(X(0), Y(0), X(x.c), Y(x.U)); p.avoidLine(X(x.c), Y(0), X(x.c), Y(x.U));
       p.label(`β ${fmt(x.beta, 1)}°`, X(0) + 40 * Math.cos(Math.atan2(x.U, x.c) / 2) + 4, Y(0) + 40 * Math.sin(Math.atan2(x.U, x.c) / 2) + 6, c.ink);
       p.label('air, c', X(x.c / 2), Y(0) - 14, c.cold, 'center');
-      p.label('blade, U', X(x.c) + 8, Y(x.U / 2), c.ink, 'left');
+      p.label('−U, flipped', X(x.c) + 8, Y(x.U / 2), c.ink, 'left');
       p.label('what the blade feels, w', X(x.c / 2) - 10, Y(x.U / 2) + 22, c.warm, 'right');
       /* a thin blade section whose nose points into w */
       const bx = Math.min(W - 70, X(x.c) + 110), by = Y(Math.min(x.U, 300) / 2) + 10, a = Math.atan2(x.U, x.c);
@@ -165,7 +168,8 @@ INST.f3 = host => {
     });
   }
   function upd() { const x = sim.get(); ro.set('b', U_(fmt(x.beta, 1), '°')); ro.set('w', U_(fmt(x.w, 1), 'm/s')); ro.set('m', fmt(x.mach, 2)); draw(); poke(); }
-  upd(); LIVE.f3 = { r: sr, rpm: sN, c: sc, pl };
+  upd(); if (host.dataset.inst && !questDocked()) questCard(host, 'f3');
+  LIVE.f3 = { r: sr, rpm: sN, c: sc, pl };
 };
 
 /* ---------------- I-f4 spool-up ---------------- */
@@ -194,8 +198,8 @@ INST.f4 = host => {
       p.fn(t => 100 * Math.pow(spoolN(t, tau, N0, Nt) / 100, 3), 0, 10, c.desk ? '#b85a0066' : '#ff9a3c55', 1.5);
       if (P.t > 0) { p.fn(t => spoolN(t, tau, N0, Nt), 0, P.t, c.ink, 2.5); p.fn(t => 100 * Math.pow(spoolN(t, tau, N0, Nt) / 100, 3), 0, P.t, c.warm, 2.5); }
       [[1, '63%'], [2, '86%'], [3, '95%']].forEach(([m, l]) => { const t = m * tau; if (t <= 10) { const v = spoolN(t, tau, N0, Nt); p.ring(t, v, c.ink2, 5); p.label(`${m}τ: ${l}`, p.x(t) + 8, p.y(v) + 14, c.ink2); } });
-      if (tTh != null && tTh <= 10) { p.path([[tTh, 0], [tTh, 100]], tTh <= 5 ? c.cold : c.acc, 1.5, [3, 3]); p.label(`95% thrust at ${fmt(tTh, 2)} s`, p.x(tTh) + (tTh > 6 ? -6 : 6), p.y(12), tTh <= 5 ? c.cold : c.accT, tTh > 6 ? 'right' : 'left'); }
-      p.path([[5, 0], [5, 6]], c.ink2, 2); p.label('5 s rule', p.x(5) + 6, p.y(12), c.ink3, 'left');
+      if (tTh != null && tTh <= 10) { p.path([[tTh, 0], [tTh, 100]], tTh <= 5 ? c.cold : c.acc, 1.5, [3, 3]); p.label(`95% at ${fmt(tTh, 2)} s`, p.x(tTh) + (tTh > 3 ? -6 : 6), p.y(12), tTh <= 5 ? c.cold : c.accT, tTh > 3 ? 'right' : 'left'); }
+      g2.save(); g2.fillStyle = '#ff4f0014'; g2.fillRect(p.x(5), p.y(105), p.x(10) - p.x(5), p.y(0) - p.y(105)); g2.restore(); p.path([[5, 0], [5, 105]], c.acc, 1, [2, 4]); p.label('too slow', p.x(7.5), p.y(50), c.accT, 'center');
       p.dot(P.t, x.N, c.acc, 6);
       p.label('fan speed', p.x(9.9), p.y(spoolN(9.9, tau, N0, Nt)) - 14, c.ink, 'right', { up: true });
       p.label('thrust', p.x(9.9), p.y(100 * Math.pow(spoolN(9.9, tau, N0, Nt) / 100, 3)) + 14, c.warm, 'right');
@@ -203,7 +207,8 @@ INST.f4 = host => {
     });
   }
   function upd() { const x = sim.get(); ro.set('t95', U_(fmt(x.t95, 2), 's') + (x.t95 <= 5 ? ' <small>meets the rule</small>' : ' <small>too slow</small>')); ro.set('N', U_(fmt(x.N, 1), '%')); ro.set('th', U_(fmt(x.thrust, 1), '%')); draw(); poke(); }
-  upd(); LIVE.f4 = { tau: sT, pl };
+  upd(); if (host.dataset.inst && !questDocked()) questCard(host, 'f4');
+  LIVE.f4 = { tau: sT, pl };
 };
 
 /* ---------------- I-f6a find the resonance ---------------- */

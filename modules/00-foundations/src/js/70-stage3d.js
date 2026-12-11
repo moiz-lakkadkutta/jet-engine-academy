@@ -12,7 +12,7 @@ const POSES = {
   f1: { t: [-1.5, AXY, 0], az: 74, el: 6, w: 3.6, h: 3.6 },
   f2: { t: [2.2, 2.1, .6], az: 10, el: 9, w: 10.4, h: 5.6 },
   f5: { t: [1.2, 2.7, 0], az: 0, el: 4, w: 8.6, h: 5.2 },
-  f3: { t: [-1.05, AXY + 1.4, -.7], az: 30, el: 40, w: 3.8, h: 3.0 },
+  f3: { t: [-1.0, AXY + .9, .45], az: 68, el: 50, w: 3.8, h: 3.6 },
   f4: { t: [1.2, AXY, 0], az: 6, el: 6, w: 8.4, h: 4.4 },
   f6: { t: [0, .68, 4.0], az: 36, el: 14, w: 1.9, h: 1.75 },
   f7: { t: [0, 0, 18], az: 20, el: 40, w: 13.6, h: 9.4 },
@@ -198,7 +198,9 @@ function hiPart(part, k) {
   h.mt.opacity = k; h.list.forEach(c => { c.visible = k > .01; if (c.isInstancedMesh && c.parent) c.count = c.parent.count; });
 }
 function sceneUpdate(dt, t) {
-  const R = RR(), E = G.engine, ghost = ['f5', 'f4', 'f3', 'f2'].includes(R), ph = LAY.cls === 'phone';
+  const R = RR(), E = G.engine, ghost = ['f5', 'f4', 'f2'].includes(R), ph = LAY.cls === 'phone';
+  /* f3: only the fan, seen from in front and above, so nothing sits between the camera and the velocity triangle on the 12 o'clock blade */
+  const solo = R === 'f3'; if (G.solo !== solo) { G.solo = solo; E.children.forEach(c => { if (c !== G.fan) c.visible = !solo; }); G.floor.visible = !solo; }
   Object.keys(PROPS).forEach(k => { if (G.props[k]) G.props[k].visible = (ROUTE_PROPS[R] || []).includes(k); });
   (ROUTE_PROPS[R] || []).forEach(prop);
   E.visible = !PROP_ONLY.includes(R);
@@ -222,8 +224,11 @@ function sceneUpdate(dt, t) {
   }
   if (G.ring.material.opacity !== 1 && !(R === 'home' && G.tipArc > 0)) G.ring.material.opacity = 1;
   if (R === 'f2') { const x = SIM.f2.get(); G.pipeMat.emissiveIntensity = x.now / 2.5 * 1.6; const tk = prop('tank'); tk.userData.fluid.scale.y = Math.max(.01, 1 - x.usedNow / 22000); tk.userData.fluid.position.y = .5 * tk.userData.fluid.scale.y; G.alab[0] = { p: [5.9, 1.5, 1.7], t: `tank ${fmt(Math.max(0, 22000 - x.usedNow))} kg`, cls: '' }; G.alab[1] = { p: [.85, AXY + 1.6, .2], t: `flow ${fmt(x.now, 2)} kg/s`, cls: 'cold' }; }
-  if (R === 'f5') { const x = SIM.f5.get(); sm.f5T = lerp(sm.f5T, x.T, .25); const m = mounts(sm.f5T); setArrow(0, [-.35, AXY + 1.85, 0], [0, m.A / 100 + Math.sign(m.A) * .15, 0], m.A >= 0 ? '#3f9cff' : '#ff9a3c', `front ${fmt(m.A, 1)} kN`, m.A >= 0 ? 'cold' : 'warm'); setArrow(1, [1.75, AXY + 1.4, 0], [0, m.B / 100 + .15, 0], '#3f9cff', `rear ${fmt(m.B, 1)} kN`, 'cold'); setArrow(2, [.9, AXY - .2, 0], [0, -.589 - .15, 0], '#f4f1ea', 'weight 58.9 kN'); setArrow(3, [-2.7, AXY, 0], [-(sm.f5T / 100 + .15), 0, 0], '#ff4f00', `thrust ${fmt(sm.f5T, 1)} kN`, 'acc'); }
-  if (R === 'f3') { const x = SIM.f3.get(), p = SIM.f3.params, P0 = [-1.47, AXY + p.r, .05], s = 1 / 220; lpRate = .05; G.ring.visible = true; G.ring.scale.setScalar(p.r); G.ring.position.set(FANX + .02, AXY, 0); setArrow(0, P0, [x.c * s, 0, 0], '#3f9cff', 'air, c', 'cold'); setArrow(1, [P0[0] + x.c * s, P0[1], P0[2]], [0, 0, -x.U * s], '#f4f1ea', 'blade, U'); setArrow(2, P0, [x.c * s, 0, -x.U * s], '#ff9a3c', `w ${fmt(x.w, 0)} m/s, β ${fmt(x.beta, 1)}°`, 'warm'); }
+  /* f5 hook reveal: where the push actually lands, module by module (forward in orange, backward in blue) */
+  if (R === 'f5' && G.f5where === 'f5' + S.beat) { const s5 = 1 / 200; [[FANX + .1, 264, 'fan: forward, about 260 kN', AXY + 1.6], [2.39, -190, 'turbine: backward', AXY - .55], [.58, 120, 'compressor: forward', AXY + .95], [1.6, 170, 'combustor: forward', AXY + .45], [3.4, -60, 'nozzle: backward', AXY - .95]].forEach(([x0, F, t, yy], i) => setArrow(i, [x0, yy, 0], [-F * s5, 0, 0], F > 0 ? '#ff4f00' : '#3f9cff', t, F > 0 ? 'acc' : 'cold')); }
+  else if (R === 'f5') { const x = SIM.f5.get(); sm.f5T = lerp(sm.f5T, x.T, .25); const m = mounts(sm.f5T); setArrow(0, [-.35, AXY + 1.85, 0], [0, m.A / 100 + Math.sign(m.A) * .15, 0], m.A >= 0 ? '#3f9cff' : '#ff9a3c', `front ${fmt(m.A, 1)} kN`, m.A >= 0 ? 'cold' : 'warm'); setArrow(1, [1.75, AXY + 1.4, 0], [0, m.B / 100 + .15, 0], '#3f9cff', `rear ${fmt(m.B, 1)} kN`, 'cold'); setArrow(2, [.9, AXY - .2, 0], [0, -.589 - .15, 0], '#f4f1ea', 'weight 58.9 kN'); setArrow(3, [-2.7, AXY, 0], [-(sm.f5T / 100 + .15), 0, 0], '#ff4f00', `thrust ${fmt(sm.f5T, 1)} kN`, 'acc'); }
+  if (R === 'f3') { const x = SIM.f3.get(), p = SIM.f3.params, P0 = [-1.47, AXY + p.r, -.05], s = 1 / 250; lpRate = .05; G.ring.visible = true; G.ring.scale.setScalar(p.r); G.ring.position.set(FANX + .02, AXY, 0); setArrow(1, P0, [x.c * s, 0, 0], '#3f9cff', 'air, c', 'cold'); setArrow(2, [P0[0] + x.c * s, P0[1], P0[2]], [0, 0, x.U * s], '#f4f1ea', '−U, my speed flipped'); setArrow(0, P0, [x.c * s, 0, x.U * s], '#ff9a3c', `w ${fmt(x.w, 0)} m/s, β ${fmt(x.beta, 1)}°`, 'warm'); const pit = 2 * PI / 18; G.spin.lp = lerp(G.spin.lp, Math.round(G.spin.lp / pit) * pit, .1); lpRate = 0; G.ring.visible = false; }
+  G.arrows.slice(0, 3).forEach(a => { if (a) { a.userData.m.depthTest = !solo; a.renderOrder = solo ? 5 : 0; } });
   if (R === 'f4') { const x = SIM.f4.get(); sm.N4 = lerp(sm.N4, x.N, .2); lpRate = sm.N4 / 100 * 2; hpRate = sm.N4 / 100 * 3; G.comb.material.emissiveIntensity = .3 + 1.6 * Math.pow(sm.N4 / 100, 3); G.alab[0] = { p: [FANX, AXY + 1.95, .3], t: `fan ${fmt(x.N, 1)}%`, cls: '' }; G.alab[1] = { p: [1.6, AXY + .95, .3], t: `thrust ${fmt(x.thrust, 1)}%`, cls: 'warm' }; }
   if (R === 'f6') { const b = prop('blade6'), x = SIM.f6.get(), p = SIM.f6.params, tipmm = Math.min(2 * x.M, 250), amp = tipmm / 1000, ph2 = t * 2 * PI * Math.min(3, .8 + p.r * 1.5); const tip = amp * Math.sin(ph2) * (S.rm ? 0 : 1) + (S.rm ? amp : 0); const g2 = b.userData.mesh.geometry, pos = g2.attributes.position, base = b.userData.base, sp = g2.attributes.span; for (let i = 0; i < pos.count; i++) { const u = sp.getX(i); pos.setZ(i, base[i * 3 + 2] + tip * u * u * (3 - u) / 2 * 4); } pos.needsUpdate = true; g2.computeVertexNormals(); G.alab.push({ p: [0, 1.42, 4.0], t: `tip travel ${fmt(tipmm)} mm${tipmm > 20 ? ' · drawn 4× and slowed' : ''}`, cls: '' }); if (2 * x.M > 250) G.alab.push({ p: [0, 1.62, 4.0], t: 'it would have broken', cls: 'acc' }); lpRate = 0; }
   if (R === 'f7') { const f = prop('fleet'), x = SIM.f7.get(), p = SIM.f7.params; const cA = col('#a7adb5'), cW = col('#ff9a3c').multiplyScalar(.55); x.lives.forEach((l, i) => f.userData.m.setColorAt(i, l <= p.age ? cW : cA)); f.userData.m.instanceColor.needsUpdate = true; G.alab[0] = { p: [0, 1.6, 12.5], t: `${x.failed} of 100 failed by ${fmt(p.age)} flights`, cls: '' }; }
@@ -241,7 +246,7 @@ function sceneUpdate(dt, t) {
   G.explode = lerp(G.explode, G.explodeT, S.rm ? 1 : .08);
   if (G.fan) { G.fan.position.x = FANX - G.explode * 1.6; G.lp.position.x = G.explode * .8; G.hp.position.x = G.explode * .3; }
   G.spin.lp += lpRate * 2 * PI * dt * (S.rm ? 0 : 1); G.spin.hp += hpRate * 2 * PI * dt * (S.rm ? 0 : 1);
-  if (G.fan) { G.fan.rotation.x = G.spin.lp; G.lp.rotation.x = G.spin.lp; G.hp.rotation.x = G.spin.hp; }
+  if (G.fan) { G.fan.rotation.x = -G.spin.lp; G.lp.rotation.x = -G.spin.lp; G.hp.rotation.x = -G.spin.hp; } /* negative: the top of the fan moves towards −z, the way its blades are pitched */
 }
 function labelsUpdate() {
   const host = $('#labels'); let items = G.alab.filter(Boolean); if (LAY.cls === 'phone') items = items.slice(0, 2);
@@ -303,6 +308,7 @@ const STAGE = (() => {
     },
     refit() { if (st.mode === 'gl') { resize3(); const to = camFor(G.poseRoute && POSES[G.poseRoute] ? G.poseRoute : RR()); if (G.userMoved) { G.pose = Object.assign(G.pose || to, { cx: to.cx, cy: to.cy }); } else { G.pose = to; if (!G.flight) applyCam(to); else G.flight.to = to; } } else render2D(); },
     act(key) {
+      if (key === 'f5where') G.f5where = S.route + S.beat;
       if (key === 'homeReveal' || key === 'f1core') { G.spinUp = true; setTimeout(() => { G.spinUp = false; }, 2400); }
       if (key === 'homeReveal' && st.mode === 'gl' && S.route === 'home') {
         /* push in to the fan and draw the tip's circle, then step back so the twelve other questions show */

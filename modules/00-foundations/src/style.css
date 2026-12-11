@@ -491,6 +491,20 @@ details.how .hb{padding:6px 0 0}
 #glPop b{display:block;font:600 15px/20px var(--f-ui)}
 /* find it */
 .find{display:flex;gap:12px;align-items:flex-start}
+.qst .lt{display:flex;align-items:center;gap:8px;font:600 14px/16px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text);margin:0 0 10px}
+.qst .lt .ico{width:20px;height:20px}
+.qst ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.qst li{display:flex;gap:10px;align-items:flex-start;opacity:.62;transition:opacity .2s}
+.qst li.nx,.qst li.ok{opacity:1}
+.qst li i{flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;border:1.5px solid var(--ink-3);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.qst li.nx i{border-color:var(--accent)}
+.qst li.ok i{background:var(--accent);border-color:var(--accent)}
+.qst li.ok i::after{content:'';width:5px;height:9px;border:solid var(--on-accent);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.qst b{display:block;font:500 16px/22px var(--f-ui)}
+.qst em{display:block;font:400 15px/21px var(--f-ui);font-style:normal;color:var(--ink-2);margin-top:2px}
+.qst em:empty{display:none}
+.inst .qst{margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.qoff{display:none}
 .find .ico{width:28px;height:28px;color:var(--accent-text);flex:none;margin-top:2px}
 .find .fq{font:600 18px/25px var(--f-ui)}
 /* mini interactives */

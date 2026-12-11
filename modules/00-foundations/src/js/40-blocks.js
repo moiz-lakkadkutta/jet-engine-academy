@@ -115,7 +115,7 @@ function stepsBlock(steps, ctx, opts) {
       const back = btn(nav, 'Back', 'chevL', () => { cur = Math.max(0, cur - 1); save(); draw(); }, 'btn-o'); back.disabled = cur === 0;
       if (cur < vis.length - 1) btn(nav, 'Next step', 'chev', () => { cur++; save(); draw(); }, 'btn-o');
     }
-    const row2 = el('div', 'btnrow'); row2.style.width = '100%';
+    const row2 = el('div', 'btnrow'); row2.style.width = '100%'; row2.style.columnGap = '24px';
     if (vis.length > 1) btn(row2, all ? 'One step at a time' : 'Show all steps', null, () => { all = !all; draw(); }, 'lnk');
     if (hidden > 0) { const lvls = [...new Set(steps.filter(s => s[0] > S.depth).map(s => LV[s[0]]))].join(' and '); btn(row2, `${hidden === 1 ? 'One more step goes' : (hidden === 2 ? 'Two' : hidden) + ' more steps go'} to ${lvls}. Show them`, null, () => { ctx.unfold = true; const n = stepsBlock(steps, ctx, opts); card.replaceWith(n); }, 'lnk'); }
     nav.appendChild(row2);

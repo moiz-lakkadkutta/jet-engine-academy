@@ -8,37 +8,46 @@ const miniHead = (host, t) => host.appendChild(el('p', 'eyebrow', esc(t)));
 /* ---------- f1: wrap the radius ---------- */
 MINI.wrap = host => {
   miniHead(host, 'Wrap the radius');
-  const W = 320, H = 230, cx = 130, cy = 118, R = 86;
+  host.appendChild(el('p', 'small', 'Why does v = ω r work? Because of a clever way to measure angles. Drag the orange radius onto the rim, like laying a piece of string round a plate.'));
+  const W = 320, H = 220, cx = 120, cy = 112, R = 84;
   const s = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img' }); host.appendChild(s);
   s.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#f4f1ea80" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="3" fill="#f4f1ea"/>`;
   const arcs = svgEl('g'); s.appendChild(arcs);
   const strip = svgEl('path', { fill: 'none', stroke: '#ff7a3d', 'stroke-width': 6, 'stroke-linecap': 'round' }); s.appendChild(strip);
-  const ang = svgEl('path', { fill: 'none', stroke: '#f4f1eab8', 'stroke-width': 1.5 }); s.appendChild(ang);
-  const lab = svgEl('text', { x: 232, y: 40 }); s.appendChild(lab);
-  const lab2 = svgEl('text', { x: 232, y: 62 }); s.appendChild(lab2);
-  const knob = svgEl('circle', { r: 10, fill: '#ff4f00', tabindex: 0, role: 'slider', 'aria-label': 'Wrap the strip round the rim', style: 'cursor:grab' }); s.appendChild(knob);
-  const out = el('p', 'small'); host.appendChild(out);
-  let b = 0;
+  const ang = svgEl('path', { fill: '#ff4f0033', stroke: '#f4f1eab8', 'stroke-width': 1.5 }); s.appendChild(ang);
+  const lab = svgEl('text', { 'text-anchor': 'middle' }); s.appendChild(lab);
+  const big = svgEl('text', { x: 268, y: cy - 4, 'text-anchor': 'middle', style: 'font:500 30px var(--f-mono)' }); s.appendChild(big);
+  const bigU = svgEl('text', { x: 268, y: cy + 20, 'text-anchor': 'middle', fill: '#f4f1eab8' }); s.appendChild(bigU);
+  const knob = svgEl('circle', { r: 11, fill: '#ff4f00', stroke: '#fff1d6', 'stroke-width': 2, tabindex: 0, role: 'slider', 'aria-label': 'Wrap the strip round the rim', style: 'cursor:grab' }); s.appendChild(knob);
+  const out = el('p', 'small'); out.setAttribute('aria-live', 'polite'); host.appendChild(out);
+  let b = 0, count = 0;
   const pt = (t) => { const sx = cx + t * R, sy = cy, wx = cx + R * Math.cos(-t), wy = cy + R * Math.sin(-t); return [lerp(sx, wx, b), lerp(sy, wy, b)]; };
   function draw() {
     let d = ''; for (let i = 0; i <= 40; i++) { const t = i / 40, [x, y] = pt(t); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } strip.setAttribute('d', d);
     const [kx, ky] = pt(1); knob.setAttribute('cx', kx); knob.setAttribute('cy', ky);
-    if (b > .98) { ang.setAttribute('d', `M${cx + 26} ${cy} A26 26 0 0 0 ${cx + 26 * Math.cos(-1)} ${cy + 26 * Math.sin(-1)}`); lab.textContent = '1 radian'; lab2.textContent = '= 57.3°'; }
-    else { ang.setAttribute('d', ''); lab.textContent = b < .02 ? 'the radius' : 'bending…'; lab2.textContent = ''; }
-    knob.setAttribute('aria-valuetext', b > .98 ? 'wrapped: one radian' : Math.round(b * 100) + '% wrapped');
+    const wrapped = b > .98;
+    ang.setAttribute('d', wrapped ? `M${cx} ${cy} L${cx + R} ${cy} A${R} ${R} 0 0 0 ${(cx + R * Math.cos(-1)).toFixed(1)} ${(cy + R * Math.sin(-1)).toFixed(1)} Z` : '');
+    const [mx, my] = pt(.5); lab.setAttribute('x', wrapped ? cx + R * .55 * Math.cos(-.5) : mx); lab.setAttribute('y', wrapped ? cy + R * .55 * Math.sin(-.5) + 5 : my - 14);
+    lab.textContent = wrapped ? '1 rad' : b < .02 ? 'one radius' : 'bending…';
+    if (count) { big.textContent = fmt(count, count % 1 ? 2 : 0); bigU.textContent = count % 1 ? '= 2π' : 'radii so far'; }
+    else { big.textContent = wrapped ? '57.3°' : fmt(b * 57.3, 0) + '°'; bigU.textContent = wrapped ? '= 1 radian' : 'swept'; }
+    knob.setAttribute('aria-valuetext', wrapped ? 'wrapped: one radian, 57.3 degrees' : Math.round(b * 100) + '% wrapped');
   }
-  const set = v => { b = clamp(v, 0, 1); draw(); };
+  const set = v => { b = clamp(v, 0, 1); if (b < .98) { count = 0; arcs.innerHTML = ''; out.textContent = ''; } draw(); if (b > .98 && !count) out.textContent = 'An arc as long as the radius spans 57.3°. That angle is one radian.'; };
   let drag = false;
   knob.addEventListener('pointerdown', e => { drag = true; knob.setPointerCapture(e.pointerId); e.preventDefault(); });
-  knob.addEventListener('pointermove', e => { if (!drag) return; const r = s.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height; const a = Math.atan2(-(y - cy), x - cx); set(a > 0 ? a / 1 : (x - cx - R) < 0 ? 0 : 0); if (Math.hypot(x - cx, y - cy) > R * 1.2 && a < .2) set(0); });
+  knob.addEventListener('pointermove', e => { if (!drag) return; const r = s.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height; const a = Math.atan2(-(y - cy), x - cx); set(a > 0 ? a : 0); });
   knob.addEventListener('pointerup', () => { drag = false; if (b > .8) set(1); });
   knob.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(b + .1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); set(b - .1); } });
   const r = row(host);
   btn(r, 'Wrap it', null, () => { const t0 = now(); const f = () => { const k = clamp((now() - t0) / 700, 0, 1); set(easeIO(k)); if (k < 1 && !S.rm) requestAnimationFrame(f); else set(1); }; f(); });
   btn(r, 'How many fit round?', null, () => {
     set(1); arcs.innerHTML = ''; const n = 2 * PI;
-    for (let i = 0; i < 7; i++) { const a0 = i, a1 = Math.min(i + 1, n); const p = (a) => `${(cx + (R + 7) * Math.cos(-a)).toFixed(1)} ${(cy + (R + 7) * Math.sin(-a)).toFixed(1)}`; arcs.appendChild(svgEl('path', { d: `M${p(a0)} A${R + 7} ${R + 7} 0 0 0 ${p(a1 - .03)}`, fill: 'none', stroke: i % 2 ? '#ff9a3c' : '#ff4f00', 'stroke-width': 5 })); }
-    out.innerHTML = '6.28 radius-lengths fit round the rim. That is 2π. In radians, distance along the rim is simply angle times radius. No fudge factors. That is why engineers use them.';
+    const p = a => `${(cx + (R + 8) * Math.cos(-a)).toFixed(1)} ${(cy + (R + 8) * Math.sin(-a)).toFixed(1)}`;
+    const lay = i => { const a0 = i, a1 = Math.min(i + 1, n); arcs.appendChild(svgEl('path', { d: `M${p(a0)} A${R + 8} ${R + 8} 0 0 0 ${p(a1 - .03)}`, fill: 'none', stroke: i % 2 ? '#ff9a3c' : '#ff4f00', 'stroke-width': 5, 'stroke-linecap': 'round' })); count = i === 6 ? n : i + 1; draw(); };
+    const fin = () => { out.innerHTML = 'Six whole radii and a bit: <b>6.28</b>, which is 2π. So a full turn is 2π radians, and in radians the distance along the rim is simply <b>angle × radius</b>. No fudge factors. That is why v = ω r.'; };
+    if (S.rm) { for (let i = 0; i < 7; i++) lay(i); fin(); return; }
+    let i = 0; const iv = setInterval(() => { if (!s.isConnected) { clearInterval(iv); return; } lay(i++); if (i >= 7) { clearInterval(iv); fin(); } }, 260);
   }, 'lnk');
   s.setAttribute('aria-label', 'A circle whose radius, drawn as an orange strip, can be bent round the rim: one radius of arc is one radian.');
   draw();
@@ -123,6 +132,35 @@ MINI.matrix = host => {
   }
   upd();
 };
+
+/* ---------- f1-f5: "Your turn" challenges beside the instrument; each ticks the moment the learner gets there ---------- */
+const QUESTS = {
+  f1: [["Slide the ring down to the hub, 0.45 m. Same spin rate, so the same speed?", () => SIM.f1.params.r <= .46, () => `No: ${fmt(SIM.f1.get().v, 1)} m/s, under a third of the tip. Like the outside horse on a merry-go-round, the tip covers more ground every turn.`],
+    ["Find the radius where the blade breaks the sound barrier: Mach 1.00.", () => SIM.f1.params.eng === 'ours' && Math.abs(SIM.f1.get().mach - 1) < .012, () => `About ${fmt(SIM.f1.get().rSonic, 2)} m. Everything further out, the outer quarter of every blade, is supersonic while I sit on the runway.`],
+    ["Pick the CFM56-7B: half my size, twice my rpm. Whose tip is faster?", () => SIM.f1.params.eng === 'cfm', () => "Theirs, just: 420 m/s against my 408. Rpm alone tells you almost nothing. Tip speed is what the metal feels."]],
+  f2: [["Press Play and watch the fuel-used line. Where is it steepest?", () => SIM.f2.params.t > 1500, () => "At take-off, where the flow is highest. The steepness of a running total is its rate: that is a derivative."],
+    ["Drag the take-off handle up to 3.0 kg/s. How much more fuel for the whole flight?", () => SIM.f2.params.to >= 2.95, () => `Only ${fmt((SIM.f2.params.to - 2.5) * 120)} kg more, about 0.3%. A tall, thin spike holds almost nothing.`],
+    ["Now drag the cruise line down to 0.65 kg/s, a tiny trim.", () => SIM.f2.params.cruise <= .66, () => `That saves ${fmt((.7 - SIM.f2.params.cruise) * SIM.f2.params.cruiseH * 3600)} kg, about twenty times what the bigger take-off cost. Long and low beats tall and short.`]],
+  f5: [["Pull the thrust right back to 0. Add the two mount loads together.", () => SIM.f5.params.T <= .5, () => "35.3 + 23.6 = 58.9 kN: exactly my weight. Hold that thought."],
+    ["Now push it to full thrust, 330 kN. Which arrow turns round?", () => SIM.f5.params.T >= 329, () => "The front mount: it now pulls me down with 123 kN, twice my weight, like a wheelie on a motorbike. And still A + B = 58.9."],
+    ["Find the thrust where the front mount pulls down with my whole weight, 58.9 kN.", () => Math.abs(SIM.f5.get().A + 58.9) < 1, () => `${fmt(SIM.f5.params.T)} kN, only 60% of full thrust. Thrust doesn't change how much weight the pylon holds, only how it is shared.`]],
+  f3: [["Slide the ring down to the hub, 0.45 m. Does the wind come from further round, or more head-on?", () => SIM.f3.params.r <= .46, () => `More head-on: ${fmt(SIM.f3.get().beta, 1)}° against 67.4° at the tip. Same air, different blade speed, different wind.`],
+    ["Find the radius where the blade's own wind turns supersonic: relative Mach 1.00.", () => Math.abs(SIM.f3.get().mach - 1) < .01, () => `About ${fmt(SIM.f3.params.r, 2)} m. Outboard of that, my blade slices supersonic air while the aircraft is parked.`],
+    ["Open All controls and push Air speed in to 220 m/s. Does β grow or shrink?", () => SIM.f3.params.c >= 219, () => `It shrinks, to ${fmt(SIM.f3.get().beta, 1)}°: more axial flow swings the wind back towards the axis. A blade is twisted for one flow; away from it, the air meets it at the wrong angle.`]],
+  f4: [["Press Play and watch the orange thrust curve against fan speed.", () => SIM.f4.params.t > 2.5 && SIM.f4.params.lever === 1, () => "Thrust trails behind and then arrives in a rush: it goes roughly with fan speed cubed."],
+    ["Mid-way through a spool-up, tap Idle. Does the fan stop at once?", () => SIM.f4.params.lever === 0 && SIM.f4.params.N0 > 30, () => "No: it coasts down along the same lazy curve. Inertia works both ways, which is why you can't brake a fan any faster than you can spin it up."],
+    ["Make me lazy: set τ to 3.00 s. How long to 95% thrust now?", () => Math.abs(SIM.f4.params.tau - 3) < .03, () => `${fmt(SIM.f4.get().t95, 2)} s, more than double the 5-second limit. τ is the clock for everything: triple it, and every time triples.`]]
+};
+const QDONE = {};
+const questDocked = () => !isDeskBeat() && (LAY.cls === 'wide' || (LAY.cls === 'pane' && LAY.W >= 760));
+function questCard(host, id) {
+  const Q = QUESTS[id]; if (!Q) return; const done = QDONE[id] || (QDONE[id] = {});
+  const w = el('div', 'qst'); w.appendChild(el('p', 'lt', `${ico('target')}<span>Your turn</span>`)); const ul = el('ol', ''); w.appendChild(ul); host.appendChild(w);
+  const items = Q.map(([q]) => { const li = el('li', '', `<i aria-hidden="true"></i><span><b>${esc(q)}</b><em aria-live="polite"></em></span>`); ul.appendChild(li); return li; });
+  let seen = 0; const chk = () => { if (!w.isConnected) { if (seen++ > 20) clearInterval(iv); return; } seen = 1; Q.forEach(([, ok, got], k) => { if (!done[k] && safe('quest', ok)) { done[k] = got(); items[k].classList.add('ok'); } items[k].classList.toggle('ok', !!done[k]); $('em', items[k]).textContent = done[k] || ''; }); const nx = Q.findIndex((_, k) => !done[k]); items.forEach((li, k) => li.classList.toggle('nx', k === nx)); };
+  const iv = setInterval(chk, 180); chk();
+}
+MINI.quest = (host, ctx) => { if (questDocked()) { host.className = 'card qhost'; questCard(host, ctx.id); } else host.className = 'qhost qoff'; };
 
 /* ---------- f9: the notebook ---------- */
 let PYO = 'idle', pyInst = null;
