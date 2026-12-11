@@ -1,6 +1,20 @@
 # How jet engines work: architectures & history
 
-Status: not started. A module thread will build `index.html` here.
+Status: **built**. The module page is `index.html` ("One Fire"); design and specification in `design/spec.md`; build record in `BUILD-NOTES.md`.
+
+## How to open it
+
+Open `index.html` in any modern browser: double-click it, or serve the repository and visit `modules/01-architectures-and-history/index.html`. It is one self-contained file. It loads three.js (0.147.0) from `cdn.jsdelivr.net` and fonts from Google Fonts. Without a network, or without WebGL, it switches to a full 2D cutaway and stays fully usable. Progress is saved in the browser. When the page is opened from inside this repository, lessons you mark as learned also tick in the knowledge tree (`../../knowledge-tree/index.html`), and the tree's ticks show here.
+
+## What's inside
+
+- **One engine, nine shapes.** A live 3D cutaway that you reshape with the Dial: turboshaft, turboprop, open fan, geared fan, turbofan, low-bypass, turbojet, ramjet, scramjet. A Speed lever sets the flight Mach number. The readouts come from a small cycle model ("napkin model", right to about 10 to 15%, and right about which engine wins).
+- **Thirteen lessons in three acts** (one per concept below), then **The Studio**. Each has a hook, intuition, "in the engine", maths, a hands-on "Try it", check-yourself questions, and Graduate / PhD "go deeper" notes, at four depths (Beginner to Graduate).
+- **Engine families explorer:** 26 real engines on charts, a size line-up with a human figure, and "Your five".
+- **Time rail:** ninety years of engines, from Whittle's W.1 to the GE9X.
+- **The Studio (capstone):** seven missions, from a rescue helicopter to Mach 6. Choose an engine, size it, defend your choice, and fly it.
+- **Search, keyboard control, reduced motion, light and dark themes, phone layout.**
+- **Offline exercises** in `exercises/`: a balloon-rocket experiment, a printable cutaway-labelling worksheet, and a Python notebook (`napkin-engine.ipynb`) with `engines.csv`. See `exercises/README.md`.
 
 ## Scope
 
@@ -27,8 +41,10 @@ The orientation module. Thrust from momentum, the five-part gas turbine, station
 ## Folder layout
 
 - `index.html`: the module's learning page (self-contained, opens in any browser)
-- `models/`: 3D model scripts or glTF files
-- `exercises/`: notebooks, worksheets and solutions
-- `assets/`: images, data files
+- `design/spec.md`: the design specification the page was built from
+- `BUILD-NOTES.md`: what was built, deviations from the spec, test results
+- `models/`: 3D model scripts or glTF files (the engine is generated in code inside `index.html`, so this is empty)
+- `exercises/`: the offline exercises, notebook and data
+- `assets/`: images, data files (none needed: the page draws everything itself)
 
 Follow the course style guide in the root README.

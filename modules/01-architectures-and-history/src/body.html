@@ -1,0 +1,57 @@
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="window.__archCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" onerror="window.__archCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js" onerror="window.__archCdnFail=1"></script>
+</head>
+<body>
+<div id="app" class="intro booting">
+  <div id="stage">
+    <svg id="sec" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <div class="scrim scrim-top"></div><div class="scrim scrim-bot2 chrome"></div><div class="scrim scrim-side chrome"></div><div class="scrim scrim-bot chrome"></div>
+    <svg id="ovl" aria-hidden="true"></svg>
+    <svg id="pinlines" aria-hidden="true"></svg>
+    <div id="pins" role="group" aria-label="Station numbers"></div>
+    <svg id="leader" aria-hidden="true"></svg>
+    <div id="fig" aria-hidden="true"></div>
+    <div id="dbgsafe"></div>
+  </div>
+  <header id="top" class="chrome">
+    <div class="tl">
+      <a id="treeLink" class="wordmark" href="#" target="_blank" rel="noopener" aria-label="Back to the knowledge tree"><svg class="ico mk" viewBox="0 0 24 24" data-i="mark"></svg><span class="wml">Jet Engine Academy</span></a>
+      <span class="tdiv"></span><span class="mname">One Fire</span>
+    </div>
+    <div class="top-r">
+      <button id="searchBtn" class="ib" type="button" aria-label="Search" data-tip="Search"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg></button>
+      <button id="lessonsBtn" class="pill" type="button" aria-haspopup="dialog"><svg class="ring" viewBox="0 0 24 24" role="img" aria-label="0 of 13 lessons learned"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.69" stroke-dashoffset="59.69"/></svg><span>Lessons</span><span class="cnt" id="cnt">0/13</span></button>
+    </div>
+  </header>
+  <button id="skip" type="button">Skip</button>
+  <section id="cap" class="chrome" aria-label="Guide"></section>
+  <nav id="rail" class="chrome hideintro0" aria-label="Engine family"><svg class="rs" aria-hidden="true"></svg><div class="hitline" id="hitline"></div><ol id="nodes"></ol><div id="handle" role="slider" tabindex="0" aria-label="Engine family dial" aria-valuemin="0" aria-valuemax="8" aria-valuenow="4"><i></i></div></nav>
+  <div id="ctx" class="chrome"></div>
+  <div id="instr" class="chrome">
+    <div class="lever" id="lever"><div class="ln" id="leverName">Airliner cruise</div><div class="lv" id="leverVal">Mach 0.80</div><div class="lt"><div class="track"><i id="leverFill"></i></div><div id="ticks"></div><input id="mach" type="range" min="0" max="1000" step="1" value="450" aria-label="Flight speed"><div class="thumb" id="thumb"><i></i><i></i><i></i></div></div></div>
+    <button id="xplBtn" class="ib" type="button" aria-pressed="false" aria-label="Explode" data-tip="Explode"><svg class="ico" viewBox="0 0 24 24" data-i="explode"></svg></button>
+    <button id="heatBtn" class="ib" type="button" aria-pressed="false" aria-label="Heat view" data-tip="Heat view"><svg class="ico" viewBox="0 0 24 24" data-i="heat"></svg></button>
+    <button id="stBtn" class="ib" type="button" aria-pressed="false" aria-label="Station numbers" data-tip="Station numbers"><svg class="ico" viewBox="0 0 24 24" data-i="pin"></svg></button>
+    <button id="rst" class="ib" type="button" aria-label="Reset view" data-tip="Reset view"><svg class="ico" viewBox="0 0 24 24" data-i="reset"></svg></button>
+  </div>
+  <button id="ctlBtn" class="ib chrome" type="button" aria-expanded="false" aria-controls="ctlPop" aria-label="Controls" data-tip="Controls"><svg class="ico" viewBox="0 0 24 24" data-i="controls"></svg></button>
+  <div id="ctlPop" role="dialog" aria-label="Controls"></div>
+  <div id="morePop" role="dialog" aria-label="More numbers"></div>
+  <aside id="sheet" aria-label="Notebook">
+    <div class="shh"><div class="crumb" id="crumb"></div>
+      <button class="sib" type="button" id="shSearch" aria-label="Search" data-tip="Search"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg></button>
+      <button class="sib" type="button" id="shClose" aria-label="Back to the engine" data-tip="Back to the engine"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div>
+    <div class="shb" id="shb"></div>
+    <div id="ffootSlot"></div>
+  </aside>
+  <div class="nudge" id="nudge" role="status"><p id="nudgeT"></p></div>
+  <div id="srch" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="dim"></div>
+    <div class="panel"><div class="inr"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg><input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="qres" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search lessons, engines, terms…"><button class="sib" type="button" id="qClose" aria-label="Close search" style="color:var(--s-ink)"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div><div class="res" id="qres" role="listbox" aria-label="Results"></div></div>
+  </div>
+  <div id="tip" role="tooltip"></div>
+  <div id="newtag" role="status"></div>
+  <div id="heatlegend" aria-hidden="true"><span>15 °C</span><i></i><span>1,600 °C</span></div>
+  <div id="dbg"></div>
+</div>
