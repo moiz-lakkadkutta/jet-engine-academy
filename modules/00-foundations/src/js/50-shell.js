@@ -320,7 +320,7 @@ function renderFooter() {
   updatePager();
 }
 /* charts shrink to fit the 280 px dock (§4.6), and grow back when the learner asks for all controls or the instrument returns to the page */
-function dockPlots(on) { const dock = $('#dock'); PLOTS.forEach(p => { if (!dock.contains(p.wrap)) return; if (on) { if (p._h0 == null) p._h0 = p.o.h; p.setH(dock.classList.contains('more') ? p._h0 : Math.min(p._h0, LAY.cls === 'wide' ? 164 : 150)); } else if (p._h0 != null) { p.setH(p._h0); p._h0 = null; } }); }
+function dockPlots(on) { const dock = $('#dock'); PLOTS.forEach(p => { if (!dock.contains(p.wrap)) return; if (on) { if (p._h0 == null) p._h0 = p.o.h; p.setH(dock.classList.contains('more') ? p._h0 : Math.min(p._h0, LAY.cls === 'wide' ? p.o.dockH || 164 : 150)); } else if (p._h0 != null) { p.setH(p._h0); p._h0 = null; } }); }
 /* the instrument dock (§4.7): on wide and wide-ish pane, float beats move their first instrument onto the stage */
 function placeDock() {
   const dock = $('#dock'), body = $('#pbody');

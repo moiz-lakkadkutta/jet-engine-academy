@@ -160,6 +160,7 @@ const D2 = {
     const p = SIM.f13.params, X = x => x * 400, Y = y => 300 - y * 300;
     let s = `<image href="${D2._img}" x="0" y="0" width="400" height="300" preserveAspectRatio="none" opacity="${st.fog ? .15 : .9}"/>`;
     if (p.wall) s += `<rect x="${X(.7)}" y="0" width="${X(.3)}" height="300" fill="#0c0f1499"/><line x1="${X(.7)}" x2="${X(.7)}" y1="0" y2="300" stroke="${ACC}" stroke-width="${2 * k}"/>`;
+    const tl = (st.fog || S.beat === 0 ? p.seen : p.trail) || []; if (tl.length > 1 && (S.beat === 0 || p.tmode !== 'swarm')) s += `<polyline points="${tl.map(q => n1(X(q[0])) + ',' + n1(Y(q[1]))).join(' ')}" fill="none" stroke="${INK}" stroke-width="${1.5 * k}"/>`; else if (S.beat && p.tmode === 'swarm') s += tl.map(q => `<circle cx="${n1(X(q[0]))}" cy="${n1(Y(q[1]))}" r="${3 * k}" fill="${INK}"/>`).join('');
     s += `<circle cx="${n1(X(p.x))}" cy="${n1(Y(p.y))}" r="${7 * k}" fill="${ACC}"/>` + T(0, 330, `D ${fmt(2 + 2 * p.x, 2)} m · OPR ${fmt(20 + 50 * p.y, 1)} · index ${fmt(land(p.x, p.y), 2)}`, k, 'start', 'mono', INK);
     const D = 2 + 2 * p.x; s += `<g transform="translate(460 120)"><ellipse cx="0" cy="0" rx="${n1(14 * D)}" ry="${n1(14 * D)}" fill="none" stroke="${INK2}" stroke-width="${2 * k}"/><circle r="12" fill="#5b616b"/></g>` + T(460, 200, 'fan grows with D', k, 'middle', '', INK2);
     return { vb: [-10, -10, 560, 360], svg: s };

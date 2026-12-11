@@ -305,7 +305,7 @@ MINI.foggame = host => {
   }
   function upd() {
     const f = land(pos[0], pos[1]); ro.set('f', fmt(f, 2)); ro.set('n', String(n)); ro.set('d', `${fmt(2 + 2 * pos[0], 2)}<small>m</small> · ${fmt(20 + 50 * pos[1], 0)}<small>OPR</small>`);
-    SIM.f13.params.x = pos[0]; SIM.f13.params.y = pos[1];
+    SIM.f13.params.x = pos[0]; SIM.f13.params.y = pos[1]; SIM.f13.params.seen = seen;
     pl.draw((p, g, c) => {
       p.bg();
       const x0 = p.x(2), x1 = p.x(4), y0 = p.y(70), y1 = p.y(20);
@@ -343,8 +343,9 @@ Object.assign(ACT, {
   f10cold: () => { Object.assign(SIM.f10.params, { N: 100, Td: 500, Tc: 400, cold: 1.25 }); poke(); },
   f10reslam: () => { if (LIVE.f10b) { LIVE.f10b.lockRe(); LIVE.f10b.apply('reslam'); } else Object.assign(SIM.f10.params, { N: 100, Td: 500, Tc: 100 }); },
   f8speed: () => { SIM.f8.set({ M: 2, k: 0, target: 2 }); if (LIVE.f8a) { LIVE.f8a.target.set(2, true); let k = 0; const iv = setInterval(() => { const x = SIM.f8.get(); if (SIM.f8.params.k >= x.run.seq.length - 1 || ++k > 8) { clearInterval(iv); return; } SIM.f8.params.k++; LIVE.f8a.upd(); }, S.rm ? 30 : 420); } },
-  f13zig: () => { if (LIVE.f13) { LIVE.f13.step.set(16); LIVE.f13.set({ method: 'gd', wall: false, start: [.62, .98] }); LIVE.f13.run(40); } },
+  f13zig: () => { if (LIVE.f13) { LIVE.f13.step.set(14); LIVE.f13.set({ method: 'gd', wall: false, start: [.95, .15] }); LIVE.f13.run(40); } },
   f13wall: () => { if (LIVE.f13) { LIVE.f13.set({ method: 'gd', wall: true, start: [.6, .2] }); LIVE.f13.step.set(8); LIVE.f13.run(300); } },
+  f12steak: () => { SIM.f12.params.steak = now(); poke(); },
   f11chalk: () => { if (LIVE.f11) { LIVE.f11.apply('twist'); LIVE.f11.th.set(45); } },
   f12gibbs: () => { if (LIVE.f12b) { const s = LIVE.f12b.waves, t0 = now(), v0 = SIM.f12.params.waves; const f = () => { const k = clamp((now() - t0) / 1500, 0, 1); s.set(Math.round(lerp(v0, 40, k))); if (k < 1 && !S.rm) requestAnimationFrame(f); else s.set(40); }; f(); } }
 });
@@ -353,16 +354,20 @@ Object.assign(ACT, {
 const tryInst = id => host => { host.classList.add('inst'); INST[id](host, {}); };
 Object.assign(TRYUI, {
   'f2.0': tryInst('f2'), 'f3.0': tryInst('f3'), 'f5.0': tryInst('f5'), 'f4.0': tryInst('f4'), 'f6.0': tryInst('f6b'), 'f7.2': tryInst('f7'),
-  'f10.2': tryInst('f10a'), 'f8.1': tryInst('f8a'), 'f13.2': tryInst('f13'), 'f11.0': tryInst('f11'),
+  'f10.2': tryInst('f10a'), 'f8.1': tryInst('f8a'), 'f13.2': tryInst('f13'), 'f11.0': host => { host.classList.add('try11'); tryInst('f11')(host); LIVE.f11.apply('root'); },
   'f9.0': host => nbCell(host, 3), 'f9.1': host => nbCell(host, 1), 'f9.2': host => nbCell(host, 0),
   'f12.2': host => codeBlock(host, CODE_F12, {}),
   'f13.0': host => {
-    const ro = readouts(host, [['d', 'after six steps', 1]]);
+    /* instant: every move of the slider re-runs the six steps */
+    const ro = readouts(host, [['d', 'where six steps land', 1]]); const sq = el('p', 'cap13'); ro.el.appendChild(sq);
     const pl = new Plot(host, { h: 190, xr: [1.5, 5], yr: [6.5, 9.5], xt: 'fan diameter D (m)', yt: 'f (MW)', pad: [26, 16, 42, 46] });
     let a = .2, seq = null;
-    slider(ctl(host), { label: 'Step size α', min: .05, max: 1.5, step: .05, value: a, fmt: v => fmt(v, 2), onInput: v => { a = v; seq = null; TRY_F13.alpha = null; draw(); } });
-    const r = row(host); btn(r, 'Run', 'play', () => { seq = descend1(a, 2, 6); TRY_F13.alpha = a; draw(); });
-    function draw() { pl.draw((p, g, c) => { p.fn(fD, 1.5, 5, c.ink, 2); p.ring(CAP_D1, fD(CAP_D1), c.ink2, 6); if (seq) { seq.forEach((d, i) => { if (i) p.path([[seq[i - 1], fD(seq[i - 1])], [d, fD(d)]], c.ink3, 1.5); p.dot(clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5)), i === seq.length - 1 ? c.acc : c.warm, i === seq.length - 1 ? 6 : 4); }); } p.setAlt(seq ? `Steps with α = ${fmt(a, 2)}: ${seq.map(d => fmt(d, 3)).join(', ')}.` : 'f(D) with its minimum at 3.00 m.'); }); ro.set('d', seq ? U_(isFinite(seq[seq.length - 1]) ? fmt(seq[seq.length - 1], 3) : '–', 'm') : '–'); }
-    draw();
+    slider(ctl(host), { label: 'Step size α', min: .05, max: 1.5, step: .05, value: a, fmt: v => fmt(v, 2), onInput: v => { a = v; run(); } });
+    function run() { seq = descend1(a, 2, 6); TRY_F13.alpha = a; draw(); }
+    function draw() { pl.draw((p, g, c) => { p.fn(fD, 1.5, 5, c.ink, 2); p.ring(CAP_D1, fD(CAP_D1), c.ink2, 6); if (seq) { seq.forEach((d, i) => { if (i) p.path([[clamp(seq[i - 1], 1.5, 5), fD(clamp(seq[i - 1], 1.5, 5))], [clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5))]], c.ink3, 1.5); p.dot(clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5)), i === seq.length - 1 ? c.acc : c.warm, i === seq.length - 1 ? 6 : 4); }); } p.setAlt(seq ? `Steps with α = ${fmt(a, 2)}: ${seq.map(d => fmt(d, 3)).join(', ')}.` : 'f(D) with its minimum at 3.00 m.'); });
+      const last = seq[seq.length - 1], ok = isFinite(last) && last > 0 && last < 50, miss = ok ? Math.abs(last - CAP_D1) : Infinity;
+      ro.set('d', ok ? U_(fmt(last, 3), 'm') : 'blew up');
+      sq.textContent = (ok ? seq.map(d => fmt(d, 2)).join(' → ') : 'Each step overshoots by more than the last.') + (ok ? (miss <= .01 ? ' · within 0.01 m' : ` · ${fmt(miss, 2)} m short of 3.00`) : ''); }
+    run();
   }
 });

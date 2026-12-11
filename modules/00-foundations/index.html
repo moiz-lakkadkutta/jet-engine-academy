@@ -923,6 +923,43 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
 
 .wide #dock{max-height:316px}
 
+/* ---- cluster C lessons (f13, f11, f12), capstone and lab ---- */
+.ix{gap:8px}
+.ix .ih .cps,.ix .ih .ctabs{flex-wrap:nowrap}
+.ix .ih .cp{text-transform:none;letter-spacing:0;min-height:32px}
+.cap13{margin:2px 0 0;font:400 14px/18px var(--f-ui);color:var(--ink-2);flex-basis:100%}
+.desk .cap13{color:var(--s-ink-2)}
+.c13{grid-template-columns:1fr}
+.r13{gap:8px;justify-content:flex-start}
+.r13 .btn-p,.r13 .btn-o{height:40px;padding:0 16px}
+.r13 .ib{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);display:inline-grid;place-items:center}
+.r13 .ib span{display:none}
+.t13{display:flex;gap:0 12px;margin-left:auto}
+.t13 .tg{min-height:36px;gap:8px}
+.wide #dock .inst.ix{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"ih ih" "ch ro" "ch ct" "bt bt";gap:6px 14px}
+.pane #dock .inst.ix{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"ih ih" "ro ct" "ch ch" "bt bt";gap:6px 12px}
+#dock .ix.inst.ix>.ih{grid-area:ih}
+#dock .ix.inst.ix>.ros{grid-area:ro}
+#dock .ix.inst.ix>.chartw{grid-area:ch;align-self:start}
+#dock .ix.inst.ix>.ctlg{grid-area:ct;align-self:start}
+#dock .ix.inst.ix>.btnrow{grid-area:bt}
+.pane .ix .ih>span:first-child,.phone .ix .ih>span:first-child{display:none}
+.pane .ix .t13{margin-left:0}
+.pane #dock:has(.ix){max-height:52%}
+.phone .ix>.chartw{order:9}
+.ix .ih .ctabs button{text-transform:none;letter-spacing:0}
+.ix .r13 .cps{flex-wrap:nowrap}
+#dock .ix .tsl,.phone .ix .tsl{display:none}
+.phone .ix .t13{margin-left:0}
+.c13 .cps{flex-wrap:nowrap}
+.c13 .cp{padding:0 10px}
+.eq span.big{display:inline;width:auto;padding:0;background:none;border:0;border-radius:0;color:inherit}
+.labjump{margin:4px 0 8px}
+.try11 .nc:not(.chartw){display:none}
+.phone .i11 .ros{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px}
+.phone .i11 .ro.big{grid-column:1/-1}
+.phone .i11 .ro:not(.big) b{font-size:17px;line-height:22px}
+
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="window.__jetCdnFail=1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" onerror="window.__jetCdnFail=1"></script>
@@ -1293,7 +1330,8 @@ function ftcs(r, n = 51, Lw = .1, a = 4e-6) {
 }
 mkSim('f12', { L: 3, mat: 'ni', shape: 'hotfaces', tt: 0, waves: 40, running: false }, p => {
   const a = ALPHA[p.mat], t1 = tau1(p.L, a), b = sineCoeffs(SHAPES[p.shape] || SHAPES.hotfaces, 40);
-  const prof = x => { let s = 0; for (let k = 1; k <= 40; k++) s += b[k - 1] * Math.sin(k * PI * x) * Math.exp(-k * k * p.tt); return s; };
+  /* at t = 0 the start shape itself, not its 40-wave copy (whose ripples would read 29 °C, not 20, in the middle) */
+  const prof = x => { if (p.tt <= 0) return x <= 0 || x >= 1 ? 0 : (SHAPES[p.shape] || SHAPES.hotfaces)(x); let s = 0; for (let k = 1; k <= 40; k++) s += b[k - 1] * Math.sin(k * PI * x) * Math.exp(-k * k * p.tt); return s; };
   return { tau1: t1, b, prof, time: p.tt * t1, centre: prof(.5) };
 }, { step(dt) { if (this.params.running) { this.params.tt = Math.min(4, this.params.tt + dt * .25); if (this.params.tt >= 4) this.params.running = false; } },
   golden() { const b = sineCoeffs(SHAPES.hotfaces, 79); let s = 0; for (let k = 1; k <= 79; k++) s += b[k - 1] * Math.sin(k * PI / 2) * Math.exp(-k * k); return { t15: tau1(1.5, 4e-6), t100: tau1(100, 4e-6), centre: 600 + 580 * s, stable: .5 }; } });
@@ -1943,8 +1981,8 @@ L.f13 = {
     ['foggame', 1]
   ],
   intu: [
-    sy(1, "Shapes are illustrative. Real design spaces have hundreds of dimensions.", { small: true }),
     ins(1, 'f13'),
+    sy(1, "Shapes are illustrative. Real design spaces have hundreds of dimensions.", { small: true }),
     sy(1, "Downhill steps are cheap and can be fooled. The swarm tries designs all over the map, keeps the best, breeds variations, and repeats, as evolution does. It finds the true valley nearly every time and pays for it with ten times as many tests. When one test is a week on a supercomputer, that matters."),
     pr(2, { id: 'zig', ww: true, q: "In the long narrow valley, with a big step size, which path does steepest descent take?", o: ['Straight down the valley floor', 'A zig-zag from wall to wall', 'A spiral'], a: 1, act: 'f13zig',
       r: ["A zig-zag.", "The steepest way down points across a narrow valley, not along it. So the path bounces between the walls and crawls. Steepest is not fastest. Momentum, or methods that sense curvature, fix this."] }),
@@ -1972,7 +2010,7 @@ L.f13 = {
     ['worked', 1, 'Five downhill steps', [['f′(2.0) = −40.54/8 + 1.5 = −3.57', ''], ['D = 2.0 + 0.2 × 3.57 = 2.714', ''], ['f′(2.714) = −0.528  →  D = 2.819', 'Then 2.881, 2.920, 2.946.']]]
   ],
   tries: [
-    { lv: 2, kind: 'alpha', q: "Choose a step size α that gets from 2.0 m to within 0.01 m of the best in six steps or fewer. Press Run, then Check.", read: () => TRY_F13.alpha,
+    { lv: 2, kind: 'alpha', q: "Choose a step size α that gets from 2.0 m to within 0.01 m of the best (3.00 m) in six steps. Slide α and watch the steps land, then Check.", read: () => TRY_F13.alpha,
       right: "Right. α = 0.6 does it in six, 0.75 in five. Bigger steps get there faster, until they get too bold.", hints: ["α = 0.2 is far too timid.", "Try something between 0.5 and 0.8."] },
     { lv: 2, q: "The wing allows only a 2.8 m fan. How much more power is wasted than at the 3.0 m optimum, in kW?", unit: 'kW', ans: 33, lo: 30, hi: 37, slips: [[6.787, .01, "That is f(2.8) itself, in MW. Subtract f at the optimum, 6.752 MW, and give the answer in kW."]],
       right: "Only 33 kW out of 6,750: half a percent. The bottom of a valley is flat. Near an optimum you can move a design a long way for almost nothing, and engineers spend that slack on everything the model left out.", rightWW: true, hints: ["Work out f(2.8) and f(3.0).", "f(2.8) = 6.785 MW, f(3.0) = 6.752 MW."],
@@ -2035,7 +2073,7 @@ L.f11 = {
     ]]
   ],
   tries: [
-    { lv: 3, kind: 'stage', q: "On the stage, preset 'Blade root': turn the cube until the shear arrows vanish. What angle? Press Check when you are there.", unit: '°', read: () => SIM.f11.params.th, ok: v => (v >= 13 && v <= 15.5) || (v >= -77 && v <= -74.5),
+    { lv: 2, kind: 'stage', q: "On the stage, preset 'Blade root': turn the cube until the shear arrows vanish. What angle? Press Check when you are there.", unit: '°', read: () => SIM.f11.params.th, ok: v => (v >= 13 && v <= 15.5) || (v >= -77 && v <= -74.5),
       right: "Right. About 14°: the principal direction.", hints: ["Watch the shear readout and aim for zero.", "It is a small positive angle, under 20°."] },
     { lv: 3, kind: 'multi', q: "A bar is pulled with 400 MPa. What is the largest shear stress inside it, and on a plane at what angle?", fields: [['MPa', 200, .02], ['°', 45, .03]],
       right: "Right. Half the pull, on the 45° planes. Ductile metals pulled to failure show exactly those slanted slip lines.", hints: ["Mohr's circle for pure pull has centre 200 and radius 200.", "The top of the circle is at 2θ = 90°."] },
@@ -3361,6 +3399,7 @@ INST.f8c = host => {
 
 /* ---------------- I-f13 race the methods ---------------- */
 const LANDIMG = {};
+ICONS.again = '<path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M6.5 3v4.2h4.2"/>';
 function landImage(w, h, wall, fog) {
   const cv = D_.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); const im = g.createImageData(w, h);
   const band = (x, y) => Math.floor((land(x, y) - 96) / 2);
@@ -3378,23 +3417,23 @@ function mapPlot(host, h) {
   return pl;
 }
 INST.f13 = host => {
-  ihead(host, 'Race the methods', { stage: 1 });
+  /* one screen, no scrolling: method chips in the header, chart beside the controls, Play/Step always in view (dock, pane and phone) */
+  host.classList.add('ix'); const hd0 = ihead(host, 'Race the methods', { stage: 1 });
   const sim = SIM.f13, P = sim.params;
-  const ro = readouts(host, [['b', 'best fuel-burn index', 1], ['n', 'designs tested'], ['d', 'best design']]);
-  $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
-  const box = chartBox(host); const pl = mapPlot(box, phoneH(240));
-  const cw = el('div', 'nc'); cw.style.cssText = 'display:flex;flex-direction:column;gap:8px'; host.appendChild(cw);
   let method = 'gd', mom = false, wall = P.wall, start = [.1, .12], path = [], vel = [0, 0], swarm = null, gen = 0, tests = 0, best = null, playing = false;
-  segChips(cw, [['gd', 'Downhill steps'], ['swarm', 'Swarm']], method, k => { method = k; reset(); });
-  const g = ctl(host);
+  const mc = segChips(hd0, [['gd', 'Downhill'], ['swarm', 'Swarm']], method, k => { method = k; reset(); }); hd0.insertBefore(mc.el, $('.ib', hd0));
+  const ro = readouts(host, [['b', 'best fuel-burn index', 1]]); const cap = el('p', 'cap13'); ro.el.appendChild(cap);
+  const box = chartBox(host); const pl = mapPlot(box, phoneH(240));
+  const g = ctl(host, 'c13');
   const sS = slider(g, { label: 'Step size', min: 1, max: 16, step: 1, value: P.step, fmt: v => fmt(v), onInput: v => { P.step = v; } });
-  const tw = el('div', 'nc'); tw.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px'; host.appendChild(tw);
+  const r = row(host, 'r13');
+  const stop = () => { playing = false; pb.lastChild.textContent = 'Play'; };
+  const pb = btn(r, 'Play', 'play', () => { if (playing) return stop(); playing = true; pb.lastChild.textContent = 'Pause'; let acc = 0; tick(dt => { if (!playing || !host.isConnected) return false; acc += dt; const per = method === 'gd' ? .03 : .35; while (acc > per) { acc -= per; if (!stepOnce()) { stop(); upd(); return false; } } upd(); }); }, 'btn-p');
+  btn(r, 'Step', 'step', () => { stepOnce(); upd(); });
+  btn(r, '', 'again', () => { stop(); reset(); }, 'ib').setAttribute('aria-label', 'Reset the run');
+  const tw = el('div', 't13'); r.appendChild(tw);
   toggle(tw, 'Momentum', mom, v => { mom = v; reset(); });
-  toggle(tw, 'Wing limit: D ≤ 3.4 m', wall, v => { wall = v; P.wall = v; reset(); });
-  const r = row(host);
-  const pb = btn(r, 'Play', 'play', () => { if (playing) { playing = false; pb.lastChild.textContent = 'Play'; return; } playing = true; pb.lastChild.textContent = 'Pause'; let acc = 0; tick(dt => { if (!playing || !host.isConnected) return false; acc += dt; while (acc > (method === 'gd' ? .03 : .35)) { acc -= method === 'gd' ? .03 : .35; if (!stepOnce()) { playing = false; pb.lastChild.textContent = 'Play'; upd(); return false; } } upd(); }); });
-  btn(r, 'Step', 'step', () => { stepOnce(); upd(); }, 'btn-o nc');
-  btn(r, 'Reset', 'reset', () => { playing = false; pb.lastChild.textContent = 'Play'; reset(); }, 'lnk');
+  const wt = toggle(tw, 'Wing limit', wall, v => { wall = v; P.wall = v; reset(); }); wt.title = 'Fan no bigger than 3.4 m';
   const clip = p => [clamp(p[0], 0, wall ? .7 : 1), clamp(p[1], 0, 1)];
   const consider = p => { const f = land(p[0], p[1]); if (!best || f < best[2]) best = [p[0], p[1], f]; };
   function reset() { path = [start.slice()]; vel = [0, 0]; swarm = null; gen = 0; tests = 1; best = null; consider(start); upd(); }
@@ -3415,7 +3454,10 @@ INST.f13 = host => {
   const hd = handle(pl, { label: 'Start flag', pos: () => [pl.px(start[0]), pl.py(start[1])], drag: (X, Y) => { start = clip([clamp(pl.ux(X), 0, 1), clamp(pl.uy(Y), 0, 1)]); reset(); }, key: (dx, dy) => { start = clip([start[0] + dx * .01, start[1] + dy * .01]); reset(); }, valtext: () => `D ${fmt(2 + 2 * start[0], 2)} m, OPR ${fmt(20 + 50 * start[1], 1)}` });
   function upd() {
     if (best) { P.x = best[0]; P.y = best[1]; if (wall) TRY_F13.wallBest = { x: best[0], y: best[1] }; }
-    ro.set('b', best ? fmt(best[2], 2) : '–'); ro.set('n', String(tests)); ro.set('d', best ? `${fmt(2 + 2 * best[0], 2)}<small>m</small> · ${fmt(20 + 50 * best[1], 1)}<small>OPR</small>` : '–');
+    /* the stage draws the same run on the terrain */
+    P.trail = method === 'gd' ? path : (swarm || []); P.tmode = method; P.tv = (P.tv || 0) + 1; P.seen = null;
+    ro.set('b', best ? fmt(best[2], 2) : '–');
+    cap.innerHTML = `${fmt(tests)} design${tests === 1 ? '' : 's'} tested<br>best at D ${best ? fmt(2 + 2 * best[0], 2) : '–'} m · OPR ${best ? fmt(20 + 50 * best[1], 1) : '–'}`;
     pl.draw((p, g2, c) => {
       p.bg();
       if (wall) { g2.save(); g2.fillStyle = '#0c0f1499'; g2.fillRect(p.px(.7), p.py(1), p.px(1) - p.px(.7), p.py(0) - p.py(1)); g2.strokeStyle = c.acc; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(p.px(.7), p.py(0)); g2.lineTo(p.px(.7), p.py(1)); g2.stroke(); g2.restore(); p.label('wing limit', p.px(.7) - 6, p.py(.95), c.accT, 'right', { bg: '#0c0f14cc' }); }
@@ -3427,22 +3469,23 @@ INST.f13 = host => {
     });
     hd.place(); poke();
   }
-  reset(); LIVE.f13 = { step: sS, run: n => { for (let i = 0; i < n; i++) if (!stepOnce()) break; upd(); return best; }, set: o => { if (o.method) method = o.method; if (o.wall != null) { wall = o.wall; P.wall = wall; } if (o.start) start = o.start; reset(); } };
+  reset(); LIVE.f13 = { step: sS, run: n => { for (let i = 0; i < n; i++) if (!stepOnce()) break; upd(); return best; }, set: o => { if (o.method) { method = o.method; mc.set(method); } if (o.wall != null) { wall = o.wall; P.wall = wall; wt.setAttribute('aria-pressed', String(wall)); } if (o.start) start = o.start; reset(); } };
 };
 
 /* ---------------- I-f11 turn the cube ---------------- */
 INST.f11 = host => {
-  ihead(host, 'Turn the cube', { stage: 1 });
+  host.classList.add('i11'); ihead(host, 'Turn the cube', { stage: 1 });
   const sim = SIM.f11, P = sim.params;
-  const ro = readouts(host, [['sh', 'shear on the turned face', 1], ['s1', 'largest principal stress'], ['s2', 'smallest'], ['vm', 'von Mises']]);
+  const ro = readouts(host, [['sh', 'shear on the turned face', 1], ['s1', 'largest, σ₁'], ['s2', 'smallest, σ₂'], ['vm', 'von Mises']]);
   $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
-  const box = chartBox(host); const pl = new Plot(box, { h: phoneH(230), xr: [-100, 400], yr: [-150, 150], xt: 'normal stress (MPa)', yt: 'shear (MPa)', pad: [26, 16, 42, 50] });
-  const g = ctl(host);
+  /* the angle, the one control that matters first, sits right under the readouts; the circle follows; the stress inputs come last */
+  let g = ctl(host);
   const mk = (label, key, min, max, step, u, html) => slider(g, { label, html, min, max, step, value: P[key], fmt: v => U_(fmt(v, step < 1 ? 1 : 0), u), onInput: v => { P[key] = v; upd(); } });
   const sT = mk('Angle θ', 'th', -90, 90, .5, '°');
-  const sx = mk('σx', 'sx', -300, 600, 2.5, 'MPa', 'σ<sub>x</sub>'), sy = mk('σy', 'sy', -300, 600, 2.5, 'MPa', 'σ<sub>y</sub>'), st = mk('τ', 't', -200, 200, 2.5, 'MPa');
-  [sx, sy, st].forEach(s => s.el.classList.add('nc'));
+  const box = chartBox(host); const pl = new Plot(box, { h: phoneH(250), dockH: 270, xr: [-100, 400], yr: [-150, 150], xt: 'normal stress (MPa)', yt: 'shear (MPa)', pad: [26, 16, 42, 50] });
   const cw = el('div', 'nc'); host.appendChild(cw);
+  g = ctl(host, 'nc');
+  const sx = mk('σx', 'sx', -300, 600, 2.5, 'MPa', 'σ<sub>x</sub>'), sy = mk('σy', 'sy', -300, 600, 2.5, 'MPa', 'σ<sub>y</sub>'), st = mk('τ', 't', -200, 200, 2.5, 'MPa');
   const PRE = { root: [222.5, 0, 60], pull: [400, 0, 0], twist: [0, 0, 150], water: [-100, -100, 0] };
   const pc = segChips(cw, [['root', 'Blade root'], ['pull', 'Pure pull'], ['twist', 'Pure twist'], ['water', 'Deep water']], 'root', k => apply(k));
   function apply(k) { const [a, b, t] = PRE[k]; Object.assign(P, { sx: a, sy: b, t, th: 0 }); sx.set(a, true); sy.set(b, true); st.set(t, true); sT.set(0, true); pc.set(k); upd(); }
@@ -3451,7 +3494,7 @@ INST.f11 = host => {
     ro.set('sh', U_(fmt(x.txy, 1), 'MPa')); ro.set('s1', U_(fmt(x.s1, 1), 'MPa')); ro.set('s2', U_(fmt(x.s2, 1), 'MPa')); ro.set('vm', U_(fmt(x.vm, 1), 'MPa'));
     /* equal scales */
     let hh = 1;
-    pl.o.pre = q => { const W = q.W, H = q.o.h, [pt, pr, pb, pL] = q.o.pad, R = Math.max(x.R, 20), span = 2.6 * R; const pxPer = Math.min((W - pL - pr) / span, (H - pt - pb) / span); const hw = (W - pL - pr) / pxPer / 2; hh = (H - pt - pb) / pxPer / 2; q.o.xr = [x.c - hw, x.c + hw]; q.o.yr = [-hh, hh]; };
+    pl.o.pre = q => { const W = q.W, H = q.o.h, [pt, pr, pb, pL] = q.o.pad, R = Math.max(x.R, 20), span = 2.35 * R; const pxPer = Math.min((W - pL - pr) / span, (H - pt - pb) / span); const hw = (W - pL - pr) / pxPer / 2; hh = (H - pt - pb) / pxPer / 2; q.o.xr = [x.c - hw, x.c + hw]; q.o.yr = [-hh, hh]; };
     pl.draw((p, g2, c) => {
       p.path([[p.o.xr[0], 0], [p.o.xr[1], 0]], c.ink3, 1); p.path([[0, -hh], [0, hh]], c.ink3, 1);
       const pts = []; for (let k = 0; k <= 120; k++) { const a = 2 * PI * k / 120; pts.push([x.c + x.R * Math.cos(a), x.R * Math.sin(a)]); } p.path(pts, c.ink, 2);
@@ -3475,23 +3518,22 @@ let OWN = null;
 SHAPES.own = x => { if (!OWN) return -1; const i = clamp(x * (OWN.length - 1), 0, OWN.length - 1), a = Math.floor(i), b = Math.min(a + 1, OWN.length - 1); return lerp(OWN[a], OWN[b], i - a); };
 const SHAPE_T = { hotfaces: [600, 580], spot: [20, 580], step: [310, 290], own: [600, 580] };
 INST.f12a = host => {
-  ihead(host, 'Heat in a wall', { stage: 1 });
+  /* one screen: tabs in the header, the chart beside the controls, Play always in view */
+  host.classList.add('ix'); const hd0 = ihead(host, 'Heat in a wall', { stage: 1 });
   const sim = SIM.f12, P = sim.params;
-  const ro = readouts(host, [['t1', 'time constant τ₁', 1], ['tm', 'time'], ['c', 'centre temperature']]);
-  $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
-  const [ba, bb] = chartTabs(host, ['Temperature', 'Sine ingredients']);
+  const ro = readouts(host, [['t1', 'time constant τ₁', 1]]); const cap = el('p', 'cap13'); ro.el.appendChild(cap);
+  const [ba, bb] = chartTabs(host, ['Temperature', 'Sine waves']); hd0.insertBefore($('.ctabs', host), $('.ib', hd0));
   const A = new Plot(ba, { h: phoneH(190), xr: [0, 1], yr: [0, 700], xt: 'across the wall', yt: 'temperature (°C)', pad: [26, 16, 42, 50], xticks: [0, .5, 1], fx: v => v === 0 ? 'face' : v === 1 ? 'face' : 'middle' });
   const B = new Plot(bb, { h: phoneH(150), xr: [.4, 12.6], yr: [-1.4, 1.4], xt: 'wave number n', yt: 'amount', pad: [26, 16, 42, 50], xticks: [1, 3, 5, 7, 9, 11], fx: v => fmt(v) });
-  const g = ctl(host);
+  const g = ctl(host, 'c13');
   const sL = slider(g, { label: 'Thickness', min: .2, max: 100, log: true, value: P.L, fmt: v => U_(fmtS(v, 2), 'mm'), onInput: v => { P.L = v; upd(); } });
   const sTt = slider(g, { label: 'Time', min: 0, max: 4, step: .01, value: P.tt, fmt: v => U_(fmt(v, 2), '× τ₁'), onInput: v => { P.tt = v; P.running = false; upd(); } });
-  sTt.el.classList.add('nc');
-  const cw = el('div', 'nc'); cw.style.cssText = 'display:flex;flex-direction:column;gap:8px'; host.appendChild(cw);
-  segChips(cw, [['coat', 'Ceramic coating (0.4 mm²/s)'], ['ni', 'Nickel alloy (4 mm²/s)']], P.mat, k => { P.mat = k; upd(); });
-  const shp = segChips(cw, [['hotfaces', 'Cold wall, hot faces'], ['spot', 'Hot spot in the middle'], ['step', 'Sharp step'], ['own', 'Draw your own']], P.shape, k => { P.shape = k; P.tt = 0; sTt.set(0, true); if (k === 'own' && !OWN) OWN = new Array(41).fill(-1); upd(); });
-  const r = row(host);
-  const pb = btn(r, 'Play', 'play', () => { if (P.running) { P.running = false; return; } if (P.tt >= 4) P.tt = 0; P.running = true; tick(dt => { if (!host.isConnected) return false; sim.step(dt); sTt.set(P.tt, true); upd(); if (!P.running) { pb.lastChild.textContent = 'Play'; return false; } pb.lastChild.textContent = 'Pause'; }); });
-  btn(r, 'Reset', 'reset', () => { P.running = false; P.tt = 0; sTt.set(0, true); upd(); }, 'lnk');
+  sTt.el.classList.add('tsl');
+  segChips(g, [['coat', 'Coating'], ['ni', 'Nickel alloy']], P.mat, k => { P.mat = k; upd(); });
+  const r = row(host, 'r13');
+  const pb = btn(r, 'Play', 'play', () => { if (P.running) { P.running = false; return; } if (P.tt >= 4) P.tt = 0; P.running = true; tick(dt => { if (!host.isConnected) return false; sim.step(dt); sTt.set(P.tt, true); upd(); if (!P.running) { pb.lastChild.textContent = 'Play'; return false; } pb.lastChild.textContent = 'Pause'; }); }, 'btn-p');
+  btn(r, '', 'again', () => { P.running = false; P.tt = 0; sTt.set(0, true); upd(); }, 'ib').setAttribute('aria-label', 'Back to the start');
+  const shp = segChips(r, [['hotfaces', 'Hot faces'], ['spot', 'Hot spot'], ['step', 'Step'], ['own', 'Draw']], P.shape, k => { P.shape = k; P.tt = 0; sTt.set(0, true); if (k === 'own' && !OWN) OWN = new Array(41).fill(-1); upd(); });
   /* sketch the starting profile on the chart */
   let drawing = false;
   const sketch = e => { if (P.shape !== 'own') return; const rc = A.cv.getBoundingClientRect(); const x = clamp(A.ix(e.clientX - rc.left), 0, 1), T = clamp(A.iy(e.clientY - rc.top), 20, 600); const v = (T - 600) / 580; OWN[Math.round(x * 40)] = v; P.tt = 0; upd(); };
@@ -3500,11 +3542,11 @@ INST.f12a = host => {
   A.cv.addEventListener('pointerup', () => { drawing = false; A.cv.classList.remove('drag'); });
   function upd() {
     const x = sim.get(), [Ts, dT] = SHAPE_T[P.shape] || SHAPE_T.hotfaces;
-    ro.set('t1', U_(fmtS(x.tau1, 3), 's')); ro.set('tm', U_(fmtS(x.time, 3), 's')); ro.set('c', U_(fmt(Ts + dT * x.centre), '°C'));
+    ro.set('t1', U_(fmtS(x.tau1, 3), 's')); cap.textContent = `t = ${fmtS(x.time, 3)} s · centre ${fmt(Ts + dT * x.centre)} °C`;
     A.draw((p, g2, c) => {
       p.fn(s => Ts + dT * (SHAPES[P.shape] || SHAPES.hotfaces)(s), .0, 1, c.ink3, 1.5, [4, 4], 200);
       p.fn(s => Ts + dT * x.prof(s), 0, 1, c.warm, 2.5, null, 200);
-      p.label('start', p.x(.5) + 8, p.y(Ts + dT * (SHAPES[P.shape] || SHAPES.hotfaces)(.5)) + 14, c.ink3);
+      p.label('start', p.x(.3), p.y(Ts + dT * (SHAPES[P.shape] || SHAPES.hotfaces)(.3)) - 12, c.ink3, 'center', { up: true });
       p.label(`now: ${fmt(Ts + dT * x.centre)} °C in the middle`, p.x(.5), p.y(680), c.warm, 'center');
       if (P.shape === 'own') p.label('Draw on the chart', p.x(.02), p.y(60), c.ink2);
       p.setAlt(`Temperature across a ${fmtS(P.L, 2)} mm wall after ${fmtS(x.time, 3)} s: ${fmt(Ts + dT * x.centre)} °C in the middle.`);
@@ -3844,7 +3886,7 @@ MINI.foggame = host => {
   }
   function upd() {
     const f = land(pos[0], pos[1]); ro.set('f', fmt(f, 2)); ro.set('n', String(n)); ro.set('d', `${fmt(2 + 2 * pos[0], 2)}<small>m</small> · ${fmt(20 + 50 * pos[1], 0)}<small>OPR</small>`);
-    SIM.f13.params.x = pos[0]; SIM.f13.params.y = pos[1];
+    SIM.f13.params.x = pos[0]; SIM.f13.params.y = pos[1]; SIM.f13.params.seen = seen;
     pl.draw((p, g, c) => {
       p.bg();
       const x0 = p.x(2), x1 = p.x(4), y0 = p.y(70), y1 = p.y(20);
@@ -3882,8 +3924,9 @@ Object.assign(ACT, {
   f10cold: () => { Object.assign(SIM.f10.params, { N: 100, Td: 500, Tc: 400, cold: 1.25 }); poke(); },
   f10reslam: () => { if (LIVE.f10b) { LIVE.f10b.lockRe(); LIVE.f10b.apply('reslam'); } else Object.assign(SIM.f10.params, { N: 100, Td: 500, Tc: 100 }); },
   f8speed: () => { SIM.f8.set({ M: 2, k: 0, target: 2 }); if (LIVE.f8a) { LIVE.f8a.target.set(2, true); let k = 0; const iv = setInterval(() => { const x = SIM.f8.get(); if (SIM.f8.params.k >= x.run.seq.length - 1 || ++k > 8) { clearInterval(iv); return; } SIM.f8.params.k++; LIVE.f8a.upd(); }, S.rm ? 30 : 420); } },
-  f13zig: () => { if (LIVE.f13) { LIVE.f13.step.set(16); LIVE.f13.set({ method: 'gd', wall: false, start: [.62, .98] }); LIVE.f13.run(40); } },
+  f13zig: () => { if (LIVE.f13) { LIVE.f13.step.set(14); LIVE.f13.set({ method: 'gd', wall: false, start: [.95, .15] }); LIVE.f13.run(40); } },
   f13wall: () => { if (LIVE.f13) { LIVE.f13.set({ method: 'gd', wall: true, start: [.6, .2] }); LIVE.f13.step.set(8); LIVE.f13.run(300); } },
+  f12steak: () => { SIM.f12.params.steak = now(); poke(); },
   f11chalk: () => { if (LIVE.f11) { LIVE.f11.apply('twist'); LIVE.f11.th.set(45); } },
   f12gibbs: () => { if (LIVE.f12b) { const s = LIVE.f12b.waves, t0 = now(), v0 = SIM.f12.params.waves; const f = () => { const k = clamp((now() - t0) / 1500, 0, 1); s.set(Math.round(lerp(v0, 40, k))); if (k < 1 && !S.rm) requestAnimationFrame(f); else s.set(40); }; f(); } }
 });
@@ -3892,17 +3935,21 @@ Object.assign(ACT, {
 const tryInst = id => host => { host.classList.add('inst'); INST[id](host, {}); };
 Object.assign(TRYUI, {
   'f2.0': tryInst('f2'), 'f3.0': tryInst('f3'), 'f5.0': tryInst('f5'), 'f4.0': tryInst('f4'), 'f6.0': tryInst('f6b'), 'f7.2': tryInst('f7'),
-  'f10.2': tryInst('f10a'), 'f8.1': tryInst('f8a'), 'f13.2': tryInst('f13'), 'f11.0': tryInst('f11'),
+  'f10.2': tryInst('f10a'), 'f8.1': tryInst('f8a'), 'f13.2': tryInst('f13'), 'f11.0': host => { host.classList.add('try11'); tryInst('f11')(host); LIVE.f11.apply('root'); },
   'f9.0': host => nbCell(host, 3), 'f9.1': host => nbCell(host, 1), 'f9.2': host => nbCell(host, 0),
   'f12.2': host => codeBlock(host, CODE_F12, {}),
   'f13.0': host => {
-    const ro = readouts(host, [['d', 'after six steps', 1]]);
+    /* instant: every move of the slider re-runs the six steps */
+    const ro = readouts(host, [['d', 'where six steps land', 1]]); const sq = el('p', 'cap13'); ro.el.appendChild(sq);
     const pl = new Plot(host, { h: 190, xr: [1.5, 5], yr: [6.5, 9.5], xt: 'fan diameter D (m)', yt: 'f (MW)', pad: [26, 16, 42, 46] });
     let a = .2, seq = null;
-    slider(ctl(host), { label: 'Step size α', min: .05, max: 1.5, step: .05, value: a, fmt: v => fmt(v, 2), onInput: v => { a = v; seq = null; TRY_F13.alpha = null; draw(); } });
-    const r = row(host); btn(r, 'Run', 'play', () => { seq = descend1(a, 2, 6); TRY_F13.alpha = a; draw(); });
-    function draw() { pl.draw((p, g, c) => { p.fn(fD, 1.5, 5, c.ink, 2); p.ring(CAP_D1, fD(CAP_D1), c.ink2, 6); if (seq) { seq.forEach((d, i) => { if (i) p.path([[seq[i - 1], fD(seq[i - 1])], [d, fD(d)]], c.ink3, 1.5); p.dot(clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5)), i === seq.length - 1 ? c.acc : c.warm, i === seq.length - 1 ? 6 : 4); }); } p.setAlt(seq ? `Steps with α = ${fmt(a, 2)}: ${seq.map(d => fmt(d, 3)).join(', ')}.` : 'f(D) with its minimum at 3.00 m.'); }); ro.set('d', seq ? U_(isFinite(seq[seq.length - 1]) ? fmt(seq[seq.length - 1], 3) : '–', 'm') : '–'); }
-    draw();
+    slider(ctl(host), { label: 'Step size α', min: .05, max: 1.5, step: .05, value: a, fmt: v => fmt(v, 2), onInput: v => { a = v; run(); } });
+    function run() { seq = descend1(a, 2, 6); TRY_F13.alpha = a; draw(); }
+    function draw() { pl.draw((p, g, c) => { p.fn(fD, 1.5, 5, c.ink, 2); p.ring(CAP_D1, fD(CAP_D1), c.ink2, 6); if (seq) { seq.forEach((d, i) => { if (i) p.path([[clamp(seq[i - 1], 1.5, 5), fD(clamp(seq[i - 1], 1.5, 5))], [clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5))]], c.ink3, 1.5); p.dot(clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5)), i === seq.length - 1 ? c.acc : c.warm, i === seq.length - 1 ? 6 : 4); }); } p.setAlt(seq ? `Steps with α = ${fmt(a, 2)}: ${seq.map(d => fmt(d, 3)).join(', ')}.` : 'f(D) with its minimum at 3.00 m.'); });
+      const last = seq[seq.length - 1], ok = isFinite(last) && last > 0 && last < 50, miss = ok ? Math.abs(last - CAP_D1) : Infinity;
+      ro.set('d', ok ? U_(fmt(last, 3), 'm') : 'blew up');
+      sq.textContent = (ok ? seq.map(d => fmt(d, 2)).join(' → ') : 'Each step overshoots by more than the last.') + (ok ? (miss <= .01 ? ' · within 0.01 m' : ` · ${fmt(miss, 2)} m short of 3.00`) : ''); }
+    run();
   }
 });
 
@@ -4229,7 +4276,7 @@ function renderFooter() {
   updatePager();
 }
 /* charts shrink to fit the 280 px dock (§4.6), and grow back when the learner asks for all controls or the instrument returns to the page */
-function dockPlots(on) { const dock = $('#dock'); PLOTS.forEach(p => { if (!dock.contains(p.wrap)) return; if (on) { if (p._h0 == null) p._h0 = p.o.h; p.setH(dock.classList.contains('more') ? p._h0 : Math.min(p._h0, LAY.cls === 'wide' ? 164 : 150)); } else if (p._h0 != null) { p.setH(p._h0); p._h0 = null; } }); }
+function dockPlots(on) { const dock = $('#dock'); PLOTS.forEach(p => { if (!dock.contains(p.wrap)) return; if (on) { if (p._h0 == null) p._h0 = p.o.h; p.setH(dock.classList.contains('more') ? p._h0 : Math.min(p._h0, LAY.cls === 'wide' ? p.o.dockH || 164 : 150)); } else if (p._h0 != null) { p.setH(p._h0); p._h0 = null; } }); }
 /* the instrument dock (§4.7): on wide and wide-ish pane, float beats move their first instrument onto the stage */
 function placeDock() {
   const dock = $('#dock'), body = $('#pbody');
@@ -4715,6 +4762,7 @@ const D2 = {
     const p = SIM.f13.params, X = x => x * 400, Y = y => 300 - y * 300;
     let s = `<image href="${D2._img}" x="0" y="0" width="400" height="300" preserveAspectRatio="none" opacity="${st.fog ? .15 : .9}"/>`;
     if (p.wall) s += `<rect x="${X(.7)}" y="0" width="${X(.3)}" height="300" fill="#0c0f1499"/><line x1="${X(.7)}" x2="${X(.7)}" y1="0" y2="300" stroke="${ACC}" stroke-width="${2 * k}"/>`;
+    const tl = (st.fog || S.beat === 0 ? p.seen : p.trail) || []; if (tl.length > 1 && (S.beat === 0 || p.tmode !== 'swarm')) s += `<polyline points="${tl.map(q => n1(X(q[0])) + ',' + n1(Y(q[1]))).join(' ')}" fill="none" stroke="${INK}" stroke-width="${1.5 * k}"/>`; else if (S.beat && p.tmode === 'swarm') s += tl.map(q => `<circle cx="${n1(X(q[0]))}" cy="${n1(Y(q[1]))}" r="${3 * k}" fill="${INK}"/>`).join('');
     s += `<circle cx="${n1(X(p.x))}" cy="${n1(Y(p.y))}" r="${7 * k}" fill="${ACC}"/>` + T(0, 330, `D ${fmt(2 + 2 * p.x, 2)} m · OPR ${fmt(20 + 50 * p.y, 1)} · index ${fmt(land(p.x, p.y), 2)}`, k, 'start', 'mono', INK);
     const D = 2 + 2 * p.x; s += `<g transform="translate(460 120)"><ellipse cx="0" cy="0" rx="${n1(14 * D)}" ry="${n1(14 * D)}" fill="none" stroke="${INK2}" stroke-width="${2 * k}"/><circle r="12" fill="#5b616b"/></g>` + T(460, 200, 'fan grows with D', k, 'middle', '', INK2);
     return { vb: [-10, -10, 560, 360], svg: s };
@@ -5070,7 +5118,7 @@ const POSES = {
   f10: { t: [0, .78, -7], az: 40, el: 16, w: 2.6, h: 1.95 },
   f8: { t: [0, .6, -12], az: 12, el: 16, w: 3.2, h: 1.9 },
   f13: { t: [.45, .5, 10], az: 18, el: 40, w: 8.4, h: 5.4 },
-  f11: { t: [6.1, .74, 0], az: 40, el: 14, w: 2.5, h: 1.8 },
+  f11: { t: [6.1, .74, 0], az: 14, el: 9, w: 2.6, h: 1.8 },
   f12: { t: [-6, .8, -6], az: 12, el: 10, w: 1.4, h: .9 },
   homeFan: { t: [FANX + .2, AXY + .1, 0], az: 66, el: 8, w: 3.9, h: 3.7 },
   capstone: { t: [1.2, AXY * 1.133 + .3, 0], az: 34, el: 11, w: 10.8, h: 6.8 }, lab: { t: [1.05, AXY + .35, 0], az: 34, el: 11, w: 8.6, h: 5.4 }
@@ -5113,7 +5161,7 @@ function buildCube() {
   const c = new T3.Mesh(new T3.BoxGeometry(.5, .5, .5), new T3.MeshStandardMaterial({ color: col('#a7adb5'), metalness: .75, roughness: .32, transparent: true, opacity: .9 })); g.add(tagPart(c, 'disc')); g.userData.cube = c;
   const ed = new T3.LineSegments(new T3.EdgesGeometry(c.geometry), new T3.LineBasicMaterial({ color: col('#f4f1ea') })); c.add(ed);
   /* where the cube comes from: the root of the engine's fan blade, in its disc slot */
-  const bd = bladeOnDisc({ n: 1 }); bd.scale.setScalar(.82); bd.position.set(-.95, -1.0 - .16, 0); g.add(bd);
+  const bd = bladeOnDisc({ n: 1 }); (bd.userData.blades || []).forEach(b => tagPart(b, 'fan')); bd.scale.setScalar(.82); bd.position.set(-.95, -1.0 - .16, 0); g.add(bd);
   const mk = new T3.Mesh(new T3.BoxGeometry(.06, .06, .06), new T3.MeshBasicMaterial({ color: col('#ff4f00') })); mk.position.set(-.95, -1.0 - .16 + .5 * .82, 0); g.add(mk);
   const ld = new T3.Line(new T3.BufferGeometry().setFromPoints([mk.position.clone(), new T3.Vector3(-.3, -.12, 0)]), new T3.LineDashedMaterial({ color: col('#ff7a3d'), dashSize: .04, gapSize: .03 })); ld.computeLineDistances(); g.add(ld);
   const sh = contactShadow(1.8, 1.0, .7); sh.position.set(-.7, -.996, 0); g.add(sh);
@@ -5127,26 +5175,44 @@ function buildTerrain() {
   /* colour ramp and iso-lines in the fragment shader: no banding */
   const mt = new T3.MeshStandardMaterial({ roughness: .85, metalness: 0, transparent: true, opacity: 1 });
   mt.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float fval; varying float vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = fval;');
+    Object.assign(sh.uniforms, mt.userData.u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float fval; varying float vF; varying vec2 vXY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = fval; vXY = vec2((position.x + 3.) / 6., 1. - (position.z + 2.25) / 4.5);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying float vF;
+varying float vF; varying vec2 vXY; uniform float uFog; uniform int uN; uniform vec3 uSeen[24];
 vec3 rampC(float t){ t=clamp(t,0.,1.); vec3 a=vec3(.247,.612,1.),b=vec3(.561,.816,1.),c=vec3(1.,.851,.627),d=vec3(1.,.604,.235),e=vec3(1.,.31,0.);
  if(t<.25) return mix(a,b,t/.25); if(t<.5) return mix(b,c,(t-.25)/.25); if(t<.75) return mix(c,d,(t-.5)/.25); return mix(d,e,(t-.75)/.25); }`).replace('vec4 diffuseColor = vec4( diffuse, opacity );', `float tt = clamp((vF - 99.) / 60., 0., 1.); vec3 rc = rampC(.05 + tt * .9); rc = pow(rc, vec3(2.2)) * .62;
  float lv = (vF - 96.) / 2.; float fw = fwidth(lv); float iso = 1. - smoothstep(0., fw * 1.2, abs(fract(lv + .5) - .5)); rc = mix(rc, vec3(.03, .035, .045), iso * .55);
+ float clr = 0.; for (int i = 0; i < 24; i++) { if (i >= uN) break; vec3 q = uSeen[i]; clr = max(clr, 1. - smoothstep(q.z * .45, q.z, distance(vXY, q.xy))); }
+ rc = mix(rc, vec3(.012, .014, .018), uFog * (1. - clr));
  vec4 diffuseColor = vec4( rc, opacity );`);
   };
+  mt.userData.u = { uFog: { value: 0 }, uN: { value: 0 }, uSeen: { value: Array.from({ length: 24 }, () => new T3.Vector3()) } };
   mt.extensions = { derivatives: true };
   G.terrMat = mt; g.add(new T3.Mesh(geo, mt));
   const ball = new T3.Mesh(new T3.SphereGeometry(.09, 24, 16), new T3.MeshStandardMaterial({ color: col('#ff4f00'), emissive: col('#ff4f00'), emissiveIntensity: .5 })); g.add(ball); g.userData.ball = ball;
   const wall = new T3.Mesh(new T3.PlaneGeometry(Hh, 1.8), new T3.MeshBasicMaterial({ color: col('#ff4f00'), transparent: true, opacity: .25, side: T3.DoubleSide, depthWrite: false })); wall.rotation.y = PI / 2; wall.position.set(-W / 2 + .7 * W, .9, 0); g.add(wall); g.userData.wall = wall;
-  const eng = new T3.Group(); const nl = wallLoop([[-.8, .95], [-.3, 1.0], [.5, .96], [.8, .86]], .07, 1); eng.add(new T3.Mesh(revolveLoop(nl, 0, 360, 40, true), mat3('composite'))); const fd = new T3.Mesh(new T3.CircleGeometry(.93, 36), mat3('tiDark')); fd.rotation.y = -PI / 2; fd.position.x = -.45; eng.add(fd);
-  eng.scale.setScalar(.5); eng.position.set(3.9, .9, -1.4); g.add(eng); g.userData.eng = eng;
+  /* the design itself, floating above the map: fan diameter grows with D, the core lengthens with pressure ratio */
+  const eng = new T3.Group(); const nl = wallLoop([[-.8, .95], [-.3, 1.0], [.5, .96], [.8, .86]], .07, 1); eng.add(tagPart(new T3.Mesh(revolveLoop(nl, 0, 360, 40, true), mat3('composite')), 'nacelle')); const fd = new T3.Mesh(new T3.CircleGeometry(.93, 36), mat3('tiDark')); fd.rotation.y = -PI / 2; fd.position.x = -.3; eng.add(fd);
+  const bl = new T3.InstancedMesh(new T3.BoxGeometry(.03, .7, .2), mat3('ti'), 16), M4 = new T3.Matrix4(), Q = new T3.Quaternion(); for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI; Q.setFromEuler(new T3.Euler(a, .5, 0, 'XYZ')); M4.compose(new T3.Vector3(-.42, Math.cos(a) * .55, Math.sin(a) * .55), Q, new T3.Vector3(1, 1, 1)); bl.setMatrixAt(i, M4); } eng.add(bl);
+  const sp = new T3.Mesh(new T3.ConeGeometry(.2, .4, 24), mat3('spinner')); sp.rotation.z = PI / 2; sp.position.x = -.6; eng.add(sp);
+  const core = new T3.Mesh(new T3.CylinderGeometry(.42, .3, 1, 28, 1, true), mat3('nickel')); core.rotation.z = PI / 2; core.position.x = 1.1; eng.add(core); g.userData.core = core;
+  eng.rotation.y = .8; eng.scale.setScalar(.5); eng.position.set(3.6, 1.1, -1.2); g.add(eng); g.userData.eng = eng;
+  /* the run itself, drawn on the ground: a downhill path, or the swarm's dots */
+  const tg = new T3.BufferGeometry(); tg.setAttribute('position', new T3.Float32BufferAttribute(new Float32Array(2500 * 3), 3)); const trail = new T3.Line(tg, new T3.LineBasicMaterial({ color: col('#f4f1ea'), toneMapped: false })); trail.renderOrder = 2; g.add(trail);
+  const sg = new T3.BufferGeometry(); sg.setAttribute('position', new T3.Float32BufferAttribute(new Float32Array(24 * 3), 3)); const dots = new T3.Points(sg, new T3.PointsMaterial({ color: col('#f4f1ea'), size: .16, toneMapped: false })); g.add(dots);
+  g.userData.trail = trail; g.userData.dots = dots;
   g.userData.W = W; g.userData.H = Hh; return g;
 }
 function miniEngineGeo() { const nl = wallLoop([[-.5, .3], [-.2, .33], [.3, .31], [.5, .26]], .035, 1); return revolveLoop(nl, 0, 360, 18, true); }
 function buildFleet() { const g = new T3.Group(); g.position.set(0, 0, 18); const geo = miniEngineGeo(); const m = new T3.InstancedMesh(geo, new T3.MeshStandardMaterial({ color: col('#ffffff'), metalness: .3, roughness: .5, side: T3.DoubleSide }), 100); const fan = new T3.InstancedMesh(new T3.CircleGeometry(.3, 16).rotateY(-PI / 2), mat3('tiDark'), 100); const M4 = new T3.Matrix4(); for (let i = 0; i < 100; i++) { M4.makeTranslation(((i % 10) - 4.5) * 1.3, .36, (Math.floor(i / 10) - 4.5) * 1.0); m.setMatrixAt(i, M4); m.setColorAt(i, col('#c9ced4')); M4.makeTranslation(((i % 10) - 4.5) * 1.3 - .3, .36, (Math.floor(i / 10) - 4.5) * 1.0); fan.setMatrixAt(i, M4); } g.add(tagPart(m, 'nacelle')); g.add(fan); const sh = contactShadow(14, 11, .7); g.add(sh); g.userData.m = m; return g; }
 function buildNozzle() { const g = new T3.Group(); g.position.set(0, .6, -12); const pts = []; for (let i = 0; i <= 40; i++) { const x = i / 40 * 3, A = 1 + 1.4 * Math.pow(x - 1, 2) * (x > 1 ? 1 : 2.2); pts.push([x - 1.5, .28 * Math.sqrt(A)]); } const geo = lathe(pts, 48, 0, PI); const cols = new Float32Array(geo.attributes.position.count * 3).fill(.6); geo.setAttribute('color', new T3.BufferAttribute(cols, 3)); const m = new T3.Mesh(geo, new T3.MeshStandardMaterial({ vertexColors: true, side: T3.DoubleSide, roughness: .5, metalness: .2 })); g.add(tagPart(m, 'nozzle')); g.userData.m = m; const ring = new T3.Mesh(new T3.TorusGeometry(.4, .02, 8, 48), new T3.MeshBasicMaterial({ color: col('#ff4f00') })); ring.rotation.y = PI / 2; g.add(ring); g.userData.ring = ring; const sh = contactShadow(3.6, 1.4, .7); sh.position.y = -.596; g.add(sh); return g; }
-function buildTurb() { const g = new T3.Group(); g.position.set(-6, .8, -6); const geo = new T3.BoxGeometry(1.2, .6, .2, 48, 1, 1); const cols = new Float32Array(geo.attributes.position.count * 3).fill(.5); geo.setAttribute('color', new T3.BufferAttribute(cols, 3)); const m = new T3.Mesh(geo, new T3.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .1 })); g.add(tagPart(m, 'turbine')); g.userData.m = m; const sh = contactShadow(1.6, .7, .6); sh.position.y = -.796; g.add(sh); return g; }
+function buildTurb() { const g = new T3.Group(); g.position.set(-6, .8, -6); const geo = new T3.BoxGeometry(1.2, .6, .2, 48, 1, 1); const cols = new Float32Array(geo.attributes.position.count * 3).fill(.5); geo.setAttribute('color', new T3.BufferAttribute(cols, 3)); const m = new T3.Mesh(geo, new T3.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); m.add(new T3.LineSegments(new T3.EdgesGeometry(geo), new T3.LineBasicMaterial({ color: col('#f4f1ea'), transparent: true, opacity: .5 }))); g.add(tagPart(m, 'turbine')); g.userData.m = m; const sh = contactShadow(1.6, .7, .6); sh.position.y = -.796; g.add(sh);
+  /* the hook's two steaks, 2 cm and 4 cm, heated through their thickness (vertical) */
+  g.userData.steaks = [[.15, -.36], [.3, .36]].map(([h, x]) => { const sg = new T3.BoxGeometry(.6, h, .4, 1, 24, 1); sg.setAttribute('color', new T3.BufferAttribute(new Float32Array(sg.attributes.position.count * 3).fill(.5), 3)); const sm2 = new T3.Mesh(sg, m.material); sm2.add(new T3.LineSegments(new T3.EdgesGeometry(sg), m.children[0].material)); sm2.position.set(x, -.3 + h / 2, 0); sm2.userData.h = h; g.add(sm2); return sm2; });
+  return g; }
+/* temperature → linear vertex colour on the learner's own scale: 20 °C cold blue to 600 °C hot orange */
+const heatCol = (ca, i, T) => { const c = rampRGB(.02 + .8 * clamp((T - 20) / 580, 0, 1)); ca.setXYZ(i, Math.pow(c[0] / 255, 2.2), Math.pow(c[1] / 255, 2.2), Math.pow(c[2] / 255, 2.2)); };
+const STEAKB = sineCoeffs(SHAPES.hotfaces, 30); const steakU = (y, tt) => { if (tt <= 0) return y <= .02 || y >= .98 ? 600 : 20; let s = 0; for (let k = 1; k <= 30; k += 2) s += STEAKB[k - 1] * Math.sin(k * PI * y) * Math.exp(-k * k * tt); return 600 + 580 * s; };
 function buildAtmos() {
   const g = new T3.Group(); g.position.set(-7.5, 0, 0); const r = rng(5), pos = []; for (let i = 0; i < 420; i++) { const u = r(); const h = -Math.log(1 - u * (1 - Math.exp(-15 / 7))) * 7; pos.push((r() - .5) * 1.4, h * .4, (r() - .5) * 1.4); }
   const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.add(new T3.Points(geo, new T3.PointsMaterial({ color: col('#3f9cff'), size: .05, transparent: true, opacity: .85 })));
@@ -5203,7 +5269,8 @@ function pick3(cx, cy) {
 }
 const TAN15 = Math.tan(15 * DEG);
 function camFor(route) {
-  const P = POSES[route] || POSES.home, sf = LAY.safe, W = LAY.W, H = LAY.H, portrait = sf.w / sf.h < 1;
+  let P = POSES[route] || POSES.home; const sf = LAY.safe, W = LAY.W, H = LAY.H, portrait = sf.w / sf.h < 1;
+  if (S.route === 'capstone' && route !== 'capstone' && !PROP_ONLY.includes(route)) { const k = 3.4 / 3; P = { t: P.t.map(v => v * k), az: P.az, el: P.el, w: P.w * k, h: P.h * k }; }
   const pw = portrait && route === 'home' ? P.w * .62 : P.w;
   const dist = Math.max(P.h * H / (2 * sf.h * TAN15), pw * H / (2 * sf.w * TAN15));
   return { t: P.t.slice(), az: P.az + (portrait && route === 'home' ? 30 : 0), el: P.el, dist, cx: sf.x + sf.w / 2, cy: sf.y + sf.h / 2 };
@@ -5257,14 +5324,15 @@ function sceneUpdate(dt, t) {
   /* the floor follows the subject */
   if (G.pose) { G.floor.position.x = lerp(G.floor.position.x, G.pose.t[0], .1); G.floor.position.z = lerp(G.floor.position.z, G.pose.t[2], .1); }
   /* the capstone variant: 3.4 m, sixteen blades, its two flagged items in accent */
-  const cap = S.route === 'capstone', scale = cap ? 3.4 / 3 : 1; E.scale.setScalar(lerp(E.scale.x, scale, .08)); E.position.y = (1 - E.scale.x) * AXY * 0;
+  const cap = S.route === 'capstone', scale = cap ? 3.4 / 3 : 1; E.scale.setScalar(S.rm ? scale : lerp(E.scale.x, scale, cap ? 1 - Math.exp(-Math.min(dt, .1) * 2) : .08));
   if (G.fanN !== (cap ? 16 : 18)) layFan(cap ? 16 : 18);
   const pulse = S.rm ? .5 : .35 + .25 * Math.sin(t * 3);
   const hov = G.hover ? HSPART[G.hover] : null; sm.dim = lerp(sm.dim, hov ? 1 : 0, .15); G.r.toneMappingExposure = 1 - .5 * sm.dim;
   ['fan', 'lpshaft', 'fantip', 'pipe', 'pylon', 'ogv', 'disc', 'fadec', 'lip', 'nozzle', 'nacelle', 'turbine'].forEach(pt => { if (!HI[pt] && !(hov === pt || (cap && (pt === 'fan' || pt === 'lpshaft')) || G.flashP === pt)) return; hiPart(pt === 'fantip' ? 'fan' : pt, 0); });
   if (hov) hiPart(hov === 'fantip' ? 'fan' : hov, .55 * sm.dim + .05);
   if (G.flashP) hiPart(G.flashP === 'fantip' ? 'fan' : G.flashP, .6);
-  if (cap && !hov) { hiPart('fan', pulse); hiPart('lpshaft', pulse + .2); if (!STAGE.st.capRoute) { G.alab.push({ p: [FANX, AXY + 1.95 * scale, .5], t: '1 · stiffen to 67 Hz', cls: 'acc' }); G.alab.push({ p: [2.6 * scale, AXY - .4, .3], t: '2 · idle 53% for 5 s', cls: 'acc' }); } }
+  /* the review's two failed items glow once the learner has found them (cards 5 and 6), and both at sign-off */
+  if (cap && !hov) { if (capDone(4) || STAGE.st.capRoute === 'f6') hiPart('fan', pulse); if (capDone(5) || STAGE.st.capRoute === 'f4') hiPart('lpshaft', pulse + .2); }
   if (R === 'f1' || R === 'home') {
     const x = SIM.f1.get(), p = SIM.f1.params; lpRate = R === 'home' ? (G.spinUp ? 2 : .5) : Math.min(p.rpm / 60, 2);
     if (R === 'f1') { const fx = FANX + .08; G.ring.visible = true; G.ring.scale.setScalar(Math.max(.05, p.r)); G.ring.position.set(fx, AXY, 0); setArrow(0, [fx, AXY + p.r, 0], [0, 0, -Math.min(2.2, x.v / 200)], '#ff4f00', `${fmt(x.v, 1)} m/s`, 'acc'); if (x.rSonic < 1.5) { G.sonic.visible = true; G.sonic.geometry.dispose(); G.sonic.geometry = new T3.RingGeometry(Math.min(1.49, x.rSonic), 1.5, 72); G.sonic.position.set(fx + .02, AXY, 0); if (!ph) G.alab.push({ p: [fx, AXY + 1.62, 0], t: 'faster than sound', cls: 'warm' }); } if (p.rpm / 60 > 2) G.alab.push({ p: [fx, AXY - 1.75, 0], t: `${fmt(p.rpm)} rpm · shown slowed down`, cls: '' }); }
@@ -5283,10 +5351,23 @@ function sceneUpdate(dt, t) {
     const on = sl > .01 && sl < .99; ro.userData.capM.visible = on; ro.userData.capL.visible = on; G.rotorMat.clippingPlanes = on ? [new T3.Plane(new T3.Vector3(0, -1, 0), ro.position.y + sec.r + bl.position.y)] : [];
     G.alab.push({ p: [bl.position.x + .2, ro.position.y + sec.r + bl.position.y + .02, ro.position.z + .35], t: `slice ${fmt(sl * 100)}% · t ${fmt(x.tmax, 1)} mm`, cls: 'acc' }); G.alab.push({ p: [0, ro.position.y + 1.6, ro.position.z - .3], t: x.gap <= 0 ? 'RUB' : `gap ${fmt(x.gap, 2)} mm`, cls: x.gap <= 0 ? 'acc' : '' }); }
   if (R === 'f8') { const nz = prop('nozzle'), x = SIM.f8.get(), M = x.cur > 0 && isFinite(x.cur) ? x.cur : .05; const geo = nz.userData.m.geometry, pa = geo.attributes.position, ca = geo.attributes.color; for (let i = 0; i < pa.count; i++) { const xx = pa.getX(i) + 1.5, loc = xx < 1 ? Math.min(M, 1) * (.4 + .6 * xx) : (M > 1 ? 1 + (M - 1) * (xx - 1) / 2 : M * (1 - .3 * (xx - 1))); const [r, g2, b] = rampRGB(clamp(.08 + .22 * loc, 0, 1)); ca.setXYZ(i, r / 255, g2 / 255, b / 255); } ca.needsUpdate = true; const p = SIM.f8.params, xs = M > 1 ? 1 + Math.sqrt(Math.max(0, p.target - 1) / 1.4) : 1 - Math.sqrt(Math.max(0, p.target - 1) / 3.08); nz.userData.ring.position.x = xs - 1.5; const A = 1 + 1.4 * Math.pow(xs - 1, 2) * (xs > 1 ? 1 : 2.2); nz.userData.ring.scale.setScalar(.28 * Math.sqrt(A) / .4); G.alab[0] = { p: [nz.position.x + xs - 1.5, nz.position.y + .7, nz.position.z], t: `guess Mach ${isFinite(x.cur) && x.cur > 0 ? fmt(x.cur, 4) : 'invalid'}`, cls: 'acc' }; }
-  if (R === 'f13') { const tr = prop('terrain'), p = SIM.f13.params, W = tr.userData.W, Hh = tr.userData.H; const bx = -W / 2 + p.x * W, bz = Hh / 2 - p.y * Hh, by = Math.min(1.6, (land(p.x, p.y) - 99) * .03) + .09; const b = tr.userData.ball; b.position.set(lerp(b.position.x, bx, .25), lerp(b.position.y, by, .25), lerp(b.position.z, bz, .25)); tr.userData.wall.visible = !!p.wall; const D = 2 + 2 * p.x; tr.userData.eng.scale.set((1 + p.y * .4) * .5, D / 6, D / 6); G.terrMat.opacity = FS.fog || S.beat !== 0 ? 1 : .25; G.alab[0] = { p: [3.9, 1.75, tr.position.z - 1.4], t: `D ${fmt(D, 2)} m · fuel-burn ${fmt(land(p.x, p.y), 2)}`, cls: '' }; }
-  if (R === 'f11') { const c = prop('cube'), x = SIM.f11.get(), p = SIM.f11.params; c.userData.cube.rotation.z = lerp(c.userData.cube.rotation.z, p.th * DEG, .3); const a = c.userData.cube.rotation.z, o = c.position, h = .25, s = 1 / 600, cs = Math.cos(a), sn = Math.sin(a); const n = (k, ux, uy, sig, lab) => { const out = sig >= 0, L = Math.max(.05, Math.abs(sig) * s), dx = ux * cs - uy * sn, dy = ux * sn + uy * cs; const f = [o.x + dx * h, o.y + dy * h, o.z]; if (out) setArrow(k, f, [dx * L, dy * L, 0], '#ff9a3c', lab, 'warm'); else setArrow(k, [f[0] + dx * L, f[1] + dy * L, f[2]], [-dx * L, -dy * L, 0], '#3f9cff', lab, 'cold'); }; n(0, 1, 0, x.sxp, `${fmt(x.sxp, 1)} MPa`); n(1, -1, 0, x.sxp, ''); n(2, 0, 1, x.syp, `${fmt(x.syp, 1)}`); n(3, 0, -1, x.syp, ''); const L = x.txy * s; if (Math.abs(L) > .01) { const sh = (k, px, py, vx, vy, lab) => setArrow(k, [o.x + (px * cs - py * sn), o.y + (px * sn + py * cs), o.z + .27], [vx * cs - vy * sn, vx * sn + vy * cs, 0], '#f4f1ea', lab); sh(4, h + .04, -L / 2, 0, L, `shear ${fmt(x.txy, 0)}`); sh(5, -h - .04, L / 2, 0, -L, ''); sh(6, -L / 2, h + .04, L, 0, ''); sh(7, L / 2, -h - .04, -L, 0, ''); } }
-  if (R === 'f12') { const tb = prop('turb'), x = SIM.f12.get(), p = SIM.f12.params, [Ts, dT] = SHAPE_T[p.shape] || SHAPE_T.hotfaces; const geo = tb.userData.m.geometry, pa = geo.attributes.position, ca = geo.attributes.color; for (let i = 0; i < pa.count; i++) { const u = clamp(pa.getX(i) / 1.2 + .5, 0, 1); const [r, g2, b] = rampRGB(tOfT(Ts + dT * x.prof(u))); ca.setXYZ(i, r / 255, g2 / 255, b / 255); } ca.needsUpdate = true; G.alab[0] = { p: [-6, 1.25, -6], t: `centre ${fmt(Ts + dT * x.centre)} °C`, cls: 'warm' }; }
+  if (R === 'f13') { const tr = prop('terrain'), p = SIM.f13.params, W = tr.userData.W, Hh = tr.userData.H, U = G.terrMat.userData.u, hy = (x, y) => Math.min(1.6, (land(x, y) - 99) * .03); const bx = -W / 2 + p.x * W, bz = Hh / 2 - p.y * Hh, by = hy(p.x, p.y) + .09; const b = tr.userData.ball; b.position.set(lerp(b.position.x, bx, .25), lerp(b.position.y, by, .25), lerp(b.position.z, bz, .25)); tr.userData.wall.visible = !!p.wall; const D = 2 + 2 * p.x;
+    /* fog over the map while the learner is the optimiser; it lifts over about a second when they commit */
+    const fog = S.beat === 0 && !FS.fog && !cap, seen = p.seen || [[p.x, p.y]]; U.uFog.value = S.rm ? +fog : lerp(U.uFog.value, +fog, .06); const sn = seen.slice(-24); U.uN.value = sn.length; sn.forEach((q, i) => U.uSeen.value[i].set(q[0], q[1], i === sn.length - 1 ? .075 : .055)); G.terrMat.opacity = 1;
+    const tl = tr.userData.trail, dt2 = tr.userData.dots, list = fog || S.beat === 0 ? seen : (p.trail || []), sw = !fog && S.beat !== 0 && p.tmode === 'swarm';
+    if (tl.userData.v !== p.tv + ':' + list.length + ':' + S.beat) { tl.userData.v = p.tv + ':' + list.length + ':' + S.beat; const pa = (sw ? dt2 : tl).geometry.attributes.position, K = sw ? 1 : 6; let n = 0; const put = (x, y) => { if (n < pa.count) pa.setXYZ(n++, -W / 2 + x * W, hy(x, y) + .03, Hh / 2 - y * Hh); }; list.forEach((q, i) => { if (!i || sw) return put(q[0], q[1]); const o = list[i - 1]; for (let k = 1; k <= K; k++) put(lerp(o[0], q[0], k / K), lerp(o[1], q[1], k / K)); }); pa.needsUpdate = true; (sw ? dt2 : tl).geometry.setDrawRange(0, n); tl.visible = !sw && n > 1; dt2.visible = sw; }
+    const e = tr.userData.eng; e.scale.setScalar(lerp(e.scale.x, D / 4.4, .2)); const cl = .5 + 1.1 * p.y; tr.userData.core.scale.y = lerp(tr.userData.core.scale.y, cl, .2); tr.userData.core.position.x = .55 + tr.userData.core.scale.y / 2;
+    G.alab[0] = { p: [e.position.x, e.position.y + D / 4.4 * 1.15 + .15, e.position.z + tr.position.z], t: `D ${fmt(D, 2)} m · OPR ${fmt(20 + 50 * p.y)} · index ${fmt(land(p.x, p.y), 2)}`, cls: 'acc' };
+    if (!ph) { G.alab.push({ p: [0, -.05, tr.position.z + Hh / 2 + .35], t: 'fan diameter 2 → 4 m', cls: '' }); G.alab.push({ p: [-W / 2 - .35, -.05, tr.position.z], t: 'pressure ratio 20 → 70', cls: '' }); }
+    if (p.wall && !ph) G.alab.push({ p: [-W / 2 + .7 * W, 1.9, tr.position.z - Hh / 2 + .3], t: 'wing limit · D 3.4 m', cls: 'acc' }); }
+  if (R === 'f11') { const c = prop('cube'), x = SIM.f11.get(), p = SIM.f11.params; c.userData.cube.rotation.z = lerp(c.userData.cube.rotation.z, p.th * DEG, .3); const a = c.userData.cube.rotation.z, o = c.position, h = .25, s = 1 / 600, cs = Math.cos(a), sn = Math.sin(a); const n = (k, ux, uy, sig, lab) => { if (Math.abs(sig) < 1) return; const out = sig >= 0, L = Math.max(.05, Math.abs(sig) * s), dx = ux * cs - uy * sn, dy = ux * sn + uy * cs; const f = [o.x + dx * h, o.y + dy * h, o.z]; if (out) setArrow(k, f, [dx * L, dy * L, 0], '#ff9a3c', lab, 'warm'); else setArrow(k, [f[0] + dx * L, f[1] + dy * L, f[2]], [-dx * L, -dy * L, 0], '#3f9cff', lab, 'cold'); }; n(0, 1, 0, x.sxp, `σ ${fmt(x.sxp, 1)} MPa`); n(1, -1, 0, x.sxp, ''); n(2, 0, 1, x.syp, `σ ${fmt(x.syp, 1)}`); n(3, 0, -1, x.syp, '');
+    /* shear drawn twice as long as pull, so 60 MPa reads; it vanishes on the principal faces, and the stage says so */
+    const L = x.txy / 400; if (Math.abs(x.txy) >= 1.5) { const sh = (k, px, py, vx, vy, lab) => setArrow(k, [o.x + (px * cs - py * sn), o.y + (px * sn + py * cs), o.z + .27], [vx * cs - vy * sn, vx * sn + vy * cs, 0], '#f4f1ea', lab); sh(4, h + .05, -L / 2, 0, L, `τ ${fmt(x.txy, 1)}`); sh(5, -h - .05, L / 2, 0, -L, ''); sh(6, -L / 2, h + .05, L, 0, ''); sh(7, L / 2, -h - .05, -L, 0, ''); } else if (x.R > 1) G.alab.push({ p: [o.x, o.y - .5, o.z], t: `no shear at ${fmt(p.th, 1)}°: principal faces`, cls: 'acc' }); else G.alab.push({ p: [o.x, o.y - .5, o.z], t: 'same squeeze on every face', cls: 'cold' }); }
+  if (R === 'f12') { const tb = prop('turb'), x = SIM.f12.get(), p = SIM.f12.params, [Ts, dT] = SHAPE_T[p.shape] || SHAPE_T.hotfaces, hook = S.beat === 0; tb.userData.m.visible = !hook; tb.userData.steaks.forEach(m2 => { m2.visible = hook; });
+    if (hook) { /* 4 min heats the thin centre half-way (tt = 0.9345); the thick one needs four times as long */ const tm = p.steak ? Math.min(18, (now() - p.steak) / 1000 * 3) : 0; tb.userData.steaks.forEach((m2, j) => { const pa = m2.geometry.attributes.position, ca = m2.geometry.attributes.color, tt = .9345 * tm / (j ? 16 : 4); for (let i = 0; i < pa.count; i++) heatCol(ca, i, steakU(clamp(pa.getY(i) / m2.userData.h + .5, 0, 1), tt)); ca.needsUpdate = true; const done = tm >= (j ? 16 : 4); G.alab.push({ p: [tb.position.x + m2.position.x, tb.position.y + m2.position.y + m2.userData.h / 2 + .12, tb.position.z], t: `${j ? 4 : 2} cm · ${p.steak ? done ? `centre done at ${j ? 16 : 4} min` : 'cooking…' : '?'}`, cls: done ? 'acc' : '' }); }); if (p.steak) G.alab.push({ p: [tb.position.x, tb.position.y + .55, tb.position.z], t: `clock ${fmt(tm, 1)} min`, cls: 'warm' }); }
+    else { const geo = tb.userData.m.geometry, pa = geo.attributes.position, ca = geo.attributes.color; for (let i = 0; i < pa.count; i++) heatCol(ca, i, Ts + dT * x.prof(clamp(pa.getX(i) / 1.2 + .5, 0, 1))); ca.needsUpdate = true; const T0 = Ts + dT * x.prof(0); G.alab[0] = { p: [tb.position.x, tb.position.y + .42, tb.position.z], t: `centre ${fmt(Ts + dT * x.centre)} °C · t = ${fmtS(x.time, 3)} s`, cls: 'warm' }; if (!ph) { G.alab.push({ p: [tb.position.x - .66, tb.position.y - .42, tb.position.z], t: `face ${fmt(T0)} °C`, cls: '' }); G.alab.push({ p: [tb.position.x + .5, tb.position.y - .42, tb.position.z], t: `${fmtS(p.L, 2)} mm of ${p.mat === 'coat' ? 'coating' : 'nickel alloy'}`, cls: '' }); } } }
   if (!cap) cueUpdate(R, t, ph);
+  capStage(cap, E.scale.x, ph);
   /* explode on home and f5 */
   G.explode = lerp(G.explode, G.explodeT, S.rm ? 1 : .08);
   if (G.fan) { G.fan.position.x = FANX - G.explode * 1.6; G.lp.position.x = G.explode * .8; G.hp.position.x = G.explode * .3; }
@@ -5425,7 +5506,7 @@ function renderCapstone(ph, body) {
     const c = CAPCARDS[k], s = capState()[k] || {}, done = capDone(k);
     const r = el('div', 'ck' + (done ? ' done' : '') + (k === open ? ' act' : '')); r.dataset.k = k;
     const head = el('button', '', `<span class="num">${done ? ico('tick') : k + 1}</span><span class="tx"><b>${esc(C[c.f].tool)}</b><span>${done ? esc(VERDICTS[c.verdict]) + ' · ' + esc(c.line(s.v || [])) : esc(c.q.slice(0, 80)) + (c.q.length > 80 ? '…' : '')}</span></span>${ico(k === open ? 'chevD' : 'chev', 'chev')}`); head.type = 'button'; head.setAttribute('aria-expanded', String(k === open));
-    head.addEventListener('click', () => { open = open === k ? -1 : k; draw(); if (open === k) { safe('cap', () => STAGE.capPose(c.pose)); } });
+    head.addEventListener('click', () => { open = open === k ? -1 : k; draw(); if (open === k) { STAGE.st.capK = k; safe('cap', () => STAGE.capPose(c.pose)); } });
     r.appendChild(head);
     if (k === open) {
       const b = el('div', 'cb'); r.appendChild(b);
@@ -5477,25 +5558,59 @@ function renderCapstone(ph, body) {
 function renderLab(ph, body) {
   ph.innerHTML = `<div class="meta"><span class="lvp">The lab</span><span>Notebooks · experiments · your toolbox</span></div><h1 class="q1" tabindex="-1">Take the tools home</h1><p class="eyebrow">Everything here is also in exercises/</p>`;
   const w = el('div', 'beat lab');
-  w.appendChild(el('p', 'say', `<p>${tx('Eleven notebooks that run in Jupyter or Colab, six experiments for a kitchen table, and every tool card on one page. Start the notebooks from «exercises/README.md»: «pip install -r requirements.txt», then open F01.')}</p>`));
-  w.appendChild(el('h2', 'slabel', 'Your toolbox on one page'));
-  const tb = el('div', 'tgrid'); ORDER.forEach(id => { const c = toolCardEl(id); if (!learned.has(id)) c.classList.add('dim'); tb.appendChild(c); }); w.appendChild(tb);
-  w.appendChild(el('h2', 'slabel', 'Notebooks'));
+  w.appendChild(el('p', 'say', `<p>${tx('Reading about a tool is not owning it. Here you use each one with your own hands: eleven notebooks that run in Jupyter or Colab, six experiments for a kitchen table, and every tool card on one page. Start the notebooks from «exercises/README.md»: «pip install -r requirements.txt», then open F01.')}</p>`));
+  /* jump to a section: the page is long, the learner should not have to hunt */
+  const jr = el('div', 'cps labjump'); w.appendChild(jr);
+  const sec = (id, t, c) => { const h = el('h2', 'slabel', esc(t)); h.id = 'lab-' + id; const b = el('button', 'cp', esc(c || t)); b.type = 'button'; b.addEventListener('click', () => { const pb = $('#pbody'); pb.scrollTo({ top: h.offsetTop - pb.offsetTop - 8, behavior: S.rm ? 'auto' : 'smooth' }); }); jr.appendChild(b); return h; };
+  w.appendChild(sec('nb', 'Notebooks'));
   NOTEBOOKS.forEach(([n, tools, lv, min, desc, first]) => {
-    const d = el('details', 'card nbrow'); d.innerHTML = `<summary><b>${esc(n)}</b><span class="small">${esc(tools)} · ${LV[lv]} · about ${min} min</span></summary><p>${tx(desc)}</p><p class="path">exercises/${esc(n)}.ipynb</p>`;
+    const names = tools.split(/\s+/).filter(t => C[t]).map(t => C[t].short).join(', ');
+    const d = el('details', 'card nbrow'); d.innerHTML = `<summary><b>${esc(n)}</b><span class="small">${esc(names)} · ${LV[lv]} · about ${min} min</span></summary><p>${tx(desc)}</p><p class="path">exercises/${esc(n)}.ipynb</p>`;
     d.addEventListener('toggle', () => { if (d.open && !d._b) { d._b = 1; codeBlock(d, { title: 'A cell to start with', code: first }, {}); } }, { once: false });
     w.appendChild(d);
   });
-  w.appendChild(el('h2', 'slabel', 'Kitchen-table experiments'));
+  w.appendChild(sec('kt', 'Kitchen-table experiments', 'Experiments'));
   EXPERIMENTS.forEach(x => {
     const d = el('details', 'card exp'); d.innerHTML = `<summary><b>${esc(x.t)}</b><span class="small">for ${esc(C[x.f].short)}</span></summary><dl><dt>You need</dt><dd>${tx(x.need)}</dd><dt>Do</dt><dd>${tx(x.steps)}</dd><dt>Record</dt><dd>${tx(x.rec)}</dd><dt>Compare with</dt><dd>${tx(x.th)}</dd><dt>Why it matters</dt><dd>${tx(x.why)}</dd></dl><p class="safety"><b>Safety</b> ${tx(x.safe)}</p>`;
     w.appendChild(d);
   });
-  w.appendChild(el('h2', 'slabel', 'CAD and data'));
+  w.appendChild(sec('cad', 'CAD and data'));
   w.appendChild(el('p', '', tx('«exercises/cad/blade_and_disc.md» walks you through modelling the compressor blade and disc of tool 9 in FreeCAD or Onshape; «section_coordinates.py» writes the section points. «exercises/data/» holds a synthetic fleet-removal file and an EGT-margin trend for notebook F06.')));
+  /* the pocket reference, last (§6.12): the cards you have earned are lit, and all thirteen copy as plain text */
+  w.appendChild(sec('tb', 'Your toolbox on one page', 'Toolbox'));
+  const n = ORDER.filter(id => learned.has(id)).length;
+  w.appendChild(el('p', 'small', n ? `${n} of 13 earned. The others light up as you learn them.` : 'Each card lights up when you mark its tool as learned.'));
+  const cr = el('div', 'btnrow'); w.appendChild(cr);
+  const cardsText = () => ORDER.map(id => { const [use, keys] = CARDS[id]; return `${C[id].tool}\n  Use it when ${use}.\n${keys.map(k => '  ' + k.replace(/\\t\{([^{}]*)\}/g, '$1').replace(/\\f\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\r\{([^{}]*)\}/g, '√($1)').replace(/\\I/g, '∫').replace(/\\S/g, 'Σ').replace(/[_^]\{([^{}]*)\}/g, (m, a) => (m[0] === '^' ? '^' : '_') + a).replace(/\\[a-zA-Z]+/g, '').replace(/[{}"]/g, '')).join('\n')}`; }).join('\n\n');
+  const cb = btn(cr, 'Copy all 13 cards', 'copy', () => copyText(cardsText(), cb));
+  const tb = el('div', 'tgrid'); ORDER.forEach(id => { const c = toolCardEl(id); if (!learned.has(id)) c.classList.add('dim'); tb.appendChild(c); }); w.appendChild(tb);
   body.appendChild(w); bindPops(w); paintIcons(w);
 }
 STAGE.capPose = route => { STAGE.st.capRoute = route || null; if (STAGE.st.mode === 'gl') flyTo(route || 'capstone', 1000); else STAGE.poke(); };
+
+/* the capstone on the 3D stage: the fan visibly grows from today's 3.0 m to 3.4 m (two rings), each card shows the variant's own number,
+   and the review's two failed items (blade, approach idle) are flagged once found */
+function capStage(cap, k, ph) {
+  if (!G.ring0) { G.ring0 = new T3.Mesh(G.ring.geometry, new T3.MeshBasicMaterial({ color: col('#f4f1ea'), transparent: true, opacity: .55, toneMapped: false })); G.ring0.rotation.y = PI / 2; G.scene.add(G.ring0); }
+  G.ring0.visible = false; if (!cap) return;
+  const cr = STAGE.st.capRoute, fx = FANX * k + .1, fy = AXY * k, lab = (p, t, c) => G.alab.push({ p, t, cls: c || '' }), done5 = capDone(4), done6 = capDone(5);
+  if (!cr) {
+    G.ring.visible = true; G.ring.material.opacity = 1; G.ring.scale.setScalar(1.49 * k); G.ring.position.set(fx, fy, 0);
+    G.ring0.visible = true; G.ring0.scale.setScalar(1.49); G.ring0.position.set(fx + .02, fy, 0);
+    if (!ph || !(done5 || done6)) lab([fx, fy + 1.49 * k + .22, 0], 'the 3.40 m fan', 'acc'); if (!ph) lab([fx, fy - 1.49 - .2, 0], 'today 3.00 m');
+    if (done5) lab([fx + .3, fy + .9 * k, .6], '1 · blade: stiffen to 67 Hz', 'acc');
+    if (done6) lab([1.2 * k, fy - .2, .6], '2 · approach idle 53%', 'acc');
+    return;
+  }
+  /* inside a card: the lesson's own labels give way to the variant's givens, and to its answer once the card is signed */
+  G.alab.length = 0; hideArrows(0); G.ring.visible = false; G.sonic.visible = false;
+  const K = STAGE.st.capK, dn = capDone(K), T = [['1.70 m · 2,300 rpm: tip speed?', `${fmt(CAP.U, 1)} m/s · Mach ${fmt(CAP.mach, 2)}`], ['175 m/s inflow meets the tip', `tip feels Mach ${fmt(CAP.wm, 2)} at ${fmt(CAP.beta, 1)}°`], ['15 kg at 1.15 m, 2,300 rpm: pull?', `root pull ${fmt(CAP.F)} kN, about 100 tonnes`],
+    ['45 cm² root, 50 MPa shear, limit 300', `von Mises ${fmt(CAP.vm)} MPa, under 300`], ['52 Hz at rest, S = 1.5, runs to 2,300 rpm', `fail: crossing at ${fmt(CAP.N2)} rpm · stiffen to 67 Hz`], ['τ = 1.5 s from 25% fan speed · rule 5 s', `fail: ${fmt(CAP.t95, 2)} s · approach idle 53%`],
+    ['β = 3, η = 30,000 flights: 1 in 1,000?', `retire at ${fmt(CAP.life)} flights`], ['waste 24.1/D² + 1.5 D MW', `best ${fmt(CAP.Dopt, 2)} m · 3.4 m costs ${fmt(CAP.cost)} kW`], ['titanium bore 120 mm, α = 2.9 mm²/s', `τ₁ ${fmt(CAP.tau)} s · soak ${fmt(CAP.soak)} min`]][K];
+  if (!T) return; const P = { f1: [fx, fy - 1.49 * k - .25, 0], f3: [fx, fy + 1.2 * k, .9], f4: [1.6 * k, fy + .9, .3], f6: [0, 1.45, 4.0], f7: [0, 1.6, 12.5], f11: [6.55, .45, 0], f13: [.45, 1.9, 10], f12: [-6, 1.3, -6] }[cr];
+  if (cr === 'f1') { G.ring.visible = true; G.ring.scale.setScalar(1.49 * k); G.ring.position.set(fx, fy, 0); setArrow(0, [fx, fy + 1.49 * k, 0], [0, 0, -CAP.U / 200], '#ff4f00', dn ? 'tip speed' : '?', 'acc'); }
+  if (P) lab(P, dn ? T[1] : T[0], dn || K === 4 || K === 5 ? 'acc' : '');
+}
 
 /* ---- 90-test.js ---- */
 /* ================================================================
