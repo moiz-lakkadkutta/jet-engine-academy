@@ -1245,20 +1245,20 @@ html.theme-dark{--ch-cold:#7fb2ff;--ch-hot:#ff7a3d;--ch-grid:#f4f1ea24;--ch-lamp
   /* adiabatic expansion that extracts specific work dh (J per kg of gas) */
   function expandDh(T1, P1, dh, eff, effType = 'poly', f = 0) {
     const T2 = TofH(h(T1, f) - dh, f, T1 - dh / 1200);
-    if (effType === 'poly') { const P2 = P1 * Math.exp((phi(T2, f) - phi(T1, f)) / (eff * R)); return { T: T2, P: P2, pr: P1 / P2, dh }; }
+    if (effType === 'poly') { const P2 = P1 * Math.exp((phi(T2, f) - phi(T1, f)) / (eff * R)); return { T: T2, P: P2, pr: P1 / P2, PR: P1 / P2, dh }; }
     const T2s = TofH(h(T1, f) - dh / eff, f, T2);
     const P2 = P1 * Math.exp((phi(T2s, f) - phi(T1, f)) / R);
-    return { T: T2, P: P2, pr: P1 / P2, dh };
+    return { T: T2, P: P2, pr: P1 / P2, PR: P1 / P2, dh };
   }
   /* adiabatic expansion through pressure ratio PR (P1/P2 > 1) */
   function expandPR(T1, P1, PR, eff, effType = 'poly', f = 0) {
     if (effType === 'poly') {
       const T2 = TofPhi(phi(T1, f) - eff * R * Math.log(PR), f, T1 * Math.pow(PR, -0.25));
-      return { T: T2, P: P1 / PR, pr: PR, dh: h(T1, f) - h(T2, f) };
+      return { T: T2, P: P1 / PR, pr: PR, PR, dh: h(T1, f) - h(T2, f) };
     }
     const T2s = TofPhi(phi(T1, f) - R * Math.log(PR), f, T1 * Math.pow(PR, -0.25));
     const dh = eff * (h(T1, f) - h(T2s, f));
-    return { T: TofH(h(T1, f) - dh, f, T2s), P: P1 / PR, pr: PR, dh };
+    return { T: TofH(h(T1, f) - dh, f, T2s), P: P1 / PR, pr: PR, PR, dh };
   }
   /* burner energy balance: fuel-air ratio that takes gas at (Tin, fin) to Tout, and the inverse */
   function farForT(Tin, fin, Tout, eta = 1, lhv = LHV) {

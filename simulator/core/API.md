@@ -15,6 +15,7 @@
 
 - Mixed turbofan design balance: `spec.mixer.balance` = `'none'` (default, as before: the design throws `SpecError` on `fan.PR` if the bypass stream arrives below the core static pressure), `'BPR'` or `'fanPR'` (the design solves that value so bypass Pt = `spec.mixer.PtRatio` (default 1.05) x core Ps at the mixer; the solved value is written back to `engine.spec`).
 - Variable bleed valve (auto VBV, `bleed.vbvMax`, default now 0.15): opens at low booster corrected speed and, new, as the booster loads toward surge (beta above 0.6), so boosters keep positive surge margin at flight idle. Flight idle core speed is `control.idleN2` + 0.07 at M0.8 + 0.02 at 11 km (was +0.14 / +0.05), so cruise idle thrust is lower.
+- The core now builds on the shared kit: source `simulator/core/src/engine-sim.js` takes its gas properties, atmosphere, flow relations and compression/expansion/burner primitives from `kit/physics/gas.js` (JetGas). The file pages load, `simulator/core/engine-sim.js`, is a self-contained bundle built by `node tools/build.mjs`; edit the source, not the bundle. `Sim.thermo`, `Sim.flow`, `Sim.components` and `Sim.atmosphere` keep their names and numbers (atmosphere now runs to 85 km). Loading the bundle also defines `window.JetGas`.
 - `engine.run()` retries once from a clean state (design point, empty rating/idle caches) when a warm-started solve fails.
 
 **Added for the Engine Workbench (additive, nothing renamed):**

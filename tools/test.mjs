@@ -9,6 +9,8 @@ const steps = [
   ['kit physics self-test', ['kit/physics/gas.js']],
   ['kit physics vs published reference data', ['kit/physics/validation.js']],
   ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js']],
+  ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
+  ['engine simulator core (bundle, standalone)', ['tools/run-standalone.mjs', 'simulator/core/engine-sim.js']],
   ['built pages up to date', ['tools/build.mjs', '--check']]
 ];
 let bad = 0;
