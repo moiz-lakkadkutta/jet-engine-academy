@@ -231,12 +231,12 @@ function offDesign(d, M, h, T4, op) {
 var DP = { M: 0.8, h: 10668, dT: 0 };
 function P(o) { return Object.assign({}, DP, o); }
 var PRESETS = {
-  cfm: { name: 'CFM56-7B-like', short: 'CFM56', inp: P({ BPR: 5.3, FPR: 1.65, LPR: 2.3, OPR: 30, T4: 1430, W: 150, cool: 0.07, ep_f: 0.90, ep_b: 0.90, ep_c: 0.905, ep_ht: 0.90, ep_lt: 0.90 }), fan: 1.55, fact: 'CFM56-7B27: about 121 kN take-off, bypass ratio about 5.1, fan about 1.55 m.' },
-  leap: { name: 'LEAP-1A-like', short: 'LEAP', inp: P({ BPR: 10.5, FPR: 1.50, LPR: 2.6, OPR: 42, T4: 1620, W: 205, cool: 0.12, ep_f: 0.92, ep_b: 0.90, ep_c: 0.915, ep_ht: 0.905, ep_lt: 0.915 }), fan: 1.98, fact: 'LEAP-1A: about 107 to 143 kN, bypass ratio about 11, fan about 1.98 m, about 15% lower fuel burn than the CFM56 it replaced.' },
-  gtf: { name: 'PW1100G-like (geared)', short: 'GTF', inp: P({ BPR: 12.2, FPR: 1.42, LPR: 3.0, OPR: 42, T4: 1600, W: 215, cool: 0.12, ep_f: 0.93, ep_b: 0.90, ep_c: 0.91, ep_ht: 0.90, ep_lt: 0.92 }), geared: true, fan: 2.06, fact: 'PW1100G-JM: bypass ratio about 12.5, fan about 2.06 m, a 3:1 gearbox between fan and LP turbine.' },
-  ge90: { name: 'GE90-115B-like', short: 'GE90', inp: P({ BPR: 8.4, FPR: 1.58, LPR: 2.0, OPR: 40, T4: 1580, W: 560, cool: 0.12, ep_f: 0.92, ep_b: 0.90, ep_c: 0.91, ep_ht: 0.90, ep_lt: 0.905 }), fan: 3.25, fact: 'GE90-115B: about 513 kN certified, fan about 3.25 m, bypass ratio about 9.' },
-  trent: { name: 'Trent XWB-like', short: 'Trent', inp: P({ BPR: 9.3, FPR: 1.52, LPR: 2.4, OPR: 48, T4: 1600, W: 440, cool: 0.13, ep_f: 0.92, ep_b: 0.90, ep_c: 0.915, ep_ht: 0.905, ep_lt: 0.915 }), fan: 3.0, fact: 'Trent XWB-84: about 375 kN, bypass ratio about 9.6, overall pressure ratio about 50, three spools (run here as two).' },
-  f135: { name: 'F135-like (mixed)', short: 'F135', inp: P({ BPR: 0.57, FPR: 4.0, LPR: 4.0, OPR: 28, T4: 1900, W: 60, cool: 0.22, ep_f: 0.88, ep_b: 0.88, ep_c: 0.89, ep_ht: 0.89, ep_lt: 0.90, nozzle: 'mixed', fprAuto: true, F135: true }), fan: 1.17, fact: 'F135: about 128 kN dry and 191 kN with afterburner, bypass ratio about 0.57, overall pressure ratio about 28. No afterburner is modelled here.' }
+  cfm: { name: 'CFM56-7B-like', short: 'CFM56', inp: P({ BPR: 5.3, FPR: 1.65, LPR: 2.3, OPR: 30, T4: 1430, W: 150, cool: 0.07, ep_f: 0.90, ep_b: 0.90, ep_c: 0.905, ep_ht: 0.90, ep_lt: 0.90 }), fan: 1.55, fact: 'CFM56-7B27: about 121 kN take-off, bypass ratio about 5.1, fan about 1.55 m.', src: 'EASA type-certificate data sheet E.004 (CFM56-7B); CFM International CFM56-7B fact sheet' },
+  leap: { name: 'LEAP-1A-like', short: 'LEAP', inp: P({ BPR: 10.5, FPR: 1.50, LPR: 2.6, OPR: 42, T4: 1620, W: 205, cool: 0.12, ep_f: 0.92, ep_b: 0.90, ep_c: 0.915, ep_ht: 0.905, ep_lt: 0.915 }), fan: 1.98, fact: 'LEAP-1A: about 107 to 143 kN, bypass ratio about 11, fan about 1.98 m, about 15% lower fuel burn than the CFM56 it replaced.', src: 'EASA type-certificate data sheet E.110 (LEAP-1A); CFM International LEAP fact sheet' },
+  gtf: { name: 'PW1100G-like (geared)', short: 'GTF', inp: P({ BPR: 12.2, FPR: 1.42, LPR: 3.0, OPR: 42, T4: 1600, W: 215, cool: 0.12, ep_f: 0.93, ep_b: 0.90, ep_c: 0.91, ep_ht: 0.90, ep_lt: 0.92 }), geared: true, fan: 2.06, fact: 'PW1100G-JM: bypass ratio about 12.5, fan about 2.06 m, a 3:1 gearbox between fan and LP turbine.', src: 'EASA type-certificate data sheet IM.E.093 (PW1100G-JM); Pratt & Whitney GTF fact sheet' },
+  ge90: { name: 'GE90-115B-like', short: 'GE90', inp: P({ BPR: 8.4, FPR: 1.58, LPR: 2.0, OPR: 40, T4: 1580, W: 560, cool: 0.12, ep_f: 0.92, ep_b: 0.90, ep_c: 0.91, ep_ht: 0.90, ep_lt: 0.905 }), fan: 3.25, fact: 'GE90-115B: about 513 kN certified, fan about 3.25 m, bypass ratio about 9.', src: 'FAA type-certificate data sheet E00049EN (GE90-110B/-115B); GE Aerospace GE90 fact sheet' },
+  trent: { name: 'Trent XWB-like', short: 'Trent', inp: P({ BPR: 9.3, FPR: 1.52, LPR: 2.4, OPR: 48, T4: 1600, W: 440, cool: 0.13, ep_f: 0.92, ep_b: 0.90, ep_c: 0.915, ep_ht: 0.905, ep_lt: 0.915 }), fan: 3.0, fact: 'Trent XWB-84: about 375 kN, bypass ratio about 9.6, overall pressure ratio about 50, three spools (run here as two).', src: 'EASA type-certificate data sheet E.111 (Trent XWB); Rolls-Royce Trent XWB fact sheet' },
+  f135: { name: 'F135-like (mixed)', short: 'F135', inp: P({ BPR: 0.57, FPR: 4.0, LPR: 4.0, OPR: 28, T4: 1900, W: 60, cool: 0.22, ep_f: 0.88, ep_b: 0.88, ep_c: 0.89, ep_ht: 0.89, ep_lt: 0.90, nozzle: 'mixed', fprAuto: true, F135: true }), fan: 1.17, fact: 'F135: about 128 kN dry and 191 kN with afterburner, bypass ratio about 0.57, overall pressure ratio about 28. No afterburner is modelled here.', src: 'Pratt & Whitney F135 fact sheet; public figures, the cycle values are estimates' }
 };
 function preset(k) { var p = PRESETS[k]; return Object.assign({}, p.inp); }
 
@@ -360,13 +360,16 @@ var MAP = (function () {
     var lim = [], dec = [], k;
     for (k = 0; k <= 60; k++) { var nn = 0.5 + 0.6 * k / 60; lim.push(accLimit(nn, h, 0.08)); dec.push(0.45 * steadyFuel(Math.max(0.55, nn), o)); }
     var interp = function (arr, nn) { var u = clamp((nn - 0.5) / 0.6 * 60, 0, 59.999), i = Math.floor(u), a = u - i; return arr[i] * (1 - a) + arr[i + 1] * a; };
-    var Nd = C.Nd, I = C.I;
+    var Nd = C.Nd, I = C.I, SLEW = o.slew || 0.4, TAU = o.tau || 0.25, WfE = kind === 'decel' ? WfMax : WfIdle;
     for (var i = 0; i * dt <= Tend; i++) {
-      var t = i * dt, ramp = clamp(t / 0.2, 0, 1), Wf;
-      if (kind === 'decel') Wf = WfMax + (WfIdle - WfMax) * ramp;
-      else if (kind === 'reslam') Wf = t < 1.5 ? WfMax + (WfIdle - WfMax) * clamp(t / 0.2, 0, 1) : WfIdle + (WfMax - WfIdle) * clamp((t - 1.5) / 0.2, 0, 1);
-      else Wf = WfIdle + (WfMax - WfIdle) * ramp;
-      if (o.limiter) { Wf = Math.min(Wf, interp(lim, n)); if (kind !== 'accel') Wf = Math.max(Wf, interp(dec, n)); }
+      var t = i * dt, ramp = clamp(t / SLEW, 0, 1), Wc;
+      /* commanded fuel: the metering valve slews over about 0.3 s */
+      if (kind === 'decel') Wc = WfMax + (WfIdle - WfMax) * ramp;
+      else if (kind === 'reslam') Wc = t < 1.5 ? WfMax + (WfIdle - WfMax) * ramp : WfIdle + (WfMax - WfIdle) * clamp((t - 1.5) / SLEW, 0, 1);
+      else Wc = WfIdle + (WfMax - WfIdle) * ramp;
+      if (o.limiter) { Wc = Math.min(Wc, interp(lim, n)); if (kind !== 'accel') Wc = Math.max(Wc, interp(dec, n)); }
+      /* combustor and volume lag: the heat release (and the pressure it builds) follows the fuel with a short time constant */
+      WfE += (Wc - WfE) * dt / TAU; var Wf = o.limiter ? Wc : WfE;
       var s = solveX(n, Wf, h);
       var T4 = s.r[1], w = s.r[3], L = s.r[2], PR = L[2];
       var sm = SM(w, PR, h);
@@ -376,7 +379,7 @@ var MAP = (function () {
       var Pq = powers(n, s, h, T4e, dE);
       var N = n * Nd, om = 2 * Math.PI * N / 60;
       var dN = (Pq[0] - Pq[1]) / (I * om) * 60 / (2 * Math.PI);
-      if (i % 4 === 0) tr.push({ t: t, n: n, w: w, PR: PR, T4: T4, SM: sm, Wf: Wf });
+      if (i % 2 === 0 || t < 0.6) tr.push({ t: t, n: n, w: w, PR: PR, T4: T4, SM: sm, Wf: Wf });
       n += dN / Nd * dt;
       if (t95 == null && kind === 'accel' && n >= 0.98) t95 = t;
       n = clamp(n, 0.45, 1.1);

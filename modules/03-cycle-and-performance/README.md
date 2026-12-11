@@ -1,10 +1,18 @@
 # Cycle analysis & engine performance
 
-Status: built (first complete version). All 13 concepts, the Lab (Engine, T-s, Trade-offs, Map, Mission, Detective) and the four hands-on exercises are in place. The model passes its 212-check self-test (`index.html#selftest`).
+Status: built, revision 2. All 13 concepts, the Lab (Engine, T-s, Trade-offs, Map, Mission, Detective) and the four hands-on exercises are in place. The model passes its 212-check self-test (`index.html#selftest`).
+
+Revision 2 changes:
+
+- The 3D stage now uses the knowledge tree's renderer, and the engine stays in frame at every width.
+- The flat fallback is a full blueprint section.
+- Every lesson step moves the engine to the part it talks about.
+- New Go-deeper interactives in c7, c10, c11 and c13.
+- Sources are given for the real-engine figures.
 
 ## How to use
 
-- Open `index.html` in any modern browser. No install and no server needed. It loads three.js r147 from jsDelivr for the 3D engine; without network or WebGL it falls back to a 2D cutaway with everything else working.
+- Open `index.html` in any modern browser. No install and no server needed. It loads three.js r147 from jsDelivr for the 3D engine. Without network or WebGL it falls back to a 2D blueprint section, and everything else still works.
 - Start with the intro (drag the bypass ratio), then follow Act I to IV. The level button (top right) sets how deep each lesson goes; Hook and Intuition always show.
 - Ticking "Mark as learned" writes to the knowledge tree's progress (`jet-tree-learned`), so ticks show in both places. "Knowledge tree" goes back to `../../knowledge-tree/index.html#module-C`.
 - Deep links: `#c1` to `#c13`, `#c7-maths` (a step), `#lab`, `#lab-ts`, `#lab-tradeoffs`, `#lab-map`, `#lab-mission`, `#lab-detective`, `#handson`.
@@ -35,7 +43,7 @@ Thermodynamic design of the whole engine: the thrust equation, Brayton cycle, th
 
 ## Folder layout
 
-- `index.html`: the module's learning page (one self-contained file, under 400 KB). The 3D engine is generated in code from the cycle numbers; there are no model files to load.
+- `index.html`: the module's learning page (one self-contained file, about 460 KB). The 3D engine is generated in code from the cycle numbers; there are no model files to load.
 - `models/cycle-model.js`: the page's cycle library as a standalone file (CYC design and off-design, MAP compressor map and transients, MIS mission and sizing, GPA estimator). Runs in Node: `node -e "console.log(require('./models/cycle-model.js').CYC.selfTest().failed)"`.
 - `exercises/`: worksheets, starters and solutions:
   - `README.md`
