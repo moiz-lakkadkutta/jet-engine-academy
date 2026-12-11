@@ -9,6 +9,7 @@ const steps = [
   ['kit physics self-test', ['kit/physics/gas.js']],
   ['kit physics vs published reference data', ['kit/physics/validation.js']],
   ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js']],
+  ['sandbox physics self-test', ['simulator/sandbox/src/sandbox-physics.js']],
   ['built pages up to date', ['tools/build.mjs', '--check']]
 ];
 let bad = 0;
