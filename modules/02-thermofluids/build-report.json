@@ -28,7 +28,7 @@
   "concepts/t7.js": 38039,
   "concepts/t14.js": 36971,
   "stage3d.js": 40394,
-  "index.html": 1012516
+  "index.html": 1012900
  },
  "checks": {
   "syntax": "ok",
@@ -56,8 +56,8 @@
   "expressions": 294,
   "cache": 265
  },
- "total": 1012516,
+ "total": 1012900,
  "warnings": [
-  "index.html is 988 KB, over the 700 KB hard cap (DESIGN.md 9.5); see BUILD-NOTES.md"
+  "index.html is 989 KB, over the 700 KB hard cap (DESIGN.md 9.5); see BUILD-NOTES.md"
  ]
 }
