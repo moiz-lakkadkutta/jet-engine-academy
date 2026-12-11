@@ -1,0 +1,70 @@
+{
+ "missing": [],
+ "stubs": [],
+ "sizes": {
+  "styles.css": 69956,
+  "styles-b.css": 14130,
+  "styles-c.css": 11411,
+  "core.js": 118201,
+  "gas.js": 22360,
+  "ui.js": 12040,
+  "plot.js": 20228,
+  "stage-sim.js": 74902,
+  "stage2d.js": 83186,
+  "concepts/_shared-b.js": 23861,
+  "concepts/_shared-c.js": 39533,
+  "concepts/t4.js": 37577,
+  "concepts/t1.js": 46163,
+  "concepts/t2.js": 39552,
+  "concepts/t3.js": 36886,
+  "concepts/t5.js": 34200,
+  "concepts/t11.js": 45137,
+  "concepts/t6.js": 39512,
+  "concepts/t8.js": 43128,
+  "concepts/t9.js": 60565,
+  "concepts/t10.js": 41418,
+  "concepts/t13.js": 36265,
+  "concepts/t12.js": 45800,
+  "concepts/t7.js": 39033,
+  "concepts/t14.js": 37763,
+  "stage3d.js": 67884,
+  "index.html": 879947,
+  "index.html.gz": 283588
+ },
+ "checks": {
+  "syntax": "ok",
+  "registered": [
+   "t1",
+   "t2",
+   "t3",
+   "t4",
+   "t5",
+   "t6",
+   "t7",
+   "t8",
+   "t9",
+   "t10",
+   "t11",
+   "t12",
+   "t13",
+   "t14"
+  ]
+ },
+ "errors": [],
+ "math": {
+  "mode": "prerender",
+  "output": "mathml",
+  "expressions": 294,
+  "cache": 304
+ },
+ "minify": {
+  "js_in": 980711,
+  "js_out": 745910,
+  "module_in": 67884,
+  "module_out": 42948,
+  "css_in": 95596,
+  "css_out": 88064
+ },
+ "total": 879947,
+ "warnings": []
+}
