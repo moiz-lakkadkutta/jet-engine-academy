@@ -32,7 +32,7 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
 
   /* ================================================================ constants */
   const R = 287.05;            // J/kg/K. Changes by < 0.1% with fuel-air ratio; held constant.
@@ -66,13 +66,25 @@
   const entropy = (T, P, f = 0) => phi(T, f) - S_REF - R * Math.log(P / P_STD);   // J/kg/K, zero at ISA sea level
   const thermo = Object.freeze({ R, LHV, T_REF, cp, h, phi, gamma, TofH, TofPhi, entropy, hA, hB, CA, CB, pv, pH, pS });
 
-  /* ================================================================ atmosphere: ISA to 32 km */
+  /* ================================================================ atmosphere: U.S. Standard 1976 / ICAO to 71 km
+     Geopotential layers: [base altitude m, base T K, lapse K/m, base P Pa]. Base pressures are the
+     standard's tabulated values, so each layer starts exactly on the table. */
+  const ISA_LAYERS = [
+    [0, 288.15, -0.0065, 101325],
+    [11000, 216.65, 0, 22632.06],
+    [20000, 216.65, 0.001, 5474.889],
+    [32000, 228.65, 0.0028, 868.0187],
+    [47000, 270.65, 0, 110.9063],
+    [51000, 270.65, -0.0028, 66.93887],
+    [71000, 214.65, -0.002, 3.956420]
+  ];
+  const ISA_TOP = 84852;
   function atmosphere(alt_m = 0, dT = 0) {
-    const L = 0.0065; let Ts, P;
-    const z = Math.max(-1000, Math.min(alt_m, 32000));
-    if (z <= 11000) { Ts = T_STD - L * z; P = P_STD * Math.pow(Ts / T_STD, G0 / (L * R)); }
-    else if (z <= 20000) { Ts = 216.65; P = 22632.06 * Math.exp(-G0 * (z - 11000) / (R * 216.65)); }
-    else { Ts = 216.65 + 0.001 * (z - 20000); P = 5474.89 * Math.pow(Ts / 216.65, -G0 / (0.001 * R)); }
+    const z = Math.max(-1000, Math.min(alt_m, ISA_TOP));
+    let i = 0; while (i < ISA_LAYERS.length - 1 && z > ISA_LAYERS[i + 1][0]) i++;
+    const [zb, Tb, L, Pb] = ISA_LAYERS[i];
+    const Ts = Tb + L * (z - zb);
+    const P = L === 0 ? Pb * Math.exp(-G0 * (z - zb) / (R * Tb)) : Pb * Math.pow(Ts / Tb, -G0 / (L * R));
     const T = Ts + dT, rho = P / (R * T), a = Math.sqrt(gamma(T) * R * T);
     return { T, P, rho, a, alt: alt_m, alt_m: z, dT };
   }
@@ -316,7 +328,7 @@
   return Object.freeze({
     VERSION, R, LHV, T_REF, RHO_FUEL, P_STD, T_STD, G0, COLD, HOT, FT,
     cp, h, phi, gamma, TofH, TofPhi, entropy, thermo,
-    atmosphere,
+    atmosphere, ISA_LAYERS,
     totalFromStatic, staticFromTotal, expandTo, sonic, nozzle, mfp, stodola, flow,
     compress, expandDh, expandPR, farForT, TforFar, components,
     ideal, breguet, units, selfTest

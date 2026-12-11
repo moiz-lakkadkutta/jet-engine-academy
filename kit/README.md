@@ -8,7 +8,7 @@ The goal is the same as in an engine maker's toolset: one validated thermodynami
 
 | Layer | What | Where | Owner |
 |---|---|---|---|
-| L0 | Gas properties cp/h/phi(T, FAR), ISA atmosphere to 32 km, real-gas flow relations (total/static, sonic, nozzle, flow through an area), component primitives (polytropic or isentropic compression and expansion, burner energy balance), textbook ideal-gas relations (isentropic, normal shock, Prandtl-Meyer, area-Mach), units | `physics/gas.js` → `JetGas` | shared kit |
+| L0 | Gas properties cp/h/phi(T, FAR), ISA atmosphere (US 1976) to 85 km, real-gas flow relations (total/static, sonic, nozzle, flow through an area), component primitives (polytropic or isentropic compression and expansion, burner energy balance), textbook ideal-gas relations (isentropic, normal shock, Prandtl-Meyer, area-Mach), units | `physics/gas.js` → `JetGas` | shared kit |
 | L1 | FlowStation, in the NPSS/pyCycle style: W, Tt, Pt, FAR, ht, s, corrected flow, statics from a Mach number, an area or a static pressure, bleed, enthalpy mixing. Stations use SAE ARP 755 numbering | `physics/flowstation.js` → `JetFlowStation` | shared kit |
 | L2 | Engine elements, maps, shafts, Newton matching, ratings, transients, validation against NASA pyCycle cases | `simulator/core/engine-sim.js` → `EngineSim` (PR 12) | simulator core thread |
 | L3 | Pages: the knowledge tree, 13 modules and the simulators (Lab, Life, Transients, Sandbox, Experimental, Shape lab) | each page's `src/` | each page |

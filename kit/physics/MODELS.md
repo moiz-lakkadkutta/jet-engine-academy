@@ -14,15 +14,15 @@ This is the reference for `gas.js` (`JetGas`) and `flowstation.js` (`JetFlowStat
 - **Derived quantities:** enthalpy h and the entropy function φ = ∫cp/T dT are integrated exactly. Isentropic processes satisfy Δφ = R·ln(P2/P1). TofH and TofPhi invert by Newton iteration, to 1e-8 K.
 - **R = 287.05 J/kg/K**, held constant. The effect of FAR on R is below 0.1%.
 - **Fuel:** Jet A-1, LHV 43.1 MJ/kg referenced at 298.15 K, density 800 kg/m³.
-- **Valid range:** 200 to 2,000 K for the fit. cp is clamped to 150 to 3,200 K so solvers stay smooth outside the range.
+- **Valid range:** 200 to 2,000 K for the fit. cp is clamped to 150 to 3,200 K so solvers stay smooth outside the range. Above 2,000 K, use a species model: the Experimental lab's model covers H2 and scramjets up to 4,000 K.
 - **Not modelled:** dissociation (it matters above about 2,200 K), humidity, real-gas (compressibility) effects, and species-resolved products. For hydrogen fuel and scramjet temperatures, the Experimental lab's species model is the planned extension: it will be added here as a second property set, not as a copy.
 
 ## Atmosphere
 
-- **Model:** the U.S. Standard Atmosphere 1976, which is identical to ICAO below 32 km. The layers are a troposphere lapse of 6.5 K/km to 11 km, an isothermal layer to 20 km, and +1 K/km to 32 km.
+- **Model:** the U.S. Standard Atmosphere 1976, which matches ICAO where both are defined, from −1 to 84.852 km geopotential. There are seven layers, each starting on the standard's tabulated base pressure: −6.5 K/km to 11 km, isothermal to 20 km, +1.0 K/km to 32 km, +2.8 K/km to 47 km, isothermal to 51 km, −2.8 K/km to 71 km, and −2.0 K/km above that. This covers hypersonic corridors up to about 45 km.
 - **Hot and cold days:** `dT` shifts temperature at the same pressure (the ISA+dT convention).
 - **Speed of sound** uses the real γ(T). ISA tables use γ = 1.4, so the kit reads 0.03 to 0.05% higher.
-- **Altitude** is clamped to −1 to 32 km.
+- **Altitude** is geopotential and clamped to −1 to 84.852 km. Above about 86 km, the 1976 standard's constant-mean-molar-mass assumption breaks down.
 
 ## Flow relations (real gas)
 
@@ -60,11 +60,11 @@ The closed forms provided are:
 
 ## Validation
 
-Run `node kit/physics/validation.js`. Current result: **71 of 71 reference cases within tolerance**.
+Run `node kit/physics/validation.js`. Current result: **89 of 89 reference cases within tolerance**.
 
 | Source | What is checked | Tolerance | Worst error |
 |---|---|---|---|
-| U.S. Standard Atmosphere 1976 / ICAO Doc 7488 | T, P, ρ at 0, 1, 5, 11, 15, 20, 25 and 30 km; a at 0 and 11 km | T 0.001%, P 0.02%, ρ 0.05%, a 0.1% | P 0.002%; a 0.053% (real γ, see above) |
+| U.S. Standard Atmosphere 1976 / ICAO Doc 7488 | T, P, ρ at 0, 1, 5, 11, 15, 20, 25, 30, 32, 40, 47, 51, 60 and 71 km; a at 0 and 11 km | T 0.001%, P 0.02%, ρ 0.05%, a 0.1% | P 0.003%; a 0.053% (real γ, see above) |
 | Air ideal-gas tables (Cengel & Boles A-2b, from NIST/JANAF) | cp at 250 to 1,000 K; γ at 300 and 1,000 K | 0.6% | 0.11% |
 | NACA Report 1135 (γ 1.4) | isentropic ratios and A/A* at M 0.5, 1, 2 and 3; normal shock at M 1.5, 2 and 3; Prandtl-Meyer at M 1.5, 2 and 3; inverse area-Mach | 0.05% | 0.014% |
 | Limit check | real gas vs textbook at 288 K, M 0.3; real vs ideal critical pressure ratio | 0.02% | 0.006% |
