@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transients Lab · Jet Engine Academy</title>
+<meta name="claude:search" content="An interactive jet engine simulator for learning how engines behave over time. Fly an airliner turbofan or an afterburning fighter engine in a 3D test cell, slam the thrust lever, start it, make it surge or flame out, hit it with birds and blade failures, and rewrite its FADEC fuel control. Live gauges, compressor map, strip charts and a scenario script language with pass or fail checks.">
 <meta name="description" content="Fly a jet engine through starts, slams, surges, flameouts, bird strikes and afterburner lights. Rewrite its FADEC and script your own failures.">
 <meta name="color-scheme" content="dark light">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,7 +115,7 @@
 
     <div class="panel" data-panel="traces" role="tabpanel" hidden>
       <div class="p-head"><h2>Traces</h2>
-        <div class="row-btns"><button class="btn sm" id="btnPin">Pin this run</button><button class="btn sm ghost" id="btnUnpin" hidden>Unpin</button><button class="btn sm ghost" id="btnCsv">CSV</button></div>
+        <div class="row-btns"><button class="btn sm" id="btnPin">Pin this run</button><button class="btn sm ghost" id="btnUnpin" hidden>Unpin</button><button class="btn sm ghost" id="btnCsv">Copy CSV</button></div>
       </div>
       <p class="p-note" id="traceNote">Every channel the engine and FADEC record, 20 times a second. Tap a chart to rewind to that moment. Pin a run, change something, run again: the pinned run stays as a dashed ghost.</p>
       <div class="chips wrap" id="chChips"></div>
@@ -161,7 +162,7 @@
       <p class="p-note">Every lesson is a script you can edit. <code>expect</code> lines turn it into a test that passes or fails when the run ends.</p>
       <textarea id="scSrc" class="code" spellcheck="false" rows="14" aria-label="Scenario script"></textarea>
       <div class="sc-err" id="scErr"></div>
-      <div class="row-btns"><button class="btn sm ghost" id="scSave">Save in this browser</button><button class="btn sm ghost" id="scShare">Copy share link</button><select id="scSaved" aria-label="Saved scripts"><option value="">Saved scripts…</option></select></div>
+      <div class="row-btns"><button class="btn sm ghost" id="scSave">Save in this browser</button><button class="btn sm ghost" id="scShare">Copy script</button><select id="scSaved" aria-label="Saved scripts"><option value="">Saved scripts…</option></select></div>
       <div class="results" id="scRes"></div>
       <details class="ref"><summary>Script language reference</summary>
 <pre>engine airliner | fighter

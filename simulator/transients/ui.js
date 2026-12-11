@@ -41,7 +41,7 @@
     if (view) view.setTheme(t === 'light');
     drawAllStatic();
   }
-  setTheme(store.get('jt-theme', (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'));
+  setTheme(root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : store.get('jt-theme', (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'));
   $('#themeBtn').onclick = () => setTheme(root.dataset.theme === 'light' ? 'dark' : 'light');
 
   /* ------------------------------------------------------------------ 3D view */
@@ -125,7 +125,7 @@
     const f = leverV / leverMax, hz = leverHorizontal();
     const w = lever.clientWidth, h = lever.clientHeight;
     if (hz) {
-      knob.style.left = (14 + f * (w - 28)) + 'px'; knob.style.bottom = '';
+      knob.style.left = (28 + f * (w - 56)) + 'px'; knob.style.bottom = '';
       $('#leverFill').style.width = (f * 100) + '%'; $('#leverFill').style.height = '';
       $('#leverAB').style.width = S.engineId === 'fighter' ? (100 / 3) + '%' : '0'; $('#leverAB').style.height = '';
     } else {
@@ -156,7 +156,7 @@
   let dragging = false;
   function leverFromEvent(e) {
     const r = lever.getBoundingClientRect();
-    const f = leverHorizontal() ? (e.clientX - r.left - 14) / (r.width - 28) : 1 - (e.clientY - r.top - 10) / (r.height - 20);
+    const f = leverHorizontal() ? (e.clientX - r.left - 28) / (r.width - 56) : 1 - (e.clientY - r.top - 10) / (r.height - 20);
     return clamp(f, 0, 1) * leverMax;
   }
   lever.addEventListener('pointerdown', (e) => { dragging = true; lever.setPointerCapture(e.pointerId); lever.classList.add('drag'); lever.classList.remove('pulse'); setLever(leverFromEvent(e)); e.preventDefault(); });
@@ -383,7 +383,7 @@
     const label = running ? 'Shut down' : inFlight ? 'Relight' : 'Start engine';
     if (b.textContent !== label) { b.textContent = label; b.classList.toggle('stop', running); }
     $('#clock').textContent = (S.replayT != null ? S.replayT : v.t).toFixed(1) + ' s';
-    if (!v.live) { leverV = v.tla; paintLever(); }
+    if (!dragging && Math.abs(v.tla - leverV) > 0.4) { leverV = v.tla; paintLever(); }
   }
   $('#btnStart').onclick = () => {
     if (!S.sim) return;
@@ -498,7 +498,7 @@
     }
     // surge line
     g.strokeStyle = css('--bad'); g.lineWidth = 2.5; g.beginPath(); info.surge.forEach((p, i) => { const x = X(p.Wc), y = Y(p.PR); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
-    const s0 = info.surge[Math.floor(info.surge.length * 0.6)]; g.fillStyle = css('--bad'); g.font = '600 12px "Inter Tight", system-ui'; g.textAlign = 'right'; g.fillText('SURGE LINE', X(s0.Wc) - 8, Y(s0.PR) - 6);
+    const s0 = info.surge[Math.floor(info.surge.length * 0.42)]; g.fillStyle = css('--bad'); g.font = '600 12px "Inter Tight", system-ui'; g.textAlign = 'right'; g.fillText('SURGE LINE', X(s0.Wc) - 14, Y(s0.PR) - 4);
     // design point
     g.strokeStyle = css('--ink-2'); g.lineWidth = 1.5; const dx = X(info.design.Wc), dy = Y(info.design.PR);
     g.beginPath(); g.moveTo(dx - 5, dy); g.lineTo(dx + 5, dy); g.moveTo(dx, dy - 5); g.lineTo(dx, dy + 5); g.stroke();
@@ -613,6 +613,8 @@
       }
       // labels
       g.textAlign = 'left'; g.font = '600 11.5px "Inter Tight", system-ui'; g.fillStyle = css('--ink-2');
+      { let tw = g.measureText(gp.name + (gp.unit ? ' · ' + gp.unit : '')).width + 16; g.font = FONT; for (const s2 of series) tw += g.measureText(s2.lbl).width + 28; g.font = '600 11.5px "Inter Tight", system-ui';
+        g.fillStyle = css('--panel-2'); g.globalAlpha = 0.85; g.fillRect(padL + 2, y0 + 1, tw, 18); g.globalAlpha = 1; g.fillStyle = css('--ink-2'); }
       let lx = padL + 6; g.fillText(gp.name + (gp.unit ? ' · ' + gp.unit : ''), lx, y0 + 13); lx += g.measureText(gp.name + (gp.unit ? ' · ' + gp.unit : '')).width + 10;
       g.font = FONT;
       for (const s of series) { g.fillStyle = s.col; g.fillRect(lx, y0 + 6, 8, 8); g.fillStyle = css('--ink-3'); g.fillText(s.lbl, lx + 11, y0 + 14); lx += g.measureText(s.lbl).width + 28; }
@@ -645,13 +647,13 @@
     $('#btnUnpin').hidden = false; toast('Run pinned. Change something and run again to compare.');
   };
   $('#btnUnpin').onclick = () => { S.pinned = null; $('#btnUnpin').hidden = true; };
-  $('#btnCsv').onclick = () => {
+  $('#btnCsv').onclick = async () => {
     const sim = S.sim; if (!sim) return;
     const keys = Object.keys(sim.rec);
     const rows = [keys.join(',')];
     for (let i = 0; i < sim.recN; i++) rows.push(keys.map(k => +sim.rec[k][i].toFixed(4)).join(','));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
-    a.download = 'transients-run.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    try { await navigator.clipboard.writeText(rows.join('\n')); toast(sim.recN + ' rows of data copied as CSV'); }
+    catch (e) { toast('Copying is blocked here'); }
   };
 
   /* ------------------------------------------------------------------ FADEC panel */
@@ -888,12 +890,8 @@
   };
   $('#scSaved').onchange = (e) => { const s = savedScripts()[e.target.value]; if (s) $('#scSrc').value = s; };
   $('#scShare').onclick = async () => {
-    const payload = { s: $('#scSrc').value };
-    if (JSON.stringify(S.userFadec) !== JSON.stringify(Fd.defaults(S.engineId))) payload.f = S.userFadec;
-    const enc = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-    const url = location.href.split('#')[0] + '#run=' + enc;
-    try { await navigator.clipboard.writeText(url); toast('Link copied: it opens this exact scenario' + (payload.f ? ' and your FADEC' : '')); }
-    catch (e) { history.replaceState(null, '', '#run=' + enc); toast('Link is in the address bar now'); }
+    try { await navigator.clipboard.writeText($('#scSrc').value); toast('Script copied. Paste it into the Script tab anywhere to rerun this exact scenario.'); }
+    catch (e) { $('#scSrc').select(); toast('Select all and copy the script by hand'); }
   };
   function renderResults(el, results, done) {
     const exps = S.sim ? S.sim.sc.expects : [];
@@ -906,7 +904,7 @@
     let verdict = '';
     if (done && results) {
       const nPass = results.filter(r => r.pass).length;
-      verdict = '<div class="verdict ' + (nPass === results.length ? 'pass' : 'fail') + '">' + (nPass === results.length ? 'All ' + results.length + ' checks passed' : (results.length - nPass) + ' of ' + results.length + ' checks failed') + '</div>';
+      verdict = '<div class="verdict ' + (nPass === results.length ? 'pass' : 'fail') + '">' + (nPass === results.length ? (results.length === 1 ? 'The check passed' : 'All ' + results.length + ' checks passed') : (results.length - nPass) + ' of ' + results.length + ' check' + (results.length === 1 ? '' : 's') + ' failed') + '</div>';
     }
     el.innerHTML = verdict + rows;
   }
@@ -962,9 +960,10 @@
     const l = S.meta.lesson;
     if (l && all) { S.done[l.id] = true; store.set('jt-done', S.done); }
     if (results.length) {
-      flash(all ? (l && l.kind === 'challenge' ? 'Solved!' : 'Checks passed') : 'Not yet', all ? results.length + ' of ' + results.length + ' checks passed' : results.filter(r => !r.pass).length + ' check' + (results.filter(r => !r.pass).length > 1 ? 's' : '') + ' failed', !all);
+      const nF = results.filter(r => !r.pass).length, pl = (n) => n + ' check' + (n === 1 ? '' : 's');
+      flash(all ? (l && l.kind === 'challenge' ? 'Solved!' : 'Lesson complete') : 'Not yet', all ? (results.length === 1 ? 'the check passed' : 'all ' + pl(results.length) + ' passed') : nF + ' of ' + pl(results.length) + ' failed', !all);
       const c = $('#coach'); c.classList.add('on');
-      c.innerHTML = (all ? '<b>' + (l && l.kind === 'challenge' ? 'Challenge solved.' : 'Run complete, all checks passed.') + '</b>' : '<b>' + results.filter(r => !r.pass).length + ' of ' + results.length + ' checks failed.</b> ' + (l && l.kind === 'challenge' ? 'That is the challenge: change the FADEC or the script so it passes.' : '')) +
+      c.innerHTML = (all ? '<b>' + (l && l.kind === 'challenge' ? 'Challenge solved.' : 'Run complete, all checks passed.') + '</b>' : '<b>' + results.filter(r => !r.pass).length + ' of ' + results.length + (results.length === 1 ? ' check' : ' checks') + ' failed.</b> ' + (l && l.kind === 'challenge' ? 'That is the challenge: change the FADEC or the script so it passes.' : '')) +
         '<div class="cta"><button class="btn sm" data-end="replay">Replay</button>' + (l ? '<button class="btn sm ghost" data-end="next">Next lesson</button>' : '') + '<button class="btn sm ghost" data-end="keep">Keep running</button></div>';
     }
     renderLesson();
@@ -995,7 +994,7 @@
   });
   function updateUrlForLesson() {
     const l = S.meta && S.meta.lesson;
-    const h = l ? '#lesson=' + l.id : '';
+    const h = l ? '#' + l.id : '';
     if (!/^#run=/.test(location.hash) || l) try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { /* sandboxed */ }
   }
   function drawAllStatic() {
@@ -1042,7 +1041,7 @@
   (function boot() {
     const h = location.hash;
     let m;
-    if ((m = h.match(/^#lesson=([\w-]+)/)) && LIB.byId(m[1])) { loadLesson(m[1]); selectTab('learn'); }
+    if ((m = h.match(/^#(?:lesson=)?([\w-]+)$/)) && LIB.byId(m[1])) { loadLesson(m[1]); selectTab('learn'); }
     else if ((m = h.match(/^#run=(.+)$/))) {
       try {
         const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
@@ -1055,5 +1054,6 @@
     } else load(freeScript('airliner', 'idle'), { free: true });
     requestAnimationFrame(tick);
   })();
+  addEventListener('hashchange', () => { const id = location.hash.slice(1); if (LIB.byId(id) && !(S.meta && S.meta.lesson && S.meta.lesson.id === id)) loadLesson(id); });
   window.JTLab = S;   // handy for debugging and for the screenshot checks
 })();
