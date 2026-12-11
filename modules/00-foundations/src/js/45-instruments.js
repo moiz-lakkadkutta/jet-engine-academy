@@ -149,6 +149,7 @@ INST.f3 = host => {
       arrow(X(0), Y(0), X(x.c), Y(x.U), c.warm, 3);
       /* the angle */
       g2.save(); g2.strokeStyle = c.ink2; g2.lineWidth = 1.5; g2.beginPath(); g2.arc(X(0), Y(0), 34, 0, Math.atan2(x.U, x.c)); g2.stroke(); g2.restore();
+      p.avoidLine(X(0), Y(0), X(x.c), Y(x.U)); p.avoidLine(X(x.c), Y(0), X(x.c), Y(x.U));
       p.label(`β ${fmt(x.beta, 1)}°`, X(0) + 40 * Math.cos(Math.atan2(x.U, x.c) / 2) + 4, Y(0) + 40 * Math.sin(Math.atan2(x.U, x.c) / 2) + 6, c.ink);
       p.label('air, c', X(x.c / 2), Y(0) - 14, c.cold, 'center');
       p.label('blade, U', X(x.c) + 8, Y(x.U / 2), c.ink, 'left');
@@ -212,7 +213,7 @@ INST.f6a = host => {
   const ro = readouts(host, [['M', 'magnification', 1], ['lag', 'blade lags the push by']]);
   $$('.ro', ro.el)[1].classList.add('nc');
   const box = chartBox(host);
-  const pl = new Plot(box, { h: phoneH(210), xr: [0, 3], yr: [.1, 500], ylog: true, xt: 'push rhythm ÷ blade rhythm', yt: 'magnification', pad: [26, 16, 42, 50], fy: v => v >= 1 ? fmt(v) : String(v) });
+  const pl = new Plot(box, { h: phoneH(210), xr: [0, 3], yr: [.1, 1000], ylog: true, xt: 'push rhythm ÷ blade rhythm', yt: 'magnification', pad: [26, 16, 42, 50], fy: v => v >= 1 ? fmt(v) : String(v) });
   const g = ctl(host);
   const sr = slider(g, { label: 'Push rhythm', min: 0, max: 3, step: .005, value: P.r, fmt: v => U_(fmt(v, 2), '× own'), onInput: v => { sim.set({ r: v }); upd(); } });
   const sz = slider(g, { label: 'Damping ζ', min: .002, max: .3, log: true, value: P.z, fmt: v => fmtS(v, 2), onInput: v => { sim.set({ z: v }); upd(); } });
@@ -248,12 +249,13 @@ INST.f6b = host => {
   function upd() {
     const x = sim.get(), S = P.stiff ? P.S : 0;
     const inr = x.cr.filter(c => c.inRange);
-    ro.set('cr', inr.length ? inr.map(c => `${c.k} EO <small>at</small> ${fmt(c.N)}`).join('<small>,</small> ') : 'none');
+    ro.set('cr', inr.length ? `<span class="crc">${inr.slice(0, 3).map(c => `<i>${c.k} EO · ${fmt(c.N)} rpm</i>`).join('')}</span>` : 'none');
     pl.draw((p, g2, c) => {
       g2.save(); g2.fillStyle = c.desk ? '#1b62c414' : '#3f9cff1c'; g2.fillRect(p.x(650), p.y(200), p.x(2600) - p.x(650), p.y(0) - p.y(200)); g2.restore();
       p.label('running range', p.x(1625), p.y(192), c.ink3, 'center');
       [1, 2, 3, 4].forEach(k => { const Ne = Math.min(3000, 200 * 60 / k); p.path([[0, 0], [Ne, Ne * k / 60]], c.ink3, 1.5, [5, 4]); p.label(`${k} push${k > 1 ? 'es' : ''} per turn`, p.x(Ne) - 4, p.y(Ne * k / 60) + (k === 1 ? -14 : 14), c.ink3, 'right', {}); });
       p.fn(N => bladeF(N, P.f0, S), 0, 3000, c.ink, 2.5);
+      x.cr.forEach(cr => { if (isFinite(cr.N) && cr.N <= 3000) p.avoid(p.x(cr.N) - 9, p.y(cr.k * cr.N / 60) - 9, 18, 18); });
       x.cr.forEach(cr => { if (!isFinite(cr.N) || cr.N > 3000) return; const f = cr.k * cr.N / 60; p.ring(cr.N, f, cr.inRange ? c.acc : c.ink3, 8); if (cr.inRange) p.label(fmt(cr.N), p.x(cr.N) + 10, p.y(f) + 2, c.accT); });
       p.path([[P.N, 0], [P.N, 200]], c.ink2, 1);
       p.label(`blade ${fmt(bladeF(P.N, P.f0, S), 1)} Hz`, p.x(P.N) + (P.N > 2000 ? -8 : 8), p.y(bladeF(P.N, P.f0, S)) - 18, c.ink, P.N > 2000 ? 'right' : 'left', { up: true });

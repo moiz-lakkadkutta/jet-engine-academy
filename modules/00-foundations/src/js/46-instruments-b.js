@@ -31,7 +31,8 @@ INST.f10a = host => {
       g2.save(); g2.beginPath(); poly.forEach(([X, Y], i) => i ? g2.lineTo(X, Y) : g2.moveTo(X, Y)); g2.closePath();
       g2.fillStyle = c.desk ? '#16181d10' : '#f4f1ea12'; g2.fill(); g2.save(); g2.clip(); g2.strokeStyle = c.ink2; g2.lineWidth = 1;
       for (let d = -W; d < W * 2; d += 5) { g2.beginPath(); g2.moveTo(d, 0); g2.lineTo(d - H, H); g2.stroke(); } g2.restore();
-      g2.strokeStyle = c.ink; g2.lineWidth = 2; g2.stroke(); g2.restore();
+      g2.beginPath(); poly.forEach(([X, Y], i) => i ? g2.lineTo(X, Y) : g2.moveTo(X, Y)); g2.closePath(); g2.strokeStyle = c.ink; g2.lineWidth = 2; g2.stroke(); g2.restore();
+      { const xs = poly.map(q => q[0]), ys = poly.map(q => q[1]); p.avoid(Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); }
       /* chord dimension */
       const le = T([0, 0]), te = T([1, 0]); const nx = -Math.sin(a), ny = Math.cos(a), off = 22;
       g2.save(); g2.strokeStyle = c.ink2; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(le[0] + nx * off, le[1] + ny * off); g2.lineTo(te[0] + nx * off, te[1] + ny * off); g2.stroke(); g2.restore();
@@ -241,9 +242,9 @@ INST.f11 = host => {
   $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
   const box = chartBox(host); const pl = new Plot(box, { h: phoneH(230), xr: [-100, 400], yr: [-150, 150], xt: 'normal stress (MPa)', yt: 'shear (MPa)', pad: [26, 16, 42, 50] });
   const g = ctl(host);
-  const mk = (label, key, min, max, step, u) => slider(g, { label, min, max, step, value: P[key], fmt: v => U_(fmt(v, step < 1 ? 1 : 0), u), onInput: v => { P[key] = v; upd(); } });
+  const mk = (label, key, min, max, step, u, html) => slider(g, { label, html, min, max, step, value: P[key], fmt: v => U_(fmt(v, step < 1 ? 1 : 0), u), onInput: v => { P[key] = v; upd(); } });
   const sT = mk('Angle θ', 'th', -90, 90, .5, '°');
-  const sx = mk('σx', 'sx', -300, 600, 2.5, 'MPa'), sy = mk('σy', 'sy', -300, 600, 2.5, 'MPa'), st = mk('τ', 't', -200, 200, 2.5, 'MPa');
+  const sx = mk('σx', 'sx', -300, 600, 2.5, 'MPa', 'σ<sub>x</sub>'), sy = mk('σy', 'sy', -300, 600, 2.5, 'MPa', 'σ<sub>y</sub>'), st = mk('τ', 't', -200, 200, 2.5, 'MPa');
   [sx, sy, st].forEach(s => s.el.classList.add('nc'));
   const cw = el('div', 'nc'); host.appendChild(cw);
   const PRE = { root: [222.5, 0, 60], pull: [400, 0, 0], twist: [0, 0, 150], water: [-100, -100, 0] };
@@ -253,16 +254,15 @@ INST.f11 = host => {
     const x = sim.get();
     ro.set('sh', U_(fmt(x.txy, 1), 'MPa')); ro.set('s1', U_(fmt(x.s1, 1), 'MPa')); ro.set('s2', U_(fmt(x.s2, 1), 'MPa')); ro.set('vm', U_(fmt(x.vm, 1), 'MPa'));
     /* equal scales */
-    const W = pl.W, H = pl.o.h, [pt, pr, pb, pL] = pl.o.pad, R = Math.max(x.R, 20), span = 2.6 * R;
-    const pxPer = Math.min((W - pL - pr) / span, (H - pt - pb) / span);
-    const hw = (W - pL - pr) / pxPer / 2, hh = (H - pt - pb) / pxPer / 2;
-    pl.o.xr = [x.c - hw, x.c + hw]; pl.o.yr = [-hh, hh];
+    let hh = 1;
+    pl.o.pre = q => { const W = q.W, H = q.o.h, [pt, pr, pb, pL] = q.o.pad, R = Math.max(x.R, 20), span = 2.6 * R; const pxPer = Math.min((W - pL - pr) / span, (H - pt - pb) / span); const hw = (W - pL - pr) / pxPer / 2; hh = (H - pt - pb) / pxPer / 2; q.o.xr = [x.c - hw, x.c + hw]; q.o.yr = [-hh, hh]; };
     pl.draw((p, g2, c) => {
       p.path([[p.o.xr[0], 0], [p.o.xr[1], 0]], c.ink3, 1); p.path([[0, -hh], [0, hh]], c.ink3, 1);
       const pts = []; for (let k = 0; k <= 120; k++) { const a = 2 * PI * k / 120; pts.push([x.c + x.R * Math.cos(a), x.R * Math.sin(a)]); } p.path(pts, c.ink, 2);
       p.path([[x.sxp, x.txy], [x.syp, -x.txy]], c.acc, 2);
       p.dot(x.sxp, x.txy, c.acc, 6); p.dot(x.syp, -x.txy, c.ink2, 5);
       p.ring(x.s1, 0, c.warm, 6); p.ring(x.s2, 0, c.cold, 6); p.ring(x.c, x.R, c.ink2, 5);
+      [[x.s1, 0], [x.s2, 0], [x.c, x.R], [x.sxp, x.txy], [x.syp, -x.txy]].forEach(([a, b]) => p.avoid(p.x(a) - 8, p.y(b) - 8, 16, 16));
       p.label(`σ₁ ${fmt(x.s1, 1)}`, p.x(x.s1) + 8, p.y(0) + 16, c.warm);
       p.label(`σ₂ ${fmt(x.s2, 1)}`, p.x(x.s2) - 8, p.y(0) + 16, c.cold, 'right');
       p.label(`τ max ${fmt(x.tmax, 1)}`, p.x(x.c), p.y(x.R) - 16, c.ink2, 'center', { up: true });

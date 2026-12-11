@@ -67,7 +67,7 @@ const NB = [
 /* ------------------------------------------------------------------ f10 */
 L.f10 = {
   hook: [
-    sy(1, "A box of Lego built in Denmark fits a brick made thirty years earlier in another country. Not luck: every brick is made to a drawing, to within a few hundredths of a millimetre. I have roughly 20,000 parts from factories all over the world, and the first time they meet is on the assembly floor. A drawing is how strangers build the same thing."),
+    sy(1, "A box of Lego built in Denmark fits a brick made thirty years earlier in another country. Not luck: every brick is made to a drawing, to within about 0.01 mm, the tolerance the LEGO Group quotes for its moulding machines. I have roughly 20,000 parts from factories all over the world, and the first time they meet is on the assembly floor. A drawing is how strangers build the same thing."),
     pr(1, { id: 'cold', ww: true, q: "A compressor blade tip must clear its casing by half a millimetre when I am running at take-off. On the drawing of the cold parts, the gap should be…", o: ['Exactly 0.5 mm', 'Smaller', 'Bigger'], a: 2, act: 'f10cold',
       r: ["Bigger: about 1.25 mm.", "Heat the disc by 500 °C and it grows 2.3 mm in radius. Spin it and it stretches another 0.3 mm. The casing grows too, by 1.8 mm. Nothing in me is the size on the drawing once I am running. The designer draws cold, still parts while thinking in hot, spinning ones."] })
   ],

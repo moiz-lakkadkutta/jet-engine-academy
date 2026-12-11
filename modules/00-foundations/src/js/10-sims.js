@@ -46,7 +46,7 @@ const lagDeg = (r, z) => Math.atan2(2 * z * r, 1 - r * r) / DEG;
 const bladeF = (N, f0, S) => Math.sqrt(f0 * f0 + S * Math.pow(N / 60, 2));
 const crossing = (k, f0, S) => k * k > S ? 60 * f0 / Math.sqrt(k * k - S) : Infinity;
 const rulerF = (t, L, E, rho) => 1.875104 * 1.875104 / (2 * PI * Math.sqrt(12)) * (t / (L * L)) * Math.sqrt(E / rho);
-mkSim('f6', { r: 0.3, z: 0.02, f0: 60, S: 1.5, stiff: true, N: 2600 }, p => {
+mkSim('f6', { r: 0.3, z: 0.002, f0: 60, S: 1.5, stiff: true, N: 2600 }, p => {
   const S = p.stiff ? p.S : 0;
   const cr = [1, 2, 3, 4].map(k => ({ k, N: crossing(k, p.f0, S) })).map(c => Object.assign(c, { inRange: c.N >= 650 && c.N <= 2600 }));
   return { M: magn(p.r, p.z), lag: lagDeg(p.r, p.z), f2600: bladeF(2600, p.f0, S), fN: bladeF(p.N, p.f0, S), cr };

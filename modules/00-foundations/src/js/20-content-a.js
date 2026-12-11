@@ -273,7 +273,7 @@ L.f4 = {
   eng: [
     fa(1, [['5', 's', 'the longest an engine may take from flight idle to 95% of take-off thrust (certification rules: 14 CFR 33.73, EASA CS-E 745)']]),
     sy(2, "The same lazy curve is everywhere in me. A thermocouple reads late because its bead must warm up. A turbine disc takes minutes to heat through, so my tip clearances keep changing long after take-off. Different time constants, one equation."),
-    sy(2, "What sets my τ? Spare torque and inertia. To speed the fan up by 2,000 rpm every second needs 300 kg·m² × 209 rad/s² = 63 kN·m of torque over and above the 144 kN·m it takes just to keep turning."),
+    sy(2, "What sets my τ? Spare torque and inertia. To speed the fan up by 500 rpm every second needs 300 kg·m² × 52.4 rad/s² = 15.7 kN·m of torque over and above the 144 kN·m it takes just to keep turning."),
     sy(2, "A real engine is not exactly first order: the controller holds fuel back so the compressor does not stall. The simple model still gives the right size of answer.", { small: true })
   ],
   maths: [
@@ -395,7 +395,7 @@ L.f7 = {
   eng: [
     sy(2, "My discs are life-limited parts. Each type is retired at a fixed number of flights, chosen so that only about one disc in a thousand would have started a small crack by then. The other 999 are thrown away healthy. That is the price of not knowing which one."),
     fa(2, [['1 to 2', '', 'in-flight shutdowns per million flight hours of a modern engine (about)'], ['under 1 in 10', '', 'chance a pilot sees one in a 20,000-hour career on twins']]),
-    sy(2, "Statistics also decides what 'strong' means. No two forgings are equal, so designers use a strength that 99.9% of parts exceed, not the average.")
+    sy(2, "Statistics also decides what 'strong' means. No two forgings are equal, so designers use a strength that 99% of parts exceed (the A-basis value, stated with 95% confidence), not the average.")
   ],
   maths: [
     ['steps', 1, [

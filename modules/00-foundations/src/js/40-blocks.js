@@ -172,13 +172,14 @@ function tryCard(t, k, ctx) {
   if (t.how) { how = el('details', 'how'); how.innerHTML = `<summary>Show me how</summary><div class="hb">${t.how.map(([e, n]) => `<div class="eqd" style="text-align:left;padding:6px 0">${eqEl(e, false)}</div>${n ? `<p class="small">${tx(n)}</p>` : ''}`).join('')}</div>`; card.appendChild(how); }
   function check() {
     const r = checkTry(ctx.id, k, get());
+    safe('tryans', () => STAGE.tryAns && STAGE.tryAns(ctx.id, k, get(), r.right));
     fb.hidden = false; fb.className = 'fb' + (r.right ? '' : ' no');
-    if (r.right) { fb.innerHTML = `<span class="tickc">${ico('tick')}</span><div>${t.rightWW ? '<p class="ww">Wait, what?</p>' : ''}<p>${tx(r.message)}</p></div>`; FS.tryit[key] = 1; saveFS(); updateChips(); }
-    else { misses++; let m = r.message; if (!r.slip && misses === 2 && t.hints[1]) m = 'Not quite. ' + t.hints[1]; if (!r.slip && misses >= 3 && how) { how.open = true; m = 'Not quite. Here is how, step by step.'; } fb.innerHTML = `<span class="nq" aria-hidden="true"></span><p>${tx(m)}</p>`; }
+    if (r.right) { fb.className = 'fb ok'; fb.innerHTML = `<span class="tickc">${ico('tick')}</span><div>${t.rightWW ? '<p class="ww">Wait, what?</p>' : ''}<p>${tx(r.message)}</p></div>`; FS.tryit[key] = 1; saveFS(); updateChips(); }
+    else { misses++; let m = r.message; if (!r.slip && misses === 2 && t.hints[1]) m = 'Not quite. ' + t.hints[1]; if (!r.slip && misses >= 3 && how) { how.open = true; m = 'Not quite. Here is how, step by step.'; } fb.innerHTML = `<span class="xc" aria-hidden="true">${ico('close')}</span><p>${tx(m)}</p>`; fb.className = 'fb no'; }
     say(fb.textContent);
     return r;
   }
-  if (solved) { fb.hidden = false; fb.innerHTML = `<span class="tickc">${ico('tick')}</span><p>${tx(t.right)}</p>`; }
+  if (solved) { fb.hidden = false; fb.className = 'fb ok'; fb.innerHTML = `<span class="tickc">${ico('tick')}</span><p>${tx(t.right)}</p>`; }
   card._check = check;
   return card;
 }
@@ -186,6 +187,8 @@ function tryCard(t, k, ctx) {
 /* ---------- quiz (§6.9) ---------- */
 function shuffled(n, seed) { const a = Array.from({ length: n }, (_, i) => i); const r = rng(seed); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function quizOrder(id, k) { const q = L[id].quiz[k]; const h = (SESSION_SEED + id.charCodeAt(1) * 131 + k * 977) >>> 0; let o = shuffled(q.o.length, h); if (o[0] === q.a && q.o.length > 2 && k % 2 === 0) o = o.slice(1).concat(o[0]); return o; }
+function firstSentence(t) { const m = String(t).match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : t; }
+function rightWhy(q) { let t = String(q.o[q.a][1]).replace(/^Right[.:!,]?\s*/i, '').trim(); const parts = t.split(/(?<=[.!?])\s+/); if (parts.length > 1 && parts[0].length < 22) t = parts.slice(1).join(' '); t = firstSentence(t); return t; }
 function checkQuiz(id, k, option) { const q = L[id].quiz[k]; return { right: option === q.a, explanation: q.o[option] ? q.o[option][1] : '' }; }
 function quizBlock(ctx) {
   const qs = L[ctx.id].quiz.map((q, k) => ({ q, k })).filter(x => (x.q.lv || 1) <= S.depth || ctx.unfold || ctx.testout);
@@ -201,8 +204,8 @@ function quizBlock(ctx) {
     const row = el('div', 'prow'); card.appendChild(row);
     const chk = btn(row, 'Check', null, () => { if (pick < 0) return; card.dataset.done = '1'; const r = checkQuiz(ctx.id, k, pick); first.push(r.right ? 1 : 0); store[k] = r.right ? 1 : 0; saveFS(); if (!r.right) missedBeats.add(q.beat);
       $$('.opt', opts).forEach(x => { x.disabled = true; const i = +x.dataset.i; if (i === q.a) { x.classList.add('right'); $('.rb', x).innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; } else if (i === pick) x.classList.add('wrongpick'); });
-      const ex = el('div', 'fb' + (r.right ? '' : ' no'), (r.right ? `<span class="tickc">${ico('tick')}</span>` : '<span class="nq"></span>') + `<p>${r.right ? '' : '<b>Not quite.</b> '}${tx(r.explanation)}</p>`); card.insertBefore(ex, row);
-      if (!r.right) ex.appendChild(el('p', 'small', 'Right answer: ' + tx(q.o[q.a][0]) + '. ' + tx(q.o[q.a][1].replace(/^Right\.\s*/, ''))));
+      const why = rightWhy(q);
+      const ex = el('div', 'fb ' + (r.right ? 'ok' : 'no'), (r.right ? `<span class="tickc">${ico('tick')}</span><div><p>${tx(r.explanation)}</p></div>` : `<span class="xc">${ico('close')}</span><div><p><b>Not quite.</b> ${tx(firstSentence(r.explanation))}</p><p><b>${tx(q.o[q.a][0])}</b> is right.${why ? ' ' + tx(why) : ''}</p></div>`)); card.insertBefore(ex, row);
       say(ex.textContent); chk.hidden = true; btn(row, at + 1 < qs.length ? 'Next question' : 'See how you did', 'chev', () => { at++; delete card.dataset.done; draw(); }); });
     chk.disabled = true;
   };

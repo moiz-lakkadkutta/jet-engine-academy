@@ -97,3 +97,36 @@ Fixes made from what the screenshots showed: the instrument dock was taller than
 **Builder:** Yes, I would put the lessons, instruments and notebooks next to the best learning products I know, because every number on the page is live, checked and reproducible in Python; what is still weakest is the 3D modelling of the smaller props (nozzle, turbine wall, atmosphere) and the lack of a real-device and human-reader pass, both logged above.
 
 **Reviewer:** (to be written by the reviewer)
+
+## Rebuild after critique 1
+
+Every item in `design/critique-1.md`, and what was done. Re-shoots are in `/tmp/f-shots2/` (1280×800 and 390×844, light and dark; 820×900; OS light with no stored theme; no-WebGL).
+
+| Item | Status | What was done |
+|---|---|---|
+| P0-1 3D engine and props | Rebuilt | New `src/js/68-geo3d.js`. Profiles reuse the knowledge-tree engine's lines (same transform). Fan: 18 wide-chord blades lofted through 5 NACA-like sections (stagger 36°→67°, camber 42°→3°, t/c 10%→2.8%), instanced. Booster, HPC, HPT and LPT rows use the tree's counts, lofted, on lathe-turned discs and drums; stators sit on the casing. Nacelle and core cowls have real wall thickness and lips, and the cut faces are one flat accent-tinted colour. The pylon is a swept aerofoil loft, faired into a lofted wing. Floor grid removed. Materials: titanium (0.9 metal, 0.35 rough), composite case (0.1, 0.6), warm nickel hot section. RoomEnvironment, one key light, a soft contact shadow, ACES at exposure 1.0. f6, f10 and f11 reuse the fan blade, rooted in a dovetailed disc sector. f13 terrain is 128×128. Budget: 144k triangles and 33 calls on medium (row blades are 3-section lofts to fit). |
+| P0-2 Panel | Rebuilt | After the Hook the header is one 48 px row: glyph, question at 16/600 with an ellipsis, 7 beat tabs. Level, "test me" and depth are in the `…` menu. Float panel 480 wide, body 606 px tall. Beats are paged into one-screen steps; the lead-in stays with its interaction, stub pages are folded back, and Next pages before it changes beat. Campbell, drawing and notebook open in a focus view (880 wide on desktop, full sheet on phone, stage dimmed, Esc and focus trap). Phone half snap is 58%. |
+| P0-3 Home first run | Rebuilt | The reveal replaces the slider and buttons in the same card (250 ms). "408 m/s" counts up in 56 px mono over 900 ms, with a ghost "you: N" marker. The camera pushes in to the fan, draws the tip arc, then returns. Phone: lede dropped, H1 22 px; question, slider and button fit at half snap. |
+| P0-4 Guess scale | Done | Square-root track. Landmarks are icon chips with values in one row (walk, car, F1, airliner, sound). The readout names the landmark passed ("faster than a racing car"). The block is centred vertically. |
+| P0-5 Light-mode readouts | Fixed | Root cause: `.big{color:var(--s-ink)}` leaked onto `.ro.big`. The dock, float panel, stage labels, tooltips and popovers are scoped to dark tokens permanently. The view menu's buttons use stage ink. New self-test check **Contrast**: every dock and panel readout ≥4.5:1 in both themes. |
+| P0-6 Stage labels | Fixed | Labels are rebuilt each frame and cleared on route change. Phone shows at most 2. Labels are clamped to the safe rectangle and avoid each other. The engine is hidden on prop routes. |
+| P0-7 Feedback | Done | Solid tick or cross disc, 1 px tinted border, light tint. A wrong answer gets one sentence on why it is wrong and one on the right answer ("**6.28** is right. One radius-length…"). The old "Right answer: …" line is gone. Check is replaced by Next question. "Mark as learned" stays secondary until every question has been tried. |
+| P1-8 Dock and charts | Done | "All controls" grows the dock (max 460). The Mohr circle uses an equal-scale `pre` hook on every render, so it stays a circle. Axis titles are collision boxes, and arrows, rings and the section outline are obstacles. Labels search both ways and sideways. The f10 section has its outline back (the hatch had replaced the path). The Campbell readout is three chips. |
+| P1-9 Stage during Maths/Try/Check | Done | `STAGE.page`, `stepLight` and `tryAns`. Maths highlights the lesson's part and labels the current step; f1 steps draw the ring, the radius (r = 1.50 m) and the v arrow. Try it draws the learner's answer as a ghost arrow (f1) or a labelled answer at the part. Desk beats are 640 wide. |
+| P1-10 f13 banding | Done | 128×128 mesh, smooth normals, a fragment-shader ramp, and thin `fwidth` iso-lines. |
+| P1-11 Footer and menu | Done | The footer pager shows the beat name and page dots. The depth popover is now a labelled segmented control, "Depth: Essentials / Student / Researcher", in the header menu. Tooltips don't show on touch, pen or press. The filler sentence is replaced by a 600 ms leader from the paragraph to the dock. |
+| P1-12 Hotspots | Done | Minimum separation is 36 px (40 on phone). Anchor 1 is at a blade tip. Hover dims the engine and highlights the part. |
+| P1-13 Search | Done | A hit inside a lesson brings its parent lesson in first ("washing" → Vibration tool). Results wrap to 2 lines. The whole field gets a 2 px focus ring. |
+| P1-14 Capstone | Done | Divider under the header. 3.4 m variant (scaled, 16 blades). The two flagged items pulse with labels. The pose is refitted after the panel's width transition. |
+| Accuracy f6 | Fixed | ζ defaults to 0.002; the magnification axis runs to 1,000. |
+| Accuracy f11 | Fixed | 222.5 is shown everywhere (stage 1 dp). Single-letter subscripts render as real subscripts (σₓ, θₚ). The sliders use σ<sub>x</sub>/σ<sub>y</sub>. |
+| Accuracy f4 | Fixed | 500 rpm/s: 300 × 52.4 = 15.7 kN·m. |
+| Accuracy f10 | Changed, source not re-checked | "to within about 0.01 mm, the tolerance the LEGO Group quotes for its moulding machines". Web search was unavailable this session, so a human must still check the figure against a LEGO source. |
+| Accuracy f7 | Fixed | "99% of parts exceed (the A-basis value, stated with 95% confidence)". |
+| P2 rail names | Partly | Names show on the current tool and as hover tips. A label under the glyph would collide with the panel at 64 px, so it was not added. |
+| P2 drawing ink | Done | The `.dwg` sheet uses paper tokens (ink on paper) in dark mode. |
+| P2 f9 legend | Done | Altitude pole with km ticks, labelled 15 km, sea level and tropopause (11 km), plus the aircraft label. |
+
+Self-test (`__jet.selfTest()`): every check passes at 1280×800, 820×900 and 390×844 with WebGL, and at 1280×800 and 390×844 without it. There are no console errors. Two self-test changes: the new **Contrast** check, and the phone Chrome-area limit raised from 62% to 64% because the critique sets the half snap at 58% of the screen, plus the top bar. Notebooks and exercises are unchanged; none of the corrected figures appear in them.
+
+Known gaps: on desktop the f13 dock still scrolls for its last row of controls (Play/Step) at the 316 px compact height. The f3 "In the engine" view is busy, because the ghosted nacelle sits between the camera and the velocity triangle.

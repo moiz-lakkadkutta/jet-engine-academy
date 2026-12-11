@@ -28,7 +28,7 @@ function eqHTML(src, ctx) {
       else if (cmd === 'S' || cmd === 'I') { out += `<span class="big">${cmd === 'S' ? 'Σ' : '∫'}</span>`; }
       continue;
     }
-    if (c === '^' || c === '_') { i++; const a = group(); out += c === '^' ? `<sup>${sub(a)}</sup>` : `<sub>${/^[A-Za-z]{2,}$/.test(a) ? `<span class="t">${esc(a)}</span>` : sub(a)}</sub>`; continue; }
+    if (c === '^' || c === '_') { i++; const a = group(); out += c === '^' ? `<sup>${sub(a)}</sup>` : `<sub>${/^[A-Za-z]{2,}$/.test(a) ? `<span class="t">${esc(a)}</span>` : (/^[A-Za-z]$/.test(a) ? `<i>${esc(a)}</i>` : sub(a))}</sub>`; continue; }
     let m;
     if ((m = rest.match(/^\d+(,\d{3})*(\.\d+)?/))) {
       out += `<span class="n">${m[0]}</span>`; i += m[0].length;
@@ -48,7 +48,7 @@ function eqHTML(src, ctx) {
       if (w === 'e' && s[i] === '^') { out += '<span class="t">e</span>'; continue; }
       let key = w, vis = esc(w);
       while (s[i] === '′' || s[i] === '*') { vis += s[i]; key += s[i]; i++; }
-      if (s[i] === '_') { i++; const a = group(); key += '_' + a; vis += `<sub>${/^[A-Za-z]{2,}$/.test(a) ? `<span class="t">${esc(a)}</span>` : sub(a)}</sub>`; }
+      if (s[i] === '_') { i++; const a = group(); key += '_' + a; vis += `<sub>${/^[A-Za-z]{2,}$/.test(a) ? `<span class="t">${esc(a)}</span>` : (/^[A-Za-z]$/.test(a) ? `<i>${esc(a)}</i>` : sub(a))}</sub>`; }
       out += `<button type="button" class="v" data-s="${esc(key)}">${vis}</button>`;
       continue;
     }
@@ -160,7 +160,8 @@ class Plot {
     const W = this.W, H = this.o.h, dpr = Math.min(W_.devicePixelRatio || 1, 2), cv = this.cv;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    this.g = g; this.P = palette(this.wrap); this.boxes = [];
+    this.g = g; this.P = palette(this.wrap); this.boxes = []; this.obst = [];
+    if (this.o.pre) safe('plot pre', () => this.o.pre(this));
     if (!this.o.noAxes) this.axes();
     if (this.drawFn) safe('plot', () => this.drawFn(this, g, this.P));
   }
@@ -174,18 +175,24 @@ class Plot {
     xt.forEach(v => { const X = this.x(v); g.beginPath(); g.moveTo(X, pt); g.lineTo(X, H - pb); g.stroke(); const s = o.fx(v); const w = g.measureText(s).width; g.textAlign = 'center'; if (X - w / 2 > lastR + 6 && X + w / 2 < W - 2) { g.fillText(s, X, H - pb + 14); lastR = X + w / 2; } });
     yt.forEach(v => { const Y = this.y(v); g.beginPath(); g.moveTo(pl, Y); g.lineTo(W - pr, Y); g.stroke(); g.textAlign = 'right'; g.fillText(o.fy(v), pl - 6, Y); });
     g.font = '500 14px ' + getComputedStyle(D_.documentElement).getPropertyValue('--f-ui'); g.fillStyle = P.ink2;
-    if (o.xt) { g.textAlign = 'right'; g.fillText(o.xt, W - pr, H - 10); }
-    if (o.yt) { g.textAlign = 'left'; g.fillText(o.yt, pl, pt - 4 < 10 ? 9 : pt - 6); }
+    if (o.xt) { g.textAlign = 'right'; g.fillText(o.xt, W - pr, H - 10); const w = g.measureText(o.xt).width; this.boxes.push([W - pr - w, H - 19, w, 18]); }
+    if (o.yt) { g.textAlign = 'left'; const yy = pt - 4 < 10 ? 9 : pt - 6; g.fillText(o.yt, pl, yy); const w = g.measureText(o.yt).width; this.boxes.push([pl, yy - 9, w, 18]); }
   }
   path(pts, col, w = 2, dash) { const g = this.g; g.save(); if (!this.o.noClip) { const [pt, pr, pb, pl] = this.o.pad; g.beginPath(); g.rect(pl - 2, pt - 4, this.W - pl - pr + 4, this.o.h - pt - pb + 8); g.clip(); } g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'round'; if (dash) g.setLineDash(dash); g.beginPath(); let started = false; pts.forEach(([a, b]) => { if (!isFinite(a) || !isFinite(b)) { started = false; return; } const X = this.x(a), Y = this.y(b); if (!started) { g.moveTo(X, Y); started = true; } else g.lineTo(X, Y); }); g.stroke(); g.restore(); }
   fn(f, a, b, col, w, dash, n = 160) { const pts = []; for (let k = 0; k <= n; k++) { const t = a + (b - a) * k / n, x = this.o.xlog ? Math.pow(10, Math.log10(a) + (Math.log10(b) - Math.log10(a)) * k / n) : t; pts.push([x, f(x)]); } this.path(pts, col, w, dash); }
   dot(a, b, col, r = 6) { const g = this.g; g.fillStyle = col; g.beginPath(); g.arc(this.x(a), this.y(b), r, 0, 2 * PI); g.fill(); }
   ring(a, b, col, r = 7) { const g = this.g; g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(this.x(a), this.y(b), r, 0, 2 * PI); g.stroke(); }
+  avoid(x, y, w, h) { this.obst.push([x, y, w, h]); }
+  avoidLine(x0, y0, x1, y1) { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 14)); for (let k = 0; k <= n; k++) { const X = x0 + (x1 - x0) * k / n, Y = y0 + (y1 - y0) * k / n; this.obst.push([X - 4, Y - 4, 8, 8]); } }
   label(text, X, Y, col, align = 'left', opts = {}) {
     const g = this.g; g.font = `${opts.w || 500} 14px ` + getComputedStyle(D_.documentElement).getPropertyValue(opts.mono ? '--f-mono' : '--f-ui');
     const w = g.measureText(text).width, h = 18; let x0 = align === 'center' ? X - w / 2 : align === 'right' ? X - w : X; let y0 = Y - h / 2;
     x0 = clamp(x0, 2, this.W - w - 2); y0 = clamp(y0, 0, this.o.h - h);
-    for (let k = 0; k < 12; k++) { const hit = this.boxes.find(b => x0 < b[0] + b[2] + 2 && x0 + w + 2 > b[0] && y0 < b[1] + b[3] && y0 + h > b[1]); if (!hit) break; y0 = (opts.up ? hit[1] - h - 1 : hit[1] + hit[3] + 1); y0 = clamp(y0, 0, this.o.h - h); }
+    { const all = this.boxes.concat(this.obst), hitAt = (xx, yy) => all.find(b => xx < b[0] + b[2] + 2 && xx + w + 2 > b[0] && yy < b[1] + b[3] && yy + h > b[1]);
+      const walk = (up, xx) => { let yy = y0; for (let k = 0; k < 14; k++) { const hit = hitAt(xx, yy); if (!hit) return yy; yy = up ? hit[1] - h - 1 : hit[1] + hit[3] + 1; if (yy < 0 || yy > this.o.h - h) return null; } return null; };
+      let y1 = walk(!!opts.up, x0); if (y1 == null) y1 = walk(!opts.up, x0);
+      if (y1 == null) { for (const dx of [-w / 2, w / 2, -w, w]) { const xx = clamp(x0 + dx, 2, this.W - w - 2); const yy = walk(!!opts.up, xx); if (yy != null) { x0 = xx; y1 = yy; break; } } }
+      if (y1 != null) y0 = y1; }
     this.boxes.push([x0, y0, w, h]);
     if (opts.bg) { g.fillStyle = opts.bg; g.fillRect(x0 - 4, y0, w + 8, h); }
     g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(text, x0, y0 + h / 2);
@@ -198,7 +205,7 @@ function slider(host, o) {
   /* o: {label, min, max, step, value, fmt(v)->html, log, onInput(v), id} */
   const w = el('div', 'sl'); const id = 'sl' + Math.random().toString(36).slice(2, 8);
   const toPos = v => o.log ? Math.log(v / o.min) / Math.log(o.max / o.min) * 1000 : v, fromPos = p => o.log ? o.min * Math.pow(o.max / o.min, p / 1000) : p;
-  w.innerHTML = `<label for="${id}">${esc(o.label)}</label><output for="${id}"></output><input id="${id}" type="range" min="${o.log ? 0 : o.min}" max="${o.log ? 1000 : o.max}" step="${o.log ? 1 : o.step}">`;
+  w.innerHTML = `<label for="${id}">${o.html || esc(o.label)}</label><output for="${id}"></output><input id="${id}" type="range" min="${o.log ? 0 : o.min}" max="${o.log ? 1000 : o.max}" step="${o.log ? 1 : o.step}">`;
   const inp = $('input', w), out = $('output', w);
   const paint = v => { out.innerHTML = o.fmt ? o.fmt(v) : fmtS(v); inp.style.setProperty('--p', ((toPos(v) - inp.min) / (inp.max - inp.min) * 100) + '%'); inp.setAttribute('aria-valuetext', out.textContent); };
   inp.value = toPos(o.value); paint(o.value);

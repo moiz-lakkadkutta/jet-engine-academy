@@ -13,7 +13,7 @@ const isDeskBeat = () => S.route === 'capstone' || S.route === 'lab' || (S.route
 function sizePanel() {
   const p = $('#panel'), H = LAY.H;
   if (LAY.cls === 'phone') {
-    const snaps = { peek: 148, half: Math.round(H * .56), tall: Math.round(H * .78), full: H - 60 };
+    const snaps = { peek: 148, half: Math.round(H * .58), tall: Math.round(H * .78), full: H - 60 };
     let sn = S.snap; if (!snaps[sn]) sn = 'half';
     if (S.focus) { const fh = $('.fhost', p); p.style.setProperty('--ph', Math.min(Math.round(H * .42), (fh ? fh.scrollHeight : 160) + 34) + 'px'); }
     else p.style.setProperty('--ph', snaps[sn] + 'px');
@@ -43,7 +43,20 @@ function computeSafe() {
   const st = $('#stage'); st.style.setProperty('--sx', ((s.x + s.w / 2) / W * 100) + '%'); st.style.setProperty('--sy', ((s.y + s.h / 2) / H * 100) + '%');
   return s;
 }
-function relayout() { computeLayout(); setMaterial(); placeDock(); requestAnimationFrame(() => { computeSafe(); safe('refit', () => STAGE.refit()); }); }
+function relayout() { computeLayout(); setMaterial(); placeDock(); if (S.route.startsWith('f')) repage(); requestAnimationFrame(() => { computeSafe(); safe('refit', () => STAGE.refit()); }); }
+/* a 600 ms leader from the paragraph that introduces the instrument to the dock, the first time it shows */
+const LEADERS = new Set();
+function drawLeader() {
+  const key = S.leaderFor; if (!key || LEADERS.has(key) || LAY.cls !== 'wide') return; const dock = $('#dock'); if (!dock.classList.contains('on')) return;
+  const vis = (PG.pages[PG.i] || []).filter(k => k.matches('.say') && !k.classList.contains('pgh')); const src = vis[0]; if (!src) return;
+  LEADERS.add(key);
+  const a = src.getBoundingClientRect(), d = dock.getBoundingClientRect(); const x0 = a.right + 8, y0 = a.top + Math.min(a.height / 2, 30), x1 = d.left + 18, y1 = d.top - 2;
+  const sv = $('#leader'); const len = Math.hypot(x1 - x0, y1 - y0) + Math.abs(x1 - x0) * .3;
+  sv.innerHTML = `<path class="ld" d="M${x0} ${y0} C ${x0 + (x1 - x0) * .55} ${y0}, ${x1} ${y0 + (y1 - y0) * .35}, ${x1} ${y1}" stroke-dasharray="${len}" stroke-dashoffset="${S.rm ? 0 : len}"/><circle class="ldd" cx="${x1}" cy="${y1}" r="4"/>`;
+  const p = $('path', sv); requestAnimationFrame(() => { p.style.transition = 'stroke-dashoffset 600ms cubic-bezier(.16,1,.3,1)'; p.setAttribute('stroke-dashoffset', '0'); });
+  dock.classList.remove('hey'); void dock.offsetWidth; dock.classList.add('hey');
+  clearTimeout(drawLeader.t); drawLeader.t = setTimeout(() => { sv.classList.add('fade'); setTimeout(() => { sv.innerHTML = ''; sv.classList.remove('fade'); }, 400); }, 2200);
+}
 
 /* ---------- top bar ---------- */
 function renderRail() {
@@ -70,7 +83,7 @@ function go(route, beat, o = {}) {
   if (route.startsWith('f')) { if (beat == null) beat = learned.has(route) ? 0 : (FS.beat[route] || 0); beat = clamp(beat, 0, 6); }
   else beat = 0;
   closeOverlays(true);
-  S.route = route; S.beat = beat; S.focus = false; S.testout = o.testout || false;
+  S.route = route; S.beat = beat; S.focus = false; S.testout = o.testout || false; S.page = o.page === 'last' ? -1 : (o.page || 0); closeFocusV(true);
   if (route.startsWith('f')) { FS.beat[route] = beat; saveFS(); S.visited[route] = S.visited[route] || new Set(); S.visited[route].add(beat); }
   if (!o.noHash) setHash(route);
   navSeq++;
@@ -80,8 +93,8 @@ function go(route, beat, o = {}) {
 }
 function setHash(r) { const h = '#' + r; if (location.hash === h) return; try { history.replaceState(null, '', h); } catch (e) { try { location.hash = h; } catch (_) {} } }
 function routeFromHash() { let h = ''; try { h = (location.hash || '').slice(1); } catch (e) {} return ROUTES.includes(h) ? h : 'home'; }
-const next = () => { if (S.route.startsWith('f')) { if (S.beat < 6) go(S.route, S.beat + 1); else { const i = ORDER.indexOf(S.route); go(ORDER[i + 1] || 'capstone', 0); } } else if (S.route === 'home') go(nextUp() === 'capstone' ? 'capstone' : nextUp()); };
-const prev = () => { if (S.route.startsWith('f')) { if (S.beat > 0) go(S.route, S.beat - 1); else { const i = ORDER.indexOf(S.route); if (i > 0) { const p = ORDER[i - 1]; go(p, FS.beat[p] != null ? FS.beat[p] : 6); } } } };
+const next = () => { if (S.route.startsWith('f')) { if (PG.i < PG.pages.length - 1) { showPage(PG.i + 1, 1); return; } if (S.beat < 6) go(S.route, S.beat + 1); else { const i = ORDER.indexOf(S.route); go(ORDER[i + 1] || 'capstone', 0); } } else if (S.route === 'home') go(nextUp() === 'capstone' ? 'capstone' : nextUp()); };
+const prev = () => { if (S.route.startsWith('f')) { if (PG.i > 0) { showPage(PG.i - 1, -1); return; } if (S.beat > 0) go(S.route, S.beat - 1, { page: 'last' }); else { const i = ORDER.indexOf(S.route); if (i > 0) { const p = ORDER[i - 1]; go(p, FS.beat[p] != null ? FS.beat[p] : 6); } } } };
 
 /* ---------- learning ---------- */
 function setLearned(id, on, quiet) {
@@ -101,7 +114,7 @@ function showNudge(text, label, fn) {
   n.classList.add('on'); clearTimeout(nudgeT); nudgeT = setTimeout(() => n.classList.remove('on'), 6000);
 }
 function onQuizDone(ctx, allRight, missed) {
-  const pb = $('#pf .btn-p'); if (pb) { pb.classList.remove('pulse'); void pb.offsetWidth; pb.classList.add('pulse'); }
+  renderFooter(); const pb = $('#pf .btn-p'); if (pb) { pb.classList.remove('pulse'); void pb.offsetWidth; pb.classList.add('pulse'); }
   if (S.testout) {
     if (allRight) { setLearned(ctx.id, true, true); showNudge('Tested out. Tool picked up.', 'Next tool', () => go(nextAfter(ctx.id))); renderFooter(); }
     else { const b = [...missed][0]; showNudge('Close. The ' + BEATS[b == null ? 1 : b] + ' beat covers what you missed.', 'Go there', () => go(ctx.id, b == null ? 1 : b)); }
@@ -117,27 +130,128 @@ function render(routeChanged) {
   const ph = $('#ph'), chips = $('#chips'), body = $('#pbody'), pf = $('#pf');
   body.innerHTML = ''; Object.keys(LIVE).forEach(k => delete LIVE[k]);
   $('#dock').innerHTML = ''; $('#dock').classList.remove('on');
-  $('#panel').classList.remove('focusm');
+  $('#panel').classList.remove('focusm'); $('#panel').classList.toggle('home-on', S.route === 'home'); ph.classList.toggle('capd', S.route === 'capstone' || S.route === 'lab'); if (S.route !== 'home') app().classList.remove('revealed');
   if (S.route === 'home') { ph.innerHTML = ''; chips.hidden = true; pf.hidden = true; renderHome(body); }
   else if (S.route === 'capstone' || S.route === 'lab') { chips.hidden = true; pf.hidden = false; (S.route === 'capstone' ? renderCapstone : renderLab)(ph, body); renderFooter(); }
   else { renderLessonHead(); renderBeat(); renderFooter(); }
   body.scrollTop = 0;
   placeDock();
+  paginate(S.page);
   requestAnimationFrame(() => { computeSafe(); safe('refit', () => STAGE.refit()); });
+  clearTimeout(render.lt); render.lt = setTimeout(() => safe('leader', drawLeader), 450);
+  clearTimeout(render.st); render.st = setTimeout(() => { computeSafe(); safe('refit', () => STAGE.refit()); }, 300);
   STAGE.aria && safe('aria', () => STAGE.aria());
 }
 function renderLessonHead() {
-  const id = S.route, c = C[id];
-  $('#ph').innerHTML = `<div class="meta">${lvPill(c.l)}<span>Tool ${c.n} of 13</span><button type="button" class="lnk" id="testOut">I know this: test me</button></div><h1 class="q1" tabindex="-1">${esc(c.q)}</h1><p class="eyebrow">Tool · ${esc(c.tool)}</p>`;
-  $('#testOut').addEventListener('click', () => { go(id, 6, { testout: true }); });
-  const chips = $('#chips'); chips.hidden = false;
+  const id = S.route, c = C[id], ph = $('#ph'), chips = $('#chips');
+  const compact = S.beat > 0; $('#panel').classList.toggle('compact', compact);
+  if (!compact) {
+    ph.innerHTML = `<div class="meta">${lvPill(c.l)}<span>Tool ${c.n} of 13</span><button type="button" class="lnk" id="testOut">I know this: test me</button></div><h1 class="q1" tabindex="-1">${esc(c.q)}</h1><p class="eyebrow">Tool · ${esc(c.tool)}</p>`;
+    $('#testOut').addEventListener('click', () => { go(id, 6, { testout: true }); });
+    chips.hidden = false;
+  } else {
+    /* one 48 px row: glyph, the question on one line, the beat tabs, a menu */
+    ph.innerHTML = `<div class="hrow"><span class="hg" aria-hidden="true">${ico(id)}</span><h1 class="q1s" tabindex="-1" title="${esc(c.q)}">${esc(c.q)}</h1><div class="btabs" role="tablist" aria-label="Beats"></div><button type="button" class="ib hm" id="lmBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Lesson menu: depth, level and test me" data-tip="Depth, level, test me"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button></div>`;
+    $('#lmBtn').addEventListener('click', e => { e.stopPropagation(); openLMenu($('#lmBtn')); });
+    $('.btabs', ph).addEventListener('click', e => { const t = e.target.closest('button[data-b]'); if (t) go(S.route, +t.dataset.b); });
+    chips.hidden = true;
+  }
   updateChips();
 }
 function updateChips() {
   if (!S.route.startsWith('f')) return; const id = S.route, v = S.visited[id] || new Set();
-  const ol = $('#chips ol'); const tryDone = L[id].tries.some((t, k) => FS.tryit[id + '.' + k]);
+  const tryDone = L[id].tries.some((t, k) => FS.tryit[id + '.' + k]);
+  const bt = $('#ph .btabs');
+  if (bt) { bt.innerHTML = BEAT_SHORT.map((b, i) => `<button type="button" role="tab" class="bt${v.has(i) ? ' v' : ''}${S.beat === i ? ' cur' : ''}${i === 4 && tryDone ? ' ok' : ''}" aria-selected="${S.beat === i}" data-b="${i}" aria-label="${BEATS[i]}" data-tip="${i + 1} · ${BEATS[i]}"><i></i></button>`).join(''); return; }
+  const ol = $('#chips ol');
   ol.innerHTML = BEAT_SHORT.map((b, i) => `<li style="display:contents"><button type="button" role="tab" class="chip${v.has(i) ? ' v' : ''}${S.beat === i ? ' cur' : ''}" aria-selected="${S.beat === i}" data-b="${i}" aria-label="${BEATS[i]}">${esc(b)}${i === 4 && tryDone ? `<span class="tk">${ico('tick')}</span>` : ''}</button></li>`).join('');
   const cur = $('.chip.cur', ol); if (cur) { const r = cur.offsetLeft - ol.clientWidth / 2 + cur.offsetWidth / 2; ol.scrollTo({ left: Math.max(0, r), behavior: S.rm ? 'auto' : 'smooth' }); }
+}
+/* the lesson menu: depth as three named levels, the tool's level, test me */
+const DEPTHS = [['new', 'Essentials', 2], ['student', 'Student', 4], ['research', 'Researcher', 5]];
+function openLMenu(anchor) {
+  const p = $('#depthPop'); if (p.classList.contains('open')) { closeLMenu(); return; }
+  const id = S.route, c = C[id]; const cur = DEPTHS.reduce((a, d) => Math.abs(d[2] - S.depth) < Math.abs(a[2] - S.depth) ? d : a, DEPTHS[0]);
+  p.innerHTML = `<p class="lmh">${lvPill(c.l)}<span>Tool ${c.n} of 13 · ${esc(c.tool)}</span></p><h4>Depth</h4><div class="seg" role="group" aria-label="Depth">${DEPTHS.map(([k, lab]) => `<button type="button" data-k="${k}" aria-pressed="${cur[0] === k}">${lab}</button>`).join('')}</div><p class="small dcap">${esc(PROFS[cur[0]][1])} Deeper parts stay folded until you ask.</p><div class="lmrow"><button type="button" class="btn-o" id="lmTest">I know this: test me</button><button type="button" class="lnk" id="lmMap">All 13 tools</button></div>`;
+  $$('.seg button', p).forEach(b => b.addEventListener('click', () => { setProfile(b.dataset.k); $$('.seg button', p).forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('.dcap', p).textContent = PROFS[b.dataset.k][1] + ' Deeper parts stay folded until you ask.'; }));
+  $('#lmTest', p).addEventListener('click', () => { closeLMenu(); go(id, 6, { testout: true }); });
+  $('#lmMap', p).addEventListener('click', () => { closeLMenu(); openMap(); });
+  const r = anchor.getBoundingClientRect(); p.style.left = clamp(r.right - 320, 8, LAY.W - 328) + 'px'; p.style.top = (r.bottom + 8) + 'px';
+  p.classList.add('open'); anchor.setAttribute('aria-expanded', 'true'); setTimeout(() => { const b = $('.seg button[aria-pressed=true]', p); b && b.focus({ preventScroll: true }); }, 30);
+}
+function closeLMenu() { $('#depthPop').classList.remove('open'); const b = $('#lmBtn'); b && b.setAttribute('aria-expanded', 'false'); }
+/* ---------- pages: each beat is a run of one-screen steps (one idea, one interaction) ---------- */
+let PG = { pages: [], i: 0 };
+const INTER = '.pred,.inst,.mini,.steps,.try,.qz,.code,.wk,.find,.launch,.nb,.dp,.tcard';
+function paginate(want) {
+  const body = $('#pbody'), wrap = $('.beat', body);
+  PG = { pages: [], i: 0 };
+  if (!wrap || !S.route.startsWith('f')) { updatePager(); return; }
+  const kids = [...wrap.children].filter(k => !k.classList.contains('dockph'));
+  kids.forEach(k => k.classList.remove('pgh'));
+  const cs = getComputedStyle(body), H = body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4, gap = 20;
+  /* a docked instrument is the first page's interaction */
+  const dk = $('#dock'); let cur = [], h = 0, inter = !!$('.dockph', wrap) && dk.classList.contains('on') && getComputedStyle(dk).display !== 'none' && dk.getBoundingClientRect().width > 0, hs = []; const dockI = inter;
+  kids.forEach(k => {
+    const kh = k.offsetHeight, isI = k.matches(INTER) || !!k.querySelector(':scope > .inst,:scope > .card');
+    const small = kh < 64 && !isI;
+    const stub = !inter && h < 130; /* never strand a short lead-in on a page of its own: let that page scroll instead */
+    if (cur.length && !small && !(stub && isI) && ((isI && inter) || (!isI && inter && !((kh < 110 || (PG.pages.length === 0 && dockI)) && h + gap + kh <= H)) || h + gap + kh > H)) {
+      /* keep a short lead-in paragraph with the interaction it introduces */
+      let carry = null; if (isI && !inter && cur.length > 1 && !cur[cur.length - 1].matches(INTER) && hs[hs.length - 1] + gap + kh <= H) { carry = cur.pop(); hs.pop(); }
+      PG.pages.push(cur); cur = []; hs = []; h = 0; inter = false;
+      if (carry) { cur.push(carry); hs.push(carry.offsetHeight); h = carry.offsetHeight; }
+    }
+    cur.push(k); hs.push(kh); h += (cur.length > 1 ? gap : 0) + kh; if (isI) inter = true;
+  });
+  if (cur.length) PG.pages.push(cur);
+  /* never leave a stub page: fold a short last page without its own interaction back */
+  if (PG.pages.length > 1) { const last = PG.pages[PG.pages.length - 1], prev = PG.pages[PG.pages.length - 2]; const lh = last.reduce((a, k) => a + k.offsetHeight + gap, 0), ph2 = prev.reduce((a, k) => a + k.offsetHeight + gap, 0); if (!last.some(k => k.matches(INTER) || k.querySelector(':scope > .inst,:scope > .card')) && lh < 130 && ph2 + lh <= H + gap) { prev.push(...last); PG.pages.pop(); } }
+  /* the docked instrument's marker travels with the first page */
+  const ph = $('.dockph', wrap); if (ph && PG.pages[0]) PG.pages[0].push(ph);
+  let i = want === -1 ? PG.pages.length - 1 : clamp(want || 0, 0, Math.max(0, PG.pages.length - 1));
+  showPage(i, 0, true);
+}
+function showPage(i, dir, quiet) {
+  PG.i = clamp(i, 0, Math.max(0, PG.pages.length - 1)); S.page = PG.i;
+  PG.pages.forEach((pg, j) => pg.forEach(k => k.classList.toggle('pgh', j !== PG.i)));
+  const body = $('#pbody'); body.scrollTop = 0;
+  if (!quiet) { const w = $('.beat', body); if (w && !S.rm) { w.classList.remove('pin', 'pinl'); void w.offsetWidth; w.classList.add(dir < 0 ? 'pinl' : 'pin'); } body.focus({ preventScroll: true }); }
+  if (S.route.startsWith('f') && S.beat === 6) renderFooter(); else updatePager();
+  const vis = PG.pages[PG.i] || [];
+  safe('stage page', () => STAGE.page && STAGE.page(S.route, S.beat, PG.i, vis));
+  if (!quiet) say(`${BEATS[S.beat]}, step ${PG.i + 1} of ${PG.pages.length}`);
+}
+function updatePager() {
+  const pg = $('#pf .pgr'); if (!pg) return; const n = PG.pages.length;
+  pg.innerHTML = S.route.startsWith('f') ? `<span class="pbn">${esc(BEATS[S.beat])}</span>${n > 1 ? `<span class="pdots" aria-label="Step ${PG.i + 1} of ${n}">${PG.pages.map((x, j) => `<i class="${j < PG.i ? 'on' : ''}${j === PG.i ? ' cur' : ''}"></i>`).join('')}</span>` : ''}` : '';
+  const nb = $('#pf .btn-p.nx'); if (nb && S.route.startsWith('f')) { const more = PG.i < n - 1; nb.innerHTML = (more ? 'Next' : S.beat < 6 ? `Next: ${esc(BEATS[S.beat + 1])}` : nb.dataset.end || 'Next') + ico('chev'); }
+  const pv = $('#pf .pv'); if (pv) { const first = S.route === 'f1' && S.beat === 0 && PG.i === 0; pv.setAttribute('aria-disabled', String(first || !S.route.startsWith('f'))); }
+}
+/* repaginate after something on the page grew or unfolded, keeping the learner where they are */
+function repage(node) {
+  const anchor = node || (PG.pages[PG.i] || [])[0]; paginate(0);
+  const j = PG.pages.findIndex(pg => pg.includes(anchor)); showPage(j < 0 ? 0 : j, 0, true);
+}
+/* ---------- focus view: big instruments open wide, with the stage dimmed behind ---------- */
+const BIG = { f6b: ['Campbell diagram', 'Every blade frequency against every speed, and where they cross.'], drawing: ['The drawing', 'An A3 engineering drawing of the blade and its disc sector, with twelve dimensions to tap.'], notebook: ['The notebook', 'Five Python cells you can scrub, run and copy into Jupyter.'] };
+function launcher(key, build, ctx) {
+  const [title, desc] = BIG[key]; const w = el('div', 'card launch');
+  w.innerHTML = `<p class="ey">${ico(key === 'notebook' ? 'f9' : key === 'drawing' ? 'f10' : 'f6')}<span>${esc(title)}</span></p><p class="ld">${esc(desc)}</p>`;
+  const b = btn(w, 'Open ' + title.replace(/^The /, 'the '), 'chev', () => openFocusV(title, build, ctx), 'btn-p'); b.classList.add('lgo');
+  w._open = () => b.click(); return w;
+}
+function openFocusV(title, build, ctx) {
+  const fv = $('#fv'); $('#fvT').textContent = title; const host = $('#fvb'); host.innerHTML = '';
+  safe('focus ' + title, () => build(host, ctx)); paintIcons(host); bindPops(host);
+  S.focusV = true; fv.classList.add('open'); app().classList.add('fv-open');
+  PLOTS.forEach(p => p.wrap.isConnected && p.render());
+  setTimeout(() => { $('#fvX').focus({ preventScroll: true }); }, 40);
+}
+function closeFocusV(silent) {
+  const fv = $('#fv'); if (!fv || !fv.classList.contains('open')) return;
+  fv.classList.remove('open'); app().classList.remove('fv-open'); S.focusV = false; $('#fvb').innerHTML = '';
+  if (!silent) { const b = $('#pbody .launch .lgo'); b && b.focus({ preventScroll: true }); }
 }
 function beatBlocks(id, beat) {
   const Lx = L[id];
@@ -158,6 +272,8 @@ function renderBeat() {
   blocks.forEach(b => {
     if (blockLv(b) > S.depth) { folded.push(b); return; }
     if (b[0] === 'predict') { openPred++; if (openPred > 2) { extraPred.push(b); return; } }
+    const big = b[0] === 'inst' && BIG[b[2]] ? b[2] : BIG[b[0]] ? b[0] : null;
+    if (big) { wrap.appendChild(launcher(big, (h, c2) => { const n = renderBlock(b, c2); n.classList.remove('card'); h.appendChild(n); if (big === 'drawing') { const sb = $$('button', n).find(x => /Show the drawing/.test(x.textContent)); sb && sb.click(); } }, ctx)); return; }
     wrap.appendChild(renderBlock(b, ctx));
   });
   if (beat === 4) {
@@ -165,11 +281,11 @@ function renderBeat() {
     if (id === 'f8') { const cb = ['code', 3, 'f8']; if (blockLv(cb) > S.depth) folded.push(cb); else wrap.appendChild(renderBlock(cb, ctx)); }
   }
   if (beat === 6) { wrap.appendChild(quizBlock(ctx)); }
-  if (extraPred.length) { const f = el('button', 'fold onemore', `${ico('chevD')}<span>One more surprise</span>`); f.type = 'button'; f.addEventListener('click', () => { const n = renderBlock(extraPred[0], ctx); f.replaceWith(n); }); wrap.appendChild(f); }
+  if (extraPred.length) { const f = el('button', 'fold onemore', `${ico('chevD')}<span>One more surprise</span>`); f.type = 'button'; f.addEventListener('click', () => { const n = renderBlock(extraPred[0], ctx); f.replaceWith(n); repage(n); }); wrap.appendChild(f); }
   if (folded.length) {
     const lv = [...new Set(folded.map(blockLv))].sort().map(l => LV[l]); const names = lv.length > 1 ? lv.slice(0, -1).join(', ') + ' and ' + lv[lv.length - 1] : lv[0];
     const f = el('button', 'fold', `${ico('chevD')}<span>Show ${names} (${folded.length} more)</span>`); f.type = 'button';
-    f.addEventListener('click', () => { const frag = D_.createDocumentFragment(); folded.forEach(b => frag.appendChild(b[0] === 'tryk' ? tryCard(L[id].tries[b[2]], b[2], ctx) : renderBlock(b, Object.assign({}, ctx, { unfold: true })))); f.replaceWith(frag); paintIcons(wrap); });
+    f.addEventListener('click', () => { const frag = D_.createDocumentFragment(); folded.forEach(b => frag.appendChild(b[0] === 'tryk' ? tryCard(L[id].tries[b[2]], b[2], ctx) : renderBlock(b, Object.assign({}, ctx, { unfold: true })))); const first = frag.firstChild; f.replaceWith(frag); paintIcons(wrap); bindPops(wrap); repage(first); });
     wrap.appendChild(f);
   }
   if (beat === 2) wrap.appendChild(sourcesBlock(id));
@@ -180,22 +296,28 @@ function renderBeat() {
 function renderFooter() {
   const pf = $('#pf'); pf.hidden = false; pf.innerHTML = '';
   const id = S.route;
-  const pv = el('button', 'ib', ico('chevL')); pv.type = 'button'; pv.setAttribute('aria-label', 'Previous'); pv.dataset.tip = 'Previous';
-  if (id === 'f1' && S.beat === 0 || !id.startsWith('f')) pv.setAttribute('aria-disabled', 'true');
+  const pv = el('button', 'ib pv', ico('chevL')); pv.type = 'button'; pv.setAttribute('aria-label', 'Back'); pv.dataset.tip = 'Back';
   pv.addEventListener('click', () => { if (pv.getAttribute('aria-disabled') === 'true') { if (!id.startsWith('f')) go('home'); return; } prev(); });
   pf.appendChild(pv);
-  const dbtn = el('button', 'ib', `<span class="dm">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= S.depth ? 'f' : ''}"></i>`).join('')}</span>`); dbtn.type = 'button'; dbtn.setAttribute('aria-label', 'How deep: ' + LV[S.depth]); dbtn.dataset.tip = 'How deep?'; dbtn.addEventListener('click', e => { e.stopPropagation(); openDepth(dbtn); });
-  pf.appendChild(dbtn);
+  pf.appendChild(el('div', 'pgr'));
   const more = el('button', 'btn-o more', 'More'); more.type = 'button'; more.addEventListener('click', () => { S.snap = 'full'; sizePanel(); }); pf.appendChild(more);
-  if (!id.startsWith('f')) { const b = el('button', 'btn-p', (id === 'capstone' ? 'Back to the engine' : 'Back to the engine') + ico('chev')); b.type = 'button'; b.addEventListener('click', () => go('home')); pf.appendChild(b); return; }
-  if (S.beat < 6) { const b = el('button', 'btn-p', `Next: ${BEATS[S.beat + 1]}` + ico('chev')); b.type = 'button'; b.addEventListener('click', () => go(id, S.beat + 1)); pf.appendChild(b); return; }
-  if (!learned.has(id)) { const b = el('button', 'btn-p', 'Mark as learned'); b.type = 'button'; b.addEventListener('click', () => { setLearned(id, true); renderFooter(); }); pf.appendChild(b); return; }
+  if (!id.startsWith('f')) { const b = el('button', 'btn-p', 'Back to the engine' + ico('chev')); b.type = 'button'; b.addEventListener('click', () => go('home')); pf.appendChild(b); updatePager(); return; }
+  const last = PG.i >= PG.pages.length - 1;
+  if (S.beat < 6 || !last) { const b = el('button', 'btn-p nx', ''); b.type = 'button'; b.addEventListener('click', () => next()); pf.appendChild(b); updatePager(); return; }
+  if (!learned.has(id)) {
+    /* secondary until every question has had an answer */
+    const qs = L[id].quiz.map((q, k) => k).filter(k => (L[id].quiz[k].lv || 1) <= S.depth); const st = FS.quiz[id] || [];
+    const tried = qs.every(k => st[k] != null);
+    const b = el('button', tried ? 'btn-p' : 'btn-o', (tried ? '' : '') + 'Mark as learned'); b.type = 'button'; if (!tried) b.dataset.tip = 'Answer the questions first, or mark it anyway';
+    b.addEventListener('click', () => { setLearned(id, true); renderFooter(); }); b.style.marginLeft = 'auto'; pf.appendChild(b); updatePager(); return;
+  }
   const w = el('div', 'lrn'); const lb = el('span', 'btn-o done', ico('tick') + 'Learned'); lb.style.pointerEvents = 'none'; w.appendChild(lb);
   const un = el('button', 'lnk', 'Undo'); un.type = 'button'; un.addEventListener('click', () => { setLearned(id, false, true); renderFooter(); }); w.appendChild(un);
   const nx = ORDER[ORDER.indexOf(id) + 1];
-  const b = el('button', 'btn-p', (nx ? `Next tool: ${C[nx].short}` : 'Start the design review') + ico('chev')); b.type = 'button'; b.addEventListener('click', () => go(nx || 'capstone', 0));
+  const b = el('button', 'btn-p', (nx ? `Next tool` : 'Design review') + ico('chev')); b.type = 'button'; b.dataset.tip = nx ? C[nx].q : 'The fan-blade design review'; b.addEventListener('click', () => go(nx || 'capstone', 0));
   w.appendChild(b); pf.appendChild(w);
   if (LAY.cls === 'phone') { lb.style.display = 'none'; }
+  updatePager();
 }
 /* charts shrink to fit the 280 px dock (§4.6), and grow back when the learner asks for all controls or the instrument returns to the page */
 function dockPlots(on) { const dock = $('#dock'); PLOTS.forEach(p => { if (!dock.contains(p.wrap)) return; if (on) { if (p._h0 == null) p._h0 = p.o.h; p.setH(dock.classList.contains('more') ? p._h0 : Math.min(p._h0, LAY.cls === 'wide' ? 164 : 150)); } else if (p._h0 != null) { p.setH(p._h0); p._h0 = null; } }); }
@@ -209,8 +331,8 @@ function placeDock() {
   if (!canDock) { dock.classList.remove('on'); return; }
   const first = $('.inst[data-inst]', body);
   if (first && !inDock) {
-    const ph = el('p', 'small dockph', `${ico('chev')} The ${esc(first.dataset.title || 'instrument')} is on the stage, ${LAY.cls === 'wide' ? 'bottom right' : 'to the right'}.`); ph.style.display = 'flex'; ph.style.gap = '6px'; ph.style.alignItems = 'center';
-    first.replaceWith(ph); first.classList.remove('card'); dock.appendChild(first); dock.classList.add('on'); dockPlots(true);
+    const ph = el('p', 'dockph'); ph.setAttribute('aria-hidden', 'true');
+    first.replaceWith(ph); S.leaderFor = S.route + '.' + S.beat; first.classList.remove('card'); dock.appendChild(first); dock.classList.add('on'); dockPlots(true);
     if ($$('.nc:not(.chartw):not(.ctabs):not(.ih)', first).length) { const mb = el('button', 'lnk dmore', 'All controls'); mb.type = 'button'; mb.setAttribute('aria-expanded', 'false'); mb.addEventListener('click', () => { const on = dock.classList.toggle('more'); mb.setAttribute('aria-expanded', String(on)); mb.textContent = on ? 'Fewer controls' : 'All controls'; dockPlots(true); requestAnimationFrame(() => { computeSafe(); safe('refit', () => STAGE.refit()); }); }); dock.appendChild(mb); }
     if (LAY.cls === 'pane') $('#panel').classList.add('split');
     PLOTS.forEach(p => p.render());
@@ -247,42 +369,61 @@ function renderHome(body) {
   body.appendChild(w); bindPops(w);
   STAGE.hotspots(returning || (FS.home && FS.home.done));
 }
+/* landmarks on the guess track: what the learner already knows the speed of */
+const MARKS = [['run', 10, 'a sprinter'], ['car', 35, 'a car on the motorway'], ['f1car', 100, 'a racing car'], ['plane', 250, 'an airliner at take-off'], ['sound', 340, 'sound']];
+Object.assign(ICONS, {
+  run: '<circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3.2-5.5 3.3 2.7V22M6.5 11.5l3.8-3 3.6 1.6 2.2 3.4 3 .6M11.2 15.5l1.2-6"/>',
+  car: '<path d="M2.5 15.5h19v-3.2l-3.4-1.1-2.4-3.7H8.3L5.6 11 2.5 12z"/><circle cx="7.2" cy="16.2" r="1.9"/><circle cx="16.8" cy="16.2" r="1.9"/>',
+  f1car: '<path d="M2 15.5h20M3.5 15.5l1.2-2.6h8.6l3 2.6M13 12.9l1.6-3h4.4M19 9.9v5.6"/><circle cx="6" cy="16.4" r="2.1"/><circle cx="18" cy="16.4" r="2.1"/>',
+  plane: '<path d="M21.5 12c0-.9-.7-1.4-1.6-1.4h-5.3L10 3.5H8l2.6 7.1H5.4L3.6 8H2l1 4-1 4h1.6l1.8-2.6h5.2L8 20.5h2l4.6-7.1h5.3c.9 0 1.6-.5 1.6-1.4z"/>',
+  sound: '<path d="M3 12h1.5M6.5 8.5v7M10 5v14M13.5 8v8M17 10v4M20.5 11.3v1.4"/>'
+});
+const markFor = v => { if (v < MARKS[0][1]) return 'slower than ' + MARKS[0][2]; let m = null; MARKS.forEach(x => { if (v >= x[1]) m = x; }); return (v - m[1] < 4 ? 'as fast as ' : 'faster than ') + m[2]; };
+const gpos = v => Math.sqrt(clamp(v, 0, 600) / 600) * 100; /* square-root track: everyday speeds get room */
+function trackHTML(guess, truth) {
+  /* one row of landmark chips on the track, each with its value under it */
+  return `<div class="gtrack" aria-hidden="true">${MARKS.map(([ic, v, n]) => `<span class="gm" style="left:${gpos(v)}%" data-v="${v}"><i>${ico(ic)}</i><b>${v}</b></span>`).join('')}${truth != null ? `<span class="gtrue" style="left:${gpos(truth)}%"><em>408</em></span>` : ''}${guess != null ? `<span class="gghost${guess > truth ? ' r' : ''}" style="left:${gpos(guess)}%"><em>you: ${guess}</em></span>` : ''}</div>`;
+}
 function homeGuess(host, ctx, inLesson) {
   const done = FS.home && FS.home.done;
-  const card = el('div', 'card pred');
-  card.innerHTML = `<p class="pq" style="font-size:19px;line-height:26px">At take-off my fan turns about 2,600 times a minute. How fast is the tip of one blade moving?</p>`;
-  const sc = el('div', 'gscale'); card.appendChild(sc);
+  const card = el('div', 'card pred hg1');
+  card.innerHTML = `<p class="pq">At take-off my fan turns about 2,600 times a minute. How fast is the tip of one blade moving?</p>`;
+  const stageA = el('div', 'gstage'); card.appendChild(stageA);
   let guess = FS.home && FS.home.g != null ? FS.home.g : 150;
-  sc.innerHTML = `<div class="gv"><span class="small">Your guess</span><span><b id="gval">${guess}</b><small> m/s</small></span></div>`;
-  const inp = el('input'); inp.type = 'range'; inp.min = 0; inp.max = 600; inp.step = 10; inp.value = guess; inp.setAttribute('aria-label', 'Your guess, metres per second'); sc.appendChild(inp);
-  const ticks = el('div', 'tks'); [['car', 35], ['racing car', 100], ['airliner', 250], ['sound', 340]].forEach(([n, v], i) => { ticks.appendChild(el('span', 'tk' + (i % 2 ? ' lo' : '') + (i ? '' : ' l0'), `${esc(n)} ${v}`)); ticks.lastChild.style.left = (v / 600 * 100) + '%'; }); sc.appendChild(ticks);
-  const paint = () => { $('#gval', sc).textContent = guess; inp.style.setProperty('--p', (guess / 6) + '%'); inp.setAttribute('aria-valuetext', guess + ' metres per second'); };
-  inp.addEventListener('input', () => { guess = +inp.value; paint(); }); paint();
-  const row = el('div', 'prow'); card.appendChild(row);
+  const sc = el('div', 'gscale'); stageA.appendChild(sc);
+  sc.innerHTML = `<div class="gv"><span class="gl"><span class="small">Your guess</span><span class="gname" aria-hidden="true"></span></span><span class="gnum"><b id="gval">${guess}</b><small> m/s</small></span></div>`;
+  const tw = el('div', 'gwrap'); sc.appendChild(tw);
+  const inp = el('input'); inp.type = 'range'; inp.min = 0; inp.max = 1000; inp.step = 1; inp.value = Math.round(gpos(guess) * 10); inp.setAttribute('aria-label', 'Your guess, metres per second'); tw.appendChild(inp);
+  tw.insertAdjacentHTML('beforeend', trackHTML());
+  const paint = () => { $('#gval', sc).textContent = guess; $('.gname', sc).textContent = markFor(guess); inp.style.setProperty('--p', gpos(guess) + '%'); inp.setAttribute('aria-valuetext', `${guess} metres per second, ${markFor(guess)}`); $$('.gm', tw).forEach(m => m.classList.toggle('past', guess >= +m.dataset.v)); };
+  inp.addEventListener('input', () => { guess = Math.round(Math.pow(+inp.value / 1000, 2) * 600 / 5) * 5; paint(); }); paint();
+  const row = el('div', 'prow'); stageA.appendChild(row);
   const lock = btn(row, 'Lock in my guess', null, () => reveal(true), inLesson ? 'btn-o' : 'btn-p');
   const skip = btn(row, 'Just show me', null, () => reveal(false), 'lnk');
-  const rv = el('div', 'reveal'); rv.hidden = true; card.appendChild(rv);
+  const rv = el('div', 'reveal gr'); rv.hidden = true; card.appendChild(rv);
   host.appendChild(card);
-  const after = el('div', ''); after.style.cssText = 'display:flex;flex-direction:column;gap:4px;align-items:flex-start;margin-top:12px'; host.appendChild(after);
+  const after = el('div', 'hafter'); host.appendChild(after);
   function reveal(locked, quiet) {
-    inp.disabled = true; lock.hidden = true; skip.hidden = true;
     let extra = '';
-    if (locked) { if (Math.abs(guess - 408) <= 60) extra = 'Good instinct.'; else if (guess < 250) extra = 'Most people guess far too low. That gap is why we need the tool.'; }
-    rv.innerHTML = `<div class="ro big" style="margin-bottom:6px"><b><span id="tipCount">${quiet ? 408 : 0}</span><small>m/s</small></b></div><p class="r1">408 metres every second.</p><p>Faster than sound, about Mach 1.2, while the aircraft is still standing on the runway.${extra ? ' ' + extra : ''}</p>${eqEl('v = ω × r = 272 rad/s × 1.5 m = 408 m/s', true)}<p class="eqhint">Tap any symbol.</p><p>You just did the first calculation of the course: spin rate times radius.</p>`;
-    rv.hidden = false;
-    if (!quiet) { countUp($('#tipCount', rv), 408, 600); say('408 metres per second. Faster than sound.'); safe('stage', () => STAGE.act('homeReveal')); }
+    if (locked) { if (Math.abs(guess - 408) <= 60) extra = 'Good instinct.'; else if (guess < 250) extra = 'Most people guess far too low. That gap is why we need the tool.'; else if (guess > 480) extra = 'A little high, but you sensed it was fast.'; }
+    rv.innerHTML = `<div class="hero"><b><span id="tipCount">${quiet ? 408 : 0}</span><small>m/s</small></b></div><div class="gwrap rv">${trackHTML(locked ? guess : null, 408)}</div><p class="r1">408 metres every second.</p><p>Faster than sound, about Mach 1.2, while the aircraft is still standing on the runway.${extra ? ' ' + extra : ''}</p>${eqEl('v = ω × r = 272 rad/s × 1.5 m = 408 m/s', true)}<p class="eqhint">Tap any symbol.</p><p>You just did the first calculation of the course: spin rate times radius.</p>`;
+    /* the reveal takes the slider's place in the same card */
+    const swap = () => { stageA.hidden = true; rv.hidden = false; rv.classList.add('in'); };
+    if (quiet || S.rm) swap(); else { stageA.classList.add('out'); setTimeout(swap, 250); }
+    if (!quiet) { setTimeout(() => countUp($('#tipCount', rv), 408, 900), S.rm ? 0 : 260); say('408 metres per second. Faster than sound.'); safe('stage', () => STAGE.act('homeReveal')); }
     FS.home = { done: 1, g: locked ? guess : null }; saveFS();
     after.innerHTML = '';
     if (!inLesson) {
       const b = el('button', 'btn-p', 'Pick up tool 1: units and angles' + ico('chev')); b.type = 'button'; b.addEventListener('click', () => go('f1', 1)); after.appendChild(b);
       const l = el('button', 'lnk', 'See all 13 tools'); l.type = 'button'; l.addEventListener('click', () => openMap()); after.appendChild(l);
       const hl = el('p', 'phline', 'Here are my other twelve questions. Tap a ring on the engine.'); hl.id = 'hsline'; after.appendChild(hl);
-      STAGE.hotspots(true);
+      setTimeout(() => STAGE.hotspots(true), quiet ? 0 : S.rm ? 1500 : 4400);
+      app().classList.add('revealed');
     }
     bindPops(rv);
   }
   if (done) reveal(FS.home.g != null, true);
-  card._reveal = reveal; host._guess = v => { guess = v; inp.value = v; paint(); };
+  card._reveal = reveal; host._guess = v => { guess = v; inp.value = Math.round(gpos(v) * 10); paint(); };
 }
 function countUp(node, to, ms) { if (!node) return; if (S.rm) { node.textContent = to; return; } const t0 = now(); const f = () => { const k = clamp((now() - t0) / ms, 0, 1); node.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 function warmUp() {
@@ -357,12 +498,12 @@ function plateTable() {
 }
 function setProfile(p) { if (!PROFS[p]) return; S.profile = p; store.set('jet-tree-prof', p); S.depth = PROFS[p][2]; FS.depth = null; saveFS(); if (S.route.startsWith('f')) { renderBeatOnly(); } }
 function setDepth(n) { S.depth = clamp(n, 1, 5); FS.depth = S.depth; saveFS(); renderBeatOnly(); }
-function renderBeatOnly() { if (!S.route.startsWith('f')) return; const st = $('#pbody').scrollTop; $('#pbody').innerHTML = ''; $('#dock').innerHTML = ''; renderBeat(); renderFooter(); placeDock(); $('#pbody').scrollTop = st; paintIcons($('#panel')); }
+function renderBeatOnly() { if (!S.route.startsWith('f')) return; const pg = PG.i; $('#pbody').innerHTML = ''; $('#dock').innerHTML = ''; $('#dock').classList.remove('on', 'more'); renderBeat(); renderFooter(); placeDock(); paginate(pg); paintIcons($('#panel')); requestAnimationFrame(() => { computeSafe(); safe('refit', () => STAGE.refit()); }); }
 
 /* ---------- overlays ---------- */
 function closeOverlays(silent) {
   const had = S.overlay;
-  $('#sheet').classList.remove('open'); app().classList.remove('sheet-open'); $('#srch').classList.remove('open'); $('#view').classList.remove('open'); $('#depthPop').classList.remove('open');
+  $('#sheet').classList.remove('open'); app().classList.remove('sheet-open'); $('#srch').classList.remove('open'); $('#view').classList.remove('open'); closeLMenu();
   $('#viewBtn').setAttribute('aria-expanded', 'false'); S.overlay = null; hidePops();
   if (had && !silent) { const f = had === 'map' ? $('#toolsBtn') : had === 'search' ? $('#searchBtn') : had === 'view' ? $('#viewBtn') : null; f && f.focus({ preventScroll: true }); }
 }
@@ -422,6 +563,8 @@ function search(q) {
     const ok = toks.every(t => { const pre = ws.some(w => w.startsWith(t)); const fz = t.length >= 5 && ws.some(w => lev1(w, t) || (w.length > t.length && lev1(w.slice(0, t.length), t))); if (pre) sc += 2; else if (fz) sc += 1; return pre || fz; });
     if (ok || sc >= 5) res.push([x, sc + (norm(x.t).startsWith(toks[0]) ? 3 : 0) - (x.weak ? 2 : 0)]);
   });
+  /* a hit inside a lesson brings its parent lesson in, ranked first */
+  res.slice().forEach(([x, sc]) => { if (x.g !== 'Tools' && x.id) { const tool = SIDX.find(y => y.g === 'Tools' && y.id === x.id); const have = res.find(r => r[0] === tool); if (tool && !have) res.push([tool, sc + 1]); else if (have && have[1] < sc + 1) have[1] = sc + 1; } });
   res.sort((a, b) => b[1] - a[1]);
   return res.map(r => r[0]);
 }
@@ -445,6 +588,7 @@ function renderSearch() {
 /* ---------- keyboard and wiring ---------- */
 function bindUI() {
   $('#modBtn').addEventListener('click', () => go('home'));
+  $('#panel').addEventListener('transitionend', e => { if (e.target.id === 'panel' && /width|left|right|transform/.test(e.propertyName)) { computeSafe(); safe('refit', () => STAGE.refit()); } });
   $('#rail').addEventListener('click', e => { const b = e.target.closest('.rn'); if (b) go(b.dataset.id); });
   $('#rail').addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const bs = $$('.rn'); const i = bs.indexOf(D_.activeElement); if (i < 0) return; e.preventDefault(); e.stopPropagation(); bs[clamp(i + (e.key === 'ArrowRight' ? 1 : -1), 0, bs.length - 1)].focus(); });
   $('#searchBtn').addEventListener('click', () => openSearch());
@@ -456,19 +600,23 @@ function bindUI() {
   $('#q').addEventListener('input', renderSearch);
   $('#q').addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); selIdx = clamp(selIdx + (e.key === 'ArrowDown' ? 1 : -1), 0, lastRes.length - 1); lastRes.forEach((b, i) => b.setAttribute('aria-selected', String(i === selIdx))); lastRes[selIdx] && lastRes[selIdx].scrollIntoView({ block: 'nearest' }); } if (e.key === 'Enter' && lastRes[selIdx]) lastRes[selIdx].click(); });
   $('#chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) go(S.route, +c.dataset.b); });
+  $('#fvX').addEventListener('click', () => closeFocusV()); $('#fv .dim').addEventListener('click', () => closeFocusV());
   D_.addEventListener('click', e => {
     if (!e.target.closest('#symPop,#glPop,.eq .v,.gt,.scrub')) hidePops();
     if (!e.target.closest('#view,#viewBtn') && S.overlay === 'view') closeOverlays(true);
-    if (!e.target.closest('#depthPop') && $('#depthPop').classList.contains('open') && !e.target.closest('#pf')) $('#depthPop').classList.remove('open');
+    if (!e.target.closest('#depthPop,#lmBtn') && $('#depthPop').classList.contains('open')) closeLMenu();
     const a = e.target.closest('a[href^="#"]'); if (a && !a.dataset.beat) { const r = a.getAttribute('href').slice(1); if (ROUTES.includes(r)) { e.preventDefault(); go(r); } }
   });
   /* tooltips */
   let tipT = 0; const tip = $('#tip');
-  D_.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if (!t || e.pointerType === 'touch') return; clearTimeout(tipT); tipT = setTimeout(() => { tip.textContent = t.dataset.tip; const r = t.getBoundingClientRect(); tip.classList.add('on'); const w = tip.offsetWidth; tip.style.left = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8) + 'px'; tip.style.top = (r.bottom + 8 + tip.offsetHeight > innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + 'px'; }, 350); });
+  let touchT = 0; D_.addEventListener('touchstart', () => { touchT = now(); clearTimeout(tipT); tip.classList.remove('on'); }, { passive: true });
+  D_.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if (!t || e.pointerType === 'touch' || e.pointerType === 'pen' || now() - touchT < 800 || (W_.matchMedia && matchMedia('(hover: none)').matches)) return; clearTimeout(tipT); tipT = setTimeout(() => { if (t.getAttribute('aria-expanded') === 'true') return; tip.textContent = t.dataset.tip; const r = t.getBoundingClientRect(); tip.classList.add('on'); const w = tip.offsetWidth; tip.style.left = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8) + 'px'; tip.style.top = (r.bottom + 8 + tip.offsetHeight > innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + 'px'; }, 350); });
+  D_.addEventListener('pointerdown', () => { clearTimeout(tipT); tip.classList.remove('on'); }, true);
   D_.addEventListener('pointerout', e => { if (e.target.closest('[data-tip]')) { clearTimeout(tipT); tip.classList.remove('on'); } });
   D_.addEventListener('keydown', e => {
     const tag = (e.target.tagName || '').toLowerCase(), inInput = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable || (e.target.closest && e.target.closest('.scrub,.hd,[role=radiogroup]'));
-    if (e.key === 'Escape') { if (S.focus) { endFocus(); return; } if (S.overlay || $('#depthPop').classList.contains('open') || $('#symPop').classList.contains('on')) { closeOverlays(); return; } }
+    if (e.key === 'Escape') { if (S.focusV) { closeFocusV(); return; } if (S.focus) { endFocus(); return; } if (S.overlay || $('#depthPop').classList.contains('open') || $('#symPop').classList.contains('on')) { closeOverlays(); return; } }
+    if (S.focusV) { if (e.key === 'Tab') trap(e, $('#fv .fvp')); return; }
     if (S.overlay === 'search' || (S.overlay === 'map' && LAY.cls !== 'wide')) { if (e.key === 'Tab') trap(e, S.overlay === 'search' ? $('#srch .panel') : $('#sheet')); return; }
     if (inInput || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === '/') { e.preventDefault(); openSearch(); return; }
@@ -476,8 +624,8 @@ function bindUI() {
     if (e.key === 'r') { STAGE.resetView(); return; }
     if (e.key === 'e') { STAGE.toggleExplode(); return; }
     if (!S.route.startsWith('f')) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); if (S.beat < 6) go(S.route, S.beat + 1, { kbd: true }); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); if (S.beat > 0) go(S.route, S.beat - 1, { kbd: true }); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); if (PG.i < PG.pages.length - 1 || S.beat < 6) next(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); if (PG.i > 0 || S.beat > 0) prev(); }
     else if (/^[1-7]$/.test(e.key)) go(S.route, +e.key - 1, { kbd: true });
     else if (e.key === '[') { const i = ORDER.indexOf(S.route); if (i > 0) go(ORDER[i - 1]); }
     else if (e.key === ']') { const i = ORDER.indexOf(S.route); if (i < 12) go(ORDER[i + 1]); }
@@ -490,7 +638,7 @@ function bindUI() {
   const grab = $('#grab'); let y0 = null, h0 = 0;
   grab.addEventListener('pointerdown', e => { y0 = e.clientY; h0 = $('#panel').offsetHeight; grab.setPointerCapture(e.pointerId); });
   grab.addEventListener('pointermove', e => { if (y0 == null) return; const h = clamp(h0 - (e.clientY - y0), 120, LAY.H - 60); $('#panel').style.setProperty('--ph', h + 'px'); });
-  grab.addEventListener('pointerup', e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; if (S.focus) { if (dy < -20) endFocus(); else sizePanel(); return; } const h = $('#panel').offsetHeight, H = LAY.H; const snaps = [['peek', 148], ['half', H * .56], ['tall', H * .78], ['full', H - 60]]; let best = snaps.reduce((a, b) => Math.abs(b[1] - h) < Math.abs(a[1] - h) ? b : a); if (Math.abs(dy) < 6) best = S.snap === 'peek' ? snaps[1] : snaps[0]; S.snap = best[0]; sizePanel(); setTimeout(() => { computeSafe(); STAGE.refit(); }, 300); });
+  grab.addEventListener('pointerup', e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; if (S.focus) { if (dy < -20) endFocus(); else sizePanel(); return; } const h = $('#panel').offsetHeight, H = LAY.H; const snaps = [['peek', 148], ["half", H * .58], ['tall', H * .78], ['full', H - 60]]; let best = snaps.reduce((a, b) => Math.abs(b[1] - h) < Math.abs(a[1] - h) ? b : a); if (Math.abs(dy) < 6) best = S.snap === 'peek' ? snaps[1] : snaps[0]; S.snap = best[0]; sizePanel(); setTimeout(() => { computeSafe(); STAGE.refit(); }, 300); });
 }
 function trap(e, root) { const f = $$('button:not([disabled]),input,a[href],[tabindex="0"]', root).filter(x => x.offsetParent !== null); if (!f.length) return; const i = f.indexOf(D_.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
 function resync() { const before = [...learned].join(); readLearned(); const p = store.get('jet-tree-prof'); if (PROFS[p] && p !== S.profile) { S.profile = p; } if ([...learned].join() !== before) { renderRail(); updateCount(); if (S.overlay === 'map') renderMap(); if (S.route === 'home') render(); if (S.route.startsWith('f') && S.beat === 6) renderFooter(); } }
