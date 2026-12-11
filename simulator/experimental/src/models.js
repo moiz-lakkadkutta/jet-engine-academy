@@ -178,7 +178,7 @@
       lptW = (lpLoad + gearLoss - motor + offLP) / etaM;
       if (lptW < 0) lptW = 0;
       var e2 = X.expandWork(s45, lptW / s45.W, p.etaLPT || 0.91); s5 = e2.out;
-      if (!e2.ok || s5.Pt < a.P * 1.02) { L.W('danger', 'The turbines cannot drive the fan and compressors at this setting: the core runs out of pressure. Lower the fan pressure ratio or bypass ratio, or raise turbine temperature.'); }
+      if (!e2.ok || s5.Pt < a.P * 1.02) { L.infeasible = true; L.W('danger', 'The turbines cannot drive the fan and compressors at this setting: the core runs out of pressure. Lower the fan pressure ratio or bypass ratio, or raise turbine temperature.'); }
       L.gearLoss = gearLoss; L.motor = motor; L.offLP = offLP;
     }
     L.S('3', 'Compressor exit', s3);
@@ -207,6 +207,7 @@
     L.extraDrag = (Dnac + Dwt) / k;
     if (p.spillN) { L.ram += p.spillN / k; L.E('spill', 'Spillage drag from air the intake turns away', p.spillN / 1000, 'kN', 'air that the closed third stream cannot swallow spills around the lip', 2); }
     var r = L.finish(k);
+    if (L.infeasible) r.ok = false;   // energy cannot balance: never report numbers from an impossible engine
     r.uninstalled = { F: Fper * k, TSFC: r0.TSFC, etaO: r0.etaO };
     r.geo = { fanD: D, BPR: p.BPR, BPR3: BPR3, FPR: p.FPR, OPR: (p.FPR * (p.LPC || 1) * p.HPC), coreW: sC.W * k, Wtot: W * k };
     r.T4 = T4; r.T3 = s3.Tt; r.OPR = r.geo.OPR; r.coolFrac = coolF;
@@ -241,7 +242,7 @@
     r.extras.push({ key: 'tipM', label: 'Fan tip relative Mach (approx.)', value: tipM, unit: '', d: 2 });
     return r;
   };
-  function autoFPR(BPR) { return clamp(1.15 + 3.2 / (BPR + 2.2), 1.2, 1.9); }
+  function autoFPR(BPR) { return clamp(1.15 + 4.2 / (BPR + 3), 1.2, 1.9); }   // passes through today's ~1.45 at BPR 11, falls toward 1.3 at BPR 25 (fan efficiency, tip speed and noise keep it below the pure-cycle optimum)
   function fanTipMach(FPR) { return clamp(0.85 + (FPR - 1.2) * 1.05, 0.7, 1.8); }
 
   /* 2. open rotor (counter-rotating propfan) */
@@ -256,12 +257,12 @@
     var sT = X.mix(b.out, sp[0], 0), e1 = X.expandWork(sT, c1.power / 0.99 / sT.W, 0.90); L.S('45', 'Gas-generator turbine exit', e1.out);
     // free power turbine expands to leave a modest jet (exit Pt about 1.25 x ambient)
     var prPT = Math.max(1.05, e1.out.Pt / (a.P * 1.25)), e2 = X.expandPR(e1.out, prPT, 0.91); L.S('5', 'Power turbine exit', e2.out);
-    var shaft = e2.power * 0.99, gearEta = 0.99, Pprop = shaft * gearEta; L.loss('gearbox', shaft - Pprop);
+    var shaft = e2.power * 0.99, gearEta = 0.985, Pprop = shaft * gearEta; L.loss('gearbox', shaft - Pprop);
     var nz = X.nozzle(e2.out, a.P, 'conv', 0.98); L.jet('Core jet', e2.out, nz);
     // two rotors share the power; contra-rotation recovers swirl
     var contra = p.contra !== false, Mh = Math.sqrt(fl.M * fl.M + Math.pow(p.tipSpeed / a.a, 2));
     var comp = clamp(1.4 * Math.max(0, Mh - 0.95) * Math.max(0, Mh - 0.95), 0, 0.5);
-    var bladeEta = 0.93 - comp - (p.blades < 8 ? 0.02 : 0);
+    var bladeEta = 0.905 - comp - (p.blades < 8 ? 0.02 : 0);
     var ad = X.actuatorDisk(Pprop, fl.V0, a.rho, p.D, { hub: 0.3, etaProfile: bladeEta, swirlLoss: contra ? 0.01 : 0.07 });
     L.props.push({ name: 'Propfan', T: ad.T, eta: ad.eta, Vjet: ad.Vjet, dKE: ad.T * fl.V0 + 0.5 * ad.mdot * Math.pow(2 * ad.vi, 2) });
     L.loss('blade drag and swirl', Pprop - ad.T * (fl.V0 + ad.vi));
@@ -301,7 +302,7 @@
     var m = clamp(p.mode, 0, 1); // 0 = thrust mode (third stream shut), 1 = efficiency mode
     // core flow stays the same; the mode decides whether the outer air goes through the high-pressure fan stream
     // (thrust mode) or through the gentle third stream (efficiency mode)
-    // the intake always captures p.W kg/s.  The inner engine (core + inner fan stream) swallows W - W3max.
+    // the intake always captures p.W kg/s; the core flow is set by the inner bypass ratio, the outer fraction f3 is routed by mode.
     // Efficiency mode opens the third stream and passes the outer air through a gentle fan-tip stage;
     // thrust mode shuts it, and that air spills around the intake lip (spillage drag).
     // thrust mode: the outer air goes through the inner, high-pressure fan stream (more push per kg of air).

@@ -7,6 +7,7 @@
   else root.XCatalog = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
+  function ts(r) { return r.TSFCinst != null ? r.TSFCinst : r.TSFC; }   // fuel per unit of thrust the aircraft actually receives
 
   var STATUS = {
     flying:  { label: 'Flying today', tone: 'ok', help: 'In airline or military service now.' },
@@ -31,7 +32,7 @@
     how: ['A big fan pushes most of the air gently around the outside: that is most of the thrust.', 'A small hot core squeezes, burns and expands the rest to drive the fan.', 'About a third of the fuel\'s energy ends up pushing the aircraft along; the rest leaves as warm, fast exhaust.'],
     model: 'Design-point ("rubber engine") cycle with variable-cp gas properties, cooled HP turbine, separate jets. Sized each time to give the thrust you ask for.',
     challenges: [
-      { text: 'Get the engine\'s fuel use (TSFC) below 15.0 g/kN/s at cruise without going above 1750 K.', check: function (r, p) { return r.TSFC < 15.0 && p.T4 <= 1750; } },
+      { text: 'Get the engine\'s fuel use (TSFC) below 16.5 g/kN/s at cruise without going above 1750 K.', check: function (r, p) { return ts(r) < 16.5 && p.T4 <= 1750; } },
       { text: 'Find out what happens to fuel use if you double the bypass ratio from 6 to 12. Then open the geared turbofan to see why airlines didn\'t just keep going.', check: function (r, p) { return p.BPR >= 12; } }
     ],
     sources: [['Walsh & Fletcher, Gas Turbine Performance (2nd ed., 2004)', null], ['Saravanamuttoo et al., Gas Turbine Theory (7th ed.)', null], ['NASA Glenn: turbofan basics', 'https://www.grc.nasa.gov/www/k-12/airplane/aturbf.html']]
@@ -67,7 +68,7 @@
     how: ['A gas-turbine core drives a free power turbine and a gearbox.', 'Two rows of large swept blades (or one row plus fixed vanes) push an enormous amount of air just a little faster.', 'Propulsive efficiency climbs past 85 %. The costs: noise, blade tips near the speed of sound, and a slightly slower cruise.'],
     model: 'Gas generator + free power turbine; propfan as an actuator disk with blade-drag, swirl and helical-tip-Mach losses (approximate). No ducts, so no nacelle drag over the blades. Noise is not modelled.',
     challenges: [
-      { text: 'Beat today\'s turbofan fuel use by at least 15 % at Mach 0.75.', check: function (r, p, c) { return c && r.TSFC < 0.85 * c.TSFC && r.M <= 0.76; } },
+      { text: 'Beat today\'s turbofan fuel use by at least 15 % at Mach 0.75.', check: function (r, p, c) { return c && ts(r) < 0.85 * ts(c) && r.M <= 0.76; } },
       { text: 'Fly at Mach 0.85. Find the tip speed that keeps the blade efficiency highest.', check: function (r) { return r.M >= 0.84; } }
     ],
     sources: [['CFM RISE program (GE Aerospace & Safran)', 'https://www.geaerospace.com/cfm-rise-program'], ['Safran: Open Fan advances toward flight test (2026)', 'https://www.safran-group.com/pressroom/open-fan-advances-toward-flight-test-demonstration-decade-2026-07-18'], ['Hager & Vrabel, Advanced Turboprop Project, NASA SP-495 (1988)', 'https://ntrs.nasa.gov/citations/19890003194']]
@@ -130,7 +131,7 @@
     how: ['A gas turbine drives a generator instead of a fan.', 'Cables carry the power to many electric fans spread across the wing or fuselage.', 'Together the fans have a huge disk area, so they push lots of air gently. But each conversion (generator, electronics, cables, motor) loses a few per cent.'],
     model: 'Turboshaft gas generator + generator + electrical chain + N actuator-disk ducted fans. Duct drag scales with fan size; electrical system mass converted to drag. Thermal management of the electrics is not modelled.',
     challenges: [
-      { text: 'Beat today\'s turbofan even after all the electrical losses.', check: function (r, p, c) { return c && r.TSFC < c.TSFC; } },
+      { text: 'Beat today\'s turbofan even after all the electrical losses.', check: function (r, p, c) { return c && ts(r) < ts(c); } },
       { text: 'Turn on boundary-layer ingestion and see propulsive efficiency go above 100 %. Then read why.', check: function (r, p) { return p.bli && r.etaProp > 1; } }
     ],
     sources: [['NASA N3-X turboelectric distributed propulsion (Felder et al., NASA/TM-2011-217314 and related)', 'https://ntrs.nasa.gov/'], ['Kim, Distributed propulsion vehicles, ICAS 2010', null], ['Gohardani et al., Prog. Aerospace Sci. 47 (2011)', null]]
@@ -148,8 +149,8 @@
     how: ['Engines (or an aft fan) sit where the fuselage boundary layer flows into them.', 'The fan has to push less to make the same net force, because the air it swallows was already slowed by the plane.', 'The price: the inflow is lopsided, which makes the fan less efficient and shakes its blades.'],
     model: 'Reference turbofan with a fraction of its intake air arriving at a reduced speed (lower ram drag and lower total pressure), plus a fan-efficiency penalty for distortion. Power-balance view after Smith (1993) and Drela (2009). Approximate.',
     challenges: [
-      { text: 'Save at least 5 % fuel with BLI compared with the reference turbofan.', check: function (r, p, c) { return c && p.on && r.TSFC < 0.95 * c.TSFC; } },
-      { text: 'Make the distortion penalty so large that BLI stops paying.', check: function (r, p, c) { return c && p.on && r.TSFC > c.TSFC; } }
+      { text: 'Save at least 5 % fuel with BLI compared with the reference turbofan.', check: function (r, p, c) { return c && p.on && ts(r) < 0.95 * ts(c); } },
+      { text: 'Make the distortion penalty so large that BLI stops paying.', check: function (r, p, c) { return c && p.on && ts(r) > ts(c); } }
     ],
     sources: [['Smith, Wake ingestion propulsion benefit, J. Propulsion & Power 9(1) 1993', null], ['Drela, Power balance in aerodynamic flows, AIAA J. 47(7) 2009', null], ['Hall et al., Boundary layer ingestion propulsion benefit for transport aircraft, J. Propulsion & Power 33(5) 2017', null], ['NASA STARC-ABL concept', 'https://ntrs.nasa.gov/citations/20170005612']]
   },
@@ -201,7 +202,7 @@
     how: ['Rotating detonation: a detonation wave spins round an annulus several thousand times per second, eating fresh mixture as it goes.', 'Pulse detonation: tubes fill, fire and empty many times per second.', 'In theory this approaches constant-volume (Humphrey) heat addition. In practice, turning that unsteady, shock-laden flow into smooth flow a turbine likes is the hard part.'],
     model: 'Reference cycle with the burner\'s pressure loss replaced by the total-pressure ratio you set. Ideal constant-volume limit computed for constant gamma. Unsteadiness, turbine interaction and cooling are not modelled; treat as speculative.',
     challenges: [
-      { text: 'Find the pressure ratio at which the detonation core beats the reference engine by 3 %.', check: function (r, p, c) { return c && p.on && r.TSFC < 0.97 * c.TSFC; } },
+      { text: 'Find the pressure ratio at which the detonation core beats the reference engine by 3 %.', check: function (r, p, c) { return c && p.on && ts(r) < 0.97 * ts(c); } },
       { text: 'Set the ratio to what most rigs measure today (about 0.95). Is it still worth it?', check: function (r, p) { return p.on && p.ratio <= 0.96; } }
     ],
     sources: [['NASA overview of rotating detonation engine research (AIAA Aviation 2023)', 'https://ntrs.nasa.gov/api/citations/20230008544/downloads/AIAA%20Aviation%20NASA%20RDE%20Overview_V1.pdf'], ['Kaemming & Paxson, Determining the pressure gain of pressure gain combustion (2018)', 'https://ntrs.nasa.gov/citations/20180006890'], ['Heiser & Pratt, Thermodynamic cycle analysis of pulse detonation engines, J. Propulsion & Power 18(1) 2002', null]]
