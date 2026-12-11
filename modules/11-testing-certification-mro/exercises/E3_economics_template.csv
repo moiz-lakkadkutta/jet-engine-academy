@@ -1,0 +1,32 @@
+part,item,your_value,unit,how
+a,stub value fan discs,,k$,value of good disc life thrown away = cost x life left / life limit
+a,stub value core discs,,k$,value of good disc life thrown away = cost x life left / life limit
+a,stub value lpt discs,,k$,value of good disc life thrown away = cost x life left / life limit
+b,"Matched build: HPC full, combustor light, HPT full, keep old discs",,$ per flight,page o7 model: (work + waste)/N + 146 $; N = the first clock to run out
+b,Everything full + new core discs,,$ per flight,page o7 model: (work + waste)/N + 146 $; N = the first clock to run out
+b,Everything full + all new discs,,$ per flight,page o7 model: (work + waste)/N + 146 $; N = the first clock to run out
+b,Leave everything (contrast),,$ per flight,page o7 model: (work + waste)/N + 146 $; N = the first clock to run out
+c,"defaults (1.8 h, 3,000 h/yr, 10%, clean, 800 $/t): total",,$ per flight hour,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,"defaults (1.8 h, 3,000 h/yr, 10%, clean, 800 $/t): flights on wing",,flights,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,1-hour flights: total,,$ per flight hour,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,1-hour flights: flights on wing,,flights,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,6-hour flights: total,,$ per flight hour,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,6-hour flights: flights on wing,,flights,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,no thrust reduction: total,,$ per flight hour,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,no thrust reduction: flights on wing,,flights,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,20% thrust reduction: total,,$ per flight hour,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,20% thrust reduction: flights on wing,,flights,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,sandy air: total,,$ per flight hour,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,sandy air: flights on wing,,flights,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,hot air: total,,$ per flight hour,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+c,hot air: flights on wing,,flights,"page o12 model: shop visits + discs + fuel + owning, $ per engine flight hour"
+d,"PV pay per visit, mean",,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"
+d,"PV pay per visit, 5th pct",,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"
+d,"PV pay per visit, 95th pct",,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"
+d,PV by the hour,,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"
+d,"PV pay per visit, mean (true-up)",,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"
+d,"PV pay per visit, 5th pct (true-up)",,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"
+d,"PV pay per visit, 95th pct (true-up)",,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"
+d,PV by the hour (true-up),,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"
+d,"PV of unplanned removals, mean",,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"
+d,"PV of unplanned removals, 95th pct",,k$,"present value at 8%/yr, end-of-year payments, 1,000 random futures"

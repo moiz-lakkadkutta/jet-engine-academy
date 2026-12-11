@@ -1,0 +1,6 @@
+# Module 11 exercises. Install with:  pip install -r requirements.txt
+numpy>=1.23
+pandas>=1.5
+matplotlib>=3.6
+scikit-learn>=1.2   # optional: only E1's tree models use it
+jupyter             # to open E1's notebooks (or use VS Code / JupyterLab / Colab)
