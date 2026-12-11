@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shape Lab scene: dev harness (engineer A)</title>
+<!-- Dev harness for sl-scene.js only. It stubs window.ShapeLab (state + events) and builds results from the real
+     physics (physics.js), so the 3D stage can be developed and screenshot without B's files.
+     URL switches: ?w=blade|duct|comb|engine &part= &pose= &overlay= &field= &span= &preset=<id> &ui=0 &debug=1 &nogl=1 &rm=1 &tier=
+     and any design path, e.g. &rows.fan.stagger=30 &nozzle.ar=2.4 &cond.M=2 -->
+<style>
+  :root { --stage: #0c0f14; --ink: #f4f1ea; --ink-2: #f4f1eab8; --line: #f4f1ea29; --accent: #ff4f00; --sheet: #14171c; --s-line: #2b3038; }
+  html, body { margin: 0; height: 100dvh; overflow: hidden; background: var(--stage); color: var(--ink); font: 15px/1.35 "Inter Tight", system-ui, sans-serif; }
+  #sl-stage { position: fixed; left: 0; top: 0; bottom: 0; right: 0; }
+  #sl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #mock-dock { position: fixed; top: 0; right: 0; bottom: 0; width: 360px; background: var(--sheet); border-left: 1px solid var(--s-line); }
+  #mock-sheet { position: fixed; left: 0; right: 0; bottom: 0; height: 148px; background: var(--sheet); border-top: 1px solid var(--s-line); border-radius: 16px 16px 0 0; }
+  #safe { position: fixed; border: 1px dashed #ff4f0088; pointer-events: none; display: none; }
+  body.debug #safe { display: block; }
+  #dev { position: fixed; left: 12px; bottom: 12px; z-index: 5; background: #171b22ee; border: 1px solid var(--line); border-radius: 12px; padding: 10px; max-width: 520px; font-size: 14px; }
+  #dev button { font: inherit; font-size: 14px; background: #242932; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; margin: 2px; cursor: pointer; }
+  #dev button.on { background: var(--ink); color: #111; }
+  #dev label { display: inline-flex; gap: 6px; align-items: center; margin: 2px 8px 2px 0; }
+  #dev input[type=range] { width: 120px; }
+  body.noui #dev { display: none; }
+  #anchor { position: fixed; width: 10px; height: 10px; margin: -6px 0 0 -6px; border: 1.5px solid var(--ink); border-radius: 50%; pointer-events: none; display: none; }
+  body.debug #anchor { display: block; }
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script defer src="cycle-fallback.js"></script>
+<script defer src="physics.js"></script>
+<script>
+/* ---------------- minimal ShapeLab stub (DESIGN §11.2, §11.4); B's sl-state.js replaces this in the real page ---------------- */
+(function () {
+  const ROWS = {
+    fan: { stagger: 46, camber: 24, twist: 34, count: 20, chord: 45, taper: 0.9, tc: 5, sweep: 12, lean: 0, hubTip: 0.30, clearance: 0.8, tipSpeed: 440, material: 'titanium' },
+    comp: { stagger: 38, camber: 30, twist: 18, count: 56, chord: 60, taper: 0.9, tc: 7, sweep: 0, lean: 0, hubTip: 0.70, clearance: 0.8, tipSpeed: 380, material: 'titanium' },
+    turb: { stagger: 52, camber: 88, twist: 22, count: 68, chord: 70, taper: 0.9, tc: 12, sweep: 0, lean: 0, hubTip: 0.82, clearance: 0.8, tipSpeed: 420, material: 'nickel' }
+  };
+  const design = {
+    v: 1, preset: 'airliner',
+    cond: { alt: 0, M: 0, dT: 0, throttle: 1 },
+    arch: { spools: 2, bpr: 5.5, opr: 30, t4: 1400, fpr: 1.6, fprAuto: true, geared: false, gearRatio: 3, exhaust: 'separate', hpcType: 'axial',
+      stages: { lpc: 3, ipc: 0, hpc: 9, hpt: 1, ipt: 0, lpt: 4 }, cooling: 18, afterburner: false, abT: 1700, flow: 400, tech: 2000 },
+    inlet: { type: 'pitot', ramp1: 10, ramp2: 12, throat: 80, demand: 100, lip: 3, ld: 1.5, bleed: 0 },
+    rows: JSON.parse(JSON.stringify(ROWS)),
+    comb: { layout: 'annular', strategy: 'conventional', primaryAir: 30, length: 2.5, dp: 4.5, nozzles: 18, coolAir: 30, swirl: 0.8, fuel: 'jetA' },
+    nozzle: { type: 'conv', ar: 1.0, throat: 100, half: 10, chev: 0, chevDepth: 10 },
+    rig: { blade: { linked: true, speed: 100, flow: 100 }, comb: { linked: true, p3: null, t3: null, far: null } }
+  };
+  const L = {};
+  const SL = window.ShapeLab = {
+    state: { design, result: null, resultLive: null, pinned: null,
+      ui: { workbench: 'blade', part: 'fan', span: 'mid', pose: 'wheel', overlay: 'flow', field: 'temperature', selectedBlock: null, mode: 'explore', mission: null, level: 1, detent: 'peek', layout: 'dock', theme: 'dark', reducedMotion: false }, caps: {} },
+    on(n, f) { (L[n] = L[n] || []).push(f); }, off(n, f) { L[n] = (L[n] || []).filter(g => g !== f); },
+    emit(n, p) { if (/debug=1/.test(location.search)) console.log('[event]', n, p); (L[n] || []).slice().forEach(f => { try { f(p); } catch (e) { console.error(e); } }); },
+    set(path, value, opts) { opts = opts || {}; const ks = path.split('.'); let o = SL.state.design; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]] = o[ks[i]] || {}; o[ks[ks.length - 1]] = value; SL.emit('design-change', { paths: [path], source: opts.source || 'control', transient: !!opts.transient }); },
+    apply(patch, opts) { const paths = []; const walk = (o, t, pre) => { for (const k in o) { if (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k])) { t[k] = t[k] || {}; walk(o[k], t[k], pre + k + '.'); } else { t[k] = o[k]; paths.push(pre + k); } } }; walk(patch, SL.state.design, ''); SL.emit('design-change', { paths, source: (opts && opts.source) || 'preset', transient: false }); },
+    ROWS
+  };
+  SL.on('handle-drag', e => SL.set(e.path, e.value, { source: 'handle', transient: e.phase !== 'end' }));
+  SL.on('design-change', () => { const prev = SL.state.result; const r = window.devEvaluate(SL.state.design); SL.state.result = r; SL.emit('result', { result: r, prev, transient: false, scope: 'all' }); });
+})();
+</script>
+<script>
+/* ---------------- dev adapter: the real physics.js mapped to the DESIGN §11.3 result shape (test tool only) ---------------- */
+window.devEvaluate = function (d) {
+  const P = window.ShapeLabPhysics; const R = { ok: true, fail: null, parts: {}, engine: null, warnings: [], ms: 0 };
+  if (!P) return R;
+  const t0 = performance.now();
+  const ROWS = window.ShapeLab.ROWS;
+  const atm = P.atmosphere(d.cond.alt || 0, 0);
+  /* blades */
+  ['fan', 'comp', 'turb'].forEach(part => {
+    try {
+      const row = d.rows[part], def = ROWS[part], sp = (d.rig.blade.speed || 100) / 100, fl = (d.rig.blade.flow || 100) / 100;
+      let b;
+      if (part === 'turb') {
+        b = P.bladeRow({ kind: 'turbine', rpm: 10500 * sp, loading: 1.5 * row.camber / 88, bladeCount: row.count, hubR: 0.45 * row.hubTip, tipR: 0.45 });
+        const map = s => ({ at: s === b.hub ? 'hub' : s === b.mid ? 'mid' : 'tip', r: s.r, U: s.U, cx: s.Cx, w1: s.W2, beta1: s.beta2, c2: s.C2, alpha2: s.alpha2, w2: s.W3, beta2: s.beta3, incidence: (row.stagger - def.stagger) * -0.4, df: 0.4, mrel: s.Mrel, psi: s.psi, phi: s.phi, reaction: s.reaction });
+        R.parts.turb = { pr: 1 / b.stage.PR, eta: b.stage.eta, stallMargin: null, stalled: false, mrelTip: b.tip.Mrel, shockLoss: 0, work: b.stage.dh, stress: b.stage.stress.sigma, stressAllow: b.stage.stress.allow, span: [b.hub, b.mid, b.tip].map(map) };
+      } else {
+        const kind = part === 'fan' ? 'fan' : 'compressor';
+        const tipR = part === 'fan' ? 1.41 : 0.38;
+        b = P.bladeRow({ kind, rpm: (part === 'fan' ? 2800 : 10500) * sp * row.tipSpeed / def.tipSpeed, massFlow: part === 'fan' ? 1060 * fl : null, flowCoefficient: part === 'comp' ? 0.6 * fl : null,
+          staggerDelta: row.stagger - def.stagger, camberDelta: row.camber - def.camber, twistFactor: row.twist / def.twist, bladeCount: row.count, thicknessRatio: row.tc / 100, sweepDeg: Math.max(0, row.sweep), hubR: row.hubTip * tipR, tipR, tipClearance: row.clearance / 100 * tipR * (1 - row.hubTip) });
+        const st = b.stage, sec = b.sections;
+        const span = sec.map((s, i) => ({ at: ['hub', 'mid', 'tip'][i], r: s.r, U: s.U, cx: s.Cx, w1: s.W1, beta1: s.beta1, c2: s.C2, alpha2: s.alpha2, w2: s.W2, beta2: s.beta2, incidence: s.incidence, incState: s.incidence > 6 ? 'stalled' : s.incidence > 3 ? 'steep' : 'good', df: s.DF, mrel: s.Mrel, psi: s.psi, phi: s.phi, reaction: s.reaction, deHaller: s.deHaller }));
+        const df = Math.max(...sec.map(s => s.DF)), inc = Math.max(...sec.map(s => s.incidence));
+        const sev = Math.max(Math.min(1, Math.max(0, (df - 0.45) / 0.2)), Math.min(1, Math.max(0, (inc - 2) / 6)));
+        R.parts[part] = { pr: st.PR, eta: st.eta, stallMargin: st.stallMargin, stalled: !!b.flags.stall, mrelTip: st.MrelTip, shockLoss: 1 - (b.tip.loss.shockPtRatio || 1), sepStart: 1 - 0.85 * sev, work: st.dh, stress: st.stress.sigma, stressAllow: st.stress.allow, flow: fl, span };
+      }
+    } catch (e) { console.warn('blade eval', part, e); }
+  });
+  /* nozzle */
+  try {
+    const n = d.nozzle, cd = /cd|con/i.test(n.type);
+    const npr = (1.6 + 2.6 * d.cond.throttle) * Math.pow(1 + 0.2 * d.cond.M * d.cond.M, 3.5);
+    const r = P.nozzle({ type: cd ? 'cd' : 'convergent', AeAt: cd ? n.ar : 1, throatArea: 0.25 * n.throat / 100, divergentHalfAngleDeg: n.half, chevrons: { count: n.chev, penetrationDeg: n.chevDepth * 0.8 }, Tt: 900 }, npr, { p: atm.P, T: atm.T });
+    const Lg = r.geometry.length || 1, dist = r.distribution || [];
+    const sc = r.shockCells || {}, De = 2 * (r.geometry.exitRadius || 0.3);
+    const strength = Math.abs((r.pe_pa || 1) - 1);
+    const showCells = r.Me > 1.0 && sc.visible !== false && (r.regime === 'underexpanded' || r.regime === 'overexpanded');
+    R.parts.nozzle = { choked: r.regime !== 'unchoked', me: r.Me, cfg: r.Cfg, pe_pa: r.pe_pa, regime: r.regime, npr, shockX: r.shock ? (r.shock.areaRatio ? null : null) : null, shockAR: r.shock ? r.shock.areaRatio : null, vj: r.Ve,
+      diamonds: { count: showCells ? Math.max(2, Math.min(8, Math.round(3 + 5 * Math.min(1, strength)))) : 0, spacing: sc.spacing ? sc.spacing / De : 1.2, strength },
+      profile: dist.map(p => ({ x: p.x / Lg, A: p.A_At, M: p.M, p: p.p_pa, T: p.T_Tt * 900 - 273 })) };
+    if (r.shock && r.shock.areaRatio) { const ar = r.shock.areaRatio; let xs = 1; for (const p of dist) if (p.x > 0 && p.A_At >= ar && p.M > 0.99) { xs = p.x / Lg; break; } R.parts.nozzle.shockX = xs; }
+  } catch (e) { console.warn('nozzle eval', e); }
+  /* inlet */
+  try {
+    const i = d.inlet, k = /two/.test(i.type) ? 2 : /ramp|one/.test(i.type) ? 1 : 0, M = d.cond.M;
+    const r = P.inlet({ type: k ? 'ramp' : 'pitot', ramps: k === 2 ? [i.ramp1, i.ramp2] : [i.ramp1], contractionRatio: Math.max(1.05, 100 / i.throat * 0.95) }, { alt: d.cond.alt, M });
+    const dem = i.demand / 100;
+    let mode = M < 1 ? 'none' : dem < 0.96 ? 'spill' : dem > 1.04 ? 'swallowed' : 'throat';
+    const angles = (r.shocks || []).filter(s => s.kind === 'oblique').map(s => s.beta);
+    const prof = []; const Mth = M < 1 ? 0.6 : 0.85;
+    for (let j = 0; j <= 40; j++) { const x = j / 40; let m; if (M < 1) m = x < 0.25 ? M + (Mth - M) * x / 0.25 : Mth - (Mth - 0.5) * (x - 0.25) / 0.75; else { const ms = r.MafterShocks || 1.2; m = x < 0.15 ? M - (M - ms) * x / 0.15 : x < 0.3 ? ms - (ms - 0.85) * (x - 0.15) / 0.15 : 0.85 - 0.35 * (x - 0.3) / 0.7; } const T = (288 * (1 + 0.2 * M * M)) / (1 + 0.2 * m * m) - 273 + (atm.T - 288); prof.push({ x, A: 1, M: m, p: 1, pt: 1, T }); }
+    R.parts.inlet = { recovery: r.recovery, mfr: Math.min(1, r.massFlowRatio * Math.min(1, dem)), shock: { mode, x: mode === 'spill' ? -0.12 : mode === 'swallowed' ? 0.35 : mode === 'throat' ? 0.16 : null, angles }, spillDrag: 0, unstarted: false, buzz: false, profile: prof };
+  } catch (e) { console.warn('inlet eval', e); }
+  /* combustor */
+  try {
+    const c = d.comb, concept = /rich|rql/i.test(c.strategy) ? 'rql' : /lean/i.test(c.strategy) ? 'lean-premix' : 'conventional';
+    const r = P.combustor({ type: /can-?ann/.test(c.layout) ? 'can-annular' : /can/.test(c.layout) ? 'can' : 'annular', concept, linerLD: c.length, linerDpP: c.dp / 100, T3: 820, P3: 3.0e6, T4: d.arch.t4 + 273.15, phiPZ: concept === 'rql' ? 1.8 : concept === 'lean-premix' ? 0.6 : 0.9 * 30 / Math.max(10, c.primaryAir) });
+    const T4 = r.T4 - 273.15, Tp = (r.Tprimary || 2300) - 273.15;
+    R.parts.comb = { eta: r.etaB, pf: r.patternFactor, nox: r.EINOx, blowoutMargin: r.lboMargin, blownOut: r.lboMargin < 0, linerT: r.linerWallT, tRes: r.residenceTime,
+      zones: [{ id: 'primary', phi: r.phiPZ, T: Tp, share: c.primaryAir / 100 }, { id: concept === 'rql' ? 'quench' : 'secondary', phi: 0.6, T: (Tp + T4) / 2 + 100, share: 0.25 }, { id: 'dilution', phi: 0.35, T: T4 + 60, share: 1 - c.primaryAir / 100 - 0.25 }, { id: 'exit', phi: r.phiOverall, T: T4, share: 0 }] };
+  } catch (e) { console.warn('comb eval', e); }
+  /* engine (0-D cycle) */
+  try {
+    const a = d.arch, base = P.preset(a.geared ? 'geared-airliner' : a.bpr < 1 ? 'low-bypass-fighter' : 'high-bypass-airliner');
+    base.bypassRatio = a.bpr; base.T4 = a.t4 + 273.15; base.spools = a.spools; base.gearedFan = !!a.geared; base.gearRatio = a.gearRatio; base.mixedExhaust = a.exhaust === 'mixed';
+    const e = P.engine(base, { alt: d.cond.alt, M: d.cond.M, dT: 0 });
+    const X = { '0': 0, '2': .06, '13': .2, '21': .22, '24': .3, '25': .34, '3': .5, '4': .56, '41': .6, '44': .68, '45': .72, '5': .86, '8': .96 };
+    const st = e.stations ? Object.keys(e.stations).filter(k => X[k] != null).map(k => ({ id: k, x: X[k], T: e.stations[k].T - 273.15, P: e.stations[k].P, W: e.stations[k].W })) : [];
+    R.engine = { thrust: e.thrust_N / 1000, tsfc: e.TSFC_gPerkNs, t4: (e.T4 || 0) - 273.15, egt: (e.EGT || 0) - 273.15, opr: e.OPR, bpr: e.BPR, stations: st.sort((p, q) => p.x - q.x) };
+    if (!e.feasible) { R.ok = false; R.fail = { id: 'engine', text: e.why || 'no steady answer', part: 'engine' }; }
+    R.engine.nozzles = e.nozzles;
+  } catch (e) { console.warn('engine eval', e); }
+  R.ms = performance.now() - t0;
+  return R;
+};
+</script>
+<script defer src="sl-scene.js"></script>
+</head>
+<body>
+<div id="sl-stage"><canvas id="sl-canvas" role="img" aria-label="Shape Lab"></canvas></div>
+<div id="mock-dock" hidden></div><div id="mock-sheet" hidden></div>
+<div id="safe"></div><div id="anchor"></div>
+<div id="dev">
+  <div id="tabs"></div>
+  <div id="parts"></div>
+  <div id="poses"></div>
+  <div id="sliders"></div>
+  <div id="info" style="color:#f4f1eab8"></div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const SL = window.ShapeLab, q = new URLSearchParams(location.search), st = SL.state;
+  if (q.get('ui') === '0') document.body.classList.add('noui');
+  if (q.get('debug') === '1') document.body.classList.add('debug');
+  /* design overrides from the URL: any key with a dot is a design path */
+  const num = v => (v !== '' && !isNaN(+v)) ? +v : v === 'true' ? true : v === 'false' ? false : v;
+  for (const [k, v] of q.entries()) if (k.includes('.')) { const ks = k.split('.'); let o = st.design; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]] = o[ks[i]] || {}; o[ks[ks.length - 1]] = num(v); }
+  if (q.get('w')) st.ui.workbench = q.get('w');
+  if (q.get('part')) st.ui.part = q.get('part'); else st.ui.part = { blade: 'fan', duct: 'inlet', comb: 'comb', engine: 'engine' }[st.ui.workbench];
+  ['pose', 'overlay', 'field', 'span', 'mode'].forEach(k => { if (q.get(k)) st.ui[k] = q.get(k); });
+  /* emulate B's layout and safe rectangle (DESIGN §3.1, §3.2) */
+  const stage = document.getElementById('sl-stage'), dock = document.getElementById('mock-dock'), sheet = document.getElementById('mock-sheet');
+  function layout() {
+    const W = innerWidth, H = innerHeight, isDock = W >= 900;
+    st.ui.layout = isDock ? 'dock' : 'sheet';
+    dock.hidden = !isDock; sheet.hidden = isDock;
+    const dockW = Math.min(360, Math.max(320, W * .28));
+    stage.style.right = isDock ? dockW + 'px' : '0'; dock.style.width = dockW + 'px';
+    const cw = isDock ? W - dockW : W;
+    const safe = isDock ? { x: 24, y: 72 + 64 + 16, w: cw - 24 - 84, h: H - 16 - 128 - 16 - (72 + 64 + 16) } : { x: 12, y: 164, w: W - 24, h: 440 };
+    safe.layout = st.ui.layout;
+    const s = document.getElementById('safe'); const r0 = stage.getBoundingClientRect();
+    Object.assign(s.style, { left: r0.left + safe.x + 'px', top: r0.top + safe.y + 'px', width: safe.w + 'px', height: safe.h + 'px' });
+    window.__safe = safe;
+    SL.emit('safe-rect', safe);
+  }
+  layout(); addEventListener('resize', layout);
+  st.result = window.devEvaluate(st.design);
+  const res = await SL.scene.init(document.getElementById('sl-canvas'), { reducedMotion: q.get('rm') === '1' ? true : undefined });
+  layout();
+  /* dev UI */
+  const el = (t, a, p) => { const e = document.createElement(t); Object.assign(e, a); p && p.appendChild(e); return e; };
+  const tabs = document.getElementById('tabs');
+  ['blade', 'duct', 'comb', 'engine'].forEach(w => el('button', { textContent: w, onclick: () => { const part = w === 'blade' ? 'fan' : w === 'duct' ? 'inlet' : w; const from = st.ui.workbench; st.ui.workbench = w; st.ui.part = part; st.ui.pose = null; SL.emit('workbench-change', { workbench: w, part, from }); draw(); } }, tabs));
+  function draw() {
+    const P = document.getElementById('parts'); P.innerHTML = '';
+    const parts = { blade: ['fan', 'comp', 'turb'], duct: ['inlet', 'nozzle'] }[st.ui.workbench] || [];
+    parts.forEach(p => el('button', { textContent: p, className: st.ui.part === p ? 'on' : '', onclick: () => { st.ui.part = p; SL.emit('workbench-change', { workbench: st.ui.workbench, part: p }); draw(); } }, P));
+    const PO = document.getElementById('poses'); PO.innerHTML = '';
+    SL.scene.poses().forEach(p => el('button', { textContent: p, onclick: () => { st.ui.pose = p; SL.emit('view-change', { pose: p }); } }, PO));
+    ['flow', 'stress'].forEach(o => st.ui.workbench === 'blade' && el('button', { textContent: o, onclick: () => { st.ui.overlay = o; SL.emit('view-change', { overlay: o }); } }, PO));
+    ['temperature', 'mach', 'pressure'].forEach(o => st.ui.workbench === 'duct' && el('button', { textContent: o, onclick: () => { st.ui.field = o; SL.emit('view-change', { field: o }); } }, PO));
+    ['hub', 'mid', 'tip'].forEach(o => st.ui.workbench === 'blade' && el('button', { textContent: o, onclick: () => { st.ui.span = o; SL.emit('select', { span: o }); } }, PO));
+    const S = document.getElementById('sliders'); S.innerHTML = '';
+    const sl = (path, min, max, step) => { const ks = path.split('.'); let v = st.design; ks.forEach(k => v = v && v[k]); const lab = el('label', { textContent: path.split('.').pop() + ' ' }, S); const out = el('span', { textContent: v }); const i = el('input', { type: 'range', min, max, step, value: v }, lab); lab.appendChild(out); i.oninput = () => { out.textContent = i.value; SL.set(path, +i.value, { transient: true }); }; i.onchange = () => SL.set(path, +i.value, { transient: false }); };
+    const p = st.ui.part;
+    if (st.ui.workbench === 'blade') { sl(`rows.${p}.stagger`, 10, 70, 1); sl(`rows.${p}.camber`, 0, 120, 1); sl(`rows.${p}.twist`, 0, 55, 1); sl(`rows.${p}.count`, 12, 110, 1); sl(`rows.${p}.chord`, 20, 80, 1); sl(`rows.${p}.sweep`, -20, 35, 1); sl(`rows.${p}.hubTip`, .25, .85, .01); sl('rig.blade.flow', 60, 110, 1); }
+    if (st.ui.workbench === 'duct' && p === 'nozzle') { sl('nozzle.ar', 1, 6, .02); sl('nozzle.throat', 70, 130, 1); sl('nozzle.half', 2, 25, 1); sl('nozzle.chev', 0, 24, 2); sl('cond.M', 0, 3, .05); sl('cond.alt', 0, 20000, 500); sl('cond.throttle', .2, 1, .01); }
+    if (st.ui.workbench === 'duct' && p === 'inlet') { sl('cond.M', 0, 3, .05); sl('inlet.ramp1', 0, 25, .5); sl('inlet.ramp2', 0, 20, .5); sl('inlet.throat', 60, 100, 1); sl('inlet.demand', 60, 110, 1); sl('inlet.lip', 1, 8, .5); sl('inlet.ld', .5, 4, .1); }
+    if (st.ui.workbench === 'comb') { sl('comb.primaryAir', 15, 60, 1); sl('comb.length', 1.5, 5, .1); sl('comb.nozzles', 8, 30, 1); sl('comb.dp', 2, 8, .1); }
+    if (st.ui.workbench === 'engine') { sl('arch.bpr', 0, 15, .1); sl('arch.opr', 5, 60, .5); sl('arch.t4', 900, 1750, 10); sl('arch.spools', 1, 3, 1); sl('arch.stages.hpc', 3, 14, 1); sl('arch.stages.lpt', 1, 7, 1); }
+    document.getElementById('info').textContent = JSON.stringify(SL.scene.stats());
+  }
+  SL.on('result', () => { const i = document.getElementById('info'); if (i) i.textContent = JSON.stringify(SL.scene.stats()); });
+  draw();
+  window.__ready = res;
+  /* debug: show an anchor */
+  const an = document.getElementById('anchor');
+  (function tick() { const a = q.get('anchor'); if (a) { const p = SL.scene.project(a), r0 = stage.getBoundingClientRect(); an.style.left = r0.left + p.x + 'px'; an.style.top = r0.top + p.y + 'px'; an.style.opacity = p.visible ? 1 : .3; } requestAnimationFrame(tick); })();
+});
+</script>
+</body>
+</html>
