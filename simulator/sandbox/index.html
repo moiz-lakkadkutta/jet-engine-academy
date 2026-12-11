@@ -400,10 +400,13 @@ details.deeper p{font-size:13px;color:var(--ink-2)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="sandbox-physics.js"></script>
 <!-- exotic parts from the experimental-engines lab register through this hook (optional file) -->
-<script>window.SandboxComponents = { register: function (d) { return SandboxPhysics.register(d); }, physics: SandboxPhysics };</script>
-<script src="../experimental/components.js" onerror="void 0"></script>
+<script>window.SandboxComponents = { register: function (d) { var r = SandboxPhysics.register(d); clearTimeout(window.__partsT); window.__partsT = setTimeout(function () { window.dispatchEvent(new Event("sandbox-parts")); }, 30); return r; }, physics: SandboxPhysics };</script>
+<script>function __opt(a, b) { var s = document.createElement("script"); s.src = a; s.async = false; if (b) s.onerror = function () { __opt(b); }; document.head.appendChild(s); }</script>
+<script src="../experimental/src/xthermo.js" onerror="__opt('experimental/src/xthermo.js')"></script>
+<script src="../experimental/src/models.js" onerror="__opt('experimental/src/models.js')"></script>
+<script src="../experimental/components.js" onerror="__opt('experimental/components.js')"></script>
 <!-- the course's map-based simulator core, used for the cross-check when present (optional file) -->
-<script src="../core/engine-sim.js" onerror="void 0"></script>
+<script src="../core/engine-sim.js" onerror="__opt('core/engine-sim.js')"></script>
 <script src="sandbox-scene.js"></script>
 <script src="sandbox-app.js"></script>
 </body>

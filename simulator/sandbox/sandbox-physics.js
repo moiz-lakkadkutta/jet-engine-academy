@@ -216,8 +216,52 @@
     { id: 'power', name: 'Power', hint: 'Gearboxes, motors, batteries, shafts out' },
     { id: 'thermal', name: 'Thermal', hint: 'Heat exchangers and coolers' }
   ];
+  // Parts written to the experimental lab's interface ({ ports: { gasIn, gasOut, shaft, elec }, solve(io, p, ctx) -> { out, shaftPower_W, elecPower_W } })
+  // are wrapped here so they plug into this solver unchanged. Lab parts that duplicate a built-in part are skipped.
+  const XLAB_SKIP = { 'xlab.gearbox': 1, 'xlab.motor': 1, 'xlab.generator': 1, 'xlab.battery': 1, 'xlab.recuperator': 1, 'xlab.powerElectronics': 1, 'xlab.precooler': 1, 'xlab.pressureGainCombustor': 1 };
+  const XLAB_CAT = { Propulsors: 'exhaust', Shafts: 'power', Ducts: 'route', Electric: 'power', Combustion: 'heat', 'Heat exchangers': 'thermal', 'High speed': 'heat', Intakes: 'intake' };
+  const XLAB_ICON = { exhaust: 'prop', power: 'motor', route: 'duct', heat: 'combustor', thermal: 'hx', intake: 'inlet' };
+  const XLAB_MESH = { 'xlab.propfan': ['prop', { blades: 12 }], 'xlab.h2burner': ['combustor'], 'xlab.ramBurner': ['combustor'], 'xlab.thirdStream': ['duct'], 'xlab.bliIntake': ['inlet'], 'xlab.ductedFanArray': ['motor'] };
+  const XLAB_LEVEL = { flying: 3, flown: 4, ground: 4, concept: 5 };
+  function adaptLabPart(d) {
+    const pt = d.ports || {}, nIn = pt.gasIn || 0, nOut = pt.gasOut || 0, pid = (base, i) => (i ? base + (i + 1) : base);
+    const ports = [];
+    for (let i = 0; i < nIn; i++) ports.push({ id: pid('in', i), type: 'gas', dir: 'in', label: nIn > 1 ? 'Gas in ' + (i + 1) : 'Gas in' });
+    for (let i = 0; i < nOut; i++) ports.push({ id: pid('out', i), type: 'gas', dir: 'out', label: nOut > 1 ? 'Gas out ' + (i + 1) : 'Gas out' });
+    if (pt.elec) ports.push({ id: 'elec', type: 'elec', dir: pt.elec, label: 'Electric' });
+    const params = (d.params || []).map((q) => Object.assign({ level: 2 }, q));
+    const shaftIn = pt.shaft === 'in', shaftOut = pt.shaft === 'out' || pt.shaftOut === 'out';
+    if (pt.shaft) params.unshift(SHAFT_PARAM(shaftIn && !nIn ? 'PROP' : 'LP'));
+    if (pt.elec === 'in') params.push(P('elecDraw', 'Electric power drawn', 'MW', 0, 30, 0.05, 2, 'How much the electric bus feeds this part. The battery or generators on the bus must supply it.'));
+    const cat = XLAB_CAT[d.category] || 'route', absorber = shaftIn && !nIn && !nOut;
+    const toGas = (g, ref) => { if (!g) return undefined; const fk = g.fuel && FUELS[g.fuel] ? g.fuel : null, F = fk ? FUELS[fk] : null; return gas({ W: g.W, Tt: g.Tt, Pt: g.Pt, FAR: g.FAR || 0, cpm: F ? F.cpm : (ref ? ref.cpm : 1), kR: F ? F.kR : (ref ? ref.kR : 0), Vdef: g.Vdef }); };
+    return {
+      id: d.id, name: d.name, category: cat, icon: XLAB_ICON[cat], level: XLAB_LEVEL[d.status] || 4, experimental: true, lab: true, absorber, mesh: (XLAB_MESH[d.id] || [])[0], meshParams: (XLAB_MESH[d.id] || [])[1],
+      desc: (d.desc || d.name + '. From the Experimental engines lab.') + (d.status ? ' Readiness: ' + d.status + '.' : ''),
+      ports, params,
+      solve(ins, p, ctx, node) {
+        const gasIn = []; for (let i = 0; i < nIn; i++) gasIn.push(ins[pid('in', i)]);
+        if (nIn && gasIn.some((g) => !g)) return { notes: ['Connect every gas input to run this part.'] };
+        const io = { gas: gasIn.map((g) => ({ W: g.W, Tt: g.Tt, Pt: g.Pt, FAR: g.FAR || 0, fuel: g.kR > 3 ? 'H2' : undefined, Vdef: g.Vdef })) };
+        if (absorber) io.shaft_W = Math.max(0, ctx.shaftSurplus(node));
+        if (pt.elec === 'in') io.elec_W = (p.elecDraw || 0) * 1e6;
+        const r = d.solve(io, p, ctx) || {};
+        const outArr = Array.isArray(r.out) ? r.out : r.out ? [r.out] : [];
+        const outs = {}; outArr.forEach((g, i) => { if (i < nOut) outs[pid('out', i)] = toGas(g, gasIn[0]); });
+        const res = { outs, thrust_N: r.thrust_N || 0, notes: r.notes || [], heat_W: r.heat_W, mass_kg: r.mass_kg };
+        if (r.fuel_kgps) { res.fuel_kgps = r.fuel_kgps; res.fuelKey = /h2|hydrogen/i.test(d.id + d.name) || p.fuelIsH2 ? 'H2' : 'jetA'; }
+        const sp = r.shaftPower_W || 0;
+        if (absorber) res.shaft = { consume_W: sp, absorb: true };
+        else if (sp > 0) res.shaft = { consume_W: sp }; else if (sp < 0 || shaftOut) res.shaft = { produce_W: -sp };
+        const ep = r.elecPower_W || 0; if (ep > 0) res.elec = { demand_W: ep }; else if (ep < 0) res.elec = { supply_W: -ep };
+        if (sp) res.power_W = Math.abs(sp);
+        return res;
+      }
+    };
+  }
   function register(def) {
     if (!def || !def.id) throw new Error('component needs an id');
+    if (def.ports && !Array.isArray(def.ports)) { if (XLAB_SKIP[def.id]) return null; def = adaptLabPart(def); }
     def.params = def.params || [];
     def.ports = def.ports || [];
     def.category = def.category || 'route';
@@ -766,7 +810,7 @@
       const groupLoad = {}, groupProd = {}, groupAbsorbers = {}, groupBalancers = {};
       // pre-compute loads from the previous sweep (for parts downstream of their turbine)
       const prevLoad = prev ? prev.groupLoad : {}, prevProd = prev ? prev.groupProd : {}, prevAbs = prev ? prev.groupAbsorbers : {};
-      graph.nodes.forEach((n) => { const s = P[n.id].shaft; if (!s) return; const g = shaftGroupOf[s]; const def = LIB[n.type]; if (n.type === 'turbine' && P[n.id].role === 'drive') (groupBalancers[g] = groupBalancers[g] || []).push(n.id); if (n.type === 'motor' && P[n.id].mode === 'motorDrive') (groupBalancers[g] = groupBalancers[g] || []).push(n.id); if (def.id === 'prop' || def.id === 'output' || (n.type === 'motor' && P[n.id].mode === 'genAbsorb')) (groupAbsorbers[g] = groupAbsorbers[g] || []).push(n.id); });
+      graph.nodes.forEach((n) => { const s = P[n.id].shaft; if (!s) return; const g = shaftGroupOf[s]; const def = LIB[n.type]; if (n.type === 'turbine' && P[n.id].role === 'drive') (groupBalancers[g] = groupBalancers[g] || []).push(n.id); if (n.type === 'motor' && P[n.id].mode === 'motorDrive') (groupBalancers[g] = groupBalancers[g] || []).push(n.id); if (def.id === 'prop' || def.id === 'output' || def.absorber || (n.type === 'motor' && P[n.id].mode === 'genAbsorb')) (groupAbsorbers[g] = groupAbsorbers[g] || []).push(n.id); });
       const ctxBase = {
         alt_m: op.alt_m, mach: op.mach, dT_K: op.dT_K, V0, ambient: am, throttle: op.throttle, ab: op.ab,
         elecThrottle: off ? off.elec : 1, lowPower: !!(off && op.throttle < 0.5),
@@ -898,7 +942,7 @@
       const members = Object.keys(shaftGroupOf).filter((x) => shaftGroupOf[x] === g);
       const parts = graph.nodes.filter((n) => members.indexOf(P[n.id].shaft) >= 0 || (n.type === 'gearbox' && (members.indexOf(P[n.id].from) >= 0)));
       const hasBal = parts.some((n) => (n.type === 'turbine' && P[n.id].role === 'drive') || (n.type === 'motor' && P[n.id].mode === 'motorDrive'));
-      const hasAbs = parts.some((n) => n.type === 'prop' || n.type === 'output' || (n.type === 'motor' && P[n.id].mode === 'genAbsorb'));
+      const hasAbs = parts.some((n) => n.type === 'prop' || n.type === 'output' || (LIB[n.type] && LIB[n.type].absorber) || (n.type === 'motor' && P[n.id].mode === 'genAbsorb'));
       const load = sp.groupLoadNoAbs[g] || 0, prod = sp.groupProd[g] || 0;
       groups[g] = { shafts: members, load_W: load, produce_W: prod, parts: parts.map((n) => n.id), rpm: rpmOf(members[0]) };
       if (!hasBal && load > prod * 1.01 + 1) result.limits.push({ id: 'shaftStall', label: 'Shaft ' + members.join('+') + ' has no driver', value: load / 1e6, max: prod / 1e6, violated: true, why: 'Something on this shaft needs power, but no turbine or motor is set to drive it. Put a turbine on the same shaft.' });

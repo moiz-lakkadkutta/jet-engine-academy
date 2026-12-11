@@ -513,6 +513,8 @@
   /* ---------- build / update ---------- */
   API.build = function (graph, res, o) {
     if (!API.available) return;
+    // parts from other labs can borrow a built-in look (def.mesh), e.g. a propfan drawn as a propeller
+    if (graph.nodes.some((n) => S.LIB[n.type] && S.LIB[n.type].mesh)) graph = Object.assign({}, graph, { nodes: graph.nodes.map((n) => { const m = S.LIB[n.type] && S.LIB[n.type].mesh; return m && S.LIB[m] ? Object.assign({}, n, { type: m, params: Object.assign({}, n.params, S.LIB[n.type].meshParams || {}) }) : n; }) });
     lastGraph = graph; lastRes = res;
     // dispose
     root.traverse((c) => { if (c.geometry) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach((m) => m.dispose()); });

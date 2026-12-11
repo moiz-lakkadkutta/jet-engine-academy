@@ -273,8 +273,8 @@
   }
   function addFree(type) {
     const g = st.graph, sel = st.sel && nodeById(st.sel);
-    if (/inlet/.test(type)) {
-      const ex = g.nodes.find((n) => /inlet/.test(n.type));
+    if (/inlet/.test(type) || S.LIB[type].category === 'intake') {
+      const ex = g.nodes.find((n) => /inlet/.test(n.type) || S.LIB[n.type].category === 'intake');
       if (ex) { ex.type = type; toast('Swapped the intake for a ' + S.LIB[type].name.toLowerCase() + '.'); select(ex.id); return; }
       const open = g.nodes.find((n) => gasPorts(n.type, 'in').some((p) => !g.links.some((l) => l.to[0] === n.id && l.to[1] === p.id)));
       const n = addNode(type, { W: 50 }); if (open) link(n.id, 'out', open.id, mainIn(open.type)); else { const z = addNode('nozzle', {}); link(n.id, 'out', z.id, 'in'); }
@@ -292,7 +292,12 @@
       if (!b) { b = addNode('battery', { kWh: 300 }); toast('Added a battery to power the motor. It boosts shaft ' + rot + '.'); } else toast('Electric machine on shaft ' + rot + ', wired to the battery.');
       link(b.id, 'elec', n.id, 'elec'); select(n.id); return;
     }
-    if (type === 'prop' || type === 'output') {
+    if (S.LIB[type].lab && !gasPorts(type, 'in').length && !gasPorts(type, 'out').length && S.LIB[type].ports.some((q) => q.type === 'elec' && q.dir === 'in')) {
+      const n = addNode(type); let b = g.nodes.find((q) => q.type === 'battery');
+      if (!b) { b = addNode('battery', { kWh: 300 }); toast('Added a battery to feed it. Set its electric power in the inspector.'); } else toast('Wired to the battery. Set its electric power in the inspector.');
+      link(b.id, 'elec', n.id, 'elec'); select(n.id); return;
+    }
+    if (type === 'prop' || type === 'output' || S.LIB[type].absorber) {
       let pt = g.nodes.find((q) => q.type === 'turbine' && (q.params.role || 'drive') !== 'drive');
       if (!pt) {
         const lastT = g.nodes.filter((q) => q.type === 'turbine').pop();
@@ -650,8 +655,14 @@
     if (hpt) spec.hpt = { eff: P(hpt).eta, effType: 'poly' }; if (lpt) spec.lpt = { eff: P(lpt).eta, effType: 'poly' };
     if (fans[0]) spec.fan = { PR: P(fans[0]).PR, eff: P(fans[0]).eta, effType: 'poly' };
     if (split) spec.BPR = P(split).BPR;
-    if (props.length || outs.length) { spec.arch = props.length ? 'turboprop' : 'turboshaft'; if (free[0]) spec.pt = { eff: P(free[0]).eta }; }
-    else if (!comps.length && !fans.length) spec.arch = 'ramjet';
+    spec.cooling = { mode: 'fixed', ngv: 0, rotor: 0, lpt: 0 }; spec.bleed = { customer: 0, handling: 0, bypass: 0 };
+    if (props.length || outs.length) {
+      spec.arch = props.length ? 'turboprop' : 'turboshaft'; if (free[0]) spec.pt = { eff: P(free[0]).eta, effType: 'poly' };
+      // the core's shaft engines have one gas-generator compressor: fold every compressor into it
+      if (comps.length > 1) { spec.hpc.PR = comps.reduce((a, c) => a * P(c).PR, 1); spec.hpc.eff = comps.reduce((a, c) => a + P(c).eta, 0) / comps.length; delete spec.lpc; spec.note = 'folded'; }
+      if (props[0]) { const pp = P(props[0]); spec.prop = { diameter_m: pp.D }; }
+    }
+    else if (!comps.length && !fans.length) { spec.arch = 'ramjet'; const at = S.atmosphere(spec.design.alt_m, spec.design.dT_K); spec.ramjet = { captureArea_m2: P(inl).W / (at.rho * Math.max(0.3, spec.design.mach) * at.a) }; }
     else if (fans.length && split && mix) { spec.arch = 'mixedTurbofan'; }
     else if (fans.length && split) spec.arch = 'turbofan';
     else if (!fans.length && comps.length === 1 && drive.length === 1) spec.arch = 'turbojet';
@@ -672,11 +683,15 @@
     const out = $('#coreOut'); const spec = coreSpec(); if (!spec) return;
     try {
       const Sim = window.EngineSim;
-      const eng = Sim.design(spec);
-      const r = eng.run({ alt_m: st.op.alt_m, mach: st.op.mach, dT_K: st.op.dT_K, control: { mode: 'PLA', value: st.op.throttle }, afterburner: { on: !!(st.op.ab && spec.afterburner) } });
+      const eng = Sim.design(spec); const d = st.graph.design || {};
+      const atDesign = Math.abs(st.op.alt_m - (d.alt_m || 0)) < 1 && Math.abs(st.op.mach - (d.mach || 0)) < 0.005 && Math.abs((st.op.dT_K || 0) - (d.dT_K || 0)) < 0.5 && st.op.throttle >= 0.999;
+      const bn = st.graph.nodes.find((n) => n.type === 'combustor'), bo = bn && st.cur.nodes[bn.id] && st.cur.nodes[bn.id].outs, T4 = bo && (bo.out || Object.values(bo)[0]) ? (bo.out || Object.values(bo)[0]).Tt : null;
+      const abN = st.graph.nodes.find((n) => n.type === 'afterburner'), abO = abN && st.cur.nodes[abN.id] && st.cur.nodes[abN.id].outs, wet = !!(st.op.ab && spec.afterburner);
+      const opx = { alt_m: st.op.alt_m, mach: st.op.mach, dT_K: st.op.dT_K, control: T4 ? { mode: 'T4', value: T4 } : { mode: 'PLA', value: st.op.throttle }, afterburner: { on: wet, T7_K: wet && abO && abO.out ? abO.out.Tt : undefined } };
+      const r = atDesign && !wet && eng.designPoint ? eng.designPoint : eng.run(opx);
       const a = st.cur;
       const row = (k, x, y, u, d) => '<span>' + k + '</span><b>' + fx(x, d) + ' / ' + fx(y, d) + ' ' + u + '</b>';
-      out.innerHTML = '<div class="kv" style="margin-top:8px">' + '<span style="color:var(--ink)">Quantity</span><b style="font-family:var(--f-ui)">sandbox / core</b>' + row('Net thrust', a.Fn_N / 1e3, r.Fn_N / 1e3, 'kN', 1) + row('Fuel per thrust', a.TSFC, r.TSFC_mgNs, 'g/kN·s', 2) + (r.shaftPower_W ? row('Shaft power', a.shaftPower_W / 1e6, r.shaftPower_W / 1e6, 'MW', 2) : '') + '</div>' + (r.converged === false ? '<div class="note warn">The core did not converge at this point: ' + esc(r.error || '') + '</div>' : '') + '<p style="font-size:12px;color:var(--ink-3)">The core sizes its own maps and uses its own throttle schedule (PLA), so expect a few percent difference off-design.</p>';
+      out.innerHTML = '<div class="kv" style="margin-top:8px">' + '<span style="color:var(--ink)">Quantity</span><b style="font-family:var(--f-ui)">sandbox / core</b>' + row('Net thrust', a.Fn_N / 1e3, r.Fn_N / 1e3, 'kN', 1) + row('Fuel per thrust', a.TSFC, r.TSFC_mgNs, 'g/kN·s', 2) + (r.shaftPower_W ? row('Shaft power', a.shaftPower_W / 1e6, r.shaftPower_W / 1e6, 'MW', 2) : '') + '</div>' + (r.converged === false ? '<div class="note warn">The core did not converge at this point: ' + esc(r.error || '') + '</div>' : '') + '<p style="font-size:12px;color:var(--ink-3)">' + (atDesign ? 'Both models run at your design point with the same turbine temperature' + (wet ? ' and reheat temperature' : '') + ', so this compares the cycle maths directly.' : 'Both models run at the same turbine temperature, but off the design point the core follows its own component maps, so they can drift apart.') + (spec.note === 'folded' ? ' The core has a single gas-generator compressor, so your compressors were merged into one for this check.' : '') + ' The two models make different small loss assumptions, so a few percent apart is normal. Shaft engines differ more because the propeller and power-turbine models are different.</p>';
     } catch (e) { out.innerHTML = '<div class="note warn">' + esc(e.message || String(e)) + '</div>'; }
   }
 
@@ -1101,6 +1116,7 @@
     if (!ok) { $('#stage').classList.add('nogl'); }
     SC.onFrame = updateLabels;
     renderBin(); bindUI(); bindFlight(); bindWiring();
+    window.addEventListener("sandbox-parts", () => { renderBin(); refresh && refresh(); });
     if (isPhone()) $('#tBin').hidden = false;
     // load: shared link > autosave > airliner
     let g = null, fromLink = false;

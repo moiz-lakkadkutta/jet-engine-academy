@@ -29,3 +29,17 @@ Then they fly missions, map the flight envelope, sweep throttle, speed, altitude
 - Mass is a rough component model calibrated to public dry masses (about ±25%).
 
 Self-test: 93 checks, including every template solving with balanced shafts and conserved mass, and ballparks for real engine classes (airliner SLS and cruise TSFC, fighter dry and reheat thrust, turbojet TSFC, turboshaft power and PSFC, airliner trip fuel), plus physics trends (more bypass lowers cruise TSFC; a recuperator lowers PSFC; ramjets make no static thrust).
+
+## Optional neighbours
+
+The page loads two optional files if they sit next to it in the repo, and falls back to copies served beside
+`index.html` (for the hosted page):
+
+- `../core/engine-sim.js` (or `core/engine-sim.js`): the course simulator core, used by **Results → Cross-check**. The
+  check runs both models at the same turbine temperature (and reheat temperature), so at the design point it
+  compares the cycle maths directly. Jets agree within about 5%.
+- `../experimental/components.js` with `src/xthermo.js` and `src/models.js` (or `experimental/...`): parts from the
+  Experimental engines lab. Lab parts use their own interface (`ports: { gasIn, gasOut, shaft, elec }`,
+  `solve(io, params, ctx)`); `register()` wraps them so they plug into this solver unchanged. Lab parts that
+  duplicate a built-in part (gearbox, motor, generator, battery, recuperator, inverter, precooler, detonation
+  combustor) are skipped.
