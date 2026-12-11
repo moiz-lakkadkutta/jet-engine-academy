@@ -19,7 +19,7 @@ const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Holding it together: mechanical design, structures and rotordynamics</title>
+<title>Holding it together: mechanical design, structures and rotordynamics</title><meta name="claude:search" content="An interactive 3D lesson on how jet engine rotors stay in one piece: a spinning test rig you speed up to explore blade stress, vibration and Campbell diagrams, whirling shafts, bearings, fatigue, creep, cracks and blade containment. Each topic has sliders, live charts and quizzes, from beginner to research level.">
 <meta name="description" content="Module S of the jet engine course: a spin rig you drive with one lever. Centrifugal stress, finite elements, fatigue, blade vibration, bearings, oil, gearboxes, creep, fracture, rotordynamics, containment, probabilistic lifing and mistuning, from a bucket on a rope to research.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
