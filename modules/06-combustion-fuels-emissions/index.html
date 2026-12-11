@@ -57,7 +57,7 @@ svg{display:block}
 .lab.pin{pointer-events:auto;cursor:pointer}
 .lab.pin.hol{background:transparent;color:var(--ink-2)}
 .lab.hide{opacity:0}
-.lab.dot{font-size:0;line-height:0;width:18px;height:18px;padding:0;border-radius:50%;background:#0c0f14c7;border:1.5px solid var(--ink-2);transform:none}
+.lab.dot{font-size:14px;line-height:18px;color:transparent;overflow:hidden;width:18px;height:18px;padding:0;border-radius:50%;background:#0c0f14c7;border:1.5px solid var(--ink-2);transform:none}
 .lab.dot small{display:none}
 #app.intro.introRail #rail{opacity:1}
 #app.phone.intro #stage{height:100%!important}
@@ -116,7 +116,7 @@ svg{display:block}
 /* ---------- cards (lesson, bench, home) ---------- */
 .card{position:absolute;z-index:10;background:var(--sheet);color:var(--s-ink);border-radius:20px;box-shadow:0 0 0 1px #0000000f,0 20px 60px #0007;display:flex;flex-direction:column;overflow:hidden;transition:transform var(--t-sheet) var(--ease-out),opacity var(--t-med)}
 html.theme-dark .card,html:not(.theme-light) .card{}
-.card.glass{--s-ink:#f4f1ea;--s-ink-2:#a9aeb8;--s-ink-3:#8a909b;--s-line:#2b3038;--s-accent-text:#ff7a3d;--surface:#1c2027;--tile:#242932;--s-focus:#f4f1ea;color:var(--s-ink);background:#14171ce6;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+#app:not(.phone) .card.glass{--s-ink:#f4f1ea;--s-ink-2:#a9aeb8;--s-ink-3:#8a909b;--s-line:#2b3038;--s-accent-text:#ff7a3d;--surface:#1c2027;--tile:#242932;--s-focus:#f4f1ea;color:var(--s-ink);background:#14171ce6;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .card[hidden]{display:none}
 #lesson{left:16px;top:calc(var(--topH) + 8px);bottom:calc(var(--railH) + 24px);width:var(--cardW)}
 #bench{right:16px;top:calc(var(--topH) + 8px);bottom:calc(var(--railH) + 24px);width:var(--benchW)}
@@ -135,11 +135,30 @@ a.chip:hover,button.chip:hover{color:var(--s-ink)}
 .metarow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:var(--s-ink-2);font-size:14px}
 .tick{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 8px;border-radius:999px;border:1px solid var(--s-line);font:500 14px/18px var(--f-ui);color:var(--s-ink)}
 .tick[aria-pressed=true]{background:var(--good);border-color:var(--good);color:#04140c}
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 16px;border-bottom:1px solid var(--s-line);flex:none;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent)}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{position:relative;flex:none;min-height:44px;padding:0 10px;font:500 15px/18px var(--f-ui);color:var(--s-ink-2);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button[aria-selected=true]{color:var(--s-ink);border-bottom-color:var(--accent)}
-.tabs button.seen::after{content:"";position:absolute;right:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--s-ink-3)}
+.tabs{position:relative;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:4px 16px 6px;border-bottom:1px solid var(--s-line);flex:none;overflow:hidden;--prog:0}
+.tabs::before,.tabs::after{content:"";position:absolute;left:38px;right:38px;top:50%;height:2px;margin-top:-1px;border-radius:1px;background:var(--s-line);pointer-events:none}
+.tabs::after{right:auto;width:calc((100% - 76px) * var(--prog));background:var(--accent);opacity:.55;transition:width var(--t-med) var(--ease-out)}
+.tabs button{position:relative;z-index:1;flex:0 0 auto;min-width:44px;min-height:44px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:500 15px/18px var(--f-ui);color:var(--s-ink-2);white-space:nowrap;border-radius:22px;transition:color var(--t-fast),background var(--t-fast)}
+.tabs .tdot{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--sheet);border:1.5px solid var(--s-line);color:var(--s-ink-2);flex:none;transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+.tabs .tdot .ico{width:18px;height:18px}
+.tabs .tl,.tabs .ts{display:none}
+.tabs button:hover .tdot{border-color:var(--s-ink-3);color:var(--s-ink)}
+.tabs button.past .tdot,.tabs button.seen .tdot{background:var(--tile);border-color:transparent;color:var(--s-ink)}
+.tabs button.nxt .tdot{border:1.5px dashed var(--s-accent-text);color:var(--s-accent-text)}
+.tabs button[aria-selected=true]{color:var(--s-ink);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--accent);padding:0 14px 0 6px}
+.tabs button[aria-selected=true] .tdot{background:var(--accent);border-color:var(--accent);color:var(--on-accent);width:30px;height:30px}
+.tabs button[aria-selected=true] .tl{display:inline;font-weight:600}
+.tabs.full button{flex-direction:column;gap:2px;padding:2px 2px 0;border-radius:12px;min-height:60px;background:transparent;box-shadow:none}
+.tabs.full button .tl{display:inline;font-size:14px;line-height:17px}
+.tabs.full button[aria-selected=true]{background:transparent;box-shadow:none;padding:2px 2px 0}
+.tabs.full button[aria-selected=true] .tl{color:var(--s-accent-text)}
+.tabs.full::before,.tabs.full::after{top:26px}
+.tabs.noico button[aria-selected=true] .tdot{display:none}
+.tabs.noico button[aria-selected=true]{padding:0 14px}
+.tabs.short button[aria-selected=true] .tl{display:none}
+.tabs.short button[aria-selected=true] .ts{display:inline;font-weight:600}
+.tabs.short button[aria-selected=true]{padding:0 12px}
+.tabs button:focus-visible{outline:2px solid var(--s-focus);outline-offset:1px}
 .lbody{flex:1;overflow:auto;padding:16px 24px 24px;scrollbar-width:thin;scrollbar-color:var(--s-line) transparent;overscroll-behavior:contain}
 .lfoot{flex:none;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px 16px 12px 20px;border-top:1px solid var(--s-line);background:var(--sheet)}
 .lfoot .back{min-height:44px;padding:0 12px;color:var(--s-ink-2);font-weight:500;border-radius:12px}
@@ -279,6 +298,7 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 .dash b{display:block;font:500 18px/24px var(--f-mono);color:var(--s-ink)}
 .dash .ok b::after{content:" ✓";color:var(--good-text)}
 .dash .no b::after{content:" ✕";color:var(--bad-text)}
+.dash small{display:block;font:500 14px/18px var(--f-ui);color:var(--s-ink-2);margin-top:2px}
 .win{padding:12px 14px;border-radius:14px;background:#3fb27f24;border:1px solid var(--good);font-size:15px;line-height:22px}
 .fail{padding:12px 14px;border-radius:14px;background:#e5484d1a;border:1px solid var(--bad);font-size:15px;line-height:22px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -295,7 +315,7 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 #throttle .lb b{color:var(--ink);font-weight:600}
 #throttle input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--line) var(--p,50%))}
 #throttle input[type=range]{height:44px;margin:-8px 0}
-#throttle .det{display:flex;justify-content:space-between;font:500 14px/16px var(--f-ui);color:var(--ink-3);margin:-4px -6px 0}
+#throttle .det{display:flex;justify-content:space-between;font:500 14px/16px var(--f-ui);color:var(--ink-3);margin:-4px 0 0}
 #railToggle{display:none}
 /* stage controls */
 #stagectl{position:absolute;z-index:9;display:flex;gap:8px;align-items:center}
@@ -362,6 +382,14 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 #app.phone #lesson.compact .lhead .chips,#app.phone #lesson.compact .lhead .analogy,#app.phone #lesson.compact .lhead .metarow span:not(.lv){display:none}
 #app.phone #lesson.compact .lhead .ctitle{font-size:24px;line-height:28px;margin-bottom:4px}
 #app.phone #lesson.compact .lhead .metarow{margin-top:0}
+#app.phone .tick{min-height:44px}
+#app.pane #lesson.compact .lhead .chips,#app.pane #lesson.compact .lhead .analogy{display:none}
+#app.pane #lesson.compact .lhead .ctitle{font-size:28px;line-height:32px;margin-bottom:6px}
+#app.pane #lesson.compact.scrolled .lhead .metarow,#app.pane #lesson.compact.scrolled .lhead .eyebrow{display:none}
+#app.pane #lesson.compact.scrolled .lhead{padding-top:12px}
+#app.phone #lesson.compact.scrolled .lhead .metarow,#app.phone #lesson.compact.scrolled .lhead .eyebrow{display:none}
+#app.phone #lesson.compact.scrolled .lhead{padding-top:10px}
+#app.phone #lesson.compact.scrolled .lhead .ctitle{font-size:20px;line-height:24px;margin-bottom:2px}
 #app.phone #top{padding:0 8px;gap:6px}
 #app.phone .tb-nav,#app.phone #searchWrap,#app.phone .tb-back .t{display:none}
 #app.phone .tb-title b{font-size:21px}
@@ -377,7 +405,8 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 #app.phone .analogy{font-size:18px;line-height:24px}
 #app.phone .lbody{padding:14px 16px 20px}
 #app.phone .lfoot{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-#app.phone .tabs{padding:0 8px}
+#app.phone .tabs{padding:4px 10px 6px}
+#app.tiny .tabs{padding:4px 6px 6px}
 #app.phone .nudge{bottom:84px}
 #app.phone.explore #stage{height:100%}
 #app.phone.explore #rail{top:auto;bottom:0}
@@ -392,6 +421,52 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 #app.short .ctitle{font-size:32px;line-height:34px}
 #app.short .lhead{padding-top:14px}
 #app.tiny .tb-title .cnt{display:none}
+/* wide Try it: the lesson card tucks into a spine so the stage keeps its room */
+#lesson{transition:width var(--t-med) var(--ease-out),transform var(--t-sheet) var(--ease-out),opacity var(--t-med)}
+.tuckBtn{display:none}
+#app.wide #lesson.trying .tuckBtn{display:inline-flex;position:absolute;top:12px;right:12px;z-index:3;width:44px;height:44px;border-radius:12px;align-items:center;justify-content:center;background:var(--tile);color:var(--s-ink);border:0}
+#app.wide #lesson.tucked{width:76px}
+#app.wide #lesson.tucked .lhead,#app.wide #lesson.tucked .lbody,#app.wide #lesson.tucked .lfoot{display:none}
+#app.wide #lesson.tucked .tuckBtn{position:static;margin:14px auto 4px;flex:none}
+#app.wide #lesson.tucked .tabs{flex-direction:column;justify-content:flex-start;gap:6px;padding:8px 0 16px;border-bottom:0;overflow:visible}
+#app.wide #lesson.tucked .tabs::before,#app.wide #lesson.tucked .tabs::after{left:50%;right:auto;width:2px;margin:0 0 0 -1px;top:30px;height:calc(100% - 60px)}
+#app.wide #lesson.tucked .tabs::after{height:calc((100% - 60px) * var(--prog))}
+#app.wide #lesson.tucked .tabs button,#app.wide #lesson.tucked .tabs button[aria-selected=true]{flex-direction:row;padding:0;min-height:44px;min-width:44px;background:transparent;box-shadow:none;border-radius:50%}
+#app.wide #lesson.tucked .tabs .tl,#app.wide #lesson.tucked .tabs .ts{display:none!important}
+#app.wide #lesson.tucked .tabs .tdot{display:grid!important}
+#app.wide #lesson.tucked .tabs button[aria-selected=true] .tdot{width:36px;height:36px;box-shadow:0 0 0 4px #ff4f0040}
+/* b10 Make the fire sing */
+.bsing{display:flex;flex-direction:column;gap:12px}
+.segfull .segs{display:grid;grid-template-columns:1fr 1fr}
+.segfull .segs button{padding:0 8px}
+.scope{background:var(--sheet);border:1px solid var(--s-line);border-radius:14px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px}
+.inb .scope{background:var(--sheet)}
+.schead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.schead .sclab{flex:1;font:600 15px/20px var(--f-ui);color:var(--s-ink)}
+.schead .speed .segs{gap:4px;flex-wrap:nowrap}
+.schead .speed .segs button{padding:0 10px;font-size:14px}
+.stpill{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:999px;font:600 14px/18px var(--f-ui);background:var(--tile);color:var(--s-ink)}
+.stpill i{width:9px;height:9px;border-radius:50%;background:var(--s-ink-3)}
+.stpill.st-quiet{background:#3f9cff24}.stpill.st-quiet i{background:#3f9cff}
+.stpill.st-grow{background:#ff7a2e24}.stpill.st-grow i{background:#ff7a2e}
+.stpill.st-sing{background:#ff4f00;color:var(--on-accent)}.stpill.st-sing i{background:var(--on-accent);animation:pulse 0.7s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(.7)}to{transform:scale(1.25)}}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 14px/20px var(--f-ui);color:var(--s-ink-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{display:inline-block;flex:none}
+.sw-line{width:22px;height:0;border-top:2.5px solid var(--s-ink)}
+.sw-dash{width:22px;height:0;border-top:2.5px dashed #ff7a2e}
+.sw-box{width:14px;height:14px;border-radius:3px}
+.sw-box.warm{background:#ff7a2e99}.sw-box.cool{background:#3f9cff66}
+.sw-box.hatch{background:repeating-linear-gradient(45deg,#ff7a2ecc 0 3px,#ffb48acc 3px 6px)}
+.loud{border-top:1px solid var(--s-line);padding-top:8px}
+.subhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:500 14px/20px var(--f-ui);color:var(--s-ink-2)}
+.subhead b{font:600 15px/20px var(--f-ui);color:var(--s-ink)}
+.subhead span{font-family:var(--f-mono)}
+.mapcard .subhead span{font-family:var(--f-ui)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btnrow .btn-o{flex:1 1 auto;justify-content:center}
+.audbox{padding:10px 12px;border-radius:12px;background:var(--tile)}
 @media (prefers-reduced-motion:reduce){*{transition-duration:1ms!important;animation-duration:1ms!important;scroll-behavior:auto!important}}
 #app.rm *{transition-duration:1ms!important}
 .fadein{animation:fi .42s var(--ease-out)}
@@ -1714,9 +1789,9 @@ P.tankCooling = (T0c, Tairc, M, limitc, tau) => { // hours to reach limit, Infin
 P.PATHWAYS = {
   hefaUCO: { name: 'HEFA, used cooking oil', core: 13.9, iluc: 0, limit: 50, arom: 0, rho: 757 },
   hefaTallow: { name: 'HEFA, tallow', core: 22.5, iluc: 0, limit: 50, arom: 0, rho: 757 },
-  hefaSoy: { name: 'HEFA, soybean (USA)', core: 40.4, iluc: 24.5, limit: 50, arom: 0, rho: 757 },
+  hefaSoy: { name: 'HEFA, soybean (USA)', core: 40.4, iluc: 22.5, limit: 50, arom: 0, rho: 757 },
   ftForest: { name: 'Fischer-Tropsch, forestry residues', core: 8.3, iluc: 0, limit: 50, arom: 0, rho: 757 },
-  atjCane: { name: 'Alcohol-to-jet, sugarcane', core: 24.0, iluc: 7.3, limit: 50, arom: 0, rho: 757 },
+  atjCane: { name: 'Alcohol-to-jet (ethanol), sugarcane, Brazil', core: 24.1, iluc: 8.7, limit: 50, arom: 0, rho: 757 },
   efuel: { name: 'E-fuel (power-to-liquid)', core: null, iluc: 0, limit: 50, arom: 0, rho: 757 } };
 P.FOSSIL_CI = 89;
 P.efuelCI = gkwh => gkwh * 0.61 + 3;
@@ -2112,7 +2187,7 @@ B.lessons = [
       r: `<p><b>About 45 times</b> (computed in Cantera for products of φ 0.6 and 0.9 at take-off). The rate doubles about every 50 K near 2,200 K. That cliff shapes every low-emission design.</p>` },
     { q: 'The international NOx limit lets an engine with a higher pressure ratio emit:', o: ['Less', 'The same', 'More'], a: 2,
       r: `<p><b>More.</b> A higher pressure ratio saves fuel and CO2 but makes the inlet air and flame hotter, and the rule writers allowed for it. The CO2-versus-NOx trade is written into law.</p>` }],
-  eng: [`<p><b>The see-saw.</b> At idle the combustor is cool: CO and unburned fuel are high. At take-off it is hot: NOx and soot are high. Use the throttle and watch the counter at the exit.</p><p>Typical emission indices for a modern large engine (about; ranges from the ICAO Aircraft Engine Emissions Databank):</p><table class="antbl"><tr><th></th><th>Idle</th><th>Approach</th><th>Climb</th><th>Take-off</th></tr><tr><td>NOx, g/kg</td><td>4–5</td><td>10–12</td><td>25–35</td><td>35–45</td></tr><tr><td>CO, g/kg</td><td>15–30</td><td>1–3</td><td>&lt; 1</td><td>&lt; 1</td></tr><tr><td>UHC, g/kg</td><td>1–4</td><td>&lt; 0.5</td><td>&lt; 0.1</td><td>&lt; 0.1</td></tr></table><p class="small">Certification uses the [[LTO cycle]]: 0.7 min at take-off, 2.2 min climb, 4.0 min approach, 26 min idle, summed as D<sub>p</sub>/F<sub>oo</sub>, grams of pollutant per kilonewton of rated thrust (ICAO Annex 16 Vol. II).</p>`],
+  eng: [`<p><b>The see-saw.</b> At idle the combustor is cool: CO and unburned fuel are high. At take-off it is hot: NOx and soot are high. Use the throttle and watch the counter at the exit.</p><p>Measured emission indices of large engines (ICAO Aircraft Engine Emissions Databank, certification values):</p><table class="antbl"><tr><th></th><th>Idle</th><th>Approach</th><th>Climb</th><th>Take-off</th></tr><tr><td>NOx, g/kg</td><td>4–6</td><td>9–17</td><td>17–41</td><td>21–58</td></tr><tr><td>CO, g/kg</td><td>12–40</td><td>0.5–3</td><td>&lt; 1</td><td>&lt; 1</td></tr><tr><td>UHC, g/kg</td><td>0.1–5</td><td>≤ 0.5</td><td>≤ 0.2</td><td>≤ 0.2</td></tr></table><p class="small">Range across eleven large engines in the Databank (CFM56, V2500, GP7200, GE90, PW4000, Trent 700, 800 and 900). Two examples, NOx at take-off: a CFM56-7B26 about 29 g/kg, a GE90-115B about 50 g/kg. Higher pressure ratio means a hotter flame, so the big high-pressure engines sit at the top of the NOx range.</p><p class="small">Certification uses the [[LTO cycle]]: 0.7 min at take-off, 2.2 min climb, 4.0 min approach, 26 min idle, summed as D<sub>p</sub>/F<sub>oo</sub>, grams of pollutant per kilonewton of rated thrust (ICAO Annex 16 Vol. II).</p>`],
   math: { w: 'NOx is slow chemistry racing a short clock, with a rate that explodes with temperature.',
     eq: [{ w: 'The thermal (Zeldovich) route; the first step is the slow one:', e: `O + N<sub>2</sub> → NO + N &nbsp;(E<sub>a</sub> ≈ 319 kJ/mol); &nbsp; N + O<sub>2</sub> → NO + O; &nbsp; N + OH → NO + H`, s: [['O', 'oxygen atoms, plentiful only in very hot gas']], so: 'Breaking N2’s triple bond needs a lot of heat.' },
       { w: 'Its rate (Bowman 1975; Heywood 1988):', e: `${fr('d[NO]', 'dt')} ≈ 6×10<sup>16</sup> T<sup>−½</sup> e<sup>−69,090/T</sup> [O<sub>2</sub>]<sup>½</sup> [N<sub>2</sub>]`, s: [['[ ]', 'concentration in mol/cm³, equilibrium values'], ['69,090 K', 'effective activation temperature']], so: 'Within about a factor of 2 of a detailed mechanism (checked here against GRI-Mech 3.0).' },
@@ -2144,7 +2219,7 @@ B.lessons = [
     { q: 'Why may most SAF be blended only up to 50 %?', o: ['It has less energy', 'It is too clean', 'It is toxic'], a: 1,
       r: `<p><b>It is too clean.</b> Paraffinic SAF has almost no [[aromatics]], the ring molecules that make soot. But older rubber seals rely on aromatics to stay swollen and tight, and the fuel also becomes too light for the density limit. The best property for the climate is the one that sets the limit.</p>` }],
   eng: [`<p>What changes in the flame: more hydrogen per carbon and fewer aromatics, so far fewer soot particles (roughly 50 to 70 % fewer at a 50 % blend in flight measurements), a slightly cooler-running liner, and fewer ice crystals in contrails (b14). Slightly more energy per kilogram (about 44.1 MJ/kg) but less per litre (about 33.4 against 34.6 MJ/L).</p>{w:pathways}`,
-    `<div class="nt"><div><span class="v">≈ 300</span><span class="u">Mt/yr</span><div class="c">Jet fuel burned worldwide, about</div></div><div><span class="v">≈ 1</span><span class="u">Mt</span><div class="c">SAF made in 2024, about 0.3 % (IATA, Dec 2024)</div></div></div>`],
+    `<div class="nt"><div><span class="v">≈ 300</span><span class="u">Mt/yr</span><div class="c">Jet fuel burned worldwide, about</div></div><div><span class="v">≈ 1.9</span><span class="u">Mt</span><div class="c">SAF made in 2025, about 0.6 % of jet fuel (IATA, Dec 2025)</div></div></div>`],
   math: { w: 'Add up every gram of greenhouse gas from field or factory to exhaust, per unit of energy delivered, and compare with fossil.',
     eq: [{ w: 'Carbon intensity of a blend:', e: `CI<sub>blend</sub> = Σ share<sub>i</sub> × CI<sub>i</sub>`, s: [['CI', 'g CO2e per MJ; fossil jet baseline 89 (ICAO CORSIA)']], so: 'A straight energy-weighted average.' },
       { w: 'Blend properties mix roughly linearly by volume:', e: `aromatics = 17.5 % × (1 − s); &nbsp; ρ = 800 (1 − s) + 757 s`, s: [['s', 'SAF share'], ['limits', 'aromatics ≥ 8 %, density ≥ 775 kg/m³']], so: 'Both lamps trip just above 50 %.' },
@@ -2155,8 +2230,8 @@ B.lessons = [
     pred: { q: 'Raise the SAF share from 0 %. Which limit trips first?', o: ['Aromatics', 'Density', 'Energy per kg'], a: 0, r: 'Aromatics, at about 54 %. Density follows at about 58 %. Energy per kg actually rises.' },
     goals: ['Find the blend limit and which lamp trips first', 'Build a blend that cuts life-cycle CO2 by at least 40 %', 'Find the electricity intensity above which e-fuel is worse than fossil'] },
   deep: { items: [`Feedstock limits and land-use change; book-and-claim accounting.`, `100 % SAF research: aromatic-free fuels with new seal materials, or synthetic aromatics (ATJ-SKA, D7566 Annex A8).`, `Hydrogen content as the predictor of soot.`, `Fuel effects on lean blowout and ignition: cetane number mattered in the US National Jet Fuels Combustion Program.`, `Cost: roughly 2 to 5 times fossil for HEFA, more for e-fuels, changing fast.`],
-    valid: 'CORSIA default values from ICAO Document 06 (June 2025 edition): core values verified; land-use values shown are those applying to batches produced until the end of 2029. Blending limits per ASTM D7566 (8 annexes in the 2026 edition: most allow up to 50 %, SIP and HC-HEFA 10 %). Soot reduction uses an illustrative aromatics power law.',
-    refs: ['ICAO, CORSIA Default Life Cycle Emissions Values (Document 06, June 2025)', 'ASTM D7566-26a and D4054', 'Moore et al., <i>Nature</i> 543 (2017)', 'Voigt et al., <i>Commun. Earth Environ.</i> 2 (2021)', 'Colket et al., <i>AIAA Journal</i> 55 (2017)', 'Holladay, Abdullah & Heyne, <i>SAF: Review of Technical Pathways</i>, US DOE (2020)', 'IATA press release, 10 Dec 2024 (SAF production)'] },
+    valid: 'CORSIA default values from ICAO Document 06 (June 2025 edition): core and land-use values are the current defaults with no time limit (checked December 2026). Blending limits per ASTM D7566 (8 annexes in the 2026 edition: most allow up to 50 %, SIP and HC-HEFA 10 %). Soot reduction uses an illustrative aromatics power law.',
+    refs: ['ICAO, CORSIA Default Life Cycle Emissions Values (Document 06, June 2025)', 'ASTM D7566-26a and D4054', 'Moore et al., <i>Nature</i> 543 (2017)', 'Voigt et al., <i>Commun. Earth Environ.</i> 2 (2021)', 'Colket et al., <i>AIAA Journal</i> 55 (2017)', 'Holladay, Abdullah & Heyne, <i>SAF: Review of Technical Pathways</i>, US DOE (2020)', 'IATA press release, 9 Dec 2025 (SAF production: 1.9 Mt in 2025, 0.6 %)'] },
   quiz: [
     { q: 'Where does SAF save CO2?', o: [['It contains no carbon', 'It is a hydrocarbon like kerosene.'], ['Over its life cycle, because its carbon was recently taken from the air', 'Right.'], ['It burns more completely', 'Both burn above 99.9 % complete.']], a: 1 },
     { q: 'Paraffinic SAF makes less soot because:', o: [['it burns cooler', 'Flame temperatures are within a few kelvin.'], ['it has almost no aromatic molecules, soot’s building blocks', 'Right.'], ['it is denser', 'It is lighter.']], a: 1 },
@@ -2199,8 +2274,8 @@ B.lessons = [
   twist: [{ q: 'Fit a more fuel-efficient engine. It makes:', o: ['Fewer contrails', 'The same', 'More contrails'], a: 2,
     r: `<p><b>More.</b> An efficient engine turns more of the fuel’s heat into thrust, so its exhaust is cooler for the same water. It fogs in slightly warmer air.</p>` },
     { q: 'Which is the largest part of aviation’s present-day warming effect, by the standard measure?', o: ['All the CO2 since 1940', 'Contrail cirrus', 'NOx'], a: 1,
-      r: `<p><b>Best estimate: contrail cirrus</b>, about 57 mW/m² against 34 for CO2 and 18 for NOx (effective radiative forcing in 2018; Lee et al. 2021). Honest caveats: the contrail figure is uncertain by a factor of about three either way, and the two are not alike: a contrail’s effect ends within hours, CO2’s lasts centuries. A small share of flights (in one study, about 2 %) cause most of the contrail warming, mostly at night.</p>` }],
-  eng: [`<p>What the engine controls: water emitted per unit of heat (the fuel), exhaust temperature (efficiency), and the number of soot particles (about 10¹⁴ to 10¹⁵ per kg of fuel) on which crystals form. Fewer particles means fewer, larger crystals that fall out sooner: why low-aromatic fuel (b13) and lean-burn combustors (b9) matter here.</p><p>What the flight controls: avoiding the thin humid layers, usually with a 2,000 ft change of altitude.</p><div class="story"><p class="eyebrow">Trial · 2023</p><p>American Airlines, Google and Breakthrough Energy ran 70 test flights with contrail forecasts. Avoidance cut contrail length by about half, for about 2 % more fuel on those flights.</p></div>`],
+      r: `<p><b>Best estimate: contrail cirrus</b>, about 57 mW/m² against 34 for CO2 and 18 for NOx (effective radiative forcing in 2018; Lee et al. 2021). Honest caveats: the contrail figure is very uncertain (likely range 17 to 98 mW/m², against 28 to 40 for CO2), and the two are not alike: a contrail’s effect ends within hours, CO2’s lasts centuries. A small share of flights (in one study, about 2 %) cause most of the contrail warming, mostly at night.</p>` }],
+  eng: [`<p>What the engine controls: water emitted per unit of heat (the fuel), exhaust temperature (efficiency), and the number of soot particles (about 10¹⁴ to 10¹⁵ per kg of fuel) on which crystals form. Fewer particles means fewer, larger crystals that fall out sooner: why low-aromatic fuel (b13) and lean-burn combustors (b9) matter here.</p><p>What the flight controls: avoiding the thin humid layers, usually with a 2,000 ft change of altitude.</p><div class="story"><p class="eyebrow">Trial · 2023</p><p>American Airlines, Google and Breakthrough Energy ran 70 test flights over six months with contrail forecasts. Avoiding flights cut contrails by 54 % (seen by satellite), for 2 % more fuel on those flights (Google, Aug 2023).</p></div>`],
   math: { w: 'The mixing line’s steepness says how much water arrives per degree of cooling.',
     eq: [{ w: 'Slope of the mixing line:', e: `${v('G')} = ${fr('EI<sub>H2O</sub> c<sub>p</sub> p', 'ε Q (1 − η)')}`, s: [['EI_H2O', '1.24 kg/kg for kerosene'], ['c_p', '1,004 J/kg/K'], ['ε', '0.622, molar mass ratio of water to air'], ['Q', '43.2 MJ/kg'], ['η', 'overall propulsive efficiency']], so: 'More efficient (η up): steeper line, contrails in warmer air.' },
       { w: 'Saturation over liquid water and over ice (Murphy & Koop 2005):', e: `e<sub>ice</sub> = exp(9.550426 − 5723.265/T + 3.53068 ln T − 0.00728332 T)`, s: [['e', 'vapour pressure, Pa; T in K']], so: 'The liquid curve is longer; both are on the chart.' },
@@ -2212,7 +2287,7 @@ B.lessons = [
     goals: ['Find the warmest air that still gives a contrail at 250 hPa', 'Show that raising efficiency widens the contrail zone', 'Dodge it: pick a flight level that avoids the humid layer'] },
   deep: { items: [`Effective radiative forcing versus GWP and GWP*.`, `Day versus night, and the sign of the forcing.`, `Soot-poor regimes where ambient particles and oil vapour take over as nuclei.`, `Humidity forecasting as the limiting technology.`, `Cruise NOx: ozone made, methane removed, net warming.`, `Hydrogen contrails.`],
     valid: 'Schmidt–Appleman criterion with Murphy & Koop saturation; humidity profile on the dodge panel is synthetic. Climate numbers from Lee et al. (2021) with their stated uncertainty.',
-    refs: ['Schumann, <i>Meteorol. Z.</i> 5 (1996)', 'Lee et al., <i>Atmos. Environ.</i> 244 (2021) 117834', 'Kärcher, <i>Nat. Commun.</i> 9 (2018) 1824', 'Burkhardt & Kärcher, <i>Nat. Clim. Change</i> 1 (2011)', 'Teoh et al., <i>Environ. Sci. Technol.</i> 54 (2020)', 'Murphy & Koop, <i>Q. J. R. Meteorol. Soc.</i> 131 (2005)'] },
+    refs: ['Schumann, <i>Meteorol. Z.</i> 5 (1996)', 'Lee et al., <i>Atmos. Environ.</i> 244 (2021) 117834', 'Google Research blog, “How AI is helping airlines mitigate the climate impact of contrails”, Aug 2023 (American Airlines trial)', 'Kärcher, <i>Nat. Commun.</i> 9 (2018) 1824', 'Burkhardt & Kärcher, <i>Nat. Clim. Change</i> 1 (2011)', 'Teoh et al., <i>Environ. Sci. Technol.</i> 54 (2020)', 'Murphy & Koop, <i>Q. J. R. Meteorol. Soc.</i> 131 (2005)'] },
   quiz: [
     { q: 'A contrail forms when:', o: [['the exhaust smoke is visible', 'Contrails are ice, not smoke.'], ['the mixing exhaust passes through saturation over liquid water, then freezes', 'Right.'], ['fuel is dumped', 'Fuel dumping is something else.']], a: 1 },
     { q: 'A contrail persists when:', o: [['the engine is at high power', 'The engine only decides whether it forms.'], ['the surrounding air is supersaturated with respect to ice', 'Right.'], ['the plane flies slowly', 'Speed hardly matters.']], a: 1 },
@@ -2443,6 +2518,7 @@ function layout() {
   const bw = Math.round(Math.min(460, Math.max(400, W * 0.34)));
   if (mode === 'wide' && !benchCustomW) a.style.setProperty('--benchW', bw + 'px');
   placeStageCtl();
+  fitTabs();
   if (B.stage) B.stage.resize();
   rail.draw();
   if (B.labels) B.labels.update(true);
@@ -2456,7 +2532,7 @@ B.freeRect = () => {
     y1 = H - railH - 24;
     if (!a.classList.contains('explore') && !a.classList.contains('intro')) {
       const ls = $('#lesson'), bs = $('#bench');
-      if (ls && !ls.hidden) x0 = ls.offsetLeft + ls.offsetWidth + 8;
+      if (ls && !ls.hidden) x0 = ls.offsetLeft + (ls.classList.contains('tucked') ? 76 : ls.offsetWidth) + 8; // the target width, not mid-transition
       if (bs && !bs.hidden) x1 = bs.offsetLeft - 8;
     }
   } else if (a.classList.contains('explore') && B.layout === 'phone') { y1 = H - 56; }
@@ -2605,6 +2681,30 @@ function renderHeadTick() {
   const on = B.learned.has(cur.id); b.setAttribute('aria-pressed', on);
   b.innerHTML = `<svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M5 12l5 5 9-10"/></svg>${on ? 'Learned' : 'Mark as learned'}`;
 }
+const TAB_ICO = { hook: '<circle cx="15" cy="4.5" r="1.6"/><path d="M15 6.1V15a5 5 0 0 1-10 0v-3.5l3 3"/>', intuition: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/>', engine: '<path d="M2.5 9.5L7 7h10l4.5 3v4L17 17H7l-4.5-2.5z"/><path d="M7 7v10M11.5 9.5v5M17 7v10"/>', maths: '<path d="M17 5H7l6 7-6 7h10"/>', try: '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>', deeper: '<path d="M12 3.5l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.2l2.6 2.6 5-5.6"/>' };
+const TAB_SHORT = { hook: 'Hook', intuition: 'Intuition', engine: 'Engine', maths: 'Maths', try: 'Try it', deeper: 'Deeper', check: 'Check' };
+/* the step row: all seven labels when they fit, otherwise the current step's label with icons for the rest (short label if still tight) */
+function fitTabs() {
+  const t = $('.tabs', card()); if (!t || !t.offsetParent) return;
+  const fits = () => t.scrollWidth <= t.clientWidth + 1 && $$('button', t).every(b => b.scrollWidth <= b.clientWidth + 1);
+  t.classList.remove('focus', 'noico', 'short'); t.classList.add('full');
+  if (fits()) return;
+  t.classList.remove('full'); t.classList.add('focus');
+  if (fits()) return;
+  t.classList.add('noico');
+  if (fits()) return;
+  t.classList.add('short');
+}
+B.fitTabs = fitTabs;
+function setTucked(on, quiet) {
+  const c = card(); if (!c) return; on = !!on && B.layout === 'wide' && c.classList.contains('trying');
+  if (c.classList.contains('tucked') === on) return;
+  c.classList.toggle('tucked', on);
+  const b = $('.tuckBtn', c); if (b) { b.setAttribute('aria-expanded', String(!on)); b.setAttribute('aria-label', on ? 'Show the lesson card' : 'Tuck the lesson away to give the bench and 3D view more room'); b.title = on ? 'Show the lesson' : 'Tuck the lesson away'; b.innerHTML = `<svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="${on ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'}"/></svg>`; }
+  if (!quiet && B.say) B.say(on ? 'Lesson tucked away. The arrow brings it back.' : 'Lesson card shown.');
+  setTimeout(layout, 280); requestAnimationFrame(layout);
+}
+B.setTucked = setTucked;
 function partIndex(p) { return B.PARTS.findIndex(x => x[0] === p); }
 function openConcept(id, part) {
   const L = B.lesson(id); if (!L) return view('home');
@@ -2615,14 +2715,20 @@ function openConcept(id, part) {
   setNav(null); hideNudge(); app().classList.remove('explore', 'lab');
   const c = card(); c.hidden = false; c.classList.toggle('glass', false);
   if (!sameConcept || !$('.tabs', c)) {
-    c.innerHTML = head(L) + `<div class="tabs" role="tablist" aria-label="Parts of this idea">${B.PARTS.map(([k, n]) => `<button role="tab" data-p="${k}" aria-selected="false">${n}</button>`).join('')}</div><div class="lbody" tabindex="-1"></div><div class="lfoot"></div>`;
+    c.innerHTML = `<button class="tuckBtn" aria-expanded="true" aria-label="Tuck the lesson away to give the bench and 3D view more room" title="Tuck the lesson away"><svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M15 6l-6 6 6 6"/></svg></button>` + head(L) + `<div class="tabs" role="tablist" aria-label="Parts of this idea, 7 steps">${B.PARTS.map(([k, n], i) => `<button role="tab" data-p="${k}" aria-selected="false" aria-label="Step ${i + 1} of 7: ${n}" title="${n}" tabindex="-1"><span class="tdot"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${TAB_ICO[k]}</svg></span><span class="tl" aria-hidden="true">${n}</span><span class="ts" aria-hidden="true">${TAB_SHORT[k]}</span></button>`).join('')}</div><div class="lbody" tabindex="-1"></div><div class="lfoot"></div>`;
     $$('.tabs button', c).forEach(b => b.onclick = () => { location.hash = '#' + id + '-' + b.dataset.p; });
+    $('.tuckBtn', c).onclick = () => { const on = !c.classList.contains('tucked'); ST.untuck = !on; B.save(); setTucked(on); };
+    $('.tabs', c).addEventListener('keydown', e => { const bs = $$('.tabs button', c), i = bs.indexOf(document.activeElement); if (i < 0) return; let j = null; if (e.key === 'ArrowRight') j = Math.min(bs.length - 1, i + 1); else if (e.key === 'ArrowLeft') j = Math.max(0, i - 1); else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = bs.length - 1; if (j == null) return; e.preventDefault(); bs[j].focus(); bs[j].click(); });
     $('#tickBtn').onclick = () => { const on = !B.learned.has(id); B.setLearned(id, on); renderHeadTick(); if (on) showNudge(id); else hideNudge(); };
   }
-  c.classList.toggle('compact', part !== 'hook');
+  c.classList.toggle('compact', part !== 'hook'); c.classList.toggle('trying', part === 'try'); if (part !== 'try') setTucked(false, true);
   renderHeadTick();
-  $$('.tabs button', c).forEach(b => { const on = b.dataset.p === part; b.setAttribute('aria-selected', on); b.classList.toggle('seen', ST.seen[id].includes(b.dataset.p) && !on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }); });
-  const body = $('.lbody', c); body.innerHTML = ''; body.scrollTop = 0;
+  const pi = partIndex(part);
+  $$('.tabs button', c).forEach((b, i) => { const on = b.dataset.p === part; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; b.classList.toggle('seen', ST.seen[id].includes(b.dataset.p) && !on); b.classList.toggle('nxt', i === pi + 1); b.classList.toggle('past', i < pi); });
+  $('.tabs', c).style.setProperty('--prog', (pi / (B.PARTS.length - 1)).toFixed(3));
+  fitTabs();
+  const body = $('.lbody', c); body.innerHTML = ''; body.scrollTop = 0; c.classList.remove('scrolled');
+  if (!body.dataset.sc) { body.dataset.sc = 1; body.addEventListener('scroll', () => { if (B.layout === 'wide') return; const y = body.scrollTop; if (y > 48 && !c.classList.contains('scrolled')) c.classList.add('scrolled'); else if (y < 2 && c.classList.contains('scrolled')) c.classList.remove('scrolled'); }, { passive: true }); }
   closeBench();
   B.guard(() => PARTS_R[part](body, L), body, id + ' ' + part);
   mountWidgets(body, { L });
@@ -2668,7 +2774,7 @@ const PARTS_R = {
   try(body, L) {
     const T = L.tryit;
     body.innerHTML = lvBadge(L, 'try') + `<h3>${esc(T.title)}</h3><div class="predHost"></div><div class="inlineBench"></div><p class="goDeeper">${T.nb ? `<a class="lnk" href="exercises/${T.nb}" target="_blank" rel="noopener">Go deeper: notebook ${esc(T.nb)}</a>` : `<a class="lnk" href="#${L.id}-deeper">Go deeper: references and limits</a>`}</p>`;
-    const start = () => openBench(L, $('.inlineBench', body));
+    const start = () => { openBench(L, $('.inlineBench', body)); if (B.layout === 'wide' && !ST.untuck) setTucked(true, true); };
     if (!T.pred) { start(); return; } // b3 asks its predictions part by part inside the bench
     B.predict($('.predHost', body), L.id + '-try', Object.assign({ tw: false }, T.pred), () => start());
     if (ST.predict[L.id + '-try'] != null) start();
@@ -2925,7 +3031,7 @@ const rail = B.rail = {
     const W = svg.clientWidth || 600, H = svg.clientHeight || 80, st = B.flameState();
     const phone = B.layout === 'phone', x0 = phone ? 14 : 24, x1 = W - (phone ? 14 : 24);
     const X = x => x0 + (x + 150) / 460 * (x1 - x0);
-    const yb = phone ? H - 10 : H - 30, yt = phone ? 8 : 26;
+    const yb = phone ? H - 8 : H - 30, yt = phone ? 26 : 26;
     const Tmax = 2900, Y = T => yb - (T - 250) / (Tmax - 250) * (yb - yt);
     const pts = [], stops = []; let peak = 0, pk = 0;
     for (let x = -150; x <= 310; x += 5) { const f = B.field(x, 0.5, 0, st); pts.push([X(x), Y(f.T)]); if (f.T > peak) { peak = f.T; pk = x; } stops.push(`<stop offset="${((x + 150) / 460 * 100).toFixed(1)}%" stop-color="${P.rampCss(f.T)}"/>`); }
@@ -2939,7 +3045,7 @@ const rail = B.rail = {
       if (!phone) { const ta = i === 0 ? 'start' : i === STATIONS.length - 1 ? 'end' : 'middle', tx = i === 0 ? Math.max(4, cx - 12) : i === STATIONS.length - 1 ? cx + 12 : cx; s += `<text x="${tx}" y="${H - 9}" text-anchor="${ta}">${narrow ? S[1] : S[0]}</text>`; if (!narrow || i % 2 === 0 || this.sel === i) s += `<text class="m" x="${cx}" y="${Math.max(16, cy - 10)}" text-anchor="middle">${fmt(f.T)} K</text>`; }
       s += '</g>';
     });
-    if (phone) s += `<text class="m" x="12" y="18" text-anchor="start">peak ${fmt(peak)} K</text>`;
+    if (phone) s += `<text class="m" x="12" y="17" text-anchor="start">peak ${fmt(peak)} K</text>`;
     svg.innerHTML = s;
     svg.setAttribute('aria-label', `Flame vitals at ${P.POINTS[F.pt] ? P.POINTS[F.pt].name : ''}: ${STATIONS.map(S => S[1] + ' ' + Math.round(B.field(S[2], 0.5, 0, st).T) + ' K').join(', ')}.${st.lit === false ? ' The flame is out.' : ''}`);
     $$('.st', svg).forEach(g => { const go = () => { this.sel = +g.dataset.i; B.stage && B.stage.flyTo('rail' + (this.sel + 1)); this.draw(); }; g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { go(); e.preventDefault(); } }; });
@@ -3168,7 +3274,7 @@ B.labels = {
   showPick(part, x, y) {
     this.hidePick(); const info = B.PARTINFO[part]; if (!info) return;
     const el = document.createElement('div'); el.className = 'lab pickLab'; el.setAttribute('role', 'dialog');
-    el.innerHTML = `<b style="font-weight:500">${B.esc(info[0])}.</b><small>${B.esc(info[1])}</small><button class="lnk" style="min-height:36px;color:var(--accent-text)">Learn this: ${info[2]} ${B.esc(B.lesson(info[2]).name)}</button>`;
+    el.innerHTML = `<b style="font-weight:500">${B.esc(info[0])}.</b><small>${B.esc(info[1])}</small><button class="lnk" style="min-height:44px;color:var(--accent-text)">Learn this: ${info[2]} ${B.esc(B.lesson(info[2]).name)}</button>`;
     el.style.pointerEvents = 'auto'; el.style.left = x + 'px'; el.style.top = y + 'px';
     document.getElementById('labels').appendChild(el);
     const fr = B.freeRect(); el.style.left = clamp(x, fr.x + el.offsetWidth / 2 + 8, fr.x + fr.w - el.offsetWidth / 2 - 8) + 'px'; el.style.top = clamp(y - 12, fr.y + el.offsetHeight + 8, fr.y + fr.h) + 'px';
@@ -3842,7 +3948,7 @@ const P = B.phys, NS = 'http://www.w3.org/2000/svg';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k;
 const esc = s => B.esc(s), fmt = (v, d) => B.fmt(v, d), sig = (v, n) => B.sig(v, n);
 const K = B.kit = {};
-K.fonts = []; // every chart text size goes through here (checked by the self-test)
+K.clipN = 0; K.fonts = []; // every chart text size goes through here (checked by the self-test)
 const mk = (tag, at, par) => { const e = document.createElementNS(NS, tag); if (at) for (const k in at) if (at[k] != null) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; };
 K.mk = mk;
 function niceTicks(a, b, n) { const span = b - a, step0 = span / Math.max(1, n), mag = Math.pow(10, Math.floor(Math.log10(step0))), f = step0 / mag, step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag; const out = []; for (let v = Math.ceil(a / step) * step; v <= b + step * 1e-6; v += step) out.push(+v.toFixed(10)); return out; }
@@ -3856,12 +3962,13 @@ K.chart = (host, o) => {
   c.redraw = () => {
     const w = Math.max(240, host.clientWidth || 360), h = typeof o.h === 'function' ? o.h(w) : (o.h || 240);
     c.w = w; c.h = h; svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    const m = Object.assign({ l: 52, r: 14, t: 14, b: 40 }, o.m || {}); c.m = m;
+    const m = Object.assign({ l: 52, r: 14, t: 14, b: 40 }, o.m || {}); if (sy && sy.label && !sy.inside) m.t = Math.max(m.t, 30); c.m = m;
     c.x0 = m.l; c.x1 = w - m.r; c.y0 = h - m.b; c.y1 = m.t;
     const fa = document.activeElement && document.activeElement.dataset && svg.contains(document.activeElement) ? document.activeElement.dataset.hid : null;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     c.placed = []; c.hands = [];
     c.defs = mk('defs', null, svg); c.gBack = mk('g', null, svg); c.gMain = mk('g', null, svg); c.gTop = mk('g', null, svg);
+    const cid = 'cp' + (++K.clipN); const cp = mk('clipPath', { id: cid }, c.defs); mk('rect', { x: c.x0 - 3, y: c.y1 - 4, width: c.x1 - c.x0 + 6, height: c.y0 - c.y1 + 8 }, cp); c.gMain.setAttribute('clip-path', `url(#${cid})`);
     if (sx) c.axes();
     if (o.draw) o.draw(c);
     if (fa) { const n = svg.querySelector(`[data-hid="${fa}"]`); if (n) n.focus(); }
@@ -3895,7 +4002,7 @@ K.chart = (host, o) => {
     let lastY = 1e9; const dY = sy.log ? 0 : dcm(ty);
     ty.forEach(v => { const y = c.Y(v); if (y > c.y0 + 1 || y < c.y1 - 1) return; mk('line', { x1: c.x0, x2: c.x1, y1: y, y2: y, class: 'gr' }, g); if (lastY - y >= 24) { c.text(c.x0 - 6, y + 5, sy.fmt ? sy.fmt(v) : (sy.log ? fmt(v, 0) : (dY ? v.toFixed(dY) : fmt(v, 0))), { a: 'end', avoid: false, g }); lastY = y; } });
     if (sx.label) c.text(c.x1, c.y0 + 36, sx.label, { a: 'end', avoid: false, g, k: true });
-    if (sy.label) c.text(c.x0 + 6, c.y1 + 14, sy.label, { a: 'start', avoid: false, g, k: true, halo: true });
+    if (sy.label) { if (sy.inside) c.text(c.x0 + 6, c.y1 + 14, sy.label, { a: 'start', avoid: false, g, k: true, halo: true }); else c.text(Math.max(4, c.x0 - c.m.l + 4), c.y1 - 13, sy.label + ' ↑', { a: 'start', avoid: false, g, k: true }); }
   };
   c.line = (pts, op) => { op = op || {}; const d = pts.filter(p => isFinite(p[0]) && isFinite(p[1])).map((p, i) => (i ? 'L' : 'M') + c.X(p[0]).toFixed(1) + ' ' + clamp(c.Y(p[1]), c.y1 - 2, c.y0 + 2).toFixed(1)).join(''); return mk('path', { d, class: 'ln', stroke: op.col || 'var(--s-ink)', 'stroke-width': op.w || 2.5, 'stroke-dasharray': op.dash || null, opacity: op.op || null }, op.g || c.gMain); };
   c.area = (top, bot, fill, op) => { const pts = top.map(p => [c.X(p[0]), c.clipY(p[1])]).concat(bot.slice().reverse().map(p => [c.X(p[0]), c.clipY(p[1])])); return mk('path', { d: 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z', fill, opacity: op == null ? 0.25 : op }, c.gBack); };
@@ -3927,7 +4034,7 @@ const uid = (() => { let n = 0; return p => (p || 'k') + (++n); })();
 K.slider = (host, o) => {
   const id = uid('s'), wrap = document.createElement('div'); wrap.className = 'ctl'; host.appendChild(wrap);
   const N = 1000, toP = v => o.log ? (Math.log(v / o.min) / Math.log(o.max / o.min)) : (v - o.min) / (o.max - o.min), fromP = p => o.log ? o.min * Math.pow(o.max / o.min, p) : o.min + p * (o.max - o.min);
-  wrap.innerHTML = `<label for="${id}">${o.label}<output id="${id}o"></output></label><input type="range" id="${id}" min="0" max="${N}" step="${o.step ? Math.max(1, Math.round(o.step / (o.max - o.min) * N)) : 1}">` + (o.detents ? `<div class="detents" aria-hidden="true">${o.detents.map(d => `<span style="left:${(toP(d[0]) * 100).toFixed(1)}%">${d[1]}</span>`).join('')}</div>` : '');
+  wrap.innerHTML = `<label for="${id}">${o.label}<output id="${id}o"></output></label><input type="range" id="${id}" aria-label="${esc(String(o.label).replace(/<[^>]+>/g, ''))}" min="0" max="${N}" step="${o.step ? Math.max(1, Math.round(o.step / (o.max - o.min) * N)) : 1}">` + (o.detents ? `<div class="detents" aria-hidden="true">${o.detents.map(d => `<span style="left:${(toP(d[0]) * 100).toFixed(1)}%">${d[1]}</span>`).join('')}</div>` : '');
   const inp = wrap.querySelector('input'), out = wrap.querySelector('output');
   let val = o.value;
   const show = () => { const p = toP(val); inp.value = Math.round(p * N); inp.style.setProperty('--p', (p * 100).toFixed(1) + '%'); const s = o.fmt ? o.fmt(val) : sig(val, 3); out.textContent = s; inp.setAttribute('aria-valuetext', s); };
@@ -4158,7 +4265,7 @@ W.loops = n => {
 };
 W.pathways = n => {
   tile(n);
-  n.innerHTML = `<table class="antbl"><thead><tr><th>Pathway</th><th>Core</th><th>Land-use change</th></tr></thead><tbody>${Object.keys(P.PATHWAYS).map(k => { const p = P.PATHWAYS[k]; return `<tr><td>${esc(p.name)}</td><td>${p.core == null ? 'set by the electricity' : p.core + ' g/MJ'}</td><td>${p.core == null ? '—' : p.iluc ? '+' + p.iluc : '0'}</td></tr>`; }).join('')}<tr><td>Fossil jet fuel</td><td colspan="2">89 g CO2e/MJ</td></tr></tbody></table><p class="small" style="margin:8px 0 0">CORSIA default life-cycle values, ICAO document “CORSIA Default Life Cycle Emissions Values for CORSIA Eligible Fuels” (June 2025). Land-use values shown are those for batches up to 31 December 2029.</p>`;
+  n.innerHTML = `<table class="antbl"><thead><tr><th>Pathway</th><th>Core</th><th>Land-use change</th></tr></thead><tbody>${Object.keys(P.PATHWAYS).map(k => { const p = P.PATHWAYS[k]; return `<tr><td>${esc(p.name)}</td><td>${p.core == null ? 'set by the electricity' : p.core + ' g/MJ'}</td><td>${p.core == null ? '—' : p.iluc ? '+' + p.iluc : '0'}</td></tr>`; }).join('')}<tr><td>Fossil jet fuel</td><td colspan="2">89 g CO2e/MJ</td></tr></tbody></table><p class="small" style="margin:8px 0 0">CORSIA default life-cycle values, ICAO document “CORSIA Default Life Cycle Emissions Values for CORSIA Eligible Fuels” (Document 06, June 2025): the current defaults with no time limit (sugarcane ethanol: integrated plant). Older, higher land-use values may still be used for batches made until the end of 2029.</p>`;
 };
 W.breath = n => {
   tile(n); let Ta = 5, rh = 70;
@@ -4726,8 +4833,8 @@ BN.certify = (host, ctx) => {
       const pts = z.phi.map((f, i) => [clamp(f, 0.2, 2.6), z.T[i]]); if (z.streams.length > 1) z.streams.forEach(sm => c.dot(clamp(sm.phi, 0.2, 2.6), sm.T, 5, 'var(--s-ink)'));
       c.line(pts, { col: '#ff4f00', w: 3, dash: '6 4' }); pts.forEach((q, i) => { c.dot(q[0], q[1], 6, '#ff4f00'); c.text(c.X(q[0]) + 8, c.Y(q[1]) - 8, ['zone 1', 'zone 2', 'exit'][i], { halo: true }); });
     } });
-    const cell = (k, label, val, cls) => `<div class="${cls}">${label}<b>${val}</b></div>`;
-    dash.innerHTML = `<div class="dash">${cell('nox', 'NOx Dp/Foo vs CAEP/8', `${fmt(r.DpFoo)} / ${fmt(r.lim)} (${r.margin >= 0 ? '−' : '+'}${Math.abs(Math.round(r.margin * 100))} %)`, r.checks.nox ? 'ok' : 'no')}${cell('blow', 'Idle blowout margin', `${Math.round(r.bm * 100)} % (chop ${Math.round(r.bmChop * 100)} %)`, r.checks.blow ? 'ok' : 'no')}${cell('smoke', 'Smoke number at take-off', sig(r.SN, 2), r.checks.smoke ? 'ok' : 'no')}${cell('liner', 'Hottest liner', `${fmt(r.liner)} K (limit ${fmt(r.linerLim)})`, r.checks.liner ? 'ok' : 'no')}${cell('pf', 'Exit pattern factor', r.pf.toFixed(2), r.checks.pf ? 'ok' : 'no')}${cell('self', 'Self-ignition margin', isFinite(r.selfIg) ? sig(r.selfIg, 2) + '×' : 'no premixer', r.checks.self ? 'ok' : 'no')}<div>CO at idle<b>${sig(r.COidle, 2)} g/kg</b></div><div class="${r.sing ? 'no' : ''}">Thermoacoustics<b>${r.sing ? 'may sing' : 'quiet'}</b></div></div>${r.sing ? '<p class="small" style="margin:6px 0 0">A lean premixed flame this lean is prone to singing. <a class="lnk" href="#b10" style="min-height:0;display:inline">See b10</a>.</p>' : ''}`;
+    const cell = (k, label, val, cls, sub) => `<div class="${cls}">${label}<b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+    dash.innerHTML = `<div class="dash">${cell('nox', 'NOx Dp/Foo vs CAEP/8', `${fmt(r.DpFoo)} / ${fmt(r.lim)}`, r.checks.nox ? 'ok' : 'no', `${Math.abs(Math.round(r.margin * 100))} % ${r.margin >= 0 ? 'under' : 'over'} the limit`)}${cell('blow', 'Idle blowout margin', `${Math.round(r.bm * 100)} %`, r.checks.blow ? 'ok' : 'no', `after a chop: ${Math.round(r.bmChop * 100)} %`)}${cell('smoke', 'Smoke number at take-off', sig(r.SN, 2), r.checks.smoke ? 'ok' : 'no')}${cell('liner', 'Hottest liner', `${fmt(r.liner)} K`, r.checks.liner ? 'ok' : 'no', `limit ${fmt(r.linerLim)} K`)}${cell('pf', 'Exit pattern factor', r.pf.toFixed(2), r.checks.pf ? 'ok' : 'no')}${cell('self', 'Self-ignition margin', isFinite(r.selfIg) ? sig(r.selfIg, 2) + '×' : 'no premixer', r.checks.self ? 'ok' : 'no')}<div>CO at idle<b>${sig(r.COidle, 2)} g/kg</b></div><div class="${r.sing ? 'no' : ''}">Thermoacoustics<b>${r.sing ? 'may sing' : 'quiet'}</b></div></div>${r.sing ? '<p class="small" style="margin:6px 0 0">A lean premixed flame this lean is prone to singing. <a class="lnk" href="#b10" style="min-height:0;display:inline">See b10</a>.</p>' : ''}`;
     const fails = Object.keys(r.checks).filter(k => !r.checks[k]);
     S.ro.innerHTML = r.pass ? '<b>Certified.</b> Every target met.' : `Still failing: ${fails.map(k => ({ nox: 'NOx margin (need 30 %)', blow: 'idle blowout margin (need 25 %)', smoke: 'smoke (need under 10)', liner: 'liner temperature', pf: 'pattern factor (need under 0.3)', self: 'self-ignition margin (need 2×)' }[k])).join(', ')}.`;
     S.cap.textContent = d.arch === 'conv' ? 'Conventional: the flame zone sits near φ 1.4 and the mixing drags it across the NOx island. Try another architecture.' : d.arch === 'rql' ? 'RQL: burn rich, quench fast. Faster quench, less NOx; too little dome air, more smoke.' : 'Lean staged: keep the main flame lean; lean on the pilot at idle so it does not blow out.';
@@ -4750,7 +4857,7 @@ BN.trail = (host, ctx) => {
   const isaT = ft => ft < 36089 ? 15 - 1.98 * ft / 1000 : -56.5, isaP = ft => ft < 36089 ? 1013.25 * Math.pow(1 - 6.8756e-6 * ft, 5.2559) : 226.32 * Math.exp(-(ft - 36089) / 20806);
   const rhProfile = f => (f >= 335 && f <= 355) ? 1.15 : 0.6;
   const draw = () => {
-    const TK = Tc + 273.15, e = rhi * P.eIce(TK), r = P.schmidtAppleman(TK, e, hpa * 100, eta, fuel), G = r.G, TLC = P.saTLC(G, Math.min(1, e / P.eLiq(TK)));
+    const TK = Tc + 273.15, e = rhi * P.eIce(TK), r = P.schmidtAppleman(TK, e, hpa * 100, eta, fuel), G = r.G, TLC = P.saTLC(G, Math.min(1, e / P.eLiq(TK))).TLC;
     if (eta0 == null) { eta0 = eta; tlm0 = r.TLM; }
     S.chart.innerHTML = '';
     K.chart(S.chart, { h: w => Math.min(300, Math.max(230, w * 0.62)), m: { l: 52, b: 40 }, x: { min: -70, max: -20, label: 'temperature, °C' }, y: { min: 0, max: 60, label: 'water vapour, Pa' }, aria: 'Schmidt-Appleman chart', draw: c => {
@@ -4765,9 +4872,9 @@ BN.trail = (host, ctx) => {
     sky.innerHTML = `<svg viewBox="0 0 320 70" width="100%" height="70" role="img" aria-label="Sky: ${verdict}"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5fa8"/><stop offset="1" stop-color="#8fb8e8"/></linearGradient></defs><rect width="320" height="70" fill="url(#sk)" rx="10"/>${r.forms ? `<path d="M40 34 L${r.persist ? 260 : 120} 34" stroke="#fff" stroke-width="${r.persist ? 10 : 4}" opacity="${r.persist ? 0.75 : 0.85}" stroke-linecap="round" ${r.persist ? 'filter="url(#skb)"' : ''}/>` : ''}<defs><filter id="skb"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M270 34 l16 -4 l0 8z M278 34 l-6 -10 h5 l8 10 l-8 10 h-5z" fill="#f4f1ea"/><text x="10" y="62" font-size="16" fill="#0c0f14" font-family="Inter Tight,sans-serif" font-weight="600">${verdict}</text></svg>`;
     // humidity profile and flight level choice
     prof.innerHTML = '';
-    K.chart(prof, { h: 190, m: { l: 52, b: 40 }, x: { min: 300, max: 410, label: 'flight level (hundreds of ft)', ticks: [300, 320, 340, 360, 380, 400] }, y: { min: 0.3, max: 1.4, label: 'humidity over ice', fmt: v => Math.round(v * 100) + '%' }, aria: 'Humidity profile with one ice-supersaturated layer (synthetic)', draw: c => {
+    K.chart(prof, { h: 210, m: { l: 52, b: 40 }, x: { min: 300, max: 410, label: 'flight level (hundreds of ft)', ticks: [300, 320, 340, 360, 380, 400] }, y: { min: 0.3, max: 1.4, label: 'humidity over ice', fmt: v => Math.round(v * 100) + '%' }, aria: 'Humidity profile with one ice-supersaturated layer (synthetic)', draw: c => {
       const pts = []; for (let f = 300; f <= 410; f += 1) pts.push([f, rhProfile(f)]); c.hguide(1, '100 %', '#8fb8e8', true); c.area(pts.filter(p => p[1] > 1), pts.filter(p => p[1] > 1).map(p => [p[0], 1]), '#ff7a2e', 0.3); c.line(pts, { col: 'var(--s-ink)' });
-      c.text(c.X(345), c.Y(1.25), 'ice-supersaturated layer', { a: 'middle', halo: true });
+      c.text(c.X(345), c.Y(1.34), 'ice-supersaturated layer', { a: 'middle', halo: true });
       c.handle({ id: 'fl', label: 'Flight level', get: () => [fl, rhProfile(fl)], set: x => { fl = clamp(Math.round(x / 10) * 10, 300, 410); draw(); }, step: [10, 0], text: () => 'FL' + fl });
     } });
     const ftl = fl * 100, Tfl = isaT(ftl) + 273.15, efl = rhProfile(fl) * P.eIce(Tfl), rf = P.schmidtAppleman(Tfl, efl, isaP(ftl) * 100, eta, fuel), pen = Math.abs(fl - 350) * 0.06;
@@ -4786,15 +4893,25 @@ BN.trail = (host, ctx) => {
 
 /* ---------------- b10 Make the fire sing ---------------- */
 BN.sing = (host, ctx) => {
-  const S = shell(host, ctx, { honest: 'model' }); let mode = 'tube', xf = 0.25, df = 0.25, Kf = 0.1, zeta = 0.02, damper = false, Lmm = 30;
-  let x = 1e-3, v = 0, hist = [], tSim = 0, env = [], raf = 0, sang = false, quiet = {}, wasSinging = false, lastChange = null, audio = null, vol = 0.3, hear = false;
-  const ch2 = K.div(host); host.insertBefore(ch2, S.ctl); const ch3 = K.div(host); host.insertBefore(ch3, S.ctl);
-  const modeSeg = K.seg(host, { options: [['tube', 'A pipe (180 Hz)'], ['ours', 'Our combustor (340 Hz)']], value: mode, onChange: m => { mode = m; reset(); build(); } }); host.insertBefore(modeSeg.el, S.chart);
-  const dyn = K.div(S.ctl, 'bwidget'), aud = K.div(S.ctl, 'bwidget');
+  const S = shell(host, ctx, { honest: 'model' }); let mode = 'tube', xf = 0.25, df = 0.25, Kf = 0.1, zeta = 0.02, damper = false, Lmm = 30, fast = false;
+  let x = 1e-3, v = 0, hist = [], tSim = 0, env = [], raf = 0, quiet = {}, audio = null, vol = 0.3, hear = false, tLast = 0, amp = 0;
+  host.classList.add('bsing');
+  // order: goals, mode, scope card, loudness, map card, controls, readout, caption
+  const modeSeg = K.seg(host, { options: [['tube', 'Pipe · 180 Hz'], ['ours', 'Combustor · 340 Hz']], value: mode, onChange: m => { mode = m; reset(); build(); } });
+  modeSeg.el.classList.add('segfull'); host.insertBefore(modeSeg.el, S.chart);
+  S.chart.className = 'scope';
+  const scHead = K.div(S.chart, 'schead'), scSvg = K.div(S.chart, 'scsvg'), scLeg = K.div(S.chart, 'leg');
+  const pill = K.div(scHead, 'stpill'); pill.setAttribute('aria-live', 'polite'); K.div(scHead, 'sclab', 'Scope');
+  const sp = K.seg(scHead, { options: [['0', 'Slow-mo'], ['1', 'Fast']], value: '0', onChange: k => { fast = k === '1'; } }); sp.el.classList.add('speed'); sp.el.querySelector('.segs').setAttribute('aria-label', 'Simulation speed');
+  scLeg.innerHTML = '<span><i class="sw-line"></i>pressure p′</span><span><i class="sw-dash"></i>flame heat q′</span><span><i class="sw-box warm"></i>in step: feeds the sound</span><span><i class="sw-box cool"></i>out of step: fights it</span>';
+  const loud = K.div(S.chart, 'loud'); const loudHead = K.div(loud, 'subhead'); const loudSvg = K.div(loud);
+  const mapCard = K.div(host, 'scope mapcard'); host.insertBefore(mapCard, S.ctl);
+  const mapHead = K.div(mapCard, 'subhead'), mapSvg = K.div(mapCard), mapLeg = K.div(mapCard, 'leg');
+  const dyn = K.div(S.ctl, 'bwidget'), aud = K.div(S.ctl, 'bwidget audbox');
   const f0 = () => mode === 'tube' ? 180 : 340, om = () => 2 * Math.PI * f0();
   const tau = () => mode === 'tube' ? df / f0() : Lmm / 40 / 1000; const g = () => mode === 'tube' ? Math.sin(2 * Math.PI * xf) : 1; const z = () => zeta + (damper ? 0.02 : 0);
   const sigma = () => P.rijkeRoot(om(), z(), Kf, g(), tau()).sigma;
-  const reset = () => { x = 1e-3; v = 0; hist = []; tSim = 0; env = []; };
+  const reset = () => { x = 1e-3; v = 0; hist = []; tSim = 0; env = []; amp = 0; };
   const step = (dt) => { // RK4 on the delay equation with saturation, in simulated seconds
     const w = om(), td = tau(), n = Math.max(1, Math.round(td / dt)), sat = 1;
     const getD = k => hist.length >= n - k ? hist[hist.length - n + k] || 0 : 0;
@@ -4803,62 +4920,85 @@ BN.sing = (host, ctx) => {
     const k1x = v, k1v = acc(x, v, xd0), k2x = v + dt / 2 * k1v, k2v = acc(x + dt / 2 * k1x, v + dt / 2 * k1v, xd1), k3x = v + dt / 2 * k2v, k3v = acc(x + dt / 2 * k2x, v + dt / 2 * k2v, xd1), k4x = v + dt * k3v, k4v = acc(x + dt * k3x, v + dt * k3v, xd2);
     x += dt / 6 * (k1x + 2 * k2x + 2 * k3x + k4x); v += dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v); hist.push(x); if (hist.length > 4000) hist.splice(0, hist.length - 3000); tSim += dt;
   };
-  let lastMap = '';
+  const chartH = (lo, hi, k) => w => Math.round(Math.min(hi, Math.max(lo, w * k)));
   const drawStatic = () => {
-    const sg = sigma(); ch3.innerHTML = '';
-    if (mode === 'tube') K.chart(ch3, { h: 200, m: { l: 52, b: 40 }, x: { min: 0, max: 1, label: 'flame position along the pipe', fmt: v => v.toFixed(2) }, y: { min: 0, max: 1, label: 'delay / period', fmt: v => v.toFixed(2) }, aria: 'Stability map over flame position and delay. Warm hatched cells grow.', draw: c => {
-      const nx = 28, ny = 20; c.defs.innerHTML = '<pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/></pattern>';
-      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const xx = (i + 0.5) / nx, yy = (j + 0.5) / ny, s = P.rijkeRoot(om(), z(), Kf, Math.sin(2 * Math.PI * xx), yy / f0()).sigma; const col = s > 0 ? `rgba(255,122,46,${clamp(0.25 + s / 120, 0.25, 0.85)})` : `rgba(63,156,255,${clamp(0.2 - s / 400, 0.2, 0.6)})`; c.rect(i / nx, j / ny, (i + 1) / nx, (j + 1) / ny, col, 1); if (s > 0) c.rect(i / nx, j / ny, (i + 1) / nx, (j + 1) / ny, 'url(#hz)', 1); }
-      c.text(c.X(0.05), c.Y(0.92), 'warm, hatched: it sings', { halo: true }); c.text(c.X(0.97), c.Y(0.08), 'blue: quiet', { a: 'end', halo: true });
-      c.handle({ id: 'fd', label: 'Flame position and delay', get: () => [xf, df], set: (a, b) => { const before = sigma(); xf = a; df = b; changed(before, a !== xf ? 'pos' : 'del'); drawStatic(); }, step: [0.02, 0.02], text: () => `position ${xf.toFixed(2)}, delay ${df.toFixed(2)} of a period` });
-    } });
-    else { const pts = []; for (let L = 10; L <= 100; L += 1) pts.push([L, P.rijkeRoot(om(), z(), Kf, 1, L / 40 / 1000).sigma]); K.chart(ch3, { h: 200, m: { l: 52, b: 40 }, x: { min: 10, max: 100, label: 'fuel path length, mm (flow 40 m/s)' }, y: { min: -120, max: 140, label: 'growth rate σ, 1/s' }, aria: 'Growth rate against fuel path length', draw: c => { c.rect(10, 0, 100, 140, '#ff7a2e', 0.12); c.hguide(0, 'neutral', 'var(--s-ink-3)'); c.line(pts, { col: '#ff7a2e' }); c.text(c.X(12), c.Y(120), 'grows: it sings', { halo: true }); c.handle({ id: 'L', label: 'Fuel path length', get: () => [Lmm, sigma()], set: a => { const b0 = sigma(); Lmm = Math.round(a); changed(b0, 'del'); drawStatic(); }, step: [1, 0], text: () => Lmm + ' mm' }); } }); }
-    S.ro.innerHTML = `Growth rate (exact root) <b>${sig(sg, 2)} /s</b>; first-order formula ${sig(P.rijkeFirst(om(), z(), Kf, g(), tau()), 2)} /s. ${sg > 0 ? `A hundredfold louder in ${fmt(Math.log(100) / sg * 1000)} ms.` : 'Disturbances die away.'}`;
+    const sg = sigma(); mapSvg.innerHTML = '';
+    if (mode === 'tube') {
+      mapHead.innerHTML = '<b>Where does it sing?</b><span>drag the dot</span>';
+      mapLeg.innerHTML = '<span><i class="sw-box warm hatch"></i>sings (grows)</span><span><i class="sw-box cool"></i>quiet (dies away)</span>';
+      K.chart(mapSvg, { h: chartH(230, 300, 0.74), m: { l: 52, r: 16, t: 12, b: 50 }, x: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], label: 'flame position, bottom → top of pipe', fmt: v => v === 0 ? '0' : v === 1 ? '1' : v.toFixed(2) }, y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], label: 'delay ÷ period', fmt: v => v === 0 ? '0' : v === 1 ? '1' : v.toFixed(2) }, aria: 'Stability map: flame position along the pipe across, delay as a fraction of the period up. Warm hatched cells sing, blue cells are quiet.', draw: c => {
+        const nx = 28, ny = 20; c.defs.innerHTML = '<pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/></pattern>';
+        for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const xx = (i + 0.5) / nx, yy = (j + 0.5) / ny, s = P.rijkeRoot(om(), z(), Kf, Math.sin(2 * Math.PI * xx), yy / f0()).sigma; const col = s > 0 ? `rgba(255,122,46,${clamp(0.3 + s / 120, 0.3, 0.85)})` : `rgba(63,156,255,${clamp(0.18 - s / 400, 0.18, 0.5)})`; c.rect(i / nx, j / ny, (i + 1) / nx, (j + 1) / ny, col, 1); if (s > 0) c.rect(i / nx, j / ny, (i + 1) / nx, (j + 1) / ny, 'url(#hz)', 1); }
+        c.handle({ id: 'fd', label: 'Flame position and delay', get: () => [xf, df], set: (a, b) => { const before = sigma(); const how = a !== xf ? 'pos' : 'del'; xf = a; df = b; changed(before, how); syncSliders(); drawStatic(); }, step: [0.02, 0.02], text: () => `position ${xf.toFixed(2)}, delay ${df.toFixed(2)} of a period` });
+      } });
+    } else {
+      mapHead.innerHTML = '<b>Growth rate against fuel path</b><span>drag the dot</span>';
+      mapLeg.innerHTML = '<span><i class="sw-box warm"></i>above zero: it sings</span><span><i class="sw-box cool"></i>below zero: quiet</span>';
+      const pts = []; for (let L = 10; L <= 100; L += 1) pts.push([L, P.rijkeRoot(om(), z(), Kf, 1, L / 40 / 1000).sigma]);
+      K.chart(mapSvg, { h: chartH(220, 280, 0.66), m: { l: 52, r: 16, t: 12, b: 50 }, x: { min: 10, max: 100, label: 'fuel path length, mm (flow 40 m/s)' }, y: { min: -260, max: 160, ticks: [-200, -100, 0, 100], label: 'growth rate σ, 1/s' }, aria: 'Growth rate against fuel path length. Above zero the combustor sings.', draw: c => {
+        c.rect(10, 0, 100, 160, '#ff7a2e', 0.14); c.rect(10, -260, 100, 0, '#3f9cff', 0.1); c.hguide(0, null, 'var(--s-ink-3)'); c.line(pts, { col: '#ff7a2e', w: 3 });
+        c.handle({ id: 'L', label: 'Fuel path length', get: () => [Lmm, sigma()], set: a => { const b0 = sigma(); Lmm = Math.round(a); changed(b0, 'del'); syncSliders(); drawStatic(); }, step: [1, 0], text: () => Lmm + ' mm' });
+      } });
+    }
+    S.ro.innerHTML = `Growth rate <b>${sig(sg, 2)} /s</b> (first-order formula ${sig(P.rijkeFirst(om(), z(), Kf, g(), tau()), 2)} /s). ${sg > 0 ? `A hundredfold louder in <b>${fmt(Math.log(100) / sg * 1000)} ms</b>.` : 'Disturbances die away.'}`;
     if (mode === 'ours' && sg < 0) S.g.done(2, `${Lmm} mm: the delay now lands the heat on low pressure.`);
+    if (B.rm()) settle();
   };
   const changed = (before, how) => { const after = sigma(); if (before > 0 && after < 0) { quiet[how] = true; if (Object.keys(quiet).length >= 3) S.g.done(1, 'Position, delay and damping: three ways to silence it.'); } };
-  const frame = () => {
-    const slow = f0() / 1.4, dtWall = 1 / 60, dt = (1 / f0()) / 40, nSteps = Math.round(dtWall / slow / dt * 40) || 1;
-    if (!B.rm()) for (let i = 0; i < Math.max(1, Math.round(dtWall * f0() / slow * 40)); i++) step(dt);
-    let amp = 0; for (let i = Math.max(0, hist.length - 60); i < hist.length; i++) amp = Math.max(amp, Math.abs(hist[i])); env.push(amp); if (env.length > 240) env.shift();
-    if (amp > 0.5) { sang = true; S.g.done(0, 'A limit cycle: the flame term saturates.'); }
-    S.chart.innerHTML = '';
+  let sl = {};
+  const syncSliders = () => { if (sl.pos) sl.pos.set(xf, true); if (sl.del) sl.del.set(df, true); if (sl.len) sl.len.set(Lmm, true); };
+  const state = () => { const sg = sigma(); return sg > 0 ? (amp > 0.5 ? ['sing', 'Singing'] : ['grow', 'Growing']) : ['quiet', 'Quiet']; };
+  const render = () => {
+    let a = 0; for (let i = Math.max(0, hist.length - 60); i < hist.length; i++) a = Math.max(a, Math.abs(hist[i])); amp = a; env.push(a); if (env.length > 240) env.shift();
+    if (a > 0.5) S.g.done(0, 'A limit cycle: the flame term saturates.');
+    const [st, stName] = state();
+    if (pill.dataset.st !== st) { pill.dataset.st = st; pill.className = 'stpill st-' + st; pill.innerHTML = '<i></i>' + stName; }
+    scSvg.innerHTML = '';
     const n = Math.min(hist.length, 120), xs = hist.slice(-n), Td = Math.round(tau() / ((1 / f0()) / 40));
-    K.chart(S.chart, { h: 170, m: { l: 52, b: 34 }, x: { min: 0, max: 3, ticks: [0, 1, 2, 3], label: 'periods', fmt: v => String(v) }, y: { min: -1.3, max: 1.3, ticks: [-1, 0, 1], label: 'p′ and q′' }, aria: 'Scope: pressure and heat release; shaded warm where the flame feeds the sound', draw: c => {
-      const scale = Math.max(1e-6, Math.max(...xs.map(Math.abs), 1e-6)), N = xs.length;
-      const p = xs.map((q, i) => [i / 40, q / scale]), qq = xs.map((_, i) => { const k = hist.length - N + i - Td; const val = k >= 0 ? hist[k] : 0; return [i / 40, -g() * Math.tanh(val) / Math.max(Math.tanh(scale), 1e-6)]; });
-      for (let i = 0; i < N - 1; i++) { const prod = p[i][1] * qq[i][1]; c.rect(p[i][0], 0, p[i + 1][0], p[i][1], prod > 0 ? '#ff7a2e' : '#3f9cff', 0.25); }
-      c.line(p, { col: 'var(--s-ink)' }); c.line(qq, { col: '#ff7a2e', dash: '5 4' }); c.text(c.X(0.05), c.Y(1.15), 'p′ pressure', { halo: true }); c.text(c.X(1.6), c.Y(1.15), 'q′ flame heat (dashed)', { col: '#ff7a2e', halo: true });
+    K.chart(scSvg, { h: chartH(190, 240, 0.56), m: { l: 40, r: 12, t: 10, b: 42 }, x: { min: 0, max: 3, ticks: [0, 1, 2, 3], label: 'cycles of the sound → now', fmt: v => String(v) }, y: { min: -1.3, max: 1.3, ticks: [-1, 0, 1], fmt: v => v > 0 ? '+' : v < 0 ? '−' : '0' }, aria: 'Scope: pressure (solid) and flame heat release (dashed); shaded warm where they are in step and the flame feeds the sound, blue where they fight', draw: c => {
+      const scale = Math.max(1e-6, Math.max(...xs.map(Math.abs), 1e-6)), N = xs.length, off = 3 - N / 40;
+      const p = xs.map((q, i) => [off + i / 40, q / scale]), qq = xs.map((_, i) => { const k = hist.length - N + i - Td; const val = k >= 0 ? hist[k] : 0; return [off + i / 40, -g() * Math.tanh(val) / Math.max(Math.tanh(scale), 1e-6)]; });
+      for (let i = 0; i < N - 1; i++) { const prod = p[i][1] * qq[i][1]; c.rect(p[i][0], 0, p[i + 1][0], p[i][1], prod > 0 ? '#ff7a2e' : '#3f9cff', 0.3); }
+      c.line(p, { col: 'var(--s-ink)', w: 2.5 }); c.line(qq, { col: '#ff7a2e', dash: '6 4', w: 2.5 });
     } });
-    ch2.innerHTML = '';
-    K.chart(ch2, { h: 120, m: { l: 52, b: 30 }, x: { min: 0, max: 240, ticks: [] }, y: { min: 1e-4, max: 3, log: true, label: 'loudness', fmt: () => '' }, aria: 'Amplitude growing to a limit cycle', draw: c => { c.line(env.map((a, i) => [i, Math.max(a, 1e-4)]), { col: '#ff7a2e' }); c.text(c.x1 - 4, c.y0 - 6, 'now', { a: 'end' }); } });
-    const sg = sigma(); if (sg > 0 && amp > 0.05) wasSinging = true;
-    S.cap.textContent = sg > 0 ? (amp > 0.5 ? 'Singing: the heat pulses arrive while pressure is high, feeding the wave every cycle until the flame saturates.' : 'Growing: warm shading wins over blue.') : 'Quiet: the heat pulses arrive while pressure is low and fight the wave.';
-    if (B.stage) B.stage.setSound({ amp: clamp(amp, 0, 1), mode: 0, freq: 2 * Math.PI * 1.4 });
-    if (audio) audio.g.gain.setTargetAtTime(hear ? Math.min(0.2, vol * clamp(amp, 0, 1) * 0.25) : 0, audio.ctx.currentTime, 0.05);
-    if (n && host.isConnected && !B.rm()) raf = setTimeout(() => requestAnimationFrame(frame), 33); else if (B.rm() && host.isConnected) { /* static cycle under reduced motion */ }
+    loudHead.innerHTML = `<b>Loudness</b><span>${a > 1e-6 ? `${fmt(Math.max(1, a / 1e-3))}× the first kick` : ''}</span>`;
+    loudSvg.innerHTML = '';
+    K.chart(loudSvg, { h: 76, m: { l: 40, r: 12, t: 6, b: 8 }, x: { min: 0, max: 240, ticks: [] }, y: { min: 1e-4, max: 3, log: true, ticks: [] }, aria: 'Loudness on a log scale: grows in a straight line, then levels off at a limit cycle', draw: c => { const e = env.map((q, i) => [i + 240 - env.length, Math.max(q, 1e-4)]); if (e.length > 1) { c.area(e, e.map(q => [q[0], 1e-4]), '#ff7a2e', 0.18); c.line(e, { col: '#ff7a2e', w: 2.5 }); } } });
+    S.cap.textContent = st === 'sing' ? 'Singing: the heat pulses arrive while pressure is high, feeding the wave every cycle until the flame saturates.' : st === 'grow' ? 'Growing: warm shading (in step) beats blue, so each cycle is a little louder.' : 'Quiet: the heat pulses arrive while pressure is low and fight the wave.';
+    if (B.stage) B.stage.setSound({ amp: clamp(a, 0, 1), mode: 0, freq: 2 * Math.PI * 1.4 });
+    if (audio) audio.g.gain.setTargetAtTime(hear ? Math.min(0.2, vol * clamp(a, 0, 1) * 0.25) : 0, audio.ctx.currentTime, 0.05);
   };
+  const frame = () => {
+    const now = performance.now(), el = Math.min(0.1, tLast ? (now - tLast) / 1000 : 1 / 30); tLast = now;
+    const nSteps = clamp(Math.round(el * (fast ? 24 : 1.4) * 40), 1, 400); // 1.4 cycles a second in slow-mo, about 17x faster in fast
+    for (let i = 0; i < nSteps; i++) step((1 / f0()) / 40);
+    render();
+    if (host.isConnected && !B.rm()) raf = setTimeout(() => requestAnimationFrame(frame), 33);
+  };
+  const settle = () => { reset(); for (let i = 0; i < 6000; i++) step((1 / f0()) / 40); env = []; for (let i = 0; i < 240; i++) env.push(Math.abs(hist[Math.max(0, hist.length - 1 - (240 - i) * 20)] || 0)); render(); };
   const build = () => {
-    dyn.innerHTML = '';
+    dyn.innerHTML = ''; sl = {};
     if (mode === 'tube') {
-      K.slider(dyn, { label: 'Flame position along the pipe', min: 0, max: 1, step: 0.01, value: xf, fmt: v => v.toFixed(2) + ' L', onInput: val => { const b = sigma(); xf = val; changed(b, 'pos'); drawStatic(); } });
-      K.slider(dyn, { label: 'Delay τ as a fraction of the period', min: 0, max: 1, step: 0.01, value: df, fmt: v => v.toFixed(2), onInput: val => { const b = sigma(); df = val; changed(b, 'del'); drawStatic(); } });
-    } else K.slider(dyn, { label: 'Fuel path length (injector to flame)', min: 10, max: 100, step: 1, value: Lmm, fmt: v => Math.round(v) + ' mm', onInput: val => { const b = sigma(); Lmm = val; changed(b, 'del'); drawStatic(); } });
+      sl.pos = K.slider(dyn, { label: 'Flame position along the pipe', min: 0, max: 1, step: 0.01, value: xf, fmt: v => v.toFixed(2) + ' L', onInput: val => { const b = sigma(); xf = val; changed(b, 'pos'); drawStatic(); } });
+      sl.del = K.slider(dyn, { label: 'Delay τ ÷ period', min: 0, max: 1, step: 0.01, value: df, fmt: v => v.toFixed(2), onInput: val => { const b = sigma(); df = val; changed(b, 'del'); drawStatic(); } });
+    } else sl.len = K.slider(dyn, { label: 'Fuel path, injector to flame', min: 10, max: 100, step: 1, value: Lmm, fmt: v => Math.round(v) + ' mm', onInput: val => { const b = sigma(); Lmm = val; changed(b, 'del'); drawStatic(); } });
     K.slider(dyn, { label: 'Flame strength K', min: 0, max: 0.3, step: 0.005, value: Kf, fmt: v => v.toFixed(3), onInput: val => { Kf = val; drawStatic(); } });
     K.slider(dyn, { label: 'Damping ζ', min: 0.005, max: 0.05, step: 0.001, value: zeta, fmt: v => v.toFixed(3), onInput: val => { const b = sigma(); zeta = val; changed(b, 'damp'); drawStatic(); } });
-    const db = K.btn(dyn, damper ? 'Remove the damper' : 'Add a damper (+0.02)', () => { const b = sigma(); damper = !damper; changed(b, 'damp'); build(); drawStatic(); }); db.setAttribute('aria-pressed', damper);
-    K.btn(dyn, 'Kick it again', reset);
-    if (B.stage) { B.stage.flyTo(mode === 'ours' ? 'ring' : 'ring'); B.stage.setLayer('sound', true); }
+    const row = K.div(dyn, 'btnrow');
+    const db = K.btn(row, damper ? 'Remove the damper' : 'Add a damper (+0.02)', () => { const b = sigma(); damper = !damper; changed(b, 'damp'); build(); }); db.setAttribute('aria-pressed', damper);
+    K.btn(row, 'Kick it again', () => { reset(); if (B.rm()) settle(); });
+    if (B.stage) { B.stage.flyTo('ring'); B.stage.setLayer('sound', true); }
     drawStatic();
   };
-  aud.innerHTML = '<p class="small" style="margin:0">Sound is off until you press Hear it. It follows the loudness, capped at a safe level.</p>';
-  const hb = K.btn(aud, 'Hear it', () => { hear = !hear; hb.textContent = hear ? 'Stop the sound' : 'Hear it'; hb.setAttribute('aria-pressed', hear);
+  aud.innerHTML = '<p class="small" style="margin:0">Sound stays off until you press Hear it. It follows the loudness, capped at a safe level.</p>';
+  const arow = K.div(aud, 'btnrow');
+  const hb = K.btn(arow, 'Hear it', () => { hear = !hear; hb.textContent = hear ? 'Stop the sound' : 'Hear it'; hb.setAttribute('aria-pressed', hear);
     if (hear && !audio) { try { const AC = window.AudioContext || window.webkitAudioContext; const ctx2 = new AC(); const o = ctx2.createOscillator(), gg = ctx2.createGain(); o.type = 'sine'; o.frequency.value = f0(); gg.gain.value = 0; o.connect(gg).connect(ctx2.destination); o.start(); audio = { ctx: ctx2, o, g: gg }; } catch (e) { hb.textContent = 'Sound not available here'; } }
     if (audio) audio.o.frequency.value = f0(); });
   hb.setAttribute('aria-pressed', 'false');
   K.slider(aud, { label: 'Volume', min: 0, max: 1, step: 0.05, value: vol, fmt: v => Math.round(v * 100) + ' %', onInput: val => { vol = val; } });
-  build(); frame();
-  if (B.rm()) { for (let i = 0; i < 6000; i++) step((1 / f0()) / 40); frame(); }
+  build();
+  if (B.rm()) settle(); else frame();
   return { destroy() { clearTimeout(raf); if (audio) { try { audio.o.stop(); audio.ctx.close(); } catch (e) {} } B.stage && B.stage.setSound({ amp: 0 }); B.stage && B.stage.setLayer('sound', false); } };
 };
 
