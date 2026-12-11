@@ -302,7 +302,7 @@ select.sel{width:100%;height:44px;margin-top:6px;border-radius:12px;border:1px s
 .placeholder-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--ink-3);font-size:14px}
 
 /* ===== intro dimming (desktop dock) ===== */
-#sl-app[data-mode="intro"][data-layout="dock"] .row:not(.hero),#sl-app[data-mode="intro"][data-layout="dock"] .more-btn,#sl-app[data-mode="intro"][data-layout="dock"] .cgroup-h,#sl-app[data-mode="intro"][data-layout="dock"] #sl-dock-head{opacity:.4;transition:opacity var(--t-med)}
+#sl-app[data-mode="intro"][data-layout="dock"] .row:not(.hero),#sl-app[data-mode="intro"][data-layout="dock"] .more-btn,#sl-app[data-mode="intro"][data-layout="dock"] .cgroup-h,#sl-app[data-mode="intro"][data-layout="dock"] #sl-dock-head{opacity:.58;transition:opacity var(--t-med)}
 .pulse-once{animation:pulse 900ms var(--ease-out) 1}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #ff4f0099}100%{box-shadow:0 0 0 18px #ff4f0000}}
 .hero.pulse-once input[type=range]::-webkit-slider-thumb{animation:thumbPulse 900ms var(--ease-out) 1}
@@ -372,7 +372,58 @@ select.sel{width:100%;height:44px;margin-top:6px;border-radius:12px;border:1px s
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:0ms!important;animation:none!important}}
 #sl-app.rm *{transition-duration:0ms!important;animation:none!important}
+
+/* ===== polish pass 1 (critique 18, 32-36) ===== */
+#sl-more-controls{padding:0 16px 8px}
+/* 33: one orange per state - secondary links are ink with an underline */
+.link,.why{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--ink-3)}
+.sheet .link,.pop .link,.sheet .why,.relink{color:var(--s-ink);text-decoration-color:var(--s-ink-3)}
+.link:hover,.why:hover,.relink:hover{text-decoration-color:currentColor}
+.relink{text-decoration:underline;text-underline-offset:3px}
+/* 34: no focus ring after a pointer open; keyboard users keep it */
+html[data-input="pointer"] .pop :focus-visible,html[data-input="pointer"] .sheet :focus-visible,html[data-input="pointer"] #sl-dock :focus-visible{outline:none}
+html[data-input="pointer"] input[type=range]:focus-visible{outline:none}
+/* 35: light theme tracks and thumbs */
+#sl-app[data-theme="light"] input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--s-ink) 0,var(--s-ink) var(--fill),#d9d4c8 var(--fill))}
+#sl-app[data-theme="light"] input[type=range]::-moz-range-track{background:#d9d4c8}
+#sl-app[data-theme="light"] input[type=range]::-webkit-slider-thumb{background:#fff;box-shadow:inset 0 0 0 1.5px var(--s-ink),0 1px 3px rgba(0,0,0,.18)}
+#sl-app[data-theme="light"] input[type=range]::-moz-range-thumb{background:#fff;box-shadow:inset 0 0 0 1.5px var(--s-ink)}
+#sl-app[data-theme="light"] .hero input[type=range]::-webkit-slider-thumb{background:var(--accent);box-shadow:0 0 0 2px var(--surface),0 1px 4px rgba(0,0,0,.25)}
+#sl-app[data-theme="light"] .hero input[type=range]::-moz-range-thumb{background:var(--accent)}
+#sl-app[data-theme="light"].has-primary .hero input[type=range]::-webkit-slider-thumb{background:#fff;box-shadow:inset 0 0 0 1.5px var(--s-ink)}
+/* 32: long popovers - pinned close and a bottom fade that says there is more */
+.pop .x{position:sticky;float:right;top:-10px;margin:-10px -12px -34px 8px;z-index:2;background:var(--surface)}
+.pop::after{content:"";display:block;position:sticky;bottom:-16px;height:24px;margin:0 -20px -16px;background:linear-gradient(rgba(0,0,0,0),var(--surface));pointer-events:none;clear:both}
+/* 23: compare pill shrinks to an "A" badge on narrow screens and while the drawer is open; toast never sits on a sheet */
+.pill-a .pa-short{display:none}
+@media (max-width:479px){.pill-a .pa-long{display:none}.pill-a .pa-short{display:inline}.pill-a{padding-left:12px}}
+#sl-app:has(#sl-compare.on) .pill-a .pa-long{display:none}
+#sl-app:has(#sl-compare.on) .pill-a .pa-short{display:inline}
+#sl-app:has(#sl-compare.on) #sl-a-pill{visibility:hidden}
+#sl-app[data-layout="dock"] #sl-toast{bottom:214px}
+#sl-app[data-layout="sheet"]:has(#sl-compare.on) #sl-toast{bottom:auto;top:56px}
+/* 24: mission rows - one-line title, goal, then the level chip on its own line; tick at the right */
+.mitem{align-items:flex-start;min-height:72px}
+.mitem .mid{padding-top:2px}
+.mitem .mt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mitem .mtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mitem .mg{font-size:14px;line-height:20px;color:var(--s-ink-2);font-weight:400}
+.mitem .levelpill{align-self:flex-start;height:24px;margin-top:4px;padding:0 10px}
+.mitem .done,.mitem .todo{flex:none;margin-top:2px}
+/* 38: view buttons carry a short 14 px label on desktop */
+#sl-view .vb{display:flex;flex-direction:column;align-items:center;gap:2px;width:60px;margin-right:-8px}
+#sl-view .vlab{font-size:14px;line-height:16px;color:var(--ink-2);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+#sl-view .vb:hover .vlab,#sl-view .vb:focus-within .vlab{color:var(--ink)}
+#sl-view{gap:6px}
+.peekhint{font-size:14px;line-height:18px;color:var(--s-ink-2);text-align:center;padding:2px 0 4px}
+/* 25: the chart tab row scrolls, with a fade that says more tabs exist */
+#sl-chart-tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);padding-right:28px;scroll-padding-right:28px}
+/* 17: predict chips never sit transparent over the model */
+.predict .outlined{background:var(--stage-raise)}
+#sl-app[data-layout="sheet"] .predict .outlined{background:var(--surface);color:var(--s-ink);border-color:var(--s-line)}
 </style>
+<script>/* input modality: hide focus rings after pointer opens, keep them for keyboard (critique 34) */
+(function(){var h=document.documentElement;addEventListener('pointerdown',function(){h.dataset.input='pointer'},true);addEventListener('keydown',function(e){if(!e.metaKey&&!e.ctrlKey&&!e.altKey)h.dataset.input='keyboard'},true)})();</script>
 </head>
 <body>
 <div id="sl-app" data-layout="dock" data-workbench="blade" data-mode="intro" data-theme="dark" data-level="1" data-detent="peek" data-sheettab="shape">

@@ -980,7 +980,7 @@ function makeBladeBench() {
       for (let i = 0; i <= 18; i++) { const t = i / 18; prof.push([xt + Ls * t, hr * 0.99 * Math.pow(Math.sin(Math.PI / 2 * t), 0.72)]); }
       const sp = revolve(prof.concat([[x0, 0]]), 0, 360, segs);
       for (let i = 0; i < sp.pos.length / 3; i++) { sp.uv[i * 2] = 0.5 + sp.pos[i * 3 + 2] / (2.05 * hr); sp.uv[i * 2 + 1] = 0.5 + sp.pos[i * 3 + 1] / (2.05 * hr); }
-      const smat = B.own(new T.MeshStandardMaterial({ map: B.own(spiralTex()), metalness: .15, roughness: .42, envMapIntensity: .6, clippingPlanes: clip }));
+      const smat = B.own(new T.MeshStandardMaterial({ map: B.own(spiralTex()), color: '#c4c8cd', metalness: .15, roughness: .5, envMapIntensity: .45, clippingPlanes: clip })); /* the white spiral stays below clipping (critique 39) */
       hubG.add(mesh(B.own(toGeo(sp)), smat, 'spinner'));
       const hub = revolve([[x0, hr], [x1, hr], [x1 + 0.02, hr - 0.03], [x1 + 0.02, 0.2], [x1 + 0.28, 0.12], [x1 + 0.6, 0.12], [x1 + 0.6, 0], [x0, 0]], 0, 360, segs);
       hubG.add(mesh(B.own(toGeo(hub)), lmat('drum'), 'hub'));
@@ -994,11 +994,14 @@ function makeBladeBench() {
     const xc0 = x0 - 0.2, xc1 = x1 + 0.2, rin = 1.0, t = 0.07;
     const loop = [[xc0, rin], [xc1, rin], [xc1, rin + t + 0.07], [xc1 - 0.045, rin + t + 0.07], [xc1 - 0.045, rin + t], [xc0 + 0.045, rin + t], [xc0 + 0.045, rin + t + 0.07], [xc0, rin + t + 0.07]];
     const cutKey = 'section';
-    const cg = toGeo(revolve(loop, 120, 360, segs));
+    const cseg = Math.max(96, segs); /* a smooth casing: no facets on the ring (critique 39) */
+    const cg = toGeo(revolve(loop, 120, 360, cseg));
     statics.add(mesh(B.own(cg), [lmat(S.part === 'turb' ? 'nickel' : 'casing'), lmat(cutKey)], 'casing'));
     /* abradable rub strip over the tips: a darker band inside the casing */
-    const rub = revolve([[a0 - 0.02, rin - 0.003], [a1 + 0.02, rin - 0.003], [a1 + 0.02, rin], [a0 - 0.02, rin]], 120, 360, segs);
+    const rub = revolve([[a0 - 0.02, rin - 0.003], [a1 + 0.02, rin - 0.003], [a1 + 0.02, rin], [a0 - 0.02, rin]], 120, 360, cseg);
     statics.add(mesh(B.own(toGeo(rub)), [lmat('liner'), lmat('liner')], 'rub'));
+    /* fan: the acoustic liner ahead of the blades, a darker band set into the casing */
+    if (S.part === 'fan' && a0 - 0.06 > xc0 + 0.05) { const lin = revolve([[xc0 + 0.05, rin - 0.002], [a0 - 0.06, rin - 0.002], [a0 - 0.06, rin], [xc0 + 0.05, rin]], 120, 360, cseg); statics.add(mesh(B.own(toGeo(lin)), [lmat('liner'), lmat('liner')], 'liner')); }
     S.casing = [xc0, xc1, rin + t + 0.07];
     /* turbine: the fixed nozzle guide vanes upstream, kept only in the remaining sweep, glowing with the gas */
     if (vaneIM) { statics.remove(vaneIM); }
@@ -1295,6 +1298,7 @@ function makeBladeBench() {
     if (bladeIM) { spin.remove(bladeIM); bladeIM = null; }
     buildBlades(); buildHubCasing(); readResult(result); buildRibbons(); buildRings(); buildHandle(); buildShock(); buildTriangles(); applyFlowLook(); applyClip(B.poseName);
     if (S.overlay === 'stress') applyStress();
+    if (G.pinnedDesign) B.setGhost(G.pinnedDesign);
     B.anchorsUpdate(); B.built = true; B.dirty = false;
   };
   B.onDesign = function (design, paths, ui) {
@@ -1309,6 +1313,7 @@ function makeBladeBench() {
     if (hubChanged) buildHubCasing();
     buildRibbons(); buildRings(); buildHandle(); buildShock(); buildTriangles();
     if (S.overlay === 'stress') applyStress();
+    if (G.pinnedDesign) B.setGhost(G.pinnedDesign); /* A's blade stays visible as the design moves away from it */
     B.anchorsUpdate(); S.lastRebuildMs = now() - t0;
     return true;
   };
@@ -1434,14 +1439,14 @@ function makeBladeBench() {
   };
   B.dragStart = () => { const p = handle ? handle.getWorldPosition(new T.Vector3()) : new T.Vector3(0, 1, 0), ph = Math.atan2(p.z, p.y); return { stagger: S.row.stagger, tH: new T.Vector3(0, -Math.sin(ph), Math.cos(ph)) }; };
   B.setGhost = function (pinnedDesign) {
-    if (ghost) { spin.remove(ghost); B.clear(ghost); ghost = null; }
+    if (ghost) { if (ghost.parent) ghost.parent.remove(ghost); B.clear(ghost); ghost = null; }
     if (!pinnedDesign) return;
     const pr = rowOf(pinnedDesign, S.part); if (JSON.stringify(pr) === JSON.stringify(S.row)) return;
     const g = toGeo(loftBlade(bladeSpec(pr, S.part), G.tier.J, G.tier.n, { rootCap: true }));
     ghost = new T.Group();
-    const fill = new T.Mesh(B.own(g), B.own(new T.MeshBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: 0.14, depthWrite: false })));
-    const edges = new T.LineSegments(B.own(new T.EdgesGeometry(g, 25)), B.own(new T.LineBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: 0.4, depthWrite: false })));
-    ghost.add(fill, edges); ghost.renderOrder = 7; ghost.rotation.x = hero.rotation.x; spin.add(ghost);
+    const fill = new T.Mesh(B.own(g), B.own(new T.MeshBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: 0.1, depthWrite: false, side: T.DoubleSide })));
+    const edges = new T.LineSegments(B.own(new T.EdgesGeometry(g, 25)), B.own(new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false, depthTest: false })));
+    ghost.add(fill, edges); ghost.renderOrder = 7; hero.add(ghost); /* rides with the hero blade, even after it re-attaches */
   };
   B.describe = function () {
     const r = S.row, nm = { fan: 'Fan', comp: 'Compressor', turb: 'Turbine' }[S.part];
@@ -3294,7 +3299,7 @@ function onSelect(ev) {
   if ('block' in ev && B.select) B.select(ev.block);
   G.dirty = true;
 }
-function onCompare(ev) { const p = ev && ev.pinned; Object.values(G.benches).forEach(B => { if (B.setGhost && B === G.bench) { try { B.setGhost(p ? (p.design || p) : null); } catch (e) { G.errors.push('ghost: ' + e.message); } } }); G.dirty = true; }
+function onCompare(ev) { const p = ev && ev.pinned; G.pinnedDesign = p ? (p.design || p) : null; Object.values(G.benches).forEach(B => { if (B.setGhost && B === G.bench) { try { B.setGhost(p ? (p.design || p) : null); } catch (e) { G.errors.push('ghost: ' + e.message); } } }); G.dirty = true; }
 function onSafe(ev) {
   if (!ev || !(ev.w > 0) || !(ev.h > 0)) return;
   G.safe = { x: +ev.x || 0, y: +ev.y || 0, w: +ev.w, h: +ev.h, layout: ev.layout }; G.safeFromUI = true;

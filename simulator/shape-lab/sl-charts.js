@@ -19,7 +19,7 @@
     for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toPrecision(12));
     return out;
   }
-  const fmtT = v => { const a = Math.abs(v); return a >= 1000 ? (v / 1000).toFixed(a >= 10000 ? 0 : 1) + 'k' : a >= 10 || v === 0 ? String(Math.round(v)) : a >= 1 ? (+v.toFixed(1)).toString() : (+v.toFixed(2)).toString(); };
+  const fmtT = v => { const a = Math.abs(v); return a >= 1000 ? (a >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : Math.round(v).toLocaleString('en-US')) : a >= 10 || v === 0 ? String(Math.round(v)) : a >= 1 ? (+v.toFixed(1)).toString() : (+v.toFixed(2)).toString(); };
   /* a frame: x and y scales, axes with few labels */
   function frame(ctx, w, h, th, o) {
     const padL = o.padL != null ? o.padL : 44, padR = o.padR != null ? o.padR : 12, padT = o.padT != null ? o.padT : 10, padB = o.padB != null ? o.padB : 36;
@@ -74,19 +74,29 @@
     hit: [],
     draw(ctx, w, h, d, th) {
       const p = P_(d); this.hit = []; if (!p || !p.span) return empty(ctx, w, h, th, 'No blade row here.');
-      const turb = d.ui.part === 'turb', cols = p.span.length, cw = w / cols, maxU = Math.max(...p.span.map(s => Math.max(s.U, (turb ? s.c2 : s.w1) || 0))) || 1;
-      const scale = Math.min(cw * 0.78, (h - 78)) / maxU;
+      const turb = d.ui.part === 'turb', cols = p.span.length, cw = w / cols;
+      /* scale so the widest triangle fills its cell and the tallest fills the height (critique 27) */
+      const swirlX = s => turb ? Math.abs(Math.tan((s.alpha2 || 0) * Math.PI / 180) * s.cx / 2) : Math.abs(s.c1 && s.alpha1 ? Math.tan(s.alpha1 * Math.PI / 180) * s.cx : 0);
+      const maxW = Math.max(...p.span.map(s => s.U + swirlX(s))) || 1, maxH = Math.max(...p.span.map(s => s.cx || 0)) || 1;
+      const top = 34, scale = Math.min((cw - 20) / maxW, (h - 70 - top) / maxH);
+      const band = () => { if (!turb) label(ctx, `good between −3° and +3°, stalls past +${Math.round(p.span[1].incLimit || 6)}°`, w / 2, 14, th, { align: 'center', color: th.ink2 }); };
       p.span.forEach((s, i) => {
         const x0 = i * cw, sel = d.ui.span === s.at, cx = x0 + cw / 2;
-        if (sel) { ctx.save(); ctx.fillStyle = th.tile; ctx.globalAlpha = 0.9; roundRect(ctx, x0 + 3, 2, cw - 6, h - 4, 12); ctx.fill(); ctx.restore(); }
+        if (sel) { ctx.save(); ctx.fillStyle = th.tile; ctx.globalAlpha = 0.9; roundRect(ctx, x0 + 3, turb ? 2 : 26, cw - 6, h - (turb ? 4 : 28), 12); ctx.fill(); ctx.restore(); }
         this.hit.push({ x0, x1: x0 + cw, span: s.at });
         /* geometry: axial is down (air flows down the screen), blade speed is to the right */
-        const Uv = s.U * scale, top = 30, baseY = top + Math.max(30, Math.min(h - 100, (turb ? s.cx : s.cx) * scale));
-        const ox = cx - Uv / 2;
+        const Uv = s.U * scale, baseY = top + Math.max(24, (s.cx || 0) * scale);
+        const ox = cx - (Uv + (turb ? 0 : (s.c1 && s.alpha1 ? Math.tan(s.alpha1 * Math.PI / 180) * s.cx : 0) * scale)) / 2;
         if (!turb) {
           /* C1 straight down (plus inlet swirl), U to the right, W1 = C1 - U */
           const c1x = (s.c1 && s.alpha1 ? Math.tan(s.alpha1 * Math.PI / 180) * s.cx : 0) * scale;
           const A = [ox + Uv, top], B = [ox + Uv + c1x, baseY];
+          /* the blade itself: its camber line starts at the nose, along the metal angle, and turns toward the axis */
+          if (fin(s.metalIn)) {
+            const a1 = s.metalIn * Math.PI / 180, a2 = (fin(s.metalOut) ? s.metalOut : s.metalIn * 0.4) * Math.PI / 180, L = Math.min(baseY - top, 70);
+            const P0 = [A[0], A[1]], P1 = [A[0] - Math.sin(a1) * L * 0.55, A[1] + Math.cos(a1) * L * 0.55], P2 = [P1[0] - Math.sin(a2) * L * 0.5, P1[1] + Math.cos(a2) * L * 0.5];
+            ctx.save(); ctx.strokeStyle = C_BLADE; ctx.globalAlpha = 0.45; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(P0[0], P0[1]); ctx.quadraticCurveTo(P1[0], P1[1], P2[0], P2[1]); ctx.stroke(); ctx.restore();
+          }
           arrow(ctx, A[0], A[1], B[0], B[1], th.air || C_AIR, 2.5);
           arrow(ctx, ox, baseY, ox + Uv, baseY, C_BLADE, 2.5);
           arrow(ctx, A[0], A[1], ox + c1x, baseY, th.ink, 2.5);
@@ -111,6 +121,7 @@
           label(ctx, `R ${s.reaction.toFixed(2)}`, cx, h - 12, th, { align: 'center', color: th.ink2, mono: true });
         }
       });
+      band();
     },
     summary(d) { const p = P_(d); if (!p || !p.span) return ''; if (d.ui.part === 'turb') return `Gas arrives swirled at ${Math.round(p.span[1].alpha2)}° at mid-height; the blade takes ${p.psi.toFixed(2)} × U² of work per kilogram.`;
       const bad = p.span.filter(s => s.incState !== 'good').map(s => s.at); return `Incidence: hub ${sgn1(p.span[0].incidence)}°, middle ${sgn1(p.span[1].incidence)}°, tip ${sgn1(p.span[2].incidence)}°. ${bad.length ? 'Not good at ' + bad.join(' and ') + '.' : 'All three are good.'}`; },
@@ -335,19 +346,35 @@
   const rail = {
     draw(ctx, w, h, d, th) {
       const E = d.r && d.r.engine; if (!E || !E.stations.length) return empty(ctx, w, h, th, 'No running engine to chart.');
-      const st = E.stations, Tm = Math.max(...st.map(s => s.T)) * 1.08;
-      const f = frame(ctx, w, h, th, { x: [0, 1], y: [0, Tm], xTicks: [], yLabel: '°C', padB: 30 });
-      /* temperature line coloured by the ramp, pressure as a light line on a second scale */
-      const Pm = Math.max(...st.map(s => s.P)) * 1.1, spy = v => f.Y0 - v / Pm * (f.Y0 - f.Y1);
+      const st = E.stations, Tm = Math.max(...st.map(s => s.T)) * 1.12;
+      const warm = th.warm || (th.air === '#1f6fd1' ? '#b4500a' : '#ff9a3c'), air = th.air || C_AIR;
+      /* two labelled axes: temperature on the left in the warm colour, pressure on the right in blue (critique 25) */
+      const f = frame(ctx, w, h, th, { x: [0, 1], y: [0, Tm], xTicks: [], padB: 30, padT: 30, padL: 56, padR: 50, yLabel: null, yFmt: v => fmtT(v) });
+      const Pm = Math.max(...st.map(s => s.P)) * 1.12 / 100, spy = v => f.Y0 - v / Pm * (f.Y0 - f.Y1);
+      label(ctx, 'Temperature °C', f.X0 - 50, f.Y1 - 18, th, { color: warm, weight: 600 });
+      label(ctx, 'Pressure bar', f.X1 + 44, f.Y1 - 18, th, { color: air, weight: 600, align: 'right' });
+      const pt = niceTicks(0, Pm, Math.max(2, Math.floor((f.Y0 - f.Y1) / 44)));
+      ctx.save(); ctx.font = `500 14px ${F}`; ctx.fillStyle = air; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      for (const v of pt) { const y = spy(v); if (y < f.Y1 - 1 || y > f.Y0 + 1) continue; ctx.fillText(fmtT(v), f.X1 + 6, y); }
+      ctx.restore();
       const AE = d.a && d.a.engine; if (AE && AE.stations) { line(ctx, AE.stations.map(s => [s.x, s.T]), f.sx, f.sy, { color: th.ink, dash: [5, 4], alpha: 0.55 }); }
-      ctx.save(); ctx.strokeStyle = th.air || C_AIR; ctx.lineWidth = 2; ctx.beginPath(); st.forEach((s, i) => { const x = f.sx(s.x), y = spy(s.P); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.strokeStyle = air; ctx.lineWidth = 2; ctx.beginPath(); st.forEach((s, i) => { const x = f.sx(s.x), y = spy(s.P / 100); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.restore();
       for (let i = 1; i < st.length; i++) { const a = st[i - 1], b = st[i]; const g = ctx.createLinearGradient(f.sx(a.x), 0, f.sx(b.x), 0); g.addColorStop(0, tempColor(a.T)); g.addColorStop(1, tempColor(b.T)); ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.sx(a.x), f.sy(a.T)); ctx.lineTo(f.sx(b.x), f.sy(b.T)); ctx.stroke(); }
-      const hot = st.reduce((b, s) => s.T > b.T ? s : b, st[0]);
-      label(ctx, `${Math.round(hot.T).toLocaleString('en-GB')} °C`, f.sx(hot.x), f.sy(hot.T) - 12, th, { mono: true, align: 'center' });
-      const pk = st.reduce((b, s) => s.P > b.P ? s : b, st[0]);
-      label(ctx, `${(pk.P / 100).toFixed(1)} bar`, Math.max(f.X0 + 40, f.sx(pk.x) - 10), spy(pk.P) + 16, th, { mono: true, align: 'right', color: th.air || C_AIR });
+      /* callouts sit off the line with a short leader, clear of each other and of the axis titles */
+      const callout = (px, py, txt, color, dx, dy) => {
+        ctx.save(); ctx.font = `500 14px ${FM}`; const tw = ctx.measureText(txt).width; ctx.restore();
+        let tx = clamp(px + dx, f.X0 + 4, f.X1 - tw - 4), ty = clamp(py + dy, f.Y1 + 10, f.Y0 - 10);
+        ctx.save(); ctx.strokeStyle = color; ctx.globalAlpha = 0.7; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx + (tx > px ? 0 : tw), ty); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.fillStyle = th.surface; ctx.globalAlpha = 0.85; ctx.fillRect(tx - 3, ty - 10, tw + 6, 20); ctx.restore();
+        label(ctx, txt, tx, ty, th, { mono: true, color });
+        ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fillStyle = color; ctx.fill();
+        return { x0: tx, x1: tx + tw, y: ty };
+      };
+      const hot = st.reduce((b, s) => s.T > b.T ? s : b, st[0]), pk = st.reduce((b, s) => s.P > b.P ? s : b, st[0]);
+      const hx = f.sx(hot.x), hy = f.sy(hot.T), kx = f.sx(pk.x), ky = spy(pk.P / 100);
+      callout(hx, hy, `${Math.round(hot.T).toLocaleString('en-GB')} °C`, th.ink, 18, 18);
+      callout(kx, ky, `${(pk.P / 100).toFixed(1)} bar`, air, -90, Math.abs(ky - hy) < 30 ? 44 : 22);
       label(ctx, 'inlet', f.X0, f.Y0 + 14, th, { color: th.ink2 }); label(ctx, 'nozzle', f.X1, f.Y0 + 14, th, { color: th.ink2, align: 'right' });
-      label(ctx, 'temperature', f.X1 - 4, f.Y1 + 8, th, { align: 'right', color: th.ink2 });
     },
     summary(d) { const E = d.r && d.r.engine; if (!E) return ''; const hot = E.stations.reduce((b, s) => s.T > b.T ? s : b, E.stations[0]), pk = E.stations.reduce((b, s) => s.P > b.P ? s : b, E.stations[0]); return `Air is squeezed to ${(pk.P / 100).toFixed(1)} bar, heated to ${Math.round(hot.T).toLocaleString('en-GB')} °C, and leaves at ${Math.round(E.egt).toLocaleString('en-GB')} °C.`; },
     table(d) { const E = d.r && d.r.engine; if (!E) return null; return { cols: ['Station', 'T °C', 'p kPa', 'Flow kg/s'], rows: E.stations.map(s => [s.id, s.T, s.P, s.W]) }; }
@@ -361,10 +388,16 @@
       const xs = all.map(q => q.thrust), ys = all.map(q => q.tsfc);
       const xl = Math.min(...xs), xh = Math.max(...xs), yl = Math.min(...ys), yh = Math.max(...ys);
       const px = (xh - xl) * 0.1 || xl * 0.1 || 1, py = (yh - yl) * 0.1 || yl * 0.1 || 1;
-      const f = frame(ctx, w, h, th, { x: [Math.max(0, xl - px), xh + px], y: [Math.max(0, yl - py), yh + py], yInvert: true, xLabel: 'thrust kN →', yLabel: '↑ less fuel per thrust' });
+      /* labels sit outside the plot; a "better" arrow points up and right; the y scale is inverted so up is less fuel (critique 26) */
+      const f = frame(ctx, w, h, th, { x: [Math.max(0, xl - px), xh + px], y: [Math.max(0, yl - py), yh + py], yInvert: true, xLabel: 'thrust kN →', yLabel: '↑ less fuel per thrust', padT: 30, yLabelInset: 38 });
+      ctx.save(); ctx.font = `600 14px ${F}`; const bw = ctx.measureText('better').width; ctx.restore();
+      label(ctx, 'better', f.X1 - 22 - bw, f.Y1 - 16, th, { color: th.ink, weight: 600 });
+      arrow(ctx, f.X1 - 18, f.Y1 - 8, f.X1 - 2, f.Y1 - 24, th.ink, 1.5);
       this.hit = [];
       pres.forEach(q => { const x = f.sx(q.thrust), y = f.sy(q.tsfc); ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.strokeStyle = th.ink2; ctx.lineWidth = 1.5; ctx.stroke(); });
-      ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = th.ink; H.forEach((q, i) => { const x = f.sx(q.thrust), y = f.sy(q.tsfc); ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill(); this.hit.push({ x, y, i }); }); ctx.restore();
+      ctx.save(); H.forEach((q, i) => { const x = f.sx(q.thrust), y = f.sy(q.tsfc); ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7);
+        if (q.fail) { ctx.globalAlpha = 0.7; ctx.strokeStyle = th.ink2; ctx.lineWidth = 1.25; ctx.stroke(); } else { ctx.globalAlpha = 0.35; ctx.fillStyle = th.ink; ctx.fill(); }
+        this.hit.push({ x, y, i }); }); ctx.restore();
       if (d.a && d.a.engine) dot(ctx, f.sx(d.a.engine.thrust), f.sy(d.a.engine.tsfc), th, true);
       if (E) dot(ctx, f.sx(E.thrust), f.sy(E.tsfc), th);
     },

@@ -236,8 +236,10 @@
         for (const g of groups) {
           const open = g.name === openSection;
           const relink = g.name === 'Test rig' && ui.workbench === 'comb' && st.design.rig.comb.linked === false ? `<button class="relink" data-relink="comb">${icon('link', 's20')}${esc(D.COPY.relink)}</button>` : '';
-          mh += `<button class="sect-btn" aria-expanded="${open}" data-sect="${esc(g.name)}"><span>${esc(g.name)}</span>${icon('chevR', 's20')}</button>${open && relink ? relink : ''}`;
-          if (open) for (const c of g.items) mh += rowHTML(c, { showLevel: true });
+          const solo = groups.length === 1 && g.name === 'More'; /* no second "More" header under "Fewer controls" */
+          if (!solo) mh += `<button class="sect-btn" aria-expanded="${open}" data-sect="${esc(g.name)}"><span>${esc(g.name)}</span>${icon('chevR', 's20')}</button>`;
+          mh += open && relink ? relink : '';
+          if (open) for (const c of g.items) mh += rowHTML(c);
         }
       }
     }
@@ -382,10 +384,10 @@
   function renderPeek() {
     if (ui.layout !== 'sheet') { $('sl-peek').innerHTML = ''; return; }
     const hero = visibleControls().find(c => isHero(c) && c.type !== 'enum');
-    $('sl-peek').innerHTML = hero ? rowHTML(hero, { idPrefix: 'sl-p-' }) : '';
+    $('sl-peek').innerHTML = (hero ? rowHTML(hero, { idPrefix: 'sl-p-' }) : '') + (prefs.pulled ? '' : '<div class="peekhint">Pull up for more controls</div>'); /* critique 37 */
     updateFills();
   }
-  function setDetent(d) { ui.detent = d; app.dataset.detent = d; app.style.setProperty('--sheet-h', sheetH() + 'px'); renderSheetTabs(); if (d !== 'peek') renderDock(); setTimeout(() => { emitSafeRect(); renderChart(); }, 450); if (SL.scene && SL.scene.setPaused) try { SL.scene.setPaused(d === 'full'); } catch (e) { /* ignore */ } }
+  function setDetent(d) { if (d !== 'peek' && !prefs.pulled) { prefs.pulled = true; savePrefs(); const h = Doc.querySelector('#sl-peek .peekhint'); if (h) h.remove(); } ui.detent = d; app.dataset.detent = d; app.style.setProperty('--sheet-h', sheetH() + 'px'); renderSheetTabs(); if (d !== 'peek') renderDock(); setTimeout(() => { emitSafeRect(); renderChart(); }, 450); if (SL.scene && SL.scene.setPaused) try { SL.scene.setPaused(d === 'full'); } catch (e) { /* ignore */ } }
 
   /* ------------------------------------------------------------------ engine bar */
   let shown = { thrust: null, tsfc: null, t4: null }, countAnim = null, whyTimer = null, whyChain = null;
@@ -673,6 +675,8 @@
     eb.innerHTML = `${esc(bc.eyebrow)}${ui.workbench !== 'engine' && ui.workbench !== 'comb' ? ' · ' + esc(partName(ui.part)) : ''} ${lvlPill}`;
     ti.textContent = bc.title[k] || bc.title[Object.keys(bc.title)[0]];
     an.hidden = anl.hidden = !analogyShown; an.textContent = D.COPY.benchAnalogy[k] || '';
+    /* the engine bench speaks about the engine on screen; the rowing analogy stays with the airliner (critique 30) */
+    if (ui.workbench === 'engine') { const pp = D.ENGINE_PRESETS.find(p => p.id === st.design.preset); if (pp && pp.id !== 'airliner' && pp.desc) { an.textContent = `${pp.name}: ${pp.desc}`; an.hidden = anl.hidden = false; } }
     const nm = nextMission();
     ac.innerHTML = nm ? `<button class="link" data-mission="${nm.id}">Try a mission: ${esc(nm.title)}${icon('chevR', 's20')}</button>` : '';
     $('sl-flatnote').hidden = !usingFallback; $('sl-flatnote').textContent = D.COPY.flatView;
@@ -797,10 +801,10 @@
     const home = poses[0];
     if (ui.layout === 'sheet') { $('sl-view').innerHTML = `<button class="ib" id="sl-view-menu" aria-label="View options" aria-haspopup="dialog">${icon('view')}</button>`; return; }
     $('sl-view').innerHTML = [
-      poses.length > 1 ? `<button class="ib" data-v="pose" aria-label="View: ${esc(POSE_NAMES[nextPose])}" title="${esc(POSE_NAMES[nextPose])}">${icon('pose')}</button>` : '',
-      ovs.length > 1 ? `<button class="ib" data-v="field" aria-label="Show ${esc(OV_NAMES[nextOv])} (now ${esc(OV_NAMES[ov])})" title="Showing ${esc(OV_NAMES[ov])}. Next: ${esc(OV_NAMES[nextOv])}">${icon(ui.workbench === 'duct' ? 'field' : 'layers')}</button>` : '',
-      ui.workbench !== 'engine' ? `<button class="ib" data-v="whole" aria-pressed="${wholeEngine}" aria-label="Whole engine" title="Whole engine">${icon('engine')}</button>` : '',
-      ui.pose !== home || wholeEngine ? `<button class="ib" data-v="reset" aria-label="Reset view" title="Reset view (R)">${icon('target')}</button>` : ''
+      poses.length > 1 ? `<div class="vb"><button class="ib" data-v="pose" aria-label="View: ${esc(POSE_NAMES[nextPose])}" title="${esc(POSE_NAMES[nextPose])}">${icon('pose')}</button><span class="vlab" aria-hidden="true">View</span></div>` : '',
+      ovs.length > 1 ? `<div class="vb"><button class="ib" data-v="field" aria-label="Show ${esc(OV_NAMES[nextOv])} (now ${esc(OV_NAMES[ov])})" title="Showing ${esc(OV_NAMES[ov])}. Next: ${esc(OV_NAMES[nextOv])}">${icon(ui.workbench === 'duct' ? 'field' : 'layers')}</button><span class="vlab" aria-hidden="true">${ui.workbench === 'duct' ? 'Field' : 'Layer'}</span></div>` : '',
+      ui.workbench !== 'engine' ? `<div class="vb"><button class="ib" data-v="whole" aria-pressed="${wholeEngine}" aria-label="Whole engine" title="Whole engine">${icon('engine')}</button><span class="vlab" aria-hidden="true">Engine</span></div>` : '',
+      ui.pose !== home || wholeEngine ? `<div class="vb"><button class="ib" data-v="reset" aria-label="Reset view" title="Reset view (R)">${icon('target')}</button><span class="vlab" aria-hidden="true">Reset</span></div>` : ''
     ].join('');
   }
   function viewAction(v) {
@@ -929,7 +933,7 @@
   function openMissions() {
     const done = new Set(missionsStore.done);
     let h = `<h2>Missions</h2><p style="font-size:15px;color:var(--s-ink-2)">Goals with a live check. No timers, no scores; leave any time.</p><div class="mlist">`;
-    for (const wb of D.WORKBENCHES) { const ms = D.MISSIONS.filter(m => m.bench === wb.id); if (!ms.length) continue; h += `<div class="mbench">${esc(wb.name)}</div>`; h += ms.map(m => `<button class="mitem" data-mission="${m.id}"><span class="mid">${m.id}</span><span class="mt">${esc(m.title)}<br><span style="font-size:14px;color:var(--s-ink-2)">${esc(m.goal)}</span></span><span class="levelpill">${levelDots(m.level)}${esc(D.LEVELS[m.level - 1].name)}</span>${done.has(m.id) ? `<span class="done" aria-label="done">${icon('tick', 's20')}</span>` : '<span class="todo" aria-label="not done"></span>'}</button>`).join(''); }
+    for (const wb of D.WORKBENCHES) { const ms = D.MISSIONS.filter(m => m.bench === wb.id); if (!ms.length) continue; h += `<div class="mbench">${esc(wb.name)}</div>`; h += ms.map(m => `<button class="mitem" data-mission="${m.id}"><span class="mid">${m.id}</span><span class="mt"><span class="mtt">${esc(m.title)}</span><span class="mg">${esc(m.goal)}</span><span class="levelpill">${levelDots(m.level)}${esc(D.LEVELS[m.level - 1].name)}</span></span>${done.has(m.id) ? `<span class="done" aria-label="done">${icon('tick', 's20')}</span>` : '<span class="todo" aria-label="not done"></span>'}</button>`).join(''); }
     h += '</div>';
     openPop(h, null, { card: true, wide: true, label: 'Missions' });
   }
@@ -959,7 +963,7 @@
   function renderTopPill() {
     const p = $('sl-a-pill');
     if (!st.pinned) { p.hidden = true; p.innerHTML = ''; $('sl-compare-btn').setAttribute('aria-label', 'Pin as A'); $('sl-compare-btn').title = 'Pin as A (A)'; return; }
-    p.hidden = false; p.className = 'pill pill-a'; p.innerHTML = `<button style="display:inline-flex;align-items:center;gap:6px;height:34px" data-opencompare>A pinned</button><button class="ib" data-unpin aria-label="Unpin A">${icon('close', 's20')}</button>`;
+    p.hidden = false; p.className = 'pill pill-a'; p.innerHTML = `<button style="display:inline-flex;align-items:center;gap:6px;height:34px" data-opencompare aria-label="A pinned: compare A and B"><span class="pa-long">A pinned</span><span class="pa-short" aria-hidden="true">A</span></button><button class="ib" data-unpin aria-label="Unpin A">${icon('close', 's20')}</button>`;
     if (ui.layout === 'dock') { p.style.color = 'var(--s-ink)'; p.style.background = 'transparent'; p.style.borderColor = 'var(--s-line)'; p.style.backdropFilter = 'none'; }
     $('sl-compare-btn').setAttribute('aria-label', 'Compare A and B'); $('sl-compare-btn').title = 'Compare A and B (A)';
   }
@@ -1040,7 +1044,7 @@
       const prev = ev.prev;
       if (prev && res.ok && prev.ok) { ripple(lastCommitPaths, prev, res); const ch = buildChain(prev, res); if (ch && prev.engine && res.engine && Math.abs(res.engine.thrust / prev.engine.thrust - 1) + Math.abs(res.engine.tsfc / prev.engine.tsfc - 1) >= 0.001) { whyChain = ch; clearTimeout(whyTimer); whyTimer = setTimeout(() => { whyChain = null; renderEngineBar(); }, 8000); } }
       countTo(prev && prev.engine, res.engine);
-      if (res.engine && res.ok) { const last = hist[hist.length - 1]; if (!last || Math.abs(last.thrust - res.engine.thrust) > 1e-6 || Math.abs(last.tsfc - res.engine.tsfc) > 1e-6) { hist.push({ thrust: res.engine.thrust, tsfc: res.engine.tsfc, design: U.clone(st.design) }); if (hist.length > 200) hist.shift(); } }
+      if (res.engine && (res.ok || (fin(res.engine.thrust) && res.engine.thrust > 0 && fin(res.engine.tsfc)))) { const last = hist[hist.length - 1]; if (!last || Math.abs(last.thrust - res.engine.thrust) > 1e-6 || Math.abs(last.tsfc - res.engine.tsfc) > 1e-6) { hist.push({ thrust: res.engine.thrust, tsfc: res.engine.tsfc, design: U.clone(st.design), fail: !res.ok }); /* failed designs stay as hollow grey marks (critique 26) */ if (hist.length > 200) hist.shift(); } }
       introOnCommit(lastCommitPaths, prev, res);
       if (ui.mode !== 'intro' && ui.mode !== 'mission') ui.mode = res.ok ? 'explore' : 'failed';
       if (ui.mode === 'failed' && res.ok) ui.mode = 'explore';
