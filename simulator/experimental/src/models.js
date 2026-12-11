@@ -99,11 +99,12 @@
   function partSpeed(thr) { return 0.55 + 0.45 * clamp(thr, 0, 1); }
   function turbofan(p, f) {
     if (f && f.part && !p.fixedW) {
-      var q0 = {}, kk; for (kk in p) q0[kk] = p[kk];
-      var sN = partSpeed(f.part.thr), s2N = sN * sN;
+      var q0 = {}, kk, flp = flight(f); for (kk in p) q0[kk] = p[kk];
+      // corrected speed and corrected flow: a fixed engine swallows more air in dense, cold air (take-off) than at cruise
+      var th0 = f.part.Tt ? Math.sqrt(f.part.Tt / flp.Tt) : 1, sN = partSpeed(f.part.thr) * th0, s2N = sN * sN;
       q0.throttle = clamp(f.part.thr, 0, 1); q0.FPR = 1 + (p.FPR - 1) * s2N; q0.HPC = 1 + (p.HPC - 1) * s2N; if (p.LPC) q0.LPC = 1 + (p.LPC - 1) * s2N;
       if (p.PR3) q0.PR3 = 1 + (p.PR3 - 1) * s2N;
-      q0.fixedW = f.part.W * sN; q0.partD = f.part.D; p = q0;
+      q0.fixedW = f.part.W * sN * (f.part.Pt ? flp.Pt / f.part.Pt * th0 : 1); q0.partD = f.part.D; p = q0;
     }
     var fl = flight(f), L = new Ledger(fl), W = 100, a = fl.amb;
     var fuel = p.fuel || 'jetA', etaM = 0.99;
@@ -222,7 +223,7 @@
     var r = L.finish(k);
     if (L.infeasible) r.ok = false;   // energy cannot balance: never report numbers from an impossible engine
     r.uninstalled = { F: Fper * k, TSFC: r0.TSFC, etaO: r0.etaO };
-    r.geo = { fanD: D, BPR: p.BPR, BPR3: BPR3, FPR: p.FPR, OPR: (p.FPR * (p.LPC || 1) * p.HPC), coreW: sC.W * k, Wtot: W * k };
+    r.geo = { Pt0: fl.Pt, Tt0: fl.Tt, fanD: D, BPR: p.BPR, BPR3: BPR3, FPR: p.FPR, OPR: (p.FPR * (p.LPC || 1) * p.HPC), coreW: sC.W * k, Wtot: W * k };
     r.T4 = T4; r.T3 = s3.Tt; r.OPR = r.geo.OPR; r.coolFrac = coolF;
     r.install = { nacelle: Dnac, weight: Dwt, mass: mEng };
     r.powers = { fan: fanPower * k, hpc: hpcPower * k, gearLoss: (L.gearLoss || 0) * k, motor: (L.motor || 0) * k, offLP: (L.offLP || 0) * k, Qic: Qic * k, Qrec: recQ * k, Qh2: Qh2 * k };
@@ -261,7 +262,7 @@
   /* 2. open rotor (counter-rotating propfan) */
   E.openRotor = function (p, f) {
     var fl = flight(f), a = fl.amb, L = new Ledger(fl), W = 10, fuel = p.fuel || 'jetA';
-    var part = f && f.part, thr = part ? clamp(part.thr, 0, 1) : p.throttle == null ? 1 : p.throttle, T4 = p.T4 * (0.62 + 0.38 * thr), sN = part ? partSpeed(thr) : 1;
+    var part = f && f.part, thr = part ? clamp(part.thr, 0, 1) : p.throttle == null ? 1 : p.throttle, T4 = p.T4 * (0.62 + 0.38 * thr), th0 = part && part.Tt ? Math.sqrt(part.Tt / fl.Tt) : 1, sN = part ? partSpeed(thr) * th0 : 1;
     var s0 = X.airState(W, fl.Tt, fl.Pt); L.S('0', 'Free stream', s0); L.Wair = W; L.ram = W * fl.V0;
     var s2 = X.duct(s0, 1 - X.inletRecovery(fl.M, 0.985)); L.S('2', 'Core intake (S-duct)', s2);
     var c1 = X.compress(s2, 1 + (p.OPR - 1) * sN * sN, 0.905); L.S('3', 'Compressor exit', c1.out);
@@ -280,7 +281,7 @@
     L.props.push({ name: 'Propfan', T: ad.T, eta: ad.eta, Vjet: ad.Vjet, dKE: ad.T * fl.V0 + 0.5 * ad.mdot * Math.pow(2 * ad.vi, 2) });
     L.loss('blade drag and swirl', Pprop - ad.T * (fl.V0 + ad.vi));
     // scale: actuator disk is not linear in power, so iterate core flow to meet thrust
-    var r0 = L.finish(1), Freq = p.Freq || 25000, k = part ? part.k * sN : Freq / Math.max(1, r0.F), r;
+    var r0 = L.finish(1), Freq = p.Freq || 25000, k = part ? part.k * sN * (part.Pt ? fl.Pt / part.Pt * th0 : 1) : Freq / Math.max(1, r0.F), r;
     for (var it = 0; it < 8 && !part; it++) {
       var ad2 = X.actuatorDisk(Pprop * k, fl.V0, a.rho, p.D, { hub: 0.3, etaProfile: bladeEta, swirlLoss: contra ? 0.01 : 0.07 });
       var Fk = ad2.T + (nz.Fg - W * fl.V0) * k;
@@ -299,7 +300,7 @@
       L.props = [{ name: 'Propfan', T: ad3.T / k, eta: ad3.eta, Vjet: ad3.Vjet, dKE: (ad3.T * fl.V0 + 0.5 * ad3.mdot * Math.pow(2 * ad3.vi, 2)) / k }]; ad = ad3;
     }
     r = L.finish(k);
-    r.geo = { D: p.D, blades: p.blades, contra: contra, tipSpeed: p.tipSpeed, shaftPower: Pprop * k, k: k };
+    r.geo = { Pt0: fl.Pt, Tt0: fl.Tt, D: p.D, blades: p.blades, contra: contra, tipSpeed: p.tipSpeed, shaftPower: Pprop * k, k: k };
     r.extras.unshift({ key: 'shaft', label: 'Shaft power to the blades', value: Pprop * k / 1e6, unit: 'MW', d: 1 });
     r.extras.push({ key: 'propEta', label: 'Propfan efficiency', value: ad.eta * 100, unit: '%', d: 1 });
     r.extras.push({ key: 'Mh', label: 'Blade tip helical Mach', value: Mh, unit: '', note: 'above 1 the tips are supersonic: more noise and drag', d: 2 });

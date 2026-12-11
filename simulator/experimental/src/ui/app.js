@@ -80,6 +80,10 @@
     if (ph) { zb.style.left = (safe.x + 8) + 'px'; zb.style.top = (safe.y + 40) + 'px'; }
     else { zb.style.left = (lx - 50) + 'px'; zb.style.top = (safe.y + 60) + 'px'; }
     ei.style.left = (safe.x + (ph ? 8 : 12)) + 'px'; ei.style.top = ''; ei.style.bottom = (Hh - (safe.y + safe.h) + (ph ? 8 : 10)) + 'px';
+    var fb = $('#flyBtn'); fb.style.left = (safe.x + (ph ? 104 : 12)) + 'px'; fb.style.top = (safe.y + (ph ? 40 : 64)) + 'px';
+    ei.classList.toggle('cmp', ph || (typeof fly !== 'undefined' && fly.on && safe.w < 900) || safe.w < 640);
+    var mi = $('#mission');
+    if (fly.on) { if (!ph) { var fr = mode === 'wide' && !app.classList.contains('focus') ? { l: lw + 32, r: rw + 32 } : app.classList.contains('focus') ? { l: 16, r: 16 } : { l: lw + 32, r: 16 }; mi.style.left = fr.l + 'px'; mi.style.right = fr.r + 'px'; mi.style.top = ''; mi.style.bottom = '16px'; ei.style.bottom = (mi.offsetHeight + 28) + 'px'; } else { mi.style.left = '0'; mi.style.right = '0'; mi.style.bottom = ''; mi.style.top = (safe.y + safe.h + 4) + 'px'; } }
     tag.style.display = zb.style.display = st.home ? 'none' : '';
     if (!S.ready) drawFlat();
   }
@@ -342,6 +346,7 @@
   var schT = 0, lastGeoKey = '';
   function schedule() { clearTimeout(schT); schT = setTimeout(update, 40); }
   function update(first) {
+    if (fly.on) stopFly();
     compute(); save();
     renderHead(); renderLive();
     if (mode === 'wide' || st.tab === 'numbers') renderInst(); else sweepSoon();
@@ -355,7 +360,7 @@
   }
   function renderAll(reframe) { renderHead(); renderTabs(); renderTab(); renderFlight(); update(reframe); }
   function go(id) {
-    closeHot(); st.id = id; st.home = false; st.seen[id] = true; st.tab = 'learn'; app.classList.remove('home');
+    if (fly.on) stopFly(); closeHot(); st.id = id; st.home = false; st.seen[id] = true; st.tab = 'learn'; app.classList.remove('home');
     try { history.replaceState(null, '', '#engine=' + id); } catch (e) {}
     layout(); renderAll(true); save();
     var l = $('#leftScroll'); if (l) l.scrollTop = 0;
@@ -369,8 +374,8 @@
     var id = st.id, p = P(), f = F(), q, k, g = res && res.geo || {};
     if (!res || !res.ok) return res;
     if (th >= 0.999) return res;
-    if (FAM[id]) { f.part = { W: g.Wtot, D: g.fanD, thr: th }; return run(id, p, f); }
-    if (id === 'openRotor') { f.part = { k: g.k, thr: th }; return run(id, p, f); }
+    if (FAM[id]) { f.part = { W: g.Wtot, D: g.fanD, Pt: g.Pt0, Tt: g.Tt0, thr: th }; return run(id, p, f); }
+    if (id === 'openRotor') { f.part = { k: g.k, Pt: g.Pt0, Tt: g.Tt0, thr: th }; return run(id, p, f); }
     q = {}; for (k in p) q[k] = p[k];
     if (id === 'adaptive') q.Freq = (p.Freq || 25000) * (0.25 + 0.75 * th);
     else if (id === 'scramjet') q.phi = Math.max(0.2, p.phi * (0.25 + 0.75 * th));
@@ -390,11 +395,11 @@
     spRaf = 0; var dt = Math.min(0.1, (now - spLast) / 1000); spLast = now;
     var tau = lev > spool ? 1.5 : 0.8; spool += (lev - spool) * (1 - Math.exp(-dt / tau)); if (Math.abs(lev - spool) < 0.002) spool = lev;
     if (S.ready) S.setPower(spool);
-    if (Math.abs(spool - liveAt) > 0.003 && now - liveT > 80) { liveT = now; liveAt = spool; liveRes = runLive(spool); renderEicas(); }
+    if (!fly.on && Math.abs(spool - liveAt) > 0.003 && now - liveT > 80) { liveT = now; liveAt = spool; liveRes = runLive(spool); renderEicas(); }
     sound.tick();
     if (spool !== lev || liveAt !== spool) spRaf = requestAnimationFrame(spTick);
   }
-  function refreshLive() { $('#lever').classList.toggle('coach', !st.leverUsed); liveAt = -1; liveRes = null; if (!powerOK(st.id)) { lev = spool = 1; } var lv = $('#lever'); lv.hidden = !powerOK(st.id); liveRes = runLive(spool); liveAt = spool; if (S.ready) S.setPower(spool); renderEicas(); }
+  function refreshLive() { $('#lever').classList.toggle('coach', !st.leverUsed); liveAt = -1; liveRes = null; if (!powerOK(st.id)) { lev = spool = 1; } var lv = $('#lever'); lv.hidden = !powerOK(st.id); $('#flyBtn').hidden = !FLYOK[st.id]; liveRes = runLive(spool); liveAt = spool; if (S.ready) S.setPower(spool); renderEicas(); }
   // lever input: drag, click, wheel, keys
   (function () {
     var el = $('#lever'), tr = el.querySelector('.track');
@@ -431,7 +436,7 @@
     if (egt) h += '<div class="g">' + arc(egt, egtMax, egtD * 1.04, S.tcss(egt)) + '<div class="v"><span class="p">' + (hs && !stTt(r, ['5']) ? 'Burner ' : 'EGT ') + '</span>' + fmt(egt, 0) + ' K</div><div class="k">' + (hs && !stTt(r, ['5']) ? 'Burner exit' : 'Exhaust gas temp') + '</div></div>';
     if (hs) h += '<div class="g dg"><div class="k">Specific impulse</div><div class="v">' + fmt(r.Isp, 0) + ' s</div><div class="k">Thrust per kg/s of air</div><div class="v">' + fmt(r.specThrust, 0) + ' N·s/kg</div></div>';
     else { var Fn = r.Finst != null ? r.Finst : r.F; h += '<div class="g dg"><div class="k">Thrust</div><div class="v">' + fmt(Fn / 1000, 1) + ' kN</div><div class="k">Fuel flow</div><div class="v">' + fmt(r.Wf * 3600, 0) + ' kg/h</div></div>'; }
-    if (powerOK(st.id) && spool < 0.995 && !hs) h += '<div class="note">Part power: same engine, slower spool. Fuel per kN rises at low power.</div>';
+    if (powerOK(st.id) && spool < 0.995 && !hs && !fly.on) h += '<div class="note">Part power: same engine, slower spool. Fuel per kN rises at low power.</div>';
     el.innerHTML = h;
   }
 
@@ -516,6 +521,96 @@
   $('#focusBtn').addEventListener('click', function () { setFocus(!app.classList.contains('focus')); });
   document.addEventListener('keydown', function (e) { if (st.home || e.target.closest('input,textarea,[role=slider]:not(#lever)')) return; if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey) setFocus(!app.classList.contains('focus')); });
   S.onFrame = placeHots;
+
+  /* ---------------- fly a flight: take-off, climb, cruise, descent, racing today's turbofan on fuel ---------------- */
+  // Each engine is sized at top of climb with 25 % thrust margin (as real engines are), then flown at part power:
+  // the lever is set by an "autothrottle" to give the thrust each phase needs.  Two engines per aircraft.
+  var FLYOK = { baseline: 1, gtf: 1, openRotor: 1, hybrid: 1, bli: 1, hydrogen: 1, icr: 1, detonation: 1 };
+  var fly = { on: false, play: false, t: 0, plan: null, raf: 0, last: 0 };
+  var HCR = 10668;
+  function flightPlan(Fcr) {
+    var P_ = [], add = function (ph, tmin, alt, M, need, dsec) { P_.push({ ph: ph, tm: tmin, alt: alt, M: M, need: need, ds: dsec }); };
+    add('Take-off', 0, 0, 0.2, 'full', 0); add('Take-off', 2, 450, 0.3, 'full', 4);
+    for (var i = 1; i <= 8; i++) { var u = i / 8, alt = 450 + (HCR - 450) * Math.pow(u, 0.8); add('Climb', 2 + 22 * u, alt, 0.3 + 0.48 * u, Fcr * (1.2 + 1.6 * (1 - alt / HCR)), 10 / 8); }
+    for (var c = 1; c <= 4; c++) add('Cruise', 24 + 70 * c / 4, HCR, 0.78, Fcr, 10 / 4);
+    for (var d = 1; d <= 6; d++) { var v = d / 6; add(d === 6 ? 'Landing' : 'Descent', 94 + 26 * v, HCR * (1 - v), 0.78 - 0.5 * v, 'idle', 8 / 6); }
+    var acc = 0; P_.forEach(function (q) { acc += q.ds; q.td = acc; }); return P_;
+  }
+  function sizeFor(id, Fcr) { var p = P(id); p.Freq = Fcr * 1.25; var d = run(id, p, { alt: HCR, M: 0.78, dT: 0 }); return { p: p, d: d }; }
+  function flyPoint(id, sz, q) {
+    var g = sz.d.geo || {}, base = { alt: q.alt, M: q.M, dT: 0 }, part = id === 'openRotor' ? { k: g.k, Pt: g.Pt0, Tt: g.Tt0 } : { W: g.Wtot, D: g.fanD, Pt: g.Pt0, Tt: g.Tt0 };
+    function at(th) { var f = {}; for (var k in base) f[k] = base[k]; var pp = {}; for (var z in part) pp[z] = part[z]; pp.thr = th; f.part = pp; return run(id, sz.p, f); }
+    if (q.need === 'full') return { thr: 1, r: at(1) };
+    if (q.need === 'idle') return { thr: 0.05, r: at(0.05) };
+    var lo = 0, hi = 1, rh = at(1); if (!rh.ok || rh.Finst < q.need) return { thr: 1, r: rh, short: !rh.ok || rh.Finst < 0.97 * q.need };
+    for (var it = 0; it < 14; it++) { var mid = (lo + hi) / 2, rm = at(mid); if (rm.ok && rm.Finst >= q.need) hi = mid; else lo = mid; }
+    return { thr: hi, r: at(hi) };
+  }
+  function planFlight() {
+    var id = st.id, Fcr = P(id).Freq || 25000, cid = id === 'baseline' ? null : 'baseline';
+    var plan = flightPlan(Fcr), me = sizeFor(id, Fcr), bs = cid ? sizeFor(cid, Fcr) : null;
+    if (!me.d.ok) return null;
+    plan.forEach(function (q) { q.me = flyPoint(id, me, q); if (bs) q.bs = flyPoint(cid, bs, q); });
+    // fuel: trapezoid in real minutes, two engines
+    var fm = 0, fb = 0; plan[0].fm = plan[0].fb = 0;
+    for (var i = 1; i < plan.length; i++) { var a = plan[i - 1], b = plan[i], dt = (b.tm - a.tm) * 60 * 2;
+      fm += dt * ((a.me.r.Wf || 0) + (b.me.r.Wf || 0)) / 2; b.fm = fm;
+      if (bs) { fb += dt * ((a.bs.r.Wf || 0) + (b.bs.r.Wf || 0)) / 2; b.fb = fb; } }
+    return { pts: plan, total: plan[plan.length - 1].td, fuelMe: fm, fuelBs: bs ? fb : null, cid: cid, h2: P(id).fuel === 'H2', short: plan.some(function (q) { return q.me.short; }) };
+  }
+  function flyAt(td) { var P_ = fly.plan.pts, i = 1; while (i < P_.length - 1 && P_[i].td < td) i++; var a = P_[i - 1], b = P_[i], u = Math.max(0, Math.min(1, (td - a.td) / Math.max(1e-6, b.td - a.td))); return { a: a, b: b, u: u, near: u < 0.5 ? a : b, L: function (k) { return a[k] + (b[k] - a[k]) * u; } }; }
+  function startFly() {
+    closeHot(); var plan = planFlight();
+    if (!plan) { toast('This design cannot be sized for a flight. Try the default settings.'); return; }
+    fly.plan = plan; fly.on = true; fly.play = true; fly.t = 0; app.classList.add('flying'); renderFly(); layout(); fly.last = performance.now(); flyLoop(fly.last);
+  }
+  function stopFly() { fly.on = false; fly.play = false; cancelAnimationFrame(fly.raf); fly.raf = 0; app.classList.remove('flying'); $('#mission').innerHTML = ''; layout(); setLever(1); renderHead(); refreshLive(); }
+  function flyLoop(now) {
+    fly.raf = 0; if (!fly.on) return;
+    var dt = Math.min(0.1, (now - fly.last) / 1000); fly.last = now;
+    if (fly.play) { fly.t = Math.min(fly.plan.total, fly.t + dt * (reduced ? 4 : 1)); }
+    var w = flyAt(fly.t), thr = w.L.call ? w.a.me.thr + (w.b.me.thr - w.a.me.thr) * w.u : 1;
+    if (Math.abs(thr - lev) > 0.004) { lev = thr; var el = $('#lever'); el.style.setProperty('--lv', (lev * 100) + '%'); $('#levPct').textContent = Math.round(lev * 100); el.setAttribute('aria-valuenow', Math.round(lev * 100)); spinUp(); }
+    liveRes = w.near.me.r; renderEicas(); updateFly(w);
+    if (fly.t >= fly.plan.total && fly.play) { fly.play = false; renderFly(true); }
+    if (fly.on) fly.raf = requestAnimationFrame(flyLoop);
+  }
+  function tFmt(min) { var h = Math.floor(min / 60), m = Math.round(min - h * 60); return h + ':' + (m < 10 ? '0' : '') + m; }
+  function renderFly(done) {
+    var pl = fly.plan, e = C.byId[st.id], el = $('#mission');
+    var svgW = 600, svgH = 70;
+    var prof = pl.pts.map(function (q, i) { return (i ? 'L' : 'M') + (q.td / pl.total * svgW).toFixed(1) + ' ' + (svgH - 8 - q.alt / HCR * (svgH - 20)).toFixed(1); }).join('');
+    var h = '<div class="mtop"><div class="mh"><span class="ph" id="mPh">Take-off</span><span class="mt" id="mT"></span></div><div class="sp"></div>' +
+      (done ? '<button class="btn acc" data-fly="again">Fly again</button>' : '<button class="btn" data-fly="pause" aria-pressed="' + !fly.play + '">' + (fly.play ? 'Pause' : 'Play') + '</button>') + '<button class="btn ico1" data-fly="stop" aria-label="Back to the lab" title="Back to the lab"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<svg class="mprof" viewBox="0 0 ' + svgW + ' ' + svgH + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + prof + 'L' + svgW + ' ' + svgH + 'L0 ' + svgH + 'Z" fill="#ff4f0018"/><path d="' + prof + '" fill="none" stroke="#ff4f00" stroke-width="2" vector-effect="non-scaling-stroke"/><line id="mCur" x1="0" x2="0" y1="0" y2="' + svgH + '" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' +
+      '<div class="mbars"><div class="mb"><span class="nm"><i style="background:' + e.color + '"></i>This engine</span><span class="tr"><span class="fl" id="mBm" style="background:' + e.color + '"></span></span><span class="vv" id="mVm"></span></div>' +
+      (pl.cid ? '<div class="mb"><span class="nm"><i style="background:#9aa3ad"></i>Today\'s turbofan</span><span class="tr"><span class="fl" id="mBb" style="background:#9aa3ad"></span></span><span class="vv" id="mVb"></span></div>' : '') + '</div>' +
+      '<div class="mres" id="mRes"></div>';
+    el.innerHTML = h; if (done) updateFly(flyAt(pl.total), true);
+  }
+  function updateFly(w, done) {
+    var pl = fly.plan, q = w.near, tm = w.L('tm'), alt = w.L('alt'), M = w.L('M'), em = pl.h2 ? 120 / 43.1 : 1, fm = w.L('fm') * em, fb = pl.cid ? w.L('fb') : 0, max = Math.max(pl.fuelMe * em, pl.fuelBs || 0), un = pl.h2 ? ' GJ' : ' t', sc = pl.h2 ? 43.1 / 1000 : 1 / 1000;
+    var ph = $('#mPh'); if (!ph) return;
+    ph.textContent = q.ph; $('#mT').textContent = tFmt(tm) + ' h · ' + fmt(alt / 1000, 1) + ' km · Mach ' + fmt(M, 2) + ' · lever ' + Math.round(lev * 100) + ' %';
+    $('#mCur').setAttribute('x1', fly.t / pl.total * 600); $('#mCur').setAttribute('x2', fly.t / pl.total * 600);
+    $('#mBm').style.width = (fm / max * 100) + '%'; $('#mVm').textContent = fmt(fm * sc, pl.h2 ? 0 : 2) + un;
+    if (pl.cid) { $('#mBb').style.width = (fb / max * 100) + '%'; $('#mVb').textContent = fmt(fb * sc, pl.h2 ? 0 : 2) + un; }
+    var mi = $('#mission'); if (mode !== 'phone') $('#eicas').style.bottom = (mi.offsetHeight + 28) + 'px';
+    var tag = $('#stageTag'), e = C.byId[st.id]; tag.innerHTML = '<span class="dotc" style="background:' + e.color + '"></span><b>' + esc(q.ph) + '</b> · Mach ' + fmt(M, 2) + ' · ' + fmt(alt / 1000, 1) + ' km';
+    var res_ = $('#mRes');
+    if (done || fly.t >= pl.total) {
+      var t = 'Landed. Two engines used <b>' + fmt(pl.fuelMe / 1000, 2) + ' t</b> of ' + (pl.h2 ? 'hydrogen' : 'fuel');
+      if (pl.cid) { var d = pl.fuelMe * (pl.h2 ? 120 / 43.1 : 1) / pl.fuelBs - 1; t += pl.h2 ? ', ' : ', '; t += (d < 0 ? '<b class="good">' + fmt(-d * 100, 1) + ' % less</b>' : '<b class="bad">' + fmt(d * 100, 1) + ' % more</b>') + (pl.h2 ? ' energy' : '') + ' than today\'s turbofan'; }
+      t += pl.h2 ? '. Bars compare energy: hydrogen holds 2.8 times more per kg. No CO2, only water.' : '. About ' + fmt(pl.fuelMe * 3.16 / 1000, 1) + ' t of CO2' + (pl.cid ? ' (today\'s turbofan: ' + fmt(pl.fuelBs * 3.16 / 1000, 1) + ' t).' : '.');
+      if (pl.short) t += ' At full power it could not climb as fast as planned.';
+      res_.innerHTML = t;
+    } else res_.innerHTML = q.ph === 'Take-off' ? 'Full power for take-off: watch the exhaust temperature peak.' : q.ph === 'Climb' ? 'The autothrottle moves the lever to give the thrust each part of the climb needs.' : q.ph === 'Cruise' ? 'Cruise is most of the flight, so this is where fuel use matters most.' : 'Near idle: the engine barely burns fuel on the way down.';
+  }
+  $('#mission').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fly]'); if (!b) return; var a = b.dataset.fly;
+    if (a === 'stop') stopFly(); else if (a === 'again') { fly.t = 0; fly.play = true; renderFly(); } else if (a === 'pause') { fly.play = !fly.play; renderFly(); fly.last = performance.now(); }
+  });
+  $('#flyBtn').addEventListener('click', startFly);
 
   /* ---------------- 2D fallback ---------------- */
   function drawFlat() {
@@ -618,7 +713,7 @@
       }).join('') + '</div></div>';
     }).join('');
   }
-  function openHangar() { closeHot(); if (S.ready) S.setPower(1); st.home = true; app.classList.add('home'); renderGroups(); layout(); drawLadder(); homeShown = ''; homeEngineSoon(); try { history.replaceState(null, '', '#home=1'); } catch (e) {} $('#hangar').scrollTop = 0; }
+  function openHangar() { if (fly.on) stopFly(); closeHot(); if (S.ready) S.setPower(1); st.home = true; app.classList.add('home'); renderGroups(); layout(); drawLadder(); homeShown = ''; homeEngineSoon(); try { history.replaceState(null, '', '#home=1'); } catch (e) {} $('#hangar').scrollTop = 0; }
   $('#hangarBtn').addEventListener('click', function () { if (st.home && st.seen[st.id]) go(st.id); else openHangar(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.home && st.seen[st.id]) go(st.id); });
 
@@ -648,6 +743,7 @@
 
   /* ---------------- test hooks (not visible to learners) ---------------- */
   window.__xlab = {
+    fly: function (t) { if (!fly.on) startFly(); if (t != null) { fly.t = t * fly.plan.total; fly.play = false; renderFly(t >= 1); } return fly.plan && { me: fly.plan.fuelMe, bs: fly.plan.fuelBs }; },
     lever: function (v) { setLever(v, true); liveRes = runLive(spool); liveAt = spool; if (S.ready) S.setPower(spool); renderEicas(); }, get live() { return liveRes; }, focus: setFocus, hot: showHot,
     state: st, get result() { return res; }, get compare() { return cmp; }, go: go, home: openHangar, set: function (k, v) { setParam(k, v); update(); renderTab(); }, flight: function (k, v) { setFlight(k, v); update(); },
     tab: function (t) { st.tab = t; renderTabs(); renderTab(); }, mode: function () { return mode; }, gl: function () { return S.ready; }, stats: function () { return S.ready ? S.stats() : null; },

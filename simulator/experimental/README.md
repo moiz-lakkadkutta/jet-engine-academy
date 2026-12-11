@@ -32,8 +32,11 @@ On the 3D stage every engine can be flown: a **power lever** spools the engine u
 (blades, flow particles, combustor glow and the exhaust plume all follow it), **cockpit-style gauges** show fan speed,
 exhaust gas temperature, thrust and fuel flow live, **hotspots** inside the cutaway show the temperature and pressure
 at each station (tap one for what happens there), an optional synthesised **engine sound** follows the spool, and
-**focus mode** (button or the F key) hides the panels. Part power is approximate: the engine keeps the size it was
-designed at, spool speed falls with the lever, pressure ratios fall with speed squared and mass flow with speed.
+**focus mode** (button or the F key) hides the panels. **Fly a flight** takes the engine through take-off, climb,
+cruise and descent with an autothrottle moving the lever, and races today's turbofan on fuel burned (energy for
+hydrogen); engines are sized at top of climb with 25 % thrust margin and flown at fixed size. Part power is approximate: the engine keeps the size it was
+designed at, corrected spool speed falls with the lever, pressure ratios fall with its square and corrected mass flow
+with it, so the same engine gives about four times its cruise thrust at take-off.
 
 ## How the models work
 
@@ -53,7 +56,7 @@ designed at, spool speed falls with the lever, pressure ratios fall with speed s
 node simulator/experimental/test/run.js
 ```
 
-49 physics checks (energy conservation, gas properties, nozzle choking, momentum theory, known trends and published
+50 physics checks (energy conservation, gas properties, nozzle choking, momentum theory, known trends and published
 ranges for every engine, part-power trends). Two more cross-check against the core simulator (`simulator/core/engine-sim.js`) when it is
 present. In the browser, `window.__xlab.selfTest()` runs the same checks plus UI checks (3D builds, no text under
 14 px, panels inside the viewport).
