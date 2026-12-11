@@ -3,10 +3,11 @@ let FS = 22;
 const ZR = [40, 6, 60, 150, 700];
 function safeRect() {
   const W = LAY.w, H = LAY.h, top = isPhone() ? 52 : 56;
+  if ($('#app').classList.contains('intro')) { if (isPhone()) return { x: 0, y: 150, w: W, h: Math.max(200, H - 150 - 170) }; if (LAY.cls === 'pane') return { x: Math.min(440, W * .45), y: top, w: W - Math.min(440, W * .45), h: H - top - 40 }; }
   if (S.mode === 'lesson') { if (LAY.cls === 'wide') return { x: 0, y: top, w: W - Math.min(600, W * .46), h: H - top - 16 - 84 - 30 }; const sh = detents()[S.detent]; return { x: 0, y: top, w: W, h: Math.max(140, H - sh - top) }; }
   if (LAY.cls === 'wide') return { x: 460, y: top + 10, w: W - 460 - 24, h: H - top - 16 - 84 - 60 };
   if (LAY.cls === 'pane') { const capH = Math.min(H * .48, 420); return { x: 0, y: top, w: W, h: Math.max(160, H - top - capH - 84 - 20) }; }
-  const ch = S.capBig ? H * .62 : (parseFloat(getComputedStyle($('#app')).getPropertyValue('--capH')) || H * .54); return { x: 0, y: top, w: W, h: Math.max(150, H - top - ch - 70) };
+  const ch = S.capBig ? H * .62 : (parseFloat(getComputedStyle($('#app')).getPropertyValue('--capH')) || H * .54), fy = S.gl ? 0 : 40; return { x: 0, y: top + fy, w: W, h: Math.max(150, H - top - fy - ch - 70) }; // the flat plates also clear the scale bar
 }
 function buildFlat() {
   const host = $('#flat'), cv = h('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; host.appendChild(cv);
@@ -64,9 +65,9 @@ function buildFlat() {
   function plate3(x, t) {
     const r = XS.coatSolve({ tTBC: S.tbc * 1e-6 }), sc = 1.7, base = 520, tb = S.tbc * sc;
     const lay = [['Superalloy', base + 2, 600, r.Tcold, r.Tmetal], ['Bond coat', base - 100 * sc + 2, base, r.Tmetal, r.Tbc]];
-    lay.forEach(([n, y0, y1, Ta, Tb]) => { const g = x.createLinearGradient(0, y1, 0, y0); g.addColorStop(0, ramp(Ta)); g.addColorStop(1, ramp(Tb)); x.fillStyle = '#7d776d'; x.fillRect(250, y0, 500, y1 - y0); x.globalAlpha *= .55; x.fillStyle = g; x.fillRect(250, y0, 500, y1 - y0); x.globalAlpha /= .55; });
-    const yb = base - 100 * sc; x.fillStyle = '#1d1f24'; x.fillRect(250, yb - 5, 500, 5);
-    for (let i = 0; i < 40; i++) { const cx = 252 + i * 12.4, g = x.createLinearGradient(0, yb - 5, 0, yb - 5 - tb); g.addColorStop(0, ramp(r.Tbc)); g.addColorStop(1, ramp(r.Tsurf)); x.fillStyle = g; x.beginPath(); x.moveTo(cx, yb - 5); x.lineTo(cx, yb - 5 - tb + 8); x.lineTo(cx + 5, yb - 5 - tb); x.lineTo(cx + 10, yb - 5 - tb + 8); x.lineTo(cx + 10, yb - 5); x.fill(); }
+    lay.forEach(([n, y0, y1, Ta, Tb]) => { const g = x.createLinearGradient(0, y1, 0, y0); g.addColorStop(0, ramp(Ta)); g.addColorStop(1, ramp(Tb)); x.fillStyle = n === 'Bond coat' ? '#a89a6a' : FAMC.ni[0]; x.fillRect(250, y0, 500, y1 - y0); x.globalAlpha *= .35; x.fillStyle = g; x.fillRect(250, y0, 500, y1 - y0); x.globalAlpha /= .35; });
+    const yb = base - 100 * sc; x.fillStyle = TOK.gam; x.fillRect(250, yb - 5, 500, 5);
+    for (let i = 0; i < 40; i++) { const cx = 252 + i * 12.4, g = x.createLinearGradient(0, yb - 5, 0, yb - 5 - tb); g.addColorStop(0, '#d6cfc1'); g.addColorStop(1, '#efe9dc'); x.fillStyle = g; x.beginPath(); x.moveTo(cx, yb - 5); x.lineTo(cx, yb - 5 - tb + 8); x.lineTo(cx + 5, yb - 5 - tb); x.lineTo(cx + 10, yb - 5 - tb + 8); x.lineTo(cx + 10, yb - 5); x.fill(); }
     for (let i = 0; i < 16; i++) { const y = yb - tb - 30 - (i * 23) % 140, xx = ((t * 200 + i * 131) % 700) + 150; x.strokeStyle = 'rgba(255,154,60,.45)'; x.lineWidth = 2; x.beginPath(); x.moveTo(xx, y); x.lineTo(xx + 50, y); x.stroke(); }
     x.font = '500 ' + FS + 'px "Inter Tight",sans-serif'; x.fillStyle = '#f4f1eab8'; x.textAlign = 'left';
     [['Gas', yb - tb - 60], ['TBC ' + S.tbc + ' µm', yb - tb / 2], ['TGO', yb - 2], ['Bond coat', yb + 85], ['Superalloy', base + 40]].forEach(([n, y]) => x.fillText(n, 770, y + 6));
@@ -86,9 +87,9 @@ function buildFlat() {
     for (let i = 0; i < 3; i++) for (let j = 0; j <= 2; j++) for (let k = 0; k < 3; k++) atoms.push([i - 1, j - 1, k - 1, 0]);
     atoms.forEach(p => { if (p[1] > 0.2) { p[0] += sh; p[2] += sh; } });
     atoms.sort((p, q) => (p[0] + p[2] - p[1] * .1) - (q[0] + q[2] - q[1] * .1));
-    if (S.slip % 2) { const c = [iso(-2, .5, -2), iso(2, .5, -2), iso(2, .5, 2), iso(-2, .5, 2)]; x.beginPath(); c.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fillStyle = '#ff4f0040'; x.fill(); }
+    if (S.slip % 2) { const c = [iso(-2, .5, -2), iso(2, .5, -2), iso(2, .5, 2), iso(-2, .5, 2)]; x.beginPath(); c.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fillStyle = TOK.apb + '55'; x.fill(); }
     const rr = lnPrng(3);
-    atoms.forEach(p => { const [X, Y] = iso(p[0], p[1], p[2]); x.beginPath(); x.arc(X, Y, p[3] ? 15 : 13, 0, 7); x.fillStyle = S.order ? (p[3] ? '#ff4f00' : '#b9b3a8') : (rr() < .25 ? '#7d776d' : '#b9b3a8'); x.fill(); x.strokeStyle = '#0c0f14'; x.lineWidth = 1.5; x.stroke(); });
+    atoms.forEach(p => { const [X, Y] = iso(p[0], p[1], p[2]); x.beginPath(); x.arc(X, Y, p[3] ? 15 : 13, 0, 7); x.fillStyle = S.order ? (p[3] ? TOK.al : TOK.ni) : (rr() < .2 ? TOK.al : TOK.ni); x.fill(); x.strokeStyle = '#0c0f14'; x.lineWidth = 1.5; x.stroke(); });
   }
   const PL = [plate0, plate1, plate2, plate3, plate4, plate5];
   function frame() {

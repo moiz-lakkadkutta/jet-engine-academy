@@ -93,7 +93,7 @@ function buildL1(ctx) {
   const gas = new T3.InstancedMesh(new T3.PlaneGeometry(1, 1), gasMat, NGs); gas.frustumCulled = false; bg.add(gas);
   const rnd = lnPrng(77), paths = [];
   for (let i = 0; i < NGs; i++) {
-    const s = .04 + .92 * rnd(), side = rnd() < .5 ? 1 : -1, d = .7 + Math.pow(rnd(), 1.6) * 12, sec = K.sect(s), n = K.n, P = [];
+    const s = .04 + .92 * rnd(), side = rnd() < .5 ? 1 : -1, d = .6 + Math.pow(rnd(), 2) * 8, sec = K.sect(s), n = K.n, P = [];
     const pt = k => sec[((k % (2 * n)) + 2 * n) % (2 * n)];
     const nrm = k => { const a = pt(k - 1), b = pt(k + 1); let nx = b[1] - a[1], nz = -(b[0] - a[0]); const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; const c = pt(k); const mx = sec.reduce((q, p) => q + p[0], 0) / (2 * n), mz = sec.reduce((q, p) => q + p[1], 0) / (2 * n); if (nx * (c[0] - mx) + nz * (c[1] - mz) < 0) { nx = -nx; nz = -nz; } return [nx, nz]; };
     const LE = pt(0), TE = pt(n), m2 = [(pt(3)[0] + pt(-3)[0]) / 2, (pt(3)[1] + pt(-3)[1]) / 2], din = [m2[0] - LE[0], m2[1] - LE[1]], dl = Math.hypot(din[0], din[1]); din[0] /= dl; din[1] /= dl;
@@ -111,7 +111,7 @@ function buildL1(ctx) {
       const Ltot = p.cum[p.cum.length - 1]; p.t += dt * p.v * (S.rm ? 0 : 1); if (p.t > Ltot) p.t -= Ltot;
       let q = 1; while (q < p.cum.length - 1 && p.cum[q] < p.t) q++; const a = p.P[q - 1], b = p.P[q], u = (p.t - p.cum[q - 1]) / Math.max(1e-6, p.cum[q] - p.cum[q - 1]);
       const x = lerp(a[0], b[0], u), z = lerp(a[1], b[1], u), ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), fade = sstep(0, 8, p.t) * (1 - sstep(Ltot - 8, Ltot, p.t));
-      qq.setFromAxisAngle(YA, ang); M4.compose(V(x, p.y, z), qq, V(6, .3, 1)); gas.setMatrixAt(i, M4); cc.copy(p.c).multiplyScalar(fade * .55); gas.setColorAt(i, cc);
+      qq.setFromAxisAngle(YA, ang); M4.compose(V(x, p.y, z), qq, V(8, .18, 1)); gas.setMatrixAt(i, M4); cc.copy(p.c).multiplyScalar(fade * .42); gas.setColorAt(i, cc);
     });
     gas.instanceMatrix.needsUpdate = true; if (gas.instanceColor) gas.instanceColor.needsUpdate = true;
   }
@@ -122,10 +122,29 @@ function buildL1(ctx) {
   /* tip-gap and pull cues */
   const casing = new T3.Mesh(new T3.BoxGeometry(56, 3, 40), std({ color: C3('#5d6066'), metalness: .6, roughness: .5 })); casing.visible = false; bg.add(casing);
   const arrow = (() => { const a = new T3.Group(), m = new T3.MeshBasicMaterial({ color: lin([1.4, 1.35, 1.25]) }); const sh = new T3.Mesh(new T3.CylinderGeometry(.5, .5, 12, 10), m); sh.position.y = 6; const hd = new T3.Mesh(new T3.ConeGeometry(1.8, 4.5, 14), m); hd.position.y = 14; a.add(sh, hd); a.visible = false; return a; })(); bg.add(arrow);
+  /* casting vignette (how it's made): the blade, in its ceramic mould, is drawn down out of a furnace; it freezes from the bottom up
+     and a spiral grain selector lets only one grain through, so the whole blade grows as a single crystal */
+  const castG = new T3.Group(); castG.visible = false; bg.add(castG);
+  const heatM = new T3.MeshStandardMaterial({ color: C3('#3a2418'), emissive: lin([1.1, .3, .05]), emissiveIntensity: .6, metalness: 0, roughness: .9, side: T3.DoubleSide, transparent: true, opacity: .25, depthWrite: false });
+  heatM.userData.tr = true; heatM.userData.op = .25;
+  const furnace = new T3.Group(); castG.add(furnace);
+  { const sh = new T3.Mesh(new T3.CylinderGeometry(30, 30, 54, 48, 1, true, .48, Math.PI * 1.35), heatM); sh.position.y = 27; furnace.add(sh);
+    const coilM = new T3.MeshBasicMaterial({ color: lin([2.6, .7, .1]) });
+    for (let i = 0; i < 7; i++) { const c = new T3.Mesh(new T3.TorusGeometry(29.4, .35, 6, 64), coilM); c.rotation.x = Math.PI / 2; c.position.y = 4 + i * 8; furnace.add(c); }
+    const baf = new T3.Mesh(new T3.RingGeometry(16, 31, 48), std({ color: C3('#2b2f36'), metalness: .2, roughness: .8, side: T3.DoubleSide })); baf.rotation.x = -Math.PI / 2; furnace.add(baf); }
+  const mouldM = std({ color: C3('#e9e1cf'), metalness: 0, roughness: .85, transparent: true, opacity: .22, depthWrite: false, side: T3.DoubleSide });
+  mouldM.userData.tr = true; mouldM.userData.op = .22;
+  castG.add(new T3.Mesh(K.offsetGeo(1.4), mouldM));
+  const chill = new T3.Mesh(new T3.CylinderGeometry(26, 26, 3, 40), std({ color: C3('#b87333'), metalness: .9, roughness: .35 })); chill.position.y = -46; castG.add(chill);
+  { const pts = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 4; pts.push(V(4 * Math.cos(a), -43 + i / 60 * 13, 4 * Math.sin(a))); }
+    const hx = new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 80, 1.3, 8, false), std({ color: C3(FAMC.ni[0]), metalness: .85, roughness: .35 })); castG.add(hx);
+    const st0 = new T3.Mesh(new T3.CylinderGeometry(6, 6, 4, 24), std({ color: C3(FAMC.ni[0]), metalness: .85, roughness: .4 })); st0.position.y = -42.5; castG.add(st0); }
+  const castSt = { p: 0 };
   /* temperatures and paint */
   const st = { Tm: 1000, slump: 0, t0: 0 };
   const metalTarget = () => S.cool ? (S.coat ? 1000 : 1050) : 1650;
   function Tat(i, Tm, layer) {
+    if (S.cast) { const y = K.geo.attributes.position.getY(Math.min(i, K.nAero - 1)), yF = castFront(); return y > yF ? 1420 : Math.max(600, 1320 - (yF - y) * 22); }
     const s = K.meta[i * 3], u = K.meta[i * 3 + 1], sd = K.meta[i * 3 + 2], cool = st.Tm < 1200;
     let T = Tm + 70 * Math.exp(-u * 8) + 40 * Math.exp(-Math.pow((s - .62) / .25, 2)) + (s > .85 ? (s - .85) * 380 : 0) - (s < .14 ? (.14 - s) * 1300 : 0);
     if (cool && S.cool) [[.006, 1], [.17, 1], [.3, 1], [.62, -1], [.75, -1]].forEach(([p, sg]) => { const pc = sg > 0 ? p * 2 : (1 - p) * 2; if ((sg > 0) === (sd > 0) && u > pc) T -= 70 * Math.exp(-(u - pc) / .16); });
@@ -136,20 +155,28 @@ function buildL1(ctx) {
     const put = (gg, layer, k) => { const a = gg.attributes.inc.array, n = layer ? K.nAero : gg.attributes.position.count; for (let i = 0; i < n; i++) { const c = incJS(Tat(Math.min(i, K.meta.length / 3 - 1), st.Tm, layer)); a[i * 3] = c[0] * k; a[i * 3 + 1] = c[1] * k; a[i * 3 + 2] = c[2] * k; } gg.attributes.inc.needsUpdate = true; };
     put(K.geo, 0, 1); if (S.coat) { put(coatG, 1, .8); put(bondG, 2, 1); }
   }
+  const castFront = () => lerp(-30, H + 3, castSt.p);
   let lastPaint = -1;
   const lvl = {
     g, u: BL.sc1 * 1000, r: BL.sc2 / BL.sc1,
-    def: () => ({ az: -0.42, el: 0.26, fov: 27 }),
+    def: () => ({ az: -0.42, el: 0.26, fov: 27, zoom: S.cast ? 1.2 : 1 }),
     anchor: () => bg.localToWorld(V(0, H / 2, 0)),
-    reticle: () => bg.localToWorld(V(0, H * .55, 0)),
+    reticle: () => S.cast ? null : bg.localToWorld(V(0, H * .55, 0)),
     sync() {
-      coat.visible = bond.visible = S.coat; films.visible = S.cool && !S.xray; xr.visible = !!S.xray;
+      const cs = !!S.cast; castG.visible = cs; gas.visible = !cs; holes.visible = !cs; if (cs) castSt.p = 0;
+      coat.visible = bond.visible = S.coat && !cs; films.visible = S.cool && !S.xray && !cs; xr.visible = !!S.xray && !cs;
       metal.transparent = coat.material.transparent = !!S.xray; metal.userData.op = coat.material.userData.op = bond.material.userData.op = S.xray ? .22 : 1; metal.userData.tr = coat.material.userData.tr = bond.material.userData.tr = !!S.xray; metal.depthWrite = !S.xray;
       casing.visible = S.cue === 'tipgap'; arrow.visible = S.cue === 'pull';
-      lastPaint = -1;
+      lastPaint = -1; st.Tm += .01;
     },
     tick(dt, t, active) {
       U.uTime.value = t; filmU.uTime.value = t; filmU.uOp.value = filmMat.opacity * (S.cool ? 1 : 0);
+      if (S.cast) {
+        castSt.p = S.rm ? .55 : (castSt.p + dt / 9) % 1.15; const p = Math.min(1, castSt.p), yF = castFront();
+        furnace.position.y = yF; heatM.emissiveIntensity = .5 + .1 * Math.sin(t * 2.3);
+        paintInc(); U.uSlump.value = 0; st.slump = 0; drips.visible = false; bg.rotation.y = lerp(bg.rotation.y, 0, Math.min(1, dt * 3));
+        return;
+      }
       const intro = STG.intro; const tgt = intro && intro.heat ? 1700 : metalTarget();
       if (S.rm) st.Tm = tgt; else st.Tm += (tgt - st.Tm) * Math.min(1, dt * (tgt > st.Tm ? .9 : 3));
       const melt = st.Tm > 1330 && (!S.cool || (intro && intro.heat));
@@ -167,6 +194,7 @@ function buildL1(ctx) {
     },
     labels() {
       const out = [];
+      if (S.cast) { const yF = castFront(); out.push({ p: bg.localToWorld(V(-30, yF + 24, 0)), t: 'Furnace: liquid metal, about 1,500 °C', ts: 'Furnace, about 1,500 °C', side: -1, kind: 'hot' }); if (castSt.p > .08 && castSt.p < 1) out.push({ p: bg.localToWorld(K.surf(clamp(yF / H, .02, .98), .5).P), t: 'Freezing front: one crystal grows upward', ts: 'Freezing front', side: 1 }); out.push({ p: bg.localToWorld(V(4, -36, 4)), t: 'Grain selector: a spiral only one grain can climb', ts: 'Grain selector spiral', side: 1 }); out.push({ p: bg.localToWorld(V(-20, -46, 0)), t: 'Chill plate: water-cooled copper', ts: 'Chill plate', side: -1 }); return out; }
       if (st.Tm > 1330 && !S.cool) out.push({ p: bg.localToWorld(V(0, H * .9, 0)), t: '1,330 °C passed: melting', kind: 'hot' });
       if (S.cue === 'tipgap') out.push({ p: bg.localToWorld(V(10, H + 4, 0)), t: 'Tip gap: creep stretches the blade until it rubs the casing' });
       if (S.cue === 'pull') out.push({ p: bg.localToWorld(V(0, H + 14, 0)), t: 'Pull at the root: about a bus hanging from it' });

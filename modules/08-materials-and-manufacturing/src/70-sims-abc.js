@@ -1,11 +1,12 @@
 /* ===== Sim A: tensile test machine ===== */
+const TCOL = { steel: '#8b949f', al: '#c9d1d9', ti: '#8fa3b8', in718: '#c08a4a', sx: '#d9a45c', cfrp: '#3a3f48', sic: '#efe6d2', cmc: '#e2d6bd' };
 SIMS.tensile = { t: 'Tensile test machine', goal: 'Pull it until it breaks. Read stiff, strong and tough off one curve.', lab: 1, data: 1, where: 'x2', kw: 'stress strain yield uts toughness modulus pull',
   how: `<p>Ductile metals: Ramberg-Osgood to the peak, <span class="eqi">ε = σ/E + 0.002(σ/σ<sub>y</sub>)<sup>n</sup></span>, with n = ln(ε<sub>u</sub>/0.002)/ln(UTS/σ<sub>y</sub>); after the peak (necking) the stress falls parabolically to 80% of UTS at fracture. Brittle: σ = Eε to failure. SiC/SiC: slope E to the 165 MPa matrix-cracking limit, a smooth knee, then the fibres’ slope with small saw-teeth (each a matrix crack). Toughness is the trapezoid area under the points, in MJ/m³ (MPa × strain). True stress σ<sub>t</sub> = σ(1+ε), true strain ε<sub>t</sub> = ln(1+ε), valid up to the peak; necking starts where the slope of the true curve equals the true stress (Considère).</p>`,
   mount(host, ctx) {
     const st = { m: XS.TENS.find(m => m.id === (ctx.opt || 'ti')) || XS.TENS[2], e: 0, play: 0, pins: [], perkg: false, tru: false, taps: [], mode: null, offs: false, peak: null, fill: false, unl: null };
     let cv = XS.tensileCurve(st.m);
     const chips = h('div', { cls: 'chips scroll cx' }); host.appendChild(chips);
-    XS.TENS.forEach(m => { const b = h('button', { cls: 'chip', 'aria-pressed': String(m === st.m) }, m.n); b.onclick = () => { st.m = m; cv = XS.tensileCurve(m); reset(); $$('.chip', chips).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; chips.appendChild(b); });
+    XS.TENS.forEach(m => { const b = h('button', { cls: 'chip', 'aria-pressed': String(m === st.m) }, `<i class="td" style="background:${TCOL[m.id]}"></i>` + m.n); b.onclick = () => { st.m = m; cv = XS.tensileCurve(m); reset(); $$('.chip', chips).forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; chips.appendChild(b); });
     const g = h('div', { cls: 'grid2s' }); host.appendChild(g);
     const rig = h('div'); g.appendChild(rig); const right = h('div'); g.appendChild(right);
     const maxE = () => Math.max(cv.ef, ...st.pins.map(p => p.c.ef)) * 1.06;
@@ -76,11 +77,11 @@ SIMS.tensile = { t: 'Tensile test machine', goal: 'Pull it until it breaks. Read
       const half = (yA, yB, flip) => { const mid = (yA + yB) / 2; return `M${75 - 9},${yA} L${75 - 9},${yA + 20} L${75 - 13 + 0},${yA + 26} L${75 - 13},${yB} L${75 + 13},${yB} L${75 + 13},${yA + 26} L${75 + 9},${yA + 20} L${75 + 9},${yA}Z`; };
       let spec;
       const gTop = top + 26, gBot = gTop + L + ext;
-      const mc = { steel: '#8b949f', al: '#c9d1d9', ti: '#8fa3b8', in718: '#c08a4a', sx: '#c08a4a', cfrp: '#3a3f48', sic: '#efe6d2', cmc: '#e2d6bd' }[st.m.id] || '#cfcac0', nk = neck * 18, mid = (gTop + gBot) / 2;
+      const mc = TCOL[st.m.id] || '#cfcac0', nk = neck * 18, mid = (gTop + gBot) / 2;
       if (!broke) spec = `<path d="M66,${top} h18 v20 l4,6 Q${88 - nk},${mid} 88,${gBot} l-4,6 v20 h-18 v-20 l-4,-6 Q${62 + nk},${mid} 62,${gTop} l4,-6z" fill="${mc}" stroke="#6d675e"/><path d="M62,${(gTop + gBot) / 2 - 20} q${13 - w / 2},20 0,40 M88,${(gTop + gBot) / 2 - 20} q${-(13 - w / 2)},20 0,40" stroke="${glow}" stroke-width="${neck ? 3 : 0}" fill="none"/>`;
       else { const m = (gTop + gBot) / 2, kind = st.m.k; const end = (y, up) => kind === 'd' ? `<path d="M${75 - w / 2},${y} q${w / 2},${up ? 7 : -7} ${w},0" fill="none" stroke="#8a857c"/>` : kind === 'c' ? Array.from({ length: 7 }, (_, i) => `<line x1="${64 + i * 3.6}" y1="${y}" x2="${64 + i * 3.6 + (i % 2 ? 1 : -1)}" y2="${y + (up ? 6 + (i % 3) * 3 : -6 - (i % 3) * 3)}" stroke="#8a857c"/>`).join('') : `<line x1="62" y1="${y}" x2="88" y2="${y}" stroke="#fff" stroke-dasharray="2 3"/>`;
         spec = `<path d="M66,${top} h18 v20 l4,6 v${m - gTop - 4} h-26 v-${m - gTop - 4} l4,-6z" fill="${mc}" stroke="#6d675e"/>${end(m - 4, 1)}<path d="M62,${m + 12} h26 v${gBot - m - 12 + gap} l-4,6 v20 h-18 v-20 l-4,-6z" fill="${mc}" stroke="#6d675e"/>${end(m + 12, 0)}`; }
-      rig.innerHTML = `<svg viewBox="0 0 150 ${H}" width="100%" height="${H}" role="img" aria-label="Test frame with specimen"><rect x="8" y="${y0 - 30}" width="10" height="${H - 20}" rx="3" fill="var(--tile)"/><rect x="132" y="${y0 - 30}" width="10" height="${H - 20}" rx="3" fill="var(--tile)"/><rect x="4" y="${top - 26}" width="142" height="18" rx="4" fill="var(--s-ink-3)"/><text x="75" y="${top - 13}" text-anchor="middle" font-size="14" fill="var(--sheet)" font-family="Inter Tight">crosshead ↑</text><rect x="56" y="${top - 6}" width="38" height="26" rx="3" fill="var(--s-ink-2)"/>${spec}<rect x="56" y="${bot - 22}" width="38" height="26" rx="3" fill="var(--s-ink-2)"/><rect x="4" y="${H - 18}" width="142" height="14" rx="4" fill="var(--s-ink-3)"/>${!broke ? `<rect x="90" y="${gTop + 10}" width="8" height="${L + ext - 20}" fill="none" stroke="var(--cold)" stroke-width="2"/><text x="101" y="${gTop + 14}" font-size="14" fill="var(--s-ink-2)" font-family="Inter Tight" transform="rotate(90 101 ${gTop + 14})">extensometer</text>` : ''}</svg>`;
+      rig.innerHTML = `<svg viewBox="0 0 150 ${H}" width="100%" height="${H}" role="img" aria-label="Test frame with specimen" class="${broke ? 'snap' : ''}"><rect x="8" y="${y0 - 30}" width="10" height="${H - 20}" rx="3" fill="var(--tile)"/><rect x="132" y="${y0 - 30}" width="10" height="${H - 20}" rx="3" fill="var(--tile)"/><rect x="4" y="${top - 26}" width="142" height="18" rx="4" fill="var(--s-ink-3)"/><text x="75" y="${top - 13}" text-anchor="middle" font-size="14" fill="var(--sheet)" font-family="Inter Tight,system-ui,sans-serif">crosshead ↑</text><rect x="56" y="${top - 6}" width="38" height="26" rx="3" fill="var(--s-ink-2)"/>${spec}<rect x="56" y="${bot - 22}" width="38" height="26" rx="3" fill="var(--s-ink-2)"/><rect x="4" y="${H - 18}" width="142" height="14" rx="4" fill="var(--s-ink-3)"/>${!broke ? `<rect x="90" y="${gTop + 10}" width="8" height="${L + ext - 20}" fill="none" stroke="var(--cold)" stroke-width="2"/><text x="101" y="${gTop + 14}" font-size="14" fill="var(--s-ink-2)" font-family="Inter Tight,system-ui,sans-serif" transform="rotate(90 101 ${gTop + 14})">extensometer</text>` : ''}</svg>`;
     }
     function setE(e) { st.e = clamp(e, 0, cv.ef); upd(); }
     function reset() { st.e = 0; st.play = 0; st.taps = []; st.mode = null; st.offs = false; st.peak = null; st.fill = false; st.unl = null; upd(); }
@@ -112,7 +113,7 @@ SIMS.creep = { t: 'Creep rig and Larson-Miller', goal: 'Hang a weight on hot met
       onPtr: (x, y, t) => { if (t === 'down' || t === 'drag') { st.play = 0; st.t = clamp(x, 0, tr()); upd(true); } },
       draw: c => {
         const t = tr(), a = st.a, t3 = Math.log(a.es * (Math.exp(7) - 1) / (7 * a.et)) / 7, x = c.ctx, Y0 = c.Y(c.o.y.min), Y1 = c.Y(c.o.y.max);
-        [[0, .12, 'Primary', '#4b6bd6', '2e'], [.12, t3, 'Secondary', '#2aa198', '2e'], [t3, 1, 'Tertiary', '#ff4f00', '29']].forEach(([p, q, n, cc, al]) => { x.fillStyle = cc + al; x.fillRect(c.X(p * t), Y1, c.X(q * t) - c.X(p * t), Y0 - Y1); const w = c.X(q * t) - c.X(p * t); if (w > 64) c.text(n, (c.X(p * t) + c.X(q * t)) / 2, Y1 + 10, cc, 'center', '600 13px "Inter Tight",sans-serif'); });
+        [[0, .12, 'Primary', '#4b6bd6', '2e'], [.12, t3, 'Secondary', '#2aa198', '2e'], [t3, 1, 'Tertiary', '#ff4f00', '29']].forEach(([p, q, n, cc, al]) => { x.fillStyle = cc + al; x.fillRect(c.X(p * t), Y1, c.X(q * t) - c.X(p * t), Y0 - Y1); const w = c.X(q * t) - c.X(p * t); if (w > 64) c.text(n, (c.X(p * t) + c.X(q * t)) / 2, Y1 + 10, cc, 'center', '600 14px "Inter Tight",sans-serif'); });
         const pts = []; for (let i = 0; i <= 200; i++) { const tau = i / 200; pts.push([tau * t, XS.creepStrain(a, tau) * 100]); }
         c.line(pts, c.C.line, 1.5, [4, 4]);
         const done = pts.filter(p => p[0] <= st.t); if (st.t > 0) done.push([st.t, XS.creepStrain(a, st.t / t) * 100]); c.line(done, c.C.acc, 2.5);
@@ -176,8 +177,8 @@ SIMS.creep = { t: 'Creep rig and Larson-Miller', goal: 'Hang a weight on hot met
 <rect x="${xe}" y="${y - 9}" width="14" height="18" rx="3" fill="#6d675e"/><rect x="${xe + 14}" y="${y - 3}" width="${Math.max(10, 470 - xe - 14)}" height="6" fill="#8c867c" opacity="${broke ? .5 : 1}"/>
 <circle cx="478" cy="${y}" r="12" fill="none" stroke="var(--s-ink-2)" stroke-width="3"/><line x1="490" y1="${y}" x2="490" y2="${70 + drop}" stroke="var(--s-ink-2)" stroke-width="1.5"/>
 <g class="wts" transform="translate(0,${drop})">${Array.from({ length: wts }, (_, i) => `<rect x="480" y="${70 + i * 6}" width="22" height="5" rx="1.5" fill="var(--s-ink)"/>`).join('')}</g>
-<text x="${Math.max(360, 138 + Math.max(220, L0 + ext + 90)) - 6}" y="104" text-anchor="end" font-size="15" fill="var(--s-ink-2)" font-family="JetBrains Mono">${fmt(st.T)} °C</text>
-<text x="140" y="104" font-size="14" fill="var(--s-ink-3)" font-family="Inter Tight">stretch shown ×5${broke ? ' · ruptured' : neck > .05 ? ' · necking' : ''}</text></svg>`;
+<text x="468" y="104" text-anchor="end" font-size="18" fill="var(--s-ink-2)" font-family="JetBrains Mono,monospace">${fmt(st.T)} °C</text>
+<text x="140" y="104" font-size="17" fill="var(--s-ink-3)" font-family="Inter Tight,system-ui,sans-serif">×5 stretch${broke ? ' · ruptured' : neck > .05 ? ' · necking' : ''}</text></svg>`;
       } else {
         const x = 110, ys = 120, ye = ys + L0 + ext + gap, drop = broke ? 40 : 0, H = 480;
         rig.innerHTML = `<svg viewBox="0 0 220 ${H}" width="100%" height="${H}" role="img" aria-label="Creep frame: furnace at ${fmt(st.T)} °C, strain ${fmt(e * 100, 1)}%${broke ? ', ruptured' : ''}" class="${broke ? 'snap' : ''}">${defs}
@@ -185,8 +186,8 @@ SIMS.creep = { t: 'Creep rig and Larson-Miller', goal: 'Hang a weight on hot met
 <rect x="${x - 40}" y="${ys - 26}" width="80" height="${Math.max(170, L0 + ext + 52)}" rx="14" fill="#2b2622"/><rect x="${x - 32}" y="${ys - 18}" width="64" height="${Math.max(154, L0 + ext + 36)}" rx="9" fill="url(#fgl)"/>
 <g transform="translate(${x},${ys}) rotate(90)"><g clip-path="url(#spc)" transform="translate(-180,0)">${spec(180, 0, 0)}</g><g clip-path="url(#spd)" transform="translate(${gap - 180},0)">${spec(180, 0, 0)}</g></g>
 <rect x="${x - 9}" y="${ye}" width="18" height="14" rx="3" fill="#6d675e"/><g class="wts" transform="translate(0,${drop})"><rect x="${x - 3}" y="${ye + 14}" width="6" height="30" fill="#8c867c"/>${Array.from({ length: wts }, (_, i) => `<rect x="${x - 22}" y="${ye + 44 + i * 7}" width="44" height="6" rx="2" fill="var(--s-ink)"/>`).join('')}</g>
-<text x="${x + 46}" y="${ys}" font-size="13" fill="var(--s-ink-2)" font-family="JetBrains Mono">${fmt(st.T)} °C</text><text x="${x + 46}" y="${ys + 18}" font-size="12" fill="var(--s-ink-3)" font-family="Inter Tight">furnace</text>
-<text x="110" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--s-ink-3)" font-family="Inter Tight">stretch shown ×5${broke ? ' · ruptured' : neck > .05 ? ' · necking' : ''}</text></svg>`;
+<text x="${x + 46}" y="${ys}" font-size="14" fill="var(--s-ink-2)" font-family="JetBrains Mono,monospace">${fmt(st.T)} °C</text><text x="${x + 46}" y="${ys + 18}" font-size="14" fill="var(--s-ink-3)" font-family="Inter Tight,system-ui,sans-serif">furnace</text>
+<text x="110" y="${H - 6}" text-anchor="middle" font-size="14" fill="var(--s-ink-3)" font-family="Inter Tight,system-ui,sans-serif">stretch shown ×5${broke ? ' · ruptured' : neck > .05 ? ' · necking' : ''}</text></svg>`;
       }
     }
     function loop() { if (!st.play || !host.isConnected) return; const n = now(), dt = (n - st.last) / 1000; st.last = n; st.t += dt * 100 * st.sp; if (st.t >= tr()) { st.t = tr(); st.play = 0; bp.innerHTML = ico('reset') + 'Run again'; } upd(); if (st.play) requestAnimationFrame(loop); }
@@ -215,25 +216,34 @@ function clip(host, ctx) {
   newClip();
   const g = h('div', { cls: 'grid2' }); host.appendChild(g);
   const left = h('div'), right = h('div'); g.appendChild(left); g.appendChild(right);
-  const wire = Canvas(left, ctx.lab ? 320 : 230, (x, c) => {
-    const W = c.w, H = c.h, cx = 40, cy = H * .62, L = Math.min(W - 80, 220), a = st.ang * Math.PI / 180, dmg = st.broke ? 1 : st.n / st.N;
+  const geo = (W, H) => ({ cx: Math.max(56, W * .16), cy: H * .56, L: Math.min(W * .52, 250) });
+  const wire = Canvas(left, ctx.lab ? 340 : 260, (x, c) => {
+    const W = c.w, H = c.h, { cx, cy, L } = geo(W, H), a = st.ang * Math.PI / 180, dmg = st.broke ? 1 : st.n / st.N, hx = cx + 12, th = st.th * Math.PI / 180;
     x.clearRect(0, 0, W, H);
-    x.fillStyle = c.C.ink3; x.fillRect(cx - 34, cy - 26, 30, 52); x.fillStyle = c.C.ink2; x.fillRect(cx - 8, cy - 18, 10, 36);
-    const hc = rampRGB(20 + st.heat * 120); x.lineCap = 'round';
-    x.strokeStyle = '#b9bdc4'; x.lineWidth = 5; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + 20, cy); x.stroke();
-    const hx = cx + 20, ex = hx + Math.cos(a) * L, ey = cy - Math.sin(a) * L;
-    if (!st.broke) { x.strokeStyle = '#b9bdc4'; x.beginPath(); x.moveTo(hx, cy); x.lineTo(ex, ey); x.stroke(); }
-    else { x.strokeStyle = '#b9bdc4'; x.beginPath(); x.moveTo(hx + 30, cy + 40); x.lineTo(hx + 30 + L * .9, cy + 50); x.stroke(); }
-    x.fillStyle = `rgba(${hc.join(',')},${0.25 + st.heat * .6})`; x.beginPath(); x.arc(hx, cy, 10 + st.heat * 6, 0, 7); x.fill();
-    if (dmg > .05 && !st.broke) { x.strokeStyle = '#0c0f14'; x.lineWidth = 2; x.beginPath(); x.moveTo(hx - 1, cy - 2.5); x.lineTo(hx - 1, cy - 2.5 + 5 * dmg); x.stroke(); }
-    x.font = '500 14px "JetBrains Mono",monospace'; x.fillStyle = c.C.ink; x.textAlign = 'right'; x.fillText(st.broke ? 'snapped' : fmt(st.n) + ' cycles', W - 8, 22);
-    x.fillStyle = c.C.ink2; x.fillText('±' + st.th + '°', W - 8, 42);
-    x.textAlign = 'left'; x.font = '500 14px "Inter Tight",sans-serif'; x.fillStyle = c.C.ink2; x.fillText(st.broke ? 'Press New clip' : 'Drag the free end, or hold Bend', 8, H - 10);
+    // swing range
+    x.strokeStyle = c.C.line; x.lineWidth = 1.5; x.setLineDash([4, 5]); x.beginPath(); x.arc(hx, cy, L * .72, -th, th); x.stroke(); x.setLineDash([]);
+    x.fillStyle = c.C.ink3; x.font = '500 14px "JetBrains Mono",monospace'; x.textAlign = 'left'; x.fillText('+' + st.th + '°', hx + Math.cos(th) * L * .72 + 6, cy - Math.sin(th) * L * .72); x.fillText('−' + st.th + '°', hx + Math.cos(th) * L * .72 + 6, cy + Math.sin(th) * L * .72 + 12);
+    // heat glow at the hinge
+    const hc = rampRGB(20 + st.heat * 160), rg = x.createRadialGradient(hx, cy, 0, hx, cy, 18 + st.heat * 26); rg.addColorStop(0, `rgba(${hc},${.25 + st.heat * .6})`); rg.addColorStop(1, `rgba(${hc},0)`); x.fillStyle = rg; x.fillRect(hx - 50, cy - 50, 100, 100);
+    // the clip: a wire loop, clamped part and free leg
+    const wireS = pth => { x.lineCap = 'round'; x.lineJoin = 'round'; [['#4a515c', 8], ['#cfd5dd', 4.5], ['#ffffffaa', 1.4]].forEach(([col, w]) => { x.strokeStyle = col; x.lineWidth = w; pth(); x.stroke(); }); };
+    const leg = (ang, len, cut) => () => { x.beginPath(); x.moveTo(cx - 40, cy + 12); x.lineTo(cx - 40, cy - 12); x.arcTo(cx - 40, cy - 22, cx - 30, cy - 22, 10); x.lineTo(cx - 6, cy - 22); x.moveTo(cx - 40, cy + 12); x.lineTo(hx, cy + 0); if (cut) return; x.save(); x.translate(hx, cy); x.rotate(-ang); x.lineTo(len, 0); x.arc(len, -11, 11, Math.PI / 2, -Math.PI / 2, true); x.lineTo(len * .3, -22); x.restore(); };
+    if (!st.broke) wireS(leg(a, L)); else { wireS(leg(0, 0, 1)); x.save(); x.translate(hx + 26, cy + 58); x.rotate(.18); wireS(() => { x.beginPath(); x.moveTo(0, 0); x.lineTo(L - 20, 0); x.arc(L - 20, -11, 11, Math.PI / 2, -Math.PI / 2, true); x.lineTo(L * .3, -22); }); x.restore(); }
+    // vice jaws
+    const vg = x.createLinearGradient(0, cy - 40, 0, cy + 40); vg.addColorStop(0, '#5d6675'); vg.addColorStop(.5, '#9aa3b1'); vg.addColorStop(1, '#4b5563'); x.fillStyle = vg; x.fillRect(cx - 50, cy - 38, 50, 30); x.fillRect(cx - 50, cy + 8, 50, 30); x.fillStyle = '#2b2f36'; x.fillRect(cx - 56, cy - 44, 10, 88);
+    // crack at the hinge, and a lens on it
+    if (dmg > .02 && !st.broke) { x.strokeStyle = '#0c0f14'; x.lineWidth = 2; x.beginPath(); x.moveTo(hx, cy - 3); x.lineTo(hx + 1, cy - 3 + 6 * dmg); x.stroke(); }
+    const R = Math.min(52, H * .17), lx = W - R - 12, ly = R + 12; x.fillStyle = c.C.tile; x.beginPath(); x.arc(lx, ly, R, 0, 7); x.fill(); x.strokeStyle = c.C.ink3; x.lineWidth = 1.5; x.stroke();
+    x.fillStyle = '#cfd5dd'; x.beginPath(); x.arc(lx, ly, R * .7, 0, 7); x.fill(); if (dmg > 0) { x.fillStyle = '#1a1d22'; x.beginPath(); x.moveTo(lx - R * .7, ly - 3); x.lineTo(lx - R * .7 + R * 1.4 * Math.min(1, dmg), ly); x.lineTo(lx - R * .7, ly + 3); x.fill(); }
+    x.fillStyle = c.C.ink2; x.font = '500 14px "Inter Tight",system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('crack ×20', lx, ly + R + 18);
+    x.font = '600 22px "JetBrains Mono",monospace'; x.fillStyle = st.broke ? c.C.accT : c.C.ink; x.textAlign = 'left'; x.fillText(st.broke ? 'snapped' : fmt(st.n) + ' cycles', 10, 28);
+    x.font = '500 14px "JetBrains Mono",monospace'; x.fillStyle = c.C.ink2; x.fillText('hinge ' + fmt(20 + st.heat * 60) + ' °C', 10, 50);
+    x.font = '500 14px "Inter Tight",system-ui,sans-serif'; x.fillText(st.broke ? 'Press New clip' : 'Drag the free end, or hold Bend', 10, H - 10);
   }, 'Paperclip being bent');
   // drag on wire
   let drag = false;
   wire.cv.addEventListener('pointerdown', e => { if (st.broke) return; drag = true; try { wire.cv.setPointerCapture(e.pointerId); } catch (_) {} });
-  wire.cv.addEventListener('pointermove', e => { if (!drag || st.broke) return; const p = wire.pos(e), cy = wire.h * .62; const a = Math.atan2(cy - p.y, p.x - 60) * 180 / Math.PI; setAng(clamp(a, -st.th, st.th)); });
+  wire.cv.addEventListener('pointermove', e => { if (!drag || st.broke) return; const p = wire.pos(e), G = geo(wire.w, wire.h); const a = Math.atan2(G.cy - p.y, p.x - G.cx - 12) * 180 / Math.PI; setAng(clamp(a, -st.th, st.th)); });
   wire.cv.addEventListener('pointerup', () => drag = false);
   function setAng(a) { const prev = st.ang; st.ang = a; if (prev < st.th - 2 && a >= st.th - 2 && st.dir === 1) { st.dir = -1; half(); } else if (prev > -st.th + 2 && a <= -st.th + 2 && st.dir === -1) { st.dir = 1; half(); } wire.draw(); }
   function half() { st.half++; if (st.half % 2 === 0) { st.n++; st.heat = clamp(st.heat + 0.08 * st.th / 45, 0, 1); if (st.n >= st.N) brk(); upd(); } }
@@ -327,7 +337,7 @@ function crack(host, ctx) {
     x.restore();
     x.fillStyle = '#ff4f00'; x.beginPath(); x.arc(ox, H - 2, 4, 0, 7); x.fill();
     /* labels */
-    const lab = (t, X, Y, al, col) => { x.font = '600 13px "Inter Tight",sans-serif'; x.textAlign = al; const w = x.measureText(t).width; if (al === 'right' && X - w < 10) X = w + 10; const bx = al === 'right' ? X - w - 6 : al === 'center' ? X - w / 2 - 6 : X - 6; x.fillStyle = '#0c0f14b0'; x.fillRect(bx, Y - 14, w + 12, 19); x.fillStyle = col || '#f4f1ea'; x.fillText(t, X, Y); };
+    const lab = (t, X, Y, al, col) => { x.font = '600 14px "Inter Tight",sans-serif'; x.textAlign = al; const w = x.measureText(t).width; if (al === 'right' && X - w < 10) X = w + 10; const bx = al === 'right' ? X - w - 6 : al === 'center' ? X - w / 2 - 6 : X - 6; x.fillStyle = '#0c0f14b0'; x.fillRect(bx, Y - 14, w + 12, 19); x.fillStyle = col || '#f4f1ea'; x.fillText(t, X, Y); };
     x.textBaseline = 'alphabetic';
     lab('origin', ox + 12, H - 8, 'left');
     if (!done) { if (pl.out.length > 1) { const a = pl.out[Math.min(pl.out.length - 1, 3)]; lab('beach marks: one per block', ox - a * sx * .87 - 6, H - a * sy * .5, 'right'); } if (isFinite(lim)) lab('final fracture: rough', W - 10, 20, 'right', '#ffb08a'); }
@@ -338,8 +348,8 @@ function crack(host, ctx) {
       x.strokeStyle = '#f4f1ea'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke(); lab('×20', cx, cy + R + 16, 'center'); }
     /* 2 mm scale bar */
     x.fillStyle = c.C.ink; x.fillRect(W - 10 - 2 * sx, H + 10, 2 * sx, 2); x.fillRect(W - 10 - 2 * sx, H + 6, 1.5, 8); x.fillRect(W - 11.5, H + 6, 1.5, 8);
-    x.font = '500 13px "JetBrains Mono",monospace'; x.textAlign = 'right'; x.fillText('2 mm', W - 16 - 2 * sx, H + 16);
-    x.fillStyle = c.C.ink2; x.font = '500 13px "Inter Tight",sans-serif'; x.textAlign = 'left'; x.fillText(done ? 'Broken: read the arcs back to the origin.' : va < 1 ? 'The crack is here, and too small to see. That is the point.' : 'Each flight adds a striation; each block leaves a beach mark.', 0, H + 26);
+    x.font = '500 14px "JetBrains Mono",monospace'; x.textAlign = 'right'; x.fillText('2 mm', W - 16 - 2 * sx, H + 16);
+    x.fillStyle = c.C.ink2; x.font = '500 14px "Inter Tight",sans-serif'; x.textAlign = 'left'; x.fillText(done ? 'Broken: read the arcs back to the origin.' : va < 1 ? 'The crack is here, and too small to see. That is the point.' : 'Each flight adds a striation; each block leaves a beach mark.', 0, H + 26);
   }
   function drawFace(x, c, s, game) {
     const W = c.w, H = c.h - 40, sc = W / FW, ox = s.ox != null ? s.ox : FW / 2, lim = Math.min(XS.critA(P(), st.ds) * 1e3, FH * .95);

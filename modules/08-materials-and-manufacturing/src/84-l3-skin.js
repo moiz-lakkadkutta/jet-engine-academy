@@ -19,7 +19,7 @@ function buildL3(ctx) {
   /* EB-PVD columns: feathery off-white hexagonal columns with gaps */
   const top = new T3.Group(); g.add(top);
   const colMat = hot(std({ color: C3('#d6cfc1'), metalness: 0, roughness: .92, envMapIntensity: .4 }), 'skC');
-  const cg = new T3.CylinderGeometry(5.1, 5.6, 1, 6, 6); cg.translate(0, .5, 0);
+  const cg = new T3.CylinderGeometry(5.1, 5.6, 1, 6, isPhone() ? 3 : 6); cg.translate(0, .5, 0);
   { const p = cg.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), f = 1 + .06 * Math.sin(y * 40 + a * 3); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); } cg.computeVertexNormals(); }
   const tg = new T3.ConeGeometry(5.1, 7, 6); tg.translate(0, 3.5, 0);
   const sites = []; { const dx = 11.4, dz = dx * .866, r = lnPrng(11); for (let zi = 0; zi * dz < BD - 6; zi++) for (let xi = 0; xi * dx < BW - 6; xi++) sites.push([-BW / 2 + 6 + xi * dx + (zi % 2) * dx / 2, BD / 2 - 6 - zi * dz, .92 + .08 * r(), r() * 1.0]); }
@@ -74,10 +74,10 @@ function buildL3(ctx) {
     },
     labels() {
       const yT = YBC + lerp(2.5, 8, sstep(0, .6, ageT)), out = [
-        { p: g.localToWorld(pins[0].position.clone()), t: 'Coat surface ' + fmt(r.Tsurf) + ' °C', side: 1 },
-        { p: g.localToWorld(pins[1].position.clone()), t: 'Metal surface ' + fmt(r.Tmetal) + ' °C', side: 1 },
-        { p: g.localToWorld(pins[2].position.clone()), t: 'Coolant side ' + fmt(r.Tcold) + ' °C', side: 1 },
-        { p: g.localToWorld(V(-BW / 2 + 40, yT, BD / 2)), t: ageT > .5 ? 'TGO about 6 µm: the coat lets go' : 'TGO, the alumina skin: thinner than a blood cell', side: -1, kind: 'teal' }
+        { p: g.localToWorld(pins[0].position.clone()), t: 'Coat surface ' + fmt(r.Tsurf) + ' °C', ts: 'Coat ' + fmt(r.Tsurf) + ' °C', side: 1 },
+        { p: g.localToWorld(pins[1].position.clone()), t: 'Metal surface ' + fmt(r.Tmetal) + ' °C', ts: 'Metal ' + fmt(r.Tmetal) + ' °C', side: 1 },
+        { p: g.localToWorld(pins[2].position.clone()), t: 'Coolant side ' + fmt(r.Tcold) + ' °C', ts: 'Cool side ' + fmt(r.Tcold) + ' °C', side: 1 },
+        { p: g.localToWorld(V(-BW / 2 + 40, yT, BD / 2)), t: ageT > .5 ? 'TGO about 6 µm: the coat lets go' : 'TGO, the alumina skin: thinner than a blood cell', ts: ageT > .5 ? 'TGO 6 µm: coat lets go' : 'TGO: alumina skin', side: -1, kind: 'teal' }
       ];
       return out;
     },

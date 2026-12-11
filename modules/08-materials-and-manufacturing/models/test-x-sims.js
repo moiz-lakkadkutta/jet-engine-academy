@@ -49,5 +49,12 @@ const a = XS.alloyDesign(XS.ALLOYS.cmsx4);
 near('CMSX-4 density', a.rho, 8.70, 3); near('CMSX-4 gp', a.gp, 0.68, 12);
 console.log('CMSX-4 Md', a.Md.toFixed(3), 'merit', a.merit.toFixed(2), 'PWA1484 Md', XS.alloyDesign(XS.ALLOYS.pwa1484).Md.toFixed(3));
 near('regular solution Tc', 20000 / (2 * 8.314), 1203, 1);
+function check(name, ok, info) { console.log((ok ? 'PASS ' : 'FAIL ') + name + (info ? ': ' + info : '')); ok ? pass++ : fail++; }
+{ const sx = [1, 2, 3, 4, 5, 6, 7, 8].map(k => XS.castGrow('sx', 3, 4, k)), ds = [1, 2, 3, 4].map(k => XS.castGrow('ds', 3, 4, k));
+  check('Selector leaves one grain (8 seeds)', sx.every(r => r.counts[3] === 1 && r.counts[0] === 60), sx.map(r => r.counts.join('>')).join(' '));
+  check('Competitive growth thins the starter, 60 -> 5..25 at 28 mm-units', ds.every(r => r.counts[1] >= 5 && r.counts[1] <= 25), ds.map(r => r.counts[1]).join(' '));
+  check('Directional (no selector) keeps several grains', ds.some(r => r.counts[3] > 1), ds.map(r => r.counts[3]).join(' '));
+  check('Clean window has no strays', sx.every(r => r.strays === 0));
+  check('G/v < 0.4 nucleates strays', XS.castGrow('sx', 2, 10, 1).strays > 0); check('Slow and shallow makes freckles', XS.castGrow('sx', 1, 1, 1).freck.length > 0); }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

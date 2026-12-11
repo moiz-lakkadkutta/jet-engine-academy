@@ -5,6 +5,7 @@ const PNAME = { lip: 'Intake lip', cowl: 'Nacelle cowl', coreCowl: 'Core cowl', 
 function buildL0(ctx) {
   const { T3, V, C3, lin, std, canvasTex } = ctx, G = ENGINE_GEO(T3), DEG = Math.PI / 180;
   const g = new T3.Group(), eng = new T3.Group(); g.add(eng);
+  const LO = isPhone(); // lighter geometry on phones: the rows are a few pixels tall there anyway
   const SC = 1.08; eng.scale.setScalar(SC); eng.position.x = 0.2 * SC;
   const spinLP = new T3.Group(), spinHP = new T3.Group(); eng.add(spinLP, spinHP);
   const PA = 45 * DEG; // where the followed HP turbine blade parks (inside the cut, facing us)
@@ -36,13 +37,13 @@ function buildL0(ctx) {
     let id = SHM[s.id] || (s.id.startsWith('coreCowl') ? 'coreCowl' : s.id.startsWith('race') ? 'bearings' : s.id.startsWith('hpcWeb') ? (+s.id.slice(6) < 4 ? 'hpcFront' : 'hpcRear') : s.id === 'hpcCaseF' ? 'hpcFront' : s.id === 'hpcCaseR' ? 'hpcRear' : s.id === 'shroud' ? 'hptShroud' : null);
     if (!id) return;
     const w = G.WEDGE[id === 'coreCowl' ? 'inner' : s.wedge], loop = { pts: G.simplifyClosed(s.loop.pts, 0.0015) };
-    const geo = G.revolveSolid(loop, w[0], w[1], 72, {}); const r = rec(id);
+    const geo = G.revolveSolid(loop, w[0], w[1], LO ? 56 : 72, {}); const r = rec(id);
     const m = new T3.Mesh(geo, [r.s, r.c, r.s]);
     addMesh(id, m, s.spool === 'LP' ? spinLP : s.spool === 'HP' ? spinHP : eng);
   });
   /* blade rows */
   const famGeo = {}; const ug = (arr, lead) => { const gg = new T3.BufferGeometry(); gg.setAttribute('position', new T3.Float32BufferAttribute(arr.pos, 3)); gg.setIndex(arr.idx); if (lead) { const c = []; arr.lead.forEach(v => c.push(v, v, v)); gg.setAttribute('lead', new T3.Float32BufferAttribute(c, 3)); gg.setAttribute('color', new T3.Float32BufferAttribute(c.slice(), 3)); } gg.computeVertexNormals(); return gg; };
-  ['compR', 'compS', 'turbR', 'turbV', 'strut'].forEach(f => famGeo[f] = ug(G.loftBlade(G.BFAM[f], 4, 7, { rootCap: false })));
+  ['compR', 'compS', 'turbR', 'turbV', 'strut'].forEach(f => famGeo[f] = ug(G.loftBlade(G.BFAM[f], LO ? 3 : 4, LO ? 6 : 7, { rootCap: false })));
   const M4 = new T3.Matrix4(), R4 = new T3.Matrix4(), T4 = new T3.Matrix4(), S4 = new T3.Matrix4();
   const bins = new Map();
   const partOfRow = r => r.grp === 'gBooster' ? 'booster' : r.grp === 'gHPC' ? (r.x < -1.0 ? 'hpcFront' : 'hpcRear') : r.grp === 'gHPT' ? (r.rotor ? 'hptBlade' : 'hptVane') : r.grp === 'gLPT' ? (r.x < 2.2 ? 'lptBlades' : 'lptLast') : 'exhaust';
@@ -95,7 +96,7 @@ function buildL0(ctx) {
   const grey = (c, k) => { const l = c.r * .3 + c.g * .59 + c.b * .11; return new T3.Color(lerp(l, c.r, k), lerp(l, c.g, k), lerp(l, c.b, k)); };
   const tempCol = T => { const c = rampRGB(T); return new T3.Color(c[0] / 255, c[1] / 255, c[2] / 255).convertSRGBToLinear(); };
   function selection() {
-    let ids = S.mode === 'zoom' && S.fam ? FAM.find(f => f.id === S.fam).p : S.hi; const s = new Set(ids || []);
+    let ids = S.mode === 'zoom' && S.colBy === 'proc' && S.procSel ? Object.keys(PARTMAT).filter(id => PARTMAT[id][1] === S.procSel) : S.mode === 'zoom' && S.fam ? FAM.find(f => f.id === S.fam).p : S.hi; const s = new Set(ids || []);
     if (s.has('containment')) s.add('fanCase'); if (s.has('lptBlades') && S.mode !== 'zoom') s.add('lptLast'); if (s.has('exhaust')) s.add('exhaust');
     return s;
   }
@@ -117,7 +118,7 @@ function buildL0(ctx) {
   let thLP = 0, thHP = PA;
   const lvl = {
     g, u: SC / 0.75, r: (BL.H * BL.sc1) / ((hp1q.tip - hp1q.hub) * SC),
-    def: () => ({ az: -0.62, el: 0.30, fov: 32 }),
+    def: () => ({ az: -0.62, el: 0.30, fov: 32, zoom: LAY.cls === 'wide' ? 1 : 1.1 }),
     anchor: () => { const p = V(HP1.x, (hp1q.hub + hp1q.tip) / 2 * Math.cos(PA), (hp1q.hub + hp1q.tip) / 2 * Math.sin(PA)); return eng.localToWorld(p); },
     reticle: () => follow.localToWorld(V(0, .5, 0)),
     sync: paint,
@@ -132,12 +133,14 @@ function buildL0(ctx) {
     labels() {
       const out = [], at = id => { const a = PANC[id]; if (!a) return null; const ph = 62 * DEG; return eng.localToWorld(V(a[0], a[1] * Math.cos(ph), a[1] * Math.sin(ph))); };
       if (STG.cueLabels && S.mode === 'lesson') STG.cueLabels.forEach(([id, t], i) => { const p = at(id); if (p) out.push({ p, t, side: i % 2 ? -1 : 1 }); });
+      else if (S.mode === 'zoom' && S.colBy === 'proc' && !S.proc) { (S.procSel ? [S.procSel] : isPhone() ? ['cast', 'lay'] : ['cast', 'lay', 'am']).forEach((k, i) => { const [id, t] = PROCL[k], p = at(id); if (p) out.push({ p, t, side: i % 2 ? -1 : 1 }); }); }
       else if (S.mode === 'lesson' && S.hi.length) { const id = S.hi[0], part = PARTS.find(p => p[0] === id), p = at(id); if (p) out.push({ p, t: part ? part[1] : PNAME[id] || id }); }
       return out;
     },
     legend() {
       const mode = S.proc ? 'proc' : S.colBy || 'mat';
       if (mode === 'temp') return `<p class="lgh">Metal temperature at take-off</p><div class="lgramp"></div><div class="lgax"><span>20 °C</span><span>700</span><span>1,300</span></div>`;
+      if (mode === 'proc' && S.mode === 'zoom' && !S.proc) return '';
       if (mode === 'proc') return `<p class="lgh">How each part is made</p>${Object.values(PROCC).map(p => `<span class="lgi"><i style="background:${p[0]}"></i>${p[1]}</span>`).join('')}`;
       return '';
     }

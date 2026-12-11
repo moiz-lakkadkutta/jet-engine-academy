@@ -23,8 +23,8 @@ function capNav(prev, primary, onP, extra) {
   return `<div class="navrow">${prev ? `<button class="ib" id="cPrev" aria-label="${prev}">${ico('chevL')}</button>` : ''}<button class="btn-p" id="cNext">${primary}${ico('chevR')}</button>${extra || ''}</div>`;
 }
 function stageCtl(k) {
-  if (k === 0) return `<div class="seg2" role="group" aria-label="Colour by">${[['mat', 'Material'], ['temp', 'Temperature'], ['proc', 'Process']].map(([v, n]) => `<button data-colby="${v}" aria-pressed="${S.colBy === v}">${n}</button>`).join('')}</div><div class="sct fams">${FAM.map(f => `<button class="sc" data-fam="${f.id}" aria-pressed="${S.fam === f.id}"><i class="fd" style="background:${FAMC[f.id][0]}"></i>${f.n}</button>`).join('')}</div><p class="capnote" id="capNote">${S.fam ? FAM.find(f => f.id === S.fam).w : 'Tap a family to pick out its parts.'}</p>`;
-  if (k === 1) return `<div class="sct"><button class="sc" data-tg="cool" aria-pressed="${S.cool}"><span class="sw"></span>Cooling air</button><button class="sc" data-tg="coat" aria-pressed="${S.coat}"><span class="sw"></span>Coating</button><button class="sc" data-tg="xray" aria-pressed="${S.xray}"><span class="sw"></span>X-ray</button></div><p class="capnote" id="capNote"></p>`;
+  if (k === 0) return `<div class="seg2" role="group" aria-label="Colour by">${[['mat', 'Material'], ['temp', 'Temperature'], ['proc', 'How it’s made']].map(([v, n]) => `<button data-colby="${v}" aria-pressed="${S.colBy === v}">${n}</button>`).join('')}</div>${S.colBy === 'proc' ? `<div class="sct fams">${Object.keys(PROCC).map(id => `<button class="sc" data-proc="${id}" aria-pressed="${S.procSel === id}"><i class="fd" style="background:${PROCC[id][0]}"></i>${PROCN[id]}</button>`).join('')}</div><p class="capnote" id="capNote">${S.procSel ? PROCW[S.procSel] : 'Six ways to make a part. Tap one to pick out what is made that way.'}</p>` : `<div class="sct fams">${FAM.map(f => `<button class="sc" data-fam="${f.id}" aria-pressed="${S.fam === f.id}"><i class="fd" style="background:${FAMC[f.id][0]}"></i>${f.n}</button>`).join('')}</div><p class="capnote" id="capNote">${S.fam ? FAM.find(f => f.id === S.fam).w : S.colBy === 'temp' ? 'Painted by metal temperature at take-off: cold at the front, white-hot behind the flame.' : 'Tap a family to pick out its parts.'}</p>`}`;
+  if (k === 1) return `<div class="sct"><button class="sc" data-tg="cool" aria-pressed="${S.cool}"><span class="sw"></span>Cooling air</button><button class="sc" data-tg="coat" aria-pressed="${S.coat}"><span class="sw"></span>Coating</button><button class="sc" data-tg="xray" aria-pressed="${S.xray}"><span class="sw"></span>X-ray</button><button class="sc" data-tg="cast" aria-pressed="${!!S.cast}"><span class="sw"></span>How it’s made</button></div><p class="capnote" id="capNote"></p>`;
   if (k === 2) return `<div class="sct">${['Equiaxed', 'Columnar', 'Single'].map((n, i) => `<button class="sc" data-grain="${i}" aria-pressed="${S.grain === i}">${n}</button>`).join('')}<button class="sc" data-tg="weak" aria-pressed="${S.weak}"><span class="sw"></span>Show weak links</button></div><p class="capnote" id="capNote"></p>`;
   if (k === 3) return `<div class="ssl"><label for="tbcR">Coat thickness</label><input type="range" id="tbcR" min="0" max="300" step="5" value="${S.tbc}"><output id="tbcO"></output></div><div class="sct"><button class="sc" data-tg="aged" aria-pressed="${S.aged}"><span class="sw"></span>1,000 hours later</button></div><p class="capnote" id="capNote"></p>`;
   if (k === 4) return `<div class="ssl"><label for="gpR">Cube fraction</label><input type="range" id="gpR" min="0" max="75" step="1" value="${Math.round(S.gpf * 100)}"><output id="gpO"></output></div><div class="sct"><button class="sc" data-tg="raft" aria-pressed="${S.raft}"><span class="sw"></span>1,000 hours hot under load</button></div><div class="seg2" role="group" aria-label="View">${[[1, 'Slip-plane slice'], [0, '3D block']].map(([v, n]) => `<button data-slice="${v}" aria-pressed="${!!S.l4slice === !!v}">${n}</button>`).join('')}</div><p class="capnote" id="capNote"></p>`;
@@ -32,6 +32,7 @@ function stageCtl(k) {
   return '';
 }
 function stopRO(k) {
+  if (k === 1 && S.cast) return [['1,500', '°C', 'Liquid metal, about', true], ['2–6', 'mm/min', 'Pulled down at'], ['1', '', 'Grain in the finished blade']];
   if (k === 1) { const m = STG.bladeT || metalT1(); return [[`<span id="bladeTro">${fmt(Math.round(m / 10) * 10)}</span>`, '°C', 'Metal, about', !S.cool], ['1,330', '°C', 'Metal melts'], ['1,700', '°C', 'Gas', true]]; }
   if (k === 2) return [[['0', '+25', '+50'][S.grain], '°C', 'Extra temperature the blade can take']];
   if (k === 3) { const r = XS.coatSolve({ tTBC: S.tbc * 1e-6 }); return [[fmt(r.Tmetal), '°C', 'Metal surface'], [fmt(r.Tsurf), '°C', 'Coat surface']].concat(S.aged ? [['6', 'µm', 'TGO: coat spalls', true]] : []); }
@@ -39,9 +40,21 @@ function stopRO(k) {
   if (k === 5) return [[!S.order ? 'random' : S.slip % 2 ? 'faulted' : 'perfect', '', 'Order on the slip plane', S.order && S.slip % 2]];
   return null;
 }
+/* how each part is made: short names for chips, and a one-line everyday picture of each process */
+const PROCN = { forge: 'Forged', cast: 'Cast', powder: 'Powder', sheet: 'Sheet', lay: 'Laid up', am: '3D printed' };
+const PROCW = {
+  forge: 'Forged, then machined: squeezed hot like bread dough under a press, which lines the grain up like the fibres in wood, then carved to size. Discs, shafts and cases: the parts that must never burst.',
+  cast: 'Cast: poured as liquid into a ceramic mould, like a chocolate egg. Turbine blades and vanes are cast, the best ones grown as a single crystal.',
+  powder: 'Powder metal: the alloy is sprayed into fine dust, then squeezed hot into a solid, like snow packed into a snowball. No big lumps of unmixed metal, so the hottest discs are made this way.',
+  sheet: 'Sheet, formed and welded: rolled thin, bent and welded like a tin can. Light shells such as the intake lip, the combustor liner and the exhaust.',
+  lay: 'Laid up: sheets of carbon or ceramic fibre stacked at chosen angles and baked, like papier-mâché with a plan. Fan blades, the fan case and the cowls.',
+  am: '3D printed: built layer by layer from powder melted by a laser, like icing piped in rings. A fuel nozzle that was twenty brazed parts is now printed as one.'
+};
+const PROCL = { forge: ['fanDisc', 'Fan disc: forged titanium'], cast: ['hptBlade', 'Turbine blade: cast as one crystal'], powder: ['hptDisc', 'Turbine disc: powder, then forged'], sheet: ['combLiner', 'Combustor liner: formed sheet'], lay: ['fanBlades', 'Fan blade: carbon plies, laid up'], am: ['fuelNozzles', 'Fuel nozzle: printed in one piece'] };
 const metalT1 = () => S.cool ? (S.coat ? 1000 : 1050) : 1650;
 const strengthGP = f => 250 + 650 * Math.pow(clamp(f / 0.7, 0, 1.08), 1.2);
 function capNoteText(k) {
+  if (k === 1 && S.cast) return 'Cast as one crystal: the mould is lowered out of the furnace a few millimetres a minute, so the metal freezes from the bottom up. The spiral lets only one grain through, like a staircase only one person can climb.';
   if (k === 1 && S.xray) return 'X-ray: cold air snakes up and down inside, then bleeds out through the holes as a film.';
   if (k === 1) return !S.cool ? 'Melts in seconds: without the cooling air the metal races past 1,330 °C and slumps.' : !S.coat ? 'Coating off: metal about 50 °C hotter, and that alone costs most of its creep life.' : 'Both on: the metal sits about 700 °C below the gas.';
   if (k === 2) return S.grain === 2 ? (S.weak ? 'Single crystal: there are no weak links to show.' : 'One crystal, no seams. Gaining about 50 °C or more over equiaxed.') : S.grain === 1 ? 'Columnar: boundaries run along the blade, so none face the pull.' : 'Equiaxed: boundaries everywhere, and hot boundaries slide.';
@@ -69,7 +82,7 @@ function renderCap(force) {
     const tryP = `<p class="tryl">${ico('hand')}<span><b>Try:</b> ${s.tr}</span></p>`;
     html = `<div class="capbody"><p class="eyebrow">${ZN[k].e}${k >= 1 && k <= 4 ? ` · <span class="trk4">trick ${k} of 4</span>` : ''}</p><h1 class="h1s">${s.h}</h1>${roHTML(stopRO(k))}${LAY.cls === 'phone' ? stageCtl(k) + tryP : tryP + stageCtl(k)}<div class="more${S.capMore ? ' open' : ''}"><p class="body">${s.b}</p><p class="likel">Think of it like</p><p class="like">${s.like}</p></div><button class="lnk mbtn" id="capMore">${S.capMore ? 'Less' : 'Why it works'}${ico('chevR')}</button>${lessonsLinks(s.ls)}</div>${capNav(k > 0 ? 'Zoom out' : null, k < 5 ? 'Zoom in: ' + ZN[k + 1].n : 'Finish')}`;
   }
-  const key = S.cap + k + S.fam + S.colBy + S.capMore + XST.tricks.join();
+  const key = S.cap + k + S.fam + S.colBy + S.procSel + S.capMore + XST.tricks.join();
   if (!force && el.dataset.k === key) { refreshCapLive(); return; }
   el.dataset.k = key; el.innerHTML = html; bindCap(); refreshCapLive();
 }
@@ -101,7 +114,8 @@ function bindCap() {
   $$('[data-grain]', el).forEach(b => b.onclick = () => { S.grain = +b.dataset.grain; $$('[data-grain]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); refreshCapLive(); stageSync(); });
   $$('[data-ord]', el).forEach(b => b.onclick = () => { S.order = b.dataset.ord === '1'; S.slip = 0; $$('[data-ord]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); refreshCapLive(); stageSync(); });
   const sl = $('#slipBtn'); if (sl) sl.onclick = () => { if (!S.order) { S.order = true; $$('[data-ord]', el).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ord === '1'))); } S.l5cell = false; $$('[data-cell]', el).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cell === '0'))); S.slip++; refreshCapLive(); stageSync(); };
-  $$('[data-colby]', el).forEach(b => b.onclick = () => { S.colBy = b.dataset.colby; renderCap(true); stageSync(); });
+  $$('[data-colby]', el).forEach(b => b.onclick = () => { S.colBy = b.dataset.colby; S.fam = null; S.hi = []; S.procSel = null; renderCap(true); stageSync(); });
+  $$('[data-proc]', el).forEach(b => b.onclick = () => { S.procSel = S.procSel === b.dataset.proc ? null : b.dataset.proc; $$('[data-proc]', el).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.proc === S.procSel))); $('#capNote').textContent = S.procSel ? PROCW[S.procSel] : 'Six ways to make a part. Tap one to pick out what is made that way.'; stageSync(); });
   $$('[data-slice]', el).forEach(b => b.onclick = () => { S.l4slice = b.dataset.slice === '1'; $$('[data-slice]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); stageSync(); });
   $$('[data-cell]', el).forEach(b => b.onclick = () => { S.l5cell = b.dataset.cell === '1'; $$('[data-cell]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); stageSync(); });
   const cm = $('#capMore'); if (cm) cm.onclick = () => { S.capMore = !S.capMore; renderCap(true); };
@@ -117,6 +131,7 @@ function goStop(k) {
   endIntro(); S.cap = 'stop'; S.capStop = clamp(k, 0, 5); XST.stop = S.capStop; saveX();
   if (S.mode !== 'zoom') setMode('zoom');
   if (k !== 0) { S.fam = null; S.hi = []; }
+  if (k !== 1 && S.cast) S.cast = false;
   flyTo(S.capStop); renderCap(true); stageSync();
 }
 function finish() { S.cap = 'finish'; renderCap(true); }
@@ -171,7 +186,8 @@ function setMode(m) {
 function endIntro(land) { const a = $('#app'); if (a.classList.contains('intro')) { a.classList.remove('intro'); ST.set('jet-x-intro', '1'); clearTimeout(INTRO.t); INTRO.done = 1; STG.intro = null; if (land) { S.cap = 'hero'; S.capStop = 0; if (STG.z > .02 && !(STG.tw && STG.tw.z1 === 0)) flyTo(0, 900); renderCap(true); } } }
 const INTRO = {};
 function startIntro() {
-  const a = $('#app'); a.classList.add('intro'); S.cap = 'hero'; S.cool = S.coat = true; STG.intro = { heat: 1 };
+  const a = $('#app'); a.classList.add('intro'); S.cap = 'hero';
+  if (!$('#introSkip')) $('#stage').appendChild(h('p', { id: 'introSkip', 'aria-hidden': 'true' }, 'Tap anywhere to skip')); S.cool = S.coat = true; STG.intro = { heat: 1 };
   const g = $('#inGas'), m = $('#inMelt'), line = $('#introLine'), nums = $('#introNums');
   const count = (el, to, ms) => { const t0 = now(); const f = () => { if (INTRO.done) return; const t = clamp((now() - t0) / ms, 0, 1), e = 1 - Math.pow(1 - t, 3); el.firstChild.nodeValue = fmt(to * e); if (el === g && to * e > 1330) m.parentNode.classList.add('flash'); if (t < 1) requestAnimationFrame(f); }; f(); };
   const T = (ms, f) => { INTRO.t = setTimeout(() => { if (!INTRO.done) f(); }, ms); };

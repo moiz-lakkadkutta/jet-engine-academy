@@ -1,0 +1,59 @@
+/* ===== stage polish: zoom box, breadcrumb, compact phone key and scale, intro on phone ===== */
+
+/* zoom box: corner brackets round the landing spot, swelling as you dive */
+#leader .zbox path{fill:none;stroke:#f4f1eae6;stroke-width:1.5;stroke-linecap:round}
+#leader .zbox text{font:600 12px/14px var(--f-mono);fill:#ffb37a;letter-spacing:.04em}
+#leader .ld circle{fill:#0c0f14;stroke:var(--ink);stroke-width:1.5}
+#leader polyline{stroke:#f4f1ea99}
+
+/* breadcrumb: where you came from, with the dive spot marked */
+#crumb{position:absolute;right:24px;bottom:calc(16px + var(--railH) + 92px);z-index:4;display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:12px;background:#0c0f14b8;box-shadow:0 0 0 1px var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--ink);text-align:left;cursor:pointer;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s var(--ease-out),box-shadow .15s;pointer-events:none;font:inherit}
+#crumb.on{opacity:1;transform:none;pointer-events:auto}
+#crumb:hover{box-shadow:0 0 0 1px #f4f1ea66}
+#crumb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#crumb .ci{position:relative;width:120px;height:75px;border-radius:8px;background-size:cover;background-position:center;flex:none;box-shadow:inset 0 0 0 1px #ffffff1f;overflow:hidden}
+#crumb .ci i{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border:1.5px solid #ff7a3d;border-radius:3px;box-shadow:0 0 0 2px #0c0f1499,0 0 10px #ff4f00}
+#crumb .ct{display:flex;flex-direction:column;gap:2px;max-width:150px}
+#crumb .ct b{font:600 11px/14px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+#crumb .ct span{font:500 13px/17px var(--f-ui);color:var(--ink-2)}
+#app.lesson #crumb,#app.flatmode #crumb,#app.intro #crumb{opacity:0;pointer-events:none}
+.pane #crumb{bottom:auto;top:132px}
+.phone #crumb{right:auto;left:10px;top:auto;bottom:calc(var(--capH,54vh) + 72px);padding:3px;gap:0;border-radius:9px}
+.phone #crumb .ci{width:64px;height:40px;border-radius:6px}
+.phone #crumb .ct{display:none}
+.phone #crumb .ci i{width:12px;height:12px;margin:-6px 0 0 -6px}
+
+/* phone: the key folds into a chip of swatches; tap to open it */
+.phone #stLeg{left:10px;top:58px;max-width:min(220px,calc(100vw - 150px));padding:6px 9px;border-radius:10px;pointer-events:auto;cursor:pointer}
+.phone #stLeg:not(.on){pointer-events:none}
+.phone #stLeg:not(.open){display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.phone #stLeg:not(.open) .lgi{margin:0;gap:0;font-size:0;line-height:0}
+.phone #stLeg:not(.open) .lgi i{width:10px;height:10px}
+.phone #stLeg:not(.open) .lgh,.phone #stLeg:not(.open) .lgt,.phone #stLeg:not(.open) .lgax{display:none}
+.phone #stLeg:not(.open) .lgramp{width:64px;height:8px}
+.phone #stLeg:not(.open) .meter{display:none}
+.phone #stLeg:not(.open)::after{content:"Key";font:600 11px/14px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-left:2px}
+.phone #stLeg:not(.open):not(:has(.lgi)):not(:has(.lgramp)) .lgh{display:block;margin:0;font-size:10.5px;line-height:13px}
+.phone #stLeg:not(.open):not(:has(.lgi)):not(:has(.lgramp))::after{display:none}
+.phone #stLeg.open{max-width:220px;padding:9px 11px;font-size:12px;line-height:16px}
+.phone #stLeg.open .lgt{display:block}
+
+/* phone: a compact scale bar, number and comparison on one line */
+.phone #scalebar{top:58px;right:10px;max-width:46vw}
+.phone #scalebar .len{display:inline;font-size:12px;line-height:16px}
+.phone #scalebar .cmp{font-size:13px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone #scalebar .xn{font-size:11.5px;line-height:15px;margin-top:3px}
+
+/* intro on phone: numbers on top, blade in the middle, words at the bottom, never over the model */
+.phone #introLine{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));font-size:26px;line-height:31px}
+.phone #introNums{top:64px}
+#app.intro #stLeg,#app.intro #leader{opacity:0}
+/* a quiet skip hint during the intro */
+#introSkip{position:absolute;right:20px;bottom:20px;z-index:3;font:500 12px/16px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);opacity:0;transition:opacity .6s .8s;pointer-events:none}
+#app.intro #introSkip{opacity:1}
+.phone #introSkip{right:auto;left:16px;bottom:calc(24px + env(safe-area-inset-bottom))}
+
+.rm #leader .zbox{display:none}
+
+/* flat fallback on phone: the note sits low, out of the plate's way */
+.phone #flatnote{top:60px;bottom:auto;left:12px;font-size:11.5px;line-height:15px;max-width:44vw}

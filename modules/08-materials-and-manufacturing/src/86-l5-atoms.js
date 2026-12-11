@@ -19,7 +19,7 @@ function buildL5(ctx) {
   at.forEach((p, i) => NN.forEach(d => { const q = map.get(key([p.c[0] + d[0], p.c[1] + d[1], p.c[2] + d[2]])); if (q != null && q > i && at[q].up === p.up) intra.push([i, q]); }));
   [0, 1, 2].forEach(m => { const sh = new Map(); at.forEach((p, i) => { if (p.up) sh.set(key([p.c[0] + B[0] * m, p.c[1] + B[1] * m, p.c[2] + B[2] * m]), i); });
     at.forEach((p, i) => { if (p.up) return; NN.forEach(d => { const q = sh.get(key([p.c[0] + d[0], p.c[1] + d[1], p.c[2] + d[2]])); if (q != null) cross[m].push([i, q]); }); }); });
-  const sph = new T3.SphereGeometry(1, 20, 14), atoms = new T3.InstancedMesh(sph, std({ color: 0xffffff, metalness: .25, roughness: .32 }), at.length); g.add(atoms);
+  const sph = isPhone() ? new T3.SphereGeometry(1, 14, 10) : new T3.SphereGeometry(1, 20, 14), atoms = new T3.InstancedMesh(sph, std({ color: 0xffffff, metalness: .25, roughness: .32 }), at.length); g.add(atoms);
   const cyl = new T3.CylinderGeometry(1, 1, 1, 8, 1, true);
   const sticks = new T3.InstancedMesh(cyl, std({ color: C3('#4a525e'), metalness: .3, roughness: .5 }), intra.length + 400); sticks.frustumCulled = false; g.add(sticks);
   const wrongM = new T3.MeshBasicMaterial({ color: C3(TOK.apb).multiplyScalar(2) }), wrong = new T3.InstancedMesh(cyl, wrongM, 200); wrong.frustumCulled = false; g.add(wrong);
@@ -56,7 +56,7 @@ function buildL5(ctx) {
   let lastSlip = 0, lastOrd = true;
   return {
     g, u: SC * 1e9,
-    def: () => ({ az: 0.38, el: 0.3, fov: 18, zoom: S.l5cell ? .62 : 1 }),
+    def: () => ({ az: 0.38, el: 0.3, fov: 18, zoom: (S.l5cell ? .62 : 1) * (isPhone() ? 1.3 : LAY.cls === 'pane' ? 1.14 : 1) }),
     sync() {
       if (S.slip !== lastSlip) { if (S.slip === 0) st.tgt = 0; else if (S.slip % 2) { if (st.v > 1.5) st.v -= 2; st.tgt = 1; } else st.tgt = 2; lastSlip = S.slip; }
       if (S.order !== lastOrd) { lastOrd = S.order; }

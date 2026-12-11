@@ -4,9 +4,10 @@
 Usage:  python3 build.py            (minifies the JS if terser is available)
         python3 build.py --plain    (no minification: readable output, about 30% bigger)
 
-Order: 00-head.html, 10-style.css, 20-body.html, then a <script> with
+Order: 00-head.html, src/1*.css in name order, 20-body.html, then a <script> with
 models/x-sims.js and a <script> with src/*.js in name order (one block scope).
 terser is looked up as $TERSER, then `terser` on PATH, then `npx --no-install terser`.
+Pass --out PATH to write somewhere other than index.html.
 Install it once with `npm i -g terser` if you want the small build.
 """
 import os, pathlib, re, shutil, subprocess, sys
@@ -14,7 +15,7 @@ here = pathlib.Path(__file__).resolve().parent
 src = here / 'src'
 def read(p): return p.read_text(encoding='utf-8')
 
-css = read(src / '10-style.css')
+css = '\n'.join(read(p) for p in sorted(src.glob('1*.css')))
 css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
 css = '\n'.join(l.strip() for l in css.splitlines() if l.strip())
 models = read(here / 'models' / 'x-sims.js')
@@ -43,5 +44,6 @@ app_m, m2 = minify(app)
 for s in (models_m, app_m): assert '</script' not in s, 'script terminator inside JS'
 out = (read(src / '00-head.html') + css + '\n' + read(src / '20-body.html')
        + '<script>\n' + models_m + '\n</script>\n<script>\n' + app_m + '\n</script>\n</body>\n</html>\n')
-(here / 'index.html').write_text(out, encoding='utf-8')
+outp = pathlib.Path(sys.argv[sys.argv.index('--out')+1]) if '--out' in sys.argv else here / 'index.html'
+outp.write_text(out, encoding='utf-8')
 print('index.html', len(out.encode('utf-8')) // 1024, 'KB', '(minified)' if (m1 and m2) else '(plain)')

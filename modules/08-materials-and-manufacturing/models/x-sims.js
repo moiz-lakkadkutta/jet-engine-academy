@@ -143,6 +143,55 @@
   /* ---------------- Sim E: casting ---------------- */
   XS.pdas = function (G_, v) { return 900 * Math.pow(G_, -0.5) * Math.pow(v, -0.25); };
   XS.castDefects = function (G_, v) { var l = XS.pdas(G_, v); return { stray: G_ / v < 0.4, freckle: l > 520, corner: v > 9, lam: l }; };
+  // Mould section in mould units (x 0..100, y 0..220 up from the chill plate). Returns the open interval [l, r] at height y.
+  XS.CAST_H = 220;
+  XS.mould = function (y, mode) {
+    var sx = mode === 'sx', c, w;
+    if (y < 28) return [14, 86];
+    if (y < 104) {
+      if (!sx) return y < 34 ? [14 + (y - 28) * 2.3, 86 - (y - 28) * 2.3] : [28, 72];
+      if (y < 36) { w = (y - 28) / 8; return [14 + 30 * w, 86 - 30 * w]; }
+      c = 50 + 12 * Math.sin(2 * Math.PI * Math.min(y - 36, 56) / 28);
+      if (y < 92) return [c - 6, c + 6];
+      w = (y - 92) / 12; return [c - 6 - 14 * w, c + 6 + 14 * w];
+    }
+    if (y < 176) { w = 20 - 3.5 * (y - 104) / 72; return [50 - w, 50 + w]; }
+    if (y < 186) return [10, 90];
+    w = 12 + 5 * Math.abs(((y - 186) / 8.5) % 1 - 0.5) * 2; return [50 - w, 50 + w];
+  };
+  // Competitive growth by front tracking. Each segment is one grain's slice of the front; boundaries drift towards the
+  // worse-aligned neighbour at dx/dy = min(0.6, dθ/30) (the spec's p = 0.5·dθ/15 per row), walls cut grains off.
+  XS.castGrow = function (mode, G_, v, seed) {
+    var s = seed || 7, rn = function () { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    var H = XS.CAST_H, DY = 0.5, d = XS.castDefects(G_, v), grains = [], segs = [], all = [], i, y, k;
+    var add = function (th, stray) { var g = { id: grains.length, th: th, stray: !!stray }; grains.push(g); return g; };
+    var seg = function (g, l, r, y0) { var o = { g: g, l: l, r: r, h: [[y0, l, r]] }; all.push(o); return o; };
+    var N = 60, m0 = XS.mould(0, mode);
+    for (i = 0; i < N; i++) segs.push(seg(add((rn() < 0.5 ? -1 : 1) * rn() * 45), m0[0] + (m0[1] - m0[0]) * i / N, m0[0] + (m0[1] - m0[0]) * (i + 1) / N, 0));
+    var alive = [N], strayYs = [], freck = [], prevM = m0;
+    if (d.stray) for (k = 0; k < 3 + Math.round(clamp(0.4 - G_ / v, 0, 0.4) * 10); k++) strayYs.push(110 + rn() * 60);
+    if (d.freckle) for (k = 0; k < 4; k++) { var fx = 38 + rn() * 24, fy = 115 + rn() * 30, fl = 25 + rn() * 30; for (var q = 0; q < fl; q += 2.2) freck.push([fy + q, fx + (rn() - 0.5) * 1.6]); }
+    var eff = function (o) { return o.g.stray ? 0 : Math.abs(o.g.th); };
+    for (y = DY; y <= H + 1e-9; y += DY) {
+      var m = XS.mould(y, mode);
+      for (i = 0; i < segs.length - 1; i++) { var a = segs[i], b = segs[i + 1], dr = clamp((eff(b) - eff(a)) / 30, -0.6, 0.6) + (rn() - 0.5) * 0.25, x = a.r + dr * DY; a.r = b.l = x; }
+      if (segs.length) { segs[0].l = m[0]; segs[segs.length - 1].r = m[1]; }
+      for (i = 0; i < segs.length; i++) { var o = segs[i]; o.l = Math.max(o.l, m[0]); o.r = Math.min(o.r, m[1]); }
+      var keep = [];
+      for (i = 0; i < segs.length; i++) { o = segs[i]; if (o.r - o.l < 0.05 && segs.length - (i - keep.length) > 1) { var mid = (o.l + o.r) / 2; o.h.push([y, mid, mid]); if (keep.length) keep[keep.length - 1].r = Math.max(keep[keep.length - 1].r, o.r); if (segs[i + 1]) segs[i + 1].l = keep.length ? keep[keep.length - 1].r : m[0]; } else keep.push(o); }
+      segs = keep; if (segs.length) { segs[0].l = m[0]; segs[segs.length - 1].r = m[1]; }
+      if (mode !== 'eq') {
+        if (d.corner && y >= 176 && prevM[0] > m[0] + 3) { var cl = seg(add(20 + rn() * 25, 1), m[0], prevM[0], y), cr = seg(add(-20 - rn() * 25, 1), prevM[1], m[1], y); segs[0].l = prevM[0]; segs[segs.length - 1].r = prevM[1]; segs.unshift(cl); segs.push(cr); }
+        for (k = 0; k < strayYs.length; k++) if (strayYs[k] <= y && strayYs[k] > y - DY) { var t = segs[Math.floor(rn() * segs.length)], x0 = t.l + (t.r - t.l) * (0.2 + 0.6 * rn()); var ns = seg(add((rn() < 0.5 ? -1 : 1) * (15 + rn() * 30), 1), x0, Math.min(t.r, x0 + 1), y); var rest = seg(t.g, ns.r, t.r, y); t.r = x0; var j = segs.indexOf(t); segs.splice(j + 1, 0, ns, rest); }
+      }
+      for (i = 0; i < segs.length; i++) segs[i].h.push([y, segs[i].l, segs[i].r]);
+      var u = {}; for (i = 0; i < segs.length; i++) u[segs[i].g.id] = 1; alive.push(Object.keys(u).length); prevM = m;
+    }
+    var area = {}; all.forEach(function (o) { for (var j = 1; j < o.h.length; j++) if (o.h[j][0] >= 104) area[o.g.id] = (area[o.g.id] || 0) + (o.h[j][2] - o.h[j][1]) * DY; });
+    var win = null; for (k in area) if (win == null || area[k] > area[win]) win = k;
+    var at = function (yy) { return alive[Math.min(alive.length - 1, Math.round(yy / DY))]; };
+    return { segs: all, grains: grains, alive: alive, DY: DY, at: at, freck: freck, d: d, win: win == null ? null : grains[win], counts: [N, at(mode === 'sx' ? 36 : 28), at(mode === 'sx' ? 92 : 100), at(H)], strays: grains.filter(function (g) { return g.stray; }).length };
+  };
 
   /* ---------------- Sim F: coating stack ---------------- */
   XS.COAT = { Tg: 1650, eta: 0.35, hg: 3000, tTBC: 150e-6, kTBC: 1.5, tBC: 100e-6, kBC: 20, tm: 1.0e-3, km: 22, hc: 3000, Tc: 650 };

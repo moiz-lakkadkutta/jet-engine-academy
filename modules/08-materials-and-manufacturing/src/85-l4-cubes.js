@@ -65,7 +65,7 @@ function buildL4(ctx) {
   let lastK = '';
   return {
     g, u: SC * 1e6,
-    def: () => ({ az: 0.55, el: S.l4slice ? .95 : .42, fov: 32, zoom: S.l4slice ? .92 : 1 }),
+    def: () => ({ az: 0.55, el: S.l4slice ? .9 : .42, fov: 32, zoom: (S.l4slice ? 1.32 : 1.12) * (LAY.cls === 'pane' ? 1.12 : 1) }),
     anchor: () => g.localToWorld(V(xc(4) - .22, yc(2), zc(4) + .22)),
     reticle: () => g.localToWorld(V(xc(4) - .22, st.ys, zc(4) + .22)),
     sync() { const k = S.gpf + '|' + S.raft; if (k !== lastK) { lastK = k; layCubes(); } },
