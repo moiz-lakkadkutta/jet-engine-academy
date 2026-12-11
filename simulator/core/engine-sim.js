@@ -337,6 +337,205 @@
     return common.concat(pt, arch === 'turboprop' ? prop : []);
   }
 
+  /* ---------------------------------------------------------------- full variable registry
+     Every spec field the physics reads, for one architecture, organised by component. schema() above is the short,
+     learner-facing slider list; variables() is the complete engineering list (the workbench builds its editor from it).
+     Each entry: { path, group, label, unit, type: 'number' | 'enum' | 'bool', options, min, max, step, default, nullable, help }.
+     Units are SI strings ('K', 'Pa', 'kg/s', 'N', 'W', 'm', 'm2', 'rpm', 'J/kg', 'kg m2', 'deg', 'frac' = a fraction, '' = a pure number). */
+  const VAR_GROUPS = [
+    ['design', 'Design point'], ['inlet', 'Inlet'], ['fan', 'Fan'], ['lpc', 'LP compressor'], ['hpc', 'HP compressor'], ['burner', 'Burner'],
+    ['hpt', 'HP turbine'], ['lpt', 'LP turbine'], ['pt', 'Power turbine'], ['secondary', 'Secondary air'], ['shafts', 'Shafts'], ['ducts', 'Ducts'],
+    ['mixer', 'Mixer'], ['afterburner', 'Afterburner'], ['nozzle', 'Core nozzle'], ['bypassNozzle', 'Bypass nozzle'], ['prop', 'Propeller'],
+    ['ramjet', 'Ramjet'], ['control', 'Control'], ['limits', 'Limits']
+  ];
+  function variables(arch = 'turbofan') {
+    const D = defaults(arch), F = features(D), out = [];
+    const fanArch = arch === 'turbofan' || arch === 'mixedTurbofan', tj2 = arch === 'turbojet2', ram = arch === 'ramjet', prop = isProp(arch);
+    const canAB = arch === 'turbojet' || tj2 || arch === 'mixedTurbofan', hasLP = fanArch || tj2;
+    const add = (path, group, label, unit, min, max, step, help, extra) => out.push(Object.assign({ path, group, label, unit, type: 'number', min, max, step, default: getPath(D, path), help: help || '' }, extra || {}));
+    const en = (path, group, label, options, help) => out.push({ path, group, label, unit: '', type: 'enum', options, default: getPath(D, path), help: help || '' });
+    const bo = (path, group, label, help) => out.push({ path, group, label, unit: '', type: 'bool', default: !!getPath(D, path), help: help || '' });
+    const cmap = (k, g) => {
+      const dm = compMap(D[k].map).params, m = (f, label, min, max, step, help) => out.push({ path: `${k}.map.${f}`, group: g, label, unit: '', type: 'number', min, max, step, default: dm[f], help, map: true });
+      m('betaDesign', 'Map: design beta', 0.05, 0.95, 0.01, 'Where the design point sits between choke (0) and surge (1). Lower = more design surge margin.');
+      m('width', 'Map: flow range at design speed', 0.03, 0.4, 0.005, 'Fractional corrected-flow change from choke to surge on the 100% speed line.');
+      m('widthSlope', 'Map: flow range growth at low speed', 0, 1, 0.01, 'How much wider the speed lines get as speed falls.');
+      m('chokeDrop', 'Map: PR drop surge to choke', 0.1, 0.9, 0.01, 'Fraction of (PR-1) lost between the surge line and choke on a speed line.');
+      m('flowExp', 'Map: flow vs speed exponent', 0.5, 3, 0.05, 'Wc ~ Nc^flowExp along the design beta line.');
+      m('prExp', 'Map: PR vs speed exponent', 1, 4, 0.05, '(PR-1) ~ Nc^prExp along the surge line.');
+      m('effSpeedK', 'Map: efficiency loss off design speed', 0, 2, 0.01, 'Efficiency falls by K x (Nc/Ncd - 1)^2.');
+      m('effChokeK', 'Map: efficiency loss toward choke', 0, 2, 0.01, 'Efficiency falls by K x (beta - betaDesign)^2 on the choke side.');
+      m('effSurgeK', 'Map: efficiency loss toward surge', 0, 2, 0.01, 'Efficiency falls by K x (beta - betaDesign)^2 on the surge side.');
+    };
+    const tmap = (k, g) => {
+      const dm = turbMap(D[k].map).params, m = (f, label, min, max, step, help) => out.push({ path: `${k}.map.${f}`, group: g, label, unit: '', type: 'number', min, max, step, default: dm[f], help, map: true });
+      m('q', 'Map: capacity exponent', 1, 8, 0.1, 'Flow capacity ~ sqrt(1 - PR^-q). Higher = chokes at a lower pressure ratio.');
+      m('effLoadK', 'Map: efficiency loss off design loading', 0, 2, 0.01, 'Efficiency falls as the work coefficient moves away from design.');
+      m('effSpeedK', 'Map: efficiency loss off design speed', 0, 2, 0.01, 'Efficiency falls by K x (Nc/Ncd - 1)^2.');
+    };
+    const effT = (k, g) => en(`${k}.effType`, g, 'Efficiency definition', ['poly', 'isen'], 'Polytropic (stage-level, independent of PR) or isentropic (overall).');
+
+    add('design.alt_m', 'design', 'Design altitude', 'm', 0, 25000, 100, 'Altitude of the sizing (design) point.');
+    add('design.mach', 'design', 'Design Mach number', '', ram ? 1.2 : 0, ram ? 6 : 3, 0.01, 'Flight Mach number of the sizing point.');
+    add('design.dT_K', 'design', 'Design ISA deviation', 'K', -60, 50, 1, 'Day temperature relative to the standard atmosphere at the sizing point.', { delta: true });
+    if (!ram) {
+      add('design.W_kgps', 'design', 'Design inlet mass flow', 'kg/s', 0.2, 2500, 1, 'Engine inlet flow W2 at the design point. Ignored when a thrust or power target is set.', { nullable: true });
+      add('design.Fn_N', 'design', 'Design net thrust target', 'N', 100, 8e5, 100, 'If set, the inlet flow is scaled until the design point makes this thrust.', { nullable: true });
+      if (prop) add('design.shaftPower_W', 'design', 'Design shaft power target', 'W', 1e4, 5e7, 1e4, 'If set (and no thrust target), the inlet flow is scaled until the design point delivers this shaft power.', { nullable: true });
+    }
+    en('inlet.type', 'inlet', 'Inlet type', ['pitot', 'external', 'mixed'], 'Supersonic shock system: pitot (normal shock), external compression (MIL-E-5008B), or mixed compression.');
+    add('inlet.recovery', 'inlet', 'Subsonic pressure recovery', 'frac', 0.85, 1, 0.001, 'Pt2/Pt0 below Mach 1; multiplies the shock recovery above it.');
+    if (!ram) add('ducts.inlet', 'inlet', 'Inlet duct pressure loss', 'frac', 0, 0.1, 0.001, 'dP/P between the intake and the first compressor face.');
+    if (fanArch) {
+      add('fan.PR', 'fan', 'Fan pressure ratio (bypass)', '', 1.1, 6, 0.01, 'Design total pressure ratio of the fan outer (bypass) stream.');
+      add('BPR', 'fan', 'Bypass ratio', '', 0.05, 20, 0.05, 'Design bypass / core mass flow.');
+      add('fan.eff', 'fan', 'Fan efficiency', 'frac', 0.7, 0.96, 0.001, 'Design efficiency, of the type set below.'); effT('fan', 'fan');
+      add('fan.rootPRfrac', 'fan', 'Fan root PR fraction', 'frac', 0.5, 1.2, 0.01, 'Core-stream (root) pressure rise as a fraction of the bypass-stream rise: PRroot = 1 + frac x (PR - 1).');
+      add('fan.N_rpm', 'fan', 'Fan design speed', 'rpm', 800, 25000, 10, 'Mechanical fan speed at the design point (100% N1).');
+      add('fan.gearRatio', 'fan', 'Fan gearbox ratio', '', 1, 5, 0.01, 'LP turbine speed / fan speed. 1 = direct drive.');
+      cmap('fan', 'fan');
+    }
+    if (hasLP) {
+      add('lpc.PR', 'lpc', tj2 ? 'LPC pressure ratio' : 'Booster pressure ratio', '', tj2 ? 1.2 : 1, 8, 0.01, tj2 ? 'Design pressure ratio of the LP compressor.' : 'Design pressure ratio of the booster on the fan shaft. 1 removes it.');
+      add('lpc.eff', 'lpc', 'LPC efficiency', 'frac', 0.7, 0.95, 0.001, 'Design efficiency, of the type set below.'); effT('lpc', 'lpc');
+      if (tj2) add('lpc.N_rpm', 'lpc', 'LP spool design speed', 'rpm', 1000, 40000, 10, 'Mechanical LP spool speed at the design point (100% N1).', { default: D.lpc.N_rpm || 7000 });
+      cmap('lpc', 'lpc');
+    }
+    if (!ram) {
+      add('hpc.PR', 'hpc', 'HPC pressure ratio', '', 1.5, 45, 0.05, 'Design pressure ratio of the HP compressor.');
+      add('hpc.eff', 'hpc', 'HPC efficiency', 'frac', 0.7, 0.95, 0.001, 'Design efficiency, of the type set below.'); effT('hpc', 'hpc');
+      add('hpc.N_rpm', 'hpc', 'HP spool design speed', 'rpm', 2000, 70000, 10, 'Mechanical HP spool speed at the design point (100% N2).');
+      add('hpc.vsv', 'hpc', 'Variable stator reset', 'deg', -15, 15, 0.5, 'Reset of the variable stator vanes from schedule; shifts map flow (+1.2%/deg) and pressure ratio.', { default: D.hpc.vsv || 0 });
+      cmap('hpc', 'hpc');
+    }
+    add('burner.T4_K', 'burner', ram ? 'Burner exit temperature' : 'Design T4 (burner exit)', 'K', 900, 2500, 5, 'Burner exit total temperature at the design point.');
+    add('burner.eta', 'burner', 'Combustion efficiency', 'frac', 0.9, 1, 0.001, 'Fraction of the fuel heating value released.');
+    add('burner.LHV', 'burner', 'Fuel lower heating value', 'J/kg', 4.0e7, 1.25e8, 1e5, 'Jet-A is about 43.1 MJ/kg.');
+    if (!ram) {
+      add('burner.dPqP', 'burner', 'Burner pressure loss', 'frac', 0, 0.15, 0.001, 'Total pressure loss dP/P across the combustor.');
+      add('burner.RTDF', 'burner', 'Radial temperature distortion factor', 'frac', 0, 0.3, 0.005, 'Hot-streak allowance used for the turbine gas and metal temperature estimate.');
+      const turb = (k, g, nm, mech) => {
+        add(`${k}.eff`, g, `${nm} efficiency`, 'frac', 0.7, 0.96, 0.001, 'Design efficiency, of the type set below.'); effT(k, g);
+        add(`${k}.mechEff`, g, mech, 'frac', 0.9, 1, 0.001, 'Fraction of turbine power that reaches the compressors or output shaft (bearings, windage, gearbox).');
+        tmap(k, g);
+      };
+      turb('hpt', 'hpt', 'HPT', 'HP shaft mechanical efficiency');
+      if (hasLP) turb('lpt', 'lpt', 'LPT', 'LP shaft mechanical efficiency');
+      if (prop) {
+        turb('pt', 'pt', 'Power turbine', 'Output shaft mechanical efficiency');
+        add('pt.N_rpm', 'pt', 'Power turbine design speed', 'rpm', 3000, 60000, 10, 'Governed free-turbine speed.');
+        add('pt.exitPRoverAmb', 'pt', 'Exhaust Pt / ambient at design', '', 1.005, 1.6, 0.005, 'Sets how far the power turbine expands at design: the rest is residual jet.');
+      }
+      en('cooling.mode', 'secondary', 'Cooling mode', ['fixed', 'auto'], 'fixed: use the fractions below. auto: size the fractions from the metal temperature and technology level.');
+      add('cooling.ngv', 'secondary', 'HPT vane (NGV) cooling', 'frac', 0, 0.2, 0.001, 'Fraction of HPC exit flow; re-enters ahead of the HPT rotor and does work.');
+      add('cooling.rotor', 'secondary', 'HPT rotor cooling', 'frac', 0, 0.15, 0.001, 'Fraction of HPC exit flow; re-enters after the HPT rotor and does no work in it.');
+      add('cooling.lpt', 'secondary', hasLP ? 'LPT cooling (HPC mid-stage)' : 'Downstream turbine cooling (HPC mid-stage)', 'frac', 0, 0.08, 0.001, 'Fraction of HPC inlet flow taken half-way up the compressor.');
+      add('cooling.metalT_K', 'secondary', 'Allowed blade metal temperature', 'K', 1000, 1500, 5, 'Used when cooling mode is auto.');
+      add('cooling.techLevel', 'secondary', 'Cooling technology level', 'frac', 0, 1, 0.05, '0 = simple convection, 1 = advanced film cooling. Sets cooling effectiveness.');
+      add('bleed.customer', 'secondary', 'Customer bleed', 'frac', 0, 0.15, 0.001, 'Fraction of HPC exit flow dumped overboard (cabin air, anti-ice).');
+      add('bleed.handling', 'secondary', 'Handling bleed (fixed)', 'frac', 0, 0.3, 0.005, 'Fraction of core flow dumped ahead of the HPC at every point.');
+      if (fanArch) add('bleed.bypass', 'secondary', 'Bypass duct leakage', 'frac', 0, 0.05, 0.001, 'Fraction of bypass flow lost overboard.');
+      if (hasLP) {
+        out.push({ path: 'bleed.vbv', group: 'secondary', label: 'Scheduled handling bleed (VBV)', unit: '', type: 'bool', default: true, help: 'Opens the booster/LPC bleed valve automatically below 85% corrected speed.' });
+        add('bleed.vbvMax', 'secondary', 'VBV fully-open flow', 'frac', 0, 0.3, 0.005, 'Handling bleed fraction with the valve fully open (at about 50% speed).', { default: 0.08 });
+      }
+      add('offtake.HP_W', 'shafts', 'HP power offtake', 'W', 0, 2e6, 1000, 'Shaft power taken from the HP spool (generators, pumps).');
+      if (hasLP || prop) add('offtake.LP_W', 'shafts', prop ? 'Output shaft offtake' : 'LP power offtake', 'W', 0, 2e6, 1000, 'Shaft power taken from the LP spool or output shaft.');
+      add('inertia.HP', 'shafts', 'HP spool inertia', 'kg m2', 0.005, 500, 0.01, 'Polar moment of inertia; only affects transients.');
+      if (hasLP) add('inertia.LP', 'shafts', 'LP spool inertia', 'kg m2', 0.005, 2000, 0.01, 'Polar moment of inertia; only affects transients.');
+      if (prop) add('inertia.PT', 'shafts', 'Power turbine + load inertia', 'kg m2', 0.005, 500, 0.01, 'Only affects transients.');
+      if (fanArch) add('ducts.fanCore', 'ducts', 'Fan to core duct loss', 'frac', 0, 0.08, 0.001, 'dP/P in the gooseneck between fan root and booster/HPC.');
+      if (hasLP) add('ducts.lpcHpc', 'ducts', 'LPC to HPC duct loss', 'frac', 0, 0.08, 0.001, 'dP/P in the inter-compressor duct.');
+      add('ducts.hptLpt', 'ducts', 'Inter-turbine duct loss', 'frac', 0, 0.08, 0.001, 'dP/P between the HPT and the next turbine.');
+      add('ducts.jetpipe', 'ducts', 'Jet pipe loss', 'frac', 0, 0.1, 0.001, 'dP/P between the last turbine and the nozzle (or mixer).');
+      if (fanArch) add('ducts.bypass', 'ducts', 'Bypass duct loss', 'frac', 0, 0.1, 0.001, 'dP/P along the bypass duct.');
+      if (arch === 'mixedTurbofan') {
+        add('ducts.mixed', 'mixer', 'Mixed-stream duct loss', 'frac', 0, 0.08, 0.001, 'dP/P after the mixer.');
+        add('mixer.M6', 'mixer', 'Core Mach at mixer plane', '', 0.15, 0.8, 0.01, 'Design Mach number of the core stream entering the mixer; sizes the mixer areas.');
+      }
+      if (canAB) {
+        bo('afterburner.present', 'afterburner', 'Afterburner fitted', 'Adds a reheat system (and its dry pressure loss).');
+        add('afterburner.T7_K', 'afterburner', 'Reheat temperature', 'K', 1200, 2400, 10, 'Afterburner exit total temperature when lit.');
+        add('afterburner.eta', 'afterburner', 'Reheat combustion efficiency', 'frac', 0.7, 1, 0.005, '');
+        add('afterburner.dPqP_dry', 'afterburner', 'Reheat pressure loss, dry', 'frac', 0, 0.12, 0.001, 'Flame-holder drag with the afterburner off.');
+        add('afterburner.dPqP_wet', 'afterburner', 'Reheat pressure loss, lit', 'frac', 0, 0.15, 0.001, 'Flame-holder plus heat-addition loss with the afterburner lit.');
+      }
+    }
+    en('nozzle.type', 'nozzle', 'Nozzle type', ['conv', 'cd'], 'Convergent, or convergent-divergent.');
+    out.push({ path: 'nozzle.areaRatio', group: 'nozzle', label: 'Exit / throat area ratio', unit: '', type: 'number', min: 1, max: 8, step: 0.01, default: D.nozzle.areaRatio, special: 'ideal', help: 'Fixed A9/A8 for a con-di nozzle, or "ideal" for a fully variable exit that always expands to ambient.' });
+    if (canAB) bo('nozzle.variable', 'nozzle', 'Variable throat (A8) in reheat', 'Opens the throat when the afterburner lights so the turbomachinery does not see it.');
+    add('nozzle.Cv', 'nozzle', 'Velocity coefficient', 'frac', 0.9, 1, 0.0005, 'Actual / ideal jet velocity.');
+    add('nozzle.Cd', 'nozzle', 'Discharge coefficient', 'frac', 0.9, 1, 0.0005, 'Effective / geometric throat area.');
+    if (arch === 'turbofan') {
+      en('bypassNozzle.type', 'bypassNozzle', 'Nozzle type', ['conv', 'cd'], '');
+      add('bypassNozzle.Cv', 'bypassNozzle', 'Velocity coefficient', 'frac', 0.9, 1, 0.0005, '');
+      add('bypassNozzle.Cd', 'bypassNozzle', 'Discharge coefficient', 'frac', 0.9, 1, 0.0005, '');
+    }
+    if (arch === 'turboprop') {
+      add('prop.diameter_m', 'prop', 'Propeller diameter', 'm', 0.8, 7, 0.01, '');
+      add('prop.gearRatio', 'prop', 'Reduction gear ratio', '', 3, 40, 0.1, 'Power turbine speed / propeller speed.');
+      add('prop.figureOfMerit', 'prop', 'Propeller figure of merit', 'frac', 0.5, 0.95, 0.005, 'Actual / ideal (actuator disc) efficiency.');
+    }
+    if (ram) {
+      add('ramjet.captureArea_m2', 'ramjet', 'Inlet capture area', 'm2', 0.002, 3, 0.001, 'Sets the air flow at a given speed and altitude.');
+      add('ramjet.burner_dPqP', 'ramjet', 'Burner pressure loss', 'frac', 0, 0.2, 0.005, 'dP/P across the flame holders and burner.');
+      add('ramjet.T4max_K', 'ramjet', 'Burner exit temperature at full power', 'K', 1200, 2600, 10, 'The lower of this and the T4 limit is used at rating.');
+    }
+    if (!ram) {
+      add('control.idleN2', 'control', 'Ground idle core speed', 'frac', 0.4, 0.85, 0.005, 'N2 / design at idle; rises in flight.');
+      if (hasLP) add('control.idleN1', 'control', 'Idle N1 fallback', 'frac', 0.1, 0.6, 0.005, 'Used only if the idle point does not converge.');
+    }
+    add('limits.T4_K', 'limits', 'T4 limit', 'K', 900, 2600, 5, 'Burner exit temperature red line.');
+    if (!ram) {
+      add('limits.T45_K', 'limits', 'EGT (T45) limit', 'K', 600, 1700, 5, 'Inter-turbine temperature red line.');
+      add('limits.T3_K', 'limits', 'T3 limit', 'K', 450, 1100, 5, 'Compressor delivery temperature red line.');
+      add('limits.P3_Pa', 'limits', 'P3 limit', 'Pa', 2e5, 8e6, 1e4, 'Compressor delivery pressure (casing) limit.');
+      if (hasLP) add('limits.N1', 'limits', 'N1 limit', 'frac', 0.9, 1.25, 0.005, 'LP spool overspeed limit, fraction of design speed.');
+      add('limits.N2', 'limits', 'N2 limit', 'frac', 0.9, 1.25, 0.005, 'HP spool overspeed limit, fraction of design speed.');
+      add('limits.T2_K', 'limits', 'T2 limit', 'K', 300, 700, 5, 'Inlet total temperature limit (fast flight).');
+      add('limits.SMmin', 'limits', 'Minimum surge margin', 'frac', 0, 0.3, 0.005, 'Surge margin below this is flagged.');
+      if (fanArch) add('limits.fanTipMach', 'limits', 'Fan tip relative Mach limit', '', 1, 2.5, 0.01, '');
+    }
+    return out;
+  }
+  /* health (deterioration / fault) modifiers that apply to the built hardware: usable as spec.health or op.health */
+  function healthVariables(arch = 'turbofan') {
+    const F = features(defaults(arch)), out = [];
+    if (arch === 'ramjet') return [
+      { path: 'inlet.dRec', group: 'inlet', label: 'Inlet recovery change', unit: 'frac', min: -0.2, max: 0.02, step: 0.001, default: 0, help: 'Fractional change in inlet pressure recovery.' },
+      { path: 'nozzle.dArea', group: 'nozzle', label: 'Nozzle throat area change', unit: 'frac', min: -0.2, max: 0.2, step: 0.001, default: 0, help: 'Fractional change in A8.' }];
+    const tm = (k, g, nm) => {
+      out.push({ path: `${k}.dEff`, group: g, label: `${nm} efficiency delta`, unit: 'frac', min: -0.1, max: 0.03, step: 0.001, default: 0, help: 'Absolute efficiency change (-0.01 = one point lost).' });
+      out.push({ path: `${k}.dFlow`, group: g, label: `${nm} flow capacity delta`, unit: 'frac', min: -0.1, max: 0.1, step: 0.001, default: 0, help: 'Fractional change in corrected flow capacity.' });
+    };
+    out.push({ path: 'inlet.dRec', group: 'inlet', label: 'Inlet recovery change', unit: 'frac', min: -0.2, max: 0.02, step: 0.001, default: 0, help: 'Fractional change in inlet pressure recovery (damage, icing, distortion screens).' });
+    if (F.hasFan) tm('fan', 'fan', 'Fan'); if (F.hasLP && (F.hasLpc || arch === 'turbojet2' || F.hasFan)) tm('lpc', 'lpc', 'LPC'); tm('hpc', 'hpc', 'HPC');
+    out.push({ path: 'burner.dEta', group: 'burner', label: 'Combustion efficiency delta', unit: 'frac', min: -0.1, max: 0, step: 0.001, default: 0, help: 'Absolute change in combustion efficiency.' });
+    out.push({ path: 'burner.dPqP', group: 'burner', label: 'Burner pressure loss delta', unit: 'frac', min: -0.02, max: 0.1, step: 0.001, default: 0, help: 'Added to the burner dP/P.' });
+    tm('hpt', 'hpt', 'HPT'); if (F.hasLP) tm('lpt', 'lpt', 'LPT'); if (F.hasPT) tm('pt', 'pt', 'Power turbine');
+    out.push({ path: 'cooling.extra', group: 'secondary', label: 'Extra cooling / seal leakage', unit: 'frac', min: 0, max: 0.1, step: 0.001, default: 0, help: 'Extra HPC exit flow that bypasses the burner and the HPT rotor (worn seals, a stuck valve).' });
+    out.push({ path: 'nozzle.dArea', group: 'nozzle', label: 'Core nozzle area change', unit: 'frac', min: -0.2, max: 0.2, step: 0.001, default: 0, help: 'Fractional change in throat area A8.' });
+    if (arch === 'turbofan') out.push({ path: 'bypassNozzle.dArea', group: 'bypassNozzle', label: 'Bypass nozzle area change', unit: 'frac', min: -0.2, max: 0.2, step: 0.001, default: 0, help: 'Fractional change in bypass throat area A18.' });
+    return out;
+  }
+  /* range check of a spec against variables(): returns [{ path, value, min, max, message }] (empty = all inside the supported range) */
+  function checkSpec(spec) {
+    const arch = (spec && spec.arch) || 'turbofan', out = [];
+    if (!ARCHES.includes(arch)) return [{ path: 'arch', value: arch, message: `Unknown architecture "${arch}".` }];
+    const D0 = defaults(arch), S = merge(D0, spec);
+    for (const v of variables(arch)) {
+      const x = getPath(S, v.path);
+      if (v.type === 'enum') { if (!v.options.includes(x)) out.push({ path: v.path, value: x, message: `${v.label}: must be one of ${v.options.join(', ')}.` }); continue; }
+      if (v.type === 'bool') continue;
+      if (x == null) { if (!v.nullable && getPath(D0, v.path) != null) out.push({ path: v.path, value: x, message: `${v.label}: a number is required.` }); continue; }
+      if (v.special && x === v.special) continue;
+      if (typeof x !== 'number' || !Number.isFinite(x)) { out.push({ path: v.path, value: x, message: `${v.label}: not a number.` }); continue; }
+      if (x < v.min - 1e-12 || x > v.max + 1e-12) out.push({ path: v.path, value: x, min: v.min, max: v.max, message: `${v.label}: ${x} is outside the supported range ${v.min} to ${v.max}.` });
+    }
+    if (Array.isArray(S.secondary)) S.secondary.forEach((b, i) => { if (!(b.fracW >= 0 && b.fracW < 0.5)) out.push({ path: `secondary.${i}.fracW`, value: b.fracW, message: `Secondary flow "${b.name || i}": fraction must be between 0 and 0.5.` }); if (!['hpc', 'hpcExit'].includes(b.from)) out.push({ path: `secondary.${i}.from`, value: b.from, message: `Secondary flow "${b.name || i}": source must be hpc (inter-stage) or hpcExit.` }); });
+    return out;
+  }
+
   /* Heating value that makes our Walsh & Fletcher gas model release the same fuel energy as NASA pyCycle's CEA
      chemistry with gaseous Jet-A. Found once by matching the simple turbojet's design FAR, then held fixed for every
      validation case (it also brings the turbofan and afterburning cases to within 0.4%). Real engines use LHV_JETA. */
@@ -533,7 +732,7 @@
       if (op.control && op.control.mode === 'rating') T4 = Math.min(S.limits.T4_K, S.ramjet.T4max_K);
       const fixedWf = op.control && op.control.mode === 'Wf' ? op.control.value : null;
       let FAR, rec = recMax, W = W0, regime = 'critical', spill = 0;
-      const burn = (Tt2) => { if (fixedWf != null) { FAR = fixedWf / W; T4 = TforFar(Tt2, 0, FAR, S.burner.eta); } else FAR = Math.max(0, farForT(Tt2, 0, T4, S.burner.eta)); };
+      const burn = (Tt2) => { if (fixedWf != null) { FAR = fixedWf / W; T4 = TforFar(Tt2, 0, FAR, S.burner.eta, S.burner.LHV); } else FAR = Math.max(0, farForT(Tt2, 0, T4, S.burner.eta, S.burner.LHV)); };
       if (D) {
         const Pt2 = f0.Pt * rec; burn(f0.Tt);
         const Pt4 = Pt2 * (1 - dPb), s = sonic(T4, Pt4, FAR); this.sized = { A8: W * (1 + FAR) / s.wPerA, W2: W };
@@ -1402,13 +1601,26 @@
       const nonFuel = v.items.filter(i => i.k !== 'FAR' && i.k !== 'TSFC_lbmlbfh'), fuel = v.items.filter(i => i.k === 'FAR' || i.k === 'TSFC_lbmlbfh');
       check(`raw-LHV ${v.id}: fuel within 6.5%, rest within tol`, !v.error && nonFuel.every(i => Math.abs(i.err) <= v.tol) && fuel.every(i => Math.abs(i.err) < 0.065), v.error || v.items.map(i => `${i.k} ${(i.err * 100).toFixed(2)}%`).join(', '));
     }
+    // variable registry: every path resolves, every preset is inside range, each variable is live
+    {
+      let bad = [];
+      for (const a of ARCHES) for (const v of variables(a)) { const d = getPath(defaults(a), v.path); if (v.type === 'number' && !v.nullable && !v.special && !(typeof v.default === 'number' && v.default >= v.min && v.default <= v.max)) bad.push(a + ':' + v.path); if (d !== undefined && d !== null && v.default !== d && !v.map) bad.push(a + ':' + v.path + ' default'); }
+      check('variables(): every architecture lists typed, in-range defaults', bad.length === 0, bad.slice(0, 6).join(', ') || ARCHES.map(a => a + ' ' + variables(a).length).join(', '));
+      const outOf = Object.keys(presets).map(k => [k, checkSpec(presets[k])]).filter(x => x[1].length);
+      check('checkSpec(): every preset is inside the supported ranges', outOf.length === 0, outOf.map(x => x[0] + ': ' + x[1][0].message).join(' | '));
+      check('checkSpec(): flags an out-of-range value with its path', (() => { const c = checkSpec(merge(presets.highBypassTurbofan, { hpc: { eff: 1.2 } })); return c.length === 1 && c[0].path === 'hpc.eff'; })(), '');
+      const e0 = design(presets.highBypassTurbofan), o = { alt_m: 0, mach: 0.2, control: { mode: 'Fn', value: 90e3 } }, r0 = e0.run(o);
+      const rh = e0.run(Object.assign({}, o, { health: { hpc: { dEff: -0.01 } } }));
+      check('health: -1 pt HPC efficiency at fixed thrust raises EGT 5-25 K and fuel 0.3-1.5%', rh.converged && rh.stations['45'].Tt - r0.stations['45'].Tt > 5 && rh.stations['45'].Tt - r0.stations['45'].Tt < 25 && rh.Wf_kgps / r0.Wf_kgps > 1.003 && rh.Wf_kgps / r0.Wf_kgps < 1.015, `dEGT ${fmt(rh.stations['45'].Tt - r0.stations['45'].Tt, 1)} K, dWf ${fmt((rh.Wf_kgps / r0.Wf_kgps - 1) * 100, 2)}%`);
+      check('healthVariables(): lists component modifiers per architecture', healthVariables('turbofan').length >= 14 && healthVariables('ramjet').length === 2, '');
+    }
     const nf = results.filter(r => !r.ok).length;
     if (verbose) console.log(`\n${results.length - nf} passed, ${nf} failed  (${Date.now() - t0} ms)`);
     return nf === 0;
   }
 
   return {
-    version: VERSION, design, solve, applyCards, defaults, schema, presets, ARCHES, ARCH_INFO, Engine, SpecError,
+    version: VERSION, design, solve, applyCards, defaults, schema, variables, healthVariables, checkSpec, VAR_GROUPS, presets, ARCHES, ARCH_INFO, Engine, SpecError,
     thermo, atmosphere, flow, components, maps: { compressor: compMap, turbine: turbMap, curves: mapCurves },
     units: { lbf, lbm, degR, ft, hp, K2C: T => T - 273.15 }, setPath, getPath, merge, clone,
     ACCURACY, VALIDATION, validate, selfTest, LHV_CEA_EQ

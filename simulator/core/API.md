@@ -1,6 +1,6 @@
 # Engine simulator core: API (v0.1 contract)
 
-**Status:** v0.1.0 is on the branch and passes 75 self-tests, including six NASA pyCycle (NPSS-verified) reference cases: design points within 0.7%, off-design within 2.2% (see `Sim.validate()` and `simulator/core/VALIDATION.md`).
+**Status:** v0.1.0 is on the branch and passes 80 self-tests, including six NASA pyCycle (NPSS-verified) reference cases: design points within 0.7%, off-design within 2.2% (see `Sim.validate()` and `simulator/core/VALIDATION.md`).
 
 **Changes from the first draft of this contract (as built):**
 - Single-spool turbojet uses the keys `hpc` / `hpt` (not `comp` / `turb`) and spool `HP`. Turboprop/turboshaft: gas generator `hpc` + `hpt` on `HP`, power turbine `pt` on spool `PT`.
@@ -12,6 +12,14 @@
 - `engine.transient()` results carry `time` and `limiter` ('accel schedule', 'decel schedule', 'T4 limiter', 'N1 limiter', 'N2 limiter' or null).
 - Rating results carry `rating: { binding, label }` naming the limit that set max thrust.
 - Three-spool: not supported; `Sim.design({ arch: 'threeSpool' })` throws `Sim.SpecError` with `path: 'arch'`.
+
+**Added for the Engine Workbench (additive, nothing renamed):**
+- `Sim.variables(arch)`: the complete input registry for one architecture, every spec field the physics reads (about 105 for a turbofan, against about 20 in `schema()`). Each entry is `{ path, group, label, unit, type: 'number' | 'enum' | 'bool', options, min, max, step, default, nullable, special, map, help }`. `unit` is an SI string (`'K'`, `'Pa'`, `'kg/s'`, `'N'`, `'W'`, `'m'`, `'m2'`, `'rpm'`, `'J/kg'`, `'kg m2'`, `'deg'`, `'frac'`, `''`); `special` is a non-numeric value the field also accepts (`nozzle.areaRatio` takes `'ideal'`); `map: true` marks map-shape parameters.
+- `Sim.VAR_GROUPS`: ordered `[key, label]` pairs for the `group` field (design, inlet, fan, lpc, hpc, burner, hpt, lpt, pt, secondary, shafts, ducts, mixer, afterburner, nozzle, bypassNozzle, prop, ramjet, control, limits).
+- `Sim.healthVariables(arch)`: the health modifiers valid for an architecture (`path` relative to `health`, e.g. `'hpc.dEff'`), with ranges and help. Also now documented: `health.inlet.dRec` and `health.bypassNozzle.dArea`.
+- `Sim.checkSpec(spec)`: range check against `variables()`; returns `[{ path, value, min, max, message }]`, empty when every value is inside the supported range. It does not throw; `Sim.design` still throws `SpecError` for specs that cannot be sized.
+- Spec fields that already worked and are now listed: compressor map shape (`map.widthSlope`, `flowExp`, `prExp`, `effChokeK`, `effSurgeK`), turbine map shape (`map.q`, `effLoadK`, `effSpeedK`), `burner.RTDF`, `pt.mechEff`, `pt.exitPRoverAmb`, `bleed.bypass`, `bleed.vbv`, `bleed.vbvMax`, `ducts.inlet`, `ducts.fanCore`, `ducts.lpcHpc`, `ducts.hptLpt`, `ducts.jetpipe`, `ducts.bypass`, `ducts.mixed`, `mixer.M6`, `ramjet.burner_dPqP`, `ramjet.T4max_K`, `control.idleN2`, `limits.T2_K`, `limits.fanTipMach`, and the explicit `secondary` flow list.
+- The ramjet burner now uses `burner.LHV` (it used the Jet-A default before; identical for the default fuel).
 
 `simulator/core/engine-sim.js` is one dependency-free UMD file.
 Browser: `<script src="../core/engine-sim.js">` gives `window.EngineSim`. Node: `const Sim = require('./engine-sim.js')`.
