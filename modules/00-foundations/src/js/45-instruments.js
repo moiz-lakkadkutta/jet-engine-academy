@@ -253,7 +253,7 @@ INST.f6b = host => {
     pl.draw((p, g2, c) => {
       g2.save(); g2.fillStyle = c.desk ? '#1b62c414' : '#3f9cff1c'; g2.fillRect(p.x(650), p.y(200), p.x(2600) - p.x(650), p.y(0) - p.y(200)); g2.restore();
       p.label('running range', p.x(1625), p.y(192), c.ink3, 'center');
-      [1, 2, 3, 4].forEach(k => { const Ne = Math.min(3000, 200 * 60 / k); p.path([[0, 0], [Ne, Ne * k / 60]], c.ink3, 1.5, [5, 4]); p.label(`${k} push${k > 1 ? 'es' : ''} per turn`, p.x(Ne) - 4, p.y(Ne * k / 60) + (k === 1 ? -14 : 14), c.ink3, 'right', {}); });
+      [1, 2, 3, 4].forEach(k => { const Ne = Math.min(3000, 200 * 60 / k); p.path([[0, 0], [Ne, Ne * k / 60]], c.ink3, 1.5, [5, 4]); const Nl = k === 4 ? 2400 : Ne; p.label(`${k} per turn`, p.x(Nl) - (k === 4 ? 8 : 4), p.y(Nl * k / 60) - 12, c.ink3, 'right', {}); });
       p.fn(N => bladeF(N, P.f0, S), 0, 3000, c.ink, 2.5);
       x.cr.forEach(cr => { if (isFinite(cr.N) && cr.N <= 3000) p.avoid(p.x(cr.N) - 9, p.y(cr.k * cr.N / 60) - 9, 18, 18); });
       x.cr.forEach(cr => { if (!isFinite(cr.N) || cr.N > 3000) return; const f = cr.k * cr.N / 60; p.ring(cr.N, f, cr.inRange ? c.acc : c.ink3, 8); if (cr.inRange) p.label(fmt(cr.N), p.x(cr.N) + 10, p.y(f) + 2, c.accT); });

@@ -351,10 +351,24 @@ Object.assign(ACT, {
 
 /* ---------- Try-it helpers: the controls a stage task needs, inside its card ---------- */
 const tryInst = id => host => { host.classList.add('inst'); INST[id](host, {}); };
+/* on wide screens a task's instrument goes to the dock on the stage, so the card stays one screen */
+const dockTry = id => host => { host.classList.add('inst'); host.dataset.inst = id; INST[id](host, {}); };
+/* f7 task 3 needs only the shape chips, the age and the count: the fleet itself is on the stage */
+function tryF7(host) {
+  const P = SIM.f7.params; const ro = readouts(host, [['f', 'failed so far (of 100)', 1]]);
+  const ch = segChips(host, [['0.5', 'Teething, β = 0.5'], ['3', 'Wear-out, β = 3']], String(P.beta), k => { SIM.f7.set({ beta: +k }); upd(); });
+  const upd = () => { ro.set('f', U_(String(SIM.f7.get().failed), ` by ${fmt(P.age)} flights`)); ch.set(String(P.beta)); poke(); };
+  slider(ctl(host), { label: 'Age of the fleet', min: 0, max: 5000, step: 50, value: Math.min(P.age, 5000), fmt: v => U_(fmt(v), 'flights'), onInput: v => { SIM.f7.set({ age: v }); upd(); } });
+  upd();
+}
 Object.assign(TRYUI, {
-  'f2.0': tryInst('f2'), 'f3.0': tryInst('f3'), 'f5.0': tryInst('f5'), 'f4.0': tryInst('f4'), 'f6.0': tryInst('f6b'), 'f7.2': tryInst('f7'),
-  'f10.2': tryInst('f10a'), 'f8.1': tryInst('f8a'), 'f13.2': tryInst('f13'), 'f11.0': tryInst('f11'),
-  'f9.0': host => nbCell(host, 3), 'f9.1': host => nbCell(host, 1), 'f9.2': host => nbCell(host, 0),
+  'f2.0': tryInst('f2'), 'f3.0': tryInst('f3'), 'f5.0': tryInst('f5'), 'f4.0': tryInst('f4'), 'f7.2': tryF7,
+  'f6.0': host => { /* the Campbell diagram opens wide; the card keeps a live line of what it shows */
+    host.appendChild(launcher('f6b', h => { const w = el('div', 'inst'); h.appendChild(w); INST.f6b(w, {}); }, {})); const st = el('p', 'small tst'); st.setAttribute('aria-live', 'polite'); host.appendChild(st);
+    const upd = () => { const c2 = SIM.f6.get().cr[1]; st.innerHTML = `Now: f₀ = <b>${fmt(SIM.f6.params.f0, 1)} Hz</b>. Two pushes per turn meet the blade ${isFinite(c2.N) ? `at <b>${fmt(c2.N)} rpm</b>, ${c2.inRange ? 'inside my running range' : 'clear of my running range'}` : '<b>never</b>'}.`; };
+    upd(); const iv = setInterval(() => { if (!host.isConnected) clearInterval(iv); else upd(); }, 400); },
+  'f10.2': host => { if (Math.abs(SIM.f10.params.slice - .5) < .02) SIM.f10.params.slice = .15; dockTry('f10a')(host); }, 'f8.1': dockTry('f8a'), 'f13.2': tryInst('f13'), 'f11.0': tryInst('f11'),
+  'f9.0': host => nbCell(host, 3), 'f9.1': host => { const c = Object.assign({}, NB[1], { title: 'Call the recipe from cell 2', code: 'T, p, rho = isa(‹h›)      # altitude in metres\nprint(f"{T - 273.15:.1f} C, {p / 1000:.1f} kPa, {rho:.3f} kg/m3")', note: '' }); codeBlock(host, c, { cellNo: 2, onRun: p => NBSYNC(1, p) }); }, 'f9.2': host => nbCell(host, 0),
   'f12.2': host => codeBlock(host, CODE_F12, {}),
   'f13.0': host => {
     const ro = readouts(host, [['d', 'after six steps', 1]]);

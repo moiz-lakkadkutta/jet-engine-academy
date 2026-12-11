@@ -324,10 +324,12 @@ L.f6 = {
       r: ["Much higher.", "Every push in step adds a little energy and almost none is lost. The height keeps building until friction eats energy as fast as you add it. That balance, not the size of the push, sets the height."] })
   ],
   intu: [
+    sy(1, "Your turn to be the gust. Drag the push rhythm slowly up towards 1, where each push lands exactly in step with my blade's own sway, and watch the tip on the stage. Then keep going, past it."),
     ins(1, 'f6a'),
-    sy(1, "Titanium barely damps itself: ζ is about 0.002. At resonance that multiplies every push by 250. A 100 N flutter of air acts like 25 kN."),
+    sy(1, "Did you see the spike? Titanium barely damps itself: ζ is about 0.002, so at resonance every push is multiplied by 250. A 100 N flutter of air acts like 25 kN, roughly the weight of two small cars hanging off one blade."),
     pr(1, { id: 'washer', ww: true, q: "A washing machine shudders as it speeds up through one particular speed. If we keep spinning a slightly unbalanced rotor faster and faster, well past that speed, its shaking will…", o: ['Keep getting worse', 'Settle to a small, steady wobble', 'Stay the same as at the bad speed'], a: 1, act: 'f6wash',
       r: ["Settle.", "Far above resonance the rotor stops fighting and simply spins around its own centre of mass. Faster is calmer. Many of my shafts are designed to run above their first critical speed, passing through it quickly with oil-film dampers to help."] }),
+    sy(2, "One rhythm is the easy case. I spin at every speed from idle to take-off, and every push speeds up with me. The Campbell diagram puts all of it on one page: drag the fan speed and look for the rings where my blade's note meets a rhythm of pushes."),
     ins(2, 'f6b'),
     sy(2, "Notice the blade's line curves upwards. Spinning pulls the blade taut, like tightening a guitar string, and its note rises from 60 Hz at rest to 80 Hz at take-off. With enough stiffening, the once-per-turn line can never catch it.", { ww: true })
   ],

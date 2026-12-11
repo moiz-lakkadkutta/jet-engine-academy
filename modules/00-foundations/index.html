@@ -1633,10 +1633,12 @@ L.f6 = {
       r: ["Much higher.", "Every push in step adds a little energy and almost none is lost. The height keeps building until friction eats energy as fast as you add it. That balance, not the size of the push, sets the height."] })
   ],
   intu: [
+    sy(1, "Your turn to be the gust. Drag the push rhythm slowly up towards 1, where each push lands exactly in step with my blade's own sway, and watch the tip on the stage. Then keep going, past it."),
     ins(1, 'f6a'),
-    sy(1, "Titanium barely damps itself: ζ is about 0.002. At resonance that multiplies every push by 250. A 100 N flutter of air acts like 25 kN."),
+    sy(1, "Did you see the spike? Titanium barely damps itself: ζ is about 0.002, so at resonance every push is multiplied by 250. A 100 N flutter of air acts like 25 kN, roughly the weight of two small cars hanging off one blade."),
     pr(1, { id: 'washer', ww: true, q: "A washing machine shudders as it speeds up through one particular speed. If we keep spinning a slightly unbalanced rotor faster and faster, well past that speed, its shaking will…", o: ['Keep getting worse', 'Settle to a small, steady wobble', 'Stay the same as at the bad speed'], a: 1, act: 'f6wash',
       r: ["Settle.", "Far above resonance the rotor stops fighting and simply spins around its own centre of mass. Faster is calmer. Many of my shafts are designed to run above their first critical speed, passing through it quickly with oil-film dampers to help."] }),
+    sy(2, "One rhythm is the easy case. I spin at every speed from idle to take-off, and every push speeds up with me. The Campbell diagram puts all of it on one page: drag the fan speed and look for the rings where my blade's note meets a rhythm of pushes."),
     ins(2, 'f6b'),
     sy(2, "Notice the blade's line curves upwards. Spinning pulls the blade taut, like tightening a guitar string, and its note rises from 60 Hz at rest to 80 Hz at take-off. With enough stiffening, the once-per-turn line can never catch it.", { ww: true })
   ],
@@ -1758,7 +1760,9 @@ L.f9 = {
       r: ["False.", "Cell 5 prints «False» and «0.30000000000000004». A computer stores numbers in binary with about 16 digits, and 0.1 has no exact binary form, just as ⅓ has no exact decimal. The sum is wrong in the 17th digit. That is harmless, until a program asks 'are these exactly equal?' Never ask that of decimals. Ask whether they are close."] })
   ],
   intu: [
-    ['notebook', 1]
+    sy(1, "Here is a real notebook, the kind engineers keep open all day. Five small cells, one idea each. Every number with a dotted underline is live: drag it and the cell runs again at once, and I ride up the altitude column on the stage. Nothing to install; Copy pastes straight into Jupyter."),
+    ['notebook', 1],
+    sy(1, "Work down the cells in order. Cell 4 has a blank for you to fill, and cell 5 is the trap from the hook, caught in the act.")
   ],
   eng: [
     sy(2, "The computer bolted to my fan case, the FADEC, runs code hundreds of times a second (in certified languages, not Python). The engineers who designed me used Python and its cousins for nearly everything else: cycle models, test-data analysis, optimisation, plots."),
@@ -1819,11 +1823,12 @@ const NB = [
 /* ------------------------------------------------------------------ f10 */
 L.f10 = {
   hook: [
-    sy(1, "A box of Lego built in Denmark fits a brick made thirty years earlier in another country. Not luck: every brick is made to a drawing, to within about 0.01 mm, the tolerance the LEGO Group quotes for its moulding machines. I have roughly 20,000 parts from factories all over the world, and the first time they meet is on the assembly floor. A drawing is how strangers build the same thing."),
+    sy(1, "A box of Lego built in Denmark fits a brick made thirty years earlier in another country. Not luck: every brick is made to a drawing, and its moulds hold their sizes to within a few thousandths of a millimetre to about a hundredth, a small fraction of the width of a hair. I have roughly 20,000 parts from factories all over the world, and the first time they meet is on the assembly floor. A drawing is how strangers build the same thing."),
     pr(1, { id: 'cold', ww: true, q: "A compressor blade tip must clear its casing by half a millimetre when I am running at take-off. On the drawing of the cold parts, the gap should be…", o: ['Exactly 0.5 mm', 'Smaller', 'Bigger'], a: 2, act: 'f10cold',
       r: ["Bigger: about 1.25 mm.", "Heat the disc by 500 °C and it grows 2.3 mm in radius. Spin it and it stretches another 0.3 mm. The casing grows too, by 1.8 mm. Nothing in me is the size on the drawing once I am running. The designer draws cold, still parts while thinking in hot, spinning ones."] })
   ],
   intu: [
+    sy(1, "First, meet the part. Slide the slice up and down my blade: every cut shows a different section, thick and steeply curved at the root, thin and flat at the tip. Then open the drawing and see the same blade fixed forever in views and numbers."),
     ins(1, 'f10a'),
     ['drawing', 1],
     ins(2, 'f10b'),
@@ -1846,7 +1851,11 @@ L.f10 = {
       [3, 'A blade section is a formula', "The classic NACA thickness shape, wrapped around a curved centre line:", 'y_t = 5t (0.2969 \\r{x} − 0.1260 x − 0.3516 x^2 + 0.2843 x^3 − 0.1015 x^4)', "Stack sections along the span, turning each to match its velocity triangle (tool 4), and you have the blade on your screen."],
       [4, 'Geometric tolerancing', "Instead of ± on sizes, modern drawings define a zone the real surface must stay inside, measured from named reference faces (datums).", '', '']
     ]],
-    ['worked', 1, 'Cold gap for a 0.50 mm running gap', [['\\t{cold} = 0.50 + 2.275 + 0.30 − 1.82 = 1.255 mm', 'So the drawing says 1.25.']]]
+    ['worked', 1, 'Cold gap for a 0.50 mm running gap', [
+      ['Δr_{disc} = 13 × 10^{−6} × 350 × 500 = 2.275 mm', 'The hot disc grows outwards, closing the gap.'],
+      ['Δr_{spin} = 0.30 mm', 'Spinning stretches disc and blade a little more.'],
+      ['Δr_{casing} = 13 × 10^{−6} × 350 × 400 = 1.82 mm', 'The casing grows too, and that opens the gap.'],
+      ['\\t{cold} = 0.50 + 2.275 + 0.30 − 1.82 = 1.255 mm', 'So the drawing says 1.25: two and a half times the gap I actually run with.']]]
   ],
   tries: [
     { lv: 2, q: "After a chop and re-slam the casing is only 100 °C above cold, the disc still 500 °C above, speed 100%, cold gap 1.25 mm. What is the gap?", unit: 'mm', ans: -0.87, lo: -0.95, hi: -0.80,
@@ -3136,7 +3145,7 @@ INST.f6b = host => {
     pl.draw((p, g2, c) => {
       g2.save(); g2.fillStyle = c.desk ? '#1b62c414' : '#3f9cff1c'; g2.fillRect(p.x(650), p.y(200), p.x(2600) - p.x(650), p.y(0) - p.y(200)); g2.restore();
       p.label('running range', p.x(1625), p.y(192), c.ink3, 'center');
-      [1, 2, 3, 4].forEach(k => { const Ne = Math.min(3000, 200 * 60 / k); p.path([[0, 0], [Ne, Ne * k / 60]], c.ink3, 1.5, [5, 4]); p.label(`${k} push${k > 1 ? 'es' : ''} per turn`, p.x(Ne) - 4, p.y(Ne * k / 60) + (k === 1 ? -14 : 14), c.ink3, 'right', {}); });
+      [1, 2, 3, 4].forEach(k => { const Ne = Math.min(3000, 200 * 60 / k); p.path([[0, 0], [Ne, Ne * k / 60]], c.ink3, 1.5, [5, 4]); const Nl = k === 4 ? 2400 : Ne; p.label(`${k} per turn`, p.x(Nl) - (k === 4 ? 8 : 4), p.y(Nl * k / 60) - 12, c.ink3, 'right', {}); });
       p.fn(N => bladeF(N, P.f0, S), 0, 3000, c.ink, 2.5);
       x.cr.forEach(cr => { if (isFinite(cr.N) && cr.N <= 3000) p.avoid(p.x(cr.N) - 9, p.y(cr.k * cr.N / 60) - 9, 18, 18); });
       x.cr.forEach(cr => { if (!isFinite(cr.N) || cr.N > 3000) return; const f = cr.k * cr.N / 60; p.ring(cr.N, f, cr.inRange ? c.acc : c.ink3, 8); if (cr.inRange) p.label(fmt(cr.N), p.x(cr.N) + 10, p.y(f) + 2, c.accT); });
@@ -3213,6 +3222,7 @@ INST.f10a = host => {
   const g = ctl(host);
   const ss = slider(g, { label: 'Slice', min: 0, max: 100, step: 1, value: P.slice * 100, fmt: v => U_(fmt(v), '% of span'), onInput: v => { sim.set({ slice: v / 100 }); upd(); } });
   const se = slider(g, { label: 'Explode', min: 0, max: 1, step: .01, value: P.explode, fmt: v => fmt(v * 100) + '%', onInput: v => { sim.set({ explode: v }); upd(); } });
+  se.el.classList.add('nc');
   const cw = el('div', 'nc'); host.appendChild(cw);
   segChips(cw, [['3d', '3D'], ['front', 'Front'], ['top', 'Top'], ['side', 'Side']], P.view, k => { sim.set({ view: k }); upd(); });
   host.appendChild(el('p', 'small nc', tx('A _section view_ is exactly this: cut, look at the cut face, hatch it. An _orthographic view_ is what you see with one eye from very far away, straight down an axis.')));
@@ -3292,7 +3302,8 @@ INST.f8a = host => {
   const sim = SIM.f8, P = sim.params;
   const ro = readouts(host, [['m', 'Mach now', 1], ['d', 'correct digits']]);
   const box = chartBox(host);
-  const pl = new Plot(box, { h: phoneH(220), xr: [0, 3.5], yr: [-2, 4], xt: 'Mach number guess', yt: 'the miss, g', pad: [26, 16, 58, 44], xticks: [0, 1, 2, 3] });
+  const pl = new Plot(box, { h: phoneH(220), xr: [0, 3.5], yr: [-2, 4], xt: 'Mach number guess', yt: 'the miss, g', pad: [26, 16, 62, 44], xticks: [0, 1, 2, 3] });
+  const lg = el('p', 'small'); lg.style.margin = '2px 0 0'; box.appendChild(lg);
   const tb = el('div', 'nc'); tb.style.cssText = 'max-height:180px;overflow:auto'; host.appendChild(tb);
   const g = ctl(host);
   const sT = slider(g, { label: 'Area ratio target', min: 1.05, max: 4, step: .01, value: P.target, fmt: v => U_(fmt(v, 2), '× throat'), onInput: v => { sim.set({ target: v, k: 0 }); upd(); } });
@@ -3315,9 +3326,9 @@ INST.f8a = host => {
       [x.lo, x.hi].forEach(v => p.ring(v, 0, c.warm, 6));
       p.label('M = 1: flat', p.x(1), p.y(3.6), c.ink3, 'center');
       /* basin strip */
-      const bs = basinOf(P.target), yS = p.o.h - 30, w = (p.x(3.5) - p.x(.05)) / bs.length;
+      const bs = basinOf(P.target), yS = p.o.h - 38, w = (p.x(3.5) - p.x(.05)) / bs.length;
       bs.forEach((b, i) => { const X = p.x(.05) + i * w; if (b === 1) g2.fillStyle = c.cold; else if (b === 2) g2.fillStyle = c.warm; else g2.fillStyle = 'transparent'; if (b) g2.fillRect(X, yS, w + .5, 14); else { g2.save(); g2.strokeStyle = c.ink3; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(X, yS + 14); g2.lineTo(X + w, yS); g2.stroke(); g2.restore(); } });
-      p.label('where each start ends up', p.x(3.5), yS + 22, c.ink3, 'right');
+      lg.innerHTML = `Strip: where each start ends up. <b style="color:${c.cold}">■</b> ${fmt(x.lo, 2)} · <b style="color:${c.warm}">■</b> ${fmt(x.hi, 2)} · striped: fails`;
       p.setAlt(`Newton's method on the area-Mach relation, target ${fmt(P.target, 2)}: roots ${fmt(x.lo, 4)} and ${fmt(x.hi, 4)}. Start ${fmt(P.M, 2)}, step ${P.k}, guess ${isFinite(cur) ? fmt(cur, 6) : 'invalid'}.`);
     });
     hd.place();
@@ -3890,10 +3901,24 @@ Object.assign(ACT, {
 
 /* ---------- Try-it helpers: the controls a stage task needs, inside its card ---------- */
 const tryInst = id => host => { host.classList.add('inst'); INST[id](host, {}); };
+/* on wide screens a task's instrument goes to the dock on the stage, so the card stays one screen */
+const dockTry = id => host => { host.classList.add('inst'); host.dataset.inst = id; INST[id](host, {}); };
+/* f7 task 3 needs only the shape chips, the age and the count: the fleet itself is on the stage */
+function tryF7(host) {
+  const P = SIM.f7.params; const ro = readouts(host, [['f', 'failed so far (of 100)', 1]]);
+  const ch = segChips(host, [['0.5', 'Teething, β = 0.5'], ['3', 'Wear-out, β = 3']], String(P.beta), k => { SIM.f7.set({ beta: +k }); upd(); });
+  const upd = () => { ro.set('f', U_(String(SIM.f7.get().failed), ` by ${fmt(P.age)} flights`)); ch.set(String(P.beta)); poke(); };
+  slider(ctl(host), { label: 'Age of the fleet', min: 0, max: 5000, step: 50, value: Math.min(P.age, 5000), fmt: v => U_(fmt(v), 'flights'), onInput: v => { SIM.f7.set({ age: v }); upd(); } });
+  upd();
+}
 Object.assign(TRYUI, {
-  'f2.0': tryInst('f2'), 'f3.0': tryInst('f3'), 'f5.0': tryInst('f5'), 'f4.0': tryInst('f4'), 'f6.0': tryInst('f6b'), 'f7.2': tryInst('f7'),
-  'f10.2': tryInst('f10a'), 'f8.1': tryInst('f8a'), 'f13.2': tryInst('f13'), 'f11.0': tryInst('f11'),
-  'f9.0': host => nbCell(host, 3), 'f9.1': host => nbCell(host, 1), 'f9.2': host => nbCell(host, 0),
+  'f2.0': tryInst('f2'), 'f3.0': tryInst('f3'), 'f5.0': tryInst('f5'), 'f4.0': tryInst('f4'), 'f7.2': tryF7,
+  'f6.0': host => { /* the Campbell diagram opens wide; the card keeps a live line of what it shows */
+    host.appendChild(launcher('f6b', h => { const w = el('div', 'inst'); h.appendChild(w); INST.f6b(w, {}); }, {})); const st = el('p', 'small tst'); st.setAttribute('aria-live', 'polite'); host.appendChild(st);
+    const upd = () => { const c2 = SIM.f6.get().cr[1]; st.innerHTML = `Now: f₀ = <b>${fmt(SIM.f6.params.f0, 1)} Hz</b>. Two pushes per turn meet the blade ${isFinite(c2.N) ? `at <b>${fmt(c2.N)} rpm</b>, ${c2.inRange ? 'inside my running range' : 'clear of my running range'}` : '<b>never</b>'}.`; };
+    upd(); const iv = setInterval(() => { if (!host.isConnected) clearInterval(iv); else upd(); }, 400); },
+  'f10.2': host => { if (Math.abs(SIM.f10.params.slice - .5) < .02) SIM.f10.params.slice = .15; dockTry('f10a')(host); }, 'f8.1': dockTry('f8a'), 'f13.2': tryInst('f13'), 'f11.0': tryInst('f11'),
+  'f9.0': host => nbCell(host, 3), 'f9.1': host => { const c = Object.assign({}, NB[1], { title: 'Call the recipe from cell 2', code: 'T, p, rho = isa(‹h›)      # altitude in metres\nprint(f"{T - 273.15:.1f} C, {p / 1000:.1f} kPa, {rho:.3f} kg/m3")', note: '' }); codeBlock(host, c, { cellNo: 2, onRun: p => NBSYNC(1, p) }); }, 'f9.2': host => nbCell(host, 0),
   'f12.2': host => codeBlock(host, CODE_F12, {}),
   'f13.0': host => {
     const ro = readouts(host, [['d', 'after six steps', 1]]);
@@ -5053,9 +5078,9 @@ function bladeOnDisc(o) {
    and the 2D drawing. Every lesson talks only to STAGE.
    ================================================================ */
 let T3 = null;
-const G = { ok: false, props: {}, labels: [], anchors: {}, flight: null, pose: null, userMoved: false, tris: 0, calls: 0, explode: 0, explodeT: 0, spin: { lp: 0, hp: 0 }, last: 0 };
+const G = { ok: false, find: null, props: {}, labels: [], anchors: {}, flight: null, pose: null, userMoved: false, tris: 0, calls: 0, explode: 0, explodeT: 0, spin: { lp: 0, hp: 0 }, last: 0 };
 const AXY = 2.4; /* engine axis height (m) */
-const RR = () => (S.route === 'capstone' && STAGE.st.capRoute) || S.route;
+const RR = () => (S.route === 'capstone' && STAGE.st.capRoute) || (G.find === S.route && S.beat === 2 ? 'home' : S.route); /* 'Find it on me' on a prop route shows the engine */
 const EX = u => (u - 200) / 100; /* 2D centimetres -> 3D metres along the axis */
 const POSES = {
   home: { t: [1.05, AXY + .35, 0], az: 34, el: 11, w: 8.6, h: 5.4 },
@@ -5065,10 +5090,10 @@ const POSES = {
   f3: { t: [-1.05, AXY + 1.4, -.7], az: 30, el: 40, w: 3.8, h: 3.0 },
   f4: { t: [1.2, AXY, 0], az: 6, el: 6, w: 8.4, h: 4.4 },
   f6: { t: [0, .68, 4.0], az: 36, el: 14, w: 1.9, h: 1.75 },
-  f7: { t: [0, 0, 18], az: 20, el: 40, w: 13.6, h: 9.4 },
+  f7: { t: [0, 0, 18], az: 20, el: 40, w: 18.4, h: 10.2 },
   f9: { t: [-7.4, 3.2, 0], az: 24, el: 6, w: 3.6, h: 6.6 },
   f10: { t: [0, .78, -7], az: 40, el: 16, w: 2.6, h: 1.95 },
-  f8: { t: [0, .6, -12], az: 12, el: 16, w: 3.2, h: 1.9 },
+  f8: { t: [0, .5, -12], az: 14, el: 34, w: 3.4, h: 2.0 },
   f13: { t: [.45, .5, 10], az: 18, el: 40, w: 8.4, h: 5.4 },
   f11: { t: [6.1, .74, 0], az: 40, el: 14, w: 2.5, h: 1.8 },
   f12: { t: [-6, .8, -6], az: 12, el: 10, w: 1.4, h: .9 },
@@ -5276,8 +5301,8 @@ function sceneUpdate(dt, t) {
   if (R === 'f3') { const x = SIM.f3.get(), p = SIM.f3.params, P0 = [-1.47, AXY + p.r, .05], s = 1 / 220; lpRate = .05; G.ring.visible = true; G.ring.scale.setScalar(p.r); G.ring.position.set(FANX + .02, AXY, 0); setArrow(0, P0, [x.c * s, 0, 0], '#3f9cff', 'air, c', 'cold'); setArrow(1, [P0[0] + x.c * s, P0[1], P0[2]], [0, 0, -x.U * s], '#f4f1ea', 'blade, U'); setArrow(2, P0, [x.c * s, 0, -x.U * s], '#ff9a3c', `w ${fmt(x.w, 0)} m/s, β ${fmt(x.beta, 1)}°`, 'warm'); }
   if (R === 'f4') { const x = SIM.f4.get(); sm.N4 = lerp(sm.N4, x.N, .2); lpRate = sm.N4 / 100 * 2; hpRate = sm.N4 / 100 * 3; G.comb.material.emissiveIntensity = .3 + 1.6 * Math.pow(sm.N4 / 100, 3); G.alab[0] = { p: [FANX, AXY + 1.95, .3], t: `fan ${fmt(x.N, 1)}%`, cls: '' }; G.alab[1] = { p: [1.6, AXY + .95, .3], t: `thrust ${fmt(x.thrust, 1)}%`, cls: 'warm' }; }
   if (R === 'f6') { const b = prop('blade6'), x = SIM.f6.get(), p = SIM.f6.params, tipmm = Math.min(2 * x.M, 250), amp = tipmm / 1000, ph2 = t * 2 * PI * Math.min(3, .8 + p.r * 1.5); const tip = amp * Math.sin(ph2) * (S.rm ? 0 : 1) + (S.rm ? amp : 0); const g2 = b.userData.mesh.geometry, pos = g2.attributes.position, base = b.userData.base, sp = g2.attributes.span; for (let i = 0; i < pos.count; i++) { const u = sp.getX(i); pos.setZ(i, base[i * 3 + 2] + tip * u * u * (3 - u) / 2 * 4); } pos.needsUpdate = true; g2.computeVertexNormals(); G.alab.push({ p: [0, 1.42, 4.0], t: `tip travel ${fmt(tipmm)} mm${tipmm > 20 ? ' · drawn 4× and slowed' : ''}`, cls: '' }); if (2 * x.M > 250) G.alab.push({ p: [0, 1.62, 4.0], t: 'it would have broken', cls: 'acc' }); lpRate = 0; }
-  if (R === 'f7') { const f = prop('fleet'), x = SIM.f7.get(), p = SIM.f7.params; const cA = col('#a7adb5'), cW = col('#ff9a3c').multiplyScalar(.55); x.lives.forEach((l, i) => f.userData.m.setColorAt(i, l <= p.age ? cW : cA)); f.userData.m.instanceColor.needsUpdate = true; G.alab[0] = { p: [0, 1.6, 12.5], t: `${x.failed} of 100 failed by ${fmt(p.age)} flights`, cls: '' }; }
-  if (R === 'f9') { const a = prop('atmos'), x = SIM.f9.get(); const ey = clamp(SIM.f9.params.h, 0, 15000) / 1000 * .4; a.userData.eng.position.y = lerp(a.userData.eng.position.y, ey, .2); G.alab.push({ p: [-7.1, a.userData.eng.position.y + .1, 0], t: `you · ${fmt(SIM.f9.params.h)} m · tip Mach ${fmt(x.tipMach, 2)}`, cls: 'warm' }); G.alab.push({ p: [-6.65, 4.4, -.6], t: 'tropopause, 11 km', cls: '' }); if (!ph) { G.alab.push({ p: [-8.45, 6.0, 0], t: '15 km', cls: '' }); G.alab.push({ p: [-8.45, .05, 0], t: 'sea level', cls: '' }); } }
+  if (R === 'f7') { const f = prop('fleet'), x = SIM.f7.get(), p = SIM.f7.params; const cA = col('#6c7480'), cW = col('#ff6a1a').multiplyScalar(.75); x.lives.forEach((l, i) => f.userData.m.setColorAt(i, l <= p.age ? cW : cA)); f.userData.m.instanceColor.needsUpdate = true; G.alab[0] = { p: [0, 1.6, 12.5], t: `${x.failed} of 100 failed by ${fmt(p.age)} flights`, cls: '' }; }
+  if (R === 'f9') { const a = prop('atmos'), x = SIM.f9.get(); const ey = clamp(SIM.f9.params.h, 0, 15000) / 1000 * .4; a.userData.eng.position.y = lerp(a.userData.eng.position.y, ey, .2); G.alab.push({ p: [-6.65, 4.62, -.6], t: 'tropopause, 11 km', cls: '' }); G.alab.push({ p: [-7.1, a.userData.eng.position.y + .1, 0], t: `you · ${fmt(SIM.f9.params.h)} m · tip Mach ${fmt(x.tipMach, 2)}`, cls: 'warm' }); if (!ph) { G.alab.push({ p: [-8.45, 6.0, 0], t: '15 km', cls: '' }); G.alab.push({ p: [-8.45, .05, 0], t: 'sea level', cls: '' }); } }
   if (R === 'f10') { const ro = prop('rotor'), p = SIM.f10.params, x = SIM.f10.get(); const bl = ro.userData.blade, ex = p.explode; bl.position.set(Math.min(ex, .5) * 2 * .32, Math.max(0, ex - .5) * 2 * .45, 0);
     const sl = clamp(p.slice, 0, 1), sec = sectionAt(sl); if (ro.userData.sl !== sl) { ro.userData.sl = sl; const shp = new T3.Shape(sec.pts.map(([a2, b2]) => new T3.Vector2(a2, b2))); const cg = new T3.ShapeGeometry(shp); cg.rotateX(PI / 2); cg.translate(0, sec.r + .001, 0); ro.userData.capM.geometry.dispose(); ro.userData.capM.geometry = cg; ro.userData.capL.geometry.dispose(); ro.userData.capL.geometry = new T3.BufferGeometry().setFromPoints(sec.pts.map(([a2, b2]) => new T3.Vector3(a2, sec.r + .004, b2))); }
     const on = sl > .01 && sl < .99; ro.userData.capM.visible = on; ro.userData.capL.visible = on; G.rotorMat.clippingPlanes = on ? [new T3.Plane(new T3.Vector3(0, -1, 0), ro.position.y + sec.r + bl.position.y)] : [];
@@ -5334,7 +5359,7 @@ const STAGE = (() => {
     const t = (now() - (st.t0 || (st.t0 = now()))) / 1000;
     const d = draw2D(RR(), { t: S.rm ? 0 : t, fog: S.route === 'f13' && S.beat === 0 && !FS.fog }); st.d2 = d;
     s2d().innerHTML = `<svg role="img" aria-label="${esc(ariaText())}" viewBox="${d.vb.join(' ')}" preserveAspectRatio="xMidYMid meet" style="left:${d.box.x}px;top:${d.box.y}px;width:${d.box.w}px;height:${d.box.h}px">${d.svg}</svg>`;
-    if (st.pick) $$('.pt', s2d()).forEach(p => { p.classList.add('hit'); p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', PARTNAMES[p.dataset.part] || p.dataset.part); p.style.pointerEvents = 'all'; });
+    if (st.pick) $$('.pt', s2d()).forEach(p => { p.style.cursor = 'pointer'; p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', PARTNAMES[p.dataset.part] || p.dataset.part); p.style.pointerEvents = 'all'; });
     if (st.hs) hsUpdate();
   }
   function loop2D() { if (st.mode === 'gl') { st.anim = 0; return; } if (['f1', 'f6'].includes(S.route) && !S.rm && !D_.hidden) { render2D(); st.anim = requestAnimationFrame(loop2D); } else st.anim = 0; }
@@ -5347,8 +5372,8 @@ const STAGE = (() => {
     st,
     poke,
     route(route, beat, changed) {
-      $$('.hs').forEach(h => h.classList.remove('on')); st.hs = false; st.capRoute = null; G.hover = null; G.tipArc = 0; G.stepK = null; G.poseRoute = null; if (G.cue && G.cue.r !== route) G.cue = null;
-      if (st.mode === 'gl') { if (changed) flyTo(route, 1200); G.spinUp = false; }
+      $$('.hs').forEach(h => h.classList.remove('on')); st.hs = false; st.capRoute = null; G.hover = null; G.tipArc = 0; G.stepK = null; G.poseRoute = null; if (G.find !== route || beat !== 2) G.find = null; if (G.cue && G.cue.r !== route) G.cue = null;
+      if (st.mode === 'gl') { if (changed) flyTo(RR(), 1200); G.spinUp = false; }
       else { render2D(); if (!st.anim) loop2D(); }
     },
     refit() { if (st.mode === 'gl') { resize3(); const to = camFor(G.poseRoute && POSES[G.poseRoute] ? G.poseRoute : RR()); if (G.userMoved) { G.pose = Object.assign(G.pose || to, { cx: to.cx, cy: to.cy }); } else { G.pose = to; if (!G.flight) applyCam(to); else G.flight.to = to; } } else render2D(); },
@@ -5365,6 +5390,7 @@ const STAGE = (() => {
     highlight(key) { st.hl = key; },
     stepLight(id, i) { G.cue = Object.assign(G.cue && G.cue.r === id ? G.cue : { r: id }, { beat: 3, step: i, title: stepTitle(id, i) }); },
     page(id, beat, i, vis) { const has = c => (vis || []).some(n => n && n.querySelector && (n.matches(c) || n.querySelector(c))); const wk = (vis || []).map(n => n && n.querySelector && n.querySelector('.wk h3')).find(Boolean);
+      const fnd = has('.find') && PROP_ONLY.includes(id) ? id : null; if (fnd !== G.find) { G.find = fnd; if (st.mode === 'gl') flyTo(RR(), 900); else render2D(); }
       G.cue = { r: id, beat, page: i, step: has('.steps') ? ((G.cue && G.cue.r === id && G.cue.step) || 0) : -1, title: has('.steps') ? stepTitle(id, (G.cue && G.cue.step) || 0) : (wk ? wk.textContent.replace(/^Worked example:\s*/, '') : (has('.qz') ? 'check yourself' : '')), tryk: has('.try') ? 1 : 0 }; },
     tryAns(id, k, val, right) { const v = typeof val === 'number' ? val : parseFloat(String(val).replace(/,/g, '')); G.ghost = { r: id, k, v: isFinite(v) ? v : null, txt: Array.isArray(val) ? val.join(', ') : String(val == null ? '' : val), right: !!right, t0: now() }; },
     pickMode(targets, cb) { st.targets = targets; st.pick = targets ? cb : null; if (st.mode !== 'gl') render2D(); },

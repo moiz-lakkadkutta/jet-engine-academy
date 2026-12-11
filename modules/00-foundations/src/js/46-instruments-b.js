@@ -17,6 +17,7 @@ INST.f10a = host => {
   const g = ctl(host);
   const ss = slider(g, { label: 'Slice', min: 0, max: 100, step: 1, value: P.slice * 100, fmt: v => U_(fmt(v), '% of span'), onInput: v => { sim.set({ slice: v / 100 }); upd(); } });
   const se = slider(g, { label: 'Explode', min: 0, max: 1, step: .01, value: P.explode, fmt: v => fmt(v * 100) + '%', onInput: v => { sim.set({ explode: v }); upd(); } });
+  se.el.classList.add('nc');
   const cw = el('div', 'nc'); host.appendChild(cw);
   segChips(cw, [['3d', '3D'], ['front', 'Front'], ['top', 'Top'], ['side', 'Side']], P.view, k => { sim.set({ view: k }); upd(); });
   host.appendChild(el('p', 'small nc', tx('A _section view_ is exactly this: cut, look at the cut face, hatch it. An _orthographic view_ is what you see with one eye from very far away, straight down an axis.')));
@@ -96,7 +97,8 @@ INST.f8a = host => {
   const sim = SIM.f8, P = sim.params;
   const ro = readouts(host, [['m', 'Mach now', 1], ['d', 'correct digits']]);
   const box = chartBox(host);
-  const pl = new Plot(box, { h: phoneH(220), xr: [0, 3.5], yr: [-2, 4], xt: 'Mach number guess', yt: 'the miss, g', pad: [26, 16, 58, 44], xticks: [0, 1, 2, 3] });
+  const pl = new Plot(box, { h: phoneH(220), xr: [0, 3.5], yr: [-2, 4], xt: 'Mach number guess', yt: 'the miss, g', pad: [26, 16, 62, 44], xticks: [0, 1, 2, 3] });
+  const lg = el('p', 'small'); lg.style.margin = '2px 0 0'; box.appendChild(lg);
   const tb = el('div', 'nc'); tb.style.cssText = 'max-height:180px;overflow:auto'; host.appendChild(tb);
   const g = ctl(host);
   const sT = slider(g, { label: 'Area ratio target', min: 1.05, max: 4, step: .01, value: P.target, fmt: v => U_(fmt(v, 2), '× throat'), onInput: v => { sim.set({ target: v, k: 0 }); upd(); } });
@@ -119,9 +121,9 @@ INST.f8a = host => {
       [x.lo, x.hi].forEach(v => p.ring(v, 0, c.warm, 6));
       p.label('M = 1: flat', p.x(1), p.y(3.6), c.ink3, 'center');
       /* basin strip */
-      const bs = basinOf(P.target), yS = p.o.h - 30, w = (p.x(3.5) - p.x(.05)) / bs.length;
+      const bs = basinOf(P.target), yS = p.o.h - 38, w = (p.x(3.5) - p.x(.05)) / bs.length;
       bs.forEach((b, i) => { const X = p.x(.05) + i * w; if (b === 1) g2.fillStyle = c.cold; else if (b === 2) g2.fillStyle = c.warm; else g2.fillStyle = 'transparent'; if (b) g2.fillRect(X, yS, w + .5, 14); else { g2.save(); g2.strokeStyle = c.ink3; g2.lineWidth = 1; g2.beginPath(); g2.moveTo(X, yS + 14); g2.lineTo(X + w, yS); g2.stroke(); g2.restore(); } });
-      p.label('where each start ends up', p.x(3.5), yS + 22, c.ink3, 'right');
+      lg.innerHTML = `Strip: where each start ends up. <b style="color:${c.cold}">■</b> ${fmt(x.lo, 2)} · <b style="color:${c.warm}">■</b> ${fmt(x.hi, 2)} · striped: fails`;
       p.setAlt(`Newton's method on the area-Mach relation, target ${fmt(P.target, 2)}: roots ${fmt(x.lo, 4)} and ${fmt(x.hi, 4)}. Start ${fmt(P.M, 2)}, step ${P.k}, guess ${isFinite(cur) ? fmt(cur, 6) : 'invalid'}.`);
     });
     hd.place();

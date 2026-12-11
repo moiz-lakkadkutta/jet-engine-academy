@@ -3,9 +3,9 @@
    and the 2D drawing. Every lesson talks only to STAGE.
    ================================================================ */
 let T3 = null;
-const G = { ok: false, props: {}, labels: [], anchors: {}, flight: null, pose: null, userMoved: false, tris: 0, calls: 0, explode: 0, explodeT: 0, spin: { lp: 0, hp: 0 }, last: 0 };
+const G = { ok: false, find: null, props: {}, labels: [], anchors: {}, flight: null, pose: null, userMoved: false, tris: 0, calls: 0, explode: 0, explodeT: 0, spin: { lp: 0, hp: 0 }, last: 0 };
 const AXY = 2.4; /* engine axis height (m) */
-const RR = () => (S.route === 'capstone' && STAGE.st.capRoute) || S.route;
+const RR = () => (S.route === 'capstone' && STAGE.st.capRoute) || (G.find === S.route && S.beat === 2 ? 'home' : S.route); /* 'Find it on me' on a prop route shows the engine */
 const EX = u => (u - 200) / 100; /* 2D centimetres -> 3D metres along the axis */
 const POSES = {
   home: { t: [1.05, AXY + .35, 0], az: 34, el: 11, w: 8.6, h: 5.4 },
@@ -15,10 +15,10 @@ const POSES = {
   f3: { t: [-1.05, AXY + 1.4, -.7], az: 30, el: 40, w: 3.8, h: 3.0 },
   f4: { t: [1.2, AXY, 0], az: 6, el: 6, w: 8.4, h: 4.4 },
   f6: { t: [0, .68, 4.0], az: 36, el: 14, w: 1.9, h: 1.75 },
-  f7: { t: [0, 0, 18], az: 20, el: 40, w: 13.6, h: 9.4 },
+  f7: { t: [0, 0, 18], az: 20, el: 40, w: 18.4, h: 10.2 },
   f9: { t: [-7.4, 3.2, 0], az: 24, el: 6, w: 3.6, h: 6.6 },
   f10: { t: [0, .78, -7], az: 40, el: 16, w: 2.6, h: 1.95 },
-  f8: { t: [0, .6, -12], az: 12, el: 16, w: 3.2, h: 1.9 },
+  f8: { t: [0, .5, -12], az: 14, el: 34, w: 3.4, h: 2.0 },
   f13: { t: [.45, .5, 10], az: 18, el: 40, w: 8.4, h: 5.4 },
   f11: { t: [6.1, .74, 0], az: 40, el: 14, w: 2.5, h: 1.8 },
   f12: { t: [-6, .8, -6], az: 12, el: 10, w: 1.4, h: .9 },
@@ -226,8 +226,8 @@ function sceneUpdate(dt, t) {
   if (R === 'f3') { const x = SIM.f3.get(), p = SIM.f3.params, P0 = [-1.47, AXY + p.r, .05], s = 1 / 220; lpRate = .05; G.ring.visible = true; G.ring.scale.setScalar(p.r); G.ring.position.set(FANX + .02, AXY, 0); setArrow(0, P0, [x.c * s, 0, 0], '#3f9cff', 'air, c', 'cold'); setArrow(1, [P0[0] + x.c * s, P0[1], P0[2]], [0, 0, -x.U * s], '#f4f1ea', 'blade, U'); setArrow(2, P0, [x.c * s, 0, -x.U * s], '#ff9a3c', `w ${fmt(x.w, 0)} m/s, β ${fmt(x.beta, 1)}°`, 'warm'); }
   if (R === 'f4') { const x = SIM.f4.get(); sm.N4 = lerp(sm.N4, x.N, .2); lpRate = sm.N4 / 100 * 2; hpRate = sm.N4 / 100 * 3; G.comb.material.emissiveIntensity = .3 + 1.6 * Math.pow(sm.N4 / 100, 3); G.alab[0] = { p: [FANX, AXY + 1.95, .3], t: `fan ${fmt(x.N, 1)}%`, cls: '' }; G.alab[1] = { p: [1.6, AXY + .95, .3], t: `thrust ${fmt(x.thrust, 1)}%`, cls: 'warm' }; }
   if (R === 'f6') { const b = prop('blade6'), x = SIM.f6.get(), p = SIM.f6.params, tipmm = Math.min(2 * x.M, 250), amp = tipmm / 1000, ph2 = t * 2 * PI * Math.min(3, .8 + p.r * 1.5); const tip = amp * Math.sin(ph2) * (S.rm ? 0 : 1) + (S.rm ? amp : 0); const g2 = b.userData.mesh.geometry, pos = g2.attributes.position, base = b.userData.base, sp = g2.attributes.span; for (let i = 0; i < pos.count; i++) { const u = sp.getX(i); pos.setZ(i, base[i * 3 + 2] + tip * u * u * (3 - u) / 2 * 4); } pos.needsUpdate = true; g2.computeVertexNormals(); G.alab.push({ p: [0, 1.42, 4.0], t: `tip travel ${fmt(tipmm)} mm${tipmm > 20 ? ' · drawn 4× and slowed' : ''}`, cls: '' }); if (2 * x.M > 250) G.alab.push({ p: [0, 1.62, 4.0], t: 'it would have broken', cls: 'acc' }); lpRate = 0; }
-  if (R === 'f7') { const f = prop('fleet'), x = SIM.f7.get(), p = SIM.f7.params; const cA = col('#a7adb5'), cW = col('#ff9a3c').multiplyScalar(.55); x.lives.forEach((l, i) => f.userData.m.setColorAt(i, l <= p.age ? cW : cA)); f.userData.m.instanceColor.needsUpdate = true; G.alab[0] = { p: [0, 1.6, 12.5], t: `${x.failed} of 100 failed by ${fmt(p.age)} flights`, cls: '' }; }
-  if (R === 'f9') { const a = prop('atmos'), x = SIM.f9.get(); const ey = clamp(SIM.f9.params.h, 0, 15000) / 1000 * .4; a.userData.eng.position.y = lerp(a.userData.eng.position.y, ey, .2); G.alab.push({ p: [-7.1, a.userData.eng.position.y + .1, 0], t: `you · ${fmt(SIM.f9.params.h)} m · tip Mach ${fmt(x.tipMach, 2)}`, cls: 'warm' }); G.alab.push({ p: [-6.65, 4.4, -.6], t: 'tropopause, 11 km', cls: '' }); if (!ph) { G.alab.push({ p: [-8.45, 6.0, 0], t: '15 km', cls: '' }); G.alab.push({ p: [-8.45, .05, 0], t: 'sea level', cls: '' }); } }
+  if (R === 'f7') { const f = prop('fleet'), x = SIM.f7.get(), p = SIM.f7.params; const cA = col('#6c7480'), cW = col('#ff6a1a').multiplyScalar(.75); x.lives.forEach((l, i) => f.userData.m.setColorAt(i, l <= p.age ? cW : cA)); f.userData.m.instanceColor.needsUpdate = true; G.alab[0] = { p: [0, 1.6, 12.5], t: `${x.failed} of 100 failed by ${fmt(p.age)} flights`, cls: '' }; }
+  if (R === 'f9') { const a = prop('atmos'), x = SIM.f9.get(); const ey = clamp(SIM.f9.params.h, 0, 15000) / 1000 * .4; a.userData.eng.position.y = lerp(a.userData.eng.position.y, ey, .2); G.alab.push({ p: [-6.65, 4.62, -.6], t: 'tropopause, 11 km', cls: '' }); G.alab.push({ p: [-7.1, a.userData.eng.position.y + .1, 0], t: `you · ${fmt(SIM.f9.params.h)} m · tip Mach ${fmt(x.tipMach, 2)}`, cls: 'warm' }); if (!ph) { G.alab.push({ p: [-8.45, 6.0, 0], t: '15 km', cls: '' }); G.alab.push({ p: [-8.45, .05, 0], t: 'sea level', cls: '' }); } }
   if (R === 'f10') { const ro = prop('rotor'), p = SIM.f10.params, x = SIM.f10.get(); const bl = ro.userData.blade, ex = p.explode; bl.position.set(Math.min(ex, .5) * 2 * .32, Math.max(0, ex - .5) * 2 * .45, 0);
     const sl = clamp(p.slice, 0, 1), sec = sectionAt(sl); if (ro.userData.sl !== sl) { ro.userData.sl = sl; const shp = new T3.Shape(sec.pts.map(([a2, b2]) => new T3.Vector2(a2, b2))); const cg = new T3.ShapeGeometry(shp); cg.rotateX(PI / 2); cg.translate(0, sec.r + .001, 0); ro.userData.capM.geometry.dispose(); ro.userData.capM.geometry = cg; ro.userData.capL.geometry.dispose(); ro.userData.capL.geometry = new T3.BufferGeometry().setFromPoints(sec.pts.map(([a2, b2]) => new T3.Vector3(a2, sec.r + .004, b2))); }
     const on = sl > .01 && sl < .99; ro.userData.capM.visible = on; ro.userData.capL.visible = on; G.rotorMat.clippingPlanes = on ? [new T3.Plane(new T3.Vector3(0, -1, 0), ro.position.y + sec.r + bl.position.y)] : [];
@@ -284,7 +284,7 @@ const STAGE = (() => {
     const t = (now() - (st.t0 || (st.t0 = now()))) / 1000;
     const d = draw2D(RR(), { t: S.rm ? 0 : t, fog: S.route === 'f13' && S.beat === 0 && !FS.fog }); st.d2 = d;
     s2d().innerHTML = `<svg role="img" aria-label="${esc(ariaText())}" viewBox="${d.vb.join(' ')}" preserveAspectRatio="xMidYMid meet" style="left:${d.box.x}px;top:${d.box.y}px;width:${d.box.w}px;height:${d.box.h}px">${d.svg}</svg>`;
-    if (st.pick) $$('.pt', s2d()).forEach(p => { p.classList.add('hit'); p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', PARTNAMES[p.dataset.part] || p.dataset.part); p.style.pointerEvents = 'all'; });
+    if (st.pick) $$('.pt', s2d()).forEach(p => { p.style.cursor = 'pointer'; p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', PARTNAMES[p.dataset.part] || p.dataset.part); p.style.pointerEvents = 'all'; });
     if (st.hs) hsUpdate();
   }
   function loop2D() { if (st.mode === 'gl') { st.anim = 0; return; } if (['f1', 'f6'].includes(S.route) && !S.rm && !D_.hidden) { render2D(); st.anim = requestAnimationFrame(loop2D); } else st.anim = 0; }
@@ -297,8 +297,8 @@ const STAGE = (() => {
     st,
     poke,
     route(route, beat, changed) {
-      $$('.hs').forEach(h => h.classList.remove('on')); st.hs = false; st.capRoute = null; G.hover = null; G.tipArc = 0; G.stepK = null; G.poseRoute = null; if (G.cue && G.cue.r !== route) G.cue = null;
-      if (st.mode === 'gl') { if (changed) flyTo(route, 1200); G.spinUp = false; }
+      $$('.hs').forEach(h => h.classList.remove('on')); st.hs = false; st.capRoute = null; G.hover = null; G.tipArc = 0; G.stepK = null; G.poseRoute = null; if (G.find !== route || beat !== 2) G.find = null; if (G.cue && G.cue.r !== route) G.cue = null;
+      if (st.mode === 'gl') { if (changed) flyTo(RR(), 1200); G.spinUp = false; }
       else { render2D(); if (!st.anim) loop2D(); }
     },
     refit() { if (st.mode === 'gl') { resize3(); const to = camFor(G.poseRoute && POSES[G.poseRoute] ? G.poseRoute : RR()); if (G.userMoved) { G.pose = Object.assign(G.pose || to, { cx: to.cx, cy: to.cy }); } else { G.pose = to; if (!G.flight) applyCam(to); else G.flight.to = to; } } else render2D(); },
@@ -315,6 +315,7 @@ const STAGE = (() => {
     highlight(key) { st.hl = key; },
     stepLight(id, i) { G.cue = Object.assign(G.cue && G.cue.r === id ? G.cue : { r: id }, { beat: 3, step: i, title: stepTitle(id, i) }); },
     page(id, beat, i, vis) { const has = c => (vis || []).some(n => n && n.querySelector && (n.matches(c) || n.querySelector(c))); const wk = (vis || []).map(n => n && n.querySelector && n.querySelector('.wk h3')).find(Boolean);
+      const fnd = has('.find') && PROP_ONLY.includes(id) ? id : null; if (fnd !== G.find) { G.find = fnd; if (st.mode === 'gl') flyTo(RR(), 900); else render2D(); }
       G.cue = { r: id, beat, page: i, step: has('.steps') ? ((G.cue && G.cue.r === id && G.cue.step) || 0) : -1, title: has('.steps') ? stepTitle(id, (G.cue && G.cue.step) || 0) : (wk ? wk.textContent.replace(/^Worked example:\s*/, '') : (has('.qz') ? 'check yourself' : '')), tryk: has('.try') ? 1 : 0 }; },
     tryAns(id, k, val, right) { const v = typeof val === 'number' ? val : parseFloat(String(val).replace(/,/g, '')); G.ghost = { r: id, k, v: isFinite(v) ? v : null, txt: Array.isArray(val) ? val.join(', ') : String(val == null ? '' : val), right: !!right, t0: now() }; },
     pickMode(targets, cb) { st.targets = targets; st.pick = targets ? cb : null; if (st.mode !== 'gl') render2D(); },

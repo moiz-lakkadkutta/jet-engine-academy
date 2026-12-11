@@ -6,7 +6,9 @@ L.f9 = {
       r: ["False.", "Cell 5 prints «False» and «0.30000000000000004». A computer stores numbers in binary with about 16 digits, and 0.1 has no exact binary form, just as ⅓ has no exact decimal. The sum is wrong in the 17th digit. That is harmless, until a program asks 'are these exactly equal?' Never ask that of decimals. Ask whether they are close."] })
   ],
   intu: [
-    ['notebook', 1]
+    sy(1, "Here is a real notebook, the kind engineers keep open all day. Five small cells, one idea each. Every number with a dotted underline is live: drag it and the cell runs again at once, and I ride up the altitude column on the stage. Nothing to install; Copy pastes straight into Jupyter."),
+    ['notebook', 1],
+    sy(1, "Work down the cells in order. Cell 4 has a blank for you to fill, and cell 5 is the trap from the hook, caught in the act.")
   ],
   eng: [
     sy(2, "The computer bolted to my fan case, the FADEC, runs code hundreds of times a second (in certified languages, not Python). The engineers who designed me used Python and its cousins for nearly everything else: cycle models, test-data analysis, optimisation, plots."),
@@ -67,11 +69,12 @@ const NB = [
 /* ------------------------------------------------------------------ f10 */
 L.f10 = {
   hook: [
-    sy(1, "A box of Lego built in Denmark fits a brick made thirty years earlier in another country. Not luck: every brick is made to a drawing, to within about 0.01 mm, the tolerance the LEGO Group quotes for its moulding machines. I have roughly 20,000 parts from factories all over the world, and the first time they meet is on the assembly floor. A drawing is how strangers build the same thing."),
+    sy(1, "A box of Lego built in Denmark fits a brick made thirty years earlier in another country. Not luck: every brick is made to a drawing, and its moulds hold their sizes to within a few thousandths of a millimetre to about a hundredth, a small fraction of the width of a hair. I have roughly 20,000 parts from factories all over the world, and the first time they meet is on the assembly floor. A drawing is how strangers build the same thing."),
     pr(1, { id: 'cold', ww: true, q: "A compressor blade tip must clear its casing by half a millimetre when I am running at take-off. On the drawing of the cold parts, the gap should be…", o: ['Exactly 0.5 mm', 'Smaller', 'Bigger'], a: 2, act: 'f10cold',
       r: ["Bigger: about 1.25 mm.", "Heat the disc by 500 °C and it grows 2.3 mm in radius. Spin it and it stretches another 0.3 mm. The casing grows too, by 1.8 mm. Nothing in me is the size on the drawing once I am running. The designer draws cold, still parts while thinking in hot, spinning ones."] })
   ],
   intu: [
+    sy(1, "First, meet the part. Slide the slice up and down my blade: every cut shows a different section, thick and steeply curved at the root, thin and flat at the tip. Then open the drawing and see the same blade fixed forever in views and numbers."),
     ins(1, 'f10a'),
     ['drawing', 1],
     ins(2, 'f10b'),
@@ -94,7 +97,11 @@ L.f10 = {
       [3, 'A blade section is a formula', "The classic NACA thickness shape, wrapped around a curved centre line:", 'y_t = 5t (0.2969 \\r{x} − 0.1260 x − 0.3516 x^2 + 0.2843 x^3 − 0.1015 x^4)', "Stack sections along the span, turning each to match its velocity triangle (tool 4), and you have the blade on your screen."],
       [4, 'Geometric tolerancing', "Instead of ± on sizes, modern drawings define a zone the real surface must stay inside, measured from named reference faces (datums).", '', '']
     ]],
-    ['worked', 1, 'Cold gap for a 0.50 mm running gap', [['\\t{cold} = 0.50 + 2.275 + 0.30 − 1.82 = 1.255 mm', 'So the drawing says 1.25.']]]
+    ['worked', 1, 'Cold gap for a 0.50 mm running gap', [
+      ['Δr_{disc} = 13 × 10^{−6} × 350 × 500 = 2.275 mm', 'The hot disc grows outwards, closing the gap.'],
+      ['Δr_{spin} = 0.30 mm', 'Spinning stretches disc and blade a little more.'],
+      ['Δr_{casing} = 13 × 10^{−6} × 350 × 400 = 1.82 mm', 'The casing grows too, and that opens the gap.'],
+      ['\\t{cold} = 0.50 + 2.275 + 0.30 − 1.82 = 1.255 mm', 'So the drawing says 1.25: two and a half times the gap I actually run with.']]]
   ],
   tries: [
     { lv: 2, q: "After a chop and re-slam the casing is only 100 °C above cold, the disc still 500 °C above, speed 100%, cold gap 1.25 mm. What is the gap?", unit: 'mm', ans: -0.87, lo: -0.95, hi: -0.80,
