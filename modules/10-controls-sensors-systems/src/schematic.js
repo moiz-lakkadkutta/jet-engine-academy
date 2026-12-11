@@ -1,54 +1,23 @@
 /* ================================================================
-   SCHEMATIC (spec 4.8): the 2D view and the no-WebGL fallback.
-   One SVG, two arrangements from layout tables, driven by world.
+   SCHEMATIC (spec 4.8, rebuilt for P0-10): the 2D view and the
+   no-WebGL fallback. A paper card that fills the safe rectangle:
+   the engine across the top with its sensors, then three rows
+   (fuel, air, brain). Laid out in screen pixels, so text is always
+   14 px and labels are placed in lanes that cannot overlap.
    ================================================================ */
-const SCH = { el: null, svg: null, lay: null, built: '', dash: 0 };
+const SCH = { el: null, svg: null, built: '', dash: 0 };
 W_.SCH = SCH;
-/* key, comp id, label lines, shape, landscape [x,y,tag], portrait [x,y,tag] */
-const SYM = [
-  ['tank', 'pump', ['Tank'], 'tank', [70, 330, 'b'], [545, 300, 'b']],
-  ['boost', 'pump', ['Boost', 'pump'], 'pump', [148, 330, 'b'], [395, 300, 'b']],
-  ['fohe', 'fohe', ['Fuel/oil', 'cooler'], 'hx', [226, 330, 'b'], [245, 300, 'b']],
-  ['filter', 'filter', ['Filter'], 'filter', [304, 330, 'b'], [95, 300, 'b']],
-  ['gear', 'pump', ['Gear', 'pump'], 'pump', [382, 330, 'b'], [95, 470, 'b']],
-  ['hmu', 'hmu', ['Metering', 'valve'], 'valve', [470, 330, 'b'], [245, 470, 'b']],
-  ['fm', 'fm', ['Flow', 'meter'], 'box', [556, 330, 'b'], [395, 470, 'b']],
-  ['sov', 'sov', ['Shut-off'], 'valve', [626, 330, 'b'], [545, 470, 'b']],
-  ['manifold', 'manifold', ['Manifold'], 'ring', [696, 330, 'b'], [338, 250, 'l']],
-  ['nozzles', 'nozzles', ['Nozzles'], 'noz', [670, 196, 'n'], [338, 160, 'n']],
-  ['air', 'sav', ['Start air'], 'tank', [70, 462, 'b'], [70, 650, 'b']],
-  ['sav', 'sav', ['Starter', 'valve'], 'valve', [160, 462, 'b'], [195, 650, 'b']],
-  ['starter', 'starter', ['Starter'], 'pump', [250, 462, 'b'], [320, 650, 't']],
-  ['prsov', 'prsov', ['Bleed', 'valve'], 'valve', [860, 462, 'b'], [445, 650, 'b']],
-  ['cabin', 'prsov', ['Cabin,', 'wing'], 'box', [960, 462, 'b'], [570, 650, 'b']],
-  ['agb', 'agb', ['Gearbox'], 'agb', [250, 576, 'n'], [330, 800, 'n']],
-  ['gen', 'gen', ['Generator'], 'pump', [330, 576, 'b'], [180, 800, 'b']],
-  ['pma', 'pma', ['FADEC', 'generator'], 'pump', [420, 576, 'b'], [300, 800, 'b']],
-  ['sN2', 'sN2', ['N2'], 'sensor', [500, 576, 'b'], [420, 800, 't']],
-  ['chip', 'chip', ['Chip', 'detector'], 'filter', [580, 576, 'b'], [80, 800, 'b']],
-  ['eecA', 'eec', ['A'], 'eec', [830, 580, 'n'], [170, 960, 'n']],
-  ['eecB', 'eec', ['B'], 'eec', [990, 580, 'n'], [400, 960, 'n']],
-  /* on the silhouette */
-  ['sT12', 'sT12', ['T12'], 'sensor', [214, 104, 't'], [102, 56, 't']],
-  ['fan', 'fan', ['Fan'], 'none', [176, 168, 'c'], [80, 120, 'c']],
-  ['sN1', 'sN1', ['N1'], 'sensor', [300, 214, 't'], [158, 168, 't']],
-  ['sVib1', 'sVib1', ['Vib'], 'sensor', [252, 232, 'l'], [130, 182, 'l']],
-  ['vbv', 'vbv', ['Doors'], 'sensor', [366, 176, 't'], [196, 136, 't']],
-  ['sT25', 'sT25', ['T25'], 'sensor', [408, 196, 'b'], [228, 156, 'b']],
-  ['vsv', 'vsv', ['VSV'], 'vane', [458, 170, 't'], [262, 132, 't']],
-  ['bleed5', 'bleed5', ['5'], 'sensor', [540, 186, 't'], [306, 146, 't']],
-  ['sT3', 'sT3', ['T3'], 'sensor', [588, 196, 'b'], [336, 172, 'b']],
-  ['bleed9', 'bleed9', ['9'], 'sensor', [604, 172, 't'], [352, 134, 't']],
-  ['sPS3', 'sPS3', ['PS3'], 'sensor', [626, 196, 'b'], [366, 186, 'b']],
-  ['ign', 'ign', ['Ign'], 'spark', [706, 212, 'b'], [410, 180, 'b']],
-  ['sEGT', 'sEGT', ['EGT'], 'sensor', [790, 186, 't'], [466, 152, 't']],
-  ['sVib2', 'sVib2', ['Vib'], 'sensor', [946, 164, 't'], [552, 128, 't']],
-  ['lip', 'lip', ['Lip'], 'sensor', [92, 104, 't'], [26, 58, 't']],
-  ['tla', 'tla', ['Lever'], 'sensor', [1110, 470, 'b'], [570, 960, 't']]
+/* sensors on the silhouette: key, comp id, label, engine x, r */
+const SPIN = [['lip', 'lip', 'Lip', -4.92, 2.0], ['sT12', 'sT12', 'T12', -3.7, 1.9], ['sN1', 'sN1', 'N1', -2.85, .62], ['sVib1', 'sVib1', 'Vib', -2.95, .4], ['vbv', 'vbv', 'Doors', -2.05, .95],
+  ['sT25', 'sT25', 'T25', -1.9, .82], ['vsv', 'vsv', 'VSV', -1.55, .86], ['sN2', 'sN2', 'N2', -1.2, 1.26], ['sPS3', 'sPS3', 'PS3', -.35, .78], ['sT3', 'sT3', 'T3', .02, 1.0], ['ign', 'ign', 'Ign', .45, .92], ['sEGT', 'sEGT', 'EGT', 1.55, .95], ['sVib2', 'sVib2', 'Vib', 2.95, 1.16]];
+/* rows: id, title, items [key, comp id, label, shape] */
+const SROWS = [
+  ['fuel', 'Fuel', [['tank', 'pump', 'Tank', 'tank'], ['boost', 'pump', 'Boost pump', 'pump'], ['fohe', 'fohe', 'Fuel/oil cooler', 'hx'], ['filter', 'filter', 'Filter', 'filter'], ['gear', 'pump', 'Gear pump', 'pump'], ['hmu', 'hmu', 'Metering valve', 'valve'], ['fm', 'fm', 'Flow meter', 'box'], ['sov', 'sov', 'Shut-off', 'valve'], ['manifold', 'nozzles', 'Nozzles', 'noz']]],
+  ['air', 'Air', [['air', 'sav', 'Start air', 'tank'], ['sav', 'sav', 'Starter valve', 'valve'], ['starter', 'starter', 'Starter', 'pump'], ['agb', 'agb', 'Gearbox', 'box'], ['bleed5', 'bleed5', 'Bleed ports', 'sensor'], ['prsov', 'prsov', 'Bleed valve', 'valve'], ['cabin', 'prsov', 'Cabin, wing', 'box'], ['aiduct', 'aiduct', 'Anti-ice', 'valve']]],
+  ['brain', 'Brain', [['tla', 'tla', 'Lever', 'sensor'], ['eecA', 'eec', 'Channel A', 'eec'], ['eecB', 'eec', 'Channel B', 'eec'], ['pma', 'pma', 'FADEC generator', 'pump'], ['gen', 'gen', 'Generator', 'pump'], ['chip', 'chip', 'Chip detector', 'filter']]]
 ];
-const SYMBY = {}; SYM.forEach(s => SYMBY[s[0]] = s);
-const SNS = ['sT12', 'sN1', 'sVib1', 'sT25', 'sT3', 'sPS3', 'sEGT', 'sVib2'];
-const OUTS = ['hmu', 'vsv', 'vbv', 'ign', 'sav', 'prsov'];
+/* which rows a stop is about */
+const SROW_OF = { k6: ['sil', 'brain'], k4: ['fuel'], k8: ['air', 'fuel'], k1: ['brain', 'fuel'], k13: ['sil'], k2: ['fuel', 'sil'], k5: ['sil'], k3: ['brain', 'sil'], k9: ['air'], k12: ['air', 'sil'], k7: ['sil', 'brain'], k11: ['brain'], k10: ['sil', 'brain'] };
 function schVal(k, w) {
   switch (k) {
     case 'boost': return fmt(w.fuel.pBoost, 1) + ' bar';
@@ -68,127 +37,104 @@ function schVal(k, w) {
 function shapeSVG(kind) {
   switch (kind) {
     case 'pump': return '<circle class="s" r="17"/><path class="s2" d="M-7 -9 L10 0 L-7 9 Z"/>';
-    case 'valve': return '<path class="s" d="M-16 -11 L16 11 L16 -11 L-16 11 Z"/><rect class="vs" x="-3" y="-13" width="6" height="4"/>';
+    case 'valve': return '<path class="s" d="M-16 -11 L16 11 L16 -11 L-16 11 Z"/><rect class="vs" x="-3" y="-14" width="6" height="4"/>';
     case 'box': return '<rect class="s" x="-17" y="-13" width="34" height="26" rx="3"/>';
     case 'tank': return '<rect class="s" x="-20" y="-15" width="40" height="30" rx="8"/>';
     case 'hx': return '<rect class="s" x="-17" y="-13" width="34" height="26" rx="3"/><path class="s2" d="M-13 6 L-7 -6 L-1 6 L5 -6 L11 6"/>';
     case 'filter': return '<path class="s" d="M0 -16 L16 0 L0 16 L-16 0 Z"/><path class="s2" d="M-10 0 H10"/>';
-    case 'ring': return '<circle class="s" r="14"/><circle class="s2" r="7"/>';
-    case 'noz': return '<path class="s" d="M-10 -10 L10 0 L-10 10 Z"/>';
-    case 'sensor': return '<circle class="s sen" r="7"/>';
-    case 'spark': return '<path class="s sen" d="M0 -10 L3 -3 L10 0 L3 3 L0 10 L-3 3 L-10 0 L-3 -3 Z"/>';
-    case 'vane': return '<g class="vr"><path class="s2" d="M-14 -14 V14 M-4 -14 V14 M6 -14 V14 M16 -14 V14"/></g>';
-    case 'eec': return '<rect class="s eecb" x="-62" y="-30" width="124" height="60" rx="6"/>';
-    case 'agb': return '<rect class="s" x="-200" y="-14" width="400" height="28" rx="14"/>';
+    case 'noz': return '<path class="s" d="M-12 -12 L12 0 L-12 12 Z"/>';
+    case 'sensor': return '<circle class="s sen" r="8"/>';
+    case 'eec': return '<rect class="s eecb" x="-44" y="-20" width="88" height="40" rx="6"/>';
     default: return '';
   }
 }
+/* a label split into at most two lines no wider than w px */
+function schLines(t, w) { const words = t.split(' '); if (words.length < 2 || t.length * 7.6 <= w) return [t]; let best = [t]; for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '); if (best.length < 2 || Math.max(a.length, b.length) < Math.max(best[0].length, best[1].length)) best = [a, b]; } return best; }
 SCH.build = function () {
   const host = $('#schem'); if (!host) return;
-  const P = SCH.mode === 'P'; const sx = (e, r) => P ? [20 + (e + 5) * 63, 190 - r * 40] : [80 + (e + 5) * 108, 240 - r * 62];
-  const pos = s => P ? s[5] : s[4];
-  const line = n => { const p = PROFILE[n]; return p ? p.map(q => sx(q[0], q[1]).map(v => v.toFixed(1)).join(',')).join(' ') : ''; };
-  const W = P ? 640 : 1200, H = P ? 1000 : 640;
-  let o = `<svg viewBox="0 0 ${W} ${H}" class="${P ? 'P' : 'L'}" role="group" aria-label="Schematic of the engine's systems"><defs><pattern id="schHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#20252e"/><path d="M0 0 V8" stroke="#f4f1ea33" stroke-width="3"/></pattern></defs>`;
-  /* silhouette */
-  o += '<g class="sil" aria-hidden="true">';
+  const s = APP.safe, W = Math.round(s.w), Hs = Math.round(s.h), P = W < 700, pad = P ? 12 : 20, right = W - pad - 22;
+  const sx0 = pad + 6, sx1 = right - 10, X = x => sx0 + (x + 5.1) / 9.8 * (sx1 - sx0);
+  /* sensor labels in lanes (each label centred on its pin, never over a lower label's pin) */
+  const opt = W < 560 ? ['lip', 'sVib1', 'sVib2', 'vbv', 'ign', 'sT3'] : [];
+  const labs = SPIN.filter(p => !opt.includes(p[0])).map(p => { const v = schVal(p[0], world) ? 8 : 0; return { p, x: X(p[3]), w: (p[2].length + (v ? 1 : 0)) * 8.2 + v * 8.6 + 8 }; }).sort((a, b) => a.x - b.x);
+  const lanes = [];
+  labs.forEach(L => { L.x0 = Math.max(pad, Math.min(L.x - L.w / 2, W - pad - L.w)); for (let k = 0; ; k++) { lanes[k] = lanes[k] || []; const free = !lanes[k].some(o => L.x0 < o.x0 + o.w + 6 && o.x0 < L.x0 + L.w + 6); const below = lanes.slice(0, k).some(ln => ln.some(o => L.x > o.x0 - 3 && L.x < o.x0 + o.w + 3)); if (free && (!below || k > 3)) { L.lane = k; lanes[k].push(L); break; } } });
+  const nl = lanes.length, laneY = k => 34 + (nl - 1 - k) * 20, silTop = 34 + nl * 20 + 4;
+  const silH = P ? clamp(W * .3, 92, 150) : clamp(Hs * .22, 90, 170), axisY = silTop + silH, R = r => axisY - r / 2.35 * silH;
+  const busY = axisY + 14;
+  /* rows: fuel across the full width; air and brain side by side when there is room, stacked on a phone */
+  const lineH0 = P ? 100 : 88, head = P ? 42 : 30, colsOf = (n, wd) => Math.max(2, Math.min(n, Math.floor(wd / (P ? 86 : 96))));
+  const place = (row, x0, x1, top) => { const [id, title, items] = row, lineH = lineH0 + (id === 'fuel' ? 22 : 0), perLine = colsOf(items.length, x1 - x0), lines = Math.ceil(items.length / perLine), pitch = (x1 - x0) / perLine;
+    const pos = items.map((it, j) => { const li = Math.floor(j / perLine), jj = j % perLine, n = Math.min(perLine, items.length - li * perLine), col = li % 2 ? n - 1 - jj + (perLine - n) : jj; return { it, li, x: x0 + pitch * (col + .5), y: top + head + 14 + li * lineH }; });
+    return { id, title, top, x0: x0 - (P ? 6 : 8), x1, h: head + lines * lineH - 6, pos, pitch }; };
+  let y = busY + 20; const rowsL = []; const side = !P && W >= 560;
+  rowsL.push(place(SROWS[0], pad + 6, right, y)); y += rowsL[0].h + 10;
+  if (side) { const mid = pad + (right - pad) * 8 / 14; const a0 = place(SROWS[1], pad + 6, mid - 10, y), b0 = place(SROWS[2], mid + 10, right, y); const hh = Math.max(a0.h, b0.h); a0.h = b0.h = hh; rowsL.push(a0, b0); y += hh + 10; }
+  else { [1, 2].forEach(i => { const r0 = place(SROWS[i], pad + 6, right, y); rowsL.push(r0); y += r0.h + 10; }); }
+  const H = Math.max(Hs, Math.round(y + 6));
+  const at = (r, k) => rowsL.find(q => q.id === r).pos.find(q => q.it[0] === k);
+  let o = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="${P ? 'P' : 'L'}" role="group" aria-label="Schematic of the engine's systems"><defs><pattern id="schHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V8" class="hatch"/></pattern></defs>`;
+  o += `<rect class="card" x="0" y="0" width="${W}" height="${H}" rx="16"/>`;
+  /* silhouette band */
+  o += `<g class="row" data-row="sil"><text class="rt" x="${pad}" y="18">Engine and sensors</text><g class="sil" aria-hidden="true">`;
+  const line = n => { const p = PROFILE[n]; return p ? p.map(q => X(q[0]).toFixed(1) + ',' + R(q[1]).toFixed(1)).join(' ') : ''; };
   ['cowlOut', 'fanCaseIn', 'coreCowlOut', 'coreOuter', 'coreInner', 'plug', 'spinner'].forEach(n => o += `<polyline points="${line(n)}"/>`);
-  o += `<polygon points="${PROFILE.lip.map(q => sx(q[0], q[1]).map(v => v.toFixed(1)).join(',')).join(' ')}"/>`;
-  const ax = sx(-5.2, 0), ax2 = sx(4.6, 0); o += `<line class="axis" x1="${ax[0]}" y1="${ax[1]}" x2="${ax2[0]}" y2="${ax2[1]}"/>`;
-  [[-3.6, -3.35, .55, 1.98, 'LP'], [-2.9, -2.35, .70, .90, 'LP'], [-1.9, -.2, .62, .80, 'HP'], [1.05, 1.4, .62, .9, 'HP'], [1.5, 2.65, .62, 1.12, 'LP']].forEach(([a, b, r0, r1, sp]) => { const p0 = sx(a, r1), p1 = sx(b, r0); o += `<rect class="rot ${sp}" x="${p0[0].toFixed(1)}" y="${p0[1].toFixed(1)}" width="${(p1[0] - p0[0]).toFixed(1)}" height="${(p1[1] - p0[1]).toFixed(1)}" fill="url(#schHatch)"/>`; });
-  const c0 = sx(.14, .9), c1 = sx(.98, .54); o += `<rect class="flame" x="${c0[0].toFixed(1)}" y="${c0[1].toFixed(1)}" width="${(c1[0] - c0[0]).toFixed(1)}" height="${(c1[1] - c0[1]).toFixed(1)}" rx="6"/>`;
+  o += `<polygon points="${PROFILE.lip.map(q => X(q[0]).toFixed(1) + ',' + R(q[1]).toFixed(1)).join(' ')}"/><line class="axis" x1="${X(-5.2)}" y1="${axisY}" x2="${X(4.6)}" y2="${axisY}"/>`;
+  [[-3.6, -3.35, .55, 1.98], [-2.9, -2.35, .70, .90], [-1.9, -.2, .62, .80], [1.05, 1.4, .62, .9], [1.5, 2.65, .62, 1.12]].forEach(([a, b, r0, r1]) => o += `<rect class="rot" x="${X(a).toFixed(1)}" y="${R(r1).toFixed(1)}" width="${(X(b) - X(a)).toFixed(1)}" height="${(R(r0) - R(r1)).toFixed(1)}" fill="url(#schHatch)"/>`);
+  o += `<rect class="flame" x="${X(.14).toFixed(1)}" y="${R(.9).toFixed(1)}" width="${(X(.98) - X(.14)).toFixed(1)}" height="${(R(.54) - R(.9)).toFixed(1)}" rx="5"/></g>`;
+  /* harness: each sensor drops to the A and B bus, which runs to the right edge and down to the channels */
+  const eA = at('brain', 'eecA'), eB = at('brain', 'eecB'), brT = rowsL[2].top;
+  let wa = '', wb = ''; const sens = labs.filter(L => /^s/.test(L.p[0]));
+  const xs = sens.map(L => L.x), xmin = Math.min(...xs);
+  sens.forEach(L => { const py = R(L.p[4]); wa += `M${L.x.toFixed(1)} ${py.toFixed(1)}V${busY}`; wb += `M${(L.x + 4).toFixed(1)} ${py.toFixed(1)}V${busY + 5}`; });
+  wa += `M${xmin} ${busY}H${right + 8}V${brT + 6}H${eA.x - 10}V${eA.y - 20}`; wb += `M${xmin + 4} ${busY + 5}H${right + 14}V${brT + 12}H${eB.x + 10}V${eB.y - 20}`;
+  o += `<path class="wa" d="${wa}"/><path class="wb" d="${wb}"/>`;
+  labs.forEach(L => { const [k, id, t] = L.p, py = R(L.p[4]), ly = laneY(L.lane), v = schVal(k, world) !== ''; o += `<g class="sy pin" data-k="${k}" data-id="${id}" role="button" aria-label="${esc(COMP[id] ? COMP[id].name : t)}"><line class="ld" x1="${L.x.toFixed(1)}" y1="${(ly + 5).toFixed(1)}" x2="${L.x.toFixed(1)}" y2="${(py - 7).toFixed(1)}"/><circle class="s sen" cx="${L.x.toFixed(1)}" cy="${py.toFixed(1)}" r="6"/><text x="${(L.x0 + 4).toFixed(1)}" y="${ly.toFixed(1)}">${esc(t)}${v ? ` <tspan class="v" data-v="${k}"></tspan>` : ''}</text><rect class="hit" x="${(L.x - 22).toFixed(1)}" y="${(py - 22).toFixed(1)}" width="44" height="44"/></g>`; });
   o += '</g>';
-  const A = pos(SYMBY.eecA), B = pos(SYMBY.eecB), n2 = pos(SYMBY.sN2), pm = pos(SYMBY.pma), tl = pos(SYMBY.tla);
-  const hm = pos(SYMBY.hmu), gp = pos(SYMBY.gear), fo = pos(SYMBY.fohe), ch = pos(SYMBY.chip);
-  const ar = pos(SYMBY.air), stt = pos(SYMBY.starter), pr = pos(SYMBY.prsov), cb = pos(SYMBY.cabin), b5 = pos(SYMBY.bleed5), b9 = pos(SYMBY.bleed9), lp = pos(SYMBY.lip), ag = pos(SYMBY.agb);
-  const fp = ['tank', 'boost', 'fohe', 'filter', 'gear', 'hmu', 'fm', 'sov', 'manifold'].map(k => pos(SYMBY[k])), nz = pos(SYMBY.nozzles), mf = fp[fp.length - 1];
-  let wa = '', wb = '', wo = '', fd = '', bd = '', oil = '', air = '', bl = '', ai = '', rds = '', byx = 0, byy = 0;
-  if (P) {
-    /* portrait: a snake of fuel, the sensor bus down the right edge, channels at the foot */
-    const busY = 206, bx = 608;
-    SNS.forEach(k => { const p = pos(SYMBY[k]); wa += `M${p[0]} ${p[1]} V${busY} `; wb += `M${p[0] + 4} ${p[1]} V${busY + 6} `; });
-    const xmin = Math.min(...SNS.map(k => pos(SYMBY[k])[0]));
-    wa += `M${xmin} ${busY} H${bx} V905 H${A[0]} V${A[1] - 30}`; wb += `M${xmin + 4} ${busY + 6} H${bx + 6} V899 H${B[0] + 6} V${B[1] - 30}`;
-    wa += `M${n2[0]} ${n2[1] + 7} V880 H${A[0] - 20} V${A[1] - 30} M${pm[0] - 17} ${pm[1]} H240 V915 H${A[0] + 40} V${A[1] - 30} M${tl[0]} ${tl[1] + 7} V994 H${A[0]} V${A[1] + 30}`;
-    wb += `M${n2[0] + 4} ${n2[1] + 7} V${B[1] - 30} M${tl[0] - 7} ${tl[1]} H${B[0] + 62}`;
-    fd = `M${fp[0][0]} ${fp[0][1]} H${fp[3][0]} V${fp[4][1]} H${fp[7][0]} H596 V${mf[1]} H${mf[0] + 14} M${mf[0]} ${mf[1] - 14} V${nz[1] + 12}`;
-    bd = `M${hm[0]} ${hm[1] - 16} V432 H${gp[0] + 12} V${gp[1] - 15}`; byx = (hm[0] + gp[0]) / 2 + 4; byy = 422;
-    oil = `M${fo[0] - 8} ${fo[1] - 13} V272 H16 V${ch[1]} H${ch[0] - 16} M${fo[0] + 8} ${fo[1] - 13} V278 H${fo[0] + 40}`;
-    air = `M${ar[0]} ${ar[1]} H${stt[0]} M${stt[0]} ${stt[1] + 17} V${ag[1] - 14}`;
-    bl = `M${b5[0]} ${b5[1]} V228 H470 M${b9[0]} ${b9[1]} V228 M470 228 V622 H${pr[0] - 8} V${pr[1] - 11} M${pr[0] + 16} ${pr[1]} H${cb[0]}`;
-    ai = `M${pr[0] + 8} ${pr[1] - 11} V606 H630 V14 H${lp[0]} V${lp[1] - 8}`;
-  } else {
-    const busY = 262, busX = 1150;
-    SNS.forEach(k => { const p = pos(SYMBY[k]); wa += `M${p[0]} ${p[1]} V${busY} `; wb += `M${p[0] + 4} ${p[1]} V${busY + 6} `; });
-    const xmin = Math.min(...SNS.map(k => pos(SYMBY[k])[0]));
-    wa += `M${xmin} ${busY} H${busX} V${A[1] - 40} H${A[0]} V${A[1] - 30}`; wb += `M${xmin + 4} ${busY + 6} H${busX + 6} V${B[1] - 46} H${B[0]} V${B[1] - 30}`;
-    wa += `M${n2[0]} ${n2[1] + 8} V${A[1] + 46} H${A[0] - 20} V${A[1] + 30} M${pm[0]} ${pm[1] + 18} V${A[1] + 52} H${A[0] - 30} V${A[1] + 30} M${tl[0]} ${tl[1]} V${A[1]} H${A[0] + 62}`;
-    wb += `M${n2[0] + 4} ${n2[1] + 8} V${A[1] + 58} H${B[0] - 20} V${B[1] + 30} M${tl[0] + 4} ${tl[1]} V${B[1] + 8} H${B[0] + 62}`;
-    OUTS.forEach((k, i) => { const p = pos(SYMBY[k]); wo += `M${A[0] - 62 + i * 8} ${A[1] - 30} V${512 + i * 5} H${p[0] + 8 + i} V${p[1] + 14} `; });
-    fd = `M${fp[0][0]} ${fp[0][1]}`; for (let i = 1; i < fp.length; i++) { const a = fp[i - 1], b = fp[i]; fd += a[1] === b[1] ? ` H${b[0]}` : ` H${a[0]} V${b[1]} H${b[0]}`; }
-    fd += ` M${mf[0]} ${mf[1] - 14} V${nz[1] + 30} H${nz[0]} V${nz[1] + 12}`;
-    const loopY = hm[1] + 78; bd = `M${hm[0]} ${hm[1] + 16} V${loopY} H${gp[0] - 30} V${gp[1]}`; byx = (hm[0] + gp[0]) / 2 - 20; byy = loopY + 22;
-    oil = `M${fo[0] - 8} ${fo[1] + 13} V${fo[1] + 44} H${ch[0]} V${ch[1] - 16} M${fo[0] + 8} ${fo[1] - 13} V${fo[1] - 34} H${fo[0] - 30}`;
-    air = `M${ar[0]} ${ar[1]} H${stt[0]} M${stt[0]} ${stt[1] + 17} V${ag[1] - 14}`;
-    bl = `M${b5[0]} ${b5[1]} V286 H${pr[0] - 8} V${pr[1]} M${b9[0]} ${b9[1]} V280 H${pr[0] + 8} V${pr[1] - 11} M${pr[0]} ${pr[1]} H${cb[0]}`;
-    ai = `M${pr[0]} ${pr[1] - 11} V400 H1180 V40 H${lp[0]} V${lp[1] - 8}`;
-    const hp = sx(-1.0, .62); rds = `M${ag[0] + 140} ${ag[1] - 14} V520 H${hp[0]} V${hp[1] + 4}`;
-  }
-  o += `<path class="wa" d="${wa}"/><path class="wb" d="${wb}"/><path class="xlink" d="M${A[0] + 62} ${A[1] - 8} H${B[0] - 62} M${A[0] + 62} ${A[1] + 8} H${B[0] - 62}"/>`;
-  if (wo) o += `<path class="wo" d="${wo}"/>`;
-  o += `<path class="fl0" d="${fd}"/><path class="fl" id="schFuel" d="${fd}"/>`;
-  o += `<path class="fl0" d="${bd}"/><path class="fl by" id="schBy" d="${bd}"/><text class="v bytx" x="${byx}" y="${byy}" text-anchor="middle" id="schByT"></text>`;
-  o += `<path class="oil" d="${oil}"/><path class="air" id="schAir" d="${air}"/><path class="bl" id="schBl" d="${bl}"/><path class="ai" id="schAi" d="${ai}"/>`;
-  if (rds) o += `<path class="rds" d="${rds}"/>`;
-  /* symbols */
-  const HIDE = P ? ['fan', 'sVib1', 'vbv', 'vsv', 'bleed5', 'sT3', 'bleed9', 'ign', 'lip'] : [];
-  SYM.forEach(s => { const [k, id, lab, kind] = s; const [x, y, tg] = pos(s); const big = kind === 'eec';
-    const fs = P ? 22 : 17, lh = fs + 3, vt = `<tspan class="v" data-v="${k}"></tspan>`;
-    const inl = P && (kind === 'sensor' && tg !== 'n' || tg === 'l');
-    let t = '', vy = 0;
-    if (HIDE.includes(k)) t = '';
-    else if (inl) { const yy = tg === 'b' ? 14 + fs - 4 : tg === 't' ? -14 : 6, xx = tg === 'l' ? -20 : 0, an = tg === 'l' ? 'end' : 'middle';
-      t = `<text x="${xx}" y="${yy}" text-anchor="${an}">${esc(lab[0])} ${vt}</text>`; }
-    else if (tg === 'b') { t = lab.map((l, i) => `<text x="0" y="${(kind === 'sensor' || kind === 'spark' ? 14 : 22) + fs + i * lh - 4}" text-anchor="middle">${esc(l)}</text>`).join(''); vy = (kind === 'sensor' ? 14 : 22) + fs + lab.length * lh - 2; }
-    else if (tg === 't') { t = `<text x="0" y="${-14 - (kind === 'sensor' ? 0 : 10)}" text-anchor="middle">${esc(lab[0])}</text>`; vy = -14 - (kind === 'sensor' ? 0 : 10) - lh; }
-    else if (tg === 'l') t = `<text x="-14" y="6" text-anchor="end">${esc(lab[0])}</text>`;
-    else if (tg === 'r') t = `<text x="14" y="6">${esc(lab[0])}</text>`;
-    else if (tg === 'c') t = `<text x="0" y="6" text-anchor="middle" class="big">${esc(lab[0])}</text>`;
-    else if (big) { t = `<text x="0" y="-4" text-anchor="middle" class="big">Channel ${esc(lab[0])}</text>`; vy = 20; }
-    else if (kind === 'agb') t = P ? `<text x="${140}" y="7">${esc(lab[0])}</text>` : `<text x="-180" y="6">${esc(lab[0])}</text>`;
-    const val = inl || HIDE.includes(k) ? '' : `<text class="v" x="0" y="${vy}" text-anchor="middle" data-v="${k}"></text>`;
-    const hit = big ? '<rect class="hit" x="-62" y="-30" width="124" height="60"/>' : kind === 'agb' ? '' : '<rect class="hit" x="-22" y="-22" width="44" height="44"/>';
-    o += `<g class="sy k-${kind}" data-k="${k}" data-id="${id}" transform="translate(${x} ${y})" ${kind === 'agb' || kind === 'none' ? '' : 'role="button" tabindex="0"'} aria-label="${esc(COMP[id] ? COMP[id].name : lab.join(' '))}">${shapeSVG(kind)}${hit}${t}${val}</g>`; });
+  /* row backgrounds, connections, symbols */
+  rowsL.forEach(rw => { o += `<g class="row" data-row="${rw.id}"><rect class="rbg" x="${rw.x0}" y="${rw.top - 4}" width="${rw.x1 - rw.x0 + 14}" height="${rw.h + 2}" rx="12"/><text class="rt" x="${rw.x0 + 8}" y="${rw.top + 16}">${rw.title}</text>`;
+    const pth = (keys, cls, id) => { const ps = keys.map(k => rw.pos.find(q => q.it[0] === k)); let d = `M${ps[0].x} ${ps[0].y}`; for (let i = 1; i < ps.length; i++) { const a = ps[i - 1], b = ps[i]; d += a.y === b.y ? `H${b.x}` : `H${a.x + (a.x > (rw.x0 + rw.x1) / 2 ? 1 : -1) * rw.pitch * .45}V${b.y}H${b.x}`; } return `<path class="${cls}"${id ? ` id="${id}"` : ''} d="${d}"/>`; };
+    if (rw.id === 'fuel') { const keys = rw.pos.map(q => q.it[0]); o += pth(keys, 'fl0') + pth(keys, 'fl', 'schFuel');
+      const g = rw.pos.find(q => q.it[0] === 'gear'), h = rw.pos.find(q => q.it[0] === 'hmu'); let d, tx, ty;
+      if (g.y === h.y) { const yy = g.y - 30; d = `M${h.x} ${h.y - 14}V${yy}H${g.x}V${g.y - 17}`; tx = (g.x + h.x) / 2; ty = yy - 6; } else { const xx = Math.max(g.x, h.x) + 30; d = `M${h.x + 16} ${h.y}H${xx}V${g.y}H${g.x + 17}`; tx = xx - 4; ty = (g.y + h.y) / 2 + 5; }
+      o += `<path class="fl0" d="${d}"/><path class="fl by" id="schBy" d="${d}"/><text class="v bytx" x="${tx}" y="${ty}" text-anchor="${g.y === h.y ? 'middle' : 'end'}" id="schByT"></text>`; }
+    if (rw.id === 'air') { o += pth(['air', 'sav', 'starter', 'agb'], 'air', 'schAir') + pth(['bleed5', 'prsov', 'cabin'], 'bl', 'schBl');
+      o += pth(['cabin', 'aiduct'], 'ai', 'schAi'); }
+    if (rw.id === 'brain') { const t = rw.pos.find(q => q.it[0] === 'tla'), pm = rw.pos.find(q => q.it[0] === 'pma');
+      o += `<path class="xlink" d="M${eA.x + 44} ${eA.y - 6}H${eB.x - 44}M${eA.x + 44} ${eA.y + 6}H${eB.x - 44}"/>`;
+      if (t.y === eA.y) o += `<path class="wa" d="M${t.x + 8} ${t.y - 2}H${eA.x - 44}"/><path class="wb" d="M${t.x + 6} ${t.y + 5}V${t.y + 30}H${eB.x}V${eB.y + 20}"/>`;
+      if (pm.y === eB.y) o += `<path class="pw" d="M${pm.x - 17} ${pm.y}H${eB.x + 44}"/>`; }
+    rw.pos.forEach(({ it, x, y: yy }) => { const [k, id, lab, kind] = it; const big = kind === 'eec'; const ls = big ? [lab] : schLines(lab, rw.pitch - 10), v = schVal(k, world) !== '';
+      const ty = big ? 5 : 34; let t = big ? `<text x="0" y="${ty}" text-anchor="middle" class="big">${esc(lab)}</text>` : ls.map((l, i) => `<text x="0" y="${ty + i * 17}" text-anchor="middle">${esc(l)}</text>`).join('');
+      if (v) t += `<text class="v" x="0" y="${big ? 38 : ty + ls.length * 17}" text-anchor="middle" data-v="${k}"></text>`;
+      const hit = big ? '<rect class="hit" x="-46" y="-24" width="92" height="48"/>' : '<rect class="hit" x="-24" y="-24" width="48" height="48"/>';
+      o += `<g class="sy k-${kind}" data-k="${k}" data-id="${id}" transform="translate(${x.toFixed(1)} ${yy.toFixed(1)})" role="button" aria-label="${esc(COMP[id] ? COMP[id].name : lab)}">${shapeSVG(kind)}${hit}${t}</g>`; });
+    o += '</g>'; });
   o += '</svg>';
-  host.innerHTML = o; SCH.svg = $('svg', host); SCH.built = SCH.mode;
+  host.innerHTML = o; SCH.svg = $('svg', host); SCH.built = W + 'x' + Hs; SCH.rows = rowsL; SCH.H = H;
   SCH.fuel = $('#schFuel', host); SCH.by = $('#schBy', host); SCH.byT = $('#schByT', host); SCH.air = $('#schAir', host); SCH.bl = $('#schBl', host); SCH.ai = $('#schAi', host);
-  SCH.vals = $$('[data-v]', host).filter(t => schVal(t.dataset.v, world) !== '' || /eec/.test(t.dataset.v));
-  SCH.syms = $$('.sy', host);
-  SCH.syms.forEach(g => { const act = () => { const id = g.dataset.id; if (S.stage !== 'stop') { const i = STOPS.findIndex(s => s.id === COMP[id].k); if (i >= 0) go(i); } else { APP.focusComp = id; SCH.focus(id); APP.annText = COMP[id].name + ': ' + COMP[id].mean; APP.annUntil = now() + 4000; } };
+  SCH.vals = $$('[data-v]', host); SCH.syms = $$('.sy', host);
+  SCH.syms.forEach(g => { const act = () => { const id = g.dataset.id; if (S.stage !== 'stop') { const i = STOPS.findIndex(s0 => s0.id === (COMP[id] || {}).k); if (i >= 0) go(i); } else { APP.focusComp = id; SCH.focus(id); APP.annText = COMP[id].name + ': ' + COMP[id].mean; APP.annUntil = now() + 4000; } };
     g.addEventListener('click', act); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } }); });
   SCH.preset(); SCH.update(0, true);
 };
 SCH.layout = function () {
-  const host = $('#schem'); if (!host || !(S.view === 'schematic' || APP.glFail)) { SCH.pending = true; return; }
-  const s = APP.safe; const scL = Math.min(s.w / 1200, s.h / 640);
-  const mode = scL >= .82 ? 'L' : 'P'; if (mode !== SCH.mode || !SCH.svg) { SCH.mode = mode; SCH.build(); }
-  const sv = SCH.svg; if (!sv) return;
-  Object.assign(host.style, { top: s.y + 'px', height: s.h + 'px', bottom: 'auto' });
-  if (mode === 'L') { const w = 1200 * scL, h = 640 * scL; Object.assign(sv.style, { left: (s.x + (s.w - w) / 2) + 'px', top: ((s.h - h) / 2) + 'px', width: w + 'px', height: h + 'px' }); host.style.overflowY = 'hidden'; }
-  else {
-    const fit = Math.min(s.w / 640, s.h / 1000), sc = Math.min(1.1, APP.lay === 'phone' ? Math.max(fit, Math.min(.58, s.w / 640)) : Math.max(fit, .5));
-    const w = 640 * sc, h = 1000 * sc;
-    sv.style.setProperty('--fs', Math.max(22, 15 / sc).toFixed(1) + 'px'); sv.style.setProperty('--fv', Math.max(20, 14.5 / sc).toFixed(1) + 'px');
-    Object.assign(sv.style, { left: (s.x + (s.w - w) / 2) + 'px', top: (h > s.h ? 0 : (s.h - h) / 2) + 'px', width: w + 'px', height: h + 'px' });
-    host.style.overflowY = h > s.h + 4 ? 'auto' : 'hidden';
-  }
-  SCH.pending = false;
+  const host = $('#schem'); const vis = S.view === 'schematic' || APP.glFail; if (!host) return;
+  host.setAttribute('aria-hidden', vis ? 'false' : 'true');
+  if (!vis) { SCH.pending = true; return; }
+  const s = APP.safe; Object.assign(host.style, { left: s.x + 'px', top: s.y + 'px', width: s.w + 'px', height: s.h + 'px', right: 'auto', bottom: 'auto' });
+  if (SCH.built !== Math.round(s.w) + 'x' + Math.round(s.h) || !SCH.svg) SCH.build();
+  if (SCH.syms) SCH.syms.forEach(g => g.setAttribute('tabindex', '0'));
+  host.style.overflowY = SCH.H > s.h + 2 ? 'auto' : 'hidden';
+  SCH.pending = false; SCH.scrollToSubject();
 };
+SCH.scrollToSubject = () => { const host = $('#schem'); if (!host || !SCH.rows || SCH.H <= APP.safe.h + 2) return; const key = S.stage === 'stop' && S.stop != null ? STOPS[S.stop].id : null; const r0 = key && (SROW_OF[key] || [])[0]; const rw = r0 && SCH.rows.find(q => q.id === r0); host.scrollTop = rw ? Math.max(0, rw.top - 8) : 0; };
 SCH.show = () => { SCH.layout(); };
 SCH.preset = function () {
-  if (!SCH.syms) return; const key = S.stage === 'stop' && S.stop != null ? STOPS[S.stop].id : 'intro'; const P = PRESET[key] || PRESET.intro;
-  SCH.syms.forEach(g => { const id = g.dataset.id; g.classList.toggle('dim', key !== 'intro' && !P.b.includes(id) && !(key === 'k3' && /eec/.test(id))); });
-  const svg = SCH.svg; svg.classList.toggle('hz', P.hz >= .9); svg.classList.toggle('hzd', P.hz < .5);
+  if (!SCH.syms) return; const key = S.stage === 'stop' && S.stop != null ? STOPS[S.stop].id : null; const P = (key && PRESET[key]) || PRESET.intro, rows = key ? SROW_OF[key] || [] : null;
+  $$('.row', SCH.svg).forEach(r => { const on = !rows || rows.includes(r.dataset.row); r.classList.toggle('subj', !!rows && on); r.classList.toggle('dimr', !on); });
+  SCH.syms.forEach(g => { const id = g.dataset.id; g.classList.toggle('dim', !!key && !P.b.includes(id) && !(key === 'k3' && /eec/.test(id))); });
+  SCH.scrollToSubject();
 };
 SCH.focus = id => { if (!SCH.syms) return; SCH.syms.forEach(g => g.classList.toggle('hot', g.dataset.id === id)); };
 SCH.update = function (dt, force) {
@@ -196,11 +142,10 @@ SCH.update = function (dt, force) {
   if (SCH.pending) SCH.layout();
   const w = world; SCH.t = (SCH.t || 0) + dt;
   if (!S.rm) { SCH.dash -= dt * 40 * (.5 + 2 * clamp(w.wf * 2, 0, 2)); SCH.fuel.style.strokeDashoffset = SCH.dash.toFixed(1); SCH.by.style.strokeDashoffset = (SCH.t * -30 * (.3 + (w.fuel.mdotBypass || 0))).toFixed(1); SCH.air.style.strokeDashoffset = (SCH.t * -50).toFixed(1); SCH.bl.style.strokeDashoffset = (SCH.t * -30).toFixed(1); SCH.ai.style.strokeDashoffset = (SCH.t * -30).toFixed(1); }
-  SCH.air.style.opacity = w.start.sav ? 1 : .18; SCH.bl.style.opacity = w.bleed.frac > .001 ? 1 : .2; SCH.ai.style.opacity = (w.bleed.antiIce || w.ice.on) ? 1 : .15; SCH.fuel.style.opacity = w.wf > .002 ? 1 : .2;
+  SCH.air.style.opacity = w.start.sav ? 1 : .25; SCH.bl.style.opacity = w.bleed.frac > .001 ? 1 : .25; SCH.ai.style.opacity = (w.bleed.antiIce || w.ice.on) ? 1 : .25; SCH.fuel.style.opacity = w.wf > .002 ? 1 : .25;
   if ((SCH.k = (SCH.k || 0) + 1) % 6 && !force) return;
   SCH.vals.forEach(t => { const v = schVal(t.dataset.v, w); if (t.textContent !== v) t.textContent = v; });
   const bt = 'bypass ' + fmt(w.fuel.mdotBypass, 2) + ' kg/s'; if (SCH.byT.textContent !== bt) SCH.byT.textContent = bt;
-  const vr = $('.k-vane .vr', SCH.svg); if (vr) vr.setAttribute('transform', `skewX(${-(w.vg.vsv - 30) * .8})`);
   const fl = $('.flame', SCH.svg); if (fl) fl.style.opacity = (w.lit === false || w.start.lit === 0) ? .08 : (.25 + .75 * clamp((w.n1 - .2) / .8, 0, 1)).toFixed(2);
   SCH.syms.forEach(g => { if (g.dataset.k === 'eecA') g.classList.toggle('on', w.fadec.inControl === 'A'); if (g.dataset.k === 'eecB') g.classList.toggle('on', w.fadec.inControl === 'B'); g.classList.toggle('sel', S.stage === 'stop' && g.dataset.id === w.sel); });
 };

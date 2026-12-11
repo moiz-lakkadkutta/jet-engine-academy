@@ -11,6 +11,8 @@ const SW = {
 };
 const PARTS = ['hook', 'intuition', 'engine', 'maths', 'try', 'deeper', 'check'];
 const PART_NAME = { hook: 'Hook', intuition: 'Intuition', engine: 'In the engine', maths: 'The maths', try: 'Try it', deeper: 'Go deeper', check: 'Check yourself' };
+/* P1-9: the chip row uses short names so all seven fit */
+const PART_CHIP = { hook: 'Hook', intuition: 'Idea', engine: 'In the engine', maths: 'Maths', try: 'Try it', deeper: 'Deeper', check: 'Check' };
 const DEPTH_CAP = ['', 'Hooks, pictures and hands-on only.', 'Plus how it\'s built and the first equations.', 'Plus the full maths.', 'Plus design practice and standards.', 'Everything, including open research questions.'];
 const BRACKETS = [[0, 4, 'Intermediate'], [5, 9, 'Advanced'], [10, 11, 'Graduate'], [12, 12, 'PhD']];
 const ALT = [0, 0, 0, 0, 0, 0, .1, .28, .6, .78, 1, .55, 0];
@@ -60,7 +62,7 @@ function layout() {
   A.classList.toggle('narrowtop', cls === 'wide' && S.sheet === 'docked' && W - Math.min(580, .45 * W) < 760);
   const railH = cls === 'phone' ? 76 : H < 560 ? 48 : 112; APP.railH = railH;
   A.style.setProperty('--railH', railH + 'px');
-  A.style.setProperty('--roH', (cls === 'pane' ? 76 : 84) + 'px');
+  A.style.setProperty('--roH', (cls === 'pane' ? 100 : 112) + 'px');
   /* sheet geometry */
   if (cls !== 'wide') {
     const pb = $('.peekb', $('#shBody'));
@@ -71,6 +73,7 @@ function layout() {
   } else APP.sheetTop = H;
   computeSafe();
   layoutRail();
+  benchMode();
   if (W_.SCN && SCN.ready) SCN.resize();
   if (W_.SCH) SCH.layout();
 }
@@ -82,8 +85,8 @@ function computeSafe() {
     const docked = S.sheet === 'docked';
     const bottom = H - (railVis ? APP.railH + 24 : 24) - (docked ? 0 : 84);
     if (docked) s = { x: 24, y: 64, w: W - shW() - 48 - 56, h: bottom - 64 };
-    else if (st === 'stop') s = { x: 400, y: 64, w: W - 400 - 80, h: bottom - 64 };
-    else s = { x: st === 'intro' ? 420 : 470, y: 64, w: W - (st === 'intro' ? 420 : 470) - 150, h: bottom - 64 };
+    else if (st === 'stop') s = { x: 464, y: 64, w: W - 464 - 80, h: bottom - 64 };
+    else s = { x: 600, y: 64, w: W - 600 - 40, h: bottom - 64 };
   } else if (L === 'pane') {
     if (st === 'stop') { const top = S.sheet === 'closed' ? H : APP.sheetTop; const b = top - (S.sheet === 'peek' ? APP.railH : 0) - 8; s = { x: 24, y: 60, w: W - 48 - 56, h: Math.max(120, b - 60) }; }
     else { const c = $('#cap'); const ct = c ? c.getBoundingClientRect().top : H * .6; s = { x: 24, y: 60, w: W - 24 - 140, h: Math.max(160, ct - 60 - 4) }; }
@@ -100,7 +103,7 @@ function A_setStageGlow(s) { const A = app(); A.style.setProperty('--sx', ((s.x 
 function placeInstruments() {
   const A = app(), ro = $('#ro'), lv = $('#lever'), slot = $('#capSlot');
   if (APP.lay === 'phone' && slot) { slot.appendChild(lv); slot.appendChild(ro); }
-  else { if (ro.parentNode !== A) A.insertBefore(ro, $('#lever') && $('#lever').parentNode === A ? $('#lever') : $('#rail')); if (lv.parentNode !== A) A.insertBefore(lv, $('#stagebtns')); }
+  else { /* focus order (P1-12): caption, lever, readouts, rail */ if (lv.parentNode !== A || lv.nextElementSibling !== ro) A.insertBefore(lv, $('#rail')); if (ro.parentNode !== A || ro.nextElementSibling !== $('#rail')) A.insertBefore(ro, $('#rail')); }
 }
 
 /* ---------- top bar ---------- */
@@ -159,7 +162,7 @@ function buildRail() {
   const nodes = $('.nodes', R);
   STOPS.forEach((s, i) => {
     const b = D_.createElement('button'); b.className = 'rn'; b.dataset.i = i; b.tabIndex = i === 0 ? 0 : -1;
-    b.innerHTML = `<span class="d"></span><span class="nm">${esc(s.short)}</span><span class="cl">${esc(s.clock)}</span>`;
+    b.innerHTML = `<span class="d"></span><span class="nm">${esc(s.short)}</span>`;
     b.setAttribute('aria-label', `Stop ${i + 1}: ${s.clock} ${s.moment}. ${s.concept}. ${LEVELS[s.level]}.`);
     b.addEventListener('click', () => go(i));
     b.addEventListener('mouseenter', () => { APP.railHover = i; updateRail(); });
@@ -177,47 +180,54 @@ function buildRail() {
 }
 function layoutRail() {
   const R = $('#rail'); if (!R || !$('.inner', R)) return;
-  const phone = APP.lay === 'phone', H = APP.railH;
+  /* P1-1: a flight profile. On the phone, or when the docked sheet leaves less than 44 px per stop, it becomes a scrolling strip */
+  const asStrip = APP.lay !== 'phone' && (R.clientWidth - 40) / 12 < 44; R.classList.toggle('asstrip', asStrip);
+  const phone = APP.lay === 'phone' || asStrip, H = APP.railH; APP.railStrip = phone;
   const width = phone ? 56 * 13 + 24 : R.clientWidth;
   const inner = $('.inner', R); inner.style.width = phone ? width + 'px' : '100%';
   const short = H < 60;
   const pitch = phone ? 56 : (width - 40) / 12, x0 = phone ? 12 + 28 - 16 : 20;
-  const baseY = short ? 30 : phone ? 44 : 60, amp = short ? 12 : phone ? 22 : 30;
+  const baseY = short ? 30 : phone ? 44 : 64, amp = short ? 12 : phone ? 22 : 34;
   const P = STOPS.map((s, i) => [x0 + i * pitch, baseY - ALT[i] * amp]);
   APP.railP = P;
   /* profile: gate flat, climb, plateau, descent, flat; smooth through nodes */
   const pts = [[x0 - 16, baseY]].concat(P).concat([[P[12][0] + 16, baseY]]);
   let d = `M${pts[0][0]},${pts[0][1]}`;
   for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], mx = (a[0] + b[0]) / 2; d += ` C${mx},${a[1]} ${mx},${b[1]} ${b[0]},${b[1]}`; }
+  const area = d + ` L${pts[pts.length - 1][0]},${baseY + 1} L${pts[0][0]},${baseY + 1} Z`;
   const svg = $('.rl', R); svg.setAttribute('viewBox', `0 0 ${width} ${H}`); svg.style.width = width + 'px';
-  const by = short ? H - 4 : H - 4;
+  const by = H - 4;
   let br = '';
-  if (!short) BRACKETS.forEach(([a, b, name]) => { const xa = P[a][0] - (a === b ? 18 : 8), xb = P[b][0] + (a === b ? 18 : 8); br += `<path class="brk" d="M${xa},${by - 20}v4H${xb}v-4"/><text class="brl" x="${xa}" y="${by}">${name.toUpperCase()}</text>`; });
-  svg.innerHTML = `<path class="prof" d="${d}"/><path class="profd" id="profd" d="${d}"/>${br}`;
+  if (!short) BRACKETS.forEach(([a, b, name], bi) => { const xa = P[a][0] - (a === b ? 18 : 8), xb = P[b][0] + (a === b ? 18 : 8); br += `<path class="brk" data-b="${bi}" d="M${xa},${by - 20}v4H${xb}v-4"/><text class="brl" data-b="${bi}" x="${phone ? (xa + xb) / 2 : xa}" y="${by}"${phone ? ' text-anchor="middle"' : ''}>${name.toUpperCase()}</text>`; });
+  svg.innerHTML = `<path class="profa" d="${area}"/><path class="prof" d="${d}"/><path class="profd" id="profd" d="${d}"/>${br}`;
   $$('.rn', R).forEach((b, i) => { b.style.left = P[i][0] + 'px'; b.style.top = P[i][1] + 'px'; b.classList.toggle('eR', P[i][0] > width - (phone ? 60 : 100)); b.classList.toggle('eL', P[i][0] < (phone ? 60 : 90)); });
   R.classList.toggle('tight', !phone && pitch < 66);
   updateRail();
 }
 function updateRail() {
   const R = $('#rail'); if (!R || !APP.railP) return;
-  const cur = S.stage === 'stop' ? S.stop : null, P = APP.railP;
+  const cur = S.stage === 'stop' ? S.stop : null, P = APP.railP, strip = APP.railStrip;
+  const nx = cur != null && cur < 12 ? cur + 1 : null;
   $$('.rn', R).forEach((b, i) => {
     const s = STOPS[i];
     b.classList.toggle('vis', !!(PROG.seen && PROG.seen[s.id]));
     b.classList.toggle('lrn', LEARNED.has(s.id));
     b.classList.toggle('deep', s.level > S.depth);
     if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-    const show = i === cur || i === APP.railHover;
-    b.classList.toggle('shown', show);
-    $('.nm', b).textContent = show ? (i === cur || APP.lay === 'phone' ? s.short : s.clock + ' · ' + s.short) : s.short;
-    if (i === cur && APP.lay !== 'phone') $('.nm', b).textContent = s.clock + ' · ' + s.short;
+    /* the clock prints once: in the label above the current (or hovered) node; the next stop is named too, quieter */
+    const show = i === cur || i === APP.railHover || (i === nx && APP.railHover == null && !strip);
+    b.classList.toggle('shown', show); b.classList.toggle('nx', i === nx && i !== APP.railHover);
+    const txt = i === nx && i !== APP.railHover ? 'Next: ' + s.short : s.clock + ' · ' + s.short;
+    const nm = $('.nm', b); if (nm.textContent !== txt) nm.textContent = txt;
   });
   const pi = cur != null ? cur : (PROG.stop != null ? PROG.stop : 0);
   const pl = $('.plane', R); pl.style.left = (P[pi][0] - 22) + 'px'; pl.style.top = (P[pi][1] + 10) + 'px';
   pl.style.opacity = S.stage === 'stop' ? 0 : .55;
+  /* on the strip, one level name at a time, centred on the current leg */
+  if (strip) { const bi = BRACKETS.findIndex(([a, b]) => pi >= a && pi <= b); $$('.brl', R).forEach(t => { const on = +t.dataset.b === bi; t.style.display = on ? '' : 'none'; if (on) { const [a, b] = BRACKETS[bi]; t.setAttribute('x', clamp(P[pi][0], P[a][0] + 30, Math.max(P[a][0] + 30, P[b][0] - 30))); } }); }
   /* the travelled part of the profile is brighter */
   const pd = $('#profd'); if (pd) { try { const L = pd.getTotalLength(); const tx = P[pi][0]; let lo = 0, hi = L; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (pd.getPointAtLength(m).x < tx) lo = m; else hi = m; } pd.style.strokeDasharray = `${lo} ${L}`; } catch (e) {} }
-  if (APP.lay === 'phone' && cur != null) { const st = $('.strip', R); const target = P[cur][0] - st.clientWidth / 2; if (Math.abs(st.scrollLeft - target) > 4) st.scrollTo({ left: target, behavior: S.rm ? 'auto' : 'smooth' }); }
+  if (strip && cur != null) { const st = $('.strip', R); const target = P[cur][0] - st.clientWidth / 2; if (Math.abs(st.scrollLeft - target) > 4) st.scrollTo({ left: target, behavior: S.rm ? 'auto' : 'smooth' }); }
 }
 
 /* ---------- readouts, annunciator, lever, tape ---------- */
@@ -256,13 +266,19 @@ function tapeSample(t) {
 }
 function drawTape() {
   const cv = $('#tape'); if (!cv || !cv.offsetParent) return;
-  const r = cvSetup(cv, APP.lay === 'phone' ? 64 : 72, APP.lay === 'phone' ? 0 : APP.lay === 'pane' ? 200 : 240), x = r.x, w = r.w, h = r.h, B = TAPE.buf; if (!B.length) return;
-  const t1 = B[B.length - 1].t, X = t => w - 4 - (t1 - t) / 12 * (w - 8), Y = (v, mx) => h - 6 - v / mx * (h - 24);
+  /* P1-2: 320 x 96 with the trace names at their right-hand ends */
+  const ph = APP.lay === 'phone', r = cvSetup(cv, ph ? 84 : 96, ph ? 0 : APP.lay === 'pane' ? 260 : 320), x = r.x, h = r.h, B = TAPE.buf; if (!B.length) return;
+  const lw = r.w > 220 ? 74 : 0, w = r.w - lw;
+  const t1 = B[B.length - 1].t, X = t => w - 4 - (t1 - t) / 12 * (w - 8), Y = (v, mx) => h - 6 - clamp(v / mx, 0, 1.05) * (h - 16);
   x.strokeStyle = CC.line; x.lineWidth = 1; x.beginPath(); x.moveTo(0, h - 5.5); x.lineTo(w, h - 5.5); x.stroke();
   const ln = (f, mx, col, dash) => { x.strokeStyle = col; x.lineWidth = dash ? 1.5 : 2; x.setLineDash(dash ? [5, 4] : []); x.beginPath(); B.forEach((p, i) => { const px = X(p.t), py = Y(f(p), mx); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.setLineDash([]); };
   ln(p => p.lv, 1, CC.ink2, true); ln(p => p.wf, 1.4, CC.fuel); ln(p => p.n1, 1.05, CC.ink);
   B.forEach(p => { if (p.bang) { const px = X(p.t); x.strokeStyle = CC.acc; x.lineWidth = 2; x.beginPath(); x.moveTo(px, 2); x.lineTo(px, h - 6); x.stroke(); } });
-  if (w > 200) { x.font = FU6; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillStyle = CC.ink2; x.fillText('lever', 4, 0); x.fillStyle = CC.fuel; x.fillText('fuel', 50, 0); x.fillStyle = CC.ink; x.fillText('N1', 88, 0); }
+  if (!lw) return;
+  const L = B[B.length - 1], labs = [['lever', Y(L.lv, 1), CC.ink2], ['fuel', Y(L.wf, 1.4), CC.fuel], ['fan speed', Y(L.n1, 1.05), CC.ink]].sort((a0, b0) => a0[1] - b0[1]);
+  for (let i = 1; i < labs.length; i++) if (labs[i][1] - labs[i - 1][1] < 15) labs[i][1] = labs[i - 1][1] + 15;
+  const over = labs[labs.length - 1][1] - (h - 8); if (over > 0) labs.forEach(l => l[1] -= over);
+  x.font = FU6; x.textAlign = 'left'; x.textBaseline = 'middle'; labs.forEach(([t, y, c]) => { x.fillStyle = c; x.fillText(t, w + 6, Math.max(8, y)); });
 }
 
 /* ---------- caption ---------- */
@@ -284,14 +300,15 @@ function bindCapLinks(c) {
   $$('.gt-term', c).forEach(bindTerm);
 }
 const CAPACT = {};
+const TAPECAP = '<p class="tapecap">The gap between the dashed line and the green one is me.</p>';
 const pBtn = (label, attr) => `<button class="btn-p" ${attr}>${esc(label)}<svg class="ico"><use href="#i-arrowR"/></svg></button>`;
 function capIntro() {
   const ph = APP.introPhase;
   let html;
-  if (ph === 'wait' || ph === 'demo') html = `<p class="eyebrow">Module 11 of 13 · Controls, sensors &amp; systems</p><h1 class="h1s">Slam the lever. See what I do with it.</h1><p class="body">${ph === 'demo' ? 'Like this. ' : ''}The engine is idling. Push the thrust lever to Take-off as fast as you like.</p><div id="capSlot" class="capslot"></div><div class="capacts"><button class="lnk" data-act="skip">Skip to the flight plan</button></div>`;
-  else if (ph === 'slam') html = `<p class="eyebrow">Module 11 of 13 · Controls, sensors &amp; systems</p><h1 class="h1s">${APP.slamFast ? 'You slammed it.' : 'You pushed it to Take-off.'} Now watch the fuel.</h1><p class="body">The lever is at Take-off already. The fuel isn't. I'm feeding it in along a curve, as fast as the compressor can take.</p><div id="capSlot" class="capslot"></div>`;
+  if (ph === 'wait' || ph === 'demo') html = `<p class="eyebrow">Module 11 of 13 · Controls, sensors &amp; systems</p><h1 class="h1s">Slam the lever. See what I do with it.</h1><p class="body">${ph === 'demo' ? 'Like this. ' : ''}The engine is idling. Push the thrust lever to Take‑off as fast as you like.</p><div id="capSlot" class="capslot"></div>${TAPECAP}<div class="capacts"><button class="lnk" data-act="skip">Skip to the flight plan</button></div>`;
+  else if (ph === 'slam') html = `<p class="eyebrow">Module 11 of 13 · Controls, sensors &amp; systems</p><h1 class="h1s">${APP.slamFast ? 'You slammed it.' : 'You pushed it to Take‑off.'} Now watch the fuel.</h1><p class="body">The lever is at Take‑off already. The fuel isn't. I'm feeding it in along a curve, as fast as the compressor can take.</p><div id="capSlot" class="capslot"></div>${TAPECAP}`;
   else if (ph === 'surge') html = `<p class="eyebrow">Same slam, limiter off</p><h1 class="h1s">That's what I prevent.</h1><p class="body">All the fuel at once: the compressor stalls, pressure collapses, hot gas coughs forwards and the engine stops accelerating. We'll come back to it at take-off.</p><div id="capSlot" class="capslot"></div><div class="capacts">${pBtn('Start the flight', 'data-go="0"')}</div>`;
-  else html = `<p class="eyebrow">Module 11 of 13 · Controls, sensors &amp; systems</p><h1 class="h1s">You asked for everything now. I took ${APP.slamT ? (APP.slamT < 7.5 && APP.slamT > 6.5 ? 'seven seconds' : fmt(APP.slamT, 1) + ' seconds') : 'seven seconds'}.</h1><p class="like">Think of it like a good waiter with a full tray. You shout "hurry", he walks fast, but he never runs. Running spills everything.</p><p class="body">If I had obeyed you and dumped all the fuel in at once, the compressor would have choked and coughed fire out of the front. That's called a surge. Your lever isn't a tap. It's a request. I'm the computer that decides how to grant it, 50 times a second. I'm the FADEC. Today, you're me.</p><div id="capSlot" class="capslot"></div><div class="capacts">${pBtn('Start the flight', 'data-go="0"')}<button class="lnk" data-act="surge">Do that again without the limiter</button></div>`;
+  else html = `<p class="eyebrow">Module 11 of 13 · Controls, sensors &amp; systems</p><h1 class="h1s">You asked for everything now. I took ${APP.slamT ? (APP.slamT < 7.5 && APP.slamT > 6.5 ? 'seven seconds' : fmt(APP.slamT, 1) + ' seconds') : 'seven seconds'}.</h1><p class="like">Think of it like a good waiter with a full tray. You shout "hurry", he walks fast, but he never runs. Running spills everything.</p><p class="body">If I had obeyed you and dumped all the fuel in at once, the compressor would have choked and coughed fire out of the front. That's called a surge. Your lever isn't a tap. It's a request. I'm the computer that decides how to grant it, 50 times a second. I'm the FADEC. Today, you're me.</p><div id="capSlot" class="capslot"></div>${TAPECAP}<div class="capacts">${pBtn('Start the flight', 'data-go="0"')}<button class="btn-o" data-act="surge">Do that again without the limiter</button></div>`;
   if (APP.glFail && !APP.noteShown) html += `<p class="fbnote">Showing the flat diagram because 3D isn't available on this device.</p>`;
   setCaption(html, 'intro-' + ph + (APP.glFail ? 'f' : ''));
 }
@@ -300,15 +317,41 @@ function capOverview(msg) {
   let html = `<p class="eyebrow">Module 11 of 13 · ${cont ? 'Welcome back' : 'Flight plan'}</p>`;
   if (msg) html += `<h1 class="h1s">${msg}</h1>`;
   else if (cont && PROG.introSeen && !APP.sawOverviewThisVisit) html += `<h1 class="h1s">Welcome back. You were at <span style="color:var(--accent-text)">${esc(STOPS[PROG.stop].short)}</span>.</h1>`;
-  else html += `<h1 class="h1s">One flight. Thirteen decisions.</h1>`;
+  else html += `<h1 class="h1s">One flight. <em>Thirteen decisions.</em></h1>`;
   html += `<p class="body">Pick up where you left off, or tap any moment of the flight. Drag the engine to look around; the lever still works.</p><div id="capSlot" class="capslot"></div><div class="capacts">${pBtn(cont ? 'Continue the flight' : 'Start the flight', 'data-go="continue"')}<button class="lnk" data-go="list">See all 13 as a list</button></div>`;
   if (APP.glFail) html += `<p class="fbnote">Showing the flat diagram because 3D isn't available on this device.</p>`;
   setCaption(html, 'over' + (msg || '') + cont);
 }
+/* P0-11: the back link and the next-module link work in the repo layout and standalone */
+const L_INREPO = typeof IN_REPO !== 'undefined' ? IN_REPO : /\/modules\/10-controls-sensors-systems\//.test(location.pathname);
+const L_REPO = typeof REPO !== 'undefined' ? REPO : 'https://github.com/moiz-lakkadkutta/jet-engine-academy';
+const L_TREE = typeof TREE !== 'undefined' ? TREE : L_INREPO ? '../../knowledge-tree/index.html' : L_REPO + '/tree/main/knowledge-tree';
+const L_NEXT = L_INREPO ? '../11-testing-certification-mro/' : L_REPO + '/tree/main/modules/11-testing-certification-mro';
+const L_EX = (typeof EX_TREE !== 'undefined' ? EX_TREE : L_REPO + '/tree/main/modules/10-controls-sensors-systems/exercises');
+const extA = L_INREPO ? '' : ' target="_blank" rel="noopener"';
+function bindLinks() {
+  const b = $('#backTree'); if (!b) return; b.href = L_TREE; if (!L_INREPO) { b.target = '_blank'; b.rel = 'noopener'; }
+  $('.bt', b).textContent = L_INREPO ? 'Knowledge tree' : 'Course'; b.setAttribute('aria-label', L_INREPO ? 'Back to the knowledge tree' : 'The whole course, on GitHub');
+}
+/* P1-7: a flight log, after the engine has spooled down */
+function flightLog() {
+  const W0 = 320, H0 = 64, xs = i => 12 + i * (W0 - 24) / 12, ys = i => 44 - ALT[i] * 30;
+  let d = `M${xs(0)},${ys(0)}`; for (let i = 1; i < 13; i++) { const mx = (xs(i - 1) + xs(i)) / 2; d += ` C${mx},${ys(i - 1)} ${mx},${ys(i)} ${xs(i)},${ys(i)}`; }
+  const nodes = STOPS.map((s0, i) => { const l = LEARNED.has(s0.id), v = PROG.seen && PROG.seen[s0.id]; return `<g transform="translate(${xs(i)} ${ys(i)})"><title>${esc(s0.short)}${l ? ': learned' : v ? ': visited' : ''}</title><circle r="${l ? 6 : 4.5}" class="${l ? 'l' : v ? 'v' : ''}"/>${l ? '<path d="M-2.6 .2l1.8 1.8 3.4-3.6"/>' : ''}</g>`; }).join('');
+  const q = quizPct(), b = PROG.best.slam, st = PROG.best.start, n = LEARNED.size, seen = Object.keys(PROG.seen || {}).length;
+  const rows = [];
+  if (n) rows.push([n + ' of 13', 'stops learned']); else if (seen) rows.push([seen + ' of 13', 'stops visited']);
+  if (q != null) rows.push([q + '%', 'right on the checks']);
+  if (b) rows.push([fmt(b, 1) + ' s', 'your best take-off spool-up (I took 7.0 s)']);
+  if (st) rows.push([st + ' °C', 'your best start margin below the 725 °C limit']);
+  return `<figure class="flog" aria-label="Flight log"><svg viewBox="0 0 ${W0} ${H0}" aria-hidden="true"><path class="fa" d="${d} L${xs(12)},${H0 - 6} L${xs(0)},${H0 - 6} Z"/><path class="fp" d="${d}"/>${nodes}</svg>${rows.length ? `<dl>${rows.map(r0 => `<div><dt>${r0[0]}</dt><dd>${r0[1]}</dd></div>`).join('')}</dl>` : ''}</figure>`;
+}
 function capFinish() {
-  const q = quizPct(), b = PROG.best.slam;
-  const html = `<p class="eyebrow">2:05:00 · Engines off</p><h1 class="h1s">Shutdown. You flew it.</h1><p class="body">You sensed, metered, lit, held, limited, voted, bled, heated, listened, proved and predicted. That's the whole nervous system of a jet engine.</p><p class="stats3"><span>${LEARNED.size}/13 learned</span><span>${q == null ? 'no checks yet' : q + '% on checks'}</span><span>best take-off ${b ? fmt(b, 1) + ' s' : 'not flown'}</span></p><div class="capacts">${pBtn('Open the hands-on exercises', 'data-go="exercises"')}</div><div class="capacts"><a class="lnk" href="../11-testing-certification-mro/">Next module: Testing, certification &amp; MRO</a><a class="lnk" href="${TREE}">Back to the knowledge tree</a></div><div id="capSlot" class="capslot"></div>`;
-  setCaption(html, 'finish');
+  const html = `<p class="eyebrow">2:05:00 · Engines off</p><h1 class="h1s">Shutdown. <em>You flew it.</em></h1><p class="body">You sensed, metered, lit, held, limited, voted, bled, heated, listened, proved and predicted. That's the whole nervous system of a jet engine.</p>${flightLog()}<div class="capacts">${pBtn('Open the hands-on exercises', 'data-go="exercises"')}</div><div class="capacts"><a class="lnk" href="${L_NEXT}"${extA}>Next module: Testing, certification &amp; MRO</a><a class="lnk" href="${L_TREE}"${extA}>${L_INREPO ? 'Back to the knowledge tree' : 'The whole course'}</a></div><div id="capSlot" class="capslot"></div>`;
+  /* the engine spools down first; the words arrive when it has */
+  const wait = S.rm || ENG.n1 < .25 ? 0 : 2600; clearTimeout(APP.finT);
+  if (wait) { setCaption(`<p class="eyebrow">2:05:00 · Engines off</p><p class="body spool">Fuel off. Spooling down…</p><div id="capSlot" class="capslot"></div>`, 'finish-spool'); APP.finT = setTimeout(() => { if (S.stage === 'finish') setCaption(html, 'finish'); }, wait); }
+  else setCaption(html, 'finish');
 }
 function capStopWide() {
   /* wide, sheet collapsed: the caption column shows the stop's caption */
@@ -319,6 +362,29 @@ function capStopWide() {
 CAPACT.controls = () => { setSheet(APP.lay === 'wide' ? 'docked' : 'half'); scrollToBench(); };
 CAPACT.skip = () => { endIntro(); goOverview(); };
 CAPACT.surge = () => introSurge();
+
+/* ---------- P0-2: bench mode on the phone sheet, --bench-vh for the bench kit ---------- */
+function benchMode() {
+  const sh = $('#sheet'), body = $('#shBody'); if (!sh || !body) return;
+  const host = $('#benchHost', body); let on = false;
+  if ((APP.lay === 'phone' || APP.lay === 'pane') && S.sheet === 'half' && S.stage === 'stop' && host) {
+    const hb = host.getBoundingClientRect(), bb = body.getBoundingClientRect(), was = sh.classList.contains('benchmode');
+    on = hb.top < bb.bottom - (was ? 0 : 120) && hb.bottom > bb.top + (was ? 40 : 160);
+  }
+  if (sh.classList.contains('benchmode') !== on) { sh.classList.toggle('benchmode', on); app().classList.toggle('benchmode', on); }
+  const vh = body.clientHeight; if (vh && vh !== APP.benchVh) { APP.benchVh = vh; body.style.setProperty('--bench-vh', String(vh)); }
+  const ch = $('#shChips'); if (ch) ch.classList.toggle('ovf', ch.scrollWidth - ch.scrollLeft - ch.clientWidth > 4);
+}
+function bindBenchMode() {
+  let q = 0; const kick = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; benchMode(); }); };
+  $('#shBody').addEventListener('scroll', kick, { passive: true });
+  $('#sheet').addEventListener('transitionend', kick); $('#shHead').addEventListener('transitionend', kick);
+  $('#shChips').addEventListener('scroll', kick, { passive: true });
+  /* short names in the chip row whatever renders it */
+  const relabel = () => $$('#shChips button[data-p]').forEach(b => { const t = PART_CHIP[b.dataset.p]; if (t && b.textContent !== t) { b.textContent = t; b.setAttribute('aria-label', PART_NAME[b.dataset.p]); } });
+  if (W_.MutationObserver) new MutationObserver(() => { relabel(); kick(); }).observe($('#shChips'), { childList: true });
+  relabel(); kick();
+}
 
 /* ---------- glossary popovers ---------- */
 const GL_BY = {}; GLOSS.forEach(g => GL_BY[g[0].toLowerCase()] = g);

@@ -1,8 +1,8 @@
 /* ---------------- Stop 6 · k2 ---------------- */
 addStop({
-  id: 'k2', clock: '00:00', moment: 'Take-off', short: 'Take-off', concept: 'Engine control laws & limiters', level: 3, needs: ['k1', 'c4'], comp: 'sPS3',
+  id: 'k2', clock: '00:00', moment: 'Take‑off', short: 'Take‑off', concept: 'Engine control laws & limiters', level: 3, needs: ['k1', 'c4'], comp: 'sPS3',
   job: "Give everything, but not faster than the compressor can take.",
-  title: 'Take-off. Give everything, but not faster than the compressor can take.',
+  title: 'Take‑off. Give everything, but not faster than the compressor can take.',
   hook: "Cruise control doesn't floor the pedal when you ask for 70. It speeds up as fast as is sensible and it will not pass the limit, however hard you press. I'm that, with five limits at once.",
   surprise: "Nobody on this aircraft knows how much thrust the engine is making. There's no thrust sensor. I control fan speed (or a pressure ratio) because it tracks thrust closely, and I work out in advance what fan speed today's take-off thrust needs. And the fastest way to speed up isn't the most fuel. Past a certain amount, more fuel stops the engine accelerating at all.",
   intuition: `<p>The pilot's lever asks for a thrust. I turn that into a target fan speed for today's air temperature and pressure. Then I have one handle to get there: fuel.</p>
@@ -111,10 +111,10 @@ addStop({
   },
   tries: [
     { id: 'hand', tier: 'basic', title: 'By hand.', how: 'Choose "By hand", press Accelerate and work the vane slider to keep the incidence arc from turning orange for the whole 7 s.', done: 'You just flew a schedule. Mine is that curve, stored as a table.' },
-    { id: 'jamopen', tier: 'basic', title: 'Vanes jammed open at idle. Accelerate.', how: 'Press "Vanes jammed open", then Accelerate.', done: 'Front rows stalled. The engine hangs or surges.' },
-    { id: 'jamclosed', tier: 'challenge', title: 'Vanes jammed closed. How much take-off thrust is left?', how: 'Press "Vanes jammed closed", accelerate to 100% and read the thrust.', done: "About 70%, and hot. Closed is the safer direction for surge, costly for thrust. That's why on many engines the linkage is designed to drift towards closed if it loses pressure." },
-    { id: 'doors', tier: 'challenge', title: 'Chop to idle with the bleed doors stuck shut.', how: 'Press "Bleed doors stuck shut", then "Chop".', done: "On the way down it's the low-pressure compressor that's in trouble: the core slows quickly, swallows less, and the booster is left pushing against a closed door." },
-    { id: 'design', tier: 'challenge', title: 'Design for hot and cold.', how: 'Drag the three schedule handles, then "Test hot and cold": at least 10 points of margin through a 7 s acceleration on a +35 °C day and a −30 °C day.', done: 'A schedule on corrected speed, with margin both ways.' }
+    { id: 'jamopen', tier: 'basic', title: 'Vanes jammed open at idle. Accelerate.', how: 'Under More to try, press "Vanes jammed open", then Accelerate.', done: 'Front rows stalled. The engine hangs or surges.' },
+    { id: 'jamclosed', tier: 'challenge', title: 'Vanes jammed closed. How much take‑off thrust is left?', how: 'Under More to try, press "Vanes jammed closed", accelerate to 100% and read the thrust.', done: "About 70%, and hot. Closed is the safer direction for surge, costly for thrust. That's why on many engines the linkage is designed to drift towards closed if it loses pressure." },
+    { id: 'doors', tier: 'challenge', title: 'Chop to idle with the bleed doors stuck shut.', how: 'Under More to try, press "Bleed doors stuck shut", then "Chop to idle".', done: "On the way down it's the low-pressure compressor that's in trouble: the core slows quickly, swallows less, and the booster is left pushing against a closed door." },
+    { id: 'design', tier: 'challenge', title: 'Design for hot and cold.', how: 'Drag the three schedule handles, then "Test hot and cold" under More to try: at least 10 points of margin through a 7 s acceleration on a +35 °C day and a −30 °C day.', done: 'A schedule on corrected speed, with margin both ways.' }
   ],
   deeper: `<ul><li><i>Rotating stall and hysteresis:</i> once stalled, a compressor may not un-stall until speed or back-pressure has changed a lot; start schedules are designed around it (${xl('m4')}).</li>
 <li><i>Schedule biasing:</i> transient resets (more closed during a fast acceleration), rain and hail ingestion logic, and corrections for the temperature the metal has actually reached (a cold engine has bigger tip clearances and less margin).</li>
@@ -190,10 +190,10 @@ addStop({
     ]
   },
   tries: [
-    { id: 'voter', tier: 'basic', title: 'Be the voter.', how: 'Play the six cards. Pass with 5 of 6.', done: 'You think like a voter now.' },
-    { id: 'break', tier: 'basic', title: 'Break me.', how: 'Inject single faults (one at a time, Reset between) until the pilot would notice a thrust change. Try at least three.', done: 'One failure, no effect. That\'s the design target.' },
+    { id: 'voter', tier: 'basic', title: 'Be the voter.', how: 'Press "Thump: fly through the bird", then play the six cases. Pass with 5 of 6.', done: 'You think like a voter now.' },
+    { id: 'break', tier: 'basic', title: 'Break me.', how: 'Under More to try, inject single faults (one at a time, Reset between) until the pilot would notice a thrust change. Try at least three.', done: 'One failure, no effect. That\'s the design target.' },
     { id: 'lotc', tier: 'challenge', title: 'Find a combination that loses thrust control with the model on.', how: 'Then find a single button that does it by itself.', done: "The dangerous faults aren't the ones that break one of me. They're the ones that break both the same way." },
-    { id: 'hidden', tier: 'challenge', title: 'The hidden one.', how: 'With "Pressure line A freezes" active, expose it by moving the lever.', done: 'A frozen sensor passes range and rate checks. Only a change in conditions, compared against a twin or a model, reveals it.' }
+    { id: 'hidden', tier: 'challenge', title: 'The hidden one.', how: 'Under More to try, with "Pressure line A freezes" active, expose it by moving the lever.', done: 'A frozen sensor passes range and rate checks. Only a change in conditions, compared against a twin or a model, reveals it.' }
   ],
   deeper: `<ul><li><i>Time-limited dispatch.</i> An aircraft may depart with certain FADEC faults present for a limited time (a "short time" of the order of a hundred-odd flight hours and a "long time" of a few hundred), justified by a reliability analysis of the degraded system. See SAE ARP5107 and FAA guidance on time-limited dispatch.</li>
 <li><i>Targets.</i> Loss of thrust control is typically required to be rarer than about 10 events per million engine flight hours for this class, in typical regulatory guidance.</li>
@@ -268,9 +268,9 @@ addStop({
   },
   tries: [
     { id: 'predict', tier: 'basic', title: 'Predict first: taking air out of the compressor makes surge...', how: 'Answer in the bench.', done: 'Less likely. The working line drops.' },
-    { id: 'hot', tier: 'basic', title: 'Hot-day take-off, two packs on stage 5. Get under the EGT limit without giving up thrust.', how: 'Start from the preset: you\'re over the limit by about 5 °C.', done: 'A real procedure: the bleeds-off take-off.' },
+    { id: 'hot', tier: 'basic', title: 'Hot-day take‑off, two packs on stage 5. Get under the EGT limit without giving up thrust.', how: 'Set Bleed to two packs (3.5%): you go over the limit by about 5 °C. Get back under it without giving up thrust.', done: 'A real procedure: the bleeds-off take-off.' },
     { id: 'cost', tier: 'basic', title: 'At cruise, which costs more fuel: 2% bleed from stage 9, or 150 kW of shaft power?', how: 'Try each and answer below.', done: 'Bleed: about 3.0%. Shaft: about 1.5%. That gap is the argument for the more-electric aircraft; the 787\'s makers claimed a few percent of fuel from it.', ask: { q: 'At cruise, which costs more fuel?', a: 0, o: [['2% bleed from stage 9 (about +3.0%)', 'Yes: 1.5% per 1% of bleed, so 3.0%.'], ['150 kW of shaft power (about +1.5%)', 'Shaft power costs about 1.0% per 100 kW at cruise: 1.5%. Bleed costs twice that.'], ['They cost the same', 'Try each on the bench: one is twice the other.'], ['Neither costs anything at cruise', 'Both cost fuel; it\'s just less noticeable than on a hot day.']] } },
-    { id: 'icing', tier: 'challenge', title: 'Idle descent into icing: 3% bleed for anti-ice plus 300 kW electrical. Keep surge margin above 8 points.', how: 'Set the loads, read the margin, and fix it.', done: "This is why idle isn't one number. I raise it when the aircraft's demands need it, and descent then burns more fuel." }
+    { id: 'icing', tier: 'challenge', title: 'Idle descent into icing: 3% bleed for anti-ice plus 300 kW electrical. Keep surge margin above 8 points.', how: 'Choose Idle descent, set Bleed to 3% and the generator to 300 kW (under More to try). Read the margin, and fix it.', done: "This is why idle isn't one number. I raise it when the aircraft's demands need it, and descent then burns more fuel." }
   ],
   deeper: `<ul><li><i>Handling bleeds are the same physics used on purpose</i> (Stop 7): open a bleed, lower the working line.</li>
 <li><i>More-electric and hybrid engines.</i> Large electrical offtakes, especially from the HP spool at low power, squeeze surge margin and raise idle. Proposed answers: generators on the LP spool, power transfer between spools, energy storage to cover transients, and control laws that coordinate the electrical system with the engine ("turbine electrified energy management").</li>
@@ -299,7 +299,7 @@ addStop({
       ['Adding shaft load', 'Yes. Hotter, bulkier gas throttles the compressor.'],
       ['Both', 'They push in opposite directions.'],
       ['Neither', 'Shaft load does.']] },
-    { q: 'A "bleeds-off" take-off is used on hot days at high airports to...', a: 1, o: [
+    { q: 'A "bleeds-off" take‑off is used on hot days at high airports to...', a: 1, o: [
       ['cool the cabin', 'The cabin gets warmer for a minute, if anything.'],
       ['recover the thrust that the temperature limit would otherwise take away', 'Yes.'],
       ['reduce noise', 'Noise isn\'t the reason.'],

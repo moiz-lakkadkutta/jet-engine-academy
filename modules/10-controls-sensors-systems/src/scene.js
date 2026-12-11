@@ -52,39 +52,43 @@ const SYS = {
   start: ['starter', 'sav', 'rds', 'agb', 'ign', 'pma'],
   vg: ['vsv', 'vsvram', 'vbv'], bleed: ['bleed5', 'bleed9', 'prsov', 'gen'], ice: ['aiduct', 'lip'], vib: ['sVib1', 'sVib2', 'chip', 'oil', 'sN1', 'fan']
 };
-/* presets (spec 4.6). b: bright ids; pipes: level per fluid; hz: harness level; ghost; cowls; twin */
+/* presets (spec 4.6). b: bright ids (the rest hide); pipes: level per fluid (below .3 hides);
+   w: harness wires shown (two ribbons, A solid and B dashed); gk: ghost-shell opacity factor */
+const PNONE = { fuel: 0, oil: 0, air: 0, bleed: 0, servo: 0, ai: 0, elec: 0 };
+const pp = o => Object.assign({}, PNONE, o);
+const W7 = ['sN1', 'sN2', 'sT12', 'sPS3', 'sEGT', 'tla', 'hmu'];
 const PRESET = {
-  intro: { b: [], dim: .6, pipes: { fuel: 1, oil: .5, air: .5, bleed: .5, servo: .5, ai: .5, elec: .5 }, hz: 0, ghost: 0, cowls: 1 },
-  k6: { b: SYS.sens.concat(['eec', 'tla']), pipes: { fuel: .25, oil: .25, air: .25, bleed: .25, servo: .25, ai: .25, elec: .25 }, hz: 1, ghost: 1, cowls: 0 },
-  k4: { b: SYS.fuel.concat(['oil']), pipes: { fuel: 1, oil: 1, air: .25, bleed: .25, servo: .6, ai: .25, elec: .25 }, hz: .25, ghost: 1, cowls: 0 },
-  k8: { b: SYS.start.concat(['nozzles']), pipes: { fuel: .6, oil: .25, air: 1, bleed: .25, servo: .25, ai: .25, elec: .6 }, hz: .4, ghost: 1, cowls: 0 },
-  k1: { b: ['sN2', 'eec', 'hmu', 'manifold', 'nozzles'], pipes: { fuel: 1, oil: .2, air: .2, bleed: .2, servo: .2, ai: .2, elec: .2 }, hz: .7, ghost: 1, cowls: 0 },
-  k13: { b: ['sEGT'], pipes: { fuel: .25, oil: .2, air: .2, bleed: .2, servo: .2, ai: .2, elec: .2 }, hz: .5, ghost: 1, cowls: 0 },
-  k2: { b: ['sPS3', 'eec', 'hmu', 'manifold', 'nozzles', 'tla', 'sN1'], pipes: { fuel: 1, oil: .25, air: .25, bleed: .25, servo: .5, ai: .25, elec: .25 }, hz: .5, ghost: 1, cowls: 0 },
-  k5: { b: SYS.vg.concat(['hmu']), pipes: { fuel: .25, oil: .25, air: .25, bleed: .25, servo: 1, ai: .25, elec: .25 }, hz: .4, ghost: 1, cowls: 0 },
-  k3: { b: ['eec', 'hmu', 'pma', 'tla'].concat(SYS.sens), pipes: { fuel: .25, oil: .2, air: .2, bleed: .2, servo: .4, ai: .2, elec: .5 }, hz: 1, ghost: 1, cowls: 0, open: 1 },
-  k9: { b: SYS.bleed.concat(['rds', 'agb']), pipes: { fuel: .25, oil: .25, air: .25, bleed: 1, servo: .25, ai: .6, elec: 1 }, hz: .25, ghost: 1, cowls: 0 },
-  k12: { b: SYS.ice.concat(['prsov']), pipes: { fuel: .2, oil: .2, air: .2, bleed: .6, servo: .2, ai: 1, elec: .2 }, hz: .2, ghost: 1, cowls: 0 },
-  k7: { b: SYS.vib, pipes: { fuel: .25, oil: 1, air: .25, bleed: .25, servo: .25, ai: .25, elec: .25 }, hz: .4, ghost: 1, cowls: 0 },
-  k11: { b: ['eec'], pipes: { fuel: .2, oil: .2, air: .2, bleed: .2, servo: .2, ai: .2, elec: .2 }, hz: .5, ghost: 1, cowls: 0, open: 1 },
-  k10: { b: ['eec'], dim: .4, pipes: { fuel: .4, oil: .4, air: .4, bleed: .4, servo: .4, ai: .4, elec: .4 }, hz: .4, ghost: 0, cowls: 1, twin: 1 }
+  intro: { b: [], dim: .6, pipes: pp({ fuel: 1, oil: .5, air: .5, bleed: .5, servo: .5, ai: .5, elec: .5 }), w: [], ghost: 0, cowls: 1 },
+  k6: { b: SYS.sens.concat(['eec', 'tla']), pipes: pp({}), w: ['sT12', 'sN1', 'sT25', 'sPS3', 'sT3', 'sEGT', 'sN2', 'tla'], ghost: 1, cowls: 0 },
+  k4: { b: SYS.fuel.concat(['oil']), pipes: pp({ fuel: 1, oil: .7 }), w: [], ghost: 1, cowls: 0 },
+  k8: { b: SYS.start.concat(['nozzles', 'manifold']), pipes: pp({ fuel: .6, air: 1 }), w: [], ghost: 1, cowls: 0 },
+  k1: { b: ['sN2', 'eec', 'hmu', 'manifold', 'nozzles', 'fm', 'sov'], pipes: pp({ fuel: 1 }), pk: ['toFm', 'toSov', 'toManifold'], w: ['sN2', 'hmu'], ghost: 1, cowls: 0, loop: 1 },
+  k13: { b: ['sEGT'], pipes: pp({}), w: [], ghost: 1, cowls: 0 },
+  k2: { b: ['sPS3', 'eec', 'hmu', 'manifold', 'nozzles', 'tla', 'sN1'], pipes: pp({ fuel: 1 }), w: [], ghost: 1, cowls: 0 },
+  k5: { b: SYS.vg, pipes: pp({ servo: 1 }), w: [], ghost: 1, cowls: 0 },
+  k3: { b: ['eec', 'hmu', 'tla', 'sN1', 'sN2', 'sT12', 'sPS3', 'sEGT'], pipes: pp({}), w: W7, ghost: 1, gk: .5, cowls: 0, open: 1 },
+  k9: { b: SYS.bleed.concat(['rds', 'agb']), pipes: pp({ bleed: 1, ai: .6, elec: 1 }), w: [], ghost: 1, cowls: 0 },
+  k12: { b: SYS.ice.concat(['prsov']), pipes: pp({ bleed: .6, ai: 1 }), w: [], ghost: 1, cowls: 0 },
+  k7: { b: SYS.vib, pipes: pp({ oil: 1 }), w: [], ghost: 1, cowls: 0 },
+  k11: { b: ['eec'], pipes: pp({}), w: W7, ghost: 1, gk: .5, cowls: 0, open: 1 },
+  k10: { b: ['eec'], dim: .4, pipes: pp({ fuel: .4, oil: .4 }), w: [], ghost: 0, cowls: 1, twin: 1 }
 };
 PRESET.overview = PRESET.intro; PRESET.finish = PRESET.intro;
 /* poses (spec 4.3): [target, az, el, fitW, fitH, portrait: [target|null, az, fitW, fitH]] */
 const POSES = {
   overview: [[-0.25, 0, 0], 22, 8, 10.4, 5.2, [[-0.6, 0, 0], 64, 7.6, 5.2]],
-  k6: [[-0.4, 0, 0], 14, 10, 9.6, 4.6, [null, 58, 7.4, 5.0]],
-  k4: [[-0.8, -0.9, 1.0], 10, -4, 5.2, 3.4, [null, 34, 4.0, 3.8]],
-  k8: [[-1.0, -0.8, 1.0], 20, -7, 5.0, 3.4, [null, 40, 3.8, 3.8]],
-  k1: [[-1.0, -0.2, 0.6], 12, 6, 7.0, 3.8, [null, 50, 5.4, 4.4]],
-  k13: [[2.0, 0.9, 0.5], -14, 14, 2.2, 1.6, [null, -30, 2.0, 2.0]],
+  k6: [[-0.25, 0, 0], 14, 10, 10.8, 5.0, [null, 58, 7.6, 5.2]],
+  k4: [[-0.7, -0.8, 0.9], 10, -4, 5.6, 3.6, [null, 30, 5.2, 4.6]],
+  k8: [[-0.7, -0.6, 0.9], 20, -7, 5.4, 3.6, [null, 40, 4.0, 4.0]],
+  k1: [[-1.2, -0.4, 0.8], 12, 6, 6.4, 3.8, [null, 50, 5.0, 4.4]],
+  k13: [[1.55, 0, 0], -24, 12, 4.0, 2.6, [null, -40, 3.0, 3.0]],
   k2: [[-0.3, 0.3, 0], 8, 12, 8.4, 4.2, [null, 52, 6.4, 4.6]],
-  k5: [[-1.5, 0.75, 0.3], 6, 16, 2.6, 1.6, [null, 20, 2.2, 2.0]],
-  k3: [[-2.55, -1.3, 1.6], 22, -30, 3.6, 2.6, [null, 26, 2.6, 3.0]],
+  k5: [[-1.65, 0.45, 0.35], 4, 14, 3.6, 2.4, [null, 24, 2.8, 2.8]],
+  k3: [[-2.55, -1.34, 1.66], 12, -28, 1.9, 1.35, [null, 14, 1.5, 1.7]],
   k9: [[-1.0, 0.5, 0.8], 6, 18, 5.0, 3.6, [null, 30, 4.0, 4.0]],
-  k12: [[-4.5, 0.9, 0.6], 52, 10, 3.6, 3.4, [null, 62, 3.2, 3.6]],
-  k7: [[-2.9, 0, 0], 40, 8, 5.0, 4.6, [null, 60, 4.6, 4.8]],
-  k11: [[-2.75, -1.3, 1.6], 16, -34, 2.3, 1.6, [null, 20, 1.6, 1.9]],
+  k12: [[-4.4, 0.7, 0.5], 52, 10, 4.2, 3.8, [null, 62, 3.6, 4.0]],
+  k7: [[-3.0, 0, 0], 40, 8, 5.2, 4.8, [null, 60, 4.8, 5.0]],
+  k11: [[-2.6, -1.34, 1.66], 8, -26, 1.6, 1.15, [null, 10, 1.3, 1.5]],
   k10: [[-0.25, 0, 0], 22, 12, 11.0, 5.6, [null, 64, 8.0, 5.6]]
 };
 POSES.intro = POSES.overview; POSES.finish = POSES.overview;
@@ -110,11 +114,12 @@ const ENC = `
  #include <encodings_fragment>`;
 function pipeMat(hex) {
   return new T3.ShaderMaterial({
-    uniforms: { uT: U.time, uSpd: { value: 0 }, uOn: { value: 0 }, uLen: { value: 1 }, uLvl: { value: 1 }, uC: { value: col(hex) }, uRev: { value: 0 } },
-    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader: `uniform float uT;uniform float uSpd;uniform float uOn;uniform float uLen;uniform float uLvl;uniform vec3 uC;uniform float uRev;varying vec2 vUv;
+    uniforms: { uT: U.time, uSpd: { value: 0 }, uOn: { value: 0 }, uLen: { value: 1 }, uLvl: { value: 1 }, uC: { value: col(hex) }, uRev: { value: 0 }, uW: { value: 0 }, uP: { value: -1 }, uB: { value: 1 } },
+    vertexShader: 'uniform float uW;varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*uW,1.0);}',
+    fragmentShader: `uniform float uT;uniform float uSpd;uniform float uOn;uniform float uLen;uniform float uLvl;uniform vec3 uC;uniform float uRev;uniform float uP;uniform float uB;varying vec2 vUv;
 void main(){float u=uRev>0.5?1.0-vUv.x:vUv.x;float f=fract(u*uLen/0.12-uT*uSpd);float d=smoothstep(0.0,0.15,f)*(1.0-smoothstep(0.5,0.65,f))*uOn;
- vec3 body=vec3(0.106,0.125,0.153)+uC*0.10*uOn;vec3 c=mix(body,uC*1.5,d);float a=mix(0.55,1.0,d);
+ vec3 body=vec3(0.106,0.125,0.153)+uC*0.10*uOn;vec3 c=mix(body,uC*1.5*uB,d);float a=mix(0.55,1.0,d);
+ if(uP>-0.5){float q=(u-uP)*uLen/0.16;float pu=exp(-q*q);c+=vec3(1.0)*pu*1.6;a=max(a,pu);}
  c*=mix(0.3,1.0,uLvl);gl_FragColor=vec4(c,a*mix(0.35,1.0,uLvl));${ENC}
 }`,
     transparent: true, depthWrite: false
@@ -122,14 +127,14 @@ void main(){float u=uRev>0.5?1.0-vUv.x:vUv.x;float f=fract(u*uLen/0.12-uT*uSpd);
 }
 function wireMat(hex, dashed) {
   return new T3.ShaderMaterial({
-    uniforms: { uT: U.time, uRate: { value: 2 }, uLen: { value: 1 }, uLvl: { value: 1 }, uC: { value: col(hex) }, uDash: { value: dashed ? 1 : 0 }, uFail: { value: 0 }, uOut: { value: 0 }, uSeed: { value: Math.random() }, uHot: { value: 0 } },
+    uniforms: { uT: U.time, uRate: { value: 2 }, uLen: { value: 1 }, uLvl: { value: 1 }, uC: { value: col(hex) }, uDash: { value: dashed ? 1 : 0 }, uFail: { value: 0 }, uOut: { value: 0 }, uSeed: { value: Math.random() }, uHot: { value: 0 }, uP: { value: -1 } },
     vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader: `uniform float uT;uniform float uRate;uniform float uLen;uniform float uLvl;uniform vec3 uC;uniform float uDash;uniform float uFail;uniform float uOut;uniform float uSeed;uniform float uHot;varying vec2 vUv;
-void main(){float u=uOut>0.5?1.0-vUv.x:vUv.x;float p=fract(uT*uRate+uSeed);float q=(u-p)*uLen/0.18;float pulse=exp(-q*q)*(1.0-uFail);
- float dash=uDash>0.5?step(0.45,fract(vUv.x*uLen/0.07)):1.0;
- vec3 c=mix(uC,vec3(0.45),uFail);float a=(0.35+0.65*pulse+0.3*uHot)*dash*uLvl;
- if(uFail>0.5){a=0.5*step(0.5,fract(vUv.x*uLen/0.04))*uLvl;}
- gl_FragColor=vec4(c*(0.7+1.6*pulse+uHot),a);${ENC}
+    fragmentShader: `uniform float uT;uniform float uRate;uniform float uLen;uniform float uLvl;uniform vec3 uC;uniform float uDash;uniform float uFail;uniform float uOut;uniform float uSeed;uniform float uHot;uniform float uP;varying vec2 vUv;
+void main(){float u=uOut>0.5?1.0-vUv.x:vUv.x;float p=uP>-0.5?uP:fract(uT*uRate+uSeed);float q=(u-p)*uLen/0.14;float pulse=exp(-q*q)*(1.0-uFail);
+ float dash=uDash>0.5?step(0.4,fract(vUv.x*uLen/0.06)):1.0;
+ vec3 c=uC;float a=(0.55+0.45*pulse+0.3*uHot)*dash*uLvl;
+ if(uFail>0.5){c=vec3(0.42);a=0.85*step(0.5,fract(vUv.x*uLen/0.035+vUv.y*2.0))*uLvl;}
+ gl_FragColor=vec4(c*(0.75+2.2*pulse+uHot),a);${ENC}
 }`,
     transparent: true, depthWrite: false
   });
@@ -153,48 +158,69 @@ function arcPts(x, r, ph0, ph1, n) { const o = []; for (let i = 0; i <= n; i++) 
 function addPipe(fluid, hex, pts, r, key, rev) {
   const g = tubeAlong(pts, r || .022); const m = pipeMat(hex); m.uniforms.uLen.value = g.userData.len; m.uniforms.uRev.value = rev ? 1 : 0;
   const mesh = new T3.Mesh(g, m); mesh.renderOrder = 6; mesh.name = 'pipe:' + key; scene.add(mesh);
-  SYSM.pipes.push({ fluid, key, mesh, m }); return mesh;
+  SYSM.pipes.push({ fluid, key, mesh, m, r: r || .022, len: g.userData.len }); return mesh;
 }
-/* harness route from an anchor to the FADEC: out to a cable run, along, then in */
-function wireRoute(a, ch, out) {
-  const [x, r, ph] = a, off = ch ? 2.2 : -2.2; const eec = COMP.eec.a; const pts = [];
-  pts.push(P3(x, r, ph + off * .3));
-  if (r < 1.5) { pts.push(P3(x, 1.33, ph + off)); const xm = Math.max(-2.25, Math.min(x, -1.0)); pts.push(P3(xm, 1.33, lerp(ph, 135, .4) + off)); pts.push(P3(-2.3, 1.36, 132 + off)); pts.push(P3(-2.4, 2.0, 131 + off)); }
-  else { pts.push(P3(x, 2.05, ph + off)); pts.push(P3(lerp(x, -2.3, .5), 2.06, lerp(ph, 131, .6) + off)); }
-  pts.push(P3(eec[0] + .36, eec[1] - .02, eec[2] + off * .5));
-  return pts;
+/* harness (P0-5): two flat ribbons, A solid on the inside and B dashed 0.035 above it. Each wire
+   runs out radially to the core cowl, round to its own lane, forward along the cowl, straight up
+   through the fan frame, forward on the fan case, and turns in right angles into a connector on
+   the box's aft face. Lanes are ordered by axial position, so no two wires ever cross. */
+const HZ = { order: ['sT25', 'sN1', 'sN2', 'tla', 'hmu', 'sT3', 'sPS3', 'sEGT'], front: ['sT12'], xRise: -1.86, face: -2.27, rBox: 2.12,
+  anchor: { sEGT: [1.55, 1.18, 96], sN1: [-2.85, .7, 100], hmu: [-1.05, 2.2, 168], sN2: [-1.58, 2.2, 136], tla: [-1.2, 2.16, 14] } };
+const HZW = HZ.order.concat(HZ.front);
+function densify(pts, step) { const o = [pts[0]]; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(a.distanceTo(b) / step)); for (let k = 1; k <= n; k++) o.push(a.clone().lerp(b, k / n)); } return o; }
+function wireRoute(id, ch) {
+  const a = HZ.anchor[id] || COMP[id].a, dr = ch ? .035 : 0, rc = x => radiusAt('coreCowlOut', x) + .03 + dr, rs = HZ.rBox - .02 + dr;
+  const out = []; const C = (x, r, ph) => out.push(P3(x, r, ph));
+  const arc = (x, r, p0, p1) => { const n = Math.max(1, Math.ceil(Math.abs(p1 - p0) / 3)); for (let k = 1; k <= n; k++) C(x, typeof r === 'function' ? r(x) : r, lerp(p0, p1, k / n)); };
+  const ax = (x0, x1, r, ph) => { const n = Math.max(1, Math.ceil(Math.abs(x1 - x0) / .08)); for (let k = 1; k <= n; k++) { const x = lerp(x0, x1, k / n); C(x, typeof r === 'function' ? r(x) : r, ph); } };
+  const [x, r, ph] = a; C(x, r, ph);
+  if (HZ.front.includes(id)) { const fx = COMP.eec.a[0] - .33, cph = COMP.eec.a[2] + (ch ? 1.2 : -1.2); C(x, rs, ph); arc(x, rs, ph, cph); ax(x, fx, rs, cph); return out; }
+  const j = HZ.order.indexOf(id), N = HZ.order.length, lane = 106 + j * 1.9, cph = COMP.eec.a[2] - 5.2 + j * 1.5, xt = HZ.face - .04 - .045 * (N - 1 - j);
+  if (r < 1.6) { C(x, rc(x), ph); arc(x, rc, ph, lane); ax(x, HZ.xRise, rc, lane); C(HZ.xRise, rs, lane); ax(HZ.xRise, xt, rs, lane); }
+  else { C(x, rs, ph); arc(x, rs, ph, lane); ax(x, xt, rs, lane); }
+  arc(xt, rs, lane, cph); ax(xt, HZ.face, rs, cph);
+  return out;
 }
-function addWire(id, a, ch, out) {
-  const g = tubeAlong(wireRoute(a, ch, out), SCN.tier === 'low' ? .007 : .0055, 64); const m = wireMat(ch ? SIGB : SIGA, ch);
-  m.uniforms.uLen.value = g.userData.len; m.uniforms.uOut.value = out ? 1 : 0; m.uniforms.uRate.value = out ? 1.6 : 2;
-  const mesh = new T3.Mesh(g, m); mesh.renderOrder = 7; mesh.name = 'wire:' + id + ':' + (ch ? 'B' : 'A'); scene.add(mesh);
-  SYSM.wires.push({ id, ch, out, mesh, m });
+function addWire(id, ch, outw) {
+  const pts = densify(wireRoute(id, ch), .03); const curve = new T3.CatmullRomCurve3(pts, false, 'centripetal');
+  const g = new T3.TubeGeometry(curve, pts.length * 2, .0085, 6, false); const len = curve.getLength(); const m = wireMat(ch ? SIGB : SIGA, ch);
+  m.uniforms.uLen.value = len; m.uniforms.uOut.value = outw ? 1 : 0; m.uniforms.uRate.value = outw ? .5 : .6;
+  const mesh = new T3.Mesh(g, m); mesh.renderOrder = 7; mesh.name = 'wire:' + id + ':' + (ch ? 'B' : 'A'); mesh.visible = false; scene.add(mesh);
+  SYSM.wires.push({ id, ch, out: outw, mesh, m, len });
 }
-
 /* ---------- the systems ---------- */
 function buildSystems() {
   const dev = () => cMat('#59616b', { m: .6, r: .38 });
   const pin = () => cMat('#dfe3e8', { m: .8, r: .25, e: '#ffffff', ek: 0 });
-  /* FADEC: tray, lid, two boards, connectors, status light (replaces the home page's box) */
-  { const [x, r, ph] = COMP.eec.a; const body = cMat('#1d2126', { m: .3, r: .55 });
-    const g = [at(gBox(.62, .09, .46), x, r - .04, ph)];
-    [-.15, -.05, .05, .15, -.1, .1].forEach((o, i) => g.push(at(gCylX(.026, .08, 10), x + .35, r - .03 + (i > 3 ? .045 : 0), ph, 0, 0, o)));
-    for (let i = 0; i < 4; i++) g.push(at(gBox(.05, .06, .05), x + (i < 2 ? -.26 : .26), r - .11, ph + (i % 2 ? 5.5 : -5.5)));
+  /* FADEC (P0-5): an open grey box, two separate boards with A and B labels, a divider, a lit
+     cross-link between the boards, a row of connectors on the engine side (aft face), a lid */
+  { const [x, r, ph] = COMP.eec.a; const body = cMat('#7d858f', { m: .55, r: .45 }), dark = cMat('#3a4048', { m: .5, r: .5 });
+    const g = [at(gBox(.62, .02, .46), x, r - .07, ph)];
+    [[0, .23], [0, -.23]].forEach(([dx, dz]) => g.push(at(gBox(.62, .13, .014), x + dx, r - .005, ph, 0, 0, dz)));
+    [-.31, .31].forEach(dx => g.push(at(gBox(.014, .13, .46), x + dx, r - .005, ph)));
+    g.push(at(gBox(.6, .1, .01), x, r - .02, ph));
     addComp('eec', g, body);
-    const lid = addComp('eec', [at(gBox(.62, .07, .46), 0, 0, 0)].concat([0, 1, 2, 3].map(i => at(gBox(.56, .025, .02), 0, .045, 0, 0, 0, -.15 + .1 * i))), body);
-    lid.geometry.translate(0, 0, 0); lid.userData.lid = { x, r: r + .04, ph };
-    lid.applyMatrix4(basisAt(ph)); lid.position.copy(P3(x, r + .04, ph)); SYSM.fx.lid = lid;
-    const bA = cMat('#1b2a22', { m: .2, r: .6, e: SIGA, ek: .5 }), bB = cMat('#2a1b22', { m: .2, r: .6, e: SIGB, ek: .5 });
-    const brd = (dz, m) => { const q = new T3.Mesh(mergeG([at(gBox(.52, .012, .19), x, r + .005, ph, 0, 0, 0)]), m); q.geometry.applyMatrix4(new T3.Matrix4()); scene.add(q); return q; };
-    const off = .105; const nT = new T3.Vector3(0, -Math.sin(ph * DEG), Math.cos(ph * DEG));
-    SYSM.fx.boardA = brd(0, bA); SYSM.fx.boardA.position.copy(nT.clone().multiplyScalar(-off)); SYSM.fx.boardB = brd(0, bB); SYSM.fx.boardB.position.copy(nT.clone().multiplyScalar(off));
-    SYSM.fx.boardMats = [bA, bB];
+    /* connectors: two rows on the aft face, B above A, one pair per wire lane */
+    const cg = []; for (let j = 0; j < HZ.order.length; j++) { const cph = ph - 5.2 + j * 1.5; [0, .035].forEach(dr => cg.push(at(gBox(.05, .028, .036), HZ.face - .015, HZ.rBox - .02 + dr, cph))); }
+    [0, .035].forEach(dr => cg.push(at(gBox(.05, .028, .036), x - .33, HZ.rBox - .02 + dr, ph - 1.2 + (dr ? 2.4 : 0))));
+    addComp('eec', cg, dark);
+    const lid = addComp('eec', [at(gBox(.62, .02, .46), 0, 0, 0)].concat([0, 1, 2, 3].map(i => at(gBox(.56, .02, .016), 0, .018, 0, 0, 0, -.15 + .1 * i))), body);
+    lid.userData.lid = { x, r: r + .07, ph }; lid.applyMatrix4(basisAt(ph)); lid.position.copy(P3(x, r + .07, ph)); SYSM.fx.lid = lid;
+    const bA = cMat('#16241c', { m: .2, r: .6, e: SIGA, ek: .5 }), bB = cMat('#26161d', { m: .2, r: .6, e: SIGB, ek: .5 }); bA.userData.keepT = bB.userData.keepT = 1;
+    const nT = new T3.Vector3(0, -Math.sin(ph * DEG), Math.cos(ph * DEG)), off = .11;
+    const brd = (o, m) => { const q = new T3.Mesh(mergeG([at(gBox(.54, .014, .19), x, r - .045, ph), at(gBox(.1, .03, .08), x - .1, r - .028, ph), at(gBox(.06, .03, .06), x + .12, r - .028, ph)]), m); q.position.copy(nT.clone().multiplyScalar(o)); scene.add(q); return q; };
+    SYSM.fx.boardA = brd(-off, bA); SYSM.fx.boardB = brd(off, bB); SYSM.fx.boardMats = [bA, bB];
     /* traces as thin emissive lines (lit by coverage at stop 12) */
-    const trG = []; for (let i = 0; i < 8; i++) trG.push(at(gBox(.42 * (.5 + .5 * ((i * 37) % 10) / 10), .004, .006), x - .03, r + .013, ph, 0, 0, -.08 + i * .022));
-    const trM = cMat('#222', { m: 0, r: .6, e: '#ff4f00', ek: 0 }); SYSM.fx.traces = [];
+    const trG = []; for (let i = 0; i < 7; i++) trG.push(at(gBox(.44 * (.5 + .5 * ((i * 37) % 10) / 10), .006, .008), x - .02, r - .036, ph, 0, 0, -.075 + i * .025));
+    const trM = new T3.MeshBasicMaterial({ color: col('#ff7a3d'), transparent: true, opacity: 0, depthWrite: false }); SYSM.fx.traces = [];
     [-off, off].forEach(o => { const q = new T3.Mesh(mergeG(trG.map(g0 => g0.clone())), trM); q.position.copy(nT.clone().multiplyScalar(o)); scene.add(q); SYSM.fx.traces.push(q); }); trG.forEach(g0 => g0.dispose());
     SYSM.fx.traceMat = trM;
-    const st = new T3.Mesh(new T3.SphereGeometry(.028, 12, 8), cMat('#123322', { m: 0, r: .4, e: '#f4f1ea', ek: 1.5 })); st.position.copy(P3(x + .2, r + .09, ph + 4)); scene.add(st); SYSM.fx.status = st;
+    /* the cross-link: a bright bar across the divider */
+    const xl = new T3.Mesh(at(gBox(.05, .012, .24), x + .2, r - .025, ph), new T3.MeshBasicMaterial({ color: col('#f4f1ea'), transparent: true, opacity: .9 })); scene.add(xl); SYSM.fx.xlink = xl;
+    /* A and B labels that always face the camera */
+    SYSM.fx.labels = ['A', 'B'].map((L0, i) => { const tex = canvasTex(64, 64, (c2) => { c2.fillStyle = i ? SIGB : SIGA; c2.beginPath(); c2.arc(32, 32, 28, 0, 7); c2.fill(); c2.fillStyle = '#0c0f14'; c2.font = '700 38px Inter Tight, system-ui, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText(L0, 32, 34); }, true);
+      const sp = new T3.Sprite(new T3.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); sp.scale.set(.1, .1, .1); sp.position.copy(P3(x - .18, r + .1, ph).add(nT.clone().multiplyScalar(i ? off : -off))); sp.renderOrder = 12; scene.add(sp); return sp; });
+    const st = new T3.Mesh(new T3.SphereGeometry(.022, 12, 8), cMat('#123322', { m: 0, r: .4, e: '#f4f1ea', ek: 1.5 })); st.position.copy(P3(x + .26, r + .02, ph)); scene.add(st); SYSM.fx.status = st;
     COMP.eec.c = P3(x, r, ph); }
   /* gearbox crescent */
   { const g = []; for (let ph = 118; ph < 200; ph += 6) g.push(at(gBox(.9, .26, .26), -2.0, 2.2, ph + 3)); addComp('agb', g, cMat('#4a5058', { m: .6, r: .45 })); }
@@ -211,7 +237,7 @@ function buildSystems() {
   addComp('filter', [at(gCylR(.07, .22, 14), -1.10, 2.10, 158), at(gCylR(.08, .03, 14), -1.10, 2.22, 158)], cMat('#5d6450', { m: .5, r: .4 }));
   /* metering unit with a glowing slot whose length follows the valve */
   { addComp('hmu', [at(gBox(.36, .26, .30), -1.05, 2.20, 168), at(gCylR(.04, .08, 12), -1.15, 2.37, 168), at(gCylR(.04, .08, 12), -0.95, 2.37, 168)], cMat('#5d6450', { m: .55, r: .4 }));
-    const slot = new T3.Mesh(gBox(.26, .03, .02), new T3.MeshBasicMaterial({ color: col(FUELC) })); slot.applyMatrix4(basisAt(168)); slot.position.copy(P3(-1.05, 2.2, 168).add(new T3.Vector3(0, -Math.sin(168 * DEG), Math.cos(168 * DEG)).multiplyScalar(.155))); scene.add(slot); SYSM.fx.slot = slot; }
+    const slot = new T3.Mesh(gBox(.3, .07, .03), new T3.MeshBasicMaterial({ color: col(FUELC) })); slot.applyMatrix4(basisAt(168)); slot.position.copy(P3(-1.05, 2.2, 168).add(new T3.Vector3(0, -Math.sin(168 * DEG), Math.cos(168 * DEG)).multiplyScalar(.155))); scene.add(slot); SYSM.fx.slot = slot; }
   addComp('fm', [at(gCylX(.06, .16, 14), -0.60, 1.28, 152)], dev());
   addComp('sov', [at(gBox(.09, .09, .09), -0.40, 1.26, 152), at(gBox(.02, .09, .02), -0.40, 1.33, 152)], dev());
   { const t = new T3.TorusGeometry(.98, .018, 8, SCN.tier === 'low' ? 64 : 96); t.rotateY(Math.PI / 2); t.translate(.10, 0, 0); addComp('manifold', [t], cMat('#9aa86a', { m: .8, r: .3 }));
@@ -227,26 +253,49 @@ function buildSystems() {
   { const sp = new T3.SpriteMaterial({ color: col('#bfe1ff'), transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false });
     SYSM.fx.sparks = [60, 150].map(ph => { const s = new T3.Sprite(sp); s.scale.set(.18, .18, .18); s.position.copy(P3(.22, .80, ph)); scene.add(s); return s; }); SYSM.fx.sparkMat = sp;
     const pl = new T3.PointLight(0xbfe1ff, 0, 2.5); pl.position.copy(P3(.22, .8, 60)); scene.add(pl); SYSM.fx.sparkL = pl; }
-  /* variable vanes: unison rings, lever arms, actuator */
-  { const g = []; [-1.88, -1.66, -1.46, -1.28].forEach(x => { const R = radiusAt('coreOuter', x) + .06; const t = new T3.TorusGeometry(R, .012, 6, 72); t.rotateY(Math.PI / 2); t.translate(x, 0, 0); g.push(t); });
-    const rings = new T3.Mesh(mergeG(g), cMat('#c9963a', { m: .8, r: .35 })); scene.add(rings); rings.name = 'comp:vsv'; rings.userData.comp = 'vsv'; SYSM.comps.vsv = { id: 'vsv', meshes: [rings], mats: [rings.material], lvl: 1, cur: 1, hi: 0 }; SYSM.fx.rings = rings;
+  /* variable vanes (P0-6): three rows of 18 real vanes with spindles, lever arms and unison rings.
+     They replace the first three stator rows of the home engine and pivot through the full schedule. */
+  { const rowsX = []; E.blades.filter(b => /compS/.test(b.name)).forEach(b => b.userData.inst.forEach(o => { if (o.row && o.row.x > -1.95 && o.row.x < -1.2 && !rowsX.some(v => Math.abs(v - o.row.x) < .01)) rowsX.push(o.row.x); }));
+    rowsX.sort((p, q) => p - q); const RX = rowsX.slice(0, 3); while (RX.length < 3) RX.push(-1.86 + .21 * RX.length);
+    const Z4 = new T3.Matrix4().makeScale(0, 0, 0);
+    E.blades.filter(b => /compS/.test(b.name)).forEach(b => { let ch = 0; b.userData.inst.forEach((o, i) => { if (o.row && RX.some(v => Math.abs(v - o.row.x) < .01)) { b.setMatrixAt(i, Z4); ch = 1; } }); if (ch) b.instanceMatrix.needsUpdate = true; });
+    const NV = 18, rows = RX.map(xr => ({ x: xr, hub: radiusAt('coreInner', xr) + .01, tip: radiusAt('coreOuter', xr) - .01 }));
+    const vg = gBox(.17, 1, .014); vg.translate(0, .5, 0); const le = gBox(.024, 1, .024); le.translate(-.085, .5, 0);
+    const arm = mergeG([(() => { const q = gBox(.09, .014, .016); q.translate(-.045, 0, 0); return q; })(), (() => { const q = gCylR(.01, .1, 6); q.translate(0, -.05, 0); return q; })(), (() => { const q = gCylR(.014, .03, 8); q.translate(-.09, 0, 0); return q; })()]);
+    const vM = cMat('#d8dde3', { m: .85, r: .28 }), aM = cMat('#c9963a', { m: .8, r: .35 }), lM = new T3.MeshBasicMaterial({ color: col('#ff7a3d') });
+    const n = rows.length * NV; const iv = new T3.InstancedMesh(vg, vM, n), il = new T3.InstancedMesh(le, lM, n), ia = new T3.InstancedMesh(arm, aM, n);
+    [iv, il, ia].forEach(m => { m.name = 'comp:vsv'; m.userData.comp = 'vsv'; m.userData.keepVis = 1; m.frustumCulled = false; scene.add(m); });
+    SYSM.vg = { rows, NV, iv, il, ia, lM };
+    const g = []; rows.forEach(rw => { const t = new T3.TorusGeometry(rw.tip + .1, .014, 6, 72); t.rotateY(Math.PI / 2); t.translate(rw.x - .09, 0, 0); g.push(t); });
+    const rings = new T3.Mesh(mergeG(g), aM); scene.add(rings); rings.name = 'comp:vsv'; rings.userData.comp = 'vsv';
+    SYSM.comps.vsv = { id: 'vsv', meshes: [rings, iv, ia], mats: [aM, vM], lvl: 1, cur: 1, hi: 0 }; SYSM.fx.rings = rings;
     addComp('vsvram', [at(gCylX(.045, .32, 12), -1.6, 1.08, 100), at(gBox(.04, .18, .04), -1.42, 1.0, 100)], dev());
-    const rod = new T3.Mesh(gCylX(.018, .2, 8), cMat('#dfe3e8', { m: 1, r: .2 })); rod.position.copy(P3(-1.78, 1.08, 100)); scene.add(rod); SYSM.fx.rod = rod;
-    /* the real vane rows of the home engine, rotated about their radial axis */
-    E.blades.filter(b => /compS/.test(b.name)).forEach(b => { const inst = b.userData.inst; const sel = []; inst.forEach((o, i) => { if (o.row && o.row.x > -1.95 && o.row.x < -1.2) sel.push(i); }); if (sel.length) SYSM.vanes.push({ im: b, sel }); });
+    const rod = new T3.Mesh(gCylX(.02, .26, 8), cMat('#dfe3e8', { m: 1, r: .2 })); scene.add(rod); SYSM.fx.rod = rod;
     SYSM.vAng = 0; }
-  /* bleed doors */
-  { const R = .93, x = -2.0; for (let i = 0; i < 12; i++) { const ph = i * 30 + 15; const piv = new T3.Group(); piv.applyMatrix4(basisAt(ph)); piv.position.copy(P3(x - .06, R + .04, ph)); const d = new T3.Mesh(gBox(.12, .012, .14), cMat('#8f969e', { m: .9, r: .35 })); d.position.set(.06, 0, 0); piv.add(d); scene.add(piv); SYSM.doors.push(piv); d.userData.comp = 'vbv'; }
-    const C = SYSM.comps.vbv = { id: 'vbv', meshes: SYSM.doors.map(p => p.children[0]), mats: [], lvl: 1, cur: 1, hi: 0 }; C.mats = C.meshes.map(m => m.material); }
+  /* bleed doors (P0-6): 12 doors that open into real gaps, with blue air escaping */
+  { const R = .9, x = -2.06; for (let i = 0; i < 12; i++) { const ph = i * 30 + 15; const piv = new T3.Group(); piv.applyMatrix4(basisAt(ph)); piv.position.copy(P3(x - .08, R + .03, ph)); const d = new T3.Mesh(gBox(.16, .014, .2), cMat('#a9b0b8', { m: .9, r: .35 })); d.position.set(.08, 0, 0); piv.add(d); scene.add(piv); SYSM.doors.push(piv); d.userData.comp = 'vbv'; }
+    const C = SYSM.comps.vbv = { id: 'vbv', meshes: SYSM.doors.map(p => p.children[0]), mats: [], lvl: 1, cur: 1, hi: 0 }; C.mats = C.meshes.map(m => m.material);
+    const hole = new T3.Mesh(mergeG(Array.from({ length: 12 }, (_, i) => at(gBox(.16, .006, .2), x, R + .02, i * 30 + 15))), new T3.MeshBasicMaterial({ color: col('#05070a') })); scene.add(hole); SYSM.fx.holes = hole;
+    const cone = new T3.CylinderGeometry(.02, .09, 1, 10, 1, true); cone.translate(0, .5, 0);
+    const im = new T3.InstancedMesh(cone, new T3.MeshBasicMaterial({ color: col('#8fd0ff'), transparent: true, opacity: .5, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }), 12); im.renderOrder = 8; im.frustumCulled = false; scene.add(im); SYSM.fx.vbvAir = im; }
+  /* compressor stall patch (vg.stall): a flickering dark-orange sector on the first rotor rows */
+  { const g = new T3.CylinderGeometry(.84, .84, .5, 32, 1, true, 0, 1.9); g.rotateZ(Math.PI / 2); g.translate(-1.7, 0, 0); const m = new T3.MeshBasicMaterial({ color: col('#ff4f00'), transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }); const st = new T3.Mesh(g, m); st.visible = false; st.renderOrder = 9; scene.add(st); SYSM.fx.stall = st; }
+  /* spool halo (stop 4): warm when the core runs fast of the target, cool when slow */
+  { const g = new T3.CylinderGeometry(.9, .86, 1.7, 48, 1, true); g.rotateZ(Math.PI / 2); g.translate(-1.05, 0, 0); const m = new T3.MeshBasicMaterial({ color: col('#ff7a2e'), transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }); const h = new T3.Mesh(g, m); h.visible = false; h.renderOrder = 9; scene.add(h); SYSM.fx.halo = h; }
   /* bleed ports, valve */
   addComp('bleed5', [at(gCylR(.06, .22, 12), -1.05, .95, 40)], dev());
   addComp('bleed9', [at(gCylR(.06, .22, 12), -0.40, .86, 40)], dev());
   addComp('prsov', [at(gCylR(.09, .16, 14), -0.6, 1.75, 24)], dev());
   /* anti-ice: duct ring inside the lip nose */
   { const t = new T3.TorusGeometry(2.0, .035, 8, 96); t.rotateY(Math.PI / 2); t.translate(-4.86, 0, 0); addComp('aiduct', [t, at(gCylR(.05, .12, 12), -3.0, 2.08, 40)], cMat('#8f969e', { m: .9, r: .3 })); }
-  /* ice crust on the lip (scaled with thickness) */
-  { const prof = L.lip.filter(p => p[0] < -4.6).map(p => new T3.Vector2(p[1], p[0])); const g = new T3.LatheGeometry(prof, 96); g.rotateZ(-Math.PI / 2);
-    const m = new T3.MeshStandardMaterial({ color: col('#e8f2ff'), roughness: .9, metalness: 0, transparent: true, opacity: .9 }); const ice = new T3.Mesh(g, m); ice.visible = false; scene.add(ice); SYSM.fx.ice = ice; }
+  /* ice crust on the lip and spinner (P0-6): grows along the surface normal with ice.thick */
+  { const crust = (pts, lat) => { const g = new T3.LatheGeometry(pts, 96); g.rotateZ(-Math.PI / 2); const m = new T3.MeshStandardMaterial({ color: col('#eef6ff'), roughness: .85, metalness: 0, transparent: true, opacity: .92 });
+      m.userData.th = { value: 0 }; m.onBeforeCompile = sh => { sh.uniforms.uTh = m.userData.th; sh.vertexShader = 'uniform float uTh;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normal * uTh;'); };
+      const q = new T3.Mesh(g, m); q.visible = false; scene.add(q); return q; };
+    const lipP = L.lip.filter(p => p[0] < -4.55).map(p => new T3.Vector2(p[1], p[0]));
+    const spP = L.spinner.filter(p => p[1] > .02).map(p => new T3.Vector2(p[1] + .004, p[0]));
+    SYSM.fx.ice = [crust(lipP), crust(spP)];
+    const ch = new T3.InstancedMesh(new T3.IcosahedronGeometry(.05, 0), new T3.MeshStandardMaterial({ color: col('#eef6ff'), roughness: .7, metalness: 0 }), 14); ch.visible = false; ch.frustumCulled = false; scene.add(ch); SYSM.fx.chunks = ch; }
   /* sensors */
   addComp('sT12', [at(gCylR(.012, .16, 8), -3.7, 1.92, 60)], pin());
   { const g = [at(gCylR(.014, .16, 8), -2.85, .66, 100)]; addComp('sN1', g, pin());
@@ -254,8 +303,10 @@ function buildSystems() {
   addComp('sT25', [at(gCylR(.012, .16, 8), -1.95, .95, 80)], pin());
   addComp('sPS3', [at(gCylR(.02, .08, 8), -0.10, .90, 95)], pin());
   addComp('sT3', [at(gCylR(.012, .16, 8), -0.12, .90, 70)], pin());
-  { const g = []; for (let i = 0; i < 8; i++) g.push(at(gCylR(.013, .2, 8), 1.55, .88, i * 45 + 22.5)); const t = new T3.TorusGeometry(.98, .008, 6, 64); t.rotateY(Math.PI / 2); t.translate(1.55, 0, 0); g.push(t);
-    addComp('sEGT', g, cMat('#dfe3e8', { m: .8, r: .3, e: '#ff9a3c', ek: .2 })); }
+  /* eight EGT probes (P0-7): rods through the casing with a glowing tip in the gas, on a harness ring */
+  { const g = []; for (let i = 0; i < 8; i++) { const ph = i * 45 + 22.5; g.push(at(gCylR(.018, .44, 8), 1.55, 1.1, ph)); g.push(at(gBox(.07, .05, .07), 1.55, 1.34, ph)); } const t = new T3.TorusGeometry(1.4, .012, 6, 96); t.rotateY(Math.PI / 2); t.translate(1.55, 0, 0); g.push(t);
+    addComp('sEGT', g, cMat('#c9ced4', { m: .85, r: .3 }));
+    const tips = new T3.InstancedMesh(new T3.SphereGeometry(.04, 12, 8), new T3.MeshBasicMaterial({ color: col('#ff9a3c') }), 8); const M = new T3.Matrix4(); for (let i = 0; i < 8; i++) { M.makeTranslation(...P3(1.55, .88, i * 45 + 22.5).toArray()); tips.setMatrixAt(i, M); } tips.frustumCulled = false; scene.add(tips); SYSM.fx.egtTips = tips; }
   addComp('sN2', [at(gCylR(.016, .14, 8), -1.58, 2.2, 136)], pin());
   addComp('sVib1', [at(gBox(.06, .06, .06), -2.9, .5, 20)], pin());
   addComp('sVib2', [at(gBox(.06, .06, .06), 2.95, 1.16, 0)], pin());
@@ -287,15 +338,23 @@ function buildSystems() {
   addPipe('bleed', '#ff9a3c', [P3(-0.6, 1.82, 24), P3(-0.6, 2.05, 12), P3(-0.6, 2.16, 6)], .055, 'toPylon');
   addPipe('ai', '#ff9a3c', [P3(-0.65, 2.0, 30), P3(-1.6, 2.08, 38), P3(-3.0, 2.08, 40), P3(-4.3, 2.06, 40), P3(-4.8, 2.0, 40)], .035, 'antiIce');
   addPipe('elec', SIGA, [P3(-1.05, 2.38, 124)].concat(arcPts(-1.0, 2.16, 120, 20, 7)).concat([P3(-0.9, 2.16, 8)]), .02, 'genCable');
-  /* harness: two wires per sensor in, two per actuator out */
-  [['sT12', 0], ['sN1', 0], ['sT25', 0], ['sPS3', 0], ['sT3', 0], ['sEGT', 0], ['sN2', 0], ['sVib1', 0], ['tla', 0], ['pma', 0], ['hmu', 1], ['vsvram', 1], ['vbv', 1], ['ign', 1], ['sav', 1], ['aiduct', 1]].forEach(([id, out]) => {
-    let a = COMP[id].a; if (id === 'sEGT') a = [1.55, .98, 112]; if (id === 'aiduct') a = [-3.0, 2.08, 40]; if (id === 'ign') a = [-.5, 1.30, 118]; if (id === 'vbv') a = [-2.0, 1.0, 80];
-    addWire(id, a, 0, out); addWire(id, a, 1, out); });
+  /* harness: one A and one B wire per signal on the bench boards (in from sensors, out to the metering valve) */
+  HZW.forEach(id => { addWire(id, 0, id === 'hmu'); addWire(id, 1, id === 'hmu'); });
   Object.keys(SYSM.comps).forEach(id => { if (!SYSM.comps[id].ext) compProxy(id); });
   /* proxies for fan and lip from geometry we know */
   [['fan', [-3.5, 0, 0], [.6, 3.9, 3.9]], ['lip', [-4.75, 0, 0], [.6, 4.4, 4.4]]].forEach(([id, c, s]) => { const px = new T3.Mesh(new T3.BoxGeometry(...s), new T3.MeshBasicMaterial({ visible: false })); px.position.set(...c); px.visible = false; px.userData.comp = id; px.userData.low = 1; scene.add(px); SYSM.proxies.push(px); SYSM.comps[id].center = P3(c[0], id === 'fan' ? 1.4 : 2.0, 90); });
   /* surge flash shell inside the HP compressor */
   { const g = new T3.CylinderGeometry(.8, .95, 2.2, 48, 1, true); g.rotateZ(Math.PI / 2); g.translate(-1.3, 0, 0); const m = new T3.MeshBasicMaterial({ color: col('#ff7a2e'), transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }); const s = new T3.Mesh(g, m); s.renderOrder = 9; scene.add(s); SYSM.fx.surge = s; }
+  /* sensor nodes: a bright bead at each signal's source so the sensor reads at any distance */
+  SYSM.fx.nodes = HZW.concat(['sVib1', 'sVib2']).map(id => { const a = HZ.anchor[id] || COMP[id].a; const m = new T3.Mesh(new T3.SphereGeometry(.05, 12, 8), new T3.MeshBasicMaterial({ color: col('#f4f1ea'), transparent: true, depthTest: false })); m.position.copy(P3(a[0], a[1], a[2])); m.renderOrder = 12; m.visible = false; m.userData.id = id; scene.add(m); return m; });
+  /* the fan's orbit path (stop 11): a ring the shaft centre runs round, scaled with the orbit */
+  { const o = new T3.Mesh(new T3.TorusGeometry(1, .3, 6, 48), new T3.MeshBasicMaterial({ color: col('#ff7a3d'), transparent: true, depthTest: false })); o.rotation.y = Math.PI / 2; o.position.x = -3.9; o.renderOrder = 12; o.visible = false; scene.add(o); SYSM.fx.orbit = o; }
+  /* bird strike flash at the fan face (world.fx.bird) */
+  { const m = new T3.MeshBasicMaterial({ color: col('#fff1d6'), transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }); const d = new T3.Mesh(new T3.CircleGeometry(1.95, 48), m); d.rotation.y = Math.PI / 2; d.position.x = -3.75; d.visible = false; d.renderOrder = 11; scene.add(d); SYSM.fx.birdFlash = d; }
+  /* light-off: flame points round the annulus that spread from the two igniters */
+  { const n = 40, pos = new Float32Array(n * 3), colA = new Float32Array(n * 3); SYSM.fx.flPhi = []; for (let i = 0; i < n; i++) { const ph = i * 360 / n, p = P3(.42, .72, ph); pos.set([p.x, p.y, p.z], i * 3); SYSM.fx.flPhi.push(ph); }
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.BufferAttribute(pos, 3)); g.setAttribute('color', new T3.BufferAttribute(colA, 3));
+    const pm = new T3.PointsMaterial({ size: .45, map: canvasTex(64, 64, (c2) => { const gr = c2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, '#ffffffaa'); gr.addColorStop(1, '#fff0'); c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64); }), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: T3.AdditiveBlending }); const pts = new T3.Points(g, pm); pts.visible = false; pts.renderOrder = 11; pts.frustumCulled = false; scene.add(pts); SYSM.fx.flameRing = pts; }
   /* bird streak */
   { const m = new T3.MeshBasicMaterial({ color: col('#f4f1ea'), transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false }); const s = new T3.Mesh(new T3.CylinderGeometry(.02, .07, 1.2, 8), m); s.rotation.z = Math.PI / 2; s.visible = false; scene.add(s); SYSM.fx.bird = s; }
   /* unbalance dot on a fan blade root and the trim weight */
@@ -312,12 +371,12 @@ function buildTwin() {
     for (let i = 0; i < P.length; i += step) { if (P[i][1] < .05) continue; for (let j = 0; j < NR; j++) { const a = P3(P[i][0], P[i][1], j * 360 / NR), b = P3(P[i][0], P[i][1], (j + 1) * 360 / NR); pos.push(a.x, a.y, a.z, b.x, b.y, b.z); } } });
   const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
   const m = new T3.LineBasicMaterial({ color: col(SIGA), transparent: true, opacity: .45, depthWrite: false, depthTest: false });
-  const tw = new T3.LineSegments(g, m); tw.scale.set(1, 1.012, 1.012); tw.position.set(0, .02, 0); tw.visible = false; tw.renderOrder = 10; scene.add(tw); SYSM.fx.twin = tw;
+  const tw = new T3.LineSegments(g, m); tw.scale.set(1, 1.012, 1.012); tw.position.set(0, .02, 0); tw.renderOrder = 10; const TG = new T3.Group(); scene.add(TG); TG.visible = false; TG.add(tw); SYSM.fx.twin = tw; SYSM.fx.twinG = TG;
   /* twin fan: 18 radial strokes that spin with the twin's own estimate */
   const fp = []; for (let i = 0; i < 18; i++) { const a = P3(-3.5, .6, i * 20), b = P3(-3.4, 1.98, i * 20 + 8); fp.push(a.x, a.y, a.z, b.x, b.y, b.z); }
   const fg = new T3.BufferGeometry(); fg.setAttribute('position', new T3.Float32BufferAttribute(fp, 3));
-  const tf = new T3.LineSegments(fg, m.clone()); tf.material.opacity = .8; tf.visible = false; tf.renderOrder = 10; scene.add(tf); SYSM.fx.twinFan = tf;
-  const cr = new T3.Mesh(new T3.TorusGeometry(.76, .02, 6, 64), new T3.MeshBasicMaterial({ color: col('#ff7a2e'), transparent: true, opacity: .4, blending: T3.AdditiveBlending, depthWrite: false })); cr.rotation.y = Math.PI / 2; cr.position.set(.5, .02, 0); cr.visible = false; scene.add(cr); SYSM.fx.twinGlow = cr;
+  const tf = new T3.LineSegments(fg, m.clone()); tf.material.opacity = .8; tf.renderOrder = 10; TG.add(tf); SYSM.fx.twinFan = tf;
+  const cr = new T3.Mesh(new T3.TorusGeometry(.76, .02, 6, 64), new T3.MeshBasicMaterial({ color: col('#ff7a2e'), transparent: true, opacity: .4, blending: T3.AdditiveBlending, depthWrite: false })); cr.rotation.y = Math.PI / 2; cr.position.set(.5, .02, 0); TG.add(cr); SYSM.fx.twinGlow = cr;
 }
 
 /* ---------- camera ---------- */
@@ -334,7 +393,7 @@ function applyCam() {
   if (ctr) { ctr.target.copy(camS.target); }
 }
 function readCam() { const d = cam.position.clone().sub(ctr.target); const r = d.length(); camS.target = ctr.target.clone(); camS.d = r; camS.el = Math.asin(clamp(d.y / r, -1, 1)) / DEG; camS.az = Math.atan2(-d.x, d.z) / DEG; }
-function setOffset() { const s = APP.safe, W = APP.W, H = APP.H; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - (s.x + s.w / 2), H / 2 - (s.y + s.h / 2), W, H); cam.updateProjectionMatrix(); }
+function setOffset(nud) { const s = APP.safe, W = APP.W, H = APP.H; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - (s.x + s.w / 2) + (nud || 0), H / 2 - (s.y + s.h / 2) + (nud || 0) * .5, W, H); cam.updateProjectionMatrix(); }
 function flyTo(pose, d, ms) {
   if (!ctr) return; readCam();
   const to = { target: pose.target.clone(), az: pose.az, el: pose.el, d };
@@ -378,12 +437,13 @@ function drawLeaders() {
   if (hv) ids.push([hv, false]); if (f && f !== hv) ids.push([f, true]);
   if (S.stage === 'stop' && !ids.length && S.stop != null) { const k = STOPS[S.stop].comp; if (COMP[k] && !(APP.lay !== 'wide' && S.sheet === 'half')) ids.push([k, false]); }
   if (!show || !ids.length) { if (svg.innerHTML) svg.innerHTML = ''; APP.labels = []; return; }
-  const s = APP.safe; let out = ''; APP.labels = [];
-  ids.slice(0, 2).forEach(([id, hot], n) => {
-    const p = SCN.project(id); if (!p || p.x < s.x - 20 || p.x > s.x + s.w + 20 || p.y < s.y - 20 || p.y > s.y + s.h + 20) return;
-    const C = COMP[id]; const right = p.x < s.x + s.w * .62; const lx = clamp(p.x + (right ? 56 : -56), s.x + 8, s.x + s.w - 8), ly = clamp(p.y - 54 - n * 40, s.y + 22, s.y + s.h - 10);
-    const txt = esc(C.name);
-    out += `<polyline points="${p.x.toFixed(1)},${p.y.toFixed(1)} ${(lx - (right ? 10 : -10)).toFixed(1)},${ly.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" class="${hot || id === world.sel ? 'hot' : ''}"/><text x="${(lx + (right ? 4 : -4)).toFixed(1)}" y="${(ly + 5).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${txt}</text>`;
+  /* P1-10: an anchor outside the safe rectangle gets no label; at most three; labels stay clear of the top bar and the rail */
+  const s = APP.safe, top = Math.max(s.y, 64) + 18, bot = s.y + s.h - 12; let out = ''; APP.labels = []; const used = [];
+  ids.slice(0, 3).forEach(([id, hot]) => {
+    const p = SCN.project(id); if (!p || p.x < s.x || p.x > s.x + s.w || p.y < top - 10 || p.y > s.y + s.h) return;
+    const C = COMP[id]; const right = p.x < s.x + s.w * .62; const lx = clamp(p.x + (right ? 56 : -56), s.x + 8, s.x + s.w - 8);
+    let ly = clamp(p.y - 54, top, bot); while (used.some(u => Math.abs(u - ly) < 26) && ly < bot) ly += 28; if (ly > bot) return; used.push(ly);
+    out += `<polyline points="${p.x.toFixed(1)},${p.y.toFixed(1)} ${(lx - (right ? 10 : -10)).toFixed(1)},${ly.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" class="${hot || id === world.sel ? 'hot' : ''}"/><text x="${(lx + (right ? 4 : -4)).toFixed(1)}" y="${(ly + 5).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(C.name)}</text>`;
     APP.labels.push(id);
   });
   svg.innerHTML = out;
@@ -438,79 +498,115 @@ SCN.init = async function () {
 /* ---------- presets, per frame ---------- */
 SCN.applyPreset = instant => {
   const P = PRESET[APP.preset != null && STOPS[APP.preset] ? STOPS[APP.preset].id : (APP.preset || 'intro')] || PRESET.intro;
-  SCN.P = P; SCN.ghostT = P.ghost; SCN.cowlT = P.cowls;
-  Object.values(SYSM.comps).forEach(C => { C.lvl = P.b.includes(C.id) ? 1 : (P.dim || .25); if (instant) C.cur = C.lvl; });
-  if (instant) { SCN.ghost = SCN.ghostT; SCN.cowl = SCN.cowlT; }
+  SCN.P = P; SCN.ghostT = P.ghost; SCN.cowlT = P.cowls; SCN.gkT = P.gk || 1;
+  /* one hero per stop: anything not in the stop's subject hides; dim levels below .3 hide too */
+  const dl = P.dim || 0; Object.values(SYSM.comps).forEach(C => { C.lvl = P.b.includes(C.id) ? 1 : dl >= .3 ? dl : 0; if (instant) C.cur = C.lvl; });
+  if (instant) { SCN.ghost = SCN.ghostT; SCN.cowl = SCN.cowlT; SCN.gk = SCN.gkT; }
 };
 const ghostKeys = new Set(['ti', 'steel', 'nickel', 'nickelT', 'alu', 'paint', 'paintSatin', 'cold', 'amber', 'red', 'linerGas', 'groove', 'bolt']);
-function applyGhost(g) {
-  E.mats.forEach(rec => { if ((rec.role === 'rotor' || rec.role === 'bearing') && rec.m.color) { rec.m.color.copy(rec.base).multiplyScalar(1 - .62 * g); rec.m.envMapIntensity = rec.env * (1 - .62 * g); return; } if (!ghostKeys.has(rec.key)) return; const m = rec.m; const want = g > .01; if (m.transparent !== want) { m.transparent = want; m.needsUpdate = true; } m.opacity = 1 - .88 * g; m.depthWrite = g < .35; });
-  E.blades.forEach(b => { if (b.userData.role === 'rotor') { const m = b.material, rec = m.userData.rec; if (rec) { m.color.copy(rec.base).multiplyScalar(1 - .62 * g); m.envMapIntensity = rec.env * (1 - .62 * g); } return; } if (b.userData.role !== 'stator') return; const m = b.material; const want = g > .01; if (m.transparent !== want) { m.transparent = want; m.needsUpdate = true; } m.opacity = 1 - .8 * g; m.depthWrite = g < .35; });
+function applyGhost(g, gk) {
+  const f = 1 + ((gk == null ? 1 : gk) - 1) * g;
+  E.mats.forEach(rec => { if ((rec.role === 'rotor' || rec.role === 'bearing') && rec.m.color) { rec.m.color.copy(rec.base).multiplyScalar((1 - .62 * g) * f); rec.m.envMapIntensity = rec.env * (1 - .62 * g) * f; return; } if (!ghostKeys.has(rec.key)) return; const m = rec.m; const want = g > .01; if (m.transparent !== want) { m.transparent = want; m.needsUpdate = true; } m.opacity = (1 - .88 * g) * f; m.depthWrite = g < .35; });
+  E.blades.forEach(b => { if (b.userData.role === 'rotor') { const m = b.material, rec = m.userData.rec; if (rec) { m.color.copy(rec.base).multiplyScalar((1 - .62 * g) * f); m.envMapIntensity = rec.env * (1 - .62 * g) * f; } return; } if (b.userData.role !== 'stator') return; const m = b.material; const want = g > .01; if (m.transparent !== want) { m.transparent = want; m.needsUpdate = true; } m.opacity = (1 - .8 * g) * f; m.depthWrite = g < .35; });
 }
 let lastVsv = -999, frames = 0, slowAcc = 0;
+const _M4 = () => new T3.Matrix4();
 SCN.step = function (dt) {
   if (!SCN.ready) return;
-  const w = world, t = APP.t, rm = S.rm;
+  const w = world, t = APP.t, rm = S.rm, tn = now();
   if (!rm) U.time.value += dt;
   /* preset follow */
   const want = APP.preset; if (want !== SCN.lastPreset) { SCN.lastPreset = want; SCN.applyPreset(false); }
   const k = 1 - Math.exp(-dt / .13);
-  SCN.ghost += (SCN.ghostT - SCN.ghost) * (rm ? 1 : k); SCN.cowl += (SCN.cowlT - SCN.cowl) * (rm ? 1 : k);
-  if (Math.abs(SCN.ghost - (SCN.lastG || -1)) > .005) { applyGhost(SCN.ghost); SCN.lastG = SCN.ghost; }
+  SCN.ghost += (SCN.ghostT - SCN.ghost) * (rm ? 1 : k); SCN.cowl += (SCN.cowlT - SCN.cowl) * (rm ? 1 : k); SCN.gk = (SCN.gk || 1) + ((SCN.gkT || 1) - (SCN.gk || 1)) * (rm ? 1 : k);
+  if (Math.abs(SCN.ghost - (SCN.lastG || -1)) > .005 || Math.abs(SCN.gk - (SCN.lastGk || -1)) > .005) { applyGhost(SCN.ghost, SCN.gk); SCN.lastG = SCN.ghost; SCN.lastGk = SCN.gk; }
   E.groups.gCowls.visible = SCN.cowl > .5;
+  const P = SCN.P || PRESET.intro; const pid = SCN.poseKey(); const stop = S.stage === 'stop';
   /* power, glow, spin */
   const lit = w.lit !== false && w.start.lit !== 0;
   const power = clamp((w.n1 - .2) / .8, 0, 1); const glow = lit ? .12 + .88 * power * power : 0;
   U.glow.value += (glow - U.glow.value) * Math.min(1, dt / .4); U.th.value = power; U.k.value = clamp(.2 + .8 * power, 0, 1);
-  if (E.fx.ribbons) E.fx.ribbons.material.uniforms.uDim.value = .5 * (S.stage === 'stop' ? .6 : 1);
+  if (E.fx.ribbons) E.fx.ribbons.material.uniforms.uDim.value = .5 * (stop ? .6 : 1);
   E.mats.forEach(rec => { if (rec.e && rec.m.emissive) { rec.m.emissive.copy(rec.e); rec.m.emissiveIntensity = rec.ek * U.glow.value; } });
   SYSM.fx.flameL.intensity = 3.2 * U.glow.value;
   if (E.fx.flame) E.fx.flame.visible = U.glow.value > .02;
-  if (!rm) { const s1 = .6 + 7.4 * w.n1, s2 = 2 + 14 * w.n2; E.spinNodes.LP.forEach(n => n.rotation.x += s1 * dt); E.spinNodes.HP.forEach(n => n.rotation.x += s2 * dt); SYSM.fx.teeth.rotation.x += s1 * dt; SYSM.fx.rds.rotateY(s2 * dt); SYSM.fx.gears.forEach((g, i) => g.rotation.x += (i ? -1 : 1) * s2 * dt); SYSM.angLP = (SYSM.angLP || 0) + s1 * dt; }
-  /* unbalance orbit */
-  const orb = clamp(w.vib.orbit || 0, 0, 1) * .03; const ang = SYSM.angLP || 0; E.groups.gFan.position.set(0, orb * Math.cos(ang), orb * Math.sin(ang));
-  const P = SCN.P || PRESET.intro; const pid = SCN.poseKey();
+  /* stop 4: the core speed hunts; exaggerate the deviation from its own running mean */
+  SYSM.n2m = SYSM.n2m == null ? w.n2 : SYSM.n2m + (w.n2 - SYSM.n2m) * Math.min(1, dt / 2.5); const dev = pid === 'k1' && w.loop.active ? w.n2 - SYSM.n2m : 0;
+  if (!rm) { const s1 = .6 + 7.4 * w.n1, s2 = 2 + 14 * clamp(w.n2 + 5 * dev, 0, 1.3); E.spinNodes.LP.forEach(n => n.rotation.x += s1 * dt); E.spinNodes.HP.forEach(n => n.rotation.x += s2 * dt); SYSM.fx.teeth.rotation.x += s1 * dt; SYSM.fx.rds.rotateY(s2 * dt); SYSM.fx.gears.forEach((g, i) => g.rotation.x += (i ? -1 : 1) * s2 * dt); SYSM.angLP = (SYSM.angLP || 0) + s1 * dt; }
+  { const h = SYSM.fx.halo, a = pid === 'k1' ? clamp(Math.abs(dev) * 9, 0, .32) : 0; h.visible = a > .01; if (h.visible) { h.material.opacity = a; h.material.color.set(dev > 0 ? '#ff7a2e' : '#3f9cff'); } }
+  /* stop 11: the fan orbit, exaggerated about 40 times, with the unbalance and trim dots */
+  const orb = pid === 'k7' ? clamp(w.vib.orbit || 0, 0, 1) * .12 : 0; const ang = SYSM.angLP || 0; E.groups.gFan.position.set(0, orb * Math.cos(ang), orb * Math.sin(ang));
   SYSM.fx.ubDot.visible = pid === 'k7'; SYSM.fx.trimDot.visible = pid === 'k7' && !!w.vib.trim;
-  /* components: dim / bright / selected */
+  { const O = SYSM.fx.orbit; O.visible = orb > .004; if (O.visible) { O.scale.set(orb, orb, orb); O.material.opacity = .9; } }
+  /* components: hidden / dim / bright / selected */
   const sel = w.sel, foc = APP.focusComp, hov = APP.hoverComp; const pulse = .5 + .5 * Math.sin(t * 6);
   Object.values(SYSM.comps).forEach(C => {
     C.cur += (C.lvl - C.cur) * (rm ? 1 : k);
-    const hot = C.id === foc ? 1 : C.id === hov ? .5 : (S.stage === 'stop' && C.id === sel && C.id !== 'eec') ? .2 : 0;
-    C.mats.forEach(m => { if (!m.userData.base) return; m.color.copy(m.userData.base).multiplyScalar(.25 + .75 * C.cur); m.emissive.setRGB(1, .31, 0); m.emissiveIntensity = hot * (C.id === foc ? .12 + .16 * pulse : hot > .4 ? .3 : .3); const tr = C.cur < .9; if (m.transparent !== tr && !m.userData.keepT) { m.transparent = tr; m.depthWrite = !tr; m.needsUpdate = true; } if (!m.userData.keepT) m.opacity = tr ? .22 + .78 * C.cur : 1; });
+    const vis = C.cur > .03 || C.id === foc || C.id === hov; C.meshes.forEach(m => { if (!m.userData.keepVis) m.visible = vis; });
+    const hot = C.id === foc ? 1 : C.id === hov ? .5 : (stop && C.id === sel && C.id !== 'eec') ? .2 : 0;
+    const cur = Math.max(C.cur, hot ? .6 : 0);
+    C.mats.forEach(m => { if (!m.userData.base) return; m.color.copy(m.userData.base).multiplyScalar(.25 + .75 * cur); m.emissive.setRGB(1, .31, 0); m.emissiveIntensity = hot * (C.id === foc ? .12 + .16 * pulse : .3); if (m.userData.keepT) return; const tr = cur < .9; if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr; m.needsUpdate = true; } m.opacity = tr ? .22 + .78 * cur : 1; });
   });
-  /* EGT probe tips by the temperature ramp */
-  { const c = rampRGB(tOfT(w.egt)); const m = SYSM.comps.sEGT.mats[0]; if (!(APP.focusComp === 'sEGT' || APP.hoverComp === 'sEGT')) { m.emissive.setRGB(c[0] / 255, c[1] / 255, c[2] / 255); m.emissiveIntensity = .25 + .6 * SYSM.comps.sEGT.cur; } }
-  /* FADEC lid, boards, status light */
-  { const open = (P.open ? 1 : 0); SYSM.lidO = (SYSM.lidO || 0) + (open - (SYSM.lidO || 0)) * (rm ? 1 : k); const L0 = SYSM.fx.lid.userData.lid; SYSM.fx.lid.position.copy(P3(L0.x - .7 * SYSM.lidO, L0.r + .1 * SYSM.lidO, L0.ph));
-    const inA = w.fadec.inControl === 'A'; const [mA, mB] = SYSM.fx.boardMats; mA.emissiveIntensity = (w.fadec.dead.A ? .05 : inA ? 1.1 : .35) * (.4 + .6 * SYSM.lidO); mB.emissiveIntensity = (w.fadec.dead.B ? .05 : !inA ? 1.1 : .35) * (.4 + .6 * SYSM.lidO);
+  /* EGT probe tips glow by the temperature ramp */
+  { const c = rampRGB(tOfT(w.egt)); const T = SYSM.fx.egtTips; T.visible = SYSM.comps.sEGT.cur > .03; T.material.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255).multiplyScalar(pid === 'k13' ? 1.6 : 1); T.scale.setScalar(1); if ((pid === 'k13') !== SYSM.tipBig) { SYSM.tipBig = pid === 'k13'; const M = _M4(); for (let i = 0; i < 8; i++) { M.makeTranslation(...P3(1.55, .88, i * 45 + 22.5).toArray()).multiply(_M4().makeScale(...(SYSM.tipBig ? [1.9, 1.9, 1.9] : [1, 1, 1]))); T.setMatrixAt(i, M); } T.instanceMatrix.needsUpdate = true; } }
+  /* FADEC lid, boards, labels, cross-link, status light */
+  { const ec = SYSM.comps.eec.cur, ev = ec > .03; const open = (P.open ? 1 : 0); SYSM.lidO = (SYSM.lidO || 0) + (open - (SYSM.lidO || 0)) * (rm ? 1 : k); const L0 = SYSM.fx.lid.userData.lid; SYSM.fx.lid.position.copy(P3(L0.x - .75 * SYSM.lidO, L0.r + .12 * SYSM.lidO, L0.ph));
+    const inA = w.fadec.inControl === 'A'; const [mA, mB] = SYSM.fx.boardMats; mA.emissiveIntensity = (w.fadec.dead.A ? .03 : inA ? 1.4 : .25) * (.3 + .7 * SYSM.lidO); mB.emissiveIntensity = (w.fadec.dead.B ? .03 : !inA ? 1.4 : .25) * (.3 + .7 * SYSM.lidO);
+    [SYSM.fx.boardA, SYSM.fx.boardB, SYSM.fx.xlink, SYSM.fx.status].concat(SYSM.fx.traces).forEach(m => m.visible = ev);
+    SYSM.fx.labels.forEach((l, i) => { l.visible = ev && SYSM.lidO > .5; l.material.opacity = (i ? !inA : inA) ? 1 : .45; });
+    SYSM.fx.xlink.material.opacity = w.fadec.link ? .55 + .4 * (rm ? 1 : (Math.sin(t * 9) > 0 ? 1 : .3)) : .9; SYSM.fx.xlink.material.color.set(w.fadec.link ? '#f4f1ea' : '#3a3f46');
     const fast = Math.abs(w.n2 - (SYSM.lastN2 || w.n2)) > .0005; SYSM.lastN2 = w.n2; const hz = fast ? 4 : 1; SYSM.fx.status.material.emissiveIntensity = rm ? 1.2 : .4 + 1.4 * (Math.sin(t * Math.PI * 2 * hz) > 0 ? 1 : 0);
-    SYSM.fx.traceMat.emissiveIntensity = pid === 'k11' ? clamp((w.tests || 0) / 4, 0, 1) * 1.6 + w.codeLit * 1.2 : 0; }
-  /* metering slot, sprays */
-  SYSM.fx.slot.scale.x = clamp(w.fuel.fmv || w.wf / 1.2, .02, 1); SYSM.fx.slot.material.color.set(FUELC).multiplyScalar(.3 + .7 * (SYSM.comps.hmu.cur));
-  { const wf = w.wf || 0; SYSM.fx.spray.visible = wf > .005; SYSM.fx.spray.material.opacity = clamp(.15 + wf * .6, 0, .7) * SYSM.comps.nozzles.cur; SYSM.fx.spray.material.color.set(lit ? '#ffb14a' : FUELC); }
-  /* sparks */
-  { const on = w.start.ign && (w.start.spark || pid === 'k8'); const fl = on && !rm && (t * 2 % 1) < .12; SYSM.fx.sparkMat.opacity = on ? (rm ? .6 : fl ? 1 : 0) : 0; SYSM.fx.sparkL.intensity = fl ? 3 : 0; }
-  /* vanes and rings */
-  const vsv = w.vg.vsv || 0; if (Math.abs(vsv - lastVsv) > .2) { lastVsv = vsv; setVanes(vsv); }
-  SYSM.fx.rings.rotation.x = vsv * .4 * DEG; SYSM.fx.rod.position.copy(P3(-1.80 + .002 * vsv, 1.08, 100));
-  SYSM.doors.forEach(d => { d.rotation.z = (w.vg.vbv || 0) * 40 * DEG; });
-  /* ice */
-  { const th = w.ice.thick || 0; const I = SYSM.fx.ice; I.visible = th > .2 && pid === 'k12'; if (I.visible) { const s = 1 + th * .004; I.scale.set(1 + th * .002, s, s); } }
+    SYSM.fx.traceMat.opacity = pid === 'k11' ? clamp(clamp((w.tests || 0) / 8, 0, 1) * .7 + (w.codeLit || 0) * .5, 0, 1) : 0; }
+  /* metering slot, sprays (scale with the flow into the engine) */
+  SYSM.fx.slot.scale.x = clamp(w.fuel.fmv || w.wf / 1.2, .02, 1); SYSM.fx.slot.material.color.set(FUELC).multiplyScalar(.3 + .7 * (SYSM.comps.hmu.cur)); SYSM.fx.slot.visible = SYSM.comps.hmu.cur > .03;
+  { const wf = w.fuel.mdotEngine != null ? w.fuel.mdotEngine : w.wf || 0, sp = SYSM.fx.spray; sp.visible = wf > .005 && SYSM.comps.nozzles.cur > .03; sp.material.opacity = clamp(.25 + wf * .5, 0, .75) * SYSM.comps.nozzles.cur; sp.material.color.set(lit ? '#ffb14a' : FUELC);
+    const sc = .4 + 1.6 * clamp(wf / 1.3, 0, 1.2); if (Math.abs(sc - (SYSM.spSc || 0)) > .01) { SYSM.spSc = sc; const M = _M4(), Sm = _M4().makeScale(sc, .6 + .5 * sc, .6 + .5 * sc); for (let i = 0; i < 20; i++) { M.makeRotationX(i * 18 * DEG).multiply(_M4().makeTranslation(0, .76, 0)).multiply(Sm); sp.setMatrixAt(i, M); } sp.instanceMatrix.needsUpdate = true; } }
+  /* sparks: big flashes at both igniters while ignition is on */
+  { const on = w.start.ign && (w.start.spark || pid === 'k8'); const fl = on && !rm && (t * 2 % 1) < .14; SYSM.fx.sparkMat.opacity = on ? (rm ? .7 : fl ? 1 : 0) : 0; SYSM.fx.sparks.forEach(s0 => s0.scale.setScalar(fl ? .42 : .3)); SYSM.fx.sparkL.intensity = fl ? 4 : 0; }
+  /* light-off: flame spreads round the annulus from the two igniters */
+  { const R = SYSM.fx.flameRing, litNow = !!(w.start.lit) && w.lit !== false; if (litNow && !SYSM.wasLit) SYSM.litT = tn; SYSM.wasLit = litNow;
+    R.visible = pid === 'k8' && litNow; if (R.visible) { const sp = rm ? 999 : (tn - (SYSM.litT || 0)) / 1000 * 200; const ca = R.geometry.attributes.color; SYSM.fx.flPhi.forEach((ph, i) => { const d = Math.min(Math.abs(((ph - 60 + 540) % 360) - 180), Math.abs(((ph - 150 + 540) % 360) - 180)); const on = clamp((sp - d) / 30, 0, 1), fl = .75 + .25 * Math.sin(t * 23 + i * 2.1); ca.setXYZ(i, on * fl, on * .5 * fl, on * .12 * fl); }); ca.needsUpdate = true; } }
+  /* variable vanes: blades pivot, arms swing, rings turn, ram extends */
+  const vsv = w.vg.vsv || 0; if (Math.abs(vsv - lastVsv) > .1) { lastVsv = vsv; setVanes(vsv); }
+  SYSM.fx.rod.position.copy(P3(-1.84 - .0035 * vsv, 1.08, 100)); SYSM.fx.rod.visible = SYSM.comps.vsvram.cur > .03;
+  SYSM.vg.lM.color.set(pid === 'k5' ? '#ff7a3d' : '#9aa1a8');
+  { const vb = clamp(w.vg.vbv || 0, 0, 1), dv = SYSM.comps.vbv.cur > .03; SYSM.doors.forEach(d => { d.rotation.z = vb * 70 * DEG; d.visible = dv; }); SYSM.fx.holes.visible = dv && vb > .02;
+    const A = SYSM.fx.vbvAir; A.visible = dv && vb > .02 && pid === 'k5'; if (A.visible && Math.abs(vb - (SYSM.vbA || -1)) > .01) { SYSM.vbA = vb; const M = _M4(); for (let i = 0; i < 12; i++) { const ph = i * 30 + 15; M.makeRotationX(ph * DEG).multiply(_M4().makeTranslation(-2.0, .95, 0)).multiply(_M4().makeRotationZ(-.75)).multiply(_M4().makeScale(.4 + .4 * vb, .12 + .3 * vb, .4 + .4 * vb)); A.setMatrixAt(i, M); } A.instanceMatrix.needsUpdate = true; } if (A.visible) A.material.opacity = (.18 + .25 * vb) * (rm ? 1 : .8 + .2 * Math.sin(t * 13)); }
+  { const st = SYSM.fx.stall, on = !!w.vg.stall && (pid === 'k5' || pid === 'k2' || S.stage === 'intro'); st.visible = on; if (on) { st.material.opacity = rm ? .45 : .2 + .45 * Math.abs(Math.sin(t * 17) * Math.sin(t * 5.3)); st.rotation.x = rm ? 0 : t * 2.2; } }
+  /* ice crust on lip and spinner; it sheds as chunks into the fan */
+  { const th = w.ice.thick || 0, on = pid === 'k12'; if ((SYSM.iceTh || 0) > 2 && th < SYSM.iceTh * .3) SYSM.shedT = tn; SYSM.iceTh = th;
+    const d = clamp(th / 12, 0, 1.2) * .1; SYSM.fx.ice.forEach((m, i) => { m.visible = on && th > .1; m.material.userData.th.value = d * (i ? .7 : 1); });
+    const ch = SYSM.fx.chunks, u = (tn - (SYSM.shedT || -1e9)) / 900; ch.visible = on && u < 1 && !rm; if (ch.visible) { const M = _M4(); for (let i = 0; i < 14; i++) { const ph = i * 26 + 10, r0 = i % 3 ? 1.95 : .35, x = lerp(-4.85, -3.6, u), r = r0 + (i % 3 ? -.25 : .25) * u; M.makeRotationX(ph * DEG + u * 3).multiply(_M4().makeTranslation(x, r, 0)).multiply(_M4().makeScale(1 - .5 * u, 1 - .5 * u, 1 - .5 * u)); ch.setMatrixAt(i, M); } ch.instanceMatrix.needsUpdate = true; } }
   /* surge flash */
-  { const dtS = (now() - (APP.surgeFx || -1e9)) / 1000; const a = dtS < .3 ? 1 - dtS / .3 : 0; SYSM.fx.surge.material.opacity = a * .55; SYSM.fx.surge.visible = a > 0; if (a > 0 && !rm) { cam.position.x += (Math.random() - .5) * .01 * a; } }
-  /* bird streak */
-  { const b = SYSM.fx.bird; const dtB = (now() - (SYSM.fx.birdT || -1e9)) / 1000; b.visible = dtB < .8; if (b.visible) { const u = clamp(dtB / .5, 0, 1); b.position.copy(P3(lerp(-8, -3.6, u), 1.5, 30)); b.material.opacity = u < 1 ? .8 : (1 - (dtB - .5) / .3) * .9; } }
-  /* twin */
-  { const on = !!P.twin; SYSM.fx.twin.visible = on; SYSM.fx.twinFan.visible = on; SYSM.fx.twinGlow.visible = on; if (on) { const res = clamp(w.est.residual || 0, 0, 1); const s1 = .6 + 7.4 * w.n1; SYSM.twA = (SYSM.twA || 0) + (rm ? 0 : s1 * (1 - .6 * res) * dt); SYSM.fx.twinFan.rotation.x = SYSM.twA; SYSM.fx.twin.material.opacity = .4 * (.7 + .3 * Math.sin(t * 1.6 + 1) * (rm ? 0 : 1)); SYSM.fx.twinGlow.material.opacity = clamp(.25 + .5 * U.glow.value - .4 * res + .3 * Math.abs(w.est.hHat || 0) / 3, .05, .9); SYSM.fx.twinGlow.material.color.set(res > .15 ? SIGA : '#ff7a2e'); } }
-  /* pipes */
-  const fl = { feed: w.fuel.mdotPump, toFohe: w.fuel.mdotPump, toFilter: w.fuel.mdotPump, toGear: w.fuel.mdotPump, toHmu: w.fuel.mdotPump, toFm: w.fuel.mdotEngine * 4, toSov: w.fuel.mdotEngine * 4, toManifold: w.fuel.mdotEngine * 4, bypass: w.fuel.mdotBypass,
-    oilIn: .4 + w.n2, oilOut: .4 + w.n2, servoVsv: .3 + (w.fuel.servo || 0) * 4, servoVbv: .3 + (w.fuel.servo || 0) * 4, starterAir: w.start.sav ? 2 : 0, b5: w.bleed.stage === 5 ? w.bleed.frac * 30 : 0, b9: w.bleed.stage === 9 ? w.bleed.frac * 30 : 0, toPylon: w.bleed.frac * 30, antiIce: (w.bleed.antiIce || w.ice.on) ? 1.5 : 0, genCable: .3 + (w.bleed.shaftKW || 0) / 150 };
-  SYSM.pipes.forEach(p => { const f = fl[p.key] || 0; const on = f > .01 ? 1 : 0; p.m.uniforms.uOn.value = on; p.m.uniforms.uSpd.value = rm ? 0 : clamp(.4 + 1.6 * f, .4, 4); const lv = (P.pipes[p.fluid === 'bypass' ? 'fuel' : p.fluid] || .25); p.m.uniforms.uLvl.value += (lv - p.m.uniforms.uLvl.value) * k; });
-  /* harness */
-  const fz = w.fadec.faults || {}; const hzL = P.hz;
-  SYSM.wires.forEach(W => { const u = W.m.uniforms; u.uLvl.value += (hzL - u.uLvl.value) * k; u.uRate.value = rm ? 0 : (W.out ? 1.6 : 2); let fail = 0; if (W.ch === 0 && fz.apower) fail = 1; if (W.ch === 1 && fz.swboth) fail = 1; if (fz.chafe && W.id === 'sN2' && W.ch === 0) fail = 1; if (fz.ps3A && W.id === 'sPS3' && W.ch === 0) fail = 1; if (fz.egtB && W.id === 'sEGT' && W.ch === 1) fail = 1; u.uFail.value = fail; u.uHot.value = (W.id === foc || W.id === hov) ? .6 : 0; });
+  { const dtS = (tn - (APP.surgeFx || -1e9)) / 1000; const a = dtS < .3 ? 1 - dtS / .3 : 0; SYSM.fx.surge.material.opacity = a * .55; SYSM.fx.surge.visible = a > 0; if (a > 0 && !rm) { cam.position.x += (Math.random() - .5) * .01 * a; } }
+  /* bird: the streak, then (world.fx.bird) a 400 ms flash at the fan face and a 2 px nudge */
+  { const b = SYSM.fx.bird; const dtB = (tn - (SYSM.fx.birdT || -1e9)) / 1000; b.visible = dtB < .8; if (b.visible) { const u = clamp(dtB / .5, 0, 1); b.position.copy(P3(lerp(-8, -3.6, u), 1.5, 30)); b.material.opacity = u < 1 ? .8 : (1 - (dtB - .5) / .3) * .9; }
+    const bt = (w.fx || {}).bird, age = bt ? tn - bt : 1e9, F = SYSM.fx.birdFlash; F.visible = age < 400 && !rm; if (F.visible) F.material.opacity = .7 * (1 - age / 400);
+    const nud = age < 400 && !rm ? 2 * Math.sin(age / 400 * Math.PI * 5) * (1 - age / 400) : 0; if (nud || SYSM.nudged) { SYSM.nudged = !!nud; setOffset(nud); } }
+  /* twin: starts offset and slides onto the engine as the residual falls */
+  { const on = !!P.twin, G = SYSM.fx.twinG; G.visible = on; if (!on) SYSM.twSeen = 0; if (on) { if (Math.abs(w.est.residual || 0) > .04) SYSM.twSeen = 1; const res = SYSM.twSeen ? clamp(Math.abs(w.est.residual || 0) * 1.6, 0, 1) : 1; SYSM.twR = (SYSM.twR == null ? res : SYSM.twR + (res - SYSM.twR) * Math.min(1, dt / .6)); const r2 = SYSM.twR; G.position.set(.5 * r2, .15 * r2, 0); G.rotation.y = 8 * DEG * r2;
+    const s1 = .6 + 7.4 * w.n1; SYSM.twA = (SYSM.twA || 0) + (rm ? 0 : s1 * (1 - .6 * r2) * dt); SYSM.fx.twinFan.rotation.x = SYSM.twA; SYSM.fx.twin.material.opacity = .32 + .25 * r2 + .08 * Math.sin(t * 1.6 + 1) * (rm ? 0 : 1); SYSM.fx.twin.material.color.set(r2 > .15 ? SIGB : SIGA); SYSM.fx.twinGlow.material.opacity = clamp(.25 + .5 * U.glow.value - .4 * r2 + .3 * Math.abs(w.est.hHat || 0) / 3, .05, .9); SYSM.fx.twinGlow.material.color.set(r2 > .15 ? SIGA : '#ff7a2e'); } }
+  /* pipes: hidden below level .3; width and dash speed follow the flow */
+  const fu = w.fuel, fl = { feed: fu.mdotPump, toFohe: fu.mdotPump, toFilter: fu.mdotPump, toGear: fu.mdotPump, toHmu: fu.mdotPump, toFm: fu.mdotEngine * 2, toSov: fu.mdotEngine * 2, toManifold: fu.mdotEngine * 2, bypass: fu.mdotBypass * 1.2,
+    oilIn: .4 + w.n2, oilOut: .4 + w.n2, servoVsv: .3 + (fu.servo || 0) * 4, servoVbv: .3 + (fu.servo || 0) * 4, starterAir: w.start.sav ? 2 : 0, b5: w.bleed.stage === 5 ? w.bleed.frac * 30 : 0, b9: w.bleed.stage === 9 ? w.bleed.frac * 30 : 0, toPylon: w.bleed.frac * 30, antiIce: (w.bleed.antiIce || w.ice.on) ? 1.5 : 0, genCable: .3 + (w.bleed.shaftKW || 0) / 150 };
+  const k4 = pid === 'k4';
+  SYSM.pipes.forEach(p => { const f = fl[p.key] || 0; const on = f > .01 ? 1 : 0; const u = p.m.uniforms; u.uOn.value = on; u.uSpd.value = rm ? 0 : clamp(.3 + (k4 ? 2.4 : 1.6) * f, .3, 6); let lv = P.pipes[p.fluid === 'bypass' ? 'fuel' : p.fluid] || 0; if (lv < .3 || (P.pk && !P.pk.includes(p.key))) lv = 0; u.uLvl.value += (lv - u.uLvl.value) * (rm ? 1 : k); p.mesh.visible = u.uLvl.value > .03;
+    const eng = /toFm|toSov|toManifold/.test(p.key), fx0 = eng ? fu.mdotEngine / 1.3 : p.fluid === 'bypass' ? fu.mdotBypass / 2 : f / 2.2; const wsc = k4 && (p.fluid === 'fuel' || p.fluid === 'bypass') ? (eng || p.fluid === 'bypass' ? .45 + 2.2 * clamp(fx0, 0, 1) : .6 + 1.2 * clamp(fx0, 0, 1)) : 1; u.uW.value = p.r * (wsc - 1); u.uB.value = k4 && (eng || p.fluid === 'bypass') ? .4 + 1.6 * clamp(fx0, 0, 1) : 1; u.uP.value = -1; });
+  /* harness: only the stop's signals; failed wires turn grey and hatched; stop 4 runs one pulse round the loop */
+  const fz = w.fadec.faults || {}, showW = P.w || [], loopP = P.loop && !rm ? (t / 2.4) % 1 : -1;
+  SYSM.wires.forEach(W => { const u = W.m.uniforms; const lv = showW.includes(W.id) ? 1 : 0; u.uLvl.value += (lv - u.uLvl.value) * (rm ? 1 : k); W.mesh.visible = u.uLvl.value > .03;
+    u.uRate.value = rm ? 0 : (W.out ? .5 : .6);
+    let fail = 0; if (W.ch === 0 && (fz.apower || w.fadec.dead.A)) fail = 1; if (W.ch === 1 && (fz.swboth && w.fadec.swdown || w.fadec.dead.B)) fail = 1; if (W.ch === 0 && ((fz.chafe && W.id === 'sN2') || (fz.ps3frz && W.id === 'sPS3') || (fz.egtdrift && W.id === 'sEGT') || (fz.t12hi && W.id === 'sT12') || (fz.n1wire && W.id === 'sN1'))) fail = 1; if (fz.ps3both && W.id === 'sPS3') fail = 1;
+    if (fail && !u.uFail.value) SYSM.failT = Object.assign(SYSM.failT || {}, { [W.id]: tn }); u.uFail.value = fail; u.uHot.value = (W.id === foc || W.id === hov) ? .6 : 0;
+    u.uP.value = loopP < 0 ? -1 : W.id === 'sN2' && W.ch === 0 ? (loopP < .35 ? loopP / .35 : 3) : W.id === 'hmu' && W.ch === 0 ? (loopP >= .38 && loopP < .65 ? (loopP - .38) / .27 : 3) : 3; });
+  if (loopP >= 0) { const seg = ['toFm', 'toSov', 'toManifold'].map(key => SYSM.pipes.find(p => p.key === key)); const tot = seg.reduce((a0, p) => a0 + p.len, 0); let acc = 0; const q = loopP >= .66 ? (loopP - .66) / .34 * tot : -1; seg.forEach(p => { p.m.uniforms.uP.value = q >= acc && q < acc + p.len ? (q - acc) / p.len : -1; acc += p.len; }); if (loopP >= .35 && loopP < .38) SYSM.fx.status.material.emissiveIntensity = 3; }
+  /* sensor nodes: shown where the stop is about the sensors or their wires */
+  { const showN = pid === 'k6' || pid === 'k3' || pid === 'k11' || pid === 'k1'; SYSM.fx.nodes.forEach(m => { const id = m.userData.id, C = SYSM.comps[id]; const on = showN && C && C.cur > .5 && (pid === 'k6' || showW.includes(id)); m.visible = on; if (!on) return; const ft = SYSM.failT && SYSM.failT[id], a0 = ft ? (tn - ft) / 900 : 2; const bad = SYSM.wires.some(W => W.id === id && W.m.uniforms.uFail.value > .5);
+    m.material.color.set(a0 < 1 ? '#ff4f00' : bad ? '#6b7078' : id === sel ? '#ff7a3d' : '#f4f1ea'); m.scale.setScalar(a0 < 1 ? 1 + 1.4 * Math.sin(a0 * Math.PI) : pid === 'k6' ? 1.4 : 1); m.material.opacity = .95; }); }
+  /* a failed sensor's node pulses in the accent colour once */
+  if (SYSM.failT) Object.entries(SYSM.failT).forEach(([id, t0]) => { const a0 = (tn - t0) / 900; if (a0 > 1) { delete SYSM.failT[id]; return; } const C = SYSM.comps[id]; if (C) C.mats.forEach(m => { m.emissive.setRGB(1, .31, 0); m.emissiveIntensity = Math.max(m.emissiveIntensity, 1.2 * Math.sin(a0 * Math.PI)); }); });
   /* keep camera flights moving */
-  if (SCN.fly) { const F = SCN.fly; const u = clamp((now() - F.t0) / F.ms, 0, 1), e = easeIO(u); camS.target = F.from.target.clone().lerp(F.to.target, e); camS.az = lerp(F.from.az, F.to.az, e); camS.el = lerp(F.from.el, F.to.el, e); camS.d = Math.exp(lerp(F.from.ld, F.to.ld, e)); applyCam(); if (u >= 1) { SCN.fly = null; ctr.enabled = true; ctr.update(); } drawLeaders(); }
+  if (SCN.fly) { const F = SCN.fly; const u = clamp((tn - F.t0) / F.ms, 0, 1), e = easeIO(u); camS.target = F.from.target.clone().lerp(F.to.target, e); camS.az = lerp(F.from.az, F.to.az, e); camS.el = lerp(F.from.el, F.to.el, e); camS.d = Math.exp(lerp(F.from.ld, F.to.ld, e)); applyCam(); if (u >= 1) { SCN.fly = null; ctr.enabled = true; ctr.update(); } drawLeaders(); }
   else if (ctr) ctr.update();
   if (APP.labels.length && !rm && (frames % 3 === 0)) drawLeaders();
   /* render unless paused */
@@ -520,8 +616,14 @@ SCN.step = function (dt) {
   frames++; slowAcc += dt; if (frames % 120 === 0) { const avg = slowAcc / 120; slowAcc = 0; if (avg > .024 && SCN.tier !== 'low' && !SW.tier && !SCN.stepped) { SCN.stepped = true; SCN.tier = SCN.tier === 'high' ? 'medium' : 'low'; PROG.tier = SCN.tier; saveProg(); SCN.dpr = Math.max(1, SCN.dpr - .5); if (SCN.tier === 'low') disposeComposer(); SCN.resize(); } }
 };
 function setVanes(ang) {
-  const R4 = new T3.Matrix4(), T4 = new T3.Matrix4(), S4 = new T3.Matrix4(), Y4 = new T3.Matrix4(), M4 = new T3.Matrix4();
-  SYSM.vanes.forEach(({ im, sel }) => { const inst = im.userData.inst; sel.forEach(i => { const o = inst[i]; R4.makeRotationX(o.phi * DEG); T4.makeTranslation(o.row.x, o.q.hub, 0); Y4.makeRotationY((ang - 30) * .8 * DEG); S4.makeScale(o.row.chord, o.q.tip - o.q.hub, o.row.chord); M4.copy(R4).multiply(T4).multiply(Y4).multiply(S4); im.setMatrixAt(i, M4); }); im.instanceMatrix.needsUpdate = true; });
+  /* stagger about the radial axis: 0 = open (take-off), 40 = closed (idle); the arm swings with it */
+  const V = SYSM.vg; if (!V) return; const M = _M4(), Ry = _M4().makeRotationY((-10 - ang * 1.1) * DEG); let i = 0;
+  V.rows.forEach(rw => { for (let j = 0; j < V.NV; j++, i++) { const ph = (j + .5) * 360 / V.NV; const base = _M4().makeTranslation(rw.x, 0, 0).multiply(_M4().makeRotationX(ph * DEG));
+    M.copy(base).multiply(_M4().makeTranslation(0, rw.hub, 0)).multiply(Ry).multiply(_M4().makeScale(1, rw.tip - rw.hub, 1)); V.iv.setMatrixAt(i, M); V.il.setMatrixAt(i, M);
+    M.copy(base).multiply(_M4().makeTranslation(0, rw.tip + .1, 0)).multiply(Ry); V.ia.setMatrixAt(i, M); } });
+  [V.iv, V.il, V.ia].forEach(m => m.instanceMatrix.needsUpdate = true);
+  /* the unison ring turns by the arm tip's sideways travel */
+  SYSM.fx.rings.rotation.x = -.09 * Math.sin((-10 - ang * 1.1) * DEG) / 1.0;
 }
 function render() { try { if (GL.composer) { GL.final && (GL.final.uniforms.uFrame.value = (GL.final.uniforms.uFrame.value + 1) % 1000); if (GL.final) GL.final.uniforms.uGrain.value = S.rm ? 0 : 1; GL.composer.render(); } else GL.r.render(scene, cam); } catch (e) { errlog.push('render: ' + e.message); } }
 SCN.render = render;

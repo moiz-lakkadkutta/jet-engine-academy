@@ -5,12 +5,17 @@
 const LEVELS = ['', 'Beginner', 'Intermediate', 'Advanced', 'Graduate', 'PhD'];
 const LEVEL_LONG = ['', 'Beginner', 'Intermediate', 'Advanced', 'Graduate', 'PhD / research'];
 const XNAME = { f1: 'Algebra, trigonometry & units', f3: 'Vectors & linear algebra', f4: 'Ordinary differential equations', f9: 'Scientific programming in Python', a2: 'Anatomy of a gas turbine', c4: 'Specific thrust & TSFC', m4: 'Compressor maps, stall & surge', s6: 'Rotordynamics' };
-const TREE = '../../knowledge-tree/index.html';
+const REPO = 'https://github.com/moiz-lakkadkutta/jet-engine-academy';
+const MOD = 'modules/10-controls-sensors-systems';
+const IN_REPO = /\/modules\/10-controls-sensors-systems\//.test(location.pathname);
+const TREE = IN_REPO ? '../../knowledge-tree/index.html' : REPO + '/tree/main/knowledge-tree';
+const EX_TREE = REPO + '/tree/main/' + MOD + '/exercises';
+const EX_BLOB = REPO + '/blob/main/' + MOD + '/exercises/';
 /* equation helpers: fraction, square root, block equation with spoken label */
 const Fr = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
 const Rt = x => `<span class="sqrt"><span class="rs">√</span><span class="rx">${x}</span></span>`;
 const EQ = (html, say) => `<div class="eq" role="math" aria-label="${esc(say)}">${html}</div>`;
-const xl = id => `<a class="xl" href="${TREE}#c=${id}">${esc(XNAME[id] || id)}</a>`;
+const xl = id => `<a class="xl" href="${TREE}${IN_REPO ? '#c=' + id : ''}"${IN_REPO ? '' : ' target="_blank" rel="noopener"'}>${esc(XNAME[id] || id)}</a>`;
 
 const STOPS = [];
 const addStop = o => { o.i = STOPS.length; STOPS.push(o); };
@@ -19,7 +24,7 @@ const addStop = o => { o.i = STOPS.length; STOPS.push(o); };
 addStop({
   id: 'k6', clock: '-14:00', moment: 'Power-up at the gate', short: 'Power-up', concept: 'Engine sensors', level: 2, needs: ['f1'], comp: 'eec',
   job: 'Wake up. What can you feel?',
-  title: 'Power-up. Wake up and feel the engine.',
+  title: 'Power‑up. Wake up and feel the engine.',
   hook: 'You know dinner is done because of a meat thermometer, and that your tyre is soft because of a pressure gauge. I have about forty of those, and no eyes.',
   surprise: 'The temperature I care about most is the one I never measure. The gas leaving the burner is at about 1,400 to 1,700 °C: hotter than the melting point of the metal around it. No probe survives there for long. So I measure further back, where the gas has cooled to about 900 °C, and work out the rest.',
   intuition: `<p>I can't see flame. I can't hear a bang. Everything I know about this engine arrives as a tiny voltage down a wire. So before anything else, let's meet my four senses.</p>
@@ -128,7 +133,7 @@ addStop({
     ]
   },
   tries: [
-    { id: 'to', tier: 'basic', title: 'Set take-off fuel: 1.20 kg/s.', how: 'Use the metering valve. Success: 1.18 to 1.22 kg/s held for 1 second. Then I\'ll move the core speed myself: watch the engine flow, and watch the loop.', done: "Watch the engine flow. It didn't move. Watch the loop. It took up all the change." },
+    { id: 'to', tier: 'basic', title: 'Set take‑off fuel: 1.20 kg/s.', how: 'Use the metering valve. Success: 1.18 to 1.22 kg/s held for 1 second. Then I\'ll move the core speed myself: watch the engine flow, and watch the loop.', done: "Watch the engine flow. It didn't move. Watch the loop. It took up all the change." },
     { id: 'noreg', tier: 'basic', title: 'Now switch the regulator off and try to hold 0.60 kg/s while I change speed.', how: 'Switch the pressure-drop regulator off, then press "Start the sweep". Try to keep 0.60 kg/s with the valve.', done: "You can't. Nobody can. Switch it back on." },
     { id: 'relight', tier: 'challenge', title: 'Windmill relight.', how: 'The engine has flamed out at altitude and is turning at 15% N2. Set pump wear to 55% and open the valve fully. Can you get the 0.09 kg/s you need to relight? Then wear it to 45%.', done: "This is the moment that sizes the pump. It has to work on its worst day at its slowest speed. That's why at cruise it pumps far too much." },
     { id: 'diag', tier: 'challenge', title: 'Diagnose.', how: 'Press "Ice arrives at the heat exchanger" with the valve wide open at take-off speed. Flow sticks at 0.45 kg/s. Then answer below: what\'s wrong?', done: 'A blockage upstream of the valve. The valve is open and still asking; the pump is fine; the engine agrees with the low flow.', ask: { q: 'Flow is stuck at 0.45 kg/s. Most likely cause?', a: 2, o: [['Metering valve stuck', 'The valve position reads wide open and still moves when you drag it. It isn\'t stuck.'], ['Pump failed', 'Pump pressure is normal. A failed pump would show low pressure everywhere.'], ['Blockage upstream of the valve', 'Yes: the valve is open and the pump is fine, so something between them is restricting flow.'], ['Flow meter wrong', 'The engine speed agrees with the low flow, so the meter is telling the truth.']] } }
@@ -285,7 +290,7 @@ addStop({
     { id: 'game', tier: 'basic', title: 'Be the controller.', how: 'Play mode 1 once, all 25 seconds. Then let P do it, then add I.', done: 'You felt the delay. Now you know why I need rules, not reflexes.' },
     { id: 'beat', tier: 'basic', title: 'Beat ±0.3% at idle with P and I.', how: 'Tune mode, Idle. Press "Step +10%". Success: overshoot under 5%, settling under 2 s, leftover under 0.2%.', done: 'That\'s a good idle governor.' },
     { id: 'ku', tier: 'basic', title: 'Find the gain where it never stops swinging.', how: 'Tune mode, Idle, Ki = 0. Raise Kp and press Step until the swing neither grows nor dies.', done: 'That\'s the ultimate gain, about 27 here. A rule of thumb from 1942 (Ziegler and Nichols) says: back off to about half of that.' },
-    { id: 'sched', tier: 'challenge', title: 'Your idle gains, at take-off.', how: 'Switch the operating point to Take-off without changing gains. Watch. Then retune to overshoot under 10% and settling under 2 s.', done: 'One set of gains can\'t serve the whole flight. That table of gains is gain scheduling.' },
+    { id: 'sched', tier: 'challenge', title: 'Your idle gains, at take‑off.', how: 'Switch the operating point to Take-off without changing gains. Watch. Then retune to overshoot under 10% and settling under 2 s.', done: 'One set of gains can\'t serve the whole flight. That table of gains is gain scheduling.' },
     { id: 'wind', tier: 'challenge', title: 'The big step.', how: 'Idle, Kp 4, Ki 6, press "Big step +40%". About 33% overshoot. Then switch anti-windup on and try again.', done: 'While the fuel was pinned at its limit, the integral kept counting an error it could do nothing about. Anti-windup stops it counting.' },
     { id: 'predict', tier: 'basic', title: 'Predict first: double the gain and the response will be...', how: 'Answer in the bench before tuning.', done: 'It depends how close to the limit you already are.' }
   ],

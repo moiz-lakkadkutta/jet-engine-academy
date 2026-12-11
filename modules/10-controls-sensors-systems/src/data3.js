@@ -34,9 +34,9 @@ addStop({
   },
   tries: [
     { id: 'late', tier: 'basic', title: 'Fly four minutes through cloud at −10 °C, 0.5 g/m³, without anti-ice. Then switch it on.', how: 'Press "Fly 2 minutes" twice, then switch Anti-ice on and wait.', done: 'Late is worse than early. Heat first, cloud second.' },
-    { id: 'sweep', tier: 'basic', title: 'Sweep the temperature. Where does ice start, where is it fastest, where does it stop?', how: 'Move the temperature slider and mark the three points with the buttons (within 4 °C).', done: 'Starts a few degrees below zero, fastest from about −8 °C down to −30 °C, gone by −40 °C.' },
-    { id: 'descent', tier: 'challenge', title: 'Idle descent through cloud at −8 °C, 0.6 g/m³, anti-ice on. Keep the lip clean.', how: 'Try Idle descent, Idle raised and Climb power.', done: 'The honest answer is that at very low power you can\'t fully protect. So I raise idle, and procedures limit time at low power in icing.' },
-    { id: 'crystals', tier: 'challenge', title: 'Ice crystals at altitude: keep core ice below 6 for 2 minutes at idle descent.', how: 'Depth Graduate or higher shows the scenario button. Use "Open bleed doors" wisely.', done: 'That bleed-door logic is the real software fix that followed the ice-crystal events.' }
+    { id: 'sweep', tier: 'basic', title: 'Sweep the temperature. Where does ice start, where is it fastest, where does it stop?', how: 'Sweep the temperature slider, then on the "Ice vs temp" tab mark the three points (within 4 °C).', done: 'Starts a few degrees below zero, fastest from about −8 °C down to −30 °C, gone by −40 °C.' },
+    { id: 'descent', tier: 'challenge', title: 'Idle descent through cloud at −8 °C, 0.6 g/m³, anti-ice on. Keep the lip clean.', how: 'Engine power is under More to try: compare Idle descent, Idle raised and Climb.', done: 'The honest answer is that at very low power you can\'t fully protect. So I raise idle, and procedures limit time at low power in icing.' },
+    { id: 'crystals', tier: 'challenge', title: 'Ice crystals at altitude: keep core ice below 6 for 2 minutes at idle descent.', how: 'Under More to try, press "Ice crystals at altitude". Use "Open bleed doors" wisely.', done: 'That bleed-door logic is the real software fix that followed the ice-crystal events.' }
   ],
   deeper: `<ul><li><i>Ice-crystal icing.</i> Since the 1990s more than a hundred engine power-loss events have been linked to flight through high concentrations of ice crystals near big tropical storm systems, at altitudes and temperatures where classic icing can't happen. Crystals partly melt on warm compressor surfaces and build up; shed ice causes surge, flame-out or damage. Responses included changed bleed-door scheduling in control software and new certification conditions (14 CFR Part 33 Appendix D; Part 25 Appendix O for large droplets).</li>
 <li><i>Running-wet against fully evaporative design</i>, runback ice, and electro-thermal systems (the 787 heats its wing leading edges electrically).</li>
@@ -113,9 +113,9 @@ addStop({
   tries: [
     { id: 'peak', tier: 'basic', title: "Find the fan's once-per-turn peak in the mess, then switch the tracking filter on.", how: 'Spectrum tab. Tap the fan peak on the spectrum, then switch the filter on.', done: 'One clean number out of a roar.' },
     { id: 'crit', tier: 'basic', title: 'Sweep the speed and find the critical speed.', how: 'Spectrum tab. Find where the fan peak swells and its angle swings through 90°, then press "Mark critical speed" (within 100 rpm).', done: 'About 2,900 rpm. Fly through it, never park on it.' },
-    { id: 'heavy', tier: 'basic', title: 'Predict first: where is the heavy spot?', how: 'Balance tab, step 1, then tap the fan where you think the heavy spot is.', done: 'Above its critical speed a rotor spins about its centre of mass, so the heavy side sits on the inside of the whirl. That\'s why we never guess.' },
-    { id: 'bal', tier: 'challenge', title: 'Balance it to under 0.5 units.', how: 'Balance tab: measure, trial weight, work out the fix, fit it.', done: 'One trial run, and the fan is quiet.' },
-    { id: 'oil', tier: 'challenge', title: 'Judge the oil.', how: 'Oil tab: fly 25 hours at a time; decide when to remove the engine.', done: 'Well judged. The oil spoke long before the vibration did.' }
+    { id: 'heavy', tier: 'basic', title: 'Predict first: where is the heavy spot?', how: '"Balance it" tab, step 1, then tap the fan where you think the heavy spot is.', done: 'Above its critical speed a rotor spins about its centre of mass, so the heavy side sits on the inside of the whirl. That\'s why we never guess.' },
+    { id: 'bal', tier: 'challenge', title: 'Balance it to under 0.5 units.', how: '"Balance it" tab: measure, trial weight, work out the fix, fit it.', done: 'One trial run, and the fan is quiet.' },
+    { id: 'oil', tier: 'challenge', title: 'Judge the oil.', how: '"The oil" tab: fly 25 hours at a time; decide when to remove the engine.', done: 'Well judged. The oil spoke long before the vibration did.' }
   ],
   deeper: `<ul><li><i>Bearing diagnostics.</i> A defect on a race produces impacts at characteristic frequencies (ball pass outer/inner, set by geometry and speed) that modulate a high-frequency resonance; envelope analysis (band-pass, rectify, spectrum) reveals them. Hard on engines because the paths to the sensor are long and the background is loud.</li>
 <li><i>Order tracking</i> resamples the signal at equal shaft angles so speed changes don't smear the spectrum.</li>
@@ -191,10 +191,10 @@ addStop({
     ]
   },
   tries: [
-    { id: 'classify', tier: 'basic', title: 'Round 1: How bad if it fails?', how: 'Put the six functions in their levels.', done: 'Severity, not size or language, sets the level.' },
+    { id: 'classify', tier: 'basic', title: 'Round 1: How bad if it fails?', how: 'One function at a time: tap its level, A to E.', done: 'Severity, not size or language, sets the level.' },
     { id: 'trace', tier: 'basic', title: 'Round 3: Trace it.', how: 'Find the three orphans, then the data file.', done: 'Data counts too.' },
     { id: 'cover', tier: 'challenge', title: 'Round 2: Cover it, with the fewest tests, then catch the planted bug.', how: 'Light all three meters with 4 tests.', done: 'Four tests instead of eight. For a decision with 20 conditions: 21 instead of 1,048,576.' },
-    { id: 'abcd', tier: 'challenge', title: 'PhD extra: write an MC/DC set for (A AND B) OR (C AND D).', how: 'Same meters, four conditions. Minimum is 5.', done: 'Five rows. N + 1 again.' }
+    { id: 'abcd', tier: 'challenge', title: 'PhD extra: write an MC/DC set for (A AND B) OR (C AND D).', how: 'Under More to try, switch on the PhD decision. Same meters, four conditions. Minimum is 5.', done: 'Five rows. N + 1 again.' }
   ],
   deeper: `<ul><li><i>A real one.</i> In May 2015 an Airbus A400M crashed after take-off from Seville on a test flight. Investigators found that calibration data for the engines' torque measurement had been wiped from three engines' control units during software installation; the engines then did not respond correctly to the thrust levers. The code did what it was written to do. The data it needed was missing. That is why configuration data is treated as seriously as code (DO-178C calls these "parameter data items").</li>
 <li><i>The family of standards:</i> SAE ARP4754A/B (aircraft and system development), ARP4761 (safety assessment), RTCA DO-178C (software) with supplements DO-331 (model-based development), DO-332 (object-oriented), DO-333 (formal methods), DO-330 (tool qualification); DO-254 (complex electronic hardware such as FPGAs); DO-160 (environmental tests). FAA AC 20-115D recognises DO-178C; AC 33.28-3 covers engine controls.</li>
@@ -265,10 +265,10 @@ addStop({
     ]
   },
   tries: [
-    { id: 'bird', tier: 'basic', title: 'Bird scenario. Catch the change within 4 s with jitter under ±0.03%.', how: 'Move "How fast can the engine change?" and press Run. It starts very slow on purpose.', done: 'The sweet spot: quick enough to catch the bird, calm enough not to twitch.' },
+    { id: 'bird', tier: 'basic', title: 'Bird scenario. Catch the change within 4 s with jitter under ±0.03%.', how: '"Guess" tab. Move "How fast can the engine change?" and press Run. It starts sluggish on purpose.', done: 'The sweet spot: quick enough to catch the bird, calm enough not to twitch.' },
     { id: 'wear', tier: 'challenge', title: 'Slow wear. Now which setting is best?', how: 'Switch to Slow wear and compare settings.', done: 'The calmest setting that still keeps up: fast settings only add twitch. The right filter depends on what you expect to happen.' },
-    { id: 'obs', tier: 'challenge', title: 'Tired turbine or lying thermometer?', how: 'Tab B: predict whether the filter can separate bias from wear without the speed sensor; then test; then explain the streak.', done: 'One thermometer can\'t tell wear from bias. You need a second, different view.' },
-    { id: 'fleet', tier: 'challenge', title: 'Five thousand flights.', how: 'Tab C: choose a threshold and wash interval that avoid any exceedance while not removing the engine more than 200 flights early.', done: 'That is prognostics: a forecast with honest error bars.' }
+    { id: 'obs', tier: 'challenge', title: 'Tired turbine or lying thermometer?', how: '"Liar?" tab: predict whether the filter can separate bias from wear without the speed sensor; then run it with the sensor on and off.', done: 'One thermometer can\'t tell wear from bias. You need a second, different view.' },
+    { id: 'fleet', tier: 'challenge', title: 'Five thousand flights.', how: '"Fleet" tab: choose a threshold and wash interval that avoid any exceedance while not removing the engine more than 200 flights early.', done: 'That is prognostics: a forecast with honest error bars.' }
   ],
   deeper: `<ul><li><i>The famous abstract.</i> J. C. Doyle, "Guaranteed margins for LQG regulators", <i>IEEE Trans. Automatic Control</i> 23 (1978) 756-757. Abstract: "There are none." It launched robust control.</li>
 <li><i>Engines were the test case.</i> The F100 Multivariable Control Synthesis programme (1970s) applied LQR to a real turbofan; H∞ and gain-scheduled/linear-parameter-varying designs followed; none has displaced scheduled PI with min-max selection in civil service, largely because of certification and the need to explain every behaviour.</li>
@@ -397,11 +397,11 @@ const EXERCISES = [
     find: 'Plot the fuel/P3 map, write the min-max selector, optimise a five-point acceleration schedule against a worn engine, and compare it with N-dot control.',
     sol: 'Expected numbers are the table in the module: 7.0 s from ground idle at 1.38, 4.1 s from flight idle, a worn engine surging at 1.38 and not at 1.25.' },
   { id: 'ex03', file: 'ex03_fuel_metering.py', title: 'Size the hole', level: 2, time: '30 min', need: 'Python with numpy, matplotlib', stop: 'k4',
-    find: 'Orifice areas for idle, cruise and take-off; recirculation heat across a flight; the pump size the windmill relight demands.',
-    sol: 'About 72 mm² at take-off and 6.6 mm² at idle; fuel temperature peaks at low power; the relight case sets the pump displacement.' },
+    find: 'Orifice areas for idle, cruise and take-off; the bypass loop and the heat in the fuel across a flight; the pump size the windmill relight demands.',
+    sol: 'About 6.6 mm² at idle and 72 mm² at take-off. The fuel is hottest in the idle descent (about 97 °C from a −10 °C tank), not at take-off, because so little flow carries the heat away. The windmill relight with a worn pump needs about 26 cm³ per turn, so at cruise about 80% of the pump\'s flow goes round the loop.' },
   { id: 'ex04', file: 'ex04_start.py', title: 'The start window', level: 2, time: '45 min', need: 'Python with numpy, scipy, matplotlib', stop: 'k8',
-    find: 'Torque curves, maximum motoring and self-sustaining speeds, peak EGT against fuel-on speed, and an abort state machine.',
-    sol: 'Motoring settles near 28% N2; self-sustaining near 37%; peak EGT rises from about 555 °C (fuel at 25%) to about 760 °C (fuel at 12%).' },
+    find: 'Torque curves, maximum motoring and self-sustaining speeds, peak EGT against fuel-on speed, the start window on bad days, and an abort state machine.',
+    sol: 'Motoring settles near 28% N2; self-sustaining near 37%; peak EGT rises from about 555 °C (fuel at 25%) to about 760 °C (fuel at 12%). The start window runs from about 13% to 28% N2 and shrinks from both ends on a hot, high day or with weak starter air.' },
   { id: 'ex05', file: 'ex05_vibration_fft.py', title: 'Listen to a rotor', level: 4, time: '75 min', need: 'Python with numpy, scipy, matplotlib', stop: 'k7',
     find: 'Leakage and windows, a synchronous tracking filter, a run-up Bode plot, trial-weight balancing, envelope analysis and aliasing.',
     sol: 'The critical speed comes out at 2,900 rpm with damping ratio about 0.08 from the half-power method; balancing leaves a residual well under 0.5 units.' },
@@ -412,8 +412,8 @@ const EXERCISES = [
     find: 'Real run-to-failure data: a health index from principal components, Kalman smoothing, and a remaining-useful-life model scored the PHM08 way.',
     sol: 'A simple linear model on FD001 typically lands at an RMSE of roughly 20 cycles; the solution prints the number your run actually produced.' },
   { id: 'ex08', file: 'ex08_bleed_offtake.py', title: "The aircraft's cut", level: 3, time: '30 min', need: 'Python with numpy, matplotlib', stop: 'k9',
-    find: 'Fuel cost of bleed against electric cabin supply over a two-hour flight, and an idle surge-margin budget.',
-    sol: 'Bleed costs about twice as much fuel as the same cabin supplied electrically at cruise; idle margin runs out first.' },
+    find: 'Fuel cost of bleed against an electric cabin over a two-hour flight, including scoop drag, and an idle surge-margin budget drawn as a waterfall.',
+    sol: 'At cruise the bleed cabin costs about 1.5% fuel against about 0.8% for an electric one once the scoops\' drag is counted: about twice, or some 60 kg on a two-hour flight. At idle the bill turns round: the more-electric aircraft falls to about 3 points of surge margin and must raise idle.' },
   { id: 'rig', file: 'rig/README.md', title: 'The rig: a real thermocouple and pressure sensor on an Arduino', level: 2, time: '3 to 4 h', need: 'About £35 / US$45 of parts; hair dryer; adult help for a heat gun', stop: 'k13',
     find: 'Noise floor, two-point calibration, time constants, an EGT-style rake, lead compensation, Boyle\'s law, and a closed heater loop.',
     sol: 'The worked analysis runs on the bundled sample log: calibration, time constants (bare bead in boiling water about 0.1 to 0.3 s; in a hair-dryer jet 1 to 3 s; a 3 mm sheath in air 15 to 40 s, typical) and the Boyle\'s-law fit.' }

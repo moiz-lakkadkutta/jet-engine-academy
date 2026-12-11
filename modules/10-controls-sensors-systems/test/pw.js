@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = process.env.THREE_DIR || '/home/user/work/node_modules/three/';
-const URLB = 'file:///home/user/work/k10/site/index.html';
+const URLB = 'file://' + (process.env.OUT || '/home/user/work/k10/site/index.html');
 async function mk(browser, o) {
   const ctx = await browser.newContext({ viewport: { width: o.w || 1280, height: o.h || 800 }, deviceScaleFactor: 1, colorScheme: o.scheme || 'dark', hasTouch: !!o.touch, isMobile: !!o.mobile });
   if (o.storage) await ctx.addInitScript(s => { try { Object.entries(s).forEach(([k, v]) => localStorage.setItem(k, v)); } catch (e) {} }, o.storage);
@@ -11,7 +11,7 @@ async function mk(browser, o) {
   page.on('pageerror', e => page.errs.push('pageerror: ' + e.stack));
   return { ctx, page };
 }
-const launch = () => chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const launch = () => chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 module.exports = { mk, launch, URLB };
 if (require.main === module) (async () => {
   const b = await launch(); const { page } = await mk(b, {});

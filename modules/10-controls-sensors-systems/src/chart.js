@@ -30,15 +30,17 @@ function Chart(canvas, o) {
     resize() {
       const w = Math.max(120, Math.round(canvas.parentNode ? canvas.parentNode.clientWidth : 300));
       const dpr = Math.min(2, W_.devicePixelRatio || 1);
-      if (w === C.w && dpr === C.dpr && canvas.width) return false;
-      C.w = w; C.dpr = dpr; canvas.style.height = C.h + 'px'; canvas.style.width = w + 'px';
+      if (w === C.w && dpr === C.dpr && C.h === C.hh && canvas.width) return false;
+      C.w = w; C.dpr = dpr; C.hh = C.h; canvas.style.height = C.h + 'px'; canvas.style.width = w + 'px';
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(C.h * dpr);
       return true;
     },
     clear() { const x = C.ctx; x.setTransform(C.dpr, 0, 0, C.dpr, 0, 0); x.clearRect(0, 0, C.w, C.h); },
     draw() {
       if (!canvas.isConnected) return;
-      C.resize(); C.clear();
+      C.resize(); C.clear(); C.occ = [];
+      /* short charts (a phone stage) put the x title on the tick row and tighten the top */
+      if (C.axes) { if (C._pb == null) { C._pb = C.pad.b; C._pt = C.pad.t; } C.compact = C.h < 180; C.pad.b = C.compact && C.x.title ? Math.min(C._pb, 24) : C._pb; C.pad.t = C.y.title ? Math.max(C._pt, C.compact ? 22 : 26) : C._pt; }
       if (C.axes) C.drawAxes();
       if (C.render) { try { C.render(C, C.ctx); } catch (e) { errlog.push('chart: ' + e.message); } }
       C.drawHandles();
@@ -57,16 +59,18 @@ function Chart(canvas, o) {
       x.font = FM; x.fillStyle = CC.ink2;
       if (C.y.ticks) {
         x.textAlign = 'right'; x.textBaseline = 'middle';
-        C.ticks(C.y, C.y.ticks, C.y.min, C.y.max).forEach(v => { const py = C.Y(v); if (py < T - 2 || py > B + 2) return; x.fillText(C.y.fmt(v), L - 8, py); if (C.y.grid !== false) { x.strokeStyle = CC.grid; x.beginPath(); x.moveTo(L + 1, Math.round(py) + .5); x.lineTo(R, Math.round(py) + .5); x.stroke(); } });
+        C.ticks(C.y, C.compact ? Math.min(C.y.ticks, 3) : C.y.ticks, C.y.min, C.y.max).forEach(v => { const py = C.Y(v); if (py < T - 2 || py > B + 2) return; if (!(C.y.title && py < T + 8)) x.fillText(C.y.fmt(v), L - 8, py); if (C.y.grid !== false) { x.strokeStyle = CC.grid; x.beginPath(); x.moveTo(L + 1, Math.round(py) + .5); x.lineTo(R, Math.round(py) + .5); x.stroke(); } });
       }
       if (C.x.ticks) {
         x.textAlign = 'center'; x.textBaseline = 'top';
-        const tv = C.ticks(C.x, Math.max(2, Math.min(C.x.ticks, Math.floor((R - L) / 75))), C.x.min, C.x.max);
-        tv.forEach((v, i) => { const px = C.X(v); if (px < L - 2 || px > R + 2) return; let al = 'center'; if (px + 24 > C.w) al = 'right'; x.textAlign = al; x.fillText(C.x.fmt(v), px, B + 6); x.strokeStyle = CC.line; x.beginPath(); x.moveTo(px + .5, B); x.lineTo(px + .5, B + 4); x.stroke(); });
+        const tv = C.ticks(C.x, Math.max(2, Math.min(C.x.ticks, R - L < 280 ? 3 : Math.floor((R - L) / 75))), C.x.min, C.x.max);
+        x.font = FU; const tw = C.compact && C.x.title ? x.measureText(C.x.title).width + 14 : 0; x.font = FM;
+        tv.forEach((v, i) => { const px = C.X(v); if (px < L - 2 || px > R + 2) return; const lab = C.x.fmt(v), lw = x.measureText(lab).width; let al = 'center'; if (px + 24 > C.w) al = 'right'; if (tw && (al === 'right' ? px : px + lw / 2) > R - tw) return; x.textAlign = al; x.fillText(lab, px, B + 6); x.strokeStyle = CC.line; x.beginPath(); x.moveTo(px + .5, B); x.lineTo(px + .5, B + 4); x.stroke(); });
       }
       x.font = FU; x.fillStyle = CC.ink2;
-      if (C.x.title) { x.textAlign = 'right'; x.textBaseline = 'bottom'; x.fillText(C.x.title, R, C.h - 2); }
-      if (C.y.title) { x.textAlign = 'left'; x.textBaseline = 'top'; x.save(); x.fillStyle = CC.ink2; x.fillText(C.y.title, L + 8, T - 2 < 0 ? 0 : T - 2); x.restore(); }
+      if (C.x.title) { x.textAlign = 'right'; x.textBaseline = C.compact ? 'top' : 'bottom'; x.fillText(C.x.title, R, C.compact ? B + 5 : C.h - 2); }
+      /* the y title sits above the plot's top-left corner, outside the data area */
+      if (C.y.title) { x.textAlign = 'left'; x.textBaseline = 'bottom'; x.fillText(C.y.title, Math.max(2, Math.min(L - 30, 8)), T - 4); }
     },
     clip(fn) { const x = C.ctx; x.save(); x.beginPath(); x.rect(C.pad.l, C.pad.t - 4, C.w - C.pad.l - C.pad.r + 2, C.h - C.pad.t - C.pad.b + 8); x.clip(); fn(); x.restore(); },
     line(pts, s) {
@@ -98,14 +102,14 @@ function Chart(canvas, o) {
       if (py < C.pad.t - 1 || py > C.h - C.pad.b + 1) return;
       x.strokeStyle = s.color || CC.acc; x.lineWidth = s.width || 1.5; x.setLineDash(s.dash === false ? [] : [6, 5]);
       x.beginPath(); x.moveTo(C.pad.l, py); x.lineTo(C.w - C.pad.r, py); x.stroke(); x.setLineDash([]);
-      if (label) C.tagPx(label, C.w - C.pad.r - 4, s.below ? py + 4 : py - 4, { color: s.labelColor || CC.accT, align: 'right', base: s.below ? 'top' : 'bottom', font: FM, bg: true });
+      if (label) C.tagPx(label, C.w - C.pad.r - 4, s.below ? py + 4 : py - 4, { color: s.labelColor || CC.accT, align: 'right', base: s.below ? 'top' : 'bottom', font: FM, bg: true, occ: true });
     },
     vline(v, label, s) {
       s = s || {}; const x = C.ctx, px = C.X(v);
       if (px < C.pad.l - 1 || px > C.w - C.pad.r + 1) return;
       x.strokeStyle = s.color || CC.acc; x.lineWidth = s.width || 1.5; x.setLineDash(s.dash === false ? [] : [6, 5]);
       x.beginPath(); x.moveTo(px, C.pad.t); x.lineTo(px, C.h - C.pad.b); x.stroke(); x.setLineDash([]);
-      if (label) C.tagPx(label, px + (s.left ? -6 : 6), C.pad.t + 2, { color: s.labelColor || CC.accT, align: s.left ? 'right' : 'left', base: 'top', font: FM, bg: true });
+      if (label) C.tagPx(label, px + (s.left ? -6 : 6), C.pad.t + 2, { color: s.labelColor || CC.accT, align: s.left ? 'right' : 'left', base: 'top', font: FM, bg: true, occ: true });
     },
     dot(vx, vy, s) { s = s || {}; const x = C.ctx; x.beginPath(); x.arc(C.X(vx), C.Y(vy), s.r || 5, 0, 7); x.fillStyle = s.color || CC.ink; x.fill(); if (s.ring) { x.lineWidth = 2; x.strokeStyle = s.ring; x.stroke(); } },
     tag(str, vx, vy, s) { C.tagPx(str, C.X(vx), C.Y(vy), s); },
@@ -115,15 +119,22 @@ function Chart(canvas, o) {
       let ax = s.align === 'right' ? px - w : s.align === 'center' ? px - w / 2 : px;
       ax = clamp(ax, 2, C.w - w - 2); const tx = s.align === 'right' ? ax + w : s.align === 'center' ? ax + w / 2 : ax;
       py += s.dy || 0;
-      if (s.bg) { x.fillStyle = 'rgba(12,15,20,.78)'; const hh = 18, yy = s.base === 'bottom' ? py - hh + 2 : s.base === 'top' ? py - 2 : py - hh / 2; x.fillRect(ax - 3, yy, w + 6, hh); }
+      const hh = 18, yy = s.base === 'bottom' ? py - hh + 2 : s.base === 'top' ? py - 2 : py - hh / 2;
+      if (s.occ && C.occ) C.occ.push([ax - 3, yy, ax + w + 3, yy + hh]);
+      if (s.halo) { x.lineJoin = 'round'; x.lineWidth = 4; x.strokeStyle = CC.stage; x.strokeText(str, tx, py); }
+      else if (s.bg) { x.fillStyle = 'rgba(12,15,20,.78)'; x.fillRect(ax - 3, yy, w + 6, hh); }
       x.fillStyle = s.color || CC.ink; x.fillText(str, tx, py);
       return w;
     },
-    endLabel(pts, str, color) { /* direct label at the end of a series */
+    /* direct label at the end of a series: 4 px stage halo, nudged off other end labels and limit labels */
+    endLabel(pts, str, color) {
       let p = null; for (let i = pts.length - 1; i >= 0; i--) if (pts[i] && isFinite(pts[i][1])) { p = pts[i]; break; }
-      if (!p) return; const px = Math.min(C.X(p[0]) + 6, C.w - 4), py = clamp(C.Y(p[1]), C.pad.t + 8, C.h - C.pad.b - 8);
-      const x = C.ctx; x.font = FU6; const w = x.measureText(str).width;
-      C.tagPx(str, px + w > C.w - 2 ? C.X(p[0]) - 8 : px, py, { color, align: px + w > C.w - 2 ? 'right' : 'left', bg: true });
+      if (!p) return; const x = C.ctx; x.font = FU6; const w = x.measureText(str).width;
+      const right = C.X(p[0]) + 6 + w > C.w - 2, ax = right ? C.X(p[0]) - 8 - w : C.X(p[0]) + 6, lo = C.pad.t + 8, hi = C.h - C.pad.b - 8;
+      const y0 = clamp(C.Y(p[1]), lo, hi), hit = y => (C.occ || []).some(r => ax < r[2] && ax + w > r[0] && y - 8 < r[3] && y + 8 > r[1]);
+      let py = y0; for (let d = 0; d <= 200 && hit(py); d += 4) { if (y0 - d >= lo && !hit(y0 - d)) { py = y0 - d; break; } if (y0 + d <= hi && !hit(y0 + d)) { py = y0 + d; break; } }
+      C.tagPx(str, right ? ax + w : ax, py, { color, align: right ? 'right' : 'left', halo: true });
+      C.occ && C.occ.push([ax - 2, py - 8, ax + w + 2, py + 8]);
     },
     /* handles: {get()->[x,y], set(x,y), name, fmt()->text, axis:'y'|'x'|'xy', step:[dx,dy]} */
     addHandle(h) {

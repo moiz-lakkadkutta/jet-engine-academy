@@ -22,7 +22,9 @@ function demoTick(t) {
 }
 function introTick(t) {
   const ph = APP.introPhase; if (S.stage !== 'intro') return;
-  if (ph === 'wait' && !APP.demoDone && t - (APP.lastLeverMove || APP.introT0) > 8000 && !APP.demoLever) { APP.demoDone = true; APP.demoLever = true; APP.demo = { t0: t }; APP.introPhase = 'demo'; capIntro(); }
+  if (ph === 'wait' && APP.introT0 && !APP.hinted && t > APP.introT0) { APP.hinted = 1; const lv = $('#lever'); lv.classList.add('hint'); setTimeout(() => lv.classList.remove('hint'), 2400); }
+  /* P1-2: the 8 s idle timer starts when the engine has finished appearing (first frame + 3 s) */
+  if (ph === 'wait' && APP.introT0 && !APP.demoDone && t - Math.max(APP.lastLeverMove || 0, APP.introT0) > 8000 && !APP.demoLever) { APP.demoDone = true; APP.demoLever = true; APP.demo = { t0: t }; APP.introPhase = 'demo'; capIntro(); }
   if (APP.demo) demoTick(t);
   if (ph === 'slam' && ENG.t95 != null) { APP.slamT = ENG.t95; APP.introPhase = 'done'; PROG.introSeen = true; saveProg(); capIntro(); }
   if (ph === 'surge') {
@@ -48,16 +50,19 @@ function baseWorld() {
 let lastT = now(), accT = 0, fpsA = [];
 function frame() {
   requestAnimationFrame(frame);
-  const t = now(); let dt = Math.min(.1, (t - lastT) / 1000); lastT = t;
+  const t = now(); const raw = Math.max(0, (t - lastT) / 1000); let dt = Math.min(.1, raw); lastT = t;
   if (D_.hidden) return;
   try {
     APP.t += dt; tickTweens(t);
     introTick(t);
-    accT += dt; let n = 0; while (accT >= .005 && n < 8) { ENG.step(.005); accT -= .005; n++; } if (n >= 8) accT = 0;
+    /* P1-11: fixed 5 ms steps, up to 40 a frame (0.2 s), then drop the remainder, so seven seconds stay seven seconds */
+    accT += Math.min(raw, 1); let n = 0; while (accT >= .005 && n < 40) { ENG.step(.005); accT -= .005; n++; } if (n >= 40) accT = 0;
     baseWorld(); world.t = APP.t;
     const B = APP.bench; if (B) { if (B.tick && B.visible !== false && !(APP.lay !== 'wide' && S.sheet === 'peek')) B.tick(dt); else if (B.tick && B.alwaysTick) B.tick(dt); if (B.world) B.world(world); }
+    if (APP.patch) Object.entries(APP.patch).forEach(([k, v]) => { if (v && typeof v === 'object' && world[k] && typeof world[k] === 'object') Object.assign(world[k], v); else world[k] = v; });
     if (APP.annText != null && APP.annUntil && t > APP.annUntil) { APP.annText = null; APP.annUntil = 0; }
     if (APP.surgeFx && APP.surgeFx !== APP.surgeShown) { APP.surgeShown = APP.surgeFx; const fl = $('#flash'); const p = W_.SCN && SCN.ready && S.view === '3d' ? SCN.project('vsv') : null; if (p) { fl.style.setProperty('--fx', (p.x / APP.W * 100).toFixed(1) + '%'); fl.style.setProperty('--fy', (p.y / APP.H * 100).toFixed(1) + '%'); } fl.classList.add('on'); setTimeout(() => fl.classList.remove('on'), S.rm ? 120 : 300); }
+    if (APP.fr % 12 === 0) benchMode();
     updateReadouts(); tapeSample(t); if ((APP.fr = (APP.fr || 0) + 1) % 2 === 0) drawTape();
     if (W_.SCN && SCN.ready) SCN.step(dt);
     SCH.update(dt);
@@ -68,7 +73,7 @@ function frame() {
 /* ---------- fallback ---------- */
 function useFallback(why) {
   APP.gl = false; APP.glFail = true; errlog.push('fallback: ' + why);
-  app().classList.add('nogl', 'schem'); S.view = 'schematic'; SCH.layout();
+  app().classList.add('nogl', 'schem'); S.view = 'schematic'; SCH.layout(); if (!APP.introT0) APP.introT0 = now() + 3000;
   if (S.stage === 'intro') capIntro(); else if (S.stage === 'overview') capOverview();
 }
 function webglOK() { try { const c = D_.createElement('canvas'); return !!(W_.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } }
@@ -80,14 +85,14 @@ async function start3D() {
   /* the extras load after three; wait briefly for them */
   const t1 = now(); while (!(W_.THREE.OrbitControls && W_.THREE.UnrealBloomPass) && !W_.__jetCdnFail && now() - t1 < 3000) await new Promise(r => setTimeout(r, 30));
   if (!webglOK()) return useFallback('no webgl');
-  try { await SCN.init(); if (S.view === 'schematic') setView('schematic'); }
+  try { await SCN.init(); APP.introT0 = now() + 3000; if (S.view === 'schematic') setView('schematic'); }
   catch (e) { console.error(e); errlog.push('3d init: ' + e.message); const cv = $('#gl'); if (cv) cv.remove(); SCN.ready = false; useFallback('init error'); }
 }
 /* ---------- boot ---------- */
 function boot() {
   applyTheme(); if (S.rm) app().classList.add('rm');
   if (SW.debug) app().classList.add('debug');
-  buildRail(); bindLever(); bindSearch(); bindKeys(); bindSheet();
+  buildRail(); bindLever(); bindSearch(); bindKeys(); bindSheet(); bindLinks(); bindBenchMode();
   $('#bDepth').addEventListener('click', depthPop); $('#bProg').addEventListener('click', progPop); $('#bSearch').addEventListener('click', openSearch);
   $('#bView').addEventListener('click', () => setView(S.view === '3d' ? 'schematic' : '3d'));
   $('#bReset').addEventListener('click', () => { if (W_.SCN && SCN.ready) SCN.resetView(); });
@@ -99,7 +104,7 @@ function boot() {
   W_.addEventListener('hashchange', () => { if (!hashLock) readHash(); });
   if (S.view === 'schematic') app().classList.add('schem');
   layout(); setLeverUI(0);
-  APP.introT0 = now(); APP.lastLeverMove = 0;
+  APP.introT0 = 0; APP.lastLeverMove = 0;
   const deep = SW.k || /k=|finish|flight/.test(location.hash);
   if (deep) { if (SW.k && !location.hash) { const s = STOPBY[SW.k]; if (s) go(s.i, { part: SW.part || null, open: !!SW.part }); else goOverview("I couldn't find that stop. Here's the whole flight."); } else readHash(); }
   else if (SW.intro === '0' || PROG.introSeen) goOverview();
@@ -139,6 +144,8 @@ W_.__k10 = {
   search: q => { openSearch(); $('#sq').value = q; $('#sq').dispatchEvent(new Event('input')); return $$('#sres .sr-i').length; },
   overview: () => goOverview(), finish: () => goFinish(), bench: () => { if (S.stage === 'stop') { setSheet(APP.lay === 'wide' ? 'docked' : 'half'); scrollToBench(true); } },
   world, sims, errlog,
+  /* test hook: hold world keys at given values (after the bench), e.g. patch({ vg: { vsv: 0 } }); patch(null) clears */
+  patch: o => { APP.patch = o || null; },
   report: () => ({ gl: SCN.ready ? SCN.info() : null, comps: SCN.ready ? Object.keys(SYSM.comps).map(id => { const C = SYSM.comps[id]; return [id, C.center ? [C.center.x, C.center.y, C.center.z].map(v => +v.toFixed(2)) : null]; }) : null, cam: SCN.ready ? { az: camS.az, el: camS.el, d: camS.d } : null }),
   selfTest
 };

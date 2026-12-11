@@ -3,7 +3,7 @@
    the flight list, and navigation between states.
    ================================================================ */
 if (!PROG.seen || typeof PROG.seen !== 'object') PROG.seen = {};
-const partLevel = (s, p) => p === 'hook' || p === 'intuition' || p === 'check' ? 1 : p === 'engine' ? 2 : p === 'deeper' ? Math.max(4, s.level) : s.level;
+const partLevel = (s, p) => p === 'hook' || p === 'intuition' || p === 'check' || p === 'try' ? 1 : p === 'engine' ? 2 : p === 'deeper' ? Math.max(4, s.level) : s.level;
 let SH = { mode: null, stop: null, spyLock: 0 };
 
 /* ---------- sheet detents ---------- */
@@ -116,7 +116,9 @@ function renderStop(i) {
     return tag && tag > S.depth ? `<div class="part folded mini" data-lv="${tag}"><button class="fold" data-unfold><span class="fl"><b>A step for ${LEVELS[tag]}</b> <span>· ${esc(String(st[0]).replace(/<[^>]+>/g, '').slice(0, 60))}...</span></span><span class="sh">Show</span></button><div class="pc">${body}</div></div>` : body;
   }).join('');
   const worked = s.maths.worked.length ? `<div class="worked"><p class="eyebrow">Worked example · real numbers</p><ol>${s.maths.worked.map(w => `<li>${w}</li>`).join('')}</ol></div>` : '';
-  const tries = `<div class="tries">${s.tries.map(t => tryCard(s, t)).join('')}</div>`;
+  const lvC = Math.max(2, s.level), basics = s.tries.filter(t => t.tier === 'basic'), chals = s.tries.filter(t => t.tier !== 'basic');
+  const tries = `<div class="tries">${basics.map(t => tryCard(s, t)).join('')}</div>` + (chals.length ? `<div class="part mini${lvC > S.depth ? ' folded' : ''}" data-lv="${lvC}"><button class="fold" data-unfold><span class="fl"><b>${chals.length} challenge${chals.length > 1 ? 's' : ''}</b> <span>· ${LEVELS[lvC]}</span></span><span class="sh">Show</span></button><div class="pc"><div class="tries">${chals.map(t => tryCard(s, t)).join('')}</div></div></div>` : '');
+  const nowTry = basics[0] ? `<p class="bk-nowtry"><svg class="ico"><use href="#i-arrowR"/></svg>Now try: <button class="slnk" data-nowtry="${basics[0].id}">${esc(basics[0].title)}</button></p>` : '';
   const quiz = `<div class="quiz">${s.quiz.map((q, qi) => quizQ(s, q, qi)).join('')}<p class="qscore" id="qscore" aria-live="polite"></p></div>`;
   const exs = s.ex && s.ex.length ? `<h3>Hands-on</h3><div class="exl">${s.ex.map(id => exCard(EXBY[id])).join('')}</div>` : '';
   const rig = s.rigCard ? rigCard() : '';
@@ -128,7 +130,7 @@ function renderStop(i) {
       <div class="acts"><button class="btn-p" data-controls>Take the controls<svg class="ico"><use href="#i-arrowR"/></svg></button>${s.i > 0 ? `<button class="slnk" data-go="${s.i - 1}"><svg class="ico"><use href="#i-chevL"/></svg>Previous</button>` : ''}${s.i < 12 ? `<button class="slnk" data-go="${s.i + 1}">Next stop<svg class="ico"><use href="#i-chevR"/></svg></button>` : ''}</div>
       <div class="surprise" style="margin-top:20px"><p class="sl"><svg class="ico"><use href="#i-bulb"/></svg>It's the opposite of what you'd think</p><p>${esc(s.surprise)}</p></div>
     </section>
-    ${part('intuition', s.intuition + `<div id="benchHost"></div>`)}
+    ${part('intuition', s.intuition + `<div id="benchHost"></div>` + nowTry)}
     ${part('engine', `<p>Tap a part: I'll fly there and point at it.</p><div class="chipz">${s.chips.map((c, ci) => `<button class="pchip" data-comp="${c[0]}" data-ci="${ci}" aria-pressed="false"><i></i>Show me: ${esc(c[1])}</button>`).join('')}</div><div class="chipnote" id="chipnote" aria-live="polite"><span style="color:var(--s-ink-2)">Each one is a real part on the engine above.</span></div>${s.chipsClose ? `<p class="closing">${esc(s.chipsClose)}</p>` : ''}`)}
     ${part('maths', maths + worked)}
     ${part('try', tries + rig + exs)}
@@ -161,7 +163,7 @@ function tryCard(s, t) {
   const ask = t.ask ? `<div class="ask quiz">${quizQ(s, t.ask, 't-' + t.id, true)}</div>` : '';
   return `<div class="tcard${ok ? ' ok' : ''}" data-try="${t.id}"><div class="tt"><span class="tb" role="img" aria-label="${ok ? 'Done' : 'Not done yet'}"><svg class="ico"><use href="#i-tick"/></svg></span><div style="flex:1;min-width:0"><p class="tier">${t.tier === 'basic' ? 'Basic' : 'Challenge'}</p><h3>${esc(t.title)}</h3><p class="how">${t.how}</p>${ask}<div class="tact"><button class="slnk" data-tobench>Go to the bench<svg class="ico"><use href="#i-chevU"/></svg></button></div><p class="done">${esc(t.done)}</p></div></div></div>`;
 }
-function bindTries(body, s) { $$('[data-tobench]', body).forEach(b => b.addEventListener('click', () => { const h = $('#benchHost'); h && h.scrollIntoView({ behavior: S.rm ? 'auto' : 'smooth', block: 'start' }); })); }
+function bindTries(body, s) { $$('[data-tobench]', body).forEach(b => b.addEventListener('click', () => scrollToBench())); $$('[data-nowtry]', body).forEach(b => b.addEventListener('click', () => scrollToTry(b.dataset.nowtry))); }
 function markTried(k, id) {
   const s = STOPBY[k]; if (!s) return; PROG.tried[k] = PROG.tried[k] || [];
   if (PROG.tried[k].includes(id)) return;
@@ -171,9 +173,17 @@ function markTried(k, id) {
   if (t) toast('Done: ' + t.title, 3200);
   updateNudge();
 }
+/* options are shown in a per-visitor shuffled order; scoring stays on the original index (data-oi / value) */
+function qOrder(sid, qi, n) {
+  if (!PROG.qseed) { PROG.qseed = 1 + Math.floor(Math.random() * 1e6); saveProg(); }
+  let hsh = PROG.qseed >>> 0; const key = sid + '|' + qi; for (let i = 0; i < key.length; i++) hsh = Math.imul(hsh ^ key.charCodeAt(i), 2654435761) >>> 0;
+  const r = rng(hsh || 1), o = []; for (let i = 0; i < n; i++) o.push(i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = o[i]; o[i] = o[j]; o[j] = t; }
+  return o;
+}
 function quizQ(s, q, qi, isTry) {
   const name = 'q' + s.id + '-' + qi; const prev = isTry ? null : (PROG.quiz[s.id] || [])[qi];
-  return `<fieldset data-q="${qi}" data-try="${isTry ? 1 : ''}"><legend>${esc(q.q)}</legend>${q.o.map((o, oi) => `<label class="qo" data-oi="${oi}"><input type="radio" name="${name}" value="${oi}"><span class="rb"><svg class="ico ok"><use href="#i-tick"/></svg><svg class="ico no"><use href="#i-cross"/></svg></span><span class="qt">${esc(o[0])}<span class="vd">${oi === q.a ? 'Right.' : 'Not quite.'}</span><span class="ex">${esc(o[1])}</span></span></label>`).join('')}${prev != null && !isTry ? `<p class="qscore">Earlier you answered this ${prev ? 'right' : 'wrong'} first time.</p>` : ''}</fieldset>`;
+  return `<fieldset data-q="${qi}" data-try="${isTry ? 1 : ''}"><legend>${esc(q.q)}</legend>${qOrder(s.id, qi, q.o.length).map(oi => { const o = q.o[oi]; return `<label class="qo" data-oi="${oi}"><input type="radio" name="${name}" value="${oi}"><span class="rb"><svg class="ico ok"><use href="#i-tick"/></svg><svg class="ico no"><use href="#i-cross"/></svg></span><span class="qt">${esc(o[0])}<span class="vd">${oi === q.a ? 'Right.' : 'Not quite.'}</span><span class="ex">${esc(o[1])}</span></span></label>`; }).join('')}${prev != null && !isTry ? `<p class="qscore">Earlier you answered this ${prev ? 'right' : 'wrong'} first time.</p>` : ''}</fieldset>`;
 }
 function bindQuiz(body, s) {
   $$('fieldset[data-q]', body).forEach(fs => {
@@ -209,20 +219,33 @@ function applyDepth() {
   if (APP.bench && APP.bench.depth) safe('bench depth', () => APP.bench.depth(S.depth));
   $$('#shChips button').forEach(b => { const p = $('#part-' + b.dataset.p); b.classList.toggle('fold', !!(p && p.classList.contains('folded'))); });
 }
+/* scroll so that el's top sits `off` px under the top of the sheet body; measured, not walked, and re-run
+   when the sheet finishes changing size (transitionend, with a 450 ms fallback) */
+function sheetScrollTo(getEl, off, instant) {
+  const body = $('#shBody');
+  const run = smooth => { const el = getEl(); if (!el) return; const top = Math.max(0, Math.round(el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - off)); if (Math.abs(body.scrollTop - top) < 2) return; if (!smooth || S.rm) body.scrollTop = top; else body.scrollTo({ top, behavior: 'smooth' }); };
+  run(!instant);
+  const sh = $('#sheet'); let done = false;
+  const again = () => { if (done) return; done = true; sh.removeEventListener('transitionend', onEnd); SH.spyLock = now() + 700; run(false); };
+  const onEnd = e => { if (e.target === sh) again(); };
+  sh.addEventListener('transitionend', onEnd); setTimeout(again, 450);
+}
 function scrollToBench(instant) {
-  const b = $('#benchHost'), body = $('#shBody'); if (!b) return scrollToPart('intuition', instant);
-  S.part = 'intuition'; SH.spyLock = now() + 700; let top = 0, el = b; while (el && el !== body) { top += el.offsetTop; el = el.offsetParent; }
-  top = Math.max(0, top - 12); if (instant || S.rm) body.scrollTop = top; else body.scrollTo({ top, behavior: 'smooth' }); markChip('intuition'); writeHash();
+  const b = $('#benchHost'); if (!b) return scrollToPart('intuition', instant);
+  const p = $('#part-intuition'); if (p && p.classList.contains('folded')) { p.classList.remove('folded'); p.dataset.open = '1'; }
+  S.part = 'intuition'; SH.spyLock = now() + 1200;
+  sheetScrollTo(() => $('#benchHost .bench') || $('#benchHost'), 8, instant); markChip('intuition'); writeHash();
 }
 function scrollToPart(p, instant, fromChip) {
   const el = $('#part-' + p); if (!el) return;
   if (el.classList.contains('folded') && fromChip) { el.classList.remove('folded'); el.dataset.open = '1'; }
-  S.part = p; SH.spyLock = now() + 700;
-  const body = $('#shBody');
-  const top = p === 'hook' ? 0 : el.offsetTop - 4;
-  if (instant || S.rm) body.scrollTop = top; else body.scrollTo({ top, behavior: 'smooth' });
+  S.part = p; SH.spyLock = now() + 1200;
+  if (p === 'hook') { const body = $('#shBody'); if (instant || S.rm) body.scrollTop = 0; else body.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else sheetScrollTo(() => $('#part-' + p), 4, instant);
   markChip(p); writeHash();
 }
+/* "Now try" and the try cards' "Go to the bench" */
+function scrollToTry(id) { const c = $(`.tcard[data-try="${id}"]`); if (!c) return scrollToPart('try'); const f = c.closest('.part.folded'); if (f) { f.classList.remove('folded'); f.dataset.open = '1'; } S.part = 'try'; SH.spyLock = now() + 1200; sheetScrollTo(() => c, 8); markChip('try'); }
 function markChip(p) { $$('#shChips button').forEach(b => b.classList.toggle('on', b.dataset.p === p)); const on = $(`#shChips button[data-p="${p}"]`); if (on && on.scrollIntoView) { const c = $('#shChips'); const l = on.offsetLeft - 12; if (l < c.scrollLeft || l + on.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollLeft = l; } }
 function onSheetScroll() {
   const b = $('#shBody'); const max = b.scrollHeight - b.clientHeight;
@@ -234,12 +257,13 @@ function onSheetScroll() {
 }
 
 /* ---------- exercises, rig card ---------- */
+const exA = (href, text, cls) => `<a class="${cls || 'slnk'}" href="${href}" target="_blank" rel="noopener">${text}</a>`;
 function exCard(e) {
   if (!e) return '';
-  const isRig = e.id === 'rig';
-  const href = isRig ? 'exercises/rig/README.md' : 'exercises/' + e.file;
-  const solHref = isRig ? 'exercises/rig/README.md' : 'exercises/solutions/' + e.file;
-  return `<div class="exc"><svg class="ico"><use href="#i-file"/></svg><div style="min-width:0"><h4>${esc(e.title)}</h4><p class="em">${LEVELS[e.level]} · ${esc(e.time)} · ${esc(e.need)}</p><p>${esc(e.find)}</p><p><a class="slnk" href="${href}">${isRig ? 'Open the rig guide' : 'Open ' + esc(e.file)}</a>${isRig ? '' : ` <a class="slnk" href="exercises/${esc(e.file.replace('.py', '.ipynb'))}">Notebook</a>`}</p><details><summary>Show worked solution</summary><p>${esc(e.sol)}</p><p><a class="slnk" href="${solHref}">Open the solution file</a></p></details></div></div>`;
+  const isRig = e.id === 'rig', nb = e.file ? e.file.replace(/\.py$/, '.ipynb') : '';
+  const links = isRig ? exA(EX_BLOB + 'rig/README.md', 'Open the rig guide') : exA(EX_BLOB + nb, 'Open the notebook') + ' ' + exA(EX_BLOB + e.file, 'Open ' + esc(e.file));
+  const sol = isRig ? exA(EX_BLOB + 'rig/README.md', 'Open the rig guide') : exA(EX_BLOB + 'solutions/' + nb, 'Open the solution notebook') + ' ' + exA(EX_BLOB + 'solutions/' + e.file, 'Solution as .py');
+  return `<div class="exc"><svg class="ico"><use href="#i-file"/></svg><div style="min-width:0"><h4>${esc(e.title)}</h4><p class="em">${LEVELS[e.level]} · ${esc(e.time)} · ${esc(e.need)}</p><p>${esc(e.find)}</p><p class="exlinks">${links}</p><details><summary>Show worked solution</summary><p>${esc(e.sol)}</p><p>${sol}</p></details></div></div>`;
 }
 function rigCard() {
   return `<h3>The real build</h3><div class="bench" style="margin-top:0"><svg viewBox="0 0 640 220" class="rigsvg" role="img" aria-label="Wiring: a K-type thermocouple into a MAX31855 board on an Arduino Uno over SPI, and a pressure sensor into an analogue input; USB to a laptop.">
@@ -278,7 +302,7 @@ with open('log.csv', 'w', newline='') as f:
     while time.time() - t0 &lt; 120:
         w.writerow(s.readline().decode().strip().split(','))</div></details></div>
   <p class="safety" style="color:var(--ink)"><b>Safety.</b> A heat gun's air is 300 to 600 °C at the nozzle. It will burn skin instantly and can set paper, cloth or a plastic bench alight. Work on a non-flammable surface, clamp the gun, never leave it running unattended, keep a clear metre around it, let the probe cool before touching it, and if you're under 18, do this with an adult.</p>
-  <p class="hint">Full guide, parts list and analysis: <a class="lnk" href="exercises/rig/README.md">exercises/rig/README.md</a></p></div>`;
+  <p class="hint">Full guide, parts list and analysis: ${exA(EX_BLOB + 'rig/README.md', 'exercises/rig/README.md', 'lnk')}</p></div>`;
 }
 
 /* ---------- the flight list (second way in) ---------- */
@@ -293,7 +317,7 @@ function renderList() {
   const ex = EXERCISES.map(exCard).join('');
   $('#shBody').innerHTML = `<div class="col"><h1 class="h1x" tabindex="-1" id="lst">One flight. Thirteen decisions.</h1><p class="sub">Each stop is a moment of a real flight and one idea the engine's computer needs at that moment. ${LEARNED.size} of 13 learned.</p><ol class="flist">${rows}</ol>
   <h2 class="slabel" id="analogies">Think of it like...</h2><table class="antab"><thead><tr><th>The idea</th><th>Everyday picture</th><th>Stop</th></tr></thead><tbody>${an}</tbody></table>
-  <h2 class="slabel" id="exercises">Hands-on exercises</h2><p class="sub" style="margin-bottom:12px">Python notebooks and scripts that rebuild each bench from scratch, plus a real thermocouple rig. Start with <a class="slnk" href="exercises/README.md">exercises/README.md</a>.</p><div class="exl">${ex}</div></div>`;
+  <h2 class="slabel" id="exercises">Hands-on exercises</h2><p class="sub" style="margin-bottom:12px">Python notebooks and scripts that rebuild each bench from scratch, plus a real thermocouple rig. Start with ${exA(EX_BLOB + 'README.md', 'the exercises guide')}, or ${exA(EX_TREE, 'browse the folder')}.</p><div class="exl">${ex}</div></div>`;
   $$('#shBody .frow, #shBody .antab button').forEach(b => b.addEventListener('click', () => go(+b.dataset.i, { open: APP.lay === 'wide' })));
   $('#shBody').scrollTop = 0; layout();
 }

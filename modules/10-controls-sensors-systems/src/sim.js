@@ -3,7 +3,7 @@
    simulation per bench. No DOM, no three.js.
    ================================================================ */
 const world = {
-  t: 0, lever: 0, n1: .20, n2: .60, wf: .11, p3: 4, egt: 420, thrust: 4.8, mode: 'IDLE', bang: 0,
+  t: 0, lever: 0, n1: .20, n2: .60, wf: .11, p3: 4, egt: 420, thrust: 4.8, mode: 'IDLE', bang: 0, fx: {},
   fuel: { fmv: .087, mdotPump: 1.2, mdotEngine: .11, mdotBypass: 1.04, pBoost: 2.5, pLP: 5.4, pHP: 22, pNozzle: 4.3, tFuel: 30, servo: .05, ice: 0 },
   start: { sav: 0, ign: 0, fuelOn: 0, lit: 1, bow: 0, spark: 0, air: 0, light: 1, rub: 0 },
   vg: { vsv: 30, vbv: .55, stall: 0 },
