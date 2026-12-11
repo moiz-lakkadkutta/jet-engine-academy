@@ -198,8 +198,8 @@ L.f13 = {
     ['foggame', 1]
   ],
   intu: [
-    sy(1, "Shapes are illustrative. Real design spaces have hundreds of dimensions.", { small: true }),
     ins(1, 'f13'),
+    sy(1, "Shapes are illustrative. Real design spaces have hundreds of dimensions.", { small: true }),
     sy(1, "Downhill steps are cheap and can be fooled. The swarm tries designs all over the map, keeps the best, breeds variations, and repeats, as evolution does. It finds the true valley nearly every time and pays for it with ten times as many tests. When one test is a week on a supercomputer, that matters."),
     pr(2, { id: 'zig', ww: true, q: "In the long narrow valley, with a big step size, which path does steepest descent take?", o: ['Straight down the valley floor', 'A zig-zag from wall to wall', 'A spiral'], a: 1, act: 'f13zig',
       r: ["A zig-zag.", "The steepest way down points across a narrow valley, not along it. So the path bounces between the walls and crawls. Steepest is not fastest. Momentum, or methods that sense curvature, fix this."] }),
@@ -227,7 +227,7 @@ L.f13 = {
     ['worked', 1, 'Five downhill steps', [['f′(2.0) = −40.54/8 + 1.5 = −3.57', ''], ['D = 2.0 + 0.2 × 3.57 = 2.714', ''], ['f′(2.714) = −0.528  →  D = 2.819', 'Then 2.881, 2.920, 2.946.']]]
   ],
   tries: [
-    { lv: 2, kind: 'alpha', q: "Choose a step size α that gets from 2.0 m to within 0.01 m of the best in six steps or fewer. Press Run, then Check.", read: () => TRY_F13.alpha,
+    { lv: 2, kind: 'alpha', q: "Choose a step size α that gets from 2.0 m to within 0.01 m of the best (3.00 m) in six steps. Slide α and watch the steps land, then Check.", read: () => TRY_F13.alpha,
       right: "Right. α = 0.6 does it in six, 0.75 in five. Bigger steps get there faster, until they get too bold.", hints: ["α = 0.2 is far too timid.", "Try something between 0.5 and 0.8."] },
     { lv: 2, q: "The wing allows only a 2.8 m fan. How much more power is wasted than at the 3.0 m optimum, in kW?", unit: 'kW', ans: 33, lo: 30, hi: 37, slips: [[6.787, .01, "That is f(2.8) itself, in MW. Subtract f at the optimum, 6.752 MW, and give the answer in kW."]],
       right: "Only 33 kW out of 6,750: half a percent. The bottom of a valley is flat. Near an optimum you can move a design a long way for almost nothing, and engineers spend that slack on everything the model left out.", rightWW: true, hints: ["Work out f(2.8) and f(3.0).", "f(2.8) = 6.785 MW, f(3.0) = 6.752 MW."],
@@ -290,7 +290,7 @@ L.f11 = {
     ]]
   ],
   tries: [
-    { lv: 3, kind: 'stage', q: "On the stage, preset 'Blade root': turn the cube until the shear arrows vanish. What angle? Press Check when you are there.", unit: '°', read: () => SIM.f11.params.th, ok: v => (v >= 13 && v <= 15.5) || (v >= -77 && v <= -74.5),
+    { lv: 2, kind: 'stage', q: "On the stage, preset 'Blade root': turn the cube until the shear arrows vanish. What angle? Press Check when you are there.", unit: '°', read: () => SIM.f11.params.th, ok: v => (v >= 13 && v <= 15.5) || (v >= -77 && v <= -74.5),
       right: "Right. About 14°: the principal direction.", hints: ["Watch the shear readout and aim for zero.", "It is a small positive angle, under 20°."] },
     { lv: 3, kind: 'multi', q: "A bar is pulled with 400 MPa. What is the largest shear stress inside it, and on a plane at what angle?", fields: [['MPa', 200, .02], ['°', 45, .03]],
       right: "Right. Half the pull, on the 45° planes. Ductile metals pulled to failure show exactly those slanted slip lines.", hints: ["Mohr's circle for pure pull has centre 200 and radius 200.", "The top of the circle is at 2θ = 90°."] },

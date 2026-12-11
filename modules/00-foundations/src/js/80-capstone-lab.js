@@ -37,7 +37,7 @@ function renderCapstone(ph, body) {
     const c = CAPCARDS[k], s = capState()[k] || {}, done = capDone(k);
     const r = el('div', 'ck' + (done ? ' done' : '') + (k === open ? ' act' : '')); r.dataset.k = k;
     const head = el('button', '', `<span class="num">${done ? ico('tick') : k + 1}</span><span class="tx"><b>${esc(C[c.f].tool)}</b><span>${done ? esc(VERDICTS[c.verdict]) + ' · ' + esc(c.line(s.v || [])) : esc(c.q.slice(0, 80)) + (c.q.length > 80 ? '…' : '')}</span></span>${ico(k === open ? 'chevD' : 'chev', 'chev')}`); head.type = 'button'; head.setAttribute('aria-expanded', String(k === open));
-    head.addEventListener('click', () => { open = open === k ? -1 : k; draw(); if (open === k) { safe('cap', () => STAGE.capPose(c.pose)); } });
+    head.addEventListener('click', () => { open = open === k ? -1 : k; draw(); if (open === k) { STAGE.st.capK = k; safe('cap', () => STAGE.capPose(c.pose)); } });
     r.appendChild(head);
     if (k === open) {
       const b = el('div', 'cb'); r.appendChild(b);
@@ -89,22 +89,56 @@ function renderCapstone(ph, body) {
 function renderLab(ph, body) {
   ph.innerHTML = `<div class="meta"><span class="lvp">The lab</span><span>Notebooks · experiments · your toolbox</span></div><h1 class="q1" tabindex="-1">Take the tools home</h1><p class="eyebrow">Everything here is also in exercises/</p>`;
   const w = el('div', 'beat lab');
-  w.appendChild(el('p', 'say', `<p>${tx('Eleven notebooks that run in Jupyter or Colab, six experiments for a kitchen table, and every tool card on one page. Start the notebooks from «exercises/README.md»: «pip install -r requirements.txt», then open F01.')}</p>`));
-  w.appendChild(el('h2', 'slabel', 'Your toolbox on one page'));
-  const tb = el('div', 'tgrid'); ORDER.forEach(id => { const c = toolCardEl(id); if (!learned.has(id)) c.classList.add('dim'); tb.appendChild(c); }); w.appendChild(tb);
-  w.appendChild(el('h2', 'slabel', 'Notebooks'));
+  w.appendChild(el('p', 'say', `<p>${tx('Reading about a tool is not owning it. Here you use each one with your own hands: eleven notebooks that run in Jupyter or Colab, six experiments for a kitchen table, and every tool card on one page. Start the notebooks from «exercises/README.md»: «pip install -r requirements.txt», then open F01.')}</p>`));
+  /* jump to a section: the page is long, the learner should not have to hunt */
+  const jr = el('div', 'cps labjump'); w.appendChild(jr);
+  const sec = (id, t, c) => { const h = el('h2', 'slabel', esc(t)); h.id = 'lab-' + id; const b = el('button', 'cp', esc(c || t)); b.type = 'button'; b.addEventListener('click', () => { const pb = $('#pbody'); pb.scrollTo({ top: h.offsetTop - pb.offsetTop - 8, behavior: S.rm ? 'auto' : 'smooth' }); }); jr.appendChild(b); return h; };
+  w.appendChild(sec('nb', 'Notebooks'));
   NOTEBOOKS.forEach(([n, tools, lv, min, desc, first]) => {
-    const d = el('details', 'card nbrow'); d.innerHTML = `<summary><b>${esc(n)}</b><span class="small">${esc(tools)} · ${LV[lv]} · about ${min} min</span></summary><p>${tx(desc)}</p><p class="path">exercises/${esc(n)}.ipynb</p>`;
+    const names = tools.split(/\s+/).filter(t => C[t]).map(t => C[t].short).join(', ');
+    const d = el('details', 'card nbrow'); d.innerHTML = `<summary><b>${esc(n)}</b><span class="small">${esc(names)} · ${LV[lv]} · about ${min} min</span></summary><p>${tx(desc)}</p><p class="path">exercises/${esc(n)}.ipynb</p>`;
     d.addEventListener('toggle', () => { if (d.open && !d._b) { d._b = 1; codeBlock(d, { title: 'A cell to start with', code: first }, {}); } }, { once: false });
     w.appendChild(d);
   });
-  w.appendChild(el('h2', 'slabel', 'Kitchen-table experiments'));
+  w.appendChild(sec('kt', 'Kitchen-table experiments', 'Experiments'));
   EXPERIMENTS.forEach(x => {
     const d = el('details', 'card exp'); d.innerHTML = `<summary><b>${esc(x.t)}</b><span class="small">for ${esc(C[x.f].short)}</span></summary><dl><dt>You need</dt><dd>${tx(x.need)}</dd><dt>Do</dt><dd>${tx(x.steps)}</dd><dt>Record</dt><dd>${tx(x.rec)}</dd><dt>Compare with</dt><dd>${tx(x.th)}</dd><dt>Why it matters</dt><dd>${tx(x.why)}</dd></dl><p class="safety"><b>Safety</b> ${tx(x.safe)}</p>`;
     w.appendChild(d);
   });
-  w.appendChild(el('h2', 'slabel', 'CAD and data'));
+  w.appendChild(sec('cad', 'CAD and data'));
   w.appendChild(el('p', '', tx('«exercises/cad/blade_and_disc.md» walks you through modelling the compressor blade and disc of tool 9 in FreeCAD or Onshape; «section_coordinates.py» writes the section points. «exercises/data/» holds a synthetic fleet-removal file and an EGT-margin trend for notebook F06.')));
+  /* the pocket reference, last (§6.12): the cards you have earned are lit, and all thirteen copy as plain text */
+  w.appendChild(sec('tb', 'Your toolbox on one page', 'Toolbox'));
+  const n = ORDER.filter(id => learned.has(id)).length;
+  w.appendChild(el('p', 'small', n ? `${n} of 13 earned. The others light up as you learn them.` : 'Each card lights up when you mark its tool as learned.'));
+  const cr = el('div', 'btnrow'); w.appendChild(cr);
+  const cardsText = () => ORDER.map(id => { const [use, keys] = CARDS[id]; return `${C[id].tool}\n  Use it when ${use}.\n${keys.map(k => '  ' + k.replace(/\\t\{([^{}]*)\}/g, '$1').replace(/\\f\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\r\{([^{}]*)\}/g, '√($1)').replace(/\\I/g, '∫').replace(/\\S/g, 'Σ').replace(/[_^]\{([^{}]*)\}/g, (m, a) => (m[0] === '^' ? '^' : '_') + a).replace(/\\[a-zA-Z]+/g, '').replace(/[{}"]/g, '')).join('\n')}`; }).join('\n\n');
+  const cb = btn(cr, 'Copy all 13 cards', 'copy', () => copyText(cardsText(), cb));
+  const tb = el('div', 'tgrid'); ORDER.forEach(id => { const c = toolCardEl(id); if (!learned.has(id)) c.classList.add('dim'); tb.appendChild(c); }); w.appendChild(tb);
   body.appendChild(w); bindPops(w); paintIcons(w);
 }
 STAGE.capPose = route => { STAGE.st.capRoute = route || null; if (STAGE.st.mode === 'gl') flyTo(route || 'capstone', 1000); else STAGE.poke(); };
+
+/* the capstone on the 3D stage: the fan visibly grows from today's 3.0 m to 3.4 m (two rings), each card shows the variant's own number,
+   and the review's two failed items (blade, approach idle) are flagged once found */
+function capStage(cap, k, ph) {
+  if (!G.ring0) { G.ring0 = new T3.Mesh(G.ring.geometry, new T3.MeshBasicMaterial({ color: col('#f4f1ea'), transparent: true, opacity: .55, toneMapped: false })); G.ring0.rotation.y = PI / 2; G.scene.add(G.ring0); }
+  G.ring0.visible = false; if (!cap) return;
+  const cr = STAGE.st.capRoute, fx = FANX * k + .1, fy = AXY * k, lab = (p, t, c) => G.alab.push({ p, t, cls: c || '' }), done5 = capDone(4), done6 = capDone(5);
+  if (!cr) {
+    G.ring.visible = true; G.ring.material.opacity = 1; G.ring.scale.setScalar(1.49 * k); G.ring.position.set(fx, fy, 0);
+    G.ring0.visible = true; G.ring0.scale.setScalar(1.49); G.ring0.position.set(fx + .02, fy, 0);
+    if (!ph || !(done5 || done6)) lab([fx, fy + 1.49 * k + .22, 0], 'the 3.40 m fan', 'acc'); if (!ph) lab([fx, fy - 1.49 - .2, 0], 'today 3.00 m');
+    if (done5) lab([fx + .3, fy + .9 * k, .6], '1 · blade: stiffen to 67 Hz', 'acc');
+    if (done6) lab([1.2 * k, fy - .2, .6], '2 · approach idle 53%', 'acc');
+    return;
+  }
+  /* inside a card: the lesson's own labels give way to the variant's givens, and to its answer once the card is signed */
+  G.alab.length = 0; hideArrows(0); G.ring.visible = false; G.sonic.visible = false;
+  const K = STAGE.st.capK, dn = capDone(K), T = [['1.70 m · 2,300 rpm: tip speed?', `${fmt(CAP.U, 1)} m/s · Mach ${fmt(CAP.mach, 2)}`], ['175 m/s inflow meets the tip', `tip feels Mach ${fmt(CAP.wm, 2)} at ${fmt(CAP.beta, 1)}°`], ['15 kg at 1.15 m, 2,300 rpm: pull?', `root pull ${fmt(CAP.F)} kN, about 100 tonnes`],
+    ['45 cm² root, 50 MPa shear, limit 300', `von Mises ${fmt(CAP.vm)} MPa, under 300`], ['52 Hz at rest, S = 1.5, runs to 2,300 rpm', `fail: crossing at ${fmt(CAP.N2)} rpm · stiffen to 67 Hz`], ['τ = 1.5 s from 25% fan speed · rule 5 s', `fail: ${fmt(CAP.t95, 2)} s · approach idle 53%`],
+    ['β = 3, η = 30,000 flights: 1 in 1,000?', `retire at ${fmt(CAP.life)} flights`], ['waste 24.1/D² + 1.5 D MW', `best ${fmt(CAP.Dopt, 2)} m · 3.4 m costs ${fmt(CAP.cost)} kW`], ['titanium bore 120 mm, α = 2.9 mm²/s', `τ₁ ${fmt(CAP.tau)} s · soak ${fmt(CAP.soak)} min`]][K];
+  if (!T) return; const P = { f1: [fx, fy - 1.49 * k - .25, 0], f3: [fx, fy + 1.2 * k, .9], f4: [1.6 * k, fy + .9, .3], f6: [0, 1.45, 4.0], f7: [0, 1.6, 12.5], f11: [6.55, .45, 0], f13: [.45, 1.9, 10], f12: [-6, 1.3, -6] }[cr];
+  if (cr === 'f1') { G.ring.visible = true; G.ring.scale.setScalar(1.49 * k); G.ring.position.set(fx, fy, 0); setArrow(0, [fx, fy + 1.49 * k, 0], [0, 0, -CAP.U / 200], '#ff4f00', dn ? 'tip speed' : '?', 'acc'); }
+  if (P) lab(P, dn ? T[1] : T[0], dn || K === 4 || K === 5 ? 'acc' : '');
+}

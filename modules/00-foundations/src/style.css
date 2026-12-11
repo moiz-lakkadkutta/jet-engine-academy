@@ -924,3 +924,40 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
 .desk #ph.capd{border-bottom-color:var(--s-line)}
 
 .wide #dock{max-height:316px}
+
+/* ---- cluster C lessons (f13, f11, f12), capstone and lab ---- */
+.ix{gap:8px}
+.ix .ih .cps,.ix .ih .ctabs{flex-wrap:nowrap}
+.ix .ih .cp{text-transform:none;letter-spacing:0;min-height:32px}
+.cap13{margin:2px 0 0;font:400 14px/18px var(--f-ui);color:var(--ink-2);flex-basis:100%}
+.desk .cap13{color:var(--s-ink-2)}
+.c13{grid-template-columns:1fr}
+.r13{gap:8px;justify-content:flex-start}
+.r13 .btn-p,.r13 .btn-o{height:40px;padding:0 16px}
+.r13 .ib{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);display:inline-grid;place-items:center}
+.r13 .ib span{display:none}
+.t13{display:flex;gap:0 12px;margin-left:auto}
+.t13 .tg{min-height:36px;gap:8px}
+.wide #dock .inst.ix{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"ih ih" "ch ro" "ch ct" "bt bt";gap:6px 14px}
+.pane #dock .inst.ix{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"ih ih" "ro ct" "ch ch" "bt bt";gap:6px 12px}
+#dock .ix.inst.ix>.ih{grid-area:ih}
+#dock .ix.inst.ix>.ros{grid-area:ro}
+#dock .ix.inst.ix>.chartw{grid-area:ch;align-self:start}
+#dock .ix.inst.ix>.ctlg{grid-area:ct;align-self:start}
+#dock .ix.inst.ix>.btnrow{grid-area:bt}
+.pane .ix .ih>span:first-child,.phone .ix .ih>span:first-child{display:none}
+.pane .ix .t13{margin-left:0}
+.pane #dock:has(.ix){max-height:52%}
+.phone .ix>.chartw{order:9}
+.ix .ih .ctabs button{text-transform:none;letter-spacing:0}
+.ix .r13 .cps{flex-wrap:nowrap}
+#dock .ix .tsl,.phone .ix .tsl{display:none}
+.phone .ix .t13{margin-left:0}
+.c13 .cps{flex-wrap:nowrap}
+.c13 .cp{padding:0 10px}
+.eq span.big{display:inline;width:auto;padding:0;background:none;border:0;border-radius:0;color:inherit}
+.labjump{margin:4px 0 8px}
+.try11 .nc:not(.chartw){display:none}
+.phone .i11 .ros{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px}
+.phone .i11 .ro.big{grid-column:1/-1}
+.phone .i11 .ro:not(.big) b{font-size:17px;line-height:22px}

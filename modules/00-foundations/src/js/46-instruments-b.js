@@ -167,6 +167,7 @@ INST.f8c = host => {
 
 /* ---------------- I-f13 race the methods ---------------- */
 const LANDIMG = {};
+ICONS.again = '<path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M6.5 3v4.2h4.2"/>';
 function landImage(w, h, wall, fog) {
   const cv = D_.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); const im = g.createImageData(w, h);
   const band = (x, y) => Math.floor((land(x, y) - 96) / 2);
@@ -184,23 +185,23 @@ function mapPlot(host, h) {
   return pl;
 }
 INST.f13 = host => {
-  ihead(host, 'Race the methods', { stage: 1 });
+  /* one screen, no scrolling: method chips in the header, chart beside the controls, Play/Step always in view (dock, pane and phone) */
+  host.classList.add('ix'); const hd0 = ihead(host, 'Race the methods', { stage: 1 });
   const sim = SIM.f13, P = sim.params;
-  const ro = readouts(host, [['b', 'best fuel-burn index', 1], ['n', 'designs tested'], ['d', 'best design']]);
-  $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
-  const box = chartBox(host); const pl = mapPlot(box, phoneH(240));
-  const cw = el('div', 'nc'); cw.style.cssText = 'display:flex;flex-direction:column;gap:8px'; host.appendChild(cw);
   let method = 'gd', mom = false, wall = P.wall, start = [.1, .12], path = [], vel = [0, 0], swarm = null, gen = 0, tests = 0, best = null, playing = false;
-  segChips(cw, [['gd', 'Downhill steps'], ['swarm', 'Swarm']], method, k => { method = k; reset(); });
-  const g = ctl(host);
+  const mc = segChips(hd0, [['gd', 'Downhill'], ['swarm', 'Swarm']], method, k => { method = k; reset(); }); hd0.insertBefore(mc.el, $('.ib', hd0));
+  const ro = readouts(host, [['b', 'best fuel-burn index', 1]]); const cap = el('p', 'cap13'); ro.el.appendChild(cap);
+  const box = chartBox(host); const pl = mapPlot(box, phoneH(240));
+  const g = ctl(host, 'c13');
   const sS = slider(g, { label: 'Step size', min: 1, max: 16, step: 1, value: P.step, fmt: v => fmt(v), onInput: v => { P.step = v; } });
-  const tw = el('div', 'nc'); tw.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px'; host.appendChild(tw);
+  const r = row(host, 'r13');
+  const stop = () => { playing = false; pb.lastChild.textContent = 'Play'; };
+  const pb = btn(r, 'Play', 'play', () => { if (playing) return stop(); playing = true; pb.lastChild.textContent = 'Pause'; let acc = 0; tick(dt => { if (!playing || !host.isConnected) return false; acc += dt; const per = method === 'gd' ? .03 : .35; while (acc > per) { acc -= per; if (!stepOnce()) { stop(); upd(); return false; } } upd(); }); }, 'btn-p');
+  btn(r, 'Step', 'step', () => { stepOnce(); upd(); });
+  btn(r, '', 'again', () => { stop(); reset(); }, 'ib').setAttribute('aria-label', 'Reset the run');
+  const tw = el('div', 't13'); r.appendChild(tw);
   toggle(tw, 'Momentum', mom, v => { mom = v; reset(); });
-  toggle(tw, 'Wing limit: D ≤ 3.4 m', wall, v => { wall = v; P.wall = v; reset(); });
-  const r = row(host);
-  const pb = btn(r, 'Play', 'play', () => { if (playing) { playing = false; pb.lastChild.textContent = 'Play'; return; } playing = true; pb.lastChild.textContent = 'Pause'; let acc = 0; tick(dt => { if (!playing || !host.isConnected) return false; acc += dt; while (acc > (method === 'gd' ? .03 : .35)) { acc -= method === 'gd' ? .03 : .35; if (!stepOnce()) { playing = false; pb.lastChild.textContent = 'Play'; upd(); return false; } } upd(); }); });
-  btn(r, 'Step', 'step', () => { stepOnce(); upd(); }, 'btn-o nc');
-  btn(r, 'Reset', 'reset', () => { playing = false; pb.lastChild.textContent = 'Play'; reset(); }, 'lnk');
+  const wt = toggle(tw, 'Wing limit', wall, v => { wall = v; P.wall = v; reset(); }); wt.title = 'Fan no bigger than 3.4 m';
   const clip = p => [clamp(p[0], 0, wall ? .7 : 1), clamp(p[1], 0, 1)];
   const consider = p => { const f = land(p[0], p[1]); if (!best || f < best[2]) best = [p[0], p[1], f]; };
   function reset() { path = [start.slice()]; vel = [0, 0]; swarm = null; gen = 0; tests = 1; best = null; consider(start); upd(); }
@@ -221,7 +222,10 @@ INST.f13 = host => {
   const hd = handle(pl, { label: 'Start flag', pos: () => [pl.px(start[0]), pl.py(start[1])], drag: (X, Y) => { start = clip([clamp(pl.ux(X), 0, 1), clamp(pl.uy(Y), 0, 1)]); reset(); }, key: (dx, dy) => { start = clip([start[0] + dx * .01, start[1] + dy * .01]); reset(); }, valtext: () => `D ${fmt(2 + 2 * start[0], 2)} m, OPR ${fmt(20 + 50 * start[1], 1)}` });
   function upd() {
     if (best) { P.x = best[0]; P.y = best[1]; if (wall) TRY_F13.wallBest = { x: best[0], y: best[1] }; }
-    ro.set('b', best ? fmt(best[2], 2) : '–'); ro.set('n', String(tests)); ro.set('d', best ? `${fmt(2 + 2 * best[0], 2)}<small>m</small> · ${fmt(20 + 50 * best[1], 1)}<small>OPR</small>` : '–');
+    /* the stage draws the same run on the terrain */
+    P.trail = method === 'gd' ? path : (swarm || []); P.tmode = method; P.tv = (P.tv || 0) + 1; P.seen = null;
+    ro.set('b', best ? fmt(best[2], 2) : '–');
+    cap.innerHTML = `${fmt(tests)} design${tests === 1 ? '' : 's'} tested<br>best at D ${best ? fmt(2 + 2 * best[0], 2) : '–'} m · OPR ${best ? fmt(20 + 50 * best[1], 1) : '–'}`;
     pl.draw((p, g2, c) => {
       p.bg();
       if (wall) { g2.save(); g2.fillStyle = '#0c0f1499'; g2.fillRect(p.px(.7), p.py(1), p.px(1) - p.px(.7), p.py(0) - p.py(1)); g2.strokeStyle = c.acc; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(p.px(.7), p.py(0)); g2.lineTo(p.px(.7), p.py(1)); g2.stroke(); g2.restore(); p.label('wing limit', p.px(.7) - 6, p.py(.95), c.accT, 'right', { bg: '#0c0f14cc' }); }
@@ -233,22 +237,23 @@ INST.f13 = host => {
     });
     hd.place(); poke();
   }
-  reset(); LIVE.f13 = { step: sS, run: n => { for (let i = 0; i < n; i++) if (!stepOnce()) break; upd(); return best; }, set: o => { if (o.method) method = o.method; if (o.wall != null) { wall = o.wall; P.wall = wall; } if (o.start) start = o.start; reset(); } };
+  reset(); LIVE.f13 = { step: sS, run: n => { for (let i = 0; i < n; i++) if (!stepOnce()) break; upd(); return best; }, set: o => { if (o.method) { method = o.method; mc.set(method); } if (o.wall != null) { wall = o.wall; P.wall = wall; wt.setAttribute('aria-pressed', String(wall)); } if (o.start) start = o.start; reset(); } };
 };
 
 /* ---------------- I-f11 turn the cube ---------------- */
 INST.f11 = host => {
-  ihead(host, 'Turn the cube', { stage: 1 });
+  host.classList.add('i11'); ihead(host, 'Turn the cube', { stage: 1 });
   const sim = SIM.f11, P = sim.params;
-  const ro = readouts(host, [['sh', 'shear on the turned face', 1], ['s1', 'largest principal stress'], ['s2', 'smallest'], ['vm', 'von Mises']]);
+  const ro = readouts(host, [['sh', 'shear on the turned face', 1], ['s1', 'largest, σ₁'], ['s2', 'smallest, σ₂'], ['vm', 'von Mises']]);
   $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
-  const box = chartBox(host); const pl = new Plot(box, { h: phoneH(230), xr: [-100, 400], yr: [-150, 150], xt: 'normal stress (MPa)', yt: 'shear (MPa)', pad: [26, 16, 42, 50] });
-  const g = ctl(host);
+  /* the angle, the one control that matters first, sits right under the readouts; the circle follows; the stress inputs come last */
+  let g = ctl(host);
   const mk = (label, key, min, max, step, u, html) => slider(g, { label, html, min, max, step, value: P[key], fmt: v => U_(fmt(v, step < 1 ? 1 : 0), u), onInput: v => { P[key] = v; upd(); } });
   const sT = mk('Angle θ', 'th', -90, 90, .5, '°');
-  const sx = mk('σx', 'sx', -300, 600, 2.5, 'MPa', 'σ<sub>x</sub>'), sy = mk('σy', 'sy', -300, 600, 2.5, 'MPa', 'σ<sub>y</sub>'), st = mk('τ', 't', -200, 200, 2.5, 'MPa');
-  [sx, sy, st].forEach(s => s.el.classList.add('nc'));
+  const box = chartBox(host); const pl = new Plot(box, { h: phoneH(250), dockH: 270, xr: [-100, 400], yr: [-150, 150], xt: 'normal stress (MPa)', yt: 'shear (MPa)', pad: [26, 16, 42, 50] });
   const cw = el('div', 'nc'); host.appendChild(cw);
+  g = ctl(host, 'nc');
+  const sx = mk('σx', 'sx', -300, 600, 2.5, 'MPa', 'σ<sub>x</sub>'), sy = mk('σy', 'sy', -300, 600, 2.5, 'MPa', 'σ<sub>y</sub>'), st = mk('τ', 't', -200, 200, 2.5, 'MPa');
   const PRE = { root: [222.5, 0, 60], pull: [400, 0, 0], twist: [0, 0, 150], water: [-100, -100, 0] };
   const pc = segChips(cw, [['root', 'Blade root'], ['pull', 'Pure pull'], ['twist', 'Pure twist'], ['water', 'Deep water']], 'root', k => apply(k));
   function apply(k) { const [a, b, t] = PRE[k]; Object.assign(P, { sx: a, sy: b, t, th: 0 }); sx.set(a, true); sy.set(b, true); st.set(t, true); sT.set(0, true); pc.set(k); upd(); }
@@ -257,7 +262,7 @@ INST.f11 = host => {
     ro.set('sh', U_(fmt(x.txy, 1), 'MPa')); ro.set('s1', U_(fmt(x.s1, 1), 'MPa')); ro.set('s2', U_(fmt(x.s2, 1), 'MPa')); ro.set('vm', U_(fmt(x.vm, 1), 'MPa'));
     /* equal scales */
     let hh = 1;
-    pl.o.pre = q => { const W = q.W, H = q.o.h, [pt, pr, pb, pL] = q.o.pad, R = Math.max(x.R, 20), span = 2.6 * R; const pxPer = Math.min((W - pL - pr) / span, (H - pt - pb) / span); const hw = (W - pL - pr) / pxPer / 2; hh = (H - pt - pb) / pxPer / 2; q.o.xr = [x.c - hw, x.c + hw]; q.o.yr = [-hh, hh]; };
+    pl.o.pre = q => { const W = q.W, H = q.o.h, [pt, pr, pb, pL] = q.o.pad, R = Math.max(x.R, 20), span = 2.35 * R; const pxPer = Math.min((W - pL - pr) / span, (H - pt - pb) / span); const hw = (W - pL - pr) / pxPer / 2; hh = (H - pt - pb) / pxPer / 2; q.o.xr = [x.c - hw, x.c + hw]; q.o.yr = [-hh, hh]; };
     pl.draw((p, g2, c) => {
       p.path([[p.o.xr[0], 0], [p.o.xr[1], 0]], c.ink3, 1); p.path([[0, -hh], [0, hh]], c.ink3, 1);
       const pts = []; for (let k = 0; k <= 120; k++) { const a = 2 * PI * k / 120; pts.push([x.c + x.R * Math.cos(a), x.R * Math.sin(a)]); } p.path(pts, c.ink, 2);
@@ -281,23 +286,22 @@ let OWN = null;
 SHAPES.own = x => { if (!OWN) return -1; const i = clamp(x * (OWN.length - 1), 0, OWN.length - 1), a = Math.floor(i), b = Math.min(a + 1, OWN.length - 1); return lerp(OWN[a], OWN[b], i - a); };
 const SHAPE_T = { hotfaces: [600, 580], spot: [20, 580], step: [310, 290], own: [600, 580] };
 INST.f12a = host => {
-  ihead(host, 'Heat in a wall', { stage: 1 });
+  /* one screen: tabs in the header, the chart beside the controls, Play always in view */
+  host.classList.add('ix'); const hd0 = ihead(host, 'Heat in a wall', { stage: 1 });
   const sim = SIM.f12, P = sim.params;
-  const ro = readouts(host, [['t1', 'time constant τ₁', 1], ['tm', 'time'], ['c', 'centre temperature']]);
-  $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
-  const [ba, bb] = chartTabs(host, ['Temperature', 'Sine ingredients']);
+  const ro = readouts(host, [['t1', 'time constant τ₁', 1]]); const cap = el('p', 'cap13'); ro.el.appendChild(cap);
+  const [ba, bb] = chartTabs(host, ['Temperature', 'Sine waves']); hd0.insertBefore($('.ctabs', host), $('.ib', hd0));
   const A = new Plot(ba, { h: phoneH(190), xr: [0, 1], yr: [0, 700], xt: 'across the wall', yt: 'temperature (°C)', pad: [26, 16, 42, 50], xticks: [0, .5, 1], fx: v => v === 0 ? 'face' : v === 1 ? 'face' : 'middle' });
   const B = new Plot(bb, { h: phoneH(150), xr: [.4, 12.6], yr: [-1.4, 1.4], xt: 'wave number n', yt: 'amount', pad: [26, 16, 42, 50], xticks: [1, 3, 5, 7, 9, 11], fx: v => fmt(v) });
-  const g = ctl(host);
+  const g = ctl(host, 'c13');
   const sL = slider(g, { label: 'Thickness', min: .2, max: 100, log: true, value: P.L, fmt: v => U_(fmtS(v, 2), 'mm'), onInput: v => { P.L = v; upd(); } });
   const sTt = slider(g, { label: 'Time', min: 0, max: 4, step: .01, value: P.tt, fmt: v => U_(fmt(v, 2), '× τ₁'), onInput: v => { P.tt = v; P.running = false; upd(); } });
-  sTt.el.classList.add('nc');
-  const cw = el('div', 'nc'); cw.style.cssText = 'display:flex;flex-direction:column;gap:8px'; host.appendChild(cw);
-  segChips(cw, [['coat', 'Ceramic coating (0.4 mm²/s)'], ['ni', 'Nickel alloy (4 mm²/s)']], P.mat, k => { P.mat = k; upd(); });
-  const shp = segChips(cw, [['hotfaces', 'Cold wall, hot faces'], ['spot', 'Hot spot in the middle'], ['step', 'Sharp step'], ['own', 'Draw your own']], P.shape, k => { P.shape = k; P.tt = 0; sTt.set(0, true); if (k === 'own' && !OWN) OWN = new Array(41).fill(-1); upd(); });
-  const r = row(host);
-  const pb = btn(r, 'Play', 'play', () => { if (P.running) { P.running = false; return; } if (P.tt >= 4) P.tt = 0; P.running = true; tick(dt => { if (!host.isConnected) return false; sim.step(dt); sTt.set(P.tt, true); upd(); if (!P.running) { pb.lastChild.textContent = 'Play'; return false; } pb.lastChild.textContent = 'Pause'; }); });
-  btn(r, 'Reset', 'reset', () => { P.running = false; P.tt = 0; sTt.set(0, true); upd(); }, 'lnk');
+  sTt.el.classList.add('tsl');
+  segChips(g, [['coat', 'Coating'], ['ni', 'Nickel alloy']], P.mat, k => { P.mat = k; upd(); });
+  const r = row(host, 'r13');
+  const pb = btn(r, 'Play', 'play', () => { if (P.running) { P.running = false; return; } if (P.tt >= 4) P.tt = 0; P.running = true; tick(dt => { if (!host.isConnected) return false; sim.step(dt); sTt.set(P.tt, true); upd(); if (!P.running) { pb.lastChild.textContent = 'Play'; return false; } pb.lastChild.textContent = 'Pause'; }); }, 'btn-p');
+  btn(r, '', 'again', () => { P.running = false; P.tt = 0; sTt.set(0, true); upd(); }, 'ib').setAttribute('aria-label', 'Back to the start');
+  const shp = segChips(r, [['hotfaces', 'Hot faces'], ['spot', 'Hot spot'], ['step', 'Step'], ['own', 'Draw']], P.shape, k => { P.shape = k; P.tt = 0; sTt.set(0, true); if (k === 'own' && !OWN) OWN = new Array(41).fill(-1); upd(); });
   /* sketch the starting profile on the chart */
   let drawing = false;
   const sketch = e => { if (P.shape !== 'own') return; const rc = A.cv.getBoundingClientRect(); const x = clamp(A.ix(e.clientX - rc.left), 0, 1), T = clamp(A.iy(e.clientY - rc.top), 20, 600); const v = (T - 600) / 580; OWN[Math.round(x * 40)] = v; P.tt = 0; upd(); };
@@ -306,11 +310,11 @@ INST.f12a = host => {
   A.cv.addEventListener('pointerup', () => { drawing = false; A.cv.classList.remove('drag'); });
   function upd() {
     const x = sim.get(), [Ts, dT] = SHAPE_T[P.shape] || SHAPE_T.hotfaces;
-    ro.set('t1', U_(fmtS(x.tau1, 3), 's')); ro.set('tm', U_(fmtS(x.time, 3), 's')); ro.set('c', U_(fmt(Ts + dT * x.centre), '°C'));
+    ro.set('t1', U_(fmtS(x.tau1, 3), 's')); cap.textContent = `t = ${fmtS(x.time, 3)} s · centre ${fmt(Ts + dT * x.centre)} °C`;
     A.draw((p, g2, c) => {
       p.fn(s => Ts + dT * (SHAPES[P.shape] || SHAPES.hotfaces)(s), .0, 1, c.ink3, 1.5, [4, 4], 200);
       p.fn(s => Ts + dT * x.prof(s), 0, 1, c.warm, 2.5, null, 200);
-      p.label('start', p.x(.5) + 8, p.y(Ts + dT * (SHAPES[P.shape] || SHAPES.hotfaces)(.5)) + 14, c.ink3);
+      p.label('start', p.x(.3), p.y(Ts + dT * (SHAPES[P.shape] || SHAPES.hotfaces)(.3)) - 12, c.ink3, 'center', { up: true });
       p.label(`now: ${fmt(Ts + dT * x.centre)} °C in the middle`, p.x(.5), p.y(680), c.warm, 'center');
       if (P.shape === 'own') p.label('Draw on the chart', p.x(.02), p.y(60), c.ink2);
       p.setAlt(`Temperature across a ${fmtS(P.L, 2)} mm wall after ${fmtS(x.time, 3)} s: ${fmt(Ts + dT * x.centre)} °C in the middle.`);

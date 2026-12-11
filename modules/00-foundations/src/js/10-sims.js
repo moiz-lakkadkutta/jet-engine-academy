@@ -140,7 +140,8 @@ function ftcs(r, n = 51, Lw = .1, a = 4e-6) {
 }
 mkSim('f12', { L: 3, mat: 'ni', shape: 'hotfaces', tt: 0, waves: 40, running: false }, p => {
   const a = ALPHA[p.mat], t1 = tau1(p.L, a), b = sineCoeffs(SHAPES[p.shape] || SHAPES.hotfaces, 40);
-  const prof = x => { let s = 0; for (let k = 1; k <= 40; k++) s += b[k - 1] * Math.sin(k * PI * x) * Math.exp(-k * k * p.tt); return s; };
+  /* at t = 0 the start shape itself, not its 40-wave copy (whose ripples would read 29 °C, not 20, in the middle) */
+  const prof = x => { if (p.tt <= 0) return x <= 0 || x >= 1 ? 0 : (SHAPES[p.shape] || SHAPES.hotfaces)(x); let s = 0; for (let k = 1; k <= 40; k++) s += b[k - 1] * Math.sin(k * PI * x) * Math.exp(-k * k * p.tt); return s; };
   return { tau1: t1, b, prof, time: p.tt * t1, centre: prof(.5) };
 }, { step(dt) { if (this.params.running) { this.params.tt = Math.min(4, this.params.tt + dt * .25); if (this.params.tt >= 4) this.params.running = false; } },
   golden() { const b = sineCoeffs(SHAPES.hotfaces, 79); let s = 0; for (let k = 1; k <= 79; k++) s += b[k - 1] * Math.sin(k * PI / 2) * Math.exp(-k * k); return { t15: tau1(1.5, 4e-6), t100: tau1(100, 4e-6), centre: 600 + 580 * s, stable: .5 }; } });
