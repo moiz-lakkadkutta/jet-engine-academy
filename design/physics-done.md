@@ -1,6 +1,6 @@
 # Physics pass: what was done
 
-Spec: `design/physics.md`, with the reference model `design/physics-model.js`. Engine size stays at the ~300 kN design (D2 as decided).
+Spec: `design/physics.md`, with the reference model `knowledge-tree/src/physics-model.js` (was `design/physics-model.js`; gas properties now in `kit/physics/gas.js`). Engine size stays at the ~300 kN design (D2 as decided).
 Source: `/home/user/v5/src`. Backup of the source before this pass: `/tmp/v5-backup-pre-physics`. Nothing was published.
 
 ## Tests (final run)
