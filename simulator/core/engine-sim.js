@@ -265,7 +265,7 @@
     bleed: { customer: 0.0, handling: 0.0, bypass: 0.0 },
     offtake: { HP_W: 0, LP_W: 0 },
     ducts: { inlet: 0, fanCore: 0.01, lpcHpc: 0.01, hptLpt: 0.005, jetpipe: 0.01, bypass: 0.015, mixed: 0.0 },
-    mixer: { M6: 0.45 },
+    mixer: { M6: 0.45, balance: 'none', PtRatio: 1.05 },
     afterburner: { present: false, T7_K: 2000, eta: 0.92, dPqP_dry: 0.03, dPqP_wet: 0.06 },
     nozzle: { type: 'conv', areaRatio: 'ideal', variable: true, Cv: 0.985, Cd: 1.0 },
     bypassNozzle: { type: 'conv', Cv: 0.99, Cd: 1.0 },
@@ -452,6 +452,8 @@
       if (arch === 'mixedTurbofan') {
         add('ducts.mixed', 'mixer', 'Mixed-stream duct loss', 'frac', 0, 0.08, 0.001, 'dP/P after the mixer.');
         add('mixer.M6', 'mixer', 'Core Mach at mixer plane', '', 0.15, 0.8, 0.01, 'Design Mach number of the core stream entering the mixer; sizes the mixer areas.');
+        en('mixer.balance', 'mixer', 'Design mixer balance', ['none', 'BPR', 'fanPR'], 'none: use BPR and fan PR as given (the design fails if bypass pressure is too low). BPR or fanPR: the design solves that value so the bypass total pressure is PtRatio times the core static pressure at the mixer.');
+        add('mixer.PtRatio', 'mixer', 'Design bypass Pt / core Ps at mixer', '', 1.0, 1.4, 0.005, 'Used when the design mixer balance is BPR or fanPR.');
       }
       if (canAB) {
         bo('afterburner.present', 'afterburner', 'Afterburner fitted', 'Adds a reheat system (and its dry pressure loss).');
@@ -692,7 +694,21 @@
       const target = S.design.Fn_N || (isProp(S.arch) ? S.design.shaftPower_W : null);
       let W = S.design.W_kgps || 100, r;
       const evalW = w => { this.sized = { W2: w }; return this._march(op, null, true); };
-      r = evalW(W);
+      const bal = F.mixed && S.mixer && S.mixer.balance && S.mixer.balance !== 'none' ? S.mixer.balance : null;
+      if (!bal) r = evalW(W);
+      if (bal) {
+        /* solve BPR or fan PR so the bypass stream reaches the mixer at PtRatio x core static pressure */
+        const want = S.mixer.PtRatio || 1.05, get = () => bal === 'BPR' ? S.BPR : S.fan.PR, set = v => { if (bal === 'BPR') S.BPR = v; else S.fan.PR = v; };
+        const f = v => { set(v); this._probeMix = true; try { evalW(W); } finally { this._probeMix = false; } return Math.log(this._mixRatio / want); };
+        let x0 = get(), f0 = f(x0), x1 = bal === 'BPR' ? x0 * 0.9 : x0 * 1.05, f1 = f(x1);
+        for (let i = 0; i < 30 && Math.abs(f1) > 1e-7; i++) {
+          let x2 = x1 - f1 * (x1 - x0) / (f1 - f0 || 1e-12);
+          if (!(x2 > 0)) x2 = x1 * 0.5; if (bal === 'fanPR') x2 = Math.max(1.02, x2);
+          x0 = x1; f0 = f1; x1 = x2; f1 = f(x1);
+        }
+        if (!(Math.abs(f1) < 1e-4)) throw new SpecError(bal === 'BPR' ? 'BPR' : 'fan.PR', 'Mixer balance: could not find a ' + (bal === 'BPR' ? 'bypass ratio' : 'fan pressure ratio') + ' that balances the mixer pressures for this design.');
+        set(+x1.toFixed(6)); r = evalW(W);
+      }
       if (target) {
         const q = rr => isProp(S.arch) && !S.design.Fn_N ? rr.shaftPower_W : rr.Fn_N;
         for (let i = 0; i < 12; i++) { const val = q(r); if (!(val > 0)) throw new SpecError('design', 'This design makes no positive output at its design point: the turbine cannot drive the compressor. Raise T4 or component efficiencies, or lower the pressure ratio.'); const Wn = W * target / val; if (Math.abs(Wn - W) < 1e-9 * W) break; W = Wn; r = evalW(W); }
@@ -972,7 +988,8 @@
         if (D) {
           const M6 = S.mixer.M6, A6 = st5d.W * Math.sqrt(st5d.Tt) / (st5d.Pt * mfp(st5d.Tt, st5d.Pt, M6, st5d.f));
           const ps6 = staticFromTotal(st5d.Tt, st5d.Pt, st5d.W, A6, st5d.f).Ps;
-          if (st16.Pt <= ps6 * 1.0005) throw new SpecError('fan.PR', 'Mixer: the bypass air arrives at a lower pressure than the core gas static pressure, so it would flow backwards. Raise the fan pressure ratio or lower the bypass ratio.');
+          this._mixRatio = st16.Pt / ps6;
+          if (!this._probeMix && st16.Pt <= ps6 * 1.0005) throw new SpecError('fan.PR', 'Mixer: the bypass air arrives at a lower pressure than the core gas static pressure, so it would flow backwards. Raise the fan pressure ratio, lower the bypass ratio, or set mixer.balance to "BPR" or "fanPR" so the design solves it.');
           const e16 = expandTo(st16.Tt, st16.Pt, ps6, 0), A16 = st16.W / (e16.rho * e16.V);
           Z.A6 = A6; Z.A16 = A16;
         }
@@ -1537,6 +1554,7 @@
     check('ISA 11 km: 216.65 K, 22.63 kPa', Math.abs(atmosphere(11000).T - 216.65) < 0.01 && Math.abs(atmosphere(11000).P - 22632) < 5, '');
     check('farForT/TforFar round trip', Math.abs(TforFar(800, 0, farForT(800, 0, 1600)) - 1600) < 1e-3, '');
     check('stoichiometric kerosene from 800 K: 2,600-2,850 K (no dissociation)', (() => { const T = TforFar(800, 0, 0.0676); return T > 2600 && T < 2850; })(), fmt(TforFar(800, 0, 0.0676), 0));
+    check('mixer balance solves BPR for a hot mixed turbofan', (() => { const sp = clone(presets.lowBypassAB); sp.burner.T4_K = 1850; sp.mixer = Object.assign({}, sp.mixer, { balance: 'BPR' }); try { const e = design(sp); return e.designPoint.converged && Math.abs(e._mixRatio / 1.05 - 1) < 1e-3; } catch (err) { return false; } })(), '');
     // every preset designs, conserves energy, and runs off-design
     for (const k of Object.keys(presets)) {
       let e; try { e = design(presets[k]); } catch (err) { check(`design ${k}`, false, err.message); continue; }

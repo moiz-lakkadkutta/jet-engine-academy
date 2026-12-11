@@ -13,6 +13,9 @@
 - Rating results carry `rating: { binding, label }` naming the limit that set max thrust.
 - Three-spool: not supported; `Sim.design({ arch: 'threeSpool' })` throws `Sim.SpecError` with `path: 'arch'`.
 
+- Mixed turbofan design balance: `spec.mixer.balance` = `'none'` (default, as before: the design throws `SpecError` on `fan.PR` if the bypass stream arrives below the core static pressure), `'BPR'` or `'fanPR'` (the design solves that value so bypass Pt = `spec.mixer.PtRatio` (default 1.05) x core Ps at the mixer; the solved value is written back to `engine.spec`).
+- `engine.run()` retries once from a clean state (design point, empty rating/idle caches) when a warm-started solve fails.
+
 **Added for the Engine Workbench (additive, nothing renamed):**
 - `Sim.variables(arch)`: the complete input registry for one architecture, every spec field the physics reads (about 105 for a turbofan, against about 20 in `schema()`). Each entry is `{ path, group, label, unit, type: 'number' | 'enum' | 'bool', options, min, max, step, default, nullable, special, map, help }`. `unit` is an SI string (`'K'`, `'Pa'`, `'kg/s'`, `'N'`, `'W'`, `'m'`, `'m2'`, `'rpm'`, `'J/kg'`, `'kg m2'`, `'deg'`, `'frac'`, `''`); `special` is a non-numeric value the field also accepts (`nozzle.areaRatio` takes `'ideal'`); `map: true` marks map-shape parameters.
 - `Sim.VAR_GROUPS`: ordered `[key, label]` pairs for the `group` field (design, inlet, fan, lpc, hpc, burner, hpt, lpt, pt, secondary, shafts, ducts, mixer, afterburner, nozzle, bypassNozzle, prop, ramjet, control, limits).
