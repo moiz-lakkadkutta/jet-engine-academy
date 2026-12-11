@@ -78,6 +78,6 @@ const STAGE={g3:null,resize(){S2.resize();if(this.g3)this.g3.resize()},update(){
     if(note){HERO.view='flat';$$('#viewSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='flat'));const b3=$('#viewSeg [data-v="3d"]');if(b3&&!this.g3)b3.disabled=true}
     if(note==='slow'&&this.g3){n.innerHTML='';n.append(document.createTextNode('3D was running slowly, so this is the flat view. '),h('button',{class:'lnk',type:'button',onclick:()=>{n.style.display='none';setView('3d')}},'Try 3D again'));n.style.display='flex'}
     else if(note&&!this.g3){n.textContent='Showing the flat view. Your device could not start 3D.';n.style.display='block';clearTimeout(this._nt);this._nt=setTimeout(()=>{n.style.display='none'},8000)}
-    else n.style.display='none'},
-  use3d(){if(!this.g3)return false;$('#glnote').style.display='none';S2.setOn(false);this.g3.setOn(true);return true}};
+    else n.style.display='none';try{DECK.update()}catch(e){}},
+  use3d(){if(!this.g3)return false;$('#glnote').style.display='none';S2.setOn(false);this.g3.setOn(true);try{DECK.update()}catch(e){};return true}};
 window.STAGE=STAGE;

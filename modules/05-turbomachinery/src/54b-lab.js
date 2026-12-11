@@ -80,4 +80,5 @@ At 2,000 rpm the most boost available is about 1.8. Full boost with 10% margin f
 The one remaining red flag is the last stator (DF 0.72): leave about 15° of swirl for the combustor's pre-diffuser to accept, or add a second row.
 
 **Discussion.** Seven stages need ψ of about 0.39 (de Haller below 0.72); more rpm breaks the tip-speed limit; a smaller radius breaks the hub/tip limit. Eight stages is the answer the constraints force.`)));
-  sin.append(h('div',{class:'pnav'},h('button',{class:'btn-o',type:'button',onclick:()=>go('home')},'‹ All ideas'),h('button',{class:'btn-o',type:'button',onclick:()=>go('analogies')},'Analogies ›')));}
+  sin.append(h('div',{class:'pnav'},h('button',{class:'btn-o',type:'button',onclick:()=>go('home')},'‹ All ideas'),h('button',{class:'btn-o',type:'button',onclick:()=>go('analogies')},'Analogies ›')));
+  sin.querySelectorAll('table.tb').forEach(t=>{if(/Honest note/.test(t.textContent))t.classList.add('stack')});}

@@ -1,0 +1,21 @@
+/* builder C: m7-m13, lab */
+table.tbc{border-collapse:collapse;width:100%;margin:0 0 8px;font:400 15px/20px var(--f-ui);font-variant-numeric:tabular-nums}
+table.tbc th{text-align:left;font:600 14px/18px var(--f-ui);color:var(--s-ink-2);padding:6px 6px;border-bottom:1px solid var(--s-line);white-space:nowrap}
+table.tbc td{padding:7px 6px;border-bottom:1px solid var(--s-line);white-space:nowrap}
+table.tbc tr.r0 td{color:var(--s-ink-2)}
+table.tbc td.ok{color:var(--c-ok);font-weight:600}table.tbc td.bad{color:var(--c-bad);font-weight:600}
+table.tbc td.mbar{position:relative;min-width:64px}
+table.tbc .mb{position:absolute;left:6px;top:50%;height:6px;margin-top:8px;border-radius:3px;background:var(--c-ok);opacity:.55;max-width:calc(100% - 12px)}
+table.tbc .mb.hot{background:var(--c-bad)}
+p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
+.phone table.tbc th,.phone table.tbc td{padding-left:4px;padding-right:4px}
+.wdg .strip{flex-wrap:wrap;overflow:visible;gap:3px}
+.wdg .strip button{flex:1 1 44px;min-width:44px;max-width:60px}
+.wdg .strip button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.phone table.tb.stack td{display:block;text-align:left;padding:4px 0}
+.phone table.tb.stack td::before{display:block;max-width:none;margin-bottom:2px}
+.phone table.tb.stack td:first-child{font-size:16px;padding-top:6px}
+.code pre{padding-top:56px}
+.code .cp{top:6px;right:6px}
+/* phone: long equation lines wrap instead of hiding off the right edge */
+.phone .eqt pre{white-space:pre-wrap;overflow-wrap:anywhere}

@@ -134,22 +134,23 @@ WID.reg.W13b=el=>{const fr=frame(el,{title:'Silence the fan',job:'Choose a vane 
     x.fillStyle=lo.cut?'rgba(120,140,160,.15)':'rgba(230,120,40,.18)';x.fill();x.strokeStyle=lo.cut?c.ink3:c.acc;x.lineWidth=2.4;x.stroke();
     const ra=om*t;x.fillStyle=c.metal;x.beginPath();x.arc(cx+r0*.55*Math.cos(ra),cy-r0*.55*Math.sin(ra),7,0,7);x.fill();x.font=FONTU;x.fillStyle=c.ink2;x.textAlign='center';x.fillText(`${Math.abs(lo.m)} lobes${Math.abs(lo.m)>24?' (stylised)':''}`,cx,sz-8);x.fillText('● rotor',cx,16);x.textAlign='left';
     tb.innerHTML='';const big=h('div',{class:'chip '+(loud?'bad':'ok'),style:'font-size:16px;padding:10px 14px;margin:0 0 10px'},`Blade-passing tone${n>1?' (harmonic '+n+')':''}: ${loud?'LOUD':'CUT OFF'}`);tb.append(big);
-    const t2=h('table',{class:'tb'});t2.append(h('thead',{},h('tr',{},...['k','lobes m','spin ratio nB/m','pattern tip Mach','verdict'].map(s=>h('th',{},s)))));const bd=h('tbody',{});
-    R.forEach(q=>bd.append(h('tr',{},h('td',{'data-l':'k'},q.k===0?'0 (rotor alone)':String(q.k)),h('td',{'data-l':'lobes m'},String(q.m).replace('-','−')),h('td',{'data-l':'spin ratio'},isFinite(q.ratio)?q.ratio.toFixed(2).replace('-','−'):'∞'),h('td',{'data-l':'tip Mach'},isFinite(q.M)?q.M.toFixed(2):'∞'),h('td',{'data-l':'verdict',class:q.cut?'ok':'bad'},q.cut?'dies away':'travels down the duct'))));t2.append(bd);tb.append(t2);
+    const t2=h('table',{class:'tbc'});t2.append(h('thead',{},h('tr',{},...['k','lobes m','spin ratio','tip Mach','sound'].map(s=>h('th',{},s)))));const bd=h('tbody',{});
+    R.forEach(q=>bd.append(h('tr',{class:q.k===0?'r0':''},h('td',{},q.k===0?'0':String(q.k)),h('td',{},String(q.m).replace('-','−')),h('td',{},isFinite(q.ratio)?q.ratio.toFixed(2).replace('-','−'):'∞'),h('td',{class:'mbar'},h('span',{class:'mb'+(q.cut?'':' hot'),style:`width:${Math.min(100,(isFinite(q.M)?q.M:3)/3*100)}%`}),h('b',{},isFinite(q.M)?q.M.toFixed(2):'∞')),h('td',{class:q.cut?'ok':'bad'},q.cut?'✓ dies':'✗ escapes'))));t2.append(bd);tb.append(t2);
+    tb.append(h('p',{class:'tbcn'},'Row 0 is the rotor alone (no vanes). Rows 1 to 3 are the patterns made when the rotor wakes hit the vanes. A pattern escapes when its tip Mach is above 1.'));
     if(n===1&&!loud)fr.aha(`Cut off with ${V} vanes: more vanes than about twice the blades (${(B*2.18).toFixed(1)}). Now try harmonic 2. More vanes than twice the blades. Now count them next time you board.`);else if(n===1)fr.unaha()}
   fr.onResize=draw;draw();if(!RM())fr.tick(dt=>{t+=dt;draw()});return fr;};
 
 /* ---------- W13c harmonics ---------- */
-WID.reg.W13c=el=>{const fr=frame(el,{title:'A few harmonics are enough',job:'Rebuild the wake signal with as few harmonics as you can. Stop when the error is under 5%.',cap:'Fourier series of a periodic Gaussian wake, depth 0.3.'});
+WID.reg.W13c=el=>{const fr=frame(el,{title:'A few harmonics are enough',job:'Rebuild the wake signal with as few harmonics as you can. Stop when the error is under 5%.',cap:'Fourier series of a periodic Gaussian wake, depth 0.3. Harmonic balance solves 2N + 1 coupled steady problems; a time-accurate run needs a few hundred time steps per period, for several periods.'});
   let w=.15,N=1;const P=h('div',{style:'display:flex;flex-wrap:wrap;gap:12px'});fr.vis.append(P);const s1=sv('svg',{role:'img','aria-label':'Wake signal and its reconstruction over two periods'},P),s2=sv('svg',{role:'img','aria-label':'Size of each harmonic'},P);
   slider(fr.ctl,{l:'Wake width',min:.05,max:.3,step:.01,v:w,f:v=>v.toFixed(2)+' of a period',on:v=>{w=v;draw()}});slider(fr.ctl,{l:'Harmonics N',min:1,max:8,step:1,v:N,f:String,on:v=>{N=v;draw()}});
   function draw(){const c=COL(),W=fr.W(),two=W>=600,w1=two?Math.floor((W-12)*.62):W,w2=two?W-w1-12:W,hs=PHY.harmonicSeries(w,N),H=240;
-    const A=chart(s1,{W:w1,H,x0:0,x1:2,y0:-.35,y1:.08,xt:[0,.5,1,1.5,2],yt:[-.3,-.2,-.1,0],yf:v=>v.toFixed(1).replace('-','−'),xl:'time (periods)',yl:'velocity change'});
+    const A=chart(s1,{W:w1,H,x0:0,x1:2,y0:-.35,y1:.22,xt:[0,.5,1,1.5,2],yt:[-.3,-.2,-.1,0],yf:v=>v.toFixed(1).replace('-','−'),xl:'time (periods)',yl:'velocity change'});
     const tp=[],rp=[];for(let i=0;i<=400;i++){const tt=2*i/400,u=tt-Math.round(tt);tp.push([A.X(tt),A.Y(hs.g(u))]);rp.push([A.X(tt),A.Y(hs.rec(u))])}line(s1,tp,{stroke:c.ink,'stroke-width':2.4});line(s1,rp,{stroke:c.acc,'stroke-width':2.4,'stroke-dasharray':'7 4'});
-    svt(s1,A.X(1.62),A.Y(.04),'target',{fill:c.ink,'font-weight':600});svt(s1,A.X(1.62),A.Y(-.05),'rebuilt',{fill:c.acc,'font-weight':600});
+    [[c.ink,'real wake',''],[c.acc,`rebuilt (N = ${N})`,'7 4']].forEach(([col,t,da],j)=>{const lx=A.p.l+8+j*Math.max(118,(w1-A.p.l)*.42),ly=A.Y(.17);sv('line',{x1:lx,x2:lx+22,y1:ly-5,y2:ly-5,stroke:col,'stroke-width':2.4,'stroke-dasharray':da},s1);svt(s1,lx+28,ly,t,{fill:col,'font-weight':600})});
     const B=chart(s2,{W:w2,H,x0:.4,x1:8.6,y0:0,y1:hs.ak(1)*1.15,xt:[1,2,3,4,5,6,7,8],yt:[0],xl:'harmonic k',yl:'size |aₖ|',pad:{l:30}});
     for(let k=1;k<=8;k++){const v=hs.ak(k);sv('rect',{x:B.X(k)-9,y:B.Y(v),width:18,height:Math.max(1,B.Y(0)-B.Y(v)),fill:k<=N?c.acc:c.ink3,opacity:k<=N?1:.35,rx:3},s2)}
-    fr.chips([['error',(hs.err*100).toFixed(1)+'%',hs.err<.05?'ok':'warn'],['cost',`(2N + 1) = ${2*N+1} coupled steady solutions, against a few hundred for time-stepping`]]);
+    fr.chips([['error',(hs.err*100).toFixed(1)+'%',hs.err<.05?'ok':'warn'],['harmonic-balance cost',`${2*N+1} steady solves`],['time-stepping cost','≈ 300 steps']]);
     if(hs.err<.05)fr.aha(`Under 5% with ${N} harmonic${N>1?'s':''}. Periodic flows are compressible, in the data sense. That is the whole idea of frequency-domain CFD.${w<.08?' Narrow wakes are expensive: they need many more.':''}`);else fr.unaha()}
   fr.onResize=draw;draw();return fr;};
 

@@ -5,7 +5,10 @@ D = os.path.dirname(os.path.abspath(__file__))
 read = lambda f: open(os.path.join(D, f), encoding='utf-8').read()
 js = [f for f in sorted(os.listdir(D)) if f.endswith('.js')]
 CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/'
-body = read('00-head.html') + read('10-body.html')
+css = ''.join(read(f) for f in sorted(os.listdir(D)) if f.endswith('.css'))
+head = read('00-head.html')
+if css: head = head.replace('</style>\n</head>', css + '\n</style>\n</head>', 1)
+body = head + read('10-body.html')
 script = '\n'.join(read(f) for f in js)
 assert '</script' not in script.lower()
 out = (body + '\n<script>\n{\n' + script + '\n}\n</script>\n'

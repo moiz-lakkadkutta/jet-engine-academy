@@ -44,8 +44,11 @@ The same rule shapes the biggest blade in the engine. A CFM56-7B fan is about 1.
 [2,'m1',`!sum Push on something that is moving and you do work. A blade pushes the air sideways (it changes the air's swirl) while moving sideways itself. So the work per kilogram of air is the blade speed times the change in swirl speed. Nothing else. Not the blade's shape, not the pressure, not whether the flow is smooth.
 
 !eq **Step 1. The triangle.** In words: the air's swirl seen from the ground equals its swirl seen from the blade plus the blade speed.
-V = W + U        components:  V~θ~ = W~θ~ + U,   V~x~ shared
-tan α = V~θ~ / V~x~      tan β = W~θ~ / V~x~
+V = W + U
+swirl:   V~θ~ = W~θ~ + U
+axial:   V~x~ is shared by both
+angles:  tan α = V~θ~/V~x~
+         tan β = W~θ~/V~x~
 !so We quote β as a positive angle, measured against the rotation.
 
 !eq **Step 2. Newton for rotation.** In words: torque equals the rate at which angular momentum leaves minus the rate at which it enters.
@@ -55,8 +58,12 @@ Torque = ṁ (r~2~V~θ2~ − r~1~V~θ1~)
 Power = ṁ (U~2~V~θ2~ − U~1~V~θ1~)
 
 !eq **Step 4.** Divide by mass flow and use the energy equation (work per kg = rise in stagnation enthalpy h~0~ = c~p~T~0~).
-Δh~0~ = c~p~(T~02~ − T~01~) = U~2~V~θ2~ − U~1~V~θ1~      Euler's turbomachinery equation
-at one radius (U~1~ = U~2~):   Δh~0~ = U (V~θ2~ − V~θ1~) = U × (change in swirl)
+Δh~0~ = c~p~(T~02~ − T~01~)
+    = U~2~V~θ2~ − U~1~V~θ1~
+    ↑ Euler's turbomachinery equation
+at one radius (U~1~ = U~2~ = U):
+Δh~0~ = U (V~θ2~ − V~θ1~)
+    = U × (change in swirl)
 !so So: this one line runs every fan, compressor, turbine, pump, propeller and wind turbine on Earth. If the swirl goes up, the machine is a compressor and the shaft puts work in. If it goes down, the machine is a turbine and work comes out.
 
 !ex Worked example: the stage on screen
@@ -120,18 +127,25 @@ A turbine blade does about five times the work of a compressor blade at the same
 [3,'m2',`!sum Divide Euler's equation by U squared and it becomes "loading = change in swirl, measured in blade speeds". Add how fast the air goes through and how the job is shared, and every angle in the stage is fixed.
 
 !eq **Step 1. Loading from Euler.** In words: the work, in units of U², is the swirl change in units of U.
-ψ = Δh~0~/U² = (V~θ2~ − V~θ1~)/U = φ (tan α~2~ − tan α~1~)        (compressor)
+ψ = Δh~0~/U² = (V~θ2~ − V~θ1~)/U
+  = φ (tan α~2~ − tan α~1~)   compressor
 
 !eq **Step 2. Reaction.** In words: the share of the static enthalpy rise that happens in the rotor. For a repeating stage with constant V~x~:
-R = 1 − (V~θ1~ + V~θ2~)/(2U) = 1 − (φ/2)(tan α~1~ + tan α~2~)
+R = 1 − (V~θ1~ + V~θ2~)/(2U)
+  = 1 − (φ/2)(tan α~1~ + tan α~2~)
 
 !eq **Step 3.** Solve the two for the angles (compressor, angles as positive magnitudes):
-tan α~1~ = (1 − R − ψ/2)/φ        tan β~1~ = (R + ψ/2)/φ
-tan α~2~ = (1 − R + ψ/2)/φ        tan β~2~ = (R − ψ/2)/φ
+tan α~1~ = (1 − R − ψ/2)/φ
+tan α~2~ = (1 − R + ψ/2)/φ
+tan β~1~ = (R + ψ/2)/φ
+tan β~2~ = (R − ψ/2)/φ
 
 !eq **Step 4.** The same for a turbine (station 2 = rotor inlet, 3 = rotor outlet, swirl positive with rotation):
-V~θ2~/U = 1 − R + ψ/2        V~θ3~/U = 1 − R − ψ/2
-zero swirl at exit when  ψ = 2(1 − R)    (R = 0.5: ψ = 1.  R = 0, an impulse stage: ψ = 2)
+V~θ2~/U = 1 − R + ψ/2
+V~θ3~/U = 1 − R − ψ/2
+zero exit swirl when ψ = 2(1 − R)
+  R = 0.5:  ψ = 1
+  R = 0 (impulse stage):  ψ = 2
 !so So: pick φ, ψ, R and you have picked the blade shapes.
 
 !ex Worked example 1: the reference compressor stage (φ 0.55, ψ 0.32, R 0.5)
@@ -188,10 +202,15 @@ Three tricks keep a long compressor happy away from its design speed (you will s
 [3,'m3',`!sum Two numbers police the diffusion in a blade row. The de Haller number is simply exit speed over entry speed. The diffusion factor adds a term for how hard the turning loads the suction surface. Stage pressure ratio then follows from the work and the efficiency. And the same work gives less pressure ratio in hotter air, so later stages look "weaker" even when they work just as hard.
 
 !eq In words: two speed checks, then the pressure ratio from work and efficiency.
-de Haller:   W~2~/W~1~ ≥ about 0.72
-Lieblein:    DF = 1 − W~2~/W~1~ + ΔW~θ~/(2σW~1~)  ≤ about 0.6 at the limit, about 0.45 for design
-stage:       PR = (1 + η ΔT~0~/T~01~)^γ/(γ−1)^,    ΔT~0~ = ψU²/c~p~
-whole machine, polytropic efficiency η~p~:   T~02~/T~01~ = PR^(γ−1)/(γη~p~)^
+de Haller:  W~2~/W~1~ ≥ about 0.72
+Lieblein:
+  DF = 1 − W~2~/W~1~ + ΔW~θ~/(2σW~1~)
+  limit about 0.6, design about 0.45
+one stage:
+  ΔT~0~ = ψU²/c~p~
+  PR = (1 + η ΔT~0~/T~01~)^γ/(γ−1)^
+whole machine (polytropic η~p~):
+  T~02~/T~01~ = PR^(γ−1)/(γη~p~)^
 
 !ex Worked example 1: how many stages?
 1. Target pressure ratio 10 from 288 K with η~p~ = 0.90, using our reference stage (28.7 K per stage).
@@ -253,18 +272,23 @@ Typical design surge margins are about 15 to 25% for core compressors, defined a
 [3,'m4',`!sum The map uses "corrected" flow and speed so that one chart works on a hot day, a cold day and at altitude. The working line comes from the choked turbine downstream. Surge margin is the fractional gap in pressure ratio between the two lines. Whether a compressor stalls quietly or surges violently depends on one number, Greitzer's B, which compares the blade speed with the "springiness" of the air stored downstream.
 
 !eq **Step 1. Corrected quantities.** In words: they are Mach numbers in disguise.
-corrected flow  = ṁ √(T~01~/288.15) / (p~01~/101325)
-corrected speed = N / √(T~01~/288.15)
+corrected flow:
+  ṁ √(T~01~/288.15) / (p~01~/101325)
+corrected speed:
+  N / √(T~01~/288.15)
 
 !eq **Step 2. The working line.** In words: the turbine nozzle is choked, so the flow it accepts is fixed by the pressure and temperature in front of it.
-ṁ √T~04~ / p~04~ = constant   ⇒   corrected flow ∝ PR / √(T~04~/T~02~)
+ṁ √T~04~ / p~04~ = constant
+⇒ corrected flow ∝ PR / √(T~04~/T~02~)
 !so So at a fixed temperature ratio T~04~/T~02~ the working line is nearly a straight line through the map. Raise T~04~/T~02~ (more fuel) and the line swings towards surge.
 
 !eq **Step 3. Surge margin**, at constant corrected flow:
 SM = (PR~surge~ − PR~working~) / PR~working~
 
 !eq **Step 4. Stall or surge?** Greitzer's B parameter (Greitzer 1976):
-B = U/(2a) × √(V~p~/(A~c~L~c~))      Helmholtz frequency  ω~H~ = a √(A~c~/(V~p~L~c~))
+B = U/(2a) × √(V~p~/(A~c~L~c~))
+Helmholtz frequency:
+  ω~H~ = a √(A~c~/(V~p~L~c~))
 !so U blade speed, a speed of sound, V~p~ volume stored downstream (plenum), A~c~ duct area, L~c~ effective duct length. Above a critical B (about 0.8 for Greitzer's rig; it depends on the compressor) the system surges. Below it, it settles into rotating stall.
 
 !ex Worked example 1: the map on screen
@@ -326,15 +350,21 @@ Why not in big engines? For the same frontal area an axial compressor swallows s
 [3,'m5',`!sum Euler's equation again, but now the blade speed at exit is much bigger than at entry, and the air starts with no swirl. So the work is just (blade speed at the rim) times (swirl at the rim). With radial blades the swirl would equal the rim speed, except that the air "slips" a little. Backsweep takes a further slice.
 
 !eq In words: work is rim speed times rim swirl; slip and backsweep trim the swirl.
-Δh~0~ = U~2~V~θ2~ − U~1~V~θ1~ = U~2~V~θ2~           (no inlet swirl)
-V~θ2~ = σU~2~ − V~r2~ tan β~2b~          σ = slip factor, β~2b~ = backsweep from radial
-ψ = Δh~0~/U~2~² = σ − φ~2~ tan β~2b~      φ~2~ = V~r2~/U~2~
-slip (Wiesner 1967):  σ = 1 − √(cos β~2b~) / Z^0.7^     Z = number of blades at exit
+Δh~0~ = U~2~V~θ2~ − U~1~V~θ1~
+    = U~2~V~θ2~        (no inlet swirl)
+V~θ2~ = σU~2~ − V~r2~ tan β~2b~
+  σ = slip factor
+  β~2b~ = backsweep, from radial
+ψ = Δh~0~/U~2~² = σ − φ~2~ tan β~2b~
+  φ~2~ = V~r2~/U~2~
+slip (Wiesner 1967):
+  σ = 1 − √(cos β~2b~) / Z^0.7^
+  Z = number of blades at exit
 PR = (1 + η ψ U~2~²/(c~p~T~01~))^γ/(γ−1)^
 
 !eq Where the pressure rise comes from (rothalpy, m1 Go deeper): the static enthalpy rise in the impeller is
-h~2~ − h~1~ = (U~2~² − U~1~²)/2  +  (W~1~² − W~2~²)/2
-             centrifugal          slowing of the relative flow
+h~2~ − h~1~ = (U~2~² − U~1~²)/2     ← whirl
+          + (W~1~² − W~2~²)/2     ← slowing
 
 !ex Worked example: rim speed 500 m/s, 20 blades, 30° backsweep, φ~2~ = 0.30, η 0.80, inlet 288 K
 1. Slip: σ = 1 − √(cos 30°)/20^0.7^ = 1 − 0.9306/8.14 = [[0.886]].
@@ -385,12 +415,22 @@ Numbers to hold on to (all "about"): loading ψ of 1.5 to 2.2, gas turned about 
 [3,'m6',`!sum Euler again, with the swirl going down instead of up. The work per stage is ψU², and ψ can be about 2 because acceleration is easy. The flow through the choked vanes depends only on the pressure and temperature in front of them and the throat area. A simple spacing rule (Zweifel) says how many blades you need.
 
 !eq In words: work out, expansion needed, how much gas the choked vanes pass, and how far apart to space the blades.
-work out:        Δh~0~ = U(V~θ2~ − V~θ3~) = ψU²            (2 rotor inlet, 3 rotor outlet)
-expansion ratio: p~04~/p~05~ = (1 − ΔT~0~/(ηT~04~))^−γg/(γg−1)^
-choked nozzle:   ṁ√T~04~/(A p~04~) = √(γ~g~/R)(2/(γ~g~+1))^(γg+1)/(2(γg−1))^
-                 = 0.0397 for γ~g~ = 1.333  (0.0404 for 1.4), SI units
-                 chokes when p~04~/p~throat~ exceeds ((γ~g~+1)/2)^γg/(γg−1)^ = 1.85
-Zweifel:         Z = 2(s/b) cos²a~out~ (tan|a~in~| + tan|a~out~|),  aim for about 0.8
+work out (2 rotor in, 3 rotor out):
+  Δh~0~ = U(V~θ2~ − V~θ3~) = ψU²
+expansion ratio:
+  p~04~/p~05~ =
+    (1 − ΔT~0~/(ηT~04~))^−γg/(γg−1)^
+choked nozzle:
+  ṁ√T~04~/(A p~04~)
+    = √(γ~g~/R) ×
+      (2/(γ~g~+1))^(γg+1)/(2(γg−1))^
+    = 0.0397  (γ~g~ = 1.333, SI)
+    = 0.0404  (γ = 1.4)
+  chokes once p~04~/p~throat~ > 1.85
+    = ((γ~g~+1)/2)^γg/(γg−1)^
+Zweifel (aim for about 0.8):
+  Z = 2(s/b) cos²a~out~
+      × (tan|a~in~| + tan|a~out~|)
 
 !ex Worked example: a CFM56-class HP turbine (round "about" inputs; the mean radius is our estimate)
 1. Work needed by the HP compressor: about 430 kJ/kg of air.

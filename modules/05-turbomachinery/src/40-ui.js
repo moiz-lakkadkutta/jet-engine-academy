@@ -2,7 +2,7 @@
 const OPTS=window.__TURBO_OPTS||{};
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const RM=()=>!!(OPTS.rm||STATE.rmUser||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches));
-function h(tag,a,...kids){const e=document.createElement(tag);if(a)for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}
+function h(tag,a,...kids){const e=document.createElement(tag);if(a)for(const k in a){const v=a[k];if(v==null||(v===false&&!k.startsWith('aria-')))continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,k.startsWith('aria-')&&typeof v==='boolean'?String(v):v===true?'':v)}
   for(const c of kids.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e}
 const SVGNS='http://www.w3.org/2000/svg';
 function sv(tag,a,parent){const e=document.createElementNS(SVGNS,tag);if(a)for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e}
@@ -26,9 +26,8 @@ let LAYOUT='wide';
 function layout(){const app=$('#app'),w=app.clientWidth;const L=w>=1100?'wide':w>=720?'pane':'phone';
   if(L!==LAYOUT){app.classList.remove(LAYOUT);LAYOUT=L;}app.classList.add(L);app.classList.toggle('rm',RM());
   const sw=STATE.focus&&L==='wide'?Math.min(880,innerWidth*.7):Math.max(480,Math.min(560,innerWidth*.44));app.style.setProperty('--sheetW',sw+'px');
-  app.classList.toggle('focus',!!STATE.focus);applySnap();if(window.DECK)DECK.layout();deckH();if(window.STAGE)STAGE.resize();}
+  app.classList.toggle('focus',!!STATE.focus);applySnap();try{DECK.layout()}catch(e){}deckH();if(window.STAGE)STAGE.resize();}
 function deckH(){const d=$('#deck'),app=$('#app');if(!d)return;const r=d.getBoundingClientRect(),a=app.getBoundingClientRect();app.style.setProperty('--deckH',(a.bottom-r.top+10)+'px');
-  const hl=$('#headline');if(hl){const hb=hl.getBoundingClientRect().bottom-a.top;app.style.setProperty('--headB',Math.round(hb+28)+'px')}
   const sr=safeRect();app.style.setProperty('--rcx',(LAYOUT==='wide'?sr.x+sr.w-44:a.width-56)+'px');app.style.setProperty('--rcy',(sr.y+sr.h-48)+'px')}
 /* the hero's safe rectangle: the part of the stage that nothing covers (top bar, headline, mode switch, deck, sheet) */
 function safeRect(){const A=$('#app'),app=A.getBoundingClientRect(),s=$('#sheet').getBoundingClientRect(),d=$('#deck').getBoundingClientRect(),home=A.classList.contains('home'),eng=A.classList.contains('engaged');
@@ -37,7 +36,7 @@ function safeRect(){const A=$('#app'),app=A.getBoundingClientRect(),s=$('#sheet'
   const mp=$('#mpill').getBoundingClientRect(),top=Math.max(LAYOUT==='pane'&&mp.height?mp.bottom+6:56,headB),deckOn=d.height&&getComputedStyle($('#deck')).opacity!=='0',bot=(deckOn?Math.min(s.top,d.top):s.top)-8;
   return {x:8,y:top,w:app.width-16,h:Math.max(80,bot-top)};}
 /* ---------- sheet snapping (pane/phone) ---------- */
-const SNAPS={phone:{peek:.30,half:.43,full:1},pane:{peek:.24,half:.35,full:.88}};
+const SNAPS={phone:{peek:.30,half:.42,full:1},pane:{peek:.24,half:.35,full:.88}};
 function applySnap(){const sh=$('#sheet');if(LAYOUT==='wide'){sh.style.height='';sh.classList.remove('full');const dk=$('#deck');dk.style.bottom='';dk.style.opacity='';dk.style.pointerEvents='';return}
   const f=SNAPS[LAYOUT][STATE.snap]||SNAPS[LAYOUT].half,H=$('#app').clientHeight,hh=STATE.snap==='full'&&LAYOUT==='phone'?H-52:H*f;sh.style.height=hh+'px';
   $('#grab').setAttribute('aria-valuenow',Math.round(hh/H*100));

@@ -74,6 +74,10 @@ function domTests(R){const ck=(name,ok,got,want)=>R.push({name,ok:!!ok,got,want:
     const sr=safeRect(),S={left:sr.x,top:sr.y,right:sr.x+sr.w,bottom:sr.y+sr.h},hits=[];
     for(const e of [$('#sheet'),d,$('.hero h1'),$('#stctl')])if(vis2(e)&&ov(S,R_(e))&&!(e.id==='sheet'&&LAYOUT!=='wide'&&R_(e).top>=S.bottom-1))hits.push(e.id||e.className||e.tagName);
     ck('57 3D safe rectangle clear of sheet, deck, headline and mode switch',!hits.length,hits.join(' ')||`${Math.round(sr.w)}x${Math.round(sr.h)}`,0)}
+  // 58 phone: the clear 3D strip between top bar and deck at the half snap
+  if(!hasLayout||LAYOUT!=='phone'||STATE.snap!=='half')skip('58 phone clear 3D >= 250 px at half snap');else{const g=$('#deck').getBoundingClientRect().top-$('#top').getBoundingClientRect().bottom;ck('58 phone clear 3D >= 250 px at half snap',g>=250,Math.round(g)+' px',250)}
+  // 59 every concept's scene has its own insight line, short enough for two lines at 390 px
+  {const bad=C.filter(c=>{const s=SCENES[c.scene];return !s||!s.ins||s.ins.length>95}).map(c=>c.id);ck('59 every concept scene speaks its own insight line (<= 95 chars)',!bad.length,bad.join(' ')||13,13)}
   // 54 3D
   if(!G3||!G3.on){skip('54 3D blade counts, triangles, draw calls')}
   else{const cm=G3.camera;try{const info=G3.renderer.info.render;const comp=G3._comp&&G3._comp();const n=comp?[comp.rotorMesh.count,comp.stMesh.count,comp.igvMesh.count]:[0,0,0];
