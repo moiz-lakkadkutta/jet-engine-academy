@@ -1,0 +1,26 @@
+item,value,unit,note
+blade_count,36,,teaching dimensions in the spirit of NASA Rotor 37; not the real rotor's coordinates
+hub_radius,176,mm,radius where the airfoil meets the platform
+mid_radius,214,mm,section 2 plane
+tip_radius,252,mm,section 3 plane; tip diameter 504 mm
+tip_diameter_tolerance,0.10,mm,"dimension the tip as 504.00 +0.00/-0.10"
+chord,56,mm,"constant from hub to tip"
+stagger_hub,35,deg,"angle of the chord line from the axis, hub section"
+stagger_mid,48,deg,mid section
+stagger_tip,60,deg,tip section
+thickness_to_chord_hub,0.10,,NACA four-digit thickness distribution
+thickness_to_chord_mid,0.075,,
+thickness_to_chord_tip,0.05,,
+camber_height,0.04,chord,"circular-arc camber line, maximum height as a fraction of chord, all sections"
+disc_rim_width,50,mm,axial width of the disc rim
+disc_rim_inner_radius,150,mm,"rim from 150 to 170 mm"
+disc_rim_outer_radius,170,mm,platform underside at 170 mm; platform 170 to 176 mm
+disc_web_thickness,14,mm,
+disc_web_inner_radius,90,mm,
+disc_bore_inner_radius,60,mm,"bore from 60 to 90 mm, 40 mm wide axially"
+disc_bore_width,40,mm,
+dovetail_depth,16,mm,simplified straight dovetail slot cut axially through the rim
+dovetail_flank_angle,30,deg,"flanks at 30 deg to the radial line"
+dovetail_neck_width,10,mm,
+dovetail_base_width,22,mm,
+material,Ti-6Al-4V,,"density 4.43 g/cm^3"
