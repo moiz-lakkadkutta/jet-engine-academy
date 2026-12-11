@@ -696,30 +696,182 @@
     } catch (e) { out.innerHTML = '<div class="note warn">' + esc(e.message || String(e)) + '</div>'; }
   }
 
-  // ---- fly it: missions, envelope, sweeps, stress tests
-  function missionChoices() {
-    const cls = st.graph.class;
-    const order = cls === 'combat' ? ['fighterSortie', 'supercruise', 'airliner'] : cls === 'experimental' ? ['hypersonic', 'electricHop', 'airliner', 'supercruise'] : ['airliner', 'longhaul', 'regional', 'hover', 'electricHop'];
-    return order.concat(Object.keys(S.MISSIONS).filter((k) => order.indexOf(k) < 0));
+  // ---- fly it: a live, time-stepped mission on the Flight view
+  const GLYPH = {
+    airliner: '<path d="M-22,-2.6 L15,-2.6 Q23,0 15,2.6 L-22,2.6 Z"/><path d="M-22,-2.4 L-26,-11 L-20,-11 L-13,-2.4 Z"/><path d="M-3,1 L-10,8 L-5,8 L7,1 Z"/><rect x="-7" y="3.2" width="7" height="2.6" rx="1.3"/>',
+    prop: '<path d="M-17,-2.4 L13,-2.4 Q19,0 13,2.4 L-17,2.4 Z"/><path d="M-17,-2.2 L-21,-10 L-15,-10 L-9,-2.2 Z"/><path d="M-2,-2.6 L3,-2.6 L5,-4 L-4,-4 Z"/><rect x="5" y="-6" width="1.4" height="5"/><rect x="5" y="-10" width="1.4" height="8" opacity=".35"/>',
+    fighter: '<path d="M-19,-1.8 L9,-2.2 L24,0 L9,2.2 L-19,1.8 Z"/><path d="M-19,-1.6 L-22,-10 L-16,-10 L-9,-1.6 Z"/><path d="M-8,1 L-15,5 L0,5 L7,1 Z"/>',
+    hyper: '<path d="M-18,-3.4 L20,0 L-18,3.4 Z"/><path d="M-18,-3 L-21,-8 L-14,-3 Z"/>',
+    heli: '<ellipse cx="2" cy="0" rx="10" ry="5"/><path d="M-6,-1 L-24,-1 L-24,1 L-6,2 Z"/><path d="M-25,-5 L-22,-5 L-22,1 L-25,1 Z"/><rect x="-14" y="-9" width="32" height="1.4" rx=".7"/><rect x="1" y="-8" width="1.6" height="4"/>'
+  };
+  function flightChoices() {
+    const cls = st.graph.class, hasShaftOut = st.graph.nodes.some((n) => n.type === 'output'), prop = st.graph.nodes.some((n) => n.type === 'prop');
+    const order = hasShaftOut ? ['hover'] : prop ? ['regional', 'electricHop', 'airliner'] : cls === 'combat' ? ['fighterSortie', 'supercruise'] : st.graph.nodes.some((n) => n.type === 'inletScram' || n.type === 'inletSS') && !st.graph.nodes.some((n) => n.type === 'fan' || n.type === 'compressor') ? ['hypersonic'] : st.graph.nodes.some((n) => n.type === 'battery') && !st.graph.nodes.some((n) => n.type === 'combustor') ? ['electricHop'] : ['airliner', 'longhaul', 'regional'];
+    return order.concat(Object.keys(S.FLIGHTS).filter((k) => order.indexOf(k) < 0));
+  }
+  function flightOpts(key) {
+    const F = S.FLIGHTS[key]; st.fopts = st.fopts || {};
+    const o = st.fopts[key] = st.fopts[key] || { route_km: F.route_km, dT_K: 0, engineOut: false };
+    return o;
   }
   function renderFly() {
     const el = $('#pFly');
     if (!st.cur || !st.cur.ok) { el.innerHTML = '<p class="empty">Build an engine that runs first.</p>'; return; }
-    const ms = missionChoices(); if (ms.indexOf(st.mission) < 0) st.mission = ms[0];
-    const M = S.MISSIONS[st.mission]; const ac = S.AIRCRAFT[M.aircraft];
-    el.innerHTML = '<h3>Fly a mission</h3><p class="lede">Bolt your engine to an aircraft and fly a real flight profile. Each leg checks you have enough thrust and stay inside every limit.</p>' +
-      '<div class="field"><label for="mSel">Mission</label><select id="mSel">' + ms.map((k) => '<option value="' + k + '"' + (k === st.mission ? ' selected' : '') + '>' + esc(S.MISSIONS[k].name) + '</option>').join('') + '</select></div>' +
-      '<p style="font-size:13px;color:var(--ink-3);margin:4px 0 8px">' + esc(ac.name) + ' · ' + ac.engines + ' engine' + (ac.engines > 1 ? 's' : '') + ' · ' + fx(ac.mass_kg / 1000, 0) + ' t' + (ac.note ? '. ' + esc(ac.note) : '') + '</p>' +
-      '<button class="btn primary" id="mRun">Fly it</button><div id="mOut">' + (st.missionRes && st.missionRes.key === st.mission && st.missionRes.sig === sig() ? missionHTML(st.missionRes.r) : '') + '</div>' +
-      '<h3 style="margin-top:22px">Stress test</h3><p class="lede">Throw the hard days at it. Each row runs your engine at full throttle.</p><button class="btn" id="sRun">Run the stress tests</button><div id="sOut"></div>' +
+    const ms = flightChoices(); if (!S.FLIGHTS[st.mission]) st.mission = ms[0];
+    const F = S.FLIGHTS[st.mission], ac = S.PLANES[F.aircraft], o = flightOpts(st.mission);
+    const card = (k, i) => { const f = S.FLIGHTS[k], a = S.PLANES[f.aircraft]; return '<button class="fcard' + (k === st.mission ? ' on' : '') + (i < 2 ? ' rec' : '') + '" data-f="' + k + '"><svg viewBox="-28 -13 56 22" aria-hidden="true">' + GLYPH[a.cls] + '</svg><b>' + esc(f.name) + '</b><small>' + esc(a.name) + '</small></button>'; };
+    const fl = st.flight && st.flight.key === st.mission && st.flight.sig === sig() ? st.flight : null;
+    el.innerHTML = '<h3>Fly a mission</h3><p class="lede">Bolt your engine to an aircraft and fly it, minute by minute: take-off roll, climb, cruise as the fuel burns off, and the way down. Drag, lift and thrust are worked out at every step.</p>' +
+      '<div class="fcards">' + ms.map(card).join('') + '</div>' +
+      '<p class="acnote">' + esc(ac.note || '') + (ac.engines ? ' ' + ac.engines + ' engine' + (ac.engines > 1 ? 's' : '') + ' like yours.' : '') + '</p>' +
+      '<div class="field"><label for="fRoute">Route <output id="oRoute">' + fx(o.route_km, 0) + ' km</output></label><input type="range" id="fRoute" min="' + F.routeMin + '" max="' + F.routeMax + '" step="10" value="' + o.route_km + '"></div>' +
+      '<div class="field"><label for="fDay">Day <output id="oDay">' + (o.dT_K ? 'ISA' + (o.dT_K > 0 ? '+' : '') + o.dT_K + ' K' : 'Standard day') + '</output></label><input type="range" id="fDay" min="-30" max="40" step="5" value="' + o.dT_K + '"></div>' +
+      (ac.engines > 1 ? '<label class="toggle"><input type="checkbox" id="fOEI"' + (o.engineOut ? ' checked' : '') + '>One engine fails at lift-off</label>' : '') +
+      '<div class="row-actions" style="margin-top:10px"><button class="btn primary" id="mRun">' + (ac.airLaunch ? 'Launch' : ac.cls === 'heli' ? 'Lift off' : 'Take off') + '</button>' + (fl && fl.out && fl.out.done ? '<button class="btn" id="mWatch">Watch again</button>' : '') + '</div>' +
+      '<div id="mOut">' + (fl && fl.out && fl.out.done ? flightSummary(fl.out) : '') + '</div>' +
+      '<h3 style="margin-top:26px">Stress test</h3><p class="lede">Throw the hard days at it. Each row runs your engine at full throttle.</p><button class="btn" id="sRun">Run the stress tests</button><div id="sOut"></div>' +
       '<h3 style="margin-top:22px">Flight envelope</h3><p class="lede">Every altitude and speed at full throttle. Green: runs within limits. Amber: a limit is broken. Grey: no thrust.</p><label class="toggle"><input type="checkbox" id="eAB"' + (st.graph.nodes.some((n) => n.type === 'afterburner') ? ' checked' : ' disabled') + '>With reheat</label> <button class="btn sm" id="eRun">Map the envelope</button><div id="eOut"></div>' +
       '<h3 style="margin-top:22px">Sweep</h3><p class="lede">See how one thing changes everything.</p><div class="field"><select id="swKey"><option value="throttle">Throttle 10% to 100%</option><option value="mach">Speed (Mach)</option><option value="alt_m">Altitude</option><option value="dT_K">Hot or cold day</option></select></div><svg class="chart" id="swChart" viewBox="0 0 340 200"></svg><div class="legend"><span><i style="background:var(--accent)"></i>Net thrust</span><span><i style="background:var(--cold)"></i>Fuel per thrust</span></div>';
-    $('#mSel').addEventListener('change', (e) => { st.mission = e.target.value; renderFly(); });
-    $('#mRun').addEventListener('click', () => { const o = $('#mOut'); o.innerHTML = '<p class="empty">Flying…</p>'; setTimeout(() => { const r = S.runMission(st.graph, st.mission); st.missionRes = { key: st.mission, r, sig: sig() }; o.innerHTML = missionHTML(r); scheduleChallenge(); }, 20); });
-    $('#sRun').addEventListener('click', () => { const o = $('#sOut'); o.innerHTML = '<p class="empty">Testing…</p>'; setTimeout(() => { o.innerHTML = stressHTML(); }, 20); });
-    $('#eRun').addEventListener('click', () => { const o = $('#eOut'); o.innerHTML = '<p class="empty">Mapping…</p>'; setTimeout(() => { o.innerHTML = envelopeHTML($('#eAB').checked); }, 20); });
+    $$('.fcard', el).forEach((b) => b.addEventListener('click', () => { st.mission = b.dataset.f; renderFly(); }));
+    $('#fRoute').addEventListener('input', (e) => { o.route_km = +e.target.value; $('#oRoute').textContent = fx(o.route_km, 0) + ' km'; });
+    $('#fDay').addEventListener('input', (e) => { o.dT_K = +e.target.value; $('#oDay').textContent = o.dT_K ? 'ISA' + (o.dT_K > 0 ? '+' : '') + o.dT_K + ' K' : 'Standard day'; });
+    const oe = $('#fOEI'); if (oe) oe.addEventListener('change', (e) => { o.engineOut = e.target.checked; });
+    $('#mRun').addEventListener('click', () => startFlight());
+    const w = $('#mWatch'); if (w) w.addEventListener('click', () => { st.flight.idx = 0; st.flight.playing = true; setView('fly'); });
+    $('#sRun').addEventListener('click', () => { const q = $('#sOut'); q.innerHTML = '<p class="empty">Testing…</p>'; setTimeout(() => { q.innerHTML = stressHTML(); }, 20); });
+    $('#eRun').addEventListener('click', () => { const q = $('#eOut'); q.innerHTML = '<p class="empty">Mapping…</p>'; setTimeout(() => { q.innerHTML = envelopeHTML($('#eAB').checked); }, 20); });
     $('#swKey').addEventListener('change', drawSweep);
     drawSweep();
+  }
+  function startFlight() {
+    const key = st.mission, o = Object.assign({}, flightOpts(key));
+    const prev = st.flight && st.flight.key === key && st.flight.out && st.flight.out.done ? st.flight.out : null;
+    st.flight = { key, opts: o, sig: sig(), gen: S.flyGen(st.graph, key, o), out: null, idx: 0, playing: true, speed: st.flightSpeed || 1, ghost: prev && prev.track.length ? prev : null, last: 0 };
+    setView('fly');
+    if (!flightLoop.on) { flightLoop.on = true; requestAnimationFrame(flightLoop); }
+  }
+  function flightLoop(ts) {
+    const f = st.flight;
+    if (!f || st.view !== 'fly') { flightLoop.on = false; return; }
+    // compute ahead of the playhead, a few milliseconds per frame
+    if (!f.out || !f.out.done) {
+      const t0 = performance.now();
+      while (performance.now() - t0 < 9) { const r = f.gen.next(); f.out = r.value; if (r.done) { f.out = r.value; onFlightDone(); break; } }
+    }
+    const n = f.out ? f.out.track.length : 0;
+    const dt = f.last ? Math.min(0.1, (ts - f.last) / 1000) : 0; f.last = ts;
+    if (f.playing && n) { f.idx = Math.min(n - 1, f.idx + dt * 16 * f.speed); if (f.out.done && f.idx >= n - 1) f.playing = false; }
+    drawFlight();
+    if (st.view === 'fly' && (f.playing || !f.out || !f.out.done)) requestAnimationFrame(flightLoop); else flightLoop.on = false;
+  }
+  flightLoop.on = false;
+  function onFlightDone() {
+    const f = st.flight; st.missionRes = { key: f.key, r: f.out, sig: f.sig };
+    if (st.tab === 'pFly') renderFly();
+    scheduleChallenge();
+  }
+  function sampleAt(tr, idx) {
+    const i = Math.floor(idx), j = Math.min(tr.length - 1, i + 1), f = idx - i, a = tr[i], b = tr[j];
+    if (!a) return null; const o = {}; for (const k in a) o[k] = typeof a[k] === 'number' && typeof b[k] === 'number' ? a[k] + (b[k] - a[k]) * f : a[k];
+    return o;
+  }
+  function drawFlight() {
+    const f = st.flight, box = $('#fvChart'); if (!f || !box) return;
+    const out = f.out, tr = out ? out.track : [], F = S.FLIGHTS[f.key], ac = S.PLANES[F.aircraft];
+    const W = box.clientWidth || 800, H = box.clientHeight || 400, m = { l: 46, r: 18, t: 16, b: 30 };
+    const xmax = Math.max(out && out.done ? out.dist_m : (f.opts.route_km || F.route_km) * 1000, ...tr.map((p) => p.x), f.ghost ? f.ghost.dist_m : 0, 1000);
+    const hTarget = Math.max(...F.legs.map((l) => l.alt || 0), ...tr.map((p) => p.h), 1000);
+    const ymax = Math.ceil(hTarget * 1.18 / 2000) * 2000;
+    const X = (x) => m.l + x / xmax * (W - m.l - m.r), Y = (h) => H - m.b - h / ymax * (H - m.t - m.b);
+    let g = '<defs><linearGradient id="skyG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--sky-lo)"/><stop offset="1" stop-color="var(--sky-hi)"/></linearGradient></defs>';
+    g += '<rect x="' + m.l + '" y="' + m.t + '" width="' + (W - m.l - m.r) + '" height="' + (H - m.t - m.b) + '" fill="url(#skyG)" rx="6"/>';
+    if (F.ground_m) g += '<rect x="' + m.l + '" y="' + Y(F.ground_m) + '" width="' + (W - m.l - m.r) + '" height="' + (Y(0) - Y(F.ground_m)) + '" fill="var(--ink-3)" opacity=".22"/><text class="ax" x="' + (m.l + 8) + '" y="' + (Y(F.ground_m) + 16) + '">Mountain base, ' + fx(F.ground_m, 0) + ' m up: thinner air, less lift</text>';
+    // grid: altitude every 2 or 5 km, the tropopause
+    const step = ymax > 20000 ? 5000 : 2000;
+    for (let h = 0; h <= ymax; h += step) g += '<line class="gr" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(h) + '" y2="' + Y(h) + '"/><text class="ax" x="' + (m.l - 6) + '" y="' + (Y(h) + 4) + '" text-anchor="end">' + h / 1000 + ' km</text>';
+    if (ymax > 11000) g += '<line class="trop" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(11000) + '" y2="' + Y(11000) + '"/><text class="tropt" x="' + (W - m.r - 6) + '" y="' + (Y(11000) - 5) + '" text-anchor="end">Tropopause: the air stops getting colder</text>';
+    const steps = [1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6]; let xs = steps.find((q) => (W - m.l - m.r) / (xmax / q) >= (W < 600 ? 64 : 80)) || 5e6;
+    for (let x = 0; x <= xmax; x += xs) g += '<text class="ax" x="' + X(x) + '" y="' + (H - 10) + '" text-anchor="middle">' + fx(x / 1000, 0) + (x === 0 ? '' : ' km') + '</text>';
+    g += '<rect x="' + m.l + '" y="' + (H - m.b) + '" width="' + (W - m.l - m.r) + '" height="3" fill="var(--ink-3)" opacity=".5"/>';
+    // legs strip
+    if (out) out.legs.forEach((L, i) => { const x0 = X(L.x0), x1 = X(L.x1 != null ? L.x1 : (tr.length ? tr[tr.length - 1].x : L.x0)); if (x1 - x0 < 2) return; g += '<rect class="legband' + (L.ok ? '' : ' bad') + '" x="' + x0 + '" y="' + (H - m.b + 4) + '" width="' + (x1 - x0) + '" height="4" rx="2" style="opacity:' + (i % 2 ? 0.55 : 0.85) + '"/>'; });
+    // ghost of the last flight of this mission
+    if (f.ghost) g += '<path class="ghost" d="' + f.ghost.track.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ',' + Y(p.h).toFixed(1)).join('') + '"/>';
+    // flown track, coloured by what the engine is doing
+    const k = Math.floor(f.idx), cur = tr.length ? sampleAt(tr, f.idx) : null;
+    if (tr.length) {
+      let seg = [], cls = null; const flush = () => { if (seg.length > 1) g += '<path class="trk ' + cls + '" d="' + seg.map((p, i) => (i ? 'L' : 'M') + p).join('') + '"/>'; };
+      const pts = tr.slice(0, k + 1).concat(cur ? [cur] : []);
+      pts.forEach((p) => { const c = p.viol && p.viol.length ? 'bad' : p.ab ? 'ab' : 'ok'; const xy = X(p.x).toFixed(1) + ',' + Y(p.h).toFixed(1); if (c !== cls) { if (seg.length) { seg.push(xy); flush(); } seg = [seg.length ? seg[seg.length - 1] : xy]; cls = c; if (seg[0] !== xy) seg.push(xy); } else seg.push(xy); });
+      flush();
+    }
+    // events up to now
+    if (out) {
+      const seen = {}, boxes = [], cw = 6.2;
+      out.events.filter((e) => (!cur || e.t <= cur.t + 1e-6) && !seen[e.text] && (seen[e.text] = 1)).forEach((e) => {
+        const ex = X(e.x), ey = Y(e.h), wd = e.text.length * cw, right = ex + wd > W - m.r; let ly = ey - 21;
+        const x0 = right ? ex - 4 - wd : ex + 4, x1 = x0 + wd;
+        for (let tries = 0; tries < 6 && boxes.some((b) => x0 < b[1] && x1 > b[0] && Math.abs(ly - b[2]) < 15); tries++) ly -= 16;
+        if (ly < m.t + 10) ly = ey + 18;
+        boxes.push([x0, x1, ly]);
+        g += '<g class="evt' + (e.bad ? ' bad' : '') + '"><circle cx="' + ex + '" cy="' + ey + '" r="4"/><line x1="' + ex + '" x2="' + ex + '" y1="' + (ey - 4) + '" y2="' + (ly + 3) + '"/><text x="' + (right ? ex - 4 : ex + 4) + '" y="' + ly + '" text-anchor="' + (right ? 'end' : 'start') + '">' + esc(e.text) + '</text></g>';
+      });
+    }
+    // the aircraft
+    if (cur) {
+      const p0 = tr[Math.max(0, k - 1)], p1 = tr[Math.min(tr.length - 1, k + 1)];
+      let ang = p1 && p0 ? Math.atan2(-(Y(p1.h) - Y(p0.h)), X(p1.x) - X(p0.x)) * 180 / Math.PI : 0; ang = Math.max(-12, Math.min(28, ang));
+      if (ac.cls === 'heli' || cur.h < 30) ang = Math.max(0, Math.min(ang, cur.h < 30 && k > 2 ? 0 : 28));
+      g += '<g class="plane" transform="translate(' + X(cur.x).toFixed(1) + ',' + (Y(cur.h) - 2).toFixed(1) + ') rotate(' + (-ang).toFixed(1) + ') scale(' + (W < 500 ? 0.9 : 1.25) + ')">' + (cur.ab ? '<path class="burner" d="M-22,-1.6 L-36,0 L-22,1.6 Z"/>' : '') + GLYPH[ac.cls] + '</g>';
+    }
+    box.innerHTML = g;
+    renderHud(cur, out, ac);
+    const sc = $('#fvScrub'); if (sc) { sc.max = Math.max(0, tr.length - 1); sc.value = f.idx; }
+    const pb = $('#fvPlay'); if (pb) pb.textContent = f.playing ? 'Pause' : (out && out.done && f.idx >= tr.length - 1 ? 'Replay' : 'Play');
+    $('#fvTitle').innerHTML = '<b>' + esc(F.name) + '</b> <span>' + esc(ac.name) + ' · ' + fx(f.opts.route_km, 0) + ' km' + (f.opts.dT_K ? ' · ISA' + (f.opts.dT_K > 0 ? '+' : '') + f.opts.dT_K + ' K' : '') + (f.opts.engineOut ? ' · engine out' : '') + '</span>';
+    const v = $('#fvVerdict');
+    if (out && out.done && f.idx >= tr.length - 1) { v.className = 'show ' + (out.ok ? 'good' : 'bad'); v.innerHTML = '<b>' + (out.ok ? 'Mission complete' : 'Mission failed') + '</b><span>' + (out.ok ? fx(out.fuel_kg, 0) + ' kg of fuel' + (out.bat_J > 0 ? ', ' + fx(out.bat_J / 3.6e6, 0) + ' kWh of battery' : '') + ' in ' + fmtMin(out.time_s) : esc(out.failures[0].text) + '<em>' + esc(out.failures[0].fix) + '</em>') + '</span>'; }
+    else v.className = '';
+  }
+  function fmtMin(s) { const h = Math.floor(s / 3600), mm = Math.round((s - h * 3600) / 60); return h ? h + ' h ' + mm + ' min' : mm + ' min'; }
+  function renderHud(p, out, ac) {
+    const el = $('#fvHud'); if (!el) return;
+    if (!p) { el.innerHTML = '<div class="hcell"><small>Status</small><b>Starting the engines…</b></div>'; return; }
+    const F = S.FLIGHTS[st.flight.key], leg = F.legs[p.leg] || {}, shaft = !!F.shaft;
+    const need = p.need, avail = Math.max(p.avail, need, 1), pct = (v) => Math.max(0, Math.min(100, v / avail * 100)).toFixed(1);
+    const fuelCap = ac.fuelCap_kg, fuelLeft = fuelCap ? Math.max(0, 1 - p.fuel / fuelCap) : null, batLeft = out && out.batCap ? Math.max(0, 1 - p.bat / out.batCap) : null;
+    const lim = st.cur && st.cur.limits ? st.cur.limits.find((L) => /turbine entry|hottest|T4/i.test(L.label)) : null, T4max = lim ? lim.max : 1900;
+    const drag = p.D > 0 && p.LD ? (() => { const a = S.aero(ac, p.m, p.h, Math.max(0.05, p.M), st.flight.opts.dT_K || 0, 1); return a.CD ? { par: (a.CD0 - (a.wave || 0)) / a.CD, ind: a.CDi / a.CD, wave: (a.wave || 0) / a.CD } : null; })() : null;
+    el.innerHTML =
+      '<div class="hcell wide"><small>Now</small><b>' + esc(leg.name || '') + '</b></div>' +
+      '<div class="hcell"><small>Altitude</small><b>' + fx(p.h / 1000, 1) + '<em> km</em></b></div>' +
+      '<div class="hcell"><small>Speed</small><b>' + (ac.cls === 'heli' ? fx(p.M * 340 * 1.944, 0) + '<em> kt</em>' : 'M ' + fx(p.M, 2)) + '</b></div>' +
+      '<div class="hcell"><small>Time</small><b>' + fmtMin(p.t) + '</b></div>' +
+      '<div class="hcell"><small>Distance</small><b>' + fx(p.x / 1000, 0) + '<em> km</em></b></div>' +
+      '<div class="hcell wide"><small>' + (shaft ? 'Power needed vs available' : 'Thrust needed vs available') + '</small><div class="tbar"><i class="av" style="width:100%"></i><i class="nd' + (need > p.avail * 1.001 ? ' over' : '') + '" style="width:' + pct(need) + '%"></i></div><span class="tl">' + (shaft ? fx(need / 1e3, 0) + ' of ' + fx(p.avail / 1e3, 0) + ' kW' : fx(need / 1e3, 1) + ' of ' + fx(p.avail / 1e3, 1) + ' kN') + ' · throttle ' + fx(p.thr * 100, 0) + '%' + (p.ab ? ' + reheat' : '') + '</span></div>' +
+      (drag ? '<div class="hcell wide"><small>Where the drag comes from · lift/drag ' + fx(p.LD, 1) + '</small><div class="dbar"><i style="width:' + (drag.par * 100).toFixed(1) + '%;background:var(--ink-2)"></i><i style="width:' + (drag.ind * 100).toFixed(1) + '%;background:var(--cold)"></i><i style="width:' + (drag.wave * 100).toFixed(1) + '%;background:var(--hot)"></i></div><span class="tl"><span class="k" style="--c:var(--ink-2)"></span>Skin and shape ' + fx(drag.par * 100, 0) + '% <span class="k" style="--c:var(--cold)"></span>Lift ' + fx(drag.ind * 100, 0) + '% <span class="k" style="--c:var(--hot)"></span>Shock waves ' + fx(drag.wave * 100, 0) + '%</span></div>' : '') +
+      (fuelLeft != null ? '<div class="hcell"><small>Fuel left</small><div class="gauge"><i style="width:' + (fuelLeft * 100).toFixed(1) + '%;background:' + (fuelLeft < 0.1 ? 'var(--bad)' : 'var(--ok)') + '"></i></div><span class="tl">' + fx(Math.max(0, fuelCap - p.fuel), 0) + ' kg</span></div>' : '') +
+      (batLeft != null ? '<div class="hcell"><small>Battery left</small><div class="gauge"><i style="width:' + (batLeft * 100).toFixed(1) + '%;background:' + (batLeft < 0.1 ? 'var(--bad)' : 'var(--elec)') + '"></i></div><span class="tl">' + fx(batLeft * 100, 0) + '%</span></div>' : '') +
+      (p.T4 ? '<div class="hcell"><small>Hottest gas</small><div class="gauge"><i style="width:' + Math.min(100, p.T4 / T4max * 100).toFixed(1) + '%;background:' + (p.T4 > T4max ? 'var(--bad)' : 'var(--hot)') + '"></i></div><span class="tl">' + fx(p.T4, 0) + ' K</span></div>' : '') +
+      (p.viol && p.viol.length ? '<div class="hcell wide bad"><small>Limit broken</small><b>' + esc(p.viol[0]) + '</b></div>' : '');
+  }
+  function flightSummary(r) {
+    const ac = r.aircraft, F = r.flight;
+    const stat = (k, v, sub) => '<div><small>' + k + '</small><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>';
+    const fails = r.failures.map((f) => '<div class="note bad"><b>' + esc(f.text) + '</b><br>' + esc(f.fix) + '</div>').join('');
+    const legs = r.legs.map((L) => '<div class="segrow"><span class="ok' + (L.ok ? '' : ' no') + '"></span><span>' + esc(L.name) + '<small>' + fmtMin(Math.max(0, (L.t1 || r.time_s) - L.t0)) + ' · ' + fx(((L.x1 || r.dist_m) - L.x0) / 1000, 0) + ' km' + (L.fuel > 1 ? ' · ' + fx(L.fuel, 0) + ' kg fuel' : '') + '</small></span><b></b></div>').join('');
+    return '<div class="verdict ' + (r.ok ? 'good' : 'bad') + '"><b>' + (r.ok ? 'Mission complete' : 'Mission failed') + '</b></div>' + fails +
+      '<div class="fstats">' +
+      (r.takeoff_m ? stat('Take-off roll', fx(r.takeoff_m, 0) + ' m', ac.runway_m ? 'runway ' + ac.runway_m + ' m' : '') : '') +
+      stat('Flight time', fmtMin(r.time_s), fx(r.dist_m / 1000, 0) + ' km') +
+      (ac.fuelCap_kg ? stat('Fuel burned', fx(r.fuel_kg, 0) + ' kg', 'of ' + fx(ac.fuelCap_kg, 0) + ' kg in the tanks') : '') +
+      (r.bat_J > 0 ? stat('Battery used', fx(r.bat_J / 3.6e6, 0) + ' kWh', r.batCap ? 'of ' + fx(r.batCap / 3.6e6, 0) + ' kWh' : '') : '') +
+      (r.perSeat != null && r.fuel_kg > 0 ? stat('Fuel per seat', fx(r.perSeat, 1) + ' L', 'per 100 km, full plane') : '') +
+      (r.CO2_kg > 1 ? stat('CO₂', fx(r.CO2_kg / 1000, 1) + ' t', 'from the fuel burned') : '') +
+      (r.cruiseLD ? stat('Cruise lift/drag', fx(r.cruiseLD, 1), 'throttle ' + fx(r.cruiseThr * 100, 0) + '%') : '') +
+      (r.oeiGradient != null ? stat('Climb on one engine out', fx(r.oeiGradient * 100, 1) + '%', 'legal minimum ' + (r.nEng === 2 ? '2.4' : '2.7') + '%') : '') +
+      '</div><div class="seglist">' + legs + '</div>' +
+      '<details class="deeper"><summary>How the flight is worked out</summary><p>The aircraft is flown in small steps. At each one its lift must hold up its weight, and drag comes from a drag polar: skin friction and shape drag that rise through the sound barrier as shock waves form, plus drag from making lift, which grows with the square of how hard the wing works. In the climb, spare thrust (thrust minus drag) is turned into height and speed. In the cruise the throttle comes back until thrust equals drag, and as fuel burns off the aircraft gets lighter and needs less. Take-off integrates the ground roll to lift-off speed, 1.2 times the stall speed.</p><p>Aircraft numbers are public class figures, not any one aircraft. Fuel shown is for all ' + r.nEng + ' engine' + (r.nEng > 1 ? 's' : '') + '.</p></details>';
   }
   function missionHTML(r) {
     const engines = r.aircraft.engines;
@@ -1021,11 +1173,11 @@
     if (st.graph && st.graph.nodes.length) commit();
     st.graph = g; st.graph.shafts = st.graph.shafts || {}; st.graph.settings = st.graph.settings || { autoCool: true, materialT_K: 1300, T4max_K: 1900, T3max_K: 980, P3max_Pa: 6e6 }; st.graph.design = st.graph.design || { alt_m: 0, mach: 0, dT_K: 0 };
     st.graph.nodes.forEach((n) => { n.params = n.params || {}; });
-    st.sel = null; st.missionRes = null; st.prev = null;
+    st.sel = null; st.missionRes = null; st.prev = null; st.flight = null; if (st.view === 'fly') setView('3d');
     if (!o.keepOp) { st.op = { alt_m: g.design.alt_m || 0, mach: g.design.mach || 0, dT_K: 0, throttle: 1, ab: true }; syncFlight(); }
     $('#designName').value = g.name || 'My engine';
     if (SC.available) SC.select(null);
-    st.mission = missionChoices()[0];
+    st.mission = flightChoices()[0];
     refresh({ geo: true, frame: true });
     if (st.view === 'wire') setTimeout(() => { fitWiring(); drawWiring(); }, 30);
   }
@@ -1109,8 +1261,10 @@
   function openModal(id) { if (id === 'mStart') renderStart(); if (id === 'mCh') renderChallenges(); if (id === 'mShare') renderShare(); $('#' + id).classList.add('on'); const f = $('#' + id + ' .card, #' + id + ' button'); if (f) f.focus(); }
   function closeModals() { $$('.modal').forEach((m) => m.classList.remove('on')); }
   function setView(v) {
-    st.view = v; $('#v3d').setAttribute('aria-pressed', String(v === '3d')); $('#vWire').setAttribute('aria-pressed', String(v === 'wire'));
-    $('#stage').classList.toggle('wiring', v === 'wire');
+    if (v === 'fly' && !st.flight) { switchTab('pFly'); toast('Pick a mission in “Fly it” and press Take off.'); v = st.view === 'fly' ? '3d' : st.view; }
+    st.view = v; $('#v3d').setAttribute('aria-pressed', String(v === '3d')); $('#vWire').setAttribute('aria-pressed', String(v === 'wire')); $('#vFly').setAttribute('aria-pressed', String(v === 'fly'));
+    $('#stage').classList.toggle('wiring', v === 'wire'); $('#stage').classList.toggle('flying', v === 'fly'); document.body.classList.toggle('flying', v === 'fly');
+    if (v === 'fly') { if (!flightLoop.on) { flightLoop.on = true; requestAnimationFrame(flightLoop); } }
     if (v === 'wire') { fitWiring(); drawWiring(); } else if (SC.available) { SC.resize(); SC.renderNow(); }
     updateLabels();
   }
@@ -1124,7 +1278,12 @@
     $$('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) closeModals(); }));
     $$('#tabs button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.p)));
     $('#limitsChip').addEventListener('click', () => switchTab('pRes'));
-    $('#v3d').addEventListener('click', () => setView('3d')); $('#vWire').addEventListener('click', () => setView('wire'));
+    $('#v3d').addEventListener('click', () => setView('3d')); $('#vWire').addEventListener('click', () => setView('wire')); $('#vFly').addEventListener('click', () => setView('fly'));
+    $('#fvPlay').addEventListener('click', () => { const f = st.flight; if (!f) return; if (!f.playing && f.out && f.out.done && f.idx >= f.out.track.length - 1) f.idx = 0; f.playing = !f.playing; f.last = 0; if (!flightLoop.on) { flightLoop.on = true; requestAnimationFrame(flightLoop); } });
+    $('#fvScrub').addEventListener('input', (e) => { const f = st.flight; if (!f) return; f.idx = +e.target.value; f.playing = false; drawFlight(); });
+    $$('#fvSpeed button').forEach((b) => b.addEventListener('click', () => { st.flightSpeed = +b.dataset.s; if (st.flight) st.flight.speed = st.flightSpeed; $$('#fvSpeed button').forEach((q) => q.setAttribute('aria-pressed', String(q === b))); }));
+    $('#fvBack').addEventListener('click', () => setView('3d'));
+    window.addEventListener('resize', () => { if (st.view === 'fly') drawFlight(); });
     const chip = (id, k) => $(id).addEventListener('click', () => { st[k] = !st[k]; $(id).setAttribute('aria-pressed', String(st[k])); if (SC.available) { const o = {}; o[k] = st[k]; SC.setOptions(o); } });
     chip('#cHeat', 'heat'); chip('#cFlow', 'flow'); chip('#cCut', 'cut');
     $('#designName').addEventListener('change', (e) => { st.graph.name = e.target.value || 'My engine'; autosave(); });

@@ -456,6 +456,7 @@
     const N = layout.nodes;
     // one track per gas path; each track: array of segments {x0, x1, r0, r1, T0, T1, speed}
     const tracks = [];
+    const M0f = res && res.op ? res.op.mach || 0 : 0, V0f = res && res.V0 || 0;
     const inlets = graph.nodes.filter((n) => res && res.nodes[n.id] && res.nodes[n.id].ramDrag_N != null);
     function walk(id, segs, seen) {
       const q = N[id]; if (!q) return;
@@ -463,17 +464,24 @@
       const node = graph.nodes.find((n) => n.id === id);
       const T0 = (inState(res, graph, id) || {}).Tt || 288, T1 = (outState(res, id) || {}).Tt || T0;
       const rr = (typeof q.layer === 'number' && q.layer > 0) ? [(q.inner + q.outer) / 2, ((q.innerExit || q.inner) + (q.outerExit || q.outer)) / 2] : [Math.max(0.03, (q.Rin || q.R) * 0.7), Math.max(0.03, (q.Rout || q.R) * 0.7)];
-      const seg = { x0: q.x, x1: q.x + q.len, r0: rr[0], r1: rr[1], T0, T1 };
+      const mm = FLOWM[node.type] || FLOWM[(S.LIB[node.type] || {}).mesh] || [0.4, 0.4];
+      const seg = { x0: q.x, x1: q.x + q.len, r0: rr[0], r1: rr[1], T0, T1, M0: mm[0], M1: mm[1], swirl: mm[2] || 0 };
+      if (node.type === 'nozzle' && res.nodes[id] && res.nodes[id].M9) seg.M1 = Math.max(0.3, res.nodes[id].M9);
+      if (node.type === 'inletSS' || node.type === 'inletScram') seg.M0 = Math.max(0.5, M0f);
+      if (node.type === 'inletScram') seg.M1 = Math.max(0.5, M0f * 0.35);
       const next = segs.concat([seg]);
       const fwd = outs.filter((l) => N[l.to[0]] && N[l.to[0]].x >= q.x && !seen.has(l.to[0]));
       if (!fwd.length) {
-        if (node.type === 'nozzle') { const r = res.nodes[id]; next.push({ x0: q.x + q.len, x1: q.x + q.len + Math.max(1.2, q.len * 4), r0: rr[1], r1: rr[1] * 1.5, T0: T1, T1: Math.max(300, T1 * 0.85), plume: true, V: r && r.V9 || 300 }); }
+        if (node.type === 'nozzle') { const r = res.nodes[id]; next.push({ x0: q.x + q.len, x1: q.x + q.len + Math.max(1.2, q.len * 4), r0: rr[1], r1: rr[1] * 1.5, T0: T1, T1: Math.max(300, T1 * 0.85), plume: true, V: Math.max(V0f + 20, r && r.V9 || 300), Vend: V0f }); }
         tracks.push(next); return;
       }
       fwd.forEach((l) => { const s2 = new Set(seen); s2.add(l.to[0]); walk(l.to[0], next, s2); });
     }
-    inlets.forEach((n) => { const q = N[n.id]; walk(n.id, [{ x0: q.x - 1.2, x1: q.x, r0: q.R * 1.3, r1: q.R * 0.8, T0: res.ambient.T, T1: res.ambient.T }], new Set([n.id])); });
+    inlets.forEach((n) => { const q = N[n.id]; walk(n.id, [{ x0: q.x - 1.2, x1: q.x, r0: q.R * 1.3, r1: q.R * 0.8, T0: res.ambient.T, T1: res.ambient.T, M0: Math.max(0.25, M0f), M1: n.type === 'inlet' ? 0.5 : Math.max(0.5, M0f), free: true }], new Set([n.id])); });
     if (!tracks.length) return null;
+    // the fastest gas anywhere sets the playback scale: it crosses the engine in about two seconds
+    let vmax = 1; tracks.forEach((t) => t.forEach((g) => { vmax = Math.max(vmax, g.plume ? g.V : segV(g, 0), g.plume ? 0 : segV(g, 1)); }));
+    const span = Math.max(1, layout.maxX - layout.minX);
     const count = Math.min(2400, 260 * tracks.length);
     const geo = new THREE.BufferGeometry();
     const posA = new Float32Array(count * 3), colA = new Float32Array(count * 3);
@@ -482,30 +490,42 @@
     const parts = [];
     for (let i = 0; i < count; i++) {
       const t = tracks[i % tracks.length]; const L0 = t[0].x0, L1 = t[t.length - 1].x1;
-      parts.push({ t, u: Math.random(), L0, L1, ang: Math.random() * Math.PI * 2, rf: 0.35 + 0.65 * Math.sqrt(Math.random()), sp: 0.12 + Math.random() * 0.05 });
+      parts.push({ t, x: L0 + (L1 - L0) * Math.random(), L0, L1, ang: Math.random() * Math.PI * 2, rf: 0.35 + 0.65 * Math.sqrt(Math.random()), sp: 0.85 + Math.random() * 0.3 });
     }
-    pts.userData.parts = parts; pts.frustumCulled = false;
+    pts.userData.parts = parts; pts.userData.k = span * 0.5 / vmax; pts.frustumCulled = false;
     return pts;
+  }
+  // the Mach number each kind of part is sized for, in and out: the flow really is this fast there.
+  // fans and compressors slow the air as they squeeze it, the combustor nearly stops it, the turbines and nozzle speed it up again
+  const FLOWM = { inlet: [0.5, 0.5], inletSS: [1, 0.5], inletScram: [3, 1.5], fan: [0.62, 0.5, 1], compressor: [0.52, 0.35, 1.4], centrifugal: [0.5, 0.3, 2],
+    combustor: [0.12, 0.12], pgc: [0.15, 0.2], heatSource: [0.12, 0.12], scramComb: [1.2, 1.2], turbine: [0.3, 0.45, -1.4], afterburner: [0.25, 0.25],
+    nozzle: [0.4, 1], splitter: [0.55, 0.55], duct: [0.45, 0.45], bleed: [0.45, 0.45], mixer: [0.35, 0.35], hx: [0.25, 0.25], precooler: [0.25, 0.25] };
+  function segV(g, f) {
+    if (g.plume) return g.V + (g.Vend - g.V) * f * f;
+    const M = g.M0 + (g.M1 - g.M0) * f, Tt = g.T0 + (g.T1 - g.T0) * f, Ts = Tt / (1 + 0.2 * M * M);
+    return M * 20.05 * Math.sqrt(Ts);
   }
   function stepFlow(dt) {
     if (!flowPts) return;
-    const parts = flowPts.userData.parts, pa = flowPts.geometry.attributes.position.array, ca = flowPts.geometry.attributes.color.array;
+    const parts = flowPts.userData.parts, k = flowPts.userData.k, pa = flowPts.geometry.attributes.position.array, ca = flowPts.geometry.attributes.color.array;
     const cutOn = opts.cut;
-    const span = Math.max(1, layout.maxX - layout.minX);
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
-      const x = p.L0 + (p.L1 - p.L0) * p.u;
-      let seg = p.t[0]; for (let k = 0; k < p.t.length; k++) if (x <= p.t[k].x1) { seg = p.t[k]; break; }
+      let x = p.x, seg = p.t[0]; for (let j = 0; j < p.t.length; j++) if (x <= p.t[j].x1) { seg = p.t[j]; break; }
       const f = Math.max(0, Math.min(1, (x - seg.x0) / Math.max(1e-6, seg.x1 - seg.x0)));
       const r = (seg.r0 + (seg.r1 - seg.r0) * f) * p.rf;
       const T = seg.T0 + (seg.T1 - seg.T0) * f;
-      const speed = (seg.plume ? 2.2 : 1) * (0.35 + Math.min(1.8, T / 900)) * p.sp * span * 0.35;
-      p.u += dt * speed / Math.max(1, p.L1 - p.L0);
-      if (p.u > 1) { p.u -= 1; p.ang = Math.random() * Math.PI * 2; }
-      const a = cutOn ? (CUT_C + (p.ang / (Math.PI * 2) - 0.5) * CUT * 0.92) : p.ang;
+      // real gas speed at this point, scaled so the fastest jet crosses the engine in about two seconds
+      x += dt * Math.max(5, segV(seg, f)) * k * p.sp;
+      if (seg.swirl) p.ang += dt * seg.swirl * (cutOn ? 0.25 : 1);
+      if (x > p.L1) { x = p.L0 + (x - p.L1) % Math.max(0.1, p.L1 - p.L0); p.ang = Math.random() * Math.PI * 2; }
+      p.x = x;
+      const a = cutOn ? (CUT_C + (((p.ang / (Math.PI * 2)) % 1 + 1) % 1 - 0.5) * CUT * 0.92) : p.ang;
       pa[i * 3] = x; pa[i * 3 + 1] = -Math.sin(a) * r; pa[i * 3 + 2] = Math.cos(a) * r;
-      const c = heatColor(T); const fade = seg.plume ? Math.max(0, 1 - f) : 1;
-      ca[i * 3] = c.r * fade; ca[i * 3 + 1] = c.g * fade; ca[i * 3 + 2] = c.b * fade;
+      const c = heatColor(T); const fade = seg.plume ? Math.max(0, 1 - f) : seg.free ? 0.35 + 0.65 * f : 1;
+      // hot gas glows brighter
+      const glow = Math.min(1.6, 0.75 + T / 1600);
+      ca[i * 3] = Math.min(1, c.r * fade * glow); ca[i * 3 + 1] = Math.min(1, c.g * fade * glow); ca[i * 3 + 2] = Math.min(1, c.b * fade * glow);
     }
     flowPts.geometry.attributes.position.needsUpdate = true; flowPts.geometry.attributes.color.needsUpdate = true;
   }

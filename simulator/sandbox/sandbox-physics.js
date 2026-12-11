@@ -656,12 +656,13 @@
     params: [SHAFT_PARAM('LP'),
              { key: 'mode', label: 'Mode', type: 'select', default: 'motorDrive', options: [['motorDrive', 'Motor: drives the whole shaft'], ['motorAssist', 'Motor: adds a fixed boost'], ['gen', 'Generator: takes a fixed load'], ['genAbsorb', 'Generator: takes all spare power']], help: '' },
              P('kW', 'Power (boost or load)', 'kW', 0, 30000, 10, 1000, 'Used for “boost” and “fixed load” modes. At part throttle this scales with throttle.'),
+             { key: 'when', label: 'Boost when', type: 'select', default: 'always', options: [['always', 'Always on'], ['climb', 'Take-off and climb only']], help: 'A boost motor can save its battery for the moments that need the most thrust. Used when you fly a mission.' },
              P('eta', 'Efficiency', '', 0.85, 0.995, 0.001, 0.96, 'Motor or generator efficiency including the power electronics.'),
              P('kWkg', 'Power density', 'kW/kg', 1, 25, 0.5, 8, 'Specific power. Today about 5–10 kW/kg; research motors target 20+.', { level: 2 })],
     solve(ins, p, ctx, node) {
       const thr = ctx.elecThrottle;
       if (p.mode === 'motorDrive') { const need = ctx.shaftDemand(node); return { outs: {}, shaft: { produce_W: need, balance: true }, elec: { demand_W: need / p.eta }, power_W: need }; }
-      if (p.mode === 'motorAssist') { const Pw = p.kW * 1e3 * thr; return { outs: {}, shaft: { produce_W: Pw }, elec: { demand_W: Pw / p.eta }, power_W: Pw }; }
+      if (p.mode === 'motorAssist') { const Pw = p.when === 'climb' && ctx.boost === false ? 0 : p.kW * 1e3 * thr; return { outs: {}, shaft: { produce_W: Pw }, elec: { demand_W: Pw / p.eta }, power_W: Pw }; }
       if (p.mode === 'gen') { const Pw = p.kW * 1e3 * thr; return { outs: {}, shaft: { consume_W: Pw }, elec: { supply_W: Pw * p.eta }, power_W: Pw }; }
       const Pw = Math.max(0, ctx.shaftSurplus(this));
       return { outs: {}, shaft: { absorb: true, consume_W: Pw }, elec: { supply_W: Pw * p.eta }, power_W: Pw };
@@ -813,7 +814,7 @@
       graph.nodes.forEach((n) => { const s = P[n.id].shaft; if (!s) return; const g = shaftGroupOf[s]; const def = LIB[n.type]; if (n.type === 'turbine' && P[n.id].role === 'drive') (groupBalancers[g] = groupBalancers[g] || []).push(n.id); if (n.type === 'motor' && P[n.id].mode === 'motorDrive') (groupBalancers[g] = groupBalancers[g] || []).push(n.id); if (def.id === 'prop' || def.id === 'output' || def.absorber || (n.type === 'motor' && P[n.id].mode === 'genAbsorb')) (groupAbsorbers[g] = groupAbsorbers[g] || []).push(n.id); });
       const ctxBase = {
         alt_m: op.alt_m, mach: op.mach, dT_K: op.dT_K, V0, ambient: am, throttle: op.throttle, ab: op.ab,
-        elecThrottle: off ? off.elec : 1, lowPower: !!(off && op.throttle < 0.5),
+        elecThrottle: off ? off.elec : 1, boost: op.boost !== false, lowPower: !!(off && op.throttle < 0.5),
         hasH2, prevFuel_H2: H2fuel,
         wScale(Wd, def, rec) { return off ? off.wScale(Wd, rec, am, V0) : Wd; },
         speedFactor(node) { if (!off) return 1; const s = P[node.id].shaft; return off.k[shaftGroupOf[s]] != null ? off.k[shaftGroupOf[s]] : off.kAll; },
@@ -1245,6 +1246,258 @@
     if (energy > 0 && !(batEnergy > 0)) res.ok = false;
     return res;
   }
+  /* ------------------------------------------------------------------ */
+  /* 7b. Aircraft aerodynamics and the time-stepped flight                */
+  /* ------------------------------------------------------------------ */
+  // Drag polar: CD = CD0(M) + K(M) CL^2, CL = W / (q S).  CD0 rises through the transonic drag rise (from the
+  // critical Mach to about Mach 1.1, peak factor fpk) and falls back supersonically (wave drag ~ 1/sqrt(M^2-1)).
+  // Lift-dependent drag K = 1/(pi e AR) subsonic, growing supersonically as lift stops being "free".
+  // Public-domain class numbers (wing area, aspect ratio, typical CD0), not any manufacturer's data.
+  const PLANES = {
+    narrowbody: { name: 'Twin-engine single-aisle airliner', cls: 'airliner', engines: 2, mass_kg: 72000, fuelCap_kg: 19000, seats: 180, S: 122.6, AR: 9.5, e: 0.85, CD0: 0.022, Mcr: 0.75, fpk: 2.4, CLmaxTO: 2.3, runway_m: 2500, maxROC: 18, note: 'About A320 or 737 size: 72 t at take-off, 122 m² of wing.' },
+    widebody:   { name: 'Twin-engine wide-body airliner', cls: 'airliner', engines: 2, mass_kg: 250000, fuelCap_kg: 110000, seats: 350, S: 427.8, AR: 8.7, e: 0.85, CD0: 0.019, Mcr: 0.80, fpk: 2.3, CLmaxTO: 2.2, runway_m: 3300, maxROC: 15, note: 'About 777 or A350 size: 250 t, 428 m² of wing.' },
+    regional:   { name: 'Regional turboprop', cls: 'prop', engines: 2, mass_kg: 22000, fuelCap_kg: 5000, seats: 70, S: 61, AR: 12, e: 0.82, CD0: 0.027, Mcr: 0.62, fpk: 2.6, CLmaxTO: 2.6, runway_m: 1400, maxROC: 9, note: 'About ATR 72 size: high, slender wing for slow, efficient flight.' },
+    fighter:    { name: 'Single-engine fighter', cls: 'fighter', engines: 1, mass_kg: 16000, fuelCap_kg: 3200, seats: 1, S: 27.9, AR: 3.2, e: 0.9, CD0: 0.024, Mcr: 0.86, fpk: 2.2, CLmaxTO: 1.35, runway_m: 2400, maxROC: 250, Kgrow: 0.9, note: 'About F-16 size, combat loaded: small 28 m² wing, built for speed and turning.' },
+    twinFighter:{ name: 'Twin-engine fighter', cls: 'fighter', engines: 2, mass_kg: 25000, fuelCap_kg: 6000, seats: 1, S: 56, AR: 3.3, e: 0.75, CD0: 0.022, Mcr: 0.87, fpk: 2.2, CLmaxTO: 1.4, runway_m: 2400, maxROC: 250, Kgrow: 0.9, note: 'About F-15 size.' },
+    bizjet:     { name: 'Supersonic business jet', cls: 'fighter', engines: 3, mass_kg: 50000, fuelCap_kg: 22000, seats: 12, S: 125, AR: 2.4, e: 0.8, CD0: 0.0145, Mcr: 0.9, fpk: 2.0, CLmaxTO: 1.2, runway_m: 3000, maxROC: 40, Kgrow: 0.6, note: 'A slender delta for Mach 1.4 cruise.' },
+    hypersonic: { name: 'Hypersonic demonstrator', cls: 'hyper', engines: 1, mass_kg: 2000, fuelCap_kg: 400, seats: 0, S: 3, AR: 1.6, e: 0.7, CD0: 0.011, Mcr: 0.9, fpk: 2.0, CLmaxTO: 1, runway_m: 0, maxROC: 400, Kgrow: 0.4, airLaunch: true, note: 'Small air-launched scramjet vehicle, about X-43 or X-51 size: a booster rocket brings it up to speed.' },
+    heli:       { name: 'Medium helicopter', cls: 'heli', engines: 2, mass_kg: 9000, fuelCap_kg: 1800, seats: 14, rotorD: 16.4, FM: 0.72, f_m2: 1.6, note: 'About a 9 t utility helicopter with a 16 m rotor.' },
+    ecommuter:  { name: 'Electric 4-seat aircraft', cls: 'prop', engines: 2, mass_kg: 2700, fuelCap_kg: 0, seats: 4, S: 14, AR: 10, e: 0.82, CD0: 0.026, Mcr: 0.6, fpk: 2.6, CLmaxTO: 2.0, runway_m: 800, maxROC: 6, note: 'Light twin size, with batteries instead of fuel tanks.' }
+  };
+  function cd0Of(ac, M) {
+    const pk = ac.fpk || 2.2, m1 = 1.1;
+    if (M <= ac.Mcr) return ac.CD0;
+    if (M <= m1) { const t = (M - ac.Mcr) / (m1 - ac.Mcr); return ac.CD0 * (1 + (pk - 1) * t * t * (3 - 2 * t)); }
+    return ac.CD0 * (1 + (pk - 1) * Math.sqrt(m1 * m1 - 1) / Math.sqrt(M * M - 1));
+  }
+  function kOf(ac, M) { const K = 1 / (Math.PI * ac.e * ac.AR); return M <= 1 ? K : K * (1 + (ac.Kgrow != null ? ac.Kgrow : 1.2) * (M - 1)); }
+  // aerodynamic state in level flight (or at load factor n)
+  function aero(ac, mass, alt, M, dT, n) {
+    const at = atmosphere(alt, dT || 0), V = M * at.a, q = 0.5 * at.rho * V * V;
+    if (q < 1) return { D: 0, CL: 0, CD: 0, LD: 0, q, V, at };
+    const L = mass * G0 * (n || 1), CL = L / (q * ac.S), cd0 = cd0Of(ac, M), CDi = kOf(ac, M) * CL * CL, CD = cd0 + CDi;
+    return { D: q * ac.S * CD, CL, CD, CD0: cd0, CDi, LD: CL / CD, q, V, at, wave: cd0 - ac.CD0, stall: CL > (ac.CLmaxTO || 1.4) * 0.75 };
+  }
+  // helicopter: momentum theory hover plus profile and parasite power in forward flight
+  function heliPower(ac, mass, alt, V, dT) {
+    const at = atmosphere(alt, dT || 0), A = Math.PI * ac.rotorD * ac.rotorD / 4, W = mass * G0;
+    const vh = Math.sqrt(W / (2 * at.rho * A)), vi = Math.sqrt(Math.sqrt(V ** 4 / 4 + vh ** 4) - V * V / 2);
+    const Ph = W * vh / ac.FM, mu = V / 220;
+    return W * vi / ac.FM + 0.18 * Ph * (1 + 4.6 * mu * mu) + 0.5 * at.rho * V ** 3 * ac.f_m2;
+  }
+  const FLIGHTS = {
+    airliner: { name: 'Airliner trip', aircraft: 'narrowbody', route_km: 1500, routeMin: 300, routeMax: 6000, legs: [
+      { k: 'takeoff', name: 'Take-off' }, { k: 'climb', name: 'Climb', alt: 11000, mach: 0.78 },
+      { k: 'cruise', name: 'Cruise', mach: 0.78, dist: 'route' }, { k: 'descent', name: 'Descent and landing', alt: 0, mach: 0.3 }] },
+    longhaul: { name: 'Long-haul flight', aircraft: 'widebody', route_km: 10000, routeMin: 2000, routeMax: 15000, legs: [
+      { k: 'takeoff', name: 'Take-off' }, { k: 'climb', name: 'Climb', alt: 10700, mach: 0.85 },
+      { k: 'cruise', name: 'Cruise', mach: 0.85, dist: 'route', stepClimb: true }, { k: 'descent', name: 'Descent and landing', alt: 0, mach: 0.3 }] },
+    regional: { name: 'Regional hop', aircraft: 'regional', route_km: 500, routeMin: 100, routeMax: 1500, legs: [
+      { k: 'takeoff', name: 'Take-off' }, { k: 'climb', name: 'Climb', alt: 7000, mach: 0.46 },
+      { k: 'cruise', name: 'Cruise', mach: 0.46, dist: 'route' }, { k: 'descent', name: 'Descent and landing', alt: 0, mach: 0.25 }] },
+    fighterSortie: { name: 'Fighter intercept', aircraft: 'fighter', route_km: 900, routeMin: 400, routeMax: 1600, legs: [
+      { k: 'takeoff', name: 'Take-off with reheat', ab: true }, { k: 'climb', name: 'Climb', alt: 11000, mach: 0.9 },
+      { k: 'cruise', name: 'Cruise out', mach: 0.9, dist: 'half' }, { k: 'accel', name: 'Accelerate to Mach 1.6', mach: 1.6, ab: 'auto' },
+      { k: 'cruise', name: 'Supersonic dash', mach: 1.6, dist: 120, ab: 'auto' }, { k: 'descent', name: 'Down to the fight', alt: 6000, mach: 0.9 },
+      { k: 'turn', name: 'Combat: 4 g turns', g: 4, time_s: 120, mach: 0.9, ab: 'auto' }, { k: 'climb', name: 'Climb out', alt: 11000, mach: 0.85 },
+      { k: 'cruise', name: 'Cruise home', mach: 0.85, dist: 'route' }, { k: 'descent', name: 'Descent and landing', alt: 0, mach: 0.35 }] },
+    supercruise: { name: 'Supercruise', aircraft: 'fighter', route_km: 700, routeMin: 300, routeMax: 1500, legs: [
+      { k: 'takeoff', name: 'Take-off with reheat', ab: true }, { k: 'climb', name: 'Climb', alt: 11000, mach: 0.95 },
+      { k: 'accel', name: 'Accelerate to Mach 1.5, no reheat', mach: 1.5, ab: false }, { k: 'cruise', name: 'Supercruise', mach: 1.5, dist: 'route', ab: false },
+      { k: 'descent', name: 'Descent and landing', alt: 0, mach: 0.35 }] },
+    hypersonic: { name: 'Hypersonic cruise', aircraft: 'hypersonic', route_km: 600, routeMin: 200, routeMax: 1500, legs: [
+      { k: 'launch', name: 'Rocket boost to Mach 4.5', alt: 20000, mach: 4.5 }, { k: 'climb', name: 'Climb and accelerate', alt: 27000, mach: 6 },
+      { k: 'cruise', name: 'Cruise at Mach 6', mach: 6, dist: 'route' }] },
+    electricHop: { name: 'Electric hop', aircraft: 'ecommuter', route_km: 120, routeMin: 20, routeMax: 500, legs: [
+      { k: 'takeoff', name: 'Take-off' }, { k: 'climb', name: 'Climb', alt: 3000, mach: 0.26 },
+      { k: 'cruise', name: 'Cruise', mach: 0.26, dist: 'route' }, { k: 'descent', name: 'Descent and landing', alt: 0, mach: 0.18 }] },
+    hover: { name: 'Helicopter rescue', aircraft: 'heli', ground_m: 1500, route_km: 150, routeMin: 30, routeMax: 400, shaft: true, legs: [
+      { k: 'hover', name: 'Lift off and hover', alt: 1500, time_s: 180 }, { k: 'transit', name: 'Transit', alt: 1500, speed: 70, dist: 'half' },
+      { k: 'hover', name: 'Hover over the rescue', alt: 1500, time_s: 300 }, { k: 'transit', name: 'Fly home', alt: 1500, speed: 70, dist: 'route' }] }
+  };
+  /* The flight is a generator: each next() advances one small step, so a page can fly it while it draws.
+     opts: { route_km, dT_K, engineOut, load (0.7..1 of take-off mass) } */
+  function* flyGen(graph, key, opts) {
+    opts = opts || {};
+    const F = FLIGHTS[key], ac = PLANES[opts.aircraft || F.aircraft], eng = makeEngine(graph), dT = opts.dT_K || 0;
+    const hasAB = graph.nodes.some((n) => n.type === 'afterburner');
+    const route = (opts.route_km || F.route_km) * 1000;
+    const nEng = ac.engines, nOp = opts.engineOut && nEng > 1 ? nEng - 1 : nEng;
+    const batCap = eng.design.elec ? (eng.design.elec.batteryEnergy_J || 0) * nEng : 0;
+    const fuelKey = (graph.nodes.find((n) => n.type === 'combustor') || {}).params ? (paramsOf(graph.nodes.find((n) => n.type === 'combustor')).fuel || 'jetA') : 'jetA';
+    const st = { t: 0, x: 0, h: 0, M: 0, m: ac.mass_kg * (opts.load || 1), fuel: 0, bat: 0, leg: 0 };
+    const out = { flight: F, key, aircraft: ac, track: [], events: [], legs: [], failures: [], done: false, nEng, nOp, batCap, fuelKey, route };
+    const cache = new Map(), THR = [0.12, 0.3, 0.5, 0.7, 0.85, 1]; let boostNow = true;
+    const curveAt = (h, M, ab) => {
+      const hk = Math.round(h / 250) * 250, mk = M > 2 ? Math.round(M * 20) / 20 : Math.round(M * 100) / 100, k = hk + ':' + mk + ':' + (ab ? 1 : 0) + ':' + (boostNow ? 1 : 0);
+      let c = cache.get(k); if (c) return c;
+      c = { h: hk, M: mk, ab, boost: boostNow, pts: {} }; cache.set(k, c); return c;
+    };
+    const pt = (c, thr) => {
+      if (c.pts[thr]) return c.pts[thr];
+      const r = eng.run({ alt_m: c.h, mach: Math.max(0.001, c.M), dT_K: dT, throttle: thr, ab: c.ab, boost: c.boost });
+      const ok = r && r.ok;
+      const p = { thr, ok, Fn: ok ? r.Fn_N : 0, Wf: ok ? r.Wf_kgps || 0 : 0, bat: ok && r.elec ? r.elec.battery_W || 0 : 0, P: ok ? r.shaftPower_W || 0 : 0, T4: ok ? r.T4 || 0 : 0, viol: ok ? r.limits.filter((L) => L.violated).map((L) => L.label) : ['the engine would not run here'], CO2: ok ? r.CO2_kgps || 0 : 0 };
+      c.pts[thr] = p; return p;
+    };
+    const full = (h, M, ab) => pt(curveAt(h, M, ab), 1);
+    // the engine setting that gives thrust `need` (per engine): interpolate along the throttle line
+    const setFor = (h, M, need, ab, shaft) => {
+      const c = curveAt(h, M, ab), top = pt(c, 1), val = (p) => shaft ? p.P : p.Fn;
+      if (val(top) <= need) return Object.assign({}, top, { short: need - val(top) });
+      let lo = pt(c, THR[0]);
+      if (val(lo) >= need) return Object.assign({}, lo, { idle: true });
+      for (let i = 1; i < THR.length; i++) { const hi = pt(c, THR[i]); if (val(hi) >= need) { const f = (need - val(lo)) / Math.max(1e-9, val(hi) - val(lo)); const mix = (a, b) => a + (b - a) * f; return { thr: mix(lo.thr, hi.thr), ok: true, Fn: mix(lo.Fn, hi.Fn), Wf: mix(lo.Wf, hi.Wf), bat: mix(lo.bat, hi.bat), P: mix(lo.P, hi.P), T4: mix(lo.T4, hi.T4), viol: hi.viol, CO2: mix(lo.CO2, hi.CO2) }; } lo = hi; }
+      return top;
+    };
+    const event = (kind, text, bad) => out.events.push({ t: st.t, x: st.x, h: st.h, kind, text, bad: !!bad });
+    const fail = (text, fix) => { if (!out.failures.some((f) => f.text === text)) { out.failures.push({ text, fix, t: st.t, x: st.x }); event('fail', text, true); } };
+    let violSeen = {};
+    const record = (s, dt) => {
+      const n = s.engines || nOp;
+      st.fuel += (s.Wf || 0) * n * dt; st.bat += (s.bat || 0) * n * dt; st.m -= (s.Wf || 0) * n * dt; st.t += dt;
+      (s.viol || []).forEach((v) => { if (!violSeen[v]) { violSeen[v] = 1; event('limit', 'Limit broken: ' + v, true); } });
+      out.track.push({ t: st.t, x: st.x, h: st.h, M: st.M, m: st.m, fuel: st.fuel, bat: st.bat, need: s.need || 0, avail: s.avail || 0, Fn: (s.Fn || 0) * n, thr: s.thr || 0, ab: !!s.ab, T4: s.T4 || 0, Wf: (s.Wf || 0) * n, viol: s.viol || [], leg: st.leg, gam: s.gam || 0, D: s.D || 0, LD: s.LD || 0, CL: s.CL || 0, P: (s.P || 0) * n, wave: s.wave || 0 });
+      if (ac.fuelCap_kg > 0 && st.fuel > ac.fuelCap_kg && !out.dry) { out.dry = true; fail('Out of fuel after ' + Math.round(st.x / 1000) + ' km', 'Lower fuel use: higher pressure ratio, bigger bypass, or a shorter route.'); }
+      if (batCap > 0 && st.bat > batCap && !out.flat) { out.flat = true; fail('Battery flat after ' + Math.round(st.x / 1000) + ' km', 'Add battery energy, use the motor only for take-off and climb, or fly a shorter route.'); }
+      if (st.bat > 0 && !(batCap > 0) && !out.flat) { out.flat = true; fail('The engine needs electric power but has no battery.', 'Add a battery, or a generator on a shaft.'); }
+    };
+    const abFor = (leg) => leg.ab === true ? hasAB : leg.ab === 'auto' ? hasAB : false;
+    const descentDist = (h) => h * 19;   // about a 3 degree path
+    let ceiling = null;
+    for (let li = 0; li < F.legs.length; li++) {
+      if (out.dry || out.flat) break;
+      const L = F.legs[li]; st.leg = li; boostNow = /takeoff|climb|accel|hover/.test(L.k);
+      const leg = { name: L.name, k: L.k, t0: st.t, x0: st.x, f0: st.fuel, ok: true, notes: [] };
+      out.legs.push(leg);
+      const ab = abFor(L);
+      if (L.k === 'launch') { st.h = L.alt; st.M = L.mach; event('info', 'Released at Mach ' + L.mach + ', ' + (L.alt / 1000) + ' km'); record({}, 1); yield out; }
+      else if (L.k === 'takeoff') {
+        const at0 = atmosphere(0, dT), vs = Math.sqrt(2 * st.m * G0 / (at0.rho * ac.S * ac.CLmaxTO)), vlof = 1.2 * vs;
+        let V = 0, x = 0; const N = 10;
+        for (let i = 0; i < N; i++) {
+          const Vm = (i + 0.5) / N * vlof, M = Vm / at0.a, e = full(0, M, ab && hasAB), T = e.Fn * nOp;
+          const q = 0.5 * at0.rho * Vm * Vm, D = q * ac.S * (ac.CD0 * 2.2 + kOf(ac, 0) * 0.5) + 0.02 * (st.m * G0 - q * ac.S * 0.6);
+          const a = (T - D) / st.m;
+          if (a <= 0.05) { fail('Too weak to take off: the engine' + (nEng > 1 ? 's give ' : ' gives ') + Math.round(T / 1000) + ' kN, the roll needs more than ' + Math.round(D / 1000) + ' kN', 'Make the engine breathe more air, run it hotter, or add reheat.'); leg.ok = false; break; }
+          const dV = vlof / N, dt = dV / a; x += Vm * dt; V += dV; st.x = x; st.M = Vm / at0.a;
+          record({ Fn: e.Fn, Wf: e.Wf, bat: e.bat, thr: 1, ab: ab && hasAB, T4: e.T4, viol: e.viol, need: D, avail: T, D }, dt);
+          yield out;
+        }
+        out.takeoff_m = x; out.vlof = vlof;
+        if (!leg.ok) break;
+        if (ac.runway_m && x > ac.runway_m) { fail('Take-off roll of ' + Math.round(x) + ' m is longer than the ' + ac.runway_m + ' m runway', 'More take-off thrust: more air, a hotter turbine, or reheat.'); leg.ok = false; }
+        else event('liftoff', 'Lift-off after ' + Math.round(x) + ' m' + (ac.runway_m ? ' of ' + ac.runway_m + ' m runway' : ''));
+        if (opts.engineOut && nEng > 1) {
+          // one engine fails at lift-off: the others must still climb at the legal minimum gradient
+          const M = vlof * 1.1 / at0.a, e = full(400, M, ab && hasAB), a2 = aero(ac, st.m, 400, M, dT, 1), Dco = a2.D * 1.25;
+          const grad = (e.Fn * (nEng - 1) - Dco) / (st.m * G0), need = nEng === 2 ? 0.024 : nEng === 3 ? 0.027 : 0.03;
+          out.oeiGradient = grad;
+          if (grad < need) fail('With one engine out after lift-off it climbs at ' + (grad * 100).toFixed(1) + '%, below the legal ' + (need * 100).toFixed(1) + '%', 'Every engine must be big enough to carry the aircraft alone over the trees: more take-off thrust.');
+          else event('info', 'One engine out: still climbs at ' + (grad * 100).toFixed(1) + '% (legal minimum ' + (need * 100).toFixed(1) + '%)');
+        }
+      }
+      else if (L.k === 'climb' || L.k === 'accel') {
+        const h0 = st.h, M0 = Math.max(st.M, 0.2), h1 = L.k === 'accel' ? st.h : (ceiling != null ? Math.min(L.alt, ceiling) : L.alt), M1 = L.mach;
+        const N = L.k === 'accel' ? 18 : 26;
+        for (let i = 0; i < N; i++) {
+          const fa = i / N, fb = (i + 1) / N, ha = h0 + (h1 - h0) * fa, hb = h0 + (h1 - h0) * fb, Ma = M0 + (M1 - M0) * fa, Mb = M0 + (M1 - M0) * fb;
+          const hm = (ha + hb) / 2, Mm = (Ma + Mb) / 2, atm = atmosphere(hm, dT), Va = Ma * atmosphere(ha, dT).a, Vb = Mb * atmosphere(hb, dT).a, Vm = Mm * atm.a;
+          const ae = aero(ac, st.m, hm, Mm, dT, 1);
+          let e = full(hm, Mm, false), useAB = false;
+          if (ab && (e.Fn * nOp - ae.D) * Vm / (st.m * G0) < (L.k === 'accel' ? 30 : 8)) { const w = full(hm, Mm, true); if (w.ok && w.Fn > e.Fn) { e = w; useAB = true; } }
+          const T = e.Fn * nOp, Ps = (T - ae.D) * Vm / (st.m * G0);
+          const dE = (hb - ha) + (Vb * Vb - Va * Va) / (2 * G0);
+          if (Ps < (L.k === 'accel' ? 0.5 : 1.5)) {
+            if (L.k === 'accel') { fail('Top speed is Mach ' + Mm.toFixed(2) + ': drag (' + Math.round(ae.D / 1000) + ' kN, ' + Math.round(ae.wave / ae.CD * 100) + '% of it wave drag) beats the thrust', hasAB || L.ab === false ? 'More thrust at speed: higher fan pressure ratio, hotter turbine, or a better supersonic intake.' : 'Add an afterburner, or make the engine much bigger.'); leg.ok = false; }
+            else { ceiling = hm; event('ceiling', 'Ceiling at ' + (hm / 1000).toFixed(1) + ' km: too little thrust to climb higher', true); fail('Could only reach ' + (hm / 1000).toFixed(1) + ' km instead of ' + (L.alt / 1000).toFixed(1) + ' km', 'More thrust at altitude: a bigger engine, or a higher pressure ratio and turbine temperature.'); leg.ok = false; }
+            break;
+          }
+          let s = Object.assign({}, e, { ab: useAB, need: ae.D, avail: T, D: ae.D, LD: ae.LD, CL: ae.CL, wave: ae.wave }), rate = Ps;
+          const cap = ac.maxROC || 20;
+          if (Ps > cap) { const needT = ae.D + cap * st.m * G0 / Vm; s = Object.assign(setFor(hm, Mm, needT / nOp, useAB), { ab: useAB, need: needT, avail: T, D: ae.D, LD: ae.LD, CL: ae.CL, wave: ae.wave }); rate = cap; }
+          const dt = Math.max(0.5, dE / rate); st.x += Vm * dt; st.h = hb; st.M = Mb; s.gam = Math.atan2(hb - ha, Vm * dt);
+          record(s, dt); yield out;
+        }
+        if (leg.ok && L.k === 'climb') event('toc', 'Reached ' + (h1 / 1000).toFixed(1) + ' km after ' + Math.round(st.t / 60) + ' min');
+        if (leg.ok && L.k === 'accel') event('info', 'Mach ' + M1 + ' reached');
+      }
+      else if (L.k === 'cruise' || L.k === 'transit') {
+        let dist;
+        const remainingDescent = F.legs.slice(li + 1).reduce((a, q) => a + (q.k === 'descent' ? descentDist(st.h - q.alt) : 0), 0);
+        const others = F.legs.slice(li + 1).filter((q) => (q.k === 'cruise' || q.k === 'transit') && typeof q.dist === 'number').reduce((a, q) => a + q.dist * 1000, 0);
+        if (L.dist === 'route') dist = route - st.x - remainingDescent - others;
+        else if (L.dist === 'half') dist = route / 2 - st.x;
+        else dist = L.dist * 1000;
+        dist = Math.max(5000, dist);
+        const N = 24, dx = dist / N;
+        for (let i = 0; i < N; i++) {
+          if (out.dry || out.flat) break;
+          if (L.k === 'transit') {
+            const V = L.speed, P = heliPower(ac, st.m, st.h, V, dT), e = setFor(st.h, V / atmosphere(st.h, dT).a, P / nOp, false, true), dt = dx / V;
+            if (e.short) { fail('Not enough power to fly at ' + V + ' m/s', 'More shaft power: more air or a hotter turbine.'); leg.ok = false; }
+            st.x += dx; st.M = V / atmosphere(st.h, dT).a; record(Object.assign({}, e, { need: P, avail: full(st.h, st.M, false).P * nOp }), dt); yield out; continue;
+          }
+          const ae = aero(ac, st.m, st.h, L.mach, dT, 1), need = ae.D / nOp;
+          let e = setFor(st.h, L.mach, need, false), useAB = false;
+          if (e.short && ab) { const w = setFor(st.h, L.mach, need, true); if (!w.short || w.Fn > e.Fn) { e = w; useAB = true; } }
+          if (e.short) { fail('Cannot hold Mach ' + L.mach + ' at ' + (st.h / 1000).toFixed(1) + ' km: short of ' + Math.round(e.short * nOp / 1000) + ' kN', 'More thrust at cruise: a bigger or hotter engine' + (hasAB ? '' : ', or an afterburner for the dash') + '.'); leg.ok = false; }
+          const V = ae.V, dt = dx / V; st.x += dx; st.M = L.mach;
+          record(Object.assign({}, e, { ab: useAB, need: ae.D, avail: full(st.h, L.mach, useAB).Fn * nOp, D: ae.D, LD: ae.LD, CL: ae.CL, wave: ae.wave }), dt);
+          if (!leg.ok) break;
+          yield out;
+        }
+      }
+      else if (L.k === 'descent') {
+        const h0 = st.h, h1 = L.alt, M0 = st.M, M1 = L.mach, N = 14;
+        if (h0 > h1 + 10) for (let i = 0; i < N; i++) {
+          const hm = h0 + (h1 - h0) * (i + 0.5) / N, Mm = M0 + (M1 - M0) * (i + 0.5) / N, ae = aero(ac, st.m, hm, Mm, dT, 1);
+          const e = pt(curveAt(hm, Mm, false), THR[0]), dh = (h0 - h1) / N, dxs = dh * 19, V = Mm * atmosphere(hm, dT).a, dt = dxs / V;
+          st.x += dxs; st.h -= dh; st.M = Mm; record(Object.assign({}, e, { need: ae.D, avail: full(hm, Mm, false).Fn * nOp, D: ae.D, LD: ae.LD, CL: ae.CL, gam: -Math.atan(1 / 19), wave: ae.wave }), dt); yield out;
+        }
+        if (h1 === 0) event('land', 'Landed after ' + Math.round(st.x / 1000) + ' km, ' + fmtTime(st.t));
+      }
+      else if (L.k === 'turn') {
+        const N = 10, dt = L.time_s / N;
+        for (let i = 0; i < N; i++) {
+          const ae = aero(ac, st.m, st.h, L.mach, dT, L.g), need = ae.D / nOp;
+          let e = setFor(st.h, L.mach, need, false), useAB = false;
+          if (e.short && ab) { e = setFor(st.h, L.mach, need, true); useAB = true; }
+          if (e.short) {
+            const Tav = e.Fn * nOp, a0 = aero(ac, st.m, st.h, L.mach, dT, 1), K = kOf(ac, L.mach), cd0 = cd0Of(ac, L.mach);
+            const nMax = Math.sqrt(Math.max(0, (Tav / (a0.q * ac.S) - cd0) / K)) * a0.q * ac.S / (st.m * G0);
+            fail('Can only hold ' + nMax.toFixed(1) + ' g in the turn, not ' + L.g + ' g', 'More thrust at combat speed' + (hasAB ? '' : ': an afterburner helps most') + '.'); leg.ok = false;
+          }
+          const V = ae.V; st.x += V * dt * 0.15; st.M = L.mach;
+          record(Object.assign({}, e, { ab: useAB, need: ae.D, avail: full(st.h, L.mach, useAB).Fn * nOp, D: ae.D, LD: ae.LD, CL: ae.CL, wave: ae.wave }), dt);
+          if (!leg.ok) break; yield out;
+        }
+      }
+      else if (L.k === 'hover') {
+        if (st.h < L.alt) st.h = L.alt;
+        const N = 8, dt = L.time_s / N;
+        for (let i = 0; i < N; i++) {
+          const P = heliPower(ac, st.m, st.h, 0, dT), e = setFor(st.h, 0.001, P / nOp, false, true);
+          if (e.short) { fail('Not enough power to hover: needs ' + Math.round(P / 1000) + ' kW, the engines give ' + Math.round(e.P * nOp / 1000) + ' kW', 'More shaft power: more air through the core or a hotter turbine. Hot, high days are the hardest.'); leg.ok = false; }
+          st.M = 0; record(Object.assign({}, e, { need: P, avail: e.P * nOp }), dt); if (!leg.ok) break; yield out;
+        }
+      }
+      leg.t1 = st.t; leg.x1 = st.x; leg.fuel = st.fuel - leg.f0;
+      if (!leg.ok && (L.k === 'takeoff' || L.k === 'hover')) break;
+    }
+    // summary
+    const tr = out.track, cr = tr.filter((p) => F.legs[p.leg] && F.legs[p.leg].k === 'cruise');
+    out.fuel_kg = st.fuel; out.bat_J = st.bat; out.time_s = st.t; out.dist_m = st.x; out.ceiling = ceiling;
+    out.cruiseThr = cr.length ? cr.reduce((a, p) => a + p.thr, 0) / cr.length : null;
+    out.cruiseLD = cr.length ? cr.reduce((a, p) => a + p.LD, 0) / cr.length : null;
+    out.maxT4 = Math.max.apply(null, tr.map((p) => p.T4).concat([0]));
+    const FU = FUELS[fuelKey] || FUELS.jetA; out.CO2_kg = st.fuel * (FU.CO2kg || 0);
+    out.perSeat = ac.seats > 1 && st.x > 0 ? (st.fuel / (FU.rho || 800) * 1000) / (st.x / 1e5) / ac.seats : null;   // litres per 100 km per seat
+    out.ok = !out.failures.length; out.done = true;
+    return out;
+  }
+  function fmtTime(s) { const h = Math.floor(s / 3600), m = Math.round((s - h * 3600) / 60); return h ? h + ' h ' + m + ' min' : m + ' min'; }
+  function fly(graph, key, opts) { const g = flyGen(graph, key, opts); let r; do { r = g.next(); } while (!r.done); return r.value; }
   function sweep(graph, base, key, values) {
     const eng = makeEngine(graph);
     return values.map((v) => { const op = Object.assign({}, base); op[key] = v; return { v, r: eng.run(op) }; });
@@ -1346,7 +1599,7 @@
       [L('in', 'out', 'b', 'in'), L('b', 'out', 'n', 'in')],
       {}, { alt_m: 27000, mach: 6, dT_K: 0 }, { settings: { autoCool: false, materialT_K: 1600, T4max_K: 3000, T3max_K: 2000, P3max_Pa: 4e6 } }),
     hybrid: T('Hybrid-electric turbofan', 'experimental', 'A geared turbofan with an electric motor on the low spool and a battery boost for take-off and climb. Lets the core be smaller.',
-      [N_('in', 'inlet', { W: 410 }), N_('f', 'fan', { shaft: 'LP', PR: 1.5 }), N_('s', 'splitter', { BPR: 9 }), N_('lpc', 'compressor', { shaft: 'LP', PR: 2.0, eta: 0.91 }), N_('hpc', 'compressor', { shaft: 'HP', PR: 15, eta: 0.91 }), N_('b', 'combustor', { Tout: 1680 }), N_('hpt', 'turbine', { shaft: 'HP', eta: 0.9 }), N_('lpt', 'turbine', { shaft: 'LP', eta: 0.92 }), N_('cn', 'nozzle', { type: 'conv' }), N_('bd', 'duct', { dP: 0.015 }), N_('bn', 'nozzle', { type: 'conv', Cv: 0.993 }), N_('m', 'motor', { shaft: 'LP', mode: 'motorAssist', kW: 1500 }), N_('bat', 'battery', { kWh: 600, Whkg: 300, C: 3 })],
+      [N_('in', 'inlet', { W: 410 }), N_('f', 'fan', { shaft: 'LP', PR: 1.5 }), N_('s', 'splitter', { BPR: 9 }), N_('lpc', 'compressor', { shaft: 'LP', PR: 2.0, eta: 0.91 }), N_('hpc', 'compressor', { shaft: 'HP', PR: 15, eta: 0.91 }), N_('b', 'combustor', { Tout: 1680 }), N_('hpt', 'turbine', { shaft: 'HP', eta: 0.9 }), N_('lpt', 'turbine', { shaft: 'LP', eta: 0.92 }), N_('cn', 'nozzle', { type: 'conv' }), N_('bd', 'duct', { dP: 0.015 }), N_('bn', 'nozzle', { type: 'conv', Cv: 0.993 }), N_('m', 'motor', { shaft: 'LP', mode: 'motorAssist', kW: 700, when: 'climb' }), N_('bat', 'battery', { kWh: 600, Whkg: 300, C: 3 })],
       [L('in', 'out', 'f', 'in'), L('f', 'out', 's', 'in'), L('s', 'core', 'lpc', 'in'), L('lpc', 'out', 'hpc', 'in'), L('hpc', 'out', 'b', 'in'), L('b', 'out', 'hpt', 'in'), L('hpt', 'out', 'lpt', 'in'), L('lpt', 'out', 'cn', 'in'), L('s', 'bypass', 'bd', 'in'), L('bd', 'out', 'bn', 'in'), L('bat', 'elec', 'm', 'elec')],
       { LP: { rpm: 5200 }, HP: { rpm: 16000 } }),
     efan: T('All-electric ducted fan', 'experimental', 'A battery and a motor drive a ducted fan. Silent and zero-emission at the engine, limited by battery weight. Air-taxi class.',
@@ -1500,7 +1753,7 @@
     return { pass, fail: rows.length - pass, rows };
   }
 
-  const API = { version: VERSION, matchMixer, LIB, CATS, register, FUELS, AIRCRAFT, MISSIONS, TEMPLATES, CHALLENGES, template, paramsOf, validate, solve, makeEngine, runMission, sweep, envelope, tsPaths, thrustRequired, evaluateChallenge, isNovel, pack, unpack, selfTest, atmosphere, annulusDia,
+  const API = { PLANES, FLIGHTS, aero, cd0Of, heliPower, flyGen, fly, version: VERSION, matchMixer, LIB, CATS, register, FUELS, AIRCRAFT, MISSIONS, TEMPLATES, CHALLENGES, template, paramsOf, validate, solve, makeEngine, runMission, sweep, envelope, tsPaths, thrustRequired, evaluateChallenge, isNovel, pack, unpack, selfTest, atmosphere, annulusDia,
     thermo: { cp, h, phi, gamma, Rgas, TofH, TofPhi, entropy }, flow: { totalFromStatic, staticAtP, sonic, staticAtM } };
   return API;
 });
