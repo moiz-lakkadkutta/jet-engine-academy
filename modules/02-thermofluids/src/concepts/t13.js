@@ -249,7 +249,7 @@ TF.registerConcept({
     ]
   },
   beats: {
-    hook: { params: { bars: null }, labels: [{ x: 0.5, y: 1.3, text: '100% fuel' }] },
+    hook: { params: { bars: null }, labels: [{ x: 0.55, y: 1.3, ay: 0.9, ly: 2.4, text: '100% fuel' }] },
     engine: { params: { focus: 'combustor' } },
     deeper: { pose: 'calm', speed: 0.5 }, quiz: { pose: 'calm', speed: 0.5 }
   },

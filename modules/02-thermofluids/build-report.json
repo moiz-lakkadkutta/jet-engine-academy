@@ -2,15 +2,15 @@
  "missing": [],
  "stubs": [],
  "sizes": {
-  "styles.css": 64498,
+  "styles.css": 69956,
   "styles-b.css": 14130,
   "styles-c.css": 11411,
-  "core.js": 117833,
+  "core.js": 118201,
   "gas.js": 22360,
   "ui.js": 12040,
   "plot.js": 20228,
   "stage-sim.js": 74902,
-  "stage2d.js": 76442,
+  "stage2d.js": 83186,
   "concepts/_shared-b.js": 23861,
   "concepts/_shared-c.js": 39533,
   "concepts/t4.js": 37577,
@@ -23,13 +23,13 @@
   "concepts/t8.js": 43128,
   "concepts/t9.js": 60565,
   "concepts/t10.js": 41418,
-  "concepts/t13.js": 36246,
+  "concepts/t13.js": 36265,
   "concepts/t12.js": 45800,
   "concepts/t7.js": 39033,
   "concepts/t14.js": 37763,
-  "stage3d.js": 66633,
-  "index.html": 870399,
-  "index.html.gz": 280661
+  "stage3d.js": 67884,
+  "index.html": 879947,
+  "index.html.gz": 283588
  },
  "checks": {
   "syntax": "ok",
@@ -58,13 +58,13 @@
   "cache": 304
  },
  "minify": {
-  "js_in": 973580,
-  "js_out": 741827,
-  "module_in": 66633,
-  "module_out": 42350,
-  "css_in": 90138,
-  "css_out": 83191
+  "js_in": 980711,
+  "js_out": 745910,
+  "module_in": 67884,
+  "module_out": 42948,
+  "css_in": 95596,
+  "css_out": 88064
  },
- "total": 870399,
+ "total": 879947,
  "warnings": []
 }

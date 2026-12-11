@@ -46,7 +46,7 @@ function build(THREE, mods) {
   scene.environment = envTex;
 
   // lights: a warm key from the front left, a cool rim from behind, a soft sky
-  scene.add(new THREE.HemisphereLight(0xc8d4e6, 0x101318, 0.55));
+  const hemi = new THREE.HemisphereLight(0xc8d4e6, 0x101318, 0.55); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xfff1e0, 1.15); key.position.set(-5, 8, 7); scene.add(key);
   const rim = new THREE.DirectionalLight(0x8fb8ff, 0.8); rim.position.set(6, 3, -8); scene.add(rim);
   const heatLight = new THREE.PointLight(0xff7a2e, 0, 6, 1.6); heatLight.position.set(0, 0, 0.2); scene.add(heatLight);
@@ -163,15 +163,15 @@ function build(THREE, mods) {
   shGeo.setIndex(shIdx);
   const shockMat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { uCol: { value: new THREE.Vector3(1.6, 1.41, 1.07) } },
+    uniforms: { uCol: { value: new THREE.Vector3(1.6, 1.41, 1.07) }, uK: { value: 1 }, uMax: { value: 1e3 } },
     vertexShader: 'attribute vec4 sh; varying vec4 vS; void main(){ vS = sh; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec4 vS; uniform vec3 uCol;
+    fragmentShader: `varying vec4 vS; uniform vec3 uCol; uniform float uK; uniform float uMax;
       void main(){
         float v = vS.x, u = vS.y, a;
         if (vS.w < 0.5) a = vS.z * (exp(-v * v * 9.0) * 1.4 + exp(-v * v * 1.6) * 0.35);
         else if (vS.w < 1.5) a = vS.z * 0.3 * smoothstep(1.0, 0.6, abs(v));
         else a = vS.z * exp(-(u * u + v * v) * 3.2);
-        gl_FragColor = vec4(uCol, a);
+        gl_FragColor = vec4(uCol, min(a * uK, uMax));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -641,9 +641,10 @@ function build(THREE, mods) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
       const m = new THREE.Mesh(g, EM.gas); m.renderOrder = 2; rig.add(m); return m;
     };
-    const lightK = S.pal().light ? 0.5 : 1;
-    gasStrip(x => f.coreBounds(x)[0], x => f.coreBounds(x)[1], -4.4, 4.5, (x, out) => { S.pal().streakRGB(f.coreT(x), out); const fade = clamp((4.5 - x) / 1.1, 0, 1), a = 0.2 * lightK * fade * fade * (0.55 + 0.45 * clamp((f.coreT(x) - 288) / 900, 0, 1)); out[0] = lin(out[0]) * a; out[1] = lin(out[1]) * a; out[2] = lin(out[2]) * a; }, -0.36);
-    gasStrip(x => f.bypassBounds(x)[0], x => f.bypassBounds(x)[1], -4.4, 0.6, (x, out) => { out[0] = 0.012 * lightK; out[1] = 0.05 * lightK; out[2] = 0.14 * lightK; }, -0.36);
+    // night: an additive glow (colour x alpha); daylight: a multiply wash (1 - a(1 - colour)), like tinted glass in a lit cell
+    const dayL = S.pal().light;
+    gasStrip(x => f.coreBounds(x)[0], x => f.coreBounds(x)[1], -4.4, 4.5, (x, out) => { S.pal().streakRGB(f.coreT(x), out); const fade = clamp((4.5 - x) / 1.1, 0, 1), a = 0.2 * fade * fade * (0.55 + 0.45 * clamp((f.coreT(x) - 288) / 900, 0, 1)); for (let j = 0; j < 3; j++) out[j] = dayL ? 1 - a * 1.9 * (1 - lin(out[j])) : lin(out[j]) * a; }, -0.36);
+    gasStrip(x => f.bypassBounds(x)[0], x => f.bypassBounds(x)[1], -4.4, 0.6, (x, out) => { if (dayL) { out[0] = 0.86; out[1] = 0.89; out[2] = 0.97; } else { out[0] = 0.012; out[1] = 0.05; out[2] = 0.14; } }, -0.36);
     // blade rows, instanced; rotors on two spinning spools, stators fixed
     spin.LP = new THREE.Group(); spin.HP = new THREE.Group(); const fixed = new THREE.Group(); rig.add(spin.LP, spin.HP, fixed);
     const geos = {
@@ -777,17 +778,27 @@ function build(THREE, mods) {
     backdrop.material.uniforms.uA.value.set(...pl.glow); backdrop.material.uniforms.uB.value.set(...pl.mid); backdrop.material.uniforms.uK.value.set(...pl.base);
     floorMat.uniforms.uInk.value.setRGB(lin(pl.ink[0]), lin(pl.ink[1]), lin(pl.ink[2])); floorMat.uniforms.uA.value = pl.light ? 1.4 : 1;
     streakMat.blending = pl.light ? THREE.NormalBlending : THREE.AdditiveBlending; streakMat.needsUpdate = true;
-    shockMat.uniforms.uCol.value.set(...(pl.light ? [0.85, 0.42, 0.12] : [1.6, 1.41, 1.07])); shockMat.blending = pl.light ? THREE.NormalBlending : THREE.AdditiveBlending; shockMat.needsUpdate = true;
-    EM.gas.blending = pl.light ? THREE.NormalBlending : THREE.AdditiveBlending; EM.gas.opacity = pl.light ? 0.55 : 1; EM.gas.needsUpdate = true;
+    // shocks: a pale cream glow at night, a burnt-orange line in daylight (S.pal().shock, the same colour the flat stage uses)
+    const sc = pl.shock.split(',').map(Number);
+    shockMat.uniforms.uCol.value.set(...(pl.light ? sc.map(lin) : [1.6, 1.41, 1.07])); shockMat.uniforms.uK.value = pl.light ? 3 : 1; shockMat.uniforms.uMax.value = pl.light ? 0.92 : 1e3; shockMat.blending = pl.light ? THREE.NormalBlending : THREE.AdditiveBlending; shockMat.needsUpdate = true;
+    EM.acoustic.color.set(pl.light ? 0xa9adb3 : 0x3b4048);
+    EM.gas.blending = pl.light ? THREE.MultiplyBlending : THREE.AdditiveBlending; EM.gas.premultipliedAlpha = !!pl.light; EM.gas.opacity = 1; EM.gas.needsUpdate = true;
     EM.edge.color.setRGB(lin(pl.ink[0]), lin(pl.ink[1]), lin(pl.ink[2]));
+    // the glass: a dark smoked back pane at night, a pale frosted one in daylight; edges in the stand's ink
+    M.glassBack.color.set(pl.light ? 0xf4f6f8 : 0x07090c); M.glassBack.opacity = pl.light ? 0.5 : 0.4;
+    M.edge.color.setRGB(lin(pl.ink[0]), lin(pl.ink[1]), lin(pl.ink[2])); M.edge.opacity = pl.light ? 0.28 : 0.32;
+    // daylight fills the shadows from the floor
+    hemi.groundColor.set(pl.light ? 0x8d939a : 0x101318); hemi.intensity = pl.light ? 0.75 : 0.55;
+    streakA = pl.light ? 1.7 : 1;
     const rgb = [0, 0, 0]; for (let i = 0; i < LUT_N; i++) { pl.streakRGB(LUT_T0 + i * LUT_DT, rgb); LUT[i * 3] = toLin(rgb[0]); LUT[i * 3 + 1] = toLin(rgb[1]); LUT[i * 3 + 2] = toLin(rgb[2]); }
     builtKey = '';
   }
 
   /* ---------------------------------------------------------------- per-frame */
+  let streakA = 1;
   function fillParticles(id, fam, f, pxPerUnit) {
     const n = sim.n, rm = view.rm, lenK = rm ? 0.18 * 1.6 : 0.18;
-    const dens = Math.min(1, Math.pow(900 / Math.max(1, n), 0.6)), baseA = (rm ? 0.6 : 0.85) * dens;
+    const dens = Math.min(1, Math.pow(900 / Math.max(1, n), 0.6)), baseA = (rm ? 0.6 : 0.85) * dens * streakA;
     const pa = aPos.array, da = aDir.array, ca = aCol.array;
     const zK = fam === 'box' ? DEP / 0.55 * 0.92 : 1;
     let m = 0;
@@ -825,7 +836,7 @@ function build(THREE, mods) {
     if (pg && pg.kind !== 'subsonic') {
       // thin shock lines confined to the jet, the bright lozenges behind each crossing doing the glowing
       (pg.diamonds || []).forEach(d => seg(d.x0, d.y0, d.x1, d.y1, 0.1, d.a * (d.k ? 0.3 : 0.42), 0, 0.028));
-      (pg.glows || []).forEach(g => glow(g.x, g.y, g.rx, g.ry, 0.3 * g.a));
+      (pg.glows || []).forEach(g => glow(g.x, g.y, g.rx, g.ry, 0.3 * g.a * (S.pal().light ? 0.4 : 1)));   // daylight: shock alpha is tripled, glows want less
     }
     shGeo.setDrawRange(0, nSeg * 12);
     shGeo.attributes.position.needsUpdate = true; shGeo.attributes.sh.needsUpdate = true;

@@ -16,8 +16,8 @@
   --cold:#1f6fd6;--hot:#d8420a;--metal:#7c838b;--good:#1a7f4b;--warn:#b93a00;--plot-grid:#16181d14;
   --shadow-sheet:0 0 0 1px rgba(0,0,0,.06),-24px 0 64px rgba(0,0,0,.35);
   --railH:72px;--dockH:0px;--bandH:290px;--sheetW:600px;--sheetWn:600px;--railZone:calc(var(--railH) + 12px);
-  /* stage tokens: the test stand is always lit for night (the theme switch changes the lesson paper only).
-     A daylight stand would redefine these under html.theme-light; stage2d/stage3d can read them with getComputedStyle. */
+  /* stage tokens: the night test cell. html.stage-day (light theme, or auto on a light device; set in core.js setTheme)
+     redefines them for a daylight cell at the end of this file; stage2d/stage3d read them with getComputedStyle. */
   --stage-bg:#0c0f14;--stage-mid:#161a21;--stage-glow:#262d38;--stage-raise:#171b22;--stage-glass:#171b2299;--stage-ink:#f4f1ea;--stage-ink-2:#f4f1eab8;--stage-line:#f4f1ea29;--stage-label-bg:#0c0f14cc;
 }
 @media (prefers-color-scheme:dark){:root{--sheet:#14171c;--surface:#1c2027;--tile:#242932;--s-ink:#f4f1ea;--s-ink-2:#a9aeb8;--s-ink-3:#8a909b;--s-line:#2b3038;--s-accent-text:#ff7a3d;--s-focus:#f4f1ea;
@@ -510,7 +510,7 @@ dfn[data-term],dfn[title],dfn[data-def]{font-style:normal;text-decoration:underl
 .phone #dock.empty .dk-hint{display:block;font:500 14px/18px var(--f-ui);color:var(--ink-2);flex:1;padding-left:4px}
 /* phone: text beats fold the stage to a strip; it springs back for beats that need the rig */
 .phone.band-strip #dock,.phone.band-strip #dkRo{display:none}
-.phone.band-strip .st-label,.phone.band-strip .st-tag{opacity:0}
+.phone.band-strip .st-label,.phone.band-strip .st-tag,.phone.band-strip .rig-stn,.phone.band-strip .rig-stn-lines{opacity:0}
 .phone.band-strip .grip{pointer-events:none;opacity:0}
 
 /* ------------------------------------------------------------------ route rail (wide): in the stage column, names under the dots */
@@ -544,6 +544,17 @@ html .st.done .st-dot{--good:#6cffb0}
 .rail-ch:first-child .st:first-child:hover .st-tip{transform:translate(0,0)}
 .rail-ch:last-child .st:last-child .st-tip{left:auto;right:0;transform:translate(0,4px)}
 .rail-ch:last-child .st:last-child:hover .st-tip{transform:translate(0,0)}
+
+/* engine station numbers (stage2d placeStations): rig-stn-* only, never shared with the page's views */
+.rig-stn{position:absolute;left:0;top:0;height:22px;min-width:22px;padding:0 6px;border-radius:7px;font:500 14px/22px var(--f-mono);color:var(--stage-ink-2);background:var(--stage-label-bg);white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums;cursor:default;will-change:transform}
+.rig-stn-key{color:var(--stage-ink)}
+.rig-stn-x{display:none;position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);font:500 14px/18px var(--f-ui);color:var(--stage-ink);background:var(--stage-glass);border:1px solid var(--stage-line);border-radius:10px;padding:6px 10px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;z-index:2}
+.rig-stn:hover .rig-stn-x,.rig-stn:focus-visible .rig-stn-x,.rig-stn.rig-stn-open .rig-stn-x{display:block}
+.rig-stn:hover,.rig-stn:focus-visible,.rig-stn.rig-stn-open{z-index:3}
+.rig-stn-fold{width:16px;min-width:0;height:16px;padding:0;border-radius:50%;background:transparent}
+.rig-stn-fold .rig-stn-n{display:none}
+.rig-stn-fold::before{content:"";position:absolute;left:4px;top:4px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--stage-ink-2);background:var(--stage-label-bg);box-sizing:border-box}
+.rig-stn-fold::after{content:"";position:absolute;inset:-10px}
 
 /* phone bottom bar */
 #phbar{display:none}
@@ -779,7 +790,7 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",var(--f-seri
 
 /* phone: the stage band and handle */
 .phone .scrim-top{height:64px}
-.phone.band-read #stOver .grip,.phone.band-read #stOver .probe-h,.phone.band-read #stOver .st-label,.phone.band-read #stOver .st-tag{display:none}
+.phone.band-read #stOver .grip,.phone.band-read #stOver .probe-h,.phone.band-read #stOver .st-label,.phone.band-read #stOver .st-tag,.phone.band-read #stOver .rig-stn,.phone.band-read #stOver .rig-stn-lines{display:none}
 .phone.band-read #dkRo{top:56px}
 .phone.v-home #dock{display:none}
 .phone.v-home #sheet{top:calc(52px + var(--bandH))}
@@ -816,3 +827,56 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",var(--f-seri
 .pane .dk-views{border-top:0;padding-top:0;margin:0;flex:none;flex-wrap:nowrap}
 .pane .dk-v>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pane .dk-v{padding:0 8px}
+
+/* ------------------------------------------------------------------ daylight test cell
+   html.stage-day = light theme (or auto on a light device). The same colour language as night: cold air blue, hot gas
+   orange-red, metal warm grey, accent #ff4f00. Every rule is scoped to .stage-day, so the night cell is untouched. */
+html.stage-day{
+  --stage:#e3e6e9;--stage-bg:#d3d8dd;--stage-mid:#e4e7ea;--stage-glow:#f8f7f4;--stage-raise:#fbfaf7;--stage-glass:#fbfaf7e0;
+  --stage-ink:#16181d;--stage-ink-2:#16181dc7;--stage-line:#16181d24;--stage-label-bg:#fbfaf7eb;
+  --ink:#16181d;--ink-2:#16181dc7;--ink-3:#16181da8;--line:#16181d21;--ctl:#fbfaf7c2;--accent-text:#b93a00;
+  --chrome-shadow:0 1px 2px rgba(22,24,29,.06),0 8px 24px rgba(22,24,29,.08)}
+html.stage-day :focus-visible{outline-color:#16181d}
+html.stage-day .scrim-top{background:linear-gradient(#e9ecefd9,#e9ecef00)}
+html.stage-day .grip-tip,html.stage-day .st-flash{background:#fbfaf7f5;box-shadow:var(--chrome-shadow)}
+html.stage-day .st-label span{background:var(--stage-label-bg)}
+html.stage-day .st-label::after{background:#16181d59}
+html.stage-day .st-tag{background:#fbfaf7d9}
+html.stage-day .rd.st{background:#fbfaf7cc;box-shadow:var(--chrome-shadow)}
+html.stage-day .tb-back:hover,html.stage-day .tb-name:hover,html.stage-day .btn-o:hover{background:#16181d0d}
+html.stage-day .ib:hover,html.stage-day .pill:hover{background:#fffffff2}
+html.stage-day .ib,html.stage-day .pill,html.stage-day .chip{box-shadow:0 1px 2px rgba(22,24,29,.05)}
+html.stage-day #sheet .ib,html.stage-day #focus .ib{box-shadow:none}
+html.stage-day .chip.big:hover:not(:disabled){color:var(--ink)}
+html.stage-day .chip.picked{color:var(--on-accent)}
+html.stage-day #dock{background:#fbfaf7cc;box-shadow:var(--chrome-shadow)}
+html.stage-day .phone #dock{background:#fbfaf7f7;box-shadow:0 1px 0 #16181d14}
+html.stage-day .phone #dock.more{box-shadow:0 18px 40px rgba(22,24,29,.18)}
+html.stage-day #dock .ctl input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--p),#16181d24 var(--p))}
+html.stage-day #dock .ctl input[type=range]::-moz-range-track{background:#16181d24}
+html.stage-day #dock .ctl input[type=range]::-webkit-slider-thumb{background:#fff;box-shadow:0 1px 4px rgba(22,24,29,.2)}
+html.stage-day #dock .ctl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #16181d}
+html.stage-day #dock .sw{background:#16181d29}
+html.stage-day #dock .sw i{background:#fff}
+html.stage-day #dock .seg{background:#16181d0f}
+html.stage-day #dock .seg-b[aria-checked=true]{background:#fff;box-shadow:0 1px 3px rgba(22,24,29,.14)}
+html.stage-day .dk-v:hover{background:#16181d0d}
+html.stage-day .dk-banner{background:#16181d0d}
+html.stage-day .dk-banner.warn{background:#ff4f001a}
+html.stage-day .dk-banner.good{color:#1a7f4b;background:#1a7f4b14}
+html.stage-day .st-dot{background:#fbfaf7}
+html.stage-day .st.done .st-dot{--good:#1a7f4b;color:#fff}
+html.stage-day .st.done.cur .st-dot{color:var(--on-accent)}
+html.stage-day .st.cur .st-dot{box-shadow:0 0 0 4px #ff4f0029}
+html.stage-day .st-tip{background:#fbfaf7fa;box-shadow:var(--chrome-shadow)}
+html.stage-day .ph-route{background:#16181d0a}
+html.stage-day #phbar{box-shadow:0 -1px 0 #16181d0a}
+html.stage-day #miniCap{box-shadow:0 18px 48px rgba(22,24,29,.14)}
+html.stage-day #miniCap .mc-ch{background:#16181d0a}
+html.stage-day .lg-ramp{background:linear-gradient(90deg,#2456c8,#2f86e8 8%,#4aa3e0 22%,#d9a35a 42%,#ff9a3c 63%,#ff4f00 84%,#c2410c)}
+html.stage-day .lg-crowd,html.stage-day .lg-len,html.stage-day .lg-shock,html.stage-day .lg-grip{background:#e4e7ea}
+html.stage-day .lg-crowd i{background:#1f6fd6}
+html.stage-day .lg-len i{background:#2f86e8}
+html.stage-day .lg-shock::after{background:#d9661f;box-shadow:0 0 6px 2px #d9661f55}
+html.stage-day .in-q{text-shadow:0 1px 22px #f8f7f4,0 0 2px #f8f7f4}
+html.stage-day .in-cap{text-shadow:0 1px 16px #f8f7f4,0 0 2px #f8f7f4}

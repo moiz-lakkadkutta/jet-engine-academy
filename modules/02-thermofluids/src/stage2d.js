@@ -259,11 +259,26 @@ function pal() {
     blend: light ? 'source-over' : 'lighter',
     interior: light ? 'rgba(255,255,255,.42)' : 'rgba(12,15,20,.6)',
     labelBg: light ? 'rgba(255,255,255,.9)' : 'rgba(12,15,20,.8)',
-    // on a pale stand the brightest ramp stops would vanish: darken them a little, keep the hue
-    streakRGB: light ? (T, out) => { TF.rampRGB(T, out); const l = lum(out); if (l > 0.55) { const k = 0.55 / l; out[0] *= k; out[1] *= k; out[2] *= k; out[0] |= 0; out[1] |= 0; out[2] |= 0; } return out; } : (T, out) => TF.rampRGB(T, out)
+    // shock lines and diamond glows: pale cream light at night; a deep burnt orange in daylight (a cream glow vanishes on white)
+    shock: light ? '168,60,14' : '255,241,214',
+    // on a pale stand the pale ramp stops would vanish: the daylight ramp is the same blue-to-orange-red, darker and
+    // more saturated, with white-hot ending in deep red (TF.rampRGB is untouched: widgets on the paper use it)
+    streakRGB: light ? dayRamp : (T, out) => TF.rampRGB(T, out)
   };
   return palCache;
 }
+const DAY_RAMP = [[-0.10, [0x1d, 0x4f, 0xc4]], [0, [0x1f, 0x78, 0xe0]], [0.15, [0x2a, 0x93, 0xd6]], [0.37, [0xc8, 0x8a, 0x3c]], [0.60, [0xec, 0x76, 0x18]], [0.82, [0xe2, 0x3f, 0x08]], [1.00, [0xb0, 0x1e, 0x18]]];
+function dayRamp(TK, out) {
+  const t = (TK - 288.15) / 1585, R = DAY_RAMP; out = out || [0, 0, 0];
+  let c = R[R.length - 1][1];
+  if (!(t > R[0][0])) c = R[0][1];
+  else for (let i = 1; i < R.length; i++) if (t <= R[i][0]) { const a = R[i - 1], b = R[i], f = (t - a[0]) / (b[0] - a[0]); for (let k = 0; k < 3; k++) out[k] = Math.round(a[1][k] + (b[1][k] - a[1][k]) * f); return out; }
+  out[0] = c[0]; out[1] = c[1]; out[2] = c[2]; return out;
+}
+/* the stand's temperature colour: the night ramp, or the daylight ramp on a pale stand */
+function rampS(TK, out) { return pal().streakRGB(TK, out || [0, 0, 0]); }
+function rampCss(TK) { const c = rampS(TK); return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+S.rampS = rampS;
 function inkA(a) { const c = pal().ink; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (+a).toFixed(3) + ')'; }
 S.pal = () => pal(); S.inkA = inkA;
 /* the backdrop: the same radial gradient as the page's #stage, painted once with dithering so it shows no bands */
@@ -292,11 +307,11 @@ let bgT = 0;
 function paintBackdropSoon() { clearTimeout(bgT); bgT = setTimeout(paintBackdrop, 60); }
 function shockLine(x0, y0, x1, y1, strength, alpha) {
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalCompositeOperation = pal().blend;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(255,241,214,' + (0.18 * (alpha || 1)).toFixed(3) + ')'; ctx.lineWidth = Math.max(8, view.sc * 0.16);
+  ctx.strokeStyle = 'rgba(' + pal().shock + ',' + (0.18 * (alpha || 1)).toFixed(3) + ')'; ctx.lineWidth = Math.max(8, view.sc * 0.16);
   ctx.beginPath(); ctx.moveTo(X(x0), Y(y0)); ctx.lineTo(X(x1), Y(y1)); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,241,214,' + ((0.5 + 0.3 * strength) * (alpha || 1)).toFixed(3) + ')'; ctx.lineWidth = Math.max(2, view.sc * 0.035);
+  ctx.strokeStyle = 'rgba(' + pal().shock + ',' + ((0.5 + 0.3 * strength) * (alpha || 1)).toFixed(3) + ')'; ctx.lineWidth = Math.max(2, view.sc * 0.035);
   ctx.beginPath(); ctx.moveTo(X(x0), Y(y0)); ctx.lineTo(X(x1), Y(y1)); ctx.stroke();
   ctx.restore();
 }
@@ -318,7 +333,7 @@ function drawDuct(f) {
   // heater coil glow
   f.solids.forEach(s => {
     if (s.kind === 'heater') {
-      const c = TF.ramp(lerp(600, Math.max(900, s.T), s.glow)), x0 = X(s.x0), x1 = X(s.x1);
+      const c = rampCss(lerp(600, Math.max(900, s.T), s.glow)), x0 = X(s.x0), x1 = X(s.x1);
       for (const sg of [1, -1]) {
         ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.globalAlpha = 0.35 + 0.6 * s.glow;
         ctx.beginPath(); const yy = sg * (S.wallAt(0) - 0.12);
@@ -326,8 +341,8 @@ function drawDuct(f) {
         ctx.stroke(); ctx.globalAlpha = 1;
       }
       const g2 = ctx.createRadialGradient((x0 + x1) / 2, Y(0), 0, (x0 + x1) / 2, Y(0), (x1 - x0) * 0.8);
-      g2.addColorStop(0, TF.ramp(s.T).replace('rgb', 'rgba').replace(')', ',' + (0.18 * s.glow).toFixed(3) + ')')); g2.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g2; ctx.fillRect(x0 - 50, Y(1.2), x1 - x0 + 100, Y(-1.2) - Y(1.2)); ctx.globalCompositeOperation = 'source-over';
+      g2.addColorStop(0, rampCss(s.T).replace('rgb', 'rgba').replace(')', ',' + (0.18 * s.glow).toFixed(3) + ')')); g2.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalCompositeOperation = pal().blend; ctx.fillStyle = g2; ctx.fillRect(x0 - 50, Y(1.2), x1 - x0 + 100, Y(-1.2) - Y(1.2)); ctx.globalCompositeOperation = 'source-over';
     }
   });
   streaks(1, 'duct');
@@ -356,7 +371,7 @@ function drawDuct(f) {
 /* the jet outside the exit: a tinted body whose edge swells or necks once per cell, the diamond pattern inside it */
 function drawPlume(f) {
   const pg = f.plumeInfo, n = 80, x0 = 5, x1 = f.xEnd, pl = pal();
-  const Tj = sim.field.sample(5.4, 0).T; TF.rampRGB(Tj, RGB);
+  const Tj = sim.field.sample(5.4, 0).T; rampS(Tj, RGB);
   const col = RGB.join(',');
   ctx.save();
   // body: wide soft pass, then the core
@@ -378,14 +393,14 @@ function drawPlume(f) {
   (pg.glows || []).forEach(gl => {
     const rx = gl.rx * view.sc, ry = gl.ry * view.sc; if (rx < 1 || ry < 1) return;
     ctx.save(); ctx.translate(X(gl.x), Y(gl.y)); ctx.scale(1, ry / rx);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, 'rgba(255,241,214,' + (0.62 * gl.a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,241,214,0)');
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, 'rgba(' + pal().shock + ',' + ((pl.light ? 0.36 : 0.62) * gl.a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + pal().shock + ',0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 2 * PI); ctx.fill(); ctx.restore();
   });
   (pg.diamonds || []).forEach(d => {
     ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(255,241,214,' + (0.06 * d.a).toFixed(3) + ')'; ctx.lineWidth = Math.max(3, view.sc * 0.045);
+    ctx.strokeStyle = 'rgba(' + pal().shock + ',' + (0.06 * d.a).toFixed(3) + ')'; ctx.lineWidth = Math.max(3, view.sc * 0.045);
     ctx.beginPath(); ctx.moveTo(X(d.x0), Y(d.y0)); ctx.lineTo(X(d.x1), Y(d.y1)); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,241,214,' + (0.48 * d.a).toFixed(3) + ')'; ctx.lineWidth = Math.max(1, view.sc * 0.011);
+    ctx.strokeStyle = 'rgba(' + pal().shock + ',' + (0.48 * d.a).toFixed(3) + ')'; ctx.lineWidth = Math.max(1, view.sc * 0.011);
     ctx.beginPath(); ctx.moveTo(X(d.x0), Y(d.y0)); ctx.lineTo(X(d.x1), Y(d.y1)); ctx.stroke();
   });
   ctx.restore();
@@ -527,7 +542,7 @@ function drawMesh(f) {
   for (let i = 0; i < n; i++) {
     const xa = -5 + 10 * i / n, xb = -5 + 10 * (i + 1) / n, xm = (xa + xb) / 2;
     const s = f.sample(xm, 0);
-    TF.rampRGB(s.T, RGB);
+    rampS(s.T, RGB);
     ctx.fillStyle = 'rgba(' + RGB.join(',') + ',.42)';
     ctx.beginPath(); ctx.moveTo(X(xa), Y(S.wallAt(xa))); ctx.lineTo(X(xb), Y(S.wallAt(xb))); ctx.lineTo(X(xb), Y(-S.wallAt(xb))); ctx.lineTo(X(xa), Y(-S.wallAt(xa))); ctx.closePath(); ctx.fill();
     if (n <= 120) { ctx.strokeStyle = inkA(.22); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(xa), Y(S.wallAt(xa))); ctx.lineTo(X(xa), Y(-S.wallAt(xa))); ctx.stroke(); }
@@ -548,7 +563,7 @@ function drawCV(f) {
   arrow(x0 - L * m0 / mx, L * m0 / mx * 0.94, '#ff7a3d'); arrow(x1, L * m1 / mx * 0.94, '#ff7a3d');
   // force on the wall inside the box: net = out - in (the duct pushes back)
   const Fw = m1 - m0;
-  if (Math.abs(Fw) > 0.02 * mx) { const xm = (x0 + x1) / 2; ctx.globalAlpha = 0.9; arrow(xm + 0.5 * L * Fw / mx, -L * Fw / mx, '#fff1d6'); ctx.globalAlpha = 1; }
+  if (Math.abs(Fw) > 0.02 * mx) { const xm = (x0 + x1) / 2; ctx.globalAlpha = 0.9; arrow(xm + 0.5 * L * Fw / mx, -L * Fw / mx, pal().light ? '#16181d' : '#fff1d6'); ctx.globalAlpha = 1; }
   ctx.restore();
 }
 function drawStations(f) {
@@ -590,7 +605,7 @@ function drawPiston(f) {
   // valve jet
   if (p.valve > 0) {
     const Tj = p.T * Math.pow(1 / Math.max(1, p.p), 0.2857);
-    TF.rampRGB(Tj, RGB);
+    rampS(Tj, RGB);
     const g = ctx.createLinearGradient(X(-4), 0, X(-6.2), 0); g.addColorStop(0, 'rgba(' + RGB.join(',') + ',.55)'); g.addColorStop(1, 'rgba(' + RGB.join(',') + ',0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(X(-4.1), Y(0.12)); ctx.lineTo(X(-6.2), Y(0.12 + 0.5 * p.valve)); ctx.lineTo(X(-6.2), Y(-0.12 - 0.5 * p.valve)); ctx.lineTo(X(-4.1), Y(-0.12)); ctx.closePath(); ctx.fill();
   }
@@ -654,7 +669,7 @@ function drawPistonMarks(f) {
   const p = sim.cur, top = 1, th = 0.08;
   if (p.valve > 0) {
     const Tj = p.T * Math.pow(1 / Math.max(1, p.p), 0.2857);
-    TF.rampRGB(Tj, RGB);
+    rampS(Tj, RGB);
     const g = ctx.createLinearGradient(X(-4), 0, X(-6.2), 0); g.addColorStop(0, 'rgba(' + RGB.join(',') + ',.55)'); g.addColorStop(1, 'rgba(' + RGB.join(',') + ',0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(X(-4.1), Y(0.12)); ctx.lineTo(X(-6.2), Y(0.12 + 0.5 * p.valve)); ctx.lineTo(X(-6.2), Y(-0.12 - 0.5 * p.valve)); ctx.lineTo(X(-4.1), Y(-0.12)); ctx.closePath(); ctx.fill();
   }
@@ -764,7 +779,7 @@ function heatGradient(f, mixK, alpha) {
   // a horizontal gradient that warms metal (or gas) with the local gas temperature
   const g = ctx.createLinearGradient(X(-5.2), 0, X(4.6), 0), base = [143, 150, 158];
   for (let i = 0; i <= 24; i++) {
-    const x = lerp(-5.2, 4.6, i / 24); TF.rampRGB(f.coreT(clamp(x, -5, 4.5)), RGB);
+    const x = lerp(-5.2, 4.6, i / 24); rampS(f.coreT(clamp(x, -5, 4.5)), RGB);
     const k = mixK === 1 ? 1 : mixK * clamp((f.coreT(clamp(x, -5, 4.5)) - 300) / 900, 0.12, 1);
     g.addColorStop(i / 24, 'rgba(' + [0, 1, 2].map(j => Math.round(lerp(base[j], RGB[j], k))).join(',') + ',' + alpha + ')');
   }
@@ -841,7 +856,7 @@ function drawEngineBlades(f) {
       for (let i = 10; i >= 0; i--) { const t = i / 10, y = lerp(lo, hi, t); pts.push([r.x + w / 2 - (isFan ? 0.06 : 0.015) * t, y]); }
       polyPath(pts.map(q => [q[0], sg * q[1]]), true);
       const hot = r.zone === 'hpt' || r.zone === 'lpt';
-      TF.rampRGB(f.coreT(r.x), RGB);
+      rampS(f.coreT(r.x), RGB);
       const c = hot ? [0, 1, 2].map(j => Math.round(lerp(150, RGB[j], r.zone === 'hpt' ? 0.4 : 0.22))) : r.rotor ? [201, 206, 212] : [158, 165, 173];
       ctx.fillStyle = 'rgba(' + c.join(',') + ',' + (pl.light ? 0.9 : 0.78) + ')'; ctx.fill();
       ctx.strokeStyle = inkA(pl.light ? 0.4 : 0.25); ctx.lineWidth = 1; ctx.stroke();
@@ -868,21 +883,6 @@ function drawEngineFront(f) {
     }
   }
   if (f.ghost === 'duct' && zone && view.gl) drawGhost(f, zone);
-  if (f.stations) drawStationLane(f);
-}
-function drawStationLane(f) {
-  const lane = -2.47, fs = 14, rowH = 17;
-  ctx.font = '500 ' + fs + 'px ' + TF.theme().fontMono; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  const items = f.STATIONS.map(([n, x]) => ({ n, x, px: X(x), w: ctx.measureText(n).width + 8 })).sort((a, b) => a.x - b.x);
-  const rows = [];   // pack into rows so no two numbers touch
-  items.forEach(it => { let r = 0; while (rows[r] !== undefined && rows[r] > it.px - it.w / 2) r++; rows[r] = it.px + it.w / 2; it.row = r; });
-  const ink = inkA(0.85), tick = inkA(0.28);
-  items.forEach(it => {
-    const isBy = it.n === '13' || it.n === '19', yTop = isBy ? -f.bypassBounds(it.x)[0] - 0.02 : it.x < -4.4 ? -1.9 : -f.coreBounds(Math.min(it.x, 4.4))[1];
-    const y0 = Y(lane) + 2 + it.row * rowH;
-    ctx.strokeStyle = tick; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(it.px, Y(yTop)); ctx.lineTo(it.px, y0 - 2); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = ink; ctx.fillText(it.n, it.px, y0);
-  });
 }
 function drawGhost(f, zone) {
   const cx = clamp((zone[0] + zone[1]) / 2, -3.5, 3.5), w = 2.2, h = 0.42, oy = -2.48, pl = pal();
@@ -1056,6 +1056,7 @@ function placeLabels(rebuild) {
   if (overEls.probe && !overEls.probe.hidden && overEls.probe._at) obst.push({ x: overEls.probe._at[0] - 9, y: overEls.probe._at[1] - 9, w: 18, h: 18 });
   // live readout cards float over the stage: keep labels and tips off them too
   { const ob = over.getBoundingClientRect(); D.querySelectorAll('#dkRo .rd').forEach(e => { const q = e.getBoundingClientRect(); if (q.width && q.height && q.bottom > ob.top && q.top < ob.bottom) obst.push({ x: q.left - ob.left, y: q.top - ob.top, w: q.width, h: q.height }); }); }
+  placeStations(r, obst).forEach(b => obst.push(b));
   const hit = (b, pad) => placed.concat(obst).find(o => b.x < o.x + o.w + pad && b.x + b.w + pad > o.x && b.y < o.y + o.h + pad && b.y + b.h + pad > o.y);
   const order = L.map((l, i) => i).sort((a, b) => (L[b].beat ? 1 : 0) - (L[a].beat ? 1 : 0) || L[a].x - L[b].x);
   order.forEach(i => {
@@ -1066,7 +1067,8 @@ function placeLabels(rebuild) {
     if (!e._w || rebuild) { e._w = e._span.offsetWidth || 120; e._h = e._span.offsetHeight || 26; }
     const w = e._w, h = e._h, lead = l.beat ? 30 : l.kind === 'd' || l.kind === 'fuel' ? 8 : 14;
     const b = { x: 0, y: 0, w, h };
-    if (dir === 'up') { b.x = A[0] - w / 2; b.y = A[1] - lead - h; }
+    if (l.ly !== undefined) { const B = S.project(l.x, l.ly, 0); b.x = B[0] - w / 2; b.y = dir === 'down' ? B[1] : B[1] - h; }
+    else if (dir === 'up') { b.x = A[0] - w / 2; b.y = A[1] - lead - h; }
     else if (dir === 'down') { b.x = A[0] - w / 2; b.y = A[1] + lead; }
     else { b.x = A[0] + 10; b.y = A[1] - h / 2; }
     const fit = () => { b.x = clamp(b.x, r.x + 2, Math.max(r.x + 2, r.x + r.w - w - 2)); b.y = clamp(b.y, Math.max(56, r.y - 18), Math.max(r.y, r.y + r.h - h + 6)); };
@@ -1075,6 +1077,15 @@ function placeLabels(rebuild) {
       const o = hit(b, 4); if (!o) break;
       if (dir === 'down' || (dir === 'right' && it % 2 === 0)) b.y = o.y + o.h + 5; else b.y = o.y - h - 5;
       const before = b.y; fit(); if (Math.abs(before - b.y) > 1 && it > 6) { b.x += (it % 2 ? -1 : 1) * (w / 2 + 6); fit(); }
+    }
+    // still on top of something (a narrow stage clamps labels back onto each other): scan nearby slots for a free one
+    if (hit(b, 4)) {
+      const x0 = b.x, y0 = b.y, step = h + 5;
+      scan: for (let k = 1; k <= 6; k++) for (const dy of [-k * step, k * step]) for (const dx of [0, -w / 2, w / 2, -w]) {
+        b.x = x0 + dx; b.y = y0 + dy; const bx = b.x, by = b.y; fit();
+        if (Math.abs(bx - b.x) < 1 && Math.abs(by - b.y) < 1 && !hit(b, 4)) break scan;
+        b.x = x0; b.y = y0;
+      }
     }
     placed.push({ x: b.x, y: b.y, w, h });
     const nx = clamp(A[0], b.x + 8, b.x + w - 8), ny = clamp(A[1], b.y, b.y + h), dx = nx - A[0], dy = ny - A[1], dist = Math.hypot(dx, dy);
@@ -1096,6 +1107,81 @@ function placeLabels(rebuild) {
     const shift = clamp(tb.x, r.x, r.x + r.w - tb.w) - tb.x;
     tip.style.transform = show || Math.abs(shift) > 1 ? 'translate(calc(-50% + ' + Math.round(shift) + 'px),0)' : '';
   });
+}
+/* engine station numbers (t13). Laid out in screen space so they never crowd at any size: every number hangs from the
+   engine's lower outline on a dashed leader. The key stations (0 free stream, 2 fan face, 3 compressor exit, 4 turbine
+   entry, 5 turbine exit, 9 nozzle exit) take the first row; the others (13, 25, 45, 19) a second row under them (or the
+   first if that is where there is room), else they fold to a small dot that shows its number on hover, focus or tap. On a
+   narrow stage, or an engine drawn small, only the key stations are printed. Each number names its station on hover. Classes are rig-stn-* (never shared with the page's views). */
+const STN_KEY = { 0: 1, 2: 1, 3: 1, 4: 1, 5: 1, 9: 1 }, STN_PRI = { 3: 0, 0: 1, 9: 2, 4: 3, 2: 4, 5: 5 };   // which key numbers win a tight row
+const STN_NAME = { 0: 'free stream', 2: 'fan face', 13: 'fan exit, bypass', 25: 'core compressor entry', 3: 'compressor exit, combustor entry', 4: 'turbine entry', 45: 'between the turbines', 5: 'turbine exit', 9: 'core nozzle exit', 19: 'bypass nozzle exit' };
+const SVGNS = 'http://www.w3.org/2000/svg';
+function placeStations(r, obst) {
+  const f = sim.field, on = sim.sceneId === 'engine' && f && f.stations && f.STATIONS;
+  let st = overEls.stn;
+  if (!on) { if (st) { st.svg.remove(); st.items.forEach(it => it.el.remove()); overEls.stn = null; } return []; }
+  const pl = pal();
+  if (!st || st.light !== pl.light) {
+    if (st) { st.svg.remove(); st.items.forEach(it => it.el.remove()); }
+    const svg = D.createElementNS(SVGNS, 'svg'); svg.setAttribute('class', 'rig-stn-lines'); svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none';
+    over.prepend(svg);
+    st = overEls.stn = { svg, light: pl.light, items: f.STATIONS.map(([n, x]) => {
+      const key = !!STN_KEY[n], el = TF.el('button', { type: 'button', class: 'rig-stn' + (key ? ' rig-stn-key' : ''), 'aria-label': 'Station ' + n + ': ' + STN_NAME[n] },
+        TF.el('span', { class: 'rig-stn-n' }, n), TF.el('span', { class: 'rig-stn-x' }, n + ' · ' + STN_NAME[n]));
+      el.addEventListener('click', () => { const was = el.classList.contains('rig-stn-open'); st.items.forEach(o => o.el.classList.remove('rig-stn-open')); if (!was) el.classList.add('rig-stn-open'); });
+      over.append(el);
+      const ln = D.createElementNS(SVGNS, 'line'); ln.setAttribute('stroke-dasharray', '2 3'); ln.setAttribute('stroke-width', '1'); svg.append(ln);
+      const dot = D.createElementNS(SVGNS, 'circle'); dot.setAttribute('r', '2'); svg.append(dot);
+      return { n, x, key, el, ln, dot, w: 0 };
+    }) };
+  }
+  const lane = -2.47, rowH = 22, gap = 6, boxes = [];
+  const ink = pl.light ? '22,24,29' : '244,241,234';
+  st.items.forEach(it => {
+    if (!it.w) it.w = it.el.querySelector('.rig-stn-n').offsetWidth + 14 || 28;
+    const isBy = it.n === '13' || it.n === '19', yTop = isBy ? -f.bypassBounds(it.x)[0] - 0.02 : it.x < -4.4 ? -1.9 : -f.coreBounds(Math.min(it.x, 4.4))[1];
+    it.A = S.project(it.x, yTop, 0.02); it.L = S.project(it.x, lane, 0.02);
+  });
+  // narrow: a phone stage, or an engine drawn small (the pane layout): key stations only, on one row
+  const xs = st.items.map(it => it.L[0]), narrow = r.w < 560 || Math.max(...xs) - Math.min(...xs) < 300;
+  // rows: key stations first, then the others where they fit
+  const rows = [[], []], fits = (row, b) => !rows[row].some(o => b.x < o.x + o.w + gap && b.x + b.w + gap > o.x) && !obst.some(o => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+  const left = r.x + 2, right = r.x + r.w - 2;
+  const order = st.items.slice().sort((a, b) => (b.key - a.key) || (a.key ? STN_PRI[a.n] - STN_PRI[b.n] : a.L[0] - b.L[0]));
+  let base = -1e9; st.items.forEach(it => { base = Math.max(base, it.L[1]); });
+  const h = 22, maxRows = narrow ? 1 : 2;
+  base = Math.min(base + 4, r.y + r.h - h * (narrow ? 1 : 2) - 2);
+  order.forEach(it => {
+    it.row = -1;
+    if (narrow && !it.key) return;
+    for (const row of it.key ? [0, 1] : [1, 0]) {
+      if (row >= maxRows) continue;
+      const b = { x: clamp(it.L[0] - it.w / 2, left, right - it.w), y: base + row * rowH, w: it.w, h };
+      if (fits(row, b)) { it.row = row; it.b = b; rows[row].push(b); break; }
+    }
+    if (it.row < 0 && it.key && !narrow) { const b = { x: clamp(it.L[0] - it.w / 2, left, right - it.w), y: base + rowH, w: it.w, h }; it.row = 1; it.b = b; rows[1].push(b); }
+  });
+  const dots = [];
+  st.items.forEach(it => {
+    const shown = it.row >= 0, e = it.el;
+    e.classList.toggle('rig-stn-fold', !shown); e.tabIndex = shown ? -1 : 0;   // printed numbers need no tab stop; a folded one does
+    let tx, ty;
+    if (shown) { tx = it.b.x; ty = it.b.y; boxes.push(it.b); }
+    else { tx = clamp(it.L[0], left + 8, right - 8) - 8; ty = base - 20; }   // a folded station: a small dot above the row
+    // two folded dots on top of each other would read as a smudge: the later one stays out (its station is a hover away
+    // once the engine is drawn larger)
+    const crowd = !shown && dots.some(d => Math.abs(d - tx) < 14);
+    if (!shown && !crowd) dots.push(tx);
+    e.hidden = crowd; it.ln.style.display = it.dot.style.display = crowd ? 'none' : '';
+    if (crowd) return;
+    e.style.transform = 'translate(' + Math.round(tx) + 'px,' + Math.round(ty) + 'px)';
+    const ex = shown ? tx + it.w / 2 : tx + 8, ey = shown ? ty : ty + 4;
+    it.ln.setAttribute('x1', it.A[0].toFixed(1)); it.ln.setAttribute('y1', it.A[1].toFixed(1)); it.ln.setAttribute('x2', ex.toFixed(1)); it.ln.setAttribute('y2', (ey - 1).toFixed(1));
+    it.ln.setAttribute('stroke', 'rgba(' + ink + ',' + (shown ? (pl.light ? 0.42 : 0.38) : 0.22) + ')');
+    it.dot.setAttribute('cx', it.A[0].toFixed(1)); it.dot.setAttribute('cy', it.A[1].toFixed(1)); it.dot.setAttribute('fill', 'rgba(' + ink + ',' + (shown ? 0.7 : 0.4) + ')');
+  });
+  return boxes;
 }
 S.quietTips = on => { view.quietTips = !!on; wake(); };
 let dragId = null, dragPtr = null;

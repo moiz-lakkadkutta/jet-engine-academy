@@ -277,10 +277,13 @@ function setTheme(t, fromFlag) {
   const h = D.documentElement;
   h.classList.toggle('theme-light', state.theme === 'light');
   h.classList.toggle('theme-dark', state.theme === 'dark');
+  // the stand follows the paper: a daylight test cell whenever the page is light (light, or auto on a light device)
+  h.classList.toggle('stage-day', !isDark());
+  const meta = D.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', isDark() ? '#0c0f14' : '#e4e7ea');
   if (!fromFlag) store.set('jet-tf-theme', state.theme);
   themeCache = null;
-  const b = D.getElementById('themeBtn');
-  if (b) { b.innerHTML = TF.icon(state.theme === 'light' ? 'sun' : state.theme === 'dark' ? 'moon' : 'auto'); b.setAttribute('aria-label', 'Lesson paper: ' + state.theme + '. Change it'); b.title = 'Lesson paper: ' + state.theme; }
+  const b = D.getElementById('themeBtn'), nm = { auto: 'match my device', light: 'daylight', dark: 'night' }[state.theme];
+  if (b) { b.innerHTML = TF.icon(state.theme === 'light' ? 'sun' : state.theme === 'dark' ? 'moon' : 'auto'); b.setAttribute('aria-label', 'Theme: ' + nm + '. Change it'); b.title = 'Theme: ' + nm; }
   onThemeFns.forEach(fn => { try { fn(TF.theme()); } catch (e) { console.error(e); } });
 }
 if (W.matchMedia) W.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.theme === 'auto') setTheme('auto', true); });
@@ -359,7 +362,7 @@ function renderTop() {
   lvBtn.setAttribute('aria-label', 'Level: ' + TF.LEVELS[state.level - 1] + '. Change level');
   const right = el('div', { class: 'tb-r' }, lvBtn,
     phone ? null : el('button', { class: 'ib', id: 'searchBtn', 'aria-label': 'Search this module (/)', html: TF.icon('search'), onclick: () => openSearch() }),
-    el('button', { class: 'ib', id: 'themeBtn', 'aria-label': 'Lesson paper', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: e => themeMenu(e.currentTarget) }),
+    el('button', { class: 'ib', id: 'themeBtn', 'aria-label': 'Theme', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: e => themeMenu(e.currentTarget) }),
     el('button', { class: 'pill prog', id: 'progBtn', 'aria-label': 'Progress. Open the module home', onclick: () => TF.go('home') }, ringSvg(), el('span', { class: 'cnt', id: 'progCnt' }, '0/14')));
   top.append(left, right);
   setTheme(state.theme, true); renderProgress();
@@ -406,16 +409,16 @@ function levelMenu(anchor) {
     pop.addEventListener('keydown', e => menuKeys(e, pop));
   }, 'lv-menu');
 }
-/* the theme switch changes the lesson paper; the test stand is always lit for night so the air's colours read true */
+/* the theme switch lights the whole page: lesson paper and test cell together (daylight or night) */
 function themeMenu(anchor) {
   popMenu(anchor, pop => {
     pop.setAttribute('role', 'menu');
-    pop.append(el('p', { class: 'pop-h' }, 'Lesson paper'));
-    [['auto', 'auto', 'Match my device'], ['light', 'sun', 'Light paper'], ['dark', 'moon', 'Dark paper']].forEach(([v, ic, n]) => {
+    pop.append(el('p', { class: 'pop-h' }, 'Theme'));
+    [['auto', 'auto', 'Match my device'], ['light', 'sun', 'Daylight'], ['dark', 'moon', 'Night']].forEach(([v, ic, n]) => {
       pop.append(el('button', { class: 'lv-row' + (state.theme === v ? ' on' : ''), role: 'menuitemradio', 'aria-checked': String(state.theme === v), onclick: () => { closeMenu(); setTheme(v); anchor.focus(); } },
         el('span', { class: 'th-ic', html: TF.icon(ic) }), el('span', { class: 'lv-txt' }, el('b', null, n)), state.theme === v ? el('span', { html: TF.icon('check') }) : null));
     });
-    pop.append(el('p', { class: 'pop-foot' }, 'The test stand stays lit for night in every setting, so the colours of the air always mean the same temperatures.'));
+    pop.append(el('p', { class: 'pop-foot' }, 'Daylight lights the test cell and the lesson paper; night dims both so the glowing air stands out. The colours mean the same in both: blue is cold air, orange-red is hot gas.'));
     pop.addEventListener('keydown', e => menuKeys(e, pop));
   }, 'lv-menu th-menu');
 }
