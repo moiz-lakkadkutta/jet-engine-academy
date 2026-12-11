@@ -49,14 +49,21 @@ svg{display:block}
 .scrim{position:absolute;pointer-events:none;transition:opacity var(--t-med)}
 .scrim-top{left:0;right:0;top:0;height:96px;background:linear-gradient(#0c0f14cc,#0c0f1400)}
 .scrim-side{left:0;top:0;bottom:0;width:560px;background:linear-gradient(90deg,#0c0f14e6 0,#0c0f14b3 55%,#0c0f1400 100%);display:none}
+#app.instop .scrim-side{width:620px;background:linear-gradient(90deg,#0c0f14f5 0,#0c0f14eb 420px,#0c0f1400 620px)}
+.scrim-right{right:0;top:0;bottom:0;width:140px;background:linear-gradient(270deg,#0c0f14cc 0,#0c0f1400 100%);display:none}
+.wide .scrim-right,.pane .scrim-right{display:block}
+.wide.course-open .scrim-right{opacity:0}
 .scrim-bot{left:0;right:0;bottom:0;top:calc(var(--capTop) - 64px);background:linear-gradient(0deg,#0c0f14f2 0,#0c0f14cc 60%,#0c0f1400 100%);display:none}
 .wide .scrim-side{display:block}
 .pane .scrim-bot{display:block}
+.wide #cap,.pane #cap{text-shadow:0 0 12px #0c0f14,0 1px 2px #0c0f14cc}
+.wide #cap .btn-p,.pane #cap .btn-p,.wide #cap .tpill,.pane #cap .tpill,#cap .gmenu{text-shadow:none}
 .wide.course-open .scrim-side{opacity:0}
 .wide .scrim-bot2{display:block}
 .scrim-bot2{left:0;right:0;bottom:0;height:150px;background:linear-gradient(0deg,#0c0f14d9,#0c0f1400);display:none}
 #leader{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#leader polyline{fill:none;stroke:#f4f1ea8c;stroke-width:1}
+#leader polyline{fill:none;stroke:#f4f1ea99;stroke-width:1}
+#leader .pulse{fill:none;stroke:var(--sc,#f4f1ea);stroke-width:2}
 #leader circle{fill:none;stroke:var(--ink);stroke-width:1.5}
 #leader text{font:500 14px/16px var(--f-mono);fill:var(--ink-2)}
 
@@ -94,7 +101,8 @@ svg{display:block}
 #app.intro .chrome{opacity:0;pointer-events:none}
 #app.intro #top{transform:translateY(-12px)}
 #app.intro #cap{transform:translateY(16px)}
-#app.dragging.pane #cap,#app.dragging.wide #cap,#app.dragging.pane #instr,#app.dragging.wide #instr{opacity:0;transition-duration:.3s}
+#app.dragging.pane #cap,#app.dragging.wide #cap{opacity:.25;transition-duration:.3s}
+#app.dragging.pane #cap *,#app.dragging.wide #cap *{pointer-events:none}
 #app.dragging.pane #rail,#app.dragging.wide #rail{opacity:.4}
 
 /* top bar */
@@ -105,73 +113,142 @@ svg{display:block}
 .wm-short{display:none}
 .phone .wm-long{display:none}.phone .wm-short{display:inline}
 .tiny .wm-short{display:none}
-.top-r{display:flex;gap:8px;align-items:center}
-.ib{width:44px;height:44px;border-radius:12px;background:var(--ctl);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;color:var(--ink);transition:color var(--t-fast),box-shadow var(--t-fast),background var(--t-fast);flex:none}
+.top-r{display:flex;gap:8px;align-items:center;flex:none}
+.top-l{display:flex;align-items:center;gap:24px;min-width:0}
+.mid .wm-long{display:none}.mid .wm-short{display:inline}
+.vgrp{display:flex;gap:8px;align-items:center}
+.vp{height:40px;padding:0 14px 0 10px;border-radius:999px;background:var(--ctl);border:1px solid #f4f1ea40;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:inline-flex;align-items:center;gap:8px;font:600 15px/20px var(--f-ui);color:var(--ink);white-space:nowrap;transition:background var(--t-fast),border-color var(--t-fast),opacity var(--t-fast);flex:none}
+.vp .ico{width:20px;height:20px}
+.vp:hover{background:#252b35b3}
+.vp[aria-pressed=true]{background:#ff4f0026;border-color:var(--accent)}
+.vp[aria-pressed=true] .ico{color:var(--accent)}
+#rst{display:none;animation:fade .15s}
+#rst.show{display:inline-flex}
+.mid #rst{padding:0 10px}.mid #rst span{display:none}
+#playBtn{display:none}
+.rm #playBtn{display:inline-flex}
+#ctlTop{display:none}
+.slim .vgrp .vp{display:none!important}
+.slim .vgrp #ctlTop{display:inline-flex!important}
+.phone .vgrp{display:none}
+.mid .cnt{display:none}
+.ib{width:44px;height:44px;border-radius:12px;background:var(--ctl);border:1px solid #f4f1ea66;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;color:var(--ink);transition:color var(--t-fast),box-shadow var(--t-fast),background var(--t-fast);flex:none}
 .ib:hover{background:#252b35b3}
 .ib[aria-pressed=true]{color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.pill{height:44px;border-radius:999px;padding:0 16px 0 10px;background:var(--ctl);border:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:inline-flex;align-items:center;gap:8px;font:600 16px/20px var(--f-ui);white-space:nowrap;color:var(--ink)}
+.pill{height:44px;border-radius:999px;padding:0 16px 0 10px;background:var(--ctl);border:1px solid #f4f1ea66;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:inline-flex;align-items:center;gap:8px;font:600 16px/20px var(--f-ui);white-space:nowrap;color:var(--ink)}
 .pill:hover{background:#252b35b3}
 .ring{width:24px;height:24px;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:2.5}
 .ring .tr{stroke:var(--line)}.ring .vl{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease-out)}
 .cnt{font:500 14px/16px var(--f-mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.cnt.mods{font:500 14px/16px var(--f-ui)}
+.cnt.mods::before{content:"· ";color:var(--ink-3)}
 .phone .cnt{display:none}
 
 /* buttons */
 .btn-p{height:48px;padding:0 20px 0 22px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 16px/20px var(--f-ui);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background var(--t-fast),transform var(--t-fast);flex:none}
 .btn-p:hover{background:var(--accent-hover)}
-.btn-p:active{transform:scale(.98)}
+.btn-p:active{transform:scale(.97);transition-duration:80ms}
 .btn-p .ico{width:18px;height:18px;stroke-width:2}
-.btn-o{height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font:600 16px/20px var(--f-ui);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:transparent}
+.btn-o{height:44px;padding:0 18px;border-radius:999px;border:1px solid #f4f1ea66;color:var(--ink);font:600 16px/20px var(--f-ui);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:transparent}
 .lnk{color:var(--accent-text);min-height:44px;display:inline-flex;align-items:center;gap:4px;font:500 16px/20px var(--f-ui);text-align:left}
 .lnk:hover,.lnk:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .lnk .ico{width:16px;height:16px}
 
 /* caption */
 #cap{position:absolute;z-index:4}
-.wide #cap{left:24px;width:400px;bottom:calc(16px + var(--railH) + 24px);max-height:calc(100% - 56px - 16px - var(--railH) - 40px);overflow:auto;scrollbar-width:none}
+.wide #cap{left:24px;width:380px;bottom:calc(16px + var(--railH) + 24px);max-height:calc(100% - 56px - 16px - var(--railH) - 40px);overflow:auto;scrollbar-width:none}
 .wide.course-open #cap{opacity:0;pointer-events:none}
 .wide #cap{display:flex;flex-direction:column;overflow:hidden}
 .wide #cap>.capin{display:flex;flex-direction:column;min-height:0}
-.wide .capbody{flex:0 1 auto;min-height:48px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent);padding-bottom:12px}
+.wide .capbody{flex:0 1 auto;min-height:48px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.wide .capbody.scrolls{-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent);padding-bottom:12px}
 .wide .navrow{flex:none}
-@media (max-height:880px){.wide .h1s{font-size:26px;line-height:30px;margin-bottom:10px}.wide .eyebrow{margin-bottom:6px}.wide .nums{margin-bottom:12px}.wide .body{margin-bottom:12px}.wide .like{font-size:18px;line-height:24px;margin-bottom:12px}.wide .ro .v{font-size:30px;line-height:32px}}
+@media (max-height:860px){.wide .h1s.st{font-size:26px;line-height:30px;margin-bottom:10px}.wide .eyebrow{margin-bottom:8px}.wide .like.st{font-size:18px;line-height:24px}.wide .navrow{margin-top:8px}}
+@media (max-height:700px){.wide .h1s{font-size:24px;line-height:28px;margin-bottom:8px}.wide .eyebrow{margin-bottom:6px}.wide .like{font-size:18px;line-height:24px;margin-bottom:10px}.wide .body{margin-bottom:10px}}
 .pane #cap{left:24px;right:84px;bottom:calc(16px + var(--railH) + 12px)}
 .pane.narrow #cap{max-height:44vh;overflow:auto;-webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent);mask-image:linear-gradient(#000 calc(100% - 24px),transparent);padding-bottom:16px}
 .phone #cap{left:0;right:0;bottom:0;height:var(--sheetH);background:var(--stage-raise);border-radius:20px 20px 0 0;display:flex;flex-direction:column;box-shadow:0 -1px 0 var(--line);transition:height .3s var(--ease-out)}
 .phone #cap.dragging{transition:none}
 .capin{transition:opacity var(--t-med),transform var(--t-med) var(--ease-out)}
 .capin.out{opacity:0;transform:translateY(8px);transition-duration:var(--t-fast)}
-.eyebrow{font:600 14px/16px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px}
+.eyebrow{font:600 14px/16px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--sc,#f4f1ea);flex:none;transition:background .3s}
 .h1s{font:600 30px/34px var(--f-ui);letter-spacing:-.01em;margin:0 0 14px;color:var(--ink);text-wrap:balance}
+.h1s.st{font-size:28px;line-height:32px;margin-bottom:12px}
 .phone .h1s{font-size:24px;line-height:28px;margin-bottom:10px}
+.h1s.hero{font-size:44px;line-height:46px;letter-spacing:-.02em;margin-bottom:14px}
+.pane .h1s.hero{font-size:36px;line-height:40px}
+.phone .h1s.hero{font-size:28px;line-height:32px;margin-bottom:10px}
+.h1s.hero em{font:italic 400 1em/1 var(--f-serif);letter-spacing:0}
+.hmeta{font:400 14px/20px var(--f-ui);color:var(--ink-2);margin:12px 0 0}
 .body{margin:0 0 16px;color:var(--ink);max-width:62ch}
-.nums{display:flex;gap:24px;margin:0 0 16px}
-.ro .v{font:500 34px/36px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
-.phone .ro .v{font-size:26px;line-height:28px}
-.ro .u{font:500 16px/20px var(--f-ui);color:var(--ink-2);margin-left:4px}
+.body.st{color:#f4f1eaeb;max-width:380px;margin-bottom:14px}
+.nums{display:flex;gap:28px;margin:0 0 12px}
+.ro .v{font:500 24px/28px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.ro .u{font:500 14px/16px var(--f-ui);color:var(--ink-2);margin-left:3px}
 .ro .l{font:500 14px/16px var(--f-ui);color:var(--ink-2);margin-top:4px;white-space:nowrap}
-.likel{font:600 14px/16px var(--f-ui);color:var(--ink-3);margin:0 0 4px}
+.ro .dl{font:500 14px/16px var(--f-ui);color:var(--ink-2);margin-top:3px;white-space:nowrap}
+.ar{font-style:normal;font-size:14px;line-height:1;display:inline-block;width:14px;margin-right:2px;transform:scale(.8);transform-origin:center 60%}
+.ar.up{color:#ffb14a}.ar.dn{color:#7fb2ff}.ar.p{color:var(--ink-2)}
+.numl{margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px}
+.numl .ro{display:inline-flex;align-items:baseline;gap:5px}
+.numl .v{font:500 18px/24px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.numl .u{font:500 14px/16px var(--f-ui);color:var(--ink-2);margin-left:2px}
+.numl .l{font:400 14px/20px var(--f-ui);color:var(--ink-2)}
+.numl .sep{color:var(--ink-3)}
+.numl .dl{flex-basis:100%;font:400 14px/20px var(--f-ui);color:var(--ink-2)}
 .like{font:italic 400 19px/26px var(--f-serif);color:var(--ink);margin:0 0 16px}
-.try{display:flex;gap:8px;font:400 14px/20px var(--f-ui);color:var(--ink-2);margin:0 0 6px}
-.try b{color:var(--ink);font-weight:600}
-.try .ico{width:16px;height:16px;margin-top:2px}
+.like.st{font-size:20px;line-height:26px;border-left:2px solid var(--sc,#f4f1ea);padding-left:14px;margin:0 0 14px;transition:border-color .3s}
+.phone .like.st{font-size:18px;line-height:24px;padding-left:12px}
+.try{margin:0 0 4px}
+.tryl{display:flex;gap:8px;font:400 14px/20px var(--f-ui);color:var(--ink-2);margin:0}
+.tryl b{color:var(--ink);font-weight:600}
+.tryl .ico{width:16px;height:16px;margin-top:2px}
+.tpw{padding:4px 0;margin-left:24px}
+.tpill{height:36px;padding:0 16px;border-radius:999px;border:1px solid #f4f1ea66;font:600 15px/20px var(--f-ui);color:var(--ink);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:#0c0f1466;transition:background var(--t-fast),border-color var(--t-fast)}
+.tpill:hover{background:#f4f1ea14;border-color:#f4f1eab8}
+.tpill .ico{width:18px;height:18px}
+.tpill[aria-pressed=true]{border-color:var(--accent);background:#ff4f0026}
+.qlnk{min-height:44px;display:inline-flex;align-items:center;font:600 15px/20px var(--f-ui);color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink-3);text-decoration-thickness:1px;text-underline-offset:4px;white-space:nowrap}
+.qlnk:hover{text-decoration-color:var(--ink)}
+.navrow .gdw{margin-left:auto;position:relative}
+.khint{font:400 14px/20px var(--f-ui);color:var(--ink-3);white-space:nowrap;margin-left:4px}
+.gmenu{position:absolute;right:0;bottom:calc(100% + 6px);width:260px;border-radius:12px;background:var(--stage-raise);box-shadow:0 0 0 1px var(--line),var(--shadow-pop);padding:4px;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .15s,transform .15s var(--ease-out);z-index:3}
+.gmenu.open{opacity:1;transform:none;pointer-events:auto}
+.gmenu button,.gmenu a{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 10px;border-radius:8px;text-align:left;color:var(--ink);font:600 15px/20px var(--f-ui);text-decoration:none}
+.gmenu button:hover,.gmenu a:hover,.gmenu :focus-visible{background:#f4f1ea14}
+.gmenu .ico{width:20px;height:20px;color:var(--ink-2)}
+.gmenu small{display:block;font:400 14px/16px var(--f-ui);color:var(--ink-2)}
+.gdrows{display:flex;flex-direction:column;align-items:flex-start;margin-top:6px}
+.blk{animation:rise .25s var(--ease-out) both;animation-delay:calc(var(--i,0) * 45ms)}
+.rm .blk,.noanim .blk{animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 .heatnote{font:400 14px/20px var(--f-ui);color:var(--ink-2);margin:-8px 0 14px}
 .foot{font:500 14px/20px var(--f-ui);color:var(--ink-3);margin:4px 0 0}
 .deeper{display:flex;flex-wrap:wrap;column-gap:16px}
 .navrow{display:flex;gap:8px;align-items:center;margin-top:12px}
-.homeacts{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:4px}
+.capbody:focus-visible,.c2 .cr:focus-visible,.capscroll:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+.homeacts{display:flex;align-items:center;column-gap:20px;row-gap:4px;flex-wrap:wrap;margin-top:4px}
 .fbnote{font:500 14px/20px var(--f-ui);color:var(--ink-3);margin:12px 0 0}
 .c2{display:flex;gap:32px;align-items:flex-end}
 .c2 .cl{width:300px;flex:none}
 .c2 .cr{flex:1;max-width:460px;min-width:0}
-.pane:not(.narrow) .c2 .cr{max-height:226px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:14px}
+.pane:not(.narrow) .c2 .cr{max-height:min(284px,32vh);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:14px}
 .pane .body{font-size:16px}
+.pane:not(.narrow) .c2{gap:24px}.pane:not(.narrow) .c2 .cl{width:272px}
+.pane:not(.narrow) .body.st{font-size:15px;line-height:22px;margin-bottom:10px}.pane:not(.narrow) .like.st{font-size:18px;line-height:24px;margin-bottom:10px}
 .phone .grab{height:20px;flex:none;display:grid;place-items:center;touch-action:none;cursor:grab}
-.phone .grab i{width:36px;height:4px;border-radius:2px;background:var(--line)}
-.capscroll{flex:1;overflow:auto;padding:4px 16px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.phone .grab i{width:36px;height:4px;border-radius:2px;background:#f4f1ea66}
+.capscroll{flex:1;overflow:auto;padding:4px 16px 28px;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.capscroll.end{-webkit-mask-image:none;mask-image:none}
+.phone #cap.fit .capscroll{padding-bottom:16px;-webkit-mask-image:none;mask-image:none}
+.phone #cap.hello{animation:hello .4s var(--ease-out)}
+@keyframes hello{40%{transform:translateY(-10px)}}
+.capnav .ctlb{flex:none}
+.capnav .ctlb[aria-expanded=true]{color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .capnav{flex:none;height:68px;padding:10px 16px 10px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);background:var(--stage-raise)}
-.capnav .btn-p{flex:1;justify-content:center}
+.capnav .btn-p{flex:1;justify-content:center;min-width:0}
 .railslot{flex:none}
 .more{display:none}
 .short .more{display:inline-flex}
@@ -182,53 +259,71 @@ svg{display:block}
 #rail svg.rs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 #rail ol{list-style:none;margin:0;padding:0}
 #rail li{position:absolute;top:var(--nodeTop,36px)}
-#rail .rn{position:absolute;left:0;top:0;height:56px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);color:var(--ink-2);font:500 14px/16px var(--f-ui);white-space:nowrap;border-radius:10px}
+#rail .rn{position:absolute;left:0;top:0;height:56px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);color:#f4f1eacc;cursor:pointer;font:500 14px/16px var(--f-ui);white-space:nowrap;border-radius:10px}
 .phone #rail .rn{height:44px}
-#rail .rn .d{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink-2);margin-top:11px;transition:all var(--t-fast);flex:none}
+#rail .rn .d{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink-2);margin-top:10px;transition:all var(--t-fast);flex:none}
+#rail .rn.wv .d{transform:scale(1.4);border-color:var(--ink);background:#f4f1ea66}
+#rail .rn.wv .t{color:var(--ink)}
 #rail .rn.vis .d{background:var(--ink-2)}
-#rail .rn[aria-current=step] .d{width:14px;height:14px;margin-top:9px;background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px #ff4f004d}
+#rail .rn[aria-current=step] .d{width:14px;height:14px;margin-top:9px;background:var(--sc,#f4f1ea);border-color:#0c0f14;box-shadow:0 0 0 2px var(--sc,#f4f1ea),0 0 0 6px #f4f1ea26}
 #rail .rn.hov .d{border-color:var(--ink);transform:scale(1.15)}
-#rail .rn .t{margin-top:10px}
+#rail .rn .t{margin-top:9px}
 #rail .rn[aria-current=step] .t,#rail .rn.hov .t{color:var(--ink);font-weight:600}
-#rail .rn .num{display:none;font:500 14px/16px var(--f-mono)}
-#app.narrowrail #rail .rn .t{display:none}
-#app.narrowrail #rail .rn .num{display:block;margin-top:6px}
+#rail .rn .num{display:none}
+#app.narrowrail #rail .rn .t{visibility:hidden;margin-top:6px}
+#app.narrowrail #rail .rn.lbl .t{visibility:visible}
+#app.narrowrail #rail .rn[aria-current=step] .t{color:var(--ink);font-weight:600}
 #rail .chart{transition:opacity .4s}
 #app.exploded #rail .chart{opacity:.25}
-#rail .segcap{font:400 14px/16px var(--f-ui);fill:var(--ink-3)}
-#rail .pk{font:500 14px/16px var(--f-mono);fill:var(--ink-2)}
+#rail .segcap{font:400 14px/16px var(--f-ui);fill:var(--ink-2);transition:opacity .15s}
+#rail .pk{font:500 14px/16px var(--f-mono);fill:var(--ink-2);transition:opacity .15s}
+#rail.lead .segcap,#rail.lead .pk{opacity:0}
+#rail .phl{font:500 14px/16px var(--f-mono);fill:var(--ink)}
+#rail .tline{transition:stroke-width .3s,opacity .3s}
+#rail .draw{stroke-dasharray:1;animation:drawc .7s var(--ease-out) both}
+@keyframes drawc{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.rm #rail .draw{animation:none}
+#rtip{position:absolute;bottom:calc(100% + 8px);left:0;transform:translateX(-50%);background:var(--stage-raise);border-radius:10px;box-shadow:0 0 0 1px var(--line);padding:8px 12px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;text-shadow:none}
+#rtip.on{opacity:1}
+#rtip b{display:block;font:600 15px/20px var(--f-ui);color:var(--ink)}
+#rtip span{display:block;font:500 14px/16px var(--f-ui);color:var(--ink-2)}
 
 /* instrument column */
 #instr{position:absolute;right:20px;width:48px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:4;top:var(--instrTop,30%)}
+.lever .lcap{font:600 14px/16px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;align-self:flex-end;margin-bottom:4px;text-shadow:0 1px 6px #0c0f14}
 .phone #instr{display:none}
 .lever{position:relative;width:48px;display:flex;flex-direction:column;align-items:flex-end}
-.lever .ln{font:600 14px/16px var(--f-ui);color:var(--ink);white-space:nowrap;text-align:right;height:16px;margin-bottom:10px;align-self:flex-end}
+.lever .ln{font:600 14px/16px var(--f-ui);color:var(--ink);white-space:nowrap;text-align:right;height:16px;margin-bottom:10px;align-self:flex-end;text-shadow:0 1px 6px #0c0f14;transform-origin:right center}
+.lever .ln.pop{animation:lpop .15s ease-out}
+@keyframes lpop{from{transform:scale(1.08)}}
 .short .lever .ln{display:none}
+.lever .tl{position:absolute;right:calc(100% - 4px);font:600 14px/16px var(--f-ui);color:var(--ink-2);white-space:nowrap;text-align:right;opacity:0;transition:opacity .15s;pointer-events:none;text-shadow:0 1px 6px #0c0f14}
+.lever .tl.cur{color:var(--ink)}
+.lever.show .tl{opacity:1}
+.lever .thumb::after{content:"";position:absolute;inset:-4px;border:2px solid var(--ink);border-radius:10px;opacity:0;transition:opacity .4s}
+.lever.sweeping .thumb::after{opacity:1;transition:none}
 .lever .lt{position:relative;width:48px;height:168px}
-.lever .track{position:absolute;left:21px;top:0;width:6px;height:168px;border-radius:3px;background:#f4f1ea29;overflow:hidden}
+.lever .track{position:absolute;left:21px;top:0;width:6px;height:168px;border-radius:3px;background:#f4f1ea66;overflow:hidden}
 .lever .track i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#ff4f0099,#ff7a3d);border-radius:3px}
-.lever .tick{position:absolute;left:8px;width:8px;height:1.5px;background:var(--ink-3)}
+.lever .tick{position:absolute;left:4px;width:12px;height:2px;background:var(--ink-2)}
 .lever .thumb{position:absolute;left:2px;width:44px;height:28px;border-radius:8px;background:#e9e6df;box-shadow:0 2px 6px #0008,inset 0 -2px 0 #0002;pointer-events:none;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 12px}
 .lever .thumb i{height:1.5px;background:#0c0f1466;border-radius:1px}
 .lever input{position:absolute;left:-60px;top:62px;width:168px;height:44px;transform:rotate(-90deg);margin:0;opacity:0;cursor:ns-resize;touch-action:none}
 .lever input:focus-visible+.thumb,.lever.kfocus .thumb{outline:2px solid #fff;outline-offset:2px}
-#instr .ib{position:relative}
-#rst{display:none}
-#rst.show{display:grid}
-#playBtn{display:none}
-.rm #playBtn{display:grid}
+.lever .thumb{transition:none}
 
 /* phone controls */
-#ctlBtn{position:absolute;right:12px;display:none;z-index:4;bottom:calc(var(--sheetH) + 12px);transition:bottom .3s var(--ease-out)}
-.phone #ctlBtn{display:grid}
-#ctlPop{position:absolute;right:12px;width:calc(100% - 24px);bottom:calc(var(--sheetH) + 64px);background:var(--stage-raise);border-radius:16px;padding:12px 16px 8px;box-shadow:var(--shadow-pop),0 0 0 1px var(--line);z-index:6;display:none}
+#ctlPop{position:absolute;right:12px;width:min(340px,calc(100% - 24px));top:60px;background:var(--stage-raise);border-radius:16px;padding:12px 16px 8px;box-shadow:var(--shadow-pop),0 0 0 1px var(--line);z-index:6;display:none}
 #ctlPop.open{display:block}
 #ctlPop .row{display:flex;align-items:center;justify-content:space-between;min-height:48px;font:500 16px/20px var(--f-ui);width:100%}
 #ctlPop .row+.row{border-top:1px solid var(--line)}
-#ctlPop .tg{width:44px;height:26px;border-radius:13px;background:#f4f1ea29;position:relative;transition:background var(--t-fast)}
-#ctlPop .tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform var(--t-fast)}
-#ctlPop [aria-pressed=true] .tg{background:var(--accent)}
-#ctlPop [aria-pressed=true] .tg::after{transform:translateX(18px)}
+#ctlPop .row[hidden]{display:none}
+.pane .nums{gap:16px}.pane .ro{flex:1;min-width:0}.pane .ro .dl,.pane .ro .l{white-space:normal}
+#ctlPop .tg,#keys .tg{width:44px;height:26px;border-radius:13px;background:#f4f1ea40;position:relative;transition:background var(--t-fast)}
+#ctlPop .tg::after,#keys .tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform var(--t-fast)}
+#ctlPop [aria-pressed=true] .tg,#keys [aria-pressed=true] .tg{background:var(--accent)}
+#ctlPop [aria-pressed=true] .tg::after,#keys [aria-pressed=true] .tg::after{transform:translateX(18px)}
+.phone #ctlPop{top:auto;left:12px;right:12px;width:auto;bottom:76px}
 .hthr{display:flex;align-items:center;gap:12px;padding:4px 0 8px}
 .hthr label{font:600 14px/16px var(--f-ui);min-width:64px}
 .hthr input{flex:1;height:44px;accent-color:var(--accent)}
@@ -291,21 +386,41 @@ svg{display:block}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--s-line)}
 .dots i.f{background:var(--s-ink)}
 .route{position:relative;padding-left:40px}
-.route::before{content:"";position:absolute;left:15px;top:6px;bottom:24px;width:2px;background:var(--s-line)}
+.route::before{content:"";position:absolute;left:15px;top:6px;bottom:24px;width:2px;background:var(--s-ink-3);opacity:.5}
 .leg{position:relative;margin-bottom:28px}
-.leg .ld{position:absolute;left:-40px;top:0;width:32px;height:32px;display:grid;place-items:center}
-.leg .ld i{width:24px;height:24px;border-radius:50%;background:var(--sheet);border:2px solid var(--s-line);display:grid;place-items:center;font:500 14px/16px var(--f-mono);color:var(--s-ink-2);font-style:normal}
+.leg .ld{position:absolute;left:-40px;top:-2px;width:32px;height:32px;display:grid;place-items:center}
+.leg .ld i{width:28px;height:28px;border-radius:50%;background:var(--sheet);border:2px solid var(--s-ink-3);display:grid;place-items:center;font:500 14px/16px var(--f-mono);color:var(--s-ink-2);font-style:normal}
+.leg.cur .ld i{background:var(--s-ink);border-color:var(--s-ink);color:var(--sheet)}
+.leg .ld .ico{width:16px;height:16px;stroke-width:2.5}
+.stag{display:inline-block;vertical-align:2px;margin-left:8px;font:600 14px/16px var(--f-ui);color:var(--on-accent);background:var(--accent);border-radius:999px;padding:3px 10px}
+.leg.prof{margin-bottom:28px}
+.leg.prof .slabel{margin:4px 0 12px}
 .leg.done .ld i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .leg.done::before{content:"";position:absolute;left:-26px;top:-28px;height:28px;width:2px;background:var(--accent)}
 .leg h3{font:600 17px/22px var(--f-ui);margin:4px 0 2px}
 .leg .lp{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:0 0 12px}
 .mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;border-radius:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--s-line);text-align:left;color:var(--s-ink);margin-bottom:8px;transition:border-color var(--t-fast),transform var(--t-fast)}
 .mrow:hover{border-color:var(--s-ink-3)}
+.phone .route{padding-left:36px}.phone .leg .ld{left:-38px}.phone .route::before{left:13px}
+.phone .mrow{padding:12px;gap:12px}.phone .mrow .sring{display:none}
 .gt{width:40px;height:40px;border-radius:10px;background:var(--tile);display:grid;place-items:center;flex:none;color:var(--s-ink)}
 .gt.l{width:48px;height:48px}
 .mrow .tx{flex:1;min-width:0}
 .mrow .tg{font:600 17px/22px var(--f-ui);display:block}
 .mrow .fn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);display:block}
+.mrow .hk{font:italic 400 15px/20px var(--f-serif);color:var(--s-ink-2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dtag{font:600 14px/16px var(--f-ui);color:var(--s-accent-text);white-space:nowrap}
+.dtag::before{content:" · ";color:var(--s-ink-3);font-weight:400}
+.dive{border-radius:16px;padding:20px;background:var(--surface);border:1px solid var(--s-line);margin:0 0 28px}
+.dive .cap{font:600 14px/16px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--s-ink-2);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.dive h2{font:600 20px/26px var(--f-ui);margin:0 0 6px}
+.dive p{font:400 16px/24px var(--f-ui);color:var(--s-ink-2);margin:0 0 16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dive .btn-p{text-decoration:none}
+.dive .dbar{height:4px;border-radius:2px;background:var(--s-line);overflow:hidden;margin:0 0 16px}
+.dive .dbar i{display:block;height:100%;background:var(--accent)}
+.sechd{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0 4px}
+.sechd .slabel{margin:0}
+.sechd .prog{margin:0;flex:1;min-width:200px}
 .mprog{display:flex;align-items:center;gap:8px;flex:none;font:500 14px/16px var(--f-mono);color:var(--s-ink-2)}
 .sring{width:28px;height:28px;transform:rotate(-90deg)}
 .sring circle{fill:none;stroke-width:3}
@@ -323,6 +438,15 @@ svg{display:block}
 .strip .fstat{display:none}
 .strip .btn-o{position:absolute;right:10px;bottom:10px;height:40px;color:#f4f1ea;border-color:#f4f1ea40;background:#0c0f14b3;padding:0 14px;font-size:15px}
 .strip .btn-o:focus-visible{outline:2px solid #fff}
+.cstrip{position:relative;display:block;width:100%;height:64px;border-radius:12px;background:radial-gradient(ellipse at 50% 50%,#1b2029,#0c0f14 75%);overflow:hidden;margin:16px 0 0;padding:0}
+.cstrip>svg{position:absolute;inset:0;width:100%;height:100%}
+.cstrip .sp{stroke:#f4f1ea4d;stroke-width:1px;vector-effect:non-scaling-stroke}
+.cstrip .sp.hl{stroke:#fff1d6aa}
+.cstrip .fstat{display:none}
+.cstrip .sl{position:absolute;right:8px;bottom:6px;font:600 14px/16px var(--f-ui);color:#f4f1ea;background:#0c0f14b3;border-radius:6px;padding:3px 8px;display:inline-flex;align-items:center;gap:2px}
+.cstrip .sl .ico{width:16px;height:16px}
+.cstrip:hover .sl{background:#0c0f14}
+#sheet .cstrip:focus-visible{outline:2px solid var(--s-focus)}
 .prog{display:flex;align-items:center;gap:12px;font:500 14px/16px var(--f-ui);color:var(--s-ink-2);margin:0 0 24px}
 .prog .bar{flex:1;max-width:240px;height:4px;border-radius:2px;background:var(--s-line);overflow:hidden}
 .prog .bar i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .4s var(--ease-out)}
@@ -342,7 +466,9 @@ svg{display:block}
 .crow .tx{flex:1;min-width:0}
 .crow .n{font:600 16px/22px var(--f-ui);display:block}
 .crow .a{font:italic 400 15px/20px var(--f-serif);color:var(--s-ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.disc{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 12px;margin:8px 0;border-radius:12px;border:1px dashed var(--s-line);color:var(--s-accent-text);font:600 15px/20px var(--f-ui);text-align:left}
+.crow .bon{font:400 14px/20px var(--f-ui);color:var(--s-ink-3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.disc .ico{transform:rotate(90deg)}
+.disc{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 12px;margin:8px 0;border-radius:12px;border:1px solid var(--s-line);color:var(--s-accent-text);font:600 15px/20px var(--f-ui);text-align:left}
 .mfoot{display:flex;justify-content:space-between;gap:12px;margin-top:32px;border-top:1px solid var(--s-line);padding-top:12px}
 .slnk{color:var(--s-accent-text);min-height:44px;display:inline-flex;align-items:center;gap:6px;font:600 15px/20px var(--f-ui)}
 .slnk:hover{text-decoration:underline;text-underline-offset:3px}
@@ -366,6 +492,12 @@ svg{display:block}
 .cfoot{flex:none;height:72px;border-top:1px solid var(--s-line);background:var(--sheet);display:flex;align-items:center;gap:12px;padding:0 16px;position:relative}
 .cfoot .mid{flex:1;display:flex;justify-content:center;align-items:center;gap:12px}
 .cfoot .sib[aria-disabled=true]{opacity:.35;cursor:default}
+.cfoot .nb{width:auto;max-width:180px;padding:0 8px;gap:2px;display:inline-flex;align-items:center;border-radius:12px}
+.cfoot .nb span{font:500 14px/16px var(--f-ui);color:var(--s-ink-2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone .cfoot .nb span{display:none}
+.cfoot.mbar{justify-content:center}
+.cfoot.mbar .btn-p{max-width:420px;min-width:0;justify-content:center}
+.cfoot.mbar .btn-p span{overflow:hidden;text-overflow:ellipsis}
 html.theme-light .btn-p:focus-visible,.sheet-light .btn-p:focus-visible{outline-color:var(--s-focus)}
 #sheet .btn-p:focus-visible{outline:2px solid var(--s-focus)}
 .undo{color:var(--s-accent-text);font:600 15px/20px var(--f-ui);min-height:44px;padding:0 6px}
@@ -405,6 +537,27 @@ html.theme-light .btn-p:focus-visible,.sheet-light .btn-p:focus-visible{outline-
 #dbgsafe{position:absolute;border:1px dashed var(--accent);pointer-events:none;display:none;z-index:3}
 #dbgfit{position:absolute;border:1px solid #3ddc84;pointer-events:none;display:none;z-index:3}
 .debug #dbgsafe,.debug #dbgfit{display:block}
+/* keyboard help */
+#keys{position:absolute;inset:0;z-index:25;display:none}
+#keys.open{display:block}
+#keys .kdim{position:absolute;inset:0;background:#0c0f1499}
+#keys .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--sheet);color:var(--s-ink);border-radius:16px;box-shadow:var(--shadow-pop);padding:8px 20px 16px}
+#keys .kh{display:flex;align-items:center;justify-content:space-between;min-height:52px}
+#keys h2{font:600 20px/26px var(--f-ui);margin:0}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;row-gap:4px;margin:4px 0 12px}
+.phone .kgrid{grid-template-columns:1fr}
+.kgrid div{display:flex;align-items:center;gap:10px;font:400 15px/22px var(--f-ui);min-height:32px}
+.kgrid kbd{font:500 14px/16px var(--f-mono);background:var(--tile);border-radius:6px;padding:4px 8px;min-width:28px;text-align:center;color:var(--s-ink)}
+#keys .row{display:flex;align-items:center;justify-content:space-between;min-height:48px;font:600 16px/20px var(--f-ui);width:100%;border-top:1px solid var(--s-line);color:var(--s-ink)}
+#keys .tg{background:var(--s-line)}
+#keys .tg::after{background:var(--surface);box-shadow:0 1px 2px #0003}
+.knote{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
+#srch .kbl{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 16px;border-top:1px solid var(--s-line);color:var(--s-ink-2);font:500 15px/20px var(--f-ui);text-align:left}
+#srch .kbl kbd{font:500 14px/16px var(--f-mono);background:var(--tile);border-radius:6px;padding:3px 7px;color:var(--s-ink)}
+@media (prefers-contrast:more){
+  :root{--ink-2:#f4f1ea;--ink-3:#f4f1ea}
+  .scrim-top,.scrim-bot,.scrim-bot2,.scrim-side,#app.instop .scrim-side,.scrim-right{background:#0c0f14!important}
+}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="window.__jetCdnFail=1"></script>
@@ -427,22 +580,27 @@ html.theme-light .btn-p:focus-visible,.sheet-light .btn-p:focus-visible{outline-
     <div id="dbgsafe"></div><div id="dbgfit"></div>
   </div>
   <header id="top" class="chrome">
-    <button id="home" class="wordmark" type="button" aria-label="Jet engine knowledge tree: back to the whole engine"><svg class="ico mk" viewBox="0 0 24 24" data-i="mark"></svg><span class="wm-long">Jet engine knowledge tree</span><span class="wm-short">Jet engine</span></button>
+    <div class="top-l">
+      <button id="home" class="wordmark" type="button" aria-label="Jet engine knowledge tree: back to the whole engine"><svg class="ico mk" viewBox="0 0 24 24" data-i="mark"></svg><span class="wm-long">Jet engine knowledge tree</span><span class="wm-short">Jet engine</span></button>
+      <div class="vgrp" role="group" aria-label="View">
+        <button id="xplBtn" class="vp" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" data-i="explode"></svg><span>Exploded view</span></button>
+        <button id="heatBtn" class="vp" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" data-i="heat"></svg><span>Heat view</span></button>
+        <button id="rst" class="vp" type="button" aria-label="Reset view" data-tipn="Reset view"><svg class="ico" viewBox="0 0 24 24" data-i="reset"></svg><span>Reset view</span></button>
+        <button id="playBtn" class="vp" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" data-i="play"></svg><span>Motion</span></button>
+        <button id="ctlTop" class="vp ctlb" type="button" data-act="ctl" aria-expanded="false" aria-controls="ctlPop"><svg class="ico" viewBox="0 0 24 24" data-i="controls"></svg><span>Controls</span></button>
+      </div>
+    </div>
     <div class="top-r">
       <button id="searchBtn" class="ib" type="button" aria-label="Search" data-tip="Search"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg></button>
-      <button id="courseBtn" class="pill" type="button" aria-haspopup="dialog"><svg class="ring" viewBox="0 0 24 24" role="img" aria-label="0 of 171 ideas learned"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.69" stroke-dashoffset="59.69"/></svg><span>Course</span><span class="cnt" id="cnt">0/171</span></button>
+      <button id="courseBtn" class="pill" type="button" aria-haspopup="dialog"><svg class="ring" viewBox="0 0 24 24" role="img" aria-label="0 of 171 ideas learned"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.69" stroke-dashoffset="59.69"/></svg><span>Course</span><span class="cnt" id="cnt">13 modules</span></button>
     </div>
   </header>
-  <section id="cap" class="chrome" aria-live="polite" aria-atomic="true" aria-label="Guide"></section>
-  <nav id="rail" class="chrome" aria-label="Engine stops"><svg class="rs" aria-hidden="true"></svg><ol></ol></nav>
+  <section id="cap" class="chrome" aria-label="Guide"></section>
+  <nav id="rail" class="chrome" aria-label="Engine stops"><svg class="rs" aria-hidden="true"></svg><ol></ol><div id="rtip" aria-hidden="true"><b></b><span></span></div></nav>
+  <div class="scrim scrim-right chrome"></div>
   <div id="instr" class="chrome">
-    <div class="lever" id="lever"><div class="ln" id="leverName">Take-off</div><div class="lt"><div class="track"><i id="leverFill"></i></div><span class="tick" style="top:67px"></span><span class="tick" style="top:25px"></span><span class="tick" style="top:0"></span><input id="thr" type="range" min="0" max="100" step="1" value="100" aria-label="Thrust" data-tip="Thrust"><div class="thumb" id="thumb"><i></i><i></i><i></i></div></div></div>
-    <button id="xplBtn" class="ib" type="button" aria-pressed="false" aria-label="Explode" data-tip="Explode"><svg class="ico" viewBox="0 0 24 24" data-i="explode"></svg></button>
-    <button id="heatBtn" class="ib" type="button" aria-pressed="false" aria-label="Heat view" data-tip="Heat view"><svg class="ico" viewBox="0 0 24 24" data-i="heat"></svg></button>
-    <button id="playBtn" class="ib" type="button" aria-pressed="false" aria-label="Play motion" data-tip="Play motion"><svg class="ico" viewBox="0 0 24 24" data-i="play"></svg></button>
-    <button id="rst" class="ib" type="button" aria-label="Reset view" data-tip="Reset view"><svg class="ico" viewBox="0 0 24 24" data-i="reset"></svg></button>
+    <div class="lever" id="lever"><div class="lcap" aria-hidden="true">Thrust</div><div class="ln" id="leverName" aria-hidden="true">Take-off</div><div class="lt"><div class="track"><i id="leverFill"></i></div><span class="tick" style="top:13px"></span><span class="tick" style="top:34px"></span><span class="tick" style="top:69px"></span><span class="tick" style="top:153px"></span><span class="tl" data-d="100" style="top:6px">Take-off</span><span class="tl" data-d="85" style="top:27px">Climb</span><span class="tl" data-d="60" style="top:62px">Cruise</span><span class="tl" data-d="0" style="top:146px">Idle</span><input id="thr" type="range" min="0" max="100" step="1" value="100" aria-label="Thrust"><div class="thumb" id="thumb"><i></i><i></i><i></i></div></div></div>
   </div>
-  <button id="ctlBtn" class="ib chrome" type="button" aria-expanded="false" aria-controls="ctlPop" aria-label="Controls" data-tip="Controls"><svg class="ico" viewBox="0 0 24 24" data-i="controls"></svg></button>
   <div id="ctlPop" role="dialog" aria-label="Controls">
     <div class="hthr"><label for="thr2" id="thr2n">Take-off</label><input id="thr2" type="range" min="0" max="100" step="1" value="100" aria-label="Thrust"></div>
     <button class="row" type="button" id="xpl2" aria-pressed="false"><span>Exploded view</span><span class="tg"></span></button>
@@ -462,6 +620,15 @@ html.theme-light .btn-p:focus-visible,.sheet-light .btn-p:focus-visible{outline-
     <div class="dim"></div>
     <div class="panel"><div class="inr"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg><input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="qres" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search parts, ideas, everyday things…"><span class="esc">Esc</span></div><div class="res" id="qres" role="listbox" aria-label="Results"></div></div>
   </div>
+  <div id="keys" role="dialog" aria-modal="true" aria-labelledby="keysT">
+    <div class="kdim" data-act="keysClose"></div>
+    <div class="panel"><div class="kh"><h2 id="keysT">Keyboard shortcuts</h2><button class="sib" type="button" data-act="keysClose" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div>
+      <div class="kgrid" id="kgrid"></div>
+      <button class="row ksw" type="button" id="keySw" aria-pressed="true"><span>Single-key shortcuts</span><span class="tg"></span></button>
+      <p class="knote">Arrows, Esc and Tab always work.</p>
+    </div>
+  </div>
+  <div id="say" class="sr" role="status" aria-live="polite"></div>
   <div id="tip" role="tooltip"></div>
   <div id="dbg"></div>
 </div>
@@ -509,7 +676,7 @@ const NODES = CONS.map(([id, m, l, name, pre, sum, an, ho], i) => ({ id, m, l, n
 const BY = {}; NODES.forEach(n => { BY[n.id] = n; MOD[n.m].ids.push(n.id); });
 NODES.forEach(n => n.pre.forEach(p => BY[p] && BY[p].kids.push(n.id)));
 const LEGS = [
-  ['Start here', "What an engine is, and the tools you'll need", 'A F'],
+  ['First steps', "What an engine is, and the tools you'll need", 'A F'],
   ['Core science', 'How air, heat and metal behave', 'T X'],
   ['Engine core', 'The cycle, the blades and the fire', 'C M B'],
   ['Hot section and structure', 'Staying cool and staying in one piece', 'H S'],
@@ -564,35 +731,42 @@ const STOPS = [
     body: 'At take-off this engine swallows more than a tonne of air every second. The smooth, rounded lip is there to guide that air in gently, so the fan behind it meets a calm, even flow and not a gusty mess.',
     like: 'The flared bell of a trumpet. Shape the opening well and the air slips in smoothly.',
     tryIt: 'Drag round to the front and look straight down the intake. That spiral on the nose tells ground crew the fan is turning.',
-    foot: 'Numbers are typical for a large airliner engine on a test stand, rounded.', deeper: ['I'] },
+    foot: 'Numbers are typical for a large airliner engine on a test stand, rounded.', deeper: ['I'],
+    tryAct: { label: 'Look down the intake', kind: 'look', az: 86, el: 2 } },
   { id: 'fan', name: 'Fan', x: -3.0, T: 50, P: 1.5, title: 'The fan does most of the pushing',
     body: 'Here is the surprise. About nine-tenths of the air never goes near the fire. The fan pushes it straight down the outer duct and out the back, and that gentle shove on a huge amount of air makes most of the thrust. Only the inner tenth carries on into the core.',
     like: 'Rowing with a big oar beats splashing with a spoon. Move lots of air gently.',
-    tryIt: 'Turn on Heat view. See how the outer stream stays blue all the way to the exit.', deeper: ['M', 'A'] },
+    tryIt: 'Turn on Heat view. See how the outer stream stays blue all the way to the exit.', deeper: ['M', 'A'],
+    tryAct: { label: 'Turn on Heat view', labelOn: 'Turn off Heat view', kind: 'heat' } },
   { id: 'compressor', name: 'Compressor', x: -0.2, T: 600, P: 40, title: 'Squeezed forty times over',
     body: "Row after row of small spinning blades each squeeze the air a little more. Look how the blades shrink towards the back: the same air now fits in a fraction of the space. Squeezing alone heats it to about 600 °C, and we haven't burned a drop of fuel yet.",
     like: 'A bicycle pump getting hot in your hand as you pump.',
-    tryIt: 'Pull the thrust lever down to Idle and watch the pressure fall away. Then push it back.', deeper: ['M', 'T'] },
+    tryIt: 'Pull the thrust lever down to Idle and watch the pressure fall away. Then push it back.', deeper: ['M', 'T'],
+    tryAct: { label: 'Pull back to idle', kind: 'sweep', sweep: 'idle' } },
   { id: 'combustor', name: 'Combustor', x: 0.6, T: 1600, P: 38, title: 'Fire in a hurricane',
     body: "Now we add fuel, as a fine mist, and burn it. The gas reaches about 1,600 °C, hotter than the melting point of the metal around it. Notice that the pressure hardly changes: the fire's job is to add energy, not squeeze.",
     like: 'Keeping a candle lit in a hurricane, by sheltering the flame and feeding in air a little at a time.',
-    tryIt: 'Push the lever to Take-off and watch the flame brighten. That is a few litres of fuel every second.', deeper: ['B'] },
+    tryIt: 'Push the lever to Take-off and watch the flame brighten. That is a few litres of fuel every second.', deeper: ['B'],
+    tryAct: { label: 'Push to take-off', kind: 'sweep', sweep: 'takeoff' } },
   { id: 'turbine', name: 'Turbine', x: 2.65, T: 650, P: 1.4, title: 'The turbine takes its share',
     body: 'The hot gas rushes through the turbine and spins it, like wind through a windmill. That spin is what drives the fan and compressor at the front. The first blades sit in gas hotter than their own melting point, and survive because cool air flows inside them and out through tiny holes.',
     like: 'A windmill in a hurricane of fire, wearing an oven glove and blowing on itself to stay cool.',
-    tryIt: 'Compare the numbers with the last stop. The gas has given up about 1,000 °C and nearly all its pressure. That energy went into the shafts.', deeper: ['H', 'X'] },
+    tryIt: 'Look at the change under each number. The gas has given up about 1,000 °C and nearly all its pressure since the combustor. That energy went into the shafts.', deeper: ['H', 'X'] },
   { id: 'nozzle', name: 'Nozzle', x: 3.4, T: 550, P: 1, title: "Out the back, and that's the push",
     body: 'What is left of the hot gas leaves through the nozzle at about 400 metres a second, wrapped in the cooler stream from the fan. Throwing all that air backwards is what pushes the aircraft forwards. That is all thrust is.',
     like: 'Let go of an untied balloon. Air rushes out one way and the balloon flies the other.',
-    tryIt: 'Orbit round to look up the tailpipe at the turbine you just left.', deeper: ['I', 'C'] },
+    tryIt: 'Orbit round to look up the tailpipe at the turbine you just left.', deeper: ['I', 'C'],
+    tryAct: { label: 'Look up the tailpipe', kind: 'look', az: -82, el: 4 } },
   { id: 'shafts', name: 'Shafts', x: null, title: 'Two shafts, one inside the other',
     body: "I've hidden the casings so you can see the backbone. The blue set is the fan and the turbine that drives it. The amber set is the compressor and its own turbine, spinning about four times faster on a hollow shaft around the first. Nothing else connects them: each turbine simply drives whatever is on its shaft.",
     like: 'A washing machine on its spin cycle, except it must run smoothly at ten thousand turns a minute for years.',
-    tryIt: 'Move the lever and watch both speeds change. The core shaft always leads.', deeper: ['S'] },
+    tryIt: 'Move the lever and watch both speeds change. The core shaft always leads.', deeper: ['S'],
+    tryAct: { label: 'Sweep the lever', kind: 'sweep', sweep: 'idle' } },
   { id: 'control', name: 'Control', x: null, title: 'The brain on the side',
     body: "This box is the engine's computer, called a FADEC. You ask for thrust with the lever, and it decides exactly how much fuel to send, many times a second, while watching dozens of sensors so that nothing gets too hot or spins too fast. It sits out here on the fan case because this is the coolest place on the engine.",
     like: 'Cruise control in a car. You say how fast, and it works the pedal, smoothly and never past the limits.',
-    tryIt: "Move the thrust lever. You have just done the FADEC's job request: watch the fuel flow follow.", deeper: ['K'] }
+    tryIt: "Move the thrust lever. You have just done the FADEC's job request: watch the fuel flow follow.", deeper: ['K'],
+    tryAct: { label: 'Sweep the lever', kind: 'sweep', sweep: 'idle' } }
 ];
 const PARTS = STOPS.map(s => s.id);
 
@@ -605,15 +779,28 @@ function readouts(i, th) {
   if (i == null) return null;
   if (i <= 5) {
     const T = roundT(tempAtStop(i, th)), P = roundP(presAtStop(i, th));
-    return [{ v: T, pre: '~', unit: '°C', label: 'Air temperature', dec: 0 },
-            P <= 1.0001 ? { v: 1, pre: '', unit: '×', label: 'Pressure, same as outside', dec: 0 }
-                        : { v: P, pre: '~', unit: '×', label: 'Pressure', dec: P < 10 ? 1 : 0 }];
+    return [{ v: T, pre: '~', unit: '°C', label: 'Air temperature', sl: '', dec: 0, sep: 1 },
+            P <= 1.0001 ? { v: 1, pre: '', unit: '×', label: 'Pressure, same as outside', sl: 'pressure, same as outside', dec: 0 }
+                        : { v: P, pre: '~', unit: '×', label: 'Pressure', sl: 'pressure', dec: P < 10 ? 1 : 0 }];
   }
-  if (i === 6) return [{ v: Math.round(2600 * (0.25 + 0.75 * th) / 100) * 100, pre: '~', unit: 'rpm', label: 'Fan shaft', dec: 0, sep: 1 },
-                       { v: Math.round(10500 * (0.6 + 0.4 * th) / 100) * 100, pre: '~', unit: 'rpm', label: 'Core shaft', dec: 0, sep: 1 }];
-  return [{ v: Math.round(100 * th), pre: '', unit: '%', label: 'Thrust setting', dec: 0 },
-          { v: +(0.25 + 2.75 * Math.pow(th, 1.3)).toFixed(1), pre: '~', unit: 'L/s', label: 'Fuel flow', dec: 1 }];
+  if (i === 6) return [{ v: Math.round(2600 * (0.25 + 0.75 * th) / 100) * 100, pre: '~', unit: 'rpm', label: 'Fan shaft', sl: 'fan', dec: 0, sep: 1 },
+                       { v: Math.round(10500 * (0.6 + 0.4 * th) / 100) * 100, pre: '~', unit: 'rpm', label: 'Core shaft', sl: 'core', dec: 0, sep: 1 }];
+  return [{ v: Math.round(100 * th), pre: '', unit: '%', label: 'Thrust setting', sl: 'thrust', dec: 0 },
+          { v: +(0.25 + 2.75 * Math.pow(th, 1.3)).toFixed(1), pre: '~', unit: 'L/s', label: 'Fuel flow', sl: 'fuel', dec: 1 }];
 }
+/* change since the previous stop (air stops 1..5 only) */
+function roDeltas(i, th) {
+  if (i == null || i < 1 || i > 5) return null;
+  const pn = 'since the ' + STOPS[i - 1].name.toLowerCase();
+  const T0 = roundT(tempAtStop(i - 1, th)), T1 = roundT(tempAtStop(i, th)), P0 = roundP(presAtStop(i - 1, th)), P1 = roundP(presAtStop(i, th));
+  const dT = T1 - T0, dP = P1 - P0;
+  const t = Math.abs(dT) / Math.max(T0, T1, 1) < .01 ? { dir: '', txt: 'unchanged ' + pn, sr: 'unchanged' } : { dir: dT > 0 ? 'up' : 'dn', txt: `${fmtInt(Math.abs(dT))} °C ${pn}`, sr: `${dT > 0 ? 'up' : 'down'} ${fmtInt(Math.abs(dT))} degrees ${pn}` };
+  const ad = roundP(Math.abs(dP));
+  const p = Math.abs(dP) / Math.max(P0, P1, 1) < .06 ? { dir: '', txt: 'almost unchanged', sr: 'almost unchanged' } : { dir: dP > 0 ? 'pu' : 'pd', txt: `${ad}× ${pn}`, sr: `${dP > 0 ? 'up' : 'down'} ${ad} times ${pn}` };
+  return [t, p];
+}
+/* one colour per stop (item 14) */
+function stopColour(i, th) { if (i == null) return '#f4f1ea'; if (i === 6) return '#7fb2ff'; if (i === 7) return '#f4f1eab8'; return rampCSS(tOfT(tempAtStop(i, th))); }
 const detentName = v => v >= 95 ? 'Take-off' : v >= 75 ? 'Climb' : v >= 40 ? 'Cruise' : 'Idle';
 
 /* module homes on the engine (§2.9) */
@@ -623,6 +810,11 @@ const MODHOME = {
   H: { stop: 4, r: [[1.0, 2.7]] }, X: { stop: 4, r: [[1.0, 2.7]] }, S: { stop: 6, shafts: true }, K: { stop: 7, fadec: true },
   O: { stop: null, exploded: true }, N: { stop: 1, r: [[-3.8, -2.2]] }
 };
+/* module deep dives (empty until they are written). Shape:
+   DIVES.F = { title: 'Foundations', mins: 25, blurb: '...', href: '#dive-f' or 'https://...' }
+   Modules without an entry render nothing. */
+const DIVES = Object.assign({}, W_.__JET_DIVES || {});
+const diveProg = k => { const v = parseFloat(store.get('jet-dive-' + k)); return isNaN(v) ? 0 : clamp(v, 0, 1); };
 const isPlainHome = k => { const h = MODHOME[k]; return h.stop == null && !h.heat && !h.exploded; };
 
 /* ---------- next up (§5.8) ---------- */
@@ -2059,7 +2251,7 @@ const ICONS = {
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   chev: '<path d="M9.5 6l6 6-6 6"/>', chevL: '<path d="M14.5 6l-6 6 6 6"/>',
   back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
-  explode: '<circle cx="7" cy="15.5" r="3.6"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="8.5" r="3.6"/>',
+  explode: '<rect x="6.2" y="7" width="3" height="10" rx="1.3"/><rect x="10.5" y="4.5" width="3" height="15" rx="1.3"/><rect x="14.8" y="7" width="3" height="10" rx="1.3"/><path d="M4 12H1.6M3 10.4L1.6 12 3 13.6M20 12h2.4M21 10.4l1.4 1.6-1.4 1.6"/>',
   heat: '<path d="M10 5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 10v7"/>',
   reset: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5"/>',
   controls: '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.2"/><circle cx="15" cy="16" r="2.2"/>',
@@ -2103,8 +2295,24 @@ function computeLayout() {
   a.classList.toggle('short', LAY.short); a.classList.toggle('narrow', LAY.narrow); a.classList.toggle('tiny', LAY.tiny);
   a.classList.toggle('narrowrail', LAY.cls === 'phone' || LAY.narrow);
   LAY.sheetW = LAY.cls === 'wide' ? Math.min(600, W * .46) : 0;
-  LAY.sheetH = Math.round(Math.min(H * .46, 372));
+  LAY.sheetH = phoneSheetH();
+  topClasses();
   return LAY;
+}
+/* top-bar width rules: short wordmark below ~1000 px (or when the course sheet leaves little room), pills fold into a Controls popover below 760 px */
+function topClasses() {
+  const a = app(), W = LAY.W;
+  a.classList.toggle('mid', LAY.cls !== 'phone' && (W < 1000 || (LAY.cls === 'wide' && S.layer === 'course' && W - LAY.sheetW < 760)));
+  a.classList.toggle('slim', LAY.cls === 'pane' && W < 760);
+}
+/* phone sheet: stops get min(50% of H, 400); home and finish cards take their content height (min 260) */
+function phoneSheetH() {
+  const H = LAY.H;
+  if (S.stage === 'stop' || S.stage === 'intro') return Math.round(LAY.sheetUser ? Math.min(LAY.sheetUser, H * .78) : Math.min(H * .5, 400));
+  const ci = $('#cap .capin');
+  const hC = ci && ci.offsetHeight ? ci.offsetHeight : 0;
+  if (!hC) return Math.round(Math.min(H * .5, 400));
+  return Math.round(clamp(20 + 64 + 4 + hC + 16 + 68, 260, H * .78));
 }
 function safeFor(W, H, cls, o) {
   o = o || {};
@@ -2119,12 +2327,13 @@ function safeFor(W, H, cls, o) {
     const bottom = Math.max(140, capTop - 16);
     return { x: 24, y: 56, w: W - 84 - 24, h: bottom - 56 };
   }
-  const sh = o.sheetH != null ? o.sheetH : Math.round(Math.min(H * .46, 372));
+  const sh = o.sheetH != null ? o.sheetH : Math.round(Math.min(H * .5, 400));
   return { x: 8, y: 52, w: W - 16, h: Math.max(120, H - sh - 8 - 52) };
 }
 function computeSafe() {
   const cap = $('#cap');
   let capTop = null;
+  if (LAY.cls === 'phone') { LAY.sheetH = phoneSheetH(); cap && cap.classList.toggle('fit', S.stage !== 'stop'); }
   if (LAY.cls === 'pane' && cap) { const r = cap.getBoundingClientRect(); if (r.height > 0) { capTop = r.top; LAY.hasLayout = true; } }
   LAY.safe = safeFor(LAY.W, LAY.H, LAY.cls, { courseOpen: S.layer === 'course', capHidden: false, capTop, sheetH: LAY.sheetH });
   const a = app(); a.style.setProperty('--capTop', (capTop != null ? capTop : LAY.safe.y + LAY.safe.h + 16) + 'px');
@@ -2136,82 +2345,130 @@ function computeSafe() {
 }
 
 /* ---------- readouts with count animation ---------- */
-const RO = { shown: null, from: null, to: null, t0: 0, dur: 600, els: null };
+const RO = { shown: null, from: null, to: null, t0: 0, dur: 600, els: null, dTh: null };
 function fmtRO(r, v) { const n = r.dec ? v.toFixed(r.dec) : (r.sep ? fmtInt(v) : String(Math.round(v))); return (r.pre || '') + n; }
 function setReadoutTargets(list, animate) {
   if (!list) { RO.to = null; return; }
   RO.from = RO.shown && RO.shown.length === list.length && animate ? RO.shown.map(x => x) : list.map(r => r.v);
   RO.to = list; RO.t0 = now(); RO.dur = animate && !S.reducedMotion ? 600 : 0;
 }
+const ARROW = { up: '▲', dn: '▼', pu: '▲', pd: '▼' };
+const deltaHTML = d => d ? `${d.dir ? `<i class="ar ${d.dir === 'up' ? 'up' : d.dir === 'dn' ? 'dn' : 'p'}" aria-hidden="true">${ARROW[d.dir]}</i><span class="sr">${esc(d.sr)}</span><span aria-hidden="true">${esc(d.txt)}</span>` : `<span>${esc(d.txt)}</span>`}` : '';
 function tickReadouts() {
   if (!RO.to) return;
   const p = RO.dur ? clamp((now() - RO.t0) / RO.dur, 0, 1) : 1, k = easeOut(p);
   RO.shown = RO.to.map((r, i) => lerp(RO.from[i], r.v, k));
-  $$('#cap .ro').forEach((el, i) => { const r = RO.to[i]; if (!r) return; const v = el.querySelector('.v b'); const s = fmtRO(r, p < 1 ? RO.shown[i] : r.v); if (v && v.textContent !== s) v.textContent = s; const l = el.querySelector('.l'); if (l && l.textContent !== r.label) l.textContent = r.label; });
+  const phone = LAY.cls === 'phone';
+  $$('#cap .ro').forEach((el, i) => { const r = RO.to[i]; if (!r) return; const v = el.querySelector('.v b'); const s = fmtRO(r, p < 1 ? RO.shown[i] : r.v); if (v && v.textContent !== s) v.textContent = s; const l = el.querySelector('.l'); const lt = phone ? r.sl : r.label; if (l && l.textContent !== lt) l.textContent = lt; });
+  /* deltas follow the lever */
+  if (RO.dTh !== APP.thS && S.stage === 'stop') {
+    RO.dTh = APP.thS; const ds = roDeltas(S.stop, APP.thS);
+    if (ds) { if (phone) { const e = $('#cap .numl .dl'); if (e) { const h = phoneDelta(ds); if (e.innerHTML !== h) e.innerHTML = h; } } else $$('#cap .ro .dl').forEach((e, i) => { const h = deltaHTML(ds[i]); if (e.innerHTML !== h) e.innerHTML = h; }); }
+  }
+  if (p < 1 || RO.lastPh !== RO.shown.join()) { RO.lastPh = RO.shown.join(); updatePlayLabel(); }
 }
-const roHTML = list => list ? `<div class="nums">${list.map(r => `<div class="ro"><div class="v"><b style="font-weight:500">${fmtRO(r, r.v)}</b><span class="u">${esc(r.unit)}</span></div><div class="l">${esc(r.label)}</div></div>`).join('')}</div>` : '';
+function phoneDelta(ds) {
+  const part = (d, t) => `<i class="ar ${t ? d.dir : 'p'}" aria-hidden="true">${ARROW[d.dir]}</i><span class="sr">${/up|pu/.test(d.dir) ? 'up' : 'down'} </span>${esc(d.txt.replace(/ since.*/, ''))}`;
+  const since = (ds[0].txt.match(/since.*/) || [''])[0];
+  if (!ds[0].dir) return `Temperature unchanged, ${part(ds[1], 0)} ${esc(since)}`;
+  if (!ds[1].dir) return `${part(ds[0], 1)} ${esc(since)}, pressure almost unchanged`;
+  return `${part(ds[0], 1)}, ${part(ds[1], 0)} ${esc(since)}`;
+}
+function roHTML(list, i) {
+  if (!list) return '';
+  const ds = roDeltas(i, APP.thS);
+  if (LAY.cls === 'phone') {
+    return `<div class="numl">${list.map((r, k) => `${k ? '<span class="sep" aria-hidden="true">·</span>' : ''}<span class="ro"><span class="v"><b style="font-weight:500">${fmtRO(r, r.v)}</b><span class="u">${esc(r.unit)}</span></span><span class="l">${esc(r.sl)}</span></span>`).join('')}${ds ? `<span class="dl">${phoneDelta(ds)}</span>` : ''}</div>`;
+  }
+  return `<div class="nums">${list.map((r, k) => `<div class="ro"><div class="v"><b style="font-weight:500">${fmtRO(r, r.v)}</b><span class="u">${esc(r.unit)}</span></div><div class="l">${esc(r.label)}</div>${ds ? `<div class="dl">${deltaHTML(ds[k])}</div>` : ''}</div>`).join('')}</div>`;
+}
 
 /* ---------- caption ---------- */
-function deeperHTML(keys) { return `<div class="deeper">${keys.map(k => `<button class="lnk" type="button" data-act="mod" data-k="${k}">Go deeper: ${esc(MOD[k].tag)}${ico('chev')}</button>`).join('')}</div>`; }
+const diveLine = k => DIVES[k] ? `Deep dive: ${DIVES[k].title} · ${DIVES[k].mins || 25} min` : '';
+function deeperItems(keys) {
+  const out = [];
+  keys.forEach(k => { if (DIVES[k] && DIVES[k].href) out.push({ dive: k, label: diveLine(k), sub: MOD[k].name, k }); });
+  keys.forEach(k => out.push({ k, label: MOD[k].tag, sub: MOD[k].name }));
+  return out;
+}
+const diveAttrs = k => { const h = DIVES[k].href, ext = /^https?:/.test(h); return `href="${esc(h)}"${ext ? ' target="_blank" rel="noopener"' : ''} data-dive="${k}"`; };
+function deeperHTML(keys, phone) {
+  const items = deeperItems(keys);
+  if (phone) return `<div class="gdrows">${items.map(it => it.dive ? `<a class="qlnk" ${diveAttrs(it.dive)}>${esc(it.label)}</a>` : `<button class="qlnk" type="button" data-act="mod" data-k="${it.k}">Go deeper: ${esc(it.label)}</button>`).join('')}</div>`;
+  if (items.length === 1) return `<span class="gdw"><button class="qlnk" type="button" data-act="mod" data-k="${items[0].k}" aria-label="Go deeper: ${esc(items[0].label)}">Go deeper</button></span>`;
+  return `<span class="gdw"><button class="qlnk" type="button" data-act="gmenu" aria-haspopup="true" aria-expanded="false" aria-controls="gmenu">Go deeper</button><span class="gmenu" id="gmenu" role="menu">${items.map(it => it.dive ? `<a role="menuitem" ${diveAttrs(it.dive)}>${ico(it.k)}<span>${esc(it.label)}<small>${esc(it.sub)}</small></span></a>` : `<button role="menuitem" type="button" data-act="mod" data-k="${it.k}">${ico(it.k)}<span>${esc(it.label)}<small>${esc(it.sub)}</small></span></button>`).join('')}</span></span>`;
+}
+function tryActLabel(s) { const a = s.tryAct; if (!a) return null; if (a.kind === 'look' && !SC.cam) return null; return a.kind === 'heat' && S.heat ? a.labelOn : a.label; }
+function firstRouteModule() { return ROUTE.find(k => modStats(k).done < modStats(k).total) || ROUTE[0]; }
 function capModel() {
   const st = S, fb = APP.mode === '2d' && !APP.fbNoteShown;
   if (st.stage === 'stop' && st.stop != null) {
     const i = st.stop, s = STOPS[i];
     return {
-      key: 'stop' + i, eyebrow: `${i + 1} of 8 · ${s.name}`, title: s.title, ro: readouts(i, APP.thS),
-      body: s.body, like: s.like, tryIt: s.tryIt, foot: s.foot, deeper: s.deeper,
+      key: 'stop' + i, stop: i, eyebrow: `${i + 1} of 8 · ${s.name}`, title: s.title, ro: readouts(i, APP.thS),
+      body: s.body, like: s.like, tryIt: s.tryIt, tryAct: tryActLabel(s), foot: s.foot, deeper: s.deeper,
       prev: i > 0 ? `Previous: ${STOPS[i - 1].name}` : null,
       primary: i < 7 ? { label: `Next: ${STOPS[i + 1].name}`, act: 'next' } : { label: 'Finish', act: 'finish' }
     };
   }
-  if (st.stage === 'finish') return { key: 'finish', eyebrow: "That's a jet engine", title: 'Suck, squeeze, burn, blow', body: 'You just followed one breath of air from 15 °C to 1,600 °C and out the back. In the real engine that takes less than a tenth of a second. Now let\'s find out why each part works.', primary: { label: 'Start the course', act: 'startCourse' }, link: { label: 'Keep exploring the engine', act: 'overview' } };
+  if (st.stage === 'finish') { const k = firstRouteModule(); return { key: 'finish', eyebrow: "That's a jet engine", title: 'Suck, squeeze, burn, blow', body: 'You just followed one breath of air from 15 °C to 1,600 °C and out the back. In the real engine that takes less than a tenth of a second. Now let\'s find out why each part works.', primary: { label: `Start module ${ROUTE.indexOf(k) + 1}: ${MOD[k].tag}`, act: 'mod', k }, link: { label: 'Keep exploring the engine', act: 'overview' } }; }
   /* overview home card */
-  if (tourMax == null) return { key: 'home0', eyebrow: 'Turbofan, cut open', title: 'Follow one breath of air', body: 'Drag to look around. Tap any part. Or let me take you through, front to back, in about two minutes.', primary: { label: 'Start the journey', act: 'start' }, fb };
-  if (tourMax !== 'done') return { key: 'homeR', eyebrow: 'Turbofan, cut open', title: 'Welcome back', body: `You got as far as the ${STOPS[tourMax].name.toLowerCase()}. Shall we carry on?`, primary: { label: 'Carry on', act: 'carry' }, link: { label: 'Start again', act: 'start' }, fb };
+  if (tourMax == null) return { key: 'home0', hero: true, eyebrow: 'A turbofan, cut open', title: 'Follow one breath of air', body: 'Every second this engine swallows over a tonne of air. Ride with one breath of it, front to back, and see what each part does to it.', primary: { label: 'Start the journey', act: 'start' }, link: { label: 'See the course', act: 'course' }, meta: '8 stops · about 2 minutes · then 13 modules, from first ideas to PhD level', fb };
+  if (tourMax !== 'done') return { key: 'homeR', eyebrow: 'A turbofan, cut open', title: 'Welcome back', body: `You got as far as the ${STOPS[tourMax].name.toLowerCase()}. Shall we carry on?`, primary: { label: 'Carry on', act: 'carry' }, link: { label: 'Start again', act: 'start' }, fb };
   const nu = nextUp(1)[0];
   if (!nu) return { key: 'homeAll', eyebrow: 'Next up for you', title: "You've learned all 171", body: "There's nothing left on my list. Time to write your own research paper.", primary: { label: 'Browse the course', act: 'course' }, fb };
   return { key: 'homeN' + nu.id, eyebrow: 'Next up for you', title: nu.name, analogyBody: nu.an, primary: { label: 'Open it', act: 'openNext', id: nu.id }, link: { label: 'Take the journey again', act: 'start' }, fb };
 }
 function capHTML(m) {
-  const cls = LAY.cls;
-  const eb = `<p class="eyebrow">${esc(m.eyebrow)}</p>`, h = `<h1 class="h1s">${esc(m.title)}</h1>`;
-  const body = m.body ? `<p class="body">${esc(m.body)}</p>` : m.analogyBody ? `<p class="like" style="font-size:20px;line-height:27px">${esc(m.analogyBody)}</p>` : '';
-  const heat = S.heat && m.like ? `<p class="heatnote">Colour now shows how hot the air is at each point.</p>` : '';
-  const like = m.like ? `<p class="likel">Think of it like</p><p class="like">${esc(m.like)}</p>` : '';
-  const tr = m.tryIt ? `<p class="try">${ico('hand')}<span><b>Try it:</b> ${esc(m.tryIt)}</span></p>` : '';
+  const cls = LAY.cls, isStop = m.stop != null, phone = cls === 'phone';
+  const eb = `<p class="eyebrow blk">${isStop ? '<i class="sdot" aria-hidden="true"></i>' : ''}${esc(m.eyebrow)}</p>`;
+  const h = m.hero ? `<h1 class="h1s hero blk">Follow <em>one breath</em> of air</h1>` : `<h1 class="h1s${isStop ? ' st' : ''} blk">${esc(m.title)}</h1>`;
+  const body = m.body ? `<p class="body${isStop ? ' st' : ''} blk">${esc(m.body)}</p>` : m.analogyBody ? `<p class="like blk" style="font-size:20px;line-height:27px">${esc(m.analogyBody)}</p>` : '';
+  const heat = S.heat && isStop ? `<p class="heatnote">Colour now shows how hot the air is at each point.</p>` : '';
+  const like = m.like ? `<p class="like st blk"><span class="sr">Think of it like: </span>${esc(m.like)}</p>` : '';
+  const pill = m.tryAct ? `<div class="tpw"><button class="tpill" type="button" data-act="try"${S.stop === 1 ? ` aria-pressed="${S.heat}"` : ''}>${esc(m.tryAct)}</button></div>` : '';
+  const tr = m.tryIt ? `<div class="try blk"><p class="tryl">${ico('hand')}<span><b>Try it:</b> ${esc(m.tryIt)}</span></p>${pill}</div>` : '';
   const foot = m.foot ? `<p class="foot">${esc(m.foot)}</p>` : '';
-  const deep = m.deeper ? deeperHTML(m.deeper) : '';
   const prev = m.prev ? `<button class="ib" type="button" data-act="prev" aria-label="${esc(m.prev)}" data-tip="Previous">${ico('chevL')}</button>` : '';
-  const prim = `<button class="btn-p" type="button" data-act="${m.primary.act}"${m.primary.id ? ` data-id="${m.primary.id}"` : ''} id="primary">${esc(m.primary.label)}${ico('chev')}</button>`;
-  const link = m.link ? `<button class="lnk" type="button" data-act="${m.link.act}">${esc(m.link.label)}</button>` : '';
+  const prim = `<button class="btn-p" type="button" data-act="${m.primary.act}"${m.primary.id ? ` data-id="${m.primary.id}"` : ''}${m.primary.k ? ` data-k="${m.primary.k}"` : ''} id="primary"><span style="overflow:hidden;text-overflow:ellipsis">${esc(m.primary.label)}</span>${ico('chev')}</button>`;
+  const link = m.link ? `<button class="qlnk" type="button" data-act="${m.link.act}">${esc(m.link.label)}</button>` : '';
+  const meta = m.meta ? `<p class="hmeta blk">${esc(m.meta)}</p>` : '';
   const fbn = m.fb ? `<p class="fbnote">You're seeing the 2D section because this device can't run the 3D engine.</p>` : '';
-  const ro = roHTML(m.ro);
-  const more = LAY.short && m.body ? `<button class="lnk more" type="button" data-act="more">More</button>` : '';
-  if (cls === 'phone') {
-    return { scroll: eb + h + ro + body + heat + like + tr + deep + foot + (m.link ? `<div class="homeacts">${link}</div>` : '') + fbn, nav: prev + prim };
+  const ro = roHTML(m.ro, m.stop);
+  const roB = ro ? ro.replace(/^<div class="(nums|numl)">/, '<div class="$1 blk">') : '';
+  const khint = isStop && m.stop <= 1 && tourMax !== 'done' && !APP.usedArrow && !phone ? `<span class="khint" aria-hidden="true">or press →</span>` : '';
+  const deep = m.deeper ? deeperHTML(m.deeper, phone) : '';
+  const more = LAY.short && m.body ? `<button class="qlnk more" type="button" data-act="more">More</button>` : '';
+  const scr = 'tabindex="0" role="group" aria-label="About this stop"';
+  if (phone) {
+    const ctl = `<button class="ib ctlb" type="button" id="ctlBtn" data-act="ctl" aria-expanded="${!!APP.ctlOpen}" aria-controls="ctlPop" aria-label="Controls">${ico('controls')}</button>`;
+    if (isStop) return { scroll: eb + h + like + roB + body + heat + tr + foot + (deep ? `<div class="blk">${deep}</div>` : ''), nav: ctl + prev + prim };
+    return { scroll: eb + h + body + (m.link ? `<div class="homeacts blk">${link}</div>` : '') + meta + fbn, nav: ctl + prim };
   }
-  const isStop = !!m.like;
   const shortHide = LAY.short && !APP.capMore;
+  const nav = `<div class="navrow blk">${prev}${prim}${khint}${deep}</div>`;
   if (cls === 'pane' && !LAY.narrow) {
-    if (isStop) return `<div class="c2"><div class="cl">${eb}${h}${ro}<div class="navrow">${prev}${prim}</div></div><div class="cr">${shortHide ? more : body + heat + like + tr + deep + foot}</div></div>`;
-    return `<div class="c2"><div class="cl">${eb}${h}<div class="homeacts">${prim}${link}</div></div><div class="cr">${body}${fbn}</div></div>`;
+    if (isStop) return `<div class="c2"><div class="cl">${eb}${h}${roB}${foot}${nav}</div><div class="cr" ${scr}>${shortHide ? more : like + body + heat + tr}</div></div>`;
+    return `<div class="c2"><div class="cl">${eb}${h}<div class="homeacts blk">${prim}${link}</div></div><div class="cr">${body}${meta}${fbn}</div></div>`;
   }
-  if (isStop) return eb + h + ro + `<div class="capbody">${shortHide ? more : body + heat + like + tr + deep + foot}</div>` + `<div class="navrow">${prev}${prim}</div>`;
-  return eb + h + body + `<div class="homeacts">${prim}${link}</div>` + fbn;
+  if (isStop) return eb + h + `<div class="capbody" ${scr}>${shortHide ? more : like + body + roB + heat + tr + foot}</div>` + nav;
+  return eb + h + body + `<div class="homeacts blk">${prim}${link}</div>` + meta + fbn;
 }
 let capKey = null;
 function renderCaption(force) {
   const cap = $('#cap'); if (!cap) return;
   const m = capModel();
-  const key = m.key + '|' + LAY.cls + LAY.narrow + LAY.short + (S.heat && m.like ? 'h' : '') + (APP.capMore ? 'm' : '');
+  const key = m.key + '|' + LAY.cls + LAY.narrow + LAY.short + (S.heat && m.like ? 'h' : '') + (APP.capMore ? 'm' : '') + (m.tryAct || '') + (m.primary.label);
   setReadoutTargets(m.ro ? readouts(S.stop, APP.thS) : null, capKey && capKey.split('|')[0] !== m.key);
   if (key === capKey && !force) return;
-  const swap = capKey && capKey.split('|')[0] !== m.key && !S.reducedMotion;
-  capKey = key;
+  const newKey = !capKey || capKey.split('|')[0] !== m.key;
+  const swap = capKey && newKey && !S.reducedMotion;
+  capKey = key; RO.dTh = null;
+  app().classList.toggle('instop', m.stop != null);
   const fill = () => {
-    const html = capHTML(m);
+    const html = capHTML(capModel());
     if (LAY.cls === 'phone') {
-      if (!$('#cap .capscroll')) cap.innerHTML = `<div class="grab" aria-hidden="true"><i></i></div><div class="railslot"></div><div class="capscroll"><div class="capin"></div></div><div class="capnav"></div>`;
+      if (!$('#cap .capscroll')) cap.innerHTML = `<div class="grab" aria-hidden="true"><i></i></div><div class="railslot"></div><div class="capscroll" tabindex="0" role="group" aria-label="About this stop"><div class="capin"></div></div><div class="capnav"></div>`;
       $('#cap .capin').innerHTML = html.scroll; $('#cap .capnav').innerHTML = html.nav;
       const slot = $('#cap .railslot'), rail = $('#rail'); if (rail.parentNode !== slot) slot.appendChild(rail);
       $('#cap .capscroll').scrollTop = 0;
@@ -2220,6 +2477,9 @@ function renderCaption(force) {
       if (!$('#cap > .capin')) cap.innerHTML = '<div class="capin"></div>';
       $('#cap > .capin').innerHTML = html;
     }
+    const ci = $('#cap .capin');
+    ci.classList.toggle('noanim', !newKey);
+    $$('.blk', cap).forEach((e, n) => e.style.setProperty('--i', n));
     tickReadouts();
     UI.afterCaption && UI.afterCaption();
   };
@@ -2258,18 +2518,20 @@ function renderRail() {
   const g = railGeom(), rail = $('#rail'), svg = $('svg.rs', rail), ol = $('ol', rail);
   rail.style.setProperty('--nodeTop', (g.lineY - 16) + 'px');
   if (ol.children.length !== 8) {
-    ol.innerHTML = STOPS.map((s, i) => `<li><button class="rn" type="button" data-stop="${i}"><span class="d"></span><span class="t">${s.name}</span><span class="num">${i + 1}</span></button></li>`).join('');
+    ol.innerHTML = STOPS.map((s, i) => `<li><button class="rn" type="button" data-stop="${i}"><span class="d"></span><span class="t">${s.name}</span></button></li>`).join('');
   }
   const slot = Math.max(40, Math.min(120, (g.xs[1] - g.xs[0])));
   $$('li', ol).forEach((li, i) => { li.style.left = g.xs[i] + 'px'; const b = li.firstChild; b.style.width = (i >= 6 ? Math.min(slot, g.w * .1) : slot) + 'px'; });
   updateRail();
 }
+const RG = { Ty: null, Py: null, g: null };
 function updateRail() {
   const g = railGeom(), svg = $('#rail svg.rs'); if (!svg) return;
   const th = APP.thS, narrow = LAY.cls === 'phone' || LAY.narrow;
   const scale = g.phone ? .6 : .7;
   const Ty = T => g.chartH - 2 - (T / 1600) * g.chartH * scale;
   const Py = P => g.chartH - 2 - ((P - 1) / 39) * g.chartH * scale;
+  RG.Ty = Ty; RG.Py = Py; RG.g = g;
   const tp = STOPS.slice(0, 6).map((s, i) => [g.xs[i], Ty(tempAtStop(i, th))]);
   const pp = STOPS.slice(0, 6).map((s, i) => [g.xs[i], Py(presAtStop(i, th))]);
   const dT = monoPath(tp), dP = monoPath(pp);
@@ -2279,35 +2541,70 @@ function updateRail() {
   const vis = tourMax === 'done' ? 7 : tourMax == null ? -1 : tourMax;
   const finish = S.stage === 'finish';
   const peakT = roundT(tempAtStop(3, th)), peakP = roundP(presAtStop(2, th));
+  const sc = stopColour(active, th);
+  app().style.setProperty('--sc', sc);
+  const hi = APP.curveHi && now() - APP.curveHi < 300;
+  const drawing = finish && APP.finishT0 && now() - APP.finishT0 < 700;
+  /* playhead label position, so peak labels near it can step aside */
+  const phx = active != null && active <= 5 ? g.xs[active] : null;
+  let phW = 0; if (phx != null) { const r = readouts(active, th); phW = (`${fmtRO(r[0], r[0].v)} °C · ${fmtRO(r[1], r[1].v)}×`.length - 2) * 8.4 + 14; }
+  const phL = phx != null ? clamp(phx, phW / 2, g.w - phW / 2) - phW / 2 : 0;
+  const near = (x, txt) => { if (phx == null) return false; if (Math.abs(x - phx) < 70) return true; const w = (txt || '').length * 8.4; return x + w / 2 > phL - 8 && x - w / 2 < phL + phW + 8; };
   let s = `<defs><linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="${g.xs[0]}" y1="0" x2="${g.xs[5]}" y2="0">${stops}</linearGradient></defs>`;
   s += `<g class="chart">`;
-  s += `<path d="${area}" fill="url(#rg)" fill-opacity="${finish ? .4 : .28}"/>`;
-  s += `<path d="${dT}" fill="none" stroke="url(#rg)" stroke-width="${S.heat ? 3 : 2}" stroke-linecap="round"/>`;
+  s += `<path d="${area}" fill="url(#rg)" fill-opacity="${finish ? .4 : .4}"/>`;
+  s += `<path class="tline${drawing ? ' draw' : ''}" d="${dT}"${drawing ? ' pathLength="1"' : ''} fill="none" stroke="url(#rg)" stroke-width="${hi || S.heat ? 3 : 2}" stroke-opacity="${hi ? 1 : .92}" stroke-linecap="round"/>`;
+  const tc = rampCSS(tOfT(tempAtStop(3, th)));
   if (!narrow) {
-    s += `<path d="${dP}" fill="none" stroke="#f4f1eab8" stroke-width="1.5" stroke-dasharray="4 4"/>`;
-    s += `<text class="pk" x="${f3(g.xs[2])}" y="${f3(Py(presAtStop(2, th)) - 6)}" text-anchor="middle">${peakP}×</text>`;
-    s += `<text class="pk" x="${f3(g.xs[3])}" y="${f3(Ty(tempAtStop(3, th)) - 6)}" text-anchor="middle">${fmtInt(peakT)} °C</text>`;
-  } else {
-    s += `<text class="pk" x="${f3(g.xs[3] + 10)}" y="${f3(Math.max(13, Ty(tempAtStop(3, th)) + 5))}">${fmtInt(peakT)} °C</text>`;
+    s += `<path d="${dP}" fill="none" stroke="#f4f1eacc" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    const px = g.xs[2], tx = g.xs[3];
+    s += `<text class="pk" x="${f3(px)}" y="${f3(Py(presAtStop(2, th)) - 6)}" text-anchor="middle"${near(px, peakP + '× pressure') ? ' opacity="0"' : ''}>${peakP}× pressure</text>`;
+    s += `<text class="pk" x="${f3(tx)}" y="${f3(Ty(tempAtStop(3, th)) - 6)}" text-anchor="middle" style="fill:${tc}"${near(tx, fmtInt(peakT) + ' °C') ? ' opacity="0"' : ''}>${fmtInt(peakT)} °C</text>`;
+  } else if (phx == null || Math.abs(g.xs[3] - phx) > 70) {
+    s += `<text class="pk" x="${f3(g.xs[3])}" y="${f3(Ty(tempAtStop(3, th)) - 6)}" text-anchor="middle" style="fill:${tc}">${fmtInt(peakT)} °C</text>`;
   }
-  if (LAY.cls === 'wide') s += `<text class="segcap" x="0" y="14">The air's path</text><text class="segcap" x="${f3(g.w * .79)}" y="14">What runs it</text>`;
+  if (LAY.cls === 'wide') s += `<text class="segcap" x="0" y="14"${phx != null && phL < 120 ? ' opacity="0"' : ''}>The air's path</text><text class="segcap" x="${f3(g.w * .79)}" y="14">What runs it</text>`;
   s += `</g>`;
   /* node line + progress */
   const ln = (a, b, c) => `<line x1="${f3(a)}" y1="${g.lineY}" x2="${f3(b)}" y2="${g.lineY}" stroke="${c}" stroke-width="1"/>`;
-  s += ln(g.xs[0], g.xs[5], '#f4f1ea29') + ln(g.xs[6], g.xs[7], '#f4f1ea29');
+  s += ln(g.xs[0], g.xs[5], '#f4f1ea66') + ln(g.xs[6], g.xs[7], '#f4f1ea66');
   if (active != null) { if (active <= 5) s += ln(g.xs[0], g.xs[active], '#f4f1eab8'); else { s += ln(g.xs[0], g.xs[5], '#f4f1eab8'); s += ln(g.xs[6], g.xs[active], '#f4f1eab8'); } }
-  if (active != null && active <= 5) {
+  if (phx != null) {
     const y = Ty(tempAtStop(active, th));
-    s += `<line x1="${f3(g.xs[active])}" y1="${g.lineY - 8}" x2="${f3(g.xs[active])}" y2="${f3(y)}" stroke="#f4f1ea99" stroke-width="1"/><circle cx="${f3(g.xs[active])}" cy="${f3(y)}" r="3" fill="#f4f1ea"/>`;
+    s += `<line x1="${f3(phx)}" y1="${g.lineY - 8}" x2="${f3(phx)}" y2="${f3(y)}" stroke="#f4f1ea99" stroke-width="1"/><circle cx="${f3(phx)}" cy="${f3(y)}" r="4" fill="${sc}" stroke="#0c0f14" stroke-width="1.5"/>`;
+    s += `<g id="phl"><rect rx="6" fill="#171b22" fill-opacity=".9"/><text class="phl" text-anchor="middle"></text></g>`;
   }
   svg.innerHTML = s;
+  updatePlayLabel();
+  if (S.stage !== 'overview' || APP.hoverStop == null) { const rt = $('#rtip'); rt && rt.classList.remove('on'); }
+  const lblIdx = narrow ? (active != null ? [active] : [0, 5]) : null;
   $$('#rail .rn').forEach((b, i) => {
     const cur = active === i;
     cur ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
     b.classList.toggle('vis', i <= vis && !cur);
     b.classList.toggle('hov', APP.hoverStop === i && !cur);
     b.setAttribute('aria-label', `${STOPS[i].name}, stop ${i + 1} of 8${i <= vis ? ', visited' : ''}`);
+    if (lblIdx) {
+      const on = lblIdx.includes(i); b.classList.toggle('lbl', on);
+      const t = b.querySelector('.t');
+      if (on && t) { const w = t.offsetWidth || STOPS[i].name.length * 8, x = g.xs[i]; const dx = clamp(x - w / 2, 0, g.w - w) - (x - w / 2); t.style.transform = dx ? `translateX(${f3(dx)}px)` : ''; }
+    } else { b.classList.remove('lbl'); const t = b.querySelector('.t'); if (t && t.style.transform) t.style.transform = ''; }
   });
+}
+/* live playhead label, "50 °C · 1.5×", counting with the readouts */
+function updatePlayLabel() {
+  const gEl = $('#phl'); if (!gEl || !RG.g || S.stage !== 'stop' || S.stop == null || S.stop > 5) return;
+  const i = S.stop, th = APP.thS, g = RG.g;
+  const r = RO.to && RO.shown && RO.to.length === 2 && RO.to[0].unit === '°C' ? RO.to.map((x, k) => fmtRO(x, RO.shown[k])) : null;
+  const ro = readouts(i, th);
+  const txt = `${(r ? r[0] : fmtRO(ro[0], ro[0].v)).replace('~', '')} °C · ${(r ? r[1] : fmtRO(ro[1], ro[1].v)).replace('~', '')}×`;
+  const t = gEl.querySelector('text'), rc = gEl.querySelector('rect');
+  if (t.textContent !== txt) t.textContent = txt;
+  const w = txt.length * 8.4 + 14, h = 22, y = RG.Ty(tempAtStop(i, th));
+  const cx = clamp(g.xs[i], w / 2, g.w - w / 2);
+  const top = y - 10 - h;
+  rc.setAttribute('x', f3(cx - w / 2)); rc.setAttribute('y', f3(top)); rc.setAttribute('width', f3(w)); rc.setAttribute('height', h);
+  t.setAttribute('x', f3(cx)); t.setAttribute('y', f3(top + 16));
 }
 
 /* ---------- instrument column ---------- */
@@ -2317,38 +2614,51 @@ function syncLever() {
   if (+thr.value !== v) thr.value = v; if (thr2 && +thr2.value !== v) thr2.value = v;
   const name = detentName(v);
   $('#leverName').textContent = name; if ($('#thr2n')) $('#thr2n').textContent = name;
+  $$('#lever .tl').forEach(e => e.classList.toggle('cur', e.textContent === name));
   const vt = `${name}, ${v} percent`; thr.setAttribute('aria-valuetext', vt); thr2 && thr2.setAttribute('aria-valuetext', vt);
   $('#thumb').style.top = ((1 - v / 100) * (168 - 28)) + 'px';
   $('#leverFill').style.height = (v / 100 * 168) + 'px';
   const ex = S.exploded, ht = S.heat;
   [['#xplBtn', ex], ['#xpl2', ex], ['#heatBtn', ht], ['#heat2', ht]].forEach(([s, on]) => { const b = $(s); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-  const xl = ex ? 'Assemble' : 'Explode'; $('#xplBtn').setAttribute('aria-label', xl); $('#xplBtn').setAttribute('data-tip', xl); $('#xpl2 span').textContent = 'Exploded view';
-  const pl = APP.playMotion ? 'Pause motion' : 'Play motion';
-  $('#playBtn').setAttribute('aria-label', pl); $('#playBtn').setAttribute('data-tip', pl); $('#playBtn').setAttribute('aria-pressed', APP.playMotion ? 'true' : 'false'); $('#playBtn svg').innerHTML = ICONS[APP.playMotion ? 'pause' : 'play'];
+  $('#playBtn').setAttribute('aria-pressed', APP.playMotion ? 'true' : 'false'); $('#playBtn svg').innerHTML = ICONS[APP.playMotion ? 'pause' : 'play'];
   const p2 = $('#play2'); if (p2) { p2.hidden = !S.reducedMotion; p2.querySelector('span').textContent = 'Motion'; p2.setAttribute('aria-pressed', APP.playMotion ? 'true' : 'false'); }
+  const tp = $('#cap .tpill[aria-pressed]'); if (tp) tp.setAttribute('aria-pressed', ht ? 'true' : 'false');
 }
 
-/* ---------- leader line (§4.12) ---------- */
-function drawLeader(scr) {
+/* ---------- leader line and arrival pulse (§4.12, polish item 4) ---------- */
+function drawLeader() {
   const svg = $('#leader'); if (!svg) return;
-  const i = APP.hoverStop != null ? APP.hoverStop : (S.stage === 'stop' ? S.stop : null);
-  if (i == null || !scr || S.layer === 'course' && LAY.cls !== 'wide' || APP.introActive || APP.dragging || (LAY.cls === 'phone' && APP.hoverStop != null && APP.hoverStop !== S.stop)) { if (svg.innerHTML) svg.innerHTML = ''; return; }
-  const a = scr;
-  if (!a.ok || a.x < 0 || a.x > LAY.W || a.y < 0 || a.y > LAY.H) { svg.innerHTML = ''; return; }
-  const rail = $('#rail').getBoundingClientRect();
-  const nx = rail.left + (RAIL.xs[i] || 0);
-  let pts;
-  if (LAY.cls === 'wide') {
-    const y0 = rail.top + (railGeom().lineY) - 10, y1 = rail.top - 16;
-    pts = [[nx, y0], [nx, y1], [a.x, y1], [a.x, a.y + 3]];
-    if (S.layer === 'course') pts = [[a.x, y1], [a.x, a.y + 3]];
-  } else {
-    const top = LAY.cls === 'phone' ? $('#cap').getBoundingClientRect().top - 2 : (APP.capTop || rail.top) - 10;
-    pts = [[nx, top], [nx, a.y], [a.x + (a.x > nx ? -3 : 3), a.y]];
-    if (Math.abs(nx - a.x) < 4) pts = [[nx, top], [a.x, a.y + 3]];
+  const rail = $('#rail');
+  let html = '', lead = false;
+  const cam = SC.cam && E.built && !APP.introActive;
+  /* one ring at the part on arrival in a stop */
+  if (cam && APP.pulse && S.stage === 'stop' && S.stop === APP.pulse.i && !S.reducedMotion) {
+    const p = (now() - APP.pulse.t0) / 900;
+    if (p >= 0 && p <= 1) { const a = project(SC.cam, anchorWorld(APP.pulse.i, S)); if (a.ok) html += `<circle class="pulse" cx="${f3(a.x)}" cy="${f3(a.y)}" r="${f3(6 + 16 * easeOut(p))}" opacity="${f3(.8 * (1 - p))}"/>`; }
+    else if (p > 1) APP.pulse = null;
   }
-  if (!rail.width && !rail.height) { svg.innerHTML = ''; return; }
-  svg.innerHTML = `<polyline points="${pts.map(p => f3(p[0]) + ',' + f3(p[1])).join(' ')}"/><circle cx="${f3(a.x)}" cy="${f3(a.y)}" r="3"/>`;
+  /* a leader only in overview, for hover or keyboard focus, never on phone */
+  const i = APP.hoverStop;
+  if (cam && i != null && S.stage === 'overview' && LAY.cls !== 'phone' && S.layer !== 'course' && !APP.dragging) {
+    const a = project(SC.cam, anchorWorld(i, S)), r = rail.getBoundingClientRect();
+    if (a.ok && a.x >= 0 && a.x <= LAY.W && a.y >= 0 && a.y <= LAY.H && r.width) {
+      const nx = r.left + (RAIL.xs[i] || 0), y0 = r.top + railGeom().lineY - 10;
+      const tip = $('#rtip'), th = tip && tip.classList.contains('on') ? tip.offsetHeight + 8 : 0;
+      const y1 = r.top - 8 - th;
+      html += `<polyline points="${f3(nx)},${f3(y0)} ${f3(nx)},${f3(y1)} ${f3(a.x)},${f3(a.y + 6)}"/><circle cx="${f3(a.x)}" cy="${f3(a.y)}" r="6"/>`;
+      lead = true;
+    }
+  }
+  rail.classList.toggle('lead', lead);
+  if (svg.innerHTML !== html) svg.innerHTML = html;
+}
+/* hover preview card above a rail node (item 12) */
+function showRailTip(i) {
+  const tip = $('#rtip'); if (!tip) return;
+  if (i == null || LAY.cls === 'phone' || S.stage !== 'overview') { tip.classList.remove('on'); return; }
+  tip.querySelector('b').textContent = STOPS[i].title; tip.querySelector('span').textContent = `Stop ${i + 1} of 8`;
+  const w = tip.offsetWidth || 200, x = clamp(RAIL.xs[i] || 0, w / 2, RAIL.w - w / 2);
+  tip.style.left = x + 'px'; tip.classList.add('on');
 }
 
 /* ---------- the 2D section on the stage ---------- */
@@ -2435,27 +2745,34 @@ function updateSec2D(dt) {
    ================================================================ */
 const COURSE = { scroll: {}, lastFocus: null, expanded: {}, autoShown: {}, nudgeT: 0, lastView: null };
 const dots = l => `<span class="dots" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? 'f' : ''}"></i>`).join('')}</span>`;
-const lpill = l => `<span class="lpill">${dots(l)}${LV[l]}</span>`;
+const lpill = l => `<span class="lpill"><span class="sr">Level ${l} of 5: </span>${dots(l)}${LV[l]}</span>`;
 const sring = (done, total) => { const c = 2 * Math.PI * 11; return `<svg class="sring" viewBox="0 0 28 28" aria-hidden="true"><circle class="tr" cx="14" cy="14" r="11"/><circle class="vl" cx="14" cy="14" r="11" stroke-dasharray="${f3(c)}" stroke-dashoffset="${f3(c * (1 - done / total))}"/></svg>`; };
 const known = id => learned.has(id) || BY[id].l <= PROFS[S.profile][2];
 const missingPre = n => n.pre.filter(p => !known(p));
 
-function updateProgressUI() {
-  const n = learned.size, c = 2 * Math.PI * 9.5;
-  $('#cnt').textContent = `${n}/171`;
+function updateProgressUI(from) {
+  const n = learned.size, c = 2 * Math.PI * 9.5, cnt = $('#cnt');
+  cnt.classList.toggle('mods', !n);
+  clearInterval(COURSE.cntT);
+  if (!n) cnt.textContent = '13 modules';
+  else if (from != null && from < n && !S.reducedMotion) { let k = from; cnt.textContent = `${k}/171`; COURSE.cntT = setInterval(() => { k++; cnt.textContent = `${Math.min(k, n)}/171`; if (k >= n) clearInterval(COURSE.cntT); }, Math.max(60, 600 / Math.max(1, n - from))); }
+  else cnt.textContent = `${n}/171`;
   const r = $('#courseBtn .ring'); r.setAttribute('aria-label', `${n} of 171 ideas learned`);
   $('#courseBtn .ring .vl').setAttribute('stroke-dashoffset', f3(c * (1 - n / 171)));
 }
 function crumbHTML(v) {
-  const parts = [`<button type="button" class="sib" data-act="sheetBack" aria-label="Back">${ico('back')}</button>`];
+  const parent = v.view === 'home' ? 'the engine' : v.view === 'module' ? 'the course' : MOD[BY[v.id].m].tag;
+  const parts = [`<button type="button" class="sib" data-act="sheetBack" aria-label="Back to ${esc(parent)}">${ico('back')}</button>`];
+  const ph = LAY.cls === 'phone';
   if (v.view === 'home') parts.push(`<span class="cur">Course</span>`);
-  else if (v.view === 'module') parts.push(`<button type="button" data-act="crumbHome">Course</button><span class="sl">/</span><span class="cur">${esc(MOD[v.k].tag)}</span>`);
-  else { const n = BY[v.id]; parts.push(`<button type="button" data-act="crumbHome">Course</button><span class="sl">/</span>` + (LAY.cls === 'phone' ? '' : `<button type="button" data-act="mod" data-k="${n.m}">${esc(MOD[n.m].tag)}</button><span class="sl">/</span>`) + `<span class="cur">${esc(n.name)}</span>`); }
+  else if (v.view === 'module') parts.push((ph ? '' : `<button type="button" data-act="crumbHome">Course</button><span class="sl">/</span>`) + `<span class="cur">${esc(MOD[v.k].tag)}</span>`);
+  else { const n = BY[v.id]; parts.push((ph ? '' : `<button type="button" data-act="crumbHome">Course</button><span class="sl">/</span><button type="button" data-act="mod" data-k="${n.m}">${esc(MOD[n.m].tag)}</button><span class="sl">/</span>`) + `<span class="cur">${esc(n.name)}</span>`); }
   return parts.join('');
 }
 function moduleRow(k) {
   const m = MOD[k], st = modStats(k), done = st.done === st.total;
-  return `<button class="mrow" type="button" data-act="mod" data-k="${k}"><span class="gt">${ico(k)}</span><span class="tx"><span class="tg">${esc(m.tag)}</span><span class="fn">${esc(m.name)}</span></span><span class="mprog">${done ? `<span class="tickc" aria-label="Complete">${ico('tick')}</span>` : `${sring(st.done, st.total)}<span>${st.done}/${st.total}</span>`}</span>${ico('chev', 'chev')}</button>`;
+  const dv = DIVES[k] ? `<span class="dtag">Deep dive · ${DIVES[k].mins || 25} min</span>` : '';
+  return `<button class="mrow" type="button" data-act="mod" data-k="${k}"><span class="gt">${ico(k)}</span><span class="tx"><span class="tg">${esc(m.tag)}</span><span class="fn">${esc(m.name)}${dv}</span><span class="hk">${esc(m.hook)}</span></span><span class="mprog">${done ? `<span class="tickc" aria-label="Complete">${ico('tick')}</span>` : `${sring(st.done, st.total)}<span>${st.done}/${st.total}</span>`}</span>${ico('chev', 'chev')}</button>`;
 }
 function homeView() {
   const n = learned.size;
@@ -2467,17 +2784,18 @@ function homeView() {
     next = `<button class="big" type="button" data-act="concept" data-id="${a.id}">${lpill(a.l)}<h2>${esc(a.name)}</h2><p class="an">${esc(a.an)}</p><p class="mt">${esc(MOD[a.m].tag)}</p><span class="btn-p" aria-hidden="true">Start here${ico('chev')}</span></button>`;
     next += nu.slice(1).map(x => `<button class="crow2" type="button" data-act="concept" data-id="${x.id}"><span class="o">Or try</span><span class="tx"><span class="n">${esc(x.name)}</span><span class="m">${esc(MOD[x.m].tag)}</span></span>${ico('chev', 'chev')}</button>`).join('');
   }
+  const curLeg = LEGOF[firstRouteModule()];
+  const prof = `<div class="leg prof"><h2 class="slabel">How deep should I go?</h2><div class="seg" role="group" aria-label="Your level">${Object.entries(PROFS).map(([k, v]) => `<button type="button" data-act="prof" data-p="${k}" aria-pressed="${S.profile === k}">${v[0]}</button>`).join('')}</div><p class="segcap">${esc(PROFS[S.profile][1])}</p></div>`;
   const legs = LEGS.map((g, i) => {
     const complete = g.ks.every(k => modStats(k).done === modStats(k).total);
-    return `<div class="leg${complete ? ' done' : ''}"><span class="ld"><i>${complete ? ico('tick') : i + 1}</i></span><h3>${i + 1} · ${esc(g.t)}</h3><p class="lp">${esc(g.p)}</p>${g.ks.map(moduleRow).join('')}</div>`;
+    const tag = i === 0 && !n ? '<span class="stag">Start here</span>' : '';
+    return `<div class="leg${complete ? ' done' : ''}${i === curLeg && !complete ? ' cur' : ''}"><span class="ld"><i>${complete ? ico('tick') : i + 1}</i></span><h3>${i + 1} · ${esc(g.t)}${tag}</h3><p class="lp">${esc(g.p)}</p>${g.ks.map(moduleRow).join('')}</div>` + (i === 0 ? prof : '');
   }).join('');
   return `<div class="col">
 <h1 class="h1x" tabindex="-1" id="shTitle">The course</h1>
-<p class="sub">${n ? `171 ideas, from a balloon to a PhD. You've learned ${n}.` : '171 ideas, from a balloon to a PhD. Start anywhere, or let me suggest.'}</p>
+<p class="sub">${n ? `13 modules, 171 ideas, from a balloon to a PhD. You've learned ${n}.` : '13 modules, 171 ideas, from a balloon to a PhD. Start with the first one, or pick your own way in.'}</p>
 ${storageOK ? '' : `<p class="note">Progress can't be saved in this browser, so it will reset when you close the page.</p>`}
-<div class="seg" role="group" aria-label="Your level">${Object.entries(PROFS).map(([k, v]) => `<button type="button" data-act="prof" data-p="${k}" aria-pressed="${S.profile === k}">${v[0]}</button>`).join('')}</div>
-<p class="segcap">${esc(PROFS[S.profile][1])}</p>
-<h2 class="slabel">Next up for you</h2>
+<h2 class="slabel" style="margin-top:24px">Next up for you</h2>
 ${next}
 <h2 class="slabel">The route, in six legs</h2>
 <div class="route">${legs}</div>
@@ -2509,8 +2827,8 @@ function moduleView(k) {
   const row = n => {
     const ok = learned.has(n.id), miss = missingPre(n);
     const st = ok ? 'ok' : miss.length ? 'lk' : '';
-    const tip = miss.length ? `Builds on: ${miss.map(p => BY[p].name).join(', ')}` : '';
-    return `<div class="crow"><button class="st ${st}" type="button" data-act="toggle" data-id="${n.id}" aria-pressed="${ok}" aria-label="${ok ? 'Learned' : 'Mark as learned'}: ${esc(n.name)}"${tip ? ` data-tip="${esc(tip)}"` : ''}><i>${ok ? ico('tick') : ''}</i></button><button class="go" type="button" data-act="concept" data-id="${n.id}"><span class="tx"><span class="n">${esc(n.name)}</span><span class="a">${esc(n.an)}</span></span>${ico('chev', 'chev')}</button></div>`;
+    const tip = miss.length && !ok ? `Builds on: ${miss.map(p => BY[p].name).join(', ')}` : '';
+    return `<div class="crow" data-id="${n.id}"><button class="st ${st}" type="button" data-act="toggle" data-id="${n.id}" aria-pressed="${ok}" aria-label="${ok ? 'Learned' : 'Mark as learned'}: ${esc(n.name)}"${tip ? ` data-tip="${esc(tip)}"` : ''}><i>${ok ? ico('tick') : ''}</i></button><button class="go" type="button" data-act="concept" data-id="${n.id}"><span class="tx"><span class="n">${esc(n.name)}</span><span class="a">${esc(n.an)}</span>${tip ? `<span class="bon">${esc(tip)}</span>` : ''}</span>${ico('chev', 'chev')}</button></div>`;
   };
   const groups = levels.map(l => `<div class="lvh">${dots(l)}<span>${LV[l]}</span></div><div class="trail">${vis.filter(n => n.l === l).map(row).join('')}</div>`).join('');
   const hidLv = [...new Set(hidden.map(n => n.l))].map(l => LV[l]);
@@ -2523,7 +2841,8 @@ function moduleView(k) {
 <div class="mh"><span class="gt l">${ico(k)}</span><div><h1 class="h1x" tabindex="-1" id="shTitle">${esc(m.tag)}</h1><p class="fn">${esc(m.name)}</p></div></div>
 <p class="hook">${esc(m.hook)}</p>
 <div class="strip">${stripSVG(k)}<button class="btn-o" type="button" data-act="see" data-k="${k}">${showAgain ? 'Show it again' : 'See it in the engine'}</button></div>
-<div class="prog"><span>${st.done} of ${st.total} learned</span><span class="bar"><i style="width:${100 * st.done / st.total}%"></i></span></div>
+${diveCard(k)}
+<div class="sechd"><h2 class="slabel">The ideas, one at a time</h2><div class="prog"><span>${st.done} of ${st.total} learned</span><span class="bar"><i style="width:${100 * st.done / st.total}%"></i></span></div></div>
 ${groups}${disc}
 <div class="mfoot">${pk ? `<button class="slnk" type="button" data-act="mod" data-k="${pk}">${ico('chevL')}${esc(MOD[pk].tag)}</button>` : '<span></span>'}${nk ? `<button class="slnk" type="button" data-act="mod" data-k="${nk}">${esc(MOD[nk].tag)}${ico('chev')}</button>` : '<span></span>'}</div>
 </div>`;
@@ -2536,20 +2855,37 @@ function conceptBody(id) {
   return `<div class="col vbody">
 <div class="meta">${lpill(n.l)}<button class="slnk" type="button" data-act="mod" data-k="${n.m}">${esc(m.tag)}</button><span>${pos} of ${list.length}</span></div>
 <h1 class="h1x" tabindex="-1" id="shTitle">${esc(n.name)}</h1>
+${isPlainHome(n.m) ? '' : `<button class="cstrip" type="button" data-act="see" data-k="${n.m}" aria-label="See it in the engine">${stripSVG(n.m)}<span class="sl">See it in the engine${ico('chev')}</span></button>`}
 <div class="block" style="margin-top:20px"><h3>${ico('bulb')}Think of it like</h3><div class="anb"><p>${esc(n.an)}</p></div></div>
 <div class="block"><h3>What it means</h3><p class="sum">${esc(n.sum)}</p></div>
 ${n.ho ? `<div class="block"><h3>${ico('hand')}Try it yourself</h3><div class="hob"><p>${esc(n.ho)}</p></div></div>` : ''}
 <div class="block"><h3>Builds on</h3>${n.pre.length ? `<div class="chips">${n.pre.map(p => chip(BY[p])).join('')}</div>` : '<p class="empty">Nothing. You can start right here.</p>'}</div>
 <div class="block"><h3>Unlocks</h3>${kids.length ? `<div class="chips">${kids.slice(0, showN).map(chip).join('')}${kids.length > showN ? `<button class="chip" type="button" data-act="moreU" data-id="${id}">+${kids.length - showN} more</button>` : ''}</div>` : '<p class="empty">This is a summit. Nothing further builds on it yet.</p>'}</div>
-${isPlainHome(n.m) ? '' : `<div class="block"><button class="btn-os" type="button" data-act="see" data-k="${n.m}">See it in the engine</button></div>`}
 </div>`;
 }
 function conceptFoot(id) {
   const n = BY[id], list = trailOrder(n.m), i = list.indexOf(n);
   const ok = learned.has(id);
-  const mid = ok ? `<span class="btn-os" style="pointer-events:none">${ico('tick')}Learned</span><button class="undo" type="button" data-act="undo" data-id="${id}">Undo</button>` : `<button class="btn-p" type="button" data-act="learn" data-id="${id}" style="flex:1;max-width:320px;justify-content:center">Mark as learned</button>`;
+  const mid = ok ? `<span class="btn-os" style="pointer-events:none">${ico('tick')}Learned</span><button class="undo" type="button" data-act="undo" data-id="${id}">Undo</button>` : `<button class="btn-p" type="button" data-act="learn" data-id="${id}" style="flex:1;max-width:320px;justify-content:center">Got it, I could explain this</button>`;
   const pv = list[i - 1], nx = list[i + 1];
-  return `<div class="cfoot"><button class="sib" type="button" data-act="${pv ? 'concept' : 'none'}" ${pv ? `data-id="${pv.id}"` : ''} aria-disabled="${!pv}" aria-label="Previous idea${pv ? ': ' + esc(pv.name) : ''}" data-tip="Previous">${ico('chevL')}</button><div class="mid">${mid}</div><button class="sib" type="button" data-act="${nx ? 'concept' : 'none'}" ${nx ? `data-id="${nx.id}"` : ''} aria-disabled="${!nx}" aria-label="Next idea${nx ? ': ' + esc(nx.name) : ''}" data-tip="Next">${ico('chev')}</button></div>`;
+  return `<div class="cfoot"><button class="sib nb" type="button" data-act="${pv ? 'concept' : 'none'}" ${pv ? `data-id="${pv.id}"` : ''} aria-disabled="${!pv}" aria-label="Previous idea${pv ? ': ' + esc(pv.name) : ''}">${ico('chevL')}${pv ? `<span aria-hidden="true">${esc(pv.name)}</span>` : ''}</button><div class="mid">${mid}</div><button class="sib nb" type="button" data-act="${nx ? 'concept' : 'none'}" ${nx ? `data-id="${nx.id}"` : ''} aria-disabled="${!nx}" aria-label="Next idea${nx ? ': ' + esc(nx.name) : ''}">${nx ? `<span aria-hidden="true">${esc(nx.name)}</span>` : ''}${ico('chev')}</button></div>`;
+}
+/* deep dive card (item 9); renders nothing when the module has no entry */
+function diveCard(k) {
+  const d = DIVES[k]; if (!d || !d.href) return '';
+  const p = diveProg(k), mins = d.mins || 25;
+  const label = p >= 1 ? 'Open again' : p > 0 ? 'Carry on' : 'Start the deep dive';
+  const ext = /^https?:/.test(d.href);
+  return `<section class="dive" aria-label="Deep dive"><p class="cap">Deep dive · ${mins} min${p >= 1 ? ` ${ico('tick')}<span class="sr">done</span>` : ''}</p><h2>${esc(d.title)}</h2>${d.blurb ? `<p>${esc(d.blurb)}</p>` : ''}${p > 0 && p < 1 ? `<div class="dbar" role="img" aria-label="${Math.round(p * 100)} percent done"><i style="width:${(p * 100).toFixed(0)}%"></i></div>` : ''}<a class="btn-p" href="${esc(d.href)}"${ext ? ' target="_blank" rel="noopener"' : ''} data-dive="${k}">${label}${ico('chev')}</a></section>`;
+}
+/* sticky start bar on a module page */
+function moduleFoot(k) {
+  const list = trailOrder(k), ceil = PROFS[S.profile][3];
+  const any = list.some(n => learned.has(n.id));
+  const nx = list.find(n => !learned.has(n.id) && n.l <= ceil) || list.find(n => !learned.has(n.id));
+  if (nx) return `<div class="cfoot mbar"><button class="btn-p" type="button" data-act="concept" data-id="${nx.id}"><span>${any ? 'Carry on' : 'Start'}: ${esc(nx.name)}</span>${ico('chev')}</button></div>`;
+  const ri = ROUTE.indexOf(k), nk = ROUTE.slice(ri + 1).concat(ROUTE.slice(0, ri)).find(x => modStats(x).done < modStats(x).total) || ROUTE[(ri + 1) % ROUTE.length];
+  return `<div class="cfoot mbar"><button class="btn-p" type="button" data-act="mod" data-k="${nk}"><span>Next module: ${esc(MOD[nk].tag)}</span>${ico('chev')}</button></div>`;
 }
 function renderSheet(dir, keepScroll) {
   const v = S.course || { view: 'home' };
@@ -2563,7 +2899,7 @@ function renderSheet(dir, keepScroll) {
   const put = () => {
     shb.innerHTML = `<div class="view${dir === 'back' ? ' back' : ''}">${html}</div>`;
     if (dir === 'swap' || dir === 'none' || keepScroll) shb.firstChild.style.animation = 'none';
-    $('#cfootSlot').innerHTML = v.view === 'concept' ? conceptFoot(v.id) : '';
+    $('#cfootSlot').innerHTML = v.view === 'concept' ? conceptFoot(v.id) : v.view === 'module' ? moduleFoot(v.k) : '';
     shb.scrollTop = keepScroll ? keepScroll : (COURSE.scroll[key] || 0);
   };
   if (sameConcept && !S.reducedMotion) { const b = $('.vbody', shb); if (b) b.classList.add('out'); setTimeout(() => { put(); const nb = $('.vbody', shb); if (nb) { nb.classList.add('out'); void nb.offsetWidth; nb.classList.remove('out'); } }, 150); }
@@ -2575,13 +2911,14 @@ function renderSheet(dir, keepScroll) {
 }
 function showNudge(text, go) {
   const n = $('#nudge'); $('#nudgeT').textContent = text; COURSE.nudgeGo = go;
-  n.classList.add('on'); clearTimeout(COURSE.nudgeT); COURSE.nudgeT = setTimeout(() => n.classList.remove('on'), 6000);
+  n.classList.add('on'); clearTimeout(COURSE.nudgeT); COURSE.nudgeT = setTimeout(() => n.classList.remove('on'), 8000);
 }
 function afterLearn(id) {
   const n = BY[id], list = trailOrder(n.m);
   const st = modStats(n.m);
   if (st.done === st.total) {
     const ri = ROUTE.indexOf(n.m), nk = ROUTE.slice(ri + 1).concat(ROUTE.slice(0, ri)).find(k => modStats(k).done < modStats(k).total);
+    if (LAY.cls === 'wide' && !S.reducedMotion && S.stage !== 'stop') { APP.breath = { from: -5.6, to: 4.2, t0: now(), dur: 1400 }; APP.breathFree = true; }
     if (nk) return showNudge(`Module complete: ${MOD[n.m].tag}. Next: ${MOD[nk].tag}`, () => UI.openCourse({ view: 'module', k: nk }));
   }
   const nx = list.find(x => !learned.has(x.id) && x.l >= n.l && x.id !== id) || nextUp(1)[0];
@@ -2632,7 +2969,7 @@ const SR = { sel: 0, list: [], t: 0, opener: null };
 function renderSearch(q) {
   const box = $('#qres');
   if (!norm(q)) {
-    box.innerHTML = `<div class="try"><span>Try</span>${['bicycle pump', 'surge', 'film cooling', 'two shafts', 'balloon'].map(t => `<button class="chip" type="button" data-q="${t}">${t}</button>`).join('')}</div>`;
+    box.innerHTML = `<div class="try"><span>Try</span>${['bicycle pump', 'surge', 'film cooling', 'two shafts', 'balloon'].map(t => `<button class="chip" type="button" data-q="${t}">${t}</button>`).join('')}</div><button class="kbl" type="button" data-act="keysOpen"><kbd>?</kbd><span>Keyboard shortcuts</span></button>`;
     SR.list = []; return;
   }
   const list = searchRun(q); SR.list = list; SR.sel = 0;
@@ -2659,9 +2996,14 @@ function moveSel(d) {
 /* ================================================================
    09 controller: state transitions, render loop, intro, input
    ================================================================ */
-const APP = { mode: 'boot', thS: S.throttle, thV: 0, glow: 1, light: 1, breathX: null, breathVis: false, breath: null, hoverStop: null, hoverPart: null,
+const APP = { keysOn: store.get('jet-tree-keys') !== '0', mode: 'boot', thS: S.throttle, thV: 0, glow: 1, light: 1, breathX: null, breathVis: false, breath: null, hoverStop: null, hoverPart: null,
   dragging: false, introActive: false, intro: null, playMotion: false, capMore: false, fbNoteShown: false, capTop: null, paused: false, proofDirty: true, frames: [], lastT: 0, uTime: 0, log: [] };
 const UI = {};
+UI.afterCaption = () => {
+  const cb = $('#cap .capbody'); if (cb) cb.classList.toggle('scrolls', cb.scrollHeight > cb.clientHeight + 1);
+  if (LAY.cls === 'phone') { if (phoneSheetH() !== LAY.sheetH) refit(); capEnd(); }
+  const nr = $('#cap .navrow'); if (nr && nr.scrollWidth > nr.clientWidth + 1) { const k = $('.khint', nr); if (k) k.remove(); }
+};
 const SC = { scene: null, cam: null, controls: null, canvas: null, ctx: null, lights: {} };
 const record = () => APP.log.push(S.stage + (S.stop != null ? ':' + S.stop : '') + (S.layer === 'course' ? '/' + (S.course ? S.course.view : '') : ''));
 
@@ -2669,9 +3011,10 @@ const record = () => APP.log.push(S.stage + (S.stop != null ? ':' + S.stop : '')
 function stationOf(i) { return i != null && i <= 5 ? STOPS[i].x : null; }
 function startBreath(fromStop, toStop) {
   const to = stationOf(toStop);
-  if (to == null) { APP.breath = null; APP.breathX = null; return; }
+  if (to == null) { APP.breath = null; APP.breathX = null; APP.breathFree = false; return; }
   let from = stationOf(fromStop);
   if (from == null) from = toStop === 0 ? -5.6 : STOPS[Math.max(0, toStop - 1)].x;
+  APP.breathFree = false;
   APP.breath = { from, to, t0: now(), dur: (S.reducedMotion || PROOF) ? 0 : 1100 };
 }
 function setTour(i) { if (tourMax === 'done') return; if (tourMax == null || i > tourMax) { tourMax = i; store.set('jet-tree-tour', String(i)); } }
@@ -2681,23 +3024,98 @@ function go(i, o) {
   i = clamp(i | 0, 0, 7);
   if (S.layer === 'course' && LAY.cls !== 'wide' && !o.keepSheet) closeCourse(true);
   const prev = S.stage === 'stop' ? S.stop : null;
+  const firstTour = tourMax == null;
   S.stage = 'stop'; S.stop = i; APP.capMore = false;
   setTour(i);
+  cancelIdleFx();
+  say(`Stop ${i + 1} of 8, ${STOPS[i].name}. ${STOPS[i].title}.`);
+  if (firstTour && i === 0 && LAY.cls === 'phone' && !S.reducedMotion && !APP.helloDone) { APP.helloDone = true; setTimeout(() => { const c = $('#cap'); c.classList.remove('hello'); void c.offsetWidth; c.classList.add('hello'); }, 450); }
   startBreath(prev, i);
   refresh({ fly: prev == null ? 1400 : 1100 });
   record();
   if (o.focusNext) setTimeout(() => { const p = $('#primary'); p && p.focus({ preventScroll: true }); }, 60);
 }
-function toOverview() { if (S.stage === 'overview' && S.stop == null) { refresh({}); return record(); } S.stage = 'overview'; S.stop = null; APP.breath = null; refresh({ fly: 1400 }); record(); }
-function finish() { S.stage = 'finish'; S.stop = null; tourMax = 'done'; store.set('jet-tree-tour', 'done'); APP.breath = null; refresh({ fly: 1400 }); record(); setTimeout(() => { const p = $('#primary'); p && p.focus({ preventScroll: true }); }, 60); }
+function toOverview() { if (S.stage === 'overview' && S.stop == null) { refresh({}); return record(); } S.stage = 'overview'; S.stop = null; APP.breath = null; say('The whole engine.'); refresh({ fly: 1400 }); record(); }
+function finish() { S.stage = 'finish'; S.stop = null; tourMax = 'done'; store.set('jet-tree-tour', 'done'); APP.breath = null; APP.finishT0 = now(); say("That's a jet engine: suck, squeeze, burn, blow."); refresh({ fly: 1400 }); record(); if (!S.reducedMotion) setTimeout(updateRail, 720); setTimeout(() => { const p = $('#primary'); p && p.focus({ preventScroll: true }); }, 60); }
 function setExploded(b) { b = !!b; if (S.exploded === b) return; S.exploded = b; EXPL.from = EXPL.k; EXPL.target = b ? 1 : 0; EXPL.t0 = now(); if (S.reducedMotion || PROOF) { updateExplode(0, true); dipCanvas(); } refresh({ fly: 1400 }); }
 function setHeat(b) { S.heat = !!b; app().classList.toggle('heat', S.heat); refresh({}); }
-function setThrottle(v) { S.throttle = clamp(v, 0, 1); syncLever(); APP.proofDirty = true; if (S.reducedMotion && !APP.playMotion) {} }
+function setThrottle(v) { S.throttle = clamp(v, 0, 1); syncLever(); APP.proofDirty = true; APP.curveHi = now(); }
+function say(t) { const e = $('#say'); if (!e) return; e.textContent = ''; setTimeout(() => { e.textContent = t; }, 30); }
+function sayThrottle() {
+  const v = Math.round(S.throttle * 100), n = detentName(v);
+  if (S.stage === 'stop' && S.stop <= 5) { const r = readouts(S.stop, S.throttle); say(`Thrust: ${n}. Air temperature about ${fmtInt(r[0].v)} degrees, pressure ${r[1].v} times.`); }
+  else say(`Thrust: ${n}, ${v} percent.`);
+}
+/* lever sweeps: try-it pills, the first-visit demo (keys are [ms, throttle]) */
+function startSweep(keys, o) {
+  o = o || {};
+  APP.sweep = { keys, t0: now(), demo: !!o.demo, th0: S.throttle };
+  $('#lever').classList.add('sweeping');
+}
+function stopSweep(restore) {
+  const W = APP.sweep; if (!W) return;
+  APP.sweep = null; $('#lever').classList.remove('sweeping');
+  if (restore) setThrottle(W.th0);
+}
+function tickSweep() {
+  const W = APP.sweep; if (!W) return;
+  const e = now() - W.t0, K = W.keys;
+  if (e >= K[K.length - 1][0]) { setThrottle(K[K.length - 1][1]); stopSweep(false); if (W.demo) afterDemo(); return; }
+  let j = 0; while (j < K.length - 2 && e >= K[j + 1][0]) j++;
+  const a = K[j], b = K[j + 1];
+  const v = S.reducedMotion ? a[1] : lerp(a[1], b[1], easeIO(clamp((e - a[0]) / Math.max(1, b[0] - a[0]), 0, 1)));
+  if (Math.abs(v - S.throttle) > .001) setThrottle(v);
+}
+function sweepFor(kind) {
+  const th0 = S.throttle, back = th0 < .1 ? 1 : th0;
+  if (kind === 'takeoff') return [[0, th0], [600, 0], [1500, 1]];
+  return [[0, th0], [900, 0], [2100, 0], [3000, back]];
+}
+/* camera "look" for the try-it pills */
+function camLook(az, el) {
+  if (!SC.cam || !CAM.home) return;
+  const from = Object.assign(readCamera(SC.cam, SC.controls ? SC.controls.target : new T3.Vector3(...CAM.cur.t)), { cx: CAM.cur.cx, cy: CAM.cur.cy });
+  const to = Object.assign({}, CAM.home, { az, el });
+  if (S.reducedMotion || PROOF) { CAM.flight = null; CAM.cur = to; setCamera(SC.cam, to); syncControls(to); APP.proofDirty = true; if (S.reducedMotion && !PROOF) dipCanvas(); return; }
+  CAM.flight = { from, to, t0: now(), dur: 900, look: true }; if (SC.controls) SC.controls.enabled = false; CAM.drift.on = false;
+}
+function doTry() {
+  const s = STOPS[S.stop], a = s && s.tryAct; if (!a) return;
+  if (a.kind === 'heat') { setHeat(!S.heat); return; }
+  if (a.kind === 'look') return camLook(a.az, a.el);
+  if (a.kind === 'sweep') return startSweep(sweepFor(a.sweep));
+}
+/* first visit: the lever moves by itself once, then the rail nodes wave (items 8, 12) */
+function cancelIdleFx() {
+  if (APP.sweep && APP.sweep.demo) stopSweep(true);
+  APP.fxCancelled = true; clearTimeout(APP.demoT); clearTimeout(APP.waveT); (APP.waveTs || []).forEach(clearTimeout); APP.waveTs = [];
+  $$('#rail .rn.wv').forEach(b => b.classList.remove('wv'));
+  if (APP.waveHover) { APP.waveHover = false; APP.hoverPart = null; APP.proofDirty = true; }
+}
+function scheduleDemo() {
+  if (S.reducedMotion || tourMax != null || store.get('jet-tree-demo') === '1' || APP.demoDone) return;
+  APP.demoDone = true; APP.fxCancelled = false;
+  APP.demoT = setTimeout(() => { if (APP.fxCancelled || S.stage !== 'overview') return; store.set('jet-tree-demo', '1'); const th = S.throttle; startSweep([[0, th], [700, .6], [1200, .6], [1900, th]], { demo: true }); }, 850);
+}
+function afterDemo() { if (!APP.fxCancelled) runWave(); }
+function scheduleWave(ms) { clearTimeout(APP.waveT); APP.waveT = setTimeout(() => { if (!APP.fxCancelled && S.stage === 'overview') runWave(); }, ms); }
+function runWave() {
+  if (APP.waveDone || S.reducedMotion || S.stage !== 'overview') return;
+  APP.waveDone = true; APP.waveTs = [];
+  const order = [0, 1, 2, 3, 4, 5, null, 6, 7]; let t = 0;
+  order.forEach(i => {
+    if (i == null) { t += 200; return; }
+    const b = $$('#rail .rn')[i];
+    APP.waveTs.push(setTimeout(() => { if (APP.fxCancelled) return; b && b.classList.add('wv'); APP.waveHover = true; APP.hoverPart = PARTS[i]; APP.proofDirty = true; }, t));
+    APP.waveTs.push(setTimeout(() => { b && b.classList.remove('wv'); if (i === 7 || APP.fxCancelled) { APP.waveHover = false; APP.hoverPart = null; APP.proofDirty = true; } }, t + 220));
+    t += 110;
+  });
+}
 function dipCanvas() { const c = SC.canvas; if (!c || PROOF) return; c.classList.add('dip'); setTimeout(() => c.classList.remove('dip'), 200); }
 function refresh(o) {
   o = o || {};
   const a = app();
-  a.classList.toggle('exploded', S.exploded); a.classList.toggle('course-open', S.layer === 'course');
+  a.classList.toggle('exploded', S.exploded); a.classList.toggle('course-open', S.layer === 'course'); topClasses();
   renderCaption(); updateRail(); syncLever();
   computeSafe();
   if (APP.mode === '2d' || !SEC.hidden) setSecView(viewState(), false);
@@ -2714,7 +3132,7 @@ function flyToState(dur) {
   const to = homeParams(); CAM.home = to;
   const tgt = SC.controls ? SC.controls.target : new T3.Vector3(...(CAM.cur ? CAM.cur.t : to.t));
   const from = CAM.cur ? Object.assign(readCamera(SC.cam, tgt), { cx: CAM.cur.cx, cy: CAM.cur.cy }) : to;
-  if (S.reducedMotion || PROOF || !CAM.cur || dur === 0) { if (S.reducedMotion && CAM.cur && !PROOF) dipCanvas(); CAM.flight = null; CAM.cur = to; setCamera(SC.cam, to); syncControls(to); return; }
+  if (S.reducedMotion || PROOF || !CAM.cur || dur === 0) { if (S.reducedMotion && CAM.cur && !PROOF) dipCanvas(); CAM.flight = null; CAM.cur = to; setCamera(SC.cam, to); syncControls(to); if (S.stage === 'stop') APP.pulse = { i: S.stop, t0: now() }; return; }
   CAM.flight = { from, to, t0: now(), dur };
   if (SC.controls) SC.controls.enabled = false;
   CAM.drift.on = false;
@@ -2783,6 +3201,7 @@ function endIntro(skipped) {
   APP.proofDirty = true;
   record();
   setTimeout(() => { if (APP.kbd && S.layer === 'stage' && D_.activeElement === D_.body) { const p = $('#primary'); p && p.focus({ preventScroll: true }); } }, 80);
+  if (!skipped) scheduleDemo();
 }
 
 /* ---------- course sheet ---------- */
@@ -2803,7 +3222,7 @@ UI.openCourse = function (view, dir) {
   else { sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); }
   renderSheet(dir || (wasOpen ? 'fwd' : 'none'));
   $('#nudge').classList.remove('on');
-  app().classList.add('course-open');
+  app().classList.add('course-open'); topClasses(); cancelIdleFx();
   if (LAY.cls !== 'wide') { clearTimeout(APP.pauseT); APP.pauseT = setTimeout(() => { if (S.layer === 'course') APP.paused = true; }, 440); }
   else {
     if (!wasOpen) refit();
@@ -2815,7 +3234,7 @@ UI.openCourse = function (view, dir) {
 function closeCourse(silent) {
   if (S.layer !== 'course') return;
   S.layer = 'stage'; APP.paused = false; clearTimeout(APP.pauseT);
-  $('#sheet').classList.remove('open'); app().classList.remove('course-open');
+  $('#sheet').classList.remove('open'); app().classList.remove('course-open'); topClasses();
   $('#nudge').classList.remove('on');
   refit(); renderCaption(true);
   if (!silent) { const o = COURSE.opener; setTimeout(() => (o && o.isConnected && o.focus ? o : $('#courseBtn')).focus({ preventScroll: true }), 40); }
@@ -2836,7 +3255,9 @@ function seeInEngine(k) {
 function setLearned(id, on) {
   if (!BY[id]) return;
   on ? learned.add(id) : learned.delete(id);
-  saveLearned(); updateProgressUI();
+  const n0 = learned.size - (on ? 1 : -1);
+  saveLearned(); updateProgressUI(on ? n0 : null);
+  if (on && LAY.cls === 'wide' && !S.reducedMotion) APP.blipT = now();
   if (S.layer === 'course') renderSheet('none', $('#shb').scrollTop);
   if (S.stage === 'overview') renderCaption(true);
   if (on) afterLearn(id);
@@ -2855,7 +3276,7 @@ function act(a, el, ev) {
     case 'course': return UI.openCourse({ view: 'home' });
     case 'openNext': return UI.openCourse({ view: 'concept', id });
     case 'startCourse': { const n = nextUp(1)[0]; return UI.openCourse(n ? { view: 'concept', id: n.id } : { view: 'home' }); }
-    case 'mod': return UI.openCourse({ view: 'module', k }, S.layer === 'course' ? (S.course && S.course.view === 'concept' ? 'back' : 'fwd') : 'none');
+    case 'mod': toggleGMenu(false); return UI.openCourse({ view: 'module', k }, S.layer === 'course' ? (S.course && S.course.view === 'concept' ? 'back' : 'fwd') : 'none');
     case 'concept': return UI.openCourse({ view: 'concept', id }, S.course && S.course.view === 'concept' ? 'swap' : 'fwd');
     case 'crumbHome': return UI.openCourse({ view: 'home' }, 'back');
     case 'sheetBack': return sheetBack();
@@ -2863,10 +3284,16 @@ function act(a, el, ev) {
     case 'toggle': return setLearned(id, !learned.has(id));
     case 'learn': return setLearned(id, true);
     case 'undo': return setLearned(id, false);
-    case 'expand': COURSE.expanded[k] = true; return renderSheet('none', $('#shb').scrollTop);
+    case 'expand': { COURSE.expanded[k] = true; renderSheet('none', $('#shb').scrollTop); const ceil = PROFS[S.profile][3]; const f = trailOrder(k).find(n => n.l > ceil && !learned.has(n.id)) || trailOrder(k).find(n => n.l > ceil); const row = f && $(`#shb .crow[data-id="${f.id}"]`); if (row) setTimeout(() => { row.scrollIntoView({ behavior: S.reducedMotion ? 'auto' : 'smooth', block: 'center' }); const b = row.querySelector('.go'); b && b.focus({ preventScroll: true }); }, 30); return; }
     case 'moreU': COURSE.expanded['u' + id] = true; return renderSheet('none', $('#shb').scrollTop);
     case 'see': return seeInEngine(k);
     case 'more': APP.capMore = true; return renderCaption(true);
+    case 'try': return doTry();
+    case 'ctl': return toggleCtl();
+    case 'gmenu': return toggleGMenu();
+    case 'keysClose': return toggleKeys(false);
+    case 'keySw': APP.keysOn = !APP.keysOn; store.set('jet-tree-keys', APP.keysOn ? '1' : '0'); $('#keySw').setAttribute('aria-pressed', APP.keysOn); return;
+    case 'keysOpen': closeSearch(); return toggleKeys(true);
   }
 }
 
@@ -2937,9 +3364,9 @@ async function init3D() {
     const c = new T3.OrbitControls(cam, cv);
     c.enablePan = false; c.enableDamping = true; c.dampingFactor = .08; c.rotateSpeed = .6; c.zoomToCursor = false;
     c.minPolarAngle = 38 * DEG; c.maxPolarAngle = 122 * DEG;
-    c.addEventListener('start', () => { CAM.flight = null; CAM.drift.on = false; CAM.lastInput = now(); APP.dragT0 = now(); clearTimeout(APP.dragOffT); });
+    c.addEventListener('start', () => { cancelIdleFx(); CAM.flight = null; CAM.drift.on = false; CAM.lastInput = now(); APP.dragT0 = now(); clearTimeout(APP.dragOffT); });
     c.addEventListener('change', () => { APP.proofDirty = true; });
-    c.addEventListener('end', () => { APP.dragT0 = 0; CAM.lastInput = now(); APP.dragOffT = setTimeout(() => { APP.dragging = false; app().classList.remove('dragging'); }, 300); });
+    c.addEventListener('end', () => { APP.dragT0 = 0; CAM.lastInput = now(); APP.dragOffT = setTimeout(() => { APP.dragging = false; app().classList.remove('dragging'); }, 200); });
     SC.controls = c;
   }
   computeSafe();
@@ -3005,6 +3432,9 @@ function zoomStep(f) { if (!SC.controls) return; const c = readCamera(SC.cam, SC
 function step(t) {
   const dt = Math.min(.05, Math.max(0, (t - (APP.lastT || t)) / 1000)); APP.lastT = t;
   if (D_.hidden) return;
+  tickSweep();
+  if (APP.curveHi && now() - APP.curveHi > 320) { APP.curveHi = 0; updateRail(); }
+  if (S.stage === 'overview' && !APP.fxCancelled && !APP.waveDone && !APP.sweep && APP.demoDone !== true && tourMax == null && !APP.introActive && now() - CAM.lastInput > 2500 && !S.reducedMotion && APP.mode !== 'boot') runWave();
   /* throttle spring, time constant 0.5 s */
   const w = 4, x = APP.thS, v = APP.thV, tgt = S.throttle;
   const acc = w * w * (tgt - x) - 2 * w * v; APP.thV = v + acc * dt; APP.thS = x + APP.thV * dt;
@@ -3016,18 +3446,20 @@ function step(t) {
   APP.glow = (S.exploded ? .12 : .12 + .88 * APP.thS * APP.thS) * (APP.introActive ? lerp(.15, 1, APP.light) : 1);
   const animate = !S.reducedMotion || APP.playMotion;
   if (animate && !PROOF) APP.uTime += dt;
-  U.time.value = APP.uTime; U.th.value = APP.thS; U.k.value = .5 + .5 * APP.thS; U.glow.value = APP.glow;
+  const blip = APP.blipT ? Math.max(0, Math.sin(Math.PI * clamp((now() - APP.blipT) / 500, 0, 1))) * .08 : 0; if (APP.blipT && now() - APP.blipT > 500) APP.blipT = 0;
+  U.time.value = APP.uTime; U.th.value = Math.min(1.08, APP.thS + blip); U.k.value = .5 + .5 * APP.thS; U.glow.value = APP.glow;
   if (APP.introActive) introTick(t);
   /* breath */
   if (APP.breath) {
     const B = APP.breath, p = B.dur ? clamp((t - B.t0) / B.dur, 0, 1) : 1;
     APP.breathX = lerp(B.from, B.to, easeIO(p));
   } else APP.breathX = null;
-  APP.breathVis = APP.breathX != null && S.stage === 'stop' && S.stop <= 5 && !S.exploded;
+  APP.breathVis = APP.breathX != null && ((S.stage === 'stop' && S.stop <= 5) || APP.breathFree) && !S.exploded;
+  if (APP.breathFree && APP.breath && now() - APP.breath.t0 > APP.breath.dur) { APP.breathFree = false; APP.breath = null; }
   tickSec(t);
   if (APP.mode === '2d' || !SEC.hidden) updateSec2D(dt);
   if (APP.mode === 'gl' || APP.mode === 'proof') step3D(t, dt, animate);
-  else drawLeader(null);
+  else drawLeader();
   if (DEBUG && (!APP.dbgT || t - APP.dbgT > 500)) { APP.dbgT = t; debugReadout(); }
   if (APP.mode === 'gl' && !APP.introActive && !APP.tierChecked) tierWatch(dt);
 }
@@ -3046,7 +3478,7 @@ function step3D(t, dt, animate) {
   if (CAM.flight) {
     const F = CAM.flight, p = F.dur ? clamp((t - F.t0) / F.dur, 0, 1) : 1;
     CAM.cur = interpCam(F.from, F.to, easeIO(p)); setCamera(SC.cam, CAM.cur);
-    if (p >= 1) { CAM.flight = null; syncControls(F.to); CAM.lastInput = now(); }
+    if (p >= 1) { CAM.flight = null; syncControls(F.to); CAM.lastInput = now(); if (S.stage === 'stop' && !F.look) APP.pulse = { i: S.stop, t0: now() }; }
   } else if (!APP.introActive) {
     if (SC.controls && SC.controls.enabled) SC.controls.update();
     /* idle drift in overview */
@@ -3077,8 +3509,7 @@ function step3D(t, dt, animate) {
   updateMaterials(dt, S, APP.hoverPart, APP.glow, false);
   updateBladeHeat(S, APP.thS);
   /* leader */
-  const li = APP.hoverStop != null ? APP.hoverStop : (S.stage === 'stop' ? S.stop : null);
-  drawLeader(li != null ? project(SC.cam, anchorWorld(li, S)) : null);
+  drawLeader();
   $('#rst').classList.toggle('show', camDeviated());
   /* render */
   if (APP.mode === 'gl' && !GL.lost) {
@@ -3140,20 +3571,39 @@ function bindUI() {
   $('#shClose').addEventListener('click', () => closeCourse());
   $('#nudgeGo').addEventListener('click', () => { $('#nudge').classList.remove('on'); COURSE.nudgeGo && COURSE.nudgeGo(); });
   const thr = $('#thr'), thr2 = $('#thr2');
-  const onThr = el => () => { setThrottle(+el.value / 100); };
-  const snap = el => () => { const v = +el.value; const d = [0, 60, 85, 100].find(x => Math.abs(x - v) <= 4); if (d != null && d !== v) { el.value = d; setThrottle(d / 100); } };
+  const onThr = el => () => { if (APP.sweep) stopSweep(false); cancelIdleFx(); setThrottle(+el.value / 100); };
+  const snap = el => () => {
+    const v = +el.value; const d = [0, 60, 85, 100].find(x => Math.abs(x - v) <= 4);
+    if (d != null) { if (d !== v) { el.value = d; setThrottle(d / 100); } if (!S.reducedMotion) { const n = $('#leverName'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); } try { if (W_.matchMedia && matchMedia('(pointer: coarse)').matches && navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+    sayThrottle();
+  };
   [thr, thr2].forEach(el => { el.addEventListener('input', onThr(el)); el.addEventListener('change', snap(el)); el.addEventListener('keydown', e => { let v = +el.value; if (e.key === 'ArrowUp' || e.key === 'ArrowRight') v += 5; else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') v -= 5; else if (e.key === 'Home') v = 0; else if (e.key === 'End') v = 100; else return; e.preventDefault(); e.stopPropagation(); el.value = clamp(v, 0, 100); setThrottle(+el.value / 100); }); });
-  thr.addEventListener('focus', () => $('#lever').classList.add('kfocus')); thr.addEventListener('blur', () => $('#lever').classList.remove('kfocus'));
+  thr.addEventListener('focus', () => $('#lever').classList.add('kfocus', 'show')); thr.addEventListener('blur', () => $('#lever').classList.remove('kfocus', 'show'));
+  const lv = $('#lever');
+  lv.addEventListener('pointerenter', () => lv.classList.add('show')); lv.addEventListener('pointerleave', () => { if (!lv.classList.contains('kfocus') && !APP.leverDrag) lv.classList.remove('show'); });
+  thr.addEventListener('pointerdown', () => { APP.leverDrag = true; lv.classList.add('show'); });
+  W_.addEventListener('pointerup', () => { if (APP.leverDrag) { APP.leverDrag = false; if (!lv.matches(':hover') && !lv.classList.contains('kfocus')) lv.classList.remove('show'); } });
   $('#xplBtn').addEventListener('click', () => setExploded(!S.exploded)); $('#xpl2').addEventListener('click', () => setExploded(!S.exploded));
   $('#heatBtn').addEventListener('click', () => setHeat(!S.heat)); $('#heat2').addEventListener('click', () => setHeat(!S.heat));
   $('#rst').addEventListener('click', resetView); $('#rst2').addEventListener('click', () => { resetView(); toggleCtl(false); });
   const play = () => { APP.playMotion = !APP.playMotion; syncLever(); };
   $('#playBtn').addEventListener('click', play); $('#play2').addEventListener('click', play);
-  $('#ctlBtn').addEventListener('click', () => toggleCtl());
   /* rail: hover and arrow keys */
   const rail = $('#rail');
-  rail.addEventListener('pointerover', e => { const b = e.target.closest('.rn'); if (b && e.pointerType === 'mouse') { APP.hoverStop = +b.getAttribute('data-stop'); APP.hoverPart = PARTS[APP.hoverStop]; updateRail(); } });
-  rail.addEventListener('pointerout', e => { const b = e.target.closest('.rn'); if (b && APP.hoverStop != null) { APP.hoverStop = null; APP.hoverPart = null; updateRail(); } });
+  const railHover = i => { APP.hoverStop = i; APP.hoverPart = i == null ? null : PARTS[i]; showRailTip(i); updateRail(); APP.proofDirty = true; };
+  rail.addEventListener('pointerover', e => { const b = e.target.closest('.rn'); if (b && e.pointerType === 'mouse') railHover(+b.getAttribute('data-stop')); });
+  rail.addEventListener('pointerout', e => { const b = e.target.closest('.rn'); if (b && APP.hoverStop != null) railHover(null); });
+  rail.addEventListener('focusin', e => { const b = e.target.closest('.rn'); if (b && b.matches(':focus-visible')) railHover(+b.getAttribute('data-stop')); });
+  rail.addEventListener('focusout', e => { if (APP.hoverStop != null) railHover(null); });
+  /* phone sheet: fade until scrolled to the end */
+  D_.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('capscroll')) capEnd(); }, true);
+  /* go-deeper menu closes on outside click */
+  D_.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('.gdw')) toggleGMenu(false); });
+  /* nudge waits while you look at it */
+  const nd = $('#nudge');
+  ['pointerenter', 'focusin'].forEach(ev => nd.addEventListener(ev, () => { clearTimeout(COURSE.nudgeT); }));
+  ['pointerleave', 'focusout'].forEach(ev => nd.addEventListener(ev, () => { if (nd.classList.contains('on')) { clearTimeout(COURSE.nudgeT); COURSE.nudgeT = setTimeout(() => nd.classList.remove('on'), 8000); } }));
+  $('#keySw').setAttribute('data-act', 'keySw'); $('#keySw').setAttribute('aria-pressed', APP.keysOn);
   rail.addEventListener('keydown', e => { const b = e.target.closest('.rn'); if (!b || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return; e.preventDefault(); e.stopPropagation(); const i = clamp(+b.getAttribute('data-stop') + (e.key === 'ArrowRight' ? 1 : -1), 0, 7); $$('#rail .rn')[i].focus(); });
   /* search box */
   const q = $('#q');
@@ -3164,7 +3614,7 @@ function bindUI() {
   /* global keys */
   D_.addEventListener('keydown', onKey);
   /* intro skip on any input */
-  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => W_.addEventListener(ev, () => { CAM.lastInput = now(); APP.kbd = ev === 'keydown'; if (APP.introActive && ev !== 'keydown') endIntro(true); }, { passive: true, capture: true }));
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => W_.addEventListener(ev, e => { CAM.lastInput = now(); APP.kbd = ev === 'keydown'; if (APP.introActive && ev !== 'keydown') endIntro(true); if (!APP.introActive && !(e && e.target && e.target.closest && e.target.closest('#lever'))) cancelIdleFx(); }, { passive: true, capture: true }));
   /* tooltips */
   let tipT = 0;
   const showTip = el => { clearTimeout(tipT); tipT = setTimeout(() => { const t = el.getAttribute('data-tip'); if (!t || !el.isConnected) return; const tip = $('#tip'); tip.textContent = t; tip.classList.add('on'); const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight; let x, y; if (el.closest('#instr')) { x = r.left - tw - 10; y = r.top + r.height / 2 - th / 2; } else if (el.closest('#top') || el.closest('.shh')) { x = r.left + r.width / 2 - tw / 2; y = r.bottom + 8; } else { x = r.left + r.width / 2 - tw / 2; y = r.top - th - 8; } tip.style.left = clamp(x, 6, LAY.W - tw - 6) + 'px'; tip.style.top = clamp(y, 6, LAY.H - th - 6) + 'px'; }, 400); };
@@ -3176,8 +3626,9 @@ function bindUI() {
   D_.addEventListener('pointerdown', e => {
     const g = e.target.closest && e.target.closest('#cap .grab'); if (!g || LAY.cls !== 'phone') return;
     const cap = $('#cap'), y0 = e.clientY, h0 = cap.offsetHeight; cap.classList.add('dragging');
+    if (S.stage !== 'stop') { cap.classList.remove('dragging'); return; }
     const mv = ev => { const h = clamp(h0 + (y0 - ev.clientY), 132, LAY.H * .78); app().style.setProperty('--sheetH', h + 'px'); };
-    const up = ev => { W_.removeEventListener('pointermove', mv); W_.removeEventListener('pointerup', up); cap.classList.remove('dragging'); const h = clamp(h0 + (y0 - ev.clientY), 132, LAY.H * .78); const opts = [132, Math.round(Math.min(LAY.H * .46, 372)), Math.round(LAY.H * .78)]; const best = opts.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a); LAY.sheetH = best; LAY.sheetUser = best; refit(); };
+    const up = ev => { W_.removeEventListener('pointermove', mv); W_.removeEventListener('pointerup', up); cap.classList.remove('dragging'); const h = clamp(h0 + (y0 - ev.clientY), 132, LAY.H * .78); const opts = [132, Math.round(Math.min(LAY.H * .5, 400)), Math.round(LAY.H * .78)]; const best = opts.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a); LAY.sheetH = best; LAY.sheetUser = best; refit(); };
     W_.addEventListener('pointermove', mv); W_.addEventListener('pointerup', up);
   });
   /* resize */
@@ -3187,18 +3638,31 @@ function bindUI() {
   D_.addEventListener('visibilitychange', () => { APP.lastT = 0; });
   W_.addEventListener('hashchange', () => routeHash());
 }
-function toggleCtl(on) { const p = $('#ctlPop'), b = $('#ctlBtn'); on = on == null ? !p.classList.contains('open') : on; p.classList.toggle('open', on); b.setAttribute('aria-expanded', on); b.setAttribute('aria-pressed', on); }
+function toggleCtl(on) { const p = $('#ctlPop'); on = on == null ? !p.classList.contains('open') : on; APP.ctlOpen = on; p.classList.toggle('open', on); ['#ctlBtn', '#ctlTop'].forEach(s => { const b = $(s); if (b) b.setAttribute('aria-expanded', on); }); }
+function toggleGMenu(on) { const m = $('#gmenu'), b = $('#cap [data-act=gmenu]'); if (!m || !b) return; on = on == null ? !m.classList.contains('open') : on; m.classList.toggle('open', on); b.setAttribute('aria-expanded', on); if (on) setTimeout(() => { const f = m.querySelector('button,a'); f && f.focus({ preventScroll: true }); }, 30); }
+function capEnd() { const c = $('#cap .capscroll'); if (!c) return; c.classList.toggle('end', c.scrollTop + c.clientHeight >= c.scrollHeight - 2); }
+const KEYLIST = [['→', 'Next stop'], ['←', 'Previous stop'], ['Esc', 'Back, or close'], ['c', 'Open or close the course'], ['e', 'Exploded view'], ['h', 'Heat view'], ['0', 'Reset the view'], ['+ / −', 'Zoom in or out'], ['/', 'Search'], ['?', 'This list']];
+function toggleKeys(on) {
+  const k = $('#keys'); on = on == null ? !k.classList.contains('open') : on;
+  if (on === k.classList.contains('open')) return;
+  if (on) { APP.keysOpener = D_.activeElement; $('#kgrid').innerHTML = KEYLIST.map(([a, b]) => `<div><kbd>${esc(a)}</kbd><span>${esc(b)}</span></div>`).join(''); k.classList.add('open'); setTimeout(() => $('#keySw').focus(), 20); }
+  else { k.classList.remove('open'); const o = APP.keysOpener; o && o.isConnected && o.focus && o.focus({ preventScroll: true }); }
+}
 function onKey(e) {
   const tg = e.target, inText = tg && (tg.tagName === 'INPUT' && tg.type !== 'range' || tg.tagName === 'TEXTAREA');
   if (APP.introActive) { endIntro(true); if (e.key !== 'Tab') return; }
+  if ($('#keys').classList.contains('open')) { if (e.key === 'Escape') { e.preventDefault(); toggleKeys(false); } else if (e.key === 'Tab') trap(e, $('#keys .panel')); return; }
   if (S.search) { if (e.key === 'Escape') { e.preventDefault(); closeSearch(); } else if (e.key === 'Tab') trap(e, $('#srch .panel')); return; }
   if (e.key === 'Escape') {
+    if ($('#gmenu.open')) { toggleGMenu(false); const b = $('#cap [data-act=gmenu]'); b && b.focus(); return; }
     if ($('#ctlPop').classList.contains('open')) return toggleCtl(false);
     if (S.layer === 'course') { e.preventDefault(); return sheetBack(); }
     if (S.stage !== 'overview') return toOverview();
     return;
   }
   if (inText) return;
+  if (e.key === '?' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); return toggleKeys(true); }
+  if (!APP.keysOn && /^[ceh0+=\/-]$/.test(e.key)) return;
   if (e.key === '/') { e.preventDefault(); return openSearch(); }
   const inSheet = tg && tg.closest && tg.closest('#sheet');
   if (S.layer === 'course' && LAY.cls !== 'wide') { if (e.key === 'Tab') trap(e, $('#sheet')); if (inSheet || e.key !== 'c') return; }
@@ -3212,7 +3676,7 @@ function onKey(e) {
   if (e.key === '+' || e.key === '=') return zoomStep(1 / 1.15);
   if (e.key === '-') return zoomStep(1.15);
   if (onSlider || onRail || e.shiftKey) return;
-  if (e.key === 'ArrowRight') { e.preventDefault(); if (S.stage === 'stop') return S.stop < 7 ? go(S.stop + 1) : finish(); return go(0); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); APP.usedArrow = true; if (S.stage === 'stop') return S.stop < 7 ? go(S.stop + 1) : finish(); return go(0); }
   if (e.key === 'ArrowLeft') { e.preventDefault(); if (S.stage === 'stop') return S.stop > 0 ? go(S.stop - 1) : toOverview(); }
 }
 function trap(e, root) {
@@ -3463,14 +3927,46 @@ function selfTest(opts) {
     let worst = 0, at = '';
     for (let i = 0; i < 8; i++) { S.stage = 'stop'; S.stop = i; capKey = null; renderCaption(true); const a = chromeArea(); if (a > worst) { worst = a; at = i; } }
     S.stage = sv.stage; S.stop = sv.stop; capKey = null; renderCaption(true);
-    const lim = LAY.cls === 'phone' ? .56 : .42;
-    ck('Chrome area', worst <= lim, `${LAY.W}x${LAY.H} ${LAY.cls}: worst ${(worst * 100).toFixed(1)}% at stop ${+at + 1} (limit ${lim * 100}%)`);
+    const lim = LAY.cls === 'phone' ? .60 : .42; /* phone raised from 56% to 60%: polish-1 item 6 sets the stop sheet to min(50% of H, 400) */
+    ck('Chrome area', worst <= lim, `${LAY.W}x${LAY.H} ${LAY.cls}: worst ${(worst * 100).toFixed(1)}% at stop ${+at + 1} (limit ${Math.round(lim * 100)}%)`);
   });
   T('Text size', () => {
     if (!$('#rail').getBoundingClientRect().width) return ck('Text size', null, 'skipped: no layout engine (measured in the browser run)');
     const small = [];
     $$('body *').forEach(el => { if (!el.getClientRects().length) return; const own = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim()); if (!own) return; if (el.closest('svg') && !el.closest('#rail')) return; const fs = parseFloat(getComputedStyle(el).fontSize); if (fs < 14 - .01) small.push((el.id || el.className || el.tagName) + ':' + fs); });
     ck('Text size', !small.length, small.length ? small.slice(0, 6).join(', ') : 'no visible text under 14 px');
+  });
+  T('No leader in stops', () => {
+    const sv = { stage: S.stage, stop: S.stop, layer: S.layer }; const bad = [];
+    for (let i = 0; i < 8; i++) { S.stage = 'stop'; S.stop = i; APP.hoverStop = null; drawLeader(); if ($('#leader polyline')) bad.push(i + 1); }
+    S.stage = sv.stage; S.stop = sv.stop; drawLeader();
+    ck('No leader in stops', !bad.length, bad.length ? 'leader at stops ' + bad.join(', ') : 'no leader line drawn in any of the 8 stops');
+  });
+  const hasLayout = () => $('#rail').getBoundingClientRect().width > 0;
+  const withStops = f => { const sv = { stage: S.stage, stop: S.stop }; const out = []; for (let i = 0; i < 8; i++) { S.stage = 'stop'; S.stop = i; capKey = null; renderCaption(true); computeSafe(); out.push(f(i)); } S.stage = sv.stage; S.stop = sv.stop; capKey = null; renderCaption(true); computeSafe(); return out; };
+  T('One accent in caption', () => {
+    if (!hasLayout()) return ck('One accent in caption', null, 'skipped: no layout engine');
+    const acc = 'rgb(255, 79, 0)';
+    const r = withStops(i => $$('#cap *').filter(e => { if (!e.getClientRects().length) return false; const cs = getComputedStyle(e); return cs.backgroundColor === acc || (cs.color === acc && Array.from(e.childNodes).some(n => n.nodeType === 3 && n.textContent.trim())); }).length);
+    const bad = r.map((n, i) => n !== 1 ? `stop ${i + 1}: ${n}` : null).filter(Boolean);
+    ck('One accent in caption', !bad.length, bad.length ? bad.join('; ') : 'exactly one accent element in the caption at every stop');
+  });
+  T('Caption fits', () => {
+    if (!hasLayout() || LAY.cls !== 'wide') return ck('Caption fits', null, 'skipped: needs a wide layout in a browser');
+    const r = withStops(i => { const c = $('#cap .capbody'); return c ? c.scrollHeight - c.clientHeight : 0; });
+    const bad = r.map((d, i) => d > 1 ? `stop ${i + 1} +${d}px` : null).filter(Boolean);
+    ck('Caption fits', !bad.length, `${LAY.W}x${LAY.H}: ` + (bad.length ? bad.join('; ') : 'no stop caption scrolls'));
+  });
+  T('Controls clear of engine', () => {
+    if (!hasLayout() || !E.built) return ck('Controls clear of engine', null, 'skipped: needs layout and 3D');
+    const ctl = () => $$('#top button, #ctlBtn').filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden').map(b => [b, b.getBoundingClientRect()]);
+    const bad = [];
+    const test = (st, label) => { const P = poseFor(st, LAY.safe), sf = LAY.safe, k = Math.min(sf.w / P.w, sf.h / P.h), fw = P.w * k, fh = P.h * k, cx = sf.x + sf.w / 2, cy = sf.y + sf.h / 2; const R = { l: cx - fw / 2, r: cx + fw / 2, t: cy - fh / 2, b: cy + fh / 2 }; ctl().forEach(([b, q]) => { if (q.right > R.l && q.left < R.r && q.bottom > R.t && q.top < R.b) bad.push(`${label} ${b.id || b.className}`); }); };
+    const sv = { stage: S.stage, stop: S.stop };
+    S.stage = 'overview'; S.stop = null; capKey = null; renderCaption(true); computeSafe(); test(S, 'overview');
+    withStops(i => test(S, 'stop ' + (i + 1)));
+    S.stage = sv.stage; S.stop = sv.stop; capKey = null; renderCaption(true); computeSafe();
+    ck('Controls clear of engine', !bad.length, bad.length ? bad.slice(0, 6).join('; ') : `${LAY.cls}: no button overlaps the fitted engine rectangle at 9 poses`);
   });
   T('State machine', () => {
     if (opts.noWalk) return ck('State machine', null, 'skipped');
@@ -3527,6 +4023,7 @@ W_.__jet = {
   open: s => { s = String(s || 'course'); if (s === 'course') return UI.openCourse({ view: 'home' }); const [t, v] = s.split(':'); if (t === 'm') return UI.openCourse({ view: 'module', k: v.toUpperCase() }); if (t === 'c') return UI.openCourse({ view: 'concept', id: v }); },
   close: () => closeCourse(), search: t => { openSearch(); const q = $('#q'); q.value = t || ''; renderSearch(q.value); return SR.list.map(r => r.type + ':' + (r.i != null ? r.i : r.k || r.id)); },
   report, selfTest, skipIntro: () => endIntro(true), redraw: () => { APP.proofDirty = true; }, errors: () => errlog.slice(), learnAll: b => { NODES.forEach(n => b === false ? learned.delete(n.id) : learned.add(n.id)); saveLearned(); updateProgressUI(); renderCaption(true); },
+  dive: (k, d) => { if (d) DIVES[k] = d; else delete DIVES[k]; if (S.layer === 'course') renderSheet('none'); capKey = null; renderCaption(true); },
   setTour: v => { tourMax = v; renderCaption(true); updateRail(); }, profile: p => { S.profile = p; if (S.layer === 'course') renderSheet('none'); }
 };
 W_.__jet._i = () => ({ E, S, APP, ROWS, L, SHELLS, radiusAt, rowRadii, loftBlade, FAM, LAY, CAM, SC, GL, hubR, T3, POSE });
