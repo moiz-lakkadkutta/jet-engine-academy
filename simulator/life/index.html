@@ -84,7 +84,15 @@ a{color:var(--accent-text)}
 .lvl.Graduate,.lvl.PhD{color:var(--c-lcf);border-color:color-mix(in srgb,var(--c-lcf) 45%,transparent)}
 
 /* build panel */
-#build{position:fixed;left:16px;top:72px;width:356px;bottom:216px;display:flex;flex-direction:column;z-index:10}
+#side{position:fixed;right:16px;top:72px;bottom:16px;width:404px;display:flex;flex-direction:column;z-index:10;overflow:hidden}
+#side > section{display:none;flex:1 1 auto;min-height:0;flex-direction:column;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+body[data-stab="build"] #build, body[data-stab="results"] #now{display:flex}
+body[data-stab="fly"] #dock{display:block;overflow:auto}
+#stackTabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
+#stackTabs button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:10px;font-size:14.5px;color:var(--ink-2)}
+#stackTabs button[aria-selected="true"]{background:var(--raise-2);color:var(--ink);font-weight:600}
+#tlbar{position:fixed;left:16px;right:436px;bottom:16px;height:172px;z-index:11;display:flex}
+#tlbar #timeline{flex:1}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:6px 10px 8px;border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{border:0;background:transparent;color:var(--ink-2);padding:7px 2px;justify-content:center;border-radius:10px;font-size:14px;display:flex;align-items:center;gap:6px}
@@ -122,7 +130,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
 .mini.on{border-color:var(--accent);color:var(--ink)}
 
 /* readout panel */
-#now{position:fixed;right:16px;top:72px;width:372px;bottom:216px;display:flex;flex-direction:column;z-index:10}
+
 #nowBody{padding:4px 16px 16px;flex:1}
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
 .stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--raise) 40%,transparent)}
@@ -156,8 +164,7 @@ svg text{font-family:var(--f-ui)}
 .chart .lblb{fill:var(--ink);font-size:14px;font-weight:600}
 
 /* dock */
-#dock{position:fixed;left:16px;right:16px;bottom:16px;height:188px;display:grid;grid-template-columns:420px 1fr;gap:0;z-index:11}
-#fly{padding:10px 16px;border-right:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;align-content:start}
+#fly{padding:8px 16px 16px;display:grid;grid-template-columns:1fr;gap:12px;align-content:start}
 #fly .span2{grid-column:1/-1}
 #fly .lab{font-size:14px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;white-space:nowrap}
 #fly .lab b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
@@ -168,16 +175,16 @@ svg text{font-family:var(--f-ui)}
 .play{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:0 0 auto;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 40%,transparent)}
 .play:hover{background:var(--accent-hover)}
 .play svg{width:18px;height:18px}
-.counter{display:flex;flex-direction:column;min-width:0}
+.counter{display:flex;flex-direction:column;flex:0 0 auto;min-width:0}
 .counter .c{font:500 22px/1.05 var(--f-mono);letter-spacing:-.4px;white-space:nowrap}
 .counter .y{font-size:14px;color:var(--ink-3);white-space:nowrap}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--ink-2);margin-left:auto;justify-content:flex-end}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--ink-2);margin-left:auto;justify-content:flex-end;flex:1 1 160px;min-width:0}
 .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
 #tlSvg{flex:1 1 0;min-height:0;height:100%;width:100%;cursor:pointer;touch-action:none;overflow:hidden}
 
 /* toasts */
-#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:268px;z-index:30;display:flex;flex-direction:column-reverse;gap:8px;width:min(460px,calc(100vw - 24px));pointer-events:none}
+#toasts{position:fixed;left:calc((100vw - 420px) / 2);transform:translateX(-50%);bottom:250px;z-index:30;display:flex;flex-direction:column-reverse;gap:8px;width:min(460px,calc(100vw - 24px));pointer-events:none}
 .toast{pointer-events:auto;padding:12px 14px;border-radius:14px;background:var(--panel-solid);border:1px solid var(--line-2);box-shadow:var(--shadow);animation:pop .35s var(--ease-out)}
 .toast.warn{border-left:4px solid var(--warn)} .toast.danger{border-left:4px solid var(--bad)} .toast.info{border-left:4px solid var(--cold)} .toast.good{border-left:4px solid var(--good)}
 .toast .h{font-weight:600;display:flex;justify-content:space-between;gap:10px}
@@ -237,18 +244,19 @@ html[data-prof="new"] .lv-new{display:block}
 .goal .bar i{display:block;height:100%;background:var(--good)}
 
 /* view controls on stage */
-#viewbar{position:fixed;left:50%;transform:translateX(-50%);bottom:218px;z-index:9;display:flex;gap:8px;align-items:center}
+#viewbar{position:fixed;left:calc((100vw - 420px) / 2);transform:translateX(-50%);bottom:202px;z-index:9;display:flex;gap:8px;align-items:center}
 #viewbar .seg button{font-size:14px}
-#scale{position:fixed;left:50%;transform:translateX(-50%);top:70px;z-index:8;pointer-events:none;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;backdrop-filter:blur(8px)}
+#scale{position:fixed;left:calc((100vw - 420px) / 2);transform:translateX(-50%);top:70px;z-index:8;pointer-events:none;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;backdrop-filter:blur(8px)}
 #scale .ramp{width:150px;height:8px;border-radius:99px}
 
-#miniHud{display:none;position:absolute;left:10px;right:10px;top:calc(46vh - 106px);z-index:9;gap:8px;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#miniHud{display:flex;flex-direction:column;position:fixed;left:16px;top:76px;z-index:9;gap:8px;align-items:flex-start;pointer-events:none}
+#miniHud #mhPlay{display:none}
+#miniHud .stat:first-child{display:none}
+#miniHud .stat{max-width:280px;padding:10px 14px}
+#miniHud .stat .v{font-size:30px}
 #miniHud > *{pointer-events:auto}
-#miniHud .stat{background:var(--panel);backdrop-filter:blur(8px);padding:7px 10px}
-#miniHud .stat .v{font-size:19px}
+#miniHud .stat{background:var(--panel);backdrop-filter:blur(8px)}
 #miniHud .play{width:52px;height:52px}
-/* tab bar for stacked layout */
-#stackTabs{display:none}
 
 /* ---------- stacked layout: phones and narrow windows ---------- */
 @media (max-width:1099px){
@@ -261,24 +269,22 @@ html[data-prof="new"] .lv-new{display:block}
   #top .hide-s{display:none}
   #viewbar{position:absolute;top:calc(46vh - 52px);bottom:auto;transform:translateX(-50%)}
   #scale{position:absolute;top:58px}
-  #stackTabs{display:flex;position:sticky;top:0;z-index:15;background:var(--panel-solid);border-bottom:1px solid var(--line);padding:6px 8px;gap:4px}
-  #stackTabs button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:10px;font-size:14.5px;color:var(--ink-2)}
-  #stackTabs button[aria-selected="true"]{background:var(--raise-2);color:var(--ink);font-weight:600}
-  #build,#now,#dock{position:static;width:auto;height:auto;margin:10px;box-shadow:none}
-  #build{display:none} #now{display:none} #dock{display:none}
-  body[data-stab="build"] #build{display:flex}
-  body[data-stab="results"] #now{display:flex}
-  body[data-stab="fly"] #dock{display:grid}
-  #dock{grid-template-columns:1fr;}
-  #fly{border-right:0;border-bottom:1px solid var(--line)}
+  #side{display:contents}
+  #stackTabs{position:sticky;top:0;z-index:15;background:var(--panel-solid);padding:6px 8px}
+  #side > section{margin:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+  #tlbar{position:static;height:auto;margin:10px;display:none}
+  body[data-stab="fly"] #tlbar{display:flex}
   #timeline{height:300px}
   .tl-head{flex-wrap:wrap;row-gap:8px}
   .legend{width:100%;justify-content:flex-start;margin-left:0}
   .scroll{overflow:visible}
   #toasts{position:fixed;top:auto;bottom:12px;flex-direction:column}
-  #miniHud{display:flex}
+  #miniHud{position:absolute;left:10px;right:10px;top:calc(46vh - 106px);flex-direction:row;justify-content:space-between;align-items:flex-end}
+  #miniHud #mhPlay{display:grid}
+  #miniHud .stat .v{font-size:19px} #miniHud .stat{padding:7px 10px} #mhW{display:none}
+  #viewbar,#scale,#toasts{left:50%}
   #viewbar .hide-s{display:none}
-  #scale{white-space:nowrap} #scale .ramp{width:110px}
+  #scale{display:none}
   .tag3d{font-size:14px}
 }
 @media (max-width:1099px) and (min-width:700px){
@@ -287,7 +293,7 @@ html[data-prof="new"] .lv-new{display:block}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 @media (max-height:760px) and (min-width:1100px){
-  #dock{height:176px} #build,#now{bottom:202px} #viewbar{bottom:202px}
+  #tlbar{height:156px} #viewbar{bottom:186px}
 }
 </style>
 </head>
@@ -302,7 +308,7 @@ html[data-prof="new"] .lv-new{display:block}
 <header id="top">
   <div class="brand">
     <a class="back" href="../../knowledge-tree/index.html" title="Back to the course map">&larr; <span>Course</span></a>
-    <h1>Life Lab <small>Will this turbine blade survive?</small></h1>
+    <h1>Life Lab</h1>
   </div>
   <div class="spacer"></div>
   <div class="seg" role="group" aria-label="Who is learning">
@@ -332,10 +338,11 @@ html[data-prof="new"] .lv-new{display:block}
 
 <div id="miniHud" aria-hidden="false">
   <div class="stat"><div class="k">Hot spot metal</div><div class="v mono" id="mhT">-</div></div>
-  <div class="stat"><div class="k">First shop visit</div><div class="v mono" id="mhL">-</div></div>
+  <div class="stat"><div class="k" id="mhK">First shop visit</div><div class="v mono" id="mhL">-</div><div class="s" id="mhW"></div></div>
   <button class="play" id="mhPlay" aria-label="Fly it"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
 </div>
 
+<aside id="side" class="panel" aria-label="Controls and results">
 <nav id="stackTabs" role="tablist" aria-label="Sections">
   <button role="tab" data-stab="build" aria-selected="false">Build</button>
   <button role="tab" data-stab="fly" aria-selected="false">Fly</button>
@@ -354,8 +361,12 @@ html[data-prof="new"] .lv-new{display:block}
   <div id="nowBody" class="scroll"></div>
 </section>
 
-<section id="dock" class="panel" aria-label="Fly it">
+<section id="dock" class="panel" aria-label="How it flies">
+  <div class="ph" style="flex-direction:column;align-items:flex-start;gap:2px"><h2>How it flies</h2><span class="sub">The missions, weather and air it lives in</span></div>
   <div id="fly"></div>
+</section>
+</aside>
+<section id="tlbar" class="panel" aria-label="Fly it">
   <div id="timeline">
     <div class="tl-head">
       <button class="play" id="btnPlay" aria-label="Fly it"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
@@ -390,7 +401,7 @@ const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySel
 const K2C = LM.K2C;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = (n, d = 0) => (n == null || !isFinite(n)) ? '-' : Number(n).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
-const about = n => { if (!isFinite(n)) return 'never'; if (n >= 1e6) return 'over 1,000,000'; if (n >= 10000) return fmt(Math.round(n / 100) * 100); if (n >= 1000) return fmt(Math.round(n / 10) * 10); if (n >= 10) return fmt(Math.round(n)); return fmt(n, 1); };
+const about = n => { if (!isFinite(n)) return 'never'; if (n >= 1e6) return 'over 1,000,000'; if (n >= 10000) return fmt(Math.round(n / 100) * 100); if (n >= 1000) return fmt(Math.round(n / 10) * 10); if (n >= 10) return fmt(Math.round(n)); return n <= 1 ? '1' : fmt(Math.round(n)); };
 const degC = K => fmt(Math.round(K2C(K))) + ' °C';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -676,6 +687,7 @@ function renderNow() {
   $('#nowBody').innerHTML = html;
   $('#nowAt').textContent = S.cursor > 0 ? 'at flight ' + fmt(S.cursor) : 'new part';
   $('#mhT').innerHTML = fmt(Math.round(K2C(h.Tmean))) + '<small>&deg;C</small>';
+  if (R) { $('#mhK').textContent = R.grounded ? 'Blade cracks after' : 'Off the wing after'; $('#mhW').innerHTML = (yearsOf(R.firstRun) < 0.1 ? 'Almost at once. ' : 'About ' + fmt(yearsOf(R.firstRun), yearsOf(R.firstRun) < 10 ? 1 : 0) + ' years. ') + esc((R.grounded ? 'a vibration crack: the fleet would be grounded' : (R.firstReasons[0] ? R.firstReasons[0].t : 'nothing wore out')).replace(/^./, c => c.toUpperCase())) + '.'; }
   if (R) $('#mhL').innerHTML = (R.grounded ? '<span style="color:var(--bad)">' + about(R.firstRun) + '</span>' : about(R.firstRun)) + '<small>flights</small>';
 }
 function deltaChip(a, b, higherBetter) {
@@ -760,7 +772,8 @@ function campbellChart(f) {
   cb.orders.forEach(o => {
     const N2 = Math.min(Nmax, fmax * 60 / o.eo), named = o.src.indexOf('distortion') < 0 || o.eo === 4;
     s.push(`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(N2)}" y2="${sy(o.eo * N2 / 60)}" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="${o.src.indexOf('vane') >= 0 ? '0' : '3 3'}"/>`);
-    if (named && o.eo !== 2 * d.engine.ngvCount && !(o.src === 'fuel nozzles' && o.eo === d.engine.ngvCount)) s.push(`<text class="lbl" x="${sx(N2 * 0.55)}" y="${sy(o.eo * N2 * 0.55 / 60) - 5}" text-anchor="end">${o.src === 'distortion' ? '1-4 x speed' : o.eo + ' ' + (o.src === 'vane wakes' ? 'vanes' : 'nozzles')}</text>`);
+    const close = Math.abs(d.engine.ngvCount - d.engine.nozzleCount) <= 3;
+    if (named && o.eo !== 2 * d.engine.ngvCount && !(o.src === 'fuel nozzles' && close)) s.push(`<text class="lbl" x="${sx(N2 * 0.55)}" y="${sy(o.eo * N2 * 0.55 / 60) - 5}" text-anchor="end">${o.src === 'distortion' ? '1-4 x speed' : o.src === 'vane wakes' && close ? o.eo + ' vanes, ' + d.engine.nozzleCount + ' nozzles' : o.eo + ' ' + (o.src === 'vane wakes' ? 'vanes' : 'nozzles')}</text>`);
   });
   const col = { '1F': 'var(--c-creep)', '1T': 'var(--c-lcf)', '2F': 'var(--c-disc)' };
   cb.modes.forEach(m => {
@@ -783,8 +796,8 @@ function goodmanChart(f) {
   s.push(`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Goodman diagram: allowed vibration stress against steady stress">`);
   axis(s, x0, y0, w, h, [0, 250, 500, 750, 1000].filter(v => v < xm).map(v => [sx(v), v]), [0, 100, 200, 300, 400].filter(v => v < ym).map(v => [sy(v), v]), 'Steady stress (pull + bending), MPa', 'Vibration stress, MPa');
   s.push(`<polygon points="${sx(0)},${sy(0)} ${sx(0)},${sy(g.se)} ${sx(g.uts)},${sy(0)}" fill="var(--good)" opacity=".12"/><line x1="${sx(0)}" y1="${sy(g.se)}" x2="${sx(g.uts)}" y2="${sy(0)}" stroke="var(--good)" stroke-width="2"/>`);
-  s.push(`<text class="lbl2" x="${sx(g.uts * 0.42)}" y="${sy(g.se * 0.58) - 8}" style="fill:var(--good)">safe below the line</text>`);
-  s.push(`<circle cx="${sx(g.sm)}" cy="${sy(Math.min(g.sigmaV, ym))}" r="7" fill="${g.margin < 1 ? 'var(--bad)' : 'var(--accent)'}"/><text class="lblb" x="${sx(g.sm) + 10}" y="${sy(Math.min(g.sigmaV, ym)) - 8}">${fmt(g.sigmaV)} MPa wobble on ${fmt(g.sm)} MPa pull</text>`);
+  s.push(`<text class="lbl2" x="${sx(0) + 8}" y="${sy(0) - 10}" style="fill:var(--good)">safe below the line</text>`);
+  s.push(`<circle cx="${sx(g.sm)}" cy="${sy(Math.min(g.sigmaV, ym))}" r="7" fill="${g.margin < 1 ? 'var(--bad)' : 'var(--accent)'}"/><text class="lblb" x="${sx(g.sm) + (g.sm > g.uts * 0.5 ? -10 : 10)}" y="${sy(Math.min(g.sigmaV, ym)) - 10}" text-anchor="${g.sm > g.uts * 0.5 ? 'end' : 'start'}">${fmt(g.sigmaV)} MPa wobble on ${fmt(g.sm)} MPa pull</text>`);
   s.push('</svg>');
   return s.join('');
 }
@@ -841,7 +854,7 @@ function renderTimeline() {
   const R = S.result; if (!R) return;
   const svg = $('#tlSvg'), bb = svg.getBoundingClientRect();
   const W = Math.max(300, bb.width), H = Math.max(90, bb.height);
-  const x0 = 46, x1 = W - 8, y0 = 10, y1 = H - 20;
+  const x0 = 46, x1 = W - 8, y0 = 16, y1 = H - 20;
   const C = R.ops.policy.horizon, sx = c => x0 + (x1 - x0) * c / C;
   const maxEgt = Math.max(140, R.first.egtMargin + 10);
   const sy = v => y0 + (y1 - y0) * (1 - clamp(v, 0, 1));
@@ -1262,7 +1275,7 @@ function closeIntro() { const a = $('#intro'), b = $('#scrim'); if (a) a.remove(
 let R3 = null;
 function webglOK() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
 function heatRGB(Tc) {   // blackbody-ish ramp, deg C
-  const stops = [[400, [0.23, 0.22, 0.24]], [650, [0.42, 0.13, 0.08]], [800, [0.78, 0.18, 0.05]], [900, [1.0, 0.37, 0.02]], [1000, [1.0, 0.62, 0.12]], [1100, [1.0, 0.86, 0.45]], [1200, [1.0, 0.98, 0.88]]];
+  const stops = [[400, [0.23, 0.22, 0.24]], [650, [0.42, 0.13, 0.08]], [800, [0.78, 0.18, 0.05]], [900, [1.0, 0.37, 0.02]], [1000, [1.0, 0.62, 0.12]], [1100, [1.0, 0.80, 0.34]], [1200, [1.0, 0.93, 0.70]]];
   if (Tc <= stops[0][0]) return stops[0][1];
   for (let i = 1; i < stops.length; i++) if (Tc <= stops[i][0]) { const t = (Tc - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]); return stops[i - 1][1].map((v, j) => v + (stops[i][1][j] - v) * t); }
   return stops[stops.length - 1][1];
@@ -1300,7 +1313,7 @@ function resize3D() { if (!R3) return; const b = R3.stage.getBoundingClientRect(
 function setViewOffset() {
   // keep the blade in the free space between the panels on wide screens
   const b = R3.stage.getBoundingClientRect(), wide = innerWidth >= 1100;
-  if (wide) { const left = 372, right = 388, bottom = 200, top = 64; const fw = b.width - left - right, fh = b.height - bottom - top; R3.camera.setViewOffset(b.width, b.height, (right - left) / 2, (bottom - top) / 2 * 0.9, b.width, b.height); }
+  if (wide) { const left = 0, right = 420, bottom = 190, top = 64; const fw = b.width - left - right, fh = b.height - bottom - top; R3.camera.setViewOffset(b.width, b.height, (right - left) / 2, (bottom - top) / 2 * 0.9, b.width, b.height); }
   else R3.camera.clearViewOffset();
   R3.camera.updateProjectionMatrix();
 }
@@ -1318,11 +1331,11 @@ function aerofoilSection(chord, tc, stagger, camber) {
 }
 function bladeGeometry(d) {
   const b = d.blade, L = b.span_mm / 1000 * U, c = b.chord_mm / 1000 * U, rh = b.hubR_mm / 1000 * U;
-  const NS = 18, ring = aerofoilSection(1, b.tOverC, 0, 0.2).length;
+  const NS = 18, ring = aerofoilSection(1, b.tOverC, 0, 0.3).length;
   const pos = [], meta = [], idx = [];
   for (let j = 0; j <= NS; j++) {
     const x = j / NS, sc = 1 - (1 - Math.pow(b.taper, 0.4)) * x, tcS = Math.pow(b.taper, 0.6) / Math.pow(b.taper, 0.4);
-    const sec = aerofoilSection(c * sc, b.tOverC * (1 - (1 - tcS) * x), -0.55 + 0.16 * x, 0.2);
+    const sec = aerofoilSection(c * sc, b.tOverC * (1 - (1 - tcS) * x), -0.6 + 0.2 * x, 0.30 - 0.06 * x);
     sec.forEach(p => { pos.push(p.x, rh + x * L, p.z); meta.push(x, p.s, p.side); });
   }
   for (let j = 0; j < NS; j++) for (let i = 0; i < ring; i++) {
@@ -1344,8 +1357,8 @@ function bladeGeometry(d) {
 function platformGeometry(d) {
   const b = d.blade, c = b.chord_mm / 1000 * U, rh = b.hubR_mm / 1000 * U, pitch = 2 * Math.PI * rh / b.count;
   const grp = new THREE.Group();
-  const plat = new THREE.Mesh(new THREE.BoxGeometry(c * 1.15, 0.05, pitch * 0.98), null); plat.position.set(0, rh - 0.025, 0); grp.add(plat);
-  const shank = new THREE.Mesh(new THREE.BoxGeometry(c * 0.95, 0.12, pitch * 0.42), null); shank.position.set(0, rh - 0.11, 0); grp.add(shank);
+  const plat = new THREE.Mesh(new THREE.BoxGeometry(c * 1.1, 0.035, pitch * 0.96), null); plat.position.set(0, rh - 0.018, 0); grp.add(plat);
+  const shank = new THREE.Mesh(new THREE.BoxGeometry(c * 0.9, 0.12, pitch * 0.3), null); shank.position.set(0, rh - 0.095, 0); grp.add(shank);
   // fir-tree: three lobes
   const sh = new THREE.Shape(); const w0 = pitch * 0.48;
   sh.moveTo(-w0 * 0.42, 0);
@@ -1393,7 +1406,7 @@ function buildScene() {
   plat.children.forEach(p => { const im = new THREE.InstancedMesh(p.geometry, metal, platIdx.length); const local = new THREE.Matrix4().compose(p.position, p.quaternion, p.scale); platIdx.forEach((i, j) => { q.setFromAxisAngle(ax, i * 2 * Math.PI / N); m4.makeRotationFromQuaternion(q).multiply(local); im.setMatrixAt(j, m4); }); root.add(im); platParts.push(im); });
   const hero = new THREE.Mesh(bg.clone(), heroMat); hero.geometry.userData = bg.userData; root.add(hero);
   // film holes on hero: dark dots
-  const holes = new THREE.Group(); const hg = new THREE.CircleGeometry(0.012, 8), hm = new THREE.MeshBasicMaterial({ color: 0x1b1d22 });
+  const holes = new THREE.Group(); const hg = new THREE.CircleGeometry(0.0075, 10), hm = new THREE.MeshBasicMaterial({ color: 0x1b1d22 });
   R3.holePts = [];
   const meta = bg.userData.meta, P = bg.userData.base, ring = bg.userData.ring;
   if (LM.COOLING[d.blade.cooling].etaMax > 0.1) {
@@ -1410,17 +1423,17 @@ function buildScene() {
   const crack = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.006, 0.12), new THREE.MeshBasicMaterial({ color: 0xff2a1a })); crack.visible = false;
   crack.position.set(-d.blade.chord_mm / 1000 * U * 0.3, d.blade.hubR_mm / 1000 * U + 0.02, 0); hero.add(crack);
   // gas particles
-  const NP = innerWidth < 700 ? 260 : 520, gp = new Float32Array(NP * 3), gs = [];
+  const NP = innerWidth < 700 ? 160 : 280, gp = new Float32Array(NP * 3), gs = [];
   const rhU = d.blade.hubR_mm / 1000 * U, LU = d.blade.span_mm / 1000 * U;
   for (let i = 0; i < NP; i++) { gs.push({ x: -1.4 + Math.random() * 2.8, y: rhU + 0.03 + Math.random() * (LU - 0.06), z: (Math.random() - 0.5) * 1.6, v: 0.7 + Math.random() * 0.6 }); }
   const gGeo = new THREE.BufferGeometry(); gGeo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
-  const gMat = new THREE.PointsMaterial({ size: 0.05, map: dotTexture(), color: 0xff7a2a, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
+  const gMat = new THREE.PointsMaterial({ size: 0.022, map: dotTexture(), color: 0xff7a2a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
   const gas = new THREE.Points(gGeo, gMat); root.add(gas);
   // coolant film particles
   const NC = Math.min(300, R3.holePts.length * 6), cp = new Float32Array(NC * 3), cs = [];
   for (let i = 0; i < NC; i++) cs.push({ h: i % Math.max(1, R3.holePts.length), t: Math.random() });
   const cGeo = new THREE.BufferGeometry(); cGeo.setAttribute('position', new THREE.BufferAttribute(cp, 3));
-  const cMat = new THREE.PointsMaterial({ size: 0.04, map: dotTexture(), color: 0x6fb7ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  const cMat = new THREE.PointsMaterial({ size: 0.022, map: dotTexture(), color: 0x6fb7ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false });
   const cool = new THREE.Points(cGeo, cMat); hero.add(cool);
   Object.assign(R3, { hero, others, disc, discMat, otherMat, heroMat, gas, gs, cool, cs, crack, holes, shaft, platParts, designKey: geomKey(d) });
   R3.tags = buildTags();
@@ -1468,7 +1481,7 @@ function update3D() {
     else if (S.lens === 'life') { const life = Math.max(creep * (0.3 + 0.7 * Math.exp(-((x - 0.5) ** 2) / 0.05)), coat * (0.2 + 0.8 * Math.exp(-((x - 0.6) ** 2) / 0.04)), (h.lcfB || 0) * Math.exp(-x / 0.08)); c = lifeRGB(life); }
     else {
       if (mat.ceramic) c = [0.29, 0.29, 0.31];
-      else if (hasTBC && !inSpall) c = [0.86, 0.83, 0.75].map(v => v - 0.25 * coat * 0.5);
+      else if (hasTBC && !inSpall) c = [0.76, 0.72, 0.64].map(v => v - 0.25 * coat * 0.5);
       else c = [0.62, 0.55, 0.43].map((v, j) => v * (1 - 0.45 * coat) + [0.25, 0.22, 0.15][j] * 0.45 * coat);
       if (x > 0.96 && coat > 0.6) c = [0.2, 0.17, 0.14];
     }
@@ -1479,8 +1492,9 @@ function update3D() {
     pos[i * 3 + 1] = y;
   }
   g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true;
-  R3.uGlow.value = S.lens === 'heat' ? 0.22 : S.lens === 'real' ? clamp((Tmax - 750) / 600, 0, 0.35) : 0.15;
-  R3.heroMat.roughness = S.lens === 'real' ? (hasTBC ? 0.8 : 0.45) : 0.6; R3.heroMat.metalness = S.lens === 'real' ? (hasTBC || mat.ceramic ? 0.05 : 0.7) : 0.1;
+  R3.heroMat.color.setScalar(S.lens === 'heat' ? 0.3 : S.lens === 'life' ? 0.55 : 1); R3.heroMat.envMapIntensity = S.lens === 'real' ? 1 : 0.25;
+  R3.uGlow.value = S.lens === 'heat' ? 0.7 : S.lens === 'real' ? clamp((Tmax - 750) / 600, 0, 0.35) : 0.15;
+  R3.heroMat.roughness = S.lens === 'real' ? (hasTBC ? 0.8 : 0.45) : 0.62; R3.heroMat.metalness = S.lens === 'real' ? (hasTBC || mat.ceramic ? 0.05 : 0.7) : 0;
   const meanC = K2C(f.TO.th.hot.Tmean) - 60;
   const oc = S.lens === 'heat' ? heatRGB(meanC) : S.lens === 'life' ? lifeRGB(Math.max(creep, coat) * 0.8) : (hasTBC ? [0.82, 0.79, 0.71] : mat.ceramic ? [0.3, 0.3, 0.32] : [0.6, 0.54, 0.44]);
   const dim = S.lens === 'real' ? 0.8 : 0.5;
@@ -1507,7 +1521,7 @@ function setSceneTheme() {
   R3.renderer.setClearColor(0x000000, 0);
 }
 const CAMS = {
-  blade: () => { const rh = S.design.blade.hubR_mm / 1000 * U, L = S.design.blade.span_mm / 1000 * U; const narrow = innerWidth < 700; return { pos: new THREE.Vector3(narrow ? -1.75 : -1.3, rh + L * 0.5 + (narrow ? 0.42 : 0.3), narrow ? 1.85 : 1.38), tgt: new THREE.Vector3(0.05, rh + L * 0.4, 0) }; },
+  blade: () => { const rh = S.design.blade.hubR_mm / 1000 * U, L = S.design.blade.span_mm / 1000 * U; const narrow = innerWidth < 700; return { pos: new THREE.Vector3(narrow ? -0.95 : -0.85, rh + L * 0.45 + (narrow ? 0.8 : 0.75), narrow ? 1.6 : 1.45), tgt: new THREE.Vector3(0, rh + L * 0.45, 0) }; },
   stage: () => ({ pos: new THREE.Vector3(9.5, 3.4, 9.0), tgt: new THREE.Vector3(0, 0.2, 0) })
 };
 function flyCam(instant) {
@@ -1598,7 +1612,7 @@ renderBuild(); renderFly(); renderNow(); renderLearnBadge();
 init3D();
 requestAnimationFrame(() => renderTimeline());
 addEventListener('resize', () => renderTimeline());
-if (innerWidth < 1100) setStab('results');
+setStab(innerWidth < 1100 ? 'results' : 'build');
 if (/selftest/.test(location.hash)) setTimeout(showSelfTest, 300);
 else setTimeout(showIntro, 400);
 }
