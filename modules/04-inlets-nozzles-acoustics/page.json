@@ -1,0 +1,37 @@
+{
+  "name": "Inlets, nozzles, installation & acoustics",
+  "entry": "modules/04-inlets-nozzles-acoustics/index.html",
+  "build": "python3 modules/04-inlets-nozzles-acoustics/src/build.py",
+  "legacy": true,
+  "sources": [
+    "modules/04-inlets-nozzles-acoustics/src/**",
+    "modules/04-inlets-nozzles-acoustics/design/i-spec.md",
+    "modules/04-inlets-nozzles-acoustics/exercises/*.py"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "31743c7dd89cca63b41b4d23d01e3aae917b4c7894f8accfba66d72045899526",
+    "out": "5b7d28252b96dc6240c1d4d7f72ed7e53d496a8eb4f39973884e111698a6f665",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "python3"
+    ],
+    "missing": [],
+    "note": "Lesson copy is parsed from design/i-spec.md and the exercises/*.py files are embedded. Rebuild reproduces the committed index.html byte for byte (checked at b766ec5)."
+  }
+}

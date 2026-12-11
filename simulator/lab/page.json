@@ -1,0 +1,29 @@
+{
+  "name": "Engine Lab",
+  "entry": "simulator/lab/index.html",
+  "build": null,
+  "legacy": true,
+  "sources": [
+    "simulator/lab/index.html"
+  ],
+  "deps": [
+    "simulator/core/engine-sim.js"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "953c882d53e7a1f72e25b4f26cccddb8b92e6359aa5a5122c8553254568eb796",
+    "out": "953c882d53e7a1f72e25b4f26cccddb8b92e6359aa5a5122c8553254568eb796",
+    "deps": "a9d238335f1a349570dea708b8b0873e6eb684a758f4d074c52e42d47e02afae"
+  },
+  "preflight": {
+    "needs": [],
+    "missing": [],
+    "note": "No build: index.html is authored directly. Loads ../core/engine-sim.js at run time (core/engine-sim.js beside the page when hosted). No self-test."
+  }
+}

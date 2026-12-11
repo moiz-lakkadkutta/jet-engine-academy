@@ -1,0 +1,40 @@
+{
+  "name": "Materials & manufacturing",
+  "entry": "modules/08-materials-and-manufacturing/index.html",
+  "build": "python3 modules/08-materials-and-manufacturing/build.py",
+  "legacy": true,
+  "sources": [
+    "modules/08-materials-and-manufacturing/build.py",
+    "modules/08-materials-and-manufacturing/src/**",
+    "modules/08-materials-and-manufacturing/models/x-sims.js"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "14c36830cb8b74c690f23b2bdee2085bf2c714a5b71e0eb50f384e96d0ef09f9",
+    "out": "878391bd976176373d6e11846bf78996fffe7b84f578863ed75c9beac6874823",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "python3",
+      "npm: terser ($TERSER, terser on PATH, or npx --no-install terser)"
+    ],
+    "missing": [
+      "terser"
+    ],
+    "note": "Without terser the build silently writes a plain (unminified) page, which does not match the committed file."
+  }
+}

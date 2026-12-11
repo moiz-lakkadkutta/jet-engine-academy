@@ -1,0 +1,39 @@
+{
+  "name": "Testing, certification, operations & MRO",
+  "entry": "modules/11-testing-certification-mro/index.html",
+  "build": "node modules/11-testing-certification-mro/src/min.js modules/11-testing-certification-mro/src/index.src.html modules/11-testing-certification-mro/index.html",
+  "legacy": true,
+  "sources": [
+    "modules/11-testing-certification-mro/src/index.src.html",
+    "modules/11-testing-certification-mro/src/min.js"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "a5a686019aba5516003bf686cf06eb398a76ef1f2ab9a5b3d7910a6c4f20a481",
+    "out": "87bb38f9bf961ca0842974af9f0a87dda55bc0067296cbc920c2f4b28c7d735f",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "node",
+      "npm: acorn at the hard-coded path /opt/node-tools/node_modules/acorn"
+    ],
+    "missing": [
+      "acorn (/opt/node-tools/node_modules/acorn does not exist on this machine)"
+    ],
+    "note": "src/min.js requires acorn from an absolute path; a lane must install it there or change the path."
+  }
+}

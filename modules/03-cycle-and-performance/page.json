@@ -1,0 +1,44 @@
+{
+  "name": "Cycle analysis & engine performance",
+  "entry": "modules/03-cycle-and-performance/index.html",
+  "build": "python3 modules/03-cycle-and-performance/_build/build.py",
+  "legacy": true,
+  "sources": [
+    "modules/03-cycle-and-performance/_build/build.py",
+    "modules/03-cycle-and-performance/_build/classcheck.py",
+    "modules/03-cycle-and-performance/_build/mini.js",
+    "modules/03-cycle-and-performance/_build/package.json",
+    "modules/03-cycle-and-performance/_build/package-lock.json",
+    "modules/03-cycle-and-performance/_build/src/**"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "7c2caddec352e0db9eab387c8478efa826287effcca351a9a280cde3824c3f76",
+    "out": "fed49587318fce808247c780c795a2aa613260f6e374d7ae1b34c3280fe25db7",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "python3",
+      "node",
+      "npm: terser in modules/03-cycle-and-performance/_build/node_modules (cd modules/03-cycle-and-performance/_build && npm ci)"
+    ],
+    "missing": [
+      "terser"
+    ],
+    "note": "build.py runs node _build/mini.js, which requires terser; without it the build fails. three.js URLs are assembled at run time from the base https://cdn.jsdelivr.net/npm/three@0.147.0/."
+  }
+}

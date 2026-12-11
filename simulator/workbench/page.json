@@ -1,0 +1,26 @@
+{
+  "name": "Engine Workbench",
+  "entry": "simulator/workbench/index.html",
+  "build": null,
+  "legacy": true,
+  "sources": [
+    "simulator/workbench/index.html"
+  ],
+  "deps": [
+    "simulator/core/engine-sim.js"
+  ],
+  "cdn": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "b1ecde408507c8418c066f7c7a6bc13679cdaff974ca681ac6317964c1e72ba6",
+    "out": "b1ecde408507c8418c066f7c7a6bc13679cdaff974ca681ac6317964c1e72ba6",
+    "deps": "a9d238335f1a349570dea708b8b0873e6eb684a758f4d074c52e42d47e02afae"
+  },
+  "preflight": {
+    "needs": [],
+    "missing": [],
+    "note": "No build, no 3D. Loads ../core/engine-sim.js at run time (core/engine-sim.js beside the page when hosted). No self-test."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Experimental engines lab",
+  "entry": "simulator/experimental/index.html",
+  "build": "node tools/build.mjs",
+  "legacy": false,
+  "sources": [
+    "simulator/experimental/src/**",
+    "simulator/experimental/components.js"
+  ],
+  "deps": [
+    "kit/physics/gas.js",
+    "simulator/core/engine-sim.js"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": null,
+    "out": null,
+    "deps": "2746163a15f24d9c81dcbbfcea7fa5177b0ceb7e0bf71cf87b7af2a6bf826c4e"
+  },
+  "preflight": {
+    "needs": [
+      "node"
+    ],
+    "missing": [],
+    "note": "Built by tools/build.mjs (inlines kit/physics/gas.js and its own files). Also tries ../core/engine-sim.js, then core/engine-sim.js, at run time."
+  }
+}

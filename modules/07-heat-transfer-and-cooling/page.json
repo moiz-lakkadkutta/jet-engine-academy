@@ -1,0 +1,34 @@
+{
+  "name": "Heat transfer, cooling & secondary air",
+  "entry": "modules/07-heat-transfer-and-cooling/index.html",
+  "build": "node modules/07-heat-transfer-and-cooling/tools/build.js min",
+  "legacy": true,
+  "sources": [
+    "modules/07-heat-transfer-and-cooling/tools/build.js",
+    "modules/07-heat-transfer-and-cooling/src/**"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "2d5dd4805f863b91e566214f35a2e10d79673dacf692177c4f132868bba5b389",
+    "out": "245f6aaf2a00f0759ce2cd45d60a2567c9ad0a4e5821a4bf73e8972a1ba67a56",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "node",
+      "npm: terser",
+      "npm: clean-css (on NODE_PATH)"
+    ],
+    "missing": [
+      "terser",
+      "clean-css"
+    ],
+    "note": "The committed page is the minified build (`min`); without the argument the build writes an unminified page that does not match. The build also writes /tmp/h7page.js."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "How jet engines work: architectures & history",
+  "entry": "modules/01-architectures-and-history/index.html",
+  "build": "node modules/01-architectures-and-history/tools/build.js",
+  "legacy": true,
+  "sources": [
+    "modules/01-architectures-and-history/tools/build.js",
+    "modules/01-architectures-and-history/src/**"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "3d7bc09bb8276c1e2d086d48e30279f5821d73c8e5f9a693911182e36f3d7f5c",
+    "out": "bd0024f7bbf7fda43593efa0049fa34ea26ff5b3b20e9744bf36045ab8364cf2",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "node",
+      "npm: terser",
+      "npm: clean-css"
+    ],
+    "missing": [
+      "terser",
+      "clean-css"
+    ],
+    "note": "The committed page is minified (terser + clean-css, resolved from the normal Node module path; no package.json in the folder). `--plain` builds without them but does not reproduce the committed file."
+  }
+}

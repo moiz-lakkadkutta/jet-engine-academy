@@ -1,0 +1,42 @@
+{
+  "name": "Controls, sensors & engine systems",
+  "entry": "modules/10-controls-sensors-systems/index.html",
+  "build": "node modules/10-controls-sensors-systems/tools/build.js",
+  "legacy": true,
+  "sources": [
+    "modules/10-controls-sensors-systems/tools/build.js",
+    "modules/10-controls-sensors-systems/tools/min/package.json",
+    "modules/10-controls-sensors-systems/src/**"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "051c5d15d1eb1b3daca89f89676c8ff5fcaaa31069480d27672d1066d98065cb",
+    "out": "9a0b85f1a00e11aa399cd800e2459aedef011c138382526f5ef7124a542f42ed",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "node",
+      "npm: terser, csso, @jridgewell/trace-mapping in modules/10-controls-sensors-systems/tools/min/node_modules (cd modules/10-controls-sensors-systems/tools/min && npm install)"
+    ],
+    "missing": [
+      "terser",
+      "csso",
+      "@jridgewell/trace-mapping"
+    ],
+    "note": "The default build minifies and fails without tools/min/node_modules; `--raw` builds unminified. It also writes test/bundle.js (ignored)."
+  }
+}

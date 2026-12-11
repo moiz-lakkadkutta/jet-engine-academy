@@ -1,0 +1,30 @@
+{
+  "name": "Life Lab",
+  "entry": "simulator/life/index.html",
+  "build": null,
+  "legacy": true,
+  "sources": [
+    "simulator/life/index.html",
+    "simulator/life/life-model.js"
+  ],
+  "deps": [
+    "simulator/core/engine-sim.js"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "a9ebf0e11a5ee7d6c7d88c85044280d321197928cdbd3c999c9b7d584c120a0d",
+    "out": "1357d2a54b63f869e15bf60f4ba053b209b83db45328be27d108677641dc0c4f",
+    "deps": "a9d238335f1a349570dea708b8b0873e6eb684a758f4d074c52e42d47e02afae"
+  },
+  "preflight": {
+    "needs": [],
+    "missing": [],
+    "note": "No build: index.html loads life-model.js and ../core/engine-sim.js at run time (falls back to core/engine-sim.js when hosted)."
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Future propulsion",
+  "entry": "modules/12-future-propulsion/index.html",
+  "build": "node modules/12-future-propulsion/source/build.js",
+  "legacy": true,
+  "sources": [
+    "modules/12-future-propulsion/source/build.js",
+    "modules/12-future-propulsion/source/src/**"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "2b3fdea6dd2b6570c40e41e08e9faad3ba1a04cdcca37a7f526c6cebef838f33",
+    "out": "6fcf99653b093a8036f194a65e9faaf69d2233b8bf231cdb6ac948e1b3c78127",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "node"
+    ],
+    "missing": [],
+    "note": "Rebuild reproduces the committed index.html byte for byte (checked at b766ec5). `--check` also runs node --check on every script and source/test/physics.test.js."
+  }
+}

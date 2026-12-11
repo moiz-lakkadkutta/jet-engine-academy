@@ -1,0 +1,35 @@
+{
+  "name": "Engine Workshop (sandbox)",
+  "entry": "simulator/sandbox/index.html",
+  "build": "node tools/build.mjs",
+  "legacy": false,
+  "sources": [
+    "simulator/sandbox/src/**"
+  ],
+  "deps": [
+    "kit/physics/gas.js",
+    "simulator/core/engine-sim.js",
+    "simulator/experimental/components.js",
+    "simulator/experimental/src/models.js",
+    "simulator/experimental/src/xthermo.js"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": null,
+    "out": null,
+    "deps": "14936600e1b428e0b25a2027732dc28a06055a0973fe9ec67ad15b92d4d1d226"
+  },
+  "preflight": {
+    "needs": [
+      "node"
+    ],
+    "missing": [],
+    "note": "Built by tools/build.mjs (inlines kit/physics/gas.js and its own src files). Loads ../core/engine-sim.js and three files of the Experimental lab at run time (each optional)."
+  }
+}

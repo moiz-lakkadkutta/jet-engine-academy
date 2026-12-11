@@ -1,0 +1,39 @@
+{
+  "name": "Mechanical design, structures & rotordynamics",
+  "entry": "modules/09-structures-and-rotordynamics/index.html",
+  "build": "node modules/09-structures-and-rotordynamics/src/build.js",
+  "legacy": true,
+  "sources": [
+    "modules/09-structures-and-rotordynamics/src/**"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "99fcad1ca51ef3c98d88e2f54bca7dd0be24903dd77370f05bfa51f8a25e125a",
+    "out": "a4fe6f721813d512852b0542d75baec3f4db387e9d7a8eae1c57bd1502089208",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "node",
+      "npm: terser and clean-css ($TOOLS, /tmp/tools/node_modules or src/node_modules)"
+    ],
+    "missing": [
+      "terser",
+      "clean-css"
+    ],
+    "note": "Without terser the build writes an unminified page, which does not match the committed file."
+  }
+}

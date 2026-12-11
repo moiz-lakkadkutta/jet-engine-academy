@@ -1,0 +1,36 @@
+{
+  "name": "Shape Lab",
+  "entry": "simulator/shape-lab/index.html",
+  "build": null,
+  "legacy": true,
+  "sources": [
+    "simulator/shape-lab/index.html",
+    "simulator/shape-lab/*.js"
+  ],
+  "deps": [
+    "simulator/core/engine-sim.js"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "1b77ac661dff51f5730a04d01ed20041cc856fc8009da8dcff132f774e6ce2fd",
+    "out": "a73f0d0e857b1acf0941446cf33ad8baf12adbfef2f5e068c97ffc49bb286f77",
+    "deps": "a9d238335f1a349570dea708b8b0873e6eb684a758f4d074c52e42d47e02afae"
+  },
+  "preflight": {
+    "needs": [],
+    "missing": [],
+    "note": "No build for the repo page: index.html loads its *.js and ../core/engine-sim.js at run time. `node simulator/shape-lab/build.mjs` writes a separate single-file copy to dist/shape-lab.html (ignored) for hosting. tests/ui-smoke.mjs needs Playwright + Chromium."
+  }
+}

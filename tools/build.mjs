@@ -10,7 +10,8 @@
    Paths are relative to the source page. Everything else (CDN scripts, fonts) is left alone.
 
    Usage:
-     node tools/build.mjs            build every page in tools/pages.json
+     node tools/build.mjs            build every page in tools/pages.json that has src or bundle (registry-only
+                                     entries and legacy pages, which keep their own build, are skipped)
      node tools/build.mjs --check    fail if any built page is out of date with its sources
      node tools/build.mjs <src> <out>  build one page
 
@@ -71,7 +72,7 @@ function main(argv) {
   const check = argv.includes('--check');
   const args = argv.filter(a => !a.startsWith('--'));
   const pages = args.length === 2 ? [{ src: args[0], out: args[1] }]
-    : JSON.parse(readFileSync(resolve(ROOT, 'tools/pages.json'), 'utf8')).pages.map(p => p.bundle ? { bundle: p.bundle, out: resolve(ROOT, p.out) } : { src: resolve(ROOT, p.src), out: resolve(ROOT, p.out) });
+    : JSON.parse(readFileSync(resolve(ROOT, 'tools/pages.json'), 'utf8')).pages.filter(p => (p.src || p.bundle) && !p.legacy).map(p => p.bundle ? { bundle: p.bundle, out: resolve(ROOT, p.out) } : { src: resolve(ROOT, p.src), out: resolve(ROOT, p.out) });
   let stale = 0;
   for (const p of pages) {
     const { html, used } = p.bundle ? bundle(p.bundle) : build(p.src);

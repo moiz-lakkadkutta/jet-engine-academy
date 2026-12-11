@@ -1,0 +1,38 @@
+{
+  "name": "Thermofluids: thermodynamics, fluids & gas dynamics",
+  "entry": "modules/02-thermofluids/index.html",
+  "build": "python3 modules/02-thermofluids/build.py",
+  "legacy": true,
+  "sources": [
+    "modules/02-thermofluids/build.py",
+    "modules/02-thermofluids/src/**",
+    "modules/02-thermofluids/tools/prerender-math.js",
+    "modules/02-thermofluids/tools/package.json",
+    "modules/02-thermofluids/tools/package-lock.json"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [],
+  "hash": {
+    "sources": "e6488330f03a1772b25853cf3f92e0adc7aaa9ac548e8558b6ae3341bab0d6cd",
+    "out": "2bce50df97397ec26f08f606cb49a6e83f1d504a2f4c68372ecae3270fa7675f",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "python3",
+      "node",
+      "npm: esbuild 0.28.2 and katex 0.16.11 in modules/02-thermofluids/tools/node_modules (cd modules/02-thermofluids/tools && npm ci)"
+    ],
+    "missing": [
+      "esbuild",
+      "katex"
+    ],
+    "note": "Three r160 ES modules via an import map (not the r147 globals the other pages use). Without esbuild the build ships unminified (not the committed file); katex is needed only for maths not already in src/math-cache.json. The build also writes build-report.json."
+  }
+}
