@@ -1,5 +1,18 @@
 # Engine simulator core: API (v0.1 contract)
 
+**Status:** v0.1.0 is on the branch and passes 75 self-tests, including six NASA pyCycle (NPSS-verified) reference cases: design points within 0.7%, off-design within 2.2% (see `Sim.validate()` and `simulator/core/VALIDATION.md`).
+
+**Changes from the first draft of this contract (as built):**
+- Single-spool turbojet uses the keys `hpc` / `hpt` (not `comp` / `turb`) and spool `HP`. Turboprop/turboshaft: gas generator `hpc` + `hpt` on `HP`, power turbine `pt` on spool `PT`.
+- Compressor and turbine results carry one `eff` (of the type set in the spec, `effType`), plus `WcMap` (map capacity) next to `Wc` (actual).
+- Map curves: `engine.mapCurves('fan' | 'lpc' | 'hpc')` returns `{ lines: [{ n, pts: [{ beta, Wc, PR, effRel }] }], surge: [{ n, Wc, PR }], design: { Wc, PR } }`.
+- Burner helpers are `Sim.components.farForT(Tin, fin, Tout, eta, LHV)` and `TforFar(Tin, fin, fout, eta, LHV)` (no `burn`).
+- Afterburner can be lit by temperature (`op.afterburner = { on: true, T7_K }`) or by fuel (`{ on: true, FARadded }`, fuel per kg of incoming gas).
+- Turboprop/turboshaft power-turbine speed can be set per point with `op.ptN_rpm`.
+- `engine.transient()` results carry `time` and `limiter` ('accel schedule', 'decel schedule', 'T4 limiter', 'N1 limiter', 'N2 limiter' or null).
+- Rating results carry `rating: { binding, label }` naming the limit that set max thrust.
+- Three-spool: not supported; `Sim.design({ arch: 'threeSpool' })` throws `Sim.SpecError` with `path: 'arch'`.
+
 `simulator/core/engine-sim.js` is one dependency-free UMD file.
 Browser: `<script src="../core/engine-sim.js">` gives `window.EngineSim`. Node: `const Sim = require('./engine-sim.js')`.
 Self-test and validation: `node simulator/core/engine-sim.js` (prints the reference-case table, exits non-zero on failure).
