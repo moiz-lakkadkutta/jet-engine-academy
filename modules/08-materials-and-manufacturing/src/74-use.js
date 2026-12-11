@@ -14,7 +14,8 @@ function radd(c, items) { c.appendChild(h('div', { cls: 'cstep radd' }, `<h4>Wha
 
 function renderUse(col) {
   col.innerHTML = `<h1 class="h1x">Use it</h1><p class="sub">Three case files, the way an engine team works: a brief, a few decisions, a live calculation and a verdict. Every step asks you to commit before it reveals. Levels 3–4.</p>`;
-  case1(col); case2(col); case3(col);
+  case1(col); case2(col); case3(col); S.stageDim = false; poseCase(1);
+  const body = $('#shb'); let lastC = 1; body.onscroll = () => { if (S.view !== 'use') return; const top = body.getBoundingClientRect().top + 120; let k = 1; $$('.case', col).forEach((e, i) => { if (e.getBoundingClientRect().top <= top) k = i + 1; }); if (k !== lastC) { lastC = k; poseCase(k); } };
   col.appendChild(h('p', { cls: 'note' }, 'All numbers are typical teaching values [approx]; real design uses certified data and full 3D analysis.'));
 }
 
@@ -66,7 +67,7 @@ function case1(col) {
   gate(s5, 'At your bond-coat temperature, will the coating last the 20,000 h?', ['Yes, easily', 'About right', 'No: plan a recoat'], -1, 'It depends on your step 3 design; see below.', rv => {
     const L = XS.tgoLife(Tmet); rv.innerHTML = bar('Coating life', L / 40000, fsig(L, 2) + ' h', L >= 2e4) + `<p class="cap1">At ${fmt(Tmet)} °C the TGO reaches 6 µm in about <b>${fsig(L, 2)} h</b>. ${L >= 2e4 ? 'One coat outlasts the creep target.' : 'Plan a strip-and-recoat shop visit at about ' + fsig(L * .8, 2) + ' h (with margin).'} Each 30 °C cooler roughly doubles it.</p>`;
     stamp(c, 'Single crystal · TBC · film cooled', `Root stress about 165 MPa with a 40% taper; single crystal at ≤ 960 °C metal; ${fsig(XS.tgoLife(Tmet), 2)} h coating life at ${fmt(Tmet)} °C.`);
-    radd(c, 'Thermal-mechanical fatigue at the cooling holes, oxidation at the tip, vibration (module S), cost and casting yield, and the mission mix: take-off minutes do most of the damage.');
+    radd(c, 'Thermal-mechanical fatigue at the cooling holes, oxidation at the tip, vibration (Structures &amp; rotordynamics, module 9), cost and casting yield, and the mission mix: take-off minutes do most of the damage.');
   });
   u3();
 }
@@ -97,7 +98,7 @@ function case2(col) {
     const u = x => { const n = XS.crackLife(P, x, .4e-3).N; ro.set('N', fsig(n, 3) + ' cycles'); ro.set('p', fmt(n / L4 * 100) + '%'); }; u(880);
     rv.appendChild(h('p', { cls: 'cap1' }, 'Dwell at temperature speeds growth (oxygen at the crack tip); a powder alloy (x9) starts with smaller flaws.'));
     stamp(c, 'Inspect every ~10,000 flights', `Damage-tolerant life ${fsig(L4, 2)} cycles from a 0.4 mm flaw, halved for the interval; safe-life check about ${fsig(60000 / 3.5, 2)} flights.`);
-    radd(c, '3D stress analysis and thermal transients, residual stress, probabilistic inclusions, rim creep, and certification rules (module O).');
+    radd(c, '3D stress analysis and thermal transients, residual stress, probabilistic inclusions, rim creep, and certification rules (Testing, certification &amp; MRO, module 11).');
   });
 }
 

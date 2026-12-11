@@ -146,16 +146,16 @@ SIMS.cast = { t: 'Casting a single crystal', goal: 'Grow the blade from a chill 
       }
       function draw(x, c) {
         if (!grid) return; const W = c.w, H = c.h, sc = Math.min(W / NW, H / NH), ox = (W - NW * sc) / 2, oy = (H - NH * sc) / 2; x.clearRect(0, 0, W, H);
-        const img = x.createImageData(NW, NH), dd = img.data, fr = Math.round(st.front * NH), hot = rampRGB(1400), shellC = [70, 66, 60], lead = winTh ? winTh.id : -1;
+        const img = x.createImageData(NW, NH), dd = img.data, fr = Math.round(st.front * NH), shellC = [70, 66, 60], lead = winTh ? winTh.id : -1;
         for (let r = 0; r < NH; r++) for (let cc = 0; cc < NW; cc++) { const k = ((NH - 1 - r) * NW + cc) * 4, v = grid[r * NW + cc]; let col;
-          if (v < 0) col = null; else if (r >= fr) col = hot; else { const l = Math.round(235 - theta[v] / 45 * 150); col = [l, l - 2, l - 6];
+          if (v < 0) col = null; else if (r >= fr) { const u = Math.min(1, (r - fr) / 60); col = [255, Math.round(236 - 90 * u), Math.round(170 - 130 * u)]; } else { const q = Math.min(2.999, theta[v] / 15), i0 = Math.floor(q), f = q - i0, A = OCOL[i0], B = OCOL[i0 + 1], dF = fr - r, gl = dF < 40 ? Math.pow(1 - dF / 40, 2) : 0; col = A.map((a, j) => Math.round(lerp(lerp(a, B[j], f), [255, 90, 30][j], gl * .85)));
             const nb = (rr, c2) => { if (rr < 0 || rr >= NH || c2 < 0 || c2 >= NW) return v; const w = grid[rr * NW + c2]; return w < 0 ? v : w; };
-            if (nb(r, cc + 1) !== v || nb(r + 1, cc) !== v) col = v === lead || nb(r, cc + 1) === lead || nb(r + 1, cc) === lead ? (st.mode === 'sx' ? [255, 79, 0] : [60, 60, 66]) : [60, 60, 66]; }
+            if (nb(r, cc + 1) !== v || nb(r + 1, cc) !== v) col = v === lead || nb(r, cc + 1) === lead || nb(r + 1, cc) === lead ? (st.mode === 'sx' ? [255, 79, 0] : [24, 26, 30]) : [24, 26, 30]; }
           if (col) { dd[k] = col[0]; dd[k + 1] = col[1]; dd[k + 2] = col[2]; dd[k + 3] = 255; } else { dd[k + 3] = 0; } }
         for (const [r, cc] of freck) if (r < fr) { const k = ((NH - 1 - r) * NW + cc) * 4; dd[k] = 20; dd[k + 1] = 20; dd[k + 2] = 24; dd[k + 3] = 255; }
         const off = (draw.off || (draw.off = D_.createElement('canvas'))); off.width = NW; off.height = NH; off.getContext('2d').putImageData(img, 0, 0);
-        x.fillStyle = 'rgb(' + shellC + ')'; x.fillRect(ox - 4, oy - 4, NW * sc + 8, NH * sc + 8);
-        x.imageSmoothingEnabled = false; x.drawImage(off, ox, oy, NW * sc, NH * sc);
+        x.fillStyle = 'rgb(' + shellC + ')'; x.beginPath(); x.roundRect ? x.roundRect(ox - 6, oy - 6, NW * sc + 12, NH * sc + 12, 10) : x.rect(ox - 6, oy - 6, NW * sc + 12, NH * sc + 12); x.fill();
+        x.imageSmoothingEnabled = true; x.drawImage(off, ox, oy, NW * sc, NH * sc);
         x.fillStyle = '#b87333'; x.fillRect(ox - 4, oy + NH * sc + 4, NW * sc + 8, 8);
         const fy = oy + (NH - fr) * sc; x.strokeStyle = '#fff1d6'; x.lineWidth = 1.5; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(ox, fy); x.lineTo(ox + NW * sc, fy); x.stroke(); x.setLineDash([]);
         x.font = '500 14px "Inter Tight",sans-serif'; x.fillStyle = '#f4f1ea'; x.textAlign = 'left';
@@ -183,6 +183,8 @@ SIMS.cast = { t: 'Casting a single crystal', goal: 'Grow the blade from a chill 
   }
 };
 
+/* grain orientation tints: 0°, 15°, 30°, 45° off axis */
+const OCOL = [[61, 143, 138], [199, 154, 62], [138, 90, 140], [93, 111, 138]];
 /* ===== Sim H: NDT, find the crack ===== */
 const NDT_TOOLS = { fpi: ['Fluorescent penetrant', 1, 'Whole part under violet light: surface-breaking cracks glow.'], ec: ['Eddy current', 4, 'Sweep the coil: a crack makes the trace loop.'], ut: ['Ultrasound', 3, 'Sweep the probe: echoes from front wall, back wall and anything between.'], xr: ['X-ray', 5, 'One shot: a shadow picture of thickness and density.'] };
 const NDT_PARTS = [
@@ -248,11 +250,11 @@ SIMS.ndt = { t: 'NDT: find the crack', goal: 'Five parts, four tools, a time bud
       if (trace.length > 200) trace.shift(); bench.draw(); inst.draw(); }
     function drawBench(x, c) {
       const W = c.w, H = c.h, C = c.C, part = P(); x.clearRect(0, 0, W, H);
-      const viol = st.fpi && st.tool === 'fpi'; x.fillStyle = viol ? '#1c1430' : C.tile; x.fillRect(0, 0, W, H);
+      const viol = st.fpi && st.tool === 'fpi', film = st.xr && st.tool === 'xr'; x.fillStyle = viol ? '#120c24' : film ? '#0e1117' : C.tile; x.fillRect(0, 0, W, H);
       bw = Math.min(W - 40, H * 1.3); bh = H - 40; bx = (W - bw) / 2; by = 20;
-      const X = u => bx + u * bw, Y = v => by + v * bh, metal = viol ? '#3a3350' : st.xr && st.tool === 'xr' ? '#30343c' : '#b9b4aa';
-      x.fillStyle = metal; x.strokeStyle = C.ink3; x.lineWidth = 1.5; x.beginPath();
-      if (part.shape === 'root') { x.moveTo(X(.3), Y(0)); x.lineTo(X(.7), Y(0)); x.lineTo(X(.66), Y(.45)); x.lineTo(X(.82), Y(.7)); x.lineTo(X(.74), Y(1)); x.lineTo(X(.26), Y(1)); x.lineTo(X(.18), Y(.7)); x.lineTo(X(.34), Y(.45)); x.closePath(); }
+      const X = u => bx + u * bw, Y = v => by + v * bh, mg = x.createLinearGradient(bx, by, bx + bw, by + bh), mc = viol ? ['#2a2140', '#3e3360'] : film ? ['#3a404c', '#9aa2b0'] : part.shape === 'comp' ? ['#3a3f48', '#1d2127'] : ['#e4dfd6', '#8f8a80'];
+      mg.addColorStop(0, mc[1]); mg.addColorStop(.5, mc[0]); mg.addColorStop(1, mc[1]); x.fillStyle = mg; x.strokeStyle = C.ink3; x.lineWidth = 1.5; x.beginPath();
+      if (part.shape === 'root') { x.moveTo(X(.36), Y(0)); x.quadraticCurveTo(X(.5), Y(-.03), X(.64), Y(0)); x.lineTo(X(.62), Y(.3)); x.lineTo(X(.8), Y(.36)); x.lineTo(X(.8), Y(.44)); x.lineTo(X(.62), Y(.48)); x.quadraticCurveTo(X(.86), Y(.78), X(.78), Y(1)); x.lineTo(X(.22), Y(1)); x.quadraticCurveTo(X(.14), Y(.78), X(.38), Y(.48)); x.lineTo(X(.2), Y(.44)); x.lineTo(X(.2), Y(.36)); x.lineTo(X(.38), Y(.3)); x.closePath(); }
       else if (part.shape === 'bore') { x.rect(X(.08), Y(.1), bw * .84, bh * .8); }
       else if (part.shape === 'blade') { x.moveTo(X(.2), Y(.9)); x.bezierCurveTo(X(.15), Y(.4), X(.35), Y(.08), X(.55), Y(.06)); x.bezierCurveTo(X(.8), Y(.1), X(.85), Y(.5), X(.8), Y(.9)); x.closePath(); }
       else if (part.shape === 'hole') { x.rect(X(.05), Y(.1), bw * .9, bh * .8); }
@@ -264,7 +266,7 @@ SIMS.ndt = { t: 'NDT: find the crack', goal: 'Five parts, four tools, a time bud
       if (part.coat && !st.strip) { x.fillStyle = '#5a5f6a66'; x.fill(); }
       if (part.shape === 'comp' && !viol) { x.strokeStyle = '#00000018'; x.lineWidth = 1; for (let k = 0; k < 18; k++) { x.beginPath(); x.moveTo(X(.2 + k * .035), Y(.95)); x.lineTo(X(.35 + k * .025), Y(.05)); x.stroke(); } }
       // tool views
-      if (viol) { const dev = clamp((now() - fpiT) / 1400, 0, 1); part.fl.forEach((f, i) => { if (st.seen['fpi' + i]) { x.strokeStyle = `rgba(200,255,90,${dev})`; x.lineWidth = 3; x.shadowColor = '#c8ff5a'; x.shadowBlur = 10 * dev; x.beginPath(); x.moveTo(X(f.x - f.len / 2), Y(f.y)); x.lineTo(X(f.x + f.len / 2), Y(f.y + .02)); x.stroke(); x.shadowBlur = 0; } }); if (dev < 1) { x.fillStyle = C.ink2; x.fillRect(X(.1), by + bh - 8, bw * .8 * dev, 4); } }
+      if (viol) { const dev = clamp((now() - fpiT) / 1400, 0, 1); part.fl.forEach((f, i) => { if (st.seen['fpi' + i]) { x.strokeStyle = `rgba(182,255,60,${dev})`; x.lineWidth = 3; x.shadowColor = '#b6ff3c'; x.shadowBlur = 10 * dev; x.beginPath(); x.moveTo(X(f.x - f.len / 2), Y(f.y)); x.lineTo(X(f.x + f.len / 2), Y(f.y + .02)); x.stroke(); x.shadowBlur = 0; } }); if (dev < 1) { x.fillStyle = C.ink2; x.fillRect(X(.1), by + bh - 8, bw * .8 * dev, 4); } }
       if (st.xr && st.tool === 'xr') part.fl.forEach((f, i) => { if (st.seen['xr' + i]) { x.fillStyle = f.kind.includes('blocked') ? '#c8ccd4' : '#14161a'; x.beginPath(); x.ellipse(X(f.x), Y(f.y), f.len * bw * .5, 8, 0, 0, 7); x.fill(); } });
       if (st.done) part.fl.forEach(f => { x.strokeStyle = '#ff4f00'; x.lineWidth = 2; x.setLineDash([4, 3]); x.beginPath(); x.ellipse(X(f.x), Y(f.y), f.len * bw * .5 + 12, 16, 0, 0, 7); x.stroke(); x.setLineDash([]); x.font = '600 14px "Inter Tight",sans-serif'; const t = f.kind, w = x.measureText(t).width; const lx = clamp(X(f.x) - w / 2, 4, W - w - 4), ly = Y(f.y) - 28; x.fillStyle = C.sheet + 'e6'; x.fillRect(lx - 4, ly - 11, w + 8, 22); x.fillStyle = C.accT; x.textAlign = 'left'; x.fillText(t, lx, ly + 5); });
       st.marks.forEach(m => { x.strokeStyle = '#ff4f00'; x.lineWidth = 2.5; x.beginPath(); x.arc(X(m[0]), Y(m[1]), 12, 0, 7); x.stroke(); x.beginPath(); x.moveTo(X(m[0]) - 5, Y(m[1])); x.lineTo(X(m[0]) + 5, Y(m[1])); x.moveTo(X(m[0]), Y(m[1]) - 5); x.lineTo(X(m[0]), Y(m[1]) + 5); x.stroke(); });

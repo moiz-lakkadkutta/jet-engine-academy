@@ -45,7 +45,7 @@ const ST = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
   json(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 };
-const XST = Object.assign({ step: {}, quiz: {}, sims: {}, zoomMax: 0, surprises: [], last: null, stop: 0 }, ST.json('jet-x-state', {}));
+const XST = Object.assign({ step: {}, quiz: {}, sims: {}, zoomMax: 0, surprises: [], last: null, stop: 0, tricks: [] }, ST.json('jet-x-state', {}));
 const saveX = () => ST.set('jet-x-state', JSON.stringify(XST));
 let LEARNED = new Set((ST.json('jet-tree-learned', []) || []).filter(x => typeof x === 'string'));
 function setLearned(id, on) {
@@ -58,7 +58,7 @@ const isL = id => LEARNED.has(id);
 const S = {
   mode: 'zoom', z: 1, zT: 1, cap: 'hero', level: clamp(+ST.get('jet-x-level', 2) || 2, 1, 5), theme: ST.get('jet-x-theme', 'system'),
   view: 'contents', cur: null, chap: 0, step: 0, rm: false, gl: false, fam: null, cool: true, coat: true, grain: 0, weak: false,
-  tbc: 150, gpf: 0.70, raft: false, order: true, slip: 0, hi: [], proc: false, labOpen: null, detent: 1
+  tbc: 150, gpf: 0.70, raft: false, order: true, slip: 0, hi: [], proc: false, labOpen: null, detent: 1, colBy: 'mat', aged: false, l4slice: true, l5cell: false, xray: false, cue: null, stageDim: false
 };
 if (SW.level) S.level = clamp(+SW.level || 2, 1, 5);
 if (SW.theme) S.theme = SW.theme;

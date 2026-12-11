@@ -76,9 +76,10 @@ SIMS.tensile = { t: 'Tensile test machine', goal: 'Pull it until it breaks. Read
       const half = (yA, yB, flip) => { const mid = (yA + yB) / 2; return `M${75 - 9},${yA} L${75 - 9},${yA + 20} L${75 - 13 + 0},${yA + 26} L${75 - 13},${yB} L${75 + 13},${yB} L${75 + 13},${yA + 26} L${75 + 9},${yA + 20} L${75 + 9},${yA}Z`; };
       let spec;
       const gTop = top + 26, gBot = gTop + L + ext;
-      if (!broke) spec = `<path d="M66,${top} h18 v20 l4,6 v${L + ext} l-4,6 v20 h-18 v-20 l-4,-6 v-${L + ext} l4,-6z" fill="#cfcac0" stroke="#8a857c"/><path d="M62,${(gTop + gBot) / 2 - 20} q${13 - w / 2},20 0,40 M88,${(gTop + gBot) / 2 - 20} q${-(13 - w / 2)},20 0,40" stroke="${glow}" stroke-width="${neck ? 3 : 0}" fill="none"/>`;
+      const mc = { steel: '#8b949f', al: '#c9d1d9', ti: '#8fa3b8', in718: '#c08a4a', sx: '#c08a4a', cfrp: '#3a3f48', sic: '#efe6d2', cmc: '#e2d6bd' }[st.m.id] || '#cfcac0', nk = neck * 18, mid = (gTop + gBot) / 2;
+      if (!broke) spec = `<path d="M66,${top} h18 v20 l4,6 Q${88 - nk},${mid} 88,${gBot} l-4,6 v20 h-18 v-20 l-4,-6 Q${62 + nk},${mid} 62,${gTop} l4,-6z" fill="${mc}" stroke="#6d675e"/><path d="M62,${(gTop + gBot) / 2 - 20} q${13 - w / 2},20 0,40 M88,${(gTop + gBot) / 2 - 20} q${-(13 - w / 2)},20 0,40" stroke="${glow}" stroke-width="${neck ? 3 : 0}" fill="none"/>`;
       else { const m = (gTop + gBot) / 2, kind = st.m.k; const end = (y, up) => kind === 'd' ? `<path d="M${75 - w / 2},${y} q${w / 2},${up ? 7 : -7} ${w},0" fill="none" stroke="#8a857c"/>` : kind === 'c' ? Array.from({ length: 7 }, (_, i) => `<line x1="${64 + i * 3.6}" y1="${y}" x2="${64 + i * 3.6 + (i % 2 ? 1 : -1)}" y2="${y + (up ? 6 + (i % 3) * 3 : -6 - (i % 3) * 3)}" stroke="#8a857c"/>`).join('') : `<line x1="62" y1="${y}" x2="88" y2="${y}" stroke="#fff" stroke-dasharray="2 3"/>`;
-        spec = `<path d="M66,${top} h18 v20 l4,6 v${m - gTop - 4} h-26 v-${m - gTop - 4} l4,-6z" fill="#cfcac0" stroke="#8a857c"/>${end(m - 4, 1)}<path d="M62,${m + 12} h26 v${gBot - m - 12 + gap} l-4,6 v20 h-18 v-20 l-4,-6z" fill="#cfcac0" stroke="#8a857c"/>${end(m + 12, 0)}`; }
+        spec = `<path d="M66,${top} h18 v20 l4,6 v${m - gTop - 4} h-26 v-${m - gTop - 4} l4,-6z" fill="${mc}" stroke="#6d675e"/>${end(m - 4, 1)}<path d="M62,${m + 12} h26 v${gBot - m - 12 + gap} l-4,6 v20 h-18 v-20 l-4,-6z" fill="${mc}" stroke="#6d675e"/>${end(m + 12, 0)}`; }
       rig.innerHTML = `<svg viewBox="0 0 150 ${H}" width="100%" height="${H}" role="img" aria-label="Test frame with specimen"><rect x="8" y="${y0 - 30}" width="10" height="${H - 20}" rx="3" fill="var(--tile)"/><rect x="132" y="${y0 - 30}" width="10" height="${H - 20}" rx="3" fill="var(--tile)"/><rect x="4" y="${top - 26}" width="142" height="18" rx="4" fill="var(--s-ink-3)"/><text x="75" y="${top - 13}" text-anchor="middle" font-size="14" fill="var(--sheet)" font-family="Inter Tight">crosshead ↑</text><rect x="56" y="${top - 6}" width="38" height="26" rx="3" fill="var(--s-ink-2)"/>${spec}<rect x="56" y="${bot - 22}" width="38" height="26" rx="3" fill="var(--s-ink-2)"/><rect x="4" y="${H - 18}" width="142" height="14" rx="4" fill="var(--s-ink-3)"/>${!broke ? `<rect x="90" y="${gTop + 10}" width="8" height="${L + ext - 20}" fill="none" stroke="var(--cold)" stroke-width="2"/><text x="101" y="${gTop + 14}" font-size="14" fill="var(--s-ink-2)" font-family="Inter Tight" transform="rotate(90 101 ${gTop + 14})">extensometer</text>` : ''}</svg>`;
     }
     function setE(e) { st.e = clamp(e, 0, cv.ef); upd(); }
@@ -104,18 +105,18 @@ SIMS.creep = { t: 'Creep rig and Larson-Miller', goal: 'Hang a weight on hot met
     const st = { a: XS.CREEP[0], T: 982, s: 248, t: 0, play: 0, sp: 10 };
     const chips = h('div', { cls: 'chips scroll cx' }); host.appendChild(chips);
     XS.CREEP.forEach(a => { const b = h('button', { cls: 'chip', 'aria-pressed': String(a === st.a) }, a.n); b.onclick = () => { st.a = a; $$('.chip', chips).forEach(x => x.setAttribute('aria-pressed', String(x === b))); const T0 = a.id === 'sx' ? 982 : a.id === 'eq' ? 900 : a.id === 'in718' ? 650 : 450, s0 = a.id === 'sx' ? 248 : a.id === 'eq' ? 200 : a.id === 'in718' ? 600 : 400; sT = mkT(); sS = mkS(); sT.set(T0, 1); sS.set(s0, 1); st.T = T0; st.s = s0; st.t = 0; upd(); }; chips.appendChild(b); });
-    const g = h('div', { cls: 'grid2s' }); host.appendChild(g); const rig = h('div'); g.appendChild(rig); const right = h('div'); g.appendChild(right);
+    const g = h('div', { cls: 'grid2s crg' }); host.appendChild(g); const rig = h('div', { cls: 'rig' }); g.appendChild(rig); const right = h('div'); g.appendChild(right); const horiz = () => !ctx.lab || host.clientWidth < 720 || LAY.cls === 'phone'; g.classList.toggle('stk', horiz());
     const tr = () => XS.ruptureLife(st.a, st.T, st.s);
     const ch = Chart(right, { h: w => ctx.lab ? 340 : 260, x: { min: 0, max: 300, label: 'Time, hours' }, y: { min: 0, max: 16, label: 'Creep strain, %' }, aria: 'Creep strain against time',
       readout: x => { const t = tr(), e = XS.creepStrain(st.a, x / t) * 100; return fmt(x) + ' h  ' + (x <= t ? fmt(e, 2) + '%' : 'broken'); },
       onPtr: (x, y, t) => { if (t === 'down' || t === 'drag') { st.play = 0; st.t = clamp(x, 0, tr()); upd(true); } },
       draw: c => {
         const t = tr(), a = st.a, t3 = Math.log(a.es * (Math.exp(7) - 1) / (7 * a.et)) / 7, x = c.ctx, Y0 = c.Y(c.o.y.min), Y1 = c.Y(c.o.y.max);
-        [[0, .12, 'Primary'], [.12, t3, 'Secondary'], [t3, 1, 'Tertiary']].forEach(([p, q, n], i) => { x.fillStyle = i === 1 ? '#3f9cff12' : '#ff4f0010'; x.fillRect(c.X(p * t), Y1, c.X(q * t) - c.X(p * t), Y0 - Y1); const w = c.X(q * t) - c.X(p * t); if (w > 70) c.text(n, (c.X(p * t) + c.X(q * t)) / 2, Y1 + 10, c.C.ink2, 'center', '600 14px "Inter Tight",sans-serif'); });
+        [[0, .12, 'Primary', '#4b6bd6', '2e'], [.12, t3, 'Secondary', '#2aa198', '2e'], [t3, 1, 'Tertiary', '#ff4f00', '29']].forEach(([p, q, n, cc, al]) => { x.fillStyle = cc + al; x.fillRect(c.X(p * t), Y1, c.X(q * t) - c.X(p * t), Y0 - Y1); const w = c.X(q * t) - c.X(p * t); if (w > 64) c.text(n, (c.X(p * t) + c.X(q * t)) / 2, Y1 + 10, cc, 'center', '600 13px "Inter Tight",sans-serif'); });
         const pts = []; for (let i = 0; i <= 200; i++) { const tau = i / 200; pts.push([tau * t, XS.creepStrain(a, tau) * 100]); }
         c.line(pts, c.C.line, 1.5, [4, 4]);
         const done = pts.filter(p => p[0] <= st.t); if (st.t > 0) done.push([st.t, XS.creepStrain(a, st.t / t) * 100]); c.line(done, c.C.acc, 2.5);
-        const t1 = XS.timeToStrain(a, t, 0.01); if (isFinite(t1)) { c.line([[0, 1], [t1, 1]], c.C.cold, 1, [3, 3]); c.dot(c.X(t1), c.Y(1), 4, c.C.cold); c.label('1% design limit', c.X(t1) + 8, c.Y(1) + 14, c.C.ink2); }
+        const t1 = XS.timeToStrain(a, t, 0.01); if (isFinite(t1)) { c.line([[0, 1], [c.o.x.max, 1]], c.C.ink, 2); c.dot(c.X(t1), c.Y(1), 5, c.C.ink); c.label('1%: blade tip touches the casing', c.X(t1) + 8, c.Y(1) - 6, c.C.ink); }
         if (st.t >= t) { const e = XS.creepStrain(a, 1) * 100; c.label('rupture', c.X(t) - 6, c.Y(e) + 4, c.C.accT, 'right'); }
         else if (st.t > 0) c.dot(c.X(st.t), c.Y(XS.creepStrain(a, st.t / t) * 100), 4.5, c.C.acc);
       } });
@@ -130,6 +131,8 @@ SIMS.creep = { t: 'Creep rig and Larson-Miller', goal: 'Hang a weight on hot met
     const stp = h('button', { cls: 'btn-os' }, ico('step') + 'Step'); stp.onclick = () => { st.play = 0; st.t = Math.min(tr(), st.t + tr() / 10); upd(); }; row.appendChild(stp);
     segc(row, [['1', '×1'], ['10', '×10'], ['100', '×100']], '10', v => st.sp = +v).title = '1 s = 100 h at ×1';
     const ro = readouts(host, [['tr', 'Rupture life', 1], ['yr', 'Years of non-stop running'], ['t1', 'Time to 1% strain'], ['P', 'Larson-Miller P'], ['Th', 'T / T melt'], ['em', 'Min. creep rate, per h']]);
+    if (S.level <= 2) host.appendChild(h('p', { cls: 'cap1' }, '<b>T / T melt</b>: how close to melting, measured in kelvin (above 0.4 creep matters; 0.86 is very hot). <b>Min. creep rate</b>: the steady stretch per hour in the middle stage.'));
+    if (!S.rm && W_.IntersectionObserver) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting && !st.t && !st.play) { io.disconnect(); setTimeout(() => { if (!st.t && !st.play) bp.onclick(); }, 500); } }, { threshold: .5 }); io.observe(g); }
     // master curve
     const mc = h('div'); host.appendChild(mc); mc.appendChild(h('p', { cls: 'slabel', style: 'margin:18px 0 8px' }, 'The master curve'));
     const ch2 = Chart(mc, { h: ctx.lab ? 300 : 230, x: { min: 14, max: 32, label: 'Larson-Miller P ÷ 1,000 (T in K, t in h)' }, y: { min: 50, max: 1500, log: true, label: 'Stress, MPa', ticks: [50, 100, 200, 500, 1000] }, aria: 'Larson-Miller master curves',
@@ -158,10 +161,33 @@ SIMS.creep = { t: 'Creep rig and Larson-Miller', goal: 'Hang a weight on hot met
       if (a.id === 'sx' && Math.abs(st.s - 150) <= 5 && t >= 1e4 && st.T >= 970) chal.done('About 975 °C: 10,000 h at 150 MPa.');
     }
     function rigSVG(tau) {
-      const H = ctx.lab ? 340 : 260, col = ramp(st.T), wts = Math.round(clamp(st.s / 100, 1, 8)), ext = clamp(XS.creepStrain(st.a, Math.min(1, tau)) * 400, 0, 50), broke = tau >= 1;
-      const raft = S.level >= 3 && st.a.sx && st.T > 950 && tau > 0.3;
-      let cubes = ''; if (S.level >= 3 && st.a.sx) { for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const x = 92 + i * 8, y = 18 + j * 8; cubes += raft ? (i === 0 ? `<rect x="${x - 1}" y="${y}" width="${6 * 8}" height="6.4" fill="#d9d3c7"/>` : '') : `<rect x="${x}" y="${y}" width="6.4" height="6.4" rx="1" fill="#d9d3c7"/>`; } cubes = `<g><rect x="89" y="15" width="54" height="54" rx="4" fill="#202630"/>${cubes}<text x="116" y="84" text-anchor="middle" font-size="14" fill="var(--s-ink-2)" font-family="Inter Tight">${raft ? 'rafted' : 'γ′ cubes'}</text></g>`; }
-      rig.innerHTML = `<svg viewBox="0 0 150 ${H}" width="100%" height="${H}" role="img" aria-label="Creep frame: furnace at ${fmt(st.T)} °C"><rect x="10" y="10" width="8" height="${H - 20}" rx="3" fill="var(--tile)"/><rect x="10" y="10" width="${cubes ? 70 : 130}" height="8" rx="3" fill="var(--tile)"/><rect x="34" y="60" width="44" height="120" rx="10" fill="var(--s-ink-3)"/><rect x="40" y="68" width="32" height="104" rx="6" fill="${col}" opacity=".9"/><rect x="52" y="${30}" width="8" height="${broke ? 70 : 165 + ext}" fill="#cfcac0" stroke="#8a857c"/>${broke ? `<rect x="52" y="${120 + ext}" width="8" height="${75}" fill="#cfcac0" stroke="#8a857c"/>` : ''}<line x1="56" y1="${195 + ext}" x2="56" y2="${205 + ext}" stroke="var(--s-ink-2)" stroke-width="2"/>${Array.from({ length: wts }, (_, i) => `<rect x="40" y="${205 + ext + i * 6}" width="32" height="5" rx="1.5" fill="var(--s-ink-2)"/>`).join('')}<text x="56" y="54" text-anchor="middle" font-size="14" fill="var(--s-ink-2)" font-family="JetBrains Mono">${fmt(st.T)}°C</text>${cubes}</svg>`;
+      const a = st.a, e = XS.creepStrain(a, Math.min(1, tau)), broke = tau >= 1, t3 = Math.log(a.es * (Math.exp(7) - 1) / (7 * a.et)) / 7, neck = broke ? .75 : .6 * sstep(t3, 1, tau), glow = incCSS(Math.max(st.T, 760) + 120, [60, 40, 30]), wts = Math.round(clamp(st.s / 100, 1, 6)), hz = horiz();
+      g.classList.toggle('stk', hz);
+      const L0 = 96, ext = Math.min(e * 5, 1) * L0, gap = broke ? 16 : 0;
+      /* specimen outline along x from x0, half-width w(u) with a neck in the middle */
+      const spec = (x0, y0, k) => { const n = 24, top = [], bot = []; for (let i = 0; i <= n; i++) { const u = i / n, x = x0 + u * (L0 + ext), w = 6 * (1 - neck * Math.exp(-Math.pow((u - .5) / .09, 2))); top.push(`${x.toFixed(1)},${(y0 - w).toFixed(1)}`); bot.unshift(`${x.toFixed(1)},${(y0 + w).toFixed(1)}`); } return `<polygon points="${top.concat(bot).join(' ')}" fill="url(#spg${k})" stroke="#5c564e" stroke-width=".8"/>`; };
+      const defs = `<defs><linearGradient id="spg0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe7da"/><stop offset=".5" stop-color="#b8ad9c"/><stop offset="1" stop-color="#6d655a"/></linearGradient><radialGradient id="fgl" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${glow}"/><stop offset="1" stop-color="${glow}" stop-opacity=".25"/></radialGradient><clipPath id="spc"><rect x="0" y="-200" width="${180 + (L0 + ext) / 2}" height="400"/></clipPath><clipPath id="spd"><rect x="${180 + (L0 + ext) / 2}" y="-200" width="400" height="400"/></clipPath></defs>`;
+      if (hz) {
+        const y = 52, xs = 180, xe = xs + L0 + ext + gap, drop = broke ? 34 : 0;
+        rig.innerHTML = `<svg viewBox="96 6 424 104" width="100%" role="img" aria-label="Creep frame: furnace at ${fmt(st.T)} °C, strain ${fmt(e * 100, 1)}%${broke ? ', ruptured' : ''}" class="${broke ? 'snap' : ''}">${defs}
+<rect x="100" y="20" width="12" height="66" rx="4" fill="var(--s-ink-3)"/><rect x="112" y="${y - 3}" width="${xs - 122}" height="6" fill="#8c867c"/><rect x="${xs - 14}" y="${y - 9}" width="14" height="18" rx="3" fill="#6d675e"/>
+<rect x="138" y="16" width="${Math.max(220, L0 + ext + 90)}" height="72" rx="14" fill="#2b2622"/><rect x="146" y="24" width="${Math.max(204, L0 + ext + 74)}" height="56" rx="9" fill="url(#fgl)"/>
+<g clip-path="url(#spc)">${spec(xs, y, 0)}</g><g clip-path="url(#spd)" transform="translate(${gap},0)">${spec(xs, y, 0)}</g>
+<rect x="${xe}" y="${y - 9}" width="14" height="18" rx="3" fill="#6d675e"/><rect x="${xe + 14}" y="${y - 3}" width="${Math.max(10, 470 - xe - 14)}" height="6" fill="#8c867c" opacity="${broke ? .5 : 1}"/>
+<circle cx="478" cy="${y}" r="12" fill="none" stroke="var(--s-ink-2)" stroke-width="3"/><line x1="490" y1="${y}" x2="490" y2="${70 + drop}" stroke="var(--s-ink-2)" stroke-width="1.5"/>
+<g class="wts" transform="translate(0,${drop})">${Array.from({ length: wts }, (_, i) => `<rect x="480" y="${70 + i * 6}" width="22" height="5" rx="1.5" fill="var(--s-ink)"/>`).join('')}</g>
+<text x="${Math.max(360, 138 + Math.max(220, L0 + ext + 90)) - 6}" y="104" text-anchor="end" font-size="15" fill="var(--s-ink-2)" font-family="JetBrains Mono">${fmt(st.T)} °C</text>
+<text x="140" y="104" font-size="14" fill="var(--s-ink-3)" font-family="Inter Tight">stretch shown ×5${broke ? ' · ruptured' : neck > .05 ? ' · necking' : ''}</text></svg>`;
+      } else {
+        const x = 110, ys = 120, ye = ys + L0 + ext + gap, drop = broke ? 40 : 0, H = 480;
+        rig.innerHTML = `<svg viewBox="0 0 220 ${H}" width="100%" height="${H}" role="img" aria-label="Creep frame: furnace at ${fmt(st.T)} °C, strain ${fmt(e * 100, 1)}%${broke ? ', ruptured' : ''}" class="${broke ? 'snap' : ''}">${defs}
+<rect x="20" y="10" width="180" height="12" rx="4" fill="var(--s-ink-3)"/><rect x="${x - 3}" y="22" width="6" height="${ys - 36}" fill="#8c867c"/><rect x="${x - 9}" y="${ys - 14}" width="18" height="14" rx="3" fill="#6d675e"/>
+<rect x="${x - 40}" y="${ys - 26}" width="80" height="${Math.max(170, L0 + ext + 52)}" rx="14" fill="#2b2622"/><rect x="${x - 32}" y="${ys - 18}" width="64" height="${Math.max(154, L0 + ext + 36)}" rx="9" fill="url(#fgl)"/>
+<g transform="translate(${x},${ys}) rotate(90)"><g clip-path="url(#spc)" transform="translate(-180,0)">${spec(180, 0, 0)}</g><g clip-path="url(#spd)" transform="translate(${gap - 180},0)">${spec(180, 0, 0)}</g></g>
+<rect x="${x - 9}" y="${ye}" width="18" height="14" rx="3" fill="#6d675e"/><g class="wts" transform="translate(0,${drop})"><rect x="${x - 3}" y="${ye + 14}" width="6" height="30" fill="#8c867c"/>${Array.from({ length: wts }, (_, i) => `<rect x="${x - 22}" y="${ye + 44 + i * 7}" width="44" height="6" rx="2" fill="var(--s-ink)"/>`).join('')}</g>
+<text x="${x + 46}" y="${ys}" font-size="13" fill="var(--s-ink-2)" font-family="JetBrains Mono">${fmt(st.T)} °C</text><text x="${x + 46}" y="${ys + 18}" font-size="12" fill="var(--s-ink-3)" font-family="Inter Tight">furnace</text>
+<text x="110" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--s-ink-3)" font-family="Inter Tight">stretch shown ×5${broke ? ' · ruptured' : neck > .05 ? ' · necking' : ''}</text></svg>`;
+      }
     }
     function loop() { if (!st.play || !host.isConnected) return; const n = now(), dt = (n - st.last) / 1000; st.last = n; st.t += dt * 100 * st.sp; if (st.t >= tr()) { st.t = tr(); st.play = 0; bp.innerHTML = ico('reset') + 'Run again'; } upd(); if (st.play) requestAnimationFrame(loop); }
     const rd = () => upd(); rd.el = host; REDRAW.add(rd);
@@ -175,7 +201,7 @@ SIMS.fatigue = { t: 'Fatigue lab', goal: 'Bend it, shake it, crack it: the heart
   mount(host, ctx) {
     const tabs = h('div', { cls: 'tabs', role: 'tablist' }); host.appendChild(tabs);
     const pane = h('div'); host.appendChild(pane);
-    const T = [['c1', 'Paperclip', 1], ['c2', 'S-N and Goodman', 3], ['c3', 'Crack growth', 4]];
+    const T = LAY.cls === 'phone' ? [['c1', 'Paperclip', 1], ['c2', 'S-N', 3], ['c3', 'Crack', 4]] : [['c1', 'Paperclip', 1], ['c2', 'S-N and Goodman', 3], ['c3', 'Crack growth', 4]];
     let cur = ctx.opt && ctx.opt.startsWith('c') ? ctx.opt : 'c1';
     T.forEach(([k, n, l]) => { const b = h('button', { role: 'tab', 'aria-selected': String(k === cur) }, n + (l > S.level ? ` <span class="later">${LEVELS[l - 1][0]}</span>` : '')); b.onclick = () => { cur = k; $$('button', tabs).forEach(x => x.setAttribute('aria-selected', String(x === b))); show(); }; tabs.appendChild(b); });
     function show() { pane.innerHTML = ''; ({ c1: clip, c2: sn, c3: crack })[cur](pane, ctx); }
@@ -279,9 +305,42 @@ function crack(host, ctx) {
   const g = h('div', { cls: 'grid2' }); host.appendChild(g);
   const lf = h('div'), rt = h('div'); g.append(lf, rt);
   const FW = 30, FH = 12; // mm
-  const face = Canvas(lf, w => Math.round(w * FH / FW) + 40, (x, c) => drawFace(x, c, st, false), 'Fracture face seen face-on');
-  face.cv.addEventListener('pointermove', e => { st.lens = face.pos(e); face.draw(); });
-  face.cv.addEventListener('pointerleave', () => { st.lens = null; face.draw(); });
+  const CH = ctx.lab ? 300 : 250;
+  const face = Canvas(lf, () => CH + 44, (x, c) => drawMain(x, c), 'Fracture face of a disc bore, seen face-on');
+  /* brushed metal texture, made once */
+  const brush = (() => { const cv = h('canvas'); cv.width = 256; cv.height = 128; const x = cv.getContext('2d'), r = lnPrng(5); x.fillStyle = '#7d7a74'; x.fillRect(0, 0, 256, 128); for (let i = 0; i < 900; i++) { const y = 1 + r() * 126; x.strokeStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${.04 + r() * .08})`; x.beginPath(); x.moveTo(0, y); x.lineTo(256, y); x.stroke(); } return cv; })();
+  function plan() { const p = P(), lim = Math.min(XS.critA(p, st.ds), FH * .95e-3), out = []; let a = st.a0, k = 0; if (XS.dK(st.ds, a) < p.th) return { out, lim }; while (a < lim && k < 60) { let n = 0; while (n < st.blk && a < lim) { const g = XS.dadN(p, XS.dK(st.ds, a)); const dN = Math.min(st.blk - n, Math.max(1, .02 * a / g)); a = Math.min(lim, a + g * dN); n += dN; } out.push(a * 1e3); k++; } return { out, lim }; }
+  function drawMain(x, c) {
+    const W = c.w, H = c.h - 34, sx = W / FW, sy = H / FH, ox = FW / 2 * sx, pl = plan(), lim = pl.lim * 1e3, va = (st.va != null ? st.va : st.a) * 1e3, done = st.done && st.va == null;
+    const el = (a, fill, stroke, w, dash) => { x.beginPath(); x.ellipse(ox, H, a * sx, a * sy, 0, Math.PI, 0); if (fill) { x.closePath(); x.fillStyle = fill; x.fill(); } if (stroke) { x.setLineDash(dash || []); x.strokeStyle = stroke; x.lineWidth = w || 1; x.stroke(); x.setLineDash([]); } };
+    x.clearRect(0, 0, c.w, c.h); x.save(); x.beginPath(); x.roundRect ? x.roundRect(0, 0, W, H, 8) : x.rect(0, 0, W, H); x.clip();
+    x.fillStyle = x.createPattern(brush, 'repeat'); x.fillRect(0, 0, W, H);
+    const sh = x.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, '#ffffff22'); sh.addColorStop(1, '#00000038'); x.fillStyle = sh; x.fillRect(0, 0, W, H);
+    /* final fast-fracture zone: rough and dark (shown hatched as a forecast until it happens) */
+    if (done) { x.fillStyle = '#4a4741'; x.fillRect(0, 0, W, H); const r = lnPrng(9); for (let i = 0; i < 1400; i++) { x.fillStyle = `rgba(${r() < .5 ? '255,241,214' : '0,0,0'},${.08 + r() * .22})`; x.fillRect(r() * W, r() * H, 2, 2); } }
+    else if (isFinite(lim) && lim > 0) { x.save(); x.beginPath(); x.rect(0, 0, W, H); x.ellipse(ox, H, lim * sx, lim * sy, 0, Math.PI, 0, true); x.clip('evenodd'); x.strokeStyle = '#00000030'; x.lineWidth = 1; for (let i = -H; i < W; i += 9) { x.beginPath(); x.moveTo(i, H); x.lineTo(i + H, 0); x.stroke(); } x.restore(); }
+    /* the fatigue zone: smooth and satin, banded by beach marks */
+    if (va > 0) { const fz = done ? lim : va; el(fz, '#b9b4aa'); for (let i = st.marks.length - 1; i >= 0; i--) if (st.marks[i] <= fz + 1e-6) el(st.marks[i], i % 2 ? '#aaa59b' : '#c4bfb5', '#6f6a62', 1); el(fz, null, '#57534c', 1.2); }
+    /* forecast: the beach marks still to come */
+    if (!done) { x.globalAlpha = .7; pl.out.forEach(a => { if (a > va + 1e-6) el(a, null, '#f4f1ea', 1, [4, 4]); }); x.globalAlpha = 1; if (isFinite(lim)) el(lim, null, '#ff4f00', 1.5, [6, 4]); }
+    if (!done && va > 0) el(va, null, '#ff4f00', 2.5);
+    x.restore();
+    x.fillStyle = '#ff4f00'; x.beginPath(); x.arc(ox, H - 2, 4, 0, 7); x.fill();
+    /* labels */
+    const lab = (t, X, Y, al, col) => { x.font = '600 13px "Inter Tight",sans-serif'; x.textAlign = al; const w = x.measureText(t).width; if (al === 'right' && X - w < 10) X = w + 10; const bx = al === 'right' ? X - w - 6 : al === 'center' ? X - w / 2 - 6 : X - 6; x.fillStyle = '#0c0f14b0'; x.fillRect(bx, Y - 14, w + 12, 19); x.fillStyle = col || '#f4f1ea'; x.fillText(t, X, Y); };
+    x.textBaseline = 'alphabetic';
+    lab('origin', ox + 12, H - 8, 'left');
+    if (!done) { if (pl.out.length > 1) { const a = pl.out[Math.min(pl.out.length - 1, 3)]; lab('beach marks: one per block', ox - a * sx * .87 - 6, H - a * sy * .5, 'right'); } if (isFinite(lim)) lab('final fracture: rough', W - 10, 20, 'right', '#ffb08a'); }
+    else lab('fast fracture: the rough final zone', W - 10, 20, 'right', '#ffb08a');
+    /* ×20 magnifier on the crack tip */
+    if (!done && va > 0) { const R = Math.min(52, H * .26), cx = 12 + R, cy = 12 + R, tx = ox + va * sx * .7071, ty = H - va * sy * .7071; x.strokeStyle = '#f4f1ea90'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx + R * .7, cy + R * .7); x.lineTo(tx, ty); x.stroke(); x.beginPath(); x.arc(tx, ty, 5, 0, 7); x.stroke();
+      x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fillStyle = '#4d4943'; x.fill(); x.clip(); x.strokeStyle = '#d8d2c6'; x.globalAlpha = .55; const sp = clamp(1.5 + va * 2.5, 2, 7); for (let k = -16; k <= 4; k++) { x.beginPath(); x.arc(cx - R * 1.6, cy + R * 1.6, R * 2.3 + k * sp, -1.2, .1); x.stroke(); } x.globalAlpha = 1; x.strokeStyle = '#ff4f00'; x.lineWidth = 2.5; x.beginPath(); x.arc(cx - R * 1.6, cy + R * 1.6, R * 2.3 + 4 * sp, -1.2, .1); x.stroke(); x.restore();
+      x.strokeStyle = '#f4f1ea'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke(); lab('×20', cx, cy + R + 16, 'center'); }
+    /* 2 mm scale bar */
+    x.fillStyle = c.C.ink; x.fillRect(W - 10 - 2 * sx, H + 10, 2 * sx, 2); x.fillRect(W - 10 - 2 * sx, H + 6, 1.5, 8); x.fillRect(W - 11.5, H + 6, 1.5, 8);
+    x.font = '500 13px "JetBrains Mono",monospace'; x.textAlign = 'right'; x.fillText('2 mm', W - 16 - 2 * sx, H + 16);
+    x.fillStyle = c.C.ink2; x.font = '500 13px "Inter Tight",sans-serif'; x.textAlign = 'left'; x.fillText(done ? 'Broken: read the arcs back to the origin.' : va < 1 ? 'The crack is here, and too small to see. That is the point.' : 'Each flight adds a striation; each block leaves a beach mark.', 0, H + 26);
+  }
   function drawFace(x, c, s, game) {
     const W = c.w, H = c.h - 40, sc = W / FW, ox = s.ox != null ? s.ox : FW / 2, lim = Math.min(XS.critA(P(), st.ds) * 1e3, FH * .95);
     x.clearRect(0, 0, c.w, c.h); x.fillStyle = '#5c5a55'; x.fillRect(0, 0, W, H);
@@ -296,16 +355,16 @@ function crack(host, ctx) {
     }
     x.fillStyle = c.C.ink2; x.font = '500 14px "Inter Tight",sans-serif'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
     if (!game) x.fillText(s.done ? 'Fast fracture: the rough, bright final zone' : 'Origin at the surface (orange dot)', 0, c.h - 14);
-    if (s.lens && !game && !s.done) { const L = s.lens, r = 46; x.save(); x.beginPath(); x.arc(L.x, L.y, r, 0, 7); x.fillStyle = '#4d4a45'; x.fill(); x.clip(); x.strokeStyle = '#ffffff40'; x.lineWidth = 1; const d = Math.hypot(L.x - ox * sc, L.y - H); for (let k = -10; k <= 10; k++) { x.beginPath(); x.arc(ox * sc, H, d + k * 4, Math.PI, 0); x.stroke(); } x.restore(); x.strokeStyle = '#f4f1ea'; x.lineWidth = 1.5; x.beginPath(); x.arc(L.x, L.y, r, 0, 7); x.stroke(); x.fillStyle = '#f4f1ea'; x.font = '500 14px "Inter Tight",sans-serif'; x.textAlign = 'center'; x.fillText('striations: one per cycle', clamp(L.x, 90, W - 90), clamp(L.y - r - 8, 16, H)); }
   }
   const tog = h('div', { cls: 'row' }); rt.appendChild(tog); let logN = false;
   const tl = h('button', { cls: 'chip', 'aria-pressed': 'false' }, 'Log size axis'); tl.onclick = () => { logN = !logN; tl.setAttribute('aria-pressed', String(logN)); an.o.y = logN ? { min: 0.02, max: 30, log: true, label: 'Crack depth a, mm', ticks: [0.1, 1, 10] } : { min: 0, max: 12, label: 'Crack depth a, mm' }; an.setup(); upd(); }; tog.appendChild(tl);
-  const an = Chart(rt, { h: ctx.lab ? 260 : 220, x: { min: 0, max: 25000, label: 'Cycles (flights)' }, y: { min: 0, max: 12, label: 'Crack depth a, mm' }, aria: 'Crack size against cycles',
+  const an = Chart(rt, { h: CH, x: { min: 0, max: 25000, label: 'Cycles (flights)' }, y: { min: 0, max: 12, label: 'Crack depth a, mm' }, aria: 'Crack size against cycles',
     readout: x => fmt(x) + ' cycles',
-    draw: c => { const L = XS.crackLife(P(), st.ds, st.a0); c.clipOn(); c.line(L.hist.map(p => [p[0], p[1] * 1e3]), c.C.ink3, 1.5, [5, 4]); const ac = L.ac * 1e3; c.line([[0, ac], [c.o.x.max, ac]], c.C.acc, 1, [3, 3]); c.label('critical ' + fmt(ac, 1) + ' mm', c.X(c.o.x.max) - 4, c.Y(Math.min(ac, c.o.y.max)) + 12, c.C.accT, 'right'); c.line(st.hist.map(p => [p[0], p[1] * 1e3]), c.C.acc, 2.5); c.clipOff(); } });
+    draw: c => { const L = XS.crackLife(P(), st.ds, st.a0); c.clipOn(); c.line(L.hist.map(p => [p[0], p[1] * 1e3]), c.C.ink3, 1.5, [5, 4]); const ac = L.ac * 1e3; c.line([[0, ac], [c.o.x.max, ac]], c.C.acc, 1, [3, 3]); c.label('critical ' + fmt(ac, 1) + ' mm', c.X(c.o.x.max) - 4, c.Y(Math.min(ac, c.o.y.max)) + 12, c.C.accT, 'right'); c.line(st.hist.filter(p => st.vN == null || p[0] <= st.vN).map(p => [p[0], p[1] * 1e3]), c.C.acc, 2.5); if (st.va != null) c.dot(c.X(st.vN), c.Y(st.va * 1e3), 5, c.C.acc); c.clipOff(); } });
   const insight = h('p', { cls: 'cap1' }); rt.appendChild(insight);
   const row = h('div', { cls: 'row cx' }); host.appendChild(row);
-  const fb = h('button', { cls: 'btn-p' }, 'Fly a block of 2,000' + ico('chevR')); fb.onclick = () => fly(); row.appendChild(fb);
+  const fb = h('button', { cls: 'btn-p' }, 'Fly a block of 2,000' + ico('chevR')); fb.onclick = () => { st.auto = 0; fly(); }; row.appendChild(fb);
+  const ff = h('button', { cls: 'btn-os' }, 'Fly to failure'); ff.onclick = () => { if (st.done) reset(); st.auto = 1; fly(); }; row.appendChild(ff);
   const rb = h('button', { cls: 'btn-os' }, ico('reset') + 'New part'); rb.onclick = reset; row.appendChild(rb);
   const ro = readouts(host, [['a', 'Crack depth'], ['N', 'Cycles flown'], ['dK', 'ΔK, MPa√m'], ['ac', 'Critical size'], ['life', 'Predicted life', 1]]);
   host.appendChild(h('p', { cls: 'cap1', style: 'margin:14px 0 6px' }, '<b>The da/dN – ΔK curve</b> (log-log): threshold, the Paris line, fast fracture.'));
@@ -342,13 +401,15 @@ function crack(host, ctx) {
       ['One overload', 'Many cycles'].forEach((t, i) => { const b = h('button', { cls: 'chip' }, t); b.onclick = () => { const right = (i === 0) === over; if (right) G.score++; $$('button', c3).forEach(x => x.disabled = true); b.classList.add(right ? 'ok' : 'no'); const n = h('div'); p.appendChild(n); n.innerHTML = `<p class="pa">${right ? '✔' : '✘'} ${over ? 'No beach marks: it broke in one go.' : 'Beach marks are the diary of many flights: fatigue.'}</p>`; const nx = h('button', { cls: 'btn-os' }, G.r < 2 ? 'Next part' : 'See score'); nx.onclick = () => { G.r++; G.tap = null; round(); }; n.appendChild(nx); }; c3.appendChild(b); });
     }
   }
-  function reset() { st.a = st.a0; st.N = 0; st.marks = []; st.done = false; st.hist = [[0, st.a0]]; upd(); }
+  function reset() { st.auto = 0; st.va = st.vN = null; st.a = st.a0; st.N = 0; st.marks = []; st.done = false; st.hist = [[0, st.a0]]; upd(); }
   function fly() {
     if (st.done) reset(); const p = P(), lim = Math.min(XS.critA(p, st.ds), FH * .95e-3);
     if (XS.dK(st.ds, st.a) < p.th) { toast('Below threshold: this crack does not grow'); return; }
     let n = 0; while (n < st.blk && st.a < lim) { const g = XS.dadN(p, XS.dK(st.ds, st.a)); let dN = Math.min(st.blk - n, Math.max(1, 0.01 * st.a / g)); st.a = Math.min(lim, st.a + g * dN); n += dN; st.hist.push([st.N + n, st.a]); }
-    st.N += n; st.marks.push(st.a * 1e3); if (st.a >= lim - 1e-9) { st.done = true; toast('Fast fracture after ' + fmt(st.N) + ' cycles'); }
-    upd();
+    const N0 = st.N; const aPrev = st.marks.length ? st.marks[st.marks.length - 1] / 1e3 : st.a0;
+    st.N += n; st.marks.push(st.a * 1e3); const fin = st.a >= lim - 1e-9; if (fin) st.done = true;
+    const t0 = now(), D = S.rm ? 0 : st.auto ? 380 : 600, step = () => { const u = D ? clamp((now() - t0) / D, 0, 1) : 1; if (u < 1) { st.vN = N0 + n * u; const hh = st.hist.filter(p => p[0] <= st.vN); st.va = hh.length ? hh[hh.length - 1][1] : aPrev; an.draw(); face.draw(); requestAnimationFrame(step); } else { st.va = st.vN = null; upd(); if (fin) toast('Fast fracture after ' + fmt(st.N) + ' cycles'); else if (st.auto && host.isConnected) setTimeout(() => st.auto && fly(), 120); } };
+    if (D) step(); else upd();
   }
   function upd() {
     const p = P(), L = XS.crackLife(p, st.ds, st.a0);

@@ -14,6 +14,7 @@ function tickZoom() {
   const zi = Math.round(STG.z);
   if (zi > (XST.zoomMax || 0)) { XST.zoomMax = zi; saveX(); }
   if (S.mode === 'zoom' && S.cap === 'stop' && Math.abs(STG.z - zi) < .02 && zi !== S.capStop) { S.capStop = zi; renderCap(); }
+  if (S.mode === 'zoom' && S.cap === 'stop' && Math.abs(STG.z - zi) < .02) markTrick(zi);
   syncRail(); syncScale();
 }
 
@@ -22,30 +23,33 @@ function capNav(prev, primary, onP, extra) {
   return `<div class="navrow">${prev ? `<button class="ib" id="cPrev" aria-label="${prev}">${ico('chevL')}</button>` : ''}<button class="btn-p" id="cNext">${primary}${ico('chevR')}</button>${extra || ''}</div>`;
 }
 function stageCtl(k) {
-  if (k === 0) return `<div class="sct">${FAM.map(f => `<button class="sc" data-fam="${f.id}" aria-pressed="${S.fam === f.id}">${f.n}</button>`).join('')}</div><p class="capnote" id="capNote">${S.fam ? FAM.find(f => f.id === S.fam).w : 'Tap a family to light up its parts.'}</p>`;
-  if (k === 1) return `<div class="sct"><button class="sc" data-tg="cool" aria-pressed="${S.cool}"><span class="sw"></span>Cooling air</button><button class="sc" data-tg="coat" aria-pressed="${S.coat}"><span class="sw"></span>Coating</button></div><p class="capnote" id="capNote"></p>`;
+  if (k === 0) return `<div class="seg2" role="group" aria-label="Colour by">${[['mat', 'Material'], ['temp', 'Temperature'], ['proc', 'Process']].map(([v, n]) => `<button data-colby="${v}" aria-pressed="${S.colBy === v}">${n}</button>`).join('')}</div><div class="sct fams">${FAM.map(f => `<button class="sc" data-fam="${f.id}" aria-pressed="${S.fam === f.id}"><i class="fd" style="background:${FAMC[f.id][0]}"></i>${f.n}</button>`).join('')}</div><p class="capnote" id="capNote">${S.fam ? FAM.find(f => f.id === S.fam).w : 'Tap a family to pick out its parts.'}</p>`;
+  if (k === 1) return `<div class="sct"><button class="sc" data-tg="cool" aria-pressed="${S.cool}"><span class="sw"></span>Cooling air</button><button class="sc" data-tg="coat" aria-pressed="${S.coat}"><span class="sw"></span>Coating</button><button class="sc" data-tg="xray" aria-pressed="${S.xray}"><span class="sw"></span>X-ray</button></div><p class="capnote" id="capNote"></p>`;
   if (k === 2) return `<div class="sct">${['Equiaxed', 'Columnar', 'Single'].map((n, i) => `<button class="sc" data-grain="${i}" aria-pressed="${S.grain === i}">${n}</button>`).join('')}<button class="sc" data-tg="weak" aria-pressed="${S.weak}"><span class="sw"></span>Show weak links</button></div><p class="capnote" id="capNote"></p>`;
-  if (k === 3) return `<div class="ssl"><label for="tbcR">Coat thickness</label><input type="range" id="tbcR" min="0" max="300" step="5" value="${S.tbc}"><output id="tbcO"></output></div><p class="capnote" id="capNote"></p>`;
-  if (k === 4) return `<div class="ssl"><label for="gpR">Cube fraction</label><input type="range" id="gpR" min="0" max="75" step="1" value="${Math.round(S.gpf * 100)}"><output id="gpO"></output></div><div class="sct"><button class="sc" data-tg="raft" aria-pressed="${S.raft}"><span class="sw"></span>After 1,000 hours hot under load</button></div><p class="capnote" id="capNote"></p>`;
-  if (k === 5) return `<div class="sct"><button class="sc" data-ord="1" aria-pressed="${S.order}">γ′ (ordered)</button><button class="sc" data-ord="0" aria-pressed="${!S.order}">γ (random)</button><button class="sc" id="slipBtn">Slip it</button></div><p class="capnote" id="capNote"></p>`;
+  if (k === 3) return `<div class="ssl"><label for="tbcR">Coat thickness</label><input type="range" id="tbcR" min="0" max="300" step="5" value="${S.tbc}"><output id="tbcO"></output></div><div class="sct"><button class="sc" data-tg="aged" aria-pressed="${S.aged}"><span class="sw"></span>1,000 hours later</button></div><p class="capnote" id="capNote"></p>`;
+  if (k === 4) return `<div class="ssl"><label for="gpR">Cube fraction</label><input type="range" id="gpR" min="0" max="75" step="1" value="${Math.round(S.gpf * 100)}"><output id="gpO"></output></div><div class="sct"><button class="sc" data-tg="raft" aria-pressed="${S.raft}"><span class="sw"></span>1,000 hours hot under load</button></div><div class="seg2" role="group" aria-label="View">${[[1, 'Slip-plane slice'], [0, '3D block']].map(([v, n]) => `<button data-slice="${v}" aria-pressed="${!!S.l4slice === !!v}">${n}</button>`).join('')}</div><p class="capnote" id="capNote"></p>`;
+  if (k === 5) return `<div class="sct"><button class="sc" data-ord="1" aria-pressed="${S.order}">γ′ (ordered)</button><button class="sc" data-ord="0" aria-pressed="${!S.order}">γ (random)</button><button class="sc" id="slipBtn">Slip it</button></div><div class="seg2" role="group" aria-label="View">${[[0, 'Block'], [1, 'One cell']].map(([v, n]) => `<button data-cell="${v}" aria-pressed="${!!S.l5cell === !!v}">${n}</button>`).join('')}</div><p class="capnote" id="capNote"></p>`;
   return '';
 }
 function stopRO(k) {
-  if (k === 1) { const m = metalT1(); return [[S.cool ? fmt(m) : (S.coat ? '1,650' : '1,700'), '°C', 'Metal, about', !S.cool], ['1,700', '°C', 'Gas', true]]; }
+  if (k === 1) { const m = STG.bladeT || metalT1(); return [[`<span id="bladeTro">${fmt(Math.round(m / 10) * 10)}</span>`, '°C', 'Metal, about', !S.cool], ['1,330', '°C', 'Metal melts'], ['1,700', '°C', 'Gas', true]]; }
   if (k === 2) return [[['0', '+25', '+50'][S.grain], '°C', 'Extra temperature the blade can take']];
-  if (k === 3) { const r = XS.coatSolve({ tTBC: S.tbc * 1e-6 }); return [[fmt(r.Tbc), '°C', 'Metal surface'], [fmt(r.Tsurf), '°C', 'Coat surface']]; }
+  if (k === 3) { const r = XS.coatSolve({ tTBC: S.tbc * 1e-6 }); return [[fmt(r.Tmetal), '°C', 'Metal surface'], [fmt(r.Tsurf), '°C', 'Coat surface']].concat(S.aged ? [['6', 'µm', 'TGO: coat spalls', true]] : []); }
   if (k === 4) return [['about ' + fmt(strengthGP(S.gpf)), 'MPa', 'Strength'], [fmt(S.gpf * 100), '%', 'Cubes']];
-  if (k === 5) return [[S.slip % 2 ? 'faulted' : 'perfect', '', 'Order on the slip plane']];
+  if (k === 5) return [[!S.order ? 'random' : S.slip % 2 ? 'faulted' : 'perfect', '', 'Order on the slip plane', S.order && S.slip % 2]];
   return null;
 }
 const metalT1 = () => S.cool ? (S.coat ? 1000 : 1050) : 1650;
 const strengthGP = f => 250 + 650 * Math.pow(clamp(f / 0.7, 0, 1.08), 1.2);
 function capNoteText(k) {
-  if (k === 1) return !S.cool ? 'Melts in seconds: without the cooling air the metal heads for the gas temperature.' : !S.coat ? 'Coating off: metal about 50 °C hotter, and that alone costs most of its creep life.' : 'Both on: the metal sits about 700 °C below the gas.';
+  if (k === 1 && S.xray) return 'X-ray: cold air snakes up and down inside, then bleeds out through the holes as a film.';
+  if (k === 1) return !S.cool ? 'Melts in seconds: without the cooling air the metal races past 1,330 °C and slumps.' : !S.coat ? 'Coating off: metal about 50 °C hotter, and that alone costs most of its creep life.' : 'Both on: the metal sits about 700 °C below the gas.';
   if (k === 2) return S.grain === 2 ? (S.weak ? 'Single crystal: there are no weak links to show.' : 'One crystal, no seams. Gaining about 50 °C or more over equiaxed.') : S.grain === 1 ? 'Columnar: boundaries run along the blade, so none face the pull.' : 'Equiaxed: boundaries everywhere, and hot boundaries slide.';
+  if (k === 3 && S.aged) return 'The alumina skin keeps growing. At about 6 µm it cracks and the ceramic coat pops off: the coating’s real life limit.';
   if (k === 3) return S.tbc === 0 ? 'No coat: the metal takes the full heat.' : 'Thicker coat, cooler metal, but returns diminish and thick coats spall sooner.';
-  if (k === 4) return S.gpf < 0.2 ? 'Few cubes: dislocations glide freely through the open field.' : S.gpf < 0.55 ? 'More cubes: dislocations bow and squeeze round them.' : 'A wall of cubes: dislocations are trapped in the narrow lanes.';
-  if (k === 5) return S.slip % 2 ? 'Wrong neighbours: an anti-phase boundary. Press again to send the second dislocation.' : S.slip ? 'Healed: the second dislocation restored the order. Dislocations must travel in pairs.' : S.order ? 'Aluminium on the corners (orange), nickel on the faces.' : 'Random: any atom on any site, so slipping costs nothing extra.';
+  if (k === 4 && S.raft) return 'Rafted: the lanes along the load close; the escape routes across it widen.';
+  if (k === 4) return S.gpf < 0.02 ? 'No cubes: an open field. The lines sweep straight through.' : S.gpf < 0.2 ? 'Few cubes: dislocations glide freely through the open field.' : S.gpf < 0.55 ? 'More cubes: dislocations bow and squeeze round them.' : 'A wall of cubes: dislocations are trapped in the narrow lanes.';
+  if (k === 5) return S.slip % 2 ? 'Wrong neighbours: an anti-phase boundary. Press again to send the second dislocation.' : !S.order ? 'Random: any atom on any site, so slipping costs nothing extra.' : S.slip ? 'Healed: the second dislocation restored the order. Dislocations must travel in pairs.' : S.order ? 'Aluminium (gold) on the corners, nickel (blue-grey) on the faces.' : 'Random: any atom on any site, so slipping costs nothing extra.';
   return '';
 }
 function roHTML(list) { return list ? `<div class="nums">${list.map(r => `<div class="ro"><div class="v${r[3] ? ' hot' : ''}">${r[0]}<span class="u">${r[1]}</span></div><div class="l">${r[2]}</div></div>`).join('')}</div>` : ''; }
@@ -55,16 +59,17 @@ function renderCap(force) {
   let html = '', k = S.capStop;
   if (S.cap === 'hero') {
     const ret = ST.get('jet-x-intro') === '1' && XST.last && BY[XST.last];
-    html = `<div class="capbody"><p class="eyebrow">Materials &amp; manufacturing</p><h1 class="h1s">The metal that works above its own melting point</h1><p class="body">Each of these blades is smaller than your hand, carries a load like a bus hanging from it, and sits in gas about 370 °C hotter than the point where its own alloy starts to melt. Four tricks keep it alive, and each one lives at a different size.</p>
-    <p class="likel">What do you think saves it?</p><div class="predict">${['Cold air blown through it', 'A ceramic coat', 'No grain boundaries', 'Billions of tiny cubes'].map(t => `<button class="sc" data-pred="1">${t}</button>`).join('')}</div><p class="fb hide" id="predFb">Yes, and the other three too. Each one is hiding at a different size. Let’s zoom.</p></div>
+    html = `<div class="capbody"><p class="eyebrow">Materials &amp; manufacturing</p><h1 class="h1s">The metal that lives in a fire hotter than its own melting point</h1><p class="body hero-long">Each of these blades is smaller than your hand, carries a load like a bus hanging from it, and sits in gas about 370 °C hotter than the point where its own alloy starts to melt. Four tricks keep it alive, and each one lives at a different size.</p><p class="body hero-short">Gas 1,700 °C. The metal melts at 1,330 °C. It survives for years. Guess how.</p>
+    <p class="likel">What do you think saves it? Pick one.</p><div class="predict">${[['Cold air blown through it', 1], ['A ceramic coat', 3], ['No grain boundaries', 2], ['Billions of tiny cubes', 4]].map(([t, z]) => `<button class="sc" data-pred="${z}">${t}</button>`).join('')}</div><p class="fb hide" id="predFb"></p></div>
     ${capNav(null, ret ? 'Continue: ' + esc(BY[XST.last].n) : 'Zoom in', null, `<button class="lnk" id="cSkip">${ret ? 'Zoom in' : 'Skip to the lessons'}</button>`)}`;
   } else if (S.cap === 'finish') {
-    html = `<div class="capbody"><p class="eyebrow">Nine powers of ten</p><h1 class="h1s">Nine powers of ten, one blade.</h1><p class="body">Cooling, one crystal, a ceramic coat, ordered cubes. You have seen the four tricks. Now learn each well enough to use it.</p><div class="lsl"><button class="lnk" id="fLab">Open the tensile lab${ico('chevR')}</button><button class="lnk" id="fAll">See all 14 lessons${ico('chevR')}</button></div></div>${capNav('Back to the atoms', 'Start lesson 1: what metals are')}`;
+    const seen = XST.tricks.length; html = `<div class="capbody"><p class="eyebrow">Nine powers of ten · ${seen === 4 ? 'you found all four tricks' : seen + ' of 4 tricks seen'}</p><h1 class="h1s">Nine powers of ten, one blade.</h1>${budgetHTML()}<p class="body">Cooling and the coat pull the metal some 700 °C below the gas. The single crystal and the γ′ cubes give it the strength it still needs at 1,000 °C. Now learn each trick well enough to use it.</p><div class="lsl"><button class="lnk" id="fLab">Open the tensile lab${ico('chevR')}</button><button class="lnk" id="fAll">See all 14 lessons${ico('chevR')}</button></div></div>${capNav('Back to the atoms', 'Start lesson 1: what metals are')}`;
   } else {
     const s = STOPS[k];
-    html = `<div class="capbody"><p class="eyebrow">${ZN[k].e}</p><h1 class="h1s">${s.h}</h1>${roHTML(stopRO(k))}<p class="body">${s.b}</p><p class="likel">Think of it like</p><p class="like">${s.like}</p><p class="tryl">${ico('hand')}<span><b>Try:</b> ${s.tr}</span></p>${stageCtl(k)}${lessonsLinks(s.ls)}</div>${capNav(k > 0 ? 'Zoom out' : null, k < 5 ? 'Zoom in: ' + ZN[k + 1].n : 'Finish')}`;
+    const tryP = `<p class="tryl">${ico('hand')}<span><b>Try:</b> ${s.tr}</span></p>`;
+    html = `<div class="capbody"><p class="eyebrow">${ZN[k].e}${k >= 1 && k <= 4 ? ` · <span class="trk4">trick ${k} of 4</span>` : ''}</p><h1 class="h1s">${s.h}</h1>${roHTML(stopRO(k))}${LAY.cls === 'phone' ? stageCtl(k) + tryP : tryP + stageCtl(k)}<div class="more${S.capMore ? ' open' : ''}"><p class="body">${s.b}</p><p class="likel">Think of it like</p><p class="like">${s.like}</p></div><button class="lnk mbtn" id="capMore">${S.capMore ? 'Less' : 'Why it works'}${ico('chevR')}</button>${lessonsLinks(s.ls)}</div>${capNav(k > 0 ? 'Zoom out' : null, k < 5 ? 'Zoom in: ' + ZN[k + 1].n : 'Finish')}`;
   }
-  const key = S.cap + k + S.fam;
+  const key = S.cap + k + S.fam + S.colBy + S.capMore + XST.tricks.join();
   if (!force && el.dataset.k === key) { refreshCapLive(); return; }
   el.dataset.k = key; el.innerHTML = html; bindCap(); refreshCapLive();
 }
@@ -78,7 +83,7 @@ function refreshCapLive() {
 }
 function bindCap() {
   const el = $('#capIn');
-  $$('[data-pred]', el).forEach(b => b.onclick = () => { $$('[data-pred]', el).forEach(x => x.setAttribute('aria-pressed', 'true')); $('#predFb').classList.remove('hide'); });
+  $$('[data-pred]', el).forEach(b => b.onclick = () => { $$('[data-pred]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); const fb = $('#predFb'), z = +b.dataset.pred; fb.innerHTML = `Yes, that is one of them, and the other three are true too. Each hides at a different size. <b>Flying to the ${ZN[z].n.toLowerCase()}…</b>`; fb.classList.remove('hide'); clearTimeout(bindCap.t); bindCap.t = setTimeout(() => { if (S.cap === 'hero') goStop(z); }, 1400); });
   const nx = $('#cNext'), pv = $('#cPrev');
   if (S.cap === 'hero') {
     const ret = ST.get('jet-x-intro') === '1' && XST.last && BY[XST.last];
@@ -91,14 +96,23 @@ function bindCap() {
     const k = S.capStop; nx.onclick = () => k < 5 ? goStop(k + 1) : finish(); if (pv) pv.onclick = () => goStop(k - 1);
   }
   $$('[data-open]', el).forEach(b => b.onclick = () => openConcept(b.dataset.open));
-  $$('[data-fam]', el).forEach(b => b.onclick = () => { S.fam = S.fam === b.dataset.fam ? null : b.dataset.fam; S.hi = S.fam ? FAM.find(f => f.id === S.fam).p : []; $$('[data-fam]', el).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.fam === S.fam))); $('#capNote').textContent = S.fam ? FAM.find(f => f.id === S.fam).w : 'Tap a family to light up its parts.'; stageSync(); });
+  $$('[data-fam]', el).forEach(b => b.onclick = () => { S.fam = S.fam === b.dataset.fam ? null : b.dataset.fam; S.hi = S.fam ? FAM.find(f => f.id === S.fam).p : []; $$('[data-fam]', el).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.fam === S.fam))); $('#capNote').textContent = S.fam ? FAM.find(f => f.id === S.fam).w : 'Tap a family to pick out its parts.'; stageSync(); });
   $$('[data-tg]', el).forEach(b => b.onclick = () => { const k = b.dataset.tg; S[k] = !S[k]; b.setAttribute('aria-pressed', String(S[k])); refreshCapLive(); stageSync(); });
   $$('[data-grain]', el).forEach(b => b.onclick = () => { S.grain = +b.dataset.grain; $$('[data-grain]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); refreshCapLive(); stageSync(); });
   $$('[data-ord]', el).forEach(b => b.onclick = () => { S.order = b.dataset.ord === '1'; S.slip = 0; $$('[data-ord]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); refreshCapLive(); stageSync(); });
-  const sl = $('#slipBtn'); if (sl) sl.onclick = () => { S.slip++; refreshCapLive(); stageSync(); };
+  const sl = $('#slipBtn'); if (sl) sl.onclick = () => { if (!S.order) { S.order = true; $$('[data-ord]', el).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ord === '1'))); } S.l5cell = false; $$('[data-cell]', el).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cell === '0'))); S.slip++; refreshCapLive(); stageSync(); };
+  $$('[data-colby]', el).forEach(b => b.onclick = () => { S.colBy = b.dataset.colby; renderCap(true); stageSync(); });
+  $$('[data-slice]', el).forEach(b => b.onclick = () => { S.l4slice = b.dataset.slice === '1'; $$('[data-slice]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); stageSync(); });
+  $$('[data-cell]', el).forEach(b => b.onclick = () => { S.l5cell = b.dataset.cell === '1'; $$('[data-cell]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); stageSync(); });
+  const cm = $('#capMore'); if (cm) cm.onclick = () => { S.capMore = !S.capMore; renderCap(true); };
   const t = $('#tbcR'); if (t) t.oninput = () => { S.tbc = +t.value; refreshCapLive(); stageSync(); };
   const g = $('#gpR'); if (g) g.oninput = () => { S.gpf = +g.value / 100; refreshCapLive(); stageSync(); };
 }
+function budgetHTML() {
+  const rows = [['Gas', 1700, 'hot'], ['Inside cooling and film', 1050, 'cool'], ['Plus the ceramic coat', 1000, 'coat'], ['Metal melts from', 1330, 'melt']];
+  return `<div class="budget" role="img" aria-label="Temperature budget: gas 1,700 °C; cooling brings the metal to about 1,050 °C; the coat to about 1,000 °C; the metal melts from 1,330 °C.">${rows.map(r => `<div class="bg ${r[2]}"><span class="bl">${r[0]}</span><span class="bb"><i style="width:${(r[1] / 1700 * 100).toFixed(1)}%"></i></span><span class="bv">${fmt(r[1])} °C</span></div>`).join('')}<p class="bn">Strength left at 1,000 °C comes from <b>one crystal</b> (no seams to slide) and <b>γ′ cubes</b> (no easy path for dislocations).</p></div>`;
+}
+function markTrick(k) { if (k >= 1 && k <= 4 && !XST.tricks.includes(k)) { XST.tricks.push(k); saveX(); syncRail(); if (XST.tricks.length === 4) toast('You found all four tricks. Finish at the atoms to see the budget.'); } }
 function goStop(k) {
   endIntro(); S.cap = 'stop'; S.capStop = clamp(k, 0, 5); XST.stop = S.capStop; saveX();
   if (S.mode !== 'zoom') setMode('zoom');
@@ -112,7 +126,7 @@ function buildRail() {
   const r = $('#rail'); const decs = [0, 1, 2, 4, 6, 9];
   let html = '<div class="trk"></div><div class="fill"></div>';
   for (let k = 0; k < 5; k++) { const n = decs[k + 1] - decs[k]; for (let j = 1; j < n; j++) html += `<i class="tk" data-p="${k + j / n}"></i>`; }
-  html += ZN.map((z, k) => `<button class="rn" data-k="${k}" tabindex="-1" aria-label="${z.n}, ${z.s}"><i class="d"></i><span class="t">${z.n}</span><span class="s">${z.s}</span></button>`).join('');
+  html += ZN.map((z, k) => `<button class="rn" data-k="${k}" tabindex="-1" aria-label="${z.n}, ${z.s}"><i class="d"></i><span class="t">${z.n}${k >= 1 && k <= 4 ? '<i class="tp" title="Trick ' + k + '"></i>' : ''}</span><span class="s">${z.s}</span></button>`).join('');
   html += `<input type="range" min="0" max="5" step="0.01" value="${STG.z}" aria-label="Zoom: 1 metre to 1 nanometre"><div class="thumb"><i></i></div>`;
   r.innerHTML = html;
   const inp = $('input', r);
@@ -129,38 +143,43 @@ function syncRail() {
   const r = $('#rail'); if (!r) return; const p = STG.z / 5 * 100;
   const th = $('.thumb', r); if (th) th.style.left = p + '%';
   const f = $('.fill', r); if (f) f.style.width = p + '%';
-  $$('.rn', r).forEach(b => { const k = +b.dataset.k; b.style.left = k * 20 + '%'; b.classList.toggle('vis', k <= (XST.zoomMax || 0)); if (Math.round(STG.z) === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  $$('.rn', r).forEach(b => { const k = +b.dataset.k; b.style.left = k * 20 + '%'; b.classList.toggle('vis', k <= (XST.zoomMax || 0)); b.classList.toggle('tdone', XST.tricks.includes(k)); if (Math.round(STG.z) === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   $$('.tk', r).forEach(t => t.style.left = (+t.dataset.p * 20) + '%');
   const inp = $('input', r); if (inp && D_.activeElement !== inp) inp.value = STG.z;
 }
-const CMP = [[1, 'a door’s width'], [0.01, 'a fingernail'], [0.001, 'a pinhead'], [1e-4, 'a human hair'], [1e-6, 'a bacterium'], [1e-9, 'ten atoms in a row']];
+const CMP = [[2, 'a door’s height'], [1, 'a door’s width'], [0.05, 'a hen’s egg'], [0.01, 'a thumbnail’s width'], [0.001, 'a pinhead'], [2e-4, 'two hairs side by side'], [1e-4, 'a human hair'], [1e-5, 'a red blood cell'], [1e-6, 'a bacterium'], [2e-7, 'a large virus'], [1e-9, 'four nickel atoms in a row']];
 function frameW(z) { const k = Math.min(4, Math.floor(z)), f = z - k; return Math.exp(lerp(Math.log(ZN[k].W), Math.log(ZN[k + 1].W), f)); }
+const SCL = [1, .1, .01, 1e-4, 1e-6, 1e-9];
 function syncScale() {
   const sb = $('#scalebar'); if (!sb) return;
-  const wm = frameW(STG.z), pxW = LAY.cls === 'wide' && S.mode === 'lesson' ? LAY.w - Math.min(600, LAY.w * .46) : LAY.w;
-  let best = 1e-12; for (let e = -10; e <= 1; e++) [1, 2, 5].forEach(m => { const L = m * Math.pow(10, e); if (L <= 0.25 * wm && L > best) best = L; });
-  const px = best / wm * pxW; $('.bar', sb).style.width = px.toFixed(1) + 'px';
+  const pxW = LAY.cls === 'wide' && S.mode === 'lesson' ? LAY.w - Math.min(600, LAY.w * .46) : LAY.w, ppm = STG.ppm || pxW / frameW(STG.z);
+  let best = 1e-12; for (let e = -10; e <= 1; e++) [1, 2, 5].forEach(m => { const L = m * Math.pow(10, e); if (L * ppm <= Math.min(240, .24 * pxW) && L > best) best = L; });
+  $('.bar', sb).style.width = (best * ppm).toFixed(1) + 'px';
   const u = best >= 1 ? [1, 'm'] : best >= 0.01 ? [0.01, 'cm'] : best >= 1e-3 ? [1e-3, 'mm'] : best >= 1e-6 ? [1e-6, 'µm'] : [1e-9, 'nm'];
   $('.len', sb).textContent = fmt(best / u[0], 0) + ' ' + u[1];
-  let c = CMP[0][1]; for (const [L, t] of CMP) if (best <= L * 3) c = t; $('.cmp', sb).textContent = c;
+  let c = '', bd = 9; for (const [L, t] of CMP) { const d = Math.abs(Math.log(best / L)); if (d < bd) { bd = d; c = t; } } $('.cmp', sb).textContent = c;
+  const x = $('.xn', sb), tw = STG.tw; if (x) { const on = tw && Math.round(tw.z0) !== Math.round(tw.z1); if (on) { const r = SCL[Math.round(tw.z0)] / SCL[Math.round(tw.z1)]; x.textContent = r > 1 ? '×' + fmt(r) + ' closer than the last stop' : '×' + fmt(1 / r) + ' farther out'; } x.classList.toggle('on', !!on); }
 }
 
 /* ---------- modes ---------- */
 function setMode(m) {
   S.mode = m; const a = $('#app');
-  a.classList.toggle('zoom', m === 'zoom'); a.classList.toggle('lesson', m === 'lesson');
+  a.classList.toggle('zoom', m === 'zoom'); a.classList.toggle('lesson', m === 'lesson'); if (m === 'zoom') { S.stageDim = false; setCue(null); }
   if (m === 'lesson') setDetent(S.detent, true);
   stageSync(); syncScale();
 }
-function endIntro() { const a = $('#app'); if (a.classList.contains('intro')) { a.classList.remove('intro'); ST.set('jet-x-intro', '1'); clearTimeout(INTRO.t); INTRO.done = 1; } }
+function endIntro(land) { const a = $('#app'); if (a.classList.contains('intro')) { a.classList.remove('intro'); ST.set('jet-x-intro', '1'); clearTimeout(INTRO.t); INTRO.done = 1; STG.intro = null; if (land) { S.cap = 'hero'; S.capStop = 0; if (STG.z > .02 && !(STG.tw && STG.tw.z1 === 0)) flyTo(0, 900); renderCap(true); } } }
 const INTRO = {};
 function startIntro() {
-  const a = $('#app'); a.classList.add('intro'); S.cap = 'hero'; renderCap(true);
+  const a = $('#app'); a.classList.add('intro'); S.cap = 'hero'; S.cool = S.coat = true; STG.intro = { heat: 1 };
   const g = $('#inGas'), m = $('#inMelt'), line = $('#introLine'), nums = $('#introNums');
-  const count = (el, to, ms) => { const t0 = now(); const f = () => { if (INTRO.done) return; const t = clamp((now() - t0) / ms, 0, 1), e = 1 - Math.pow(1 - t, 3); el.firstChild.nodeValue = fmt(to * e); if (t < 1) requestAnimationFrame(f); }; f(); };
-  INTRO.t = setTimeout(() => { nums.classList.add('on'); count(g, 1700, 1600); count(m, 1330, 1600); line.textContent = 'This blade should be a puddle.'; line.classList.add('on');
-    INTRO.t = setTimeout(() => { line.classList.remove('on'); INTRO.t = setTimeout(() => { line.textContent = 'It lasts for thousands of flights instead.'; line.classList.add('on'); INTRO.t = setTimeout(() => { endIntro(); }, 2300); }, 350); }, 2000); }, 1500);
-  const skip = e => { if (e && e.target && e.target.closest && e.target.closest('#rail')) return; endIntro(); };
+  const count = (el, to, ms) => { const t0 = now(); const f = () => { if (INTRO.done) return; const t = clamp((now() - t0) / ms, 0, 1), e = 1 - Math.pow(1 - t, 3); el.firstChild.nodeValue = fmt(to * e); if (el === g && to * e > 1330) m.parentNode.classList.add('flash'); if (t < 1) requestAnimationFrame(f); }; f(); };
+  const T = (ms, f) => { INTRO.t = setTimeout(() => { if (!INTRO.done) f(); }, ms); };
+  T(300, () => { nums.classList.add('on'); count(g, 1700, 1700); count(m, 1330, 1200); line.textContent = 'This blade should be a puddle.'; line.classList.add('on');
+    T(2100, () => { line.classList.remove('on'); STG.intro = { spin: 1 };
+      T(300, () => { line.textContent = 'It lasts for thousands of flights instead.'; line.classList.add('on');
+        T(1600, () => { STG.intro = null; flyTo(0, 1300); T(1300, () => endIntro(true)); }); }); }); });
+  const skip = e => { if (e && e.target && e.target.closest && e.target.closest('#rail')) return; endIntro(true); };
   ['pointerdown', 'keydown', 'wheel'].forEach(ev => W_.addEventListener(ev, skip, { once: true, passive: true }));
 }
 
@@ -180,12 +199,14 @@ function renderHeader() {
   const sh = $('#shh'), c = S.view === 'concept' ? BY[S.cur] : null, cur = actOf();
   let html = `<div class="acts" role="navigation" aria-label="Acts">${ACTS.map(a => `<button class="act" data-act="${a.id}" aria-current="${a.id === cur}">${a.n}</button>`).join('')}<button class="sib" id="shClose" aria-label="Close lessons and explore the stage">${ico('close')}</button></div>`;
   if (c) {
-    html += `<div class="chd"><div class="tr1"><h2 id="cTitle" tabindex="-1">${esc(c.n)}</h2>${lpill(c.l)}</div><div class="stepstrip" role="tablist" aria-label="Steps">${STEPS.map((s, i) => `<button data-st="${i}" ${i === S.step ? 'aria-current="step"' : ''} class="${i < S.step ? 'done' : ''}" aria-label="${s}"><i></i><span class="sl">${s}</span></button>`).join('')}</div></div>`;
+    const SH = ['Hook', 'Feel', 'Engine', 'Maths', 'Try', 'Deeper', 'Check'];
+    html += `<div class="chd"><div class="tr1"><h2 id="cTitle" tabindex="-1">${esc(c.n)}</h2>${lpill(c.l)}</div>${c.ch ? `<div class="chtabs" role="group" aria-label="Chapters">${c.ch.map((x, i) => `<button data-ch="${i}" aria-pressed="${i === S.chap}">${x.t}</button>`).join('')}</div>` : ''}<div class="stepstrip" role="tablist" aria-label="Steps">${STEPS.map((s, i) => `<button data-st="${i}" ${i === S.step ? 'aria-current="step"' : ''} class="${i < S.step ? 'done' : ''}" aria-label="${s}"><i></i><span class="sl">${SH[i]}</span></button>`).join('')}</div><p class="stpn" id="stpN">${S.step + 1} of 7 · ${STEPS[S.step]}</p></div>`;
   }
   sh.innerHTML = html;
   $$('[data-act]', sh).forEach(b => b.onclick = () => goAct(b.dataset.act));
   $('#shClose').onclick = closeSheet;
   $$('[data-st]', sh).forEach(b => b.onclick = () => gotoStep(+b.dataset.st));
+  $$('[data-ch]', sh).forEach(b => b.onclick = () => { S.chap = +b.dataset.ch; const st = $('#shb').scrollTop; renderSheet(); posePark(c.id); $('#shb').scrollTop = Math.min(st, $('#st-0').offsetTop); });
   const ca = $('.act[aria-current=true]', sh); if (ca) try { ca.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {}
 }
 function goAct(a) {
@@ -194,7 +215,7 @@ function goAct(a) {
 }
 function nextUp() { for (const id of ORDER) { const c = BY[id]; if (!isL(id) && (c.pre || []).every(p => isL(p))) return id; } for (const id of ORDER) if (!isL(id)) return id; return null; }
 function renderSheet(arg) {
-  renderHeader(); const col = $('#shc'), body = $('#shb'); col.innerHTML = ''; col.className = 'col view';
+  S.stageDim = false; renderHeader(); const col = $('#shc'), body = $('#shb'); col.innerHTML = ''; col.className = 'col view';
   if (S.view === 'contents') renderContents(col);
   else if (S.view === 'start') renderStart(col);
   else if (S.view === 'use') renderUse(col);
@@ -246,28 +267,36 @@ function openConcept(id, step) {
   if (changed) { S.chap = 0; S.step = 0; }
   if (S.mode !== 'lesson') { if (LAY.cls !== 'wide' && S.detent === 0) S.detent = 1; setMode('lesson'); }
   renderSheet(); posePark(id);
-  if (step != null) setTimeout(() => gotoStep(step, true), 60);
+  if (step != null) [60, 450, 1100].forEach(ms => setTimeout(() => { if (S.cur === id) gotoStep(step, true); }, ms));
   try { history.replaceState(null, '', '#' + id + (step ? '/' + SKEY[step] : '')); } catch (e) {}
 }
 function chapter(c) { return c.ch ? c.ch[S.chap] : c; }
+const CUE = {
+  'x2:0': { lab: [['fanBlades', 'Fan blade: stiff and tough'], ['hptDisc', 'Disc: strong, must not burst'], ['hptShroud', 'Shroud: takes the heat']] },
+  'x2:1': { lab: [['hptDisc', 'Disc: one big stress cycle every flight'], ['fanBlades', 'Fan blade: can buzz hundreds of times a second']] },
+  'x2:2': { cue: 'tipgap' },
+  u1: { z: 1, cue: 'pull' }, u2: { z: 0, hi: ['hptDisc'], lab: [['hptDisc', 'Disc bore: where the crack starts']] }, u3: { z: 0, hi: ['fanBlades'], lab: [['fanBlades', 'Fan-blade root: where the crack was found']] }
+};
+function setCue(q) { S.cue = q && q.cue || null; STG.cueLabels = q && q.lab || null; if (q && q.lab && !q.hi) S.hi = q.lab.map(x => x[0]); }
 function posePark(id, eng) {
   const c = id && BY[id];
-  if (!c) { S.hi = []; S.proc = false; stageSync(); return; }
+  if (!c) { S.hi = []; S.proc = false; setCue(null); stageSync(); return; }
   const ch = chapter(c);
-  S.proc = !!(c.proc && eng);
+  S.proc = !!(c.proc && eng); setCue(null);
   if (eng) {
     const seq = c.eng; const ez = ch.ez != null ? ch.ez : c.ez != null ? c.ez : (seq ? seq[seq.length - 1] : (ch.z != null ? ch.z : c.z));
     S.hi = ch.ehi || c.ehi || ch.hi || c.hi || [];
     if (seq && !S.rm) { let i = 0; const go = () => { if (S.cur !== id) return; flyTo(seq[i]); if (++i < seq.length) setTimeout(go, 1500); }; go(); } else flyTo(ez);
     if (c.proc) S.hi = [];
+    setCue(CUE[id + ':' + (c.ch ? S.chap : 0)]);
   } else { S.hi = ch.hi || c.hi || []; flyTo(ch.z != null ? ch.z : c.z); }
   stageSync();
 }
+function poseCase(k) { const q = CUE['u' + k]; if (!q) return; S.proc = false; S.hi = q.hi || []; setCue(q); flyTo(q.z); stageSync(); }
 function stepCard(i, inner, lvl) { return `<section class="step" id="st-${i}" data-step="${i}"><p class="se"><span class="n">${i + 1}</span>${STEPS[i]}${lvl ? dotsH(lvl) : ''}</p>${inner}</section>`; }
 function renderConcept(col) {
   const c = BY[S.cur], ch = chapter(c), deepOpen = S.level >= c.dl, mathsFold = S.level <= 1;
   let html = '';
-  if (c.ch) html += `<div class="chtabs" role="group" aria-label="Chapters">${c.ch.map((x, i) => `<button data-ch="${i}" aria-pressed="${i === S.chap}">${x.t}</button>`).join('')}</div>`;
   html += stepCard(0, ch.hook, 1);
   html += stepCard(1, ch.feel, 1);
   html += stepCard(2, (ch.engB || c.engB) + `<button class="btn-os engbtn" id="engGo">${ico('eye')}See it on the stage</button>`, 1);
@@ -279,7 +308,6 @@ function renderConcept(col) {
   html += stepCard(6, `<div id="quiz"></div>`, c.l);
   html += `<div class="row" style="justify-content:space-between;margin-top:8px">${c.i > 0 ? `<button class="slnk" data-open="${ORDER[c.i - 1]}">${ico('chevL')}${esc(BY[ORDER[c.i - 1]].n)}</button>` : '<span></span>'}${c.i < 13 ? `<button class="slnk" data-open="${ORDER[c.i + 1]}">${esc(BY[ORDER[c.i + 1]].n)}${ico('chevR')}</button>` : ''}</div>`;
   col.innerHTML = html;
-  $$('[data-ch]', col).forEach(b => b.onclick = () => { S.chap = +b.dataset.ch; const st = $('#shb').scrollTop; renderSheet(); posePark(c.id); $('#shb').scrollTop = Math.min(st, $('#st-0').offsetTop); });
   $('#engGo').onclick = () => { posePark(c.id, true); if (LAY.cls !== 'wide') setDetent(0); };
   renderQuiz($('#quiz', col), c);
   bindSpy();
@@ -314,7 +342,7 @@ function celebrate(c) {
 let spyRaf = 0;
 function bindSpy() {
   const body = $('#shb');
-  body.onscroll = () => { if (spyRaf) return; spyRaf = requestAnimationFrame(() => { spyRaf = 0; if (S.view !== 'concept') return; const top = body.getBoundingClientRect().top + 90; let cur = 0; $$('.step', body).forEach(s => { if (s.getBoundingClientRect().top <= top) cur = +s.dataset.step; }); if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) cur = 6; if (cur !== S.step) { const prev = S.step; S.step = cur; XST.step[S.cur] = Math.max(XST.step[S.cur] || 0, cur); saveX(); $$('#shh [data-st]').forEach((b, i) => { if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', i < cur); }); const a = $('#shh [aria-current=step]'); if (a) try { a.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} if (cur === 2 && prev !== 2) posePark(S.cur, true); else if (prev === 2 && cur !== 2) posePark(S.cur); renderFoot(); } }); };
+  body.onscroll = () => { if (spyRaf) return; spyRaf = requestAnimationFrame(() => { spyRaf = 0; if (S.view !== 'concept') return; const top = body.getBoundingClientRect().top + 90; let cur = 0; $$('.step', body).forEach(s => { if (s.getBoundingClientRect().top <= top) cur = +s.dataset.step; }); if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) cur = 6; if (cur !== S.step) { const prev = S.step; S.step = cur; XST.step[S.cur] = Math.max(XST.step[S.cur] || 0, cur); saveX(); $$('#shh [data-st]').forEach((b, i) => { if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', i < cur); }); const pn = $('#stpN'); if (pn) pn.textContent = (cur + 1) + ' of 7 · ' + STEPS[cur]; const a = $('#shh [aria-current=step]'); if (a) try { a.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} if (cur === 2 && prev !== 2) posePark(S.cur, true); else if (prev === 2 && cur !== 2) posePark(S.cur); S.stageDim = cur >= 3; if (LAY.cls === 'phone' && cur >= 3 && prev < 3 && S.detent === 1) setDetent(2); renderFoot(); } }); };
 }
 function gotoStep(i, instant) {
   const body = $('#shb'), el = $('#st-' + i); if (!el) return;

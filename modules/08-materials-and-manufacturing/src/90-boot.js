@@ -63,7 +63,7 @@ function boot() {
   const first = ST.get('jet-x-intro') !== '1' && !S.rm && !SW.nointro && !Object.keys(SW).some(k => BY[k] || k === 'z' || k === 'lab');
   STG.z = S.zT = first ? 1 : clamp(XST.stop != null ? XST.stop : 1, 0, 5);
   if (first) startIntro(); else { a.classList.remove('intro'); S.cap = 'hero'; S.capStop = Math.round(STG.z); if (ST.get('jet-x-intro') === '1') { S.cap = 'stop'; } renderCap(true); if (S.cap === 'stop') renderCap(true); }
-  if (ST.get('jet-x-intro') === '1' && XST.last && !Object.keys(SW).length) { S.cap = 'hero'; renderCap(true); }
+  if (ST.get('jet-x-intro') === '1' && XST.last && !Object.keys(SW).length) { S.cap = 'hero'; S.capStop = 0; STG.z = S.zT = 0; renderCap(true); }
   a.classList.remove('booting');
   safe('flat', () => W_.__FL = buildFlat());
   const begin3D = () => {

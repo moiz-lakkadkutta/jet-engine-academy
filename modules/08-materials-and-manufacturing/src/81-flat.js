@@ -6,7 +6,7 @@ function safeRect() {
   if (S.mode === 'lesson') { if (LAY.cls === 'wide') return { x: 0, y: top, w: W - Math.min(600, W * .46), h: H - top - 16 - 84 - 30 }; const sh = detents()[S.detent]; return { x: 0, y: top, w: W, h: Math.max(140, H - sh - top) }; }
   if (LAY.cls === 'wide') return { x: 460, y: top + 10, w: W - 460 - 24, h: H - top - 16 - 84 - 60 };
   if (LAY.cls === 'pane') { const capH = Math.min(H * .48, 420); return { x: 0, y: top, w: W, h: Math.max(160, H - top - capH - 84 - 20) }; }
-  const ch = S.capBig ? H * .62 : (parseFloat(getComputedStyle($('#app')).getPropertyValue('--capH')) || H * .46); return { x: 0, y: top, w: W, h: Math.max(150, H - top - ch - 70) };
+  const ch = S.capBig ? H * .62 : (parseFloat(getComputedStyle($('#app')).getPropertyValue('--capH')) || H * .54); return { x: 0, y: top, w: W, h: Math.max(150, H - top - ch - 70) };
 }
 function buildFlat() {
   const host = $('#flat'), cv = h('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; host.appendChild(cv);
