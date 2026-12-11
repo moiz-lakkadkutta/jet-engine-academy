@@ -1,9 +1,10 @@
 /* ============================================================================
    Jet engine knowledge tree: "One Breath" physics model  (reference implementation)
+   Gas properties and flow relations come from the shared kit: kit/physics/gas.js (JetGas).
    0-D thermodynamic cycle of a separate-flow, two-spool, high-bypass turbofan.
 
    Plain JS, no dependencies, pure functions, no globals except the export.
-   Browser:  window.JetPhysics      Node:  require('./physics-model.js')
+   Browser:  window.JetPhysics (load kit/physics/gas.js first)      Node:  require('./physics-model.js')
    Self-test:  node physics-model.js        (prints the station table, runs the tests)
 
    Units are SI throughout: K, Pa, kg/s, J/kg, m/s, N, W.  (The UI converts to deg C,
@@ -38,93 +39,27 @@
      - The LP turbine's capacity follows Stodola's ellipse instead of a map.
    ============================================================================ */
 (function (root, factory) {
-  const api = factory();
+  const G = (typeof module === 'object' && module.exports) ? require('../../kit/physics/gas.js') : root.JetGas;
+  const api = factory(G);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.JetPhysics = api;
   if (typeof require === 'function' && typeof module === 'object' && require.main === module) api.selfTest(true);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (G) {
   'use strict';
 
-  /* ------------------------------------------------------------------ gas properties */
-  const R = 287.05;                    // J/kg/K. Changes by < 0.1% with fuel-air ratio; held constant.
-  const LHV = 43.1e6;                  // J/kg, Jet A-1
-  const T_REF = 298.15;                // K, reference for the heating value
-  const RHO_FUEL = 800;                // kg/m3 (0.80 kg per litre)
-  /* cp in kJ/kg/K as a polynomial in z = T/1000. Valid 200 to 2,000 K.
-     cp(mixture) = cpA(T) + f/(1+f) * cpB(T), where f is the fuel-air ratio of the gas. */
-  const CA = [0.992313, 0.236688, -1.852148, 6.083152, -8.893933, 7.097112, -3.234725, 0.794571, -0.081873];
-  const CB = [-0.718874, 8.747481, -15.863157, 17.254096, -10.233795, 3.081778, -0.361112, -0.003919];
-  const pv = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * z + c[i]; return s; };
-  const pH = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * z + c[i] / (i + 1); return s * z; };      // integral of cp dz
-  const pS = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 1; i--) s = s * z + c[i] / i; return s * z + c[0] * Math.log(z); }; // integral of cp/z dz
+  /* ------------------------------------------------------------------ gas properties, atmosphere, flow relations
+     All from the shared kit (kit/physics/gas.js, validated in kit/physics/validation.js).
+     This file keeps only what is specific to the One Breath engine. */
+  const { R, LHV, T_REF, RHO_FUEL, FT, cp, h, phi, gamma, TofH, TofPhi, atmosphere, totalFromStatic, expandTo, sonic, nozzle, stodola } = G;
+  const { CA, CB, pv, pH, pS } = G.thermo;
   const fr = f => f / (1 + f);
-  const cp = (T, f = 0) => 1000 * (pv(CA, T / 1000) + fr(f) * pv(CB, T / 1000));                 // J/kg/K
-  const h = (T, f = 0) => 1e6 * (pH(CA, T / 1000) + fr(f) * pH(CB, T / 1000));                   // J/kg (zero at 0 K; only differences matter)
-  const phi = (T, f = 0) => 1000 * (pS(CA, T / 1000) + fr(f) * pS(CB, T / 1000));                // J/kg/K, entropy function: ds = dphi - R dlnP
-  const gamma = (T, f = 0) => { const c = cp(T, f); return c / (c - R); };
-  /* invert h(T) and phi(T) by Newton (cp > 0 so both are monotonic). 4 to 5 iterations. */
-  function TofH(hh, f = 0, T = 800) { for (let i = 0; i < 30; i++) { const d = (h(T, f) - hh) / cp(T, f); T -= d; if (Math.abs(d) < 1e-7) break; } return T; }
-  function TofPhi(p, f = 0, T = 800) { for (let i = 0; i < 30; i++) { const d = (phi(T, f) - p) * T / cp(T, f); T -= d; if (Math.abs(d) < 1e-7) break; } return T; }
-
-  /* ------------------------------------------------------------------ atmosphere (ISA, to 20 km) */
-  function atmosphere(alt_m, dT = 0) {
-    const g = 9.80665, L = 0.0065, T0 = 288.15, P0 = 101325;
-    let T, P;
-    if (alt_m <= 11000) { T = T0 - L * alt_m; P = P0 * Math.pow(T / T0, g / (L * R)); }
-    else { T = 216.65; P = 22632.06 * Math.exp(-g * (alt_m - 11000) / (R * 216.65)); }
-    return { T: T + dT, P, alt: alt_m, dT };
-  }
-  const FT = 0.3048;
 
   /* ------------------------------------------------------------------ component building blocks */
   /* adiabatic compression through pressure ratio pr at polytropic efficiency ep */
-  function compress(T1, P1, pr, ep, f = 0) {
-    const T2 = TofPhi(phi(T1, f) + R * Math.log(pr) / ep, f, T1 * Math.pow(pr, 0.3));
-    return { T: T2, P: P1 * pr, dh: h(T2, f) - h(T1, f) };
-  }
+  const compress = (T1, P1, pr, ep, f = 0) => G.compress(T1, P1, pr, ep, 'poly', f);
   /* adiabatic expansion that extracts specific work dh (J per kg of gas) at polytropic efficiency ep */
-  function expand(T1, P1, dh, ep, f) {
-    const T2 = TofH(h(T1, f) - dh, f, T1 - dh / 1200);
-    const P2 = P1 * Math.exp((phi(T2, f) - phi(T1, f)) / (ep * R));
-    return { T: T2, P: P2, pr: P1 / P2 };
-  }
-  /* total -> static at a given Mach number (used for the flight condition and annulus speeds) */
-  function totalFromStatic(Ts, Ps, M, f = 0) {
-    if (M <= 0) return { T: Ts, P: Ps, V: 0 };
-    const V = M * Math.sqrt(gamma(Ts, f) * R * Ts);
-    const Tt = TofH(h(Ts, f) + V * V / 2, f, Ts * (1 + 0.2 * M * M));
-    return { T: Tt, P: Ps * Math.exp((phi(Tt, f) - phi(Ts, f)) / R), V };
-  }
-  /* static state after an isentropic expansion from totals (Tt, Pt) to static pressure ps */
-  function expandTo(Tt, Pt, ps, f) {
-    const Ts = TofPhi(phi(Tt, f) - R * Math.log(Pt / ps), f, Tt * Math.pow(ps / Pt, 0.26));
-    const V = Math.sqrt(Math.max(0, 2 * (h(Tt, f) - h(Ts, f))));
-    return { Ts, V, M: V / Math.sqrt(gamma(Ts, f) * R * Ts) };
-  }
-  /* sonic (throat) state for totals Tt, Pt: solve V = a */
-  function sonic(Tt, Pt, f) {
-    let Ts = Tt * 2 / (gamma(Tt, f) + 1);
-    for (let i = 0; i < 30; i++) {
-      const F = 2 * (h(Tt, f) - h(Ts, f)) - gamma(Ts, f) * R * Ts;
-      const d = F / (-2 * cp(Ts, f) - gamma(Ts, f) * R); Ts -= d; if (Math.abs(d) < 1e-7) break;
-    }
-    const ps = Pt * Math.exp((phi(Ts, f) - phi(Tt, f)) / R);
-    return { Ts, ps, V: Math.sqrt(gamma(Ts, f) * R * Ts) };
-  }
-  /* convergent nozzle. Returns the exit state and the mass flow per unit area.
-     If Pt < p0 (which only happens inside the solver, on the way to an answer) the flow is
-     reported as negative, so Newton sees a smooth, signed residual and can climb back out. */
-  function nozzle(Tt, Pt, p0, f, cv = 1) {
-    if (Pt < p0) { const e = expandTo(Tt, p0, Pt, f), rho = Pt / (R * e.Ts); return { Ts: Tt, ps: p0, V: 0, Videal: 0, M: 0, choked: false, rho, wPerA: -rho * e.V, prCrit: 1.9, npr: Pt / p0, reversed: true }; }
-    const s = sonic(Tt, Pt, f);
-    let Ts, ps, V, M, choked;
-    if (s.ps > p0) { choked = true; Ts = s.Ts; ps = s.ps; V = s.V; M = 1; }
-    else { choked = false; const e = expandTo(Tt, Pt, p0, f); Ts = e.Ts; ps = p0; V = e.V; M = e.M; }
-    const rho = ps / (R * Ts);
-    return { Ts, ps, V: V * cv, Videal: V, M, choked, rho, wPerA: rho * V, prCrit: Pt / s.ps, npr: Pt / p0 };
-  }
-  /* Stodola's ellipse: how a multi-stage turbine's flow capacity falls as its pressure ratio falls */
-  const stodola = pr => Math.sqrt(Math.max(1e-6, 1 - 1 / (pr * pr)));
+  const expand = (T1, P1, dh, ep, f) => G.expandDh(T1, P1, dh, ep, 'poly', f);
+
 
   /* ------------------------------------------------------------------ the baseline engine */
   /* A generic ~300 kN engine (GEnx / Trent 1000 size), sized so that the page's existing copy

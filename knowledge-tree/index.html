@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- built by tools/build.mjs from knowledge-tree/src/index.html; inlined: kit/physics/gas.js, knowledge-tree/src/physics-model.js, kit/ui/tokens.css. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,7 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
-<style>
+<style data-src="kit/ui/tokens.css">
+/* Jet Engine Academy kit · ui/tokens.css
+   The One Breath design tokens every page shares: stage colours, ink, accent, the light/dark
+   sheet palette, type families, motion timings. Light/dark follows the OS and can be forced
+   with html.theme-light / html.theme-dark (see kit/ui/theme.js).
+   Change a colour here and every page picks it up at its next build. */
 :root{
   --stage:#0c0f14;--stage-glow:#262d38;--stage-raise:#171b22;
   --ink:#f4f1ea;--ink-2:#f4f1eab8;--ink-3:#f4f1ea80;--line:#f4f1ea29;
@@ -22,11 +28,13 @@
   --ease-out:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);
   --t-fast:150ms;--t-med:250ms;--t-sheet:420ms;
   --shadow-pop:0 0 0 1px rgba(0,0,0,.08),0 16px 48px rgba(0,0,0,.4);
-  --railH:92px;--capTop:60vh;--sheetH:372px;
 }
 @media (prefers-color-scheme:dark){:root{--sheet:#14171c;--surface:#1c2027;--tile:#242932;--s-ink:#f4f1ea;--s-ink-2:#a9aeb8;--s-ink-3:#8a909b;--s-line:#2b3038;--s-accent-text:#ff7a3d;--s-focus:#f4f1ea}}
 html.theme-light{--sheet:#f7f5f0;--surface:#fff;--tile:#efebe3;--s-ink:#16181d;--s-ink-2:#555b66;--s-ink-3:#6f7580;--s-line:#e4e0d8;--s-accent-text:#b93a00;--s-focus:#16181d;color-scheme:light}
 html.theme-dark{--sheet:#14171c;--surface:#1c2027;--tile:#242932;--s-ink:#f4f1ea;--s-ink-2:#a9aeb8;--s-ink-3:#8a909b;--s-line:#2b3038;--s-accent-text:#ff7a3d;--s-focus:#f4f1ea;color-scheme:dark}
+</style>
+<style>
+:root{--railH:92px;--capTop:60vh;--sheetH:372px;}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--stage);color:var(--ink);font:400 16px/24px var(--f-ui);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 body{height:100vh;height:100dvh}
@@ -1068,324 +1076,352 @@ html.theme-dark{--ch-cold:#7fb2ff;--ch-hot:#ff7a3d;--ch-grid:#f4f1ea24;--ch-lamp
   <div id="tip" role="tooltip"></div>
   <div id="dbg"></div>
 </div>
-<script>
-{
-const LEVELS=["Beginner", "Intermediate", "Advanced", "Graduate", "PhD / research"];
-const MODS=[["F","Foundations: maths, physics & computing","The toolkit","Like learning your way round a kitchen before you cook: scales, timers, knives."],["A","How jet engines work: architectures & history","Meet the engine","Suck, squeeze, bang, blow: the whole idea fits on a napkin."],["T","Thermofluids: thermodynamics, fluids & gas dynamics","How air and heat behave","Why a bicycle pump gets hot and a spray can gets cold."],["C","Cycle analysis & engine performance","The engine as one system","A budget for energy: where every bit of fuel ends up."],["I","Inlets, nozzles, installation & acoustics","Doorways, exhaust and noise","The engine's mouth, its exhaust pipe and its voice."],["M","Turbomachinery aerodynamics","Spinning blades","Hundreds of tiny wings working together in a relay."],["B","Combustion, fuels & emissions","Fire in a hurricane","Keeping a candle lit in a 300 km/h wind."],["H","Heat transfer, cooling & secondary air","Staying cool","Blowing on hot soup, done with extreme engineering."],["X","Materials & manufacturing","What it's made of","Metals that stay strong while glowing red hot."],["S","Mechanical design, structures & rotordynamics","Holding it together","A washing machine on spin, at 10,000 rpm, for 30 years."],["K","Controls, sensors & engine systems","The brain and nerves","Cruise control and a dashboard full of senses."],["O","Testing, certification, operations & MRO","Testing and staying healthy","An MOT, a crash test and a doctor's check-up, for engines."],["N","Future propulsion","What comes next","Electric, hydrogen and open fans: the next 30 years."]];
-const CONS=[["f1","F",1,"Algebra, trigonometry & units","","Manipulating equations, angles and SI or imperial units; dimensional analysis catches most engineering mistakes.","Like a recipe that mixes cups and grams: get the units wrong and the cake, or the engine, fails.","Convert 100,000 lbf of thrust to kN and a fuel flow in lb/h to kg/s, then check each by dimensional analysis."],["f2","F",1,"Calculus","f1","Derivatives and integrals: rates of change, areas and the language of every conservation law.","A car's speedometer is a derivative and its odometer is an integral.",null],["f3","F",2,"Vectors & linear algebra","f2","Vectors, matrices, eigenvalues; needed for velocity triangles, stress tensors and vibration modes.","Swimming across a river: your direction and the current's add up like arrows.",null],["f4","F",2,"Ordinary differential equations","f2","First and second order ODEs, damping and response; models spool dynamics, heat-up and control loops.","A cup of tea cooling: how fast it cools depends on how hot it still is.",null],["f5","F",1,"Newtonian mechanics & statics","f1","Forces, moments, momentum and free-body diagrams: where thrust comes from.","Push a shopping trolley and it pushes back on your hands just as hard.",null],["f6","F",2,"Dynamics & vibration basics","f5 f4","Rigid-body rotation, inertia, natural frequency and resonance of spring-mass systems.","A child on a swing goes highest when you push at just the right rhythm.","Measure the natural frequency of a ruler clamped to a desk with a phone accelerometer app and compare with theory."],["f7","F",2,"Probability & statistics","f2","Distributions, regression and uncertainty; the basis of reliability, lifing and health monitoring.","A weather forecast is never certain, but you can still plan around a 70% chance of rain.",null],["f8","F",3,"Numerical methods","f3 f4","Root finding, interpolation, quadrature, ODE integrators and linear solvers.","Guess and improve, like tuning a guitar string closer and closer to the note.","Write a Newton-Raphson solver and use it to find the Mach number for a given area ratio."],["f9","F",2,"Scientific programming in Python","f2","NumPy, SciPy and Matplotlib; the tool you will use for every calculation in this tree.","A calculator that remembers every step and can repeat it a million times.","Set up a Jupyter environment and plot the ISA standard atmosphere from 0 to 15 km."],["f10","F",2,"Engineering drawing & CAD","f1","Reading drawings, tolerances and 3D modelling in a tool such as FreeCAD or Onshape.","Lego instructions for real parts: everyone builds the same thing from the drawing.","Model a simple compressor blade and disc in FreeCAD or Onshape from published dimensions."],["f11","F",4,"Tensor calculus & continuum mechanics","f3 f4","Stress and strain tensors and the general balance laws that unify fluids and solids.","Treating sand on a beach as one smooth surface, even though it is made of grains.",null],["f12","F",4,"PDEs & spectral methods","f4 f8","Wave, heat and Navier-Stokes type equations, Fourier analysis and their numerical solution.","How a drop of ink spreads through water, in space and time at once.",null],["f13","F",3,"Optimisation methods","f3 f8","Gradient-based and evolutionary optimisation, constraints and adjoints.","Finding the lowest point of a foggy valley by always stepping downhill.",null],["a1","A",1,"Newton's third law & thrust","f5","An engine pushes air backwards so the air pushes the engine forwards; thrust equals mass flow times velocity change.","Let go of an untied balloon: air rushes out one way and the balloon flies the other.","Inflate a balloon, let it go along a string, and estimate its thrust from the travel time."],["a2","A",1,"Anatomy of a gas turbine","a1","Inlet, compressor, combustor, turbine and nozzle, and what each does to the air.","Suck, squeeze, bang, blow: a car engine's four strokes, happening all at once in different places.",null],["a3","A",2,"Engine station numbering","a2","The standard numbering of positions through the engine (SAE ARP755), used in every textbook and data sheet.","Like platform numbers at a station, so everyone knows exactly where \"station 4\" is.",null],["a4","A",1,"Turbojet","a2","The simplest jet engine: all air goes through the core and leaves as a fast, hot jet.","A garden hose with your thumb over the end: a narrow, very fast jet.",null],["a5","A",1,"Turbofan & bypass ratio","a4","Most air bypasses the core and is pushed by a large fan; the key to quiet, efficient airliners.","Rowing with a big oar beats splashing with a spoon: move lots of air gently.",null],["a6","A",1,"Turboprop & turboshaft","a4","The turbine drives a propeller or a helicopter rotor through a gearbox instead of making jet thrust.","A hairdryer motor driving a propeller, except the motor is a jet engine core.",null],["a7","A",2,"Ramjets, scramjets & pulse jets","a4","Engines with no rotating machinery, compressing air by forward speed alone.","A funnel pushed through the air so fast that the air squeezes itself.",null],["a8","A",2,"APUs & industrial derivatives","a6","Auxiliary power units, marine and power-generation gas turbines derived from aero engines.","The small engine in the tail that keeps the lights and air conditioning on at the gate.",null],["a9","A",1,"History: Whittle to the high-bypass era","a2","From Frank Whittle and Hans von Ohain in the 1930s through the 747's JT9D to today's giant fans.","Like the jump from steam trains to bullet trains, inside one lifetime.",null],["a10","A",2,"Engine families compared","a5 a9","GE90 and GE9X, Rolls-Royce Trent, CFM LEAP, Pratt & Whitney GTF, and military F119 and F135.","Comparing car models: same physics, different trade-offs in size, power and fuel use.","Build a comparison table of five engines: thrust, bypass ratio, pressure ratio, fan diameter, weight."],["a11","A",2,"Multi-spool & geared architectures","a5","Two and three shafts at different speeds, and gearboxes that let the fan turn slowly.","Bicycle gears letting your legs and the wheel each turn at a comfortable speed.",null],["a12","A",3,"Military engines & afterburning","a11","Low-bypass fans, reheat, variable cycles and the trade-offs of supersonic flight.","A sprinter versus a marathon runner: fighters trade fuel economy for bursts of power.",null],["a13","A",2,"Cutaway & teardown study","a3","Recognising every part on a real engine or museum cutaway.","Taking apart an old clock to see how every gear fits together.","Visit a museum cutaway or use teardown photos to label every station and component, then sketch the gas path."],["t1","T",2,"First law & thermodynamic properties","f2","Energy conservation, enthalpy, work and heat in open and closed systems.","A bank account for energy: whatever comes in as heat or work must show up somewhere.",null],["t2","T",2,"Second law & entropy","t1","Why real processes lose work, and how entropy measures it.","A room never tidies itself; mess spreads, and entropy keeps the score.",null],["t3","T",2,"Ideal gas & gas properties","t1","Specific heats, gamma, and how they change with temperature and fuel-air ratio.","Air is a springy crowd of molecules, and how springy it is changes as it heats up.","Code temperature-dependent cp for air from NASA polynomials and compare constant-cp errors at 1,700 K."],["t4","T",1,"Fluid statics & Bernoulli","f5","Pressure, buoyancy and the trade between pressure and velocity in a flow.","Hold your hand out of a car window: faster air means lower pressure, and your hand lifts.",null],["t5","T",2,"Control-volume conservation laws","t1 t4 f3","Mass, momentum and energy balances on a box drawn around any component.","Counting people walking in and out of a shop to know how many are inside.",null],["t6","T",3,"Viscous flow & boundary layers","t5 f4","Friction near walls, laminar and turbulent layers, separation and adverse pressure gradients.","Honey on a spoon: the layer touching the metal barely moves.",null],["t7","T",4,"Turbulence & its modelling","t6 f12","Turbulent energy cascade and RANS, LES and DNS approaches to predicting it.","Smoke rising from a candle: smooth at first, then breaking into swirls.",null],["t8","T",3,"Compressible flow & isentropic relations","t3 t5","Mach number, stagnation properties, area-velocity relation and choking.","Pinch a hose and the water speeds up, until in air you hit the speed of sound and can't go faster.","Tabulate isentropic flow functions in Python and reproduce a textbook gas table."],["t9","T",3,"Shocks & expansion waves","t8","Normal and oblique shocks and Prandtl-Meyer expansions.","A traffic jam that appears suddenly on a motorway: the flow changes in an instant.","Photograph shock diamonds in a video of an afterburner and estimate the jet Mach number from their spacing."],["t10","T",3,"Fanno & Rayleigh flow","t8","Compressible flow with friction and with heat addition: the physics of ducts and combustors.","Water slowing in a long rough pipe, or changing as you heat the pipe.",null],["t11","T",2,"Airfoil & cascade aerodynamics","t4","Lift, drag, incidence and how blades in a row behave like wings.","Tilt your hand out of a car window and you feel it lift: every blade is a little wing.",null],["t12","T",3,"CFD fundamentals","t5 f8 f9","Finite-volume discretisation, meshing, boundary conditions and verifying results.","Weather forecasting for a tiny world: chop the air into boxes and solve each one.","Run a 2D convergent-divergent nozzle in SU2 or OpenFOAM and compare the shock position with 1D theory."],["t13","T",4,"Exergy & loss accounting","t2","Tracing where useful work is destroyed across an engine, component by component.","Tracking where your salary goes each month, but for useful energy.",null],["t14","T",5,"High-fidelity CFD: LES & DNS","t7 t12","Scale-resolving simulation, high-order schemes and exascale computing for turbomachinery.","Filming turbulence frame by frame in ultra-high definition instead of a blurry average.",null],["c1","C",2,"The thrust equation","a1 t5","Net thrust from momentum change and nozzle pressure terms, minus ram drag.","The kick of a fire hose: thrust is how much air you throw back, and how fast.","Compute thrust for a turbojet given mass flow, jet velocity and flight speed, with and without a pressure term."],["c2","C",2,"Ideal Brayton cycle","t2 t3","Compression, heat addition, expansion and rejection; efficiency set by pressure ratio.","A pressure cooker joined to a pinwheel: squeeze, heat, then let it spin something.",null],["c3","C",2,"Thermal, propulsive & overall efficiency","c1 c2","Why a big slow jet beats a small fast one, and how the two efficiencies combine.","A car's fuel economy, split into how well the engine burns fuel and how well the wheels push.",null],["c4","C",2,"Specific thrust & TSFC","c3","The two figures of merit every engine is judged by.","Miles per gallon and power per kilo: the two numbers every engine brags about.",null],["c5","C",3,"Component losses & polytropic efficiency","c2 t8","Real compressors and turbines, pressure losses and why polytropic efficiency is used.","Friction in a bike chain: every real part loses a little energy.",null],["c6","C",3,"Parametric on-design cycle analysis","c4 c5","Choosing bypass ratio, pressure ratio and turbine entry temperature for a design point.","Designing a recipe for one exact occasion before you ever cook it.","Write a Python turbofan cycle model and plot TSFC against specific thrust for a sweep of bypass ratios."],["c7","C",4,"Off-design & component matching","c6 m4","How components on a shaft find a joint operating point away from the design condition.","A team of rowers who must keep the same pace even when some of them tire.",null],["c8","C",4,"Ratings & performance maps","c7","Take-off, climb and cruise ratings, flat rating and how thrust changes with altitude and speed.","A car feels weaker on a hot mountain road; engines are rated with that in mind.",null],["c9","C",4,"Mission analysis & engine sizing","c6","Sizing an engine for a whole aircraft mission, not one point.","Choosing a car for your actual daily commute, not for its top speed.",null],["c10","C",4,"Transient performance","c7 f4","Accelerations, decelerations, spool inertia, heat soakage and surge margin use.","Stamp on a car's accelerator and the engine needs a moment to spin up.",null],["c11","C",4,"Deterioration & gas path analysis","c7","How wear shifts component efficiencies, and inferring them from measurements.","A runner slowing with age, and a coach working out which muscle is weak.",null],["c12","C",3,"Cycle tools: GasTurb, NPSS, pyCycle","c6 f9","Industry and open-source tools for building full engine performance models.","A professional spreadsheet built just for engines.","Rebuild your Python model in NASA pyCycle and match its design point within one percent."],["c13","C",5,"Adaptive cycles & cycle optimisation","c9 f13","Three-stream adaptive engines and optimising cycles with mission and technology uncertainty.","A car that can switch between sport and eco mode mid-journey.",null],["i1","I",3,"Subsonic inlets & lip design","t6 t8","Delivering uniform, low-loss air to the fan at take-off, cruise and crosswind.","A trumpet's mouthpiece: shape the opening so air enters smoothly.",null],["i2","I",4,"Supersonic inlets","t9 i1","Shock systems, ramps, bleed, buzz and unstart.","A snowplough's angle: slow fast air with gentle shocks instead of one big slam.",null],["i3","I",4,"Inlet distortion & fan coupling","i1 m3","Non-uniform flow into the fan and its effect on stall margin and blade vibration.","Wind gusting unevenly onto a pinwheel makes it wobble.",null],["i4","I",3,"Nozzles: convergent & C-D","t8","Choking, under- and over-expansion, and nozzle sizing.","A garden hose nozzle: shape the exit and you choose the speed.","Build a printed or cardboard C-D nozzle on a shop-vac or compressed air line and measure pressures."],["i5","I",4,"Mixers, afterburners & vectoring","i4 b3","Mixing core and bypass flows, reheat systems and thrust vectoring nozzles.","Throwing extra fuel on a campfire: afterburners burn fuel after the turbine for a big boost.",null],["i6","I",3,"Thrust reversers","i4","Cascade, target and pivoting-door reversers and their loads.","Cupping your hand over a hose so the water sprays forwards and pushes you back.",null],["i7","I",3,"Nacelle & pylon integration","i1 t11","Installed drag, interference and why engine placement matters.","A roof box adds drag to a car; where the engine hangs on the wing matters the same way.",null],["i8","I",2,"Acoustics basics","f2","Sound waves, decibels, spectra and tones versus broadband noise.","Ripples spreading on a pond, measured in decibels.","Record take-off noise with a phone at an airport fence and plot its spectrum in Python."],["i9","I",4,"Jet noise & Lighthill's analogy","i8 t7","Turbulent mixing as a sound source and how bypass ratio reduces it.","Wind howling round a building: the turbulence itself makes the sound.",null],["i10","I",4,"Fan noise & acoustic liners","i8 m3","Rotor-stator tones, buzz-saw noise and honeycomb liners that absorb them.","A siren's steady tone: blades passing vanes chop the air at a fixed pitch.",null],["i11","I",3,"Noise certification","i8","ICAO Annex 16 Volume I, EPNdB and the three certification points.","A driving test for noise, measured at three set points around the airport.",null],["i12","I",5,"Boundary-layer ingestion & PAI","i7 c9","Swallowing the airframe's slow air for efficiency, and propulsion-airframe integration research.","A cyclist drafting behind a truck, reusing slow air to save effort.",null],["m1","M",2,"Euler equation & velocity triangles","c1 f3","Work done by a rotor equals the change in swirl times blade speed.","Running in the rain: the rain falls straight down but hits you at an angle.","Draw velocity triangles for a fan blade at hub and tip from published dimensions and rpm."],["m2","M",3,"Flow coefficient, loading & reaction","m1","Dimensionless parameters and the Smith chart for choosing stage shapes.","Gear ratios for blades: a few numbers tell you whether a stage is relaxed or strained.",null],["m3","M",3,"Axial compressors & fans","m2 t6","Diffusion, stage pressure ratio, transonic fans and multi-stage matching.","A relay team of tiny wings, each squeezing the air a little more.",null],["m4","M",3,"Compressor maps, stall & surge","m3","Speed lines, working line, rotating stall, surge cycles and margin.","Blow too hard into a thin straw and the flow suddenly chokes and coughs back.","Use a car turbocharger map to plot the working line of a small engine and find the surge margin."],["m5","M",3,"Centrifugal compressors","m2","Impellers, diffusers and their use in small engines and helicopter turboshafts.","A salad spinner flinging air outwards.",null],["m6","M",3,"Axial turbines","m2","Nozzle guide vanes, rotors, high work stages and choking.","A windmill in a hurricane of hot gas, taking energy out to turn the shaft.",null],["m7","M",4,"Loss mechanisms","m3 m6 t9","Profile, secondary, tip-leakage and shock losses and how to predict them.","Leaks in a bucket: every gap and rough patch loses a bit of energy.",null],["m8","M",4,"3D blade design","m7 f10","From 2D profiles to stacked 3D blades with sweep, lean and end-wall contouring.","Sculpting a blade like a wing that twists and leans to fit the flow.",null],["m9","M",4,"Meanline & throughflow design","m2 c6","First-pass design of a multi-stage machine along its mean radius, then across the span.","Planning a road trip along the main road before checking every side street.","Write a meanline code for a 3-stage compressor and check it against a published design."],["m10","M",4,"Turbomachinery CFD","m8 t12","Multi-row steady and unsteady RANS with mixing planes.","A virtual wind tunnel for spinning blades.","Run a single blade-row case (e.g. NASA Rotor 37) and compare the speed line with test data."],["m11","M",5,"Stall inception & stability control","m4 t7","Spikes and modal waves, casing treatment and active control.","Spotting the first wobble of a spinning top before it falls.",null],["m12","M",5,"Flutter & forced response","m8 s5","Coupled fluid-structure vibration of blades.","A flag flapping in the wind: air and structure feeding each other.",null],["m13","M",5,"Unsteady rotor-stator interaction","m10","Wakes, potential fields, clocking and harmonic-balance methods.","Rowers feeling the wake of the boat in front.",null],["b1","B",1,"Combustion chemistry basics","f1","Fuel plus oxygen gives heat, CO2 and water; stoichiometry and heating value.","A cake recipe: get the ratio of fuel to oxygen wrong and it goes badly.","Compute the stoichiometric fuel-air ratio of kerosene and how much air a 777 burns per second at cruise."],["b2","B",2,"Flame temperature & equilibrium","b1 t1","Adiabatic flame temperature, dissociation and chemical equilibrium.","The hottest a campfire could ever get, if no heat escaped.",null],["b3","B",2,"Combustor architecture","a2","Annular and can combustors, swirlers, primary, intermediate and dilution zones.","A fireplace with a chimney: a fire zone first, then extra air to cool the gases.",null],["b4","B",3,"Chemical kinetics","b2 f4","Reaction rates, mechanisms and ignition delay.","Some reactions are slow rust, others a lightning flash; kinetics is the timing.","Use Cantera to compute ignition delay of a kerosene surrogate against temperature."],["b5","B",3,"Premixed & diffusion flames","b4 t6","Flame speed, stretch, stabilisation and flammability limits.","A gas-stove flame versus a candle flame: premixed versus diffusion.",null],["b6","B",3,"Atomisation & sprays","t6","Pressure-swirl and airblast atomisers, droplet size and evaporation.","Perfume spray versus pouring from the bottle: tiny drops burn fast.",null],["b7","B",3,"Ignition, relight & lean blowout","b5 b6","Starting at altitude and keeping the flame alight.","Lighting a match in a strong wind, and keeping it lit.",null],["b8","B",3,"Emissions: NOx, CO, UHC & soot","b4","How each pollutant forms and the trade-offs between them.","A car's exhaust test: everything that comes out besides CO2 and water.","Use Cantera to map thermal NOx against equivalence ratio and residence time."],["b9","B",4,"Low-emission combustors","b8 b5","Rich-quench-lean, lean-burn (e.g. TAPS) and lean premixed prevaporised concepts.","Burning lean, like a gas stove's clean blue flame, to make less NOx.",null],["b10","B",5,"Thermoacoustic instabilities","b9 i8","Flame-acoustic coupling that can shake a combustor apart, and how to damp it.","Microphone feedback squeal, but with fire.",null],["b11","B",5,"Turbulent combustion modelling","b5 t7","Flamelet, PDF and LES approaches to reacting flow.","Forecasting where every flicker of a bonfire will go.",null],["b12","B",2,"Jet fuels & specifications","b1","Jet A, Jet A-1 and JP-8: properties, freezing point and thermal stability.","Diesel versus petrol at the pump: jet fuel has its own strict recipe.",null],["b13","B",3,"Sustainable aviation fuels","b12","HEFA, Fischer-Tropsch, alcohol-to-jet and e-fuels, blending limits and lifecycle CO2.","Used cooking oil and farm waste turned into jet fuel.",null],["b14","B",4,"Contrails & non-CO2 effects","b8","Soot, water vapour and contrail cirrus and their climate impact.","The white trails behind planes, which can warm the planet more than you'd think.",null],["h1","H",2,"Conduction, convection & radiation","t1 f4","The three modes of heat transfer and simple resistance networks.","A spoon in hot soup (conduction), wind on your face (convection), sun on your skin (radiation).",null],["h2","H",3,"Convective correlations","h1 t6","Nusselt, Reynolds and Prandtl numbers, and estimating heat transfer coefficients.","Why a breeze cools you faster than still air, put into numbers.",null],["h3","H",4,"Internal blade cooling","h2 m6","Serpentine passages, rib turbulators, pin fins and impingement.","Cool air running through channels inside the blade, like veins carrying blood.",null],["h4","H",4,"Film cooling","h2","Blowing a protective layer of cool air over the surface, and its effectiveness.","Blowing on hot soup: a thin layer of cool air shields the surface.",null],["h5","H",3,"Thermal barrier coatings","h1 x5","Ceramic layers that drop metal temperature by 100 K or more.","An oven glove for turbine blades.",null],["h6","H",4,"Secondary air system","h2 s7","Internal flows that cool discs, seal cavities and balance bearing loads.","A building's hidden ventilation system, inside the engine.",null],["h7","H",3,"Combustor liner cooling","h2 b3","Effusion, film and tile cooling of the combustor walls.","A double-walled pan that keeps its outer wall cool.",null],["h8","H",5,"Conjugate heat transfer","h3 t12","Solving fluid and solid temperature together for accurate blade life.","Working out how hot the soup and the bowl get, together.",null],["h9","H",3,"Thermal management","h2","Oil and fuel heat exchangers and the growing heat loads of electrified aircraft.","A car radiator: oil and fuel swap heat to stay in the right range.",null],["h10","H",5,"Rotating-cavity heat transfer","h6","Buoyancy-driven flow and heat transfer in rotating disc cavities.","Air swirling inside a spinning salad bowl that is warm at the rim.",null],["h11","H",4,"Experimental heat transfer","h2","Liquid crystals, infrared thermography and transient techniques.","A thermal camera turning heat into a colour picture.","Measure a heat transfer coefficient on a heated plate in a fan jet with a thermal camera or thermocouples."],["h12","H",4,"Blade cooling design model","h3 h4","1D network models linking coolant flow to metal temperature and life.","Working out how much cooling a pot needs so it never boils over.","Build a 1D cooled-blade model in Python and find the coolant flow that keeps metal below 1,300 K."],["x1","X",1,"Materials science basics","f1","Atoms, crystals, grains and phases: why metals behave as they do.","Metals are oranges stacked in a crate; how they stack decides how strong they are.",null],["x2","X",2,"Mechanical properties","x1 f5","Stress-strain curves, strength, ductility, toughness and hardness.","A rubber band versus chewing gum: strength, stiffness and toughness are different things.","Analyse a published tensile test data set to extract modulus, yield and ultimate strength."],["x3","X",3,"Nickel superalloys","x2","Gamma-prime precipitation strengthening and why these alloys survive in turbines.","Reinforced concrete at the atomic scale: tiny cubes block slipping and cracks.",null],["x4","X",4,"Single-crystal & DS casting","x3","Removing grain boundaries to beat creep in turbine blades.","One giant crystal, like a single block of ice with no cracks between grains.",null],["x5","X",3,"Coatings","x3","Bond coats, aluminides, thermal and environmental barrier coatings.","Sunscreen and paint for metal.",null],["x6","X",3,"Titanium alloys","x2","Light, strong alloys for fans and compressors, and titanium fire risk.","As strong as steel at about half the weight, like a bike frame upgrade.",null],["x7","X",4,"Ceramic matrix composites","x2","SiC/SiC parts that run hotter than metal with less cooling.","Pottery that doesn't shatter: ceramic fibres woven inside ceramic.",null],["x8","X",3,"Polymer composite fan blades & cases","x2","Carbon-fibre fan blades and Kevlar-wrapped containment cases.","A carbon-fibre bicycle or tennis racket, shaped into a fan blade.",null],["x9","X",4,"Powder-metallurgy discs","x3","Fine-grain nickel discs for the highest-stressed rotating parts.","Pressing metal powder like a cake mix so every bit is identical.",null],["x10","X",3,"Forging, casting & machining","x2 f10","Investment casting, closed-die forging, blisks and precision machining.","A blacksmith's hammer, a chocolate mould and a precision lathe.",null],["x11","X",3,"Additive manufacturing","x10","3D-printed fuel nozzles, brackets and repair of blades.","A 3D printer that prints metal.",null],["x12","X",3,"Non-destructive testing","x2","Ultrasonic, eddy current, X-ray and fluorescent penetrant inspection.","An X-ray at the doctor's, for metal parts.","Try a dye-penetrant kit on a cracked metal part and document the indication."],["x13","X",4,"Oxidation, corrosion & degradation","x3","Hot corrosion, oxidation and rafting of superalloys in service.","Rust, but at 1,000 °C and much sneakier.",null],["x14","X",5,"Alloy design & ICME","x3 x9","Designing new alloys computationally with CALPHAD and multiscale models.","Inventing a new recipe on a computer before baking it.",null],["s1","S",2,"Centrifugal stress in blades & discs","f5 x2","Rotating parts pull themselves apart; hoop and radial stresses in discs.","Swing a bucket of water round your head and feel it pull outwards.","Compute the root stress of a fan blade at red-line speed with a simple tapered-beam model."],["s2","S",3,"Finite element analysis","s1 f8","Meshing, element types, boundary conditions and verifying results.","Cutting a part into thousands of tiny Lego bricks and solving each one.","Model a turbine disc in CalculiX and compare burst margin with hand calculation."],["s3","S",3,"Fatigue: LCF & HCF","x2","Low-cycle fatigue from flights and high-cycle fatigue from vibration; Goodman diagrams.","Bend a paperclip back and forth and it eventually snaps.",null],["s4","S",4,"Creep & lifing","s3 x3","Larson-Miller curves and calculating safe life of hot parts.","A bookshelf slowly sagging over the years under heavy books.",null],["s5","S",3,"Blade vibration & Campbell diagrams","f6 s1","Natural frequencies, engine-order excitation and resonance crossings.","A wine glass shattering when a singer hits its exact note.","Tap-test a metal ruler or blade, find its modes from a microphone recording, and draw a Campbell diagram."],["s6","S",4,"Rotordynamics","f6 s2","Critical speeds, unbalance response, whirl and stability of shafts.","A washing machine walking across the floor on its spin cycle.","Write a Jeffcott rotor model and then a transfer-matrix code to find the first two critical speeds."],["s7","S",3,"Bearings, seals & dampers","f6","Ball and roller bearings, labyrinth and brush seals, squeeze-film dampers.","Skateboard wheel bearings, for a shaft spinning at 10,000 rpm.",null],["s8","S",3,"Lubrication & oil system","s7","Oil pumps, scavenge, filters, chip detectors and oil cooling.","Engine oil in a car: it cools, cleans and lubricates.",null],["s9","S",3,"Gearboxes","s7","Accessory gearboxes and the fan reduction gear of geared turbofans.","Bicycle gears built to carry tens of thousands of horsepower.",null],["s10","S",4,"Containment, bird strike & FOD","s2 x8","Keeping a released blade inside the case and surviving ingested birds.","A safety cage that catches a flying blade.",null],["s11","S",4,"Fracture mechanics & damage tolerance","s3","Crack growth, Paris law and inspection intervals.","A chip in a windscreen: know how fast it grows and inspect before it spreads.",null],["s12","S",5,"Probabilistic design & lifing","s11 f7","Treating material and load scatter statistically to set part lives.","Planning for the weakest part in the batch, not the average one.",null],["s13","S",5,"Mistuning & nonlinear dynamics","s5 s6","Blade-to-blade variation, friction dampers and localisation of vibration.","A choir slightly out of tune, where small differences make some voices much louder.",null],["k1","K",2,"Control theory","f4","Feedback, Laplace transforms, stability and PID controllers.","Adjusting a shower by hand until it is just the right temperature.","Simulate a first-order spool model with a PID speed controller in Python and tune it."],["k2","K",3,"Engine control laws & limiters","k1 c4","Thrust setting by fan speed or EPR, acceleration schedules and protective limits.","Cruise control rules: accelerate smoothly and never exceed the limits.",null],["k3","K",3,"FADEC architecture","k2","Dual-channel electronic control, redundancy and fault accommodation.","Two pilots instead of one: if one computer fails, the other takes over.",null],["k4","K",2,"Fuel system","a2","Pumps, metering valves, manifolds and fuel nozzles.","A heart pumping exactly the right amount of blood.",null],["k5","K",3,"Variable geometry & actuators","k4 m4","Variable stator vanes, bleed valves and their scheduling.","Venetian blinds that open and close to manage the airflow.",null],["k6","K",2,"Engine sensors","f1","Thermocouples, EGT, pressure transducers and speed pickups.","A meat thermometer and a tyre pressure gauge.",null],["k7","K",4,"Vibration & oil debris monitoring","k6 s6","Accelerometers, tracking filters and magnetic chip detectors.","A doctor's stethoscope listening to the engine.",null],["k8","K",2,"Starting, ignition & accessories","k4","Air and electric starters, igniters and the start sequence.","Starting a lawnmower: spin it up first, then light it.",null],["k9","K",3,"Bleed & electrical power extraction","k8","Customer bleed, generators and their effect on engine performance.","Borrowing a little engine power to run the plane's electrics and cabin air.",null],["k10","K",5,"Model-based & robust control","k2 f3","On-board engine models, state estimation and robust multivariable control.","A smart thermostat that predicts how the house will warm up.",null],["k11","K",4,"Certified software & hardware","k3","DO-178C and DO-254 assurance for flight-critical code.","The strictest homework checking in the world, for software.",null],["k12","K",3,"Anti-ice & environmental systems","k9","Inlet anti-icing and supplying cabin air.","A car's heated windscreen, for the engine's inlet.",null],["k13","K",2,"Instrumentation lab","k6 f9","Building and calibrating a small sensor rig.","Building your own little weather station.","Wire a K-type thermocouple and pressure sensor to an Arduino and log a heat-gun test in Python."],["o1","O",3,"Test cells & correlation","c4 k6","Indoor and outdoor test beds, measurement uncertainty and cell correlation.","A treadmill fitness test for engines.",null],["o2","O",3,"Certification basis","a2","EASA CS-E, FAA 14 CFR Part 33 and ICAO environmental annexes.","A driving licence for engines.",null],["o3","O",4,"Certification tests","o2 s10","Blade-off, bird ingestion, ice, water, hail and 150-hour endurance tests.","Car crash tests, but firing birds, ice and hail at the engine.",null],["o4","O",4,"Reliability & safety analysis","f7 o2","FMEA, fault trees, ARP4761 and ETOPS in-flight shutdown rates.","Checking every way a bridge could fail before opening it.",null],["o5","O",2,"Maintenance philosophy","a2","On-condition maintenance, life-limited parts and modular design.","Servicing a car by its condition, not just the calendar.",null],["o6","O",2,"Borescope inspection","o5","Looking inside an assembled engine to find damage.","An endoscope camera, peeking inside without taking anything apart.","Use a cheap USB borescope inside a car engine or lawnmower and grade what you see."],["o7","O",3,"Shop visits & overhaul","o5","Disassembly, repair, part replacement and performance restoration.","A full car restoration in a workshop.",null],["o8","O",3,"Engine health monitoring","k6 o5","Trend monitoring of EGT, fuel flow and vibration from flight data.","A smartwatch noticing your resting heart rate creeping up.","Plot EGT margin trends from the NASA C-MAPSS turbofan degradation data set."],["o9","O",4,"Gas path diagnostics","o8 c11","Isolating which component has degraded from measured deltas.","A doctor using test results to work out which organ is the problem.",null],["o10","O",5,"Prognostics & machine learning","o9 f7","Remaining useful life prediction with physics and data models.","Predicting when your tyres will wear out from how you drive.","Train a remaining-useful-life model on C-MAPSS and compare with a physics-informed baseline."],["o11","O",5,"Digital twins","o10 c10","Per-engine models that update with fleet data to plan maintenance.","A virtual copy of your engine that ages alongside the real one.",null],["o12","O",3,"Engine economics","o5","Cost of ownership, shop-visit costs and power-by-the-hour contracts.","Leasing versus buying a car, but for engines.",null],["o13","O",3,"Operations & EGT margin","c4","Derate, flight envelope, hot-and-high operation and EGT margin erosion.","Not flooring the accelerator every time, so the car lasts longer.",null],["o14","O",4,"Capstone: run a model turbojet","o1 k13 c6","Instrument and run a hobby-class micro turbojet under supervision, then match a cycle model to it.","Building and test-firing a model engine, like a rocketry club.","With a club or university lab and proper safety, log thrust, EGT, rpm and fuel flow from a micro turbojet and calibrate your cycle model."],["n1","N",2,"Climate targets & roadmaps","b1","Net-zero goals, CORSIA, ICAO CO2 standard and technology roadmaps.","A diet plan for aviation's carbon footprint.",null],["n2","N",3,"Geared & ultra-high-bypass fans","a11 c6","Bigger, slower fans and the gearbox, nacelle and weight challenges.","An even bigger, slower oar for rowing.",null],["n3","N",4,"Open rotor & open fan","n2 i10","Unducted fans for a step change in propulsive efficiency, and their noise.","Taking the casing off a fan so it can be bigger still.",null],["n4","N",4,"Hybrid-electric propulsion","k9 c9","Series, parallel and turboelectric architectures.","A hybrid car, but flying.","Size a parallel-hybrid power train for a 50-seat regional aircraft and compare fuel burn."],["n5","N",3,"Electric machines & power electronics","f4","Motors, generators, inverters and batteries for aircraft.","The motor and battery in an electric car.",null],["n6","N",4,"Hydrogen combustion","b9","Fast-burning hydrogen, flashback and micromix combustors.","Burning hydrogen: a fast, hot flame that likes to flash backwards.",null],["n7","N",4,"Cryogenic hydrogen systems","h2","Liquid hydrogen tanks, boil-off and fuel heating.","A super-cold flask holding liquid hydrogen at -253 °C.",null],["n8","N",4,"Fuel cells","b2 n5","PEM and solid oxide fuel cells as aircraft power sources.","A battery you refuel instead of recharge.",null],["n9","N",5,"Pressure-gain & detonation combustion","b5 t9","Rotating detonation engines and constant-volume combustion.","A chain of tiny explosions chasing each other round a ring.",null],["n10","N",5,"Hypersonic & combined cycles","a7 i2","Scramjets, turbine-based combined cycle and precooled engines.","Flying so fast that the air does all the squeezing for you.",null],["n11","N",4,"Intercooled & recuperated cycles","c6 h2","Heat exchangers inside the engine to raise efficiency.","Cooling the air between squeezes so the next squeeze takes less effort.",null],["n12","N",4,"Distributed propulsion","i7 n4","Many small propulsors spread across the airframe.","Many small fans along the wing instead of two big ones.",null],["n13","N",5,"MDO & uncertainty quantification","f13 c9 f7","Optimising engine and aircraft together under uncertainty.","Designing the whole car at once instead of each part on its own.","Couple your cycle model to an optimiser (e.g. OpenMDAO) and find the minimum-fuel bypass ratio for a mission."]];
+<script data-src="kit/physics/gas.js">
+/* ============================================================================
+   Jet Engine Academy kit · physics/gas.js  (JetGas)
+   The shared gas-physics primitives every page and simulator builds on, so a fix
+   lands once: gas properties, the standard atmosphere, flow relations, component
+   building blocks, textbook ideal-gas relations and unit conversions.
 
-/* ================================================================
-   01 core: switches, data, storage, state, ramp, stops, next-up
-   ================================================================ */
-const W_ = window, D_ = document;
-const SW = (() => {
-  const o = {};
-  const add = s => String(s || '').replace(/^[?#]/, '').split(/[&,;]/).forEach(p => {
-    if (!p) return; const m = p.match(/^([a-z]+)(?:[=-](.*))?$/i); if (!m) return;
-    o[m[1].toLowerCase()] = m[2] === undefined ? '1' : decodeURIComponent(m[2]);
+   One dependency-free UMD file.  Browser: window.JetGas.  Node: require('./gas.js').
+   Self-test:  node kit/physics/gas.js   (exits non-zero on failure)
+
+   Two levels of model, so a lesson keeps teaching the equations it teaches:
+     - "real":     variable cp(T, FAR) for air and kerosene products (Walsh & Fletcher
+                   polynomials), exact enthalpy and entropy-function integrals.
+                   Used by the knowledge tree's JetPhysics and the simulator core.
+     - "textbook": calorically perfect gas, one gamma and cp per stream (cold air
+                   1.4 / 1004.5, hot gas 1.333 / 1148, Saravanamuttoo et al.).
+                   JetGas.ideal.* takes gamma as an argument, so a page can show
+                   the textbook closed forms with exactly the numbers it prints.
+
+   Units are SI throughout: K, Pa, kg/s, J/kg, J/kg/K, m/s, N, W, m.
+   Nothing here touches the DOM. Every function is pure.
+
+   Return shapes are supersets so older callers keep working:
+     atmosphere()      -> { T, P, rho, a, alt, alt_m, dT }
+     totalFromStatic() -> { Tt, Pt, T, P, V }   (T, P are the totals, kept for the tree)
+   ============================================================================ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JetGas = api;
+  if (typeof require === 'function' && typeof module === 'object' && require.main === module) {
+    const r = api.selfTest(true); if (r.fail.length) process.exitCode = 1;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const VERSION = '1.1.0';
+
+  /* ================================================================ constants */
+  const R = 287.05;            // J/kg/K. Changes by < 0.1% with fuel-air ratio; held constant.
+  const LHV = 43.1e6;          // J/kg, Jet A-1
+  const T_REF = 298.15;        // K, reference for the heating value
+  const RHO_FUEL = 800;        // kg/m3 (0.80 kg per litre)
+  const P_STD = 101325, T_STD = 288.15, G0 = 9.80665;
+  /* the textbook two-gas model */
+  const COLD = Object.freeze({ gamma: 1.4, cp: 1004.5 });
+  const HOT = Object.freeze({ gamma: 1.333, cp: 1148 });
+
+  /* ================================================================ gas properties (real) */
+  /* cp in kJ/kg/K as a polynomial in z = T/1000. Valid 200 to 2,000 K (usable 150 to 3,200 K).
+     cp(mixture) = cpA(T) + f/(1+f) * cpB(T), where f is the fuel-air ratio of the gas. */
+  const CA = [0.992313, 0.236688, -1.852148, 6.083152, -8.893933, 7.097112, -3.234725, 0.794571, -0.081873];
+  const CB = [-0.718874, 8.747481, -15.863157, 17.254096, -10.233795, 3.081778, -0.361112, -0.003919];
+  const pv = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * z + c[i]; return s; };
+  const pH = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * z + c[i] / (i + 1); return s * z; };   // integral of cp dz
+  const pS = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 1; i--) s = s * z + c[i] / i; return s * z + c[0] * Math.log(z); }; // integral of cp/z dz
+  const fr = f => f / (1 + f);
+  const clampT = T => Math.min(Math.max(T, 150), 3200);
+  const cp = (T, f = 0) => { T = clampT(T); return 1000 * (pv(CA, T / 1000) + fr(f) * pv(CB, T / 1000)); };   // J/kg/K
+  const hA = T => 1e6 * pH(CA, T / 1000), hB = T => 1e6 * pH(CB, T / 1000);
+  const h = (T, f = 0) => hA(T) + fr(f) * hB(T);                                   // J/kg (zero at 0 K; only differences matter)
+  const phi = (T, f = 0) => 1000 * (pS(CA, T / 1000) + fr(f) * pS(CB, T / 1000));  // J/kg/K, entropy function: ds = dphi - R dlnP
+  const gamma = (T, f = 0) => { const c = cp(T, f); return c / (c - R); };
+  /* invert h(T) and phi(T) by Newton (cp > 0 so both are monotonic). 4 to 5 iterations. */
+  function TofH(hh, f = 0, T = 800) { for (let i = 0; i < 40; i++) { const d = (h(T, f) - hh) / cp(T, f); T -= d; if (T < 60) T = 60; if (Math.abs(d) < 1e-8) break; } return T; }
+  function TofPhi(p, f = 0, T = 800) { for (let i = 0; i < 40; i++) { const d = (phi(T, f) - p) * T / cp(T, f); T -= d; if (T < 60) T = 60; if (Math.abs(d) < 1e-8) break; } return T; }
+  const S_REF = phi(T_STD, 0);
+  const entropy = (T, P, f = 0) => phi(T, f) - S_REF - R * Math.log(P / P_STD);   // J/kg/K, zero at ISA sea level
+  const thermo = Object.freeze({ R, LHV, T_REF, cp, h, phi, gamma, TofH, TofPhi, entropy, hA, hB, CA, CB, pv, pH, pS });
+
+  /* ================================================================ atmosphere: U.S. Standard 1976 / ICAO to 71 km
+     Geopotential layers: [base altitude m, base T K, lapse K/m, base P Pa]. Base pressures are the
+     standard's tabulated values, so each layer starts exactly on the table. */
+  const ISA_LAYERS = [
+    [0, 288.15, -0.0065, 101325],
+    [11000, 216.65, 0, 22632.06],
+    [20000, 216.65, 0.001, 5474.889],
+    [32000, 228.65, 0.0028, 868.0187],
+    [47000, 270.65, 0, 110.9063],
+    [51000, 270.65, -0.0028, 66.93887],
+    [71000, 214.65, -0.002, 3.956420]
+  ];
+  const ISA_TOP = 84852;
+  function atmosphere(alt_m = 0, dT = 0) {
+    const z = Math.max(-1000, Math.min(alt_m, ISA_TOP));
+    let i = 0; while (i < ISA_LAYERS.length - 1 && z > ISA_LAYERS[i + 1][0]) i++;
+    const [zb, Tb, L, Pb] = ISA_LAYERS[i];
+    const Ts = Tb + L * (z - zb);
+    const P = L === 0 ? Pb * Math.exp(-G0 * (z - zb) / (R * Tb)) : Pb * Math.pow(Ts / Tb, -G0 / (L * R));
+    const T = Ts + dT, rho = P / (R * T), a = Math.sqrt(gamma(T) * R * T);
+    return { T, P, rho, a, alt: alt_m, alt_m: z, dT };
+  }
+
+  /* ================================================================ flow relations (real gas) */
+  /* total state from a static state moving at Mach M */
+  function totalFromStatic(Ts, Ps, M, f = 0) {
+    if (M <= 0) return { Tt: Ts, Pt: Ps, T: Ts, P: Ps, V: 0 };
+    const V = M * Math.sqrt(gamma(Ts, f) * R * Ts);
+    const Tt = TofH(h(Ts, f) + V * V / 2, f, Ts * (1 + 0.2 * M * M));
+    const Pt = Ps * Math.exp((phi(Tt, f) - phi(Ts, f)) / R);
+    return { Tt, Pt, T: Tt, P: Pt, V };
+  }
+  /* static state after an isentropic expansion from totals (Tt, Pt) to static pressure ps */
+  function expandTo(Tt, Pt, ps, f = 0) {
+    const Ts = TofPhi(phi(Tt, f) - R * Math.log(Pt / ps), f, Tt * Math.pow(ps / Pt, 0.26));
+    const V = Math.sqrt(Math.max(0, 2 * (h(Tt, f) - h(Ts, f))));
+    return { Ts, ps, V, M: V / Math.sqrt(gamma(Ts, f) * R * Ts), rho: ps / (R * Ts) };
+  }
+  /* sonic (throat) state for totals Tt, Pt: solve V = a */
+  function sonic(Tt, Pt, f = 0) {
+    let Ts = Tt * 2 / (gamma(Tt, f) + 1);
+    for (let i = 0; i < 40; i++) {
+      const F = 2 * (h(Tt, f) - h(Ts, f)) - gamma(Ts, f) * R * Ts;
+      const d = F / (-2 * cp(Ts, f) - gamma(Ts, f) * R); Ts -= d; if (Math.abs(d) < 1e-8) break;
+    }
+    const ps = Pt * Math.exp((phi(Ts, f) - phi(Tt, f)) / R), V = Math.sqrt(gamma(Ts, f) * R * Ts), rho = ps / (R * Ts);
+    return { Ts, ps, V, rho, wPerA: rho * V };
+  }
+  /* static state for flow W through area A (subsonic branch unless sup = true).
+     If W exceeds the choking flow, returns the sonic state with an over-flow flag and a
+     smooth pressure penalty so solvers keep a signed, continuous residual. */
+  function staticFromTotal(Tt, Pt, W, A, f = 0, sup = false) {
+    const s = sonic(Tt, Pt, f), Wmax = s.wPerA * A;
+    if (W >= Wmax) { const k = W / Wmax; return { Ts: s.Ts, Ps: s.ps / (k * k), M: 1, V: s.V, rho: s.rho, choked: true, over: k }; }
+    let lo = sup ? s.ps * 1e-3 : s.ps, hi = sup ? s.ps : Pt;
+    for (let i = 0; i < 80; i++) {
+      const mid = 0.5 * (lo + hi), e = expandTo(Tt, Pt, mid, f), w = e.rho * e.V * A;
+      if (!sup) { if (w > W) lo = mid; else hi = mid; } else { if (w > W) hi = mid; else lo = mid; }
+      if (hi - lo < 1e-9 * Pt) break;
+    }
+    const e = expandTo(Tt, Pt, 0.5 * (lo + hi), f);
+    return { Ts: e.Ts, Ps: e.ps, M: e.M, V: e.V, rho: e.rho, choked: false, over: 1 };
+  }
+  /* convergent nozzle: exit state and flow per unit area; cv is the velocity coefficient.
+     If Pt < p0 (only inside a solver, on the way to an answer) the flow is reported as negative,
+     so Newton sees a smooth, signed residual and can climb back out. */
+  function nozzle(Tt, Pt, p0, f = 0, cv = 1) {
+    if (Pt < p0) {
+      const e = expandTo(Tt, p0, Pt, f), rho = Pt / (R * e.Ts);
+      return { Ts: Tt, ps: p0, V: 0, Videal: 0, M: 0, choked: false, rho, wPerA: -rho * e.V, prCrit: 1.9, npr: Pt / p0, reversed: true };
+    }
+    const s = sonic(Tt, Pt, f);
+    let Ts, ps, V, M, choked;
+    if (s.ps > p0) { choked = true; Ts = s.Ts; ps = s.ps; V = s.V; M = 1; }
+    else { choked = false; const e = expandTo(Tt, Pt, p0, f); Ts = e.Ts; ps = p0; V = e.V; M = e.M; }
+    const rho = ps / (R * Ts);
+    return { Ts, ps, V: V * cv, Videal: V, M, choked, rho, wPerA: rho * V, prCrit: Pt / s.ps, npr: Pt / p0 };
+  }
+  /* corrected mass-flow parameter W sqrt(Tt) / (A Pt) at Mach M (gamma taken at Tt) */
+  const mfp = (Tt, Pt, M, f = 0) => {
+    const g = gamma(Tt, f); return M * Math.sqrt(g / R) * Math.pow(1 + (g - 1) / 2 * M * M, -(g + 1) / (2 * (g - 1)));
+  };
+  /* Stodola's ellipse: how a multi-stage turbine's flow capacity falls as its pressure ratio falls */
+  const stodola = pr => Math.sqrt(Math.max(1e-6, 1 - 1 / (pr * pr)));
+  const flow = Object.freeze({ totalFromStatic, staticFromTotal, expandTo, sonic, nozzle, mfp, stodola });
+
+  /* ================================================================ component building blocks */
+  /* adiabatic compression through pressure ratio PR. effType 'poly' (default) or 'isen'. */
+  function compress(T1, P1, PR, eff, effType = 'poly', f = 0) {
+    if (effType === 'poly') {
+      const T2 = TofPhi(phi(T1, f) + R * Math.log(PR) / eff, f, T1 * Math.pow(PR, 0.3));
+      return { T: T2, P: P1 * PR, dh: h(T2, f) - h(T1, f) };
+    }
+    const T2s = TofPhi(phi(T1, f) + R * Math.log(PR), f, T1 * Math.pow(PR, 0.286));
+    const dh = (h(T2s, f) - h(T1, f)) / eff;
+    return { T: TofH(h(T1, f) + dh, f, T2s), P: P1 * PR, dh };
+  }
+  /* adiabatic expansion that extracts specific work dh (J per kg of gas) */
+  function expandDh(T1, P1, dh, eff, effType = 'poly', f = 0) {
+    const T2 = TofH(h(T1, f) - dh, f, T1 - dh / 1200);
+    if (effType === 'poly') { const P2 = P1 * Math.exp((phi(T2, f) - phi(T1, f)) / (eff * R)); return { T: T2, P: P2, pr: P1 / P2, dh }; }
+    const T2s = TofH(h(T1, f) - dh / eff, f, T2);
+    const P2 = P1 * Math.exp((phi(T2s, f) - phi(T1, f)) / R);
+    return { T: T2, P: P2, pr: P1 / P2, dh };
+  }
+  /* adiabatic expansion through pressure ratio PR (P1/P2 > 1) */
+  function expandPR(T1, P1, PR, eff, effType = 'poly', f = 0) {
+    if (effType === 'poly') {
+      const T2 = TofPhi(phi(T1, f) - eff * R * Math.log(PR), f, T1 * Math.pow(PR, -0.25));
+      return { T: T2, P: P1 / PR, pr: PR, dh: h(T1, f) - h(T2, f) };
+    }
+    const T2s = TofPhi(phi(T1, f) - R * Math.log(PR), f, T1 * Math.pow(PR, -0.25));
+    const dh = eff * (h(T1, f) - h(T2s, f));
+    return { T: TofH(h(T1, f) - dh, f, T2s), P: P1 / PR, pr: PR, dh };
+  }
+  /* burner energy balance: fuel-air ratio that takes gas at (Tin, fin) to Tout, and the inverse */
+  function farForT(Tin, fin, Tout, eta = 1, lhv = LHV) {
+    // per kg of air: (1+fin) h(Tin,fin) + df (hfuel) + eta df LHV = (1+fin+df) h(Tout, fout); fuel enthalpy at T_REF
+    let fout = fin + (h(Tout, fin) - h(Tin, fin)) / (eta * lhv);
+    for (let i = 0; i < 30; i++) {
+      const df = fout - fin;
+      const F = (1 + fout) * (h(Tout, fout) - h(T_REF, fout)) - (1 + fin) * (h(Tin, fin) - h(T_REF, fin)) - eta * df * lhv;
+      const dF = (h(Tout, fout) - h(T_REF, fout)) + (1 + fout) * (hB(Tout) - hB(T_REF)) / Math.pow(1 + fout, 2) - eta * lhv;
+      const d = F / dF; fout -= d; if (Math.abs(d) < 1e-12) break;
+    }
+    return fout;
+  }
+  function TforFar(Tin, fin, fout, eta = 1, lhv = LHV) {
+    const df = fout - fin;
+    const H = ((1 + fin) * (h(Tin, fin) - h(T_REF, fin)) + eta * df * lhv) / (1 + fout) + h(T_REF, fout);
+    return TofH(H, fout, Tin + df * lhv / 1200);
+  }
+  const components = Object.freeze({ compress, expandDh, expandPR, farForT, TforFar });
+
+  /* ================================================================ textbook ideal-gas relations
+     Calorically perfect gas with a given gamma (default cold air 1.4). These are the closed forms
+     the modules teach; they do not call the real-gas model. */
+  const ideal = (() => {
+    const g0 = COLD.gamma;
+    const T0_T = (M, g = g0) => 1 + (g - 1) / 2 * M * M;
+    const p0_p = (M, g = g0) => Math.pow(T0_T(M, g), g / (g - 1));
+    const rho0_rho = (M, g = g0) => Math.pow(T0_T(M, g), 1 / (g - 1));
+    const A_Astar = (M, g = g0) => (1 / M) * Math.pow((2 / (g + 1)) * T0_T(M, g), (g + 1) / (2 * (g - 1)));
+    /* Mach from area ratio A/A* on the subsonic or supersonic branch (bisection, robust) */
+    function machFromArea(AR, supersonic = false, g = g0) {
+      if (AR <= 1) return 1;
+      let lo = supersonic ? 1 : 1e-6, hi = supersonic ? 50 : 1;
+      for (let i = 0; i < 200; i++) {
+        const mid = 0.5 * (lo + hi), v = A_Astar(mid, g);
+        if (supersonic ? v < AR : v > AR) lo = mid; else hi = mid;
+        if (hi - lo < 1e-12) break;
+      }
+      return 0.5 * (lo + hi);
+    }
+    /* normal shock jump conditions for upstream Mach M1 > 1 */
+    function normalShock(M1, g = g0) {
+      if (M1 <= 1) return { M2: M1, p2_p1: 1, T2_T1: 1, rho2_rho1: 1, p02_p01: 1 };
+      const m2 = M1 * M1;
+      const M2 = Math.sqrt((1 + (g - 1) / 2 * m2) / (g * m2 - (g - 1) / 2));
+      const p2_p1 = 1 + 2 * g / (g + 1) * (m2 - 1);
+      const rho2_rho1 = (g + 1) * m2 / ((g - 1) * m2 + 2);
+      const T2_T1 = p2_p1 / rho2_rho1;
+      const p02_p01 = Math.pow(rho2_rho1, g / (g - 1)) * Math.pow(1 / p2_p1, 1 / (g - 1));
+      return { M2, p2_p1, T2_T1, rho2_rho1, p02_p01 };
+    }
+    /* Prandtl-Meyer function nu(M), radians */
+    const prandtlMeyer = (M, g = g0) => {
+      if (M <= 1) return 0;
+      const k = Math.sqrt((g + 1) / (g - 1)), b = Math.sqrt(M * M - 1);
+      return k * Math.atan(b / k) - Math.atan(b);
+    };
+    /* corrected flow per unit area W sqrt(Tt) / (A Pt) */
+    const mfp = (M, g = g0, r = R) => M * Math.sqrt(g / r) * Math.pow(T0_T(M, g), -(g + 1) / (2 * (g - 1)));
+    const critPR = (g = g0) => Math.pow((g + 1) / 2, g / (g - 1));   // choking total-to-static ratio
+    /* isentropic temperature ratio for a pressure ratio, and polytropic versions */
+    const isenT = (PR, g = g0) => Math.pow(PR, (g - 1) / g);
+    const polyT = (PR, ep, g = g0, compressor = true) => Math.pow(PR, compressor ? (g - 1) / (g * ep) : ep * (g - 1) / g);
+    /* convergent nozzle with choking test; full = true gives a fully expanded nozzle */
+    function nozzle(pt, Tt, pa, cpv = COLD.cp, g = g0, full = false, r = R) {
+      const crit = critPR(g); let Ts, ps, V, choked = false;
+      if (!full && pt / pa >= crit) { Ts = Tt * 2 / (g + 1); ps = pt / crit; V = Math.sqrt(g * r * Ts); choked = true; }
+      else { ps = pa; Ts = Tt * Math.pow(Math.min(1, pa / pt), (g - 1) / g); V = Math.sqrt(Math.max(0, 2 * cpv * (Tt - Ts))); }
+      const rho = ps / (r * Ts);
+      return { V, ps, Ts, rho, choked, M: V / Math.sqrt(g * r * Ts) };
+    }
+    return Object.freeze({ T0_T, p0_p, rho0_rho, A_Astar, machFromArea, normalShock, prandtlMeyer, mfp, critPR, isenT, polyT, nozzle });
+  })();
+
+  /* ================================================================ performance helpers */
+  /* Breguet range, m: V (m/s), TSFC (kg/N/s), L/D, start and end mass */
+  const breguet = (V, tsfc, LD, m0, m1) => V / (tsfc * G0) * LD * Math.log(m0 / m1);
+
+  /* ================================================================ units (display only; SI inside) */
+  const FT = 0.3048, KT = 0.514444, LBF = 4.448222, LBM = 0.45359237, PSI = 6894.757, NMI = 1852;
+  const units = Object.freeze({
+    FT, KT, LBF, LBM, PSI, NMI,
+    KtoC: T => T - 273.15, CtoK: c => c + 273.15,
+    KtoF: T => (T - 273.15) * 9 / 5 + 32, FtoK: F => (F - 32) * 5 / 9 + 273.15,
+    ftToM: x => x * FT, mToFt: x => x / FT,
+    ktToMs: x => x * KT, msToKt: x => x / KT,
+    NtoLbf: x => x / LBF, lbfToN: x => x * LBF,
+    kgToLb: x => x / LBM, lbToKg: x => x * LBM,
+    PaToPsi: x => x / PSI, psiToPa: x => x * PSI,
+    /* TSFC: SI kg/N/s; display g/kN/s, mg/N/s or lb/lbf/h */
+    tsfcToGkNs: x => x * 1e6, tsfcToMgNs: x => x * 1e6, tsfcToLbLbfH: x => x * 3600 * G0,
+    fuelKgsToLs: x => x / RHO_FUEL * 1000
   });
-  try { const h = location.hash; if (/^#(proof|nogl|debug|rm|nointro|tier|stop|th|heat|explode|course|module|concept|theme|detail|xk|part|cond|phys|pcard|units|dt|exp)/.test(h)) add(h); } catch (e) {}
-  if (W_.__JET_PROOF) o.proof = '1';
-  if (W_.__JET_OPTS) Object.assign(o, W_.__JET_OPTS);
-  return o;
-})();
-const PROOF = SW.proof === '1';
-const DEBUG = SW.debug === '1';
 
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const lerp = (a, b, t) => a + (b - a) * t;
-const smooth = t => t * t * (3 - 2 * t);
-const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const easeOut = t => 1 - Math.pow(1 - t, 3);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const $ = (s, r) => (r || D_).querySelector(s);
-const $$ = (s, r) => Array.from((r || D_).querySelectorAll(s));
-const fmtInt = n => Math.round(n).toLocaleString('en-GB');
-const now = () => (W_.performance && performance.now) ? performance.now() : Date.now();
-const errlog = [];
-const safe = (name, f) => { try { return f(); } catch (e) { errlog.push(name + ': ' + (e && e.message)); try { console.error('[jet] ' + name, e); } catch (_) {} } };
-
-/* ---------- data ---------- */
-const LV = ['', 'Beginner', 'Intermediate', 'Advanced', 'Graduate', 'PhD'];
-const MOD = {}; MODS.forEach(([k, name, tag, hook]) => MOD[k] = { k, name, tag, hook, ids: [] });
-const NODES = CONS.map(([id, m, l, name, pre, sum, an, ho], i) => ({ id, m, l, name, pre: pre ? pre.split(' ') : [], sum, an, ho, i, kids: [] }));
-const BY = {}; NODES.forEach(n => { BY[n.id] = n; MOD[n.m].ids.push(n.id); });
-NODES.forEach(n => n.pre.forEach(p => BY[p] && BY[p].kids.push(n.id)));
-const LEGS = [
-  ['First steps', "What an engine is, and the tools you'll need", 'A F'],
-  ['Core science', 'How air, heat and metal behave', 'T X'],
-  ['Engine core', 'The cycle, the blades and the fire', 'C M B'],
-  ['Hot section and structure', 'Staying cool and staying in one piece', 'H S'],
-  ['Integration', 'The doorways and the brain', 'I K'],
-  ['Life and future', 'Keeping engines healthy, and what comes next', 'O N']
-].map(([t, p, ks]) => ({ t, p, ks: ks.split(' ') }));
-const LEGOF = {}, LEGPOS = {}; LEGS.forEach((g, i) => g.ks.forEach((k, j) => { LEGOF[k] = i; LEGPOS[k] = j; }));
-const ROUTE = LEGS.flatMap(g => g.ks);
-
-/* ---------- storage ---------- */
-let storageOK = true;
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch (e) { storageOK = false; return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { storageOK = false; } }
-};
-try { localStorage.setItem('jet-tree-probe', '1'); localStorage.removeItem('jet-tree-probe'); } catch (e) { storageOK = false; }
-
-let learned = new Set();
-try { const a = JSON.parse(store.get('jet-tree-learned') || '[]'); if (Array.isArray(a)) a.forEach(id => { if (BY[id]) learned.add(id); }); } catch (e) {}
-const PROFS = { new: ['New to this', "I'll assume nothing and keep to the essentials.", 0, 2], student: ['Student', "I'll assume school physics and take you to MSc level.", 2, 4], research: ['Researcher', "I'll assume a degree and show everything, including open research questions.", 3, 5] };
-const saveLearned = () => store.set('jet-tree-learned', JSON.stringify([...learned]));
-
-/* ---------- state (single source of truth) ---------- */
-const S = {
-  layer: 'stage', stage: 'overview', stop: null,
-  exploded: false, heat: false, throttle: 1,
-  course: null, search: false,
-  profile: PROFS[store.get('jet-tree-prof')] ? store.get('jet-tree-prof') : 'new',
-  webgl: false, tier: 'medium', reducedMotion: false,
-  xk: 0, xsel: null, xspool: store.get('jet-tree-xspool') !== '0',
-  detail: SW.detail === '1' || store.get('jet-tree-detail') === '1',
-  cond: SW.cond === 'cruise' || SW.cond === 'takeoff' ? SW.cond : (store.get('jet-tree-cond') === 'cruise' ? 'cruise' : 'takeoff'),
-  phys: null, pcard: false,
-  units: SW.units === 'eng' || SW.units === 'plain' ? SW.units : (store.get('jet-tree-units') || (store.get('jet-tree-prof') === 'research' ? 'eng' : 'plain'))
-};
-let tourMax = (() => { const v = store.get('jet-tree-tour'); return v === 'done' ? 'done' : (v != null && !isNaN(+v) ? clamp(+v, 0, 7) : null); })();
-const introSeen = store.get('jet-tree-intro') === '1';
-try { S.reducedMotion = SW.rm === '1' || !!(W_.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-
-/* ---------- temperature ramp ---------- */
-const RAMP = [[0, '#3f9cff'], [.15, '#8fd0ff'], [.37, '#ffd9a0'], [.60, '#ff9a3c'], [.82, '#ff4f00'], [1, '#fff1d6']]
-  .map(([t, h]) => [t, parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
-const tOfT = T => clamp((T - 15) / 1585, 0, 1);
-function rampRGB(t) {
-  t = clamp(t, 0, 1);
-  for (let i = 1; i < RAMP.length; i++) if (t <= RAMP[i][0]) {
-    const a = RAMP[i - 1], b = RAMP[i], k = (t - a[0]) / (b[0] - a[0]);
-    return [lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)];
+  /* ================================================================ self-test */
+  function selfTest(verbose) {
+    const pass = [], fail = [];
+    const near = (name, got, want, tol, rel = false) => {
+      const err = rel ? Math.abs(got / want - 1) : Math.abs(got - want);
+      (err <= tol ? pass : fail).push(name + ': ' + (+got).toPrecision(6) + ' vs ' + want + (err <= tol ? '' : '  (off by ' + err.toPrecision(3) + ')'));
+    };
+    near('cp air 288 K', cp(288.15), 1004, 3);
+    near('gamma air 288 K', gamma(288.15), 1.400, 0.003);
+    near('cp products f=0.025 at 1,600 K', cp(1600, 0.025), 1300, 40);
+    near('TofH inverts h', TofH(h(1234.5, 0.02), 0.02), 1234.5, 1e-6);
+    near('TofPhi inverts phi', TofPhi(phi(654.3), 0), 654.3, 1e-6);
+    const sl = atmosphere(0), tr = atmosphere(11000), st = atmosphere(20000), cr = atmosphere(35000 * FT);
+    near('ISA sea level T', sl.T, 288.15, 1e-9); near('ISA sea level P', sl.P, 101325, 1e-6);
+    near('ISA 11 km T', tr.T, 216.65, 1e-6); near('ISA 11 km P', tr.P, 22632, 2);
+    near('ISA 20 km P', st.P, 5474.9, 2); near('ISA 35,000 ft P', cr.P, 23842, 15);
+    near('ISA sea level a', sl.a, 340.3, 0.3); near('ISA sea level rho', sl.rho, 1.225, 0.001);
+    near('ISA hot day +15', atmosphere(0, 15).T, 303.15, 1e-9);
+    const fs = totalFromStatic(216.65, 23842, 0.8);
+    near('Tt at M0.8 cruise', fs.Tt, 216.65 * 1.128, 0.6); near('Pt/P at M0.8', fs.Pt / 23842, 1.524, 0.003);
+    near('legacy T alias', fs.T, fs.Tt, 0);
+    const s = sonic(1000, 2e5); near('sonic M', s.V / Math.sqrt(gamma(s.Ts) * R * s.Ts), 1, 1e-6);
+    near('critical PR near 1.85 (hot)', 2e5 / s.ps, 1.85, 0.03);
+    const nz = nozzle(800, 3e5, 1e5); near('nozzle chokes at NPR 3', nz.choked ? 1 : 0, 1, 0);
+    const nu = nozzle(300, 1.2e5, 1e5); near('nozzle unchoked at NPR 1.2', nu.choked ? 1 : 0, 0, 0);
+    const sf = staticFromTotal(300, 1.2e5, 0.5 * nu.wPerA * 1, 1); near('staticFromTotal subsonic', sf.M < 1 ? 1 : 0, 1, 0);
+    const c = compress(288.15, 101325, 10, 0.9); near('compress PR10 ep0.9 T', c.T, 288.15 * Math.pow(10, 0.2857 / 0.9), 15);
+    const ci = compress(288.15, 101325, 10, 1, 'isen'); const cp1 = compress(288.15, 101325, 10, 1, 'poly');
+    near('isen = poly at eff 1', ci.T, cp1.T, 1e-4);
+    const ex = expandPR(1600, 3e6, 4, 0.9); const ed = expandDh(1600, 3e6, ex.dh, 0.9);
+    near('expandDh inverts expandPR', ed.pr, 4, 1e-6);
+    const far = farForT(800, 0, 1700, 1); near('farForT round trip', TforFar(800, 0, far, 1), 1700, 1e-4);
+    near('farForT plausible', far, 0.027, 0.004);
+    // textbook
+    near('ideal T0/T M1', ideal.T0_T(1), 1.2, 1e-12);
+    near('ideal p0/p M1', ideal.p0_p(1), 1.89293, 1e-4);
+    near('ideal A/A* M2', ideal.A_Astar(2), 1.6875, 1e-4);
+    near('ideal Mach from A/A* sup', ideal.machFromArea(1.6875, true), 2, 1e-6);
+    near('ideal Mach from A/A* sub', ideal.machFromArea(1.6875, false), 0.3722, 1e-3);
+    const ns = ideal.normalShock(2); near('shock M2 (M1=2)', ns.M2, 0.57735, 1e-4); near('shock p02/p01 (M1=2)', ns.p02_p01, 0.72087, 1e-4);
+    near('Prandtl-Meyer M2 (deg)', ideal.prandtlMeyer(2) * 180 / Math.PI, 26.3798, 1e-3);
+    near('critical PR 1.4', ideal.critPR(), 1.8929, 1e-4);
+    near('Breguet sanity', breguet(230, 16e-6, 18, 250e3, 180e3) / 1e3, 8667, 50);
+    near('units round trip', units.lbfToN(units.NtoLbf(1234)), 1234, 1e-9);
+    if (verbose) {
+      pass.forEach(x => console.log('  ok   ' + x)); fail.forEach(x => console.log('  FAIL ' + x));
+      console.log('JetGas ' + VERSION + ': ' + pass.length + ' passed, ' + fail.length + ' failed');
+    }
+    return { pass, fail };
   }
-  return RAMP[RAMP.length - 1].slice(1);
-}
-const rampCSS = (t, a) => { const c = rampRGB(t).map(Math.round); return a == null ? `rgb(${c})` : `rgba(${c},${a})`; };
 
-/* ---------- the eight stops ---------- */
-const STOPS = [
-  { id: 'inlet', name: 'Inlet', x: -4.7, title: 'The engine takes a breath',
-    body: 'At take-off this engine swallows more than a tonne of air every second. The smooth, rounded lip is there to guide that air in gently, so the fan behind it meets a calm, even flow and not a gusty mess.',
-    like: 'The flared bell of a trumpet. Shape the opening well and the air slips in smoothly.',
-    tryIt: 'Drag round to the front and look straight down the intake. That spiral on the nose tells ground crew the fan is turning.',
-    foot: 'Numbers come from a live calculation of a generic large engine, rounded.', deeper: ['I'],
-    tryAct: { label: 'Look down the intake', kind: 'look', az: 86, el: 2 } },
-  { id: 'fan', name: 'Fan', x: -3.0, title: 'The fan does most of the pushing',
-    body: 'Here is the surprise. About nine-tenths of the air never goes near the fire. The fan pushes it straight down the outer duct and out the back, and that gentle shove on a huge amount of air makes most of the thrust. Only the inner tenth carries on into the core.',
-    like: 'Rowing with a big oar beats splashing with a spoon. Move lots of air gently.',
-    tryIt: 'Turn on Heat view. See how the outer stream stays blue all the way to the exit.', deeper: ['M', 'A'],
-    tryAct: { label: 'Turn on Heat view', labelOn: 'Turn off Heat view', kind: 'heat' } },
-  { id: 'compressor', name: 'Compressor', x: -0.2, title: 'Squeezed forty times over',
-    body: "Row after row of small spinning blades each squeeze the air a little more. Look how the blades shrink towards the back: the same air now fits in a fraction of the space. Squeezing alone heats it to more than 600 °C, and we haven't burned a drop of fuel yet.",
-    like: 'A bicycle pump getting hot in your hand as you pump.',
-    tryIt: 'Pull the thrust lever down to Idle and watch the pressure fall from 40 times to about 4. Then push it back.', deeper: ['M', 'T'],
-    tryAct: { label: 'Pull back to idle', kind: 'sweep', sweep: 'idle' } },
-  { id: 'combustor', name: 'Combustor', x: 0.6, title: 'Fire in a hurricane',
-    body: "Now we add fuel, as a fine mist, and burn it. The gas reaches about 1,600 °C, hotter than the melting point of the metal around it. Notice that the pressure hardly changes: the fire's job is to add energy, not squeeze.",
-    like: 'Keeping a candle lit in a hurricane, by sheltering the flame and feeding in air a little at a time.',
-    tryIt: 'Push the lever to Take-off and watch the flame brighten. That is a few litres of fuel every second.', deeper: ['B'],
-    tryAct: { label: 'Push to take-off', kind: 'sweep', sweep: 'takeoff' } },
-  { id: 'turbine', name: 'Turbine', x: 2.65, title: 'The turbine takes its share',
-    body: 'The hot gas rushes through the turbine and spins it, like wind through a windmill. That spin is what drives the fan and compressor at the front. The first blades sit in gas hotter than their own melting point, and survive because cool air flows inside them and out through tiny holes.',
-    like: 'A windmill in a hurricane of fire, wearing an oven glove and blowing on itself to stay cool.',
-    tryIt: 'Look at the change under each number. The gas has given up about 1,000 °C and nearly all its pressure since the combustor. That energy went into the shafts.', deeper: ['H', 'X'] },
-  { id: 'nozzle', name: 'Nozzle', x: 3.4, title: "Out the back, and that's the push",
-    body: 'What is left of the hot gas leaves through the nozzle at more than 400 metres a second, wrapped in the cooler stream from the fan. Throwing all that air backwards is what pushes the aircraft forwards. That is all thrust is.',
-    like: 'Let go of an untied balloon. Air rushes out one way and the balloon flies the other.',
-    tryIt: 'Orbit round to look up the tailpipe at the turbine you just left.', deeper: ['I', 'C'],
-    tryAct: { label: 'Look up the tailpipe', kind: 'look', az: -82, el: 4 } },
-  { id: 'shafts', name: 'Shafts', x: null, title: 'Two shafts, one inside the other',
-    body: "I've hidden the casings so you can see the backbone. The blue set is the fan, the small booster behind it and the turbine that drives them both. The amber set is the compressor and its own turbine, spinning about four times faster on a hollow shaft around the first. Nothing else connects them: each turbine simply drives whatever is on its shaft.",
-    like: 'A washing machine on its spin cycle, except it must run smoothly at ten thousand turns a minute for years.',
-    tryIt: 'Pull the lever to idle. The fan drops to under a third of its speed. The core keeps more than half.', deeper: ['S'],
-    tryAct: { label: 'Sweep the lever', kind: 'sweep', sweep: 'idle' } },
-  { id: 'control', name: 'Control', x: null, title: 'The brain on the side',
-    body: "This box is the engine's computer, called a FADEC. You ask for thrust with the lever, and it decides exactly how much fuel to send, many times a second, while watching dozens of sensors so that nothing gets too hot or spins too fast. It sits out here on the fan case because this is the coolest place on the engine.",
-    like: 'Cruise control in a car. You say how fast, and it works the pedal, smoothly and never past the limits.',
-    tryIt: "Move the thrust lever. You have just done the FADEC's job request: watch the fuel flow follow.", deeper: ['K'],
-    tryAct: { label: 'Sweep the lever', kind: 'sweep', sweep: 'idle' } }
-];
-const PARTS = STOPS.map(s => s.id);
-
-/* readouts (§6.3, physics.md 2.2): every number is a read of PH.at(th), the one solved point; th in 0..1 */
-const tempAtStop = (i, th) => PH.at(th).view.stops[i].T;
-const presAtStop = (i, th) => PH.at(th).view.stops[i].P;
-const roundT = T => Math.abs(T) > 100 ? Math.round(T / 10) * 10 : Math.round(T);
-const roundP = P => P < 10 ? Math.round(P * 10) / 10 : Math.round(P);
-function readouts(i, th) {
-  if (i == null) return null;
-  const pt = PH.at(th), q = pt.perf, cr = pt.condId === 'cruise';
-  if (i <= 5) {
-    const T = roundT(pt.view.stops[i].T), P = roundP(pt.view.stops[i].P);
-    const pr = i === 0 && cr ? { v: P, pre: '~', unit: '×', label: 'Pressure, from speed alone', sl: 'pressure, from speed alone', dec: 1 }
-      : P <= 1.0001 ? { v: 1, pre: '', unit: '×', label: i === 5 ? 'Pressure, back to outside' : 'Pressure, same as outside', sl: i === 5 ? 'pressure, back to outside' : 'pressure, same as outside', dec: 0 }
-      : { v: P, pre: '~', unit: '×', label: 'Pressure', sl: 'pressure', dec: P < 10 ? 1 : 0 };
-    return [{ v: T, pre: '~', unit: '°C', label: 'Air temperature', sl: '', dec: 0, sep: 1 }, pr, signature(i, pt)];
-  }
-  if (i === 6) return [{ v: rpm50(q.N1), pre: '~', unit: 'rpm', label: 'Fan shaft', sl: 'fan', dec: 0, sep: 1 },
-                       { v: rpm50(q.N2), pre: '~', unit: 'rpm', label: 'Core shaft', sl: 'core', dec: 0, sep: 1 }];
-  const pct = Math.round(100 * q.F / PH.ref.perf.F), F = q.F / 1000;
-  return [{ v: F < 0.5 ? 0 : F, pre: F < 0.5 ? '~' : '', unit: 'kN', label: F < 0.5 ? 'Thrust, about zero' : `Thrust, ${pct}% of take-off`, sl: 'thrust', dec: 0, sep: 1 },
-          { v: q.fuelLps, pre: '', unit: 'L/s', label: 'Fuel flow', sl: 'fuel', dec: q.fuelLps < 1 ? 2 : 1 },
-          { txt: pt.limit || 'your lever', label: 'Held by', sl: 'held by', v: 0, dec: 0 }];
-}
-/* change since the previous stop (air stops 1..5 only) */
-function roDeltas(i, th) {
-  if (i == null || i < 1 || i > 5) return null;
-  const pn = 'since the ' + STOPS[i - 1].name.toLowerCase();
-  const T0 = roundT(tempAtStop(i - 1, th)), T1 = roundT(tempAtStop(i, th)), P0 = roundP(presAtStop(i - 1, th)), P1 = roundP(presAtStop(i, th));
-  const dT = T1 - T0, dP = P1 - P0;
-  const t = Math.abs(dT) / Math.max(T0, T1, 1) < .01 ? { dir: '', txt: 'unchanged ' + pn, sr: 'unchanged' } : { dir: dT > 0 ? 'up' : 'dn', txt: `${fmtInt(Math.abs(dT))} °C ${pn}`, sr: `${dT > 0 ? 'up' : 'down'} ${fmtInt(Math.abs(dT))} degrees ${pn}` };
-  const ad = roundP(Math.abs(dP));
-  const p = Math.abs(dP) / Math.max(P0, P1, 1) < .06 ? { dir: '', txt: 'almost unchanged', sr: 'almost unchanged' } : { dir: dP > 0 ? 'pu' : 'pd', txt: `${ad}× ${pn}`, sr: `${dP > 0 ? 'up' : 'down'} ${ad} times ${pn}` };
-  return [t, p];
-}
-/* one colour per stop (item 14) */
-function stopColour(i, th) { if (i == null) return '#f4f1ea'; if (i === 6) return '#7fb2ff'; if (i === 7) return '#f4f1eab8'; return rampCSS(tOfT(tempAtStop(i, th))); }
-const detentName = v => v >= 95 ? 'Take-off' : v >= 75 ? 'Climb' : v >= 40 ? 'Cruise' : 'Idle';
-
-/* module homes on the engine (§2.9) */
-const MODHOME = {
-  F: { stop: null }, A: { stop: null }, T: { stop: 2, r: [[-2.98, -0.15]] }, C: { stop: null, heat: true },
-  I: { stop: 0, r: [[-5.0, -3.9], [2.7, 4.5]] }, M: { stop: 2, r: [[-3.8, -0.15]] }, B: { stop: 3, r: [[-0.15, 1.0]] },
-  H: { stop: 4, r: [[1.0, 2.7]] }, X: { stop: 4, r: [[1.0, 2.7]] }, S: { stop: 6, shafts: true }, K: { stop: 7, fadec: true },
-  O: { stop: null, exploded: true }, N: { stop: 1, r: [[-3.8, -2.2]] }
-};
-/* module deep dives (empty until they are written). Shape:
-   DIVES.F = { title: 'Foundations', mins: 25, blurb: '...', href: '#dive-f' or 'https://...' }
-   Modules without an entry render nothing. */
-const DIVES = Object.assign({}, W_.__JET_DIVES || {});
-const diveProg = k => { const v = parseFloat(store.get('jet-dive-' + k)); return isNaN(v) ? 0 : clamp(v, 0, 1); };
-const isPlainHome = k => { const h = MODHOME[k]; return h.stop == null && !h.heat && !h.exploded; };
-
-/* ---------- next up (§5.8) ---------- */
-function nextUp(n, prof, learnedSet) {
-  prof = prof || S.profile; learnedSet = learnedSet || learned;
-  const assumed = PROFS[prof][2], ceil = PROFS[prof][3];
-  const known = id => learnedSet.has(id) || BY[id].l <= assumed;
-  const c = NODES.filter(x => !known(x.id) && x.pre.every(p => known(p) || BY[p].l === 1))
-    .sort((a, b) => LEGOF[a.m] - LEGOF[b.m] || a.l - b.l || LEGPOS[a.m] - LEGPOS[b.m] || a.i - b.i);
-  const pref = c.filter(x => x.l <= ceil), list = pref.length ? pref : c;
-  const out = [], per = {};
-  for (const x of list) { if ((per[x.m] || 0) >= 2) continue; per[x.m] = (per[x.m] || 0) + 1; out.push(x); if (out.length >= n) break; }
-  return out;
-}
-function modStats(k) { const ids = MOD[k].ids; const done = ids.filter(id => learned.has(id)).length; return { total: ids.length, done }; }
-function trailOrder(k) { return MOD[k].ids.map(id => BY[id]).sort((a, b) => a.l - b.l || a.i - b.i); }
-
-/* ---------- "Real vs simplified" notes (accuracy pass A6). out: [label, pin id or null] ---------- */
-const NOTE_FOOT = "A generic engine, not any one maker's. Numbers come from a live calculation of a generic large engine, rounded.";
-const REAL = [
-  { yes: ['A rounded lip and a short duct that steady the air before it meets the fan.', 'The size: a fan about 3 m across, taking in over a tonne of air a second at take-off.'],
-    simp: ['A real intake is not perfectly round. Its lip is thicker at the bottom and the whole intake tilts down a few degrees to face the oncoming air.', 'The flow lines show the path and the temperature. They are not a measurement of the real flow.'],
-    out: [['Acoustic lining', 'lining'], ['Ice protection for the lip', null], ['The pylon that hangs the engine from the wing', null]] },
-  { yes: ['Eighteen wide, swept blades, twisted 47° from root to tip because the tip moves about three and a half times faster than the root.', 'About nine parts in ten of the air goes round the core. Engineers call that a bypass ratio of about 9 to 1.', 'At take-off the blade tips travel faster than sound.'],
-    simp: ['Real blades are hollow titanium or carbon fibre with a metal leading edge. Ours are solid and all share one smooth shape.', 'The gap between the blade tips and the case is drawn wider than the real few millimetres.'],
-    out: [['Thrust reverser', 'cascade'], ['The soft lining the tips rub into', null], ['How each blade locks into the disc', null]] },
-  { yes: ['Three booster stages on the fan shaft, then nine stages on the faster core shaft. Each stage is a spinning row followed by a fixed row.', 'The passage shrinks to a fifth of its area through the nine core stages, because the air is getting denser.', 'Forty to one is typical of a large modern engine. The newest reach 50 or 60 to one.'],
-    simp: ['Blade counts are believable, not copied from a real engine, and every row uses one of two blade shapes.', 'The last rows are drawn slightly taller than real ones, which are only about 3 cm high.', 'The lever now follows a real cycle calculation, with one shortcut: every part keeps nearly the same efficiency at all powers.', 'A real engine loses more at idle, and moves its vanes and valves to cope.'],
-    out: [['Variable vanes', 'vsv'], ['Bleed valves', 'vbv'], ['Air tapped off for the cabin and for cooling', 'offtake']] },
-  { yes: ['One ring-shaped chamber with 18 fuel nozzles. Only about a third of the air burns straight away. The rest cools the walls and thins the gas.', 'Pressure falls by only about 5 per cent across it.', '1,600 °C is the gas leaving for the turbine at take-off. The heart of the flame is hotter still, above 2,000 °C.'],
-    simp: ['It is drawn about twice its true size so you can see inside. A real one is only about as long as your forearm.', 'The flames are tidy cones. Real flames are a swirling, turbulent ring.'],
-    out: [['Thousands of small cooling holes in the liner', null], ['Igniters', 'igniter'], ['Fuel manifold', 'manifold']] },
-  { yes: ['Two stages drive the core compressor. Five larger stages drive the fan and booster. Each stage has fixed vanes first, to aim the gas at the blades.', 'The gas arrives hotter than the melting point of the blades and leaves about 1,000 °C cooler. That drop is the energy the turbine has taken out.'],
-    simp: ['Our blades are solid and smooth. A real first-stage blade is a hollow single crystal of nickel alloy with a ceramic coat and hundreds of cooling holes.', 'The first-stage blades are drawn about one and a half times their true height.', 'Real low-pressure stages have more, thinner blades, joined at their tips by a ring.'],
-    out: [['Cooling holes', 'holes'], ['Air passages inside the blades and discs', null], ['Case cooling that controls the tip gap', null]], blade: true },
-  { yes: ['Two separate streams leave: a hot core jet at more than 400 m/s inside a cooler, slower fan stream at under 300 m/s.', 'Both nozzles are plain narrowing ducts. An airliner engine has no moving nozzle parts and no afterburner.'],
-    simp: ['The glowing plumes are there so you can see the jets. Real exhaust is almost invisible.', '"1x pressure" means the gas has expanded all the way back to outside pressure.', 'At cruise the fan stream leaves at the speed of sound with pressure to spare. Engineers call that a choked nozzle.'],
-    out: [['Thrust reverser, which turns the fan stream on landing and leaves the hot jet alone', 'cascade'], ['The pylon and its fairings', null], ['Sawtooth nozzle edges that some engines use to cut noise', null]] },
-  { yes: ['Two shafts with nothing mechanical joining them. At take-off the fan shaft turns at about 2,600 rpm and the core shaft at about 10,500.', 'The fan shaft also carries the three booster stages.', 'Some engines add a third shaft, or a gearbox so the fan can turn more slowly.'],
-    simp: ['The shafts are plain tubes. Real ones are stepped, splined and bolted to the discs through cones.', 'Five bearings are shown bare. Real ones sit in sealed, oil-fed chambers held by frames that cross the gas path.', 'The shafts are drawn turning far slower than life, and the core is drawn three times faster than the fan. The true ratio is four.'],
-    out: [['Seals', 'seals'], ['The oil system', null], ['The shaft that drives the accessory gearbox', 'agb']] },
-  { yes: ['A FADEC is two computers in one box. Each can run the engine alone, so one fault never stops it.', 'It sits on the fan case because that is the coolest place on the engine.', 'It does more than meter fuel. It also moves the variable vanes and the bleed valves.', 'It holds the engine inside limits. Here there are two: gas temperature and fan speed.'],
-    simp: ['One box and two cables stand in for the computer, hundreds of metres of wiring, dozens of sensors, a fuel metering unit and many valves.', 'Fuel flow is a round figure: about 3 litres a second at take-off and under a fifth of a litre at idle. The idle figure is optimistic: see the compressor\'s note.'],
-    out: [['Accessory gearbox, starter, generator and pumps', 'agb'], ['Fuel, oil and hydraulic pipes', null], ['The sensors themselves', null]] }
-];
-REAL.forEach((r, i) => STOPS[i].real = r);
-
-/* ---------- engineering-detail pins (A4). a: [x, r or 'rc+d', phi], g: the group it rides with ---------- */
-const PINS = [
-  [0, 'lining', 'Acoustic lining', [-4.05, 1.93, 250], 'gNacelle', 'Perforated panels that soak up fan noise.'],
-  [0, 'ice', 'Ice protection', [-4.92, 1.98, 60], 'gInlet', 'Hot air or heaters keep ice off the lip. Not drawn.'],
-  [1, 'fanblade', 'Swept, wide blades', [-3.60, 1.70, 70], 'gFan', 'Twisted 47° root to tip. The tips beat the speed of sound at take-off.'],
-  [1, 'ogv', 'Outlet guide vanes', [-2.40, 1.60, 200], 'gNacelle', "Fixed vanes that take the swirl back out of the fan's air."],
-  [1, 'containment', 'Containment case', [-3.50, 2.06, 126], 'gNacelle', 'Strong enough to catch a blade if one ever breaks off.'],
-  [1, 'cascade', 'Reverser cascades', [-1.10, 2.09, 128], 'gCowls', 'On landing, doors block the fan duct and these vanes turn the air forwards.'],
-  [2, 'vsv', 'Variable vanes', [-1.54, 'rc+.10', 112], 'gHPC', 'They turn to keep the airflow steady at low power.', 1],
-  [2, 'vbv', 'Bleed valves', [-2.14, 'rc+.03', 118], 'gBooster', 'They open at low power to let spare air out.', 1],
-  [2, 'offtake', 'Bleed offtake', [-0.95, 'rc+.14', 118], 'gHPC', 'Taps air for the cabin, for anti-icing and to cool the turbine.'],
-  [3, 'manifold', 'Fuel manifold', [0.03, 1.10, 115], 'gComb', 'A ring pipe that feeds all 18 nozzles evenly.'],
-  [3, 'igniter', 'Igniter', [0.30, 1.08, 120], 'gComb', 'Sparks only at start-up. After that the flame keeps itself alight.'],
-  [3, 'dilution', 'Dilution air', [0.60, 0.92, 200], 'gComb', 'Extra air let in through the liner to cool the gas for the turbine.'],
-  [4, 'holes', 'Cooling holes', [1.13, 0.86, 80], 'gHPT', 'Cool air flows inside each blade and out through tiny holes.'],
-  [4, 'ngv', 'Guide vanes', [1.04, 0.80, 60], 'gHPT', 'Fixed vanes aim the gas at the spinning blades.'],
-  [4, 'tcc', 'Tip clearance control', [1.25, 0.97, 115], 'gHPT', 'Cooling the case shrinks it round the blade tips. Not drawn.'],
-  [5, 'frame', 'Rear frame', [2.82, 1.10, 112], 'gNozzle', 'Twelve struts carry the rear bearing and straighten the flow.'],
-  [5, 'plug', 'Exhaust plug', [3.80, 0.34, 60], 'gNozzle', 'Shapes the exit so the gas speeds up smoothly.'],
-  [6, 'thrustb', 'Thrust bearing', [-3.05, 0.25, 60], 'gShaft', "A ball bearing. It takes the fan's forward pull."],
-  [6, 'roller', 'Roller bearing', [2.56, 0.22, 60], 'gShaft', 'Rollers let the shaft grow as it heats up.'],
-  [6, 'seals', 'Seals', [-1.93, 0.34, 60], 'gShaft', 'Rings of fine teeth keep the oil in and the hot air out.'],
-  [7, 'agb', 'Accessory gearbox', [-3.26, 2.23, 143], 'gCtl', 'Driven by the core shaft. It turns the pumps and the generator.'],
-  [7, 'starter', 'Starter', [-2.92, 2.19, 140], 'gCtl', 'Spins the core up until the fire can take over.'],
-  [7, 'generator', 'Generator', [-2.89, 2.21, 146.5], 'gCtl', "Makes the aircraft's electricity."],
-  [7, 'harness', 'Harness', [-2.05, 2.08, 128], 'gCtl', 'Wiring to the sensors and valves.']
-].map(([stop, id, name, a, g, line, moves]) => ({ stop, id, name, a, g, line, moves: !!moves }));
-const pinsAt = i => PINS.filter(p => p.stop === i);
-const pinById = id => PINS.find(p => p.id === id);
-
-/* ---------- the teardown's eleven parts (B3) ---------- */
-const XPARTS = [
-  { id: 'inlet', grps: ['gInlet'], x: [-5.00, -4.25], r: 2.22, name: 'Inlet cowl', role: 'Smooths the air on its way in', shaft: 'fixed', stop: 0, mods: ['I'],
-    text: "A smooth ring that gathers the air and feeds it evenly to the fan. It belongs to the aircraft's nacelle, not the engine, and bolts to the front of the fan case.", facts: () => ['About 3 m across', 'Lined to soak up noise'] },
-  { id: 'fan', grps: ['gFan'], x: [-4.45, -3.25], r: 1.99, name: 'Fan', role: 'Makes most of the thrust', shaft: 'LP', stop: 1, mods: ['M', 'A'],
-    text: 'Eighteen wide blades on one disc. It moves over a tonne of air a second and makes most of the thrust.', facts: () => [`${FAN_N} blades`, 'Tips beat the speed of sound at take-off'] },
-  { id: 'case', grps: ['gNacelle'], x: [-4.25, -1.90], r: 2.05, name: 'Fan case', role: 'Holds the fan, guides its air', shaft: 'fixed', stop: 1, mods: ['S'],
-    text: 'A strong ring round the fan, built to hold a broken blade. Behind the fan, fixed vanes take the swirl out of the air.', facts: () => [`${OGV_N} guide vanes`, 'Carries the control unit'] },
-  { id: 'control', grps: ['gCtl'], x: [-3.66, -1.78], r: 2.30, name: 'Control unit', role: "The engine's computer", shaft: 'fixed', stop: 7, mods: ['K'],
-    text: "The engine's computer, the FADEC. It meters the fuel and moves the vanes and valves, many times a second.", facts: () => ['Two channels, each able to run the engine', 'Mounted where it is coolest'] },
-  { id: 'booster', grps: ['gBooster'], x: [-2.98, -1.90], r: 1.12, name: 'Booster', role: 'First squeeze, at fan speed', shaft: 'LP', stop: 2, mods: ['M'],
-    text: 'Three small compressor stages bolted behind the fan. They turn at fan speed and give the core air its first squeeze.', facts: () => { const s = rowStats('gBooster'); return [`${s.stages} stages`, `${s.blades} blades`]; } },
-  { id: 'hpc', grps: ['gHPC'], x: [-1.90, -0.15], r: 0.90, name: 'HP compressor', role: 'Does most of the squeezing', shaft: 'HP', stop: 2, mods: ['M', 'T'],
-    text: 'Nine stages on the fast core shaft. Each row is smaller than the last, because the air is being squeezed into less and less space.', facts: () => { const s = rowStats('gHPC'); return [`${s.stages} stages`, `${s.blades} blades`, `About ${fmtInt(Math.round(PH.ref.perf.N2 / 500) * 500)} rpm`]; } },
-  { id: 'comb', grps: ['gComb'], x: [-0.15, 1.00], r: 1.10, name: 'Combustor', role: 'Burns fuel in the squeezed air', shaft: 'fixed', stop: 3, mods: ['B'],
-    text: 'A ring-shaped chamber where fuel is sprayed in and burned. Most of the air flows round the flame to keep the walls from melting.', facts: () => [`${FUEL_N} fuel nozzles`, `About ${fmtC(PH.ref.view.stops[3].T)} °C at the exit`] },
-  { id: 'hpt', grps: ['gHPT'], x: [1.00, 1.45], r: 0.97, name: 'HP turbine', role: 'Drives the HP compressor', shaft: 'HP', stop: 4, mods: ['H', 'X'],
-    text: 'Two stages in the hottest gas in the engine. Their one job is to turn the HP compressor on the other side of the fire.', facts: () => { const s = rowStats('gHPT'); return [`${s.stages} stages`, `${s.blades} blades`, 'Cooled from inside']; } },
-  { id: 'lpt', grps: ['gLPT'], x: [1.45, 2.70], r: 1.20, name: 'LP turbine', role: 'Drives the fan and booster', shaft: 'LP', stop: 4, mods: ['M'],
-    text: 'Five larger, slower stages. They take the energy that is left and send it down the long inner shaft to the fan and booster.', facts: () => { const s = rowStats('gLPT'); return [`${s.stages} stages`, `${s.blades} blades`, `About ${fmtInt(Math.round(PH.ref.perf.N1 / 100) * 100)} rpm`]; } },
-  { id: 'nozzle', grps: ['gNozzle'], x: [2.70, 4.50], r: 1.19, name: 'Exhaust nozzle', role: 'Speeds the hot gas out', shaft: 'fixed', stop: 5, mods: ['I'],
-    text: 'A narrowing duct and a central cone. They speed the gas up one last time and send it straight out the back.', facts: () => [`${ROWS.filter(r => r.fam === 'strut').reduce((a, r) => a + r.count, 0)} struts hold the rear bearing`, `Core jet more than ${Math.floor(PH.ref.perf.V9 / 100) * 100} m/s`] },
-  { id: 'shafts', grps: ['gShaft'], x: [-3.60, 2.62], r: 0.31, name: 'Shafts and bearings', role: 'Link each turbine to its load', shaft: 'both', stop: 6, mods: ['S'],
-    text: 'Two shafts, one inside the other, turning at different speeds. Five bearings hold them, and nothing joins the two except the gas flowing past.', facts: () => [`${BEARINGS.length} bearings`, 'Fan shaft inside, core shaft outside'] }
-];
-const XP = {}; XPARTS.forEach((p, i) => { p.i = i; XP[p.id] = p; });
-const XGRP = {}; XPARTS.forEach(p => p.grps.forEach(g => XGRP[g] = p.id));
-const XMODS = [ /* chapter-2 labels */
-  { id: 'inlet', name: 'Inlet cowl', role: 'Smooths the air on its way in', parts: ['inlet'] },
-  { id: 'fanmod', name: 'Fan module', role: 'Fan, case and booster, one unit', parts: ['fan', 'case', 'booster'], sel: 'fan' },
-  { id: 'core', name: 'Core', role: 'Compressor, combustor, turbine', parts: ['hpc', 'comb', 'hpt'], sel: 'hpc' },
-  { id: 'lpt', name: 'LP turbine', role: 'Drives the fan and booster', parts: ['lpt'] },
-  { id: 'nozzle', name: 'Exhaust nozzle', role: 'Speeds the hot gas out', parts: ['nozzle'] }
-];
-const XCHAP = [
-  { k: 0, name: 'Whole' },
-  { k: .18, name: 'Cowls off', title: 'First, the cowls come off', say: 'The smooth outer panels are doors. Mechanics unlatch them and swing them up to reach the engine underneath.', stack: "Workshops often stand an engine on end to build it, so that is how we'll take it apart." },
-  { k: .55, name: 'Big pieces', title: 'It comes apart in big pieces', say: 'An engine is built from a few large modules. A worn one can be swapped without rebuilding the rest.' },
-  { k: 1, name: 'Every part', title: 'Eleven parts, one job each', say: 'Blue turns with the fan shaft. Amber turns with the faster core shaft. Bare metal stays still. Pick any part.' }
-];
-const chapOf = k => k >= .995 ? 3 : k >= .55 - 1e-6 ? 2 : k >= .18 - 1e-6 ? 1 : 0;
-/* SHAFTCHIP lives in 01-physlink.js: its speeds are read from the model */
-
+  return Object.freeze({
+    VERSION, R, LHV, T_REF, RHO_FUEL, P_STD, T_STD, G0, COLD, HOT, FT,
+    cp, h, phi, gamma, TofH, TofPhi, entropy, thermo,
+    atmosphere, ISA_LAYERS,
+    totalFromStatic, staticFromTotal, expandTo, sonic, nozzle, mfp, stodola, flow,
+    compress, expandDh, expandPR, farForT, TforFar, components,
+    ideal, breguet, units, selfTest
+  });
+});
+</script>
+<script data-src="knowledge-tree/src/physics-model.js">
 /* ============================================================================
    Jet engine knowledge tree: "One Breath" physics model  (reference implementation)
+   Gas properties and flow relations come from the shared kit: kit/physics/gas.js (JetGas).
    0-D thermodynamic cycle of a separate-flow, two-spool, high-bypass turbofan.
 
    Plain JS, no dependencies, pure functions, no globals except the export.
-   Browser:  window.JetPhysics      Node:  require('./physics-model.js')
+   Browser:  window.JetPhysics (load kit/physics/gas.js first)      Node:  require('./physics-model.js')
    Self-test:  node physics-model.js        (prints the station table, runs the tests)
 
    Units are SI throughout: K, Pa, kg/s, J/kg, m/s, N, W.  (The UI converts to deg C,
@@ -1420,93 +1456,27 @@ const chapOf = k => k >= .995 ? 3 : k >= .55 - 1e-6 ? 2 : k >= .18 - 1e-6 ? 1 : 
      - The LP turbine's capacity follows Stodola's ellipse instead of a map.
    ============================================================================ */
 (function (root, factory) {
-  const api = factory();
+  const G = (typeof module === 'object' && module.exports) ? require('../../kit/physics/gas.js') : root.JetGas;
+  const api = factory(G);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.JetPhysics = api;
   if (typeof require === 'function' && typeof module === 'object' && require.main === module) api.selfTest(true);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (G) {
   'use strict';
 
-  /* ------------------------------------------------------------------ gas properties */
-  const R = 287.05;                    // J/kg/K. Changes by < 0.1% with fuel-air ratio; held constant.
-  const LHV = 43.1e6;                  // J/kg, Jet A-1
-  const T_REF = 298.15;                // K, reference for the heating value
-  const RHO_FUEL = 800;                // kg/m3 (0.80 kg per litre)
-  /* cp in kJ/kg/K as a polynomial in z = T/1000. Valid 200 to 2,000 K.
-     cp(mixture) = cpA(T) + f/(1+f) * cpB(T), where f is the fuel-air ratio of the gas. */
-  const CA = [0.992313, 0.236688, -1.852148, 6.083152, -8.893933, 7.097112, -3.234725, 0.794571, -0.081873];
-  const CB = [-0.718874, 8.747481, -15.863157, 17.254096, -10.233795, 3.081778, -0.361112, -0.003919];
-  const pv = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * z + c[i]; return s; };
-  const pH = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 0; i--) s = s * z + c[i] / (i + 1); return s * z; };      // integral of cp dz
-  const pS = (c, z) => { let s = 0; for (let i = c.length - 1; i >= 1; i--) s = s * z + c[i] / i; return s * z + c[0] * Math.log(z); }; // integral of cp/z dz
+  /* ------------------------------------------------------------------ gas properties, atmosphere, flow relations
+     All from the shared kit (kit/physics/gas.js, validated in kit/physics/validation.js).
+     This file keeps only what is specific to the One Breath engine. */
+  const { R, LHV, T_REF, RHO_FUEL, FT, cp, h, phi, gamma, TofH, TofPhi, atmosphere, totalFromStatic, expandTo, sonic, nozzle, stodola } = G;
+  const { CA, CB, pv, pH, pS } = G.thermo;
   const fr = f => f / (1 + f);
-  const cp = (T, f = 0) => 1000 * (pv(CA, T / 1000) + fr(f) * pv(CB, T / 1000));                 // J/kg/K
-  const h = (T, f = 0) => 1e6 * (pH(CA, T / 1000) + fr(f) * pH(CB, T / 1000));                   // J/kg (zero at 0 K; only differences matter)
-  const phi = (T, f = 0) => 1000 * (pS(CA, T / 1000) + fr(f) * pS(CB, T / 1000));                // J/kg/K, entropy function: ds = dphi - R dlnP
-  const gamma = (T, f = 0) => { const c = cp(T, f); return c / (c - R); };
-  /* invert h(T) and phi(T) by Newton (cp > 0 so both are monotonic). 4 to 5 iterations. */
-  function TofH(hh, f = 0, T = 800) { for (let i = 0; i < 30; i++) { const d = (h(T, f) - hh) / cp(T, f); T -= d; if (Math.abs(d) < 1e-7) break; } return T; }
-  function TofPhi(p, f = 0, T = 800) { for (let i = 0; i < 30; i++) { const d = (phi(T, f) - p) * T / cp(T, f); T -= d; if (Math.abs(d) < 1e-7) break; } return T; }
-
-  /* ------------------------------------------------------------------ atmosphere (ISA, to 20 km) */
-  function atmosphere(alt_m, dT = 0) {
-    const g = 9.80665, L = 0.0065, T0 = 288.15, P0 = 101325;
-    let T, P;
-    if (alt_m <= 11000) { T = T0 - L * alt_m; P = P0 * Math.pow(T / T0, g / (L * R)); }
-    else { T = 216.65; P = 22632.06 * Math.exp(-g * (alt_m - 11000) / (R * 216.65)); }
-    return { T: T + dT, P, alt: alt_m, dT };
-  }
-  const FT = 0.3048;
 
   /* ------------------------------------------------------------------ component building blocks */
   /* adiabatic compression through pressure ratio pr at polytropic efficiency ep */
-  function compress(T1, P1, pr, ep, f = 0) {
-    const T2 = TofPhi(phi(T1, f) + R * Math.log(pr) / ep, f, T1 * Math.pow(pr, 0.3));
-    return { T: T2, P: P1 * pr, dh: h(T2, f) - h(T1, f) };
-  }
+  const compress = (T1, P1, pr, ep, f = 0) => G.compress(T1, P1, pr, ep, 'poly', f);
   /* adiabatic expansion that extracts specific work dh (J per kg of gas) at polytropic efficiency ep */
-  function expand(T1, P1, dh, ep, f) {
-    const T2 = TofH(h(T1, f) - dh, f, T1 - dh / 1200);
-    const P2 = P1 * Math.exp((phi(T2, f) - phi(T1, f)) / (ep * R));
-    return { T: T2, P: P2, pr: P1 / P2 };
-  }
-  /* total -> static at a given Mach number (used for the flight condition and annulus speeds) */
-  function totalFromStatic(Ts, Ps, M, f = 0) {
-    if (M <= 0) return { T: Ts, P: Ps, V: 0 };
-    const V = M * Math.sqrt(gamma(Ts, f) * R * Ts);
-    const Tt = TofH(h(Ts, f) + V * V / 2, f, Ts * (1 + 0.2 * M * M));
-    return { T: Tt, P: Ps * Math.exp((phi(Tt, f) - phi(Ts, f)) / R), V };
-  }
-  /* static state after an isentropic expansion from totals (Tt, Pt) to static pressure ps */
-  function expandTo(Tt, Pt, ps, f) {
-    const Ts = TofPhi(phi(Tt, f) - R * Math.log(Pt / ps), f, Tt * Math.pow(ps / Pt, 0.26));
-    const V = Math.sqrt(Math.max(0, 2 * (h(Tt, f) - h(Ts, f))));
-    return { Ts, V, M: V / Math.sqrt(gamma(Ts, f) * R * Ts) };
-  }
-  /* sonic (throat) state for totals Tt, Pt: solve V = a */
-  function sonic(Tt, Pt, f) {
-    let Ts = Tt * 2 / (gamma(Tt, f) + 1);
-    for (let i = 0; i < 30; i++) {
-      const F = 2 * (h(Tt, f) - h(Ts, f)) - gamma(Ts, f) * R * Ts;
-      const d = F / (-2 * cp(Ts, f) - gamma(Ts, f) * R); Ts -= d; if (Math.abs(d) < 1e-7) break;
-    }
-    const ps = Pt * Math.exp((phi(Ts, f) - phi(Tt, f)) / R);
-    return { Ts, ps, V: Math.sqrt(gamma(Ts, f) * R * Ts) };
-  }
-  /* convergent nozzle. Returns the exit state and the mass flow per unit area.
-     If Pt < p0 (which only happens inside the solver, on the way to an answer) the flow is
-     reported as negative, so Newton sees a smooth, signed residual and can climb back out. */
-  function nozzle(Tt, Pt, p0, f, cv = 1) {
-    if (Pt < p0) { const e = expandTo(Tt, p0, Pt, f), rho = Pt / (R * e.Ts); return { Ts: Tt, ps: p0, V: 0, Videal: 0, M: 0, choked: false, rho, wPerA: -rho * e.V, prCrit: 1.9, npr: Pt / p0, reversed: true }; }
-    const s = sonic(Tt, Pt, f);
-    let Ts, ps, V, M, choked;
-    if (s.ps > p0) { choked = true; Ts = s.Ts; ps = s.ps; V = s.V; M = 1; }
-    else { choked = false; const e = expandTo(Tt, Pt, p0, f); Ts = e.Ts; ps = p0; V = e.V; M = e.M; }
-    const rho = ps / (R * Ts);
-    return { Ts, ps, V: V * cv, Videal: V, M, choked, rho, wPerA: rho * V, prCrit: Pt / s.ps, npr: Pt / p0 };
-  }
-  /* Stodola's ellipse: how a multi-stage turbine's flow capacity falls as its pressure ratio falls */
-  const stodola = pr => Math.sqrt(Math.max(1e-6, 1 - 1 / (pr * pr)));
+  const expand = (T1, P1, dh, ep, f) => G.expandDh(T1, P1, dh, ep, 'poly', f);
+
 
   /* ------------------------------------------------------------------ the baseline engine */
   /* A generic ~300 kN engine (GEnx / Trent 1000 size), sized so that the page's existing copy
@@ -2028,6 +1998,319 @@ const chapOf = k => k >= .995 ? 3 : k >= .55 - 1e-6 ? 2 : k >= .18 - 1e-6 ? 1 : 
     diagram, triangles, energyFlow, bestFPR, whatIf, asDesign, view, table, selfTest
   };
 });
+</script>
+<script>
+{
+const LEVELS=["Beginner", "Intermediate", "Advanced", "Graduate", "PhD / research"];
+const MODS=[["F","Foundations: maths, physics & computing","The toolkit","Like learning your way round a kitchen before you cook: scales, timers, knives."],["A","How jet engines work: architectures & history","Meet the engine","Suck, squeeze, bang, blow: the whole idea fits on a napkin."],["T","Thermofluids: thermodynamics, fluids & gas dynamics","How air and heat behave","Why a bicycle pump gets hot and a spray can gets cold."],["C","Cycle analysis & engine performance","The engine as one system","A budget for energy: where every bit of fuel ends up."],["I","Inlets, nozzles, installation & acoustics","Doorways, exhaust and noise","The engine's mouth, its exhaust pipe and its voice."],["M","Turbomachinery aerodynamics","Spinning blades","Hundreds of tiny wings working together in a relay."],["B","Combustion, fuels & emissions","Fire in a hurricane","Keeping a candle lit in a 300 km/h wind."],["H","Heat transfer, cooling & secondary air","Staying cool","Blowing on hot soup, done with extreme engineering."],["X","Materials & manufacturing","What it's made of","Metals that stay strong while glowing red hot."],["S","Mechanical design, structures & rotordynamics","Holding it together","A washing machine on spin, at 10,000 rpm, for 30 years."],["K","Controls, sensors & engine systems","The brain and nerves","Cruise control and a dashboard full of senses."],["O","Testing, certification, operations & MRO","Testing and staying healthy","An MOT, a crash test and a doctor's check-up, for engines."],["N","Future propulsion","What comes next","Electric, hydrogen and open fans: the next 30 years."]];
+const CONS=[["f1","F",1,"Algebra, trigonometry & units","","Manipulating equations, angles and SI or imperial units; dimensional analysis catches most engineering mistakes.","Like a recipe that mixes cups and grams: get the units wrong and the cake, or the engine, fails.","Convert 100,000 lbf of thrust to kN and a fuel flow in lb/h to kg/s, then check each by dimensional analysis."],["f2","F",1,"Calculus","f1","Derivatives and integrals: rates of change, areas and the language of every conservation law.","A car's speedometer is a derivative and its odometer is an integral.",null],["f3","F",2,"Vectors & linear algebra","f2","Vectors, matrices, eigenvalues; needed for velocity triangles, stress tensors and vibration modes.","Swimming across a river: your direction and the current's add up like arrows.",null],["f4","F",2,"Ordinary differential equations","f2","First and second order ODEs, damping and response; models spool dynamics, heat-up and control loops.","A cup of tea cooling: how fast it cools depends on how hot it still is.",null],["f5","F",1,"Newtonian mechanics & statics","f1","Forces, moments, momentum and free-body diagrams: where thrust comes from.","Push a shopping trolley and it pushes back on your hands just as hard.",null],["f6","F",2,"Dynamics & vibration basics","f5 f4","Rigid-body rotation, inertia, natural frequency and resonance of spring-mass systems.","A child on a swing goes highest when you push at just the right rhythm.","Measure the natural frequency of a ruler clamped to a desk with a phone accelerometer app and compare with theory."],["f7","F",2,"Probability & statistics","f2","Distributions, regression and uncertainty; the basis of reliability, lifing and health monitoring.","A weather forecast is never certain, but you can still plan around a 70% chance of rain.",null],["f8","F",3,"Numerical methods","f3 f4","Root finding, interpolation, quadrature, ODE integrators and linear solvers.","Guess and improve, like tuning a guitar string closer and closer to the note.","Write a Newton-Raphson solver and use it to find the Mach number for a given area ratio."],["f9","F",2,"Scientific programming in Python","f2","NumPy, SciPy and Matplotlib; the tool you will use for every calculation in this tree.","A calculator that remembers every step and can repeat it a million times.","Set up a Jupyter environment and plot the ISA standard atmosphere from 0 to 15 km."],["f10","F",2,"Engineering drawing & CAD","f1","Reading drawings, tolerances and 3D modelling in a tool such as FreeCAD or Onshape.","Lego instructions for real parts: everyone builds the same thing from the drawing.","Model a simple compressor blade and disc in FreeCAD or Onshape from published dimensions."],["f11","F",4,"Tensor calculus & continuum mechanics","f3 f4","Stress and strain tensors and the general balance laws that unify fluids and solids.","Treating sand on a beach as one smooth surface, even though it is made of grains.",null],["f12","F",4,"PDEs & spectral methods","f4 f8","Wave, heat and Navier-Stokes type equations, Fourier analysis and their numerical solution.","How a drop of ink spreads through water, in space and time at once.",null],["f13","F",3,"Optimisation methods","f3 f8","Gradient-based and evolutionary optimisation, constraints and adjoints.","Finding the lowest point of a foggy valley by always stepping downhill.",null],["a1","A",1,"Newton's third law & thrust","f5","An engine pushes air backwards so the air pushes the engine forwards; thrust equals mass flow times velocity change.","Let go of an untied balloon: air rushes out one way and the balloon flies the other.","Inflate a balloon, let it go along a string, and estimate its thrust from the travel time."],["a2","A",1,"Anatomy of a gas turbine","a1","Inlet, compressor, combustor, turbine and nozzle, and what each does to the air.","Suck, squeeze, bang, blow: a car engine's four strokes, happening all at once in different places.",null],["a3","A",2,"Engine station numbering","a2","The standard numbering of positions through the engine (SAE ARP755), used in every textbook and data sheet.","Like platform numbers at a station, so everyone knows exactly where \"station 4\" is.",null],["a4","A",1,"Turbojet","a2","The simplest jet engine: all air goes through the core and leaves as a fast, hot jet.","A garden hose with your thumb over the end: a narrow, very fast jet.",null],["a5","A",1,"Turbofan & bypass ratio","a4","Most air bypasses the core and is pushed by a large fan; the key to quiet, efficient airliners.","Rowing with a big oar beats splashing with a spoon: move lots of air gently.",null],["a6","A",1,"Turboprop & turboshaft","a4","The turbine drives a propeller or a helicopter rotor through a gearbox instead of making jet thrust.","A hairdryer motor driving a propeller, except the motor is a jet engine core.",null],["a7","A",2,"Ramjets, scramjets & pulse jets","a4","Engines with no rotating machinery, compressing air by forward speed alone.","A funnel pushed through the air so fast that the air squeezes itself.",null],["a8","A",2,"APUs & industrial derivatives","a6","Auxiliary power units, marine and power-generation gas turbines derived from aero engines.","The small engine in the tail that keeps the lights and air conditioning on at the gate.",null],["a9","A",1,"History: Whittle to the high-bypass era","a2","From Frank Whittle and Hans von Ohain in the 1930s through the 747's JT9D to today's giant fans.","Like the jump from steam trains to bullet trains, inside one lifetime.",null],["a10","A",2,"Engine families compared","a5 a9","GE90 and GE9X, Rolls-Royce Trent, CFM LEAP, Pratt & Whitney GTF, and military F119 and F135.","Comparing car models: same physics, different trade-offs in size, power and fuel use.","Build a comparison table of five engines: thrust, bypass ratio, pressure ratio, fan diameter, weight."],["a11","A",2,"Multi-spool & geared architectures","a5","Two and three shafts at different speeds, and gearboxes that let the fan turn slowly.","Bicycle gears letting your legs and the wheel each turn at a comfortable speed.",null],["a12","A",3,"Military engines & afterburning","a11","Low-bypass fans, reheat, variable cycles and the trade-offs of supersonic flight.","A sprinter versus a marathon runner: fighters trade fuel economy for bursts of power.",null],["a13","A",2,"Cutaway & teardown study","a3","Recognising every part on a real engine or museum cutaway.","Taking apart an old clock to see how every gear fits together.","Visit a museum cutaway or use teardown photos to label every station and component, then sketch the gas path."],["t1","T",2,"First law & thermodynamic properties","f2","Energy conservation, enthalpy, work and heat in open and closed systems.","A bank account for energy: whatever comes in as heat or work must show up somewhere.",null],["t2","T",2,"Second law & entropy","t1","Why real processes lose work, and how entropy measures it.","A room never tidies itself; mess spreads, and entropy keeps the score.",null],["t3","T",2,"Ideal gas & gas properties","t1","Specific heats, gamma, and how they change with temperature and fuel-air ratio.","Air is a springy crowd of molecules, and how springy it is changes as it heats up.","Code temperature-dependent cp for air from NASA polynomials and compare constant-cp errors at 1,700 K."],["t4","T",1,"Fluid statics & Bernoulli","f5","Pressure, buoyancy and the trade between pressure and velocity in a flow.","Hold your hand out of a car window: faster air means lower pressure, and your hand lifts.",null],["t5","T",2,"Control-volume conservation laws","t1 t4 f3","Mass, momentum and energy balances on a box drawn around any component.","Counting people walking in and out of a shop to know how many are inside.",null],["t6","T",3,"Viscous flow & boundary layers","t5 f4","Friction near walls, laminar and turbulent layers, separation and adverse pressure gradients.","Honey on a spoon: the layer touching the metal barely moves.",null],["t7","T",4,"Turbulence & its modelling","t6 f12","Turbulent energy cascade and RANS, LES and DNS approaches to predicting it.","Smoke rising from a candle: smooth at first, then breaking into swirls.",null],["t8","T",3,"Compressible flow & isentropic relations","t3 t5","Mach number, stagnation properties, area-velocity relation and choking.","Pinch a hose and the water speeds up, until in air you hit the speed of sound and can't go faster.","Tabulate isentropic flow functions in Python and reproduce a textbook gas table."],["t9","T",3,"Shocks & expansion waves","t8","Normal and oblique shocks and Prandtl-Meyer expansions.","A traffic jam that appears suddenly on a motorway: the flow changes in an instant.","Photograph shock diamonds in a video of an afterburner and estimate the jet Mach number from their spacing."],["t10","T",3,"Fanno & Rayleigh flow","t8","Compressible flow with friction and with heat addition: the physics of ducts and combustors.","Water slowing in a long rough pipe, or changing as you heat the pipe.",null],["t11","T",2,"Airfoil & cascade aerodynamics","t4","Lift, drag, incidence and how blades in a row behave like wings.","Tilt your hand out of a car window and you feel it lift: every blade is a little wing.",null],["t12","T",3,"CFD fundamentals","t5 f8 f9","Finite-volume discretisation, meshing, boundary conditions and verifying results.","Weather forecasting for a tiny world: chop the air into boxes and solve each one.","Run a 2D convergent-divergent nozzle in SU2 or OpenFOAM and compare the shock position with 1D theory."],["t13","T",4,"Exergy & loss accounting","t2","Tracing where useful work is destroyed across an engine, component by component.","Tracking where your salary goes each month, but for useful energy.",null],["t14","T",5,"High-fidelity CFD: LES & DNS","t7 t12","Scale-resolving simulation, high-order schemes and exascale computing for turbomachinery.","Filming turbulence frame by frame in ultra-high definition instead of a blurry average.",null],["c1","C",2,"The thrust equation","a1 t5","Net thrust from momentum change and nozzle pressure terms, minus ram drag.","The kick of a fire hose: thrust is how much air you throw back, and how fast.","Compute thrust for a turbojet given mass flow, jet velocity and flight speed, with and without a pressure term."],["c2","C",2,"Ideal Brayton cycle","t2 t3","Compression, heat addition, expansion and rejection; efficiency set by pressure ratio.","A pressure cooker joined to a pinwheel: squeeze, heat, then let it spin something.",null],["c3","C",2,"Thermal, propulsive & overall efficiency","c1 c2","Why a big slow jet beats a small fast one, and how the two efficiencies combine.","A car's fuel economy, split into how well the engine burns fuel and how well the wheels push.",null],["c4","C",2,"Specific thrust & TSFC","c3","The two figures of merit every engine is judged by.","Miles per gallon and power per kilo: the two numbers every engine brags about.",null],["c5","C",3,"Component losses & polytropic efficiency","c2 t8","Real compressors and turbines, pressure losses and why polytropic efficiency is used.","Friction in a bike chain: every real part loses a little energy.",null],["c6","C",3,"Parametric on-design cycle analysis","c4 c5","Choosing bypass ratio, pressure ratio and turbine entry temperature for a design point.","Designing a recipe for one exact occasion before you ever cook it.","Write a Python turbofan cycle model and plot TSFC against specific thrust for a sweep of bypass ratios."],["c7","C",4,"Off-design & component matching","c6 m4","How components on a shaft find a joint operating point away from the design condition.","A team of rowers who must keep the same pace even when some of them tire.",null],["c8","C",4,"Ratings & performance maps","c7","Take-off, climb and cruise ratings, flat rating and how thrust changes with altitude and speed.","A car feels weaker on a hot mountain road; engines are rated with that in mind.",null],["c9","C",4,"Mission analysis & engine sizing","c6","Sizing an engine for a whole aircraft mission, not one point.","Choosing a car for your actual daily commute, not for its top speed.",null],["c10","C",4,"Transient performance","c7 f4","Accelerations, decelerations, spool inertia, heat soakage and surge margin use.","Stamp on a car's accelerator and the engine needs a moment to spin up.",null],["c11","C",4,"Deterioration & gas path analysis","c7","How wear shifts component efficiencies, and inferring them from measurements.","A runner slowing with age, and a coach working out which muscle is weak.",null],["c12","C",3,"Cycle tools: GasTurb, NPSS, pyCycle","c6 f9","Industry and open-source tools for building full engine performance models.","A professional spreadsheet built just for engines.","Rebuild your Python model in NASA pyCycle and match its design point within one percent."],["c13","C",5,"Adaptive cycles & cycle optimisation","c9 f13","Three-stream adaptive engines and optimising cycles with mission and technology uncertainty.","A car that can switch between sport and eco mode mid-journey.",null],["i1","I",3,"Subsonic inlets & lip design","t6 t8","Delivering uniform, low-loss air to the fan at take-off, cruise and crosswind.","A trumpet's mouthpiece: shape the opening so air enters smoothly.",null],["i2","I",4,"Supersonic inlets","t9 i1","Shock systems, ramps, bleed, buzz and unstart.","A snowplough's angle: slow fast air with gentle shocks instead of one big slam.",null],["i3","I",4,"Inlet distortion & fan coupling","i1 m3","Non-uniform flow into the fan and its effect on stall margin and blade vibration.","Wind gusting unevenly onto a pinwheel makes it wobble.",null],["i4","I",3,"Nozzles: convergent & C-D","t8","Choking, under- and over-expansion, and nozzle sizing.","A garden hose nozzle: shape the exit and you choose the speed.","Build a printed or cardboard C-D nozzle on a shop-vac or compressed air line and measure pressures."],["i5","I",4,"Mixers, afterburners & vectoring","i4 b3","Mixing core and bypass flows, reheat systems and thrust vectoring nozzles.","Throwing extra fuel on a campfire: afterburners burn fuel after the turbine for a big boost.",null],["i6","I",3,"Thrust reversers","i4","Cascade, target and pivoting-door reversers and their loads.","Cupping your hand over a hose so the water sprays forwards and pushes you back.",null],["i7","I",3,"Nacelle & pylon integration","i1 t11","Installed drag, interference and why engine placement matters.","A roof box adds drag to a car; where the engine hangs on the wing matters the same way.",null],["i8","I",2,"Acoustics basics","f2","Sound waves, decibels, spectra and tones versus broadband noise.","Ripples spreading on a pond, measured in decibels.","Record take-off noise with a phone at an airport fence and plot its spectrum in Python."],["i9","I",4,"Jet noise & Lighthill's analogy","i8 t7","Turbulent mixing as a sound source and how bypass ratio reduces it.","Wind howling round a building: the turbulence itself makes the sound.",null],["i10","I",4,"Fan noise & acoustic liners","i8 m3","Rotor-stator tones, buzz-saw noise and honeycomb liners that absorb them.","A siren's steady tone: blades passing vanes chop the air at a fixed pitch.",null],["i11","I",3,"Noise certification","i8","ICAO Annex 16 Volume I, EPNdB and the three certification points.","A driving test for noise, measured at three set points around the airport.",null],["i12","I",5,"Boundary-layer ingestion & PAI","i7 c9","Swallowing the airframe's slow air for efficiency, and propulsion-airframe integration research.","A cyclist drafting behind a truck, reusing slow air to save effort.",null],["m1","M",2,"Euler equation & velocity triangles","c1 f3","Work done by a rotor equals the change in swirl times blade speed.","Running in the rain: the rain falls straight down but hits you at an angle.","Draw velocity triangles for a fan blade at hub and tip from published dimensions and rpm."],["m2","M",3,"Flow coefficient, loading & reaction","m1","Dimensionless parameters and the Smith chart for choosing stage shapes.","Gear ratios for blades: a few numbers tell you whether a stage is relaxed or strained.",null],["m3","M",3,"Axial compressors & fans","m2 t6","Diffusion, stage pressure ratio, transonic fans and multi-stage matching.","A relay team of tiny wings, each squeezing the air a little more.",null],["m4","M",3,"Compressor maps, stall & surge","m3","Speed lines, working line, rotating stall, surge cycles and margin.","Blow too hard into a thin straw and the flow suddenly chokes and coughs back.","Use a car turbocharger map to plot the working line of a small engine and find the surge margin."],["m5","M",3,"Centrifugal compressors","m2","Impellers, diffusers and their use in small engines and helicopter turboshafts.","A salad spinner flinging air outwards.",null],["m6","M",3,"Axial turbines","m2","Nozzle guide vanes, rotors, high work stages and choking.","A windmill in a hurricane of hot gas, taking energy out to turn the shaft.",null],["m7","M",4,"Loss mechanisms","m3 m6 t9","Profile, secondary, tip-leakage and shock losses and how to predict them.","Leaks in a bucket: every gap and rough patch loses a bit of energy.",null],["m8","M",4,"3D blade design","m7 f10","From 2D profiles to stacked 3D blades with sweep, lean and end-wall contouring.","Sculpting a blade like a wing that twists and leans to fit the flow.",null],["m9","M",4,"Meanline & throughflow design","m2 c6","First-pass design of a multi-stage machine along its mean radius, then across the span.","Planning a road trip along the main road before checking every side street.","Write a meanline code for a 3-stage compressor and check it against a published design."],["m10","M",4,"Turbomachinery CFD","m8 t12","Multi-row steady and unsteady RANS with mixing planes.","A virtual wind tunnel for spinning blades.","Run a single blade-row case (e.g. NASA Rotor 37) and compare the speed line with test data."],["m11","M",5,"Stall inception & stability control","m4 t7","Spikes and modal waves, casing treatment and active control.","Spotting the first wobble of a spinning top before it falls.",null],["m12","M",5,"Flutter & forced response","m8 s5","Coupled fluid-structure vibration of blades.","A flag flapping in the wind: air and structure feeding each other.",null],["m13","M",5,"Unsteady rotor-stator interaction","m10","Wakes, potential fields, clocking and harmonic-balance methods.","Rowers feeling the wake of the boat in front.",null],["b1","B",1,"Combustion chemistry basics","f1","Fuel plus oxygen gives heat, CO2 and water; stoichiometry and heating value.","A cake recipe: get the ratio of fuel to oxygen wrong and it goes badly.","Compute the stoichiometric fuel-air ratio of kerosene and how much air a 777 burns per second at cruise."],["b2","B",2,"Flame temperature & equilibrium","b1 t1","Adiabatic flame temperature, dissociation and chemical equilibrium.","The hottest a campfire could ever get, if no heat escaped.",null],["b3","B",2,"Combustor architecture","a2","Annular and can combustors, swirlers, primary, intermediate and dilution zones.","A fireplace with a chimney: a fire zone first, then extra air to cool the gases.",null],["b4","B",3,"Chemical kinetics","b2 f4","Reaction rates, mechanisms and ignition delay.","Some reactions are slow rust, others a lightning flash; kinetics is the timing.","Use Cantera to compute ignition delay of a kerosene surrogate against temperature."],["b5","B",3,"Premixed & diffusion flames","b4 t6","Flame speed, stretch, stabilisation and flammability limits.","A gas-stove flame versus a candle flame: premixed versus diffusion.",null],["b6","B",3,"Atomisation & sprays","t6","Pressure-swirl and airblast atomisers, droplet size and evaporation.","Perfume spray versus pouring from the bottle: tiny drops burn fast.",null],["b7","B",3,"Ignition, relight & lean blowout","b5 b6","Starting at altitude and keeping the flame alight.","Lighting a match in a strong wind, and keeping it lit.",null],["b8","B",3,"Emissions: NOx, CO, UHC & soot","b4","How each pollutant forms and the trade-offs between them.","A car's exhaust test: everything that comes out besides CO2 and water.","Use Cantera to map thermal NOx against equivalence ratio and residence time."],["b9","B",4,"Low-emission combustors","b8 b5","Rich-quench-lean, lean-burn (e.g. TAPS) and lean premixed prevaporised concepts.","Burning lean, like a gas stove's clean blue flame, to make less NOx.",null],["b10","B",5,"Thermoacoustic instabilities","b9 i8","Flame-acoustic coupling that can shake a combustor apart, and how to damp it.","Microphone feedback squeal, but with fire.",null],["b11","B",5,"Turbulent combustion modelling","b5 t7","Flamelet, PDF and LES approaches to reacting flow.","Forecasting where every flicker of a bonfire will go.",null],["b12","B",2,"Jet fuels & specifications","b1","Jet A, Jet A-1 and JP-8: properties, freezing point and thermal stability.","Diesel versus petrol at the pump: jet fuel has its own strict recipe.",null],["b13","B",3,"Sustainable aviation fuels","b12","HEFA, Fischer-Tropsch, alcohol-to-jet and e-fuels, blending limits and lifecycle CO2.","Used cooking oil and farm waste turned into jet fuel.",null],["b14","B",4,"Contrails & non-CO2 effects","b8","Soot, water vapour and contrail cirrus and their climate impact.","The white trails behind planes, which can warm the planet more than you'd think.",null],["h1","H",2,"Conduction, convection & radiation","t1 f4","The three modes of heat transfer and simple resistance networks.","A spoon in hot soup (conduction), wind on your face (convection), sun on your skin (radiation).",null],["h2","H",3,"Convective correlations","h1 t6","Nusselt, Reynolds and Prandtl numbers, and estimating heat transfer coefficients.","Why a breeze cools you faster than still air, put into numbers.",null],["h3","H",4,"Internal blade cooling","h2 m6","Serpentine passages, rib turbulators, pin fins and impingement.","Cool air running through channels inside the blade, like veins carrying blood.",null],["h4","H",4,"Film cooling","h2","Blowing a protective layer of cool air over the surface, and its effectiveness.","Blowing on hot soup: a thin layer of cool air shields the surface.",null],["h5","H",3,"Thermal barrier coatings","h1 x5","Ceramic layers that drop metal temperature by 100 K or more.","An oven glove for turbine blades.",null],["h6","H",4,"Secondary air system","h2 s7","Internal flows that cool discs, seal cavities and balance bearing loads.","A building's hidden ventilation system, inside the engine.",null],["h7","H",3,"Combustor liner cooling","h2 b3","Effusion, film and tile cooling of the combustor walls.","A double-walled pan that keeps its outer wall cool.",null],["h8","H",5,"Conjugate heat transfer","h3 t12","Solving fluid and solid temperature together for accurate blade life.","Working out how hot the soup and the bowl get, together.",null],["h9","H",3,"Thermal management","h2","Oil and fuel heat exchangers and the growing heat loads of electrified aircraft.","A car radiator: oil and fuel swap heat to stay in the right range.",null],["h10","H",5,"Rotating-cavity heat transfer","h6","Buoyancy-driven flow and heat transfer in rotating disc cavities.","Air swirling inside a spinning salad bowl that is warm at the rim.",null],["h11","H",4,"Experimental heat transfer","h2","Liquid crystals, infrared thermography and transient techniques.","A thermal camera turning heat into a colour picture.","Measure a heat transfer coefficient on a heated plate in a fan jet with a thermal camera or thermocouples."],["h12","H",4,"Blade cooling design model","h3 h4","1D network models linking coolant flow to metal temperature and life.","Working out how much cooling a pot needs so it never boils over.","Build a 1D cooled-blade model in Python and find the coolant flow that keeps metal below 1,300 K."],["x1","X",1,"Materials science basics","f1","Atoms, crystals, grains and phases: why metals behave as they do.","Metals are oranges stacked in a crate; how they stack decides how strong they are.",null],["x2","X",2,"Mechanical properties","x1 f5","Stress-strain curves, strength, ductility, toughness and hardness.","A rubber band versus chewing gum: strength, stiffness and toughness are different things.","Analyse a published tensile test data set to extract modulus, yield and ultimate strength."],["x3","X",3,"Nickel superalloys","x2","Gamma-prime precipitation strengthening and why these alloys survive in turbines.","Reinforced concrete at the atomic scale: tiny cubes block slipping and cracks.",null],["x4","X",4,"Single-crystal & DS casting","x3","Removing grain boundaries to beat creep in turbine blades.","One giant crystal, like a single block of ice with no cracks between grains.",null],["x5","X",3,"Coatings","x3","Bond coats, aluminides, thermal and environmental barrier coatings.","Sunscreen and paint for metal.",null],["x6","X",3,"Titanium alloys","x2","Light, strong alloys for fans and compressors, and titanium fire risk.","As strong as steel at about half the weight, like a bike frame upgrade.",null],["x7","X",4,"Ceramic matrix composites","x2","SiC/SiC parts that run hotter than metal with less cooling.","Pottery that doesn't shatter: ceramic fibres woven inside ceramic.",null],["x8","X",3,"Polymer composite fan blades & cases","x2","Carbon-fibre fan blades and Kevlar-wrapped containment cases.","A carbon-fibre bicycle or tennis racket, shaped into a fan blade.",null],["x9","X",4,"Powder-metallurgy discs","x3","Fine-grain nickel discs for the highest-stressed rotating parts.","Pressing metal powder like a cake mix so every bit is identical.",null],["x10","X",3,"Forging, casting & machining","x2 f10","Investment casting, closed-die forging, blisks and precision machining.","A blacksmith's hammer, a chocolate mould and a precision lathe.",null],["x11","X",3,"Additive manufacturing","x10","3D-printed fuel nozzles, brackets and repair of blades.","A 3D printer that prints metal.",null],["x12","X",3,"Non-destructive testing","x2","Ultrasonic, eddy current, X-ray and fluorescent penetrant inspection.","An X-ray at the doctor's, for metal parts.","Try a dye-penetrant kit on a cracked metal part and document the indication."],["x13","X",4,"Oxidation, corrosion & degradation","x3","Hot corrosion, oxidation and rafting of superalloys in service.","Rust, but at 1,000 °C and much sneakier.",null],["x14","X",5,"Alloy design & ICME","x3 x9","Designing new alloys computationally with CALPHAD and multiscale models.","Inventing a new recipe on a computer before baking it.",null],["s1","S",2,"Centrifugal stress in blades & discs","f5 x2","Rotating parts pull themselves apart; hoop and radial stresses in discs.","Swing a bucket of water round your head and feel it pull outwards.","Compute the root stress of a fan blade at red-line speed with a simple tapered-beam model."],["s2","S",3,"Finite element analysis","s1 f8","Meshing, element types, boundary conditions and verifying results.","Cutting a part into thousands of tiny Lego bricks and solving each one.","Model a turbine disc in CalculiX and compare burst margin with hand calculation."],["s3","S",3,"Fatigue: LCF & HCF","x2","Low-cycle fatigue from flights and high-cycle fatigue from vibration; Goodman diagrams.","Bend a paperclip back and forth and it eventually snaps.",null],["s4","S",4,"Creep & lifing","s3 x3","Larson-Miller curves and calculating safe life of hot parts.","A bookshelf slowly sagging over the years under heavy books.",null],["s5","S",3,"Blade vibration & Campbell diagrams","f6 s1","Natural frequencies, engine-order excitation and resonance crossings.","A wine glass shattering when a singer hits its exact note.","Tap-test a metal ruler or blade, find its modes from a microphone recording, and draw a Campbell diagram."],["s6","S",4,"Rotordynamics","f6 s2","Critical speeds, unbalance response, whirl and stability of shafts.","A washing machine walking across the floor on its spin cycle.","Write a Jeffcott rotor model and then a transfer-matrix code to find the first two critical speeds."],["s7","S",3,"Bearings, seals & dampers","f6","Ball and roller bearings, labyrinth and brush seals, squeeze-film dampers.","Skateboard wheel bearings, for a shaft spinning at 10,000 rpm.",null],["s8","S",3,"Lubrication & oil system","s7","Oil pumps, scavenge, filters, chip detectors and oil cooling.","Engine oil in a car: it cools, cleans and lubricates.",null],["s9","S",3,"Gearboxes","s7","Accessory gearboxes and the fan reduction gear of geared turbofans.","Bicycle gears built to carry tens of thousands of horsepower.",null],["s10","S",4,"Containment, bird strike & FOD","s2 x8","Keeping a released blade inside the case and surviving ingested birds.","A safety cage that catches a flying blade.",null],["s11","S",4,"Fracture mechanics & damage tolerance","s3","Crack growth, Paris law and inspection intervals.","A chip in a windscreen: know how fast it grows and inspect before it spreads.",null],["s12","S",5,"Probabilistic design & lifing","s11 f7","Treating material and load scatter statistically to set part lives.","Planning for the weakest part in the batch, not the average one.",null],["s13","S",5,"Mistuning & nonlinear dynamics","s5 s6","Blade-to-blade variation, friction dampers and localisation of vibration.","A choir slightly out of tune, where small differences make some voices much louder.",null],["k1","K",2,"Control theory","f4","Feedback, Laplace transforms, stability and PID controllers.","Adjusting a shower by hand until it is just the right temperature.","Simulate a first-order spool model with a PID speed controller in Python and tune it."],["k2","K",3,"Engine control laws & limiters","k1 c4","Thrust setting by fan speed or EPR, acceleration schedules and protective limits.","Cruise control rules: accelerate smoothly and never exceed the limits.",null],["k3","K",3,"FADEC architecture","k2","Dual-channel electronic control, redundancy and fault accommodation.","Two pilots instead of one: if one computer fails, the other takes over.",null],["k4","K",2,"Fuel system","a2","Pumps, metering valves, manifolds and fuel nozzles.","A heart pumping exactly the right amount of blood.",null],["k5","K",3,"Variable geometry & actuators","k4 m4","Variable stator vanes, bleed valves and their scheduling.","Venetian blinds that open and close to manage the airflow.",null],["k6","K",2,"Engine sensors","f1","Thermocouples, EGT, pressure transducers and speed pickups.","A meat thermometer and a tyre pressure gauge.",null],["k7","K",4,"Vibration & oil debris monitoring","k6 s6","Accelerometers, tracking filters and magnetic chip detectors.","A doctor's stethoscope listening to the engine.",null],["k8","K",2,"Starting, ignition & accessories","k4","Air and electric starters, igniters and the start sequence.","Starting a lawnmower: spin it up first, then light it.",null],["k9","K",3,"Bleed & electrical power extraction","k8","Customer bleed, generators and their effect on engine performance.","Borrowing a little engine power to run the plane's electrics and cabin air.",null],["k10","K",5,"Model-based & robust control","k2 f3","On-board engine models, state estimation and robust multivariable control.","A smart thermostat that predicts how the house will warm up.",null],["k11","K",4,"Certified software & hardware","k3","DO-178C and DO-254 assurance for flight-critical code.","The strictest homework checking in the world, for software.",null],["k12","K",3,"Anti-ice & environmental systems","k9","Inlet anti-icing and supplying cabin air.","A car's heated windscreen, for the engine's inlet.",null],["k13","K",2,"Instrumentation lab","k6 f9","Building and calibrating a small sensor rig.","Building your own little weather station.","Wire a K-type thermocouple and pressure sensor to an Arduino and log a heat-gun test in Python."],["o1","O",3,"Test cells & correlation","c4 k6","Indoor and outdoor test beds, measurement uncertainty and cell correlation.","A treadmill fitness test for engines.",null],["o2","O",3,"Certification basis","a2","EASA CS-E, FAA 14 CFR Part 33 and ICAO environmental annexes.","A driving licence for engines.",null],["o3","O",4,"Certification tests","o2 s10","Blade-off, bird ingestion, ice, water, hail and 150-hour endurance tests.","Car crash tests, but firing birds, ice and hail at the engine.",null],["o4","O",4,"Reliability & safety analysis","f7 o2","FMEA, fault trees, ARP4761 and ETOPS in-flight shutdown rates.","Checking every way a bridge could fail before opening it.",null],["o5","O",2,"Maintenance philosophy","a2","On-condition maintenance, life-limited parts and modular design.","Servicing a car by its condition, not just the calendar.",null],["o6","O",2,"Borescope inspection","o5","Looking inside an assembled engine to find damage.","An endoscope camera, peeking inside without taking anything apart.","Use a cheap USB borescope inside a car engine or lawnmower and grade what you see."],["o7","O",3,"Shop visits & overhaul","o5","Disassembly, repair, part replacement and performance restoration.","A full car restoration in a workshop.",null],["o8","O",3,"Engine health monitoring","k6 o5","Trend monitoring of EGT, fuel flow and vibration from flight data.","A smartwatch noticing your resting heart rate creeping up.","Plot EGT margin trends from the NASA C-MAPSS turbofan degradation data set."],["o9","O",4,"Gas path diagnostics","o8 c11","Isolating which component has degraded from measured deltas.","A doctor using test results to work out which organ is the problem.",null],["o10","O",5,"Prognostics & machine learning","o9 f7","Remaining useful life prediction with physics and data models.","Predicting when your tyres will wear out from how you drive.","Train a remaining-useful-life model on C-MAPSS and compare with a physics-informed baseline."],["o11","O",5,"Digital twins","o10 c10","Per-engine models that update with fleet data to plan maintenance.","A virtual copy of your engine that ages alongside the real one.",null],["o12","O",3,"Engine economics","o5","Cost of ownership, shop-visit costs and power-by-the-hour contracts.","Leasing versus buying a car, but for engines.",null],["o13","O",3,"Operations & EGT margin","c4","Derate, flight envelope, hot-and-high operation and EGT margin erosion.","Not flooring the accelerator every time, so the car lasts longer.",null],["o14","O",4,"Capstone: run a model turbojet","o1 k13 c6","Instrument and run a hobby-class micro turbojet under supervision, then match a cycle model to it.","Building and test-firing a model engine, like a rocketry club.","With a club or university lab and proper safety, log thrust, EGT, rpm and fuel flow from a micro turbojet and calibrate your cycle model."],["n1","N",2,"Climate targets & roadmaps","b1","Net-zero goals, CORSIA, ICAO CO2 standard and technology roadmaps.","A diet plan for aviation's carbon footprint.",null],["n2","N",3,"Geared & ultra-high-bypass fans","a11 c6","Bigger, slower fans and the gearbox, nacelle and weight challenges.","An even bigger, slower oar for rowing.",null],["n3","N",4,"Open rotor & open fan","n2 i10","Unducted fans for a step change in propulsive efficiency, and their noise.","Taking the casing off a fan so it can be bigger still.",null],["n4","N",4,"Hybrid-electric propulsion","k9 c9","Series, parallel and turboelectric architectures.","A hybrid car, but flying.","Size a parallel-hybrid power train for a 50-seat regional aircraft and compare fuel burn."],["n5","N",3,"Electric machines & power electronics","f4","Motors, generators, inverters and batteries for aircraft.","The motor and battery in an electric car.",null],["n6","N",4,"Hydrogen combustion","b9","Fast-burning hydrogen, flashback and micromix combustors.","Burning hydrogen: a fast, hot flame that likes to flash backwards.",null],["n7","N",4,"Cryogenic hydrogen systems","h2","Liquid hydrogen tanks, boil-off and fuel heating.","A super-cold flask holding liquid hydrogen at -253 °C.",null],["n8","N",4,"Fuel cells","b2 n5","PEM and solid oxide fuel cells as aircraft power sources.","A battery you refuel instead of recharge.",null],["n9","N",5,"Pressure-gain & detonation combustion","b5 t9","Rotating detonation engines and constant-volume combustion.","A chain of tiny explosions chasing each other round a ring.",null],["n10","N",5,"Hypersonic & combined cycles","a7 i2","Scramjets, turbine-based combined cycle and precooled engines.","Flying so fast that the air does all the squeezing for you.",null],["n11","N",4,"Intercooled & recuperated cycles","c6 h2","Heat exchangers inside the engine to raise efficiency.","Cooling the air between squeezes so the next squeeze takes less effort.",null],["n12","N",4,"Distributed propulsion","i7 n4","Many small propulsors spread across the airframe.","Many small fans along the wing instead of two big ones.",null],["n13","N",5,"MDO & uncertainty quantification","f13 c9 f7","Optimising engine and aircraft together under uncertainty.","Designing the whole car at once instead of each part on its own.","Couple your cycle model to an optimiser (e.g. OpenMDAO) and find the minimum-fuel bypass ratio for a mission."]];
+
+/* ================================================================
+   01 core: switches, data, storage, state, ramp, stops, next-up
+   ================================================================ */
+const W_ = window, D_ = document;
+const SW = (() => {
+  const o = {};
+  const add = s => String(s || '').replace(/^[?#]/, '').split(/[&,;]/).forEach(p => {
+    if (!p) return; const m = p.match(/^([a-z]+)(?:[=-](.*))?$/i); if (!m) return;
+    o[m[1].toLowerCase()] = m[2] === undefined ? '1' : decodeURIComponent(m[2]);
+  });
+  try { const h = location.hash; if (/^#(proof|nogl|debug|rm|nointro|tier|stop|th|heat|explode|course|module|concept|theme|detail|xk|part|cond|phys|pcard|units|dt|exp)/.test(h)) add(h); } catch (e) {}
+  if (W_.__JET_PROOF) o.proof = '1';
+  if (W_.__JET_OPTS) Object.assign(o, W_.__JET_OPTS);
+  return o;
+})();
+const PROOF = SW.proof === '1';
+const DEBUG = SW.debug === '1';
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => t * t * (3 - 2 * t);
+const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (s, r) => (r || D_).querySelector(s);
+const $$ = (s, r) => Array.from((r || D_).querySelectorAll(s));
+const fmtInt = n => Math.round(n).toLocaleString('en-GB');
+const now = () => (W_.performance && performance.now) ? performance.now() : Date.now();
+const errlog = [];
+const safe = (name, f) => { try { return f(); } catch (e) { errlog.push(name + ': ' + (e && e.message)); try { console.error('[jet] ' + name, e); } catch (_) {} } };
+
+/* ---------- data ---------- */
+const LV = ['', 'Beginner', 'Intermediate', 'Advanced', 'Graduate', 'PhD'];
+const MOD = {}; MODS.forEach(([k, name, tag, hook]) => MOD[k] = { k, name, tag, hook, ids: [] });
+const NODES = CONS.map(([id, m, l, name, pre, sum, an, ho], i) => ({ id, m, l, name, pre: pre ? pre.split(' ') : [], sum, an, ho, i, kids: [] }));
+const BY = {}; NODES.forEach(n => { BY[n.id] = n; MOD[n.m].ids.push(n.id); });
+NODES.forEach(n => n.pre.forEach(p => BY[p] && BY[p].kids.push(n.id)));
+const LEGS = [
+  ['First steps', "What an engine is, and the tools you'll need", 'A F'],
+  ['Core science', 'How air, heat and metal behave', 'T X'],
+  ['Engine core', 'The cycle, the blades and the fire', 'C M B'],
+  ['Hot section and structure', 'Staying cool and staying in one piece', 'H S'],
+  ['Integration', 'The doorways and the brain', 'I K'],
+  ['Life and future', 'Keeping engines healthy, and what comes next', 'O N']
+].map(([t, p, ks]) => ({ t, p, ks: ks.split(' ') }));
+const LEGOF = {}, LEGPOS = {}; LEGS.forEach((g, i) => g.ks.forEach((k, j) => { LEGOF[k] = i; LEGPOS[k] = j; }));
+const ROUTE = LEGS.flatMap(g => g.ks);
+
+/* ---------- storage ---------- */
+let storageOK = true;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { storageOK = false; return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { storageOK = false; } }
+};
+try { localStorage.setItem('jet-tree-probe', '1'); localStorage.removeItem('jet-tree-probe'); } catch (e) { storageOK = false; }
+
+let learned = new Set();
+try { const a = JSON.parse(store.get('jet-tree-learned') || '[]'); if (Array.isArray(a)) a.forEach(id => { if (BY[id]) learned.add(id); }); } catch (e) {}
+const PROFS = { new: ['New to this', "I'll assume nothing and keep to the essentials.", 0, 2], student: ['Student', "I'll assume school physics and take you to MSc level.", 2, 4], research: ['Researcher', "I'll assume a degree and show everything, including open research questions.", 3, 5] };
+const saveLearned = () => store.set('jet-tree-learned', JSON.stringify([...learned]));
+
+/* ---------- state (single source of truth) ---------- */
+const S = {
+  layer: 'stage', stage: 'overview', stop: null,
+  exploded: false, heat: false, throttle: 1,
+  course: null, search: false,
+  profile: PROFS[store.get('jet-tree-prof')] ? store.get('jet-tree-prof') : 'new',
+  webgl: false, tier: 'medium', reducedMotion: false,
+  xk: 0, xsel: null, xspool: store.get('jet-tree-xspool') !== '0',
+  detail: SW.detail === '1' || store.get('jet-tree-detail') === '1',
+  cond: SW.cond === 'cruise' || SW.cond === 'takeoff' ? SW.cond : (store.get('jet-tree-cond') === 'cruise' ? 'cruise' : 'takeoff'),
+  phys: null, pcard: false,
+  units: SW.units === 'eng' || SW.units === 'plain' ? SW.units : (store.get('jet-tree-units') || (store.get('jet-tree-prof') === 'research' ? 'eng' : 'plain'))
+};
+let tourMax = (() => { const v = store.get('jet-tree-tour'); return v === 'done' ? 'done' : (v != null && !isNaN(+v) ? clamp(+v, 0, 7) : null); })();
+const introSeen = store.get('jet-tree-intro') === '1';
+try { S.reducedMotion = SW.rm === '1' || !!(W_.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+
+/* ---------- temperature ramp ---------- */
+const RAMP = [[0, '#3f9cff'], [.15, '#8fd0ff'], [.37, '#ffd9a0'], [.60, '#ff9a3c'], [.82, '#ff4f00'], [1, '#fff1d6']]
+  .map(([t, h]) => [t, parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+const tOfT = T => clamp((T - 15) / 1585, 0, 1);
+function rampRGB(t) {
+  t = clamp(t, 0, 1);
+  for (let i = 1; i < RAMP.length; i++) if (t <= RAMP[i][0]) {
+    const a = RAMP[i - 1], b = RAMP[i], k = (t - a[0]) / (b[0] - a[0]);
+    return [lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)];
+  }
+  return RAMP[RAMP.length - 1].slice(1);
+}
+const rampCSS = (t, a) => { const c = rampRGB(t).map(Math.round); return a == null ? `rgb(${c})` : `rgba(${c},${a})`; };
+
+/* ---------- the eight stops ---------- */
+const STOPS = [
+  { id: 'inlet', name: 'Inlet', x: -4.7, title: 'The engine takes a breath',
+    body: 'At take-off this engine swallows more than a tonne of air every second. The smooth, rounded lip is there to guide that air in gently, so the fan behind it meets a calm, even flow and not a gusty mess.',
+    like: 'The flared bell of a trumpet. Shape the opening well and the air slips in smoothly.',
+    tryIt: 'Drag round to the front and look straight down the intake. That spiral on the nose tells ground crew the fan is turning.',
+    foot: 'Numbers come from a live calculation of a generic large engine, rounded.', deeper: ['I'],
+    tryAct: { label: 'Look down the intake', kind: 'look', az: 86, el: 2 } },
+  { id: 'fan', name: 'Fan', x: -3.0, title: 'The fan does most of the pushing',
+    body: 'Here is the surprise. About nine-tenths of the air never goes near the fire. The fan pushes it straight down the outer duct and out the back, and that gentle shove on a huge amount of air makes most of the thrust. Only the inner tenth carries on into the core.',
+    like: 'Rowing with a big oar beats splashing with a spoon. Move lots of air gently.',
+    tryIt: 'Turn on Heat view. See how the outer stream stays blue all the way to the exit.', deeper: ['M', 'A'],
+    tryAct: { label: 'Turn on Heat view', labelOn: 'Turn off Heat view', kind: 'heat' } },
+  { id: 'compressor', name: 'Compressor', x: -0.2, title: 'Squeezed forty times over',
+    body: "Row after row of small spinning blades each squeeze the air a little more. Look how the blades shrink towards the back: the same air now fits in a fraction of the space. Squeezing alone heats it to more than 600 °C, and we haven't burned a drop of fuel yet.",
+    like: 'A bicycle pump getting hot in your hand as you pump.',
+    tryIt: 'Pull the thrust lever down to Idle and watch the pressure fall from 40 times to about 4. Then push it back.', deeper: ['M', 'T'],
+    tryAct: { label: 'Pull back to idle', kind: 'sweep', sweep: 'idle' } },
+  { id: 'combustor', name: 'Combustor', x: 0.6, title: 'Fire in a hurricane',
+    body: "Now we add fuel, as a fine mist, and burn it. The gas reaches about 1,600 °C, hotter than the melting point of the metal around it. Notice that the pressure hardly changes: the fire's job is to add energy, not squeeze.",
+    like: 'Keeping a candle lit in a hurricane, by sheltering the flame and feeding in air a little at a time.',
+    tryIt: 'Push the lever to Take-off and watch the flame brighten. That is a few litres of fuel every second.', deeper: ['B'],
+    tryAct: { label: 'Push to take-off', kind: 'sweep', sweep: 'takeoff' } },
+  { id: 'turbine', name: 'Turbine', x: 2.65, title: 'The turbine takes its share',
+    body: 'The hot gas rushes through the turbine and spins it, like wind through a windmill. That spin is what drives the fan and compressor at the front. The first blades sit in gas hotter than their own melting point, and survive because cool air flows inside them and out through tiny holes.',
+    like: 'A windmill in a hurricane of fire, wearing an oven glove and blowing on itself to stay cool.',
+    tryIt: 'Look at the change under each number. The gas has given up about 1,000 °C and nearly all its pressure since the combustor. That energy went into the shafts.', deeper: ['H', 'X'] },
+  { id: 'nozzle', name: 'Nozzle', x: 3.4, title: "Out the back, and that's the push",
+    body: 'What is left of the hot gas leaves through the nozzle at more than 400 metres a second, wrapped in the cooler stream from the fan. Throwing all that air backwards is what pushes the aircraft forwards. That is all thrust is.',
+    like: 'Let go of an untied balloon. Air rushes out one way and the balloon flies the other.',
+    tryIt: 'Orbit round to look up the tailpipe at the turbine you just left.', deeper: ['I', 'C'],
+    tryAct: { label: 'Look up the tailpipe', kind: 'look', az: -82, el: 4 } },
+  { id: 'shafts', name: 'Shafts', x: null, title: 'Two shafts, one inside the other',
+    body: "I've hidden the casings so you can see the backbone. The blue set is the fan, the small booster behind it and the turbine that drives them both. The amber set is the compressor and its own turbine, spinning about four times faster on a hollow shaft around the first. Nothing else connects them: each turbine simply drives whatever is on its shaft.",
+    like: 'A washing machine on its spin cycle, except it must run smoothly at ten thousand turns a minute for years.',
+    tryIt: 'Pull the lever to idle. The fan drops to under a third of its speed. The core keeps more than half.', deeper: ['S'],
+    tryAct: { label: 'Sweep the lever', kind: 'sweep', sweep: 'idle' } },
+  { id: 'control', name: 'Control', x: null, title: 'The brain on the side',
+    body: "This box is the engine's computer, called a FADEC. You ask for thrust with the lever, and it decides exactly how much fuel to send, many times a second, while watching dozens of sensors so that nothing gets too hot or spins too fast. It sits out here on the fan case because this is the coolest place on the engine.",
+    like: 'Cruise control in a car. You say how fast, and it works the pedal, smoothly and never past the limits.',
+    tryIt: "Move the thrust lever. You have just done the FADEC's job request: watch the fuel flow follow.", deeper: ['K'],
+    tryAct: { label: 'Sweep the lever', kind: 'sweep', sweep: 'idle' } }
+];
+const PARTS = STOPS.map(s => s.id);
+
+/* readouts (§6.3, physics.md 2.2): every number is a read of PH.at(th), the one solved point; th in 0..1 */
+const tempAtStop = (i, th) => PH.at(th).view.stops[i].T;
+const presAtStop = (i, th) => PH.at(th).view.stops[i].P;
+const roundT = T => Math.abs(T) > 100 ? Math.round(T / 10) * 10 : Math.round(T);
+const roundP = P => P < 10 ? Math.round(P * 10) / 10 : Math.round(P);
+function readouts(i, th) {
+  if (i == null) return null;
+  const pt = PH.at(th), q = pt.perf, cr = pt.condId === 'cruise';
+  if (i <= 5) {
+    const T = roundT(pt.view.stops[i].T), P = roundP(pt.view.stops[i].P);
+    const pr = i === 0 && cr ? { v: P, pre: '~', unit: '×', label: 'Pressure, from speed alone', sl: 'pressure, from speed alone', dec: 1 }
+      : P <= 1.0001 ? { v: 1, pre: '', unit: '×', label: i === 5 ? 'Pressure, back to outside' : 'Pressure, same as outside', sl: i === 5 ? 'pressure, back to outside' : 'pressure, same as outside', dec: 0 }
+      : { v: P, pre: '~', unit: '×', label: 'Pressure', sl: 'pressure', dec: P < 10 ? 1 : 0 };
+    return [{ v: T, pre: '~', unit: '°C', label: 'Air temperature', sl: '', dec: 0, sep: 1 }, pr, signature(i, pt)];
+  }
+  if (i === 6) return [{ v: rpm50(q.N1), pre: '~', unit: 'rpm', label: 'Fan shaft', sl: 'fan', dec: 0, sep: 1 },
+                       { v: rpm50(q.N2), pre: '~', unit: 'rpm', label: 'Core shaft', sl: 'core', dec: 0, sep: 1 }];
+  const pct = Math.round(100 * q.F / PH.ref.perf.F), F = q.F / 1000;
+  return [{ v: F < 0.5 ? 0 : F, pre: F < 0.5 ? '~' : '', unit: 'kN', label: F < 0.5 ? 'Thrust, about zero' : `Thrust, ${pct}% of take-off`, sl: 'thrust', dec: 0, sep: 1 },
+          { v: q.fuelLps, pre: '', unit: 'L/s', label: 'Fuel flow', sl: 'fuel', dec: q.fuelLps < 1 ? 2 : 1 },
+          { txt: pt.limit || 'your lever', label: 'Held by', sl: 'held by', v: 0, dec: 0 }];
+}
+/* change since the previous stop (air stops 1..5 only) */
+function roDeltas(i, th) {
+  if (i == null || i < 1 || i > 5) return null;
+  const pn = 'since the ' + STOPS[i - 1].name.toLowerCase();
+  const T0 = roundT(tempAtStop(i - 1, th)), T1 = roundT(tempAtStop(i, th)), P0 = roundP(presAtStop(i - 1, th)), P1 = roundP(presAtStop(i, th));
+  const dT = T1 - T0, dP = P1 - P0;
+  const t = Math.abs(dT) / Math.max(T0, T1, 1) < .01 ? { dir: '', txt: 'unchanged ' + pn, sr: 'unchanged' } : { dir: dT > 0 ? 'up' : 'dn', txt: `${fmtInt(Math.abs(dT))} °C ${pn}`, sr: `${dT > 0 ? 'up' : 'down'} ${fmtInt(Math.abs(dT))} degrees ${pn}` };
+  const ad = roundP(Math.abs(dP));
+  const p = Math.abs(dP) / Math.max(P0, P1, 1) < .06 ? { dir: '', txt: 'almost unchanged', sr: 'almost unchanged' } : { dir: dP > 0 ? 'pu' : 'pd', txt: `${ad}× ${pn}`, sr: `${dP > 0 ? 'up' : 'down'} ${ad} times ${pn}` };
+  return [t, p];
+}
+/* one colour per stop (item 14) */
+function stopColour(i, th) { if (i == null) return '#f4f1ea'; if (i === 6) return '#7fb2ff'; if (i === 7) return '#f4f1eab8'; return rampCSS(tOfT(tempAtStop(i, th))); }
+const detentName = v => v >= 95 ? 'Take-off' : v >= 75 ? 'Climb' : v >= 40 ? 'Cruise' : 'Idle';
+
+/* module homes on the engine (§2.9) */
+const MODHOME = {
+  F: { stop: null }, A: { stop: null }, T: { stop: 2, r: [[-2.98, -0.15]] }, C: { stop: null, heat: true },
+  I: { stop: 0, r: [[-5.0, -3.9], [2.7, 4.5]] }, M: { stop: 2, r: [[-3.8, -0.15]] }, B: { stop: 3, r: [[-0.15, 1.0]] },
+  H: { stop: 4, r: [[1.0, 2.7]] }, X: { stop: 4, r: [[1.0, 2.7]] }, S: { stop: 6, shafts: true }, K: { stop: 7, fadec: true },
+  O: { stop: null, exploded: true }, N: { stop: 1, r: [[-3.8, -2.2]] }
+};
+/* module deep dives (empty until they are written). Shape:
+   DIVES.F = { title: 'Foundations', mins: 25, blurb: '...', href: '#dive-f' or 'https://...' }
+   Modules without an entry render nothing. */
+const DIVES = Object.assign({}, W_.__JET_DIVES || {});
+const diveProg = k => { const v = parseFloat(store.get('jet-dive-' + k)); return isNaN(v) ? 0 : clamp(v, 0, 1); };
+const isPlainHome = k => { const h = MODHOME[k]; return h.stop == null && !h.heat && !h.exploded; };
+
+/* ---------- next up (§5.8) ---------- */
+function nextUp(n, prof, learnedSet) {
+  prof = prof || S.profile; learnedSet = learnedSet || learned;
+  const assumed = PROFS[prof][2], ceil = PROFS[prof][3];
+  const known = id => learnedSet.has(id) || BY[id].l <= assumed;
+  const c = NODES.filter(x => !known(x.id) && x.pre.every(p => known(p) || BY[p].l === 1))
+    .sort((a, b) => LEGOF[a.m] - LEGOF[b.m] || a.l - b.l || LEGPOS[a.m] - LEGPOS[b.m] || a.i - b.i);
+  const pref = c.filter(x => x.l <= ceil), list = pref.length ? pref : c;
+  const out = [], per = {};
+  for (const x of list) { if ((per[x.m] || 0) >= 2) continue; per[x.m] = (per[x.m] || 0) + 1; out.push(x); if (out.length >= n) break; }
+  return out;
+}
+function modStats(k) { const ids = MOD[k].ids; const done = ids.filter(id => learned.has(id)).length; return { total: ids.length, done }; }
+function trailOrder(k) { return MOD[k].ids.map(id => BY[id]).sort((a, b) => a.l - b.l || a.i - b.i); }
+
+/* ---------- "Real vs simplified" notes (accuracy pass A6). out: [label, pin id or null] ---------- */
+const NOTE_FOOT = "A generic engine, not any one maker's. Numbers come from a live calculation of a generic large engine, rounded.";
+const REAL = [
+  { yes: ['A rounded lip and a short duct that steady the air before it meets the fan.', 'The size: a fan about 3 m across, taking in over a tonne of air a second at take-off.'],
+    simp: ['A real intake is not perfectly round. Its lip is thicker at the bottom and the whole intake tilts down a few degrees to face the oncoming air.', 'The flow lines show the path and the temperature. They are not a measurement of the real flow.'],
+    out: [['Acoustic lining', 'lining'], ['Ice protection for the lip', null], ['The pylon that hangs the engine from the wing', null]] },
+  { yes: ['Eighteen wide, swept blades, twisted 47° from root to tip because the tip moves about three and a half times faster than the root.', 'About nine parts in ten of the air goes round the core. Engineers call that a bypass ratio of about 9 to 1.', 'At take-off the blade tips travel faster than sound.'],
+    simp: ['Real blades are hollow titanium or carbon fibre with a metal leading edge. Ours are solid and all share one smooth shape.', 'The gap between the blade tips and the case is drawn wider than the real few millimetres.'],
+    out: [['Thrust reverser', 'cascade'], ['The soft lining the tips rub into', null], ['How each blade locks into the disc', null]] },
+  { yes: ['Three booster stages on the fan shaft, then nine stages on the faster core shaft. Each stage is a spinning row followed by a fixed row.', 'The passage shrinks to a fifth of its area through the nine core stages, because the air is getting denser.', 'Forty to one is typical of a large modern engine. The newest reach 50 or 60 to one.'],
+    simp: ['Blade counts are believable, not copied from a real engine, and every row uses one of two blade shapes.', 'The last rows are drawn slightly taller than real ones, which are only about 3 cm high.', 'The lever now follows a real cycle calculation, with one shortcut: every part keeps nearly the same efficiency at all powers.', 'A real engine loses more at idle, and moves its vanes and valves to cope.'],
+    out: [['Variable vanes', 'vsv'], ['Bleed valves', 'vbv'], ['Air tapped off for the cabin and for cooling', 'offtake']] },
+  { yes: ['One ring-shaped chamber with 18 fuel nozzles. Only about a third of the air burns straight away. The rest cools the walls and thins the gas.', 'Pressure falls by only about 5 per cent across it.', '1,600 °C is the gas leaving for the turbine at take-off. The heart of the flame is hotter still, above 2,000 °C.'],
+    simp: ['It is drawn about twice its true size so you can see inside. A real one is only about as long as your forearm.', 'The flames are tidy cones. Real flames are a swirling, turbulent ring.'],
+    out: [['Thousands of small cooling holes in the liner', null], ['Igniters', 'igniter'], ['Fuel manifold', 'manifold']] },
+  { yes: ['Two stages drive the core compressor. Five larger stages drive the fan and booster. Each stage has fixed vanes first, to aim the gas at the blades.', 'The gas arrives hotter than the melting point of the blades and leaves about 1,000 °C cooler. That drop is the energy the turbine has taken out.'],
+    simp: ['Our blades are solid and smooth. A real first-stage blade is a hollow single crystal of nickel alloy with a ceramic coat and hundreds of cooling holes.', 'The first-stage blades are drawn about one and a half times their true height.', 'Real low-pressure stages have more, thinner blades, joined at their tips by a ring.'],
+    out: [['Cooling holes', 'holes'], ['Air passages inside the blades and discs', null], ['Case cooling that controls the tip gap', null]], blade: true },
+  { yes: ['Two separate streams leave: a hot core jet at more than 400 m/s inside a cooler, slower fan stream at under 300 m/s.', 'Both nozzles are plain narrowing ducts. An airliner engine has no moving nozzle parts and no afterburner.'],
+    simp: ['The glowing plumes are there so you can see the jets. Real exhaust is almost invisible.', '"1x pressure" means the gas has expanded all the way back to outside pressure.', 'At cruise the fan stream leaves at the speed of sound with pressure to spare. Engineers call that a choked nozzle.'],
+    out: [['Thrust reverser, which turns the fan stream on landing and leaves the hot jet alone', 'cascade'], ['The pylon and its fairings', null], ['Sawtooth nozzle edges that some engines use to cut noise', null]] },
+  { yes: ['Two shafts with nothing mechanical joining them. At take-off the fan shaft turns at about 2,600 rpm and the core shaft at about 10,500.', 'The fan shaft also carries the three booster stages.', 'Some engines add a third shaft, or a gearbox so the fan can turn more slowly.'],
+    simp: ['The shafts are plain tubes. Real ones are stepped, splined and bolted to the discs through cones.', 'Five bearings are shown bare. Real ones sit in sealed, oil-fed chambers held by frames that cross the gas path.', 'The shafts are drawn turning far slower than life, and the core is drawn three times faster than the fan. The true ratio is four.'],
+    out: [['Seals', 'seals'], ['The oil system', null], ['The shaft that drives the accessory gearbox', 'agb']] },
+  { yes: ['A FADEC is two computers in one box. Each can run the engine alone, so one fault never stops it.', 'It sits on the fan case because that is the coolest place on the engine.', 'It does more than meter fuel. It also moves the variable vanes and the bleed valves.', 'It holds the engine inside limits. Here there are two: gas temperature and fan speed.'],
+    simp: ['One box and two cables stand in for the computer, hundreds of metres of wiring, dozens of sensors, a fuel metering unit and many valves.', 'Fuel flow is a round figure: about 3 litres a second at take-off and under a fifth of a litre at idle. The idle figure is optimistic: see the compressor\'s note.'],
+    out: [['Accessory gearbox, starter, generator and pumps', 'agb'], ['Fuel, oil and hydraulic pipes', null], ['The sensors themselves', null]] }
+];
+REAL.forEach((r, i) => STOPS[i].real = r);
+
+/* ---------- engineering-detail pins (A4). a: [x, r or 'rc+d', phi], g: the group it rides with ---------- */
+const PINS = [
+  [0, 'lining', 'Acoustic lining', [-4.05, 1.93, 250], 'gNacelle', 'Perforated panels that soak up fan noise.'],
+  [0, 'ice', 'Ice protection', [-4.92, 1.98, 60], 'gInlet', 'Hot air or heaters keep ice off the lip. Not drawn.'],
+  [1, 'fanblade', 'Swept, wide blades', [-3.60, 1.70, 70], 'gFan', 'Twisted 47° root to tip. The tips beat the speed of sound at take-off.'],
+  [1, 'ogv', 'Outlet guide vanes', [-2.40, 1.60, 200], 'gNacelle', "Fixed vanes that take the swirl back out of the fan's air."],
+  [1, 'containment', 'Containment case', [-3.50, 2.06, 126], 'gNacelle', 'Strong enough to catch a blade if one ever breaks off.'],
+  [1, 'cascade', 'Reverser cascades', [-1.10, 2.09, 128], 'gCowls', 'On landing, doors block the fan duct and these vanes turn the air forwards.'],
+  [2, 'vsv', 'Variable vanes', [-1.54, 'rc+.10', 112], 'gHPC', 'They turn to keep the airflow steady at low power.', 1],
+  [2, 'vbv', 'Bleed valves', [-2.14, 'rc+.03', 118], 'gBooster', 'They open at low power to let spare air out.', 1],
+  [2, 'offtake', 'Bleed offtake', [-0.95, 'rc+.14', 118], 'gHPC', 'Taps air for the cabin, for anti-icing and to cool the turbine.'],
+  [3, 'manifold', 'Fuel manifold', [0.03, 1.10, 115], 'gComb', 'A ring pipe that feeds all 18 nozzles evenly.'],
+  [3, 'igniter', 'Igniter', [0.30, 1.08, 120], 'gComb', 'Sparks only at start-up. After that the flame keeps itself alight.'],
+  [3, 'dilution', 'Dilution air', [0.60, 0.92, 200], 'gComb', 'Extra air let in through the liner to cool the gas for the turbine.'],
+  [4, 'holes', 'Cooling holes', [1.13, 0.86, 80], 'gHPT', 'Cool air flows inside each blade and out through tiny holes.'],
+  [4, 'ngv', 'Guide vanes', [1.04, 0.80, 60], 'gHPT', 'Fixed vanes aim the gas at the spinning blades.'],
+  [4, 'tcc', 'Tip clearance control', [1.25, 0.97, 115], 'gHPT', 'Cooling the case shrinks it round the blade tips. Not drawn.'],
+  [5, 'frame', 'Rear frame', [2.82, 1.10, 112], 'gNozzle', 'Twelve struts carry the rear bearing and straighten the flow.'],
+  [5, 'plug', 'Exhaust plug', [3.80, 0.34, 60], 'gNozzle', 'Shapes the exit so the gas speeds up smoothly.'],
+  [6, 'thrustb', 'Thrust bearing', [-3.05, 0.25, 60], 'gShaft', "A ball bearing. It takes the fan's forward pull."],
+  [6, 'roller', 'Roller bearing', [2.56, 0.22, 60], 'gShaft', 'Rollers let the shaft grow as it heats up.'],
+  [6, 'seals', 'Seals', [-1.93, 0.34, 60], 'gShaft', 'Rings of fine teeth keep the oil in and the hot air out.'],
+  [7, 'agb', 'Accessory gearbox', [-3.26, 2.23, 143], 'gCtl', 'Driven by the core shaft. It turns the pumps and the generator.'],
+  [7, 'starter', 'Starter', [-2.92, 2.19, 140], 'gCtl', 'Spins the core up until the fire can take over.'],
+  [7, 'generator', 'Generator', [-2.89, 2.21, 146.5], 'gCtl', "Makes the aircraft's electricity."],
+  [7, 'harness', 'Harness', [-2.05, 2.08, 128], 'gCtl', 'Wiring to the sensors and valves.']
+].map(([stop, id, name, a, g, line, moves]) => ({ stop, id, name, a, g, line, moves: !!moves }));
+const pinsAt = i => PINS.filter(p => p.stop === i);
+const pinById = id => PINS.find(p => p.id === id);
+
+/* ---------- the teardown's eleven parts (B3) ---------- */
+const XPARTS = [
+  { id: 'inlet', grps: ['gInlet'], x: [-5.00, -4.25], r: 2.22, name: 'Inlet cowl', role: 'Smooths the air on its way in', shaft: 'fixed', stop: 0, mods: ['I'],
+    text: "A smooth ring that gathers the air and feeds it evenly to the fan. It belongs to the aircraft's nacelle, not the engine, and bolts to the front of the fan case.", facts: () => ['About 3 m across', 'Lined to soak up noise'] },
+  { id: 'fan', grps: ['gFan'], x: [-4.45, -3.25], r: 1.99, name: 'Fan', role: 'Makes most of the thrust', shaft: 'LP', stop: 1, mods: ['M', 'A'],
+    text: 'Eighteen wide blades on one disc. It moves over a tonne of air a second and makes most of the thrust.', facts: () => [`${FAN_N} blades`, 'Tips beat the speed of sound at take-off'] },
+  { id: 'case', grps: ['gNacelle'], x: [-4.25, -1.90], r: 2.05, name: 'Fan case', role: 'Holds the fan, guides its air', shaft: 'fixed', stop: 1, mods: ['S'],
+    text: 'A strong ring round the fan, built to hold a broken blade. Behind the fan, fixed vanes take the swirl out of the air.', facts: () => [`${OGV_N} guide vanes`, 'Carries the control unit'] },
+  { id: 'control', grps: ['gCtl'], x: [-3.66, -1.78], r: 2.30, name: 'Control unit', role: "The engine's computer", shaft: 'fixed', stop: 7, mods: ['K'],
+    text: "The engine's computer, the FADEC. It meters the fuel and moves the vanes and valves, many times a second.", facts: () => ['Two channels, each able to run the engine', 'Mounted where it is coolest'] },
+  { id: 'booster', grps: ['gBooster'], x: [-2.98, -1.90], r: 1.12, name: 'Booster', role: 'First squeeze, at fan speed', shaft: 'LP', stop: 2, mods: ['M'],
+    text: 'Three small compressor stages bolted behind the fan. They turn at fan speed and give the core air its first squeeze.', facts: () => { const s = rowStats('gBooster'); return [`${s.stages} stages`, `${s.blades} blades`]; } },
+  { id: 'hpc', grps: ['gHPC'], x: [-1.90, -0.15], r: 0.90, name: 'HP compressor', role: 'Does most of the squeezing', shaft: 'HP', stop: 2, mods: ['M', 'T'],
+    text: 'Nine stages on the fast core shaft. Each row is smaller than the last, because the air is being squeezed into less and less space.', facts: () => { const s = rowStats('gHPC'); return [`${s.stages} stages`, `${s.blades} blades`, `About ${fmtInt(Math.round(PH.ref.perf.N2 / 500) * 500)} rpm`]; } },
+  { id: 'comb', grps: ['gComb'], x: [-0.15, 1.00], r: 1.10, name: 'Combustor', role: 'Burns fuel in the squeezed air', shaft: 'fixed', stop: 3, mods: ['B'],
+    text: 'A ring-shaped chamber where fuel is sprayed in and burned. Most of the air flows round the flame to keep the walls from melting.', facts: () => [`${FUEL_N} fuel nozzles`, `About ${fmtC(PH.ref.view.stops[3].T)} °C at the exit`] },
+  { id: 'hpt', grps: ['gHPT'], x: [1.00, 1.45], r: 0.97, name: 'HP turbine', role: 'Drives the HP compressor', shaft: 'HP', stop: 4, mods: ['H', 'X'],
+    text: 'Two stages in the hottest gas in the engine. Their one job is to turn the HP compressor on the other side of the fire.', facts: () => { const s = rowStats('gHPT'); return [`${s.stages} stages`, `${s.blades} blades`, 'Cooled from inside']; } },
+  { id: 'lpt', grps: ['gLPT'], x: [1.45, 2.70], r: 1.20, name: 'LP turbine', role: 'Drives the fan and booster', shaft: 'LP', stop: 4, mods: ['M'],
+    text: 'Five larger, slower stages. They take the energy that is left and send it down the long inner shaft to the fan and booster.', facts: () => { const s = rowStats('gLPT'); return [`${s.stages} stages`, `${s.blades} blades`, `About ${fmtInt(Math.round(PH.ref.perf.N1 / 100) * 100)} rpm`]; } },
+  { id: 'nozzle', grps: ['gNozzle'], x: [2.70, 4.50], r: 1.19, name: 'Exhaust nozzle', role: 'Speeds the hot gas out', shaft: 'fixed', stop: 5, mods: ['I'],
+    text: 'A narrowing duct and a central cone. They speed the gas up one last time and send it straight out the back.', facts: () => [`${ROWS.filter(r => r.fam === 'strut').reduce((a, r) => a + r.count, 0)} struts hold the rear bearing`, `Core jet more than ${Math.floor(PH.ref.perf.V9 / 100) * 100} m/s`] },
+  { id: 'shafts', grps: ['gShaft'], x: [-3.60, 2.62], r: 0.31, name: 'Shafts and bearings', role: 'Link each turbine to its load', shaft: 'both', stop: 6, mods: ['S'],
+    text: 'Two shafts, one inside the other, turning at different speeds. Five bearings hold them, and nothing joins the two except the gas flowing past.', facts: () => [`${BEARINGS.length} bearings`, 'Fan shaft inside, core shaft outside'] }
+];
+const XP = {}; XPARTS.forEach((p, i) => { p.i = i; XP[p.id] = p; });
+const XGRP = {}; XPARTS.forEach(p => p.grps.forEach(g => XGRP[g] = p.id));
+const XMODS = [ /* chapter-2 labels */
+  { id: 'inlet', name: 'Inlet cowl', role: 'Smooths the air on its way in', parts: ['inlet'] },
+  { id: 'fanmod', name: 'Fan module', role: 'Fan, case and booster, one unit', parts: ['fan', 'case', 'booster'], sel: 'fan' },
+  { id: 'core', name: 'Core', role: 'Compressor, combustor, turbine', parts: ['hpc', 'comb', 'hpt'], sel: 'hpc' },
+  { id: 'lpt', name: 'LP turbine', role: 'Drives the fan and booster', parts: ['lpt'] },
+  { id: 'nozzle', name: 'Exhaust nozzle', role: 'Speeds the hot gas out', parts: ['nozzle'] }
+];
+const XCHAP = [
+  { k: 0, name: 'Whole' },
+  { k: .18, name: 'Cowls off', title: 'First, the cowls come off', say: 'The smooth outer panels are doors. Mechanics unlatch them and swing them up to reach the engine underneath.', stack: "Workshops often stand an engine on end to build it, so that is how we'll take it apart." },
+  { k: .55, name: 'Big pieces', title: 'It comes apart in big pieces', say: 'An engine is built from a few large modules. A worn one can be swapped without rebuilding the rest.' },
+  { k: 1, name: 'Every part', title: 'Eleven parts, one job each', say: 'Blue turns with the fan shaft. Amber turns with the faster core shaft. Bare metal stays still. Pick any part.' }
+];
+const chapOf = k => k >= .995 ? 3 : k >= .55 - 1e-6 ? 2 : k >= .18 - 1e-6 ? 1 : 0;
+/* SHAFTCHIP lives in 01-physlink.js: its speeds are read from the model */
+
 
 /* ================================================================
    01 physics link: PH, the one solved operating point every number,

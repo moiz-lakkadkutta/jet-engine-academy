@@ -1,0 +1,27 @@
+const fs=require('fs');
+const src=fs.readFileSync('src/util.js','utf8')+fs.readFileSync('src/sim.js','utf8');
+eval(src+`
+[.7,.8,.9,1].forEach(n=>{const a=fuelSim.calc({fmv:.72,n2:n}), b=fuelSim.calc({fmv:.72,n2:n,reg:false}); console.log('fuel n2',n,a.mE.toFixed(3),a.byp.toFixed(3),'unreg',b.mE.toFixed(3), 'tF',a.tFuel.toFixed(1),'pHP',a.pHP.toFixed(1));});
+console.log('windmill 55%', fuelSim.calc({fmv:1,n2:.15,etaV:.55}).mE, '45%', fuelSim.calc({fmv:1,n2:.15,etaV:.45}).mE);
+console.log('ice', fuelSim.calc({fmv:1,n2:1,iceBlock:true}).mE);
+console.log('tc', sensesSim.tc(900,60,true), sensesSim.tc(900,60,false), tcInv(tcE(537.3)));
+const rg=sensesSim.ring({thetaH:22.5,Ah:120}); console.log('ring between',rg.avg.toFixed(1),rg.peak.toFixed(0), sensesSim.ring({thetaH:22.5,Ah:0}).avg.toFixed(1));
+const r2=sensesSim.ring({thetaH:45,Ah:120}); const br=[0,1,0,0,0,0,0,0]; console.log('break hot', r2.avg.toFixed(1), sensesSim.ring({thetaH:45,Ah:120,broken:br}).avg.toFixed(1));
+FAULTS8.forEach(([k,n])=>{const r=fadecSim.run({faults:[k],T:8}); console.log(k,'dev%',(r.maxDev*100).toFixed(2),'lost',r.lost,'ctl',r.inControl,'disp',r.dispatch, JSON.stringify(r.statuses));});
+let r=fadecSim.run({faults:['ps3frz'],leverTo:.7,T:8}); console.log('ps3frz+lever',JSON.stringify(r.statuses), r.surge);
+r=fadecSim.run({faults:['ps3both'],leverTo:1,T:6}); console.log('ps3both+lever model',JSON.stringify(r.statuses), r.surge);
+r=fadecSim.run({faults:['ps3both'],leverTo:1,T:6,model:false}); console.log('ps3both+lever nomodel',JSON.stringify(r.statuses), r.surge);
+r=fadecSim.run({faults:['egtdrift'],T:40,model:false}); console.log('egt drift nomodel dev',(r.maxDev*100).toFixed(2),JSON.stringify(r.statuses));
+r=fadecSim.run({faults:['swboth'],leverTo:.5,T:3}); console.log('sw both lever', r.lost);
+console.log('a1', vibSim.a1(1200,4600));
+const x=new Float64Array(1024); for(let i=0;i<1024;i++) x[i]=Math.sin(2*Math.PI*100*i/2048); const sp=vibSim.spectrum(x); let mk=0; for(let k=1;k<512;k++) if(sp[k]>sp[mk]) mk=k; console.log('fft peak bin',mk);
+const o={rpm:4600,u:1200,phiU:77}; const b=vibSim.balance(o); const sw=vibSim.split(b.Wc); const W=sw.reduce((a,[ang,g])=>[a[0]+g*25*Math.cos(ang*DEGR),a[1]+g*25*Math.sin(ang*DEGR)],[0,0]); const v=vibSim.vec(Object.assign({},o,{W})); console.log('bal resid', Math.hypot(...v), 'split',JSON.stringify(sw), 'V0',Math.hypot(...b.V0), 'ang', Math.atan2(b.V0[1],b.V0[0])/DEGR);
+const ic=iceSim.calc({T:-10,lwc:.5,ai:false}); console.log('ice', ic.mmPerMin.toFixed(2), ic.Qneed.toFixed(1), iceSim.calc({T:-45,lwc:.5}).mmPerMin, iceSim.calc({T:-8,lwc:.6}).Qneed.toFixed(1));
+['climb','idle','raised'].forEach(p=>console.log(p, iceSim.calc({T:-10,lwc:.5,ai:true,power:p})));
+[1e-6,1e-5,1e-4,1e-3].forEach(q=>{const k=kalmanRun({qh:q}); console.log('kf',q,'caught',k.caught,'jit',k.jitter.toFixed(3),'maxErr',k.maxErrAfter.toFixed(3));});
+let kb=kalmanRun({scen:'bias'}); console.log('bias w speed', kb.hEnd.toFixed(2), kb.bEnd.toFixed(1), kb.rank);
+kb=kalmanRun({scen:'bias',speedSensor:false}); console.log('bias no speed', kb.hEnd.toFixed(2), kb.bEnd.toFixed(1), kb.rank);
+kb=kalmanRun({scen:'bias',speedSensor:false,wiggle:true}); console.log('bias no speed wiggle', kb.hEnd.toFixed(2), kb.bEnd.toFixed(1), kb.rank);
+const rows=mcdc.rows(3); const ref=[[1,0,0],[0,0,0],[1,1,0],[1,1,1]].map(r=>r.map(Boolean)); console.log('mcdc ref',mcdc.covered(ref,mcdc.cut,3));
+const fl=fleetRun({}); console.log('fleet left', fl.left, fl.lo, fl.hi, fl.firstCross);
+`);

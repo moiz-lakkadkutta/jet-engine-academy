@@ -2,7 +2,7 @@
 
 Design spec for putting a real cycle model behind "One Breath", and for letting the learner see and feel it.
 
-- Reference model: `design/physics-model.js` (plain JS, pure functions, 82 self-tests pass: `node physics-model.js`).
+- Reference model: `knowledge-tree/src/physics-model.js` (moved from `design/`; gas properties, atmosphere and flow relations now come from the shared `kit/physics/gas.js`) (plain JS, pure functions, 82 self-tests pass: `node physics-model.js`).
 - Source read for this spec: `/home/user/v5/src` as of the accuracy and teardown pass. Nothing in the source was edited.
 - Priorities are marked **P0** (the page is wrong without it), **P1** (what makes it the best in the world), **P2** (after that).
 

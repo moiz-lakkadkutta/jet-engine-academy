@@ -1,0 +1,6 @@
+{
+  "about": "Pages built by tools/build.mjs. src is the authored page; out is the single-file page that gets published.",
+  "pages": [
+    { "src": "knowledge-tree/src/index.html", "out": "knowledge-tree/index.html" }
+  ]
+}

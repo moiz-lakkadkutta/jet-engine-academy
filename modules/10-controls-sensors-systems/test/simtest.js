@@ -1,0 +1,22 @@
+const fs=require('fs');
+const src=fs.readFileSync('src/util.js','utf8')+fs.readFileSync('src/sim.js','utf8');
+eval(src+`
+const E=makeEngine();
+console.log('slam new 1.38', JSON.stringify(E.run({acc:1.38})));
+console.log('flight idle 1.35', JSON.stringify(E.run({acc:1.35,from:.70})));
+[1.30,1.35,1.40].forEach(a=>console.log('acc',a, E.run({acc:a}).t95));
+console.log('worn 1.38', JSON.stringify(E.run({acc:1.38,det:.92})));
+console.log('worn 1.25', JSON.stringify(E.run({acc:1.25,det:.92})));
+console.log('nolim', JSON.stringify(E.run({limiter:false})));
+console.log('chop lim', JSON.stringify(E.run({chop:1})));
+console.log('chop nolim', JSON.stringify(E.run({chop:1,limiter:false})));
+const S=makeStart();
+console.log('motor', S.run({motorOnly:1,T:80}).n, S.run({motorOnly:1,T:80,scen:'weak'}).n);
+[.25,.18,.15,.12].forEach(f=>console.log('fuel at',f, JSON.stringify(S.run({fuelAt:f}))));
+console.log('weak 20', JSON.stringify(S.run({fuelAt:.20,scen:'weak'})));
+console.log('hot 25', JSON.stringify(S.run({fuelAt:.25,scen:'hot'})));
+console.log('tired auto noabort', JSON.stringify(S.run({scen:'tired',auto:1,noAbort:1,T:130})));
+console.log('quick auto', JSON.stringify(S.run({scen:'quick',auto:1})));
+console.log('normal auto', JSON.stringify(S.run({auto:1})));
+console.log('igniter auto', JSON.stringify(S.run({auto:1,scen:'igniter'})));
+`);
