@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Future propulsion · The next engine</title>
+<meta name="claude:search" content="Future propulsion, the next engine: one dark hangar, one machine that keeps changing shape. Drag the fan bigger and watch a turbofan morph into a geared fan and then an open fan while the jet slows and the waste falls. Then learn why that is not enough, and pull aviation's three carbon levers across 13 ideas from climate targets to hydrogen, fuel cells, detonation and MDO, each with everyday analogies, live models, maths, tools and quizzes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/*CSS*/
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="window.__m12CdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" onerror="window.__m12CdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js" onerror="window.__m12CdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js" onerror="window.__m12CdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js" onerror="window.__m12CdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js" onerror="window.__m12CdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js" onerror="window.__m12CdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js" onerror="window.__m12CdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js" onerror="window.__m12CdnFail=1"></script>
+</head>
+<body>
+<div id="app" class="booting">
+  <main id="stage" aria-label="The model">
+    <svg id="flat" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    <div class="scrim scrim-top"></div><div class="scrim scrim-side chrome"></div><div class="scrim scrim-bot chrome"></div>
+    <svg id="leaders" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div id="overlay"></div>
+    <p id="flatNote" hidden>Showing the flat view. 3D needs WebGL.</p>
+    <button id="resetView" class="chip-stage" type="button" hidden><svg class="ico" viewBox="0 0 24 24" data-i="reset"></svg>Reset view</button>
+    <div id="stageLive" class="sr" aria-live="polite"></div>
+  </main>
+
+  <header id="top" class="chrome">
+    <a id="treeLink" class="wordmark" href="../../knowledge-tree/index.html#module-n"><svg class="ico" viewBox="0 0 24 24" data-i="chevL"></svg><span class="wm-long">Knowledge tree</span></a>
+    <button id="titleBtn" class="mtitle" type="button" aria-label="Future propulsion: contents"><svg class="ico mk" viewBox="0 0 24 24" data-i="N"></svg><span>Future propulsion</span></button>
+    <div class="top-r">
+      <div id="lvlSeg" class="lvseg" role="radiogroup" aria-label="Show material up to this level"></div>
+      <button id="searchBtn" class="ib" type="button" aria-label="Search (/)" data-tip="Search  /"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg></button>
+      <button id="themeBtn" class="ib hide-phone" type="button" aria-label="Switch light or dark paper" data-tip="Light / dark paper"><svg class="ico" viewBox="0 0 24 24" data-i="theme"></svg></button>
+      <button id="replayBtn" class="ib hide-phone" type="button" aria-label="Replay intro" data-tip="Replay intro"><svg class="ico" viewBox="0 0 24 24" data-i="replay"></svg></button>
+      <button id="ctlBtn" class="ib only-phone" type="button" aria-expanded="false" aria-controls="pop" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24" data-i="controls"></svg></button>
+      <button id="contentsBtn" class="pill" type="button" aria-haspopup="dialog"><svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.69" stroke-dashoffset="59.69"/></svg><span class="pl-t">Contents</span><span class="cnt" id="cnt">0/13</span></button>
+    </div>
+  </header>
+
+  <nav id="rail" class="chrome" aria-label="The route through this module"></nav>
+  <button id="phChip" class="chip-stage chrome" type="button"></button>
+
+  <section id="cap" class="chrome" aria-label="Lesson">
+    <div class="grab" aria-hidden="true"><i></i></div>
+    <div class="capscroll" id="capScroll"><div class="capin" id="capIn"></div></div>
+    <div class="capnav" id="capNav"></div>
+  </section>
+  <aside id="instr" class="chrome" aria-label="Instruments"></aside>
+
+  <aside id="sheet" aria-label="Lesson sheet" aria-hidden="true">
+    <div class="shh" id="shh"></div>
+    <div class="shb" id="shb"><div class="col" id="shcol"></div></div>
+    <div class="cfoot" id="cfoot"></div>
+  </aside>
+
+  <div id="pop" role="dialog" aria-label="Settings"></div>
+  <div id="srch" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="dim"></div>
+    <div class="panel"><div class="inr"><svg class="ico" viewBox="0 0 24 24" data-i="search"></svg><input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="qres" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search ideas, parts, words"><span class="esc">Esc</span><button class="sib only-phone" type="button" id="qClose" aria-label="Close search"><svg class="ico" viewBox="0 0 24 24" data-i="close"></svg></button></div>
+      <div class="res" id="qres" role="listbox" aria-label="Results"></div></div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="tip" role="tooltip"></div>
+  <div id="keys" role="dialog" aria-label="Keyboard keys" hidden></div>
+  <p id="bootfail" hidden>Something went wrong while starting the page. Try reloading.</p>
+</div>
+<!--SCRIPTS-->
+</body>
+</html>

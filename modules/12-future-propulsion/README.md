@@ -1,6 +1,8 @@
 # Future propulsion
 
-Status: not started. A module thread will build `index.html` here.
+Status: first version shipped (all 13 concepts, two capstones, two notebooks). Polishing in progress.
+
+**Open [`index.html`](index.html) in a browser to start.** It opens with the hook ("Make the fan bigger"), then follows the route n1, n2, n3, n11, n5, n4, n12, n6, n7, n8, n9, n10, n13. Ticks sync with the knowledge tree.
 
 ## Scope
 
@@ -26,9 +28,11 @@ Where the field is heading: climate targets, ultra-high-bypass geared fans, open
 
 ## Folder layout
 
-- `index.html`: the module's learning page (self-contained, opens in any browser)
+- `index.html`: the module's learning page (self-contained, opens in any browser; built from `source/` with `node source/build.js`)
+- `source/`: page source (core, scenes, concepts, styles), build script and headless tests; see `BUILD-NOTES.md`
+- `DESIGN-SPEC.md`: the full design spec, teaching copy and sources
 - `models/`: 3D model scripts or glTF files
-- `exercises/`: notebooks, worksheets and solutions
+- `exercises/`: `hybrid_trade_study.ipynb` (capstone A), `mdo_bypass_ratio.ipynb` (capstone B), kitchen-table experiments in `exercises/README.md`
 - `assets/`: images, data files
 
 Follow the course style guide in the root README.

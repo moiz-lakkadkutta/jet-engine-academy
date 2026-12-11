@@ -1,0 +1,172 @@
+/* widget colour context: night stage by default, paper inside the sheet and search */
+#cap,#instr,#overlay,#pop{--w-ink:var(--ink);--w-ink2:var(--ink-2);--w-ink3:var(--ink-3);--w-line:var(--line);--w-tile:#f4f1ea0f;--w-surface:#f4f1ea0a;--w-acc:var(--accent-text);--w-focus:#fff;--w-air:var(--c-air);--w-hot:var(--c-hot);--w-h2:var(--c-h2);--w-el:var(--c-el);--w-ker:var(--c-ker);--w-saf:var(--c-saf);--w-ok:var(--c-ok);--w-bg:var(--stage)}
+#sheet,#keys{--w-ink:var(--s-ink);--w-ink2:var(--s-ink-2);--w-ink3:var(--s-ink-3);--w-line:var(--s-line);--w-tile:var(--tile);--w-surface:var(--surface);--w-acc:var(--s-accent-text);--w-focus:var(--s-focus);--w-air:var(--p-air);--w-hot:var(--p-hot);--w-h2:var(--p-h2);--w-el:var(--p-el);--w-ker:var(--p-ker);--w-saf:var(--p-saf);--w-ok:var(--p-ok);--w-bg:var(--sheet)}
+
+/* ---------------- caption ---------------- */
+#cap{position:absolute;z-index:4;display:flex;flex-direction:column}
+.wide #cap{left:24px;width:440px;top:136px;bottom:20px;justify-content:center}
+.wide.sheet-open #cap{width:400px}
+.wide #capScroll{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent);padding:2px 8px 14px 2px;margin-left:-2px}
+.wide #capNav{flex:none}
+.pane #cap{left:20px;right:20px;bottom:12px;max-height:46%;justify-content:flex-end}
+.pane #capScroll{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:2px 4px 8px 2px}
+.phone #cap{left:0;right:0;bottom:0;height:var(--phH);background:var(--stage-raise);border-radius:20px 20px 0 0;box-shadow:0 -1px 0 var(--line),0 -16px 40px #0006;transition:height .32s var(--ease-out)}
+.phone #cap.dragging{transition:none}
+.rm.phone #cap{transition:none}
+.phone .grab{height:22px;flex:none;display:grid;place-items:center;touch-action:none;cursor:grab}
+.phone .grab i{width:40px;height:4px;border-radius:2px;background:#f4f1ea40}
+.grab{display:none}
+.phone #capScroll{flex:1;min-height:0;overflow:auto;padding:2px 16px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+.capnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-top:12px}
+.phone .capnav{flex:none;flex-wrap:nowrap;min-height:68px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--stage-raise)}
+.phone .capnav .btn-p{flex:1;min-width:0;padding:0 14px}
+.phone .capnav .btn-p span{overflow:hidden;text-overflow:ellipsis}
+.phone .capnav .btn-t{padding:0 8px}
+.capnav .sp{flex:1}
+.phone .capnav .sp{display:none}
+.capin{transition:opacity var(--t-med),transform var(--t-med) var(--ease-out)}
+.capin.out{opacity:0;transform:translateY(8px);transition-duration:var(--t-fast)}
+.capcols{display:block}
+.pane .capcols{display:flex;gap:28px;align-items:flex-end}
+.pane .capcols>.ctext{flex:1 1 380px;min-width:0;max-width:520px}
+.pane .capcols>.cslot{flex:0 1 300px;min-width:240px}
+.pane .cslot:empty{display:none}
+.eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:600 14px/16px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px}
+.lvb{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--w-line,var(--line));font:600 14px/16px var(--f-ui);letter-spacing:.06em;color:var(--w-ink2,var(--ink-2))}
+.lvb.l1{border-color:#3f9cff66}.lvb.l2{border-color:#9bd36a66}.lvb.l3{border-color:#e8c26a77}.lvb.l4{border-color:#ff9a3c77}.lvb.l5{border-color:#ff4f0099}
+.h1s{font:600 30px/34px var(--f-ui);letter-spacing:-.015em;margin:0 0 12px;color:var(--ink);text-wrap:balance}
+.h1s:focus{outline:none}
+.phone .h1s{font-size:24px;line-height:28px;margin-bottom:8px}
+@media (max-height:820px){.wide .h1s{font-size:27px;line-height:31px}}
+.like{font:italic 400 19px/26px var(--f-serif);color:var(--ink);margin:0 0 12px;max-width:62ch;padding-left:14px;border-left:2px solid #f4f1ea33}
+.phone .like{font-size:18px;line-height:24px}
+.body{margin:0 0 14px;color:var(--ink);max-width:62ch}
+.body b,.body strong{font-weight:600}
+.body .m{font-family:var(--f-mono);font-size:15px;font-variant-numeric:tabular-nums}
+.small{font:400 14px/20px var(--f-ui);color:var(--ink-2);margin:0 0 10px}
+.builds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.builds .bl{font:500 14px/16px var(--f-ui);color:var(--ink-3);margin-right:2px}
+.bchip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font:500 14px/18px var(--f-ui);color:var(--ink-2);text-decoration:none}
+.bchip:hover{border-color:var(--ink-3);color:var(--ink)}
+.bchip .ico{width:14px;height:14px;color:var(--c-ok);stroke-width:2.5}
+.softline{font:400 14px/20px var(--f-ui);color:var(--ink-3);margin:-4px 0 12px}
+/* seven-beat progress strip */
+.strip7{display:flex;gap:4px;margin:0 0 14px;align-items:center}
+.strip7 button{position:relative;height:30px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font:500 14px/16px var(--f-ui);color:var(--ink-3);text-align:left;white-space:nowrap;padding:0}
+.strip7 button i{display:block;height:4px;border-radius:2px;background:#f4f1ea24;transition:background var(--t-fast)}
+.strip7 button span{overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.strip7 button.vis i{background:var(--ink-2)}
+.strip7 button[aria-current=step] i{background:var(--accent)}
+.strip7 button[aria-current=step]{color:var(--ink)}
+.strip7 button.fold span::after{content:" +";color:var(--ink-3)}
+.strip7 button.fold i{background:repeating-linear-gradient(90deg,#f4f1ea30 0 4px,transparent 4px 7px)}
+.strip7 button:hover{color:var(--ink)}
+.wide .strip7 button:not([aria-current=step]) span{opacity:0;transition:opacity var(--t-fast)}
+.wide .strip7:hover button span,.wide .strip7:focus-within button span{opacity:1}
+.phone .strip7,.pane.narrow .strip7{gap:6px}
+.phone .strip7 button,.pane.narrow .strip7 button{flex:0 0 auto;width:22px;height:44px;justify-content:center}
+.phone .strip7 button span,.pane.narrow .strip7 button span{display:none}
+.phone .strip7 button i,.pane.narrow .strip7 button i{width:22px;height:6px;border-radius:3px}
+.strip7 .sl{display:none;margin-left:8px;font:600 14px/16px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.strip7 .sn{display:none;margin-left:auto;font:500 14px/16px var(--f-mono);color:var(--ink-3)}
+.phone .strip7 .sl,.phone .strip7 .sn,.pane.narrow .strip7 .sl,.pane.narrow .strip7 .sn{display:inline}
+/* short title when the sheet is open on wide */
+.wide.sheet-open #cap .longonly{display:none}
+.wide.sheet-open #cap{justify-content:flex-start;top:150px;bottom:auto}
+
+/* ---------------- instruments ---------------- */
+#instr{position:absolute;z-index:4}
+.wide #instr{right:24px;top:140px;width:264px;max-height:calc(100% - 160px);overflow:auto;scrollbar-width:none}
+.wide #instr.iw{width:360px}
+.wide.sheet-open #instr,.pane #instr,.phone #instr{display:none}
+.wide #instr:empty{display:none}
+.ins{display:flex;flex-direction:column;gap:0}
+.wide .ins .ro{padding:12px 0;border-top:1px solid var(--line)}
+.wide .ins .ro:first-child{border-top:0;padding-top:0}
+.cslot .ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px 16px}
+.phone .cslot .ins{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin:4px 0 10px}
+.cslot .ins>.full{grid-column:1/-1}
+/* the instrument column floats over the stage: give it its own quiet glass so geometry behind never hurts legibility */
+.wide #instr:not(:empty){background:#0c0f14a6;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:16px 16px 12px}
+/* empty parts of the caption, header and rail let the stage through (drag the model anywhere; chrome is only what has content) */
+.wide #cap,.pane #cap,.wide #capScroll,.pane #capScroll,.wide #capIn,.pane #capIn,.wide .capcols,.pane .capcols,.wide .ctext,.pane .ctext,.wide .cslot,.pane .cslot,#top,#rail,#rail .acts,#rail .act,#capNav{pointer-events:none}
+.wide .ctext>*,.pane .ctext>*,.wide .cslot>*,.pane .cslot>*,.cint>*,#top>*,#rail>button,#rail .al,#rail .rn,#capNav>*,.strip7,.eyebrow{pointer-events:auto}
+.cint{pointer-events:none}
+.wide .ctext>.cint,.pane .ctext>.cint,.wide .cslot>.cint,.pane .cslot>.cint{pointer-events:none}
+.phone.peek .pk-hide{display:none}
+.ptail{margin-top:6px}
+
+/* ================= Polish (cluster 1): caption order, fit and cues ================= */
+/* top-aligned under the rail: nothing re-centres while a slider is dragged */
+.wide #cap{justify-content:flex-start}
+.wide.hookmode #cap{top:112px}
+.wide #capScroll{-webkit-mask-image:none;mask-image:none}
+.wide #cap.more #capScroll,.pane #cap.more #capScroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+.capmore{display:none;align-self:flex-end;align-items:center;gap:4px;height:32px;margin:-30px 0 0 2px;padding:0 12px 0 14px;border-radius:999px;background:var(--stage-raise);border:1px solid var(--line);color:var(--ink);font:600 14px/16px var(--f-ui);position:relative;z-index:2;pointer-events:auto;box-shadow:0 4px 14px #0007}
+.capmore .ico{width:16px;height:16px}
+.wide #cap.more .capmore,.pane #cap.more .capmore{display:inline-flex}
+.phone #cap.more #capScroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+.phone.peek #cap .capmore{display:none!important}
+/* the first sentence sits between the headline and the control */
+.lede{margin:-4px 0 10px;color:var(--ink);max-width:62ch;font:500 16px/23px var(--f-ui)}
+.phone .lede{font-size:15px;line-height:21px;margin:-2px 0 8px}
+.ctail{margin-top:6px}
+.ctail .like{margin-top:4px}
+/* Builds on: one quiet line at the end */
+.cbuilds{margin-top:6px}
+.builds{gap:6px 6px;margin:4px 0 4px}
+.builds .bl{margin-right:4px}
+.builds .brest{display:none}
+.builds.open .brest{display:contents}
+.builds.open .bmore{display:none}
+.bmore{min-height:32px;padding:4px 10px;border-radius:999px;border:1px dashed var(--line);font:500 14px/18px var(--f-ui);color:var(--ink-2)}
+.builds .softline{flex-basis:100%;margin:2px 0 0}
+/* pinned result strip (ctx.pin) on phone and pane */
+.pinbar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;padding:8px 0;background:var(--stage-raise)}
+.pane .pinbar{background:#0c0f14e6;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:12px;padding:8px 10px}
+.phone .pinbar{margin:0 -16px 10px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.pinbar>*{margin:0!important}
+.pinbar .rorow,.pinbar .ins{display:flex;gap:14px;flex-wrap:nowrap}
+.pinbar .ro .v{font-size:20px;line-height:24px}
+/* side cards in the instruments column */
+.wide #instr .sidecard{margin-top:12px}
+.wide #instr .sidecard:first-child{margin-top:0}
+/* readout placeholder text */
+.ro .ph{font:500 15px/20px var(--f-ui);color:var(--w-ink3);white-space:normal}
+.ro.empty .u{display:none}
+/* phone act chip: short */
+#phChip{gap:8px;max-width:200px}
+#phChip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* phone hook: one-line eyebrow */
+.phone .eyebrow{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.phone .eyebrow span{overflow:hidden;text-overflow:ellipsis}
+
+/* light paper: the phone lesson sheet follows the paper like every other sheet; the stage stays night (as in the tree) */
+html.theme-light .phone #cap{--ink:#16181d;--ink-2:#555b66;--ink-3:#6f7580;--line:#e4e0d8;--stage-raise:#f7f5f0;--accent-text:#b93a00;--w-ink:#16181d;--w-ink2:#555b66;--w-ink3:#6f7580;--w-line:#e4e0d8;--w-tile:#efebe3;--w-surface:#fff;--w-acc:#b93a00;--w-focus:#16181d;--w-air:var(--p-air);--w-hot:var(--p-hot);--w-h2:var(--p-h2);--w-el:var(--p-el);--w-ker:var(--p-ker);--w-saf:var(--p-saf);--w-ok:var(--p-ok);--w-bg:#f7f5f0;color:#16181d;box-shadow:0 -1px 0 #0000001a,0 -16px 40px #0006}
+html.theme-light .phone #cap .like{border-left-color:#16181d33}
+html.theme-light .phone #cap .grab i{background:#16181d40}
+html.theme-light .phone #cap .strip7 button i{background:#16181d1f}
+html.theme-light .phone #cap .strip7 button.vis i{background:#555b66}
+html.theme-light .phone #cap .strip7 button[aria-current=step] i{background:var(--accent)}
+html.theme-light .phone #cap :focus-visible{outline-color:#16181d}
+@media (prefers-color-scheme:light){
+html:not(.theme-dark) .phone #cap{--ink:#16181d;--ink-2:#555b66;--ink-3:#6f7580;--line:#e4e0d8;--stage-raise:#f7f5f0;--accent-text:#b93a00;--w-ink:#16181d;--w-ink2:#555b66;--w-ink3:#6f7580;--w-line:#e4e0d8;--w-tile:#efebe3;--w-surface:#fff;--w-acc:#b93a00;--w-focus:#16181d;--w-air:var(--p-air);--w-hot:var(--p-hot);--w-h2:var(--p-h2);--w-el:var(--p-el);--w-ker:var(--p-ker);--w-saf:var(--p-saf);--w-ok:var(--p-ok);--w-bg:#f7f5f0;color:#16181d;box-shadow:0 -1px 0 #0000001a,0 -16px 40px #0006}
+html:not(.theme-dark) .phone #cap .like{border-left-color:#16181d33}
+html:not(.theme-dark) .phone #cap .grab i{background:#16181d40}
+html:not(.theme-dark) .phone #cap .strip7 button i{background:#16181d1f}
+html:not(.theme-dark) .phone #cap .strip7 button.vis i{background:#555b66}
+html:not(.theme-dark) .phone #cap .strip7 button[aria-current=step] i{background:var(--accent)}
+}
+
+.wide .strip7 button[aria-current=step] span,.pane .strip7 button[aria-current=step] span{overflow:visible;text-overflow:clip}
+
+/* the intro speaks in the tree's hero type: big, with the key word in the serif italic */
+.h1s em{font-family:var(--f-serif);font-style:italic;font-weight:400;letter-spacing:0}
+.wide.hookmode .h1s{font-size:44px;line-height:48px;letter-spacing:-.02em}
+.pane.hookmode .h1s{font-size:36px;line-height:40px}
+.phone.hookmode .h1s{font-size:30px;line-height:34px}
+.h1s em,.body em{font-size:1.08em}
+.eyebrow .lvb{flex:none}
+/* pane: a little more room, and both columns start at the top so the control is never pushed below the fold */
+.pane #cap{max-height:55%}
+.pane .capcols{align-items:flex-start}
