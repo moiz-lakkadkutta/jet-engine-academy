@@ -173,3 +173,105 @@ Still weak:
 - Mid-morph titles in free play ("Between turbojet and ramjet") are generic.
 - The orange "New:" tag can briefly cover part of the engine.
 - The ramjet and scramjet remain the plainest models.
+
+## Round 3 (polish)
+
+Page: **488,734 bytes** (round 2: 595,200; target 520 KB; limit 600 KB). Sources stay split in `/tmp/arch-src` and are built by `/tmp/arch-tools/build.js` (outside the repository, as in round 2); `index.html` is always rebuilt from them, never hand-edited.
+
+### 1. Ramjet and scramjet (critique P2-4)
+
+- **Shock pattern, drawn like a schlieren photograph.** `shockLayout(s, Mach)` (shared by 3D, ribbons and the 2D section) gives the spike's cone shock plus:
+  - **K7:** the cowl lip's reflected oblique shock, one more reflection, then the terminal normal shock (white) that makes the flow subsonic before the burner;
+  - **K8:** a four-reflection zig-zag shock train in the isolator; the flow stays supersonic.
+  They are glowing lines in the open section plane (one 42-triangle mesh, one draw call). They follow Mach: below the design speed the cone shock stands off the lip and spills, as lesson a7 says.
+- **Ribbons show the shocks.** A core streamline runs straight until it meets the cone shock, then turns to follow the spike. Its colour steps up at every shock it crosses, and the normal shock gives the biggest step.
+- **Fuel hardware.**
+  - K7 has a fuel manifold ring, 12 radial spray bars and two true V-gutter rings (lathed V section, open downstream) joined by six V struts.
+  - K8's four spike struts carry fuel jets on their trailing edges, and the 12 wall injectors now squirt angled jets into the stream.
+  - The jets (one instanced mesh, orange `#ffb070`, additive) show only while fuel burns. The 2D section draws spray bars, gutters, injector marks and all the shock legs.
+- **Budget:**
+  - At M 3.2 and M 7 the ram and scram cost 126k/86k/55k triangles and 26 to 34 draw calls (high/medium/low). They are the cheapest shapes on the dial.
+  - selfTest 8 now also renders s 7 at M 3.2 and s 8 at M 7. Max stays 259,816 tris at medium (cap 260k).
+
+### 2. "New:" hint tags
+
+`placeNewTag()` scans the viewport on an 8 px grid for the spot nearest the control, scored by weighted overlap:
+- engine and station pins ×10⁶;
+- the tag's own control ×10⁴;
+- caption, rail and other chrome ×10³.
+
+The engine's bounds are `engineScreenRect()`: its outline projected through the camera of the pose it is heading to, including the exploded offsets and the nacelle/cowl lifts (2D: through the section's viewBox). The tag waits for the camera flight to land (up to 2.4 s) and re-lays the pins first. On a phone the tag text is one line ("New in Controls: station numbers."), so it fits the gap between engine and sheet. **selfTest 33** now fires every hint on its lesson and fails if a tag touches the engine bounds or any pin, or leaves the screen. It passes at all three sizes and in 2D. Shots: `10-exploded-hint-*`, `L-a3-hint-phone-dark`.
+
+### 3. Accuracy (spec §12 "re-check" items)
+
+| Item | Page said | Check | Source | Result |
+|---|---|---|---|---|
+| GE9X airline service | "expected 2027" | Boeing confirmed no 777-9 deliveries before 2027; Emirates targets Q2 2027 | Aviation Week, "Boeing Confirms No 777-9 Deliveries Until At Least 2027"; ch-aviation (Lufthansa, 2Q27); aviationa2z (Apr and Oct 2026) | **Kept** |
+| GE9X numbers | 470 kN, BPR 10, OPR 60, 3.40 m, ≈9,630 kg, cert. 2020, 597 kN record | Cert. 25/28 Sep 2020; 134 in fan; record 134,300 lbf, Nov 2017; 21,230 lb | GE Aerospace press release; Wikipedia GE9X (cites FAA TCDS E00095EN, FlightGlobal) | Kept |
+| PW1100G-JM pressure ratio | ≈50 | P&W planned "about 50:1, up 11% from 45:1" | FlightGlobal, "P&W on A320neo: more pressure, less cooling" (no TCDS lists OPR) | Kept "≈50" |
+| PW1100G-JM other | 147 kN, 2,858 kg, LP ≈10,000 rpm, fan 2.06 m, first run ≈2012 | 147.28 kN (PW1133G), 2,857.6 kg, N1 max 10,047 rpm; first run 1 Nov 2012; 81 in fan | EASA TCDS IM.E.093 issue 14; Wikipedia PW1000G (cites P&W) | Kept |
+| UltraFan | ≈380 kN, BPR ≈15, OPR ≈70, 3.56 m, 64 MW, 2023 | 140 in fan; 85,000 lbf (378 kN) on test Nov 2023; gearbox 64 MW on test; BPR 15:1 and OPR 70:1 are design aims | Rolls-Royce UltraFan page; R-R "Advance and UltraFan" (2016) | Kept (marked as demonstrator) |
+| CFM RISE | ">20% less fuel", bypass "above 70", rotor ≈4 m | "20% less fuel", "bypass ratio above 70:1", "rotors as large as 13 feet" (3.96 m) | GE Aerospace, RISE launch article (June 2021) | Kept |
+| F119 dry thrust | ≈116 kN | 26,000 lbf (116 kN) dry; maker gives only the 35,000 lbf class | P&W F119 fact sheet; Wikipedia F119 | Kept |
+| **F119 dry mass** | ≈1,770 kg | 1,769 kg is the **YF119 prototype without its nozzle** (USAF museum); the production engine is about 5,000 lb | Wikipedia F119; National Museum of the USAF YF119 fact sheet | **Corrected → ≈2,300 kg** (page table and `engines.csv`). The a10 question "Which engine pushes hardest for its weight?" now accepts only EJ200 (9.3; F119 now 6.9). |
+| **Harrier hover** | "hovered for about ninety seconds at a time" | 90 s is the cooling-water supply at the maximum rate; hovers of 5 minutes and more were flown | aerospaceweb.org Q0123; Wikipedia Pegasus | **Reworded:** "At full hover power the water that kept its engine cool lasted only about ninety seconds, so every hover was rationed." |
+| Olympus 593 | about 43% overall at Mach 2 | "about 43%" in supercruise; also OPR 15.5 static, 3,175 kg, 139/169 kN | Wikipedia Olympus 593, citing S. Hooker, *Not Much of an Engineer* (1984) pp. 154-155 | Kept |
+| X-43A / X-51A | Mach 9.6 in 2004, about 10 s; about 210 s in 2013 | Firm in spec; consistent | (spec §12) | Kept |
+
+The notebook does not quote any of the changed numbers. Its solution notebook was re-run against the new `engines.csv` (nbclient) and gave no errors. The FireCrawl search tool ran out of credits part-way through, so the remaining checks used the plain web search and fetch tools.
+
+### 4. Size
+
+`build.js` now minifies:
+- the script, with terser (wrapped in a function scope so every top-level name can be mangled; two compress passes);
+- the stylesheet, with clean-css level 1.
+
+All lesson text is unchanged. `node build.js --plain` still writes the readable page. The selfTest 32 banned-word list is now joined at run time, because terser had folded `'fet' + 'ch('` back into the word.
+
+### 5. Real-device robustness
+
+- **Class collisions:**
+  - Overlay classes are prefixed: `ov-lit`, `ov-litb`, `ov-lbl`, and `pin-w` (was the bare `w`).
+  - New **selfTest 34** scans every stylesheet rule, media queries included. It fails if a rule that is not scoped to a stage layer can reach a class used in `#ovl`, `#pins`, `#pinlines`, `#leader`, `#fig` or `#sec`, or if a page element outside the stage wears an overlay class.
+- **WebGL context loss:**
+  - The 2D section takes over at once and keeps following the dial (round 2 showed a stale SVG). Pins switch to 2D projection, and no frame is drawn in the gap before the async lost event.
+  - On restore, the environment map is rebuilt and three.js re-sends the buffers.
+  - No restore within 4 s, or a third loss, means 2D for good.
+  - selfTest 34 loses and restores the context through `WEBGL_lose_context`. The touch script also checks the permanent fallback (`x10`, `x11` shots).
+- **DPR:**
+  - A pixel budget of 1.4 MP on phones and 4.2 MP elsewhere, on top of the tier caps (never below 1×). A 3× phone at tier low renders at 1.5×.
+  - selfTest 34 checks the budget.
+- **Touch** (`/tmp/r3/touch.js`): Playwright, `hasTouch` + `isMobile`, 390 × 844 at 3×, real CDP touch events, GL and 2D. All pass:
+  - dial drag (s 4 → 0.1);
+  - rail tap snaps to Scramjet;
+  - Controls → speed slider drag (M 0.8 → 3.2);
+  - orbit drag (az 22° → 49.5°);
+  - four station-pin taps in a3;
+  - no console errors.
+
+### selfTest, round 3 (34 checks)
+
+| Viewport | Tier | Mode | Result |
+|---|---|---|---|
+| 1280 × 800 | medium | WebGL | 34/34 |
+| 1280 × 800 | high | WebGL | 34/34 |
+| 820 × 900 | medium | WebGL | 34/34 |
+| 390 × 844 | low | WebGL | 34/34 |
+| 1280 × 800 | – | 2D fallback | 30/30, 4 skipped |
+| 390 × 844 | – | 2D fallback | 30/30, 4 skipped |
+
+Check 7 (morph cost) can still exceed 2.5 ms when several browsers share this machine. Run alone, it measures 1.1 to 1.4 ms.
+
+### Screenshots (`/tmp/arch-shots-r3/`)
+
+- `r1-ramjet-*` and `r2-scramjet-*`: desktop and phone, dark and light.
+- `10-exploded-hint-*` and `L-a3-hint-*`: the hint states.
+- `01-first-screen-*`.
+- `x01-fallback-scramjet-desktop-dark`.
+- `x10-context-restored-phone-dark` and `x11-context-lost-fallback-phone-dark`.
+
+### Still weak
+
+- On a phone the scramjet is a slim pipe in a short stage, so its shock train reads as a hairline. It is clear on desktop.
+- On desktop, a3's station hint never shows. Its control (`#stBtn`) is hidden there, which was already true in round 2.
+- Stage and sheet stay dark in the light theme by design (P1-10), so the "light" ram/scram shots differ only in the sheets.

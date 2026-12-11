@@ -21,7 +21,7 @@ tp400,TP400-D6,Europrop,"turboprop, three shafts",Airbus A400M,,,8200,,25,5.33,p
 t700,T700-GE-701D,GE,"turboshaft, free turbine","UH-60, AH-64",,,1490,,18,,,207,1973 (family),1978 (family),1978,Props and shafts,pressure_ratio dry_mass_kg,
 f100,F100-PW-229,Pratt & Whitney,low-bypass turbofan with reheat,"F-15E, F-16",79,129,,0.36,32,0.88,fan,1740,1970 (family),about 1991 (this model),1991,Military,dry_mass_kg in_service_year,
 ej200,EJ200,Eurojet,low-bypass turbofan with reheat,Eurofighter Typhoon,60,90,,0.4,26,0.74,fan,990,1991,2003,2003,Military,dry_mass_kg,
-f119,F119-PW-100,Pratt & Whitney,"low-bypass turbofan with reheat, vectoring",F-22,116,156,,0.30,26,,,1770,about 1990,2005,2005,Military,thrust_kN pressure_ratio dry_mass_kg first_run,diameter not published
+f119,F119-PW-100,Pratt & Whitney,"low-bypass turbofan with reheat, vectoring",F-22,116,156,,0.30,26,,,2300,about 1990,2005,2005,Military,thrust_kN pressure_ratio dry_mass_kg first_run,diameter not published
 f135,F135-PW-100,Pratt & Whitney,low-bypass turbofan with reheat,F-35A,125,191,,0.57,28,1.09,fan,2900,2003,2015,2015,Military,dry_mass_kg,
 j58,J58,Pratt & Whitney,turbojet with reheat and compressor bleed bypass,SR-71,111,151,,0,8.8,,,2700,1958,1966,1966,Military,thrust_kN pressure_ratio dry_mass_kg,diameter not published
 lm2500,LM2500,GE,aeroderivative turboshaft (from the TF39 / CF6 core),"warships, power plants",,,25000,,18,,,,1969,1969,1969,Props and shafts,shaft_kW pressure_ratio,
