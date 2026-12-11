@@ -63,9 +63,10 @@
 
     /* ---- the map ---- */
     let drag = false;
-    const map = P3.canvas({ cls: 'p3map', label: 'Fuel map: bypass ratio across, fan pressure ratio up. Darker is less fuel. Your design is the orange dot.', h: w => clamp(w * (opts.aspect || (mode === 'shake' ? .62 : .75)), 220, 460), draw: drawMap });
+    const map = P3.canvas({ cls: 'p3map', label: 'Fuel map: bypass ratio across, fan pressure ratio up. Darker is less fuel. Your design is the orange dot.', h: w => clamp(w * (opts.aspect || (w < 420 ? (mode === 'shake' ? .82 : .96) : mode === 'shake' ? .62 : .75)), 240, 460), draw: drawMap });
     map.cv.tabIndex = 0; map.cv.style.touchAction = 'none';
     root.appendChild(map.el);
+    if (opts.mapFirst) root.insertBefore(map.el, root.firstChild);
     const pad = { l: 52, r: 14, t: 14, b: 40 };
     let geom = null;
     const X = B => pad.l + (B - BOX.B0) / (BOX.B1 - BOX.B0) * (geom.W - pad.l - pad.r);
@@ -98,11 +99,11 @@
       const labels = [];
       fi.iso.forEach(L => { g.beginPath(); let best = null; L.segs.forEach(s => { const ax = X(gB(s[0][0])), ay = Y(gF(s[0][1])), bx = X(gB(s[1][0])), by = Y(gF(s[1][1])); g.moveTo(ax, ay); g.lineTo(bx, by); const mx = (ax + bx) / 2, my = (ay + by) / 2; if (my > y0 + 16 && my < y0 + ph - 10 && mx > x0 + 30 && mx < x0 + pw - 30) { const sc = -Math.abs(my - (y0 + ph * .78)) - Math.abs(mx - X(fl.best.B)) * .2; if (!best || sc > best.sc) best = { sc, mx, my }; } }); g.stroke(); if (best) labels.push([L.p, best]); });
       const placed = [[X(fl.best.B), Y(fl.best.F)], [X(m.B), Y(m.F)]];
-      labels.reverse().forEach(([p, b]) => { if (placed.some(q => Math.abs(q[0] - b.mx) < 44 && Math.abs(q[1] - b.my) < 20)) return; placed.push([b.mx, b.my]); P3.txt(g, '+' + p + '%', b.mx, b.my, { color: '#fff', mono: true, halo: 'rgba(8,20,36,.85)', align: 'center' }); });
+      (W < 460 ? labels.filter(L => L[0] === ISO[3]) : labels).reverse().forEach(([p, b]) => { if (placed.some(q => Math.abs(q[0] - b.mx) < 44 && Math.abs(q[1] - b.my) < 20)) return; placed.push([b.mx, b.my]); P3.txt(g, '+' + p + '%', b.mx, b.my, { color: '#fff', mono: true, halo: 'rgba(8,20,36,.85)', align: 'center' }); });
       if (fi.nan) { const [ci, cj] = fi.nan; const lx = x0 + pw - 8, ly = clamp(Y(gF(cj)) - 10, y0 + 22, y0 + ph - 50); const halo = col('bg'); const lines = W >= 460 ? ['No engine here:', 'the fan would take all', 'of the core’s power'] : ['No engine here:', 'the fan takes all', 'the core’s power']; lines.forEach((t, i) => P3.txt(g, t, lx, ly + i * 18, { color: col('ink'), w: i ? 500 : 600, align: 'right', halo })); }
       /* reference designs */
       const showNames = W >= 460;
-      REFS.forEach(([B, F, name]) => { const off = B < BOX.B0; const x = X(Math.max(B, BOX.B0)), y = Y(F); g.lineWidth = 2; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x + (off ? 7 : 0), y + (off ? 7 : 0), 6, 0, 7); g.stroke(); if (showNames) P3.txt(g, (off ? '◂ ' : '') + name, x + (off ? 16 : 10), y + (off ? 9 : -12), { color: '#fff', halo: 'rgba(8,20,36,.8)' }); });
+      REFS.forEach(([B, F, name]) => { const off = B < BOX.B0; const x = X(Math.max(B, BOX.B0)), y = Y(F); g.lineWidth = 2; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x + (off ? 7 : 0), y + (off ? 7 : 0), 6, 0, 7); g.stroke(); if (showNames) { const bx = X(fl.best.B), by = Y(fl.best.F), near = !off && Math.abs(bx - x) < 90 && Math.abs(by - y) < 40; P3.txt(g, (off ? '◂ ' : '') + name, near ? x - 10 : x + (off ? 16 : 10), near ? y + 5 : y + (off ? 9 : -12), { color: '#fff', halo: 'rgba(8,20,36,.8)', align: near ? 'right' : 'left' }); } });
       /* best */
       { const x = X(fl.best.B), y = Y(fl.best.F); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 7, y - 7); g.lineTo(x + 7, y + 7); g.moveTo(x + 7, y - 7); g.lineTo(x - 7, y + 7); g.stroke(); P3.txt(g, 'best', x + 10, y + 14, { color: '#fff', w: 600, halo: 'rgba(8,20,36,.85)' }); }
       /* robust markers */
@@ -162,7 +163,7 @@
     if (mode !== 'land') {
       const sh = el('div', { cls: 'p3shake' });
       bShake = el('button', { type: 'button', cls: 'btn-p' }, `${M12.ico('replay')}<span>Shake the world</span>`);
-      sro = UI.readouts([{ id: 'mu', label: 'Typical (mean)', unit: 'kg', hl: true, fmt: v => fmtInt(Math.round(v)) }, { id: 'p90', label: 'Bad day (9 in 10 better)', unit: 'kg', fmt: v => fmtInt(Math.round(v)) }, { id: 'sd', label: 'Spread (σ)', unit: 'kg', fmt: v => '±' + fmtInt(Math.round(v)) }].concat(full ? [{ id: 'se', label: 'Error of the mean', unit: 'kg', fmt: v => '±' + v.toFixed(0) }] : []), { row: true });
+      sro = UI.readouts([{ id: 'mu', label: 'Typical (mean)', unit: 'kg', hl: true, empty: 'shake first', fmt: v => fmtInt(Math.round(v)) }, { id: 'p90', label: 'Bad day (9 in 10 better)', unit: 'kg', empty: 'shake first', fmt: v => fmtInt(Math.round(v)) }, { id: 'sd', label: 'Spread (σ)', unit: 'kg', empty: 'shake first', fmt: v => '±' + fmtInt(Math.round(v)) }].concat(full ? [{ id: 'se', label: 'Error of the mean', unit: 'kg', empty: 'shake first', fmt: v => '±' + v.toFixed(0) }] : []), { row: true });
       hist = P3.canvas({ cls: 'p3hist', label: 'Histogram of mission fuel in 400 possible worlds.', h: 190, draw: drawHist });
       dseg = UI.seg({ label: 'Design for', value: m.design || '', options: [['typical', 'Design for a typical day'], ['bad', 'Design for a bad day']], onChange: v => { m.design = v; ensureRobust(); } });
       prog = el('div', { cls: 'p3progw', hidden: true }, `<p class="hint">Exploring 525 designs × 400 worlds…</p><div class="p3prog"><i></i></div>`);
@@ -201,12 +202,14 @@
     if (full) {
       const T = [['t1', 'Beat the optimiser: place the dot by hand, then press “Roll downhill”.'], ['t2', 'Change the question: flip the score to “Engine alone” and back. Note both optima.'], ['t3', 'Shake the world at three different designs and compare.'], ['t4', 'Design for a bad day by hand: get your bad-day fuel within 5 kg of the tool’s best.'], ['t5', 'Switch off “Weight”. Where does the optimum go?']];
       tasks = el('ul', { cls: 'p3tasks', 'aria-label': 'Guided tasks' }, T.map(([k, t]) => `<li data-k="${k}"><i aria-hidden="true"></i><span>${t}</span></li>`).join(''));
-      root.insertBefore(h('<p class="mbcap">Your tasks</p>'), root.firstChild); root.insertBefore(tasks, root.children[1]);
+      const det = el('details', { cls: 'p3taskbox' }); det.open = !(M12.layout && M12.layout() === 'phone'); det.innerHTML = '<summary><span>Your tasks</span><b class="p3tcount"></b></summary>'; det.appendChild(tasks);
+      root.insertBefore(det, ro.el.nextSibling); m._tcount = det.querySelector('.p3tcount');
     }
     const taskMeta = el('div'); if (full) root.appendChild(taskMeta);
     function updTasks() {
       if (!tasks) return;
       tasks.querySelectorAll('li').forEach(li => { const on = !!m.tasks[li.dataset.k]; li.classList.toggle('ok', on); li.setAttribute('aria-label', li.textContent + (on ? ': done' : '')); });
+      if (m._tcount) m._tcount.textContent = `${['t1', 't2', 't3', 't4', 't5'].filter(k => m.tasks[k]).length} of 5 done`;
       if (m.tasks.t1 && m.tasks.t2 && m.tasks.t3) { opts.markTry && opts.markTry(); }
       if (m.tasks.t5 && !m.weight) { const b = field(m).best; taskMeta.innerHTML = `<p class="fb ok keep">${M12.ico('tick')}<span>Without the weight penalty the best fan grows to bypass ratio <b>${b.B.toFixed(1)}</b>. Weight is what holds the fan back, so a lighter fan, casing and gearbox is where research money moves the optimum most.</span></p>`; }
       else if (!m.weight) taskMeta.innerHTML = '';
@@ -281,7 +284,7 @@
     function drawHist(g, W, H, col) {
       const L = m.lastShake; const x0 = 10, x1 = W - 10, yb = H - 34, yt = 18;
       g.strokeStyle = col('line'); g.beginPath(); g.moveTo(x0, yb + .5); g.lineTo(x1, yb + .5); g.stroke();
-      if (!L) { P3.txt(g, 'Press “Shake the world”: 400 possible worlds rain down here.', W / 2, (yt + yb) / 2, { color: col('ink3'), align: 'center' }); return; }
+      if (!L) { const two = W < 520; P3.txt(g, two ? 'Press “Shake the world”:' : 'Press “Shake the world”: 400 possible worlds rain down here.', W / 2, (yt + yb) / 2 - (two ? 10 : 0), { color: col('ink2'), align: 'center', w: 600 }); if (two) P3.txt(g, '400 possible worlds rain down here.', W / 2, (yt + yb) / 2 + 12, { color: col('ink3'), align: 'center' }); return; }
       const all = m.shakes.map(s => s.st.values).concat([L.st.values]); let lo = Infinity, hi = -Infinity; all.forEach(v => { lo = Math.min(lo, v[0]); hi = Math.max(hi, v[v.length - 1]); });
       lo = Math.floor((lo - 20) / 50) * 50; hi = Math.ceil((hi + 20) / 50) * 50;
       const Xv = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
@@ -333,9 +336,9 @@
      ================================================================ */
   M12.special('capstone-mdo', {
     page(pg, shh, col, hdr) {
-      hdr(shh, 'Capstone');
+      hdr(shh, 'Capstone B');
       col.classList.add('p3cap');
-      col.innerHTML = `<p class="slabel"><span class="lvb l5">PHD / RESEARCH</span><span>Capstone</span></p><h1 class="h1x" tabindex="-1">Find the minimum-fuel bypass ratio, then make it robust</h1>
+      col.innerHTML = `<p class="slabel"><span class="lvb l5">PHD / RESEARCH</span><span>Capstone B</span></p><h1 class="h1x" tabindex="-1">Find the minimum-fuel bypass ratio, then make it robust</h1>
         <p class="sub">Drag your design across a fuel map, roll downhill with an optimiser, then shake the world with 400 uncertain futures and choose a design that shrugs them off.</p>`;
       P3.mdoTool(col, { mem: MEM, mode: 'full', markTry: () => M12.progress && M12.progress.tryDone && M12.progress.tryDone('n13') });
       col.appendChild(h(`<p class="model-note"><svg class="ico" viewBox="0 0 24 24" data-i="info"></svg><span>Simple model for learning (§6.4 of the module notes): an ideal fan stream, a fixed core energy, nacelle drag and weight that grow with fan size, and a Breguet mission of 3,000 km. Real design tools couple hundreds of variables. Every number on this page is computed live.</span></p>`));

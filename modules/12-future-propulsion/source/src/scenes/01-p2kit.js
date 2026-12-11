@@ -96,7 +96,7 @@
         c.fillStyle = col('--w-ker'); c.globalAlpha = .55; c.fillRect(x0, Y(below), x1 - x0 - 1, Y(0) - Y(below));
         if (above > 0) { c.fillStyle = col('--w-el'); c.globalAlpha = .85; c.fillRect(x0, Y(s.p), x1 - x0 - 1, Y(v) - Y(s.p)); }
         c.globalAlpha = 1; c.fillStyle = col('--w-ink2'); c.textAlign = 'center';
-        const lab = W < 400 ? s.name.replace('Take-off', 'T/O').replace('Descent', 'Desc.') : s.name; if (x1 - x0 > 30) c.fillText(lab, (x0 + x1) / 2, H - 14);
+        const lab = W < 400 ? s.name.replace('Take-off', 'T/O').replace('Descent', 'Desc.') : s.name; if (x1 - x0 > 30) c.fillText(lab, (x0 + x1) / 2, H - 14); else { /* too narrow (take-off is 2 minutes): name it beside its top */ c.textAlign = 'left'; c.fillText(s.name, x1 + 5, Y(s.p) + 11); }
         m0 += s.min;
       });
       /* the turbine line and its handle */

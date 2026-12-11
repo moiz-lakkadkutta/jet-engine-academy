@@ -38,7 +38,7 @@
         h1: 'What if the engine had no walls?',
         like: 'A desk fan in a cage moves a little air. A ceiling fan with no cage moves the whole room, slowly, on less power.',
         body: 'The last lesson ended with a wall: make the fan bigger and its casing eats the gain. So engineers are testing the obvious, slightly mad answer. Remove the casing.',
-        state: { bpr: 20, showScale: true, swirl: false, trace: false, pitch: 0, sweep: true, rpmScale: 1, gearOpen: false }, pose: 'hero', labels: ['person', 'fan'],
+        state: { bpr: 20, showScale: true, swirl: false, trace: false, pitch: 0, sweep: true, rpmScale: 1, gearOpen: false, blades: 12 }, pose: 'hero', labels: ['person', 'fan'],
         instr(ctx, host) { const ro = UI.readouts([{ id: 'b', label: 'Bypass ratio (today’s best: about 12 : 1)', unit: ': 1', hl: true }]); host.appendChild(ro.el); ctx.mem.hro = ro; ro.set('b', 20, { nodelta: true }); },
         enter(ctx) {
           const go = () => { M12.stage.set({ bpr: 60 }); ctx.mem.hro && ctx.mem.hro.set('b', 60); };
@@ -50,7 +50,7 @@
         steps: [
           { h1: 'Bigger disc, gentler push, same thrust.',
             body: 'With no casing to carry, the fan can sweep four times the area. It only needs to nudge the air: speed it up by about 9% instead of 45%. Almost nothing is left behind in the wake.',
-            state: ctx => ({ bpr: stageD(ctx.mem.D || 4), showScale: false, trace: false, sweep: true, rpmScale: 1 }), pose: 'open', labels: ['fan', 'wake'],
+            state: ctx => ({ bpr: stageD(ctx.mem.D || 4), showScale: false, trace: false, sweep: true, rpmScale: 1, blades: 12 }), pose: 'open', labels: ['fan', 'wake'],
             instr(ctx, host) {
               const ro = UI.readouts([{ id: 's', label: 'Air sped up by', unit: '%', hl: true }, { id: 'e', label: 'Ideal efficiency', unit: '%', dec: 1 }, { id: 'c', label: 'Thrust loading', dec: 2 }]);
               host.appendChild(ro.el); ctx.mem.fro = ro;
@@ -61,12 +61,12 @@
               const sl = UI.slider({ name: 'Fan diameter', min: 2, max: 4.5, step: .01, value: m.D, big: true, fmt: v => v.toFixed(2) + ' m', ticks: [{ v: 2, label: 'today’s casing' }, { v: 4, label: 'open fan', snap: true }],
                 onInput: v => { m.D = v; M12.stage.set({ bpr: stageD(v) }); const f = P.froude(v); m.fro.setAll({ s: f.speedup * 100, e: f.eta * 100, c: f.CT }); } });
               host.appendChild(sl.el);
-              host.appendChild(h('<p class="fb keep"><svg class="ico" viewBox="0 0 24 24" data-i="info"></svg><span>Same 20.8 kN of thrust at every size. Only the area changes.</span></p>')); M12.paint && M12.paint(host);
+              host.appendChild(h('<p class="fb keep"><svg class="ico" viewBox="0 0 24 24" data-i="info"></svg><span>Same 20.8 kN of thrust at every size. Only the area changes. About 4 m is the size of today’s open-fan demonstrator (CFM RISE class).</span></p>')); M12.paint && M12.paint(host);
             },
             next: 'Next: the catch' },
           { h1: 'So why isn’t everything a propeller?',
             body: 'Because of the tips. A blade tip moves forward with the aircraft and round with the fan at the same time. Add those two speeds together and the tip of a big fan at jet cruise speed is supersonic. Supersonic tips make shock waves: lost energy, and a sound like a circular saw.',
-            state: ctx => ({ bpr: 62, trace: !!ctx.mem.trace, sweep: !!ctx.mem.swept, rpmScale: (ctx.mem.rpm || 1000) / P.propulsor(62).rpm }), pose: 'side', labels: ['fan'],
+            state: ctx => ({ bpr: 62, blades: 12, trace: !!ctx.mem.trace, sweep: !!ctx.mem.swept, rpmScale: (ctx.mem.rpm || 1000) / P.propulsor(62).rpm }), pose: 'side', labels: ['fan'],
             instr: tipInstr,
             mount(ctx, host) {
               const m = ctx.mem; m.rpm = m.rpm || 1000; if (m.swept == null) m.swept = false;
@@ -87,7 +87,7 @@
       engine: {
         h1: 'The trick is the row that doesn’t move.',
         body: 'A spinning fan leaves the air spinning too, and spin is not thrust. Older “open rotor” designs of the 1980s used a second fan turning the other way to straighten the flow. It worked, and it was loud. Today’s open fan uses one spinning row and one row of fixed vanes behind it. The vanes take the twist out of the air and turn it into extra push, with half the moving parts.',
-        state: { bpr: 60, swirl: true, trace: false, sweep: true, rpmScale: 1, showScale: false, pitch: 0 }, pose: 'open', labels: ['fan', 'vanes', 'core'],
+        state: { bpr: 60, swirl: true, trace: false, sweep: true, rpmScale: 1, showScale: false, pitch: 0, blades: 12 }, pose: 'open', labels: ['fan', 'vanes', 'wing'],
         instr(ctx, host) { host.appendChild(UI.status('rise', 'Status').el); },
         mount(ctx, host) {
           const m = ctx.mem;
@@ -118,12 +118,14 @@
       try: {
         h1: 'Design an open fan that fits and passes.',
         body: 'Three lights must turn on. The fourth is a fact you cannot design away.', level: 2,
-        state: ctx => ({ bpr: stageD(ctx.mem.tD || 3.2), trace: false, swirl: false, sweep: true, pitch: 0, showScale: true }), pose: 'open', labels: ['person'],
+        state: ctx => ({ bpr: stageD(ctx.mem.tD || 3.2), trace: false, swirl: false, sweep: true, pitch: 0, showScale: true, blades: ctx.mem.tB || 10 }), pose: 'open', labels: ['person', 'fan'],
         instr(ctx, host) {
           const m = ctx.mem;
-          const lt = UI.lights([{ id: 'e', label: 'Efficient: ideal efficiency ≥ 95%' }, { id: 'q', label: 'Quiet enough: tip Mach ≤ 1.08' }, { id: 'b', label: 'Enough blade: tip speed ≥ 190 m/s' }, { id: 'w', label: 'Fits under a low wing?', info: true }]);
+          const lt = UI.lights([{ id: 'e', label: 'Efficient: ideal efficiency ≥ 95%', short: 'Efficient' }, { id: 'q', label: 'Quiet enough: tip Mach ≤ 1.08', short: 'Quiet' }, { id: 'b', label: 'Enough blade: tip speed ≥ 190 m/s', short: 'Blade speed' }, { id: 'w', label: 'Fits under a low wing?', info: true }]);
           const mb = UI.minibars([{ id: 'l', label: 'Loudness (illustrative)', color: 'var(--w-hot)' }]);
-          host.append(lt.el, mb.el); m.lt = lt; m.lmb = mb;
+          /* phone/pane: the three lights stay pinned above the sliders, so control and effect are on screen together */
+          if (ctx.wide()) host.append(lt.el, mb.el); else { ctx.pin(lt.el); host.append(mb.el); }
+          m.lt = lt; m.lmb = mb;
         },
         mount(ctx, host) {
           const m = ctx.mem; m.tD = m.tD || 3.2; m.tN = m.tN || 1250; m.tB = m.tB || 10; m.tM = m.tM || .78;
@@ -144,7 +146,7 @@
           };
           const s1 = UI.slider({ name: 'Diameter', min: 2.5, max: 4.5, step: .05, value: m.tD, fmt: v => v.toFixed(2) + ' m', onInput: v => { m.tD = v; upd(); } });
           const s2 = UI.slider({ name: 'Fan speed', min: 700, max: 1600, step: 10, value: m.tN, fmt: v => fmtInt(v) + ' rpm', onInput: v => { m.tN = v; upd(); } });
-          const s3 = UI.slider({ name: 'Blades', min: 8, max: 16, step: 1, value: m.tB, fmt: v => String(v), onInput: v => { m.tB = v; upd(); } });
+          const s3 = UI.slider({ name: 'Blades', min: 8, max: 16, step: 1, value: m.tB, fmt: v => String(v), onInput: v => { m.tB = v; M12.stage.set({ blades: v }); upd(); } });
           host.append(s1.el, s2.el, s3.el, fb.el);
           const hv = el('div');
           hv.appendChild(UI.slider({ name: 'Cruise Mach number', min: .7, max: .82, step: .005, value: m.tM, fmt: v => v.toFixed(3), onInput: v => { m.tM = v; upd(); } }).el);

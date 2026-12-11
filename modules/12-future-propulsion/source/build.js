@@ -9,7 +9,7 @@
        3. src/scenes/*.js (name order)   (each registers with M12.scene(...))
        4. src/concepts/*.js (name order) (each registers with M12.concept(...))
        5. M12.boot()
-   Usage: node build.js            -> ../index.html (the module page)
+   Usage: node build.js            -> dist/index.html
           node build.js --check    -> also runs `node --check` on every extracted script and the physics self-test */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const SRC = path.join(__dirname, 'src'), OUT = path.join(__dirname, '..');
@@ -27,8 +27,9 @@ parts.push(`<script data-src="boot">\n(function(){var go=function(){try{M12.boot
 let html = read(path.join(SRC, 'template.html'));
 html = html.replace('/*CSS*/', () => css).replace('<!--SCRIPTS-->', () => parts.join('\n'));
 fs.mkdirSync(OUT, { recursive: true });
-fs.writeFileSync(path.join(OUT, 'index.html'), html);
-console.log(`dist/index.html  ${(html.length / 1024).toFixed(1)} KB  (${parts.length} scripts)`);
+const oi = process.argv.indexOf('--out'), OUTF = oi > 0 ? path.resolve(process.argv[oi + 1]) : path.join(OUT, 'index.html');
+fs.writeFileSync(OUTF, html);
+console.log(`${path.relative(__dirname, OUTF)}  ${(html.length / 1024).toFixed(1)} KB  (${parts.length} scripts)`);
 if (process.argv.includes('--check')) {
   const tmp = fs.mkdtempSync('/tmp/m12chk-'); let bad = 0;
   const re = /<script data-src="([^"]+)">([\s\S]*?)<\/script>/g; let m, i = 0;

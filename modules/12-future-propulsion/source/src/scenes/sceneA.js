@@ -10,7 +10,7 @@
   const P = window.PHYS, C = P.C;
   const clamp = P.clamp, lerp = P.lerp, ss = P.smoothstep;
   const TAU = Math.PI * 2;
-  const NACELLE_GLASS0 = 22, NACELLE_GLASS1 = 26, NACELLE_GONE = 30;
+  const NACELLE_GLASS0 = 20.5, NACELLE_GLASS1 = 24, NACELLE_GONE = 26.5;
   /* derived geometry from bpr (pure) */
   function geo(st) {
     const p = P.propulsor(st.bpr), D = p.D, R = D / 2;
@@ -21,8 +21,9 @@
     const gear = ss(11.6, 12.6, st.bpr);
     const lptN = lerp(7, 3, gear);
     const core = st.bpr >= 28 ? lerp(1, .85, ss(28, 32, st.bpr)) : 1;
-    const setT = 1 - ss(11, 13, st.bpr), setO = ss(26, 28, st.bpr), setG = 1 - setT - setO;
-    return { p, D, R, Ln, xl, xe: xl + Ln, glass, gone, gear, lptN, core, setT, setG: Math.max(0, setG), setO, open: st.bpr >= 28 };
+    const u1 = clamp((st.bpr - 11) / 2, 0, 1), u2 = clamp((st.bpr - 26) / 2.2, 0, 1);
+    const setT = clamp(1 - 2 * u1, 0, 1), setG = clamp(2 * u1 - 1, 0, 1) * clamp(1 - 2 * u2, 0, 1), setO = clamp(2 * u2 - 1, 0, 1);
+    return { p, D, R, Ln, xl, xe: xl + Ln, glass, gone, gear, lptN, core, setT, setG, setO, open: st.bpr >= 28 };
   }
 
   /* ---------- geometry helpers ---------- */
@@ -100,10 +101,11 @@
     A.T3 = T3; A.root = root; A.ctx = ctx;
     /* materials (own copies where opacity animates) */
     const mat = {
-      nac: M.std(0xd9d6cf, .35, .38, { side: T3.DoubleSide }),
+      nac: M.std(0xc6cbd2, .55, .32, { side: T3.DoubleSide }),
       nacIn: M.std(0x7b8089, .6, .45, { side: T3.BackSide }),
-      cut: M.std(0xff7a3d, .05, .6, { emissive: 0x7a2400, emissiveIntensity: .55, side: T3.DoubleSide }),
-      core: M.std(0xb3aca0, .8, .34, { side: T3.DoubleSide }),
+      cut: M.std(0x4f8fd6, .05, .55, { emissive: 0x0e3a78, emissiveIntensity: .6, side: T3.DoubleSide }),
+      cutHot: M.std(0xff7a3d, .05, .6, { emissive: 0x7a2400, emissiveIntensity: .55, side: T3.DoubleSide }),
+      core: M.std(0xaeb3ba, .8, .3, { side: T3.DoubleSide }),
       coreIn: M.std(0x5b6068, .7, .5, { side: T3.DoubleSide }),
       drum: M.std(0x8a8f98, .85, .32),
       bladeT: M.std(0xffffff, .85, .3, { vertexColors: true, side: T3.DoubleSide }),
@@ -114,17 +116,22 @@
       gearHot: M.std(0xff4f00, .3, .4, { emissive: 0xff4f00, emissiveIntensity: 0, transparent: true, opacity: 0, depthWrite: false }),
       spin: M.std(0xffffff, .7, .3, { vertexColors: true }),
       ogv: M.std(0x9aa0a8, .8, .35, { side: T3.DoubleSide }),
-      vane: M.std(0x7d838c, .7, .38, { side: T3.DoubleSide }),
+      vane: M.std(0x6b737d, .55, .4, { side: T3.DoubleSide }),
+      rotorO: M.std(0xffffff, .5, .3, { vertexColors: true, side: T3.DoubleSide }),
+      wing: M.std(0xc9ced6, .25, .45, { side: T3.DoubleSide }),
+      pylon: M.std(0xb7bcc4, .45, .38, { side: T3.DoubleSide }),
+      swirl: new T3.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide, toneMapped: false }),
       comb: new T3.MeshBasicMaterial({ color: 0xff7a2e, toneMapped: false }),
       streak: new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false }),
       wake: new T3.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .5, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide, toneMapped: false }),
-      hx: M.std(0x8fb0c8, .6, .35, { transparent: true, opacity: 0 }),
-      hxFin: M.std(0xc5d4e0, .5, .4, { transparent: true, opacity: 0, side: T3.DoubleSide }),
-      rec: M.std(0xd8b48a, .7, .35, { transparent: true, opacity: 0, emissive: 0x5a1a00, emissiveIntensity: .4 }),
-      pipe: M.std(0xc0c4ca, .8, .3, { transparent: true, opacity: 0 }),
+      hx: M.std(0x2f7fd8, .5, .35, { transparent: true, opacity: 0, emissive: 0x0b3c80, emissiveIntensity: .5 }),
+      hxFin: M.std(0x8cc2ff, .4, .4, { transparent: true, opacity: 0, side: T3.DoubleSide, emissive: 0x1d5fb0, emissiveIntensity: .35 }),
+      rec: M.std(0xff8a3d, .5, .38, { transparent: true, opacity: 0, emissive: 0x8a2a00, emissiveIntensity: .7 }),
+      pipe: M.std(0xa39a8f, .7, .36, { transparent: true, opacity: 0 }),
       bead: new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false }),
       floor: new T3.LineBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: .07 }),
-      person: new T3.MeshBasicMaterial({ color: 0x2c323c, transparent: true, opacity: 0 }),
+      ground: new T3.LineBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: 0 }),
+      person: new T3.MeshBasicMaterial({ color: 0xaeb4bd, transparent: true, opacity: 0, side: T3.DoubleSide }),
       personEdge: new T3.LineBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: 0 }),
       trace: new T3.LineBasicMaterial({ color: 0xff7a3d, transparent: true, opacity: 0 })
     };
@@ -137,11 +144,17 @@
     const cf = (t, le) => le ? [.92, .93, .95] : [.52, .55, .6]; /* composite blades with a titanium leading edge */
     const gT = bladeGeo(T3, { ns, np, hub: .3, chord: t => lerp(.32, .42, t) / .945, twist: t => lerp(55, 22, t), thick: t => lerp(.1, .045, t), sweep: t => .04 * t * t, color: ti });
     const gG = bladeGeo(T3, { ns, np, hub: .3, chord: t => lerp(.34, .5, t) / .945, twist: t => lerp(50, 20, t), thick: t => lerp(.1, .04, t), sweep: t => .1 * t * t, lean: t => -.04 * t * t, color: cf });
-    const gO = bladeGeo(T3, { ns, np, hub: .3, chord: t => .3 + .1 * Math.sin(Math.PI * t) - .12 * t, twist: t => lerp(62, 28, t), thick: t => lerp(.09, .035, t), sweep: t => .16 * Math.pow(t, 1.8), lean: t => -.05 * t * t, color: cf });
+    /* open fan (§ polish): long, slim scimitar blades. Chord 0.16 R at the root to 0.08 R at the tip, about 35° of tip sweep
+       (the blade curves against the rotation), twist 55° to 20°, 4% thick. Pale composite with a bright titanium leading edge
+       and a dark tip band so each blade reads on its own against the graphite vanes behind. */
+    const ofc = (t, le) => le ? [.96, .97, 1] : t > .9 ? [.32, .35, .4] : [.8, .83, .87];
+    const nsO = hi ? 20 : 14;
+    const chordO = t => lerp(.17, .085, Math.pow(t, .9)) * (1 + .25 * Math.sin(Math.PI * Math.min(1, t * 1.6)) * (1 - t));
+    const gO = bladeGeo(T3, { ns: nsO, np, hub: .28, chord: chordO, twist: t => lerp(55, 20, t), thick: t => lerp(.06, .035, t), sweep: t => .07 * t * t, lean: t => -.36 * Math.pow(t, 2.1), color: ofc });
     /* straight (unswept) open-fan blades, for n3's "Sweep the blades" comparison */
-    const gS = bladeGeo(T3, { ns, np, hub: .3, chord: t => .3 + .1 * Math.sin(Math.PI * t) - .12 * t, twist: t => lerp(62, 28, t), thick: t => lerp(.09, .035, t), color: cf });
+    const gS = bladeGeo(T3, { ns: nsO, np, hub: .28, chord: chordO, twist: t => lerp(55, 20, t), thick: t => lerp(.06, .035, t), color: ofc });
     A.sets = {
-      T: new T3.InstancedMesh(gT, mat.bladeT, 18), G: new T3.InstancedMesh(gG, mat.bladeC, 16), O: new T3.InstancedMesh(gO, mat.bladeC, 12), S: new T3.InstancedMesh(gS, mat.bladeC, 12)
+      T: new T3.InstancedMesh(gT, mat.bladeT, 18), G: new T3.InstancedMesh(gG, mat.bladeC, 16), O: new T3.InstancedMesh(gO, mat.rotorO, 16), S: new T3.InstancedMesh(gS, mat.rotorO, 16)
     };
     for (const k in A.sets) { A.sets[k].frustumCulled = false; rotor.add(A.sets[k]); }
     /* spinner with a spiral stripe so slow rotation is visible */
@@ -159,24 +172,52 @@
     {
       const g = new T3.BoxGeometry(.18, 1, .012); g.translate(0, .5, 0);
       A.ogv = new T3.InstancedMesh(g, mat.ogv, 40); root.add(A.ogv);
-      const gv = bladeGeo(T3, { ns: hi ? 8 : 6, np: hi ? 8 : 6, hub: .22, chord: t => lerp(.5, .3, t), twist: t => lerp(70, 62, t), thick: t => .06, sweep: t => .12 * t, color: () => [.45, .47, .5] });
+      const gv = bladeGeo(T3, { ns: hi ? 10 : 7, np: hi ? 8 : 6, hub: .36, chord: t => lerp(.2, .13, t), twist: t => lerp(72, 66, t), thick: t => .07, sweep: t => .1 * t, lean: t => .05 * t, color: (t, le) => le ? [.62, .66, .72] : [.36, .39, .43] });
       A.vanes = new T3.InstancedMesh(gv, mat.vane, 10); root.add(A.vanes);
     }
     /* --- nacelle (in-place revolve) with painted cut faces --- */
     A.nacG = new T3.Group(); root.add(A.nacG);
     A.nacOuter = new T3.Mesh(new T3.BufferGeometry(), mat.nac); A.nacG.add(A.nacOuter);
+    /* glass casing: a fresnel shell (clear face-on, bright at grazing angles) instead of a flat grey slab */
+    mat.fres = new T3.ShaderMaterial({ uniforms: { uK: { value: 0 } }, transparent: true, depthWrite: false, side: T3.DoubleSide, blending: T3.AdditiveBlending,
+      vertexShader: 'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+      fragmentShader: 'uniform float uK;varying vec3 vN;varying vec3 vV;void main(){float f=1.0-abs(dot(normalize(vN),normalize(vV)));float a=mix(0.035,0.55,pow(f,2.6));gl_FragColor=vec4(vec3(0.62,0.78,1.0)*a*uK,1.0);}' });
+    A.nacFres = new T3.Mesh(A.nacOuter.geometry, mat.fres); A.nacFres.visible = false; A.nacFres.renderOrder = 2; A.nacG.add(A.nacFres);
     A.nacCut1 = new T3.Mesh(new T3.BufferGeometry(), mat.cut); A.nacCut2 = new T3.Mesh(new T3.BufferGeometry(), mat.cut); A.nacG.add(A.nacCut1, A.nacCut2);
     /* open fan: a slender cowl from the rotor hub back over the compact core */
     mat.cowl = M.std(0xd9d6cf, .35, .38, { side: T3.DoubleSide, transparent: true, opacity: 0 });
     A.cowl = new T3.Mesh(new T3.BufferGeometry(), mat.cowl); A.cowl.visible = false; root.add(A.cowl);
-    A.pylon = new T3.Mesh(new T3.BoxGeometry(1, 1, .14), mat.core); A.pylon.visible = false; /* a pylon ending in mid-air read as clutter; no wing in this scene */
+    /* open fan only: a swept pylon up to a cut-away wing section, so the fan reads as "a big propeller on an aircraft" */
+    {
+      const af = []; const NA = 18; /* airfoil, chord 1, thickness 12% */
+      for (let i = 0; i <= NA; i++) { const u = 1 - i / NA; af.push([u, .6 * (.2969 * Math.sqrt(u) - .126 * u - .3516 * u * u + .2843 * u ** 3 - .1036 * u ** 4)]); }
+      for (let i = 1; i < NA; i++) { const u = i / NA; af.push([u, -.35 * (.2969 * Math.sqrt(u) - .126 * u - .3516 * u * u + .2843 * u ** 3 - .1036 * u ** 4)]); }
+      const sh = new T3.Shape(af.map(p => new T3.Vector2(p[0], p[1])));
+      const wg = new T3.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false, curveSegments: 4 }); wg.translate(0, 0, -.5);
+      A.wing = new T3.Mesh(wg, mat.wing);
+      const cg = new T3.ShapeGeometry(sh); A.wingCut1 = new T3.Mesh(cg, mat.cut); A.wingCut2 = new T3.Mesh(cg, mat.cut);
+      const pg = new T3.ExtrudeGeometry(new T3.Shape([[0, 0], [1, 0], [1.25, 1], [.42, 1]].map(p => new T3.Vector2(p[0], p[1]))), { depth: .05, bevelEnabled: false }); pg.translate(0, 0, -.025);
+      A.pylon = new T3.Mesh(pg, mat.pylon);
+      A.wingG = new T3.Group(); A.wingG.add(A.wing, A.wingCut1, A.wingCut2, A.pylon); A.wingG.visible = false; root.add(A.wingG);
+    }
+    /* swirl ribbons (n3): helical behind the rotor (orange, still spinning), straight after the vanes (blue) */
+    {
+      const NR = hi ? 10 : 8, NS = 90; A.swirlN = NR; A.swirlNS = NS;
+      const g = new T3.BufferGeometry();
+      g.setAttribute('position', new T3.BufferAttribute(new Float32Array(NR * NS * 2 * 3), 3));
+      g.setAttribute('color', new T3.BufferAttribute(new Float32Array(NR * NS * 2 * 3), 3));
+      const idx = []; for (let r = 0; r < NR; r++) for (let i = 0; i < NS - 1; i++) { const a = (r * NS + i) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      g.setIndex(idx);
+      A.swirl = new T3.Mesh(g, mat.swirl); A.swirl.frustumCulled = false; A.swirl.visible = false; root.add(A.swirl);
+      A.swirlT = 0;
+    }
     /* --- core: casing, drum, rows --- */
     A.coreG = new T3.Group(); root.add(A.coreG);
     const cprof = [[.42, .29], [.62, .37], [1.0, .41], [1.6, .42], [2.3, .42], [2.9, .39], [3.4, .3], [3.4, .27], [2.9, .345], [2.3, .37], [1.9, .36], [1.6, .27], [1.0, .30], [.62, .32], [.44, .285]];
     A.cprof = cprof;
     const phi0 = Math.PI / 2, phiL = Math.PI * 1.5;
     A.coreCase = new T3.Mesh(revolve(T3, cprof, 72, phi0, phiL), mat.core); A.coreG.add(A.coreCase);
-    A.coreCut1 = new T3.Mesh(capGeo(T3, cprof, phi0), mat.cut); A.coreCut2 = new T3.Mesh(capGeo(T3, cprof, phi0 + phiL), mat.cut); A.coreG.add(A.coreCut1, A.coreCut2);
+    A.coreCut1 = new T3.Mesh(capGeo(T3, cprof, phi0), mat.cutHot); A.coreCut2 = new T3.Mesh(capGeo(T3, cprof, phi0 + phiL), mat.cutHot); A.coreG.add(A.coreCut1, A.coreCut2);
     A.drum = new T3.Mesh(revolve(T3, [[.2, .1], [.45, .16], [.62, .2], [1.0, .19], [1.6, .17], [1.75, .14], [2.2, .14], [2.35, .19], [2.6, .2], [3.0, .2], [3.05, .18], [3.95, .02]], 48, 0, TAU), mat.drum); A.coreG.add(A.drum);
     /* combustor annulus (emissive, ramp colour) + flame light */
     A.comb = new T3.Mesh(revolve(T3, [[1.72, .2], [1.8, .31], [2.12, .33], [2.22, .28], [2.12, .22], [1.86, .19]], 48, 0, TAU), mat.comb); A.coreG.add(A.comb);
@@ -199,13 +240,16 @@
     /* --- streaks: bypass/fan stream + core + free stream --- */
     const N = Math.round((hi ? 600 : ctx.tier === 'medium' ? 420 : 220));
     const sg = new T3.BoxGeometry(1, 1, 1);
+    { const pa = sg.attributes.position.array, col = []; for (let i = 0; i < pa.length; i += 3) { const k = pa[i] + .5; const a = Math.pow(k, 1.6); col.push(a, a, a); } sg.setAttribute('color', new T3.Float32BufferAttribute(col, 3)); mat.streak.vertexColors = true; }
     A.streaks = new T3.InstancedMesh(sg, mat.streak, N); A.streaks.frustumCulled = false; root.add(A.streaks);
     A.streaks.instanceColor = new T3.InstancedBufferAttribute(new Float32Array(N * 3), 3);
     A.sp = [];
     const rnd = P.mulberry32(7);
     for (let i = 0; i < N; i++) {
       const kind = i < N * .15 ? 'core' : i < N * .25 ? 'free' : 'fan';
-      A.sp.push({ kind, u: rnd(), ph: rnd() * TAU, x: -2.5 + rnd() * 9.5, sw: 0 });
+      /* free-stream streaks only on the far side of the model, so none crosses in front of it */
+      const ph = kind === 'free' ? Math.PI * (1.08 + .84 * rnd()) : rnd() * TAU;
+      A.sp.push({ kind, u: rnd(), ph, x: -2.5 + rnd() * 9.5, sw: 0 });
     }
     /* --- wake "waste" glow --- */
     {
@@ -265,12 +309,28 @@
       const pg = new T3.ShapeGeometry([s, hd]);
       A.person = new T3.Group(); A.person.add(new T3.Mesh(pg, mat.person));
       A.person.add(new T3.LineSegments(new T3.EdgesGeometry(pg), mat.personEdge));
-      A.person.rotation.y = -Math.PI / 2 + .5; root.add(A.person);
+      const tk = new T3.BufferGeometry(); tk.setAttribute('position', new T3.Float32BufferAttribute([.34, 0, 0, .34, 1.75, 0, .28, 1.75, 0, .4, 1.75, 0, .28, 0, 0, .4, 0, 0], 3));
+      A.person.add(new T3.LineSegments(tk, mat.personEdge));
+      A.person.rotation.y = -Math.PI / 2 + .9; root.add(A.person);
+      const gl = new T3.BufferGeometry(); gl.setAttribute('position', new T3.Float32BufferAttribute([-6, 0, 0, 12, 0, 0], 3));
+      A.ground = new T3.LineSegments(gl, mat.ground); root.add(A.ground);
     }
     /* --- tip helix trace (n3) --- */
     { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(new Float32Array(300 * 3), 3)); A.trace = new T3.Line(g, mat.trace); A.trace.frustumCulled = false; root.add(A.trace); }
     /* framing helper for selfTest: an invisible box that follows the engine size */
     A.frame = new T3.Mesh(new T3.BoxGeometry(1, 1, 1), new T3.MeshBasicMaterial({ visible: false })); root.add(A.frame); root.userData.frame = A.frame;
+    /* the points that must be in view, tighter than the box for oblique poses (stage fit: 'frame') */
+    root.userData.framePts = pose => {
+      const g = A.g, st = A.st; if (!g) return null; const R = g.R, pts = [];
+      const ring = (x, r, n) => { for (let i = 0; i < n; i++) { const a = i / n * TAU; pts.push([x, Math.cos(a) * r, Math.sin(a) * r]); } };
+      if (pose === 'core') { ring(.05, R * .92, 12); ring(1.0, st && st.ic > .01 ? .64 : .45, 8); ring(3.5, st && st.recup > .01 ? .55 : .36, 8); pts.push([4.1, 0, 0]); return pts; }
+      if (g.open) {
+        pts.push([-.45 * R * .62, 0, 0]); ring(0, R, 16); ring(A.cowlEnd || 2.3 * R, .35 * R, 6);
+        if (A.wingG.visible) { const wx = .75 * R + .5, wy = R * 1.12, wc = 2.6 * R, sp = 1.2 * R; [[wx, wy + .1 * wc, sp], [wx, wy + .1 * wc, -sp], [wx + wc, wy - .05 * wc, sp], [wx + wc, wy - .05 * wc, -sp]].forEach(p => pts.push(p)); }
+      } else { ring(g.xl, 1.22 * R, 16); ring(g.xe, R, 12); pts.push([4.0, 0, 0]); }
+      if (st && st.showScale && A.personAt) { const p = A.personAt; pts.push([p[0], p[1], p[2]], [p[0], p[1] + 1.9, p[2]]); }
+      return pts;
+    };
     A.rotAng = 0; A.coreAng = 0; A.sunAng = 0; A.carAng = 0; A.t = 0; A.lastBpr = null; A.lastTeeth = '';
     A.built = true;
     return root;
@@ -306,15 +366,17 @@
     const put = (mesh, n, k, extra) => {
       mesh.visible = k > .001;
       if (!mesh.visible) return;
-      /* cross-fade between blade sets by chord, not by length: outgoing blades thin out, incoming ones fill in */
-      const kc = Math.pow(k, .7);
-      for (let i = 0; i < n; i++) { e.set(i / n * TAU, extra || 0, 0, 'XYZ'); q.setFromEuler(e); s.set(R * kc, R, R * kc); m.compose(v.set(0, 0, 0), q, s); mesh.setMatrixAt(i, m); }
+      /* sets never overlap: the outgoing set thins to nothing before the incoming one grows (see geo) */
+      const kc = Math.pow(k, .7), kl = lerp(.82, 1, k);
+      mesh.count = n;
+      for (let i = 0; i < n; i++) { e.set(i / n * TAU, extra || 0, 0, 'XYZ'); q.setFromEuler(e); s.set(R * kc, R * kl, R * kc); m.compose(v.set(0, 0, 0), q, s); mesh.setMatrixAt(i, m); }
       mesh.instanceMatrix.needsUpdate = true;
     };
-    const straight = st.sweep === false;
-    put(A.sets.T, 18, g.setT); put(A.sets.G, 16, g.setG); put(A.sets.O, 12, straight ? 0 : g.setO, (st.pitch || 0) * Math.PI / 180); put(A.sets.S, 12, straight ? g.setO : 0, (st.pitch || 0) * Math.PI / 180);
-    A.spinner.scale.set(Math.max(1, R * (g.open ? 1.05 : .9)), R * .3, R * .3);
-    A.hub.scale.set(1, R * .3, R * .3);
+    const straight = st.sweep === false, nb = clamp(Math.round(st.blades || 12), 6, 16);
+    put(A.sets.T, 18, g.setT); put(A.sets.G, 16, g.setG); put(A.sets.O, nb, straight ? 0 : g.setO, (st.pitch || 0) * Math.PI / 180); put(A.sets.S, nb, straight ? g.setO : 0, (st.pitch || 0) * Math.PI / 180);
+    /* spinner: a slim pointed cone on the open fan, the familiar round nose on a ducted fan */
+    if (g.open) A.spinner.scale.set(R * .62, R * .29, R * .29); else A.spinner.scale.set(Math.max(1, R * .9), R * .3, R * .3);
+    A.hub.scale.set(1, R * (g.open ? .29 : .3), R * (g.open ? .29 : .3));
   }
   function nacelleProfile(g) {
     const R = g.R, xl = g.xl, xe = g.xe, L = g.Ln, rhi = 1.13 * R, rmax = 1.22 * R, th = lerp(.09, .05, clamp((g.p.bpr - 5) / 15, 0, 1));
@@ -329,9 +391,10 @@
   }
   function apply(st, prev, ctx) {
     if (!A.built) return;
+    A.st = st;
     const T3 = A.T3, g = geo(st), R = g.R;
     if (st.Zs + ':' + st.Zr !== A.lastTeeth) { A.lastTeeth = st.Zs + ':' + st.Zr; if (prev && prev.Zs != null) buildGears(st.Zs, st.Zr); }
-    if (A.lastBpr !== st.bpr || prev.pitch !== st.pitch || prev.cut !== st.cut || prev.sweep !== st.sweep || prev.nacGlass !== st.nacGlass) {
+    if (A.lastBpr !== st.bpr || prev.pitch !== st.pitch || prev.cut !== st.cut || prev.sweep !== st.sweep || prev.nacGlass !== st.nacGlass || prev.blades !== st.blades || prev.showScale !== st.showScale) {
       A.lastBpr = st.bpr;
       placeBlades(st, g);
       /* nacelle */
@@ -343,31 +406,39 @@
       A.nacCut1.visible = A.nacCut2.visible = st.cut !== false;
       const nacVis = g.gone < .999;
       A.nacG.visible = nacVis;
-      A.nacG.position.y = .6 * g.D * g.gone; A.nacG.position.x = 0;
+      A.nacG.position.y = 0; A.nacG.position.x = 0;
       const op = (g.glass > 0 ? lerp(1, .14, g.glass) * (1 - g.gone) : 1) * (st.nacGlass ? .12 : 1); A.nacOp = op;
       const tr = op < .999;
-      [A.mat.nac, A.mat.cut].forEach(mm => { if (mm.transparent !== tr) { mm.transparent = tr; mm.depthWrite = !tr; mm.needsUpdate = true; } mm.opacity = mm === A.mat.cut ? op * op : op; });
+      [A.mat.nac, A.mat.cut].forEach(mm => { if (mm.transparent !== tr) { mm.transparent = tr; mm.depthWrite = !tr; mm.needsUpdate = true; } mm.opacity = mm === A.mat.cut ? op * op : op * op; });
+      { const k = (1 - op) * (1 - g.gone); A.nacFres.visible = k > .02; A.mat.fres.uniforms.uK.value = Math.min(1, k * 1.3); }
       /* turning to glass: paint fades to a pale blue tint, the surface goes glossy */
-      A.mat.nac.color.setHex(0xd9d6cf).lerp(new T3.Color(0xcfe2ff), g.glass); A.mat.nac.metalness = lerp(.35, .05, g.glass); A.mat.nac.roughness = lerp(.38, .1, g.glass);
+      A.mat.nac.color.setHex(0xc6cbd2).lerp(new T3.Color(0xcfe2ff), g.glass); A.mat.nac.metalness = lerp(.55, .05, g.glass); A.mat.nac.roughness = lerp(.32, .1, g.glass);
       A.mat.nac.emissive.setHex(0x1b3a66); A.mat.nac.emissiveIntensity = .5 * g.glass;
       /* open-fan cowl */
       A.cowl.visible = g.setO > .01;
       if (A.cowl.visible) {
-        const r0 = .3 * R * 1.02, xe2 = 2.2 * R + .4, re2 = .34, cp = [];
-        for (let i = 0; i <= 16; i++) { const t = i / 16, x = lerp(.05, xe2, t); const bul = Math.sin(Math.min(1, t * 2.2) * Math.PI / 2); cp.push([x, lerp(r0, r0 * 1.08, bul) * (1 - ss(.45, 1, t)) + lerp(r0, re2, ss(.45, 1, t)) * ss(.45, 1, t)]); }
+        const r0 = .29 * R * 1.02, xe2 = 2.3 * R + .4, re2 = .3, cp = [];
+        for (let i = 0; i <= 20; i++) { const t = i / 20, x = lerp(.05, xe2, t); const bul = Math.sin(Math.min(1, t * 2.2) * Math.PI / 2); cp.push([x, lerp(r0, r0 * 1.12, bul) * (1 - ss(.5, 1, t)) + lerp(r0 * 1.12, re2, ss(.5, 1, t)) * ss(.5, 1, t)]); }
+        A.cowlEnd = xe2;
         const ph0 = st.cut === false ? 0 : Math.PI / 2, phL = st.cut === false ? TAU : Math.PI * 1.5;
         revolve(T3, cp, 64, ph0, phL, A.cowl.geometry);
         A.mat.cowl.opacity = g.setO; A.mat.cowl.transparent = g.setO < .999; A.mat.cowl.depthWrite = g.setO >= .999;
       }
       /* pylon: on the nacelle top (ducted) or on the core (open) */
-      const pyTop = g.open ? .42 + .9 : 1.22 * R + .5, pyBot = g.open ? .4 : 1.2 * R;
-      A.pylon.scale.set(g.open ? 1.6 : Math.min(g.Ln * .6, 2.2), pyTop - pyBot, 1); A.pylon.position.set(g.open ? 1.9 : g.xl + g.Ln * .55, (pyTop + pyBot) / 2, 0);
+      /* pylon and wing section (open fan only) */
+      A.wingG.visible = g.setO > .5;
+      if (A.wingG.visible) {
+        const cr = .3 * R * 1.12, wy = R * 1.12, wc = 2.6 * R, wx = .75 * R + .5, span = 2.4 * R, x0p = .95 * R + .3;
+        A.wing.scale.set(wc, wc, span); A.wing.position.set(wx, wy, 0); A.wing.rotation.z = -.035;
+        [A.wingCut1, A.wingCut2].forEach((c, i) => { c.scale.set(wc, wc, 1); c.position.set(wx, wy, (i ? -1 : 1) * span / 2 * 1.0005); c.rotation.set(0, 0, -.035); });
+        A.pylon.scale.set(1.25 * R, wy - cr + .02 * R, 1); A.pylon.position.set(x0p, cr - .02, 0);
+      }
       /* ducted OGVs between core cowl and nacelle; open-fan vanes behind the rotor */
       A.ogv.visible = g.gone < .6;
       if (A.ogv.visible) { const m = new T3.Matrix4(); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; m.makeRotationX(a).multiply(new T3.Matrix4().makeTranslation(.55 * Math.min(1.4, R / .95), .36, 0)).multiply(new T3.Matrix4().makeScale(1, R * 1.0 - .36, 1)).multiply(new T3.Matrix4().makeRotationY(.35)); A.ogv.setMatrixAt(i, m); } A.ogv.instanceMatrix.needsUpdate = true; }
-      const vk = ss(24, 30, st.bpr);
+      const vk = g.setO;
       A.vanes.visible = vk > .01;
-      if (A.vanes.visible) { const m = new T3.Matrix4(), q = new T3.Quaternion(), e = new T3.Euler(); const xv = .9 * .45 * R * 1.1 + .25; const sc = .92 * R * vk; for (let i = 0; i < 10; i++) { e.set(i / 10 * TAU + .15, 0, 0); q.setFromEuler(e); m.compose(new T3.Vector3(xv, 0, 0), q, new T3.Vector3(sc, sc, sc)); A.vanes.setMatrixAt(i, m); } A.vanes.instanceMatrix.needsUpdate = true; A.vaneX = xv; }
+      if (A.vanes.visible) { const m = new T3.Matrix4(), q = new T3.Quaternion(), e = new T3.Euler(); const xv = .55 * R + .2; const sc = .8 * R; for (let i = 0; i < 10; i++) { e.set(i / 10 * TAU + .15, 0, 0); q.setFromEuler(e); m.compose(new T3.Vector3(xv, 0, 0), q, new T3.Vector3(sc * vk, sc * lerp(.85, 1, vk), sc * vk)); A.vanes.setMatrixAt(i, m); } A.vanes.instanceMatrix.needsUpdate = true; A.vaneX = xv; }
       /* core: compact core for open fan; LPT stages scale out when the gearbox appears */
       A.coreG.scale.setScalar(g.core); A.coreG.position.x = (1 - g.core) * .4;
       layoutRows(g);
@@ -381,11 +452,16 @@
       const wx = g.open ? .6 : g.xe; const wr = g.open ? R * .95 : .9 * R;
       A.wake.position.set(wx, 0, 0); A.wake.scale.set(4.2, wr, wr);
       /* floor and person */
-      const fy = -(g.open ? R * 1.06 : 1.22 * R) - .35;
-      A.floor.position.y = fy; A.person.position.set(-1.1 - R * .5, fy, 1.1 + R * .35);
-      /* framing box */
-      const x0 = g.open ? -.6 : g.xl, x1 = g.open ? 2.2 * R + .6 : 4.0;
-      A.frame.scale.set(x1 - x0, 2 * (g.open ? R : 1.22 * R), 2 * (g.open ? R : 1.22 * R)); A.frame.position.set((x0 + x1) / 2, 0, 0);
+      const fy = -(g.open ? R * 1.04 : 1.22 * R) - .35;
+      A.floor.position.y = fy; A.ground.position.set(0, fy, 0);
+      /* the person stands beside the engine, on the ground, whole body in view */
+      const px = g.open ? .9 * R + .6 : g.xl + g.Ln * .45, pz = (g.open ? 1.05 : 1.3) * R + .55;
+      A.person.position.set(px, fy, pz); A.personAt = [px, fy, pz];
+      /* framing box: what must be in view (fan, body, wing; the person when shown) */
+      const sx = g.open ? -.45 * R * .62 - .05 : g.xl, x1 = g.open ? Math.max(2.3 * R + .4, .75 * R + .5 + 2.6 * R) : 4.0;
+      const yTop = g.open ? R * 1.12 + .14 * R : 1.22 * R, yBot = st.showScale ? fy : -(g.open ? R : 1.22 * R);
+      const zz = (g.open ? 1.2 * R : 1.22 * R);
+      A.frame.scale.set(x1 - sx, yTop - yBot, 2 * zz); A.frame.position.set((sx + x1) / 2, (yTop + yBot) / 2, 0);
       A.g = g;
     }
     /* gear open: the fan slides forward, the ring a little */
@@ -399,7 +475,9 @@
     A.beads.visible = st.ic > .01 || st.recup > .01;
     A.icG.scale.setScalar(.6 + .4 * st.ic);
     /* scale cue */
-    A.mat.person.opacity = st.showScale ? .9 : 0; A.mat.personEdge.opacity = st.showScale ? .5 : 0; A.person.visible = !!st.showScale;
+    A.mat.person.opacity = st.showScale ? .92 : 0; A.mat.personEdge.opacity = st.showScale ? .7 : 0; A.person.visible = !!st.showScale;
+    A.mat.ground.opacity = st.showScale ? .35 : 0; A.ground.visible = !!st.showScale;
+    A.swirl.visible = !!st.swirl && A.g && A.g.setO > .5;
     A.floor.visible = st.showScale !== false;
     A.mat.floor.opacity = st.showScale ? .12 : .06;
     /* heat view tints */
@@ -435,7 +513,8 @@
     A.fanG.position.x = -1.15 * go - 2.2 * ss(.35, 1, A.gearOpenT); A.fanG.visible = A.gearOpenT < .98; A.gearG.position.x = .35 - .6 * go;
     /* opening the gearbox: the nacelle and the guide vanes step out of the way */
     if (A.gearOpenT > 0 || A.lastGo > 0) { const base = A.nacOp == null ? 1 : A.nacOp, op = lerp(base, Math.min(base, .06), go); const tr = op < .999;
-      [A.mat.nac, A.mat.cut].forEach(mm => { if (mm.transparent !== tr) { mm.transparent = tr; mm.depthWrite = !tr; mm.needsUpdate = true; } mm.opacity = mm === A.mat.cut ? op * op : op; });
+      [A.mat.nac, A.mat.cut].forEach(mm => { if (mm.transparent !== tr) { mm.transparent = tr; mm.depthWrite = !tr; mm.needsUpdate = true; } mm.opacity = op * op; });
+      { const k = (1 - op) * (1 - A.g.gone) * (1 - .65 * go); A.nacFres.visible = k > .02; A.mat.fres.uniforms.uK.value = Math.min(1, k * 1.3); }
       A.ogv.visible = A.g.gone < .6 && go < .5; A.lastGo = A.gearOpenT; }
     /* gearbox glow once when it first appears */
     if (A.glowT) { A.glowT = Math.max(0, A.glowT - dt / 1.6); const k = Math.sin(A.glowT * Math.PI); A.mat.gearHot.opacity = .85 * k; A.mat.gearHot.emissiveIntensity = 2 * k; busy = true; }
@@ -487,7 +566,8 @@
           r = Math.max(r, .44 * coreS);
           const b = (.55 + .45 * (V - V0) / 135) * (st.heat ? .3 : 1); /* heat view: the cold bypass stream steps back so the hot core jet reads */
           c = [.25 * b, .61 * b, 1 * b];
-          if (sw) { if (p.x > 0 && p.x < xv) { p.sw += dt * 2.2; c = [1 * b, .48 * b, .15 * b]; } else if (p.x >= xv) { c = [.25 * b, .61 * b, b]; } else p.sw = 0; }
+          if (!g.open && p.x > g.xl - .25 && p.x < .05) { const k = .3; c = [c[0] * k, c[1] * k, c[2] * k]; } /* inside the intake: quiet, so they never read as scratches on the fan */
+          if (sw) { c = [c[0] * .45, c[1] * .45, c[2] * .45]; p.sw = 0; }
         } else if (p.kind === 'core') {
           const xx = p.x;
           V = xx < 0 ? V0 : xx < 1.6 ? lerp(V0, 160, xx / 1.6) : xx < 2.2 ? 140 : xx < 3.4 ? lerp(220, Vc, (xx - 2.2) / 1.2) : Vc;
@@ -510,12 +590,41 @@
         const th = p.kind === 'core' ? (st.heat ? .022 : .011) : .009 * (1 + R * .25);
         s.set(len, th, th);
         v.set(p.x, Math.cos(ang) * r, Math.sin(ang) * r);
-        if (p.kind === 'fan' && sw && p.x > 0 && p.x < xv) { /* swirl: tilt streak along its corkscrew */ e.set(ang, 0, .5); q.setFromEuler(e); }
         m.compose(v, q, s); A.streaks.setMatrixAt(i, m);
         col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
       });
       A.streaks.instanceMatrix.needsUpdate = true; A.streaks.instanceColor.needsUpdate = true;
       busy = busy || anim;
+    }
+    /* swirl ribbons: a helix from the rotor to the vanes (air still spinning, orange), straight and blue after them */
+    if (A.swirl.visible) {
+      const NR = A.swirlN, NS = A.swirlNS, pos = A.swirl.geometry.attributes.position.array, col = A.swirl.geometry.attributes.color.array;
+      const xv = A.vaneX || 1, xs = -1.6 * R, x0 = .1 * R, x1 = xv + 3.2 * R, rr = .7 * R, w = .022 * R + .012, turns = .3;
+      if (!rm) A.swirlT = (A.swirlT + dt * .55) % 1;
+      const rot = A.rotAng;
+      for (let r = 0; r < NR; r++) {
+        const th0 = r / NR * TAU + rot * .15;
+        for (let i = 0; i < NS; i++) {
+          const u = i / (NS - 1), x = lerp(xs, x1, u);
+          const a = x < x0 ? th0 : x < xv ? th0 + turns * TAU * (x - x0) / (xv - x0) : th0 + turns * TAU;
+          const rad = rr * (x < xv ? 1 : lerp(1, .93, clamp((x - xv) / (2 * R), 0, 1)));
+          /* direction along the path and the in-surface normal (radial x tangent) for the ribbon width */
+          const dadx = x >= x0 && x < xv ? turns * TAU / (xv - x0) : 0;
+          const ty = -Math.sin(a) * rad * dadx, tz = Math.cos(a) * rad * dadx, tl = Math.hypot(1, ty, tz);
+          const tx_ = 1 / tl, ty_ = ty / tl, tz_ = tz / tl;
+          const ry = Math.cos(a), rz = Math.sin(a);
+          let bx = ry * tz_ - rz * ty_, by = rz * tx_, bz = -ry * tx_; const bl = Math.hypot(bx, by, bz) || 1; bx /= bl; by /= bl; bz /= bl;
+          const cx = x, cy = Math.cos(a) * rad, cz = Math.sin(a) * rad, o = (r * NS + i) * 6;
+          pos[o] = cx + bx * w; pos[o + 1] = cy + by * w; pos[o + 2] = cz + bz * w; pos[o + 3] = cx - bx * w; pos[o + 4] = cy - by * w; pos[o + 5] = cz - bz * w;
+          /* pulses travel downstream; colour orange while spinning, blue once straightened */
+          const ph = ((u * 5 - A.swirlT * 5 + r * .37) % 1 + 1) % 1, pulse = .35 + .65 * Math.pow(Math.sin(Math.PI * ph), 6);
+          const sp = x < x0 ? 0 : clamp((xv + .12 * R - x) / (.25 * R), 0, 1) * clamp((x - x0) / (.12 * R), 0, 1), fade = clamp(u * 10, 0, 1) * clamp((1 - u) * 5, 0, 1) * pulse * (x < x0 ? .55 : 1);
+          const kk = lerp(.6, 1.1, sp), cr = lerp(.25, 1, sp) * kk, cg = lerp(.62, .5, sp) * kk, cb = lerp(1, .16, sp) * kk;
+          col[o] = col[o + 3] = cr * fade; col[o + 1] = col[o + 4] = cg * fade; col[o + 2] = col[o + 5] = cb * fade;
+        }
+      }
+      A.swirl.geometry.attributes.position.needsUpdate = true; A.swirl.geometry.attributes.color.needsUpdate = true;
+      A.mat.swirl.opacity = .95; busy = busy || !rm;
     }
     /* heat-exchanger beads */
     if (A.beads.visible) {
@@ -546,13 +655,13 @@
 
   /* ---------- poses (§5.3) ---------- */
   const poses = {
-    hero: { az: 32, el: 12, w: 7.0, h: 3.6, t: [1.6, 0, 0], p: { az: 28, el: 14, w: 4.2, h: 4.2, t: [1.0, 0, 0] } },
-    open: { az: 62, el: 14, w: 8.6, h: 4.8, t: [1.9, 0, 0], p: { az: 52, el: 12, w: 5.6, h: 5.4, t: [1.0, 0, 0] } },
-    side: { az: 76, el: 9, w: 8.8, h: 4.2, t: [2.2, 0, 0], p: { w: 5.6, h: 4.6, t: [1.6, 0, 0] } },
+    hero: { az: 32, el: 12, w: 7.0, h: 3.6, t: [1.6, 0, 0], fit: 'frame', p: { az: 28, el: 14, w: 4.2, h: 4.2, t: [1.0, 0, 0] } },
+    open: { az: 48, el: 13, w: 8.6, h: 4.8, t: [1.9, 0, 0], fit: 'frame', p: { az: 40, el: 12, w: 5.6, h: 5.4, t: [1.0, 0, 0] } },
+    side: { az: 80, el: 7, w: 8.8, h: 4.2, t: [2.2, 0, 0], fit: 'frame', p: { w: 5.6, h: 4.6, t: [1.6, 0, 0] } },
     gear: { az: 52, el: 16, w: .78, h: .6, t: [-.22, 0, 0], p: { w: .62, h: .62 } },
-    core: { az: 68, el: 16, w: 5.2, h: 2.3, t: [1.9, 0, 0], p: { w: 3.6, h: 2.8, t: [2.0, 0, 0] } },
-    rear: { az: 150, el: 10, w: 8, h: 4, t: [3, 0, 0], p: { w: 5, h: 5 } },
-    far: { az: 32, el: 16, w: 11, h: 6, t: [2.2, 0, 0], p: { az: 28, el: 16, w: 6.5, h: 6.5, t: [1.4, 0, 0] } }
+    core: { az: 68, el: 16, w: 5.2, h: 2.3, t: [1.9, 0, 0], fit: 'frame', p: { w: 3.6, h: 2.8, t: [2.0, 0, 0] } },
+    rear: { az: 150, el: 10, w: 8, h: 4, t: [3, 0, 0], fit: 'frame', p: { w: 5, h: 5 } },
+    far: { az: 26, el: 14, w: 11, h: 6, t: [2.2, 0, 0], fit: 'frame', p: { az: 28, el: 16, w: 6.5, h: 6.5, t: [1.4, 0, 0] } }
   };
   /* sizes grow with the fan: scale the box with D so the engine fills the safe rectangle */
   function poseFor(name, st) {
@@ -578,10 +687,11 @@
   function labels(st) {
     const g = geo(st), R = g.R, out = [];
     const gearX = .35 - (st.gearOpen ? .6 : 0);
-    out.push({ id: 'fan', text: g.open ? 'Fan: about 12 blades' : 'Fan', sub: `about ${g.D.toFixed(1)} m`, at: [st.gearOpen ? -1.15 : .02, R * .78, R * .5], prio: 5 });
+    out.push({ id: 'fan', text: g.open ? `Fan: ${clamp(Math.round(st.blades || 12), 6, 16)} spinning blades` : 'Fan', sub: `about ${g.D.toFixed(1)} m`, at: g.open ? [0, R * .62, -R * .45] : [st.gearOpen ? -1.15 : .02, R * .78, R * .5], prio: 5 });
     out.push({ id: 'gearbox', text: 'Gearbox', sub: (st.gearType === 'planetary' ? 'planetary ' : 'star ') + (st.gearType === 'planetary' ? (1 + st.Zr / st.Zs) : st.Zr / st.Zs).toFixed(2) + ' : 1', at: [gearX, .2, .14], prio: 9, hot: st.gearHot });
     out.push({ id: 'nacelle', text: 'Nacelle (casing)', at: [g.xl + g.Ln * .45, 1.2 * R, -.25 * R], prio: 4 });
-    out.push({ id: 'vanes', text: 'Vanes that do not spin', at: [(A.vaneX || 1.2), .7 * R, .55 * R], prio: 8 });
+    out.push({ id: 'vanes', text: 'Vanes that do not spin', at: [(A.vaneX || 1.2) + .05, -.62 * R, .3 * R], prio: 8, side: 'below' });
+    out.push({ id: 'wing', text: 'Wing and pylon', at: [.75 * R + .5 + 1.4 * R, R * 1.2, .9 * R], prio: 2 });
     out.push({ id: 'ogv', text: 'Guide vanes', at: [.55, .75 * R, .5 * R], prio: 3 });
     out.push({ id: 'core', text: g.open ? 'Core: small, hot, geared' : 'Core', at: [1.6, .42, .2], prio: 6 });
     out.push({ id: 'lpt', text: g.gear > .5 ? 'LP turbine: 3 stages' : 'LP turbine: 7 stages', at: [2.9, .36, .12], prio: 7 });
@@ -590,7 +700,7 @@
     out.push({ id: 'ic', text: 'Intercooler: in the cold bypass stream', at: [1.0, .62, .1], prio: 9 });
     out.push({ id: 'recup', text: 'Recuperator: in the hot exhaust', at: [3.3, -.32, .1], prio: 9, side: 'below' });
     out.push({ id: 'pipes', text: 'Return pipes: the long way round', at: [2.6, .5, .1], prio: 7 });
-    out.push({ id: 'person', text: '1.75 m person', at: [-1.1 - R * .5, -(g.open ? R * 1.06 : 1.22 * R) - .35 + 1.8, 1.1 + R * .35], prio: 5 });
+    { const pa = A.personAt || [0, -R - .35, R]; out.push({ id: 'person', text: '1.75 m person', at: [pa[0], pa[1] + 1.85, pa[2]], prio: 5 }); }
     out.push({ id: 'comb', text: 'Combustor', sub: 'about 1,500 °C', at: [1.95, .3, .1], prio: 5 });
     out.push({ id: 'sun', text: 'Sun: from the turbine', at: [gearX - .05, 0, .02], prio: 6 });
     out.push({ id: 'ring', text: st.gearType === 'planetary' ? 'Ring: held still' : 'Ring: drives the fan', at: [gearX - .05, -.2, .06], prio: 6, side: 'below' });
@@ -665,7 +775,7 @@
 
   M12.scene('A', {
     title: 'The propulsor',
-    defaults: { bpr: 11, gearOpen: false, gearType: 'star', Zs: 32, Zr: 98, pitch: 0, flow: true, heat: false, ic: 0, recup: 0, cut: true, showScale: false, swirl: false, trace: false, rpmScale: 1, gearHot: false, sweep: true, nacGlass: false },
+    defaults: { bpr: 11, blades: 12, gearOpen: false, gearType: 'star', Zs: 32, Zr: 98, pitch: 0, flow: true, heat: false, ic: 0, recup: 0, cut: true, showScale: false, swirl: false, trace: false, rpmScale: 1, gearHot: false, sweep: true, nacGlass: false },
     build, apply, update, poses, poseFor, autoPose, labels, describe, draw2D, box2D,
     animates2D: st => st.flow !== false,
     geo,

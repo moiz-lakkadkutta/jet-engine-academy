@@ -48,7 +48,7 @@
     /* inputs */
     const cin = el('div', { cls: 'cin' });
     const sl = (k, o2) => { const s = UI.slider(Object.assign({ value: st[k], onInput: v => { st[k] = v; upd(true); } }, o2)); return s; };
-    const sPhi = sl('phi', { name: 'Hybridisation of power φ', min: 0, max: 1, step: .01, fmt: v => Math.round(v * 100) + '%', valueText: v => `${Math.round(v * 100)} percent of cruise shaft power is electric`, ticks: [{ v: 0, label: 'none' }, { v: .2, label: '20%', snap: true }, { v: .5, label: '50%', snap: true }, { v: 1, label: 'all-electric' }] });
+    const sPhi = sl('phi', { name: 'Hybridisation of power φ', min: 0, max: 1, step: .01, fmt: v => Math.round(v * 100) + '%', valueText: v => `${Math.round(v * 100)} percent of cruise shaft power is electric`, ticks: [{ v: 0, label: '0%' }, { v: .2, label: '20%', snap: true }, { v: .5, label: '50%', snap: true }, { v: 1, label: '100%' }] });
     const sEb = sl('eb', { name: 'Battery pack', min: 150, max: 800, step: 10, fmt: v => fmtInt(v) + ' Wh/kg', ticks: [{ v: 250, label: 'today', snap: true }, { v: 400, label: 'near-term', snap: true }, { v: 600, label: 'research' }] });
     const sR = sl('R', { name: 'Mission range', min: 100, max: 1500, step: 10, fmt: v => fmtInt(v) + ' km', ticks: [{ v: 400, label: '400', snap: true }, { v: 600, label: '600', snap: true }, { v: 1000, label: '1,000', snap: true }] });
     const sPay = sl('pay', { name: 'Payload', min: 2000, max: 5300, step: 50, fmt: v => fmtInt(v) + ' kg · ' + Math.round(v / 95) + ' pax', ticks: [{ v: 4750, label: '50 seats', snap: true }] });
@@ -61,10 +61,10 @@
     root.append(cin);
     if (!compact) {
       const adv = el('div', { cls: 'cin' }), a1 = el('div'), a2 = el('div');
-      a1.append(sl('LD', { name: 'Lift-to-drag ratio L/D', min: 12, max: 20, step: .5, fmt: v => v.toFixed(1) }).el, sl('etaE', { name: 'Battery → shaft efficiency η_e', min: .8, max: .95, step: .01, fmt: v => Math.round(v * 100) + '%' }).el);
+      a1.append(sl('LD', { name: 'Lift-to-drag ratio L/D', min: 12, max: 20, step: .5, fmt: v => v.toFixed(1) }).el, sl('etaE', { name: 'Battery → shaft efficiency', min: .8, max: .95, step: .01, fmt: v => Math.round(v * 100) + '%' }).el);
       a2.append(sl('kappa', { name: 'Structural growth κ', min: .2, max: .5, step: .01, fmt: v => v.toFixed(2) + ' kg/kg' }).el, sl('pm', { name: 'Motor + inverter + cooling', min: 3, max: 15, step: .5, fmt: v => v.toFixed(1) + ' kW/kg' }).el);
       adv.append(a1, a2);
-      root.appendChild(UI.fold(3, adv, 'Advanced assumptions: L/D, η_e, κ, motor kW/kg'));
+      root.appendChild(UI.fold(3, adv, 'Advanced assumptions: L/D, battery → shaft efficiency, κ, motor kW/kg'));
     }
     root.append(sticky);
 
@@ -229,7 +229,7 @@
     M12.sec(d, 'Step 5 · Close the loop', UI.eq({ eq: 'M<sub>new</sub> = OEW<sub>0</sub> + κ·(M − MTOW<sub>0</sub>) + payload + fuel + reserve + m<sub>b</sub> + m<sub>motor</sub>', so: 'repeat (relaxed by half) until M stops changing. If it runs past 60 t, there is no aircraft.' }).el);
     d.appendChild(h(`<div class="p2wrap"><table class="p2tbl"><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
       <tr><td>Empty / max take-off mass (ATR 42-class)</td><td>11,700 / 18,600 kg</td></tr><tr><td>Payload default</td><td>4,750 kg (50 × 95)</td></tr>
-      <tr><td>L/D · η_prop · PSFC</td><td>16 · 0.85 · 0.279 kg/kWh</td></tr><tr><td>η_e (battery → shaft) · DoD</td><td>0.90 · 0.80</td></tr>
+      <tr><td>L/D · η<sub>prop</sub> · PSFC</td><td>16 · 0.85 · 0.279 kg/kWh</td></tr><tr><td>η<sub>e</sub> (battery → shaft) · DoD</td><td>0.90 · 0.80</td></tr>
       <tr><td>Motor + inverter + cooling</td><td>5 kW/kg, sized at 2.2 × cruise</td></tr><tr><td>Structural growth κ</td><td>0.35 kg per kg</td></tr>
       <tr><td>Cruise speed · charger</td><td>140 m/s · 95%</td></tr><tr><td>Reserve</td><td>200 km diversion + 45 min, fuel only</td></tr>
       <tr><td>Right-size switch (assumption)</td><td>PSFC × (1 − 0.3·min(φ, 0.5))</td></tr></tbody></table></div>`));

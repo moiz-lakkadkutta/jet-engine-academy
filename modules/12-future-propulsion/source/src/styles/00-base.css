@@ -60,14 +60,14 @@ svg{display:block}
 #leaders line{stroke:#f4f1ea70;stroke-width:1}
 #leaders circle{fill:#0c0f14;stroke:var(--ink);stroke-width:1.5}
 #labels{position:absolute;inset:0;pointer-events:none;z-index:3}
-.lbl{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 11px;border-radius:999px;background:#0c0f14c7;border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);font:500 14px/18px var(--f-ui);white-space:nowrap;transition:opacity .25s,border-color var(--t-fast);will-change:transform}
-.lbl:hover,.lbl.sel{border-color:var(--accent)}
-.lbl.hot{border-color:var(--accent);box-shadow:0 0 0 0 #ff4f0080;animation:lpulse 1.8s var(--ease-out) infinite}
-.lbl .d{width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.lbl small{font:500 14px/18px var(--f-mono);color:var(--ink-2)}
-.lbl.out{opacity:0;pointer-events:none}
+.m12l{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 11px;border-radius:999px;background:#0c0f14c7;border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);font:500 14px/18px var(--f-ui);white-space:nowrap;transition:opacity .25s,border-color var(--t-fast);will-change:transform}
+.m12l:hover,.m12l.m12l-sel{border-color:var(--accent)}
+.m12l.m12l-hot{border-color:var(--accent);box-shadow:0 0 0 0 #ff4f0080;animation:lpulse 1.8s var(--ease-out) infinite}
+.m12l .m12l-d{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.m12l small{font:500 14px/18px var(--f-mono);color:var(--ink-2)}
+.m12l.m12l-out{opacity:0;pointer-events:none}
 @keyframes lpulse{0%{box-shadow:0 0 0 0 #ff4f0066}70%{box-shadow:0 0 0 10px #ff4f0000}100%{box-shadow:0 0 0 0 #ff4f0000}}
-.rm .lbl.hot{animation:none}
+.rm .m12l.m12l-hot{animation:none}
 #overlay{position:absolute;inset:0;pointer-events:none;z-index:3}
 #overlay>*{pointer-events:auto}
 #flatNote{position:absolute;right:16px;bottom:12px;margin:0;font:500 14px/20px var(--f-ui);color:var(--ink-3);z-index:3}

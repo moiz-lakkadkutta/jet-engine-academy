@@ -28,6 +28,20 @@ function makeCtx(c, b, def) {
     markTry(id) { PROG.tryDone(id); },
     live(t) { $('#stageLive').textContent = t; },
     instr: null, el: null, wide: () => LAY.cls === 'wide', phone: () => LAY.cls === 'phone',
+    side(node) { /* a card for the side column on wide; after the controls elsewhere */
+      if (!node) return node; node.classList.add('sidecard');
+      if (LAY.cls === 'wide' && ctx.instrHost) { ctx.instrHost.appendChild(node); const ins = $('#instr'); if (ctx.instrHost.parentNode !== ins && !(ctx.def && ctx.def.where === 'sheet')) ins.appendChild(ctx.instrHost); }
+      else if (ctx.slotEl) (ctx.instrHost && ctx.instrHost.parentNode === ctx.slotEl ? ctx.instrHost : ctx.slotEl).appendChild(node);
+      else if (ctx.el) ctx.el.appendChild(node);
+      return node;
+    },
+    pin(node) { /* the result a Try-it is about: sticky at the top of the caption on phone/pane, side column on wide */
+      if (!node) return node; node.classList.add('pinned');
+      if (LAY.cls === 'wide' || !ctx.pinEl) return ctx.side(node);
+      ctx.pinEl.appendChild(node);
+      if (!ctx.pinEl.parentNode) { const cap = $('#capIn'), cols = $('.capcols', cap); if (cols) cap.insertBefore(ctx.pinEl, cols); }
+      return node;
+    },
     setPrimary(label, fn) { CUR.primaryOverride = label ? { label, fn } : null; renderNav(); },
     refresh() { rerender(); }
   };
@@ -122,10 +136,22 @@ function stripHTML(c, b) {
   return `<div class="strip7 pk-hide" role="group" aria-label="Seven parts of this idea">${PARTS.map((p, i) => `<button type="button" data-b="${i}" class="${i < b ? 'vis' : ''}${folded(c, i) ? ' fold' : ''}"${i === b ? ' aria-current="step"' : ''} aria-label="${PART_FULL[p]}${folded(c, i) ? ' (above your level, tap to open)' : ''}"><span>${PART_NAME[p]}</span><i></i></button>`).join('')}<span class="sl">${esc(lab)}</span><span class="sn">${b + 1}/7</span></div>`;
 }
 function buildsHTML(c) {
+  /* one quiet line at the end of the hook: "Builds on: A, B +1 · New here? ..." (headline and analogy come first) */
   const pre = BYID[c].pre; if (!pre.length) return '';
-  const chips = pre.map(id => BYID[id] ? `<button type="button" class="bchip" data-go="${id}">${PROG.has(id) ? ico('tick') : ''}${esc(BYID[id].title)}</button>` : `<a class="bchip" href="../../knowledge-tree/index.html#concept-${id}">${PROG.has(id) ? ico('tick') : ''}${esc(PREREQ[id] || id)}</a>`).join('');
+  const chip = id => BYID[id] ? `<button type="button" class="bchip" data-go="${id}">${PROG.has(id) ? ico('tick') : ''}${esc(BYID[id].title)}</button>` : `<a class="bchip" href="${treeHref('#concept-' + id)}"${treeExt() ? ' target="_blank" rel="noopener"' : ''}>${PROG.has(id) ? ico('tick') : ''}${esc(PREREQ[id] || id)}</a>`;
   const none = pre.filter(id => !BYID[id]).every(id => !PROG.has(id));
-  return `<div class="builds pk-hide"><span class="bl">Builds on</span>${chips}</div>${none ? '<p class="softline pk-hide">New here? You can still follow along. The first three steps need no maths.</p>' : ''}`;
+  const more = pre.length > 2 ? `<button type="button" class="bmore" aria-expanded="false">+${pre.length - 2}</button><span class="brest">${pre.slice(2).map(chip).join('')}</span>` : '';
+  return `<div class="builds pk-hide"><span class="bl">Builds on</span>${pre.slice(0, 2).map(chip).join('')}${more}${none ? '<span class="softline">New here? You can still follow along: the first three steps need no maths.</span>' : ''}</div>`;
+}
+/* first sentence of a body (HTML) if it is short enough to sit between the headline and the control */
+function ledeSplit(html) {
+  if (!html) return null;
+  const m = html.match(/^([\s\S]{24,130}?[.!?])(?:<\/[a-z]+>)?\s+(?=[A-Z“‘<])/);
+  if (!m) return null;
+  const lede = m[0].trim(), rest = html.slice(m[0].length);
+  const open = (lede.match(/<[a-z][^>]*>/gi) || []).length, close = (lede.match(/<\/[a-z]+>/gi) || []).length;
+  if (open !== close || !rest.trim()) return null;
+  return { lede, rest };
 }
 let capKey = null;
 function renderCaption(fresh) {
@@ -146,42 +172,65 @@ function renderCaption(fresh) {
     cols.append(tx, slot); cap.appendChild(cols);
     let html = '';
     if (!special) html += stripHTML(c, b);
-    const eb = st.eyebrow || (special ? '' : `${esc(meta.title)} · ${PART_FULL[PARTS[b]]}`);
+    const isHook = !special && b === 0 && CUR.step === 0;
+    /* eyebrow: level chip + idea title only (the strip already names the part) */
+    const eb = st.eyebrow || (special ? '' : esc(meta.title) + (sheetBeat || isHook ? '' : ` · ${PART_FULL[PARTS[b]]}`));
     if (eb) html += `<p class="eyebrow pk-hide">${special ? '' : UI.lvb(lv)}<span>${eb}</span></p>`;
-    if (!special && b === 0 && CUR.step === 0) html += buildsHTML(c);
+    let tail = '';
     if (sheetBeat) {
       html += `<h1 class="h1s" tabindex="-1">${esc(def.title || PART_FULL[PARTS[b]])}</h1>`;
       html += `<p class="body longonly pk-hide">${def.capline || 'The model stays live beside the sheet. Drag it to look around.'}</p>`;
     } else {
       if (st.h1) html += `<h1 class="h1s" tabindex="-1">${st.h1}</h1>`;
-      if (st.like) html += `<p class="like pk-hide">${st.like}</p>`;
-      if (st.body) html += `<p class="body pk-hide">${st.body}</p>`;
+      /* order: headline, (lede), controls, readouts, analogy, body, extras. Hooks and textFirst beats keep the text first. */
+      const textFirst = isHook || special || st.textFirst || def.textFirst;
+      let body = st.body || '';
+      if (!textFirst && (st.mount || def.mount) && body) { const ls = ledeSplit(body); if (ls) { html += `<p class="lede">${ls.lede}</p>`; body = ls.rest; } }
+      const txt = (st.like ? `<p class="like pk-hide">${st.like}</p>` : '') + (body ? `<p class="body pk-hide">${body}</p>` : '');
+      if (textFirst) html += txt; else tail = txt;
     }
     tx.innerHTML = html;
     const mount = el('div', { cls: 'cint' }); tx.appendChild(mount);
-    ctx.el = mount; ctx.capEl = tx;
-    /* instruments: wide -> right column, else inside the caption slot */
+    const pinbar = el('div', { cls: 'pinbar' });
+    ctx.el = mount; ctx.capEl = tx; ctx.pinEl = pinbar; ctx.slotEl = slot;
     /* instruments: built once per beat, or once per step when the steps bring their own (st.instr) */
     const iKey = key + ':' + (def.steps && def.steps.some(x => x.instr) ? CUR.step : '');
     if (beatChanged || fresh || CUR.iKey !== iKey) { CUR.iKey = iKey; ins.innerHTML = ''; const f = st.instr || def.instr; ins.classList.toggle('iw', !!(st.instrWide || def.instrWide)); const host = el('div'); ctx.instr = host; ctx.instrHost = host; if (f && (!sheetBeat || def.instrInSheet !== false)) safe('instr', () => f(ctx, host)); }
     if (ctx.instrHost && !sheetBeat && ctx.instrHost.childNodes.length) { if (LAY.cls === 'wide') { if (ctx.instrHost.parentNode !== ins) ins.appendChild(ctx.instrHost); } else slot.appendChild(ctx.instrHost); }
     if (!sheetBeat) safe('mount', () => { if (st.mount) st.mount(ctx, mount); if (st !== def && def.mount && !def.steps) def.mount(ctx, mount); });
-    /* phone: controls and readouts come straight after the headline; the long text follows (the caption scrolls) */
-    if (LAY.cls === 'phone' && !sheetBeat && (mount.childNodes.length || slot.childNodes.length)) {
-      const tail = el('div', { cls: 'ptail' }); $$('.like, .body', tx).forEach(p => tail.appendChild(p));
-      if (tail.childNodes.length) { tail.classList.add('pk-hide'); cols.appendChild(tail); }
-    }
+    /* cards marked .to-instr inside the mount move to the side column (wide) */
+    $$('.to-instr', mount).forEach(n => ctx.side(n));
+    if (ctx.instrHost && !sheetBeat && ctx.instrHost.childNodes.length && LAY.cls === 'wide' && ctx.instrHost.parentNode !== ins) ins.appendChild(ctx.instrHost);
+    if (tail) { const t = el('div', { cls: 'ctail' }); t.innerHTML = tail; (LAY.cls === 'phone' ? cols : tx).appendChild(t); }
+    if (isHook) { const bh = buildsHTML(c); if (bh) { const t = el('div', { cls: 'cbuilds' }); t.innerHTML = bh; (LAY.cls === 'phone' ? cols : tx).appendChild(t); } }
+    if (pinbar.childNodes.length && !pinbar.parentNode) cap.insertBefore(pinbar, cols);
     /* pane: with no instruments, interactive controls take the right-hand column so the text stays short */
     if (LAY.cls === 'pane' && !sheetBeat && !(ctx.instrHost && ctx.instrHost.childNodes.length) && mount.childNodes.length && !st.mountInText) slot.appendChild(mount);
+    $$('.bmore', cap).forEach(bt => bt.addEventListener('click', () => { const o = bt.getAttribute('aria-expanded') !== 'true'; bt.setAttribute('aria-expanded', o); bt.parentNode.classList.toggle('open', o); }));
     $$('.strip7 button', cap).forEach(bt => bt.addEventListener('click', () => goBeat(+bt.dataset.b)));
     $$('[data-go]', cap).forEach(bt => bt.addEventListener('click', () => go(bt.dataset.go)));
     renderNav();
     cap.classList.remove('out');
     $('#capScroll').scrollTop = 0;
+    if (LAY.cls === 'phone' && (beatChanged || fresh)) { const sn = st.phSnap || def.phSnap || 'mid'; if (LAY.phSnap !== sn) { LAY.phSnap = sn; applySheetSizes(); } }
+    fixTreeLinks(cap); moreCue();
     requestAnimationFrame(() => { computeSafe(); STAGE.refit(beatChanged ? 0 : 350); });
     if (KBD.on) { const h1 = $('.h1s', cap); h1 && h1.focus({ preventScroll: true }); }
   };
   if (S.rm || fresh) doRender(); else setTimeout(doRender, 120);
+}
+/* caption overflow cue: fade + "More" chip while there is more below */
+function moreCue() {
+  const sc = $('#capScroll'), cap = $('#cap'); if (!sc) return;
+  let b = $('#capMore');
+  if (!b) {
+    b = el('button', { type: 'button', id: 'capMore', cls: 'capmore', 'aria-label': 'Scroll the lesson text down' }, `<span>More</span>${ico('chevD')}`);
+    b.addEventListener('click', () => sc.scrollBy({ top: Math.round(sc.clientHeight * .7), behavior: S.rm ? 'auto' : 'smooth' }));
+    cap.insertBefore(b, $('#capNav'));
+    sc.addEventListener('scroll', () => moreCue(), { passive: true });
+    if (W_.ResizeObserver) new ResizeObserver(() => moreCue()).observe($('#capIn'));
+  }
+  cap.classList.toggle('more', sc.scrollHeight - sc.clientHeight - sc.scrollTop > 12);
 }
 function rerender() { capKey = null; renderCaption(true); if (S.sheet && S.sheet.page === 'beat') renderSheet(); }
 function renderNav() {
@@ -208,6 +257,7 @@ function closeBeatSheet() { /* leave a sheet beat: return to the last stage beat
 /* ---------- lesson sheet ---------- */
 function openPage(pg, fromBeat) {
   const prev = S.sheet;
+  if (pg.page === 'capstone') { const sc = pg.id === 'capstone-hybrid' ? 'B' : 'A'; if (SCENES[sc] && STAGE.scene !== sc) { STAGE.use(sc, sc === 'B' ? 'xray' : 'hero', { dur: 0 }); if (SCENES[sc].defaults) STAGE.set(Object.assign({}, SCENES[sc].defaults)); STAGE.labels(null); } }
   S.sheet = pg;
   LAY.shSnap = pg.page === 'beat' ? 'mid' : 'full';
   applySheetSizes();
@@ -249,6 +299,7 @@ function renderSheet() {
   $$('[data-a]', shh).forEach(x => x.addEventListener('click', () => sheetAct(x.dataset.a)));
   renderFoot();
   $('#shb').scrollTop = 0;
+  fixTreeLinks($('#sheet'));
 }
 function updateMini() {
   const m = $('#shh .mini'); if (!m) return;
@@ -314,7 +365,7 @@ function updateChrome() {
   const ring = $('#contentsBtn .vl'); ring && ring.setAttribute('stroke-dashoffset', (59.69 * (1 - n / 13)).toFixed(2));
   $('#contentsBtn').setAttribute('aria-label', `Contents: ${n} of 13 ideas learned`);
   const cur = BYID[S.c];
-  $('#phChip').innerHTML = cur && S.view !== 'hook' ? `<span class="dot"></span><b>${cur.step} of 13</b> · ${esc(ACT[cur.act].name)}` : `${ico('list')}<b>13 ideas</b> · ${ACTS.length} acts`;
+  $('#phChip').innerHTML = cur && S.view !== 'hook' ? `<span class="dot"></span><b>${cur.step}/13</b><span>${esc(ACT[cur.act].short || ACT[cur.act].name)}</span>` : `${ico('list')}<b>13 ideas</b>`;
   $('#phChip').setAttribute('aria-label', 'Contents' + (cur ? `: idea ${cur.step} of 13, ${ACT[cur.act].name}` : ''));
   renderLevel();
 }
@@ -345,11 +396,23 @@ function routeTo(route) {
   let m;
   if ((m = route.match(/^(?:concept-)?(n\d{1,2})(?:-(hook|intuition|engine|maths|try|deeper|check))?$/i)) && BYID[m[1].toLowerCase()]) { if (APPS.hookOn) endHookChrome(); go(m[1].toLowerCase(), m[2] || 0, { cut: true }); return true; }
   if (route === 'contents' || route === 'analogies' || route === 'sources') { openPage({ page: route }); return true; }
-  if (route === 'capstone-hybrid' || route === 'capstone-mdo') { openPage({ page: 'capstone', id: route }); return true; }
+  if (route === 'capstone-hybrid' || route === 'capstone-mdo') { openCapstone(route); return true; }
   if (route === 'hook' || route === 'intro') { startHook(0); return true; }
   return false;
 }
 W_.addEventListener('hashchange', () => { if (hashLock) return; const p = parseHash(location.hash); if (p.sw.theme) applyTheme(p.sw.theme); routeTo(p.route); });
+
+/* a capstone opens over its parent concept's Try it, so the stage shows the right scene and no intro runs underneath */
+function openCapstone(id) {
+  const parent = id === 'capstone-hybrid' ? 'n4' : 'n13', scene = id === 'capstone-hybrid' ? 'B' : 'A';
+  if (APPS.hookOn) endHookChrome();
+  if (isDone(parent) && !(S.view === 'concept' && S.c === parent)) enterBeat(parent, 4, 0, { cut: true });
+  if (SCENES[scene] && STAGE.scene !== scene) STAGE.use(scene, scene === 'B' ? 'pt' : 'hero', { dur: 0 });
+  if (S.sheet) closeSheet(true);
+  openPage({ page: 'capstone', id });
+  setHash(id);
+}
+M12.openCapstone = openCapstone;
 
 /* ---------- toast ---------- */
 M12.toast = function (msg, act, fn) {
@@ -361,7 +424,7 @@ M12.toast = function (msg, act, fn) {
 Object.assign(M12, { go, goBeat, openPage, closeSheet, next: () => primaryNext(), back: () => goBack() });
 /* small helpers for concept files */
 Object.assign(M12, { ico, frame: f => FRAME.add(f), state: () => S, progress: PROG, byId: id => BYID[id], kick: () => kick && kick(), level: () => S.level, layout: () => LAY.cls });
-Object.assign(M12, { el, h, esc, fmt, fmtInt, tween, clamp, lerp });
+Object.assign(M12, { el, h, esc, fmt, fmtInt, tween, clamp, lerp, treeHref, fixTreeLinks });
 /* a sheet section: <p class="slabel">label</p> + children (used by concept sheets) */
 M12.sec = (host, label, ...kids) => { if (label) host.appendChild(el('p', { cls: 'slabel' }, label)); kids.flat().forEach(k => k && host.appendChild(typeof k === 'string' ? h(k) : k)); };
 M12.sheetSnap = snap => { if (!S.sheet) return; LAY.shSnap = snap; applySheetSizes(); requestAnimationFrame(() => { computeSafe(); STAGE.refit(400); }); };

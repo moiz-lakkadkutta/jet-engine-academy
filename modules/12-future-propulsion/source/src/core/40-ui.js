@@ -65,15 +65,21 @@ UI.readouts = function (defs, o) {
   const R = {};
   defs.forEach(d => {
     const r = el('div', { cls: 'ro' + (d.hl ? ' hl' : '') + (d.full ? ' full' : '') });
-    r.innerHTML = `<div class="v"><span class="n">–</span>${d.unit ? `<span class="u">${esc(d.unit)}</span>` : ''}</div><div class="l"><span>${esc(d.label)}</span><span class="dl"></span></div>`;
+    r.innerHTML = `<div class="v"><span class="n">${d.empty ? `<span class="ph">${esc(d.empty)}</span>` : '–'}</span>${d.unit ? `<span class="u">${esc(d.unit)}</span>` : ''}</div><div class="l"><span>${esc(d.label)}</span><span class="dl"></span></div>`;
+    if (d.empty) r.classList.add('empty');
     root.appendChild(r);
     R[d.id] = { d, el: r, n: $('.n', r), dl: $('.dl', r), v: null, shown: null, t: 0, off: null };
   });
   const f = (d, v) => d.fmt ? d.fmt(v) : (d.pre || '') + (d.dec ? (+v).toFixed(d.dec) : fmtInt(v));
   function set(id, v, opts) {
-    const r = R[id]; if (!r || v == null || !isFinite(v)) { if (r && (v == null || !isFinite(v))) { r.n.textContent = '–'; r.v = null; } return; }
+    const r = R[id]; if (!r || v == null || !isFinite(v)) { if (r && (v == null || !isFinite(v))) { if (r.off) r.off(); r.shown = null; r.n.innerHTML = r.d.empty ? `<span class="ph">${esc(r.d.empty)}</span>` : '–'; r.el.classList.toggle('empty', !!r.d.empty); r.v = null; } return; }
+    r.el.classList.remove('empty');
     const prev = r.v; r.v = v;
-    if (prev != null && r.d.delta !== false && !(opts && opts.nodelta)) {
+    if (r.d.ref != null) {
+      /* delta against a fixed reference ("since today"), shown while it differs */
+      const pct = r.d.ref !== 0 ? (v - r.d.ref) / Math.abs(r.d.ref) * 100 : 0;
+      if (Math.abs(pct) >= 0.5) { r.dl.textContent = (pct > 0 ? '+' : '−') + Math.abs(pct).toFixed(Math.abs(pct) < 10 ? 1 : 0) + '%' + (r.d.refLabel ? ' ' + r.d.refLabel : ''); r.dl.classList.add('on'); } else r.dl.classList.remove('on');
+    } else if (prev != null && r.d.delta !== false && !(opts && opts.nodelta)) {
       const pct = prev !== 0 ? (v - prev) / Math.abs(prev) * 100 : 0;
       if (Math.abs(pct) >= 0.5) { r.dl.textContent = (pct > 0 ? '▲ +' : '▼ −') + Math.abs(pct).toFixed(Math.abs(pct) < 10 ? 1 : 0) + '%'; r.dl.classList.add('on'); clearTimeout(r.t); r.t = setTimeout(() => r.dl.classList.remove('on'), 1200); }
     }
@@ -116,9 +122,13 @@ UI.stepper = function (o) {
 
 /* ---------- "Wait, really?" ---------- */
 UI.wait = function (o) {
-  const root = el('div', { cls: 'wait', role: 'note' });
+  const root = el('div', { cls: 'wait' + (o.inline ? '' : ' to-instr'), role: 'note' });
   root.innerHTML = `<p class="we">Wait, really?</p><p class="wq">${o.q}</p><p class="wp">${o.p}</p>${o.more ? `<p class="wp">${o.more}</p>` : ''}${o.show ? `<button type="button" class="${o.paper ? 'btn-os' : 'btn-o'}">${ico('eye')}Show me</button>` : ''}`;
   if (o.show) $('button', root).addEventListener('click', o.show);
+  /* in the side column the answer folds behind "Why?" so the card stays short */
+  const wm = el('button', { type: 'button', cls: 'wmore', 'aria-expanded': 'false' }, `<span>Why?</span>${ico('chevD')}`);
+  wm.addEventListener('click', () => { const o2 = !root.classList.contains('open'); root.classList.toggle('open', o2); wm.setAttribute('aria-expanded', o2); $('span', wm).textContent = o2 ? 'Less' : 'Why?'; });
+  root.insertBefore(wm, $('.wp', root));
   return { el: root };
 };
 
@@ -149,7 +159,7 @@ UI.feedback = function (icon) {
 };
 UI.lights = function (defs) {
   const root = el('div', { cls: 'lights keep', role: 'list' });
-  defs.forEach(d => root.appendChild(el('div', { cls: 'light' + (d.info ? ' info' : ''), role: 'listitem', 'data-id': d.id }, `<i aria-hidden="true"></i><span class="t">${esc(d.label)}</span><span class="m"></span>`)));
+  defs.forEach(d => root.appendChild(el('div', { cls: 'light' + (d.info ? ' info' : ''), role: 'listitem', 'data-id': d.id }, `<i aria-hidden="true"></i><span class="t">${esc(d.label)}</span>${d.short ? `<span class="s">${esc(d.short)}</span>` : ''}<span class="m"></span>`)));
   return { el: root, set(id, on, meta, label) { const r = $(`[data-id="${id}"]`, root); if (!r) return; r.classList.toggle('on', !!on); $('.m', r).textContent = meta || ''; if (label) $('.t', r).textContent = label; r.setAttribute('aria-label', (label || $('.t', r).textContent) + (on ? ': yes' : ': not yet')); } };
 };
 UI.goal = function (html) { const r = el('div', { cls: 'goal' }, `${ico('target')}<span>${html}</span>`); return { el: r, done(on) { r.classList.toggle('done', !!on); $('svg', r).innerHTML = ICONS[on ? 'tick' : 'target']; } }; };

@@ -218,3 +218,209 @@ n3 hook framing note above.
 - **Stage at the extremes.** The n8 exploded cell is small on phone. The n6 micromix view whites out the flame core under SwiftShader tone mapping (fine on GPU).
 - **Light theme.** It applies to sheets and chrome; the 3D stage stays dark by design.
 - **Model fidelity.** The capstone is a teaching model (constant power split, all-fuel reserves). The page and notebook both say so.
+
+## Polish: core changes (cluster 1; read this if you own a concept or scene)
+
+The shell now does these things for every concept. Nothing here needs a change in your file unless you opt in.
+
+**Caption order and fit (wide, pane, phone).** Every stage caption is laid out as: progress strip → eyebrow →
+headline → **controls (`mount`)** → readouts (instruments on pane/phone) → analogy (`like`) → body → "Builds on".
+The caption is top-aligned under the rail (no vertical centring, so nothing jumps while a slider is dragged).
+When the caption overflows, a bottom fade and a "More ↓" chip appear (click scrolls). Opt-outs per step/part:
+`textFirst: true` keeps analogy and body above the controls (use only for beats whose control needs the text first).
+
+**Side cards: `ctx.side(node)`.** Puts a card ("Wait, really?", status card, success lights) in the instruments column on
+wide, and after the controls in the caption on pane/phone. Use it instead of appending such cards to the caption
+mount. `node.classList.add('to-instr')` inside a mount does the same thing automatically. **`UI.wait` cards now carry
+`to-instr` by default** (they leave the caption on wide); pass `inline: true` to keep one in place.
+
+**Phone pinned results: `ctx.pin(node)`.** On phone and pane the node is put in a sticky strip at the top of the
+caption sheet (it stays visible while the learner scrolls to the control), so control and effect are on screen together.
+On wide it goes to the instruments column like `ctx.side`. Use it for the one or two numbers / lights a Try-it is about
+(keep it compact: one row, about 56 px). `UI.lights` defs accept `short: 'Quiet'`: when pinned, lights show as a two-up
+grid with the short labels (info lights are hidden there). Step/part option `phSnap: 'peek'|'mid'|'full'` chooses the phone caption height
+for that beat (default mid).
+
+**Phone hooks.** On phone (and on wide) hook beats show headline → analogy → body → control first; level chip,
+breadcrumb, "Builds on" and "New here?" are collapsed into one line at the end. Nothing to do.
+
+**Readout placeholders.** `UI.readouts` defs accept `empty: 'not lit yet'` (text shown instead of "–" while the value is
+null). `ro.set(id, null)` shows it. Numbers that round to zero print "0", never "−0".
+
+**Framing.** A pose can set `fit: 'frame'`: the camera (distance and view offset) is then fitted so the subject lies
+inside the safe rectangle with 4% margin (never under the caption or the instruments). The subject is the projected
+box of `root.userData.frame`, or, tighter, the points returned by `root.userData.framePts(poseName)` (array of
+`[x, y, z]`). While a frame-fitted pose is shown, the camera follows the subject when it changes size (e.g. a slider
+grows the model). Scene A uses this for hero/open/side/core/far/rear. selfTest adds **"Subject clear of caption and
+instruments"** (overlap < 4% of the subject box) for every scene with `userData.frame`; at the time of writing it fails
+on n5 (scene E), n6 (F), n8 (G), n9 (C) at some layouts: add `fit: 'frame'` to those poses to fix it.
+
+**Knowledge-tree links.** Use `M12.treeHref('#concept-f13')` (or `'#module-n'`) for any link to the knowledge tree. It is
+the relative `../../knowledge-tree/index.html#…` when the page is opened from the repo (file: or a same-origin tree), and
+`https://claude.ai/artifact/P9h7Hf1opV8CstprMRf4AP#…` when hosted elsewhere (claude.ai). Links built with
+`<a data-tree="#concept-f13">` are rewritten automatically on render.
+
+**Capstones.** `#capstone-hybrid` / `#capstone-mdo` and the capstone links route through their parent concept
+(n4 Try it on scene B, n13 Try it on scene A), so the stage shows the right scene and no intro runs underneath.
+
+**Label overlay classes are namespaced.** 3D labels use `.m12l`, `.m12l-out`, `.m12l-hot`, `.m12l-d` (not `.lbl/.out/.hot`).
+Don't style labels by the old names and don't use `m12l*` for page classes.
+
+**Phone chrome.** The act chip is now short ("6/13 · Electrons").
+
+## Polish cluster 1: shell, scene A, intro, n2, n3
+
+Files: `src/core/*`, `src/styles/00–40*`, `build.js`, `src/scenes/sceneA.js`, `src/concepts/00-hook.js`, `n2.js`, `n3.js`.
+Mechanisms other clusters can use are listed under "Polish: core changes" above.
+
+### Scene A
+- **Open fan rebuilt.** One rotor row of 12 scimitar blades (chord 0.17 R root to 0.085 R tip, about 35° tip sweep against
+  the rotation, twist 55° to 20°, 4–6% thick; pale composite with a bright leading edge and dark tip band), 10 graphite
+  stator vanes at 0.8 R behind it, a slim pointed spinner, an opaque cut-away cowl, and a swept pylon to a cut wing section,
+  so the open fan reads at once as "a big propeller under a wing". Blade sets never overlap during the morph (the outgoing
+  set thins to nothing before the next grows). The casing turns to fresnel glass (21→24) and is gone by 26.5: no ghost.
+- `state.blades` (6–16) sets the drawn rotor blade count; n3 Try it's Blades slider drives it.
+- Swirl: helical ribbons from the rotor to the vanes (orange, still spinning), straight and blue after the vanes, with
+  pulses travelling downstream; fan streaks dim while it is on.
+- Materials/lighting to the tree's standard: brushed-metal nacelle (metal .55, rough .32), blue cold cut faces, orange
+  hot core cut, fresnel glass casing (clear face-on, bright at grazing angles), blue intercooler, orange recuperator,
+  warm-grey return pipes. Streaks are comet-shaped (bright head, fading tail); free-stream streaks only pass behind the
+  model; streaks inside the intake are dimmed so they no longer read as scratches on the fan.
+- Person for scale: light grey, beside the engine on a ground line, with a 1.75 m height tick; included in the framing.
+- Poses hero/open/side/core/far/rear use `fit: 'frame'` with `framePts`, so the subject is always clear of caption and
+  instruments, and the camera follows the fan as it grows.
+
+### Shell and layout
+- Caption order headline → lede sentence → controls → readouts → analogy → body; hooks keep text first and end with one
+  "Builds on" line (+N to expand). Wide caption top-aligned; overflow fade + "More" chip (fade only on phone).
+- Phone hooks show headline, analogy and body on the first screen. Act chip is short ("6/13 Electrons"); phone chrome
+  now passes 56% on every beat except n10 hook (n10's own content).
+- Pane caption up to 55% and columns top-aligned (controls no longer pushed below the fold).
+- Slider thumbs are inset (never cut in half at the ends). Readout placeholders (`empty`), "−0" never printed.
+- Capstone deep links open over their parent concept with the right scene; capstone switching switches scenes;
+  cold `#contents` opens over the home step, not the intro.
+- Knowledge-tree links: `treeHref` / `fixTreeLinks` (relative on file: and same-origin hosts, the claude.ai artifact URL
+  with the same hash elsewhere, in a new tab).
+- Label overlay classes namespaced (`m12l*`). Audit: no other overlay in `#labels`/`#overlay` shares a page class.
+- Light theme: the phone lesson sheet follows the paper like every other sheet; stage and wide caption stay night (as the tree).
+
+### Intro
+- Slider runs in travel mapped piecewise to bypass ratio: today 0%, geared 25%, ultra-high 50%, open fan 85%, ticks
+  clickable. No delta chips (fuel is "% vs today"), fixed-height readout row and era line: the track does not move
+  while dragged (checked: track top constant at 0/25/50/72/85/100%).
+- Tree hero type (44/48, "bigger" in the serif italic), eyebrow "The next engine", meta line, clearer twist copy,
+  "Ready when you are." for a first visit.
+
+### n2, n3
+- n2 hook analogy is the oar; the bicycle gear moved to "Two parts that want different speeds".
+- n3: lights pinned on phone/pane (short labels), blade count drawn, 4 m labelled as the RISE-class size, vanes/wing labels.
+
+### Tests
+`node build.js --check` passes (29 scripts, 169 physics checks). `__m12.selfTest()` passes on every step of the hook,
+n2, n3 and n11 at 1280×800, 1280×720, 820×900 and 390×844 (light), except n11's own chart text (11 px tick labels) and
+its wide instrument panel (chrome 46–50%). Screenshots: `shots/c1-*.png` (`c1-before-*` are before this pass).
+
+### Left / known
+- The intro twist beat still tells "× 2 flights" only in the caption (no second aircraft on stage); the engine now fills the stage.
+- Bloom and shadows not checked on a GPU (SwiftShader runs tier low/medium).
+- "Subject clear" fails on scenes C, E, F, G at some layouts: their owners can add `fit: 'frame'` to the poses.
+
+## Polish cluster 3: scenes C and D, n9, n10, n11, n13, capstone B, fact check
+
+Files: `src/scenes/sceneC.js`, `sceneD.js`, `0p3-lib.js`, `src/concepts/n9.js`, `n10.js`, `n11.js`, `n13.js`, `cap-mdo.js`,
+`src/styles/51-phase3.css` (appended under `/* polish cluster 3 */`).
+
+### Scene D (n10): rebuilt as a lit cutaway
+- X-43-like belly, cut along the centre line: brushed-metal physical skin (clearcoat), hatched section caps, orange cut
+  line, dark back wall, ghost wings and fins as thin outlines. Half-cut turbojet with hot/cold blades and burner glow;
+  point lights in the turbojet and the ram duct.
+- Gas ribbons coloured by local total temperature (`P3.rampK`) along each live path; the closed duct fades out.
+  Shocks are sheets with crisp 1 px edges (the earlier rods read as solid parts).
+- New hot label `mode`: "Mode: Turbojet / Changeover / Turbojet + ramjet / Ramjet / Scramjet · Mach x", shown in hook,
+  intuition, engine and Try it, so the mode switch against Mach is explicit.
+- Poses side/inlet/burner/three with portrait variants (the 1280×800 safe rect is portrait) and a nose-up tilt when the
+  safe rect is tall. Debug: `window.__m12D.poses` can be edited live.
+- n10 hook now uses the `side` pose (the full vehicle) and row readouts; the engine part uses `side`.
+
+### Scene C (n9)
+- Darker inner body (metal), heat band that fades when lit, shorter exhaust, thinner rim bars.
+- The spark label shows only while unlit and is clickable (`act` → `P3.lightRing`). All four poses use `fit: 'frame'`
+  ("Subject clear" now passes on every n9 beat; the unrolled view is larger at 1280).
+- Hook: full-width "Light the ring" button in the instruments (caption on phone); before lighting the readout shows
+  0 m/s, "not lit yet", and a sentence, not dashes.
+
+### n11
+- T–s map rewritten: polytropic compression/expansion, isobars with the same properties (labelled "N bar"; intercooler
+  pressure line only when intercooled), numbered states 1…n in order with a legend (name + temperature), blue
+  "heat dumped" area for the intercooler, orange "X kJ/kg handed back" for the recuperator. Readout "Compression work saved".
+- Chart is 220 px max on pane. Note for cluster 1: the heat-exchanger colours and the "model under the caption" issue
+  live in scene A (now frame-fitted, looks right in my shots).
+
+### n13 and capstone B
+- Hook team switch ("Fan team / Nacelle / Together") in the instruments on wide, full-width (`.p3teams`); control comes
+  after the text on phone as per the core rule. n13 uses scene A, pose `hero`, bpr 6–30, `flow: true`.
+- Intuition on phone: the map comes first, then the switch, then the hint (`mdoTool({mapFirst})`).
+- `empty: 'shake first'` placeholders; tasks are in a collapsible "N of 5 done" box; contour labels thinned on narrow
+  maps; reference labels move left when they would sit on the "best" cross.
+- `#capstone-mdo` opened after `#capstone-hybrid` shows scene A (checked); headers say "Capstone B".
+- For cluster 1: the wide sheet's mini readout strip (`.shh .mini`) scrolls sideways and cuts the 6-readout Try it
+  ("TSFC 14.27 mg…"). A fade at the right edge or wrapping would fix it for every concept.
+
+### Facts (spec §10 updated with sources)
+- SR-71 thrust split corrected to 54% inlet / 29% ejector / 17% turbojet (n10 and **`src/core/10-registry.js`**, a
+  one-line text edit in cluster 1's file).
+- SABRE precooler: design claim −150 °C in about 0.01 s; 2019 test quenched >1,000 °C air in under 1/20 s.
+  X-51A: Mach 5.1, about 4 minutes of scramjet power (1 May 2013).
+- "As of late 2026" status added: GE/Lockheed RDR ground test (Jan 2026), Venus (no second flight), Hermeus Mk 2.1
+  Mach 1.21 (May 2026), Reaction Engines 1989–2024.
+- Verified unchanged: ReFuelEU, IATA 65/13/3/11+8, Lee 2021 forcing, GTF gear 3.06 and fan 2.06 m class, X-57, STARC-ABL.
+
+### Tests
+`node build.js --check` passes. `__m12.selfTest()` on every part of n9, n10, n11, n13 at 1280×800 and 390×844: all pass.
+At 820×900, n10 intuition/Try it and n11 intuition fail only "Chrome area (pane)" at 46–48%; the pane caption is allowed
+up to 55% by the shell, so the 45% test limit and the shell policy disagree (cluster 1). Shots: `shots/c3-*.png`
+(`c3-before-*` before this pass). The notebook was not re-run: the MDO model did not change.
+
+## Polish cluster 2: scenes B, E, F, G, n1, n4–n8, n12, capstone A
+
+Files: `src/scenes/sceneB.js`, `sceneE.js`, `sceneF.js`, `sceneG.js`, `01-p2kit.js`, `src/concepts/n1.js`, `n4.js`,
+`n4-capstone.js`, `n5.js`, `n6.js`, `n7.js`, `n8.js`, `n12.js`. No physics model changes (notebook not re-run).
+
+### Scene B (glass aircraft), rebuilt
+- Solid pearl clear-coat airframe (`#d2d7de`/`#c9ced6`) with a canvas livery (windows, door, cheat line, windscreen), a
+  parametric fuselage with a cut-away window (orange cut rim) that opens whenever the inside matters (power train,
+  hydrogen, x-ray, slab), dark inner liner, L-shaped seats on a floor. No wire cages. Fresnel glass (custom shader, with
+  clipping chunks) for nacelles and the wing when the power train or slab tanks are shown.
+- LH2 tank: glowing liquid capsule inside a lathe insulation shell with a wedge cut toward the viewer; insulation
+  material follows `state.insType` (foam / aerogel / vacuum; n7 passes it). Wing fuel shown as an orange-edged cut panel.
+- Contrail: one soft camera-facing ribbon with moving texture; CO₂ ribbons additive and soft. Clouds removed.
+- Wake: blue streaks moving at the profile speed; the tail-fan duct appears only when the fan is on.
+- **Section view.** In the `tank` pose (hydrogen on, no slab) and the `tail` pose the airframe is clipped to a slice
+  around the subject (material clipping planes; the scene sets `renderer.localClippingEnabled = true`, harmless
+  elsewhere). The rest of the aircraft never runs under the caption.
+- Every pose is `fit: 'frame'`; `framePts` gives per-pose subject points (whole-aircraft silhouette; fuselage +
+  nacelles for `xray`/`pt`; slice boxes for tank/tail/nac/plume).
+### Scenes E, F, G
+- E: premix tube 1.5× larger, cut open (steel back half, glass front, orange edges), parabolic velocity arrows, coloured
+  mixture beads slow at the wall, bright Bunsen cone that creeps up the wall on flashback (`state.Uc`); can/tube/dome framed.
+- F: N/S glyphs stay upright while the rotor turns; cables hidden with the inverter (no loose leads); three/explode/
+  inv/axial poses frame-fitted (frame mesh scales with explode, so the camera follows the slider).
+- G: graphite plates, teal/blue end plates, violet bus bars, thicker pipes with flowing H₂/air beads, propeller motor on
+  the wire, round beads inside the opened cell; exploded cell fills the stage on phone. (Removed a corrupt duplicate
+  block in the original file.)
+### Concepts
+- n1: plan starts at "no new fuels" (+43%, agrees with the question); 2050 readouts read "guess first" until answered;
+  Try it: dials first, result pinned on phone/pane, no duplicate goal card.
+- n4: bars labelled (Take-off named beside its narrow bar); instruction given once; wiring reframes per layout.
+  Capstone A: ticks 0/20/50/100%, no literal "η_e".
+- n5: Try it shows 0 rpm/0 A/0 kW, "Switch on to start".
+- n6: log-scale flashback chart with orange unsafe zone; Try it starts unsolved at 8 m/s; readouts referenced to kerosene.
+- n7: hook readouts 1,530 kg → 550 kg, 1.9 m³ → 7.7 m³ (animated with the swap), hook shows the whole aircraft.
+- n8: cell opens to 32% on its own on first visit (slider keeps pulsing).
+- n12: no "−0 %"; phone lights pinned. Phone lights pinned in n6, n7, n12 via `ctx.pin`.
+### Tests
+selfTest passes on every beat of n1, n4–n8, n12 at 1280×800, 390×844 and 1280×800 light; 17 scene-B state modes pass.
+At 820×900 four beats fail only "Chrome area (pane)" at 45–50% (caption length). Shots: `shots/c2-*.png`
+(`c2-before-w-*` before this pass; `c2-w-*`, `c2-p-*`, `c2-t-*`, `c2-l-*` after).
+### Left
+- Pane chrome 45–50% on four beats (long captions). Bloom not checked on a GPU.

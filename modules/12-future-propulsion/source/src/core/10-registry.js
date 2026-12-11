@@ -19,13 +19,13 @@ const NEXT_LABEL = { intuition: 'Next: feel it', engine: 'Next: find it in the e
 const PART_LEVEL = { hook: 1, intuition: 1, engine: 2, try: 2, deeper: 4 };
 
 const ACTS = [
-  { id: 'target', name: 'The target', lever: null, blurb: 'Why any of this matters, and how big the gap is.' },
-  { id: 'less', name: 'Burn less', lever: 'less', blurb: 'Waste less of each kilogram of fuel.' },
-  { id: 'elec', name: 'Add electrons', lever: 'none', blurb: 'Make thrust from electrons.' },
-  { id: 'fuel', name: 'Change the fuel', lever: 'else', blurb: 'Keep the engine, change what goes in.' },
-  { id: 'fire', name: 'Change the fire', lever: 'less', blurb: 'Burn in a completely different way.' },
-  { id: 'speed', name: 'Change the speed', lever: null, blurb: 'Not cleaner: faster.' },
-  { id: 'whole', name: 'Put it together', lever: null, blurb: 'Choose between levers when everything affects everything.' }
+  { id: 'target', name: 'The target', short: 'Target', lever: null, blurb: 'Why any of this matters, and how big the gap is.' },
+  { id: 'less', name: 'Burn less', short: 'Burn less', lever: 'less', blurb: 'Waste less of each kilogram of fuel.' },
+  { id: 'elec', name: 'Add electrons', short: 'Electrons', lever: 'none', blurb: 'Make thrust from electrons.' },
+  { id: 'fuel', name: 'Change the fuel', short: 'Fuel', lever: 'else', blurb: 'Keep the engine, change what goes in.' },
+  { id: 'fire', name: 'Change the fire', short: 'Fire', lever: 'less', blurb: 'Burn in a completely different way.' },
+  { id: 'speed', name: 'Change the speed', short: 'Speed', lever: null, blurb: 'Not cleaner: faster.' },
+  { id: 'whole', name: 'Put it together', short: 'Together', lever: null, blurb: 'Choose between levers when everything affects everything.' }
 ];
 const LEVERS = {
   less: { name: 'Burn less', ico: 'less', plain: 'Waste less of each kilogram of fuel', ids: ['n2', 'n3', 'n11', 'n12', 'n9'] },
@@ -75,7 +75,7 @@ const ROUTE = [
     wait: { q: 'An ordinary burner loses pressure. This one makes it, with no blades.', p: 'Every jet engine today pays a pressure toll in the combustor, about 4 to 6%. A detonation is its own compressor. On test stands the net gain after injector losses is still close to zero. Closing that gap is the research.' } },
   { id: 'n10', act: 'speed', title: 'Hypersonic & combined cycles', level: 5, scene: 'D', pre: ['a7', 'i2'], meaning: 'Engines for flight so fast that the air compresses itself, and how to switch between engine types on the way there.', analogy: 'Flying so fast that the air does all the squeezing for you.', an2: 'Keeping a match alight in a hurricane (scramjet)',
     hook: { h1: 'At Mach 3, the sky is your compressor.', like: 'Hold your hand out of a car window: the air pushes back. Double the speed and it pushes four times as hard.', body: 'A jet engine spends half its length squeezing air before it can burn fuel. But air that hits an inlet at three times the speed of sound has nowhere to go. It piles up and squeezes itself, about 30 times over: as much as a whole modern compressor, from a shaped hole with no moving parts.' },
-    wait: { q: 'At Mach 3.2, the SR-71’s engines made less than a fifth of its thrust.', p: 'By its designers’ own account, about 54% of the push came from the inlet, about 28% from the exhaust ejector, and only about 18% from the turbojet in the middle.' } },
+    wait: { q: 'At Mach 3.2, the SR-71’s engines made less than a fifth of its thrust.', p: 'By its designers’ own account, about 54% of the push came from the inlet, about 29% from the exhaust ejector, and only about 17% from the turbojet in the middle.' } },
   { id: 'n13', act: 'whole', title: 'MDO & uncertainty quantification', level: 5, scene: 'A', pre: ['f13', 'c9', 'f7'], meaning: 'Optimising the engine and the aircraft together, and admitting what you don’t know while you do it.', analogy: 'Designing the whole car at once instead of each part on its own.', an2: 'Leaving for the airport: plan for a bad traffic day, not the average', capstone: 'capstone-mdo',
     hook: { h1: 'The best parts do not make the best machine.', like: 'Ask five brilliant musicians each to play their best solo, all at once. You do not get the best song.', body: 'Give the fan team a free hand and they build a huge, superb fan. The nacelle team inherits a huge, draggy casing. The wing team has to lift it all. Each part is the best it can be and the aircraft burns more fuel than before. The cure is to design everything at once, with one score that everyone shares.' },
     wait: { q: 'The best design sits on a plateau, and what you don’t know is bigger than the plateau.', p: 'Any bypass ratio from 11 to 16 is within half a percent of the optimum. Yet a half-percent error in one assumption moves the fuel bill by a full percent.' } }

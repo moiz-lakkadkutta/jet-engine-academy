@@ -63,7 +63,53 @@ function resolvePose(name) {
   const portrait = LAY.safe.w / LAY.safe.h < 1.1;
   return portrait && p.p ? Object.assign({}, p, p.p) : p;
 }
-function fitTarget() { const p = resolvePose(ST.poseName); return p ? camFor(p, LAY.safe, LAY.W, LAY.H) : null; }
+function fitTarget() { const p = resolvePose(ST.poseName); if (!p) return null; const c = camFor(p, LAY.safe, LAY.W, LAY.H); return p.fit === 'frame' ? fitFrame(c) : c; }
+/* pose.fit === 'frame': refine a pose so the projected box of root.userData.frame fills the safe rectangle
+   (never spilling under the caption or the instruments). Distance scales the size, the view offset moves it. */
+let FIT_CAM = null;
+function frameCorners() {
+  const root = ST.roots[ST.active]; const f = root && root.userData.frame; if (!f || !T3) return null;
+  root.updateMatrixWorld(true);
+  if (typeof root.userData.framePts === 'function') { const p = root.userData.framePts(ST.poseName); if (p && p.length) return p.map(a => Array.isArray(a) ? new T3.Vector3(a[0], a[1], a[2]) : a); }
+  const box = new T3.Box3().setFromObject(f); if (box.isEmpty()) return null;
+  const pts = []; for (let i = 0; i < 8; i++) pts.push(new T3.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+  return pts;
+}
+function projBox(P, pts) {
+  FIT_CAM = FIT_CAM || new T3.PerspectiveCamera(FOV, 1, .05, 400);
+  const cam = FIT_CAM, d = dirOf(P.az, P.el);
+  cam.aspect = LAY.W / LAY.H; cam.position.set(P.t[0] + d[0] * P.dist, P.t[1] + d[1] * P.dist, P.t[2] + d[2] * P.dist);
+  cam.up.set(0, 1, 0); cam.lookAt(P.t[0], P.t[1], P.t[2]);
+  cam.setViewOffset(LAY.W, LAY.H, LAY.W / 2 - P.cx, LAY.H / 2 - P.cy, LAY.W, LAY.H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const v = new T3.Vector3();
+  for (const p of pts) { v.copy(p).project(cam); const x = (v.x + 1) / 2 * LAY.W, y = (1 - v.y) / 2 * LAY.H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return { x0, x1, y0, y1 };
+}
+function fitFrame(P) {
+  if (ST.mode !== 'gl') return P;
+  const pts = frameCorners(); if (!pts) return P;
+  const s = LAY.safe, m = .92; P = Object.assign({}, P, { t: P.t.slice() });
+  for (let it = 0; it < 4; it++) {
+    const b = projBox(P, pts);
+    const f = Math.max((b.x1 - b.x0) / (s.w * m), (b.y1 - b.y0) / (s.h * m));
+    if (!isFinite(f) || f <= 0) break;
+    P.dist *= f;
+    const b2 = projBox(P, pts);
+    P.cx += (s.x + s.w / 2) - (b2.x0 + b2.x1) / 2; P.cy += (s.y + s.h / 2) - (b2.y0 + b2.y1) / 2;
+    if (Math.abs(f - 1) < .01) break;
+  }
+  return P;
+}
+STAGE.frameBox = () => { const pts = ST.mode === 'gl' && frameCorners(); return pts && ST.cur ? projBox(ST.cur, pts) : null; };
+/* the subject changed size under a frame-fitted pose (e.g. the fan grew): follow it gently */
+let frameSig = '', frameT = 0;
+function watchFrame() {
+  const p = resolvePose(ST.poseName); if (!p || p.fit !== 'frame' || ST.userMoved || ST.flight) return;
+  const root = ST.roots[ST.active], f = root && root.userData.frame; if (!f) return;
+  const sig = [f.scale.x, f.scale.y, f.scale.z, f.position.x, f.position.y].map(v => v.toFixed(2)).join(',');
+  if (sig === frameSig) return; const first = !frameSig; frameSig = sig;
+  if (first) return; clearTimeout(frameT); frameT = setTimeout(() => flyTo(app().classList.contains('sliding') ? 260 : 500, false), app().classList.contains('sliding') ? 60 : 120);
+}
 /* fly to the current pose; dur 0 = cut. A user orbit is kept unless force. */
 function flyTo(dur, force) {
   const target = fitTarget(); if (!target) return;
@@ -147,15 +193,15 @@ function updateLabels() {
   want.sort((a, b) => (b.prio || 0) - (a.prio || 0));
   for (const L of want) {
     let b = LBL.pool[L.id];
-    if (!b) { b = el('button', { type: 'button', cls: 'lbl' }); b.addEventListener('click', () => { const l = b._l; if (l && l.act) l.act(); }); host.appendChild(b); LBL.pool[L.id] = b; }
+    if (!b) { b = el('button', { type: 'button', cls: 'm12l' }); b.addEventListener('click', () => { const l = b._l; if (l && l.act) l.act(); }); host.appendChild(b); LBL.pool[L.id] = b; }
     b._l = L;
-    const html = `${L.hot ? '<span class="d"></span>' : ''}${esc(L.text)}${L.sub ? ` <small>${esc(L.sub)}</small>` : ''}`;
+    const html = `${L.hot ? '<span class="m12l-d"></span>' : ''}${esc(L.text)}${L.sub ? ` <small>${esc(L.sub)}</small>` : ''}`;
     if (b._h !== html) { b.innerHTML = html; b._h = html; b._w = 0; }
-    b.classList.toggle('hot', !!L.hot);
+    b.classList.toggle('m12l-hot', !!L.hot);
     b.setAttribute('aria-label', L.text + (L.sub ? ' ' + L.sub : '') + (L.act ? '' : ''));
     if (!L.act) b.setAttribute('tabindex', '-1'); else b.removeAttribute('tabindex');
     const a = projectPt(L.at);
-    if (!a || placed.length >= max || a[0] < s.x - 10 || a[0] > s.x + s.w + 10 || a[1] < s.y - 10 || a[1] > s.y + s.h + 10) { b.classList.add('out'); continue; }
+    if (!a || placed.length >= max || a[0] < s.x - 10 || a[0] > s.x + s.w + 10 || a[1] < s.y - 10 || a[1] > s.y + s.h + 10) { b.classList.add('m12l-out'); continue; }
     if (!b._w) { b._w = b.offsetWidth || 120; b._hh = b.offsetHeight || 32; }
     const w = b._w, hh = b._hh;
     const tries = L.side === 'left' ? [[-w - 26, -hh - 18], [-w - 26, 18], [26, -hh - 18], [26, 18]] : L.side === 'below' ? [[-w / 2, 34], [26, 18], [-w - 26, 18], [26, -hh - 18]] : [[26, -hh - 18], [-w - 26, -hh - 18], [26, 18], [-w - 26, 18], [-w / 2, -hh - 44], [-w / 2, 40]];
@@ -164,14 +210,14 @@ function updateLabels() {
       const r = { x: clamp(a[0] + dx, s.x, s.x + s.w - w), y: clamp(a[1] + dy, s.y, s.y + s.h - hh), w, h: hh };
       if (!placed.some(q => r.x < q.x + q.w + 6 && r.x + r.w + 6 > q.x && r.y < q.y + q.h + 6 && r.y + r.h + 6 > q.y)) { ok = r; break; }
     }
-    if (!ok) { b.classList.add('out'); continue; }
+    if (!ok) { b.classList.add('m12l-out'); continue; }
     placed.push(ok); seen.add(L.id);
-    b.classList.remove('out');
+    b.classList.remove('m12l-out');
     b.style.transform = `translate(${Math.round(ok.x)}px,${Math.round(ok.y)}px)`;
     const ex = clamp(a[0], ok.x, ok.x + w), ey = a[1] < ok.y ? ok.y : a[1] > ok.y + hh ? ok.y + hh : ok.y + hh / 2;
     lines.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.5"/>`);
   }
-  for (const k in LBL.pool) if (!seen.has(k)) LBL.pool[k].classList.add('out');
+  for (const k in LBL.pool) if (!seen.has(k)) LBL.pool[k].classList.add('m12l-out');
   const html = lines.join('');
   if (svg._h !== html) { svg.innerHTML = html; svg._h = html; }
 }
@@ -204,7 +250,7 @@ function loop(ts) {
     if (ST.controls && ST.controls.enabled) { if (ST.controls.update()) ST.dirty = true; }
     const sc = SCENES[ST.active];
     if (sc && sc.update && ST.built[ST.active] && !covered) { const anim = safe('update', () => sc.update(dt, t / 1000, STAGE.state, sceneCtx())); if (anim) ST.dirty = true; }
-    if (ST.dirty && !covered) { render(); updateLabels(); ST.dirty = false; watchdog(dt); }
+    if (ST.dirty && !covered) { watchFrame(); render(); updateLabels(); ST.dirty = false; watchdog(dt); }
   } else if (ST.mode === 'flat') {
     const sc = SCENES[ST.active];
     const anim = sc && sc.animates2D && sc.animates2D(STAGE.state) && !S.rm;

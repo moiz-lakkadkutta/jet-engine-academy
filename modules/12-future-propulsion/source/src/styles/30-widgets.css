@@ -209,7 +209,7 @@
 .era span{font:500 14px/18px var(--f-ui);color:var(--w-ink3)}
 .era span::before{content:"·";margin-right:10px;color:var(--w-ink3)}
 .hooknav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sld.big{padding:0 6px}
+.sld.big{padding:0}
 .mutedctl{margin-top:8px}
 .btn-p.pulse{animation:pPulse 2.2s var(--ease-out) infinite}
 @keyframes pPulse{0%{box-shadow:0 0 0 0 #ff4f0066}70%{box-shadow:0 0 0 12px #ff4f0000}100%{box-shadow:0 0 0 0 #ff4f0000}}
@@ -246,3 +246,31 @@
 .rule.open .rb{display:block}
 .rule .rb p{margin:0 0 6px;font:400 14px/20px var(--f-ui);color:var(--w-ink2)}
 .rule .rb .rk{font:500 14px/20px var(--f-mono);color:var(--w-ink)}
+
+/* lights: short labels when pinned (ctx.pin) on phone/pane: a compact two-up grid */
+.light .s{display:none}
+.pinbar .lights{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:0;width:100%}
+.pinbar .light{min-height:28px;font-size:14px;line-height:18px;gap:8px}
+.pinbar .light:has(.s) .t{display:none}
+.pinbar .light .s{display:inline}
+.pinbar .light .m{margin-left:4px}
+.pinbar .light.info{display:none}
+
+/* thumbs are never cut at the ends: the track is inset by the thumb radius */
+.sld .tr,.sld .ticks{margin-left:14px;margin-right:14px}
+/* the intro: fixed-height rows so nothing moves under the finger */
+.rorow.fixrow{flex-wrap:nowrap;min-height:64px;gap:20px}
+.rorow.fixrow .ro{flex:1 1 0;min-width:0}
+.wide .rorow.fixrow .ro .l{white-space:nowrap}
+.phone .rorow.fixrow{gap:12px}
+.phone .rorow.fixrow .ro .l{min-height:32px;align-items:flex-start}
+.era{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px}
+.era span{overflow:hidden;text-overflow:ellipsis}
+.hookmeta{font:400 14px/20px var(--f-ui);color:var(--w-ink3);margin:4px 0 0}
+.erasl .tk{font-size:14px}
+/* "Wait, really?" in the side column: the claim shows, the answer folds */
+.wait .wmore{display:none}
+.wide #instr .wait .wmore{display:inline-flex;align-items:center;gap:4px;min-height:32px;margin:2px 0 0;font:600 14px/16px var(--f-ui);color:var(--w-acc)}
+.wide #instr .wait .wmore .ico{width:16px;height:16px;transition:transform var(--t-fast)}
+.wide #instr .wait.open .wmore .ico{transform:rotate(180deg)}
+.wide #instr .wait:not(.open) .wp,.wide #instr .wait:not(.open)>button:not(.wmore){display:none}

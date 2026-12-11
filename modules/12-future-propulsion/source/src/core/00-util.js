@@ -13,8 +13,21 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const $ = (s, r) => (r || D_).querySelector(s);
 const $$ = (s, r) => Array.from((r || D_).querySelectorAll(s));
 const now = () => (W_.performance && performance.now) ? performance.now() : Date.now();
-const fmtInt = n => Math.round(n).toLocaleString('en-GB');
-const fmt = (v, d) => d ? (+v).toFixed(d) : fmtInt(v);
+const fmtInt = n => { const r = Math.round(n); return (r === 0 ? 0 : r).toLocaleString('en-GB'); };  /* never "-0" */
+const fmt = (v, d) => d ? (Math.abs(+v) < .5 * Math.pow(10, -d) ? 0 : +v).toFixed(d) : fmtInt(v);
+/* knowledge-tree links (§ Polish): relative inside the repo (file: or a same-origin tree), the published artifact elsewhere */
+const TREE_ART = 'https://claude.ai/artifact/P9h7Hf1opV8CstprMRf4AP';
+const treeExt = () => { try { const L = W_.location; if (L.protocol === 'file:') return false; if (/(^|\.)claude\.ai$|claudeusercontent|anthropic|^$/.test(L.hostname)) return true; return false; } catch (e) { return true; } };
+const treeHref = hash => { hash = hash || ''; if (hash && hash[0] !== '#') hash = '#' + hash; return treeExt() ? TREE_ART + hash : '../../knowledge-tree/index.html' + hash; };
+function fixTreeLinks(root) {
+  $$('a[href*="knowledge-tree/"], a[data-tree]', root || D_).forEach(a => {
+    const raw = a.getAttribute('data-tree') || a.getAttribute('href'); const i = raw.indexOf('#'); const hash = a.getAttribute('data-tree') || (i >= 0 ? raw.slice(i) : '');
+    a.setAttribute('data-tree', hash); a.setAttribute('href', treeHref(hash));
+    if (treeExt()) { a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); }
+  });
+}
+/* any tree link, wherever it was rendered, is fixed at click time too */
+D_.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[href*="knowledge-tree/"], a[data-tree]'); if (a) fixTreeLinks(a.parentNode || D_); }, true);
 const errlog = [];
 const safe = (name, f) => { try { return f(); } catch (e) { errlog.push(name + ': ' + (e && e.message)); try { console.error('[m12] ' + name, e); } catch (_) {} } };
 /* create an element from an HTML string (first element) */

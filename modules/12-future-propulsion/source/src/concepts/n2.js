@@ -153,7 +153,7 @@
     parts: {
       hook: {
         h1: 'Why do new engines look so fat?',
-        like: 'Low gear on a bicycle: your legs spin fast and easy while the wheel turns slowly and strongly. Each is happy at its own speed.',
+        like: 'A big oar pulled slowly beats a spoon splashed fast. Same push, far less wasted splash.',
         body: 'Park a 1970s jet next to a new one and the first thing you notice is the engines: the old ones are thin pipes, the new ones are barrels almost touching the ground. The fan at the front keeps growing. It is the single biggest reason a new airliner burns a fifth less fuel than the one it replaces.',
         state: { bpr: 5, gearOpen: false, ic: 0, recup: 0, heat: false, showScale: true, trace: false },
         labels: ['fan', 'person'],
@@ -171,6 +171,7 @@
             mount(ctx, host) { fanBeat(ctx, host, [5, 20], [{ v: 5, label: '1980s' }, { v: 11, label: 'today', snap: true }, { v: 20, label: 'huge' }]); },
             next: 'Next: the gearbox' },
           { h1: 'Two parts that want different speeds.',
+            like: 'Low gear on a bicycle: your legs spin fast and easy while the wheel turns slowly and strongly. Each is happy at its own speed.',
             body: 'A big fan must turn slowly, or its blade tips go supersonic and waste energy as noise. The turbine that drives it wants to spin fast, because a fast turbine can be small and light. On one shaft, both lose. Put a gearbox between them and each runs at its best speed.',
             state: { bpr: 12.5, gearHot: true }, labels: ['gearbox'],
             instr(ctx, host) { ctx.mem.gHost = host; host.appendChild(M12.h('<p class="fb keep"><svg class="ico" viewBox="0 0 24 24"></svg><span>Open the gearbox to see its numbers: two speeds, one ratio, and a surprising amount of heat.</span></p>')); host.querySelector('svg').innerHTML = M12.icons.info; },

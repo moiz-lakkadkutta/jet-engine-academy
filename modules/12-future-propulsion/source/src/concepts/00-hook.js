@@ -11,33 +11,40 @@
     : b >= 12.5 ? 'Geared fan <span>flying since 2016</span>'
     : 'Today’s turbofan <span>direct drive</span>';
 
-  /* the fan-size slider + three readouts, shared by beats 1 and 2 */
+  /* the fan-size slider + three readouts, shared by beats 1 and 2.
+     The slider runs in "travel" (0 to 100) mapped piecewise to bypass ratio, so the four eras sit at
+     0, 25, 50 and 85% of the track instead of crowding into its first third. */
+  const MAP = [[0, 11], [25, 12.5], [50, 15], [85, 30], [100, 60]];
+  const pw = (tab, x, i, j) => { for (let k = 1; k < tab.length; k++) if (x <= tab[k][i]) { const A = tab[k - 1], B = tab[k], t = (x - A[i]) / (B[i] - A[i]); return A[j] + t * (B[j] - A[j]); } return tab[tab.length - 1][j]; };
+  const toB = u => pw(MAP, Math.max(0, Math.min(100, u)), 0, 1), toU = b => pw(MAP, Math.max(11, Math.min(60, b)), 1, 0);
+  const R11 = P.propulsor(11);
   function fanControls(ctx, host, onMove, onUp) {
     const m = ctx.mem; if (m.bpr == null) m.bpr = 11;
     const era = document.createElement('p'); era.className = 'era'; era.setAttribute('aria-live', 'polite');
     const ro = UI.readouts([
-      { id: 'vj', label: 'Jet speed', unit: 'm/s' },
-      { id: 'w', label: 'Wasted in the wake', unit: '%', fmt: v => String(Math.round(v)) },
-      { id: 'f', label: 'Fuel', unit: '', fmt: v => String(Math.round(v)), hl: true }
+      { id: 'vj', label: 'Jet speed', unit: 'm/s', delta: false },
+      { id: 'w', label: 'Wasted in the wake', unit: '%', fmt: v => String(Math.round(v)), delta: false },
+      { id: 'f', label: 'Fuel vs today', unit: '%', fmt: v => String(Math.round(v)), hl: true, delta: false }
     ], { row: true });
+    ro.el.classList.add('fixrow');
     const sl = UI.slider({
-      name: 'Fan size', min: 11, max: 60, step: 0.1, value: m.bpr, big: true, pulse: !m.touched,
-      fmt: v => P.propulsor(v).D.toFixed(1) + ' m',
-      valueText: v => `Fan ${P.propulsor(v).D.toFixed(1)} metres across, bypass ratio ${Math.round(v)}`,
-      ticks: [{ v: 11, label: 'today' }, { v: 60, label: m.reached ? 'open fan' : '' }],
-      onInput: v => { m.touched = true; set(v); onMove && onMove(v); },
-      onCommit: v => onUp && onUp(v)
+      name: 'Fan size', min: 0, max: 100, step: 0.2, value: toU(m.bpr), big: true, pulse: !m.touched,
+      fmt: u => P.propulsor(toB(u)).D.toFixed(1) + ' m',
+      valueText: u => { const v = toB(u); return `Fan ${P.propulsor(v).D.toFixed(1)} metres across, bypass ratio ${Math.round(v)}`; },
+      ticks: [{ v: 0, label: 'today', snap: true }, { v: 25, label: 'geared', snap: true }, { v: 50, label: 'ultra-high', snap: true }, { v: 85, label: 'open fan', snap: true }],
+      onInput: u => { m.touched = true; const v = toB(u); set(v); onMove && onMove(v); },
+      onCommit: u => onUp && onUp(toB(u))
     });
+    sl.el.classList.add('erasl');
     function set(v, quiet) {
       m.bpr = v; const r = P.propulsor(v);
-      ro.set('vj', r.Vj, quiet && { nodelta: true }); ro.set('w', r.wasted * 100, quiet && { nodelta: true }); ro.set('f', r.fuel, quiet && { nodelta: true });
+      ro.set('vj', r.Vj); ro.set('w', r.wasted * 100); ro.set('f', r.fuel);
       era.innerHTML = eraLine(v);
-      if (v >= 59.5 && !m.reached) { m.reached = true; const t = sl.el.querySelector('.tk.r'); if (t) t.textContent = 'open fan'; }
       M12.stage.set({ bpr: v });
     }
     host.append(sl.el, era, ro.el);
     set(m.bpr, true);
-    return { sl, ro, set };
+    return { sl, ro, set, toU, toB };
   }
 
   const hook = {
@@ -45,18 +52,19 @@
     state: { bpr: 11, gearOpen: false, ic: 0, recup: 0, heat: false, flow: true, cut: true, showScale: false, trace: false, swirl: false, nacGlass: false, sweep: true, pitch: 0, rpmScale: 1, gearHot: false },
     enter(ctx) { ctx.mem.bpr = 11; },
     steps: [
-      { id: 'drag', eyebrow: 'Future propulsion', h1: 'Make the fan bigger.',
+      { id: 'drag', eyebrow: 'The next engine', h1: 'Make the fan <em>bigger</em>.',
         body: 'This is today’s engine. Drag the handle and watch what happens to the air coming out of the back.',
         state: ctx => ({ bpr: ctx.mem.bpr || 11 }), pose: 'hero',
         mount(ctx, host) {
           const m = ctx.mem; let idle = null, auto = null;
           const c = fanControls(ctx, host, v => { clearTimeout(idle); if (auto) { auto(); auto = null; } if (v >= 45) m.past = true; }, () => { if (m.past) ctx.after(700, () => ctx.nextStep()); });
+          const meta = document.createElement('p'); meta.className = 'hookmeta'; meta.textContent = '13 ideas · about 2 minutes to the twist'; host.appendChild(meta);
           /* nobody touched it for 12 s: play the morph for them, then say the idea */
           idle = ctx.after(12000, () => {
             if (m.touched) return;
             if (M12.state().rm) return ctx.nextStep();
             const from = m.bpr, t0 = performance.now();
-            auto = M12.frame(() => { const k = Math.min(1, (performance.now() - t0) / 4200), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; const v = from + (48 - from) * e; c.sl.set(v, true); c.set(v); if (k >= 1) { auto(); auto = null; ctx.after(900, () => ctx.nextStep()); } return true; });
+            auto = M12.frame(() => { const k = Math.min(1, (performance.now() - t0) / 4200), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; const v = from + (48 - from) * e; c.sl.set(c.toU(v), true); c.set(v); if (k >= 1) { auto(); auto = null; ctx.after(900, () => ctx.nextStep()); } return true; });
             ctx.onLeave(() => auto && auto());
           });
         },
@@ -70,7 +78,7 @@
         nav(ctx) { const d = document.createElement('div'); d.className = 'hooknav'; d.innerHTML = `<button type="button" class="btn-p pulse" data-a="n"><span>So are we done?</span>${M12.ico('chev')}</button>`; d.querySelector('button').onclick = () => ctx.nextStep(); return d; }
       },
       { id: 'twist', eyebrow: 'The twist', h1: 'Not even close.', pose: 'far',
-        body: 'A flight from London to New York burns about 130 kg of fuel for your seat and leaves about 400 kg of CO<sub>2</sub> behind. The best fan on Earth trims that to about 340 kg. Meanwhile the world is on course to fly about twice as much by 2050. <span class="mono">0.85 × 2 = 1.7</span>. The total goes up.',
+        body: 'A flight from London to New York burns about 130 kg of fuel for your seat and leaves about 400 kg of CO<sub>2</sub> behind. The best fan on Earth trims that to about 340 kg. Meanwhile the world is on course to fly about twice as much by 2050. Each flight burns 15% less, but there are twice as many flights: <span class="mono">0.85 × 2 = 1.7</span>. Aviation’s total goes <em>up</em> by 70%.',
         mount(ctx, host) {
           const b = UI.budget([
             { label: 'Today', v: 100, color: 'var(--w-ker)' },
@@ -95,12 +103,12 @@
           return d;
         }
       },
-      { id: 'home', eyebrow: 'Future propulsion', h1: 'Welcome back.', pose: 'hero',
+      { id: 'home', eyebrow: 'Future propulsion', get h1() { return M12.progress && (M12.progress.count() || M12.progress.pos) ? 'Welcome back.' : 'Ready when you are.'; }, pose: 'hero',
         state: { bpr: 30 },
         mount(ctx, host) {
           const n = M12.progress.count(), pos = M12.progress.pos, meta = pos && M12.byId(pos.c);
           const p = document.createElement('p'); p.className = 'body';
-          p.innerHTML = `${n ? `You have learned <b>${n} of 13</b> ideas.` : 'Nothing marked as learned yet.'} ${meta ? `You were on <b>${meta.title}</b>.` : ''} The engine behind this caption is live: drag it to look around.`;
+          p.innerHTML = `${n ? `You have learned <b>${n} of 13</b> ideas.` : 'Thirteen ideas, from climate targets to hydrogen and detonation engines.'} ${meta ? `You were on <b>${meta.title}</b>.` : ''} The engine behind this caption is live: drag it to look around.`;
           host.appendChild(p);
         },
         nav(ctx) {

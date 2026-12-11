@@ -20,15 +20,17 @@
     const root = new T3.Group(); root.name = 'sceneG'; G.T3 = T3;
     const add = (c, o) => { const m = new T3.MeshBasicMaterial({ color: c, transparent: true, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false }); if (o != null) m.opacity = o; return m; };
     const stk = new T3.Group(); root.add(stk); G.stk = stk;
-    G.plates = new T3.InstancedMesh(new T3.BoxGeometry(.012, .6, .6), M.std(0x3a3f48, .6, .45), NC + 1); stk.add(G.plates);
+    G.plates = new T3.InstancedMesh(new T3.BoxGeometry(.012, .6, .6), M.std(0x2a2f37, .55, .4), NC + 1); stk.add(G.plates);
     G.mems = new T3.InstancedMesh(new T3.BoxGeometry(.008, .56, .56), new T3.MeshStandardMaterial({ color: 0xe9e4d8, roughness: .7, metalness: 0, emissive: 0x0f8f7e, emissiveIntensity: .08 }), NC); stk.add(G.mems);
-    G.ends = [-1, 1].map(s => { const m = new T3.Mesh(new T3.BoxGeometry(.06, .72, .72), M.std(0x8a8f98, .85, .32)); stk.add(m); return m; });
+    G.ends = [-1, 1].map(s => { const m = new T3.Mesh(new T3.BoxGeometry(.06, .72, .72), M.std(s < 0 ? 0x3fa89a : 0x3f78c4, .55, .35, { emissive: s < 0 ? 0x0f5a50 : 0x10306a, emissiveIntensity: .35 })); stk.add(m); return m; });
+    /* violet bus bars: current is collected from the end plates */
+    G.bus = [-1, 1].map(s => { const m = new T3.Mesh(new T3.BoxGeometry(.025, .14, .1), new T3.MeshStandardMaterial({ color: 0xb79cff, emissive: 0xb79cff, emissiveIntensity: .45, roughness: .35, metalness: .4 })); m.position.set(0, .36 + .07, 0); stk.add(m); return m; });
     G.rods = []; [[.31, .31], [.31, -.31], [-.31, .31], [-.31, -.31]].forEach(([y, z]) => { const g = new T3.CylinderGeometry(.012, .012, 1, 8); g.rotateZ(Math.PI / 2); const m = new T3.Mesh(g, M.std(0xb3aca0, .85, .3)); m.position.set(0, y, z); stk.add(m); G.rods.push(m); });
     /* inlet / outlet pipes */
-    const pipe = (pts, col, op) => { const c = new T3.CatmullRomCurve3(pts.map(p => new T3.Vector3(...p))); const m = new T3.Mesh(new T3.TubeGeometry(c, 24, .022, 8, false), new T3.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .25, transparent: true, opacity: op || .55, depthWrite: false })); stk.add(m); return { c, m, len: c.getLength(), ph: 0 }; };
-    G.pH2 = pipe([[-.95, .2, .18], [-.8, .2, .18], [-.68, .2, .18]], 0x8ff0e0);
-    G.pAir = pipe([[.95, .2, -.18], [.8, .2, -.18], [.68, .2, -.18]], 0x3f9cff);
-    G.pOut = pipe([[.68, -.24, .16], [.8, -.28, .16], [.86, -.45, .16], [.86, -.62, .16]], 0xf4f1ea, .35);
+    const pipe = (pts, col, op) => { const c = new T3.CatmullRomCurve3(pts.map(p => new T3.Vector3(...p))); const m = new T3.Mesh(new T3.TubeGeometry(c, 32, .04, 12, false), new T3.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .3, roughness: .25, metalness: .2, transparent: true, opacity: op || .5, depthWrite: false })); stk.add(m); const b = new T3.InstancedMesh(new T3.SphereGeometry(.022, 8, 6), add(col, .95), 10); b.frustumCulled = false; m.add(b); return { c, m, b, len: c.getLength(), ph: 0 }; };
+    G.pH2 = pipe([[-1.15, .2, .18], [-.9, .2, .18], [-.68, .2, .18]], 0x8ff0e0);
+    G.pAir = pipe([[1.15, .2, -.18], [.9, .2, -.18], [.68, .2, -.18]], 0xa9d4ff);
+    G.pOut = pipe([[.68, -.24, .16], [.8, -.28, .16], [.86, -.45, .16], [.86, -.62, .16]], 0xf4f1ea, .4);
     /* the opened cell's insides (children of a group centred on the gap) */
     const cell = new T3.Group(); root.add(cell); G.cell = cell;
     G.memBig = new T3.Mesh(new T3.BoxGeometry(.012, .56, .56), new T3.MeshStandardMaterial({ color: 0xf6f1e4, emissive: 0x8ff0e0, emissiveIntensity: .12, roughness: .6, transparent: true, opacity: .85 })); cell.add(G.memBig);
@@ -41,18 +43,23 @@
     /* the wire and its electrons, the motor */
     const wp = [[-.66, .3, 0], [-.66, .62, 0], [-.3, .78, 0], [0, .8, 0], [.3, .78, 0], [.66, .62, 0], [.66, .3, 0]].map(p => new T3.Vector3(...p));
     G.wire = new T3.CatmullRomCurve3(wp); G.wireLen = G.wire.getLength();
-    root.add(new T3.Mesh(new T3.TubeGeometry(G.wire, 60, .012, 6, false), new T3.MeshStandardMaterial({ color: 0xb79cff, emissive: 0xb79cff, emissiveIntensity: .35, transparent: true, opacity: .6, depthWrite: false })));
-    G.el = new T3.InstancedMesh(new T3.BoxGeometry(.05, .012, .012), add(0xd9c8ff), 40); G.el.frustumCulled = false; root.add(G.el);
+    root.add(new T3.Mesh(new T3.TubeGeometry(G.wire, 60, .02, 8, false), new T3.MeshStandardMaterial({ color: 0xb79cff, emissive: 0xb79cff, emissiveIntensity: .45, roughness: .35, metalness: .3, transparent: true, opacity: .55, depthWrite: false })));
+    G.el = new T3.InstancedMesh(new T3.BoxGeometry(.06, .02, .02), add(0xe6dcff), 40); G.el.frustumCulled = false; root.add(G.el);
     const mot = new T3.Group(); mot.position.set(0, .86, 0); root.add(mot); G.mot = mot;
-    { const g = new T3.CylinderGeometry(.07, .07, .12, 20); g.rotateX(Math.PI / 2); mot.add(new T3.Mesh(g, new T3.MeshStandardMaterial({ color: 0xb79cff, emissive: 0xb79cff, emissiveIntensity: .3, roughness: .4 }))); }
+    { const g = new T3.CylinderGeometry(.08, .08, .14, 28); g.rotateX(Math.PI / 2); mot.add(new T3.Mesh(g, new T3.MeshStandardMaterial({ color: 0xb79cff, emissive: 0x6d4fd0, emissiveIntensity: .35, roughness: .35, metalness: .5 })));
+      const fins = new T3.CylinderGeometry(.084, .084, .08, 28, 1, true); fins.rotateX(Math.PI / 2); mot.add(new T3.Mesh(fins, M.std(0x8a8f98, .85, .3, { side: T3.DoubleSide }))); }
     G.fan = new T3.Group(); G.fan.position.z = .1; mot.add(G.fan);
-    for (let i = 0; i < 3; i++) { const b = new T3.Mesh(new T3.BoxGeometry(.03, .2, .01), M.std(0xd9d6cf, .3, .4)); b.position.y = .0; b.geometry.translate(0, .1, 0); b.rotation.z = i / 3 * TAU; G.fan.add(b); }
+    { const sp = new T3.ConeGeometry(.04, .07, 20); sp.rotateX(Math.PI / 2); sp.translate(0, 0, .035); G.fan.add(new T3.Mesh(sp, M.std(0xd9d6cf, .3, .35))); }
+    for (let i = 0; i < 3; i++) { const bg = new T3.BoxGeometry(.05, .3, .008, 1, 6, 1); const pa = bg.attributes.position.array; for (let k = 0; k < pa.length; k += 3) { const y = pa[k + 1] + .15, c = 1 - .45 * y / .3, tw = .7 - 1.4 * y; const x = pa[k] * c, z = pa[k + 2]; pa[k] = x * Math.cos(tw) - z * Math.sin(tw); pa[k + 2] = x * Math.sin(tw) + z * Math.cos(tw); pa[k + 1] = y + .02; } bg.computeVertexNormals(); const b = new T3.Mesh(bg, M.std(0x2b2f36, .3, .5)); b.rotation.z = i / 3 * TAU; G.fan.add(b); }
     /* water drips and the radiator */
     G.drip = new T3.InstancedMesh(new T3.SphereGeometry(.016, 6, 5), G.bW.material, 12); G.drip.frustumCulled = false; root.add(G.drip);
     { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 64; const c2 = cv.getContext('2d'); for (let i = 0; i < 16; i++) { c2.fillStyle = i % 2 ? '#c9b79c' : '#5e564d'; c2.fillRect(0, i * 4, 8, 4); }
       G.radMat = new T3.MeshStandardMaterial({ map: new T3.CanvasTexture(cv), roughness: .6, metalness: .4, emissive: 0xff4f00, emissiveIntensity: .15 });
       G.rad = new T3.Mesh(new T3.BoxGeometry(.9, .7, .05), G.radMat); G.rad.position.set(0, -.02, -.62); root.add(G.rad); }
     G.frame = new T3.Mesh(new T3.BoxGeometry(1, 1, 1), new T3.MeshBasicMaterial({ visible: false })); G.frame.scale.set(1.9, 1.6, 1.4); G.frame.position.set(0, .1, -.1); root.add(G.frame); root.userData.frame = G.frame;
+    root.userData.framePts = pn => { const n = pn || 'stack', e = clamp((M12.stage.state || {}).explode || 0, 0, 1), out = [];
+      const b = n === 'cell' && e > .3 ? (innerWidth < innerHeight ? [-.45 * e - .22, -.45, -.4, .45 * e + .22, .5, .4] : [-.45 * e - .7, -.8, -.5, .45 * e + .7, .85, .5]) : [-1.2, -.75, -.7, 1.2, 1.1, .45];
+      for (let i = 0; i < 8; i++) out.push([i & 1 ? b[3] : b[0], i & 2 ? b[4] : b[1], i & 4 ? b[5] : b[2]]); return out; };
     G.m = new T3.Matrix4(); G.q = new T3.Quaternion(); G.v = new T3.Vector3(); G.s = new T3.Vector3(1, 1, 1);
     G.t = 0; G.built = true;
     return root;
@@ -66,10 +73,11 @@
     const half = (NC / 2 + .5) * PITCH + gap / 2 + .03;
     G.ends[0].position.x = -half; G.ends[1].position.x = half;
     G.rods.forEach(r => r.scale.x = 2 * half + .1);
-    G.cell.visible = e > .05; G.cell.scale.x = Math.max(.01, gap / .25);
+    G.frame.scale.x = 1.9 + e; G.cell.visible = e > .05; G.cell.scale.x = Math.max(.01, gap / .25);
     G.plates.material.transparent = e > .05; G.plates.material.opacity = 1 - .7 * e; G.plates.material.depthWrite = e < .05; G.mems.material.transparent = e > .05; G.mems.material.opacity = 1 - .6 * e;
     G.memBig.position.x = 0; G.catA.position.x = -.012; G.catC.position.x = .012;
     G.pH2.m.position.x = -(gap / 2); G.pAir.m.position.x = gap / 2; G.pOut.m.position.x = gap / 2;
+    G.bus[0].position.x = -half - .01; G.bus[1].position.x = half + .01;
     const heat = clamp(st.heat == null ? .8 : st.heat, .2, 2.2);
     G.rad.scale.set(.6 + .45 * heat, .55 + .45 * heat, 1); G.radMat.emissiveIntensity = .08 + .18 * clamp(heat - .5, 0, 1.5);
     G.rad.visible = st.rad !== false;
@@ -80,54 +88,7 @@
     const anim = !ctx.rm; if (anim) G.t += dt;
     const tt = G.t, cur = clamp(st.cur == null ? .45 : st.cur, 0, 1), sp = .25 + 1.6 * cur, step = st.step || 0, e = clamp(st.explode || 0, 0, 1);
     const show = k => step === 0 || step >= k, hl = k => step === k;
-    const m = G.m, v = G.v;
-    /* inside the opened cell (local x is scaled by e, so use un-scaled units in [-.125, .125]) */
-    const inv = 1 / Math.max(.01, G.cell.scale.x), T = (x, y, z) => m.makeScale(inv, 1, 1).setPosition(x, y, z);
-    [G.bH2, G.bAir, G.bP, G.bW].forEach(b => { b.frustumCulled = false; cell.add(b); });
-    G.seed = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random()]);
-    /* the wire and its electrons, the motor */
-    const wp = [[-.66, .3, 0], [-.66, .62, 0], [-.3, .78, 0], [0, .8, 0], [.3, .78, 0], [.66, .62, 0], [.66, .3, 0]].map(p => new T3.Vector3(...p));
-    G.wire = new T3.CatmullRomCurve3(wp); G.wireLen = G.wire.getLength();
-    root.add(new T3.Mesh(new T3.TubeGeometry(G.wire, 60, .012, 6, false), new T3.MeshStandardMaterial({ color: 0xb79cff, emissive: 0xb79cff, emissiveIntensity: .35, transparent: true, opacity: .6, depthWrite: false })));
-    G.el = new T3.InstancedMesh(new T3.BoxGeometry(.05, .012, .012), add(0xd9c8ff), 40); G.el.frustumCulled = false; root.add(G.el);
-    const mot = new T3.Group(); mot.position.set(0, .86, 0); root.add(mot); G.mot = mot;
-    { const g = new T3.CylinderGeometry(.07, .07, .12, 20); g.rotateX(Math.PI / 2); mot.add(new T3.Mesh(g, new T3.MeshStandardMaterial({ color: 0xb79cff, emissive: 0xb79cff, emissiveIntensity: .3, roughness: .4 }))); }
-    G.fan = new T3.Group(); G.fan.position.z = .1; mot.add(G.fan);
-    for (let i = 0; i < 3; i++) { const b = new T3.Mesh(new T3.BoxGeometry(.03, .2, .01), M.std(0xd9d6cf, .3, .4)); b.position.y = .0; b.geometry.translate(0, .1, 0); b.rotation.z = i / 3 * TAU; G.fan.add(b); }
-    /* water drips and the radiator */
-    G.drip = new T3.InstancedMesh(new T3.SphereGeometry(.016, 6, 5), G.bW.material, 12); G.drip.frustumCulled = false; root.add(G.drip);
-    { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 64; const c2 = cv.getContext('2d'); for (let i = 0; i < 16; i++) { c2.fillStyle = i % 2 ? '#c9b79c' : '#5e564d'; c2.fillRect(0, i * 4, 8, 4); }
-      G.radMat = new T3.MeshStandardMaterial({ map: new T3.CanvasTexture(cv), roughness: .6, metalness: .4, emissive: 0xff4f00, emissiveIntensity: .15 });
-      G.rad = new T3.Mesh(new T3.BoxGeometry(.9, .7, .05), G.radMat); G.rad.position.set(0, -.02, -.62); root.add(G.rad); }
-    G.frame = new T3.Mesh(new T3.BoxGeometry(1, 1, 1), new T3.MeshBasicMaterial({ visible: false })); G.frame.scale.set(1.9, 1.6, 1.4); G.frame.position.set(0, .1, -.1); root.add(G.frame); root.userData.frame = G.frame;
-    G.m = new T3.Matrix4(); G.q = new T3.Quaternion(); G.v = new T3.Vector3(); G.s = new T3.Vector3(1, 1, 1);
-    G.t = 0; G.built = true;
-    return root;
-  }
-  function layout(st) {
-    const e = clamp(st.explode || 0, 0, 1), gap = .9 * e, m = G.m;
-    const xi = i => (i - NC / 2) * PITCH + (i >= NC / 2 ? gap / 2 : -gap / 2);
-    for (let i = 0; i <= NC; i++) { const x = (i - NC / 2 - .5) * PITCH + (i > NC / 2 ? gap / 2 : -gap / 2); m.makeTranslation(i === NC / 2 + 0 && e > .02 ? x : x, 0, 0); G.plates.setMatrixAt(i, m); }
-    for (let i = 0; i < NC; i++) { m.makeTranslation(xi(i), 0, 0); if (i === NC / 2 && e > .02) m.makeScale(0, 0, 0); G.mems.setMatrixAt(i, m); }
-    G.plates.instanceMatrix.needsUpdate = true; G.mems.instanceMatrix.needsUpdate = true;
-    const half = (NC / 2 + .5) * PITCH + gap / 2 + .03;
-    G.ends[0].position.x = -half; G.ends[1].position.x = half;
-    G.rods.forEach(r => r.scale.x = 2 * half + .1);
-    G.cell.visible = e > .05; G.cell.scale.x = Math.max(.01, gap / .25);
-    G.plates.material.transparent = e > .05; G.plates.material.opacity = 1 - .7 * e; G.plates.material.depthWrite = e < .05; G.mems.material.transparent = e > .05; G.mems.material.opacity = 1 - .6 * e;
-    G.memBig.position.x = 0; G.catA.position.x = -.012; G.catC.position.x = .012;
-    G.pH2.m.position.x = -(gap / 2); G.pAir.m.position.x = gap / 2; G.pOut.m.position.x = gap / 2;
-    const heat = clamp(st.heat == null ? .8 : st.heat, .2, 2.2);
-    G.rad.scale.set(.6 + .45 * heat, .55 + .45 * heat, 1); G.radMat.emissiveIntensity = .08 + .18 * clamp(heat - .5, 0, 1.5);
-    G.rad.visible = st.rad !== false;
-  }
-  function apply(st) { if (!G.built) return; layout(st); }
-  function update(dt, t, st, ctx) {
-    if (!G.built) return false;
-    const anim = !ctx.rm; if (anim) G.t += dt;
-    const tt = G.t, cur = clamp(st.cur == null ? .45 : st.cur, 0, 1), sp = .25 + 1.6 * cur, step = st.step || 0, e = clamp(st.explode || 0, 0, 1);
-    const show = k => step === 0 || step >= k, hl = k => step === k;
-    const m = G.m, v = G.v;
+    const m = G.m, v = G.v, inv = 1 / Math.max(.01, G.cell.scale.x), T = (x, y, z) => m.makeScale(inv, 1, 1).setPosition(x, y, z);
     /* inside the opened cell (local x is scaled by e, so use un-scaled units in [-.125, .125]) */
     const n = Math.round(14 + 50 * cur);
     for (let i = 0; i < 70; i++) {
@@ -135,18 +96,18 @@
       const on = i < n;
       /* hydrogen down the anode channel */
       const yH = .27 - ((a + tt * .18 * sp) % 1) * .54;
-      if (on && show(1)) m.makeTranslation(-.08 + b * .055, yH, (c - .5) * .5); else m.makeScale(0, 0, 0); G.bH2.setMatrixAt(i, m);
+      if (on && show(1)) T(-.08 + b * .055, yH, (c - .5) * .5); else m.makeScale(0, 0, 0); G.bH2.setMatrixAt(i, m);
       const yA = .27 - ((b + tt * .14 * sp) % 1) * .54;
-      if (on && (show(4) || step === 0)) m.makeTranslation(.035 + a * .06, yA, (c - .5) * .5); else m.makeScale(0, 0, 0); G.bAir.setMatrixAt(i, m);
+      if (on && (show(4) || step === 0)) T(.035 + a * .06, yA, (c - .5) * .5); else m.makeScale(0, 0, 0); G.bAir.setMatrixAt(i, m);
     }
     for (let i = 0; i < 50; i++) {
       const [a, b, c] = G.seed[i];
       const on = i < Math.round(8 + 40 * cur);
       const u = (a + tt * .6 * sp) % 1;
-      if (on && show(3) && step !== 4) m.makeTranslation(-.02 + .04 * u, (b - .5) * .5, (c - .5) * .5); else if (on && step === 0) m.makeTranslation(-.02 + .04 * u, (b - .5) * .5, (c - .5) * .5); else m.makeScale(0, 0, 0);
+      if (on && show(3) && step !== 4) T(-.02 + .04 * u, (b - .5) * .5, (c - .5) * .5); else if (on && step === 0) T(-.02 + .04 * u, (b - .5) * .5, (c - .5) * .5); else m.makeScale(0, 0, 0);
       G.bP.setMatrixAt(i, m);
       const w = (c + tt * .2 * sp) % 1;
-      if (on && show(4) && i < Math.round(6 + 30 * cur)) m.makeTranslation(.03 + .07 * a, .2 - .48 * w, (b - .5) * .5); else m.makeScale(0, 0, 0);
+      if (on && show(4) && i < Math.round(6 + 30 * cur)) T(.03 + .07 * a, .2 - .48 * w, (b - .5) * .5); else m.makeScale(0, 0, 0);
       G.bW.setMatrixAt(i, m);
     }
     [G.bH2, G.bAir, G.bP, G.bW].forEach(b => b.instanceMatrix.needsUpdate = true);
@@ -159,14 +120,16 @@
     for (let i = 0; i < 40; i++) { if (i >= ne) { m.makeScale(0, 0, 0); G.el.setMatrixAt(i, m); continue; } const u = ((i / ne) + G.elPh) % 1; const p = G.wire.getPointAt(u), tg = G.wire.getTangentAt(u); G.q.setFromUnitVectors(v.set(1, 0, 0), tg); m.compose(p, G.q, G.s.set(1, 1, 1)); G.el.setMatrixAt(i, m); }
     G.el.instanceMatrix.needsUpdate = true;
     if (anim && show(3)) G.fan.rotation.z += dt * sp * 4;
+    /* gas beads flowing into the stack along the supply pipes (always on: the hook starts with things moving) */
+    [[G.pH2, .5], [G.pAir, .4]].forEach(([pp, spd]) => { if (anim) pp.ph = (pp.ph + dt * spd * sp) % 1; for (let i = 0; i < 10; i++) { const u = ((i / 10) + pp.ph) % 1; const p = pp.c.getPointAt(u); m.makeTranslation(p.x, p.y, p.z); pp.b.setMatrixAt(i, m); } pp.b.instanceMatrix.needsUpdate = true; });
     /* drips from the outlet */
     for (let i = 0; i < 12; i++) { const u = ((i / 12) + tt * .25 * sp) % 1; if (show(4) && i < Math.round(3 + 9 * cur)) m.makeTranslation(.86 + G.pOut.m.position.x, -.62 - u * .5, .16); else m.makeScale(0, 0, 0); G.drip.setMatrixAt(i, m); }
     G.drip.instanceMatrix.needsUpdate = true;
     return anim;
   }
   const poses = {
-    stack: { az: 40, el: 16, w: 2.4, h: 1.9, t: [0, .1, 0], p: { w: 2.0, h: 2.1 } },
-    cell: { az: 100, el: 16, w: 2.9, h: 1.5, t: [0, .1, 0], p: { az: 100, el: 18, w: 1.4, h: 1.4, t: [0, .1, 0] } }
+    stack: { fit: 'frame', az: 40, el: 16, w: 2.4, h: 1.9, t: [0, .1, 0], p: { w: 2.0, h: 2.1 } },
+    cell: { fit: 'frame', az: 100, el: 16, w: 1.2, h: 1.2, t: [0, 0, 0], p: { az: 100, el: 18, w: 1.0, h: 1.0, t: [0, 0, 0] } }
   };
   function labels(st) {
     const e = clamp(st.explode || 0, 0, 1), lt = st.lt || {};
@@ -178,8 +141,8 @@
       { id: 'wire', text: lt.wire || 'Electrons: the long way round', at: [-.45, .74, 0], prio: 8, side: 'left' },
       { id: 'motor', text: 'Your motor', at: [0, .95, 0], prio: 6 },
       { id: 'water', text: 'Water out', at: [.9, -.8, .16], prio: 7, side: 'below' },
-      { id: 'h2in', text: 'Hydrogen in', at: [-.95, .2, .18], prio: 6, side: 'left' },
-      { id: 'airin', text: 'Air in', at: [.95, .2, -.18], prio: 6 },
+      { id: 'h2in', text: 'Hydrogen in', at: [-1.1, .2, .18], prio: 6, side: 'left' },
+      { id: 'airin', text: 'Air in', at: [1.1, .2, -.18], prio: 6 },
       { id: 'rad', text: lt.rad || 'Radiator: the waste heat', at: [.5, .45, -.72], prio: 7 }
     ];
   }

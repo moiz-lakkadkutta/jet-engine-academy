@@ -13,7 +13,7 @@
    ===================================================================== */
 (function () {
   const P = window.PHYS, clamp = P.clamp, lerp = P.lerp, ss = P.smoothstep, TAU = Math.PI * 2;
-  const E = { built: false };
+  const E = { built: false }, PS = 1.5, PR = 2.6; /* the premix tube is drawn 1.5× long and 2.6× fat so its insides read (the model is an 8 mm tube) */
   const RAMP = [[0, 0x3f9cff], [.15, 0x8fd0ff], [.37, 0xffd9a0], [.6, 0xff9a3c], [.82, 0xff4f00], [1, 0xfff1d6]];
   function ramp(T3, t, out) { t = clamp(t, 0, 1); for (let i = 1; i < RAMP.length; i++) if (t <= RAMP[i][0]) { const a = RAMP[i - 1], b = RAMP[i], k = (t - a[0]) / (b[0] - a[0]); return out.setHex(a[1]).lerp(new T3.Color(b[1]), k); } return out.setHex(RAMP[RAMP.length - 1][1]); }
 
@@ -23,9 +23,15 @@
     const add = (c, o) => { const m = new T3.MeshBasicMaterial({ color: c, transparent: true, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false, side: T3.DoubleSide }); if (o != null) m.opacity = o; return m; };
     /* the can */
     const cg = new T3.CylinderGeometry(.5, .5, 1.6, 56, 1, true); cg.rotateZ(-Math.PI / 2); cg.translate(.8, 0, 0);
-    root.add(new T3.Mesh(cg, new T3.MeshStandardMaterial({ color: 0xbfd6ff, metalness: .1, roughness: .1, transparent: true, opacity: .1, depthWrite: false, side: T3.DoubleSide })));
-    { const pts = []; [0, .4, .8, 1.2, 1.6].forEach(x => { for (let i = 0; i < 56; i++) { const a = i / 56 * TAU, b = (i + 1) / 56 * TAU; pts.push(x, Math.cos(a) * .5, Math.sin(a) * .5, x, Math.cos(b) * .5, Math.sin(b) * .5); } }); [0, 1, 2, 3].forEach(k => { const a = k / 4 * TAU; pts.push(0, Math.cos(a) * .5, Math.sin(a) * .5, 1.6, Math.cos(a) * .5, Math.sin(a) * .5); });
-      const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pts, 3)); root.add(new T3.LineSegments(g, new T3.LineBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: .22 }))); }
+    const fres = (c, a0, a1) => new T3.ShaderMaterial({
+      uniforms: { uC: { value: new T3.Color(c) }, uA0: { value: a0 }, uA1: { value: a1 } },
+      vertexShader: 'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+      fragmentShader: 'uniform vec3 uC;uniform float uA0;uniform float uA1;varying vec3 vN;varying vec3 vV;void main(){float f=1.0-abs(dot(normalize(vN),normalize(vV)));f=f*f*f;gl_FragColor=vec4(uC*(0.6+0.8*f),uA0+(uA1-uA0)*f);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}',
+      transparent: true, depthWrite: false, side: T3.DoubleSide });
+    E.fres = fres;
+    root.add(new T3.Mesh(cg, fres(0xcfe2ff, .03, .6)));
+    /* the liner's far half in dark heat-tinted metal, so flames read against it */
+    { const g = new T3.CylinderGeometry(.495, .495, 1.6, 48, 1, true, Math.PI * .5, Math.PI); g.rotateZ(-Math.PI / 2); g.translate(.8, 0, 0); E.liner = new T3.Mesh(g, new T3.MeshStandardMaterial({ color: 0x3a3330, roughness: .7, metalness: .5, side: T3.BackSide })); root.add(E.liner); }
     /* kerosene dome: swirler + teardrop flame (3 nested copies) + droplets */
     const kd = new T3.Group(); root.add(kd); E.kd = kd;
     { const g = new T3.CylinderGeometry(.5, .5, .03, 48); g.rotateZ(Math.PI / 2); g.translate(-.015, 0, 0); kd.add(new T3.Mesh(g, M.std(0x8a8f98, .85, .35))); const s = new T3.CylinderGeometry(.09, .12, .12, 24); s.rotateZ(-Math.PI / 2); s.translate(-.02, 0, 0); kd.add(new T3.Mesh(s, M.std(0xb3aca0, .85, .3))); }
@@ -57,16 +63,38 @@
     E.wat = new T3.InstancedMesh(new T3.SphereGeometry(.012, 6, 5), new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75, depthWrite: false }), 160); E.wat.frustumCulled = false; root.add(E.wat);
     { const c = new T3.Color(); for (let i = 0; i < E.NS; i++) E.str.setColorAt(i, ramp(T3, .55 + .35 * Math.random(), c)); }
     /* premix tube, its mixture beads, the anchored / flashing flame and the alarm ring */
-    const pm = new T3.Group(); root.add(pm); E.pm = pm;
-    { const g = new T3.CylinderGeometry(.065, .065, 1.1, 28, 1, true); g.rotateZ(-Math.PI / 2); g.translate(-.55, 0, 0); pm.add(new T3.Mesh(g, new T3.MeshStandardMaterial({ color: 0xbfd6ff, transparent: true, opacity: .18, depthWrite: false, side: T3.DoubleSide, roughness: .1 })));
-      const l = []; [-1.1, 0].forEach(x => { for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, b = (i + 1) / 28 * TAU; l.push(x, Math.cos(a) * .065, Math.sin(a) * .065, x, Math.cos(b) * .065, Math.sin(b) * .065); } }); const lg = new T3.BufferGeometry(); lg.setAttribute('position', new T3.Float32BufferAttribute(l, 3)); pm.add(new T3.LineSegments(lg, new T3.LineBasicMaterial({ color: 0xf4f1ea, transparent: true, opacity: .4 }))); }
-    E.mix = new T3.InstancedMesh(new T3.SphereGeometry(.011, 6, 5), add(0x8ff0e0, .9), 70); E.mix.frustumCulled = false; pm.add(E.mix);
-    E.mseed = Array.from({ length: 70 }, () => [Math.random(), Math.random() * TAU, Math.sqrt(Math.random()) * .052]);
-    const pf = new T3.ConeGeometry(.064, .16, 24, 1, true); pf.rotateZ(Math.PI / 2); pf.translate(.08, 0, 0);
-    E.pflame = new T3.Mesh(pf, add(0x9fd0ff, .6)); pm.add(E.pflame);
-    E.ring = new T3.Mesh(new T3.TorusGeometry(.1, .012, 8, 32), ctx.mats.orange); E.ring.rotation.y = Math.PI / 2; pm.add(E.ring);
+    const pm = new T3.Group(); root.add(pm); E.pm = pm; pm.scale.set(PS, PR, PR);
+    { /* the tube cut open toward the viewer: back half in steel, a fresnel glass ghost of the whole tube, orange cut edges */
+      const half = new T3.CylinderGeometry(.065, .065, 1.1, 32, 1, true, Math.PI * .5, Math.PI); half.rotateZ(-Math.PI / 2); half.translate(-.55, 0, 0);
+      pm.add(new T3.Mesh(half, new T3.MeshStandardMaterial({ color: 0x8a919a, roughness: .38, metalness: .8, side: T3.DoubleSide })));
+      const full = new T3.CylinderGeometry(.066, .066, 1.1, 32, 1, true); full.rotateZ(-Math.PI / 2); full.translate(-.55, 0, 0); pm.add(new T3.Mesh(full, fres(0xcfe2ff, .02, .45)));
+      const eg = []; [[-1.1, 0]].forEach(([x0, x1]) => { [Math.PI * .5, Math.PI * 1.5].forEach(th => { const y = -Math.sin(th) * .065, z = Math.cos(th) * .065; eg.push(x0, y, z, x1, y, z); }); });
+      for (let i = 0; i < 16; i++) { const a = Math.PI * .5 + i / 16 * Math.PI, b2 = Math.PI * .5 + (i + 1) / 16 * Math.PI; [-1.1, 0].forEach(x => eg.push(x, -Math.sin(a) * .065, Math.cos(a) * .065, x, -Math.sin(b2) * .065, Math.cos(b2) * .065)); }
+      const lg = new T3.BufferGeometry(); lg.setAttribute('position', new T3.Float32BufferAttribute(eg, 3)); pm.add(new T3.LineSegments(lg, new T3.LineBasicMaterial({ color: 0xff6a26, transparent: true, opacity: .8 })));
+    }
+    /* velocity-profile arrows at the inlet: fast on the axis, nothing at the wall */
+    { const ag = new T3.CylinderGeometry(.0035, .0035, 1, 6); ag.rotateZ(-Math.PI / 2); ag.translate(.5, 0, 0); const hd = new T3.ConeGeometry(.009, .022, 8); hd.rotateZ(-Math.PI / 2); hd.translate(1.0, 0, 0);
+      const pos = [], nor = []; [ag, hd].forEach(g => { const gg = g.index ? g.toNonIndexed() : g; pos.push(...gg.attributes.position.array); nor.push(...gg.attributes.normal.array); });
+      const mg = new T3.BufferGeometry(); mg.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); mg.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
+      E.prof = new T3.InstancedMesh(mg, add(0x8fd0ff, .95), 9); E.prof.frustumCulled = false; pm.add(E.prof); }
+    E.mix = new T3.InstancedMesh(new T3.SphereGeometry(.0075, 6, 5), add(0x8ff0e0, .95), 150); E.mix.frustumCulled = false; pm.add(E.mix);
+    /* more beads near the axis (where the flow is fast), each moving at the local speed */
+    E.mseed = Array.from({ length: 150 }, () => [Math.random(), Math.random() * TAU, Math.pow(Math.random(), .8) * .058]);
+    { /* a Bunsen-like flame cone anchored on the rim, apex downstream; vertex colours from blue base to white tip */
+      const prof = []; for (let i = 0; i <= 16; i++) { const u = i / 16; prof.push(new T3.Vector2(Math.max(.001, .062 * (1 - u)), .2 * u)); }
+      const fg = new T3.LatheGeometry(prof, 32); fg.rotateZ(-Math.PI / 2);
+      const col = [], pa = fg.attributes.position.array, c = new T3.Color(); for (let i = 0; i < pa.length; i += 3) { const u = clamp(pa[i] / .2, 0, 1); c.setHex(0x3f7cff).lerp(new T3.Color(0xdff2ff), u); col.push(c.r, c.g, c.b); }
+      fg.setAttribute('color', new T3.Float32BufferAttribute(col, 3));
+      E.pflame = new T3.Mesh(fg, new T3.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .85, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false, side: T3.DoubleSide })); pm.add(E.pflame);
+      E.pflame2 = new T3.Mesh(fg, E.pflame.material.clone()); E.pflame2.material.opacity = .6; E.pflame2.scale.set(.7, .75, .75); pm.add(E.pflame2);
+      /* wall tongues: the flame crawling upstream in the slow layer by the wall */
+      const tg = new T3.ConeGeometry(.012, .07, 8); tg.rotateZ(Math.PI / 2); tg.translate(-.035, 0, 0);
+      E.tongue = new T3.InstancedMesh(tg, add(0xffb36b, .95), 14); E.tongue.frustumCulled = false; pm.add(E.tongue);
+    }
+    E.ring = new T3.Mesh(new T3.TorusGeometry(.085, .008, 8, 40), ctx.mats.orange); E.ring.rotation.y = Math.PI / 2; pm.add(E.ring);
     E.xf = 0;
     E.frame = new T3.Mesh(new T3.BoxGeometry(1, 1, 1), new T3.MeshBasicMaterial({ visible: false })); E.frame.scale.set(1.7, 1.0, 1.0); E.frame.position.set(.8, 0, 0); root.add(E.frame); root.userData.frame = E.frame;
+    root.userData.framePts = () => { const n = M12.stage.poseName ? M12.stage.poseName() : 'can'; if (n === 'tube') { const out = []; [-1.12 * PS, .32 * PS].forEach(x => [-.09 * PR, .09 * PR].forEach(y => [-.07 * PR, .07 * PR].forEach(z => out.push([x, y, z])))); return out; } if (n === 'can') { const out = []; [-.1, 2.4].forEach(x => [-.5, .5].forEach(y => [-.5, .5].forEach(z => out.push([x, y, z])))); return out; } if (n === 'dome') { const out = []; [-.05, .3].forEach(x => [-.56, .56].forEach(y => [-.56, .56].forEach(z => out.push([x, y, z])))); return out; } return null; };
     E.m = new T3.Matrix4(); E.q = new T3.Quaternion(); E.v = new T3.Vector3(); E.s = new T3.Vector3(); E.c = new T3.Color();
     E.t = 0; E.built = true;
     return root;
@@ -87,7 +115,7 @@
     E.haze.scale.set(r * (kS > .3 ? 2.4 : .7), r, r); E.haze.position.set(kS > .3 ? .45 : .12, 0, 0);
     E.pm.visible = !!st.premix;
     E.mix.material.color.setHex(st.pfuel === 'kerosene' ? 0xe8c26a : 0x8ff0e0);
-    E.pflame.material.color.setHex(st.pfuel === 'kerosene' ? 0x6fa8ff : 0xbfe6ff); E.pflame.material.opacity = st.pfuel === 'kerosene' ? .75 : .45;
+    E.pflame.material.opacity = st.pfuel === 'kerosene' ? .85 : .6; E.pflame2.material.opacity = st.pfuel === 'kerosene' ? .6 : .45;
   }
   function update(dt, t, st, ctx) {
     if (!E.built) return false;
@@ -114,22 +142,30 @@
     const nw = Math.round(clamp(water / 2.6, 0, 1) * 150);
     for (let i = 0; i < 160; i++) { if (i >= nw || st.premix || st.exhaust === false) { m.makeScale(0, 0, 0); E.wat.setMatrixAt(i, m); continue; } const [a, b, r] = E.sseed[i % E.NS]; const u = (a * .7 + .3 * r + tt * .35) % 1; const rr = r * .45; m.makeTranslation(1.3 + u * 1.6, Math.cos(b + i) * rr, Math.sin(b + i) * rr); E.wat.setMatrixAt(i, m); }
     E.wat.instanceMatrix.needsUpdate = true;
-    /* premix tube: mixture flows +x at a speed ∝ U; the flame sits at the exit or creeps upstream */
+    /* premix tube: mixture flows +x with a parabolic profile; the flame sits at the exit or creeps upstream along the wall */
     if (st.premix) {
-      const U = clamp(st.U == null ? 60 : st.U, 5, 150), vis = .15 + U / 150 * .9;
-      const target = st.flash ? -1.0 : 0;
-      if (anim) E.xf += (target - E.xf) * Math.min(1, dt * (st.flash ? .7 : 3)); else E.xf = target;
-      for (let i = 0; i < 70; i++) { const [a, b, r] = E.mseed[i]; const u = (a + tt * vis * .5) % 1; const x = -1.1 + u * 1.1; if (x > E.xf - .01) { m.makeScale(0, 0, 0); } else m.makeTranslation(x, Math.cos(b) * r, Math.sin(b) * r); E.mix.setMatrixAt(i, m); }
+      const U = clamp(st.U == null ? 60 : st.U, 5, 150), vis = .12 + U / 150 * .9;
+      const Uc = st.Uc == null ? (st.flash ? U * 2 : U * .5) : st.Uc, deficit = clamp((Uc - U) / Math.max(1, Uc), 0, 1);
+      const target = st.flash ? -1.02 : 0;
+      if (anim) E.xf += (target - E.xf) * Math.min(1, dt * (st.flash ? .15 + 1.1 * deficit : 2.5)); else E.xf = target;
+      const R = .058;
+      for (let i = 0; i < 150; i++) { const [a, b, r] = E.mseed[i]; const prof = 1 - Math.pow(r / R, 2); const u = (a + tt * vis * .5 * (.08 + 1.5 * prof)) % 1; const x = -1.1 + u * 1.1; if (x > E.xf - .005) { m.makeScale(0, 0, 0); } else { v.set(x, Math.cos(b) * r, Math.sin(b) * r); q.identity(); s.set(PR / PS, 1, 1); m.compose(v, q, s); } E.mix.setMatrixAt(i, m); }
       E.mix.instanceMatrix.needsUpdate = true;
-      E.pflame.position.x = E.xf; E.pflame.scale.set(anim ? 1 + .1 * Math.sin(tt * 20) : 1, 1, 1);
-      E.ring.visible = !!st.flash; E.ring.position.x = E.xf + .02; if (st.flash && anim) E.ring.scale.setScalar(1 + .15 * Math.sin(tt * 9));
+      for (let i = 0; i < 9; i++) { const yy = (i - 4) / 4 * .056, pr = Math.max(.02, 1 - Math.pow(yy / .065, 2)); v.set(-1.06, yy, 0); q.identity(); s.set(.05 + .22 * pr * (.4 + .6 * U / 150), 1, 1); m.compose(v, q, s); E.prof.setMatrixAt(i, m); }
+      E.prof.instanceMatrix.needsUpdate = true;
+      const fl = anim ? 1 + .08 * Math.sin(tt * 21) : 1, inside = E.xf < -.03;
+      const L = inside ? .55 : clamp(.35 + U / 150, .4, 1.2);
+      E.pflame.position.x = E.xf; E.pflame.scale.set(L * fl, 1, 1); E.pflame2.position.x = E.xf; E.pflame2.scale.set(L * .75 * fl, .75, .75);
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + (anim ? .2 * Math.sin(tt * 3 + i) : 0); if (!inside) { m.makeScale(0, 0, 0); E.tongue.setMatrixAt(i, m); continue; } const k = 1 + (anim ? .35 * Math.sin(tt * 13 + i * 2.1) : 0); v.set(E.xf - .01, Math.cos(a) * .056, Math.sin(a) * .056); q.identity(); s.set(k * (.8 + deficit), 1, 1); m.compose(v, q, s); E.tongue.setMatrixAt(i, m); }
+      E.tongue.instanceMatrix.needsUpdate = true;
+      E.ring.visible = !!st.flash; E.ring.position.x = E.xf - .02; if (st.flash && anim) E.ring.scale.setScalar(1 + .12 * Math.sin(tt * 9));
     }
     return anim;
   }
   const poses = {
-    can: { az: 104, el: 16, w: 2.9, h: 1.3, t: [1.05, 0, 0], p: { az: 110, el: 20, w: 2.0, h: 1.9, t: [.85, 0, 0] } },
-    dome: { az: 150, el: 12, w: 1.15, h: 1.15, t: [.06, 0, 0] },
-    tube: { az: 96, el: 14, w: 1.95, h: .95, t: [-.42, 0, 0], p: { w: 1.6, h: 1.4, t: [-.45, 0, 0] } }
+    can: { fit: 'frame', az: 104, el: 16, w: 2.9, h: 1.3, t: [1.05, 0, 0], p: { az: 110, el: 20, w: 2.0, h: 1.9, t: [.85, 0, 0] } },
+    dome: { fit: 'frame', az: 150, el: 12, w: 1.15, h: 1.15, t: [.06, 0, 0] },
+    tube: { fit: 'frame', az: 70, el: 24, w: 2.2, h: .8, t: [-.8, 0, 0], p: { az: 76, el: 28, w: 2, h: 1.5, t: [-.8, 0, 0] } }
   };
   function labels(st) {
     const h = clamp(st.h2 || 0, 0, 1), lt = st.lt || {};
@@ -140,8 +176,9 @@
       { id: 'jets', text: 'Hydrogen jets cross air jets', at: [-.05, .15, .25], prio: 5, side: 'left' },
       { id: 'water', text: h > .5 ? 'Water vapour: 2.6× more' : 'Exhaust: CO₂ + water', at: [2.2, .25, 0], prio: 6 },
       { id: 'haze', text: 'NOx haze', at: [.45, -.3, .2], prio: 7, side: 'below' },
-      { id: 'tube', text: st.flash ? 'Flashback! Flame inside the injector' : 'Premixer tube', at: [-.7, .07, 0], prio: 9 },
-      { id: 'pflame', text: 'Flame holds at the exit', at: [.06, .08, 0], prio: 7 },
+      { id: 'tube', text: st.flash ? 'Flashback! Flame inside the injector' : 'Premixer tube', at: [-.75 * PS, .066 * PR, 0], prio: 9 },
+      { id: 'wall', text: 'Slow air by the wall', at: [-1.0 * PS, -.06 * PR, 0], prio: 6, side: 'below' },
+      { id: 'pflame', text: st.flash ? 'Flame front' : 'Flame holds at the exit', at: [(st.flash ? Math.max(-1, E.xf || 0) : .1) * PS, .06 * PR, 0], prio: 7 },
       { id: 'can', text: 'Combustor can', at: [1.4, .5, 0], prio: 3 }
     ];
   }

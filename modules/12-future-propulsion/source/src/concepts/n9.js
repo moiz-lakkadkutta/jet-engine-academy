@@ -16,15 +16,38 @@
     ['Humphrey cycle', 'An ideal cycle that adds heat at constant volume: the simple stand-in for detonation.', 'n9']
   ]);
 
+  /* ---------- the hook control: one spark (in the instruments on wide so it is never below the fold) ---------- */
+  function sparkCtl(ctx, host) {
+    const m = ctx.mem; const b = el('button', { type: 'button', cls: 'btn-p p3spark' }, `<span class="spk" aria-hidden="true"></span><span>${m.lit ? 'Light it again' : 'Light the ring'}</span>`);
+    const fb = UI.feedback('info'); fb.el.hidden = !m.lit;
+    const light = () => {
+      if (m.lit) { M12.stage.set({ lit: false }); }
+      setTimeout(() => { M12.stage.set({ lit: true }); m.lit = true; m.hookUpd && m.hookUpd(true); M12.stage.labels(['front', 'fresh', 'exhaust', 'burned']); b.querySelector('span:last-child').textContent = 'Light it again'; b.classList.remove('btn-p'); b.classList.add('btn-o'); fb.el.hidden = false;
+        fb.set('One spark, once. Now the wave lights the fresh mixture in front of it, and the injectors refill the ring behind it. <b>On screen one lap takes 2.4 s. In the metal it takes a quarter of a millisecond.</b>', true); ctx.live('The ring is lit. A detonation wave races round it.'); }, m.lit ? 80 : 0);
+    };
+    b.addEventListener('click', light);
+    if (m.lit) { b.classList.remove('btn-p'); b.classList.add('btn-o'); }
+    P3.lightRing = light; ctx.onLeave(() => { if (P3.lightRing === light) P3.lightRing = null; });
+    host.append(b, fb.el);
+    if (m.lit) fb.set('One spark, once. Then the wave keeps itself going, about 4,000 laps a second.', true);
+  }
+
   /* ---------- the hook readouts ---------- */
   function hookInstr(ctx, host) {
+    if (ctx.wide()) sparkCtl(ctx, host);
     const ro = UI.readouts([
-      { id: 'v', label: 'Real speed of the front (about)', unit: 'm/s', hl: true, fmt: v => fmtInt(Math.round(v / 10) * 10) },
+      { id: 'v', label: 'Speed of the flame front', unit: 'm/s', hl: true, fmt: v => fmtInt(Math.round(v / 10) * 10) },
       { id: 'f', label: 'Laps each second (about)', fmt: v => fmtInt(Math.round(v / 10) * 10) },
       { id: 's', label: 'Slowed down for you (about)', unit: '×', fmt: v => fmtInt(Math.round(v / 1000) * 1000) }
     ]);
     host.appendChild(ro.el); ctx.mem.hookRO = ro;
-    ctx.mem.hookUpd = lit => { if (!lit) { ['v', 'f', 's'].forEach(k => ro.set(k, null)); return; } ro.set('v', P3.rde.D('H2'), { nodelta: true }); ro.set('f', P3.rde.freq(1, 'H2'), { nodelta: true }); ro.set('s', P3.rde.slow('H2'), { nodelta: true }); };
+    const rows = Array.from(ro.el.children);
+    const note = h('<p class="p3unlit">Fresh fuel and air are waiting in the ring. Nothing moves until you light it.</p>'); host.appendChild(note);
+    ctx.mem.hookUpd = lit => {
+      rows.forEach((r, i) => { if (i) r.hidden = !lit; }); note.hidden = !!lit;
+      if (!lit) { ro.set('v', 0, { nodelta: true }); rows[0].querySelector('.dl').textContent = ''; rows[0].querySelector('.l span').textContent = 'Speed of the flame front · not lit yet'; return; }
+      rows[0].querySelector('.l span').textContent = 'Real speed of the front (about)';
+      ro.set('v', P3.rde.D('H2'), { nodelta: true }); ro.set('f', P3.rde.freq(1, 'H2'), { nodelta: true }); ro.set('s', P3.rde.slow('H2'), { nodelta: true }); };
     ctx.mem.hookUpd(!!ctx.mem.lit);
   }
 
@@ -206,24 +229,14 @@
         like: 'A stadium wave. Nobody runs round the stadium, yet the wave does, lap after lap, fed by the people standing up in front of it.',
         body: 'A candle flame creeps forward at less than a metre a second. Hit the mixture with a shock strong enough to light it, and the burning keeps the shock going. Shock and flame lock together and travel at about two kilometres a second. That is a detonation. Now bend the tube into a ring and let it chase its own tail.',
         state: ctx => ({ lit: !!ctx.mem.lit, waves: 1, inj: 1, unroll: 0, fuel: 'H2', paused: false }), pose: 'ring',
-        labels: ['fresh', 'spark', 'front', 'exhaust'],
+        labels: ['fresh', 'spark', 'front', 'exhaust', 'inj'],
         instr: hookInstr,
-        mount(ctx, host) {
-          const m = ctx.mem; const b = el('button', { type: 'button', cls: 'btn-o p3spark' }, `<span class="spk" aria-hidden="true"></span><span>${m.lit ? 'Light it again' : 'Light the ring'}</span>`);
-          const fb = UI.feedback('info'); fb.el.hidden = !m.lit;
-          b.addEventListener('click', () => {
-            if (m.lit) { M12.stage.set({ lit: false }); }
-            setTimeout(() => { M12.stage.set({ lit: true }); m.lit = true; m.hookUpd && m.hookUpd(true); M12.stage.labels(['front', 'fresh', 'exhaust']); b.querySelector('span:last-child').textContent = 'Light it again'; fb.el.hidden = false;
-              fb.set('One spark, once. Now the wave lights the fresh mixture in front of it, and the injectors refill the ring behind it. <b>On screen one lap takes 2.4 s. In the metal it takes a quarter of a millisecond.</b>', true); ctx.live('The ring is lit. A detonation wave races round it.'); }, m.lit ? 80 : 0);
-          });
-          host.append(b, fb.el);
-          if (m.lit) fb.set('One spark, once. Then the wave keeps itself going, about 4,000 laps a second.', true);
-        }
+        mount(ctx, host) { if (!ctx.wide()) sparkCtl(ctx, host); }
       },
       intuition: {
         steps: [
           { h1: 'Two ways to burn. One of them squeezes.', instrWide: true,
-            body: 'Light the same fuel and air two ways. Watch the flame, and watch the pressure line under each tube.',
+            body: 'Forget the ring for a moment: here are two straight tubes of the same fuel and air, lit two ways. Watch each flame, and the pressure line under each tube.',
             state: { lit: true, unroll: 0, waves: 1, inj: 1, paused: false }, pose: 'low', labels: [],
             instr(ctx, host) {
               const m = ctx.mem; const box = el('div'); let tw = null;
@@ -268,8 +281,8 @@
         mount(ctx, host) {
           cards(host, [
             ['Inside a jet engine', 'Replacing the burner', 'The pressure gain would let the compressor be smaller or the cycle more efficient. Hardest case: the turbine downstream would feel pulsing, swirling, shock-laden flow.'],
-            ['Ramjets and missiles', 'GE Aerospace, 2025–2026', 'Shorter, lighter burners. In 2025 GE Aerospace ran two rotating-detonation ramjets, one a dual-mode ramjet for high-speed aircraft, with three times the airflow of earlier demonstrators; in early 2026 GE and Lockheed Martin ground-tested a liquid-fuelled one.'],
-            ['Rockets', 'NASA 2023 · Venus Aerospace 2025', 'NASA ran a 3D-printed rotating detonation rocket combustor for 251 seconds at more than 5,800 lbf (about 26 kN). In May 2025 Venus Aerospace flew one on a small rocket from Spaceport America, the first flight of a high-thrust engine of this kind.']
+            ['Ramjets and missiles', 'GE Aerospace, 2025–2026', 'Shorter, lighter burners. In 2025 GE Aerospace ran two rotating-detonation ramjets, one a dual-mode ramjet for high-speed aircraft, with three times the airflow of earlier demonstrators; in January 2026 GE and Lockheed Martin ground-tested a liquid-fuelled one for missiles. As of late 2026 none has flown in an air-breathing vehicle.'],
+            ['Rockets', 'NASA 2023 · Venus Aerospace 2025', 'NASA ran a 3D-printed rotating detonation rocket combustor for 251 seconds at more than 5,800 lbf (about 26 kN). In May 2025 Venus Aerospace flew one on a small rocket from Spaceport America, the first flight of a high-thrust engine of this kind. As of late 2026 it is raising money and testing new fuels on the ground; no second flight yet.']
           ]);
           host.appendChild(UI.wait({ q: 'An ordinary burner loses pressure. This one makes it, with no blades.', p: 'Every jet engine today pays a pressure toll in the combustor, about 4 to 6%. A detonation is its own compressor: the shock at its front squeezes the gas before it burns. On paper that is worth 5 to 15% in fuel for a low-pressure-ratio engine. On test stands, the net gain measured after injector losses is still close to zero. Closing that gap is the research.',
             show: () => { M12.stage.set({ unroll: 1 }); M12.stage.labels(['front', 'burned', 'shock', 'fresh']); } }).el);

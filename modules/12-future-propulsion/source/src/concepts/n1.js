@@ -5,7 +5,7 @@
 (function () {
   const P = window.PHYS, UI = M12.ui, el = M12.el, h = M12.h, fmtInt = M12.fmtInt, clamp = M12.clamp;
   const sec = M12.sec, sbs = t => `<p class="sbody">${t}</p>`, sb = t => h(sbs(t));
-  const DEF = { g: .03, e: .015, S: .65, Z: .05, efuel: 0 };
+  const DEF = { g: .03, e: .015, S: 0, Z: 0, efuel: 0 }; /* start at the predict question's world: no new fuels */
 
   /* the diet-plan chart + readouts; plan() reads the current dials from mem */
   function dietInstr(ctx, host, o) {
@@ -14,9 +14,9 @@
     let xm = 2050; /* reveal animation: draw up to this year */
     const plan = () => P.dietPlan({ g: m.d.g, e: m.d.e, S: m.d.S, Z: m.d.Z, efuel: m.d.efuel });
     const ro = UI.readouts([
-      { id: 't', label: '2050 traffic', fmt: v => '×' + v.toFixed(2) },
-      { id: 'v', label: '2050 emissions vs today', fmt: v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)) + '%', hl: true },
-      { id: 's', label: 'Clean fuel needed in 2050 (today 2.4 Mt)', unit: 'Mt' }
+      { id: 't', label: '2050 traffic', fmt: v => '×' + v.toFixed(2), empty: 'guess first' },
+      { id: 'v', label: '2050 emissions vs today', fmt: v => (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '') + Math.abs(Math.round(v)) + '%', hl: true, empty: 'guess first' },
+      { id: 's', label: 'Clean fuel needed in 2050 (today 2.4 Mt)', unit: 'Mt', empty: 'guess first' }
     ], { row: true });
     const ch = UI.chart({ title: 'The diet plan', unit: 'Mt CO₂ a year', aspect: .82, minH: 220, maxH: 300,
       x: { min: 2025, max: 2050, ticks: [2025, 2030, 2040, 2050] }, y: { min: 0, max: 2100, ticks: [0, 500, 1000, 1500, 2000], fmt: v => fmtInt(v) }, pad: { l: 52, r: 22, t: 18, b: 30 },
@@ -38,7 +38,8 @@
       },
       summary: () => { const d = plan(); return `2050: ${fmtInt(d.E2050)} Mt still to remove, traffic ×${d.traffic.toFixed(2)}.`; } });
     host.append(ch.el, ro.el);
-    const upd = () => { const d = plan(); ro.set('t', d.traffic); ro.set('v', d.vsToday * 100); ro.set('s', d.safMt); ch.redraw(); M12.stage.set({ co2: clamp(d.E2050 / 950, .05, 1.6), saf: m.d.S }); return d; };
+    const upd = () => { const d = plan(), hide = !m.unlocked && !m.predicted && !o.target; /* the 2050 numbers would give the predict answer away */
+      ro.set('t', hide ? null : d.traffic); ro.set('v', hide ? null : d.vsToday * 100); ro.set('s', hide ? null : d.safMt); ch.redraw(); M12.stage.set({ co2: clamp(d.E2050 / 950, .05, 1.6), saf: m.d.S }); return d; };
     m.dUpd = upd;
     m.dReveal = () => { m.unlocked = false; if (M12.state().rm) { xm = 2050; ch.redraw(); return; } const off = M12.tween(1800, k => { xm = 2025 + 25 * k; ch.redraw(); }); ctx.onLeave(off); };
     m.dRedraw = () => { xm = 2050; ch.redraw(); };
@@ -91,7 +92,7 @@
           const unlock = () => { m.unlocked = true; m.dRedraw && m.dRedraw(); box.innerHTML = ''; dials(ctx, box); };
           const pred = UI.predict({ q: 'Engines improve about 1.5% a year. Flying grows about 3% a year. With no new fuels, where are emissions in 2050?', options: ['Down by a third', 'About the same', 'Up by about 40%', 'Double'], correct: 2, done: m.predicted,
             explain: 'Growth compounds, and it compounds faster than efficiency: 1.03 × 0.985 = 1.0146 a year, and 1.0146 multiplied by itself 25 times is <b>1.43</b>.',
-            onReveal: () => { if (!m.predicted) { m.predicted = true; m.dReveal && m.dReveal(); } const b = el('button', { type: 'button', cls: 'btn-o' }, `${M12.ico('chev')}<span>Now turn the four dials</span>`); b.onclick = () => { b.remove(); unlock(); }; host.insertBefore(b, box); } });
+            onReveal: () => { if (!m.predicted) { m.predicted = true; m.dUpd && m.dUpd(); m.dReveal && m.dReveal(); } const b = el('button', { type: 'button', cls: 'btn-o' }, `${M12.ico('chev')}<span>Now turn the four dials</span>`); b.onclick = () => { b.remove(); unlock(); }; host.insertBefore(b, box); } });
           host.append(pred.el, box);
           if (m.unlocked) { pred.el.remove(); unlock(); }
         }
@@ -142,7 +143,7 @@
           const fb = UI.feedback('target');
           const hv = el('div'); const eRo = UI.readouts([{ id: 'w', label: 'Electricity for e-fuel', unit: 'TWh a year' }], { row: true });
           const check = () => {
-            const d = P.dietPlan(m.d), ok = d.E2050 < 100 && m.d.g >= .0199; goal.done(ok);
+            const d = P.dietPlan(m.d), ok = d.E2050 < 100 && m.d.g >= .0199; goal.done(ok); if (pinRo) { pinRo.set('r', d.E2050); pinRo.set('g', m.d.g * 100); }
             if (ok) { fb.set(`Your recipe: growth ${(m.d.g * 100).toFixed(1)}%, efficiency ${(m.d.e * 100).toFixed(1)}% a year, ${Math.round(m.d.S * 100)}% clean fuel, ${Math.round(m.d.Z * 100)}% hydrogen and electric. The industry roadmap (IATA) leans on clean fuel for about 65% of the cut, new technology about 13%, operations about 3%, offsets and removals about 19%.`, true); ctx.markTry('n1'); }
             else if (m.d.g < .0199) fb.set('That works by flying less than people want to. The goal keeps growth at 2% or more.');
             else if (d.safMt > 50) fb.set(`You are asking for <b>${fmtInt(d.safMt)} Mt</b> of clean fuel in 2050. The world made 2.4 Mt in 2026. Still to remove: ${fmtInt(d.E2050)} Mt.`);
@@ -151,8 +152,12 @@
             hint.innerHTML = tw > 0 ? `Your plan needs <b>${fmtInt(tw)} TWh</b> a year, about ${tw > 15000 ? 'half' : tw > 7000 ? 'a third' : tw > 3000 ? 'a tenth' : 'a small slice'} of today’s world electricity (about 30,000 TWh).` : 'Make some of the clean fuel from electricity, water and captured CO₂ (e-fuel, 25 kWh per kg).';
           };
           const hint = el('p', { cls: 'hint' });
-          host.append(goal.el, fb.el);
+          /* goal, then the dials, then what they did; on phone/pane the number is pinned above the dials */
+          const pinRo = ctx.wide() ? null : UI.readouts([{ id: 'r', label: 'Still to remove in 2050', unit: 'Mt', hl: true }, { id: 'g', label: 'Growth', fmt: v => v.toFixed(1) + '% a year' }], { row: true });
+          if (pinRo) ctx.pin(pinRo.el);
+          /* the headline already states the goal: the goal card would repeat it and push the dials below the fold */
           dials(ctx, host, check);
+          host.append(fb.el);
           hv.append(UI.slider({ name: 'E-fuel share of the clean fuel', min: 0, max: 1, step: .01, value: m.d.efuel || 0, fmt: v => Math.round(v * 100) + '%', onInput: v => { m.d.efuel = v; check(); } }).el, eRo.el, hint);
           host.appendChild(UI.fold(3, hv, 'Harder: pay the electricity bill (Advanced)'));
           check();

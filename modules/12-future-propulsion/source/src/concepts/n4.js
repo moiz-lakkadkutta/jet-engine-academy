@@ -46,7 +46,8 @@
       if (ro) { ro.set('t', v * 100); ro.set('m', s.motor); ro.set('e', s.EkWh); ro.set('b', s.mass); ro.set('c', s.cruiseLoad * 100); }
       M12.stage.set({ turb: .55 + .45 * v, motorKW: Math.max(60, s.motor), battKg: s.mass });
       if (v < .9) fb.set('The turbine got smaller and now works closer to its favourite setting in cruise. The price is <b>' + fmtInt(Math.round(s.mass / 10) * 10) + ' kg</b> of battery that rides along all the way. Is that a good trade? It depends on how far you fly. Hold that thought.', false);
-      else fb.set('Drag the orange line down: size the turbine for the cruise, and let the battery cover the climb.', false);
+      else fb.set('', false); /* the chart's own line says what to do; no second copy here */
+      fb.el.hidden = v >= .9;
     };
     host.append(pf.el, fb.el);
     m.supd(m.turb);
@@ -72,7 +73,7 @@
     const line = el('p', { cls: 'fb keep', 'aria-live': 'polite' }, `${M12.ico('info')}<span></span>`);
     const sch = K.schematic(); const sw = el('div'); sw.appendChild(sch.el); sw.hidden = !m.diag;
     const set = v => { m.mode = v; line.querySelector('span').textContent = MODES.find(x => x[0] === v)[2]; sch.set(v);
-      M12.stage.set(K.B({ pt: v, xray: true, battKg: v === 'elec' ? 4000 : v === 'turbo' ? 0 : 900, motorKW: v === 'parallel' ? 1100 : 1800, turb: v === 'parallel' ? .8 : 1 })); M12.stage.labels(LAB[v]);
+      M12.stage.set(K.B({ pt: v, xray: true, battKg: v === 'elec' ? 4000 : v === 'turbo' ? 0 : 900, motorKW: v === 'parallel' ? 1100 : 1800, turb: v === 'parallel' ? .8 : 1 })); M12.stage.labels(LAB[v]); M12.stage.pose('xray', { force: true }); /* series/turbo need a wider view */
       m.wro && m.wro(v); if (!m.wired) { m.wired = {}; } m.wired[v] = true; if (Object.keys(m.wired).length >= 3) ctx.markTry('n4-wire'); };
     const seg = UI.seg({ label: 'Power-train layout', value: m.mode, options: MODES.map(x => [x[0], ctx.phone() ? x[1].replace('Turboelectric', 'Turbo').replace('All-electric', 'Electric') : x[1]]), onChange: set });
     const tg = UI.toggle({ label: 'Diagram view', value: !!m.diag, onChange: v => { m.diag = v; sw.hidden = !v; } });
@@ -113,7 +114,7 @@
       intuition: {
         steps: [
           { h1: 'Who does which part of the work?',
-            body: 'One short flight: two minutes of take-off at full power, a climb at 85%, a long cruise at 45%, a gentle descent. Drag the orange line to size the turbine. Everything above the line must come from a motor and battery.',
+            body: 'One short flight: two minutes of take-off at full power, a climb at 85%, a long cruise at 45%, a gentle descent. The orange line is the turbine’s size; everything above it must come from a motor and battery.',
             state: ctx => K.B({ pt: 'parallel', xray: true, turb: .55 + .45 * (ctx.mem.turb == null ? 1 : ctx.mem.turb), motorKW: 300, battKg: 0 }), pose: 'xray', labels: ['turbine', 'motor', 'battery'],
             instr: shareInstr, mount: shareMount, next: 'Next: four ways to wire it' },
           { h1: 'Four ways to wire it.',

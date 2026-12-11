@@ -160,8 +160,10 @@
     const s1 = UI.slider({ name: 'Supply voltage', min: 270, max: 800, step: 10, value: m.V, fmt: v => fmtInt(v) + ' V', ticks: [{ v: 270, label: '270' }, { v: 540, label: '540', snap: true }, { v: 800, label: '800' }], onInput: v => { m.V = v; } });
     const s2 = UI.slider({ name: 'Propeller load', min: .5, max: 2, step: .05, value: m.c / 1e-4, fmt: v => 'c = ' + v.toFixed(2) + '×10⁻⁴', ticks: [{ v: .5, label: 'light' }, { v: 1, label: 'normal', snap: true }, { v: 2, label: 'heavy' }], onInput: v => { m.c = v * 1e-4; } });
     const go = el('button', { type: 'button', cls: 'btn-p' }, `${M12.ico('bolt')}<span>Switch on</span>`);
-    const ro = UI.readouts([{ id: 'n', label: 'Speed', unit: 'rpm', fmt: v => fmtInt(Math.round(v / 10) * 10), hl: true }, { id: 'i', label: 'Current', unit: 'A' }, { id: 'p', label: 'Shaft power', unit: 'kW' }, { id: 'cu', label: 'Copper loss', unit: 'kW', dec: 1 }, { id: 'e', label: 'Efficiency', unit: '%', dec: 1 }], { row: true });
+    const ro = UI.readouts([{ id: 'n', label: 'Speed', unit: 'rpm', fmt: v => fmtInt(Math.round(v / 10) * 10), hl: true }, { id: 'i', label: 'Current', unit: 'A' }, { id: 'p', label: 'Shaft power', unit: 'kW' }, { id: 'cu', label: 'Copper loss', unit: 'kW', dec: 1 }, { id: 'e', label: 'Efficiency', unit: '%', dec: 1, empty: 'off' }], { row: true });
     const fb = UI.feedback('bulb');
+    /* switched off: a motor at rest, not blanks */
+    if (!run) { ['n', 'i', 'p', 'cu'].forEach(k => ro.set(k, 0)); ro.set('e', null); fb.set('Switch on to start.'); }
     wrap.append(ch.el, s1.el, s2.el, h('<div class="p2row"></div>'), ro.el, fb.el);
     wrap.querySelector('.p2row').appendChild(go);
     const fire = () => {

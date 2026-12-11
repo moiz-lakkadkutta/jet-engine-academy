@@ -25,12 +25,12 @@
     ramjet: 'Ramjet. No moving parts. The inlet slows the air to below the speed of sound, fuel burns, the nozzle speeds it up again.',
     scramjet: 'Scramjet. Slowing the air down would now make it too hot to gain anything by burning. So don’t. Burn it while it is still supersonic. It is inside the engine for about a thousandth of a second.'
   };
-  const LBL = { turbojet: ['turbojet', 'ramps', 'flap', 'shock'], transition: ['pinch', 'flap', 'turbojet', 'shock'], ramjet: ['turbojet', 'isolator', 'flame', 'shock'], scramjet: ['flame', 'nozzle', 'shock', 'lip'] };
+  const LBL = { turbojet: ['mode', 'turbojet', 'ramps', 'flap', 'shock'], transition: ['mode', 'pinch', 'flap', 'turbojet', 'shock'], ramjet: ['mode', 'turbojet', 'isolator', 'flame', 'shock'], scramjet: ['mode', 'flame', 'nozzle', 'shock', 'lip'] };
 
   /* ---------- shared readouts ---------- */
   function airRO(host, opts) {
     const defs = [
-      { id: 'sq', label: 'Ram squeeze, after shock losses', unit: '×', hl: true, fmt: sq },
+      { id: 'sq', label: 'Ram squeeze, real', unit: '×', hl: true, fmt: sq },
       { id: 'id', label: 'Ram squeeze, ideal', unit: '×', fmt: sq },
       { id: 'T', label: 'Air arrives at', unit: '°C', fmt: v => fmtInt(Math.round(v)) }
     ];
@@ -186,8 +186,8 @@
         h1: 'At Mach 3, the sky is your compressor.',
         like: 'Hold your hand out of a car window: the air pushes back. Double the speed and it pushes four times as hard.',
         body: 'A jet engine spends half its length squeezing air before it can burn fuel. But air that hits an inlet at three times the speed of sound has nowhere to go. It piles up and squeezes itself, about 30 times over. That is as much as a whole modern compressor, from a shaped hole with no moving parts.',
-        state: ctx => ({ mach: ctx.mem.hM || .8, mode: null, precooler: false }), pose: 'inlet', labels: ['turbojet', 'ramps', 'shock'],
-        instr(ctx, host) { if (ctx.wide()) hookCtl(ctx, host); ctx.mem.hookRO = airRO(host); ctx.mem.hookRO(ctx.mem.hM || .8); },
+        state: ctx => ({ mach: ctx.mem.hM || .8, mode: null, precooler: false }), pose: 'side', labels: ['mode', 'turbojet', 'ramps'],
+        instr(ctx, host) { if (ctx.wide()) hookCtl(ctx, host); ctx.mem.hookRO = airRO(host, { row: true }); ctx.mem.hookRO(ctx.mem.hM || .8); },
         mount(ctx, host) { if (!ctx.wide()) hookCtl(ctx, host); }
       },
       intuition: {
@@ -228,12 +228,12 @@
       engine: {
         h1: 'Two engines sharing one front door.',
         body: 'A turbojet for the slow part and a ramjet for the fast part, sharing one inlet and one nozzle. A flap decides which one gets the air.',
-        state: ctx => ({ mach: 3.0, mode: null, precooler: !!ctx.mem.pcOn }), pose: 'inlet', labels: ['ramps', 'flap', 'isolator', 'struts', 'nozzle', 'lip'],
+        state: ctx => ({ mach: 3.0, mode: null, precooler: !!ctx.mem.pcOn }), pose: 'side', labels: ['mode', 'ramps', 'flap', 'isolator', 'struts', 'nozzle'],
         mount(ctx, host) {
           const m = ctx.mem;
           const cards = [
-            ['Turbine-based combined cycle', 'Hermeus · 2026–2028', 'A turbojet and a ramjet sharing an inlet and nozzle. Hermeus is developing one: its Quarterhorse Mk 2.1 aircraft went supersonic in 2026, and a later aircraft is planned to show the turbojet-to-ramjet handover in flight, around 2028.'],
-            ['Precooled engines', 'Reaction Engines · to 2024', 'Chill the incoming air so the turbomachinery survives to Mach 5. Reaction Engines built a precooler designed to take air from about 1,000 °C to about −150 °C in a twentieth of a second. The company went into administration in October 2024 after failing to raise new funding: a brilliant component is not yet an engine, and an engine is not yet a business.'],
+            ['Turbine-based combined cycle', 'Hermeus · as of late 2026', 'A turbojet and a ramjet sharing an inlet and nozzle. Hermeus is developing one. As of late 2026 its uncrewed Quarterhorse Mk 2.1 has flown supersonic (Mach 1.21, May 2026) on an ordinary fighter engine; Mach 3 is targeted for 2027, and the handover to a ramjet in flight is planned for a later aircraft before 2030.'],
+            ['Precooled engines', 'Reaction Engines · 1989 to 2024', 'Chill the incoming air so the turbomachinery survives to Mach 5. Reaction Engines designed a precooler to chill air from about 1,000 °C to about −150 °C in about a hundredth of a second; in a 2019 test at Mach 5 conditions it quenched air above 1,000 °C in under a twentieth of a second. The company went into administration in October 2024 after failing to raise new funding: a brilliant component is not yet an engine, and an engine is not yet a business.'],
             ['Rotating-detonation ramjets', 'See idea 11', 'Being tested as a way to shorten the burner and start the ramjet at lower Mach, which would narrow the thrust pinch.']
           ];
           let i = 0; const card = el('div', { cls: 'ecard p3card', 'aria-live': 'polite' }), nav = el('div', { cls: 'p3dots' });
@@ -244,7 +244,7 @@
           const pc = UI.toggle({ label: 'Precooler', value: !!m.pcOn, onChange: v => { m.pcOn = v; M12.stage.set({ precooler: v }); if (v) { M12.stage.pose('side'); M12.stage.labels(['precooler', 'turbojet', 'flap']); } } });
           host.append(card, nav, pc.el);
           show();
-          host.appendChild(UI.wait({ q: 'At Mach 3.2, the SR-71’s engines made less than a fifth of its thrust.', p: 'By its designers’ own account, about 54% of the push came from the inlet, about 28% from the exhaust ejector, and only about 18% from the turbojet in the middle. At high Mach the “engine” is the whole shaped duct. The machinery inside is almost a passenger.',
+          host.appendChild(UI.wait({ q: 'At Mach 3.2, the SR-71’s engines made less than a fifth of its thrust.', p: 'By its designers’ own account, about 54% of the push came from the inlet, about 29% from the exhaust ejector, and only about 17% from the turbojet in the middle. At high Mach the “engine” is the whole shaped duct. The machinery inside is almost a passenger.',
             show: () => { M12.stage.set({ mach: 3.2 }); M12.stage.pose('side'); M12.stage.labels(['ramps', 'shock', 'nozzle', 'turbojet']); } }).el);
         }
       },
@@ -283,7 +283,7 @@
       try: {
         h1: 'Fly the handover.',
         body: 'Hold to accelerate. Pick the engine. Speed rises only while thrust beats drag, and each engine has a limit.', level: 2,
-        state: ctx => { const f = ctx.mem.fly || {}; return { mach: f.M || .8, mode: f.mode || 'turbojet', precooler: !!f.pc }; }, pose: 'side', labels: ['turbojet', 'pinch'],
+        state: ctx => { const f = ctx.mem.fly || {}; return { mach: f.M || .8, mode: f.mode || 'turbojet', precooler: !!f.pc }; }, pose: 'side', labels: ['mode', 'turbojet', 'pinch', 'flame'],
         instr: flyInstr, mount: flyMount
       },
       deeper: { where: 'sheet', title: 'What the research is about', level: 5,
@@ -293,7 +293,7 @@
             <li><b>Supersonic mixing and flame holding:</b> residence time about 1 ms against ignition delays of the same order; cavities, struts, hydrogen’s advantage; dual-mode operation with thermal choking and the ram-to-scram transition.</li>
             <li><b>Thermal protection and fuel as coolant:</b> endothermic hydrocarbon fuels crack in the walls and absorb heat; the engine’s cooling need can exceed the fuel flow needed for thrust.</li>
             <li><b>Airframe and engine are one thing:</b> the forebody is the compressor, the afterbody is the nozzle, and thrust is a small difference between two huge forces. A 1% error in either is a large error in net thrust.</li>
-            <li><b>Flown:</b> X-43A (Mach 9.6, hydrogen, about 10 s of scramjet power, 2004), X-51A (Mach 5.1, hydrocarbon, 210 s, 2013). No air-breathing vehicle has yet flown from a runway on a turbine and handed over to a scramjet.</li></ul>`));
+            <li><b>Flown:</b> X-43A (Mach 9.6, hydrogen, about 10 s of scramjet power, 2004), X-51A (Mach 5.1, hydrocarbon, about 4 minutes of scramjet power, 2013). No air-breathing vehicle has yet flown from a runway on a turbine and handed over to a scramjet.</li></ul>`));
           sec(body, 'Read', h(`<ul class="refs">
             <li>Heiser and Pratt. <i>Hypersonic Airbreathing Propulsion.</i> AIAA, 1994.</li>
             <li>Curran and Murthy (eds.). <i>Scramjet Propulsion.</i> AIAA, 2000.</li>

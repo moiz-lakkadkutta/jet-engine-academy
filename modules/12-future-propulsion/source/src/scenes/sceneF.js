@@ -53,8 +53,8 @@
     F.rot.add(new T3.Mesh(cyl(.12, .12, 3.4, 20), M.std(0xb3aca0, .85, .3)));
     { /* N / S letters on the front face of each magnet */
       const mk = t => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c2 = cv.getContext('2d'); c2.fillStyle = '#fff'; c2.font = '600 46px Inter Tight, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText(t, 32, 35); return new T3.MeshBasicMaterial({ map: new T3.CanvasTexture(cv), transparent: true, depthWrite: false }); };
-      const mn = mk('N'), ms = mk('S');
-      for (let k = 0; k < POLES; k++) { const a = (k + .5) / POLES * TAU; const pl = new T3.Mesh(new T3.PlaneGeometry(.22, .22), k % 2 ? ms : mn); pl.position.set(-.715, Math.cos(a) * .42, Math.sin(a) * .42); pl.rotation.z = 0; pl.rotation.y = -Math.PI / 2; F.rot.add(pl); }
+      const mn = mk('N'), ms = mk('S'); F.glyphs = [];
+      for (let k = 0; k < POLES; k++) { const a = (k + .5) / POLES * TAU; const pl = new T3.Mesh(new T3.PlaneGeometry(.22, .22), k % 2 ? ms : mn); pl.position.set(-.715, Math.cos(a) * .42, Math.sin(a) * .42); pl.rotation.z = 0; pl.rotation.y = -Math.PI / 2; F.rot.add(pl); F.glyphs.push(pl); }
       /* the front face: 8 sectors, N light and S dark, so the poles read from the axial view */
       const sg = new T3.CircleGeometry(.575, 12, 0, TAU / POLES); const face = new T3.InstancedMesh(sg, new T3.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), POLES);
       { const m = new T3.Matrix4(), q = new T3.Quaternion(), e = new T3.Euler(); for (let k = 0; k < POLES; k++) { /* local circle angle ψ maps to stator angle a = π/2 − ψ after the yaw */ e.set(0, -Math.PI / 2, Math.PI / 2 - (k + 1) / POLES * TAU, 'YXZ'); q.setFromEuler(e); m.compose(new T3.Vector3(-.706, 0, 0), q, new T3.Vector3(1, 1, 1)); face.setMatrixAt(k, m); face.setColorAt(k, new T3.Color(k % 2 ? 0x2c2840 : 0x8f86c4)); } }
@@ -77,11 +77,15 @@
     { const m = new T3.Matrix4(); for (let i = 0; i < 6; i++) { m.makeTranslation(-.48 + (i % 3) * .48, .13, i < 3 ? -.2 : .2); F.sw.setMatrixAt(i, m); F.sw.setColorAt(i, new T3.Color(0x333333)); } }
     const bat = new T3.Mesh(new T3.BoxGeometry(.7, .4, .9), new T3.MeshStandardMaterial({ color: 0x5a4a8f, emissive: 0x3b2f6e, emissiveIntensity: .25, roughness: .5, metalness: .2 })); bat.position.set(-1.55, -1.66, .2); root.add(bat); F.bat = bat;
     const cm = new T3.MeshStandardMaterial({ color: 0xb79cff, emissive: 0xb79cff, emissiveIntensity: .3, transparent: true, opacity: .55, depthWrite: false });
-    F.cables = []; F.dash = new T3.InstancedMesh(new T3.BoxGeometry(.11, .025, .025), add(0xb79cff), 80); F.dash.frustumCulled = false; root.add(F.dash);
+    F.cables = []; F.cableM = []; F.dash = new T3.InstancedMesh(new T3.BoxGeometry(.11, .025, .025), add(0xb79cff), 80); F.dash.frustumCulled = false; root.add(F.dash);
     [[[-1.2, -1.55, .05], [-.7, -1.6, .05], [-.45, -1.75, .05]], [[-1.2, -1.55, .35], [-.7, -1.6, .35], [-.45, -1.75, .35]],
      [[.0, -1.64, .0], [-.15, -1.25, .0], [-.2, -1.0, .0]], [[.3, -1.64, .2], [.3, -1.25, .2], [.3, -1.0, .2]], [[.6, -1.64, .4], [.75, -1.25, .4], [.8, -1.0, .35]]].forEach(p => {
-      const c = new T3.CatmullRomCurve3(p.map(q => new T3.Vector3(...q))); root.add(new T3.Mesh(new T3.TubeGeometry(c, 16, .03, 6, false), cm)); F.cables.push({ c, len: c.getLength(), ph: Math.random() }); });
+      const c = new T3.CatmullRomCurve3(p.map(q => new T3.Vector3(...q))); const cmesh = new T3.Mesh(new T3.TubeGeometry(c, 16, .03, 6, false), cm); root.add(cmesh); F.cableM.push(cmesh); F.cables.push({ c, len: c.getLength(), ph: Math.random() }); });
     F.frame = new T3.Mesh(new T3.BoxGeometry(1, 1, 1), new T3.MeshBasicMaterial({ visible: false })); F.frame.scale.set(3.4, 3.0, 2.2); F.frame.position.set(0, -.45, 0); root.add(F.frame); root.userData.frame = F.frame;
+    root.userData.framePts = pn => { const st = M12.stage.state || F.st || {}, e = clamp(st.explode || 0, 0, 1), inv = st.inv !== false && pn !== 'axial';
+      const b = pn === 'inv' ? [-1.95, -1.95, -.3, 1.1, -.85, .7] : [-1.05 - 1.5 * e, inv ? -1.95 : -1.05, -1.05, 1.1 + 1.7 * e, 1.05, 1.05];
+      if (pn !== 'inv' && inv) b[0] = Math.min(b[0], -1.95);
+      const out = []; for (let i = 0; i < 8; i++) out.push([i & 1 ? b[3] : b[0], i & 2 ? b[4] : b[1], i & 4 ? b[5] : b[2]]); return out; };
     F.m = new T3.Matrix4(); F.q = new T3.Quaternion(); F.v = new T3.Vector3(); F.s = new T3.Vector3(1, 1, 1); F.e = new T3.Euler(); F.c = new T3.Color(); F.cv = new T3.Color(0xb79cff); F.cn = new T3.Color(0x2f7bd6);
     F.th = 0; F.t = 0; F.built = true;
     return root;
@@ -90,8 +94,9 @@
     if (!F.built) return;
     const e = clamp(st.explode || 0, 0, 1);
     F.hous.position.x = -1.5 * e; F.rotG.position.x = 1.7 * e; F.stat.position.x = 0;
-    F.inv.visible = F.bat.visible = st.inv !== false; F.dash.visible = st.inv !== false;
-    draw(0);
+    F.inv.visible = F.bat.visible = st.inv !== false; F.dash.visible = st.inv !== false; F.cableM.forEach(c => { c.visible = st.inv !== false; });
+    F.frame.scale.x = 3.4 + 3.2 * e; /* the camera refits when this changes (frame-fitted poses) */
+    F.st = st; draw(0);
   }
   function draw(dt, st, anim) {
     st = st || F.st || {}; F.st = st;
@@ -109,7 +114,7 @@
        Arrow groups are yawed −90°, so a local in-plane angle ψ points along a = π/2 − ψ. */
     const o = TAU / 16, aF = thF + o, aR = thR + o, d = delta / PP;
     F.aF = aF;
-    F.rot.rotation.x = thR;
+    F.rot.rotation.x = thR; for (const g of F.glyphs) g.rotation.z = thR; /* letters stay upright as the rotor turns */
     F.fArrow.rotation.z = Math.PI / 2 - aF; F.rArrow.rotation.z = Math.PI / 2 - aR;
     if (Math.abs((F.arcD || -1) - d) > .002) { F.arcD = d; F.arc.geometry.dispose(); F.arc.geometry = new F.T3.RingGeometry(.22, .52, 20, 1, 0, Math.max(.005, d)); }
     F.arc.rotation.z = Math.PI / 2 - aF; F.arcMat.opacity = load > .02 ? .4 : 0;
@@ -129,10 +134,10 @@
   function update(dt, t, st, ctx) { if (!F.built) return false; const anim = !ctx.rm && st.step == null; draw(dt, st, anim); return anim; }
 
   const poses = {
-    three: { az: 38, el: 20, w: 3.9, h: 3.3, t: [.1, -.45, 0], p: { w: 3.3, h: 3.6, t: [.1, -.45, 0] } },
-    axial: { az: 0, el: 0, w: 2.4, h: 2.4, t: [0, 0, 0] },
-    explode: { az: 32, el: 16, w: 6.4, h: 3.4, t: [.1, -.4, 0], p: { az: 40, el: 22, w: 4.6, h: 5.0 } },
-    inv: { az: 30, el: 38, w: 3.6, h: 2.2, t: [-.4, -1.5, .2] }
+    three: { fit: 'frame', az: 38, el: 20, w: 3.9, h: 3.3, t: [.1, -.45, 0], p: { w: 3.3, h: 3.6, t: [.1, -.45, 0] } },
+    axial: { fit: 'frame', az: 0, el: 0, w: 2.4, h: 2.4, t: [0, 0, 0] },
+    explode: { fit: 'frame', az: 32, el: 16, w: 6.4, h: 3.4, t: [.1, -.4, 0], p: { az: 40, el: 22, w: 4.6, h: 5.0 } },
+    inv: { fit: 'frame', az: 30, el: 38, w: 3.6, h: 2.2, t: [-.4, -1.5, .2] }
   };
   function labels(st) {
     const e = clamp(st.explode || 0, 0, 1), lt = st.lt || {};

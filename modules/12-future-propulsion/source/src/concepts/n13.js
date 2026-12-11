@@ -23,9 +23,30 @@
     const f = P3.mdoFacts(), small = { B: 6, F: 1.70, f: MD.fuel(6, 1.70, {}) };
     return [
       { id: 'fan', name: 'Fan team', long: 'The fan team’s pick', B: f.eo.B, F: f.eo.F, f: f.eoInst, why: `The fan team wants the most efficient fan: bypass ratio ${f.eo.B.toFixed(0)}, a huge, slow disc. On its own test stand it is superb. On the wing its casing drags and weighs, and the aircraft burns <b>${kg(f.eoInst)}</b>.` },
-      { id: 'nac', name: 'Nacelle + weight', long: 'The nacelle and weight teams’ pick', B: small.B, F: small.F, f: small.f, why: `The nacelle and weight teams want a small, light, slim engine: bypass ratio 6. Little drag, little weight, but the jet is fast and wasteful: <b>${kg(small.f)}</b>.` },
-      { id: 'all', name: 'Designed together', B: f.best.B, F: f.best.F, f: f.best.f, why: `One shared score, everything at once: bypass ratio ${f.best.B.toFixed(1)}. <b>${kg(f.best.f)}</b>, ${Math.round((f.eoInst / f.best.f - 1) * 100)}% less than the fan team’s best fan.` }
+      { id: 'nac', name: 'Nacelle', long: 'The nacelle and weight teams’ pick', B: small.B, F: small.F, f: small.f, why: `The nacelle and weight teams want a small, light, slim engine: bypass ratio 6. Little drag, little weight, but the jet is fast and wasteful: <b>${kg(small.f)}</b>.` },
+      { id: 'all', name: 'Together', long: 'Designed together', B: f.best.B, F: f.best.F, f: f.best.f, why: `One shared score, everything at once: bypass ratio ${f.best.B.toFixed(1)}. <b>${kg(f.best.f)}</b>, ${Math.round((f.eoInst / f.best.f - 1) * 100)}% less than the fan team’s best fan.` }
     ];
+  }
+
+  /* the hook control: whose design? (in the instruments on wide so it is never below the fold) */
+  const HINT1 = '<p class="hint">Try the switch “Engine alone” and watch the valley slide out to a huge fan. Then press “Roll downhill”: a ball follows the steepest slope from your dot.</p>';
+  const HINT2 = '<p class="hint">Then pick “Design for a bad day”. The cautious design uses a slightly smaller fan. It gives up almost nothing on a typical day and loses less when the drag or weight guesses turn out optimistic.</p>';
+  function teams(ctx, host) {
+          const m = ctx.mem, L = picks();
+          const ro = UI.readouts([{ id: 'f', label: 'Mission fuel, 3,000 km', unit: 'kg', hl: true, fmt: v => fmtInt(Math.round(v)) }], { row: true });
+          const seg = UI.seg({ label: 'Whose design?', value: m.pick || '', options: L.map(p => [p.id, p.name]), onChange: v => show(v, true) });
+          seg.el.classList.add('p3teams');
+          const fb = UI.feedback('info');
+          host.append(seg.el, ro.el, fb.el);
+          let auto = !m.pick && !rm(), tm = [];
+          function show(id, user) {
+            if (user) { auto = false; tm.forEach(clearTimeout); }
+            const p = L.find(x => x.id === id); m.pick = id; m.pickB = p.B; seg.set(id);
+            M12.stage.set({ bpr: p.B }); ro.set('f', p.f); fb.set(p.why, id === 'all');
+            ctx.live(`${p.long || p.name}: bypass ratio ${p.B.toFixed(1)}, ${fmtInt(Math.round(p.f))} kilograms of fuel.`);
+          }
+          if (auto) { tm = [ctx.after(500, () => auto && show('fan')), ctx.after(3300, () => auto && show('nac')), ctx.after(6100, () => auto && show('all'))]; fb.set('Watch three teams take turns at the engine…'); }
+          else show(m.pick || 'all');
   }
 
   /* ---------- engine: discipline tags round the model, arrows in a loop ---------- */
@@ -103,41 +124,27 @@
         like: 'Ask five brilliant musicians each to play their best solo, all at once. You do not get the best song.',
         body: 'Give the fan team a free hand and they build a huge, superb fan. The nacelle team inherits a huge, draggy casing. The wing team has to lift it all. Each part is the best it can be and the aircraft burns more fuel than before. You saw this happen in the geared-fan lesson. The cure is to design everything at once, with one score that everyone shares.',
         state: ctx => ({ bpr: ctx.mem.pickB || 13.4, showScale: false, gearOpen: false, flow: true }), pose: 'hero', labels: ['fan', 'nacelle'],
-        mount(ctx, host) {
-          const m = ctx.mem, L = picks();
-          const ro = UI.readouts([{ id: 'f', label: 'Mission fuel, 3,000 km', unit: 'kg', hl: true, fmt: v => fmtInt(Math.round(v)) }], { row: true });
-          const seg = UI.seg({ label: 'Whose design?', value: m.pick || '', options: L.map(p => [p.id, p.name]), onChange: v => show(v, true) });
-          const fb = UI.feedback('info');
-          host.append(seg.el, ro.el, fb.el);
-          let auto = !m.pick && !rm(), tm = [];
-          function show(id, user) {
-            if (user) { auto = false; tm.forEach(clearTimeout); }
-            const p = L.find(x => x.id === id); m.pick = id; m.pickB = p.B; seg.set(id);
-            M12.stage.set({ bpr: p.B }); ro.set('f', p.f); fb.set(p.why, id === 'all');
-            ctx.live(`${p.long || p.name}: bypass ratio ${p.B.toFixed(1)}, ${fmtInt(Math.round(p.f))} kilograms of fuel.`);
-          }
-          if (auto) { tm = [ctx.after(500, () => auto && show('fan')), ctx.after(3300, () => auto && show('nac')), ctx.after(6100, () => auto && show('all'))]; fb.set('Watch three teams take turns at the engine…'); }
-          else show(m.pick || 'all');
-        }
+        instr(ctx, host) { if (ctx.wide()) teams(ctx, host); },
+        mount(ctx, host) { if (!ctx.wide()) teams(ctx, host); }
       },
       intuition: {
         steps: [
           { h1: 'A landscape with one lowest point. Find it.', instrWide: true,
             body: 'Every point on the map is a whole engine on a whole aircraft, flown on a 3,000 km trip. Colour is fuel: darker is less. Drag the orange dot and the engine on the stage changes shape with it.',
             state: () => ({ bpr: P3.capMem.B, showScale: false, gearOpen: false }), pose: 'hero', labels: ['fan', 'nacelle'],
-            instr(ctx, host) { const c = ctx.mem.ctl1 = ctx.wide() ? el('div') : null; P3.mdoTool(host, { mode: 'land', live: ctx.live, ctlHost: c }); },
+            instr(ctx, host) { const c = ctx.mem.ctl1 = ctx.wide() ? el('div') : null; P3.mdoTool(host, { mode: 'land', live: ctx.live, ctlHost: c, mapFirst: !ctx.wide() }); if (!ctx.wide()) host.appendChild(h(HINT1)); },
             mount(ctx, host) {
               if (ctx.mem.ctl1) host.appendChild(ctx.mem.ctl1);
-              host.appendChild(h('<p class="hint">Try the switch “Engine alone” and watch the valley slide out to a huge fan. Then press “Roll downhill”: a ball follows the steepest slope from your dot.</p>'));
-            } },
+              if (ctx.wide()) host.appendChild(h(HINT1));
+            }, next: 'Next: shake it' },
           { h1: 'Now admit you might be wrong.',
             like: 'Leaving for the airport, you do not plan for average traffic. You plan so that you still make the flight on a bad day.',
             body: 'That landscape was drawn from guesses: how much the nacelle drags, what the engine will weigh, how good the fan turns out. Each guess could be off. Shake them, and the landscape wobbles.',
             state: () => ({ bpr: P3.capMem.B, showScale: false, gearOpen: false }), pose: 'hero', labels: ['fan'], instrWide: true,
-            instr(ctx, host) { const c = ctx.mem.ctl2 = ctx.wide() ? el('div') : null; P3.mdoTool(host, { mode: 'shake', live: ctx.live, ctlHost: c }); },
+            instr(ctx, host) { const c = ctx.mem.ctl2 = ctx.wide() ? el('div') : null; P3.mdoTool(host, { mode: 'shake', live: ctx.live, ctlHost: c }); if (!ctx.wide()) host.appendChild(h(HINT2)); },
             mount(ctx, host) {
               if (ctx.mem.ctl2) host.appendChild(ctx.mem.ctl2);
-              host.appendChild(h('<p class="hint">Then pick “Design for a bad day”. The cautious design uses a slightly smaller fan. It gives up almost nothing on a typical day and loses less when the drag or weight guesses turn out optimistic.</p>'));
+              if (ctx.wide()) host.appendChild(h(HINT2));
             } }
         ]
       },

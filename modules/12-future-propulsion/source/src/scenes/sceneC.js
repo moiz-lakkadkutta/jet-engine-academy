@@ -32,7 +32,7 @@
     const T3 = ctx.T3, M = ctx.mats, tk = ctx.tk, hi = ctx.tier === 'high';
     const root = new T3.Group(); root.name = 'sceneC'; C.T3 = T3; C.root = root; C.ctx = ctx;
     const mat = {
-      body: M.std(0x363a41, .55, .55, { transparent: true, opacity: 1, envMapIntensity: .55 }),
+      body: M.std(0x5d636b, 1, .4, { transparent: true, opacity: 1, envMapIntensity: .9 }),
       bodyTop: M.std(0x8a8f98, .85, .32, { transparent: true, opacity: 1 }),
       glass: new T3.MeshStandardMaterial({ color: 0xbfd6ff, metalness: .1, roughness: .12, transparent: true, opacity: .1, depthWrite: false, side: T3.DoubleSide }),
       rim: M.std(0xff7a3d, .05, .6, { emissive: 0x7a2400, emissiveIntensity: .55, transparent: true, opacity: 1 }),
@@ -47,13 +47,18 @@
     /* inner body: warm grey with a rounded top */
     const prof = [[0, -.06], [RI, -.06], [RI, HT - .12], [RI - .04, HT - .02], [RI - .14, HT + .07], [RI * .6, HT + .14], [0, HT + .16]].map(p => new T3.Vector2(p[0], p[1]));
     const body = new T3.Mesh(new T3.LatheGeometry(prof, hi ? 96 : 64), mat.body); root.add(body); C.body = body;
+    /* heat: a soft orange glow on the inner body over the burning height (fades in when lit) */
+    { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 128, 0, 0);
+      gr.addColorStop(0, 'rgba(255,120,40,.0)'); gr.addColorStop(.06, 'rgba(255,140,60,.9)'); gr.addColorStop(.35, 'rgba(255,90,20,.55)'); gr.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 128);
+      const t = new T3.CanvasTexture(c); mat.heat = new T3.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false, side: T3.FrontSide });
+      const hb = new T3.Mesh(new T3.CylinderGeometry(RI + .006, RI + .006, HT * .75, hi ? 96 : 64, 1, true), mat.heat); hb.position.y = HT * .375; root.add(hb); C.heat = hb; }
     /* outer glass wall: a quarter cut away toward the camera, with painted rims */
     const phiCam = Math.atan2(-Math.cos(35 * Math.PI / 180), Math.sin(35 * Math.PI / 180)); /* lathe φ: x = sin φ, z = cos φ */
     const cut = 1.0, phi0 = phiCam + cut / 2 + 0, phiL = TAU - cut;
     const wallG = new T3.LatheGeometry([new T3.Vector2(RO, -.02), new T3.Vector2(RO, HT)], hi ? 96 : 64, phi0, phiL);
     const wall = new T3.Mesh(wallG, mat.glass); root.add(wall); C.wall = wall;
     const rimG = new T3.Group(); root.add(rimG); C.rimG = rimG;
-    [phi0, phi0 + phiL].forEach(ph => { const b = new T3.Mesh(new T3.BoxGeometry(.035, HT + .02, .035), mat.rim); b.position.set(RO * Math.sin(ph), HT / 2 - .01, RO * Math.cos(ph)); rimG.add(b); });
+    [phi0, phi0 + phiL].forEach(ph => { const b = new T3.Mesh(new T3.BoxGeometry(.024, HT + .02, .024), mat.rim); b.position.set(RO * Math.sin(ph), HT / 2 - .01, RO * Math.cos(ph)); rimG.add(b); });
     { const tg = new T3.TorusGeometry(RO, .018, 6, hi ? 96 : 64, phiL); tg.rotateX(Math.PI / 2); tg.rotateY(phi0 - Math.PI / 2); const t1 = new T3.Mesh(tg, mat.rim); t1.position.y = HT; rimG.add(t1); const t2 = t1.clone(); t2.position.y = -.02; rimG.add(t2); }
     /* the painted channel surface (own grid so the unroll is exact) */
     const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; C.cv = cv; C.g2 = cv.getContext('2d');
@@ -83,7 +88,7 @@
     C.nS = Math.round(110 * Math.max(.5, tk));
     const sgeo = new T3.BoxGeometry(1, 1, 1); sgeo.translate(.5, 0, 0);
     const streaks = new T3.InstancedMesh(sgeo, mat.streak, C.nS); streaks.instanceColor = new T3.InstancedBufferAttribute(new Float32Array(C.nS * 3), 3); root.add(streaks); C.streaks = streaks;
-    C.sp = []; for (let i = 0; i < C.nS; i++) C.sp.push({ th: Math.random() * TAU, y: HT + Math.random() * 1.5, r: lerp(RI + .03, RO - .03, Math.random()), v: .6 + Math.random() * .5 });
+    C.sp = []; for (let i = 0; i < C.nS; i++) C.sp.push({ th: Math.random() * TAU, y: HT + Math.random() * 1.0, r: lerp(RI + .03, RO - .03, Math.random()), v: .6 + Math.random() * .5 });
     /* framing box for the self-test */
     C.frame = new T3.Mesh(new T3.BoxGeometry(1, 1, 1), new T3.MeshBasicMaterial({ visible: false })); root.add(C.frame); root.userData.frame = C.frame;
     C.built = true; C.k = st.unroll ? 1 : 0; C.lastK = -1;
@@ -106,7 +111,7 @@
     C.holes.instanceMatrix.needsUpdate = true;
     /* walls fade as the ring opens */
     const op = 1 - ss(.05, .55, k);
-    C.body.visible = C.wall.visible = C.rimG.visible = op > .01;
+    C.body.visible = C.wall.visible = C.rimG.visible = op > .01; if (C.heat) C.heat.visible = op > .01;
     [C.mat.body, C.mat.rim].forEach(mm => { mm.opacity = op; mm.transparent = op < .999; mm.depthWrite = op >= .999; });
     C.mat.glass.opacity = .1 * op;
     C.mat.back.opacity = .92 * ss(.5, 1, k); C.back.visible = k > .5;
@@ -161,6 +166,7 @@
       f.visible = on; if (!on) return;
       const th = wrap(C.th0 + i * sp); U(th, hF / 2, R, k, tmp); f.position.set(tmp[0], tmp[1], tmp[2]); f.scale.set(1, hF, 1);
     });
+    if (C.mat.heat) { const tgt = st.lit === false ? 0 : .28 * (1 - k); C.mat.heat.opacity += (tgt - C.mat.heat.opacity) * (rm ? 1 : Math.min(1, dt * 3)); if (Math.abs(tgt - C.mat.heat.opacity) > .002) busy = true; }
     if (C.light) { const th = C.th0; U(th, hF * .6, R - .05, k, tmp); C.light.position.set(tmp[0], tmp[1], tmp[2]); C.flash = Math.max(0, (C.flash || 0) - dt * 1.5); C.light.intensity = st.lit === false ? 0 : 2.4 + 6 * C.flash; }
     /* injector beads: they only flow where the plenum pressure has recovered behind the wave */
     {
@@ -191,12 +197,12 @@
       for (let i = 0; i < C.nS; i++) {
         const p = C.sp[i];
         if (!rm && lit) { p.y += p.v * dt * 1.6; p.th = wrap(p.th + swirl * p.v * dt * 1.6 / R); }
-        if (p.y > HT + 1.5) { p.y = HT + .02; p.th = Math.random() * TAU; }
-        const age = (p.y - HT) / 1.5;
+        if (p.y > HT + 1.0) { p.y = HT + .02; p.th = Math.random() * TAU; }
+        const age = (p.y - HT) / 1.0;
         U(p.th, p.y, p.r, k, a); U(p.th + swirl * .25 / R, p.y + .25, p.r, k, bb);
         const dir = v.set(bb[0] - a[0], bb[1] - a[1], bb[2] - a[2]).normalize();
         q.setFromUnitVectors(new T3.Vector3(1, 0, 0), dir);
-        const len = lit ? .07 + .12 * p.v : .001;
+        const len = lit ? .05 + .09 * p.v : .001;
         s.set(len, .014, .014); m.compose(new T3.Vector3(a[0], a[1], a[2]), q, s); C.streaks.setMatrixAt(i, m);
         const c = P3.rampK(lerp(1500, 650, age)); const f = lit ? Math.pow(1 - age, 2) * .7 : 0;
         col[i * 3] = c[0] * f; col[i * 3 + 1] = c[1] * f; col[i * 3 + 2] = c[2] * f;
@@ -208,10 +214,10 @@
 
   /* ---------- poses ---------- */
   const poses = {
-    ring: { az: 35, el: 20, w: 4.8, h: 4.4, t: [0, 1.6, 0], p: { az: 35, el: 20, w: 4.0, h: 4.8, t: [0, 1.75, 0] } },
-    low: { az: 35, el: 14, w: 5.4, h: 3.8, t: [0, 1.2, 0], p: { w: 4.2, h: 4.6, t: [0, 1.4, 0] } },
-    top: { az: 35, el: 62, w: 4.4, h: 4.4, t: [0, 1.2, 0], p: { w: 4.2, h: 4.4 } },
-    flat: { az: 90, el: 0, w: 10.4, h: 3.8, t: [0, 1.55, R], p: { w: 9.8, h: 4.2, t: [0, 1.55, R] } }
+    ring: { az: 35, el: 20, w: 4.8, h: 4.4, t: [0, 1.6, 0], fit: 'frame', p: { az: 35, el: 20, w: 4.0, h: 4.8, t: [0, 1.75, 0] } },
+    low: { az: 35, el: 14, w: 5.4, h: 3.8, t: [0, 1.2, 0], fit: 'frame', p: { w: 4.2, h: 4.6, t: [0, 1.4, 0] } },
+    top: { az: 35, el: 62, w: 4.4, h: 4.4, t: [0, 1.2, 0], fit: 'frame', p: { w: 4.2, h: 4.4 } },
+    flat: { az: 90, el: 0, w: 10.4, h: 3.8, t: [0, 1.55, R], fit: 'frame', p: { w: 9.8, h: 4.2, t: [0, 1.55, R] } }
   };
   function autoPose(name, st, prev) {
     if (st.unroll && name !== 'flat') return 'flat';
@@ -231,11 +237,11 @@
     if (lit) out.push({ id: 'burned', text: 'Burned gas, high pressure', at: at(th - sp * .1, hF * 1.5), prio: 6, side: 'left' });
     if (lit) out.push({ id: 'shock', text: 'Trailing shock', at: at(th - .55 * Math.cos(55 * Math.PI / 180) * 1.0 / R, hF + .45), prio: 5, side: 'left' });
     if (lit) out.push({ id: 'slip', text: 'Slip line', at: at(th - sp * .3, hF * 1.25), prio: 4 });
-    out.push({ id: 'exhaust', text: 'Exhaust leaves upward, spinning', at: at(th - sp * .55, HT + .9), prio: 6 });
+    out.push({ id: 'exhaust', text: 'Exhaust leaves upward, spinning', at: at(th - sp * .55, HT + .6), prio: 6 });
     out.push({ id: 'inj', text: 'Injector plate: refills in a ten-thousandth of a second', at: at(SPARK + .7, 0, RO), prio: 7, side: 'below' });
     out.push({ id: 'wall', text: 'Outer wall: the hottest wall in propulsion', at: [RO * Math.sin(-1.87), HT * .8, RO * Math.cos(-1.87)], prio: 6 });
     out.push({ id: 'novalve', text: 'No valves, no spark after the first', at: [0, HT + .16, 0], prio: 5 });
-    out.push({ id: 'spark', text: 'Spark here', at: at(SPARK, .25), prio: 9, hot: true });
+    if (!lit) out.push({ id: 'spark', text: P3.lightRing ? 'Spark here: tap to light' : 'Spark here', at: at(SPARK, .25), prio: 9, hot: true, act: P3.lightRing ? () => P3.lightRing && P3.lightRing() : null });
     return out;
   }
   function describe(st) {

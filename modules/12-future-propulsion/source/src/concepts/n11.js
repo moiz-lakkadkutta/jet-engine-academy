@@ -5,39 +5,91 @@
 (function () {
   const P = window.PHYS, UI = M12.ui, el = M12.el, h = M12.h, fmtInt = M12.fmtInt, lerp = M12.lerp;
   const sec = M12.sec, sbs = t => `<p class="sbody">${t}</p>`, sb = t => h(sbs(t));
-  const T4 = 1700, cpA = 1005, Rg = 287;
-  const sOf = (T, p) => cpA * Math.log(T / 288) - Rg * Math.log(p);
-  /* a T–s path for one cycle: compressions and expansions interpolate T and ln p; heat exchanges follow constant-pressure lines */
-  function path(c) {
-    const pt = c.pts, out = [], seg = (a, b, n) => { for (let i = 0; i <= n; i++) { const k = i / n, T = lerp(a.T, b.T, k), p = Math.exp(lerp(Math.log(a.p), Math.log(b.p), k)); out.push([sOf(T, p), T]); } };
-    const iso = (a, b, n) => { for (let i = 0; i <= n; i++) { const T = lerp(a.T, b.T, i / n); out.push([sOf(T, a.p), T]); } };
-    seg(pt[1], pt[2], 8); iso(pt[2], pt['2c'], 6); seg(pt['2c'], pt[3], 8); iso(pt[3], pt['3r'], 8); iso(pt['3r'], pt[4], 14); seg(pt[4], pt[5], 10); iso(pt[5], pt[6], 8); iso(pt[6], { T: 288, p: 1 }, 10);
-    return out;
+  const T4 = 1700, cpA = 1005, cpG = 1148, Rg = 287;
+  /* ---------- the T–s map ----------
+     Entropy is built up state by state along the cycle with the right gas for each stretch:
+     air (cp 1,005 J/kg·K) through the compressors, intercooler and recuperator, combustion
+     gas (cp 1,148) from the burner on. Constant-pressure lines (isobars) are drawn with the same
+     properties, so every heat-exchange stretch of the cycle lies exactly on its isobar. */
+  const NAMES = { 1: 'inlet', 2: '1st compressor out', '2c': 'after intercooler', 3: 'compressor exit', '3r': 'after recuperator', 4: 'burner exit', 5: 'turbine exit', 6: 'exhaust out' };
+  function states(c, ic, er) {
+    const P0 = c.pts, keys = ['1'].concat(ic > 0 ? ['2', '2c'] : [], ['3'], er > 0 ? ['3r'] : [], ['4', '5'], er > 0 ? ['6'] : []);
+    const S = {}; let prev = null;
+    const chain = ['1', '2', '2c', '3', '3r', '4', '5', '6'];
+    chain.forEach(k => { const p = P0[k]; if (!p) return; const cp = (k === '4' || k === '5' || k === '6') ? cpG : cpA;
+      if (!prev) S[k] = { T: p.T, p: p.p, s: 0 };
+      else S[k] = { T: p.T, p: p.p, s: S[prev].s + cp * Math.log(p.T / S[prev].T) - Rg * Math.log(p.p / S[prev].p) };
+      prev = k; });
+    return { S, keys };
   }
-  const isoPts = (a, b) => { const o = []; for (let i = 0; i <= 12; i++) { const T = lerp(a.T, b.T, i / 12); o.push([sOf(T, a.p), T]); } return o; };
-  /* the always-visible T–s instrument; returns { el, update(r, ic, er) } */
+  /* sample a process between two states: compressions/expansions interpolate T and ln p, heat exchanges hold p */
+  function proc(S, a, b, cp, n, iso) {
+    const A = S[a], B = S[b], out = [];
+    const la = Math.log(A.p), lb = Math.log(B.p), nn = iso || Math.abs(lb - la) < 1e-9 ? 0 : Math.log(B.T / A.T) / (lb - la);
+    for (let i = 0; i <= n; i++) { const k = i / n, lp = iso ? la : lerp(la, lb, k), T = iso ? lerp(A.T, B.T, k) : A.T * Math.exp(nn * (lp - la)); /* polytropic: T ∝ p^n */
+      out.push([A.s + cp * Math.log(T / A.T) - Rg * (lp - la), T]); }
+    out[out.length - 1] = [B.s, B.T]; return out;
+  }
+  function cyclePath(st) {
+    const S = st.S, o = [], add = pts => pts.forEach(p => o.push(p));
+    if (st.keys.includes('2c')) { add(proc(S, '1', '2', cpA, 10)); add(proc(S, '2', '2c', cpA, 8, true)); add(proc(S, '2c', '3', cpA, 10)); }
+    else add(proc(S, '1', '3', cpA, 14));
+    const hot = st.keys.includes('3r') ? '3r' : '3'; if (hot === '3r') add(proc(S, '3', '3r', cpA, 8, true));
+    add(proc(S, hot, '4', cpG, 16, true)); add(proc(S, '4', '5', cpG, 12));
+    const last = st.keys.includes('6') ? '6' : '5'; if (last === '6') add(proc(S, '5', '6', cpG, 8, true));
+    /* back to the start: the exhaust cools in the open air at 1 bar while fresh air comes in */
+    const L = S[last], F = S['1']; for (let i = 1; i <= 12; i++) { const T = lerp(L.T, F.T, i / 12), k = Math.log(T / L.T) / Math.log(F.T / L.T); o.push([lerp(L.s, F.s, k), T]); }
+    return o;
+  }
   function tsChart(ctx, o) {
     o = o || {};
     let cur = { r: 30, ic: 0, er: 0 };
-    const ch = UI.chart({ title: 'Temperature–entropy map', unit: 'height = temperature', aspect: o.aspect || .78, minH: o.minH || 200, maxH: o.maxH || 290,
-      x: { min: -350, max: 1700, label: 'entropy →', ticks: [] }, y: { min: 250, max: 1800, fmt: v => v + ' K', ticks: [300, 800, 1300, 1800] }, pad: { l: 58, r: 12, t: 18, b: 30 },
+    const leg = el('p', { cls: 'tslegend' });
+    const states2 = el('ol', { cls: 'p3states', 'aria-label': 'Numbered states on the map' });
+    const ch = UI.chart({ title: 'Temperature–entropy map', unit: 'height = temperature', aspect: o.aspect || .78, minH: o.minH || 220, maxH: o.maxH || (document.documentElement.classList.contains('pane') ? 220 : 270),
+      x: { min: -400, max: 1800, label: 'entropy →', ticks: [] }, y: { min: 200, max: 1900, fmt: v => fmtInt(v) + ' K', ticks: [300, 700, 1100, 1500, 1900] }, pad: { l: 72, r: 14, t: 16, b: 30 },
       draw(g) {
-        const base = P.cycle(cur.r, T4, 0, 0), mod = P.cycle(cur.r, T4, cur.ic, cur.er);
+        const base = P.cycle(cur.r, T4, 0, 0), mod = P.cycle(cur.r, T4, cur.ic, cur.er), sb0 = states(base, 0, 0), sm = states(mod, cur.ic, cur.er), S = sm.S, changed = cur.ic > 0 || cur.er > 0;
+        const ctx2 = g.ctx;
+        /* isobars, faint: air below the burner inlet, combustion gas above it */
+        const seg = (A, cp, T0, T1) => { const pts = []; for (let T = T0; T <= T1 + .1; T += (T1 - T0) / 40) pts.push([A.s + cp * Math.log(T / A.T), T]); g.line(pts, { color: 'ink3', width: 1, dash: [2, 5] }); return pts; };
+        const lab = (pts, t) => { const e = pts[pts.length - 1]; g.text(t, e[0], e[1], { dx: -6, dy: -2, align: 'right', color: 'ink3', size: 13, halo: true }); };
+        const hotIn = cur.er > 0 ? S['3r'] : S['3'];
+        seg(S['3'], cpA, 210, hotIn.T); lab(seg(hotIn, cpG, hotIn.T, 1880), `${fmtInt(Math.round(mod.pts[3].p))} bar`);
+        if (cur.ic > 0) lab(seg(S['2'], cpA, 210, 760), `${(mod.pts[2].p).toFixed(1)} bar`);
+        const gl = cur.er > 0 ? S['6'] : S['5']; seg(S['1'], cpA, 210, 420); lab(seg(S['5'], cpG, Math.max(260, gl.T - 120), 1880), '1 bar');
+        /* heat shading: dumped by the intercooler (blue), handed over by the recuperator (orange, both ends) */
+        const under = pts => pts.map(p => [p[0], 200]);
+        if (cur.ic > 0) { const a = proc(S, '2', '2c', cpA, 10, true); g.area(a, under(a), 'air', .22); g.text('heat dumped', (S['2'].s + S['2c'].s) / 2, 250, { align: 'center', color: 'air', size: 13, weight: 600, halo: true }); }
         if (cur.er > 0 && mod.Qrec > 1) {
-          const a = isoPts(mod.pts[5], mod.pts[6]), b = isoPts(mod.pts[3], mod.pts['3r']);
-          g.area(a, a.map(p => [p[0], 250]), 'hot', .22); g.area(b, b.map(p => [p[0], 250]), 'hot', .22);
-          g.text('heat out', a[6][0], 420, { color: 'hot', align: 'center', size: 14, weight: 600, halo: true });
-          g.text('same heat in', b[6][0], 340, { color: 'hot', align: 'center', size: 14, weight: 600, halo: true });
+          const a = proc(S, '5', '6', cpG, 12, true), b = proc(S, '3', '3r', cpA, 12, true);
+          g.area(a, under(a), 'hot', .2); g.area(b, under(b), 'hot', .2);
+          /* one arrow from the exhaust side to the air side: the same heat, handed over */
+          const xa = g.X((a[0][0] + a[12][0]) / 2), xb = g.X((b[0][0] + b[12][0]) / 2), ya = g.Y(330);
+          ctx2.save(); ctx2.strokeStyle = g.col('hot'); ctx2.lineWidth = 2; ctx2.beginPath(); ctx2.moveTo(xa, ya); ctx2.quadraticCurveTo((xa + xb) / 2, ya - 22, xb + 6, ya); ctx2.stroke();
+          ctx2.beginPath(); ctx2.moveTo(xb + 6, ya); ctx2.lineTo(xb + 15, ya + 3); ctx2.lineTo(xb + 11, ya - 6); ctx2.closePath(); ctx2.fillStyle = g.col('hot'); ctx2.fill(); ctx2.restore();
+          g.text(`${fmtInt(Math.round(mod.Qrec))} kJ/kg handed back`, S['3'].s, 228, { align: 'left', color: 'hot', weight: 600, size: 13, halo: true });
         }
-        g.line(path(base), { color: 'ink2', width: 2, dash: cur.ic || cur.er ? [5, 4] : [] });
-        if (cur.ic || cur.er) g.line(path(mod), { color: 'hot', width: 3 });
-        const p4 = mod.pts[4]; g.dot(sOf(p4.T, p4.p), p4.T, { color: 'hot', r: 5 }); g.text('burner exit', sOf(p4.T, p4.p), p4.T, { dx: 10, dy: -2, color: 'ink2' });
-        const p3 = mod.pts[3]; g.dot(sOf(p3.T, p3.p), p3.T, { color: 'air', r: 5 }); g.text('compressor exit', sOf(p3.T, p3.p), p3.T, { dx: 10, dy: 12, color: 'ink2', halo: true });
+        /* the simple engine, dashed, behind */
+        if (changed) g.line(cyclePath(sb0), { color: 'ink2', width: 1.8, dash: [5, 4] });
+        g.line(cyclePath(sm), { color: changed ? 'hot' : 'ink', width: 3 });
+        /* numbered states */
+        sm.keys.forEach((k, i) => { const p = S[k], x = g.X(p.s), y = g.Y(p.T);
+          ctx2.save(); ctx2.beginPath(); ctx2.arc(x, y, 9, 0, Math.PI * 2); ctx2.fillStyle = g.col(k === '4' ? 'hot' : k === '2c' || k === '1' ? 'air' : 'ink'); ctx2.fill();
+          ctx2.fillStyle = g.col('bg'); ctx2.font = '700 12px "Inter Tight", system-ui, sans-serif'; ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle'; ctx2.fillText(String(i + 1), x, y + .5); ctx2.restore(); });
       },
-      summary: () => { const m = P.cycle(cur.r, T4, cur.ic, cur.er); return `Pressure ratio ${Math.round(cur.r)}: compressor exit ${Math.round(m.T3)} K, exhaust ${Math.round(m.T6)} K, efficiency ${(m.eta * 100).toFixed(1)}%.`; } });
-    const leg = h(`<p class="tslegend"><span><i class="k"></i>simple engine</span><span><i class="o"></i>with heat exchangers</span></p>`);
-    const wrap = el('div', { cls: 'tswrap' }); wrap.append(ch.el, leg);
-    return { el: wrap, update(r, ic, er) { cur = { r, ic, er }; ch.redraw(); } };
+      summary: () => { const m = P.cycle(cur.r, T4, cur.ic, cur.er); return `Pressure ratio ${Math.round(cur.r)}: compressor exit ${Math.round(m.T3)} K, turbine exit ${Math.round(m.T5)} K${cur.er ? `, exhaust after the recuperator ${Math.round(m.T6)} K` : ''}, efficiency ${(m.eta * 100).toFixed(1)}%.`; } });
+    function legend() {
+      const mod = P.cycle(cur.r, T4, cur.ic, cur.er), sm = states(mod, cur.ic, cur.er), changed = cur.ic > 0 || cur.er > 0;
+      states2.innerHTML = sm.keys.map((k, i) => `<li><b>${i + 1}</b> ${NAMES[k]} <span>${fmtInt(Math.round(sm.S[k].T))} K</span></li>`).join('');
+      leg.innerHTML = changed ? '<span><i class="k"></i>simple engine</span><span><i class="o"></i>with heat exchangers</span>' : '<span><i class="w"></i>simple engine</span><span><i class="d"></i>constant pressure</span>';
+      /* fit the entropy axis to both cycles */
+      const all = states(P.cycle(cur.r, T4, 0, 0), 0, 0), lo = Math.min(0, ...Object.values(sm.S).map(p => p.s)), hi = Math.max(...Object.values(sm.S).concat(Object.values(all.S)).map(p => p.s));
+      const span = hi - lo; ch.setAxes({ x: { min: lo - span * .14, max: hi + span * .16 } });
+    }
+    const wrap = el('div', { cls: 'tswrap' }); wrap.append(ch.el, leg, states2);
+    legend();
+    return { el: wrap, update(r, ic, er) { cur = { r, ic, er }; legend(); ch.redraw(); } };
   }
 
   M12.concept('n11', {
@@ -60,7 +112,7 @@
             state: ctx => ({ bpr: 11, heat: true, nacGlass: true, ic: ctx.mem.ic == null ? 0 : ctx.mem.ic, recup: 0 }), pose: 'core', labels: ['ic'],
             instr(ctx, host) {
               const m = ctx.mem; if (m.ic == null) m.ic = 0;
-              const ro = UI.readouts([{ id: 'w', label: 'Work to compress', unit: '%', fmt: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)), hl: true }, { id: 't', label: 'Compressor exit (was 843 K)', unit: 'K' }], { row: true });
+              const ro = UI.readouts([{ id: 'w', label: 'Compression work saved', unit: '%', fmt: v => String(Math.max(0, Math.round(-v))), hl: true }, { id: 't', label: 'Compressor exit (was 843 K)', unit: 'K' }], { row: true });
               const ts = tsChart(ctx); host.append(ro.el, ts.el);
               const w0 = P.cycle(30, T4, 0, 0).wc;
               m.icUpd = () => { const c = P.cycle(30, T4, m.ic, 0); ro.set('w', (c.wc / w0 - 1) * 100); ro.set('t', c.T3); ts.update(30, m.ic, 0); };

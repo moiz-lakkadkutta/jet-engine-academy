@@ -71,3 +71,22 @@
 .p3arrow{stroke-dasharray:none}
 .p3tag{opacity:.72;transition:opacity .25s,border-color .25s,box-shadow .25s}
 .p3tag.on{opacity:1}
+/* polish cluster 3 */
+.p3unlit{margin:10px 2px 0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.ro[hidden]{display:none!important}
+.p3spark.btn-p{width:100%;justify-content:center;margin-bottom:10px}
+.tslegend i.w{border-top:3px solid var(--w-ink)}
+.tslegend i.d{border-top:1px dashed var(--w-ink3)}
+.p3states{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font:500 14px/19px var(--f-ui);color:var(--w-ink2)}
+.p3states li{display:flex;align-items:baseline;gap:6px;min-width:0}
+.p3states b{flex:0 0 22px;height:22px;border-radius:50%;background:var(--w-ink);color:var(--w-bg);font:700 14px/22px var(--f-ui);text-align:center}
+.p3states span{margin-left:auto;font-family:var(--f-mono,monospace);color:var(--w-ink3);white-space:nowrap}
+.p3tool .rorow{flex-wrap:wrap;row-gap:8px}
+.p3taskbox{border:1px solid var(--w-line);border-radius:14px;padding:4px 14px;margin:6px 0 12px;background:var(--w-surface)}
+.p3taskbox summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font:600 15px/20px var(--f-ui);color:var(--w-ink);list-style:none}
+.p3taskbox summary::-webkit-details-marker{display:none}
+.p3taskbox summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--w-ink2);border-bottom:2px solid var(--w-ink2);transform:rotate(45deg);transition:transform .2s}
+.p3taskbox[open] summary::after{transform:rotate(-135deg)}
+.p3taskbox .p3tcount{font:500 14px/18px var(--f-mono);color:var(--w-ink2)}
+.p3teams.segw{display:flex;width:100%}
+.p3teams.segw button{flex:1 1 auto;padding:0 8px}

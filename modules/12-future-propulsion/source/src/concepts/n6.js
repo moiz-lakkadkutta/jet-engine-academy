@@ -24,9 +24,9 @@
       { id: 'n', label: 'Flames', fmt: v => fmtInt(v) },
       { id: 'l', label: 'Flame length', unit: 'mm' },
       { id: 't', label: 'Time spent hot', unit: '%' },
-      { id: 'x', label: 'Relative NOx', hl: true },
+      { id: 'x', label: 'NOx (kerosene = 100)', hl: true },
       { id: 'c', label: 'CO₂, kg per kg-kerosene-equivalent', dec: 2 },
-      { id: 'w', label: 'Water', fmt: v => '×' + v.toFixed(1) }
+      { id: 'w', label: 'Water vapour, against kerosene', fmt: v => v.toFixed(1) + '×' }
     ], ctx.phone() ? { row: true } : undefined);
     host.appendChild(ro.el); ctx.mem.mro = ro; ctx.mem.mupd && ctx.mem.mupd();
   }
@@ -51,25 +51,28 @@
   /* hold the flame: premixer map */
   function mapChart(ctx) {
     const m = ctx.mem;
-    const ch = UI.chart({ title: 'Flow speed against air temperature', unit: '8 mm tube', aspect: .72, minH: 200, maxH: 280,
-      x: { min: 300, max: 900, label: 'air temperature, K', ticks: [300, 500, 700, 900] }, y: { min: 0, max: 150, fmt: v => v + '' }, pad: { l: 44, r: 12, t: 16, b: 40 },
+    const LG = v => Math.log10(clamp(v, 1, 200)), TOP = LG(200);
+    const ch = UI.chart({ title: 'Flow speed needed to keep the flame out', unit: '8 mm tube · log scale', aspect: .72, minH: 200, maxH: 280,
+      x: { min: 300, max: 900, label: 'air temperature, K', ticks: [300, 500, 700, 900] }, y: { min: 0, max: TOP, ticks: [0, LG(3), 1, LG(30), 2], fmt: v => fmtInt(Math.round(Math.pow(10, v))) + (v > 1.9 ? ' m/s' : '') }, pad: { l: 64, r: 12, t: 16, b: 40 },
       draw(g) {
-        const pts = []; for (let T = 300; T <= 900; T += 10) pts.push([T, Math.min(150, Ucrit(m.hf, m.hp, T))]);
-        g.area(pts, pts.map(p => [p[0], 0]), 'hot', .28);
-        g.line(pts, { color: 'hot', width: 2 });
-        g.text('flashback', 330, Math.min(140, Math.max(10, pts[0][1] / 2)), { color: 'hot', align: 'left', halo: true, weight: 600 });
-        g.dot(m.hT, m.hU, { color: 'acc', r: 7 });
+        const pts = []; for (let T = 300; T <= 900; T += 10) pts.push([T, Math.min(TOP, LG(Ucrit(m.hf, m.hp, T)))]);
+        g.area(pts, pts.map(p => [p[0], 0]), 'hot', .25);
+        g.line(pts, { color: 'hot', width: 2.5 });
+        const mid = pts[Math.round(pts.length * .62)][1];
+        if (mid > .3) g.text('flashback', 620, Math.min(TOP - .15, mid / 2), { color: 'hot', align: 'center', halo: true, weight: 600 });
+        if (mid < TOP - .35) g.text('safe', 380, Math.min(TOP - .12, Math.max(mid, pts[0][1]) + .3), { color: 'ok', align: 'left', halo: true, weight: 600 });
+        g.dot(m.hT, LG(m.hU), { color: 'acc', r: 7 });
       },
       summary: () => { const u = Ucrit(m.hf, m.hp, m.hT); return u > 150 ? `At ${m.hT} K this ${m.hf === 'H2' ? 'hydrogen' : 'kerosene'} mixture flashes back at every speed on the slider: it would need ${fmtInt(u)} m/s.` : u === 0 ? 'This mixture will not burn at all.' : `Safe above about ${Math.round(u)} m/s at ${m.hT} K. The orange dot is you.`; } });
     return ch;
   }
   function holdInstr(ctx, host) { const ch = mapChart(ctx); ctx.mem.hch = ch; if (!ctx.phone()) host.appendChild(ch.el); }
   function holdMount(ctx, host) {
-    const m = ctx.mem; if (m.hU == null) { m.hU = 60; m.hT = 800; m.hp = 1; m.hf = 'kerosene'; }
+    const m = ctx.mem; if (m.hU == null) { m.hU = 10; m.hT = 800; m.hp = 1; m.hf = 'kerosene'; }
     const fb = UI.feedback('info');
     const upd = () => {
       const u = Ucrit(m.hf, m.hp, m.hT), flash = m.hU < u;
-      M12.stage.set({ premix: true, pfuel: m.hf, flash, U: m.hU, h2: m.hf === 'H2' ? 1 : 0 });
+      M12.stage.set({ premix: true, pfuel: m.hf, flash, U: m.hU, Uc: u, h2: m.hf === 'H2' ? 1 : 0 });
       fb.set(flash ? `<b>Flashback.</b> The flame eats upstream faster than the flow near the wall can push it back. ${u > 150 ? `It would take ${fmtInt(u)} m/s to hold it out.` : `Go above about ${Math.round(u)} m/s.`}` : u === 0 ? 'Too lean or too rich to burn at all.' : `Safe: the flame sits at the tube exit. Margin ${Math.round(m.hU - u)} m/s.`, !flash);
       if (m.hf === 'H2' && flash) ctx.markTry('n6-flash');
       m.hch && m.hch.redraw();
@@ -92,11 +95,10 @@
   function tryInstr(ctx, host) {
     const lt = UI.lights(ctx.phone() ? [{ id: 'f', label: 'No flashback' }, { id: 'n', label: 'Low NOx' }] : [{ id: 'f', label: 'Flame stays out of the injector' }, { id: 'n', label: 'Low NOx' }]);
     const ro = UI.readouts([{ id: 'u', label: 'Safe above', unit: 'm/s', hl: true }, { id: 's', label: 'Flame speed', unit: 'm/s', dec: 2 }], ctx.phone() ? { row: true } : undefined);
-    if (ctx.phone()) { lt.el.classList.add('p2lt'); ctx.mem.ptop = lt.el; host.append(ro.el); } else host.append(lt.el, ro.el); ctx.mem.tlt = lt; ctx.mem.tro = ro; ctx.mem.tupd && ctx.mem.tupd();
+    if (ctx.phone()) { lt.el.classList.add('p2lt'); ctx.pin(lt.el); host.append(ro.el); } else host.append(lt.el, ro.el); ctx.mem.tlt = lt; ctx.mem.tro = ro; ctx.mem.tupd && ctx.mem.tupd();
   }
   function tryMount(ctx, host) {
-    if (ctx.phone() && ctx.mem.ptop) host.appendChild(ctx.mem.ptop);
-    const m = ctx.mem; if (m.r == null) { m.r = 0; m.tU = 30; m.mm = false; }
+    const m = ctx.mem; if (m.r == null) { m.r = 0; m.tU = 8; m.mm = false; }
     const task = el('p', { cls: 'fb keep' }, `${M12.ico('target')}<span></span>`);
     const fb = UI.feedback('info');
     const nextB = el('button', { type: 'button', cls: 'btn-o' }, `${M12.ico('chev')}<span>Next round</span>`); nextB.hidden = true;
@@ -107,14 +109,14 @@
       task.querySelector('span').textContent = m.mm ? 'Micromix: hundreds of tiny jets, no premixed gas anywhere upstream.' : R.task;
       if (m.tlt) { m.tlt.set('f', !flash, m.mm ? 'always' : flash ? 'flashback' : 'safe'); m.tlt.set('n', m.mm || R.phi <= .55, m.mm ? '≈ 20' : R.phi <= .55 ? 'lean' : 'hot'); }
       if (m.tro) { m.tro.set('u', m.mm ? null : u); m.tro.set('s', SL(R.fuel, R.phi, R.T)); }
-      M12.stage.set(m.mm ? { premix: false, h2: 1, thermal: true, flash: false, nox: .2, water: 2.6 } : { premix: true, pfuel: R.fuel, flash, U: m.tU, h2: R.fuel === 'H2' ? 1 : 0, thermal: false });
+      M12.stage.set(m.mm ? { premix: false, h2: 1, thermal: true, flash: false, nox: .2, water: 2.6 } : { premix: true, pfuel: R.fuel, flash, U: m.tU, Uc: u, h2: R.fuel === 'H2' ? 1 : 0, thermal: false });
       s.disable(m.mm);
       if (m.mm) { fb.set('<b>Solved by changing the idea.</b> No flammable mixture upstream, so nothing for the flame to run back into. And tiny, short flames spend little time hot: NOx about a fifth of kerosene’s.', true); ctx.markTry('n6'); mmB.hidden = true; nextB.hidden = true; return; }
       if (m.r === 2) { fb.set(flash ? 'You cannot win this one by flow speed. Change the idea.' : '', false); mmB.hidden = false; nextB.hidden = true; return; }
       if (!flash) { fb.set(m.r === 0 ? `Safe: anything above about ${Math.round(u)} m/s holds a kerosene flame out.` : `Safe. Hydrogen this lean needs about ${Math.round(u)} m/s: it burns faster than kerosene even at half strength.`, true); nextB.hidden = false; }
       else { fb.set(`Flashback. Safe above about ${Math.round(u)} m/s; you are ${Math.round(u - m.tU)} m/s short.`, false); nextB.hidden = true; }
     };
-    nextB.addEventListener('click', () => { m.r = Math.min(2, m.r + 1); m.tU = 30; s.set(30, true); upd(); });
+    nextB.addEventListener('click', () => { m.r = Math.min(2, m.r + 1); m.tU = 8; s.set(8, true); upd(); });
     mmB.addEventListener('click', () => { m.mm = true; upd(); });
     m.tupd = upd;
     const row = el('div', { cls: 'p2row' }); row.append(nextB, mmB);

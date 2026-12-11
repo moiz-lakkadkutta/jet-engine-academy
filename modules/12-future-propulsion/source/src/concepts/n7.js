@@ -12,7 +12,7 @@
   M12.glossary([
     ['Cryogenic', 'Very cold: liquid hydrogen is stored at −253 °C, 20 K above absolute zero.', 'n7'],
     ['Boil-off', 'Liquid hydrogen turning to gas as heat leaks into the tank.', 'n7'],
-    ['Gravimetric efficiency', 'η_g: the share of a full tank’s weight that is fuel.', 'n7'],
+    ['Gravimetric efficiency', 'The share of a full tank’s weight that is fuel (written η with a small g).', 'n7'],
     ['Vacuum jacket', 'Insulation by a vacuum gap with reflective foil: the flask principle.', 'n7']
   ]);
 
@@ -62,7 +62,7 @@
     const upd = () => {
       const t = P2.tank(1000, m.ins, m.th, .35), ro = m.iro;
       if (ro) { ro.set('q', t.Q); ro.set('b', t.kgph); ro.set('d', t.pctDay); ro.set('e', 180); }
-      M12.stage.set(tankState(t, { t: m.th }));
+      M12.stage.set(tankState(t, { t: m.th, extra: { insType: m.ins } }));
     };
     m.iupd = upd;
     const seg = UI.seg({ label: 'Insulation', value: m.ins, options: [['foam', 'Foam'], ['aerogel', 'Aerogel'], ['vacuum', 'Vacuum jacket']], onChange: v => { m.ins = v; if (v === 'vacuum') { m.th = .05; s.set(.05, true); ctx.markTry('n7-ins'); } upd(); } });
@@ -74,17 +74,16 @@
   function tryInstr(ctx, host) {
     const lt = UI.lights(ctx.phone() ? [{ id: 'f', label: 'Fits ≤3 rows' }, { id: 'k', label: 'Keeps <2%' }, { id: 'p', label: 'Pays: lighter' }] : [{ id: 'f', label: 'Fits: lose no more than 3 seat rows' }, { id: 'k', label: 'Keeps: lose less than 2% a day parked' }, { id: 'p', label: 'Pays: fuel + tank lighter than the kerosene' }]);
     const st = K.stack({});
-    if (ctx.phone()) { lt.el.classList.add('p2lt'); ctx.mem.ptop = lt.el; host.append(st.el); } else host.append(lt.el, st.el); ctx.mem.tlt = lt; ctx.mem.tst = st; ctx.mem.tupd && ctx.mem.tupd();
+    if (ctx.phone()) { lt.el.classList.add('p2lt'); ctx.pin(lt.el); host.append(st.el); } else host.append(lt.el, st.el); ctx.mem.tlt = lt; ctx.mem.tst = st; ctx.mem.tupd && ctx.mem.tupd();
   }
   function tryMount(ctx, host) {
-    if (ctx.phone() && ctx.mem.ptop) host.appendChild(ctx.mem.ptop);
     const m = ctx.mem; if (m.tR == null) { m.tR = 1800; m.tI = 'foam'; m.tT = .15; m.tG = .3; }
     const fb = UI.feedback('target');
     const upd = () => {
       const t = P2.tank(m.tR, m.tI, m.tT, m.tG), okF = t.rows <= 3, okK = t.pctDay < 2, okP = t.total < t.ker;
       if (m.tlt) { m.tlt.set('f', okF, t.rows + ' rows'); m.tlt.set('k', okK, t.pctDay.toFixed(1) + '%/day'); m.tlt.set('p', okP, r10(t.total) + ' kg'); }
       if (m.tst) m.tst.set([{ label: 'Kerosene', parts: [{ label: 'kerosene', v: t.ker, color: 'var(--w-ker)' }, { label: 'tank', v: 0, color: 'var(--w-ink3)' }] }, { label: 'Hydrogen + tank', parts: [{ label: 'hydrogen', v: t.mH2, color: 'var(--w-h2)' }, { label: 'tank', v: t.tankM, color: 'var(--w-ink3)' }], hl: true }]);
-      M12.stage.set(tankState(t, { t: m.tT }));
+      M12.stage.set(tankState(t, { t: m.tT, extra: { insType: m.tI } }));
       if (okF && okK && okP) { fb.set('<b>All three.</b> You have just rediscovered why hydrogen programmes aim at regional aircraft first.', true); ctx.markTry('n7'); }
       else if (!okF) fb.set(`At ${fmtInt(m.tR)} km the tank needs ${t.rows} rows. Fly shorter, or accept a smaller cabin.`, false);
       else if (!okK) fb.set(`Parked overnight it boils away ${t.pctDay.toFixed(1)}% a day. Better or thicker insulation (thickness costs rows).`, false);
@@ -94,7 +93,7 @@
     const s1 = UI.slider({ name: 'Range', min: 300, max: 2000, step: 50, value: m.tR, fmt: v => fmtInt(v) + ' km', onInput: v => { m.tR = v; upd(); } });
     const seg = UI.seg({ label: 'Insulation', value: m.tI, options: [['foam', 'Foam'], ['aerogel', 'Aerogel'], ['vacuum', 'Vacuum']], onChange: v => { m.tI = v; upd(); } });
     const s2 = UI.slider({ name: 'Thickness', min: .02, max: .2, step: .01, value: m.tT, fmt: v => Math.round(v * 100) + ' cm', onInput: v => { m.tT = v; upd(); } });
-    const s3 = UI.slider({ name: 'Tank gravimetric efficiency η_g', min: .2, max: .7, step: .01, value: m.tG, fmt: v => v.toFixed(2), ticks: [{ v: .35, label: 'today', snap: true }, { v: .6, label: 'target' }], onInput: v => { m.tG = v; upd(); } });
+    const s3 = UI.slider({ name: 'Tank gravimetric efficiency', min: .2, max: .7, step: .01, value: m.tG, fmt: v => v.toFixed(2), ticks: [{ v: .35, label: 'today', snap: true }, { v: .6, label: 'target' }], onInput: v => { m.tG = v; upd(); } });
     host.append(s1.el, seg.el, s2.el, s3.el, fb.el);
     const set = [[892, 7.2], [1115, 9.0], [669, 5.4], [1338, 10.8]][Math.floor(Math.random() * 4)];
     const hv = el('div');
@@ -117,19 +116,22 @@
         h1: 'The lightest fuel, and the bulkiest.',
         like: 'Pack for a trip with a duvet instead of a brick. The duvet weighs almost nothing. It also fills the whole suitcase.',
         body: 'Per kilogram, hydrogen holds almost three times the energy of jet fuel. Wonderful. Per litre, even as a liquid colder than Pluto, it holds a quarter. So a hydrogen aircraft’s fuel is light and enormous, and it must be kept at −253 °C, twenty degrees above absolute zero.',
-        state: K.B({ h2: 0, fuel: .8, xray: true, rows: 3, tankL: 1.6 }), labels: ['fuel', 'cabin'],
+        state: K.B({ h2: 0, fuel: .8, xray: true, rows: 3, tankL: 1.6 }), pose: 'xray', labels: ['fuel', 'cabin'], /* the whole aircraft, so the swap shows the tank eating the cabin */
         mount(ctx, host) {
-          const ro = UI.readouts([{ id: 'm', label: 'Fuel mass', fmt: v => '÷' + v.toFixed(1) }, { id: 'v', label: 'Fuel volume', fmt: v => '×' + v.toFixed(0), hl: true }], { row: true });
+          /* the same energy (a 500 km regional hop): 1,530 kg of kerosene at 43 MJ/kg, or 550 kg of hydrogen at 120 MJ/kg;
+             0.80 t/m³ for kerosene, 0.071 t/m³ for liquid hydrogen */
+          const KM = 1530, HM = KM * 43 / 120, KV = KM / 800, HV = HM / 71;
+          const ro = UI.readouts([{ id: 'm', label: 'Fuel mass, same energy', unit: 'kg', fmt: v => fmtInt(Math.round(v / 10) * 10) }, { id: 'v', label: 'Fuel volume', unit: 'm³', dec: 1, hl: true }], { row: true, nodelta: true });
+          let fr = 0; const show = k => { ro.set('m', KM + (HM - KM) * k); ro.set('v', KV + (HV - KV) * k); };
           const b = el('button', { type: 'button', cls: 'btn-p' }, `${M12.ico('swap')}<span>Swap to hydrogen</span>`);
           let on = false;
           b.addEventListener('click', () => {
             on = !on; b.querySelector('span').textContent = on ? 'Back to kerosene' : 'Swap to hydrogen';
             const a = on ? 0 : 1, z = on ? 1 : 0;
-            if (M12.state().rm) M12.stage.set({ h2: z }); else { const off = M12.tween(2200, k => M12.stage.set({ h2: a + (z - a) * k })); ctx.onLeave(off); }
+            if (M12.state().rm) { M12.stage.set({ h2: z }); show(z); } else { const off = M12.tween(2200, k => { const x = a + (z - a) * k; M12.stage.set({ h2: x }); show(x); }); ctx.onLeave(off); }
             M12.stage.labels(on ? ['lh2', 'rows'] : ['fuel', 'cabin']);
-            ro.set('m', on ? 120 / 43 : 1); ro.set('v', on ? 4 : 1);
           });
-          ro.set('m', 1); ro.set('v', 1);
+          show(fr);
           host.append(b, ro.el, K.note(SAFETY));
         }
       },
@@ -142,7 +144,7 @@
           { h1: 'A flask that must never be left alone.',
             like: 'A vacuum flask keeps tea hot all day; crushed ice melts faster than one block.',
             body: 'However well you wrap it, some heat leaks in. The liquid answers by boiling. Gas builds up, pressure rises, and eventually you must vent it or use it. In flight the engines drink more than the tank boils. Parked overnight is the problem.',
-            state: ctx => tankState(P2.tank(1000, ctx.mem.ins || 'foam', ctx.mem.th || .15, .35), { t: ctx.mem.th || .15 }), pose: 'tank', labels: ['lh2', 'ins', 'vent'],
+            state: ctx => tankState(P2.tank(1000, ctx.mem.ins || 'foam', ctx.mem.th || .15, .35), { t: ctx.mem.th || .15, extra: { insType: ctx.mem.ins || 'foam' } }), pose: 'tank', labels: ['lh2', 'ins', 'vent'],
             instr: insInstr, mount: insMount }
         ]
       },
@@ -187,7 +189,7 @@
       try: {
         h1: 'Design the tank.',
         body: 'Three lights. Range, insulation and the tank’s own weight all fight each other.', level: 2,
-        state: ctx => tankState(P2.tank(ctx.mem.tR || 1800, ctx.mem.tI || 'foam', ctx.mem.tT || .15, ctx.mem.tG || .3), { t: ctx.mem.tT || .15 }), pose: 'tank', labels: ['lh2', 'rows'],
+        state: ctx => tankState(P2.tank(ctx.mem.tR || 1800, ctx.mem.tI || 'foam', ctx.mem.tT || .15, ctx.mem.tG || .3), { t: ctx.mem.tT || .15, extra: { insType: ctx.mem.tI || 'foam' } }), pose: 'tank', labels: ['lh2', 'rows'],
         instr: tryInstr, mount: tryMount
       },
       deeper: { where: 'sheet', title: 'What the research is about', level: 4,

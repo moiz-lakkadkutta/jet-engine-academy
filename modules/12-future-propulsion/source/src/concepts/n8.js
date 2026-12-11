@@ -27,6 +27,10 @@
     const s2 = UI.slider({ name: 'Current drawn', min: .05, max: 1, step: .01, value: m.cur, fmt: v => v < .3 ? 'trickle' : v > .75 ? 'flat out' : 'cruise', onInput: v => { m.cur = v; upd(); } });
     const row = el('div', { cls: 'p2row' }); row.appendChild(b);
     host.append(s.el, row, cap, s2.el); upd();
+    /* first visit: crack the cell open a little on its own, so the gap (and the slider's job) is obvious */
+    if (!m.teased && m.ex < .05) { m.teased = true; const t0 = performance.now(), go = now => { if (!s.el.isConnected || m.ex > .4 || m.touched) return; const k = Math.min(1, (now - t0 - 500) / 1100); if (k > 0) { m.ex = .32 * (1 - Math.pow(1 - k, 3)); s.set(m.ex, true); M12.stage.set({ explode: m.ex }); } if (k < 1) requestAnimationFrame(go); else upd(); };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { m.ex = .32; s.set(m.ex, true); upd(); } else requestAnimationFrame(go); }
+    s.el.addEventListener('pointerdown', () => { m.touched = true; }, { once: true });
   }
 
   /* ---------- intuition B: the polarisation curve ---------- */

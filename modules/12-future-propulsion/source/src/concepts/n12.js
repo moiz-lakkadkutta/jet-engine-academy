@@ -47,7 +47,7 @@
 
   /* ---------- intuition B: swallow the wake ---------- */
   function bliInstr(ctx, host) {
-    const ro = UI.readouts([{ id: 's', label: 'Power for the same thrust', unit: '%', fmt: v => '−' + v.toFixed(0), hl: true }, { id: 'v', label: 'Air into the fan', unit: 'm/s' }], ctx.phone() ? { row: true } : undefined);
+    const ro = UI.readouts([{ id: 's', label: 'Power for the same thrust', unit: '%', fmt: v => Math.round(v) >= 1 ? '−' + v.toFixed(0) : Math.round(v) <= -1 ? '+' + (-v).toFixed(0) : '0', hl: true }, { id: 'v', label: 'Air into the fan', unit: 'm/s' }], ctx.phone() ? { row: true } : undefined);
     host.appendChild(ro.el); ctx.mem.lro = ro; ctx.mem.lupd && ctx.mem.lupd();
   }
   function bliMount(ctx, host) {
@@ -85,10 +85,9 @@
   function tryInstr(ctx, host) {
     const lt = UI.lights(ctx.phone() ? [{ id: 'l', label: 'Lands ≤45 m/s' }, { id: 'd', label: 'Drag −10%' }] : [{ id: 'l', label: 'Lands at 45 m/s or slower' }, { id: 'd', label: 'Cruise drag −10% or better' }]);
     const ro = UI.readouts([{ id: 'v', label: 'Landing speed', unit: 'm/s', dec: 1, hl: true }, { id: 'd', label: 'Cruise drag', unit: '%', fmt: v => v > .05 ? '−' + v.toFixed(1) : '0' }, { id: 'b', label: 'Lift boost', fmt: v => '×' + v.toFixed(2) }], ctx.phone() ? { row: true } : undefined);
-    if (ctx.phone()) { lt.el.classList.add('p2lt'); ctx.mem.ptop = lt.el; host.append(ro.el); } else host.append(lt.el, ro.el); ctx.mem.tlt = lt; ctx.mem.tro = ro; ctx.mem.tupd && ctx.mem.tupd();
+    if (ctx.phone()) { lt.el.classList.add('p2lt'); ctx.pin(lt.el); host.append(ro.el); } else host.append(lt.el, ro.el); ctx.mem.tlt = lt; ctx.mem.tro = ro; ctx.mem.tupd && ctx.mem.tupd();
   }
   function tryMount(ctx, host) {
-    if (ctx.phone() && ctx.mem.ptop) host.appendChild(ctx.mem.ptop);
     const m = ctx.mem; if (m.tN == null) { m.tN = 4; m.tV = 1.6; m.tA = 1; }
     const fb = UI.feedback('target');
     const upd = () => {
