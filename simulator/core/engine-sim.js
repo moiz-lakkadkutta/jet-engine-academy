@@ -969,7 +969,7 @@
       let x = 0; const push = (id, a, dx) => { if (!a) return; g.stations.push({ id, x_m: x, rHub_m: a.rHub, rTip_m: a.rTip }); x += dx; };
       const fan = F.hasFan ? ann(ds['2'], 0.62, S.arch === 'mixedTurbofan' ? 0.33 : 0.30) : null;
       const comp2 = ann(F.hasFan ? ds['21'] : ds['2'], 0.55, F.hasFan ? 0.55 : 0.4);
-      const c25 = ann(ds['25'], 0.5, 0.55), c3 = ann(ds['3'], 0.28, 0.88), t4 = ann(ds['41'], 0.25, 0.86), t44 = ann(ds['44'], 0.4, 0.75), t5 = ann(ds['5'], 0.45, 0.55);
+      const c25 = ann(ds['25'], 0.5, 0.55), c3 = ann(ds['3'], 0.28, 0.88), t4 = ann(ds['41'], 0.2, 0.9), t44 = ann(ds['44'], 0.35, 0.8), t5 = ann(ds['5'], 0.4, 0.62), t5m = ann(ds['5'], 0.3, 0.72);
       const st_ = (PR, perStage) => Math.max(1, Math.ceil(Math.log(PR) / Math.log(perStage) - 0.05));
       if (F.hasFan) g.stages.fan = S.fan.PR > 2.2 ? st_(S.fan.PR, 1.6) : 1;
       if (F.hasLpc) g.stages.lpc = st_(S.lpc.PR, S.arch === 'turbojet2' ? 1.35 : 1.25);
@@ -977,9 +977,9 @@
       const rm = a => a ? (a.rTip + a.rHub) / 2 : 0.2;
       const loadStages = (comp, N, a, psi) => { if (!comp) return 0; const U = N * Math.PI / 30 * rm(a); return Math.max(1, Math.ceil(comp.power_W / comp.Win / (psi * U * U) - 0.15)); };
       const hpt = r.components.hpt, lpt = r.components.lpt;
-      if (hpt) { hpt.Win = ds['41'].W; g.stages.hpt = loadStages(hpt, d.spools.HP.N_rpm, t4, 2.0); }
-      if (lpt) { lpt.Win = ds['45'].W; g.stages.lpt = loadStages(lpt, d.spools.LP.N_rpm, t5, 2.4); }
-      if (r.components.pt) { r.components.pt.Win = ds['45'].W; g.stages.pt = loadStages(r.components.pt, S.pt.N_rpm, t5, 2.0); }
+      if (hpt) { hpt.Win = ds['41'].W; g.stages.hpt = loadStages(hpt, d.spools.HP.N_rpm, t4, 2.4); }
+      if (lpt) { lpt.Win = ds['45'].W; g.stages.lpt = loadStages(lpt, d.spools.LP.N_rpm, t5m, 2.0); }
+      if (r.components.pt) { r.components.pt.Win = ds['45'].W; g.stages.pt = loadStages(r.components.pt, S.pt.N_rpm, t5m, 1.6); }
       const chord = a => Math.max(0.03, (a ? a.rTip - a.rHub : 0.1) * 0.9);
       if (fan) { push('2', fan, chord(fan) * 1.6 * g.stages.fan); }
       if (F.hasLpc) push('24', comp2, chord(comp2) * 1.2 * g.stages.lpc);
@@ -1096,7 +1096,11 @@
     }
     _pla(op) {
       const p = Math.max(0, Math.min(1, op.control.value)), S = this.spec, F = this.F;
-      const rt = this._rating(Object.assign({}, op, { control: { mode: 'rating' } }));
+      const ck = JSON.stringify([op.alt_m, op.mach, op.dT_K, op.afterburner, op.health, op.bleed, op.offtake, op.vsv, op.ptN_rpm]);
+      this._rc = this._rc || new Map();
+      let rt = this._rc.get(ck);
+      if (!rt) { rt = this._rating(Object.assign({}, op, { control: { mode: 'rating' } })); if (rt.converged) { this._rc.set(ck, rt); if (this._rc.size > 200) this._rc.delete(this._rc.keys().next().value); } }
+      else this.last = rt;
       if (!rt.converged) return rt;
       if (p >= 0.999) { rt.pla = p; return rt; }
       if (F.hasPT) { const P = rt.shaftPower_W * (0.08 + 0.92 * p); const r = this._solve(Object.assign({}, op, { control: { mode: 'shaftPower', value: P } }), rt); r.pla = p; return r; }
