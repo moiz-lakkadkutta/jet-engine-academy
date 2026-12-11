@@ -1,0 +1,32 @@
+part,item,value,unit
+a,stub value fan discs,525.0,k$
+a,stub value core discs,600.0,k$
+a,stub value lpt discs,450.0,k$
+b,"Matched build: HPC full, combustor light, HPT full, keep old discs",522.0,$ per flight
+b,Everything full + new core discs,621.0,$ per flight
+b,Everything full + all new discs,718.5,$ per flight
+b,Leave everything (contrast),2345.9,$ per flight
+c,"defaults (1.8 h, 3,000 h/yr, 10%, clean, 800 $/t): total",1669.3,$ per flight hour
+c,"defaults (1.8 h, 3,000 h/yr, 10%, clean, 800 $/t): flights on wing",12000,flights
+c,1-hour flights: total,1959.3,$ per flight hour
+c,1-hour flights: flights on wing,13043,flights
+c,6-hour flights: total,1415.4,$ per flight hour
+c,6-hour flights: flights on wing,8451,flights
+c,no thrust reduction: total,1698.9,$ per flight hour
+c,no thrust reduction: flights on wing,10000,flights
+c,20% thrust reduction: total,1639.6,$ per flight hour
+c,20% thrust reduction: flights on wing,15000,flights
+c,sandy air: total,1758.1,$ per flight hour
+c,sandy air: flights on wing,7500,flights
+c,hot air: total,1706.3,$ per flight hour
+c,hot air: flights on wing,9600,flights
+d,"PV pay per visit, mean",5284,k$
+d,"PV pay per visit, 5th pct",4637,k$
+d,"PV pay per visit, 95th pct",6734,k$
+d,PV by the hour,5701,k$
+d,"PV pay per visit, mean (true-up)",5334,k$
+d,"PV pay per visit, 5th pct (true-up)",4687,k$
+d,"PV pay per visit, 95th pct (true-up)",6785,k$
+d,PV by the hour (true-up),5701,k$
+d,"PV of unplanned removals, mean",647,k$
+d,"PV of unplanned removals, 95th pct",2098,k$

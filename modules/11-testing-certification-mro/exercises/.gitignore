@@ -1,0 +1,6 @@
+# Downloaded NASA files and generated CSVs stay on your computer (see get_cmapss.md)
+data/
+# Your own answers written by E3_engine_economics.py
+E3_my_answers.csv
+__pycache__/
+.ipynb_checkpoints/
