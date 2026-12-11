@@ -1,0 +1,27 @@
+# Jet Engine Academy
+
+A from-scratch-to-PhD course on jet engines, told as the story of one engine, ESN 011. It has 22 learner pages: the knowledge tree, 13 modules and 7 simulators (Engine Lab, Workbench, Experimental, Life, Transients, Shape Lab, Workshop), plus a course hub still to be built. Each page is published as one self-contained HTML file. Shared physics, tokens and test code live in `kit/`; the shared engine model lives in `simulator/core/`.
+
+## Read first
+
+- `README.md`: the quality gate and the course style guide. Anything below the gate gets rebuilt, not patched.
+- `design/story.md`: the story bible (ESN 011, the acts, each chapter's copy).
+- `kit/README.md`: what the kit holds and how a page uses it.
+- `tools/pages.json` and `<page folder>/page.json`: the page registry. page.json says how the page is built today (`build`), whether it is still on its own build (`legacy`), its sources, what it loads from outside its folder (`deps`, `cdn`) and the recorded hashes.
+- `CREW.md`: the lane contract, for anyone working on one page in a lane.
+
+## Lane rules
+
+1. **Write only in your folder.** A lane edits its own page folder and nothing else. Shared files (`kit/`, `simulator/core/`, `tools/`, `tools/pages.json`, other pages) belong to the conductor; ask through a kit change request (see `CREW.md`).
+2. **Keep the hook, the lessons and the interactions.** Every concept, step, control and piece of copy a learner has today is still there after your change unless the owner agreed to remove it.
+3. **No copied kit code, no private colour scales, no ESN 011 numbers outside the shared reference once it exists.** Use the kit by `data-inline`; never paste it. Temperature and other colours come from the kit's tokens. ESN 011's numbers come from one shared source, not typed into a page.
+4. **Never weaken a test.** Don't delete, loosen, skip or re-baseline a check to make it pass. If a check is wrong, say so in the PR and let the conductor decide.
+
+## Build and test
+
+- `node tools/test.mjs`: every check (kit physics, the core, page self-tests that run in node, built pages fresh, page registry complete, page hashes current, the core consumers' tests). It must be green before and after every change.
+- `node tools/build.mjs`: builds the pages migrated to the kit build (entries with `src` in `tools/pages.json`). `--check` fails on any stale page.
+- A legacy page builds with the command in its page.json `build` field (`null` means its `index.html` is the authored file). Its `preflight` field names the tools the build needs and which were missing when it was registered.
+- After changing a page's sources or rebuilding it, record its hashes: `node tools/page-hash.mjs <page folder>`. The test names any page whose sources, published file or deps (core bundle, kit files) changed since then.
+
+gstack:verify: node tools/test.mjs
