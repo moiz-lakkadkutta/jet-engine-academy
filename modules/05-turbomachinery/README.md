@@ -1,6 +1,10 @@
 # Turbomachinery aerodynamics
 
-Status: not started. A module thread will build `index.html` here.
+Status: first version shipped. Open [`index.html`](index.html) in a browser.
+
+**What's inside:** a living 3D compressor stage (also fan, centrifugal impeller and turbine modes) with Shaft speed and Air flow sliders, a live pressure gauge, live velocity triangles and a stage you can stall. 13 lessons from Beginner to PhD, each with Hook, Intuition, In the engine, The maths, Try it, Go deeper and Check yourself (61 quiz questions), about 28 interactive widgets (Smith chart stage shaper, compressor map with surge margin, Moore-Greitzer stall/surge simulator, Campbell diagram, Tyler-Sofrin cut-off and more), a hands-on lab with an in-page meanline calculator, Python starter code and a Rotor 37 CFD path, and an analogies table. Self-test: `window.__turbo.selfTest()` in the browser console.
+
+**Rebuild the page:** `python3 src/build.py` concatenates `src/` into `index.html`. The design spec is in `design/spec.md`; physics checks are in `exercises/physics-checks/`; the worked meanline solution is `exercises/meanline_solution.py`.
 
 ## Scope
 
