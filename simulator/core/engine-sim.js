@@ -220,9 +220,9 @@
     const npos = n => Math.max(n, 0.02);
     function ev(n, beta) {
       const nn = npos(n), wc = A * Math.pow(nn, fe), ps = B * Math.pow(nn, pe);
-      const w = wc * (1 - beta * wid(nn));
+      const w = wc * (beta >= 0 ? 1 - beta * wid(nn) : 1 - beta * wid(nn) * Math.exp(beta));
       const ob = 1 - beta;
-      const p = beta <= 1 ? ps * (1 - C * ob * ob) : ps * (1 + 0.15 * (beta - 1));
+      const p = beta > 1 ? ps * (1 + 0.15 * (beta - 1)) : beta >= 0 ? ps * (1 - C * ob * ob) : ps * (1 - C) * Math.exp(beta * 2 * C / (1 - C));
       const db = beta - bd;
       const eta = (1 - kN * (nn - 1) ** 2) - (db < 0 ? kC * db * db : kS * db * db);
       return { w, p, eta: Math.max(0.25, eta) };
@@ -500,7 +500,8 @@
       }
       if (!r.converged) throw new SpecError('design', r.error || 'Design point failed.');
       this.designPoint = r; this.sized.W2 = W; this.last = r;
-      this.designOp = op;
+      this.designOp = op; r.op = op;
+      const u0 = this._unknowns({ control: { mode: 'T4' } }); r._keys = u0.map(v => v.k); r._xv = u0.map(v => v.v);
     }
     _autoCooling() {
       const S = this.spec, a = atmosphere(S.design.alt_m, S.design.dT_K), t = totalFromStatic(a.T, a.P, S.design.mach);
@@ -561,7 +562,7 @@
       res.components = { inlet: { recovery: res.rec, recoveryMax: res.recMax, regime: res.regime, spillage: res.spill }, burner: { T4: st4.Tt, FAR: st4.f, Wf, dPqP: S.ramjet.burner_dPqP, heatRelease_W: Wf * S.burner.eta * S.burner.LHV }, nozzle: noz };
       this._perf(res, am, f0, [{ W: st4.W, V: noz.Ve }], Wf, 0);
       res.limits = [
-        { id: 'T4', label: 'Burner exit temperature', value: st4.Tt, max: S.limits.T4_K },
+        { id: 'T4', label: 'Burner exit temperature', value: st4.Tt, max: S.limits.T4_K, unit: 'K' },
         { id: 'inletBuzz', label: 'Inlet spillage (buzz risk)', value: res.spill, max: 0.12 },
         { id: 'flameout', label: 'Fuel-air ratio vs stoichiometric', value: st4.f, max: 0.0676 }
       ].map(l => Object.assign(l, { margin: 1 - l.value / l.max, violated: l.value > l.max }));
@@ -598,7 +599,8 @@
       const hv = (k, f) => (H[k] && H[k][f]) || 0;
       const vsv = op.vsv ?? (S.hpc.vsv || 0);
       const bleeds = bleedList(S, op.bleed || {}, H);
-      const handling = (op.bleed && op.bleed.handling != null) ? op.bleed.handling : (S.bleed.handling || 0);
+      let handling = (op.bleed && op.bleed.handling != null) ? op.bleed.handling : (S.bleed.handling || 0);
+      const vbvAuto = !(op.bleed && op.bleed.handling != null) && S.bleed.vbv !== false && F.hasLpc && !D;
       const bypBleed = (op.bleed && op.bleed.bypass != null) ? op.bleed.bypass : (S.bleed.bypass || 0);
       const offHP = (op.offtake && op.offtake.HP_W != null) ? op.offtake.HP_W : S.offtake.HP_W;
       const offLP = (op.offtake && op.offtake.LP_W != null) ? op.offtake.LP_W : S.offtake.LP_W;
@@ -683,6 +685,7 @@
         if (F.hasLpc) {
           if (D) { st21d.W = W2 / (1 + S.BPR); lpcR = comp('lpc', st21d, NLx, null, false); }
           else lpcR = comp('lpc', st21d, NLx, x.bLpc, true);
+          if (vbvAuto) { const nn = lpcR.n; handling += (S.bleed.vbvMax ?? 0.08) * Math.min(1, Math.max(0, (0.85 - nn) / 0.35)) ** 1.5; }
           Wcore = st21d.W; st24 = ST(Wcore, lpcR.o.T, lpcR.o.P);
           st25 = duct(st24, S.ducts.lpcHpc); st25.W = Wcore * (1 - handling);
           hpcR = comp('hpc', st25, NHx, D ? null : x.bHpc, false);
@@ -698,6 +701,7 @@
       } else {
         if (F.hasLpc) { // two-spool turbojet
           st2.W = D ? Z.W2 : 0; lpcR = comp('lpc', st2, NLx, x && x.bLpc, !D); W2 = st2.W; Wcore = W2;
+          if (vbvAuto) { const nn = lpcR.n; handling += (S.bleed.vbvMax ?? 0.08) * Math.min(1, Math.max(0, (0.85 - nn) / 0.35)) ** 1.5; }
           st24 = ST(W2, lpcR.o.T, lpcR.o.P); st25 = duct(st24, S.ducts.lpcHpc); st25.W = W2 * (1 - handling);
           hpcR = comp('hpc', st25, NHx, D ? null : x.bHpc, false);
           if (!D) res.push((corr(st25).Wc - hpcR.WcMap) / Z.hpc.Wc);
@@ -1018,9 +1022,17 @@
       op = Object.assign({ alt_m: 0, mach: 0, dT_K: 0, control: { mode: 'T4', value: this.spec.burner.T4_K } }, op);
       if (!op.control.mode) op.control = { mode: 'T4', value: op.control.value };
       if (this.spec.arch === 'ramjet') { const r = this._ramjet(op, false); return r; }
-      if (op.control.mode === 'rating') return this._rating(op);
-      if (op.control.mode === 'PLA') return this._pla(op);
-      return this._solve(op);
+      const go = () => op.control.mode === 'rating' ? this._rating(op) : op.control.mode === 'PLA' ? this._pla(op) : this._solve(op);
+      let r = go();
+      if (!r.converged && this.designPoint && !op.guess) {
+        /* the warm start can lead astray after a long path through the envelope: retry once from a clean state */
+        const keep = [this.last, this._rc, this._ic];
+        this.last = this.designPoint; this._rc = null; this._ic = null;
+        const r2 = go();
+        if (r2.converged) return r2;
+        [this.last, this._rc, this._ic] = keep;
+      }
+      return r;
     }
     _solve(op, guess) {
       const u = this._unknowns(op);
@@ -1031,9 +1043,16 @@
       const toX = arr => { const o = {}; keys.forEach((k, i) => o[k] = arr[i]); return o; };
       const F = arr => { try { const rr = this._march(op, toX(arr), false); return rr._res; } catch (e) { return arr.map(() => NaN); } };
       let sol = newton(F, u.map(v => v.v), { maxStep: u.map(v => v.step), lo: u.map(v => v.lo), hi: u.map(v => v.hi), tol: 1e-8 });
+      if (!sol.ok && start && start.converged && start._xv) sol = this._walk(op, u, keys, start) || sol;
+      if (!sol.ok && start !== this.designPoint) sol = this._walk(op, u, keys, this.designPoint) || sol;
       if (!sol.ok) {
-        // continuation from the design point (or last good point) in corrected-T4 space, then to the requested control
+        // continuation from the design point in corrected-T4 space, then to the requested control
         sol = this._continuation(op, u, keys, F);
+      }
+      const plausible = xx => { try { const q = this._march(op, toX(xx), false), c = q.components; return ['fan', 'lpc', 'hpc'].every(k => !c[k] || (c[k].beta > -0.7 && c[k].beta < 1.45)) && ['hpt', 'lpt', 'pt'].every(k => !c[k] || c[k].eff > 0.55) && !(q.BPR < 0); } catch (e) { return false; } };
+      if (sol.ok && !plausible(sol.x)) {
+        const alt = this._walk(op, u, keys, this.designPoint);
+        if (alt && alt.ok && plausible(alt.x)) sol = alt;
       }
       let r;
       try { r = this._march(op, toX(sol.x), false); } catch (e) { if (typeof process !== "undefined" && process.env.SIMDEBUG) console.error(e.stack); r = { converged: false, error: e.message, stations: {}, components: {}, spools: {}, warnings: [], limits: [] }; return r; }
@@ -1042,6 +1061,24 @@
       this._finish(r);
       if (r.converged) this.last = r;
       return r;
+    }
+    /* homotopy from a converged point: walk flight condition and control target together, adaptive steps */
+    _walk(op, u, keys, from) {
+      const mode = op.control.mode, q = CONTROL_Q[mode]; if (!q) return null;
+      const d = this.designPoint; from._dWf = d.Wf_kgps; from._dFn = Math.abs(d.Fn_N) || 1; from._dPow = d.shaftPower_W || 1;
+      const fo = from.op || {}, v0 = q(from)[0], vT = op.control.value;
+      const a0 = fo.alt_m ?? op.alt_m, m0 = fo.mach ?? op.mach, t0 = fo.dT_K ?? op.dT_K;
+      let x = u.map(v => { const i = from._keys.indexOf(v.k); return i >= 0 ? from._xv[i] : (v.k === 'T4' ? from.stations['4'].Tt : v.v); });
+      let t = 0, h = 0.25, it = 0, n = 0;
+      const toX = arr => { const o = {}; keys.forEach((k, i) => o[k] = arr[i]); return o; };
+      while (t < 1 - 1e-12 && n < 80) {
+        n++; const tn = Math.min(1, t + h);
+        const o = Object.assign({}, op, { alt_m: a0 + (op.alt_m - a0) * tn, mach: m0 + (op.mach - m0) * tn, dT_K: t0 + ((op.dT_K || 0) - t0) * tn, control: { mode, value: v0 + (vT - v0) * tn } });
+        const Fi = arr => { try { return this._march(o, toX(arr), false)._res; } catch (e) { return arr.map(() => NaN); } };
+        const s = newton(Fi, x, { maxStep: u.map(v => v.step), lo: u.map(v => v.lo), hi: u.map(v => v.hi), maxIt: 25 }); it += s.it;
+        if (s.ok) { x = s.x; t = tn; h = Math.min(0.5, h * 1.6); } else { h *= 0.4; if (h < 0.002) return null; }
+      }
+      return t >= 1 - 1e-12 ? { x, ok: true, it, norm: 0 } : null;
     }
     _continuation(op, u, keys, F) {
       const base = this.designPoint, d = this.designOp, steps = 10;
@@ -1104,9 +1141,17 @@
       if (!rt.converged) return rt;
       if (p >= 0.999) { rt.pla = p; return rt; }
       if (F.hasPT) { const P = rt.shaftPower_W * (0.08 + 0.92 * p); const r = this._solve(Object.assign({}, op, { control: { mode: 'shaftPower', value: P } }), rt); r.pla = p; return r; }
-      const key = F.hasLP ? 'N1' : 'N2', top = rt.spools[F.hasLP ? 'LP' : 'HP'].NRel, idle = F.hasLP ? S.control.idleN1 + 0.08 : S.control.idleN2;
+      const key = F.hasLP ? 'N1' : 'N2', top = rt.spools[F.hasLP ? 'LP' : 'HP'].NRel;
+      // idle: a minimum core speed (higher in flight, as real flight idle), cached per flight condition
+      this._ic = this._ic || new Map(); let idle = this._ic.get(ck);
+      if (idle == null) {
+        const n2i = Math.min(0.9, S.control.idleN2 + 0.14 * Math.min(1, (op.mach || 0) / 0.8) + 0.05 * Math.min(1, (op.alt_m || 0) / 11000));
+        const ri = this._solve(Object.assign({}, op, { control: { mode: 'N2', value: n2i } }), rt);
+        idle = ri.converged ? (F.hasLP ? ri.spools.LP.NRel : ri.spools.HP.NRel) : (F.hasLP ? Math.max(S.control.idleN1, 0.3 + 0.3 * (op.mach || 0)) : n2i);
+        idle = Math.min(idle, top * 0.95); this._ic.set(ck, idle);
+      }
       const target = idle + (top - idle) * Math.pow(p, 0.8);
-      const r = this._solve(Object.assign({}, op, { control: { mode: key, value: target } }), rt); r.pla = p; return r;
+      const r = this._solve(Object.assign({}, op, { control: { mode: key, value: target } }), rt); r.pla = p; r.idleNRel = idle; return r;
     }
 
     sweep(op, key, values) {
