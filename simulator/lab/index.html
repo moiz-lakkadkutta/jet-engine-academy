@@ -941,7 +941,7 @@ function drawFlat() {
   const w = svg.clientWidth || innerWidth, h = svg.clientHeight || innerHeight; svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   const st = S.res.stations, g = S.eng.designPoint.geometry, a = S.spec.arch;
   if (!g || !g.stations || g.stations.length < 2) { svg.innerHTML = `<text x="${w / 2}" y="${h * 0.4}" text-anchor="middle" fill="var(--ink2)" font-size="16">Ramjet: inlet, burner, nozzle</text>`; return; }
-  const L = g.length_m, R = g.fanDiameter_m / 2, sc = Math.min(w * 0.5 / L, h * 0.22 / R), cx = w * (isPhone() ? 0.5 : 0.48) - L * sc / 2, cy = isPhone() ? h * 0.25 : h * 0.42;
+  const L = g.length_m, R = g.fanDiameter_m / 2, sc = Math.min(w * (innerWidth > 900 ? 0.36 : 0.6) / L, h * (isPhone() ? 0.16 : 0.18) / R), cx = w * (isPhone() ? 0.5 : 0.48) - L * sc / 2, cy = isPhone() ? h * 0.25 : h * 0.42;
   const X = v => cx + v * sc, Yp = v => cy - v * sc, Yn = v => cy + v * sc;
   let s = '';
   const seq = g.stations; const tk = { '2': '2', '24': '24', '25': '25', '25b': '25', '3': '3', '4': '4', '44': '44', '5': '5' };
