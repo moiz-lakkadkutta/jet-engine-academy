@@ -1,0 +1,1893 @@
+{
+ "modules": [
+  {
+   "key": "F",
+   "name": "Foundations: maths, physics & computing",
+   "scope": "The toolkit every later module leans on: algebra and units, calculus, linear algebra, ODEs and PDEs, Newtonian mechanics and vibration, probability, numerical methods, optimisation and scientific Python, plus CAD. Taught \"just enough, just in time\" with jet-engine examples (blade-tip speed, spool inertia, thrust unit conversions), climbing to continuum mechanics and spectral methods needed for PhD-level CFD and structures. Practical: a set of Python notebooks that become the computing backbone for every other module.",
+   "concepts": [
+    {
+     "id": "f1",
+     "name": "Algebra, trigonometry & units",
+     "level": 1,
+     "prerequisites": [],
+     "summary": "Manipulating equations, angles and SI or imperial units; dimensional analysis catches most engineering mistakes.",
+     "handsOn": "Convert 100,000 lbf of thrust to kN and a fuel flow in lb/h to kg/s, then check each by dimensional analysis."
+    },
+    {
+     "id": "f2",
+     "name": "Calculus",
+     "level": 1,
+     "prerequisites": [
+      "f1"
+     ],
+     "summary": "Derivatives and integrals: rates of change, areas and the language of every conservation law.",
+     "handsOn": null
+    },
+    {
+     "id": "f3",
+     "name": "Vectors & linear algebra",
+     "level": 2,
+     "prerequisites": [
+      "f2"
+     ],
+     "summary": "Vectors, matrices, eigenvalues; needed for velocity triangles, stress tensors and vibration modes.",
+     "handsOn": null
+    },
+    {
+     "id": "f4",
+     "name": "Ordinary differential equations",
+     "level": 2,
+     "prerequisites": [
+      "f2"
+     ],
+     "summary": "First and second order ODEs, damping and response; models spool dynamics, heat-up and control loops.",
+     "handsOn": null
+    },
+    {
+     "id": "f5",
+     "name": "Newtonian mechanics & statics",
+     "level": 1,
+     "prerequisites": [
+      "f1"
+     ],
+     "summary": "Forces, moments, momentum and free-body diagrams: where thrust comes from.",
+     "handsOn": null
+    },
+    {
+     "id": "f6",
+     "name": "Dynamics & vibration basics",
+     "level": 2,
+     "prerequisites": [
+      "f5",
+      "f4"
+     ],
+     "summary": "Rigid-body rotation, inertia, natural frequency and resonance of spring-mass systems.",
+     "handsOn": "Measure the natural frequency of a ruler clamped to a desk with a phone accelerometer app and compare with theory."
+    },
+    {
+     "id": "f7",
+     "name": "Probability & statistics",
+     "level": 2,
+     "prerequisites": [
+      "f2"
+     ],
+     "summary": "Distributions, regression and uncertainty; the basis of reliability, lifing and health monitoring.",
+     "handsOn": null
+    },
+    {
+     "id": "f8",
+     "name": "Numerical methods",
+     "level": 3,
+     "prerequisites": [
+      "f3",
+      "f4"
+     ],
+     "summary": "Root finding, interpolation, quadrature, ODE integrators and linear solvers.",
+     "handsOn": "Write a Newton-Raphson solver and use it to find the Mach number for a given area ratio."
+    },
+    {
+     "id": "f9",
+     "name": "Scientific programming in Python",
+     "level": 2,
+     "prerequisites": [
+      "f2"
+     ],
+     "summary": "NumPy, SciPy and Matplotlib; the tool you will use for every calculation in this tree.",
+     "handsOn": "Set up a Jupyter environment and plot the ISA standard atmosphere from 0 to 15 km."
+    },
+    {
+     "id": "f10",
+     "name": "Engineering drawing & CAD",
+     "level": 2,
+     "prerequisites": [
+      "f1"
+     ],
+     "summary": "Reading drawings, tolerances and 3D modelling in a tool such as FreeCAD or Onshape.",
+     "handsOn": "Model a simple compressor blade and disc in FreeCAD or Onshape from published dimensions."
+    },
+    {
+     "id": "f11",
+     "name": "Tensor calculus & continuum mechanics",
+     "level": 4,
+     "prerequisites": [
+      "f3",
+      "f4"
+     ],
+     "summary": "Stress and strain tensors and the general balance laws that unify fluids and solids.",
+     "handsOn": null
+    },
+    {
+     "id": "f12",
+     "name": "PDEs & spectral methods",
+     "level": 4,
+     "prerequisites": [
+      "f4",
+      "f8"
+     ],
+     "summary": "Wave, heat and Navier-Stokes type equations, Fourier analysis and their numerical solution.",
+     "handsOn": null
+    },
+    {
+     "id": "f13",
+     "name": "Optimisation methods",
+     "level": 3,
+     "prerequisites": [
+      "f3",
+      "f8"
+     ],
+     "summary": "Gradient-based and evolutionary optimisation, constraints and adjoints.",
+     "handsOn": null
+    }
+   ]
+  },
+  {
+   "key": "A",
+   "name": "How jet engines work: architectures & history",
+   "scope": "The orientation module. Thrust from momentum, the five-part gas turbine, station numbering, and every architecture: turbojet, turbofan, turboprop, turboshaft, ramjet and scramjet, APU, multi-spool and geared layouts, afterburning military engines. History from Whittle and von Ohain to the GE9X and geared turbofans, with a comparative tour of today's engine families. Signature 3D model: an explodable turbofan cutaway with animated flow. Practical: identify every module on cutaways and teardown photos.",
+   "concepts": [
+    {
+     "id": "a1",
+     "name": "Newton's third law & thrust",
+     "level": 1,
+     "prerequisites": [
+      "f5"
+     ],
+     "summary": "An engine pushes air backwards so the air pushes the engine forwards; thrust equals mass flow times velocity change.",
+     "handsOn": "Inflate a balloon, let it go along a string, and estimate its thrust from the travel time."
+    },
+    {
+     "id": "a2",
+     "name": "Anatomy of a gas turbine",
+     "level": 1,
+     "prerequisites": [
+      "a1"
+     ],
+     "summary": "Inlet, compressor, combustor, turbine and nozzle, and what each does to the air.",
+     "handsOn": null
+    },
+    {
+     "id": "a3",
+     "name": "Engine station numbering",
+     "level": 2,
+     "prerequisites": [
+      "a2"
+     ],
+     "summary": "The standard numbering of positions through the engine (SAE ARP755), used in every textbook and data sheet.",
+     "handsOn": null
+    },
+    {
+     "id": "a4",
+     "name": "Turbojet",
+     "level": 1,
+     "prerequisites": [
+      "a2"
+     ],
+     "summary": "The simplest jet engine: all air goes through the core and leaves as a fast, hot jet.",
+     "handsOn": null
+    },
+    {
+     "id": "a5",
+     "name": "Turbofan & bypass ratio",
+     "level": 1,
+     "prerequisites": [
+      "a4"
+     ],
+     "summary": "Most air bypasses the core and is pushed by a large fan; the key to quiet, efficient airliners.",
+     "handsOn": null
+    },
+    {
+     "id": "a6",
+     "name": "Turboprop & turboshaft",
+     "level": 1,
+     "prerequisites": [
+      "a4"
+     ],
+     "summary": "The turbine drives a propeller or a helicopter rotor through a gearbox instead of making jet thrust.",
+     "handsOn": null
+    },
+    {
+     "id": "a7",
+     "name": "Ramjets, scramjets & pulse jets",
+     "level": 2,
+     "prerequisites": [
+      "a4"
+     ],
+     "summary": "Engines with no rotating machinery, compressing air by forward speed alone.",
+     "handsOn": null
+    },
+    {
+     "id": "a8",
+     "name": "APUs & industrial derivatives",
+     "level": 2,
+     "prerequisites": [
+      "a6"
+     ],
+     "summary": "Auxiliary power units, marine and power-generation gas turbines derived from aero engines.",
+     "handsOn": null
+    },
+    {
+     "id": "a9",
+     "name": "History: Whittle to the high-bypass era",
+     "level": 1,
+     "prerequisites": [
+      "a2"
+     ],
+     "summary": "From Frank Whittle and Hans von Ohain in the 1930s through the 747's JT9D to today's giant fans.",
+     "handsOn": null
+    },
+    {
+     "id": "a10",
+     "name": "Engine families compared",
+     "level": 2,
+     "prerequisites": [
+      "a5",
+      "a9"
+     ],
+     "summary": "GE90 and GE9X, Rolls-Royce Trent, CFM LEAP, Pratt & Whitney GTF, and military F119 and F135.",
+     "handsOn": "Build a comparison table of five engines: thrust, bypass ratio, pressure ratio, fan diameter, weight."
+    },
+    {
+     "id": "a11",
+     "name": "Multi-spool & geared architectures",
+     "level": 2,
+     "prerequisites": [
+      "a5"
+     ],
+     "summary": "Two and three shafts at different speeds, and gearboxes that let the fan turn slowly.",
+     "handsOn": null
+    },
+    {
+     "id": "a12",
+     "name": "Military engines & afterburning",
+     "level": 3,
+     "prerequisites": [
+      "a11"
+     ],
+     "summary": "Low-bypass fans, reheat, variable cycles and the trade-offs of supersonic flight.",
+     "handsOn": null
+    },
+    {
+     "id": "a13",
+     "name": "Cutaway & teardown study",
+     "level": 2,
+     "prerequisites": [
+      "a3"
+     ],
+     "summary": "Recognising every part on a real engine or museum cutaway.",
+     "handsOn": "Visit a museum cutaway or use teardown photos to label every station and component, then sketch the gas path."
+    }
+   ]
+  },
+  {
+   "key": "T",
+   "name": "Thermofluids: thermodynamics, fluids & gas dynamics",
+   "scope": "First and second laws, entropy, ideal-gas properties, control-volume conservation, boundary layers and turbulence, then compressible flow: isentropic relations, choking, normal and oblique shocks, Fanno and Rayleigh flow, and finally CFD from finite volumes to LES and DNS. This is the physics language that cycles, turbomachinery, inlets and combustors are written in. 3D: draggable T-s diagrams, shock trains, a growing boundary layer. Practical: SU2 or OpenFOAM nozzle and airfoil cases.",
+   "concepts": [
+    {
+     "id": "t1",
+     "name": "First law & thermodynamic properties",
+     "level": 2,
+     "prerequisites": [
+      "f2"
+     ],
+     "summary": "Energy conservation, enthalpy, work and heat in open and closed systems.",
+     "handsOn": null
+    },
+    {
+     "id": "t2",
+     "name": "Second law & entropy",
+     "level": 2,
+     "prerequisites": [
+      "t1"
+     ],
+     "summary": "Why real processes lose work, and how entropy measures it.",
+     "handsOn": null
+    },
+    {
+     "id": "t3",
+     "name": "Ideal gas & gas properties",
+     "level": 2,
+     "prerequisites": [
+      "t1"
+     ],
+     "summary": "Specific heats, gamma, and how they change with temperature and fuel-air ratio.",
+     "handsOn": "Code temperature-dependent cp for air from NASA polynomials and compare constant-cp errors at 1,700 K."
+    },
+    {
+     "id": "t4",
+     "name": "Fluid statics & Bernoulli",
+     "level": 1,
+     "prerequisites": [
+      "f5"
+     ],
+     "summary": "Pressure, buoyancy and the trade between pressure and velocity in a flow.",
+     "handsOn": null
+    },
+    {
+     "id": "t5",
+     "name": "Control-volume conservation laws",
+     "level": 2,
+     "prerequisites": [
+      "t1",
+      "t4",
+      "f3"
+     ],
+     "summary": "Mass, momentum and energy balances on a box drawn around any component.",
+     "handsOn": null
+    },
+    {
+     "id": "t6",
+     "name": "Viscous flow & boundary layers",
+     "level": 3,
+     "prerequisites": [
+      "t5",
+      "f4"
+     ],
+     "summary": "Friction near walls, laminar and turbulent layers, separation and adverse pressure gradients.",
+     "handsOn": null
+    },
+    {
+     "id": "t7",
+     "name": "Turbulence & its modelling",
+     "level": 4,
+     "prerequisites": [
+      "t6",
+      "f12"
+     ],
+     "summary": "Turbulent energy cascade and RANS, LES and DNS approaches to predicting it.",
+     "handsOn": null
+    },
+    {
+     "id": "t8",
+     "name": "Compressible flow & isentropic relations",
+     "level": 3,
+     "prerequisites": [
+      "t3",
+      "t5"
+     ],
+     "summary": "Mach number, stagnation properties, area-velocity relation and choking.",
+     "handsOn": "Tabulate isentropic flow functions in Python and reproduce a textbook gas table."
+    },
+    {
+     "id": "t9",
+     "name": "Shocks & expansion waves",
+     "level": 3,
+     "prerequisites": [
+      "t8"
+     ],
+     "summary": "Normal and oblique shocks and Prandtl-Meyer expansions.",
+     "handsOn": "Photograph shock diamonds in a video of an afterburner and estimate the jet Mach number from their spacing."
+    },
+    {
+     "id": "t10",
+     "name": "Fanno & Rayleigh flow",
+     "level": 3,
+     "prerequisites": [
+      "t8"
+     ],
+     "summary": "Compressible flow with friction and with heat addition: the physics of ducts and combustors.",
+     "handsOn": null
+    },
+    {
+     "id": "t11",
+     "name": "Airfoil & cascade aerodynamics",
+     "level": 2,
+     "prerequisites": [
+      "t4"
+     ],
+     "summary": "Lift, drag, incidence and how blades in a row behave like wings.",
+     "handsOn": null
+    },
+    {
+     "id": "t12",
+     "name": "CFD fundamentals",
+     "level": 3,
+     "prerequisites": [
+      "t5",
+      "f8",
+      "f9"
+     ],
+     "summary": "Finite-volume discretisation, meshing, boundary conditions and verifying results.",
+     "handsOn": "Run a 2D convergent-divergent nozzle in SU2 or OpenFOAM and compare the shock position with 1D theory."
+    },
+    {
+     "id": "t13",
+     "name": "Exergy & loss accounting",
+     "level": 4,
+     "prerequisites": [
+      "t2"
+     ],
+     "summary": "Tracing where useful work is destroyed across an engine, component by component.",
+     "handsOn": null
+    },
+    {
+     "id": "t14",
+     "name": "High-fidelity CFD: LES & DNS",
+     "level": 5,
+     "prerequisites": [
+      "t7",
+      "t12"
+     ],
+     "summary": "Scale-resolving simulation, high-order schemes and exascale computing for turbomachinery.",
+     "handsOn": null
+    }
+   ]
+  },
+  {
+   "key": "C",
+   "name": "Cycle analysis & engine performance",
+   "scope": "Thermodynamic design of the whole engine: the thrust equation, Brayton cycle, thermal, propulsive and overall efficiency, specific thrust and TSFC, polytropic efficiency, on-design parametric analysis, off-design matching on component maps, ratings and flat rating, transients, deterioration, mission-based sizing and variable-cycle research. 3D: a live engine whose station temperatures and pressures update as you change bypass ratio, pressure ratio and turbine entry temperature. Practical: write a cycle model in Python, then rebuild it in pyCycle or GasTurb.",
+   "concepts": [
+    {
+     "id": "c1",
+     "name": "The thrust equation",
+     "level": 2,
+     "prerequisites": [
+      "a1",
+      "t5"
+     ],
+     "summary": "Net thrust from momentum change and nozzle pressure terms, minus ram drag.",
+     "handsOn": "Compute thrust for a turbojet given mass flow, jet velocity and flight speed, with and without a pressure term."
+    },
+    {
+     "id": "c2",
+     "name": "Ideal Brayton cycle",
+     "level": 2,
+     "prerequisites": [
+      "t2",
+      "t3"
+     ],
+     "summary": "Compression, heat addition, expansion and rejection; efficiency set by pressure ratio.",
+     "handsOn": null
+    },
+    {
+     "id": "c3",
+     "name": "Thermal, propulsive & overall efficiency",
+     "level": 2,
+     "prerequisites": [
+      "c1",
+      "c2"
+     ],
+     "summary": "Why a big slow jet beats a small fast one, and how the two efficiencies combine.",
+     "handsOn": null
+    },
+    {
+     "id": "c4",
+     "name": "Specific thrust & TSFC",
+     "level": 2,
+     "prerequisites": [
+      "c3"
+     ],
+     "summary": "The two figures of merit every engine is judged by.",
+     "handsOn": null
+    },
+    {
+     "id": "c5",
+     "name": "Component losses & polytropic efficiency",
+     "level": 3,
+     "prerequisites": [
+      "c2",
+      "t8"
+     ],
+     "summary": "Real compressors and turbines, pressure losses and why polytropic efficiency is used.",
+     "handsOn": null
+    },
+    {
+     "id": "c6",
+     "name": "Parametric on-design cycle analysis",
+     "level": 3,
+     "prerequisites": [
+      "c4",
+      "c5"
+     ],
+     "summary": "Choosing bypass ratio, pressure ratio and turbine entry temperature for a design point.",
+     "handsOn": "Write a Python turbofan cycle model and plot TSFC against specific thrust for a sweep of bypass ratios."
+    },
+    {
+     "id": "c7",
+     "name": "Off-design & component matching",
+     "level": 4,
+     "prerequisites": [
+      "c6",
+      "m4"
+     ],
+     "summary": "How components on a shaft find a joint operating point away from the design condition.",
+     "handsOn": null
+    },
+    {
+     "id": "c8",
+     "name": "Ratings & performance maps",
+     "level": 4,
+     "prerequisites": [
+      "c7"
+     ],
+     "summary": "Take-off, climb and cruise ratings, flat rating and how thrust changes with altitude and speed.",
+     "handsOn": null
+    },
+    {
+     "id": "c9",
+     "name": "Mission analysis & engine sizing",
+     "level": 4,
+     "prerequisites": [
+      "c6"
+     ],
+     "summary": "Sizing an engine for a whole aircraft mission, not one point.",
+     "handsOn": null
+    },
+    {
+     "id": "c10",
+     "name": "Transient performance",
+     "level": 4,
+     "prerequisites": [
+      "c7",
+      "f4"
+     ],
+     "summary": "Accelerations, decelerations, spool inertia, heat soakage and surge margin use.",
+     "handsOn": null
+    },
+    {
+     "id": "c11",
+     "name": "Deterioration & gas path analysis",
+     "level": 4,
+     "prerequisites": [
+      "c7"
+     ],
+     "summary": "How wear shifts component efficiencies, and inferring them from measurements.",
+     "handsOn": null
+    },
+    {
+     "id": "c12",
+     "name": "Cycle tools: GasTurb, NPSS, pyCycle",
+     "level": 3,
+     "prerequisites": [
+      "c6",
+      "f9"
+     ],
+     "summary": "Industry and open-source tools for building full engine performance models.",
+     "handsOn": "Rebuild your Python model in NASA pyCycle and match its design point within one percent."
+    },
+    {
+     "id": "c13",
+     "name": "Adaptive cycles & cycle optimisation",
+     "level": 5,
+     "prerequisites": [
+      "c9",
+      "f13"
+     ],
+     "summary": "Three-stream adaptive engines and optimising cycles with mission and technology uncertainty.",
+     "handsOn": null
+    }
+   ]
+  },
+  {
+   "key": "I",
+   "name": "Inlets, nozzles, installation & acoustics",
+   "scope": "Everything the air meets before the fan and after the turbine, and the noise it makes: subsonic and supersonic inlets, distortion, nacelles and pylons, convergent and convergent-divergent nozzles, mixers, afterburners, vectoring and thrust reversers, propulsion-airframe integration and boundary-layer ingestion. Acoustics from decibels to Lighthill's analogy, fan tones, acoustic liners and noise certification. 3D: supersonic inlet shock system, cascade reverser deployment. Practical: nozzle CFD and a phone-based noise measurement lab.",
+   "concepts": [
+    {
+     "id": "i1",
+     "name": "Subsonic inlets & lip design",
+     "level": 3,
+     "prerequisites": [
+      "t6",
+      "t8"
+     ],
+     "summary": "Delivering uniform, low-loss air to the fan at take-off, cruise and crosswind.",
+     "handsOn": null
+    },
+    {
+     "id": "i2",
+     "name": "Supersonic inlets",
+     "level": 4,
+     "prerequisites": [
+      "t9",
+      "i1"
+     ],
+     "summary": "Shock systems, ramps, bleed, buzz and unstart.",
+     "handsOn": null
+    },
+    {
+     "id": "i3",
+     "name": "Inlet distortion & fan coupling",
+     "level": 4,
+     "prerequisites": [
+      "i1",
+      "m3"
+     ],
+     "summary": "Non-uniform flow into the fan and its effect on stall margin and blade vibration.",
+     "handsOn": null
+    },
+    {
+     "id": "i4",
+     "name": "Nozzles: convergent & C-D",
+     "level": 3,
+     "prerequisites": [
+      "t8"
+     ],
+     "summary": "Choking, under- and over-expansion, and nozzle sizing.",
+     "handsOn": "Build a printed or cardboard C-D nozzle on a shop-vac or compressed air line and measure pressures."
+    },
+    {
+     "id": "i5",
+     "name": "Mixers, afterburners & vectoring",
+     "level": 4,
+     "prerequisites": [
+      "i4",
+      "b3"
+     ],
+     "summary": "Mixing core and bypass flows, reheat systems and thrust vectoring nozzles.",
+     "handsOn": null
+    },
+    {
+     "id": "i6",
+     "name": "Thrust reversers",
+     "level": 3,
+     "prerequisites": [
+      "i4"
+     ],
+     "summary": "Cascade, target and pivoting-door reversers and their loads.",
+     "handsOn": null
+    },
+    {
+     "id": "i7",
+     "name": "Nacelle & pylon integration",
+     "level": 3,
+     "prerequisites": [
+      "i1",
+      "t11"
+     ],
+     "summary": "Installed drag, interference and why engine placement matters.",
+     "handsOn": null
+    },
+    {
+     "id": "i8",
+     "name": "Acoustics basics",
+     "level": 2,
+     "prerequisites": [
+      "f2"
+     ],
+     "summary": "Sound waves, decibels, spectra and tones versus broadband noise.",
+     "handsOn": "Record take-off noise with a phone at an airport fence and plot its spectrum in Python."
+    },
+    {
+     "id": "i9",
+     "name": "Jet noise & Lighthill's analogy",
+     "level": 4,
+     "prerequisites": [
+      "i8",
+      "t7"
+     ],
+     "summary": "Turbulent mixing as a sound source and how bypass ratio reduces it.",
+     "handsOn": null
+    },
+    {
+     "id": "i10",
+     "name": "Fan noise & acoustic liners",
+     "level": 4,
+     "prerequisites": [
+      "i8",
+      "m3"
+     ],
+     "summary": "Rotor-stator tones, buzz-saw noise and honeycomb liners that absorb them.",
+     "handsOn": null
+    },
+    {
+     "id": "i11",
+     "name": "Noise certification",
+     "level": 3,
+     "prerequisites": [
+      "i8"
+     ],
+     "summary": "ICAO Annex 16 Volume I, EPNdB and the three certification points.",
+     "handsOn": null
+    },
+    {
+     "id": "i12",
+     "name": "Boundary-layer ingestion & PAI",
+     "level": 5,
+     "prerequisites": [
+      "i7",
+      "c9"
+     ],
+     "summary": "Swallowing the airframe's slow air for efficiency, and propulsion-airframe integration research.",
+     "handsOn": null
+    }
+   ]
+  },
+  {
+   "key": "M",
+   "name": "Turbomachinery aerodynamics",
+   "scope": "The heart of the engine: Euler's equation, velocity triangles, flow and loading coefficients, reaction, axial fans and compressors, centrifugal compressors, axial turbines, loss mechanisms, stall and surge, meanline and throughflow design, 3D blade shaping with sweep and lean, turbomachinery CFD, and research topics such as stall inception, rotor-stator interaction, flutter and forced response. 3D: a rotating stage with live velocity triangles and a compressor map with a surge line. Practical: a meanline design code and blade-row CFD.",
+   "concepts": [
+    {
+     "id": "m1",
+     "name": "Euler equation & velocity triangles",
+     "level": 2,
+     "prerequisites": [
+      "c1",
+      "f3"
+     ],
+     "summary": "Work done by a rotor equals the change in swirl times blade speed.",
+     "handsOn": "Draw velocity triangles for a fan blade at hub and tip from published dimensions and rpm."
+    },
+    {
+     "id": "m2",
+     "name": "Flow coefficient, loading & reaction",
+     "level": 3,
+     "prerequisites": [
+      "m1"
+     ],
+     "summary": "Dimensionless parameters and the Smith chart for choosing stage shapes.",
+     "handsOn": null
+    },
+    {
+     "id": "m3",
+     "name": "Axial compressors & fans",
+     "level": 3,
+     "prerequisites": [
+      "m2",
+      "t6"
+     ],
+     "summary": "Diffusion, stage pressure ratio, transonic fans and multi-stage matching.",
+     "handsOn": null
+    },
+    {
+     "id": "m4",
+     "name": "Compressor maps, stall & surge",
+     "level": 3,
+     "prerequisites": [
+      "m3"
+     ],
+     "summary": "Speed lines, working line, rotating stall, surge cycles and margin.",
+     "handsOn": "Use a car turbocharger map to plot the working line of a small engine and find the surge margin."
+    },
+    {
+     "id": "m5",
+     "name": "Centrifugal compressors",
+     "level": 3,
+     "prerequisites": [
+      "m2"
+     ],
+     "summary": "Impellers, diffusers and their use in small engines and helicopter turboshafts.",
+     "handsOn": null
+    },
+    {
+     "id": "m6",
+     "name": "Axial turbines",
+     "level": 3,
+     "prerequisites": [
+      "m2"
+     ],
+     "summary": "Nozzle guide vanes, rotors, high work stages and choking.",
+     "handsOn": null
+    },
+    {
+     "id": "m7",
+     "name": "Loss mechanisms",
+     "level": 4,
+     "prerequisites": [
+      "m3",
+      "m6",
+      "t9"
+     ],
+     "summary": "Profile, secondary, tip-leakage and shock losses and how to predict them.",
+     "handsOn": null
+    },
+    {
+     "id": "m8",
+     "name": "3D blade design",
+     "level": 4,
+     "prerequisites": [
+      "m7",
+      "f10"
+     ],
+     "summary": "From 2D profiles to stacked 3D blades with sweep, lean and end-wall contouring.",
+     "handsOn": null
+    },
+    {
+     "id": "m9",
+     "name": "Meanline & throughflow design",
+     "level": 4,
+     "prerequisites": [
+      "m2",
+      "c6"
+     ],
+     "summary": "First-pass design of a multi-stage machine along its mean radius, then across the span.",
+     "handsOn": "Write a meanline code for a 3-stage compressor and check it against a published design."
+    },
+    {
+     "id": "m10",
+     "name": "Turbomachinery CFD",
+     "level": 4,
+     "prerequisites": [
+      "m8",
+      "t12"
+     ],
+     "summary": "Multi-row steady and unsteady RANS with mixing planes.",
+     "handsOn": "Run a single blade-row case (e.g. NASA Rotor 37) and compare the speed line with test data."
+    },
+    {
+     "id": "m11",
+     "name": "Stall inception & stability control",
+     "level": 5,
+     "prerequisites": [
+      "m4",
+      "t7"
+     ],
+     "summary": "Spikes and modal waves, casing treatment and active control.",
+     "handsOn": null
+    },
+    {
+     "id": "m12",
+     "name": "Flutter & forced response",
+     "level": 5,
+     "prerequisites": [
+      "m8",
+      "s5"
+     ],
+     "summary": "Coupled fluid-structure vibration of blades.",
+     "handsOn": null
+    },
+    {
+     "id": "m13",
+     "name": "Unsteady rotor-stator interaction",
+     "level": 5,
+     "prerequisites": [
+      "m10"
+     ],
+     "summary": "Wakes, potential fields, clocking and harmonic-balance methods.",
+     "handsOn": null
+    }
+   ]
+  },
+  {
+   "key": "B",
+   "name": "Combustion, fuels & emissions",
+   "scope": "Stoichiometry, heating value, flame temperature and equilibrium, chemical kinetics, premixed and diffusion flames, sprays, ignition and blowout, combustor architecture and liner layout, NOx, CO and soot formation, low-emission rich-quench-lean and lean-burn concepts, thermoacoustics and turbulent combustion modelling, plus fuels: Jet A specifications, SAF pathways and contrails. 3D: an annular combustor cutaway with swirling spray and flame zones. Practical: Cantera flame temperature and NOx calculations.",
+   "concepts": [
+    {
+     "id": "b1",
+     "name": "Combustion chemistry basics",
+     "level": 1,
+     "prerequisites": [
+      "f1"
+     ],
+     "summary": "Fuel plus oxygen gives heat, CO2 and water; stoichiometry and heating value.",
+     "handsOn": "Compute the stoichiometric fuel-air ratio of kerosene and how much air a 777 burns per second at cruise."
+    },
+    {
+     "id": "b2",
+     "name": "Flame temperature & equilibrium",
+     "level": 2,
+     "prerequisites": [
+      "b1",
+      "t1"
+     ],
+     "summary": "Adiabatic flame temperature, dissociation and chemical equilibrium.",
+     "handsOn": null
+    },
+    {
+     "id": "b3",
+     "name": "Combustor architecture",
+     "level": 2,
+     "prerequisites": [
+      "a2"
+     ],
+     "summary": "Annular and can combustors, swirlers, primary, intermediate and dilution zones.",
+     "handsOn": null
+    },
+    {
+     "id": "b4",
+     "name": "Chemical kinetics",
+     "level": 3,
+     "prerequisites": [
+      "b2",
+      "f4"
+     ],
+     "summary": "Reaction rates, mechanisms and ignition delay.",
+     "handsOn": "Use Cantera to compute ignition delay of a kerosene surrogate against temperature."
+    },
+    {
+     "id": "b5",
+     "name": "Premixed & diffusion flames",
+     "level": 3,
+     "prerequisites": [
+      "b4",
+      "t6"
+     ],
+     "summary": "Flame speed, stretch, stabilisation and flammability limits.",
+     "handsOn": null
+    },
+    {
+     "id": "b6",
+     "name": "Atomisation & sprays",
+     "level": 3,
+     "prerequisites": [
+      "t6"
+     ],
+     "summary": "Pressure-swirl and airblast atomisers, droplet size and evaporation.",
+     "handsOn": null
+    },
+    {
+     "id": "b7",
+     "name": "Ignition, relight & lean blowout",
+     "level": 3,
+     "prerequisites": [
+      "b5",
+      "b6"
+     ],
+     "summary": "Starting at altitude and keeping the flame alight.",
+     "handsOn": null
+    },
+    {
+     "id": "b8",
+     "name": "Emissions: NOx, CO, UHC & soot",
+     "level": 3,
+     "prerequisites": [
+      "b4"
+     ],
+     "summary": "How each pollutant forms and the trade-offs between them.",
+     "handsOn": "Use Cantera to map thermal NOx against equivalence ratio and residence time."
+    },
+    {
+     "id": "b9",
+     "name": "Low-emission combustors",
+     "level": 4,
+     "prerequisites": [
+      "b8",
+      "b5"
+     ],
+     "summary": "Rich-quench-lean, lean-burn (e.g. TAPS) and lean premixed prevaporised concepts.",
+     "handsOn": null
+    },
+    {
+     "id": "b10",
+     "name": "Thermoacoustic instabilities",
+     "level": 5,
+     "prerequisites": [
+      "b9",
+      "i8"
+     ],
+     "summary": "Flame-acoustic coupling that can shake a combustor apart, and how to damp it.",
+     "handsOn": null
+    },
+    {
+     "id": "b11",
+     "name": "Turbulent combustion modelling",
+     "level": 5,
+     "prerequisites": [
+      "b5",
+      "t7"
+     ],
+     "summary": "Flamelet, PDF and LES approaches to reacting flow.",
+     "handsOn": null
+    },
+    {
+     "id": "b12",
+     "name": "Jet fuels & specifications",
+     "level": 2,
+     "prerequisites": [
+      "b1"
+     ],
+     "summary": "Jet A, Jet A-1 and JP-8: properties, freezing point and thermal stability.",
+     "handsOn": null
+    },
+    {
+     "id": "b13",
+     "name": "Sustainable aviation fuels",
+     "level": 3,
+     "prerequisites": [
+      "b12"
+     ],
+     "summary": "HEFA, Fischer-Tropsch, alcohol-to-jet and e-fuels, blending limits and lifecycle CO2.",
+     "handsOn": null
+    },
+    {
+     "id": "b14",
+     "name": "Contrails & non-CO2 effects",
+     "level": 4,
+     "prerequisites": [
+      "b8"
+     ],
+     "summary": "Soot, water vapour and contrail cirrus and their climate impact.",
+     "handsOn": null
+    }
+   ]
+  },
+  {
+   "key": "H",
+   "name": "Heat transfer, cooling & secondary air",
+   "scope": "How turbine blades survive gas hotter than their own melting point: conduction, convection and radiation, correlations, internal cooling with ribs, pins and impingement, film cooling, thermal barrier coatings, combustor liner cooling, the secondary air system with cavities and rim seals, rotating-disc heat transfer, oil and fuel thermal management, conjugate simulation and experimental methods. 3D: a transparent cooled turbine blade showing internal passages and film rows. Practical: a 1D blade-cooling model and a conjugate heat transfer case.",
+   "concepts": [
+    {
+     "id": "h1",
+     "name": "Conduction, convection & radiation",
+     "level": 2,
+     "prerequisites": [
+      "t1",
+      "f4"
+     ],
+     "summary": "The three modes of heat transfer and simple resistance networks.",
+     "handsOn": null
+    },
+    {
+     "id": "h2",
+     "name": "Convective correlations",
+     "level": 3,
+     "prerequisites": [
+      "h1",
+      "t6"
+     ],
+     "summary": "Nusselt, Reynolds and Prandtl numbers, and estimating heat transfer coefficients.",
+     "handsOn": null
+    },
+    {
+     "id": "h3",
+     "name": "Internal blade cooling",
+     "level": 4,
+     "prerequisites": [
+      "h2",
+      "m6"
+     ],
+     "summary": "Serpentine passages, rib turbulators, pin fins and impingement.",
+     "handsOn": null
+    },
+    {
+     "id": "h4",
+     "name": "Film cooling",
+     "level": 4,
+     "prerequisites": [
+      "h2"
+     ],
+     "summary": "Blowing a protective layer of cool air over the surface, and its effectiveness.",
+     "handsOn": null
+    },
+    {
+     "id": "h5",
+     "name": "Thermal barrier coatings",
+     "level": 3,
+     "prerequisites": [
+      "h1",
+      "x5"
+     ],
+     "summary": "Ceramic layers that drop metal temperature by 100 K or more.",
+     "handsOn": null
+    },
+    {
+     "id": "h6",
+     "name": "Secondary air system",
+     "level": 4,
+     "prerequisites": [
+      "h2",
+      "s7"
+     ],
+     "summary": "Internal flows that cool discs, seal cavities and balance bearing loads.",
+     "handsOn": null
+    },
+    {
+     "id": "h7",
+     "name": "Combustor liner cooling",
+     "level": 3,
+     "prerequisites": [
+      "h2",
+      "b3"
+     ],
+     "summary": "Effusion, film and tile cooling of the combustor walls.",
+     "handsOn": null
+    },
+    {
+     "id": "h8",
+     "name": "Conjugate heat transfer",
+     "level": 5,
+     "prerequisites": [
+      "h3",
+      "t12"
+     ],
+     "summary": "Solving fluid and solid temperature together for accurate blade life.",
+     "handsOn": null
+    },
+    {
+     "id": "h9",
+     "name": "Thermal management",
+     "level": 3,
+     "prerequisites": [
+      "h2"
+     ],
+     "summary": "Oil and fuel heat exchangers and the growing heat loads of electrified aircraft.",
+     "handsOn": null
+    },
+    {
+     "id": "h10",
+     "name": "Rotating-cavity heat transfer",
+     "level": 5,
+     "prerequisites": [
+      "h6"
+     ],
+     "summary": "Buoyancy-driven flow and heat transfer in rotating disc cavities.",
+     "handsOn": null
+    },
+    {
+     "id": "h11",
+     "name": "Experimental heat transfer",
+     "level": 4,
+     "prerequisites": [
+      "h2"
+     ],
+     "summary": "Liquid crystals, infrared thermography and transient techniques.",
+     "handsOn": "Measure a heat transfer coefficient on a heated plate in a fan jet with a thermal camera or thermocouples."
+    },
+    {
+     "id": "h12",
+     "name": "Blade cooling design model",
+     "level": 4,
+     "prerequisites": [
+      "h3",
+      "h4"
+     ],
+     "summary": "1D network models linking coolant flow to metal temperature and life.",
+     "handsOn": "Build a 1D cooled-blade model in Python and find the coolant flow that keeps metal below 1,300 K."
+    }
+   ]
+  },
+  {
+   "key": "X",
+   "name": "Materials & manufacturing",
+   "scope": "From crystal structure to engine metal: mechanical properties, titanium alloys, nickel superalloys and gamma-prime strengthening, single-crystal casting, powder-metallurgy discs, ceramic matrix composites, composite fan blades, coatings, oxidation and corrosion, and manufacturing (forging, investment casting, machining, blisks, additive). Non-destructive testing and alloy design by ICME at the frontier. 3D: zoom from blade to grain to gamma-prime cuboids, and the investment-casting sequence. Practical: tensile data analysis and a materials selection study.",
+   "concepts": [
+    {
+     "id": "x1",
+     "name": "Materials science basics",
+     "level": 1,
+     "prerequisites": [
+      "f1"
+     ],
+     "summary": "Atoms, crystals, grains and phases: why metals behave as they do.",
+     "handsOn": null
+    },
+    {
+     "id": "x2",
+     "name": "Mechanical properties",
+     "level": 2,
+     "prerequisites": [
+      "x1",
+      "f5"
+     ],
+     "summary": "Stress-strain curves, strength, ductility, toughness and hardness.",
+     "handsOn": "Analyse a published tensile test data set to extract modulus, yield and ultimate strength."
+    },
+    {
+     "id": "x3",
+     "name": "Nickel superalloys",
+     "level": 3,
+     "prerequisites": [
+      "x2"
+     ],
+     "summary": "Gamma-prime precipitation strengthening and why these alloys survive in turbines.",
+     "handsOn": null
+    },
+    {
+     "id": "x4",
+     "name": "Single-crystal & DS casting",
+     "level": 4,
+     "prerequisites": [
+      "x3"
+     ],
+     "summary": "Removing grain boundaries to beat creep in turbine blades.",
+     "handsOn": null
+    },
+    {
+     "id": "x5",
+     "name": "Coatings",
+     "level": 3,
+     "prerequisites": [
+      "x3"
+     ],
+     "summary": "Bond coats, aluminides, thermal and environmental barrier coatings.",
+     "handsOn": null
+    },
+    {
+     "id": "x6",
+     "name": "Titanium alloys",
+     "level": 3,
+     "prerequisites": [
+      "x2"
+     ],
+     "summary": "Light, strong alloys for fans and compressors, and titanium fire risk.",
+     "handsOn": null
+    },
+    {
+     "id": "x7",
+     "name": "Ceramic matrix composites",
+     "level": 4,
+     "prerequisites": [
+      "x2"
+     ],
+     "summary": "SiC/SiC parts that run hotter than metal with less cooling.",
+     "handsOn": null
+    },
+    {
+     "id": "x8",
+     "name": "Polymer composite fan blades & cases",
+     "level": 3,
+     "prerequisites": [
+      "x2"
+     ],
+     "summary": "Carbon-fibre fan blades and Kevlar-wrapped containment cases.",
+     "handsOn": null
+    },
+    {
+     "id": "x9",
+     "name": "Powder-metallurgy discs",
+     "level": 4,
+     "prerequisites": [
+      "x3"
+     ],
+     "summary": "Fine-grain nickel discs for the highest-stressed rotating parts.",
+     "handsOn": null
+    },
+    {
+     "id": "x10",
+     "name": "Forging, casting & machining",
+     "level": 3,
+     "prerequisites": [
+      "x2",
+      "f10"
+     ],
+     "summary": "Investment casting, closed-die forging, blisks and precision machining.",
+     "handsOn": null
+    },
+    {
+     "id": "x11",
+     "name": "Additive manufacturing",
+     "level": 3,
+     "prerequisites": [
+      "x10"
+     ],
+     "summary": "3D-printed fuel nozzles, brackets and repair of blades.",
+     "handsOn": null
+    },
+    {
+     "id": "x12",
+     "name": "Non-destructive testing",
+     "level": 3,
+     "prerequisites": [
+      "x2"
+     ],
+     "summary": "Ultrasonic, eddy current, X-ray and fluorescent penetrant inspection.",
+     "handsOn": "Try a dye-penetrant kit on a cracked metal part and document the indication."
+    },
+    {
+     "id": "x13",
+     "name": "Oxidation, corrosion & degradation",
+     "level": 4,
+     "prerequisites": [
+      "x3"
+     ],
+     "summary": "Hot corrosion, oxidation and rafting of superalloys in service.",
+     "handsOn": null
+    },
+    {
+     "id": "x14",
+     "name": "Alloy design & ICME",
+     "level": 5,
+     "prerequisites": [
+      "x3",
+      "x9"
+     ],
+     "summary": "Designing new alloys computationally with CALPHAD and multiscale models.",
+     "handsOn": null
+    }
+   ]
+  },
+  {
+   "key": "S",
+   "name": "Mechanical design, structures & rotordynamics",
+   "scope": "Keeping a 10,000 rpm machine in one piece for tens of thousands of hours: centrifugal stress in blades and discs, finite elements, low- and high-cycle fatigue, creep and lifing, fracture mechanics and damage tolerance, blade vibration and Campbell diagrams, rotordynamics, bearings, seals and squeeze-film dampers, lubrication, gearboxes, containment and bird strike, plus probabilistic lifing and mistuning research. 3D: whirling rotor mode shapes and a blade-off event. Practical: CalculiX disc stress and a critical-speed code.",
+   "concepts": [
+    {
+     "id": "s1",
+     "name": "Centrifugal stress in blades & discs",
+     "level": 2,
+     "prerequisites": [
+      "f5",
+      "x2"
+     ],
+     "summary": "Rotating parts pull themselves apart; hoop and radial stresses in discs.",
+     "handsOn": "Compute the root stress of a fan blade at red-line speed with a simple tapered-beam model."
+    },
+    {
+     "id": "s2",
+     "name": "Finite element analysis",
+     "level": 3,
+     "prerequisites": [
+      "s1",
+      "f8"
+     ],
+     "summary": "Meshing, element types, boundary conditions and verifying results.",
+     "handsOn": "Model a turbine disc in CalculiX and compare burst margin with hand calculation."
+    },
+    {
+     "id": "s3",
+     "name": "Fatigue: LCF & HCF",
+     "level": 3,
+     "prerequisites": [
+      "x2"
+     ],
+     "summary": "Low-cycle fatigue from flights and high-cycle fatigue from vibration; Goodman diagrams.",
+     "handsOn": null
+    },
+    {
+     "id": "s4",
+     "name": "Creep & lifing",
+     "level": 4,
+     "prerequisites": [
+      "s3",
+      "x3"
+     ],
+     "summary": "Larson-Miller curves and calculating safe life of hot parts.",
+     "handsOn": null
+    },
+    {
+     "id": "s5",
+     "name": "Blade vibration & Campbell diagrams",
+     "level": 3,
+     "prerequisites": [
+      "f6",
+      "s1"
+     ],
+     "summary": "Natural frequencies, engine-order excitation and resonance crossings.",
+     "handsOn": "Tap-test a metal ruler or blade, find its modes from a microphone recording, and draw a Campbell diagram."
+    },
+    {
+     "id": "s6",
+     "name": "Rotordynamics",
+     "level": 4,
+     "prerequisites": [
+      "f6",
+      "s2"
+     ],
+     "summary": "Critical speeds, unbalance response, whirl and stability of shafts.",
+     "handsOn": "Write a Jeffcott rotor model and then a transfer-matrix code to find the first two critical speeds."
+    },
+    {
+     "id": "s7",
+     "name": "Bearings, seals & dampers",
+     "level": 3,
+     "prerequisites": [
+      "f6"
+     ],
+     "summary": "Ball and roller bearings, labyrinth and brush seals, squeeze-film dampers.",
+     "handsOn": null
+    },
+    {
+     "id": "s8",
+     "name": "Lubrication & oil system",
+     "level": 3,
+     "prerequisites": [
+      "s7"
+     ],
+     "summary": "Oil pumps, scavenge, filters, chip detectors and oil cooling.",
+     "handsOn": null
+    },
+    {
+     "id": "s9",
+     "name": "Gearboxes",
+     "level": 3,
+     "prerequisites": [
+      "s7"
+     ],
+     "summary": "Accessory gearboxes and the fan reduction gear of geared turbofans.",
+     "handsOn": null
+    },
+    {
+     "id": "s10",
+     "name": "Containment, bird strike & FOD",
+     "level": 4,
+     "prerequisites": [
+      "s2",
+      "x8"
+     ],
+     "summary": "Keeping a released blade inside the case and surviving ingested birds.",
+     "handsOn": null
+    },
+    {
+     "id": "s11",
+     "name": "Fracture mechanics & damage tolerance",
+     "level": 4,
+     "prerequisites": [
+      "s3"
+     ],
+     "summary": "Crack growth, Paris law and inspection intervals.",
+     "handsOn": null
+    },
+    {
+     "id": "s12",
+     "name": "Probabilistic design & lifing",
+     "level": 5,
+     "prerequisites": [
+      "s11",
+      "f7"
+     ],
+     "summary": "Treating material and load scatter statistically to set part lives.",
+     "handsOn": null
+    },
+    {
+     "id": "s13",
+     "name": "Mistuning & nonlinear dynamics",
+     "level": 5,
+     "prerequisites": [
+      "s5",
+      "s6"
+     ],
+     "summary": "Blade-to-blade variation, friction dampers and localisation of vibration.",
+     "handsOn": null
+    }
+   ]
+  },
+  {
+   "key": "K",
+   "name": "Controls, sensors & engine systems",
+   "scope": "The engine's nervous system: feedback control, control laws and limiters, FADEC architecture and redundancy, fuel pumps and metering, variable-geometry actuators, starting and ignition, accessories, bleed and electrical power extraction, anti-ice, and sensors for temperature, pressure, speed, vibration and oil debris. Up to certified software (DO-178C) and model-based robust control. 3D: a fuel system with live flows and an animated FADEC loop. Practical: simulate a spool-speed controller and build an Arduino thermocouple rig.",
+   "concepts": [
+    {
+     "id": "k1",
+     "name": "Control theory",
+     "level": 2,
+     "prerequisites": [
+      "f4"
+     ],
+     "summary": "Feedback, Laplace transforms, stability and PID controllers.",
+     "handsOn": "Simulate a first-order spool model with a PID speed controller in Python and tune it."
+    },
+    {
+     "id": "k2",
+     "name": "Engine control laws & limiters",
+     "level": 3,
+     "prerequisites": [
+      "k1",
+      "c4"
+     ],
+     "summary": "Thrust setting by fan speed or EPR, acceleration schedules and protective limits.",
+     "handsOn": null
+    },
+    {
+     "id": "k3",
+     "name": "FADEC architecture",
+     "level": 3,
+     "prerequisites": [
+      "k2"
+     ],
+     "summary": "Dual-channel electronic control, redundancy and fault accommodation.",
+     "handsOn": null
+    },
+    {
+     "id": "k4",
+     "name": "Fuel system",
+     "level": 2,
+     "prerequisites": [
+      "a2"
+     ],
+     "summary": "Pumps, metering valves, manifolds and fuel nozzles.",
+     "handsOn": null
+    },
+    {
+     "id": "k5",
+     "name": "Variable geometry & actuators",
+     "level": 3,
+     "prerequisites": [
+      "k4",
+      "m4"
+     ],
+     "summary": "Variable stator vanes, bleed valves and their scheduling.",
+     "handsOn": null
+    },
+    {
+     "id": "k6",
+     "name": "Engine sensors",
+     "level": 2,
+     "prerequisites": [
+      "f1"
+     ],
+     "summary": "Thermocouples, EGT, pressure transducers and speed pickups.",
+     "handsOn": null
+    },
+    {
+     "id": "k7",
+     "name": "Vibration & oil debris monitoring",
+     "level": 4,
+     "prerequisites": [
+      "k6",
+      "s6"
+     ],
+     "summary": "Accelerometers, tracking filters and magnetic chip detectors.",
+     "handsOn": null
+    },
+    {
+     "id": "k8",
+     "name": "Starting, ignition & accessories",
+     "level": 2,
+     "prerequisites": [
+      "k4"
+     ],
+     "summary": "Air and electric starters, igniters and the start sequence.",
+     "handsOn": null
+    },
+    {
+     "id": "k9",
+     "name": "Bleed & electrical power extraction",
+     "level": 3,
+     "prerequisites": [
+      "k8"
+     ],
+     "summary": "Customer bleed, generators and their effect on engine performance.",
+     "handsOn": null
+    },
+    {
+     "id": "k10",
+     "name": "Model-based & robust control",
+     "level": 5,
+     "prerequisites": [
+      "k2",
+      "f3"
+     ],
+     "summary": "On-board engine models, state estimation and robust multivariable control.",
+     "handsOn": null
+    },
+    {
+     "id": "k11",
+     "name": "Certified software & hardware",
+     "level": 4,
+     "prerequisites": [
+      "k3"
+     ],
+     "summary": "DO-178C and DO-254 assurance for flight-critical code.",
+     "handsOn": null
+    },
+    {
+     "id": "k12",
+     "name": "Anti-ice & environmental systems",
+     "level": 3,
+     "prerequisites": [
+      "k9"
+     ],
+     "summary": "Inlet anti-icing and supplying cabin air.",
+     "handsOn": null
+    },
+    {
+     "id": "k13",
+     "name": "Instrumentation lab",
+     "level": 2,
+     "prerequisites": [
+      "k6",
+      "f9"
+     ],
+     "summary": "Building and calibrating a small sensor rig.",
+     "handsOn": "Wire a K-type thermocouple and pressure sensor to an Arduino and log a heat-gun test in Python."
+    }
+   ]
+  },
+  {
+   "key": "O",
+   "name": "Testing, certification, operations & MRO",
+   "scope": "An engine's life after design: test cells and correlation, the certification basis (EASA CS-E, FAA Part 33), blade-off, bird, ice and endurance tests, reliability and safety analysis, operations and EGT margin, maintenance philosophy and life-limited parts, borescope inspection, shop visits, engine economics, health monitoring, gas path diagnostics, prognostics with machine learning and digital twins. 3D: a test cell walk-through and a borescope view. Practical: NASA C-MAPSS trend analysis, and the capstone of instrumenting a model turbojet.",
+   "concepts": [
+    {
+     "id": "o1",
+     "name": "Test cells & correlation",
+     "level": 3,
+     "prerequisites": [
+      "c4",
+      "k6"
+     ],
+     "summary": "Indoor and outdoor test beds, measurement uncertainty and cell correlation.",
+     "handsOn": null
+    },
+    {
+     "id": "o2",
+     "name": "Certification basis",
+     "level": 3,
+     "prerequisites": [
+      "a2"
+     ],
+     "summary": "EASA CS-E, FAA 14 CFR Part 33 and ICAO environmental annexes.",
+     "handsOn": null
+    },
+    {
+     "id": "o3",
+     "name": "Certification tests",
+     "level": 4,
+     "prerequisites": [
+      "o2",
+      "s10"
+     ],
+     "summary": "Blade-off, bird ingestion, ice, water, hail and 150-hour endurance tests.",
+     "handsOn": null
+    },
+    {
+     "id": "o4",
+     "name": "Reliability & safety analysis",
+     "level": 4,
+     "prerequisites": [
+      "f7",
+      "o2"
+     ],
+     "summary": "FMEA, fault trees, ARP4761 and ETOPS in-flight shutdown rates.",
+     "handsOn": null
+    },
+    {
+     "id": "o5",
+     "name": "Maintenance philosophy",
+     "level": 2,
+     "prerequisites": [
+      "a2"
+     ],
+     "summary": "On-condition maintenance, life-limited parts and modular design.",
+     "handsOn": null
+    },
+    {
+     "id": "o6",
+     "name": "Borescope inspection",
+     "level": 2,
+     "prerequisites": [
+      "o5"
+     ],
+     "summary": "Looking inside an assembled engine to find damage.",
+     "handsOn": "Use a cheap USB borescope inside a car engine or lawnmower and grade what you see."
+    },
+    {
+     "id": "o7",
+     "name": "Shop visits & overhaul",
+     "level": 3,
+     "prerequisites": [
+      "o5"
+     ],
+     "summary": "Disassembly, repair, part replacement and performance restoration.",
+     "handsOn": null
+    },
+    {
+     "id": "o8",
+     "name": "Engine health monitoring",
+     "level": 3,
+     "prerequisites": [
+      "k6",
+      "o5"
+     ],
+     "summary": "Trend monitoring of EGT, fuel flow and vibration from flight data.",
+     "handsOn": "Plot EGT margin trends from the NASA C-MAPSS turbofan degradation data set."
+    },
+    {
+     "id": "o9",
+     "name": "Gas path diagnostics",
+     "level": 4,
+     "prerequisites": [
+      "o8",
+      "c11"
+     ],
+     "summary": "Isolating which component has degraded from measured deltas.",
+     "handsOn": null
+    },
+    {
+     "id": "o10",
+     "name": "Prognostics & machine learning",
+     "level": 5,
+     "prerequisites": [
+      "o9",
+      "f7"
+     ],
+     "summary": "Remaining useful life prediction with physics and data models.",
+     "handsOn": "Train a remaining-useful-life model on C-MAPSS and compare with a physics-informed baseline."
+    },
+    {
+     "id": "o11",
+     "name": "Digital twins",
+     "level": 5,
+     "prerequisites": [
+      "o10",
+      "c10"
+     ],
+     "summary": "Per-engine models that update with fleet data to plan maintenance.",
+     "handsOn": null
+    },
+    {
+     "id": "o12",
+     "name": "Engine economics",
+     "level": 3,
+     "prerequisites": [
+      "o5"
+     ],
+     "summary": "Cost of ownership, shop-visit costs and power-by-the-hour contracts.",
+     "handsOn": null
+    },
+    {
+     "id": "o13",
+     "name": "Operations & EGT margin",
+     "level": 3,
+     "prerequisites": [
+      "c4"
+     ],
+     "summary": "Derate, flight envelope, hot-and-high operation and EGT margin erosion.",
+     "handsOn": null
+    },
+    {
+     "id": "o14",
+     "name": "Capstone: run a model turbojet",
+     "level": 4,
+     "prerequisites": [
+      "o1",
+      "k13",
+      "c6"
+     ],
+     "summary": "Instrument and run a hobby-class micro turbojet under supervision, then match a cycle model to it.",
+     "handsOn": "With a club or university lab and proper safety, log thrust, EGT, rpm and fuel flow from a micro turbojet and calibrate your cycle model."
+    }
+   ]
+  },
+  {
+   "key": "N",
+   "name": "Future propulsion",
+   "scope": "Where the field is heading: climate targets, ultra-high-bypass geared fans, open fan, hybrid-electric power trains and electric machines, hydrogen combustion and cryogenic tanks, fuel cells, intercooled and recuperated cycles, distributed propulsion, pressure-gain and rotating-detonation combustion, hypersonic combined cycles, and design optimisation under uncertainty. 3D: open fan against turbofan, a rotating detonation wave. Practical: a trade study of a hybrid-electric regional aircraft.",
+   "concepts": [
+    {
+     "id": "n1",
+     "name": "Climate targets & roadmaps",
+     "level": 2,
+     "prerequisites": [
+      "b1"
+     ],
+     "summary": "Net-zero goals, CORSIA, ICAO CO2 standard and technology roadmaps.",
+     "handsOn": null
+    },
+    {
+     "id": "n2",
+     "name": "Geared & ultra-high-bypass fans",
+     "level": 3,
+     "prerequisites": [
+      "a11",
+      "c6"
+     ],
+     "summary": "Bigger, slower fans and the gearbox, nacelle and weight challenges.",
+     "handsOn": null
+    },
+    {
+     "id": "n3",
+     "name": "Open rotor & open fan",
+     "level": 4,
+     "prerequisites": [
+      "n2",
+      "i10"
+     ],
+     "summary": "Unducted fans for a step change in propulsive efficiency, and their noise.",
+     "handsOn": null
+    },
+    {
+     "id": "n4",
+     "name": "Hybrid-electric propulsion",
+     "level": 4,
+     "prerequisites": [
+      "k9",
+      "c9"
+     ],
+     "summary": "Series, parallel and turboelectric architectures.",
+     "handsOn": "Size a parallel-hybrid power train for a 50-seat regional aircraft and compare fuel burn."
+    },
+    {
+     "id": "n5",
+     "name": "Electric machines & power electronics",
+     "level": 3,
+     "prerequisites": [
+      "f4"
+     ],
+     "summary": "Motors, generators, inverters and batteries for aircraft.",
+     "handsOn": null
+    },
+    {
+     "id": "n6",
+     "name": "Hydrogen combustion",
+     "level": 4,
+     "prerequisites": [
+      "b9"
+     ],
+     "summary": "Fast-burning hydrogen, flashback and micromix combustors.",
+     "handsOn": null
+    },
+    {
+     "id": "n7",
+     "name": "Cryogenic hydrogen systems",
+     "level": 4,
+     "prerequisites": [
+      "h2"
+     ],
+     "summary": "Liquid hydrogen tanks, boil-off and fuel heating.",
+     "handsOn": null
+    },
+    {
+     "id": "n8",
+     "name": "Fuel cells",
+     "level": 4,
+     "prerequisites": [
+      "b2",
+      "n5"
+     ],
+     "summary": "PEM and solid oxide fuel cells as aircraft power sources.",
+     "handsOn": null
+    },
+    {
+     "id": "n9",
+     "name": "Pressure-gain & detonation combustion",
+     "level": 5,
+     "prerequisites": [
+      "b5",
+      "t9"
+     ],
+     "summary": "Rotating detonation engines and constant-volume combustion.",
+     "handsOn": null
+    },
+    {
+     "id": "n10",
+     "name": "Hypersonic & combined cycles",
+     "level": 5,
+     "prerequisites": [
+      "a7",
+      "i2"
+     ],
+     "summary": "Scramjets, turbine-based combined cycle and precooled engines.",
+     "handsOn": null
+    },
+    {
+     "id": "n11",
+     "name": "Intercooled & recuperated cycles",
+     "level": 4,
+     "prerequisites": [
+      "c6",
+      "h2"
+     ],
+     "summary": "Heat exchangers inside the engine to raise efficiency.",
+     "handsOn": null
+    },
+    {
+     "id": "n12",
+     "name": "Distributed propulsion",
+     "level": 4,
+     "prerequisites": [
+      "i7",
+      "n4"
+     ],
+     "summary": "Many small propulsors spread across the airframe.",
+     "handsOn": null
+    },
+    {
+     "id": "n13",
+     "name": "MDO & uncertainty quantification",
+     "level": 5,
+     "prerequisites": [
+      "f13",
+      "c9",
+      "f7"
+     ],
+     "summary": "Optimising engine and aircraft together under uncertainty.",
+     "handsOn": "Couple your cycle model to an optimiser (e.g. OpenMDAO) and find the minimum-fuel bypass ratio for a mission."
+    }
+   ]
+  }
+ ]
+}

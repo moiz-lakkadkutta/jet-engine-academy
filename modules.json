@@ -1,0 +1,93 @@
+[
+ {
+  "key": "F",
+  "folder": "modules/00-foundations",
+  "name": "Foundations: maths, physics & computing",
+  "concepts": 13,
+  "status": "not started"
+ },
+ {
+  "key": "A",
+  "folder": "modules/01-architectures-and-history",
+  "name": "How jet engines work: architectures & history",
+  "concepts": 13,
+  "status": "not started"
+ },
+ {
+  "key": "T",
+  "folder": "modules/02-thermofluids",
+  "name": "Thermofluids: thermodynamics, fluids & gas dynamics",
+  "concepts": 14,
+  "status": "not started"
+ },
+ {
+  "key": "C",
+  "folder": "modules/03-cycle-and-performance",
+  "name": "Cycle analysis & engine performance",
+  "concepts": 13,
+  "status": "not started"
+ },
+ {
+  "key": "I",
+  "folder": "modules/04-inlets-nozzles-acoustics",
+  "name": "Inlets, nozzles, installation & acoustics",
+  "concepts": 12,
+  "status": "not started"
+ },
+ {
+  "key": "M",
+  "folder": "modules/05-turbomachinery",
+  "name": "Turbomachinery aerodynamics",
+  "concepts": 13,
+  "status": "not started"
+ },
+ {
+  "key": "B",
+  "folder": "modules/06-combustion-fuels-emissions",
+  "name": "Combustion, fuels & emissions",
+  "concepts": 14,
+  "status": "not started"
+ },
+ {
+  "key": "H",
+  "folder": "modules/07-heat-transfer-and-cooling",
+  "name": "Heat transfer, cooling & secondary air",
+  "concepts": 12,
+  "status": "not started"
+ },
+ {
+  "key": "X",
+  "folder": "modules/08-materials-and-manufacturing",
+  "name": "Materials & manufacturing",
+  "concepts": 14,
+  "status": "not started"
+ },
+ {
+  "key": "S",
+  "folder": "modules/09-structures-and-rotordynamics",
+  "name": "Mechanical design, structures & rotordynamics",
+  "concepts": 13,
+  "status": "not started"
+ },
+ {
+  "key": "K",
+  "folder": "modules/10-controls-sensors-systems",
+  "name": "Controls, sensors & engine systems",
+  "concepts": 13,
+  "status": "not started"
+ },
+ {
+  "key": "O",
+  "folder": "modules/11-testing-certification-mro",
+  "name": "Testing, certification, operations & MRO",
+  "concepts": 14,
+  "status": "not started"
+ },
+ {
+  "key": "N",
+  "folder": "modules/12-future-propulsion",
+  "name": "Future propulsion",
+  "concepts": 13,
+  "status": "not started"
+ }
+]
