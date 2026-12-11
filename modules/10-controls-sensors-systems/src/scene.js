@@ -66,11 +66,11 @@ const PRESET = {
   k13: { b: ['sEGT'], pipes: pp({}), w: [], ghost: 1, cowls: 0 },
   k2: { b: ['sPS3', 'eec', 'hmu', 'manifold', 'nozzles', 'tla', 'sN1'], pipes: pp({ fuel: 1 }), w: [], ghost: 1, cowls: 0 },
   k5: { b: SYS.vg, pipes: pp({ servo: 1 }), w: [], ghost: 1, cowls: 0 },
-  k3: { b: ['eec', 'hmu', 'tla', 'sN1', 'sN2', 'sT12', 'sPS3', 'sEGT'], pipes: pp({}), w: W7, ghost: 1, gk: .5, cowls: 0, open: 1 },
+  k3: { b: ['eec', 'hmu', 'tla', 'sN1', 'sN2', 'sT12', 'sPS3', 'sEGT'], b3: ['eec'], pipes: pp({}), w: W7, shot: 1, ghost: 1, gk: .2, cowls: 0, open: 1 },
   k9: { b: SYS.bleed.concat(['rds', 'agb']), pipes: pp({ bleed: 1, ai: .6, elec: 1 }), w: [], ghost: 1, cowls: 0 },
   k12: { b: SYS.ice.concat(['prsov']), pipes: pp({ bleed: .6, ai: 1 }), w: [], ghost: 1, cowls: 0 },
   k7: { b: SYS.vib, pipes: pp({ oil: 1 }), w: [], ghost: 1, cowls: 0 },
-  k11: { b: ['eec'], pipes: pp({}), w: W7, ghost: 1, gk: .5, cowls: 0, open: 1 },
+  k11: { b: ['eec'], b3: ['eec'], pipes: pp({}), w: W7, shot: 1, ghost: 1, gk: .2, cowls: 0, open: 1 },
   k10: { b: ['eec'], dim: .4, pipes: pp({ fuel: .4, oil: .4 }), w: [], ghost: 0, cowls: 1, twin: 1 }
 };
 PRESET.overview = PRESET.intro; PRESET.finish = PRESET.intro;
@@ -84,17 +84,17 @@ const POSES = {
   k13: [[1.55, 0, 0], -24, 12, 4.0, 2.6, [null, -40, 3.0, 3.0]],
   k2: [[-0.3, 0.3, 0], 8, 12, 8.4, 4.2, [null, 52, 6.4, 4.6]],
   k5: [[-1.65, 0.45, 0.35], 4, 14, 3.6, 2.4, [null, 24, 2.8, 2.8]],
-  k3: [[-2.55, -1.34, 1.66], 12, -28, 1.9, 1.35, [null, 14, 1.5, 1.7]],
+  k3: [[-2.56, -1.33, 1.65], -60, -30, 1.8, 1.35, [null, -60, 1.3, 1.5]],
   k9: [[-1.0, 0.5, 0.8], 6, 18, 5.0, 3.6, [null, 30, 4.0, 4.0]],
   k12: [[-4.4, 0.7, 0.5], 52, 10, 4.2, 3.8, [null, 62, 3.6, 4.0]],
   k7: [[-3.0, 0, 0], 40, 8, 5.2, 4.8, [null, 60, 4.8, 5.0]],
-  k11: [[-2.6, -1.34, 1.66], 8, -26, 1.6, 1.15, [null, 10, 1.3, 1.5]],
+  k11: [[-2.56, -1.33, 1.65], -60, -30, 1.8, 1.35, [null, -60, 1.3, 1.5]],
   k10: [[-0.25, 0, 0], 22, 12, 11.0, 5.6, [null, 64, 8.0, 5.6]]
 };
 POSES.intro = POSES.overview; POSES.finish = POSES.overview;
 const SIGA = '#b58cff', SIGB = '#ff8fcf', FUELC = '#c9f24b', OILC = '#c9963a';
 let scene = null, cam = null, ctr = null, rayc = null;
-const SYSM = { comps: {}, pipes: [], wires: [], proxies: [], vanes: [], doors: [], spin: [], fx: {} };
+const SYSM = { comps: {}, pipes: [], wires: [], shot: [], proxies: [], vanes: [], doors: [], spin: [], fx: {} };
 function P3(x, r, ph) { return new T3.Vector3(x, r * Math.cos(ph * DEG), r * Math.sin(ph * DEG)); }
 const PA = a => P3(a[0], a[1], a[2]);
 function basisAt(ph) { const n = new T3.Vector3(0, Math.cos(ph * DEG), Math.sin(ph * DEG)), t = new T3.Vector3(0, -Math.sin(ph * DEG), Math.cos(ph * DEG)); return new T3.Matrix4().makeBasis(new T3.Vector3(1, 0, 0), n, t); }
@@ -127,13 +127,14 @@ void main(){float u=uRev>0.5?1.0-vUv.x:vUv.x;float f=fract(u*uLen/0.12-uT*uSpd);
 }
 function wireMat(hex, dashed) {
   return new T3.ShaderMaterial({
-    uniforms: { uT: U.time, uRate: { value: 2 }, uLen: { value: 1 }, uLvl: { value: 1 }, uC: { value: col(hex) }, uDash: { value: dashed ? 1 : 0 }, uFail: { value: 0 }, uOut: { value: 0 }, uSeed: { value: Math.random() }, uHot: { value: 0 }, uP: { value: -1 } },
-    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader: `uniform float uT;uniform float uRate;uniform float uLen;uniform float uLvl;uniform vec3 uC;uniform float uDash;uniform float uFail;uniform float uOut;uniform float uSeed;uniform float uHot;uniform float uP;varying vec2 vUv;
+    uniforms: { uT: U.time, uRate: { value: 2 }, uLen: { value: 1 }, uLvl: { value: 1 }, uC: { value: col(hex) }, uDash: { value: dashed ? 1 : 0 }, uFail: { value: 0 }, uOut: { value: 0 }, uSeed: { value: Math.random() }, uHot: { value: 0 }, uP: { value: -1 }, uFoc: { value: new T3.Vector4(0, 0, 0, 0) }, uFC: { value: new T3.Color(.42, .42, .42) } },
+    vertexShader: 'varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vW=(modelMatrix*vec4(position,1.0)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader: `uniform float uT;uniform float uRate;uniform float uLen;uniform float uLvl;uniform vec3 uC;uniform float uDash;uniform float uFail;uniform float uOut;uniform float uSeed;uniform float uHot;uniform float uP;uniform vec4 uFoc;uniform vec3 uFC;varying vec2 vUv;varying vec3 vW;
 void main(){float u=uOut>0.5?1.0-vUv.x:vUv.x;float p=uP>-0.5?uP:fract(uT*uRate+uSeed);float q=(u-p)*uLen/0.14;float pulse=exp(-q*q)*(1.0-uFail);
  float dash=uDash>0.5?step(0.4,fract(vUv.x*uLen/0.06)):1.0;
  vec3 c=uC;float a=(0.55+0.45*pulse+0.3*uHot)*dash*uLvl;
- if(uFail>0.5){c=vec3(0.42);a=0.85*step(0.5,fract(vUv.x*uLen/0.035+vUv.y*2.0))*uLvl;}
+ if(uFail>0.5){c=uFC;a=0.85*step(0.5,fract(vUv.x*uLen/0.035+vUv.y*2.0))*uLvl;}
+ if(uFoc.w>0.0)a*=1.0-smoothstep(0.45*uFoc.w,uFoc.w,distance(vW,uFoc.xyz));
  gl_FragColor=vec4(c*(0.75+2.2*pulse+uHot),a);${ENC}
 }`,
     transparent: true, depthWrite: false
@@ -187,6 +188,33 @@ function addWire(id, ch, outw) {
   m.uniforms.uLen.value = len; m.uniforms.uOut.value = outw ? 1 : 0; m.uniforms.uRate.value = outw ? .5 : .6;
   const mesh = new T3.Mesh(g, m); mesh.renderOrder = 7; mesh.name = 'wire:' + id + ':' + (ch ? 'B' : 'A'); mesh.visible = false; scene.add(mesh);
   SYSM.wires.push({ id, ch, out: outw, mesh, m, len });
+}
+/* product-shot harness (stops 8 and 12): one clean run per channel from its plug on the box's aft
+   face, aft along the fan case and sweeping round it; the inlet-temperature run leaves the front
+   face. A signal's own breakout (plug to bundle) appears only when that wire fails, in the accent.
+   Everything fades out with distance from the box (uFoc), so no run crosses the blades. */
+const SHOTW = W7.filter(id => HZ.order.includes(id));
+function addShotWire(kind, id, ch, pts, r, outw) {
+  const curve = new T3.CatmullRomCurve3(pts, false, 'centripetal'); const len = curve.getLength();
+  const g = new T3.TubeGeometry(curve, Math.max(32, Math.round(len * 120)), r, 8, false); const m = wireMat(ch ? SIGB : SIGA, ch);
+  m.uniforms.uLen.value = len; m.uniforms.uOut.value = outw ? 1 : 0; m.uniforms.uFoc.value.set(...COMP.eec.c.toArray(), 1.1); m.uniforms.uFC.value = col('#ff4f00'); m.uniforms.uLvl.value = 0;
+  const mesh = new T3.Mesh(g, m); mesh.renderOrder = 7; mesh.name = 'shot:' + kind + ':' + id + ':' + (ch ? 'B' : 'A'); mesh.visible = false; scene.add(mesh);
+  SYSM.shot.push({ kind, id, ch, out: outw, mesh, m, len });
+}
+function buildShotHarness() {
+  SYSM.shot = []; const [x, , ph] = COMP.eec.a, F = HZ.face, rcs = xx => radiusAt('fanCaseIn', xx) + .05 + .016;
+  [0, 1].forEach(ch => {
+    const dr = ch ? .035 : 0, rc = HZ.rBox - .02 + dr, rb = xx => rcs(xx) + (ch ? .006 : 0), cB = ph - 5.2 + (ch ? 5 : 0) * 1.5;
+    /* the bundle: out of its plug, down onto the case, aft, then sweeping round the case */
+    const sw = (xx, d) => P3(xx, rb(xx), cB - d);
+    addShotWire('bundle', ch ? 'B' : 'A', ch, [P3(F - .01, rc, cB), P3(F + .06, rc - .01, cB), sw(F + .16, 0), sw(-1.98, 0), sw(-1.86, 3), sw(-1.79, 12), sw(-1.74, 28), sw(-1.71, 50), sw(-1.70, 75)], .011, 1);
+    /* breakouts, shown only on failure: from the signal's own plug into the bundle */
+    SHOTW.forEach(id => { const j = HZ.order.indexOf(id), cph = ph - 5.2 + j * 1.5;
+      addShotWire('strand', id, ch, [P3(F - .01, rc, cph), P3(F + .05, rc, cph), P3(F + .14, lerp(rc, rb(F + .14), .7), lerp(cph, cB, .6)), sw(F + .26, 0), sw(F + .34, 0)], .006, id !== 'hmu'); });
+    /* the inlet-temperature run, forward from the front plugs and round the fan case */
+    const fx = x - .33, fph = ph + (ch ? 1.2 : -1.2), sf = (xx, d) => P3(xx, rb(xx), fph - d);
+    addShotWire('strand', 'sT12', ch, [P3(fx - .01, rc, fph), P3(fx - .06, rc - .01, fph), sf(fx - .16, 0), sf(-3.25, 0), sf(-3.4, 4), sf(-3.5, 14), sf(-3.56, 32), sf(-3.6, 55)], .0075, 1);
+  });
 }
 /* ---------- the systems ---------- */
 function buildSystems() {
@@ -340,6 +368,7 @@ function buildSystems() {
   addPipe('elec', SIGA, [P3(-1.05, 2.38, 124)].concat(arcPts(-1.0, 2.16, 120, 20, 7)).concat([P3(-0.9, 2.16, 8)]), .02, 'genCable');
   /* harness: one A and one B wire per signal on the bench boards (in from sensors, out to the metering valve) */
   HZW.forEach(id => { addWire(id, 0, id === 'hmu'); addWire(id, 1, id === 'hmu'); });
+  buildShotHarness();
   Object.keys(SYSM.comps).forEach(id => { if (!SYSM.comps[id].ext) compProxy(id); });
   /* proxies for fan and lip from geometry we know */
   [['fan', [-3.5, 0, 0], [.6, 3.9, 3.9]], ['lip', [-4.75, 0, 0], [.6, 4.4, 4.4]]].forEach(([id, c, s]) => { const px = new T3.Mesh(new T3.BoxGeometry(...s), new T3.MeshBasicMaterial({ visible: false })); px.position.set(...c); px.visible = false; px.userData.comp = id; px.userData.low = 1; scene.add(px); SYSM.proxies.push(px); SYSM.comps[id].center = P3(c[0], id === 'fan' ? 1.4 : 2.0, 90); });
@@ -430,6 +459,13 @@ function bindPicking(cv) {
 }
 
 /* ---------- leader labels (3D) ---------- */
+/* the FADEC box on screen: its bounding rectangle, and the upper-right corner of its rim as the leader anchor */
+function boxRect() {
+  const [x, r, ph] = COMP.eec.a, nT = new T3.Vector3(0, -Math.sin(ph * DEG), Math.cos(ph * DEG)); let R = null;
+  [-.31, .31].forEach(dx => [-.07, .065].forEach(dr => [-.23, .23].forEach(dz => { const v = P3(x + dx, r + dr, ph).addScaledVector(nT, dz).project(cam); const q = { x: (v.x + 1) / 2 * APP.W, y: (1 - v.y) / 2 * APP.H };
+    if (!R) R = { left: q.x, right: q.x, top: q.y, bottom: q.y, ax: -1e9, ay: 1e9 }; R.left = Math.min(R.left, q.x); R.right = Math.max(R.right, q.x); R.top = Math.min(R.top, q.y); R.bottom = Math.max(R.bottom, q.y); if (dr > 0 && q.y < R.ay) { R.ax = q.x; R.ay = q.y; } })));
+  return R;
+}
 function drawLeaders() {
   const svg = $('#leader'); if (!svg) return;
   const show = S.view === '3d' && SCN.ready && !(APP.lay !== 'wide' && (S.sheet === 'full'));
@@ -441,8 +477,11 @@ function drawLeaders() {
   const s = APP.safe, top = Math.max(s.y, 64) + 18, bot = s.y + s.h - 12; let out = ''; APP.labels = []; const used = [];
   ids.slice(0, 3).forEach(([id, hot]) => {
     const p = SCN.project(id); if (!p || p.x < s.x || p.x > s.x + s.w || p.y < top - 10 || p.y > s.y + s.h) return;
-    const C = COMP[id]; const right = p.x < s.x + s.w * .62; const lx = clamp(p.x + (right ? 56 : -56), s.x + 8, s.x + s.w - 8);
-    let ly = clamp(p.y - 54, top, bot); while (used.some(u => Math.abs(u - ly) < 26) && ly < bot) ly += 28; if (ly > bot) return; used.push(ly);
+    const C = COMP[id]; let right = p.x < s.x + s.w * .62, lx = clamp(p.x + (right ? 56 : -56), s.x + 8, s.x + s.w - 8);
+    let ly = clamp(p.y - 54, top, bot);
+    /* product-shot stops: the box fills much of the view, so the leader starts on its upper rim and the label sits clear above it */
+    const R = id === 'eec' && SCN.P && SCN.P.shot ? boxRect() : null;
+    if (R) { p.x = R.ax; p.y = R.ay; right = R.ax - (R.left + R.right) / 2 < -.25 * (R.right - R.left) || R.ax - s.x < 190; lx = clamp(R.ax + (right ? 34 : -34), s.x + 8, s.x + s.w - 8); ly = clamp(R.ay - 30, top, bot); } while (used.some(u => Math.abs(u - ly) < 26) && ly < bot) ly += 28; if (ly > bot) return; used.push(ly);
     out += `<polyline points="${p.x.toFixed(1)},${p.y.toFixed(1)} ${(lx - (right ? 10 : -10)).toFixed(1)},${ly.toFixed(1)} ${lx.toFixed(1)},${ly.toFixed(1)}"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" class="${hot || id === world.sel ? 'hot' : ''}"/><text x="${(lx + (right ? 4 : -4)).toFixed(1)}" y="${(ly + 5).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">${esc(C.name)}</text>`;
     APP.labels.push(id);
   });
@@ -500,7 +539,7 @@ SCN.applyPreset = instant => {
   const P = PRESET[APP.preset != null && STOPS[APP.preset] ? STOPS[APP.preset].id : (APP.preset || 'intro')] || PRESET.intro;
   SCN.P = P; SCN.ghostT = P.ghost; SCN.cowlT = P.cowls; SCN.gkT = P.gk || 1;
   /* one hero per stop: anything not in the stop's subject hides; dim levels below .3 hide too */
-  const dl = P.dim || 0; Object.values(SYSM.comps).forEach(C => { C.lvl = P.b.includes(C.id) ? 1 : dl >= .3 ? dl : 0; if (instant) C.cur = C.lvl; });
+  const dl = P.dim || 0; Object.values(SYSM.comps).forEach(C => { C.lvl = (P.b3 || P.b).includes(C.id) ? 1 : dl >= .3 ? dl : 0; if (instant) C.cur = C.lvl; });
   if (instant) { SCN.ghost = SCN.ghostT; SCN.cowl = SCN.cowlT; SCN.gk = SCN.gkT; }
 };
 const ghostKeys = new Set(['ti', 'steel', 'nickel', 'nickelT', 'alu', 'paint', 'paintSatin', 'cold', 'amber', 'red', 'linerGas', 'groove', 'bolt']);
@@ -526,7 +565,7 @@ SCN.step = function (dt) {
   const lit = w.lit !== false && w.start.lit !== 0;
   const power = clamp((w.n1 - .2) / .8, 0, 1); const glow = lit ? .12 + .88 * power * power : 0;
   U.glow.value += (glow - U.glow.value) * Math.min(1, dt / .4); U.th.value = power; U.k.value = clamp(.2 + .8 * power, 0, 1);
-  if (E.fx.ribbons) E.fx.ribbons.material.uniforms.uDim.value = .5 * (stop ? .6 : 1);
+  if (E.fx.ribbons) E.fx.ribbons.material.uniforms.uDim.value = .5 * (stop ? .6 : 1) * (P.shot ? .25 : 1);
   E.mats.forEach(rec => { if (rec.e && rec.m.emissive) { rec.m.emissive.copy(rec.e); rec.m.emissiveIntensity = rec.ek * U.glow.value; } });
   SYSM.fx.flameL.intensity = 3.2 * U.glow.value;
   if (E.fx.flame) E.fx.flame.visible = U.glow.value > .02;
@@ -549,9 +588,10 @@ SCN.step = function (dt) {
   });
   /* EGT probe tips glow by the temperature ramp */
   { const c = rampRGB(tOfT(w.egt)); const T = SYSM.fx.egtTips; T.visible = SYSM.comps.sEGT.cur > .03; T.material.color.setRGB(c[0] / 255, c[1] / 255, c[2] / 255).multiplyScalar(pid === 'k13' ? 1.6 : 1); T.scale.setScalar(1); if ((pid === 'k13') !== SYSM.tipBig) { SYSM.tipBig = pid === 'k13'; const M = _M4(); for (let i = 0; i < 8; i++) { M.makeTranslation(...P3(1.55, .88, i * 45 + 22.5).toArray()).multiply(_M4().makeScale(...(SYSM.tipBig ? [1.9, 1.9, 1.9] : [1, 1, 1]))); T.setMatrixAt(i, M); } T.instanceMatrix.needsUpdate = true; } }
+  SYSM.fx.gears.forEach(g => g.visible = !P.shot);
   /* FADEC lid, boards, labels, cross-link, status light */
-  { const ec = SYSM.comps.eec.cur, ev = ec > .03; const open = (P.open ? 1 : 0); SYSM.lidO = (SYSM.lidO || 0) + (open - (SYSM.lidO || 0)) * (rm ? 1 : k); const L0 = SYSM.fx.lid.userData.lid; SYSM.fx.lid.position.copy(P3(L0.x - .75 * SYSM.lidO, L0.r + .12 * SYSM.lidO, L0.ph));
-    const inA = w.fadec.inControl === 'A'; const [mA, mB] = SYSM.fx.boardMats; mA.emissiveIntensity = (w.fadec.dead.A ? .03 : inA ? 1.4 : .25) * (.3 + .7 * SYSM.lidO); mB.emissiveIntensity = (w.fadec.dead.B ? .03 : !inA ? 1.4 : .25) * (.3 + .7 * SYSM.lidO);
+  { const ec = SYSM.comps.eec.cur, ev = ec > .03; const open = (P.open ? 1 : 0); SYSM.lidO = (SYSM.lidO || 0) + (open - (SYSM.lidO || 0)) * (rm ? 1 : k); const L0 = SYSM.fx.lid.userData.lid; SYSM.fx.lid.position.copy(P3(L0.x - .75 * SYSM.lidO, L0.r + .12 * SYSM.lidO, L0.ph)); if (P.shot) SYSM.fx.lid.visible = false;
+    const inA = w.fadec.inControl === 'A'; const [mA, mB] = SYSM.fx.boardMats; const bk = (.3 + .7 * SYSM.lidO) * (P.shot ? .6 : 1); mA.emissiveIntensity = (w.fadec.dead.A ? .03 : inA ? 1.4 : .25) * bk; mB.emissiveIntensity = (w.fadec.dead.B ? .03 : !inA ? 1.4 : .25) * bk;
     [SYSM.fx.boardA, SYSM.fx.boardB, SYSM.fx.xlink, SYSM.fx.status].concat(SYSM.fx.traces).forEach(m => m.visible = ev);
     SYSM.fx.labels.forEach((l, i) => { l.visible = ev && SYSM.lidO > .5; l.material.opacity = (i ? !inA : inA) ? 1 : .45; });
     SYSM.fx.xlink.material.opacity = w.fadec.link ? .55 + .4 * (rm ? 1 : (Math.sin(t * 9) > 0 ? 1 : .3)) : .9; SYSM.fx.xlink.material.color.set(w.fadec.link ? '#f4f1ea' : '#3a3f46');
@@ -594,14 +634,17 @@ SCN.step = function (dt) {
     const eng = /toFm|toSov|toManifold/.test(p.key), fx0 = eng ? fu.mdotEngine / 1.3 : p.fluid === 'bypass' ? fu.mdotBypass / 2 : f / 2.2; const wsc = k4 && (p.fluid === 'fuel' || p.fluid === 'bypass') ? (eng || p.fluid === 'bypass' ? .45 + 2.2 * clamp(fx0, 0, 1) : .6 + 1.2 * clamp(fx0, 0, 1)) : 1; u.uW.value = p.r * (wsc - 1); u.uB.value = k4 && (eng || p.fluid === 'bypass') ? .4 + 1.6 * clamp(fx0, 0, 1) : 1; u.uP.value = -1; });
   /* harness: only the stop's signals; failed wires turn grey and hatched; stop 4 runs one pulse round the loop */
   const fz = w.fadec.faults || {}, showW = P.w || [], loopP = P.loop && !rm ? (t / 2.4) % 1 : -1;
-  SYSM.wires.forEach(W => { const u = W.m.uniforms; const lv = showW.includes(W.id) ? 1 : 0; u.uLvl.value += (lv - u.uLvl.value) * (rm ? 1 : k); W.mesh.visible = u.uLvl.value > .03;
+  const wFail = (id, ch) => { let f = 0; if (ch === 0 && (fz.apower || w.fadec.dead.A)) f = 1; if (ch === 1 && (fz.swboth && w.fadec.swdown || w.fadec.dead.B)) f = 1; if (ch === 0 && ((fz.chafe && id === 'sN2') || (fz.ps3frz && id === 'sPS3') || (fz.egtdrift && id === 'sEGT') || (fz.t12hi && id === 'sT12') || (fz.n1wire && id === 'sN1'))) f = 1; if (fz.ps3both && id === 'sPS3') f = 1; return f; };
+  SYSM.shot.forEach(W => { const u = W.m.uniforms; const fl0 = W.kind === 'bundle' ? wFail('', W.ch) : wFail(W.id, W.ch); const lv = P.shot && (W.kind === 'bundle' || W.id === 'sT12' || fl0) ? 1 : 0; u.uLvl.value += (lv - u.uLvl.value) * (rm ? 1 : k); W.mesh.visible = u.uLvl.value > .03; if (!W.mesh.visible) return;
+    u.uRate.value = rm ? 0 : (W.out ? .5 : .6); u.uFail.value = fl0; u.uHot.value = (W.id === foc || W.id === hov) ? .6 : 0; });
+  SYSM.wires.forEach(W => { const u = W.m.uniforms; const lv = showW.includes(W.id) && !P.shot ? 1 : 0; u.uLvl.value += (lv - u.uLvl.value) * (rm ? 1 : k); W.mesh.visible = u.uLvl.value > .03;
     u.uRate.value = rm ? 0 : (W.out ? .5 : .6);
-    let fail = 0; if (W.ch === 0 && (fz.apower || w.fadec.dead.A)) fail = 1; if (W.ch === 1 && (fz.swboth && w.fadec.swdown || w.fadec.dead.B)) fail = 1; if (W.ch === 0 && ((fz.chafe && W.id === 'sN2') || (fz.ps3frz && W.id === 'sPS3') || (fz.egtdrift && W.id === 'sEGT') || (fz.t12hi && W.id === 'sT12') || (fz.n1wire && W.id === 'sN1'))) fail = 1; if (fz.ps3both && W.id === 'sPS3') fail = 1;
+    const fail = wFail(W.id, W.ch);
     if (fail && !u.uFail.value) SYSM.failT = Object.assign(SYSM.failT || {}, { [W.id]: tn }); u.uFail.value = fail; u.uHot.value = (W.id === foc || W.id === hov) ? .6 : 0;
     u.uP.value = loopP < 0 ? -1 : W.id === 'sN2' && W.ch === 0 ? (loopP < .35 ? loopP / .35 : 3) : W.id === 'hmu' && W.ch === 0 ? (loopP >= .38 && loopP < .65 ? (loopP - .38) / .27 : 3) : 3; });
   if (loopP >= 0) { const seg = ['toFm', 'toSov', 'toManifold'].map(key => SYSM.pipes.find(p => p.key === key)); const tot = seg.reduce((a0, p) => a0 + p.len, 0); let acc = 0; const q = loopP >= .66 ? (loopP - .66) / .34 * tot : -1; seg.forEach(p => { p.m.uniforms.uP.value = q >= acc && q < acc + p.len ? (q - acc) / p.len : -1; acc += p.len; }); if (loopP >= .35 && loopP < .38) SYSM.fx.status.material.emissiveIntensity = 3; }
   /* sensor nodes: shown where the stop is about the sensors or their wires */
-  { const showN = pid === 'k6' || pid === 'k3' || pid === 'k11' || pid === 'k1'; SYSM.fx.nodes.forEach(m => { const id = m.userData.id, C = SYSM.comps[id]; const on = showN && C && C.cur > .5 && (pid === 'k6' || showW.includes(id)); m.visible = on; if (!on) return; const ft = SYSM.failT && SYSM.failT[id], a0 = ft ? (tn - ft) / 900 : 2; const bad = SYSM.wires.some(W => W.id === id && W.m.uniforms.uFail.value > .5);
+  { const showN = pid === 'k6' || pid === 'k3' || pid === 'k11' || pid === 'k1'; SYSM.fx.nodes.forEach(m => { const id = m.userData.id, C = SYSM.comps[id]; const on = showN && !P.shot && C && C.cur > .5 && (pid === 'k6' || showW.includes(id)); m.visible = on; if (!on) return; const ft = SYSM.failT && SYSM.failT[id], a0 = ft ? (tn - ft) / 900 : 2; const bad = SYSM.wires.some(W => W.id === id && W.m.uniforms.uFail.value > .5);
     m.material.color.set(a0 < 1 ? '#ff4f00' : bad ? '#6b7078' : id === sel ? '#ff7a3d' : '#f4f1ea'); m.scale.setScalar(a0 < 1 ? 1 + 1.4 * Math.sin(a0 * Math.PI) : pid === 'k6' ? 1.4 : 1); m.material.opacity = .95; }); }
   /* a failed sensor's node pulses in the accent colour once */
   if (SYSM.failT) Object.entries(SYSM.failT).forEach(([id, t0]) => { const a0 = (tn - t0) / 900; if (a0 > 1) { delete SYSM.failT[id]; return; } const C = SYSM.comps[id]; if (C) C.mats.forEach(m => { m.emissive.setRGB(1, .31, 0); m.emissiveIntensity = Math.max(m.emissiveIntensity, 1.2 * Math.sin(a0 * Math.PI)); }); });
@@ -627,4 +670,5 @@ function setVanes(ang) {
 }
 function render() { try { if (GL.composer) { GL.final && (GL.final.uniforms.uFrame.value = (GL.final.uniforms.uFrame.value + 1) % 1000); if (GL.final) GL.final.uniforms.uGrain.value = S.rm ? 0 : 1; GL.composer.render(); } else GL.r.render(scene, cam); } catch (e) { errlog.push('render: ' + e.message); } }
 SCN.render = render;
+
 SCN.info = () => GL.r ? { calls: GL.r.info.render.calls, tris: GL.r.info.render.triangles, tier: SCN.tier, programs: GL.r.info.programs.length } : null;
