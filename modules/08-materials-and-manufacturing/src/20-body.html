@@ -1,0 +1,47 @@
+</style>
+</head>
+<body>
+<div id="app" class="booting intro zoom">
+  <div id="stage" aria-label="Microscope stage">
+    <canvas id="gl" tabindex="0" role="img" aria-label="3D view of a turbine blade at the current zoom level. Drag to orbit, scroll or pinch to zoom through the scales."></canvas>
+    <div id="flat" role="img" aria-label="Flat drawing of the current zoom level"></div>
+    <div class="scrim scrim-top"></div><div class="scrim scrim-side"></div><div class="scrim scrim-bot"></div>
+    <svg id="leader" aria-hidden="true"></svg>
+    <div id="introNums" aria-hidden="true"><div class="ro"><div class="v hot" id="inGas">0<span class="u">°C</span></div><div class="l">Gas</div></div><div class="ro"><div class="v" id="inMelt">0<span class="u">°C</span></div><div class="l">Metal melts from</div></div></div>
+    <p id="introLine" aria-live="polite"></p>
+    <div id="scalebar" class="chrome" aria-hidden="true"><div class="bar"></div><span class="len"></span><span class="cmp"></span><span class="xn"></span></div>
+    <p id="flatnote">Showing the flat view. The lessons are the same.</p>
+  </div>
+  <header id="top" class="chrome">
+    <div class="top-l">
+      <a class="wordmark" id="homeLink" href="../../knowledge-tree/index.html#module-x" aria-label="Back to the knowledge tree"><svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><svg class="ico mk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12c1-3 3-5 6-6M12 12c3 0 5 2 6 5M12 12c-1 3-3 5-6 6M12 12c-3 0-5-2-6-5M12 12c2 2 2 5 1 8M12 12c-2-2-2-5-1-8"/></svg><span class="wm-long">Jet Engine Academy</span></a>
+      <span class="crumbx">Materials &amp; manufacturing</span>
+    </div>
+    <div class="top-r">
+      <button class="pill" id="progBtn" aria-label="Progress"><svg class="ring" viewBox="0 0 24 24"><circle class="tr" cx="12" cy="12" r="9.5"/><circle class="vl" cx="12" cy="12" r="9.5" stroke-dasharray="59.7" stroke-dashoffset="59.7"/></svg><span class="cnt" id="progTxt">0/14</span></button>
+      <button class="pill" id="lvlBtn" aria-haspopup="true" aria-label="Level filter"><span class="wd" id="lvlDots"></span><span class="lvn" id="lvlName">Intermediate</span></button>
+      <button class="ib" id="srchBtn" aria-label="Search (/)"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      <button class="ib" id="themeBtn" aria-label="Theme"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/></svg></button>
+      <button class="btn-o" id="lessonsBtn">Lessons</button>
+    </div>
+  </header>
+  <section id="cap" class="chrome" aria-live="polite"><div class="grab" id="capGrab"><i></i></div><div class="capin" id="capIn"></div></section>
+  <div id="rail" class="chrome"></div>
+  <button class="ib" id="seeBtn" aria-label="See the stage"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <aside id="sheet" aria-label="Lessons">
+    <div class="shgrab" id="shGrab"><i></i></div>
+    <div class="shh" id="shh"></div>
+    <div class="shb" id="shb"><div class="col" id="shc"></div></div>
+    <div class="cfoot" id="cfoot"></div>
+    <div id="nudge" role="status"><p></p><button class="btn-p"></button></div>
+  </aside>
+  <div id="lab" role="dialog" aria-modal="true" aria-label="Simulator lab"></div>
+  <div id="srch" role="dialog" aria-modal="true" aria-label="Search"><div class="dim"></div><div class="panel"><div class="inr"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sq" type="search" placeholder="Search lessons, simulators, words" autocomplete="off" aria-label="Search"><button class="sib" id="sqx" aria-label="Close search"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="res" id="sres" role="listbox"></div></div></div>
+  <div class="pop" id="lvlPop" role="menu"></div>
+  <div id="tip" role="tooltip"></div>
+  <div id="err"></div>
+</div>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js" onerror="window.__jetCdnFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script><script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script><script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script><script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script><script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script><script defer src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>

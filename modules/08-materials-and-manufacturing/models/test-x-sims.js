@@ -1,0 +1,60 @@
+/* Unit checks for x-sims.js against the numbers in the module spec (§4). Run: node models/test-x-sims.js */
+const XS = require('./x-sims.js');
+let pass = 0, fail = 0;
+function near(name, got, want, tolPct) {
+  const ok = Math.abs(got - want) <= Math.abs(want) * tolPct / 100;
+  console.log((ok ? 'PASS ' : 'FAIL ') + name + ': got ' + (+got.toPrecision(4)) + ', want about ' + want + ' (±' + tolPct + '%)');
+  ok ? pass++ : fail++;
+}
+const sx = XS.creepAlloy('sx'), eq = XS.creepAlloy('eq');
+near('CMSX-4 982C/248MPa life h', XS.ruptureLife(sx, 982, 248), 280, 5);
+near('CMSX-4 1100C/137MPa life h', XS.ruptureLife(sx, 1100, 137), 120, 15);
+near('CMSX-4 850C/500MPa life h', XS.ruptureLife(sx, 850, 500), 670, 15);
+near('CMSX-4 961C/150MPa life h', XS.ruptureLife(sx, 961, 150), 20000, 15);
+near('IN738 982C/248MPa life h', XS.ruptureLife(eq, 982, 248), 4, 25);
+near('SX temp for 10,000 h at 150 MPa', XS.tempForLife(sx, 1e4, 150), 975, 1);
+near('Equiaxed temp for 20,000 h at 150 MPa', XS.tempForLife(eq, 2e4, 150), 860, 2);
+near('SX temp for 20,000 h at 150 MPa', XS.tempForLife(sx, 2e4, 150), 960, 1);
+near('+15C halves life', XS.ruptureLife(sx, 997, 248) / XS.ruptureLife(sx, 982, 248), 0.5, 12);
+near('Clip life at 90deg', XS.clipLife(90).N, 10, 10);
+near('Clip life at 45deg', XS.clipLife(45).N, 32, 10);
+near('Clip life at 20deg', XS.clipLife(20).N, 125, 10);
+near('Clip life at 10deg', XS.clipLife(10).N, 400, 10);
+near('Basquin 1e3', XS.basquin(1e3), 996, 1); near('Basquin 1e7', XS.basquin(1e7), 455, 1);
+const p = XS.PARIS.in718;
+near('IN718 critical crack mm', XS.critA(p, 800) * 1e3, 9.9, 2);
+near('Paris a0 0.4 mm cycles', XS.crackLife(p, 800, 0.4e-3).N, 21000, 3);
+near('Paris a0 0.8 mm cycles', XS.crackLife(p, 800, 0.8e-3).N, 13400, 3);
+near('Paris a0 0.2 mm cycles', XS.crackLife(p, 800, 0.2e-3).N, 32000, 3);
+near('Paris closed form 0.4', XS.crackClosed(p, 800, 0.4e-3), 21000, 3);
+near('cut f.2 r10nm shear MPa', XS.tauCut(0.2, 10e-9) / 1e6, 135, 3);
+near('loop f.2 r10nm MPa', XS.tauLoop(0.2, 10e-9) / 1e6, 1040, 3);
+near('loop f.2 r100nm MPa', XS.tauLoop(0.2, 100e-9) / 1e6, 104, 3);
+near('channel 60nm MPa', XS.tauChannel(60e-9) / 1e6, 280, 3);
+const c = XS.coatSolve({});
+near('coat q kW/m2', c.q / 1e3, 838, 2); near('TBC surface C', c.Tsurf, 1056, 1); near('TBC/BC C', c.Tbc, 972, 1); near('metal cold C', c.Tcold, 929, 1); near('TBC drop', c.dTBC, 84, 3);
+near('no TBC metal (bond-coat top) surface', XS.coatSolve({ tTBC: 0 }).Tbc, 1017, 1);
+near('h 5000 q MW', XS.coatSolve({ hg: 5000, hc: 5000 }).q / 1e6, 1.24, 3);
+near('TGO 1000C 1000h um', XS.tgoThick(1000, 1000) * 1e6, 2, 6);
+near('TGO 1100C 1000h um', XS.tgoThick(1100, 1000) * 1e6, 5.4, 6);
+near('coating life 972C h', XS.tgoLife(972), 18600, 6);
+near('coating life 1050C h', XS.tgoLife(1050), 3400, 8);
+near('steel toughness MJ/m3', XS.toughness(XS.TENS[0]), 100, 15);
+near('SiC toughness MJ/m3', XS.toughness(XS.TENS[6]), 0.11, 10);
+near('skin depth Ti 2MHz mm', XS.skin(2e6, 5.8e5) * 1e3, 0.47, 3);
+near('Hall-Petch 50um', XS.hallPetch(50), 806, 1); near('Hall-Petch 10um', XS.hallPetch(10), 937, 1);
+near('AM energy J/mm3', XS.amEnergy(285, 960), 67, 2);
+near('blade stress 242 MPa', XS.bladeStress(8700, 12500, 0.30, 0.35), 242, 2);
+const a = XS.alloyDesign(XS.ALLOYS.cmsx4);
+near('CMSX-4 density', a.rho, 8.70, 3); near('CMSX-4 gp', a.gp, 0.68, 12);
+console.log('CMSX-4 Md', a.Md.toFixed(3), 'merit', a.merit.toFixed(2), 'PWA1484 Md', XS.alloyDesign(XS.ALLOYS.pwa1484).Md.toFixed(3));
+near('regular solution Tc', 20000 / (2 * 8.314), 1203, 1);
+function check(name, ok, info) { console.log((ok ? 'PASS ' : 'FAIL ') + name + (info ? ': ' + info : '')); ok ? pass++ : fail++; }
+{ const sx = [1, 2, 3, 4, 5, 6, 7, 8].map(k => XS.castGrow('sx', 3, 4, k)), ds = [1, 2, 3, 4].map(k => XS.castGrow('ds', 3, 4, k));
+  check('Selector leaves one grain (8 seeds)', sx.every(r => r.counts[3] === 1 && r.counts[0] === 60), sx.map(r => r.counts.join('>')).join(' '));
+  check('Competitive growth thins the starter, 60 -> 5..25 at 28 mm-units', ds.every(r => r.counts[1] >= 5 && r.counts[1] <= 25), ds.map(r => r.counts[1]).join(' '));
+  check('Directional (no selector) keeps several grains', ds.some(r => r.counts[3] > 1), ds.map(r => r.counts[3]).join(' '));
+  check('Clean window has no strays', sx.every(r => r.strays === 0));
+  check('G/v < 0.4 nucleates strays', XS.castGrow('sx', 2, 10, 1).strays > 0); check('Slow and shallow makes freckles', XS.castGrow('sx', 1, 1, 1).freck.length > 0); }
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

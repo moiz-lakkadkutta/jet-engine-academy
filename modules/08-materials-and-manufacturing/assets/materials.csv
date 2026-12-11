@@ -1,0 +1,15 @@
+id,name,family,density_Mg_m3,E_GPa,strength_MPa,KIc_MPa_sqrt_m,Tmax_C,relative_cost,burns
+al,Aluminium 2024/7075,Aluminium,2.8,72,450,28,150,1,0
+cfrp,Carbon/epoxy laminate,Composite,1.6,60,600,20,150,6,1
+aramid,Aramid (Kevlar) wrap,Composite,1.44,30,500,,160,4,1
+ti64,Ti-6Al-4V,Titanium,4.43,114,880,65,350,5,0
+ti6242,Ti-6Al-2Sn-4Zr-2Mo,Titanium,4.54,114,950,60,540,6,0
+tial,gamma-TiAl,Titanium,3.97,160,400,20,750,12,0
+steel,High-strength steel,Steel,7.9,205,1500,80,400,2,0
+in718,Inconel 718,Nickel,8.19,200,1100,100,650,6,0
+pm,Powder nickel disc alloy,Nickel,8.3,215,1150,100,730,15,0
+in738,Cast nickel (IN738 class),Nickel,8.1,200,900,60,950,10,0
+sx,Single-crystal nickel (CMSX-4),Nickel,8.7,127,900,60,1100,40,0
+co,Cobalt sheet alloy (Haynes 188),Cobalt,8.98,232,480,,1100,12,0
+cmc,SiC/SiC CMC,Ceramic,2.8,285,165,25,1300,60,0
+sic,Monolithic SiC,Ceramic,3.2,410,300,4,1400,8,0
