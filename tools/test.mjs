@@ -34,6 +34,11 @@ const steps = [
   ['continuity (no drift growth)', ['tools/continuity.mjs']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
   ['engine simulator core (bundle, standalone)', ['tools/run-standalone.mjs', 'simulator/core/engine-sim.js']],
+  /* the simulator standard (kit/sim, plan step 6): units, safe JSON, model and deck-field registries, panel and assumptions
+     (pure parts); the engine deck's hardening cases and exact round trip; the Workshop registry adapter (d10a) */
+  ['kit/sim units, registries, panel, assumptions', ['kit/sim/test/sim.test.js'], { counted: true }],
+  ['kit/sim engine deck (hardening, round trip)', ['kit/sim/test/deck.test.js'], { counted: true }],
+  ['kit/sim Workshop adapter (d10a)', ['kit/sim/test/workshop.test.js'], { counted: true }],
   ['experimental engines lab physics', ['simulator/experimental/test/run.js']],
   ['sandbox physics self-test', ['simulator/sandbox/src/sandbox-physics.js']],
   ['built pages up to date', ['tools/build.mjs', '--check']],
@@ -44,9 +49,12 @@ const steps = [
      file flags every page that depends on it. */
   ['page hashes current (page.json)', ['tools/page-hash.mjs', '--check']],
   /* core consumers: node tests of pages that run on simulator/core/engine-sim.js (the Experimental lab's is above).
-     Browser-only, not run here: simulator/shape-lab/tests/ui-smoke.mjs (Playwright + Chromium); the Engine Lab
-     (simulator/lab) and Engine Workbench (simulator/workbench) have no self-test, node or browser; the Workshop
-     (simulator/sandbox) loads the core only in the browser (its node self-test above does not). */
+     Browser-only, not run here: simulator/shape-lab/tests/ui-smoke.mjs (Playwright + Chromium). The Engine Lab
+     (simulator/lab) and Engine Workbench (simulator/workbench) have no self-test, node or browser, and their scripts
+     need a DOM; kit/sim/test/consumers.test.js checks in node that every core member, preset and engine method they
+     use exists in the bundle. The Workshop (simulator/sandbox) loads the core only in the browser (its node self-test
+     above does not). */
+  ['core consumer: Workbench and Lab API use', ['kit/sim/test/consumers.test.js'], { counted: true }],
   ['core consumer: Life Lab', ['simulator/life/tests/run.js'], { counted: true }],
   ['core consumer: Shape Lab core bridge', ['simulator/shape-lab/core-bridge.js'], { counted: true }],
   ['core consumer: Shape Lab numbers', ['simulator/shape-lab/tests/numbers.mjs'], { counted: true }],

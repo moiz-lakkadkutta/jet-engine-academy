@@ -50,7 +50,26 @@ const PERF = [
   ['N1', 'rpm', 4, p => p.perf.N1, 'perf.N1'],
   ['N2', 'rpm', 4, p => p.perf.N2, 'perf.N2'],
   ['W2', 'kg/s', 4, p => p.perf.W2, 'perf.W2 (total airflow)'],
-  ['Wf', 'kg/s', 4, p => p.perf.Wf, 'perf.Wf (fuel flow)']
+  ['Wf', 'kg/s', 4, p => p.perf.Wf, 'perf.Wf (fuel flow)'],
+  /* the compression split at each condition (read by the default engine deck, kit/sim/deck.js) */
+  ['FPRroot', '-', 4, p => p.st['21'].P / p.st['2'].P, "st['21'].P / st['2'].P (fan root, core side, 2 to 21)"],
+  ['PRboost', '-', 4, p => p.st['24'].P / p.st['21'].P, "st['24'].P / st['21'].P (booster, 21 to 24)"],
+  ['PRhpc', '-', 4, p => p.perf.piHPC, 'perf.piHPC (HP compressor, 25 to 3)']
+];
+/* ESN 011's hardware constants (BASE): efficiencies, losses, cooling and bleed fractions. They hold at every
+   condition (the model's one part-speed droop term aside) and seed the default engine deck (kit/sim/deck.js).
+   [symbol, unit, BASE key, what] */
+const HARDWARE = [
+  ['eFan', '-', 'eFan', 'fan polytropic efficiency, bypass side'], ['eBooster', '-', 'eBooster', 'booster polytropic efficiency'],
+  ['eHPC', '-', 'eHPC', 'HP compressor polytropic efficiency'], ['eHPT', '-', 'eHPT', 'HP turbine polytropic efficiency'],
+  ['eLPT', '-', 'eLPT', 'LP turbine polytropic efficiency'], ['piInlet', '-', 'piInlet', 'inlet total-pressure recovery'],
+  ['piBypass', '-', 'piBypass', 'bypass duct total-pressure ratio (13 to 18)'], ['piICD', '-', 'piICD', 'inter-compressor duct total-pressure ratio (24 to 25)'],
+  ['piBurner', '-', 'piBurner', 'combustor total-pressure ratio'], ['piITD', '-', 'piITD', 'inter-turbine duct total-pressure ratio (44 to 45)'],
+  ['piTailpipe', '-', 'piTailpipe', 'tail pipe total-pressure ratio (5 to 8)'], ['etaBurner', '-', 'etaBurner', 'combustion efficiency'],
+  ['etaMechHP', '-', 'etaMechHP', 'HP shaft mechanical efficiency'], ['etaMechLP', '-', 'etaMechLP', 'LP shaft mechanical efficiency'],
+  ['coolNGV', '-', 'coolNGV', 'HPT vane cooling air, fraction of W25, rejoins before the rotor'], ['coolRotor', '-', 'coolRotor', 'HPT blade, disc and LPT cooling air, fraction of W25, rejoins after the HP rotor'],
+  ['bleedCabin', '-', 'bleedCabin', 'customer bleed, fraction of W25'], ['powerOfftake', 'W', 'powerOfftake', 'HP shaft power offtake'],
+  ['cvCore', '-', 'cvCore', 'core nozzle velocity coefficient'], ['cvBypass', '-', 'cvBypass', 'bypass nozzle velocity coefficient']
 ];
 const CONDS = [
   ['takeoff', 'takeoff', 1, 'lever 1 (take-off, limited by gas temperature)'],
@@ -71,6 +90,7 @@ export function computeModel() {
     for (const [sym, unit, sig, f, field] of PERF) put(`esn011.${cond}.${sym}`, unit, sig, f(pt), `${at}: ${field}`);
   }
   put('esn011.design.fanD', 'm', 3, 2 * J.BASE.fanTipR, `${MODEL_FILE} BASE.fanTipR × 2`);
+  for (const [sym, unit, key, what] of HARDWARE) put(`esn011.design.${sym}`, unit, 4, J.BASE[key], `${MODEL_FILE} BASE.${key} (${what})`);
   return out;
 }
 

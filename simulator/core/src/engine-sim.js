@@ -389,14 +389,14 @@
       add('limits.SMmin', 'limits', 'Minimum surge margin', 'frac', 0, 0.3, 0.005, 'Surge margin below this is flagged.');
       if (fanArch) add('limits.fanTipMach', 'limits', 'Fan tip relative Mach limit', '', 1, 2.5, 0.01, '');
     }
-    return out;
+    return describe(out, arch, 'input');
   }
   /* health (deterioration / fault) modifiers that apply to the built hardware: usable as spec.health or op.health */
   function healthVariables(arch = 'turbofan') {
     const F = features(defaults(arch)), out = [];
-    if (arch === 'ramjet') return [
+    if (arch === 'ramjet') return describe([
       { path: 'inlet.dRec', group: 'inlet', label: 'Inlet recovery change', unit: 'frac', min: -0.2, max: 0.02, step: 0.001, default: 0, help: 'Fractional change in inlet pressure recovery.' },
-      { path: 'nozzle.dArea', group: 'nozzle', label: 'Nozzle throat area change', unit: 'frac', min: -0.2, max: 0.2, step: 0.001, default: 0, help: 'Fractional change in A8.' }];
+      { path: 'nozzle.dArea', group: 'nozzle', label: 'Nozzle throat area change', unit: 'frac', min: -0.2, max: 0.2, step: 0.001, default: 0, help: 'Fractional change in A8.' }], arch, 'health');
     const tm = (k, g, nm) => {
       out.push({ path: `${k}.dEff`, group: g, label: `${nm} efficiency delta`, unit: 'frac', min: -0.1, max: 0.03, step: 0.001, default: 0, help: 'Absolute efficiency change (-0.01 = one point lost).' });
       out.push({ path: `${k}.dFlow`, group: g, label: `${nm} flow capacity delta`, unit: 'frac', min: -0.1, max: 0.1, step: 0.001, default: 0, help: 'Fractional change in corrected flow capacity.' });
@@ -409,8 +409,155 @@
     out.push({ path: 'cooling.extra', group: 'secondary', label: 'Extra cooling / seal leakage', unit: 'frac', min: 0, max: 0.1, step: 0.001, default: 0, help: 'Extra HPC exit flow that bypasses the burner and the HPT rotor (worn seals, a stuck valve).' });
     out.push({ path: 'nozzle.dArea', group: 'nozzle', label: 'Core nozzle area change', unit: 'frac', min: -0.2, max: 0.2, step: 0.001, default: 0, help: 'Fractional change in throat area A8.' });
     if (arch === 'turbofan') out.push({ path: 'bypassNozzle.dArea', group: 'bypassNozzle', label: 'Bypass nozzle area change', unit: 'frac', min: -0.2, max: 0.2, step: 0.001, default: 0, help: 'Fractional change in bypass throat area A18.' });
+    return describe(out, arch, 'health');
+  }
+  /* ---------------------------------------------------------------- registry metadata (added for kit/sim, step 6)
+     variables(), healthVariables() and outputs() entries also carry, additively:
+       symbol   the engineering symbol shown beside the label (SAE ARP 755 station numbers, GLOSSARY.md notation)
+       station  the ARP 755 station the quantity belongs to ('4'), or the span it acts across ('25-3'); null for
+                shaft, control and whole-engine quantities
+       kind     'input' (a spec field), 'health' (a health modifier, path relative to spec.health / op.health) or
+                'output' (a Result field)
+       dim      the unit kind kit/sim/units.js converts by: the SI unit string, except 'dK' for temperature differences
+       valid    [lo, hi], the range the model is valid over. It can be narrower than the editable range [min, max]
+                (for example T4 above about 2,000 K, where the gas model has no dissociation; see ACCURACY). */
+  const VAR_SYMBOLS = {
+    'design.alt_m': 'h', 'design.mach': 'M0', 'design.dT_K': 'ΔT_ISA', 'design.W_kgps': 'W2', 'design.Fn_N': 'Fn', 'design.shaftPower_W': 'P_shaft',
+    'inlet.type': 'inlet', 'inlet.recovery': 'Pt2/Pt0', 'ducts.inlet': 'ΔP/P inlet',
+    'fan.PR': 'FPR', BPR: 'BPR', 'fan.eff': 'η fan', 'fan.effType': 'η type fan', 'fan.rootPRfrac': 'k root', 'fan.N_rpm': 'N1 design', 'fan.gearRatio': 'GR fan',
+    'lpc.PR': 'PR LPC', 'lpc.eff': 'η LPC', 'lpc.effType': 'η type LPC', 'lpc.N_rpm': 'N1 design',
+    'hpc.PR': 'PR HPC', 'hpc.eff': 'η HPC', 'hpc.effType': 'η type HPC', 'hpc.N_rpm': 'N2 design', 'hpc.vsv': 'θ VSV',
+    'burner.T4_K': 'Tt4', 'burner.eta': 'η b', 'burner.LHV': 'LHV', 'burner.dPqP': 'ΔP/P b', 'burner.RTDF': 'RTDF',
+    'hpt.eff': 'η HPT', 'hpt.effType': 'η type HPT', 'hpt.mechEff': 'η mech HP', 'lpt.eff': 'η LPT', 'lpt.effType': 'η type LPT', 'lpt.mechEff': 'η mech LP',
+    'pt.eff': 'η PT', 'pt.effType': 'η type PT', 'pt.mechEff': 'η mech PT', 'pt.N_rpm': 'N PT design', 'pt.exitPRoverAmb': 'Pt5/P0',
+    'cooling.mode': 'cooling', 'cooling.ngv': 'W NGV/W3', 'cooling.rotor': 'W rotor/W3', 'cooling.lpt': 'W LPT/W25', 'cooling.metalT_K': 'T metal', 'cooling.techLevel': 'tech',
+    'bleed.customer': 'W cust/W3', 'bleed.handling': 'W hdl/W25', 'bleed.bypass': 'W leak/W13', 'bleed.vbv': 'VBV', 'bleed.vbvMax': 'W VBV/W24',
+    'offtake.HP_W': 'P HP', 'offtake.LP_W': 'P LP', 'inertia.HP': 'I HP', 'inertia.LP': 'I LP', 'inertia.PT': 'I PT',
+    'ducts.fanCore': 'ΔP/P 21-24', 'ducts.lpcHpc': 'ΔP/P 24-25', 'ducts.hptLpt': 'ΔP/P 44-45', 'ducts.jetpipe': 'ΔP/P 5-7', 'ducts.bypass': 'ΔP/P 13-18', 'ducts.mixed': 'ΔP/P 64-7',
+    'mixer.M6': 'M6', 'mixer.balance': 'balance', 'mixer.PtRatio': 'Pt16/Ps6',
+    'afterburner.present': 'AB', 'afterburner.T7_K': 'Tt7', 'afterburner.eta': 'η AB', 'afterburner.dPqP_dry': 'ΔP/P AB dry', 'afterburner.dPqP_wet': 'ΔP/P AB lit',
+    'nozzle.type': 'nozzle', 'nozzle.areaRatio': 'A9/A8', 'nozzle.variable': 'A8 var', 'nozzle.Cv': 'Cv8', 'nozzle.Cd': 'Cd8',
+    'bypassNozzle.type': 'nozzle 18', 'bypassNozzle.Cv': 'Cv18', 'bypassNozzle.Cd': 'Cd18',
+    'prop.diameter_m': 'D prop', 'prop.gearRatio': 'GR prop', 'prop.figureOfMerit': 'FM',
+    'ramjet.captureArea_m2': 'A0', 'ramjet.burner_dPqP': 'ΔP/P b', 'ramjet.T4max_K': 'Tt4 max',
+    'control.idleN2': 'N2 idle', 'control.idleN1': 'N1 idle',
+    'limits.T4_K': 'Tt4 max', 'limits.T45_K': 'Tt45 max', 'limits.T3_K': 'Tt3 max', 'limits.P3_Pa': 'Pt3 max', 'limits.N1': 'N1 max', 'limits.N2': 'N2 max',
+    'limits.T2_K': 'Tt2 max', 'limits.SMmin': 'SM min', 'limits.fanTipMach': 'M tip max'
+  };
+  const HEALTH_SYMBOLS = { 'inlet.dRec': 'Δ Pt2/Pt0', 'burner.dEta': 'Δη b', 'burner.dPqP': 'Δ ΔP/P b', 'cooling.extra': 'W leak/W3', 'nozzle.dArea': 'ΔA8/A8', 'bypassNozzle.dArea': 'ΔA18/A18' };
+  const VAR_STATIONS = {
+    design: '0', inlet: '0-2', 'ducts.inlet': '0-2', fan: '2-13', 'fan.rootPRfrac': '2-21', BPR: '13', hpc: '25-3', burner: '31-4', hpt: '4-44', lpt: '45-5', pt: '45-5',
+    'cooling.ngv': '41', 'cooling.rotor': '44', 'cooling.lpt': '45', 'cooling.metalT_K': '41', 'cooling.techLevel': '41', 'cooling.mode': '41', 'cooling.extra': '44',
+    'bleed.customer': '3', 'bleed.handling': '25', 'bleed.bypass': '13', 'bleed.vbv': '24', 'bleed.vbvMax': '24',
+    'ducts.fanCore': '21-24', 'ducts.lpcHpc': '24-25', 'ducts.hptLpt': '44-45', 'ducts.jetpipe': '5-7', 'ducts.bypass': '13-18', 'ducts.mixed': '64-7',
+    mixer: '6-64', afterburner: '7', nozzle: '8-9', bypassNozzle: '18-19', 'ramjet.captureArea_m2': '0', 'ramjet.burner_dPqP': '2-4', 'ramjet.T4max_K': '4',
+    'limits.T4_K': '4', 'limits.T45_K': '45', 'limits.T3_K': '3', 'limits.P3_Pa': '3', 'limits.T2_K': '2', 'limits.fanTipMach': '2'
+  };
+  /* validity narrower than the editable range, from ACCURACY: no dissociation above about 2,000 K */
+  const VAR_VALID = { 'burner.T4_K': [900, 2000], 'afterburner.T7_K': [1200, 2000], 'ramjet.T4max_K': [1200, 2000] };
+  function varStation(path, arch) {
+    if (VAR_STATIONS[path] !== undefined) return VAR_STATIONS[path];
+    const k = path.split('.')[0];
+    if (k === 'lpc') return arch === 'turbojet2' ? '2-24' : '21-24';
+    if (k === 'burner' && arch === 'ramjet') return '2-4';
+    if (k === 'hpc' && arch === 'turbojet') return '2-3';
+    return VAR_STATIONS[k] !== undefined ? VAR_STATIONS[k] : null;
+  }
+  function varSymbol(path, table) {
+    if (table[path]) return table[path];
+    const m = /^(\w+)\.map\.(\w+)$/.exec(path); if (m) return `${m[2]} (${m[1].toUpperCase()} map)`;
+    const h = /^(\w+)\.(dEff|dFlow)$/.exec(path); if (h) return `${h[2] === 'dEff' ? 'Δη' : 'ΔWc/Wc'} ${h[1].toUpperCase()}`;
+    return path;
+  }
+  function describe(list, arch, kind) {
+    const table = kind === 'health' ? HEALTH_SYMBOLS : VAR_SYMBOLS;
+    for (const v of list) {
+      if (v.symbol === undefined) v.symbol = varSymbol(v.path, table);
+      if (v.station === undefined) v.station = varStation(v.path, arch);
+      v.kind = kind;
+      v.dim = v.delta ? 'dK' : v.unit;
+      if (v.type === 'number' || v.type === undefined) v.valid = (VAR_VALID[v.path] && kind === 'input') ? [Math.max(v.min, VAR_VALID[v.path][0]), Math.min(v.max, VAR_VALID[v.path][1])] : [v.min, v.max];
+    }
+    return list;
+  }
+
+  /* ---------------------------------------------------------------- outputs registry (added for kit/sim, step 6)
+     outputs(arch): every Result field a page can show for one architecture. Each entry is
+     { id, path, group, label, symbol, unit, dim, station, kind: 'output', type: 'number' | 'text' }; `path` is read with
+     getPath(result, path), so the registry is plain data. An entry can be null on a given result (a booster PR of 1 has
+     no station 24; an afterburner that is not fitted has no reheat outputs). Units are SI strings as in variables();
+     'tsfc' is mg/(N·s) (= g/(kN·s)), 'pct' a fraction shown as a percentage. */
+  const OUT_ARCH_PRESET = { turbojet: 'turbojetAB', turbojet2: null, turbofan: 'highBypassTurbofan', mixedTurbofan: 'lowBypassAB', turboprop: 'turboprop', turboshaft: 'turboshaft', ramjet: 'ramjet' };
+  const OUT_STATIONS = {};
+  /* the stations a Result carries for each arch, read from a representative design (cached) */
+  function archStations(arch) {
+    if (OUT_STATIONS[arch]) return OUT_STATIONS[arch];
+    const d = OUT_ARCH_PRESET[arch] ? presets[OUT_ARCH_PRESET[arch]] : merge(defaults(arch), { afterburner: { present: true } });
+    const ids = Object.keys(design(d).designPoint.stations);
+    const order = ['0', '2', '13', '16', '18', '21', '24', '25', '3', '31', '4', '41', '44', '45', '5', '6', '64', '7', '8', '9'];
+    return (OUT_STATIONS[arch] = order.filter(s => ids.includes(s)).concat(ids.filter(s => !order.includes(s))));
+  }
+  const STATION_NAMES = { 0: 'Free stream', 2: 'Engine face', 13: 'Fan exit, bypass', 16: 'Mixer, bypass side', 18: 'Bypass nozzle throat', 21: 'Fan exit, core', 24: 'Booster / LPC exit', 25: 'HPC inlet', 3: 'HPC exit', 31: 'Burner inlet', 4: 'Burner exit', 41: 'HPT rotor inlet', 44: 'HPT exit', 45: 'LPT inlet', 5: 'Turbine exit', 6: 'Mixer, core side', 64: 'Mixer exit', 7: 'Nozzle inlet', 8: 'Nozzle throat', 9: 'Nozzle exit' };
+  function outputs(arch = 'turbofan') {
+    if (!ARCHES.includes(arch)) throw new SpecError('arch', `Unknown architecture "${arch}".`);
+    const D = defaults(arch), ram = arch === 'ramjet', prop = isProp(arch), fanArch = arch === 'turbofan' || arch === 'mixedTurbofan';
+    const hasLP = fanArch || arch === 'turbojet2', canAB = arch === 'turbojet' || arch === 'turbojet2' || arch === 'mixedTurbofan';
+    const out = [];
+    const O = (id, path, group, label, symbol, unit, station, extra) => out.push(Object.assign({ id, path, group, label, symbol, unit, dim: unit, station: station == null ? null : station, kind: 'output', type: 'number' }, extra || {}));
+    const T = (id, path, group, label) => O(id, path, group, label, id, '', null, { type: 'text' });
+    O('Fn', 'Fn_N', 'perf', 'Net thrust', 'Fn', 'N'); O('Fg', 'Fg_N', 'perf', 'Gross thrust', 'Fg', 'N'); O('ramDrag', 'ramDrag_N', 'perf', 'Ram drag', 'D ram', 'N', '0');
+    if (prop) { O('shaftPower', 'shaftPower_W', 'perf', 'Shaft power', 'P shaft', 'W'); O('PSFC', 'PSFC_kgkWh', 'perf', 'PSFC', 'PSFC', 'psfc'); }
+    O('TSFC', 'TSFC_mgNs', 'perf', 'TSFC', 'TSFC', 'tsfc');
+    O('Wf', 'Wf_kgps', 'perf', 'Fuel flow, main burner', 'Wf', 'kg/s'); if (canAB) O('WfAB', 'WfAB_kgps', 'afterburner', 'Fuel flow, reheat', 'Wf AB', 'kg/s', '7');
+    O('W2', 'W2_kgps', 'perf', 'Inlet mass flow', 'W2', 'kg/s', '2'); if (!ram) O('Wcore', 'Wcore_kgps', 'perf', 'Core mass flow', 'W25', 'kg/s', '25');
+    if (fanArch) O('BPR', 'BPR', 'perf', 'Bypass ratio', 'BPR', '', '13'); if (!ram) { O('OPR', 'OPR', 'perf', 'Overall pressure ratio', 'OPR', '', '2-3'); O('EPR', 'EPR', 'perf', 'Engine pressure ratio', 'Pt5/Pt2', '', '2-5'); }
+    O('FAR', 'FAR', 'burner', 'Fuel-air ratio, burner', 'FAR', '', '4'); O('sFn', 'specificThrust', 'perf', 'Specific thrust', 'Fn/W2', 'sfn');
+    O('etaTh', 'etaThermal', 'perf', 'Thermal efficiency', 'η th', 'frac'); O('etaProp', 'etaPropulsive', 'perf', 'Propulsive efficiency', 'η prop', 'frac'); O('etaOv', 'etaOverall', 'perf', 'Overall efficiency', 'η o', 'frac');
+    if (!ram) { O('noise', 'jetNoise_dB', 'perf', 'Jet noise index', 'L jet', 'dB'); O('NOx', 'components.burner.EI_NOx_gkg', 'burner', 'NOx emission index', 'EI NOx', 'g/kg', '31'); }
+    T('binding', 'rating.label', 'perf', 'Rating limited by');
+    if (!ram) {
+      O('N2', 'spools.HP.NRel', 'shafts', 'N2 (HP spool)', 'N2', 'pct'); O('N2rpm', 'spools.HP.N_rpm', 'shafts', 'HP spool speed', 'N2', 'rpm');
+      if (hasLP) { O('N1', 'spools.LP.NRel', 'shafts', 'N1 (LP spool)', 'N1', 'pct'); O('N1rpm', 'spools.LP.N_rpm', 'shafts', 'LP spool speed', 'N1', 'rpm'); }
+      if (prop) O('NPT', 'spools.PT.N_rpm', 'shafts', 'Power turbine speed', 'N PT', 'rpm');
+      const comp = (k, nm, st) => {
+        O(`${k}.PR`, `components.${k}.PR`, k, `${nm} pressure ratio`, `PR ${nm}`, '', st); O(`${k}.eff`, `components.${k}.eff`, k, `${nm} efficiency`, `η ${nm}`, 'frac', st);
+        O(`${k}.Wc`, `components.${k}.Wc`, k, `${nm} corrected flow`, `Wc ${nm}`, 'kg/s', st.split('-')[0]); O(`${k}.Nc`, `components.${k}.NcRel`, k, `${nm} corrected speed`, `Nc ${nm}`, 'pct', st);
+        O(`${k}.beta`, `components.${k}.beta`, k, `${nm} map beta`, `β ${nm}`, '', st); O(`${k}.SM`, `components.${k}.SM`, k, `${nm} surge margin`, `SM ${nm}`, 'pct', st);
+        O(`${k}.P`, `components.${k}.power_W`, k, `${nm} power`, `P ${nm}`, 'W', st);
+      };
+      const turb = (k, nm, st) => {
+        O(`${k}.PR`, `components.${k}.PR`, k, `${nm} expansion ratio`, `PR ${nm}`, '', st); O(`${k}.eff`, `components.${k}.eff`, k, `${nm} efficiency`, `η ${nm}`, 'frac', st);
+        O(`${k}.Wc`, `components.${k}.Wc`, k, `${nm} corrected flow`, `Wc ${nm}`, 'kg/s', st.split('-')[0]); O(`${k}.Nc`, `components.${k}.NcRel`, k, `${nm} corrected speed`, `Nc ${nm}`, 'pct', st);
+        O(`${k}.P`, `components.${k}.power_W`, k, `${nm} power`, `P ${nm}`, 'W', st); O(`${k}.cool`, `components.${k}.coolingFrac`, k, `${nm} cooling flow / W25`, `W cool ${nm}/W25`, 'pct', st);
+      };
+      if (fanArch) { comp('fan', 'Fan', '2-13'); O('fan.tipM', 'components.fan.tipMach', 'fan', 'Fan tip relative Mach', 'M tip', '', '2'); O('fan.tipU', 'components.fan.tipSpeed_ms', 'fan', 'Fan tip speed', 'U tip', 'm/s', '2'); }
+      if (hasLP) comp('lpc', 'LPC', fanArch ? '21-24' : '2-24');
+      comp('hpc', 'HPC', arch === 'turbojet' ? '2-3' : '25-3');
+      turb('hpt', 'HPT', '4-44'); if (hasLP) turb('lpt', 'LPT', '45-5'); if (prop) turb('pt', 'PT', '45-5');
+      O('hpt.Tm', 'components.hpt.metalT_K', 'hpt', 'HPT blade metal temperature', 'T metal', 'K', '41'); O('hpt.Tg', 'components.hpt.gasT_K', 'hpt', 'HPT hot-streak gas temperature', 'T gas', 'K', '41');
+      O('burner.dP', 'components.burner.dPqP', 'burner', 'Burner pressure loss', 'ΔP/P b', 'frac', '31-4'); O('burner.eta', 'components.burner.eta', 'burner', 'Combustion efficiency', 'η b', 'frac', '31-4');
+      O('sec.ovb', 'components.secondary.overboard_kgps', 'secondary', 'Overboard bleed flow', 'W ovb', 'kg/s', '3'); O('sec.hdl', 'components.secondary.handling_kgps', 'secondary', 'Handling bleed flow', 'W hdl', 'kg/s', '25');
+    }
+    O('burner.Q', 'components.burner.heatRelease_W', 'burner', 'Heat release', 'Q', 'W', '4'); O('burner.Wf', 'components.burner.Wf', 'burner', 'Burner fuel flow', 'Wf', 'kg/s', '4');
+    O('inlet.rec', 'components.inlet.recovery', 'inlet', 'Inlet pressure recovery', 'Pt2/Pt0', 'frac', '0-2'); T('inlet.regime', 'components.inlet.regime', 'inlet', 'Inlet regime');
+    if (ram) O('inlet.spill', 'components.inlet.spillage', 'inlet', 'Inlet spillage', 'spill', 'pct', '0');
+    O('amb.T', 'ambient.T', 'inlet', 'Ambient temperature', 'T0', 'K', '0'); O('amb.P', 'ambient.P', 'inlet', 'Ambient pressure', 'P0', 'Pa', '0'); O('amb.V', 'ambient.V0', 'inlet', 'Flight speed', 'V0', 'm/s', '0');
+    O('noz.A8', 'components.nozzle.A8', 'nozzle', 'Throat area A8', 'A8', 'm2', '8'); O('noz.NPR', 'components.nozzle.NPR', 'nozzle', 'Nozzle pressure ratio', 'NPR', '', '8');
+    O('noz.V', 'components.nozzle.Ve', 'nozzle', 'Jet velocity', 'V9', 'm/s', '9'); O('noz.Fg', 'components.nozzle.Fg', 'nozzle', 'Core gross thrust', 'Fg core', 'N', '9');
+    if (arch === 'turbofan') { O('byp.A18', 'components.bypassNozzle.A18', 'bypassNozzle', 'Throat area A18', 'A18', 'm2', '18'); O('byp.NPR', 'components.bypassNozzle.NPR', 'bypassNozzle', 'Bypass nozzle pressure ratio', 'NPR 18', '', '18');
+      O('byp.V', 'components.bypassNozzle.Ve', 'bypassNozzle', 'Bypass jet velocity', 'V19', 'm/s', '19'); O('byp.Fg', 'components.bypassNozzle.Fg', 'bypassNozzle', 'Bypass gross thrust', 'Fg bypass', 'N', '19'); }
+    if (arch === 'mixedTurbofan') { O('mix.M6', 'components.mixer.M6', 'mixer', 'Core Mach at mixer', 'M6', '', '6'); O('mix.M16', 'components.mixer.M16', 'mixer', 'Bypass Mach at mixer', 'M16', '', '16'); }
+    if (canAB) { O('ab.T7', 'components.afterburner.T7', 'afterburner', 'Reheat exit temperature', 'Tt7', 'K', '7'); O('ab.FAR', 'components.afterburner.FAR', 'afterburner', 'Total fuel-air ratio', 'FAR AB', '', '7'); }
+    if (arch === 'turboprop') { O('prop.F', 'components.prop.thrust_N', 'prop', 'Propeller thrust', 'F prop', 'N'); O('prop.eta', 'components.prop.eta', 'prop', 'Propeller efficiency', 'η prop', 'frac'); O('prop.tipM', 'components.prop.tipMach', 'prop', 'Propeller tip Mach', 'M tip prop', ''); }
+    O('geo.Dfan', 'geometry.fanDiameter_m', 'design', 'Inlet / fan diameter', 'D fan', 'm', '2'); O('geo.L', 'geometry.length_m', 'design', 'Flow-path length (estimate)', 'L', 'm');
+    for (const id of archStations(arch)) {
+      const nm = STATION_NAMES[id] || `Station ${id}`;
+      O(`s${id}.Tt`, `stations.${id}.Tt`, 'station', `Tt${id}, ${nm}`, `Tt${id}`, 'K', id); O(`s${id}.Pt`, `stations.${id}.Pt`, 'station', `Pt${id}, ${nm}`, `Pt${id}`, 'Pa', id);
+      O(`s${id}.W`, `stations.${id}.W`, 'station', `W${id}, ${nm}`, `W${id}`, 'kg/s', id);
+    }
     return out;
   }
+
   /* range check of a spec against variables(): returns [{ path, value, min, max, message }] (empty = all inside the supported range) */
   function checkSpec(spec) {
     const arch = (spec && spec.arch) || 'turbofan', out = [];
@@ -1526,13 +1673,36 @@
       check('health: -1 pt HPC efficiency at fixed thrust raises EGT 5-25 K and fuel 0.3-1.5%', rh.converged && rh.stations['45'].Tt - r0.stations['45'].Tt > 5 && rh.stations['45'].Tt - r0.stations['45'].Tt < 25 && rh.Wf_kgps / r0.Wf_kgps > 1.003 && rh.Wf_kgps / r0.Wf_kgps < 1.015, `dEGT ${fmt(rh.stations['45'].Tt - r0.stations['45'].Tt, 1)} K, dWf ${fmt((rh.Wf_kgps / r0.Wf_kgps - 1) * 100, 2)}%`);
       check('healthVariables(): lists component modifiers per architecture', healthVariables('turbofan').length >= 14 && healthVariables('ramjet').length === 2, '');
     }
+    // registry metadata (kit/sim, step 6): symbol, station, kind, dim and validity range on every entry; outputs() resolves
+    {
+      const meta = [];
+      for (const a of ARCHES) {
+        for (const v of variables(a)) if (typeof v.symbol !== 'string' || !v.symbol || v.kind !== 'input' || typeof v.dim !== 'string' || !(v.station === null || typeof v.station === 'string') || (v.type === 'number' && !(Array.isArray(v.valid) && v.valid[0] >= v.min && v.valid[1] <= v.max && v.valid[0] < v.valid[1]))) meta.push(a + ':' + v.path);
+        for (const v of healthVariables(a)) if (typeof v.symbol !== 'string' || v.kind !== 'health' || !(Array.isArray(v.valid) && v.valid[0] === v.min && v.valid[1] === v.max)) meta.push(a + ':health.' + v.path);
+      }
+      check('variables(), healthVariables(): every entry has symbol, station, kind, dim and a validity range inside its editable range', meta.length === 0, meta.slice(0, 6).join(', '));
+      check('variables(): T4 is valid only to 2,000 K (no dissociation), editable to 2,500 K', (() => { const v = variables('turbofan').find(x => x.path === 'burner.T4_K'); return v.valid[1] === 2000 && v.max === 2500 && v.station === '31-4' && v.symbol === 'Tt4'; })(), '');
+      const optional = { mixedTurbofan: /^lpc\./ }, bad = [];
+      for (const a of ARCHES) {
+        const ids = new Set(), sp = OUT_ARCH_PRESET[a] ? presets[OUT_ARCH_PRESET[a]] : merge(defaults(a), { afterburner: { present: true } }), r = design(sp).designPoint;
+        for (const o of outputs(a)) {
+          if (ids.has(o.id)) bad.push(`${a}:${o.id} twice`); ids.add(o.id);
+          if (o.kind !== 'output' || typeof o.symbol !== 'string' || typeof o.label !== 'string') bad.push(`${a}:${o.id} meta`);
+          const x = getPath(r, o.path);
+          if (o.id === 'binding' || (optional[a] && optional[a].test(o.id))) continue;
+          if (o.type === 'number' ? !(typeof x === 'number' && Number.isFinite(x)) : typeof x !== 'string') bad.push(`${a}:${o.id}`);
+        }
+        if (!outputs(a).some(o => o.id === 's4.Tt')) bad.push(`${a}: no Tt4`);
+      }
+      check('outputs(): every output of every architecture resolves on its design point (station Tt/Pt/W included)', bad.length === 0, bad.slice(0, 6).join(', ') || ARCHES.map(a => a + ' ' + outputs(a).length).join(', '));
+    }
     const nf = results.filter(r => !r.ok).length;
     if (verbose) console.log(`\n${results.length - nf} passed, ${nf} failed  (${Date.now() - t0} ms)`);
     return nf === 0;
   }
 
   return {
-    version: VERSION, design, solve, applyCards, defaults, schema, variables, healthVariables, checkSpec, VAR_GROUPS, presets, ARCHES, ARCH_INFO, Engine, SpecError,
+    version: VERSION, design, solve, applyCards, defaults, schema, variables, healthVariables, outputs, checkSpec, VAR_GROUPS, presets, ARCHES, ARCH_INFO, Engine, SpecError,
     thermo, atmosphere, flow, components, maps: { compressor: compMap, turbine: turbMap, curves: mapCurves },
     units: { lbf, lbm, degR, ft, hp, K2C: T => T - 273.15 }, setPath, getPath, merge, clone,
     ACCURACY, VALIDATION, validate, selfTest, LHV_CEA_EQ
