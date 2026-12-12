@@ -13,13 +13,15 @@ The goal is the same as in an engine maker's toolset: one validated thermodynami
 | L2 | Engine elements, maps, shafts, Newton matching, ratings, transients, validation against NASA pyCycle cases | `simulator/core/engine-sim.js` → `EngineSim` (PR 12) | simulator core thread |
 | L3 | Pages: the knowledge tree, 13 modules and the simulators (Lab, Life, Transients, Sandbox, Experimental, Shape lab) | each page's `src/` | each page |
 
-UI and test layers sit beside these:
+UI and test layers sit beside these. The rules for using the UI layer are in `DESIGN.md`.
 
 | File | Global | What |
 |---|---|---|
 | `ui/tokens.css` | | One Breath design tokens: stage colours, ink, accent, the light/dark sheet palette, fonts, motion |
-| `ui/theme.js` | `JetTheme` | light/dark (URL `#theme=`, then the saved choice, then the OS), reduced motion |
+| `ui/theme.js` | `JetTheme` | the one light/dark mechanism (URL `#theme=`, then the saved choice, then the OS), the pre-paint snippet every page inlines, reduced motion |
+| `ui/temp.js` | `JetTemp` | the one temperature colour scale (seven anchors, 220–1,873 K): CSS and linear (three.js) colours, AA text variants, GLSL, the shared legend |
 | `ui/progress.js` | `JetProgress` | one learner record: concepts learned, profile, theme. It uses the tree's existing keys, so progress isn't lost |
+| `ui/test/` | | node checks for the design system: JetTemp anchors, lightness, contrast and colour-vision deficiency; JetTheme precedence and the pre-paint snippet |
 | `test/harness.js` | `JetTest` | the one self-test shape (`ok`, `near`, `rel`, `skip`, `done`) used by every page's `__jet.selfTest()` |
 
 ## Two levels of physics, on purpose
