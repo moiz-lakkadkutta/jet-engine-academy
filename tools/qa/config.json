@@ -14,7 +14,7 @@
   "viewports": { "phone": [390, 844], "tablet": [820, 900], "desktop": [1280, 800] },
   "themes": ["light", "dark"],
   "steps": 120,
-  "steps3d": 30,
+  "steps3d": 20,
   "sweepSteps": 10,
   "frameMs": 16.666666666666668,
   "seed": 1592005717,
@@ -24,5 +24,5 @@
   "frameFloor": { "factor": 3, "reference": "tools/qa/fixtures/reference-scene.html", "throttle": 4, "throttleMs": 15000 },
   "tier2": { "viewports": ["phone", "desktop"], "minFps": { "desktop": 55, "phone": 45 }, "seconds": 8 },
   "layout": { "minTextPx": 14, "minControlPx": 44 },
-  "concurrency": 7
+  "concurrency": 5
 }

@@ -126,6 +126,14 @@ async function launch(tier = 1) {
   if (b.version() !== CFG.browser.chromeVersion) { await b.close(); throw new Error(`browser ${b.version()} != pinned ${CFG.browser.chromeVersion}`); }
   return b;
 }
+/* a browser that relaunches itself if it crashed (SwiftShader GPU process under memory pressure) */
+async function relaunching(tier = 1) {
+  const h = { b: await launch(tier), relaunches: 0 };
+  h.newContext = async o => { if (!h.b.isConnected()) { h.relaunches++; console.log('  (browser lost; relaunching)'); h.b = await launch(tier); } return h.b.newContext(o); };
+  h.close = () => h.b.close().catch(() => {});
+  h.version = () => h.b.version();
+  return h;
+}
 const VP = name => ({ width: CFG.viewports[name][0], height: CFG.viewports[name][1] });
 
 /* opts: vp, scheme, motion ('reduce'|'no-preference'), clock (bool), probe (opts|null), storage (false = throws) */
@@ -231,23 +239,35 @@ function diffPng(a, b, outFile) {
 
 /* ---------- deterministic screenshot of one view ---------- */
 function urlFor(base, p, hash) { return base + p.entry + (hash || ''); }
+let RENDERER = null;
+/* one retry when the shot itself failed (browser lost mid-shot); the report keeps the first attempt's errors */
 async function shoot(browser, base, p, vname, v, vp, scheme) {
+  const r = await shootOnce(browser, base, p, vname, v, vp, scheme);
+  if (r.buf) return r;
+  const r2 = await shootOnce(browser, base, p, vname, v, vp, scheme);
+  r2.errors = [...r.errors.map(e => 'first attempt: ' + e), ...r2.errors];
+  return r2;
+}
+async function shootOnce(browser, base, p, vname, v, vp, scheme) {
   const { ctx, errors } = await newCtx(browser, { vp, scheme, clock: true });
   const N = stepsFor(p), NR = p.q.stepsAfterRun || (p.is3d ? 20 : 60);
   let buf, layout, rend, steps = 0;
   try {
-    const page = await openUrl(ctx, errors, urlFor(base, p, v.hash));
-    await settleAssets(page);
-    steps = await step(page, N);
+    const T = [Date.now()], mark = () => T.push(Date.now());
+    const page = await openUrl(ctx, errors, urlFor(base, p, v.hash)); mark();
+    await settleAssets(page); mark();
+    steps = await step(page, N); mark();
     if (v.run) { await runExpr(page, v.run, errors, 'view run'); steps = await step(page, NR); }
-    await settleAssets(page);
+    await settleAssets(page); mark();
     steps = await step(page, 2);
     const masks = (p.q.masks || []).filter(m => !m.views || m.views.includes(vname)).map(m => page.locator(m.selector));
-    buf = await page.screenshot({ animations: 'disabled', caret: 'hide', mask: masks, maskColor: '#ff00ff' });
-    layout = await page.evaluate(LAYOUT_FN, { minText: CFG.layout.minTextPx, minCtl: CFG.layout.minControlPx });
-    rend = await renderer(page);
+    buf = await page.screenshot({ animations: 'disabled', caret: 'hide', mask: masks, maskColor: '#ff00ff' }); mark();
+    layout = await page.evaluate(LAYOUT_FN, { minText: CFG.layout.minTextPx, minCtl: CFG.layout.minControlPx }); mark();
+    if (!RENDERER) RENDERER = await renderer(page);
+    rend = RENDERER; mark();
+    if (process.env.QA_DEBUG) console.log(`    ${p.id} ${vname}-${vp}-${scheme}: ${T.slice(1).map((t, i) => t - T[i]).join(' ')} ms (open settle step settle2 shot layout renderer)`);
   } catch (e) { errors.push('harness: ' + e.message.split('\n')[0]); }
-  await ctx.close();
+  await ctx.close().catch(() => {});
   return { file: `${vname}-${vp}-${scheme}.png`, buf, steps, layout, renderer: rend, errors };
 }
 
@@ -273,7 +293,7 @@ async function sweep(browser, base, p) {
       out[r.id] = errors.slice(e0).some(e => e.startsWith(`route ${r.id} run`)) ? null : await page.evaluate(INVENTORY_FN);
     } catch (e) { errors.push(`route ${r.id}: ${e.message.split('\n')[0]}`); out[r.id] = null; }
   }
-  await ctx.close();
+  await ctx.close().catch(() => {});
   const recorded = Object.values(out).filter(v => v && v.length).length;
   const visited = Object.values(out).filter(v => v).length;
   const empty = Object.entries(out).filter(([, v]) => v && !v.length).map(([k]) => k);
@@ -304,7 +324,7 @@ async function selfTest(browser, base, p) {
       page.evaluate(async e => { const v = await (0, eval)(e); try { return JSON.parse(JSON.stringify(v)); } catch (x) { return String(v); } }, p.q.selftest),
       sleep(90000).then(() => ({ error: 'self-test timed out (90 s)' }))]);
   } catch (e) { raw = { error: e.message.split('\n')[0] }; }
-  await ctx.close();
+  await ctx.close().catch(() => {});
   return { ...summariseSelfTest(raw), errors };
 }
 function summariseSelfTest(r) {
@@ -333,7 +353,7 @@ async function reducedMotion(browser, base, p) {
     const d = diffPng(a, b);
     res = { movedPixels: d.pixels, rafPerSec: +((f1 - f0) / 2).toFixed(1), infiniteAnimations: anim, pass: d.pixels === 0 };
   } catch (e) { res = { pass: false, error: e.message.split('\n')[0] }; }
-  await ctx.close();
+  await ctx.close().catch(() => {});
   return { ...res, errors };
 }
 async function storageOff(browser, base, p) {
@@ -347,7 +367,7 @@ async function storageOff(browser, base, p) {
     const uncaught = errors.filter(e => e.startsWith('pageerror'));
     res = { rendered: st.sd > 3 && text > 0, sd: st.sd, textChars: text, uncaught: uncaught.length, pass: st.sd > 3 && text > 0 && !uncaught.length };
   } catch (e) { res = { pass: false, error: e.message.split('\n')[0] }; }
-  await ctx.close();
+  await ctx.close().catch(() => {});
   return { ...res, errors };
 }
 /* loop probe on one URL: live time, prefers-reduced-motion no-preference */
@@ -370,7 +390,7 @@ async function probeUrl(browser, url, opts = {}) {
       if (Date.now() - t0 > (opts.timeoutMs || P.timeoutMs)) { rep.timedOut = true; break; }
     }
   } catch (e) { rep = { ...(rep || {}), error: e.message.split('\n')[0] }; }
-  await ctx.close();
+  await ctx.close().catch(() => {});
   return { ...rep, ms: Date.now() - t0, errors: errors.filter(e => !/^console:/.test(e)).slice(0, 5) };
 }
 function probeRoutes(p) {
@@ -408,7 +428,7 @@ function reportDir(kind, g) { const d = path.join(CFG.baselineRoot, 'reports', g
 async function pool(items, n, fn) {
   const out = new Array(items.length); let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
-    const browser = await launch(1);
+    const browser = await relaunching();
     try { while (i < items.length) { const k = i++; out[k] = await fn(items[k], browser, k); } } finally { await browser.close(); }
   }));
   return out;
@@ -497,7 +517,7 @@ async function cmdTier1() {
   });
   /* live-time frame passes, one page at a time so timings compare: reference scene, loop probe, throttled pass */
   let ref = null;
-  const browser = await launch(1);
+  const browser = await relaunching(1);
   if (!ARG['skip-live']) {
     const rs = await probeUrl(browser, srv.base + 'tools/qa/fixtures/reference-scene.html', {});
     ref = { medianFrameMs: rs.medianFrameMs, frames: rs.frames };
@@ -690,7 +710,7 @@ async function cmdTier2() {
       const file = `first-${vp}-${scheme}.png`; await page.screenshot({ path: path.join(out, `${p.id}-${file}`) });
       const run = { vp, scheme, renderer: await renderer(page), fps, frames: r1.frames - r0.frames, loopFail: r1.fail, errors, shot: path.join(out, `${p.id}-${file}`), realGpuBaseline: p.q.realGpuId ? path.join(realGpu, p.q.realGpuId) : null };
       run.pass = fps != null && fps >= CFG.tier2.minFps[vp] && !r1.fail;
-      rep.runs.push(run); await ctx.close();
+      rep.runs.push(run); await ctx.close().catch(() => {});
       rep.renderer = rep.renderer || run.renderer;
     }
     rep.pass = rep.runs.every(r => r.pass); all = all && rep.pass;
