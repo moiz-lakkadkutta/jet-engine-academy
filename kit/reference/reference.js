@@ -174,6 +174,15 @@
           "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.cruise, 0.6, buildTable(design(), CONDS.cruise)), lever 0.60 (Cruise detent, T4cruise; not thrust-matched): perf.fpr (bypass side, 2 to 13)"
         }
       },
+      "esn011.cruise.FPRroot": {
+        "value": 1.306,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.cruise, 0.6, buildTable(design(), CONDS.cruise)), lever 0.60 (Cruise detent, T4cruise; not thrust-matched): st['21'].P / st['2'].P (fan root, core side, 2 to 21)"
+        }
+      },
       "esn011.cruise.Fn": {
         "value": 40.05,
         "unit": "kN",
@@ -226,6 +235,24 @@
         "source": {
           "kind": "model",
           "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.cruise, 0.6, buildTable(design(), CONDS.cruise)), lever 0.60 (Cruise detent, T4cruise; not thrust-matched): st['3'].P / 1000 (Pt3)"
+        }
+      },
+      "esn011.cruise.PRboost": {
+        "value": 1.566,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.cruise, 0.6, buildTable(design(), CONDS.cruise)), lever 0.60 (Cruise detent, T4cruise; not thrust-matched): st['24'].P / st['21'].P (booster, 21 to 24)"
+        }
+      },
+      "esn011.cruise.PRhpc": {
+        "value": 15.97,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.cruise, 0.6, buildTable(design(), CONDS.cruise)), lever 0.60 (Cruise detent, T4cruise; not thrust-matched): perf.piHPC (HP compressor, 25 to 3)"
         }
       },
       "esn011.cruise.T3": {
@@ -309,6 +336,123 @@
           "ref": "knowledge-tree/src/physics-model.js CONDS.cruise.alt"
         }
       },
+      "esn011.design.bleedCabin": {
+        "value": 0,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.bleedCabin (customer bleed, fraction of W25)"
+        }
+      },
+      "esn011.design.coolNGV": {
+        "value": 0.105,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.coolNGV (HPT vane cooling air, fraction of W25, rejoins before the rotor)"
+        }
+      },
+      "esn011.design.coolRotor": {
+        "value": 0.095,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.coolRotor (HPT blade, disc and LPT cooling air, fraction of W25, rejoins after the HP rotor)"
+        }
+      },
+      "esn011.design.cvBypass": {
+        "value": 0.995,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.cvBypass (bypass nozzle velocity coefficient)"
+        }
+      },
+      "esn011.design.cvCore": {
+        "value": 0.995,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.cvCore (core nozzle velocity coefficient)"
+        }
+      },
+      "esn011.design.eBooster": {
+        "value": 0.9,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.eBooster (booster polytropic efficiency)"
+        }
+      },
+      "esn011.design.eFan": {
+        "value": 0.915,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.eFan (fan polytropic efficiency, bypass side)"
+        }
+      },
+      "esn011.design.eHPC": {
+        "value": 0.895,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.eHPC (HP compressor polytropic efficiency)"
+        }
+      },
+      "esn011.design.eHPT": {
+        "value": 0.87,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.eHPT (HP turbine polytropic efficiency)"
+        }
+      },
+      "esn011.design.eLPT": {
+        "value": 0.91,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.eLPT (LP turbine polytropic efficiency)"
+        }
+      },
+      "esn011.design.etaBurner": {
+        "value": 0.999,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.etaBurner (combustion efficiency)"
+        }
+      },
+      "esn011.design.etaMechHP": {
+        "value": 0.995,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.etaMechHP (HP shaft mechanical efficiency)"
+        }
+      },
+      "esn011.design.etaMechLP": {
+        "value": 0.995,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.etaMechLP (LP shaft mechanical efficiency)"
+        }
+      },
       "esn011.design.fanD": {
         "value": 2.82,
         "unit": "m",
@@ -316,6 +460,69 @@
         "source": {
           "kind": "model",
           "ref": "knowledge-tree/src/physics-model.js BASE.fanTipR × 2"
+        }
+      },
+      "esn011.design.piBurner": {
+        "value": 0.95,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.piBurner (combustor total-pressure ratio)"
+        }
+      },
+      "esn011.design.piBypass": {
+        "value": 0.985,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.piBypass (bypass duct total-pressure ratio (13 to 18))"
+        }
+      },
+      "esn011.design.piICD": {
+        "value": 0.985,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.piICD (inter-compressor duct total-pressure ratio (24 to 25))"
+        }
+      },
+      "esn011.design.piITD": {
+        "value": 0.995,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.piITD (inter-turbine duct total-pressure ratio (44 to 45))"
+        }
+      },
+      "esn011.design.piInlet": {
+        "value": 0.997,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.piInlet (inlet total-pressure recovery)"
+        }
+      },
+      "esn011.design.piTailpipe": {
+        "value": 0.99,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.piTailpipe (tail pipe total-pressure ratio (5 to 8))"
+        }
+      },
+      "esn011.design.powerOfftake": {
+        "value": 0,
+        "unit": "W",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js BASE.powerOfftake (HP shaft power offtake)"
         }
       },
       "esn011.takeoff.BPR": {
@@ -334,6 +541,15 @@
         "source": {
           "kind": "model",
           "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.takeoff, 1, buildTable(design(), CONDS.takeoff)), lever 1 (take-off, limited by gas temperature): perf.fpr (bypass side, 2 to 13)"
+        }
+      },
+      "esn011.takeoff.FPRroot": {
+        "value": 1.38,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.takeoff, 1, buildTable(design(), CONDS.takeoff)), lever 1 (take-off, limited by gas temperature): st['21'].P / st['2'].P (fan root, core side, 2 to 21)"
         }
       },
       "esn011.takeoff.Fn": {
@@ -388,6 +604,24 @@
         "source": {
           "kind": "model",
           "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.takeoff, 1, buildTable(design(), CONDS.takeoff)), lever 1 (take-off, limited by gas temperature): st['3'].P / 1000 (Pt3)"
+        }
+      },
+      "esn011.takeoff.PRboost": {
+        "value": 1.7,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.takeoff, 1, buildTable(design(), CONDS.takeoff)), lever 1 (take-off, limited by gas temperature): st['24'].P / st['21'].P (booster, 21 to 24)"
+        }
+      },
+      "esn011.takeoff.PRhpc": {
+        "value": 17.31,
+        "unit": "-",
+        "sig": 4,
+        "source": {
+          "kind": "model",
+          "ref": "knowledge-tree/src/physics-model.js run(design(), CONDS.takeoff, 1, buildTable(design(), CONDS.takeoff)), lever 1 (take-off, limited by gas temperature): perf.piHPC (HP compressor, 25 to 3)"
         }
       },
       "esn011.takeoff.T3": {
