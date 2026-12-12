@@ -30,7 +30,13 @@ const steps = [
      (simulator/sandbox) loads the core only in the browser (its node self-test above does not). */
   ['core consumer: Life Lab', ['simulator/life/tests/run.js'], { counted: true }],
   ['core consumer: Shape Lab core bridge', ['simulator/shape-lab/core-bridge.js'], { counted: true }],
-  ['core consumer: Shape Lab numbers', ['simulator/shape-lab/tests/numbers.mjs'], { counted: true }]
+  ['core consumer: Shape Lab numbers', ['simulator/shape-lab/tests/numbers.mjs'], { counted: true }],
+  /* Transients (simulator/transients): engine, FADEC and scenario tests in node (~1 min) */
+  ['Transients node tests', ['simulator/transients/tests.js'], { counted: true }],
+  /* QA harness (tools/qa): node-only parts. The determinism shim and the loop probe against fake windows, and the
+     page.json routes generated from knowledge-tree/tree.json. Browser runs (node tools/qa/qa.mjs tier1) are not here. */
+  ['QA harness units (clock shim, loop probe)', ['tools/qa/test/units.mjs'], { counted: true }],
+  ['QA page routes match their sources', ['tools/qa/routes.mjs', '--check']]
 ];
 let bad = 0;
 for (const [name, args, opt = {}] of steps) {
