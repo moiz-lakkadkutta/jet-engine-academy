@@ -22,7 +22,7 @@ There are no invented human characters. That is deliberate: it keeps the voice o
 
 | Who | What they are | How they appear |
 |---|---|---|
-| **ESN 011** | The course's reference engine: a two-spool, high-bypass airliner turbofan. Its numbers are the canonical reference table kept by the "Check continuity across all content" thread; story copy never invents new figures for it. Known facts already on pages: cruise Mach 0.80 (One Fire, tree), EGT margin 60 °C when new (Testing). | The engine on the night test stand. It *asks* questions (Foundations' device, adopted course-wide as the opener of every chapter: "ESN 011 asks: …"). |
+| **ESN 011** | The course's reference engine: a two-spool, high-bypass airliner turbofan. Its numbers are the canonical reference table kept by the "Check continuity across all content" thread; story copy never invents new figures for it. Known facts already on pages: cruise Mach 0.80 (One Fire, tree), take-off EGT 995 °C at station 45 (tree model, JetRef `esn011.takeoff.T45`). Its EGT red line and margin are set in Testing, when module 11 moves onto JetRef. | The engine on the night test stand. It *asks* questions (Foundations' device, adopted course-wide as the opener of every chapter: "ESN 011 asks: …"). |
 | **The breath** | One parcel of air, about a lungful, followed through the engine in the prologue. | Comes back as the unit of Act III ("follow the breath fan to nozzle") and in Thermofluids' duct. |
 | **You** | The learner. Second person throughout. | A role per chapter (§4). |
 | **The teacher** | The voice of every page. Warm, curious, direct. | Never named. "We" when working together. |
