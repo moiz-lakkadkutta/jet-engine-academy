@@ -236,11 +236,13 @@ Floats over the stage at the top of every page, `--bar-h` high, light or dark su
 1. "Start Act I" as the one primary action, above the fold.
 2. The acts overview.
 3. ESN 011's traveller, with every line unsigned.
+4. "Get news and the instructor pack": a secondary button that opens a pre-written email (`mailto:` with subject and body), with the address also shown as plain text.
 
 **Returning learner:**
 1. "Continue: <concept or step>" as the primary action, above the fold.
 2. The acts with progress.
 3. The traveller, with signed lines.
+4. "Get news and the instructor pack": a secondary button that opens a pre-written email (`mailto:` with subject and body), with the address also shown as plain text.
 
 **States:**
 - **Act complete:** a check mark and the date it was completed beside the act.
