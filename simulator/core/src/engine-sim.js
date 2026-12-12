@@ -794,9 +794,19 @@
         const A8 = this.sized.A8 * (1 + ((op.health && op.health.nozzle && op.health.nozzle.dArea) || 0));
         for (let i = 0; i < 30; i++) {
           burn(f0.Tt); const s = sonic(T4, 1, FAR), Pt4req = W * (1 + FAR) / (s.wPerA * A8), Pt4max = f0.Pt * recMax * (1 - dPb);
-          if (Pt4req <= Pt4max) { rec = Pt4req / (f0.Pt * (1 - dPb)); regime = rec < recMax * 0.995 ? 'supercritical' : 'critical'; spill = 0; W = W0; break; }
+          /* the nozzle passes W at or below the inlet's best pressure. On the first pass W is the full capture flow
+             (critical or supercritical, no spill). After a throttle (i > 0) this only means W has reached the throat's
+             capacity: keep the throttled W and its spill, never reset to W0 (that would overfill the throat); labelled below. */
+          if (Pt4req <= Pt4max) {
+            rec = Pt4req / (f0.Pt * (1 - dPb));
+            if (i === 0) { regime = rec < recMax * 0.995 ? 'supercritical' : 'critical'; spill = 0; W = W0; }
+            else spill = 1 - W / W0;
+            break;
+          }
           const Wcap = Pt4max * s.wPerA * A8 / (1 + FAR); regime = 'subcritical'; rec = recMax; const Wn = Math.min(W0, Wcap); if (Math.abs(Wn - W) < 1e-10 * W0) { W = Wn; break; } W = Wn; spill = 1 - W / W0;
         }
+        /* an inlet that spills is subcritical by definition: critical and supercritical mean full capture, no spill */
+        if (spill > 1e-9) { regime = 'subcritical'; rec = recMax; }
       }
       const Pt2 = f0.Pt * rec, st2 = ST(W, f0.Tt, Pt2), st4 = ST(W * (1 + FAR), T4, Pt2 * (1 - dPb), FAR);
       return this._finishRamjet({ converged: true, iterations: 1, arch: 'ramjet', op, warnings: warn, regime, spill, rec, recMax, W0 }, am, f0, st0, st2, st4, op);
@@ -1603,6 +1613,31 @@
       if (e.spec.arch === 'ramjet') {
         const r1 = e.run({ alt_m: 15000, mach: 2.5, control: { mode: 'T4', value: 2000 } }), r2 = e.run({ alt_m: 15000, mach: 3.5, control: { mode: 'T4', value: 2100 } });
         check(`ramjet off-design ${k}`, r1.converged && r2.converged && r1.Fn_N > 0, `M2.5 ${r1.regime} Fn ${fmt(r1.Fn_N / 1000, 1)} kN; M3.5 ${r2.regime} Fn ${fmt(r2.Fn_N / 1000, 1)} kN`);
+        /* the nozzle throat is choked: the flow through it can never exceed sonic flow through A8 at the delivered Pt4 */
+        const runT4 = (M, T4) => e.run({ alt_m: 15000, mach: M, control: { mode: 'T4', value: T4 } });
+        let worst = -Infinity, worstAt = '', nSpill = 0; const labelBad = [];
+        for (const M of [1.5, 2, 2.5, 3, 3.5, 4]) for (const T4 of [1500, 1800, 2000, 2100, 2200, 2300]) {
+          const r = runT4(M, T4), s4 = r.stations['4']; if (!r.converged || !s4) { worst = Infinity; worstAt = `M${M} ${T4} K: no solution`; continue; }
+          const cap = sonic(s4.Tt, s4.Pt, s4.FAR).wPerA * e.sized.A8, over = r.W2_kgps * (1 + r.FAR) / cap - 1;
+          if (over > worst) { worst = over; worstAt = `M${M} ${T4} K ${r.regime}`; }
+          if (r.spill > 1e-9) nSpill++;
+          if ((r.regime === 'subcritical') !== (r.spill > 1e-9)) labelBad.push(`M${M} ${T4} K ${r.regime} spill ${fmt(r.spill, 4)}`);
+        }
+        check(`ramjet ${k}: regime is subcritical exactly when the inlet spills (M1.5-4, T4 1,500-2,300 K)`, labelBad.length === 0, labelBad.length ? labelBad.slice(0, 3).join('; ') : `${nSpill} spilling points, all subcritical`);
+        check(`ramjet ${k}: W(1+FAR) never exceeds nozzle throat capacity (M1.5-4, T4 1,500-2,300 K)`, worst <= 1e-9, `worst W8/capacity - 1 = ${worst.toExponential(2)} at ${worstAt}`);
+        /* thrust is continuous where the inlet starts to spill: bisect T4 at M3 for the switch */
+        const spills = T4 => runT4(3, T4).spill > 0;
+        let lo = e.spec.burner.T4_K, hi = 2300;
+        const bracket = !spills(lo) && spills(hi);
+        if (bracket) for (let i = 0; i < 50; i++) { const m = 0.5 * (lo + hi); if (spills(m)) hi = m; else lo = m; }
+        const eps = 0.01, Ts = 0.5 * (lo + hi), jump = Math.abs(runT4(3, Ts + eps).Fn_N - runT4(3, Ts - eps).Fn_N);
+        check(`ramjet ${k}: thrust continuous across the inlet regime switch at M3`, bracket && jump < 1e-3 * runT4(3, Ts).Fn_N, bracket ? `switch at T4 ${fmt(Ts, 2)} K, |dFn| over ±${eps} K = ${fmt(jump, 3)} N` : 'no spill onset between design T4 and 2,300 K');
+        if (k === 'ramjet') {
+          const rs = runT4(2.5, 1900), warned = rs.warnings.some(w => w.id === 'subcritical');
+          check('ramjet preset: 15 km M2.5 T4 1,900 K is subcritical with ~37% spill and the buzz warning', rs.regime === 'subcritical' && Math.abs(rs.spill - 0.37) < 0.01 && warned, `${rs.regime}, spill ${fmt(rs.spill * 100, 2)}%, warning ${warned ? 'present' : 'missing'}`);
+          const r = runT4(3, 2300);
+          check('ramjet preset: 15 km M3 T4 2,300 K throttled to throat capacity, Fn 9.15 kN', r.regime === 'subcritical' && Math.abs(r.Fn_N / 9147.4 - 1) < 1e-3, `${r.regime}, Fn ${fmt(r.Fn_N / 1000, 4)} kN, W2 ${fmt(r.W2_kgps, 3)} kg/s, spill ${fmt(r.spill * 100, 2)}%`);
+        }
         continue;
       }
       // re-running the design point off-design must reproduce it
