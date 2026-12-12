@@ -106,16 +106,39 @@
     if (!r.converged) throw new Error(`The rating point did not solve: ${r.error || 'no convergence'}`);
     return { Fn_SLS_N: Reg.round(r.Fn_N, f.precision), binding: r.rating ? r.rating.label : null };
   }
+  /* EGT limit for a deck whose own red line is not set yet: the core's T45 at the deck's design point, rounded up,
+     so the SLS rating is T4-limited. ESN 011's real red line is set in Testing (module 11). */
+  function egtLimit(d) {
+    const f = Reg.field('design.limT45_K'), step = Math.pow(10, -f.precision);
+    const sp = Reg.deckToSpec(Object.assign({}, d, { design: Object.assign({}, d.design, { limT45_K: f.max }) }));
+    const dp = getSim().design(sp).run({ alt_m: d.design.alt_m, mach: d.design.mach, control: { mode: 'T4', value: d.design.T4_K } });
+    if (!dp.converged) throw new Error(`The design point did not solve: ${dp.error || 'no convergence'}`);
+    return Math.min(f.max, Math.ceil(dp.stations['45'].Tt / step) * step);
+  }
+  /* A learner's engine from another page's cycle (module 03 "Freeze your cycle"): the standard deck with the given
+     design fields replaced, its EGT limit and rated thrust recomputed for this engine, then checked like any deck
+     (out-of-range values clamped with a named notice). Returns { ok, deck, notices } as decode does. */
+  function fromDesign(over, opts) {
+    const d = plain(defaultDeck()), F = Reg.deckFields();
+    for (const f of F.design) if (over && Object.prototype.hasOwnProperty.call(over, f.key) && f.key !== 'limT45_K') d.design[f.key] = over[f.key];
+    if (!(over && Object.prototype.hasOwnProperty.call(over, 'limT4_K'))) d.design.limT4_K = d.design.T4_K;   /* its design is its take-off: the T4 limit is the design T4 */
+    if (opts && typeof opts.name === 'string') d.name = opts.name.slice(0, 60);
+    const pre = fromObject(Object.assign({}, d, { rated: undefined }));
+    if (!pre.ok) return pre;
+    const x = plain(pre.deck);
+    try { x.design.limT45_K = egtLimit(x); delete x.rated; } catch (e) { return { ok: false, code: 'solve', notices: [{ code: 'solve', text: `This engine does not run at its design point: ${e.message}` }] }; }
+    const r = fromObject(x);
+    const own = n => !(n.code === 'missing' && n.fields && n.fields.every(f => f.startsWith('rated.')));   /* rated is recomputed on purpose */
+    if (r.ok) r.notices = pre.notices.filter(own).concat(r.notices.filter(n => own(n) && !pre.notices.some(m => m.text === n.text)));
+    return r;
+  }
+  const plain = d => JSON.parse(JSON.stringify(d));
   let DEFAULT = null;
   function defaultDeck() {
     if (!DEFAULT) {
       const F = Reg.deckFields(), d = { v: CURRENT, arch: 'turbofan2s', esn: '011', name: 'ESN 011', design: obj(), rated: obj(), cal: obj() };
       for (const f of F.design) if (f.key !== 'limT45_K') d.design[f.key] = Reg.round(DEFAULT_DESIGN[f.key](), f.precision);
-      /* EGT limit: the core's own T45 at the design take-off point, rounded up, so the rating is T4-limited.
-         ESN 011's real red line is set in Testing (module 11). */
-      { const f = Reg.field('design.limT45_K'), sp = Reg.deckToSpec(Object.assign({}, d, { design: Object.assign({}, d.design, { limT45_K: 9999 }) }));
-        const dp = getSim().design(sp).run({ alt_m: d.design.alt_m, mach: d.design.mach, control: { mode: 'T4', value: d.design.T4_K } });
-        d.design.limT45_K = Math.ceil(dp.stations['45'].Tt / Math.pow(10, -f.precision)) * Math.pow(10, -f.precision); }
+      d.design.limT45_K = egtLimit(d);
       d.design = Object.assign(obj(), Object.fromEntries(F.design.map(f => [f.key, d.design[f.key]])));
       for (const f of F.cal) d.cal[f.key] = 0;
       d.rated.Fn_SLS_N = rate(d).Fn_SLS_N;
@@ -245,7 +268,7 @@
 
   return Object.freeze({
     CURRENT, MAX_CHARS, STORE_KEY, STORE_PREVIOUS, MSG, WORKBENCH,
-    encode, decode, fromObject, canonical, json, equal, defaultDeck, rate, withCal,
+    encode, decode, fromObject, fromDesign, canonical, json, equal, defaultDeck, rate, withCal,
     readHash, fragment, withDeck, load, save, previous,
     toSpec: deck => Reg.deckToSpec(deck), health: deck => Reg.deckHealth(deck),
     _bytes: { utf8, b64url, unb64url, crc32 }

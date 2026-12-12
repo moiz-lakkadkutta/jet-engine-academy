@@ -9,8 +9,12 @@ OUT=os.path.join(H,'..','index.html')
 _cc=classcheck.check(S)
 if _cc:
     print('BUILD FAILED: class collisions\n  '+'\n  '.join(_cc)); sys.exit(1)
-order=['cyc.js','core.js','stage.js','gl3d.js','toys.js','instr.js','instr2.js','instr3.js','instr4.js','content.js','render.js','app.js']
-js="(function () {\n'use strict';\n"
+order=['cyc.js','freeze.js','core.js','stage.js','gl3d.js','toys.js','instr.js','instr2.js','instr3.js','instr4.js','content.js','render.js','app.js']
+# kit files for "Freeze your cycle" (engine deck): the simulator core, JetRef and kit/sim, each a UMD global
+ROOT=os.path.normpath(os.path.join(H,'..','..','..'))
+KIT=['simulator/core/engine-sim.js','kit/reference/reference.js','kit/sim/safejson.js','kit/sim/deck-migrate.js','kit/sim/registry.js','kit/sim/deck.js']
+js=''.join("\n/* ---- "+k+" ---- */\n"+open(os.path.join(ROOT,k)).read()+"\n" for k in KIT)
+js+="(function () {\n'use strict';\n"
 for f in order:
     t=open(S+f).read()
     t=t.replace("'use strict';\n","",1) if f=='core.js' else t

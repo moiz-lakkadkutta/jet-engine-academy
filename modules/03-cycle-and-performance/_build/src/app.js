@@ -109,6 +109,7 @@ function labEngine(el) {
     const fly = ST.mode === 'fly', keys = fly ? ['thr', 'h', 'M', 'dT'] : ['BPR', 'OPR', 'T4', 'FPR', 'cool', 'M'];
     el.innerHTML = `<div class="row">${seg(Object.keys(CYC.PRESETS).map(k => [k, CYC.PRESETS[k].short]), ST.preset, 'ps')}</div><p class="cs" style="margin:6px 0 10px">${CYC.PRESETS[ST.preset].name}. ${CYC.PRESETS[ST.preset].fact || ''}${CYC.PRESETS[ST.preset].src ? `<span class="srcl">Source: ${CYC.PRESETS[ST.preset].src}.</span>` : ''}</p>
     <div class="row">${seg([['design', 'Design it'], ['fly', 'Fly it']], ST.mode, 'md')}<button type="button" class="toggle un" aria-pressed="${ST.units === 'C'}"><span class="tg"></span>°C</button></div>
+    ${fly ? '' : `<div class="row fz" style="margin-top:10px;align-items:center;gap:10px"><button type="button" class="btn-os fzb">Freeze your cycle</button><span class="cs fzm" role="status" aria-live="polite"></span></div>`}
     ${fly ? `<div class="row rt" style="margin-top:8px">${Object.keys(CYC.RATINGS).map(r => `<button type="button" class="chip" data-r="${r}" aria-pressed="${ST.fly.rating === r}" style="min-height:40px">${CYC.RATINGS[r].name}</button>`).join('')}</div>` : ''}
     <div class="dk lab-dk" style="margin-top:10px">${keys.map(k => sliderHTML(k, { sfx: '-lab' })).join('')}</div>
     <div class="kv lro"></div><p class="cs" style="margin-top:12px">The model leaves out: variable gas properties with temperature in the engine view (two fixed gases instead), real component maps on the fan and LP spool, Reynolds effects, installation drag, bleed and power offtake. It is a teaching model, not a manufacturer's deck.</p><button type="button" class="slnk stt">Show the station table</button><div class="stw" hidden></div>`;
@@ -116,6 +117,7 @@ function labEngine(el) {
     bindSeg(el, '.ps', v => { if (ST.mode !== 'design') setMode('design'); loadPreset(v); ST.redline = null; draw(); });
     bindSeg(el, '.md', v => { setMode(v); ST.redline = null; renderDesk(DESK.list); draw(); });
     $$('.rt .chip', el).forEach(b => b.addEventListener('click', () => { setFly({ rating: b.dataset.r }); $$('.rt .chip', el).forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+    { const fb = el.querySelector('.fzb'); if (fb) fb.addEventListener('click', () => freezeCycle(el.querySelector('.fzm'))); }
     el.querySelector('.un').addEventListener('click', () => { ST.units = ST.units === 'C' ? 'K' : 'C'; MC.units = ST.units; saveMC(); requestRedraw(false); draw(); });
     el.querySelector('.stt').addEventListener('click', e => { const w = el.querySelector('.stw'); w.hidden = !w.hidden; e.currentTarget.textContent = w.hidden ? 'Show the station table' : 'Hide the station table'; paint(); });
     paint();
@@ -126,6 +128,22 @@ function labEngine(el) {
     const w = el.querySelector('.stw'); if (w && !w.hidden && o) { const S = stationVals(o); w.innerHTML = `<div class="tablew"><table class="tbl"><thead><tr><th>Station</th><th>Where</th><th>T</th><th>p (kPa)</th><th>V (m/s)</th></tr></thead><tbody>${[0, 2, 13, 25, 3, 4, 45, 5, 9, 19].map(s => `<tr><td>${s}</td><td>${STNAME[s]}</td><td>${tStr(S[s].T)}</td><td>${fmt(S[s].p / 1e3, 1)}</td><td>${S[s].st ? '' : 'about '}${fmt(S[s].V)}</td></tr>`).join('')}</tbody></table></div>`; }
   };
   bus.on('engine', paint); draw();
+}
+
+/* ---------- Freeze your cycle: the learner's engine as an engine deck, opened in the Engine Lab ---------- */
+function freezeCycle(msg) {
+  const say = t => { msg.textContent = t; };
+  const d = ST.d && (!ST.d.bad || ST.d.bad === 'brake') ? ST.d : lastGoodD;
+  const f = FREEZE.fields(CYC, d);
+  if (!f.ok) return say(f.why);
+  if (!W_.JetDeck) return say('The engine deck did not load. Reload the page to try again.');
+  let r; try { r = W_.JetDeck.fromDesign(f.design, { name: 'My engine (Cycle)' }); } catch (e) { return say('This engine does not run on the Engine Lab model: ' + e.message); }
+  if (!r.ok) return say(r.notices.map(n => n.text).join(' '));
+  try { W_.JetDeck.save(W_.localStorage, r.deck); } catch (e) { /* storage off: the link still carries the engine */ }
+  msg.textContent = '';
+  const p = D_.createElement('span'); p.textContent = `Frozen: ${fmt(r.deck.rated.Fn_SLS_N / 1e3, 1)} kN at take-off, sea level. ` + r.notices.map(n => n.text).join(' ') + ' ';
+  const a = D_.createElement('a'); a.href = '../../simulator/workbench/index.html' + W_.JetDeck.withDeck('#act=2', r.deck); a.textContent = 'Open it in the Engine Lab';
+  msg.appendChild(p); msg.appendChild(a);
 }
 
 /* ---------- self test overlay ---------- */

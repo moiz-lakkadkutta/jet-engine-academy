@@ -11,7 +11,14 @@
     "modules/03-cycle-and-performance/_build/package-lock.json",
     "modules/03-cycle-and-performance/_build/src/**"
   ],
-  "deps": [],
+  "deps": [
+    "simulator/core/engine-sim.js",
+    "kit/reference/reference.js",
+    "kit/sim/safejson.js",
+    "kit/sim/deck-migrate.js",
+    "kit/sim/registry.js",
+    "kit/sim/deck.js"
+  ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
@@ -180,9 +187,9 @@
     }
   ],
   "hash": {
-    "sources": "7c2caddec352e0db9eab387c8478efa826287effcca351a9a280cde3824c3f76",
-    "out": "fed49587318fce808247c780c795a2aa613260f6e374d7ae1b34c3280fe25db7",
-    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "sources": "fb22fac6e6ecece6de080a3a993f0674c9a3604222f9a5737303641cb9301f02",
+    "out": "3a5f390e488f491038a2946a83ee919c66af7cd8dc13a96337457b474738b49d",
+    "deps": "6d1597e8179d1339c85632ad2274d49c83bd163421b925fe9d9ed50354557156"
   },
   "preflight": {
     "needs": [

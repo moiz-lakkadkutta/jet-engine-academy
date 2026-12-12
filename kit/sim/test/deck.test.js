@@ -152,6 +152,18 @@ t.ok('a calibrated deck burns more fuel at the same thrust on the core (worse fa
 })());
 t.ok('withCal clamps a calibration past its registry range', D.withCal(d0, { dBleedHPT: 0.5 }).cal.dBleedHPT === Reg.field('cal.dBleedHPT').max);
 
+/* fromDesign: a learner's engine from another page (module 03 "Freeze your cycle") */
+{
+  const L = require('../../../modules/03-cycle-and-performance/_build/src/cyc.js'), FZ = require('../../../modules/03-cycle-and-performance/_build/src/freeze.js');
+  for (const k of ['cfm', 'leap', 'gtf', 'ge90']) {
+    const f = FZ.fields(L.CYC, L.CYC.designPreset(k)), r = f.ok && D.fromDesign(f.design, { name: 'My engine (Cycle)' });
+    t.ok(`fromDesign: module 03 preset ${k} freezes with no notice, rated by T4, within 5 % of module 03's own take-off thrust`, !!(r && r.ok && r.notices.length === 0 && D.rate(r.deck).binding === 'turbine temperature' && Math.abs(r.deck.rated.Fn_SLS_N / f.takeoff.Fn_N - 1) < 0.05), r && r.ok ? `${r.deck.rated.Fn_SLS_N} vs ${Math.round(f.takeoff.Fn_N)}` : 'not ok');
+  }
+  t.ok('fromDesign: a mixed-exhaust cycle is refused with a message', (() => { const f = FZ.fields(L.CYC, L.CYC.designPreset('f135')); return !f.ok && /mixed exhaust/.test(f.why); })());
+  t.ok('fromDesign: out of range is clamped with the named notice', (() => { const r = D.fromDesign({ BPR: 40 }); return r.ok && r.deck.design.BPR === 20 && r.notices.length === 1 && r.notices[0].text === 'Bypass ratio was 40; set to 20, the nearest allowed value.'; })());
+  t.ok('fromDesign: the standard deck is not changed by it', D.defaultDeck().rated.Fn_SLS_N === d0.rated.Fn_SLS_N);
+  t.ok('fromDesign: the frozen deck round-trips exactly', (() => { const f = FZ.fields(L.CYC, L.CYC.designPreset('cfm')), r = D.fromDesign(f.design), b = D.decode(D.encode(r.deck)); return b.ok && b.notices.length === 0 && D.encode(b.deck) === D.encode(r.deck); })());
+}
 const r = t.done(process.argv.includes('-v'));
 if (r.failed) r.fail.forEach(x => console.log('FAIL ' + x));
 console.log(`JetDeck: ${r.passed} passed, ${r.failed} failed`);
