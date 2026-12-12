@@ -1,0 +1,4 @@
+{
+  "about": "Pages known to exceed the tier-1 relative frame-rate floor (median frame time more than 3x the reference scene's in the same run). Shrink-only, a reason per entry. Empty until the first full tier-1 run.",
+  "pages": {}
+}

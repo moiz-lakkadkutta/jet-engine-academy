@@ -1,0 +1,4 @@
+{
+  "about": "Pages whose render loop is known to fail the tier-1 loop probe. Shrink-only: an entry is removed when its lane fixes the loop; a new entry needs the conductor and a reason. Empty until the first full probe run of all 21 pages.",
+  "pages": {}
+}
