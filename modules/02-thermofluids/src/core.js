@@ -349,6 +349,10 @@ TF.safeRect = function () {
 };
 function updateSafe() { if (TF.stage && TF.stage.view && TF.stage.view.layout) TF.stage.view.layout(); }
 TF.updateSafe = updateSafe;
+/* Layout is queued for the next frame at most once: render, readouts and the dock can all ask in the same frame,
+   and two copies of one callback in one frame is what the QA loop probe flags (tools/qa/lib/probe.cjs). */
+function queueSafe() { if (!queueSafe.id) queueSafe.id = requestAnimationFrame(safeFrame); }
+function safeFrame() { queueSafe.id = 0; updateSafe(); }
 
 /* ------------------------------------------------------------------ top bar (2.6) */
 function renderTop() {
@@ -545,7 +549,7 @@ function render() {
   else renderConcept(sheet, TF.byId[state.view]);
   renderRail(); renderPhoneBar(); renderProgress();
   if (state.sheetHidden) setTimeout(renderMiniCap, 0);
-  requestAnimationFrame(updateSafe);
+  queueSafe();
 }
 TF.render = render;
 
@@ -1342,7 +1346,7 @@ function renderDock() {
   if (TF.stage.mode === 'flat' && TF.stage.flatNote && !store.get('jet-tf-flatnote')) {
     dock.append(el('p', { class: 'dk-note' }, 'Showing the flat view of the rig. Everything still works.'));
   }
-  requestAnimationFrame(updateSafe);
+  queueSafe();
 }
 function placeReadouts(ro) { const st = D.getElementById('stOver'); const old = D.getElementById('dkRo'); if (old && old !== ro) old.remove(); st.append(ro); }
 function syncDock(params, src) {
@@ -1357,10 +1361,10 @@ let roLast = 0, roLive = 0;
 function drawReadouts() {
   const ro = D.getElementById('dkRo'); if (!ro || !TF.stage) return;
   const list = typeof dockState.readouts === 'function' ? dockState.readouts() : (dockState.readouts || TF.stage.probeReadouts());
-  if (!list || !list.length) { if (ro.children.length) { ro.innerHTML = ''; requestAnimationFrame(updateSafe); } ro.hidden = true; return; }
+  if (!list || !list.length) { if (ro.children.length) { ro.innerHTML = ''; queueSafe(); } ro.hidden = true; return; }
   ro.hidden = false;
   if (ro.children.length !== list.length) {
-    ro.innerHTML = ''; requestAnimationFrame(updateSafe);
+    ro.innerHTML = ''; queueSafe();
     list.forEach(r => ro.append(el('div', { class: 'rd st' }, el('span', { class: 'rd-l' }, r.label), el('span', { class: 'rd-v' }, el('b', null, TF.sig3(r.value)), r.unit ? el('small', null, r.unit) : null))));
   } else list.forEach((r, i) => { const v = ro.children[i]; v.querySelector('.rd-l').textContent = r.label; v.querySelector('b').textContent = TF.sig3(r.value); const sm = v.querySelector('small'); if (sm) sm.textContent = r.unit || ''; v.classList.toggle('warn', r.tone === 'warn'); v.classList.toggle('good', r.tone === 'good'); });
   const now = performance.now();
@@ -1405,7 +1409,7 @@ function renderMiniCap() {
     el('p', { class: 'mc-ch' }, el('span', { html: TF.icon('hand') }), el('span', null, exploreHint(c))),
     el('button', { class: 'btn-p sm', onclick: () => toggleSheet(false), html: TF.icon('lesson') + '<span>Back to the lesson</span>' }));
   if (state.layout === 'pane' && !D.getElementById('lessonTab')) D.getElementById('app').append(el('button', { id: 'lessonTab', class: 'chrome', onclick: () => toggleSheet(false), html: TF.icon('lesson') + '<span>Lesson</span>' }));
-  requestAnimationFrame(updateSafe);
+  queueSafe();
 }
 function exploreHint(c) {
   const ch = (TF.stage.challenge && TF.stage.challenge()) || (c.stage && c.stage.challenge) || c.challenge;

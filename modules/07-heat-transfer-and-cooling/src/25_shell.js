@@ -61,7 +61,17 @@ function applyTheme() {
 function paintUnit() { const b = $('#unitBtn'); b.textContent = S.unit === 'C' ? '°C' : 'K'; b.setAttribute('aria-label', 'Temperatures in ' + (S.unit === 'C' ? 'degrees Celsius' : 'kelvin') + '. Switch units'); b.dataset.tip = S.unit === 'C' ? 'Showing °C. Tap for kelvin' : 'Showing kelvin. Tap for °C'; }
 $('#unitBtn').addEventListener('click', () => { S.unit = S.unit === 'C' ? 'K' : 'C'; store.set('jea-h-unit', S.unit); paintUnit(); paintReadouts(); paintControls(); emit('unit'); if (S.hookStep >= 0) renderLesson(); });
 ['chL', 'chR'].forEach((id, k) => $('#' + id).addEventListener('click', () => { const c = $('#tchips'); c.scrollBy({ left: (k ? 1 : -1) * c.clientWidth * 0.7, behavior: S.rm ? 'auto' : 'smooth' }); }));
-$('#tchips').addEventListener('scroll', () => { const c = $('#tchips'); $('#chL').disabled = c.scrollLeft < 4; $('#chR').disabled = c.scrollLeft > c.scrollWidth - c.clientWidth - 4; }, { passive: true });
+/* The chevrons show where the strip is (or is heading, while a centring scroll runs), so their state never depends on
+   how far a smooth scroll has got. Set on every scroll, on scrollend and straight after each centring. */
+let chipGoal = null;
+function chipBtns() {
+  const c = $('#tchips'), max = Math.max(0, c.scrollWidth - c.clientWidth);
+  const x = chipGoal == null ? c.scrollLeft : chipGoal;
+  $('#chL').disabled = x < 4; $('#chR').disabled = x > max - 4;
+}
+$('#tchips').addEventListener('scroll', () => { const c = $('#tchips'); if (chipGoal != null && Math.abs(c.scrollLeft - chipGoal) < 1) chipGoal = null; chipBtns(); }, { passive: true });
+$('#tchips').addEventListener('scrollend', () => { chipGoal = null; chipBtns(); }, { passive: true });
+['pointerdown', 'wheel'].forEach(ev => $('#tchips').addEventListener(ev, () => { chipGoal = null; }, { passive: true }));
 $('#themeBtn').addEventListener('click', () => { S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme]; store.set('jea-h-theme', S.theme); applyTheme(); });
 
 /* ---------- progress + done (mirrored into the tree) ---------- */
@@ -120,7 +130,14 @@ function paintChips() {
       b.addEventListener('click', () => openCh(c.id));
       box.appendChild(b);
     });
-    const a = box.querySelector('[aria-current=true]'); if (a) requestAnimationFrame(() => { const l = a.offsetLeft - box.clientWidth / 2 + a.offsetWidth / 2; box.scrollTo({ left: l, behavior: S.rm ? 'auto' : 'smooth' }); });
+    const a = box.querySelector('[aria-current=true]'), top = sel === '#tchips';
+    if (a) requestAnimationFrame(() => {
+      const l = a.offsetLeft - box.clientWidth / 2 + a.offsetWidth / 2, max = Math.max(0, box.scrollWidth - box.clientWidth);
+      if (top) chipGoal = Math.round(Math.min(max, Math.max(0, l)));
+      box.scrollTo({ left: l, behavior: S.rm ? 'auto' : 'smooth' });
+      if (top) chipBtns();
+    });
+    else if (top) { chipGoal = null; requestAnimationFrame(chipBtns); }
   });
 }
 
