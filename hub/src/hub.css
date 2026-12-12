@@ -76,3 +76,4 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 @media (prefers-reduced-motion:reduce){.btn-primary{transition:none}}
 .news{margin:0 0 var(--sp-6)}
 .news p:not(.sub){margin:0 0 var(--sp-3)}
+.hit{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
