@@ -12,6 +12,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const steps = [
   ['kit physics self-test', ['kit/physics/gas.js']],
   ['kit physics vs published reference data', ['kit/physics/validation.js']],
+  /* design system (kit/DESIGN.md): JetTemp anchors, lightness, contrast and colour-vision checks, tokens in step;
+     JetTheme precedence and the pre-paint snippet */
+  ['kit JetTemp and design tokens', ['kit/ui/test/temp.test.js'], { counted: true }],
+  ['kit JetTheme and pre-paint snippet', ['kit/ui/test/theme.test.js'], { counted: true }],
   ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
   ['engine simulator core (bundle, standalone)', ['tools/run-standalone.mjs', 'simulator/core/engine-sim.js']],
