@@ -231,3 +231,5 @@ JetStory.closer(el, 'B')
 `JetStory.chapter(key)` returns the data if a page wants to render the copy in its own shell instead (the kit does not impose a lesson shell). Links are computed relative to the page's folder, so they work from `file://`, from the repository root and from the hub.
 
 A chapter's traveller line counts as signed when every concept of that module is in `jet-tree-learned`. Simulators sign nothing; the finale line is signed by the Workshop when the learner saves their first engine (`jet-story-own-engine` key).
+
+Progress also travels in links: every course link carries the learner's learned concepts and engine (`#jp=…&deck=…`), and the page that opens merges them into `jet-tree-learned` as a union, so progress never shrinks.
