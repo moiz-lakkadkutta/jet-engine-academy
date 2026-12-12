@@ -1,0 +1,22 @@
+/* Jet Engine Academy kit · story/story.css
+   The chapter opener, closer and simulator banners of kit/story/story.js (JetStory), on the One Breath
+   tokens of kit/ui/tokens.css (light and dark follow them). Fallbacks keep it readable on a page that has
+   not inlined the tokens yet. Every class starts with jst-. */
+.jst{font-family:var(--f-ui,system-ui,sans-serif);color:var(--s-ink,#16181d);background:var(--surface,#fff);border:1px solid var(--s-line,#e4e0d8);border-radius:12px;padding:16px 18px;margin:16px 0;max-width:68ch;line-height:1.5;font-size:15px}
+.jst p{margin:0 0 8px}
+.jst-kicker{font-family:var(--f-mono,ui-monospace,monospace);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--s-ink-2,#555b66)}
+.jst-label{font-weight:600}
+.jst-text{color:var(--s-ink,#16181d)}
+.jst-status{font-size:13px;color:var(--s-ink-3,#6f7580)}
+.jst-proving{border-top:1px solid var(--s-line,#e4e0d8);margin:12px 0;padding-top:12px}
+.jst-btn{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:999px;border:1px solid var(--s-line,#e4e0d8);color:var(--s-accent-text,#b93a00);text-decoration:none;font-weight:600;font-size:14px;transition:background var(--t-fast,150ms) var(--ease-out,ease)}
+.jst-btn:hover{background:var(--tile,#efebe3)}
+.jst-btn:focus-visible{outline:2px solid var(--s-focus,#16181d);outline-offset:2px}
+.jst-primary{background:var(--accent,#ff4f00);border-color:var(--accent,#ff4f00);color:var(--on-accent,#1a0b03)}
+.jst-primary:hover{background:var(--accent-hover,#ff6a26)}
+.jst-strip{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;list-style:none;margin:12px 0 0;padding:0}
+.jst-seg{height:6px;border-radius:3px;background:var(--tile,#efebe3)}
+.jst-signed{background:var(--s-ink-2,#555b66)}
+.jst-here{box-shadow:0 0 0 1px var(--s-accent-text,#b93a00)}
+.jst-banner{font-size:14px}
+@media (prefers-reduced-motion:reduce){.jst-btn{transition:none}}

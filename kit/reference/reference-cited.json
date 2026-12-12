@@ -1,0 +1,58 @@
+{
+  "about": "Hand-kept half of JetRef: every value that is not computed by a model. kind \"cited\" names a document (see docs) and a page or row; kind \"convention\" points to its GLOSSARY.md entry and is checked against kit/physics/gas.js (JetGas). A cited value that could not be taken from a fetched document has \"value\": null and a ref that starts with \"PENDING:\". tools/reference.mjs merges this file into reference-engine.json; never type these numbers anywhere else.",
+  "docs": {
+    "easa-tcds-e004-i07": {
+      "title": "EASA Type-Certificate Data Sheet E.004, CFM International CFM56-7B series engines, Issue 07, 9 January 2023",
+      "url": "https://www.easa.europa.eu/en/downloads/7795/en",
+      "sha256": "34b207437bd3303ca2032320aed0bef6aae5ef88d2bc2a4f6c8c5903441975db",
+      "bytes": 401600,
+      "fetched": "2026-12-11, reference re-check session (qa-work/reports/reference.md); read again for this file on 2026-12-12 with pdftotext"
+    },
+    "easa-tcds-im-e102-i12": {
+      "title": "EASA Type-Certificate Data Sheet IM.E.102, General Electric Company GEnx series engines, Issue 12, 25 February 2026",
+      "url": "https://www.easa.europa.eu/en/downloads/7641/en",
+      "sha256": "15b0fc64faea5545abb3853d7cc883c15aa067d6016d540e78a82973e83ae05a",
+      "bytes": 533076,
+      "fetched": "2026-12-12, this lane (WebFetch), read with pdftotext"
+    },
+    "icao-eedb-v32b": {
+      "title": "ICAO Aircraft Engine Emissions Databank, Issue 32B (Record of Changes: issue 32, 11 November 2026, \"Issue 32B implemented on Website\"), file edb-emissions-databank_v32B__web_.xlsx, sheet \"Gaseous Emissions and Smoke\", published by EASA",
+      "url": "https://www.easa.europa.eu/en/downloads/131424/en",
+      "page": "https://www.easa.europa.eu/en/domains/environment/icao-aircraft-engine-emissions-databank",
+      "sha256": "b4f0f39d41f805c78ed0dcfa642ef0711cae99663b890d80e99f202e1ec44c2b",
+      "bytes": 811058,
+      "fetched": "2026-12-11, reference re-check session, from the url above. On 2026-12-12 EASA's page still lists this file at 811,058 bytes; a direct re-download from this lane hit EASA's browser challenge, so the 2026-12-11 copy was read (openpyxl)"
+    }
+  },
+  "values": {
+    "const.LHV": { "value": 43.1, "unit": "MJ/kg", "source": { "kind": "convention", "ref": "GLOSSARY.md#lhv (JetGas.LHV)" } },
+    "const.R": { "value": 287.05, "unit": "J/(kg·K)", "source": { "kind": "convention", "ref": "GLOSSARY.md#constants (JetGas.R)" } },
+    "const.cp_cold": { "value": 1004.5, "unit": "J/(kg·K)", "source": { "kind": "convention", "ref": "GLOSSARY.md#constants (JetGas.COLD.cp)" } },
+    "const.gamma_cold": { "value": 1.4, "unit": "-", "source": { "kind": "convention", "ref": "GLOSSARY.md#constants (JetGas.COLD.gamma)" } },
+    "const.cp_hot": { "value": 1148, "unit": "J/(kg·K)", "source": { "kind": "convention", "ref": "GLOSSARY.md#constants (JetGas.HOT.cp)" } },
+    "const.gamma_hot": { "value": 1.333, "unit": "-", "source": { "kind": "convention", "ref": "GLOSSARY.md#constants (JetGas.HOT.gamma)" } },
+    "const.rho_fuel": { "value": 800, "unit": "kg/m³", "source": { "kind": "convention", "ref": "GLOSSARY.md#constants (JetGas.RHO_FUEL)" } },
+
+    "cfm56_7b.takeoff.Fn": { "value": 121.43, "unit": "kN", "source": { "kind": "cited", "doc": "easa-tcds-e004-i07", "ref": "EASA TCDS E.004 Issue 07, p. 15: CFM56-7B27/2, -7B27/3 and -7B27E take-off thrust 12143 daN" } },
+    "cfm56_7b.limit.N1max": { "value": 5382, "unit": "rpm", "source": { "kind": "cited", "doc": "easa-tcds-e004-i07", "ref": "EASA TCDS E.004 Issue 07, p. 19, Speed Limits: low pressure rotor (N1) 5382 (104 %)" } },
+    "cfm56_7b.limit.N2max": { "value": 15183, "unit": "rpm", "source": { "kind": "cited", "doc": "easa-tcds-e004-i07", "ref": "EASA TCDS E.004 Issue 07, p. 19, Speed Limits: high pressure rotor (N2) 15183 (105 %)" } },
+    "cfm56_7b.limit.EGT_TO": { "value": 950, "unit": "°C", "source": { "kind": "cited", "doc": "easa-tcds-e004-i07", "ref": "EASA TCDS E.004 Issue 07, p. 17, 1.1 Exhaust Gas Temperature: take-off 950 (displayed), measured at station T49.5" } },
+    "cfm56_7b.design.fanD": { "value": null, "unit": "m", "source": { "kind": "cited", "ref": "PENDING: a primary document (CFM or a type certificate) giving the CFM56-7B fan diameter. Pages quote 1.55 m (61 in), found only in a secondary source (Aircraft Commerce Issue 58); EASA E.004 does not print it" } },
+
+    "genx_1b67_p2.takeoff.Fn": { "value": 308.7, "unit": "kN", "source": { "kind": "cited", "doc": "easa-tcds-im-e102-i12", "ref": "EASA TCDS IM.E.102 Issue 12, p. 9, 6. Ratings, Take-off Thrust: GEnx-1B67/P2 308,7 kN" } },
+    "genx_1b67_p2.limit.EGT_TO": { "value": 1065, "unit": "°C", "source": { "kind": "cited", "doc": "easa-tcds-im-e102-i12", "ref": "EASA TCDS IM.E.102 Issue 12, p. 14, IV.1.1 Exhaust Gas Temperature, GEnx-1B/P2 models: take-off 1065; measured at station T49 (stage 2 LPT nozzle), p. 13" } },
+    "genx_1b67_p2.limit.EGT_MCT": { "value": 1030, "unit": "°C", "source": { "kind": "cited", "doc": "easa-tcds-im-e102-i12", "ref": "EASA TCDS IM.E.102 Issue 12, p. 14, IV.1.1, GEnx-1B/P2 models: max continuous 1030" } },
+    "genx_1b67_p2.limit.N1max": { "value": 2778, "unit": "rpm", "source": { "kind": "cited", "doc": "easa-tcds-im-e102-i12", "ref": "EASA TCDS IM.E.102 Issue 12, p. 15, 2. Speed Limits, GEnx-1B/P2 series: N1 2778 (108%)" } },
+    "genx_1b67_p2.limit.N2max": { "value": 13368, "unit": "rpm", "source": { "kind": "cited", "doc": "easa-tcds-im-e102-i12", "ref": "EASA TCDS IM.E.102 Issue 12, p. 15, 2. Speed Limits, GEnx-1B/P2 series: N2 13,368 (117.5%)" } },
+    "genx_1b67_p2.limit.N1_100": { "value": 2560, "unit": "rpm", "source": { "kind": "cited", "doc": "easa-tcds-im-e102-i12", "ref": "EASA TCDS IM.E.102 Issue 12, p. 15, Speed Limits note A: 100 percent N1 is 2,560 RPM (GEnx-1B)" } },
+    "genx_1b67_p2.limit.N2_100": { "value": 11377, "unit": "rpm", "source": { "kind": "cited", "doc": "easa-tcds-im-e102-i12", "ref": "EASA TCDS IM.E.102 Issue 12, p. 15, Speed Limits note B: 100 percent N2 is 11,377 RPM (GEnx-1B)" } },
+
+    "genx_1b67_p2.sls.Fn_rated": { "value": 308.706580099079, "unit": "kN", "source": { "kind": "cited", "doc": "icao-eedb-v32b", "ref": "ICAO EEDB Issue 32B, Gaseous Emissions and Smoke, row 454, UID 07P27GE233, GEnx-1B67/P2 (TAPS), Rated Thrust (kN)" } },
+    "genx_1b67_p2.sls.BPR": { "value": 8.987, "unit": "-", "source": { "kind": "cited", "doc": "icao-eedb-v32b", "ref": "ICAO EEDB Issue 32B, row 454, UID 07P27GE233, B/P Ratio" } },
+    "genx_1b67_p2.sls.OPR": { "value": 41.9508709853021, "unit": "-", "source": { "kind": "cited", "doc": "icao-eedb-v32b", "ref": "ICAO EEDB Issue 32B, row 454, UID 07P27GE233, Pressure Ratio" } },
+    "genx_1b67_p2.sls.Wf_100": { "value": 2.395597861444444, "unit": "kg/s", "source": { "kind": "cited", "doc": "icao-eedb-v32b", "ref": "ICAO EEDB Issue 32B, row 454, UID 07P27GE233, Fuel Flow T/O (kg/sec): 100% rated thrust, SLS ISA" } },
+    "genx_1b67_p2.sls.Wf_85": { "value": 1.9656930645555555, "unit": "kg/s", "source": { "kind": "cited", "doc": "icao-eedb-v32b", "ref": "ICAO EEDB Issue 32B, row 454, UID 07P27GE233, Fuel Flow C/O (kg/sec): 85% rated thrust, SLS ISA" } },
+    "genx_1b67_p2.sls.Wf_30": { "value": 0.6252645236111111, "unit": "kg/s", "source": { "kind": "cited", "doc": "icao-eedb-v32b", "ref": "ICAO EEDB Issue 32B, row 454, UID 07P27GE233, Fuel Flow App (kg/sec): 30% rated thrust, SLS ISA" } },
+    "genx_1b67_p2.sls.Wf_7": { "value": 0.2124072410888889, "unit": "kg/s", "source": { "kind": "cited", "doc": "icao-eedb-v32b", "ref": "ICAO EEDB Issue 32B, row 454, UID 07P27GE233, Fuel Flow Idle (kg/sec): 7% rated thrust, SLS ISA" } }
+  }
+}

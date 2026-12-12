@@ -1,0 +1,93 @@
+{
+  "about": "Shrink-only baseline for node tools/continuity.mjs: per page not yet migrated, the number of hits per rule it had when the baseline was written. A page here runs in report mode (its counts may fall, never rise); a page not here runs strict (zero hits). Only the conductor edits this file: --shrink lowers counts, and a page's entry is removed at its merge. Never raise a count.",
+  "pages": {
+    "knowledge-tree": {
+      "R5": 6,
+      "R9": 2
+    },
+    "simulator/experimental": {
+      "R5": 8,
+      "R6": 2,
+      "R8": 1
+    },
+    "simulator/sandbox": {
+      "R5": 15
+    },
+    "modules/00-foundations": {
+      "R11": 1
+    },
+    "modules/01-architectures-and-history": {
+      "R4": 4,
+      "R5": 2,
+      "R11": 1
+    },
+    "modules/02-thermofluids": {
+      "R1": 41,
+      "R2": 4,
+      "R5": 1,
+      "R6": 5
+    },
+    "modules/03-cycle-and-performance": {
+      "R5": 24,
+      "R6": 6,
+      "R11": 1
+    },
+    "modules/04-inlets-nozzles-acoustics": {
+      "R4": 3,
+      "R12": 1
+    },
+    "modules/05-turbomachinery": {
+      "R1": 12,
+      "R13": 7
+    },
+    "modules/06-combustion-fuels-emissions": {
+      "R4": 4,
+      "R7": 1
+    },
+    "modules/07-heat-transfer-and-cooling": {
+      "R6": 1,
+      "R12": 1
+    },
+    "modules/08-materials-and-manufacturing": {
+      "R3": 4,
+      "R6": 2
+    },
+    "modules/09-structures-and-rotordynamics": {},
+    "modules/10-controls-sensors-systems": {
+      "R4": 2,
+      "R6": 1,
+      "R11": 1
+    },
+    "modules/11-testing-certification-mro": {
+      "R5": 1,
+      "R10": 4
+    },
+    "modules/12-future-propulsion": {
+      "R4": 1,
+      "R5": 1,
+      "R6": 2,
+      "R12": 1
+    },
+    "simulator/lab": {
+      "R5": 4,
+      "R12": 1
+    },
+    "simulator/workbench": {
+      "R5": 1,
+      "R12": 1
+    },
+    "simulator/life": {
+      "R6": 1,
+      "R12": 1
+    },
+    "simulator/transients": {
+      "R8": 2
+    },
+    "simulator/shape-lab": {
+      "R5": 9,
+      "R6": 1,
+      "R8": 2,
+      "R11": 2
+    }
+  }
+}
