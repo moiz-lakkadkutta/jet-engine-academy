@@ -13,6 +13,20 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
 /* ---------- clock ---------- */
 function fakeWin() { return { performance: { now: () => 123 }, Date, Math: {}, setTimeout, clearTimeout, setInterval, clearInterval }; }
 {
+  /* smooth scrolling is made instant: the behaviour option reaching the native call is 'auto' */
+  const got = [];
+  class El { scrollTo(o) { got.push(['el.scrollTo', o]); } scrollIntoView(o) { got.push(['el.into', o]); } scrollBy(x, y) { got.push(['el.by', x, y]); } }
+  const w = Object.assign(fakeWin(), { Element: El, scrollTo(o) { got.push(['win.scrollTo', o]); } });
+  installQaClock(w, {});
+  const e = new El(); const opt = { left: 5, behavior: 'smooth' };
+  e.scrollTo(opt); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); e.scrollIntoView(true); e.scrollBy(3, 4); w.scrollTo({ top: 9, behavior: 'smooth' });
+  ok('clock: el.scrollTo smooth becomes auto, other fields kept', got[0][1].behavior === 'auto' && got[0][1].left === 5, got[0]);
+  ok('clock: the caller\'s options object is not changed', opt.behavior === 'smooth');
+  ok('clock: scrollIntoView smooth becomes auto; boolean form untouched', got[1][1].behavior === 'auto' && got[1][1].block === 'center' && got[2][1] === true, got.slice(1, 3));
+  ok('clock: scrollBy(x, y) passes through', got[3][1] === 3 && got[3][2] === 4, got[3]);
+  ok('clock: window.scrollTo smooth becomes auto', got[4][1].behavior === 'auto', got[4]);
+}
+{
   const w = fakeWin(), c = installQaClock(w, { seed: 7 });
   const F = 1000 / 60;
   ok('clock: performance.now frozen at 0 before any step', w.performance.now() === 0);

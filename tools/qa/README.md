@@ -22,7 +22,7 @@ Each page's `page.json` holds its `routes` (every concept, step and view) and a 
 
 ## Tier 1 (default, every lane; headless Chrome, SwiftShader WebGL)
 
-- **Shots**: each view at 390×844, 820×900 and 1280×800, in light and dark. Time belongs to the harness: `performance.now`, `Date` and timers are frozen, `Math.random` is seeded, and requestAnimationFrame runs only when the harness steps it, at exactly 16.67 ms per frame (`lib/clock.cjs`). Each shot is taken after N steps, and the report records N. Pixel ratio is pinned at 1. CDN files come from the vendor cache. Shots are pixel-diffed against the baseline with pixelmatch. 0 differing pixels is allowed unless a page masks a region that still moves.
+- **Shots**: each view at 390×844, 820×900 and 1280×800, in light and dark. Time belongs to the harness: `performance.now`, `Date` and timers are frozen, `Math.random` is seeded, smooth scrolling is made instant (it runs on wall-clock time, so a shot would catch it part-way), and requestAnimationFrame runs only when the harness steps it, at exactly 16.67 ms per frame (`lib/clock.cjs`). Each shot is taken after N steps, and the report records N. Pixel ratio is pinned at 1. CDN files come from the vendor cache. Shots are pixel-diffed against the baseline with pixelmatch. 0 differing pixels is allowed unless a page masks a region that still moves.
 - **Console errors**: any error not already in the baseline fails.
 - **Self-test**: the page's own test, where it has one.
 - **Inventory**: every route is visited and its controls are recorded. The sweep fails when the number of routes visited differs from the number listed, or when a route records no controls. A control in the baseline that is missing or now disabled fails.
@@ -30,7 +30,7 @@ Each page's `page.json` holds its `routes` (every concept, step and view) and a 
 - **Reduced motion**: with `prefers-reduced-motion: reduce`, the page must be still after it settles. Report only for legacy pages.
 - **Storage-disabled pass**: `localStorage` throws `SecurityError`. The page must render with no uncaught error. Report only.
 - **Loop probe**: live time, motion allowed, 300 frames per probe route, stopping at the first failure (`lib/probe.cjs`). It fails when the same callback runs twice with one frame timestamp, or when the callbacks per frame grow above the steady count from the first 30 frames. Known offenders are listed in `loop-baseline.json`, which may only shrink.
-- **Frame-rate floor**: a page fails when its median frame time is more than 3× that of `fixtures/reference-scene.html` in the same run. Known offenders are listed in `frame-baseline.json`, which may only shrink. 3D pages also get a 4× CPU-throttled pass (report only).
+- **Frame-rate floor**: a page fails when its median frame time is more than 3× that of `fixtures/reference-scene.html` in the same run. Known offenders are listed in `frame-baseline.json`, which may only shrink. Each entry records the factor it was measured at, and a listed page still fails when its factor grows past 1.5× that figure. 3D pages also get a 4× CPU-throttled pass (report only).
 
 ## Tier 2 (conductor, merge gate; headed Chrome, real GPU)
 

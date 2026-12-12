@@ -1,4 +1,113 @@
 {
-  "about": "Pages known to exceed the tier-1 relative frame-rate floor (median frame time more than 3x the reference scene's in the same run). Shrink-only, a reason per entry. Empty until the first full tier-1 run.",
-  "pages": {}
+ "about": "Pages known to exceed the tier-1 relative frame-rate floor (median frame time more than 3x the reference scene’s in the same run). Shrink-only, a reason per entry. Each entry records the factor it was measured at; a listed page still fails when its factor grows past 1.5x that figure (tools/qa/qa.mjs), so the list excuses today’s cost, not a regression. Remove an entry when its page gets under 3x.",
+ "pages": {
+  "modules/00-foundations": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 150 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 8.98,
+   "medianFrameMs": 150,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/01-architectures-and-history": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 216.6 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 12.98,
+   "medianFrameMs": 216.6,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/02-thermofluids": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 100.1 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 6.98,
+   "medianFrameMs": 100.1,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/03-cycle-and-performance": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 250 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 14.97,
+   "medianFrameMs": 250,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/04-inlets-nozzles-acoustics": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 116.6 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 6.98,
+   "medianFrameMs": 116.6,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/05-turbomachinery": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 66.8 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 4,
+   "medianFrameMs": 66.8,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/06-combustion-fuels-emissions": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 250 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 14.97,
+   "medianFrameMs": 250,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/07-heat-transfer-and-cooling": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 100 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 5.99,
+   "medianFrameMs": 100,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/08-materials-and-manufacturing": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 166.7 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 10.97,
+   "medianFrameMs": 166.7,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/10-controls-sensors-systems": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 516.7 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 31.93,
+   "medianFrameMs": 516.7,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/11-testing-certification-mro": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 233.3 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 13.97,
+   "medianFrameMs": 233.3,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "modules/12-future-propulsion": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 133.4 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 7.99,
+   "medianFrameMs": 133.4,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "simulator/experimental": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 83.3 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 4.99,
+   "medianFrameMs": 83.3,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "knowledge-tree": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 466.7 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 27.95,
+   "medianFrameMs": 466.7,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "simulator/lab": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 83.3 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 4.99,
+   "medianFrameMs": 83.3,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "simulator/life": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 116.6 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 6.99,
+   "medianFrameMs": 116.6,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "simulator/sandbox": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 100 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 5.99,
+   "medianFrameMs": 100,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  },
+  "simulator/shape-lab": {
+   "reason": "Software-rendered 3D scene (SwiftShader) in tier 1: median frame 66.6 ms against the reference scene’s 16.7 ms. Measured the same in both tier-1 runs at main 7122ebe, so it is the page’s render cost, not load. Real-GPU frame rate is tier 2’s gate.",
+   "factor": 3.99,
+   "medianFrameMs": 66.6,
+   "measured": "main 7122ebe, step 8 rerun, 2 tier-1 runs (highest factor kept)"
+  }
+ }
 }
