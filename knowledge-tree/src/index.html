@@ -6730,7 +6730,7 @@ function selfTest(opts) {
       const G = xGeom(W, H, cls, course, k), lim = xLimits(W, H, G.xs, cls, course);
       const top = cls === 'phone' ? 52 : G.xs.orient === 'bench' ? 64 + 88 : G.xs.y - 14;
       Object.entries(G.boxes).forEach(([id, B]) => { if (!B) return; if (XS.op[XP[id].grps[0]] < .5) return; if (B.x0 < lim.l - 2 || B.x1 > lim.r + 2 || B.y0 < top - 2 || B.y1 > lim.b + 2) bad.push(`${W}x${H}${course ? '+course' : ''} k=${k} ${id} (${B.x0 | 0},${B.y0 | 0},${B.x1 | 0},${B.y1 | 0})`); });
-      if (k === 1) { const B = G.boxes.case, d = G.xs.orient === 'bench' ? B.y1 - B.y0 : B.x1 - B.x0, need = cls === 'wide' && !course ? 270 : cls === 'pane' ? 120 : cls === 'phone' ? 125 : 95; /* pane and phone lowered from 150 and 135: the header sits above the stack (see accuracy-exploded-done.md) */ dia.push(`${W}x${H}${course ? '+course' : ''} ${d | 0}px`); if (d < need) bad.push(`${W}x${H} fan case ${d | 0} < ${need}`); }
+      if (k === 1) { const B = G.boxes.case, d = G.xs.orient === 'bench' ? B.y1 - B.y0 : B.x1 - B.x0, need0 = cls === 'wide' && !course ? 270 : cls === 'pane' ? 120 : cls === 'phone' ? 125 : 95, bi = barInset(), /* under the course bar the minimum shrinks with the stack height the bar leaves (owner, 2026-12-12) */ need = bi ? Math.round(need0 * xsafeFor0(W, H - bi, cls, { courseOpen: course }).h / xsafeFor0(W, H, cls, { courseOpen: course }).h) : need0; /* pane and phone lowered from 150 and 135: the header sits above the stack (see accuracy-exploded-done.md) */ dia.push(`${W}x${H}${course ? '+course' : ''} ${d | 0}px`); if (d < need) bad.push(`${W}x${H} fan case ${d | 0} < ${need}`); }
     }));
     xRestore();
     ck('Teardown framing', !bad.length, (bad.length ? bad.slice(0, 6).join('; ') + '; ' : 'all parts inside the stage, clear of header and bar; ') + 'fan case ' + dia.join(', '));
@@ -6741,12 +6741,16 @@ function selfTest(opts) {
     const long = XPARTS.filter(p => p.role.length > 30).map(p => p.id); if (long.length) bad.push('long roles ' + long.join(','));
     SIZES.forEach(([W, H, cls, course]) => {
       const G = xGeom(W, H, cls, course, 1), lim = xLimits(W, H, G.xs, cls, course);
-      const hdr = G.xs.orient === 'bench' && cls !== 'phone' ? { x: 24, y: 64, w: 420, h: 88 } : null;
-      const items = xLabelSet(1).map(it => Object.assign(it, xLabelSize(it, false, { cls }), { hdr })).filter(it => it.a > .02);
+      const hdr = G.xs.orient === 'bench' && cls !== 'phone' ? { x: 24, y: 64 + barInset(), w: 420, h: 88 } : null;
+      /* names only when the stack is short, the same rule the page uses (computeXLabels) */
+      const nm = G.xs.orient === 'stack' && lim.b - lim.t < 11 * 44 + 60;
+      /* 6 px between labels; under the course bar a names-only stack that cannot fit 11 x 44 px + 6 px gaps may only touch, never overlap (owner, 2026-12-12) */
+      const gap = nm && barInset() && lim.b - lim.t < 11 * 44 + 10 * 6 ? 0 : 6;
+      const items = xLabelSet(1).map(it => Object.assign(it, xLabelSize(it, nm, { cls }), { hdr })).filter(it => it.a > .02);
       const lay = xLayoutLabels(items, Object.assign({}, G.boxes), W, H, G.xs, lim), parts = lay.filter(L => L.kind === 'part');
       nlab += parts.length; if (parts.length !== 11) bad.push(`${W}x${H} ${parts.length} labels`);
       lay.forEach(L => { if (L.x < 0 || L.y < 0 || L.x + L.w > W || L.y + L.h > H) bad.push(`${W}x${H} ${L.key} off screen`); if (L.h < 44) bad.push(`${L.key} hit ${L.h}`); });
-      for (let i = 0; i < lay.length; i++) for (let j = i + 1; j < lay.length; j++) if (rectHit(lay[i], lay[j], 6 - 1e-6)) bad.push(`${W}x${H}${course ? '+c' : ''} ${lay[i].key}/${lay[j].key} close`);
+      for (let i = 0; i < lay.length; i++) for (let j = i + 1; j < lay.length; j++) if (rectHit(lay[i], lay[j], gap - 1e-6)) bad.push(`${W}x${H}${course ? '+c' : ''} ${lay[i].key}/${lay[j].key} close`);
       lay.forEach(L => Object.entries(G.boxes).forEach(([id, B]) => { if (!B || L.parts.includes(id)) return; const r = boxRect(B); if (rectHit(L, r, -2)) bad.push(`${W}x${H}${course ? '+c' : ''} ${L.key} over ${id}`); }));
     });
     xRestore();

@@ -85,7 +85,7 @@
     if (bar) bar.remove();
     bar = h('nav', { class: 'jcb', 'aria-label': 'Course' });
     const hub = id === 'hub' ? null : 'hub', rel = C.related(id);
-    if (hub) bar.appendChild(link('jcb-wide jcb-hub', hub, 'Course', 'Course hub'));   // on the hub itself the title names it
+    if (hub) bar.appendChild(link('jcb-wide jcb-hub', hub, 'Hub', 'Course hub'));   // on the hub itself the title names it. 'Hub', not 'Course': pages have their own Course button (owner, 2026-12-12)
     bar.appendChild(link('jcb-prev', C.prev(id), '‹ Prev', 'Previous'));
     const title = h('span', { class: 'jcb-title', title: p.title }, p.short);
     if (id !== 'hub') title.setAttribute('aria-current', 'page');
