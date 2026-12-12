@@ -33,13 +33,14 @@ t.ok('the gap text states the cause and the best reachable score', /generic comp
   t.ok('a 140 kN, BPR 5 engine is out of class and compared per unit thrust (TSFC, g/(kN·s))', s.mode === 'perThrust' && s.points.every(p => p.target > 5 && p.target < 12));
 }
 
-/* the Workbench wires the Engine Lab to #act=2 and loads the kit in dependency order */
+/* the Workbench wires the Engine Lab to #act=2 and inlines the deck kit in dependency order */
 {
-  const wb = fs.readFileSync(path.join(__dirname, '../../../simulator/workbench/index.html'), 'utf8');
-  t.ok('Workbench: #act=2 opens the Engine Lab', /hash\.get\('act'\) === '2'\) enterLab\(\)/.test(wb));
-  const m = wb.match(/const LAB_KIT = \[([^\]]+)\]/), list = m ? m[1].split(',').map(s => s.trim().replace(/'/g, '')) : [];
-  t.ok('Workbench: loads JetRef, safe JSON, migrate, registry, deck, match in order, and each file exists', list.length === 6 && /reference\.js$/.test(list[0]) && /match\.js$/.test(list[5]) && list.every(p => fs.existsSync(path.join(__dirname, '../../../simulator/workbench', p))), list.join(' '));
-  t.ok('Workbench: Lock calibration is ink, not the accent colour', /\.lab-lock\{background:var\(--wb-text\)/.test(wb));
+  const W = path.join(__dirname, '../../../simulator/workbench'), src = fs.readFileSync(path.join(W, 'src/index.html'), 'utf8'), out = fs.readFileSync(path.join(W, 'index.html'), 'utf8');
+  t.ok('Workbench: #act=2 opens the Engine Lab', /hash\.get\('act'\) === '2'\) enterLab\(\)/.test(src));
+  const kit = ['kit/reference/reference.js', 'kit/sim/safejson.js', 'kit/sim/deck-migrate.js', 'kit/sim/registry.js', 'kit/sim/deck.js', 'kit/sim/match.js'].map(f => out.indexOf(`data-src="${f}"`));
+  t.ok('Workbench: the built page inlines JetRef, safe JSON, migrate, registry, deck, match in order', kit.every((v, i, a) => v > 0 && (i === 0 || v > a[i - 1])), kit.join(' '));
+  t.ok('Workbench: the course page id is lab under #act=2, workbench otherwise', /'data-course-page', \/\(\^\|\[#&\]\)act=2\(&\|\$\)\/\.test\(location\.hash\) \? 'lab' : 'workbench'/.test(src));
+  t.ok('Workbench: Lock calibration is ink, not the accent colour', /\.lab-lock\{background:var\(--wb-text\)/.test(src));
 }
 
 const r = t.done(process.argv.includes('-v'));

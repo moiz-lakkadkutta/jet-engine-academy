@@ -1,13 +1,19 @@
 {
   "name": "Engine Workbench",
   "entry": "simulator/workbench/index.html",
-  "build": null,
-  "legacy": true,
+  "build": "node tools/build.mjs",
+  "legacy": false,
   "sources": [
-    "simulator/workbench/index.html"
+    "simulator/workbench/src/**"
   ],
   "deps": [
     "simulator/core/engine-sim.js",
+    "kit/ui/tokens.css",
+    "kit/ui/coursebar.css",
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js",
+    "kit/ui/coursebar.js",
     "kit/reference/reference.js",
     "kit/sim/safejson.js",
     "kit/sim/deck-migrate.js",
@@ -111,9 +117,9 @@
     }
   ],
   "hash": {
-    "sources": "e14da18d6a6fa188c7587239cb04cfac2753b6099039003826af585d6bebb076",
-    "out": "e14da18d6a6fa188c7587239cb04cfac2753b6099039003826af585d6bebb076",
-    "deps": "7e388737c115d9bda01a9017ed7c9334a5b4bce9f1253831b750fb65a6767529"
+    "sources": null,
+    "out": null,
+    "deps": "04b22afd6529fd990797dd89b80dccc3b0ab0d100e84b106d2793f216d48b934"
   },
   "preflight": {
     "needs": [],

@@ -28,6 +28,8 @@ svg{display:block}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 #app{position:fixed;inset:0;overflow:hidden}
+/* the course bar (kit/ui/coursebar.js) sits at the top; the page starts below it */
+[data-course-page] #app{top:var(--bar-h)}
 [hidden]{display:none!important}
 
 /* ---------------- stage ---------------- */

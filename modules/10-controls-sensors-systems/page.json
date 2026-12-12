@@ -10,7 +10,13 @@
   ],
   "deps": [
     "kit/3d/geom.js",
-    "kit/3d/stage.js"
+    "kit/3d/stage.js",
+    "kit/ui/tokens.css",
+    "kit/ui/coursebar.css",
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js",
+    "kit/ui/coursebar.js"
   ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
@@ -161,9 +167,9 @@
     }
   ],
   "hash": {
-    "sources": "b3a15b2bc0fda9f2fe7a21bd5aa25e33043775477b84af0fa0f440607b72b2c5",
-    "out": "1743fd41d1710a6a7422db3914ee9877ea81de475d14acaf46f8d5b2a6ba82e3",
-    "deps": "eecdabbd371393a3ace3e3607b9effdc2c94ba8ee3b763562e35efa9b68e3aa2"
+    "sources": "feb6434f4ffa2c71cc25317426a27060a0c1630182b01d36897e83ab94f3b4e6",
+    "out": "df35d5ae427a2a05bf9a3fdadf4cc0e70d56398e083d2ac12302372875fd5519",
+    "deps": "dbfa350899d47ef1be57d97151600dc18f8d519ceb7f69ca234c624759d1cb01"
   },
   "preflight": {
     "needs": [

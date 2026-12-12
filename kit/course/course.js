@@ -71,7 +71,10 @@
   /* Pages in the new course: they carry the course bar (kit/ui/coursebar.js). The hub links only these (owner
      decision d9a); the rest show as "not yet in the new course". The conductor adds an id when a page's lane
      ships the bar; kit/course/test.js checks that every page named here inlines kit/ui/coursebar.js. */
-  const MIGRATED = new Set(['hub']);
+  const MIGRATED = new Set(['hub', 'tree', 'C', 'lab', 'K', 'workbench']);
+  /* owner gate g1a: the Engine Lab (Act II's proving ground) is the Workbench's guided view, opened by #act=2.
+     Its id and folder stay 'lab' / simulator/lab (the story's names); only the file it opens changes. */
+  const ROUTE = { lab: { path: 'simulator/workbench/index.html', hash: Object.freeze({ act: '2' }) } };
 
   const SHORT = { tree: 'Knowledge tree' };
   const PAGES = [];
@@ -83,7 +86,7 @@
       act: r.act, module: MODULE[r.key] ? r.key : null });
     if (r.proving) {
       const s = Story.SIMS.find(x => x.key === r.proving);
-      add({ id: s.key, kind: 'sim', title: s.name, short: s.name, folder: s.folder, path: s.folder + '/index.html', act: r.act, module: null, proving: true });
+      add({ id: s.key, kind: 'sim', title: s.name, short: s.name, folder: s.folder, path: ROUTE[s.key] ? ROUTE[s.key].path : s.folder + '/index.html', hash: ROUTE[s.key] ? ROUTE[s.key].hash : null, act: r.act, module: null, proving: true });
     }
   });
   const BY_ID = Object.create(null);
@@ -289,7 +292,7 @@
       if (!to) throw new Error('JetCourse: no page "' + toId + '"');
       const base = mode() === 'hosted' ? BASE + to.path
         : '../'.repeat(from && from.folder ? from.folder.split('/').length : 0) + to.path;
-      return base + fragment(extra);
+      return base + fragment(to.hash ? Object.assign({}, to.hash, extra) : extra);
     }
     /* where a concept is taught: its chapter page, opened at the concept (#c=<id>) */
     function conceptURL(id, fromId) {

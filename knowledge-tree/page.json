@@ -10,7 +10,12 @@
     "kit/physics/gas.js",
     "kit/3d/geom.js",
     "kit/3d/stage.js",
-    "kit/ui/tokens.css"
+    "kit/ui/tokens.css",
+    "kit/ui/coursebar.css",
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js",
+    "kit/ui/coursebar.js"
   ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
@@ -1183,7 +1188,7 @@
   "hash": {
     "sources": null,
     "out": null,
-    "deps": "7d2e4d28a8124e1512baefa5fb3b3d6421bb931cedde5575968acda258cfb840"
+    "deps": "498d78ba98f758947c4a7bd827e0c15d84155887eb3a43d3bc29bf48efe51916"
   },
   "preflight": {
     "needs": [

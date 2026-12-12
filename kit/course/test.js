@@ -170,7 +170,8 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
 {
   const s = new Mem({ 'jet-tree-learned': '["f1"]', 'jet-deck': 'D1' });
   const c = inst(s);
-  T.ok('link from a module to a simulator is relative and carries jp and deck', c.href('C', 'lab') === '../../simulator/lab/index.html#jp=v1.F1&deck=D1');
+  T.ok('link from a module to a simulator is relative and carries jp and deck', c.href('C', 'lab') === '../../simulator/workbench/index.html#act=2&jp=v1.F1&deck=D1');
+  T.ok('g1a: the Engine Lab opens the Workbench guided view; the full Workbench has no act', c.href('hub', 'lab').startsWith('simulator/workbench/index.html#act=2&') && c.href('hub', 'workbench') === 'simulator/workbench/index.html#jp=v1.F1&deck=D1');
   T.ok('link to the hub from a module', c.href('M', 'hub').startsWith('../../index.html#'));
   T.ok('link from the hub', c.href('hub', 'tree').startsWith('knowledge-tree/index.html#'));
   T.ok('concept link opens the chapter at #c=', c.conceptURL('t3', 'hub') === 'modules/02-thermofluids/index.html#c=t3&jp=v1.F1&deck=D1');
@@ -178,7 +179,7 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   const e = inst(new Mem());
   T.ok('no progress, no deck: no fragment', e.href('hub', 'F') === 'modules/00-foundations/index.html');
   const hosted = inst(s, { hostname: 'abc.claudeusercontent.com' });
-  T.ok('on a preview host links are absolute Pages URLs', hosted.mode() === 'hosted' && hosted.href('C', 'lab').startsWith('https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/lab/index.html#jp='));
+  T.ok('on a preview host links are absolute Pages URLs', hosted.mode() === 'hosted' && hosted.href('C', 'lab').startsWith('https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/workbench/index.html#act=2&jp='));
   T.ok('file:// and Pages are relative', inst(s, { protocol: 'file:', hostname: '' }).mode() === 'relative' && c.mode() === 'relative');
   T.throws('link to an unknown page throws', () => c.href('hub', 'nope'));
 }

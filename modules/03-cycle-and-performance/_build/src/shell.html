@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-course-page="C">
 <head>
 <meta charset="utf-8">
 <title>Cycle analysis &amp; engine performance: where the fuel goes</title>
@@ -10,9 +10,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<!-- course bar (kit): inlined by tools/build.mjs after this build; paths are relative to the built index.html -->
+<link rel="stylesheet" href="../../kit/ui/tokens.css" data-inline>
+<link rel="stylesheet" href="../../kit/ui/coursebar.css" data-inline>
 <style>
 /*@@CSS@@*/
 </style>
+<script src="../../kit/story/story.js" data-inline></script>
+<script src="../../kit/course/concepts.js" data-inline></script>
+<script src="../../kit/course/course.js" data-inline></script>
+<script src="../../kit/ui/coursebar.js" data-inline></script>
 <script>(function () { var B = "https://cdn.jsdelivr.net/npm/three@0.147.0/", R = ["examples/js/controls/OrbitControls.js", "examples/js/environments/RoomEnvironment.js", "examples/js/shaders/CopyShader.js", "examples/js/shaders/LuminosityHighPassShader.js", "examples/js/postprocessing/EffectComposer.js", "examples/js/postprocessing/RenderPass.js", "examples/js/postprocessing/ShaderPass.js", "examples/js/postprocessing/UnrealBloomPass.js"]; function add(p, ok) { var s = document.createElement("script"); s.src = B + p; s.async = false; if (ok) s.onload = ok; s.onerror = function () { window.__jetCdnFail = 1; }; document.head.appendChild(s); } add("build/three.min.js", function () { R.forEach(function (p) { add(p); }); }); })();</script>
 </head>
 <body>

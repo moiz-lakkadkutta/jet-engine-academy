@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-course-page="tree">
 <head>
 <meta charset="utf-8">
 <title>Jet engine knowledge tree</title>
@@ -10,6 +10,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="../../kit/ui/tokens.css" data-inline>
+<link rel="stylesheet" href="../../kit/ui/coursebar.css" data-inline>
+<script src="../../kit/story/story.js" data-inline></script>
+<script src="../../kit/course/concepts.js" data-inline></script>
+<script src="../../kit/course/course.js" data-inline></script>
+<script src="../../kit/ui/coursebar.js" data-inline></script>
 <style>
 :root{--railH:92px;--capTop:60vh;--sheetH:372px;}
 *{box-sizing:border-box}
@@ -23,6 +28,15 @@ svg{display:block}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 #app{position:fixed;inset:0;overflow:hidden}
+/* the course bar (kit/ui/coursebar.js) floats over the top of the stage: the stage stays full screen, and the
+   controls and sheets that sit at the top start below it (the 3D framing adds the same inset: barInset()) */
+[data-course-page] #top{top:var(--bar-h)}
+[data-course-page] .scrim-top{height:calc(96px + var(--bar-h))}
+[data-course-page] #ctlPop{top:calc(60px + var(--bar-h))}
+[data-course-page] .wide #sheet,[data-course-page] .phone #sheet,[data-course-page] .pane #sheet{top:var(--bar-h)}
+[data-course-page] #srch .panel{top:calc(12px + var(--bar-h))}
+[data-course-page] #toast,[data-course-page] #xhead,[data-course-page] #bcap{top:calc(64px + var(--bar-h))}
+[data-course-page] #xcard{top:calc(72px + var(--bar-h));max-height:calc(100% - 72px - 132px - var(--bar-h))}
 
 /* ---------------- stage ---------------- */
 #stage{position:absolute;inset:0;background:radial-gradient(ellipse 70% 62% at var(--sx,55%) var(--sy,42%),#262d38 0,#161a21 46%,#0c0f14 78%)}
@@ -2866,7 +2880,13 @@ function phoneSheetH() {
   if (!hC) return Math.round(Math.min(H * .5, 400));
   return Math.round(clamp(20 + 64 + 4 + hC + 16 + 68, 260, H * .78));
 }
+/* height of the course bar floating over the top of the stage (0 when the page has no bar, as in node) */
+function barInset() { try { const d = W_.document && W_.document.documentElement; if (!d || !d.hasAttribute('data-course-page')) return 0; return parseFloat(getComputedStyle(d).getPropertyValue('--bar-h')) || 0; } catch (e) { return 0; } }
 function safeFor(W, H, cls, o) {
+  const b = barInset(), r = safeFor0(W, H - b, cls, b && o && o.capTop != null ? Object.assign({}, o, { capTop: o.capTop - b }) : o);
+  return b ? Object.assign({}, r, { y: r.y + b }) : r;
+}
+function safeFor0(W, H, cls, o) {
   o = o || {};
   if (o.bench && cls === 'wide') return { x: 24, y: 88, w: W - 520 - 88 - 24, h: H - 116 - 88 };
   if (o.bench && cls === 'pane') return { x: 24, y: 56, w: W - 84 - 24, h: Math.max(140, H - (o.benchH || 470) - 16 - 56) };
@@ -3323,6 +3343,10 @@ const stageW = (W, cls, courseOpen) => cls === 'wide' && courseOpen ? W - Math.m
 const xOrient = (W, H, cls, courseOpen) => APP.mode === '2d' ? 'bench' : (stageW(W, cls, courseOpen) / H < 1.25 ? 'stack' : 'bench');
 /* the teardown fitting rectangle (B4 table); stack layouts keep the header clear */
 function xsafeFor(W, H, cls, o) {
+  const b = barInset(); if (!b) return xsafeFor0(W, H, cls, o);
+  const r = xsafeFor0(W, H - b, cls, o); return Object.assign({}, r, { y: r.y + b });
+}
+function xsafeFor0(W, H, cls, o) {
   o = o || {};
   const orient = xOrient(W, H, cls, o.courseOpen);
   if (orient === 'bench') { const y = H >= 700 ? 230 : clamp(Math.round(H * .3), 150, 230); return { orient, x: 24, y, w: W - 48, h: Math.max(100, H - 116 - 56 - y) }; }

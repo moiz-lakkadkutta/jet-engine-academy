@@ -42,7 +42,7 @@
     { "page": "modules/11-testing-certification-mro" },
     { "page": "modules/12-future-propulsion" },
     { "page": "simulator/lab" },
-    { "page": "simulator/workbench" },
+    { "page": "simulator/workbench", "src": "simulator/workbench/src/index.html", "out": "simulator/workbench/index.html" },
     { "page": "simulator/life" },
     { "page": "simulator/transients" },
     { "page": "simulator/shape-lab" }

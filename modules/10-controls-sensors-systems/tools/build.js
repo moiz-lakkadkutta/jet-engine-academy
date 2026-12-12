@@ -37,6 +37,12 @@ const fileOfLine = l => { for (const r of ranges) if (l >= r[1] && l < r[2]) ret
   if (/<\/script/i.test(js) || /<\/script/i.test(code)) throw new Error('script contains </script');
   const out = process.env.OUT || path.join(__dirname, '../index.html');
   fs.writeFileSync(out, html);
+  /* the kit's course bar files (data-inline in shell.html, relative to the published index.html) are inlined in place;
+     a build to another folder (OUT, for tests) keeps the tags */
+  if (path.resolve(out) === path.resolve(__dirname, '../index.html')) {
+    require('child_process').execFileSync(process.execPath, [path.join(__dirname, '../../../tools/build.mjs'), out, out], { stdio: 'ignore' });
+    html = fs.readFileSync(out, 'utf8');
+  }
   /* the unminified bundle for tests: beside OUT when OUT is set, so parallel builds don't clobber each other */
   fs.writeFileSync(process.env.OUT ? path.join(path.dirname(out), 'bundle.js') : path.join(__dirname, '../test/bundle.js'), head + js + '\n}\n');
   const kb = Buffer.byteLength(html) / 1024;

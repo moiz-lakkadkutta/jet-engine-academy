@@ -42,4 +42,7 @@ jsm=open(os.path.join(H,'.tmp-min.js')).read().replace('</script','<\\/script');
 html=html.replace('/*@@CSS@@*/',cssm).replace('/*@@JS@@*/',jsm)
 open(OUT,'w').write(html)
 open(os.path.join(H,'.tmp-extracted.js'),'w').write(jsm)
+# inline the kit's course bar files (data-inline in shell.html) in place
+subprocess.run(['node',os.path.join(ROOT,'tools','build.mjs'),OUT,OUT],check=True,stdout=subprocess.DEVNULL)
+html=open(OUT).read()
 print('bytes',len(html.encode()), 'js',len(jsm.encode()),'css',len(cssm.encode()))
