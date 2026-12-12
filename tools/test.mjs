@@ -13,6 +13,15 @@ const steps = [
   ['kit physics self-test', ['kit/physics/gas.js']],
   ['kit physics vs published reference data', ['kit/physics/validation.js']],
   ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js']],
+  /* JetRef (kit/reference): the drift test recomputes ESN 011 from the tree model without writing and compares every
+     model entry exactly after rounding to its sig; every value has a source; no orphan or missing keys. Regenerate
+     with node tools/reference.mjs. */
+  ['JetRef drift (reference-engine.json)', ['tools/reference.mjs', '--check'], { counted: true }],
+  ['JetRef self-test', ['kit/reference/reference.js'], { counted: true }],
+  /* continuity rules (glossary, notation, units, ESN 011 numbers) over every page's sources: report mode for pages in
+     tools/continuity-baseline.json (shrink-only, counts may never grow), strict for the rest */
+  ['continuity rules self-test', ['tools/continuity.mjs', '--self-test'], { counted: true }],
+  ['continuity (no drift growth)', ['tools/continuity.mjs']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
   ['engine simulator core (bundle, standalone)', ['tools/run-standalone.mjs', 'simulator/core/engine-sim.js']],
   ['experimental engines lab physics', ['simulator/experimental/test/run.js']],

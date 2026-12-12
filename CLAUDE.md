@@ -7,6 +7,7 @@ A from-scratch-to-PhD course on jet engines, told as the story of one engine, ES
 - `README.md`: the quality gate and the course style guide. Anything below the gate gets rebuilt, not patched.
 - `design/story.md`: the story bible (ESN 011, the acts, each chapter's copy).
 - `kit/README.md`: what the kit holds and how a page uses it.
+- `kit/reference/GLOSSARY.md`: the course's words, notation, stations and units, and ESN 011's reference numbers. The numbers themselves live in JetRef (`kit/reference/reference.js`, data in `reference-engine.json`).
 - `tools/pages.json` and `<page folder>/page.json`: the page registry. page.json says how the page is built today (`build`), whether it is still on its own build (`legacy`), its sources, what it loads from outside its folder (`deps`, `cdn`) and the recorded hashes.
 - `CREW.md`: the lane contract, for anyone working on one page in a lane.
 
@@ -14,7 +15,7 @@ A from-scratch-to-PhD course on jet engines, told as the story of one engine, ES
 
 1. **Write only in your folder.** A lane edits its own page folder and nothing else. Shared files (`kit/`, `simulator/core/`, `tools/`, `tools/pages.json`, other pages) belong to the conductor; ask through a kit change request (see `CREW.md`).
 2. **Keep the hook, the lessons and the interactions.** Every concept, step, control and piece of copy a learner has today is still there after your change unless the owner agreed to remove it.
-3. **No copied kit code, no private colour scales, no ESN 011 numbers outside the shared reference once it exists.** Use the kit by `data-inline`; never paste it. Temperature and other colours come from the kit's tokens. ESN 011's numbers come from one shared source, not typed into a page.
+3. **No copied kit code, no private colour scales, no ESN 011 numbers outside the shared reference once it exists.** Use the kit by `data-inline`; never paste it. Temperature and other colours come from the kit's tokens. ESN 011's numbers come from JetRef (`kit/reference/`), not typed into a page.
 4. **Never weaken a test.** Don't delete, loosen, skip or re-baseline a check to make it pass. If a check is wrong, say so in the PR and let the conductor decide.
 
 ## Build and test
