@@ -20,6 +20,8 @@ const steps = [
   ['JetRef self-test', ['kit/reference/reference.js'], { counted: true }],
   /* continuity rules (glossary, notation, units, ESN 011 numbers) over every page's sources: report mode for pages in
      tools/continuity-baseline.json (shrink-only, counts may never grow), strict for the rest */
+  /* JetStory (kit/story): story.js mirrors design/story.md §3, §5 and §6 word for word and tree.json's keys and concepts */
+  ['JetStory mirrors story.md', ['kit/story/test.js'], { counted: true }],
   ['continuity rules self-test', ['tools/continuity.mjs', '--self-test'], { counted: true }],
   ['continuity (no drift growth)', ['tools/continuity.mjs']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
