@@ -43,15 +43,20 @@ export function build(srcPath) {
   const src = resolve(srcPath), base = dirname(src);
   let html = readFileSync(src, 'utf8');
   const used = [];
+  /* inlined scripts are held aside while the link pass runs, so a <link … data-inline> written inside an inlined
+     file (a usage comment, say) is left as text and never inlined into it */
+  const held = [], tag = i => `\u0000jet-inline-${i}\u0000`;
   html = html.replace(SCRIPT_RE, (m, a, href, b, c) => {
     const f = resolve(base, href); used.push(rel(f));
     const attrs = (a + b + c).replace(/\s+/g, ' ').trim();
-    return `<script${attrs ? ' ' + attrs : ''} data-src="${rel(f)}">\n${safeJs(read(f, src)).replace(/\s+$/, '')}\n</script>`;
+    held.push(`<script${attrs ? ' ' + attrs : ''} data-src="${rel(f)}">\n${safeJs(read(f, src)).replace(/\s+$/, '')}\n</script>`);
+    return tag(held.length - 1);
   });
   html = html.replace(LINK_RE, (m, a, href) => {
     const f = resolve(base, href); used.push(rel(f));
     return `<style data-src="${rel(f)}">\n${safeCss(read(f, src)).replace(/\s+$/, '')}\n</style>`;
   });
+  html = html.replace(/\u0000jet-inline-(\d+)\u0000/g, (m, i) => held[+i]);
   const stamp = `<!-- built by tools/build.mjs from ${rel(src)}; inlined: ${used.join(', ') || 'nothing'}. Edit the sources, not this file. -->\n`;
   html = html.replace(/^(<!DOCTYPE[^>]*>\s*)?/i, d => (d || '') + stamp);
   return { html, used };
