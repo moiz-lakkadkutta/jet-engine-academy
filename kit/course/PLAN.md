@@ -1,6 +1,6 @@
-# Course hub and course bar: work-in-progress plan
+# Course hub and course bar
 
-Status: design only, no code yet. Written so the work can continue elsewhere.
+Status: built in Phase 2 step 7 (see "Built" at the end). The sections before it are the original plan, kept for the record.
 
 ## Goal
 One connected course: a hub page showing the path and progress, a shared course bar on every
@@ -60,3 +60,40 @@ Workshop (sandbox) https://claude.ai/artifact/9NdhoF1ntnjjb75QGbBSXo
 
 ## Local screenshot tip
 cdn.jsdelivr.net may be blocked in sandboxes: npm pack three@0.147.0 and serve it with Playwright page.route.
+
+## Built (Phase 2 step 7)
+
+Day-one probe outcome (2026-12-12): **neither** crosses on claude.ai (no shared storage between artifacts, link
+fragments arrive empty). The owner chose GitHub Pages, https://moiz-lakkadkutta.github.io/jet-engine-academy/,
+serving `main` from the repository root. All pages share one origin there, so localStorage `jet-tree-learned` is the
+primary progress store; `#jp=…&deck=…` still travels on every course link for shared links; the copy/paste
+progress code is built as well. claude.ai links are single-page previews only.
+
+| File | What |
+|---|---|
+| `tools/course.mjs` | writes `kit/course/concepts.js` (JetConcepts) from tree.json; `--check` runs in tools/test.mjs |
+| `kit/course/course.js` | JetCourse: registry (repo path, Pages URL, claude.ai preview, migrated flag), story order, prev/next, related simulator, acts, links, `#jp=` encode/parse, union merge, deck pass-through, wrapped storage with an in-memory fallback |
+| `kit/ui/coursebar.js`, `.css` | JetCourseBar: merges the page's fragment at load (in `<head>`), mounts the bar on `<html data-course-page="<id>">`, fills `<a data-concept>`, fires `jet:concept` for `#c=`, refreshes `#jp=`/`#deck=` on every course link when followed, the progress-code dialog |
+| `kit/course/test.js` | node tests: registry, links, code format and every rejection, fragment hardening, merge, deck, storage fallback, migrated pages inline the bar |
+| `hub/src/` → `index.html` | the hub at the repository root (the Pages front page) |
+
+`#jp=` version 1: `v1.F1fff.T3.E1`: a version, then one tree module key with a hex bitmask of its concepts in tree
+order, then `E1` when the finale line (`jet-story-own-engine`) is signed. Signed chapter lines are not stored: they
+follow from the concepts (story.md §6). A pasted code is the same text (or `jp=…`, or a whole course link).
+
+Deck: JetCourse treats `#deck=` as opaque text (base64url-ish charset, at most 8 KB) and stores it under `jet-deck`,
+keeping the replaced one under `jet-deck-prev`. Decoding, checksums and the deck messages are kit/sim/deck.js's job;
+if kit/sim picks other storage keys, change `JetCourse.KEYS`.
+
+Decisions taken here:
+- d9a: the hub links only pages JetCourse marks migrated (the `MIGRATED` set in course.js, today only the hub). Every
+  other page is listed in its act with "Not yet in the new course" and no link; its progress still shows. The primary
+  action is shown disabled with one line of explanation until its target page has moved. The conductor adds a page
+  id to `MIGRATED` when its lane ships the bar; kit/course/test.js fails if that page does not inline coursebar.js.
+- Course bar on desktop also shows "Progress code", so a code can be pasted on any page at any width (DESIGN.md §6
+  lists no overflow menu on desktop). On the hub the hub item is left out (the title names the page).
+- Act completion dates are recorded under `jet-course-acts` the first time the hub sees the act complete.
+- Order for previous/next: hub, prologue, chapters in story order with each proving ground after the chapter that
+  leads to it, finale. Related simulator: the chapter's own proving ground, else its act's; Act I and simulators have none.
+- JetStory links on a page with the bar go through JetCourse (relative, carrying the fragment). JetStory's own
+  `href(…, 'hub')` still points at `hub/index.html`; with the bar loaded it resolves to the root `index.html`.

@@ -1,0 +1,76 @@
+/* Jet Engine Academy · the course hub (kit/DESIGN.md §7), on kit/ui/tokens.css only.
+   A dark stage band with the title and the one primary action, then the acts and the traveller on the sheet.
+   Primary button: --ink fill on the stage (not the accent, d8a). The accent is not used on this page: nothing here
+   is "selected". */
+*{box-sizing:border-box}
+html{background:var(--sheet)}
+body{margin:0;background:var(--sheet);color:var(--s-ink);font:400 var(--fs-body)/1.5 var(--f-ui);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit}
+:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--r-s)}
+.wrap{max-width:880px;margin:0 auto;padding:0 var(--sp-4)}
+.display{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);line-height:1.1;letter-spacing:.005em;margin:0}
+.kicker{font-family:var(--f-mono);font-size:var(--fs-min);letter-spacing:.06em;text-transform:uppercase;margin:0 0 var(--sp-2)}
+
+/* the stage band */
+.hero{background:radial-gradient(ellipse 80% 90% at 70% 0%,var(--stage-glow) 0,var(--stage-raise) 45%,var(--stage) 85%);color:var(--ink);
+  padding:calc(var(--bar-h) + var(--sp-6)) 0 var(--sp-6)}
+.hero .kicker{color:var(--ink-2)}
+.lede{max-width:56ch;color:var(--ink-2);margin:var(--sp-3) 0 var(--sp-5)}
+.primary-slot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-4)}
+.btn-primary{display:inline-flex;align-items:center;min-height:var(--ctl-h);padding:0 var(--sp-5);border-radius:var(--r-pill);border:0;
+  background:var(--ink);color:var(--stage);font:600 var(--fs-body)/1.2 var(--f-ui);text-decoration:none;cursor:pointer;max-width:100%;
+  transition:background var(--t-fast) var(--ease-out)}
+.btn-primary:hover{background:var(--ink-2)}
+.btn-primary[disabled]{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line);cursor:default}
+.where,.why{margin:0;color:var(--ink-2);font-size:var(--fs-min)}
+.why{flex-basis:100%}
+.note{margin:var(--sp-4) 0 0;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-s);background:var(--ctl);color:var(--ink);font-size:var(--fs-min);max-width:60ch}
+.note[hidden]{display:none}
+
+/* the sheet */
+.sheet{padding:var(--sp-6) 0 var(--sp-6)}
+.h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-4)}
+.sub{color:var(--s-ink-2);margin:calc(-1 * var(--sp-2)) 0 var(--sp-4);max-width:64ch}
+.finale{background:var(--surface);border:var(--s-border);border-radius:var(--r-l);padding:var(--sp-5);margin:0 0 var(--sp-6)}
+.finale .kicker{color:var(--s-ink-2)}
+.finale p{color:var(--s-ink-2)}
+.btn-secondary{display:inline-flex;align-items:center;min-height:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:var(--s-border);
+  background:var(--surface);color:var(--s-ink);font-weight:600;text-decoration:none}
+
+.acts{list-style:none;margin:0 0 var(--sp-6);padding:0;display:flex;flex-direction:column;gap:var(--sp-5)}
+.act-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--sp-1) var(--sp-4);margin-bottom:var(--sp-2)}
+.act-status{margin:0;font-size:var(--fs-min);color:var(--s-ink-2);font-variant-numeric:tabular-nums}
+.act-status.done{color:var(--s-ink);font-weight:600}
+.tick{display:inline-block;width:1.2em}
+.rows{list-style:none;margin:0;padding:0;background:var(--surface);border:var(--s-border);border-radius:var(--r-m);overflow:hidden}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2) var(--sp-4);padding:var(--sp-3) var(--sp-4);min-height:var(--ctl-h)}
+.row + .row{border-top:var(--s-border)}
+.row.proving{background:var(--tile)}
+.row-name{display:flex;flex-direction:column;min-width:0}
+.row-kicker{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-3);letter-spacing:.04em;text-transform:uppercase}
+.row-title{font-weight:600}
+a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(--ctl-h);display:inline-flex;align-items:center}
+.row-hook{font-size:var(--fs-min);color:var(--s-ink-2)}
+.row-side{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.meter{display:inline-block;width:96px;height:6px;border-radius:3px;background:var(--tile);overflow:hidden;box-shadow:inset 0 0 0 1px var(--s-line)}
+.row.proving .meter{background:var(--sheet)}
+.meter-fill{display:block;height:100%;background:var(--s-ink-2)}
+.row-count{font-family:var(--f-mono);font-size:var(--fs-min);font-variant-numeric:tabular-nums;color:var(--s-ink-2);min-width:4.5ch;text-align:right}
+.row-later{font-size:var(--fs-min);color:var(--s-ink-3);font-style:italic}
+
+.lines{list-style:none;margin:0 0 var(--sp-6);padding:0;background:var(--surface);border:var(--s-border);border-radius:var(--r-m)}
+.line{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-4);min-height:var(--ctl-h)}
+.line + .line{border-top:var(--s-border)}
+.line .mark{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--s-line);display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-min);font-weight:600}
+.line.signed .mark{background:var(--s-ink);color:var(--sheet);box-shadow:none}
+.line-text{color:var(--s-ink-2)}
+.line.signed .line-text{color:var(--s-ink);font-weight:500}
+.line-state{font-size:var(--fs-min);color:var(--s-ink-3)}
+.line.signed .line-state{color:var(--s-ink-2)}
+
+.foot{border-top:var(--s-border);padding-top:var(--sp-4);color:var(--s-ink-2);font-size:var(--fs-min)}
+.foot p{margin:0 0 var(--sp-2)}
+.foot a{display:inline-flex;align-items:center;min-height:var(--ctl-h)}
+.textbtn{font:inherit;color:var(--s-ink);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:var(--ctl-h)}
+@media (min-width:600px){.wrap{padding:0 var(--sp-6)}.hero{padding-top:calc(var(--bar-h) + 56px)}}
+@media (prefers-reduced-motion:reduce){.btn-primary{transition:none}}

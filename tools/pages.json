@@ -2,6 +2,11 @@
   "about": "Page registry. Every learner page folder has an entry with \"page\" (its folder) and its own <page folder>/page.json (entry, build, legacy, sources, deps, cdn, routes, hash). Entries with src and out are built by tools/build.mjs (src is the authored page, out the single-file page that gets published); a bundle entry concatenates JS files into one script. tools/build.mjs builds only entries with src or bundle and skips legacy pages, which keep their own build (see their page.json). Lanes never edit this file.",
   "pages": [
     {
+      "page": "hub",
+      "src": "hub/src/index.html",
+      "out": "index.html"
+    },
+    {
       "page": "knowledge-tree",
       "src": "knowledge-tree/src/index.html",
       "out": "knowledge-tree/index.html"
