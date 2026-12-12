@@ -20,6 +20,9 @@ UI and test layers sit beside these:
 | `ui/tokens.css` | | One Breath design tokens: stage colours, ink, accent, the light/dark sheet palette, fonts, motion |
 | `ui/theme.js` | `JetTheme` | light/dark (URL `#theme=`, then the saved choice, then the OS), reduced motion |
 | `ui/progress.js` | `JetProgress` | one learner record: concepts learned, profile, theme. It uses the tree's existing keys, so progress isn't lost |
+| `3d/geom.js` | `JetGeom` | pure engine geometry, no three.js: profile lines (`smoothLine`, `radiusAt`, `sliceLine`), loops (`offsetLoop`, `bandLoop`, `axisLoop`, `rectLoop`), NACA sections, `loftBlade`, `revolveArrays`. Module 02 (three r160) may use this file alone |
+| `3d/stage.js` | `Jet3D` | the three r147 side: `revolveSolid`, `bladeGeo`, `mergeByMaterial`, canvas textures, the house materials (`materials(MATDEF)`), `makeRenderer`, `setupComposer` (bloom + the house final pass), `checkShaders`, `environment` (RoomEnvironment 0.04). Renderer state lives in a page-owned `createGL()` record |
+| `ui/stage3d.js` | `JetStage` | the stage shell: FOV 30, ACES 1.05, sRGB, orbit 38–122°, pixel-ratio caps, no-WebGL poster, loading cross-fade, context loss "Reload view", reduced motion, frame-budget watchdog, keyboard orbit (`keyOrbit`), orbit hint, aria-live caption |
 | `test/harness.js` | `JetTest` | the one self-test shape (`ok`, `near`, `rel`, `skip`, `done`) used by every page's `__jet.selfTest()` |
 
 ## Two levels of physics, on purpose
@@ -72,3 +75,7 @@ The engine simulator core is authored at `simulator/core/src/engine-sim.js` and 
 | Simulator core (PR 12) | planned: L0/L1 under EngineSim | | | owned by the simulator core thread |
 | Life, Sandbox, Experimental, Transients (PRs 13, 17, 14, 16) | planned: on EngineSim / JetGas | | | Sandbox and Experimental load the core from a separate file today, so they break as stand-alone artifacts. The build step fixes this. |
 | Modules (PRs 1–11, 15, 18) | planned: textbook mode | | | after each PR merges |
+
+### Shared 3D (kit/3d)
+
+The knowledge tree and module 10 draw their engines with `kit/3d/geom.js` and `kit/3d/stage.js` (the tree inlines them with `data-inline`; module 10's `tools/build.js` concatenates them ahead of its sources). Against the pre-move SwiftShader baselines (tier 1, frozen clock) the tree's 18 shots differ by 0 pixels; module 10's first and deep views differ by 0 pixels, and its detail view (`#k=k3&part=maths`) varies by sheet scroll position from run to run, as it already did before the move. Self-tests and control inventories are unchanged. `knowledge-tree/source/` is a stale copy and is not the source (see its README). The other 3D pages still carry their own copies; they move in their lanes. `node kit/3d/test.mjs` checks that geometry stays pure and that the moved pages carry no copies.

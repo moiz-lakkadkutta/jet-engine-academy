@@ -6,7 +6,7 @@
    - stage.js loads before three.js, finds three.js at call time, and keeps page state out of module scope
      (two material libraries and two GL records do not share anything).
    - kit/ui/stage3d.js: 40 up and 40 down arrow presses keep the polar angle within 38–122°.
-   - The pages on kit/3d (knowledge tree) inline it and no longer carry their own copies.
+   - The pages on kit/3d (knowledge tree, module 10) inline it and no longer carry their own copies.
    Usage: node kit/3d/test.mjs   (prints "N passed, M failed"; exits non-zero on failure) */
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -87,7 +87,8 @@ ok('JetStage self-test (' + st.pass.length + ' checks)', st.fail.length === 0, s
 /* ---------- the pages on kit/3d ---------- */
 const COPIES = ['crPiece', 'smoothLine', 'radiusAt', 'offsetLoop', 'section', 'loftBlade', 'revolveSolid', 'packBuckets', 'mergeByMaterial', 'bladeGeo', 'makeMat', 'makeRenderer', 'setupComposer', 'disposeComposer', 'checkShaders'];
 for (const [page, files, inl] of [
-  ['knowledge tree', ['knowledge-tree/src/index.html'], f => /<script src="\.\.\/\.\.\/kit\/3d\/geom\.js" data-inline><\/script>\s*<script src="\.\.\/\.\.\/kit\/3d\/stage\.js" data-inline><\/script>/.test(read(f))]
+  ['knowledge tree', ['knowledge-tree/src/index.html'], f => /<script src="\.\.\/\.\.\/kit\/3d\/geom\.js" data-inline><\/script>\s*<script src="\.\.\/\.\.\/kit\/3d\/stage\.js" data-inline><\/script>/.test(read(f))],
+  ['module 10', ['modules/10-controls-sensors-systems/src/lift.js', 'modules/10-controls-sensors-systems/src/scene.js'], () => /'kit\/3d\/geom\.js', 'kit\/3d\/stage\.js'/.test(read('modules/10-controls-sensors-systems/tools/build.js'))]
 ]) {
   const own = files.flatMap(f => COPIES.filter(n => new RegExp('^\\s*function ' + n + '\\s*\\(', 'm').test(read(f))));
   ok(page + ': no own copy of the kit/3d functions', own.length === 0, own.join(','));

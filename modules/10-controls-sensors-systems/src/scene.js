@@ -519,7 +519,7 @@ SCN.init = async function () {
   const rim = new T3.DirectionalLight(0xa9c8ff, 1.5); rim.position.set(6, 4, -8); scene.add(rim);
   scene.add(new T3.HemisphereLight(0xcfd8e6, 0x1a1410, .35));
   const fl = new T3.PointLight(0xff7a2e, 3.2, 4); fl.position.set(.5, .2, .5); scene.add(fl); SYSM.fx.flameL = fl;
-  try { GL.pmrem = new T3.PMREMGenerator(r); scene.environment = GL.pmrem.fromScene(new T3.RoomEnvironment(), .04).texture; } catch (e) { errlog.push('env: ' + e.message); }
+  Jet3D.environment(r, scene, { gl: GL, onError: e => errlog.push('env: ' + e.message) });
   await nextFrame();
   buildSystems(); buildTwin();
   rayc = new T3.Raycaster();
