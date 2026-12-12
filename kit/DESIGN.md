@@ -7,7 +7,7 @@ This file is the course's look and behaviour contract. Every learner page follow
 | `kit/ui/tokens.css` | every colour, size, layer and timing as a CSS custom property |
 | `kit/ui/temp.js` (`JetTemp`) | the one temperature colour scale, its text variants and the shared legend |
 | `kit/ui/theme.js` (`JetTheme`) | the one light/dark mechanism and the pre-paint snippet |
-| `kit/ui/stage3d.js` (`JetStage`) | the shared 3D stage. Built by the kit/3d lane; section 10 below is the contract it implements |
+| `kit/ui/stage3d.js` | the shared 3D stage. Built by the kit/3d lane; section 10 below is the contract it implements |
 | `kit/ui/test/*.test.js` | computed checks: anchors, lightness, contrast, colour-vision deficiency, theme precedence. They run in `node tools/test.mjs` |
 
 The knowledge tree is the visual reference. When this file and a page disagree, this file wins, and the page's lane brings the page into line.
