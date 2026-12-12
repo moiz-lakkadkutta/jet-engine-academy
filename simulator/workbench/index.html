@@ -3059,6 +3059,16 @@ input[type=range].wb-rng{-webkit-appearance:none;appearance:none;width:100%;heig
 .lab-f.is-mod span{font-weight:650}.lab-f.is-mod .wb-num{border-color:var(--wb-text)}
 .lab-kpis{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px}.lab-kpis .wb-kv{font-size:20px;font-weight:500}.lab-kpis small{font-size:12px;color:var(--wb-faint)}
 @media (max-width:900px){.lab-grid2,.lab-try{grid-template-columns:minmax(0,1fr)}}
+/* Engine Lab is a learner view: course layout rules apply (text at least 14px, controls at least 44px; DESIGN.md).
+   The full Workbench keeps its dense engineering scale. */
+.wb-lab .wb-main :is(.wb-h,.wb-note,.wb-sub,.wb-unit,.wb-dim,small,label,output,td,th,code,.lab-key,.lab-f,.lab-knob label,.lab-knob output){font-size:14px}
+.wb-lab .wb-main h3{font-size:15px}
+.wb-lab .wb-main .lab-ax,.wb-lab .wb-main .lab-pl{font-size:14px}
+.wb-lab .wb-main .wb-btn,.wb-lab .wb-main .lab-lock{font-size:14px;min-height:44px;height:auto;min-width:44px}
+.wb-lab .wb-main .lab-knob input[type=range]{min-height:44px}
+.wb-lab .wb-main :is(.wb-num,.wb-sel,input[type=text],input[type=number]){min-height:44px;font-size:14px}
+.wb-lab .wb-main .lab-f{grid-template-columns:minmax(0,1fr) 120px 44px}
+.wb-lab .wb-main .wb-seg button{height:44px;min-width:44px;padding:0 14px;font-size:14px}
 </style>
 </head>
 <body>

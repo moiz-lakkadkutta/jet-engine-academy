@@ -529,7 +529,10 @@ async function cmdTier1() {
       rep.frameFloor = { medianFrameMs: m, referenceMs: ref.medianFrameMs, factor: m && ref.medianFrameMs ? +(m / ref.medianFrameMs).toFixed(2) : null };
       const fk = (readJson(FRAME_BASELINE, { pages: {} }).pages || {})[p.folder];
       rep.frameFloor.baselined = fk ? fk.reason : null;
-      rep.frameFloor.pass = rep.frameFloor.factor == null || rep.frameFloor.factor <= CFG.frameFloor.factor || !!fk;
+      /* a listed page is excused up to 1.5x the factor it was recorded at; past that it is a regression and fails */
+      const fkLimit = fk && fk.factor ? +(fk.factor * 1.5).toFixed(2) : null;
+      if (fkLimit != null) rep.frameFloor.baselineLimit = fkLimit;
+      rep.frameFloor.pass = rep.frameFloor.factor == null || rep.frameFloor.factor <= CFG.frameFloor.factor || (!!fk && (fkLimit == null || rep.frameFloor.factor <= fkLimit));
       if (p.is3d) { const th = await probeUrl(browser, urlFor(srv.base, p, p.views.first.hash), { throttle: CFG.frameFloor.throttle, frames: 120, timeoutMs: CFG.frameFloor.throttleMs }); rep.throttled = { rate: CFG.frameFloor.throttle, medianFrameMs: th.medianFrameMs, frames: th.frames, fail: th.fail || null }; }
       console.log(`  ${p.id}: loop ${rep.loop.fail ? 'FAIL ' + rep.loop.fail + (rep.loop.baselined ? ' (baselined)' : '') : 'ok'}, median frame ${m ?? '-'} ms${rep.throttled ? ', 4x CPU ' + (rep.throttled.medianFrameMs ?? '-') + ' ms' : ''}`);
     }

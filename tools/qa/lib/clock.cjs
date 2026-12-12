@@ -4,6 +4,11 @@
      Math.random                                         seeded (mulberry32), same sequence on every load
      requestAnimationFrame / cancelAnimationFrame        queued; callbacks run only on step()
      setTimeout / setInterval / clear*, requestIdleCallback   virtual; they fire when stepped time reaches them
+     smooth scrolling                                    instant: a smooth scroll runs on wall-clock time, outside
+                                                         this clock, so a shot caught it at whatever point it had got
+                                                         to. scrollTo / scrollBy / scrollIntoView get behavior 'auto'
+                                                         and CSS scroll-behavior is forced to auto, so every shot shows
+                                                         where the scroll ends.
    win.__qaClock.step(n) advances n frames of exactly FRAME ms. Each frame: time += FRAME, due timers fire in due
    order, then every rAF callback queued before the frame runs with the frame's timestamp. The async form yields one
    real macrotask between frames so promises, fetches and image decodes settle.
@@ -57,6 +62,23 @@ function installQaClock(win, opts) {
   win.clearTimeout = win.clearInterval = function (id) { timers.delete(id); };
   win.requestIdleCallback = function (fn) { return addTimer(function () { fn({ didTimeout: false, timeRemaining: function () { return 50; } }); }, 1, [], false); };
   win.cancelIdleCallback = function (id) { timers.delete(id); };
+
+  /* smooth scrolling: instant */
+  function instant(o) { if (o && typeof o === 'object' && o.behavior && o.behavior !== 'instant') { o = Object.assign({}, o); o.behavior = 'auto'; } return o; }
+  function unsmooth(proto, name) {
+    var f = proto && proto[name]; if (typeof f !== 'function') return;
+    proto[name] = function (a) { var args = [].slice.call(arguments); if (args.length) args[0] = instant(a); return f.apply(this, args); };
+  }
+  if (win.Element) ['scrollTo', 'scroll', 'scrollBy', 'scrollIntoView'].forEach(function (n) { unsmooth(win.Element.prototype, n); });
+  ['scrollTo', 'scroll', 'scrollBy'].forEach(function (n) { if (typeof win[n] === 'function') { var f = win[n]; win[n] = function (a) { var args = [].slice.call(arguments); if (args.length) args[0] = instant(a); return f.apply(win, args); }; } });
+  var doc = win.document;
+  if (doc && doc.createElement) {
+    var css = doc.createElement('style'); css.setAttribute('data-qa-clock', '');
+    css.textContent = 'html, html * { scroll-behavior: auto !important; }';
+    var put = function () { var root = doc.head || doc.documentElement; if (!root) return false; if (!css.isConnected) root.appendChild(css); return true; };
+    if (!put() && win.MutationObserver) { var mo = new win.MutationObserver(function () { if (put()) mo.disconnect(); }); mo.observe(doc, { childList: true, subtree: true }); }
+    if (doc.addEventListener) doc.addEventListener('DOMContentLoaded', put);
+  }
 
   /* frames */
   win.requestAnimationFrame = function (cb) { var id = ++rafSeq; raf.set(id, cb); return id; };
