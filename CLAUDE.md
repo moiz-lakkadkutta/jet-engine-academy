@@ -1,6 +1,6 @@
 # Jet Engine Academy
 
-A from-scratch-to-PhD course on jet engines, told as the story of one engine, ESN 011. It has 22 learner pages: the knowledge tree, 13 modules and 7 simulators (Engine Lab, Workbench, Experimental, Life, Transients, Shape Lab, Workshop), plus a course hub still to be built. Each page is published as one self-contained HTML file. Shared physics, tokens and test code live in `kit/`; the shared engine model lives in `simulator/core/`.
+A from-scratch-to-PhD course on jet engines, told as the story of one engine, ESN 011. It has 22 learner pages: the knowledge tree, 13 modules and 7 simulators (Engine Lab, Workbench, Experimental, Life, Transients, Shape Lab, Workshop), plus the course hub (`hub/src`, built to the root `index.html`; progress and course links in `kit/course`). Each page is published as one self-contained HTML file. Shared physics, tokens and test code live in `kit/`; the shared engine model lives in `simulator/core/`.
 
 ## Read first
 
