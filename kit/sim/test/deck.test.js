@@ -23,20 +23,25 @@ t.ok('base64url rejects padding, + and / and stray low bits', B.unb64url('YQ==')
 const d0 = D.defaultDeck(), F = Reg.deckFields();
 t.ok('default deck: v 1, arch turbofan2s, ESN 011', d0.v === 1 && d0.arch === 'turbofan2s' && d0.esn === '011' && d0.name === 'ESN 011');
 t.ok('default deck: every registry field present, in registry order', JSON.stringify(Object.keys(d0.design)) === JSON.stringify(F.design.map(f => f.key)) && JSON.stringify(Object.keys(d0.cal)) === JSON.stringify(F.cal.map(f => f.key)) && Object.keys(d0.rated).join() === 'Fn_SLS_N');
-for (const [k, ref] of [['alt_m', 'esn011.cruise.alt'], ['mach', 'esn011.cruise.M'], ['W_kgps', 'esn011.cruise.W2'], ['BPR', 'esn011.cruise.BPR'], ['FPR', 'esn011.cruise.FPR'], ['OPR', 'esn011.cruise.OPR'], ['T4_K', 'esn011.cruise.T4'], ['N1_rpm', 'esn011.cruise.N1'], ['N2_rpm', 'esn011.cruise.N2'], ['PRbooster', 'esn011.cruise.PRboost'], ['effFan', 'esn011.design.eFan'], ['effHPC', 'esn011.design.eHPC'], ['bleedCool_NGV', 'esn011.design.coolNGV'], ['limT4_K', 'esn011.takeoff.T4']])
+for (const [k, ref] of [['alt_m', 'esn011.takeoff.alt'], ['mach', 'esn011.takeoff.M'], ['W_kgps', 'esn011.takeoff.W2'], ['BPR', 'esn011.takeoff.BPR'], ['FPR', 'esn011.takeoff.FPR'], ['OPR', 'esn011.takeoff.OPR'], ['T4_K', 'esn011.takeoff.T4'], ['N1_rpm', 'esn011.takeoff.N1'], ['N2_rpm', 'esn011.takeoff.N2'], ['PRbooster', 'esn011.takeoff.PRboost'], ['effFan', 'esn011.design.eFan'], ['effHPC', 'esn011.design.eHPC'], ['bleedCool_NGV', 'esn011.design.coolNGV'], ['limT4_K', 'esn011.takeoff.T4']])
   t.ok(`default deck design.${k} = JetRef ${ref} (${JetRef.get(ref)})`, d0.design[k] === Reg.round(JetRef.get(ref), Reg.field('design.' + k).precision));
 t.ok('default deck design.dPburner = 1 - JetRef esn011.design.piBurner', d0.design.dPburner === Reg.round(1 - JetRef.get('esn011.design.piBurner'), 4));
 t.ok('default deck cal is uncalibrated (all 0)', F.cal.every(f => d0.cal[f.key] === 0));
 t.ok('default deck: every value inside its registry range', ['design', 'rated', 'cal'].every(b => F[b].every(f => d0[b][f.key] >= f.min && d0[b][f.key] <= f.max)));
 t.ok('default deck spec passes the core range check', Sim.checkSpec(Reg.deckToSpec(d0)).length === 0, JSON.stringify(Sim.checkSpec(Reg.deckToSpec(d0))));
 const eng0 = Sim.design(Reg.deckToSpec(d0)), dp0 = eng0.designPoint;
-t.ok('default deck designs on the core at cruise (35,000 ft, M0.80)', dp0.converged && Math.abs(dp0.op.alt_m - 10668) < 1 && dp0.op.mach === 0.8);
+t.ok('default deck designs on the core at take-off (sea level, static)', dp0.converged && dp0.op.alt_m === 0 && dp0.op.mach === 0);
+t.rel('core design-point thrust vs the tree model take-off (JetRef esn011.takeoff.Fn, kN), within 0.5 %', dp0.Fn_N / 1000, JetRef.get('esn011.takeoff.Fn'), 0.005);
+t.rel('core design-point TSFC vs the tree model take-off (JetRef esn011.takeoff.TSFC), within 0.5 %', dp0.TSFC_mgNs, JetRef.get('esn011.takeoff.TSFC'), 0.005);
+const cr0 = eng0.run({ alt_m: JetRef.get('esn011.cruise.alt'), mach: JetRef.get('esn011.cruise.M'), control: { mode: 'T4', value: JetRef.get('esn011.cruise.T4') } });
 t.near('core OPR = deck OPR (hpc.PR derived through fan root, booster and duct)', dp0.OPR, d0.design.OPR, 1e-6);
 t.near('core BPR = deck BPR', dp0.BPR, d0.design.BPR, 1e-9);
-t.rel('core cruise net thrust vs the tree model (JetRef esn011.cruise.Fn, kN), within 2 %', dp0.Fn_N / 1000, JetRef.get('esn011.cruise.Fn'), 0.02);
-t.rel('core cruise TSFC vs the tree model (JetRef esn011.cruise.TSFC, g/(kN·s)), within 2 %', dp0.TSFC_mgNs, JetRef.get('esn011.cruise.TSFC'), 0.02);
+t.rel('core cruise off-design (T4 = esn011.cruise.T4) net thrust vs the tree model, within 2.5 %', cr0.Fn_N / 1000, JetRef.get('esn011.cruise.Fn'), 0.025);
+t.rel('core cruise off-design TSFC vs the tree model, within 2.5 %', cr0.TSFC_mgNs, JetRef.get('esn011.cruise.TSFC'), 0.025);
 const r0 = D.rate(d0);
 t.ok(`rated.Fn_SLS_N is the core SLS rating of the frozen design (${d0.rated.Fn_SLS_N} N, limited by ${r0.binding})`, r0.Fn_SLS_N === d0.rated.Fn_SLS_N && d0.rated.Fn_SLS_N > 1e5);
+t.ok('the standard deck rating is limited by turbine temperature (T4), as the tree model take-off is', r0.binding === 'turbine temperature', r0.binding);
+t.rel('rated.Fn_SLS_N vs the tree model take-off thrust, within 0.5 %', d0.rated.Fn_SLS_N / 1000, JetRef.get('esn011.takeoff.Fn'), 0.005);
 
 /* ---- canonical encoding, exact round trip */
 const s0 = D.encode(d0), back = D.decode(s0);
@@ -45,7 +50,7 @@ t.ok('round trip: decode(encode(deck)) equals the deck, field for field, no noti
 t.ok('round trip: encode(decode(s)) === s', D.encode(back.deck) === s0);
 t.ok('round trip: the decoded deck gives identical core results (design point and SLS rating)', (() => {
   const e1 = Sim.design(Reg.deckToSpec(back.deck)), a = e1.designPoint, b = dp0;
-  const ra = e1.run(Object.assign({}, Reg.RATED_OP)), rb = eng0.run(Object.assign({}, Reg.RATED_OP));
+  const ra = e1.run(Object.assign({}, Reg.RATED_OP)), rb = Sim.design(Reg.deckToSpec(d0)).run(Object.assign({}, Reg.RATED_OP)); // fresh engine: a warm start from another point moves the last digits
   return a.Fn_N === b.Fn_N && a.Wf_kgps === b.Wf_kgps && a.stations['4'].Tt === b.stations['4'].Tt && ra.Fn_N === rb.Fn_N && ra.Wf_kgps === rb.Wf_kgps;
 })());
 t.ok('canonical: numbers beyond a field\'s precision are stored at it, and a second round trip changes nothing', (() => {
@@ -78,10 +83,10 @@ t.ok('older version (v0, no cal block): migrated, notice names the fields that g
   const v0 = plain(d0); v0.v = 0; delete v0.cal;
   const r = D.decode(enc(v0));
   return r.ok && r.migratedFrom === 0 && r.deck.v === 1 && F.cal.every(f => r.deck.cal[f.key] === 0) && r.notices.length === 1 && r.notices[0].code === 'older'
-    && r.notices[0].text === 'This engine was made with an older version of the course. These fields got default values: cal.dEffFan, cal.dBleedHPT, cal.dPburner.'
+    && r.notices[0].text === 'This engine was made with an older version of the course. These fields got default values: cal.dEffFan, cal.dBleedHPT, cal.dPburner, cal.dFlowFan, cal.dAreaBypass.'
     && JSON.stringify(plain(r.deck.design)) === JSON.stringify(plain(d0.design));
 })());
-t.ok('migration step 0 -> 1 on its own: version 1, cal zeros, input not mutated', (() => { const v0 = Object.assign(Object.create(null), { v: 0, arch: 'turbofan2s', design: {} }); const r = M.STEPS[0](v0); return r.deck.v === 1 && v0.v === 0 && v0.cal === undefined && r.defaulted.length === 3 && r.deck.cal.dEffFan === 0; })());
+t.ok('migration step 0 -> 1 on its own: version 1, cal zeros, input not mutated', (() => { const v0 = Object.assign(Object.create(null), { v: 0, arch: 'turbofan2s', design: {} }); const r = M.STEPS[0](v0); return r.deck.v === 1 && v0.v === 0 && v0.cal === undefined && r.defaulted.length === 5 && r.deck.cal.dEffFan === 0; })());
 t.ok('migrate(): a current deck passes through untouched; an unknown version throws', (() => { const r = M.migrate({ v: 1 }); let threw = false; try { M.migrate({ v: 9 }); } catch (e) { threw = true; } return r.defaulted.length === 0 && threw; })());
 t.ok('every version below CURRENT has a step', Array.from({ length: M.CURRENT }, (_, i) => typeof M.STEPS[i] === 'function').every(Boolean));
 for (const key of ['__proto__', 'constructor', 'prototype']) {
@@ -115,7 +120,7 @@ t.ok('non-finite field (1e999 parses to Infinity) and a string number: dropped, 
 })());
 t.ok('a missing rated block is computed from this engine\'s design, not copied from ESN 011', (() => {
   const x = plain(d0); delete x.rated; x.design.W_kgps = 300;
-  const r = D.decode(enc(x)); return r.ok && r.deck.rated.Fn_SLS_N !== d0.rated.Fn_SLS_N && Math.abs(r.deck.rated.Fn_SLS_N / d0.rated.Fn_SLS_N - 300 / 395.1) < 0.02;
+  const r = D.decode(enc(x)); return r.ok && r.deck.rated.Fn_SLS_N !== d0.rated.Fn_SLS_N && Math.abs(r.deck.rated.Fn_SLS_N / d0.rated.Fn_SLS_N - 300 / 1060) < 0.02;
 })());
 t.ok('a bad name or ESN: dropped and defaulted, never written as markup', (() => { const x = plain(d0); x.name = '<img src=x onerror=alert(1)>'; x.esn = 7; const r = D.decode(enc(x)); return r.ok && r.deck.name === 'ESN 011' && r.deck.esn === '011'; })());
 t.ok('unsupported engine type: "This engine type opens in the Workbench." and no deck', (() => { const r = D.decode(enc(Object.assign(plain(d0), { arch: 'turbojet' }))); return !r.ok && r.code === 'arch' && r.notices[0].text === D.MSG.arch && r.arch === 'turbojet'; })());

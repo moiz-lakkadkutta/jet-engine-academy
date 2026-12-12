@@ -80,19 +80,23 @@
   const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0).toString(16).padStart(8, '0'); }
 
-  /* ---------------------------------------------------------------- the standard ESN 011 deck (from JetRef) */
+  /* ---------------------------------------------------------------- the standard ESN 011 deck (from JetRef)
+     Designed at its take-off point (sea level, static, ISA: the tree model's take-off table, g3a), so the core's SLS
+     rating is ESN 011's canonical take-off and the ICAO thrust fractions are taken from it. Owner decision 2026-12-12. */
   const R = k => JetRef.get(k);
   const DEFAULT_DESIGN = {
-    alt_m: () => R('esn011.cruise.alt'), mach: () => R('esn011.cruise.M'), W_kgps: () => R('esn011.cruise.W2'), BPR: () => R('esn011.cruise.BPR'),
-    FPR: () => R('esn011.cruise.FPR'), fanRootPRfrac: () => (R('esn011.cruise.FPRroot') - 1) / (R('esn011.cruise.FPR') - 1), PRbooster: () => R('esn011.cruise.PRboost'),
-    OPR: () => R('esn011.cruise.OPR'), T4_K: () => R('esn011.cruise.T4'), N1_rpm: () => R('esn011.cruise.N1'), N2_rpm: () => R('esn011.cruise.N2'),
+    alt_m: () => R('esn011.takeoff.alt'), mach: () => R('esn011.takeoff.M'), W_kgps: () => R('esn011.takeoff.W2'), BPR: () => R('esn011.takeoff.BPR'),
+    FPR: () => R('esn011.takeoff.FPR'), fanRootPRfrac: () => (R('esn011.takeoff.FPRroot') - 1) / (R('esn011.takeoff.FPR') - 1), PRbooster: () => R('esn011.takeoff.PRboost'),
+    OPR: () => R('esn011.takeoff.OPR'), T4_K: () => R('esn011.takeoff.T4'), N1_rpm: () => R('esn011.takeoff.N1'), N2_rpm: () => R('esn011.takeoff.N2'),
     effFan: () => R('esn011.design.eFan'), effLPC: () => R('esn011.design.eBooster'), effHPC: () => R('esn011.design.eHPC'), effHPT: () => R('esn011.design.eHPT'), effLPT: () => R('esn011.design.eLPT'),
     recInlet: () => R('esn011.design.piInlet'), dPfanCore: () => 0, dPcompDuct: () => 1 - R('esn011.design.piICD'), dPburner: () => 1 - R('esn011.design.piBurner'),
     etaBurner: () => R('esn011.design.etaBurner'), dPturbDuct: () => 1 - R('esn011.design.piITD'), dPjetpipe: () => 1 - R('esn011.design.piTailpipe'), dPbypass: () => 1 - R('esn011.design.piBypass'),
     bleedCool_NGV: () => R('esn011.design.coolNGV'), bleedCool_HPT: () => R('esn011.design.coolRotor'), bleedCool_LPT: () => 0, bleedCabin: () => R('esn011.design.bleedCabin'),
     offtake_kW: () => R('esn011.design.powerOfftake') / 1000, mechHP: () => R('esn011.design.etaMechHP'), mechLP: () => R('esn011.design.etaMechLP'),
     CvCore: () => R('esn011.design.cvCore'), CvBypass: () => R('esn011.design.cvBypass'),
-    limT4_K: () => R('esn011.takeoff.T4'), limN1: () => R('esn011.takeoff.N1') / R('esn011.cruise.N1'), limN2: () => R('esn011.takeoff.N2') / R('esn011.cruise.N2')
+    limT4_K: () => R('esn011.takeoff.T4'), limT45_K: () => null,
+    /* speed red lines as a fraction of design (take-off) speed: the comparator's type-certificate max / 100 % speed */
+    limN1: () => R('genx_1b67_p2.limit.N1max') / R('genx_1b67_p2.limit.N1_100'), limN2: () => R('genx_1b67_p2.limit.N2max') / R('genx_1b67_p2.limit.N2_100')
   };
   const obj = () => Object.create(null);
   /* the core's SLS rating (maximum thrust within all limits) of a deck's frozen design, no cal: rated.Fn_SLS_N */
@@ -106,7 +110,13 @@
   function defaultDeck() {
     if (!DEFAULT) {
       const F = Reg.deckFields(), d = { v: CURRENT, arch: 'turbofan2s', esn: '011', name: 'ESN 011', design: obj(), rated: obj(), cal: obj() };
-      for (const f of F.design) d.design[f.key] = Reg.round(DEFAULT_DESIGN[f.key](), f.precision);
+      for (const f of F.design) if (f.key !== 'limT45_K') d.design[f.key] = Reg.round(DEFAULT_DESIGN[f.key](), f.precision);
+      /* EGT limit: the core's own T45 at the design take-off point, rounded up, so the rating is T4-limited.
+         ESN 011's real red line is set in Testing (module 11). */
+      { const f = Reg.field('design.limT45_K'), sp = Reg.deckToSpec(Object.assign({}, d, { design: Object.assign({}, d.design, { limT45_K: 9999 }) }));
+        const dp = getSim().design(sp).run({ alt_m: d.design.alt_m, mach: d.design.mach, control: { mode: 'T4', value: d.design.T4_K } });
+        d.design.limT45_K = Math.ceil(dp.stations['45'].Tt / Math.pow(10, -f.precision)) * Math.pow(10, -f.precision); }
+      d.design = Object.assign(obj(), Object.fromEntries(F.design.map(f => [f.key, d.design[f.key]])));
       for (const f of F.cal) d.cal[f.key] = 0;
       d.rated.Fn_SLS_N = rate(d).Fn_SLS_N;
       DEFAULT = canonical(d);

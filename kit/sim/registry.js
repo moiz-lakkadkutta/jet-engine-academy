@@ -76,17 +76,17 @@
      extra.derived: how the core value is computed from the deck (OPR); extra.range: a range this registry declares
      because the field has no single core path. */
   const DESIGN = [
-    ['alt_m', 'design.alt_m', 'Design altitude', 0, 'esn011.cruise.alt'],
-    ['mach', 'design.mach', 'Design Mach number', 3, 'esn011.cruise.M'],
-    ['W_kgps', 'design.W_kgps', 'Design inlet mass flow', 1, 'esn011.cruise.W2'],
-    ['BPR', 'BPR', 'Bypass ratio', 3, 'esn011.cruise.BPR'],
-    ['FPR', 'fan.PR', 'Fan pressure ratio (bypass)', 4, 'esn011.cruise.FPR'],
-    ['fanRootPRfrac', 'fan.rootPRfrac', 'Fan root PR fraction', 4, '(esn011.cruise.FPRroot - 1) / (esn011.cruise.FPR - 1)'],
-    ['PRbooster', 'lpc.PR', 'Booster pressure ratio', 4, 'esn011.cruise.PRboost'],
-    ['OPR', 'hpc.PR', 'Overall pressure ratio', 3, 'esn011.cruise.OPR', { unit: '', range: [2, 80], symbol: 'OPR', station: '2-3', derived: 'hpc.PR = OPR / ((1 + fanRootPRfrac (FPR - 1)) x PRbooster x (1 - dPfanCore) x (1 - dPcompDuct))' }],
-    ['T4_K', 'burner.T4_K', 'Design T4 (burner exit)', 1, 'esn011.cruise.T4'],
-    ['N1_rpm', 'fan.N_rpm', 'Fan design speed', 0, 'esn011.cruise.N1'],
-    ['N2_rpm', 'hpc.N_rpm', 'HP spool design speed', 0, 'esn011.cruise.N2'],
+    ['alt_m', 'design.alt_m', 'Design altitude', 0, 'esn011.takeoff.alt'],
+    ['mach', 'design.mach', 'Design Mach number', 3, 'esn011.takeoff.M'],
+    ['W_kgps', 'design.W_kgps', 'Design inlet mass flow', 1, 'esn011.takeoff.W2'],
+    ['BPR', 'BPR', 'Bypass ratio', 3, 'esn011.takeoff.BPR'],
+    ['FPR', 'fan.PR', 'Fan pressure ratio (bypass)', 4, 'esn011.takeoff.FPR'],
+    ['fanRootPRfrac', 'fan.rootPRfrac', 'Fan root PR fraction', 4, '(esn011.takeoff.FPRroot - 1) / (esn011.takeoff.FPR - 1)'],
+    ['PRbooster', 'lpc.PR', 'Booster pressure ratio', 4, 'esn011.takeoff.PRboost'],
+    ['OPR', 'hpc.PR', 'Overall pressure ratio', 3, 'esn011.takeoff.OPR', { unit: '', range: [2, 80], symbol: 'OPR', station: '2-3', derived: 'hpc.PR = OPR / ((1 + fanRootPRfrac (FPR - 1)) x PRbooster x (1 - dPfanCore) x (1 - dPcompDuct))' }],
+    ['T4_K', 'burner.T4_K', 'Design T4 (burner exit)', 1, 'esn011.takeoff.T4'],
+    ['N1_rpm', 'fan.N_rpm', 'Fan design speed', 0, 'esn011.takeoff.N1'],
+    ['N2_rpm', 'hpc.N_rpm', 'HP spool design speed', 0, 'esn011.takeoff.N2'],
     ['effFan', 'fan.eff', 'Fan efficiency (polytropic)', 4, 'esn011.design.eFan'],
     ['effLPC', 'lpc.eff', 'Booster efficiency (polytropic)', 4, 'esn011.design.eBooster'],
     ['effHPC', 'hpc.eff', 'HPC efficiency (polytropic)', 4, 'esn011.design.eHPC'],
@@ -110,8 +110,9 @@
     ['CvCore', 'nozzle.Cv', 'Core nozzle velocity coefficient', 4, 'esn011.design.cvCore'],
     ['CvBypass', 'bypassNozzle.Cv', 'Bypass nozzle velocity coefficient', 4, 'esn011.design.cvBypass'],
     ['limT4_K', 'limits.T4_K', 'T4 limit', 1, 'esn011.takeoff.T4'],
-    ['limN1', 'limits.N1', 'N1 limit (fraction of design speed)', 4, 'esn011.takeoff.N1 / esn011.cruise.N1'],
-    ['limN2', 'limits.N2', 'N2 limit (fraction of design speed)', 4, 'esn011.takeoff.N2 / esn011.cruise.N2']
+    ['limT45_K', 'limits.T45_K', 'EGT (T45) limit', 0, 'core: T45 at the design take-off point, rounded up (ESN 011 red line set in Testing)'],
+    ['limN1', 'limits.N1', 'N1 limit (fraction of design speed)', 4, 'genx_1b67_p2.limit.N1max / genx_1b67_p2.limit.N1_100 (comparator TCDS)'],
+    ['limN2', 'limits.N2', 'N2 limit (fraction of design speed)', 4, 'genx_1b67_p2.limit.N2max / genx_1b67_p2.limit.N2_100 (comparator TCDS)']
   ];
   /* rated: the engine's own 100 %, from a core output, never a spec input */
   const RATED = [
@@ -122,7 +123,9 @@
   const CAL = [
     ['dEffFan', 'fan.dEff', 'Fan efficiency', 4, 'calibration (0 until locked)', { range: [-0.03, 0.03] }],
     ['dBleedHPT', 'cooling.extra', 'HPT cooling bleed', 4, 'calibration (0 until locked)', { range: [0, 0.03] }],
-    ['dPburner', 'burner.dPqP', 'Combustor pressure loss', 4, 'calibration (0 until locked)', { range: [-0.02, 0.03] }]
+    ['dPburner', 'burner.dPqP', 'Combustor pressure loss', 4, 'calibration (0 until locked)', { range: [-0.02, 0.03] }],
+    ['dFlowFan', 'fan.dFlow', 'Fan flow capacity', 4, 'calibration (0 until locked)', { range: [-0.05, 0.05] }],
+    ['dAreaBypass', 'bypassNozzle.dArea', 'Bypass nozzle area', 4, 'calibration (0 until locked)', { range: [-0.1, 0.1] }]
   ];
   let FIELDS = null;
   function deckFields() {

@@ -8,7 +8,7 @@
      0  the pre-release draft of the deck (docs/designs/engine-deck.md before the calibration step was added):
         `design` and `rated` only, no `cal` block.
      1  the pilot format: { v: 1, arch: 'turbofan2s', esn, name, design: {...}, rated: { Fn_SLS_N },
-        cal: { dEffFan, dBleedHPT, dPburner } }.
+        cal: { dEffFan, dBleedHPT, dPburner, dFlowFan, dAreaBypass } }.
 
    A step takes a hardened (null-prototype) object at version n and returns { deck, defaulted } at version n + 1,
    where `defaulted` lists the field ids (block.key) the step filled with defaults. It never reads the page,
@@ -27,9 +27,9 @@
     /* 0 -> 1: the cal block arrives, uncalibrated (every modifier 0) */
     0(d) {
       const out = copy(d); out.v = 1;
-      const cal = Object.create(null); cal.dEffFan = 0; cal.dBleedHPT = 0; cal.dPburner = 0;
+      const cal = Object.create(null); cal.dEffFan = 0; cal.dBleedHPT = 0; cal.dPburner = 0; cal.dFlowFan = 0; cal.dAreaBypass = 0;
       out.cal = cal;
-      return { deck: out, defaulted: ['cal.dEffFan', 'cal.dBleedHPT', 'cal.dPburner'] };
+      return { deck: out, defaulted: ['cal.dEffFan', 'cal.dBleedHPT', 'cal.dPburner', 'cal.dFlowFan', 'cal.dAreaBypass'] };
     }
   });
   /* runs every step from deck.v up to CURRENT; { deck, defaulted } (defaulted: all steps' fields, in order) */
