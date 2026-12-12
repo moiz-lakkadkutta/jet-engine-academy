@@ -1,0 +1,226 @@
+{
+  "name": "Cycle analysis & engine performance",
+  "entry": "modules/03-cycle-and-performance/index.html",
+  "build": "python3 modules/03-cycle-and-performance/_build/build.py",
+  "legacy": true,
+  "sources": [
+    "modules/03-cycle-and-performance/_build/build.py",
+    "modules/03-cycle-and-performance/_build/classcheck.py",
+    "modules/03-cycle-and-performance/_build/mini.js",
+    "modules/03-cycle-and-performance/_build/package.json",
+    "modules/03-cycle-and-performance/_build/package-lock.json",
+    "modules/03-cycle-and-performance/_build/src/**"
+  ],
+  "deps": [
+    "simulator/core/engine-sim.js",
+    "kit/reference/reference.js",
+    "kit/sim/safejson.js",
+    "kit/sim/deck-migrate.js",
+    "kit/sim/registry.js",
+    "kit/sim/deck.js",
+    "kit/ui/tokens.css",
+    "kit/ui/coursebar.css",
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js",
+    "kit/ui/coursebar.js"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "#home"
+    },
+    {
+      "id": "handson",
+      "kind": "view",
+      "hash": "#handson"
+    },
+    {
+      "id": "c1",
+      "kind": "step",
+      "hash": "#c1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c2",
+      "kind": "step",
+      "hash": "#c2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c3",
+      "kind": "step",
+      "hash": "#c3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c4",
+      "kind": "step",
+      "hash": "#c4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c5",
+      "kind": "step",
+      "hash": "#c5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c6",
+      "kind": "step",
+      "hash": "#c6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c7",
+      "kind": "step",
+      "hash": "#c7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c8",
+      "kind": "step",
+      "hash": "#c8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c9",
+      "kind": "step",
+      "hash": "#c9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c10",
+      "kind": "step",
+      "hash": "#c10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c11",
+      "kind": "step",
+      "hash": "#c11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c12",
+      "kind": "step",
+      "hash": "#c12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c13",
+      "kind": "step",
+      "hash": "#c13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c1~intuition",
+      "kind": "part",
+      "hash": "#c1-intuition"
+    },
+    {
+      "id": "c1~engine",
+      "kind": "part",
+      "hash": "#c1-engine"
+    },
+    {
+      "id": "c1~maths",
+      "kind": "part",
+      "hash": "#c1-maths"
+    },
+    {
+      "id": "c1~try",
+      "kind": "part",
+      "hash": "#c1-try"
+    },
+    {
+      "id": "c1~deeper",
+      "kind": "part",
+      "hash": "#c1-deeper"
+    },
+    {
+      "id": "c1~check",
+      "kind": "part",
+      "hash": "#c1-check"
+    },
+    {
+      "id": "lab",
+      "kind": "lab",
+      "hash": "#lab"
+    },
+    {
+      "id": "lab-ts",
+      "kind": "tab",
+      "hash": "#lab-ts"
+    },
+    {
+      "id": "lab-map",
+      "kind": "tab",
+      "hash": "#lab-map"
+    },
+    {
+      "id": "lab-mission",
+      "kind": "tab",
+      "hash": "#lab-mission"
+    },
+    {
+      "id": "lab-detective",
+      "kind": "tab",
+      "hash": "#lab-detective"
+    },
+    {
+      "id": "lab-tradeoffs",
+      "kind": "tab",
+      "hash": "#lab-tradeoffs"
+    }
+  ],
+  "hash": {
+    "sources": "6b5f2393c52ca39a2bf4c74e025bdbcd507eaa016d818eade9e96a909db1a6ed",
+    "out": "bbf9d7d7d922bc40d11698b5cddab76b68efba47b706eeca2a0eccf5cccae537",
+    "deps": "960b53b83cf0f3e6ac65909f3253b429527c777bcf0333f7f12e8ab3617a5742"
+  },
+  "preflight": {
+    "needs": [
+      "python3",
+      "node",
+      "npm: terser in modules/03-cycle-and-performance/_build/node_modules (cd modules/03-cycle-and-performance/_build && npm ci)"
+    ],
+    "missing": [
+      "terser"
+    ],
+    "note": "build.py runs node _build/mini.js, which requires terser; without it the build fails. three.js URLs are assembled at run time from the base https://cdn.jsdelivr.net/npm/three@0.147.0/."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__cyc.selfTest()",
+    "selftestHash": "#nointro",
+    "stepRoutes": {
+      "module": "C",
+      "hash": "#{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "c4",
+      "detail": "lab"
+    },
+    "realGpuId": "m03"
+  }
+}

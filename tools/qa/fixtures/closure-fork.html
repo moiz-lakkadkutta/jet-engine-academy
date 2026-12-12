@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Loop-probe fixture: a closure fork. Every frame queues requestAnimationFrame(() => loop()) twice once the
+     fork starts, so each callback is a new function (no same-function duplicate) and the callbacks per frame
+     double each frame. The probe must fail with "growth" (fork after the warm-up, default) or "runaway"
+     (#fork=0, a fork from the first frame). -->
+<meta charset="utf-8"><title>fixture: closure fork</title>
+<canvas id="c" width="320" height="200"></canvas>
+<script>
+const g = document.getElementById('c').getContext('2d');
+const m = /fork=(\d+)/.exec(location.hash), FORK = m ? +m[1] : 40;
+let frame = 0, lastT = -1;
+function loop() {
+  const t = performance.now();
+  if (t !== lastT) { frame++; lastT = t; }
+  g.clearRect(0, 0, 320, 200); g.fillRect((t / 5) % 320, 90, 20, 20);
+  requestAnimationFrame(() => loop());
+  if (frame >= FORK) requestAnimationFrame(() => loop());
+}
+requestAnimationFrame(() => loop());
+</script>

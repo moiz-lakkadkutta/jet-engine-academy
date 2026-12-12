@@ -1,0 +1,45 @@
+{
+  "name": "Course hub",
+  "entry": "index.html",
+  "build": "node tools/build.mjs",
+  "legacy": false,
+  "sources": [
+    "hub/src/**"
+  ],
+  "deps": [
+    "kit/ui/tokens.css",
+    "kit/ui/theme.js",
+    "kit/ui/coursebar.css",
+    "kit/ui/coursebar.js",
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js"
+  ],
+  "cdn": [
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    }
+  ],
+  "hash": {
+    "sources": null,
+    "out": null,
+    "deps": "f33b8d708e7313346c0a8eb59b71cfeb888f877f04a005042271200f11811e16"
+  },
+  "preflight": {
+    "needs": [
+      "node"
+    ],
+    "missing": [],
+    "note": "Built by tools/build.mjs from hub/src/index.html to index.html at the repository root (the GitHub Pages front page). Inlines the kit files in deps and hub/src/hub.css, hub/src/hub.js."
+  },
+  "qa": {
+    "views": {
+      "first": "first"
+    }
+  }
+}

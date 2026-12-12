@@ -6,10 +6,16 @@ const order = ['util', 'lift', 'data1', 'data2', 'data3', 'sim', 'chart', 'ui', 
 const BUDGET = +(process.env.BUDGET || 460);
 const PKG = { A: [['util', 'lift', 'ui', 'scene', 'schematic', 'app', '#css', '#shell'], 175], B: [['benches1'], 50], C: [['benches2', 'benches3'], 62] };
 const head = '"use strict";\n{\n';
-const parts = order.map(f => `/* ---- ${f}.js ---- */\n` + S(f + '.js'));
+/* shared kit files, inlined first. Each runs with module/exports/define/require hidden (as tools/build.mjs bundles do),
+   so its UMD wrapper sets its global (JetGeom, Jet3D) in the browser and in node alike */
+const KIT = ['kit/3d/geom.js', 'kit/3d/stage.js'];
+const K = p => fs.readFileSync(path.join(__dirname, '../../..', p), 'utf8').replace(/\s+$/, '');
+const names = KIT.concat(order);
+const parts = KIT.map(p => `/* ---- ${p} ---- */\n;(function (module, exports, define, require) {\n${K(p)}\n}).call(globalThis);`)
+  .concat(order.map(f => `/* ---- ${f}.js ---- */\n` + S(f + '.js')));
 const js = parts.join('\n');
 /* line ranges per file in the concatenated source, for the size report */
-const ranges = []; { let line = head.split('\n').length - 1; parts.forEach((p, i) => { const n = p.split('\n').length; ranges.push([order[i], line, line + n]); line += n; }); }
+const ranges = []; { let line = head.split('\n').length - 1; parts.forEach((p, i) => { const n = p.split('\n').length; ranges.push([names[i], line, line + n]); line += n; }); }
 const fileOfLine = l => { for (const r of ranges) if (l >= r[1] && l < r[2]) return r[0]; return '?'; };
 (async () => {
   let code = head + js + '\n}\n', css = S('style.css'); const sizes = {};
@@ -31,6 +37,12 @@ const fileOfLine = l => { for (const r of ranges) if (l >= r[1] && l < r[2]) ret
   if (/<\/script/i.test(js) || /<\/script/i.test(code)) throw new Error('script contains </script');
   const out = process.env.OUT || path.join(__dirname, '../index.html');
   fs.writeFileSync(out, html);
+  /* the kit's course bar files (data-inline in shell.html, relative to the published index.html) are inlined in place;
+     a build to another folder (OUT, for tests) keeps the tags */
+  if (path.resolve(out) === path.resolve(__dirname, '../index.html')) {
+    require('child_process').execFileSync(process.execPath, [path.join(__dirname, '../../../tools/build.mjs'), out, out], { stdio: 'ignore' });
+    html = fs.readFileSync(out, 'utf8');
+  }
   /* the unminified bundle for tests: beside OUT when OUT is set, so parallel builds don't clobber each other */
   fs.writeFileSync(process.env.OUT ? path.join(path.dirname(out), 'bundle.js') : path.join(__dirname, '../test/bundle.js'), head + js + '\n}\n');
   const kb = Buffer.byteLength(html) / 1024;

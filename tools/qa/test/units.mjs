@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+/* Node-only unit tests of the QA harness (no browser): the determinism shim (lib/clock.cjs) and the loop probe
+   (lib/probe.cjs), run against fake windows. Run by tools/test.mjs. Prints "N passed, M failed". */
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { installQaClock } = require('../lib/clock.cjs');
+const { installLoopProbe } = require('../lib/probe.cjs');
+
+let pass = 0, fail = 0;
+const ok = (name, cond, info) => { if (cond) pass++; else { fail++; console.log(`FAIL  ${name}${info !== undefined ? '  ' + JSON.stringify(info) : ''}`); } };
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+
+/* ---------- clock ---------- */
+function fakeWin() { return { performance: { now: () => 123 }, Date, Math: {}, setTimeout, clearTimeout, setInterval, clearInterval }; }
+{
+  const w = fakeWin(), c = installQaClock(w, { seed: 7 });
+  const F = 1000 / 60;
+  ok('clock: performance.now frozen at 0 before any step', w.performance.now() === 0);
+  ok('clock: Date.now frozen at the epoch', w.Date.now() === Date.UTC(2026, 0, 15, 12, 0, 0));
+  ok('clock: new Date() uses frozen time', new w.Date().getTime() === Date.UTC(2026, 0, 15, 12, 0, 0));
+  ok('clock: new Date(x) still parses', new w.Date(0).getTime() === 0 && new w.Date(2020, 1, 3).getMonth() === 1);
+  ok('clock: new Date() instanceof Date', new w.Date() instanceof Date);
+  const seen = [];
+  w.requestAnimationFrame(ts => seen.push(['a', ts]));
+  const id = w.requestAnimationFrame(ts => seen.push(['b', ts]));
+  w.cancelAnimationFrame(id);
+  ok('clock: rAF does not run without a step', seen.length === 0 && c.pendingRaf === 1);
+  c.stepSync(1);
+  ok('clock: one step runs queued rAF once with the frame timestamp', seen.length === 1 && seen[0][0] === 'a' && near(seen[0][1], F), seen);
+  ok('clock: cancelAnimationFrame removes the callback', !seen.some(s => s[0] === 'b'));
+  ok('clock: one step advances exactly 16.67 ms', near(w.performance.now(), F) && c.frames === 1);
+  let loops = 0; const loop = () => { loops++; w.requestAnimationFrame(loop); };
+  w.requestAnimationFrame(loop);
+  c.stepSync(10);
+  ok('clock: a self-queuing loop runs once per step', loops === 10, loops);
+  ok('clock: time after 11 steps is 11 frames', near(w.performance.now(), 11 * F));
+  const fired = [];
+  w.setTimeout(() => fired.push('t100'), 100);
+  w.setTimeout(() => fired.push('t0'), 0);
+  const iv = w.setInterval(() => fired.push('iv50'), 50);
+  c.stepSync(1);
+  ok('clock: setTimeout 0 fires on the next step', fired.join() === 't0', fired);
+  c.stepSync(2);
+  ok('clock: setTimeout 100 has not fired after 50 ms', !fired.includes('t100'));
+  c.stepSync(3);
+  ok('clock: setTimeout 100 fires once 100 ms of stepped time passed', fired.filter(f => f === 't100').length === 1, fired);
+  ok('clock: setInterval 50 fired twice in 100 ms', fired.filter(f => f === 'iv50').length === 2, fired);
+  w.clearInterval(iv); c.stepSync(10);
+  ok('clock: clearInterval stops it', fired.filter(f => f === 'iv50').length === 2);
+  ok('clock: timers fire before rAF in a frame', (() => { const o = []; w.requestAnimationFrame(() => o.push('raf')); w.setTimeout(() => o.push('tm'), 0); c.stepSync(1); return o.join() === 'tm,raf'; })());
+  const r1 = [w.Math.random(), w.Math.random(), w.Math.random()];
+  const w2 = fakeWin(); installQaClock(w2, { seed: 7 });
+  const r2 = [w2.Math.random(), w2.Math.random(), w2.Math.random()];
+  ok('clock: Math.random is seeded (same sequence on reinstall)', r1.join() === r2.join(), [r1, r2]);
+  ok('clock: Math.random in [0,1) and varies', r1.every(x => x >= 0 && x < 1) && new Set(r1).size === 3);
+  const w3 = fakeWin(); installQaClock(w3, { seed: 8 });
+  ok('clock: another seed gives another sequence', w3.Math.random() !== r1[0]);
+  const err = (() => { w.requestAnimationFrame(() => { throw new Error('boom'); }); let n = 0; w.requestAnimationFrame(() => n++); c.stepSync(1); return n; })();
+  ok('clock: a throwing callback does not stop the others in its frame', err === 1 && c.errors.length === 1);
+}
+{
+  const w = fakeWin(), c = installQaClock(w);
+  let n = 0; const tick = () => { n++; w.requestAnimationFrame(tick); }; w.requestAnimationFrame(tick);
+  await c.step(5);
+  ok('clock: async step(5) runs 5 frames', n === 5 && c.frames === 5);
+}
+
+/* ---------- probe ---------- */
+/* a fake browser frame scheduler: callbacks queued before a tick all run with that tick's timestamp */
+function fakeBrowser() {
+  let q = [], t = 0, seq = 0;
+  const w = { requestAnimationFrame: cb => { q.push(cb); return ++seq; } };
+  w.tick = () => { t += 16; const run = q; q = []; for (const cb of run) cb(t); return run.length; };
+  w.run = (n, every) => { for (let i = 0; i < n; i++) { if (every) every(i); w.tick(); } };
+  return w;
+}
+function probeRun(setup, frames = 320, opts = {}) {
+  const w = fakeBrowser(), p = installLoopProbe(w, { frames: 300, warm: 30, cap: 64, ...opts });
+  setup(w); w.run(frames); return p.report();
+}
+{
+  const clean = probeRun(w => { const loop = () => w.requestAnimationFrame(loop); w.requestAnimationFrame(loop); });
+  ok('probe: one loop passes and records 300 frames', !clean.fail && clean.done && clean.frames === 300, clean);
+  ok('probe: median frame time from timestamps', clean.medianFrameMs === 16, clean.medianFrameMs);
+  const two = probeRun(w => { const a = () => w.requestAnimationFrame(a), b = () => w.requestAnimationFrame(b); w.requestAnimationFrame(a); w.requestAnimationFrame(b); });
+  ok('probe: two distinct loops in one frame pass', !two.fail && two.steady === 2, two);
+  const late = probeRun(w => { const a = () => w.requestAnimationFrame(a); w.requestAnimationFrame(a); let n = 0; const s = () => { if (++n === 60) { const b = () => w.requestAnimationFrame(b); w.requestAnimationFrame(b); } w.requestAnimationFrame(s); }; w.requestAnimationFrame(s); });
+  ok('probe: a steady extra loop starting after the warm-up passes', !late.fail, late);
+  /* module 07 before a5d3627: kick() from inside loop() while rafId is 0 queues `loop` a second time */
+  const dup = probeRun(w => { let rafId = 0, n = 0; const kick = () => { if (!rafId) rafId = w.requestAnimationFrame(loop); }; function loop() { rafId = 0; if (++n === 10) kick(); rafId = w.requestAnimationFrame(loop); } kick(); });
+  ok('probe: same function twice in one frame fails "dup"', dup.fail && dup.fail.kind === 'dup' && dup.fail.frame === 11, dup.fail);
+  const fork = probeRun(w => { let f = 0; const loop = () => { f++; w.requestAnimationFrame(() => loop()); if (f >= 40) w.requestAnimationFrame(() => loop()); }; w.requestAnimationFrame(() => loop()); });
+  ok('probe: closure fork after the warm-up fails "growth"', fork.fail && fork.fail.kind === 'growth' && fork.frames < 60, fork.fail);
+  const fork0 = probeRun(w => { const loop = () => { w.requestAnimationFrame(() => loop()); w.requestAnimationFrame(() => loop()); }; w.requestAnimationFrame(() => loop()); });
+  ok('probe: closure fork from the first frame fails "runaway"', fork0.fail && fork0.fail.kind === 'runaway' && fork0.frames < 10, fork0.fail);
+  const lin = probeRun(w => { const a = () => w.requestAnimationFrame(a); w.requestAnimationFrame(a); let n = 0; const s = () => { n++; w.requestAnimationFrame(s); if (n > 40 && n < 45) w.requestAnimationFrame(() => { const k = () => w.requestAnimationFrame(() => k()); k(); }); }; w.requestAnimationFrame(s); });
+  ok('probe: callbacks rising 3 frames in a row above steady fails "growth"', lin.fail && lin.fail.kind === 'growth', lin.fail);
+  /* after a failure the wrapper drops callbacks, so a fork stops instead of hanging */
+  const w = fakeBrowser(); installLoopProbe(w, {});
+  const loop = () => { w.requestAnimationFrame(() => loop()); w.requestAnimationFrame(() => loop()); }; w.requestAnimationFrame(() => loop());
+  let last = 0; for (let i = 0; i < 40; i++) last = w.tick();
+  ok('probe: a failed page stops queuing frames', last === 0, last);
+  const idle = probeRun(() => {});
+  ok('probe: an idle page (no rAF) passes with 0 frames', !idle.fail && idle.frames === 0);
+}
+
+console.log(`qa harness units: ${pass} passed, ${fail} failed`);
+process.exitCode = fail ? 1 : 0;

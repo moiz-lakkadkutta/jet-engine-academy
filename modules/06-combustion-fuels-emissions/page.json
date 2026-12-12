@@ -1,0 +1,198 @@
+{
+  "name": "Combustion, fuels & emissions",
+  "entry": "modules/06-combustion-fuels-emissions/index.html",
+  "build": null,
+  "legacy": true,
+  "sources": [
+    "modules/06-combustion-fuels-emissions/index.html"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "#home&nointro"
+    },
+    {
+      "id": "path",
+      "kind": "view",
+      "hash": "#path"
+    },
+    {
+      "id": "map",
+      "kind": "view",
+      "hash": "#map"
+    },
+    {
+      "id": "lab",
+      "kind": "view",
+      "hash": "#lab"
+    },
+    {
+      "id": "practice",
+      "kind": "view",
+      "hash": "#practice"
+    },
+    {
+      "id": "analogies",
+      "kind": "view",
+      "hash": "#analogies"
+    },
+    {
+      "id": "b1",
+      "kind": "step",
+      "hash": "#b1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b2",
+      "kind": "step",
+      "hash": "#b2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b3",
+      "kind": "step",
+      "hash": "#b3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b4",
+      "kind": "step",
+      "hash": "#b4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b5",
+      "kind": "step",
+      "hash": "#b5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b6",
+      "kind": "step",
+      "hash": "#b6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b7",
+      "kind": "step",
+      "hash": "#b7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b8",
+      "kind": "step",
+      "hash": "#b8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b9",
+      "kind": "step",
+      "hash": "#b9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b10",
+      "kind": "step",
+      "hash": "#b10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b11",
+      "kind": "step",
+      "hash": "#b11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b12",
+      "kind": "step",
+      "hash": "#b12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b13",
+      "kind": "step",
+      "hash": "#b13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b14",
+      "kind": "step",
+      "hash": "#b14",
+      "gen": "tree.json"
+    },
+    {
+      "id": "b1~intuition",
+      "kind": "part",
+      "hash": "#b1-intuition"
+    },
+    {
+      "id": "b1~engine",
+      "kind": "part",
+      "hash": "#b1-engine"
+    },
+    {
+      "id": "b1~maths",
+      "kind": "part",
+      "hash": "#b1-maths"
+    },
+    {
+      "id": "b1~try",
+      "kind": "part",
+      "hash": "#b1-try"
+    },
+    {
+      "id": "b1~deeper",
+      "kind": "part",
+      "hash": "#b1-deeper"
+    },
+    {
+      "id": "b1~check",
+      "kind": "part",
+      "hash": "#b1-check"
+    }
+  ],
+  "hash": {
+    "sources": "89ca12b7b425e361577568302cdc7a8aca30577d759c086433ce9f3140665e17",
+    "out": "89ca12b7b425e361577568302cdc7a8aca30577d759c086433ce9f3140665e17",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [],
+    "missing": [],
+    "note": "No build: index.html is the authored file (tools/check_inline.py only checks it)."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__mod.selfTest()",
+    "selftestHash": "#nointro",
+    "stepRoutes": {
+      "module": "B",
+      "hash": "#{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "b8",
+      "detail": "lab"
+    },
+    "realGpuId": "m06"
+  }
+}

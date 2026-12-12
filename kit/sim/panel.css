@@ -1,0 +1,25 @@
+/* Jet Engine Academy kit · sim/panel.css: the all-variables panel, units switch, save/load/share and solver states
+   (kit/sim/panel.js). Colours, type and sizes come from kit/ui/tokens.css only. */
+.jsim-panel { display: flex; flex-direction: column; gap: 8px; }
+.jsim-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.jsim-search { flex: 1 1 12rem; min-height: 44px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--ctl); border: 1px solid var(--line); border-radius: var(--r-s); }
+.jsim-units { display: inline-flex; }
+.jsim-unit, .jsim-btn { min-height: 44px; padding: 0 14px; font: inherit; color: var(--ink); background: var(--ctl); border: 1px solid var(--line); border-radius: var(--r-s); cursor: pointer; }
+.jsim-unit[aria-pressed="true"] { background: var(--ink); color: var(--sheet); font-weight: 600; }
+.jsim-unit:focus-visible, .jsim-btn:focus-visible, .jsim-search:focus-visible, .jsim-in:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.jsim-group h4 { margin: 12px 0 4px; font-size: 14px; color: var(--ink-2); }
+.jsim-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.jsim-label { display: flex; flex-direction: column; font-size: 14px; }
+.jsim-sym { font-family: var(--f-mono); color: var(--ink-2); }
+.jsim-field { display: inline-flex; align-items: center; gap: 6px; }
+.jsim-in { width: 8rem; min-height: 44px; padding: 0 8px; font-family: var(--f-mono); font-size: 14px; color: var(--ink); background: var(--ctl); border: 1px solid var(--line); border-radius: var(--r-s); text-align: right; }
+.jsim-u { min-width: 3.5rem; font-family: var(--f-mono); font-size: 14px; color: var(--ink-2); }
+.jsim-flag { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--ink-2); }
+.jsim-flag:empty { display: none; }
+.jsim-empty { padding: 16px 0; color: var(--ink-2); }
+.jsim-solver { margin: 0 0 8px; font-size: 14px; color: var(--ink); }
+.jsim-results.jsim-stale { color: var(--s-ink-3); }
+.jsim-error { margin: 4px 0; font-size: 14px; color: var(--ink); font-weight: 600; }
+.jsim-error:empty { display: none; }
+.jsim-paste { width: 100%; font-family: var(--f-mono); font-size: 14px; }
+.jsim-actions { display: flex; gap: 8px; flex-wrap: wrap; }

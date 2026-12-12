@@ -1,0 +1,295 @@
+{
+  "name": "Materials & manufacturing",
+  "entry": "modules/08-materials-and-manufacturing/index.html",
+  "build": "python3 modules/08-materials-and-manufacturing/build.py",
+  "legacy": true,
+  "sources": [
+    "modules/08-materials-and-manufacturing/build.py",
+    "modules/08-materials-and-manufacturing/src/**",
+    "modules/08-materials-and-manufacturing/models/x-sims.js"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "z0",
+      "kind": "view",
+      "hash": "#z=0"
+    },
+    {
+      "id": "z1",
+      "kind": "view",
+      "hash": "#z=1"
+    },
+    {
+      "id": "z2",
+      "kind": "view",
+      "hash": "#z=2"
+    },
+    {
+      "id": "z3",
+      "kind": "view",
+      "hash": "#z=3"
+    },
+    {
+      "id": "z4",
+      "kind": "view",
+      "hash": "#z=4"
+    },
+    {
+      "id": "z5",
+      "kind": "view",
+      "hash": "#z=5"
+    },
+    {
+      "id": "x1",
+      "kind": "step",
+      "hash": "#x1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x2",
+      "kind": "step",
+      "hash": "#x2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x3",
+      "kind": "step",
+      "hash": "#x3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x4",
+      "kind": "step",
+      "hash": "#x4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x5",
+      "kind": "step",
+      "hash": "#x5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x6",
+      "kind": "step",
+      "hash": "#x6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x7",
+      "kind": "step",
+      "hash": "#x7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x8",
+      "kind": "step",
+      "hash": "#x8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x9",
+      "kind": "step",
+      "hash": "#x9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x10",
+      "kind": "step",
+      "hash": "#x10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x11",
+      "kind": "step",
+      "hash": "#x11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x12",
+      "kind": "step",
+      "hash": "#x12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x13",
+      "kind": "step",
+      "hash": "#x13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x14",
+      "kind": "step",
+      "hash": "#x14",
+      "gen": "tree.json"
+    },
+    {
+      "id": "x1~feel",
+      "kind": "part",
+      "hash": "#x1/feel"
+    },
+    {
+      "id": "x1~engine",
+      "kind": "part",
+      "hash": "#x1/engine"
+    },
+    {
+      "id": "x1~maths",
+      "kind": "part",
+      "hash": "#x1/maths"
+    },
+    {
+      "id": "x1~try",
+      "kind": "part",
+      "hash": "#x1/try"
+    },
+    {
+      "id": "x1~deeper",
+      "kind": "part",
+      "hash": "#x1/deeper"
+    },
+    {
+      "id": "x1~check",
+      "kind": "part",
+      "hash": "#x1/check"
+    },
+    {
+      "id": "contents",
+      "kind": "sheet",
+      "hash": "#contents"
+    },
+    {
+      "id": "start",
+      "kind": "sheet",
+      "hash": "#start"
+    },
+    {
+      "id": "use",
+      "kind": "sheet",
+      "hash": "#use"
+    },
+    {
+      "id": "practise",
+      "kind": "sheet",
+      "hash": "#practise"
+    },
+    {
+      "id": "act-metals",
+      "kind": "sheet",
+      "hash": "#act=metals"
+    },
+    {
+      "id": "act-hot",
+      "kind": "sheet",
+      "hash": "#act=hot"
+    },
+    {
+      "id": "act-light",
+      "kind": "sheet",
+      "hash": "#act=light"
+    },
+    {
+      "id": "act-making",
+      "kind": "sheet",
+      "hash": "#act=making"
+    },
+    {
+      "id": "act-trusting",
+      "kind": "sheet",
+      "hash": "#act=trusting"
+    },
+    {
+      "id": "lab-tensile",
+      "kind": "lab",
+      "hash": "#lab=tensile"
+    },
+    {
+      "id": "lab-creep",
+      "kind": "lab",
+      "hash": "#lab=creep"
+    },
+    {
+      "id": "lab-fatigue",
+      "kind": "lab",
+      "hash": "#lab=fatigue"
+    },
+    {
+      "id": "lab-gprime",
+      "kind": "lab",
+      "hash": "#lab=gprime"
+    },
+    {
+      "id": "lab-coat",
+      "kind": "lab",
+      "hash": "#lab=coat"
+    },
+    {
+      "id": "lab-ashby",
+      "kind": "lab",
+      "hash": "#lab=ashby"
+    },
+    {
+      "id": "lab-choose",
+      "kind": "lab",
+      "hash": "#lab=choose"
+    },
+    {
+      "id": "lab-cast",
+      "kind": "lab",
+      "hash": "#lab=cast"
+    },
+    {
+      "id": "lab-ndt",
+      "kind": "lab",
+      "hash": "#lab=ndt"
+    }
+  ],
+  "hash": {
+    "sources": "14c36830cb8b74c690f23b2bdee2085bf2c714a5b71e0eb50f384e96d0ef09f9",
+    "out": "878391bd976176373d6e11846bf78996fffe7b84f578863ed75c9beac6874823",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "python3",
+      "npm: terser ($TERSER, terser on PATH, or npx --no-install terser)"
+    ],
+    "missing": [
+      "terser"
+    ],
+    "note": "Without terser the build silently writes a plain (unminified) page, which does not match the committed file."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "stepRoutes": {
+      "module": "X",
+      "hash": "#{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "z3",
+      "detail": {
+        "hash": "#x2/try"
+      }
+    },
+    "realGpuId": "m08"
+  }
+}

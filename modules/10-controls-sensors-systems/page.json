@@ -1,0 +1,203 @@
+{
+  "name": "Controls, sensors & engine systems",
+  "entry": "modules/10-controls-sensors-systems/index.html",
+  "build": "node modules/10-controls-sensors-systems/tools/build.js",
+  "legacy": true,
+  "sources": [
+    "modules/10-controls-sensors-systems/tools/build.js",
+    "modules/10-controls-sensors-systems/tools/min/package.json",
+    "modules/10-controls-sensors-systems/src/**"
+  ],
+  "deps": [
+    "kit/3d/geom.js",
+    "kit/3d/stage.js",
+    "kit/ui/tokens.css",
+    "kit/ui/coursebar.css",
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js",
+    "kit/ui/coursebar.js"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "flight",
+      "kind": "view",
+      "hash": "#flight"
+    },
+    {
+      "id": "finish",
+      "kind": "view",
+      "hash": "#finish"
+    },
+    {
+      "id": "k2~schematic",
+      "kind": "view",
+      "hash": "#k=k2",
+      "run": "__k10.view('schematic')"
+    },
+    {
+      "id": "k1",
+      "kind": "step",
+      "hash": "#k=k1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k2",
+      "kind": "step",
+      "hash": "#k=k2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k3",
+      "kind": "step",
+      "hash": "#k=k3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k4",
+      "kind": "step",
+      "hash": "#k=k4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k5",
+      "kind": "step",
+      "hash": "#k=k5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k6",
+      "kind": "step",
+      "hash": "#k=k6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k7",
+      "kind": "step",
+      "hash": "#k=k7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k8",
+      "kind": "step",
+      "hash": "#k=k8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k9",
+      "kind": "step",
+      "hash": "#k=k9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k10",
+      "kind": "step",
+      "hash": "#k=k10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k11",
+      "kind": "step",
+      "hash": "#k=k11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k12",
+      "kind": "step",
+      "hash": "#k=k12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k13",
+      "kind": "step",
+      "hash": "#k=k13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "k2~hook",
+      "kind": "part",
+      "hash": "#k=k2&part=hook"
+    },
+    {
+      "id": "k2~intuition",
+      "kind": "part",
+      "hash": "#k=k2&part=intuition"
+    },
+    {
+      "id": "k2~engine",
+      "kind": "part",
+      "hash": "#k=k2&part=engine"
+    },
+    {
+      "id": "k2~maths",
+      "kind": "part",
+      "hash": "#k=k2&part=maths"
+    },
+    {
+      "id": "k2~try",
+      "kind": "part",
+      "hash": "#k=k2&part=try"
+    },
+    {
+      "id": "k2~deeper",
+      "kind": "part",
+      "hash": "#k=k2&part=deeper"
+    },
+    {
+      "id": "k2~check",
+      "kind": "part",
+      "hash": "#k=k2&part=check"
+    }
+  ],
+  "hash": {
+    "sources": "feb6434f4ffa2c71cc25317426a27060a0c1630182b01d36897e83ab94f3b4e6",
+    "out": "20b3b841be400cf1c8e123d49ed44e1e49ab8ea5ebd49ef1a1b51d63ce12225b",
+    "deps": "7fa1ace6734ff6339609e60333a38850e323db1cc5aadbfc77f0bff81d79ad23"
+  },
+  "preflight": {
+    "needs": [
+      "node",
+      "npm: terser, csso, @jridgewell/trace-mapping in modules/10-controls-sensors-systems/tools/min/node_modules (cd modules/10-controls-sensors-systems/tools/min && npm install)"
+    ],
+    "missing": [
+      "terser",
+      "csso",
+      "@jridgewell/trace-mapping"
+    ],
+    "note": "The default build minifies and fails without tools/min/node_modules; `--raw` builds unminified. It also writes test/bundle.js (ignored). tools/build.js inlines kit/3d/geom.js and kit/3d/stage.js ahead of src/*.js."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__k10.selfTest()",
+    "selftestHash": "#flight",
+    "stepRoutes": {
+      "module": "K",
+      "hash": "#k={id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "k12",
+      "detail": {
+        "hash": "#k=k3&part=maths"
+      }
+    },
+    "realGpuId": "m10"
+  }
+}

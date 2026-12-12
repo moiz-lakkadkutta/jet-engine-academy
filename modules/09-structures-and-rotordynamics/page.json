@@ -1,0 +1,196 @@
+{
+  "name": "Mechanical design, structures & rotordynamics",
+  "entry": "modules/09-structures-and-rotordynamics/index.html",
+  "build": "node modules/09-structures-and-rotordynamics/src/build.js",
+  "legacy": true,
+  "sources": [
+    "modules/09-structures-and-rotordynamics/src/**"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "#nointro"
+    },
+    {
+      "id": "s1",
+      "kind": "step",
+      "hash": "#concept=s1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s2",
+      "kind": "step",
+      "hash": "#concept=s2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s3",
+      "kind": "step",
+      "hash": "#concept=s3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s4",
+      "kind": "step",
+      "hash": "#concept=s4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s5",
+      "kind": "step",
+      "hash": "#concept=s5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s6",
+      "kind": "step",
+      "hash": "#concept=s6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s7",
+      "kind": "step",
+      "hash": "#concept=s7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s8",
+      "kind": "step",
+      "hash": "#concept=s8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s9",
+      "kind": "step",
+      "hash": "#concept=s9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s10",
+      "kind": "step",
+      "hash": "#concept=s10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s11",
+      "kind": "step",
+      "hash": "#concept=s11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s12",
+      "kind": "step",
+      "hash": "#concept=s12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s13",
+      "kind": "step",
+      "hash": "#concept=s13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "s1~feel",
+      "kind": "part",
+      "hash": "#concept=s1&step=feel"
+    },
+    {
+      "id": "s1~engine",
+      "kind": "part",
+      "hash": "#concept=s1&step=engine"
+    },
+    {
+      "id": "s1~maths",
+      "kind": "part",
+      "hash": "#concept=s1&step=maths"
+    },
+    {
+      "id": "s1~try",
+      "kind": "part",
+      "hash": "#concept=s1&step=try"
+    },
+    {
+      "id": "s1~deeper",
+      "kind": "part",
+      "hash": "#concept=s1&step=deeper"
+    },
+    {
+      "id": "s1~check",
+      "kind": "part",
+      "hash": "#concept=s1&step=check"
+    },
+    {
+      "id": "sheet-route",
+      "kind": "sheet",
+      "hash": "#sheet=route"
+    },
+    {
+      "id": "sheet-glossary",
+      "kind": "sheet",
+      "hash": "#nointro",
+      "run": "__mods.sheet('glossary')"
+    },
+    {
+      "id": "sheet-exercises",
+      "kind": "sheet",
+      "hash": "#nointro",
+      "run": "__mods.sheet('exercises')"
+    }
+  ],
+  "hash": {
+    "sources": "99fcad1ca51ef3c98d88e2f54bca7dd0be24903dd77370f05bfa51f8a25e125a",
+    "out": "a4fe6f721813d512852b0542d75baec3f4db387e9d7a8eae1c57bd1502089208",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "node",
+      "npm: terser and clean-css ($TOOLS, /tmp/tools/node_modules or src/node_modules)"
+    ],
+    "missing": [
+      "terser",
+      "clean-css"
+    ],
+    "note": "Without terser the build writes an unminified page, which does not match the committed file."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__mods.selfTest()",
+    "selftestHash": "#nointro",
+    "stepRoutes": {
+      "module": "S",
+      "hash": "#concept={id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": {
+        "hash": "#nointro",
+        "run": "__mods.go('s6',4)"
+      },
+      "detail": {
+        "hash": "#nointro",
+        "run": "__mods.go('s9',3)"
+      }
+    },
+    "realGpuId": "m09"
+  }
+}

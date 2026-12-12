@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- Loop-probe control fixture: one render loop plus one UI loop that starts later. The probe must pass. -->
+<meta charset="utf-8"><title>fixture: clean loops</title>
+<canvas id="c" width="320" height="200"></canvas><div id="ui">0</div>
+<script>
+const g = document.getElementById('c').getContext('2d');
+let n = 0;
+function render(t) { g.clearRect(0, 0, 320, 200); g.fillRect((t / 5) % 320, 90, 20, 20); requestAnimationFrame(render); }
+function ui() { document.getElementById('ui').textContent = ++n; requestAnimationFrame(ui); }
+requestAnimationFrame(render);
+setTimeout(() => requestAnimationFrame(ui), 1500);
+</script>

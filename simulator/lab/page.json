@@ -1,0 +1,140 @@
+{
+  "name": "Engine Lab",
+  "entry": "simulator/lab/index.html",
+  "build": null,
+  "legacy": true,
+  "sources": [
+    "simulator/lab/index.html"
+  ],
+  "deps": [
+    "simulator/core/engine-sim.js"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "kind-airliner",
+      "kind": "step",
+      "hash": "#nointro",
+      "run": "__lab.loadKind('airliner')"
+    },
+    {
+      "id": "kind-geared",
+      "kind": "step",
+      "hash": "#nointro",
+      "run": "__lab.loadKind('geared')"
+    },
+    {
+      "id": "kind-widebody",
+      "kind": "step",
+      "hash": "#nointro",
+      "run": "__lab.loadKind('widebody')"
+    },
+    {
+      "id": "kind-combat",
+      "kind": "step",
+      "hash": "#nointro",
+      "run": "__lab.loadKind('combat')"
+    },
+    {
+      "id": "kind-turbojet",
+      "kind": "step",
+      "hash": "#nointro",
+      "run": "__lab.loadKind('turbojet')"
+    },
+    {
+      "id": "kind-turboprop",
+      "kind": "step",
+      "hash": "#nointro",
+      "run": "__lab.loadKind('turboprop')"
+    },
+    {
+      "id": "kind-turboshaft",
+      "kind": "step",
+      "hash": "#nointro",
+      "run": "__lab.loadKind('turboshaft')"
+    },
+    {
+      "id": "kind-ramjet",
+      "kind": "step",
+      "hash": "#nointro",
+      "run": "__lab.loadKind('ramjet')"
+    },
+    {
+      "id": "rtab-cycle",
+      "kind": "tab",
+      "hash": "#nointro",
+      "run": "document.querySelector('#rtabs button[data-t=\"cycle\"]').click()"
+    },
+    {
+      "id": "rtab-stations",
+      "kind": "tab",
+      "hash": "#nointro",
+      "run": "document.querySelector('#rtabs button[data-t=\"stations\"]').click()"
+    },
+    {
+      "id": "rtab-map",
+      "kind": "tab",
+      "hash": "#nointro",
+      "run": "document.querySelector('#rtabs button[data-t=\"map\"]').click()"
+    },
+    {
+      "id": "rtab-limits",
+      "kind": "tab",
+      "hash": "#nointro",
+      "run": "document.querySelector('#rtabs button[data-t=\"limits\"]').click()"
+    },
+    {
+      "id": "rtab-transient",
+      "kind": "tab",
+      "hash": "#nointro",
+      "run": "document.querySelector('#rtabs button[data-t=\"transient\"]').click()"
+    },
+    {
+      "id": "rtab-mission",
+      "kind": "tab",
+      "hash": "#nointro",
+      "run": "document.querySelector('#rtabs button[data-t=\"mission\"]').click()"
+    },
+    {
+      "id": "sheet-compare",
+      "kind": "sheet",
+      "hash": "#nointro",
+      "run": "__lab.openSheet('compare')"
+    },
+    {
+      "id": "sheet-chal",
+      "kind": "sheet",
+      "hash": "#nointro",
+      "run": "__lab.openSheet('chal')"
+    }
+  ],
+  "hash": {
+    "sources": "953c882d53e7a1f72e25b4f26cccddb8b92e6359aa5a5122c8553254568eb796",
+    "out": "953c882d53e7a1f72e25b4f26cccddb8b92e6359aa5a5122c8553254568eb796",
+    "deps": "dd45a2e8e6afcc9ed78ac216be0623293a51c919f9fe3bf480ff97b114047975"
+  },
+  "preflight": {
+    "needs": [],
+    "missing": [],
+    "note": "No build: index.html is authored directly. Loads ../core/engine-sim.js at run time (core/engine-sim.js beside the page when hosted). No self-test."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "views": {
+      "first": "first",
+      "deep": "sheet-compare",
+      "detail": "sheet-chal"
+    },
+    "realGpuId": "lab"
+  }
+}

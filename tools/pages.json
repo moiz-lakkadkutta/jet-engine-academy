@@ -1,7 +1,13 @@
 {
-  "about": "Pages built by tools/build.mjs. src is the authored page; out is the single-file page that gets published.",
+  "about": "Page registry. Every learner page folder has an entry with \"page\" (its folder) and its own <page folder>/page.json (entry, build, legacy, sources, deps, cdn, routes, hash). Entries with src and out are built by tools/build.mjs (src is the authored page, out the single-file page that gets published); a bundle entry concatenates JS files into one script. tools/build.mjs builds only entries with src or bundle and skips legacy pages, which keep their own build (see their page.json). Lanes never edit this file.",
   "pages": [
     {
+      "page": "hub",
+      "src": "hub/src/index.html",
+      "out": "index.html"
+    },
+    {
+      "page": "knowledge-tree",
       "src": "knowledge-tree/src/index.html",
       "out": "knowledge-tree/index.html"
     },
@@ -13,12 +19,32 @@
       "out": "simulator/core/engine-sim.js"
     },
     {
+      "page": "simulator/experimental",
       "src": "simulator/experimental/src/index.html",
       "out": "simulator/experimental/index.html"
     },
     {
+      "page": "simulator/sandbox",
       "src": "simulator/sandbox/src/index.html",
       "out": "simulator/sandbox/index.html"
-    }
+    },
+    { "page": "modules/00-foundations" },
+    { "page": "modules/01-architectures-and-history" },
+    { "page": "modules/02-thermofluids" },
+    { "page": "modules/03-cycle-and-performance" },
+    { "page": "modules/04-inlets-nozzles-acoustics" },
+    { "page": "modules/05-turbomachinery" },
+    { "page": "modules/06-combustion-fuels-emissions" },
+    { "page": "modules/07-heat-transfer-and-cooling" },
+    { "page": "modules/08-materials-and-manufacturing" },
+    { "page": "modules/09-structures-and-rotordynamics" },
+    { "page": "modules/10-controls-sensors-systems" },
+    { "page": "modules/11-testing-certification-mro" },
+    { "page": "modules/12-future-propulsion" },
+    { "page": "simulator/lab" },
+    { "page": "simulator/workbench", "src": "simulator/workbench/src/index.html", "out": "simulator/workbench/index.html" },
+    { "page": "simulator/life" },
+    { "page": "simulator/transients" },
+    { "page": "simulator/shape-lab" }
   ]
 }

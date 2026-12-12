@@ -1,0 +1,138 @@
+{
+  "name": "Engine Workbench",
+  "entry": "simulator/workbench/index.html",
+  "build": "node tools/build.mjs",
+  "legacy": false,
+  "sources": [
+    "simulator/workbench/src/**"
+  ],
+  "deps": [
+    "simulator/core/engine-sim.js",
+    "kit/ui/tokens.css",
+    "kit/ui/coursebar.css",
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js",
+    "kit/ui/coursebar.js",
+    "kit/reference/reference.js",
+    "kit/sim/safejson.js",
+    "kit/sim/deck-migrate.js",
+    "kit/sim/registry.js",
+    "kit/sim/deck.js",
+    "kit/sim/match.js"
+  ],
+  "cdn": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "view-model",
+      "kind": "view",
+      "hash": "#view=model"
+    },
+    {
+      "id": "view-stations",
+      "kind": "view",
+      "hash": "#view=stations"
+    },
+    {
+      "id": "view-maps",
+      "kind": "view",
+      "hash": "#view=maps"
+    },
+    {
+      "id": "view-studies",
+      "kind": "view",
+      "hash": "#view=studies"
+    },
+    {
+      "id": "view-envelope",
+      "kind": "view",
+      "hash": "#view=envelope"
+    },
+    {
+      "id": "view-sens",
+      "kind": "view",
+      "hash": "#view=sens"
+    },
+    {
+      "id": "view-cell",
+      "kind": "view",
+      "hash": "#view=cell"
+    },
+    {
+      "id": "view-builds",
+      "kind": "view",
+      "hash": "#view=builds"
+    },
+    {
+      "id": "preset-highBypassTurbofan",
+      "kind": "step",
+      "hash": "#preset=highBypassTurbofan&view=model"
+    },
+    {
+      "id": "preset-ultraHighBypassGeared",
+      "kind": "step",
+      "hash": "#preset=ultraHighBypassGeared&view=model"
+    },
+    {
+      "id": "preset-widebodyTurbofan",
+      "kind": "step",
+      "hash": "#preset=widebodyTurbofan&view=model"
+    },
+    {
+      "id": "preset-lowBypassAB",
+      "kind": "step",
+      "hash": "#preset=lowBypassAB&view=model"
+    },
+    {
+      "id": "preset-turbojetAB",
+      "kind": "step",
+      "hash": "#preset=turbojetAB&view=model"
+    },
+    {
+      "id": "preset-simpleTurbojet",
+      "kind": "step",
+      "hash": "#preset=simpleTurbojet&view=model"
+    },
+    {
+      "id": "preset-turboprop",
+      "kind": "step",
+      "hash": "#preset=turboprop&view=model"
+    },
+    {
+      "id": "preset-turboshaft",
+      "kind": "step",
+      "hash": "#preset=turboshaft&view=model"
+    },
+    {
+      "id": "preset-ramjet",
+      "kind": "step",
+      "hash": "#preset=ramjet&view=model"
+    }
+  ],
+  "hash": {
+    "sources": null,
+    "out": null,
+    "deps": "6cdeddb0d35369c2f58e69c76a51d5697ccdcea4c55febf01ea2a4f458c2adbc"
+  },
+  "preflight": {
+    "needs": [],
+    "missing": [],
+    "note": "No build, no 3D. Loads ../core/engine-sim.js at run time (core/engine-sim.js beside the page when hosted). No self-test."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "views": {
+      "first": "first",
+      "deep": "view-maps",
+      "detail": "view-cell"
+    },
+    "realGpuId": "workbench"
+  }
+}

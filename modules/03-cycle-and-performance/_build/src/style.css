@@ -33,6 +33,8 @@ svg{display:block}
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 /* #app and #stage clip instead of hide: a clipped box is not a scroll container, so nothing (scrollIntoView, focus, find-in-page) can push the page off-screen */
 #app{position:fixed;inset:0;overflow:hidden;overflow:clip}
+/* the course bar (kit/ui/coursebar.js) sits at the top; the page starts below it */
+[data-course-page] #app{top:var(--bar-h)}
 .mono,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 
 /* ---------- stage ---------- */

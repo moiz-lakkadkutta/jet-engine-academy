@@ -1,0 +1,200 @@
+{
+  "name": "Foundations: maths, physics & computing",
+  "entry": "modules/00-foundations/index.html",
+  "build": "python3 modules/00-foundations/build.py",
+  "legacy": true,
+  "sources": [
+    "modules/00-foundations/build.py",
+    "modules/00-foundations/src/**"
+  ],
+  "deps": [
+    "knowledge-tree/tree.json"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "#home"
+    },
+    {
+      "id": "capstone",
+      "kind": "view",
+      "hash": "#capstone"
+    },
+    {
+      "id": "f1",
+      "kind": "step",
+      "hash": "#f1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f2",
+      "kind": "step",
+      "hash": "#f2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f3",
+      "kind": "step",
+      "hash": "#f3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f4",
+      "kind": "step",
+      "hash": "#f4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f5",
+      "kind": "step",
+      "hash": "#f5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f6",
+      "kind": "step",
+      "hash": "#f6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f7",
+      "kind": "step",
+      "hash": "#f7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f8",
+      "kind": "step",
+      "hash": "#f8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f9",
+      "kind": "step",
+      "hash": "#f9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f10",
+      "kind": "step",
+      "hash": "#f10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f11",
+      "kind": "step",
+      "hash": "#f11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f12",
+      "kind": "step",
+      "hash": "#f12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "f13",
+      "kind": "step",
+      "hash": "#f13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "lab",
+      "kind": "lab",
+      "hash": "#lab"
+    },
+    {
+      "id": "f1~beat1",
+      "kind": "part",
+      "hash": "#f1",
+      "run": "__jet.beat(1)"
+    },
+    {
+      "id": "f1~beat2",
+      "kind": "part",
+      "hash": "#f1",
+      "run": "__jet.beat(2)"
+    },
+    {
+      "id": "f1~beat3",
+      "kind": "part",
+      "hash": "#f1",
+      "run": "__jet.beat(3)"
+    },
+    {
+      "id": "f1~beat4",
+      "kind": "part",
+      "hash": "#f1",
+      "run": "__jet.beat(4)"
+    },
+    {
+      "id": "f1~beat5",
+      "kind": "part",
+      "hash": "#f1",
+      "run": "__jet.beat(5)"
+    },
+    {
+      "id": "f1~beat6",
+      "kind": "part",
+      "hash": "#f1",
+      "run": "__jet.beat(6)"
+    },
+    {
+      "id": "overlay-map",
+      "kind": "sheet",
+      "hash": "#home",
+      "run": "__jet.open('map')"
+    },
+    {
+      "id": "overlay-search",
+      "kind": "sheet",
+      "hash": "#home",
+      "run": "__jet.open('search')"
+    },
+    {
+      "id": "overlay-view",
+      "kind": "sheet",
+      "hash": "#home",
+      "run": "__jet.open('view')"
+    }
+  ],
+  "hash": {
+    "sources": "e06137237a2157dc590d5c766bd8adcf8ccc6f9bea9315616ed894255e7d9992",
+    "out": "f78c6ca5fdf41c9bbca2aca86ab1a0b9fece189817b52698fce64d77fa5fc712",
+    "deps": "f516b7812a1dd0f813e953de0e881afd43729134dd00bc62e1ae028bdc4f46d4"
+  },
+  "preflight": {
+    "needs": [
+      "python3"
+    ],
+    "missing": [],
+    "note": "Reads knowledge-tree/tree.json at build time (module F concepts and unlocks). Rebuild reproduces the committed index.html byte for byte (checked at origin/main b766ec5)."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__jet.selfTest()",
+    "stepRoutes": {
+      "module": "F",
+      "hash": "#{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "f6",
+      "detail": "capstone"
+    },
+    "realGpuId": "m00"
+  }
+}

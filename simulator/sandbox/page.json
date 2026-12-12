@@ -1,0 +1,232 @@
+{
+  "name": "Engine Workshop (sandbox)",
+  "entry": "simulator/sandbox/index.html",
+  "build": "node tools/build.mjs",
+  "legacy": false,
+  "sources": [
+    "simulator/sandbox/src/**"
+  ],
+  "deps": [
+    "kit/physics/gas.js",
+    "simulator/core/engine-sim.js",
+    "simulator/experimental/components.js",
+    "simulator/experimental/src/models.js",
+    "simulator/experimental/src/xthermo.js"
+  ],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "tpl-turbojet",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('turbojet')"
+    },
+    {
+      "id": "tpl-turbofan",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('turbofan')"
+    },
+    {
+      "id": "tpl-geared",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('geared')"
+    },
+    {
+      "id": "tpl-widebody",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('widebody')"
+    },
+    {
+      "id": "tpl-turboprop",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('turboprop')"
+    },
+    {
+      "id": "tpl-turboshaft",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('turboshaft')"
+    },
+    {
+      "id": "tpl-fighter",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('fighter')"
+    },
+    {
+      "id": "tpl-turbojetAB",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('turbojetAB')"
+    },
+    {
+      "id": "tpl-supercruise",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('supercruise')"
+    },
+    {
+      "id": "tpl-ramjet",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('ramjet')"
+    },
+    {
+      "id": "tpl-scramjet",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('scramjet')"
+    },
+    {
+      "id": "tpl-hybrid",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('hybrid')"
+    },
+    {
+      "id": "tpl-efan",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('efan')"
+    },
+    {
+      "id": "tpl-hydrogen",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('hydrogen')"
+    },
+    {
+      "id": "tpl-precooled",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('precooled')"
+    },
+    {
+      "id": "tpl-rde",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('rde')"
+    },
+    {
+      "id": "tpl-recuperated",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('recuperated')"
+    },
+    {
+      "id": "tpl-openrotor",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('openrotor')"
+    },
+    {
+      "id": "tpl-blank",
+      "kind": "step",
+      "hash": "#nocoach",
+      "run": "__wsAPI.loadTemplate('blank')"
+    },
+    {
+      "id": "tab-pBin",
+      "kind": "tab",
+      "hash": "#nocoach",
+      "run": "__wsAPI.switchTab('pBin')"
+    },
+    {
+      "id": "tab-pPart",
+      "kind": "tab",
+      "hash": "#nocoach",
+      "run": "__wsAPI.switchTab('pPart')"
+    },
+    {
+      "id": "tab-pRes",
+      "kind": "tab",
+      "hash": "#nocoach",
+      "run": "__wsAPI.switchTab('pRes')"
+    },
+    {
+      "id": "tab-pCmp",
+      "kind": "tab",
+      "hash": "#nocoach",
+      "run": "__wsAPI.switchTab('pCmp')"
+    },
+    {
+      "id": "tab-pFly",
+      "kind": "tab",
+      "hash": "#nocoach",
+      "run": "__wsAPI.switchTab('pFly')"
+    },
+    {
+      "id": "view-3d",
+      "kind": "view",
+      "hash": "#nocoach",
+      "run": "__wsAPI.setView('3d')"
+    },
+    {
+      "id": "view-wire",
+      "kind": "view",
+      "hash": "#nocoach",
+      "run": "__wsAPI.setView('wire')"
+    },
+    {
+      "id": "view-fly",
+      "kind": "view",
+      "hash": "#nocoach",
+      "run": "__wsAPI.setView('fly')"
+    },
+    {
+      "id": "modal-mStart",
+      "kind": "sheet",
+      "hash": "#nocoach",
+      "run": "__wsAPI.openModal('mStart')"
+    },
+    {
+      "id": "modal-mCh",
+      "kind": "sheet",
+      "hash": "#nocoach",
+      "run": "__wsAPI.openModal('mCh')"
+    },
+    {
+      "id": "modal-mShare",
+      "kind": "sheet",
+      "hash": "#nocoach",
+      "run": "__wsAPI.openModal('mShare')"
+    }
+  ],
+  "hash": {
+    "sources": null,
+    "out": null,
+    "deps": "777b8ca972acc61cb11f8a3c3b6b562924043fc67f314b3e8ee15cea056b28af"
+  },
+  "preflight": {
+    "needs": [
+      "node"
+    ],
+    "missing": [],
+    "note": "Built by tools/build.mjs (inlines kit/physics/gas.js and its own src files). Loads ../core/engine-sim.js and three files of the Experimental lab at run time (each optional)."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "selftest": "SandboxPhysics.selfTest(()=>{})",
+    "selftestHash": "#nocoach",
+    "views": {
+      "first": "first",
+      "deep": "tab-pRes",
+      "detail": "view-wire"
+    },
+    "realGpuId": "workshop"
+  }
+}

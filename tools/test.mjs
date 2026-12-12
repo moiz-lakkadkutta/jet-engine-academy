@@ -1,25 +1,85 @@
 #!/usr/bin/env node
-/* Runs every kit and model check, then confirms each built page matches its sources.
+/* Runs every kit and model check, then confirms each built page matches its sources, every page folder is
+   registered, every page's recorded hashes are current, and every page that runs on the simulator core
+   still passes its own node tests.
    Usage: node tools/test.mjs   (exits non-zero on any failure) */
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+/* [name, args, options]; options.counted: the script prints "N passed, M failed" but may exit 0 on failure,
+   so the step also needs "0 failed" in its output */
 const steps = [
   ['kit physics self-test', ['kit/physics/gas.js']],
   ['kit physics vs published reference data', ['kit/physics/validation.js']],
+  /* design system (kit/DESIGN.md): JetTemp anchors, lightness, contrast and colour-vision checks, tokens in step;
+     JetTheme precedence and the pre-paint snippet */
+  ['kit JetTemp and design tokens', ['kit/ui/test/temp.test.js'], { counted: true }],
+  ['kit JetTheme and pre-paint snippet', ['kit/ui/test/theme.test.js'], { counted: true }],
+  /* shared 3D: kit/3d/geom.js (pure geometry), kit/ui/stage3d.js (stage shell: keyboard orbit, pixel ratio,
+     frame watchdog), and kit/3d/test.mjs (geometry purity, stage.js state, 40 up + 40 down presses stay within
+     38–122°, the pages on kit/3d carry no own copies) */
+  ['kit 3D geometry self-test', ['kit/3d/geom.js'], { counted: true }],
+  ['kit 3D stage shell self-test', ['kit/ui/stage3d.js'], { counted: true }],
+  ['kit 3D purity, state and pages', ['kit/3d/test.mjs'], { counted: true }],
   ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js']],
+  /* JetRef (kit/reference): the drift test recomputes ESN 011 from the tree model without writing and compares every
+     model entry exactly after rounding to its sig; every value has a source; no orphan or missing keys. Regenerate
+     with node tools/reference.mjs. */
+  ['JetRef drift (reference-engine.json)', ['tools/reference.mjs', '--check'], { counted: true }],
+  ['JetRef self-test', ['kit/reference/reference.js'], { counted: true }],
+  /* continuity rules (glossary, notation, units, ESN 011 numbers) over every page's sources: report mode for pages in
+     tools/continuity-baseline.json (shrink-only, counts may never grow), strict for the rest */
+  /* JetStory (kit/story): story.js mirrors design/story.md §3, §5 and §6 word for word and tree.json's keys and concepts */
+  ['JetStory mirrors story.md', ['kit/story/test.js'], { counted: true }],
+  /* JetCourse (kit/course): concepts.js generated from tree.json; registry, links, #jp= progress code and its hardening,
+     union merge, deck pass-through, storage fallback, migrated pages carry the course bar */
+  ['JetCourse concepts.js vs tree.json', ['tools/course.mjs', '--check'], { counted: true }],
+  ['JetCourse registry, links and progress code', ['kit/course/test.js'], { counted: true }],
+  ['continuity rules self-test', ['tools/continuity.mjs', '--self-test'], { counted: true }],
+  ['continuity (no drift growth)', ['tools/continuity.mjs']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
   ['engine simulator core (bundle, standalone)', ['tools/run-standalone.mjs', 'simulator/core/engine-sim.js']],
+  /* the simulator standard (kit/sim, plan step 6): units, safe JSON, model and deck-field registries, panel and assumptions
+     (pure parts); the engine deck's hardening cases and exact round trip; the Workshop registry adapter (d10a) */
+  ['kit/sim units, registries, panel, assumptions', ['kit/sim/test/sim.test.js'], { counted: true }],
+  ['kit/sim engine deck (hardening, round trip)', ['kit/sim/test/deck.test.js'], { counted: true }],
+  ['kit/sim Match the real engine (Engine Lab)', ['kit/sim/test/match.test.js'], { counted: true }],
+  ['kit/sim Workshop adapter (d10a)', ['kit/sim/test/workshop.test.js'], { counted: true }],
   ['experimental engines lab physics', ['simulator/experimental/test/run.js']],
   ['sandbox physics self-test', ['simulator/sandbox/src/sandbox-physics.js']],
-  ['built pages up to date', ['tools/build.mjs', '--check']]
+  ['built pages up to date', ['tools/build.mjs', '--check']],
+  /* page registry: every page folder (knowledge-tree, modules/*, simulator/* but core, hub) has an entry and a page.json */
+  ['page registry folder glob and exclusions', ['tools/registry.mjs', '--self-test']],
+  ['page registry complete', ['tools/registry.mjs', '--check']],
+  /* legacy pages: sources, out and deps; migrated pages: deps. A change to simulator/core/engine-sim.js or a kit
+     file flags every page that depends on it. */
+  ['page hashes current (page.json)', ['tools/page-hash.mjs', '--check']],
+  /* core consumers: node tests of pages that run on simulator/core/engine-sim.js (the Experimental lab's is above).
+     Browser-only, not run here: simulator/shape-lab/tests/ui-smoke.mjs (Playwright + Chromium). The Engine Lab
+     (simulator/lab) and Engine Workbench (simulator/workbench) have no self-test, node or browser, and their scripts
+     need a DOM; kit/sim/test/consumers.test.js checks in node that every core member, preset and engine method they
+     use exists in the bundle. The Workshop (simulator/sandbox) loads the core only in the browser (its node self-test
+     above does not). */
+  ['core consumer: Workbench and Lab API use', ['kit/sim/test/consumers.test.js'], { counted: true }],
+  ['core consumer: Life Lab', ['simulator/life/tests/run.js'], { counted: true }],
+  ['core consumer: Shape Lab core bridge', ['simulator/shape-lab/core-bridge.js'], { counted: true }],
+  ['core consumer: Shape Lab numbers', ['simulator/shape-lab/tests/numbers.mjs'], { counted: true }],
+  /* Transients (simulator/transients): engine, FADEC and scenario tests in node (~1 min) */
+  ['Transients node tests', ['simulator/transients/tests.js'], { counted: true }],
+  /* QA harness (tools/qa): node-only parts. The determinism shim and the loop probe against fake windows, and the
+     page.json routes generated from knowledge-tree/tree.json. Browser runs (node tools/qa/qa.mjs tier1) are not here. */
+  ['QA harness units (clock shim, loop probe)', ['tools/qa/test/units.mjs'], { counted: true }],
+  ['QA page routes match their sources', ['tools/qa/routes.mjs', '--check']]
 ];
 let bad = 0;
-for (const [name, args] of steps) {
+for (const [name, args, opt = {}] of steps) {
   const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
-  const last = (r.stdout || '').trim().split('\n').pop();
-  console.log(`${r.status === 0 ? 'ok  ' : 'FAIL'}  ${name.padEnd(42)} ${last}`);
-  if (r.status !== 0) { bad++; process.stdout.write(r.stdout + r.stderr); }
+  const out = (r.stdout || '').trim();
+  const lines = out.split('\n');
+  const last = opt.counted ? (lines.filter(l => /\d+ passed, \d+ failed/.test(l)).pop() || lines.pop()) : lines.pop();
+  const ok = r.status === 0 && (!opt.counted || /(^|\D)0 failed/.test(last));
+  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name.padEnd(42)} ${last}`);
+  if (!ok) { bad++; process.stdout.write(r.stdout + r.stderr); }
 }
 process.exitCode = bad ? 1 : 0;

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-course-page="hub">
+<head>
+<script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
+<meta charset="utf-8">
+<title>Jet Engine Academy</title>
+<meta name="description" content="A course on jet engines from first principles to research, told as the story of one engine, ESN 011: a knowledge tree, thirteen chapters, proving-ground simulators and a finale where you build your own engine.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="../../kit/ui/tokens.css" data-inline>
+<link rel="stylesheet" href="../../kit/ui/coursebar.css" data-inline>
+<link rel="stylesheet" href="hub.css" data-inline>
+<script src="../../kit/ui/theme.js" data-inline></script>
+<script src="../../kit/story/story.js" data-inline></script>
+<script src="../../kit/course/concepts.js" data-inline></script>
+<script src="../../kit/course/course.js" data-inline></script>
+<script src="../../kit/ui/coursebar.js" data-inline></script>
+</head>
+<body>
+<main id="hub">
+  <section class="hero" aria-labelledby="hub-title">
+    <div class="wrap">
+      <p class="kicker">The story of one engine</p>
+      <h1 id="hub-title" class="display">Jet Engine Academy</h1>
+      <p class="lede">Follow ESN 011 from its first breath of air to its last overhaul, one job at a time. Every chapter signs a line of its traveller. At the end, the bench is yours.</p>
+      <div id="primary" class="primary-slot"></div>
+      <p id="note" class="note" role="status"></p>
+    </div>
+  </section>
+  <div class="sheet">
+    <div class="wrap">
+      <section id="finale" class="finale" hidden aria-labelledby="finale-h"></section>
+      <section aria-labelledby="acts-h">
+        <h2 id="acts-h" class="h2">The acts</h2>
+        <ol id="acts" class="acts"></ol>
+      </section>
+      <section aria-labelledby="trav-h" class="trav">
+        <h2 id="trav-h" class="h2">ESN 011's traveller</h2>
+        <p class="sub">Every engine carries a traveller: the card each shop signs before it moves on. A chapter's line is signed when you have learned every concept in it.</p>
+        <ol id="traveller" class="lines"></ol>
+      </section>
+      <footer class="foot">
+        <p>Your progress stays in this browser. To carry it to another, use <button type="button" id="code-link" class="textbtn" aria-haspopup="dialog">your progress code</button>.</p>
+        <p><a href="https://github.com/moiz-lakkadkutta/jet-engine-academy#readme">About the course and its sources</a></p>
+      </footer>
+    </div>
+  </div>
+</main>
+<script src="hub.js" data-inline></script>
+</body>
+</html>

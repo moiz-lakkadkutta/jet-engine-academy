@@ -1,0 +1,148 @@
+{
+  "name": "Turbomachinery aerodynamics",
+  "entry": "modules/05-turbomachinery/index.html",
+  "build": "python3 modules/05-turbomachinery/src/build.py",
+  "legacy": true,
+  "sources": [
+    "modules/05-turbomachinery/src/**"
+  ],
+  "deps": [],
+  "cdn": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+  ],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "#home"
+    },
+    {
+      "id": "analogies",
+      "kind": "view",
+      "hash": "#analogies"
+    },
+    {
+      "id": "home~2d",
+      "kind": "view",
+      "hash": "#home",
+      "run": "__turbo.setHero({view:'2d'})"
+    },
+    {
+      "id": "m1",
+      "kind": "step",
+      "hash": "#m1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m2",
+      "kind": "step",
+      "hash": "#m2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m3",
+      "kind": "step",
+      "hash": "#m3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m4",
+      "kind": "step",
+      "hash": "#m4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m5",
+      "kind": "step",
+      "hash": "#m5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m6",
+      "kind": "step",
+      "hash": "#m6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m7",
+      "kind": "step",
+      "hash": "#m7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m8",
+      "kind": "step",
+      "hash": "#m8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m9",
+      "kind": "step",
+      "hash": "#m9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m10",
+      "kind": "step",
+      "hash": "#m10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m11",
+      "kind": "step",
+      "hash": "#m11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m12",
+      "kind": "step",
+      "hash": "#m12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "m13",
+      "kind": "step",
+      "hash": "#m13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "lab",
+      "kind": "lab",
+      "hash": "#lab"
+    }
+  ],
+  "hash": {
+    "sources": "e30b3e8bbf412738dc57e340ca55d05ed1116976c479f54cf87cdd281f4a20b9",
+    "out": "36884ca8fb9283198e7233e00c825ed75fda421b52b7c0f8a934fa6102dae6eb",
+    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preflight": {
+    "needs": [
+      "python3"
+    ],
+    "missing": [],
+    "note": "Rebuild reproduces the committed index.html byte for byte (checked at b766ec5)."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__turbo.selfTest()",
+    "stepRoutes": {
+      "module": "M",
+      "hash": "#{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "m4",
+      "detail": "lab"
+    },
+    "realGpuId": "m05"
+  }
+}

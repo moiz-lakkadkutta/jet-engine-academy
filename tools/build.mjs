@@ -10,7 +10,8 @@
    Paths are relative to the source page. Everything else (CDN scripts, fonts) is left alone.
 
    Usage:
-     node tools/build.mjs            build every page in tools/pages.json
+     node tools/build.mjs            build every page in tools/pages.json that has src or bundle (registry-only
+                                     entries and legacy pages, which keep their own build, are skipped)
      node tools/build.mjs --check    fail if any built page is out of date with its sources
      node tools/build.mjs <src> <out>  build one page
 
@@ -42,15 +43,20 @@ export function build(srcPath) {
   const src = resolve(srcPath), base = dirname(src);
   let html = readFileSync(src, 'utf8');
   const used = [];
+  /* inlined scripts are held aside while the link pass runs, so a <link … data-inline> written inside an inlined
+     file (a usage comment, say) is left as text and never inlined into it */
+  const held = [], tag = i => `\u0000jet-inline-${i}\u0000`;
   html = html.replace(SCRIPT_RE, (m, a, href, b, c) => {
     const f = resolve(base, href); used.push(rel(f));
     const attrs = (a + b + c).replace(/\s+/g, ' ').trim();
-    return `<script${attrs ? ' ' + attrs : ''} data-src="${rel(f)}">\n${safeJs(read(f, src)).replace(/\s+$/, '')}\n</script>`;
+    held.push(`<script${attrs ? ' ' + attrs : ''} data-src="${rel(f)}">\n${safeJs(read(f, src)).replace(/\s+$/, '')}\n</script>`);
+    return tag(held.length - 1);
   });
   html = html.replace(LINK_RE, (m, a, href) => {
     const f = resolve(base, href); used.push(rel(f));
     return `<style data-src="${rel(f)}">\n${safeCss(read(f, src)).replace(/\s+$/, '')}\n</style>`;
   });
+  html = html.replace(/\u0000jet-inline-(\d+)\u0000/g, (m, i) => held[+i]);
   const stamp = `<!-- built by tools/build.mjs from ${rel(src)}; inlined: ${used.join(', ') || 'nothing'}. Edit the sources, not this file. -->\n`;
   html = html.replace(/^(<!DOCTYPE[^>]*>\s*)?/i, d => (d || '') + stamp);
   return { html, used };
@@ -71,7 +77,7 @@ function main(argv) {
   const check = argv.includes('--check');
   const args = argv.filter(a => !a.startsWith('--'));
   const pages = args.length === 2 ? [{ src: args[0], out: args[1] }]
-    : JSON.parse(readFileSync(resolve(ROOT, 'tools/pages.json'), 'utf8')).pages.map(p => p.bundle ? { bundle: p.bundle, out: resolve(ROOT, p.out) } : { src: resolve(ROOT, p.src), out: resolve(ROOT, p.out) });
+    : JSON.parse(readFileSync(resolve(ROOT, 'tools/pages.json'), 'utf8')).pages.filter(p => (p.src || p.bundle) && !p.legacy).map(p => p.bundle ? { bundle: p.bundle, out: resolve(ROOT, p.out) } : { src: resolve(ROOT, p.src), out: resolve(ROOT, p.out) });
   let stale = 0;
   for (const p of pages) {
     const { html, used } = p.bundle ? bundle(p.bundle) : build(p.src);

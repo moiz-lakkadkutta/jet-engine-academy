@@ -1,0 +1,45 @@
+/* Jet Engine Academy kit · ui/coursebar.css
+   The course bar (kit/DESIGN.md §6) and the progress-code dialog of kit/ui/coursebar.js, styled only from
+   kit/ui/tokens.css. Every class starts with jcb-. The bar floats over the stage at the top, var(--bar-h) high,
+   on the sheet surface of the current theme with --s-border along its bottom edge, at --z-bar.
+   Phone (below 600 px, --bp-phone): previous, title, next and an overflow menu (hub, related simulator, theme,
+   progress code). From 600 px: hub, previous, title, next, related simulator, theme, progress code.
+   No accent here: the accent means "selected" only (d8a). */
+.jcb{position:fixed;top:0;left:0;right:0;height:var(--bar-h);z-index:var(--z-bar);display:flex;align-items:center;gap:var(--sp-1);padding:0 var(--sp-2);
+  background:var(--sheet);color:var(--s-ink);border-bottom:var(--s-border);font-family:var(--f-ui);font-size:var(--fs-min);box-sizing:border-box}
+@supports (backdrop-filter:blur(8px)){.jcb{background:color-mix(in srgb,var(--sheet) 88%,transparent);backdrop-filter:blur(12px)}}
+.jcb-item{display:inline-flex;align-items:center;justify-content:center;min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-3);box-sizing:border-box;
+  border:0;border-radius:var(--r-s);background:transparent;color:var(--s-ink);font:inherit;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer;
+  transition:background var(--t-fast) var(--ease-out)}
+.jcb-item:hover{background:var(--tile)}
+.jcb-item:focus-visible,.jcb-btn:focus-visible,.jcb-field:focus-visible,.jcb-dialog h2:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.jcb-item[disabled]{color:var(--s-ink-3);cursor:default;background:transparent}
+.jcb-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-weight:600;font-size:var(--fs-body)}
+.jcb-next{font-weight:600}
+.jcb-morewrap{position:relative}
+.jcb-menu{position:absolute;right:0;top:calc(100% + var(--sp-1));min-width:220px;display:flex;flex-direction:column;padding:var(--sp-1);
+  background:var(--surface);border:var(--s-border);border-radius:var(--r-m);box-shadow:var(--shadow-pop)}
+.jcb-menu[hidden]{display:none}
+.jcb-mi{justify-content:flex-start;width:100%}
+@media (max-width:599.98px){.jcb-wide{display:none}}
+@media (min-width:600px){.jcb-morewrap{display:none}.jcb{padding:0 var(--sp-3)}}
+
+.jcb-scrim{position:fixed;inset:0;z-index:var(--z-dialog);background:rgba(12,15,20,.55);display:flex;align-items:center;justify-content:center;padding:var(--sp-4)}
+.jcb-dialog{width:min(100%,460px);max-height:calc(100vh - 2*var(--sp-4));overflow:auto;box-sizing:border-box;padding:var(--sp-5);border-radius:var(--r-l);
+  background:var(--sheet);color:var(--s-ink);border:var(--s-border);font-family:var(--f-ui);font-size:var(--fs-body);line-height:1.5}
+.jcb-dialog h2{margin:0 0 var(--sp-2);font-size:var(--fs-h3);font-weight:600;border-radius:var(--r-s)}
+.jcb-dialog h3{margin:var(--sp-4) 0 var(--sp-2);font-size:var(--fs-body);font-weight:600}
+.jcb-dialog p{margin:0 0 var(--sp-2);color:var(--s-ink-2)}
+.jcb-row{display:flex;gap:var(--sp-2);align-items:stretch}
+.jcb-field{flex:1 1 auto;min-width:0;min-height:var(--ctl-h);box-sizing:border-box;padding:0 var(--sp-3);border:var(--s-border);border-radius:var(--r-s);
+  background:var(--surface);color:var(--s-ink);font-family:var(--f-mono);font-size:var(--fs-min);font-variant-numeric:tabular-nums}
+.jcb-btn{min-height:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);
+  font:inherit;font-size:var(--fs-min);font-weight:600;cursor:pointer;white-space:nowrap}
+.jcb-btn:hover{background:var(--tile)}
+.jcb-primary{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink)}
+.jcb-primary:hover{background:var(--s-ink-2)}
+.jcb-dialog > .jcb-btn:last-child{margin-top:var(--sp-4)}
+.jcb-msg{min-height:1.5em;font-size:var(--fs-min)}
+.jcb-msg.jcb-err{color:var(--s-ink)}
+.jcb-msg.jcb-err::before{content:"\26A0\FE0E  "}
+@media (prefers-reduced-motion:reduce){.jcb-item,.jcb-btn{transition:none}}
