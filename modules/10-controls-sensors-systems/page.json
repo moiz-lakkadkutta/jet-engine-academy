@@ -8,7 +8,10 @@
     "modules/10-controls-sensors-systems/tools/min/package.json",
     "modules/10-controls-sensors-systems/src/**"
   ],
-  "deps": [],
+  "deps": [
+    "kit/3d/geom.js",
+    "kit/3d/stage.js"
+  ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
@@ -158,9 +161,9 @@
     }
   ],
   "hash": {
-    "sources": "051c5d15d1eb1b3daca89f89676c8ff5fcaaa31069480d27672d1066d98065cb",
-    "out": "9a0b85f1a00e11aa399cd800e2459aedef011c138382526f5ef7124a542f42ed",
-    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "sources": "b3a15b2bc0fda9f2fe7a21bd5aa25e33043775477b84af0fa0f440607b72b2c5",
+    "out": "1743fd41d1710a6a7422db3914ee9877ea81de475d14acaf46f8d5b2a6ba82e3",
+    "deps": "eecdabbd371393a3ace3e3607b9effdc2c94ba8ee3b763562e35efa9b68e3aa2"
   },
   "preflight": {
     "needs": [
@@ -172,7 +175,7 @@
       "csso",
       "@jridgewell/trace-mapping"
     ],
-    "note": "The default build minifies and fails without tools/min/node_modules; `--raw` builds unminified. It also writes test/bundle.js (ignored)."
+    "note": "The default build minifies and fails without tools/min/node_modules; `--raw` builds unminified. It also writes test/bundle.js (ignored). tools/build.js inlines kit/3d/geom.js and kit/3d/stage.js ahead of src/*.js."
   },
   "qa": {
     "routeNav": "hashchange",

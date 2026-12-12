@@ -16,6 +16,12 @@ const steps = [
      JetTheme precedence and the pre-paint snippet */
   ['kit JetTemp and design tokens', ['kit/ui/test/temp.test.js'], { counted: true }],
   ['kit JetTheme and pre-paint snippet', ['kit/ui/test/theme.test.js'], { counted: true }],
+  /* shared 3D: kit/3d/geom.js (pure geometry), kit/ui/stage3d.js (stage shell: keyboard orbit, pixel ratio,
+     frame watchdog), and kit/3d/test.mjs (geometry purity, stage.js state, 40 up + 40 down presses stay within
+     38–122°, the pages on kit/3d carry no own copies) */
+  ['kit 3D geometry self-test', ['kit/3d/geom.js'], { counted: true }],
+  ['kit 3D stage shell self-test', ['kit/ui/stage3d.js'], { counted: true }],
+  ['kit 3D purity, state and pages', ['kit/3d/test.mjs'], { counted: true }],
   ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js']],
   /* JetRef (kit/reference): the drift test recomputes ESN 011 from the tree model without writing and compares every
      model entry exactly after rounding to its sig; every value has a source; no orphan or missing keys. Regenerate

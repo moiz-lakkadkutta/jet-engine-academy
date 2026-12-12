@@ -1,4 +1,5 @@
-/* ===== Lifted verbatim from knowledge-tree/index.html (One Breath): ramp, engine profile, shells, blades, build, effects, renderer ===== */
+/* ===== Lifted from knowledge-tree (One Breath): ramp, engine profile, shells, build, effects. The geometry maths, solids, materials,
+   blades and renderer come from the kit: kit/3d/geom.js (JetGeom) and kit/3d/stage.js (Jet3D), inlined by tools/build.js ===== */
 const RAMP = [[0, '#3f9cff'], [.15, '#8fd0ff'], [.37, '#ffd9a0'], [.60, '#ff9a3c'], [.82, '#ff4f00'], [1, '#fff1d6']]
   .map(([t, h]) => [t, parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
 const tOfT = T => clamp((T - 15) / 1585, 0, 1);
@@ -40,176 +41,16 @@ const PROFILE = {
 };
 const CORNER_X = { coreOuter: [-0.15, 0.05, 0.85, 1.00], coreInner: [-0.15, 0.05, 0.85, 1.00] };
 
-/* centripetal Catmull-Rom, 6 samples per segment, sharp at given points */
-function crPiece(P) {
-  if (P.length < 3) return P.map(p => p.slice());
-  const out = [], n = P.length;
-  const get = i => i < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : i >= n ? [2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]] : P[i];
-  const tj = (ti, a, b) => ti + Math.pow(Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-6, 0.5);
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = get(i - 1), p1 = P[i], p2 = P[i + 1], p3 = get(i + 2);
-    const t0 = 0, t1 = tj(t0, p0, p1), t2 = tj(t1, p1, p2), t3 = tj(t2, p2, p3);
-    for (let s = 0; s < 6; s++) {
-      const t = t1 + (t2 - t1) * s / 6;
-      const L = (a, b, ta, tb) => [((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta), ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta)];
-      const A1 = L(p0, p1, t0, t1), A2 = L(p1, p2, t1, t2), A3 = L(p2, p3, t2, t3);
-      const B1 = L(A1, A2, t0, t2), B2 = L(A2, A3, t1, t3);
-      out.push(L(B1, B2, t1, t2));
-    }
-  }
-  out.push(P[n - 1].slice());
-  return out;
-}
-function smoothLine(P, corners) {
-  corners = corners || [];
-  const cut = [0];
-  P.forEach((p, i) => { if (i > 0 && i < P.length - 1 && corners.some(c => Math.abs(c - p[0]) < 1e-6)) cut.push(i); });
-  cut.push(P.length - 1);
-  let out = [];
-  for (let k = 0; k < cut.length - 1; k++) {
-    const piece = crPiece(P.slice(cut[k], cut[k + 1] + 1));
-    out = out.concat(k ? piece.slice(1) : piece);
-  }
-  return out;
-}
+/* engine geometry maths (profile lines, loops, aerofoils, blade loft): kit/3d/geom.js (JetGeom) */
+const { crPiece, smoothLine, sliceLine, simplify, simplifyClosed, signedArea, offsetLoop, bandLoop, axisLoop, rectLoop, section, quad3, spanAt, loftBlade } = JetGeom;
 const L = {};
 ['fanCaseIn', 'cowlOut', 'spinner', 'coreCowlOut', 'coreOuter', 'coreInner', 'plug', 'linerOuter', 'linerInner'].forEach(k => L[k] = smoothLine(PROFILE[k], CORNER_X[k]));
 L.fanHub = PROFILE.fanHub.map(p => p.slice());
 L.linerDome = PROFILE.linerDome.map(p => p.slice());
 /* lip loop: smooth the curved part, keep the two joints at x = -4.25 sharp */
 L.lip = (() => { const P = PROFILE.lip; const open = [5, 6, 7, 8, 9, 0, 1, 2, 3, 4].map(i => P[i]); return smoothLine(open); })();
-
-function radiusAt(line, x) {
-  if (typeof line === 'string') line = L[line];
-  const n = line.length;
-  if (x <= line[0][0]) return line[0][1];
-  if (x >= line[n - 1][0]) return line[n - 1][1];
-  let lo = 0, hi = n - 1;
-  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (line[m][0] <= x) lo = m; else hi = m; }
-  const a = line[lo], b = line[hi], dx = b[0] - a[0];
-  return dx < 1e-9 ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / dx;
-}
-function sliceLine(line, x0, x1) {
-  const out = [[x0, radiusAt(line, x0)]];
-  line.forEach(p => { if (p[0] > x0 + 1e-6 && p[0] < x1 - 1e-6) out.push(p.slice()); });
-  out.push([x1, radiusAt(line, x1)]);
-  /* keep vertical steps (two points at the same x): radiusAt picks max, so rebuild from the original where needed */
-  return out;
-}
-/* remove nearly collinear points to keep the triangle budget */
-function simplify(P, tol) {
-  if (P.length < 3) return P;
-  const keep = new Array(P.length).fill(false); keep[0] = keep[P.length - 1] = true;
-  (function rec(a, b) {
-    let md = 0, mi = -1; const [x0, y0] = P[a], [x1, y1] = P[b]; const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1e-9;
-    for (let i = a + 1; i < b; i++) { const d = Math.abs(dy * P[i][0] - dx * P[i][1] + x1 * y0 - y1 * x0) / len; if (d > md) { md = d; mi = i; } }
-    if (md > tol) { keep[mi] = true; rec(a, mi); rec(mi, b); }
-  })(0, P.length - 1);
-  return P.filter((p, i) => keep[i]);
-}
-function simplifyClosed(P, tol) {
-  let k = 1, md = 0; P.forEach((p, i) => { const d = Math.hypot(p[0] - P[0][0], p[1] - P[0][1]); if (d > md) { md = d; k = i; } });
-  const a = simplify(P.slice(0, k + 1), tol), b = simplify(P.slice(k).concat([P[0]]), tol);
-  return a.concat(b.slice(1, -1));
-}
-const signedArea = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
-
-/* offset a line by thickness to one side (+1 outward = larger r, -1 inward) and close it.
-   Returns {pts, tags}: tags[i] describes edge i -> i+1: 'a' base line, 'b' offset line, 'e' end cap */
-function offsetLoop(line, th, side) {
-  const n = line.length, off = [];
-  const segN = i => { const dx = line[i + 1][0] - line[i][0], dr = line[i + 1][1] - line[i][1], l = Math.hypot(dx, dr) || 1e-9; return [-dr / l, dx / l]; };
-  for (let i = 0; i < n; i++) {
-    let nx, nr;
-    if (i === 0) [nx, nr] = segN(0); else if (i === n - 1) [nx, nr] = segN(n - 2);
-    else {
-      const a = segN(i - 1), b = segN(i); nx = a[0] + b[0]; nr = a[1] + b[1]; const l = Math.hypot(nx, nr) || 1e-9; nx /= l; nr /= l;
-      const c = Math.max(0.5, nx * b[0] + nr * b[1]); nx /= c; nr /= c;
-    }
-    off.push([line[i][0] + nx * th * side, Math.max(0, line[i][1] + nr * th * side)]);
-  }
-  let pts = line.map(p => p.slice()).concat(off.slice().reverse());
-  let tags = [];
-  for (let i = 0; i < n - 1; i++) tags.push('a');
-  tags.push('e');
-  for (let i = 0; i < n - 1; i++) tags.push('b');
-  tags.push('e');
-  if (signedArea(pts) < 0) { pts = pts.reverse(); const t = tags.slice(0, -1).reverse(); t.push(tags[tags.length - 1]); tags = t; }
-  return { pts, tags, base: line, off };
-}
-/* closed loop from two lines over the same x range: lower line forward, upper line back */
-function bandLoop(lower, upper) {
-  const up = upper.slice(); if (Math.hypot(up[0][0] - lower[0][0], up[0][1] - lower[0][1]) < 1e-9) up.shift();
-  const pts = lower.map(p => p.slice()).concat(up.reverse().map(p => p.slice()));
-  const tags = pts.map((p, i) => i < lower.length - 1 ? 'a' : 'b');
-  return { pts, tags };
-}
-/* solid closed to the axis under a line */
-function axisLoop(line) {
-  const pts = [[line[0][0], 0]].concat(line.filter(p => true).map(p => p.slice()));
-  if (line[line.length - 1][1] > 1e-6) pts.push([line[line.length - 1][0], 0]);
-  const tags = pts.map(() => 'a');
-  return { pts: signedArea(pts) < 0 ? pts.reverse() : pts, tags };
-}
-const rectLoop = (x0, x1, r0, r1) => ({ pts: [[x0, r0], [x1, r0], [x1, r1], [x0, r1]], tags: ['a', 'e', 'b', 'e'] });
-
-/* ---------- aerofoil section (§4.6) ---------- */
-function section(chord, staggerDeg, camberDeg, tc, n) {
-  const m = 0.5 * Math.tan(camberDeg * Math.PI / 180 / 4);
-  const up = [], lo = [], us = [];
-  for (let k = 0; k <= n; k++) {
-    const u = (1 - Math.cos(Math.PI * k / n)) / 2;
-    const yc = 4 * m * u * (1 - u);
-    const yt = 5 * tc * (0.2969 * Math.sqrt(u) - 0.1260 * u - 0.3516 * u * u + 0.2843 * u * u * u - 0.1036 * u * u * u * u);
-    up.push([u, yc + yt]); lo.push([u, yc - yt]); us.push(u);
-  }
-  const s = staggerDeg * Math.PI / 180, cs = Math.cos(s), sn = Math.sin(s);
-  const loop = [], uu = [];
-  const put = (p, u) => { const x = p[0] - 0.5, y = p[1]; loop.push([chord * (x * cs - y * sn), chord * (x * sn + y * cs)]); uu.push(u); };
-  for (let k = 0; k <= n; k++) put(up[k], us[k]);
-  for (let k = n - 1; k >= 1; k--) put(lo[k], us[k]);
-  return { loop, u: uu, n };
-}
-const quad3 = (h, m, t, s) => h * (2 * s - 1) * (s - 1) + m * 4 * s * (1 - s) + t * s * (2 * s - 1);
-
-/* loft: returns plain arrays {pos, idx, lead} in local frame (a=+X, span=+Y, b=+Z) */
-function loftBlade(P, J, n, opts) {
-  opts = opts || {};
-  const pos = [], idx = [], lead = [];
-  const rings = [];
-  for (let j = 0; j < J; j++) {
-    const s = j / (J - 1);
-    const q = k => quad3(P[k][0], P[k][1], P[k][2], s);
-    const sec = section(q('chord'), q('stagger'), q('camber'), q('tc'), n);
-    const span = P.radius ? q('radius') : s;
-    const sw = P.sweep ? q('sweep') : 0, ln = P.lean ? q('lean') : 0;
-    const ring = [];
-    sec.loop.forEach((p, k) => {
-      let a = p[0] + sw + (opts.x || 0), b = p[1] + ln, y = span, z = b;
-      if (opts.wrap) { y = span * Math.cos(b / span); z = span * Math.sin(b / span); }
-      ring.push(pos.length / 3); pos.push(a, y, z); lead.push(sec.u[k] < 0.08 ? 1 : 0);
-    });
-    rings.push(ring);
-  }
-  const M = rings[0].length;
-  for (let j = 0; j < J - 1; j++) for (let k = 0; k < M; k++) {
-    const a = rings[j][k], b = rings[j][(k + 1) % M], c = rings[j + 1][(k + 1) % M], d = rings[j + 1][k];
-    idx.push(a, d, b, b, d, c);
-  }
-  /* caps with their own vertices (hard edge): pair upper[k] with lower[k] */
-  const cap = (ring, flip) => {
-    const base = pos.length / 3;
-    ring.forEach(i => { pos.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); lead.push(lead[i]); });
-    const U = k => base + k, Lo = k => k === 0 ? base : k === n ? base + n : base + 2 * n - k;
-    for (let k = 0; k < n; k++) {
-      const t1 = [U(k), U(k + 1), Lo(k + 1)], t2 = [U(k), Lo(k + 1), Lo(k)];
-      [t1, t2].forEach(t => { if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) return; if (flip) idx.push(t[0], t[2], t[1]); else idx.push(t[0], t[1], t[2]); });
-    }
-  };
-  cap(rings[J - 1], false);
-  if (opts.rootCap !== false) cap(rings[0], true);
-  return { pos, idx, lead };
-}
+/* radius of a profile line at x; a line may also be named by its key in L */
+const radiusAt = (line, x) => JetGeom.radiusAt(typeof line === 'string' ? L[line] : line, x);
 
 /* blade families (unit blades: chord 1, span 0..1) */
 const FAM = {
@@ -451,203 +292,13 @@ const DEG = Math.PI / 180;
 
 function col(hex) { return new T3.Color(hex); }
 
-/* ---------- revolveSolid (§4.5) ---------- */
-function revolveSolid(loop, p0, p1, segs, o) {
-  o = o || {};
-  const pts = loop.pts, tags = loop.tags || pts.map(() => 'a'), N = pts.length;
-  const full = (p1 - p0) >= 359.999;
-  const ns = Math.max(2, Math.ceil(segs * (p1 - p0) / 360));
-  const A0 = p0 * DEG, dA = (p1 - p0) * DEG / ns;
-  const B = [0, 1, 2].map(() => ({ pos: [], nor: [], uv: [], col: [], idx: [] }));
-  const en = [];
-  for (let i = 0; i < N; i++) { const a = pts[i], b = pts[(i + 1) % N]; const dx = b[0] - a[0], dr = b[1] - a[1], l = Math.hypot(dx, dr) || 1e-9; en.push([dr / l, -dx / l]); }
-  const cosLim = Math.cos(40 * DEG);
-  const vn = (i, e) => { const a = en[(i - 1 + N) % N], b = en[i]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[e]; };
-  const cfn = o.colorFn;
-  for (let i = 0; i < N; i++) {
-    const j = (i + 1) % N, pa = pts[i], pb = pts[j];
-    if (pa[1] < 1e-6 && pb[1] < 1e-6) continue;
-    if (Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) < 1e-7) continue;
-    const na = vn(i, i), nb = (() => { const a = en[i], b = en[j]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[i]; })();
-    const bk = B[(o.gasTag && tags[i] === o.gasTag) ? 2 : 0];
-    const base = bk.pos.length / 3;
-    const ca = cfn ? cfn(pa[0]) : null, cb = cfn ? cfn(pb[0]) : null;
-    for (let k = 0; k <= ns; k++) {
-      const ph = A0 + k * dA, c = Math.cos(ph), s = Math.sin(ph);
-      bk.pos.push(pa[0], pa[1] * c, pa[1] * s, pb[0], pb[1] * c, pb[1] * s);
-      bk.nor.push(na[0], na[1] * c, na[1] * s, nb[0], nb[1] * c, nb[1] * s);
-      bk.uv.push(pa[0] * 3, ph * Math.max(pa[1], .05) * 3, pb[0] * 3, ph * Math.max(pb[1], .05) * 3);
-      if (ca) bk.col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b); else bk.col.push(1, 1, 1, 1, 1, 1);
-    }
-    /* orientation from the first quad, intended normal = edge normal at that phi */
-    const ph = A0 + dA * .5, c = Math.cos(ph), s = Math.sin(ph);
-    const want = [en[i][0], en[i][1] * c, en[i][1] * s];
-    const P = q => [bk.pos[q * 3], bk.pos[q * 3 + 1], bk.pos[q * 3 + 2]];
-    const triN = (a, b, d) => { const A = P(a), Bv = P(b), C = P(d); const u = [Bv[0] - A[0], Bv[1] - A[1], Bv[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]]; return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; };
-    const a0 = base, b0 = base + 1, a1 = base + 2, b1 = base + 3;
-    const n1 = triN(a0, b0, b1), n2 = triN(a0, b1, a1);
-    const m1 = Math.hypot(...n1), m2 = Math.hypot(...n2);
-    const nn = m1 > m2 ? n1 : n2;
-    const flip = (nn[0] * want[0] + nn[1] * want[1] + nn[2] * want[2]) < 0;
-    const degA = pa[1] < 1e-6, degB = pb[1] < 1e-6;
-    for (let k = 0; k < ns; k++) {
-      const A = base + 2 * k, Bq = A + 1, A2 = A + 2, B2 = A + 3;
-      if (!degB) flip ? bk.idx.push(A, B2, Bq) : bk.idx.push(A, Bq, B2);
-      if (!degA) flip ? bk.idx.push(A, A2, B2) : bk.idx.push(A, B2, A2);
-    }
-  }
-  if (!full) {
-    const contour = pts.map(p => new T3.Vector2(p[0], p[1]));
-    const faces = T3.ShapeUtils.triangulateShape(contour, []);
-    [[p0, 1], [p1, -1]].forEach(([pd, sg]) => {
-      const ph = pd * DEG, c = Math.cos(ph), s = Math.sin(ph);
-      const nrm = [0, s * sg, -c * sg];
-      const bk = B[1], base = bk.pos.length / 3;
-      pts.forEach(p => { bk.pos.push(p[0], p[1] * c, p[1] * s); bk.nor.push(nrm[0], nrm[1], nrm[2]); bk.uv.push(p[0], p[1]); const cc = cfn ? cfn(p[0]) : null; cc ? bk.col.push(cc.r, cc.g, cc.b) : bk.col.push(1, 1, 1); });
-      faces.forEach(f => {
-        const A = [pts[f[0]][0], pts[f[0]][1] * c, pts[f[0]][1] * s], Bp = [pts[f[1]][0], pts[f[1]][1] * c, pts[f[1]][1] * s], C = [pts[f[2]][0], pts[f[2]][1] * c, pts[f[2]][1] * s];
-        const u = [Bp[0] - A[0], Bp[1] - A[1], Bp[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
-        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-        if (n[0] * nrm[0] + n[1] * nrm[1] + n[2] * nrm[2] < 0) bk.idx.push(base + f[0], base + f[2], base + f[1]); else bk.idx.push(base + f[0], base + f[1], base + f[2]);
-      });
-    });
-  }
-  return packBuckets(B);
-}
-function packBuckets(B) {
-  const g = new T3.BufferGeometry();
-  const pos = [], nor = [], uv = [], cl = [], idx = [];
-  let off = 0; const groups = [];
-  B.forEach((b, m) => {
-    const vb = pos.length / 3;
-    pos.push(...b.pos); nor.push(...b.nor); uv.push(...b.uv); cl.push(...b.col);
-    if (b.idx.length) { groups.push([idx.length, b.idx.length, m]); for (let i = 0; i < b.idx.length; i++) idx.push(b.idx[i] + vb); }
-  });
-  g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
-  g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
-  g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
-  groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
-  g.computeBoundingSphere(); g.computeBoundingBox();
-  return g;
-}
-/* merge geometries (each with groups 0..2) into one, grouped by material */
-function mergeByMaterial(items) {
-  const byMat = new Map();
-  items.forEach(({ geo, mats }) => geo.groups.forEach(gr => {
-    const m = mats[gr.materialIndex] || mats[0];
-    if (!byMat.has(m)) byMat.set(m, []);
-    byMat.get(m).push([geo, gr.start, gr.count]);
-  }));
-  const pos = [], nor = [], uv = [], cl = [], idx = [], groups = [], mats = [];
-  const vbase = new Map();
-  items.forEach(({ geo }) => {
-    vbase.set(geo, pos.length / 3);
-    const a = geo.attributes;
-    pos.push(...a.position.array); nor.push(...a.normal.array); uv.push(...a.uv.array); cl.push(...a.color.array);
-  });
-  byMat.forEach((list, m) => {
-    const s = idx.length;
-    list.forEach(([geo, st, cnt]) => { const ix = geo.index.array, vb = vbase.get(geo); for (let i = st; i < st + cnt; i++) idx.push(ix[i] + vb); });
-    groups.push([s, idx.length - s, mats.length]); mats.push(m);
-  });
-  const g = new T3.BufferGeometry();
-  g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
-  g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
-  g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
-  groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
-  g.computeBoundingSphere(); g.computeBoundingBox();
-  items.forEach(({ geo }) => geo.dispose());
-  return { geo: g, mats };
-}
-
-function concatGeos(list) {
-  const pos = [], nor = [], idx = []; let vb = 0;
-  list.forEach(g => { const p = g.attributes.position.array, nn = g.attributes.normal.array; pos.push(...p); nor.push(...nn); const n = p.length / 3; if (g.index) { const ix = g.index.array; for (let i = 0; i < ix.length; i++) idx.push(ix[i] + vb); } else for (let i = 0; i < n; i++) idx.push(vb + i); vb += n; g.dispose(); });
-  const out = new T3.BufferGeometry(); out.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3)); out.setIndex(idx); out.computeBoundingSphere(); return out;
-}
-/* ---------- textures (canvas) ---------- */
-function canvasTex(w, h, draw, srgb) {
-  const c = D_.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext && c.getContext('2d');
-  if (x) { try { draw(x, w, h); } catch (e) {} }
-  const t = new T3.CanvasTexture(c);
-  if (srgb) t.encoding = T3.sRGBEncoding;
-  return t;
-}
-function dotTex() {
-  const t = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#3a3f46'; x.fillRect(0, 0, w, h); x.fillStyle = '#1e2126'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(8 + i * 16 + (j % 2) * 8, 8 + j * 16, 3.2, 0, 7); x.fill(); } }, true);
-  t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(4, 4); return t;
-}
-function spiralTex() {
-  const t = canvasTex(256, 256, (x, w, h) => {
-    x.fillStyle = '#22262c'; x.fillRect(0, 0, w, h);
-    /* uv of the spinner: u = x*3 (axial), v = phi*r*3 -> draw a band that reads as a spiral on the cone */
-    x.strokeStyle = '#f4f1ea'; x.lineWidth = 18; x.lineCap = 'round';
-    x.beginPath(); for (let i = 0; i <= 60; i++) { const k = i / 60; x.lineTo(k * w, ((k * 1.5) % 1) * h); if (((k * 1.5) % 1) > .97) { x.stroke(); x.beginPath(); } } x.stroke();
-  }, true);
-  return t;
-}
-
-/* ---------- materials (§4.7) ---------- */
-const MATDEF = {
-  paint: { c: '#e9e6df', m: 0, r: .42, phys: 1, cc: .6, ccr: .25 },
-  paintSatin: { c: '#e9e6df', m: 0, r: .55, phys: 1, cc: .3, ccr: .4 },
-  alu: { c: '#dfe3e8', m: 1, r: .12, env: 1.0 },
-  ti: { c: '#8f969e', m: 1, r: .34, env: 1.1 },
-  steel: { c: '#7c838b', m: 1, r: .40 },
-  nickel: { c: '#6e6a66', m: 1, r: .48 },
-  nickelT: { c: '#ffffff', m: 1, r: .48, vc: 1 },
-  linerGas: { c: '#2a2e34', m: 0, r: .85, map: 'dots' },
-  composite: { c: '#ffffff', m: 0, r: .5, map: 'spiral' },
-  liner: { c: '#3a2a22', m: .6, r: .6, e: '#ff5a1f', ek: 2.6 },
-  cold: { c: '#3c6ea8', m: 0, r: .6 }, amber: { c: '#c9963a', m: 0, r: .6 }, red: { c: '#c4472b', m: 0, r: .6 },
-  fadec: { c: '#1d2126', m: .3, r: .55 },
-  bolt: { c: '#b9bec5', m: 1, r: .25 },
-  groove: { c: '#5d6066', m: 0, r: .6 },
-  harness: { c: '#2b3036', m: .2, r: .5 },
-  status: { c: '#123322', m: 0, r: .4, e: '#6cffb0', ek: 1.6 },
-  fan: { c: '#ffffff', m: 1, r: .34, vc: 1, env: 1.1 },
-  bladeC: { c: '#8f969e', m: 1, r: .36 },
-  bladeS: { c: '#7c838b', m: 1, r: .42 },
-  hpt: { c: '#6e6a66', m: 1, r: .45, e: '#ff3d00', ek: .9 },
-  lpt: { c: '#6e6a66', m: 1, r: .48, e: '#ff3d00', ek: .18 }
-};
-const TEX = {};
-const matCache = new Map();
-function makeMat(key, part, role, heatT, spool) {
-  const ck = [key, part, role, spool || '', heatT == null ? '' : Math.round(heatT * 3)].join('|');
-  if (matCache.has(ck)) return matCache.get(ck);
-  const d = MATDEF[key];
-  const P = { color: col(d.c), metalness: d.m, roughness: d.r, side: T3.FrontSide };
-  const m = d.phys ? new T3.MeshPhysicalMaterial(Object.assign(P, { clearcoat: d.cc, clearcoatRoughness: d.ccr })) : new T3.MeshStandardMaterial(P);
-  if (d.vc) m.vertexColors = true;
-  if (d.map === 'dots') { TEX.dots = TEX.dots || dotTex(); m.map = TEX.dots; m.roughnessMap = TEX.dots; }
-  if (d.map === 'spiral') { TEX.spiral = TEX.spiral || spiralTex(); m.map = TEX.spiral; }
-  m.envMapIntensity = (d.env || 0.9);
-  const rec = { m, key, part, role, spool: spool || null, base: m.color.clone(), baseM: d.m, baseR: d.r, env: m.envMapIntensity, e: d.e ? col(d.e) : null, ek: d.ek || 0, heatT: heatT == null ? .1 : heatT, k: { dim: 1, heat: 0, hov: 0, tint: 0, fade: 1 } };
-  m.userData.rec = rec;
-  E.mats.push(rec); matCache.set(ck, m);
-  return m;
-}
+/* ---------- solids, canvas textures, materials, blades: kit/3d/stage.js (Jet3D) ---------- */
+const { revolveSolid, packBuckets, mergeByMaterial, concatGeos, canvasTex, dotTex, spiralTex, bladeGeo } = Jet3D;
+const MATDEF = Jet3D.MATDEF;
+const MATS = Jet3D.materials(MATDEF, { onMake: rec => E.mats.push(rec) });
+const matCache = MATS.cache, makeMat = MATS.make;
 const heatTint = x => { const a = col('#6e6a66'), b = col('#8a6a4c'), c = col('#5b5f7a'); const t = clamp((x - 1.0) / 2.3, 0, 1); return t < .5 ? a.lerp(b, t * 2) : b.lerp(c, (t - .5) * 2); };
 
-/* ---------- blades ---------- */
-function bladeGeo(arr, withLead) {
-  const g = new T3.BufferGeometry();
-  g.setAttribute('position', new T3.Float32BufferAttribute(arr.pos, 3));
-  g.setIndex(arr.idx);
-  if (withLead) {
-    const tiC = col('#8f969e'), le = col('#c9ced4'); const c = [];
-    arr.lead.forEach(v => { const k = v ? le : tiC; c.push(k.r, k.g, k.b); });
-    g.setAttribute('color', new T3.Float32BufferAttribute(c, 3));
-  }
-  g.computeVertexNormals(); g.computeBoundingSphere();
-  return g;
-}
 function unitFamGeo(fam, tier) { const F = FAM[fam]; return bladeGeo(loftBlade(F, tier.J, tier.n, { rootCap: false }), false); }
 
 /* ---------- the build ---------- */
@@ -1044,77 +695,12 @@ function buildProxies() {
   E.groups.gNacelle.add(bx); E.proxies.push(bx);
 }
 
-const GL = { r: null, composer: null, bloom: null, final: null, pmrem: null, ok: false, lost: false };
-const FinalShader = {
-  uniforms: { tDiffuse: { value: null }, uRes: { value: null }, uCenter: { value: null }, uFrame: { value: 0 }, uGrain: { value: 1 } },
-  vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uRes;uniform vec2 uCenter;uniform float uFrame;uniform float uGrain;varying vec2 vUv;
-vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
-vec3 toSRGB(vec3 c){vec3 lo=c*12.92;vec3 hi=1.055*pow(max(c,vec3(0.0)),vec3(1.0/2.4))-0.055;return mix(lo,hi,step(vec3(0.0031308),c));}
-void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*1.05;c=aces(c);
- float hd=0.5*length(uRes);float d=length(gl_FragCoord.xy-uCenter)/hd;c*=1.0-0.22*smoothstep(0.55,1.05,d);
- float n=fract(sin(dot(gl_FragCoord.xy+vec2(uFrame*0.618,uFrame*0.377),vec2(12.9898,78.233)))*43758.5453);
- c*=1.0+(n-0.5)*0.024*uGrain;
- gl_FragColor=vec4(toSRGB(c),1.0);}`
-};
-function makeRenderer(canvas, tier) {
-  const useComposer = tier !== 'low' && T3.EffectComposer && T3.RenderPass && T3.UnrealBloomPass && T3.ShaderPass;
-  const r = new T3.WebGLRenderer({ canvas, antialias: !useComposer, alpha: false, powerPreference: 'high-performance' });
-  r.outputEncoding = T3.sRGBEncoding;
-  r.physicallyCorrectLights = false;
-  r.setClearColor(0x0c0f14, 1);
-  GL.r = r;
-  GL.isGL2 = !!(r.capabilities && r.capabilities.isWebGL2);
-  return { r, useComposer };
-}
-function setupComposer(scene, cam, tierName, w, h, dpr) {
-  disposeComposer();
-  const r = GL.r;
-  let type = T3.HalfFloatType;
-  if (!GL.isGL2 && !(r.extensions.has('OES_texture_half_float') && r.extensions.has('EXT_color_buffer_half_float'))) type = T3.UnsignedByteType;
-  if (GL.isGL2 && !r.extensions.has('EXT_color_buffer_float') && !r.extensions.has('EXT_color_buffer_half_float')) type = T3.UnsignedByteType;
-  const rt = new T3.WebGLRenderTarget(Math.round(w * dpr), Math.round(h * dpr), { type, samples: GL.isGL2 ? 4 : 0 });
-  const c = new T3.EffectComposer(r, rt);
-  c.addPass(new T3.RenderPass(scene, cam));
-  const div = tierName === 'high' ? 2 : 4;
-  const bloom = new T3.UnrealBloomPass(new T3.Vector2(Math.round(w * dpr / div), Math.round(h * dpr / div)), tierName === 'high' ? .55 : .45, .65, .92);
-  c.addPass(bloom);
-  const fin = new T3.ShaderPass(FinalShader);
-  fin.uniforms.uRes.value = new T3.Vector2(w * dpr, h * dpr); fin.uniforms.uCenter.value = new T3.Vector2(w * dpr / 2, h * dpr / 2);
-  c.addPass(fin);
-  r.toneMapping = T3.NoToneMapping;
-  GL.composer = c; GL.bloom = bloom; GL.final = fin; GL.bloomDiv = div;
-}
-function disposeComposer() {
-  if (!GL.composer) return;
-  try { GL.composer.renderTarget1.dispose(); GL.composer.renderTarget2.dispose(); GL.bloom.dispose && GL.bloom.dispose(); } catch (e) {}
-  GL.composer = null; GL.bloom = null; GL.final = null;
-  if (GL.r) { GL.r.toneMapping = T3.ACESFilmicToneMapping; GL.r.toneMappingExposure = 1.05; }
-}
+/* ---------- WebGL renderer + composer: kit/3d/stage.js (Jet3D) ---------- */
+const GL = Jet3D.createGL();
+const FinalShader = Jet3D.FinalShader;
+const makeRenderer = (canvas, tier) => Jet3D.makeRenderer(GL, canvas, tier);
+const setupComposer = (scene, cam, tierName, w, h, dpr) => Jet3D.setupComposer(GL, scene, cam, tierName, w, h, dpr);
+const disposeComposer = () => Jet3D.disposeComposer(GL);
 /* compile each custom shader in isolation; hide whatever fails instead of blanking the page */
-function checkShaders(cam) {
-  const r = GL.r; if (!r || !r.info || !r.info.programs) return [];
-  const bad = [];
-  const test = (mat, geo, inst, name) => {
-    const before = r.info.programs.length;
-    const sc = new T3.Scene();
-    const m = inst ? new T3.InstancedMesh(geo, mat, 1) : new T3.Mesh(geo, mat);
-    sc.add(m);
-    try { r.compile(sc, cam); } catch (e) { bad.push(name); return false; }
-    const progs = r.info.programs.slice(before);
-    const fail = progs.some(p => p.diagnostics && p.diagnostics.runnable === false);
-    if (fail) bad.push(name);
-    return !fail;
-  };
-  const fx = E.fx;
-  [['ribbons', fx.ribbons, 0], ['breath', fx.breath, 0], ['flame', fx.flame, 1], ['plumeCore', fx.plumeCore, 0], ['plumeBy', fx.plumeBy, 0], ['backdrop', fx.backdrop, 0]].forEach(([n, mesh, inst]) => {
-    if (!mesh) return;
-    if (!test(mesh.material, mesh.geometry, inst, n)) { mesh.visible = false; mesh.userData.broken = true; }
-  });
-  if (GL.final) {
-    const pm = new T3.ShaderMaterial({ uniforms: T3.UniformsUtils.clone(FinalShader.uniforms), vertexShader: FinalShader.vertexShader, fragmentShader: FinalShader.fragmentShader });
-    if (!test(pm, new T3.PlaneGeometry(1, 1), 0, 'final')) disposeComposer();
-  }
-  return bad;
-}
+const checkShaders = cam => { const fx = E.fx; return Jet3D.checkShaders(GL, cam, [['ribbons', fx.ribbons, 0], ['breath', fx.breath, 0], ['flame', fx.flame, 1], ['plumeCore', fx.plumeCore, 0], ['plumeBy', fx.plumeBy, 0], ['backdrop', fx.backdrop, 0]]); };
 
