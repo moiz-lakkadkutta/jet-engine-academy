@@ -186,6 +186,9 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 .textbtn{font:inherit;color:var(--s-ink);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:var(--ctl-h)}
 @media (min-width:600px){.wrap{padding:0 var(--sp-6)}.hero{padding-top:calc(var(--bar-h) + 56px)}}
 @media (prefers-reduced-motion:reduce){.btn-primary{transition:none}}
+.news{margin:0 0 var(--sp-6)}
+.news p:not(.sub){margin:0 0 var(--sp-3)}
+.hit{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 <script data-src="kit/ui/theme.js">
 /* ============================================================================
@@ -1375,6 +1378,12 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
         <p class="sub">Every engine carries a traveller: the card each shop signs before it moves on. A chapter's line is signed when you have learned every concept in it.</p>
         <ol id="traveller" class="lines"></ol>
       </section>
+      <section aria-labelledby="news-h" class="news">
+        <h2 id="news-h" class="h2">Get news and the instructor pack</h2>
+        <p class="sub">New chapters, new simulators and, for lecturers, ready-made class assignments. Press the button: your mail app opens with the email already written, so you only fill in a line or two and send.</p>
+        <p><a class="btn-secondary" href="mailto:moizlakkadkutta1%2Bjetacademy@gmail.com?subject=Jet%20Engine%20Academy%3A%20keep%20me%20posted&amp;body=Hi%2C%0A%0APlease%20email%20me%20when%20new%20chapters%20or%20the%20instructor%20pack%20come%20out.%0A%0AI%20am%20a%20%28student%20%2F%20lecturer%20%2F%20engineer%20%2F%20enthusiast%20%2F%20other%29%3A%0AWhere%20%28university%2C%20company%20or%20country%2C%20optional%29%3A%0AWhat%20I%27d%20most%20like%20next%3A%0A%0AThanks">Email me the news</a></p>
+        <p class="sub">No mail app? Write to <span>moizlakkadkutta1+jetacademy@gmail.com</span>.</p>
+      </section>
       <footer class="foot">
         <p>Your progress stays in this browser. To carry it to another, use <button type="button" id="code-link" class="textbtn" aria-haspopup="dialog">your progress code</button>.</p>
         <p><a href="https://github.com/moiz-lakkadkutta/jet-engine-academy#readme">About the course and its sources</a></p>
@@ -1382,6 +1391,8 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
     </div>
   </div>
 </main>
+<!-- Visit counter: hits.sh, no account, no cookies. Totals: https://hits.sh/moiz-lakkadkutta.github.io/jet-engine-academy/ -->
+<img src="https://hits.sh/moiz-lakkadkutta.github.io/jet-engine-academy.svg" alt="" width="1" height="1" referrerpolicy="no-referrer" class="hit">
 <script data-src="hub/src/hub.js">
 /* Jet Engine Academy · the course hub (hub/src → index.html at the repository root)
    Layout and states: kit/DESIGN.md §7. Data: JetStory (acts, titles, traveller lines) and JetCourse (registry,

@@ -74,3 +74,6 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 .textbtn{font:inherit;color:var(--s-ink);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:var(--ctl-h)}
 @media (min-width:600px){.wrap{padding:0 var(--sp-6)}.hero{padding-top:calc(var(--bar-h) + 56px)}}
 @media (prefers-reduced-motion:reduce){.btn-primary{transition:none}}
+.news{margin:0 0 var(--sp-6)}
+.news p:not(.sub){margin:0 0 var(--sp-3)}
+.hit{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}

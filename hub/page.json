@@ -16,7 +16,8 @@
     "kit/course/course.js"
   ],
   "cdn": [
-    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
+    "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap",
+    "https://hits.sh/moiz-lakkadkutta.github.io/jet-engine-academy.svg"
   ],
   "routes": [
     {
