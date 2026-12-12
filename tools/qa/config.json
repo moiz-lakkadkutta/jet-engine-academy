@@ -1,0 +1,28 @@
+{
+  "about": "QA harness settings. Baselines only compare when the browser build matches: tools/qa/qa.mjs refuses to run tier 1 when the installed Playwright browser differs from browser.revision.",
+  "browser": {
+    "playwright": "1.66.0",
+    "revision": "1259",
+    "chromeVersion": "160.0.8195.19",
+    "tier1Executable": "chromium_headless_shell-1259 (Chrome Headless Shell, from ~/Library/Caches/ms-playwright)",
+    "tier1Args": ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--force-color-profile=srgb", "--font-render-hinting=none", "--disable-lcd-text", "--hide-scrollbars"],
+    "tier2Executable": "chromium-1259 (Chrome for Testing), headed",
+    "tier2Args": ["--ignore-gpu-blocklist", "--enable-gpu-rasterization", "--window-position=40,40"]
+  },
+  "baselineRoot": "/Users/moizp/jet/qa-baselines",
+  "archiveRoot": "/Users/moizp/jet/qa-baselines-archive",
+  "viewports": { "phone": [390, 844], "tablet": [820, 900], "desktop": [1280, 800] },
+  "themes": ["light", "dark"],
+  "steps": 120,
+  "steps3d": 30,
+  "sweepSteps": 10,
+  "frameMs": 16.666666666666668,
+  "seed": 1592005717,
+  "epoch": "2026-01-15T12:00:00Z",
+  "pixel": { "threshold": 0.1, "maxDiffPixels": 0 },
+  "probe": { "frames": 300, "warm": 30, "cap": 64, "timeoutMs": 25000, "idleMs": 4000, "views": ["first", "deep"] },
+  "frameFloor": { "factor": 3, "reference": "tools/qa/fixtures/reference-scene.html", "throttle": 4, "throttleMs": 15000 },
+  "tier2": { "viewports": ["phone", "desktop"], "minFps": { "desktop": 55, "phone": 45 }, "seconds": 8 },
+  "layout": { "minTextPx": 14, "minControlPx": 44 },
+  "concurrency": 7
+}

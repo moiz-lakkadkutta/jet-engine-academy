@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Loop-probe fixture: the same function queued twice per frame (module 07's bug before a5d3627).
+     loop() calls kick() from inside the frame while rafId is 0, kick() queues loop, then loop queues itself:
+     from then on `loop` runs twice per display tick. The probe must fail with "dup". -->
+<meta charset="utf-8"><title>fixture: double rAF</title>
+<canvas id="c" width="320" height="200"></canvas>
+<script>
+const g = document.getElementById('c').getContext('2d');
+let rafId = 0, n = 0;
+function kick() { if (!rafId) rafId = requestAnimationFrame(loop); }
+function loop(t) {
+  rafId = 0; n++;
+  g.clearRect(0, 0, 320, 200); g.fillRect((t / 5) % 320, 90, 20, 20);
+  if (n === 10) kick();            /* an orbit 'change' event firing kick() from inside the frame */
+  rafId = requestAnimationFrame(loop);
+}
+kick();
+</script>

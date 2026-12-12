@@ -1,0 +1,11 @@
+{
+  "name": "jet-engine-academy-qa",
+  "private": true,
+  "description": "Jet Engine Academy QA harness (tools/qa). Exact versions: baselines only compare when the browser build is the same.",
+  "type": "module",
+  "dependencies": {
+    "pixelmatch": "8.0.0",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0"
+  }
+}

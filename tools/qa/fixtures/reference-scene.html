@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Frame-rate reference scene for the tier-1 relative floor: a lit three.js r147 scene (the version the 3D pages
+     use, served from the harness vendor cache) at full viewport, rendering every frame. A page fails tier 1 when its
+     median frame time in the live pass is more than 3x this scene's in the same run. -->
+<meta charset="utf-8"><title>fixture: reference scene</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#111}</style>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setPixelRatio(1); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+cam.position.set(0, 0, 6);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 0.8));
+const d = new THREE.DirectionalLight(0xffffff, 0.9); d.position.set(3, 4, 5); scene.add(d);
+const meshes = [];
+for (let i = 0; i < 6; i++) {
+  const m = new THREE.Mesh(new THREE.TorusKnotGeometry(0.5, 0.16, 200, 24), new THREE.MeshStandardMaterial({ color: 0x5577aa + i * 0x101010, metalness: 0.4, roughness: 0.4 }));
+  m.position.set((i % 3 - 1) * 1.8, i < 3 ? 0.9 : -0.9, 0); scene.add(m); meshes.push(m);
+}
+function loop(t) { for (const m of meshes) { m.rotation.x = t / 1500; m.rotation.y = t / 1100; } r.render(scene, cam); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+</script>
