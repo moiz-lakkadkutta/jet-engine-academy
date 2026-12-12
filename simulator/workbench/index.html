@@ -306,6 +306,32 @@ input[type=range].wb-rng{-webkit-appearance:none;appearance:none;width:100%;heig
   .wb-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .wb-ov{padding-top:5vh}
 }
+/* Engine Lab (#act=2): the guided Act II view hides the Workbench chrome */
+.wb-lab .wb-app{grid-template-rows:1fr}.wb-lab #wbTop,.wb-lab #wbNav,.wb-lab #wbOp,.wb-lab #wbKpis,.wb-lab .wb-prog{display:none!important}
+.wb-lab .wb-shell{display:block;height:100%;min-height:0}.wb-lab .wb-main{height:100%}
+.lab{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:8px 6px 40px}
+.lab-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.lab-head h1{margin:2px 0 4px;font-size:26px;line-height:1.15;font-weight:650;letter-spacing:-.01em}
+.lab-grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:12px;align-items:start}
+.lab-score{font:650 18px/1.3 var(--wb-ui);margin-bottom:4px}
+.lab-svg{width:100%;height:auto;display:block;margin:8px 0 2px}
+.lab-grid{stroke:var(--wb-line);stroke-width:1}.lab-ax{fill:var(--wb-faint);font:500 11px var(--wb-ui)}
+.lab-tline{fill:none;stroke:var(--wb-faint);stroke-width:1.2;stroke-dasharray:4 4}.lab-mline{fill:none;stroke:var(--wb-text);stroke-width:1.6}
+.lab-ring{fill:var(--wb-panel);stroke:var(--wb-text);stroke-width:2}.lab-ring.is-hit{stroke:var(--wb-ok)}.lab-ring.is-none{stroke:var(--wb-faint);stroke-dasharray:3 3}
+.lab-dot{fill:var(--wb-text)}.lab-dot.is-hit{fill:var(--wb-ok)}.lab-dot.is-none{fill:var(--wb-faint)}
+.lab-pl{font:600 11.5px var(--wb-mono);fill:var(--wb-text)}.lab-pl.is-hit{fill:var(--wb-ok)}.lab-pl.is-none{fill:var(--wb-faint);font-family:var(--wb-ui);font-weight:500}
+.lab-key{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--wb-mut);font-size:11.5px;margin-bottom:8px}.lab-key span{display:inline-flex;align-items:center;gap:6px}
+.lab-key i{width:12px;height:12px;border-radius:50%;display:inline-block}.lab-k-ring{border:2px solid var(--wb-text)}.lab-k-dot{background:var(--wb-text);width:8px!important;height:8px!important}.lab-k-hit{border:2px solid var(--wb-ok)}.lab-k-none{border:2px dashed var(--wb-faint)}
+.lab-gap{margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--wb-line2);background:var(--wb-raise);border-radius:0 6px 6px 0}
+.lab-knob{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 10px;align-items:center;margin:0 0 10px}.lab-knob label{font-size:12.5px;font-weight:500}
+.lab-knob output{font:500 12px var(--wb-mono);text-align:right;color:var(--wb-mut)}.lab-knob input{grid-column:1/-1;width:100%;accent-color:var(--wb-text);min-height:28px}
+.lab-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 6px}
+.lab-lock{background:var(--wb-text);border-color:var(--wb-text);color:var(--wb-panel);font-weight:600;height:34px;padding:0 14px}
+.lab-try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.lab-fields{max-height:420px;overflow:auto;display:grid;gap:4px;padding-right:4px}
+.lab-f{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:center;font-size:12.5px}.lab-f span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lab-f.is-mod span{font-weight:650}.lab-f.is-mod .wb-num{border-color:var(--wb-text)}
+.lab-kpis{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px}.lab-kpis .wb-kv{font-size:20px;font-weight:500}.lab-kpis small{font-size:12px;color:var(--wb-faint)}
+@media (max-width:900px){.lab-grid2,.lab-try{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -686,6 +712,7 @@ function refresh(o = {}) {
   renderKpis(); renderView(o.live); persist();
 }
 function renderView(live) {
+  if (LAB.on) { const el = $('#wbView'), k = $('[data-keep="labf"]', el), st = el.scrollTop, ks = k ? k.scrollTop : 0; el.innerHTML = labRender(); el.scrollTop = st; const k2 = $('[data-keep="labf"]', el); if (k2) k2.scrollTop = ks; labActions(); return; }
   const v = VIEWS[S.view], el = $('#wbView');
   if (live && v.update && el.dataset.v === S.view) { v.update(); return; }
   const ae = document.activeElement, inside = ae && el.contains(ae), fk = inside ? (ae.dataset.bind || ae.dataset.fk) : null, ty = inside ? ae.type : null;
@@ -1542,6 +1569,140 @@ addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = inn
 new MutationObserver(() => renderView()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => renderView()); } catch (e) {}
 
+/* ------------------------------------------------------------------ Engine Lab (#act=2): Act II's proving ground
+   A guided view over the learner's engine deck (docs/designs/engine-deck.md §5): "Match the real engine" against a
+   real engine's published fuel flow, five calibration knobs, Lock calibration, and a "Try changes" scratch copy.
+   The deck comes from the link (#deck=), then the stored engine (jet-deck), then the standard ESN 011. */
+const LAB = { on: false, deck: null, eng: null, cal: null, score: null, locked: null, notices: [], scratch: null, sop: 'to', t: 0 };
+const LAB_KIT = ['../../kit/reference/reference.js', '../../kit/sim/safejson.js', '../../kit/sim/deck-migrate.js', '../../kit/sim/registry.js', '../../kit/sim/deck.js', '../../kit/sim/match.js'];
+const loadSeq = list => list.reduce((p, src) => p.then(() => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error(src + ' was not found')); document.head.appendChild(s); })), Promise.resolve());
+const labN = (x, d) => x == null || !isFinite(x) ? '–' : x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const labSgn = (x, d) => x == null ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + labN(Math.abs(x), d);
+function enterLab() {
+  LAB.on = true; document.documentElement.classList.add('wb-lab'); document.title = 'Engine Lab · Jet Engine Academy';
+  $('#wbView').innerHTML = '<div class="wb-empty">Loading your engine…</div>';
+  /* the Workbench's number-key view shortcuts and undo do not apply here */
+  document.addEventListener('keydown', e => { if (LAB.on && e.key !== 'Tab') e.stopImmediatePropagation(); }, true);
+  const v = $('#wbView');
+  v.addEventListener('input', e => { const el = e.target; if (LAB.on && el.dataset.lab === 'cal') labCal(el); });
+  v.addEventListener('change', e => { const el = e.target; if (LAB.on && el.dataset.lab === 'sf') labField(el); });
+  v.addEventListener('click', e => { const el = LAB.on && e.target.closest ? e.target.closest('[data-lab]') : null; if (el && el.tagName === 'BUTTON' && LABACT[el.dataset.lab]) LABACT[el.dataset.lab](el); });
+  return loadSeq(LAB_KIT).then(() => {
+    const r = JetDeck.load({ hash: location.hash, storage: localStorage });
+    LAB.deck = r.deck; LAB.notices = r.notices.map(n => n.text);
+    if (r.link) LAB.notices.push('Use "Open in the full Workbench" for this engine type.');
+    LAB.eng = Sim.design(JetDeck.toSpec(LAB.deck)); LAB.cal = Object.assign({}, LAB.deck.cal);
+    LAB.locked = JetMatch.score(LAB.deck, { engine: LAB.eng }); LAB.score = LAB.locked; LAB.scratch = null;
+    renderView();
+  }).catch(e => { $('#wbView').innerHTML = `<div class="wb-banner is-bad">The Engine Lab could not load (${esc(e.message)}). Open this page from the course, with the kit folder next to the simulator folder.</div>`; console.error(e); });
+}
+const labCalDeck = () => JetDeck.withCal(LAB.deck, LAB.cal);
+function labCal(el) {
+  const f = JetSimRegistry.field('cal.' + el.dataset.k); LAB.cal[el.dataset.k] = JetSimRegistry.round(+el.value, f.precision);
+  const o = $(`[data-lab-v="${el.dataset.k}"]`); if (o) o.textContent = labCalText(f, LAB.cal[el.dataset.k]);
+  clearTimeout(LAB.t); LAB.t = setTimeout(() => { LAB.score = JetMatch.score(labCalDeck(), { engine: LAB.eng }); const m = $('#labMatch'); if (m) m.innerHTML = labMatchBody(); labActions(); }, 90);
+}
+/* a limit's value in the unit a reader expects: kPa for pressure, % for spool speed ratios */
+const labLim = (l, v) => l.unit === 'Pa' ? labN(v / 1e3, 0) + ' kPa' : l.unit === 'K' ? labN(v, 0) + ' K' : (l.id === 'N1' || l.id === 'N2') ? labN(v * 100, 1) + '%' : labN(v, 3);
+const labCalText = (f, v) => labSgn(v * 100, 2) + (f.key === 'dEffFan' ? ' pts' : ' %');
+function labActions() { const dirty = !JetDeck.equal(labCalDeck(), LAB.deck); $$('[data-lab="reset"]').forEach(b => b.disabled = !dirty); const s = $('#labDirty'); if (s) s.textContent = dirty ? 'Not locked yet.' : (JetMatch.calibrated(LAB.deck) ? 'These are your locked values.' : 'No calibration locked.'); }
+function labField(el) {
+  const d = LAB.scratch || JSON.parse(JSON.stringify(LAB.deck.design)), v = parseFloat(String(el.value).replace(/,/g, ''));
+  if (!isFinite(v)) { el.value = el.defaultValue; return; }
+  d[el.dataset.k] = v; LAB.scratch = d; setTimeout(renderView, 0);   /* after the blur that fired this change */
+}
+const LABACT = {
+  dismiss: el => { LAB.notices.splice(+el.dataset.i, 1); renderView(); },
+  reset: () => { LAB.cal = Object.assign({}, LAB.deck.cal); LAB.score = LAB.locked; renderView(); },
+  zero: () => { for (const k in LAB.cal) LAB.cal[k] = 0; LAB.score = JetMatch.score(labCalDeck(), { engine: LAB.eng }); renderView(); },
+  lock: () => {
+    LAB.deck = labCalDeck(); JetDeck.save(localStorage, LAB.deck);
+    try { history.replaceState(null, '', JetDeck.withDeck(location.hash, LAB.deck)); } catch (e) {}
+    LAB.locked = JetMatch.score(LAB.deck, { engine: LAB.eng }); LAB.score = LAB.locked;
+    toast(JetMatch.calibrated(LAB.deck) ? `Locked: ${JetMatch.label(LAB.locked)}` : 'Locked: no calibration'); renderView();
+  },
+  op: el => { LAB.sop = el.dataset.v; renderView(); },
+  back: () => { LAB.scratch = null; renderView(); },
+  full: () => {
+    const deck = LAB.deck; LAB.on = false; document.documentElement.classList.remove('wb-lab');
+    try { const p = JetDeck.readHash(location.hash); delete p.act; history.replaceState(null, '', location.pathname + location.search + (Object.keys(p).length ? '#' + Object.keys(p).map(k => `${k}=${p[k]}`).join('&') : '')); } catch (e) {}
+    document.title = 'Engine Workbench'; S.view = 'model'; loadBuild(JetDeck.toSpec(deck)); S.health = cleanHealth(JetDeck.health(deck)); solve(); renderNav(); refresh({ structure: true }); persist();
+  }
+};
+function labChart(s) {
+  const W = 620, H = 300, L = 62, R = 18, T = 18, B = 46, fuel = s.mode === 'fuel';
+  const ys = s.points.flatMap(p => [p.target, p.model].filter(v => v != null && isFinite(v)));
+  const ymax = Math.max(...ys) * 1.15, ymin = fuel ? 0 : Math.min(...ys) * 0.8;
+  const X = f => L + f / 100 * (W - L - R), Y = v => H - B - (v - ymin) / (ymax - ymin) * (H - T - B);
+  const step = Math.pow(10, Math.floor(Math.log10((ymax - ymin) / 4))), nice = [1, 2, 2.5, 5, 10].map(m => m * step).find(m => (ymax - ymin) / m <= 6);
+  let g = '';
+  for (let v = Math.ceil(ymin / nice) * nice; v <= ymax; v += nice) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="lab-grid"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" class="lab-ax">${labN(v, nice < 1 ? (nice < 0.1 ? 2 : 1) : 0)}</text>`;
+  for (const f of [0, 25, 50, 75, 100]) g += `<text x="${X(f)}" y="${H - B + 18}" text-anchor="middle" class="lab-ax">${f}%</text>`;
+  const tl = s.points.map(p => `${X(p.frac)},${Y(p.target)}`).join(' '), ml = s.points.filter(p => p.model != null).map(p => `${X(p.frac)},${Y(p.model)}`).join(' ');
+  g += `<polyline points="${tl}" class="lab-tline"/>` + (ml ? `<polyline points="${ml}" class="lab-mline"/>` : '');
+  for (const p of s.points) {
+    const x = X(p.frac), y = Y(p.target), cls = p.status === 'hit' ? 'is-hit' : p.status === 'miss' ? 'is-miss' : 'is-none';
+    g += `<circle cx="${x}" cy="${y}" r="8" class="lab-ring ${cls}"><title>${p.frac}%: target ${labN(p.target, fuel ? 3 : 2)}</title></circle>`;
+    if (p.model != null) g += `<circle cx="${x}" cy="${Y(p.model)}" r="4" class="lab-dot ${cls}"/>`;
+    const txt = p.err != null ? labSgn(p.err, 1) + '%' : p.why, ty = Math.min(H - B - 6, Math.max(y, p.model != null ? Y(p.model) : y) + 22);
+    g += `<text x="${x}" y="${ty}" text-anchor="${p.frac === 100 ? 'end' : p.frac === 7 ? 'start' : 'middle'}" class="lab-pl ${cls}">${esc(txt)}</text>`;
+  }
+  g += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" class="lab-ax">Thrust, % of rated</text><text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="lab-ax">${fuel ? 'Fuel flow, kg/s' : 'TSFC, g/(kN·s)'}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="lab-svg" role="img" aria-label="${esc(JetMatch.line(s))}">${g}</svg>
+    <div class="lab-key"><span><i class="lab-k-ring"></i>${esc(s.comparator.name)} (target)</span><span><i class="lab-k-dot"></i>Your engine</span><span><i class="lab-k-hit"></i>within 2%</span><span><i class="lab-k-none"></i>no solution or over a limit</span></div>`;
+}
+function labMatchBody() {
+  const s = LAB.score, d = LAB.deck, c = s.comparator, fuel = s.mode === 'fuel';
+  const std = JetDeck.json(Object.assign({}, d, { cal: JetDeck.defaultDeck().cal, name: '' })) === JetDeck.json(Object.assign({}, JetDeck.defaultDeck(), { name: '' }));
+  const why = fuel ? `Fuel flow at 7, 30, 85 and 100% of each engine's own rated thrust. A point is hit within 2%.`
+    : `Your engine is outside the ${esc(c.name)}'s class (rated ${labN(d.rated.Fn_SLS_N / 1e3, 1)} kN against ${labN(c.ratedN / 1e3, 1)} kN, bypass ratio ${labN(d.design.BPR, 2)} against ${labN(c.BPR, 2)}), so it is compared per unit thrust: fuel flow divided by thrust (TSFC) at the same thrust fractions. Bypass ratio and pressure ratio set most of TSFC, so here the gap is mostly your design choices, not the model.`;
+  const rows = s.points.map(p => `<tr><td>${p.frac}%</td><td>${labN(p.Fn / 1e3, 1)}</td><td>${labN(p.target, fuel ? 3 : 2)}</td><td>${p.model != null ? labN(p.model, fuel ? 3 : 2) : '–'}</td><td>${p.err != null ? labSgn(p.err, 1) + '%' : '–'}</td><td class="wb-l ${p.status === 'hit' ? 'wb-oktxt' : ''}">${p.status === 'hit' ? 'hit' : p.status === 'miss' ? 'miss' : esc(p.why)}</td></tr>`).join('');
+  return `<div class="lab-score">${esc(JetMatch.line(s))}</div>
+    <div class="wb-note">${why} ${esc(JetMatch.INSTALL)}</div>
+    <div class="lab-chart">${labChart(s)}</div>
+    <div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Thrust</th><th>kN</th><th>Target ${fuel ? 'kg/s' : 'g/(kN·s)'}</th><th>Yours</th><th>Error</th><th class="wb-l">Result</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${std && fuel ? `<p class="wb-note lab-gap">${esc(JetMatch.GAP)}</p>` : !s.complete ? `<p class="wb-note lab-gap">Points with no solution or over a limit count as misses and are left out of the RMS.</p>` : ''}`;
+}
+function labTry() {
+  const F = JetSimRegistry.deckFields().design, base = LAB.deck.design, cur = LAB.scratch || base;
+  const fx = JetDeck.fromObject(Object.assign({}, LAB.deck, { design: cur })), deck = fx.ok ? fx.deck : LAB.deck;
+  let r = null, err = null;
+  try {
+    const e = LAB.scratch ? Sim.design(JetDeck.toSpec(deck)) : LAB.eng, h = JetDeck.health(LAB.deck);
+    r = LAB.sop === 'to' ? e.run({ alt_m: 0, mach: 0, dT_K: 0, health: h, control: { mode: 'rating' } }) : e.run({ alt_m: 10668, mach: 0.8, dT_K: 0, health: h, control: { mode: 'T4', value: 1500 } });
+    if (!r.converged) { err = r.error || 'The engine does not reach a steady state here.'; }
+  } catch (x) { err = x.message; }
+  const fields = F.map(f => { const v = cur[f.key], ch = LAB.scratch && v !== base[f.key]; return `<label class="lab-f ${ch ? 'is-mod' : ''}" title="${esc(f.label)}: ${labN(f.min, f.precision)} to ${labN(f.max, f.precision)}"><span>${esc(f.label)}</span><input class="wb-num" data-lab="sf" data-k="${f.key}" value="${v}" inputmode="decimal" aria-label="${esc(f.label)}"><small class="wb-unit">${esc(f.unit === '-' ? '' : f.unit)}</small></label>`; }).join('');
+  const out = err ? `<div class="wb-banner is-bad">${esc(err)}</div>` : `<div class="lab-kpis"><div><div class="wb-h">Thrust</div><div class="wb-kv">${labN(r.Fn_N / 1e3, 1)}<small> kN</small></div></div><div><div class="wb-h">Fuel flow</div><div class="wb-kv">${labN(r.Wf_kgps, 3)}<small> kg/s</small></div></div><div><div class="wb-h">TSFC</div><div class="wb-kv">${labN(r.TSFC_mgNs, 2)}<small> g/(kN·s)</small></div></div></div>
+    ${r.rating ? `<div class="wb-note">Thrust is set by the first limit reached: <b>${esc(r.rating.label || r.rating.binding)}</b>.</div>` : ''}
+    <div class="wb-scrollx"><table class="wb-t"><thead><tr><th>Limit</th><th>Value</th><th>Limit</th><th>Margin</th></tr></thead><tbody>${(r.limits || []).map(l => `<tr class="${l.violated ? 'wb-badtxt' : ''}"><td class="wb-l">${esc(l.label)}</td><td>${labLim(l, l.value)}</td><td>${labLim(l, l.max != null ? l.max : l.min)}</td><td>${labSgn(Math.abs(l.margin) < 5e-4 ? 0 : l.margin * 100, 1)}%</td></tr>`).join('')}</tbody></table></div>`;
+  const notes = fx.ok ? fx.notices.map(n => `<div class="wb-note wb-warntxt">${esc(n.text)}</div>`).join('') : '';
+  return `<div class="wb-card"><div class="wb-card-h"><h3>Try changes</h3><span class="wb-sub">a scratch copy of the design, never written to your engine</span><span class="wb-grow"></span>
+      <div class="wb-seg"><button data-lab="op" data-v="to" class="${LAB.sop === 'to' ? 'is-on' : ''}">Take-off</button><button data-lab="op" data-v="cr" class="${LAB.sop === 'cr' ? 'is-on' : ''}">Cruise</button></div>
+      <button class="wb-btn is-sm" data-lab="back" ${LAB.scratch ? '' : 'disabled'}>Back to my frozen engine</button></div>
+    <div class="wb-card-b"><div class="wb-note" style="margin-bottom:8px">Change any design number and watch thrust, fuel and every limit answer. Runs with your locked calibration. Take-off: the engine's own rating at sea level, static, ISA. Cruise: 10,668 m, Mach 0.80, ISA, T4 1,500 K.</div>${notes}
+      <div class="lab-try"><div class="lab-fields" data-keep="labf">${fields}</div><div class="lab-out">${out}</div></div></div></div>`;
+}
+function labRender() {
+  if (!LAB.deck) return '<div class="wb-empty">Loading your engine…</div>';
+  const d = LAB.deck, F = JetSimRegistry.deckFields().cal, calibrated = JetMatch.calibrated(d);
+  const notes = LAB.notices.map((t, i) => `<div class="wb-banner is-warn"><span>${esc(t)}</span><button class="wb-btn is-sm" data-lab="dismiss" data-i="${i}">Dismiss</button></div>`).join('');
+  const knobs = F.map(f => `<div class="lab-knob"><label for="labk-${f.key}">${esc(f.label)}</label><input type="range" id="labk-${f.key}" data-lab="cal" data-k="${f.key}" min="${f.min}" max="${f.max}" step="${Math.pow(10, -f.precision)}" value="${LAB.cal[f.key]}"><output data-lab-v="${f.key}">${labCalText(f, LAB.cal[f.key])}</output></div>`).join('');
+  return `<div class="lab">${notes}
+    <div class="lab-head"><div><div class="wb-h">Act II · the proving ground</div><h1>Engine Lab</h1>
+      <div class="wb-note">${d.name && d.name !== 'ESN ' + d.esn ? esc(d.name) + ' · ' : ''}ESN ${esc(d.esn)} · rated ${labN(d.rated.Fn_SLS_N / 1e3, 1)} kN at sea level · <b>${calibrated ? esc(JetMatch.label(LAB.locked)) : 'not calibrated'}</b></div></div>
+      <span class="wb-grow"></span><button class="wb-btn" data-lab="full">Open in the full Workbench</button></div>
+    <div class="lab-grid2">
+      <div class="wb-card"><div class="wb-card-h"><h3>Match the real engine</h3><span class="wb-sub">${esc(d.rated && JetMatch.comparator().name)} · ${esc(JetMatch.comparator().source)}</span></div><div class="wb-card-b" id="labMatch">${labMatchBody()}</div></div>
+      <div class="wb-card"><div class="wb-card-h"><h3>Calibrate</h3><span class="wb-sub">health modifiers inside the core's physical ranges</span></div><div class="wb-card-b">
+        <div class="wb-note" style="margin-bottom:8px">Real engines never match their cycle model exactly, so engine makers tune a few component numbers until the model passes through the test data. The design and the rated thrust stay frozen, so the four targets stay put.</div>
+        ${knobs}
+        <div class="lab-actions"><button class="wb-btn is-sm" data-lab="zero">Set all to 0</button><button class="wb-btn is-sm" data-lab="reset">Back to locked values</button><span class="wb-grow"></span><button class="wb-btn lab-lock" data-lab="lock">Lock calibration</button></div>
+        <div class="wb-note" id="labDirty"></div></div></div>
+    </div>
+    ${labTry()}</div>`;
+}
+
 /* ------------------------------------------------------------------ boot */
 window.__coreLoad.then(() => {
   Sim = window.EngineSim;
@@ -1556,7 +1717,8 @@ window.__coreLoad.then(() => {
   if (hash.get('view') && VIEWS[hash.get('view')]) S.view = hash.get('view');
   if (hash.get('units') === 'imp') S.units = 'imp';
   rebase(); solve(); refresh({ structure: true });
-  window.__wb = { S, E, C, Sim: () => Sim, setView, loadBuild, refresh, applyBind, ACT, busy: () => !!(C.stBusy || C.envBusy || C.sensBusy) };
+  window.__wb = { S, E, C, Sim: () => Sim, setView, loadBuild, refresh, applyBind, ACT, LAB, busy: () => !!(C.stBusy || C.envBusy || C.sensBusy) };
+  if (hash.get('act') === '2') enterLab();
 }).catch(e => { document.getElementById('wbView').innerHTML = `<div class="wb-banner is-bad">The simulator core could not load (${esc(e.message)}). Open this page from the repository's simulator/workbench folder, with simulator/core next to it.</div>`; console.error(e); });
 })();
 </script>

@@ -7,7 +7,13 @@
     "simulator/workbench/index.html"
   ],
   "deps": [
-    "simulator/core/engine-sim.js"
+    "simulator/core/engine-sim.js",
+    "kit/reference/reference.js",
+    "kit/sim/safejson.js",
+    "kit/sim/deck-migrate.js",
+    "kit/sim/registry.js",
+    "kit/sim/deck.js",
+    "kit/sim/match.js"
   ],
   "cdn": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
@@ -105,9 +111,9 @@
     }
   ],
   "hash": {
-    "sources": "b1ecde408507c8418c066f7c7a6bc13679cdaff974ca681ac6317964c1e72ba6",
-    "out": "b1ecde408507c8418c066f7c7a6bc13679cdaff974ca681ac6317964c1e72ba6",
-    "deps": "dd45a2e8e6afcc9ed78ac216be0623293a51c919f9fe3bf480ff97b114047975"
+    "sources": "e14da18d6a6fa188c7587239cb04cfac2753b6099039003826af585d6bebb076",
+    "out": "e14da18d6a6fa188c7587239cb04cfac2753b6099039003826af585d6bebb076",
+    "deps": "7e388737c115d9bda01a9017ed7c9334a5b4bce9f1253831b750fb65a6767529"
   },
   "preflight": {
     "needs": [],

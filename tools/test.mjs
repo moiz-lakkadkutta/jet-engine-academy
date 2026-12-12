@@ -44,6 +44,7 @@ const steps = [
      (pure parts); the engine deck's hardening cases and exact round trip; the Workshop registry adapter (d10a) */
   ['kit/sim units, registries, panel, assumptions', ['kit/sim/test/sim.test.js'], { counted: true }],
   ['kit/sim engine deck (hardening, round trip)', ['kit/sim/test/deck.test.js'], { counted: true }],
+  ['kit/sim Match the real engine (Engine Lab)', ['kit/sim/test/match.test.js'], { counted: true }],
   ['kit/sim Workshop adapter (d10a)', ['kit/sim/test/workshop.test.js'], { counted: true }],
   ['experimental engines lab physics', ['simulator/experimental/test/run.js']],
   ['sandbox physics self-test', ['simulator/sandbox/src/sandbox-physics.js']],

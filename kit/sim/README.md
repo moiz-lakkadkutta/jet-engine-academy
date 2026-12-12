@@ -10,6 +10,7 @@ Every simulator meets one contract (Phase 2 plan, step 6): a variable registry, 
 | `safejson.js` | `JetSafeJSON` | outside JSON read as data only: 8 KB cap before parsing, null-prototype copies, `__proto__` / `constructor` / `prototype` refused by name |
 | `registry.js` | `JetSimRegistry` | the model registry (the core registers as `core`) and the deck's fields: core path, unit, precision and range. **Ranges live only here.** |
 | `deck-migrate.js` | `JetDeckMigrate` | one function per deck version step |
+| `match.js` | `JetMatch` | "Match the real engine": the four ICAO fuel-flow points against GEnx-1B67/P2, the score, the accepted gap (Workbench Engine Lab, `#act=2`) |
 | `deck.js` | `JetDeck` | encode, decode, check, load and store the deck; the standard ESN 011 deck from JetRef |
 | `panel.js`, `panel.css` | `JetSimPanel` | the all-variables panel with search, the units switch, save / load / share JSON, the results states |
 | `assumptions.js` | `JetAssumptions` | the assumptions and validation view, from the model's own statement (`Sim.ACCURACY`, `Sim.validate()`) |
@@ -39,10 +40,10 @@ Every variable and output entry carries `{ path | id, group, label, symbol, unit
 { v: 1, arch: 'turbofan2s', esn: '011', name: 'ESN 011',
   design: { ...36 fields, frozen in module 03 },
   rated:  { Fn_SLS_N },                          // the engine's own 100 %
-  cal:    { dEffFan, dBleedHPT, dPburner } }     // written only by "Lock calibration"
+  cal:    { dEffFan, dBleedHPT, dPburner, dFlowFan, dAreaBypass } }   // written only by "Lock calibration"
 ```
 
-- **Link:** `#deck=<base64url of the canonical JSON>.<CRC-32 of the JSON bytes, 8 hex>`, beside progress as `#jp=…&deck=…` (`JetDeck.withDeck(hash, deck)` keeps the other parameters). At most 8 KB (8,192 characters), checked before decoding. The standard ESN 011 deck is 952 characters (958 with `#deck=`).
+- **Link:** `#deck=<base64url of the canonical JSON>.<CRC-32 of the JSON bytes, 8 hex>`, beside progress as `#jp=…&deck=…` (`JetDeck.withDeck(hash, deck)` keeps the other parameters). At most 8 KB (8,192 characters), checked before decoding. The standard ESN 011 deck is 993 characters (999 with `#deck=`).
 - **Canonical encoding:** keys in registry order, every number stored at its field's precision. So for an in-range deck `decode(encode(deck))` equals the deck exactly, `encode(decode(s)) === s`, and the decoded deck gives identical core results (tested).
 - **Architecture:** only `turbofan2s` (two-spool separate-flow turbofan) in the pilot, which is the core's `turbofan` (`JetSimRegistry.ARCH`). Any other type: "This engine type opens in the Workbench." with a link to `simulator/workbench/index.html#deck=…` carrying the same deck, and the page loads the standard ESN 011.
 - **Hosting:** GitHub Pages, one origin, so `#deck=` links and `localStorage` both work across pages.
@@ -54,7 +55,7 @@ Every variable and output entry carries `{ path | id, group, label, symbol, unit
 |---|---|
 | over 8 KB, not `<base64url>.<crc>`, not base64url, bad checksum, not UTF-8 or JSON, a `__proto__` / `constructor` / `prototype` key, not a deck | "This engine link is damaged. Showing the standard ESN 011." |
 | `v` newer than 1 | "This engine was made with a newer version of the course. Showing the standard ESN 011." |
-| `v` older (0: the draft without `cal`) | migrated, "This engine was made with an older version of the course. These fields got default values: cal.dEffFan, cal.dBleedHPT, cal.dPburner." |
+| `v` older (0: the draft without `cal`) | migrated, "This engine was made with an older version of the course. These fields got default values: cal.dEffFan, cal.dBleedHPT, cal.dPburner, cal.dFlowFan, cal.dAreaBypass." |
 | `arch` not `turbofan2s` | "This engine type opens in the Workbench." with the link |
 | a field out of range | clamped, "Design T4 (burner exit) was 2,400 K; set to 2,000 K, the nearest allowed value." (one per field) |
 | an unknown field, a non-finite number or a wrong type | dropped, "design.warpDrive was not recognised and was left out." |
@@ -67,17 +68,17 @@ Units are the core's SI units (`frac` is a fraction); `kW` is scaled to the core
 
 | Deck field | Core path | Unit | Decimals | Range | Standard ESN 011 | Source of the ESN 011 value (JetRef) |
 |---|---|---|---|---|---|---|
-| `design.alt_m` | `design.alt_m` | m | 0 | 0 to 25,000 | 10668 | esn011.cruise.alt |
-| `design.mach` | `design.mach` | – | 3 | 0 to 3 | 0.8 | esn011.cruise.M |
-| `design.W_kgps` | `design.W_kgps` | kg/s | 1 | 0.2 to 2,500 | 395.1 | esn011.cruise.W2 |
-| `design.BPR` | `BPR` | – | 3 | 0.05 to 20 | 10.48 | esn011.cruise.BPR |
-| `design.FPR` | `fan.PR` | – | 4 | 1.1 to 6 | 1.439 | esn011.cruise.FPR |
-| `design.fanRootPRfrac` | `fan.rootPRfrac` | frac | 4 | 0.5 to 1.2 | 0.697 | (esn011.cruise.FPRroot - 1) / (esn011.cruise.FPR - 1) |
-| `design.PRbooster` | `lpc.PR` | – | 4 | 1 to 8 | 1.566 | esn011.cruise.PRboost |
-| `design.OPR` | `hpc.PR` (derived, below) | – | 3 | 2 to 80 | 32.16 | esn011.cruise.OPR |
-| `design.T4_K` | `burner.T4_K` | K | 1 | 900 to 2,000 | 1500 | esn011.cruise.T4 |
-| `design.N1_rpm` | `fan.N_rpm` | rpm | 0 | 800 to 25,000 | 2185 | esn011.cruise.N1 |
-| `design.N2_rpm` | `hpc.N_rpm` | rpm | 0 | 2,000 to 70,000 | 9355 | esn011.cruise.N2 |
+| `design.alt_m` | `design.alt_m` | m | 0 | 0 to 25,000 | 0 | esn011.takeoff (sea level) |
+| `design.mach` | `design.mach` | – | 3 | 0 to 3 | 0 | esn011.takeoff (static) |
+| `design.W_kgps` | `design.W_kgps` | kg/s | 1 | 0.2 to 2,500 | 1060 | esn011.takeoff.W2 |
+| `design.BPR` | `BPR` | – | 3 | 0.05 to 20 | 9 | esn011.takeoff.BPR |
+| `design.FPR` | `fan.PR` | – | 4 | 1.1 to 6 | 1.55 | esn011.takeoff.FPR |
+| `design.fanRootPRfrac` | `fan.rootPRfrac` | frac | 4 | 0.5 to 1.2 | 0.6909 | (esn011.takeoff.FPRroot - 1) / (esn011.takeoff.FPR - 1) |
+| `design.PRbooster` | `lpc.PR` | – | 4 | 1 to 8 | 1.7 | esn011.takeoff.PRboost |
+| `design.OPR` | `hpc.PR` (derived, below) | – | 3 | 2 to 80 | 40 | esn011.takeoff.OPR |
+| `design.T4_K` | `burner.T4_K` | K | 1 | 900 to 2,000 | 1873.2 | esn011.takeoff.T4 |
+| `design.N1_rpm` | `fan.N_rpm` | rpm | 0 | 800 to 25,000 | 2600 | esn011.takeoff.N1 |
+| `design.N2_rpm` | `hpc.N_rpm` | rpm | 0 | 2,000 to 70,000 | 10500 | esn011.takeoff.N2 |
 | `design.effFan` | `fan.eff` | frac | 4 | 0.7 to 0.96 | 0.915 | esn011.design.eFan |
 | `design.effLPC` | `lpc.eff` | frac | 4 | 0.7 to 0.95 | 0.9 | esn011.design.eBooster |
 | `design.effHPC` | `hpc.eff` | frac | 4 | 0.7 to 0.95 | 0.895 | esn011.design.eHPC |
@@ -101,12 +102,15 @@ Units are the core's SI units (`frac` is a fraction); `kW` is scaled to the core
 | `design.CvCore` | `nozzle.Cv` | frac | 4 | 0.9 to 1 | 0.995 | esn011.design.cvCore |
 | `design.CvBypass` | `bypassNozzle.Cv` | frac | 4 | 0.9 to 1 | 0.995 | esn011.design.cvBypass |
 | `design.limT4_K` | `limits.T4_K` | K | 1 | 900 to 2,600 | 1873.2 | esn011.takeoff.T4 |
-| `design.limN1` | `limits.N1` | frac | 4 | 0.9 to 1.25 | 1.1899 | esn011.takeoff.N1 / esn011.cruise.N1 |
-| `design.limN2` | `limits.N2` | frac | 4 | 0.9 to 1.25 | 1.1224 | esn011.takeoff.N2 / esn011.cruise.N2 |
-| `rated.Fn_SLS_N` | output `Fn_N` at the SLS rating | N | 0 | 1,000 to 2,000,000 | 257417 | core SLS rating of the frozen design (no cal) |
+| `design.limN1` | `limits.N1` | frac | 4 | 0.9 to 1.25 | 1.0852 | genx_1b67_p2.limit.N1max / genx_1b67_p2.limit.N1_100 |
+| `design.limN2` | `limits.N2` | frac | 4 | 0.9 to 1.25 | 1.175 | genx_1b67_p2.limit.N2max / genx_1b67_p2.limit.N2_100 |
+| `design.limT45_K` | `limits.T45_K` | K | 0 | 600 to 1,700 | 1269 | the core's own T45 at the design take-off point, rounded up (ESN 011's real red line is set in Testing) |
+| `rated.Fn_SLS_N` | output `Fn_N` at the SLS rating | N | 0 | 1,000 to 2,000,000 | 307047 | core SLS rating of the frozen design (no cal) |
 | `cal.dEffFan` | health `fan.dEff` | frac | 4 | -0.03 to 0.03 | 0 | calibration (0 until locked) |
 | `cal.dBleedHPT` | health `cooling.extra` | frac | 4 | 0 to 0.03 | 0 | calibration (0 until locked) |
 | `cal.dPburner` | health `burner.dPqP` | frac | 4 | -0.02 to 0.03 | 0 | calibration (0 until locked) |
+| `cal.dFlowFan` | health `fan.dFlow` | frac | 4 | -0.05 to 0.05 | 0 | calibration (0 until locked) |
+| `cal.dAreaBypass` | health `bypassNozzle.dArea` | frac | 4 | -0.1 to 0.1 | 0 | calibration (0 until locked) |
 
 - **OPR** is derived: `hpc.PR = OPR / ((1 + fanRootPRfrac × (FPR − 1)) × PRbooster × (1 − dPfanCore) × (1 − dPcompDuct))`. The core's design point reproduces the deck's OPR exactly (tested).
 - **cal feeds core health** (`op.health`, through `JetSimRegistry.deckHealth(deck)`): `dEffFan` → `health.fan.dEff` (fan efficiency delta), `dBleedHPT` → `health.cooling.extra` (extra HPC-exit air that bypasses the burner and the HPT rotor), `dPburner` → `health.burner.dPqP` (added to the burner dP/P). The design block is never changed by calibration, and `rated` is fixed at freeze time from the uncalibrated design. `health.cooling.extra` cannot be negative in the core, so `dBleedHPT` only adds bleed (range 0 to 0.03).
