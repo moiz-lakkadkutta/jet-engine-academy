@@ -1,64 +1,160 @@
 # Jet Engine Academy
 
-A from-scratch-to-PhD course on jet engines: theory, practice, interactive 3D models and hands-on exercises, organised as a knowledge tree of 171 concepts in 13 modules.
+Learn how jet engines work, from your first sum to PhD research, by following one engine through its whole life.
 
-- **Start here:** open [`knowledge-tree/index.html`](knowledge-tree/index.html) in a browser. It is the guided map of the whole course: a clickable engine cutaway, a "next up" suggestion, a six-leg route through the modules, and a concept map and step-by-step list for each module. Tick concepts off as you learn; progress is remembered in your browser.
-- **Machine-readable tree:** [`knowledge-tree/tree.json`](knowledge-tree/tree.json) (every concept with id, level, prerequisites, summary, everyday analogy and hands-on exercise) and [`knowledge-tree/modules.md`](knowledge-tree/modules.md).
-- **Module status:** [`modules.json`](modules.json).
+**▶ Start now: https://moiz-lakkadkutta.github.io/jet-engine-academy/**
 
-## Levels
+It's free, runs in your browser and needs no account or install.
 
-| Level | Name | Roughly |
-|---|---|---|
-| 1 | Beginner | School maths and curiosity |
-| 2 | Intermediate | Core undergraduate |
-| 3 | Advanced | Final year and MSc |
-| 4 | Graduate | MSc and early PhD |
-| 5 | PhD / research | Open questions and frontier methods |
+---
 
-## Modules
+## Your first 10 minutes
 
-Study order runs in six waves; modules in the same wave can run side by side.
+1. **Open the course hub** (the link above). It shows the whole journey and where you are on it.
+2. **Press the big orange button** ("Start: Knowledge tree" on your first visit, "Continue: …" after that). It opens the knowledge tree, a 3D engine you can spin, zoom and take apart.
+3. **Follow one breath of air** through the engine on the guided tour. You'll see the air get squeezed, burned and thrown out the back, with its temperature and pressure at every step.
+4. **Press "Next ›"** in the bar at the top of the page. It takes you to the next chapter in order.
 
-| Wave | Modules |
+The bar has **Hub**, **‹ Prev**, **Next ›**, a shortcut to the simulator that goes with the chapter, and your **Progress code**.
+
+> **The course is being joined up.** The knowledge tree, Cycle & performance (chapter 4), Controls (chapter 11), the Engine Lab and the Engine Workbench already have the bar and show up as links on the hub. The other chapters work fully but don't have the bar yet, and the hub lists them as "Not yet in the new course". Until they move over, open them from **The route** table below.
+
+## The story you're in
+
+You join the team that builds one jet engine, serial number **ESN 011**, a big two-spool airliner turbofan. Each chapter gives you a job on that team, from apprentice to chief engineer. When you finish a chapter you sign one line of the engine's **traveller**, the build card real engines carry through the factory. The hub shows your traveller, so you can see how far you've come.
+
+At the end you stop working on someone else's engine and design your own.
+
+## The route
+
+Thirteen chapters in seven acts, plus a simulator at the end of most acts where you try out what you just learned. Do them in this order. Some advanced ideas link forward to a later chapter; those links say so, and nothing is locked.
+
+| Act | Chapter | You become | Then try it in |
+|---|---|---|---|
+| Prologue | [Knowledge tree](knowledge-tree/index.html): one breath of air through the engine | Visitor | |
+| I · Meet the engine | 1. [Foundations](modules/00-foundations/index.html): the maths, physics and computing you need | Apprentice | |
+| | 2. [Architectures & history](modules/01-architectures-and-history/index.html): why engines look the way they do | Architect | |
+| II · Learn its language | 3. [Thermofluids](modules/02-thermofluids/index.html): gas laws, flow and shocks in one duct | Flow physicist | |
+| | 4. [Cycle & performance](modules/03-cycle-and-performance/index.html): where the fuel goes; you freeze ESN 011's design | Performance engineer | **Engine Lab**: match your cycle to a real engine |
+| III · Follow the breath | 5. [Turbomachinery](modules/05-turbomachinery/index.html): fans, compressors and turbines | Blade aerodynamicist | |
+| | 6. [Combustion](modules/06-combustion-fuels-emissions/index.html): fire in a hurricane, fuels and emissions | Flame keeper | |
+| | 7. [Inlets, nozzles & acoustics](modules/04-inlets-nozzles-acoustics/index.html): the doorways, and the noise | Integration engineer | **[Shape Lab](simulator/shape-lab/index.html)** |
+| IV · Survive the fire | 8. [Materials](modules/08-materials-and-manufacturing/index.html): what it's made of and how | Metallurgist | |
+| | 9. [Heat transfer & cooling](modules/07-heat-transfer-and-cooling/index.html): how metal survives gas hotter than its melting point | Thermal engineer | |
+| | 10. [Structures](modules/09-structures-and-rotordynamics/index.html): stress, vibration and spinning rotors | Stress engineer | **[Life Lab](simulator/life/index.html)** |
+| V · Give it a brain | 11. [Controls](modules/10-controls-sensors-systems/index.html): you are the engine's computer for one flight | The FADEC | **[Transients Lab](simulator/transients/index.html)** |
+| VI · Live a life | 12. [Testing, certification & MRO](modules/11-testing-certification-mro/index.html): test cell, certification, 20,000 flights, overhaul | Test and fleet engineer | **[Engine Workbench](simulator/workbench/index.html)** |
+| VII · What comes next | 13. [Future propulsion](modules/12-future-propulsion/index.html): what replaces ESN 011 | Futurist | **[Experimental Lab](simulator/experimental/index.html)** |
+| Finale | [Engine Workshop](simulator/sandbox/index.html): build your own engine, ESN 001 | Chief engineer | |
+
+The Engine Lab opens from chapter 4 (press **Freeze your cycle**, or **Engine Lab** in the top bar).
+
+## How a chapter works
+
+Chapters share one shape, so once you've done one you know the rest:
+
+- **A 3D stage fills the screen** and the lesson floats over it. Drag to spin, scroll or pinch to zoom, and use the controls to explode parts or change the throttle.
+- **Each idea starts from everyday life** (a bicycle pump getting hot, a spray can going cold), then shows it in the engine, then gives you the maths.
+- **You do something for every idea**: drag a slider, make a prediction, run a calculation, with instant feedback.
+- **Levels run from Beginner to PhD.** Filter by level if you want. Beginners can read only the Beginner and Intermediate parts and still understand the engine; the deeper parts are there when you want them.
+- **Check yourself** at the end with a short quiz that explains wrong answers.
+
+### Which level am I?
+
+| Level | Roughly |
 |---|---|
-| 1. Start here | Foundations, Architectures & history |
-| 2. Core science | Thermofluids, Materials & manufacturing |
-| 3. Engine core | Cycle & performance, Turbomachinery, Combustion & fuels |
-| 4. Hot section & structure | Heat transfer & cooling, Structures & rotordynamics |
-| 5. Integration | Inlets, nozzles & acoustics, Controls & sensors |
-| 6. Life & frontier | Testing, certification & MRO, Future propulsion |
+| Beginner | School maths and curiosity |
+| Intermediate | Core undergraduate |
+| Advanced | Final year and MSc |
+| Graduate | MSc and early PhD |
+| PhD / research | Open questions and frontier methods |
 
-| Module | Concepts | Status |
-|---|---|---|
-| [Foundations: maths, physics & computing](modules/00-foundations/) | 13 | not started |
-| [How jet engines work: architectures & history](modules/01-architectures-and-history/) | 13 | not started |
-| [Thermofluids: thermodynamics, fluids & gas dynamics](modules/02-thermofluids/) | 14 | not started |
-| [Cycle analysis & engine performance](modules/03-cycle-and-performance/) | 13 | not started |
-| [Inlets, nozzles, installation & acoustics](modules/04-inlets-nozzles-acoustics/) | 12 | not started |
-| [Turbomachinery aerodynamics](modules/05-turbomachinery/) | 13 | not started |
-| [Combustion, fuels & emissions](modules/06-combustion-fuels-emissions/) | 14 | not started |
-| [Heat transfer, cooling & secondary air](modules/07-heat-transfer-and-cooling/) | 12 | not started |
-| [Materials & manufacturing](modules/08-materials-and-manufacturing/) | 14 | not started |
-| [Mechanical design, structures & rotordynamics](modules/09-structures-and-rotordynamics/) | 13 | not started |
-| [Controls, sensors & engine systems](modules/10-controls-sensors-systems/) | 13 | not started |
-| [Testing, certification, operations & MRO](modules/11-testing-certification-mro/) | 14 | not started |
-| [Future propulsion](modules/12-future-propulsion/) | 13 | not started |
+If you're new, start at the beginning and stay on Beginner and Intermediate. If you already know thermodynamics, you can still start at the beginning: the story carries through, and you can skim.
+
+## Your progress
+
+- **It saves itself** in your browser as you tick off concepts. Come back any time on the same browser and pick up where you left off.
+- **Moving to another device or browser?** Press **Progress code** in the top bar, copy the line of text, and paste it into the same box on the other device. Progress from both is combined; nothing is lost.
+- **Clearing your browser data clears your progress**, so copy your progress code first if you want to keep it.
+- **Your engine travels too.** When you freeze a cycle or lock a design, links between pages carry it along, so the simulator opens on *your* engine.
+
+## Hands-on work beyond the browser
+
+Each module folder has an `exercises/` folder with worksheets, Python starters, data and worked solutions (open the solutions only after you've tried). For example, [module 03's exercises](modules/03-cycle-and-performance/exercises/) have you build a turbofan model, rebuild it in NASA's pyCycle, and do kitchen-table experiments. Anything involving heat, pressure, fuel or spinning parts says so plainly: do those with supervision.
+
+## Run it on your own computer (optional)
+
+You only need this if you want to work offline or change the course.
+
+1. Download the repository: **Code → Download ZIP** on GitHub, then unzip it. Or run `git clone https://github.com/moiz-lakkadkutta/jet-engine-academy.git`.
+2. In a terminal, go into the folder and run `python3 -m http.server 8000`.
+3. Open **http://localhost:8000/** in your browser.
+
+Double-clicking `index.html` also works for most pages, but a local server is more reliable, and progress saved through a server stays separate from progress on the public site. The 3D pages load one library ([three.js](https://threejs.org)) from the internet the first time, so go online once.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| The 3D engine doesn't appear | Use a recent Chrome, Edge, Firefox or Safari with hardware acceleration on. Pages fall back to flat pictures on devices without 3D. |
+| My progress is gone | Progress lives in one browser on one device. Paste your progress code there, or open the course in the browser you used before. |
+| A page is slow on my phone | Chapters are big because everything is in one file. Wait for the first load; after that it's fast. A laptop gives the best 3D. |
+| A number looks wrong | Tell us (below). The course uses real numbers from real engines and fixes errors quickly. |
+
+## Found a mistake or have an idea?
+
+Open an issue at https://github.com/moiz-lakkadkutta/jet-engine-academy/issues and say which page, what you saw and what you expected. Screenshots help.
+
+---
+
+# For course authors
+
+Everything below is for people who write or change the course. Learners can stop here.
+
+- **Start with [`CLAUDE.md`](CLAUDE.md).** It lists what to read first, the lane rules, and how to build and test (`node tools/test.mjs` must pass before and after every change).
+- **The story:** [`design/story.md`](design/story.md) (ESN 011, the acts, each chapter's copy).
+- **Shared code:** [`kit/`](kit/README.md) (physics, design system, course bar, reference numbers) and [`simulator/core/`](simulator/README.md) (the engine model every simulator shares).
+- **The concept tree:** [`knowledge-tree/tree.json`](knowledge-tree/tree.json) has all 171 concepts with id, level, prerequisites, summary, analogy and exercise; [`knowledge-tree/modules.md`](knowledge-tree/modules.md) lists them by module; [`modules.json`](modules.json) lists the modules.
 
 ## Repository layout
 
 ```
-knowledge-tree/        brain map (index.html), tree.json, modules.md
+index.html             the course hub (built from hub/src)
+hub/                   hub sources
+knowledge-tree/        the 3D knowledge tree, tree.json, modules.md
 modules/NN-name/
-  index.html           the module's learning page, self-contained
+  index.html           the chapter page, one self-contained file
   README.md            scope, concept list, status
   models/              3D model code or glTF files
-  exercises/           notebooks, worksheets, solutions
+  exercises/           worksheets, notebooks, data, solutions
   assets/              images and data
-modules.json           module list and status
+simulator/             Engine Workbench (and Engine Lab view), Shape Lab, Life Lab,
+                       Transients Lab, Experimental Lab, Workshop (sandbox), core
+kit/                   shared physics, design system, course bar, reference numbers
+design/                story bible and design notes
+tools/                 build, test and page registry
+modules.json           module list
 ```
 
----
+## Modules by folder
+
+| Module | Concepts |
+|---|---|
+| [Foundations: maths, physics & computing](modules/00-foundations/) | 13 |
+| [How jet engines work: architectures & history](modules/01-architectures-and-history/) | 13 |
+| [Thermofluids: thermodynamics, fluids & gas dynamics](modules/02-thermofluids/) | 14 |
+| [Cycle analysis & engine performance](modules/03-cycle-and-performance/) | 13 |
+| [Inlets, nozzles, installation & acoustics](modules/04-inlets-nozzles-acoustics/) | 12 |
+| [Turbomachinery aerodynamics](modules/05-turbomachinery/) | 13 |
+| [Combustion, fuels & emissions](modules/06-combustion-fuels-emissions/) | 14 |
+| [Heat transfer, cooling & secondary air](modules/07-heat-transfer-and-cooling/) | 12 |
+| [Materials & manufacturing](modules/08-materials-and-manufacturing/) | 14 |
+| [Mechanical design, structures & rotordynamics](modules/09-structures-and-rotordynamics/) | 13 |
+| [Controls, sensors & engine systems](modules/10-controls-sensors-systems/) | 13 |
+| [Testing, certification, operations & MRO](modules/11-testing-certification-mro/) | 14 |
+| [Future propulsion](modules/12-future-propulsion/) | 13 |
+
+Folder numbers are the original module numbers; the learning order is the route above (Inlets, nozzles & acoustics comes after Combustion, and Materials before Heat transfer).
 
 # Course style guide
 
