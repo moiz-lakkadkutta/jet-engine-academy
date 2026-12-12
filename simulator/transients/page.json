@@ -15,7 +15,174 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "free",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "spool-up",
+      "kind": "step",
+      "hash": "#spool-up"
+    },
+    {
+      "id": "start",
+      "kind": "step",
+      "hash": "#start"
+    },
+    {
+      "id": "hot-start",
+      "kind": "step",
+      "hash": "#hot-start"
+    },
+    {
+      "id": "hung-start",
+      "kind": "step",
+      "hash": "#hung-start"
+    },
+    {
+      "id": "wet-start",
+      "kind": "step",
+      "hash": "#wet-start"
+    },
+    {
+      "id": "surge-accel",
+      "kind": "step",
+      "hash": "#surge-accel"
+    },
+    {
+      "id": "vsv-misrig",
+      "kind": "step",
+      "hash": "#vsv-misrig"
+    },
+    {
+      "id": "rain-flameout",
+      "kind": "step",
+      "hash": "#rain-flameout"
+    },
+    {
+      "id": "windmill",
+      "kind": "step",
+      "hash": "#windmill"
+    },
+    {
+      "id": "fuel-interrupt",
+      "kind": "step",
+      "hash": "#fuel-interrupt"
+    },
+    {
+      "id": "bird",
+      "kind": "step",
+      "hash": "#bird"
+    },
+    {
+      "id": "blade-off",
+      "kind": "step",
+      "hash": "#blade-off"
+    },
+    {
+      "id": "shaft-shear",
+      "kind": "step",
+      "hash": "#shaft-shear"
+    },
+    {
+      "id": "sensor-n1",
+      "kind": "step",
+      "hash": "#sensor-n1"
+    },
+    {
+      "id": "hot-day",
+      "kind": "step",
+      "hash": "#hot-day"
+    },
+    {
+      "id": "icing",
+      "kind": "step",
+      "hash": "#icing"
+    },
+    {
+      "id": "fighter-slam",
+      "kind": "step",
+      "hash": "#fighter-slam"
+    },
+    {
+      "id": "ab-light",
+      "kind": "step",
+      "hash": "#ab-light"
+    },
+    {
+      "id": "ab-stall",
+      "kind": "step",
+      "hash": "#ab-stall"
+    },
+    {
+      "id": "unstart",
+      "kind": "step",
+      "hash": "#unstart"
+    },
+    {
+      "id": "high-alpha",
+      "kind": "step",
+      "hash": "#high-alpha"
+    },
+    {
+      "id": "gun-gas",
+      "kind": "step",
+      "hash": "#gun-gas"
+    },
+    {
+      "id": "ch-five",
+      "kind": "step",
+      "hash": "#ch-five"
+    },
+    {
+      "id": "ch-rain",
+      "kind": "step",
+      "hash": "#ch-rain"
+    },
+    {
+      "id": "ch-sensor",
+      "kind": "step",
+      "hash": "#ch-sensor"
+    },
+    {
+      "id": "tab-learn",
+      "kind": "tab",
+      "hash": "#start",
+      "run": "document.querySelector('.tabs [role=tab][data-tab=\"learn\"]').click()"
+    },
+    {
+      "id": "tab-traces",
+      "kind": "tab",
+      "hash": "#start",
+      "run": "document.querySelector('.tabs [role=tab][data-tab=\"traces\"]').click()"
+    },
+    {
+      "id": "tab-map",
+      "kind": "tab",
+      "hash": "#start",
+      "run": "document.querySelector('.tabs [role=tab][data-tab=\"map\"]').click()"
+    },
+    {
+      "id": "tab-fadec",
+      "kind": "tab",
+      "hash": "#start",
+      "run": "document.querySelector('.tabs [role=tab][data-tab=\"fadec\"]').click()"
+    },
+    {
+      "id": "tab-faults",
+      "kind": "tab",
+      "hash": "#start",
+      "run": "document.querySelector('.tabs [role=tab][data-tab=\"faults\"]').click()"
+    },
+    {
+      "id": "tab-script",
+      "kind": "tab",
+      "hash": "#start",
+      "run": "document.querySelector('.tabs [role=tab][data-tab=\"script\"]').click()"
+    }
+  ],
   "hash": {
     "sources": "41a66ff0dbc2cbff623d1df7fc6741a4d5609b1bd6a3d873ee9541e82e955b89",
     "out": "ebd4a1d8fe4232857c4ec620c1b489467d5c983b1429926a8e8d0bbebc42d46d",
@@ -25,5 +192,14 @@
     "needs": [],
     "missing": [],
     "note": "No build: index.html loads engine.js, fadec.js, scenarios.js, sim.js, ui.js, view3d.js and lab.css at run time. Its own dynamic model; does not use the core. Node test: node simulator/transients/tests.js."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "views": {
+      "first": "free",
+      "deep": "surge-accel",
+      "detail": "start"
+    },
+    "realGpuId": "transients"
   }
 }

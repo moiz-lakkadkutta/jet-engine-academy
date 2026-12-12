@@ -20,7 +20,156 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "#nointro"
+    },
+    {
+      "id": "hook",
+      "kind": "view",
+      "hash": "#hook"
+    },
+    {
+      "id": "n1",
+      "kind": "step",
+      "hash": "#n1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n2",
+      "kind": "step",
+      "hash": "#n2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n3",
+      "kind": "step",
+      "hash": "#n3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n4",
+      "kind": "step",
+      "hash": "#n4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n5",
+      "kind": "step",
+      "hash": "#n5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n6",
+      "kind": "step",
+      "hash": "#n6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n7",
+      "kind": "step",
+      "hash": "#n7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n8",
+      "kind": "step",
+      "hash": "#n8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n9",
+      "kind": "step",
+      "hash": "#n9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n10",
+      "kind": "step",
+      "hash": "#n10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n11",
+      "kind": "step",
+      "hash": "#n11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n12",
+      "kind": "step",
+      "hash": "#n12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n13",
+      "kind": "step",
+      "hash": "#n13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "n1~intuition",
+      "kind": "part",
+      "hash": "#n1-intuition"
+    },
+    {
+      "id": "n1~engine",
+      "kind": "part",
+      "hash": "#n1-engine"
+    },
+    {
+      "id": "n1~maths",
+      "kind": "part",
+      "hash": "#n1-maths"
+    },
+    {
+      "id": "n1~try",
+      "kind": "part",
+      "hash": "#n1-try"
+    },
+    {
+      "id": "n1~deeper",
+      "kind": "part",
+      "hash": "#n1-deeper"
+    },
+    {
+      "id": "n1~check",
+      "kind": "part",
+      "hash": "#n1-check"
+    },
+    {
+      "id": "contents",
+      "kind": "sheet",
+      "hash": "#contents"
+    },
+    {
+      "id": "analogies",
+      "kind": "sheet",
+      "hash": "#analogies"
+    },
+    {
+      "id": "sources",
+      "kind": "sheet",
+      "hash": "#sources"
+    },
+    {
+      "id": "capstone-hybrid",
+      "kind": "lab",
+      "hash": "#capstone-hybrid"
+    },
+    {
+      "id": "capstone-mdo",
+      "kind": "lab",
+      "hash": "#capstone-mdo"
+    }
+  ],
   "hash": {
     "sources": "2b3fdea6dd2b6570c40e41e08e9faad3ba1a04cdcca37a7f526c6cebef838f33",
     "out": "6fcf99653b093a8036f194a65e9faaf69d2233b8bf231cdb6ac948e1b3c78127",
@@ -32,5 +181,20 @@
     ],
     "missing": [],
     "note": "Rebuild reproduces the committed index.html byte for byte (checked at b766ec5). `--check` also runs node --check on every script and source/test/physics.test.js."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__m12.selfTest()",
+    "selftestHash": "#nointro",
+    "stepRoutes": {
+      "module": "N",
+      "hash": "#{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "n4",
+      "detail": "capstone-hybrid"
+    },
+    "realGpuId": "m12"
   }
 }

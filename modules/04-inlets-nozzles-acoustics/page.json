@@ -21,7 +21,145 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "#home"
+    },
+    {
+      "id": "lab",
+      "kind": "view",
+      "hash": "#lab"
+    },
+    {
+      "id": "build",
+      "kind": "view",
+      "hash": "#build"
+    },
+    {
+      "id": "challenge",
+      "kind": "view",
+      "hash": "#challenge"
+    },
+    {
+      "id": "python",
+      "kind": "view",
+      "hash": "#python"
+    },
+    {
+      "id": "glossary",
+      "kind": "view",
+      "hash": "#glossary"
+    },
+    {
+      "id": "i1",
+      "kind": "step",
+      "hash": "#i1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i2",
+      "kind": "step",
+      "hash": "#i2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i3",
+      "kind": "step",
+      "hash": "#i3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i4",
+      "kind": "step",
+      "hash": "#i4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i5",
+      "kind": "step",
+      "hash": "#i5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i6",
+      "kind": "step",
+      "hash": "#i6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i7",
+      "kind": "step",
+      "hash": "#i7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i8",
+      "kind": "step",
+      "hash": "#i8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i9",
+      "kind": "step",
+      "hash": "#i9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i10",
+      "kind": "step",
+      "hash": "#i10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i11",
+      "kind": "step",
+      "hash": "#i11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i12",
+      "kind": "step",
+      "hash": "#i12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "i1~intuition",
+      "kind": "part",
+      "hash": "#i1-intuition"
+    },
+    {
+      "id": "i1~engine",
+      "kind": "part",
+      "hash": "#i1-engine"
+    },
+    {
+      "id": "i1~maths",
+      "kind": "part",
+      "hash": "#i1-maths"
+    },
+    {
+      "id": "i1~try",
+      "kind": "part",
+      "hash": "#i1-try"
+    },
+    {
+      "id": "i1~deeper",
+      "kind": "part",
+      "hash": "#i1-deeper"
+    },
+    {
+      "id": "i1~check",
+      "kind": "part",
+      "hash": "#i1-check"
+    }
+  ],
   "hash": {
     "sources": "31743c7dd89cca63b41b4d23d01e3aae917b4c7894f8accfba66d72045899526",
     "out": "5b7d28252b96dc6240c1d4d7f72ed7e53d496a8eb4f39973884e111698a6f665",
@@ -33,5 +171,23 @@
     ],
     "missing": [],
     "note": "Lesson copy is parsed from design/i-spec.md and the exercises/*.py files are embedded. Rebuild reproduces the committed index.html byte for byte (checked at b766ec5)."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__modI.selfTest()",
+    "stepRoutes": {
+      "module": "I",
+      "hash": "#{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": {
+        "hash": "#i4-try"
+      },
+      "detail": {
+        "hash": "#i10-check"
+      }
+    },
+    "realGpuId": "m04"
   }
 }

@@ -22,7 +22,145 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "wb-blade-fan",
+      "kind": "view",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.setWorkbench('blade','fan')"
+    },
+    {
+      "id": "wb-blade-comp",
+      "kind": "view",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.setWorkbench('blade','comp')"
+    },
+    {
+      "id": "wb-blade-turb",
+      "kind": "view",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.setWorkbench('blade','turb')"
+    },
+    {
+      "id": "wb-duct-inlet",
+      "kind": "view",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.setWorkbench('duct','inlet')"
+    },
+    {
+      "id": "wb-duct-nozzle",
+      "kind": "view",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.setWorkbench('duct','nozzle')"
+    },
+    {
+      "id": "wb-comb-comb",
+      "kind": "view",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.setWorkbench('comb','comb')"
+    },
+    {
+      "id": "wb-engine-engine",
+      "kind": "view",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.setWorkbench('engine','engine')"
+    },
+    {
+      "id": "mission-B1",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('B1')"
+    },
+    {
+      "id": "mission-B2",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('B2')"
+    },
+    {
+      "id": "mission-B3",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('B3')"
+    },
+    {
+      "id": "mission-B4",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('B4')"
+    },
+    {
+      "id": "mission-N1",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('N1')"
+    },
+    {
+      "id": "mission-N2",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('N2')"
+    },
+    {
+      "id": "mission-N3",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('N3')"
+    },
+    {
+      "id": "mission-N4",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('N4')"
+    },
+    {
+      "id": "mission-C1",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('C1')"
+    },
+    {
+      "id": "mission-C2",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('C2')"
+    },
+    {
+      "id": "mission-C3",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('C3')"
+    },
+    {
+      "id": "mission-E1",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('E1')"
+    },
+    {
+      "id": "mission-E2",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('E2')"
+    },
+    {
+      "id": "mission-E3",
+      "kind": "step",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.startMission('E3')"
+    },
+    {
+      "id": "compare",
+      "kind": "sheet",
+      "hash": "#intro=0",
+      "run": "ShapeLab.ui.openCompare()"
+    }
+  ],
   "hash": {
     "sources": "1b77ac661dff51f5730a04d01ed20041cc856fc8009da8dcff132f774e6ce2fd",
     "out": "a73f0d0e857b1acf0941446cf33ad8baf12adbfef2f5e068c97ffc49bb286f77",
@@ -32,5 +170,15 @@
     "needs": [],
     "missing": [],
     "note": "No build for the repo page: index.html loads its *.js and ../core/engine-sim.js at run time. `node simulator/shape-lab/build.mjs` writes a separate single-file copy to dist/shape-lab.html (ignored) for hosting. tests/ui-smoke.mjs needs Playwright + Chromium."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "selftest": "ShapeLabPhysics.selfTest(false)",
+    "selftestHash": "#intro=0",
+    "views": {
+      "first": "first",
+      "deep": "compare"
+    },
+    "realGpuId": "shapelab"
   }
 }

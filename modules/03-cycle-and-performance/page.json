@@ -24,7 +24,161 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "#home"
+    },
+    {
+      "id": "handson",
+      "kind": "view",
+      "hash": "#handson"
+    },
+    {
+      "id": "c1",
+      "kind": "step",
+      "hash": "#c1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c2",
+      "kind": "step",
+      "hash": "#c2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c3",
+      "kind": "step",
+      "hash": "#c3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c4",
+      "kind": "step",
+      "hash": "#c4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c5",
+      "kind": "step",
+      "hash": "#c5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c6",
+      "kind": "step",
+      "hash": "#c6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c7",
+      "kind": "step",
+      "hash": "#c7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c8",
+      "kind": "step",
+      "hash": "#c8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c9",
+      "kind": "step",
+      "hash": "#c9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c10",
+      "kind": "step",
+      "hash": "#c10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c11",
+      "kind": "step",
+      "hash": "#c11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c12",
+      "kind": "step",
+      "hash": "#c12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c13",
+      "kind": "step",
+      "hash": "#c13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "c1~intuition",
+      "kind": "part",
+      "hash": "#c1-intuition"
+    },
+    {
+      "id": "c1~engine",
+      "kind": "part",
+      "hash": "#c1-engine"
+    },
+    {
+      "id": "c1~maths",
+      "kind": "part",
+      "hash": "#c1-maths"
+    },
+    {
+      "id": "c1~try",
+      "kind": "part",
+      "hash": "#c1-try"
+    },
+    {
+      "id": "c1~deeper",
+      "kind": "part",
+      "hash": "#c1-deeper"
+    },
+    {
+      "id": "c1~check",
+      "kind": "part",
+      "hash": "#c1-check"
+    },
+    {
+      "id": "lab",
+      "kind": "lab",
+      "hash": "#lab"
+    },
+    {
+      "id": "lab-ts",
+      "kind": "tab",
+      "hash": "#lab-ts"
+    },
+    {
+      "id": "lab-map",
+      "kind": "tab",
+      "hash": "#lab-map"
+    },
+    {
+      "id": "lab-mission",
+      "kind": "tab",
+      "hash": "#lab-mission"
+    },
+    {
+      "id": "lab-detective",
+      "kind": "tab",
+      "hash": "#lab-detective"
+    },
+    {
+      "id": "lab-tradeoffs",
+      "kind": "tab",
+      "hash": "#lab-tradeoffs"
+    }
+  ],
   "hash": {
     "sources": "7c2caddec352e0db9eab387c8478efa826287effcca351a9a280cde3824c3f76",
     "out": "fed49587318fce808247c780c795a2aa613260f6e374d7ae1b34c3280fe25db7",
@@ -40,5 +194,20 @@
       "terser"
     ],
     "note": "build.py runs node _build/mini.js, which requires terser; without it the build fails. three.js URLs are assembled at run time from the base https://cdn.jsdelivr.net/npm/three@0.147.0/."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__cyc.selfTest()",
+    "selftestHash": "#nointro",
+    "stepRoutes": {
+      "module": "C",
+      "hash": "#{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "c4",
+      "detail": "lab"
+    },
+    "realGpuId": "m03"
   }
 }

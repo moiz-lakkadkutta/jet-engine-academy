@@ -20,7 +20,143 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "finish",
+      "kind": "view",
+      "hash": "#concept=o14",
+      "run": "__jetO.finish()"
+    },
+    {
+      "id": "o1",
+      "kind": "step",
+      "hash": "#concept=o1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o2",
+      "kind": "step",
+      "hash": "#concept=o2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o3",
+      "kind": "step",
+      "hash": "#concept=o3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o4",
+      "kind": "step",
+      "hash": "#concept=o4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o5",
+      "kind": "step",
+      "hash": "#concept=o5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o6",
+      "kind": "step",
+      "hash": "#concept=o6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o7",
+      "kind": "step",
+      "hash": "#concept=o7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o8",
+      "kind": "step",
+      "hash": "#concept=o8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o9",
+      "kind": "step",
+      "hash": "#concept=o9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o10",
+      "kind": "step",
+      "hash": "#concept=o10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o11",
+      "kind": "step",
+      "hash": "#concept=o11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o12",
+      "kind": "step",
+      "hash": "#concept=o12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o13",
+      "kind": "step",
+      "hash": "#concept=o13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o14",
+      "kind": "step",
+      "hash": "#concept=o14",
+      "gen": "tree.json"
+    },
+    {
+      "id": "o1~beat1",
+      "kind": "part",
+      "hash": "#concept=o1&beat=1"
+    },
+    {
+      "id": "o1~beat2",
+      "kind": "part",
+      "hash": "#concept=o1&beat=2"
+    },
+    {
+      "id": "o1~beat3",
+      "kind": "part",
+      "hash": "#concept=o1&beat=3"
+    },
+    {
+      "id": "o1~tab-maths",
+      "kind": "tab",
+      "hash": "#concept=o1&tab=maths"
+    },
+    {
+      "id": "o1~tab-deeper",
+      "kind": "tab",
+      "hash": "#concept=o1&tab=deeper"
+    },
+    {
+      "id": "o1~tab-check",
+      "kind": "tab",
+      "hash": "#concept=o1&tab=check"
+    },
+    {
+      "id": "o1~tab-ex",
+      "kind": "tab",
+      "hash": "#concept=o1&tab=ex"
+    },
+    {
+      "id": "contents",
+      "kind": "sheet",
+      "hash": "#sheet=contents"
+    }
+  ],
   "hash": {
     "sources": "a5a686019aba5516003bf686cf06eb398a76ef1f2ab9a5b3d7910a6c4f20a481",
     "out": "87bb38f9bf961ca0842974af9f0a87dda55bc0067296cbc920c2f4b28c7d735f",
@@ -35,5 +171,23 @@
       "acorn (/opt/node-tools/node_modules/acorn does not exist on this machine)"
     ],
     "note": "src/min.js requires acorn from an absolute path; a lane must install it there or change the path."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "selftest": "__jetO.selfTest()",
+    "stepRoutes": {
+      "module": "O",
+      "hash": "#concept={id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": {
+        "hash": "#concept=o6&beat=2"
+      },
+      "detail": {
+        "hash": "#concept=o9&beat=3"
+      }
+    },
+    "realGpuId": "m11"
   }
 }

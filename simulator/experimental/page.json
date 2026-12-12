@@ -17,7 +17,239 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "hangar",
+      "kind": "view",
+      "hash": "#home=1"
+    },
+    {
+      "id": "baseline",
+      "kind": "step",
+      "hash": "#engine=baseline&tab=learn"
+    },
+    {
+      "id": "baseline~tune",
+      "kind": "tab",
+      "hash": "#engine=baseline&tab=tune"
+    },
+    {
+      "id": "baseline~challenge",
+      "kind": "tab",
+      "hash": "#engine=baseline&tab=challenge"
+    },
+    {
+      "id": "gtf",
+      "kind": "step",
+      "hash": "#engine=gtf&tab=learn"
+    },
+    {
+      "id": "gtf~tune",
+      "kind": "tab",
+      "hash": "#engine=gtf&tab=tune"
+    },
+    {
+      "id": "gtf~challenge",
+      "kind": "tab",
+      "hash": "#engine=gtf&tab=challenge"
+    },
+    {
+      "id": "openRotor",
+      "kind": "step",
+      "hash": "#engine=openRotor&tab=learn"
+    },
+    {
+      "id": "openRotor~tune",
+      "kind": "tab",
+      "hash": "#engine=openRotor&tab=tune"
+    },
+    {
+      "id": "openRotor~challenge",
+      "kind": "tab",
+      "hash": "#engine=openRotor&tab=challenge"
+    },
+    {
+      "id": "adaptive",
+      "kind": "step",
+      "hash": "#engine=adaptive&tab=learn"
+    },
+    {
+      "id": "adaptive~tune",
+      "kind": "tab",
+      "hash": "#engine=adaptive&tab=tune"
+    },
+    {
+      "id": "adaptive~challenge",
+      "kind": "tab",
+      "hash": "#engine=adaptive&tab=challenge"
+    },
+    {
+      "id": "hybrid",
+      "kind": "step",
+      "hash": "#engine=hybrid&tab=learn"
+    },
+    {
+      "id": "hybrid~tune",
+      "kind": "tab",
+      "hash": "#engine=hybrid&tab=tune"
+    },
+    {
+      "id": "hybrid~challenge",
+      "kind": "tab",
+      "hash": "#engine=hybrid&tab=challenge"
+    },
+    {
+      "id": "turboelectric",
+      "kind": "step",
+      "hash": "#engine=turboelectric&tab=learn"
+    },
+    {
+      "id": "turboelectric~tune",
+      "kind": "tab",
+      "hash": "#engine=turboelectric&tab=tune"
+    },
+    {
+      "id": "turboelectric~challenge",
+      "kind": "tab",
+      "hash": "#engine=turboelectric&tab=challenge"
+    },
+    {
+      "id": "bli",
+      "kind": "step",
+      "hash": "#engine=bli&tab=learn"
+    },
+    {
+      "id": "bli~tune",
+      "kind": "tab",
+      "hash": "#engine=bli&tab=tune"
+    },
+    {
+      "id": "bli~challenge",
+      "kind": "tab",
+      "hash": "#engine=bli&tab=challenge"
+    },
+    {
+      "id": "hydrogen",
+      "kind": "step",
+      "hash": "#engine=hydrogen&tab=learn"
+    },
+    {
+      "id": "hydrogen~tune",
+      "kind": "tab",
+      "hash": "#engine=hydrogen&tab=tune"
+    },
+    {
+      "id": "hydrogen~challenge",
+      "kind": "tab",
+      "hash": "#engine=hydrogen&tab=challenge"
+    },
+    {
+      "id": "icr",
+      "kind": "step",
+      "hash": "#engine=icr&tab=learn"
+    },
+    {
+      "id": "icr~tune",
+      "kind": "tab",
+      "hash": "#engine=icr&tab=tune"
+    },
+    {
+      "id": "icr~challenge",
+      "kind": "tab",
+      "hash": "#engine=icr&tab=challenge"
+    },
+    {
+      "id": "detonation",
+      "kind": "step",
+      "hash": "#engine=detonation&tab=learn"
+    },
+    {
+      "id": "detonation~tune",
+      "kind": "tab",
+      "hash": "#engine=detonation&tab=tune"
+    },
+    {
+      "id": "detonation~challenge",
+      "kind": "tab",
+      "hash": "#engine=detonation&tab=challenge"
+    },
+    {
+      "id": "ramjet",
+      "kind": "step",
+      "hash": "#engine=ramjet&tab=learn"
+    },
+    {
+      "id": "ramjet~tune",
+      "kind": "tab",
+      "hash": "#engine=ramjet&tab=tune"
+    },
+    {
+      "id": "ramjet~challenge",
+      "kind": "tab",
+      "hash": "#engine=ramjet&tab=challenge"
+    },
+    {
+      "id": "scramjet",
+      "kind": "step",
+      "hash": "#engine=scramjet&tab=learn"
+    },
+    {
+      "id": "scramjet~tune",
+      "kind": "tab",
+      "hash": "#engine=scramjet&tab=tune"
+    },
+    {
+      "id": "scramjet~challenge",
+      "kind": "tab",
+      "hash": "#engine=scramjet&tab=challenge"
+    },
+    {
+      "id": "tbcc",
+      "kind": "step",
+      "hash": "#engine=tbcc&tab=learn"
+    },
+    {
+      "id": "tbcc~tune",
+      "kind": "tab",
+      "hash": "#engine=tbcc&tab=tune"
+    },
+    {
+      "id": "tbcc~challenge",
+      "kind": "tab",
+      "hash": "#engine=tbcc&tab=challenge"
+    },
+    {
+      "id": "precooled",
+      "kind": "step",
+      "hash": "#engine=precooled&tab=learn"
+    },
+    {
+      "id": "precooled~tune",
+      "kind": "tab",
+      "hash": "#engine=precooled&tab=tune"
+    },
+    {
+      "id": "precooled~challenge",
+      "kind": "tab",
+      "hash": "#engine=precooled&tab=challenge"
+    },
+    {
+      "id": "baseline~numbers",
+      "kind": "tab",
+      "hash": "#engine=baseline&tab=numbers"
+    },
+    {
+      "id": "baseline~fly",
+      "kind": "view",
+      "hash": "#engine=baseline",
+      "run": "__xlab.fly(0.5)"
+    }
+  ],
   "hash": {
     "sources": null,
     "out": null,
@@ -29,5 +261,15 @@
     ],
     "missing": [],
     "note": "Built by tools/build.mjs (inlines kit/physics/gas.js and its own files). Also tries ../core/engine-sim.js, then core/engine-sim.js, at run time."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "selftest": "__xlab.selfTest()",
+    "views": {
+      "first": "first",
+      "deep": "gtf~tune",
+      "detail": "scramjet~challenge"
+    },
+    "realGpuId": "experimental"
   }
 }

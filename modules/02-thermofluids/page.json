@@ -17,7 +17,137 @@
     "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "#home"
+    },
+    {
+      "id": "t1",
+      "kind": "step",
+      "hash": "#t1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t2",
+      "kind": "step",
+      "hash": "#t2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t3",
+      "kind": "step",
+      "hash": "#t3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t4",
+      "kind": "step",
+      "hash": "#t4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t5",
+      "kind": "step",
+      "hash": "#t5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t6",
+      "kind": "step",
+      "hash": "#t6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t7",
+      "kind": "step",
+      "hash": "#t7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t8",
+      "kind": "step",
+      "hash": "#t8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t9",
+      "kind": "step",
+      "hash": "#t9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t10",
+      "kind": "step",
+      "hash": "#t10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t11",
+      "kind": "step",
+      "hash": "#t11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t12",
+      "kind": "step",
+      "hash": "#t12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t13",
+      "kind": "step",
+      "hash": "#t13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t14",
+      "kind": "step",
+      "hash": "#t14",
+      "gen": "tree.json"
+    },
+    {
+      "id": "t4~intuition",
+      "kind": "part",
+      "hash": "#t4/intuition"
+    },
+    {
+      "id": "t4~engine",
+      "kind": "part",
+      "hash": "#t4/engine"
+    },
+    {
+      "id": "t4~maths",
+      "kind": "part",
+      "hash": "#t4/maths"
+    },
+    {
+      "id": "t4~tryit",
+      "kind": "part",
+      "hash": "#t4/tryit"
+    },
+    {
+      "id": "t4~deeper",
+      "kind": "part",
+      "hash": "#t4/deeper"
+    },
+    {
+      "id": "t4~quiz",
+      "kind": "part",
+      "hash": "#t4/quiz"
+    },
+    {
+      "id": "t9~maths-beat2",
+      "kind": "part",
+      "hash": "#t9/maths/2"
+    }
+  ],
   "hash": {
     "sources": "e6488330f03a1772b25853cf3f92e0adc7aaa9ac548e8558b6ae3341bab0d6cd",
     "out": "2bce50df97397ec26f08f606cb49a6e83f1d504a2f4c68372ecae3270fa7675f",
@@ -34,5 +164,20 @@
       "katex"
     ],
     "note": "Three r160 ES modules via an import map (not the r147 globals the other pages use). Without esbuild the build ships unminified (not the committed file); katex is needed only for maths not already in src/math-cache.json. The build also writes build-report.json."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "TF.stage.selfTest()",
+    "selftestHash": "#home",
+    "stepRoutes": {
+      "module": "T",
+      "hash": "#{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "t9",
+      "detail": "t13"
+    },
+    "realGpuId": "m02"
   }
 }

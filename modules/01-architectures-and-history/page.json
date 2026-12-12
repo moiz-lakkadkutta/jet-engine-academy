@@ -14,7 +14,186 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "free",
+      "kind": "view",
+      "hash": "#free"
+    },
+    {
+      "id": "path",
+      "kind": "view",
+      "hash": "#path"
+    },
+    {
+      "id": "compare",
+      "kind": "view",
+      "hash": "#compare"
+    },
+    {
+      "id": "studio",
+      "kind": "view",
+      "hash": "#studio"
+    },
+    {
+      "id": "a1",
+      "kind": "step",
+      "hash": "#lesson-a1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a2",
+      "kind": "step",
+      "hash": "#lesson-a2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a3",
+      "kind": "step",
+      "hash": "#lesson-a3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a4",
+      "kind": "step",
+      "hash": "#lesson-a4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a5",
+      "kind": "step",
+      "hash": "#lesson-a5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a6",
+      "kind": "step",
+      "hash": "#lesson-a6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a7",
+      "kind": "step",
+      "hash": "#lesson-a7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a8",
+      "kind": "step",
+      "hash": "#lesson-a8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a9",
+      "kind": "step",
+      "hash": "#lesson-a9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a10",
+      "kind": "step",
+      "hash": "#lesson-a10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a11",
+      "kind": "step",
+      "hash": "#lesson-a11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a12",
+      "kind": "step",
+      "hash": "#lesson-a12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a13",
+      "kind": "step",
+      "hash": "#lesson-a13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "a1~hook",
+      "kind": "part",
+      "hash": "#lesson-a1--part-hook"
+    },
+    {
+      "id": "a1~intuition",
+      "kind": "part",
+      "hash": "#lesson-a1--part-intuition"
+    },
+    {
+      "id": "a1~engine",
+      "kind": "part",
+      "hash": "#lesson-a1--part-engine"
+    },
+    {
+      "id": "a1~maths",
+      "kind": "part",
+      "hash": "#lesson-a1--part-maths"
+    },
+    {
+      "id": "a1~try",
+      "kind": "part",
+      "hash": "#lesson-a1--part-try"
+    },
+    {
+      "id": "a1~deeper",
+      "kind": "part",
+      "hash": "#lesson-a1--part-deeper"
+    },
+    {
+      "id": "a1~check",
+      "kind": "part",
+      "hash": "#lesson-a1--part-check"
+    },
+    {
+      "id": "a1~step1",
+      "kind": "part",
+      "hash": "#lesson-a1--step-1"
+    },
+    {
+      "id": "studio-regional",
+      "kind": "lab",
+      "hash": "#studio-regional"
+    },
+    {
+      "id": "studio-longhaul",
+      "kind": "lab",
+      "hash": "#studio-longhaul"
+    },
+    {
+      "id": "studio-heli",
+      "kind": "lab",
+      "hash": "#studio-heli"
+    },
+    {
+      "id": "studio-apu",
+      "kind": "lab",
+      "hash": "#studio-apu"
+    },
+    {
+      "id": "studio-power",
+      "kind": "lab",
+      "hash": "#studio-power"
+    },
+    {
+      "id": "studio-fighter",
+      "kind": "lab",
+      "hash": "#studio-fighter"
+    },
+    {
+      "id": "studio-hyper",
+      "kind": "lab",
+      "hash": "#studio-hyper"
+    }
+  ],
   "hash": {
     "sources": "3d7bc09bb8276c1e2d086d48e30279f5821d73c8e5f9a693911182e36f3d7f5c",
     "out": "bd0024f7bbf7fda43593efa0049fa34ea26ff5b3b20e9744bf36045ab8364cf2",
@@ -31,5 +210,20 @@
       "clean-css"
     ],
     "note": "The committed page is minified (terser + clean-css, resolved from the normal Node module path; no package.json in the folder). `--plain` builds without them but does not reproduce the committed file."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "selftest": "__arch.selfTest()",
+    "selftestHash": "#nointro",
+    "stepRoutes": {
+      "module": "A",
+      "hash": "#lesson-{id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": "a6",
+      "detail": "a9"
+    },
+    "realGpuId": "m01"
   }
 }

@@ -22,7 +22,1162 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "course",
+      "kind": "view",
+      "hash": "#course"
+    },
+    {
+      "id": "module-f",
+      "kind": "view",
+      "hash": "#module-f",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-a",
+      "kind": "view",
+      "hash": "#module-a",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-t",
+      "kind": "view",
+      "hash": "#module-t",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-c",
+      "kind": "view",
+      "hash": "#module-c",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-i",
+      "kind": "view",
+      "hash": "#module-i",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-m",
+      "kind": "view",
+      "hash": "#module-m",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-b",
+      "kind": "view",
+      "hash": "#module-b",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-h",
+      "kind": "view",
+      "hash": "#module-h",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-x",
+      "kind": "view",
+      "hash": "#module-x",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-s",
+      "kind": "view",
+      "hash": "#module-s",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-k",
+      "kind": "view",
+      "hash": "#module-k",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-o",
+      "kind": "view",
+      "hash": "#module-o",
+      "gen": "tree.json"
+    },
+    {
+      "id": "module-n",
+      "kind": "view",
+      "hash": "#module-n",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f1",
+      "kind": "concept",
+      "hash": "#concept-f1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f2",
+      "kind": "concept",
+      "hash": "#concept-f2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f3",
+      "kind": "concept",
+      "hash": "#concept-f3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f4",
+      "kind": "concept",
+      "hash": "#concept-f4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f5",
+      "kind": "concept",
+      "hash": "#concept-f5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f6",
+      "kind": "concept",
+      "hash": "#concept-f6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f7",
+      "kind": "concept",
+      "hash": "#concept-f7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f8",
+      "kind": "concept",
+      "hash": "#concept-f8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f9",
+      "kind": "concept",
+      "hash": "#concept-f9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f10",
+      "kind": "concept",
+      "hash": "#concept-f10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f11",
+      "kind": "concept",
+      "hash": "#concept-f11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f12",
+      "kind": "concept",
+      "hash": "#concept-f12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-f13",
+      "kind": "concept",
+      "hash": "#concept-f13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a1",
+      "kind": "concept",
+      "hash": "#concept-a1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a2",
+      "kind": "concept",
+      "hash": "#concept-a2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a3",
+      "kind": "concept",
+      "hash": "#concept-a3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a4",
+      "kind": "concept",
+      "hash": "#concept-a4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a5",
+      "kind": "concept",
+      "hash": "#concept-a5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a6",
+      "kind": "concept",
+      "hash": "#concept-a6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a7",
+      "kind": "concept",
+      "hash": "#concept-a7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a8",
+      "kind": "concept",
+      "hash": "#concept-a8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a9",
+      "kind": "concept",
+      "hash": "#concept-a9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a10",
+      "kind": "concept",
+      "hash": "#concept-a10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a11",
+      "kind": "concept",
+      "hash": "#concept-a11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a12",
+      "kind": "concept",
+      "hash": "#concept-a12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-a13",
+      "kind": "concept",
+      "hash": "#concept-a13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t1",
+      "kind": "concept",
+      "hash": "#concept-t1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t2",
+      "kind": "concept",
+      "hash": "#concept-t2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t3",
+      "kind": "concept",
+      "hash": "#concept-t3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t4",
+      "kind": "concept",
+      "hash": "#concept-t4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t5",
+      "kind": "concept",
+      "hash": "#concept-t5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t6",
+      "kind": "concept",
+      "hash": "#concept-t6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t7",
+      "kind": "concept",
+      "hash": "#concept-t7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t8",
+      "kind": "concept",
+      "hash": "#concept-t8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t9",
+      "kind": "concept",
+      "hash": "#concept-t9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t10",
+      "kind": "concept",
+      "hash": "#concept-t10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t11",
+      "kind": "concept",
+      "hash": "#concept-t11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t12",
+      "kind": "concept",
+      "hash": "#concept-t12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t13",
+      "kind": "concept",
+      "hash": "#concept-t13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-t14",
+      "kind": "concept",
+      "hash": "#concept-t14",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c1",
+      "kind": "concept",
+      "hash": "#concept-c1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c2",
+      "kind": "concept",
+      "hash": "#concept-c2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c3",
+      "kind": "concept",
+      "hash": "#concept-c3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c4",
+      "kind": "concept",
+      "hash": "#concept-c4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c5",
+      "kind": "concept",
+      "hash": "#concept-c5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c6",
+      "kind": "concept",
+      "hash": "#concept-c6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c7",
+      "kind": "concept",
+      "hash": "#concept-c7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c8",
+      "kind": "concept",
+      "hash": "#concept-c8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c9",
+      "kind": "concept",
+      "hash": "#concept-c9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c10",
+      "kind": "concept",
+      "hash": "#concept-c10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c11",
+      "kind": "concept",
+      "hash": "#concept-c11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c12",
+      "kind": "concept",
+      "hash": "#concept-c12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-c13",
+      "kind": "concept",
+      "hash": "#concept-c13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i1",
+      "kind": "concept",
+      "hash": "#concept-i1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i2",
+      "kind": "concept",
+      "hash": "#concept-i2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i3",
+      "kind": "concept",
+      "hash": "#concept-i3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i4",
+      "kind": "concept",
+      "hash": "#concept-i4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i5",
+      "kind": "concept",
+      "hash": "#concept-i5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i6",
+      "kind": "concept",
+      "hash": "#concept-i6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i7",
+      "kind": "concept",
+      "hash": "#concept-i7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i8",
+      "kind": "concept",
+      "hash": "#concept-i8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i9",
+      "kind": "concept",
+      "hash": "#concept-i9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i10",
+      "kind": "concept",
+      "hash": "#concept-i10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i11",
+      "kind": "concept",
+      "hash": "#concept-i11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-i12",
+      "kind": "concept",
+      "hash": "#concept-i12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m1",
+      "kind": "concept",
+      "hash": "#concept-m1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m2",
+      "kind": "concept",
+      "hash": "#concept-m2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m3",
+      "kind": "concept",
+      "hash": "#concept-m3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m4",
+      "kind": "concept",
+      "hash": "#concept-m4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m5",
+      "kind": "concept",
+      "hash": "#concept-m5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m6",
+      "kind": "concept",
+      "hash": "#concept-m6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m7",
+      "kind": "concept",
+      "hash": "#concept-m7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m8",
+      "kind": "concept",
+      "hash": "#concept-m8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m9",
+      "kind": "concept",
+      "hash": "#concept-m9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m10",
+      "kind": "concept",
+      "hash": "#concept-m10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m11",
+      "kind": "concept",
+      "hash": "#concept-m11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m12",
+      "kind": "concept",
+      "hash": "#concept-m12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-m13",
+      "kind": "concept",
+      "hash": "#concept-m13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b1",
+      "kind": "concept",
+      "hash": "#concept-b1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b2",
+      "kind": "concept",
+      "hash": "#concept-b2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b3",
+      "kind": "concept",
+      "hash": "#concept-b3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b4",
+      "kind": "concept",
+      "hash": "#concept-b4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b5",
+      "kind": "concept",
+      "hash": "#concept-b5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b6",
+      "kind": "concept",
+      "hash": "#concept-b6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b7",
+      "kind": "concept",
+      "hash": "#concept-b7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b8",
+      "kind": "concept",
+      "hash": "#concept-b8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b9",
+      "kind": "concept",
+      "hash": "#concept-b9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b10",
+      "kind": "concept",
+      "hash": "#concept-b10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b11",
+      "kind": "concept",
+      "hash": "#concept-b11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b12",
+      "kind": "concept",
+      "hash": "#concept-b12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b13",
+      "kind": "concept",
+      "hash": "#concept-b13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-b14",
+      "kind": "concept",
+      "hash": "#concept-b14",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h1",
+      "kind": "concept",
+      "hash": "#concept-h1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h2",
+      "kind": "concept",
+      "hash": "#concept-h2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h3",
+      "kind": "concept",
+      "hash": "#concept-h3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h4",
+      "kind": "concept",
+      "hash": "#concept-h4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h5",
+      "kind": "concept",
+      "hash": "#concept-h5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h6",
+      "kind": "concept",
+      "hash": "#concept-h6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h7",
+      "kind": "concept",
+      "hash": "#concept-h7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h8",
+      "kind": "concept",
+      "hash": "#concept-h8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h9",
+      "kind": "concept",
+      "hash": "#concept-h9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h10",
+      "kind": "concept",
+      "hash": "#concept-h10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h11",
+      "kind": "concept",
+      "hash": "#concept-h11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-h12",
+      "kind": "concept",
+      "hash": "#concept-h12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x1",
+      "kind": "concept",
+      "hash": "#concept-x1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x2",
+      "kind": "concept",
+      "hash": "#concept-x2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x3",
+      "kind": "concept",
+      "hash": "#concept-x3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x4",
+      "kind": "concept",
+      "hash": "#concept-x4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x5",
+      "kind": "concept",
+      "hash": "#concept-x5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x6",
+      "kind": "concept",
+      "hash": "#concept-x6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x7",
+      "kind": "concept",
+      "hash": "#concept-x7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x8",
+      "kind": "concept",
+      "hash": "#concept-x8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x9",
+      "kind": "concept",
+      "hash": "#concept-x9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x10",
+      "kind": "concept",
+      "hash": "#concept-x10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x11",
+      "kind": "concept",
+      "hash": "#concept-x11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x12",
+      "kind": "concept",
+      "hash": "#concept-x12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x13",
+      "kind": "concept",
+      "hash": "#concept-x13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-x14",
+      "kind": "concept",
+      "hash": "#concept-x14",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s1",
+      "kind": "concept",
+      "hash": "#concept-s1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s2",
+      "kind": "concept",
+      "hash": "#concept-s2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s3",
+      "kind": "concept",
+      "hash": "#concept-s3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s4",
+      "kind": "concept",
+      "hash": "#concept-s4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s5",
+      "kind": "concept",
+      "hash": "#concept-s5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s6",
+      "kind": "concept",
+      "hash": "#concept-s6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s7",
+      "kind": "concept",
+      "hash": "#concept-s7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s8",
+      "kind": "concept",
+      "hash": "#concept-s8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s9",
+      "kind": "concept",
+      "hash": "#concept-s9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s10",
+      "kind": "concept",
+      "hash": "#concept-s10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s11",
+      "kind": "concept",
+      "hash": "#concept-s11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s12",
+      "kind": "concept",
+      "hash": "#concept-s12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-s13",
+      "kind": "concept",
+      "hash": "#concept-s13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k1",
+      "kind": "concept",
+      "hash": "#concept-k1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k2",
+      "kind": "concept",
+      "hash": "#concept-k2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k3",
+      "kind": "concept",
+      "hash": "#concept-k3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k4",
+      "kind": "concept",
+      "hash": "#concept-k4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k5",
+      "kind": "concept",
+      "hash": "#concept-k5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k6",
+      "kind": "concept",
+      "hash": "#concept-k6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k7",
+      "kind": "concept",
+      "hash": "#concept-k7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k8",
+      "kind": "concept",
+      "hash": "#concept-k8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k9",
+      "kind": "concept",
+      "hash": "#concept-k9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k10",
+      "kind": "concept",
+      "hash": "#concept-k10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k11",
+      "kind": "concept",
+      "hash": "#concept-k11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k12",
+      "kind": "concept",
+      "hash": "#concept-k12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-k13",
+      "kind": "concept",
+      "hash": "#concept-k13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o1",
+      "kind": "concept",
+      "hash": "#concept-o1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o2",
+      "kind": "concept",
+      "hash": "#concept-o2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o3",
+      "kind": "concept",
+      "hash": "#concept-o3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o4",
+      "kind": "concept",
+      "hash": "#concept-o4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o5",
+      "kind": "concept",
+      "hash": "#concept-o5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o6",
+      "kind": "concept",
+      "hash": "#concept-o6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o7",
+      "kind": "concept",
+      "hash": "#concept-o7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o8",
+      "kind": "concept",
+      "hash": "#concept-o8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o9",
+      "kind": "concept",
+      "hash": "#concept-o9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o10",
+      "kind": "concept",
+      "hash": "#concept-o10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o11",
+      "kind": "concept",
+      "hash": "#concept-o11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o12",
+      "kind": "concept",
+      "hash": "#concept-o12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o13",
+      "kind": "concept",
+      "hash": "#concept-o13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-o14",
+      "kind": "concept",
+      "hash": "#concept-o14",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n1",
+      "kind": "concept",
+      "hash": "#concept-n1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n2",
+      "kind": "concept",
+      "hash": "#concept-n2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n3",
+      "kind": "concept",
+      "hash": "#concept-n3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n4",
+      "kind": "concept",
+      "hash": "#concept-n4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n5",
+      "kind": "concept",
+      "hash": "#concept-n5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n6",
+      "kind": "concept",
+      "hash": "#concept-n6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n7",
+      "kind": "concept",
+      "hash": "#concept-n7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n8",
+      "kind": "concept",
+      "hash": "#concept-n8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n9",
+      "kind": "concept",
+      "hash": "#concept-n9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n10",
+      "kind": "concept",
+      "hash": "#concept-n10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n11",
+      "kind": "concept",
+      "hash": "#concept-n11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n12",
+      "kind": "concept",
+      "hash": "#concept-n12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "concept-n13",
+      "kind": "concept",
+      "hash": "#concept-n13",
+      "gen": "tree.json"
+    },
+    {
+      "id": "stop-1",
+      "kind": "stop",
+      "hash": "#stop-1"
+    },
+    {
+      "id": "stop-2",
+      "kind": "stop",
+      "hash": "#stop-2"
+    },
+    {
+      "id": "stop-3",
+      "kind": "stop",
+      "hash": "#stop-3"
+    },
+    {
+      "id": "stop-4",
+      "kind": "stop",
+      "hash": "#stop-4"
+    },
+    {
+      "id": "stop-5",
+      "kind": "stop",
+      "hash": "#stop-5"
+    },
+    {
+      "id": "stop-6",
+      "kind": "stop",
+      "hash": "#stop-6"
+    },
+    {
+      "id": "stop-7",
+      "kind": "stop",
+      "hash": "#stop-7"
+    },
+    {
+      "id": "stop-8",
+      "kind": "stop",
+      "hash": "#stop-8"
+    }
+  ],
   "hash": {
     "sources": null,
     "out": null,
@@ -34,5 +1189,16 @@
     ],
     "missing": [],
     "note": "Built by tools/build.mjs from knowledge-tree/src/index.html (inlines kit/physics/gas.js, knowledge-tree/src/physics-model.js, kit/ui/tokens.css). knowledge-tree/source/ is a stale copy of an older source and is not part of this page."
+  },
+  "qa": {
+    "routeNav": "hashchange",
+    "selftest": "__jet.selfTest()",
+    "selftestHash": "#nointro",
+    "views": {
+      "first": "first",
+      "deep": "stop-4",
+      "detail": "concept-c3"
+    },
+    "realGpuId": "tree"
   }
 }

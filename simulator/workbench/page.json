@@ -12,7 +12,98 @@
   "cdn": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "view-model",
+      "kind": "view",
+      "hash": "#view=model"
+    },
+    {
+      "id": "view-stations",
+      "kind": "view",
+      "hash": "#view=stations"
+    },
+    {
+      "id": "view-maps",
+      "kind": "view",
+      "hash": "#view=maps"
+    },
+    {
+      "id": "view-studies",
+      "kind": "view",
+      "hash": "#view=studies"
+    },
+    {
+      "id": "view-envelope",
+      "kind": "view",
+      "hash": "#view=envelope"
+    },
+    {
+      "id": "view-sens",
+      "kind": "view",
+      "hash": "#view=sens"
+    },
+    {
+      "id": "view-cell",
+      "kind": "view",
+      "hash": "#view=cell"
+    },
+    {
+      "id": "view-builds",
+      "kind": "view",
+      "hash": "#view=builds"
+    },
+    {
+      "id": "preset-highBypassTurbofan",
+      "kind": "step",
+      "hash": "#preset=highBypassTurbofan&view=model"
+    },
+    {
+      "id": "preset-ultraHighBypassGeared",
+      "kind": "step",
+      "hash": "#preset=ultraHighBypassGeared&view=model"
+    },
+    {
+      "id": "preset-widebodyTurbofan",
+      "kind": "step",
+      "hash": "#preset=widebodyTurbofan&view=model"
+    },
+    {
+      "id": "preset-lowBypassAB",
+      "kind": "step",
+      "hash": "#preset=lowBypassAB&view=model"
+    },
+    {
+      "id": "preset-turbojetAB",
+      "kind": "step",
+      "hash": "#preset=turbojetAB&view=model"
+    },
+    {
+      "id": "preset-simpleTurbojet",
+      "kind": "step",
+      "hash": "#preset=simpleTurbojet&view=model"
+    },
+    {
+      "id": "preset-turboprop",
+      "kind": "step",
+      "hash": "#preset=turboprop&view=model"
+    },
+    {
+      "id": "preset-turboshaft",
+      "kind": "step",
+      "hash": "#preset=turboshaft&view=model"
+    },
+    {
+      "id": "preset-ramjet",
+      "kind": "step",
+      "hash": "#preset=ramjet&view=model"
+    }
+  ],
   "hash": {
     "sources": "b1ecde408507c8418c066f7c7a6bc13679cdaff974ca681ac6317964c1e72ba6",
     "out": "b1ecde408507c8418c066f7c7a6bc13679cdaff974ca681ac6317964c1e72ba6",
@@ -22,5 +113,14 @@
     "needs": [],
     "missing": [],
     "note": "No build, no 3D. Loads ../core/engine-sim.js at run time (core/engine-sim.js beside the page when hosted). No self-test."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "views": {
+      "first": "first",
+      "deep": "view-maps",
+      "detail": "view-cell"
+    },
+    "realGpuId": "workbench"
   }
 }

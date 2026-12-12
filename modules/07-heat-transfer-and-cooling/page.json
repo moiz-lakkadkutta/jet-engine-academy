@@ -13,7 +13,127 @@
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap"
   ],
-  "routes": [],
+  "routes": [
+    {
+      "id": "first",
+      "kind": "view",
+      "hash": ""
+    },
+    {
+      "id": "home",
+      "kind": "view",
+      "hash": "",
+      "run": "__jeaH.go(null)"
+    },
+    {
+      "id": "h1",
+      "kind": "step",
+      "hash": "#ch=h1",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h2",
+      "kind": "step",
+      "hash": "#ch=h2",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h3",
+      "kind": "step",
+      "hash": "#ch=h3",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h4",
+      "kind": "step",
+      "hash": "#ch=h4",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h5",
+      "kind": "step",
+      "hash": "#ch=h5",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h6",
+      "kind": "step",
+      "hash": "#ch=h6",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h7",
+      "kind": "step",
+      "hash": "#ch=h7",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h8",
+      "kind": "step",
+      "hash": "#ch=h8",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h9",
+      "kind": "step",
+      "hash": "#ch=h9",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h10",
+      "kind": "step",
+      "hash": "#ch=h10",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h11",
+      "kind": "step",
+      "hash": "#ch=h11",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h12",
+      "kind": "step",
+      "hash": "#ch=h12",
+      "gen": "tree.json"
+    },
+    {
+      "id": "h1~intu",
+      "kind": "part",
+      "hash": "#ch=h1",
+      "run": "__jeaH.beat('h1','intu')"
+    },
+    {
+      "id": "h1~eng",
+      "kind": "part",
+      "hash": "#ch=h1",
+      "run": "__jeaH.beat('h1','eng')"
+    },
+    {
+      "id": "h1~maths",
+      "kind": "part",
+      "hash": "#ch=h1",
+      "run": "__jeaH.beat('h1','maths')"
+    },
+    {
+      "id": "h1~try",
+      "kind": "part",
+      "hash": "#ch=h1",
+      "run": "__jeaH.beat('h1','try')"
+    },
+    {
+      "id": "h1~deep",
+      "kind": "part",
+      "hash": "#ch=h1",
+      "run": "__jeaH.beat('h1','deep')"
+    },
+    {
+      "id": "h1~check",
+      "kind": "part",
+      "hash": "#ch=h1",
+      "run": "__jeaH.beat('h1','check')"
+    }
+  ],
   "hash": {
     "sources": "2d5dd4805f863b91e566214f35a2e10d79673dacf692177c4f132868bba5b389",
     "out": "245f6aaf2a00f0759ce2cd45d60a2567c9ad0a4e5821a4bf73e8972a1ba67a56",
@@ -30,5 +150,23 @@
       "clean-css"
     ],
     "note": "The committed page is the minified build (`min`); without the argument the build writes an unminified page that does not match. The build also writes /tmp/h7page.js."
+  },
+  "qa": {
+    "routeNav": "reload",
+    "selftest": "__jeaH.selfTest()",
+    "stepRoutes": {
+      "module": "H",
+      "hash": "#ch={id}"
+    },
+    "views": {
+      "first": "first",
+      "deep": {
+        "hash": "#tier=medium&ch=h4"
+      },
+      "detail": {
+        "hash": "#tier=medium&ch=h10"
+      }
+    },
+    "realGpuId": "m07"
   }
 }
