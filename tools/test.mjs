@@ -12,6 +12,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const steps = [
   ['kit physics self-test', ['kit/physics/gas.js']],
   ['kit physics vs published reference data', ['kit/physics/validation.js']],
+  /* shared 3D: kit/3d/geom.js (pure geometry), kit/ui/stage3d.js (stage shell: keyboard orbit, pixel ratio,
+     frame watchdog), and kit/3d/test.mjs (geometry purity, stage.js state, 40 up + 40 down presses stay within
+     38–122°, the pages on kit/3d carry no own copies) */
+  ['kit 3D geometry self-test', ['kit/3d/geom.js'], { counted: true }],
+  ['kit 3D stage shell self-test', ['kit/ui/stage3d.js'], { counted: true }],
+  ['kit 3D purity, state and pages', ['kit/3d/test.mjs'], { counted: true }],
   ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
   ['engine simulator core (bundle, standalone)', ['tools/run-standalone.mjs', 'simulator/core/engine-sim.js']],

@@ -8,6 +8,8 @@
   ],
   "deps": [
     "kit/physics/gas.js",
+    "kit/3d/geom.js",
+    "kit/3d/stage.js",
     "kit/ui/tokens.css"
   ],
   "cdn": [
@@ -1181,14 +1183,14 @@
   "hash": {
     "sources": null,
     "out": null,
-    "deps": "1cace73cfc2e1f31f8227113d35a8d418b9a7ddc710925174069c79d84e9de8c"
+    "deps": "73ae50786e55b462afd34a20e06889844b4897c8c4ff6023d382be26fde42482"
   },
   "preflight": {
     "needs": [
       "node"
     ],
     "missing": [],
-    "note": "Built by tools/build.mjs from knowledge-tree/src/index.html (inlines kit/physics/gas.js, knowledge-tree/src/physics-model.js, kit/ui/tokens.css). knowledge-tree/source/ is a stale copy of an older source and is not part of this page."
+    "note": "Built by tools/build.mjs from knowledge-tree/src/index.html (inlines kit/physics/gas.js, knowledge-tree/src/physics-model.js, kit/3d/geom.js, kit/3d/stage.js, kit/ui/tokens.css). knowledge-tree/source/ is a stale copy of an older source and is not part of this page (see its README.md)."
   },
   "qa": {
     "routeNav": "hashchange",
