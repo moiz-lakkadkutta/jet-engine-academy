@@ -26,6 +26,10 @@ const steps = [
      tools/continuity-baseline.json (shrink-only, counts may never grow), strict for the rest */
   /* JetStory (kit/story): story.js mirrors design/story.md §3, §5 and §6 word for word and tree.json's keys and concepts */
   ['JetStory mirrors story.md', ['kit/story/test.js'], { counted: true }],
+  /* JetCourse (kit/course): concepts.js generated from tree.json; registry, links, #jp= progress code and its hardening,
+     union merge, deck pass-through, storage fallback, migrated pages carry the course bar */
+  ['JetCourse concepts.js vs tree.json', ['tools/course.mjs', '--check'], { counted: true }],
+  ['JetCourse registry, links and progress code', ['kit/course/test.js'], { counted: true }],
   ['continuity rules self-test', ['tools/continuity.mjs', '--self-test'], { counted: true }],
   ['continuity (no drift growth)', ['tools/continuity.mjs']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
