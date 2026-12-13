@@ -266,15 +266,18 @@
       if (controls) controls.update();
       renderer.render(scene, camera);
     }
+    let sizeW = 0, sizeH = 0;
     function resize() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
-      if (!w || !h) return;
+      if (!w || !h || (w === sizeW && h === sizeH)) return false;
+      sizeW = w; sizeH = h;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       // keep the whole engine in view on narrow screens
       const narrow = w / h < 1.1;
       camera.fov = narrow ? 38 : 32;
       camera.updateProjectionMatrix();
+      return true;
     }
     function setTheme(light) {
       floor.material.color.set(light ? 0x9c968b : 0x06070a);
@@ -284,6 +287,9 @@
     function frame(offsetX) { offX = offsetX || 0; if (controls) { controls.target.x = (engineId === 'fighter' ? 0.6 : 0.4) + offX; } }
     build(opts && opts.engine || 'airliner');
     resize();
+    // the canvas can change size without a window resize (fonts load, panels open): keep the drawing buffer matched
+    // to it, or the scene is stretched; setting the size clears the canvas, so draw again at once
+    if (root.ResizeObserver) new root.ResizeObserver(() => { if (resize()) renderer.render(scene, camera); }).observe(canvas);
     return { update, resize, setEngine: build, frame, setTheme, camera, renderer };
   }
   JT.View3D = { create };

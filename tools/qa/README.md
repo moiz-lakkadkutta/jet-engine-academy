@@ -11,6 +11,7 @@ Setup, once: `cd tools/qa && npm ci` (Playwright 1.66.0, pngjs 7.0.0 and pixelma
 | `node tools/qa/qa.mjs probe --page <id\|all>` | Runs the loop probe on its own. |
 | `node tools/qa/qa.mjs probe-proof` | Runs the probe on the fixtures and on module 07 before the fix (`a5d3627^`) and at HEAD. |
 | `node tools/qa/qa.mjs sweep --page <id\|all>` | Runs the inventory sweep on its own. |
+| `node tools/qa/qa.mjs repeat --page <id> [--view v,..] [--vp desktop] [--scheme light] [--n 3] [--out dir] [--eval js]` | Shoots each view N times in fresh browser contexts and diffs every shot against the first. Use it to find and fix a shot that changes between runs in minutes rather than a full tier 1. `--eval` logs a page expression's value after each shot. |
 | `node tools/qa/qa.mjs status` | Writes `STATUS.md`, the course status table, from the latest reports. |
 | `node tools/qa/qa.mjs archive --kit <version>` | Writes a tar.gz of the latest baseline set to `/Users/moizp/jet/qa-baselines-archive`. |
 | `node tools/qa/qa.mjs tier2 --page <id\|all> --yes` | Tier 2. Conductor only. It opens windows on the screen. |
@@ -22,7 +23,7 @@ Each page's `page.json` holds its `routes` (every concept, step and view) and a 
 
 ## Tier 1 (default, every lane; headless Chrome, SwiftShader WebGL)
 
-- **Shots**: each view at 390×844, 820×900 and 1280×800, in light and dark. Time belongs to the harness: `performance.now`, `Date` and timers are frozen, `Math.random` is seeded, smooth scrolling is made instant (it runs on wall-clock time, so a shot would catch it part-way), and requestAnimationFrame runs only when the harness steps it, at exactly 16.67 ms per frame (`lib/clock.cjs`). Each shot is taken after N steps, and the report records N. Pixel ratio is pinned at 1. CDN files come from the vendor cache. Shots are pixel-diffed against the baseline with pixelmatch. 0 differing pixels is allowed unless a page masks a region that still moves.
+- **Shots**: each view at 390×844, 820×900 and 1280×800, in light and dark. Time belongs to the harness: `performance.now`, `Date` and timers are frozen, `Math.random` is seeded, smooth scrolling is made instant (it runs on wall-clock time, so a shot would catch it part-way), CSS animations and transitions are finished before the last two stepped frames (they also run on wall-clock time, so a page that draws from layout, such as a leader line to a list item sliding in, would draw from wherever the animation was), and requestAnimationFrame runs only when the harness steps it, at exactly 16.67 ms per frame (`lib/clock.cjs`). Each shot is taken after N steps, and the report records N. Pixel ratio is pinned at 1. CDN files come from the vendor cache. Shots are pixel-diffed against the baseline with pixelmatch. 0 differing pixels is allowed unless a page masks a region that still moves.
 - **Console errors**: any error not already in the baseline fails.
 - **Self-test**: the page's own test, where it has one.
 - **Inventory**: every route is visited and its controls are recorded. The sweep fails when the number of routes visited differs from the number listed, or when a route records no controls. A control in the baseline that is missing or now disabled fails.
