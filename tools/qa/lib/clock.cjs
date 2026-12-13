@@ -21,6 +21,9 @@ function installQaClock(win, opts) {
   var seed = (opts.seed != null ? opts.seed : 0x5eed1e55) >>> 0;
   var NativeDate = win.Date;
   var nativeSetTimeout = win.setTimeout.bind(win);
+  /* each stepped frame waits for one real browser frame, so the browser's own rendering work (layout, ResizeObserver,
+     IntersectionObserver) lands after the same stepped frame every run, not wherever wall-clock time puts it */
+  var nativeRaf = typeof win.requestAnimationFrame === 'function' ? win.requestAnimationFrame.bind(win) : null;
   var t = 0, frames = 0, timerSeq = 0, rafSeq = 0;
   var timers = new Map();   /* id -> { due, fn, args, every } */
   var raf = new Map();      /* id -> callback, in insertion (request) order */
@@ -116,7 +119,7 @@ function installQaClock(win, opts) {
       n = n || 1;
       return new Promise(function (res) {
         var left = n;
-        (function next() { if (left-- <= 0) return res(frames); frame(); nativeSetTimeout(next, 0); })();
+        (function next() { if (left-- <= 0) return res(frames); frame(); if (nativeRaf) nativeRaf(function () { next(); }); else nativeSetTimeout(next, 0); })();
       });
     }
   };

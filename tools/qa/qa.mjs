@@ -7,6 +7,7 @@
    node tools/qa/qa.mjs probe    --page <id|all>         loop probe only (live time)
    node tools/qa/qa.mjs probe-proof                      loop probe on the fixtures and on module 07 before/after a5d3627
    node tools/qa/qa.mjs sweep    --page <id|all>         inventory sweep only
+   node tools/qa/qa.mjs repeat   --page <id> [--view v,..] [--vp desktop] [--scheme light] [--n 3] [--out dir] [--eval js]   shoot a view N times, diff against the first
    node tools/qa/qa.mjs status                           write tools/qa/STATUS.md from the latest reports
    node tools/qa/qa.mjs archive  --kit <version> [--set <branch>/<sha>]   tar a baseline set into the archive root
    node tools/qa/qa.mjs tier2    --page <id|all>         headed, real GPU, 3D pages only (conductor; opens windows)
@@ -238,6 +239,11 @@ function diffPng(a, b, outFile) {
 }
 
 /* ---------- deterministic screenshot of one view ---------- */
+/* CSS animations and transitions run in real time while the harness clock holds page time, so a page that reads
+   layout each frame (a leader line drawn to a list item sliding in) records wherever the animation happened to be.
+   The screenshot ends finite animations anyway (animations: 'disabled'); ending them before the last stepped frames
+   lets the page draw from the final layout. Infinite ones are left to the screenshot. */
+const FINISH_ANIMATIONS = () => { for (const a of document.getAnimations()) { try { if (isFinite(a.effect.getComputedTiming().endTime)) a.finish(); } catch (e) {} } };
 function urlFor(base, p, hash) { return base + p.entry + (hash || ''); }
 let RENDERER = null;
 /* one retry when the shot itself failed (browser lost mid-shot); the report keeps the first attempt's errors */
@@ -259,9 +265,11 @@ async function shootOnce(browser, base, p, vname, v, vp, scheme) {
     steps = await step(page, N); mark();
     if (v.run) { await runExpr(page, v.run, errors, 'view run'); steps = await step(page, NR); }
     await settleAssets(page); mark();
+    await page.evaluate(FINISH_ANIMATIONS);
     steps = await step(page, 2);
     const masks = (p.q.masks || []).filter(m => !m.views || m.views.includes(vname)).map(m => page.locator(m.selector));
     buf = await page.screenshot({ animations: 'disabled', caret: 'hide', mask: masks, maskColor: '#ff00ff' }); mark();
+    if (ARG.eval && CMD === 'repeat') errors.push('eval: ' + JSON.stringify(await page.evaluate(e => (0, eval)(e), String(ARG.eval))));
     layout = await page.evaluate(LAYOUT_FN, { minText: CFG.layout.minTextPx, minCtl: CFG.layout.minControlPx }); mark();
     if (!RENDERER) RENDERER = await renderer(page);
     rend = RENDERER; mark();
@@ -723,6 +731,28 @@ async function cmdTier2() {
   await browser.close(); srv.close(); process.exitCode = all ? 0 : 1;
 }
 
-const COMMANDS = { 'fetch-vendor': cmdFetchVendor, capture: cmdCapture, tier1: cmdTier1, probe: cmdProbe, 'probe-proof': cmdProbeProof, sweep: cmdSweep, status: cmdStatus, archive: cmdArchive, tier2: cmdTier2 };
+/* shoots one view N times in fresh contexts and diffs each shot against the first: finds shots that change between runs */
+async function cmdRepeat() {
+  const pages = pickPages(ARG.page), n = +ARG.n || 3, vp = ARG.vp || 'desktop', scheme = ARG.scheme || 'light';
+  const out = ARG.out ? path.resolve(String(ARG.out)) : fs.mkdtempSync(path.join(os.tmpdir(), 'qa-repeat-'));
+  fs.mkdirSync(out, { recursive: true });
+  const srv = await serve(ROOT), browser = await relaunching(1);
+  let stable = true;
+  for (const p of pages) {
+    const names = ARG.view && ARG.view !== true ? String(ARG.view).split(',') : Object.keys(p.views);
+    for (const vname of names) {
+      const v = p.views[vname]; if (!v) throw new Error(`${p.id}: no view "${vname}"`);
+      const shots = [];
+      for (let i = 0; i < n; i++) { const r = await shoot(browser, srv.base, p, vname, v, vp, scheme); if (r.errors.length) console.log(`  ${p.id} ${vname} run ${i + 1}: ${r.errors.join('; ')}`); shots.push(r.buf); fs.writeFileSync(path.join(out, `${p.id}-${vname}-${vp}-${scheme}-${i + 1}.png`), r.buf || Buffer.alloc(0)); }
+      const px = shots.slice(1).map((b, i) => b && shots[0] ? diffPng(shots[0], b, path.join(out, `${p.id}-${vname}-${vp}-${scheme}-diff${i + 2}.png`)).pixels : null);
+      const ok = px.every(x => x === 0); stable = stable && ok;
+      console.log(`${ok ? 'STABLE' : 'CHANGES'}  ${p.id} ${vname}-${vp}-${scheme}: ${px.map(x => x == null ? 'no shot' : x + ' px').join(', ')}`);
+    }
+  }
+  console.log('shots and diffs: ' + out);
+  await browser.close(); srv.close(); process.exitCode = stable ? 0 : 1;
+}
+
+const COMMANDS = { 'fetch-vendor': cmdFetchVendor, capture: cmdCapture, tier1: cmdTier1, probe: cmdProbe, 'probe-proof': cmdProbeProof, sweep: cmdSweep, repeat: cmdRepeat, status: cmdStatus, archive: cmdArchive, tier2: cmdTier2 };
 if (!COMMANDS[CMD]) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\n\/\*\s*/, '')); process.exitCode = CMD ? 2 : 0; }
 else Promise.resolve(COMMANDS[CMD]()).catch(e => { console.error('qa: ' + e.message); process.exitCode = 1; });
