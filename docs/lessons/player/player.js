@@ -44,7 +44,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
 function calcEval(src, ans, vars) {
-  const s = src.replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/,/g, '');
+  const s = src.replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/,/g, '').replace(/(?<=[\d)])\s*[x×]\s*(?=[\d(.])/g, '*');   // 55,6 is a decimal comma; 1,234 a thousands comma; 3 x 4 is times
   // with variables, known names are read first (longest first) so that r2V2 means r2 × V2
   const names = vars ? ['sqrt', 'asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'ln', 'log', 'pi', ...Object.keys(vars)].sort((x, y) => y.length - x.length) : [];
   // capitals don't matter in formulas (phones capitalise the first letter): u2 is U2, W is w, when that is unambiguous
@@ -98,25 +98,42 @@ LP.nums = t => {   // every sensible reading of a typed number
 };
 /* the reading closest to the expected answer (ratio), so 0,749 and 2.280 and 1,162 all mean what the learner meant */
 LP.num = (t, expect) => { const c = LP.nums(t); if (!c.length) return NaN; if (expect === undefined || c.length === 1) return c[0]; const d = v => Math.abs(Math.log(Math.abs(v) + 1e-12) - Math.log(Math.abs(expect) + 1e-12)); return c.sort((a, b) => d(a) - d(b))[0]; };
-/* a rounded or cut-off form of the answer (1 to 3 significant figures): "close", never a slip */
-LP.isRounding = (v, ans) => { for (let k = 1; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1), e = 1e-9 * Math.max(1, Math.abs(ans)); if (Math.abs(v - Math.round(ans / p) * p) < e || Math.abs(v - Math.trunc(ans / p) * p) < e) return true; } return false; };
+/* a rounded form of the answer: 2 or 3 significant figures, or 1 when that is within 5 % (cutting 173 to 100 is not rounding) */
+LP.isRounding = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1), e = 1e-9 * Math.max(1, Math.abs(ans)); if (Math.abs(v - Math.round(ans / p) * p) < e && (k > 1 || Math.abs(v - ans) <= 0.05 * Math.abs(ans))) return true; } return false; };
+/* how a typed number is read: a point is always a decimal point, "1,234" is a thousands comma, "33,7" a decimal comma.
+   When the usual reading is wrong but another reading is right: if the usual reading is a known slip, ask (no guessing either way);
+   otherwise take the reading the learner meant. Returns { v } or { ask } */
+LP.read = (raw, ans, tol, slip) => {
+  const r = LP.nums(raw); if (!r.length) return { v: NaN };
+  const t = String(raw).trim(), commaOnly = t.includes(',') && !t.includes('.');
+  const main = commaOnly && r.length > 1 ? r[r.length - 1] : r[0], alt = r.filter(x => x !== main);
+  const ok = x => Math.abs(x - ans) <= tol;
+  if (ok(main)) return { v: main };
+  const good = alt.find(ok);
+  if (good !== undefined) {
+    if (slip && slip(main)) { const p = String(+good.toPrecision(10)), m = String(+main.toPrecision(10)); return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${m}. If you meant ${p}, type ${p}.` }; }
+    return { v: good };
+  }
+  return { v: slip && !slip(main) ? (alt.find(slip) ?? main) : main };
+};
 /* formula check: same value as the model formula at 6 random points (relative 1e-6) */
 const SUB = '₀₁₂₃₄₅₆₇₈₉';
 /* what a learner types → the variable names: ω → w, Vθ₂ → V2, r₂ → r2, Δh₀ → dh, · → * */
 const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/:/g, '/').replace(/\s+[x×]\s+|(?<=[\d)])\s*x\s*(?=[\d(a-zA-Zω])/g, '*')
-  .replace(/[₀-₉]/g, c => String(SUB.indexOf(c))).replace(/tan\s*\(\s*(?:β|beta|b)\s*(\d)\s*\)/gi, 't$1').replace(/tan\s*(?:β|beta|b)\s*(\d)/gi, 't$1').replace(/φ|phi/gi, 'phi').replace(/ψ|psi/gi, 'psi').replace(/omega/gi, 'w').replace(/theta/gi, 'θ').replace(/delta ?h0?/gi, 'dh').replace(/Δh0?/g, 'dh').replace(/[ωΩ]/g, 'w')
+  .replace(/[₀-₉]/g, c => String(SUB.indexOf(c))).replace(/tan\s*\(\s*(?:α|alpha|a)\s*(\d)\s*\)/gi, 'ta$1').replace(/tan\s*(?:α|alpha)\s*(\d)/gi, 'ta$1').replace(/tan\s*\(\s*(?:β|beta|b)\s*(\d)\s*\)/gi, 't$1').replace(/tan\s*(?:β|beta|b)\s*(\d)/gi, 't$1').replace(/φ|phi/gi, 'phi').replace(/ψ|psi/gi, 'psi').replace(/omega/gi, 'w').replace(/theta/gi, 'θ').replace(/delta ?h0?/gi, 'dh').replace(/\b[dD]h0\b/g, 'dh').replace(/Δh0?/g, 'dh').replace(/[ωΩ]/g, 'w')
   .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2');
-const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
+const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', ta1: 'tan α₁', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
 LP.prettyVar = v => PRETTY[v] || v;
 /* the formula answer box: names to use, and keys for symbols a keyboard lacks */
-const SYMN = { 'ω': 'omega', 'θ': 'theta', 'β': 'beta', 'φ': 'phi', '₁': 'subscript 1', '₂': 'subscript 2', '₃': 'subscript 3', 'Δh₀': 'delta h nought', '×': 'times', '÷': 'divide by', '(': 'open bracket', ')': 'close bracket', '^': 'to the power of', '²': 'squared', '√': 'square root' };
-LP.formulaHelp = vars => `<div class="symkeys" role="group" aria-label="Symbol keys">${['ω', 'θ', 'β', 'φ', '₁', '₂', '₃', 'Δh₀', '×', '÷', '(', ')', '^', '²', '√'].map(k => `<button type="button" class="mini" data-sym="${k}" aria-label="${SYMN[k]}">${k}</button>`).join('')}</div><p class="vars">Use ${Object.keys(vars).map(v => `<code>${LP.prettyVar(v)}</code>`).join(' ')}. Plain letters work too: ${Object.keys(vars).map(v => `<code>${v}</code>`).join(' ')}.</p>`;
+const SYMN = { 'ω': 'omega', 'θ': 'theta', 'β': 'beta', 'α': 'alpha', 'φ': 'phi', '₁': 'subscript 1', '₂': 'subscript 2', '₃': 'subscript 3', 'Δh₀': 'delta h nought', '×': 'times', '÷': 'divide by', '(': 'open bracket', ')': 'close bracket', '^': 'to the power of', '²': 'squared', '√': 'square root' };
+LP.formulaHelp = vars => `<div class="symkeys" role="group" aria-label="Symbol keys">${['ω', 'θ', 'α', 'β', 'φ', '₁', '₂', '₃', 'Δh₀', '×', '÷', '(', ')', '^', '²', '√'].map(k => `<button type="button" class="mini" data-sym="${k}" aria-label="${SYMN[k]}">${k}</button>`).join('')}</div><p class="vars">Use ${Object.keys(vars).map(v => `<code>${LP.prettyVar(v)}</code>`).join(' ')}. Plain letters work too: ${Object.keys(vars).map(v => `<code>${v}</code>`).join(' ')}.</p>`;
 LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
   const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
   input.value = input.value.slice(0, a) + t + input.value.slice(z); input.setSelectionRange(a + t.length, a + t.length); input.focus();
 });
 LP.normFormula = normFormula;
 function sameFormula(a, b, vars) {
+  a = String(a).includes('=') ? String(a).split('=').pop() : a;   // "Vθ₂ = …": compare the right-hand side
   a = normFormula(a); b = normFormula(b);
   const names = Object.keys(vars);
 
@@ -346,13 +363,15 @@ function start() {
     const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn');
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => reveal(go.hidden ? fb : go, fb);
-    const finish = (ok, lead) => { st.done = true; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; speak(lead + ' ' + a.why, () => {}); go.focus({ preventScroll: true }); show(); };
-    const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; speak('Not yet. ' + msg, () => {}); show(); };
-    const soft = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = msg; speak(msg.replace(/<[^>]+>/g, ''), () => {}); show(); };
+    const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
+    const finish = (ok, lead) => { st.done = true; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg); show(); };
+    const soft = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
       btn.setAttribute('aria-pressed', 'true');
       const j = +btn.dataset.j;
+      if (st.done) return;   // answered: the choice stays as it was
       if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`);
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
@@ -374,7 +393,9 @@ function start() {
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
-      const v0 = LP.num(numIn.value, a.num), v = a.absOK ? Math.abs(v0) : v0;
+      const rd = LP.read(numIn.value, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
+      if (rd.ask) return soft(rd.ask + ' This one does not count against you.');
+      const v = a.absOK ? Math.abs(rd.v) : rd.v;
       if (!Number.isFinite(v)) return soft('Type a number first.');
       if (Math.abs(v - a.num) <= a.tol) return finish(true, 'Right.');
       const trap = LP.nearestTrap(v, a.traps, a.tol);
@@ -427,7 +448,7 @@ function start() {
 
   let endMarked = false; const markEnd = () => { if (!endMarked && L.onEnd) { endMarked = true; L.onEnd(); } };
   /* the room between the top of the stage and the sticky bar: pictures and the board are capped to it */
-  const fitRoom = () => { const bar = document.querySelector('.controls').offsetHeight; document.documentElement.style.setProperty('--room', Math.max(160, innerHeight - bar - 24) + 'px'); };
+  const fitRoom = () => { const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.offsetHeight : 0; document.documentElement.style.setProperty('--room', Math.max(160, innerHeight - bar - 24) + 'px'); };
   addEventListener('resize', fitRoom);
   // with the voice off, the caption is what changes on each step: let a screen reader hear it
   const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };

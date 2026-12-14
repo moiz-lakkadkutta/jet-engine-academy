@@ -174,3 +174,69 @@ Not changed (conductor decision): numbers display with comma thousands separator
   - new machine shown guided first;
   - Watch stage clear of the bar at 800 px;
   - no console errors.
+
+## Round 4 (2026-12-14): 7 personas, scores (clarity / depth / engagement / come back / trust)
+
+| Persona | Round 4 | Round 3 |
+|---|---|---|
+| P1 ADHD beginner | 7 / 7 / 6 / 5 / 8 | 7 / 8 / 6 / 6 / 8 |
+| P2 A-level, phone | 8 / 7 / 6 / 6 / 8 | 8 / 7 / 6 / 6 / 7 |
+| P3 undergraduate | 8 / 7 / 8 / 8 / 7 | 8 / 7 / 7 / 7 / 6 |
+| P4 senior engineer | 8 / 8 / 7 / 7 / 6 | 8 / 7 / 7 / 7 / 7 |
+| P5 keyboard, 200 % zoom | 7 / 8 / 7 / 7 / 7 | 7 / 8 / 7 / 6 / 8 |
+| P6 maths teacher | 8 / 8 / 7 / 8 / 6 | 8 / 7 / 7 / 8 / 6 |
+| P7 non-native engineer | 8 / 8 / 7 / 8 / 7 | 7 / 8 / 7 / 8 / 7 |
+
+Process: each tester had its own scratch folder; no cross-tester clicks. Both round-3 blockers confirmed fixed (P3, P5, P6).
+
+## Batch 5: done (2026-12-14)
+
+| # | Finding | Who | Fix |
+|---|---|---|---|
+| 71 | **Regression from #53.** Correct 3-decimal answers (27.249) refused in a loop as "two ways" | P5 P6 | A point is always a decimal point, "1,234" a thousands comma, "33,7" a decimal comma. Only when the usual reading is a named slip and another reading is right is the learner asked, with the unambiguous form to type |
+| 72 | "Close: that is the answer rounded" for 100 when the answer is 173 | P6 | Rounding means 2 or 3 significant figures, or 1 figure within 5 %; cutting off is not rounding |
+| 73 | Free-vortex hub physically impossible (hub swirl above blade speed, de Haller above 1) | P3 P4 | r_hub/r_mid 0.80–0.92; drawn again unless hub swirl < hub blade speed, hub reaction ≥ 0.1, hub harder than mid-span and clear of 0.72; hub verdict asked |
+| 74 | Stage ranges unrealistic (Cx to 280 m/s, 68 kJ/kg against a 15–45 sense check) | P4 | U 250–360, Cx 130–200, φ 0.4–0.75, Δh₀ ≤ 45 kJ/kg |
+| 75 | Exam: stator never fails alone; 11,400 rpm IP spool; λ wording; method stated in the question | P3 P4 | 40 % of stages have high inlet swirl (rotor pass / stator fail now 6 %); N ≤ 9,000 rpm; λ defined by Δh₀ = λUΔVθ; shaft power asked; α₂, β₂ and stator slips named |
+| 76 | One early slip in the exam gives "Near…" in every later box | P6 | The first named slip is given; later boxes say "follows from the slip above"; each message also sits under its own box |
+| 77 | Diffusion factor limit 0.45 quoted for mid-span; σ means two things | P3 P4 P7 | Limits: about 0.45 at a rotor tip, about 0.6 elsewhere; σ is named "solidity (not the slip factor)" in the problem; the key gives both meanings |
+| 78 | derive2 thin, gives the cancellation away | P3 | Two definition-only derivations added (R = (φ/2)(tan β₁ + tan β₂), ψ = 2(1 − R − φ tan α₁)); the difference-of-squares item no longer states the cancel; "repeating stage" stated; tan α₁ typed as tan(a1) |
+| 79 | Turbine problems never go from φ, ψ, R to the angles | P3 | New turbine design variant: α₂ and β₃ from φ, ψ and R |
+| 80 | Formula entry with "X = …" loses the named slip message | P7 | Slips are matched on the right-hand side too; "dh0" read as Δh₀ |
+| 81 | Slip messages hand over the answer | P2 P6 | Sign, bracket and "divided one term" messages name the slip without the formula |
+| 82 | Guided steps miss slips the final answer names | P1 P2 P3 P6 | Turbine and axial swirl-change sign, turbocharger mm, ×η on a temperature step, ×3.5 the wrong way, ideal exit temperature for rise, inverted ratios |
+| 83 | "New machine: guided first" repeats near-identical problems; "next one is on your own" untrue | P1 P2 | A new method, not a new machine name, is introduced guided (triangle sections, pressure-ratio machines and continuity count as one method); guided items already meet other methods; honest message |
+| 84 | Worked example for rearranging shows a substitution | P1 | Formula items tagged by method; the worked example uses the same method |
+| 85 | Pressure-ratio skill opens with a dense block, repeated in the question | P1 P2 | Intro in two numbered steps; the question no longer repeats it; ratio shown to 4 decimals (1.1445, not 1.145) |
+| 86 | Nothing says when to come back; review link hidden with nothing due | P1 | End card after the design task (skills left, next review, a button); the unit page shows "Next review: tomorrow, 3 skills" |
+| 87 | Review: same formula as yesterday; second try listed as "Held"; "with help" after two misses | P1 P6 | Recent items remembered across visits; review end separates "right first time" and "second try, back tomorrow"; two misses or a hint fade the skill |
+| 88 | Watch "Explain again" repeats the sentence on the triangle steps; no angle arcs; labels 9 px | P1 P2 P4 P5 | New explanations for steps 7, 8, 10 and 12 (walking in rain, overtaking cars, the diffuser); β₁, β₂ and α₂ drawn as arcs; labels 19 px in a tighter picture |
+| 89 | Watch at 640×400: picture under the bar | P5 | Under 520 px high the bar scrolls with the page, and the board and picture sit side by side: picture 20–396 px in a 400 px window, labels 16 px |
+| 90 | Watch feedback shown twice; guess can be changed after the reveal | P1 P2 P5 | With the voice off only the feedback box speaks; answered choices lock |
+| 91 | 90° − β₂ called α₂ in Watch step 11 | P4 | Its own message: measured from the blade direction |
+| 92 | 42.4 against 42.45 kJ/kg | P1 P2 P6 P7 | 42.45 on the board, in the narration and in the design brief |
+| 93 | Design "why" answer in the brief; "first 10 rpm step" unclear | P3 P6 P7 | Brief no longer explains it; the question asks why W₂/W₁ falls (reasoning about U − Vθ₂); "the lowest speed, in 10 rpm steps" |
+| 94 | iPhone number pad has no minus key | P2 | A ± button beside every box whose answer is negative |
+| 95 | Calculator reads "55,6" as 556; "x" rejected | P2 | Decimal comma read as in the answer boxes; "3 x 4" is times |
+| 96 | Focus and feedback a screen apart; no confirmation of a right step; inputs lack their question | P5 | Feedback moves beside its box and is linked by aria-describedby; each box is described by its question; a quiet "Step: right" for screen readers; a new item keeps its box on screen |
+| 97 | Wrong choices faded with their focus ring; small targets | P5 | Faded by colour and strike-through only, ring whole; chapter buttons, tools, keys, chips and header links 44 px; disabled buttons at higher contrast |
+| 98 | Review page: no sketch, skip link or unit link | P1 P2 P5 | The triangle sketch comes from calc.js on any page; skip link and "m1 unit" link added |
+| 99 | Wording | P4 P7 | "lags by that swirl", "spin out minus spin in", "it leaves with…", "from 319 K", "diameter D", idioms (flung, sit at, mix-up, counts towards, Lock in, round the axis); worked conversion factors shown as used (4.4482, 2.2046); key adds diffusion, booster, hub-to-tip ratio, rule of thumb, sense check; Watch time "4 min to listen, about 10 with the questions" |
+
+Not changed: a pressure ratio of 1.4 for 1.4036 is accepted, by the course's 3-significant-figure rule (P2). Thousands commas and the Cx/V notation remain an owner decision.
+
+## Checks after batch 5
+
+- `node docs/lessons/check.mjs`: 99 steps, 49 shown numbers bound, 8 referee checks; 4,500 practice problems; 0 failures.
+- `node tools/test.mjs`: exit 0.
+- Node samples (3,000 each): free-vortex hub never above 1, hub fails 36 %; exam verdicts 52 % both pass, 31 % both fail, 11 % rotor fails alone, 6 % stator fails alone; no shaft speed above 9,000 rpm; stage Cx ≤ 200 m/s, Δh₀ ≤ 44.5 kJ/kg.
+- Browser, headless, muted:
+  - 27.249-style answers accepted;
+  - 100 for 182 is "check each step"; 180 is "close";
+  - exam with λ left out names it once and links the later boxes;
+  - ± button on signed steps;
+  - design why question and end card;
+  - review page draws the sketch;
+  - a Watch guess locks after the reveal;
+  - Watch at 640×400 keeps picture and board on one screen;
+  - no console errors.

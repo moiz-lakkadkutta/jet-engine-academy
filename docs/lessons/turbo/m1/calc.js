@@ -37,11 +37,15 @@ const svg = (t, o = {}) => {
   const ln = (x1, y1, x2, y2, cls, lab, lx, ly, anchor) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" marker-end="url(#ah)"/>${lab ? `<text x="${lx}" y="${ly}" class="${cls}"${anchor ? ` text-anchor="${anchor}"` : ''}>${lab}</text>` : ''}`;
   const L = (sym, v, extra = '') => sk ? sym + extra : `${sym} ${f(v)}${extra}`;
   const yV2 = Y(-t.Vt);
-  return `<svg viewBox="0 0 440 ${o.out ? 380 : 300}" role="img" aria-label="Velocity triangles: axial speed Cx ${f(cxv)} m/s, blade speed U ${f(t.U)} m/s pointing the way the blade moves, relative inlet W₁${sk ? '' : ` ${f(t.W1)} m/s at β₁ ${f(t.b1)}°`}${o.out ? `. Exit: swirl Vθ₂ ${f(t.Vt)} m/s in the blade’s direction, absolute V₂ at α₂, relative W₂${sk || o.hideB2 ? ' at β₂, unknown' : ` ${f(t.W2)} m/s at β₂ ${f(t.b2)}°`}` : ''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
-  <style>.tri line{stroke-width:3}.tri text{font:17px var(--f-ui);stroke:none}.k{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}.w1{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}.w2{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}.c2{stroke:var(--tri-3,var(--ink-3));fill:var(--tri-3,var(--ink-3))}.ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}</style>
-  <g class="tri"><line x1="${ox - 30}" y1="${oy}" x2="430" y2="${oy}" class="ax"/><text x="${ox - 50}" y="${oy - 8}" class="k">axis →</text>
+  // angle arcs: β from the axis to W (up, against the blade), α from the axis to V₂ (down, with the blade)
+  const arc = (r, deg, down, cls) => { const a = deg * Math.PI / 180, ex = ox + r * Math.cos(a), ey = oy + (down ? 1 : -1) * r * Math.sin(a); return `<path d="M${ox + r} ${oy}A${r} ${r} 0 0 ${down ? 1 : 0} ${ex} ${ey}" class="arc ${cls}"/>`; };
+  const ang = (r, deg, down, cls, lab) => `${arc(r, deg, down, cls)}<text x="${ox + (r + 6) * Math.cos(deg * Math.PI / 360)}" y="${oy + (down ? 1 : -1) * (r + 6) * Math.sin(deg * Math.PI / 360) + (down ? 14 : -2)}" class="${cls} al">${lab}</text>`;
+  return `<svg viewBox="0 0 380 ${o.out ? 380 : 300}" role="img" aria-label="Velocity triangles: axial speed Cx ${f(cxv)} m/s, blade speed U ${f(t.U)} m/s pointing the way the blade moves, relative inlet W₁${sk ? '' : ` ${f(t.W1)} m/s at β₁ ${f(t.b1)}°`}${o.out ? `. Exit: swirl Vθ₂ ${f(t.Vt)} m/s in the blade’s direction, absolute V₂ at α₂, relative W₂${sk || o.hideB2 ? ' at β₂, unknown' : ` ${f(t.W2)} m/s at β₂ ${f(t.b2)}°`}` : ''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+  <style>.tri line{stroke-width:3}.tri text{font:19px var(--f-ui);stroke:none}.tri .al{font-size:16px}.tri .arc{fill:none;stroke-width:2}.k{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}.w1{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}.w2{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}.c2{stroke:var(--tri-3,var(--ink-3));fill:var(--tri-3,var(--ink-3))}.ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}</style>
+  <g class="tri"><line x1="${ox - 30}" y1="${oy}" x2="370" y2="${oy}" class="ax"/><text x="${ox - 50}" y="${oy - 8}" class="k">axis →</text>
   ${ln(ox, oy, cx, oy, 'k', L('Cx', cxv), cx + 8, oy + 6)}
   ${ln(cx, Y(t.U), cx, oy, 'k', L('U', t.U, ' ↓ blade'), cx + 8, Y(t.U * 0.25) + 6)}
+  ${ang(34, t.b1, false, 'w1', 'β₁')}${o.out ? ang(62, o.hideB2 || sk ? t.b2 : t.b2, false, 'w2', 'β₂') + ang(46, a2, true, 'c2', 'α₂') : ''}
   ${ln(ox, oy, cx, Y(t.U), 'w1', sk ? 'W₁ · β₁' : `W₁ ${f(t.W1)} · β₁ ${f(t.b1)}°`, ox + 4, Y(t.U) - 8)}
   ${o.out ? ln(ox, oy, cx, Y(t.Wt), 'w2', sk || o.hideB2 ? (sk ? 'W₂ · β₂ = ?' : `W₂ ${f(t.W2)} · β₂ = ?`) : `W₂ ${f(t.W2)} · β₂ ${f(t.b2)}°`, cx + 8, Y(t.Wt) + 6)
     + ln(cx, oy, cx, yV2, 'c2', L('Vθ₂', t.Vt, ' ↓'), cx + 8, (oy + yV2) / 2 + 6)
@@ -49,5 +53,7 @@ const svg = (t, o = {}) => {
   </g></svg>`;
 };
 const Nfirst = Math.ceil(hi / 10) * 10;   // the first speed on the 10 rpm slider that passes
+/* the exit-triangle skill draws its own triangle, wherever it is practised (unit page or review) */
+if (window.JetSkills && window.JetSkills['m1.tri']) window.JetSkills['m1.tri'].pic = Q => { const t = Q.tri, Wt = t.U - t.V2, b = x => Math.atan(x / t.Cx) * 180 / Math.PI; return svg({ U: t.U, Cx_: t.Cx, Vt: t.V2, Wt, W1: Math.hypot(t.Cx, t.U), W2: Math.hypot(t.Cx, Wt), b1: b(t.U), b2: b(Wt) }, { out: true, sketch: true }); };
 window.M1 = { Nfirst, A: A_, D, N1, W, BPR, FPR, eFan, cp, g, Rg, rt, rh, area: A, rho0, Cx0, Cx, Ts, a, dh, T, Wbyp, P, cars: P / (A_.CAR_KW * 1000), Nmin: hi, tip, svg };
 })();

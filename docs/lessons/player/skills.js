@@ -9,7 +9,7 @@
 const LP = window.LP;
 const PI = Math.PI;
 const cp = LP.ref('const.cp_cold'), gam = LP.ref('const.gamma_cold');
-const LB_PER_KG = 1 / 0.45359237, N_PER_LBF = 4.4482216152605;
+const LB_PER_KG = 2.2046, N_PER_LBF = 4.4482;   // the factors as shown to the learner, so every worked line reproduces its result
 const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: d }); };
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 /* variants come round in a shuffled cycle, so every machine and every derivation turns up before any repeats */
@@ -28,13 +28,13 @@ S['f1.tip'] = {
       { what: 'a fan', D: span(r, 1.2, 3.2, 0.02), v: span(r, 300, 480, 1), q: 50 },
       { what: 'a turbocharger compressor wheel', D: span(r, 0.04, 0.09, 0.002), v: span(r, 350, 540, 1), q: 1000 },
       { what: 'a wind-turbine rotor', D: span(r, 80, 170, 1), v: span(r, 55, 90, 1), q: 0.5 },
-      { what: 'an HP compressor rotor blade', D: span(r, 0.5, 0.9, 0.01), v: span(r, 280, 450, 1), q: 100 }
+      { what: 'an HP compressor rotor’s blades', D: span(r, 0.5, 0.9, 0.01), v: span(r, 280, 450, 1), q: 100 }
     ]);
     m.N = Math.max(m.q, Math.round(m.v * 60 / (PI * m.D) / m.q) * m.q);   // realistic tip speeds: pick the speed, derive the rpm
     const rr = m.D / 2, C = 2 * PI * rr, n = m.N / 60, v = C * n;
     return {
       ctx: `How fast does the tip of ${m.what} move?`,
-      givens: [['diameter D', m.D, 'm'], ['speed N', m.N, 'rpm']],
+      givens: [['tip diameter D', m.D, 'm'], ['speed N', m.N, 'rpm']],
       steps: [
         { label: 'Radius', show: `r = D ÷ 2 = ${sig(m.D)} m ÷ 2`, v: rr, unit: 'm' },
         { label: 'One revolution (circumference)', show: `2π × ${sig(rr)} m`, v: C, unit: 'm' },
@@ -85,17 +85,17 @@ S['f1.units'] = {
     if (k === 'fuel') {
       const w = span(r, 0.3, 3.5, 0.01), h = w * 3600, lb = h * LB_PER_KG;
       return { ctx: `An engine burns ${sig(w)} kg/s of fuel. Airline planners work in pounds per hour. Convert it.`, givens: [['fuel flow', w, 'kg/s'], ['1 h', 3600, 's'], ['1 kg', LB_PER_KG, 'lb']],
-        steps: [{ label: 'Per hour', show: `${sig(w)} kg/s × 3,600 s/h`, v: h, unit: 'kg/h' }, { label: 'In pounds', show: `${sig(h)} kg/h × 2.205 lb/kg`, v: lb, unit: 'lb/h' }],
+        steps: [{ label: 'Per hour', show: `${sig(w)} kg/s × 3,600 s/h`, v: h, unit: 'kg/h' }, { label: 'In pounds', show: `${sig(h)} kg/h × 2.2046 lb/kg`, v: lb, unit: 'lb/h' }],
         ask: 'Fuel flow', ans: lb, unit: 'lb/h', tol: rel(lb, 0.005),
-        traps: [[h, 'That is kg/h. One more factor: × 2.205 lb/kg.'], [h / LB_PER_KG, 'The kg/lb factor is inverted: kilograms must cancel, so kg goes on the bottom.'], [w * LB_PER_KG, 'That is pounds per second. You still need × 3,600 s/h.']],
-        hints: ['Write each factor as a fraction equal to 1, with units. Which units must cancel?', 'kg/s × (3,600 s / 1 h) × (2.205 lb / 1 kg).'], sense: 'A pound is less than half a kilogram and an hour is 3,600 seconds, so the number grows a lot.' };
+        traps: [[h, 'That is kg/h. One more factor: × 2.2046 lb/kg.'], [h / LB_PER_KG, 'The kg/lb factor is inverted: kilograms must cancel, so kg goes on the bottom.'], [w * LB_PER_KG, 'That is pounds per second. You still need × 3,600 s/h.']],
+        hints: ['Write each factor as a fraction equal to 1, with units. Which units must cancel?', 'kg/s × (3,600 s / 1 h) × (2.2046 lb / 1 kg).'], sense: 'A pound is less than half a kilogram and an hour is 3,600 seconds, so the number grows a lot.' };
     }
     if (k === 'thrust') {
       const F = span(r, 60, 480, 0.5), N = F * 1000, lbf = N / N_PER_LBF;
       return { ctx: `A type certificate lists take-off thrust as ${sig(F)} kN. The airline's charts use pounds-force. Convert it.`, givens: [['thrust', F, 'kN'], ['1 kN', 1000, 'N'], ['1 lbf', N_PER_LBF, 'N']],
-        steps: [{ label: 'In newtons', show: `${sig(F)} kN × 1,000 N/kN`, v: N, unit: 'N' }, { label: 'In pounds-force', show: `${sig(N)} N ÷ 4.448 N/lbf`, v: lbf, unit: 'lbf' }],
+        steps: [{ label: 'In newtons', show: `${sig(F)} kN × 1,000 N/kN`, v: N, unit: 'N' }, { label: 'In pounds-force', show: `${sig(N)} N ÷ 4.4482 N/lbf`, v: lbf, unit: 'lbf' }],
         ask: 'Thrust', ans: lbf, unit: 'lbf', tol: rel(lbf, 0.005),
-        traps: [[N * N_PER_LBF, 'Inverted: newtons must cancel, so use 1 lbf / 4.448 N.'], [F / N_PER_LBF, 'You skipped kN to N: × 1,000 N/kN first.']],
+        traps: [[N * N_PER_LBF, 'Inverted: newtons must cancel, so use 1 lbf / 4.4482 N.'], [F / N_PER_LBF, 'You skipped kN to N: × 1,000 N/kN first.']],
         hints: ['Go kN to N to lbf. Write each factor with its units.', 'kN × (1,000 N / 1 kN) × (1 lbf / 4.448 N).'], sense: 'One lbf is about 4.4 N, so the lbf number is about a quarter of the newton number.' };
     }
     const v = span(r, 70, 85, 1), kmh = v * 3.6;
@@ -134,7 +134,7 @@ S['m1.euler'] = {
   gen(r, o) {
     const k = pv('m1.euler', ['fan', 'axial', 'turbo', 'turbine'], o);
     if (k === 'fan') {
-      const D = span(r, 1.6, 3.0, 0.02), N = Math.round(span(r, 330, 440, 1) * 60 / (PI * D) / 10) * 10, U = PI * D * N / 60, V2 = Math.round(U * span(r, 0.22, 0.35, 0.01)), dh = U * V2 / 1000;
+      const D = span(r, 1.6, 3.0, 0.02), N = Math.round(span(r, 330, 440, 1) * 60 / (PI * D) / 10) * 10, U = PI * D * N / 60, V2 = Math.round(U * span(r, 0.22, 0.33, 0.01)), dh = U * V2 / 1000;
       return { ctx: `A fan like ESN 011’s: tip diameter ${sig(D)} m, ${sig(N)} rpm. Air arrives with no swirl and leaves the blade tip with ${sig(V2)} m/s of swirl. How much work does the tip put into each kilogram?`,
         givens: [['tip diameter D', D, 'm'], ['speed N', N, 'rpm'], ['exit swirl Vθ₂', V2, 'm/s']],
         steps: [{ label: 'Tip speed U', show: `U = π × ${sig(D)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U, unit: 'm/s', traps: [[U * 2 * PI, 'That is 2π times too big: π × D is already one revolution.'], [U / 60, 'Divide by 60 once only: rpm ÷ 60 gives rev/s.']] },
@@ -152,7 +152,7 @@ S['m1.euler'] = {
       return { ctx: `An axial compressor stage has mean radius ${sig(rm)} m and runs at ${sig(N)} rpm. The air arrives with ${sig(V1)} m/s of swirl and leaves the rotor with ${sig(V2)} m/s. How much work does the rotor put into each kilogram?`,
         givens: [['mean radius r', rm, 'm'], ['speed N', N, 'rpm'], ['inlet swirl Vθ₁', V1, 'm/s'], ['exit swirl Vθ₂', V2, 'm/s']],
         steps: [{ label: 'Blade speed', show: `U = 2π × ${sig(rm)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U, unit: 'm/s' },
-                { label: 'Change in swirl', show: `${sig(V2)} − ${sig(V1)} m/s`, v: d, unit: 'm/s' },
+                { label: 'Change in swirl', show: `${sig(V2)} − ${sig(V1)} m/s`, v: d, unit: 'm/s', traps: [[V1 + V2, 'Change means subtract: Vθ₂ − Vθ₁.']] },
                 { label: 'Work per kg', show: `Δh₀ = U × ΔVθ = ${sig(U)} m/s × ${sig(d)} m/s ÷ 1,000 J/kJ`, v: dh, unit: 'kJ/kg' }],
         ask: 'Work Δh₀', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.006),
         traps: [[dh * 1000, 'Right number, wrong unit: m²/s² is J/kg. Divide by 1,000 for kJ/kg.'], [U * V2 / 1000, 'You used the exit swirl alone. Work comes from the change in swirl: Vθ₂ − Vθ₁.'], [U * (V1 + V2) / 1000, 'Change means subtract: Vθ₂ − Vθ₁.']],
@@ -162,9 +162,9 @@ S['m1.euler'] = {
     if (k === 'turbo') {
       const D = span(r, 0.04, 0.08, 0.002), N = Math.round(span(r, 380, 520, 1) * 60 / (PI * D) / 1000) * 1000, sl = span(r, 0.86, 0.92, 0.01);
       const U2 = PI * D * N / 60, V2 = sl * U2, dh = U2 * V2 / 1000;
-      return { ctx: `A car turbocharger’s compressor wheel is ${sig(D * 1000)} mm across and spins at ${sig(N)} rpm. Here the air is flung outwards, so the radius grows from inlet to exit. Its blades are radial at the tip. Air enters with no swirl and leaves the tip with swirl equal to ${sig(sl, 2)} × the tip speed: for radial blades, that fraction is the slip factor σ. Work per kilogram?`,
+      return { ctx: `A car turbocharger’s compressor wheel is ${sig(D * 1000)} mm across (${sig(D, 3)} m) and spins at ${sig(N)} rpm. Here the wheel throws the air outwards, so the radius grows from inlet to exit. Its blades are radial at the tip. Air enters with no swirl and leaves the tip with swirl equal to ${sig(sl, 2)} × the tip speed: for radial blades, that fraction is the slip factor σ. Work per kilogram?`,
         givens: [['tip diameter', D, 'm'], ['speed N', N, 'rpm'], ['slip factor σ', sl, '']],
-        steps: [{ label: 'Tip speed', show: `U₂ = π × ${sig(D)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U2, unit: 'm/s' },
+        steps: [{ label: 'Tip speed', show: `U₂ = π × ${sig(D)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U2, unit: 'm/s', traps: [[U2 * 1000, 'The diameter was in millimetres: ÷ 1,000 for metres.'], [U2 * 2, 'π × D is already one revolution; 2π goes with the radius.']] },
                 { label: 'Exit swirl', show: `Vθ₂ = ${sig(sl, 2)} × ${sig(U2)} m/s`, v: V2, unit: 'm/s' },
                 { label: 'Work per kg', show: `Δh₀ = U₂Vθ₂ − 0 = ${sig(U2)} × ${sig(V2)} ÷ 1,000 J/kJ`, v: dh, unit: 'kJ/kg' }],
         ask: 'Work Δh₀', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.006),
@@ -175,10 +175,10 @@ S['m1.euler'] = {
     // turbine: blade speed 320 to 420 m/s, loading 1.2 to 1.8, exit swirl 0.1 to 0.3 U against rotation, relative flow speeds up
     const p = tries(() => { const rm = span(r, 0.3, 0.5, 0.01), N = Math.round(span(r, 320, 420, 1) * 60 / (2 * PI * rm) / 100) * 100, U = 2 * PI * rm * N / 60, V3 = -Math.round(U * span(r, 0.1, 0.3, 0.01) / 5) * 5, V2 = Math.round(U * span(r, 1.2, 1.8, 0.01) / 5) * 5 + V3; return { rm, N, U, V2, V3 }; }, q => q.U - q.V3 > Math.abs(q.V2 - q.U) && q.V2 < 700);
     const { rm, N, U, V2, V3 } = p, d = V2 - V3, dh = U * d / 1000;
-    return { ctx: `A turbine works the other way round: the gas gives up its swirl and the blade takes the work. A turbine rotor (mean radius ${sig(rm)} m, ${sig(N)} rpm) receives gas with ${sig(V2)} m/s of swirl from the vanes. It leaves with ${sig(-V3)} m/s of swirl the other way, written as ${sig(V3)} m/s. How much work does each kilogram give the rotor?`,
+    return { ctx: `A turbine works the other way round: the gas gives up its swirl and the blade takes the work. A turbine rotor (mean radius ${sig(rm)} m, ${sig(N)} rpm) receives gas with ${sig(V2)} m/s of swirl from the vanes. The gas leaves the rotor with ${sig(-V3)} m/s of swirl against the direction the blade moves, written as ${sig(V3)} m/s. How much work does each kilogram give the rotor?`,
       givens: [['mean radius r', rm, 'm'], ['speed N', N, 'rpm'], ['swirl in Vθ₂', V2, 'm/s'], ['swirl out Vθ₃', V3, 'm/s']],
       steps: [{ label: 'Blade speed', show: `U = 2π × ${sig(rm)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U, unit: 'm/s' },
-              { label: 'Change in swirl', show: `${sig(V2)} − (${sig(V3)}) m/s`, v: d, unit: 'm/s' },
+              { label: 'Change in swirl', show: `${sig(V2)} − (${sig(V3)}) m/s`, v: d, unit: 'm/s', traps: [[V2 + V3, 'Sign error: the exit swirl is negative, and subtracting a negative number adds its size.']] },
               { label: 'Work extracted per kg', show: `${sig(U)} m/s × ${sig(d)} m/s ÷ 1,000 J/kJ`, v: dh, unit: 'kJ/kg' }],
       ask: 'Work extracted', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.006),
       traps: [[U * (V2 + V3) / 1000, 'Sign error: the exit swirl is negative, and subtracting a negative number adds its size.'], [dh * 1000, 'm²/s² is J/kg. Divide by 1,000 for kJ/kg.']],
@@ -189,7 +189,7 @@ S['m1.euler'] = {
 };
 
 S['m1.tri'] = {
-  title: 'Exit velocity triangle', unit: 'm1',
+  title: 'Exit velocity triangle', unit: 'm1', oneMethod: true,
   gen(r, o) {
     const where = pv('m1.tri', ['a fan blade tip', 'a fan blade at mid-span', 'a compressor rotor at mid-span'], o);
     const tip = where === 'a fan blade tip';
@@ -215,19 +215,19 @@ const PRM = {
   turbo: { name: 'turbocharger', dh: [100, 190, 1], T1: [280, 310, 1], eta: [0.72, 0.8], real: 'A turbocharger wheel makes about 2 to 4.5.' }
 };
 S['m1.pr'] = {
-  title: 'Work to pressure ratio', unit: 'm1',
-  intro: 'New idea, not in the Watch. The work you put in heats the air: ΔT₀ = Δh₀ ÷ cp. If there were no losses, the pressure would rise with the temperature as p₀₂/p₀₁ = (T₀₂/T₀₁)^3.5 for air. Losses mean only the fraction η (the isentropic efficiency) of the temperature rise counts towards pressure.',
+  title: 'Work to pressure ratio', unit: 'm1', oneMethod: true,
+  intro: 'New idea, not in the Watch, in two short steps. 1. Work heats the air: ΔT₀ = Δh₀ ÷ cp (J/kg ÷ J/(kg·K) = K). 2. Temperature gives pressure: with no losses, p₀₂/p₀₁ = (T₀₂/T₀₁)^3.5 for air. Real blades have losses, so only the fraction η (the isentropic efficiency) of the temperature rise is used for pressure.',
   gen(r, o) {
     const M = PRM[pv('m1.pr', ['fan', 'stage', 'turbo'], o)];
     const dh = span(r, ...M.dh), T1 = span(r, ...M.T1), eta = span(r, ...M.eta, 0.01), ex = gam / (gam - 1);
     const dT = dh * 1000 / cp, base = 1 + eta * dT / T1, PR = Math.pow(base, ex);
-    return { ctx: `Work heats the air: dividing by cp turns J/kg into kelvin. Because of losses, only the fraction η of that temperature rise counts towards pressure. A ${M.name} adds ${sig(dh)} kJ/kg to air arriving at ${sig(T1)} K (total temperature). Its isentropic efficiency is ${sig(eta, 2)}. What pressure ratio does it make? Use cold-air values cp = ${sig(cp, 5)} J/(kg·K) and γ = ${sig(gam, 2)}.`,
+    return { ctx: `A ${M.name} adds ${sig(dh)} kJ/kg to air arriving at ${sig(T1)} K (total temperature). Its isentropic efficiency is ${sig(eta, 2)}. What pressure ratio does it make? Use cold-air values cp = ${sig(cp, 5)} J/(kg·K) and γ = ${sig(gam, 2)}.`,
       givens: [['work Δh₀', dh, 'kJ/kg'], ['inlet T₀₁', T1, 'K'], ['efficiency η', eta, ''], ['cp', cp, 'J/(kg·K)'], ['γ/(γ−1)', ex, '']],
       steps: [{ label: 'Temperature rise ΔT₀', show: `ΔT₀ = ${sig(dh)} kJ/kg × 1,000 J/kJ ÷ ${sig(cp, 5)} J/(kg·K)`, v: dT, unit: 'K', traps: [[dh / cp, 'The work was in kJ/kg: multiply by 1,000 J/kJ before dividing by cp in J/(kg·K).']] },
-              { label: 'Ideal temperature ratio', show: `1 + ${sig(eta, 2)} × ${sig(dT)} K ÷ ${sig(T1)} K`, v: base, unit: '', tol4: true, traps: [[1 + dT / T1, 'You left out η: only the fraction η of the temperature rise counts towards pressure.'], [1 + dT / (eta * T1), 'Multiply by η, do not divide.'], [dT / T1, 'Add 1: the ratio is (T₀₁ + η ΔT₀) ÷ T₀₁.']] },
-              { label: 'Pressure ratio', show: `${sig(base, 5)} ^ ${sig(ex, 2)}`, v: PR, unit: '' }],
+              { label: 'Ideal temperature ratio', show: `1 + ${sig(eta, 2)} × ${sig(dT)} K ÷ ${sig(T1)} K`, v: base, unit: '', tol4: true, traps: [[1 + dT / T1, 'You left out η: only the fraction η of the temperature rise is used for pressure.'], [1 + dT / (eta * T1), 'Multiply by η, do not divide.'], [dT / T1, 'Add 1: the ratio is (T₀₁ + η ΔT₀) ÷ T₀₁.']] },
+              { label: 'Pressure ratio', show: `${base.toFixed(4)} ^ ${sig(ex, 2)}`, v: PR, unit: '' }],
       ask: 'Pressure ratio p₀₂/p₀₁', ans: PR, unit: '(ratio, no unit)', tol: rel(PR - 1, 0.01) + 0.001,
-      traps: [[Math.pow(1 + dT / T1, ex), 'You left out the efficiency. Losses mean only η of the temperature rise counts towards pressure.'], [1 + eta * dT / T1, 'That is the temperature ratio. Raise it to the power γ/(γ−1) = 3.5 for pressure.'], [Math.pow(1 + eta * dh / cp / T1, ex), 'The work was in kJ/kg: multiply by 1,000 before dividing by cp in J/(kg·K).'], [Math.pow(1 + dT / (eta * T1), ex), 'Multiply by η, do not divide: losses give less pressure, not more.']],
+      traps: [[Math.pow(1 + dT / T1, ex), 'You left out the efficiency. Losses mean only η of the temperature rise is used for pressure.'], [1 + eta * dT / T1, 'That is the temperature ratio. Raise it to the power γ/(γ−1) = 3.5 for pressure.'], [Math.pow(1 + eta * dh / cp / T1, ex), 'The work was in kJ/kg: multiply by 1,000 before dividing by cp in J/(kg·K).'], [Math.pow(1 + dT / (eta * T1), ex), 'Multiply by η, do not divide: losses give less pressure, not more.']],
       hints: ['Work → temperature rise (÷ cp) → ideal temperature ratio (× η) → pressure ratio (power 3.5).', 'p₀₂/p₀₁ = (1 + η ΔT₀/T₀₁)^(γ/(γ−1)).'],
       sense: M.real };
   }
@@ -258,23 +258,23 @@ S['m1.dh'] = {
 };
 
 S['m1.cont'] = {
-  title: 'Axial speed from continuity', unit: 'm1',
-  intro: 'New idea, not in the Watch. Mass is not created or lost: every second, the mass flow ṁ = ρ × A × Cx passes through the ring between hub and tip (the annulus). So Cx = ṁ ÷ (ρA). The hub blocks the middle, so A = π(r_tip² − r_hub²).',
+  title: 'Axial speed from continuity', unit: 'm1', oneMethod: true,
+  intro: 'New idea, not in the Watch. Mass is not created or lost: every second, the mass flow ṁ = ρ × A × Cx passes through the ring between hub and tip (the annulus). So Cx = ṁ ÷ (ρA). The hub blocks the middle, so A = π(r<sub>tip</sub>² − r<sub>hub</sub>²).',
   gen(r, o) {
     const k = pv('m1.cont', ['fan', 'core'], o), fan = k === 'fan';
     const rt = fan ? span(r, 0.6, 1.6, 0.01) : span(r, 0.25, 0.45, 0.005), ht = fan ? span(r, 0.28, 0.4, 0.01) : span(r, 0.5, 0.7, 0.01);
     const rho = fan ? span(r, 1.0, 1.15, 0.005) : span(r, 1.4, 2.2, 0.01), Cxw = fan ? span(r, 150, 190, 1) : span(r, 130, 170, 1);
     const rh = rt * ht, A = PI * (rt * rt - rh * rh), mdot = Math.round(rho * A * Cxw), Cx = mdot / (rho * A);
-    return { ctx: fan ? `A fan of tip radius ${sig(rt)} m and hub-to-tip ratio ${sig(ht, 2)} takes in ${sig(mdot)} kg/s. The air density at the fan face is ${sig(rho)} kg/m³. What is the axial speed?`
-        : `Behind the fan and booster, the core compressor’s first rotor has tip radius ${sig(rt)} m and hub-to-tip ratio ${sig(ht, 2)}. It takes in ${sig(mdot)} kg/s of air that is already compressed: density ${sig(rho)} kg/m³. What is the axial speed?`,
+    return { ctx: fan ? `A fan of tip radius ${sig(rt)} m and hub-to-tip ratio ${sig(ht, 2)} (hub radius ÷ tip radius) takes in ${sig(mdot)} kg/s. The air density at the fan face is ${sig(rho)} kg/m³. What is the axial speed?`
+        : `Behind the fan and the booster (the low-pressure compressor), the core compressor’s first rotor has tip radius ${sig(rt)} m and hub-to-tip ratio ${sig(ht, 2)}. It takes in ${sig(mdot)} kg/s of air that is already compressed: density ${sig(rho)} kg/m³. What is the axial speed?`,
       givens: [['tip radius', rt, 'm'], ['hub/tip ratio', ht, ''], ['mass flow ṁ', mdot, 'kg/s'], ['density ρ', rho, 'kg/m³']],
       steps: [{ label: 'Hub radius', show: `${sig(ht, 2)} × ${sig(rt)} m`, v: rh, unit: 'm' },
               { label: 'Annulus area (the ring the air flows through)', show: `π × (${sig(rt)}² − ${sig(rh)}²) m²`, v: A, unit: 'm²' },
               { label: 'Axial speed', show: `Cx = ṁ ÷ (ρA) = ${sig(mdot)} kg/s ÷ (${sig(rho)} kg/m³ × ${sig(A)} m²)`, v: Cx, unit: 'm/s' }],
       ask: 'Axial speed Cx', ans: Cx, unit: 'm/s', tol: rel(Cx, 0.006),
-      traps: [[mdot / (rho * PI * rt * rt), 'You used the whole disc. The hub blocks the middle: area = π(r_tip² − r_hub²).'], [mdot / (rho * PI * (rt * rt - ht * ht)), 'The hub radius is ratio × tip radius, not the ratio itself.'], [mdot / (rho * PI * (rt - rh) ** 2), 'Square each radius first, then subtract: r_tip² − r_hub², not (r_tip − r_hub)².']],
-      hints: ['Mass flow = density × area × speed. Which area does the air pass through?', 'The annulus: π(r_tip² − r_hub²).'],
-      sense: fan ? 'Fan faces run at about 150 to 200 m/s axially (axial Mach about 0.5 to 0.6). A faster axial speed means more loss in the intake; a slower one needs a bigger fan.' : 'Core compressors run at about 130 to 180 m/s axially. The air is denser after compression, so the core is much smaller than the fan for the same flow.' };
+      traps: [[mdot / (rho * PI * rt * rt), 'You used the whole disc. The hub blocks the middle: area = π(r<sub>tip</sub>² − r<sub>hub</sub>²).'], [mdot / (rho * PI * (rt * rt - ht * ht)), 'The hub radius is ratio × tip radius, not the ratio itself.'], [mdot / (rho * PI * (rt - rh) ** 2), 'Square each radius first, then subtract: r<sub>tip</sub>² − r<sub>hub</sub>², not (r<sub>tip</sub> − r<sub>hub</sub>)².']],
+      hints: ['Mass flow = density × area × speed. Which area does the air pass through?', 'The annulus: π(r<sub>tip</sub>² − r<sub>hub</sub>²).'],
+      sense: fan ? 'Fan faces run at about 150 to 200 m/s axially (axial Mach number about 0.45 to 0.6). A faster axial speed means more loss in the intake; a slower one needs a bigger fan.' : 'Core compressors run at about 130 to 180 m/s axially. The air is denser after compression, so the core is much smaller than the fan for the same flow.' };
   }
 };
 
@@ -283,26 +283,26 @@ S['m1.derive'] = {
   title: 'Rearrange and derive (formulas)', unit: 'm1', kind: 'formula',
   gen(r, o) {
     return pv('m1.derive', [
-      { ctx: 'Blade speed and shaft speed: U = ωr, and ω = 2πN/60 for N in rpm. Write the shaft speed N (rpm) using U and the diameter D.', ask: 'N =', expr: '60*U/(pi*D)', vars: { U: [150, 500], D: [0.3, 3] },
+      { m: 'solve', ctx: 'Blade speed and shaft speed: U = ωr, and ω = 2πN/60 for N in rpm. Write the shaft speed N (rpm) using U and the diameter D.', ask: 'N =', expr: '60*U/(pi*D)', vars: { U: [150, 500], D: [0.3, 3] },
         traps: [['60*U/(2*pi*D)', 'The diameter is 2r: N = 60U ÷ (πD), not 2πD.'], ['U/(pi*D)', 'That is rev/s. Multiply by 60 s/min for rpm.'], ['60*U*pi*D', 'Divide by πD: one revolution moves the tip πD metres.']], hints: ['Start from U = πDN/60 and get N alone.'],
         work: ['U = ωr = (2πN/60)(D/2) = πDN/60', 'Multiply both sides by 60: 60U = πDN', 'Divide both sides by πD: N = 60U/(πD)'], show: 'N = 60U/(πD)' },
       { ctx: 'Fan section, no inlet swirl. The relative speed at inlet is W₁ = √(Cx² + U²). At exit the relative swirl is U − Vθ₂. Write W₂ using Cx, U and Vθ₂.', ask: 'W₂ =', expr: 'sqrt(Cx^2 + (U - V2)^2)', vars: { Cx: [120, 220], U: [250, 480], V2: [50, 200] },
         traps: [['sqrt(Cx^2 + V2^2)', 'That is the absolute speed V₂. The blade sees the relative swirl U − Vθ₂.'], ['sqrt(Cx^2 + (U + V2)^2)', 'Relative swirl is U minus the absolute swirl.'], ['Cx + U - V2', 'Add the squares, then take the root.']], hints: ['Same form as W₁, with the exit relative swirl in place of U.'],
         work: ['W² = Cx² + (relative swirl)²', 'At exit, relative swirl = U − Vθ₂', 'W₂ = √(Cx² + (U − Vθ₂)²)'], show: 'W₂ = √(Cx² + (U − Vθ₂)²)' },
-      { ctx: 'Euler for a fan section with no inlet swirl: Δh₀ = UVθ₂. Solve for the blade speed U a given work needs at a given exit swirl.', ask: 'U =', expr: 'dh/V2', vars: { dh: [10000, 90000], V2: [50, 250] },
+      { m: 'solve', ctx: 'Euler for a fan section with no inlet swirl: Δh₀ = UVθ₂. Find the blade speed U that gives the work Δh₀ at the exit swirl Vθ₂.', ask: 'U =', expr: 'dh/V2', vars: { dh: [10000, 90000], V2: [50, 250] },
         traps: [['V2/dh', 'Inverted: divide the work by the swirl.'], ['dh*V2', 'Divide, do not multiply.']], hints: ['Divide both sides of Δh₀ = UVθ₂ by Vθ₂.'],
         work: ['Δh₀ = UVθ₂', 'Divide both sides by Vθ₂:', 'U = Δh₀/Vθ₂'], show: 'U = Δh₀/Vθ₂. More swirl allowed means a slower fan.' },
       { ctx: 'An axial rotor with inlet swirl Vθ₁. The relative inlet swirl is U − Vθ₁. Write tan β₁ (β₁ from the axis) using U, Vθ₁ and Cx.', ask: 'tan β₁ =', expr: '(U - V1)/Cx', vars: { U: [200, 450], V1: [0, 100], Cx: [120, 220] },
         traps: [['U/Cx', 'Keep the inlet swirl: the blade sees U − Vθ₁.'], ['Cx/(U - V1)', 'Inverted: tan β = swirl ÷ axial speed, with β from the axis.'], ['V1/Cx', 'That is the absolute angle α₁.']], hints: ['tan β₁ = (relative swirl at inlet) ÷ Cx.'],
         work: ['tan β = (relative swirl) ÷ Cx', 'At inlet, relative swirl = U − Vθ₁', 'tan β₁ = (U − Vθ₁)/Cx'], show: 'tan β₁ = (U − Vθ₁)/Cx' },
-      { ctx: 'An axial stage: Δh₀ = U(Vθ₂ − Vθ₁). Solve for the inlet swirl Vθ₁.', ask: 'Vθ₁ =', expr: 'V2 - dh/U', vars: { V2: [100, 300], dh: [10000, 45000], U: [200, 450] },
-        traps: [['V2 + dh/U', 'Sign: Vθ₁ = Vθ₂ − Δh₀/U.'], ['(V2 - dh)/U', 'Only Δh₀ is divided by U.'], ['dh/U - V2', 'Sign: Vθ₁ = Vθ₂ − Δh₀/U, not the other way round.']], hints: ['Divide by U, then move Vθ₁ to one side on its own.'],
+      { m: 'solve', ctx: 'An axial stage: Δh₀ = U(Vθ₂ − Vθ₁). Solve for the inlet swirl Vθ₁.', ask: 'Vθ₁ =', expr: 'V2 - dh/U', vars: { V2: [100, 300], dh: [10000, 45000], U: [200, 450] },
+        traps: [['V2 + dh/U', 'Sign: a term that moves across the equals sign changes its sign. Check that step.'], ['(V2 - dh)/U', 'Only Δh₀ is divided by U.'], ['dh/U - V2', 'Sign: your answer is the negative of the right one. Check which term is subtracted from which.']], hints: ['Divide by U, then move Vθ₁ to one side on its own.'],
         work: ['Δh₀ = U(Vθ₂ − Vθ₁)', 'Divide both sides by U: Δh₀/U = Vθ₂ − Vθ₁', 'Rearrange: Vθ₁ = Vθ₂ − Δh₀/U'], show: 'Vθ₁ = Vθ₂ − Δh₀/U' },
-      { ctx: 'Torque on the air = ṁ(r₂Vθ₂ − r₁Vθ₁), and power = torque × ω. Write the power per unit mass flow, P/ṁ.', ask: 'P/ṁ =', expr: 'w*(r2*V2 - r1*V1)', vars: { w: [50, 1500], r1: [0.1, 0.6], r2: [0.2, 1.4], V1: [0, 80], V2: [80, 300] },
-        traps: [['w*(r2*V2 + r1*V1)', 'Change means subtract: out minus in.'], ['r2*V2 - r1*V1', 'You dropped ω. Power = torque × angular speed.'], ['w*r2*V2 - r1*V1', 'Brackets: ω multiplies both terms, so write ω(r₂Vθ₂ − r₁Vθ₁).']], hints: ['Divide both sides of P = torque × ω by ṁ.'],
+      { m: 'solve', ctx: 'Torque on the air = ṁ(r₂Vθ₂ − r₁Vθ₁), and power = torque × ω. Write the power per unit mass flow, P/ṁ.', ask: 'P/ṁ =', expr: 'w*(r2*V2 - r1*V1)', vars: { w: [50, 1500], r1: [0.1, 0.6], r2: [0.2, 1.4], V1: [0, 80], V2: [80, 300] },
+        traps: [['w*(r2*V2 + r1*V1)', 'Change means subtract: out minus in.'], ['r2*V2 - r1*V1', 'You dropped ω. Power = torque × angular speed.'], ['w*r2*V2 - r1*V1', 'Brackets: ω multiplies both terms, not only the first.']], hints: ['Divide both sides of P = torque × ω by ṁ.'],
         work: ['P = torque × ω = ṁ(r₂Vθ₂ − r₁Vθ₁) × ω', 'Divide both sides by ṁ:', 'P/ṁ = ω(r₂Vθ₂ − r₁Vθ₁)'], show: 'P/ṁ = ω(r₂Vθ₂ − r₁Vθ₁) = U₂Vθ₂ − U₁Vθ₁, because ωr = U. That is Euler’s equation.' },
-      { ctx: 'Euler: Δh₀ = U₂Vθ₂ − U₁Vθ₁. Solve for the exit swirl Vθ₂.', ask: 'Vθ₂ =', expr: '(dh + U1*V1)/U2', vars: { dh: [10000, 90000], U1: [100, 400], U2: [150, 500], V1: [0, 80] },
-        traps: [['(dh - U1*V1)/U2', 'Sign: move −U₁Vθ₁ across and it becomes +.'], ['dh/U2 + U1*V1', 'Divide the whole of (Δh₀ + U₁Vθ₁) by U₂: use brackets.'], ['dh + U1*V1/U2', 'Brackets: the whole of Δh₀ + U₁Vθ₁ is divided by U₂.']], hints: ['Add U₁Vθ₁ to both sides, then divide by U₂.'],
+      { m: 'solve', ctx: 'Euler: Δh₀ = U₂Vθ₂ − U₁Vθ₁. Solve for the exit swirl Vθ₂.', ask: 'Vθ₂ =', expr: '(dh + U1*V1)/U2', vars: { dh: [10000, 90000], U1: [100, 400], U2: [150, 500], V1: [0, 80] },
+        traps: [['(dh - U1*V1)/U2', 'Sign: a term that moves across the equals sign changes its sign.'], ['dh/U2 + U1*V1', 'You divided only one term by U₂. Divide the whole side, using brackets.'], ['dh + U1*V1/U2', 'You divided only one term by U₂. Divide the whole side, using brackets.'], ['dh/U2 - U1*V1', 'Two slips: the sign of the moved term, and dividing only one term.']], hints: ['Add U₁Vθ₁ to both sides, then divide by U₂.'],
         work: ['Δh₀ = U₂Vθ₂ − U₁Vθ₁', 'Add U₁Vθ₁ to both sides: Δh₀ + U₁Vθ₁ = U₂Vθ₂', 'Divide both sides by U₂: Vθ₂ = (Δh₀ + U₁Vθ₁)/U₂'], show: 'Vθ₂ = (Δh₀ + U₁Vθ₁)/U₂' },
       { ctx: 'In an axial stage the blade speed is the same in and out: U₁ = U₂ = U. Write Euler’s Δh₀ with U, Vθ₁ and Vθ₂ only.', ask: 'Δh₀ =', expr: 'U*(V2 - V1)', vars: { U: [100, 500], V1: [0, 100], V2: [100, 300] },
         traps: [['U*(V1 - V2)', 'Out minus in: Vθ₂ − Vθ₁.'], ['U*V2', 'Keep the inlet swirl: it reduces the work.'], ['U*V2 - V1', 'Brackets: U multiplies both swirls.']], hints: ['Put U in for both U₁ and U₂ and take it out as a common factor.'],
@@ -319,10 +319,10 @@ S['m1.derive'] = {
 
 /* ---------- exam depth (optional part of m1) ---------- */
 const stageDraw = r => tries(() => {
-  const U = span(r, 250, 400, 1), Cx = Math.round(U * span(r, 0.45, 0.7, 0.01)), V1 = Math.round(U * span(r, 0.1, 0.3, 0.01)), V2 = V1 + Math.round(U * span(r, 0.3, 0.45, 0.01));
+  const U = span(r, 250, 360, 1), Cx = span(r, 130, 200, 1), V1 = Math.round(U * span(r, 0.1, 0.3, 0.01)), V2 = V1 + Math.round(U * span(r, 0.3, 0.42, 0.01));
   const R = 1 - (V1 + V2) / (2 * U), DH = Math.hypot(Cx, U - V2) / Math.hypot(Cx, U - V1);
   return { U, Cx, V1, V2, R, DH };
-}, q => q.DH >= DHMIN && q.R >= 0.5 && q.R <= 0.7);
+}, q => q.DH >= DHMIN && q.R >= 0.5 && q.R <= 0.7 && q.U * (q.V2 - q.V1) <= 45000 && q.Cx / q.U >= 0.4 && q.Cx / q.U <= 0.75);
 const tand = x => Math.tan(x * PI / 180);
 
 S['m1.stage'] = {
@@ -341,28 +341,32 @@ S['m1.stage'] = {
         ask: 'Work Δh₀', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.006),
         traps: [[U * Vt2 / 1000, 'Keep the inlet swirl: Δh₀ = U(Vθ₂ − Vθ₁).'], [U * (Cx * tand(b2) - Vt1) / 1000, 'Cx tan β₂ is the relative swirl. The absolute exit swirl is U − Cx tan β₂.']],
         hints: ['α is an absolute angle: Vθ = Cx tan α. β is relative: Wθ = Cx tan β, and Vθ = U − Wθ.', 'Then Euler: Δh₀ = U(Vθ₂ − Vθ₁).'],
-        sense: `Δh₀ = ${sig(dh, 3)} kJ/kg: a typical core stage (15 to 45 kJ/kg). Absolute angles (α) and relative angles (β) are the commonest exam mix-up.` };
+        sense: `Δh₀ = ${sig(dh, 3)} kJ/kg: a typical core stage (15 to 45 kJ/kg). Absolute angles (α) and relative angles (β) are the most common exam mistake.` };
     }
     if (k === 'vortex') {
       // free vortex: rVθ is the same at every radius, so the hub needs more swirl and turns the flow more
-      const ht = span(r, 0.55, 0.75, 0.01), Uh = U * ht, V2h = V2 / ht, V1h = V1 / ht, Wh1 = Math.hypot(Cx, Uh - V1h), Wh2 = Math.hypot(Cx, Uh - V2h), DHh = Wh2 / Wh1;
-      return { ctx: `A compressor rotor designed as a free vortex: r × Vθ is the same at every radius, and Cx is constant. At mid-span: blade speed ${sig(U)} m/s, swirl in ${sig(V1)} m/s, swirl out ${sig(V2)} m/s, Cx ${sig(Cx)} m/s. The hub radius is ${sig(ht, 2)} × the mid-span radius. Find the de Haller number W₂/W₁ at the hub.`,
-        givens: [['mid-span blade speed U', U, 'm/s'], ['axial speed Cx', Cx, 'm/s'], ['swirl in Vθ₁', V1, 'm/s'], ['swirl out Vθ₂', V2, 'm/s'], ['radius ratio r_hub/r_mid', ht, '']],
-        steps: [{ label: 'Hub blade speed', show: `${sig(U)} m/s × ${sig(ht, 2)}`, v: Uh, unit: 'm/s' },
+      const z = tries(() => { const q2 = stageDraw(r), ht = span(r, 0.8, 0.92, 0.01), Uh = q2.U * ht, V1h = q2.V1 / ht, V2h = q2.V2 / ht, Wh1 = Math.hypot(q2.Cx, Uh - V1h), Wh2 = Math.hypot(q2.Cx, Uh - V2h);
+        return { ...q2, ht, Uh, V1h, V2h, Wh1, Wh2, DHh: Wh2 / Wh1, Rh: 1 - (V1h + V2h) / (2 * Uh) }; },
+        z => z.V2h < z.Uh && z.Rh >= 0.1 && z.DHh < z.DH && !nearLimit(z.DHh));
+      const { U, Cx, V1, V2, ht, Uh, V1h, V2h, Wh1, Wh2, DHh, Rh } = z;
+      return { ctx: `A compressor rotor designed as a free vortex: r × Vθ is the same at every radius, and Cx is constant. At mid-span: blade speed ${sig(U)} m/s, swirl in ${sig(V1)} m/s, swirl out ${sig(V2)} m/s, Cx ${sig(Cx)} m/s. The hub radius is ${sig(ht, 2)} × the mid-span radius. Find the de Haller number W₂/W₁ at the hub, then judge the hub against 0.72.`,
+        givens: [['mid-span blade speed U', U, 'm/s'], ['axial speed Cx', Cx, 'm/s'], ['swirl in Vθ₁', V1, 'm/s'], ['swirl out Vθ₂', V2, 'm/s'], ['radius ratio r<sub>hub</sub>/r<sub>mid</sub>', ht, '']],
+        steps: [{ label: 'Hub blade speed', show: `${sig(U)} m/s × ${sig(ht, 2)}`, v: Uh, unit: 'm/s', traps: [[U / ht, 'Blade speed is ωr: a smaller radius means a slower blade. Multiply by the ratio.']] },
                 { label: 'Hub swirl in', show: `${sig(V1)} ÷ ${sig(ht, 2)} (rVθ constant)`, v: V1h, unit: 'm/s', traps: [[V1 * ht, 'Free vortex: rVθ is constant, so a smaller radius means more swirl. Divide by the ratio.']] },
                 { label: 'Hub swirl out', show: `${sig(V2)} ÷ ${sig(ht, 2)}`, v: V2h, unit: 'm/s', traps: [[V2 * ht, 'Free vortex: rVθ is constant, so a smaller radius means more swirl. Divide by the ratio.']] },
                 { label: 'Hub W₁', show: `√(${sig(Cx)}² + (${sig(Uh)} − ${sig(V1h)})²)`, v: Wh1, unit: 'm/s' },
                 { label: 'Hub W₂', show: `√(${sig(Cx)}² + (${sig(Uh)} − ${sig(V2h)})²)`, v: Wh2, unit: 'm/s' },
                 { label: 'Hub de Haller', show: `${sig(Wh2)} ÷ ${sig(Wh1)}`, v: DHh, unit: '' }],
         ask: 'Hub W₂/W₁', ans: DHh, unit: '(ratio, no unit)', tol: 0.004,
-        traps: [[q.DH, 'That is the mid-span value. At the hub, U is smaller and the swirl is larger.'], [Math.hypot(Cx, Uh - V2 * ht) / Math.hypot(Cx, Uh - V1 * ht), 'Free vortex: rVθ is constant, so divide the swirl by the radius ratio, not multiply.']],
+        traps: [[z.DH, 'That is the mid-span value. At the hub, U is smaller and the swirl is larger.'], [Math.hypot(Cx, Uh - V2 * ht) / Math.hypot(Cx, Uh - V1 * ht), 'Free vortex: rVθ is constant, so divide the swirl by the radius ratio, not multiply.'], [Wh1 / Wh2, 'Inverted: W₂ ÷ W₁, out over in.']],
         hints: ['At the hub: U scales with radius, Vθ scales with 1 ÷ radius.', 'Then W = √(Cx² + (U − Vθ)²) at inlet and exit.'],
-        sense: `Mid-span ${sig(q.DH, 3)}, hub ${sig(DHh, 3)}. The hub moves slower but must turn the flow more, so it is the hardest section in a free-vortex rotor.` };
+        judge: { q: 'Does the hub pass de Haller’s rule of thumb?', choices: ['Passes: W₂/W₁ ≥ 0.72', 'Fails: W₂/W₁ < 0.72'], ans: DHh >= DHMIN ? 0 : 1 },
+        sense: `Mid-span ${sig(z.DH, 3)}, hub ${sig(DHh, 3)}: ${DHh >= DHMIN ? 'the hub passes' : 'the hub fails, so a designer would change the swirl distribution (not a pure free vortex) or the hub radius'}. The hub moves slower but must turn the flow more, so it is usually the hardest section in a free-vortex rotor; its reaction here is only ${sig(Rh, 2)}.` };
     }
     if (k === 'df') {
       // Lieblein's diffusion factor: de Haller's ratio plus a turning term that depends on solidity
       const sol = span(r, 0.9, 1.5, 0.05), W1 = Math.hypot(Cx, U - V1), W2 = Math.hypot(Cx, U - V2), dWt = V2 - V1, DF = 1 - W2 / W1 + dWt / (2 * sol * W1);
-      return { ctx: `A compressor rotor at mid-span: blade speed ${sig(U)} m/s, Cx ${sig(Cx)} m/s, swirl in ${sig(V1)} m/s and out ${sig(V2)} m/s. Its solidity (chord ÷ blade spacing) is σ = ${sig(sol, 3)}. Find Lieblein’s diffusion factor DF = 1 − W₂/W₁ + ΔWθ/(2σW₁). Rotors are usually kept below about 0.45.`,
+      return { ctx: `A compressor rotor at mid-span: blade speed ${sig(U)} m/s, Cx ${sig(Cx)} m/s, swirl in ${sig(V1)} m/s and out ${sig(V2)} m/s. Its solidity σ (chord ÷ blade spacing; here σ is not the slip factor) is ${sig(sol, 3)}. Find Lieblein’s diffusion factor DF = 1 − W₂/W₁ + ΔWθ/(2σW₁). Usual limits: about 0.45 at a rotor tip, about 0.6 at mid-span and hub sections and in stators.`,
         givens: [['blade speed U', U, 'm/s'], ['axial speed Cx', Cx, 'm/s'], ['swirl in Vθ₁', V1, 'm/s'], ['swirl out Vθ₂', V2, 'm/s'], ['solidity σ', sol, '']],
         steps: [{ label: 'W₁', show: `√(${sig(Cx)}² + (${sig(U)} − ${sig(V1)})²)`, v: W1, unit: 'm/s' },
                 { label: 'W₂', show: `√(${sig(Cx)}² + (${sig(U)} − ${sig(V2)})²)`, v: W2, unit: 'm/s' },
@@ -371,7 +375,7 @@ S['m1.stage'] = {
         ask: 'Diffusion factor DF', ans: DF, unit: '(ratio, no unit)', tol: 0.004,
         traps: [[1 - W2 / W1, 'You left out the turning term ΔWθ/(2σW₁).'], [1 - W2 / W1 + dWt / (sol * W1), 'The turning term has 2σ below it.'], [W2 / W1 + dWt / (2 * sol * W1), 'It starts 1 − W₂/W₁.']],
         hints: ['Find W₁ and W₂ as for de Haller.', 'ΔWθ equals the change in absolute swirl when U is the same in and out.'],
-        sense: `DF = ${sig(DF, 3)}${DF <= 0.45 ? ', inside the usual limit' : ', above the usual limit of about 0.45: high loss'}. Unlike de Haller’s ratio, DF rewards more blades (higher σ), because each blade then turns the flow less.` };
+        sense: `DF = ${sig(DF, 3)}${DF <= 0.6 ? ', inside the usual mid-span limit of about 0.6' : ', above the usual mid-span limit of about 0.6: high loss'}${DF > 0.45 && DF <= 0.6 ? ' (it would be too high for a rotor tip, where about 0.45 is used)' : ''}. Unlike de Haller’s ratio, DF rewards more blades (higher σ), because each blade then carries less of the load.` };
     }
     if (k === 'swirl') {
       const ph = Cx / U, ps = (V2 - V1) / U, mean = (V1 + V2) / 2, R = 1 - mean / U;
@@ -382,7 +386,7 @@ S['m1.stage'] = {
         ask: 'Reaction R', ans: R, unit: '(ratio, no unit)', tol: 0.005,
         traps: [[mean / U, 'That is 1 − R, the stator’s share. R = 1 − mean swirl ÷ U.'], [1 - V2 / U, 'Use the mean of the swirl in and out, not the exit swirl.'], [1 - ps / 2, 'That drops the inlet swirl: R = 1 − Vθ₁/U − ψ/2.'], [1 - (V1 + V2) / U, 'The mean swirl is half the sum: divide by 2U.']],
         hints: ['With constant Cx and U, R = 1 − (Vθ₁ + Vθ₂)/(2U).', 'Find the mean swirl first, then divide by U.'],
-        sense: `Here φ = ${sig(Cx / U, 3)}, ψ = ${sig((V2 - V1) / U, 3)}, R = ${sig(R, 3)}, and the rotor’s W₂/W₁ = ${sig(q.DH, 3)}. Compressor stages usually sit at φ 0.4 to 0.7, ψ 0.3 to 0.45 and R 0.5 to 0.7. At R = 0.5 the rotor and stator triangles are mirror images.` };
+        sense: `Here φ = ${sig(Cx / U, 3)}, ψ = ${sig((V2 - V1) / U, 3)}, R = ${sig(R, 3)}, and the rotor’s W₂/W₁ = ${sig(q.DH, 3)}. Compressor stages usually work at φ 0.4 to 0.75, ψ 0.3 to 0.45 and R 0.5 to 0.7. At R = 0.5 the rotor and stator triangles are mirror images.` };
     }
     // angle-given forms, as exam papers set them: blade-relative angles from the axis, Wθ = Cx tan β
     const b1 = Math.round(deg(Math.atan((U - V1) / Cx)) * 10) / 10, b2 = Math.round(deg(Math.atan((U - V2) / Cx)) * 10) / 10, ph = Math.round(Cx / U * 1000) / 1000;
@@ -398,7 +402,7 @@ S['m1.stage'] = {
       givens: base.givens, steps: [...base.stepsT, { label: 'Reaction', show: `R = (${sig(ph, 3)} ÷ 2) × (${sig(t1)} + ${sig(t2)})`, v: R, unit: '' }],
       ask: 'Reaction R', ans: R, unit: '(ratio, no unit)', tol: 0.004,
       traps: [[ph * (t1 + t2), 'Halve it: R = (φ/2)(tan β₁ + tan β₂).'], [1 - R, 'That is the stator’s share, 1 − R.'], [ph / 2 * (Math.tan(b1) + Math.tan(b2)), 'Your calculator was in radians. Use degrees.']],
-      hints: ['Start from R = 1 − (Vθ₁ + Vθ₂)/(2U) and put Vθ = U − Cx tan β.', 'The U terms cancel the 1, leaving (Cx/2U)(tan β₁ + tan β₂) = (φ/2)(tan β₁ + tan β₂).'], sense: `R = ${sig(R, 3)}: compressor stages usually sit at 0.5 to 0.7. At R = 0.5 the stage is symmetric: α₁ = β₂ and α₂ = β₁.` };
+      hints: ['Start from R = 1 − (Vθ₁ + Vθ₂)/(2U) and put Vθ = U − Cx tan β.', 'The U terms cancel the 1, leaving (Cx/2U)(tan β₁ + tan β₂) = (φ/2)(tan β₁ + tan β₂).'], sense: `R = ${sig(R, 3)}: compressor stages usually have 0.5 to 0.7. At R = 0.5 the stage is symmetric: α₁ = β₂ and α₂ = β₁.` };
   }
 };
 
@@ -410,13 +414,29 @@ const turbDraw = r => tries(() => {
 S['m1.turb'] = {
   title: 'Turbine rotor triangle', unit: 'm1', depth: true,
   gen(r, o) {
-    const k = pv('m1.turb', ['angle', 'react'], o), { U, Cx, V2, V3, R } = turbDraw(r);
+    const k = pv('m1.turb', ['angle', 'react', 'design'], o), { U, Cx, V2, V3, R } = turbDraw(r);
     const W2t = V2 - U, b2 = deg(Math.atan(W2t / Cx)), W3t = V3 - U, b3 = deg(Math.atan(-W3t / Cx));
+    if (k === 'design') {
+      // the textbook design problem: from φ, ψ and R to the blade angles (repeating stage, constant Cx)
+      const ph = Math.round(Cx / U * 100) / 100, ps = Math.round((V2 - V3) / U * 100) / 100, Rr = Math.round(R * 100) / 100;
+      const v2u = ps / 2 + 1 - Rr, v3u = 1 - Rr - ps / 2, a2 = deg(Math.atan(v2u / ph)), bb3 = deg(Math.atan((ps / 2 + Rr) / ph));
+      return { ctx: `Exam style. A repeating turbine stage at mid-span, constant Cx, swirl counted positive in the direction the blade moves: flow coefficient φ = ${sig(ph, 2)}, loading ψ = Δh₀/U² = ${sig(ps, 3)}, reaction R = ${sig(Rr, 2)}. Using ψ = (Vθ₂ − Vθ₃)/U and R = 1 − (Vθ₂ + Vθ₃)/(2U), find the nozzle exit angle α₂ and the rotor’s relative exit angle β₃ (its size), both from the axis.`,
+        givens: [['flow coefficient φ', ph, ''], ['loading ψ', ps, ''], ['reaction R', Rr, '']],
+        steps: [{ label: 'Vθ₂/U', show: `ψ/2 + 1 − R = ${sig(ps, 3)} ÷ 2 + 1 − ${sig(Rr, 2)}`, v: v2u, unit: '', traps: [[ps / 2 + Rr, 'That is the relative exit swirl ratio. Solve the two equations for Vθ₂ first: add them.']] },
+                { label: 'Nozzle exit angle α₂', show: `tan⁻¹(${sig(v2u)} ÷ ${sig(ph, 2)})`, v: a2, unit: '°', traps: [[deg(Math.atan(ph / v2u)), 'Inverted: tan α = swirl ÷ axial speed (from the axis).']] },
+                { label: 'Vθ₃/U', show: `1 − R − ψ/2 = 1 − ${sig(Rr, 2)} − ${sig(ps, 3)} ÷ 2`, v: v3u, unit: '' },
+                { label: 'Relative exit swirl Wθ₃/U, its size', show: `|${sig(v3u)} − 1|`, v: ps / 2 + Rr, unit: '' },
+                { label: 'Rotor exit angle β₃, its size', show: `tan⁻¹(${sig(ps / 2 + Rr)} ÷ ${sig(ph, 2)})`, v: bb3, unit: '°' }],
+        ask: 'Rotor exit angle β₃', ans: bb3, unit: '°', tol: 0.2, absOK: true,
+        traps: [[a2, 'That is the nozzle exit angle α₂.'], [deg(Math.atan(Math.abs(v3u) / ph)), 'That is the absolute exit angle α₃. The blade sees Wθ₃ = Vθ₃ − U.'], [Math.atan((ps / 2 + Rr) / ph), 'That is in radians. Use degrees.']],
+        hints: ['Add the two equations to get Vθ₂/U, subtract them to get Vθ₃/U.', 'Relative swirl = Vθ − U, signs kept; tan β = its size ÷ Cx, and Cx/U = φ.'],
+        sense: `α₂ = ${sig(a2, 3)}° and β₃ = ${sig(bb3, 3)}°: both large, as in real turbine stages (about 50° to 75°). Higher loading turns the flow further.` };
+    }
     if (k === 'react') {
       const ps = (V2 - V3) / U, mean = (V2 + V3) / 2;
-      return { ctx: `A turbine stage at mid-span, constant Cx: blade speed ${sig(U)} m/s, swirl into the rotor ${sig(V2)} m/s, swirl out ${sig(V3)} m/s (against the rotation). Swirls are counted positive in the direction the blade moves. Find the loading ψ = Δh₀/U² on the way, then the degree of reaction R.`,
+      return { ctx: `A turbine stage at mid-span, constant Cx: blade speed ${sig(U)} m/s, swirl into the rotor ${sig(V2)} m/s, swirl out ${sig(V3)} m/s (against the rotation). Swirls are counted positive in the direction the blade moves. First find the loading ψ = Δh₀/U², then the degree of reaction R.`,
         givens: [['blade speed U', U, 'm/s'], ['swirl in Vθ₂', V2, 'm/s'], ['swirl out Vθ₃', V3, 'm/s']],
-        steps: [{ label: 'Loading', show: `ψ = (Vθ₂ − Vθ₃) ÷ U = (${sig(V2)} − (${sig(V3)})) ÷ ${sig(U)}`, v: ps, unit: '' },
+        steps: [{ label: 'Loading', show: `ψ = (Vθ₂ − Vθ₃) ÷ U = (${sig(V2)} − (${sig(V3)})) ÷ ${sig(U)}`, v: ps, unit: '', traps: [[(V2 + V3) / U, 'Sign error: Vθ₃ is negative, and subtracting a negative number adds its size.']] },
                 { label: 'Mean swirl', show: `(Vθ₂ + Vθ₃) ÷ 2 = (${sig(V2)} + (${sig(V3)})) ÷ 2`, v: mean, unit: 'm/s' },
                 { label: 'Reaction', show: `R = 1 − ${sig(mean)} ÷ ${sig(U)}`, v: R, unit: '' }],
         ask: 'Reaction R', ans: R, unit: '(ratio, no unit)', tol: 0.005,
@@ -444,14 +464,14 @@ S['m1.derive2'] = {
       { ctx: 'Stage loading is ψ = Δh₀/U². For an axial stage with no inlet swirl, write ψ using Vθ₂ and U.', ask: 'ψ =', expr: 'V2/U', vars: { V2: [50, 300], U: [150, 500] },
         traps: [['U/V2', 'Inverted: Δh₀/U² = UVθ₂/U².'], ['V2/U^2', 'Δh₀ = UVθ₂, and one U cancels.']], hints: ['Put Δh₀ = UVθ₂ into Δh₀/U² and cancel.'],
         work: ['ψ = Δh₀/U²', 'No inlet swirl: Δh₀ = UVθ₂', 'ψ = UVθ₂/U² = Vθ₂/U'], show: 'ψ = Vθ₂/U' },
-      { ctx: 'Degree of reaction R = (static enthalpy rise in the rotor) ÷ (stage rise Δh₀). In the rotor the relative total enthalpy is constant, so the rotor’s static rise is (W₁² − W₂²)/2. Constant Cx, so W² = Cx² + Wθ² and the Cx² terms cancel. Write R using W₁, W₂, U, Vθ₁ and Vθ₂.', ask: 'R =', expr: '(W1^2 - W2^2)/(2*U*(V2 - V1))', vars: { W1: [300, 450], W2: [200, 300], U: [250, 450], V1: [0, 100], V2: [100, 250] },
+      { ctx: 'Repeating stage (the flow leaves the stage as it entered). Degree of reaction R = (static enthalpy rise in the rotor) ÷ (stage rise Δh₀). In the rotor the relative total enthalpy is constant, so the rotor’s static rise is (W₁² − W₂²)/2. Constant Cx, so W² = Cx² + Wθ² and the Cx² terms cancel. Write R using W₁, W₂, U, Vθ₁ and Vθ₂.', ask: 'R =', expr: '(W1^2 - W2^2)/(2*U*(V2 - V1))', vars: { W1: [300, 450], W2: [200, 300], U: [250, 450], V1: [0, 100], V2: [100, 250] },
         traps: [['(W2^2 - W1^2)/(2*U*(V2 - V1))', 'The rotor slows the relative flow, so its static rise is (W₁² − W₂²)/2: in minus out.'], ['(W1^2 - W2^2)/(U*(V2 - V1))', 'The static rise is (W₁² − W₂²)/2: keep the 2.'], ['(W1 - W2)^2/(2*U*(V2 - V1))', 'Square each speed first, then subtract.']], hints: ['Δh₀ = U(Vθ₂ − Vθ₁) is the denominator.'],
         work: ['Rotor static rise = (W₁² − W₂²)/2', 'Stage rise = Δh₀ = U(Vθ₂ − Vθ₁)', 'R = (W₁² − W₂²) / (2U(Vθ₂ − Vθ₁))'], show: 'R = (W₁² − W₂²)/(2U(Vθ₂ − Vθ₁)). With Wθ = U − Vθ this becomes R = 1 − (Vθ₁ + Vθ₂)/(2U).' },
-      { ctx: 'From R = (Wθ₁² − Wθ₂²)/(2U(Vθ₂ − Vθ₁)) with Wθ = U − Vθ: the difference of squares (Wθ₁ − Wθ₂)(Wθ₁ + Wθ₂) has Wθ₁ − Wθ₂ = Vθ₂ − Vθ₁, which cancels. Write R using Vθ₁, Vθ₂ and U.', ask: 'R =', expr: '1 - (V1 + V2)/(2*U)', vars: { V1: [0, 100], V2: [100, 250], U: [250, 450] },
-        traps: [['(V1 + V2)/(2*U)', 'That is 1 − R, the stator’s share.'], ['1 - (V1 + V2)/U', 'The mean swirl is half the sum: divide by 2U.'], ['1 - V1 + V2/(2*U)', 'Brackets: the whole sum Vθ₁ + Vθ₂ is divided by 2U.'], ['1 - (V1 + V2)/2*U', 'Brackets: write ÷(2U). Typed as /2*U, the U multiplies instead of divides.']], hints: ['Mean swirl = (Vθ₁ + Vθ₂)/2. Divide it by U and take it from 1.'],
-        work: ['R = (Wθ₁ + Wθ₂)/(2U) after the cancel', 'Wθ₁ + Wθ₂ = 2U − (Vθ₁ + Vθ₂)', 'R = 1 − (Vθ₁ + Vθ₂)/(2U)'], show: 'R = 1 − (Vθ₁ + Vθ₂)/(2U)' },
+      { ctx: 'Repeating stage, constant Cx. Start from R = (Wθ₁² − Wθ₂²)/(2U(Vθ₂ − Vθ₁)) and use Wθ = U − Vθ at inlet and exit. Write R using Vθ₁, Vθ₂ and U only.', ask: 'R =', expr: '1 - (V1 + V2)/(2*U)', vars: { V1: [0, 100], V2: [100, 250], U: [250, 450] },
+        traps: [['(V1 + V2)/(2*U)', 'That is 1 − R, the stator’s share.'], ['1 - (V1 + V2)/U', 'The mean swirl is half the sum: divide by 2U.'], ['1 - V1 + V2/(2*U)', 'Brackets: the whole sum Vθ₁ + Vθ₂ is divided by 2U.'], ['1 - (V1 + V2)/2*U', 'Brackets: write ÷(2U). Typed as /2*U, the U multiplies instead of divides.']], hints: ['Factor the top as a difference of squares, a² − b² = (a − b)(a + b). What is Wθ₁ − Wθ₂?', 'Wθ₁ − Wθ₂ = Vθ₂ − Vθ₁ cancels with the bottom; then Wθ₁ + Wθ₂ = 2U − (Vθ₁ + Vθ₂).'],
+        work: ['Wθ₁² − Wθ₂² = (Wθ₁ − Wθ₂)(Wθ₁ + Wθ₂), and Wθ₁ − Wθ₂ = Vθ₂ − Vθ₁, which cancels: R = (Wθ₁ + Wθ₂)/(2U)', 'Wθ₁ + Wθ₂ = 2U − (Vθ₁ + Vθ₂)', 'R = 1 − (Vθ₁ + Vθ₂)/(2U)'], show: 'R = 1 − (Vθ₁ + Vθ₂)/(2U)' },
       { ctx: 'A stage with 50 % reaction: R = 0.5. Using R = 1 − (Vθ₁ + Vθ₂)/(2U), write the exit swirl Vθ₂ using U and Vθ₁.', ask: 'Vθ₂ =', expr: 'U - V1', vars: { U: [250, 450], V1: [0, 120] },
-        traps: [['V1 - U', 'Sign: Vθ₁ + Vθ₂ = U, so Vθ₂ = U − Vθ₁.'], ['2*U - V1', 'Put R = 0.5: (Vθ₁ + Vθ₂)/(2U) = 0.5, so Vθ₁ + Vθ₂ = U.']], hints: ['Set R = 0.5 and solve.'],
+        traps: [['V1 - U', 'Sign: your answer is the negative of the right one. Check which term is subtracted.'], ['2*U - V1', 'Put R = 0.5: (Vθ₁ + Vθ₂)/(2U) = 0.5, so Vθ₁ + Vθ₂ = U.']], hints: ['Set R = 0.5 and solve.'],
         work: ['0.5 = 1 − (Vθ₁ + Vθ₂)/(2U)', '(Vθ₁ + Vθ₂)/(2U) = 0.5, so Vθ₁ + Vθ₂ = U', 'Vθ₂ = U − Vθ₁'], show: 'Vθ₂ = U − Vθ₁ = Wθ₁: the stator triangle mirrors the rotor’s (α₂ = β₁).' },
       { ctx: 'A turbine stage: Δh₀ extracted = U(Vθ₂ − Vθ₃), and the loading is ψ = Δh₀/U². Write ψ using Vθ₂, Vθ₃ and U.', ask: 'ψ =', expr: '(V2 - V3)/U', vars: { V2: [300, 800], V3: [-150, -10], U: [250, 500] },
         traps: [['(V2 + V3)/U', 'Keep the sign of Vθ₃ and subtract it.'], ['(V2 - V3)/U^2', 'One U cancels.']], hints: ['Divide U(Vθ₂ − Vθ₃) by U².'],
@@ -464,7 +484,13 @@ S['m1.derive2'] = {
         work: ['Vθ₁ = U − Cx tan β₁, Vθ₂ = U − Cx tan β₂', 'Vθ₂ − Vθ₁ = Cx(tan β₁ − tan β₂)', 'Δh₀ = UCx(tan β₁ − tan β₂)'], show: 'Δh₀ = UCx(tan β₁ − tan β₂)' },
       { ctx: 'From Δh₀ = UCx(tan β₁ − tan β₂), write the loading ψ = Δh₀/U² using the flow coefficient φ = Cx/U and the two angles.', ask: 'ψ =', expr: 'phi*(t1 - t2)', vars: { phi: [0.4, 0.8], t1: [1.2, 2.5], t2: [0.4, 1.1] },
         traps: [['phi*(t2 - t1)', 'Sign: tan β₁ − tan β₂.'], ['(t1 - t2)/phi', 'Cx/U is φ, and it multiplies.']], hints: ['Divide UCx(tan β₁ − tan β₂) by U².'],
-        work: ['ψ = UCx(tan β₁ − tan β₂)/U²', '= (Cx/U)(tan β₁ − tan β₂)', '= φ(tan β₁ − tan β₂)'], show: 'ψ = φ(tan β₁ − tan β₂)' }
+        work: ['ψ = UCx(tan β₁ − tan β₂)/U²', '= (Cx/U)(tan β₁ − tan β₂)', '= φ(tan β₁ − tan β₂)'], show: 'ψ = φ(tan β₁ − tan β₂)' },
+      { ctx: 'Repeating compressor stage, constant Cx. Start from the definitions only: R = 1 − (Vθ₁ + Vθ₂)/(2U), and the relative swirl Wθ = U − Vθ = Cx tan β. Write R using φ = Cx/U, tan β₁ and tan β₂.', ask: 'R =', expr: 'phi/2*(t1 + t2)', vars: { phi: [0.4, 0.8], t1: [1.2, 2.5], t2: [0.4, 1.1] },
+        traps: [['phi*(t1 + t2)', 'Keep the 2 from the mean swirl: divide by 2.'], ['1 - phi/2*(t1 + t2)', 'The 1 cancels: Vθ = U − Cx tan β, so Vθ₁ + Vθ₂ = 2U − Cx(tan β₁ + tan β₂).'], ['phi/2*(t1 - t2)', 'Both swirls are added in R, so the tangents add.']], hints: ['Write Vθ₁ and Vθ₂ as U − Cx tan β.', 'Their sum is 2U − Cx(tan β₁ + tan β₂); put it into R and the 1 cancels.'],
+        work: ['Vθ₁ + Vθ₂ = 2U − Cx(tan β₁ + tan β₂)', 'R = 1 − [2U − Cx(tan β₁ + tan β₂)]/(2U) = Cx(tan β₁ + tan β₂)/(2U)', 'R = (φ/2)(tan β₁ + tan β₂)'], show: 'R = (φ/2)(tan β₁ + tan β₂)' },
+      { ctx: 'Repeating compressor stage, constant Cx. Start from the definitions only: R = 1 − (Vθ₁ + Vθ₂)/(2U), ψ = (Vθ₂ − Vθ₁)/U, and the inlet swirl set by the absolute angle, Vθ₁ = Cx tan α₁. Write ψ using R, φ = Cx/U and tan α₁ (type tan α₁ as tan(a1) or ta1).', ask: 'ψ =', expr: '2*(1 - R - phi*ta1)', vars: { R: [0.4, 0.8], phi: [0.4, 0.8], ta1: [0.1, 0.6] },
+        traps: [['2*(1 - R) - phi*ta1', 'Vθ₁ appears twice: once inside Vθ₂ and once subtracted. The second φ tan α₁ is also doubled.'], ['1 - R - phi*ta1', 'Keep the factor 2 from the mean swirl.'], ['2*(R - phi*ta1)', 'From R: Vθ₁ + Vθ₂ = 2U(1 − R), so it is 1 − R, not R.']], hints: ['From R: Vθ₁ + Vθ₂ = 2U(1 − R), so Vθ₂ = 2U(1 − R) − Vθ₁.', 'Then ψ = (Vθ₂ − Vθ₁)/U = 2(1 − R) − 2Vθ₁/U, and Vθ₁/U = φ tan α₁.'],
+        work: ['Vθ₂ = 2U(1 − R) − Vθ₁', 'ψ = (Vθ₂ − Vθ₁)/U = 2(1 − R) − 2Vθ₁/U', 'Vθ₁/U = φ tan α₁, so ψ = 2(1 − R − φ tan α₁)'], show: 'ψ = 2(1 − R − φ tan α₁)' }
     ], o);
   }
 };
@@ -487,11 +513,11 @@ S['m1.inv'] = {
     }
     const T1 = span(r, 250, 300, 0.5), eta = span(r, 0.86, 0.92, 0.01), PR = span(r, 1.3, 1.7, 0.01), ex = gam / (gam - 1);
     const tr = Math.pow(PR, 1 / ex), dTi = T1 * (tr - 1), dT = dTi / eta, dh = cp * dT / 1000;
-    return { ctx: `A fan must make a pressure ratio of ${sig(PR, 3)} from ${sig(T1)} K with isentropic efficiency ${sig(eta, 2)}. How much work per kilogram must the blades put in? Use cold-air values cp = ${sig(cp, 5)} J/(kg·K) and γ = ${sig(gam, 2)}.`,
+    return { ctx: `A fan must make a pressure ratio of ${sig(PR, 3)} from an inlet total temperature T₀₁ of ${sig(T1)} K, with isentropic efficiency ${sig(eta, 2)}. How much work per kilogram must the blades put in? Use cold-air values cp = ${sig(cp, 5)} J/(kg·K) and γ = ${sig(gam, 2)}.`,
       givens: [['pressure ratio', PR, ''], ['inlet T₀₁', T1, 'K'], ['efficiency η', eta, ''], ['cp', cp, 'J/(kg·K)'], ['γ/(γ−1)', ex, '']],
-      steps: [{ label: 'Ideal temperature ratio', show: `${sig(PR, 3)} ^ (1 ÷ ${sig(ex, 2)})`, v: tr, unit: '' },
-              { label: 'Ideal temperature rise', show: `${sig(T1)} K × (${sig(tr, 5)} − 1)`, v: dTi, unit: 'K' },
-              { label: 'Actual temperature rise', show: `${sig(dTi)} K ÷ ${sig(eta, 2)}`, v: dT, unit: 'K' },
+      steps: [{ label: 'Ideal temperature ratio', show: `${sig(PR, 3)} ^ (1 ÷ ${sig(ex, 2)})`, v: tr, unit: '', tol4: true, traps: [[Math.pow(PR, ex), 'The power goes the other way: from pressure to temperature it is 1 ÷ 3.5.']] },
+              { label: 'Ideal temperature rise', show: `${sig(T1)} K × (${tr.toFixed(4)} − 1)`, v: dTi, unit: 'K', traps: [[T1 * tr, 'That is the ideal exit temperature. Subtract 1 from the ratio for the rise.']] },
+              { label: 'Actual temperature rise', show: `${sig(dTi)} K ÷ ${sig(eta, 2)}`, v: dT, unit: 'K', traps: [[dTi * eta, 'Divide by η, do not multiply: the real compressor heats the air more than the ideal one.']] },
               { label: 'Work per kg', show: `${sig(cp, 5)} J/(kg·K) × ${sig(dT)} K ÷ 1,000 J/kJ`, v: dh, unit: 'kJ/kg' }],
       ask: 'Work Δh₀', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.006),
       traps: [[cp * dTi / 1000, 'That is the ideal work. Losses mean the real work is larger: divide by η.'], [cp * dTi * eta / 1000, 'Divide by η, do not multiply: the real compressor needs more work than the ideal one.'], [cp * T1 * (Math.pow(PR, ex) - 1) / eta / 1000, 'The power is 1/3.5 = (γ−1)/γ, going from pressure to temperature.']],
@@ -505,35 +531,36 @@ S['m1.exam'] = {
   gen(r) {
     const ex = gam / (gam - 1);
     const q = tries(() => {
-      const U0 = span(r, 220, 300, 1), D = span(r, 0.5, 0.9, 0.01), N = Math.round(U0 * 60 / (PI * D) / 100) * 100, U = PI * D * N / 60;
-      const Cx = span(r, 120, 170, 1), V1 = span(r, 20, 50, 1), lam = span(r, 0.95, 0.98, 0.01), eta = span(r, 0.86, 0.92, 0.01), T1 = span(r, 290, 330, 1);
+      const U0 = span(r, 220, 300, 1), D = span(r, 0.6, 0.9, 0.01), N = Math.round(U0 * 60 / (PI * D) / 100) * 100, U = PI * D * N / 60;
+      const Cx = span(r, 120, 170, 1), V1 = r() < 0.4 ? span(r, 80, 130, 1) : span(r, 20, 50, 1), mdot = span(r, 20, 60, 0.5), lam = span(r, 0.95, 0.98, 0.01), eta = span(r, 0.86, 0.92, 0.01), T1 = span(r, 290, 330, 1);
       const PR = Math.round(Math.pow(1 + eta * lam * span(r, 0.3, 0.48, 0.01) * U * U / cp / T1, ex) * 1000) / 1000;
-      return { D, N, U, Cx, V1, lam, eta, T1, PR };
-    }, q => { if (q.PR < 1.12 || q.PR > 1.4) return false; const ex_ = gam / (gam - 1), dh_ = cp * q.T1 * (Math.pow(q.PR, 1 / ex_) - 1) / q.eta, V2_ = q.V1 + dh_ / (q.lam * q.U);
+      return { D, N, U, Cx, V1, lam, eta, T1, PR, mdot };
+    }, q => { if (q.PR < 1.12 || q.PR > 1.4 || q.N > 9000) return false; const ex_ = gam / (gam - 1), dh_ = cp * q.T1 * (Math.pow(q.PR, 1 / ex_) - 1) / q.eta, V2_ = q.V1 + dh_ / (q.lam * q.U);
       return !nearLimit(Math.hypot(q.Cx, q.U - V2_) / Math.hypot(q.Cx, q.U - q.V1)) && !nearLimit(Math.hypot(q.Cx, q.V1) / Math.hypot(q.Cx, V2_)); });
-    const { D, N, U, Cx, V1, lam, eta, T1, PR } = q;
-    const dT = T1 * (Math.pow(PR, 1 / ex) - 1) / eta, dh = cp * dT, dV = dh / (lam * U), V2 = V1 + dV;
+    const { D, N, U, Cx, V1, lam, eta, T1, PR, mdot } = q;
+    const dT = T1 * (Math.pow(PR, 1 / ex) - 1) / eta, dh = cp * dT, dV = dh / (lam * U), V2 = V1 + dV, Pw = mdot * dh / 1e6;
     const b1 = deg(Math.atan((U - V1) / Cx)), b2 = deg(Math.atan((U - V2) / Cx)), a2 = deg(Math.atan(V2 / Cx));
     const W1 = Math.hypot(Cx, U - V1), W2 = Math.hypot(Cx, U - V2), DH = W2 / W1, C2 = Math.hypot(Cx, V2), C3 = Math.hypot(Cx, V1), DHs = C3 / C2;
     const noLam = Math.hypot(Cx, U - V1 - dh / U) / W1, noV1 = Math.hypot(Cx, U - V2) / Math.hypot(Cx, U), lamWrong = Math.hypot(Cx, U - V1 - dh * lam / U) / W1, noIGV = Math.hypot(Cx, U - dV) / Math.hypot(Cx, U);
     return { multi: true,
-      ctx: `<strong>Exam question.</strong> One stage of an intermediate-pressure (IP) compressor, repeating, at mid-span: mean diameter ${sig(D)} m, ${sig(N)} rpm, axial speed ${sig(Cx)} m/s throughout. The air reaches the rotor with ${sig(V1)} m/s of swirl, and the stator returns it to that swirl. The stage must make a total pressure ratio of ${sig(PR, 4)} from ${sig(T1)} K with isentropic efficiency ${sig(eta, 2)}. Work-done factor λ = ${sig(lam, 2)}: the blades deliver only λ of their Euler work, so the swirl change must be Δh₀ ÷ (λU). Find the rotor angles β₁ and β₂, the absolute exit angle α₂, both de Haller numbers (rotor W₂/W₁, stator V₃/V₂), and give a verdict on each.`,
-      givens: [['mean diameter D', D, 'm'], ['speed N', N, 'rpm'], ['axial speed Cx', Cx, 'm/s'], ['inlet swirl Vθ₁', V1, 'm/s'], ['pressure ratio', PR, ''], ['efficiency η', eta, ''], ['inlet T₀₁', T1, 'K'], ['work-done factor λ', lam, ''], ['cp', cp, 'J/(kg·K)'], ['γ/(γ−1)', ex, '']],
+      ctx: `<strong>Exam question.</strong> One stage of an intermediate-pressure (IP) compressor, repeating, at mid-span: mean diameter ${sig(D)} m, ${sig(N)} rpm, axial speed ${sig(Cx)} m/s throughout, mass flow ${sig(mdot)} kg/s. The air reaches the rotor with ${sig(V1)} m/s of swirl, and the stator returns it to that swirl. The stage must make a total pressure ratio of ${sig(PR, 4)} from an inlet total temperature T₀₁ of ${sig(T1)} K, with isentropic efficiency ${sig(eta, 2)}. Work-done factor λ = ${sig(lam, 2)}, defined by Δh₀ = λUΔVθ (it corrects the mean-line Euler estimate for the slower flow near the hub and casing walls). Find the shaft power, the rotor angles β₁ and β₂, the absolute exit angle α₂, both de Haller numbers (rotor W₂/W₁, stator V₃/V₂), and give a verdict on each.`,
+      givens: [['mean diameter D', D, 'm'], ['speed N', N, 'rpm'], ['axial speed Cx', Cx, 'm/s'], ['mass flow ṁ', mdot, 'kg/s'], ['inlet swirl Vθ₁', V1, 'm/s'], ['pressure ratio', PR, ''], ['efficiency η', eta, ''], ['inlet T₀₁', T1, 'K'], ['work-done factor λ', lam, ''], ['cp', cp, 'J/(kg·K)'], ['γ/(γ−1)', ex, '']],
       steps: [{ label: 'Blade speed U', show: `U = π × ${sig(D)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U, unit: 'm/s' },
               { label: 'Temperature rise ΔT₀', show: `ΔT₀ = ${sig(T1)} K × (${sig(PR, 4)}^(1 ÷ ${sig(ex, 2)}) − 1) ÷ ${sig(eta, 2)}`, v: dT, unit: 'K' },
               { label: 'Work per kg Δh₀', show: `Δh₀ = ${sig(cp, 5)} J/(kg·K) × ${sig(dT)} K ÷ 1,000 J/kJ`, v: dh / 1000, unit: 'kJ/kg' },
+              { label: 'Shaft power', show: `P = ṁΔh₀ = ${sig(mdot)} kg/s × ${sig(dh)} J/kg ÷ 10⁶ W/MW`, v: Pw, unit: 'MW', key: true, traps: [[Pw * 1000, 'That is in kW. Divide by 1,000 for MW.'], [mdot * dh / lam / 1e6, 'Δh₀ from the temperature rise is already the real work: no λ here.']] },
               { label: 'Swirl change ΔVθ', show: `ΔVθ = Δh₀ ÷ (λU) = ${sig(dh)} J/kg ÷ (${sig(lam, 2)} × ${sig(U)} m/s)`, v: dV, unit: 'm/s', traps: [[dh / U, 'You left out the work-done factor: the swirl change is Δh₀ ÷ (λU).'], [dh * lam / U, 'λ goes the other way: divide by λ, so the swirl change gets bigger.']] },
               { label: 'Exit swirl Vθ₂', show: `Vθ₂ = ${sig(V1)} + ${sig(dV)} m/s`, v: V2, unit: 'm/s' },
               { label: 'Rotor inlet angle β₁', show: `β₁ = tan⁻¹((${sig(U)} − ${sig(V1)}) ÷ ${sig(Cx)})`, v: b1, unit: '°', key: true },
-              { label: 'Rotor exit angle β₂', show: `β₂ = tan⁻¹((${sig(U)} − ${sig(V2)}) ÷ ${sig(Cx)})`, v: b2, unit: '°', key: true },
-              { label: 'Absolute exit angle α₂ (the stator’s inlet)', show: `α₂ = tan⁻¹(${sig(V2)} ÷ ${sig(Cx)})`, v: a2, unit: '°', key: true },
-              { label: 'Stator de Haller V₃/V₂', show: `√(${sig(Cx)}² + ${sig(V1)}²) ÷ √(${sig(Cx)}² + ${sig(V2)}²)`, v: DHs, unit: '', key: true },
+              { label: 'Rotor exit angle β₂', show: `β₂ = tan⁻¹((${sig(U)} − ${sig(V2)}) ÷ ${sig(Cx)})`, v: b2, unit: '°', key: true, traps: [[a2, 'That is the absolute angle α₂. The rotor sees the relative swirl U − Vθ₂.'], [deg(Math.atan((U - V1 - dh / U) / Cx)), 'You left out the work-done factor in the swirl change.']] },
+              { label: 'Absolute exit angle α₂ (the stator’s inlet)', show: `α₂ = tan⁻¹(${sig(V2)} ÷ ${sig(Cx)})`, v: a2, unit: '°', key: true, traps: [[deg(Math.atan(V1 / Cx)), 'That uses the inlet swirl Vθ₁. α₂ is at the rotor exit: use Vθ₂.'], [deg(Math.atan(dV / Cx)), 'Use the whole exit swirl Vθ₂ = Vθ₁ + ΔVθ, not the change alone.'], [b2, 'That is the relative angle β₂. The stator sees the absolute swirl Vθ₂.']] },
+              { label: 'Stator de Haller V₃/V₂', show: `√(${sig(Cx)}² + ${sig(V1)}²) ÷ √(${sig(Cx)}² + ${sig(V2)}²)`, v: DHs, unit: '', key: true, traps: [[1 / DHs, 'Inverted: V₃ ÷ V₂, out over in. The stator slows the flow, so it is below 1.']] },
               { label: 'Relative speed in W₁', show: `W₁ = √(${sig(Cx)}² + (${sig(U)} − ${sig(V1)})²)`, v: W1, unit: 'm/s' },
               { label: 'Relative speed out W₂', show: `W₂ = √(${sig(Cx)}² + (${sig(U)} − ${sig(V2)})²)`, v: W2, unit: 'm/s' },
               { label: 'Rotor de Haller W₂/W₁', show: `W₂ ÷ W₁ = ${sig(W2)} ÷ ${sig(W1)}`, v: DH, unit: '', key: true }],
       ask: 'Rotor de Haller number W₂/W₁', ans: DH, unit: '(ratio, no unit)', tol: 0.004,
-      traps: [[1 / DH, 'Inverted: W₂ ÷ W₁, out over in.'], [noLam, 'You left out the work-done factor: the swirl change is Δh₀ ÷ (λU).'], [lamWrong, 'λ goes the other way: the blades deliver only λ of Euler work, so divide by λ (the swirl change gets bigger).'], [noV1, 'The inlet has swirl: the relative swirl at inlet is U − Vθ₁, not U.'], [noIGV, 'You dropped the inlet swirl everywhere. It enters W₁ (U − Vθ₁) and Vθ₂ (Vθ₁ + ΔVθ).']],
-      hints: ['Chain: U → ΔT₀ from the pressure ratio → Δh₀ → swirl change (Euler with λ) → Vθ₂ → angles → W₁, W₂.', 'Relative swirl is U − Vθ at both inlet and exit; W = √(Cx² + (U − Vθ)²). The stator sees absolute speeds V = √(Cx² + Vθ²).'],
+      traps: [[1 / DH, 'Inverted: W₂ ÷ W₁, out over in.'], [noLam, 'You left out the work-done factor: the swirl change is Δh₀ ÷ (λU).'], [lamWrong, 'λ goes the other way: Δh₀ = λUΔVθ, so ΔVθ = Δh₀ ÷ (λU), and the swirl change gets bigger.'], [noV1, 'The inlet has swirl: the relative swirl at inlet is U − Vθ₁, not U.'], [noIGV, 'You dropped the inlet swirl everywhere. It enters W₁ (U − Vθ₁) and Vθ₂ (Vθ₁ + ΔVθ).']],
+      hints: ['Chain: U → ΔT₀ from the pressure ratio → Δh₀ (and power ṁΔh₀) → swirl change (Euler with λ) → Vθ₂ → angles → W₁, W₂.', 'Relative swirl is U − Vθ at both inlet and exit; W = √(Cx² + (U − Vθ)²). The stator sees absolute speeds V = √(Cx² + Vθ²).'],
       judge: [{ q: 'Verdict on the rotor', choices: ['Passes de Haller (W₂/W₁ ≥ 0.72)', 'Fails de Haller (W₂/W₁ < 0.72)'], ans: DH >= DHMIN ? 0 : 1 },
               { q: 'Verdict on the stator', choices: ['Passes de Haller (V₃/V₂ ≥ 0.72)', 'Fails de Haller (V₃/V₂ < 0.72)'], ans: DHs >= DHMIN ? 0 : 1 }],
       sense: `Rotor W₂/W₁ = ${sig(DH, 3)}: ${DH >= DHMIN ? 'passes' : 'fails'}. Stator V₃/V₂ = ${sig(DHs, 3)}: ${DHs >= DHMIN ? 'passes' : 'fails'}. The rotor turns the flow ${sig(b1 - b2, 3)}°. In an exam, write each line like this chain, with units, and state each verdict in words.` };
@@ -542,6 +569,6 @@ S['m1.exam'] = {
 
 /* an answer right to 3 significant figures is right (the learner is told to give 3) */
 const sf3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
-Object.values(S).forEach(k => { const g = k.gen; k.gen = (r, o) => { LASTV = null; const p = g(r, o); p.variant = LASTV || 'one'; if (p.ans !== undefined) { p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; });
+Object.values(S).forEach(k => { const g = k.gen; k.gen = (r, o) => { LASTV = null; const p = g(r, o); p.variant = LASTV || 'one'; p.kind = k.oneMethod ? 'one' : p.variant; /* kind: a different method, not only a different machine name */ if (p.ans !== undefined) { p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; });
 window.JetSkills = S;
 })();

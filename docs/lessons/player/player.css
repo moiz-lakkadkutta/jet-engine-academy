@@ -249,3 +249,25 @@
   .item.design .slider{position:sticky;top:0;z-index:1;background:var(--surface);padding:var(--sp-2) 0}
   .item.design .live{font-family:var(--f-mono);font-size:var(--fs-min);margin-left:var(--sp-2)}
   .item .pic,.item .dpic{--tri-1:var(--s-ink);--tri-2:var(--s-ink-2);--tri-3:var(--s-ink-3);--tri-l:var(--s-line);--tri-a:var(--s-accent-text);--ink:var(--s-ink);--ink-2:var(--s-ink-2);--ink-3:var(--s-ink-3);--line:var(--s-line)}
+  /* batch 5: targets at least 44 px everywhere, wrong choices faded by colour only (the focus ring stays whole) */
+  nav.chapters button,.ask .tool,.item .tool,.calc .keys button,.mini,.calc .chips button{min-height:44px}
+  header a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--sp-1)}
+  .track{height:24px}
+  .track button{height:24px}
+  .choices button.off,.judge button.off,.ask .choices button.off{opacity:1;color:var(--s-ink-2);text-decoration:line-through;border-style:dashed}
+  .ask .choices button:focus-visible,.ask .choices button[aria-pressed="true"]:focus-visible{box-shadow:var(--focus-ring)}
+  .btn:disabled{opacity:.62}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .item .stepfb{margin:var(--sp-1) 0 0;color:var(--s-ink);font-size:var(--fs-min)}
+  .item .stepfb::before{content:'↑ ';color:var(--accent-text,var(--accent))}
+  .item .chain li > .fb{margin-top:var(--sp-2)}
+  /* short, wide screens (a laptop at 200 % zoom): the board and the picture side by side, so the picture is never under the bar */
+  /* very short screens (200 % zoom): the bar scrolls with the page instead of covering half of it */
+  @media (max-height:520px){.controls{position:static}}
+  @media (max-height:520px) and (min-width:560px){
+    main{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-3);padding-top:var(--sp-3)}
+    main > *{flex:1 1 100%}
+    main > .board{flex:1 1 38%;min-height:0;max-width:none}
+    main > .pic:not([hidden]){flex:1 1 52%}
+    .board #eq{transform-origin:center;max-height:var(--room)}
+  }

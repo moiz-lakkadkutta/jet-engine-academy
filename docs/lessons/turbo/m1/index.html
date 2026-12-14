@@ -56,7 +56,7 @@
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you bring</h2><p class="why">3 questions from f1, on your own. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 4 min, with sound. You derive Euler’s equation yourself, then use it on ESN 011’s fan tip.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: One equation runs every fan</a></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 10 with the questions. You derive Euler’s equation yourself, then use it on ESN 011’s fan tip.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: One equation runs every fan</a></div></section>
   <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided, then on your own; three clean answers in a row on your own masters it. Fresh numbers and different machines every time. About 30 to 40 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: design the slowest fan that works</h2><p class="why">Predict first, then test it on a live model of ESN 011’s fan tip. About 5 min.</p><div class="mount"></div></section>
 
@@ -71,7 +71,7 @@
       <dt>U</dt><dd>blade speed at the radius you look at, m/s. U = ωr.</dd>
       <dt>ω, N</dt><dd>shaft speed: ω in radians per second, N in revolutions per minute (rpm). ω = 2πN ÷ 60.</dd>
       <dt>Cx</dt><dd>axial speed: how fast the air moves along the engine, m/s.</dd>
-      <dt>Vθ (V theta)</dt><dd>swirl: the air’s speed round the axis, seen from the ground, m/s.</dd>
+      <dt>Vθ (V theta)</dt><dd>swirl: the air’s speed around the axis, seen from the ground, m/s.</dd>
       <dt>W, Wθ</dt><dd>the air’s speed and swirl as the moving blade sees it (relative). Compressors and fans: its size is U − Vθ. Turbines: written signed, Wθ = Vθ − U, so it can be negative.</dd>
       <dt>α, β</dt><dd>flow angles from the axis: α as a stationary vane sees it, β as the blade sees it.</dd>
       <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
@@ -85,12 +85,16 @@
       <dt>η</dt><dd>efficiency. Isentropic: ideal work ÷ real work for the whole compression. Polytropic: the same, step by small step.</dd>
       <dt>FPR</dt><dd>fan pressure ratio, p₀ out ÷ p₀ in.</dd>
       <dt>φ, ψ, R</dt><dd>flow coefficient Cx/U, loading Δh₀/U², degree of reaction (the rotor’s share of the stage’s static enthalpy rise).</dd>
-      <dt>σ, λ</dt><dd>slip factor (radial wheels: the air leaves with less swirl than the blade angle asks for; exit swirl ≈ σU) and work-done factor (multistage compressors: the fraction of Euler work the blades really deliver).</dd>
+      <dt>σ</dt><dd>two standard meanings; the problem says which. Slip factor (radial wheels): the air leaves with less swirl than the blade angle asks for, exit swirl ≈ σU. Solidity (diffusion factor): blade chord ÷ blade spacing.</dd>
+      <dt>λ</dt><dd>work-done factor (multistage compressors), defined by Δh₀ = λUΔVθ. It corrects the mid-span (mean-line) Euler estimate for the slower air near the hub and casing walls.</dd>
       <dt>Mid-span, section</dt><dd>a section is the blade’s cross-section at one radius; mid-span is halfway between hub and tip.</dd>
       <dt>Repeating stage</dt><dd>a stage whose air leaves with the same speed and angle it arrived with, so the next stage is the same again.</dd>
       <dt>IP compressor</dt><dd>intermediate-pressure compressor: the stages between the fan and the high-pressure core, on a faster shaft than the fan.</dd>
       <dt>Boundary layer, separation, stall</dt><dd>the thin, slow layer of air next to a blade surface. If the pressure rises too fast it separates (leaves the surface); many separated blades make the stage stall: lose pressure rise.</dd>
       <dt>Clean answer</dt><dd>right at the first try, with no hints and no worked solution. Three clean answers in a row on your own master a skill.</dd>
+      <dt>Diffusion, diffusion factor</dt><dd>in a blade passage, diffusion means slowing the flow so its pressure rises, as in a widening duct (not the mixing of gases). Lieblein’s diffusion factor DF measures how hard a blade row does it: about 0.45 at most at a rotor tip, about 0.6 elsewhere.</dd>
+      <dt>Booster, hub-to-tip ratio</dt><dd>booster: the low-pressure compressor stages behind the fan, on the fan’s shaft. Hub-to-tip ratio: hub radius ÷ tip radius.</dd>
+      <dt>Rule of thumb, sense check</dt><dd>a rule of thumb is a simple limit from experience, not an exact law. A sense check compares your answer with typical real values, to catch a slip.</dd>
       <dt>de Haller</dt><dd>a rule of thumb: if the blade slows the relative flow below about W₂/W₁ = 0.72, the flow tends to separate.</dd>
       <dt>N1, HP, ISA</dt><dd>fan (low-pressure) shaft speed; high-pressure spool; International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
     </dl>
@@ -105,12 +109,14 @@
   const $ = s => document.querySelector(s);
   $('#lede').textContent = `At take-off, ESN 011’s fan puts ${f(M.P / 1e6, 1)} MW into its bypass air alone. One equation, Euler’s, says where that power goes, what angles the blades need and how slow the fan may spin. Work through the four parts in order; part 5 is optional exam depth.`;
 
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [['check', 'Check', st.done['m1.check'], st.done['m1.check'] ? 'done' : 'f1 skills, 4 min'], ['watch', 'Watch', st.done['m1.watch'], st.done['m1.watch'] ? 'watched' : '≈ 4 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m1.design'], st.done['m1.design'] ? 'passed' : 'design task, 5 min']];
+    const parts = [['check', 'Check', st.done['m1.check'], st.done['m1.check'] ? 'done' : 'f1 skills, 4 min'], ['watch', 'Watch', st.done['m1.watch'], st.done['m1.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m1.design'], st.done['m1.design'] ? 'passed' : 'design task, 5 min']];
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
-    const due = P.due().length;
-    $('#due').hidden = !due; $('#due').innerHTML = `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›`;
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then; the review page will have them ready ›`;
     const all = m === SKILLS.length && st.done['m1.design'];
     if (all && !st.done['m1.mastered']) P.mark('m1.mastered');
     const faded = st.done['m1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
@@ -137,7 +143,8 @@
   const row = (k, v, u, ok) => [k, v, u, ok];
   startBtn('#do', st0['m1.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => P.design(m, {
     key: 'm1.design',
-    brief: `Today ESN 011’s fan runs at <strong>${f(M.N1)} rpm</strong> at take-off: tip diameter ${f(M.D, 2)} m, tip speed U = ${f(M.T.U, 1)} m/s, and the tip passes de Haller’s rule with W₂/W₁ = ${f(M.T.DH, 2)}. A slower fan would be quieter and have weaker shocks at the tip. It must still add ${f(M.dh / 1000, 1)} kJ/kg at the tip (pressure ratio ${f(M.FPR, 2)}) with the same air speed in, Cx = ${f(M.Cx, 1)} m/s. This task checks the blade tip only. <strong>What is the lowest fan speed at which the tip still passes de Haller’s rule of thumb (W₂/W₁ ≥ ${f(M.A.DH_MIN, 2)})?</strong> Predict first: a slower fan has a lower U, so it needs more swirl Vθ₂ = Δh₀/U for the same work. You can estimate it on paper, or reason from today’s numbers. Then test your prediction on the live model and give the first speed on its 10 rpm steps that passes (round up).`,
+    end: () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; },
+    brief: `Today ESN 011’s fan runs at <strong>${f(M.N1)} rpm</strong> at take-off: tip diameter ${f(M.D, 2)} m, tip speed U = ${f(M.T.U, 1)} m/s, and the tip passes de Haller’s rule with W₂/W₁ = ${f(M.T.DH, 2)}. A slower fan would be quieter and have weaker shocks at the tip. It must still add ${f(M.dh / 1000, 2)} kJ/kg at the tip (pressure ratio ${f(M.FPR, 2)}) with the same air speed in, Cx = ${f(M.Cx, 1)} m/s. This task checks the blade tip only. <strong>What is the lowest fan speed at which the tip still passes de Haller’s rule of thumb (W₂/W₁ ≥ ${f(M.A.DH_MIN, 2)})?</strong> Predict first: estimate it on paper, or reason from today’s numbers. Then test your prediction on the live model. The model’s speed moves in 10 rpm steps: give the lowest speed that passes.`,
     predict: 'Your prediction of the lowest speed',
     maxPredict: M.N1,
     tooHigh: `Today’s ${f(M.N1)} rpm already passes. The question is how much <em>slower</em> the fan can go: predict a speed below ${f(M.N1)} rpm.`,
@@ -153,13 +160,11 @@
       row('de Haller W₂/W₁', f(t.DH, 4), ok ? '✓ passes' : '✗ fails the rule', ok), row('Relative tip Mach', f(t.Mrel, 2), t.Mrel > 1 ? 'supersonic' : 'subsonic')] }; },
     ask: 'Lowest fan speed', unit: 'rpm', lo: Math.floor(M.Nmin), hi: M.Nfirst + 5,
     low: `At that speed W₂/W₁ is below ${f(M.A.DH_MIN, 2)}: the blade would have to slow the relative flow so much that the flow would likely separate from it. Go faster.`,
-    high: `That passes, but you can go slower. Find the first 10 rpm step where W₂/W₁ is still at least ${f(M.A.DH_MIN, 2)}.`,
-    why: `At ${f(M.Nfirst)} rpm W₂/W₁ is ${f(M.tip(M.Nfirst).DH, 4)}, just above ${f(M.A.DH_MIN, 2)}; at ${f(M.Nfirst - 10)} rpm it is ${f(M.tip(M.Nfirst - 10).DH, 4)} and fails. ESN 011 runs at ${f(M.N1)} rpm, faster than the tip alone needs, and the cost is a relative tip Mach of ${f(M.T.Mrel, 2)}: shocks, loss and noise. This task checked the tip only. Sections inboard of the tip move slower, so the same work needs more swirl there; at the hub the limit is usually blade loading rather than de Haller. How designers share the work along the span comes in a later unit.`,
-    explain: { q: 'Why does a slower fan fail the rule?', ans: 1, choices: ['Less air flows through, so each blade does less', 'Lower U needs more swirl Vθ₂, so W₂ drops', 'The air leaves hotter, so it slows down more'],
-      whyNot: ['The axial speed Cx was held fixed in this task, so the airflow did not change.', '', 'The temperature rise is set by the work Δh₀, which was held fixed.'] }
+    high: `That passes, but you can go slower. Find the lowest speed, in 10 rpm steps, where W₂/W₁ is still at least ${f(M.A.DH_MIN, 2)}.`,
+    why: `At ${f(M.Nfirst)} rpm W₂/W₁ is ${f(M.tip(M.Nfirst).DH, 4)}, just above ${f(M.A.DH_MIN, 2)}; at ${f(M.Nfirst - 10)} rpm it is ${f(M.tip(M.Nfirst - 10).DH, 4)} and fails. ESN 011 runs at ${f(M.N1)} rpm, faster than the tip alone needs, and the cost is a relative tip Mach of ${f(M.T.Mrel, 2)}: shocks, loss and noise. This task checked the tip only. Sections nearer the hub move slower, so the same work needs more swirl there; at the hub the limit is usually blade loading rather than de Haller. How designers share the work along the span comes in a later unit.`,
+    explain: { q: 'Below that speed, why does W₂/W₁ fall under the limit?', ans: 1, choices: ['Less air flows through, so each blade does less', 'The relative swirl at exit, U − Vθ₂, shrinks from both sides: U falls and Vθ₂ = Δh₀/U grows, so W₂ falls faster than W₁', 'W₁ rises at the slower speed, so the ratio falls'],
+      whyNot: ['The axial speed Cx was held fixed in this task, so the airflow did not change.', '', 'W₁ = √(Cx² + U²) falls as U falls. The ratio falls because W₂ falls faster.'] }
   }));
-  // the exit triangle skill gets a sketch of its own triangle
-  SK['m1.tri'].pic = Q => { const t = Q.tri, Wt = t.U - t.V2; return M.svg({ U: t.U, Cx_: t.Cx, Vt: t.V2, Wt, W1: Math.hypot(t.Cx, t.U), W2: Math.hypot(t.Cx, Wt), b1: 0, b2: 0 }, { out: true, sketch: true }); };
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();
 </script>
