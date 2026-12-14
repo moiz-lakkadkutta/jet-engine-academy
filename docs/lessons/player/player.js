@@ -27,6 +27,7 @@ const LP = window.LP = {
 };
 // spoken forms: captions keep the written form
 const SPEAK = [
+  [/ω\s*\(/g, 'omega times ('],
   [/W₂\/W₁|W2\/W1/g, 'W 2 over W 1'], [/V₃\/V₂/g, 'V 3 over V 2'], [/P\/ṁ/g, 'P over m dot'], [/J\/kJ\b/g, 'joules per kilojoule'],
   [/ESN 011/g, 'E S N zero one one'], [/\brpm\b/g, 'r p m'], [/m\/s\b/g, 'metres per second'], [/km\/h\b/g, 'kilometres per hour'],
   [/kg\/s\b/g, 'kilograms per second'], [/lb\/h\b/g, 'pounds per hour'], [/kg\/L\b/g, 'kilograms per litre'], [/lb\/L\b/g, 'pounds per litre'],
@@ -43,13 +44,16 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
 function calcEval(src, ans, vars) {
-  const s = src.replace(/(sin|cos|tan)⁻¹/g, 'a$1').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/,/g, '');
+  const s = src.replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/,/g, '');
   // with variables, known names are read first (longest first) so that r2V2 means r2 × V2
   const names = vars ? ['sqrt', 'asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'ln', 'log', 'pi', ...Object.keys(vars)].sort((x, y) => y.length - x.length) : [];
   // capitals don't matter in formulas (phones capitalise the first letter): u2 is U2, W is w, when that is unambiguous
   const low = {}; if (vars) Object.keys(vars).forEach(n => { const k = n.toLowerCase(); low[k] = k in low ? null : n; });
   const toks = s.match(vars ? new RegExp(`(?:${names.join('|')})|\\d+\\.?\\d*|\\.\\d+|[a-zA-Z_][a-zA-Z0-9_]*|[-+*/^()]`, 'gi') : /\d+\.?\d*(?:e[+-]?\d+)?|\.\d+|[a-zA-Z]+|[-+*/^()]/g) || [];
-  if (toks.join('') !== s.replace(/\s+/g, '')) throw Error('Unknown symbol');
+  if (toks.join('') !== s.replace(/\s+/g, '')) {   // name the first character that is not understood
+    let rest = s.replace(/\s+/g, ''); for (const t of toks) { if (rest.startsWith(t)) rest = rest.slice(t.length); else break; }
+    throw Error(`Unknown symbol “${rest[0] || '?'}”`);
+  }
   let p = 0;
   const peek = () => toks[p], next = () => toks[p++], rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
   const FN = { sin: x => Math.sin(rad(x)), cos: x => Math.cos(rad(x)), tan: x => Math.tan(rad(x)), asin: x => deg(Math.asin(x)), acos: x => deg(Math.acos(x)), atan: x => deg(Math.atan(x)), sqrt: Math.sqrt, ln: Math.log, log: Math.log10 };
@@ -99,13 +103,14 @@ LP.isRounding = (v, ans) => { for (let k = 1; k <= 3; k++) { const p = 10 ** (Ma
 /* formula check: same value as the model formula at 6 random points (relative 1e-6) */
 const SUB = '₀₁₂₃₄₅₆₇₈₉';
 /* what a learner types → the variable names: ω → w, Vθ₂ → V2, r₂ → r2, Δh₀ → dh, · → * */
-const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/\s+[x×]\s+|(?<=[\d)])\s*x\s*(?=[\d(a-zA-Zω])/g, '*')
+const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/:/g, '/').replace(/\s+[x×]\s+|(?<=[\d)])\s*x\s*(?=[\d(a-zA-Zω])/g, '*')
   .replace(/[₀-₉]/g, c => String(SUB.indexOf(c))).replace(/tan\s*\(\s*(?:β|beta|b)\s*(\d)\s*\)/gi, 't$1').replace(/tan\s*(?:β|beta|b)\s*(\d)/gi, 't$1').replace(/φ|phi/gi, 'phi').replace(/ψ|psi/gi, 'psi').replace(/omega/gi, 'w').replace(/theta/gi, 'θ').replace(/delta ?h0?/gi, 'dh').replace(/Δh0?/g, 'dh').replace(/[ωΩ]/g, 'w')
   .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2');
 const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
 LP.prettyVar = v => PRETTY[v] || v;
 /* the formula answer box: names to use, and keys for symbols a keyboard lacks */
-LP.formulaHelp = vars => `<div class="symkeys">${['ω', 'θ', 'β', 'φ', '₁', '₂', '₃', 'Δh₀', '×', '÷', '(', ')', '^', '²', '√'].map(k => `<button type="button" class="mini" data-sym="${k}">${k}</button>`).join('')}</div><p class="vars">Use ${Object.keys(vars).map(v => `<code>${LP.prettyVar(v)}</code>`).join(' ')}. Plain letters work too: ${Object.keys(vars).map(v => `<code>${v}</code>`).join(' ')}.</p>`;
+const SYMN = { 'ω': 'omega', 'θ': 'theta', 'β': 'beta', 'φ': 'phi', '₁': 'subscript 1', '₂': 'subscript 2', '₃': 'subscript 3', 'Δh₀': 'delta h nought', '×': 'times', '÷': 'divide by', '(': 'open bracket', ')': 'close bracket', '^': 'to the power of', '²': 'squared', '√': 'square root' };
+LP.formulaHelp = vars => `<div class="symkeys" role="group" aria-label="Symbol keys">${['ω', 'θ', 'β', 'φ', '₁', '₂', '₃', 'Δh₀', '×', '÷', '(', ')', '^', '²', '√'].map(k => `<button type="button" class="mini" data-sym="${k}" aria-label="${SYMN[k]}">${k}</button>`).join('')}</div><p class="vars">Use ${Object.keys(vars).map(v => `<code>${LP.prettyVar(v)}</code>`).join(' ')}. Plain letters work too: ${Object.keys(vars).map(v => `<code>${v}</code>`).join(' ')}.</p>`;
 LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
   const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
   input.value = input.value.slice(0, a) + t + input.value.slice(z); input.setSelectionRange(a + t.length, a + t.length); input.focus();
@@ -124,13 +129,14 @@ function sameFormula(a, b, vars) {
 }
 LP.sameFormula = sameFormula;
 LP.formulaMatch = (src, expr, vars) => {
+  src = String(src).includes('=') ? String(src).split('=').pop() : src;   // "P/ṁ = ω(…)": the right-hand side is the answer
   if (sameFormula(src, expr, vars)) return true;
   const loose = String(src).replace(/\/\s*(\d+(?:\.\d+)?)\s*([A-Za-zωθφψ][\w₀-₉θ]*)/g, '/($1*$2)');
   try { if (loose !== src && sameFormula(loose, expr, vars)) return 'loose'; } catch (e) { /* not even that */ }
   return false;
 };
 LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted, and it costs nothing.';
-LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(src) ? 'Power per kilogram means dividing by ṁ, so ṁ cancels and leaves the formula.' : null;
+LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Power per kilogram means dividing by ṁ, so ṁ cancels and leaves the formula.' : null;
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */
 LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= Math.max(tol, Math.abs(t[0]) * 0.01) && d < bd) { best = t; bd = d; } } return best; };
 const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
@@ -145,7 +151,7 @@ LP.escClose = root => root.addEventListener('keydown', e => {
 });
 LP.calcPanel = calcPanel;
 function padPanel(el, st) {
-  el.innerHTML = `<h3>Scratch pad</h3><canvas aria-label="Scratch pad: draw your working"></canvas><textarea placeholder="Or type your working here">${esc(st.text || '')}</textarea><div class="pbar"><button class="mini" data-a="undo">Undo</button><button class="mini" data-a="clear">Clear</button></div>`;
+  el.innerHTML = `<h3>Scratch pad</h3><canvas aria-label="Scratch pad: draw your working"></canvas><textarea aria-label="Type your working" placeholder="Or type your working here">${esc(st.text || '')}</textarea><div class="pbar"><button class="mini" data-a="undo" aria-label="Undo last stroke">Undo</button><button class="mini" data-a="clear" aria-label="Clear the scratch pad">Clear</button></div>`;
   const cv = el.querySelector('canvas'), ta = el.querySelector('textarea'), ctx = cv.getContext('2d');
   const ink = getComputedStyle(el).getPropertyValue('--s-ink').trim() || '#16181d';
   const draw = () => { ctx.clearRect(0, 0, cv.width, cv.height); ctx.strokeStyle = ink; ctx.lineWidth = 2.2; ctx.lineCap = ctx.lineJoin = 'round'; for (const s of st.strokes) { ctx.beginPath(); s.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); } };
@@ -163,9 +169,11 @@ function padPanel(el, st) {
 function calcPanel(el, st, a, answerIn) {
   const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'sin', 'cos', 'tan', 'π', '√', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '^', 'ln', 'log', '='];
   const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, v % 1 ? (Math.abs(v) < 10 ? 3 : 2) : 0)} ${u}</button>`).join('');
-  el.innerHTML = `<h3>Calculator</h3><input aria-label="Calculator expression" value="${esc(st.calc || '')}" spellcheck="false" autocomplete="off"><div class="out" aria-live="polite"></div><div class="keys">${K.map(k => `<button class="${k === '=' ? 'eqk' : ''}" data-k="${k}">${k}</button>`).join('')}</div>${chips ? `<div class="chips">${chips}</div>` : ''}`;
-  const inp = el.querySelector('input'), out = el.querySelector('.out');
-  const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; inp.focus(); };
+  const KN = { '⌫': 'delete last', 'C': 'clear', '√': 'square root', '−': 'minus', '×': 'times', '÷': 'divide by', '^': 'to the power of', 'sin⁻¹': 'inverse sine', 'cos⁻¹': 'inverse cosine', 'tan⁻¹': 'inverse tangent', 'π': 'pi', 'Ans': 'previous answer', '=': 'equals', '(': 'open bracket', ')': 'close bracket', '.': 'decimal point', '+': 'plus' };
+  el.innerHTML = `<h3>Calculator</h3><input aria-label="Calculator expression" value="${esc(st.calc || '')}" spellcheck="false" autocomplete="off"><div class="out" aria-live="polite"></div><div class="keys">${K.map(k => `<button class="${k === '=' ? 'eqk' : ''}" data-k="${k}"${KN[k] ? ` aria-label="${KN[k]}"` : ''}>${k}</button>`).join('')}</div>${chips ? `<div class="chips">${chips}</div>` : ''}`;
+  const inp = el.querySelector('input'), out = el.querySelector('.out'), touch = matchMedia('(pointer: coarse)').matches;
+  if (touch) inp.setAttribute('inputmode', 'none');   // on a phone the keys are the keyboard: tapping them must not open the system one
+  const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
   const run = () => {
     try { const v = calcEval(inp.value, calcAns); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
       out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus(); } }; }
@@ -173,8 +181,8 @@ function calcPanel(el, st, a, answerIn) {
   };
   el.querySelectorAll('.keys button').forEach(b => b.onclick = () => {
     const k = b.dataset.k;
-    if (k === '=') run(); else if (k === 'C') { inp.value = ''; st.calc = ''; out.textContent = ''; inp.focus(); }
-    else if (k === '⌫') { inp.value = inp.value.slice(0, -1); st.calc = inp.value; inp.focus(); }
+    if (k === '=') run(); else if (k === 'C') { inp.value = ''; st.calc = ''; out.textContent = ''; if (!touch) inp.focus(); }
+    else if (k === '⌫') { inp.value = inp.value.slice(0, -1); st.calc = inp.value; if (!touch) inp.focus(); }
     else put(['sin', 'cos', 'tan', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', 'ln', 'log', '√'].includes(k) ? k + '(' : k);
   });
   el.querySelectorAll('.chips button').forEach(b => b.onclick = () => put(b.dataset.v));
@@ -340,6 +348,7 @@ function start() {
     const show = () => reveal(go.hidden ? fb : go, fb);
     const finish = (ok, lead) => { st.done = true; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; speak(lead + ' ' + a.why, () => {}); go.focus({ preventScroll: true }); show(); };
     const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; speak('Not yet. ' + msg, () => {}); show(); };
+    const soft = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = msg; speak(msg.replace(/<[^>]+>/g, ''), () => {}); show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
       btn.setAttribute('aria-pressed', 'true');
@@ -347,13 +356,14 @@ function start() {
       if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`);
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
-      if (st.tries < 2) { btn.disabled = true; return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`); }
+      if (btn.getAttribute('aria-disabled') === 'true') return;
+      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`); }
       finish(false, 'Not quite.');
     });
     else if (a.expr) askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
       const src = numIn.value.trim();
-      if (!src) return nudge('Type a formula first.');
+      if (!src) return soft('Type a formula first.');
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { return nudge(LP.formulaHint(src) || `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, numbers, + − × ÷ and brackets.`); }
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
@@ -365,10 +375,10 @@ function start() {
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
       const v0 = LP.num(numIn.value, a.num), v = a.absOK ? Math.abs(v0) : v0;
-      if (!Number.isFinite(v)) return nudge('Type a number first.');
+      if (!Number.isFinite(v)) return soft('Type a number first.');
       if (Math.abs(v - a.num) <= a.tol) return finish(true, 'Right.');
       const trap = LP.nearestTrap(v, a.traps, a.tol);
-      if (!trap && LP.isRounding(v, a.num)) return nudge('Close: give at least 3 significant figures, and keep full precision until the last step. This one does not count against you.');
+      if (!trap && LP.isRounding(v, a.num)) return soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one does not count against you.');
       st.tries++;
       nudge((trap ? trap[1] : 'Check each step of your working on the scratch pad, units included.') + ' Try again.');
       if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
@@ -416,6 +426,12 @@ function start() {
   }
 
   let endMarked = false; const markEnd = () => { if (!endMarked && L.onEnd) { endMarked = true; L.onEnd(); } };
+  /* the room between the top of the stage and the sticky bar: pictures and the board are capped to it */
+  const fitRoom = () => { const bar = document.querySelector('.controls').offsetHeight; document.documentElement.style.setProperty('--room', Math.max(160, innerHeight - bar - 24) + 'px'); };
+  addEventListener('resize', fitRoom);
+  // with the voice off, the caption is what changes on each step: let a screen reader hear it
+  const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };
+  $('#voice').addEventListener('change', liveCap); queueMicrotask(liveCap);
   /* player */
   let idx = 0, playing = false, ended = false, focusAsk = false;
   const track = $('.track'), nav = $('nav.chapters');
@@ -433,8 +449,9 @@ function start() {
     renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx);
     focusAsk = true;
     if (idx === B.length - 1) markEnd();
-    if (moved && !b.ask) {   // a step without a question: start at the top, and focus never falls to the page
-      scrollTo({ top: 0, behavior: 'auto' });
+    fitRoom();
+    if (moved && !b.ask) {   // a step without a question: the stage at the top of the screen, clear of the bar; focus never falls to the page
+      const m = $('main').getBoundingClientRect().top + scrollY; scrollTo({ top: Math.max(0, m - 8), behavior: 'auto' });
       const ae = document.activeElement; if (!ae || ae === document.body || !document.contains(ae)) $('#next').focus({ preventScroll: true });
     }
     $('#next').classList.remove('pulse');

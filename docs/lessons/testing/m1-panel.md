@@ -116,3 +116,61 @@ Process note (P6): testers judge narration from the script only; no audio plays.
   - `m1.derive2` worked example shows 3 lines plus the "Start from" line.
   - Watch: Space on a focused button does not play; caption sits in the bar; reaching the last step marks watched; CTA present.
   - No console errors.
+
+## Round 3 (2026-12-14): 7 personas, scores (clarity / depth / engagement / come back / trust)
+
+| Persona | Round 3 | Overall in round 2 |
+|---|---|---|
+| P1 ADHD beginner | 7 / 8 / 6 / 6 / 8 | 6 |
+| P2 A-level, phone | 8 / 7 / 6 / 6 / 7 | 8 |
+| P3 undergraduate | 8 / 7 / 7 / 7 / 6 | 7 |
+| P4 senior engineer | 8 / 7 / 7 / 7 / 7 | 7 |
+| P5 keyboard, 200 % zoom | 7 / 8 / 7 / 6 / 8 | 8 |
+| P6 maths teacher | 8 / 7 / 7 / 8 / 6 | 7 |
+| P7 non-native engineer | 7 / 8 / 7 / 8 / 7 | 6 |
+
+Process notes: testers' worktrees had no `docs/` (uncommitted at launch), so they read the served files; two testers shared a scratchpad helper and one stray click landed in P3's browser. Next round: give each tester its own scratch folder.
+
+## Batch 4: done (2026-12-14)
+
+| # | Finding | Who | Fix |
+|---|---|---|---|
+| 50 | **Blocker.** Turbine guided step "relative swirl out" could not be answered (sign accepted either way was applied to every step) | P3 | The signed-or-size rule applies to the final answer only |
+| 51 | **Blocker.** Design "why" question invisible (inherited the section's faded `.why` colour, 1.02:1) | P5 | Class renamed `.whyq`, card ink colour |
+| 52 | Generic slip messages misfire ("radius" with no radius, "kJ/kg" on tip speed) | P1 P2 P6 P7 | Each step's own slips are checked first; generic ×1,000 only for J, W, N and Pa steps, ×60 and ×2π only where rpm appears, ×2 only where a diameter or radius is given; neutral wording |
+| 53 | "43.051" accepted right after "43.05" was named a ÷1,000 slip | P6 | When one reading is right and another is a known slip, the learner is asked to type it without a separator (costs nothing) |
+| 54 | Rounded earlier step causes an unexplained miss; ratios near 1 too loose (η left out passed) | P2 P6 | "If you used a rounded value from an earlier step, use its full value"; ratio steps near 1 checked to 4 figures, with η-left-out, divide-by-η and missing-1 slips named |
+| 55 | Formula items repeat back to back; worked example differs from "Now you" | P1 P2 P5 P6 | Core formula pool 5 → 10; no item repeats within the last 3; worked example labelled "a different formula, the same method" |
+| 56 | Fading fixed, not earned; new machines on the first solo cost the streak | P1 P6 | Guided repeats until one is clean; each machine's first appearance on your own is shown guided and not counted; a single retry keeps the streak |
+| 57 | The "exam" was still a scaffold; only the rotor verdict asked | P3 P4 | Exam stage: data in, only β₁, β₂, α₂ and both de Haller numbers, "Mark my answers" together, then rotor and stator verdicts; Δh₀ in kJ/kg |
+| 58 | Exam topics missing; derive2 thin and gives answers away | P3 | `m1.stage` adds angle-given (α₁, β₂), free-vortex hub de Haller, Lieblein diffusion factor; `m1.derive2` adds R from its definition, the difference-of-squares step, 50 % reaction, turbine ψ |
+| 59 | Triangle picture: Vθ₂ arrow against the blade direction; V₂ and α₂ never drawn; skill 2 has no picture | P1 P2 P4 | Vθ₂ drawn the way the blade moves, V₂ with α₂ added; skill 2 shows a symbol-only sketch of its own triangle |
+| 60 | Unrealistic ranges; verdicts near 0.72 hang on rounding | P4 P7 | Tip swirl 0.22–0.33 U with Δh₀ ≤ 70 kJ/kg; axial stage ≤ 45 kJ/kg; problems within 0.006 of 0.72 are drawn again (de Haller, exam rotor and stator, triangle); fan range quoted as 25–70 kJ/kg everywhere |
+| 61 | Design prediction blind; same message whichever way it missed; "Right" gave away the why | P1 P2 P3 P4 P6 P7 | Brief states 2,600 rpm, D, U and W₂/W₁ today; predictions above today's speed are queried; "too fast / too slow"; the explanation comes after the why answer; "round up to the next 10 rpm step"; the exact limit is accepted |
+| 62 | Watch at 800 px and at 200 % zoom: the bar covers the stage | P1 P5 | Pictures and the board are capped to the room above the bar; steps without a question scroll to the stage, not the page top; captions shown in full |
+| 63 | Focus lost or off screen | P5 | Wrong choices use `aria-disabled` and keep focus; focused controls are scrolled to the centre; pad focuses its text box |
+| 64 | Voice off: step changes not announced | P5 | Caption is `aria-live="polite"` whenever the voice is off |
+| 65 | Calculator on phones opens the keyboard; unlabelled keys; `tan-1(` fails | P2 P5 | `inputmode="none"` on touch, keys keep focus; every key named; `sin-1(`, `tan^-1(` read as inverse; ":" read as ÷; unknown symbols named |
+| 66 | Formula entry: "P/m = …" rejected | P1 P7 | The right-hand side of a typed "… =" is checked |
+| 67 | "the blade stalls" remains; expert-wince statements | P1–P7 | Watch step 12 and the de Haller sense check reworded; rotor static pressure, diffusion factor, losses and booster-speed statements corrected; exam is an IP compressor |
+| 68 | Wording and notation | P6 P7 | Units in narration; "relative swirl Wθ₂" replaces "sideways speed"; Watch answer uses 42.45 kJ/kg; developer text removed from sources; idioms replaced; key adds notation note, V, station 3, ΔVθ, T₀₁, mid-span, section, repeating stage, IP compressor, boundary layer and stall, cold-air values, clean answer |
+| 69 | Gate says "mastered earlier" when it never was; review end does not lead back | P2 P6 | Unit mastery recorded once; faded skills come first in the ladder; review end names held and faded skills with a link to practise the faded one |
+| 70 | Small targets and names | P2 P5 | Header links, skill buttons, Show how, pad buttons and symbol keys at least 44 px; each Show how names its step; empty submits say so |
+
+Not changed (conductor decision): numbers display with comma thousands separators (course style, `kit/DESIGN.md`); P7 asked for SI thin spaces. Velocity notation keeps Cx with V and Vθ (key now explains it); P7 asked for one family.
+
+## Checks after batch 4
+
+- `node docs/lessons/check.mjs`: 99 steps, 42 shown numbers bound, 8 referee checks; 4,500 practice problems; 0 failures.
+- `node tools/test.mjs`: exit 0.
+- Browser, headless, muted, 1280×800 and 390×844:
+  - turbine guided completes with signed values;
+  - why question in card ink with focus kept on a wrong choice;
+  - prediction above 2,600 rpm queried;
+  - exam marks 5 results together and asks 2 verdicts;
+  - 6 formula items in a row, all different;
+  - skill 2 sketch drawn;
+  - "2.799" for 2,799 asks rather than guesses;
+  - new machine shown guided first;
+  - Watch stage clear of the bar at 800 px;
+  - no console errors.

@@ -5,8 +5,8 @@
 const LP = window.LP, M = window.M1, T = M.T, f = LP.f;
 const MW = M.P / 1e6, KJ = M.dh / 1000;
 const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: fan diameter, N1, mass flow, bypass ratio, fan pressure ratio and fan efficiency',
-  'Assumptions: ISA sea level standing start (288.15 K, 101,325 Pa); hub/tip ratio 0.30 from the engine model (knowledge-tree/src/physics-model.js), pending a JetRef key',
-  'Refereed against the engine model’s fan triangles (physics-model.js triangles()) by docs/lessons/check.mjs',
+  'Assumptions: take-off from rest at ISA sea level (288.15 K, 101,325 Pa); hub-to-tip ratio 0.30, from the course engine model',
+  'Checked against the course engine model’s fan triangles',
   'Dixon & Hall, Fluid Mechanics and Thermodynamics of Turbomachinery, ch. 1 and 5 (Euler’s equation, de Haller)'];
 
 /* a parcel of air at radius r, swirling round the axis at Vθ: what "spin per kilogram" means */
@@ -21,8 +21,8 @@ const B = [
 { ch: 0, card: { kick: 'ESN 011 · take-off', title: 'The fan puts into the bypass air alone', big: `${f(MW, 1)} MW`, body: `About ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each.` },
   say: `At take-off, our engine's fan puts ${f(MW, 1)} megawatts into the bypass air alone. That is about ${f(M.cars)} car engines at full power. Where does it go?` },
 { ch: 0, ask: { guess: true, q: 'A fan blade pushes on the air as it sweeps past. What does that push mostly change?', choices: ['The air is thrown backwards faster', 'The air is spun round the axis', 'The air is heated by friction'], ans: 1,
-  whyNot: ['Most of the backward speed comes later, when the air expands through the nozzle. The blade moves sideways, so it pushes sideways.', '', 'Friction heat is a loss, a few per cent. The blade is built to push, not to rub.'],
-  why: 'A blade is a wing moving sideways. It pushes the air the way it moves: round. The fan adds swirl, and the change in swirl measures the work. Most of the pressure rise happens in the rotor itself, as the air slows relative to the blade. The vanes behind it straighten the flow and recover a little more. Throwing the air backwards faster is mostly the nozzle’s job, later.' },
+  whyNot: ['Most of the backward speed comes later, when the air expands through the nozzle. The blade moves sideways, so it pushes sideways.', '', 'Friction and shock losses heat the air a little, under a tenth of the work. The blade is built to push, not to rub.'],
+  why: 'A blade is a wing moving sideways. It pushes the air the way it moves: round. The fan adds swirl, and the change in swirl measures the work. In the rotor, the static pressure rises as the air slows relative to the blade. The vanes behind it straighten the flow and raise the pressure a little more. Throwing the air backwards faster is mostly the nozzle’s job, later.' },
   say: 'Guess first. What does the blade’s push mostly change?' },
 
 { ch: 1, pic: SPIN, eq: [['L|spin per kg|v'], ['r|r|v', 'x|×|o', 'vt|Vθ|v']],
@@ -35,27 +35,27 @@ const B = [
   more: 'Power is torque times angular speed ω, in radians per second. The board shows the torque from the last step. Divide both sides by ṁ to get the power per kilogram of air.',
   ask: { q: 'Power is torque × ω. Write the power per kilogram, P/ṁ, using ω, r₁, r₂, Vθ₁ and Vθ₂.', expr: 'w*(r2*V2 - r1*V1)', placeholder: 'e.g. ω × (…)', vars: { w: [50, 1500], r1: [0.1, 0.6], r2: [0.2, 1.4], V1: [0, 80], V2: [80, 300] },
     hints: ['Put the torque into P = torque × ω, then divide by ṁ.', 'ṁ cancels, leaving ω times the bracket.'],
-    traps: [['w*(r2*V2 + r1*V1)', 'Change means out minus in: subtract.'], ['r2*V2 - r1*V1', 'You dropped ω. Power is torque times angular speed.'], ['w*r2*V2 - r1*V1', 'Brackets: ω multiplies both terms, so write ω(r₂Vθ₂ − r₁Vθ₁).']],
+    traps: [['w*(r2*V2 + r1*V1)', 'Change means out minus in: subtract.'], ['w*(r1*V1 - r2*V2)', 'Out minus in: r₂Vθ₂ − r₁Vθ₁. In minus out is the torque on the blade, not on the air.'], ['r2*V2 - r1*V1', 'You dropped ω. Power is torque times angular speed.'], ['w*r2*V2 - r1*V1', 'Brackets: ω multiplies both terms, so write ω(r₂Vθ₂ − r₁Vθ₁).']],
     why: 'P/ṁ = ω(r₂Vθ₂ − r₁Vθ₁). You just derived it.' },
   say: 'Your turn. Power is torque times the angular speed, omega. Type the power per kilogram.' },
 { ch: 1, eq: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']], hl: ['U2', 'U1'],
   say: 'Omega times radius is just the blade speed, U. That is Euler’s equation. Work per kilogram is blade speed times swirl, out minus in. Every fan, compressor and turbine obeys it.',
   more: 'Euler’s equation needs nothing about the blade’s shape. Only the swirl the air carries in and out, and the blade speed where it happens. The shape decides how efficiently the swirl is made; Euler decides how much work it is.' },
 { ch: 1, eq: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']], st: [],
-  say: 'In our fan the air arrives with no swirl, and a blade tip moves at the same speed in and out. So the work is simply U times the swirl it leaves behind.' },
+  say: 'In our fan the air arrives with no swirl. At the tip, the air enters and leaves at the same radius, so U is the same at inlet and exit. So the work is simply U times the swirl it leaves behind.' },
 
 { ch: 2, pic: M.svg(T), eq: [['U2|U|v'], [`u|${f(T.U, 1)}|n`, 'ms|m/s|u']],
-  say: `At the tip the blade moves at ${f(T.U, 1)} metres per second. The air comes straight in at ${f(M.Cx, 1)}. You will get that from continuity in practice. Seen from the blade, the air arrives at ${f(T.W1, 1)}, angled ${f(T.b1, 1)} degrees.` },
+  say: `At the tip the blade moves at ${f(T.U, 1)} metres per second. The air comes straight in at ${f(M.Cx, 1)} metres per second; in the Practise part you will work that out from continuity. Seen from the blade, the air arrives at ${f(T.W1, 1)} metres per second, angled ${f(T.b1, 1)} degrees from the axis.` },
 { ch: 2, pic: M.svg(T), eq: [['dh|Δh₀|v'], [`k|${f(KJ, 1)}|n`, 'kj|kJ/kg|u']],
-  ask: { q: `Pressure ratio ${f(M.FPR, 2)} needs ${f(KJ, 1)} kJ/kg at the tip. U at the tip is ${f(T.U, 1)} m/s. How much swirl Vθ₂ must the blade leave in the air?`, num: T.Vt, tol: 1.2, unit: 'm/s',
+  ask: { q: `Pressure ratio ${f(M.FPR, 2)} needs ${f(KJ, 2)} kJ/kg at the tip. U at the tip is ${f(T.U, 1)} m/s. How much swirl Vθ₂ must the blade leave in the air?`, num: T.Vt, tol: 0.6, unit: 'm/s',
     vals: [['work', M.dh, 'J/kg'], ['U', T.U, 'm/s']],
     hints: ['Δh₀ = U × Vθ₂. Which one do you want alone?', 'Use the work in J/kg: J/kg is m²/s², so dividing by m/s leaves m/s.'],
-    traps: [[KJ / T.U, 'That used kJ/kg. Convert to J/kg first (× 1,000 J/kJ).'], [M.dh * T.U, 'Multiply or divide? Vθ₂ = Δh₀ ÷ U.'], [M.dh / M.Cx, 'Euler uses the blade speed U, not the axial speed.']],
-    why: `Vθ₂ = ${f(M.dh)} J/kg ÷ ${f(T.U, 1)} m/s = ${f(T.Vt, 1)} m/s. Sense check: less than a third of the blade speed.` },
+    traps: [[KJ / T.U, 'That used kJ/kg. Convert to J/kg first (× 1,000 J/kJ).'], [M.dh * T.U, 'Multiply or divide? Vθ₂ = Δh₀ ÷ U.'], [M.dh / M.Cx, 'Euler uses the blade speed U, not the axial speed.'], [KJ * T.U, 'Multiply or divide? Vθ₂ = Δh₀ ÷ U, with the work in J/kg.']],
+    why: `Vθ₂ = ${f(KJ, 2)} kJ/kg × 1,000 J/kJ ÷ ${f(T.U, 1)} m/s = ${f(T.Vt, 1)} m/s. Sense check: less than a third of the blade speed.` },
   say: `The fan pressure ratio of ${f(M.FPR, 2)} needs ${f(KJ, 1)} kilojoules per kilogram. Work out the swirl.`,
-  more: `The work comes from the pressure ratio and the fan’s losses. ESN 011’s fan has a polytropic efficiency of ${f(M.eFan, 3)}, which gives ${f(KJ, 1)} kJ/kg. Practice uses isentropic efficiency instead: the same losses, measured over the whole compression rather than step by step.` },
+  more: `The work comes from the pressure ratio and the fan’s losses. ESN 011’s fan has a polytropic efficiency of ${f(M.eFan, 3)}, which gives ${f(KJ, 1)} kJ/kg. The Practise problems use isentropic efficiency instead: the same losses, measured over the whole compression rather than step by step.` },
 { ch: 2, pic: M.svg(T, { out: true, hideB2: true }),
-  say: `Seen from the blade, the air now lags by that swirl. Its sideways speed drops from ${f(T.U, 1)} to ${f(T.Wt, 1)} metres per second.` },
+  say: `Seen from the blade, the air now lags by that swirl. Its relative swirl, Wθ₂ = U − Vθ₂, drops from ${f(T.U, 1)} to ${f(T.Wt, 1)} metres per second.` },
 { ch: 2, pic: M.svg(T, { out: true, hideB2: true }),
   ask: { q: `U is ${f(T.U, 1)} m/s, Vθ₂ is ${f(T.Vt, 1)} m/s and Cx is ${f(M.Cx, 1)} m/s. At what angle β₂ from the axis does the air leave the blade, as the blade sees it?`, num: T.b2, tol: 0.3, unit: '°',
     vals: [['relative swirl', T.Wt, 'm/s'], ['Cx', M.Cx, 'm/s']],
@@ -65,7 +65,7 @@ const B = [
   say: 'Now the exit angle, as the blade sees it.' },
 
 { ch: 3, pic: M.svg(T, { out: true }), eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
-  say: `Here is what most people miss. The blade does not speed the air up relative to itself. It slows it, from ${f(T.W1, 1)} to ${f(T.W2, 1)} metres per second. Slowing the relative flow is where the rotor makes most of its pressure rise. Slow it too much against that rising pressure, and the blade stalls.` },
+  say: `Here is what most people miss. The blade does not speed the air up relative to itself. It slows it, from ${f(T.W1, 1)} to ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. Slow it too much against that rising pressure, and the flow separates from the blade surface.` },
 { ch: 3, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
   ask: { q: `de Haller’s rule of thumb: below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate. Our tip is at ${f(T.DH, 2)}. Spin the fan slower but demand the same work. The ratio…`, choices: ['rises', 'falls', 'stays the same'], ans: 1,
     whyNot: ['A slower blade needs more swirl for the same work, so more turning and more slow-down, not less.', '', 'The work is the same, but it is now made with a lower U, so the swirl, and the triangle, must change.'],
@@ -77,11 +77,11 @@ const B = [
 
 window.LESSON = {
   id: 'm1-watch', v: 2, title: 'One equation runs every fan', tag: 'm1 · Watch · about 4 min',
-  chapters: [`${f(MW, 0)} MW`, 'Derive it', 'The tip', 'What the blade feels'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  chapters: [`${f(MW, 1)} MW`, 'Derive it', 'The tip', 'What the blade feels'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Euler: Δh₀ = U₂Vθ₂ − U₁Vθ₁. You derived it from torque × ω.', 'Swirl needed = work ÷ blade speed.', 'Relative swirl = U − Vθ₂ sets the angle the blade sees.', `The blade slows the relative flow; below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate (de Haller’s rule of thumb).`],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
   calc: { MW, cars: M.cars, carKW: M.A.CAR_KW, eFan: M.eFan, U: T.U, Cx: M.Cx, W1: T.W1, b1: T.b1, FPR: M.FPR, KJ, Vt: T.Vt, dh: M.dh, Wt: T.Wt, b2: T.b2, turn: T.turn, W2: T.W2, DH: T.DH, DHmin: M.A.DH_MIN, Vt_frac: T.Vt / T.U },
-  lit: [0, 1, 2, 4, 30, 0.72],
+  lit: [0, 1, 2, 4, 30, 0.72, 1000],
   asserts: [['less than a third of the blade speed', T.Vt < T.U / 3], ['the blade slows the relative flow', T.W2 < T.W1], ['the tip passes de Haller', T.DH >= M.A.DH_MIN], ['the tip is supersonic relative to the blade', T.Mrel > 1]],
   referee: [['Cx', 'fan.Cx', 0.01], ['U', 'fan.Utip', 0.001], ['Vt', 'fan.dCt', 0.01], ['W1', 'fan.W1', 0.01], ['W2', 'fan.W2', 0.01], ['b1', 'fan.beta1', 0.01], ['b2', 'fan.beta2', 0.01], ['MW', 'powerFanBypassMW', 0.005]]
 };
