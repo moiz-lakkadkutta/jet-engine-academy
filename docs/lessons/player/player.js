@@ -1,0 +1,483 @@
+/* Jet Engine Academy · narrated lesson player (wave 1; moves to kit/lesson/ once the owner decides plan §7).
+   A lesson page loads, in order: kit/ui/tokens.css, kit/reference/reference.js, player.css, player.js, then its lesson.js.
+   lesson.js sets window.LESSON = { id, title, tag, chapters, steps, sources, recap, next, back } using the helpers in window.LP.
+   Plan and rules: docs/plans/narrated-lessons.md.
+
+   Step fields
+     ch      chapter index
+     eq      [leftItems, rightItems]   item: "key|text|class" (class v=variable, o=operator, u=unit, n=number) or LP.fr(num, den)
+     hl, st  keys to highlight / cross out
+     scale   tilt in degrees for the balance picture (with pans: [left, right]); omit to hide it
+     pic     SVG markup for the picture slot (omit to hide it)
+     card    { kick, title, big, body, src } a real-event or headline card
+     say     narration (also the caption). Speech-only fixes live in SPEAK below.
+     more    the longer explanation for "Explain again, slower"
+     ask     { q, choices, ans, lines?, guess?, why }          choice (one retry) or guess (never marked)
+             { q, num, tol, unit, placeholder, vals, hints, traps, why }   number
+             { q, expr, vars: {name: [lo, hi]}, hints, traps, why }        formula, checked at random points
+             traps: [[wrongValue or wrongFormula, message], ...]; vals: [[name, value, unit], ...] become calculator chips.
+   v2 lessons (plan rule 10) also declare calc (named values), lit (allowed literal numbers), asserts ([[claim, bool]])
+   and referee ([[calcKey, modelKey, relTol]]); check.mjs enforces them. */
+(function () {
+'use strict';
+const LP = window.LP = {
+  fr: (num, den) => ({ f: [num, den] }),
+  f: (x, d = 0) => x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }),
+  ref: k => window.JetRef.get(k)
+};
+// spoken forms: captions keep the written form
+const SPEAK = [
+  [/W₂\/W₁|W2\/W1/g, 'W 2 over W 1'], [/V₃\/V₂/g, 'V 3 over V 2'], [/P\/ṁ/g, 'P over m dot'], [/J\/kJ\b/g, 'joules per kilojoule'],
+  [/ESN 011/g, 'E S N zero one one'], [/\brpm\b/g, 'r p m'], [/m\/s\b/g, 'metres per second'], [/km\/h\b/g, 'kilometres per hour'],
+  [/kg\/s\b/g, 'kilograms per second'], [/lb\/h\b/g, 'pounds per hour'], [/kg\/L\b/g, 'kilograms per litre'], [/lb\/L\b/g, 'pounds per litre'],
+  [/kJ\/kg\b/g, 'kilojoules per kilogram'], [/J\/kg\b/g, 'joules per kilogram'], [/\bMW\b/g, 'megawatts'], [/\bkW\b/g, 'kilowatts'], [/\bkN\b/g, 'kilonewtons'], [/\blbf\b/g, 'pounds-force'], [/lb\/kg\b/g, 'pounds per kilogram'], [/s\/h\b/g, 'seconds per hour'], [/s\/min\b/g, 'seconds per minute'],
+  [/(\d) L\b/g, '$1 litres'], [/\bkg\b/g, 'kilograms'], [/\blb\b/g, 'pounds'],
+  [/(\d),(\d{3})/g, '$1$2'], [/π/g, ' pi '], [/×/g, ' times '], [/÷/g, ' divided by '], [/=/g, ' equals '], [/°/g, ' degrees'], [/\btan⁻¹/g, 'inverse tan of'],
+  [/Δh₀/g, 'delta h nought'], [/ṁ/g, 'm dot'], [/ω/g, 'omega'], [/θ/g, ' theta '], [/β/g, 'beta '], [/α/g, 'alpha '], [/ψ/g, 'psi'], [/σ/g, 'sigma'], [/ρ/g, 'rho'],
+  [/₀/g, ' nought '], [/₁/g, ' 1 '], [/₂/g, ' 2 '], [/₃/g, ' 3 '], [/φ/g, 'phi'], [/m²\/s²/g, 'metres squared per second squared'], [/ − /g, ' minus '], [/−(?=\d)/g, 'minus '], [/\bCx\b/g, 'C x'],
+  [/(\w)\/(\w)/g, '$1 over $2'], [/ {2,}/g, ' ']
+];
+const spoken = t => SPEAK.reduce((s, [a, b]) => s.replace(a, b), t);
+const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map(x => x.trim()).filter(Boolean);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
+function calcEval(src, ans, vars) {
+  const s = src.replace(/(sin|cos|tan)⁻¹/g, 'a$1').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/,/g, '');
+  // with variables, known names are read first (longest first) so that r2V2 means r2 × V2
+  const names = vars ? ['sqrt', 'asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'ln', 'log', 'pi', ...Object.keys(vars)].sort((x, y) => y.length - x.length) : [];
+  // capitals don't matter in formulas (phones capitalise the first letter): u2 is U2, W is w, when that is unambiguous
+  const low = {}; if (vars) Object.keys(vars).forEach(n => { const k = n.toLowerCase(); low[k] = k in low ? null : n; });
+  const toks = s.match(vars ? new RegExp(`(?:${names.join('|')})|\\d+\\.?\\d*|\\.\\d+|[a-zA-Z_][a-zA-Z0-9_]*|[-+*/^()]`, 'gi') : /\d+\.?\d*(?:e[+-]?\d+)?|\.\d+|[a-zA-Z]+|[-+*/^()]/g) || [];
+  if (toks.join('') !== s.replace(/\s+/g, '')) throw Error('Unknown symbol');
+  let p = 0;
+  const peek = () => toks[p], next = () => toks[p++], rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
+  const FN = { sin: x => Math.sin(rad(x)), cos: x => Math.cos(rad(x)), tan: x => Math.tan(rad(x)), asin: x => deg(Math.asin(x)), acos: x => deg(Math.acos(x)), atan: x => deg(Math.atan(x)), sqrt: Math.sqrt, ln: Math.log, log: Math.log10 };
+  const expr = () => { let v = term(); while (peek() === '+' || peek() === '-') { const o = next(), r = term(); v = o === '+' ? v + r : v - r; } return v; };
+  const term = () => { let v = unary(); for (;;) { const t = peek(); if (t === '*' || t === '/') { next(); const r = unary(); v = t === '*' ? v * r : v / r; } else if (t !== undefined && (t === '(' || /^[\d.a-zA-Z]/.test(t))) v *= unary(); else return v; } };
+  const unary = () => peek() === '-' ? (next(), -unary()) : peek() === '+' ? (next(), unary()) : power();
+  const power = () => { const b = atom(); return peek() === '^' ? (next(), Math.pow(b, unary())) : b; };
+  const atom = () => {
+    const t = next();
+    if (t === undefined) throw Error('Incomplete');
+    if (t === '(') { const v = expr(); if (next() !== ')') throw Error('Missing )'); return v; }
+    if (/^[\d.]/.test(t)) return parseFloat(t);
+    if (vars && Object.prototype.hasOwnProperty.call(vars, t)) return vars[t];
+    if (vars && low[t.toLowerCase()]) return vars[low[t.toLowerCase()]];
+    const k = t.toLowerCase();
+    if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === 'e') return Math.E;
+    if (FN[k]) return FN[k](atom());
+    throw Error('Unknown: ' + t);
+  };
+  const v = expr();
+  if (p < toks.length) throw Error('Unexpected ' + toks[p]);
+  return v;
+}
+LP.calcEval = calcEval;
+/* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
+LP.nums = t => {   // every sensible reading of a typed number
+  let x = String(t).trim().replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
+  const m = x.match(/^[-+]?[\d.,]+/); if (!m) return [];
+  x = m[0];
+  const out = new Set(), add = y => { const v = parseFloat(y); if (Number.isFinite(v)) out.add(v); };
+  if (x.includes(',') && x.includes('.')) add(x.lastIndexOf(',') < x.lastIndexOf('.') ? x.replace(/,/g, '') : x.replace(/\./g, '').replace(',', '.'));
+  else {
+    const sep = x.includes(',') ? ',' : x.includes('.') ? '.' : '';
+    if (!sep) add(x);
+    else {
+      const grouped = new RegExp(`^[-+]?[1-9]\\d{0,2}(\\${sep}\\d{3})+$`).test(x);   // 1,234 or 1.234.567: could be thousands
+      if (x.split(sep).length === 2) add(x.replace(sep, '.'));                         // one separator: could be a decimal point
+      if (grouped) add(x.split(sep).join(''));
+    }
+  }
+  return [...out];
+};
+/* the reading closest to the expected answer (ratio), so 0,749 and 2.280 and 1,162 all mean what the learner meant */
+LP.num = (t, expect) => { const c = LP.nums(t); if (!c.length) return NaN; if (expect === undefined || c.length === 1) return c[0]; const d = v => Math.abs(Math.log(Math.abs(v) + 1e-12) - Math.log(Math.abs(expect) + 1e-12)); return c.sort((a, b) => d(a) - d(b))[0]; };
+/* a rounded or cut-off form of the answer (1 to 3 significant figures): "close", never a slip */
+LP.isRounding = (v, ans) => { for (let k = 1; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1), e = 1e-9 * Math.max(1, Math.abs(ans)); if (Math.abs(v - Math.round(ans / p) * p) < e || Math.abs(v - Math.trunc(ans / p) * p) < e) return true; } return false; };
+/* formula check: same value as the model formula at 6 random points (relative 1e-6) */
+const SUB = '₀₁₂₃₄₅₆₇₈₉';
+/* what a learner types → the variable names: ω → w, Vθ₂ → V2, r₂ → r2, Δh₀ → dh, · → * */
+const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/\s+[x×]\s+|(?<=[\d)])\s*x\s*(?=[\d(a-zA-Zω])/g, '*')
+  .replace(/[₀-₉]/g, c => String(SUB.indexOf(c))).replace(/tan\s*\(\s*(?:β|beta|b)\s*(\d)\s*\)/gi, 't$1').replace(/tan\s*(?:β|beta|b)\s*(\d)/gi, 't$1').replace(/φ|phi/gi, 'phi').replace(/ψ|psi/gi, 'psi').replace(/omega/gi, 'w').replace(/theta/gi, 'θ').replace(/delta ?h0?/gi, 'dh').replace(/Δh0?/g, 'dh').replace(/[ωΩ]/g, 'w')
+  .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2');
+const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
+LP.prettyVar = v => PRETTY[v] || v;
+/* the formula answer box: names to use, and keys for symbols a keyboard lacks */
+LP.formulaHelp = vars => `<div class="symkeys">${['ω', 'θ', 'β', 'φ', '₁', '₂', '₃', 'Δh₀', '×', '÷', '(', ')', '^', '²', '√'].map(k => `<button type="button" class="mini" data-sym="${k}">${k}</button>`).join('')}</div><p class="vars">Use ${Object.keys(vars).map(v => `<code>${LP.prettyVar(v)}</code>`).join(' ')}. Plain letters work too: ${Object.keys(vars).map(v => `<code>${v}</code>`).join(' ')}.</p>`;
+LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
+  const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
+  input.value = input.value.slice(0, a) + t + input.value.slice(z); input.setSelectionRange(a + t.length, a + t.length); input.focus();
+});
+LP.normFormula = normFormula;
+function sameFormula(a, b, vars) {
+  a = normFormula(a); b = normFormula(b);
+  const names = Object.keys(vars);
+
+  for (let i = 0; i < 6; i++) {
+    const v = {}; names.forEach((n, j) => { const [lo, hi] = vars[n]; v[n] = lo + (hi - lo) * ((Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1; });
+    const x = calcEval(a, 0, v), y = calcEval(b, 0, v);
+    if (!Number.isFinite(x) || Math.abs(x - y) > 1e-6 * Math.max(1, Math.abs(y))) return false;
+  }
+  return true;
+}
+LP.sameFormula = sameFormula;
+LP.formulaMatch = (src, expr, vars) => {
+  if (sameFormula(src, expr, vars)) return true;
+  const loose = String(src).replace(/\/\s*(\d+(?:\.\d+)?)\s*([A-Za-zωθφψ][\w₀-₉θ]*)/g, '/($1*$2)');
+  try { if (loose !== src && sameFormula(loose, expr, vars)) return 'loose'; } catch (e) { /* not even that */ }
+  return false;
+};
+LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted, and it costs nothing.';
+LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(src) ? 'Power per kilogram means dividing by ṁ, so ṁ cancels and leaves the formula.' : null;
+/* trap matching: the nearest trap within max(tol, 1 %) of its value */
+LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= Math.max(tol, Math.abs(t[0]) * 0.01) && d < bd) { best = t; bd = d; } } return best; };
+const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
+
+/* ---------- scratch pad and calculator panels (shared with practice.js) ---------- */
+let calcAns = 0;
+LP.padPanel = padPanel;
+LP.escClose = root => root.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const p = e.target.closest('.panel'); if (!p || p.hidden) return;
+  const b = root.querySelector(`.tool[data-t="${p.classList.contains('pad') ? 'pad' : 'calc'}"]`); if (b) { b.click(); b.focus(); }
+});
+LP.calcPanel = calcPanel;
+function padPanel(el, st) {
+  el.innerHTML = `<h3>Scratch pad</h3><canvas aria-label="Scratch pad: draw your working"></canvas><textarea placeholder="Or type your working here">${esc(st.text || '')}</textarea><div class="pbar"><button class="mini" data-a="undo">Undo</button><button class="mini" data-a="clear">Clear</button></div>`;
+  const cv = el.querySelector('canvas'), ta = el.querySelector('textarea'), ctx = cv.getContext('2d');
+  const ink = getComputedStyle(el).getPropertyValue('--s-ink').trim() || '#16181d';
+  const draw = () => { ctx.clearRect(0, 0, cv.width, cv.height); ctx.strokeStyle = ink; ctx.lineWidth = 2.2; ctx.lineCap = ctx.lineJoin = 'round'; for (const s of st.strokes) { ctx.beginPath(); s.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); } };
+  const fit = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw(); };
+  let cur = null;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.onpointerdown = e => { cv.setPointerCapture?.(e.pointerId); cur = [pt(e)]; st.strokes.push(cur); };
+  cv.onpointermove = e => { if (!cur) return; cur.push(pt(e)); draw(); };
+  cv.onpointerup = cv.onpointercancel = () => { cur = null; };
+  ta.oninput = () => { st.text = ta.value; };
+  el.querySelector('[data-a=undo]').onclick = () => { st.strokes.pop(); draw(); };
+  el.querySelector('[data-a=clear]').onclick = () => { st.strokes.length = 0; st.text = ''; ta.value = ''; draw(); };
+  requestAnimationFrame(fit);
+}
+function calcPanel(el, st, a, answerIn) {
+  const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'sin', 'cos', 'tan', 'π', '√', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '^', 'ln', 'log', '='];
+  const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, v % 1 ? (Math.abs(v) < 10 ? 3 : 2) : 0)} ${u}</button>`).join('');
+  el.innerHTML = `<h3>Calculator</h3><input aria-label="Calculator expression" value="${esc(st.calc || '')}" spellcheck="false" autocomplete="off"><div class="out" aria-live="polite"></div><div class="keys">${K.map(k => `<button class="${k === '=' ? 'eqk' : ''}" data-k="${k}">${k}</button>`).join('')}</div>${chips ? `<div class="chips">${chips}</div>` : ''}`;
+  const inp = el.querySelector('input'), out = el.querySelector('.out');
+  const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; inp.focus(); };
+  const run = () => {
+    try { const v = calcEval(inp.value, calcAns); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
+      out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus(); } }; }
+    catch (err) { out.textContent = err.message; }
+  };
+  el.querySelectorAll('.keys button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === '=') run(); else if (k === 'C') { inp.value = ''; st.calc = ''; out.textContent = ''; inp.focus(); }
+    else if (k === '⌫') { inp.value = inp.value.slice(0, -1); st.calc = inp.value; inp.focus(); }
+    else put(['sin', 'cos', 'tan', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', 'ln', 'log', '√'].includes(k) ? k + '(' : k);
+  });
+  el.querySelectorAll('.chips button').forEach(b => b.onclick = () => put(b.dataset.v));
+  inp.oninput = () => { st.calc = inp.value; };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+}
+
+/* ---------- page skeleton ---------- */
+const SKELETON = `
+<a class="skip" href="#lesson-main">Skip to the lesson</a>
+<header><h1></h1><span class="tag"></span><button class="linkish" id="tx">Transcript</button><a class="keylink" hidden>Symbols</a><a class="back" href="../../index.html">All lessons</a></header>
+<nav class="chapters" aria-label="Chapters"></nav>
+<main id="lesson-main" tabindex="-1">
+  <section class="card" hidden aria-live="polite"></section>
+  <div class="board"><div id="eq" role="img"></div><div id="ghosts" aria-hidden="true"></div></div>
+  <svg class="scale" viewBox="0 0 400 210" aria-hidden="true" hidden>
+    <polygon points="170,205 230,205 200,190" fill="var(--ink-3)"/>
+    <line x1="200" y1="50" x2="200" y2="196" stroke="var(--ink-3)" stroke-width="4"/>
+    <line class="beam" x1="70" y1="50" x2="330" y2="50" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="200" cy="50" r="7" fill="var(--ink)"/>
+    ${['panL', 'panR'].map(id => `<g class="pan" id="${id}"><line x1="0" y1="0" x2="-45" y2="80" stroke="var(--ink-3)" stroke-width="2"/><line x1="0" y1="0" x2="45" y2="80" stroke="var(--ink-3)" stroke-width="2"/><path d="M-55 80 Q0 110 55 80 Z" fill="var(--stage-glow)" stroke="var(--ink)" stroke-width="2"/><text x="0" y="72" text-anchor="middle"></text></g>`).join('')}
+  </svg>
+  <div class="pic" hidden></div>
+  <section class="ask" hidden aria-live="polite"></section>
+  <section class="end" hidden></section>
+</main>
+<div class="controls">
+  <div class="caption"><p id="cap" aria-live="off"></p></div>
+  <div class="row">
+    <button class="btn" id="prev" aria-label="Previous step">‹</button>
+    <button class="btn primary" id="play">▶ Play</button>
+    <button class="btn" id="next" aria-label="Next step">›</button>
+    <button class="btn" id="again">Explain again, slower</button>
+    <span class="spacer"></span>
+    <span class="count" id="count"></span>
+    <label>Speed <select id="rate"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
+    <label><input type="checkbox" id="voice" checked> Voice</label>
+    <label title="Show the words being spoken"><input type="checkbox" id="cc"> Captions</label>
+    <label title="Move to the next step by itself"><input type="checkbox" id="auto"> Auto</label>
+    <span class="keys-hint">Keys: ← → steps · P play</span>
+  </div>
+  <div class="track" aria-label="Lesson steps"></div>
+</div>`;
+
+function start() {
+  const L = window.LESSON;
+  if (!L) return;   // a practice page loads the player for its helpers only
+  document.body.innerHTML = SKELETON;
+  document.title = `${L.title} · narrated lesson`;
+  const $ = s => document.querySelector(s);
+  $('header h1').textContent = L.title; $('header .tag').textContent = L.tag || '';
+  if (L.back) $('header .back').setAttribute('href', L.back);
+  if (L.backLabel) $('header .back').textContent = L.backLabel;
+  const B = L.steps, CH = L.chapters;
+  const eqEl = $('#eq'), ghostEl = $('#ghosts'), boardEl = $('.board'), cap = $('#cap'), askEl = $('.ask'), scaleEl = $('.scale'), picEl = $('.pic'), cardEl = $('.card'), endEl = $('.end');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* board */
+  const subs = t => t.replace(/[₀-₉]/g, c => `<span class="sb">${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}</span>`);
+  const tok = s => { const [k, t, c = ''] = s.split('|'); return `<span class="tk ${c}" data-k="${k}">${subs(t)}</span>`; };
+  const item = it => typeof it === 'string' ? tok(it) : `<span class="frac"><span class="num">${it.f[0].map(item).join('')}</span><span class="den">${it.f[1].map(item).join('')}</span></span>`;
+  const plain = it => typeof it === 'string' ? it.split('|')[1] : `(${it.f[0].map(plain).join(' ')}) / (${it.f[1].map(plain).join(' ')})`;
+  function renderEq(b) {
+    if (!b.eq) { boardEl.classList.add('off'); eqEl.innerHTML = ''; return; }
+    boardEl.classList.remove('off');
+    const board = ghostEl.getBoundingClientRect(), old = new Map();
+    eqEl.querySelectorAll('[data-k]').forEach(el => old.set(el.dataset.k, { el, r: el.getBoundingClientRect() }));
+    const [Lf, Rt] = b.eq;
+    eqEl.innerHTML = Rt ? `<span class="side">${Lf.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${Rt.map(item).join('')}</span>` : `<span class="side">${Lf.map(item).join('')}</span>`;
+    eqEl.setAttribute('aria-label', Rt ? `${Lf.map(plain).join(' ')} = ${Rt.map(plain).join(' ')}` : Lf.map(plain).join(' '));
+    (b.hl || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('hl'));
+    (b.st || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('st'));
+    const seen = new Set();
+    eqEl.querySelectorAll('[data-k]').forEach(el => {
+      const k = el.dataset.k; seen.add(k);
+      const o = old.get(k), n = el.getBoundingClientRect();
+      if (o) { const dx = o.r.left - n.left, dy = o.r.top - n.top; if ((dx || dy) && !reduce) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.65,0,.35,1)' }); }
+      else if (!reduce) el.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 300, easing: 'ease-out', fill: 'backwards' });
+    });
+    old.forEach(({ el, r }, k) => {
+      if (seen.has(k) || reduce || !board.width) return;
+      const g = el.cloneNode(true);
+      g.style.left = (r.left - board.left) + 'px'; g.style.top = (r.top - board.top) + 'px';
+      ghostEl.appendChild(g);
+      g.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 400, easing: 'ease-in', fill: 'forwards' }).onfinish = () => g.remove();
+    });
+  }
+  function renderScale(b) {
+    if (b.scale === undefined) { scaleEl.setAttribute('hidden', ''); return; }
+    scaleEl.removeAttribute('hidden');
+    const th = b.scale * Math.PI / 180, c = Math.cos(th) * 130, s = Math.sin(th) * 130;
+    scaleEl.querySelector('.beam').style.transform = `rotate(${b.scale}deg)`;
+    $('#panL').style.transform = `translate(${200 - c}px,${50 - s}px)`;
+    $('#panR').style.transform = `translate(${200 + c}px,${50 + s}px)`;
+    $('#panL text').textContent = b.pans[0]; $('#panR text').textContent = b.pans[1];
+  }
+  let lastPic = null;
+  function renderPic(b) {
+    if (!b.pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
+    picEl.hidden = false;
+    if (b.pic !== lastPic) { picEl.innerHTML = b.pic; lastPic = b.pic; if (!reduce) picEl.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 400 }); }
+  }
+  function renderCard(b) {
+    if (!b.card) { cardEl.hidden = true; cardEl.innerHTML = ''; return; }
+    const c = b.card; cardEl.hidden = false;
+    cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
+  }
+  const capOn = () => $('#cc').checked || !$('#voice').checked;
+  function renderCaption(text, on = -1) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); }
+
+  /* narration */
+  const synth = window.speechSynthesis || null;
+  let voice = null, sayTok = 0, timer = 0;
+  const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
+  if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; } else { $('#voice').checked = false; $('#voice').disabled = true; }
+  // testers and automated browsers never speak: ?mute, navigator.webdriver or a headless user agent turn the voice off for good
+  if (/[?&]mute\b/.test(location.search) || navigator.webdriver || /Headless/i.test(navigator.userAgent)) { $('#voice').checked = false; $('#voice').disabled = true; if (synth) synth.cancel(); }
+  const rate = () => +$('#rate').value;
+  function hush() { sayTok++; clearTimeout(timer); if (synth) synth.cancel(); }
+  function speak(text, done, slow = 1) {
+    hush();
+    const my = sayTok, parts = sentences(text);
+    let i = 0;
+    const next = () => {
+      if (my !== sayTok) return;
+      if (i >= parts.length) { renderCaption(text); return done(); }
+      renderCaption(text, i);
+      const part = parts[i++];
+      if ($('#voice').checked && !$('#voice').disabled && synth) {
+        const u = new SpeechSynthesisUtterance(spoken(part)); u.rate = rate() * slow; if (voice) u.voice = voice;
+        u.onend = next; u.onerror = next; synth.speak(u);
+      } else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
+    };
+    next();
+  }
+
+  /* keep el in view above the sticky control bar; top (if given) stays on screen too */
+  const reveal = (el, top) => requestAnimationFrame(() => {
+    const bar = document.querySelector('.controls').getBoundingClientRect().top, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
+    let dy = r.bottom > bar - 12 ? r.bottom - (bar - 12) : 0;
+    if (t.top - dy < 12) dy = t.top - 12;
+    if (r.top < 0 && !dy) dy = r.top - 12;
+    if (dy) scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' });
+  });
+  /* questions */
+  const work = {};
+  function renderAsk(b, i) {
+    if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
+    const a = b.ask, st = work[i] || (work[i] = { strokes: [], text: '', calc: '', tries: 0, hints: 0 });
+    askEl.hidden = false;
+    const numeric = a.num !== undefined || a.expr !== undefined;
+    const body = a.choices
+      ? `<div class="choices${a.lines ? ' lines' : ''}" role="group" aria-labelledby="askq">${a.choices.map((c, j) => `<button data-j="${j}" aria-pressed="false">${c}</button>`).join('')}</div>`
+      : a.expr
+        ? `<form class="num-row formula"><input id="numIn" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="askq" aria-label="Your formula" placeholder="${esc(a.placeholder || 'type a formula')}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(a.vars)}`
+        : `<form class="num-row"><input id="numIn" inputmode="decimal" aria-describedby="askq" aria-label="Your answer in ${esc(a.unit)}" placeholder="${esc(a.placeholder || '')}"> <span>${a.unit}</span> <button class="btn primary" type="submit">Check</button></form>`;
+    const tools = numeric || a.tools
+      ? `<div class="row2"><button class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button><button class="tool" data-t="calc" aria-expanded="false">Calculator</button>${a.hints ? `<button class="tool" data-t="hint">Hint</button>` : ''}<button class="tool" data-t="sol" hidden>Show worked solution</button></div><ol class="hints" hidden aria-live="polite"></ol><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>`
+      : '';
+    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="fb" hidden aria-live="polite"></p><button class="btn primary go" hidden>Continue ▶</button>${tools}`;
+    const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn');
+    if (a.expr) LP.bindSymkeys(askEl, numIn);
+    const show = () => reveal(go.hidden ? fb : go, fb);
+    const finish = (ok, lead) => { st.done = true; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; speak(lead + ' ' + a.why, () => {}); go.focus({ preventScroll: true }); show(); };
+    const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; speak('Not yet. ' + msg, () => {}); show(); };
+    if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
+      askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      const j = +btn.dataset.j;
+      if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`);
+      if (j === a.ans) return finish(true, 'Right.');
+      st.tries++;
+      if (st.tries < 2) { btn.disabled = true; return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`); }
+      finish(false, 'Not quite.');
+    });
+    else if (a.expr) askEl.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      const src = numIn.value.trim();
+      if (!src) return nudge('Type a formula first.');
+      let ok = false;
+      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { return nudge(LP.formulaHint(src) || `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, numbers, + − × ÷ and brackets.`); }
+      if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
+      st.tries++;
+      const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
+      nudge((trap ? trap[1] : 'Check it line by line on the scratch pad.') + ' Try again.');
+      if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
+    };
+    else askEl.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      const v0 = LP.num(numIn.value, a.num), v = a.absOK ? Math.abs(v0) : v0;
+      if (!Number.isFinite(v)) return nudge('Type a number first.');
+      if (Math.abs(v - a.num) <= a.tol) return finish(true, 'Right.');
+      const trap = LP.nearestTrap(v, a.traps, a.tol);
+      if (!trap && LP.isRounding(v, a.num)) return nudge('Close: give at least 3 significant figures, and keep full precision until the last step. This one does not count against you.');
+      st.tries++;
+      nudge((trap ? trap[1] : 'Check each step of your working on the scratch pad, units included.') + ' Try again.');
+      if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
+    };
+    go.onclick = () => { playing = true; syncPlay(); go_(i + 1); };
+    // bring the question into view, above the control bar, and put focus on the first answer control
+    const first = askEl.querySelector('.choices button, #numIn');
+    if (focusAsk) { reveal(askEl.querySelector('form, .choices') || askEl, askEl.querySelector('h2')); first?.focus({ preventScroll: true }); }
+    if (!tools) return;
+    LP.escClose(askEl);
+    const panels = askEl.querySelector('.panels'), padEl = askEl.querySelector('.pad'), calcEl = askEl.querySelector('.calc'), hintsEl = askEl.querySelector('.hints');
+    const layout = () => { const n = !padEl.hidden + !calcEl.hidden; panels.classList.toggle('two', n === 2); askEl.classList.toggle('wide', n > 0); };
+    const showHints = () => { hintsEl.hidden = st.hints === 0; hintsEl.innerHTML = a.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); const hb = askEl.querySelector('[data-t=hint]'); if (hb) { hb.textContent = st.hints >= a.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${a.hints.length}`; hb.disabled = st.hints >= a.hints.length; } };
+    if (a.hints) showHints();
+    askEl.querySelectorAll('.tool').forEach(t => t.onclick = () => {
+      const k = t.dataset.t;
+      if (k === 'hint') { st.hints++; showHints(); reveal(hintsEl, hintsEl); return; }
+      if (k === 'sol') { finish(false, 'Worked solution.'); return; }
+      const el = k === 'pad' ? padEl : calcEl, open = el.hidden;
+      el.hidden = !open; t.setAttribute('aria-expanded', String(open));
+      if (open) (k === 'pad' ? padPanel(el, st) : calcPanel(el, st, a, numIn));
+      layout();
+      if (open && k === 'calc') el.querySelector('input').focus({ preventScroll: true });
+      if (open) requestAnimationFrame(() => {   // keep the whole panel above the sticky control bar
+        const bar = document.querySelector('.controls').offsetHeight + 16, fits = el.offsetHeight < innerHeight - bar - 16;
+        const r = (fits ? el : el.querySelector('input, canvas')).getBoundingClientRect();
+        const dy = fits ? Math.max(0, r.bottom - (innerHeight - bar)) || Math.min(0, r.top - 16) : r.top - 16;
+        if (dy) scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' });
+      });
+    });
+  }
+
+  /* end screen */
+  function renderEnd(show) {
+    if (!show) { endEl.hidden = true; return; }
+    [cardEl, askEl, picEl].forEach(e => { e.hidden = true; }); scaleEl.setAttribute('hidden', ''); boardEl.classList.add('off');
+    endEl.hidden = false;
+    markEnd();
+    endEl.innerHTML = `<h2>What you can do now</h2><ol>${(L.recap || []).map(r => `<li>${r}</li>`).join('')}</ol>
+      ${L.next ? `<p><a class="btn primary" href="${L.next.href}">${L.next.label || 'Next'}: ${L.next.title} ›</a></p>` : ''}
+      <details class="transcript"><summary>Full transcript</summary>${CH.map((c, k) => `<h3>${k + 1} · ${c}</h3>${B.filter(b => b.ch === k).map(b => `<p>${b.say}</p>${b.more ? `<p class="more"><strong>Explained again:</strong> ${b.more}</p>` : ''}${b.ask ? `<p class="q"><strong>Question.</strong> ${b.ask.q}${b.ask.choices ? ' (' + b.ask.choices.join(' / ') + ')' : ''}</p><p class="q"><strong>Answer.</strong> ${b.ask.why}</p>` : ''}`).join('')}`).join('')}</details>
+      ${(L.sources || []).length ? `<p class="srcs"><strong>Sources.</strong> ${L.sources.join(' · ')}</p>` : ''}`;
+    cap.textContent = L.next ? `Next lesson: ${L.next.title}.` : '';
+    const nx = endEl.querySelector('a.btn'); if (nx) { nx.focus({ preventScroll: true }); reveal(nx, endEl.querySelector('h2')); }
+  }
+
+  let endMarked = false; const markEnd = () => { if (!endMarked && L.onEnd) { endMarked = true; L.onEnd(); } };
+  /* player */
+  let idx = 0, playing = false, ended = false, focusAsk = false;
+  const track = $('.track'), nav = $('nav.chapters');
+  track.innerHTML = B.map((b, i) => `<button aria-label="Step ${i + 1}: ${esc(CH[b.ch])}"></button>`).join('');
+  nav.innerHTML = CH.map((c, i) => `<button data-c="${i}">${i + 1} · ${c}</button>`).join('');
+  track.querySelectorAll('button').forEach((btn, i) => btn.onclick = () => go_(i));
+  nav.querySelectorAll('button').forEach(btn => btn.onclick = () => go_(B.findIndex(b => b.ch === +btn.dataset.c)));
+  function syncPlay() { $('#play').textContent = playing ? '❚❚ Pause' : ended ? '↺ Replay' : '▶ Play'; }
+  function go_(i) {
+    if (i >= B.length) { playing = false; ended = true; hush(); renderEnd(true); syncPlay(); return; }
+    ended = false; renderEnd(false);
+    idx = Math.max(0, i);
+    const b = B[idx];
+    const moved = focusAsk;
+    renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx);
+    focusAsk = true;
+    if (idx === B.length - 1) markEnd();
+    if (moved && !b.ask) {   // a step without a question: start at the top, and focus never falls to the page
+      scrollTo({ top: 0, behavior: 'auto' });
+      const ae = document.activeElement; if (!ae || ae === document.body || !document.contains(ae)) $('#next').focus({ preventScroll: true });
+    }
+    $('#next').classList.remove('pulse');
+    track.querySelectorAll('button').forEach((x, j) => { x.className = j < idx ? 'done' : j === idx ? 'now' : ''; if (j === idx) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
+    nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-current', String(+x.dataset.c === b.ch)));
+    $('#count').textContent = `${idx + 1} / ${B.length}`;
+    $('#prev').disabled = idx === 0;
+    if (playing) speak(b.say, () => { if (!b.ask && playing && $('#auto').checked) setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1), 500); else if (b.ask) { playing = false; syncPlay(); } else $('#next').classList.add('pulse'); });
+    else { hush(); renderCaption(b.say); }
+    syncPlay();
+  }
+  $('#play').onclick = () => {
+    if (ended) { playing = true; go_(0); return; }
+    playing = !playing;
+    if (playing) go_(idx); else { hush(); renderCaption(B[idx].say); }
+    syncPlay();
+  };
+  ['#cc', '#voice'].forEach(s => $(s).addEventListener('change', () => { if (B[idx]) renderCaption(B[idx].say); }));
+  $('#prev').onclick = () => go_(idx - 1);
+  $('#next').onclick = () => {
+    const b = B[idx], st = work[idx];
+    if (b && b.ask && !(st && (st.done || st.tries))) if (!(st && st.skipWarned)) {
+      (work[idx] = st || { strokes: [], text: '', calc: '', tries: 0, hints: 0 }).skipWarned = true;
+      const fb = askEl.querySelector('.fb'); fb.hidden = false; fb.classList.add('bad');
+      fb.innerHTML = '<strong>Have a go first.</strong> Answering is how this sticks. Press › again to skip it.';
+      reveal(fb, askEl.querySelector('h2')); (askEl.querySelector('.choices button, #numIn') || $('#next')).focus({ preventScroll: true }); return;
+    }
+    go_(idx + 1);
+  };
+  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); speak(b.more || b.say, () => {}, 0.85); };
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea,.ask,summary,[contenteditable]')) return;
+    if (e.key === 'p' || e.key === 'P') $('#play').click();
+    else if (e.key === 'ArrowRight') $('#next').click();
+    else if (e.key === 'ArrowLeft') go_(idx - 1);
+  });
+  // whatever gets focus inside the lesson is kept clear of the sticky control bar
+  $('main').addEventListener('focusin', e => { if (e.target !== $('main')) reveal(e.target); });
+  $('#tx').onclick = () => { go_(B.length); const d = endEl.querySelector('.transcript'); if (d) { d.open = true; d.querySelector('summary').focus({ preventScroll: true }); reveal(d.querySelector('summary'), d.querySelector('summary')); } };
+  if (L.keyHref) { const k = $('.keylink'); k.hidden = false; k.href = L.keyHref; }
+  const fromHash = +(location.hash.match(/step=(\d+)/) || [])[1];
+  go_(fromHash ? fromHash - 1 : 0);
+  window.__lesson = { L, B, go: go_ };
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
+})();
