@@ -5,7 +5,7 @@
     "revision": "1259",
     "chromeVersion": "160.0.8195.19",
     "tier1Executable": "chromium_headless_shell-1259 (Chrome Headless Shell, from ~/Library/Caches/ms-playwright)",
-    "tier1Args": ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--force-color-profile=srgb", "--font-render-hinting=none", "--disable-lcd-text", "--hide-scrollbars", "--disable-gpu-rasterization"],
+    "tier1Args": ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--force-color-profile=srgb", "--font-render-hinting=none", "--disable-lcd-text", "--hide-scrollbars", "--disable-gpu-rasterization", "--disable-gpu-compositing"],
     "tier2Executable": "chromium-1259 (Chrome for Testing), headed",
     "tier2Args": ["--ignore-gpu-blocklist", "--enable-gpu-rasterization", "--window-position=40,40"]
   },
