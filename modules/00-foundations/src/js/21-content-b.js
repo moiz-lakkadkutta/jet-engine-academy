@@ -12,7 +12,7 @@ L.f9 = {
   ],
   eng: [
     sy(2, "The computer bolted to my fan case, the FADEC, runs code hundreds of times a second (in certified languages, not Python). The engineers who designed me used Python and its cousins for nearly everything else: cycle models, test-data analysis, optimisation, plots."),
-    fa(2, [['0.31', '', 'air density at 35,000 ft compared with sea level'], ['Mach 1.38', '', 'my fan tip up there, at take-off rpm']]),
+    fa(2, [['0.31', '', 'air density at 35,000 ft compared with sea level'], ['Mach ' + fmt(VTIP / isa(10668).a, 2), '', 'my fan tip up there, at take-off rpm']]),
     sy(2, "Every exercise in this course builds one small library, «jetlab». You start it in this lesson's notebook. By the last module it can model a whole engine.")
   ],
   maths: [
@@ -31,7 +31,7 @@ L.f9 = {
   ],
   tries: [
     { lv: 1, kind: 'cell', q: "Cell 4's blank: choose the line that gives the speed of sound, so the plot makes sense.", read: () => SIM.f9.params.choice, ans: 0,
-      right: "Right. Mach 1.20 at sea level, 1.38 at and above 11 km.", hints: ["γRT is a speed squared.", "The temperature belongs inside the square root."] },
+      right: `Right. Mach ${NUM.mach} at sea level, ${fmt(VTIP / isa(11000).a, 2)} at and above 11 km.`, hints: ["γRT is a speed squared.", "The temperature belongs inside the square root."] },
     { lv: 1, q: "Use cell 2 to find the air density at 5,000 m.", unit: 'kg/m³', ans: 0.736, rel: .01, slips: [[0.601, .02, "That is at 5,000 m with the temperature left at sea level. Let the temperature fall too."]],
       right: "Right. 0.736 kg/m³: 60% of sea level, at the height of a high Alpine pass.", hints: ["Scrub the altitude in cell 2 to 5000.", "The third number printed is the density."] },
     { lv: 1, kind: 'cell', q: "Change cell 1 so it gives the CFM56-7B's tip speed (1.55 m fan, 5,175 rpm).", read: () => SIM.f9.get().v, lo: 412, hi: 428,
@@ -54,13 +54,13 @@ L.f9 = {
 };
 /* the five notebook cells (‹›-marked numbers are scrubbable: [default, min, max, step]) */
 const NB = [
-  { title: 'A calculator that remembers', code: 'import math\nrpm = ‹rpm›        # fan speed\nr_tip = ‹rTip›      # metres\nomega = rpm * 2 * math.pi / 60\nv_tip = omega * r_tip\nprint(f"tip speed = {v_tip:.1f} m/s")', scr: { rpm: [2600, 0, 15000, 25, 0], rTip: [1.50, .10, 1.70, .01, 2] },
+  { title: 'A calculator that remembers', code: 'import math\nrpm = ‹rpm›        # fan speed\nr_tip = ‹rTip›      # metres\nomega = rpm * 2 * math.pi / 60\nv_tip = omega * r_tip\nprint(f"tip speed = {v_tip:.1f} m/s")', scr: { rpm: [2600, 0, 15000, 25, 0], rTip: [ENG.rTip, .10, 1.70, .01, 2] },
     out: p => `tip speed = ${(p.rpm * 2 * PI / 60 * p.rTip).toFixed(1)} m/s`, note: "A name on the left, a sum on the right. Change a number at the top and everything below follows." },
   { title: 'Teach it a new word', code: 'def isa(h):\n    """Standard atmosphere. h in metres (0 to 20,000). Returns T (K), p (Pa), rho (kg/m3)."""\n    if h <= 11000:\n        T = 288.15 - 0.0065 * h\n        p = 101325 * (T / 288.15) ** 5.2559\n    else:\n        T = 216.65\n        p = 22632 * math.exp(-(h - 11000) / 6341.6)\n    rho = p / (287.05 * T)\n    return T, p, rho\n\nT, p, rho = isa(‹h›)      # altitude in metres\nprint(f"{T - 273.15:.1f} C, {p / 1000:.1f} kPa, {rho:.3f} kg/m3")', scr: { h: [10668, 0, 20000, 100, 0] },
     out: p => { const a = isa(p.h); return `${(a.T - 273.15).toFixed(1)} C, ${(a.p / 1000).toFixed(1)} kPa, ${a.rho.toFixed(3)} kg/m3`; }, note: "A function is a recipe with a name. This one is the standard atmosphere: the agreed 'average day' that every engine figure in the world is quoted against." },
   { title: 'Ten million at once', code: 'import numpy as np\nimport matplotlib.pyplot as plt\n\nh = np.linspace(0, 15000, 151)                 # 151 altitudes at once\nT = np.where(h <= 11000, 288.15 - 0.0065 * h, 216.65)\np = np.where(h <= 11000,\n             101325 * (T / 288.15) ** 5.2559,\n             22632 * np.exp(-(h - 11000) / 6341.6))\nrho = p / (287.05 * T)\n\nplt.plot(rho / rho[0], h / 1000)\nplt.xlabel("density compared with sea level")\nplt.ylabel("altitude (km)")\nplt.show()', plot: 'rho',
     note: "No loop. «h» is 151 numbers and every line works on all of them together. This is an _array_, and it is why Python is fast enough for engineering." },
-  { title: 'Your turn', code: 'a = ‹?›                      # speed of sound at each altitude, m/s\nmach_tip = 408.4 / a\nplt.plot(mach_tip, h / 1000)\nplt.xlabel("fan tip Mach number at 2,600 rpm")\nplt.ylabel("altitude (km)")\nplt.show()', plot: 'mach',
+  { title: 'Your turn', code: `a = ‹?›                      # speed of sound at each altitude, m/s\nmach_tip = ${VTIP.toFixed(1)} / a\nplt.plot(mach_tip, h / 1000)\nplt.xlabel("fan tip Mach number at ${NUM.N1} rpm")\nplt.ylabel("altitude (km)")\nplt.show()`, plot: 'mach',
     choices: ['np.sqrt(1.4 * 287.05 * T)', '1.4 * 287.05 * T', 'np.sqrt(1.4 * 287.05) * T'],
     fb: ["Same blade, same rpm, and its Mach number rises as I climb, because cold air carries sound more slowly. Above 11 km the temperature stops falling and so does the curve.", "That gives a speed of sound of about 116,000 m/s at sea level. Check the units: γRT is a speed squared, so it needs a square root.", "About 5,800 m/s at sea level: far too fast. The temperature belongs inside the square root."] },
   { title: 'Trust, but check', code: 'print(0.1 + 0.2 == 0.3)\nprint(0.1 + 0.2)\nprint(math.isclose(0.1 + 0.2, 0.3))', out: () => 'False\n0.30000000000000004\nTrue' }

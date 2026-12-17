@@ -119,16 +119,16 @@ function renderLab(ph, body) {
 }
 STAGE.capPose = route => { STAGE.st.capRoute = route || null; if (STAGE.st.mode === 'gl') flyTo(route || 'capstone', 1000); else STAGE.poke(); };
 
-/* the capstone on the 3D stage: the fan visibly grows from today's 3.0 m to 3.4 m (two rings), each card shows the variant's own number,
+/* the capstone on the 3D stage: the fan visibly grows from today's ENG.D (JetRef) to VAR.D = 3.4 m (two rings), each card shows the variant's own number,
    and the review's two failed items (blade, approach idle) are flagged once found */
 function capStage(cap, k, ph) {
   if (!G.ring0) { G.ring0 = new T3.Mesh(G.ring.geometry, new T3.MeshBasicMaterial({ color: col('#f4f1ea'), transparent: true, opacity: .55, toneMapped: false })); G.ring0.rotation.y = PI / 2; G.scene.add(G.ring0); }
   G.ring0.visible = false; if (!cap) return;
   const cr = STAGE.st.capRoute, fx = FANX * k + .1, fy = AXY * k, lab = (p, t, c) => G.alab.push({ p, t, cls: c || '' }), done5 = capDone(4), done6 = capDone(5);
   if (!cr) {
-    G.ring.visible = true; G.ring.material.opacity = 1; G.ring.scale.setScalar(1.49 * k); G.ring.position.set(fx, fy, 0);
-    G.ring0.visible = true; G.ring0.scale.setScalar(1.49); G.ring0.position.set(fx + .02, fy, 0);
-    if (!ph || !(done5 || done6)) lab([fx, fy + 1.49 * k + .22, 0], 'the 3.40 m fan', 'acc'); if (!ph) lab([fx, fy - 1.49 - .2, 0], 'today 3.00 m');
+    G.ring.visible = true; G.ring.material.opacity = 1; G.ring.scale.setScalar(RT3 * k); G.ring.position.set(fx, fy, 0);
+    G.ring0.visible = true; G.ring0.scale.setScalar(RT3); G.ring0.position.set(fx + .02, fy, 0);
+    if (!ph || !(done5 || done6)) lab([fx, fy + RT3 * k + .22, 0], 'the 3.40 m fan', 'acc'); if (!ph) lab([fx, fy - RT3 - .2, 0], 'today ' + NUM.D + ' m');
     if (done5) lab([fx + .3, fy + .9 * k, .6], '1 · blade: stiffen to 67 Hz', 'acc');
     if (done6) lab([1.2 * k, fy - .2, .6], '2 · approach idle 53%', 'acc');
     return;
@@ -138,7 +138,7 @@ function capStage(cap, k, ph) {
   const K = STAGE.st.capK, dn = capDone(K), T = [['1.70 m · 2,300 rpm: tip speed?', `${fmt(CAP.U, 1)} m/s · Mach ${fmt(CAP.mach, 2)}`], ['175 m/s inflow meets the tip', `tip feels Mach ${fmt(CAP.wm, 2)} at ${fmt(CAP.beta, 1)}°`], ['15 kg at 1.15 m, 2,300 rpm: pull?', `root pull ${fmt(CAP.F)} kN, about 100 tonnes`],
     ['45 cm² root, 50 MPa shear, limit 300', `von Mises ${fmt(CAP.vm)} MPa, under 300`], ['52 Hz at rest, S = 1.5, runs to 2,300 rpm', `fail: crossing at ${fmt(CAP.N2)} rpm · stiffen to 67 Hz`], ['τ = 1.5 s from 25% fan speed · rule 5 s', `fail: ${fmt(CAP.t95, 2)} s · approach idle 53%`],
     ['β = 3, η = 30,000 flights: 1 in 1,000?', `retire at ${fmt(CAP.life)} flights`], ['waste 24.1/D² + 1.5 D MW', `best ${fmt(CAP.Dopt, 2)} m · 3.4 m costs ${fmt(CAP.cost)} kW`], ['titanium bore 120 mm, α = 2.9 mm²/s', `τ₁ ${fmt(CAP.tau)} s · soak ${fmt(CAP.soak)} min`]][K];
-  if (!T) return; const P = { f1: [fx, fy - 1.49 * k - .25, 0], f3: [fx, fy + 1.2 * k, .9], f4: [1.6 * k, fy + .9, .3], f6: [0, 1.45, 4.0], f7: [0, 1.6, 12.5], f11: [6.55, .45, 0], f13: [.45, 1.9, 10], f12: [-6, 1.3, -6] }[cr];
-  if (cr === 'f1') { G.ring.visible = true; G.ring.scale.setScalar(1.49 * k); G.ring.position.set(fx, fy, 0); setArrow(0, [fx, fy + 1.49 * k, 0], [0, 0, -CAP.U / 200], '#ff4f00', dn ? 'tip speed' : '?', 'acc'); }
+  if (!T) return; const P = { f1: [fx, fy - RT3 * k - .25, 0], f3: [fx, fy + 1.2 * k, .9], f4: [1.6 * k, fy + .9, .3], f6: [0, 1.45, 4.0], f7: [0, 1.6, 12.5], f11: [6.55, .45, 0], f13: [.45, 1.9, 10], f12: [-6, 1.3, -6] }[cr];
+  if (cr === 'f1') { G.ring.visible = true; G.ring.scale.setScalar(RT3 * k); G.ring.position.set(fx, fy, 0); setArrow(0, [fx, fy + RT3 * k, 0], [0, 0, -CAP.U / 200], '#ff4f00', dn ? 'tip speed' : '?', 'acc'); }
   if (P) lab(P, dn ? T[1] : T[0], dn || K === 4 || K === 5 ? 'acc' : '');
 }

@@ -25,13 +25,34 @@ const fmtS = (v, sig = 3) => { if (!isFinite(v)) return '–'; if (v === 0) retu
 const parseNum = s => { s = String(s || '').trim().replace(/[−–]/g, '-').replace(/,/g, '').replace(/\s/g, '').replace(/[a-z°%/]+$/i, ''); if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN; return parseFloat(s); };
 const el = (tag, cls, html) => { const e = D_.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
-/* ---------- the one engine (§2) ---------- */
+/* ---------- the one engine (§2) ----------
+   ESN 011's fan diameter, take-off thrust, take-off airflow and spool speeds come from JetRef
+   (kit/reference/reference.js, inlined by build.py ahead of this file); never type them here.
+   The other numbers below are still the module's own (Lane 2b: masses, inertia, blade count, hub, cruise). */
+const REF = k => JetRef.get(k);
 const ENG = Object.freeze({
-  D: 3.00, rTip: 1.50, rHub: 0.45, nFan: 18, N1: 2600, N2: 10500, Fto: 330e3, mdot: 1200, mf: 2.5,
+  D: REF('esn011.design.fanD'), rTip: REF('esn011.design.fanD') / 2, rHub: 0.45, nFan: 18,
+  N1: REF('esn011.takeoff.N1'), N2: REF('esn011.takeoff.N2'), Fto: REF('esn011.takeoff.Fn') * 1e3, mdot: REF('esn011.takeoff.W2'), mf: 2.5,
   Fcr: 55e3, mfCr: 0.70, mEng: 6000, W: 58.9e3, mBlade: 12, rCg: 1.00, cx: 170, J1: 300, rRim: 0.30, rhoNi: 8200,
   a0: 340.3, T0: 288.15, p0: 101325, rho0: 1.225, hCr: 10668, aCr: 296.5, rhoCr: 0.380
 });
 const w1 = ENG.N1 * 2 * PI / 60; // 272.27 rad/s
+/* numbers the copy quotes, derived from ENG so that copy, quizzes and instruments agree */
+const VTIP = w1 * ENG.rTip;           // fan tip speed at take-off, m/s
+const MTIP = VTIP / ENG.a0;           // its Mach number at sea level
+const VJ = ENG.Fto / ENG.mdot;        // jet speed gained at take-off, m/s (F = mdot (Vj - V0), V0 = 0)
+const FKN = ENG.Fto / 1e3;            // take-off thrust, kN
+const BETA_TIP = Math.atan2(VTIP, 170) / DEG;   // tip relative-wind angle from the axis, 170 m/s fan-face speed
+const PFAN = ENG.mdot * 32.7e3;       // fan power at take-off, W (32.7 kJ/kg Euler work at r = 1.0 m)
+const QFAN = PFAN / w1;               // LP shaft torque, N·m
+const MNT = (() => { const W = 58.9, B = (W * 1.0 + FKN * 1.2) / 2.5; return { B, A: W - B }; })(); // mount loads at take-off, kN
+const NUM = {
+  D: fmt(ENG.D, 2), rTip: fmt(ENG.rTip, 2), N1: fmt(ENG.N1), N2: fmt(ENG.N2), mdot: fmt(ENG.mdot), Fkn: fmt(FKN, 1), FknR: fmt(FKN), FN: fmt(ENG.Fto),
+  vtip: fmt(VTIP), vtip1: fmt(VTIP, 1), kmh: fmt(VTIP * 3.6), mach: fmt(MTIP, 2), vj: fmt(VJ), vj1: fmt(VJ, 1),
+  beta: fmt(BETA_TIP), beta1: fmt(BETA_TIP, 1), wrel1: fmt(Math.hypot(170, VTIP), 1), mach1: fmt(MTIP, 1), mrel1: fmt(Math.hypot(170, VTIP) / ENG.a0, 1),
+  pfan: fmt(PFAN / 1e6), pfan1: fmt(PFAN / 1e6, 1), qfan: fmt(QFAN / 1e3),
+  B1: fmt(MNT.B, 1), A1: fmt(MNT.A, 1), B: fmt(MNT.B), Aabs: fmt(-MNT.A)
+};
 /* the capstone variant (§8) */
 const VAR = Object.freeze({ D: 3.40, n: 16, N1: 2300, cx: 175, m: 15, rCg: 1.15, A: 45e-4, tau: 50, f0: 52, S: 1.5, tc: 1.5, Fcr: 60e3, beta: 3, eta: 30000, L: 0.120, alpha: 2.9e-6 });
 

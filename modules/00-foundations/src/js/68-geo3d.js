@@ -1,11 +1,13 @@
 /* ================================================================
    68 geometry for the 3D stage: one authored turbofan.
    Profiles adapted from the knowledge tree's engine (same product,
-   same shape), scaled to this module's 3.00 m fan; lofted NACA-like
+   same shape), scaled to ESN 011's fan (ENG.D, from JetRef); lofted NACA-like
    blades; revolved shells with real wall thickness and cut faces.
    Axis along +x (air flows +x), engine axis at y = AXY.
    ================================================================ */
-const KS = 1.5 / 1.985, KX = x => (x + 3.51) * KS - 1.47, FANX = -1.47;
+/* FS3: the fan's size against the 1.50 m tip radius this geometry was first drawn for; RT3: the fan-blade tip radius in the scene */
+const FS3 = ENG.rTip / 1.5, RT3 = 1.49 * FS3;
+const KS = ENG.rTip / 1.985, KX = x => (x + 3.51) * KS - 1.47, FANX = -1.47;
 const KPROF = {
   lip: [[-5.00, 1.93], [-4.96, 2.01], [-4.80, 2.10], [-4.55, 2.17], [-4.25, 2.22], [-4.25, 1.89], [-4.50, 1.84], [-4.70, 1.82], [-4.90, 1.85], [-4.98, 1.89]],
   fanCaseIn: [[-4.25, 1.89], [-3.90, 1.97], [-3.75, 2.00], [-3.20, 2.00], [-2.60, 1.99], [-1.80, 1.97], [-0.80, 1.92], [0.00, 1.86], [0.60, 1.80]],
@@ -114,15 +116,17 @@ function loftBlade(secs, J, n, o) {
   cap(J - 1, false); if (o.rootCap !== false) cap(0, true);
   const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('span', new T3.Float32BufferAttribute(span, 1)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-/* the fan blade: five sections, stagger 36 deg at the hub to 67 deg at the tip (it matches tool 4's 67.4 deg) */
+/* the fan blade: five sections, stagger 36 deg at the hub to the tip's relative-wind angle (tool 4's BETA_TIP, 66.1 deg),
+   drawn for a 1.50 m tip and scaled by FS3 to ESN 011's fan (FAN_SECS3) */
 const FAN_SECS = [
   { r: .44, chord: .36, stagger: 36, camber: 42, tc: .10, sweep: 0 },
   { r: .70, chord: .47, stagger: 47, camber: 28, tc: .07, sweep: .015 },
   { r: .98, chord: .55, stagger: 56, camber: 16, tc: .05, sweep: .03 },
   { r: 1.25, chord: .56, stagger: 62.5, camber: 8, tc: .035, sweep: .02 },
-  { r: 1.49, chord: .52, stagger: 67, camber: 3, tc: .028, sweep: -.03 }
+  { r: 1.49, chord: .52, stagger: Math.round(BETA_TIP), camber: 3, tc: .028, sweep: -.03 }
 ];
-function fanBladeGeom(lo) { return loftBlade(FAN_SECS, lo ? 9 : 15, lo ? 8 : 13); }
+const FAN_SECS3 = FAN_SECS.map(s => Object.assign({}, s, { r: s.r * FS3, chord: s.chord * FS3 }));
+function fanBladeGeom(lo) { return loftBlade(FAN_SECS3, lo ? 9 : 15, lo ? 8 : 13); }
 /* blade families for unit blades (span 0..1, chord 1) */
 const FAM3 = {
   compR: [{ r: 0, chord: 1, stagger: 30, camber: 30, tc: .08 }, { r: .5, chord: 1, stagger: 41, camber: 21, tc: .06 }, { r: 1, chord: 1, stagger: 52, camber: 12, tc: .04 }],

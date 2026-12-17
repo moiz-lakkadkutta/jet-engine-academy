@@ -267,7 +267,7 @@ function renderBeat() {
   if (beat === 2) wrap.appendChild(findBlock(id, ctx));
   if (beat === 3) wrap.appendChild(breathBlock(id));
   let blocks = beatBlocks(id, beat).slice();
-  if (id === 'f1' && beat === 0 && FS.home && FS.home.done) blocks = blocks.map(b => b[0] === 'homeguess' ? fa(1, [['408', 'm/s', 'your fan tip at take-off']]) : b);
+  if (id === 'f1' && beat === 0 && FS.home && FS.home.done) blocks = blocks.map(b => b[0] === 'homeguess' ? fa(1, [[NUM.vtip, 'm/s', 'your fan tip at take-off']]) : b);
   const folded = []; let openPred = 0; const extraPred = [];
   blocks.forEach(b => {
     if (blockLv(b) > S.depth) { folded.push(b); return; }
@@ -382,12 +382,12 @@ const markFor = v => { if (v < MARKS[0][1]) return 'slower than ' + MARKS[0][2];
 const gpos = v => Math.sqrt(clamp(v, 0, 600) / 600) * 100; /* square-root track: everyday speeds get room */
 function trackHTML(guess, truth) {
   /* one row of landmark chips on the track, each with its value under it */
-  return `<div class="gtrack" aria-hidden="true">${MARKS.map(([ic, v, n]) => `<span class="gm" style="left:${gpos(v)}%" data-v="${v}"><i>${ico(ic)}</i><b>${v}</b></span>`).join('')}${truth != null ? `<span class="gtrue" style="left:${gpos(truth)}%"><em>408</em></span>` : ''}${guess != null ? `<span class="gghost${guess > truth ? ' r' : ''}" style="left:${gpos(guess)}%"><em>you: ${guess}</em></span>` : ''}</div>`;
+  return `<div class="gtrack" aria-hidden="true">${MARKS.map(([ic, v, n]) => `<span class="gm" style="left:${gpos(v)}%" data-v="${v}"><i>${ico(ic)}</i><b>${v}</b></span>`).join('')}${truth != null ? `<span class="gtrue" style="left:${gpos(truth)}%"><em>${NUM.vtip}</em></span>` : ''}${guess != null ? `<span class="gghost${guess > truth ? ' r' : ''}" style="left:${gpos(guess)}%"><em>you: ${guess}</em></span>` : ''}</div>`;
 }
 function homeGuess(host, ctx, inLesson) {
   const done = FS.home && FS.home.done;
   const card = el('div', 'card pred hg1');
-  card.innerHTML = `<p class="pq">At take-off my fan turns about 2,600 times a minute. How fast is the tip of one blade moving?</p>`;
+  card.innerHTML = `<p class="pq">At take-off my fan turns about ${NUM.N1} times a minute. How fast is the tip of one blade moving?</p>`;
   const stageA = el('div', 'gstage'); card.appendChild(stageA);
   let guess = FS.home && FS.home.g != null ? FS.home.g : 150;
   const sc = el('div', 'gscale'); stageA.appendChild(sc);
@@ -405,12 +405,12 @@ function homeGuess(host, ctx, inLesson) {
   const after = el('div', 'hafter'); host.appendChild(after);
   function reveal(locked, quiet) {
     let extra = '';
-    if (locked) { if (Math.abs(guess - 408) <= 60) extra = 'Good instinct.'; else if (guess < 250) extra = 'Most people guess far too low. That gap is why we need the tool.'; else if (guess > 480) extra = 'A little high, but you sensed it was fast.'; }
-    rv.innerHTML = `<div class="hero"><b><span id="tipCount">${quiet ? 408 : 0}</span><small>m/s</small></b></div><div class="gwrap rv">${trackHTML(locked ? guess : null, 408)}</div><p class="r1">408 metres every second.</p><p>Faster than sound, about Mach 1.2, while the aircraft is still standing on the runway.${extra ? ' ' + extra : ''}</p>${eqEl('v = ω × r = 272 rad/s × 1.5 m = 408 m/s', true)}<p class="eqhint">Tap any symbol.</p><p>You just did the first calculation of the course: spin rate times radius.</p>`;
+    if (locked) { if (Math.abs(guess - Math.round(VTIP)) <= 60) extra = 'Good instinct.'; else if (guess < 250) extra = 'Most people guess far too low. That gap is why we need the tool.'; else if (guess > 480) extra = 'A little high, but you sensed it was fast.'; }
+    rv.innerHTML = `<div class="hero"><b><span id="tipCount">${quiet ? Math.round(VTIP) : 0}</span><small>m/s</small></b></div><div class="gwrap rv">${trackHTML(locked ? guess : null, Math.round(VTIP))}</div><p class="r1">${NUM.vtip} metres every second.</p><p>Faster than sound, about Mach ${fmt(MTIP, 1)}, while the aircraft is still standing on the runway.${extra ? ' ' + extra : ''}</p>${eqEl(`v = ω × r = 272 rad/s × ${fmt(ENG.rTip, 2)} m = ${NUM.vtip} m/s`, true)}<p class="eqhint">Tap any symbol.</p><p>You just did the first calculation of the course: spin rate times radius.</p>`;
     /* the reveal takes the slider's place in the same card */
     const swap = () => { stageA.hidden = true; rv.hidden = false; rv.classList.add('in'); };
     if (quiet || S.rm) swap(); else { stageA.classList.add('out'); setTimeout(swap, 250); }
-    if (!quiet) { setTimeout(() => countUp($('#tipCount', rv), 408, 900), S.rm ? 0 : 260); say('408 metres per second. Faster than sound.'); safe('stage', () => STAGE.act('homeReveal')); }
+    if (!quiet) { setTimeout(() => countUp($('#tipCount', rv), Math.round(VTIP), 900), S.rm ? 0 : 260); say(NUM.vtip + ' metres per second. Faster than sound.'); safe('stage', () => STAGE.act('homeReveal')); }
     FS.home = { done: 1, g: locked ? guess : null }; saveFS();
     after.innerHTML = '';
     if (!inLesson) {
@@ -493,7 +493,7 @@ function crow(id) {
   return r;
 }
 function plateTable() {
-  const rows = [['Fan diameter', '3.00 m'], ['Fan blades', '18'], ['Hub radius', '0.45 m'], ['LP spool speed at take-off (N1)', '2,600 rpm'], ['HP spool speed (N2)', '10,500 rpm'], ['Take-off thrust', '330 kN'], ['Take-off airflow', '1,200 kg/s'], ['Take-off fuel flow', '2.5 kg/s'], ['Cruise thrust (35,000 ft, Mach 0.85)', '55 kN'], ['Cruise fuel flow', '0.70 kg/s'], ['Engine mass', '6,000 kg'], ['Fan blade mass, CG radius', '12 kg, 1.00 m'], ['Fan-face air speed', '170 m/s'], ['LP spool inertia', 'about 300 kg·m²'], ['HP disc rim radius', '0.30 m']];
+  const rows = [['Fan diameter', NUM.D + ' m'], ['Fan blades', '18'], ['Hub radius', '0.45 m'], ['LP spool speed at take-off (N1)', NUM.N1 + ' rpm'], ['HP spool speed (N2)', NUM.N2 + ' rpm'], ['Take-off thrust', NUM.Fkn + ' kN'], ['Take-off airflow', NUM.mdot + ' kg/s'], ['Take-off fuel flow', '2.5 kg/s'], ['Cruise thrust (35,000 ft, Mach 0.85)', '55 kN'], ['Cruise fuel flow', '0.70 kg/s'], ['Engine mass', '6,000 kg'], ['Fan blade mass, CG radius', '12 kg, 1.00 m'], ['Fan-face air speed', '170 m/s'], ['LP spool inertia', 'about 300 kg·m²'], ['HP disc rim radius', '0.30 m']];
   return `<table class="dtab"><tbody>${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`;
 }
 function setProfile(p) { if (!PROFS[p]) return; S.profile = p; store.set('jet-tree-prof', p); S.depth = PROFS[p][2]; FS.depth = null; saveFS(); if (S.route.startsWith('f')) { renderBeatOnly(); } }

@@ -136,15 +136,15 @@ MINI.matrix = host => {
 /* ---------- f1-f5: "Your turn" challenges beside the instrument; each ticks the moment the learner gets there ---------- */
 const QUESTS = {
   f1: [["Slide the ring down to the hub, 0.45 m. Same spin rate, so the same speed?", () => SIM.f1.params.r <= .46, () => `No: ${fmt(SIM.f1.get().v, 1)} m/s, under a third of the tip. Like the outside horse on a merry-go-round, the tip covers more ground every turn.`],
-    ["Find the radius where the blade breaks the sound barrier: Mach 1.00.", () => SIM.f1.params.eng === 'ours' && Math.abs(SIM.f1.get().mach - 1) < .012, () => `About ${fmt(SIM.f1.get().rSonic, 2)} m. Everything further out, the outer quarter of every blade, is supersonic while I sit on the runway.`],
-    ["Pick the CFM56-7B: half my size, twice my rpm. Whose tip is faster?", () => SIM.f1.params.eng === 'cfm', () => "Theirs, just: 420 m/s against my 408. Rpm alone tells you almost nothing. Tip speed is what the metal feels."]],
+    ["Find the radius where the blade breaks the sound barrier: Mach 1.00.", () => SIM.f1.params.eng === 'ours' && Math.abs(SIM.f1.get().mach - 1) < .012, () => `About ${fmt(SIM.f1.get().rSonic, 2)} m. Everything further out, the outer ${fmt((ENG.rTip - SIM.f1.get().rSonic) * 100)} cm of every blade, is supersonic while I sit on the runway.`],
+    ["Pick the CFM56-7B: half my size, twice my rpm. Whose tip is faster?", () => SIM.f1.params.eng === 'cfm', () => `Theirs: 420 m/s against my ${NUM.vtip}. Rpm alone tells you almost nothing. Tip speed is what the metal feels.`]],
   f2: [["Press Play and watch the fuel-used line. Where is it steepest?", () => SIM.f2.params.t > 1500, () => "At take-off, where the flow is highest. The steepness of a running total is its rate: that is a derivative."],
     ["Drag the take-off handle up to 3.0 kg/s. How much more fuel for the whole flight?", () => SIM.f2.params.to >= 2.95, () => `Only ${fmt((SIM.f2.params.to - 2.5) * 120)} kg more, about 0.3%. A tall, thin spike holds almost nothing.`],
     ["Now drag the cruise line down to 0.65 kg/s, a tiny trim.", () => SIM.f2.params.cruise <= .66, () => `That saves ${fmt((.7 - SIM.f2.params.cruise) * SIM.f2.params.cruiseH * 3600)} kg, about twenty times what the bigger take-off cost. Long and low beats tall and short.`]],
   f5: [["Pull the thrust right back to 0. Add the two mount loads together.", () => SIM.f5.params.T <= .5, () => "35.3 + 23.6 = 58.9 kN: exactly my weight. Hold that thought."],
-    ["Now push it to full thrust, 330 kN. Which arrow turns round?", () => SIM.f5.params.T >= 329, () => "The front mount: it now pulls me down with 123 kN, twice my weight, like a wheelie on a motorbike. And still A + B = 58.9."],
-    ["Find the thrust where the front mount pulls down with my whole weight, 58.9 kN.", () => Math.abs(SIM.f5.get().A + 58.9) < 1, () => `${fmt(SIM.f5.params.T)} kN, only 60% of full thrust. Thrust doesn't change how much weight the pylon holds, only how it is shared.`]],
-  f3: [["Slide the ring down to the hub, 0.45 m. Does the wind come from further round, or more head-on?", () => SIM.f3.params.r <= .46, () => `More head-on: ${fmt(SIM.f3.get().beta, 1)}° against 67.4° at the tip. Same air, different blade speed, different wind.`],
+    [`Now push it to full thrust, ${NUM.Fkn} kN. Which arrow turns round?`, () => SIM.f5.params.T >= FKN - 1, () => `The front mount: it now pulls me down with ${NUM.Aabs} kN, nearly twice my weight, like a wheelie on a motorbike. And still A + B = 58.9.`],
+    ["Find the thrust where the front mount pulls down with my whole weight, 58.9 kN.", () => Math.abs(SIM.f5.get().A + 58.9) < 1, () => `${fmt(SIM.f5.params.T)} kN, only ${fmt(SIM.f5.params.T / FKN * 100)}% of full thrust. Thrust doesn't change how much weight the pylon holds, only how it is shared.`]],
+  f3: [["Slide the ring down to the hub, 0.45 m. Does the wind come from further round, or more head-on?", () => SIM.f3.params.r <= .46, () => `More head-on: ${fmt(SIM.f3.get().beta, 1)}° against ${NUM.beta1}° at the tip. Same air, different blade speed, different wind.`],
     ["Find the radius where the blade's own wind turns supersonic: relative Mach 1.00.", () => Math.abs(SIM.f3.get().mach - 1) < .01, () => `About ${fmt(SIM.f3.params.r, 2)} m. Outboard of that, my blade slices supersonic air while the aircraft is parked.`],
     ["Open All controls and push Air speed in to 220 m/s. Does β grow or shrink?", () => SIM.f3.params.c >= 219, () => `It shrinks, to ${fmt(SIM.f3.get().beta, 1)}°: more axial flow swings the wind back towards the axis. A blade is twisted for one flow; away from it, the air meets it at the wrong angle.`]],
   f4: [["Press Play and watch the orange thrust curve against fan speed.", () => SIM.f4.params.t > 2.5 && SIM.f4.params.lever === 1, () => "Thrust trails behind and then arrives in a rush: it goes roughly with fan speed cubed."],
@@ -374,8 +374,8 @@ MINI.bad09 = host => {
 /* ---------- predict actions ---------- */
 Object.assign(ACT, {
   f2share: () => { const P = SIM.f2.params; P.t = P.toT; if (LIVE.f2) LIVE.f2.t.set(P.t / 3600); },
-  f5full: () => { if (LIVE.f5) LIVE.f5.T.set(330); else SIM.f5.set({ T: 330 }); },
-  f3tip: () => { if (LIVE.f3) { LIVE.f3.r.set(1.5); LIVE.f3.rpm.set(2600); LIVE.f3.c.set(170); } },
+  f5full: () => { if (LIVE.f5) LIVE.f5.T.set(FKN); else SIM.f5.set({ T: FKN }); },
+  f3tip: () => { if (LIVE.f3) { LIVE.f3.r.set(ENG.rTip); LIVE.f3.rpm.set(ENG.N1); LIVE.f3.c.set(170); } },
   f4eighty: () => { if (LIVE.f4) LIVE.f4.tau.set(SIM.f4.params.tau); },
   f6swing: () => { SIM.f6.set({ r: 1, z: .02 }); if (LIVE.f6a) { LIVE.f6a.r.set(1); } },
   f10cold: () => { Object.assign(SIM.f10.params, { N: 100, Td: 500, Tc: 400, cold: 1.25 }); poke(); },

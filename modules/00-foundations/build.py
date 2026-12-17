@@ -6,6 +6,9 @@
 The page is one self-contained file: CSS and every script are inlined, and the
 concept data for module F (plus the "unlocks" chips) is generated from
 knowledge-tree/tree.json so the page can never drift from the tree.
+ESN 011's numbers come from JetRef: kit/reference/reference.js is inlined ahead of
+the page's own scripts (the module 03 pattern), so 00-core.js reads them with
+JetRef.get() and no page file types them. It is listed in page.json "deps".
 """
 import json, os, glob
 
@@ -27,7 +30,10 @@ gen = ('const TREE_F=' + json.dumps(cons, ensure_ascii=False, separators=(',', '
        'const UNLOCKS=' + json.dumps(unl, ensure_ascii=False, separators=(',', ':')) + ';\n'
        'const NEXT_MODULE=' + json.dumps(nextmod) + ';\n')
 
-js = [gen]
+# kit files, inlined first, each a UMD global (window.JetRef)
+KIT = ['kit/reference/reference.js']
+js = ['/* ---- ' + k + ' ---- */\n' + open(os.path.join(ROOT, k), encoding='utf-8').read().replace('</script', '<\\/script') for k in KIT]
+js.append(gen)
 for f in sorted(glob.glob(os.path.join(HERE, 'src', 'js', '*.js'))):
     js.append('/* ---- ' + os.path.basename(f) + ' ---- */\n' + open(f, encoding='utf-8').read())
 css = open(os.path.join(HERE, 'src', 'style.css'), encoding='utf-8').read()
