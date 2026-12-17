@@ -169,9 +169,14 @@ async function renderer(page) {
 /* frames stepped before a shot: 3D pages render every frame in SwiftShader (0.2 to 1.5 s a frame), so they step fewer */
 const stepsFor = p => p.q.steps || (p.is3d ? CFG.steps3d : CFG.steps);
 const step = (page, n) => page.evaluate(n => window.__qaClock.step(n), n);
+/* Google Fonts split a face into character-range files (latin, greek, ...). A range file loads only when text that
+   needs it is laid out, so text that appears late (a Greek symbol in a panel the last frames opened) starts a load
+   after the last wait, and under load the shot catches the fallback face: the text's width moves its row by a
+   fraction of a pixel. Force a layout so every needed range has started loading, then wait for them. */
+const FONTS_SETTLED = async () => { try { void document.body.getBoundingClientRect(); void document.body.offsetHeight; await document.fonts.ready; } catch (e) {} };
 async function settleAssets(page) {
+  await page.evaluate(FONTS_SETTLED);
   await page.evaluate(async () => {
-    try { await document.fonts.ready; } catch (e) {}
     await Promise.all([...document.images].map(i => i.complete ? null : i.decode().catch(() => null)));
   });
   await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
@@ -267,6 +272,7 @@ async function shootOnce(browser, base, p, vname, v, vp, scheme) {
     await settleAssets(page); mark();
     await page.evaluate(FINISH_ANIMATIONS);
     steps = await step(page, 2);
+    await page.evaluate(FONTS_SETTLED);
     const masks = (p.q.masks || []).filter(m => !m.views || m.views.includes(vname)).map(m => page.locator(m.selector));
     buf = await page.screenshot({ animations: 'disabled', caret: 'hide', mask: masks, maskColor: '#ff00ff' }); mark();
     if (ARG.eval && CMD === 'repeat') errors.push('eval: ' + JSON.stringify(await page.evaluate(e => (0, eval)(e), String(ARG.eval))));
