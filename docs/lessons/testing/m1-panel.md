@@ -240,3 +240,53 @@ Not changed: a pressure ratio of 1.4 for 1.4036 is accepted, by the course's 3-s
   - a Watch guess locks after the reveal;
   - Watch at 640×400 keeps picture and board on one screen;
   - no console errors.
+
+## Round 5 scores (after batch 5)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 7 | 7 | 7 | 8 | 8 |
+| P2 phone, 16 | 8 | 7 | 6 | 6 | 7 |
+| P3 undergraduate | 8 | 7 | 7 | 8 | 8 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 8 |
+| P5 keyboard, 640×400 | 8 | 8 | 7 | 7 | 8 |
+| P6 maths teacher | 8 | 7 | 7 | 8 | 8 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 7 |
+
+No batch-5 fix failed outright. Reported by four personas: "Next one: on your own" followed by a new guided method.
+
+## Batch 6 (round-5 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 100 | Calculator read "0,074" as 74; "pi x 0,058", "Ans x 0,89" rejected | P1 P2 | A comma after a leading 0 is always decimal; x is times between any two terms |
+| 101 | "1,3" for 1.263 called a named slip (no η also rounds to 1.3); a cut-off answer not named | P2 P6 | Rounding and cutting off are checked before slips; "the answer cut off, not rounded" |
+| 102 | Number boxes reject "Vθ₂ = 110.6" | P7 | A leading "name =" is dropped, in the Watch and in practice |
+| 103 | A wrong method that lands on the right answer is marked right (Cx tan β₂ ≈ U − Cx tan β₂) | P3 | Any draw with a slip within 1.5 × tolerance of the answer is drawn again, same variant |
+| 104 | Exam: exit swirl above U, reaction 0.19, 28 mm blades | P4 | Redraw unless Vθ₂ ≤ 0.85U and R ≥ 0.35; mass flow scales with D² |
+| 105 | Exam too short; mass flow only for power | P3 | Second exam template: static T, density, blade height (35–120 mm), reaction, diffusion factor with a verdict |
+| 106 | "Follows from the slip above" blamed unrelated errors; rotor box repeated the slip | P3 P5 P6 P7 | Only a box whose value is itself a carried slip says it, and says "correct that step, then work this box out again" |
+| 107 | Mastery and review repeat one template | P2 P6 | Triangle skill asks β₂, α₂ or Vθ₂ from β₂; pressure ratio from work, from measured temperatures, or exit pressure; every skill avoids recent forms, formulas remember 6; one-line derivations kept out of the on-your-own pool |
+| 108 | "Next one: on your own" then "New method: guided first"; a failed new-method intro moved on | P1 P2 P3 P6 P7 | Message says new methods come guided once first; a method counts as met only after a clean guided intro |
+| 109 | "Three clean in a row" not in a row | P6 | "The count pauses", "3 clean answers on your own" |
+| 110 | Guided steps miss slips (continuity area, ×η, ×3.5, ^(1/3.5), inverted ratios, ratio as hub radius) | P6 P7 | Named on the steps |
+| 111 | Turbine "Change in swirl" wants in − out | P2 P7 | Labelled "Swirl given up, Vθ₂ − Vθ₃" |
+| 112 | Turbine design asks α₂ and β₃ with one box; DF never fails, no verdict; free-vortex "only 0.54" | P3 P4 | Two boxes; DF drawn at a tip (0.45) or mid-span (0.6) with a pass/fail verdict; "reaction falls from … to …" |
+| 113 | derive2: cancellation given; example a different method; slips give the formula | P3 P6 P7 | First line is only the factorisation; methods tagged, new "solve" item; slip messages point to the step, not the formula |
+| 114 | Watch revisit shows a dead question; highlight moves after reveal | P1 P5 | Answered state, feedback and Continue restored; highlight locked |
+| 115 | Watch step 10: five arrows at once, 273.3 unlabelled | P1 | V₂ and α₂ come in at step 12 (narrated there); Wθ₂ = U − Vθ₂ 273.3 labelled |
+| 116 | Diffuser text ignores the supersonic tip; de Haller at Mach 1.27 | P3 P4 | Sentence on the passage shock (Mach from calc); key adds relative tip Mach and shock |
+| 117 | Short screens: question, feedback, Next off screen; pictures stack or overflow | P1 P5 | Reveal uses the window bottom when the bar scrolls; caption and Next scrolled into view; pictures capped to the screen |
+| 118 | Explain again on question steps repeats the prompt | P1 | Adds the first hint |
+| 119 | Design: "2,4" saved as 2 rpm, "2.280" read as 2,280; 33 taps; long right option; dense brief | P1 P2 P6 | Usual reading only, with a "reads as" note; ±100 buttons; even-length options, no answer in the wrong-pick note; brief in four short paragraphs |
+| 120 | Phone and keyboard sizes | P2 P5 | ± 44 px; header links 44 px; design picture labels 16 px; skill buttons named; review items are headings |
+| 121 | Wording | P1 P7 | "Have a go", "costs nothing", "Held", "Twice too big", "has margin", "the losses jump", step 0 card title, step 7 and 9 "it", "blade direction", 4.4482, "will be ready"; r₁Vθ₁ spoken as a product |
+
+Not changed: step track stays 24 px high (meets the 24 px minimum; 44 px made the bar too tall). m1.inv stays a reverse-chain skill (P3 asked for a combined problem; the exam templates now carry that). Owner decisions still open: thousands commas versus thin spaces; Cx/V notation.
+
+### Checks after batch 6
+
+- `node docs/lessons/check.mjs`: 99 steps, 50 shown numbers bound, 4,500 problems, 0 failures.
+- `node tools/test.mjs`: exit 0.
+- Node samples, 4,000 draws: exam Vθ₂/U 0.37–0.85, R ≥ 0.35, blade height 35–120 mm, verdicts 43 % both pass, 44 % both fail, 13 % rotor alone; DF 0.32–0.70 with 21 % failing; triangle and pressure-ratio forms evenly spread.
+- Browser: step 10 picture, revisit restores the answer, design reads "2,4" as 2.4 rpm and asks, ±100 buttons, 640×400 question in view; no console errors.

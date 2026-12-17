@@ -27,6 +27,7 @@ const LP = window.LP = {
 };
 // spoken forms: captions keep the written form
 const SPEAK = [
+  [/([rU][₁₂]?)(Vθ)/g, '$1 times $2'],
   [/ω\s*\(/g, 'omega times ('],
   [/W₂\/W₁|W2\/W1/g, 'W 2 over W 1'], [/V₃\/V₂/g, 'V 3 over V 2'], [/P\/ṁ/g, 'P over m dot'], [/J\/kJ\b/g, 'joules per kilojoule'],
   [/ESN 011/g, 'E S N zero one one'], [/\brpm\b/g, 'r p m'], [/m\/s\b/g, 'metres per second'], [/km\/h\b/g, 'kilometres per hour'],
@@ -44,7 +45,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
 function calcEval(src, ans, vars) {
-  const s = src.replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/,/g, '').replace(/(?<=[\d)])\s*[x×]\s*(?=[\d(.])/g, '*');   // 55,6 is a decimal comma; 1,234 a thousands comma; 3 x 4 is times
+  const s = src.replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/(?<![\d.])0,(\d+)/g, '0.$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/,/g, '').replace(/(?<![A-Za-z])x(?![A-Za-z])/g, '*');   // 55,6 is a decimal comma; 1,234 a thousands comma; 3 x 4 is times
   // with variables, known names are read first (longest first) so that r2V2 means r2 × V2
   const names = vars ? ['sqrt', 'asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'ln', 'log', 'pi', ...Object.keys(vars)].sort((x, y) => y.length - x.length) : [];
   // capitals don't matter in formulas (phones capitalise the first letter): u2 is U2, W is w, when that is unambiguous
@@ -79,8 +80,8 @@ function calcEval(src, ans, vars) {
 }
 LP.calcEval = calcEval;
 /* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
-LP.nums = t => {   // every sensible reading of a typed number
-  let x = String(t).trim().replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
+LP.nums = t => {   // every sensible reading of a typed number; "Vθ₂ = 110.6" reads as 110.6
+  let x = String(t).split('=').pop().trim().replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
   const m = x.match(/^[-+]?[\d.,]+/); if (!m) return [];
   x = m[0];
   const out = new Set(), add = y => { const v = parseFloat(y); if (Number.isFinite(v)) out.add(v); };
@@ -99,6 +100,7 @@ LP.nums = t => {   // every sensible reading of a typed number
 /* the reading closest to the expected answer (ratio), so 0,749 and 2.280 and 1,162 all mean what the learner meant */
 LP.num = (t, expect) => { const c = LP.nums(t); if (!c.length) return NaN; if (expect === undefined || c.length === 1) return c[0]; const d = v => Math.abs(Math.log(Math.abs(v) + 1e-12) - Math.log(Math.abs(expect) + 1e-12)); return c.sort((a, b) => d(a) - d(b))[0]; };
 /* a rounded form of the answer: 2 or 3 significant figures, or 1 when that is within 5 % (cutting 173 to 100 is not rounding) */
+LP.isCut = (v, ans) => { if (!v || !ans) return false; for (let k = 2; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.trunc(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(v - Math.round(ans / p) * p) > 1e-9) return true; } return false; };
 LP.isRounding = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1), e = 1e-9 * Math.max(1, Math.abs(ans)); if (Math.abs(v - Math.round(ans / p) * p) < e && (k > 1 || Math.abs(v - ans) <= 0.05 * Math.abs(ans))) return true; } return false; };
 /* how a typed number is read: a point is always a decimal point, "1,234" is a thousands comma, "33,7" a decimal comma.
    When the usual reading is wrong but another reading is right: if the usual reading is a known slip, ask (no guessing either way);
@@ -152,7 +154,7 @@ LP.formulaMatch = (src, expr, vars) => {
   try { if (loose !== src && sameFormula(loose, expr, vars)) return 'loose'; } catch (e) { /* not even that */ }
   return false;
 };
-LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted, and it costs nothing.';
+LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted with no penalty.';
 LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Power per kilogram means dividing by ṁ, so ṁ cancels and leaves the formula.' : null;
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */
 LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= Math.max(tol, Math.abs(t[0]) * 0.01) && d < bd) { best = t; bd = d; } } return best; };
@@ -193,9 +195,10 @@ function calcPanel(el, st, a, answerIn) {
   const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
   const run = () => {
     try { const v = calcEval(inp.value, calcAns); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
-      out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus(); } }; }
+      out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus({ preventScroll: true }); answerIn.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
     catch (err) { out.textContent = err.message; }
   };
+  if (st.calc) try { run(); } catch (e) {}   // reopened: the result is shown again with its expression
   el.querySelectorAll('.keys button').forEach(b => b.onclick = () => {
     const k = b.dataset.k;
     if (k === '=') run(); else if (k === 'C') { inp.value = ''; st.calc = ''; out.textContent = ''; if (!touch) inp.focus(); }
@@ -338,7 +341,7 @@ function start() {
 
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */
   const reveal = (el, top) => requestAnimationFrame(() => {
-    const bar = document.querySelector('.controls').getBoundingClientRect().top, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
+    const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.getBoundingClientRect().top : innerHeight, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
     let dy = r.bottom > bar - 12 ? r.bottom - (bar - 12) : 0;
     if (t.top - dy < 12) dy = t.top - 12;
     if (r.top < 0 && !dy) dy = r.top - 12;
@@ -361,17 +364,18 @@ function start() {
       : '';
     askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="fb" hidden aria-live="polite"></p><button class="btn primary go" hidden>Continue ▶</button>${tools}`;
     const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn');
+    fb.id = 'askfb' + i; if (numIn) numIn.setAttribute('aria-describedby', 'askq askfb' + i);   // the feedback is read with the box
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => reveal(go.hidden ? fb : go, fb);
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead) => { st.done = true; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead) => { st.done = true; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg); show(); };
     const soft = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
+      if (st.done) return;   // answered: the choice and its highlight stay as they were
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
       btn.setAttribute('aria-pressed', 'true');
-      const j = +btn.dataset.j;
-      if (st.done) return;   // answered: the choice stays as it was
+      const j = +btn.dataset.j; st.pick = j;
       if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`);
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
@@ -394,17 +398,21 @@ function start() {
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
       const rd = LP.read(numIn.value, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
-      if (rd.ask) return soft(rd.ask + ' This one does not count against you.');
+      if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
       const v = a.absOK ? Math.abs(rd.v) : rd.v;
       if (!Number.isFinite(v)) return soft('Type a number first.');
       if (Math.abs(v - a.num) <= a.tol) return finish(true, 'Right.');
       const trap = LP.nearestTrap(v, a.traps, a.tol);
-      if (!trap && LP.isRounding(v, a.num)) return soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one does not count against you.');
+      if (!trap && LP.isRounding(v, a.num)) return soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.');
       st.tries++;
       nudge((trap ? trap[1] : 'Check each step of your working on the scratch pad, units included.') + ' Try again.');
       if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
     };
     go.onclick = () => { playing = true; syncPlay(); go_(i + 1); };
+    if (st.done && st.fb) {   // back on an answered question: the answer, its explanation and Continue, as they were
+      fb.hidden = false; fb.innerHTML = st.fb; fb.classList.toggle('bad', !st.ok); go.hidden = false;
+      askEl.querySelectorAll('.choices button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(+x.dataset.j === st.pick)); });
+    }
     // bring the question into view, above the control bar, and put focus on the first answer control
     const first = askEl.querySelector('.choices button, #numIn');
     if (focusAsk) { reveal(askEl.querySelector('form, .choices') || askEl, askEl.querySelector('h2')); first?.focus({ preventScroll: true }); }
@@ -450,6 +458,7 @@ function start() {
   /* the room between the top of the stage and the sticky bar: pictures and the board are capped to it */
   const fitRoom = () => { const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.offsetHeight : 0; document.documentElement.style.setProperty('--room', Math.max(160, innerHeight - bar - 24) + 'px'); };
   addEventListener('resize', fitRoom);
+  if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));
   // with the voice off, the caption is what changes on each step: let a screen reader hear it
   const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };
   $('#voice').addEventListener('change', liveCap); queueMicrotask(liveCap);
@@ -473,6 +482,8 @@ function start() {
     fitRoom();
     if (moved && !b.ask) {   // a step without a question: the stage at the top of the screen, clear of the bar; focus never falls to the page
       const m = $('main').getBoundingClientRect().top + scrollY; scrollTo({ top: Math.max(0, m - 8), behavior: 'auto' });
+      const c = document.querySelector('.controls');   // a short screen, where the bar scrolls with the page: bring the caption and Next into view
+      if (getComputedStyle(c).position !== 'sticky') { const r = c.getBoundingClientRect(); if (r.bottom > innerHeight) scrollBy({ top: Math.min(r.bottom - innerHeight + 8, r.top - 8), behavior: 'auto' }); }
       const ae = document.activeElement; if (!ae || ae === document.body || !document.contains(ae)) $('#next').focus({ preventScroll: true });
     }
     $('#next').classList.remove('pulse');
@@ -497,12 +508,12 @@ function start() {
     if (b && b.ask && !(st && (st.done || st.tries))) if (!(st && st.skipWarned)) {
       (work[idx] = st || { strokes: [], text: '', calc: '', tries: 0, hints: 0 }).skipWarned = true;
       const fb = askEl.querySelector('.fb'); fb.hidden = false; fb.classList.add('bad');
-      fb.innerHTML = '<strong>Have a go first.</strong> Answering is how this sticks. Press › again to skip it.';
+      fb.innerHTML = '<strong>Try to answer first.</strong> Answering helps you remember. Press › again to skip it.';
       reveal(fb, askEl.querySelector('h2')); (askEl.querySelector('.choices button, #numIn') || $('#next')).focus({ preventScroll: true }); return;
     }
     go_(idx + 1);
   };
-  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); speak(b.more || b.say, () => {}, 0.85); };
+  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const t = b.more || (b.ask && b.ask.hints ? `${b.say} A first hint: ${b.ask.hints[0]}` : b.say); speak(t, () => {}, 0.85); };   // question steps add their first hint
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea,.ask,summary,[contenteditable]')) return;
     if (e.key === 'p' || e.key === 'P') $('#play').click();

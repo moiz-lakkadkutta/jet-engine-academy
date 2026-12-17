@@ -18,7 +18,7 @@ const SPIN = `<svg viewBox="0 0 320 230" role="img" aria-label="Looking along th
   <text x="204" y="152" class="k">a parcel of air</text></g></svg>`;
 
 const B = [
-{ ch: 0, card: { kick: 'ESN 011 · take-off', title: 'The fan puts into the bypass air alone', big: `${f(MW, 1)} MW`, body: `About ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each.` },
+{ ch: 0, card: { kick: 'ESN 011 · take-off', title: 'Power the fan puts into the bypass air alone', big: `${f(MW, 1)} MW`, body: `About ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each.` },
   say: `At take-off, our engine's fan puts ${f(MW, 1)} megawatts into the bypass air alone. That is about ${f(M.cars)} car engines at full power. Where does it go?` },
 { ch: 0, ask: { guess: true, q: 'A fan blade pushes on the air as it sweeps past. What does that push mostly change?', choices: ['The air is thrown backwards faster', 'The air is spun around the axis', 'The air is heated by friction'], ans: 1,
   whyNot: ['Most of the backward speed comes later, when the air expands through the nozzle. The blade moves sideways, so it pushes sideways.', '', 'Friction and shock losses heat the air a little, under a tenth of the work. The blade is built to push, not to rub.'],
@@ -35,7 +35,7 @@ const B = [
   more: 'Power is torque times angular speed ω, in radians per second. The board shows the torque from the last step. Divide both sides by ṁ to get the power per kilogram of air.',
   ask: { q: 'Power is torque × ω. Write the power per kilogram, P/ṁ, using ω, r₁, r₂, Vθ₁ and Vθ₂.', expr: 'w*(r2*V2 - r1*V1)', placeholder: 'e.g. ω × (…)', vars: { w: [50, 1500], r1: [0.1, 0.6], r2: [0.2, 1.4], V1: [0, 80], V2: [80, 300] },
     hints: ['Put the torque into P = torque × ω, then divide by ṁ.', 'ṁ cancels, leaving ω times the bracket.'],
-    traps: [['w*(r2*V2 + r1*V1)', 'Change means out minus in: subtract.'], ['w*(r1*V1 - r2*V2)', 'Out minus in: r₂Vθ₂ − r₁Vθ₁. In minus out is the torque on the blade, not on the air.'], ['r2*V2 - r1*V1', 'You dropped ω. Power is torque times angular speed.'], ['w*r2*V2 - r1*V1', 'Brackets: ω multiplies both terms, not only the first.']],
+    traps: [['w*(r2*V2 + r1*V1)', 'Change means out minus in: subtract.'], ['w*(r1*V1 - r2*V2)', 'Order: the change is out minus in. In minus out is the torque on the blade, not on the air.'], ['r2*V2 - r1*V1', 'You dropped ω. Power is torque times angular speed.'], ['w*r2*V2 - r1*V1', 'Brackets: ω multiplies both terms, not only the first.']],
     why: 'P/ṁ = ω(r₂Vθ₂ − r₁Vθ₁). You just derived it.' },
   say: 'Your turn. Power is torque times the angular speed, omega. Type the power per kilogram.' },
 { ch: 1, eq: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']], hl: ['U2', 'U1'],
@@ -47,7 +47,7 @@ const B = [
 
 { ch: 2, pic: M.svg(T), eq: [['U2|U|v'], [`u|${f(T.U, 1)}|n`, 'ms|m/s|u']],
   say: `At the tip the blade moves at ${f(T.U, 1)} metres per second. The air comes straight in at ${f(M.Cx, 1)} metres per second; in the Practise part you will work that out from continuity. Seen from the blade, the air arrives at ${f(T.W1, 1)} metres per second, angled ${f(T.b1, 1)} degrees from the axis.`,
-  more: `Why does the blade see the air arriving at a slant? Think of walking forward through rain that falls straight down: to you, the rain comes at your face at a slant. Here the air comes straight along the axis at ${f(M.Cx, 1)} m/s, and the blade moves across it, down the page, at ${f(T.U, 1)} m/s. To the blade, the air comes towards it from the axial direction and from the side it is moving into. Add the two: that slanted arrow is W₁, and the angle between it and the axis is β₁, ${f(T.b1, 1)} degrees.` },
+  more: `Why does the blade see the air arriving at a slant? Think of walking forward through rain that falls straight down: to you, the rain comes at your face at a slant. Here the air comes straight along the axis at ${f(M.Cx, 1)} m/s, and the blade moves across it, down the page, at ${f(T.U, 1)} m/s. To the blade, the air comes towards it both along the axis and from the side the blade is moving towards. Add the two: that slanted arrow is W₁, and the angle between it and the axis is β₁, ${f(T.b1, 1)} degrees.` },
 { ch: 2, pic: M.svg(T), eq: [['dh|Δh₀|v'], [`k|${f(KJ, 2)}|n`, 'kj|kJ/kg|u']],
   ask: { q: `Pressure ratio ${f(M.FPR, 2)} needs ${f(KJ, 2)} kJ/kg at the tip. U at the tip is ${f(T.U, 1)} m/s. How much swirl Vθ₂ must the blade leave in the air?`, num: T.Vt, tol: 0.6, unit: 'm/s',
     vals: [['work', M.dh, 'J/kg'], ['U', T.U, 'm/s']],
@@ -56,20 +56,20 @@ const B = [
     why: `Vθ₂ = ${f(KJ, 2)} kJ/kg × 1,000 J/kJ ÷ ${f(T.U, 1)} m/s = ${f(T.Vt, 1)} m/s. Sense check: less than a third of the blade speed.` },
   say: `The fan pressure ratio of ${f(M.FPR, 2)} needs ${f(KJ, 2)} kilojoules per kilogram. Work out the swirl.`,
   more: `The work comes from the pressure ratio and the fan’s losses. ESN 011’s fan has a polytropic efficiency of ${f(M.eFan, 3)}, which gives ${f(KJ, 2)} kJ/kg. The Practise problems use isentropic efficiency instead: the same losses, measured over the whole compression rather than step by step.` },
-{ ch: 2, pic: M.svg(T, { out: true, hideB2: true }),
-  say: `The blade still moves faster around the axis than the air, but now by less. Its relative swirl, U minus Vθ₂, drops from ${f(T.U, 1)} to ${f(T.Wt, 1)} metres per second.`,
-  more: `Relative swirl is what the blade sees. The blade moves round at U, ${f(T.U, 1)} m/s. The air now also moves round, at Vθ₂, ${f(T.Vt, 1)} m/s, in the same direction. So the blade overtakes the air by only U − Vθ₂, ${f(T.Wt, 1)} m/s, which we call Wθ₂. Think of one car overtaking another: the faster the other car goes, the slower it seems to go past. In the picture, the orange arrow W₂ is the air as the blade sees it at exit, and β₂ is its angle from the axis.` },
-{ ch: 2, pic: M.svg(T, { out: true, hideB2: true }),
+{ ch: 2, pic: M.svg(T, { out: true, hideB2: true, noV2: true, wt: true }),
+  say: `The blade still moves faster around the axis than the air, but now by less. The air’s relative swirl, the gap between them, U minus Vθ₂, drops from ${f(T.U, 1)} to ${f(T.Wt, 1)} metres per second.`,
+  more: `Relative swirl is what the blade sees. The blade moves round at U, ${f(T.U, 1)} m/s. The air now also moves round, at Vθ₂, ${f(T.Vt, 1)} m/s, in the same direction. So the blade overtakes the air by only U − Vθ₂, ${f(T.Wt, 1)} m/s, which we call Wθ₂. Think of one car overtaking another: the faster the car in front goes, the slower the overtaking car seems to pass it. In the picture, the orange arrow W₂ is the air as the blade sees it at exit, and β₂ is its angle from the axis.` },
+{ ch: 2, pic: M.svg(T, { out: true, hideB2: true, noV2: true, wt: true }),
   ask: { q: `U is ${f(T.U, 1)} m/s, Vθ₂ is ${f(T.Vt, 1)} m/s and Cx is ${f(M.Cx, 1)} m/s. At what angle β₂ from the axis does the air leave the blade, as the blade sees it?`, num: T.b2, tol: 0.3, unit: '°',
     vals: [['relative swirl', T.Wt, 'm/s'], ['Cx', M.Cx, 'm/s']],
     hints: ['Draw the exit triangle: relative swirl sideways, axial speed along the axis.', 'β₂ = tan⁻¹(relative swirl ÷ Cx).'],
-    traps: [[90 - T.b2, 'That angle is measured from the blade direction. β₂ is measured from the axis: tan β₂ = relative swirl ÷ Cx.'], [Math.atan(T.Vt / M.Cx) * 180 / Math.PI, 'That is the angle a stationary vane sees, α₂. The blade sees the relative swirl U − Vθ₂.'], [Math.atan(T.Wt / M.Cx), 'That is in radians. Use degrees.'], [T.b1, 'That is the inlet angle β₁.']],
+    traps: [[90 - T.b2, 'That angle is measured from the direction the blade moves. β₂ is measured from the axis: tan β₂ = relative swirl ÷ Cx.'], [Math.atan(T.Vt / M.Cx) * 180 / Math.PI, 'That is the angle a stationary vane sees, α₂. The blade sees the relative swirl U − Vθ₂.'], [Math.atan(T.Wt / M.Cx), 'That is in radians. Use degrees.'], [T.b1, 'That is the inlet angle β₁.']],
     why: `tan⁻¹(${f(T.Wt, 1)} ÷ ${f(M.Cx, 1)}) = ${f(T.b2, 1)}°. It came in at ${f(T.b1, 1)}°. The blade turns the flow just ${f(T.turn, 1)} degrees, and that small turn is the ${f(MW, 1)} megawatts.` },
   say: 'Now the exit angle, as the blade sees it.' },
 
 { ch: 3, pic: M.svg(T, { out: true }), eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
-  say: `Most people expect the opposite. The blade does not speed the air up relative to itself. It slows it, from ${f(T.W1, 1)} to ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. If the blade slows it too much against that rising pressure, the flow separates from the blade surface.`,
-  more: `In the blade’s own view, the passage between two blades is a duct that widens: a diffuser. Air entering a diffuser slows down, and its static pressure rises. If the duct widens too fast, the slow air next to the walls (the boundary layer) stops and turns back: that is separation, and the losses jump. The ratio W₂/W₁, here ${f(T.DH, 2)}, measures how much the blade passage slows the flow.` },
+  say: `Most people expect the opposite. The blade does not speed the air up relative to itself. It slows it, from ${f(T.W1, 1)} to ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. If the blade slows it too much against that rising pressure, the flow separates from the blade surface. The new grey arrow, V₂ at α₂, is the same exit air seen from the stator, which stands still.`,
+  more: `In the blade’s own view, the passage between two blades is a duct that widens: a diffuser. Air entering a diffuser slows down, and its static pressure rises. If the duct widens too fast, the slow air next to the walls (the boundary layer) stops and turns back: that is separation, and the losses rise sharply. The ratio W₂/W₁, here ${f(T.DH, 2)}, measures how much the blade passage slows the flow. At this tip the relative flow arrives just faster than sound (relative Mach number about ${f(T.Mrel, 2)}), so part of the slowing happens suddenly, across a shock wave, and the rest in the widening passage. The limit idea is the same.` },
 { ch: 3, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
   ask: { q: `de Haller’s rule of thumb: below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate. Our tip is at ${f(T.DH, 2)}. Spin the fan slower but demand the same work. The ratio…`, choices: ['rises', 'falls', 'stays the same'], ans: 1,
     whyNot: ['A slower blade needs more swirl for the same work, so more turning and more slow-down, not less.', '', 'The work is the same, but it is now made with a lower U, so the swirl, and the triangle, must change.'],
@@ -84,9 +84,9 @@ window.LESSON = {
   chapters: [`${f(MW, 1)} MW`, 'Derive it', 'The tip', 'What the blade feels'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Euler: Δh₀ = U₂Vθ₂ − U₁Vθ₁. You derived it from torque × ω.', 'Swirl needed = work ÷ blade speed.', 'Relative swirl = U − Vθ₂ sets the angle the blade sees.', `The blade slows the relative flow; below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate (de Haller’s rule of thumb).`],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
-  calc: { MW, cars: M.cars, carKW: M.A.CAR_KW, eFan: M.eFan, U: T.U, Cx: M.Cx, W1: T.W1, b1: T.b1, FPR: M.FPR, KJ, Vt: T.Vt, dh: M.dh, Wt: T.Wt, b2: T.b2, turn: T.turn, W2: T.W2, DH: T.DH, DHmin: M.A.DH_MIN, Vt_frac: T.Vt / T.U },
+  calc: { MW, cars: M.cars, carKW: M.A.CAR_KW, eFan: M.eFan, U: T.U, Cx: M.Cx, W1: T.W1, b1: T.b1, FPR: M.FPR, KJ, Vt: T.Vt, dh: M.dh, Wt: T.Wt, b2: T.b2, turn: T.turn, W2: T.W2, DH: T.DH, DHmin: M.A.DH_MIN, Vt_frac: T.Vt / T.U, Mrel: T.Mrel, a2: Math.atan(T.Vt / M.Cx) * 180 / Math.PI },
   lit: [0, 1, 2, 4, 30, 0.72, 1000],
-  asserts: [['less than a third of the blade speed', T.Vt < T.U / 3], ['the blade slows the relative flow', T.W2 < T.W1], ['the tip passes de Haller', T.DH >= M.A.DH_MIN], ['the tip is supersonic relative to the blade', T.Mrel > 1]],
+  asserts: [['less than a third of the blade speed', T.Vt < T.U / 3], ['the tip relative flow is just supersonic', T.Mrel > 1 && T.Mrel < 1.5], ['the blade slows the relative flow', T.W2 < T.W1], ['the tip passes de Haller', T.DH >= M.A.DH_MIN], ['the tip is supersonic relative to the blade', T.Mrel > 1]],
   referee: [['Cx', 'fan.Cx', 0.01], ['U', 'fan.Utip', 0.001], ['Vt', 'fan.dCt', 0.01], ['W1', 'fan.W1', 0.01], ['W2', 'fan.W2', 0.01], ['b1', 'fan.beta1', 0.01], ['b2', 'fan.beta2', 0.01], ['MW', 'powerFanBypassMW', 0.005]]
 };
 })();

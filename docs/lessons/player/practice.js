@@ -35,7 +35,7 @@ const COMMON = (v, unit, ctx) => {
   const u = unit || '', out = [];
   if (/J|W|N\b|kN|lbf|Pa/.test(u)) out.push([v * 1000, '1,000 times too big: check the k (kilo) prefixes, for example kJ against J.'], [v / 1000, '1,000 times too small: check the k (kilo) prefixes, for example kJ against J.']);
   if (/rpm|rev\/s|rad\/s|m\/s/.test(u) && /rpm|rev/.test(ctx)) out.push([v * 60, '60 times too big: rpm is per minute; divide by 60 s/min.'], [v / 60, '60 times too small: rpm is per minute; rev/s is per second.'], [v * 2 * Math.PI, '2π times too big: check rad/s against rev/s (one revolution is 2π radians).'], [v / (2 * Math.PI), '2π times too small: check rev/s against rad/s (one revolution is 2π radians).']);
-  if (/diameter|radius|\bD\b/.test(ctx) && /m\/s|rpm|m²|m\b/.test(u)) out.push([v * 2, 'Twice too big: check the diameter against the radius.'], [v / 2, 'Half: check the diameter against the radius.']);
+  if (/diameter|radius|\bD\b/.test(ctx) && /m\/s|rpm|m²|m\b/.test(u)) out.push([v * 2, 'Twice the right value: check the diameter against the radius.'], [v / 2, 'Half the right value: check the diameter against the radius.']);
   if (v !== 0) out.push([-v, 'Right size, wrong sign: check the direction each quantity is counted in.']);
   return out;
 };
@@ -47,13 +47,13 @@ const vu = s => ((s.tol4 || (s.unit === '' && Math.abs(s.v) < 3 && Math.abs(s.v 
 /* phone number pads (iOS) have no minus key: a ± button beside any box whose answer is negative */
 const pm = (on, lab, dis) => on ? `<button type="button" class="mini pm" aria-label="Change the sign of ${lab}"${dis ? ' disabled' : ''}>±</button>` : '';
 /* also the last items of earlier visits, so a review never repeats yesterday's formula */
-const fresh = (S, id, o, avoid = []) => { const seen = [...(recent[id] || []), ...((ST.skills[id] || {}).recent || [])]; let P; for (let i = 0; i < 30; i++) { P = S.gen(mulberry(seed()), o); if (S.kind !== 'formula' && !avoid.length) break; if (!seen.includes(P.variant) && !avoid.includes(P.variant)) break; } return P; };
-const remember = (id, v) => { const a = recent[id] || (recent[id] = []); a.push(v); if (a.length > 3) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-3); } };
+const fresh = (S, id, o, avoid = []) => { const seen = [...(recent[id] || []), ...((ST.skills[id] || {}).recent || [])]; let P; for (let i = 0; i < 40; i++) { P = S.gen(mulberry(seed()), o); if (o && o.first) break; if (o && o.solo && P.easy && i < 39) continue; if (!seen.includes(P.variant) && !avoid.includes(P.variant)) break; } return P; };
+const remember = (id, v) => { const n = SK[id] && SK[id].kind === 'formula' ? 6 : 3, a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
 function item(el, id, stage, done, meta, opts = {}) {
-  const S = SK[id], formula = S.kind === 'formula', P = opts.P || fresh(S, id, { first: !formula && stage < 1 }, formula ? [] : []);   // the worked example is the first machine; guided items already meet the others
+  const S = SK[id], formula = S.kind === 'formula', P = opts.P || fresh(S, id, { first: !formula && stage < 1, solo: stage >= 2 }, []);   // the worked example is the first machine; guided items already meet the others
   remember(id, P.variant);
   window.__practice = { id, P, stage };   // for the browser checks
   const multi = !formula && stage >= 2 && !!P.multi;
@@ -131,13 +131,14 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (rd.ask) return { msg: rd.ask, close: true };
     const vv = (final && P.absOK) ? Math.abs(rd.v) : rd.v;
     if (ok(vv)) return null;
-    const t = slip(vv);
+    if (LP.isCut(vv, ans)) return { msg: 'Close: that is the answer cut off, not rounded. Give at least 3 significant figures, rounding the last one.', close: true };
+    const t = LP.isRounding(vv, ans) ? null : slip(vv);
     if (t) return { msg: t[1], trap: true };
     if (LP.isRounding(vv, ans)) return { msg: tol <= 6e-4 && Math.abs(ans) < 10 ? 'Close: that is the answer rounded. A ratio near 1 needs 4 decimal places (for example 1.1445), because the next step raises it to a power.' : CLOSE, close: true };
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: filled || chain ? 'Near, but not a rounding of the answer. If you used a rounded value from an earlier step, use its full value; otherwise look for a small slip in one step.' : 'Near, but not a rounding of the answer. Keep full precision through every step (do not round in the middle); otherwise look for a small slip.' };
     return { msg: 'Check each step, units included.' };
   };
-  const miss = m => m.empty ? say(m.msg, true) : m.close ? say(`${m.msg} This one does not count against you.`, true) : wrong(m.msg);
+  const miss = m => m.empty ? say(m.msg, true) : m.close ? say(`${m.msg} This one is not marked wrong.`, true) : wrong(m.msg);
   // after the number, a verdict (pass or fail): a wrong verdict costs a retry
   const verdictThen = () => {
     fb.hidden = true;
@@ -160,10 +161,10 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   if (solo && formula) $('form.final').onsubmit = e => {
     e.preventDefault(); const src = $('form.final input').value.trim(); if (!src) return;
-    let ok; try { ok = LP.formulaMatch(src, P.expr, P.vars); } catch (err) { return say(`<strong>${esc(LP.formulaHint(src) || err.message + '.')}</strong> Use only ${Object.keys(P.vars).map(LP.prettyVar).join(', ')}, numbers, + − × ÷ ^ and brackets. This one does not count against you.`, true); }
-    if (ok) { say((st.wrong ? '<strong>Right.</strong>' : '<strong>Right, first time.</strong>') + (ok === 'loose' ? ' ' + LP.LOOSE : '')); return end(true); }
+    let ok; try { ok = LP.formulaMatch(src, P.expr, P.vars); } catch (err) { return say(`<strong>${esc(LP.formulaHint(src) || err.message + '.')}</strong> Use only ${Object.keys(P.vars).map(LP.prettyVar).join(', ')}, numbers, + − × ÷ ^ and brackets. This one is not marked wrong.`, true); }
+    if (ok) { say((st.wrong || st.hints ? '<strong>Right.</strong>' : '<strong>Right, first time.</strong>') + (ok === 'loose' ? ' ' + LP.LOOSE : '')); return end(true); }
     const t = (P.traps || []).find(([f]) => { try { return LP.sameFormula(src, f, P.vars); } catch (err) { return false; } });
-    wrong(t ? t[1] : 'Check it line by line on the scratch pad: write the first line, then do one thing to both sides at a time.');
+    wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : 'Check it line by line on the scratch pad: write the first line, then do one thing to both sides at a time.');
   };
   else if (solo) $('form.final').onsubmit = e => {
     e.preventDefault();
@@ -172,7 +173,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     miss(m);
   };
   else {
-  const stepTol = (s, i) => i === n - 1 ? P.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);   // angles to 0.2°, as final answers
+  const stepTol = (s, i) => i === n - 1 ? P.tol : s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);   // angles to 0.2°, as final answers
   const checkStep = (f, quiet) => {
     const li = f.closest('li'), i = +li.dataset.i, s = P.steps[i], inp = f.querySelector('input');
     const last = i === n - 1;
@@ -186,10 +187,10 @@ function item(el, id, stage, done, meta, opts = {}) {
     const bad = res.filter(([, m]) => m && !m.empty), empty = res.filter(([, m]) => m && m.empty);
     el.querySelectorAll('.stepfb').forEach(x => x.remove());
     const first = bad.findIndex(([, m]) => m.trap);   // one slip early in the chain moves every later box: say it once, and point back to it
-    if (first >= 0) bad.forEach(([, m], j) => { if (j > first && !m.trap && !m.close) m.msg = 'This follows from the slip above: correct that one and this box changes too.'; });
+    if (first >= 0) bad.forEach(([, m], j) => { if (j > first && m.trap) m.msg = 'This follows from the slip above: correct that step, then work this box out again.'; });
     forms.forEach((f, j) => { const m = res[j][1]; if (m && !m.empty) { const n = document.createElement('p'); n.className = 'stepfb'; n.id = 'sf' + j + Math.random().toString(36).slice(2, 6); n.textContent = m.msg.replace(/<[^>]+>/g, ''); f.after(n); f.querySelector('input').setAttribute('aria-describedby', n.id); } });   // each message also sits under its own box
     if (empty.length && !bad.length) return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, true);
-    if (bad.length) { if (bad.every(([, m]) => m.close)) say(`${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')} This does not count against you.`, true); else { st.wrong++; say(`<strong>Not yet.</strong><br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>Correct those and mark again.`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
+    if (bad.length) { if (bad.every(([, m]) => m.close)) say(`${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')} These are not marked wrong.`, true); else { st.wrong++; say(`<strong>Not yet.</strong><br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>Correct those and mark again.`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
     if (!el.querySelector('.chain li.blank')) verdictThen();
   };
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
@@ -239,18 +240,18 @@ function grade(id, r, inReview) {
     else if (r.ok && r.retries <= 1 && !r.hints && !r.sol) { s.box = 0; note = 'Right on the second try: still mastered, and it comes back tomorrow for another look.'; s.last = 'helped'; }
     else { s.box = 0; s.stage = 1; s.streak = 0; s.mastered = false; s.last = 'faded'; note = `This skill goes back to ${formula ? 'formulas with the first line given' : 'guided practice'} for a few problems. That is how review works: it finds what has faded.`; }
     s.due = now() + GAPS[Math.max(0, s.box)] * DAY;
-  } else if (r.intro) { note = 'That was this method’s first appearance, so it was guided and does not count towards the streak.'; }
-  else if (r.stage === 0) { if (r.ok) { s.stage = 1; note = formula ? 'Next one: the first line is given, the rest is yours.' : 'Next one: guided. The step names are the plan; “Show how” reveals a step if you need it.'; } }
+  } else if (r.intro) { note = r.clean ? 'That was this method’s first appearance, so it was guided and is not counted in the streak.' : 'That method was new. It comes back guided once more, until you get it right first time.'; }
+  else if (r.stage === 0) { if (r.ok) { s.stage = 1; note = formula ? 'Next one: the first line is given, the rest is yours.' : 'Next one: guided. The step names show the plan; “Show how” shows a step if you need it.'; } }
   else if (r.stage === 1) {
-    if (r.clean) { s.stage = 2; note = 'Clean. Next one: on your own. Three clean answers in a row master the skill.'; }
-    else note = r.ok ? `Right${r.hints ? ', with some help' : ' on a later try'}. One more guided problem; when you get one right first time with no help, you move on to your own.` : 'Another guided problem next.';
+    if (r.clean) { s.stage = 2; note = 'Clean. From now on you work on your own; a method you have not met yet is shown guided once first. Three clean answers on your own master the skill.'; }
+    else note = r.ok ? `Right${r.hints ? ', with some help' : ' on a later try'}. One more guided problem; when you get one right first time with no help, you move on to problems on your own.` : 'Another guided problem next.';
   }
   else if (r.clean) {
     s.streak++;
     if (s.streak >= NEED && !s.mastered) { s.mastered = true; s.box = 0; s.due = now() + GAPS[0] * DAY; note = `<strong>Skill mastered ✓</strong> ${dots(NEED)} It comes back for review tomorrow.`; }
-    else note = `${dots(s.streak)} ${s.streak} of ${NEED} clean in a row.`;
+    else note = `${dots(s.streak)} ${s.streak} of ${NEED} clean answers.`;
   }
-  else if (r.ok && r.retries === 1 && !r.hints) note = `Right on the second try. Your streak stays where it was: ${dots(s.streak)}. Only first-try answers without hints add to it.`;
+  else if (r.ok && r.retries === 1 && !r.hints) note = `Right on the second try. The count pauses where it was: ${dots(s.streak)}. Only first-try answers without hints add to it.`;
   else if (r.ok) { const had = s.streak; s.streak = Math.max(0, s.streak - 1); note = had ? `Right, with help, so the streak goes down by one: ${dots(s.streak)}. A clean answer is right first try, with no hints.` : `Right, with help. The streak starts on your next clean answer (right first try, no hints): ${dots(0)}.`; }
   else { s.streak = 0; s.stage = 1; note = 'Read the worked solution. The next one is guided again, then back on your own.'; }
   changed();
@@ -268,11 +269,11 @@ function ladder(el, ids, opts = {}) {
     // each skill's first on-your-own problem on a new machine is shown guided first
     const S = SK[id], formula = S.kind === 'formula';
     let P0 = null, newKind = false;
-    if (!formula && s.stage >= 2) { P0 = fresh(S, id, {}); s.seen = s.seen || []; if (P0.kind !== 'one' && !s.seen.includes(P0.kind) && s.seen.length) newKind = true; }
-    const go = item(el, id, newKind ? 1 : s.stage, r => { if (r.kind) { const zs = sk(id); zs.seen = zs.seen || []; if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); } const note = grade(id, r, false); const z = sk(id), sp = el.querySelector('.streak'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers in a row on your own`); } return note; }, meta, { P: P0, newKind });
+    if (!formula && s.stage >= 2) { P0 = fresh(S, id, { solo: true }); s.seen = s.seen || []; if (P0.kind !== 'one' && !s.seen.includes(P0.kind) && s.seen.length) newKind = true; }
+    const go = item(el, id, newKind ? 1 : s.stage, r => { if (r.kind && (!r.intro || r.clean)) { const zs = sk(id); zs.seen = zs.seen || []; if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); } const note = grade(id, r, false); const z = sk(id), sp = el.querySelector('.streak'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers in a row on your own`); } return note; }, meta, { P: P0, newKind });
     // any skill, in any order
     const nav = document.createElement('nav'); nav.className = 'skillnav'; nav.setAttribute('aria-label', SK[ids[0]].depth ? 'Choose an exam-depth skill' : 'Choose a skill');
-    nav.innerHTML = `<span>Jump to skill:</span>${ids.map((x, j) => `<button type="button" data-s="${x}" aria-current="${x === id}" aria-label="Skill ${j + 1}: ${esc(SK[x].title)}${sk(x).mastered ? ', mastered' : ''}" title="${esc(SK[x].title)}">${j + 1}${sk(x).mastered ? ' ✓' : ''}</button>`).join('')}`;
+    nav.innerHTML = `<span>Jump to skill:</span>${ids.map((x, j) => `<button type="button" data-s="${x}" aria-current="${x === id}" aria-label="Skill ${j + 1}: ${esc(SK[x].title)}${sk(x).mastered ? ', mastered' : ''}" title="${esc(SK[x].title)}">${SK[ids[0]].depth ? 'Exam ' : ''}${j + 1} · ${esc(SK[x].short || SK[x].title.replace(/ \(.*\)$/, ''))}${sk(x).mastered ? ' ✓' : ''}</button>`).join('')}`;
     el.querySelector('.item').appendChild(nav);
     nav.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.s; if (sk(cur).mastered) { const z = sk(cur); z.mastered = false; z.streak = 0; z.stage = 2; changed(); } run(); });
     go.onclick = run;
@@ -289,13 +290,13 @@ function review(el, opts = {}) {
       const next = Object.values(ST.skills).filter(s => s.mastered).map(s => s.due).sort((a, b) => a - b)[0];
       const faded = log.filter(([, r]) => r === 'faded').map(([id]) => id), held = log.filter(([, r]) => r === 'held').map(([id]) => SK[id].title), helped = log.filter(([, r]) => r === 'helped').map(([id]) => SK[id].title);
       const unitLink = id => opts.units && opts.units[SK[id].unit] ? `<a href="${opts.units[SK[id].unit]}">${SK[id].title}</a> (${SK[id].unit})` : SK[id].title;
-      el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${q.length ? `<strong>Review done: ${q.length} item${q.length > 1 ? 's' : ''}.</strong> ${held.length ? `Held, right first time: ${held.join(', ')}. ` : ''}${helped.length ? `Right on the second try, back tomorrow: ${helped.join(', ')}. ` : ''}${faded.length ? `Faded, back to guided practice: ${faded.map(unitLink).join(', ')}. ` : ''}` : '<strong>Nothing due.</strong> '}${next ? `Next review in ${days(Math.max(1, Math.round((next - now()) / DAY)))}.` : 'Master a skill and it will come back here.'}</p>${faded.length && opts.units && opts.units[SK[faded[0]].unit] ? `<p><a class="btn primary" href="${opts.units[SK[faded[0]].unit]}">Practise ${SK[faded[0]].title} now ›</a></p>` : ''}${opts.back ? `<p><a class="btn" href="${opts.back.href}">${opts.back.label}</a></p>` : ''}</div>`;
+      el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${q.length ? `<strong>Review done: ${q.length} item${q.length > 1 ? 's' : ''}.</strong> ${held.length ? `Still remembered, right first time: ${held.join(', ')}. ` : ''}${helped.length ? `Right on the second try, back tomorrow: ${helped.join(', ')}. ` : ''}${faded.length ? `Faded, back to guided practice: ${faded.map(unitLink).join(', ')}. ` : ''}` : '<strong>Nothing due.</strong> '}${next ? `Next review in ${days(Math.max(1, Math.round((next - now()) / DAY)))}.` : 'Master a skill and it will come back here.'}</p>${faded.length && opts.units && opts.units[SK[faded[0]].unit] ? `<p><a class="btn primary" href="${opts.units[SK[faded[0]].unit]}">Practise ${SK[faded[0]].title} now ›</a></p>` : ''}${opts.back ? `<p><a class="btn" href="${opts.back.href}">${opts.back.label}</a></p>` : ''}</div>`;
       el.querySelector('.ctx').focus();
       opts.onDone?.(); return;
     }
     const id = q[k];
     // mixed and unlabelled: choosing the method is part of the review
-    const go = item(el, id, 2, r => { const note = grade(id, r, true); log.push([id, sk(id).last]); return note; }, `<span>Review ${k + 1} of ${q.length}</span>`);
+    const go = item(el, id, 2, r => { const note = grade(id, r, true); log.push([id, sk(id).last]); return note; }, `<h2 class="rv">Review ${k + 1} of ${q.length}</h2>`);
     go.onclick = () => { k++; run(); };
   };
   run();
@@ -321,14 +322,14 @@ function check(el, ids, opts = {}) {
 function design(el, c) {
   el.innerHTML = `<div class="item design">
     <p class="ctx">${c.brief}</p>
-    <form class="num-row predict"><label>${c.predict || 'Your prediction'} =</label> <input inputmode="decimal" aria-label="Your prediction in ${esc(c.unit)}"> <span>${c.unit}</span> <button class="btn primary" type="submit">Save my prediction</button></form>
-    <p class="fbp" aria-live="polite"></p>
+    <form class="num-row predict"><label>${c.predict || 'Your prediction'} =</label> <input inputmode="decimal" aria-label="Your prediction in ${esc(c.unit)}" aria-describedby="dfbp"> <span>${c.unit}</span> <button class="btn primary" type="submit">Save my prediction</button></form>
+    <p class="fbp" id="dfbp" aria-live="polite"></p>
     <div class="model" hidden>
-      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-1" aria-label="${c.slider.step} ${c.slider.unit} slower">−${c.slider.step}</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="${c.slider.step} ${c.slider.unit} faster">+${c.slider.step}</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="${10 * c.slider.step} ${c.slider.unit} slower">−${10 * c.slider.step}</button><button type="button" class="mini" data-d="-1" aria-label="${c.slider.step} ${c.slider.unit} slower">−${c.slider.step}</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="${c.slider.step} ${c.slider.unit} faster">+${c.slider.step}</button><button type="button" class="mini" data-d="10" aria-label="${10 * c.slider.step} ${c.slider.unit} faster">+${10 * c.slider.step}</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
       <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
       <p class="sum" aria-live="polite"></p>
-      <form class="num-row final"><label>${c.ask} =</label> <input inputmode="decimal" aria-label="${esc(c.ask)} in ${esc(c.unit)}"> <span>${c.unit}</span> <button class="btn primary" type="submit">Check</button></form>
-      <p class="fb" hidden aria-live="polite"></p>
+      <form class="num-row final"><label>${c.ask} =</label> <input inputmode="decimal" aria-label="${esc(c.ask)} in ${esc(c.unit)}" aria-describedby="dfb"> <span>${c.unit}</span> <button class="btn primary" type="submit">Check</button></form>
+      <p class="fb" id="dfb" hidden aria-live="polite"></p>
       <div class="whyq" hidden></div>
     </div>
   </div>`;
@@ -340,9 +341,13 @@ function design(el, c) {
     $('.dpic').innerHTML = m.svg; $('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
     clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) $('.sum').textContent = `${txt}: ${m.summary || ''}`; }, 600);   // the slider already speaks its value text
   };
+  // the usual reading only: a point is a decimal point, "2,280" is a thousands comma, "2,4" is a decimal comma
+  const usual = raw => { const r = LP.nums(raw); if (!r.length) return NaN; return /,\d{3}(?!\d)/.test(raw) && !/\./.test(raw) ? Math.max(...r) : r[0]; };
+  const tooSmall = (raw, v) => v < c.slider.min / 2 ? `“${esc(raw.trim())}” reads as ${+v.toPrecision(4)} ${c.unit}. Type the whole speed in ${c.unit}, for example ${LP.f(c.slider.value)}.` : '';
   $('form.predict').onsubmit = e => {
-    e.preventDefault(); const v = LP.num($('form.predict input').value, c.answer);
+    e.preventDefault(); const raw = $('form.predict input').value, v = usual(raw);
     if (!Number.isFinite(v)) { $('.fbp').textContent = 'Type a number first: your best estimate is fine.'; return; }
+    if (tooSmall(raw, v)) { $('.fbp').innerHTML = tooSmall(raw, v); return; }
     if (c.maxPredict && v > c.maxPredict) { $('.fbp').innerHTML = c.tooHigh; return; }
     pred = v; $('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
     $('.fbp').innerHTML = `<strong>Prediction saved: ${LP.f(v)} ${c.unit}.</strong> ${c.afterPredict || 'Now test it on the model.'}`;
@@ -351,9 +356,10 @@ function design(el, c) {
   rng.oninput = draw;
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = +rng.value + b.dataset.d * c.slider.step; draw(); });
   $('form.final').onsubmit = e => {
-    e.preventDefault(); const v = LP.num($('form.final input').value, c.answer);
+    e.preventDefault(); const raw = $('form.final input').value, v = usual(raw);
     fb.hidden = false;
     if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number first.'; return; }
+    if (tooSmall(raw, v)) { fb.classList.add('bad'); fb.innerHTML = tooSmall(raw, v); return; }
     if (v >= c.lo && v <= c.hi) {
       fb.classList.remove('bad');
       const off = pred - c.answer, pnote = Math.abs(off) <= 50 ? `Your prediction, ${LP.f(pred)} ${c.unit}, was within 50 ${c.unit}: well reasoned.` : `Your prediction was ${LP.f(pred)} ${c.unit}, ${LP.f(Math.abs(off))} ${c.unit} ${off > 0 ? 'too fast' : 'too slow'}.`;

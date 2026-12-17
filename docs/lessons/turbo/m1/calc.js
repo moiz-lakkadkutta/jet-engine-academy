@@ -30,7 +30,7 @@ let lo = 1000, hi = N1;               // lowest rpm that still passes de Haller
 for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (tip(m).DH >= A_.DH_MIN) hi = m; else lo = m; }
 /* the velocity triangles, drawn to scale: axial to the right, the blade moving down the page.
    Inlet: W₁ + U = V₁ (= Cx, no swirl). Exit: W₂ + U = V₂; the swirl Vθ₂ points the way the blade moves (down).
-   o.out adds the exit triangle; o.hideB2 hides β₂; o.sketch labels with symbols only, for practice problems. */
+   o.out adds the exit triangle; o.hideB2 hides β₂; o.noV2 leaves out V₂ and α₂ (they come one step later); o.wt labels the relative swirl U − Vθ₂; o.sketch labels with symbols only, for practice problems. */
 const svg = (t, o = {}) => {
   const s = 230 / 470, ox = 60, oy = 250, X = v => ox + v * s, Y = v => oy - v * s, f = (v, d = 1) => LP.f(v, d), sk = o.sketch;
   const cxv = t.Cx_ ?? Cx, cx = X(cxv), a2 = Math.atan(t.Vt / cxv) * 180 / Math.PI;
@@ -41,15 +41,15 @@ const svg = (t, o = {}) => {
   const arc = (r, deg, down, cls) => { const a = deg * Math.PI / 180, ex = ox + r * Math.cos(a), ey = oy + (down ? 1 : -1) * r * Math.sin(a); return `<path d="M${ox + r} ${oy}A${r} ${r} 0 0 ${down ? 1 : 0} ${ex} ${ey}" class="arc ${cls}"/>`; };
   const ang = (r, deg, down, cls, lab) => `${arc(r, deg, down, cls)}<text x="${ox + (r + 6) * Math.cos(deg * Math.PI / 360)}" y="${oy + (down ? 1 : -1) * (r + 6) * Math.sin(deg * Math.PI / 360) + (down ? 14 : -2)}" class="${cls} al">${lab}</text>`;
   return `<svg viewBox="0 0 380 ${o.out ? 380 : 300}" role="img" aria-label="Velocity triangles: axial speed Cx ${f(cxv)} m/s, blade speed U ${f(t.U)} m/s pointing the way the blade moves, relative inlet W₁${sk ? '' : ` ${f(t.W1)} m/s at β₁ ${f(t.b1)}°`}${o.out ? `. Exit: swirl Vθ₂ ${f(t.Vt)} m/s in the blade’s direction, absolute V₂ at α₂, relative W₂${sk || o.hideB2 ? ' at β₂, unknown' : ` ${f(t.W2)} m/s at β₂ ${f(t.b2)}°`}` : ''}"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
-  <style>.tri line{stroke-width:3}.tri text{font:19px var(--f-ui);stroke:none}.tri .al{font-size:16px}.tri .arc{fill:none;stroke-width:2}.k{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}.w1{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}.w2{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}.c2{stroke:var(--tri-3,var(--ink-3));fill:var(--tri-3,var(--ink-3))}.ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}</style>
+  <style>.tri line{stroke-width:3}.tri text{font:19px var(--f-ui);stroke:none}.tri .al{font-size:16px}.tri .arc{fill:none;stroke-width:2}.tri .br{stroke-width:5;opacity:.55}.k{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}.w1{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}.w2{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}.c2{stroke:var(--tri-3,var(--ink-3));fill:var(--tri-3,var(--ink-3))}.ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}</style>
   <g class="tri"><line x1="${ox - 30}" y1="${oy}" x2="370" y2="${oy}" class="ax"/><text x="${ox - 50}" y="${oy - 8}" class="k">axis →</text>
   ${ln(ox, oy, cx, oy, 'k', L('Cx', cxv), cx + 8, oy + 6)}
-  ${ln(cx, Y(t.U), cx, oy, 'k', L('U', t.U, ' ↓ blade'), cx + 8, Y(t.U * 0.25) + 6)}
-  ${ang(34, t.b1, false, 'w1', 'β₁')}${o.out ? ang(62, o.hideB2 || sk ? t.b2 : t.b2, false, 'w2', 'β₂') + ang(46, a2, true, 'c2', 'α₂') : ''}
+  ${ln(cx, Y(t.U), cx, oy, 'k', L('U', t.U, ' ↓ blade'), cx + 8, Y(t.U * (o.wt ? 0.85 : 0.25)) + 6)}${o.wt ? `<line x1="${cx - 6}" y1="${Y(t.Wt)}" x2="${cx - 6}" y2="${oy}" class="w2 br"/><text x="${cx + 8}" y="${Y(t.Wt * 0.5) + 6}" class="w2">Wθ₂ = U − Vθ₂ ${f(t.Wt)}</text>` : ''}
+  ${ang(34, t.b1, false, 'w1', 'β₁')}${o.out ? ang(62, o.hideB2 || sk ? t.b2 : t.b2, false, 'w2', 'β₂') + (o.noV2 ? '' : ang(46, a2, true, 'c2', 'α₂')) : ''}
   ${ln(ox, oy, cx, Y(t.U), 'w1', sk ? 'W₁ · β₁' : `W₁ ${f(t.W1)} · β₁ ${f(t.b1)}°`, ox + 4, Y(t.U) - 8)}
   ${o.out ? ln(ox, oy, cx, Y(t.Wt), 'w2', sk || o.hideB2 ? (sk ? 'W₂ · β₂ = ?' : `W₂ ${f(t.W2)} · β₂ = ?`) : `W₂ ${f(t.W2)} · β₂ ${f(t.b2)}°`, cx + 8, Y(t.Wt) + 6)
     + ln(cx, oy, cx, yV2, 'c2', L('Vθ₂', t.Vt, ' ↓'), cx + 8, (oy + yV2) / 2 + 6)
-    + ln(ox, oy, cx, yV2, 'c2', sk ? 'V₂ · α₂' : `V₂ · α₂ ${f(a2)}°`, ox + (cx - ox) * 0.25, yV2 + 26) : ''}
+    + (o.noV2 ? '' : ln(ox, oy, cx, yV2, 'c2', sk ? 'V₂ · α₂' : `V₂ · α₂ ${f(a2)}°`, ox + (cx - ox) * 0.25, yV2 + 26)) : ''}
   </g></svg>`;
 };
 const Nfirst = Math.ceil(hi / 10) * 10;   // the first speed on the 10 rpm slider that passes
