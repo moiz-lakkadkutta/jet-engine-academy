@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn the formula round · narrated lesson (pilot)</title>
+<!-- Pilot: a narrated whiteboard lesson. Serve from the repo root (python3 -m http.server) so the kit paths resolve. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../kit/ui/tokens.css">
+<script src="../../../kit/reference/reference.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html{height:100%}
+  body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--f-ui);font-size:var(--fs-body);display:grid;grid-template-rows:auto auto 1fr auto auto;min-height:100%}
+  button,input{font:inherit}
+  button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+  header{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line)}
+  header h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-h3);margin:0;flex:1}
+  header .tag{font-size:var(--fs-min);color:var(--ink-3)}
+
+  nav.chapters{display:flex;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);overflow-x:auto;min-height:60px;align-items:center}
+  nav.chapters button{flex:0 0 auto;min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:var(--fs-min);cursor:pointer}
+  nav.chapters button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+  main{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-5);padding:var(--sp-5) var(--sp-4);min-height:340px}
+  .board{position:relative;width:100%;max-width:920px;min-height:150px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,var(--stage-glow) 0%,transparent 70%)}
+  #eq{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:.28em;font-family:var(--f-serif);font-size:clamp(28px,6.5vw,60px);line-height:1.1;white-space:nowrap}
+  #ghosts{position:absolute;inset:0;pointer-events:none;font-family:var(--f-serif);font-size:clamp(28px,6.5vw,60px);line-height:1.1}
+  #ghosts .tk{position:absolute;margin:0}
+  .side{display:inline-flex;align-items:center;gap:.22em}
+  .frac{display:inline-flex;flex-direction:column;align-items:center}
+  .frac>.num,.frac>.den{display:inline-flex;align-items:center;gap:.18em;padding:0 .15em}
+  .frac>.num{border-bottom:2px solid var(--ink);padding-bottom:.08em}
+  .frac>.den{padding-top:.08em}
+  .tk{display:inline-block;position:relative;transition:color var(--t-med)}
+  .tk.v{font-style:italic}
+  .tk.o{color:var(--ink-2)}
+  .tk.u{font-family:var(--f-mono);font-size:.5em;color:var(--ink-2)}
+  .tk.n{font-family:var(--f-mono);font-size:.62em}
+  .tk.hl{color:var(--accent-text)}
+  .tk.hl::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:2px;background:var(--accent-text)}
+  .tk.st{color:var(--ink-3)}
+  .tk.st::before{content:"";position:absolute;left:-8%;right:-8%;top:50%;height:3px;background:var(--ink-2);transform:rotate(-18deg);animation:strike .45s var(--ease-out) both}
+  @keyframes strike{from{transform:rotate(-18deg) scaleX(0)}to{transform:rotate(-18deg) scaleX(1)}}
+
+  .scale{width:min(420px,90%);height:auto;transition:opacity var(--t-med)}
+  .scale[hidden]{display:none}
+  .scale .pan{transition:transform .7s var(--ease-io)}
+  .scale .beam{transition:transform .7s var(--ease-io);transform-origin:200px 50px}
+  .scale text{fill:var(--ink);font-family:var(--f-serif);font-size:22px;font-style:italic}
+
+  .ask{width:100%;max-width:640px;background:var(--sheet);color:var(--s-ink);border-radius:var(--r-l);padding:var(--sp-5);box-shadow:var(--shadow-pop)}
+  .ask[hidden]{display:none}
+  .ask h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-4)}
+  .ask .choices{display:grid;gap:var(--sp-2)}
+  .ask .choices button{min-height:var(--ctl-h);text-align:left;padding:var(--sp-2) var(--sp-4);border-radius:var(--r-m);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-family:var(--f-serif);font-size:20px}
+  .ask .choices button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .ask .num-row{display:flex;gap:var(--sp-2);align-items:center}
+  .ask input{min-height:var(--ctl-h);width:9em;padding:0 var(--sp-3);border-radius:var(--r-m);border:var(--s-border);background:var(--surface);color:var(--s-ink)}
+  .ask .fb{margin:var(--sp-4) 0 0;color:var(--s-ink-2);line-height:1.5}
+  .ask .fb strong{color:var(--s-ink)}
+  .ask .go{margin-top:var(--sp-4)}
+  .ask.wide{max-width:920px}
+  .ask .fb.bad strong{color:var(--s-accent-text)}
+  .ask .row2{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-4)}
+  .ask .tool{min-height:40px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-size:var(--fs-min)}
+  .ask .tool[aria-expanded="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .ask .panels{display:grid;gap:var(--sp-3);margin-top:var(--sp-3)}
+  @media (min-width:760px){.ask .panels.two{grid-template-columns:1fr 1fr}}
+  .ask .panel{background:var(--tile);border-radius:var(--r-m);padding:var(--sp-3)}
+  .ask .panel h3{margin:0 0 var(--sp-2);font-size:var(--fs-min);font-weight:600;color:var(--s-ink-2)}
+  .ask .hints{margin:var(--sp-3) 0 0;padding-left:1.2em;color:var(--s-ink-2);line-height:1.5}
+  .pad canvas{display:block;width:100%;height:200px;background:var(--surface);border-radius:var(--r-s);border:var(--s-border);touch-action:none;cursor:crosshair}
+  .pad textarea{width:100%;min-height:64px;margin-top:var(--sp-2);border-radius:var(--r-s);border:var(--s-border);background:var(--surface);color:var(--s-ink);font-family:var(--f-mono);font-size:var(--fs-min);padding:var(--sp-2);resize:vertical}
+  .pad .pbar,.calc .chips{display:flex;gap:var(--sp-2);margin-top:var(--sp-2);flex-wrap:wrap}
+  .ask .mini{min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-size:var(--fs-min)}
+  .calc input{width:100%;min-height:var(--ctl-h);font-family:var(--f-mono);font-size:18px;text-align:right}
+  .calc .out{font-family:var(--f-mono);text-align:right;min-height:1.6em;margin:var(--sp-1) 0 var(--sp-2);color:var(--s-ink-2)}
+  .calc .out strong{color:var(--s-ink);font-size:20px}
+  .calc .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .calc .keys button{min-height:40px;border-radius:var(--r-s);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-family:var(--f-mono);font-size:15px}
+  .calc .keys button.eqk{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink)}
+  .calc .chips button{font-family:var(--f-mono)}
+
+  .caption{padding:0 var(--sp-4) var(--sp-3);display:flex;justify-content:center}
+  .caption p{max-width:820px;margin:0;font-size:clamp(17px,2.2vw,21px);line-height:1.5;color:var(--ink-3);text-align:center;min-height:3em}
+  .caption .s.on{color:var(--ink)}
+
+  .controls{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4) var(--sp-4);border-top:1px solid var(--line);background:var(--stage-raise);position:sticky;bottom:0;z-index:var(--z-bar)}
+  .track{display:flex;gap:3px;height:10px;cursor:pointer}
+  .track button{flex:1;border:0;padding:0;border-radius:2px;background:var(--line);cursor:pointer;min-width:4px}
+  .track button.done{background:var(--ink-3)}
+  .track button.now{background:var(--accent)}
+  .row{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+  .btn{min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+  .btn.primary{background:var(--ink);color:var(--stage);border-color:var(--ink);font-weight:600;min-width:7em}
+  .btn:disabled{opacity:.4;cursor:default}
+  .ask .btn{border-color:var(--s-line);color:var(--s-ink)}
+  .ask .btn.primary{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink)}
+  .spacer{flex:1}
+  .row label{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-min);color:var(--ink-2)}
+  select{min-height:36px;border-radius:var(--r-s);background:var(--stage);color:var(--ink);border:1px solid var(--line);padding:0 var(--sp-2)}
+  .count{font-size:var(--fs-min);color:var(--ink-3);font-family:var(--f-mono)}
+  @media (max-width:600px){header .tag{display:none}}
+  @media (prefers-reduced-motion:reduce){.scale .pan,.scale .beam{transition:none}.tk.st::before{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Turn the formula round</h1>
+  <span class="tag">Foundations · Tool 1 · narrated lesson (pilot)</span>
+</header>
+
+<nav class="chapters" aria-label="Chapters"></nav>
+
+<main>
+  <div class="board">
+    <div id="eq" role="img"></div>
+    <div id="ghosts" aria-hidden="true"></div>
+  </div>
+  <svg class="scale" viewBox="0 0 400 210" aria-hidden="true" hidden>
+    <polygon points="170,205 230,205 200,190" fill="var(--ink-3)"/>
+    <line x1="200" y1="50" x2="200" y2="196" stroke="var(--ink-3)" stroke-width="4"/>
+    <line class="beam" x1="70" y1="50" x2="330" y2="50" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="200" cy="50" r="7" fill="var(--ink)"/>
+    <g class="pan" id="panL">
+      <line x1="0" y1="0" x2="-45" y2="80" stroke="var(--ink-3)" stroke-width="2"/>
+      <line x1="0" y1="0" x2="45" y2="80" stroke="var(--ink-3)" stroke-width="2"/>
+      <path d="M-55 80 Q0 110 55 80 Z" fill="var(--stage-glow)" stroke="var(--ink)" stroke-width="2"/>
+      <text x="0" y="72" text-anchor="middle"></text>
+    </g>
+    <g class="pan" id="panR">
+      <line x1="0" y1="0" x2="-45" y2="80" stroke="var(--ink-3)" stroke-width="2"/>
+      <line x1="0" y1="0" x2="45" y2="80" stroke="var(--ink-3)" stroke-width="2"/>
+      <path d="M-55 80 Q0 110 55 80 Z" fill="var(--stage-glow)" stroke="var(--ink)" stroke-width="2"/>
+      <text x="0" y="72" text-anchor="middle"></text>
+    </g>
+  </svg>
+  <section class="ask" hidden aria-live="polite"></section>
+</main>
+
+<div class="caption"><p id="cap" aria-live="polite"></p></div>
+
+<div class="controls">
+  <div class="track" aria-label="Lesson steps"></div>
+  <div class="row">
+    <button class="btn" id="prev" aria-label="Previous step">‹</button>
+    <button class="btn primary" id="play">▶ Play</button>
+    <button class="btn" id="next" aria-label="Next step">›</button>
+    <button class="btn" id="again">Explain again, slower</button>
+    <span class="spacer"></span>
+    <span class="count" id="count"></span>
+    <label>Speed
+      <select id="rate"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select>
+    </label>
+    <label><input type="checkbox" id="voice" checked> Voice</label>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* ---------- numbers: ESN 011 from JetRef, the 450 m/s limit is this lesson's own made-up constraint ---------- */
+const D = JetRef.get('esn011.design.fanD');          // m
+const R = D / 2;                                        // tip radius, m
+const N1 = JetRef.get('esn011.takeoff.N1');           // rpm
+const VLIM = 450;                                       // m/s, lesson's assumed tip-speed limit
+const NMAX = 60 * VLIM / (2 * Math.PI * R);
+const VTIP = 2 * Math.PI * R * N1 / 60;
+const RANS = 60 * VLIM / (2 * Math.PI * N1);
+const LAP = 2 * Math.PI * R, LPS = VLIM / LAP;
+const f = (x, d = 0) => x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+const lapS = f(LAP, 2), lpsS = f(LPS, 1), rS = f(R, 2), dS = f(D, 2), n1S = f(N1), nmaxS = f(NMAX), vtipS = f(VTIP), ransS = f(RANS, 2), circS = f(2 * Math.PI * R, 2);
+
+/* ---------- equation states. token "key|text|class"; {f:[num,den]} is a fraction ---------- */
+const fr = (num, den) => ({ f: [num, den] });
+const X = 'x|x|v', V = 'v|v|v', N = 'N|N|v', RR = 'r|r|v', PI2 = 'pi|2π';
+const fanRHS = fr([PI2, RR, N], ['60|60']);
+
+const CH = ['The balance', 'Undo it', 'The fan', 'Check it', 'Your turn'];
+const B = [
+  // 1 · the balance
+  { ch: 0, eq: [[X, 'p|+|o', '3|3'], ['7|7']], scale: 0, pans: ['x + 3', '7'],
+    say: 'An equation is a balance. On the left pan sits x plus 3. On the right pan sits 7. The equals sign promises that both pans weigh the same.',
+    more: 'Think of x as a bag with an unknown number of marbles in it. Next to the bag sit 3 loose marbles. On the other pan sit 7 loose marbles. The pans are level, so the bag and its 3 friends weigh exactly as much as 7 marbles. Our job is to find out how many marbles are hiding in the bag.' },
+  { ch: 0, eq: [[X, 'p|+|o', '3|3'], ['7|7']], scale: 0, pans: ['x + 3', '7'], hl: ['x'],
+    say: 'You can probably see that x is 4. But how did you know? We need a method you can see, because soon the equations get too tangled to guess.' },
+  { ch: 0, eq: [[X, 'p|+|o', '3|3', 'm|−|o', '3b|3'], ['7|7']], scale: 10, pans: ['x + 3 − 3', '7'], hl: ['m', '3b'],
+    say: 'Watch what happens if I take 3 away from the left pan only. The left pan rises. The balance tips, and the equation is no longer true.',
+    more: 'The left pan lost 3 marbles, so it is now lighter than the right pan. Lighter goes up. An equals sign that is not level is a broken promise. So taking 3 from one side alone is not allowed.' },
+  { ch: 0, eq: [[X, 'p|+|o', '3|3', 'm|−|o', '3b|3'], ['7|7', 'm2|−|o', '3c|3']], scale: 0, pans: ['x + 3 − 3', '7 − 3'], hl: ['m2', '3c'],
+    say: 'So I take 3 away from the right pan too. Level again. This is the one rule of algebra. Whatever you do to one side, you do to the other side.' },
+  { ch: 0, eq: [[X, 'p|+|o', '3|3', 'm|−|o', '3b|3'], ['7|7', 'm2|−|o', '3c|3']], scale: 0, pans: ['x + 3 − 3', '7 − 3'], st: ['p', '3', 'm', '3b'],
+    say: 'On the left, plus 3 and minus 3 cancel. They undo each other, and together they add up to nothing.' },
+  { ch: 0, eq: [[X], ['4|4']], scale: 0, pans: ['x', '4'],
+    say: 'What is left is x on its own, and 7 minus 3, which is 4. So x equals 4. That is all that solve for x means: get the unknown alone on one side.' },
+
+  // 2 · undo it
+  { ch: 1, eq: [['4a|4', X], ['20|20']],
+    say: 'Now x is multiplied by 4. Four bags of x marbles balance 20 marbles. Writing 4 right next to x means 4 times x. To undo a multiply, we divide.' },
+  { ch: 1, eq: [[fr(['4a|4', X], ['d1|4'])], [fr(['20|20'], ['d2|4'])]], hl: ['d1', 'd2'],
+    say: 'Divide both sides by 4. Both sides, always.' },
+  { ch: 1, eq: [[fr(['4a|4', X], ['d1|4'])], [fr(['20|20'], ['d2|4'])]], st: ['4a', 'd1'],
+    say: 'On the left, 4 divided by 4 is 1, so those two cancel.' },
+  { ch: 1, eq: [[X], ['5|5']],
+    say: 'And 20 divided by 4 is 5. So x equals 5. Check it: 4 times 5 is 20. It works.' },
+  { ch: 1, eq: [['2|2', X, 'p|+|o', '1|1'], ['9|9']],
+    say: 'Your turn to think. In 2 x plus 1 equals 9, which do you undo first?',
+    ask: { q: 'To solve 2x + 1 = 9, which do you undo first?', choices: ['The + 1', 'The × 2'], ans: 0,
+      why: 'Undo in reverse order. To build 2x + 1 from x, you first doubled it, then added 1. So the add comes off first. It is like getting undressed: shoes come off before socks, because they went on after.' } },
+  { ch: 1, eq: [['2|2', X, 'p|+|o', '1|1', 'm|−|o', '1b|1'], ['9|9', 'm2|−|o', '1c|1']], hl: ['m', '1b', 'm2', '1c'],
+    say: 'Subtract 1 from both sides.' },
+  { ch: 1, eq: [['2|2', X, 'p|+|o', '1|1', 'm|−|o', '1b|1'], ['9|9', 'm2|−|o', '1c|1']], st: ['p', '1', 'm', '1b'],
+    say: 'Plus 1 and minus 1 cancel on the left. On the right, 9 minus 1 is 8.' },
+  { ch: 1, eq: [['2|2', X], ['8|8']],
+    say: 'That leaves 2 x equals 8. Now x is only multiplied by 2.' },
+  { ch: 1, eq: [[fr(['2|2', X], ['d1|2'])], [fr(['8|8'], ['d2|2'])]], hl: ['d1', 'd2'],
+    say: 'Divide both sides by 2.' },
+  { ch: 1, eq: [[X], ['4|4']],
+    say: 'x equals 4. Check: 2 times 4 is 8, plus 1 is 9. Correct. Notice the method. Name what was done to x, then undo it in reverse order, on both sides.' },
+
+  // 3 · the fan
+  { ch: 2, eq: [[V], [fanRHS]],
+    say: 'Now a real one. This is the speed of the tip of the fan on E S N 0 1 1. N is how fast the fan turns, in revolutions per minute. Dividing by 60 gives turns per second. In each turn the tip travels once round a circle of radius r, which is 2 pi r. So the tip speed v is 2 pi r times N, over 60.',
+    more: `Let us build it slowly. The fan on E S N 0 1 1 is ${dS} metres across, so its tip is ${rS} metres from the centre. One turn carries the tip once round a circle. The length of that circle is 2 pi times the radius, about ${circS} metres. N counts turns per minute, but speeds are measured in metres per second, so we divide N by 60 to get turns per second. Distance per turn, times turns per second, gives metres per second. That is v.` },
+  { ch: 2, eq: [[V], [fanRHS]], hl: ['N'],
+    say: 'Engineers rarely ask how fast the tip is going. They ask how fast they may spin the fan before the tip goes too fast. So we need N alone. Same method. What was done to N? It was multiplied by 2 pi, multiplied by r, and divided by 60.' },
+  { ch: 2, eq: [[V], [fanRHS]], hl: ['60'],
+    say: 'Let us clear the fraction first. To undo the divide by 60, what do we do?',
+    ask: { q: 'To undo the ÷ 60, what do we do?', choices: ['Multiply both sides by 60', 'Subtract 60 from both sides', 'Divide both sides by 60'], ans: 0,
+      why: 'Multiplying undoes dividing. Subtracting 60 would undo a + 60, and nobody added 60. Dividing again would make it worse.' } },
+  { ch: 2, eq: [['60L|60', 'tL|×|o', V], ['60R|60', 'tR|×|o', fanRHS]], hl: ['60L', '60R'],
+    say: 'Multiply both sides by 60.' },
+  { ch: 2, eq: [['60L|60', 'tL|×|o', V], ['60R|60', 'tR|×|o', fanRHS]], st: ['60R', 'tR', '60'],
+    say: 'On the right, times 60 and divided by 60 cancel.' },
+  { ch: 2, eq: [['60L|60', V], [PI2, RR, N]],
+    say: 'Left: 60 v. Right: 2 pi r N. No fractions left.' },
+  { ch: 2, eq: [[fr(['60L|60', V], ['piL|2π', 'rL|r|v'])], [fr([PI2, RR, N], ['piR|2π', 'rR|r|v'])]], hl: ['piL', 'rL', 'piR', 'rR'],
+    say: 'N is still multiplied by 2 pi and by r. So divide both sides by 2 pi r.' },
+  { ch: 2, eq: [[fr(['60L|60', V], ['piL|2π', 'rL|r|v'])], [fr([PI2, RR, N], ['piR|2π', 'rR|r|v'])]], st: ['pi', 'r', 'piR', 'rR'],
+    say: '2 pi r over 2 pi r is 1. They cancel.' },
+  { ch: 2, eq: [[fr(['60L|60', V], ['piL|2π', 'rL|r|v'])], [N]],
+    say: 'N is alone.' },
+  { ch: 2, eq: [[N], [fr(['60L|60', V], ['piL|2π', 'rL|r|v'])]],
+    say: 'An equation reads the same in both directions, so flip it to put N on the left. N equals 60 v over 2 pi r. The chapter gives you this in one line. Now you have seen every step.' },
+
+  // 4 · check it
+  { ch: 3, eq: [[N], [fr(['60L|60', 'x1|×|o', `v|${VLIM}|n`], ['piL|2π', 'x2|×|o', `rL|${rS}|n`])]],
+    say: `Now numbers. Suppose the blade makers say the tip must never pass ${VLIM} metres per second. That limit is made up for this lesson. The tip radius of E S N 0 1 1 is ${rS} metres. Before I tell you, work it out. Open the calculator if you like.`,
+    ask: { q: `With v = ${VLIM} m/s and r = ${rS} m, what is the fastest the fan may turn?`, num: NMAX, tol: 3, unit: 'rpm', placeholder: 'e.g. 2500',
+      vals: [['v', VLIM, 'm/s'], ['r', R, 'm']],
+      hints: ['Put the numbers straight into N = 60 v ÷ (2π r).', `Top: 60 × ${VLIM}. Bottom: 2 × π × ${rS}.`, `In the calculator: 60*${VLIM}/(2*pi*${R})`],
+      traps: [[60 * VLIM / R, 'You left out the 2π. One turn is a whole circle, 2πr, not just r.'], [VLIM / (2 * Math.PI * R), 'That is turns per second. Multiply by 60 for turns per minute.'], [60 * VLIM / (Math.PI * R), 'You used π r. One turn is 2π r.'], [60 * VLIM * 2 * Math.PI * R, 'You multiplied by 2π r. It goes underneath: divide by it.'], [3600 * VLIM / (2 * Math.PI * R), 'You converted twice. The 60 on top already turns per-second into per-minute, so do not multiply by 60 again.']],
+      why: `N = 60 × ${VLIM} ÷ (2π × ${rS}) = ${nmaxS} rpm.` } },
+  { ch: 3, eq: [[N], [`ans|${nmaxS} rpm|n`]],
+    say: `That gives ${nmaxS} revolutions per minute. Spin faster than that and the tip passes the limit.` },
+  { ch: 3, eq: [['lap|one lap|u'], [PI2, RR]],
+    say: 'Why does that work? Forget the formula for a moment and think about one lap. In one turn, the tip goes once round a circle. That distance is 2 pi r.' },
+  { ch: 3, eq: [['lap|one lap|u'], [`lapv|${lapS} m|n`]],
+    say: `With r = ${rS} metres, one lap is 2 pi times ${rS}, about ${lapS} metres.` },
+  { ch: 3, eq: [['lps|laps each second|u'], [fr([`vv|${VLIM} m/s|n`], [`lapv|${lapS} m|n`])]],
+    say: `The tip covers ${VLIM} metres every second. How many ${lapS} metre laps fit into ${VLIM} metres? Divide.` },
+  { ch: 3, eq: [['lps|laps each second|u'], [fr(['u6|m|u', 'u7|/s|u'], ['u8|m|u'])]], st: ['u6', 'u8'],
+    say: 'Look at the units while you divide. Metres per second, divided by metres. The metres cancel, and per second is left.' },
+  { ch: 3, eq: [['lps|laps each second|u'], [`lpsv|${lpsS} /s|n`]],
+    say: `So about ${lpsS} laps every second. But r p m counts laps per minute, not per second.`,
+    ask: { q: `${lpsS} laps each second. To get laps each minute, we…`, choices: ['Multiply by 60', 'Divide by 60'], ans: 0,
+      why: 'A minute is longer than a second, so more laps fit into it: multiply. Dividing would give fewer laps in a minute than in a second, which cannot be right.' } },
+  { ch: 3, eq: [['lpm|laps each minute|u'], [`lpsv|${lpsS} /s|n`, 'xb|×|o', '60L|60 s/min|n']], hl: ['60L'],
+    say: 'Multiply by 60 seconds per minute. Written with its units, the 60 is not just a number: it is 60 seconds in every minute. Per second times seconds per minute: the seconds cancel, and per minute is left.' },
+  { ch: 3, eq: [['lpm|laps each minute|u'], [`ans|${nmaxS} /min|n`]],
+    say: `${nmaxS} laps per minute. The same answer as the formula. That is all the formula does. 2 pi r is one lap, and the 60 turns per second into per minute. Use the 60 once, and only once.` },
+  { ch: 3, eq: [[N], [fr(['60L|60', V], ['piL|2π', 'rL|r|v'])]], hl: ['60L', 'v', 'rL'],
+    say: 'The plain steps and the formula agree. Now check the formula itself the same way, by its units. 60 is seconds per minute. v is metres per second. r is metres. 2 pi is just a number, with no unit.' },
+  { ch: 3, eq: [[N], [fr(['60L|s/min|u', 'v|m/s|u'], ['rL|m|u'])]],
+    say: 'Swap each symbol for its unit.' },
+  { ch: 3, eq: [[N], [fr(['u1|s|u', 'u2|/min|u', 'u3|m|u', 'u4|/s|u'], ['u5|m|u'])]], st: ['u1', 'u4', 'u3', 'u5'],
+    say: 'Seconds cancel seconds. Metres cancel metres.' },
+  { ch: 3, eq: [[N], ['u2|per minute|u']],
+    say: 'What is left is per minute. Turns per minute. That is exactly what N should be, so the formula passes.' },
+  { ch: 3, eq: [[V], [fr([PI2, `r|${rS}|n`, `N|${n1S}|n`], ['60|60'])]],
+    say: `Now go back the other way. E S N 0 1 1 takes off at ${n1S} r p m. Put that into the original formula.` },
+  { ch: 3, eq: [[V], [`vt|${vtipS} m/s|n`]],
+    say: `The tip moves at ${vtipS} metres per second. Under ${VLIM}, with room to spare. The algebra and the engine agree.` },
+
+  // 5 · your turn
+  { ch: 4, eq: [[V], [fanRHS]], hl: ['r'],
+    say: 'Your turn. Solve the same formula for r.',
+    ask: { q: 'Solve v = 2πrN ÷ 60 for r. Which is right?', choices: ['r = 60v ÷ (2πN)', 'r = 2πN ÷ (60v)', 'r = 60v × 2πN'], ans: 0,
+      why: 'The same two moves as before: multiply both sides by 60, then divide both sides by 2πN. Only the letter you leave behind changes.' } },
+  { ch: 4, eq: [[RR], [fr(['60L|60', V], ['pi|2π', N])]],
+    say: `One with numbers. At the take-off speed of ${n1S} r p m, what tip radius would make the tip reach exactly ${VLIM} metres per second?`,
+    ask: { q: `At ${n1S} rpm, what radius r makes the tip reach exactly ${VLIM} m/s? (2 decimals)`, num: RANS, tol: 0.011, unit: 'm', placeholder: 'e.g. 1.23',
+      vals: [['v', VLIM, 'm/s'], ['N', N1, 'rpm']],
+      hints: ['Use the formula you just chose: r = 60 v ÷ (2π N).', `Top: 60 × ${VLIM}. Bottom: 2 × π × ${n1S}.`, `In the calculator: 60*${VLIM}/(2*pi*${N1})`],
+      traps: [[60 * VLIM / N1, 'You left out the 2π. One turn is a whole circle.'], [VLIM / (2 * Math.PI * N1), 'You forgot the 60: rpm is turns per minute, the speed is per second.'], [60 * VLIM / (Math.PI * N1), 'That is the diameter. Halve it, or use 2π.'], [3600 * VLIM / (2 * Math.PI * N1), 'You converted rpm to per-second twice. The 60 on top already does that conversion, so either keep N in rpm or divide it by 60 first, not both. A 99 m fan should look suspicious too.']],
+      why: `r = 60 × ${VLIM} ÷ (2π × ${n1S}) = ${ransS} m. The real radius of ESN 011, ${rS} m, is smaller, so its tip is slower.` } },
+  { ch: 4, eq: [[N], [fr(['60L|60', V], ['piL|2π', 'rL|r|v'])]],
+    say: 'That is the whole method. Name what was done to the unknown. Undo it in reverse order. Do every step to both sides. Check the units. Put the answer back in. It works the same on every formula in this course, however long it is.' }
+];
+
+/* ---------- rendering ---------- */
+const $ = s => document.querySelector(s);
+const eqEl = $('#eq'), ghostEl = $('#ghosts'), cap = $('#cap'), askEl = $('.ask'), scaleEl = $('.scale');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const tok = s => { const [k, t, c = ''] = s.split('|'); return `<span class="tk ${c}" data-k="${k}">${t}</span>`; };
+const item = it => typeof it === 'string' ? tok(it) : `<span class="frac"><span class="num">${it.f[0].map(item).join('')}</span><span class="den">${it.f[1].map(item).join('')}</span></span>`;
+const plain = it => typeof it === 'string' ? it.split('|')[1] : `(${it.f[0].map(plain).join(' ')}) / (${it.f[1].map(plain).join(' ')})`;
+
+function renderEq(b) {
+  const board = ghostEl.getBoundingClientRect();
+  const old = new Map();
+  eqEl.querySelectorAll('[data-k]').forEach(el => old.set(el.dataset.k, { el, r: el.getBoundingClientRect() }));
+  const [L, Rt] = b.eq;
+  eqEl.innerHTML = `<span class="side">${L.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${Rt.map(item).join('')}</span>`;
+  eqEl.setAttribute('aria-label', `${L.map(plain).join(' ')} = ${Rt.map(plain).join(' ')}`);
+  (b.hl || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('hl'));
+  (b.st || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('st'));
+  const dur = reduce ? 0 : 750;
+  const seen = new Set();
+  eqEl.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k; seen.add(k);
+    const o = old.get(k), n = el.getBoundingClientRect();
+    if (o) {
+      const dx = o.r.left - n.left, dy = o.r.top - n.top;
+      if (dx || dy) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: dur, easing: 'cubic-bezier(.65,0,.35,1)' });
+    } else {
+      el.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: reduce ? 0 : 450, delay: reduce ? 0 : 300, easing: 'ease-out', fill: 'backwards' });
+    }
+  });
+  old.forEach(({ el, r }, k) => {
+    if (seen.has(k)) return;
+    const g = el.cloneNode(true);
+    g.style.left = (r.left - board.left) + 'px'; g.style.top = (r.top - board.top) + 'px';
+    ghostEl.appendChild(g);
+    g.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(14px)' }], { duration: reduce ? 0 : 400, easing: 'ease-in', fill: 'forwards' }).onfinish = () => g.remove();
+  });
+}
+
+function renderScale(b) {
+  if (b.scale === undefined) { scaleEl.setAttribute("hidden", ""); return; }
+  scaleEl.removeAttribute("hidden");
+  const th = b.scale * Math.PI / 180, c = Math.cos(th) * 130, s = Math.sin(th) * 130;
+  scaleEl.querySelector('.beam').style.transform = `rotate(${b.scale}deg)`;
+  const pl = $('#panL'), pr = $('#panR');
+  pl.style.transform = `translate(${200 - c}px,${50 - s}px)`;
+  pr.style.transform = `translate(${200 + c}px,${50 + s}px)`;
+  pl.querySelector('text').textContent = b.pans[0];
+  pr.querySelector('text').textContent = b.pans[1];
+}
+
+const sentences = t => t.match(/[^.!?]+[.!?]*/g).map(x => x.trim()).filter(Boolean);
+function renderCaption(text, on = -1) {
+  cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s.replace(/E S N 0 1 1/g, 'ESN 011').replace(/r p m/g, 'rpm')}</span>`).join(' ');
+}
+
+/* ---------- questions ---------- */
+/* calculator: a small recursive-descent parser (never eval). Trig in degrees. */
+function calcEval(src, ans) {
+  const s = src.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ');
+  const toks = s.match(/\d+\.?\d*(?:e[+-]?\d+)?|\.\d+|[a-zA-Z]+|[-+*/^()]/g) || [];
+  if (toks.join('') !== s.replace(/\s+/g, '')) throw Error('Unknown symbol');
+  let p = 0;
+  const peek = () => toks[p], next = () => toks[p++], rad = x => x * Math.PI / 180;
+  const FN = { sin: x => Math.sin(rad(x)), cos: x => Math.cos(rad(x)), tan: x => Math.tan(rad(x)), sqrt: Math.sqrt, ln: Math.log, log: Math.log10 };
+  const expr = () => { let v = term(); while (peek() === '+' || peek() === '-') { const o = next(), r = term(); v = o === '+' ? v + r : v - r; } return v; };
+  const term = () => { let v = unary(); for (;;) { const t = peek(); if (t === '*' || t === '/') { next(); const r = unary(); v = t === '*' ? v * r : v / r; } else if (t !== undefined && (t === '(' || /^[\d.a-zA-Z]/.test(t))) v *= unary(); else return v; } };
+  const unary = () => peek() === '-' ? (next(), -unary()) : peek() === '+' ? (next(), unary()) : power();
+  const power = () => { const b = atom(); return peek() === '^' ? (next(), Math.pow(b, unary())) : b; };
+  const atom = () => {
+    const t = next();
+    if (t === undefined) throw Error('Incomplete');
+    if (t === '(') { const v = expr(); if (next() !== ')') throw Error('Missing )'); return v; }
+    if (/^[\d.]/.test(t)) return parseFloat(t);
+    const k = t.toLowerCase();
+    if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === 'e') return Math.E;
+    if (FN[k]) return FN[k](atom());
+    throw Error('Unknown: ' + t);
+  };
+  const v = expr();
+  if (p < toks.length) throw Error('Unexpected ' + toks[p]);
+  return v;
+}
+const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
+
+const work = {};            // per-step working: strokes, typed text, calculator line
+let calcAns = 0;
+function padPanel(el, st) {
+  el.innerHTML = `<h3>Scratch pad</h3><canvas aria-label="Scratch pad: draw your working"></canvas><textarea placeholder="Or type your working here">${st.text || ''}</textarea><div class="pbar"><button class="mini" data-a="undo">Undo</button><button class="mini" data-a="clear">Clear</button></div>`;
+  const cv = el.querySelector('canvas'), ta = el.querySelector('textarea'), ctx = cv.getContext('2d');
+  const ink = getComputedStyle(askEl).getPropertyValue('--s-ink').trim() || '#16181d';
+  const fit = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); draw(); };
+  const draw = () => { ctx.clearRect(0, 0, cv.width, cv.height); ctx.strokeStyle = ink; ctx.lineWidth = 2.2; ctx.lineCap = ctx.lineJoin = 'round';
+    for (const s of st.strokes) { ctx.beginPath(); s.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); } };
+  let cur = null;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); cur = [pt(e)]; st.strokes.push(cur); };
+  cv.onpointermove = e => { if (!cur) return; cur.push(pt(e)); draw(); };
+  cv.onpointerup = cv.onpointercancel = () => { cur = null; };
+  ta.oninput = () => { st.text = ta.value; };
+  el.querySelector('[data-a=undo]').onclick = () => { st.strokes.pop(); draw(); };
+  el.querySelector('[data-a=clear]').onclick = () => { st.strokes.length = 0; st.text = ''; ta.value = ''; draw(); };
+  requestAnimationFrame(fit);
+}
+function calcPanel(el, st, a, answerIn) {
+  const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'π', '√', '^', 'sin', 'cos', 'tan', 'ln', 'log', 'e', '='];
+  const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${n}">${n} = ${f(v, v % 1 ? 2 : 0)} ${u}</button>`).join('');
+  el.innerHTML = `<h3>Calculator</h3><input aria-label="Calculator expression" value="${st.calc || ''}" spellcheck="false" autocomplete="off"><div class="out" aria-live="polite"></div><div class="keys">${K.map(k => `<button class="${k === '=' ? 'eqk' : ''}" data-k="${k}">${k}</button>`).join('')}</div>${chips ? `<div class="chips">${chips}</div>` : ''}`;
+  const inp = el.querySelector('input'), out = el.querySelector('.out');
+  const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; inp.focus(); };
+  const run = () => {
+    try { const v = calcEval(inp.value, calcAns); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
+      out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus(); } }; }
+    catch (err) { out.textContent = err.message; }
+  };
+  el.querySelectorAll('.keys button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === '=') run(); else if (k === 'C') { inp.value = ''; st.calc = ''; out.textContent = ''; inp.focus(); }
+    else if (k === '⌫') { inp.value = inp.value.slice(0, -1); st.calc = inp.value; inp.focus(); }
+    else put(['sin', 'cos', 'tan', 'ln', 'log', '√'].includes(k) ? k + '(' : k);
+  });
+  el.querySelectorAll('.chips button').forEach(b => b.onclick = () => put(b.dataset.v));
+  inp.oninput = () => { st.calc = inp.value; };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+}
+
+function renderAsk(b, i) {
+  if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
+  const a = b.ask, st = work[i] || (work[i] = { strokes: [], text: '', calc: '', tries: 0, hints: 0 });
+  askEl.hidden = false;
+  const numeric = a.num !== undefined;
+  const body = a.choices
+    ? `<div class="choices">${a.choices.map((c, j) => `<button data-j="${j}" aria-pressed="false">${c}</button>`).join('')}</div>`
+    : `<form class="num-row"><input id="numIn" inputmode="decimal" aria-label="Your answer in ${a.unit}" placeholder="${a.placeholder || ''}"> <span>${a.unit}</span> <button class="btn primary" type="submit">Check</button></form>`;
+  const tools = numeric || a.tools
+    ? `<div class="row2"><button class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button><button class="tool" data-t="calc" aria-expanded="false">Calculator</button>${a.hints ? `<button class="tool" data-t="hint">Hint</button>` : ''}<button class="tool" data-t="sol" hidden>Show worked solution</button></div><ol class="hints" hidden></ol><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>`
+    : '';
+  askEl.innerHTML = `<h2>${a.q}</h2>${body}${tools}<p class="fb" hidden></p><button class="btn primary go" hidden>Continue ▶</button>`;
+  const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn');
+  const finish = (ok, lead) => {
+    fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok);
+    fb.innerHTML = `<strong>${lead}</strong> ${a.why}`;
+    answered.add(i);
+    speak(lead + ' ' + a.why, () => {});
+    go.focus();
+  };
+  if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
+    askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    const ok = +btn.dataset.j === a.ans;
+    finish(ok, ok ? 'Right.' : 'Not quite.');
+  });
+  else askEl.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const v = parseFloat(numIn.value.replace(/,/g, ''));
+    if (!Number.isFinite(v)) { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = '<strong>Type a number first.</strong>'; return; }
+    if (Math.abs(v - a.num) <= a.tol) return finish(true, 'Right.');
+    st.tries++;
+    const trap = (a.traps || []).find(([t]) => Math.abs(v - t) <= Math.max(a.tol, Math.abs(t) * 0.01));
+    const msg = trap ? trap[1] : 'Check each step of your working on the scratch pad.';
+    fb.hidden = false; fb.classList.add('bad');
+    fb.innerHTML = `<strong>Not yet.</strong> ${msg} Try again.`;
+    speak('Not yet. ' + msg, () => {});
+    if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
+  };
+  if (!tools) { go.onclick = () => { playing = true; syncPlay(); go_(i + 1); }; return; }
+  const panels = askEl.querySelector('.panels'), padEl = askEl.querySelector('.pad'), calcEl = askEl.querySelector('.calc'), hintsEl = askEl.querySelector('.hints');
+  const layout = () => { const n = !padEl.hidden + !calcEl.hidden; panels.classList.toggle('two', n === 2); askEl.classList.toggle('wide', n > 0); };
+  const showHints = () => { hintsEl.hidden = st.hints === 0; hintsEl.innerHTML = a.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); const hb = askEl.querySelector('[data-t=hint]'); if (hb) { hb.textContent = st.hints >= a.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${a.hints.length}`; hb.disabled = st.hints >= a.hints.length; } };
+  if (a.hints) showHints();
+  askEl.querySelectorAll('.tool').forEach(t => t.onclick = () => {
+    const k = t.dataset.t;
+    if (k === 'hint') { st.hints++; showHints(); return; }
+    if (k === 'sol') { finish(false, 'Worked solution.'); return; }
+    const el = k === 'pad' ? padEl : calcEl, open = el.hidden;
+    el.hidden = !open; t.setAttribute('aria-expanded', String(open));
+    if (open) (k === 'pad' ? padPanel(el, st) : calcPanel(el, st, a, numIn));
+    layout();
+    if (open && k === 'calc') el.querySelector('input').focus();
+  });
+  go.onclick = () => { playing = true; syncPlay(); go_(i + 1); };
+}
+
+/* ---------- narration ---------- */
+const synth = window.speechSynthesis || null;
+let voice = null, sayTok = 0, timer = 0;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices().filter(v => /^en/i.test(v.lang));
+  voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null;
+}
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; } else { $('#voice').checked = false; $('#voice').disabled = true; }
+const rate = () => +$('#rate').value;
+function hush() { sayTok++; clearTimeout(timer); if (synth) synth.cancel(); }
+function speak(text, done, slow = 1) {
+  hush();
+  const my = sayTok, parts = sentences(text);
+  let i = 0;
+  const next = () => {
+    if (my !== sayTok) return;
+    if (i >= parts.length) { renderCaption(text); return done(); }
+    renderCaption(text, i);
+    const part = parts[i++];
+    if ($('#voice').checked && synth) {
+      const u = new SpeechSynthesisUtterance(part);
+      u.rate = rate() * slow; if (voice) u.voice = voice;
+      u.onend = next; u.onerror = next;
+      synth.speak(u);
+    } else {
+      timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
+    }
+  };
+  next();
+}
+
+/* ---------- player ---------- */
+let idx = 0, playing = false;
+const track = $('.track'), nav = $('nav.chapters');
+track.innerHTML = B.map((b, i) => `<button aria-label="Step ${i + 1}: ${CH[b.ch]}"></button>`).join('');
+nav.innerHTML = CH.map((c, i) => `<button data-c="${i}">${i + 1} · ${c}</button>`).join('');
+track.querySelectorAll('button').forEach((btn, i) => btn.onclick = () => go_(i));
+nav.querySelectorAll('button').forEach(btn => btn.onclick = () => go_(B.findIndex(b => b.ch === +btn.dataset.c)));
+
+function syncPlay() { $('#play').textContent = playing ? '❚❚ Pause' : (idx >= B.length - 1 && !playing && cap.dataset.end ? '↺ Replay' : '▶ Play'); }
+
+function go_(i) {
+  if (i >= B.length) { playing = false; cap.dataset.end = '1'; syncPlay(); return; }
+  delete cap.dataset.end;
+  idx = Math.max(0, i);
+  const b = B[idx];
+  renderEq(b); renderScale(b); renderAsk(b, idx);
+  track.querySelectorAll('button').forEach((x, j) => { x.className = j < idx ? 'done' : j === idx ? 'now' : ''; });
+  nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-current', String(+x.dataset.c === b.ch)));
+  $('#count').textContent = `${idx + 1} / ${B.length}`;
+  $('#prev').disabled = idx === 0;
+  if (playing) speak(b.say, () => { if (!b.ask && playing) setTimeout(() => playing && go_(idx + 1), 500); else if (b.ask) { playing = false; syncPlay(); } });
+  else { hush(); renderCaption(b.say); }
+  syncPlay();
+}
+
+$('#play').onclick = () => {
+  if (cap.dataset.end) { playing = true; go_(0); return; }
+  playing = !playing;
+  if (playing) go_(idx); else { hush(); renderCaption(B[idx].say); }
+  syncPlay();
+};
+$('#prev').onclick = () => go_(idx - 1);
+$('#next').onclick = () => go_(idx + 1);
+$('#again').onclick = () => {
+  const b = B[idx];
+  playing = false; syncPlay();
+  speak(b.more || b.say, () => {}, 0.85);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,select,.ask')) return;
+  if (e.key === ' ') { e.preventDefault(); $('#play').click(); }
+  else if (e.key === 'ArrowRight') go_(idx + 1);
+  else if (e.key === 'ArrowLeft') go_(idx - 1);
+});
+
+go_(0);
+window.__lesson = { B, NMAX, VTIP, RANS, R, go: go_, calcEval };
+})();
+</script>
+</body>
+</html>
