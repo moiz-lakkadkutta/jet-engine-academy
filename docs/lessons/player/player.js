@@ -41,6 +41,7 @@ const SPEAK = [
 ];
 const spoken = t => SPEAK.reduce((s, [a, b]) => s.replace(a, b), t);
 const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map(x => x.trim()).filter(Boolean);
+LP.spoken = spoken; LP.sentences = sentences;   // docs/lessons/voice/build-voice.mjs makes one clip per spoken sentence
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
@@ -322,13 +323,21 @@ function start() {
 
   /* narration */
   const synth = window.speechSynthesis || null;
-  let voice = null, sayTok = 0, timer = 0;
+  // recorded narration (docs/lessons/voice/): one Opus clip per spoken sentence, embedded in the unit's voice.js; the browser voice speaks anything without a clip
+  const VO = window.LESSON_VOICE, probe = document.createElement('audio');
+  const clips = VO && VO.clips && probe.canPlayType && probe.canPlayType(VO.mime) ? VO.clips : null;
+  let voice = null, sayTok = 0, timer = 0, clip = null;
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
-  if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; } else { $('#voice').checked = false; $('#voice').disabled = true; }
+  if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; } else if (!clips) { $('#voice').checked = false; $('#voice').disabled = true; }
   // testers and automated browsers never speak: ?mute, navigator.webdriver or a headless user agent turn the voice off for good
   if (/[?&]mute\b/.test(location.search) || navigator.webdriver || /Headless/i.test(navigator.userAgent)) { $('#voice').checked = false; $('#voice').disabled = true; if (synth) synth.cancel(); }
   const rate = () => +$('#rate').value;
-  function hush() { sayTok++; clearTimeout(timer); if (synth) synth.cancel(); }
+  function hush() { sayTok++; clearTimeout(timer); if (synth) synth.cancel(); if (clip) { clip.onended = clip.onerror = null; clip.pause(); clip = null; } }
+  function synthSay(text, next, slow) {
+    if (!synth) { timer = setTimeout(next, Math.max(1400, text.split(/\s+/).length / (2.7 * rate() * slow) * 1000)); return; }
+    const u = new SpeechSynthesisUtterance(text); u.rate = rate() * slow; if (voice) u.voice = voice;
+    u.onend = next; u.onerror = next; synth.speak(u);
+  }
   function speak(text, done, slow = 1) {
     hush();
     const my = sayTok, parts = sentences(text);
@@ -338,9 +347,13 @@ function start() {
       if (i >= parts.length) { renderCaption(text); return done(); }
       renderCaption(text, i);
       const part = parts[i++];
-      if ($('#voice').checked && !$('#voice').disabled && synth) {
-        const u = new SpeechSynthesisUtterance(spoken(part)); u.rate = rate() * slow; if (voice) u.voice = voice;
-        u.onend = next; u.onerror = next; synth.speak(u);
+      if ($('#voice').checked && !$('#voice').disabled && (synth || clips)) {
+        const said = spoken(part), data = clips && clips[said];
+        if (data) {
+          const a = clip = new Audio(`data:${VO.mime};base64,${data}`); a.playbackRate = rate() * slow;
+          const fail = () => { if (a === clip && my === sayTok) { clip = null; synthSay(said, next, slow); } };   // a clip that will not play: the browser voice says it
+          a.onended = next; a.onerror = fail; a.play().catch(fail);
+        } else synthSay(said, next, slow);
       } else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
     };
     next();
