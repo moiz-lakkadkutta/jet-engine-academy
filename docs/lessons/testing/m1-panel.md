@@ -329,3 +329,44 @@ Not changed: stator-only exam fails stay rare (under 1 %); Watch triangle labels
 - `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
 - Node samples, 3,000 draws: annulus p₁ 38–130 kPa (at most 0.86 of the sea-level limit), blade height 35–121 mm, DF fails 33 %; stage DF fails 27 %; exam angles 42 % both pass, 44 % both fail, 13 % rotor alone; de Haller, continuity forms evenly thirds.
 - Browser: step-12 picture 206–546 px above the bar at 578; revisit keeps 110.6 and focuses Continue; sketch marks "Vθ₂ = ?" with β₂ 49.5° given; design fits 640 px; no console errors.
+
+## Round 7 scores (after batch 7)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 8 | 7 | 8 |
+| P2 phone, 16 | 8 | 8 | 7 | 7 | 8 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 7 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 7 |
+| P5 keyboard, 640×400 | 8 | 8 | 7 | 8 | 8 |
+| P6 maths teacher | 8 | 8 | 7 | 8 | 7 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 7 |
+
+No batch-7 fix failed outright. Partly: #127 (sketch labels rendered 11–17 px: a page rule overrode them), #128 (Hint row under the bar after a wrong answer), #126 (core derivations untagged; method sentence only in the worked example), #133 ("power", "nought", derive2 hints). Each tester ran its own browser this round.
+
+## Batch 8 (round-7 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 134 | Mastery possible with every clean answer on one form or method | P3 P6 | Mastery also needs one clean answer on each method met; the next problem uses a missing one |
+| 135 | Five derivations untagged, so each counted as its own method; new methods arrive with no method sentence | P6 | Tagged `sub`; a new method is labelled "New method: first line given" and shows its method sentence |
+| 136 | "1.392" read as 1392 and called a kilo mistake; unitless steps borrowed kPa | P2 P7 | A point is only ever a decimal point; a step with no unit keeps no unit |
+| 137 | Calculator: "1,149" → 1149, "1 000" → 0, "1.2.3" → 0.36, 5÷0 → "Use as answer" Infinity | P2 | Ambiguous numbers refused with the two readings named; spaces and second points refused; "Cannot divide by 0"; no answer button on a non-finite result |
+| 138 | 3-figure answers called "rounded" (ρ 1.18); 2-figure answers passed | P6 | Exam T₁, ρ, h tolerances accept any 3-figure rounding; an answer right to only 2 figures is "Close: give 3"; 4-figure boxes say so |
+| 139 | Solidity back-solved to 0.5–0.75; annulus R mostly below 0.5 unexplained | P4 | σ 0.9–1.6 (tip 1.0–1.4); stage verdict mix (35 % fail) comes from the loading; low R explained by inlet swirl |
+| 140 | Reaction from its thermodynamic definition marked wrong without a reason | P3 | Question names the triangle form; R/λ named as a mistake; DF line shows (Vθ₂ − Vθ₁) |
+| 141 | λ mistake named as another mistake when two mistakes round alike | P3 | Redraw when two different named mistakes on one exam box round to the same 3 figures; "Mark my answers" hides once the verdict is asked (P6) |
+| 142 | Sketch labels 11 px on a phone; "W₂ · β₂" reads as a product; label omits Wθ₂ | P2 P5 P6 P7 | Sketch rule outranks the page rule (22 px, angles 19 px); "W₂ at β₂"; steps 10–11 label lists Wθ₂ and drops V₂ |
+| 143 | Watch: Hint row under the bar after "Not yet" and on step 9; step 13 hint only spoken; Explain again empty on step 2; short screens lose the picture top | P1 P5 | Reveal covers the lower of feedback and tools, and reruns after the picture refit; choice steps with hints get a Hint button; Explain again disabled when there is nothing more; on short screens the picture leaves room for the caption and Next |
+| 144 | First guided problem a turbine after a fan worked example | P1 | First guided problem uses the worked example's machine |
+| 145 | Fan de Haller supersonic with no caveat; limit above 70 kJ/kg; fan p₀₁ independent of T₀₁; mass-flow text says "several hundred" | P4 | Caveat when W₁ is supersonic; limit ≤ 70; fan p₀₁ from T₀₁; "several hundred to about 1,500 kg/s" |
+| 146 | Design: feedback below the window; ✓/✗ only | P1 P5 | Feedback scrolled into view; "✓ passes" / "✗ fails" |
+| 147 | Wording | P2 P3 P4 P7 | "power" → "exponent"; "nought" → "zero"; derive2 hints name the move, not the line; "dropped/drops" → "left out"; "sideways" → "across the flow"; "too low"; "with help" only after help; "much of the slowing"; "on a mean diameter of" |
+
+Not changed: annulus DF fails 13 % (real solidity limits how often a mid-span blade fails without breaking other checks); exam forms have one worked example between them; phone design row 206 px tall; "1/2" and "1e3" read as 1; review summary focus ring; step dots 41×24; thousands commas versus thin spaces and Cx/V notation (owner decisions).
+
+### Checks after batch 8
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Node samples, 3,000 draws: annulus σ 0.9–1.6, R 0.35–0.57, DF fails 13 %; stage DF σ 0.9–1.6, fails 35 %; de Haller limit 34–70 kJ/kg; fan p₀₁ 0.55–1.0 of the sea-level value; calculator refuses "1,149", "1 000", "1.2.3"; "1.392" reads as 1.392.
+- Browser at 1280×800: steps 9 and 13 Hint row ends at 642, bar at 654, also after a wrong answer; step 13 shows "Hint 1 of 1"; Explain again disabled on step 2; practice sketch labels 22 px; a new derivation method shows "New method: first line given" with its method sentence; no console errors.

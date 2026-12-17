@@ -45,7 +45,14 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
 function calcEval(src, ans, vars) {
-  const s = src.replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/(?<![\d.])0,(\d+)/g, '0.$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/,/g, '').replace(/(?<![A-Za-z])x(?![A-Za-z])/g, '*');   // 55,6 is a decimal comma; 1,234 a thousands comma; 3 x 4 is times
+  // numbers typed in ways that could mean two things are refused, not guessed: a wrong number shown without a word is worse than a question
+  const raw = String(src).replace(/[\u202f\u00a0]/g, ' ');
+  let bad;
+  if ((bad = raw.match(/\d\s+\d/))) throw Error('Remove the space inside the number (type 1000, not 1 000)');
+  if ((bad = raw.match(/\d*\.\d*\.\d*/))) throw Error(`“${bad[0]}” has two decimal points`);
+  if ((bad = raw.match(/(?<![\d.,])[1-9],\d{3}(?![\d,])/))) throw Error(`“${bad[0]}” could be ${bad[0].replace(',', '.')} or ${bad[0].replace(',', '')}: type ${bad[0].replace(',', '.')} with a point, or leave out the comma`);
+  if ((bad = raw.match(/\d[\d,]*,\d[\d,]*\.\d|\d\.\d*,\d/))) throw Error(`“${bad[0]}”: use a point for decimals, and no commas`);
+  const s = raw.replace(/(?<![\d.,])(\d),(\d+)(?![\d,])/g, '$1.$2').replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/(?<![\d.])0,(\d+)/g, '0.$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/,/g, '').replace(/(?<![A-Za-z])x(?![A-Za-z])/g, '*');   // 55,6 is a decimal comma; 1,234 a thousands comma; 3 x 4 is times
   // with variables, known names are read first (longest first) so that r2V2 means r2 × V2
   const names = vars ? ['sqrt', 'asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'ln', 'log', 'pi', ...Object.keys(vars)].sort((x, y) => y.length - x.length) : [];
   // capitals don't matter in formulas (phones capitalise the first letter): u2 is U2, W is w, when that is unambiguous
@@ -108,7 +115,7 @@ LP.isRounding = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <=
 LP.read = (raw, ans, tol, slip) => {
   const r = LP.nums(raw); if (!r.length) return { v: NaN };
   const t = String(raw).trim(), commaOnly = t.includes(',') && !t.includes('.');
-  const main = commaOnly && r.length > 1 ? r[r.length - 1] : r[0], alt = r.filter(x => x !== main);
+  const main = commaOnly && r.length > 1 ? r[r.length - 1] : r[0], alt = t.includes(',') ? r.filter(x => x !== main) : [];   // a point is always a decimal point: only a comma has another reading
   const ok = x => Math.abs(x - ans) <= tol;
   if (ok(main)) return { v: main };
   const good = alt.find(ok);
@@ -127,7 +134,7 @@ const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/:/g, 
 const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', ta1: 'tan α₁', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
 LP.prettyVar = v => PRETTY[v] || v;
 /* the formula answer box: names to use, and keys for symbols a keyboard lacks */
-const SYMN = { 'ω': 'omega', 'θ': 'theta', 'β': 'beta', 'α': 'alpha', 'φ': 'phi', '₁': 'subscript 1', '₂': 'subscript 2', '₃': 'subscript 3', 'Δh₀': 'delta h nought', '×': 'times', '÷': 'divide by', '(': 'open bracket', ')': 'close bracket', '^': 'to the power of', '²': 'squared', '√': 'square root' };
+const SYMN = { 'ω': 'omega', 'θ': 'theta', 'β': 'beta', 'α': 'alpha', 'φ': 'phi', '₁': 'subscript 1', '₂': 'subscript 2', '₃': 'subscript 3', 'Δh₀': 'delta h zero', '×': 'times', '÷': 'divide by', '(': 'open bracket', ')': 'close bracket', '^': 'to the power of', '²': 'squared', '√': 'square root' };
 LP.formulaHelp = vars => `<div class="symkeys" role="group" aria-label="Symbol keys">${['ω', 'θ', 'α', 'β', 'φ', '₁', '₂', '₃', 'Δh₀', '×', '÷', '(', ')', '^', '²', '√'].map(k => `<button type="button" class="mini" data-sym="${k}" aria-label="${SYMN[k]}">${k}</button>`).join('')}</div><p class="vars">Use ${Object.keys(vars).map(v => `<code>${LP.prettyVar(v)}</code>`).join(' ')}. Plain letters work too: ${Object.keys(vars).map(v => `<code>${v}</code>`).join(' ')}.</p>`;
 LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
   const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
@@ -194,7 +201,7 @@ function calcPanel(el, st, a, answerIn) {
   if (touch) inp.setAttribute('inputmode', 'none');   // on a phone the keys are the keyboard: tapping them must not open the system one
   const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
   const run = () => {
-    try { const v = calcEval(inp.value, calcAns); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
+    try { const v = calcEval(inp.value, calcAns); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
       out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus({ preventScroll: true }); answerIn.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
     catch (err) { out.textContent = err.message; }
   };
@@ -349,7 +356,9 @@ function start() {
   });
   /* questions */
   const work = {};
+  let askReveal = null;   // the arrival reveal, run again once the picture has its final size
   function renderAsk(b, i) {
+    askReveal = null;
     if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
     const a = b.ask, st = work[i] || (work[i] = { strokes: [], text: '', calc: '', tries: 0, hints: 0 });
     askEl.hidden = false;
@@ -359,8 +368,9 @@ function start() {
       : a.expr
         ? `<form class="num-row formula"><input id="numIn" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="askq" aria-label="Your formula" placeholder="${esc(a.placeholder || 'type a formula')}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(a.vars)}`
         : `<form class="num-row"><input id="numIn" inputmode="decimal" aria-describedby="askq" aria-label="Your answer in ${esc(a.unit)}" placeholder="${esc(a.placeholder || '')}"> <span>${a.unit}</span> <button class="btn primary" type="submit">Check</button></form>`;
-    const tools = numeric || a.tools
-      ? `<div class="row2"><button class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button><button class="tool" data-t="calc" aria-expanded="false">Calculator</button>${a.hints ? `<button class="tool" data-t="hint">Hint</button>` : ''}<button class="tool" data-t="sol" hidden>Show worked solution</button></div><ol class="hints" hidden aria-live="polite"></ol><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>`
+    const worktools = numeric || a.tools;   // a choice question with hints gets the Hint button alone
+    const tools = worktools || a.hints
+      ? `<div class="row2"><button class="tool" data-t="pad" aria-expanded="false"${worktools ? '' : ' hidden'}>✎ Scratch pad</button><button class="tool" data-t="calc" aria-expanded="false"${worktools ? '' : ' hidden'}>Calculator</button>${a.hints ? `<button class="tool" data-t="hint">Hint</button>` : ''}<button class="tool" data-t="sol" hidden>Show worked solution</button></div><ol class="hints" hidden aria-live="polite"></ol><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>`
       : '';
     askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="fb" hidden aria-live="polite"></p><button class="btn primary go" hidden>Continue ▶</button>${tools}`;
     const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn');
@@ -369,7 +379,8 @@ function start() {
     const show = () => reveal(go.hidden ? fb : go, fb);
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     const finish = (ok, lead) => { st.done = true; if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
-    const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg); show(); };
+    const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
+    const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg); reveal(lowest(), fb); };
     const soft = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
@@ -416,7 +427,7 @@ function start() {
     }
     // bring the question into view, above the control bar, and put focus on the first answer control (on an answered question: on Continue)
     const first = st.done && st.fb ? go : askEl.querySelector('.choices button, #numIn');
-    if (focusAsk) { if (st.done && st.fb) reveal(go, askEl.querySelector('h2')); else reveal(askEl.querySelector('.row2') || askEl.querySelector('form, .choices') || askEl, askEl.querySelector('h2')); first?.focus({ preventScroll: true }); }
+    if (focusAsk) { const h = askEl.querySelector('h2'), tgt = st.done && st.fb ? go : askEl.querySelector('.row2') || askEl.querySelector('form, .choices') || askEl; reveal(tgt, h); askReveal = () => reveal(tgt, h); first?.focus({ preventScroll: true }); }
     if (!tools) return;
     LP.escClose(askEl);
     const panels = askEl.querySelector('.panels'), padEl = askEl.querySelector('.pad'), calcEl = askEl.querySelector('.calc'), hintsEl = askEl.querySelector('.hints');
@@ -461,7 +472,8 @@ function start() {
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.offsetHeight : 0, de = document.documentElement;
     de.style.setProperty('--room', Math.max(160, innerHeight - bar - 24) + 'px');
     const m = document.querySelector('main'), pe = m && m.querySelector('.pic');   // the picture gets what is left below the board, with the stage scrolled to the top
-    if (pe && !pe.hidden) { const side = getComputedStyle(m).flexDirection === 'row', above = side ? 0 : pe.getBoundingClientRect().top - m.getBoundingClientRect().top; de.style.setProperty('--picroom', Math.max(160, innerHeight - bar - above - 40) + 'px'); }
+    if (pe && !pe.hidden) { const side = getComputedStyle(m).flexDirection === 'row', above = side ? 0 : pe.getBoundingClientRect().top - m.getBoundingClientRect().top; const under = bar || side ? 0 : c.offsetHeight;   // a short screen, where the bar scrolls with the page: picture, caption and Next on one screen
+      de.style.setProperty('--picroom', Math.max(under ? 140 : 160, innerHeight - bar - under - above - 40) + 'px'); }
     const ae = document.activeElement, ask = document.querySelector('.ask');   // the bar grew (a longer caption): keep the focused answer above it
     if (bar && ask && !ask.hidden && ae && ask.contains(ae)) { const r = ae.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: r.bottom - top + 16, behavior: 'auto' }); }
   };
@@ -487,7 +499,8 @@ function start() {
     renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx);
     focusAsk = true;
     if (idx === B.length - 1) markEnd();
-    fitRoom(); requestAnimationFrame(() => requestAnimationFrame(fitRoom));   // again once the caption has its final height
+    fitRoom(); requestAnimationFrame(() => requestAnimationFrame(() => { fitRoom(); if (askReveal) askReveal(); }));   // again once the caption has its final height
+    $('#again').disabled = !!b.ask && !b.more && !(b.ask.hints && b.ask.hints.length);   // a question with nothing more to say: no empty repeat
     if (moved && !b.ask) {   // a step without a question: the stage at the top of the screen, clear of the bar; focus never falls to the page
       const m = $('main').getBoundingClientRect().top + scrollY; scrollTo({ top: Math.max(0, m - 8), behavior: 'auto' });
       const c = document.querySelector('.controls');   // a short screen, where the bar scrolls with the page: bring the caption and Next into view

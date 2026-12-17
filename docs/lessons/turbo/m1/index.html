@@ -78,7 +78,7 @@
       <dt>ρ, A</dt><dd>air density, kg/m³, and flow area, m². ṁ = ρACx.</dd>
       <dt>D, r, annulus</dt><dd>diameter and radius, m. The annulus is the ring the air flows through, between the hub and the tip: A = π(r<sub>tip</sub>² − r<sub>hub</sub>²).</dd>
       <dt>P</dt><dd>power, W. P = torque × ω.</dd>
-      <dt>Δh₀ (delta h nought)</dt><dd>work per kilogram of air: the rise in total (stagnation) enthalpy, J/kg or kJ/kg. Total means measured as if the air were brought to rest.</dd>
+      <dt>Δh₀ (delta h zero)</dt><dd>work per kilogram of air: the rise in total (stagnation) enthalpy, J/kg or kJ/kg. Total means measured as if the air were brought to rest.</dd>
       <dt>T₀₁, T₀₂</dt><dd>total temperature at station 1 and 2.</dd>
       <dt>T₀, p₀</dt><dd>total temperature and pressure. Static values (no 0) are what a thermometer moving with the air reads.</dd>
       <dt>cp, γ</dt><dd>specific heat at constant pressure, J/(kg·K), and the ratio of specific heats. This unit uses cold-air values: cp and γ of air near room temperature (cp ≈ 1,004.5 J/(kg·K), γ = 1.4).</dd>
@@ -151,12 +151,12 @@
     maxPredict: M.N1,
     tooHigh: `Today’s ${f(M.N1)} rpm already passes. The question is how much <em>slower</em> the fan can go: predict a speed below ${f(M.N1)} rpm.`,
     afterPredict: 'Now move the speed and watch W₂/W₁. The −100 and +100 buttons move it fast; −10 and +10 step it exactly.',
-    predictLow: 'Your prediction was too slow: below the limit, the swirl needed grows quickly, because Vθ₂ = Δh₀/U and W₂ depends on U − Vθ₂.',
+    predictLow: 'Your prediction was too low: below the limit, the swirl needed grows quickly, because Vθ₂ = Δh₀/U and W₂ depends on U − Vθ₂.',
     predictHigh: 'Your prediction was too high: the tip still passes at lower speeds than that.',
     answer: M.Nfirst,
     slider: { label: 'Fan speed', min: 1800, max: 3200, step: 10, value: M.N1, unit: 'rpm' },
     model: N => { const t = M.tip(N), ok = t.DH >= M.A.DH_MIN; return { svg: M.svg(t, { out: true }),
-      short: `W₂/W₁ ${f(t.DH, 4)} ${ok ? '✓' : '✗'}`,
+      short: `W₂/W₁ ${f(t.DH, 4)}: ${ok ? '✓ passes' : '✗ fails'}`,
       summary: `W₂/W₁ ${f(t.DH, 4)}, ${ok ? 'passes the rule' : 'fails the rule'}; turning ${f(t.turn, 1)}°; relative tip Mach ${f(t.Mrel, 2)}.`, rows: [
       row('Blade speed U', f(t.U, 1), 'm/s'), row('Swirl needed Vθ₂ = Δh₀/U', f(t.Vt, 1), 'm/s'), row('Turning β₁ − β₂', f(t.turn, 1), '°'),
       row('de Haller W₂/W₁', f(t.DH, 4), ok ? '✓ passes' : '✗ fails the rule', ok), row('Relative tip Mach', f(t.Mrel, 2), t.Mrel > 1 ? 'supersonic' : 'subsonic')] }; },
