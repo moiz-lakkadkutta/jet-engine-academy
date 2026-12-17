@@ -7,11 +7,11 @@ function mkSim(id, params, get, extra) {
   SIM[id] = o; return o;
 }
 /* --- f1 tip speed --- */
-const ENGINES = { ours: { name: 'Our engine', D: 3.00, N: 2600 }, cfm: { name: 'CFM56-7B', D: 1.55, N: 5175 }, ge90: { name: 'GE90-115B', D: 3.25, N: 2355 } };
-mkSim('f1', { rpm: 2600, r: 1.5, eng: 'ours', unit: 'ms' }, p => {
+const ENGINES = { ours: { name: 'Our engine', D: ENG.D, N: ENG.N1 }, cfm: { name: 'CFM56-7B', D: 1.55, N: 5175 }, ge90: { name: 'GE90-115B', D: 3.25, N: 2355 } };
+mkSim('f1', { rpm: ENG.N1, r: ENG.rTip, eng: 'ours', unit: 'ms' }, p => {
   const w = p.rpm * 2 * PI / 60, v = w * p.r;
   return { w, v, mach: v / 340.3, kmh: v * 3.6, mph: v * 2.23694, rSonic: 340.3 / Math.max(w, 1e-9) };
-}, { golden() { const g = this.set({ rpm: 2600, r: 1.5 }); const c = this.set({ rpm: 5175, r: 0.775 }); this.set({ rpm: 2600, r: 1.5 }); return { tip: g.v, mach: g.mach, omega: g.w, cfm: c.v }; } });
+}, { golden() { const g = this.set({ rpm: ENG.N1, r: ENG.rTip }); const c = this.set({ rpm: 5175, r: 0.775 }); this.set({ rpm: ENG.N1, r: ENG.rTip }); return { tip: g.v, mach: g.mach, omega: g.w, cfm: c.v }; } });
 
 /* --- f2 flight fuel --- */
 mkSim('f2', { to: 2.5, toT: 120, climb0: 2.0, climb1: 0.9, climbT: 1200, cruise: 0.70, cruiseH: 7, desc: 0.20, descT: 1500, t: 0 }, p => {
@@ -25,11 +25,11 @@ mkSim('f2', { to: 2.5, toT: 120, climb0: 2.0, climb1: 0.9, climbT: 1200, cruise:
 
 /* --- f5 free body --- */
 const mounts = T => { const W = 58.9, a = 1.0, h = 1.2, L = 2.5; const B = (W * a + T * h) / L; return { A: W - B, B, H: T, W, Mw: W * a, Mt: T * h }; };
-mkSim('f5', { T: 20, moments: false }, p => Object.assign(mounts(p.T), { T: p.T }), { golden() { const m = mounts(330); return { A: m.A, B: m.B, zero: 58.9 * 1.5 / 1.2 }; } });
+mkSim('f5', { T: 20, moments: false }, p => Object.assign(mounts(p.T), { T: p.T }), { golden() { const m = mounts(FKN); return { A: m.A, B: m.B, zero: 58.9 * 1.5 / 1.2 }; } });
 
 /* --- f3 velocity triangle --- */
 const tri = (r, rpm, c) => { const U = rpm * 2 * PI / 60 * r, w = Math.hypot(c, U); return { U, c, w, beta: Math.atan2(U, c) / DEG, mach: w / 340.3 }; };
-mkSim('f3', { r: 1.5, rpm: 2600, c: 170 }, p => Object.assign(tri(p.r, p.rpm, p.c), { hub: tri(0.45, p.rpm, p.c), tip: tri(1.5, p.rpm, p.c) }), { golden() { const t = tri(1.5, 2600, 170), h = tri(.45, 2600, 170), m = tri(1, 2600, 170); return { w: t.w, beta: t.beta, hub: h.beta, mid: m.w }; } });
+mkSim('f3', { r: ENG.rTip, rpm: ENG.N1, c: 170 }, p => Object.assign(tri(p.r, p.rpm, p.c), { hub: tri(0.45, p.rpm, p.c), tip: tri(ENG.rTip, p.rpm, p.c) }), { golden() { const t = tri(ENG.rTip, ENG.N1, 170), h = tri(.45, 2600, 170), m = tri(1, 2600, 170); return { w: t.w, beta: t.beta, hub: h.beta, mid: m.w }; } });
 
 /* --- f4 spool-up --- */
 const spoolN = (t, tau, N0 = 25, Nt = 100) => Nt + (N0 - Nt) * Math.exp(-t / tau);
@@ -71,8 +71,8 @@ function isa(h) {
   else { T = 216.65; p = 22632 * Math.exp(-(h - 11000) / 6341.6); }
   return { T, p, rho: p / (287.05 * T), a: Math.sqrt(1.4 * 287.05 * T) };
 }
-mkSim('f9', { rpm: 2600, rTip: 1.5, h: 10668, choice: -1 }, p => { const A = isa(p.h); const v = p.rpm * 2 * PI / 60 * p.rTip; return Object.assign({ v, tipMach: 408.4 / A.a }, A); },
-  { golden() { const a = isa(10668); return { T: a.T, p: a.p, rho: a.rho, m11: 408.4 / isa(11000).a, rho5: isa(5000).rho }; } });
+mkSim('f9', { rpm: ENG.N1, rTip: ENG.rTip, h: 10668, choice: -1 }, p => { const A = isa(p.h); const v = p.rpm * 2 * PI / 60 * p.rTip; return Object.assign({ v, tipMach: VTIP / A.a }, A); },
+  { golden() { const a = isa(10668); return { T: a.T, p: a.p, rho: a.rho, m11: VTIP / isa(11000).a, rho5: isa(5000).rho }; } });
 
 /* --- f10 hot and cold --- */
 const gapOf = (cold, N, Td, Tc) => cold - 13e-6 * 350 * Td - 0.30 * Math.pow(N / 100, 2) + 13e-6 * 350 * Tc;
