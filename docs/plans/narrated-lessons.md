@@ -90,7 +90,7 @@ The unit is **mastered** when the learner gets every skill right 3 times in a ro
 | 4 | Remaining L1–L4 concepts | about 115 | about 5 h per unit, 3–4 months |
 | 5 | L5 research projects | about 20 | about 1 day each |
 
-**Persona panel (owner rule, 2026-12-13):** every unit, and every change to the player, is played by 7 tester personas on the Fable model before it ships (`docs/lessons/testing/personas.md`). Their reports are merged into `docs/lessons/testing/<unit>-panel.md` and fixed by severity.
+**Persona panel (owner rule, 2026-12-13):** every unit, and every change to the player, is played by 7 tester personas before it ships (never on the Fable model: owner, 2026-12-17) (`docs/lessons/testing/personas.md`). Their reports are merged into `docs/lessons/testing/<unit>-panel.md` and fixed by severity.
 
 **Before any unit ships:** the module it sits in uses the JetRef numbers. Module 00 still has its own ESN 011 (fan 3.00 m, 330 kN against JetRef's 2.82 m and 306.6 kN, `modules/00-foundations/index.html:1065`). That is for the module 00 lane to fix.
 
