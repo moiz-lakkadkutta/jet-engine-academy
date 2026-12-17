@@ -46,11 +46,18 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
 function calcEval(src, ans, vars) {
   // numbers typed in ways that could mean two things are refused, not guessed: a wrong number shown without a word is worse than a question
-  const raw = String(src).replace(/[\u202f\u00a0]/g, ' ');
+  let raw = String(src).replace(/[\u202f\u00a0]/g, ' ');
   let bad;
   if ((bad = raw.match(/\d\s+\d/))) throw Error('Remove the space inside the number (type 1000, not 1 000)');
   if ((bad = raw.match(/\d*\.\d*\.\d*/))) throw Error(`“${bad[0]}” has two decimal points`);
-  if ((bad = raw.match(/(?<![\d.,])[1-9],\d{3}(?![\d,])/))) throw Error(`“${bad[0]}” could be ${bad[0].replace(',', '.')} or ${bad[0].replace(',', '')}: type ${bad[0].replace(',', '.')} with a point, or leave out the comma`);
+  raw = raw.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+\.\d+/g, m => m.replace(/,/g, ''));   // 1,004.5: the point decides, the commas are thousands
+  // one rule for "d,ddd": another decimal comma in the line makes it a decimal; a decimal point makes it thousands; otherwise ask
+  const commaDec = /(?<![\d.,])\d+,(?:\d{1,2}|\d{4,})(?![\d,])/.test(raw), pointDec = /\d\.\d/.test(raw);
+  raw = raw.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,.])/g, m => {
+    if (/^0,/.test(m) || commaDec && !pointDec && !/,.*,/.test(m)) return m.replace(',', '.');   // 0,749 and a line of decimal commas
+    if (/,.*,/.test(m) || pointDec && !commaDec && /^\d{2}/.test(m)) return m.replace(/,/g, '');   // 1,234,567; 45,701 beside 397.4 (but 1,149^3.5 is asked about)
+    throw Error(`“${m}” could be ${m.replace(',', '.')} or ${m.replace(',', '')}: type ${m.replace(',', '.')} with a point, or leave out the comma`);
+  });
   if ((bad = raw.match(/\d[\d,]*,\d[\d,]*\.\d|\d\.\d*,\d/))) throw Error(`“${bad[0]}”: use a point for decimals, and no commas`);
   const s = raw.replace(/(?<![\d.,])(\d),(\d+)(?![\d,])/g, '$1.$2').replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/(?<![\d.])0,(\d+)/g, '0.$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/,/g, '').replace(/(?<![A-Za-z])x(?![A-Za-z])/g, '*');   // 55,6 is a decimal comma; 1,234 a thousands comma; 3 x 4 is times
   // with variables, known names are read first (longest first) so that r2V2 means r2 × V2
@@ -72,6 +79,7 @@ function calcEval(src, ans, vars) {
   const atom = () => {
     const t = next();
     if (t === undefined) throw Error('Incomplete');
+    if (/^[*/^)]$/.test(t)) throw Error(`Something is missing before “${t === '*' ? '×' : t}”`);
     if (t === '(') { const v = expr(); if (next() !== ')') throw Error('Missing )'); return v; }
     if (/^[\d.]/.test(t)) return parseFloat(t);
     if (vars && Object.prototype.hasOwnProperty.call(vars, t)) return vars[t];
@@ -86,6 +94,8 @@ function calcEval(src, ans, vars) {
   return v;
 }
 LP.calcEval = calcEval;
+/* a drawing's viewBox cropped to what is drawn (plus a margin): the same picture, larger labels */
+LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox(); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) { /* not rendered */ } };
 /* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
 LP.nums = t => {   // every sensible reading of a typed number; "Vθ₂ = 110.6" reads as 110.6
   let x = String(t).split('=').pop().trim().replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
@@ -310,7 +320,7 @@ function start() {
   function renderPic(b) {
     if (!b.pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
     picEl.hidden = false;
-    if (b.pic !== lastPic) { picEl.innerHTML = b.pic; lastPic = b.pic; if (!reduce) picEl.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 400 }); }
+    if (b.pic !== lastPic) { picEl.innerHTML = b.pic; lastPic = b.pic; LP.crop(picEl.querySelector('svg')); if (!reduce) picEl.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 400 }); }
   }
   function renderCard(b) {
     if (!b.card) { cardEl.hidden = true; cardEl.innerHTML = ''; return; }
@@ -432,11 +442,11 @@ function start() {
     LP.escClose(askEl);
     const panels = askEl.querySelector('.panels'), padEl = askEl.querySelector('.pad'), calcEl = askEl.querySelector('.calc'), hintsEl = askEl.querySelector('.hints');
     const layout = () => { const n = !padEl.hidden + !calcEl.hidden; panels.classList.toggle('two', n === 2); askEl.classList.toggle('wide', n > 0); };
-    const showHints = () => { hintsEl.hidden = st.hints === 0; hintsEl.innerHTML = a.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); const hb = askEl.querySelector('[data-t=hint]'); if (hb) { hb.textContent = st.hints >= a.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${a.hints.length}`; hb.disabled = st.hints >= a.hints.length; } };
+    const showHints = () => { hintsEl.hidden = st.hints === 0; hintsEl.innerHTML = a.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); const hb = askEl.querySelector('[data-t=hint]'); if (hb) { hb.textContent = st.hints >= a.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${a.hints.length}`; if (st.hints >= a.hints.length) { hb.setAttribute('aria-disabled', 'true'); hb.classList.add('off'); } } };   // stays focusable: the keyboard user is not dropped to the page
     if (a.hints) showHints();
     askEl.querySelectorAll('.tool').forEach(t => t.onclick = () => {
       const k = t.dataset.t;
-      if (k === 'hint') { st.hints++; showHints(); reveal(hintsEl, hintsEl); return; }
+      if (k === 'hint') { if (st.hints >= a.hints.length) return; st.hints++; showHints(); reveal(hintsEl, hintsEl); return; }
       if (k === 'sol') { finish(false, 'Worked solution.'); return; }
       const el = k === 'pad' ? padEl : calcEl, open = el.hidden;
       el.hidden = !open; t.setAttribute('aria-expanded', String(open));
@@ -472,8 +482,8 @@ function start() {
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.offsetHeight : 0, de = document.documentElement;
     de.style.setProperty('--room', Math.max(160, innerHeight - bar - 24) + 'px');
     const m = document.querySelector('main'), pe = m && m.querySelector('.pic');   // the picture gets what is left below the board, with the stage scrolled to the top
-    if (pe && !pe.hidden) { const side = getComputedStyle(m).flexDirection === 'row', above = side ? 0 : pe.getBoundingClientRect().top - m.getBoundingClientRect().top; const under = bar || side ? 0 : c.offsetHeight;   // a short screen, where the bar scrolls with the page: picture, caption and Next on one screen
-      de.style.setProperty('--picroom', Math.max(under ? 140 : 160, innerHeight - bar - under - above - 40) + 'px'); }
+    if (pe && !pe.hidden) { const side = getComputedStyle(m).flexDirection === 'row', above = side ? 0 : pe.getBoundingClientRect().top - m.getBoundingClientRect().top; const under = bar ? 0 : c.offsetHeight;   // a short screen, where the bar scrolls with the page: picture, caption and Next on one screen
+      de.style.setProperty('--picroom', Math.max(under ? 200 : 160, innerHeight - bar - under - above - 40) + 'px'); }
     const ae = document.activeElement, ask = document.querySelector('.ask');   // the bar grew (a longer caption): keep the focused answer above it
     if (bar && ask && !ask.hidden && ae && ask.contains(ae)) { const r = ae.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: r.bottom - top + 16, behavior: 'auto' }); }
   };
@@ -500,11 +510,13 @@ function start() {
     focusAsk = true;
     if (idx === B.length - 1) markEnd();
     fitRoom(); requestAnimationFrame(() => requestAnimationFrame(() => { fitRoom(); if (askReveal) askReveal(); }));   // again once the caption has its final height
-    $('#again').disabled = !!b.ask && !b.more && !(b.ask.hints && b.ask.hints.length);   // a question with nothing more to say: no empty repeat
+    $('#again').disabled = !b.more && !(b.ask && b.ask.hints && b.ask.hints.length);   // nothing more to say: no empty repeat
     if (moved && !b.ask) {   // a step without a question: the stage at the top of the screen, clear of the bar; focus never falls to the page
       const m = $('main').getBoundingClientRect().top + scrollY; scrollTo({ top: Math.max(0, m - 8), behavior: 'auto' });
       const c = document.querySelector('.controls');   // a short screen, where the bar scrolls with the page: bring the caption and Next into view
-      if (getComputedStyle(c).position !== 'sticky') { const r = c.getBoundingClientRect(); if (r.bottom > innerHeight) scrollBy({ top: Math.min(r.bottom - innerHeight + 8, r.top - 8), behavior: 'auto' }); }
+      if (getComputedStyle(c).position !== 'sticky') { const r = c.getBoundingClientRect(); if (r.bottom > innerHeight) scrollBy({ top: Math.min(r.bottom - innerHeight + 8, r.top - 8), behavior: 'auto' });
+        const pic = $('main .pic svg'), nx = $('#next');   // then the picture's top back on screen, as far as Next allows
+        if (pic && !pic.closest('[hidden]')) { const pt = pic.getBoundingClientRect().top, room = innerHeight - 8 - nx.getBoundingClientRect().bottom; if (pt < 8 && room > 0) scrollBy({ top: -Math.min(8 - pt, room), behavior: 'auto' }); } }
       const ae = document.activeElement; if (!ae || ae === document.body || !document.contains(ae)) $('#next').focus({ preventScroll: true });
     }
     $('#next').classList.remove('pulse');
@@ -534,7 +546,7 @@ function start() {
     }
     go_(idx + 1);
   };
-  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const t = b.more || (b.ask && b.ask.hints ? `${b.say} A first hint: ${b.ask.hints[0]}` : b.say); speak(t, () => {}, 0.85); };   // question steps add their first hint
+  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? b.more + hint1 : hint1 ? b.say + hint1 : b.say; speak(t, () => {}, 0.85); };   // question steps add their first hint
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea,.ask,summary,[contenteditable]')) return;
     if (e.key === 'p' || e.key === 'P') $('#play').click();

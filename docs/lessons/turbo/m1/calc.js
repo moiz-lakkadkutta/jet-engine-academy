@@ -46,12 +46,12 @@ const svg = (t, o = {}) => {
   <style>.tri line{stroke-width:3}svg .tri text,.pic svg .tri text{font:${sk ? 22 : 19}px var(--f-ui);stroke:none}svg .tri .al,.pic svg .tri .al{font-size:${sk ? 19 : 16}px}.tri .arc{fill:none;stroke-width:2}.tri .br{stroke-width:5;opacity:.55}.k{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}.w1{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}.w2{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}.c2{stroke:var(--tri-3,var(--ink-3));fill:var(--tri-3,var(--ink-3))}.ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}</style>
   <g class="tri"><line x1="${ox - 30}" y1="${oy}" x2="370" y2="${oy}" class="ax"/><text x="${ox - 50}" y="${oy - 8}" class="k">axis →</text>
   ${ln(ox, oy, cx, oy, 'k', L('Cx', cxv), cx + 8, oy + 6)}
-  ${ln(cx, Y(t.U), cx, oy, 'k', L('U', t.U, ' ↓ blade'), cx + 8, Y(t.U * (o.wt ? 0.85 : 0.25)) + 6)}${o.wt ? `<line x1="${cx - 6}" y1="${Y(t.Wt)}" x2="${cx - 6}" y2="${oy}" class="w2 br"/><text x="${cx + 8}" y="${Y(t.Wt * 0.5) + 6}" class="w2">Wθ₂ = U − Vθ₂ ${f(t.Wt)}</text>` : ''}
+  ${ln(cx, Y(t.U), cx, oy, 'k', L('U', t.U, ' ↓ blade'), cx + 8, Y(t.U * (o.wt ? 0.85 : 0.25)) + 6)}${o.wt ? `<line x1="${cx - 6}" y1="${Y(t.Wt)}" x2="${cx - 6}" y2="${oy}" class="w2 br"/><text x="${cx + 8}" y="${Y(t.Wt * 0.5) + 6}" class="w2">Wθ₂ = U − Vθ₂ = ${f(t.Wt)}</text>` : ''}
   ${ang(34, t.b1, false, 'w1', 'β₁')}${o.out ? ang(62, o.hideB2 || sk ? t.b2 : t.b2, false, 'w2', 'β₂') + (o.noV2 ? '' : ang(46, a2, true, 'c2', 'α₂')) : ''}
-  ${ln(ox, oy, cx, Y(t.U), 'w1', sk ? 'W₁ at β₁' : `W₁ ${f(t.W1)} · β₁ ${f(t.b1)}°`, ox + 4, Y(t.U) - 8)}
-  ${o.out ? ln(ox, oy, cx, Y(t.Wt), 'w2', sk || o.hideB2 ? (sk ? `W₂ at β₂${q ? (o.B2 ? ` ${f(o.B2)}°` : Q('b2')) : ' = ?'}` : `W₂ ${f(t.W2)} · β₂ = ?`) : `W₂ ${f(t.W2)} · β₂ ${f(t.b2)}°`, cx + 8, Y(t.Wt) + 6)
+  ${ln(ox, oy, cx, Y(t.U), 'w1', sk ? 'W₁ at β₁' : `W₁ ${f(t.W1)} at β₁ ${f(t.b1)}°`, ox + 4, Y(t.U) - 8)}
+  ${o.out ? ln(ox, oy, cx, Y(t.Wt), 'w2', sk || o.hideB2 ? (sk ? `W₂ at β₂${q ? (o.B2 ? ` ${f(o.B2)}°` : Q('b2')) : ' = ?'}` : `W₂ ${f(t.W2)} at β₂ = ?`) : `W₂ ${f(t.W2)} at β₂ ${f(t.b2)}°`, cx + 8, Y(t.Wt) + 6)
     + ln(cx, oy, cx, yV2, 'c2', sk ? `Vθ₂${Q('V2')} ↓` : L('Vθ₂', t.Vt, ' ↓'), cx + 8, (oy + yV2) / 2 + 6)
-    + (o.noV2 ? '' : ln(ox, oy, cx, yV2, 'c2', sk ? `V₂ at α₂${Q('a2')}` : `V₂ · α₂ ${f(a2)}°`, ox + (cx - ox) * 0.25, yV2 + 26)) : ''}
+    + (o.noV2 ? '' : ln(ox, oy, cx, yV2, 'c2', sk ? `V₂ at α₂${Q('a2')}` : `V₂ at α₂ ${f(a2)}°`, ox + (cx - ox) * 0.25, yV2 + 26)) : ''}
   </g></svg>`;
 };
 const Nfirst = Math.ceil(hi / 10) * 10;   // the first speed on the 10 rpm slider that passes

@@ -370,3 +370,43 @@ Not changed: annulus DF fails 13 % (real solidity limits how often a mid-span bl
 - `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
 - Node samples, 3,000 draws: annulus σ 0.9–1.6, R 0.35–0.57, DF fails 13 %; stage DF σ 0.9–1.6, fails 35 %; de Haller limit 34–70 kJ/kg; fan p₀₁ 0.55–1.0 of the sea-level value; calculator refuses "1,149", "1 000", "1.2.3"; "1.392" reads as 1.392.
 - Browser at 1280×800: steps 9 and 13 Hint row ends at 642, bar at 654, also after a wrong answer; step 13 shows "Hint 1 of 1"; Explain again disabled on step 2; practice sketch labels 22 px; a new derivation method shows "New method: first line given" with its method sentence; no console errors.
+
+## Round 8 scores (after batch 8)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 8 | 8 | 9 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 8 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 7 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 7 |
+| P5 keyboard, 640×400 | 7 | 8 | 7 | 6 | 8 |
+| P6 maths teacher | 8 | 8 | 7 | 8 | 8 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 8 |
+
+No batch-8 fix failed outright. Partly: #139 (annulus σ sat on its clamp), #142 (Watch and design labels kept "·"), #143 (640×400 picture), #134 (methods never met were not required), #137 (calculator comma rule differed from the answer boxes). From round 9 the panel does not use the Fable model (owner's decision, 2026-12-17).
+
+## Batch 9 (round-8 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 148 | A named mistake (λ left out) called "rounded"; "needs 4 figures/decimals" then fewer accepted; 37.1 for 37.17 passed | P3 P6 P7 P2 | A mistake nearer the typed value than the answer is named; the figure message gives the decimals the box actually needs, with the rounded answer; a cut-off answer inside the tolerance is "Close" |
+| 149 | 3-figure values carried from earlier boxes made a later box "Not yet" | P3 | Within 1.5 % in a chain: "Close: this is what rounded values carried from earlier boxes give", not marked wrong; "Close" is no longer styled as wrong |
+| 150 | Mastery without ever meeting a method; unclear message when a right answer does not finish the skill | P6 P7 | Every formula method, and every exam form, needs one clean answer; steering starts at 1 of 3; message says the answer was right and how many types are left |
+| 151 | "Follows from the mistake above" only for the first mistake | P6 | Every repeat of any earlier named mistake points back |
+| 152 | Annulus σ clamped (64 % at 0.9), DF fails 11 %; never a low-swirl inlet; disc-area trap used the other form's mass flow | P3 P4 | σ drawn 0.9–1.6 either side of the DF limit, about a third fail (34 %); swirl-left-out traps only when Vθ₁ ≥ 60 m/s; trap uses this form's mass flow |
+| 153 | Failing stage DF sections overloaded (ψ to 0.75, Δh₀ to 99 kJ/kg) | P4 | ψ ≤ 0.55, Δh₀ ≤ 45 (mid) / 70 (tip), W₂/W₁ > 0.6; fails from lower solidity and more inlet swirl (35 %) |
+| 154 | Core de Haller items called supersonic | P4 | Caveat on fan items only |
+| 155 | Calculator: "45,701" silent, "1,004.5" refused, "3,492" refused beside "1,15" | P2 P7 | One rule: a line with decimal commas reads d,ddd as a decimal; a line with points reads dd,ddd as thousands; "1,004.5" is thousands; anything else is asked about; "x" alone says what is missing |
+| 156 | Watch at 640×400: picture top off screen; labels small | P5 | Short-wide picture capped by the room left for caption and Next, at least 200 px; picture top scrolled back into view; drawings cropped to their content (labels 13–20 px) |
+| 157 | Last hint drops keyboard focus; Explain again empty on steps 1 and 14; step 9's explanation lacks the needed equation | P1 P5 | "No more hints" stays focusable; Explain again disabled when there is nothing more; it adds the first hint to the longer explanation |
+| 158 | Watch and design labels "W₂ 324.1 · β₂"; "Wθ₂ = U − Vθ₂ 273.3"; "You dropped ω" in Watch | P1 P4 P5 P7 | "at"; "= 273.3"; "left out" |
+| 159 | Design: input messages below the window; readout says "fails" after "Right"; picture taller than a short window; verdict 14 px | P1 P2 P5 | Every message scrolled into view; the model moves to the accepted speed; picture ≤ 62 % of a short window; verdict at body size |
+| 160 | Wording | P6 P7 | "Your turn"; "the distance of one revolution"; sign message matches "do the same thing to both sides"; "Check each step" without "units" on unitless boxes |
+
+Not changed: step 12 at 640×400 leaves Next 17 px below the window (the picture keeps 12 px labels instead); guided turbine after a non-clean fan answer (P1); step 12 not split (P1); sketch labels collide when the swirl is small (P2); P/ṁ "first line given" gives most of the derivation (P6); a new method has no worked example of its own (P6); design slider row on a phone; the 4-decimal requirement is not shown before typing; thousands commas versus thin spaces and Cx/V notation (owner decisions).
+
+### Checks after batch 9
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Node samples, 3,000 draws: annulus σ 0.9–1.6, DF fails 34 %; stage DF fails 35 %; calculator: "1,149^3.5" asked, "739 ÷ (1,15 × 3,492)" = 184.0, "1,004.5*2" = 2009, "0,749×2" = 1.498.
+- Browser 640×400: steps 3, 8, 10 show the whole picture (labels 13–20 px) and Next; step 12 picture whole, Next 17 px below. 1280×800: step-12 picture 206–546 above the bar at 578. Last hint keeps focus. No console errors.

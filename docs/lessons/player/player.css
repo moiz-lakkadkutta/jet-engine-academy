@@ -277,7 +277,7 @@
   .item.design .final,.item.design .whyq,.item.design .fb{scroll-margin-top:140px}
   .item .skillnav button{text-align:left}
   .item.design .dpic{width:100%;max-width:460px;justify-self:center}.item.design .dpic svg,.item .pic svg{width:100%;height:auto;display:block}
-  @media (max-height:520px) and (min-width:560px){main > .pic svg{max-height:calc(100dvh - 110px);width:auto;max-width:100%;margin:0 auto;display:block}}
+  @media (max-height:520px) and (min-width:560px){main > .pic svg{max-height:min(var(--picroom,100dvh),calc(100dvh - 110px));width:auto;max-width:100%;margin:0 auto;display:block}}
   /* batch 7: narrow and short windows */
   @media (max-width:700px){header{flex-wrap:wrap}header h1{flex:1 1 100%}}
   .item.design .slider{flex-wrap:wrap;min-width:0}.item.design .slider input[type=range]{min-width:0;flex:1 1 160px}.item.design .slider .live{flex:1 1 100%}
@@ -286,3 +286,7 @@
   .item.design input{scroll-margin-top:150px}
   .controls label:has(input[type=checkbox]){min-height:44px;display:inline-flex;align-items:center;gap:6px}.controls input[type=checkbox]{width:20px;height:20px}
   @media (max-height:520px) and (min-width:560px){main > .board{overflow-x:auto}}
+
+/* batch 9: design verdict readable; design picture fits a short window */
+.design .live{font-size:1rem;font-weight:600}
+@media (max-height:520px){.dpic svg{max-height:62vh;width:auto;max-width:100%}}
