@@ -35,8 +35,8 @@ const SPEAK = [
   [/kJ\/kg\b/g, 'kilojoules per kilogram'], [/J\/kg\b/g, 'joules per kilogram'], [/\bMW\b/g, 'megawatts'], [/\bkW\b/g, 'kilowatts'], [/\bkN\b/g, 'kilonewtons'], [/\blbf\b/g, 'pounds-force'], [/lb\/kg\b/g, 'pounds per kilogram'], [/s\/h\b/g, 'seconds per hour'], [/s\/min\b/g, 'seconds per minute'],
   [/(\d) L\b/g, '$1 litres'], [/\bkg\b/g, 'kilograms'], [/\blb\b/g, 'pounds'],
   [/(\d),(\d{3})/g, '$1$2'], [/π/g, ' pi '], [/×/g, ' times '], [/÷/g, ' divided by '], [/=/g, ' equals '], [/°/g, ' degrees'], [/\btan⁻¹/g, 'inverse tan of'],
-  [/Δh₀/g, 'delta h nought'], [/ṁ/g, 'm dot'], [/ω/g, 'omega'], [/θ/g, ' theta '], [/β/g, 'beta '], [/α/g, 'alpha '], [/ψ/g, 'psi'], [/σ/g, 'sigma'], [/ρ/g, 'rho'],
-  [/₀/g, ' nought '], [/₁/g, ' 1 '], [/₂/g, ' 2 '], [/₃/g, ' 3 '], [/φ/g, 'phi'], [/m²\/s²/g, 'metres squared per second squared'], [/ − /g, ' minus '], [/−(?=\d)/g, 'minus '], [/\bCx\b/g, 'C x'],
+  [/Δh₀/g, 'delta h zero'], [/ṁ/g, 'm dot'], [/ω/g, 'omega'], [/θ/g, ' theta '], [/β/g, 'beta '], [/α/g, 'alpha '], [/ψ/g, 'psi'], [/σ/g, 'sigma'], [/ρ/g, 'rho'],
+  [/₀/g, ' zero '], [/₁/g, ' 1 '], [/₂/g, ' 2 '], [/₃/g, ' 3 '], [/φ/g, 'phi'], [/m²\/s²/g, 'metres squared per second squared'], [/ − /g, ' minus '], [/−(?=\d)/g, 'minus '], [/\bCx\b/g, 'C x'],
   [/(\w)\/(\w)/g, '$1 over $2'], [/ {2,}/g, ' ']
 ];
 const spoken = t => SPEAK.reduce((s, [a, b]) => s.replace(a, b), t);
@@ -100,7 +100,7 @@ LP.nums = t => {   // every sensible reading of a typed number; "Vθ₂ = 110.6"
 /* the reading closest to the expected answer (ratio), so 0,749 and 2.280 and 1,162 all mean what the learner meant */
 LP.num = (t, expect) => { const c = LP.nums(t); if (!c.length) return NaN; if (expect === undefined || c.length === 1) return c[0]; const d = v => Math.abs(Math.log(Math.abs(v) + 1e-12) - Math.log(Math.abs(expect) + 1e-12)); return c.sort((a, b) => d(a) - d(b))[0]; };
 /* a rounded form of the answer: 2 or 3 significant figures, or 1 when that is within 5 % (cutting 173 to 100 is not rounding) */
-LP.isCut = (v, ans) => { if (!v || !ans) return false; for (let k = 2; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.trunc(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(v - Math.round(ans / p) * p) > 1e-9) return true; } return false; };
+LP.isCut = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 6; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.round(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans))) return false; }   /* a correct rounding at any precision is never "cut off" */ for (let k = 2; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.trunc(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(v - Math.round(ans / p) * p) > 1e-9) return true; } return false; };
 LP.isRounding = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1), e = 1e-9 * Math.max(1, Math.abs(ans)); if (Math.abs(v - Math.round(ans / p) * p) < e && (k > 1 || Math.abs(v - ans) <= 0.05 * Math.abs(ans))) return true; } return false; };
 /* how a typed number is read: a point is always a decimal point, "1,234" is a thousands comma, "33,7" a decimal comma.
    When the usual reading is wrong but another reading is right: if the usual reading is a known slip, ask (no guessing either way);
@@ -368,7 +368,7 @@ function start() {
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => reveal(go.hidden ? fb : go, fb);
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead) => { st.done = true; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead) => { st.done = true; if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg); show(); };
     const soft = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
@@ -412,10 +412,11 @@ function start() {
     if (st.done && st.fb) {   // back on an answered question: the answer, its explanation and Continue, as they were
       fb.hidden = false; fb.innerHTML = st.fb; fb.classList.toggle('bad', !st.ok); go.hidden = false;
       askEl.querySelectorAll('.choices button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(+x.dataset.j === st.pick)); });
+      if (numIn && st.typed !== undefined) numIn.value = st.typed;   // the answer you typed, back in its box
     }
-    // bring the question into view, above the control bar, and put focus on the first answer control
-    const first = askEl.querySelector('.choices button, #numIn');
-    if (focusAsk) { reveal(askEl.querySelector('form, .choices') || askEl, askEl.querySelector('h2')); first?.focus({ preventScroll: true }); }
+    // bring the question into view, above the control bar, and put focus on the first answer control (on an answered question: on Continue)
+    const first = st.done && st.fb ? go : askEl.querySelector('.choices button, #numIn');
+    if (focusAsk) { if (st.done && st.fb) reveal(go, askEl.querySelector('h2')); else reveal(askEl.querySelector('.row2') || askEl.querySelector('form, .choices') || askEl, askEl.querySelector('h2')); first?.focus({ preventScroll: true }); }
     if (!tools) return;
     LP.escClose(askEl);
     const panels = askEl.querySelector('.panels'), padEl = askEl.querySelector('.pad'), calcEl = askEl.querySelector('.calc'), hintsEl = askEl.querySelector('.hints');
@@ -456,7 +457,14 @@ function start() {
 
   let endMarked = false; const markEnd = () => { if (!endMarked && L.onEnd) { endMarked = true; L.onEnd(); } };
   /* the room between the top of the stage and the sticky bar: pictures and the board are capped to it */
-  const fitRoom = () => { const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.offsetHeight : 0; document.documentElement.style.setProperty('--room', Math.max(160, innerHeight - bar - 24) + 'px'); };
+  const fitRoom = () => {
+    const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.offsetHeight : 0, de = document.documentElement;
+    de.style.setProperty('--room', Math.max(160, innerHeight - bar - 24) + 'px');
+    const m = document.querySelector('main'), pe = m && m.querySelector('.pic');   // the picture gets what is left below the board, with the stage scrolled to the top
+    if (pe && !pe.hidden) { const side = getComputedStyle(m).flexDirection === 'row', above = side ? 0 : pe.getBoundingClientRect().top - m.getBoundingClientRect().top; de.style.setProperty('--picroom', Math.max(160, innerHeight - bar - above - 40) + 'px'); }
+    const ae = document.activeElement, ask = document.querySelector('.ask');   // the bar grew (a longer caption): keep the focused answer above it
+    if (bar && ask && !ask.hidden && ae && ask.contains(ae)) { const r = ae.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: r.bottom - top + 16, behavior: 'auto' }); }
+  };
   addEventListener('resize', fitRoom);
   if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));
   // with the voice off, the caption is what changes on each step: let a screen reader hear it
@@ -479,7 +487,7 @@ function start() {
     renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx);
     focusAsk = true;
     if (idx === B.length - 1) markEnd();
-    fitRoom();
+    fitRoom(); requestAnimationFrame(() => requestAnimationFrame(fitRoom));   // again once the caption has its final height
     if (moved && !b.ask) {   // a step without a question: the stage at the top of the screen, clear of the bar; focus never falls to the page
       const m = $('main').getBoundingClientRect().top + scrollY; scrollTo({ top: Math.max(0, m - 8), behavior: 'auto' });
       const c = document.querySelector('.controls');   // a short screen, where the bar scrolls with the page: bring the caption and Next into view

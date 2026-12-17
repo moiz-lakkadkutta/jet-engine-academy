@@ -39,7 +39,7 @@
   .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
   .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
   @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
-  .mini-link{background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
 </style>
 <script src="../../../../kit/reference/reference.js"></script>
 <script src="../../player/player.js"></script>
@@ -55,9 +55,9 @@
   <a class="due" id="due" href="../../review/index.html" hidden></a>
   <ol class="parts" id="parts"></ol>
 
-  <section class="part" id="check"><h2>1 · Check what you bring</h2><p class="why">3 questions from f1, on your own. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions from f1, on your own. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
   <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 10 with the questions. You derive Euler’s equation yourself, then use it on ESN 011’s fan tip.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: One equation runs every fan</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided, then on your own; three clean answers in a row on your own masters it. Fresh numbers and different machines every time. About 30 to 40 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it (a right answer on the second try pauses the count). Fresh numbers and different machines every time. About 30 to 40 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: design the slowest fan that works</h2><p class="why">Predict first, then test it on a live model of ESN 011’s fan tip. About 5 min.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students. Stage shape (φ, ψ, reaction, angle-given problems, free vortex at the hub, diffusion factor), deriving stage relations, turbine triangles, working backwards from a target, and a full exam question with a work-done factor. Not needed to master the unit. About 30 to 45 min.</p><div class="mount"></div></section>
@@ -91,12 +91,12 @@
       <dt>Repeating stage</dt><dd>a stage whose air leaves with the same speed and angle it arrived with, so the next stage is the same again.</dd>
       <dt>IP compressor</dt><dd>intermediate-pressure compressor: the stages between the fan and the high-pressure core, on a faster shaft than the fan.</dd>
       <dt>Boundary layer, separation, stall</dt><dd>the thin, slow layer of air next to a blade surface. If the pressure rises too fast it separates (leaves the surface); many separated blades make the stage stall: lose pressure rise.</dd>
-      <dt>Clean answer</dt><dd>right at the first try, with no hints and no worked solution. Three clean answers in a row on your own master a skill.</dd>
+      <dt>Clean answer</dt><dd>right at the first try, with no hints and no worked solution. Three clean answers on your own master a skill.</dd>
       <dt>Diffusion, diffusion factor</dt><dd>in a blade passage, diffusion means slowing the flow so its pressure rises, as in a widening duct (not the mixing of gases). Lieblein’s diffusion factor DF measures how hard a blade row does it: about 0.45 at most at a rotor tip, about 0.6 elsewhere.</dd>
       <dt>Booster, hub-to-tip ratio</dt><dd>booster: the low-pressure compressor stages behind the fan, on the fan’s shaft. Hub-to-tip ratio: hub radius ÷ tip radius.</dd>
       <dt>Relative tip Mach number</dt><dd>the speed of the air as the blade tip sees it (W₁), divided by the speed of sound. Above 1 the flow is supersonic.</dd>
       <dt>Shock wave</dt><dd>a very thin region where supersonic air slows suddenly and its pressure jumps. Shocks cause loss and noise.</dd>
-      <dt>Rule of thumb, sense check</dt><dd>a rule of thumb is a simple limit from experience, not an exact law. A sense check compares your answer with typical real values, to catch a slip.</dd>
+      <dt>Rule of thumb, sense check</dt><dd>a rule of thumb is a simple limit from experience, not an exact law. A sense check compares your answer with typical real values, to catch a mistake.</dd>
       <dt>de Haller</dt><dd>a rule of thumb: if the blade slows the relative flow below about W₂/W₁ = 0.72, the flow tends to separate.</dd>
       <dt>N1, HP, ISA</dt><dd>fan (low-pressure) shaft speed; high-pressure spool; International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
     </dl>
@@ -122,7 +122,7 @@
     const all = m === SKILLS.length && st.done['m1.design'];
     if (all && !st.done['m1.mastered']) P.mark('m1.mastered');
     const faded = st.done['m1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
-    $('#gate').innerHTML = `<p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10 and 30 days.' : faded ? 'Review found them rusty. A few guided problems on each brings them back.' : 'get each skill right three times in a row on your own, and pass the design task.'}</p>
+    $('#gate').innerHTML = `<p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10 and 30 days.' : faded ? 'Review found them rusty. A few guided problems on each brings them back.' : 'get each skill right three times on your own (right first try, no help), and pass the design task.'}</p>
       <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}</span><span>${s.mastered ? 'mastered ✓' : ['worked example', 'guided', 'on your own'][Math.min(s.stage, 2)] + ' · ' + '●'.repeat(s.streak) + '○'.repeat(3 - s.streak)}</span></li>`; }).join('')}</ul>
       <p>Exam depth (optional): ${DEEP.filter(id => P.skill(id).mastered).length} of ${DEEP.length} mastered.</p>
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
@@ -151,8 +151,8 @@
     maxPredict: M.N1,
     tooHigh: `Today’s ${f(M.N1)} rpm already passes. The question is how much <em>slower</em> the fan can go: predict a speed below ${f(M.N1)} rpm.`,
     afterPredict: 'Now move the speed and watch W₂/W₁. The −100 and +100 buttons move it fast; −10 and +10 step it exactly.',
-    predictLow: 'Your prediction was too slow: below the limit, the swirl needed grows faster than it looks, because Vθ₂ = Δh₀/U and W₂ depends on U − Vθ₂.',
-    predictHigh: 'Your prediction was too high: the tip still passes at speeds well below that.',
+    predictLow: 'Your prediction was too slow: below the limit, the swirl needed grows quickly, because Vθ₂ = Δh₀/U and W₂ depends on U − Vθ₂.',
+    predictHigh: 'Your prediction was too high: the tip still passes at lower speeds than that.',
     answer: M.Nfirst,
     slider: { label: 'Fan speed', min: 1800, max: 3200, step: 10, value: M.N1, unit: 'rpm' },
     model: N => { const t = M.tip(N), ok = t.DH >= M.A.DH_MIN; return { svg: M.svg(t, { out: true }),

@@ -1,5 +1,5 @@
 /* Jet Engine Academy · practice engine (plan v2 §3 to §5). Loaded after player.js and skills.js.
-   JetPractice.ladder(el, ids, opts)   worked → guided → alone; mastered after 3 clean in a row alone
+   JetPractice.ladder(el, ids, opts)   worked → guided → alone; mastered after 3 clean answers alone
    JetPractice.review(el, opts)        every mastered skill that is due, mixed; spaced 1, 3, 10, 30, 60 days
    JetPractice.check(el, ids, opts)    one item each, alone (prerequisite check); reports misses
    JetPractice.design(el, cfg)         a goal-set task on a live model: predict, then test, then answer
@@ -15,6 +15,7 @@
 'use strict';
 const LP = window.LP, SK = window.JetSkills;
 const KEY = 'jet-lessons-practice', GAPS = [1, 3, 10, 30, 60], NEED = 3, DAY = 864e5;
+const METHOD = { solve: 'Method: write what you know as an equation, then do the same thing to both sides until the quantity asked for stands alone.', sub: 'Method: start from the definition, put in what each symbol equals, then cancel what cancels.', alg: 'Method: put in the definitions, then factorise or collect terms and simplify, one line at a time.' };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: d }); };
 const now = () => Date.now() + (+(location.hash.match(/days=(-?\d+)/) || [])[1] || 0) * DAY;
@@ -48,13 +49,13 @@ const vu = s => ((s.tol4 || (s.unit === '' && Math.abs(s.v) < 3 && Math.abs(s.v 
 const pm = (on, lab, dis) => on ? `<button type="button" class="mini pm" aria-label="Change the sign of ${lab}"${dis ? ' disabled' : ''}>±</button>` : '';
 /* also the last items of earlier visits, so a review never repeats yesterday's formula */
 const fresh = (S, id, o, avoid = []) => { const seen = [...(recent[id] || []), ...((ST.skills[id] || {}).recent || [])]; let P; for (let i = 0; i < 40; i++) { P = S.gen(mulberry(seed()), o); if (o && o.first) break; if (o && o.solo && P.easy && i < 39) continue; if (!seen.includes(P.variant) && !avoid.includes(P.variant)) break; } return P; };
-const remember = (id, v) => { const n = SK[id] && SK[id].kind === 'formula' ? 6 : 3, a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
+const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
 function item(el, id, stage, done, meta, opts = {}) {
   const S = SK[id], formula = S.kind === 'formula', P = opts.P || fresh(S, id, { first: !formula && stage < 1, solo: stage >= 2 }, []);   // the worked example is the first machine; guided items already meet the others
-  remember(id, P.variant);
+  remember(id, P.variant, P.nForms);
   window.__practice = { id, P, stage };   // for the browser checks
   const multi = !formula && stage >= 2 && !!P.multi;
   const keyOnly = multi && P.steps.some(x => x.key);   // the exam stage: data in, only the asked results, marked together
@@ -77,7 +78,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.innerHTML = `<div class="item">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
-    ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">Method: write what you know as an equation, then do the same thing to both sides until the quantity asked for stands alone.</p></div><p class="kick">Now you</p>` : ''}
+    ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${METHOD[ex.m] || METHOD.solve}</p></div><p class="kick">Now you</p>` : ''}
     <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u]) => `<li>${k} = <strong>${sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
@@ -135,7 +136,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const t = LP.isRounding(vv, ans) ? null : slip(vv);
     if (t) return { msg: t[1], trap: true };
     if (LP.isRounding(vv, ans)) return { msg: tol <= 6e-4 && Math.abs(ans) < 10 ? 'Close: that is the answer rounded. A ratio near 1 needs 4 decimal places (for example 1.1445), because the next step raises it to a power.' : CLOSE, close: true };
-    if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: filled || chain ? 'Near, but not a rounding of the answer. If you used a rounded value from an earlier step, use its full value; otherwise look for a small slip in one step.' : 'Near, but not a rounding of the answer. Keep full precision through every step (do not round in the middle); otherwise look for a small slip.' };
+    if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: filled || chain ? 'Near, but not a rounding of the answer. If you used a rounded value from an earlier step, use its full value; otherwise look for a small mistake in one step.' : 'Near, but not a rounding of the answer. Keep full precision through every step (do not round in the middle); otherwise look for a small mistake.' };
     return { msg: 'Check each step, units included.' };
   };
   const miss = m => m.empty ? say(m.msg, true) : m.close ? say(`${m.msg} This one is not marked wrong.`, true) : wrong(m.msg);
@@ -155,7 +156,7 @@ function item(el, id, stage, done, meta, opts = {}) {
         say('<strong>Right.</strong> Now the next verdict.'); focusIn(j.querySelector('.jq button:not([aria-disabled])'));
         return;
       }
-      st.wrong++; b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); say('<strong>Not that verdict.</strong> Compare your number with 0.72: at or above passes, below fails.', true);
+      st.wrong++; b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); say(`<strong>Not that verdict.</strong> ${q.hint || 'Compare your number with 0.72: at or above passes, below fails.'}`, true);
     }));
     focusIn(j.querySelector('button'));
   };
@@ -186,8 +187,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     const forms = [...el.querySelectorAll('.chain li.blank form')], res = forms.map(f => [f.closest('li').querySelector('.lab').textContent, checkStep(f, true)]);
     const bad = res.filter(([, m]) => m && !m.empty), empty = res.filter(([, m]) => m && m.empty);
     el.querySelectorAll('.stepfb').forEach(x => x.remove());
-    const first = bad.findIndex(([, m]) => m.trap);   // one slip early in the chain moves every later box: say it once, and point back to it
-    if (first >= 0) bad.forEach(([, m], j) => { if (j > first && m.trap) m.msg = 'This follows from the slip above: correct that step, then work this box out again.'; });
+    const first = bad.findIndex(([, m]) => m.trap);   // one mistake early in the chain moves later boxes: say it once, and point back to it
+    if (first >= 0) { const fm = bad[first][1].msg; bad.forEach(([, m], j) => { if (j > first && m.trap && m.msg === fm) m.msg = 'This follows from the mistake above: correct that step, then work this box out again.'; }); }   // only a box whose value is that same mistake carried on
     forms.forEach((f, j) => { const m = res[j][1]; if (m && !m.empty) { const n = document.createElement('p'); n.className = 'stepfb'; n.id = 'sf' + j + Math.random().toString(36).slice(2, 6); n.textContent = m.msg.replace(/<[^>]+>/g, ''); f.after(n); f.querySelector('input').setAttribute('aria-describedby', n.id); } });   // each message also sits under its own box
     if (empty.length && !bad.length) return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, true);
     if (bad.length) { if (bad.every(([, m]) => m.close)) say(`${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')} These are not marked wrong.`, true); else { st.wrong++; say(`<strong>Not yet.</strong><br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>Correct those and mark again.`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
@@ -240,7 +241,7 @@ function grade(id, r, inReview) {
     else if (r.ok && r.retries <= 1 && !r.hints && !r.sol) { s.box = 0; note = 'Right on the second try: still mastered, and it comes back tomorrow for another look.'; s.last = 'helped'; }
     else { s.box = 0; s.stage = 1; s.streak = 0; s.mastered = false; s.last = 'faded'; note = `This skill goes back to ${formula ? 'formulas with the first line given' : 'guided practice'} for a few problems. That is how review works: it finds what has faded.`; }
     s.due = now() + GAPS[Math.max(0, s.box)] * DAY;
-  } else if (r.intro) { note = r.clean ? 'That was this method’s first appearance, so it was guided and is not counted in the streak.' : 'That method was new. It comes back guided once more, until you get it right first time.'; }
+  } else if (r.intro) { note = r.clean ? 'That was this method’s first appearance, so it was guided and is not counted.' : 'That method was new. It comes back guided once more, until you get it right first time.'; }
   else if (r.stage === 0) { if (r.ok) { s.stage = 1; note = formula ? 'Next one: the first line is given, the rest is yours.' : 'Next one: guided. The step names show the plan; “Show how” shows a step if you need it.'; } }
   else if (r.stage === 1) {
     if (r.clean) { s.stage = 2; note = 'Clean. From now on you work on your own; a method you have not met yet is shown guided once first. Three clean answers on your own master the skill.'; }
@@ -252,7 +253,7 @@ function grade(id, r, inReview) {
     else note = `${dots(s.streak)} ${s.streak} of ${NEED} clean answers.`;
   }
   else if (r.ok && r.retries === 1 && !r.hints) note = `Right on the second try. The count pauses where it was: ${dots(s.streak)}. Only first-try answers without hints add to it.`;
-  else if (r.ok) { const had = s.streak; s.streak = Math.max(0, s.streak - 1); note = had ? `Right, with help, so the streak goes down by one: ${dots(s.streak)}. A clean answer is right first try, with no hints.` : `Right, with help. The streak starts on your next clean answer (right first try, no hints): ${dots(0)}.`; }
+  else if (r.ok) { const had = s.streak; s.streak = Math.max(0, s.streak - 1); note = had ? `Right after more than one try or with help, so the count goes down by one: ${dots(s.streak)}. A clean answer is right first try, with no hints.` : `Right, with help. The count starts on your next clean answer (right first try, no hints): ${dots(0)}.`; }
   else { s.streak = 0; s.stage = 1; note = 'Read the worked solution. The next one is guided again, then back on your own.'; }
   changed();
   return note;
@@ -265,12 +266,12 @@ function ladder(el, ids, opts = {}) {
     if (!id) { el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review in 1, 3, 10 and 30 days.</p>${opts.next ? `<p><a class="btn primary" href="${opts.next.href}">${opts.next.label}</a></p>` : ''}</div>`; el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
     cur = id;
     const s = sk(id), k = ids.indexOf(id);
-    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong>${SK[id].title}</strong></span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers in a row on your own" title="Clean answers in a row on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span>`;
+    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong>${SK[id].title}</strong></span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span>`;
     // each skill's first on-your-own problem on a new machine is shown guided first
     const S = SK[id], formula = S.kind === 'formula';
     let P0 = null, newKind = false;
-    if (!formula && s.stage >= 2) { P0 = fresh(S, id, { solo: true }); s.seen = s.seen || []; if (P0.kind !== 'one' && !s.seen.includes(P0.kind) && s.seen.length) newKind = true; }
-    const go = item(el, id, newKind ? 1 : s.stage, r => { if (r.kind && (!r.intro || r.clean)) { const zs = sk(id); zs.seen = zs.seen || []; if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); } const note = grade(id, r, false); const z = sk(id), sp = el.querySelector('.streak'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers in a row on your own`); } return note; }, meta, { P: P0, newKind });
+    if (s.stage >= 2) { P0 = fresh(S, id, { solo: true }); s.seen = s.seen || []; if (P0.kind !== 'one' && !s.seen.includes(P0.kind) && (s.seen.length || formula)) newKind = true; }
+    const go = item(el, id, newKind ? 1 : s.stage, r => { if (r.kind && (!r.intro || r.clean)) { const zs = sk(id); zs.seen = zs.seen || []; if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); } const note = grade(id, r, false); const z = sk(id), sp = el.querySelector('.streak'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } return note; }, meta, { P: P0, newKind });
     // any skill, in any order
     const nav = document.createElement('nav'); nav.className = 'skillnav'; nav.setAttribute('aria-label', SK[ids[0]].depth ? 'Choose an exam-depth skill' : 'Choose a skill');
     nav.innerHTML = `<span>Jump to skill:</span>${ids.map((x, j) => `<button type="button" data-s="${x}" aria-current="${x === id}" aria-label="Skill ${j + 1}: ${esc(SK[x].title)}${sk(x).mastered ? ', mastered' : ''}" title="${esc(SK[x].title)}">${SK[ids[0]].depth ? 'Exam ' : ''}${j + 1} · ${esc(SK[x].short || SK[x].title.replace(/ \(.*\)$/, ''))}${sk(x).mastered ? ' ✓' : ''}</button>`).join('')}`;
@@ -343,7 +344,7 @@ function design(el, c) {
   };
   // the usual reading only: a point is a decimal point, "2,280" is a thousands comma, "2,4" is a decimal comma
   const usual = raw => { const r = LP.nums(raw); if (!r.length) return NaN; return /,\d{3}(?!\d)/.test(raw) && !/\./.test(raw) ? Math.max(...r) : r[0]; };
-  const tooSmall = (raw, v) => v < c.slider.min / 2 ? `“${esc(raw.trim())}” reads as ${+v.toPrecision(4)} ${c.unit}. Type the whole speed in ${c.unit}, for example ${LP.f(c.slider.value)}.` : '';
+  const tooSmall = (raw, v) => v < c.slider.min / 2 ? `“${esc(raw.trim())}” reads as ${+v.toPrecision(4)} ${c.unit}. Type the whole speed in ${c.unit}, for example ${Math.round(c.slider.value)}.` : '';
   $('form.predict').onsubmit = e => {
     e.preventDefault(); const raw = $('form.predict input').value, v = usual(raw);
     if (!Number.isFinite(v)) { $('.fbp').textContent = 'Type a number first: your best estimate is fine.'; return; }
@@ -372,7 +373,7 @@ function design(el, c) {
         if (+b.dataset.k !== c.explain.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${(c.explain.whyNot || [])[+b.dataset.k] || ''}`; return; }
         w.querySelectorAll('button').forEach(x => x.setAttribute('aria-disabled', 'true')); b.classList.add('chosen');
         const off2 = pred - c.answer;
-        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> ${Math.abs(off2) > 50 ? (off2 < 0 ? (c.predictLow || '') : (c.predictHigh || '')) + ' ' : ''}${c.why}`;
+        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong>${Math.abs(off2) > 50 ? ' ' + (off2 < 0 ? (c.predictLow || '') : (c.predictHigh || '')) : ''}<br><br>${c.why}`;
         ST.done[c.key] = true; changed();
         if (c.end) { const e = document.createElement('div'); e.className = 'endcard'; e.innerHTML = c.end(); w.after(e); }   // what next, and when to come back
       });

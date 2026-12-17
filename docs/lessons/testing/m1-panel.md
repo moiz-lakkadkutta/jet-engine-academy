@@ -290,3 +290,42 @@ Not changed: step track stays 24 px high (meets the 24 px minimum; 44 px made th
 - `node tools/test.mjs`: exit 0.
 - Node samples, 4,000 draws: exam Vθ₂/U 0.37–0.85, R ≥ 0.35, blade height 35–120 mm, verdicts 43 % both pass, 44 % both fail, 13 % rotor alone; DF 0.32–0.70 with 21 % failing; triangle and pressure-ratio forms evenly spread.
 - Browser: step 10 picture, revisit restores the answer, design reads "2,4" as 2.4 rpm and asks, ±100 buttons, 640×400 question in view; no console errors.
+
+## Round 6 scores (after batch 6)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 7 | 8 | 7 | 7 | 8 |
+| P2 phone, 16 | 8 | 8 | 7 | 7 | 7 |
+| P3 undergraduate | 8 | 7 | 7 | 8 | 6 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 7 |
+| P5 keyboard, 640×400 | 8 | 8 | 7 | 7 | 8 |
+| P6 maths teacher | 8 | 8 | 7 | 7 | 6 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 7 |
+
+Did not work: #106 (P6, P7). Test-run note: testers who ran the browser from the repo root shared one browser; P6 cleared its saved progress mid-run. From round 7 each tester runs the browser from its own scratch folder.
+
+## Batch 7 (round-6 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 122 | "Follows from the mistake above" blamed unrelated mistakes; carried λ mistake on α₂ called "near" | P3 P6 P7 | Said only when the box shows the same mistake carried on (same named mistake); the λ mistake is named on every exam box |
+| 123 | Wrong methods pass on non-final exam boxes (T₁ without swirl, stator-frame DF, R without λ) | P3 | Every marked box is redrawn if a known mistake lands inside its tolerance; T₁ to 0.25 K, ρ and h to 0.3 %; stator-frame DF and swirl-less T₁ named |
+| 124 | Annulus inlet pressure impossible for its T₀₁; DF verdicts guessable; "W₁ and W₂" in one box | P3 P4 P7 | p₁ at most a sea-level intake's value at that T₀₁, mass flow follows from blade height; solidity drawn from a target DF (fails 27–33 %); W₁ and W₂ boxes |
+| 125 | Wrong DF verdict answered with the 0.72 de Haller text; tip-limit reason wrong | P3 P4 | Each verdict carries its own hint ("for DF a larger number is worse"); tip limit explained by tip leakage and the casing wall |
+| 126 | Forms repeat; hard derivations arrive cold; method line wrong for substitutions | P3 P6 | Recent window = forms − 1; de Haller (largest work at the limit) and continuity (mass flow) get a third form; formula methods tagged, each new method comes first with its first line given; one method sentence per tag; one-line items marked easy |
+| 127 | Triangle sketch marks β₂ = ? whatever is asked; its label speaks the answer; "Who is looking" | P2 P5 P6 | "?" on the asked quantity, given β₂ shown; label has symbols only; "Swirl the stator sees"; sketch labels 22 px; sin and radians mistakes named |
+| 128 | Watch at 1280×800: step-12 picture under the bar; helpers under the bar; revisit shows an empty box off screen | P1 P5 | Picture height from the space left below the board, refitted once the caption settles; reveal includes the tools row and follows the bar's height; revisit refills the box and focuses Continue in view |
+| 129 | Supersonic note wrong in size; Explain again on choice steps; hint "sideways" | P1 P4 | Note rewritten (most slowing across the shock; de Haller is a subsonic first check); step 13 gets a hint; "up the page"; step 12 reordered |
+| 130 | Design at 640 px wider than the window; sticky row covers the box; note example "2,600"; "Yes." wall | P2 P5 | Slider row wraps; not sticky on short windows; inputs clear it; "2600"; why on its own lines |
+| 131 | Inlet pressures ignore the machine; fan work above 70 kJ/kg | P4 | Fan 30–105 kPa, turbocharger 95–102, core stage from T₀₁; capped at 70 |
+| 132 | Cut-off called on a correct rounding (1.3 for 1.309) | P6 | Any correct rounding is never "cut off" |
+| 133 | Wording | P1 P3 P7 | "in a row" removed from unit page, key, footer, dots and course index; "streak" → "count"; "slip" → "mistake"; "power" → "exponent"; derive2 hints no longer give the key line; "Check what you already know"; "A full exam question"; spoken "delta h zero"; Reset link 44 px; Watch header wraps at 640 px; checkbox labels 44 px |
+
+Not changed: stator-only exam fails stay rare (under 1 %); Watch triangle labels shrink to about 13 px when the picture is height-limited; step-10 arrowheads at the Cx tip; practice items have no heading; f1's "v" for tip speed (f1 unit); thousands commas versus thin spaces and Cx/V notation (owner decisions).
+
+### Checks after batch 7
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Node samples, 3,000 draws: annulus p₁ 38–130 kPa (at most 0.86 of the sea-level limit), blade height 35–121 mm, DF fails 33 %; stage DF fails 27 %; exam angles 42 % both pass, 44 % both fail, 13 % rotor alone; de Haller, continuity forms evenly thirds.
+- Browser: step-12 picture 206–546 px above the bar at 578; revisit keeps 110.6 and focuses Continue; sketch marks "Vθ₂ = ?" with β₂ 49.5° given; design fits 640 px; no console errors.
