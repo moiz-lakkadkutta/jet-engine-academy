@@ -51,10 +51,10 @@ function calcEval(src, ans, vars) {
   if ((bad = raw.match(/\d\s+\d/))) throw Error('Remove the space inside the number (type 1000, not 1 000)');
   if ((bad = raw.match(/\d*\.\d*\.\d*/))) throw Error(`“${bad[0]}” has two decimal points`);
   raw = raw.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+\.\d+/g, m => m.replace(/,/g, ''));   // 1,004.5: the point decides, the commas are thousands
-  // one rule for "d,ddd": another decimal comma in the line makes it a decimal; a decimal point makes it thousands; otherwise ask
+  // "d,ddd": a decimal point elsewhere in the line makes dd,ddd thousands; otherwise ask
   const commaDec = /(?<![\d.,])\d+,(?:\d{1,2}|\d{4,})(?![\d,])/.test(raw), pointDec = /\d\.\d/.test(raw);
   raw = raw.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,.])/g, m => {
-    if (/^0,/.test(m) || commaDec && !pointDec && !/,.*,/.test(m)) return m.replace(',', '.');   // 0,749 and a line of decimal commas
+    if (/^0,/.test(m)) return m.replace(',', '.');   // 0,749; any other d,ddd is asked about, even in a line of decimal commas (3,100 rpm is copied from the page)
     if (/,.*,/.test(m) || pointDec && !commaDec && /^\d{2}/.test(m)) return m.replace(/,/g, '');   // 1,234,567; 45,701 beside 397.4 (but 1,149^3.5 is asked about)
     throw Error(`“${m}” could be ${m.replace(',', '.')} or ${m.replace(',', '')}: type ${m.replace(',', '.')} with a point, or leave out the comma`);
   });
@@ -79,7 +79,7 @@ function calcEval(src, ans, vars) {
   const atom = () => {
     const t = next();
     if (t === undefined) throw Error('Incomplete');
-    if (/^[*/^)]$/.test(t)) throw Error(`Something is missing before “${t === '*' ? '×' : t}”`);
+    if (/^[*/^)]$/.test(t)) throw Error(`Something is missing before “${t === '*' ? '× (or x)' : t}”`);
     if (t === '(') { const v = expr(); if (next() !== ')') throw Error('Missing )'); return v; }
     if (/^[\d.]/.test(t)) return parseFloat(t);
     if (vars && Object.prototype.hasOwnProperty.call(vars, t)) return vars[t];
@@ -172,7 +172,7 @@ LP.formulaMatch = (src, expr, vars) => {
   return false;
 };
 LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted with no penalty.';
-LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Power per kilogram means dividing by ṁ, so ṁ cancels and leaves the formula.' : null;
+LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Power per kilogram means dividing by ṁ. P/ṁ has no ṁ in it: check that no ṁ is left, and that nothing else was lost.' : null;
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */
 LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= Math.max(tol, Math.abs(t[0]) * 0.01) && d < bd) { best = t; bd = d; } } return best; };
 const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
@@ -259,7 +259,7 @@ const SKELETON = `
     <label><input type="checkbox" id="voice" checked> Voice</label>
     <label title="Show the words being spoken"><input type="checkbox" id="cc"> Captions</label>
     <label title="Move to the next step by itself"><input type="checkbox" id="auto"> Auto</label>
-    <span class="keys-hint">Keys: ← → steps · P play</span>
+    <span class="keys-hint">Keyboard: ← → steps · P play</span>
   </div>
   <div class="track" aria-label="Lesson steps"></div>
 </div>`;
@@ -306,6 +306,7 @@ function start() {
       ghostEl.appendChild(g);
       g.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 400, easing: 'ease-in', fill: 'forwards' }).onfinish = () => g.remove();
     });
+    eqEl.style.fontSize = ''; requestAnimationFrame(() => { const w = boardEl.clientWidth - 16, sw = eqEl.scrollWidth; if (sw > w && w > 0) eqEl.style.fontSize = (parseFloat(getComputedStyle(eqEl).fontSize) * w / sw).toFixed(1) + 'px'; });   // a long equation shrinks to fit its board, never cut
   }
   function renderScale(b) {
     if (b.scale === undefined) { scaleEl.setAttribute('hidden', ''); return; }
@@ -509,14 +510,16 @@ function start() {
     renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx);
     focusAsk = true;
     if (idx === B.length - 1) markEnd();
-    fitRoom(); requestAnimationFrame(() => requestAnimationFrame(() => { fitRoom(); if (askReveal) askReveal(); }));   // again once the caption has its final height
+    fitRoom(); requestAnimationFrame(() => requestAnimationFrame(() => { fitRoom(); if (askReveal) askReveal();
+      else if (moved && getComputedStyle(document.querySelector('.controls')).position !== 'sticky') { const nb = $('#next').getBoundingClientRect().bottom; if (nb > innerHeight - 6) scrollBy({ top: nb - innerHeight + 10, behavior: 'auto' }); } }));   // after the caption settles, Next still fully on screen   // again once the caption has its final height
     $('#again').disabled = !b.more && !(b.ask && b.ask.hints && b.ask.hints.length);   // nothing more to say: no empty repeat
     if (moved && !b.ask) {   // a step without a question: the stage at the top of the screen, clear of the bar; focus never falls to the page
       const m = $('main').getBoundingClientRect().top + scrollY; scrollTo({ top: Math.max(0, m - 8), behavior: 'auto' });
       const c = document.querySelector('.controls');   // a short screen, where the bar scrolls with the page: bring the caption and Next into view
       if (getComputedStyle(c).position !== 'sticky') { const r = c.getBoundingClientRect(); if (r.bottom > innerHeight) scrollBy({ top: Math.min(r.bottom - innerHeight + 8, r.top - 8), behavior: 'auto' });
         const pic = $('main .pic svg'), nx = $('#next');   // then the picture's top back on screen, as far as Next allows
-        if (pic && !pic.closest('[hidden]')) { const pt = pic.getBoundingClientRect().top, room = innerHeight - 8 - nx.getBoundingClientRect().bottom; if (pt < 8 && room > 0) scrollBy({ top: -Math.min(8 - pt, room), behavior: 'auto' }); } }
+        if (pic && !pic.closest('[hidden]')) { const pt = pic.getBoundingClientRect().top, room = innerHeight - 8 - nx.getBoundingClientRect().bottom; if (pt < 8 && room > 0) scrollBy({ top: -Math.min(8 - pt, room), behavior: 'auto' }); }
+        const nb = nx.getBoundingClientRect().bottom; if (nb > innerHeight - 6) scrollBy({ top: nb - innerHeight + 10, behavior: 'auto' }); }   // the focused Next always fully on screen
       const ae = document.activeElement; if (!ae || ae === document.body || !document.contains(ae)) $('#next').focus({ preventScroll: true });
     }
     $('#next').classList.remove('pulse');
@@ -546,7 +549,7 @@ function start() {
     }
     go_(idx + 1);
   };
-  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? b.more + hint1 : hint1 ? b.say + hint1 : b.say; speak(t, () => {}, 0.85); };   // question steps add their first hint
+  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say; /* the hint first: it is what a stuck learner needs */ speak(t, () => {}, 0.85); };   // question steps add their first hint
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea,.ask,summary,[contenteditable]')) return;
     if (e.key === 'p' || e.key === 'P') $('#play').click();

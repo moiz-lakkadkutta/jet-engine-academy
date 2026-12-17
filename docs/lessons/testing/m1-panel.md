@@ -410,3 +410,42 @@ Not changed: step 12 at 640×400 leaves Next 17 px below the window (the picture
 - `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
 - Node samples, 3,000 draws: annulus σ 0.9–1.6, DF fails 34 %; stage DF fails 35 %; calculator: "1,149^3.5" asked, "739 ÷ (1,15 × 3,492)" = 184.0, "1,004.5*2" = 2009, "0,749×2" = 1.498.
 - Browser 640×400: steps 3, 8, 10 show the whole picture (labels 13–20 px) and Next; step 12 picture whole, Next 17 px below. 1280×800: step-12 picture 206–546 above the bar at 578. Last hint keeps focus. No console errors.
+
+## Round 9 scores (after batch 9; first round without the Fable model)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 7 | 7 | 6 | 6 | 7 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 7 |
+| P3 undergraduate | 8 | 8 | 7 | 7 | 7 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 7 |
+| P5 keyboard, 640×400 | 8 | 7 | 7 | 8 | 8 |
+| P6 maths teacher | 7 | 8 | 7 | 7 | 7 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 8 |
+
+No batch-9 fix failed outright. Partly: #149 (carried-rounding Close shown on one-box problems; a guess), #150 (steering could not serve a missing method kept out by the recent list, so "the next problem is that type" was broken), #152 (swirl trap still on the T₁ box; disc trap not a real mistake), #155 ("3,100 rpm" in a decimal-comma line read as 3.1), #156 (step 12 Next below the window). The local server stopped once mid-round and was restarted within a minute.
+
+## Batch 10 (round-9 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 161 | "The next problem is that type" not kept; clean answers stopped counting | P1 P6 | Steering draws from the whole skill, recent list or not, until the missing type comes |
+| 162 | A hint took a point away; the unit page says help only pauses the count | P1 | Right with help or on a later try keeps the count where it was |
+| 163 | Practising a mastered skill again removed its mastery | P3 | Extra practice: the skill stays mastered and its review date does not change |
+| 164 | "Carried from earlier boxes" on one-box problems and as a guess | P1 P6 P7 | Only in guided chains, never on the first box, within 1 %, worded "If you used rounded values from the boxes above…"; elsewhere the usual "Not yet" |
+| 165 | Close messages: "not marked wrong" unclear; cut-off gives no rounding; exam Close styled as wrong and repeated | P2 P3 P7 | "Not counted as wrong: type it again to go on"; "63.78 rounds to 63.8: round the last figure up when the next one is 5 or more"; exam summary neutral, details only under each box |
+| 166 | A mistake named when the typed value was nearer the answer; ratio message reason wrong | P3 P6 | Fallback names a mistake only when nearer than the answer; "small errors in it grow in the next step" |
+| 167 | Swirl-left-out trap on T₁ at low swirl; disc-area trap unrealistic | P3 | T₁ trap guarded like ρ and h; h traps are πDh/4 and a disc of diameter h; "area = πDh" (not ≈) |
+| 168 | de Haller fails while DF passes, unexplained; stage ψ to 0.55 | P4 | Sense line explains (DF counts turning and solidity; DF is the better guide); ψ ≤ 0.48 |
+| 169 | Calculator read "3,100" as 3.1 in a decimal-comma line | P2 | Every d,ddd is asked about (0,ddd stays a decimal; dd,ddd beside a point is thousands) |
+| 170 | Watch 640×400: step 12 Next below the window; step 3 equation cut; Explain again buries the hint | P1 P5 | Next always fully on screen after the caption settles (picture top may lose 19 px on step 12); equations shrink to fit their board; the hint comes first |
+| 171 | Design: sticky row covers the answer on a phone; "Yes." reply below the window; chosen verdict looks unchosen | P2 P5 | Row not sticky under 600 px wide; reply scrolled into view; chosen option bordered, marked ● and aria-pressed |
+| 172 | Wording | P7 | "Keyboard:"; "P/ṁ has no ṁ in it"; step 10 "small turns like this, across the whole fan, add up to the 40.5 megawatts"; "× (or x)" |
+
+Not changed: σ still predicts the annulus verdict (fails mostly at σ 0.9–1.1); angles exam rotors fail de Haller 57 %; formulas already seen can come back in review (P6); Watch step 9 Hint row half under the bar on arrival (P1); "Mastered" moment is quiet; the answer box accepts "180,118" silently as 180.118 when that is the answer; captions 14 px at 50 % (P5); design picture off screen while using the slider at 640×400; thousands commas versus thin spaces and Cx/V notation (owner decisions).
+
+### Checks after batch 10
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples: annulus DF fails 34 %; stage DF fails 36 %; calculator asks about "3,100" and "3,492", reads "0,749" and "1,004.5".
+- Browser 640×400: Next on screen on steps 3, 8, 10, 12 (step 12 picture top −19 px); equations fit. derive2 at 2 of 3 with solve missing serves solve ("New method: first line given"). No console errors.

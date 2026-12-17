@@ -290,3 +290,8 @@
 /* batch 9: design verdict readable; design picture fits a short window */
 .design .live{font-size:1rem;font-weight:600}
 @media (max-height:520px){.dpic svg{max-height:62vh;width:auto;max-width:100%}}
+
+/* batch 10: on a phone the speed row does not stick over the answer box; a chosen verdict looks chosen */
+@media (max-width:600px){.item.design .slider{position:static}}
+.choices button.chosen,.choices button[aria-pressed="true"]{border:2px solid var(--s-accent-text);font-weight:700}
+.choices button.chosen::before,.choices button[aria-pressed="true"]::before{content:"● "}
