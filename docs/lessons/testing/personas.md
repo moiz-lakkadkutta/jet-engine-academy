@@ -1,6 +1,6 @@
 # Persona test panel
 
-Every unit, or any change to the player, is tested by this panel before it ships (plan v2 §6). Each persona is a separate tester agent running the **Fable** model in its own browser. Each one plays the unit as that learner and returns the report format below. The conductor merges the reports into `docs/lessons/testing/<unit>-panel.md`, ranked by severity.
+Every unit, or any change to the player, is tested by this panel before it ships (plan v2 §6). Each persona is a separate tester agent in its own browser. Never use the Fable model (owner, 2026-12-17). Each one plays the unit as that learner and returns the report format below. The conductor merges the reports into `docs/lessons/testing/<unit>-panel.md`, ranked by severity.
 
 ## Personas
 
