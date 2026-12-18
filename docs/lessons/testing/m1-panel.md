@@ -489,3 +489,38 @@ Not changed: annulus failures still sit at σ 0.9–1.1 (a failing mid-span sect
 - `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
 - Samples (3,000): annulus DF fails 24 %, W₂/W₁ ≥ 0.65; stage DF fails 33 %, 8 % pass de Haller and fail DF; angles exams pass both rows 62 %; calculator reads "π × 1.68 × 4,720 ÷ 60" = 415.2 with the givens, still asks about "1,149^3.5".
 - Browser: 640×400 Explain again on steps 8 and 12 keeps the focused control and Next at 390; 1280×800 steps 5 and 13 tool row ends at 586 above the bar at 654; an owed turbine method comes back as "New method: guided first"; no console errors.
+
+## Round 11 scores (after batch 11)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 7 | 7 | 7 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 8 |
+| P3 undergraduate | 8 | 7 | 7 | 7 | 6 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 7 |
+| P5 keyboard, 640×400 | 8 | 7 | 7 | 8 | 8 |
+| P6 maths teacher | 8 | 7 | 7 | 8 | 8 |
+| P7 non-native reader | 8 | 8 | 7 | 7 | 8 |
+
+No batch-11 fix failed outright. Partly: #173 (an owed method came back labelled "New method" and its clean answer was called its "first appearance"; methods that fade in review were not owed), #175 (a trailing zero, 220.0 for 220.998, passed on tolerance), #176 (the count message still said "first-try answers"), #181 (the exam's T₁ swirl trap was still off below 60 m/s), #182 (5.6 % de Haller misses, all marginal; 1 % of annulus draws broke the limits after `tries` ran out), #184 (the option gap did not apply; a crossed-out option kept focus).
+
+## Batch 12 (round-11 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 186 | An owed method returns as "New method" and its clean answer is called its "first appearance" | P1 P6 P7 | Own badge "Method to repeat: guided"; clean: "this method is done, and it no longer stops the skill being mastered"; not clean: it comes back again. Owed is cleared only by a clean answer |
+| 187 | A method that fades in review is not needed to master again; relearning starts on an easy item | P6 | On fade the method leaves the clean list and is owed; the first relearning problem is that method |
+| 188 | The per-type rule is learned only after "this one does not finish the skill" | P1 | "N types of problem still to do" beside the dots |
+| 189 | 220.0 for 220.998 passes; "rounds to 16" for 3 figures | P3 | A longer answer that is the 3-figure cut-off with zeros added is called cut off; the message keeps its figures (16.0) |
+| 190 | Feedback for step 2 or 3 lands in step 1's row when Check is pressed (phone) | P2 | The message goes to the form whose Check was pressed, and that box is described by it |
+| 191 | Crossed-out options keep focus and stay in the tab order (design task, Watch step 13, verdicts); option gap did not apply; end card link at the bottom edge; ‹ on step 2 drops focus to the page | P1 P2 P5 | Crossed-out options leave the tab order and focus moves to a live one; `.choices.judge` is a grid with a gap; the end card is centred; focus moves to Next when ‹ is disabled |
+| 192 | Exam: T₁ swirl mistake passes at low swirl; `tries` returned draws that broke the limits; angles stages failing both rows at η 0.92; de Haller misses rare; ψ below 0.3 called "in range"; DF form R and φ outside the quoted ranges | P3 P4 | Annulus inlet swirl 70–100 m/s so the trap always shows; `tries` draws up to 3,000 times; a stage failing a row has η ≤ 0.88 and a sense line on what a designer would do; 13 % of stage DF tips pass de Haller and fail DF (W₂/W₁ 0.73–0.75: clearer cases do not exist within Δh₀ ≤ 70 kJ/kg and σ ≥ 1); ψ below 0.3 says so; DF form keeps φ 0.4–0.75, R ≥ 0.45; the annulus sense line names de Haller when it fails too |
+| 193 | Wording | P3 P6 P7 | "Right on the second try, so the count stays at …"; "Your near answer was not counted as wrong"; "Type the number, not the calculation … Not counted as wrong"; "round the last digit you keep upwards"; unknown symbol names the whole name (Wθ); "substitute"; "loses its swirl"; "from … at the inlet to … at the exit"; "bypass air"; "8.1°"; review no longer promises a fresh problem; Near messages name only "this step" or "the calculation"; Watch step 5 names a missing inlet term |
+
+Not changed: most annulus sections sit at W₂/W₁ 0.65–0.70 (P4 wants mostly 0.70–0.78; raising the floor makes most draws infeasible with this stage's loading, so it needs a redesign of the annulus draw); solidity ≥ 1.2 still never fails at mid-span (P4); formulas can be mastered on remembered items (P6); angles exams pass both rows 65 % (62 % before; the η rule removes failing draws, so fewer passes are forced); Watch step 2 Next partly below a 400 px window on arrival (P5); Captions row at 640×400; a named trap for leaving out the inlet swirl in ΔVθ (P2); thousands commas versus thin spaces and Cx/V notation (owner decisions).
+
+### Checks after batch 12
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (3,000): annulus DF fails 34 %, W₂/W₁ ≥ 0.65 in all, no `tries` run-outs; angles exams pass both rows 65 %, no failing stage above η 0.885; stage DF fails 34 %, 13 % pass de Haller and fail DF.
+- Browser: an owed method shows "Method to repeat: guided" with "3 types of problem still to do"; a wrong step 2 answer checked with the Check button puts its message in step 2's row; Watch step 13 wrong pick: the option leaves the tab order and focus moves to "falls"; ‹ from step 2 leaves focus on Next; no console errors.

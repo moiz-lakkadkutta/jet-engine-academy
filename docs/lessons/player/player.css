@@ -297,4 +297,5 @@
 .choices button.chosen::before,.choices button[aria-pressed="true"]::before{content:"● "}
 
 /* batch 11: room between the why-options on a phone */
-.whyq .choices{gap:var(--sp-2)}
+.whyq .choices.judge{display:grid;gap:var(--sp-2)}
+.item .meta .todo{font-size:var(--fs-min);color:var(--s-ink-2)}

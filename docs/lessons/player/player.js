@@ -68,7 +68,7 @@ function calcEval(src, ans, vars, known) {
   const toks = s.match(vars ? new RegExp(`(?:${names.join('|')})|\\d+\\.?\\d*|\\.\\d+|[a-zA-Z_][a-zA-Z0-9_]*|[-+*/^()]`, 'gi') : /\d+\.?\d*(?:e[+-]?\d+)?|\.\d+|[a-zA-Z]+|[-+*/^()]/g) || [];
   if (toks.join('') !== s.replace(/\s+/g, '')) {   // name the first character that is not understood
     let rest = s.replace(/\s+/g, ''); for (const t of toks) { if (rest.startsWith(t)) rest = rest.slice(t.length); else break; }
-    throw Error(`Unknown symbol “${rest[0] || '?'}”`);
+    throw Error(`Unknown symbol “${(rest.match(/^[A-Za-z_\u0370-\u03ff][\w\u0370-\u03ff\u2080-\u2089]*/) || [rest[0] || '?'])[0]}”`);   // the whole name: Wθ, not θ
   }
   let p = 0;
   const peek = () => toks[p], next = () => toks[p++], rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
@@ -403,7 +403,7 @@ function start() {
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
       if (btn.getAttribute('aria-disabled') === 'true') return;
-      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`); }
+      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; askEl.querySelector('.choices button:not([aria-disabled])')?.focus(); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`); }
       finish(false, 'Not quite.');
     });
     else if (a.expr) askEl.querySelector('form').onsubmit = e => {
@@ -528,6 +528,7 @@ function start() {
     track.querySelectorAll('button').forEach((x, j) => { x.className = j < idx ? 'done' : j === idx ? 'now' : ''; if (j === idx) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
     nav.querySelectorAll('button').forEach(x => x.setAttribute('aria-current', String(+x.dataset.c === b.ch)));
     $('#count').textContent = `${idx + 1} / ${B.length}`;
+    if (idx === 0 && document.activeElement === $('#prev')) $('#next').focus({ preventScroll: true });   // ‹ is about to be disabled: focus stays in the bar
     $('#prev').disabled = idx === 0;
     if (playing) speak(b.say, () => { if (!b.ask && playing && $('#auto').checked) setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1), 500); else if (b.ask) { playing = false; syncPlay(); } else $('#next').classList.add('pulse'); });
     else { hush(); renderCaption(b.say); }
