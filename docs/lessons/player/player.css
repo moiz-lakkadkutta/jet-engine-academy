@@ -316,6 +316,6 @@
 /* batch 18: anything focused from code (the last hint) shows the same ring */
 .item [tabindex="-1"]:focus{outline:3px solid var(--s-ink);outline-offset:2px}
 /* batch 19: the hint ring clear of its number; the worked solution titled like before, now a heading */
-.item .hints li[tabindex="-1"]{padding-left:.3em}
-.item .hints li[tabindex="-1"]:focus{outline-offset:3px}
+.item .hints li[tabindex="-1"]{padding:.25em .4em;margin:.4em 0 .4em .4em;border-radius:4px}
+.item .hints li[tabindex="-1"]:focus{outline:none;box-shadow:var(--focus-ring)}   /* the same ring as every control, inside its own margin */
 .item .solution .solh{font-size:inherit;font-weight:700;margin:0 0 .5em}

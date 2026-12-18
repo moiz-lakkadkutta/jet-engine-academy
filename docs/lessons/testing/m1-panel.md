@@ -805,3 +805,54 @@ Not changed (owner's calls):
   - `2*1-R-phi*ta1` gives "1-R-phi*ta1".
   - All under 10 ms.
 - Browser (1280×800), on your own with a wrong try then right: "Right, on a later try." then "The count stays at ○○○ 0 of 3…". The progress section is a `section` with h2 "Your progress", placed before the glossary. No console errors.
+
+## Round 19 (after batch 19)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 7 | 7 | 6 |
+| P2 phone, 16 | 8 | 6 | 6 | 6 | 9 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 8 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 8 |
+| P5 keyboard, 640×400 | 8 | 8 | 7 | 8 | 8 |
+| P6 maths teacher | 8 | 7 | 7 | 7 | 8 |
+| P7 non-native reader | 8 | 8 | 7 | 7 | 6 |
+
+No batch-19 fix failed outright. Trust fell to 6 for P1 and P7 because of two new bugs:
+- an exact 0.24 was called "too few significant figures";
+- an emptied hint list showed "Hint 1 of 0", and clicking it still counted as help.
+
+Partly:
+- #242: no repeat back to back, but repeats came after one item between, and a cycle formed.
+- #243: the never-closed note still said √ after "sqrt".
+- #244: the annulus form on your own did not name U slips, and later boxes did not say they followed from the β₁ slip.
+- #246: derive2:14's hint still repeated the given line, and derive:1 was a one-move recall that was not marked easy.
+- #247: the hint ring still cut into text, and the h2 looked like body text.
+
+## Batch 20 (round-19 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 249 | An exact answer (0.24 = 0.3 × 0.8, stored 0.24000000000000005) was called "too few significant figures"; the padded-rounding note fired inside the tolerance (56.0 for 56.07); typing the same value again counted as a second close note; a rounding note hid a named slip (0.7000 for the λ slip) | P1 P3 P7 | The few-figures note only when the value is not exact at the figures typed; padded-rounding note only outside the tolerance; the same note again is not counted twice; named slips are checked before any rounding note |
+| 250 | A hint that only repeated the given line was still offered (derive2:14), the filter removed the useful half of derive:9's hint, and "Hint 1 of 0" counted as help | P6 P7 | Hints are compared by formula, sentence by sentence: only a sentence that repeats the given line is dropped; with no hint left the button is hidden |
+| 251 | Repeats in extra practice (8,6,8 and a 6,8,0 cycle): `fresh()` gave up after its tries when the recent and missed lists covered every problem, and served whatever came last | P2 | `fresh()` keeps the best fallback: not recent and not easy, then not recent, then a missed one, never the last draw by chance |
+| 252 | Wording: hint plus wrong try said only "with a hint"; one-type skills said "A problem like this comes back" where nothing was lost; "so you can show it clean"; "Problem type to repeat: guided"; notes promised a first line under "method shown"; a clean easy Your turn gave no word on the type; free nudges were drawn as errors; "A ( is never closed"; "A bracket is missing"; √ named after "sqrt"; the symbol list after a bracket slip | P1 P2 P6 P7 | "Right, with a hint and on a later try."; no extra sentence for one-type skills; "so you can solve it cleanly once more"; "Same type again: …"; "with help to start" and "had its method shown"; "That one was a quick check, so its type is still open."; neutral style for every "Not counted as wrong" nudge; "One ( is not closed"; "Brackets are missing"; the typed word; the list only for symbol faults |
+| 253 | Exam: on your own, a U slip on the annulus form got "Check your working" everywhere; later angles boxes did not say they followed from β₁; "units included" on degree boxes; the stator line had no "V₃/V₂ ="; units on only one term of Vθ₂; η printed 0.9; the R note's ψ did not match ψ/2 | P3 P4 | R box names π left out and N as rad/s ("Check U first"); boxes after a named slip say "This may follow from the mistake above"; no "units included" for degrees; "V₃/V₂ =" label; units on both terms; η to 2 decimals in question and givens; "so ΔVθ/(2U) = ψ/(2λ)" |
+| 254 | The stator verdict followed the rotor's (stator-only fails 2 %); T₀₁ 290–330 K is low for an IP stage | P4 | A 6 % share of angles draws with only the stator overloaded: stator-only fails now 8.3 % (both pass 56 %, both fail 29 %, rotor only 7 %); the stage is now "one of the front stages of a core compressor (the air arrives near ambient conditions)" |
+| 255 | Keyboard: the hint ring cut through the marker and hint 1; after the worked solution, Next was behind the focus; "Your progress" h2 at body size; one-type rows unclear; derive:1 a one-move recall; the Watch ω bracket slip counted as a try | P5 P6 P7 | Hint ring is the shared focus ring inside its own margin; a second Next after the worked solution; the progress h2 at the section h2 size; "one type: the clean answers are all it needs"; derive:1 easy; Watch marks a "Brackets:" slip as a free nudge |
+
+Not changed:
+- Passing annulus sections over-bladed (σ − σ_min up to 0.9). Both quick fixes were tried: a σ floor of 0.7 let σ predict the verdict at 81 %; requiring σ_min ≥ 0.6 on passes moved fails to 55 %. Reverted; owner's call, together with DF-only fails.
+- Free bracket nudges still allow a clean answer (P2's design question for the owner).
+- The ÷1,000 slip trap on the worked example (P5).
+
+### Checks after batch 20
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (3,000 exams): annulus fails 33 %; verdict mix above; 0–1 `tries` run-outs.
+- Hint filter: derive2:14 keeps "Add them: Vθ₁ cancels."; derive:9 keeps "W₂ uses the relative swirl U − Vθ₂."
+- Browser (1280×800):
+  - The same close value twice gives the same note, counted once.
+  - "Show worked solution" focuses the h4, and a Next follows the solution.
+  - The progress h2 is 20 px like the section h2s.
+  - No console errors.

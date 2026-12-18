@@ -419,8 +419,9 @@ function start() {
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { return nudge(LP.formulaHint(src) || `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.`); }
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
-      st.tries++;
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
+      if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
+      st.tries++;
       nudge((trap ? trap[1] : 'Check it line by line on the scratch pad.') + ' Try again.');
       if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
     };
