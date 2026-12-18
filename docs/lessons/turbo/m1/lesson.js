@@ -29,7 +29,7 @@ const B = [
   say: 'Torque is the rate at which the blade changes that spin. Each second, ṁ kilograms arrive with r₁Vθ₁ and leave with r₂Vθ₂. So the torque on the air is ṁ times the change in spin: spin out minus spin in.',
   more: 'This is Newton’s second law for turning: torque equals the rate of change of angular momentum. In a steady flow that rate is the mass flow times the change in r × Vθ from inlet, station 1, to exit, station 2.' },
 { ch: 1, pic: P.power,
-  eq: [['P|P|v'], ['T|ṁ(r₂Vθ₂ − r₁Vθ₁)|v', 'x|×|o', 'w|ω|v']],
+  eq: [['P|P|v'], ['m|ṁ|v', 'p1|(|o', 'r2|r₂Vθ₂|v', 'mi|−|o', 'r1|r₁Vθ₁|v', 'p2|)|o', 'x|×|o', 'w|ω|v']],
   more: 'Power is torque times angular speed ω, in radians per second. The board shows the torque from the last step. Divide both sides by ṁ to get the power per kilogram of air.',
   ask: { q: 'Power is torque × ω. Write the power per kilogram, P/ṁ, using ω, r₁, r₂, Vθ₁ and Vθ₂.', expr: 'w*(r2*V2 - r1*V1)', placeholder: 'e.g. ω × (…)', vars: { w: [50, 1500], r1: [0.1, 0.6], r2: [0.2, 1.4], V1: [0, 80], V2: [80, 300] },
     hints: ['Substitute the torque into P = torque × ω, then divide by ṁ.', 'ṁ cancels, leaving ω times the bracket.'],
@@ -69,7 +69,7 @@ const B = [
     why: `tan⁻¹(${f(T.Wt, 1)} ÷ ${f(M.Cx, 1)}) = ${f(T.b2, 1)}°. It came in at ${f(T.b1, 1)}°. The blade turns the flow just ${f(T.turn, 1)}°, and small turns like this, made by every blade across the whole fan, are what put the ${f(MW, 1)} megawatts into the bypass air.` },
   say: 'Now the exit angle, as the blade sees it.' },
 
-{ ch: 3, pic: P.cas12, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]], eqAt: { 0: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]], 5: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]] },
+{ ch: 3, pic: P.cas12, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]], eqAt: { 0: [['w1|W₁|v', 'ar|→|o', 'w2|W₂|v']], 3: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]], 5: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]] },
   say: `Most people expect the blade to speed the air up relative to itself. In fact the blade slows the air, as the blade sees it: from W₁, ${f(T.W1, 1)} metres per second, to W₂, ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. If the blade slows it too much against that rising pressure, the flow separates from the blade surface. The new arrow, V₂ at α₂, is the same exit air seen from the stator, which stands still. So W₂ over W₁ is ${f(T.DH, 2)}, above the limit of about ${f(M.A.DH_MIN, 2)}.`,
   more: `In the blade’s own view, the passage between two blades is a duct that widens: a diffuser. Air entering a diffuser slows down, and its static pressure rises. If the duct widens too fast, the slow air next to the walls (the boundary layer) stops and turns back: that is separation, and the losses rise sharply. The ratio W₂/W₁, here ${f(T.DH, 2)}, measures how much the blade passage slows the flow. At this tip the relative flow arrives faster than sound (relative Mach number about ${f(T.Mrel, 2)}), so much of the slowing happens suddenly, across a shock wave in the passage. The de Haller rule comes from slower, subsonic blades: at a supersonic tip the shock sets much of the loss, and designers use W₂/W₁ only as a first check.` },
 { ch: 3, pic: P.cas13, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]],   // no number on the board: the gauge carries it, and it falls after the answer

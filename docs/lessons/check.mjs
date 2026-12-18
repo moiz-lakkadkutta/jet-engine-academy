@@ -78,7 +78,7 @@ for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).f
           for (const [k, cmd] of b) if (a.has(k) && a.get(k) !== cmd) bad(d.name, `step ${i + 1}: path data-k="${k}" morphs from step ${i} but its commands change (${a.get(k)} → ${cmd})`);
         }
       }
-      if (s.eqAt) { const n = ctx.LP.sentences(s.say || '').length; Object.keys(s.eqAt).forEach(k => { if (!(+k >= 0 && +k < n)) bad(d.name, `step ${i + 1}: eqAt["${k}"] but the narration has ${n} sentence${n === 1 ? '' : 's'}`); }); if (!s.eqAt[0]) bad(d.name, `step ${i + 1}: eqAt has no sentence 0, so the board would open on the final equation`); }
+      if (s.eqAt) { const n = ctx.LP.sentences(s.say || '').length; Object.keys(s.eqAt).forEach(k => { if (!(+k >= 0 && +k < n)) bad(d.name, `step ${i + 1}: eqAt["${k}"] but the narration has ${n} sentence${n === 1 ? '' : 's'}`); }); if (!s.eqAt[0]) bad(d.name, `step ${i + 1}: eqAt has no sentence 0, so the board would open on the final equation`); Object.entries(s.eqAt).forEach(([k, v]) => { if (!Array.isArray(v) || !v.length || !v.every(r => Array.isArray(r) && r.length)) bad(d.name, `step ${i + 1}: eqAt["${k}"] is not a board (a non-empty list of non-empty rows); the player cannot draw it`); }); }
     });
     const shown = [...L.chapters];
     let sinceAsk = 0;
