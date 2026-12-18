@@ -34,6 +34,7 @@
   .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
   .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
   .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
   .gate .skills li span:first-child{flex:1}
   .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
   .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
@@ -59,7 +60,7 @@
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions from f1, on your own. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
   <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 10 with the questions. You derive Euler’s equation yourself, then use it on ESN 011’s fan tip.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: One equation runs every fan</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (formula skills: the first line given), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time (formula skills: a different formula). About 30 to 40 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (formula skills: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time (formula skills: a different formula). About 30 to 40 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: design the slowest fan that works</h2><p class="why">Predict first, then test it on a live model of ESN 011’s fan tip. About 5 min.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students. Stage shape (φ, ψ, reaction, angle-given problems, free vortex at the hub, diffusion factor), deriving stage relations, turbine triangles, working backwards from a target, and a full exam question with a work-done factor. Not needed to master the unit. About 30 to 45 min.</p><div class="mount"></div></section>
@@ -81,7 +82,7 @@
       <dt>ρ, A</dt><dd>air density, kg/m³, and flow area, m². ṁ = ρACx.</dd>
       <dt>D, r, annulus</dt><dd>diameter and radius, m. The annulus is the ring the air flows through, between the hub and the tip: A = π(r<sub>tip</sub>² − r<sub>hub</sub>²).</dd>
       <dt>P</dt><dd>power, W. P = torque × ω.</dd>
-      <dt>Δh₀ (delta h zero)</dt><dd>work per kilogram of air: the rise in total (stagnation) enthalpy, J/kg or kJ/kg. Total means measured as if the air were brought to rest. Here the 0 means total: Δh₀ is the one place the course keeps it.</dd>
+      <dt>Δh₀ (delta h zero)</dt><dd>work per kilogram of air: the rise in total (stagnation) enthalpy, J/kg or kJ/kg. Total means measured as if the air were brought to rest. Δh₀ is the only symbol where the 0 means total. Elsewhere total is written t (Tt₁), and 0 means the free stream (T₀).</dd>
       <dt>Tt₁, Tt₂, Pt₁</dt><dd>total (stagnation) temperature and pressure at stage station 1 or 2. Static values (Ts, or plain T and p with “static”) are what a thermometer moving with the air reads; T₀ and p₀ mean the free stream outside.</dd>
       <dt>Textbooks</dt><dd>many write totals with a 0: T01, T02, p01. In this course those are Tt₁, Tt₂, Pt₁.</dd><!-- continuity-ok: R1 textbook bridge note -->
       <dt>cp, γ</dt><dd>specific heat at constant pressure, J/(kg·K), and the ratio of specific heats. This unit uses cold-air values: cp and γ of air near room temperature (cp ≈ 1,004.5 J/(kg·K), γ = 1.4).</dd>
@@ -125,7 +126,7 @@
     if (all && !st.done['m1.mastered']) P.mark('m1.mastered');
     const faded = st.done['m1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
     $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
-      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}</span><span>${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first line given' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type: the clean answers are all it needs')(P.types(id))}`}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
       <p>Exam depth (optional): ${DEEP.filter(id => P.skill(id).mastered).length} of ${DEEP.length} mastered.</p>
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
     $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
