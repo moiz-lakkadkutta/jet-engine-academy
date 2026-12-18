@@ -63,17 +63,18 @@ P.power = SVG(`ESN 011’s fan from the front, small, turning at omega, beside t
   ${cue({ at: 1 }, `<text x="325" y="266" text-anchor="middle" class="k">power = torque × ${SW('blade', 'ω')}</text><rect x="190" y="280" width="170" height="14" rx="3" class="bar"/><text x="370" y="295" class="n big">${f(MW, 1)} MW</text>`)}`, VB.power);
 
 /* Step 7: no swirl in, one radius. Sentence 0: U₁Vθ₁ is struck out (a thin ink-3 strike, the term dimmed) and is 0: the
-   air comes in straight. Sentence 1: the inlet and exit radii, r₁ and r₂, are the blade's two edges at the tip: they slide
-   together into one radius, so U₁ = U₂ = U. U itself is drawn at the tip in the front ring, labelled at its arrowhead. */
+   air comes in straight. Sentence 1, which names the radii: the inlet and exit radii, r₁ and r₂, the blade's two edges at
+   the tip, come in and hold a moment (fan.js: .late), then slide together into one radius, and "r₁ = r₂, so U₁ = U₂ = U"
+   follows. U itself is drawn at the tip in the front ring, labelled at its arrowhead. */
 P.noSwirl = (() => {
   const { e, h } = TIPU(RING, 50), xa = XF - 9, xb = XF + 9, xm = XF, TW = 62;   // TW: the struck term's drawn width
   const mark = (x, lab, anchor) => `<line x1="${x}" y1="${AX}" x2="${x}" y2="${TIP + 3}" class="ink" stroke-width="3"/><text x="${anchor === 'end' ? x - 10 : x + 10}" y="128" class="k"${anchor === 'end' ? ' text-anchor="end"' : ''}>${lab}</text>`;
-  const fly = dx => `<g class="fly" style="--dx:${dx}px"><line x1="${xm}" y1="${AX}" x2="${xm}" y2="${TIP + 3}" class="ink" stroke-width="3"/></g>`;
+  const fly = dx => `<g class="fly late" style="--dx:${dx}px"><line x1="${xm}" y1="${AX}" x2="${xm}" y2="${TIP + 3}" class="ink" stroke-width="3"/></g>`;
   return SVG('ESN 011’s fan from the front, small, with the blade tip moving at U, beside the same fan from the side. The air arrives straight, with no swirl, so the inlet term U1 times V theta 1 is zero. At the tip the air enters and leaves the blade at the same radius, r1 equal to r2, so U1 and U2 are one U. It leaves swirling.',
     `${CORE(RING)}${SIDE()}${OMEGA(RING)}<text data-k="UT" x="${n1(e[0] - 14)}" y="${n1(e[1] - 6)}" text-anchor="middle" data-q="blade">U</text>
     <text x="${X0}" y="70" class="k">in:</text><text x="${X0 + 34}" y="70" class="t1" textLength="${TW}" lengthAdjust="spacingAndGlyphs">${SW('blade', 'U₁')}${SW('swirl', 'Vθ₁')}</text><text x="${X1}" y="70" text-anchor="end" class="k">out: ${SW('blade', 'U₂')}${SW('swirl', 'Vθ₂')}</text>
     ${cue({ at: 0, hi: 0 }, `<line x1="${X0 + 31}" y1="62" x2="${X0 + 37 + TW}" y2="62" class="strike"/><text x="${X0 + 44 + TW}" y="70" class="n">= 0</text>`, 'strk')}
-    <g class="sep">${mark(xa, 'r₁', 'end')}${mark(xb, 'r₂')}</g>
-    ${cue({ at: 1, hi: 1 }, `${fly(xa - xm)}${fly(xb - xm)}<text x="${X0 + 58}" y="${AX + 24}"><tspan class="k">r₁ = r₂, so </tspan>${SW('blade', 'U₁ = U₂ = U')}</text>`, 'merge')}`, VB.noSwirl, h + TIPS());
+    <g class="sep" data-at="1">${mark(xa, 'r₁', 'end')}${mark(xb, 'r₂')}</g>
+    ${cue({ at: 1, hi: 1 }, `${fly(xa - xm)}${fly(xb - xm)}<text x="${X0 + 58}" y="${AX + 24}" class="late"><tspan class="k">r₁ = r₂, so </tspan>${SW('blade', 'U₁ = U₂ = U')}</text>`, 'merge')}`, VB.noSwirl, h + TIPS());
 })();
 })();

@@ -76,8 +76,9 @@ const frame = ([x, y, w, h]) => { const W = WIDE * (h + 2 * MARGIN) - 2 * MARGIN
 const FRAME = frame([1, 1, 390, 346]);
 /* steps 12-13 crop 28 px off the bottom (no long W₁ label there) and set their type larger (FS12): their six-sentence line
    and their board leave the picture the least height on a phone (about 205 px with the system font), and every word
-   must still be 14 px there. Same width and top, so 11 -> 12 glides only the bottom edge. */
-const FRAME12 = frame([1, -2, 390, 322]), FS12 = 24;
+   must still be 14 px there. Their title sits higher and further left (CAP12), clear of W₂'s head, so their frame
+   starts a little higher. Same width, so 11 -> 12 glides only the top and bottom edges. */
+const FRAME12 = frame([1, -14, 390, 334]), FS12 = 24;
 
 /* ---- step 7 -> 8: unroll the tip ----
    The morph (player.js morph(), on Next from step 7) zooms from the front-and-side picture into the front ring's tip, and
@@ -94,20 +95,27 @@ const FRAME12 = frame([1, -2, 390, 322]), FS12 = 24;
    they would print small over the tip at the cut, so during the morph they come in over its second half.
    During the zoom a part's stroke is held near its step-7 width on screen (--unroll: step 7's px per px of this picture,
    set by pics/fan.js), so nothing thins or thickens at the cut. Reduced motion, a jump or step 9 -> 8: no morph, no
-   .lp-mo; these parts stay hidden and the row is simply there. */
-const HOLD = 1;   // s: the row holds still while the morph lands (750 ms), then slides at U
+   .lp-mo; these parts stay hidden and the row is simply there.
+   Timing: step 8 asks the player for a slow morph (data-mo, data-mo-hold on its <svg>: MOH, a hold on step 7, then the
+   unroll), so the key shot reads as a move, not a blink. A player without that hook tweens at its own 750 ms (its SMIL
+   tweens say dur="750ms"): the rules for MO0 below, more specific, take over, and the unroll is simply quicker.
+   No text zooms with the camera: step 8's words and the parts the voice cues later fade in over the last 30 % of the
+   morph, when the frame has nearly landed (the ghosts of step 7's words fade out in its first 250 ms). */
+const MOMS = 1800, MOHOLD = 300;   // ms: the unroll, and the hold on step 7 before it
+const HOLD = (MOMS + MOHOLD + 200) / 1000;   // s: the row holds still until the morph has landed, then slides at U
 const bladeAt = (x0, y0, deg = 0) => { const b = blade(T, 0, 0), c = Math.cos(deg * R), sn = Math.sin(deg * R), m = ([x, y]) => pt([x0 + x * c - y * sn, y0 + x * sn + y * c]);
   return `M${b.up.map(m).join('L')}L${[...b.lo].reverse().map(m).join('L')}Z`; };   // blade().d's commands, turned deg (screen, clockwise) about its leading edge
 const U1 = `<g data-k="u1g" transform="rotate(0 ${pt(G.q)})">${ln('u1', 'blade', G.q, G.qu, ' class="zk"')}</g>`;   // the turning group: identity from here on
 const UNROLL = `<clipPath id="cunr"><rect x="-2000" y="${ROW[1]}" width="4000" height="${ROW[3]}"/></clipPath><g class="unroll" clip-path="url(#cunr)">${[-1, 0, 1].map(i => `<path data-k="b${i + 2}" class="bl bk" d="${bladeAt(LE[0], LE[1] + i * pitch)}"/>`).join('')}<circle data-k="tipD" class="tipd" data-q="blade" cx="${LE[0]}" cy="${LE[1]}" r="5"/></g>`;
-const MO = '.75s cubic-bezier(.65,0,.35,1)';
-const UNROLLCSS = `.cas .bk,.cas .tipd{display:none}.cas .tipd{fill:var(--q-blade);stroke:none}
-.cas .bk:has(> .lp-mo){display:inline;animation:caszb ${MO} both}@keyframes caszb{from{stroke-width:calc(1.5px / var(--unroll,1));fill-opacity:.35}}
-.cas .tipd:has(> .lp-mo){display:inline;animation:caszd ${MO} both}@keyframes caszd{60%{opacity:1}to{opacity:0}}
-.cas .zk:has(> .lp-mo){animation:caszu ${MO}}@keyframes caszu{from{stroke-width:calc(3px / var(--unroll,1))}}
-.cas:has(.bk > .lp-mo) .gfrow{opacity:0}
-.cas .rim{display:none;fill:none;stroke:var(--ink-2);stroke-width:3px;vector-effect:non-scaling-stroke}.cas .rim:has(> .lp-mo){display:inline;animation:caszr ${MO} both}@keyframes caszr{50%{opacity:1}to{opacity:0}}
-.cas:has(.bk > .lp-mo) [data-at]:not(:has(.zk)){animation:caszi ${MO} both}@keyframes caszi{0%,40%{opacity:0}}`;
+const EASE = 'cubic-bezier(.65,0,.35,1)', MOH = `${MOMS / 1000}s ${EASE} ${MOHOLD / 1000}s`, MO0 = `.75s ${EASE}`;
+const unrollCss = (mo, x) => `.cas .bk:has(> .lp-mo${x}){display:inline;animation:caszb ${mo} both}.cas .tipd:has(> .lp-mo${x}){display:inline;animation:caszd ${mo} both}
+.cas .zk:has(> .lp-mo${x}){animation:caszu ${mo} backwards}.cas .rim:has(> .lp-mo${x}){display:inline;animation:caszr ${mo} both}
+.cas:has(.bk > .lp-mo${x}) :is([data-at]:not(:has(.zk)),text:not(.sw *)){animation:caszi ${mo} both}`;
+const UNROLLCSS = `.cas .bk,.cas .tipd{display:none}.cas .tipd{fill:var(--q-blade);stroke:none}.cas:has(.bk > .lp-mo) .gfrow{opacity:0}
+.cas .rim{display:none;fill:none;stroke:var(--ink-2);stroke-width:3px;vector-effect:non-scaling-stroke}
+@keyframes caszb{from{stroke-width:calc(1.5px / var(--unroll,1));fill-opacity:.35}}@keyframes caszd{60%{opacity:1}to{opacity:0}}@keyframes caszu{from{stroke-width:calc(3px / var(--unroll,1))}}
+@keyframes caszr{50%{opacity:1}to{opacity:0}}@keyframes caszi{0%,70%{opacity:0}}
+${unrollCss(MOH, '')}${unrollCss(MO0, '[dur="750ms"]')}`;
 
 /* FS: one type size for steps 8-13, at least 14 px on a 390 px phone in every step (step 13 is the tightest: its long
    line and its board leave the picture the least height); the !important also sizes the outgoing parts of a morph.
@@ -115,12 +123,17 @@ const UNROLLCSS = `.cas .bk,.cas .tipd{display:none}.cas .tipd{fill:var(--q-blad
    nearest existing tone that is not the accent (the accent means "now"). --cas-p: the static pressure in the passage, a
    pale warm tone (--temp-3), so the passage stands apart from the neutral blades. */
 const FS = 21;
+/* FSL: the type on a laptop screen (the wide frame frw), steps 8-13 alike. There the picture gets the height left under
+   the board (about 236 px at 1280 x 800), not the column's width, so cropping the sides would not make it any larger:
+   the type is set larger instead, to about 16.5 px on screen, with room to spare either side in the wide frame. The
+   longer title moves left into that room, clear of W₂'s head. */
+const FSL = 26, LAPTOP = '@media (min-width:1100px) and (max-height:899px)';
 const STYLE = `<style>.cas{--cas-warn:var(--temp-5);--cas-p:var(--temp-3)}.pic svg.cas text,.cas text{font:${FS}px var(--f-ui)!important;paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round}
 .cas line{stroke-width:3}.cas .arc{fill:none;stroke-width:2}.cas .bl{fill:var(--ink);fill-opacity:.2;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round}.cas .dot{opacity:.7}.cas .dot{stroke:none}
 .cas [data-q=blade]{stroke:var(--q-blade)}.cas [data-q=swirl]{stroke:var(--q-swirl)}.cas [data-q=axial]{stroke:var(--q-axial)}.cas [data-q=rel]{stroke:var(--q-rel)}
 .cas text[data-q=blade],.cas .dot[data-q=blade]{fill:var(--q-blade)}.cas text[data-q=swirl]{fill:var(--q-swirl)}.cas text[data-q=axial],.cas .dot[data-q=axial]{fill:var(--q-axial)}.cas text[data-q=rel],.cas .dot[data-q=rel]{fill:var(--q-rel)}
 .cas text[data-q]{stroke:var(--stage)}.cas .ax{stroke:var(--line);stroke-dasharray:4 5;stroke-width:1.5}.cas .lead{stroke:var(--ink-3);stroke-width:1.2}.cas .ubr{fill:none;stroke-width:1.5;stroke-linejoin:round}
-.cas .cap{fill:var(--ink-2)}.cas:has(.bf.at) .gf{opacity:0;transition:opacity .6s}.cas .frw{display:none}@media (min-width:1100px) and (max-height:899px){.cas .frw{display:inline}}
+.cas .cap{fill:var(--ink-2)}.cas:has(.bf.at) .gf{opacity:0;transition:opacity .6s}.cas .frw{display:none}${LAPTOP}{.cas .frw{display:inline}.pic svg.cas text:not(.sw *),.pic svg.cas.c12 text:not(.sw *){font-size:${FSL}px!important}.cas :is([data-k=cap],.gf > .cap){transform:translateX(-60px)}}
 ${UNROLLCSS}</style>`;
 /* the arrowhead: steps 1-7's (marker 6 × 6 in stroke widths, vectors at stroke 3, so every head is 18 px), kept here
    until the conductor's shared helper lands */
@@ -134,7 +147,7 @@ const INLET = o => `<line class="ax" x1="${n1(G.q[0] - 8)}" y1="${LE[1]}" x2="${
   ${cue(o, 'W1', ln('w1', 'rel', G.qu, LE) + arc('b1a', 'rel', LE, 26, 180, 180 - T.b1, 'β₁') + W1LEAD + tx('w1t', 'rel', G.qu[0] + 24, G.qu[1] + 24, o.w1 || `W₁ ${F(T.W1)} at β₁ ${F(T.b1)}°`))}`;
 
 /* step 8: ground frame (blades sliding, the air straight in), then riding with the blades (still blades, the air on the slant) */
-const SCENE = o => `<svg viewBox="0 0 392 346" data-stage="fan" class="cas" role="img" aria-label="${o.label}">${DEFS}${STYLE}${FRAME}
+const SCENE = o => `<svg viewBox="0 0 392 346" data-stage="fan"${o.unroll ? ` data-mo="${MOMS}" data-mo-hold="${MOHOLD}"` : ''} class="cas" role="img" aria-label="${o.label}">${DEFS}${STYLE}${FRAME}
   ${o.ground ? `<g class="gf">
     <g class="gfrow">${rect('rowg', ROW, 'cblg')}</g>${cue(o, 'Cx', rect('upg', UP, 'cdg'))}
     <text x="4" y="22" class="cap">Seen from the ground</text></g>${o.unroll ? UNROLL : ''}
@@ -146,13 +159,16 @@ const SCENE = o => `<svg viewBox="0 0 392 346" data-stage="fan" class="cas" role
 const ASK = `<g data-at="1"><line class="ax" x1="${n1(TE[0] - 4)}" y1="${n1(TE[1])}" x2="${n1(G.ex + 14)}" y2="${n1(TE[1])}"/>${ln('vt2', 'swirl', [G.ex, TE[1]], [G.ex, TE[1] + 22])}${tx('vt2t', 'swirl', G.ex + 12, TE[1] + 24, 'Vθ₂ = ?')}</g>`;
 /* steps 10-11: the exit triangle on the trailing edge, β₂ still unknown (step 11 asks it); V₂ comes at step 12. Wθ₂ is a
    full arrow up from the axis line to W₂'s head; the bracket beside it and Vθ₂ is U. One short label per part, to the
-   right of the bracket, each at its own part's height. */
+   right of the bracket, each at its own part's height.
+   Vθ₂ builds in with the triangle (o.at), not at the cut: step 9's "Vθ₂ = ?" stub is keyed vt2, and a part that arrives
+   by morph is shown at once whatever its data-at says (player.js morph()), so here it is a new part, vt2x, that the
+   voice brings in on the exit; it is keyed vt2x again in step 12, so it carries on there. */
 const EXIT = o => `<g${o.at == null ? '' : ` data-at="${o.at}"`}><line class="ax" x1="${n1(TE[0] - 4)}" y1="${n1(TE[1])}" x2="${n1(G.ex + 14)}" y2="${n1(TE[1])}"/>
   ${ln('w2', 'rel', TE, G.h)}${arc('b2a', 'rel', TE, 24, 0, -T.b2, 'β₂?', [TE[0] + 37, TE[1] - 16])}
   ${ln('wt2', 'rel', [G.ex, TE[1]], G.h)}${UBR()}
   ${tx('w2t', 'rel', LX, G.h[1] + 6, `W₂ ${F(T.W2)}`)}${tx('wt2t', 'rel', LX, (G.h[1] + TE[1]) / 2 - 2, `Wθ₂ ${F(T.Wt)}`)}
-  ${rect('dn', DN, 'cdx')}</g>
-  ${ln('vt2', 'swirl', [G.ex, TE[1]], G.k)}${tx('vt2t', 'swirl', LX, G.k[1] + 2, `Vθ₂ ${F(T.Vt)} ↓`)}`;
+  ${rect('dn', DN, 'cdx')}
+  ${ln('vt2x', 'swirl', [G.ex, TE[1]], G.k)}${tx('vt2xt', 'swirl', LX, G.k[1] + 2, `Vθ₂ ${F(T.Vt)} ↓`)}</g>`;
 
 P._cas = { LE, pitch, bladeAt, q: G.q };   // for pics/fan.js: the unroll's anchor (the middle blade's leading edge), the blade spacing, a blade, U's tail
 P.cas8 = SCENE({ ground: 2, unroll: true, at: { U: 0, Cx: 1, W1: 2 },
@@ -179,6 +195,7 @@ const wbar = (k, p0, deg, len) => {   // from p0, across the flow at β = deg (+
 const along = (p, deg, t) => [p[0] + t * Math.cos(deg * R), p[1] - t * Math.sin(deg * R)];   // t px downstream along β = deg
 const WBI = along(LE, T.b1, -30), WBO = along(BB.te, T.b2, 14);   // the inlet width starts on W₁'s line, the exit width on B's wake line
 const PL = [TE[0] + 16, POUT[1] + 44];   // the passage's words ("widens", "pressure ↑"): just downstream of its exit
+const CAP12 = [-6, 8];   // steps 12-13's title: up and left of steps 8-11's (4, 22), clear of W₂'s head
 /* the gauge (o.hi: the sentence that says 0.77 and 0.72 aloud swells the gauge and the limit): W₂/W₁ from 0.6 (left) to 1
    (right) on the upper half circle; the limit at de Haller's DH_MIN, in the warning tone. Its readout comes on the
    sentence that says the number (o.readAt). */
@@ -188,15 +205,15 @@ const GAUGE = o => `<g${o.at == null ? '' : ` data-at="${o.at}"`}${o.hi == null 
   ${[0.7, 0.8, 0.9].map(r => `<line class="gtick" x1="${pt(gP(r, GR - 6)).replace(' ', '" y1="')}" x2="${pt(gP(r, GR + 4)).replace(' ', '" y2="')}"/>`).join('')}
   <text x="${n1(gP(1, GR)[0] + 10)}" y="${GC[1] + 7}" class="cap">1</text>
   <g data-k="needle" transform="rotate(${n1(gA(T.DH))} ${GC[0]} ${GC[1]})"><g class="${o.needle || ''}" style="transform-origin:${GC[0]}px ${GC[1]}px"><line class="gneedle" x1="${GC[0]}" y1="${GC[1]}" x2="${GC[0] + GR - 4}" y2="${GC[1]}"/></g></g><circle cx="${GC[0]}" cy="${GC[1]}" r="4" class="ghub"/>
-  ${o.read || `<g${o.readAt == null ? '' : ` data-at="${o.readAt}"`}>${tx('gread', '', GREAD[0], GREAD[1], `W₂/W₁ = ${f(T.DH, 2)}`, ' text-anchor="middle"')}</g>`}</g>
+  ${o.read || `<g class="rd"${o.readAt == null ? '' : ` data-at="${o.readAt}"`}>${tx('gread', '', GREAD[0], GREAD[1], `W₂/W₁ = ${f(T.DH, 2)}`, ' text-anchor="middle"')}</g>`}</g>
   <g${o.limAt == null ? '' : ` data-at="${o.limAt}"`}${o.hi == null ? '' : ` data-hi="${o.hi}"`}><path data-k="gzone" class="gzone" d="M${pt(gP(0.6, GR))}A${GR} ${GR} 0 0 1 ${pt(gP(M.A.DH_MIN, GR))}"/><line data-k="glim" class="glim" x1="${pt(gP(M.A.DH_MIN, GR - 12)).replace(' ', '" y1="')}" x2="${pt(gP(M.A.DH_MIN, GR + 8)).replace(' ', '" y2="')}"/>
   ${tx('glimt', '', 4, n1(gP(M.A.DH_MIN, GR + 8)[1] - 14), `limit ${f(M.A.DH_MIN, 2)}`, ' class="lim"')}</g>`;
 /* the stator: vanes standing still, their leading edges on V₂'s angle α₂ (the camber line starts along V₂), turning the
    air back to the axis */
 const STATOR = [192, 272].map((y, i) => `<path data-k="st${i}" class="bl" d="${blade({ b1: -G.a2, b2: 0 }, 322, y, 50).d}"/>`).join('') + tx('stt', '', 330, 252, 'stator', ' class="cap"');
-/* V₂ from the trailing edge to Vθ₂'s head; α₂ between the axis and V₂, its label just under the arc's end, clear of the
-   heads at k */
-const V2 = `${ln('v2', '', TE, G.k, ' class="v"')}${arc('a2a', '', TE, 26, 0, G.a2, 'α₂', [TE[0] + 14, TE[1] + 34])}${tx('v2t', '', G.ex - 2, G.k[1] + 30, `V₂ at α₂ ${F(G.a2)}°`)}`;
+/* V₂ from the trailing edge to Vθ₂'s head; α₂ between the axis and V₂, its label below and outside V₂ (the angle is too
+   narrow to hold it), clear of V₂ and of the heads at k */
+const V2 = `${ln('v2', '', TE, G.k, ' class="v"')}${arc('a2a', '', TE, 26, 0, G.a2, 'α₂', [TE[0] + 21, TE[1] + 42])}${tx('v2t', '', G.ex - 2, G.k[1] + 30, `V₂ at α₂ ${F(G.a2)}°`)}`;
 /* steps 8-11's triangles with bare symbols and dimmed strokes (the labels keep their full colour); W₁ and W₂, which the
    voice names, stay at full strength and light up on that sentence. The labels stay where step 11 had them, but W₁,
    which moves up beside its arrow's tail, clear of U's head. */
@@ -206,7 +223,7 @@ const OLD12 = `<g class="old"><line class="ax" x1="${n1(G.q[0] - 8)}" y1="${LE[1
   <g data-hi="1">${ln('w1', 'rel', G.qu, LE)}${tx('w1t', 'rel', G.qu[0] + 22, G.qu[1] - 14, 'W₁')}</g>
   <line class="ax" x1="${n1(TE[0] - 4)}" y1="${n1(TE[1])}" x2="${n1(G.ex + 14)}" y2="${n1(TE[1])}"/>
   <g data-hi="1">${ln('w2', 'rel', TE, G.h)}${tx('w2t', 'rel', LX, G.h[1] + 6, 'W₂')}</g>
-  ${ln('wt2', 'rel', [G.ex, TE[1]], G.h)}${ln('vt2', 'swirl', [G.ex, TE[1]], G.k)}${UBR()}</g>`;
+  ${ln('wt2', 'rel', [G.ex, TE[1]], G.h)}${ln('vt2x', 'swirl', [G.ex, TE[1]], G.k)}${UBR()}</g>`;
 /* a velocity arrow drawn by CSS transforms only (a moving group, a bar scaled in x, a head moved in x), so it can morph
    in a CSS animation with its head keeping its size; a rect and a polygon, so the cue build leaves them alone. The head
    is the marker's at stroke 3 (6 × 3 px), so these match the marker arrows. */
@@ -215,35 +232,43 @@ const HEAD = 16.2, HW = 9, TIP = 1.8;   // the marker at stroke 3: 18 px long an
 const HEADP = `-${HEAD},-${HW} ${TIP},0 -${HEAD},${HW}`;
 const TA = (cls, q, p0, p1) => { const a = tf(p0, p1); return `<g class="ta ${cls}" data-q="${q}" style="transform:${a.g}"><rect class="${cls}s" x="0" y="-1.5" width="1" height="3" style="transform:scaleX(${n1(a.L - HEAD + 4)})"/><polygon class="${cls}h" points="${HEADP}" style="transform:translateX(${n1(a.L)}px)"/></g>`; };
 /* step 12, on the voice: W₁ slides through the passage and becomes W₂, the gauge's needle shows W₂/W₁ (1); the passage,
-   its two widths and the pressure rising along it (2); the limit, and a streak lifting off B's suction side (3); V₂, α₂
-   and the stator (4); the gauge's readout, with the limit swelling, when the voice says 0.77 and 0.72 (5) */
-/* the separation: a streak lifting off B's suction side into the passage over B's rear half, an eddy curled under it */
+   its two widths and the pressure rising along it (2); the limit, and what would happen past it (3); V₂, α₂ and the
+   stator (4); the gauge's readout, with the limit swelling, when the voice says 0.77 and 0.72 (5).
+   Separation is a "what if": our tip is above the limit, so it does not happen here. Sentence 3 draws it dashed, labelled
+   with its condition; when the readout says 0.77, above the limit (5), it fades back to a ghost. Step 13 draws it for real,
+   only when the slowing shaft brings the needle down to the limit. */
+/* the separation: a streak lifting off B's suction side into the passage over B's rear half, an eddy curled under it.
+   Its words below "pressure ↑", their leader to the streak's root; SEPW: the label's left end, clear of the stator */
 const SEP = (() => { const i = 9, p0 = BB.up[i], b = (T.b1 + (T.b2 - T.b1) * i / 14) * R, d = [Math.cos(b), -Math.sin(b)], nm = [-Math.sin(b), -Math.cos(b)];
   const p = (t, o) => pt([p0[0] + t * d[0] + o * nm[0], p0[1] + t * d[1] + o * nm[1]]);   // t along the blade, o off its surface into the passage
   return `M${pt(p0)}C${p(12, 1)} ${p(26, 5)} ${p(42, 13)}M${p(14, 2)}C${p(24, 1)} ${p(28, 8)} ${p(21, 8)}C${p(15, 8)} ${p(17, 3)} ${p(22, 4)}`; })();
+const SEPW = [PL[0] - 20, PL[1] + 74];
+const SEPL = (cls, lines) => `<g class="${cls}"><path class="sep" d="${SEP}"/><line class="lead sepl" x1="${n1(SEPW[0] - 4)}" y1="${n1(SEPW[1] - 14)}" x2="${pt(BB.up[9]).replace(' ', '" y2="')}"/>${lines.map((t, i) => `<text x="${n1(SEPW[0])}" y="${n1(SEPW[1] + 26 * i)}" class="warn">${t}</text>`).join('')}</g>`;
 const W12 = (() => { const a = tf(G.qu, LE), b = tf(TE, G.h), sh = L => `scaleX(${n1(L - HEAD + 4)})`, hd = L => `translateX(${n1(L)}px)`;
   return `@keyframes c12g{0%,15%{transform:${a.g};opacity:1}85%{transform:${b.g};opacity:1}100%{transform:${b.g};opacity:0}}@keyframes c12s{0%,15%{transform:${sh(a.L)}}85%,100%{transform:${sh(b.L)}}}@keyframes c12h{0%,15%{transform:${hd(a.L)}}85%,100%{transform:${hd(b.L)}}}
 .cas .at > .wm{animation:c12g 2.6s ease-in-out both}.cas .at > .wm .wms{animation:c12s 2.6s ease-in-out both}.cas .at > .wm .wmh{animation:c12h 2.6s ease-in-out both}`; })();
-const STYLE12 = `<style>.pic svg.cas.c12 text{font-size:${FS12}px!important}.cas .old > line,.cas .old > [data-k=u1g] > line,.cas .old > path:not(.ubr){opacity:.4;animation:casdim .8s ease-out both}@keyframes casdim{from{opacity:1}}
+const STYLE12 = `<style>.cas .wif .sep{stroke-dasharray:5 5}.cas .wif{transition:opacity .8s}.cas:has(.rd.at) .wif{opacity:.3}
+.pic svg.cas.c12 text{font-size:${FS12}px!important}.cas .old > line,.cas .old > [data-k=u1g] > line,.cas .old > path:not(.ubr){opacity:.4;animation:casdim .8s ease-out both}@keyframes casdim{from{opacity:1}}
 .cas .wb{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}.cas .pass{fill:url(#cpg)}.cas .pline{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:3 4}.cas text.prs{fill:var(--cas-p)}
 .cas .gtrack{fill:none;stroke:var(--ink-3);stroke-width:6}.cas .gtick{stroke:var(--ink-3);stroke-width:2}.cas .gneedle{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}.cas .ghub{fill:var(--ink)}
 .cas .gzone{fill:none;stroke:var(--cas-warn);stroke-width:6;opacity:.5}.cas .glim{stroke:var(--cas-warn);stroke-width:4}.cas text.lim,.cas text.warn{fill:var(--cas-warn)}.cas .sepl{stroke:var(--cas-warn)}.cas .sep{fill:none;stroke:var(--cas-warn);stroke-width:2.5;stroke-linecap:round}
 .cas line.v{stroke:var(--ink-2)}.cas .ta rect,.cas .ta polygon{stroke:none}.cas .ta[data-q=blade] *{fill:var(--q-blade)}.cas .ta[data-q=swirl] *{fill:var(--q-swirl)}.cas .ta[data-q=rel] *{fill:var(--q-rel)}.cas .ta.v2 *{fill:var(--ink-2)}.cas .arc:not([data-q]){stroke:var(--ink-2)}.cas .ta.wm rect{height:5px;y:-2.5px}
 ${W12}</style>`;
 const PASSAGE = o => `<svg viewBox="0 0 392 346" data-stage="fan" class="cas c12" role="img" aria-label="${o.label}">${DEFS}${STYLE}${STYLE12}<defs><linearGradient id="cpg" gradientUnits="userSpaceOnUse" x1="${pt(PIN).replace(' ', '" y1="')}" x2="${pt(POUT).replace(' ', '" y2="')}"><stop offset="0" style="stop-color:var(--cas-p);stop-opacity:.04"/><stop offset="1" style="stop-color:var(--cas-p);stop-opacity:.38"/></linearGradient></defs>${FRAME12}
-  <g class="bf">${rect('row', ROW12, 'cbl')}${tx('cap', '', 4, 22, o.cap, ' class="cap"')}</g>
+  <g class="bf">${rect('row', ROW12, 'cbl')}${tx('cap', '', CAP12[0], CAP12[1], o.cap, ' class="cap"')}</g>
   <g class="pp"${o.pass == null ? '' : ` data-at="${o.pass}"`}><path data-k="pass" class="pass" d="${PASS}"/>${o.pass == null ? '' : `<path data-k="pline" class="pline" d="${PASS}"/>${wbar('wbi', WBI, T.b1, pitch * Math.cos(T.b1 * R))}${wbar('wbo', WBO, T.b2 + 180, pitch * Math.cos(T.b2 * R))}
     ${tx('pwt', '', PL[0], PL[1], 'widens', ' class="cap"')}`}${tx('passt', '', PL[0], PL[1] + 26, 'pressure ↑', ' class="prs"')}</g>
   ${o.body}</svg>`;
 const PASS = `M${BA.lo.map(pt).join('L')}L${[...BB.up].reverse().map(pt).join('L')}Z`;
 P.cas12 = PASSAGE({ pass: 2, cap: 'Riding with the blades',
   body: `${OLD12}<g data-at="1">${TA('wm', 'rel', G.qu, LE)}</g>
-  ${GAUGE({ at: 1, readAt: 5, limAt: 3, hi: 5 })}<g data-at="3"><path class="sep" d="${SEP}"/>${`<line class="lead sepl" x1="${n1(PL[0] - 6)}" y1="${n1(PL[1] + 60)}" x2="${pt(BB.up[9]).replace(' ', '" y2="')}"/>` + tx('sept', '', PL[0] - 2, PL[1] + 74, 'separates', ' class="warn"')}</g>
+  ${GAUGE({ at: 1, readAt: 5, limAt: 3, hi: 5 })}<g data-at="3">${SEPL('wif', [`below ${f(M.A.DH_MIN, 2)}:`, 'separates'])}</g>
   <g data-at="4">${V2}${STATOR}</g>`,
-  label: `Riding with the blades, the passage between two blades. It is narrow where the air comes in and wider where it leaves, so the relative flow slows from W₁, ${F(T.W1)} m/s, to W₂, ${F(T.W2)} m/s, and the static pressure rises along it. A gauge reads W₂/W₁ = ${f(T.DH, 2)}, above the limit of ${f(M.A.DH_MIN, 2)} below which the flow tends to separate from the blade surface. Behind the row, the stator stands still: it sees the exit air as V₂, at α₂ ${F(G.a2)}° from the axis.` });
+  label: `Riding with the blades, the passage between two blades. It is narrow where the air comes in and wider where it leaves, so the relative flow slows from W₁, ${F(T.W1)} m/s, to W₂, ${F(T.W2)} m/s, and the static pressure rises along it. A gauge reads W₂/W₁ = ${f(T.DH, 2)}, above the limit of ${f(M.A.DH_MIN, 2)} below which the flow tends to separate from the blade surface; a faint dashed streak shows where it would. Behind the row, the stator stands still: it sees the exit air as V₂, at α₂ ${F(G.a2)}° from the axis.` });
 
 /* step 13: after the answer, the shaft slows to the slowest speed that still passes (calc M.Nmin) doing the same work.
-   Every frame is a calc state M.tip(N); CSS keyframes run through them once the answer is given (Continue shows).
+   Every frame is a calc state M.tip(N); CSS keyframes run through them once the answer is given (Continue shows). The
+   separation streak (solid now) comes in over the last part of the fall, as the needle reaches the limit.
    The same zones as step 12, and the shaft-speed bar bottom right. */
 const K = 6, S = Array.from({ length: K }, (_, i) => M.tip(M.N1 + (M.Nmin - M.N1) * i / (K - 1)));
 const geo = t => ({ t, ...tri(t) });
@@ -275,8 +300,8 @@ const NBAR = `<g class="c13nb"><text x="${NB[0] - 8}" y="${NB[1] + 10}" text-anc
 P.cas13 = PASSAGE({ cap: 'Same work, slower shaft',
   body: `<line class="ax" x1="${n1(G.q[0] - 8)}" y1="${LE[1]}" x2="${LE[0] + 4}" y2="${LE[1]}"/>${ln('cx1', 'axial', G.q, LE)}${tx('cx1t', 'axial', G.q[0] - 8, LE[1] + 6, 'Cx', ' text-anchor="end"')}
   <line class="ax" x1="${n1(TE[0] - 4)}" y1="${n1(TE[1])}" x2="${n1(G.ex + 14)}" y2="${n1(TE[1])}"/>${BODY13}
-  ${GAUGE({ needle: 'c13n', read: READ })}${STATOR}${NBAR}
-  <style>.cas .nb{fill:var(--q-blade);transform-origin:${NB[0]}px 0}.cas .c13ubg *{fill:var(--q-blade)}${css13}${DONE} .c13r0{animation:c13o 4s linear .6s both}${DONE} .c13r1{animation:c13i 4s linear .6s both}@keyframes c13o{0%,85%{opacity:1}100%{opacity:0}}@keyframes c13i{0%,85%{opacity:0}100%{opacity:1}}
-  @media (prefers-reduced-motion: reduce){${rm13}${DONE} .c13r0{opacity:0}${DONE} .c13r1{opacity:1!important}}</style>`,
-  label: `The same passage, gauge and stator. Answer the question, and the shaft slows to the slowest speed that still does the same work: U shrinks, so the swirl Vθ₂ must grow, W₂ swings round and shrinks faster than W₁, and the gauge needle falls from ${f(T.DH, 2)} to the limit, ${f(M.A.DH_MIN, 2)}.` });
+  ${GAUGE({ needle: 'c13n', read: READ })}${STATOR}${NBAR}${SEPL('sep13', ['separates'])}
+  <style>.cas .nb{fill:var(--q-blade);transform-origin:${NB[0]}px 0}.cas .c13ubg *{fill:var(--q-blade)}${css13}${DONE} .c13r0{animation:c13o 4s linear .6s both}${DONE} .c13r1{animation:c13i 4s linear .6s both}.cas .sep13{opacity:0}${DONE} .sep13{animation:c13i 4s linear .6s both}@keyframes c13o{0%,85%{opacity:1}100%{opacity:0}}@keyframes c13i{0%,85%{opacity:0}100%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){${rm13}${DONE} .c13r0{opacity:0}${DONE} .c13r1{opacity:1!important}${DONE} .sep13{opacity:1!important}}</style>`,
+  label: `The same passage, gauge and stator. Answer the question, and the shaft slows to the slowest speed that still does the same work: U shrinks, so the swirl Vθ₂ must grow, W₂ swings round and shrinks faster than W₁, and the gauge needle falls from ${f(T.DH, 2)} to the limit, ${f(M.A.DH_MIN, 2)}, where the flow starts to separate from the blade.` });
 })();

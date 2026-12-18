@@ -30,7 +30,8 @@ const CSS = scope(PICSTYLE, '.sw') + `.pic svg.m1b text,svg.m1b text{font-size:2
 .sw .pre,.sw .post,.sw .sep{transition:opacity .7s}.sw .post{opacity:0}main:has(.ask .go:not([hidden])) .sw .post{opacity:1}main:has(.ask .go:not([hidden])) .sw .pre{opacity:0}
 .sw .bar{fill:var(--tri-1,var(--ink));transform-box:fill-box;transform-origin:left center}.sw .at .bar{animation:m1bbar 1.6s cubic-bezier(.3,0,.2,1) .3s backwards}@keyframes m1bbar{from{transform:scaleX(0)}}
 .sw .at .fly{animation:m1bfly 1.2s cubic-bezier(.65,0,.35,1) .15s backwards}@keyframes m1bfly{from{transform:translate(var(--dx,0px),var(--dy,0px))}}
-svg.m1b:has(.merge.at) .sep{opacity:0}.sw .t1{transition:opacity .5s}svg.m1b:has(.strk.at) .t1{opacity:.45}.sw line.strike{stroke:var(--tri-3,var(--ink-3));stroke-width:1.5}
+.sw .at .fly.late{animation-delay:1.3s}.sw .at .late:not(.fly){animation:m1blate .5s ease-out 2.2s backwards}@keyframes m1blate{from{opacity:0}}
+svg.m1b:has(.merge.at) .sep{opacity:0}svg.m1b:has(.merge.at) .sep.at{animation:m1bsep 2s both}@keyframes m1bsep{0%,65%{opacity:1}to{opacity:0}}.sw .t1{transition:opacity .5s}svg.m1b:has(.strk.at) .t1{opacity:.45}.sw line.strike{stroke:var(--tri-3,var(--ink-3));stroke-width:1.5}
 .sw path.ann{fill:var(--q-axial);fill-opacity:.14;stroke:none}.sw line.lead{stroke:var(--tri-3,var(--ink-3));stroke-width:1.5}@media (prefers-reduced-motion:reduce){.sw *{transition:none!important}}`;
 /* The stage is drawn in the units of the unrolled tip (pics/cascade.js, P._cas), so step 7 -> 8 can zoom into the tip.
    Z maps a point of this stage (px, as drawn here) to those units: the front ring's tip dot (step 7) lands on the
@@ -89,10 +90,10 @@ const GHOST = CSS.replace(FONT, '.pic svg.cas .sw text{font-size:22.5px!importan
 P.cas8 = P.cas8.replace(/<\/svg>$/, `${RIM(true)}<style>${GHOST}</style></svg>`);
 
 /* Step 2: the guess. Until it is answered the air just sits in front of the fan; the answer sets it turning with the
-   blades, at Vθ₂/U of their rate. */
+   blades, at Vθ₂/U of their rate. The reveal is in words: Vθ₂ and U are named only in steps 3 and 6. */
 P.front = SVG(`ESN 011’s fan seen from the front, turning. Once you answer: the air leaving it turns the same way, more slowly, at ${f(T.Vt / T.U, 2)} of the blade speed.`,
-  `${TITLE}${CORE(BIG, { gate: true })}${AXIS}<g class="post"><text x="284" y="112" class="k">The air leaving</text><text x="284" y="138" class="k">turns the same way</text><text x="284" y="164" class="k">as the blades,</text><text x="284" y="190" class="k">more slowly:</text>
-  <text x="284" y="222"><tspan data-q="swirl">Vθ₂</tspan><tspan class="k"> = ${f(T.Vt / T.U, 2)} × </tspan><tspan data-q="blade">U</tspan></text></g>`, VB.front);
+  `${TITLE}${CORE(BIG, { gate: true })}${AXIS}<g class="post"><text x="284" y="112" class="k">The air leaving</text><text x="284" y="138" class="k">turns the same way</text><text x="284" y="164" class="k">as the blades,</text><text x="284" y="190" class="k">about ${f(T.Vt / T.U, 2)} ×</text>
+  <text x="284" y="216" class="k">the <tspan data-q="blade">blade’s speed</tspan></text></g>`, VB.front);
 
 /* Step 3: the parcel is the hero. Sentence 1: it orbits with its swirl Vθ. Sentence 2: ṁ is air crossing a plane, counted
    against a clock: the plane is the fan's face (the annulus tints axial), and a leader joins it to the counted train, which
