@@ -1,33 +1,122 @@
 /* m1 pictures · the opening scene (lane E). Step picture: P.hook. */
 (function () {
 'use strict';
-const LP = window.LP, M = window.M1, T = M.T, f = LP.f, P = window.M1P = window.M1P || {};
-const { ARROW, PICSTYLE } = P, MW = M.P / 1e6;
-/* HOOK (owner, 2026-12-18: "the first slide lost me"): the whole engine from the side, air pouring through it. Sentence 0: the
-   bypass air brightens as it passes the fan, and the power appears on it. Sentence 1: the cars pop in, one per 100 kW.
-   Sentence 2: the question sits where the bypass air leaves. Engine outline drawn, not to ESN 011's scale. */
+const LP = window.LP, M = window.M1, f = LP.f, P = window.M1P = window.M1P || {};
+const MW = M.P / 1e6;
+/* HOOK (owner, 2026-12-18: "the first slide lost me"; style: Kurzgesagt, 3Blue1Brown). A drawn high-bypass turbofan, cut
+   open along its axis: nacelle, spinner, fan, booster, compressor, combustor, turbines, the bypass duct with its outlet
+   guide vanes, both nozzles. Not to ESN 011's scale, and the swirl is drawn steeper than it is (one turn, so it reads as
+   a corkscrew; step 2 shows it to scale).
+   What the viewer sees: air pours in, dim and straight. Past the fan it corkscrews round the core (pink: swirl, --q-swirl),
+   bigger and brighter on the near side, smaller and fainter on the far side; the vanes straighten it and it leaves bright. Core air heats in the combustor. The fan's blades sweep past (edge on).
+   Sentence 0: the parts are named and the power counts up from 0 to calc's value. Sentence 1: the cars land, ten to a
+   block, in three waves. Sentence 2: the question mark where the bypass air leaves.
+   Cost: one clock drives every particle and the fan (a registered custom property, --hkt, inherited); one counter;
+   one animation per block of cars. Reduced motion: still dots, a speed streak behind each straight-moving dot, and the
+   fan tip's speed (calc's U; the rpm, M.N1, is not in lesson.js's calc list, so check.mjs would refuse it). */
+const CSS_ONCE = `@property --hkt{syntax:'&lt;number>';inherits:true;initial-value:0}@property --hkn{syntax:'&lt;integer>';inherits:false;initial-value:0}@property --hki{syntax:'&lt;integer>';inherits:false;initial-value:0}@property --hkd{syntax:'&lt;integer>';inherits:false;initial-value:0}`;
 const HOOK = (o = {}) => {
-  const T0 = 50, ax = 104, fx = 96, nTop = 34, cTop = 74, d = 2.6, n = Math.round(M.cars), cols = 27;
-  const flow = (y0, y1, k, cls, end = 400) => `<circle r="3.5" class="${cls}"><animateMotion dur="${d}s" begin="${(-k * d / 4).toFixed(2)}s" repeatCount="indefinite" path="M-6 ${y0}L${fx - 10} ${y0}Q${fx + 30} ${y1} ${end} ${y1}"/>${cls === 'byp' ? `<animate attributeName="r" values="3;3;5.5;5.5" keyTimes="0;.24;.36;1" dur="${d}s" begin="${(-k * d / 4).toFixed(2)}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.35;1;1" keyTimes="0;.24;.36;1" dur="${d}s" begin="${(-k * d / 4).toFixed(2)}s" repeatCount="indefinite"/>` : ''}</circle>`;
-  const byp = [0, 1, 2, 3].map(k => flow(nTop + 12, nTop + 16, k, 'byp') + flow(2 * ax - nTop - 12, 2 * ax - nTop - 16, k, 'byp') + flow(nTop + 26, nTop + 28, k + .5, 'byp') + flow(2 * ax - nTop - 26, 2 * ax - nTop - 28, k + .5, 'byp')).join('');
-  const core = [0, 1, 2, 3].map(k => flow(ax - 14, ax - 14, k + .3, 'cor', 150) + flow(ax + 14, ax + 14, k + .7, 'cor', 150)).join('');
-  const cars = Array.from({ length: n }, (_, i) => { const c = i % cols, r = Math.floor(i / cols); return `<use href="#hkcar" x="${(26 + c * 13).toFixed(1)}" y="${T0 + 2 * ax - nTop + 86 + r * 9}" style="--d:${c * 50 + r * 6}"/>`; }).join('');
-  return `<svg viewBox="0 0 400 ${T0 + 2 * ax - nTop + 86 + Math.ceil(n / cols) * 9 + 4}" role="img" aria-label="${o.label}">${ARROW('ahH')}
-  <defs><g id="hkcar"><path d="M0 6V3.6L2.2 3 4 .6h3.6L9.4 3H10v3z"/></g></defs>
-  <style>.hook ${PICSTYLE.replace(/}(?=.)/g, '}.hook ')}.hook .nac{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:7;stroke-linecap:round}.hook .core{fill:var(--tri-3,var(--ink-3));opacity:.35}.hook .blade{fill:var(--tri-3,var(--ink-3));opacity:.6;transform-origin:${fx}px ${ax}px;animation:hkspin 1s linear infinite}@keyframes hkspin{50%{transform:scaleX(.3)}}.hook .byp{fill:var(--accent)}.hook .cor{fill:var(--tri-3,var(--ink-3));opacity:.5}.hook .cars use{fill:var(--accent)}.hook .big{font:600 30px var(--f-mono,var(--f-ui))}.hook .q{font:700 54px var(--f-serif,var(--f-ui))}.hook .cars.at use{animation:hkpop .35s cubic-bezier(.3,1.6,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkpop{from{opacity:0;transform:translateY(-6px)}}</style>
-  <g class="hook"><text x="8" y="18" class="a" style="font-size:15px;letter-spacing:.08em">ESN 011 · TAKE-OFF</text><text x="8" y="42" class="k">Power the fan puts into the bypass air alone</text><g transform="translate(0 ${T0})">
-  <path d="M30 ${nTop + 8}Q60 ${nTop - 4} 120 ${nTop}L300 ${nTop + 10}" class="nac"/><path d="M30 ${2 * ax - nTop - 8}Q60 ${2 * ax - nTop + 4} 120 ${2 * ax - nTop}L300 ${2 * ax - nTop - 10}" class="nac"/>
-  <path d="M${fx + 22} ${ax}C${fx + 22} ${cTop + 8} ${fx + 50} ${cTop} ${fx + 80} ${cTop}L330 ${cTop + 6}L372 ${ax - 10}L372 ${ax + 10}L330 ${2 * ax - cTop - 6}L${fx + 80} ${2 * ax - cTop}C${fx + 50} ${2 * ax - cTop} ${fx + 22} ${2 * ax - cTop - 8} ${fx + 22} ${ax}Z" class="core"/>
-  <text x="250" y="${ax + 6}" text-anchor="middle" class="k" style="stroke:none">core</text>
-  ${core}${byp}
-  <rect x="${fx - 7}" y="${nTop + 4}" width="14" height="${2 * (ax - nTop) - 8}" rx="6" class="blade"/><path d="M${fx - 6} ${ax - 14}Q${fx - 30} ${ax} ${fx - 6} ${ax + 14}Z" class="hub"/>
-  <text x="${fx}" y="${2 * ax - nTop + 24}" text-anchor="middle" class="k">fan</text>
-  <g data-at="0"><text x="392" y="${2 * ax - nTop + 24}" text-anchor="end" class="a">bypass air:</text><text x="392" y="${2 * ax - nTop + 46}" text-anchor="end" class="k">${f(M.BPR)} kg round the core for every 1 kg in it</text></g>
-  <g data-at="0" data-hi="0"><text x="200" y="${nTop - 8}" text-anchor="middle" class="a big">${f(MW, 1)} MW</text></g>
-  <g data-at="2"><text x="352" y="${nTop - 2}" text-anchor="middle" class="a q">?</text></g>
-  </g><g data-at="1"><text x="200" y="${T0 + 2 * ax - nTop + 76}" text-anchor="middle" class="k">≈ ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each</text></g>
+  const ax = 170, r1 = v => +v.toFixed(1);
+  const pt = (s, x, r) => `${r1(x)} ${r1(ax - s * r)}`;                       // (axial x, radius r) → the page; s = 1 top half, −1 bottom
+  const D = (s, ...a) => a.map(v => typeof v === 'string' ? v : pt(s, v[0], v[1])).join(' ');
+  const lerp = (tab, x) => { for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const [x0, y0] = tab[i - 1], [x1, y1] = tab[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return tab[tab.length - 1][1]; };
+  /* the core's flow path: outer wall Ro, inner wall Ri (radius against x); the bypass duct's outer wall (the nacelle) */
+  const Ro = [[110, 44], [140, 41], [200, 34], [205, 38], [229, 38], [234, 34], [242, 34], [292, 41], [306, 40]];
+  const Ri = [[110, 28], [140, 28], [200, 27], [205, 24], [229, 24], [242, 27], [292, 25]];
+  const Rn = [[80, 76.5], [106, 76.5], [224, 72], [252, 70]];
+  const SW0 = 110, SW1 = 214, OGV = 216;                                        // the swirl runs from the fan to the vanes
+  const BYP = [61, 69], LAM = 17, K = 4;                                        // bypass streamline radii; dot spacing; spacings per clock tick
+  /* dots on a path: a dash pattern of round dots; the clock slides it along. off continues the pattern from an earlier piece */
+  const dots = (d, cls, lam, off = 0) => `<path d="${d}" class="${cls}" style="stroke-dasharray:.01 ${r1(lam)};stroke-dashoffset:calc(${r1(off)}px - var(--hkt) * ${r1(K * lam)}px)"/>`;
+  const line = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r1(x)} ${r1(y)}`).join('');
+  /* a helix round the axis, seen from the side: y = ax − r cos θ, depth z = r sin θ. Cut into runs by depth band: 2 nearest
+     (biggest, brightest) … −2 farthest (smallest, faintest); the far runs are drawn first, under the near ones */
+  const helix = (r, th0) => {
+    const pts = []; for (let x = SW0; x <= SW1 + .01; x += 2) { const th = th0 + 2 * Math.PI * (x - SW0) / (SW1 - SW0); pts.push([x + .5 * r * Math.sin(th), ax - r * Math.cos(th), Math.sin(th)]); }   // a slight oblique view: the near side leans downstream, so each turn opens into a loop
+    let L = 0; pts.forEach((p, i) => { if (i) L += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]); p[3] = L; });
+    const lam = LAM * .6 * L / (SW1 - SW0), runs = []; let cur = null;              // the pattern stretched so the dots keep the axial pace
+    pts.forEach((p, i) => { const z = p[2], band = z > .55 ? 2 : z >= -1e-9 ? 1 : z > -.55 ? -1 : -2; if (!cur || cur.band !== band) { cur = { band, near: band > 0, pts: cur ? [cur.pts[cur.pts.length - 1]] : [], s: cur ? cur.pts[cur.pts.length - 1][3] : 0 }; runs.push(cur); } cur.pts.push(p); });
+    return { lam, pts, runs };
+  };
+  const hx = [1, -1].flatMap(s => BYP.map(r => helix(r, s > 0 ? 0 : Math.PI)));
+  const far = hx.map(h => h.runs.filter(u => !u.near).map(u => dots(line(u.pts), 'p' + u.band, h.lam, u.s)).join('')).join('');
+  const near = hx.map(h => h.runs.filter(u => u.near).map(u => dots(line(u.pts), 'p' + u.band, h.lam, u.s)).join('')).join('');
+  const guide = near => hx.map(h => h.runs.filter(u => u.near === near).map(u => `<path d="${line(u.pts)}" class="h${u.band}"/>`).join('')).join('');
+  const straight = [1, -1].map(s => BYP.map(r => dots(D(s, 'M', [4, r], 'L', [76, r]), 'p0', LAM)
+      + dots(D(s, 'M', [OGV + 8, r], 'L', [252, r - 4], 'L', [336, r - 6]), 'px', LAM)).join('')).join('');
+  const corePts = s => { const a = [[4, 36], [100, 36]]; for (let x = 112; x <= 204; x += 4) a.push([x, (lerp(Ro, x) + lerp(Ri, x)) / 2]); return a.map(([x, r]) => [x, ax - s * r]); };
+  const hotPts = s => { const a = []; for (let x = 232; x <= 304; x += 4) a.push([x, (lerp(Ro, x) + lerp(Ri, x)) / 2]); a.push([336, 28], [366, 26]); return a.map(([x, r]) => [x, ax - s * r]); };
+  const core = [1, -1].map(s => dots(line(corePts(s)), 'c0', LAM * .8) + dots(line(hotPts(s)), 'c1', LAM * .8)).join('');
+  /* the engine, one half at a time (s = 1 top, −1 bottom) */
+  const row = (x, w, cls) => `<path d="${[1, -1].map(s => D(s, 'M', [x, lerp(Ri, x) + .6], 'L', [x + .6, lerp(Ro, x) - .6], 'L', [x + w, lerp(Ro, x + w) - .6], 'L', [x + w - .6, lerp(Ri, x + w) + .6], 'Z')).join('')}" class="${cls}"/>`;
+  const rows = [117, 124, 131, 138].map((x, i) => row(x, 3.5, i % 2 ? 'st' : 'ro')).join('')                     // booster
+    + [146, 153, 160, 167, 174, 181, 188, 195].map((x, i) => row(x, 3, i % 2 ? 'st' : 'ro')).join('')            // high-pressure compressor
+    + row(231, 3, 'st') + row(237, 3.5, 'rh')                                                                       // high-pressure turbine
+    + [246, 253, 260, 267, 274, 281].map((x, i) => row(x, 4, i % 2 ? 'st' : 'rl')).join('');                     // low-pressure turbine
+  const both = (...a) => [1, -1].map(s => D(s, ...a)).join('');
+  const nac = both('M', [24, 80], 'Q', [26, 90], [54, 91], 'C', [120, 93], [200, 85], [252, 70.4], 'L', [224, 72], 'L', [106, 76.5], 'L', [80, 76.5], 'Q', [46, 75], [34, 74.5], 'Q', [25, 75], [24, 80], 'Z');
+  const cowl = both('M', [108, 45], 'Q', [124, 55], [160, 55], 'C', [232, 55], [282, 49], [306, 40.6], ...Ro.slice().reverse().flatMap(p => ['L', p]), 'Z');
+  const hub = both('M', [86, 27], ...Ri.flatMap(p => ['L', p]), 'Q', [318, 18], [350, 0], 'L', [86, 0], 'Z');
+  const spin = both('M', [50, 0], 'Q', [55, 23], [88, 27.5], 'L', [88, 0], 'Z');
+  const fan = both('M', [84, 26], 'Q', [77, 52], [81, 76], 'L', [105, 76], 'Q', [103, 50], [100, 26], 'Z');
+  const ogv = both('M', [OGV, lerp([[108, 45], [160, 55], [232, 55]], OGV) + .5], 'L', [OGV - 2, lerp(Rn, OGV) - .5], 'L', [OGV + 4, lerp(Rn, OGV) - .5], 'L', [OGV + 7, lerp([[108, 45], [160, 55], [232, 55]], OGV + 7) + .5], 'Z');
+  const comb = [1, -1].map(s => `<rect x="207" y="${r1(s > 0 ? ax - 36.5 : ax + 25.5)}" width="21" height="11" rx="5.5" class="cb"/><ellipse cx="219" cy="${ax - s * 31}" rx="7" ry="2.6" class="fl"/>`).join('');
+  const blades = Array.from({ length: 22 }, (_, i) => { const y = ax - 120 + i * 11; return `<line x1="74" y1="${y}" x2="110" y2="${y + 13}"/>`; }).join('');
+  /* reduced motion: a speed streak behind every dot on the straight streamlines (in and out), and the fan tip's speed */
+  const tail = (x, y, k) => `<line x1="${r1(x - 4 - k)}" y1="${r1(y)}" x2="${r1(x - 4)}" y2="${r1(y)}"/>`;
+  const streaks = [1, -1].map(s => BYP.map(r => [1, 2, 3, 4].map(k => tail(4 + k * LAM, ax - s * r, 9)).join('')
+      + [1, 2, 3, 4, 5, 6].map(k => { const x = OGV + 8 + k * LAM, rr = x < 252 ? r - 4 * (x - OGV - 8) / (252 - OGV - 8) : r - 4 - 2 * (x - 252) / 84; return tail(x, ax - s * rr, 13); }).join('')).join('')).join('');
+  /* the counter: counts 0 → calc's power, tenths of a MW, in HTML (a CSS counter); its resting value is the calc value */
+  const N10 = Math.round(MW * 10), canCount = `${Math.floor(N10 / 10)}.${N10 % 10}` === f(MW, 1);
+  /* the cars: one per CAR_KW, ten to a block (5 × 2), 8 blocks a row; a part block for the rest. Three waves */
+  const n = Math.round(M.cars), full = Math.floor(n / 10), rest = n % 10, G = full + (rest ? 1 : 0), cy0 = 352;
+  const carRow = k => Array.from({ length: k }, (_, i) => `<use href="#hkcar" x="${r1((i % 5) * 8.6)}" y="${Math.floor(i / 5) * 7}"/>`).join('');
+  const cars = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3); return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${8 + (i % 8) * 49}" y="${cy0 + Math.floor(i / 8) * 18}" style="--d:${w * 650 + (i - w0) * 35}"/>`; }).join('');
+  const H = cy0 + Math.ceil(G / 8) * 18;
+  const halo = 'paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round';
+  return `<svg viewBox="0 0 400 ${H}" role="img" aria-label="${o.label}">
+  <defs><path id="hkcar" d="M0 5V3.2L1.8 2.7 3.4.6h2.8L7.6 2.7H8V5z"/><g id="hkc10">${carRow(10)}</g><g id="hkcr">${carRow(rest)}</g>
+  <radialGradient id="hkglow"><stop offset="0" style="stop-color:var(--stage-glow)"/><stop offset="1" style="stop-color:var(--stage-glow);stop-opacity:0"/></radialGradient>
+  <clipPath id="hkfc"><path d="${fan}"/></clipPath></defs>
+  <style>${CSS_ONCE}
+  svg g.hook text{font:18.5px var(--f-ui);fill:var(--tri-2,var(--ink-2));${halo}}.item svg g.hook text{stroke:var(--surface)}
+  svg g.hook text.hd{font-size:18.5px;letter-spacing:.08em;fill:var(--tri-a,var(--accent-text))}svg g.hook text.q{font:700 64px var(--f-serif,var(--f-ui));fill:var(--tri-a,var(--accent-text))}
+  .hook .clk{animation:hkclk 1.2s linear infinite}@keyframes hkclk{to{--hkt:1}}
+  .hook .nac,.hook .cowl{fill:var(--tri-2,var(--ink-2));fill-opacity:.32;stroke:var(--tri-2,var(--ink-2));stroke-width:1.2}
+  .hook .hub{fill:var(--stage-glow);stroke:var(--tri-l,var(--line))}.hook .spn{fill:var(--tri-2,var(--ink-2));fill-opacity:.7}
+  .hook .fan{fill:var(--q-blade);fill-opacity:.28;stroke:var(--q-blade);stroke-width:1.2}.hook .bl{stroke:var(--q-blade);stroke-width:2.4;transform:translateY(calc(var(--hkt) * 44px))}
+  .hook .ro{fill:var(--tri-2,var(--ink-2));fill-opacity:.75}.hook .st{fill:var(--tri-3,var(--ink-3));fill-opacity:.5}.hook .rh{fill:var(--temp-4)}.hook .rl{fill:var(--temp-3);fill-opacity:.8}
+  .hook .ogv{fill:var(--tri-3,var(--ink-3));fill-opacity:.8}.hook .cb{fill:var(--temp-4);fill-opacity:.85}.hook .fl{fill:var(--temp-5)}
+  .hook .h2,.hook .h1,.hook .h-1,.hook .h-2{fill:none;stroke:var(--q-swirl);stroke-linecap:round}.hook .h2{stroke-width:3;stroke-opacity:.5}.hook .h1{stroke-width:2;stroke-opacity:.4}.hook .h-1{stroke-width:1.2;stroke-opacity:.25}.hook .h-2{stroke-width:.8;stroke-opacity:.18}
+  .hook .p0,.hook .p-2,.hook .p-1,.hook .p1,.hook .p2,.hook .px,.hook .c0,.hook .c1{fill:none;stroke-linecap:round}
+  .hook .p0{stroke:var(--tri-2,var(--ink-2));stroke-width:3;stroke-opacity:.55}.hook .p-2,.hook .p-1,.hook .p1,.hook .p2{stroke:var(--q-swirl)}.hook .p-2{stroke-width:2.6;stroke-opacity:.3}.hook .p-1{stroke-width:3.4;stroke-opacity:.5}.hook .p1{stroke-width:5.4}.hook .p2{stroke-width:7.5}
+  .hook .px{stroke:var(--tri-1,var(--ink));stroke-width:5.5}.hook .c0{stroke:var(--tri-2,var(--ink-2));stroke-width:3;stroke-opacity:.55}.hook .c1{stroke:var(--temp-4);stroke-width:3.6}
+  .hook .ld{stroke:var(--tri-2,var(--ink-2));stroke-width:1.5}.hook .rm{display:none}.hook .rm line{stroke:var(--tri-2,var(--ink-2));stroke-width:2;stroke-opacity:.7;stroke-linecap:round}
+  @media (prefers-reduced-motion:reduce){.hook .rm{display:inline}}
+  .hkmw{font:600 38px/44px var(--f-mono,var(--f-ui));color:var(--tri-a,var(--accent-text));text-align:right;white-space:nowrap;--hkn:var(--hkto);--hki:calc((var(--hkn) - 5) / 10);--hkd:calc(var(--hkn) - var(--hki) * 10);counter-reset:hki var(--hki) hkd var(--hkd)}
+  .hkmw::after{content:counter(hki) "." counter(hkd) "\\a0MW"}.at .hkmw{animation:hkcount 2.4s cubic-bezier(.2,.75,.3,1) .25s backwards}@keyframes hkcount{from{--hkn:0}}
+  .hook .cars use{fill:var(--accent)}.hook .cars.at use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
+  .hook .at text.q{animation:hkq 1.6s ease-in-out .2s 2}@keyframes hkq{50%{opacity:.35}}</style>
+  <g class="hook"><rect x="0" y="0" width="400" height="${H}" fill="none"/>
+  <text x="6" y="20" class="hd">ESN 011 · TAKE-OFF</text>
+  <ellipse cx="200" cy="${ax}" rx="200" ry="120" fill="url(#hkglow)"/>
+  <g class="clk">
+   <path d="${nac}" class="nac"/><path d="${hub}" class="hub"/><path d="${cowl}" class="cowl"/>${rows}${comb}<path d="${ogv}" class="ogv"/>
+   <path d="${fan}" class="fan"/><g clip-path="url(#hkfc)"><g class="bl">${blades}</g></g><path d="${spin}" class="spn"/>
+   ${guide(false)}<g>${far}</g>${guide(true)}<g>${core}${straight}${near}</g>
+  </g>
+  <g class="rm">${streaks}</g>
+  <!-- the labels come before the counter, and carry a line: the player's sentence-0 reset reads that line's style, so the
+       counter is seen without .at once and its count starts again with the voice -->
+  <g data-at="0"><line x1="93" y1="${ax + 98}" x2="93" y2="${ax + 66}" class="ld"/><text x="93" y="${ax + 116}" text-anchor="middle">fan</text><text x="93" y="${ax + 140}" text-anchor="middle" class="rm">tip ${f(M.T.U)} m/s</text>
+   <text x="372" y="${ax + 6}" text-anchor="middle">core</text>
+   <text x="394" y="${ax + 116}" text-anchor="end">bypass air: ${f(M.BPR)} kg round the core</text><text x="394" y="${ax + 140}" text-anchor="end">for every 1 kg in it</text></g>
+  <g data-at="0">${canCount ? `<foreignObject x="214" y="2" width="182" height="44"><div xmlns="http://www.w3.org/1999/xhtml" class="hkmw" style="--hkto:${N10}"></div></foreignObject>` : `<text x="394" y="40" text-anchor="end" style="font:600 38px var(--f-mono,var(--f-ui));fill:var(--tri-a,var(--accent-text))">${f(MW, 1)} MW</text>`}
+   <text x="394" y="66" text-anchor="end">into the bypass air alone</text></g>
+  <g data-at="2"><text x="374" y="${ax - 35}" text-anchor="middle" class="q">?</text></g>
+  <g data-at="1"><text x="200" y="${cy0 - 14}" text-anchor="middle">≈ ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each</text></g>
   <g class="cars" data-at="1">${cars}</g>
   </g></svg>`;
 };
-P.hook = HOOK({ label: `ESN 011 from the side. Air pours in; the fan turns at the front. Most of the air goes around the core: the bypass air, brightening as it passes the fan. It carries ${f(MW, 1)} megawatts, the power of about ${f(M.cars)} car engines, drawn as a grid of cars. A question mark sits where the bypass air leaves: where does that power go?` });
+P.hook = HOOK({ label: `ESN 011 cut open from the side, drawn, not to scale. Air pours in straight. Past the fan it corkscrews round the core, swirling, brighter than before; vanes behind the fan straighten it and the bypass air leaves bright. The fan's power into the bypass air counts up to ${f(MW, 1)} megawatts, the power of about ${f(M.cars)} car engines, drawn as blocks of ten cars. A question mark sits where the bypass air leaves: where does that power go?` });
 })();
