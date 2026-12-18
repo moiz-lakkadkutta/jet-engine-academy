@@ -177,7 +177,7 @@ LP.formulaMatch = (src, expr, vars) => {
   return false;
 };
 /* a bare V2 is read as the swirl Vθ₂: said, because in the course V₂ is the absolute speed */
-LP.vTip = (src, vars) => { const said = LP.vTip.said || (LP.vTip.said = new Set()); const ds = [...new Set([...String(src).matchAll(/(?<![A-Za-zθ_])V_?([1-3₁-₃])(?![\d₀-₉])/g)].map(m => '₁₂₃'.includes(m[1]) ? '₁₂₃'.indexOf(m[1]) + 1 : +m[1]))].filter(d => vars && ('V' + d) in vars && !said.has(d)).sort(); if (!ds.length) return ''; ds.forEach(d => said.add(d)); const A = f => ds.map(f).join(' and '); return ` Note: ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'were' : 'was'} read as ${A(d => 'Vθ' + SUB[d])}, the swirl. In this course ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'are absolute speeds' : 'is the absolute speed'}: next time type ${A(d => 'Vt' + d)} (or ${A(d => 'Vθ' + d)}).`; };   /* said once a page for each bare V */
+LP.vTip = (src, vars) => { const said = LP.vTip.said || (LP.vTip.said = new Set((() => { try { return JSON.parse(sessionStorage.getItem('jet-vtip') || '[]'); } catch (e) { return []; } })())); const ds = [...new Set([...String(src).matchAll(/(?<![A-Za-zθ_])V_?([1-3₁-₃])(?![\d₀-₉])/g)].map(m => '₁₂₃'.includes(m[1]) ? '₁₂₃'.indexOf(m[1]) + 1 : +m[1]))].filter(d => vars && ('V' + d) in vars && !said.has(d)).sort(); if (!ds.length) return ''; ds.forEach(d => said.add(d)); try { sessionStorage.setItem('jet-vtip', JSON.stringify([...said])); } catch (e) { } const A = f => ds.map(f).join(' and '); return ` Note: ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'were' : 'was'} read as ${A(d => 'Vθ' + SUB[d])}, the swirl. In this course ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'are absolute speeds' : 'is the absolute speed'}: next time type ${A(d => 'Vt' + d)} (or ${A(d => 'Vθ' + d)}).`; };   /* said once a session for each bare V */
 /* a bracket count that does not add up, said the same way in Watch and in practice */
 LP.bracketNote = src => { const bal = (src.match(/\(/g) || []).length - (src.match(/\)/g) || []).length, open = []; [...src].forEach((c, k) => { if (c === '(') open.push(k); else if (c === ')') open.pop(); }); const w = /sqrt/.test(src) ? 'sqrt' : '√', rt = open.some(k => /(?:√|sqrt)\s*$/.test(src.slice(0, k)));
   return bal > 0 ? `${bal === 1 ? 'One ( is' : bal + ' ( are'} not closed: close every bracket you open${rt ? `, also the one after ${w}` : ''}.` : bal < 0 ? `There ${bal === -1 ? 'is one )' : 'are ' + -bal + ' )'} more than (: remove ${bal === -1 ? 'it' : 'them'}, or add the ( ${bal === -1 ? 'it closes' : 'they close'}.` : ''; };
@@ -253,7 +253,7 @@ const SKELETON = `
     ${['panL', 'panR'].map(id => `<g class="pan" id="${id}"><line x1="0" y1="0" x2="-45" y2="80" stroke="var(--ink-3)" stroke-width="2"/><line x1="0" y1="0" x2="45" y2="80" stroke="var(--ink-3)" stroke-width="2"/><path d="M-55 80 Q0 110 55 80 Z" fill="var(--stage-glow)" stroke="var(--ink)" stroke-width="2"/><text x="0" y="72" text-anchor="middle"></text></g>`).join('')}
   </svg>
   <div class="pic" hidden></div>
-  <section class="ask" hidden aria-live="polite"></section>
+  <section class="ask" hidden></section>
   <section class="end" hidden></section>
 </main>
 <div class="controls">
@@ -433,12 +433,13 @@ function start() {
       const rd = LP.read(numIn.value, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
       if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
       const v = a.absOK ? Math.abs(rd.v) : rd.v;
+      if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(numIn.value) || /√|sqrt|[()]/.test(numIn.value)) return soft('Type the number, not the calculation: work it out on the scratch pad first. Not counted as wrong.');
       if (!Number.isFinite(v)) return soft('Type a number first.');
       if (Math.abs(v - a.num) <= a.tol) return finish(true, 'Right.');
       const trap = LP.nearestTrap(v, a.traps, a.tol);
       if (!trap && LP.isRounding(v, a.num)) return soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.');
       st.tries++;
-      nudge((trap ? trap[1] : 'Check each step of your working on the scratch pad, units included.') + ' Try again.');
+      nudge((trap ? trap[1] : 'Check your working on the scratch pad.') + ' Try again.');
       if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
     };
     go.onclick = () => { playing = true; syncPlay(); go_(i + 1); };

@@ -901,3 +901,45 @@ Not changed:
   - derive on your own, 14 draws: 6 8 5 9 4 6 8 9 4 5 8 9 6 4 — no w0/wx/easy, no repeat within 3.
   - `LP.bracketNote` gives the practice wording for Watch input.
   - No console errors.
+
+## Round 21 (after batch 21)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 7 | 7 | 7 | 7 | 8 |
+| P2 phone, 16 | 8 | 6 | 6 | 6 | 9 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 8 |
+| P4 senior engineer | 8 | 9 | 7 | 8 | 8 |
+| P5 keyboard, 640×400 | 8 | 8 | 7 | 8 | 7 |
+| P6 maths teacher | 8 | 6 | 7 | 7 | 8 |
+| P7 non-native reader | 7 | 8 | 7 | 7 | 7 |
+
+Every Trust score is 7 or higher. No batch-21 fix failed outright. Two batch-21 changes caused new findings:
+- the precision line promised that a rounded value is accepted, but the page asks for a retype;
+- the hidden ":" after step labels showed as "::" in the exam summary.
+
+## Batch 22 (round-21 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 263 | The precision line contradicted the 2 s.f. reminder; "::" in the exam summary; "correct that step, then work this box out again" still used for a repeated slip; "Correct those" for one box | P1 P3 P5 P7 | "If you give fewer, you get a free reminder, not a miss."; the summary strips the hidden colon; one cascade wording; "Correct that box and mark again" for one box. |
+| 264 | "Back to an earlier type" for the type just done; three names for the same help; "short problem" unexplained; "the line above says why"; the stage-0 note promised a first line when the method was shown | P1 P2 P6 P7 | "Same type again: …" when the type was the one just answered; "with its first step shown" everywhere; "This problem had only one step, so it does not finish this type…"; "the verdict above says why"; "its first step is shown (the first line, or the method)". |
+| 265 | Same value with more figures (87.1, 87.09), π vs pi and 72.8 vs 72.80 counted as new tries; `aria-invalid` only on guided steps and never cleared; Watch said "units included" and counted a calculation as a try; the Watch question was a live region around its own feedback; the V note repeated | P1 P2 P5 P7 | A repeat is the same named slip, the same parsed number, or the same formula after normalising ("Same mistake as before…"); `say()` sets `aria-invalid` on a real miss and clears it on a free note or a right answer; Watch: "Check your working on the scratch pad." and a free note for a calculation; no live region on `.ask`; the V note once per session. |
+| 266 | Skill 3 on your own: only five non-easy formulas, so mastery came from memory; derive:5 and derive2:7 are one step; a missed problem never came back; stage-1 hints still restated the given line (derive2:16 and others); derive2:9's trap gave the answer away | P2 P6 | Four new two-step items (U = Δh₀/(Vθ₂ − Vθ₁), tan α₂ with inlet swirl, ω for a radial wheel, R from U, Vθ₁ and Δh₀); derive:5 and derive2:7 marked easy; a missed problem is served first once it is out of the last three; `hints1` for derive2:2, 11, 12, 13, 14, 16; derive2:9 asks "how many of them are there?". |
+| 267 | Exam: η "0.9" in the annulus Δh₀ line; ψ printed as 0.45 in the "heavy loading" note; the stator-only advice did not say the rotor would then fail; "front stages of a core compressor" with ambient inlet does not fit ESN 011; a V₂ slip inside the W₂ tolerance was marked right (1 in 1,500); stale comment | P3 P4 | `eta.toFixed(2)`; ψ to 3 figures; "…but at this work the rotor would then fail instead: only a higher axial speed, less work per stage or another stage relieves both rows"; "The first stage of a turbojet’s compressor, or of a compressor test rig"; the clash check covers every step with traps; comment fixed. |
+| 268 | Glossary: two station entries that disagree for a turbine; Δh₀ keeps the 0 that T₀ gave up; the progress rows small and the ring tight | P4 P5 P7 | One "Stage stations 1, 2, 3" entry with compressor and turbine numbering; "Here the 0 means total: Δh₀ is the one place the course keeps it."; progress rows at body size, padding inside the ring. |
+
+Not changed:
+- Two different misses after a type is done still undo it (P1, design).
+- The rotor fails de Haller in about 40 % of angles stages (P4 asks for about 20 %): owner's call, with the over-bladed annulus passes.
+- The reverse continuity problem on your own without a guided one (P1): one-type skill, by design.
+- Free bracket nudges still allow a clean answer (owner's call).
+
+### Checks after batch 22
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (1,500 per form): annulus fails 35 %; angles both pass 53 %, both fail 33 %, rotor only 7 %, stator only 7 %; 0 run-outs.
+- Browser (1280×800):
+  - The same slip typed with more figures: "Same mistake as before… Not counted again", with `aria-invalid` set.
+  - derive on your own with derive:12 missed: 12 is served first, then 11 and 6; no worked example or easy one.
+  - No console errors.

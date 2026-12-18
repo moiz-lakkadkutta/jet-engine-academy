@@ -30,10 +30,10 @@
   section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
   .mount{display:flex;justify-content:center}
   .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
-  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px}   /* reached by a link: focus shows */
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
   .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
   .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
-  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-min)}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
   .gate .skills li span:first-child{flex:1}
   .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
   .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
@@ -68,7 +68,7 @@
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
       <dt>Notation</dt><dd>In Vθ, Wθ and Cx, the θ and x are labels (which direction), not multiplied: Vθ₂ is one quantity. Some books write Cx as Vx or Ca, and V as C.</dd>
-      <dt>Stations</dt><dd>Compressor or fan: 1 = rotor inlet, 2 = rotor exit (= stator inlet), 3 = stator exit. Turbine: 2 = rotor inlet (after the vanes), 3 = rotor exit.</dd>
+      <dt>Stage stations 1, 2, 3</dt><dd>numbers inside one stage. Compressor or fan stage: 1 = rotor inlet, 2 = rotor exit (= stator inlet), 3 = stator exit. Turbine stage (the vanes come first): 1 = vane inlet, 2 = rotor inlet (after the vanes), 3 = rotor exit. These stage stations are not the engine stations (2 = fan face, 3 = compressor exit, and so on).</dd>
       <dt>V</dt><dd>absolute speed of the air, seen from the ground, m/s: V = √(Cx² + Vθ²).</dd>
       <dt>ΔVθ</dt><dd>change in swirl through the rotor, Vθ₂ − Vθ₁.</dd>
       <dt>U</dt><dd>blade speed at the radius you look at, m/s. U = ωr.</dd>
@@ -81,8 +81,7 @@
       <dt>ρ, A</dt><dd>air density, kg/m³, and flow area, m². ṁ = ρACx.</dd>
       <dt>D, r, annulus</dt><dd>diameter and radius, m. The annulus is the ring the air flows through, between the hub and the tip: A = π(r<sub>tip</sub>² − r<sub>hub</sub>²).</dd>
       <dt>P</dt><dd>power, W. P = torque × ω.</dd>
-      <dt>Δh₀ (delta h zero)</dt><dd>work per kilogram of air: the rise in total (stagnation) enthalpy, J/kg or kJ/kg. Total means measured as if the air were brought to rest.</dd>
-      <dt>Stage stations 1, 2, 3</dt><dd>inside one stage: 1 = rotor inlet, 2 = rotor exit (stator inlet), 3 = stator exit. These stage stations are not the engine stations (2 = fan face, 3 = compressor exit, and so on).</dd>
+      <dt>Δh₀ (delta h zero)</dt><dd>work per kilogram of air: the rise in total (stagnation) enthalpy, J/kg or kJ/kg. Total means measured as if the air were brought to rest. Here the 0 means total: Δh₀ is the one place the course keeps it.</dd>
       <dt>Tt₁, Tt₂, Pt₁</dt><dd>total (stagnation) temperature and pressure at stage station 1 or 2. Static values (Ts, or plain T and p with “static”) are what a thermometer moving with the air reads; T₀ and p₀ mean the free stream outside.</dd>
       <dt>Textbooks</dt><dd>many write totals with a 0: T01, T02, p01. In this course those are Tt₁, Tt₂, Pt₁.</dd><!-- continuity-ok: R1 textbook bridge note -->
       <dt>cp, γ</dt><dd>specific heat at constant pressure, J/(kg·K), and the ratio of specific heats. This unit uses cold-air values: cp and γ of air near room temperature (cp ≈ 1,004.5 J/(kg·K), γ = 1.4).</dd>
