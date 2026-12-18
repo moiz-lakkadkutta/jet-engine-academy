@@ -41,6 +41,7 @@ const SPEAK = [
 ];
 const spoken = t => SPEAK.reduce((s, [a, b]) => s.replace(a, b), t);
 const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map(x => x.trim()).filter(Boolean);
+LP.sentences = sentences;   // check.mjs counts a step's sentences against its picture cues
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
@@ -336,7 +337,39 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); }
+  function renderCaption(text, on = -1) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); cuePic(text, on); }
+
+  /* voice-synced pictures (owner, 2026-12-18). In a step's pic, a part marked data-at="n" draws in when sentence n of the
+     narration starts (recorded voice, browser voice or the silent caption timer alike); data-hi="n" blinks a part then.
+     The cues belong to the first step that shows the picture and to its own narration: a step that keeps the previous
+     step's picture, answer feedback and "Explain again" leave the picture whole. Sentence 0 starts the build again.
+     on < 0 (not playing, or the line is done) and reduced motion show everything at once. */
+  function cuePic(text, on) {
+    const svg = picEl.querySelector('svg'), b = B[idx]; if (!svg || !b) return;
+    if (text !== b.say && on >= 0) return;
+    const now = reduce || on < 0 || (idx > 0 && B[idx - 1].pic === b.pic);
+    if (!now && on === 0) svg.querySelectorAll('[data-at]').forEach(el => el.classList.remove('at'));
+    svg.querySelectorAll('[data-at]').forEach(el => {
+      if (el.classList.contains('at') || !(now || +el.dataset.at <= on)) return;
+      el.classList.add('at');
+      if (now) return;
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+      const ease = 'cubic-bezier(.65,0,.35,1)';
+      el.querySelectorAll('line, path').forEach(p => {
+        if (getComputedStyle(p).strokeDasharray !== 'none') return;   // dashed guides just fade in
+        if (p.tagName === 'line') {   // an arrow grows out of its tail, its head travelling with it
+          p.style.transformBox = 'view-box'; p.style.transformOrigin = `${p.x1.baseVal.value}px ${p.y1.baseVal.value}px`;
+          p.animate([{ transform: 'scale(0.001)' }, { transform: 'scale(1)' }], { duration: 700, easing: ease });
+        } else { const n = p.getTotalLength(); if (n) p.animate([{ strokeDasharray: `${n} ${n}`, strokeDashoffset: n }, { strokeDasharray: `${n} ${n}`, strokeDashoffset: 0 }], { duration: 700, easing: ease }); }
+      });
+    });
+    if (now) return;
+    svg.querySelectorAll(`[data-hi="${on}"]`).forEach(el => {
+      if (el.dataset.hiDone === `${idx}:${on}`) return;
+      el.dataset.hiDone = `${idx}:${on}`;
+      el.animate([{ opacity: 1 }, { opacity: .2 }, { opacity: 1 }, { opacity: .2 }, { opacity: 1 }], { duration: 1400, easing: 'ease-in-out' });
+    });
+  }
 
   /* narration */
   const synth = window.speechSynthesis || null;

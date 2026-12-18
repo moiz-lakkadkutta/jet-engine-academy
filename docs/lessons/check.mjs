@@ -43,6 +43,12 @@ for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).f
     if (!existsSync(root + dir + 'index.html') && !existsSync(root + dir + 'watch.html')) bad(d.name, 'no page');
     if (!L.recap?.length) bad(d.name, 'no recap');
     if (!L.sources?.length) bad(d.name, 'no sources');
+    // voice-synced pictures: every data-at / data-hi cue names a sentence the step that first shows the picture actually says
+    L.steps.forEach((s, i) => {
+      if (!s.pic || (i > 0 && L.steps[i - 1].pic === s.pic)) return;
+      const n = ctx.LP.sentences(s.say || '').length;
+      for (const m of s.pic.matchAll(/data-(at|hi)="(\d+)"/g)) if (+m[2] >= n) bad(d.name, `step ${i + 1}: picture cue data-${m[1]}="${m[2]}" but the narration has ${n} sentence${n === 1 ? '' : 's'}`);
+    });
     const shown = [...L.chapters];
     let sinceAsk = 0;
     L.steps.forEach((b, i) => {

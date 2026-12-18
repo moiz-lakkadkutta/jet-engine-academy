@@ -11,11 +11,16 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: fan diameter, 
 
 /* a parcel of air at radius r, swirling around the axis at Vθ: what "spin per kilogram" means */
 const SPIN = `<svg viewBox="0 0 320 230" role="img" aria-label="Looking along the engine axis: a parcel of air at radius r from the axis moves round it at swirl speed V theta. Its spin per kilogram is r times V theta."><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
-  <style>.sp text{font:16px var(--f-ui);stroke:none}.sp .k{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}.sp .a{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}.sp .o{fill:none;stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}</style>
+  <style>.sp text{font:16px var(--f-ui);stroke:none}.sp .k{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}.sp .a{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}.sp .o{fill:none;stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}.sp .orb{fill:var(--accent);opacity:.45;transform-origin:110px 125px;animation:orb 6s linear infinite}@keyframes orb{to{transform:rotate(-360deg)}}</style>
   <g class="sp"><circle cx="110" cy="125" r="85" class="o"/><circle cx="110" cy="125" r="6" class="k"/><text x="62" y="152" class="k">axis</text>
-  <line x1="110" y1="125" x2="195" y2="125" class="k" stroke-width="2.5"/><text x="146" y="146" class="k">r</text>
-  <circle cx="195" cy="125" r="9" class="a"/><line x1="195" y1="125" x2="195" y2="45" class="a" stroke-width="3" marker-end="url(#ah2)"/><text x="204" y="72" class="a">Vθ, the swirl</text>
-  <text x="204" y="152" class="k">a parcel of air</text></g></svg>`;
+  <g data-at="1"><g class="orb"><circle cx="110" cy="40" r="4"/><circle cx="36.4" cy="167.5" r="4"/><circle cx="183.6" cy="167.5" r="4"/></g></g>
+  <g data-at="2"><line x1="110" y1="125" x2="195" y2="125" class="k" stroke-width="2.5"/><text x="146" y="146" class="k">r</text></g>
+  <g data-at="1" data-hi="2"><circle cx="195" cy="125" r="9" class="a"/><line x1="195" y1="125" x2="195" y2="45" class="a" stroke-width="3" marker-end="url(#ah2)"/><text x="204" y="72" class="a">Vθ, the swirl</text>
+  <text x="204" y="152" class="k">a parcel of air</text></g></g></svg>`;
+/* voice-synced triangles (player cuePic): the part appears, or blinks, when its sentence starts */
+const TRI_IN = M.svg(T, { at: { U: 0, Cx: 1, W1: 2 } });
+const TRI_WT = M.svg(T, { out: true, hideB2: true, noV2: true, wt: true, at: { Vt: 0, W2: 0, Wt: 1 } });
+const TRI_OUT = M.svg(T, { out: true, at: { V2: 4 }, hi: { W1: 1, W2: 1 } });
 
 const B = [
 { ch: 0, card: { kick: 'ESN 011 · take-off', title: 'Power the fan puts into the bypass air alone', big: `${f(MW, 1)} MW`, body: `About ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each.` },
@@ -45,10 +50,10 @@ const B = [
   say: 'In our fan the air arrives with no swirl. At the tip, the air enters and leaves at the same radius, so U is the same at inlet and exit. So the work is simply U times the swirl the blade leaves in the air.',
   more: 'Why only the exit? The air arrives with no swirl, so the inlet term U₁Vθ₁ is zero. And at one radius U₁ = U₂, so a single U is enough. Whatever swirl the blade leaves in the air, times the blade speed, is the work per kilogram.' },
 
-{ ch: 2, pic: M.svg(T), eq: [['U2|U|v'], [`u|${f(T.U, 1)}|n`, 'ms|m/s|u']],
+{ ch: 2, pic: TRI_IN, eq: [['U2|U|v'], [`u|${f(T.U, 1)}|n`, 'ms|m/s|u']],
   say: `At the tip the blade moves at ${f(T.U, 1)} metres per second. The air comes straight in at ${f(M.Cx, 1)} metres per second; in the Practise part you will work that out from continuity. Seen from the blade, the air arrives at ${f(T.W1, 1)} metres per second, angled ${f(T.b1, 1)} degrees from the axis.`,
   more: `Why does the blade see the air arriving at a slant? Think of walking forward through rain that falls straight down: to you, the rain comes at your face at a slant. Here the air comes straight along the axis at ${f(M.Cx, 1)} m/s, and the blade moves across it, down the page, at ${f(T.U, 1)} m/s. To the blade, the air comes towards it both along the axis and from the side the blade is moving towards. Add the two: that slanted arrow is W₁, and the angle between it and the axis is β₁, ${f(T.b1, 1)} degrees.` },
-{ ch: 2, pic: M.svg(T), eq: [['dh|Δh₀|v'], [`k|${f(KJ, 2)}|n`, 'kj|kJ/kg|u']],
+{ ch: 2, pic: TRI_IN, eq: [['dh|Δh₀|v'], [`k|${f(KJ, 2)}|n`, 'kj|kJ/kg|u']],
   ask: { q: `Pressure ratio ${f(M.FPR, 2)} needs ${f(KJ, 2)} kJ/kg at the tip. U at the tip is ${f(T.U, 1)} m/s. How much swirl Vθ₂ must the blade leave in the air?`, num: T.Vt, tol: 0.6, unit: 'm/s',
     vals: [['work', M.dh, 'J/kg'], ['U', T.U, 'm/s']],
     hints: ['Δh₀ = U × Vθ₂. Which one do you want alone?', 'Use the work in J/kg: J/kg is m²/s², so dividing by m/s leaves m/s.'],
@@ -56,10 +61,10 @@ const B = [
     why: `Vθ₂ = ${f(KJ, 2)} kJ/kg × 1,000 J/kJ ÷ ${f(T.U, 1)} m/s = ${f(T.Vt, 1)} m/s. Sense check: less than a third of the blade speed.` },
   say: `The fan pressure ratio of ${f(M.FPR, 2)} needs ${f(KJ, 2)} kilojoules per kilogram. Work out the swirl.`,
   more: `The work comes from the pressure ratio and the fan’s losses. ESN 011’s fan has a polytropic efficiency of ${f(M.eFan, 3)}, which gives ${f(KJ, 2)} kJ/kg. The Practise problems use isentropic efficiency instead: the same losses, measured over the whole compression rather than step by step.` },
-{ ch: 2, pic: M.svg(T, { out: true, hideB2: true, noV2: true, wt: true }),
+{ ch: 2, pic: TRI_WT,
   say: `At the inlet the blade overtakes the air by the full blade speed, ${f(T.U, 1)} metres per second. At the exit the air has picked up swirl, so the blade overtakes it by less: the relative swirl Wθ₂, which is U minus Vθ₂, is ${f(T.Wt, 1)} metres per second.`,
   more: `Relative swirl is what the blade sees. The blade moves round at U, ${f(T.U, 1)} m/s. The air now also moves round, at Vθ₂, ${f(T.Vt, 1)} m/s, in the same direction. So the blade overtakes the air by only U − Vθ₂, ${f(T.Wt, 1)} m/s, which we call Wθ₂. Think of one car overtaking another: the faster the car in front goes, the slower the overtaking car seems to pass it. In the picture, the orange arrow W₂ is the air as the blade sees it at exit, and β₂ is its angle from the axis.` },
-{ ch: 2, pic: M.svg(T, { out: true, hideB2: true, noV2: true, wt: true }),
+{ ch: 2, pic: TRI_WT,
   ask: { q: `U is ${f(T.U, 1)} m/s, Vθ₂ is ${f(T.Vt, 1)} m/s and Cx is ${f(M.Cx, 1)} m/s. At what angle β₂ from the axis does the air leave the blade, as the blade sees it?`, num: T.b2, tol: 0.3, unit: '°',
     vals: [['relative swirl', T.Wt, 'm/s'], ['Cx', M.Cx, 'm/s']],
     hints: ['Draw the exit triangle: relative swirl up the page, axial speed along the axis.', 'β₂ = tan⁻¹(relative swirl ÷ Cx).'],
@@ -67,7 +72,7 @@ const B = [
     why: `tan⁻¹(${f(T.Wt, 1)} ÷ ${f(M.Cx, 1)}) = ${f(T.b2, 1)}°. It came in at ${f(T.b1, 1)}°. The blade turns the flow just ${f(T.turn, 1)}°, and small turns like this, made by every blade across the whole fan, are what put the ${f(MW, 1)} megawatts into the bypass air.` },
   say: 'Now the exit angle, as the blade sees it.' },
 
-{ ch: 3, pic: M.svg(T, { out: true }), eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
+{ ch: 3, pic: TRI_OUT, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
   say: `Most people expect the blade to speed the air up relative to itself. In fact the blade slows the air, as the blade sees it: from W₁, ${f(T.W1, 1)} metres per second, to W₂, ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. If the blade slows it too much against that rising pressure, the flow separates from the blade surface. The new grey arrow, V₂ at α₂, is the same exit air seen from the stator, which stands still.`,
   more: `In the blade’s own view, the passage between two blades is a duct that widens: a diffuser. Air entering a diffuser slows down, and its static pressure rises. If the duct widens too fast, the slow air next to the walls (the boundary layer) stops and turns back: that is separation, and the losses rise sharply. The ratio W₂/W₁, here ${f(T.DH, 2)}, measures how much the blade passage slows the flow. At this tip the relative flow arrives faster than sound (relative Mach number about ${f(T.Mrel, 2)}), so much of the slowing happens suddenly, across a shock wave in the passage. The de Haller rule comes from slower, subsonic blades: at a supersonic tip the shock sets much of the loss, and designers use W₂/W₁ only as a first check.` },
 { ch: 3, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
