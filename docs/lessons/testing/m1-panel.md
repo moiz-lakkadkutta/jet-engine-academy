@@ -449,3 +449,43 @@ Not changed: σ still predicts the annulus verdict (fails mostly at σ 0.9–1.1
 - `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
 - Samples: annulus DF fails 34 %; stage DF fails 36 %; calculator asks about "3,100" and "3,492", reads "0,749" and "1,004.5".
 - Browser 640×400: Next on screen on steps 3, 8, 10, 12 (step 12 picture top −19 px); equations fit. derive2 at 2 of 3 with solve missing serves solve ("New method: first line given"). No console errors.
+
+## Round 10 scores (after batch 10)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 7 | 8 | 7 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 9 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 7 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 7 |
+| P5 keyboard, 640×400 | 8 | 7 | 7 | 7 | 8 |
+| P6 maths teacher | 8 | 7 | 7 | 7 | 7 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 9 |
+
+No batch-10 fix failed. Partly: #161 (a new method answered wrong was never asked again, so a skill could be mastered without it; steering could repeat the item just helped with), #164 (the 3 % "Near" fallback still named an earlier step on box 1), #165 ("cut off" called on a 1 % error), #167 (T₁ swirl trap removed instead of guarded), #170 (Explain again pushed Next off screen at 640×400).
+
+## Batch 11 (round-10 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 173 | A new method answered wrong never came back; mastery without it | P1 P3 P7 | Owed methods: kept, served guided again, and required before mastery |
+| 174 | Steering served the item just helped with (recall, not method) | P6 | A missing type not in the recent list is preferred; a repeat only when none is left |
+| 175 | "Cut off" called on 51.0 for 51.64 | P3 | Cut-off judged at the figures the learner typed, trailing zeros included |
+| 176 | "Right, first time" after a Close; mixed "first try / first time" phrases | P1 P6 P7 | "Right. The Close note did not count against you."; one phrase everywhere: "right at the first try" |
+| 177 | "Near … earlier step" on box 1; Close "type it again" ambiguous | P3 P6 P7 | Earlier-step wording only from box 2 of a chain; "type the rounded value" (cut-off) or "type a corrected value"; "cut off (truncated)", "the last digit you keep" |
+| 178 | A calculation typed into an answer box counted as wrong | P2 | "Type the result, not the sum" and not counted |
+| 179 | Calculator refused the problem's own "4,720" | P2 | A d,ddd that matches a given value (and no given decimal) reads as that value; chips show the problem's own figures (1.68, not 1.680) |
+| 180 | Slip factor left out gets a generic message | P2 | Named: "That is the tip speed … multiply by the slip factor σ" |
+| 181 | T₁ swirl trap removed at low swirl | P3 | Restored; the nearer-than-the-answer rule decides |
+| 182 | Annulus W₂/W₁ down to 0.59; "DF is the better guide" oversold; σ predicts verdicts; DF never catches what de Haller misses; ψ band 0.3–0.45 quoted against draws to 0.48; angles exams mostly fail | P4 | W₂/W₁ ≥ 0.65; "DF predicts the loss better, but designers check both, and a ratio this low would worry them"; failing annulus sections explained (too few blades for the loading); stage σ drawn over its full range whatever the verdict; 8 % of stage sections pass de Haller and fail DF, with their own sense line; band quoted as 0.3 to 0.5; angles exams 62 % pass both rows |
+| 183 | Explain again pushed the focused control off screen at 640×400; tool row under the bar on steps 5 and 13 at 1280×800 | P1 P5 | Whenever the bar grows, the focused control stays on screen (short windows) and the answer's tool row stays above the bar (sticky bar) |
+| 184 | Design: disabled options take focus; end card off screen; focus stays on a crossed-out option; options crowded on a phone | P2 P5 | Unchosen options leave the tab order; focus goes to the end card's link (scrolled into view); gap between options |
+| 185 | Wording | P7 | P/ṁ hint rewritten; step 11 "are what put the 40.5 megawatts into the air"; "That was a clean answer"; unit page "does not add to the count"; one "Not counted as wrong" phrase |
+
+Not changed: annulus failures still sit at σ 0.9–1.1 (a failing mid-span section needs low solidity for its loading; the sense line now says so); review "Practise now" link for a faded depth skill opens core practice (P6); formulas seen before can return in review (P6); review says "Right." twice (P5); Watch step 3 Captions row half cut at 640×400; six problems before the first dot in skill 1 (P1); long "Yes." text in the design task (P2); label units on Watch pictures; thousands commas versus thin spaces and Cx/V notation (owner decisions).
+
+### Checks after batch 11
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (3,000): annulus DF fails 24 %, W₂/W₁ ≥ 0.65; stage DF fails 33 %, 8 % pass de Haller and fail DF; angles exams pass both rows 62 %; calculator reads "π × 1.68 × 4,720 ÷ 60" = 415.2 with the givens, still asks about "1,149^3.5".
+- Browser: 640×400 Explain again on steps 8 and 12 keeps the focused control and Next at 390; 1280×800 steps 5 and 13 tool row ends at 586 above the bar at 654; an owed turbine method comes back as "New method: guided first"; no console errors.

@@ -44,7 +44,7 @@ const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map(x => x.trim()
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
-function calcEval(src, ans, vars) {
+function calcEval(src, ans, vars, known) {
   // numbers typed in ways that could mean two things are refused, not guessed: a wrong number shown without a word is worse than a question
   let raw = String(src).replace(/[\u202f\u00a0]/g, ' ');
   let bad;
@@ -54,7 +54,8 @@ function calcEval(src, ans, vars) {
   // "d,ddd": a decimal point elsewhere in the line makes dd,ddd thousands; otherwise ask
   const commaDec = /(?<![\d.,])\d+,(?:\d{1,2}|\d{4,})(?![\d,])/.test(raw), pointDec = /\d\.\d/.test(raw);
   raw = raw.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,.])/g, m => {
-    if (/^0,/.test(m)) return m.replace(',', '.');   // 0,749; any other d,ddd is asked about, even in a line of decimal commas (3,100 rpm is copied from the page)
+    if (/^0,/.test(m)) return m.replace(',', '.');
+    if (known && known.some(k => Math.abs(k - +m.replace(/,/g, '')) < 1e-9) && !known.some(k => Math.abs(k - +m.replace(',', '.')) < 1e-9)) return m.replace(/,/g, '');   // 4,720 rpm copied from the problem: the problem's own number   // 0,749; any other d,ddd is asked about, even in a line of decimal commas (3,100 rpm is copied from the page)
     if (/,.*,/.test(m) || pointDec && !commaDec && /^\d{2}/.test(m)) return m.replace(/,/g, '');   // 1,234,567; 45,701 beside 397.4 (but 1,149^3.5 is asked about)
     throw Error(`“${m}” could be ${m.replace(',', '.')} or ${m.replace(',', '')}: type ${m.replace(',', '.')} with a point, or leave out the comma`);
   });
@@ -172,7 +173,7 @@ LP.formulaMatch = (src, expr, vars) => {
   return false;
 };
 LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted with no penalty.';
-LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Power per kilogram means dividing by ṁ. P/ṁ has no ṁ in it: check that no ṁ is left, and that nothing else was lost.' : null;
+LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.' : null;
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */
 LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= Math.max(tol, Math.abs(t[0]) * 0.01) && d < bd) { best = t; bd = d; } } return best; };
 const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
@@ -204,14 +205,14 @@ function padPanel(el, st) {
 }
 function calcPanel(el, st, a, answerIn) {
   const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'sin', 'cos', 'tan', 'π', '√', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '^', 'ln', 'log', '='];
-  const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, v % 1 ? (Math.abs(v) < 10 ? 3 : 2) : 0)} ${u}</button>`).join('');
+  const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, Math.min(3, (String(+(+v).toPrecision(6)).split('.')[1] || '').length))} ${u}</button>`).join('');
   const KN = { '⌫': 'delete last', 'C': 'clear', '√': 'square root', '−': 'minus', '×': 'times', '÷': 'divide by', '^': 'to the power of', 'sin⁻¹': 'inverse sine', 'cos⁻¹': 'inverse cosine', 'tan⁻¹': 'inverse tangent', 'π': 'pi', 'Ans': 'previous answer', '=': 'equals', '(': 'open bracket', ')': 'close bracket', '.': 'decimal point', '+': 'plus' };
   el.innerHTML = `<h3>Calculator</h3><input aria-label="Calculator expression" value="${esc(st.calc || '')}" spellcheck="false" autocomplete="off"><div class="out" aria-live="polite"></div><div class="keys">${K.map(k => `<button class="${k === '=' ? 'eqk' : ''}" data-k="${k}"${KN[k] ? ` aria-label="${KN[k]}"` : ''}>${k}</button>`).join('')}</div>${chips ? `<div class="chips">${chips}</div>` : ''}`;
   const inp = el.querySelector('input'), out = el.querySelector('.out'), touch = matchMedia('(pointer: coarse)').matches;
   if (touch) inp.setAttribute('inputmode', 'none');   // on a phone the keys are the keyboard: tapping them must not open the system one
   const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
   const run = () => {
-    try { const v = calcEval(inp.value, calcAns); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
+    try { const v = calcEval(inp.value, calcAns, null, (a.vals || []).map(x => +x[1])); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
       out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus({ preventScroll: true }); answerIn.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
     catch (err) { out.textContent = err.message; }
   };
@@ -486,7 +487,8 @@ function start() {
     if (pe && !pe.hidden) { const side = getComputedStyle(m).flexDirection === 'row', above = side ? 0 : pe.getBoundingClientRect().top - m.getBoundingClientRect().top; const under = bar ? 0 : c.offsetHeight;   // a short screen, where the bar scrolls with the page: picture, caption and Next on one screen
       de.style.setProperty('--picroom', Math.max(under ? 200 : 160, innerHeight - bar - under - above - 40) + 'px'); }
     const ae = document.activeElement, ask = document.querySelector('.ask');   // the bar grew (a longer caption): keep the focused answer above it
-    if (bar && ask && !ask.hidden && ae && ask.contains(ae)) { const r = ae.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: r.bottom - top + 16, behavior: 'auto' }); }
+    if (bar && ask && !ask.hidden && ae && ask.contains(ae)) { const r2 = ask.querySelector('.row2'), low = r2 && !r2.hidden && r2.getBoundingClientRect().bottom > ae.getBoundingClientRect().bottom ? r2 : ae, r = low.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: Math.min(r.bottom - top + 16, ae.getBoundingClientRect().top - 8), behavior: 'auto' }); }   // the answer and its tools (Hint) above the bar
+    if (!bar && ae && c.contains(ae)) { const r = ae.getBoundingClientRect(); if (r.bottom > innerHeight - 6) scrollBy({ top: r.bottom - innerHeight + 10, behavior: 'auto' }); }   // a short window: a longer caption never pushes the focused control off screen
   };
   addEventListener('resize', fitRoom);
   if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));

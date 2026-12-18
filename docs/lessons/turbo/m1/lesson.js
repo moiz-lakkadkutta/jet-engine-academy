@@ -64,7 +64,7 @@ const B = [
     vals: [['relative swirl', T.Wt, 'm/s'], ['Cx', M.Cx, 'm/s']],
     hints: ['Draw the exit triangle: relative swirl up the page, axial speed along the axis.', 'β₂ = tan⁻¹(relative swirl ÷ Cx).'],
     traps: [[90 - T.b2, 'That angle is measured from the direction the blade moves. β₂ is measured from the axis: tan β₂ = relative swirl ÷ Cx.'], [Math.atan(T.Vt / M.Cx) * 180 / Math.PI, 'That is the angle a stationary vane sees, α₂. The blade sees the relative swirl U − Vθ₂.'], [Math.atan(T.Wt / M.Cx), 'That is in radians. Use degrees.'], [T.b1, 'That is the inlet angle β₁.']],
-    why: `tan⁻¹(${f(T.Wt, 1)} ÷ ${f(M.Cx, 1)}) = ${f(T.b2, 1)}°. It came in at ${f(T.b1, 1)}°. The blade turns the flow just ${f(T.turn, 1)} degrees, and small turns like this, across the whole fan, add up to the ${f(MW, 1)} megawatts.` },
+    why: `tan⁻¹(${f(T.Wt, 1)} ÷ ${f(M.Cx, 1)}) = ${f(T.b2, 1)}°. It came in at ${f(T.b1, 1)}°. The blade turns the flow just ${f(T.turn, 1)} degrees, and small turns like this, made by every blade across the whole fan, are what put the ${f(MW, 1)} megawatts into the air.` },
   say: 'Now the exit angle, as the blade sees it.' },
 
 { ch: 3, pic: M.svg(T, { out: true }), eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],

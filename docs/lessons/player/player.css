@@ -295,3 +295,6 @@
 @media (max-width:600px){.item.design .slider{position:static}}
 .choices button.chosen,.choices button[aria-pressed="true"]{border:2px solid var(--s-accent-text);font-weight:700}
 .choices button.chosen::before,.choices button[aria-pressed="true"]::before{content:"● "}
+
+/* batch 11: room between the why-options on a phone */
+.whyq .choices{gap:var(--sp-2)}
