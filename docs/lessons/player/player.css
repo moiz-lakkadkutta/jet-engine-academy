@@ -324,3 +324,15 @@
 /* voice-synced pictures (player.js cuePic): a part waits, hidden, for its sentence */
 .pic [data-at]:not(.at){opacity:0}
 @media (prefers-reduced-motion: reduce){.pic svg *{animation:none!important}}
+
+/* voice-synced pictures, lane A2 (player.js swell, hiBoard, dockAsk): the still highlight under reduced motion (the swell
+   itself is a Web Animation), and a question docked beside the picture on a desktop, so the picture and the board stay
+   on screen with it. Phone and tablet keep the stack (dockAsk scrolls the question up to just above the bar); the picture
+   keeps its size there, so its text stays at least 14 px (R7). */
+.pic svg .lp-hi{filter:drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent))}
+.tk.lp-hi{text-decoration:underline 3px var(--accent);text-underline-offset:.16em;text-decoration-skip-ink:none}
+@media (min-width:1024px) and (min-height:521px){
+  main:has(> .ask:not([hidden]):not(.wide)){display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-rows:repeat(4,auto) 1fr;column-gap:var(--sp-5);row-gap:0;align-items:start;align-content:start;justify-items:center}
+  main:has(> .ask:not([hidden]):not(.wide)) > :not(.ask){grid-column:1;margin-bottom:var(--sp-4)}
+  main:has(> .ask:not([hidden]):not(.wide)) > .ask{grid-column:2;grid-row:1 / 6;justify-self:stretch;max-width:none}
+}

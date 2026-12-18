@@ -1,6 +1,7 @@
 /* Fixture for player/test/cues.mjs: a tiny lesson that exercises the picture cue contract (player.js, above cuePic).
    Steps 1-3 share data-stage "rig" (matched data-k line, path, circles; unmatched parts; data-at cues). Step 3 has eqAt.
-   Step 4 is another stage. Steps 5 and 6 show the same picture, with a CSS loop and a SMIL loop. Not a course lesson:
+   Step 4 is another stage. Steps 5 and 6 show the same picture, with a CSS loop and a SMIL loop. Step 7 highlights
+   (data-hi) a swirl part (data-q) and a part with no quantity, under a board with a Vθ and a U term. Not a course lesson:
    check.mjs skips docs/lessons/player/. */
 (function () {
 'use strict';
@@ -21,6 +22,9 @@ const D = `<svg viewBox="0 0 300 200" data-stage="other" role="img" aria-label="
 const E = `<svg viewBox="0 0 300 200" role="img" aria-label="fixture loops"><style>@keyframes fxspin{to{transform:rotate(360deg)}}.spin{transform-origin:150px 100px;animation:fxspin 3s linear infinite}</style>
   <rect class="spin" x="120" y="70" width="60" height="60" fill="currentColor"/>
   <circle class="smil" cx="40" cy="100" r="10" fill="currentColor"><animate attributeName="cx" values="40;260;40" dur="4s" repeatCount="indefinite"/></circle></svg>`;
+const H = `<svg viewBox="0 0 300 200" role="img" aria-label="fixture highlight">
+  <line class="hiq" data-q="swirl" data-hi="1" x1="30" y1="60" x2="270" y2="60" stroke="var(--q-swirl)" stroke-width="4"/>
+  <g class="hip" data-hi="2"><circle cx="150" cy="140" r="30" fill="none" stroke="var(--q-axial)" stroke-width="3"/></g></svg>`;
 const steps = [
   { ch: 0, pic: A, say: 'The rig starts short. Here is the first cue. And here is the second cue.' },
   { ch: 0, pic: Bp, say: 'Now the arm grows longer. The arm itself was already shown. The box moves with it.' },
@@ -30,7 +34,8 @@ const steps = [
     say: 'The board starts with a question. It stays for one more sentence. Then the torque arrives. Finally omega joins it.' },
   { ch: 1, pic: D, say: 'A different stage cuts. Its part builds on cue.' },
   { ch: 2, pic: E, say: 'Loops run here. They keep running.' },
-  { ch: 2, pic: E, say: 'The same picture again. Still running.' }
+  { ch: 2, pic: E, say: 'The same picture again. Still running.' },
+  { ch: 2, pic: H, eq: [['dh|Δh₀|v'], ['U|U|v', 'V|Vθ₂|v']], say: 'Now watch the swirl. The swirl line swells. Then the ring swells.' }
 ];
 window.LESSON = {
   id: 'cues-fixture', v: 2, title: 'Cue fixture', tag: 'player test fixture',

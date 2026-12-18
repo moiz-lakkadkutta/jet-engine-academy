@@ -25,7 +25,7 @@ const browser = await chromium.launch({ headless: true });
 try {
 
 async function open(url, opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: opts.width || 1280, height: 860 }, reducedMotion: opts.reduce ? 'reduce' : 'no-preference' });
+  const ctx = await browser.newContext({ viewport: { width: opts.width || 1280, height: opts.height || 860 }, reducedMotion: opts.reduce ? 'reduce' : 'no-preference' });
   await ctx.route(u => !u.href.startsWith(BASE), r => /fonts\.(googleapis|gstatic)/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/css', body: '' }) : r.abort());
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -143,6 +143,125 @@ const ariaEq = page => page.$eval('#eq', e => e.getAttribute('aria-label'));
   ok('h: step 6 keeps the same picture', (await step(page)) === 6);
   ok('h: SMIL clock unpaused on the step', await page.$eval('.pic svg', s => !s.animationsPaused()));
   ok('h: CSS loop running on the step', await page.$eval('.pic svg .spin', e => e.getAnimations().some(a => a.playState === 'running')));
+  await ctx.close(); }
+
+/* (j) a highlight swells: the part's stroke widens and comes back (no opacity blink), it glows in its own colour, and the
+   board's term for the same quantity (data-q) swells at the same moment; reduced motion: a still outline instead */
+const swellRun = (page, n, sel) => page.evaluate(([n, sel]) => new Promise(res => {   // every frame for 900 ms from sentence n
+  const out = [], on = () => [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on'));
+  const scale = e => { const m = getComputedStyle(e).transform; return m === 'none' ? 1 : +m.slice(7).split(',')[0]; };
+  const wait = () => { if (on() !== n) return requestAnimationFrame(wait); const t0 = performance.now();
+    const f = () => { const p = document.querySelector('.pic svg ' + sel), cs = getComputedStyle(p);
+      let op = 1; for (let e = p; e && e.tagName !== 'svg'; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+      const sh = p.querySelector('circle, line') || p;
+      out.push({ sw: parseFloat(getComputedStyle(sh).strokeWidth), op, filter: cs.filter, stroke: getComputedStyle(sh).stroke,
+        swirl: scale(document.querySelector('#eq .tk[data-q="swirl"]')), blade: scale(document.querySelector('#eq .tk[data-q="blade"]')) });
+      if (performance.now() - t0 < 900) requestAnimationFrame(f); else res(out); };
+    f(); };
+  wait(); }), [n, sel]);
+{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=7'));
+  ok('j: (setup) the board tags Vθ₂ as swirl and U as blade', await page.$$eval('#eq .tk[data-q]', a => a.map(e => e.dataset.q).join() === 'blade,swirl'));
+  await page.click('#play');
+  const s = await swellRun(page, 1, '.hiq'), mx = Math.max(...s.map(x => x.sw));
+  ok('j: the part\'s stroke widens mid-swell (×1.8 of 4)', mx > 4 * 1.6 && mx <= 4 * 1.8 + 0.01, `max ${mx}`);
+  ok('j: the stroke comes back to 4', s[s.length - 1].sw === 4, String(s[s.length - 1].sw));
+  ok('j: no opacity blink', Math.min(...s.map(x => x.op)) > 0.99, `min opacity ${Math.min(...s.map(x => x.op))}`);
+  ok('j: the part glows (a drop-shadow mid-swell)', s.some(x => /drop-shadow/.test(x.filter) && !/0px\)?$/.test(x.filter.replace(/\s+/g, ''))), s.map(x => x.filter)[10]);
+  ok('j: the board\'s swirl term swells together with the part', s.some(x => x.sw > 4 * 1.4 && x.swirl > 1.1), JSON.stringify(s.map(x => [+x.sw.toFixed(1), +x.swirl.toFixed(2)]).slice(0, 12)));
+  ok('j: the blade term (U) stays still', s.every(x => x.blade === 1));
+  const r = await swellRun(page, 2, '.hip');
+  ok('j: a part with no data-q swells too', Math.max(...r.map(x => x.sw)) > 3 * 1.6);
+  ok('j: ...and glows in its own stroke colour', r.some(x => x.filter.includes(x.stroke)), `${r[10].filter} vs ${r[10].stroke}`);
+  ok('j: ...and no board term swells', r.every(x => x.swirl === 1 && x.blade === 1));
+  await ctx.close(); }
+{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=7'), { reduce: true });
+  await page.click('#play'); await sentence(page, 1);
+  ok('j: reduced motion: a still outline on the part', await page.$eval('.pic .hiq', e => e.classList.contains('lp-hi') && e.getAnimations().length === 0 && getComputedStyle(e).strokeWidth === '4px'));
+  ok('j: reduced motion: the board term underlined, not swelled', await page.$eval('#eq .tk[data-q="swirl"]', e => e.classList.contains('lp-hi') && e.getAnimations().length === 0));
+  await sentence(page, 2);
+  ok('j: reduced motion: the outline moves on with the sentence', await page.$eval('.pic svg', s => !s.querySelector('.hiq').classList.contains('lp-hi') && s.querySelector('.hip').classList.contains('lp-hi')));
+  await ctx.close(); }
+
+/* (k) idle pause (R8): the loops stop 4 s after the line ends, 4 s after a render that is never played, and while the
+   tab is hidden; any step change, and coming back to a tab where they ran, starts them again */
+const loops = page => page.$eval('.pic svg', s => ({ smil: !s.animationsPaused(), css: s.querySelector('.spin').getAnimations().some(a => a.playState === 'running') }));
+const running = async page => { const l = await loops(page); return l.smil && l.css; };
+const stopped = async page => { const l = await loops(page); return !l.smil && !l.css; };
+const vis = (page, v) => page.evaluate(v => { if (!window.__visHook) { window.__visHook = 1; Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__vis || 'visible' }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__vis === 'hidden' }); }
+  window.__vis = v; document.dispatchEvent(new Event('visibilitychange')); }, v);
+{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=5'));
+  await page.waitForTimeout(3000);
+  ok('k: never played: loops still run at 3 s', await running(page));
+  await page.waitForTimeout(1800);
+  ok('k: never played: loops paused by 4.8 s', await stopped(page), JSON.stringify(await loops(page)));
+  await page.click('#play'); await sentence(page, 0);
+  ok('k: Play starts them again', await running(page));
+  await sentence(page, 1);
+  await page.waitForFunction(() => !document.querySelector('#cap .s.on'), null, { timeout: 15000 });   // the line has ended
+  await page.waitForTimeout(3000);
+  ok('k: loops still run 3 s after the line ends', await running(page));
+  await page.waitForTimeout(1800);
+  ok('k: loops paused 4.8 s after the line ends', await stopped(page), JSON.stringify(await loops(page)));
+  await page.click('#next');
+  ok('k: resumed on the next step', (await step(page)) === 6 && await running(page));
+  await vis(page, 'hidden');
+  ok('k: paused while the tab is hidden', await stopped(page), JSON.stringify(await loops(page)));
+  await vis(page, 'visible');
+  ok('k: running again when the tab shows', await running(page));
+  await ctx.close(); }
+{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=6'));
+  await page.waitForTimeout(4800);
+  await vis(page, 'hidden'); await vis(page, 'visible');
+  ok('k: loops idle before the tab hid stay paused when it shows', await stopped(page), JSON.stringify(await loops(page)));
+  await page.click('#prev');
+  ok('k: resumed on Prev', (await step(page)) === 5 && await running(page));
+  await ctx.close(); }
+
+/* (l) an ask step at 1280×800 docks the question beside the picture: the picture, the board and the whole question card
+   are on screen together, above the control bar (on arrival by ›, and opened at the step). A phone keeps the stack: the
+   question heading shows above the bar, under the whole picture when the step is opened, under part of it when › scrolls the
+   answer tools into view (renderAsk's reveal; the share is reported) */
+const M1 = 'docs/lessons/turbo/m1/watch.html?mute';
+const onScreen = page => page.evaluate(() => {
+  const bar = document.querySelector('.controls').getBoundingClientRect().top, bad = [];
+  const box = (sel, name) => { const e = document.querySelector(sel); if (!e || e.closest('[hidden], .off')) return; const r = e.getBoundingClientRect();
+    if (r.top < -0.5 || r.left < -0.5 || r.right > innerWidth + 0.5 || r.bottom > bar + 0.5) bad.push(`${name} ${[r.left, r.top, r.right, r.bottom].map(Math.round)} (bar ${Math.round(bar)})`); };
+  box('.pic svg', 'picture'); box('#eq', 'board'); box('.ask', 'question');
+  return bad; });
+for (const n of [2, 5, 9, 11, 13]) {
+  for (const how of ['next', 'open']) {
+    const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${how === 'next' ? n - 1 : n}`), { height: 800 });
+    if (how === 'next') await page.click('#next');
+    await page.waitForTimeout(1200);   // past the smooth reveal scroll
+    const bad = await onScreen(page);
+    ok(`l: m1 step ${n} at 1280×800 (${how}): picture, board and question on screen`, (await step(page)) === n && bad.length === 0, bad.join('; '));
+    await ctx.close();
+  }
+  for (const how of ['next', 'open']) {
+    const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${how === 'next' ? n - 1 : n}`), { width: 390, height: 844 });
+    if (how === 'next') await page.click('#next');
+    await page.waitForTimeout(1200);   // past the smooth reveal scroll
+    const q = await page.evaluate(() => { const r = document.querySelector('.ask h2').getBoundingClientRect(), bar = document.querySelector('.controls').getBoundingClientRect().top; return r.top >= 0 && r.bottom <= bar ? '' : `heading ${Math.round(r.top)}-${Math.round(r.bottom)}, bar ${Math.round(bar)}`; });
+    ok(`l: m1 step ${n} at 390 (${how}): the question heading on screen`, !q, q);
+    const seen = await page.evaluate(() => { const r = document.querySelector('.pic svg').getBoundingClientRect(), bar = document.querySelector('.controls').getBoundingClientRect().top; return (Math.min(r.bottom, bar) - Math.max(r.top, 0)) / r.height; });
+    if (how === 'open') ok(`l: m1 step ${n} at 390 (open): the whole picture on screen above the question`, seen > 0.99, seen.toFixed(2));
+    else { ok(`l: m1 step ${n} at 390 (next): the picture not scrolled past (part of it on screen above the question)`, seen > 0.1, seen.toFixed(2)); console.log(`REPORT l: m1 step ${n} at 390 (next): ${Math.round(seen * 100)} % of the picture on screen`); }
+    await ctx.close();
+  }
+}
+
+/* (m) R7: picture text at 390 px is at least 14 px as rendered (font-size × the text's screen scale), every m1 step.
+   REPORT ONLY until the picture lanes land: TODO(lane B/C/E) make a failure count once pics/hook.js, fan.js, side.js and
+   cascade.js are resized. */
+{ const { page, ctx } = await open(M1, { width: 390, height: 844 });
+  const n = await page.evaluate(() => window.__lesson.B.length), small = [];
+  for (let i = 1; i <= n; i++) {
+    await page.evaluate(i => window.__lesson.go(i - 1), i); await page.waitForTimeout(80);
+    small.push(...(await page.$$eval('.pic svg text', (ts, i) => ts.filter(t => t.textContent.trim() && t.getBBox().width > 0).map(t => {
+      const m = t.getScreenCTM(), px = parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b);
+      return px < 14 ? `step ${i} "${t.textContent.trim().slice(0, 24)}" ${px.toFixed(1)} px` : null; }).filter(Boolean), i)));
+  }
+  console.log(`REPORT m: R7 picture text under 14 px at 390 px in m1: ${small.length}${small.length ? '\n  ' + small.join('\n  ') : ''}`);
   await ctx.close(); }
 
 /* (i) real lessons load clean and step through every step */
