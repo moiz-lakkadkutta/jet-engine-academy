@@ -19,7 +19,7 @@ const SPIN = `<svg viewBox="0 0 320 230" role="img" aria-label="Looking along th
   <text x="204" y="152" class="k">a parcel of air</text></g></g></svg>`;
 /* voice-synced triangles (player cuePic): the part appears, or blinks, when its sentence starts */
 const TRI_IN = M.svg(T, { at: { U: 0, Cx: 1, W1: 2 } });
-const TRI_WT = M.svg(T, { out: true, hideB2: true, noV2: true, wt: true, at: { Vt: 0, W2: 0, Wt: 1 } });
+const TRI_WT = M.svg(T, { out: true, hideB2: true, noV2: true, wt: true, at: { Vt: 1, W2: 1, Wt: 1 }, hi: { U: 0 } });
 const TRI_OUT = M.svg(T, { out: true, at: { V2: 4 }, hi: { W1: 1, W2: 1 } });
 
 const B = [
