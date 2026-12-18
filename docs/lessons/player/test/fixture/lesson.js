@@ -2,7 +2,7 @@
    Steps 1-3 share data-stage "rig" (matched data-k line, path, circles; unmatched parts; data-at cues). Step 3 has eqAt.
    Step 4 is another stage. Steps 5 and 6 show the same picture, with a CSS loop and a SMIL loop. Step 7 highlights
    (data-hi) a swirl part (data-q) and a part with no quantity, under a board with a Vθ and a U term. Step 8 has a CSS
-   animation keyed on .at at sentence 0. Not a course lesson:
+   animation keyed on .at at sentence 0. Step 9 colours its board terms by quantity. Not a course lesson:
    check.mjs skips docs/lessons/player/. */
 (function () {
 'use strict';
@@ -40,7 +40,10 @@ const steps = [
   { ch: 2, pic: E, say: 'Loops run here. They keep running.' },
   { ch: 2, pic: E, say: 'The same picture again. Still running.' },
   { ch: 2, pic: H, eq: [['dh|Δh₀|v'], ['U|U|v', 'V|Vθ₂|v']], say: 'Now watch the swirl. The swirl line swells. Then the ring swells.' },
-  { ch: 2, pic: R, say: 'The block rises from the start. Then a dot joins it.' }
+  { ch: 2, pic: R, say: 'The block rises from the start. Then a dot joins it.' },
+  /* step 9: board quantity colours (player.js qOf): ωr₂ blade, r₂Vθ₂ swirl (a product takes its velocity's colour), Cx axial,
+     W₁ rel, ṁ and Δh₀ ink; r₂Vθ₂ and Δh₀ highlighted ("now"), which keeps their colours */
+  { ch: 2, pic: H, eq: [['dh|Δh₀|v'], ['U|ωr₂|v', 'V|r₂Vθ₂|v', 'mi|−|o', 'c|Cx|v', 'w|W₁|v', 'm|ṁ|v']], hl: ['V', 'dh'], say: 'Every term in its colour. The highlight keeps it.' }
 ];
 window.LESSON = {
   id: 'cues-fixture', v: 2, title: 'Cue fixture', tag: 'player test fixture',

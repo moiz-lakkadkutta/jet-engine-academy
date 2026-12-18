@@ -312,6 +312,90 @@ for (const [n, w, h] of [[5, 390, 844], [13, 390, 844], [5, 1280, 800], [13, 128
   console.log(`REPORT m: R7 picture text under 14 px at 390 px in m1: ${small.length}${small.length ? '\n  ' + small.join('\n  ') : ''}`);
   await ctx.close(); }
 
+/* (q) board colours (gate 3, lane F1): a board term is drawn in its quantity's picture colour (--q-*), a product in its
+   velocity's (r₂Vθ₂ swirl, ωr₂ blade), anything else in the ink; the "now" highlight (.hl) keeps the term's colour and adds
+   an underline and a glow in it */
+{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=9'));
+  const c = await page.evaluate(() => { const col = v => { const d = document.createElement('span'); d.style.color = v; document.querySelector('#eq').appendChild(d); const x = getComputedStyle(d).color; d.remove(); return x; };
+    const t = k => { const e = document.querySelector(`#eq .tk[data-k="${k}"]`), cs = getComputedStyle(e); return { c: cs.color, q: e.dataset.q || '', u: getComputedStyle(e, '::after').backgroundColor, sh: cs.textShadow, hl: e.classList.contains('hl') }; };
+    return { blade: col('var(--q-blade)'), swirl: col('var(--q-swirl)'), axial: col('var(--q-axial)'), rel: col('var(--q-rel)'), ink: col('var(--ink)'), accent: col('var(--accent-text)'),
+      U: t('U'), V: t('V'), c: t('c'), w: t('w'), m: t('m'), dh: t('dh') }; });
+  ok('q: ωr₂ is blade, in --q-blade', c.U.q === 'blade' && c.U.c === c.blade, JSON.stringify(c.U));
+  ok('q: r₂Vθ₂ (a product) is swirl, in --q-swirl', c.V.q === 'swirl' && c.V.c === c.swirl, JSON.stringify(c.V));
+  ok('q: Cx is axial, in --q-axial', c.c.q === 'axial' && c.c.c === c.axial, JSON.stringify(c.c));
+  ok('q: W₁ is rel, in --q-rel', c.w.q === 'rel' && c.w.c === c.rel, JSON.stringify(c.w));
+  ok('q: ṁ has no quantity and keeps the ink', !c.m.q && c.m.c === c.ink, JSON.stringify(c.m));
+  ok('q: the highlighted r₂Vθ₂ keeps --q-swirl, never the accent', c.V.hl && c.V.c === c.swirl && c.V.c !== c.accent, JSON.stringify(c.V));
+  ok('q: ...with an underline in its own colour and a glow', c.V.u === c.swirl && c.V.sh !== 'none', JSON.stringify(c.V));
+  ok('q: the highlighted Δh₀ (no quantity) keeps the ink, underlined in it', c.dh.hl && c.dh.c === c.ink && c.dh.u === c.ink && c.dh.sh !== 'none', JSON.stringify(c.dh));
+  await ctx.close(); }
+
+/* (r) a long caption never covers the picture: at m1 step 12's last sentence (six sentences) the whole picture and the board
+   are on screen above the control bar, at 1280×800 and at 390×844, arrived at by › and opened at its link and played (the
+   header still on screen), and the sentence being spoken is in view in the caption */
+await Promise.all([[1280, 800, 'next'], [1280, 800, 'open'], [390, 844, 'next'], [390, 844, 'open']].map(async ([w, h, how]) => {
+  const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${how === 'next' ? 11 : 12}`), { width: w, height: h });
+  await page.$eval('#rate', s => { s.add(new Option('test', '9')); s.value = '9'; });   // the silent timer at its 1.4 s floor per sentence
+  if (how === 'next') { await page.click('#next'); if ((await step(page)) === 11) await page.click('#next'); }   // the question warns once, then skips
+  await page.click('#play');
+  const last = await page.evaluate(() => LP.sentences(window.__lesson.B[11].say).length - 1);
+  await sentence(page, last); await page.waitForTimeout(900);
+  const r = await page.evaluate(() => { const bar = document.querySelector('.controls').getBoundingClientRect().top, cap = document.querySelector('#cap').getBoundingClientRect(), on = document.querySelector('#cap .s.on').getBoundingClientRect();
+    const box = s => { const x = document.querySelector(s).getBoundingClientRect(); return [x.left, x.top, x.right, x.bottom].map(Math.round); }, pic = box('.pic svg'), eq = box('#eq');
+    return { n: document.querySelector('#count').textContent, bar: Math.round(bar), pic, eq, header: document.querySelector('header').getBoundingClientRect().bottom > 0,
+      inside: [pic, eq].every(([l, t, r, b]) => l >= -0.5 && t >= -0.5 && r <= innerWidth + 0.5 && b <= bar + 0.5), said: on.bottom > cap.top + 2 && on.top < cap.bottom - 2 }; });
+  const tag = `${w}×${h} (${how}${how === 'open' ? ', header on screen' : ''})`;
+  ok(`r: m1 step 12 at ${tag}: the whole picture and the board above the bar at the last sentence`, r.n.startsWith('12 ') && r.inside && (how === 'next' || r.header), JSON.stringify(r));
+  ok(`r: m1 step 12 at ${tag}: the sentence being spoken is in view in the caption`, r.said, JSON.stringify(r));
+  await ctx.close(); }));
+
+/* (s) the stage holds still between steps: the board's top does not move from m1 step 6 to 7 (within 8 px), and when the
+   question card leaves (step 2 answered, Continue) the picture glides from where it was: its first frame within 8 px of its
+   old place, no frame-to-frame jump over 24 px, at 1280×800 and at 390×844 */
+for (const [w, h] of [[1280, 800], [390, 844]]) {
+  { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=6'), { width: w, height: h });
+    await page.click('#next'); await page.waitForTimeout(300); await page.click('#prev'); await page.waitForTimeout(1200);   // at step 6 by a step, as a viewer arrives
+    const top = () => page.$eval('.board', e => Math.round(e.getBoundingClientRect().top)), t6 = await top();
+    await page.click('#next'); await page.waitForTimeout(1200);
+    const t7 = await top();
+    ok(`s: m1 board top holds still from step 6 to 7 at ${w}×${h}`, (await step(page)) === 7 && Math.abs(t7 - t6) <= 8, `${t6} -> ${t7}`);
+    await ctx.close(); }
+  { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=2'), { width: w, height: h });
+    await page.click('.ask .choices button[data-j="0"]'); await page.waitForTimeout(1200);
+    const s = await page.evaluate(() => new Promise(res => {
+      const pic = document.querySelector('.pic'), cx = () => { const r = pic.getBoundingClientRect(); return (r.left + r.right) / 2; }, out = [cx()], t0 = performance.now();
+      document.querySelector('.ask .go').click();
+      const f = () => { out.push(cx()); if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(out); }; f(); }));
+    const jump = Math.max(...s.slice(1).map((x, i) => Math.abs(x - s[i])));
+    ok(`s: m1 2→3 at ${w}×${h}: the picture starts where it was (x within 8 px)`, Math.abs(s[1] - s[0]) <= 8, s.slice(0, 4).map(Math.round).join());
+    ok(`s: m1 2→3 at ${w}×${h}: the picture glides, never jumps (no frame over 24 px)`, jump <= 24, `largest step ${jump.toFixed(1)} px; ${s.map(Math.round).join()}`);
+    await ctx.close(); }
+}
+
+/* (t) a morph never double-prints: on the board (m1 7→8: the old terms fade out over 250 ms, the new ones in after them) and
+   in the picture (the fixture's onlyA ghost and new onlyB part), no frame has an old and a new part both above 0.5 opacity */
+{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=7'));
+  await page.waitForTimeout(600);
+  const s = await page.evaluate(() => new Promise(res => {
+    const out = [], t0 = performance.now(), op = e => +getComputedStyle(e).opacity;
+    document.querySelector('#next').click();
+    const nu = [...document.querySelectorAll('#eq .tk')].filter(e => !['U2', 'eq'].includes(e.dataset.k));   // the terms step 7 did not have
+    const f = () => { out.push({ t: Math.round(performance.now() - t0), old: Math.max(0, ...[...document.querySelectorAll('#ghosts .tk')].map(op)), nu: Math.max(...nu.map(op)) }); if (performance.now() - t0 < 1000) requestAnimationFrame(f); else res(out); }; f(); }));
+  ok('t: m1 7→8 board: the old terms do fade (setup)', s.some(x => x.old > 0.5) && s[s.length - 1].nu > 0.99, JSON.stringify(s.slice(0, 3)));
+  const both = s.filter(x => x.old > 0.5 && x.nu > 0.5);
+  ok('t: m1 7→8 board: never an old and a new term both above 0.5 opacity', both.length === 0, JSON.stringify(both.slice(0, 3)));
+  await ctx.close(); }
+{ const { page, ctx } = await open(FIX);
+  await settle(page);
+  const s = await page.evaluate(() => new Promise(res => {
+    const out = [], t0 = performance.now(), op = e => { let o = 1; for (let x = e; x && x.tagName !== 'svg'; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o; };
+    document.querySelector('#next').click();
+    const f = () => { const a = document.querySelector('.pic .onlyA'), b = document.querySelector('.pic .onlyB'); out.push({ old: a ? op(a) : 0, nu: b ? op(b) : 0 }); if (performance.now() - t0 < 900) requestAnimationFrame(f); else res(out); }; f(); }));
+  ok('t: fixture A→B picture: the ghost does fade (setup)', s.some(x => x.old > 0.5) && s[s.length - 1].nu > 0.99, JSON.stringify(s.slice(0, 3)));
+  const both = s.filter(x => x.old > 0.5 && x.nu > 0.5);
+  ok('t: fixture A→B picture: never the ghost and the new part both above 0.5 opacity', both.length === 0, JSON.stringify(both.slice(0, 3)));
+  await ctx.close(); }
+
 /* (i) real lessons load clean and step through every step */
 for (const url of ['docs/lessons/turbo/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
   const { page, ctx, errors } = await open(url);

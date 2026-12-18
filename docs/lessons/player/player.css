@@ -27,8 +27,8 @@
   .tk.o{color:var(--ink-2)}
   .tk.u{font-family:var(--f-mono);font-size:.5em;color:var(--ink-2)}
   .tk.n{font-family:var(--f-mono);font-size:.62em}
-  .tk.hl{color:var(--accent-text)}
-  .tk.hl::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:2px;background:var(--accent-text)}
+  .tk.hl{text-shadow:0 0 .35em color-mix(in srgb,currentColor 60%,transparent)}   /* "now": an underline and a glow in the token's own colour */
+  .tk.hl::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:2px;background:currentColor}
   .tk.st{color:var(--ink-3)}
   .tk.st::before{content:"";position:absolute;left:-8%;right:-8%;top:50%;height:3px;background:var(--ink-2);transform:rotate(-18deg);animation:strike .45s var(--ease-out) both}
   @keyframes strike{from{transform:rotate(-18deg) scaleX(0)}to{transform:rotate(-18deg) scaleX(1)}}
@@ -330,7 +330,7 @@
    on screen with it. Phone and tablet keep the stack (dockAsk scrolls the question up to just above the bar); the picture
    keeps its size there, so its text stays at least 14 px (R7). */
 .pic svg .lp-hi{filter:drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent))}
-.tk.lp-hi{text-decoration:underline 3px var(--accent);text-underline-offset:.16em;text-decoration-skip-ink:none}
+.tk.lp-hi{text-decoration:underline 3px currentColor;text-underline-offset:.16em;text-decoration-skip-ink:none}
 @media (min-width:1024px) and (min-height:521px){
   main:has(> .ask:not([hidden]):not(.wide)){display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-rows:repeat(4,auto) 1fr;column-gap:var(--sp-5);row-gap:0;align-items:start;align-content:start;justify-items:center}
   main:has(> .ask:not([hidden]):not(.wide)) > :not(.ask){grid-column:1;margin-bottom:var(--sp-4)}
@@ -342,3 +342,19 @@
 @media (min-width:1024px) and (min-height:521px){
   main:has(> .ask:not([hidden]):not(.wide)) > .ask{position:sticky;top:calc(8px + var(--sp-5));max-height:calc(var(--room,70vh) + 12px - max(var(--asktop,0px),8px + var(--sp-5)));overflow-y:auto;overscroll-behavior:contain}
 }
+
+/* gate 3, lane F1 (player.js qOf, fitRoom, flip, scrollCap): board quantities in their picture colours; a stage that holds
+   still between steps; a long caption that scrolls to the sentence being spoken instead of growing over the picture */
+.tk[data-q="blade"]:not(.st){color:var(--q-blade)}
+.tk[data-q="swirl"]:not(.st){color:var(--q-swirl)}
+.tk[data-q="axial"]:not(.st){color:var(--q-axial)}
+.tk[data-q="rel"]:not(.st){color:var(--q-rel)}
+/* the stage starts at the top (never centred, so the board does not move with the picture's height) and is always tall
+   enough for the page to scroll it to the top of the screen (player.js go_), whatever the step holds */
+#lesson-main{justify-content:flex-start}
+.board{min-height:calc(2.5 * clamp(28px,6.5vw,60px))}   /* the tallest board (a fraction), kept for every board: 150 px at a desktop, 70 px on a phone */
+@media (min-height:521px){#lesson-main{min-height:calc(100dvh - var(--bar,0px) - 8px)}}
+/* the caption shows three lines (four on a phone), the room kept even for a short line, and scrolls to the sentence
+   being spoken (player.js scrollCap); a six-sentence step no longer pushes the bar up over the picture */
+.controls .caption p{--capl:3;height:calc(var(--capl) * 1lh);max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+@media (max-width:600px){.controls .caption p{--capl:4}}
