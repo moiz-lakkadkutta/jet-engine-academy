@@ -299,17 +299,17 @@ for (const [n, w, h] of [[5, 390, 844], [13, 390, 844], [5, 1280, 800], [13, 128
   await ctx.close(); }
 
 /* (m) R7: picture text at 390 px is at least 14 px as rendered (font-size × the text's screen scale), every m1 step.
-   REPORT ONLY until the picture lanes land: TODO(lane B/C/E) make a failure count once pics/hook.js, fan.js, side.js and
-   cascade.js are resized. */
+   Measured once the picture has settled (1.1 s: after the 750 ms morph and viewBox glide), so a glide in progress does not
+   count. The picture lanes have landed, so this now fails the run (it was report-only until then). */
 { const { page, ctx } = await open(M1, { width: 390, height: 844 });
   const n = await page.evaluate(() => window.__lesson.B.length), small = [];
   for (let i = 1; i <= n; i++) {
-    await page.evaluate(i => window.__lesson.go(i - 1), i); await page.waitForTimeout(80);
+    await page.evaluate(i => window.__lesson.go(i - 1), i); await page.waitForTimeout(1100);
     small.push(...(await page.$$eval('.pic svg text', (ts, i) => ts.filter(t => t.textContent.trim() && t.getBBox().width > 0).map(t => {
       const m = t.getScreenCTM(), px = parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b);
       return px < 14 ? `step ${i} "${t.textContent.trim().slice(0, 24)}" ${px.toFixed(1)} px` : null; }).filter(Boolean), i)));
   }
-  console.log(`REPORT m: R7 picture text under 14 px at 390 px in m1: ${small.length}${small.length ? '\n  ' + small.join('\n  ') : ''}`);
+  ok('m: R7 every m1 picture text is at least 14 px at 390 px', !small.length, small.join('; '));
   await ctx.close(); }
 
 /* (q) board colours (gate 3, lane F1): a board term is drawn in its quantity's picture colour (--q-*), a product in its

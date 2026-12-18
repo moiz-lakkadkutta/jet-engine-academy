@@ -95,8 +95,8 @@ const HOOK = (o = {}) => {
   <radialGradient id="hkglow"><stop offset="0" style="stop-color:var(--stage-glow)"/><stop offset="1" style="stop-color:var(--stage-glow);stop-opacity:0"/></radialGradient>
   <clipPath id="hkfc"><path d="${fan}"/></clipPath></defs>
   <style>${CSS_ONCE}
-  svg g.hook text{font:19.5px var(--f-ui);fill:var(--tri-2,var(--ink-2));${halo}}.item svg g.hook text{stroke:var(--surface)}
-  svg g.hook text.hd{font-size:19.5px;letter-spacing:.08em;fill:var(--tri-2,var(--ink-2))}svg g.hook text.q{font:700 64px var(--f-serif,var(--f-ui));fill:var(--tri-1,var(--ink))}
+  svg g.hook text{font:21px var(--f-ui);fill:var(--tri-2,var(--ink-2));${halo}}.item svg g.hook text{stroke:var(--surface)}
+  svg g.hook text.hd{font-size:21px;letter-spacing:.08em;fill:var(--tri-2,var(--ink-2))}svg g.hook text.q{font:700 64px var(--f-serif,var(--f-ui));fill:var(--tri-1,var(--ink))}
   .hook .clk{animation:hkclk 2.4s linear infinite}@keyframes hkclk{to{--hkt:1}}
   .hook .nac,.hook .cowl{fill:var(--tri-2,var(--ink-2));fill-opacity:.32;stroke:var(--tri-2,var(--ink-2));stroke-width:1.2}
   .hook .hub{fill:var(--stage-glow);stroke:var(--tri-l,var(--line))}.hook .spn{fill:var(--tri-2,var(--ink-2));fill-opacity:.7}
