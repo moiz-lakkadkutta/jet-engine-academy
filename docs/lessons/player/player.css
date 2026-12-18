@@ -299,3 +299,9 @@
 /* batch 11: room between the why-options on a phone */
 .whyq .choices.judge{display:grid;gap:var(--sp-2)}
 .item .meta .todo{font-size:var(--fs-min);color:var(--s-ink-2)}
+
+/* batch 13: a locked step box looks locked; on a phone the answer row keeps box, unit and Check together; the current skill is filled, not a second ring */
+.item .chain input:disabled{background:var(--tile);border-style:dashed;border-color:var(--line);cursor:not-allowed}
+@media (max-width:30em){.item .num-row.final label{flex-basis:100%}}
+.item .skillnav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}
+.item .meta .todo[hidden]{display:none}

@@ -67,8 +67,9 @@ function calcEval(src, ans, vars, known) {
   const low = {}; if (vars) Object.keys(vars).forEach(n => { const k = n.toLowerCase(); low[k] = k in low ? null : n; });
   const toks = s.match(vars ? new RegExp(`(?:${names.join('|')})|\\d+\\.?\\d*|\\.\\d+|[a-zA-Z_][a-zA-Z0-9_]*|[-+*/^()]`, 'gi') : /\d+\.?\d*(?:e[+-]?\d+)?|\.\d+|[a-zA-Z]+|[-+*/^()]/g) || [];
   if (toks.join('') !== s.replace(/\s+/g, '')) {   // name the first character that is not understood
-    let rest = s.replace(/\s+/g, ''); for (const t of toks) { if (rest.startsWith(t)) rest = rest.slice(t.length); else break; }
-    throw Error(`Unknown symbol “${(rest.match(/^[A-Za-z_\u0370-\u03ff][\w\u0370-\u03ff\u2080-\u2089]*/) || [rest[0] || '?'])[0]}”`);   // the whole name: Wθ, not θ
+    let rest = s.replace(/\s+/g, ''), prev = ''; for (const t of toks) { if (rest.startsWith(t)) { rest = rest.slice(t.length); prev = t; } else break; }
+    const nm = (rest.match(/^[A-Za-z_\u0370-\u03ff][\w\u0370-\u03ff\u2080-\u2089]*/) || [rest[0] || '?'])[0];
+    throw Error(`Unknown symbol “${/^[A-Za-z]$/.test(prev) && /^[\u0370-\u03ff]/.test(nm) ? prev + nm : nm}”`);   // the whole name: Wθ, not θ
   }
   let p = 0;
   const peek = () => toks[p], next = () => toks[p++], rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
@@ -88,7 +89,7 @@ function calcEval(src, ans, vars, known) {
     const k = t.toLowerCase();
     if (k === 'pi') return Math.PI; if (k === 'ans') return ans; if (k === 'e') return Math.E;
     if (FN[k]) return FN[k](atom());
-    throw Error('Unknown: ' + t);
+    throw Error(`Unknown symbol “${LP.prettyVar ? LP.prettyVar(t) : t}”`);   // the learner's own symbol: Wθ₁, not Wt1
   };
   const v = expr();
   if (p < toks.length) throw Error('Unexpected ' + toks[p]);
@@ -142,11 +143,11 @@ const SUB = '₀₁₂₃₄₅₆₇₈₉';
 const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/:/g, '/').replace(/\s+[x×]\s+|(?<=[\d)])\s*x\s*(?=[\d(a-zA-Zω])/g, '*')
   .replace(/[₀-₉]/g, c => String(SUB.indexOf(c))).replace(/tan\s*\(\s*(?:α|alpha|a)\s*(\d)\s*\)/gi, 'ta$1').replace(/tan\s*(?:α|alpha)\s*(\d)/gi, 'ta$1').replace(/tan\s*\(\s*(?:β|beta|b)\s*(\d)\s*\)/gi, 't$1').replace(/tan\s*(?:β|beta|b)\s*(\d)/gi, 't$1').replace(/φ|phi/gi, 'phi').replace(/ψ|psi/gi, 'psi').replace(/omega/gi, 'w').replace(/theta/gi, 'θ').replace(/delta ?h0?/gi, 'dh').replace(/\b[dD]h0\b/g, 'dh').replace(/Δh0?/g, 'dh').replace(/[ωΩ]/g, 'w')
   .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2');
-const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', ta1: 'tan α₁', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
+const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', t3: 'tan β₃', ta1: 'tan α₁', ta2: 'tan α₂', Wt1: 'Wθ₁', Wt2: 'Wθ₂', Wt3: 'Wθ₃', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
 LP.prettyVar = v => PRETTY[v] || v;
 /* the formula answer box: names to use, and keys for symbols a keyboard lacks */
 const SYMN = { 'ω': 'omega', 'θ': 'theta', 'β': 'beta', 'α': 'alpha', 'φ': 'phi', '₁': 'subscript 1', '₂': 'subscript 2', '₃': 'subscript 3', 'Δh₀': 'delta h zero', '×': 'times', '÷': 'divide by', '(': 'open bracket', ')': 'close bracket', '^': 'to the power of', '²': 'squared', '√': 'square root' };
-LP.formulaHelp = vars => `<div class="symkeys" role="group" aria-label="Symbol keys">${['ω', 'θ', 'α', 'β', 'φ', '₁', '₂', '₃', 'Δh₀', '×', '÷', '(', ')', '^', '²', '√'].map(k => `<button type="button" class="mini" data-sym="${k}" aria-label="${SYMN[k]}">${k}</button>`).join('')}</div><p class="vars">Use ${Object.keys(vars).map(v => `<code>${LP.prettyVar(v)}</code>`).join(' ')}. Plain letters work too: ${Object.keys(vars).map(v => `<code>${v}</code>`).join(' ')}.</p>`;
+LP.formulaHelp = vars => `<div class="symkeys" role="group" aria-label="Symbol keys">${['ω', 'θ', 'α', 'β', 'φ', '₁', '₂', '₃', 'Δh₀', '×', '÷', '(', ')', '^', '²', '√'].map(k => `<button type="button" class="mini" data-sym="${k}" aria-label="${SYMN[k]}">${k}</button>`).join('')}</div><p class="vars">Use ${Object.keys(vars).map(v => `<code>${LP.prettyVar(v)}</code>`).join(' ')}. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? ` Plain letters work too: ${Object.keys(vars).map(v => `<code>${v}</code>`).join(' ')}.` : ''}</p>`;
 LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
   const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
   input.value = input.value.slice(0, a) + t + input.value.slice(z); input.setSelectionRange(a + t.length, a + t.length); input.focus();

@@ -524,3 +524,37 @@ Not changed: most annulus sections sit at W₂/W₁ 0.65–0.70 (P4 wants mostly
 - `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
 - Samples (3,000): annulus DF fails 34 %, W₂/W₁ ≥ 0.65 in all, no `tries` run-outs; angles exams pass both rows 65 %, no failing stage above η 0.885; stage DF fails 34 %, 13 % pass de Haller and fail DF.
 - Browser: an owed method shows "Method to repeat: guided" with "3 types of problem still to do"; a wrong step 2 answer checked with the Check button puts its message in step 2's row; Watch step 13 wrong pick: the option leaves the tab order and focus moves to "falls"; ‹ from step 2 leaves focus on Next; no console errors.
+
+## Round 12 scores (after batch 12)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 7 | 7 | 7 | 6 | 6 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 9 |
+| P3 undergraduate | 8 | 9 | 7 | 8 | 8 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 7 |
+| P5 keyboard, 640×400 | 8 | 8 | 7 | 8 | 9 |
+| P6 maths teacher | 7 | 8 | 7 | 7 | 6 |
+| P7 non-native reader | 7 | 8 | 7 | 7 | 7 |
+
+Did not work: the unknown-symbol part of #193 (Wθ₁ reported as "Wt1", bare Wθ as "θ"). Partly: #186 (the clean "Method to repeat" note said the method was done, but it still had to be done on your own), #188 (the "types still to do" count grew as new types appeared and did not update after an answer), #189 (51.0 for 51.64 was not called cut off; 220.0 showed "221.0 rounds to 221"), #190 (verdict feedback still went to an earlier row), #192 (ψ < 0.295 could not fire; 0.5 % of stage DF draws broke the limits; annulus stators overloaded in 80 % of draws).
+
+## Batch 13 (round-12 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 194 | One rule for a type of problem: a clean owed answer said "done" but was not; a type missed on your own after being clean stayed clean | P1 P6 | Any answer that is not clean makes the type owed and takes it out of the clean list; a clean answer on a new type at its first (guided) appearance completes it; a clean guided answer on an owed type says it comes once more on your own. The relearning problem after a fade carries the "Method to repeat" badge and its own clean note |
+| 195 | "N types still to do" grows while you succeed, does not update after an answer, stays after mastery | P1 P7 | "Types of problem done: X of Y" from the first problem, Y = every type the skill has (fixed); updated after every answer, hidden once mastered. Mastery needs every type done clean once (unit page text says so) |
+| 196 | Marking: 51.0 / 51.00 for 51.64 not called cut off; "221.0 rounds to 221"; √ and sqrt() get "Type a number first"; a step trap names an upstream mistake the learner did not make; no named trap for exit swirl alone | P1 P2 P3 | Cut off at any 2+ figures with zeros after is called cut off; the message shows the dropped digit ("220.9…, which rounds to 221"); √, sqrt, d², "(d" go to "Type the number, not the calculation"; in a guided chain a trap whose message belongs to an earlier, already-right box is not used; Euler "Change in swirl" gets the exit-swirl-alone trap |
+| 197 | Feedback placement and layout: verdict feedback in step 1's row; design "Yes." scrolled off the top at 640×400; locked step box looks usable; design answer row wraps on a phone; current skill marker looks like a focus ring; "All mastered · practise again" leads nowhere | P2 P3 P5 P6 | Verdict messages go under the verdicts; the design feedback and end card are scrolled into view together, top first; locked boxes dashed on a tile background; on a phone the label sits above the box, unit and Check; the current skill is filled; the all-mastered card lists the skills to practise again (and the review steps now include 60 days) |
+| 198 | Exam and stage physics: annulus stators overloaded in 80 % (α₂ up to 60°) and never mentioned; failing annulus sections at η 0.92; ψ line unreachable, 0.299 "in range"; 0.5 % of stage DF draws break limits; trailing zeros dropped in sense lines | P3 P4 | Passing annulus sections: Cx 140–190, stator V₃/V₂ ≥ 0.70, α₂ ≤ 52°; failing ones are overloaded stages at η ≤ 0.88 and the sense line names the stator and what a designer would change; the ψ test uses the shown value (< 0.3); the stage DF draw retries until every quoted limit holds; sense lines quote ratios and angles with zeros kept (0.740, 12.0°) |
+| 199 | Formula box: "Unknown: Wt1", "Unknown symbol θ" for Wθ; 60U/πD marked wrong with no word on brackets; "both sides" advice on a substitution problem; "Plain letters work too" repeats the list | P7 P6 | Unknown symbols named as typed (Wθ₁, Wθ, Cx); a formula that is right once the denominator is bracketed gets "Put the bottom of the fraction in brackets"; substitution problems get substitution advice; the plain-letters line only when the names differ |
+| 200 | Wording | P1 P6 P7 | "on the first try" everywhere; one count shown once ("●○○ 0 of 3", read once by screen readers); no "Right." twice on a second try; "add 1 to the last digit you keep"; "replace each symbol with what it equals, then simplify"; formula skills say "first line given", not "guided"; Watch steps 9 and 11 narration rewritten ("At the inlet the blade overtakes the air by the full blade speed…"; "from W₁, …, to W₂, …") |
+
+Not changed: focus after a wrong pick still moves to the first live option (P2 saw a ring on touch; the ring is `:focus-visible` only, so it shows for keyboard users, and after two wrong picks of three the last option is the answer either way: owner's call on a "Show why" instead, P5); review end card for a second-try answer has no practise link (the type is re-checked next day instead); in the annulus exam a DF failure still always comes with a de Haller failure: at real solidity (σ ≥ 0.9) a healthy mid-span section cannot fail DF, so the DF-catches-what-de-Haller-misses case stays in the stage-shape form (13 %); the practise time on the unit page (30 to 40 min) is not re-measured for the every-type rule; the owner decisions (thousands separators, Cx/V notation).
+
+### Checks after batch 13
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0 (one simulator speed check failed once while the browser was running, then passed).
+- Samples (1,000 annulus): DF fails 32 %, all at η ≤ 0.88 with the stator named; passing sections have V₃/V₂ ≥ 0.70 and α₂ ≤ 52°; no `tries` run-outs. Stage DF form: 0 of 1,000 outside its limits; the ψ "below the usual range" line now appears.
+- Browser (1280×800): "Types of problem done: 0 of 4" on the first problem; 51.0, 51.00 and 51 for 51.64 called cut off; 220.0 for 220.998 → "220.9…, which rounds to 221"; sqrt() and √ → "Type the number"; a wrong verdict's message sits under the verdicts and the crossed-out option leaves the tab order; no console errors.
