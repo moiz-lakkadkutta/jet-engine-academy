@@ -26,7 +26,7 @@ const B = [
   say: 'Guess first. What does the blade’s push mostly change?' },
 
 { ch: 1, pic: SPIN, eq: [['L|spin per kg|v'], ['r|r|v', 'x|×|o', 'vt|Vθ|v']],
-  say: 'Two symbols first. Vθ is the air’s speed around the axis: its swirl. ṁ is the mass flow: kilograms of air per second. The spin carried by each kilogram is its radius times its swirl, r times Vθ.',
+  say: 'Two symbols first. Vθ is the air’s speed around the axis: its swirl. The mass flow, ṁ, is the kilograms of air per second. The spin carried by each kilogram is its radius times its swirl, r times Vθ.',
   more: 'Look along the engine’s axis. A parcel of air sits a distance r from the centre and moves round it at Vθ. Its angular momentum per kilogram is r × Vθ. Further out, or swirling faster, means more spin. Speed along the axis does not count: it carries no spin.' },
 { ch: 1, eq: [['T|torque|v'], ['m|ṁ|v', 'p1|(|o', 'r2|r₂Vθ₂|v', 'mi|−|o', 'r1|r₁Vθ₁|v', 'p2|)|o']], hl: ['r2', 'r1'],
   say: 'Torque is the rate at which the blade changes that spin. Each second, ṁ kilograms arrive with r₁Vθ₁ and leave with r₂Vθ₂. So the torque on the air is ṁ times the change in spin: spin out minus spin in.',
@@ -39,7 +39,7 @@ const B = [
     why: 'P/ṁ = ω(r₂Vθ₂ − r₁Vθ₁). You just derived it.' },
   say: 'Your turn. Power is torque times the angular speed, omega. Type the power per kilogram.' },
 { ch: 1, eq: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']], hl: ['U2', 'U1'],
-  say: 'Omega times radius is just the blade speed, U. That is Euler’s equation. Work per kilogram is blade speed times swirl, out minus in. Every fan, compressor and turbine obeys it.',
+  say: 'Omega times radius is just the blade speed, U. That is Euler’s equation for the work per kilogram, Δh₀. Work per kilogram is blade speed times swirl, out minus in. Every fan, compressor and turbine obeys it.',
   more: 'Euler’s equation needs nothing about the blade’s shape. Only the swirl the air carries in and out, and the blade speed where it happens. The shape decides how efficiently the swirl is made; Euler decides how much work it is.' },
 { ch: 1, eq: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']], st: [],
   say: 'In our fan the air arrives with no swirl. At the tip, the air enters and leaves at the same radius, so U is the same at inlet and exit. So the work is simply U times the swirl the blade leaves in the air.',

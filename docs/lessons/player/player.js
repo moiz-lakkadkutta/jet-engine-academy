@@ -178,6 +178,9 @@ LP.formulaMatch = (src, expr, vars) => {
 };
 /* a bare V2 is read as the swirl Vθ₂: said, because in the course V₂ is the absolute speed */
 LP.vTip = (src, vars) => { const said = LP.vTip.said || (LP.vTip.said = new Set()); const ds = [...new Set([...String(src).matchAll(/(?<![A-Za-zθ_])V_?([1-3₁-₃])(?![\d₀-₉])/g)].map(m => '₁₂₃'.includes(m[1]) ? '₁₂₃'.indexOf(m[1]) + 1 : +m[1]))].filter(d => vars && ('V' + d) in vars && !said.has(d)).sort(); if (!ds.length) return ''; ds.forEach(d => said.add(d)); const A = f => ds.map(f).join(' and '); return ` Note: ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'were' : 'was'} read as ${A(d => 'Vθ' + SUB[d])}, the swirl. In this course ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'are absolute speeds' : 'is the absolute speed'}: next time type ${A(d => 'Vt' + d)} (or ${A(d => 'Vθ' + d)}).`; };   /* said once a page for each bare V */
+/* a bracket count that does not add up, said the same way in Watch and in practice */
+LP.bracketNote = src => { const bal = (src.match(/\(/g) || []).length - (src.match(/\)/g) || []).length, open = []; [...src].forEach((c, k) => { if (c === '(') open.push(k); else if (c === ')') open.pop(); }); const w = /sqrt/.test(src) ? 'sqrt' : '√', rt = open.some(k => /(?:√|sqrt)\s*$/.test(src.slice(0, k)));
+  return bal > 0 ? `${bal === 1 ? 'One ( is' : bal + ' ( are'} not closed: close every bracket you open${rt ? `, also the one after ${w}` : ''}.` : bal < 0 ? `There ${bal === -1 ? 'is one )' : 'are ' + -bal + ' )'} more than (: remove ${bal === -1 ? 'it' : 'them'}, or add the ( ${bal === -1 ? 'it closes' : 'they close'}.` : ''; };
 LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted with no penalty.';
 LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.' : null;
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */
@@ -417,7 +420,7 @@ function start() {
       const src = numIn.value.trim();
       if (!src) return soft('Type a formula first.');
       let ok = false;
-      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { return nudge(LP.formulaHint(src) || `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.`); }
+      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return nudge(LP.formulaHint(src) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)); }
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */

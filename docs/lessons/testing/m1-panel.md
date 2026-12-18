@@ -856,3 +856,48 @@ Not changed:
   - "Show worked solution" focuses the h4, and a Next follows the solution.
   - The progress h2 is 20 px like the section h2s.
   - No console errors.
+
+## Round 20 (after batch 20)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 7 | 7 | 8 |
+| P2 phone, 16 | 8 | 7 | 6 | 6 | 8 |
+| P3 undergraduate | 8 | 8 | 7 | 7 | 7 |
+| P4 senior engineer | 8 | 9 | 7 | 7 | 8 |
+| P5 keyboard, 640×400 | 8 | 7 | 7 | 8 | 8 |
+| P6 maths teacher | 7 | 6 | 7 | 7 | 6 |
+| P7 non-native reader | 8 | 8 | 7 | 7 | 6 |
+
+No batch-20 fix failed outright. Trust is 6 for P6 and P7 because of how mastery was counted:
+- an easy problem or the worked example's Your turn was served on your own, and counted (P6);
+- "Clean, so this type of problem is done" was shown after an easy relearn while the counter stayed (P7).
+
+## Batch 21 (round-20 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 256 | Picker: on your own, `fresh()` fell back to the worked example, its Your turn and easy problems, and the order ran in a fixed cycle; an easy relearn of an owed type said "done" | P2 P6 P7 | `fresh()` scores each draw: never `w0`/`wx` or an easy one on your own or in review, none of the last three, then at random. `pickKind()` skips easy ones. An easy clean answer never adds to the count and says so ("That was a short problem…"), also for an owed type. |
+| 257 | Hints: on your own the filter dropped hints about a first line that was not shown; hints that restate the given line in words still cost "clean" | P6 | The filter runs only at stage 1, where the line is shown. Stage-1 hints (`hints1`) for derive:0 and derive2:3, :7, :8, :9 start after the given line. derive2:9's trap text names both Vθ₁ terms. |
+| 258 | The same wrong value twice counted as two tries and could undo a finished type; the Watch unclosed bracket said "Not yet. Missing )" with the symbol list | P1 P7 | The same value (or formula) in the same box again says "Same value as before… Not counted again". `LP.bracketNote` gives one bracket wording for Watch and practice, as a free note; the symbol list shows only for an unknown symbol. |
+| 259 | Wording: "Same type again" after a different type; "quick check… still open"; "comes with help to start once first"; "correct that step first, then work this box out again"; "guided again" in a formula skill; "units included" on single-value boxes; the 3 s.f. line vs the accepted 2 s.f. value | P1 P5 P7 | "Back to an earlier type: …"; "This was a short problem, so this type still needs one clean answer later"; "a new type comes once with help first"; "correct that box first, then calculate this one again"; "with help to start again"; "Check this step."; the precision line says a close rounded value is accepted. |
+| 260 | Exam: a U slip carried on matched σ_min (4.7 %); "near ambient" with Tt₁ to 330 K and Pt₁ down to 0.6 atm; η 0.91–0.92 meant both pass; hub-to-tip up to 0.92 for a front stage; "heavy loading" at ψ = 0.40; the stator-only advice blamed the stage; 15.70 K then 15.7 K | P3 P4 | σ_min traps for both U slips ("Check U first"); Tt₁ 283–303 K and Pt₁ 0.92–1 atm; η 0.86–0.90; blade height D/9 to D/5 (hub-to-tip about 0.67–0.8); the loading note from ψ > 0.45; stator-only says the low reaction from the inlet swirl puts the diffusion on the stator; ΔTt carried with 4 figures, η to 2 decimals. |
+| 261 | Access: three focus rings; a free note set `aria-invalid`; "Tip speed UU" read as one word; the section intro small and light | P5 | One shared ring for `[tabindex=-1]` targets, the skill-nav (with a 2 px surface gap) and the progress gate; `aria-invalid` only on a real miss; a hidden ":" after each step label; the intro at body size in `--ink-2`. |
+| 262 | Notation (peer continuity scan): T₀₁/T₀₂ and T₀/p₀ used for totals; stage stations used without the note | peer | Glossary: "Stage stations 1, 2, 3" (not the engine stations), "Tt₁, Tt₂, Pt₁" for totals, T₀/p₀ for the free stream, a textbook bridge line with a `continuity-ok: R1` waiver; FPR is Pt out ÷ Pt in. All 48 uses in skills.js moved to ΔTt, Tt₁, Tt₂, Pt₁, Pt₂. |
+
+Not changed:
+- Passing annulus sections over-bladed (owner's call, P4 confirms).
+- Free bracket nudges still allow a clean answer (owner's call, P2).
+- σ for both slip factor and solidity (the glossary already says "two standard meanings; the problem says which").
+- derive has 5 non-easy variants on your own (P6 asks for more two-step rearrangements): new items, next batch if wanted.
+- The reverse continuity problem on your own without a guided one (P1): one-type skill, by design.
+
+### Checks after batch 21
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (1,500 per form): annulus fails 32 %; angles both pass 52 %, both fail 32 %, rotor only 8 %, stator only 8 %; 0–1 run-outs.
+- Browser (1280×800):
+  - The same wrong value twice: "Same value as before… Not counted again", no worked-solution offer.
+  - derive on your own, 14 draws: 6 8 5 9 4 6 8 9 4 5 8 9 6 4 — no w0/wx/easy, no repeat within 3.
+  - `LP.bracketNote` gives the practice wording for Watch input.
+  - No console errors.
