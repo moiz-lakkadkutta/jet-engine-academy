@@ -13,6 +13,12 @@ Every unit, or any change to the player, is tested by this panel before it ships
 | P5 | **Keyboard-only, low-vision learner** using 200% zoom, who relies on headings and labels | Desktop, zoomed | Keyboard reach, focus order and visibility, labels, contrast, what a screen reader would announce, motion |
 | P6 | **Maths teacher and instructional designer** | Laptop | Pedagogy: misconceptions, worked-example fading, question quality, feedback quality, whether the learner really produces the answer |
 | P7 | **Engineer who is not a native English speaker** and reads carefully | Laptop | Plain English, idioms, ambiguous wording, symbol and unit notation, text-to-speech wording |
+| P8 | **Senior aerospace engineer** (whole-engine performance and integration), 25 years | Desktop | How the unit fits the whole engine: ESN 011's numbers in context (bypass ratio, fan power, take-off), whether the simplifications are flagged honestly, what a systems engineer would expect next |
+| P9 | **Fan aerodynamicist at a major aero-engine maker** (Rolls-Royce-class OEM), working on wide-chord fan blades | Desktop | Fan-blade reality: tip Mach number and shocks, hub-to-tip loading, blade camber and stagger in the pictures, de Haller versus diffusion factor, what industry practice would add or correct |
+| P10 | **Licensed aircraft maintenance engineer** (B1, engine shop), practical, not mathematical | Laptop | Does it connect to hardware they touch (fan blades, OGVs, borescope, damage, N1 on the flight deck)? Jargon versus shop words, motivation for a practitioner |
+| P11 | **University lecturer** deciding whether to recommend the course to a turbomachinery module | Laptop | Fit to a syllabus, rigour, notation against standard textbooks (Dixon, Saravanamuttoo), assessable outcomes, citations |
+| P12 | **Training and development lead at an airline or engine MRO**, buying upskilling for staff | Laptop | Business value: time to complete, clear outcomes, evidence of learning, polish and trust, whether a manager would sign off on it |
+| P13 | **Curious aviation enthusiast**, no maths beyond school, learns from YouTube explainers | Phone, 390×844 | Wonder and story: is the first minute gripping, do the animations explain without the maths, where do they bounce |
 
 ## Rules for every tester
 
