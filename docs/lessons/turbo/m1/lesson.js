@@ -5,7 +5,7 @@
 const LP = window.LP, M = window.M1, T = M.T, f = LP.f, P = window.M1P;   // P: the pictures, built in pics/*.js
 const MW = M.P / 1e6, KJ = M.dh / 1000;
 const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: fan diameter, N1, mass flow, bypass ratio, fan pressure ratio and fan efficiency',
-  'Assumptions: take-off from rest at ISA sea level (288.15 K, 101,325 Pa); hub-to-tip ratio 0.30, from the course engine model',
+  `Assumptions: take-off from rest at ISA sea level (288.15 K, 101,325 Pa); hub-to-tip ratio ${f(M.HT, 2)}, from the course engine model`,
   'Checked against the course engine model’s fan triangles',
   'Dixon & Hall, Fluid Mechanics and Thermodynamics of Turbomachinery, ch. 1 and 5 (Euler’s equation, de Haller)'];
 

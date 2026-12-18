@@ -6,14 +6,14 @@
 const LP = window.LP, R = LP.ref, PI = Math.PI;
 const A_ = {                         // declared assumptions (plan v2 rule 10)
   T0: 288.15, P0: 101325,            // ISA sea-level static day, standing still: total = static at the intake
-  HT: 0.30,                          // fan hub/tip ratio: the engine model's design value; pending JetRef key esn011.design.fanHubTip
   CAR_KW: 100,                       // a family car engine at full power, for scale
   DH_MIN: 0.72                       // de Haller's rule of thumb
 };
 const D = R('esn011.design.fanD'), N1 = R('esn011.takeoff.N1'), W = R('esn011.takeoff.W2'), BPR = R('esn011.takeoff.BPR');
 const FPR = R('esn011.takeoff.FPR'), eFan = R('esn011.design.eFan');
 const cp = R('const.cp_cold'), g = R('const.gamma_cold'), Rg = R('const.R');
-const rt = D / 2, rh = A_.HT * rt, A = PI * (rt * rt - rh * rh);
+const HT = R('esn011.design.fanHubTip');   // fan hub radius ÷ tip radius (JetRef, from the engine model)
+const rt = D / 2, rh = HT * rt, A = PI * (rt * rt - rh * rh);
 const rho0 = A_.P0 / (Rg * A_.T0), Cx0 = W / (rho0 * A);
 let Cx = Cx0, Ts = A_.T0;
 for (let i = 0; i < 60; i++) { Ts = A_.T0 - Cx * Cx / (2 * cp); Cx = W / (rho0 * Math.pow(Ts / A_.T0, 1 / (g - 1)) * A); }
@@ -59,5 +59,5 @@ const svg = (t, o = {}) => {
 const Nfirst = Math.ceil(hi / 10) * 10;   // the first speed on the 10 rpm slider that passes
 /* the exit-triangle skill draws its own triangle, wherever it is practised (unit page or review) */
 if (window.JetSkills && window.JetSkills['m1.tri']) window.JetSkills['m1.tri'].pic = Q => { const t = Q.tri, Wt = t.U - t.V2, b = x => Math.atan(x / t.Cx) * 180 / Math.PI; return svg({ U: t.U, Cx_: t.Cx, Vt: t.V2, Wt, W1: Math.hypot(t.Cx, t.U), W2: Math.hypot(t.Cx, Wt), b1: b(t.U), b2: b(Wt) }, { out: true, sketch: true, ask: t.ask, B2: t.B2 }); };
-window.M1 = { Nfirst, A: A_, D, N1, W, BPR, FPR, eFan, cp, g, Rg, rt, rh, area: A, rho0, Cx0, Cx, Ts, a, dh, T, Wbyp, P, cars: P / (A_.CAR_KW * 1000), Nmin: hi, tip, svg };
+window.M1 = { Nfirst, A: A_, HT, D, N1, W, BPR, FPR, eFan, cp, g, Rg, rt, rh, area: A, rho0, Cx0, Cx, Ts, a, dh, T, Wbyp, P, cars: P / (A_.CAR_KW * 1000), Nmin: hi, tip, svg };
 })();

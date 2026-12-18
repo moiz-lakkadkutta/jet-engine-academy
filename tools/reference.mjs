@@ -90,6 +90,7 @@ export function computeModel() {
     for (const [sym, unit, sig, f, field] of PERF) put(`esn011.${cond}.${sym}`, unit, sig, f(pt), `${at}: ${field}`);
   }
   put('esn011.design.fanD', 'm', 3, 2 * J.BASE.fanTipR, `${MODEL_FILE} BASE.fanTipR × 2`);
+  put('esn011.design.fanHubTip', '-', 2, J.BASE.fanHubTip, `${MODEL_FILE} BASE.fanHubTip (fan hub radius ÷ tip radius)`);
   for (const [sym, unit, key, what] of HARDWARE) put(`esn011.design.${sym}`, unit, 4, J.BASE[key], `${MODEL_FILE} BASE.${key} (${what})`);
   return out;
 }
