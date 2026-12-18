@@ -753,3 +753,55 @@ Not changed:
   - Guided with a hint: "Right, with a hint." then "Not clean yet (the line above says why)".
   - The gate has the heading "Your progress" and rows such as "guided · ○○○ · 0 of 4 types".
   - No console errors.
+
+## Round 18 (after batch 18)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 7 | 8 | 8 |
+| P2 phone, 16 | 8 | 6 | 6 | 6 | 7 |
+| P3 undergraduate | 8 | 8 | 7 | 7 | 7 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 8 |
+| P5 keyboard, 640×400 | 8 | 7 | 7 | 8 | 8 |
+| P6 maths teacher | 8 | 7 | 7 | 7 | 8 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 7 |
+
+No batch-18 fix failed outright except #237, which did not work. Partly:
+- #234: on your own, the note still repeated the verdict's reason, and the second close note read as a warning.
+- #235: a missing bracket inside a formula still counted as wrong; the V note was used up by the first V; the root hint mixed "sqrt" and "√"; "never closed" named √ when √ was not the cause.
+- #236: the stage on your own did not name U slips, and the pressure ratio was still "1.25" in the givens and ΔT₀.
+- #237 (did not work): the fan half value was filtered at the last box, and the last box could name a twin slip.
+- #238: the progress heading sat under section 5, "each step" remained on Mark my answers, and the worked solution had no heading.
+- #239: "first line given" showed with no first line, an easy item completed a type, and a hint repeated the given line.
+
+P2 reproduced the repeats: in extra practice, derive:3 and :5 were each served twice running.
+
+P4's data: angles form both pass 56 %, both fail 33 %, rotor only 10 %, stator only 0.8 %; every annulus DF fail also fails de Haller.
+
+## Batch 19 (round-18 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 241 | On your own the note repeated the verdict's reason; the second close note read as a future warning; a hint undid a done type while a second try kept it; two wordings for "no longer done" | P1 P7 | The note starts "The count stays at …"; "This is the second close note, so this answer will not count as clean. Type a corrected value to go on."; one hint or one wrong try keeps a done type (one of them, not both); one wording: "This type of problem is no longer done: it comes back, so you can show it clean." |
+| 242 | Extra practice served a formula twice running (pickKind's fallback ignored recency) | P2 | The fallback takes a problem not seen recently before any recent one |
+| 243 | Formula input: a missing bracket inside (U − Vθ₂^2, 2U*Vθ₂ − Vθ₁, 2*1 − R − …) counted as wrong; the V note was used up by the first V; "sqrt" and "√" mixed in one hint; "never closed" named √ when √'s own bracket was closed | P2 P7 | A search for one pair of brackets that makes the answer right gives a free "A bracket is missing: put U-Vt2 in brackets"; the V note comes once a page for each V; the hint uses the word typed; √ is named only when its own bracket is the open one |
+| 244 | Exam: on your own a U slip got only "Check each step"; the last box named a twin slip ("dropped the inlet swirl") when λ was named above; the fan half value was filtered out at the last box; the pressure ratio was printed 1.25 in the givens and ΔT₀; R-note terms did not add up and ψ was not shown; solution lines missing "Vθ₂ =", "DF =" and units | P3 P4 | β₁ box names π left out and N as rad/s ("Check U first"); a slip named above also hides any slip with the same value; the problem's slips reach the last box without the rpm/diameter filter; PR printed with its figures everywhere; terms to 3 decimals and "ψ = Δh₀/U² = …" when heavy; labels and units on every line |
+| 245 | Realism: λ 0.95–0.98 is high for a repeating IP stage; relative inlet Mach up to 0.94; inlet static pressure down to 37 kPa | P4 | λ 0.88–0.95; relative inlet Mach at most 0.85; p₁ at least 0.6 of the top value |
+| 246 | Ladder: the easy :15 completed the solve type; derive :3 and derive2 :10 are one-move recalls of shown lines; "first line given" with no first line; a hint repeated the given first line; the method line printed twice on the Your turn; :16 missed the 1/U and dropped-loading slips | P2 P4 P6 | An easy item's clean answer meets its type but does not complete it; :3 and :10 are easy; the label says "method shown" when the first line only repeats the question (any method); hints that repeat the given line are not offered; no method line at stage 0; :16 traps for 1/U, V1/(1 − R) and R for 1 − R |
+| 247 | Keyboard: "Your progress" sat under section 5 and below the glossary; "each step" on Mark my answers; the worked solution had no heading; the hint ring covered the list number; one-type rows had no types count | P1 P5 | The progress section is a `section` with an h2, above the glossary; "Check your working" when boxes are marked together; the worked solution has an h4 heading and gets focus when asked for; ring offset and padding; "· one type" |
+| 248 | The cut-off note was given to 34.5 but 34.4 (farther away) was accepted | P7 | The truncation note only outside the tolerance |
+
+Not changed (owner's calls):
+- DF-only failing draws, and about 10 % stator-only failures (P4's data above).
+- "U minus" read as "you minus".
+
+### Checks after batch 19
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (3,000 exams): annulus fails 32 %; no passing stator below 0.72 or α₂ above 52°; no `tries` run-outs.
+- Bracket finder:
+  - `sqrt(Cx^2+U-Vt2^2)/…` gives "U-Vt2".
+  - `(W1^2-W2^2)/(2U*Vt2-Vt1)` gives "Vt2-Vt1".
+  - `2*1-R-phi*ta1` gives "1-R-phi*ta1".
+  - All under 10 ms.
+- Browser (1280×800), on your own with a wrong try then right: "Right, on a later try." then "The count stays at ○○○ 0 of 3…". The progress section is a `section` with h2 "Your progress", placed before the glossary. No console errors.

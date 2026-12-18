@@ -64,6 +64,7 @@
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students. Stage shape (φ, ψ, reaction, angle-given problems, free vortex at the hub, diffusion factor), deriving stage relations, turbine triangles, working backwards from a target, and a full exam question with a work-done factor. Not needed to master the unit. About 30 to 45 min.</p><div class="mount"></div></section>
 
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
       <dt>Notation</dt><dd>In Vθ, Wθ and Cx, the θ and x are labels (which direction), not multiplied: Vθ₂ is one quantity. Some books write Cx as Vx or Ca, and V as C.</dd>
@@ -104,7 +105,6 @@
     </dl>
   </details>
 
-  <div class="gate" id="gate"></div>
 </main>
 <script>
 (function () {
@@ -124,8 +124,8 @@
     const all = m === SKILLS.length && st.done['m1.design'];
     if (all && !st.done['m1.mastered']) P.mark('m1.mastered');
     const faded = st.done['m1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
-    $('#gate').innerHTML = `<h3 class="gh">Your progress</h3><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
-      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}</span><span>${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first line given' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => t.all > 1 && !s.mastered ? ` · ${t.done} of ${t.all} types` : '')(P.types(id))}`}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}</span><span>${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first line given' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
       <p>Exam depth (optional): ${DEEP.filter(id => P.skill(id).mastered).length} of ${DEEP.length} mastered.</p>
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
     $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
