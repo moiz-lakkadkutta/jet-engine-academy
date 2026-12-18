@@ -336,3 +336,9 @@
   main:has(> .ask:not([hidden]):not(.wide)) > :not(.ask){grid-column:1;margin-bottom:var(--sp-4)}
   main:has(> .ask:not([hidden]):not(.wide)) > .ask{grid-column:2;grid-row:1 / 6;justify-self:stretch;max-width:none}
 }
+
+/* lane pplay: the docked question card (dockAsk) holds still beside the picture and scrolls inside itself, so answer
+   feedback, hints and Continue come into view in the card and the picture and the board never leave the screen */
+@media (min-width:1024px) and (min-height:521px){
+  main:has(> .ask:not([hidden]):not(.wide)) > .ask{position:sticky;top:calc(8px + var(--sp-5));max-height:calc(var(--room,70vh) + 12px - max(var(--asktop,0px),8px + var(--sp-5)));overflow-y:auto;overscroll-behavior:contain}
+}

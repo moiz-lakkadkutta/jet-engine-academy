@@ -466,7 +466,10 @@ function start() {
     svg.querySelectorAll('.lp-hi').forEach(el => el.classList.remove('lp-hi'));
     if (text !== b.say && on >= 0) return;
     const now = reduce || on < 0 || (idx > 0 && B[idx - 1].pic === b.pic);
-    if (!now && on === 0) svg.querySelectorAll('[data-at]').forEach(el => kept.has(el) || el.classList.remove('at'));   // a part that arrived by morph is already shown
+    if (!now && on === 0) {   // a part that arrived by morph is already shown
+      let off = 0; svg.querySelectorAll('[data-at]').forEach(el => kept.has(el) || (el.classList.contains('at') && ++off, el.classList.remove('at')));
+      if (off) void svg.getBoundingClientRect();   // style flush: the parts are seen without .at, so a CSS animation keyed on .at starts again below
+    }
     svg.querySelectorAll('[data-at]').forEach(el => {
       if (el.classList.contains('at') || !(now || +el.dataset.at <= on)) return;
       el.classList.add('at');
@@ -545,6 +548,16 @@ function start() {
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */
   const reveal = (el, top) => requestAnimationFrame(() => {
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.getBoundingClientRect().top : innerHeight, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
+    if (docked() && el !== askEl && askEl.contains(el)) {   // the docked question card scrolls inside itself: the picture and the board never move
+      const k = askEl.getBoundingClientRect(), lo = Math.max(k.top, 0) + 8, hi = Math.min(k.bottom, bar - 12) - 8;
+      let dy = r.bottom > hi ? r.bottom - hi : 0;
+      if (t.top - dy < lo) dy = t.top - lo;
+      if (r.top < lo && !dy) dy = r.top - lo;
+      const inCard = Math.max(-askEl.scrollTop, Math.min(dy, askEl.scrollHeight - askEl.clientHeight - askEl.scrollTop)), rest = Math.round(dy - inCard);
+      if (inCard) askEl.scrollBy({ top: inCard, behavior: reduce ? 'auto' : 'smooth' });
+      if (rest) scrollBy({ top: rest, behavior: reduce ? 'auto' : 'smooth' });   // only when the card is not where dockAsk put it (the page scrolled by hand)
+      return;
+    }
     let dy = r.bottom > bar - 12 ? r.bottom - (bar - 12) : 0;
     if (t.top - dy < 12) dy = t.top - 12;
     if (r.top < 0 && !dy) dy = r.top - 12;
@@ -555,11 +568,21 @@ function start() {
   let askReveal = null;   // the arrival reveal, run again once the picture has its final size
   /* a desktop docks the question beside the picture (player.css, lane A2): the stage at the top of the screen, as on a
      step without a question, so the board, the picture and the question are all above the bar */
+  const DOCK = '(min-width:1024px) and (min-height:521px)';   // the same query as the player.css dock
+  const docked = () => !askEl.hidden && !askEl.classList.contains('wide') && matchMedia(DOCK).matches;
+  const barSticky = () => getComputedStyle(document.querySelector('.controls')).position === 'sticky';
+  /* a phone (or a tablet) keeps the stack: the question heading just above the bar and as much of the picture as fits over
+     it; never further down than the heading (the answer box is a scroll away), never further up than the picture's top */
+  const stackAsk = () => {
+    const h = askEl.querySelector('h2'), c = document.querySelector('.controls'); if (!h || askEl.hidden || !barSticky()) return;
+    const r = h.getBoundingClientRect(), pic = picEl.hidden ? null : picEl.querySelector('svg'), lo = r.bottom - (c.getBoundingClientRect().top - 12);
+    const hi = Math.min(r.top - 12, pic ? pic.getBoundingClientRect().top - 8 : Infinity), dy = lo > 0 ? Math.min(lo, r.top - 12) : hi < 0 ? Math.max(lo, hi) : 0;
+    if (Math.round(dy)) scrollBy({ top: dy, behavior: 'auto' });
+  };
   const dockAsk = () => { if (askEl.hidden || askEl.classList.contains('wide')) return;
-    if (matchMedia('(min-width:1024px) and (min-height:521px)').matches) return scrollTo({ top: Math.max(0, $('main').getBoundingClientRect().top + scrollY - 8), behavior: 'auto' });
-    requestAnimationFrame(() => {   // a phone keeps the stack: the question itself scrolled up just above the bar, never further
-      const h = askEl.querySelector('h2'), c = document.querySelector('.controls'); if (!h || askEl.hidden || getComputedStyle(c).position !== 'sticky') return;
-      const r = h.getBoundingClientRect(), dy = Math.min(r.bottom - (c.getBoundingClientRect().top - 12), r.top - 12); if (dy > 0) scrollBy({ top: dy, behavior: 'auto' }); }); };
+    if (matchMedia(DOCK).matches) { askEl.scrollTop = 0; scrollTo({ top: Math.max(0, $('main').getBoundingClientRect().top + scrollY - 8), behavior: 'auto' });
+      return askEl.style.setProperty('--asktop', Math.max(0, askEl.getBoundingClientRect().top) + 'px'); }   // a short page that cannot scroll that far: the card ends above the bar all the same
+    requestAnimationFrame(stackAsk); };
   function renderAsk(b, i) {
     askReveal = null;
     if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
@@ -639,7 +662,11 @@ function start() {
     }
     // bring the question into view, above the control bar, and put focus on the first answer control (on an answered question: on Continue)
     const first = st.done && st.fb ? go : askEl.querySelector('.choices button, #numIn');
-    if (focusAsk) { const h = askEl.querySelector('h2'), tgt = st.done && st.fb ? go : askEl.querySelector('.row2') || askEl.querySelector('form, .choices') || askEl; reveal(tgt, h); askReveal = () => reveal(tgt, h); first?.focus({ preventScroll: true }); }
+    // a stacked (phone) question that is not yet answered: the heading just above the bar with the picture over it (dockAsk),
+    // and focus on the question itself, so a screen reader reads it and focusing scrolls nothing; Tab goes on to the answer
+    if (focusAsk) { const h = askEl.querySelector('h2'), stack = !(st.done && st.fb) && !docked() && barSticky(), tgt = st.done && st.fb ? go : askEl.querySelector('.row2') || askEl.querySelector('form, .choices') || askEl;
+      if (stack) { askReveal = stackAsk; h.focus({ preventScroll: true }); }
+      else { reveal(tgt, h); askReveal = () => reveal(tgt, h); first?.focus({ preventScroll: true }); } }
     if (!tools) return;
     LP.escClose(askEl);
     const panels = askEl.querySelector('.panels'), padEl = askEl.querySelector('.pad'), calcEl = askEl.querySelector('.calc'), hintsEl = askEl.querySelector('.hints');
@@ -687,7 +714,7 @@ function start() {
     if (pe && !pe.hidden) { const side = getComputedStyle(m).flexDirection === 'row', above = side ? 0 : pe.getBoundingClientRect().top - m.getBoundingClientRect().top; const under = bar ? 0 : c.offsetHeight;   // a short screen, where the bar scrolls with the page: picture, caption and Next on one screen
       de.style.setProperty('--picroom', Math.max(under ? 200 : 160, innerHeight - bar - under - above - 40) + 'px'); }
     const ae = document.activeElement, ask = document.querySelector('.ask');   // the bar grew (a longer caption): keep the focused answer above it
-    if (bar && ask && !ask.hidden && ae && ask.contains(ae)) { const r2 = ask.querySelector('.row2'), low = r2 && !r2.hidden && r2.getBoundingClientRect().bottom > ae.getBoundingClientRect().bottom ? r2 : ae, r = low.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: Math.min(r.bottom - top + 16, ae.getBoundingClientRect().top - 8), behavior: 'auto' }); }   // the answer and its tools (Hint) above the bar
+    if (bar && ask && !ask.hidden && ae && ask.contains(ae) && !docked()) { const r2 = ask.querySelector('.row2'), low = ae.id !== 'askq' && r2 && !r2.hidden && r2.getBoundingClientRect().bottom > ae.getBoundingClientRect().bottom ? r2 : ae, r = low.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: Math.min(r.bottom - top + 16, ae.getBoundingClientRect().top - 8), behavior: 'auto' }); }   // the answer and its tools (Hint) above the bar
     if (!bar && ae && c.contains(ae)) { const r = ae.getBoundingClientRect(); if (r.bottom > innerHeight - 6) scrollBy({ top: r.bottom - innerHeight + 10, behavior: 'auto' }); }   // a short window: a longer caption never pushes the focused control off screen
   };
   addEventListener('resize', fitRoom);

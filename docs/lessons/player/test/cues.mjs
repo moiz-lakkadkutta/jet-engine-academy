@@ -219,8 +219,8 @@ const vis = (page, v) => page.evaluate(v => { if (!window.__visHook) { window.__
 
 /* (l) an ask step at 1280×800 docks the question beside the picture: the picture, the board and the whole question card
    are on screen together, above the control bar (on arrival by ›, and opened at the step). A phone keeps the stack: the
-   question heading shows above the bar, under the whole picture when the step is opened, under part of it when › scrolls the
-   answer tools into view (renderAsk's reveal; the share is reported) */
+   question heading shows above the bar, under the whole picture when the step is opened, and on arrival by › the heading sits
+   just above the bar with as much of the picture as fits (dockAsk's stackAsk; the share is reported, at least half) */
 const M1 = 'docs/lessons/turbo/m1/watch.html?mute';
 const onScreen = page => page.evaluate(() => {
   const bar = document.querySelector('.controls').getBoundingClientRect().top, bad = [];
@@ -245,10 +245,58 @@ for (const n of [2, 5, 9, 11, 13]) {
     ok(`l: m1 step ${n} at 390 (${how}): the question heading on screen`, !q, q);
     const seen = await page.evaluate(() => { const r = document.querySelector('.pic svg').getBoundingClientRect(), bar = document.querySelector('.controls').getBoundingClientRect().top; return (Math.min(r.bottom, bar) - Math.max(r.top, 0)) / r.height; });
     if (how === 'open') ok(`l: m1 step ${n} at 390 (open): the whole picture on screen above the question`, seen > 0.99, seen.toFixed(2));
-    else { ok(`l: m1 step ${n} at 390 (next): the picture not scrolled past (part of it on screen above the question)`, seen > 0.1, seen.toFixed(2)); console.log(`REPORT l: m1 step ${n} at 390 (next): ${Math.round(seen * 100)} % of the picture on screen`); }
+    else { ok(`l: m1 step ${n} at 390 (next): at least half the picture on screen above the question`, seen >= 0.5, seen.toFixed(2)); console.log(`REPORT l: m1 step ${n} at 390 (next): ${Math.round(seen * 100)} % of the picture on screen`); }
     await ctx.close();
   }
 }
+
+/* (n) sentence 0 starts the build again with a style flush between dropping .at and adding it back, so a CSS animation keyed
+   on .at (pics/hook.js's counter) starts again: on Play, and on Play again after a pause */
+{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=8'));
+  const t = () => page.$eval('.pic svg .rise', e => { const a = e.getAnimations().find(x => x.animationName === 'fxrise'); return a ? a.currentTime : -1; });
+  await page.waitForTimeout(1500);
+  ok('n: (setup) the .at animation runs on the unplayed step', (await t()) > 1300, String(await t()));
+  await page.click('#play'); await sentence(page, 0);
+  ok('n: Play: the .at animation starts again at sentence 0', (await t()) >= 0 && (await t()) < 800, String(await t()));
+  await sentence(page, 1); await page.click('#play'); await page.waitForTimeout(1200);   // pause past 1.2 s
+  await page.click('#play'); await sentence(page, 0);
+  ok('n: Play again: it starts again once more', (await t()) >= 0 && (await t()) < 800, String(await t()));
+  ok('n: the sentence-1 part waits again', !(await shown(page, '.cueR')));
+  await ctx.close(); }
+
+/* (o) the docked question at a desktop: answering m1 step 13 (the payoff runs in the picture once Continue shows) keeps the
+   picture on screen; feedback, hints and Continue scroll inside the card, never the page. At 1280×800 and at 1024×600,
+   where the card is taller than the room (a hint, a wrong try, then the right answer) */
+for (const [w, h, fuss] of [[1280, 800, false], [1280, 800, true], [1024, 600, true]]) {
+  const { page, ctx } = await open(M1.replace('?mute', '?mute#step=12'), { width: w, height: h });
+  await page.click('#next'); await page.waitForTimeout(1200);
+  const ans = await page.evaluate(() => window.__lesson.B[12].ask.ans), y0 = await page.evaluate(() => scrollY);
+  if (fuss) { await page.click('.ask [data-t=hint]'); await page.waitForTimeout(500); await page.click(`.ask .choices button:not([data-j="${ans}"])`); await page.waitForTimeout(500); }
+  await page.click(`.ask .choices button[data-j="${ans}"]`); await page.waitForTimeout(1200);
+  const r = await page.evaluate(() => { const p = document.querySelector('.pic').getBoundingClientRect(), g = document.querySelector('.ask .go').getBoundingClientRect(), k = document.querySelector('.ask').getBoundingClientRect(), bar = document.querySelector('.controls').getBoundingClientRect().top;
+    return { pic: [p.top, p.bottom].map(Math.round), inView: p.top >= 0 && p.bottom <= bar && p.left >= 0 && p.right <= innerWidth, go: g.top >= Math.max(k.top, 0) && g.bottom <= Math.min(k.bottom, bar), y: scrollY, done: !!document.querySelector('.ask .go:not([hidden])') }; });
+  const tag = `${w}×${h}${fuss ? ', after a hint and a wrong try' : ''}`;
+  ok(`o: m1 step 13 at ${tag}: answered (Continue shows)`, r.done);
+  ok(`o: m1 step 13 at ${tag}: the picture stays inside the viewport, above the bar`, r.inView, JSON.stringify(r));
+  ok(`o: m1 step 13 at ${tag}: the page did not scroll`, r.y === y0, `${y0} -> ${r.y}`);
+  ok(`o: m1 step 13 at ${tag}: Continue is in view in the card`, r.go, JSON.stringify(r));
+  await ctx.close(); }
+
+/* (p) keyboard and screen reader: on a phone, arriving by › focuses the question (#askq) without scrolling; Tab goes on to
+   the answer box and Check (a formula step) or the first choice. At a desktop, Tab from the question reaches them too */
+for (const [n, w, h] of [[5, 390, 844], [13, 390, 844], [5, 1280, 800], [13, 1280, 800]]) {
+  const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n - 1}`), { width: w, height: h });
+  await page.click('#next'); await page.waitForTimeout(1200);
+  if (w < 1024) ok(`p: m1 step ${n} at ${w}: #askq has focus on arrival`, await page.evaluate(() => document.activeElement && document.activeElement.id === 'askq'), await page.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.tagName)));
+  else await page.focus('#askq');
+  if (w < 1024) {   // focus on the question again (as on arrival): the page holds still, the heading above the bar
+    const r = await page.evaluate(() => new Promise(res => { const q = document.querySelector('#askq'), y = scrollY; q.blur(); q.focus({ preventScroll: true });
+      setTimeout(() => res({ dy: scrollY - y, h: q.getBoundingClientRect().bottom <= document.querySelector('.controls').getBoundingClientRect().top }), 600); }));
+    ok(`p: m1 step ${n} at ${w}: focusing the question scrolls nothing and it sits above the bar`, r.dy === 0 && r.h, JSON.stringify(r)); }
+  const seq = [];
+  for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); seq.push(await page.evaluate(() => { const e = document.activeElement; return e.id === 'numIn' ? 'input' : e.matches('.ask form button[type=submit]') ? 'check' : e.matches('.ask .choices button') ? 'choice' + e.dataset.j : e.id || e.tagName; })); }
+  ok(`p: m1 step ${n} at ${w}: Tab from the question reaches the answer`, n === 5 ? seq.join() === 'input,check' : seq.join() === 'choice0,choice1', seq.join());
+  await ctx.close(); }
 
 /* (m) R7: picture text at 390 px is at least 14 px as rendered (font-size × the text's screen scale), every m1 step.
    REPORT ONLY until the picture lanes land: TODO(lane B/C/E) make a failure count once pics/hook.js, fan.js, side.js and
