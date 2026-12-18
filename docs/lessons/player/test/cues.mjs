@@ -299,12 +299,13 @@ for (const [n, w, h] of [[5, 390, 844], [13, 390, 844], [5, 1280, 800], [13, 128
   await ctx.close(); }
 
 /* (m) R7: picture text at 390 px is at least 14 px as rendered (font-size × the text's screen scale), every m1 step.
-   Measured once the picture has settled (1.1 s: after the 750 ms morph and viewBox glide), so a glide in progress does not
+   Measured once the picture has settled (1.1 s, or the picture's own data-mo + 350 ms: after the morph and viewBox glide), so a glide in progress does not
    count. The picture lanes have landed, so this now fails the run (it was report-only until then). */
 { const { page, ctx } = await open(M1, { width: 390, height: 844 });
   const n = await page.evaluate(() => window.__lesson.B.length), small = [];
   for (let i = 1; i <= n; i++) {
-    await page.evaluate(i => window.__lesson.go(i - 1), i); await page.waitForTimeout(1100);
+    await page.evaluate(i => window.__lesson.go(i - 1), i);
+    await page.waitForTimeout(Math.max(1100, 350 + (await page.evaluate(() => +(document.querySelector('.pic svg') || {}).dataset?.mo || 0))));   // settled: past this picture's own morph (data-mo)
     small.push(...(await page.$$eval('.pic svg text', (ts, i) => ts.filter(t => t.textContent.trim() && t.getBBox().width > 0).map(t => {
       const m = t.getScreenCTM(), px = parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b);
       return px < 14 ? `step ${i} "${t.textContent.trim().slice(0, 24)}" ${px.toFixed(1)} px` : null; }).filter(Boolean), i)));

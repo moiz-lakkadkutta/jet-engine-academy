@@ -101,7 +101,7 @@ const FRAME12 = frame([1, -14, 390, 334]), FS12 = 24;
    tweens say dur="750ms"): the rules for MO0 below, more specific, take over, and the unroll is simply quicker.
    No text zooms with the camera: step 8's words and the parts the voice cues later fade in over the last 30 % of the
    morph, when the frame has nearly landed (the ghosts of step 7's words fade out in its first 250 ms). */
-const MOMS = 1800, MOHOLD = 300;   // ms: the unroll, and the hold on step 7 before it
+const MOMS = 1800, MOHOLD = 300;   // ms: the unroll, and the hold on step 7 before it. The player's data-mo is the whole morph, hold included (lane R1), so the svg says MOMS + MOHOLD
 const HOLD = (MOMS + MOHOLD + 200) / 1000;   // s: the row holds still until the morph has landed, then slides at U
 const bladeAt = (x0, y0, deg = 0) => { const b = blade(T, 0, 0), c = Math.cos(deg * R), sn = Math.sin(deg * R), m = ([x, y]) => pt([x0 + x * c - y * sn, y0 + x * sn + y * c]);
   return `M${b.up.map(m).join('L')}L${[...b.lo].reverse().map(m).join('L')}Z`; };   // blade().d's commands, turned deg (screen, clockwise) about its leading edge
@@ -147,7 +147,7 @@ const INLET = o => `<line class="ax" x1="${n1(G.q[0] - 8)}" y1="${LE[1]}" x2="${
   ${cue(o, 'W1', ln('w1', 'rel', G.qu, LE) + arc('b1a', 'rel', LE, 26, 180, 180 - T.b1, 'β₁') + W1LEAD + tx('w1t', 'rel', G.qu[0] + 24, G.qu[1] + 24, o.w1 || `W₁ ${F(T.W1)} at β₁ ${F(T.b1)}°`))}`;
 
 /* step 8: ground frame (blades sliding, the air straight in), then riding with the blades (still blades, the air on the slant) */
-const SCENE = o => `<svg viewBox="0 0 392 346" data-stage="fan"${o.unroll ? ` data-mo="${MOMS}" data-mo-hold="${MOHOLD}"` : ''} class="cas" role="img" aria-label="${o.label}">${DEFS}${STYLE}${FRAME}
+const SCENE = o => `<svg viewBox="0 0 392 346" data-stage="fan"${o.unroll ? ` data-mo="${MOMS + MOHOLD}" data-mo-hold="${MOHOLD}"` : ''} class="cas" role="img" aria-label="${o.label}">${DEFS}${STYLE}${FRAME}
   ${o.ground ? `<g class="gf">
     <g class="gfrow">${rect('rowg', ROW, 'cblg')}</g>${cue(o, 'Cx', rect('upg', UP, 'cdg'))}
     <text x="4" y="22" class="cap">Seen from the ground</text></g>${o.unroll ? UNROLL : ''}
