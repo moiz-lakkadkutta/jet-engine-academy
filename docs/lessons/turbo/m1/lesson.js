@@ -20,7 +20,7 @@ const B = [
   say: 'Guess first. What does the blade’s push mostly change?' },
 
 { ch: 1, pic: P.spin, eq: [['L|spin per kg|v'], ['r|r|v', 'x|×|o', 'vt|Vθ|v']],
-  eqAt: { 0: [['vt|Vθ|v', 'm|ṁ|v']], 1: [['vt|Vθ|v', 'u1|m/s|u', 'm|ṁ|v']], 2: [['vt|Vθ|v', 'u1|m/s|u', 'm|ṁ|v', 'u2|kg/s|u']], 3: [['L|spin per kg|v'], ['r|r|v', 'x|×|o', 'vt|Vθ|v']] },
+  eqAt: { 0: [['vt|Vθ|v']], 1: [['vt|Vθ|v', 'u1|m/s|u']], 2: [['vt|Vθ|v', 'u1|m/s|u', 'm|ṁ|v', 'u2|kg/s|u']], 3: [['L|spin per kg|v'], ['r|r|v', 'x|×|o', 'vt|Vθ|v']] },
   say: 'Two symbols first. Vθ is the air’s speed around the axis: its swirl. The mass flow, ṁ, is the kilograms of air per second. The spin carried by each kilogram is its radius times its swirl, r times Vθ.',
   more: 'Look along the engine’s axis. A parcel of air sits a distance r from the centre and moves round it at Vθ. Its angular momentum per kilogram is r × Vθ. Further out, or swirling faster, means more spin. Speed along the axis does not count: it carries no spin.' },
 { ch: 1, pic: P.torque,
@@ -60,7 +60,7 @@ const B = [
   more: `The work comes from the pressure ratio and the fan’s losses. ESN 011’s fan has a polytropic efficiency of ${f(M.eFan, 3)}, which gives ${f(KJ, 2)} kJ/kg. The Practise problems use isentropic efficiency instead: the same losses, measured over the whole compression rather than step by step.` },
 { ch: 2, pic: P.cas10,
   say: `At the inlet the blade overtakes the air by the full blade speed, ${f(T.U, 1)} metres per second. At the exit the air has picked up swirl, so the blade overtakes it by less: the relative swirl Wθ₂, which is U minus Vθ₂, is ${f(T.Wt, 1)} metres per second.`,
-  more: `Relative swirl is what the blade sees. The blade moves round at U, ${f(T.U, 1)} m/s. The air now also moves round, at Vθ₂, ${f(T.Vt, 1)} m/s, in the same direction. So the blade overtakes the air by only U − Vθ₂, ${f(T.Wt, 1)} m/s, which we call Wθ₂. Think of one car overtaking another: the faster the car in front goes, the slower the overtaking car seems to pass it. In the picture, the orange arrow W₂ is the air as the blade sees it at exit, and β₂ is its angle from the axis.` },
+  more: `Relative swirl is what the blade sees. The blade moves round at U, ${f(T.U, 1)} m/s. The air now also moves round, at Vθ₂, ${f(T.Vt, 1)} m/s, in the same direction. So the blade overtakes the air by only U − Vθ₂, ${f(T.Wt, 1)} m/s, which we call Wθ₂. Think of one car overtaking another: the faster the car in front goes, the slower the overtaking car seems to pass it. In the picture, the yellow arrow W₂ is the air as the blade sees it at exit, and β₂ is its angle from the axis.` },
 { ch: 2, pic: P.cas10,
   ask: { q: `U is ${f(T.U, 1)} m/s, Vθ₂ is ${f(T.Vt, 1)} m/s and Cx is ${f(M.Cx, 1)} m/s. At what angle β₂ from the axis does the air leave the blade, as the blade sees it?`, num: T.b2, tol: 0.3, unit: '°',
     vals: [['relative swirl', T.Wt, 'm/s'], ['Cx', M.Cx, 'm/s']],
@@ -69,10 +69,11 @@ const B = [
     why: `tan⁻¹(${f(T.Wt, 1)} ÷ ${f(M.Cx, 1)}) = ${f(T.b2, 1)}°. It came in at ${f(T.b1, 1)}°. The blade turns the flow just ${f(T.turn, 1)}°, and small turns like this, made by every blade across the whole fan, are what put the ${f(MW, 1)} megawatts into the bypass air.` },
   say: 'Now the exit angle, as the blade sees it.' },
 
-{ ch: 3, pic: P.cas12, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]], eqAt: { 0: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]], 1: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]] },
+{ ch: 3, pic: P.cas12, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]], eqAt: { 0: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]], 5: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]] },
   say: `Most people expect the blade to speed the air up relative to itself. In fact the blade slows the air, as the blade sees it: from W₁, ${f(T.W1, 1)} metres per second, to W₂, ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. If the blade slows it too much against that rising pressure, the flow separates from the blade surface. The new arrow, V₂ at α₂, is the same exit air seen from the stator, which stands still. So W₂ over W₁ is ${f(T.DH, 2)}, above the limit of about ${f(M.A.DH_MIN, 2)}.`,
   more: `In the blade’s own view, the passage between two blades is a duct that widens: a diffuser. Air entering a diffuser slows down, and its static pressure rises. If the duct widens too fast, the slow air next to the walls (the boundary layer) stops and turns back: that is separation, and the losses rise sharply. The ratio W₂/W₁, here ${f(T.DH, 2)}, measures how much the blade passage slows the flow. At this tip the relative flow arrives faster than sound (relative Mach number about ${f(T.Mrel, 2)}), so much of the slowing happens suddenly, across a shock wave in the passage. The de Haller rule comes from slower, subsonic blades: at a supersonic tip the shock sets much of the loss, and designers use W₂/W₁ only as a first check.` },
-{ ch: 3, pic: P.cas13, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
+{ ch: 3, pic: P.cas13, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]],   // no number on the board: the gauge carries it, and it falls after the answer
+ 
   ask: { q: `de Haller’s rule of thumb: below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate. Our tip is at ${f(T.DH, 2)}. Spin the fan slower but demand the same work. The ratio…`, choices: ['rises', 'falls', 'stays the same'], ans: 1, hints: ['Same work, smaller U: Δh₀ = UVθ₂, so what must the swirl Vθ₂ do? And what happens to the gap U − Vθ₂?'],
     whyNot: ['A slower blade needs more swirl for the same work, so more turning and more slow-down, not less.', '', 'The work is the same, but it is now made with a lower U, so the swirl, and the triangle, must change.'],
     why: 'Slower blade, same work: the swirl Δh₀ ÷ U must grow. More turning, more slow-down, a lower W₂/W₁. In the design task you will find how slow it can go. Watch the needle as the shaft slows.' },
