@@ -8,6 +8,7 @@
     "simulator/experimental/components.js"
   ],
   "deps": [
+    "kit/ui/tokens.css",
     "kit/physics/gas.js",
     "simulator/core/engine-sim.js"
   ],
@@ -253,7 +254,7 @@
   "hash": {
     "sources": null,
     "out": null,
-    "deps": "b67870a16162a4e1ee19a986d8cb2c0d10c82dc4c84c99e87df318283542cf17"
+    "deps": "3367b016162f06491cf499ccc4969f9f0b081944830c609330a181b7b107b4fd"
   },
   "preflight": {
     "needs": [

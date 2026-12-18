@@ -7,6 +7,7 @@
     "simulator/sandbox/src/**"
   ],
   "deps": [
+    "kit/ui/tokens.css",
     "kit/physics/gas.js",
     "simulator/core/engine-sim.js",
     "simulator/experimental/components.js",
@@ -209,7 +210,7 @@
   "hash": {
     "sources": null,
     "out": null,
-    "deps": "777b8ca972acc61cb11f8a3c3b6b562924043fc67f314b3e8ee15cea056b28af"
+    "deps": "4531f3ffb6efcd308b0fcdd88c9c19cded50d7b3e980981c15f5a9e52ae85e32"
   },
   "preflight": {
     "needs": [
