@@ -168,7 +168,7 @@
       summary: `W₂/W₁ ${f(t.DH, 4)}, ${ok ? 'passes the rule' : 'fails the rule'}; turning ${f(t.turn, 1)}°; relative tip Mach ${f(t.Mrel, 2)}.`, rows: [
       row('Blade speed U', f(t.U, 1), 'm/s'), row('Swirl needed Vθ₂ = Δh₀/U', f(t.Vt, 1), 'm/s'), row('Turning β₁ − β₂', f(t.turn, 1), '°'),
       row('de Haller W₂/W₁', f(t.DH, 4), ok ? '✓ passes' : '✗ fails the rule', ok), row('Relative tip Mach', f(t.Mrel, 2), t.Mrel > 1 ? 'supersonic' : 'subsonic')] }; },
-    ask: 'Lowest fan speed', unit: 'rpm', lo: Math.floor(M.Nmin), hi: M.Nfirst + 5,
+    ask: 'Lowest fan speed', unit: 'rpm', lo: Math.ceil(M.Nmin), hi: M.Nfirst + 5,
     low: `At that speed W₂/W₁ is below ${f(M.A.DH_MIN, 2)}: the blade would have to slow the relative flow so much that the flow would likely separate from it. Go faster.`,
     high: `That passes, but you can go slower. Find the lowest speed, in 10 rpm steps, where W₂/W₁ is still at least ${f(M.A.DH_MIN, 2)}.`,
     why: `At ${f(M.Nfirst)} rpm W₂/W₁ is ${f(M.tip(M.Nfirst).DH, 4)}, just above ${f(M.A.DH_MIN, 2)}; at ${f(M.Nfirst - 10)} rpm it is ${f(M.tip(M.Nfirst - 10).DH, 4)} and fails. ESN 011 runs at ${f(M.N1)} rpm, faster than the tip alone needs, and the cost is a relative tip Mach of ${f(M.T.Mrel, 2)}: shocks, loss and noise. This task checked the tip only. Sections nearer the hub move slower, so the same work needs more swirl there; where the work is shared as a free vortex (part 5), the hub is often the hardest section for de Haller; designers usually ask the hub sections for less work. How designers share the work along the span comes in a later unit.`,
