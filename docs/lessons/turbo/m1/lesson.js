@@ -10,13 +10,47 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: fan diameter, 
   'Dixon & Hall, Fluid Mechanics and Thermodynamics of Turbomachinery, ch. 1 and 5 (Euler’s equation, de Haller)'];
 
 /* a parcel of air at radius r, swirling around the axis at Vθ: what "spin per kilogram" means */
-const SPIN = `<svg viewBox="0 0 320 230" role="img" aria-label="Looking along the engine axis: a parcel of air at radius r from the axis moves round it at swirl speed V theta. Its spin per kilogram is r times V theta."><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
-  <style>.sp text{font:16px var(--f-ui);stroke:none}.sp .k{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}.sp .a{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}.sp .o{fill:none;stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}.sp .orb{fill:var(--accent);opacity:.45;transform-origin:110px 125px;animation:orb 6s linear infinite}@keyframes orb{to{transform:rotate(-360deg)}}</style>
-  <g class="sp"><circle cx="110" cy="125" r="85" class="o"/><circle cx="110" cy="125" r="6" class="k"/><text x="62" y="152" class="k">axis</text>
-  <g data-at="1"><g class="orb"><circle cx="110" cy="40" r="4"/><circle cx="36.4" cy="167.5" r="4"/><circle cx="183.6" cy="167.5" r="4"/></g></g>
-  <g data-at="2"><line x1="110" y1="125" x2="195" y2="125" class="k" stroke-width="2.5"/><text x="146" y="146" class="k">r</text></g>
-  <g data-at="1" data-hi="2"><circle cx="195" cy="125" r="9" class="a"/><line x1="195" y1="125" x2="195" y2="45" class="a" stroke-width="3" marker-end="url(#ah2)"/><text x="204" y="72" class="a">Vθ, the swirl</text>
-  <text x="204" y="152" class="k">a parcel of air</text></g></g></svg>`;
+/* Engine pictures (owner, 2026-12-18: tie every idea to the engine, animate torque and power too).
+   FAN: ESN 011's fan from the front, turning. SIDE: the same fan from the side, air flowing through it.
+   Hub-to-tip ratio from calc.js; the blade count is drawn, not ESN 011's. Parts marked data-at / data-hi build with the
+   narration (player cuePic). */
+const ARROW = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+const PICSTYLE = `text{font:18px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round}.k{fill:var(--tri-2,var(--ink-2))}line.k,path.k,circle.k{stroke:var(--tri-2,var(--ink-2));fill:none}.a{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}path.a,line.a{fill:none}text.a,text.k{stroke:var(--stage,var(--surface))}.case{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:3}.hub{fill:var(--stage,var(--surface));stroke:var(--tri-2,var(--ink-2));stroke-width:2}.air{fill:var(--accent);opacity:.6}.ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}`;
+const FAN = (o = {}) => {
+  const cx = 130, cy = 148, R = 112, rh = R * M.rh / M.rt, nB = 18, P = (r, a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)], S = (r, a) => P(r, a).map(v => v.toFixed(1)).join(' ');
+  const blades = Array.from({ length: nB }, (_, i) => { const a = i * 2 * Math.PI / nB; return `<path d="M${S(rh, a)}Q${S((rh + R) / 2, a + 0.10)} ${S(R - 4, a + 0.26)}"/>`; }).join('');
+  const air = [[62, 0.6], [62, 2.7], [62, 4.8], [92, 1.4], [92, 3.5], [92, 5.6], [102, 0.2], [102, 2.3], [102, 4.4]].map(([r, a]) => `<circle cx="${P(r, a)[0].toFixed(1)}" cy="${P(r, a)[1].toFixed(1)}" r="4" class="air"/>`).join('');
+  const turn = o.slow ? 4.8 : 1.6, px = cx + 86, tip = P(R - 4, 0.26);
+  const om = `<path d="M${S(rh + 14, -0.5)}A${(rh + 14).toFixed(1)} ${(rh + 14).toFixed(1)} 0 0 0 ${S(rh + 14, 1.3)}" class="a" stroke-width="3" marker-end="url(#ahF)"/>`;
+  return `<svg viewBox="0 0 360 275" role="img" aria-label="${o.label}">${ARROW('ahF')}
+  <style>.fan ${PICSTYLE.replace(/}(?=.)/g, '}.fan ')}.fan .bl path{fill:none;stroke:var(--tri-3,var(--ink-3));stroke-width:8;stroke-linecap:round;opacity:.5}.fan .bl,.fan .orb{transform-origin:${cx}px ${cy}px;animation:fanturn ${turn}s linear infinite}.fan .orb{animation-duration:6s}@keyframes fanturn{to{transform:rotate(-360deg)}}</style>
+  <g class="fan"><text x="${cx}" y="18" text-anchor="middle" class="k">${o.title || 'ESN 011’s fan, from the front'}</text>
+  <circle cx="${cx}" cy="${cy}" r="${R + 4}" class="case"/><g class="bl">${blades}${o.tip ? `<g${o.tip.at == null ? '' : ` data-at="${o.tip.at}"`}><line x1="${cx}" y1="${cy}" x2="${tip[0].toFixed(1)}" y2="${tip[1].toFixed(1)}" class="k" stroke-width="2.5"/><circle cx="${tip[0].toFixed(1)}" cy="${tip[1].toFixed(1)}" r="7" class="a"/><line x1="${tip[0].toFixed(1)}" y1="${tip[1].toFixed(1)}" x2="${(tip[0] - 70 * Math.sin(0.26)).toFixed(1)}" y2="${(tip[1] - 70 * Math.cos(0.26)).toFixed(1)}" class="a" stroke-width="3" marker-end="url(#ahF)"/></g>` : ''}</g>
+  <circle cx="${cx}" cy="${cy}" r="${rh.toFixed(1)}" class="hub"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" class="k" style="stroke:none">axis</text>
+  ${o.air ? `<g data-at="${o.air.at}"><g class="orb">${air}</g></g>` : ''}
+  ${o.omega ? `<g${o.omega.at == null ? '' : ` data-at="${o.omega.at}"`}${o.omega.hi == null ? '' : ` data-hi="${o.omega.hi}"`}>${om}<text x="${cx + rh + 6}" y="${cy - rh - 10}" class="a">ω</text></g>` : ''}
+  ${o.parcel ? `<g data-at="${o.parcel.r}"><line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" class="k" stroke-width="2.5"/><text x="${cx + 52}" y="${cy + 20}" class="k">r</text></g>
+  <g data-at="${o.parcel.at}" data-hi="${o.parcel.r}"><circle cx="${px}" cy="${cy}" r="9" class="a"/><line x1="${px}" y1="${cy}" x2="${px}" y2="${cy - 78}" class="a" stroke-width="3" marker-end="url(#ahF)"/><text x="${px + 10}" y="${cy - 60}" class="a">Vθ, the swirl</text>
+  <text x="${px + 14}" y="${cy + 6}" class="k">a parcel of air</text><text x="${px + 14}" y="${cy + 26}" class="k">leaving the fan</text></g>` : ''}
+  ${(o.notes || []).map(([at, y, t, c]) => `<text x="252" y="${y}" class="${c || 'k'}"${at == null ? '' : ` data-at="${at}"`}>${t}</text>`).join('')}</g></svg>`;
+};
+const SIDE = (o = {}) => {
+  const tipY = 52, hubY = 196, bx = 190, ys = [80, 124, 168], d = 2.4;
+  const pathFor = y => `M14 ${y}L${bx - 14} ${y}` + Array.from({ length: 7 }, (_, j) => `Q${bx + 12 + j * 26} ${y + (j % 2 ? 16 : -16)} ${bx + 25 + j * 26} ${y}`).join('');
+  const dots = ys.map(y => [0, 1, 2].map(k => `<circle r="4" class="air"><animateMotion dur="${d}s" begin="${(-k * d / 3 - y / 100).toFixed(2)}s" repeatCount="indefinite" path="${pathFor(y)}"/></circle>`).join('')).join('');
+  const C = (cue, h) => cue == null ? h : `<g${cue.at == null ? '' : ` data-at="${cue.at}"`}${cue.hi == null ? '' : ` data-hi="${cue.hi}"`}>${h}</g>`;
+  return `<svg viewBox="0 0 380 262" role="img" aria-label="${o.label}">${ARROW('ahS')}
+  <style>.side ${PICSTYLE.replace(/}(?=.)/g, '}.side ')}.side .blade{fill:var(--tri-3,var(--ink-3));opacity:.55}.side .spin{transform-origin:${bx}px 124px;animation:sidespin 1.2s linear infinite}@keyframes sidespin{50%{transform:scaleX(.35)}}</style>
+  <g class="side"><text x="190" y="18" text-anchor="middle" class="k">The same fan, from the side</text>
+  <line x1="6" y1="${tipY}" x2="374" y2="${tipY}" class="case"/><line x1="6" y1="${hubY}" x2="374" y2="${hubY}" class="case"/><line x1="6" y1="${hubY + 34}" x2="374" y2="${hubY + 34}" class="ax"/><text x="8" y="${hubY + 28}" class="k">axis</text>
+  <g class="spin"><rect x="${bx - 9}" y="${tipY + 3}" width="18" height="${hubY - tipY - 6}" rx="6" class="blade"/></g><text x="${bx}" y="${hubY + 22}" text-anchor="middle" class="k">fan</text>
+  ${dots}
+  ${C(o.inCue, `<text x="12" y="${tipY - 10}" class="k">${o.inText}</text>`)}${C(o.outCue, `<text x="372" y="${tipY - 10}" text-anchor="end" class="a">${o.outText}</text>`)}
+  ${o.sameR ? C(o.sameR, `<line x1="14" y1="${tipY + 8}" x2="366" y2="${tipY + 8}" class="a" stroke-width="2" stroke-dasharray="6 5"/><text x="300" y="${tipY + 26}" text-anchor="middle" class="a">tip: r₁ = r₂</text>`) : ''}
+  ${o.torque ? C(o.torque, `<path d="M${bx + 26} ${hubY - 30}A30 74 0 0 0 ${bx + 26} ${tipY + 34}" class="a" stroke-width="3" marker-end="url(#ahS)"/><text x="${bx + 40}" y="${hubY - 44}" class="a">${o.torqueText}</text>`) : ''}
+  </g></svg>`;
+};
+const SPIN = FAN({ air: { at: 1 }, parcel: { at: 1, r: 2 }, label: 'ESN 011’s fan seen from the front, turning. The air leaving the blades swirls round the axis the same way, more slowly. A parcel of that air at radius r from the axis moves round it at swirl speed V theta. Its spin per kilogram is r times V theta.' });
 /* voice-synced triangles (player cuePic): the part appears, or blinks, when its sentence starts */
 const TRI_IN = M.svg(T, { at: { U: 0, Cx: 1, W1: 2 } });
 const TRI_WT = M.svg(T, { out: true, hideB2: true, noV2: true, wt: true, at: { Vt: 1, W2: 1, Wt: 1 }, hi: { U: 0 } });
@@ -25,7 +59,7 @@ const TRI_OUT = M.svg(T, { out: true, at: { V2: 4 }, hi: { W1: 1, W2: 1 } });
 const B = [
 { ch: 0, card: { kick: 'ESN 011 · take-off', title: 'Power the fan puts into the bypass air alone', big: `${f(MW, 1)} MW`, body: `About ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each.` },
   say: `At take-off, our engine's fan puts ${f(MW, 1)} megawatts into the bypass air alone. That is about ${f(M.cars)} car engines at full power. Where does it go?` },
-{ ch: 0, ask: { guess: true, q: 'A fan blade pushes on the air as it sweeps past. What does that push mostly change?', choices: ['The air is thrown backwards faster', 'The air is spun around the axis', 'The air is heated by friction'], ans: 1,
+{ ch: 0, pic: FAN({ label: 'ESN 011’s fan seen from the front, turning.' }), ask: { guess: true, q: 'A fan blade pushes on the air as it sweeps past. What does that push mostly change?', choices: ['The air is thrown backwards faster', 'The air is spun around the axis', 'The air is heated by friction'], ans: 1,
   whyNot: ['Most of the backward speed comes later, when the air expands through the nozzle. The blade moves across the flow, so it pushes across the flow.', '', 'Friction and shock losses heat the air a little, under a tenth of the work. The blade is built to push, not to rub.'],
   why: 'A blade is a wing moving across the flow. It pushes the air the way it moves: around the axis. The fan adds swirl, and the change in swirl measures the work. In the rotor, the static pressure rises as the air slows relative to the blade. The vanes behind it straighten the flow and raise the pressure a little more. Throwing the air backwards faster is mostly the nozzle’s job, later.' },
   say: 'Guess first. What does the blade’s push mostly change?' },
@@ -33,20 +67,26 @@ const B = [
 { ch: 1, pic: SPIN, eq: [['L|spin per kg|v'], ['r|r|v', 'x|×|o', 'vt|Vθ|v']],
   say: 'Two symbols first. Vθ is the air’s speed around the axis: its swirl. ṁ is the mass flow: kilograms of air per second. The spin carried by each kilogram is its radius times its swirl, r times Vθ.',
   more: 'Look along the engine’s axis. A parcel of air sits a distance r from the centre and moves round it at Vθ. Its angular momentum per kilogram is r × Vθ. Further out, or swirling faster, means more spin. Speed along the axis does not count: it carries no spin.' },
-{ ch: 1, eq: [['T|torque|v'], ['m|ṁ|v', 'p1|(|o', 'r2|r₂Vθ₂|v', 'mi|−|o', 'r1|r₁Vθ₁|v', 'p2|)|o']], hl: ['r2', 'r1'],
+{ ch: 1, pic: SIDE({ torque: { at: 0 }, torqueText: 'torque on the air', inCue: { at: 1 }, inText: 'spin in: r₁Vθ₁', outCue: { at: 1, hi: 2 }, outText: 'spin out: r₂Vθ₂',
+    label: 'The fan seen from the side. Air flows in, passes the blades and leaves swirling round the axis. The blades push it round: that push is the torque on the air. Spin per kilogram in: r1 times V theta 1. Spin out: r2 times V theta 2.' }),
+  eq: [['T|torque|v'], ['m|ṁ|v', 'p1|(|o', 'r2|r₂Vθ₂|v', 'mi|−|o', 'r1|r₁Vθ₁|v', 'p2|)|o']], hl: ['r2', 'r1'],
   say: 'Torque is the rate at which the blade changes that spin. Each second, ṁ kilograms arrive with r₁Vθ₁ and leave with r₂Vθ₂. So the torque on the air is ṁ times the change in spin: spin out minus spin in.',
   more: 'This is Newton’s second law for turning: torque equals the rate of change of angular momentum. In a steady flow that rate is the mass flow times the change in r × Vθ from inlet, station 1, to exit, station 2.' },
-{ ch: 1, eq: [['P|P|v'], ['T|ṁ(r₂Vθ₂ − r₁Vθ₁)|v', 'x|×|o', 'w|ω|v']],
+{ ch: 1, pic: FAN({ omega: { at: 1 }, notes: [[1, 196, 'power ='], [1, 218, 'torque × ω', 'a']], label: 'ESN 011’s fan from the front, turning at angular speed omega. Power is torque times omega.' }),
+  eq: [['P|P|v'], ['T|ṁ(r₂Vθ₂ − r₁Vθ₁)|v', 'x|×|o', 'w|ω|v']],
   more: 'Power is torque times angular speed ω, in radians per second. The board shows the torque from the last step. Divide both sides by ṁ to get the power per kilogram of air.',
   ask: { q: 'Power is torque × ω. Write the power per kilogram, P/ṁ, using ω, r₁, r₂, Vθ₁ and Vθ₂.', expr: 'w*(r2*V2 - r1*V1)', placeholder: 'e.g. ω × (…)', vars: { w: [50, 1500], r1: [0.1, 0.6], r2: [0.2, 1.4], V1: [0, 80], V2: [80, 300] },
     hints: ['Substitute the torque into P = torque × ω, then divide by ṁ.', 'ṁ cancels, leaving ω times the bracket.'],
     traps: [['w*(r2*V2 + r1*V1)', 'Change means out minus in: subtract.'], ['w*r2*V2', 'You left out what the air brings in: subtract ω r₁Vθ₁ (the change is out minus in).'], ['w*(r1*V1 - r2*V2)', 'Order: the change is out minus in. In minus out is the torque on the blade, not on the air.'], ['r2*V2 - r1*V1', 'You left out ω. Power is torque times angular speed.'], ['w*r2*V2 - r1*V1', 'Brackets: ω multiplies both terms, not only the first.']],
     why: 'P/ṁ = ω(r₂Vθ₂ − r₁Vθ₁). You just derived it.' },
   say: 'Your turn. Power is torque times the angular speed, omega. Type the power per kilogram.' },
-{ ch: 1, eq: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']], hl: ['U2', 'U1'],
+{ ch: 1, pic: FAN({ omega: {}, tip: { at: 0 }, notes: [[0, 196, 'U = ω × r', 'a'], [0, 218, 'at the tip']], label: 'ESN 011’s fan from the front, turning at omega. A point on a blade at radius r moves at U, omega times r: the blade speed.' }),
+  eq: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']], hl: ['U2', 'U1'],
   say: 'Omega times radius is just the blade speed, U. That is Euler’s equation. Work per kilogram is blade speed times swirl, out minus in. Every fan, compressor and turbine obeys it.',
   more: 'Euler’s equation needs nothing about the blade’s shape. Only the swirl the air carries in and out, and the blade speed where it happens. The shape decides how efficiently the swirl is made; Euler decides how much work it is.' },
-{ ch: 1, eq: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']], st: [],
+{ ch: 1, pic: SIDE({ inCue: { hi: 0 }, inText: 'no swirl in: Vθ₁ = 0', sameR: { at: 1 }, outCue: { at: 2 }, outText: 'swirl out: Vθ₂',
+    label: 'The fan from the side. The air arrives straight, with no swirl. At the tip it enters and leaves at the same radius. It leaves swirling.' }),
+  eq: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']], st: [],
   say: 'In our fan the air arrives with no swirl. At the tip, the air enters and leaves at the same radius, so U is the same at inlet and exit. So the work is simply U times the swirl the blade leaves in the air.',
   more: 'Why only the exit? The air arrives with no swirl, so the inlet term U₁Vθ₁ is zero. And at one radius U₁ = U₂, so a single U is enough. Whatever swirl the blade leaves in the air, times the blade speed, is the work per kilogram.' },
 
@@ -75,7 +115,7 @@ const B = [
 { ch: 3, pic: TRI_OUT, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
   say: `Most people expect the blade to speed the air up relative to itself. In fact the blade slows the air, as the blade sees it: from W₁, ${f(T.W1, 1)} metres per second, to W₂, ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. If the blade slows it too much against that rising pressure, the flow separates from the blade surface. The new grey arrow, V₂ at α₂, is the same exit air seen from the stator, which stands still.`,
   more: `In the blade’s own view, the passage between two blades is a duct that widens: a diffuser. Air entering a diffuser slows down, and its static pressure rises. If the duct widens too fast, the slow air next to the walls (the boundary layer) stops and turns back: that is separation, and the losses rise sharply. The ratio W₂/W₁, here ${f(T.DH, 2)}, measures how much the blade passage slows the flow. At this tip the relative flow arrives faster than sound (relative Mach number about ${f(T.Mrel, 2)}), so much of the slowing happens suddenly, across a shock wave in the passage. The de Haller rule comes from slower, subsonic blades: at a supersonic tip the shock sets much of the loss, and designers use W₂/W₁ only as a first check.` },
-{ ch: 3, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
+{ ch: 3, pic: FAN({ slow: true, title: 'The same fan, turning slower', label: 'ESN 011’s fan from the front, turning more slowly.' }), eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]],
   ask: { q: `de Haller’s rule of thumb: below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate. Our tip is at ${f(T.DH, 2)}. Spin the fan slower but demand the same work. The ratio…`, choices: ['rises', 'falls', 'stays the same'], ans: 1, hints: ['Same work, smaller U: Δh₀ = UVθ₂, so what must the swirl Vθ₂ do? And what happens to the gap U − Vθ₂?'],
     whyNot: ['A slower blade needs more swirl for the same work, so more turning and more slow-down, not less.', '', 'The work is the same, but it is now made with a lower U, so the swirl, and the triangle, must change.'],
     why: 'Slower blade, same work: the swirl Δh₀ ÷ U must grow. More turning, more slow-down, a lower W₂/W₁. In the design task you will find how slow it can go.' },

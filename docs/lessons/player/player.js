@@ -346,6 +346,7 @@ function start() {
      on < 0 (not playing, or the line is done) and reduced motion show everything at once. */
   function cuePic(text, on) {
     const svg = picEl.querySelector('svg'), b = B[idx]; if (!svg || !b) return;
+    if (reduce && svg.pauseAnimations) svg.pauseAnimations();   // SMIL motion (air through the fan) stops too
     if (text !== b.say && on >= 0) return;
     const now = reduce || on < 0 || (idx > 0 && B[idx - 1].pic === b.pic);
     if (!now && on === 0) svg.querySelectorAll('[data-at]').forEach(el => el.classList.remove('at'));
