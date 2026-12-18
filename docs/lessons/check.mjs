@@ -6,6 +6,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import { check as svgGolden } from './turbo/m1/test/svg-golden.mjs';
 const require = createRequire(import.meta.url);
 const root = new URL('../../', import.meta.url).pathname;
 const JetRef = require(root + 'kit/reference/reference.js');
@@ -18,6 +19,15 @@ const bad = (id, msg) => { fails++; console.log(`FAIL ${id}: ${msg}`); };
 const keysOf = it => typeof it === 'string' ? [it.split('|')[0]] : [...it.f[0], ...it.f[1]].flatMap(keysOf);
 const textOf = it => typeof it === 'string' ? [it.split('|')[1]] : [...it.f[0], ...it.f[1]].flatMap(textOf);
 const context = () => { const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(playerSrc, ctx); return ctx; };
+
+/* m1's velocity-triangle drawing keeps its recorded output for every option set in use (turbo/m1/test/svg-golden.mjs) */
+for (const k of svgGolden()) bad('m1', `calc.js svg() output changed for "${k}" (record only an approved change: node docs/lessons/turbo/m1/test/svg-golden.mjs --write)`);
+
+/* the quantity colour names (blade, swirl, axial, rel) kit/ui/tokens.css defines as --q-* */
+const QTOK = new Set([...src('kit/ui/tokens.css').matchAll(/--q-([a-z]+):/g)].map(m => m[1]));
+
+/* a lesson's pictures: pics/common.js first, then the other pics/*.js in name order (the page loads them in the same order) */
+const picFiles = dir => existsSync(root + dir + 'pics') ? ['common.js', ...readdirSync(root + dir + 'pics').filter(f => f.endsWith('.js') && f !== 'common.js').sort()].filter(f => existsSync(root + dir + 'pics/' + f)).map(f => 'pics/' + f) : [];
 
 /* the engine model at take-off, for the referee */
 const eng = Model.design(), to = Model.run(eng, Model.CONDS.takeoff, 1, Model.buildTable(eng, Model.CONDS.takeoff)), tri = Model.triangles(to, 1);
@@ -36,7 +46,7 @@ for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).f
     const dir = `docs/lessons/${area.name}/${d.name}/`;
     if (!existsSync(root + dir + 'lesson.js')) continue;
     const ctx = context();
-    try { vm.runInContext(skillsSrc, ctx); if (existsSync(root + dir + 'calc.js')) vm.runInContext(src(dir + 'calc.js'), ctx); vm.runInContext(src(dir + 'lesson.js'), ctx); }
+    try { vm.runInContext(skillsSrc, ctx); if (existsSync(root + dir + 'calc.js')) vm.runInContext(src(dir + 'calc.js'), ctx); picFiles(dir).forEach(f => vm.runInContext(src(dir + f), ctx)); vm.runInContext(src(dir + 'lesson.js'), ctx); }
     catch (e) { bad(d.name, 'does not load: ' + e.message); continue; }
     const L = ctx.LESSON; lessons++;
     if (!L || !L.steps?.length) { bad(d.name, 'no steps'); continue; }
@@ -48,6 +58,26 @@ for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).f
       if (!s.pic || (i > 0 && L.steps[i - 1].pic === s.pic)) return;
       const n = ctx.LP.sentences(s.say || '').length;
       for (const m of s.pic.matchAll(/data-(at|hi)="(\d+)"/g)) if (+m[2] >= n) bad(d.name, `step ${i + 1}: picture cue data-${m[1]}="${m[2]}" but the narration has ${n} sentence${n === 1 ? '' : 's'}`);
+    });
+    /* picture contract (player.js, the comment above cuePic), lane 0 of docs/plans/m1-visuals-2026-12-18.md:
+       data-k names a part that carries over between steps, so it is unique within its picture; data-q names a quantity
+       colour that kit/ui/tokens.css defines; a path that keeps its data-k across two neighbouring steps of the same
+       data-stage keeps its command letters (a morph can only tween like-for-like); eqAt keys are sentences of the step. */
+    const attrs = (pic, a) => [...(pic || '').matchAll(new RegExp(`<([a-z]+)\\b[^>]*\\b${a}="([^"]*)"[^>]*>`, 'g'))];
+    const stageOf = pic => (/data-stage="([^"]*)"/.exec(pic || '') || [])[1];
+    const pathsByK = pic => { const m = new Map(); for (const x of (pic || '').matchAll(/<path\b[^>]*>/g)) { const k = (/data-k="([^"]*)"/.exec(x[0]) || [])[1], d = (/\bd="([^"]*)"/.exec(x[0]) || [])[1]; if (k && d) m.set(k, d.replace(/[^A-Za-z]/g, '')); } return m; };
+    L.steps.forEach((s, i) => {
+      if (s.pic) {
+        const ks = attrs(s.pic, 'data-k').map(m => m[2]), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
+        if (dup.length) bad(d.name, `step ${i + 1}: data-k used twice in one picture: ${[...new Set(dup)].join(', ')}`);
+        for (const m of attrs(s.pic, 'data-q')) if (!QTOK.has(m[2])) bad(d.name, `step ${i + 1}: data-q="${m[2]}" is not a quantity colour in kit/ui/tokens.css (${[...QTOK].join(', ')})`);
+        const prev = i > 0 && L.steps[i - 1].pic;
+        if (prev && prev !== s.pic && stageOf(prev) && stageOf(prev) === stageOf(s.pic)) {
+          const a = pathsByK(prev), b = pathsByK(s.pic);
+          for (const [k, cmd] of b) if (a.has(k) && a.get(k) !== cmd) bad(d.name, `step ${i + 1}: path data-k="${k}" morphs from step ${i} but its commands change (${a.get(k)} → ${cmd})`);
+        }
+      }
+      if (s.eqAt) { const n = ctx.LP.sentences(s.say || '').length; Object.keys(s.eqAt).forEach(k => { if (!(+k >= 0 && +k < n)) bad(d.name, `step ${i + 1}: eqAt["${k}"] but the narration has ${n} sentence${n === 1 ? '' : 's'}`); }); }
     });
     const shown = [...L.chapters];
     let sinceAsk = 0;

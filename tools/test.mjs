@@ -15,6 +15,7 @@ const steps = [
   /* design system (kit/DESIGN.md): JetTemp anchors, lightness, contrast and colour-vision checks, tokens in step;
      JetTheme precedence and the pre-paint snippet */
   ['kit JetTemp and design tokens', ['kit/ui/test/temp.test.js'], { counted: true }],
+  ['kit quantity colours', ['kit/ui/test/quantity.test.js'], { counted: true }],
   ['kit JetTheme and pre-paint snippet', ['kit/ui/test/theme.test.js'], { counted: true }],
   /* shared 3D: kit/3d/geom.js (pure geometry), kit/ui/stage3d.js (stage shell: keyboard orbit, pixel ratio,
      frame watchdog), and kit/3d/test.mjs (geometry purity, stage.js state, 40 up + 40 down presses stay within

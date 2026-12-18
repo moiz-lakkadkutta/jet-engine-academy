@@ -339,11 +339,25 @@ function start() {
   const capOn = () => $('#cc').checked || !$('#voice').checked;
   function renderCaption(text, on = -1) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); cuePic(text, on); }
 
-  /* voice-synced pictures (owner, 2026-12-18). In a step's pic, a part marked data-at="n" draws in when sentence n of the
-     narration starts (recorded voice, browser voice or the silent caption timer alike); data-hi="n" blinks a part then.
-     The cues belong to the first step that shows the picture and to its own narration: a step that keeps the previous
-     step's picture, answer feedback and "Explain again" leave the picture whole. Sentence 0 starts the build again.
-     on < 0 (not playing, or the line is done) and reduced motion show everything at once. */
+  /* Picture cues: the one written contract (owner, 2026-12-18; docs/plans/m1-visuals-2026-12-18.md, decision D8).
+     Pictures are SVG strings a lesson builds (m1: turbo/m1/pics/*.js). The player owns all timing; a picture only marks
+     its parts. docs/lessons/check.mjs enforces the static rules (marked "checked"); player/test/cues.mjs (lane A) the rest.
+     Now:
+       data-at="n"   the part draws in when sentence n of the step's narration starts (checked: n < sentences)
+       data-hi="n"   the part is highlighted at sentence n (checked: n < sentences)
+       Cues belong to the first step that shows the picture and to its own narration; answer feedback and "Explain
+       again" leave the picture whole. Sentence 0 starts the build again. Not playing (on < 0), done, reduced motion,
+       or a step that keeps the previous step's picture: everything shows at once.
+       data-q="blade|swirl|axial|rel"   the part's quantity colour, --q-* on the stage (checked: the token exists)
+     Lane A adds (until then these attributes are inert):
+       data-stage="id" on the <svg>  two neighbouring steps with the same stage morph instead of cutting
+       data-k="id"   a part that carries over: matched by id across the morph, tweened (lines by x1/y1/x2/y2, paths by
+                     SMIL d, so a path keeps its command letters: checked), and exempt from the sentence-0 reset
+                     (checked: unique within a picture). Unmatched parts fade. Only idx +/- 1 morphs; any other jump
+                     (#step=N, chips) renders the end state.
+       step.eqAt = { n: eq }   the board becomes eq when sentence n starts (checked: n < sentences)
+       Loops (CSS animations and SMIL) unpause on every step, pause a few seconds after the line ends or after render
+       if Play is never pressed, and pause while the tab is hidden. Reduced motion: every morph jumps to its end. */
   function cuePic(text, on) {
     const svg = picEl.querySelector('svg'), b = B[idx]; if (!svg || !b) return;
     if (reduce && svg.pauseAnimations) svg.pauseAnimations();   // SMIL motion (air through the fan) stops too
