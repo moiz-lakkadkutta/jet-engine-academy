@@ -1,0 +1,40 @@
+/* Fixture for player/test/cues.mjs: a tiny lesson that exercises the picture cue contract (player.js, above cuePic).
+   Steps 1-3 share data-stage "rig" (matched data-k line, path, circles; unmatched parts; data-at cues). Step 3 has eqAt.
+   Step 4 is another stage. Steps 5 and 6 show the same picture, with a CSS loop and a SMIL loop. Not a course lesson:
+   check.mjs skips docs/lessons/player/. */
+(function () {
+'use strict';
+const rig = o => `<svg viewBox="0 0 400 260" data-stage="rig" role="img" aria-label="fixture rig ${o.n}">
+  <text x="20" y="30" class="title">Rig ${o.n}</text>
+  <line data-k="arm" ${o.armAt == null ? '' : `data-at="${o.armAt}" `}x1="20" y1="100" x2="${o.x2}" y2="100" stroke="currentColor" stroke-width="4"/>
+  <path data-k="curve" d="M20 160 Q${(20 + o.x2) / 2} ${o.qy} ${o.x2} 160" fill="none" stroke="currentColor" stroke-width="3"/>
+  <circle data-k="dot" cx="${o.x2}" cy="100" r="${o.r}" fill="currentColor"/>
+  <circle data-k="hub" cx="20" cy="100" r="6" fill="currentColor"/>
+  ${o.only}
+  <g data-at="1" class="cue1"><text x="20" y="220">first cue</text></g>
+  <g data-at="2" class="cue2"><rect x="${o.x2 - 30}" y="190" width="60" height="30" fill="none" stroke="currentColor"/></g>
+</svg>`;
+const A = rig({ n: 'A', x2: 120, qy: 120, r: 8, only: '<text class="onlyA" x="200" y="60">only in A</text>' });
+const Bp = rig({ n: 'B', x2: 260, qy: 100, r: 12, armAt: 1, only: '<rect class="onlyB" x="300" y="40" width="40" height="30" fill="currentColor"/>' });
+const C = rig({ n: 'C', x2: 340, qy: 80, r: 16, only: '' });
+const D = `<svg viewBox="0 0 300 200" data-stage="other" role="img" aria-label="fixture other"><line data-k="arm" x1="10" y1="10" x2="290" y2="190" stroke="currentColor" stroke-width="4"/><circle data-at="1" class="cueD" cx="150" cy="100" r="20" fill="currentColor"/></svg>`;
+const E = `<svg viewBox="0 0 300 200" role="img" aria-label="fixture loops"><style>@keyframes fxspin{to{transform:rotate(360deg)}}.spin{transform-origin:150px 100px;animation:fxspin 3s linear infinite}</style>
+  <rect class="spin" x="120" y="70" width="60" height="60" fill="currentColor"/>
+  <circle class="smil" cx="40" cy="100" r="10" fill="currentColor"><animate attributeName="cx" values="40;260;40" dur="4s" repeatCount="indefinite"/></circle></svg>`;
+const steps = [
+  { ch: 0, pic: A, say: 'The rig starts short. Here is the first cue. And here is the second cue.' },
+  { ch: 0, pic: Bp, say: 'Now the arm grows longer. The arm itself was already shown. The box moves with it.' },
+  { ch: 1, pic: C, eq: [['P|P|v'], ['T|T|v', 'x|×|o', 'w|ω|v']],
+    eqAt: { 0: [['P|P|v'], ['q|?|v']], 2: [['P|P|v'], ['T|T|v']] },
+    more: 'The board says it again, whole.',
+    say: 'The board starts with a question. It stays for one more sentence. Then the torque arrives. Finally omega joins it.' },
+  { ch: 1, pic: D, say: 'A different stage cuts. Its part builds on cue.' },
+  { ch: 2, pic: E, say: 'Loops run here. They keep running.' },
+  { ch: 2, pic: E, say: 'The same picture again. Still running.' }
+];
+window.LESSON = {
+  id: 'cues-fixture', v: 2, title: 'Cue fixture', tag: 'player test fixture',
+  chapters: ['Morph', 'Board', 'Loops'], steps,
+  recap: ['Pictures change in place.'], sources: ['player/test/cues.mjs']
+};
+})();

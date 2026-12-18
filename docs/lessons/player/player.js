@@ -290,12 +290,17 @@ function start() {
   const tok = s => { const [k, t, c = ''] = s.split('|'); return `<span class="tk ${c}" data-k="${k}">${subs(t)}</span>`; };
   const item = it => typeof it === 'string' ? tok(it) : `<span class="frac"><span class="num">${it.f[0].map(item).join('')}</span><span class="den">${it.f[1].map(item).join('')}</span></span>`;
   const plain = it => typeof it === 'string' ? it.split('|')[1] : `(${it.f[0].map(plain).join(' ')}) / (${it.f[1].map(plain).join(' ')})`;
-  function renderEq(b) {
-    if (!b.eq) { boardEl.classList.add('off'); eqEl.innerHTML = ''; return; }
+  /* step.eqAt = { n: eq }: while the step's own narration plays, the board is eqAt[k] for the largest k <= the sentence;
+     not playing, done, reduced motion, answer feedback or "Explain again": step.eq, the final state */
+  const eqFor = (b, on) => { if (!b.eqAt || reduce || on < 0) return b.eq; const k = Object.keys(b.eqAt).map(Number).filter(n => n <= on).sort((x, y) => y - x)[0]; return k === undefined ? b.eq : b.eqAt[k]; };
+  let eqShown = null;
+  function renderEq(b, e = eqFor(b, playing ? 0 : -1)) {   // a step that starts playing opens on its sentence-0 board
+    eqShown = e;
+    if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; return; }
     boardEl.classList.remove('off');
     const board = ghostEl.getBoundingClientRect(), old = new Map();
     eqEl.querySelectorAll('[data-k]').forEach(el => old.set(el.dataset.k, { el, r: el.getBoundingClientRect() }));
-    const [Lf, Rt] = b.eq;
+    const [Lf, Rt] = e;
     eqEl.innerHTML = Rt ? `<span class="side">${Lf.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${Rt.map(item).join('')}</span>` : `<span class="side">${Lf.map(item).join('')}</span>`;
     eqEl.setAttribute('aria-label', Rt ? `${Lf.map(plain).join(' ')} = ${Rt.map(plain).join(' ')}` : Lf.map(plain).join(' '));
     (b.hl || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('hl'));
@@ -325,11 +330,75 @@ function start() {
     $('#panR').style.transform = `translate(${200 + c}px,${50 + s}px)`;
     $('#panL text').textContent = b.pans[0]; $('#panR text').textContent = b.pans[1];
   }
-  let lastPic = null;
+  /* Keyed morph: a step next to the last one (idx +/- 1) whose picture has the same data-stage tweens its data-k parts
+     (SMIL, so they share the picture's clock) and the viewBox, fades the rest in and the old unmatched parts out.
+     Any other change (another stage, a jump, reduced motion) cuts with the short fade. */
+  const MO = 750, ease = p => { let a = 0, z = 1, t = p; for (let i = 0; i < 20; i++) { t = (a + z) / 2; if (3 * (1 - t) * (1 - t) * t * .65 + 3 * (1 - t) * t * t * .35 + t * t * t < p) a = t; else z = t; } return 3 * (1 - t) * t * t + t * t * t; };   // cubic-bezier(.65,0,.35,1), for the viewBox
+  const GEO = { line: ['x1', 'y1', 'x2', 'y2'], circle: ['cx', 'cy', 'r'], ellipse: ['cx', 'cy', 'rx', 'ry'], text: ['x', 'y'], rect: ['x', 'y', 'width', 'height'], path: ['d'] };
+  const QUIET = /^(defs|style|title|desc|animate|animateTransform|animateMotion|set)$/;
+  const kept = new WeakSet();   // parts that arrived by morph: already shown, so cuePic's sentence-0 reset leaves them be
+  const tween = (el, name, from, to, tag = 'animate', type) => {
+    if (from == null || to == null || from === to) return;
+    const a = document.createElementNS(el.namespaceURI, tag);
+    Object.entries({ attributeName: name, from, to, dur: MO + 'ms', fill: 'freeze', begin: 'indefinite', calcMode: 'spline', keyTimes: '0;1', keySplines: '.65 0 .35 1', class: 'lp-mo' }).forEach(([k, v]) => a.setAttribute(k, v));
+    if (type) a.setAttribute('type', type);
+    el.appendChild(a); a.beginElement();
+  };
+  /* the maximal parts of el that hold no matched part (those fade); the matched parts' ancestors are walked into */
+  const loose = (el, hit, out = []) => { for (const c of el.children) { if (QUIET.test(c.tagName) || hit.has(c)) continue; if ([...hit].some(h => c.contains(h))) loose(c, hit, out); else out.push(c); } return out; };
+  function morph(was, svg) {
+    const nu = new Map(), ks = new Map();   // ks: old part -> new part, same data-k and tag
+    svg.querySelectorAll('[data-k]').forEach(e => nu.set(e.dataset.k, e));
+    was.querySelectorAll('[data-k]').forEach(e => { const n = nu.get(e.dataset.k); if (n && n.tagName === e.tagName) ks.set(e, n); });
+    const fn = s => /^\s*(translate|rotate|scale)\(([^)]*)\)\s*$/.exec(s || '');
+    ks.forEach((n, o) => {
+      for (let p = n; p && p !== svg; p = p.parentElement) if (p.hasAttribute('data-at')) { p.classList.add('at'); kept.add(p); }
+      (GEO[n.tagName] || []).forEach(a => tween(n, a, o.getAttribute(a), n.getAttribute(a)));
+      const t0 = fn(o.getAttribute('transform')), t1 = fn(n.getAttribute('transform'));
+      if (t0 && t1 && t0[1] === t1[1]) tween(n, 'transform', t0[2].trim(), t1[2].trim(), 'animateTransform', t0[1]);
+    });
+    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], { duration: 450, easing: 'ease-out' }));   // new parts fade in (cued parts build with the voice)
+    const oldHit = new Set(ks.keys()), twin = el => {   // the new picture's element in el's place: the same matched part, or as many levels above one
+      if (el === was) return svg; if (ks.has(el)) return ks.get(el);
+      const d = [...oldHit].find(h => el.contains(h)); let n = ks.get(d);
+      for (let p = d; n && p !== el; p = p.parentElement) n = n.parentElement;
+      return n && svg.contains(n) ? n : svg;
+    };
+    loose(was, oldHit).forEach(o => {   // old parts with no match: moved over as ghosts, behind the new ones, faded out
+      if (o.matches('[data-at]:not(.at)')) return;
+      const host = twin(o.parentElement);
+      o.querySelectorAll('[data-at]:not(.at), .lp-mo').forEach(e => e.remove());
+      [o, ...o.querySelectorAll('*')].forEach(e => ['id', 'data-k', 'data-at', 'data-hi'].forEach(a => e.removeAttribute(a)));
+      o.style.pointerEvents = 'none'; host.insertBefore(o, host.firstChild);
+      o.animate([{ opacity: 0 }], { duration: 400, easing: 'ease-in', fill: 'forwards' }).onfinish = () => o.remove();
+    });
+    const v0 = was.getAttribute('viewBox'), v1 = svg.getAttribute('viewBox');   // LP.crop fits each picture: the frame glides, never jumps
+    if (v0 && v1 && v0 !== v1) {
+      const a = v0.split(/[\s,]+/).map(Number), z = v1.split(/[\s,]+/).map(Number), t0 = performance.now();
+      const step = t => { if (!svg.isConnected) return; const p = Math.min(1, (t - t0) / MO), e = ease(p); svg.setAttribute('viewBox', p < 1 ? a.map((v, i) => (v + (z[i] - v) * e).toFixed(1)).join(' ') : v1); if (p < 1) requestAnimationFrame(step); };
+      svg.setAttribute('viewBox', v0); requestAnimationFrame(step);
+    }
+    setTimeout(() => svg.querySelectorAll('.lp-mo').forEach(a => a.remove()), MO + 100);   // frozen at the end, then gone: the attributes already hold the end state
+  }
+  /* every step: the picture's loops run again (SMIL clock and CSS animations), so a morph never starts on a paused clock */
+  const wake = svg => {
+    if (reduce || !svg) return;
+    if (svg.unpauseAnimations) svg.unpauseAnimations();
+    svg.getAnimations({ subtree: true }).forEach(a => { if (a.animationName && a.effect && a.effect.target) a.effect.target.style.animationPlayState = 'running'; });
+  };
+  let lastPic = null, lastAt = -1;
   function renderPic(b) {
+    const near = Math.abs(idx - lastAt) === 1; lastAt = idx;
     if (!b.pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
     picEl.hidden = false;
-    if (b.pic !== lastPic) { picEl.innerHTML = b.pic; lastPic = b.pic; LP.crop(picEl.querySelector('svg')); if (!reduce) picEl.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 400 }); }
+    if (b.pic !== lastPic) {
+      const was = picEl.querySelector('svg');
+      picEl.innerHTML = b.pic; lastPic = b.pic;
+      const svg = picEl.querySelector('svg'); LP.crop(svg);
+      if (!reduce && near && was && svg && was.dataset.stage && was.dataset.stage === svg.dataset.stage) morph(was, svg);
+      else if (!reduce) picEl.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 400 });
+    }
+    wake(picEl.querySelector('svg'));
   }
   function renderCard(b) {
     if (!b.card) { cardEl.hidden = true; cardEl.innerHTML = ''; return; }
@@ -337,7 +406,8 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); cuePic(text, on); }
+  function renderCaption(text, on = -1) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); cuePic(text, on); cueEq(text, on); }
+  const cueEq = (text, on) => { const b = B[idx]; if (!b) return; const e = text === b.say ? eqFor(b, on) : b.eq; if (e !== eqShown) renderEq(b, e); };
 
   /* Picture cues: the one written contract (owner, 2026-12-18; docs/plans/m1-visuals-2026-12-18.md, decision D8).
      Pictures are SVG strings a lesson builds (m1: turbo/m1/pics/*.js). The player owns all timing; a picture only marks
@@ -363,7 +433,7 @@ function start() {
     if (reduce && svg.pauseAnimations) svg.pauseAnimations();   // SMIL motion (air through the fan) stops too
     if (text !== b.say && on >= 0) return;
     const now = reduce || on < 0 || (idx > 0 && B[idx - 1].pic === b.pic);
-    if (!now && on === 0) svg.querySelectorAll('[data-at]').forEach(el => el.classList.remove('at'));
+    if (!now && on === 0) svg.querySelectorAll('[data-at]').forEach(el => kept.has(el) || el.classList.remove('at'));   // a part that arrived by morph is already shown
     svg.querySelectorAll('[data-at]').forEach(el => {
       if (el.classList.contains('at') || !(now || +el.dataset.at <= on)) return;
       el.classList.add('at');
