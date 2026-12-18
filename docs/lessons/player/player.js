@@ -287,6 +287,7 @@ function start() {
   const B = L.steps, CH = L.chapters;
   const eqEl = $('#eq'), ghostEl = $('#ghosts'), boardEl = $('.board'), cap = $('#cap'), askEl = $('.ask'), scaleEl = $('.scale'), picEl = $('.pic'), cardEl = $('.card'), endEl = $('.end');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('main').classList.toggle('asks', B.some(b => b.ask) && B.some(b => /data-stage=/.test(b.pic || '')));   // pictures that morph: a desktop keeps the question column on every step (player.css), a fixed stage
 
   /* board */
   const subs = t => t.replace(/[₀-₉]/g, c => `<span class="sb">${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}</span>`);
@@ -304,6 +305,7 @@ function start() {
      not playing, done, reduced motion, answer feedback or "Explain again": step.eq, the final state */
   const eqFor = (b, on) => { if (!b.eqAt || reduce || on < 0) return b.eq; const k = Object.keys(b.eqAt).map(Number).filter(n => n <= on).sort((x, y) => y - x)[0]; return k === undefined ? b.eq : b.eqAt[k]; };
   let eqShown = null;
+  const BGO = 200, BMO = 750;   // the board's beats: old terms out, then the kept terms slide
   function renderEq(b, e = eqFor(b, playing ? 0 : -1)) {   // a step that starts playing opens on its sentence-0 board
     eqShown = e;
     if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; return; }
@@ -315,19 +317,31 @@ function start() {
     eqEl.setAttribute('aria-label', Rt ? `${Lf.map(plain).join(' ')} = ${Rt.map(plain).join(' ')}` : Lf.map(plain).join(' '));
     (b.hl || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('hl'));
     (b.st || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('st'));
-    const seen = new Set();
+    /* three beats, so no two terms ever pass through each other: the old terms with no place on the new board fade out where
+       they stand (BGO); then the terms that stay slide to their new places (BMO); then the new terms fade in at theirs, once
+       the sliding terms are mostly past (at once when nothing slides) */
+    const seen = new Set(), moves = [], fresh = [];
     eqEl.querySelectorAll('[data-k]').forEach(el => {
       const k = el.dataset.k; seen.add(k);
       const o = old.get(k), n = el.getBoundingClientRect();
-      if (o) { const dx = o.r.left - n.left, dy = o.r.top - n.top; if ((dx || dy) && !reduce) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.65,0,.35,1)' }); }
-      else if (!reduce) el.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 220, easing: 'ease-out', fill: 'backwards' });   // in after the old terms have gone (never two boards at once)
+      if (o) { const dx = o.r.left - n.left, dy = o.r.top - n.top; if (dx || dy) moves.push([el, dx, dy, n]); }
+      else fresh.push([el, n]);
     });
-    old.forEach(({ el, r }, k) => {
-      if (seen.has(k) || reduce || !board.width) return;
+    const gone = [...old].filter(([k]) => !seen.has(k)), hold = gone.length ? BGO : 0;
+    if (!reduce) {
+      moves.forEach(([el, dx, dy]) => el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: BMO, delay: hold, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'backwards' }));
+      // a new term waits until every sliding term has passed its place for good (sampled along the slide's easing), at least 30 % in
+      const cross = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0;
+      const at = ([, dx, dy, r], p) => { const k = 1 - ease(p); return { left: r.left + dx * k, right: r.right + dx * k, top: r.top + dy * k, bottom: r.bottom + dy * k }; };
+      const clear = r => { let p = 1; for (let i = 20; i >= 0; i--) { if (moves.some(m => cross(at(m, i / 20), r))) break; p = i / 20; } return p; };
+      fresh.forEach(([el, r]) => el.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: moves.length ? hold + BMO * Math.max(.3, clear({ left: r.left - 2, right: r.right + 2, top: r.top - 16, bottom: r.bottom + 2 })) : Math.max(hold, 220), easing: 'ease-out', fill: 'backwards' }));   // in after the old terms have gone (never two boards at once)
+    }
+    gone.forEach(([k, { el, r }]) => {
+      if (reduce || !board.width) return;
       const g = el.cloneNode(true);
       g.style.left = (r.left - board.left) + 'px'; g.style.top = (r.top - board.top) + 'px';
       ghostEl.appendChild(g);
-      g.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 250, easing: 'ease-out', fill: 'forwards' }).onfinish = () => g.remove();   // out over 250 ms
+      g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BGO, easing: 'ease-out', fill: 'forwards' }).onfinish = () => g.remove();   // out where it stood, before anything moves
     });
     eqEl.style.fontSize = ''; requestAnimationFrame(() => { const w = boardEl.clientWidth - 16, sw = eqEl.scrollWidth; if (sw > w && w > 0) eqEl.style.fontSize = (parseFloat(getComputedStyle(eqEl).fontSize) * w / sw).toFixed(1) + 'px'; });   // a long equation shrinks to fit its board, never cut
   }
@@ -347,27 +361,37 @@ function start() {
   const GEO = { line: ['x1', 'y1', 'x2', 'y2'], circle: ['cx', 'cy', 'r'], ellipse: ['cx', 'cy', 'rx', 'ry'], text: ['x', 'y'], rect: ['x', 'y', 'width', 'height'], path: ['d'] };
   const QUIET = /^(defs|style|title|desc|animate|animateTransform|animateMotion|set)$/;
   const kept = new WeakSet();   // parts that arrived by morph: already shown, so cuePic's sentence-0 reset leaves them be
-  const tween = (el, name, from, to, tag = 'animate', type) => {
+  /* a tween of mo ms whose first hold ms keep the old value (data-mo-hold): values from;from;to, so the old geometry shows
+     during the hold (a SMIL begin offset would show the new attribute until it starts) */
+  const tween = (el, name, from, to, tag = 'animate', type, mo = MO, hold = 0) => {
     if (from == null || to == null || from === to) return;
-    const a = document.createElementNS(el.namespaceURI, tag);
-    Object.entries({ attributeName: name, from, to, dur: MO + 'ms', fill: 'freeze', begin: 'indefinite', calcMode: 'spline', keyTimes: '0;1', keySplines: '.65 0 .35 1', class: 'lp-mo' }).forEach(([k, v]) => a.setAttribute(k, v));
+    const a = document.createElementNS(el.namespaceURI, tag), h = Math.min(.9, hold / mo).toFixed(4);
+    Object.entries({ attributeName: name, dur: mo + 'ms', fill: 'freeze', begin: 'indefinite', calcMode: 'spline', class: 'lp-mo',
+      ...(hold > 0 ? { values: `${from};${from};${to}`, keyTimes: `0;${h};1`, keySplines: '0 0 1 1;.65 0 .35 1' } : { from, to, keyTimes: '0;1', keySplines: '.65 0 .35 1' }) }).forEach(([k, v]) => a.setAttribute(k, v));
     if (type) a.setAttribute('type', type);
     el.appendChild(a); a.beginElement();
   };
   /* the maximal parts of el that hold no matched part (those fade); the matched parts' ancestors are walked into */
   const loose = (el, hit, out = []) => { for (const c of el.children) { if (QUIET.test(c.tagName) || hit.has(c)) continue; if ([...hit].some(h => c.contains(h))) loose(c, hit, out); else out.push(c); } return out; };
+  /* A picture sets the morph INTO itself on its root <svg> (lane R1's hook; reduced motion never morphs, so ignores both):
+       data-mo="ms"       the whole morph, from Next to the end state (default MO, 750). With data-mo, the new unmatched parts
+                          fade in over its last 30 %, so new labels arrive once the geometry has nearly settled.
+       data-mo-hold="ms"  the old geometry (and the frame) holds still that long while the old parts fade, then the tween runs
+                          over the rest of data-mo. */
+  const moOf = svg => { const mo = Math.max(200, +svg.dataset.mo || MO), hold = Math.max(0, Math.min(+svg.dataset.moHold || 0, mo - 200)); return { mo, hold, set: !!+svg.dataset.mo }; };
   function morph(was, svg) {
+    const { mo, hold, set } = moOf(svg), run = mo - hold;
     const nu = new Map(), ks = new Map();   // ks: old part -> new part, same data-k and tag
     svg.querySelectorAll('[data-k]').forEach(e => nu.set(e.dataset.k, e));
     was.querySelectorAll('[data-k]').forEach(e => { const n = nu.get(e.dataset.k); if (n && n.tagName === e.tagName) ks.set(e, n); });
     const fn = s => /^\s*(translate|rotate|scale)\(([^)]*)\)\s*$/.exec(s || '');
     ks.forEach((n, o) => {
       for (let p = n; p && p !== svg; p = p.parentElement) if (p.hasAttribute('data-at')) { p.classList.add('at'); kept.add(p); }
-      (GEO[n.tagName] || []).forEach(a => tween(n, a, o.getAttribute(a), n.getAttribute(a)));
+      (GEO[n.tagName] || []).forEach(a => tween(n, a, o.getAttribute(a), n.getAttribute(a), 'animate', undefined, mo, hold));
       const t0 = fn(o.getAttribute('transform')), t1 = fn(n.getAttribute('transform'));
-      if (t0 && t1 && t0[1] === t1[1]) tween(n, 'transform', t0[2].trim(), t1[2].trim(), 'animateTransform', t0[1]);
+      if (t0 && t1 && t0[1] === t1[1]) tween(n, 'transform', t0[2].trim(), t1[2].trim(), 'animateTransform', t0[1], mo, hold);
     });
-    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
+    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .3, delay: mo * .7, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
     const oldHit = new Set(ks.keys()), twin = el => {   // the new picture's element in el's place: the same matched part, or as many levels above one
       if (el === was) return svg; if (ks.has(el)) return ks.get(el);
       const d = [...oldHit].find(h => el.contains(h)); let n = ks.get(d);
@@ -385,11 +409,11 @@ function start() {
     const v0 = was.getAttribute('viewBox'), v1 = svg.getAttribute('viewBox');   // LP.crop fits each picture: the frame glides, never jumps
     if (v0 && v1 && v0 !== v1) {
       const a = v0.split(/[\s,]+/).map(Number), z = v1.split(/[\s,]+/).map(Number), t0 = performance.now();
-      const step = t => { if (!svg.isConnected) return; const p = Math.min(1, (t - t0) / MO), e = ease(p); svg.setAttribute('viewBox', p < 1 ? a.map((v, i) => (v + (z[i] - v) * e).toFixed(1)).join(' ') : v1); if (p < 1) requestAnimationFrame(step); else svg.style.aspectRatio = ''; };
+      const step = t => { if (!svg.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - hold) / run)), e = ease(p); svg.setAttribute('viewBox', p < 1 ? a.map((v, i) => (v + (z[i] - v) * e).toFixed(1)).join(' ') : v1); if (p < 1) requestAnimationFrame(step); else svg.style.aspectRatio = ''; };
       svg.style.aspectRatio = `${z[2]} / ${z[3]}`;   // the box takes its final shape at once (the frame glides inside it): nothing below it moves during the glide
       svg.setAttribute('viewBox', v0); requestAnimationFrame(step);
     }
-    setTimeout(() => svg.querySelectorAll('.lp-mo').forEach(a => a.remove()), MO + 100);   // frozen at the end, then gone: the attributes already hold the end state
+    setTimeout(() => svg.querySelectorAll('.lp-mo').forEach(a => a.remove()), mo + 100);   // frozen at the end, then gone: the attributes already hold the end state
   }
   /* every step: the picture's loops run again (SMIL clock and CSS animations), so a morph never starts on a paused clock */
   const wake = svg => {
@@ -442,7 +466,7 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); scrollCap(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
+  function renderCaption(text, on = -1) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); scrollCap(); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
   /* the caption box holds three lines (player.css) and scrolls inside itself: the sentence being spoken in the middle of it
      (its start at the top when it is longer than the box); the whole line, or none spoken, from the top */
   const scrollCap = () => { const s = cap.querySelector('.s.on'); if (cap.scrollHeight <= cap.clientHeight + 1) return;
@@ -450,6 +474,9 @@ function start() {
       const first = Math.floor((cap.scrollTop + r.top - c.top) / lh + .01), n = Math.max(1, Math.round(r.height / lh)), rows = Math.round(cap.clientHeight / lh);
       top = (first - Math.max(0, Math.floor((rows - n) / 2))) * lh; }
     cap.scrollTo({ top: Math.max(0, Math.round(top)), behavior: reduce || !s ? 'auto' : 'smooth' }); };
+  /* the caption window fades at an edge with hidden text beyond it (player.css): on every scroll, and on every redraw */
+  const capEdge = () => { const more = cap.scrollHeight > cap.clientHeight + 1; cap.classList.toggle('up', more && cap.scrollTop > 1); cap.classList.toggle('down', more && cap.scrollTop + cap.clientHeight < cap.scrollHeight - 1); };
+  cap.addEventListener('scroll', capEdge, { passive: true });
   const cueEq = (text, on) => { const b = B[idx]; if (!b) return; const e = text === b.say ? eqFor(b, on) : b.eq; if (e !== eqShown) renderEq(b, e); };
 
   /* Picture cues: the one written contract (owner, 2026-12-18; docs/plans/m1-visuals-2026-12-18.md, decision D8).
@@ -471,6 +498,8 @@ function start() {
                      (checked: unique within a picture). Unmatched parts fade. Only idx +/- 1 morphs; any other jump
                      (#step=N, chips) renders the end state.
        step.eqAt = { n: eq }   the board becomes eq when sentence n starts (checked: n < sentences)
+       data-mo="ms", data-mo-hold="ms" on the <svg> (lane R1)   the morph INTO this picture lasts data-mo (default 750), the
+                     old geometry held still for the first data-mo-hold, new parts fading in over the last 30 % (moOf)
        Loops (CSS animations and SMIL) unpause on every step, pause a few seconds after the line ends or after render
        if Play is never pressed, and pause while the tab is hidden. Reduced motion: every morph jumps to its end. */
   function cuePic(text, on) {
@@ -561,6 +590,7 @@ function start() {
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */
   const reveal = (el, top) => requestAnimationFrame(() => {
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.getBoundingClientRect().top : innerHeight, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
+    if (dstack() && el !== askEl && askEl.contains(el)) return cardTo(el, top);   // a phone's answered card: inside it, the page holds still
     if (docked() && el !== askEl && askEl.contains(el)) {   // the docked question card scrolls inside itself: the picture and the board never move
       const k = askEl.getBoundingClientRect(), lo = Math.max(k.top, 0) + 8, hi = Math.min(k.bottom, bar - 12) - 8;
       let dy = r.bottom > hi ? r.bottom - hi : 0;
@@ -586,18 +616,45 @@ function start() {
   const barSticky = () => getComputedStyle(document.querySelector('.controls')).position === 'sticky';
   /* a phone (or a tablet) keeps the stack: the question heading just above the bar and as much of the picture as fits over
      it; never further down than the heading (the answer box is a scroll away), never further up than the picture's top */
-  const stackAsk = () => {
+  const stackAsk = pin => {
     const h = askEl.querySelector('h2'), c = document.querySelector('.controls'); if (!h || askEl.hidden || !barSticky()) return;
     const r = h.getBoundingClientRect(), pic = picEl.hidden ? null : picEl.querySelector('svg'), lo = r.bottom - (c.getBoundingClientRect().top - 12);
-    const hi = Math.min(r.top - 12, pic ? pic.getBoundingClientRect().top - 8 : Infinity), dy = lo > 0 ? Math.min(lo, r.top - 12) : hi < 0 ? Math.max(lo, hi) : 0;
+    const hi = Math.min(r.top - 12, pic ? pic.getBoundingClientRect().top - 8 : Infinity);
+    let dy = lo > 0 ? Math.min(lo, r.top - 12) : hi < 0 ? Math.max(lo, hi) : 0;
+    // arrived by a step (pin): the stage where every other step puts it (go_), so the picture holds still; lower only as far as the heading needs
+    if (pin === true) { dy = $('main').getBoundingClientRect().top - 8; if (lo - dy > 0) dy = Math.min(lo, r.top - 12); }
     if (Math.round(dy)) scrollBy({ top: dy, behavior: 'auto' });
   };
   const dockAsk = () => { if (askEl.hidden || askEl.classList.contains('wide')) return;
     if (matchMedia(DOCK).matches) { askEl.scrollTop = 0; scrollTo({ top: Math.max(0, $('main').getBoundingClientRect().top + scrollY - 8), behavior: 'auto' });
       return askEl.style.setProperty('--asktop', Math.max(0, askEl.getBoundingClientRect().top) + 'px'); }   // a short page that cannot scroll that far: the card ends above the bar all the same
-    requestAnimationFrame(stackAsk); };
+    if (!focusAsk) requestAnimationFrame(stackAsk); };   // arriving by a step, go_ runs askReveal (stackAsk pinned, or fitDone) once the layout settles
+  /* a phone (any stacked question) once it is answered: the feedback names something in the picture ("watch the needle"),
+     so the page puts the whole picture at the top of the screen and the card under it becomes a window down to the bar
+     (player.css .ask.dstack, at least DMIN tall) that scrolls inside itself to the feedback's first line and, when it fits,
+     Continue; the rest of the card is a scroll away inside it, and › in the bar goes on too */
+  const DMIN = 220;
+  const dstack = () => !askEl.hidden && askEl.classList.contains('dstack');
+  const cardTo = (el, top = el) => {   // scroll the answered card (never the page) so el shows, top's first line first
+    const k = askEl.getBoundingClientRect(), y = e => e.getBoundingClientRect().top - k.top + askEl.scrollTop, room = askEl.clientHeight, pad = 12;
+    let s = y(el) + el.getBoundingClientRect().height + pad - room; if (y(top) - pad < s) s = y(top) - pad;
+    s = Math.max(0, Math.min(Math.round(s), askEl.scrollHeight - room)); if (Math.abs(s - askEl.scrollTop) > 1) askEl.scrollTo({ top: s, behavior: reduce ? 'auto' : 'smooth' });
+  };
+  const fitDone = () => {
+    if (askEl.hidden || docked() || !barSticky() || askEl.classList.contains('wide')) return false;
+    askEl.classList.add('dstack');
+    const bar = document.querySelector('.controls').getBoundingClientRect().top, k = askEl.getBoundingClientRect(), p = picEl.hidden ? null : picEl.getBoundingClientRect();
+    let dy = (p ? p.top : k.top) - 8, room = bar - 8 - (k.top - dy);   // the picture's top 8 px under the screen's top
+    if (room < DMIN) { dy += DMIN - room; room = DMIN; }   // a picture too tall for both: the card keeps DMIN, the picture's top goes first
+    const to = Math.max(0, Math.round(scrollY + dy));   // where the page goes, fixed now: the shorter card may pull the page up first
+    askEl.style.setProperty('--doneroom', Math.floor(room) + 'px');
+    const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go');
+    cardTo(go && !go.hidden ? go : fb, fb && !fb.hidden ? fb : go);
+    if (Math.abs(to - scrollY) > 0.5) scrollTo({ top: to, behavior: reduce ? 'auto' : 'smooth' });
+    return true;
+  };
   function renderAsk(b, i) {
-    askReveal = null;
+    askReveal = null; askEl.classList.remove('dstack'); askEl.style.removeProperty('--doneroom'); askEl.scrollTop = 0;
     if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
     const a = b.ask, st = work[i] || (work[i] = { strokes: [], text: '', calc: '', tries: 0, hints: 0 });
     askEl.hidden = false;
@@ -616,7 +673,7 @@ function start() {
     const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn');
     fb.id = 'askfb' + i; if (numIn) numIn.setAttribute('aria-describedby', 'askq askfb' + i);   // the feedback is read with the box
     if (a.expr) LP.bindSymkeys(askEl, numIn);
-    const show = () => reveal(go.hidden ? fb : go, fb);
+    const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     const finish = (ok, lead) => { st.done = true; if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
@@ -678,12 +735,13 @@ function start() {
     // a stacked (phone) question that is not yet answered: the heading just above the bar with the picture over it (dockAsk),
     // and focus on the question itself, so a screen reader reads it and focusing scrolls nothing; Tab goes on to the answer
     if (focusAsk) { const h = askEl.querySelector('h2'), stack = !(st.done && st.fb) && !docked() && barSticky(), tgt = st.done && st.fb ? go : askEl.querySelector('.row2') || askEl.querySelector('form, .choices') || askEl;
-      if (stack) { askReveal = stackAsk; h.focus({ preventScroll: true }); }
+      if (stack) { askReveal = () => stackAsk(true); h.focus({ preventScroll: true }); }
+      else if (st.done && st.fb && !docked() && barSticky()) { askEl.classList.add('dstack'); askReveal = fitDone; first?.focus({ preventScroll: true }); }   // back on an answered question on a phone: as it was left
       else { reveal(tgt, h); askReveal = () => reveal(tgt, h); first?.focus({ preventScroll: true }); } }
     if (!tools) return;
     LP.escClose(askEl);
     const panels = askEl.querySelector('.panels'), padEl = askEl.querySelector('.pad'), calcEl = askEl.querySelector('.calc'), hintsEl = askEl.querySelector('.hints');
-    const layout = () => { const n = !padEl.hidden + !calcEl.hidden; panels.classList.toggle('two', n === 2); askEl.classList.toggle('wide', n > 0); };
+    const layout = () => { const n = !padEl.hidden + !calcEl.hidden; panels.classList.toggle('two', n === 2); askEl.classList.toggle('wide', n > 0); if (n) askEl.classList.remove('dstack'); };
     const showHints = () => { hintsEl.hidden = st.hints === 0; hintsEl.innerHTML = a.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); const hb = askEl.querySelector('[data-t=hint]'); if (hb) { hb.textContent = st.hints >= a.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${a.hints.length}`; if (st.hints >= a.hints.length) { hb.setAttribute('aria-disabled', 'true'); hb.classList.add('off'); } } };   // stays focusable: the keyboard user is not dropped to the page
     if (a.hints) showHints();
     askEl.querySelectorAll('.tool').forEach(t => t.onclick = () => {
@@ -730,7 +788,7 @@ function start() {
       const low = bar && !side && !(!askEl.hidden && !docked()) ? Math.max(0, m.getBoundingClientRect().top - 8) : 0;
       de.style.setProperty('--picroom', Math.max(under ? 200 : 160, innerHeight - bar - under - above - low - 40) + 'px'); }
     const ae = document.activeElement, ask = document.querySelector('.ask');   // the bar grew (a longer caption): keep the focused answer above it
-    if (bar && ask && !ask.hidden && ae && ask.contains(ae) && !docked()) { const r2 = ask.querySelector('.row2'), low = ae.id !== 'askq' && r2 && !r2.hidden && r2.getBoundingClientRect().bottom > ae.getBoundingClientRect().bottom ? r2 : ae, r = low.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: Math.min(r.bottom - top + 16, ae.getBoundingClientRect().top - 8), behavior: 'auto' }); }   // the answer and its tools (Hint) above the bar
+    if (bar && ask && !ask.hidden && ae && ask.contains(ae) && !docked() && !dstack()) { const r2 = ask.querySelector('.row2'), low = ae.id !== 'askq' && r2 && !r2.hidden && r2.getBoundingClientRect().bottom > ae.getBoundingClientRect().bottom ? r2 : ae, r = low.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: Math.min(r.bottom - top + 16, ae.getBoundingClientRect().top - 8), behavior: 'auto' }); }   // the answer and its tools (Hint) above the bar
     if (!bar && ae && c.contains(ae)) { const r = ae.getBoundingClientRect(); if (r.bottom > innerHeight - 6) scrollBy({ top: r.bottom - innerHeight + 10, behavior: 'auto' }); }   // a short window: a longer caption never pushes the focused control off screen
   };
   addEventListener('resize', fitRoom);

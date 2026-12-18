@@ -335,15 +335,16 @@
 .pic svg .lp-hi{filter:drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent))}
 .tk.lp-hi{text-decoration:underline 3px currentColor;text-underline-offset:.16em;text-decoration-skip-ink:none}
 @media (min-width:1024px) and (min-height:521px){
-  main:has(> .ask:not([hidden]):not(.wide)){display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-rows:repeat(4,auto) 1fr;column-gap:var(--sp-5);row-gap:0;align-items:start;align-content:start;justify-items:center}
-  main:has(> .ask:not([hidden]):not(.wide)) > :not(.ask){grid-column:1;margin-bottom:var(--sp-4)}
-  main:has(> .ask:not([hidden]):not(.wide)) > .ask{grid-column:2;grid-row:1 / 6;justify-self:stretch;max-width:none}
+  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))){display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-rows:repeat(4,auto) 1fr;column-gap:var(--sp-5);row-gap:0;align-items:start;align-content:start;justify-items:center}
+  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))) > :not(.ask){grid-column:1;margin-bottom:var(--sp-4)}
+  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))) > .ask{grid-column:2;grid-row:1 / 6;justify-self:stretch;max-width:none}
+  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))) > .end{grid-column:1 / -1}
 }
 
 /* lane pplay: the docked question card (dockAsk) holds still beside the picture and scrolls inside itself, so answer
    feedback, hints and Continue come into view in the card and the picture and the board never leave the screen */
 @media (min-width:1024px) and (min-height:521px){
-  main:has(> .ask:not([hidden]):not(.wide)) > .ask{position:sticky;top:calc(8px + var(--sp-5));max-height:calc(var(--room,70vh) + 12px - max(var(--asktop,0px),8px + var(--sp-5)));overflow-y:auto;overscroll-behavior:contain}
+  main > .ask:not([hidden]):not(.wide){position:sticky;top:calc(8px + var(--sp-5));max-height:calc(var(--room,70vh) + 12px - max(var(--asktop,0px),8px + var(--sp-5)));overflow-y:auto;overscroll-behavior:contain}
 }
 
 /* gate 3, lane F1 (player.js qOf, fitRoom, flip, scrollCap): board quantities in their picture colours; a stage that holds
@@ -361,3 +362,27 @@
    being spoken (player.js scrollCap); a six-sentence step no longer pushes the bar up over the picture */
 .controls .caption p{--capl:3;height:calc(var(--capl) * 1lh);max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 @media (max-width:600px){.controls .caption p{--capl:4}}
+
+/* gate 3 round 3, lane R1 (player.js renderEq, moOf, fitDone, capEdge): a fixed stage, an answered question that leaves
+   the picture in view on a phone, a caption window that shows it scrolls.
+   A desktop lesson with questions and morphing pictures keeps the question column on EVERY step (main.asks, above; other
+   lessons dock it only while a question shows), so the board and the picture
+   sit in the same place and at the same size whether or not a card is docked beside them. A step without a board keeps the
+   board's slot (an empty board, never display:none) when its picture is on a stage (data-stage: it morphs from or into a
+   step with a board), so the picture never moves up or down with it; a lone picture and the end screen drop it. */
+.board.off{display:flex;visibility:hidden}
+main:not(:has(> .pic:not([hidden]) > svg[data-stage])) > .board.off{display:none}   /* a picture on no stage never morphs: it takes the room */
+main:has(> .end:not([hidden])) > .board{display:none}
+/* a phone, once the question is answered: the card below the whole picture scrolls inside itself (player.js fitDone), the
+   feedback's first line and Continue in it, so what the feedback says to watch stays on screen */
+.ask.dstack{max-height:var(--doneroom,60vh);overflow-y:auto;overscroll-behavior:contain}
+/* the caption window fades at an edge where more text is hidden (player.js capEdge), so a clipped line reads as scrollable */
+.controls .caption p{--mt:0px;--mb:0px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%)}
+.controls .caption p.up{--mt:.75lh}
+.controls .caption p.down{--mb:.75lh}
+/* a phone keeps one stage for every step, so a question's heading must fit under the picture without moving it: the stage
+   packs tighter there (less air above the board, between the parts and inside the card's top) */
+@media (max-width:600px) and (min-height:521px){
+  #lesson-main.asks{gap:var(--sp-3);padding-top:var(--sp-2)}
+  #lesson-main.asks > .ask{padding-top:var(--sp-4)}
+}

@@ -2,7 +2,8 @@
    Steps 1-3 share data-stage "rig" (matched data-k line, path, circles; unmatched parts; data-at cues). Step 3 has eqAt.
    Step 4 is another stage. Steps 5 and 6 show the same picture, with a CSS loop and a SMIL loop. Step 7 highlights
    (data-hi) a swirl part (data-q) and a part with no quantity, under a board with a Vθ and a U term. Step 8 has a CSS
-   animation keyed on .at at sentence 0. Step 9 colours its board terms by quantity. Not a course lesson:
+   animation keyed on .at at sentence 0. Step 9 colours its board terms by quantity. Steps 10 and 11 share data-stage "slow":
+   step 11 sets its own morph (data-mo 1800 ms, data-mo-hold 300 ms) and brings a new label. Not a course lesson:
    check.mjs skips docs/lessons/player/. */
 (function () {
 'use strict';
@@ -29,6 +30,12 @@ const H = `<svg viewBox="0 0 300 200" role="img" aria-label="fixture highlight">
 /* step 8: a CSS animation keyed on .at (the way pics/hook.js counts up), which must start again whenever sentence 0 does */
 const R = `<svg viewBox="0 0 300 200" role="img" aria-label="fixture restart"><style>@keyframes fxrise{from{opacity:.4}to{opacity:1}}.rise.at{animation:fxrise 20s linear}</style>
   <rect class="rise" data-at="0" x="100" y="60" width="100" height="80" fill="currentColor"/><g data-at="1" class="cueR"><circle cx="40" cy="100" r="10" fill="currentColor"/></g></svg>`;
+/* steps 10-11: a long morph with a hold (player.js moOf): the arm holds at 120 for 300 ms, then grows to 300 by 1800 ms; the
+   label .slowB is new and fades in over the last 30 % */
+const slow = o => `<svg viewBox="0 0 400 200" data-stage="slow"${o.mo ? ` data-mo="${o.mo}" data-mo-hold="${o.hold}"` : ''} role="img" aria-label="fixture slow ${o.n}">
+  <line data-k="arm" x1="20" y1="100" x2="${o.x2}" y2="100" stroke="currentColor" stroke-width="4"/>
+  <circle data-k="hub" cx="20" cy="100" r="6" fill="currentColor"/>${o.only}</svg>`;
+const S1 = slow({ n: 'A', x2: 120, only: '' }), S2 = slow({ n: 'B', x2: 300, mo: 1800, hold: 300, only: '<text class="slowB" x="200" y="150">opened</text>' });
 const steps = [
   { ch: 0, pic: A, say: 'The rig starts short. Here is the first cue. And here is the second cue.' },
   { ch: 0, pic: Bp, say: 'Now the arm grows longer. The arm itself was already shown. The box moves with it.' },
@@ -43,7 +50,9 @@ const steps = [
   { ch: 2, pic: R, say: 'The block rises from the start. Then a dot joins it.' },
   /* step 9: board quantity colours (player.js qOf): ωr₂ blade, r₂Vθ₂ swirl (a product takes its velocity's colour), Cx axial,
      W₁ rel, ṁ and Δh₀ ink; r₂Vθ₂ and Δh₀ highlighted ("now"), which keeps their colours */
-  { ch: 2, pic: H, eq: [['dh|Δh₀|v'], ['U|ωr₂|v', 'V|r₂Vθ₂|v', 'mi|−|o', 'c|Cx|v', 'w|W₁|v', 'm|ṁ|v']], hl: ['V', 'dh'], say: 'Every term in its colour. The highlight keeps it.' }
+  { ch: 2, pic: H, eq: [['dh|Δh₀|v'], ['U|ωr₂|v', 'V|r₂Vθ₂|v', 'mi|−|o', 'c|Cx|v', 'w|W₁|v', 'm|ṁ|v']], hl: ['V', 'dh'], say: 'Every term in its colour. The highlight keeps it.' },
+  { ch: 2, pic: S1, say: 'A short arm.' },
+  { ch: 2, pic: S2, say: 'It opens slowly, after a pause.' }
 ];
 window.LESSON = {
   id: 'cues-fixture', v: 2, title: 'Cue fixture', tag: 'player test fixture',

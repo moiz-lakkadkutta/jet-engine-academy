@@ -396,6 +396,103 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   ok('t: fixture A→B picture: never the ghost and the new part both above 0.5 opacity', both.length === 0, JSON.stringify(both.slice(0, 3)));
   await ctx.close(); }
 
+/* (u) a picture sets its own morph (lane R1's hook, player.js moOf): fixture 10→11 has data-mo 1800 and data-mo-hold 300.
+   The arm and the frame hold still through the hold, the arm is still mid-tween at 900 ms, it ends exactly at 300; the new
+   label waits for the last 30 %. Reduced motion ignores both: the end state at once */
+{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=10'));
+  await settle(page);
+  const s = await page.evaluate(() => new Promise(res => {
+    const out = [], t0 = performance.now(), op = e => { let o = 1; for (let x = e; x && x.tagName !== 'svg'; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o; };
+    document.querySelector('#next').click();
+    const f = () => { const v = document.querySelector('.pic svg'), l = v.querySelector('[data-k="arm"]'), b = v.querySelector('.slowB');
+      out.push({ t: performance.now() - t0, x2: l.x2.animVal.value, vb: v.getAttribute('viewBox'), lab: b ? op(b) : 0 }); if (performance.now() - t0 < 2100) requestAnimationFrame(f); else res(out); };
+    requestAnimationFrame(f); }));
+  const hold = s.filter(x => x.t < 260), at = ms => s.reduce((a, x) => Math.abs(x.t - ms) < Math.abs(a.t - ms) ? x : a), end = s[s.length - 1];
+  ok('u: data-mo-hold: the arm holds at its old length through the hold', hold.length > 3 && hold.every(x => x.x2 === 120), JSON.stringify(hold.map(x => [Math.round(x.t), +x.x2.toFixed(1)])));
+  ok('u: data-mo-hold: the frame (viewBox) holds still through the hold', new Set(hold.map(x => x.vb)).size === 1, [...new Set(hold.map(x => x.vb))].join(' | '));
+  ok('u: data-mo: the arm is still mid-tween at 900 ms', at(900).x2 > 125 && at(900).x2 < 295, JSON.stringify(at(900)));
+  ok('u: data-mo: the arm ends at 300', end.x2 === 300 && s.filter(x => x.t > 1850).every(x => x.x2 === 300), JSON.stringify(end));
+  ok('u: data-mo: the new label is still hidden at 60 % of the morph', s.filter(x => x.t < 1800 * .6).every(x => x.lab < 0.05), JSON.stringify(at(1000)));
+  ok('u: data-mo: the new label is in by the end', end.lab > 0.99, JSON.stringify(end));
+  ok('u: data-mo: the morph cleaned up after itself', (await hasMorph(page)) === 0);
+  await ctx.close(); }
+{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=10'), { reduce: true });
+  await page.click('#next');
+  const r = await page.$eval('.pic svg', v => ({ mo: v.querySelectorAll('.lp-mo').length, x2: v.querySelector('[data-k="arm"]').x2.animVal.value, run: v.getAnimations({ subtree: true }).length }));
+  ok('u: reduced motion ignores data-mo and data-mo-hold: the end state at once, nothing animating', r.mo === 0 && r.x2 === 300 && r.run === 0, JSON.stringify(r));
+  await ctx.close(); }
+
+/* (v) a fixed stage: walking m1 steps 1→14 (window.__lesson.go, as › does), the settled .pic box of neighbouring steps on the
+   same data-stage moves at most 8 px (left, top and width at 1280×800; top and width at 390×844), whether or not the step
+   has a board or a question card */
+for (const [w, h] of [[1280, 800], [390, 844]]) {
+  const { page, ctx } = await open(M1, { width: w, height: h });
+  const n = await page.evaluate(() => window.__lesson.B.length), box = [];
+  for (let i = 0; i < n; i++) {
+    await page.evaluate(i => window.__lesson.go(i), i); await page.waitForTimeout(1300);
+    box.push(await page.evaluate(() => { const p = document.querySelector('.pic'), s = p.querySelector('svg'), r = p.getBoundingClientRect(); return { st: !p.hidden && s ? s.dataset.stage || '' : '', l: r.left, t: r.top, w: r.width, ask: !document.querySelector('.ask').hidden, board: !document.querySelector('.board').classList.contains('off') }; }));
+  }
+  const bad = [];
+  for (let i = 1; i < n; i++) { const a = box[i - 1], b = box[i]; if (!a.st || a.st !== b.st) continue;
+    const d = { top: b.t - a.t, width: b.w - a.w, ...(w > 1000 ? { left: b.l - a.l } : {}) };
+    Object.entries(d).forEach(([k, v]) => Math.abs(v) > 8 && bad.push(`${i}→${i + 1} ${k} ${Math.round(v)} px (${a.ask ? 'ask' : ''}${a.board ? 'board' : ''}→${b.ask ? 'ask' : ''}${b.board ? 'board' : ''})`)); }
+  ok(`v: m1 at ${w}×${h}: the picture holds its place and size between neighbouring steps on a stage`, box.filter(x => x.st).length > 8 && !bad.length, bad.join('; '));
+  await ctx.close(); }
+
+/* (w) a phone after answering: what the feedback points at is in the picture, so at 390×844, arrived at by › and answered
+   right, at least 60 % of the .pic is on screen above the bar 1.5 s later, with the feedback's first line in view; Continue
+   is reachable (in view once the card is scrolled to its end) */
+for (const n of [2, 13]) {
+  const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n - 1}`), { width: 390, height: 844 });
+  await page.click('#next'); await page.waitForTimeout(1200);
+  const ans = await page.evaluate(n => window.__lesson.B[n - 1].ask.ans, n);
+  await page.click(`.ask .choices button[data-j="${ans}"]`); await page.waitForTimeout(1500);
+  const r = await page.evaluate(() => { const bar = document.querySelector('.controls').getBoundingClientRect().top, p = document.querySelector('.pic').getBoundingClientRect(), k = document.querySelector('.ask').getBoundingClientRect(), fb = document.querySelector('.ask .fb'), f = fb.getBoundingClientRect(), lh = parseFloat(getComputedStyle(fb).lineHeight) || 24;
+    return { done: !document.querySelector('.ask .go').hidden, seen: (Math.min(p.bottom, bar) - Math.max(p.top, 0)) / p.height, fb: f.top >= Math.max(k.top, 0) - 0.5 && f.top + lh <= Math.min(k.bottom, bar) + 0.5, pic: [p.top, p.bottom].map(Math.round), card: [k.top, k.bottom].map(Math.round), fbTop: Math.round(f.top), bar: Math.round(bar) }; });
+  ok(`w: m1 step ${n} at 390 answered: at least 60 % of the picture on screen 1.5 s later`, r.done && r.seen >= 0.6, JSON.stringify(r));
+  ok(`w: m1 step ${n} at 390 answered: the feedback's first line in view`, r.fb, JSON.stringify(r));
+  ok(`w: m1 step ${n} at 390 answered: the card's window ends above the bar`, r.card[1] <= r.bar + 0.5 && r.card[0] >= 0, JSON.stringify(r));
+  const g = await page.evaluate(() => new Promise(res => { const a = document.querySelector('.ask'); a.scrollTop = a.scrollHeight; requestAnimationFrame(() => { const bar = document.querySelector('.controls').getBoundingClientRect().top, k = a.getBoundingClientRect(), c = document.querySelector('.ask .go').getBoundingClientRect();
+    res({ ok: c.top >= Math.max(k.top, 0) - 0.5 && c.bottom <= Math.min(k.bottom, bar) + 0.5, go: [c.top, c.bottom].map(Math.round), card: [k.top, k.bottom].map(Math.round), bar: Math.round(bar) }); }); }));
+  ok(`w: m1 step ${n} at 390 answered: Continue is reachable`, g.ok, JSON.stringify(g));
+  await ctx.close(); }
+
+/* (x) board terms never pass through each other: on m1 3→4, 4→5 and 7→8, in no frame does an old term on its way out, or a
+   new term on its way in (above 0.3 opacity), overlap a kept term that is still sliding (more than 2 px from its place) */
+for (const n of [3, 4, 7]) {
+  const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`));
+  await page.waitForTimeout(600);
+  const r = await page.evaluate(() => new Promise(res => {
+    const keys = new Set([...document.querySelectorAll('#eq [data-k]')].map(e => e.dataset.k)), t0 = performance.now(), old = [], nu = []; let moving = 0, ghosts = 0, fresh = 0;
+    document.querySelector('#next').click();
+    const all = [...document.querySelectorAll('#eq [data-k]')], kept = all.filter(e => keys.has(e.dataset.k)), born = all.filter(e => !keys.has(e.dataset.k));
+    const cross = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    const off = e => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.hypot(m.e, m.f); };
+    const f = () => { const t = performance.now() - t0, gs = [...document.querySelectorAll('#ghosts .tk')].filter(g => +getComputedStyle(g).opacity > 0.3), ns = born.filter(g => +getComputedStyle(g).opacity > 0.3), mv = kept.filter(e => off(e) > 2);
+      if (gs.length) ghosts++; if (mv.length) moving++; if (ns.length) fresh++;
+      [[gs, old], [ns, nu]].forEach(([set, out]) => set.forEach(g => mv.forEach(m => { if (cross(g.getBoundingClientRect(), m.getBoundingClientRect())) out.push(`${Math.round(t)} ms: "${g.textContent}" over "${m.textContent}"`); })));
+      if (t < 1100) requestAnimationFrame(f); else res({ old, nu, moving, ghosts, fresh }); }; f(); }));
+  ok(`x: m1 ${n}→${n + 1} board (setup): old terms fade, kept terms slide, new terms come in`, r.moving > 3 && r.ghosts > 0 && r.fresh > 0, JSON.stringify({ ...r, old: r.old.length, nu: r.nu.length }));
+  ok(`x: m1 ${n}→${n + 1} board: no old term above 0.3 opacity overlaps a sliding kept term`, !r.old.length, r.old.slice(0, 4).join('; '));
+  ok(`x: m1 ${n}→${n + 1} board: no new term above 0.3 opacity overlaps a sliding kept term`, !r.nu.length, r.nu.slice(0, 4).join('; '));
+  await ctx.close(); }
+
+/* (y) the caption window shows where text is hidden: m1 step 12's whole caption at 390 (more lines than the window) fades at
+   the bottom only; scrolled to its end, at the top only; a caption that fits has no fade */
+{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=12'), { width: 390, height: 844 });
+  await page.waitForTimeout(400);
+  const edge = () => page.$eval('#cap', c => ({ over: c.scrollHeight > c.clientHeight + 1, up: c.classList.contains('up'), down: c.classList.contains('down'), mask: getComputedStyle(c).maskImage || getComputedStyle(c).webkitMaskImage, mt: getComputedStyle(c).getPropertyValue('--mt').trim(), mb: getComputedStyle(c).getPropertyValue('--mb').trim() }));
+  const a = await edge();
+  ok('y: m1 step 12 caption at 390 overflows (setup)', a.over, JSON.stringify(a));
+  ok('y: at the top: a fade at the bottom edge only', a.down && !a.up && /gradient/.test(a.mask) && a.mt === '0px' && a.mb !== '0px', JSON.stringify(a));
+  await page.$eval('#cap', c => { c.scrollTop = c.scrollHeight; }); await page.waitForTimeout(200);
+  const b = await edge();
+  ok('y: scrolled to the end: a fade at the top edge only', b.up && !b.down && b.mt !== '0px' && b.mb === '0px', JSON.stringify(b));
+  await page.evaluate(() => window.__lesson.go(0)); await page.waitForTimeout(300);
+  const c = await edge();
+  ok('y: a caption that fits has no fade', !c.over && !c.up && !c.down, JSON.stringify(c));
+  await ctx.close(); }
+
 /* (i) real lessons load clean and step through every step */
 for (const url of ['docs/lessons/turbo/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
   const { page, ctx, errors } = await open(url);
