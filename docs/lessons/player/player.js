@@ -247,7 +247,7 @@ const SKELETON = `
     <button class="btn" id="again">Explain again, slower</button>
     <span class="spacer"></span>
     <span class="count" id="count"></span>
-    <label>Speed <select id="rate"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
+    <label>Speed <select id="rate"><option value="0.75">0.75×</option><option value="0.85">0.85×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
     <label><input type="checkbox" id="voice" checked> Voice</label>
     <label title="Show the words being spoken"><input type="checkbox" id="cc"> Captions</label>
     <label title="Move to the next step by itself"><input type="checkbox" id="auto"> Auto</label>
@@ -335,7 +335,9 @@ function start() {
   if (/[?&]mute\b/.test(location.search) || navigator.webdriver || /Headless/i.test(navigator.userAgent)) { $('#voice').checked = false; $('#voice').disabled = true; if (synth) synth.cancel(); }
   const rate = () => +$('#rate').value;
   function hush() { sayTok++; clearTimeout(timer); if (synth) synth.cancel(); if (clip) { clip.onended = clip.onerror = clip.ontimeupdate = null; clip.pause(); clip = null; } }
-  $('#rate').addEventListener('input', () => { if (clip) clip.playbackRate = rate(); });
+  // the learner's speed is remembered between visits (storage may be off: then it lasts this visit only)
+  try { const r0 = localStorage.getItem('jet-lesson-rate'); if (r0 && $(`#rate option[value="${r0}"]`)) $('#rate').value = r0; } catch (e) {}
+  $('#rate').addEventListener('input', () => { if (clip) clip.playbackRate = rate(); try { localStorage.setItem('jet-lesson-rate', $('#rate').value); } catch (e) {} });
   function synthSay(text, next, slow) {
     if (!synth) { timer = setTimeout(next, Math.max(1400, text.split(/\s+/).length / (2.7 * rate() * slow) * 1000)); return; }
     const u = new SpeechSynthesisUtterance(text); u.rate = rate() * slow; if (voice) u.voice = voice;
