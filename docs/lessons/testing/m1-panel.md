@@ -990,3 +990,14 @@ Left for the owner:
   - Exam 5 marked twice unchanged: "Same answers as before. Not counted again", no worked-solution offer.
   - Progress rows: "first step shown", "one type".
   - No console errors.
+
+## Owner decisions (2026-12-18)
+
+The owner kept the defaults on all five open items:
+1. The rotor-fail share stays as it is (about 40 % of angles stages).
+2. Over-bladed annulus passes are allowed.
+3. Free bracket nudges keep a clean answer.
+4. Two different misses on a done type undo it.
+5. There is no units check for formula answers.
+
+m1 is accepted after round 22 and batch 23.
