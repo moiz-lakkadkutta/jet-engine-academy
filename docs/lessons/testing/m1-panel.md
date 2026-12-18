@@ -1001,3 +1001,11 @@ The owner kept the defaults on all five open items:
 5. There is no units check for formula answers.
 
 m1 is accepted after round 22 and batch 23.
+
+## PR #34 code review (2026-12-18)
+
+Both findings fixed:
+1. Watch: ‹ or ← on the end screen (also after Transcript) went back one step too far. It now returns to the step you were on.
+2. Fan-speed design task: the lowest accepted answer was Math.floor(Nmin), at which W₂/W₁ is 0.71996 and fails. It is now Math.ceil(Nmin) (2275 rpm, W₂/W₁ 0.72012).
+
+Checks: tools/test.mjs green; check.mjs 0 failures; in the browser, from step 4 Transcript then ‹ stays on step 4, and from the end screen ‹ goes to step 14.

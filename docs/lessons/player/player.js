@@ -558,7 +558,7 @@ function start() {
     syncPlay();
   };
   ['#cc', '#voice'].forEach(s => $(s).addEventListener('change', () => { if (B[idx]) renderCaption(B[idx].say); }));
-  $('#prev').onclick = () => go_(idx - 1);
+  $('#prev').onclick = () => go_(ended ? idx : idx - 1);
   $('#next').onclick = () => {
     const b = B[idx], st = work[idx];
     if (b && b.ask && !(st && (st.done || st.tries))) if (!(st && st.skipWarned)) {
@@ -574,7 +574,7 @@ function start() {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea,.ask,summary,[contenteditable]')) return;
     if (e.key === 'p' || e.key === 'P') $('#play').click();
     else if (e.key === 'ArrowRight') $('#next').click();
-    else if (e.key === 'ArrowLeft') go_(idx - 1);
+    else if (e.key === 'ArrowLeft') go_(ended ? idx : idx - 1);
   });
   // whatever gets focus inside the lesson is kept clear of the sticky control bar
   $('main').addEventListener('focusin', e => { if (e.target !== $('main')) reveal(e.target); });
