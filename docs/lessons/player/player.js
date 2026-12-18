@@ -177,7 +177,7 @@ LP.formulaMatch = (src, expr, vars) => {
   return false;
 };
 /* a bare V2 is read as the swirl Vθ₂: said, because in the course V₂ is the absolute speed */
-LP.vTip = (src, vars) => { const m = String(src).match(/(?<![A-Za-zθ_])V_?([1-3₁-₃])(?![\d₀-₉])/); if (!m) return ''; const d = '₁₂₃'.includes(m[1]) ? '₁₂₃'.indexOf(m[1]) + 1 : +m[1]; return vars && ('V' + d) in vars ? ` Note: V${SUB[d]} was read as Vθ${SUB[d]}, the swirl. In this course V${SUB[d]} is the absolute speed, so Vt${d} is clearer.` : ''; };
+LP.vTip = (src, vars) => { if (LP.vTip.said) return ''; const ds = [...new Set([...String(src).matchAll(/(?<![A-Za-zθ_])V_?([1-3₁-₃])(?![\d₀-₉])/g)].map(m => '₁₂₃'.includes(m[1]) ? '₁₂₃'.indexOf(m[1]) + 1 : +m[1]))].filter(d => vars && ('V' + d) in vars).sort(); if (!ds.length) return ''; LP.vTip.said = true; const A = f => ds.map(f).join(' and '); return ` Note: ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'were' : 'was'} read as ${A(d => 'Vθ' + SUB[d])}, the swirl. In this course ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'are absolute speeds' : 'is the absolute speed'}: next time type ${A(d => 'Vt' + d)} (or ${A(d => 'Vθ' + d)}).`; };   /* said once a page: every bare V it was given */
 LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted with no penalty.';
 LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.' : null;
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */

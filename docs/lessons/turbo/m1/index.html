@@ -31,6 +31,7 @@
   .mount{display:flex;justify-content:center}
   .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
   .gate:focus{outline:3px solid var(--ink);outline-offset:4px}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-body);margin:0 0 var(--sp-2);color:var(--ink)}
   .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
   .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-min)}
   .gate .skills li span:first-child{flex:1}
@@ -123,8 +124,8 @@
     const all = m === SKILLS.length && st.done['m1.design'];
     if (all && !st.done['m1.mastered']) P.mark('m1.mastered');
     const faded = st.done['m1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
-    $('#gate').innerHTML = `<p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
-      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}</span><span>${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first line given' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+    $('#gate').innerHTML = `<h3 class="gh">Your progress</h3><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}</span><span>${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first line given' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => t.all > 1 && !s.mastered ? ` · ${t.done} of ${t.all} types` : '')(P.types(id))}`}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
       <p>Exam depth (optional): ${DEEP.filter(id => P.skill(id).mastered).length} of ${DEEP.length} mastered.</p>
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
     $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };

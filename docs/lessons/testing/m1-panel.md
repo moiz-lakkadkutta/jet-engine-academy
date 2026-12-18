@@ -702,3 +702,54 @@ Not changed: types-done shown as dots (P1, the counter text stays); turbo served
 - Samples (3,000 exams): annulus fails 35 %, σ no longer separates pass from fail on its own; R median 0.54; no passing stator below 0.72 or α₂ above 52°; no `tries` run-outs.
 - Formula: √(Cx²+(U−Vθ₂)²)÷√Cx²+U² → root hint; (Δh₀ + U₁Vθ₁)/U2*V2 → "V₂"; √(Cx²+(U−V2)²) accepted with the V₂ note.
 - Browser (1280×800): 58 → "gives only 2 significant figures"; 58.0 → "rounded to 2 significant figures, with a zero added … second close note"; right → "After two close notes this does not count as clean"; focus lands on the last hint; gate lists the design task. No console errors.
+
+## Round 17 (after batch 17)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 7 | 8 | 9 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 7 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 8 |
+| P4 senior engineer | 8 | 9 | 7 | 7 | 8 |
+| P5 keyboard, 640×400 | 8 | 7 | 7 | 8 | 8 |
+| P6 maths teacher | 8 | 7 | 7 | 7 | 8 |
+| P7 non-native reader | 8 | 8 | 7 | 7 | 8 |
+
+No batch-17 fix failed outright. Partly:
+- #226: the two-close reason was said twice on guided new types.
+- #228: `sqrt` without brackets was not covered; a missing or extra ")" with √ got the √ advice; the sign came from the wrong place.
+- #229: the swirl-for-ΔVθ slip had no trap; the λ trap sat close to rounding.
+- #230: the R note said "heavy loading" when the loading was light.
+- #231: derive2 :15 repeated a formula shown elsewhere, and :16 nearly repeated :11.
+- #232: the last hint got a thin default ring.
+
+P4's data on DF-only failures: every annulus fail also fails de Haller (rotor 0.650–0.678), and 99 % of fails have R < 0.5. This is for the owner's decision on DF-only fails.
+
+## Batch 18 (round-17 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 234 | Not-clean reasons: the two-close reason was said twice; "Right." gave no reason after a hint or a later try; the second close note mixed "not counted as wrong" and "will not count as clean"; clean-answer notes appeared in the numeric worked example; a "Your turn" right on a later try gave no word; "This comes back" was vague | P1 P6 P7 | Verdict "Right, with a hint." / "Right, on a later try." / "After two close notes…", and the note does not repeat it; second close note: "Type a corrected value to go on; after two close notes this answer will not count as clean"; the worked example says nothing about clean; a Your turn says "You have met this type of problem; it needs one clean answer later"; "A problem like this comes back" |
+| 235 | Formula input: `sqrt` without brackets counted as wrong; a missing or extra ")" got the √ advice; the bracket hint quoted the first sign, not the one before the fraction; missing ω brackets counted as wrong while other bracket slips were free; the V note repeated on every answer and named only V₂, with an idiom | P2 P7 | `sqrt` gets the same free root hint as √; bracket counts are named ("A ( is never closed…", "There is one ) more than (…"); the sign just before the fraction is quoted; every "Brackets:" trap is a free nudge; the V note comes once a page, names every bare V and says "next time type Vt2 (or Vθ2)" |
+| 236 | Exam: the U row did not name a dropped π or rpm read as rad/s; the σ_min box missed "Vθ₂ used for ΔVθ"; the λ trap was close to rounding; the R note blamed heavy loading at ψ 0.31; the Δh₀ line was not substituted; the pressure ratio was printed "1.2"; the success line said "numbers and verdicts" for one verdict; α₁ was up to 47° on the angles form | P3 P4 | U-row traps for π and rad/s; σ_min trap for Vθ₂/(2W₁(W₂/W₁ − 0.4)); the λ note only when more than 2 tolerances away; "because of the inlet swirl" plus "and the heavy loading" only when ψ > 0.4, with the two terms in numbers; Δh₀ line with cp and T₀₁; ratio printed 1.200; "number and verdict"; angles form α₁ ≤ 40° |
+| 237 | Guided and worked-example last boxes ignored the problem's named slips | P3 | The last step checks the problem's slips at every stage |
+| 238 | Keyboard and screen reader: thin ring on the focused last hint; "Worked solution below.Read the worked solution." ran together and repeated itself; no reason given when a type is undone by a worked solution; the availability sentence dropped after the second wrong try; "Check each step" on a single box; the progress section had no heading or types count | P5 | Same 3 px ring on anything focused from code; one sentence with a space; "Because you used the worked solution, this type of problem is no longer done"; "A worked solution is available below" on every later wrong try (also in Mark my answers); "Check your working" on a single box; an h3 "Your progress" and "· N of M types" in each row |
+| 239 | derive2: :15 (Vθ₂ = U − Cx tan β₂) is shown in other items, so it is recall; :16 repeated :11's steps; the "First step" left one move; no method line on a stage-1 item of a new method; the counter dropped at stage 1 with no word | P2 P6 | :15 is an easy item (worked or Your turn only), and its last line names the operation; :16 is now U from R, ψ and Vθ₁ (three real steps); a first line that only repeats the question gives the method line instead; the method line also shows at stage 1 when the method differs from the worked example's; "This type of problem is no longer done: it needs a clean answer again" |
+| 240 | Watch step 12 spoke the first speed without its unit | P7 | "from W₁, … metres per second, to W₂, … metres per second" (same sentence) |
+
+Not changed:
+- DF-only failing draws (owner's call; P4's data above).
+- The derive formula repeating with one item between (P2). The recency rules already apply; this needs a reproduction.
+- The annulus swirl skew (P4: realistic, no fix needed).
+- "U minus" being read as "you minus" by some voices.
+
+### Checks after batch 18
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (3,000 exams): annulus fails 36 %; no `tries` run-outs.
+- Formula: `sqrt(Cx^2+(U-Vt2)^2)/sqrt Cx^2+U^2` gets the free root hint. A missing ")" gets "A ( is never closed". V1 and V2 together get one note naming both.
+- Browser (1280×800):
+  - Worked example: two close notes and then right reads "Right." with no clean clause.
+  - Guided with a hint: "Right, with a hint." then "Not clean yet (the line above says why)".
+  - The gate has the heading "Your progress" and rows such as "guided · ○○○ · 0 of 4 types".
+  - No console errors.
