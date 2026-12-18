@@ -629,3 +629,40 @@ Not changed: pressure ratio, solidity and axial speed still predict the annulus 
 - Samples (3,000 exams): annulus fails 35 %, efficiency no longer separates pass from fail; angles pass 55 %, R ≤ 0.75; no passing stator below 0.72 or α₂ above 52°; no `tries` run-outs.
 - Formula: U1Vt1 and ω(r₂Vθ₂ − r₁Vθ₁) accepted; Wθ₁ with ω → "Unknown symbol “Wθ₁”"; 60U÷π×D → bottom-bracket hint; U − Vθ₁/Cx → top-bracket hint.
 - Browser (1280×800): 60 for 59.66 → no value given; 5.97e1 → ordinary-number note; locked box "after step 1"; r-for-D on a tip-speed step named; 60× and 2× in the last step get no rpm/diameter slip; missed type came back guided once, a clean answer completed it, counter 4 of 4. No console errors.
+
+## Round 15 (after batch 15)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 7 | 8 | 9 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 7 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 7 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 8 |
+| P5 keyboard, 640×400 | 8 | 7 | 7 | 7 | 8 |
+| P6 maths teacher | 8 | 6 | 6 | 7 | 8 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 7 |
+
+No batch-15 fix failed outright. The loop is gone: skill 1 mastered in 10 problems with two slips (P1). Partly: #209 (two wordings for fewer than 3 figures), #210 (radius forms had no problem-level slips; last-step traps named boxes already right), #211 (worked example and "Your turn" could still prove a type), #212 (bracket traps took precedence over the bracket hint; ωWθ₁ and W₁ misread), #214 ("See your progress" and a passed Do part left focus wrong), #216 (η 0.91+ always passes; "modest efficiency" at η 0.90).
+
+## Batch 16 (round-15 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 217 | Missing brackets forgiven on some formula items, counted wrong on others (items whose traps are the bracket slips) | P2 | The bracket hint comes before a trap that is itself a bracket slip ("Brackets…", "only one term"); the top-of-fraction check also tries the last division (U − Δh₀/U/Cx) |
+| 218 | Symbols: ωWθ₁ named "tan β₁"/"t1r1"; W₁ read as ω × 1 and marked wrong; typed V2 named "Vθ₂"; no π key; "Use U D."; √ missing from the allowed list | P2 P7 | Wθ₁, W₁, tan β and tan α names not in the problem are caught even after ω; a capital W with a digit is never ω; V2 is reported as V₂; a π key; "Use U and D, with π (or pi) and numbers"; √ and π in the allowed list |
+| 219 | Radius forms (axial, turbine) name no πr or ×60 slip on your own and in review; last guided step names traps for boxes already marked right | P3 | Half-value and ×60 traps at problem level on both radius forms; in a guided chain the last box offers only its own traps (the boxes above are right) |
+| 220 | Close notes can be chained to a clean answer; two wordings for fewer than 3 figures; double colon | P1 P2 P3 | A second close note on one problem means the answer is not clean (said at the time, and "after two close notes" in the note); "160 has only 2 significant figures (the zero only fills the place)"; one sentence per note |
+| 221 | Ladder: worked example and "Your turn" can prove a type; a clean "Your turn" on a formula skill did not count; "Now on to problems on your own" before a new guided type; the counter drops with no word; one-type skills told about other types; the "until" note reads like a loop | P1 P3 P6 | Stage-1 proofs avoid the worked example, "Your turn" and missed items; a clean formula "Your turn" (first line given) completes its type; notes say "Next: problems on your own; a type you have not met yet comes … once first", "no longer done: it comes back on your own", "comes back guided: answer it clean to finish this type"; one-type skills get a short note |
+| 222 | derive2 has 2 solve and 3 alg items, so proofs repeat formulas | P6 | 4 new items: Vθ₁ from R, tan β₂ from ψ and φ, R from φ, tan α₁ and tan β₂, Vθ₂/U from R and ψ |
+| 223 | Labels: "Method" vs "type"; "Type to repeat" read as the verb; long "master" sentence; "Worked" heading; Show worked solution and "Give 3 significant figures" left after the end; the worked solution repeats steps already on screen; review repeats the last formula line | P1 P5 P7 | "New type of problem" / "Problem type to repeat"; "After N more clean answers on your own, the skill is mastered"; "Worked solution"; both hidden at the end; a finished chain shows only the sense check; a formula's final line is not repeated when the last working line says it |
+| 224 | Page: Do end note stale after the last skill is mastered; "See your progress" and a passed Do part focus the wrong place; Next read with no context; Page keys move the slider 140 rpm | P2 P5 | The Do end line is rebuilt on progress changes; #gate takes focus; a finished part focuses its way on first; Next is described by the verdict; PageUp/PageDown move 10 steps (100 rpm) |
+| 225 | Exam: annulus verdict still readable from PR and σ; "modest efficiency" at η 0.90; η ≥ 0.91 always passes; σ printed "1." / "0.9"; annulus R median 0.44; pressure-ratio sense line has no subject | P3 P4 | New key step "Smallest solidity for DF = 0.6", σ_min = ΔVθ ÷ (2W₁(W₂/W₁ − 0.4)), so the verdict comes from two worked numbers; failing draws at any η; "modest efficiency" removed; σ printed with zeros (1.00, 0.90) and the fail sense names σ against σ_min; inlet swirl 40–90 m/s; "makes a pressure ratio of about …" |
+
+Not changed: one focus-ring style for the whole page (the violet ring on page buttons is the kit's; Jump to skill keeps the ink outline that shows on the orange pill); the uneven first lines of solve items (P6, content tuning for a later pass); DF-only failing draws at σ 0.7–0.85 (P4's option b: below the mid-span solidity range the course quotes; the σ_min step is option a). The annulus pressure ratio still predicts most verdicts (physics at σ ≥ 0.9; owner's call, logged in batch 15).
+
+### Checks after batch 16
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (3,000 exams): annulus fails 35 %, efficiency no longer separates; R median 0.47 (p5 0.41, p95 0.61); angles pass 57 %; no passing stator below 0.72 or α₂ above 52°; 4 `tries` run-outs in 3,000.
+- Formula: ωWθ₁ → "Wθ₁"; ω(r₂Vθ₂ − r₁W₁) → "W₁"; U*V2 → "V₂"; U1Vt1, W(r2V2−r1V1) accepted; U−Δh₀/U/Cx and dh + U1Vt1/U2 → top-bracket hint.
+- Browser (1280×800): a finished chain shows only the sense check; "Give 3 significant figures" hidden; Next described by its verdict; help line "Use ω, r₁, r₂, Vθ₁ and Vθ₂, with π (or pi) and numbers"; π key present. No console errors.
