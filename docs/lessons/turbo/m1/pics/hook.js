@@ -13,9 +13,9 @@ const MW = M.P / 1e6;
    straighten it and it leaves bright and straight. The core air is a separate, sparser stream; it heats in the combustor.
    The fan's blades sweep past (edge on).
    Sentence 0: the parts are named and the power counts up from 0 to calc's value. Sentence 1: the cars land, ten to a
-   block, in three waves. Sentence 2: the question mark where the bypass air leaves.
+   tile, in three waves. Sentence 2: the question mark where the bypass air leaves.
    Cost: one clock drives every particle and the fan (a registered custom property, --hkt, inherited); one counter;
-   one animation per block of cars. Reduced motion: still dots, a speed streak behind each straight-moving dot, and the
+   one animation per tile of cars. Reduced motion: still dots, a speed streak behind each straight-moving dot, and the
    fan's speed in rpm (calc's N1). */
 const CSS_ONCE = `@property --hkt{syntax:'&lt;number>';inherits:true;initial-value:0}@property --hkn{syntax:'&lt;integer>';inherits:false;initial-value:0}@property --hki{syntax:'&lt;integer>';inherits:false;initial-value:0}@property --hkd{syntax:'&lt;integer>';inherits:false;initial-value:0}`;
 const HOOK = (o = {}) => {
@@ -35,18 +35,20 @@ const HOOK = (o = {}) => {
   /* dots on a path: a dash pattern of round dots, k of them pass a point per clock cycle; off continues an earlier piece */
   const dots = (d, cls, lam, k, off = 0) => `<path d="${d}" class="${cls}" style="stroke-dasharray:.01 ${r1(lam)};stroke-dashoffset:calc(${r1(off)}px - var(--hkt) * ${r1(k * lam)}px)"/>`;
   const line = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r1(x)} ${r1(y)}`).join('');
-  /* the swirl: the bypass air corkscrews round the OUTSIDE of the core cowl, in the duct, one turn from the fan to the vanes
+  /* the swirl: the bypass air corkscrews round the OUTSIDE of the core cowl, in the duct, two turns from the fan to the vanes
      (four strands a quarter turn apart, at mid-duct). Seen from the side, a little obliquely: y = ax − r cos θ,
      depth z = sin θ, and the near side leans downstream. Only what is in the duct is drawn solid: seen above or below the
      cowl, the near side bright (band 1) and the far side dim (band −1), so each strand makes a small arch in the duct that
-     slides downstream. Where the near side crosses in front of the core it is a ghost (band 2: a faint phantom, as in a
+     slides downstream. Depth is carried by size and brightness from sin θ: the nearest quarter (band 3) biggest and
+     brightest, the farthest (band −3) smallest and dimmest, so it reads as a helix, not a wave.
+     Where the near side crosses in front of the core it is a ghost (band 2: a faint phantom, as in a
      cutaway drawing); the far side behind the core is hidden (band 0). Each run keeps its place in the dot pattern, so the
      dots go round the core and come out again in step */
   const helix = (r, th0) => {
     const pts = []; for (let x = SW0; x <= SW1 + .01; x += 2) { const th = th0 + TURNS * 2 * Math.PI * (x - SW0) / (SW1 - SW0), z = Math.sin(th); pts.push([x + LEAN * r * z, ax - r * Math.cos(th), z]); }
     let L = 0; pts.forEach((p, i) => { if (i) L += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]); p[3] = L; });
     const lam = LAMB * .3 * L / (SW1 - SW0), runs = []; let cur = null;             // the pattern stretched so the dots keep the axial pace
-    pts.forEach(p => { const z = p[2], duct = Math.abs(p[1] - ax) > lerp(Rc, p[0]) + 2.5, band = z >= -1e-9 ? (duct ? 1 : 2) : duct && p[0] > SW0 ? -1 : 0;
+    pts.forEach(p => { const z = p[2], duct = Math.abs(p[1] - ax) > lerp(Rc, p[0]) + 2.5, band = z >= -1e-9 ? (duct ? (z > .6 ? 3 : 1) : 2) : duct && p[0] > SW0 ? (z < -.6 ? -3 : -1) : 0;
       if (!cur || cur.band !== band) { cur = { band, near: band > 0, pts: cur ? [cur.pts[cur.pts.length - 1]] : [], s: cur ? cur.pts[cur.pts.length - 1][3] : 0 }; runs.push(cur); } cur.pts.push(p); });
     return { lam, pts, runs: runs.filter(u => u.band) };
   };
@@ -72,42 +74,44 @@ const HOOK = (o = {}) => {
   const fan = both('M', [84, 26], 'Q', [77, 52], [81, 76], 'L', [105, 76], 'Q', [103, 50], [100, 26], 'Z');
   const ogv = both('M', [OGV, lerp([[108, 45], [160, 55], [232, 55]], OGV) + .5], 'L', [OGV - 2, lerp(Rn, OGV) - .5], 'L', [OGV + 4, lerp(Rn, OGV) - .5], 'L', [OGV + 7, lerp([[108, 45], [160, 55], [232, 55]], OGV + 7) + .5], 'Z');
   const comb = [1, -1].map(s => `<rect x="207" y="${r1(s > 0 ? ax - 36.5 : ax + 25.5)}" width="21" height="11" rx="5.5" class="cb"/><ellipse cx="219" cy="${ax - s * 31}" rx="7" ry="2.6" class="fl"/>`).join('');
-  const blades = Array.from({ length: 30 }, (_, i) => { const y = ax - 208 + i * 11; return `<line x1="74" y1="${y}" x2="110" y2="${y + 13}"/>`; }).join('');
+  const blades = Array.from({ length: 18 }, (_, i) => { const y = ax - 100 + i * 11;   // they slide down 88 px a cycle, taken modulo their 11 px spacing, so none pokes far outside the fan (LP.crop fits the drawn box, clipped or not)
+    return `<line x1="74" y1="${y}" x2="110" y2="${y + 13}"/>`; }).join('');
   /* reduced motion: a speed streak behind every dot on the straight streamlines (in and out), and the fan tip's speed */
   const tail = (x, y, k) => `<line x1="${r1(x - 4 - k)}" y1="${r1(y)}" x2="${r1(x - 4)}" y2="${r1(y)}"/>`;
   const streaks = [1, -1].map(s => BYP.map(r => [1, 2, 3, 4].map(k => tail(4 + k * LAMB, ax - s * r, 6)).join('')
       + [1, 2, 3, 4, 5, 6, 7].map(k => { const x = OGV + 8 + k * LAMB, rr = x < 252 ? r - 4 * (x - OGV - 8) / (252 - OGV - 8) : r - 4 - 2 * (x - 252) / 84; return tail(x, ax - s * rr, 8); }).join('')).join('')).join('');
   /* the counter: counts 0 → calc's power, tenths of a MW, in HTML (a CSS counter); its resting value is the calc value */
   const N10 = Math.round(MW * 10), canCount = `${Math.floor(N10 / 10)}.${N10 % 10}` === f(MW, 1);
-  /* the cars: one per CAR_KW, ten to a block (5 × 2), 11 blocks a row, so the grid stays low; a part block for the rest.
-     Three waves */
-  const n = Math.round(M.cars), full = Math.floor(n / 10), rest = n % 10, G = full + (rest ? 1 : 0), cy0 = 352, COLS = 11, RP = 15;
-  const carRow = k => Array.from({ length: k }, (_, i) => `<use href="#hkcar" x="${r1((i % 5) * 6.4)}" y="${r1(Math.floor(i / 5) * 5.4)}"/>`).join('');
-  const cars = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3); return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1(1 + (i % COLS) * 36.4)}" y="${cy0 + Math.floor(i / COLS) * RP}" style="--d:${w * 650 + (i - w0) * 35}"/>`; }).join('');
-  const H = cy0 + (Math.ceil(G / COLS) - 1) * RP + 14;
+  /* the cars: one per CAR_KW, in tiles of ten: each tile is one car big enough to read as a car (a second, fainter car
+     behind it says "a stack"), 11 tiles a row; the last tile is the rest, a car cut to rest/10 of its length over a faint
+     whole one. They land in three waves, one animation per tile */
+  const n = Math.round(M.cars), full = Math.floor(n / 10), rest = n % 10, G = full + (rest ? 1 : 0), cy0 = 384, COLS = 11, RP = 21, CP = 36.2, CW = 29;
+  const cars = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3); return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1(4 + (i % COLS) * CP)}" y="${cy0 + Math.floor(i / COLS) * RP}" style="--d:${w * 650 + (i - w0) * 35}"/>`; }).join('');
+  const H = cy0 + (Math.ceil(G / COLS) - 1) * RP + 16;
   const halo = 'paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round';
   return `<svg viewBox="0 0 400 ${H}" role="img" aria-label="${o.label}">
-  <defs><path id="hkcar" d="M0 5V3.2L1.8 2.7 3.4.6h2.8L7.6 2.7H8V5z" transform="scale(.75)"/><g id="hkc10">${carRow(10)}</g><g id="hkcr">${carRow(rest)}</g>
+  <defs><g id="hkcar"><path d="M.5 11V7.6Q.5 6.1 2.1 5.8L6.6 5.1 10.2 1.2H19L22.8 5.1 26.6 5.7Q28.4 6 28.4 7.9V11Z" class="hkcb"/><path d="M11 2.7H14.3V5.1H8.6ZM15.8 2.7H18.3L20.6 5.1H15.8Z" class="hkcw"/><circle cx="7" cy="11.2" r="2.7" class="hkwh"/><circle cx="22" cy="11.2" r="2.7" class="hkwh"/></g>
+  <g id="hkc10"><use href="#hkcar" x="3" y="-3" class="hkbk"/><use href="#hkcar"/></g><clipPath id="hkcrc"><rect x="-1" y="-2" width="${r1(CW * rest / 10 + 1)}" height="18"/></clipPath><g id="hkcr"><use href="#hkcar" class="hkbk"/><use href="#hkcar" clip-path="url(#hkcrc)"/></g>
   <radialGradient id="hkglow"><stop offset="0" style="stop-color:var(--stage-glow)"/><stop offset="1" style="stop-color:var(--stage-glow);stop-opacity:0"/></radialGradient>
   <clipPath id="hkfc"><path d="${fan}"/></clipPath></defs>
   <style>${CSS_ONCE}
-  svg g.hook text{font:18.5px var(--f-ui);fill:var(--tri-2,var(--ink-2));${halo}}.item svg g.hook text{stroke:var(--surface)}
-  svg g.hook text.hd{font-size:18.5px;letter-spacing:.08em;fill:var(--tri-a,var(--accent-text))}svg g.hook text.q{font:700 64px var(--f-serif,var(--f-ui));fill:var(--tri-a,var(--accent-text))}
+  svg g.hook text{font:19.5px var(--f-ui);fill:var(--tri-2,var(--ink-2));${halo}}.item svg g.hook text{stroke:var(--surface)}
+  svg g.hook text.hd{font-size:19.5px;letter-spacing:.08em;fill:var(--tri-2,var(--ink-2))}svg g.hook text.q{font:700 64px var(--f-serif,var(--f-ui));fill:var(--tri-1,var(--ink))}
   .hook .clk{animation:hkclk 2.4s linear infinite}@keyframes hkclk{to{--hkt:1}}
   .hook .nac,.hook .cowl{fill:var(--tri-2,var(--ink-2));fill-opacity:.32;stroke:var(--tri-2,var(--ink-2));stroke-width:1.2}
   .hook .hub{fill:var(--stage-glow);stroke:var(--tri-l,var(--line))}.hook .spn{fill:var(--tri-2,var(--ink-2));fill-opacity:.7}
-  .hook .fan{fill:var(--q-blade);fill-opacity:.28;stroke:var(--q-blade);stroke-width:1.2}.hook .bl{stroke:var(--q-blade);stroke-width:2.4;transform:translateY(calc(var(--hkt) * 88px))}
+  .hook .fan{fill:var(--q-blade);fill-opacity:.28;stroke:var(--q-blade);stroke-width:1.2}.hook .bl{stroke:var(--q-blade);stroke-width:2.4;transform:translateY(calc(mod(var(--hkt) * 88, 11) * 1px))}
   .hook .ro{fill:var(--tri-2,var(--ink-2));fill-opacity:.75}.hook .st{fill:var(--tri-3,var(--ink-3));fill-opacity:.5}.hook .rh{fill:var(--temp-4)}.hook .rl{fill:var(--temp-3);fill-opacity:.8}
   .hook .ogv{fill:var(--tri-3,var(--ink-3));fill-opacity:.8}.hook .cb{fill:var(--temp-4);fill-opacity:.85}.hook .fl{fill:var(--temp-5)}
-  .hook .h2,.hook .h1,.hook .h-1{fill:none;stroke:var(--q-swirl);stroke-linecap:round}.hook .h2{stroke-width:.9;stroke-opacity:.3;stroke-dasharray:2.5 3.5}.hook .h1{stroke-width:2.6;stroke-opacity:.6}.hook .h-1{stroke-width:1.4;stroke-opacity:.35}
-  .hook .p0,.hook .p-1,.hook .p1,.hook .p2,.hook .px,.hook .c0,.hook .c1{fill:none;stroke-linecap:round}
-  .hook .p0{stroke:var(--tri-2,var(--ink-2));stroke-width:3;stroke-opacity:.55}.hook .p-1,.hook .p1,.hook .p2{stroke:var(--q-swirl)}.hook .p-1{stroke-width:3.4;stroke-opacity:.5}.hook .p1{stroke-width:6.5}.hook .p2{stroke-width:2.6;stroke-opacity:.3}
+  .hook .h2,.hook .h3,.hook .h1,.hook .h-1,.hook .h-3{fill:none;stroke:var(--q-swirl);stroke-linecap:round}.hook .h2{stroke-width:.9;stroke-opacity:.3;stroke-dasharray:2.5 3.5}.hook .h3{stroke-width:3.2;stroke-opacity:.75}.hook .h1{stroke-width:2.2;stroke-opacity:.55}.hook .h-1{stroke-width:1.3;stroke-opacity:.32}.hook .h-3{stroke-width:.9;stroke-opacity:.2}
+  .hook .p0,.hook .p-3,.hook .p-1,.hook .p1,.hook .p3,.hook .p2,.hook .px,.hook .c0,.hook .c1{fill:none;stroke-linecap:round}
+  .hook .p0{stroke:var(--tri-2,var(--ink-2));stroke-width:3;stroke-opacity:.55}.hook .p-3,.hook .p-1,.hook .p1,.hook .p3,.hook .p2{stroke:var(--q-swirl)}.hook .p-3{stroke-width:2.4;stroke-opacity:.3}.hook .p-1{stroke-width:3.6;stroke-opacity:.5}.hook .p1{stroke-width:5.4;stroke-opacity:.85}.hook .p3{stroke-width:7.5}.hook .p2{stroke-width:2.6;stroke-opacity:.3}
   .hook .px{stroke:var(--tri-1,var(--ink));stroke-width:5.5}.hook .c0{stroke:var(--tri-1,var(--ink));stroke-width:3.6;stroke-opacity:.6}.hook .c1{stroke:var(--temp-4);stroke-width:4.5}
   .hook .ld{stroke:var(--tri-2,var(--ink-2));stroke-width:1.5}.hook .rm{display:none}.hook .rm line{stroke:var(--tri-2,var(--ink-2));stroke-width:2;stroke-opacity:.7;stroke-linecap:round}
   @media (prefers-reduced-motion:reduce){.hook .rm{display:inline}}
-  .hkmw{font:600 38px/44px var(--f-mono,var(--f-ui));color:var(--tri-a,var(--accent-text));text-align:right;white-space:nowrap;--hkn:var(--hkto);--hki:calc((var(--hkn) - 5) / 10);--hkd:calc(var(--hkn) - var(--hki) * 10);counter-reset:hki var(--hki) hkd var(--hkd)}
+  .hkmw{font:600 38px/44px var(--f-mono,var(--f-ui));color:var(--tri-1,var(--ink));text-align:right;white-space:nowrap;--hkn:var(--hkto);--hki:calc((var(--hkn) - 5) / 10);--hkd:calc(var(--hkn) - var(--hki) * 10);counter-reset:hki var(--hki) hkd var(--hkd)}
   .hkmw::after{content:counter(hki) "." counter(hkd) "\\a0MW"}.at .hkmw{animation:hkcount 2.4s cubic-bezier(.2,.75,.3,1) .25s backwards}@keyframes hkcount{from{--hkn:0}}
-  .hook .cars use{fill:var(--accent)}.hook .cars.at use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
+  .hkcb{fill:var(--tri-2,var(--ink-2))}.hkcw{fill:var(--stage,var(--surface))}.hkwh{fill:var(--tri-1,var(--ink))}.hkbk{opacity:.3}.hook .cars.at>use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
   .hook .at text.q{animation:hkq 1.6s ease-in-out .2s 2}@keyframes hkq{50%{opacity:.35}}</style>
   <g class="hook"><rect x="0" y="0" width="400" height="${H}" fill="none"/>
   <text x="6" y="20" class="hd">ESN 011 · TAKE-OFF</text>
@@ -123,12 +127,12 @@ const HOOK = (o = {}) => {
   <g data-at="0"><line x1="93" y1="${ax + 98}" x2="93" y2="${ax + 66}" class="ld"/><text x="93" y="${ax + 116}" text-anchor="middle">fan</text><text x="93" y="${ax + 140}" text-anchor="middle" class="rm">${f(M.N1, 0)} rpm</text>
    <text x="372" y="${ax + 6}" text-anchor="middle">core</text>
    <text x="394" y="${ax + 116}" text-anchor="end">bypass air: ${f(M.BPR)} kg round the core</text><text x="394" y="${ax + 140}" text-anchor="end">for every 1 kg in it</text></g>
-  <g data-at="0">${canCount ? `<foreignObject x="214" y="2" width="182" height="44"><div xmlns="http://www.w3.org/1999/xhtml" class="hkmw" style="--hkto:${N10}"></div></foreignObject>` : `<text x="394" y="40" text-anchor="end" style="font:600 38px var(--f-mono,var(--f-ui));fill:var(--tri-a,var(--accent-text))">${f(MW, 1)} MW</text>`}
+  <g data-at="0">${canCount ? `<foreignObject x="214" y="2" width="182" height="44"><div xmlns="http://www.w3.org/1999/xhtml" class="hkmw" style="--hkto:${N10}"></div></foreignObject>` : `<text x="394" y="40" text-anchor="end" style="font:600 38px var(--f-mono,var(--f-ui));fill:var(--tri-1,var(--ink))">${f(MW, 1)} MW</text>`}
    <text x="394" y="66" text-anchor="end">into the bypass air alone</text></g>
   <g data-at="2"><text x="374" y="${ax - 35}" text-anchor="middle" class="q">?</text></g>
-  <g data-at="1"><text x="200" y="${cy0 - 14}" text-anchor="middle">≈ ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each</text></g>
+  <g data-at="1"><text x="200" y="${cy0 - 38}" text-anchor="middle">≈ ${f(M.cars)} car engines at full power,</text><text x="200" y="${cy0 - 13}" text-anchor="middle">${f(M.A.CAR_KW)} kW each · one tile = ten cars</text></g>
   <g class="cars" data-at="1">${cars}</g>
   </g></svg>`;
 };
-P.hook = HOOK({ label: `ESN 011 cut open from the side, drawn, not to scale. Air pours in straight. Past the fan it corkscrews round the core, swirling, brighter than before; vanes behind the fan straighten it and the bypass air leaves bright. The fan's power into the bypass air counts up to ${f(MW, 1)} megawatts, the power of about ${f(M.cars)} car engines, drawn as blocks of ten cars. A question mark sits where the bypass air leaves: where does that power go?` });
+P.hook = HOOK({ label: `ESN 011 cut open from the side, drawn, not to scale. Air pours in straight. Past the fan it corkscrews round the core, swirling, brighter than before; vanes behind the fan straighten it and the bypass air leaves bright. The fan's power into the bypass air counts up to ${f(MW, 1)} megawatts, the power of about ${f(M.cars)} car engines, drawn as tiles of ten cars. A question mark sits where the bypass air leaves: where does that power go?` });
 })();
