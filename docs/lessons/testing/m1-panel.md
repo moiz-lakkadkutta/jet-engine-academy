@@ -943,3 +943,50 @@ Not changed:
   - The same slip typed with more figures: "Same mistake as before… Not counted again", with `aria-invalid` set.
   - derive on your own with derive:12 missed: 12 is served first, then 11 and 6; no worked example or easy one.
   - No console errors.
+
+## Round 22 (after batch 22, final round)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 7 | 8 | 8 |
+| P2 phone, 16 | 8 | 7 | 6 | 6 | 8 |
+| P3 undergraduate | 8 | 9 | 7 | 8 | 8 |
+| P4 senior engineer | 8 | 9 | 7 | 8 | 8 |
+| P5 keyboard, 640×400 | 8 | 8 | 7 | 8 | 8 |
+| P6 maths teacher | 8 | 7 | 7 | 7 | 7 |
+| P7 non-native reader | 8 | 9 | 7 | 8 | 8 |
+
+Verdict asked of each tester: "Is the unit finished?"
+- P4 and P7: yes, after small fixes.
+- P1, P2, P3, P5, P6: nearly, each naming one or two fixes. All of them are in batch 23.
+
+No tester found a physics error.
+
+## Batch 23 (round-22 findings, final)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 269 | Repeats still counted: an unnamed slip retyped with more figures (160.3, 160.29); 500 then 500.0 as two close notes; a formula in keyboard symbols vs typed letters; the exam marked again unchanged; Watch counted the same wrong number twice and never set `aria-invalid`; Watch took 2 s.f. as right | P1 P5 P7 | A wrong number within 0.5 % of the last one is "Same value as before"; a close note is counted once per value; formulas are compared after `LP.normFormula` and minus mapping, and the repeat note repeats the reason; "Same answers as before. Not counted again" when the exam is marked unchanged; Watch uses the same repeat rule, sets and clears `aria-invalid`, and gives the 2-s.f. free reminder before the tolerance. |
+| 270 | Picker: a missed problem still rarely came back (the "seen" penalty beat the "missed" bonus); extra practice ran in a 7-draw loop and never recorded misses; a missed problem answered right later counted as proof | P2 P6 | No penalty for being in the recent list beyond the last three (random order, no loop); a missed problem scores −10 once out of the last three; extra practice records misses; a missed problem answered clean says "this shows the fix, but it does not add to the count: a fresh one will". |
+| 271 | derive2's "sub" type had one non-easy problem, so an owed type was padded with one-step items, and an easy owed problem said "type done"; derive2:2's Your turn hint repeated the shown line; the derive2:9 trap still gave the count away; derive:13 had two identical traps and no assumptions | P2 P4 P6 | Two new derive2 sub items (W₂/W₁ from tan β₁, tan β₂; ψ = φ(tan α₂ − tan α₁)); the intro branch uses the short-problem note for easy items; `hints1` and the given-line filter whenever the first line is shown (stage 0 or 1); "Count the Vθ₁/U terms"; one trap dropped, "Repeating stage, constant Cx" added. |
+| 272 | Exam: the D-as-radius U slip was never named on your own; a slip typed to 3 s.f. could land inside a step tolerance (6.6 % of annulus problems); the stator-only text said "only" and "would then fail"; "first stage of a turbojet" with inlet swirl and "repeating"; the inlet density box not asked for in the question; "RgasT₁"; the blade height line missed × 1,000 mm/m; a free note listed among real misses | P3 P4 P7 | "Check U first: U = ω × D/2, not ω × D" on β₁, R and σ_min; the clash check also rejects a trap whose 3-s.f. value is inside a tolerance (forced-fail share 0.08 keeps annulus fails at 31–34 %; up to 150 redraws); "…the rotor would then be near or past its limit: a higher axial or blade speed, less work per stage, or another stage relieves both rows"; "A compressor test-rig stage (… inlet guide vanes give it its swirl), treated as a repeating stage"; the question asks for the inlet density; "R<sub>gas</sub> × T₁"; "× 1,000 mm/m"; free notes listed last. |
+| 273 | Wording: "the verdict above says why" pointed at nothing; "only one step" beside a three-line solution; "is with its first step shown"; three names for the same help; "Correct those"; "Check each step" in a one-box step; the Δh₀ glossary note; the guided compressor step had no named slips; progress rows cramped at 640 px | P1 P2 P5 P7 | "Not clean yet: you needed more than one try / used a hint / opened the worked solution / had two close notes"; "This was a short problem"; "has its first step shown"; "first step shown" in every label, note, the section intro and the progress rows; "Correct those boxes"; "Check this step’s calculation."; "Δh₀ is the only symbol where the 0 means total…"; the exit-swirl and J/kg slips on the guided Work per kg step; progress status on its own line below 700 px, a hidden ": " after each skill name, "one type". |
+| 274 | Narration (peer picture lanes): step 12 said "grey arrow" for an ink arrow and did not say the gauge numbers; step 13's slowing animation had no cue | peer | Step 12: "The new arrow, V₂ at α₂…" and a sixth sentence "So W₂ over W₁ is 0.77, above the limit of about 0.72" (both from JetRef/calc); step 13's `why` ends "Watch the needle as the shaft slows." |
+
+Left for the owner:
+- About 40 % of angles stages fail the rotor check (P4 would aim for about 20 %).
+- Passing annulus sections can be over-bladed (σ − σ_min up to 0.6).
+- Free bracket nudges still allow a clean answer.
+- Two different misses after a type is done undo it (P1, by design).
+- A units check for formula answers (P6): a new feature.
+
+### Checks after batch 23
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (1,500 per form): annulus fails 34 %; angles both pass 52 %, both fail 33 %, rotor only 7 %, stator only 8 %; 1 run-out.
+- Browser (1280×800):
+  - An unnamed wrong value retyped with more figures: "Same value as before… Not counted again", `aria-invalid` set.
+  - A trap formula retyped in keyboard symbols (Vθ₁, ×, −): "Same formula as before", with the reason repeated.
+  - Exam 5 marked twice unchanged: "Same answers as before. Not counted again", no worked-solution offer.
+  - Progress rows: "first step shown", "one type".
+  - No console errors.

@@ -584,7 +584,7 @@ function start() {
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     const finish = (ok, lead) => { st.done = true; if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg); reveal(lowest(), fb); };
+    const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(lowest(), fb); };
     const soft = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
@@ -618,9 +618,15 @@ function start() {
       const v = a.absOK ? Math.abs(rd.v) : rd.v;
       if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(numIn.value) || /√|sqrt|[()]/.test(numIn.value)) return soft('Type the number, not the calculation: work it out on the scratch pad first. Not counted as wrong.');
       if (!Number.isFinite(v)) return soft('Type a number first.');
-      if (Math.abs(v - a.num) <= a.tol) return finish(true, 'Right.');
+      const sfN = String(numIn.value).replace(/[^\d.]/g, '').replace(/^[0.]+/, '').replace(/\./, '').replace(/0+$/, '').length || 1;   /* figures typed */
+      if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && LP.isRounding(v, a.num)) { numIn.removeAttribute('aria-invalid'); return soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); }
+      if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
-      if (!trap && LP.isRounding(v, a.num)) return soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.');
+      if (!trap && LP.isRounding(v, a.num)) { numIn.removeAttribute('aria-invalid'); return soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); }
+      numIn.setAttribute('aria-invalid', 'true');
+      const key = trap ? 'T:' + trap[1] : 'N:' + v, near = !trap && st.lastV != null && Math.abs(v - st.lastV) <= 0.005 * Math.abs(st.lastV);
+      if (st.lastKey === key || near) return nudge(`<strong>${trap ? 'Same mistake as before' : 'Same value as before'}.</strong> ${trap ? trap[1] : 'Check your working on the scratch pad.'} Not counted again: change it, then check.`);
+      st.lastKey = key; st.lastV = trap ? null : v;
       st.tries++;
       nudge((trap ? trap[1] : 'Check your working on the scratch pad.') + ' Try again.');
       if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
