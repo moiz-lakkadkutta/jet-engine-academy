@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Units · Jet Engine Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../kit/ui/tokens.css">
+<style>
+  body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--f-ui);font-size:var(--fs-body)}
+  .wrap{max-width:860px;margin:0 auto;padding:var(--sp-6) var(--sp-4)}
+  h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0 0 var(--sp-2)}
+  .lede{color:var(--ink-2);margin:0 0 var(--sp-6);line-height:1.5}
+  h2{font-size:var(--fs-h3);font-weight:600;margin:var(--sp-6) 0 var(--sp-3)}
+  h3{font-size:var(--fs-min);font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;margin:var(--sp-5) 0 var(--sp-2)}
+  ol{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
+  li a,li span{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--ctl-h);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+  li a:hover{background:var(--stage-raise)}
+  li a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+  li span{color:var(--ink-3)}
+  .ep{font-family:var(--f-mono,monospace);font-size:var(--fs-min);color:var(--ink-3);min-width:4.5em}
+  .t{flex:1}
+  .soon{font-size:var(--fs-min)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Units</h1>
+  <p class="lede">Each unit has four parts: <strong>check</strong> what you already know, <strong>watch</strong> a 4-minute narrated board, <strong>practise</strong> until each skill is right three times on your own, and <strong>do</strong> a design task on a live model. Skills you master come back for review after 1, 3, 10 and 30 days.</p>
+  <ol>
+    <li><a href="review/index.html"><span class="ep">Review</span><span class="t">Today’s review: mastered skills, mixed, fresh numbers</span><span id="due"></span>›</a></li>
+  </ol>
+
+  <h2>Act III · Turbomachinery</h2>
+  <h3>m1 · Proof unit for the new method</h3>
+  <ol>
+    <li><a href="turbo/m1/index.html"><span class="ep">m1</span><span class="t">One equation runs every fan: Euler’s equation and velocity triangles</span>Start ›</a></li>
+  </ol>
+
+  <h2>Act I · Foundations</h2>
+  <h3>f1 · Algebra, trigonometry &amp; units (v1 narrated episodes, to be re-cut as one unit)</h3>
+  <ol>
+    <li><a href="foundations/f1-1/index.html"><span class="ep">Ep 1</span><span class="t">Turn the formula round: how fast may ESN 011’s fan spin?</span>▶</a></li>
+    <li><a href="foundations/f1-2/index.html"><span class="ep">Ep 2</span><span class="t">The aircraft that ran out of fuel: units as factors equal to one</span>▶</a></li>
+    <li><a href="foundations/f1-3/index.html"><span class="ep">Ep 3</span><span class="t">The fan tip that breaks the sound barrier: triangles and angles</span>▶</a></li>
+  </ol>
+  <h3>Coming next</h3>
+  <ol>
+    <li><span><span class="ep">f2</span><span class="t">Calculus: the speedometer and the fuel gauge</span><span class="soon">soon</span></span></li>
+    <li><span><span class="ep">f3</span><span class="t">Vectors: what wind does the blade feel?</span><span class="soon">soon</span></span></li>
+    <li><span><span class="ep">f4</span><span class="t">ODEs: why the engine takes seconds to spool up</span><span class="soon">soon</span></span></li>
+    <li><span><span class="ep">f5</span><span class="t">Mechanics: which pylon bolt works hardest?</span><span class="soon">soon</span></span></li>
+    <li><span><span class="ep">f6–f13</span><span class="t">Vibration, statistics, numerical methods, Python, drawings, optimisation</span><span class="soon">soon</span></span></li>
+  </ol>
+</div>
+<script>try { const s = JSON.parse(localStorage.getItem('jet-lessons-practice') || '{}').skills || {}, n = Object.values(s).filter(k => k.mastered && k.due <= Date.now()).length; document.getElementById('due').textContent = n ? n + ' due' : ''; } catch (e) {}</script>
+</body>
+</html>
