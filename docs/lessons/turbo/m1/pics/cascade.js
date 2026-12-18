@@ -119,15 +119,15 @@ const wbar = (k, p0, deg, len) => { const p1 = [p0[0] + len * Math.sin(deg * R),
 const PL = [TE[0] + 8, POUT[1] + 27];   // the passage's word ("widens", then "pressure ↑"): just downstream of its exit
 const CAPXY = [G.ex + 14, 30];   // the caption, top right, beside the exit triangle
 const CAP = t => t.map((l, i) => tx(i ? 'cap2' : 'cap', '', CAPXY[0], CAPXY[1] + 26 * i, l, ' class="cap"')).join('');
-/* the gauge: W₂/W₁ from 0.6 (left) to 1 (right) on the upper half circle; the limit at de Haller's DH_MIN */
+/* the gauge (o.hi: the sentence that says 0.77 and 0.72 aloud swells the readout and the limit): W₂/W₁ from 0.6 (left) to 1 (right) on the upper half circle; the limit at de Haller's DH_MIN */
 const GC = [78, 108], GR = 50, gA = r => 180 + (r - 0.6) / 0.4 * 180, gP = (r, rr) => [GC[0] + rr * Math.cos(gA(r) * R), GC[1] + rr * Math.sin(gA(r) * R)];
 const GREAD = [GC[0], GC[1] + 30];   // the readout, under the hub
-const GAUGE = o => `<g${o.at == null ? '' : ` data-at="${o.at}"`}><path class="gtrack" d="M${pt(gP(0.6, GR))}A${GR} ${GR} 0 0 1 ${pt(gP(1, GR))}"/>
+const GAUGE = o => `<g${o.at == null ? '' : ` data-at="${o.at}"`}${o.hi == null ? '' : ` data-hi="${o.hi}"`}><path class="gtrack" d="M${pt(gP(0.6, GR))}A${GR} ${GR} 0 0 1 ${pt(gP(1, GR))}"/>
   ${[0.7, 0.8, 0.9].map(r => `<line class="gtick" x1="${pt(gP(r, GR - 6)).replace(' ', '" y1="')}" x2="${pt(gP(r, GR + 4)).replace(' ', '" y2="')}"/>`).join('')}
   <text x="${n1(gP(1, GR)[0] + 6)}" y="${GC[1] + 6}" class="cap">1</text>
   <g data-k="needle" transform="rotate(${n1(gA(T.DH))} ${GC[0]} ${GC[1]})"><g class="${o.needle || ''}" style="transform-origin:${GC[0]}px ${GC[1]}px"><line class="gneedle" x1="${GC[0]}" y1="${GC[1]}" x2="${GC[0] + GR - 4}" y2="${GC[1]}"/></g></g><circle cx="${GC[0]}" cy="${GC[1]}" r="4" class="ghub"/>
   ${o.read || tx('gread', '', GREAD[0], GREAD[1], `W₂/W₁ = ${f(T.DH, 2)}`, ' text-anchor="middle"')}</g>
-  <g${o.limAt == null ? '' : ` data-at="${o.limAt}"`}><path data-k="gzone" class="gzone" d="M${pt(gP(0.6, GR))}A${GR} ${GR} 0 0 1 ${pt(gP(M.A.DH_MIN, GR))}"/><line data-k="glim" class="glim" x1="${pt(gP(M.A.DH_MIN, GR - 12)).replace(' ', '" y1="')}" x2="${pt(gP(M.A.DH_MIN, GR + 8)).replace(' ', '" y2="')}"/>
+  <g${o.limAt == null ? '' : ` data-at="${o.limAt}"`}${o.hi == null ? '' : ` data-hi="${o.hi}"`}><path data-k="gzone" class="gzone" d="M${pt(gP(0.6, GR))}A${GR} ${GR} 0 0 1 ${pt(gP(M.A.DH_MIN, GR))}"/><line data-k="glim" class="glim" x1="${pt(gP(M.A.DH_MIN, GR - 12)).replace(' ', '" y1="')}" x2="${pt(gP(M.A.DH_MIN, GR + 8)).replace(' ', '" y2="')}"/>
   ${tx('glimt', '', 0, n1(gP(M.A.DH_MIN, GR + 8)[1] - 20), `limit ${f(M.A.DH_MIN, 2)}`, ' class="lim"')}</g>`;
 /* the stator: vanes standing still, their leading edges on V₂'s angle α₂, turning the air back to the axis */
 const STATOR = [192, 272].map(y => `<path class="bl" d="${blade({ b1: -G.a2, b2: 0 }, 326, y, 50).d}"/>`).join('') + `<text x="334" y="250" class="cap">stator</text>`;
@@ -169,7 +169,7 @@ const PASSAGE = o => `<svg viewBox="0 0 420 330" data-stage="cascade" class="cas
   ${o.body}</svg>`;
 P.cas12 = PASSAGE({ a: { pass: 0, p: 2 }, cap: ['Riding with', 'the blades'],
   body: `${OLD12}<g data-at="1">${TA('wm', 'rel', G.qu, LE)}</g>
-  ${GAUGE({ at: 1, limAt: 3 })}<g data-at="3"><path class="sep" d="${SEP}"/>${tx('sept', '', BB.up[8][0] + 18, BB.up[8][1] + 22, 'separates', ' class="acc"')}</g>
+  ${GAUGE({ at: 1, limAt: 3, hi: 5 })}<g data-at="3"><path class="sep" d="${SEP}"/>${tx('sept', '', BB.up[8][0] + 18, BB.up[8][1] + 22, 'separates', ' class="acc"')}</g>
   <g data-at="4">${V2}${STATOR}</g>`,
   label: `Riding with the blades, the passage between two blades. It is narrow where the air comes in and wider where it leaves, so the relative flow slows from W₁, ${F(T.W1)} m/s, to W₂, ${F(T.W2)} m/s, and the static pressure rises along it. A gauge reads W₂/W₁ = ${f(T.DH, 2)}, above the limit of ${f(M.A.DH_MIN, 2)} below which the flow tends to separate from the blade surface. Behind the row, the stator stands still: it sees the exit air as V₂, at α₂ ${F(G.a2)}° from the axis.` });
 
