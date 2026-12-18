@@ -32,7 +32,19 @@ const CSS = scope(PICSTYLE, '.sw') + `.pic svg.m1b text,svg.m1b text{font-size:2
 .sw .at .fly{animation:m1bfly 1.2s cubic-bezier(.65,0,.35,1) .15s backwards}@keyframes m1bfly{from{transform:translate(var(--dx,0px),var(--dy,0px))}}
 svg.m1b:has(.merge.at) .sep{opacity:0}.sw .t1{transition:opacity .5s}svg.m1b:has(.strk.at) .t1{opacity:.45}.sw line.strike{stroke:var(--tri-3,var(--ink-3));stroke-width:1.5}
 .sw path.ann{fill:var(--q-axial);fill-opacity:.14;stroke:none}.sw line.lead{stroke:var(--tri-3,var(--ink-3));stroke-width:1.5}@media (prefers-reduced-motion:reduce){.sw *{transition:none!important}}`;
-const SVG = (label, body) => `<svg class="m1b" data-stage="fan" viewBox="0 0 490 310" role="img" aria-label="${label}">${ARROW('ahB')}<style>${CSS}</style><g class="sw">${body}</g></svg>`;
+/* The stage is drawn in the units of the unrolled tip (pics/cascade.js, P._cas), so step 7 -> 8 can zoom into the tip.
+   Z maps a point of this stage (px, as drawn here) to those units: the front ring's tip dot (step 7) lands on the
+   cascade's middle leading edge, and the ring's blade spacing at the tip becomes the cascade's pitch (KZ: px here per
+   px there, about 1/5). Everything below is still drawn in this stage's px, inside one group scaled by 1/KZ (WRAP); the
+   parts that carry over to step 8 (the tip dot, U, the three tip sections) are drawn in the cascade's units, outside it
+   (KEY). LP.crop's 12-unit margin is in the picture's units, so each picture also draws the frame it had at 1:1 (VB:
+   the viewBox LP.crop fitted then), less that margin, and keeps its old framing to the pixel. */
+/* Back from step 8: U comes from the row (stroke 3 there) and grows back to its ring width as the camera pulls out; the
+   tween that starts at the row's U tail (P._cas.q) says it is that morph */
+const BACK = `.sw [data-k=u1]:has(> animate.lp-mo[attributeName=x1][from="${+P._cas.q[0].toFixed(1)}"]){animation:m1bzk .75s cubic-bezier(.65,0,.35,1)}@keyframes m1bzk{from{stroke-width:${ASTROKE}px}}`;
+const VB = { front: [1.9, -2.3, 482.2, 302.3], spin: [1.9, -2.3, 497.5, 302.3], tip: [1.9, -2.3, 461.5, 302.3], torque: [-2.2, 5.7, 484.2, 268.8], power: [-2.2, 5.7, 485.1, 307.3], noSwirl: [-2.2, 5.7, 484.2, 250.8] };
+const SVG = (label, body, vb, key = '') => { const m = MG * KZ, [x, y, w, h] = vb, a = Z([x, y]);
+  return `<svg class="m1b" data-stage="fan" viewBox="${n1(a[0])} ${n1(a[1])} ${n1(w / KZ)} ${n1(h / KZ)}" role="img" aria-label="${label}">${ARROW('ahB')}<style>${CSS}${BACK}</style><g class="sw" transform="${WRAP}"><rect class="pad" x="${n1(x + m)}" y="${n1(y + m)}" width="${n1(w - 2 * m)}" height="${n1(h - 2 * m)}" fill="none"/>${body}</g>${key ? `<g class="sw">${key}</g>` : ''}</svg>`; };
 const BLADES = Array.from({ length: 18 }, (_, i) => { const a = i * 2 * PI / 18, S = (r, b) => `${n1(r * Math.cos(b))} ${n1(-r * Math.sin(b))}`; return `<path d="M${S(RH, a)}Q${S((RH + R) / 2, a + .10)} ${S(R - 4, a + .26)}"/>`; }).join('');
 const DOTS = q => [[.55, .6], [.55, 2.7], [.55, 4.8], [.8, 1.5], [.8, 3.6], [.8, 5.7], [.93, .2], [.93, 2.3], [.93, 4.4]].map(([k, a]) => `<circle cx="${n1(k * R * Math.cos(a))}" cy="${n1(-k * R * Math.sin(a))}" r="5" class="air" data-q="${q}"/>`).join('');
 /* the fan from the front: blades turning, the air behind them orbiting the same way, more slowly. o.gate (step 2): until the
@@ -44,15 +56,43 @@ const CORE = (L, o = {}) => `<g data-k="fanT" transform="translate(${L.x} ${L.y}
 const TITLE = `<text x="150" y="32" text-anchor="middle" class="k">ESN 011’s fan, from the front</text>`, AXIS = `<text x="150" y="179" text-anchor="middle" class="k">axis</text>`;
 /* ω round the hub, and the tip: a dot on the blade tip circle, U along the tangent (steps 5–7, keyed) */
 const AT = -.35;
+const { LE: CLE, pitch: CP, bladeAt } = P._cas;
+const KZ = 2 * PI * (R - 4) * RING.s / 18 / CP, TIPW = pt(RING, R - 4, AT), MG = 12;
+const Z = p => [CLE[0] + (p[0] - TIPW[0]) / KZ, CLE[1] + (p[1] - TIPW[1]) / KZ];
+const WRAP = `translate(${n1(CLE[0] - TIPW[0] / KZ)} ${n1(CLE[1] - TIPW[1] / KZ)}) scale(${(1 / KZ).toFixed(5)})`;
 const OMEGA = (L, c) => cue(c, `<g data-q="blade"><path data-k="om" d="${arc(L, RH + 16, 3.4, 4.85)}" stroke-width="${ASTROKE}" marker-end="url(#ahB)"/>${(p => `<text data-k="omT" x="${n1(p[0])}" y="${n1(p[1] + 7)}" text-anchor="middle">ω</text>`)(pt(L, RH + 36, 4.15))}</g>`);
-const TIPU = (L, len) => { const p = pt(L, R - 4, AT), e = tan(p, AT, len); return { p, e, h: `<g data-q="blade"><circle data-k="tipD" cx="${n1(p[0])}" cy="${n1(p[1])}" r="7"/><line data-k="U" x1="${n1(p[0])}" y1="${n1(p[1])}" x2="${n1(e[0])}" y2="${n1(e[1])}" stroke-width="${ASTROKE}" marker-end="url(#ahB)"/></g>` }; };
-P._sw = { SVG, CORE, OMEGA, TIPU, RING, BIG, R, RH, TURN, AIR, AT, pt, arc, tan, cue, n1, dg, xy };
+const TIPU = (L, len) => { const p = pt(L, R - 4, AT), e = tan(p, AT, len), z = Z(p), [zx, zy] = z.map(n1), a = Math.atan2(e[1] - p[1], e[0] - p[0]) * 180 / PI - 90;
+  return { p, e, h: `<g data-q="blade"><circle data-k="tipD" cx="${zx}" cy="${zy}" r="${n1(7 / KZ)}"/><g data-k="u1g" transform="rotate(${n1(a)} ${zx} ${zy})"><line data-k="u1" x1="${zx}" y1="${zy}" x2="${zx}" y2="${n1(z[1] + len / KZ)}" stroke-width="${n1(ASTROKE / KZ)}" marker-end="url(#ahB)"/></g></g>` }; };   // KEY units; U drawn pointing down, turned onto the tangent (u1g turns it down again in step 8)
+/* step 7's three tip sections (KEY units): the cascade's blade, its leading edge on the tip circle, its chord along the
+   radius, at the tip dot and one blade spacing either side. Not drawn in step 7; step 8 tweens them into its row. */
+const TIPS = () => { const c = Z([RING.x, RING.y]), rho = (R - 4) * RING.s / KZ;
+  return [-1, 0, 1].map(i => { const a = AT - i * 2 * PI / 18; return `<path data-k="b${i + 2}" display="none" d="${bladeAt(c[0] + rho * Math.cos(a), c[1] - rho * Math.sin(a), -a * 180 / PI)}"/>`; }).join('') + RIM(false); };
+/* the ring itself (KEY units): step 7's casing circle, not drawn there (CORE draws it); in step 8 the same points lie on
+   one straight line through the row's leading edges, each as far along it from the middle blade as it was round the
+   tip circle from the tip dot, so the ring opens out and lies flat while the camera closes in (step 8 shows it only
+   during the morph). Polylines both, the same commands. */
+const RIM = flat => { const c = Z([RING.x, RING.y]), rc = (R + 4) * RING.s / KZ, rho = (R - 4) * RING.s / KZ, N = 72;
+  return `<path data-k="rim"${flat ? ' class="rim"' : ' display="none"'} d="${Array.from({ length: N + 1 }, (_, j) => { const ph = PI * (2 * j / N - 1), a = AT + ph;
+    return (j ? 'L' : 'M') + xy(flat ? [CLE[0], CLE[1] - rho * ph] : [c[0] + rc * Math.cos(a), c[1] - rc * Math.sin(a)]); }).join('')}"/>`; };
+P._sw = { SVG, VB, CSS, KZ, CORE, OMEGA, TIPU, TIPS, RING, BIG, R, RH, TURN, AIR, AT, pt, arc, tan, cue, n1, dg, xy };
+
+/* Step 8 (pics/cascade.js) hosts step 7's parts while they fade (player.js morph() moves them into the new picture), and
+   the old picture's style goes with the old picture: so step 8 carries this stage's style for them, its type sizes made
+   to win over the cascade's (!important there), and the cascade's quantity strokes kept off their text and dots. The
+   parts that move on the picture's own clock (the air, the parcels) are not carried: the new picture's clock starts at
+   0, so they would jump; they go at the cut, and the still parts fade. It also
+   tells the unroll how much smaller its px are than this stage's (--unroll, KZ). */
+const FONT = '.pic svg.m1b text,svg.m1b text{font-size:22.5px}.pic svg.m1b text.big,svg.m1b text.big{font-size:25px}';
+if (!CSS.includes(FONT)) throw new Error('pics/fan.js: the type rule step 8 copies has changed');
+const GHOST = CSS.replace(FONT, '.pic svg.cas .sw text{font-size:22.5px!important}.pic svg.cas .sw text.big{font-size:25px!important}').replace(/svg\.m1b/g, 'svg.cas')
+  + `.cas .sw :is(.air,.pc,.rh,circle.hero){display:none}.cas .sw tspan{stroke:inherit}.cas .sw circle[data-q]:not(.hero){stroke:none}.cas{--unroll:${KZ.toFixed(5)}}`;
+P.cas8 = P.cas8.replace(/<\/svg>$/, `${RIM(true)}<style>${GHOST}</style></svg>`);
 
 /* Step 2: the guess. Until it is answered the air just sits in front of the fan; the answer sets it turning with the
    blades, at Vθ₂/U of their rate. */
 P.front = SVG(`ESN 011’s fan seen from the front, turning. Once you answer: the air leaving it turns the same way, more slowly, at ${f(T.Vt / T.U, 2)} of the blade speed.`,
   `${TITLE}${CORE(BIG, { gate: true })}${AXIS}<g class="post"><text x="284" y="112" class="k">The air leaving</text><text x="284" y="138" class="k">turns the same way</text><text x="284" y="164" class="k">as the blades,</text><text x="284" y="190" class="k">more slowly:</text>
-  <text x="284" y="222"><tspan data-q="swirl">Vθ₂</tspan><tspan class="k"> = ${f(T.Vt / T.U, 2)} × </tspan><tspan data-q="blade">U</tspan></text></g>`);
+  <text x="284" y="222"><tspan data-q="swirl">Vθ₂</tspan><tspan class="k"> = ${f(T.Vt / T.U, 2)} × </tspan><tspan data-q="blade">U</tspan></text></g>`, VB.front);
 
 /* Step 3: the parcel is the hero. Sentence 1: it orbits with its swirl Vθ. Sentence 2: ṁ is air crossing a plane, counted
    against a clock: the plane is the fan's face (the annulus tints axial), and a leader joins it to the counted train, which
@@ -74,7 +114,7 @@ P.spin = (() => {
     <circle cx="${cl[0]}" cy="${cl[1]}" r="18" class="k" stroke-width="2.5"/><g><animateTransform attributeName="transform" type="rotate" from="0 ${cl[0]} ${cl[1]}" to="360 ${cl[0]} ${cl[1]}" dur="6s" repeatCount="indefinite"/><line x1="${cl[0]}" y1="${cl[1]}" x2="${cl[0]}" y2="${cl[1] - 14}" class="k" stroke-width="2.5"/></g>
     <text x="340" y="260" class="k">one turn = 1 s</text><g data-q="axial">${tally}</g>`;
   return SVG(`ESN 011’s fan seen from the front, turning, with the air behind it orbiting the same way, more slowly. A highlighted parcel of air orbits at swirl speed V theta; the line from the axis to it is its radius r, and it sweeps round with it. The fan's face is the plane the air crosses: beside the fan, the parcels coming through it are counted against a clock, and the kilograms crossing each second are the mass flow, m dot.`,
-    `${TITLE}${CORE(BIG)}<g transform="translate(${BIG.x} ${BIG.y})">${orbit}</g>${AXIS}${cue({ at: 2 }, mdot)}`);
+    `${TITLE}${CORE(BIG)}<g transform="translate(${BIG.x} ${BIG.y})">${orbit}</g>${AXIS}${cue({ at: 2 }, mdot)}`, VB.spin);
 })();
 
 /* Step 6: omega times radius is the blade speed. Sentence 0: ω and r slide together into U at the tip. Sentence 2: the
@@ -86,7 +126,7 @@ P.tip = (() => {
   const s0 = pt(BIG, R + 12, AT), s1 = tan(s0, AT, 100 * T.Vt / T.U);
   return SVG(`ESN 011’s fan from the front, turning at omega. A point on the blade tip, at radius r from the axis, moves at U, omega times r: the blade speed. Beside it, to the same scale, the swirl V theta 2 the blade leaves in the air, ${f(T.Vt / T.U, 2)} of U.`,
     `${TITLE}${CORE(BIG)}<line data-k="rL" x1="${BIG.x}" y1="${BIG.y}" x2="${n1(p[0])}" y2="${n1(p[1])}" class="ink" stroke-width="3"/>${AXIS}<text data-k="rT" x="${n1(mid[0])}" y="${n1(mid[1])}" text-anchor="middle" class="k">r</text>${OMEGA(BIG)}
-    ${cue({ at: 0 }, `${h}<g data-q="blade"><text data-k="UT" x="${n1(x0)}" y="${n1(y0)}" text-anchor="middle">U</text><text x="${n1(x0 + 21)}" y="${n1(y0)}" text-anchor="middle" class="k">=</text>${fly('ω', x0 + 40, y0, [om[0], om[1] + 7])}${fly('r', x0 + 54, y0, mid)}</g><text x="${n1(x0 - 6)}" y="${n1(y0 + 26)}" class="k">the blade speed</text>`)}
-    ${cue({ at: 2 }, `<g data-q="swirl"><line x1="${n1(s0[0])}" y1="${n1(s0[1])}" x2="${n1(s1[0])}" y2="${n1(s1[1])}" stroke-width="${ASTROKE}" marker-end="url(#ahB)"/><text x="${n1(s1[0] + 12)}" y="${n1(s1[1] + 18)}">Vθ₂</text></g>`)}`);
+    ${cue({ at: 0 }, `<g data-q="blade"><text data-k="UT" x="${n1(x0)}" y="${n1(y0)}" text-anchor="middle">U</text><text x="${n1(x0 + 21)}" y="${n1(y0)}" text-anchor="middle" class="k">=</text>${fly('ω', x0 + 40, y0, [om[0], om[1] + 7])}${fly('r', x0 + 54, y0, mid)}</g><text x="${n1(x0 - 6)}" y="${n1(y0 + 26)}" class="k">the blade speed</text>`)}
+    ${cue({ at: 2 }, `<g data-q="swirl"><line x1="${n1(s0[0])}" y1="${n1(s0[1])}" x2="${n1(s1[0])}" y2="${n1(s1[1])}" stroke-width="${ASTROKE}" marker-end="url(#ahB)"/><text x="${n1(s1[0] + 12)}" y="${n1(s1[1] + 18)}">Vθ₂</text></g>`)}`, VB.tip, cue({ at: 0 }, h));
 })();
 })();

@@ -3,7 +3,10 @@
    Everything is drawn to one scale from calc (M.T, M.Cx): the blade angles are the flow angles β₁ and β₂, the velocity
    triangles are pinned to the leading and trailing edges, and the air dots move at Cx (seen from the ground) or at W
    (riding with the blades) with the speeds in the ratio calc gives. All one data-stage and one frame (FR), so
-   neighbouring steps morph and the picture never changes size between them. */
+   neighbouring steps morph and the picture never changes size between them.
+   The stage is the fan's (data-stage "fan", pics/fan.js), so step 7 -> 8 morphs too: the camera zooms into the front
+   ring's tip and the tip unrolls into this row (UNROLL below). The swirl stage is drawn in this picture's units, scaled
+   about the tip, so the two share one set of coordinates; P._cas hands pics/fan.js what it needs. */
 (function () {
 'use strict';
 const LP = window.LP, M = window.M1, T = M.T, f = LP.f, P = window.M1P = window.M1P || {};
@@ -55,16 +58,56 @@ const dots = (id, q, slope, anim) => {   // a lattice of dots that is periodic u
   return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${da}" height="${n1(h)}">${pts}${anim ? `<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="${da} ${n1(-da * slope)}" dur="${dur}s" repeatCount="indefinite"/>` : ''}</pattern>`;
 };
 const rowPat = (id, move) => { const b = blade(T, LE[0], 0).d, b2 = blade(T, LE[0], pitch).d;   // the blade drawn twice so the tile wraps
-  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="400" height="${pitch}"><path d="${b}" class="bl"/><path d="${b2}" class="bl"/>${move ? `<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="0 ${pitch}" dur="${n1(pitch / vU)}s" repeatCount="indefinite"/>` : ''}</pattern>`; };
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="400" height="${pitch}"><path d="${b}" class="bl"/><path d="${b2}" class="bl"/>${move ? `<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="0 ${pitch}" begin="${HOLD}s" dur="${n1(pitch / vU)}s" repeatCount="indefinite"/>` : ''}</pattern>`; };
 const ROW = [128, 34, 74, 272], UP = [4, 34, 132, 156], DN = [206, 182, 178, 128];   // the blade row, the air upstream, the air downstream: x y w h
 const rect = (k, [x, y, w, h], fill, ex = '') => `<rect data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${fill})"${ex}/>`;
 /* the frame every step 8-13 shares: LP.crop fits each picture to what is drawn, and this empty rectangle is the largest
    of them, so all six crop to one viewBox, the morphs never glide the frame, and the drawing is as large as it can be */
-const frame = ([x, y, w, h]) => `<rect data-k="frm" x="${x}" y="${y}" width="${w}" height="${h}" fill="none"/>`, FRAME = frame([1, 1, 390, 346]);
+/* A laptop screen (wide, under 900 px tall) leaves the picture less height than its column has width: there step 7's
+   front-and-side picture fills the height and is wider than this one, so at the cut the box would change shape and step
+   7's drawing would shrink. There a second, wider frame (frw, shown by the media rule in STYLE) gives these pictures the
+   shape of steps 4-7 (WIDE: their width over height, as LP.crop fits them), and player.css lets the fan stage's pictures
+   grow wider (up to 900 px) to fill the same height: the box keeps its size through 7 -> 8, the rows are drawn as large
+   as the height allows (as before), with room either side. A phone, a tablet and a tall screen keep the narrow frame:
+   there both pictures are as wide as the column, and the cut keeps their width. */
+const WIDE = 1.93, MARGIN = 12;   // MARGIN: LP.crop's, in the picture's units
+const frame = ([x, y, w, h]) => { const W = WIDE * (h + 2 * MARGIN) - 2 * MARGIN;
+  return `<rect data-k="frm" x="${x}" y="${y}" width="${w}" height="${h}" fill="none"/><rect data-k="frw" class="frw" x="${n1(x + w / 2 - W / 2)}" y="${y}" width="${n1(W)}" height="${h}" fill="none"/>`; };
+const FRAME = frame([1, 1, 390, 346]);
 /* steps 12-13 crop 28 px off the bottom (no long W₁ label there) and set their type larger (FS12): their six-sentence line
    and their board leave the picture the least height on a phone (about 205 px with the system font), and every word
    must still be 14 px there. Same width and top, so 11 -> 12 glides only the bottom edge. */
 const FRAME12 = frame([1, -2, 390, 322]), FS12 = 24;
+
+/* ---- step 7 -> 8: unroll the tip ----
+   The morph (player.js morph(), on Next from step 7) zooms from the front-and-side picture into the front ring's tip, and
+   the tip unrolls into this row. pics/fan.js draws the swirl stage in this picture's units, scaled about the tip, so the
+   carried parts share coordinates (P._cas):
+   - b1-b3: three blade sections standing on the ring's tip circle around the tip dot (step 7, not drawn there) straighten
+     into the three blades of the row. Here they show only while the morph moves them (the player's .lp-mo tweens are
+     their children); then the row's own pattern takes over at the same place, and starts sliding after HOLD seconds.
+   - The sections are cut to the row's height (cunr) all the way, so they hand over to the row without a change.
+   - tipD: step 7's tip dot comes to rest on the middle blade's leading edge (where the triangles sit), then fades.
+   - u1g + u1: the blade speed U turns from the ring's tangent to the row's "down" and moves onto the inlet triangle.
+   - rim: the ring itself opens out and lies flat (drawn by pics/fan.js, which knows the ring).
+   Parts cued later (Cx, the air, riding with the blades) wait for the zoom: shown at once when the step is not playing,
+   they would print small over the tip at the cut, so during the morph they come in over its second half.
+   During the zoom a part's stroke is held near its step-7 width on screen (--unroll: step 7's px per px of this picture,
+   set by pics/fan.js), so nothing thins or thickens at the cut. Reduced motion, a jump or step 9 -> 8: no morph, no
+   .lp-mo; these parts stay hidden and the row is simply there. */
+const HOLD = 1;   // s: the row holds still while the morph lands (750 ms), then slides at U
+const bladeAt = (x0, y0, deg = 0) => { const b = blade(T, 0, 0), c = Math.cos(deg * R), sn = Math.sin(deg * R), m = ([x, y]) => pt([x0 + x * c - y * sn, y0 + x * sn + y * c]);
+  return `M${b.up.map(m).join('L')}L${[...b.lo].reverse().map(m).join('L')}Z`; };   // blade().d's commands, turned deg (screen, clockwise) about its leading edge
+const U1 = `<g data-k="u1g" transform="rotate(0 ${pt(G.q)})">${ln('u1', 'blade', G.q, G.qu, ' class="zk"')}</g>`;   // the turning group: identity from here on
+const UNROLL = `<clipPath id="cunr"><rect x="-2000" y="${ROW[1]}" width="4000" height="${ROW[3]}"/></clipPath><g class="unroll" clip-path="url(#cunr)">${[-1, 0, 1].map(i => `<path data-k="b${i + 2}" class="bl bk" d="${bladeAt(LE[0], LE[1] + i * pitch)}"/>`).join('')}<circle data-k="tipD" class="tipd" data-q="blade" cx="${LE[0]}" cy="${LE[1]}" r="5"/></g>`;
+const MO = '.75s cubic-bezier(.65,0,.35,1)';
+const UNROLLCSS = `.cas .bk,.cas .tipd{display:none}.cas .tipd{fill:var(--q-blade);stroke:none}
+.cas .bk:has(> .lp-mo){display:inline;animation:caszb ${MO} both}@keyframes caszb{from{stroke-width:calc(1.5px / var(--unroll,1));fill-opacity:.35}}
+.cas .tipd:has(> .lp-mo){display:inline;animation:caszd ${MO} both}@keyframes caszd{60%{opacity:1}to{opacity:0}}
+.cas .zk:has(> .lp-mo){animation:caszu ${MO}}@keyframes caszu{from{stroke-width:calc(3px / var(--unroll,1))}}
+.cas:has(.bk > .lp-mo) .gfrow{opacity:0}
+.cas .rim{display:none;fill:none;stroke:var(--ink-2);stroke-width:3px;vector-effect:non-scaling-stroke}.cas .rim:has(> .lp-mo){display:inline;animation:caszr ${MO} both}@keyframes caszr{50%{opacity:1}to{opacity:0}}
+.cas:has(.bk > .lp-mo) [data-at]:not(:has(.zk)){animation:caszi ${MO} both}@keyframes caszi{0%,40%{opacity:0}}`;
 
 /* FS: one type size for steps 8-13, at least 14 px on a 390 px phone in every step (step 13 is the tightest: its long
    line and its board leave the picture the least height); the !important also sizes the outgoing parts of a morph.
@@ -77,8 +120,8 @@ const STYLE = `<style>.cas{--cas-warn:var(--temp-5);--cas-p:var(--temp-3)}.pic s
 .cas [data-q=blade]{stroke:var(--q-blade)}.cas [data-q=swirl]{stroke:var(--q-swirl)}.cas [data-q=axial]{stroke:var(--q-axial)}.cas [data-q=rel]{stroke:var(--q-rel)}
 .cas text[data-q=blade],.cas .dot[data-q=blade]{fill:var(--q-blade)}.cas text[data-q=swirl]{fill:var(--q-swirl)}.cas text[data-q=axial],.cas .dot[data-q=axial]{fill:var(--q-axial)}.cas text[data-q=rel],.cas .dot[data-q=rel]{fill:var(--q-rel)}
 .cas text[data-q]{stroke:var(--stage)}.cas .ax{stroke:var(--line);stroke-dasharray:4 5;stroke-width:1.5}.cas .lead{stroke:var(--ink-3);stroke-width:1.2}.cas .ubr{fill:none;stroke-width:1.5;stroke-linejoin:round}
-.cas .cap{fill:var(--ink-2)}.cas:has(.bf.at) .gf{opacity:0;transition:opacity .6s}.cas .gfrow{animation:casin .5s linear 1.4s both}@keyframes casin{from{opacity:0}}
-@media (prefers-reduced-motion: reduce){.cas .intro{display:none}}</style>`;
+.cas .cap{fill:var(--ink-2)}.cas:has(.bf.at) .gf{opacity:0;transition:opacity .6s}.cas .frw{display:none}@media (min-width:1100px) and (max-height:899px){.cas .frw{display:inline}}
+${UNROLLCSS}</style>`;
 /* the arrowhead: steps 1-7's (marker 6 × 6 in stroke widths, vectors at stroke 3, so every head is 18 px), kept here
    until the conductor's shared helper lands */
 const DEFS = `<defs><marker id="cah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>${rowPat('cblg', true)}${rowPat('cbl', false)}${dots('cdg', 'axial', 0, true)}${dots('cdb', 'rel', T.U / Cx, true)}${dots('cdx', 'rel', T.Wt / Cx, true)}</defs>`;
@@ -87,23 +130,14 @@ const DEFS = `<defs><marker id="cah" viewBox="0 0 10 10" refX="9" refY="5" marke
 const W1LEAD = `<line class="lead" x1="${n1(G.qu[0] + 10)}" y1="${n1(G.qu[1] - 6)}" x2="${n1(G.qu[0] + 22)}" y2="${n1(G.qu[1] + 12)}"/>`;
 const INLET = o => `<line class="ax" x1="${n1(G.q[0] - 8)}" y1="${LE[1]}" x2="${LE[0] + 4}" y2="${LE[1]}"/>
   ${cue(o, 'Cx', ln('cx1', 'axial', G.q, LE) + tx('cx1t', 'axial', G.q[0] - 8, LE[1] + 6, `Cx ${F(Cx)}`, ' text-anchor="end"'))}
-  ${cue(o, 'U', ln('u1', 'blade', G.q, G.qu) + tx('u1t', 'blade', G.q[0] - 8, (LE[1] + G.qu[1]) / 2 + 12, `U ${F(T.U)}`, ' text-anchor="end"') + tx('u1d', 'blade', G.q[0] - 8, (LE[1] + G.qu[1]) / 2 + 36, '↓ blade', ' text-anchor="end"'))}
+  ${cue(o, 'U', U1 + tx('u1t', 'blade', G.q[0] - 8, (LE[1] + G.qu[1]) / 2 + 12, `U ${F(T.U)}`, ' text-anchor="end"') + tx('u1d', 'blade', G.q[0] - 8, (LE[1] + G.qu[1]) / 2 + 36, '↓ blade', ' text-anchor="end"'))}
   ${cue(o, 'W1', ln('w1', 'rel', G.qu, LE) + arc('b1a', 'rel', LE, 26, 180, 180 - T.b1, 'β₁') + W1LEAD + tx('w1t', 'rel', G.qu[0] + 24, G.qu[1] + 24, o.w1 || `W₁ ${F(T.W1)} at β₁ ${F(T.b1)}°`))}`;
 
-/* the tip ring cut and laid flat: three blades on an arc of the ring straighten into the row (SMIL, once, then gone;
-   reduced motion never shows it) */
-const INTRO = (() => {
-  const Rr = 240, c = [LE[0] + Rr, LE[1]], b = blade(T, 0, 0).d, sp = 'calcMode="spline" keyTimes="0;1" keySplines=".65 0 .35 1" begin="0.2s" dur="1.2s" fill="freeze"';
-  const ring = ph => [c[0] - Rr * Math.cos(ph), c[1] + Rr * Math.sin(ph)], e0 = ring(-0.6), e1 = ring(0.6);
-  const bl = [-1, 0, 1].map(i => { const ph = i * pitch / Rr, p0 = ring(ph), r0 = n1(-ph / R);
-    return `<g transform="translate(${pt(p0)})"><animateTransform attributeName="transform" type="translate" from="${pt(p0)}" to="${LE[0]} ${LE[1] + i * pitch}" ${sp}/><path d="${b}" class="bl" transform="rotate(${r0})"><animateTransform attributeName="transform" type="rotate" from="${r0}" to="0" ${sp}/></path></g>`; }).join('');
-  return `<g class="intro"><animate attributeName="opacity" from="1" to="0" begin="1.4s" dur="0.5s" fill="freeze"/><path d="M${pt(e0)}A${Rr} ${Rr} 0 0 0 ${pt(e1)}" fill="none" class="lead"><animate attributeName="d" to="M${LE[0]} ${n1(e0[1])}A100000 100000 0 0 0 ${LE[0]} ${n1(e1[1])}" ${sp}/></path>${bl}</g>`;
-})();
 /* step 8: ground frame (blades sliding, the air straight in), then riding with the blades (still blades, the air on the slant) */
-const SCENE = o => `<svg viewBox="0 0 392 346" data-stage="cascade" class="cas" role="img" aria-label="${o.label}">${DEFS}${STYLE}${FRAME}
-  ${o.ground ? `<g class="gf">${o.intro ? INTRO : ''}
+const SCENE = o => `<svg viewBox="0 0 392 346" data-stage="fan" class="cas" role="img" aria-label="${o.label}">${DEFS}${STYLE}${FRAME}
+  ${o.ground ? `<g class="gf">
     <g class="gfrow">${rect('rowg', ROW, 'cblg')}</g>${cue(o, 'Cx', rect('upg', UP, 'cdg'))}
-    <text x="4" y="22" class="cap">Seen from the ground</text></g>
+    <text x="4" y="22" class="cap">Seen from the ground</text></g>${o.unroll ? UNROLL : ''}
   <g class="bf"${o.ground ? ` data-at="${o.ground}"` : ''}>${rect('row', ROW, 'cbl')}${rect('up', UP, 'cdb')}${tx('cap', '', 4, 22, 'Riding with the blades', ' class="cap"')}</g>` :
   `<g class="bf">${rect('row', ROW, 'cbl')}${rect('up', UP, 'cdb')}${tx('cap', '', 4, 22, 'Riding with the blades', ' class="cap"')}</g>`}
   ${INLET(o)}${o.exit ? o.exit : ''}</svg>`;
@@ -120,7 +154,8 @@ const EXIT = o => `<g${o.at == null ? '' : ` data-at="${o.at}"`}><line class="ax
   ${rect('dn', DN, 'cdx')}</g>
   ${ln('vt2', 'swirl', [G.ex, TE[1]], G.k)}${tx('vt2t', 'swirl', LX, G.k[1] + 2, `Vθ₂ ${F(T.Vt)} ↓`)}`;
 
-P.cas8 = SCENE({ ground: 2, intro: true, at: { U: 0, Cx: 1, W1: 2 },
+P._cas = { LE, pitch, bladeAt, q: G.q };   // for pics/fan.js: the unroll's anchor (the middle blade's leading edge), the blade spacing, a blade, U's tail
+P.cas8 = SCENE({ ground: 2, unroll: true, at: { U: 0, Cx: 1, W1: 2 },
   label: `The fan tip unrolled: a row of blades sliding down the page at U, ${F(T.U)} m/s. Seen from the ground, the air comes straight along the axis at Cx, ${F(Cx)} m/s. Riding with the blades, the same air arrives on a slant: W₁, ${F(T.W1)} m/s at β₁ ${F(T.b1)}° from the axis, lined up with the blades’ leading edges.` });
 P.cas9 = SCENE({ exit: ASK,
   label: `Riding with the blades: the inlet triangle on a leading edge, Cx ${F(Cx)} m/s, U ${F(T.U)} m/s and W₁ ${F(T.W1)} m/s at β₁ ${F(T.b1)}°. At the trailing edge, the swirl Vθ₂ the blade must leave is the unknown.` });
@@ -167,7 +202,7 @@ const V2 = `${ln('v2', '', TE, G.k, ' class="v"')}${arc('a2a', '', TE, 26, 0, G.
    which moves up beside its arrow's tail, clear of U's head. */
 const OLD12 = `<g class="old"><line class="ax" x1="${n1(G.q[0] - 8)}" y1="${LE[1]}" x2="${LE[0] + 4}" y2="${LE[1]}"/>
   ${ln('cx1', 'axial', G.q, LE)}${tx('cx1t', 'axial', G.q[0] - 8, LE[1] + 6, 'Cx', ' text-anchor="end"')}
-  ${ln('u1', 'blade', G.q, G.qu)}${tx('u1t', 'blade', G.q[0] - 8, (LE[1] + G.qu[1]) / 2 + 12, 'U', ' text-anchor="end"')}
+  ${U1}${tx('u1t', 'blade', G.q[0] - 8, (LE[1] + G.qu[1]) / 2 + 12, 'U', ' text-anchor="end"')}
   <g data-hi="1">${ln('w1', 'rel', G.qu, LE)}${tx('w1t', 'rel', G.qu[0] + 22, G.qu[1] - 14, 'W₁')}</g>
   <line class="ax" x1="${n1(TE[0] - 4)}" y1="${n1(TE[1])}" x2="${n1(G.ex + 14)}" y2="${n1(TE[1])}"/>
   <g data-hi="1">${ln('w2', 'rel', TE, G.h)}${tx('w2t', 'rel', LX, G.h[1] + 6, 'W₂')}</g>
@@ -189,13 +224,13 @@ const SEP = (() => { const i = 9, p0 = BB.up[i], b = (T.b1 + (T.b2 - T.b1) * i /
 const W12 = (() => { const a = tf(G.qu, LE), b = tf(TE, G.h), sh = L => `scaleX(${n1(L - HEAD + 4)})`, hd = L => `translateX(${n1(L)}px)`;
   return `@keyframes c12g{0%,15%{transform:${a.g};opacity:1}85%{transform:${b.g};opacity:1}100%{transform:${b.g};opacity:0}}@keyframes c12s{0%,15%{transform:${sh(a.L)}}85%,100%{transform:${sh(b.L)}}}@keyframes c12h{0%,15%{transform:${hd(a.L)}}85%,100%{transform:${hd(b.L)}}}
 .cas .at > .wm{animation:c12g 2.6s ease-in-out both}.cas .at > .wm .wms{animation:c12s 2.6s ease-in-out both}.cas .at > .wm .wmh{animation:c12h 2.6s ease-in-out both}`; })();
-const STYLE12 = `<style>.pic svg.cas.c12 text{font-size:${FS12}px!important}.cas .old > line,.cas .old > path:not(.ubr){opacity:.4;animation:casdim .8s ease-out both}@keyframes casdim{from{opacity:1}}
+const STYLE12 = `<style>.pic svg.cas.c12 text{font-size:${FS12}px!important}.cas .old > line,.cas .old > [data-k=u1g] > line,.cas .old > path:not(.ubr){opacity:.4;animation:casdim .8s ease-out both}@keyframes casdim{from{opacity:1}}
 .cas .wb{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}.cas .pass{fill:url(#cpg)}.cas .pline{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:3 4}.cas text.prs{fill:var(--cas-p)}
 .cas .gtrack{fill:none;stroke:var(--ink-3);stroke-width:6}.cas .gtick{stroke:var(--ink-3);stroke-width:2}.cas .gneedle{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}.cas .ghub{fill:var(--ink)}
 .cas .gzone{fill:none;stroke:var(--cas-warn);stroke-width:6;opacity:.5}.cas .glim{stroke:var(--cas-warn);stroke-width:4}.cas text.lim,.cas text.warn{fill:var(--cas-warn)}.cas .sepl{stroke:var(--cas-warn)}.cas .sep{fill:none;stroke:var(--cas-warn);stroke-width:2.5;stroke-linecap:round}
 .cas line.v{stroke:var(--ink-2)}.cas .ta rect,.cas .ta polygon{stroke:none}.cas .ta[data-q=blade] *{fill:var(--q-blade)}.cas .ta[data-q=swirl] *{fill:var(--q-swirl)}.cas .ta[data-q=rel] *{fill:var(--q-rel)}.cas .ta.v2 *{fill:var(--ink-2)}.cas .arc:not([data-q]){stroke:var(--ink-2)}.cas .ta.wm rect{height:5px;y:-2.5px}
 ${W12}</style>`;
-const PASSAGE = o => `<svg viewBox="0 0 392 346" data-stage="cascade" class="cas c12" role="img" aria-label="${o.label}">${DEFS}${STYLE}${STYLE12}<defs><linearGradient id="cpg" gradientUnits="userSpaceOnUse" x1="${pt(PIN).replace(' ', '" y1="')}" x2="${pt(POUT).replace(' ', '" y2="')}"><stop offset="0" style="stop-color:var(--cas-p);stop-opacity:.04"/><stop offset="1" style="stop-color:var(--cas-p);stop-opacity:.38"/></linearGradient></defs>${FRAME12}
+const PASSAGE = o => `<svg viewBox="0 0 392 346" data-stage="fan" class="cas c12" role="img" aria-label="${o.label}">${DEFS}${STYLE}${STYLE12}<defs><linearGradient id="cpg" gradientUnits="userSpaceOnUse" x1="${pt(PIN).replace(' ', '" y1="')}" x2="${pt(POUT).replace(' ', '" y2="')}"><stop offset="0" style="stop-color:var(--cas-p);stop-opacity:.04"/><stop offset="1" style="stop-color:var(--cas-p);stop-opacity:.38"/></linearGradient></defs>${FRAME12}
   <g class="bf">${rect('row', ROW12, 'cbl')}${tx('cap', '', 4, 22, o.cap, ' class="cap"')}</g>
   <g class="pp"${o.pass == null ? '' : ` data-at="${o.pass}"`}><path data-k="pass" class="pass" d="${PASS}"/>${o.pass == null ? '' : `<path data-k="pline" class="pline" d="${PASS}"/>${wbar('wbi', WBI, T.b1, pitch * Math.cos(T.b1 * R))}${wbar('wbo', WBO, T.b2 + 180, pitch * Math.cos(T.b2 * R))}
     ${tx('pwt', '', PL[0], PL[1], 'widens', ' class="cap"')}`}${tx('passt', '', PL[0], PL[1] + 26, 'pressure ↑', ' class="prs"')}</g>

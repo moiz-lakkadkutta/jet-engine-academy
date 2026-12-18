@@ -120,6 +120,9 @@
   .card .src{margin-top:var(--sp-3);font-size:var(--fs-min);color:var(--ink-3)}
   .card .big{font-family:var(--f-mono);font-size:clamp(28px,6vw,48px);color:var(--ink);margin:var(--sp-3) 0}
   .pic{width:min(520px,92%);display:flex;justify-content:center}
+  /* m1's fan stage (steps 2-13) on a laptop screen: as wide as the room's height allows, so the box keeps its size when
+     step 7's tip unrolls into step 8's row (turbo/m1/pics/cascade.js, FRAME) */
+  @media (min-width:1100px) and (max-height:899px){.pic:has(> svg[data-stage="fan"]){width:min(900px,92%)}}
   .pic[hidden]{display:none}
   .pic svg{width:100%;height:auto}
   .pic svg text{fill:var(--ink);font-family:var(--f-ui);font-size:15px}
