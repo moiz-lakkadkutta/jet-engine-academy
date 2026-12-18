@@ -592,3 +592,40 @@ Not changed: focus after a wrong pick (owner's call, logged in batch 13); the ve
 - `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
 - Samples (3,000 exams): annulus DF fails 31 %, passing stators all ≥ 0.72, no `tries` run-outs; angles pass 64 %, no passing α₂ above 52°. Sense lines across all skills: no "e+3" or padded integers.
 - Browser (1280×800): a clean first guided problem → "Clean, so this type of problem is done" and "Types of problem done: 1 of 4"; the final note sits beside Next; 360 for 357.6 → "the answer rounded to 2 figures. To 3 significant figures it is 358"; the locked box reads "after the box above"; no console errors.
+
+## Round 14 (after batch 14)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 6 | 7 | 8 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 8 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 8 |
+| P4 senior engineer | 8 | 9 | 7 | 7 | 8 |
+| P5 keyboard, 640×400 | 8 | 8 | 7 | 8 | 8 |
+| P6 maths teacher | 8 | 7 | 7 | 8 | 8 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 7 |
+
+No batch-14 fix failed outright. Partly: #202 ("guided" and a second "Right" left in some notes), #204 (problem-level slips still offered in the last guided step; ÷ not read by the bracket hint; the radius/diameter slip lost on blade-speed steps), #205 (locked-box placeholder cut off and faint; the all-mastered link went stale in an open page), #206 (the annulus verdict still readable from efficiency and axial speed).
+
+## Batch 15 (round-14 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 208 | A missed type loops: guided, guided, on your own, guided, on your own (5 turbines in 11 problems) | P1 P6 | One rule: a clean answer of a type completes it, guided or on your own. A type already met that becomes owed comes back on your own ("Type to repeat"), not guided. A second try on a type already done keeps it done. Notes say "every type of problem is now done: N more clean answers master the skill" |
+| 209 | The "Close" note gives the 3-figure value, which then counts as clean; "(here …)" shown only sometimes | P1 P3 | No close note states the answer: fewer than 3 figures, padded roundings, cut-offs and decimal-place notes say what to fix, not the value. One message for fewer than 3 figures on both paths. e notation ("2.17e2") gets "type it as an ordinary number", not counted as wrong |
+| 210 | Problem-level rpm/diameter slips fire in the last guided step; the radius/diameter slip lost on "2π × 0.29 m" steps | P3 P7 | Slips and traps that name rpm or a diameter/radius are offered only in a step whose label or working uses them (rpm, ÷ 60, π, r, D) |
+| 211 | Proof problems: the variant just missed, or the easy item, can complete a type; stage-1 "first line given" can be the easy item | P6 | Missed variants are remembered and kept out of proofs, owed and review problems; the easy item is never a stage-1, owed or steered proof |
+| 212 | Formula input: ÷ and × not read by the bracket hint; U−Vt1/Cx gets no hint; U1Vt1 rejected as "Vt1"; Wθ₁ with ω shown as "tan β₁" | P2 P7 | Bracket hint reads ÷ and ×, and also catches the top of a fraction (and both); Vt1 is read after a digit (U1Vt1); Wθ₁, tan β and tan α names not in the problem are reported as typed before ω can take the W |
+| 213 | Locked box: placeholder cut off at 390 px and 3.9:1; screen readers not told why it is locked | P2 P5 | Placeholder "after step 1" at ink-2; the box's name says ", opens after step 1" until it opens |
+| 214 | Page: all-mastered link stale while open; focus on body after "Back to Practise"/"Next" links; "Design task passed" not announced; two focus-ring styles in Jump to skill | P2 P5 | Link follows the design task live; a link to a part focuses its first live control; the end line is a status region; one ink outline for every skill button |
+| 215 | Wording: "guided" and "Fresh numbers and different machines" on formula skills; "Right on a later try" after "Right."; "Clean. Back to problems on your own" before any; "Hint 1 of 2" after the end; whole numbers padded (107.0, 99.00, 610.0); review prints the last line twice; double space | P1 P3 P6 P7 | Formula wording throughout (practise intro, review lede, intro notes); "On a later try, so not clean yet"; "Now on to problems on your own"; hint button hidden at the end; exact whole numbers shown whole; duplicate line and space removed |
+| 216 | Exam: efficiency gives the annulus verdict away; angles efficiency tell; reaction above 0.75; annulus R quoted to 2 figures after the box asked for 3; stator check not shown | P3 P4 | Failing annulus sections allowed at η up to 0.90 (was 0.88), inlet swirl 50–100 m/s; angles overloaded stages at η up to 0.90, reaction ≤ 0.75 in both forms, angles pass share 55 %; R to 3 figures; the stator sentence shows V₃/V₂ = √(Cx² + Vθ₁²) ÷ √(Cx² + Vθ₂²) |
+
+Not changed: pressure ratio, solidity and axial speed still predict the annulus verdict for most draws (P4). At mid-span solidity 0.9–1.6 a rotor only fails DF ≈ 0.6 when it is heavily loaded, and a healthy stator then caps the loading; a sampler with every section's stator healthy found no failing draw at limits 0.55–0.6. Making the verdict independent of the givens needs a design decision (a varied DF limit or a lower solidity range), so it is logged for the owner. The "Right." before a near-answer note and the design note is kept (one per message).
+
+### Checks after batch 15
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (3,000 exams): annulus fails 35 %, efficiency no longer separates pass from fail; angles pass 55 %, R ≤ 0.75; no passing stator below 0.72 or α₂ above 52°; no `tries` run-outs.
+- Formula: U1Vt1 and ω(r₂Vθ₂ − r₁Vθ₁) accepted; Wθ₁ with ω → "Unknown symbol “Wθ₁”"; 60U÷π×D → bottom-bracket hint; U − Vθ₁/Cx → top-bracket hint.
+- Browser (1280×800): 60 for 59.66 → no value given; 5.97e1 → ordinary-number note; locked box "after step 1"; r-for-D on a tip-speed step named; 60× and 2× in the last step get no rpm/diameter slip; missed type came back guided once, a clean answer completed it, counter 4 of 4. No console errors.
