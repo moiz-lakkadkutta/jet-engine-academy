@@ -75,15 +75,15 @@ P.front = SVG(`ESN 011’s fan seen from the front, turning. Once you answer: th
   `${TITLE}${CORE(BIG, { gate: true })}${AXIS}<g class="post"><text x="284" y="112" class="k">The air leaving</text><text x="284" y="138" class="k">turns the same way</text><text x="284" y="164" class="k">as the blades,</text><text x="284" y="190" class="k">more slowly:</text>
   <text x="284" y="222"><tspan data-q="swirl">Vθ₂</tspan><tspan class="k"> = ${f(T.Vt / T.U, 2)} × </tspan><tspan data-q="blade">U</tspan></text></g>`);
 
-/* Step 3: the parcel is the hero. Sentence 1: it orbits with its swirl Vθ; ṁ is air crossing a plane, counted against a
-   clock. Sentence 2: its radius r sweeps round with it, and a parcel further out swirls faster (the air turns as one, so
+/* Step 3: the parcel is the hero. Sentence 1: it orbits with its swirl Vθ. Sentence 2: ṁ is air crossing a plane, counted
+   against a clock. Sentence 3: its radius r sweeps round with it, and a parcel further out swirls faster (the air turns as one, so
    Vθ grows with r). */
 P.spin = (() => {
   const a0 = -.3, rA = .72 * R, rB = .93 * R, kV = .72, pA = [rA * Math.cos(a0), -rA * Math.sin(a0)], pB = [rB * Math.cos(a0), -rB * Math.sin(a0)];
   const eA = tan(pA, a0, kV * rA), eB = tan(pB, a0, kV * rB), out = (p, d) => [p[0] + d * Math.cos(a0), p[1] - d * Math.sin(a0)];
   const vA = out(eA, -22), mid = [.62 * pA[0] - 15 * Math.sin(a0), .62 * pA[1] - 15 * Math.cos(a0)];
-  const orbit = spin(AIR, `${cue({ at: 2 }, `<line x1="0" y1="0" x2="${n1(pA[0])}" y2="${n1(pA[1])}" class="ink" stroke-width="3"/>${upright(mid[0], mid[1], 'r', ' class="k"')}`)}
-    ${cue({ at: 2 }, `<g data-q="swirl"><circle cx="${n1(pB[0])}" cy="${n1(pB[1])}" r="7"/><line x1="${n1(pB[0])}" y1="${n1(pB[1])}" x2="${n1(eB[0])}" y2="${n1(eB[1])}" stroke-width="3" marker-end="url(#ahB)"/></g>`)}
+  const orbit = spin(AIR, `${cue({ at: 3 }, `<line x1="0" y1="0" x2="${n1(pA[0])}" y2="${n1(pA[1])}" class="ink" stroke-width="3"/>${upright(mid[0], mid[1], 'r', ' class="k"')}`)}
+    ${cue({ at: 3 }, `<g data-q="swirl"><circle cx="${n1(pB[0])}" cy="${n1(pB[1])}" r="7"/><line x1="${n1(pB[0])}" y1="${n1(pB[1])}" x2="${n1(eB[0])}" y2="${n1(eB[1])}" stroke-width="3" marker-end="url(#ahB)"/></g>`)}
     ${cue({ at: 1, hi: 1 }, `<g data-q="swirl"><line x1="${n1(pA[0])}" y1="${n1(pA[1])}" x2="${n1(eA[0])}" y2="${n1(eA[1])}" stroke-width="3.5" marker-end="url(#ahB)"/><circle cx="${n1(pA[0])}" cy="${n1(pA[1])}" r="9" class="hero"/>${upright(vA[0], vA[1], 'Vθ')}</g>`)}`);
   const cl = [312, 254], rows = [148, 172, 196];
   const train = Array.from({ length: 8 }, (_, i) => { const j = i - 2; return `<circle cx="${392 - 40 * j}" cy="${rows[(j % 3 + 3) % 3]}" r="6"/>`; }).join('');
@@ -94,7 +94,7 @@ P.spin = (() => {
     <circle cx="${cl[0]}" cy="${cl[1]}" r="18" class="k" stroke-width="2.5"/><g><animateTransform attributeName="transform" type="rotate" from="0 ${cl[0]} ${cl[1]}" to="360 ${cl[0]} ${cl[1]}" dur="6s" repeatCount="indefinite"/><line x1="${cl[0]}" y1="${cl[1]}" x2="${cl[0]}" y2="${cl[1] - 14}" class="k" stroke-width="2.5"/></g>
     <text x="340" y="260" class="k">one turn = 1 s</text><g data-q="axial">${tally}</g>`;
   return SVG(`ESN 011’s fan seen from the front, turning, with the air behind it orbiting the same way, more slowly. A highlighted parcel of air orbits at swirl speed V theta; the line from the axis to it is its radius r, and it sweeps round with it. A second parcel further out swirls faster. Beside the fan, parcels of air cross a plane and are counted against a clock: the kilograms crossing each second are the mass flow, m dot.`,
-    `${TITLE}${CORE(BIG)}<g transform="translate(${BIG.x} ${BIG.y})">${orbit}</g>${AXIS}${cue({ at: 1 }, mdot)}`);
+    `${TITLE}${CORE(BIG)}<g transform="translate(${BIG.x} ${BIG.y})">${orbit}</g>${AXIS}${cue({ at: 2 }, mdot)}`);
 })();
 
 /* Step 6: omega times radius is the blade speed. Sentence 0: ω and r slide together into U at the tip. Sentence 2: the
