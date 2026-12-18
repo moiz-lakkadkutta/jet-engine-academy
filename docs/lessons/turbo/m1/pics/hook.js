@@ -13,7 +13,7 @@ const MW = M.P / 1e6;
    block, in three waves. Sentence 2: the question mark where the bypass air leaves.
    Cost: one clock drives every particle and the fan (a registered custom property, --hkt, inherited); one counter;
    one animation per block of cars. Reduced motion: still dots, a speed streak behind each straight-moving dot, and the
-   fan tip's speed (calc's U; the rpm, M.N1, is not in lesson.js's calc list, so check.mjs would refuse it). */
+   fan's speed in rpm (calc's N1). */
 const CSS_ONCE = `@property --hkt{syntax:'&lt;number>';inherits:true;initial-value:0}@property --hkn{syntax:'&lt;integer>';inherits:false;initial-value:0}@property --hki{syntax:'&lt;integer>';inherits:false;initial-value:0}@property --hkd{syntax:'&lt;integer>';inherits:false;initial-value:0}`;
 const HOOK = (o = {}) => {
   const ax = 170, r1 = v => +v.toFixed(1);
@@ -108,7 +108,7 @@ const HOOK = (o = {}) => {
   <g class="rm">${streaks}</g>
   <!-- the labels come before the counter, and carry a line: the player's sentence-0 reset reads that line's style, so the
        counter is seen without .at once and its count starts again with the voice -->
-  <g data-at="0"><line x1="93" y1="${ax + 98}" x2="93" y2="${ax + 66}" class="ld"/><text x="93" y="${ax + 116}" text-anchor="middle">fan</text><text x="93" y="${ax + 140}" text-anchor="middle" class="rm">tip ${f(M.T.U)} m/s</text>
+  <g data-at="0"><line x1="93" y1="${ax + 98}" x2="93" y2="${ax + 66}" class="ld"/><text x="93" y="${ax + 116}" text-anchor="middle">fan</text><text x="93" y="${ax + 140}" text-anchor="middle" class="rm">${f(M.N1, 0)} rpm</text>
    <text x="372" y="${ax + 6}" text-anchor="middle">core</text>
    <text x="394" y="${ax + 116}" text-anchor="end">bypass air: ${f(M.BPR)} kg round the core</text><text x="394" y="${ax + 140}" text-anchor="end">for every 1 kg in it</text></g>
   <g data-at="0">${canCount ? `<foreignObject x="214" y="2" width="182" height="44"><div xmlns="http://www.w3.org/1999/xhtml" class="hkmw" style="--hkto:${N10}"></div></foreignObject>` : `<text x="394" y="40" text-anchor="end" style="font:600 38px var(--f-mono,var(--f-ui));fill:var(--tri-a,var(--accent-text))">${f(MW, 1)} MW</text>`}

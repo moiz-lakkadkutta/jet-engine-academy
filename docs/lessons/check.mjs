@@ -67,6 +67,7 @@ for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).f
     const stageOf = pic => (/data-stage="([^"]*)"/.exec(pic || '') || [])[1];
     const pathsByK = pic => { const m = new Map(); for (const x of (pic || '').matchAll(/<path\b[^>]*>/g)) { const k = (/data-k="([^"]*)"/.exec(x[0]) || [])[1], d = (/\bd="([^"]*)"/.exec(x[0]) || [])[1]; if (k && d) m.set(k, d.replace(/[^A-Za-z]/g, '')); } return m; };
     L.steps.forEach((s, i) => {
+      if ('pic' in s && typeof s.pic !== 'string') bad(d.name, `step ${i + 1}: pic is ${s.pic === undefined ? 'undefined (a misspelt P.<name>?)' : typeof s.pic}, not an SVG string`);
       if (s.pic) {
         const ks = attrs(s.pic, 'data-k').map(m => m[2]), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
         if (dup.length) bad(d.name, `step ${i + 1}: data-k used twice in one picture: ${[...new Set(dup)].join(', ')}`);
