@@ -171,11 +171,13 @@ function sameFormula(a, b, vars) {
 LP.sameFormula = sameFormula;
 LP.formulaMatch = (src, expr, vars) => {
   src = String(src).includes('=') ? String(src).split('=').pop() : src;   // "P/ṁ = ω(…)": the right-hand side is the answer
-  try { if (sameFormula(src, expr, vars)) return true; } catch (e) { const m = /Unknown symbol “Vθ([₀-₉])”/.exec(e.message), d = m ? SUB.indexOf(m[1]) : -1; if (m && new RegExp(`V_?[${d}${m[1]}](?![\\d₀-₉])`).test(src) && !/V\s*(?:θ|t|_t)/.test(src)) throw Error(`Unknown symbol “V${m[1]}”`); throw e; }   /* the name as typed: V2 is V₂, not Vθ₂ */
+  try { if (sameFormula(src, expr, vars)) return true; } catch (e) { const m = /Unknown symbol “Vθ([₀-₉])”/.exec(e.message), d = m ? SUB.indexOf(m[1]) : -1; if (m && new RegExp(`V_?[${d}${m[1]}](?![\\d₀-₉])`).test(src)) throw Error(`Unknown symbol “V${m[1]}”`); throw e; }   /* the name as typed: V2 is V₂, not Vθ₂ */
   const loose = String(src).replace(/\/\s*(\d+(?:\.\d+)?)\s*([A-Za-zωθφψ][\w₀-₉θ]*)/g, '/($1*$2)');
   try { if (loose !== src && sameFormula(loose, expr, vars)) return 'loose'; } catch (e) { /* not even that */ }
   return false;
 };
+/* a bare V2 is read as the swirl Vθ₂: said, because in the course V₂ is the absolute speed */
+LP.vTip = (src, vars) => { const m = String(src).match(/(?<![A-Za-zθ_])V_?([1-3₁-₃])(?![\d₀-₉])/); if (!m) return ''; const d = '₁₂₃'.includes(m[1]) ? '₁₂₃'.indexOf(m[1]) + 1 : +m[1]; return vars && ('V' + d) in vars ? ` Note: V${SUB[d]} was read as Vθ${SUB[d]}, the swirl. In this course V${SUB[d]} is the absolute speed, so Vt${d} is clearer.` : ''; };
 LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted with no penalty.';
 LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.' : null;
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */

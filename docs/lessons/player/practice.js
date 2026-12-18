@@ -81,7 +81,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const filled = !chain ? n : stage === 0 ? n - 1 : 0;           // worked: all but the last; guided and exam: none
   const hideHow = chain && stage >= 1;                              // guided and exam: the step label is the plan, the working is a hint
   const st = { strokes: [], text: '', calc: '', hints: 0, wrong: 0, sol: false };
-  const vals = (P.givens || []).map(([k, v, u]) => [k, v, u]);
+  const vals = (P.givens || []).map(([k, v, u, f]) => [k, v, u, f]);   /* f: the value as the question prints it (σ = 0.950) */
   const lab = s => `${esc(s.label)}${s.unit ? ' in ' + esc(s.unit) : ''}`;
   const live = i => multi || i === filled;
   const stepRow = (s, i) => keyOnly && !s.key ? '' : i < filled
@@ -90,14 +90,14 @@ function item(el, id, stage, done, meta, opts = {}) {
   // formulas: a different formula worked line by line at stage 0; the first line of yours at stages 0 and 1
   let ex = null; if (formula && stage === 0) for (let i = 0; i < 30; i++) { ex = fresh(S, id, {}, [P.variant]); if (!P.m || ex.m === P.m) break; }   // a different formula, worked by the same method (rearranging, or substituting)
   if (ex) { remember(id, ex.variant); if (ST.skills[id]) ST.skills[id].wx = ex.variant; }
-  const start = formula && stage < 2 && P.work ? `${opts.newKind ? `<p class="how">${METHOD[P.m] || METHOD.solve}</p>` : ''}<p class="start">Start from: ${P.work[0]}</p>` : '';
+  const start = formula && stage < 2 && P.work ? `${opts.newKind ? `<p class="how">${METHOD[P.m] || METHOD.solve}</p>` : ''}${P.m === 'solve' && P.work[1] && P.ctx.includes(P.work[0]) ? `<p class="start">First step: ${P.work[1]}</p>` : `<p class="start">Start from: ${P.work[0]}</p>`}` : '';   /* a first line that only repeats the question is no help */
   const stageName = opts.repeat ? 'Problem type to repeat: on your own' : opts.owed ? (formula ? 'Problem type to repeat: first line given' : 'Problem type to repeat: guided') : formula && opts.newKind ? 'New type of problem: first line given' : formula ? ['Formula · worked example first', 'Formula · first line given', 'Formula · on your own'][Math.min(stage, 2)] : keyOnly ? 'Exam: the results only, marked together' : multi ? 'Exam: every step, on your own' : opts.newKind ? 'New type of problem: guided first' : STAGE[Math.min(stage, 2)];
   el.innerHTML = `<div class="item">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${METHOD[ex.m] || METHOD.solve}</p></div><p class="kick">Your turn</p>` : ''}
     <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p>
-    ${vals.length ? `<ul class="givens">${vals.map(([k, v, u]) => `<li>${k} = <strong>${sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
+    ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${P.steps.map(stepRow).join('')}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars)}`
@@ -135,7 +135,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (over) return; over = true;
     el.querySelectorAll('input, form button, .how, .markall').forEach(x => { x.disabled = true; });
     el.querySelectorAll('.judge button').forEach(x => x.setAttribute('aria-disabled', 'true'));
-    solution(); go.hidden = false; ['[data-t=hint]', '[data-t=sol]', '.prec'].forEach(q => { const x = $(q); if (x) x.hidden = true; });   /* no hints, no instructions once the problem is over */
+    solution(); go.hidden = false; ['[data-t=hint]', '[data-t=sol]', '.prec', '.hints'].forEach(q => { const x = $(q); if (x) x.hidden = true; });   /* no hints, no instructions once the problem is over */
     if (stage === 1) { const z = ST.skills[id]; if (z) z.guided = (z.guided || 0) + 1; }
     const note = done({ ok, closes: st.closes || 0, clean: ok && st.hints === 0 && st.wrong === 0 && !st.sol && (st.closes || 0) < 2, stage: Math.min(stage, 2), sol: st.sol, retries: st.wrong, hints: st.hints, intro: !!opts.newKind, owed: !!opts.owed, variant: P.variant, kind: P.kind });
     go.before(fb);   /* the verdict on the whole problem goes after the last step, beside Next */
@@ -143,10 +143,10 @@ function item(el, id, stage, done, meta, opts = {}) {
     fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); go.setAttribute('aria-describedby', fb.id);   /* Next is read with the verdict */
     go.focus({ preventScroll: true }); requestAnimationFrame(() => go.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
-  const wrong = msg => { st.wrong++; say(`<strong>Not yet.</strong> ${msg} Try again.`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; };
+  const wrong = msg => { st.wrong++; say(`<strong>Not yet.</strong> ${msg} Try again.${st.wrong === 2 ? ' A worked solution is now available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; };
   const CLOSE = 'Close: that is the answer rounded. Give at least 3 significant figures, and keep full precision until the last step.';
   /* a close note says what to fix, never the value: the corrected answer still counts as clean */
-  const FEW = 'Close: give at least 3 significant figures. Keep one more figure from your working, and full precision until the last step.';
+  const FEW = (raw, n) => `Close: ${String(raw).trim()} gives only ${n} significant figure${n === 1 ? '' : 's'}. Give at least 3, rounded from your working, and keep full precision until the last step.`;
   // checks a typed value against a target; null when right, otherwise { msg, close }
   const judgeNum = (raw, ans, tol, traps, unit, final, ctxStr) => {
     if (!String(raw).trim()) return { msg: 'Type a number first.', empty: true };
@@ -168,8 +168,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     const cutHere = () => { if (sfTyped < 2 || !ans) return 0; for (let k = sfTyped; k >= 2; k--) if (/^0*$/.test(digs.slice(k)) && cutAt(k)) return k; return 0; };   // 220.0 for 220.998 and 51.0 for 51.64: the answer cut off, written with zeros
     const sf3 = Math.abs(ans) ? 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(ans))) - 2) : 0;
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
-    if (ok(vv) && sfTyped < 3 && !Number.isInteger(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW, close: true };   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
-    { const pad = [...Array(Math.max(0, sfTyped - 1)).keys()].map(k => k + 1).find(k => k < 3 && /^0+$/.test(digs.slice(k)) && Math.abs(vv - +ans.toPrecision(k)) < 1e-9 * Math.max(1, Math.abs(ans))); if (pad && Math.abs(vv - ans) > sf3 * 1.001) return { msg: `Close: ${String(raw).trim()} has only ${pad} significant figure${pad > 1 ? 's' : ''}${/[.,]\d*0$/.test(String(raw).trim()) ? ' (the last zero was added, not worked out)' : ' (the zero only fills the place)'}. Give at least 3 significant figures, rounded from your working.`, close: true }; }   // 52.0 for 51.64
+    if (ok(vv) && sfTyped < 3 && !Number.isInteger(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped), close: true };   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
+    { const pad = [...Array(Math.max(0, sfTyped - 1)).keys()].map(k => k + 1).find(k => k < 3 && /^0+$/.test(digs.slice(k)) && Math.abs(vv - +ans.toPrecision(k)) < 1e-9 * Math.max(1, Math.abs(ans))); if (pad && Math.abs(vv - ans) > sf3 * 1.001) { const tz = (String(raw).trim().match(/0+$/) || [''])[0].length, dec = /[.,]\d*0$/.test(String(raw).trim()); return { msg: `Close: ${String(raw).trim()} is the answer rounded to ${pad} significant figure${pad > 1 ? 's' : ''}${dec ? `, with ${tz > 1 ? 'zeros' : 'a zero'} added` : `: the ${tz > 1 ? 'zeros only hold' : 'zero only holds'} the place`}. Give at least 3, rounded from your working.`, close: true }; } }   // 52.0 for 51.64
     const cutMsg = () => { const n = Math.max(3, cutHere()), fx = k => { const t = ans.toPrecision(k); return /e/.test(t) ? String(+t) : t; }, e = Math.floor(Math.log10(Math.abs(ans))), cut = k => { const p = 10 ** (e - k + 1); return (Math.trunc(ans / p) * p).toFixed(Math.max(0, k - 1 - e)); }; return cutHere() < 3 ? 'Close: that is the answer cut off (truncated) at 2 figures, not rounded. Give 3 significant figures, rounded: when the next digit is 5 or more, add 1 to the last digit you keep.' : 'Close: that is the answer cut off (truncated), not rounded: when the next digit is 5 or more, add 1 to the last digit you keep.'; };
     if (ok(vv) && cutHere() && Math.abs(vv - ans) > sf3 * 1.001) return { msg: cutMsg(), close: true, cut: true };   // 37.1 for 37.17
     if (ok(vv)) return null;
@@ -181,7 +181,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const t = LP.isRounding(vv, ans) ? null : (tr && Math.abs(vv - tr[0]) <= Math.abs(vv - ans) ? tr : null);
     if (t) return { msg: t[1], trap: true };
     if (LP.isRounding(vv, ans)) { const d = needDp(), r3 = Math.abs(+ans.toPrecision(3) - ans) <= tol;
-      return { msg: r3 ? (sfTyped < 3 ? FEW : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true }; }
+      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true }; }
     if (chain && P.steps && P.steps.length && P.steps[0].v !== ans && Math.abs(vv - ans) <= Math.abs(ans) * 0.01) return { msg: 'Close, but not a rounding of the answer. If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result); otherwise check this step.', close: true };
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
     return { msg: unit && !/no unit/.test(unit) ? 'Check each step, units included.' : 'Check each step.' };
@@ -191,7 +191,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const verdictThen = () => {
     fb.hidden = true; const mk = el.querySelector('.markall'); if (mk) mk.hidden = true;
     const J = P.judge ? [].concat(P.judge) : [];
-    if (!J.length) { say(st.wrong || st.hints ? '<strong>Right.</strong>' : st.closes ? '<strong>Right.</strong> Your near answer was not counted as wrong.' : '<strong>Right on the first try.</strong>'); return end(true); }
+    if (!J.length) { say(st.wrong || st.hints ? '<strong>Right.</strong>' : st.closes >= 2 ? '<strong>Right.</strong> After two close notes this does not count as clean.' : st.closes ? '<strong>Right.</strong> Your near answer was not counted as wrong.' : '<strong>Right on the first try.</strong>'); return end(true); }
     const j = $('.judge'); j.hidden = false; let left = J.length;
     j.innerHTML = J.map((q, n) => `<div class="jq" data-n="${n}"><p id="jq${n}"><strong>${q.q}</strong></p><div class="choices" role="group" aria-labelledby="jq${n}">${q.choices.map((c, k) => `<button type="button" data-j="${k}">${c}</button>`).join('')}</div></div>`).join('');
     j.querySelectorAll('.jq').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -209,14 +209,17 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   if (solo && formula) $('form.final').onsubmit = e => {
     e.preventDefault(); const src = $('form.final input').value.trim(); if (!src) return;
-    let ok; try { ok = LP.formulaMatch(src, P.expr, P.vars); } catch (err) { return say(`<strong>${esc(LP.formulaHint(src) || err.message + '.')}</strong> Use only ${Object.keys(P.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets. Not counted as wrong.`, true); }
-    if (ok) { say((st.wrong || st.hints ? '<strong>Right.</strong>' : st.closes ? '<strong>Right.</strong> Your near answer was not counted as wrong.' : '<strong>Right on the first try.</strong>') + (ok === 'loose' ? ' ' + LP.LOOSE : '')); return end(true); }
+    let ok; try { ok = LP.formulaMatch(src, P.expr, P.vars); } catch (err) { return say(`<strong>${esc(LP.formulaHint(src) || (/√/.test(src) && /\)/.test(err.message) ? '√ covers only what comes right after it: write √( … ) around everything under the root.' : err.message + '.'))}</strong> Use only ${Object.keys(P.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets. Not counted as wrong.`, true); }
+    if (ok) { say((st.wrong || st.hints ? '<strong>Right.</strong>' : st.closes ? '<strong>Right.</strong> Your near answer was not counted as wrong.' : '<strong>Right on the first try.</strong>') + (ok === 'loose' ? ' ' + LP.LOOSE : '') + LP.vTip(src, P.vars)); return end(true); }
     const t = (P.traps || []).find(([f]) => { try { return LP.sameFormula(src, f, P.vars); } catch (err) { return false; } });
     const F = '(?:[^\\s+\\-−*×/÷()=^]+(?:\\^\\S+)?|\\([^()]*\\))', srcN = src.replace(/÷/g, '/').replace(/×/g, '*'), br = srcN.replace(new RegExp(`/\\s*(${F}(?:\\s*[*×·]?\\s*${F})+)`), (m, d) => /^[^\s+\-−*×/÷()=^]$/.test(d) ? m : `/(${d})`);   /* 60U/πD or 60*U/pi*D, meant as 60U/(πD) */
     const top = s => s.replace(/^([^()\/]*[+\-−][^()\/]*?)\s*\/\s*(.+)$/, '($1)/$2');   /* U − Vθ₁/Cx, meant as (U − Vθ₁)/Cx */
     const fits = x => { if (x === srcN) return false; try { return !!LP.formulaMatch(x, P.expr, P.vars); } catch (err) { return false; } };
-    const brWhich = t && !/bracket|only one term/i.test(t[1]) ? null : fits(br) ? 'bottom' : fits(top(srcN)) || fits(srcN.replace(/^([^()]*[+\-−][^()]*)\/\s*([^\/()]+)$/, '($1)/$2')) ? 'top' : fits(top(br)) ? 'both' : null;
-    if (brWhich && (!t || /bracket|only one term/i.test(t[1]))) return say(`<strong>Put the whole ${brWhich === 'both' ? 'top and the whole bottom' : brWhich} of the fraction in brackets.</strong> ${brWhich === 'top' ? 'Without them, a − b/c is read as a − (b/c).' : brWhich === 'bottom' ? 'Without them, a/bc is read as (a/b) × c.' : 'Without them, a − b/cd is read as a − (b/c) × d.'} Not counted as wrong.`, true);   /* notation, like an unknown symbol: a nudge, not a miss */
+    const root = x => x.replace(/√\s*(?!\()((?:[^\/()]|\([^()]*\))+)/g, (m0, a) => `√(${a.trim()})`);   /* √Cx²+U² meant as √(Cx²+U²) */
+    const brWhich = t && !/bracket|only one term/i.test(t[1]) ? null : /√\s*[^(\s]/.test(srcN) && (fits(root(srcN)) || fits(root(br))) ? 'root' : fits(br) ? 'bottom' : fits(top(srcN)) || fits(srcN.replace(/^([^()]*[+\-−][^()]*)\/\s*([^\/()]+)$/, '($1)/$2')) ? 'top' : fits(top(br)) ? 'both' : null;
+    const sg = (srcN.match(/[+\-−]/) || ['−'])[0].replace('-', '−');
+    if (brWhich === 'root') return say('<strong>Put everything under the root in brackets: √( … ).</strong> Without them, √ covers only what comes right after it. Not counted as wrong.', true);
+    if (brWhich && (!t || /bracket|only one term/i.test(t[1]))) return say(`<strong>Put the whole ${brWhich === 'both' ? 'top and the whole bottom' : brWhich} of the fraction in brackets.</strong> ${brWhich === 'top' ? `Without them, a ${sg} b/c is read as a ${sg} (b/c).` : brWhich === 'bottom' ? 'Without them, a/bc is read as (a/b) × c.' : 'Without them, a − b/cd is read as a − (b/c) × d.'} Not counted as wrong.`, true);   /* notation, like an unknown symbol: a nudge, not a miss */
     wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : P.m === 'sub' ? 'Check it line by line on the scratch pad: write the definition, replace each symbol with what it equals, then simplify.' : 'Check it line by line on the scratch pad: write the first line, then do one thing to both sides at a time.');
   };
   else if (solo) $('form.final').onsubmit = e => {
@@ -244,7 +247,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (first >= 0) { const named = new Set(); bad.forEach(([, m]) => { if (!m.trap) return; if (named.has(m.msg)) m.msg = 'This follows from the mistake above: correct that step, then work this box out again.'; else named.add(m.msg); }); }   // only a box whose value is that same mistake carried on
     forms.forEach((f, j) => { const m = res[j][1]; if (m && !m.empty) { const n = document.createElement('p'); n.className = 'stepfb'; n.id = 'sf' + j + Math.random().toString(36).slice(2, 6); n.textContent = m.msg.replace(/<[^>]+>/g, ''); f.after(n); f.querySelector('input').setAttribute('aria-describedby', n.id); } });   // each message also sits under its own box
     if (empty.length && !bad.length) return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, true);
-    if (bad.length) { if (bad.every(([, m]) => m.close)) say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`, false); else { st.wrong++; say(`<strong>Not yet.</strong><br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>Correct those and mark again.`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
+    if (bad.length) { if (bad.every(([, m]) => m.close)) { st.closes = (st.closes || 0) + 1; say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.${st.closes === 2 ? ' This is a second close note, so this answer will not count as clean.' : ''}`, false); } else { st.wrong++; say(`<strong>Not yet.</strong><br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>Correct those and mark again.`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
     if (!el.querySelector('.chain li.blank')) verdictThen();
   };
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
@@ -252,7 +255,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (keyOnly) return $('.markall').click();
     const li = f.closest('li'), i = +li.dataset.i;
     if (checkStep(f)) return;
-    fb.hidden = true; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
+    fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
     if (!el.querySelector('.chain li.blank')) return verdictThen();
     if (multi) { el.querySelector('.chain li.blank input')?.focus(); return; }
     const nx = el.querySelector(`.chain li[data-i="${i + 1}"]`);
@@ -262,14 +265,14 @@ function item(el, id, stage, done, meta, opts = {}) {
   });
   }
   el.querySelectorAll('.pm').forEach(b => b.onclick = () => { const inp = b.parentElement.querySelector('input'); inp.value = /^\s*[-−]/.test(inp.value) ? inp.value.replace(/^\s*[-−]/, '') : '-' + inp.value; inp.focus(); });
-  el.querySelectorAll('.how').forEach(b => b.onclick = () => { st.hints++; const i = +b.dataset.how; b.parentElement.innerHTML = P.steps[i].show; el.querySelector(`.chain li[data-i="${i}"] input`)?.focus(); });
+  el.querySelectorAll('.how').forEach(b => b.onclick = () => { st.hints++; const i = +b.dataset.how, sh = b.parentElement; sh.innerHTML = P.steps[i].show; sh.id = sh.id || `sh${i}-${Math.random().toString(36).slice(2, 6)}`; const inp = el.querySelector(`.chain li[data-i="${i}"] input`); if (inp) { inp.setAttribute('aria-describedby', `${inp.getAttribute('aria-describedby') || ''} ${sh.id}`.trim()); inp.focus(); } });   /* the working just shown is read with its box */
   const activeInput = () => el.querySelector('.blank input:not(:disabled), form.final input');
   const padEl = $('.pad'), calcEl = $('.calc'), hintsEl = $('.hints');
   LP.escClose(el);
   el.querySelectorAll('.tool').forEach(t => t.onclick = () => {
     const k = t.dataset.t;
-    if (k === 'hint') { st.hints++; hintsEl.hidden = false; hintsEl.innerHTML = P.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); t.textContent = st.hints >= P.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${P.hints.length}`; t.disabled = st.hints >= P.hints.length; requestAnimationFrame(() => hintsEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
-    if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong> Read it, then ${opts.review ? 'practise this skill again from the link at the end of the review' : 'try a fresh one'}.`, true); return end(false); }
+    if (k === 'hint') { st.hints++; hintsEl.hidden = false; hintsEl.innerHTML = P.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); t.textContent = st.hints >= P.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${P.hints.length}`; if (st.hints >= P.hints.length) { t.disabled = true; const li = hintsEl.lastElementChild; li.tabIndex = -1; li.focus({ preventScroll: true }); }   /* focus never falls to the page */ requestAnimationFrame(() => hintsEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
+    if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); return end(false); }
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
     if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); focusIn(p.querySelector(k === 'calc' ? 'input' : 'textarea')); }
@@ -297,11 +300,11 @@ function grade(id, r, inReview) {
     s.due = now() + GAPS[Math.max(0, s.box)] * DAY;
   } else if (r.intro) {
     if (r.clean && !r.owed && r.kind) { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); }   // a new type answered clean at its first appearance is done
-    note = r.clean ? `Clean, so this type of problem is done. It ${formula ? 'had its first line given' : 'was guided'}, so it does not add to the count of clean answers on your own.${r.newDone && !stillToDo(id, s).length && !s.mastered ? ` Every type of problem is now done. After ${NEED - s.streak} more clean answer${NEED - s.streak === 1 ? '' : 's'} on your own, the skill is mastered.` : ''}` : `${r.owed ? 'Not yet clean.' : 'That type was new.'} It comes back ${formula ? 'with its first line given' : 'guided'}: answer it clean (right on the first try, no help) to finish this type.${r.owed ? '' : ' The skill cannot be mastered before that.'}`; }
+    note = r.clean ? `Clean, so this type of problem is done. It ${formula ? 'had its first line given' : 'was guided'}, so it does not add to the count of clean answers on your own.${r.newDone && !stillToDo(id, s).length && !s.mastered ? ` Every type of problem is now done. After ${NEED - s.streak} more clean answer${NEED - s.streak === 1 ? '' : 's'} on your own, the skill is mastered.` : ''}` : `${r.closes >= 2 && !r.retries && !r.hints && !r.sol ? 'After two close notes this is not clean. ' : ''}${r.owed ? 'Not yet clean.' : 'That type was new.'} It comes back ${formula ? 'with its first line given' : 'guided'}: answer it clean (right on the first try, no help) to finish this type.${r.owed ? '' : ' The skill cannot be mastered before that.'}`; }
   else if (r.stage === 0) { if (r.ok) { s.stage = 1; note = formula ? `${r.clean && r.newDone ? 'Clean, so this type of problem is done. ' : ''}Next one: the first line is given, the rest is yours.` : 'Next one: guided. The step names show the plan; “Show how” shows a step if you need it.'; } }
   else if (r.stage === 1) {
-    if (r.clean) { s.stage = 2; if (!r.owed && r.kind && r.kind !== 'one') { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); } note = r.owed ? `Clean, so this type of problem is done. Next: problems on your own; a type you have not met yet comes ${formula ? 'with its first line given' : 'guided'} once first.` : kindsAll(id, s).length <= 1 ? 'Clean. From now on you work on your own: three clean answers on your own master the skill.' : `Clean, so this type of problem is done. From now on you work on your own; a type you have not met yet comes ${formula ? 'with its first line given' : 'guided'} once first. Three clean answers on your own, with every type done clean once, master the skill.`; }
-    else note = r.ok ? `${r.hints ? 'With some help' : 'On a later try'}, so not clean yet. One more ${formula ? 'with the first line given' : 'guided problem'}; when you get one right on the first try with no help, you move on to problems on your own.` : 'Another guided problem next.';
+    if (r.clean) { s.stage = 2; if (!r.owed && r.kind && r.kind !== 'one') { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); } const unmet = kindsAll(id, s).some(k => !(s.seen || []).includes(k)); note = r.owed ? `Clean, so this type of problem is done. Next: problems on your own${unmet ? `; a type you have not met yet comes ${formula ? 'with its first line given' : 'guided'} once first` : ''}.` : kindsAll(id, s).length <= 1 ? 'Clean. From now on you work on your own: three clean answers on your own master the skill.' : `Clean, so this type of problem is done. From now on you work on your own${unmet ? `; a type you have not met yet comes ${formula ? 'with its first line given' : 'guided'} once first` : ''}. Three clean answers on your own, with every type done clean once, master the skill.`; }
+    else note = r.ok ? `${r.hints || r.sol ? 'With some help' : r.retries ? 'On a later try' : 'After two close notes'}, so not clean yet. One more ${formula ? 'with the first line given' : 'guided problem'}; when you get one right on the first try with no help, you move on to problems on your own.` : 'Another guided problem next.';
   }
   else if (r.clean) {
     s.streak++;
@@ -311,9 +314,9 @@ function grade(id, r, inReview) {
     else if (s.streak >= NEED && !s.mastered) { s.mastered = true; s.box = 0; s.due = now() + GAPS[0] * DAY; note = `<strong>Skill mastered ✓</strong> ${dots(NEED)}. It comes back for review tomorrow.`; }
     else note = `${dots(s.streak)} clean answers.${r.newDone ? (missing.length ? ' This type of problem is now done.' : ` Every type of problem is now done. After ${NEED - s.streak} more clean answer${NEED - s.streak === 1 ? '' : 's'} on your own, the skill is mastered.`) : ''}`;
   }
-  else if (r.ok && r.retries === 1 && !r.hints) note = `That was on the second try, so the count stays at ${dots(s.streak)}. Only a clean answer (right on the first try, no help) adds one. ${r.kept ? 'This type of problem stays done.' : r.undone ? 'This type of problem is no longer done: it comes back on your own, so you can show it clean.' : 'This type comes back, so you can show it clean.'}`;
-  else if (r.ok) { const how = r.hints || r.sol ? 'with help' : r.closes >= 2 && !r.retries ? 'after two close notes' : 'after more than one try'; note = `That was ${how}, so the count stays at ${dots(s.streak)}. A clean answer (right on the first try, no help) adds one. ${r.kept ? 'This type of problem stays done.' : r.undone ? 'This type of problem is no longer done: it comes back on your own, so you can show it clean.' : 'This type comes back, so you can show it clean.'}`; }   // pauses, as the unit page says
-  else { s.streak = 0; s.stage = 1; note = 'Read the worked solution. The next one is guided again, then back on your own.'; }
+  else if (r.ok && r.retries === 1 && !r.hints) note = `That was on the second try, so the count stays at ${dots(s.streak)}. Only a clean answer (right on the first try, no help) adds one. ${r.kept ? 'This type of problem stays done.' : r.undone ? 'This type of problem is no longer done: it comes back on your own, so you can show it clean.' : (kindsAll(id, s).length <= 1 ? 'This comes back, so you can show it clean.' : 'This type comes back, so you can show it clean.')}`;
+  else if (r.ok) { const how = r.hints || r.sol ? 'with help' : r.closes >= 2 && !r.retries ? 'after two close notes' : 'after more than one try'; note = `That was ${how}, so the count stays at ${dots(s.streak)}. A clean answer (right on the first try, no help) adds one. ${r.kept ? 'This type of problem stays done.' : r.undone ? 'This type of problem is no longer done: it comes back on your own, so you can show it clean.' : (kindsAll(id, s).length <= 1 ? 'This comes back, so you can show it clean.' : 'This type comes back, so you can show it clean.')}`; }   // pauses, as the unit page says
+  else { s.streak = 0; s.stage = 1; note = `Read the worked solution. ${r.undone ? 'This type of problem is no longer done. ' : ''}The next one is guided again, then back on your own.`; }
   changed();
   return note;
 }
@@ -323,7 +326,7 @@ function ladder(el, ids, opts = {}) {
   let cur = null;
   const run = () => {
     const id = cur && (!sk(cur).mastered || cur === extraId) ? cur : ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered);
-    if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p><a class="btn primary" href="${nx.href}">${nx.label}</a></p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
+    if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
     cur = id;
     const s = sk(id), k = ids.indexOf(id);
     const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong>${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
@@ -332,7 +335,8 @@ function ladder(el, ids, opts = {}) {
     let P0 = null, newKind = false;
     if (s.stage === 1 && (s.owed || []).length) P0 = pickKind(S, id, Q => s.owed.includes(Q.kind), { proof: true });   // relearning starts on the method that faded, on a problem not seen lately
     if (s.stage >= 2) { P0 = fresh(S, id, { solo: true }); const miss = stillToDo(id, s); if (miss.length && s.streak >= 1 && !miss.includes(P0.kind)) P0 = pickKind(S, id, Q => miss.includes(Q.kind), { solo: true }) || P0; /* the promise "the next problem is that type" is kept */ s.seen = s.seen || []; if (P0.kind !== 'one' && !s.seen.includes(P0.kind) && (s.seen.length || formula)) newKind = true; }   /* an owed type met before comes on your own, not guided again */
-    const go = item(el, id, newKind ? 1 : s.stage, r => { if (r.kind && r.kind !== 'one' && extraId !== id && (r.intro || r.stage >= 1 || (formula && r.stage === 0 && r.clean))) {   /* a formula's “Your turn” has its first line given, as a guided one */ const zs = sk(id); zs.seen = zs.seen || []; zs.owed = zs.owed || []; zs.cleanK = zs.cleanK || []; if (!r.intro || r.clean) { if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); }
+    const go = item(el, id, newKind ? 1 : s.stage, r => { if (r.kind && r.kind !== 'one' && extraId !== id && formula && r.stage === 0) { const z0 = sk(id); z0.seen = z0.seen || []; if (!z0.seen.includes(r.kind)) z0.seen.push(r.kind); }   /* a “Your turn” meets its type, clean or not */
+      if (r.kind && r.kind !== 'one' && extraId !== id && (r.intro || r.stage >= 1 || (formula && r.stage === 0 && r.clean))) {   /* a formula's “Your turn” has its first line given, as a guided one */ const zs = sk(id); zs.seen = zs.seen || []; zs.owed = zs.owed || []; zs.cleanK = zs.cleanK || []; if (!r.intro || r.clean) { if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); }
         if (r.clean) { r.newDone = !zs.cleanK.includes(r.kind); if (r.newDone) zs.cleanK.push(r.kind); zs.owed = zs.owed.filter(k => k !== r.kind); }
         else { zs.missV = [...(zs.missV || []).filter(v => v !== r.variant), r.variant].slice(-6); r.kept = r.ok && r.retries <= 1 && !r.hints && !r.sol && zs.cleanK.includes(r.kind); r.undone = !r.kept && zs.cleanK.includes(r.kind); if (!r.kept) { if (!zs.owed.includes(r.kind)) zs.owed.push(r.kind); zs.cleanK = zs.cleanK.filter(k => k !== r.kind); } } }   // one rule for a type: a clean answer, guided or on your own, completes it; any other answer makes it owed, except a second try on a type already done
       const note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id), sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.textContent = t; td.hidden = !t; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });

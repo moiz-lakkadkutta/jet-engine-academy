@@ -666,3 +666,39 @@ Not changed: one focus-ring style for the whole page (the violet ring on page bu
 - Samples (3,000 exams): annulus fails 35 %, efficiency no longer separates; R median 0.47 (p5 0.41, p95 0.61); angles pass 57 %; no passing stator below 0.72 or α₂ above 52°; 4 `tries` run-outs in 3,000.
 - Formula: ωWθ₁ → "Wθ₁"; ω(r₂Vθ₂ − r₁W₁) → "W₁"; U*V2 → "V₂"; U1Vt1, W(r2V2−r1V1) accepted; U−Δh₀/U/Cx and dh + U1Vt1/U2 → top-bracket hint.
 - Browser (1280×800): a finished chain shows only the sense check; "Give 3 significant figures" hidden; Next described by its verdict; help line "Use ω, r₁, r₂, Vθ₁ and Vθ₂, with π (or pi) and numbers"; π key present. No console errors.
+
+## Round 16 (after batch 16)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 8 | 7 | 6 | 7 | 7 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 8 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 8 |
+| P4 senior engineer | 8 | 8 | 7 | 7 | 8 |
+| P5 keyboard, 640×400 | 8 | 7 | 7 | 7 | 8 |
+| P6 maths teacher | 8 | 8 | 7 | 8 | 9 |
+| P7 non-native reader | 8 | 8 | 7 | 8 | 8 |
+
+No batch-16 fix failed outright. P4 now accepts the annulus pressure-ratio tell as physics, since σ_min must be worked out. Partly: #220 (the verdict after two close notes blamed "a later try"; exam "Mark my answers" did not count close notes; two wordings remained), #222 (solve pool still too small after a miss), #225 (σ in the givens printed 0.95; σ_min traps could not fire; "modest efficiency" left in the angles form).
+
+## Batch 17 (round-16 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 226 | After two close notes the verdict says "not counted as wrong" and blames "a later try"; exam "Mark my answers" lets close notes be chained | P1 P3 | Verdict "After two close notes this does not count as clean"; notes name that reason; "Mark my answers" counts close notes the same way |
+| 227 | Fewer-than-3-figures wordings: two templates; "the zero" for two zeros; "140.0 has only 2 significant figures" false | P1 P3 P7 | "N gives only k significant figures. Give at least 3…" and "N is the answer rounded to k significant figures, with zeros added" / "the zeros only hold the place" |
+| 228 | Formula input: a missing bracket under √ marked wrong; unmatched ")" after √ unexplained; the bracket hint always quotes "a − b/c"; V2 named "Vθ₂" when the answer also has Vθ; V2 silently read as Vθ₂ | P2 P7 | Free hint "Put everything under the root in brackets: √( … )"; "√ covers only what comes right after it"; the hint quotes the learner's sign; V2 named V₂ by its own token; an accepted V2 adds "V₂ was read as Vθ₂ … Vt2 is clearer" |
+| 229 | σ_min box names no carried slip (λ, W₂ below); its negative trap never fires; radius forms miss "dropped 2π" and "N as rad/s"; the diameter fan form misses the half value | P3 P5 | σ_min traps for λ left out, W₂ for W₁, and (W₂/W₁ − 0.6); problem-level traps for Δh₀/2π and N read as rad/s on axial and turbine; half value on the fan form |
+| 230 | Exam: σ printed 0.95 in the givens; passing sections over-bladed (σ − σ_min median 0.74); pass sense never compares σ with σ_min; inlet swirl really 58–90; R note blames swirl only; "modest efficiency" left in the angles form | P3 P4 | Givens can carry the printed form (σ = 0.950); passing σ within about 0.5 of σ_min (σ no longer predicts the verdict on its own); "inside the usual limit (σ = …, above the … needed)"; inlet swirl 55–90; "because of the inlet swirl and the heavy loading: R = 1 − Vθ₁/U − ΔVθ/(2U)"; clause removed |
+| 231 | derive2 solve pool still lets a formula repeat as proof; a "Your turn" not clean leaves its type unmet, so it is called "New type"; solve first lines repeat the question; "a type you have not met yet" when none is left; trap wording | P6 | 2 more solve items (Vθ₂ from tan β₂; U from R and the swirls); a "Your turn" meets its type either way; a solve item whose first line is in the question shows "First step: …" instead; the clause only when a type is left to meet; "ψ/φ is subtracted from tan β₁" |
+| 232 | Keyboard: focus falls to the page after the last hint; "Show how" working not read with its box; "Show worked solution" appears unannounced; the counter drops after a worked solution with no word, and the note repeats itself; hints left on screen at the end; old close note kept under a right step | P5 P7 | Focus moves to the last hint; the shown working joins the box's description; "A worked solution is now available below"; "This type of problem is no longer done" and one note; hints hidden at the end; a right step clears its note |
+| 233 | Progress and end: Practise end card points only to exam depth once the unit is mastered; #gate focus ring thin; gate rows have no accessible name; the design task is missing from the gate list; one-type skills say "this type"; step 10 narration never names Wθ₂ | P1 P2 P5 P7 | "Unit mastered: see your progress ›" plus "Exam depth (optional) ›" (also live); a 3 px focus ring on #gate; rows read "N of 3 clean answers on your own"; a "Design task: passed ✓ / not yet" row; "This comes back"; "the relative swirl Wθ₂, which is U minus Vθ₂" (same sentence count) |
+
+Not changed: types-done shown as dots (P1, the counter text stays); turbo served several times running (P3: recent-item rules already apply; the repeated D and N looked like chance, kept under watch); DF-only failing draws at low σ (known, owner's call).
+
+### Checks after batch 17
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (3,000 exams): annulus fails 35 %, σ no longer separates pass from fail on its own; R median 0.54; no passing stator below 0.72 or α₂ above 52°; no `tries` run-outs.
+- Formula: √(Cx²+(U−Vθ₂)²)÷√Cx²+U² → root hint; (Δh₀ + U₁Vθ₁)/U2*V2 → "V₂"; √(Cx²+(U−V2)²) accepted with the V₂ note.
+- Browser (1280×800): 58 → "gives only 2 significant figures"; 58.0 → "rounded to 2 significant figures, with a zero added … second close note"; right → "After two close notes this does not count as clean"; focus lands on the last hint; gate lists the design task. No console errors.
