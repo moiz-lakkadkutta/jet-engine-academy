@@ -65,6 +65,10 @@ for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).f
         shown.push(...b.eq.flat().flatMap(textOf));
       }
       if (b.card) { if (/undefined|NaN/.test(JSON.stringify(b.card))) bad(id, 'broken value in card'); shown.push(b.card.kick || '', b.card.title || '', b.card.big || '', b.card.body || ''); }
+      if (b.pic && !(i > 0 && L.steps[i - 1].pic === b.pic)) {   // a picture's words and its spoken label are shown numbers too
+        if (/undefined|NaN/.test(b.pic)) bad(id, 'broken value in picture');
+        shown.push(...[...b.pic.matchAll(/<text[^>]*>([^<]*)<\/text>|aria-label="([^"]*)"/g)].map(m => m[1] ?? m[2]));
+      }
       if (b.card?.kick && /\b\d{4}\b/.test(b.card.kick) && !b.card.src) bad(id, 'a real event needs its source');
       sinceAsk += b.say.split(/\s+/).length;
       if (b.ask) {

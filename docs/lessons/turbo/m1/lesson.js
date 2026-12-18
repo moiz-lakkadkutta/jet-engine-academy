@@ -50,6 +50,32 @@ const SIDE = (o = {}) => {
   ${o.torque ? C(o.torque, `<path d="M${bx + 26} ${hubY - 30}A30 74 0 0 0 ${bx + 26} ${tipY + 34}" class="a" stroke-width="3" marker-end="url(#ahS)"/><text x="${bx + 40}" y="${hubY - 44}" class="a">${o.torqueText}</text>`) : ''}
   </g></svg>`;
 };
+/* HOOK (owner, 2026-12-18: "the first slide lost me"): the whole engine from the side, air pouring through it. Sentence 0: the
+   bypass air brightens as it passes the fan, and the power appears on it. Sentence 1: the cars pop in, one per 100 kW.
+   Sentence 2: the question sits where the bypass air leaves. Engine outline drawn, not to ESN 011's scale. */
+const HOOK = (o = {}) => {
+  const T0 = 50, ax = 104, fx = 96, nTop = 34, cTop = 74, d = 2.6, n = Math.round(M.cars), cols = 27;
+  const flow = (y0, y1, k, cls, end = 400) => `<circle r="3.5" class="${cls}"><animateMotion dur="${d}s" begin="${(-k * d / 4).toFixed(2)}s" repeatCount="indefinite" path="M-6 ${y0}L${fx - 10} ${y0}Q${fx + 30} ${y1} ${end} ${y1}"/>${cls === 'byp' ? `<animate attributeName="r" values="3;3;5.5;5.5" keyTimes="0;.24;.36;1" dur="${d}s" begin="${(-k * d / 4).toFixed(2)}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;.35;1;1" keyTimes="0;.24;.36;1" dur="${d}s" begin="${(-k * d / 4).toFixed(2)}s" repeatCount="indefinite"/>` : ''}</circle>`;
+  const byp = [0, 1, 2, 3].map(k => flow(nTop + 12, nTop + 16, k, 'byp') + flow(2 * ax - nTop - 12, 2 * ax - nTop - 16, k, 'byp') + flow(nTop + 26, nTop + 28, k + .5, 'byp') + flow(2 * ax - nTop - 26, 2 * ax - nTop - 28, k + .5, 'byp')).join('');
+  const core = [0, 1, 2, 3].map(k => flow(ax - 14, ax - 14, k + .3, 'cor', 150) + flow(ax + 14, ax + 14, k + .7, 'cor', 150)).join('');
+  const cars = Array.from({ length: n }, (_, i) => { const c = i % cols, r = Math.floor(i / cols); return `<use href="#hkcar" x="${(26 + c * 13).toFixed(1)}" y="${T0 + 2 * ax - nTop + 86 + r * 9}" style="--d:${c * 50 + r * 6}"/>`; }).join('');
+  return `<svg viewBox="0 0 400 ${T0 + 2 * ax - nTop + 86 + Math.ceil(n / cols) * 9 + 4}" role="img" aria-label="${o.label}">${ARROW('ahH')}
+  <defs><g id="hkcar"><path d="M0 6V3.6L2.2 3 4 .6h3.6L9.4 3H10v3z"/></g></defs>
+  <style>.hook ${PICSTYLE.replace(/}(?=.)/g, '}.hook ')}.hook .nac{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:7;stroke-linecap:round}.hook .core{fill:var(--tri-3,var(--ink-3));opacity:.35}.hook .blade{fill:var(--tri-3,var(--ink-3));opacity:.6;transform-origin:${fx}px ${ax}px;animation:hkspin 1s linear infinite}@keyframes hkspin{50%{transform:scaleX(.3)}}.hook .byp{fill:var(--accent)}.hook .cor{fill:var(--tri-3,var(--ink-3));opacity:.5}.hook .cars use{fill:var(--accent)}.hook .big{font:600 30px var(--f-mono,var(--f-ui))}.hook .q{font:700 54px var(--f-serif,var(--f-ui))}.hook .cars.at use{animation:hkpop .35s cubic-bezier(.3,1.6,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkpop{from{opacity:0;transform:translateY(-6px)}}</style>
+  <g class="hook"><text x="8" y="18" class="a" style="font-size:15px;letter-spacing:.08em">ESN 011 · TAKE-OFF</text><text x="8" y="42" class="k">Power the fan puts into the bypass air alone</text><g transform="translate(0 ${T0})">
+  <path d="M30 ${nTop + 8}Q60 ${nTop - 4} 120 ${nTop}L300 ${nTop + 10}" class="nac"/><path d="M30 ${2 * ax - nTop - 8}Q60 ${2 * ax - nTop + 4} 120 ${2 * ax - nTop}L300 ${2 * ax - nTop - 10}" class="nac"/>
+  <path d="M${fx + 22} ${ax}C${fx + 22} ${cTop + 8} ${fx + 50} ${cTop} ${fx + 80} ${cTop}L330 ${cTop + 6}L372 ${ax - 10}L372 ${ax + 10}L330 ${2 * ax - cTop - 6}L${fx + 80} ${2 * ax - cTop}C${fx + 50} ${2 * ax - cTop} ${fx + 22} ${2 * ax - cTop - 8} ${fx + 22} ${ax}Z" class="core"/>
+  <text x="250" y="${ax + 6}" text-anchor="middle" class="k" style="stroke:none">core</text>
+  ${core}${byp}
+  <rect x="${fx - 7}" y="${nTop + 4}" width="14" height="${2 * (ax - nTop) - 8}" rx="6" class="blade"/><path d="M${fx - 6} ${ax - 14}Q${fx - 30} ${ax} ${fx - 6} ${ax + 14}Z" class="hub"/>
+  <text x="${fx}" y="${2 * ax - nTop + 24}" text-anchor="middle" class="k">fan</text>
+  <g data-at="0"><text x="392" y="${2 * ax - nTop + 24}" text-anchor="end" class="a">bypass air:</text><text x="392" y="${2 * ax - nTop + 46}" text-anchor="end" class="k">${f(M.BPR)} kg round the core for every 1 kg in it</text></g>
+  <g data-at="0" data-hi="0"><text x="200" y="${nTop - 8}" text-anchor="middle" class="a big">${f(MW, 1)} MW</text></g>
+  <g data-at="2"><text x="352" y="${nTop - 2}" text-anchor="middle" class="a q">?</text></g>
+  </g><g data-at="1"><text x="200" y="${T0 + 2 * ax - nTop + 76}" text-anchor="middle" class="k">≈ ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each</text></g>
+  <g class="cars" data-at="1">${cars}</g>
+  </g></svg>`;
+};
 const SPIN = FAN({ air: { at: 1 }, parcel: { at: 1, r: 2 }, label: 'ESN 011’s fan seen from the front, turning. The air leaving the blades swirls round the axis the same way, more slowly. A parcel of that air at radius r from the axis moves round it at swirl speed V theta. Its spin per kilogram is r times V theta.' });
 /* voice-synced triangles (player cuePic): the part appears, or blinks, when its sentence starts */
 const TRI_IN = M.svg(T, { at: { U: 0, Cx: 1, W1: 2 } });
@@ -57,7 +83,8 @@ const TRI_WT = M.svg(T, { out: true, hideB2: true, noV2: true, wt: true, at: { V
 const TRI_OUT = M.svg(T, { out: true, at: { V2: 4 }, hi: { W1: 1, W2: 1 } });
 
 const B = [
-{ ch: 0, card: { kick: 'ESN 011 · take-off', title: 'Power the fan puts into the bypass air alone', big: `${f(MW, 1)} MW`, body: `About ${f(M.cars)} car engines at full power, ${f(M.A.CAR_KW)} kW each.` },
+{ ch: 0,
+  pic: HOOK({ label: `ESN 011 from the side. Air pours in; the fan turns at the front. Most of the air goes around the core: the bypass air, brightening as it passes the fan. It carries ${f(MW, 1)} megawatts, the power of about ${f(M.cars)} car engines, drawn as a grid of cars. A question mark sits where the bypass air leaves: where does that power go?` }),
   say: `At take-off, our engine's fan puts ${f(MW, 1)} megawatts into the bypass air alone. That is about ${f(M.cars)} car engines at full power. Where does it go?` },
 { ch: 0, pic: FAN({ label: 'ESN 011’s fan seen from the front, turning.' }), ask: { guess: true, q: 'A fan blade pushes on the air as it sweeps past. What does that push mostly change?', choices: ['The air is thrown backwards faster', 'The air is spun around the axis', 'The air is heated by friction'], ans: 1,
   whyNot: ['Most of the backward speed comes later, when the air expands through the nozzle. The blade moves across the flow, so it pushes across the flow.', '', 'Friction and shock losses heat the air a little, under a tenth of the work. The blade is built to push, not to rub.'],
@@ -129,7 +156,7 @@ window.LESSON = {
   chapters: [`${f(MW, 1)} MW`, 'Derive it', 'The tip', 'What the blade feels'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Euler: Δh₀ = U₂Vθ₂ − U₁Vθ₁. You derived it from torque × ω.', 'Swirl needed = work ÷ blade speed.', 'Relative swirl = U − Vθ₂ sets the angle the blade sees.', `The blade slows the relative flow; below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate (de Haller’s rule of thumb).`],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
-  calc: { MW, cars: M.cars, carKW: M.A.CAR_KW, eFan: M.eFan, U: T.U, Cx: M.Cx, W1: T.W1, b1: T.b1, FPR: M.FPR, KJ, Vt: T.Vt, dh: M.dh, Wt: T.Wt, b2: T.b2, turn: T.turn, W2: T.W2, DH: T.DH, DHmin: M.A.DH_MIN, Vt_frac: T.Vt / T.U, Mrel: T.Mrel, a2: Math.atan(T.Vt / M.Cx) * 180 / Math.PI },
+  calc: { MW, BPR: M.BPR, cars: M.cars, carKW: M.A.CAR_KW, eFan: M.eFan, U: T.U, Cx: M.Cx, W1: T.W1, b1: T.b1, FPR: M.FPR, KJ, Vt: T.Vt, dh: M.dh, Wt: T.Wt, b2: T.b2, turn: T.turn, W2: T.W2, DH: T.DH, DHmin: M.A.DH_MIN, Vt_frac: T.Vt / T.U, Mrel: T.Mrel, a2: Math.atan(T.Vt / M.Cx) * 180 / Math.PI },
   lit: [0, 1, 2, 4, 30, 0.72, 1000],
   asserts: [['less than a third of the blade speed', T.Vt < T.U / 3], ['the tip relative flow is just supersonic', T.Mrel > 1 && T.Mrel < 1.5], ['the blade slows the relative flow', T.W2 < T.W1], ['the tip passes de Haller', T.DH >= M.A.DH_MIN], ['the tip is supersonic relative to the blade', T.Mrel > 1]],
   referee: [['Cx', 'fan.Cx', 0.01], ['U', 'fan.Utip', 0.001], ['Vt', 'fan.dCt', 0.01], ['W1', 'fan.W1', 0.01], ['W2', 'fan.W2', 0.01], ['b1', 'fan.beta1', 0.01], ['b2', 'fan.beta2', 0.01], ['MW', 'powerFanBypassMW', 0.005]]
