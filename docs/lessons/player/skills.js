@@ -11,7 +11,7 @@ const PI = Math.PI;
 const cp = LP.ref('const.cp_cold'), gam = LP.ref('const.gamma_cold');
 const LB_PER_KG = 2.2046, N_PER_LBF = 4.4482;   // the factors as shown to the learner, so every worked line reproduces its result
 /* sense lines quote a ratio or an angle to n figures, zeros kept: 0.740, 12.0° */
-const sigz = (v, n = 3) => Number.isFinite(v) ? (v < 0 ? '−' : '') + Math.abs(v).toPrecision(n).replace(/^(\d)\.?(\d*)e\+(\d+)$/, (m, a, b, e) => String(+m)) : '–';
+const sigz = (v, n = 3) => { if (!Number.isFinite(v)) return '–'; const t = Math.abs(v).toPrecision(n); return Math.abs(v) >= 1000 || /e/.test(t) ? sig(v, n) : (v < 0 ? '−' : '') + t; };
 const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: d }); };
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 /* variants come round in a shuffled cycle, so every machine and every derivation turns up before any repeats */
@@ -120,7 +120,7 @@ S['f1.rel'] = {
       ask: 'Relative flow angle β', ans: b, unit: '°', tol: 0.2,
       traps: [[90 - b, 'That angle is measured from the direction the blade moves. β is measured from the axis: opposite (U) over adjacent (Cx).'], [Math.atan(U / Cx), 'That is in radians. Use degrees.']],
       hints: ['Draw it: axial speed along the axis, blade speed across it. Which angle is β?', 'tan β = opposite ÷ adjacent = U ÷ Cx.'],
-      sense: `The faster the blade relative to the flow, the closer β gets to 90°. Here U/Cx = ${sig(U / Cx, 3)}.`
+      sense: `The faster the blade relative to the flow, the closer β gets to 90°. Here U/Cx = ${sigz(U / Cx, 3)}.`
     };
   }
 };
@@ -200,7 +200,7 @@ S['m1.tri'] = {
     const { U, Cx, V2 } = tries(() => { const U = tip ? span(r, 330, 460, 1) : span(r, 260, 380, 1), Cx = span(r, 140, 200, 1), V2 = Math.round(U * (tip ? span(r, 0.22, 0.33, 0.01) : span(r, 0.25, 0.42, 0.01))); return { U, Cx, V2 }; },
       q => !nearLimit(Math.hypot(q.Cx, q.U - q.V2) / Math.hypot(q.Cx, q.U)) && (!tip || q.U * q.V2 <= 70000));
     const Wt = U - V2, W2 = Math.hypot(Cx, Wt), b2 = deg(Math.atan(Wt / Cx)), b1 = deg(Math.atan(U / Cx)), DH = W2 / Math.hypot(Cx, U);
-    const senseT = `The inlet angle was tan⁻¹(U/Cx) = ${sig(b1, 3)}°, so the blade turns the flow ${sigz(b1 - b2)}° towards the axis. W₂/W₁ = ${sigz(DH)}: ${DH >= DHMIN ? 'this passes de Haller’s rule of thumb.' : 'below about 0.72, so the flow on this section would be at risk of separating: a designer would lower the loading or raise the blade speed.'}`;
+    const senseT = `The inlet angle was tan⁻¹(U/Cx) = ${sigz(b1, 3)}°, so the blade turns the flow ${(b1 - b2).toFixed(1)}° towards the axis. W₂/W₁ = ${sigz(DH)}: ${DH >= DHMIN ? 'this passes de Haller’s rule of thumb.' : 'below about 0.72, so the flow on this section would be at risk of separating: a designer would lower the loading or raise the blade speed.'}`;
     if (form === 'alpha2') { const a2 = deg(Math.atan(V2 / Cx)), V2a = Math.hypot(Cx, V2);
       return { tri: { U, Cx, V1: 0, V2, ask: 'a2' }, ctx: `At ${where}: blade speed ${sig(U)} m/s, axial speed ${sig(Cx)} m/s, no swirl at inlet, and the rotor leaves ${sig(V2)} m/s of swirl in the air. The stator vanes behind it stand still. At what angle from the axis does the air arrive at the stator?`,
         givens: [['blade speed U', U, 'm/s'], ['axial speed Cx', Cx, 'm/s'], ['exit swirl Vθ₂', V2, 'm/s']],
@@ -210,7 +210,7 @@ S['m1.tri'] = {
         ask: 'Absolute angle α₂', ans: a2, unit: '°', tol: 0.2,
         traps: [[b2, 'That is β₂, the angle the moving blade sees. The stator stands still and sees the absolute swirl Vθ₂.'], [Math.atan(V2 / Cx), 'That is in radians. Use degrees.'], [90 - a2, 'Inverted: angles here are measured from the axis, tan α₂ = Vθ₂ ÷ Cx.']],
         hints: ['A vane that stands still sees the air’s absolute velocity: axial Cx and swirl Vθ₂.', 'α₂ = tan⁻¹(Vθ₂ ÷ Cx).'],
-        sense: `The blade sees β₂ = ${sig(b2, 3)}°; the stator sees α₂ = ${sig(a2, 3)}°. The same air, seen from two frames, has two different angles. The stator turns it back to near axial.` }; }
+        sense: `The blade sees β₂ = ${sigz(b2, 3)}°; the stator sees α₂ = ${sigz(a2, 3)}°. The same air, seen from two frames, has two different angles. The stator turns it back to near axial.` }; }
     if (form === 'swirl') { const B2 = Math.round(b2 * 2) / 2, V2s = U - Cx * Math.tan(B2 * PI / 180), DHs = Math.hypot(Cx, U - V2s) / Math.hypot(Cx, U);
       return { tri: { U, Cx, V1: 0, V2: V2s, ask: 'V2', B2 }, ctx: `At ${where}: blade speed ${sig(U)} m/s, axial speed ${sig(Cx)} m/s, no swirl at inlet. The blade’s trailing edge sends the air off at β₂ = ${sig(B2, 3)}° from the axis, as the blade sees it. How much swirl does the air leave with, as a stationary vane sees it?`,
         givens: [['blade speed U', U, 'm/s'], ['axial speed Cx', Cx, 'm/s'], ['relative exit angle β₂', B2, '°']],
@@ -283,7 +283,7 @@ S['m1.dh'] = {
         ask: 'Largest work Δh₀', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.01),
         traps: [[U * Wt / 1000, 'That used the relative swirl. Euler uses the absolute swirl Vθ₂ = U − Wθ₂.'], [dh * 1000, 'm²/s² is J/kg. Divide by 1,000 for kJ/kg.'], [U * (U - Math.sqrt(Math.max(0, (W1 / DHMIN) ** 2 - Cx * Cx))) / 1000, 'W₂ is the smaller speed: 0.72 × W₁, not W₁ ÷ 0.72.']],
         hints: ['Work backwards: the limit sets W₂, W₂ and Cx set the relative swirl, and U minus that is the absolute swirl.', 'W₂ = 0.72 W₁; Wθ₂ = √(W₂² − Cx²); Vθ₂ = U − Wθ₂; Δh₀ = UVθ₂.'],
-        sense: `At most ${sig(dh, 3)} kJ/kg at this section. A faster blade raises this limit, which is why slowing a fan down eventually fails de Haller (the design task). At fan tips the relative flow is often faster than sound; there de Haller is only a first check.` };
+        sense: `At most ${sigz(dh, 3)} kJ/kg at this section. A faster blade raises this limit, which is why slowing a fan down eventually fails de Haller (the design task). At fan tips the relative flow is often faster than sound; there de Haller is only a first check.` };
     }
     const fan = k === 'fan', U = fan ? span(r, 300, 470, 1) : span(r, 260, 380, 1), Cx = fan ? span(r, 150, 200, 1) : span(r, 140, 180, 1);
     let V1 = fan ? 0 : span(r, 20, 60, 1), dh = fan ? span(r, 25, 60, 0.5) : span(r, 18, 42, 0.5);
@@ -321,7 +321,7 @@ S['m1.cont'] = {
         ask: 'Mass flow ṁ', ans: md, unit: 'kg/s', tol: rel(md, 0.006),
         traps: [[rho * PI * rt * rt * Cx, 'You used the whole disc. The hub blocks the middle.'], [A * Cx, 'The density is missing: mass flow is density × area × speed (that is the volume flow).'], [rho * PI * (rt * rt - ht * ht) * Cx, 'Use the hub radius (ratio × tip radius), not the ratio itself.']],
         hints: ['Mass flow = density × area × speed.', 'The area is the annulus: π(r<sub>tip</sub>² − r<sub>hub</sub>²).'],
-        sense: `About ${sig(md, 3)} kg/s. Large airliner fans take in from several hundred to about 1,500 kg/s; a business-jet fan takes in less than 100.` };
+        sense: `About ${sigz(md, 3)} kg/s. Large airliner fans take in from several hundred to about 1,500 kg/s; a business-jet fan takes in less than 100.` };
     }
     const rt = fan ? span(r, 0.6, 1.6, 0.01) : span(r, 0.25, 0.45, 0.005), ht = fan ? span(r, 0.28, 0.4, 0.01) : span(r, 0.5, 0.7, 0.01);
     const rho = fan ? span(r, 1.0, 1.15, 0.005) : span(r, 1.4, 2.2, 0.01), Cxw = fan ? span(r, 150, 190, 1) : span(r, 130, 170, 1);
@@ -402,7 +402,7 @@ S['m1.stage'] = {
         ask: 'Work Δh₀', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.006),
         traps: [[U * Vt2 / 1000, 'Keep the inlet swirl: Δh₀ = U(Vθ₂ − Vθ₁).'], [U * (Cx * tand(b2) - Vt1) / 1000, 'Cx tan β₂ is the relative swirl. The absolute exit swirl is U − Cx tan β₂.']],
         hints: ['α is an absolute angle: Vθ = Cx tan α. β is relative: Wθ = Cx tan β, and Vθ = U − Wθ.', 'Then Euler: Δh₀ = U(Vθ₂ − Vθ₁).'],
-        sense: `Δh₀ = ${sig(dh, 3)} kJ/kg: a typical core stage (15 to 45 kJ/kg). Absolute angles (α) and relative angles (β) are the most common exam mistake.` };
+        sense: `Δh₀ = ${sigz(dh, 3)} kJ/kg: a typical core stage (15 to 45 kJ/kg). Absolute angles (α) and relative angles (β) are the most common exam mistake.` };
     }
     if (k === 'vortex') {
       // free vortex: rVθ is the same at every radius, so the hub needs more swirl and turns the flow more
@@ -422,7 +422,7 @@ S['m1.stage'] = {
         traps: [[z.DH, 'That is the mid-span value. At the hub, U is smaller and the swirl is larger.'], [Math.hypot(Cx, Uh - V2 * ht) / Math.hypot(Cx, Uh - V1 * ht), 'Free vortex: rVθ is constant, so at the hub the swirl is larger, not smaller.'], [Wh1 / Wh2, 'Inverted: W₂ ÷ W₁, out over in.']],
         hints: ['At the hub: U scales with radius, Vθ scales with 1 ÷ radius.', 'Then W = √(Cx² + (U − Vθ)²) at inlet and exit.'],
         judge: { q: 'Does the hub pass de Haller’s rule of thumb?', choices: ['Passes: W₂/W₁ ≥ 0.72', 'Fails: W₂/W₁ < 0.72'], ans: DHh >= DHMIN ? 0 : 1 },
-        sense: `Mid-span ${sig(z.DH, 3)}, hub ${sig(DHh, 3)}: ${DHh >= DHMIN ? 'the hub passes' : 'the hub fails, so a designer would change the swirl distribution (not a pure free vortex) or the hub radius'}. The hub moves slower but must turn the flow more, so it is usually the hardest section in a free-vortex rotor; its reaction falls from ${sig(1 - (V1 + V2) / (2 * U), 2)} at mid-span to ${sig(Rh, 2)} here${Rh < 0.4 ? ', which is low: the hub rotor does little of the stage’s pressure rise' : ''}.` };
+        sense: `Mid-span ${sigz(z.DH, 3)}, hub ${sigz(DHh, 3)}: ${DHh >= DHMIN ? 'the hub passes' : 'the hub fails, so a designer would change the swirl distribution (not a pure free vortex) or the hub radius'}. The hub moves slower but must turn the flow more, so it is usually the hardest section in a free-vortex rotor; its reaction falls from ${sigz(1 - (V1 + V2) / (2 * U), 2)} at mid-span to ${sigz(Rh, 2)} here${Rh < 0.4 ? ', which is low: the hub rotor does little of the stage’s pressure rise' : ''}.` };
     }
     if (k === 'df') {
       // Lieblein's diffusion factor: de Haller's ratio plus a turning term that depends on solidity
@@ -445,7 +445,7 @@ S['m1.stage'] = {
         ask: 'Diffusion factor DF', ans: DF, unit: '(ratio, no unit)', tol: 0.004,
         traps: [[1 - W2 / W1, 'You left out the turning term ΔWθ/(2σW₁).'], [1 - W2 / W1 + dWt / (sol * W1), 'The turning term has 2σ below it.'], [W2 / W1 + dWt / (2 * sol * W1), 'It starts 1 − W₂/W₁.']],
         hints: ['Find W₁ and W₂ as for de Haller.', 'ΔWθ equals the change in absolute swirl when U is the same in and out.'],
-        sense: `DF = ${sig(DF, 3)}, ${DF <= lim ? 'inside' : 'above'} the usual ${tip ? 'tip' : 'mid-span'} limit of about ${lim}${DF > lim ? ': high loss. More blades (a higher σ) would bring it down' : ''}.${W2 / W1 >= DHMIN && DF > lim ? ' It passes de Haller, yet DF fails: the turning is large for this solidity, so the blade surface has to slow the air hard. This is the case de Haller alone misses.' : ''}${W2 / W1 < DHMIN && DF <= lim ? ` Its W₂/W₁ is ${sig(W2 / W1, 3)}, below de Haller’s 0.72, yet DF passes: DF also counts the turning and the solidity. DF predicts the loss better, but designers check both, and a ratio this low would worry them.` : ''} The tip limit is lower mainly because of the leakage flow over the blade tip and the slow air on the casing wall; at tips running near or above the speed of sound, shocks add to the loss. Unlike de Haller’s ratio, DF rewards more blades (higher σ), because each blade then carries less of the load.` };
+        sense: `DF = ${sigz(DF, 3)}, ${DF <= lim ? 'inside' : 'above'} the usual ${tip ? 'tip' : 'mid-span'} limit of about ${lim}${DF > lim ? ': high loss. More blades (a higher σ) would bring it down' : ''}.${W2 / W1 >= DHMIN && DF > lim ? ' It passes de Haller, yet DF fails: the turning is large for this solidity, so the blade surface has to slow the air hard. This is the case de Haller alone misses.' : ''}${W2 / W1 < DHMIN && DF <= lim ? ` Its W₂/W₁ is ${sigz(W2 / W1, 3)}, below de Haller’s 0.72, yet DF passes: DF also counts the turning and the solidity. DF predicts the loss better, but designers check both, and a ratio this low would worry them.` : ''} The tip limit is lower mainly because of the leakage flow over the blade tip and the slow air on the casing wall; at tips running near or above the speed of sound, shocks add to the loss. Unlike de Haller’s ratio, DF rewards more blades (higher σ), because each blade then carries less of the load.` };
     }
     if (k === 'swirl') {
       const ph = Cx / U, ps = (V2 - V1) / U, mean = (V1 + V2) / 2, R = 1 - mean / U;
@@ -456,7 +456,7 @@ S['m1.stage'] = {
         ask: 'Reaction R', ans: R, unit: '(ratio, no unit)', tol: 0.005,
         traps: [[mean / U, 'That is 1 − R, the stator’s share. R = 1 − mean swirl ÷ U.'], [1 - V2 / U, 'Use the mean of the swirl in and out, not the exit swirl.'], [1 - ps / 2, 'That leaves out the inlet swirl: R = 1 − Vθ₁/U − ψ/2.'], [1 - (V1 + V2) / U, 'The mean swirl is half the sum: divide by 2U.']],
         hints: ['With constant Cx and U, R = 1 − (Vθ₁ + Vθ₂)/(2U).', 'Find the mean swirl first, then divide by U.'],
-        sense: `Here φ = ${sig(Cx / U, 3)}, ψ = ${sig((V2 - V1) / U, 3)}, R = ${sig(R, 3)}, and the rotor’s W₂/W₁ = ${sig(q.DH, 3)}. Compressor stages usually work at φ about 0.4 to 0.75, ψ about 0.3 to 0.5 and R 0.5 to 0.7. At R = 0.5 the rotor and stator triangles are mirror images.` };
+        sense: `Here φ = ${sigz(Cx / U, 3)}, ψ = ${sigz((V2 - V1) / U, 3)}, R = ${sigz(R, 3)}, and the rotor’s W₂/W₁ = ${sigz(q.DH, 3)}. Compressor stages usually work at φ about 0.4 to 0.75, ψ about 0.3 to 0.5 and R 0.5 to 0.7. At R = 0.5 the rotor and stator triangles are mirror images.` };
     }
     // angle-given forms, as exam papers set them: blade-relative angles from the axis, Wθ = Cx tan β
     const b1 = Math.round(deg(Math.atan((U - V1) / Cx)) * 10) / 10, b2 = Math.round(deg(Math.atan((U - V2) / Cx)) * 10) / 10, ph = Math.round(Cx / U * 1000) / 1000;
@@ -472,7 +472,7 @@ S['m1.stage'] = {
       givens: base.givens, steps: [...base.stepsT, { label: 'Reaction', show: `R = (${sig(ph, 3)} ÷ 2) × (${sig(t1)} + ${sig(t2)})`, v: R, unit: '' }],
       ask: 'Reaction R', ans: R, unit: '(ratio, no unit)', tol: 0.004,
       traps: [[ph * (t1 + t2), 'Halve it: R = (φ/2)(tan β₁ + tan β₂).'], [1 - R, 'That is the stator’s share, 1 − R.'], [ph / 2 * (Math.tan(b1) + Math.tan(b2)), 'Your calculator was in radians. Use degrees.']],
-      hints: ['Start from R = 1 − (Vθ₁ + Vθ₂)/(2U) and put Vθ = U − Cx tan β.', 'The U terms cancel the 1, leaving (Cx/2U)(tan β₁ + tan β₂) = (φ/2)(tan β₁ + tan β₂).'], sense: `R = ${sig(R, 3)}: compressor stages usually have 0.5 to 0.7. At R = 0.5 the stage is symmetric: α₁ = β₂ and α₂ = β₁.` };
+      hints: ['Start from R = 1 − (Vθ₁ + Vθ₂)/(2U) and put Vθ = U − Cx tan β.', 'The U terms cancel the 1, leaving (Cx/2U)(tan β₁ + tan β₂) = (φ/2)(tan β₁ + tan β₂).'], sense: `R = ${sigz(R, 3)}: compressor stages usually have 0.5 to 0.7. At R = 0.5 the stage is symmetric: α₁ = β₂ and α₂ = β₁.` };
   }
 };
 
@@ -500,7 +500,7 @@ S['m1.turb'] = {
         multi: true, ask: 'Rotor exit angle β₃', ans: bb3, unit: '°', tol: 0.2, absOK: true,
         traps: [[a2, 'That is the nozzle exit angle α₂.'], [deg(Math.atan(Math.abs(v3u) / ph)), 'That is the absolute exit angle α₃. The blade sees Wθ₃ = Vθ₃ − U.'], [Math.atan((ps / 2 + Rr) / ph), 'That is in radians. Use degrees.']],
         hints: ['Add the two equations to get Vθ₂/U, subtract them to get Vθ₃/U.', 'Relative swirl = Vθ − U, signs kept; tan β = its size ÷ Cx, and Cx/U = φ.'],
-        sense: `α₂ = ${sig(a2, 3)}° and β₃ = ${sig(bb3, 3)}°: both large, as in real turbine stages (about 50° to 75°). Higher loading turns the flow further.` };
+        sense: `α₂ = ${sigz(a2, 3)}° and β₃ = ${sigz(bb3, 3)}°: both large, as in real turbine stages (about 50° to 75°). Higher loading turns the flow further.` };
     }
     if (k === 'react') {
       const ps = (V2 - V3) / U, mean = (V2 + V3) / 2;
@@ -512,7 +512,7 @@ S['m1.turb'] = {
         ask: 'Reaction R', ans: R, unit: '(ratio, no unit)', tol: 0.005,
         traps: [[1 - (V2 - V3) / (2 * U), 'Sign: the mean swirl is (Vθ₂ + Vθ₃)/2, and Vθ₃ is negative.'], [mean / U, 'That is 1 − R.']],
         hints: ['The same form as the compressor: R = 1 − (mean swirl)/U, with signs kept.', 'Vθ₃ is negative, so the mean swirl is smaller than half of Vθ₂.'],
-        sense: `ψ = ${sig(ps, 3)}, R = ${sig(R, 3)}. Turbine stages carry loading 1.2 to 2 and reaction about 0.2 to 0.55. With positive reaction the relative flow speeds up through the rotor, so the layer of gas next to the blade (the boundary layer) stays attached.` };
+        sense: `ψ = ${sigz(ps, 3)}, R = ${sigz(R, 3)}. Turbine stages carry loading 1.2 to 2 and reaction about 0.2 to 0.55. With positive reaction the relative flow speeds up through the rotor, so the layer of gas next to the blade (the boundary layer) stays attached.` };
     }
     return { ctx: `A turbine rotor at mid-span: blade speed ${sig(U)} m/s, axial speed ${sig(Cx)} m/s. Swirl is counted positive in the direction the blade moves. The vanes deliver ${sig(V2)} m/s of swirl; the gas leaves with Vθ₃ = ${sig(V3)} m/s. Relative swirl here is Wθ = Vθ − U, signs kept. At what angle from the axis does the gas leave the rotor, as the blade sees it? Give its size; a minus sign is also accepted.`,
       givens: [['blade speed U', U, 'm/s'], ['axial speed Cx', Cx, 'm/s'], ['swirl in Vθ₂', V2, 'm/s'], ['swirl out Vθ₃', V3, 'm/s']],
@@ -523,7 +523,7 @@ S['m1.turb'] = {
       ask: 'Exit angle β₃', ans: b3, unit: '°', tol: 0.2, absOK: true,
       traps: [[deg(Math.atan(-V3 / Cx)), 'That is the absolute exit angle α₃, what a stationary vane sees. The blade sees Wθ₃ = Vθ₃ − U.'], [deg(Math.atan((U + V3) / Cx)), 'Sign error: Vθ₃ is negative, so Vθ₃ − U is larger than U in size, not smaller.'], [b2, 'That is the rotor inlet angle β₂.'], [Math.atan(-W3t / Cx), 'That is in radians. Use degrees.']],
       hints: ['Relative swirl = absolute swirl − U, with signs kept, at inlet and at exit.', 'Wθ₃ = Vθ₃ − U is negative: the gas leaves on the other side of the axis. Use its size in tan⁻¹.'],
-      sense: `The blade turns the relative flow from ${sig(b2, 3)}° on one side of the axis to ${sig(b3, 3)}° on the other: ${sig(b2 + b3, 3)}° in all. Turbine blades turn the flow far more than compressor blades, because the pressure falls through them and the boundary layer is not pushed backwards.` };
+      sense: `The blade turns the relative flow from ${sigz(b2, 3)}° on one side of the axis to ${sigz(b3, 3)}° on the other: ${sigz(b2 + b3, 3)}° in all. Turbine blades turn the flow far more than compressor blades, because the pressure falls through them and the boundary layer is not pushed backwards.` };
   }
 };
 
@@ -582,7 +582,7 @@ S['m1.inv'] = {
         ask: 'Lowest shaft speed N', ans: N, unit: 'rpm', tol: rel(N, 0.005),
         traps: [[n, 'That is rev/s. Multiply by 60 s/min.'], [n * 2 * PI, 'That is ω in rad/s. For rpm: N = ω × 60 ÷ (2π).'], [N / 1000, 'The work was in kJ/kg: × 1,000 J/kJ first.'], [N / 2, 'Half the right value: one revolution is 2πr, with the radius.'], [U / rt, 'That is ω in rad/s. For rpm: N = ω × 60 ÷ (2π).']],
         hints: ['Euler with no inlet swirl: Δh₀ = U × Vθ₂. Solve for U.', 'Then N = U ÷ (2πr) × 60 s/min.'],
-        sense: `U = ${sig(U, 3)} m/s. Fan tips run at about 300 to 480 m/s.` };
+        sense: `U = ${sigz(U, 3)} m/s. Fan tips run at about 300 to 480 m/s.` };
     }
     const T1 = span(r, 250, 300, 0.5), eta = span(r, 0.86, 0.92, 0.01), PR = span(r, 1.3, 1.7, 0.01), ex = gam / (gam - 1);
     const tr = Math.pow(PR, 1 / ex), dTi = T1 * (tr - 1), dT = dTi / eta, dh = cp * dT / 1000;
@@ -605,14 +605,15 @@ S['m1.exam'] = {
     const ex = gam / (gam - 1), form = pv('m1.exam', ['angles', 'annulus'], o), annFail = form === 'annulus' && r() < 0.09, anglesPass = form === 'angles' && r() < 0.1;   // about a third of annulus sections fail DF, at real solidity (passing draws clash with the stator-speed trap more often, so fewer fails are asked for)
     const q = tries(() => {
       const U0 = span(r, 220, 300, 1), D = span(r, 0.6, 0.9, 0.01), N = Math.round(U0 * 60 / (PI * D) / 100) * 100, U = PI * D * N / 60;
-      const Cx = form === 'annulus' && !annFail ? span(r, 140, 190, 1) : span(r, 120, 170, 1), V1 = form === 'annulus' ? span(r, 70, 100, 1) : r() < 0.4 ? span(r, 80, 130, 1) : span(r, 20, 50, 1), mdot = Math.round(span(r, 45, 80, 0.5) * D * D * 2) / 2, lam = span(r, 0.95, 0.98, 0.01), eta = span(r, 0.86, 0.92, 0.01), T1 = span(r, 290, 330, 1);
+      const Cx = form === 'annulus' ? (annFail ? span(r, 135, 185, 1) : span(r, 120, 190, 1)) : span(r, 120, 170, 1), V1 = form === 'annulus' ? span(r, 70, 100, 1) : r() < 0.4 ? span(r, 80, 130, 1) : span(r, 20, 50, 1), mdot = Math.round(span(r, 45, 80, 0.5) * D * D * 2) / 2, lam = span(r, 0.95, 0.98, 0.01), eta = span(r, 0.86, 0.92, 0.01), T1 = span(r, 290, 330, 1);
       const PR = Math.round(Math.pow(1 + eta * lam * span(r, 0.3, 0.48, 0.01) * U * U / cp / T1, ex) * 1000) / 1000;
       return { D, N, U, Cx, V1, lam, eta, T1, PR, mdot };
     }, q => { if (q.PR < 1.12 || q.PR > 1.4 || q.N > 9000) return false; const ex_ = gam / (gam - 1), dh_ = cp * q.T1 * (Math.pow(q.PR, 1 / ex_) - 1) / q.eta, V2_ = q.V1 + dh_ / (q.lam * q.U);
       const W1_ = Math.hypot(q.Cx, q.U - q.V1), DH_ = Math.hypot(q.Cx, q.U - V2_) / W1_, sStar_ = (V2_ - q.V1) / (2 * W1_ * (DH_ - 0.4));
-      if (form === 'annulus' && (DH_ < 0.65 || (annFail ? !(sStar_ >= 1.02) || q.eta > 0.88 : !(sStar_ <= 1.5)) || (!annFail && (Math.hypot(q.Cx, q.V1) / Math.hypot(q.Cx, V2_) < 0.7 || V2_ / q.Cx > Math.tan(52 * PI / 180))))) return false;   // a failing mid-span section needs heavy loading for its solidity, and does not run at top efficiency; a healthy repeating stage keeps its stator near de Haller (V₃/V₂ ≥ 0.70) and α₂ ≤ 52°
+      if (form === 'annulus' && (DH_ < 0.65 || (annFail ? !(sStar_ >= 1.02) || q.eta > 0.88 : !(sStar_ <= 1.5)) || (!annFail && (Math.hypot(q.Cx, q.V1) / Math.hypot(q.Cx, V2_) < 0.72 || V2_ / q.Cx > Math.tan(52 * PI / 180))))) return false;   // a failing mid-span section needs heavy loading for its solidity, and does not run at top efficiency; a healthy repeating stage keeps its stator near de Haller (V₃/V₂ ≥ 0.70) and α₂ ≤ 52°
       if (form === 'angles' && (DH_ < 0.72 || Math.hypot(q.Cx, q.V1) / Math.hypot(q.Cx, V2_) < 0.72) && q.eta > 0.88) return false;   // an overloaded stage does not run at top efficiency
       if (anglesPass && !(DH_ >= 0.73 && Math.hypot(q.Cx, q.V1) / Math.hypot(q.Cx, V2_) >= 0.73)) return false;
+      if (form === 'angles' && DH_ >= 0.72 && Math.hypot(q.Cx, q.V1) / Math.hypot(q.Cx, V2_) >= 0.72 && V2_ / q.Cx > Math.tan(52 * PI / 180)) return false;   // a passing repeating stage keeps α₂ ≤ 52°
       return V2_ <= 0.85 * q.U && 1 - (q.V1 + V2_) / (2 * q.U) >= 0.35 && !nearLimit(Math.hypot(q.Cx, q.U - V2_) / Math.hypot(q.Cx, q.U - q.V1)) && !nearLimit(Math.hypot(q.Cx, q.V1) / Math.hypot(q.Cx, V2_)); });   // no exit swirl near blade speed, no reaction below 0.35
     const { D, N, U, Cx, V1, lam, eta, T1, PR, mdot } = q;
     const dT = T1 * (Math.pow(PR, 1 / ex) - 1) / eta, dh = cp * dT, dV = dh / (lam * U), V2 = V1 + dV, Pw = mdot * dh / 1e6;
@@ -641,7 +642,7 @@ S['m1.exam'] = {
         traps: [[1 - W2 / W1, 'You left out the turning term ΔWθ/(2σW₁).'], [1 - W2 / W1 + dV / (sol * W1), 'The turning term has 2σ below it.'], [1 - Math.hypot(Cx, U - V1 - dh / U) / W1 + dh / U / (2 * sol * W1), 'You left out the work-done factor λ in the swirl change.'], [DFabs, 'Those are the stator’s absolute speeds V. The rotor’s diffusion factor uses the relative speeds W₁ and W₂.']],
         hints: ['Two chains. Mass flow: T₁ from T₀₁ and V₁ → ρ₁ = p₁/(RT₁) → h = ṁ/(ρ₁CxπD). Stage: U → Δh₀ from the pressure ratio → Vθ₂ (with λ) → R and DF.', 'Static pressure needs static temperature. DF = 1 − W₂/W₁ + ΔVθ/(2σW₁), with ΔWθ = ΔVθ when U is the same in and out.'],
         judge: { q: 'Verdict on the rotor’s diffusion factor', choices: ['Inside the usual limit (DF ≤ 0.6)', 'Too high (DF > 0.6): high loss'], ans: DF <= 0.6 ? 0 : 1, hint: 'Compare your DF with 0.6: at or below is inside the limit, above is too high. For DF a larger number is worse.' },
-        sense: `Blade height ${sig(h * 1000, 3)} mm on a mean diameter of ${sig(D * 1000, 3)} mm (hub-to-tip ratio about ${sig((D - h) / (D + h), 2)}); reaction ${sig(Rx, 2)}${Rx < 0.5 ? ' (below the usual 0.5 because the air arrives with a lot of swirl: the vanes in front do part of the turning)' : ''}; DF ${sig(DF, 3)}, ${DF <= 0.6 ? 'inside the usual limit.' : `above the usual limit: too few blades for this loading (σ = ${sig(sol, 2)}); more blades or less turning would bring it down.${DH < DHMIN ? ` Rotor W₂/W₁ = ${DH.toFixed(3)} is below de Haller’s 0.72 too: both rules say this section is overloaded.` : ''}${DHs < DHMIN ? ` The stator is overloaded as well (V₃/V₂ = ${DHs.toFixed(3)}): the whole stage is asked for too much work at this axial speed, hence its modest efficiency (η = ${eta.toFixed(2)}). A designer would raise the axial speed or add a stage.` : ''}`}${DH < DHMIN && DF <= 0.6 ? ` Rotor W₂/W₁ is ${sigz(DH)}, below de Haller’s 0.72, yet DF passes: DF also counts the turning and the solidity (more blades share the load). DF predicts the loss better, but designers check both, and a ratio this low would worry them.` : ''} A full exam question often goes on to the exit annulus: the density rises through the stage, so the blades get shorter.` };
+        sense: `Blade height ${sigz(h * 1000, 3)} mm on a mean diameter of ${sigz(D * 1000, 3)} mm (hub-to-tip ratio about ${sigz((D - h) / (D + h), 2)}); reaction ${sigz(Rx, 2)}${Rx < 0.5 ? ' (below the usual 0.5 because the air arrives with a lot of swirl: the vanes in front do part of the turning)' : ''}; DF ${sigz(DF, 3)}, ${DF <= 0.6 ? 'inside the usual limit.' : `above the usual limit: too few blades for this loading (σ = ${sig(sol)}); more blades or less turning would bring it down.${DH < DHMIN ? ` Rotor W₂/W₁ = ${DH.toFixed(3)} is below de Haller’s 0.72 too: both rules say this section is overloaded.` : ''}${DHs < DHMIN ? ` The stator is overloaded as well (V₃/V₂ = ${DHs.toFixed(3)}): the whole stage is asked for too much work at this axial speed, hence its modest efficiency (η = ${eta.toFixed(2)}). A designer would raise the axial speed or add a stage.` : ''}`}${DH < DHMIN && DF <= 0.6 ? ` Rotor W₂/W₁ is ${sigz(DH)}, below de Haller’s 0.72, yet DF passes: DF also counts the turning and the solidity (more blades share the load). DF predicts the loss better, but designers check both, and a ratio this low would worry them.` : ''} A full exam question often goes on to the exit annulus: the density rises through the stage, so the blades get shorter.` };
     }
     return { multi: true,
       ctx: `<strong>Exam question.</strong> One stage of an intermediate-pressure (IP) compressor, repeating, at mid-span: mean diameter ${sig(D)} m, ${sig(N)} rpm, axial speed ${sig(Cx)} m/s throughout, mass flow ${sig(mdot)} kg/s. The air reaches the rotor with ${sig(V1)} m/s of swirl, and the stator returns it to that swirl. The stage must make a total pressure ratio of ${sig(PR, 4)} from an inlet total temperature T₀₁ of ${sig(T1)} K, with isentropic efficiency ${sig(eta, 2)}. Work-done factor λ = ${sig(lam, 2)}, defined by Δh₀ = λUΔVθ (it corrects the mean-line Euler estimate for the slower flow near the hub and casing walls). Find the shaft power, the rotor angles β₁ and β₂, the absolute exit angle α₂, both de Haller numbers (rotor W₂/W₁, stator V₃/V₂), and give a verdict on each.`,
@@ -664,7 +665,7 @@ S['m1.exam'] = {
       hints: ['Chain: U → ΔT₀ from the pressure ratio → Δh₀ (and power ṁΔh₀) → swirl change (Euler with λ) → Vθ₂ → angles → W₁, W₂.', 'Relative swirl is U − Vθ at both inlet and exit; W = √(Cx² + (U − Vθ)²). The stator sees absolute speeds V = √(Cx² + Vθ²).'],
       judge: [{ q: 'Verdict on the rotor', choices: ['Passes de Haller (W₂/W₁ ≥ 0.72)', 'Fails de Haller (W₂/W₁ < 0.72)'], ans: DH >= DHMIN ? 0 : 1 },
               { q: 'Verdict on the stator', choices: ['Passes de Haller (V₃/V₂ ≥ 0.72)', 'Fails de Haller (V₃/V₂ < 0.72)'], ans: DHs >= DHMIN ? 0 : 1 }],
-      sense: `Rotor W₂/W₁ = ${sigz(DH)}: ${DH >= DHMIN ? 'passes' : 'fails'}. Stator V₃/V₂ = ${sigz(DHs)}: ${DHs >= DHMIN ? 'passes' : 'fails'}.${DH < DHMIN || DHs < DHMIN ? ' This stage is asked to do too much work for one stage at this blade speed (hence its modest efficiency): a designer would add a stage and share the pressure ratio, or raise the blade speed so less turning is needed.' : ''} The rotor turns the flow ${sigz(b1 - b2)}°. In an exam, write each line like this chain, with units, and state each verdict in words.` };
+      sense: `Rotor W₂/W₁ = ${sigz(DH)}: ${DH >= DHMIN ? 'passes' : 'fails'}. Stator V₃/V₂ = ${sigz(DHs)}: ${DHs >= DHMIN ? 'passes' : 'fails'}.${DH < DHMIN || DHs < DHMIN ? ' This stage is asked to do too much work for one stage at this blade speed (hence its modest efficiency): a designer would add a stage and share the pressure ratio, or raise the blade speed so less turning is needed.' : ''} The rotor turns the flow ${(b1 - b2).toFixed(1)}°. In an exam, write each line like this chain, with units, and state each verdict in words.` };
   }
 };
 

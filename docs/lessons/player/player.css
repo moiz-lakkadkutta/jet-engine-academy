@@ -305,3 +305,8 @@
 @media (max-width:30em){.item .num-row.final label{flex-basis:100%}}
 .item .skillnav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}
 .item .meta .todo[hidden]{display:none}
+
+/* batch 14: the current skill keeps a visible focus ring; the locked box's dashed edge uses the card's own ink; the dots are labelled */
+.item .skillnav button[aria-current="true"]:focus-visible{outline:3px solid var(--s-ink);outline-offset:2px}
+.item .chain input:disabled{border:1.5px dashed var(--s-ink-3)}
+.item .meta .streaklab{font-size:var(--fs-min);color:var(--s-ink-2)}

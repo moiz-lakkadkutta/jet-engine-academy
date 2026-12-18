@@ -558,3 +558,37 @@ Not changed: focus after a wrong pick still moves to the first live option (P2 s
 - `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0 (one simulator speed check failed once while the browser was running, then passed).
 - Samples (1,000 annulus): DF fails 32 %, all at η ≤ 0.88 with the stator named; passing sections have V₃/V₂ ≥ 0.70 and α₂ ≤ 52°; no `tries` run-outs. Stage DF form: 0 of 1,000 outside its limits; the ψ "below the usual range" line now appears.
 - Browser (1280×800): "Types of problem done: 0 of 4" on the first problem; 51.0, 51.00 and 51 for 51.64 called cut off; 220.0 for 220.998 → "220.9…, which rounds to 221"; sqrt() and √ → "Type the number"; a wrong verdict's message sits under the verdicts and the crossed-out option leaves the tab order; no console errors.
+
+## Round 13 scores (after batch 13)
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 ADHD beginner | 7 | 7 | 6 | 6 | 8 |
+| P2 phone, 16 | 8 | 7 | 7 | 7 | 7 |
+| P3 undergraduate | 8 | 8 | 7 | 8 | 7 |
+| P4 senior engineer | 8 | 9 | 7 | 7 | 8 |
+| P5 keyboard, 640×400 | 8 | 8 | 7 | 7 | 8 |
+| P6 maths teacher | 7 | 6 | 7 | 7 | 7 |
+| P7 non-native reader | 8 | 7 | 7 | 8 | 7 |
+
+No batch-13 fix failed outright. Partly: #194 (a clean answer on the first guided problem did not complete its type; stage-1 misses were not owed; relearning could reuse the worked example), #196 (rpm and diameter slips named in a later guided box; 52.0 for 51.64 called "rounded… give 3 figures"), #197 (the filled current skill lost its focus ring; the locked box's dashed edge used a dark-theme token and was invisible; the all-mastered card pointed to a passed design task), #198 (sense lines outside the angles exam still dropped zeros; 4 % of passing annulus stators at V₃/V₂ 0.70–0.72), #200 ("Right" still doubled in the notes and in review; "guided" on formula skills).
+
+## Batch 14 (round-13 findings)
+
+| # | Finding | From | Fix |
+|---|---|---|---|
+| 201 | A clean guided answer counts differently from a clean new-type answer; misses at stage 1 not owed | P1 P2 P6 P7 | A clean stage-1 answer completes its type ("Clean, so this type of problem is done"); any answer not clean from stage 1 on makes the type owed |
+| 202 | "Right" said twice (clean notes, "does not finish", review second try); "guided" on formula skills; review page says 30 days and "guided practice" | P1 P2 P6 P7 | Notes no longer start with "Right…"; review: "On the second try: still mastered…"; formula skills say "first line given"; review page: 1, 3, 10, 30 and 60 days, "practice with help"; gate text states the every-type rule; the dots are labelled "Clean on your own:" |
+| 203 | The proof problem for a type can be the worked example or its "Your turn" problem | P6 P7 | Both are stored; owed, steered and review re-check problems prefer any other problem of that type, then one not seen lately (and not the easy one on your own) |
+| 204 | Marking: COMMON rpm/diameter slips named in a guided box that does not use them; 52.0 / 41.0 (a 2-figure rounding padded with a zero) told "give 3 figures"; 54 for 54.04 and 28 for 27.996 accepted silently; worked solution shows "28"; "(341.4)" called a calculation; ×10 slips get a generic message; bracket hint gives the answer away, costs the clean answer, and misses 60*U/pi*D | P1 P2 P3 P6 P7 | In a guided chain the rpm and diameter slips apply only to a step whose working uses them; "52.0 is the answer rounded to 2 figures with a zero added. To 3 significant figures it is 51.6"; fewer than 3 figures always gets "Close: give at least 3 significant figures (here 28.0)"; step values keep zeros; a bracketed lone number is a number; "10 times too big/small: check the decimal point"; the bracket hint is "Put the whole bottom of the fraction in brackets… Not counted as wrong", for juxtaposed and × forms |
+| 205 | Layout: the whole-problem note sits under step 2; the current skill has no focus ring; the locked box's dashed edge is invisible; the all-mastered card points to a passed design task; the design feedback repeats the prediction | P1 P2 P5 | The final note goes beside Next; the current skill gets a 3 px outline when focused; the locked edge uses the card's ink token and says "after the box above"; the all-mastered card points to exam depth once the design task is passed; the "Yes." text explains why instead of repeating the prediction |
+| 206 | Sense lines drop zeros (ψ 0.32, R 0.6, σ 0.9 vs 1.05, Δh₀ 33); passing annulus stators at 0.70–0.72; low Cx gives the annulus verdict away; passing angles stages at α₂ up to 59°; m1.tri turning 9.41° | P3 P4 | Every sense line quotes figures with zeros kept (σ as in the question); passing annulus stators ≥ 0.72; annulus Cx 120–190 for passing, 135–185 for failing sections; passing angles stages keep α₂ ≤ 52°; turning to 0.1° |
+| 207 | Plain-letter alias V2 reads as the absolute speed V₂ | P7 | The help line shows Vt1, Vt2 (accepted, as are Vθ₁ and V1) |
+
+Not changed: focus after a wrong pick (owner's call, logged in batch 13); the verdict hint does not quote the learner's own ratio; "(hence its modest efficiency)" kept; the unit time estimate is not re-measured; in the annulus exam a DF failure still comes with a de Haller failure (see batch 13); the owner decisions (thousands separators, Cx/V notation).
+
+### Checks after batch 14
+
+- `node docs/lessons/check.mjs`: 0 failures on 4,500 problems. `node tools/test.mjs`: exit 0.
+- Samples (3,000 exams): annulus DF fails 31 %, passing stators all ≥ 0.72, no `tries` run-outs; angles pass 64 %, no passing α₂ above 52°. Sense lines across all skills: no "e+3" or padded integers.
+- Browser (1280×800): a clean first guided problem → "Clean, so this type of problem is done" and "Types of problem done: 1 of 4"; the final note sits beside Next; 360 for 357.6 → "the answer rounded to 2 figures. To 3 significant figures it is 358"; the locked box reads "after the box above"; no console errors.
