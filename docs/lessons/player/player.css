@@ -386,3 +386,31 @@ main:has(> .end:not([hidden])) > .board{display:none}
   #lesson-main.asks{gap:var(--sp-3);padding-top:var(--sp-2)}
   #lesson-main.asks > .ask{padding-top:var(--sp-4)}
 }
+
+/* round 4, lane S1 (player.js fitRoom, stageY): a stage lesson on a desktop keeps the picture alone, and large, on the left
+   on every step; the board sits in the right-hand column with the question card under it, so nothing moves when a question
+   comes or goes, and the right-hand column is never an empty 40 %. The page stays at its top (stageY): title and chapters
+   in view, and the picture has the room it has there, whatever the scroll (fitRoom). The board's type is sized for the
+   column (a long equation still shrinks to fit, renderEq). */
+@media (min-width:1024px) and (min-height:521px){
+  main.asks:not(:has(> .ask.wide:not([hidden]))){grid-template-columns:minmax(0,1fr) minmax(340px,31%);grid-template-rows:auto minmax(0,1fr)}
+  main.asks:not(:has(> .ask.wide:not([hidden]))) > .board{grid-column:2;grid-row:1;width:100%;max-width:none;min-height:calc(2.5 * clamp(26px,2.8vw,44px))}
+  main.asks:not(:has(> .ask.wide:not([hidden]))) > .board :is(#eq,#ghosts){font-size:clamp(26px,2.8vw,44px)}
+  main.asks:not(:has(> .ask.wide:not([hidden]))) > .ask{grid-column:2;grid-row:2}
+  main.asks:not(:has(> .ask.wide:not([hidden]))) > :is(.pic,.card,.scale){grid-column:1;grid-row:1 / 3;width:100%;align-self:start}
+}
+/* the keyboard hint: in the bar on a wide, tall screen; in the header (which scrolls away, costing the bar nothing) on a
+   short one, a laptop at 200 % zoom, where the bar has no room for it */
+header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
+@media (max-height:560px) and (min-width:480px){header .hkeys{display:inline}}
+/* "Watch it in the picture": only a short screen needs it (player.js replay), where the answered picture is off the screen */
+.ask .replay{display:none;margin:var(--sp-4) 0 0 var(--sp-2)}
+@media (max-height:520px){.ask .replay:not([hidden]){display:inline-flex}}
+/* a card's link (the last step's "Start practising") stands clear of the words above it */
+.card p:has(> a.btn){margin-top:var(--sp-5)}
+/* a phone: the picture takes the whole width of the stage */
+@media (max-width:600px){main > .pic{width:100%}}
+/* reduced motion: a picture's own transitions are off too, so a part never crossfades over the one it replaces */
+@media (prefers-reduced-motion:reduce){.pic svg *{transition:none!important}}
+/* captions held on while the voice is off: the box reads ticked, not greyed into "off" */
+.controls input#cc:disabled{opacity:1;accent-color:var(--ink-2)}

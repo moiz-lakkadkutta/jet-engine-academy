@@ -108,16 +108,27 @@ const ariaEq = page => page.$eval('#eq', e => e.getAttribute('aria-label'));
   ok('e: cue1 builds at sentence 1', await shown(page, '.cue1'));
   await ctx.close(); }
 
-/* (f) reduced motion: every part shown, no running animations, the board at step.eq, no morph */
+/* (f) reduced motion (round 4, S1: the contract changed from "the end state at once"): the build still follows the voice,
+   sentence by sentence, but each part arrives at once (no fade, no growing arrow), nothing in the picture runs, the board
+   follows eqAt (without moving), and a step change cuts (no morph). Paused: everything shows */
 { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=2'), { reduce: true });
   await page.click('#play'); await sentence(page, 0);
-  ok('f: every part shown while playing', await page.$$eval('.pic [data-at]', a => a.every(e => e.classList.contains('at'))));
+  ok('f: playing, a cued part waits for its sentence (cue1 hidden at sentence 0)', !(await shown(page, '.cue1')) && !(await shown(page, '.cue2')));
   await page.click('#next'); await sentence(page, 0);
   ok('f: no morph', (await hasMorph(page)) === 0 && await page.$eval('.pic svg [data-k="arm"]', l => l.x2.animVal.value === 340));
   ok('f: no running animations in .pic', await page.$eval('.pic', p => p.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length === 0));
-  ok('f: every part shown at sentence 0', await page.$$eval('.pic [data-at]', a => a.every(e => e.classList.contains('at'))));
-  ok('f: the board is step.eq while playing', (await ariaEq(page)) === 'P = T × ω', await ariaEq(page));
+  ok('f: at sentence 0 the parts cued later are hidden', !(await shown(page, '.cue1')) && !(await shown(page, '.cue2')));
+  ok('f: the board follows eqAt: eqAt[0] at sentence 0', (await ariaEq(page)) === 'P = ?', await ariaEq(page));
   ok('f: SMIL stays paused', await page.$eval('.pic svg', s => s.animationsPaused()));
+  await sentence(page, 1);
+  ok('f: cue1 shows at sentence 1, at once (no animation on it or in it)', await page.$eval('.pic svg .cue1', e => e.classList.contains('at') && +getComputedStyle(e).opacity === 1 && e.getAnimations({ subtree: true }).length === 0));
+  ok('f: cue2 still waits at sentence 1', !(await shown(page, '.cue2')));
+  await sentence(page, 2);
+  ok('f: cue2 shows at sentence 2, at once', await page.$eval('.pic svg .cue2', e => e.classList.contains('at') && e.getAnimations({ subtree: true }).length === 0));
+  ok('f: the board at sentence 2 is eqAt[2], with no animation', (await ariaEq(page)) === 'P = T' && await page.$eval('#eq', e => e.getAnimations({ subtree: true }).length === 0), await ariaEq(page));
+  ok('f: no running animations in .pic at sentence 2', await page.$eval('.pic', p => p.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length === 0));
+  await page.click('#play');   // pause
+  ok('f: paused, every part shows and the board is step.eq', await page.$$eval('.pic [data-at]', a => a.every(e => e.classList.contains('at'))) && (await ariaEq(page)) === 'P = T × ω');
   await ctx.close(); }
 
 /* (g) eqAt: sentence 0 shows eqAt[0], sentence 2 eqAt[2]; not playing shows step.eq */
@@ -492,6 +503,146 @@ for (const n of [3, 4, 7]) {
   await page.evaluate(() => window.__lesson.go(0)); await page.waitForTimeout(300);
   const c = await edge();
   ok('y: a caption that fits has no fade', !c.over && !c.up && !c.down, JSON.stringify(c));
+  await ctx.close(); }
+
+/* (z1) round 4, S1: one stage size, whatever the scroll. On m1 steps 8-13 the picture has one size (within 8 px) whether the
+   step is opened at its link and played (the page at its top), reached by › from step 1, or by window.__lesson.go; at
+   1280×800 the picture fills most of the stage (at least 55 % of the width, the board and question in their own column),
+   at 390×844 most of the width (at least 80 %: a phone's picture is as tall as the room under the header allows) */
+for (const [w, h] of [[1280, 800], [390, 844]]) {
+  const size = page => page.evaluate(() => { const r = document.querySelector('.pic svg').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
+  const open1 = {}, walk = {}, jump = {};
+  for (let n = 8; n <= 13; n++) { const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`), { width: w, height: h });
+    await page.click('#play'); await page.waitForTimeout(1500); open1[n] = await size(page); await ctx.close(); }
+  { const { page, ctx } = await open(M1, { width: w, height: h });
+    for (let n = 2; n <= 13; n++) { await page.click('#next'); if ((await step(page)) === n - 1) await page.click('#next'); await page.waitForTimeout(n >= 8 ? 1300 : 150); if (n >= 8) walk[n] = await size(page); }
+    await ctx.close(); }
+  { const { page, ctx } = await open(M1, { width: w, height: h });
+    for (let n = 8; n <= 13; n++) { await page.evaluate(i => window.__lesson.go(i), n - 1); await page.waitForTimeout(1300); jump[n] = await size(page); }
+    await ctx.close(); }
+  const bad = [], all = Object.values(open1).concat(Object.values(walk), Object.values(jump));
+  for (let n = 8; n <= 13; n++) [['›', walk], ['go', jump]].forEach(([k, m]) => { const s = m[n], ref = open1[n]; if (!s || Math.abs(s.w - ref.w) > 8 || Math.abs(s.h - ref.h) > 8) bad.push(`step ${n} ${k} ${s && s.w}×${s && s.h} (opened: ${ref.w}×${ref.h})`); });
+  for (let n = 9; n <= 11; n++) { const a = open1[8], s = open1[n]; if (Math.abs(s.w - a.w) > 8 || Math.abs(s.h - a.h) > 8) bad.push(`step ${n} opened ${s.w}×${s.h} vs step 8 ${a.w}×${a.h} (one picture frame, 8-11)`); }
+  ok(`z1: m1 steps 8-13 at ${w}×${h}: one picture size, opened at the link, by › and by go()`, !bad.length, bad.join('; '));
+  const small = all.filter(s => s.w < (w > 1000 ? 0.55 : 0.8) * w);
+  ok(`z1: m1 steps 8-13 at ${w}×${h}: the picture is ${w > 1000 ? 'at least 55 %' : 'at least 80 %'} of the width`, !small.length, JSON.stringify(small.slice(0, 3)));
+}
+
+/* (z2) a desktop stage: the picture on the left, the board in the right-hand column above the question card; the header in
+   view; the same on a step with no question (m1 8) and one with a question (m1 9) */
+for (const n of [8, 9]) {
+  const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`), { width: 1280, height: 800 });
+  await page.waitForTimeout(600);
+  const r = await page.evaluate(() => { const box = s => document.querySelector(s).getBoundingClientRect(), p = box('.pic svg'), b = box('.board'), k = document.querySelector('.ask'), a = k.hidden ? null : k.getBoundingClientRect();
+    return { right: b.left >= p.right - 1, top: Math.abs(b.top - p.top) < 60, under: !a || (a.top >= b.bottom - 1 && Math.abs(a.left - b.left) < 30), head: document.querySelector('header').getBoundingClientRect().top >= 0 }; });
+  ok(`z2: m1 step ${n} at 1280×800: the board beside the picture (right), the question under the board, the header in view`, r.right && r.top && r.under && r.head, JSON.stringify(r));
+  await ctx.close(); }
+
+/* (z3) the caption at the end of a line keeps its last sentence in view (it used to scroll back to the top): m1 step 12, six
+   sentences, at 1280×800 and 390×844 */
+for (const [w, h] of [[1280, 800], [390, 844]]) {
+  const { page, ctx } = await open(M1.replace('?mute', '?mute#step=12'), { width: w, height: h });
+  await page.$eval('#rate', s => { s.add(new Option('test', '9')); s.value = '9'; });
+  await page.click('#play'); await page.waitForFunction(() => !/Pause/.test(document.querySelector('#play').textContent), null, { timeout: 30000 }); await page.waitForTimeout(700);
+  const r = await page.$eval('#cap', c => { const l = c.lastElementChild.getBoundingClientRect(), b = c.getBoundingClientRect(); return { over: c.scrollHeight > c.clientHeight + 1, seen: l.bottom <= b.bottom + 2 && l.bottom > b.top + 2, top: c.scrollTop }; });
+  ok(`z3: m1 step 12 at ${w}×${h}: (setup) the caption overflows its window`, r.over, JSON.stringify(r));
+  ok(`z3: m1 step 12 at ${w}×${h}: when the line ends, its last sentence stays in view`, r.seen && r.top > 0, JSON.stringify(r));
+  await ctx.close(); }
+
+/* (z4) the Play button tells the truth: after a step's line ends it no longer says Pause (Replay); › invites the next step,
+   but not on the last one; an answered question's Play goes on (as Continue), and says so */
+{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=8'));
+  await page.$eval('#rate', s => { s.add(new Option('test', '9')); s.value = '9'; });
+  await page.click('#play'); await page.waitForTimeout(300);
+  ok('z4: (setup) Pause while the line plays', /Pause/.test(await page.textContent('#play')));
+  await page.waitForFunction(() => !/Pause/.test(document.querySelector('#play').textContent), null, { timeout: 30000 });
+  ok('z4: m1 step 8, line ended: Play says Replay, › invites', /Replay/.test(await page.textContent('#play')) && await page.$eval('#next', e => e.classList.contains('pulse')), await page.textContent('#play'));
+  await page.evaluate(() => window.__lesson.go(13)); await page.click('#play');
+  await page.waitForFunction(() => !/Pause/.test(document.querySelector('#play').textContent), null, { timeout: 30000 });
+  ok('z4: m1 last step, line ended: › does not pulse', await page.$eval('#next', e => !e.classList.contains('pulse')));
+  await page.evaluate(() => window.__lesson.go(12)); await page.waitForTimeout(300);
+  const ans = await page.evaluate(() => window.__lesson.B[12].ask.ans);
+  await page.click(`.ask .choices button[data-j="${ans}"]`); await page.waitForTimeout(300);
+  ok('z4: m1 step 13 answered: Play says Continue', /Continue/.test(await page.textContent('#play')), await page.textContent('#play'));
+  await page.click('#play'); await page.waitForTimeout(300);
+  ok('z4: ...and goes on to step 14', (await step(page)) === 14);
+  await ctx.close(); }
+
+/* (z5) the address follows the step (a reload comes back to it), and an address changed by hand goes to its step */
+{ const { page, ctx } = await open(M1);
+  await page.evaluate(() => window.__lesson.go(4)); await page.waitForTimeout(200);
+  ok('z5: after go(4) the address says #step=5', await page.evaluate(() => location.hash) === '#step=5', await page.evaluate(() => location.hash));
+  await page.evaluate(() => { location.hash = '#step=9'; }); await page.waitForTimeout(400);
+  ok('z5: #step=9 typed: the player goes to step 9', (await step(page)) === 9);
+  await page.reload(); await page.waitForFunction(() => window.__lesson); await page.waitForTimeout(300);
+  ok('z5: a reload stays on step 9', (await step(page)) === 9);
+  await ctx.close(); }
+
+/* (z6) the last step's card: arriving by Continue, focus lands on its own link (Start practising), not on ›; the link stands
+   clear of the words above it (at least 12 px) */
+{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=13'));
+  const ans = await page.evaluate(() => window.__lesson.B[12].ask.ans);
+  await page.click(`.ask .choices button[data-j="${ans}"]`); await page.waitForTimeout(300); await page.click('.ask .go'); await page.waitForTimeout(600);
+  ok('z6: m1 step 14 by Continue: focus on the card\'s link', await page.evaluate(() => document.activeElement && document.activeElement.matches('.card a.btn')), await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 60)));
+  const gap = await page.evaluate(() => { const a = document.querySelector('.card a.btn').getBoundingClientRect(), p = document.querySelector('.card a.btn').closest('p').previousElementSibling.getBoundingClientRect(); return a.top - p.bottom; });
+  ok('z6: the link is at least 12 px below the words above it', gap >= 12, String(gap));
+  await ctx.close(); }
+
+/* (z7) Captions is honest: with the voice off (muted), the box is ticked and cannot be cleared, and the caption shows */
+{ const { page, ctx } = await open(M1);
+  const r = await page.evaluate(() => ({ on: document.querySelector('#cc').checked, locked: document.querySelector('#cc').disabled, shown: getComputedStyle(document.querySelector('.caption')).display !== 'none' }));
+  ok('z7: voice off: Captions ticked, locked, and the caption shows', r.on && r.locked && r.shown, JSON.stringify(r));
+  await ctx.close(); }
+
+/* (z8) step 1 builds once: on load its picture is whole and still (a build keyed on .at is held at its end); Play builds it
+   from the start */
+{ const { page, ctx } = await open(M1);
+  await page.waitForTimeout(600);
+  const r = await page.$eval('.pic svg', s => s.getAnimations({ subtree: true }).filter(a => a.animationName && Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => ({ n: a.animationName, st: a.playState, end: a.currentTime >= a.effect.getComputedTiming().endTime - 2 })));
+  ok('z8: m1 step 1 on load: (setup) it has a finite build animation', r.length > 0, JSON.stringify(r));
+  ok('z8: m1 step 1 on load: every build animation held at its end', r.every(x => x.st === 'paused' && x.end), JSON.stringify(r));
+  await page.click('#play'); await sentence(page, 0); await page.waitForTimeout(100);
+  const t = await page.$eval('.pic svg', s => s.getAnimations({ subtree: true }).filter(a => a.animationName === 'hkcount').map(a => [a.playState, a.currentTime]));
+  ok('z8: Play builds it from the start (the count runs again)', t.length > 0 && t.every(([st, c]) => st === 'running' && c < 900), JSON.stringify(t));
+  await ctx.close(); }
+
+/* (z9) the answer lands in the picture: the reward selector .pic:has(~ .ask .go:not([hidden])) matches once a question is
+   answered right, on choice (fixture 12) and number steps (m1 9 and 11); the picture's aria-label is the pre-answer one
+   until then, and data-label-done after */
+const reward = page => page.evaluate(() => !!document.querySelector('.pic:has(~ .ask .go:not([hidden]))'));
+for (const n of [9, 11]) {
+  const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`));
+  ok(`z9: m1 step ${n}: (setup) no reward before the answer`, !(await reward(page)));
+  const v = await page.evaluate(n => window.__lesson.B[n - 1].ask.num, n);
+  await page.fill('#numIn', String(v)); await page.click('.ask form button[type=submit]'); await page.waitForTimeout(300);
+  ok(`z9: m1 step ${n}: answered right, the reward selector matches`, await reward(page));
+  await ctx.close(); }
+{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=12'));
+  const lab = () => page.$eval('.pic svg', s => s.getAttribute('aria-label')), won = () => page.$eval('.pic .won', e => +getComputedStyle(e).opacity);
+  ok('z9: fixture 12 before the answer: the pre-answer label, the reward hidden', (await lab()) === 'fixture answer: a wheel' && (await won()) === 0, await lab());
+  await page.click('.ask .choices button[data-j="1"]'); await page.waitForTimeout(200);
+  ok('z9: fixture 12 answered: data-label-done is the label, the reward shows', (await lab()) === 'fixture answer: the wheel turns right' && (await won()) === 1, await lab());
+  await page.click('#prev'); await page.waitForTimeout(200); await page.click('#next'); await page.waitForTimeout(200);
+  ok('z9: fixture 12 back again (answered): still the answered label', (await lab()) === 'fixture answer: the wheel turns right', await lab());
+  await ctx.close(); }
+
+/* (z10) a short screen (640×400, a laptop at 200 %): answering m1 step 13 offers "Watch it in the picture", which brings the
+   whole picture on screen and plays it again (a fresh copy); the keyboard hint is in the header there, the bar's own hidden */
+{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=13'), { width: 640, height: 400 });
+  ok('z10: 640×400: the keyboard hint shows in the header', await page.$eval('header .hkeys', e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0));
+  const ans = await page.evaluate(() => window.__lesson.B[12].ask.ans);
+  await page.click(`.ask .choices button[data-j="${ans}"]`); await page.waitForTimeout(800);
+  ok('z10: 640×400 answered: "Watch it in the picture" shows', await page.$eval('.ask .replay', e => getComputedStyle(e).display !== 'none'));
+  await page.$eval('.pic svg', s => { s.dataset.old = '1'; });
+  await page.click('.ask .replay'); await page.waitForTimeout(300);
+  const r = await page.$eval('.pic svg', s => { const b = s.getBoundingClientRect(); return { fresh: !s.dataset.old, top: Math.round(b.top), bottom: Math.round(b.bottom), ih: innerHeight }; });
+  ok('z10: ...and brings the whole picture on screen, played again', r.fresh && r.top >= 0 && r.bottom <= r.ih, JSON.stringify(r));
+  await ctx.close(); }
+{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=13'), { width: 1280, height: 800 });
+  ok('z10: 1280×800: the header hint hidden (the bar has its own), and no replay control after answering', await page.$eval('header .hkeys', e => getComputedStyle(e).display === 'none'));
+  const ans = await page.evaluate(() => window.__lesson.B[12].ask.ans);
+  await page.click(`.ask .choices button[data-j="${ans}"]`); await page.waitForTimeout(300);
+  ok('z10: 1280×800: no "Watch it in the picture" (the picture is on screen)', await page.$eval('.ask .replay', e => getComputedStyle(e).display === 'none'));
   await ctx.close(); }
 
 /* (i) real lessons load clean and step through every step */

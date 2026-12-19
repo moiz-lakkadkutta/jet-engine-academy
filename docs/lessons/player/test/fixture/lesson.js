@@ -3,7 +3,8 @@
    Step 4 is another stage. Steps 5 and 6 show the same picture, with a CSS loop and a SMIL loop. Step 7 highlights
    (data-hi) a swirl part (data-q) and a part with no quantity, under a board with a Vθ and a U term. Step 8 has a CSS
    animation keyed on .at at sentence 0. Step 9 colours its board terms by quantity. Steps 10 and 11 share data-stage "slow":
-   step 11 sets its own morph (data-mo 1800 ms, data-mo-hold 300 ms) and brings a new label. Not a course lesson:
+   step 11 sets its own morph (data-mo 1800 ms, data-mo-hold 300 ms) and brings a new label. Step 12 asks, and its answer
+   lands in the picture. Not a course lesson:
    check.mjs skips docs/lessons/player/. */
 (function () {
 'use strict';
@@ -36,6 +37,8 @@ const slow = o => `<svg viewBox="0 0 400 200" data-stage="slow"${o.mo ? ` data-m
   <line data-k="arm" x1="20" y1="100" x2="${o.x2}" y2="100" stroke="currentColor" stroke-width="4"/>
   <circle data-k="hub" cx="20" cy="100" r="6" fill="currentColor"/>${o.only}</svg>`;
 const S1 = slow({ n: 'A', x2: 120, only: '' }), S2 = slow({ n: 'B', x2: 300, mo: 1800, hold: 300, only: '<text class="slowB" x="200" y="150">opened</text>' });
+const W = `<svg viewBox="0 0 300 200" role="img" aria-label="fixture answer: a wheel" data-label-done="fixture answer: the wheel turns right"><style>.won{opacity:0}.pic:has(~ .ask .go:not([hidden])) .won{opacity:1}</style>
+  <circle cx="150" cy="100" r="60" fill="none" stroke="currentColor" stroke-width="4"/><text class="won" x="150" y="190" text-anchor="middle">right</text></svg>`;
 const steps = [
   { ch: 0, pic: A, say: 'The rig starts short. Here is the first cue. And here is the second cue.' },
   { ch: 0, pic: Bp, say: 'Now the arm grows longer. The arm itself was already shown. The box moves with it.' },
@@ -52,7 +55,10 @@ const steps = [
      W₁ rel, ṁ and Δh₀ ink; r₂Vθ₂ and Δh₀ highlighted ("now"), which keeps their colours */
   { ch: 2, pic: H, eq: [['dh|Δh₀|v'], ['U|ωr₂|v', 'V|r₂Vθ₂|v', 'mi|−|o', 'c|Cx|v', 'w|W₁|v', 'm|ṁ|v']], hl: ['V', 'dh'], say: 'Every term in its colour. The highlight keeps it.' },
   { ch: 2, pic: S1, say: 'A short arm.' },
-  { ch: 2, pic: S2, say: 'It opens slowly, after a pause.' }
+  { ch: 2, pic: S2, say: 'It opens slowly, after a pause.' },
+  /* step 12 (round 4, S1): a question whose answer lands in the picture: the part .won shows once Continue does (the answer
+     reward selector), and the picture's words for a screen reader change from the pre-answer aria-label to data-label-done */
+  { ch: 2, pic: W, say: 'Which way does it turn?', ask: { q: 'Which way?', choices: ['Left', 'Right'], ans: 1, why: 'It turns right.' } }
 ];
 window.LESSON = {
   id: 'cues-fixture', v: 2, title: 'Cue fixture', tag: 'player test fixture',
