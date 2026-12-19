@@ -92,3 +92,9 @@ Run after round 4 merged (S1 player, S2 steps 1–7 and P.end, S3 steps 8–13).
 - Step 10: W₂ appears before it is named.
 - Step 14: the angle arrows are unlabelled.
 - Step 1: the "fan" label runs into "bypass air: 9 kg".
+
+## Owner decisions, 2026-12-19
+
+- **Step 12, sentence 1:** the highlight is dropped. "relative Mach 1.27" is no longer lit, and the shock stays drawn.
+- **Step 14, sentence 1:** the voice speaks the line "Next, a slower fan needs a gearbox, or more low-pressure turbine stages." It must be in the Alice re-record.
+- **Steps 4, 5, 7 (side view):** past the fan the air spirals round the axis. The owner complained "it is not changing direction". The spiral is drawn at 1.5 turns, exaggerated, with the note "turns drawn tighter than real". The owner approved it as is.
