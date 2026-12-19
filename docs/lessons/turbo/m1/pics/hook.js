@@ -169,7 +169,7 @@ const HOOK = (o = {}) => {
   <g class="rm">${streaks}</g>${o.end ? `</g>${END.body}` : `
   <!-- the labels come before the counter, and carry a line: the player's sentence-0 reset reads that line's style, so the
        counter is seen without .at once and its count starts again with the voice -->
-  <g data-at="0"><line x1="93" y1="${ax + 98}" x2="93" y2="${ax + 66}" class="ld"/><text x="93" y="${ax + 116}" text-anchor="middle">fan</text><text x="93" y="${ax + 140}" text-anchor="middle" class="rm">${f(M.N1, 0)} rpm</text>
+  <g data-at="0"><line x1="93" y1="${ax + 98}" x2="93" y2="${ax + 66}" class="ld"/><text x="97" y="${ax + 116}" text-anchor="end">fan</text><text x="97" y="${ax + 140}" text-anchor="end" class="rm">${f(M.N1, 0)} rpm</text>
    <text x="372" y="${ax + 6}" text-anchor="middle">core</text>
    <text x="394" y="${ax + 116}" text-anchor="end">bypass air: ${f(M.BPR)} kg round the core</text><text x="394" y="${ax + 140}" text-anchor="end">for every 1 kg in it</text></g>
   <g data-at="0">${canCount ? `<foreignObject x="214" y="2" width="182" height="44"><div xmlns="http://www.w3.org/1999/xhtml" class="hkmw" style="--hkto:${N10}"></div></foreignObject>` : `<text x="394" y="40" text-anchor="end" style="font:600 38px var(--f-mono,var(--f-ui));fill:var(--tri-1,var(--ink))">${f(MW, 1)} MW</text>`}
