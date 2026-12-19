@@ -645,6 +645,15 @@ for (const n of [9, 11]) {
   ok('z10: 1280×800: no "Watch it in the picture" (the picture is on screen)', await page.$eval('.ask .replay', e => getComputedStyle(e).display === 'none'));
   await ctx.close(); }
 
+/* (z11) a step with a card AND a picture (m1 step 14: the end card over P.end) never draws one over the other, at desktop
+   (card in the right-hand column) and phone (card, then picture) */
+for (const [w, h] of [[1280, 800], [390, 844]]) {
+  const { page, ctx } = await open(M1.replace('?mute', '?mute#step=14'), { width: w, height: h }); await page.waitForTimeout(600);
+  const r = await page.evaluate(() => { const a = document.querySelector('main > .card:not([hidden])')?.getBoundingClientRect(), b = document.querySelector('main > .pic:not([hidden]) svg')?.getBoundingClientRect();
+    return a && b ? { hit: a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1, a: [a.left, a.top, a.right, a.bottom].map(Math.round), b: [b.left, b.top, b.right, b.bottom].map(Math.round) } : null; });
+  ok(`z11: ${w}×${h} step 14: the end card and the picture do not overlap`, r && !r.hit, JSON.stringify(r));
+  await ctx.close(); }
+
 /* (i) real lessons load clean and step through every step */
 for (const url of ['docs/lessons/turbo/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
   const { page, ctx, errors } = await open(url);

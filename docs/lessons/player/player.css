@@ -398,6 +398,10 @@ main:has(> .end:not([hidden])) > .board{display:none}
   main.asks:not(:has(> .ask.wide:not([hidden]))) > .board :is(#eq,#ghosts){font-size:clamp(26px,2.8vw,44px)}
   main.asks:not(:has(> .ask.wide:not([hidden]))) > .ask{grid-column:2;grid-row:2}
   main.asks:not(:has(> .ask.wide:not([hidden]))) > :is(.pic,.card,.scale){grid-column:1;grid-row:1 / 3;width:100%;align-self:start}
+  /* a step with a card AND a picture (m1 step 14: the end card over P.end): the card takes the right-hand column, where the
+     board would be, so the two never overlap */
+  main.asks:not(:has(> .ask.wide:not([hidden]))):has(> .pic:not([hidden])) > .card:not([hidden]){grid-column:2;grid-row:1 / 3}
+  main.asks:not(:has(> .ask.wide:not([hidden]))):has(> .pic:not([hidden])):has(> .card:not([hidden])) > .board{display:none}
 }
 /* the keyboard hint: in the bar on a wide, tall screen; in the header (which scrolls away, costing the bar nothing) on a
    short one, a laptop at 200 % zoom, where the bar has no room for it */

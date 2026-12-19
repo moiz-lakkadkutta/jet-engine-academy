@@ -25,10 +25,10 @@ const CSS_ONCE = `@property --hkt{syntax:'&lt;number>';inherits:true;initial-val
    is the design task; the line says what it costs at engine level, and the LP turbine lights up in the drawing.
    Every number from calc. Reduced motion: the panels are simply there at their sentence. */
 const END = (() => {
-  const T = M.T, R = Math.PI / 180, W = 440, H = 226, EK = .5, q = (k, h) => `<g data-q="${k}">${h}</g>`, r1 = v => +v.toFixed(1);
+  const T = M.T, R = Math.PI / 180, W = 458, H = 226, EK = .5, q = (k, h) => `<g data-q="${k}">${h}</g>`, r1 = v => +v.toFixed(1);
   const eng = `translate(0 ${r1(26 - 76 * EK)}) scale(${EK})`, E = ([x, y]) => [r1(x * EK), r1(26 - 76 * EK + y * EK)];   // step 1's engine, half size, top left; E: its points here
   const ln = (x1, y1, x2, y2, ex = '') => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" marker-end="url(#hkah)"${ex}/>`;
-  const py = 142, cs = [0, 150, 276];            // the panels' row, and where each panel starts
+  const py = 142, cs = [0, 168, 296];            // the panels' row, and where each panel starts
   const txt = (x, lines, cls = '') => lines.map((t, i) => `<text x="${x}" y="${py + 22 + 25 * i}"${i ? cls : ' class="hd2"'}>${t}</text>`).join('');
   /* the swirl: a front ring with an arc turning clockwise round it (the fan's way), and Vθ₂ */
   const sc = [cs[0] + 30, py + 42], sr = 22, sa = a => [sc[0] + sr * Math.cos(a * R), sc[1] + sr * Math.sin(a * R)].map(r1).join(' ');   // screen degrees, clockwise
@@ -59,6 +59,7 @@ const END = (() => {
   .hook .end .needle{stroke:var(--tri-1,var(--ink));stroke-width:2.5;stroke-linecap:round}.hook .end .hub2{fill:var(--tri-1,var(--ink))}.hook .end .lp{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:2;stroke-dasharray:4 3}.hook .nx text{fill:var(--tri-1,var(--ink))}
   .hook .at .e1,.hook .at .e2,.hook .at .e3,.hook .nx.at{animation:hkin .6s ease-out backwards}.hook .at .e1{animation-delay:.4s}.hook .at .e2{animation-delay:1.3s}.hook .at .e3{animation-delay:2.2s}@keyframes hkin{from{opacity:0}}
   .hook:has(.nx.at) .rl{animation:hklp 1.2s ease-in-out 2}@keyframes hklp{50%{fill-opacity:.3}}
+  svg g.hook text{font-size:22.5px}
   @media (prefers-reduced-motion:reduce){.hook .end *,.hook .end,.hook .rl{animation:none!important}}`;
   return { W, H, eng, body, css };
 })();
