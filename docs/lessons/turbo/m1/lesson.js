@@ -80,7 +80,7 @@ const B = [
     whyNot: ['A slower blade needs more swirl for the same work, so more turning and more slow-down, not less.', '', 'The work is the same, but it is now made with a lower U, so the swirl, and the triangle, must change.'],
     why: 'Slower blade, same work: the swirl Δh₀ ÷ U must grow. More turning, more slow-down, a lower W₂/W₁. In the design task you will find how slow it can go. Watch the needle as the shaft slows.' },
   say: 'So what happens if we spin slower but ask for the same work?' },
-{ ch: 3, card: { kick: 'Next', title: 'Practise, then design', body: 'Fans, turbochargers and turbines with fresh numbers each time. Then find the slowest fan that still works.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
+{ ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then design', body: 'Fans, turbochargers and turbines with fresh numbers each time. Then find the slowest fan that still works.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   say: 'One equation set the swirl, the angles and the limit. Now practise it on other machines, then design the slowest fan that still works.' }
 ];
 
