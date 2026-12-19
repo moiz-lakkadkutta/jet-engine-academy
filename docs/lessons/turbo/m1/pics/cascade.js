@@ -260,11 +260,11 @@ const STATOR = (named = true) => SY.map((y, i) => `<path data-k="st${i}" class="
 const V2 = `${ln('v2', '', TE, G.k, ' class="v"')}${arc('a2a', '', TE, 26, 0, G.a2, '', [TE[0] + 21, TE[1] + 42])}${tx('v2t', '', TE[0] + 6, PL[1] - 30, `V₂ at α₂ ${F(G.a2)}°`)}`;
 /* steps 8-11's triangles with bare symbols and dimmed strokes (the labels keep their full colour); W₁ and W₂, which the
    voice names, stay at full strength and light up on that sentence. The labels stay where step 11 had them, but W₁,
-   which moves up beside its arrow's tail, clear of U's head. The Mach words stay too, and swell with the shock. */
+   which moves up beside its arrow's tail, clear of U's head. The Mach words stay too, unlit: the voice does not name them (owner, 2026-12-19). */
 const OLD12 = `<g class="old"><line class="ax" x1="${n1(G.q[0] - 8)}" y1="${LE[1]}" x2="${LE[0] + 4}" y2="${LE[1]}"/>
   ${ln('cx1', 'axial', G.q, LE)}${tx('cx1t', 'axial', G.q[0] - 8, LE[1] + 6, 'Cx', ' text-anchor="end"')}
   ${U1}${tx('u1t', 'blade', G.q[0] - 8, UM + 4, 'U', ' text-anchor="end"')}
-  <g data-hi="1">${ln('w1', 'rel', G.qu, LE)}${tx('w1t', 'rel', G.qu[0] + 22, G.qu[1] - 14, 'W₁')}</g><g data-hi="1">${tx('mach', 'rel', MACH[0], MACH[1], `relative Mach ${f(T.Mrel, 2)}`)}</g>
+  <g data-hi="1">${ln('w1', 'rel', G.qu, LE)}${tx('w1t', 'rel', G.qu[0] + 22, G.qu[1] - 14, 'W₁')}</g>${tx('mach', 'rel', MACH[0], MACH[1], `relative Mach ${f(T.Mrel, 2)}`)}
   <line class="ax" x1="${n1(TE[0] - 4)}" y1="${n1(TE[1])}" x2="${n1(G.ex + 14)}" y2="${n1(TE[1])}"/>
   <g data-hi="1">${ln('w2', 'rel', TE, G.h)}${tx('w2t', 'rel', LX, EL.w2 + 8, 'W₂')}</g>
   ${ln('wt2', 'rel', [G.ex, TE[1]], G.h)}${ln('vt2x', 'swirl', [G.ex, TE[1]], G.k)}${UBR()}</g>`;
