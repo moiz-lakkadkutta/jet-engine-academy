@@ -673,6 +673,25 @@ for (const [w, h] of [[1280, 800], [1440, 900]]) {
   }
   await ctx.close(); }
 
+/* (z13) m1 steps 4 and 7, the fan from the side (lane T2; the owner: "it is not changing direction when it is moving from
+   green to pink"): upstream of the fan every moving parcel keeps its height (straight in, no swirl); past the fan each one
+   spirals round the axis, so its height on the page changes as it goes (pics/side.js) */
+for (const n of [4, 7]) {
+  const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`)); await page.waitForTimeout(400);
+  await page.click('#play'); await sentence(page, 0);
+  const xf = await page.$eval('.pic svg [data-k=sBl]', e => +e.getAttribute('x') + +e.getAttribute('width') / 2), tr = new Map();
+  for (let i = 0; i < 30; i++) {
+    const s = await page.$$eval('.pic svg circle:has(> animate[attributeName=cx])', cs => cs.map(c => [c.cx.animVal.value, c.cy.animVal.value, c.classList.contains('hero')]));
+    s.forEach(([x, y, h], j) => { const t = tr.get(j) || { h, up: [], dn: [] }; if (x < xf - 12) t.up.push(y); else if (x > xf + 12) t.dn.push(y); tr.set(j, t); });
+    await page.waitForTimeout(130);
+  }
+  const span = a => a.length ? Math.max(...a) - Math.min(...a) : 0, all = [...tr.values()];
+  const rep = JSON.stringify(all.map(t => ({ hero: t.h, up: +span(t.up).toFixed(1), nUp: t.up.length, dn: +span(t.dn).toFixed(1), nDn: t.dn.length })));
+  ok(`z13: m1 step ${n}: moving parcels in the side view`, all.length >= 3 && all.some(t => t.h), rep);
+  ok(`z13: m1 step ${n}: upstream of the fan every parcel keeps its height`, all.every(t => span(t.up) < 0.5) && all.some(t => t.up.length >= 3), rep);
+  ok(`z13: m1 step ${n}: past the fan every parcel's height changes (it spirals), the hero's most of all`, all.filter(t => t.dn.length >= 4).every(t => span(t.dn) > 3) && all.some(t => t.h && t.dn.length >= 4 && span(t.dn) > 15), rep);
+  await ctx.close(); }
+
 /* (i) real lessons load clean and step through every step */
 for (const url of ['docs/lessons/turbo/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
   const { page, ctx, errors } = await open(url);
