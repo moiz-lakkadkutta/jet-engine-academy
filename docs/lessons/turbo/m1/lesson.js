@@ -13,11 +13,11 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: fan diameter, 
 const B = [
 { ch: 0,
   pic: P.hook,
-  say: `At take-off, our engine's fan puts ${f(MW, 1)} megawatts into the bypass air alone. That is about ${f(M.cars)} car engines at full power. Where does it go?` },
+  tone: ['warmly', null, 'curious'], say: `At take-off, our engine's fan puts ${f(MW, 1)} megawatts into the bypass air alone. That is about ${f(M.cars)} car engines at full power. Where does it go?` },
 { ch: 0, pic: P.front, ask: { guess: true, q: 'A fan blade pushes on the air as it sweeps past. What does that push mostly change?', choices: ['The air is thrown backwards faster', 'The air is spun around the axis', 'The air is heated by friction'], ans: 1,
   whyNot: ['Most of the backward speed comes later, when the air expands through the nozzle. The blade moves across the flow, so it pushes across the flow.', '', 'Friction and shock losses heat the air a little, under a tenth of the work. The blade is built to push, not to rub.'],
   why: 'A blade is a wing moving across the flow. It pushes the air the way it moves: around the axis. The fan adds swirl, and the change in swirl measures the work. In the rotor, the static pressure rises as the air slows relative to the blade. The vanes behind it straighten the flow and raise the pressure a little more. Throwing the air backwards faster is mostly the nozzle’s job, later.' },
-  say: 'Guess first. What does the blade’s push mostly change?' },
+  tone: 'encouraging', say: 'Guess first. What does the blade’s push mostly change?' },
 
 { ch: 1, pic: P.spin, eq: [['L|spin per kg|v'], ['r|r|v', 'x|×|o', 'vt|Vθ|v']],
   eqAt: { 0: [['L|spin per kg|v']], 1: [['vt|Vθ|v', 'u1|m/s|u']], 2: [['vt|Vθ|v', 'u1|m/s|u', 'm|ṁ|v', 'u2|kg/s|u']], 3: [['L|spin per kg|v'], ['r|r|v', 'x|×|o', 'vt|Vθ|v']] },
@@ -36,7 +36,7 @@ const B = [
     hints: ['Substitute the torque into P = torque × ω, then divide by ṁ.', 'ṁ cancels, leaving ω times the bracket.'],
     traps: [['w*(r2*V2 + r1*V1)', 'Change means out minus in: subtract.'], ['w*r2*V2', 'You left out what the air brings in: subtract ω r₁Vθ₁ (the change is out minus in).'], ['w*(r1*V1 - r2*V2)', 'Order: the change is out minus in. In minus out is the torque on the blade, not on the air.'], ['r2*V2 - r1*V1', 'You left out ω. Power is torque times angular speed.'], ['w*r2*V2 - r1*V1', 'Brackets: ω multiplies both terms, not only the first.']],
     why: 'P/ṁ = ω(r₂Vθ₂ − r₁Vθ₁). You just derived it.' },
-  say: 'Your turn. Power is torque times the angular speed, omega. Type the power per kilogram.' },
+  tone: 'encouraging', say: 'Your turn. Power is torque times the angular speed, omega. Type the power per kilogram.' },
 { ch: 1, pic: P.tip,
   eq: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']], hl: ['U2', 'U1'],
   eqAt: { 0: [['pm|P/ṁ|v'], ['U2|ωr₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|ωr₁|v', 'V1|Vθ₁|v']], 1: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']] },
@@ -73,16 +73,16 @@ const B = [
   say: 'Now the exit angle, as the blade sees it.' },
 
 { ch: 3, pic: P.cas12, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]], eqAt: { 0: [['w1|W₁|v', 'ar|→|o', 'w2|W₂|v']], 3: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]], 5: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]] },
-  say: `Most people expect the blade to speed the air up relative to itself. In fact the blade slows the air, as the blade sees it: from W₁, ${f(T.W1, 1)} metres per second, to W₂, ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. If the blade slows it too much against that rising pressure, the flow separates from the blade surface. The new arrow, V₂ at α₂, is the same exit air seen from the stator, which stands still. So W₂ over W₁ is ${f(T.DH, 2)}, above the limit of about ${f(M.A.DH_MIN, 2)}.`,
+  tone: ['thoughtful'], say: `Most people expect the blade to speed the air up relative to itself. In fact the blade slows the air, as the blade sees it: from W₁, ${f(T.W1, 1)} metres per second, to W₂, ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. If the blade slows it too much against that rising pressure, the flow separates from the blade surface. The new arrow, V₂ at α₂, is the same exit air seen from the stator, which stands still. So W₂ over W₁ is ${f(T.DH, 2)}, above the limit of about ${f(M.A.DH_MIN, 2)}.`,
   more: `In the blade’s own view, the passage between two blades is a duct that widens: a diffuser. Air entering a diffuser slows down, and its static pressure rises. If the duct widens too fast, the slow air next to the walls (the boundary layer) stops and turns back: that is separation, and the losses rise sharply. The ratio W₂/W₁, here ${f(T.DH, 2)}, measures how much the blade passage slows the flow. At this tip the relative flow arrives faster than sound (relative Mach number about ${f(T.Mrel, 2)}), so much of the slowing happens suddenly, across a shock wave in the passage. The de Haller rule comes from slower, subsonic blades: at a supersonic tip the shock sets much of the loss, and designers use W₂/W₁ only as a first check.` },
 { ch: 3, pic: P.cas13, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]],   // no number on the board: the gauge carries it, and it falls after the answer
  
   ask: { q: `de Haller’s rule of thumb: below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate. Our tip is at ${f(T.DH, 2)}. Spin the fan slower but demand the same work. The ratio…`, choices: ['rises', 'falls', 'stays the same'], ans: 1, hints: ['Same work, smaller U: Δh₀ = UVθ₂, so what must the swirl Vθ₂ do? And what happens to the gap U − Vθ₂?'],
     whyNot: ['A slower blade needs more swirl for the same work, so more turning and more slow-down, not less.', '', 'The work is the same, but it is now made with a lower U, so the swirl, and the triangle, must change.'],
     why: 'Slower blade, same work: the swirl Δh₀ ÷ U must grow. More turning, more slow-down, a lower W₂/W₁. In the design task you will find how slow it can go. Watch the needle as the shaft slows.' },
-  say: 'So what happens if we spin slower but ask for the same work?' },
+  tone: 'curious', say: 'So what happens if we spin slower but ask for the same work?' },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then design', body: 'Fans, turbochargers and turbines with fresh numbers each time. Then find the slowest fan that still works.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
-  say: 'One equation set the swirl, the angles and the limit. Next, a slower fan needs a gearbox, or more low-pressure turbine stages. Now practise it on other machines, then design the slowest fan that still works.' }
+  tone: 'warmly', say: 'One equation set the swirl, the angles and the limit. Next, a slower fan needs a gearbox, or more low-pressure turbine stages. Now practise it on other machines, then design the slowest fan that still works.' }
 ];
 
 window.LESSON = {

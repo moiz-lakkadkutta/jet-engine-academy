@@ -11,6 +11,7 @@
      pic     SVG markup for the picture slot (omit to hide it)
      card    { kick, title, big, body, src } a real-event or headline card
      say     narration (also the caption). Speech-only fixes live in SPEAK below.
+     tone    optional emotion tags for the recorded voice only, never shown: 'warmly' (the line) or ['warmly', null, 'curious'] (per sentence)
      more    the longer explanation for "Explain again, slower"
      ask     { q, choices, ans, lines?, guess?, why }          choice (one retry) or guess (never marked)
              { q, num, tol, unit, placeholder, vals, hints, traps, why }   number
@@ -41,7 +42,7 @@ const SPEAK = [
 ];
 const spoken = t => SPEAK.reduce((s, [a, b]) => s.replace(a, b), t);
 const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map(x => x.trim()).filter(Boolean);
-LP.sentences = sentences;   // check.mjs counts a step's sentences against its picture cues
+LP.spoken = spoken; LP.sentences = sentences;   // check.mjs counts a step's sentences against its picture cues; docs/lessons/voice/build-voice.mjs makes one clip per spoken sentence
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
@@ -266,7 +267,7 @@ const SKELETON = `
     <button class="btn" id="again">Explain again, slower</button>
     <span class="spacer"></span>
     <span class="count" id="count"></span>
-    <label>Speed <select id="rate"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
+    <label>Speed <select id="rate"><option value="0.75">0.75×</option><option value="0.85">0.85×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
     <label><input type="checkbox" id="voice" checked> Voice</label>
     <label title="Show the words being spoken"><input type="checkbox" id="cc"> Captions</label>
     <label title="Move to the next step by itself"><input type="checkbox" id="auto"> Auto</label>
@@ -579,13 +580,25 @@ function start() {
 
   /* narration */
   const synth = window.speechSynthesis || null;
-  let voice = null, sayTok = 0, timer = 0;
+  // recorded narration (docs/lessons/voice/): one Opus clip per say line, embedded in the unit's voice.js, with each sentence's start time
+  // for the caption highlight; the browser voice speaks anything without a clip (hints, explain again, feedback)
+  const VO = window.LESSON_VOICE, probe = document.createElement('audio');
+  const clips = VO && VO.clips && probe.canPlayType && probe.canPlayType(VO.mime) ? VO.clips : null;
+  let voice = null, sayTok = 0, timer = 0, clip = null;
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
-  if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; } else { $('#voice').checked = false; $('#voice').disabled = true; }
+  if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; } else if (!clips) { $('#voice').checked = false; $('#voice').disabled = true; }
   // testers and automated browsers never speak: ?mute, navigator.webdriver or a headless user agent turn the voice off for good
   if (/[?&]mute\b/.test(location.search) || navigator.webdriver || /Headless/i.test(navigator.userAgent)) { $('#voice').checked = false; $('#voice').disabled = true; if (synth) synth.cancel(); }
   const rate = () => +$('#rate').value;
-  function hush() { sayTok++; clearTimeout(timer); if (synth) synth.cancel(); }
+  function hush() { sayTok++; clearTimeout(timer); if (synth) synth.cancel(); if (clip) { clip.onended = clip.onerror = clip.ontimeupdate = null; clip.pause(); clip = null; } }
+  // the learner's speed is remembered between visits (storage may be off: then it lasts this visit only)
+  try { const r0 = localStorage.getItem('jet-lesson-rate'); if (r0 && $(`#rate option[value="${r0}"]`)) $('#rate').value = r0; } catch (e) {}
+  $('#rate').addEventListener('input', () => { if (clip) clip.playbackRate = rate(); try { localStorage.setItem('jet-lesson-rate', $('#rate').value); } catch (e) {} });
+  function synthSay(text, next, slow) {
+    if (!synth) { timer = setTimeout(next, Math.max(1400, text.split(/\s+/).length / (2.7 * rate() * slow) * 1000)); return; }
+    const u = new SpeechSynthesisUtterance(text); u.rate = rate() * slow; if (voice) u.voice = voice;
+    u.onend = next; u.onerror = next; synth.speak(u);
+  }
   function speak(text, done, slow = 1) {
     hush();
     const my = sayTok, parts = sentences(text);
@@ -595,12 +608,19 @@ function start() {
       if (i >= parts.length) { renderCaption(text, -1, true); return done(); }
       renderCaption(text, i);
       const part = parts[i++];
-      if ($('#voice').checked && !$('#voice').disabled && synth) {
-        const u = new SpeechSynthesisUtterance(spoken(part)); u.rate = rate() * slow; if (voice) u.voice = voice;
-        u.onend = next; u.onerror = next; synth.speak(u);
-      } else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
+      if ($('#voice').checked && !$('#voice').disabled && synth) synthSay(spoken(part), next, slow);
+      else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
     };
-    next();
+    const rec = clips && slow === 1 && clips[text];
+    if (!rec || !$('#voice').checked || $('#voice').disabled) return next();
+    // the recorded line: the caption follows the sentence start times; if the clip will not play, the browser voice takes over from that sentence
+    const a = clip = new Audio(`data:${VO.mime};base64,${rec.a}`); a.playbackRate = rate();
+    const at = () => { let k = 0; rec.t.forEach((s, j) => { if (a.currentTime >= s) k = j; }); return k; };
+    let on = -1;
+    const fail = () => { if (a !== clip || my !== sayTok) return; clip = null; i = Math.max(0, on); next(); };
+    a.ontimeupdate = () => { const k = at(); if (k !== on) renderCaption(text, on = k); };
+    a.onended = () => { if (a !== clip || my !== sayTok) return; clip = null; renderCaption(text); done(); };
+    a.onerror = fail; renderCaption(text, on = 0); a.play().catch(fail);
   }
 
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */

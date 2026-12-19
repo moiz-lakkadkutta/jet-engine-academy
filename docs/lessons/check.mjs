@@ -87,6 +87,13 @@ for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).f
       const id = `${d.name} step ${i + 1}`;
       if (!(b.ch >= 0 && b.ch < L.chapters.length)) bad(id, 'chapter out of range');
       if (!b.say || /undefined|NaN/.test(b.say)) bad(id, 'missing or broken narration');
+      // recorded-voice emotion tags (tone) live only in the spoken form: valid tag words, never in anything shown
+      if (b.tone !== undefined) {
+        const t = typeof b.tone === 'string' ? [b.tone] : b.tone;
+        if (!Array.isArray(t) || !t.length || t.some(x => x !== null && !/^[a-z]+(?: [a-z]+)?$/.test(x)) || t.length > ctx.LP.sentences(b.say || '').length) bad(id, 'tone must be one tag word, or one per sentence (null for none)');
+      }
+      const tagged = JSON.stringify({ say: b.say, more: b.more, card: b.card, ask: b.ask, eq: b.eq }).match(/\[[a-z]+(?: [a-z]+)?\]/);
+      if (tagged) bad(id, 'voice tag in displayed text: ' + tagged[0]);
       shown.push(b.say, b.more || '');
       if (b.eq) {
         const ks = b.eq.flat().flatMap(keysOf), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
