@@ -654,6 +654,25 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   ok(`z11: ${w}×${h} step 14: the end card and the picture do not overlap`, r && !r.hit, JSON.stringify(r));
   await ctx.close(); }
 
+/* (z12) m1 step 1 fills a wide stage (lane T1; the owner: "on the first slide itself you lost me"): at a desktop size its
+   picture is at least 70 % of the picture column wide, and still is after the window is resized across the dock (a phone
+   width, where it is drawn taller than wide as before, and back), with every drawn part inside the cropped frame */
+const fits = page => page.evaluate(() => { const pe = document.querySelector('main > .pic'), s = pe.querySelector('svg'), v = s.getAttribute('viewBox').split(/[\s,]+/).map(Number), b = s.getBBox();
+  return { pct: Math.round(100 * s.getBoundingClientRect().width / pe.clientWidth), tall: v[3] > v[2], inside: b.x >= v[0] - .5 && b.y >= v[1] - .5 && b.x + b.width <= v[0] + v[2] + .5 && b.y + b.height <= v[1] + v[3] + .5 }; });
+for (const [w, h] of [[1280, 800], [1440, 900]]) {
+  const { page, ctx } = await open(M1, { width: w, height: h }); await page.waitForTimeout(600);
+  const r = await fits(page);
+  ok(`z12: ${w}×${h} m1 step 1: the picture is at least 70 % of the column wide`, r.pct >= 70, JSON.stringify(r));
+  if (w === 1280) {
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
+    const n = await fits(page);
+    ok('z12: resized to 390×844: the phone arrangement (taller than wide), every part inside the frame', n.inside && n.tall, JSON.stringify(n));
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.waitForTimeout(400);
+    const d = await fits(page);
+    ok('z12: and back to 1280×800: every part inside the frame, at least 70 % wide', d.inside && d.pct >= 70, JSON.stringify(d));
+  }
+  await ctx.close(); }
+
 /* (i) real lessons load clean and step through every step */
 for (const url of ['docs/lessons/turbo/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
   const { page, ctx, errors } = await open(url);

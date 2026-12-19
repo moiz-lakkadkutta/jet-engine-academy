@@ -14,6 +14,8 @@ const MW = M.P / 1e6;
    The fan's blades sweep past (edge on).
    Sentence 0: the parts are named and the power counts up from 0 to calc's value. Sentence 1: the cars land, ten to a
    tile, in three waves. Sentence 2: the question mark where the bypass air leaves.
+   Two arrangements (see the cars): on a phone the counter sits over the engine and the cars under it; on a desktop's wide
+   picture column the counter, the cars' caption and the cars stand to the right of the engine, so the picture fills it.
    Cost: one clock drives every particle and the fan (a registered custom property, --hkt, inherited); one counter;
    one animation per tile of cars. Reduced motion: still dots, a speed streak behind each straight-moving dot, and the
    fan's speed in rpm (calc's N1). */
@@ -131,8 +133,17 @@ const HOOK = (o = {}) => {
      behind it says "a stack"), 11 tiles a row; the last tile is the rest, a car cut to rest/10 of its length over a faint
      whole one. They land in three waves, one animation per tile */
   const n = Math.round(M.cars), full = Math.floor(n / 10), rest = n % 10, G = full + (rest ? 1 : 0), cy0 = 384, COLS = 11, RP = 21, CP = 36.2, CW = 29;
-  const cars = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3); return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1(4 + (i % COLS) * CP)}" y="${cy0 + Math.floor(i / COLS) * RP}" style="--d:${w * 650 + (i - w0) * 35}"/>`; }).join('');
-  const H = cy0 + (Math.ceil(G / COLS) - 1) * RP + 16;
+  /* two arrangements, chosen by the stage's shape (the player's dock query, player.css): on a phone or a narrow stage the
+     cars sit under the engine, 11 tiles a row, as drawn; on a wide stage (a desktop's picture column, about twice as wide
+     as it is tall) the counter, the cars' caption and the cars stand to the right of the engine, WC tiles a row, so the
+     picture fills the column (lane T1: it was drawn 356 px wide in an 837 px column at 1280×800). The wide places are CSS
+     translates (.hkw: --wx, --wy) from the drawn ones, so the cues, the count and the landing animation are the same
+     elements in both. LP.crop fits whichever is shown; the player crops again when the dock query flips (player.js) */
+  const WC = 9, PX = 430, PW = (WC - 1) * CP + CW, PC = r1(PX + PW / 2), WY = 36;   // the wide panel: left edge, width, centre, top
+  const wv = (dx, dy) => `--wx:${r1(dx)}px;--wy:${r1(dy)}px`;
+  const cars = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3), x = 4 + (i % COLS) * CP, y = cy0 + Math.floor(i / COLS) * RP;
+    return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1(x)}" y="${y}" class="hkw" style="--d:${w * 650 + (i - w0) * 35};${wv(PX + (i % WC) * CP - x, WY + 154 + Math.floor(i / WC) * RP - y)}"/>`; }).join('');
+  const H = cy0 + (Math.ceil(G / COLS) - 1) * RP + 16, HW = ax + 146;   // the drawn box, narrow and wide
   const halo = 'paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round';
   return `<svg viewBox="0 0 ${o.end ? `${END.W} ${END.H}` : `400 ${H}`}" role="img" aria-label="${o.label}">
   <defs><g id="hkcar"><path d="M.5 11V7.6Q.5 6.1 2.1 5.8L6.6 5.1 10.2 1.2H19L22.8 5.1 26.6 5.7Q28.4 6 28.4 7.9V11Z" class="hkcb"/><path d="M11 2.7H14.3V5.1H8.6ZM15.8 2.7H18.3L20.6 5.1H15.8Z" class="hkcw"/><circle cx="7" cy="11.2" r="2.7" class="hkwh"/><circle cx="22" cy="11.2" r="2.7" class="hkwh"/></g>
@@ -157,8 +168,9 @@ const HOOK = (o = {}) => {
   .hkmw{font:600 38px/44px var(--f-mono,var(--f-ui));color:var(--tri-1,var(--ink));text-align:right;white-space:nowrap;--hkn:var(--hkto);--hki:calc((var(--hkn) - 5) / 10);--hkd:calc(var(--hkn) - var(--hki) * 10);counter-reset:hki var(--hki) hkd var(--hkd)}
   .hkmw::after{content:counter(hki) "." counter(hkd) "\\a0MW"}.at .hkmw{animation:hkcount 2.4s cubic-bezier(.2,.75,.3,1) .25s backwards}@keyframes hkcount{from{--hkn:0}}
   .hkcb{fill:var(--tri-2,var(--ink-2))}.hkcw{fill:var(--stage,var(--surface))}.hkwh{fill:var(--tri-1,var(--ink))}.hkbk{opacity:.3}.hook .cars.at>use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
-  .hook .at text.q{animation:hkq 1.6s ease-in-out .2s 2}@keyframes hkq{50%{opacity:.35}}${o.end ? END.css : ''}</style>
-  <g class="hook">${o.end ? `<rect x="0" y="0" width="${END.W}" height="${END.H}" fill="none"/><g transform="${END.eng}">` : `<rect x="0" y="0" width="400" height="${H}" fill="none"/>
+  .hook .at text.q{animation:hkq 1.6s ease-in-out .2s 2}@keyframes hkq{50%{opacity:.35}}.hook .hkwf{display:none}
+  @media (min-width:1024px) and (min-height:521px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hkc{text-anchor:middle;translate:-89px 0}.hkmw{text-align:center}.hook .hknf{display:none}.hook .hkwf{display:inline}}${o.end ? END.css : ''}</style>
+  <g class="hook">${o.end ? `<rect x="0" y="0" width="${END.W}" height="${END.H}" fill="none"/><g transform="${END.eng}">` : `<rect x="0" y="0" width="400" height="${H}" fill="none" class="hknf"/><rect x="0" y="0" width="${r1(PX + PW)}" height="${HW}" fill="none" class="hkwf"/>
   <text x="6" y="20" class="hd">ESN 011 · TAKE-OFF</text>`}
   <ellipse cx="200" cy="${ax}" rx="200" ry="120" fill="url(#hkglow)"/>
   <g class="clk">
@@ -172,10 +184,10 @@ const HOOK = (o = {}) => {
   <g data-at="0"><line x1="93" y1="${ax + 98}" x2="93" y2="${ax + 66}" class="ld"/><text x="97" y="${ax + 116}" text-anchor="end">fan</text><text x="97" y="${ax + 140}" text-anchor="end" class="rm">${f(M.N1, 0)} rpm</text>
    <text x="372" y="${ax + 6}" text-anchor="middle">core</text>
    <text x="394" y="${ax + 116}" text-anchor="end">bypass air: ${f(M.BPR)} kg round the core</text><text x="394" y="${ax + 140}" text-anchor="end">for every 1 kg in it</text></g>
-  <g data-at="0">${canCount ? `<foreignObject x="214" y="2" width="182" height="44"><div xmlns="http://www.w3.org/1999/xhtml" class="hkmw" style="--hkto:${N10}"></div></foreignObject>` : `<text x="394" y="40" text-anchor="end" style="font:600 38px var(--f-mono,var(--f-ui));fill:var(--tri-1,var(--ink))">${f(MW, 1)} MW</text>`}
-   <text x="394" y="66" text-anchor="end">into the bypass air alone</text></g>
+  <g data-at="0" class="hkw" style="${wv(PC - 305, WY - 2)}">${canCount ? `<foreignObject x="214" y="2" width="182" height="44"><div xmlns="http://www.w3.org/1999/xhtml" class="hkmw" style="--hkto:${N10}"></div></foreignObject>` : `<text x="394" y="40" text-anchor="end" class="hkc" style="font:600 38px var(--f-mono,var(--f-ui));fill:var(--tri-1,var(--ink))">${f(MW, 1)} MW</text>`}
+   <text x="394" y="66" text-anchor="end" class="hkc">into the bypass air alone</text></g>
   <g data-at="2"><text x="374" y="${ax - 35}" text-anchor="middle" class="q">?</text></g>
-  <g data-at="1"><text x="200" y="${cy0 - 38}" text-anchor="middle">≈ ${f(M.cars)} car engines at full power,</text><text x="200" y="${cy0 - 13}" text-anchor="middle">${f(M.A.CAR_KW)} kW each · one tile = ten cars</text></g>
+  <g data-at="1" class="hkw" style="${wv(PC - 200, WY + 142 - cy0)}"><text x="200" y="${cy0 - 38}" text-anchor="middle">≈ ${f(M.cars)} car engines at full power,</text><text x="200" y="${cy0 - 13}" text-anchor="middle">${f(M.A.CAR_KW)} kW each · one tile = ten cars</text></g>
   <g class="cars" data-at="1">${cars}</g>`}
   </g></svg>`;
 };
