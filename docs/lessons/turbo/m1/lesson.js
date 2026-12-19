@@ -30,6 +30,7 @@ const B = [
   more: 'This is Newton’s second law for turning: torque equals the rate of change of angular momentum. In a steady flow that rate is the mass flow times the change in r × Vθ from inlet, station 1, to exit, station 2.' },
 { ch: 1, pic: P.power,
   eq: [['P|P|v'], ['T|torque|v', 'x|×|o', 'w|ω|v']],
+  eqAt: { 0: [['P|P|v']], 1: [['P|P|v'], ['T|torque|v', 'x|×|o', 'w|ω|v']] },   // "Your turn." first; the formula as the voice says it
   more: 'Power is torque times angular speed ω, in radians per second. The torque is the one from the last step. Divide both sides by ṁ to get the power per kilogram of air.',
   ask: { q: 'Power is torque × ω. Write the power per kilogram, P/ṁ, using ω, r₁, r₂, Vθ₁ and Vθ₂.', expr: 'w*(r2*V2 - r1*V1)', placeholder: 'e.g. ω × (…)', vars: { w: [50, 1500], r1: [0.1, 0.6], r2: [0.2, 1.4], V1: [0, 80], V2: [80, 300] },
     hints: ['Substitute the torque into P = torque × ω, then divide by ṁ.', 'ṁ cancels, leaving ω times the bracket.'],

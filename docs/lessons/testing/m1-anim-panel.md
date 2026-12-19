@@ -70,3 +70,25 @@ Every tester who checked the numbers found them all correct (P3 P4 P8 P9 P11).
    - Evidence-of-learning recap: first-try results (P12).
 5. Hardware hooks for practitioners: N1, OGV, leading-edge erosion and the triangle, tip rub (P10); geared fan versus
    LP turbine stages as the engine-level consequence (P8).
+
+## Gate 3 round 4 (learning): PASS
+
+Run after round 4 merged (S1 player, S2 steps 1–7 and P.end, S3 steps 8–13).
+
+**Round 3's blocker is fixed.** U points down through the whole 7→8 unroll. Rotation, U, Vθ and swirl agree on every step, step 14 included.
+
+**Done since:**
+- Step 5: the board holds the formula back until the voice says it.
+- Step 14: the gauge uses the same 0.6–1 scale as steps 12–13.
+
+**For the owner (narration; fix before the Alice re-record):**
+1. **Step 12, sentence 1:** "shock" and "relative Mach 1.27" are highlighted, but the voice names neither. Either add a clause (for example "…faster than sound, so much of the slowing happens at a shock") or drop the highlight.
+2. **Step 14, sentence 1:** the picture prints "Next, a slower fan needs a gearbox or more LP turbine stages" while the voice says something else. Either speak that line or drop the text and keep the dashed LP-turbine marker.
+
+**Minor, left as is:**
+- Step 3: "spin per kg" shows at sentence 0 as a goal heading.
+- Step 12: "W₁ → W₂" shows at sentence 0 (a board must start non-empty).
+- Step 11: the board stays "β₂ = ?" after the answer (the player does not update boards on answer).
+- Step 10: W₂ appears before it is named.
+- Step 14: the angle arrows are unlabelled.
+- Step 1: the "fan" label runs into "bypass air: 9 kg".

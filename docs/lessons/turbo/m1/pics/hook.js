@@ -41,8 +41,8 @@ const END = (() => {
     + `<g class="hdk">${txt(cs[1] + 48, ['angles'])}</g>${q('rel', txt(cs[1] + 48, ['', `β₁ ${f(T.b1, 1)}°`, `β₂ ${f(T.b2, 1)}°`]))}`;
   /* the limit: de Haller's gauge, 0.5 to 1 over a half circle, the needle at the tip's W₂/W₁; the arc below the rule of
      thumb in the warning tone */
-  const gc = [cs[2] + 24, py + 56], gr = 23, gv = v => 180 + 180 * (v - .5) / .5, gp = (v, r) => [gc[0] + r * Math.cos(gv(v) * R), gc[1] + r * Math.sin(gv(v) * R)].map(r1);
-  const gauge = `<path d="M${gp(.5, gr).join(' ')}A${gr} ${gr} 0 0 1 ${gp(1, gr).join(' ')}" class="ring"/><path d="M${gp(.5, gr).join(' ')}A${gr} ${gr} 0 0 1 ${gp(M.A.DH_MIN, gr).join(' ')}" class="warn"/>
+  const gc = [cs[2] + 24, py + 56], gr = 23, gv = v => 180 + 180 * (v - .6) / .4, gp = (v, r) => [gc[0] + r * Math.cos(gv(v) * R), gc[1] + r * Math.sin(gv(v) * R)].map(r1);
+  const gauge = `<path d="M${gp(.6, gr).join(' ')}A${gr} ${gr} 0 0 1 ${gp(1, gr).join(' ')}" class="ring"/><path d="M${gp(.6, gr).join(' ')}A${gr} ${gr} 0 0 1 ${gp(M.A.DH_MIN, gr).join(' ')}" class="warn"/>
     <line x1="${gc[0]}" y1="${gc[1]}" x2="${gp(T.DH, gr - 4)[0]}" y2="${gp(T.DH, gr - 4)[1]}" class="needle"/><circle cx="${gc[0]}" cy="${gc[1]}" r="3.5" class="hub2"/>
     ${txt(cs[2] + 54, ['limit', `W₂/W₁ ${f(T.DH, 2)}`])}<text x="${cs[2] + 54}" y="${py + 72}" class="wt">rule ≈ ${f(M.A.DH_MIN, 2)}</text>`;
   /* the LP turbine in the half-size engine (step 1 draws its rows at x 246-285, radius 25-41), ringed in sentence 1 */
