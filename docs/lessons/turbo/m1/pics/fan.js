@@ -45,7 +45,7 @@ svg.m1b:has(.merge.at) .sep{opacity:0}svg.m1b:has(.merge.at) .sep.at{animation:m
 /* Back from step 8: U comes from the row (stroke 3 there) and grows back to its ring width as the camera pulls out; the
    tween that starts at the row's U tail (P._cas.q) says it is that morph */
 const BACK = `.sw [data-k=u1]:has(> animate.lp-mo[attributeName=x1][from="${+P._cas.q[0].toFixed(1)}"]){animation:m1bzk .75s cubic-bezier(.65,0,.35,1)}@keyframes m1bzk{from{stroke-width:${ASTROKE}px}}`;
-const VB = { front: [1.9, -2.3, 482.2, 302.3], spin: [1.9, -2.3, 497.5, 318.3], tip: [1.9, -2.3, 461.5, 302.3], torque: [-2.2, 5.7, 484.2, 268.8], power: [-2.2, 5.7, 485.1, 330.3], noSwirl: [-2.2, 5.7, 484.2, 280.8] };
+const VB = { front: [1.9, -2.3, 482.2, 302.3], spin: [1.9, -2.3, 497.5, 318.3], tip: [1.9, -2.3, 461.5, 302.3], torque: [-2.2, 5.7, 484.2, 312.4], power: [-2.2, 5.7, 485.1, 390.4], noSwirl: [-2.2, 5.7, 484.2, 334.4] };
 /* post: a picture with a question. Its label must not give the answer away, so label is what shows before the answer and
    post what the answer reveals: the svg is then a group named by label, its drawing hidden from a screen reader, and post
    is an image inside it that exists for the reader only once the answer is in (.postalt: hidden until the player shows
