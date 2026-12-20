@@ -1,18 +1,19 @@
 // The velocity-triangle drawing calc.js svg() is shared by the lesson, the practice sheets and the Do page's design
 // model. This pins its output for every option set in use today, so a new option (lane C) cannot change an old picture.
-//   node docs/lessons/turbo/m1/test/svg-golden.mjs           check (docs/lessons/check.mjs runs this check too)
-//   node docs/lessons/turbo/m1/test/svg-golden.mjs --write   record, only for a change the conductor has approved
+//   node modules/05-turbomachinery/lessons/m1/test/svg-golden.mjs           check (docs/lessons/check.mjs runs this check too)
+//   node modules/05-turbomachinery/lessons/m1/test/svg-golden.mjs --write   record, only for a change the conductor has approved
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
+import { ROOT as root, RUNTIME_SCRIPTS } from '../../../../../kit/lesson/paths.mjs';
 const require = createRequire(import.meta.url);
-const root = new URL('../../../../../', import.meta.url).pathname, here = new URL('.', import.meta.url).pathname;
+const here = new URL('.', import.meta.url).pathname;
 export function outputs() {
   const ctx = { JetRef: require(root + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} };
   ctx.window = ctx; vm.createContext(ctx);
-  vm.runInContext(readFileSync(root + 'docs/lessons/player/player.js', 'utf8'), ctx);
-  vm.runInContext(readFileSync(root + 'docs/lessons/turbo/m1/calc.js', 'utf8'), ctx);
+  vm.runInContext(readFileSync(root + RUNTIME_SCRIPTS[0], 'utf8'), ctx);
+  vm.runInContext(readFileSync(here + '../calc.js', 'utf8'), ctx);
   const M = ctx.M1, T = M.T, out = {};
   const sets = {
     'default': [T, {}],

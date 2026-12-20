@@ -1,5 +1,5 @@
 // Recorded narration for a lesson unit: node docs/lessons/voice/build-voice.mjs [unit dir] [--voice <id>] [--print] [--dry] [--prune] [--budget N]
-//   default unit: docs/lessons/turbo/m1. Writes <unit>/voice.js (window.LESSON_VOICE), which the unit's Watch page loads.
+//   default unit: modules/05-turbomachinery/lessons/m1. Writes <unit>/voice.js (window.LESSON_VOICE), which the unit's Watch page loads.
 // Owner's choice (2026-12-17): voice Alice, model eleven_v4_turbo, the "V4" recipe from the round-2 A/B (samples2/):
 //   one request per step's `say` line, the neighbouring lines sent as previous_text/next_text, stability 0.4, style 0.3,
 //   speaker boost, speech-only punctuation, and the step's optional `tone` as audio tags (spoken form only, never shown).
@@ -15,13 +15,14 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import vm from 'node:vm';
+import { unitScripts } from '../../../kit/lesson/paths.mjs';
 
 const require = createRequire(import.meta.url);
 const root = new URL('../../../', import.meta.url).pathname;
 const here = new URL('./', import.meta.url).pathname;
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
-const unit = (args.find((a, i) => !a.startsWith('--') && !['--voice', '--budget'].includes(args[i - 1])) || 'docs/lessons/turbo/m1').replace(/\/$/, '');
+const unit = (args.find((a, i) => !a.startsWith('--') && !['--voice', '--budget'].includes(args[i - 1])) || 'modules/05-turbomachinery/lessons/m1').replace(/\/$/, '');
 
 const VOICES = { Xb7hH8MSUJpSbSDYk0k2: 'Alice', JBFqnCBsd6RMkjVDRZzb: 'George', Gfpl8Yo74Is0W6cPUWWT: 'Max' };
 const voiceId = opt('--voice') || 'Xb7hH8MSUJpSbSDYk0k2';
@@ -34,9 +35,8 @@ const BUDGET = +(opt('--budget') || 10000);   // characters one run may send (th
 /* the unit's narration, loaded the way check.mjs loads it (no DOM) */
 const ctx = { JetRef: require(root + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} };
 ctx.window = ctx; vm.createContext(ctx);
-const pics = existsSync(root + unit + '/pics') ? ['common.js', ...readdirSync(root + unit + '/pics').filter(f => f.endsWith('.js') && f !== 'common.js').sort()].map(f => unit + '/pics/' + f) : [];   // the pictures load before lesson.js, as on the page (check.mjs does the same)
-for (const f of ['docs/lessons/player/player.js', 'docs/lessons/player/skills.js', unit + '/calc.js', ...pics, unit + '/lesson.js'])
-  if (existsSync(root + f)) vm.runInContext(readFileSync(root + f, 'utf8'), ctx, { filename: f });
+// the runtime (kit/lesson/paths.mjs, where kit/lesson/paths.js points), the skills, calc.js, the pictures and lesson.js, in page order (check.mjs does the same)
+for (const f of unitScripts(unit + '/')) vm.runInContext(readFileSync(root + f, 'utf8'), ctx, { filename: f });
 const { LP, LESSON } = ctx;
 if (!LESSON?.steps?.length) throw Error(unit + ': no steps');
 const steps = LESSON.steps;
