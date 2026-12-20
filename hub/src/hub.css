@@ -77,3 +77,15 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 .news{margin:0 0 var(--sp-6)}
 .news p:not(.sub){margin:0 0 var(--sp-3)}
 .hit{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* "N to review" beside the primary action (plan P2): a quiet outline pill on the stage, the count in mono. Never the
+   accent and never a second primary. "All caught up" is plain text with a tick. */
+.btn-review{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:0;
+  background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:600 var(--fs-body)/1.2 var(--f-ui);cursor:pointer}
+.btn-review:hover{background:var(--ctl)}
+.review-n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.caught-up{margin:0;color:var(--ink-2);font-size:var(--fs-min);display:inline-flex;align-items:center;min-height:var(--ctl-h)}
+/* storage off (DESIGN.md §13): one line at the top of the sheet, dismissible */
+.store-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-1) var(--sp-3);margin:0 0 var(--sp-5);
+  padding:var(--sp-1) var(--sp-3);border-radius:var(--r-s);border:1px dashed var(--s-ink-3);color:var(--s-ink);font-size:var(--fs-min)}
+.store-note[hidden]{display:none}

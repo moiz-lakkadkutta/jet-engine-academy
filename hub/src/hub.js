@@ -62,6 +62,35 @@
     slot.insertBefore(node, slot.firstChild);
   }
 
+  /* ---------------------------------------------------------------- 1b. "N to review", beside the primary action (plan P2)
+     Spaced review of the lesson skills (kit/course reviewQueue). Hidden until a skill has been mastered, and hidden
+     when storage is off (hidden rather than wrong, DESIGN.md §13). At 0: "All caught up". */
+  function review() {
+    const slot = $('primary');
+    const old = $('review'); if (old) old.remove();
+    const q = C.reviewQueue();
+    if (!C.store.ok || !q.anyMastered) return;
+    let node;
+    if (q.total) {
+      node = h('button', 'btn-review', null, { id: 'review', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
+      node.appendChild(h('span', 'review-n', String(q.total)));
+      node.appendChild(D.createTextNode(' to review'));
+      node.addEventListener('click', e => window.JetReviewSheet && window.JetReviewSheet.open(e.currentTarget, 'hub'));
+    } else {
+      node = h('p', 'caught-up', null, { id: 'review' });
+      node.appendChild(h('span', 'tick', '✓', { 'aria-hidden': 'true' }));
+      node.appendChild(D.createTextNode(' All caught up'));
+    }
+    slot.insertBefore(node, slot.querySelector('.why'));   // after "Continue" and its chapter line
+  }
+
+  /* ---------------------------------------------------------------- storage off: the §13 notice, once per page view */
+  let storeNoteShut = false;
+  function storeNote() {
+    const n = $('store-note');
+    n.hidden = C.store.ok || storeNoteShut;
+  }
+
   /* ---------------------------------------------------------------- 2. the acts */
   function acts(learned) {
     const list = $('acts'); list.textContent = '';
@@ -154,10 +183,14 @@
   function render() {
     const learned = C.learned();
     D.documentElement.classList.toggle('first-visit', learned.size === 0);
-    primary(learned); finale(learned); acts(learned); traveller(learned);
+    primary(learned); review(); finale(learned); acts(learned); traveller(learned); storeNote();
+    if (window.JetReviewSheet) window.JetReviewSheet.refresh();
   }
   note(); render();
   window.addEventListener('jet:progress', render);
-  window.addEventListener('storage', e => { if (!e.key || e.key === C.KEYS.learned || e.key === C.KEYS.ownEngine) render(); });
+  /* another tab changed progress: concepts, the finale line, or the lesson skills (either store) */
+  const WATCH = [C.KEYS.learned, C.KEYS.ownEngine, C.KEYS.skills, C.KEYS.practice, C.KEYS.migrated];
+  window.addEventListener('storage', e => { if (!e.key || WATCH.includes(e.key)) render(); });
+  $('store-note-x').addEventListener('click', () => { storeNoteShut = true; storeNote(); });
   $('code-link').addEventListener('click', e => window.JetCourseBar && window.JetCourseBar.openProgressCode(e.currentTarget));
 })();

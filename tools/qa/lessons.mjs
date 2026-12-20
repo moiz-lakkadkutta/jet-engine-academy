@@ -68,6 +68,9 @@ export async function run(ARG = {}) {
     if (fs.existsSync(path.join(ROOT, d, 'test/unit-page.mjs'))) job(`${name(d)} unit page`, d + 'test/unit-page.mjs', { browser: true });
     else if (d.startsWith('modules/')) { fail++; console.log(`FAIL  ${(name(d) + ' unit page').padEnd(44)} QA_NO_UNIT_TEST: ${d}test/unit-page.mjs is missing. Fix: add the unit-page test (m1's is the template)`); }
   }
+  /* the golden journey joins the gate when it has nothing pending (golden-journey.mjs IN_GATE, switched with UNIT after P2a) */
+  const GJ = await import('./golden-journey-config.mjs');
+  if (GJ.IN_GATE) job('golden journey', 'tools/qa/golden-journey.mjs', { browser: true });
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
   console.log(`\nlessons: ${pass} passed, ${fail} failed`);

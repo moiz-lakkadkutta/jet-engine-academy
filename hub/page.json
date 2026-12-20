@@ -13,7 +13,9 @@
     "kit/ui/coursebar.js",
     "kit/story/story.js",
     "kit/course/concepts.js",
-    "kit/course/course.js"
+    "kit/course/course.js",
+    "kit/course/review-sheet.css",
+    "kit/course/review-sheet.js"
   ],
   "cdn": [
     "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap",
@@ -29,7 +31,7 @@
   "hash": {
     "sources": null,
     "out": null,
-    "deps": "e9f3eab026a87e3d46024f6fcf403faca4079be2d41ae152826affcd20d4d13f"
+    "deps": "b8a0d8c1abaad7c390a8019e12bcb21e8862ae44d8476911e30b06c916bc6efd"
   },
   "preflight": {
     "needs": [

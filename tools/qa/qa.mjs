@@ -12,6 +12,7 @@
    node tools/qa/qa.mjs archive  --kit <version> [--set <branch>/<sha>]   tar a baseline set into the archive root
    node tools/qa/qa.mjs tier2    --page <id|all>         headed, real GPU, 3D pages only (conductor; opens windows)
    node tools/qa/qa.mjs lessons  --unit <id|all> [--viewport 390|1280]   lesson units: check.mjs, goldens, cues, unit page (tools/qa/lessons.mjs)
+   node tools/qa/qa.mjs journey  [--viewport 390|1280]   the golden journey (tools/qa/golden-journey.mjs), at both viewports unless one is named
    --as <branch> (any command): file sets and reports under <branch> at the merge base; refuses unless tools/qa is
    committed and nothing outside it differs or is untracked (README, "Commands")
 
@@ -26,7 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROOT, readRegistry, registeredPages, readPageJson } from '../registry.mjs';
 import { NO_BROWSER_EXIT, noBrowserLine } from './lib/no-browser.mjs';
@@ -835,9 +836,25 @@ async function cmdRepeat() {
   await browser.close(); srv.close(); process.exitCode = stable ? 0 : 1;
 }
 
+/* the golden journey, a tier-1 job: hub → module → ▶ Start unit → Watch → Practise → review queue, at 1280 and 390.
+   It runs in its own process (golden-journey.mjs), which reports QA_NO_BROWSER itself. */
+function cmdJourney() {
+  const vps = ARG.viewport && ARG.viewport !== true ? [String(ARG.viewport)] : ['1280', '390'];
+  let bad = 0;
+  for (const vp of vps) {
+    let r = spawnJourney(vp);
+    if (r.status === 1) { console.log(`golden journey ${vp}: failed, retrying once`); r = spawnJourney(vp); }
+    process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
+    if (r.status !== 0) bad = Math.max(bad, r.status);
+  }
+  process.exitCode = bad;
+}
+function spawnJourney(vp) {
+  return spawnSync(process.execPath, [path.join(QA, 'golden-journey.mjs'), '--viewport', vp], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
+}
 const COMMANDS = { 'fetch-vendor': cmdFetchVendor, capture: cmdCapture, tier1: cmdTier1, probe: cmdProbe, 'probe-proof': cmdProbeProof, sweep: cmdSweep, repeat: cmdRepeat, status: cmdStatus, archive: cmdArchive, tier2: cmdTier2,
   /* the lessons job (tools/qa/lessons.mjs) runs its node checks without a browser and reports QA_NO_BROWSER itself */
-  lessons: () => import('./lessons.mjs').then(m => m.run(ARG)) };
+  lessons: () => import('./lessons.mjs').then(m => m.run(ARG)), journey: cmdJourney };
 /* commands that drive the browser: preflighted (tier 2 only once --yes is given, since without it nothing launches) */
 const BROWSER_TIER = { 'fetch-vendor': 1, capture: 1, tier1: 1, probe: 1, 'probe-proof': 1, sweep: 1, repeat: 1, tier2: ARG.yes ? 2 : 0 };
 /* a fatal error ends the process even with a server or browser still open (they kept it alive before) */

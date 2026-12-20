@@ -200,6 +200,129 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   T.ok('act date is recorded once and kept', c.markAct('II · Learn its language', '2026-12-12') === '2026-12-12' && c.markAct('II · Learn its language', '2027-01-01') === '2026-12-12');
 }
 
+/* ---------------------------------------------------------------- lesson progress: migration, unitStatus, review queue (plan P2) */
+{
+  const F = require('./fixtures/progress.js');
+  const NOW = Date.UTC(2026, 11, 20, 12), FX = F.fixtures(J, NOW);
+  const K = J.KEYS;
+  const seeded = name => new Mem(FX[name].storage);
+  const logs = [];
+  const mk = (store, extra) => J.create(Object.assign({ storage: store, location: { hash: '', protocol: 'https:', hostname: 'moiz-lakkadkutta.github.io' }, now: () => NOW, console: { warn: t => logs.push(t) } }, extra || {}));
+  const newStore = s => JSON.parse(s.getItem(K.skills) || 'null');
+
+  /* the unit table agrees with the frozen skill ids and the rename map */
+  const ids = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-ids.json'), 'utf8')).ids;
+  const owned = J.units().flatMap(u => J.UNITS[u].skills.concat(J.UNITS[u].deep));
+  T.ok('units: every frozen skill id belongs to exactly one unit', ids.every(id => J.unitOfSkill(id) === id.split('.')[0]) && new Set(owned).size === owned.length, ids.filter(id => !J.unitOfSkill(id)));
+  T.ok('units: every unit skill is a frozen skill id', owned.every(id => ids.includes(id)), owned.filter(id => !ids.includes(id)));
+  const ren = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-migrations.json'), 'utf8')).map;
+  T.ok('units: the rename map equals docs/lessons/skill-migrations.json', JSON.stringify(Object.assign({}, J.SKILL_RENAMES)) === JSON.stringify(ren));
+  T.ok('units: each unit is a concept, and its page exists', J.units().every(u => J.concept(u) && fs.existsSync(path.join(ROOT, J.UNITS[u].page))));
+  T.ok('units: m1 needs its design task', J.UNITS.m1.gate.includes('m1.design') && J.UNITS.m1.skills.length === 6);
+
+  /* fixture: empty store */
+  { const s = seeded('empty'), c = mk(s), m = c.migrate();
+    T.ok('empty: nothing to migrate, nothing written', m.status === 'empty' && s.getItem(K.skills) === null && s.getItem(K.migrated) === null);
+    T.ok('empty: m1 not started, nothing due, nothing mastered', c.unitStatus('m1').state === 'not-started' && c.reviewQueue().total === 0 && c.reviewQueue().anyMastered === false);
+    T.ok('empty: an unknown unit has no status', c.unitStatus('zz') === null); }
+
+  /* the prototype learner: migrated once, with unit ids */
+  { const s = seeded('prototype'), c = mk(s), oldText = s.getItem(K.practice), m = c.migrate(), n = newStore(s);
+    T.ok('prototype: migrated, 4 skills and 2 done flags taken', m.status === 'migrated' && m.taken === 6, m);
+    T.ok('prototype: each record carries its unit id', n.skills['m1.euler'].unit === 'm1' && n.skills['f1.tip'].unit === 'f1');
+    T.ok('prototype: the records are kept as they were', n.skills['m1.tri'].due === NOW + 3 * F.DAY && n.skills['m1.derive'].stage === 1 && n.done['m1.watch'] === true);
+    T.ok('prototype: the old key is kept, unchanged', s.getItem(K.practice) === oldText);
+    T.ok('prototype: the marker holds the old text\'s fingerprint', JSON.parse(s.getItem(K.migrated)).sig === J.fingerprint(oldText));
+    const again = c.migrate();
+    T.ok('prototype: a second run changes nothing (idempotent)', again.status === 'already' && JSON.stringify(newStore(s)) === JSON.stringify(n));
+    const st = c.unitStatus('m1');
+    T.ok('unitStatus m1: in progress, 2 of 6 mastered, 1 due', st.state === 'in-progress' && st.mastered === 2 && st.of === 6 && st.due === 1, st);
+    T.ok('unitStatus m1: next review is m1.tri\'s date', st.nextDue === NOW + 3 * F.DAY);
+    T.ok('unitStatus m1: title from the concept', st.title === J.concept('m1').name);
+    const q = c.reviewQueue();
+    T.ok('review queue: 2 to review, m1 then f1 (course order)', q.total === 2 && q.units.map(x => x.unit).join() === 'f1,m1', q);
+    T.ok('review queue: a clock 4 days on adds m1.tri', mk(s, { now: () => NOW + 4 * F.DAY }).reviewQueue().total === 3);
+    /* the prototype player writes the old key again (a Practise answer): the next read takes it */
+    const p = JSON.parse(s.getItem(K.practice));
+    Object.assign(p.skills['m1.euler'], { box: 1, due: NOW + 3 * F.DAY, tries: 6, right: 6 });
+    s.setItem(K.practice, JSON.stringify(p));
+    T.ok('a later answer in the old key is taken on the next read: 1 to review', c.reviewQueue().total === 1 && newStore(s).skills['m1.euler'].tries === 6);
+    const p2 = JSON.parse(s.getItem(K.practice));
+    p2.skills['m1.derive'].stage = 2;   /* a change with no new answer (same tries), written after the migration */
+    s.setItem(K.practice, JSON.stringify(p2));
+    c.migrate();
+    T.ok('after a migration, a later old record wins a tie', newStore(s).skills['m1.derive'].stage === 2);
+    T.ok('…and the marker moved to the new text', JSON.parse(s.getItem(K.migrated)).sig === J.fingerprint(s.getItem(K.practice))); }
+
+  /* fixture: already migrated */
+  { const s = seeded('migrated'), before = JSON.stringify(s.m), c = mk(s);
+    T.ok('already migrated: nothing happens, storage untouched', c.migrate().status === 'already' && JSON.stringify(s.m) === before);
+    T.ok('already migrated: same counts as the prototype', c.reviewQueue().total === 2 && c.unitStatus('m1').state === 'in-progress'); }
+
+  /* fixture: corrupt */
+  { logs.length = 0; const s = seeded('corrupt'), raw = s.getItem(K.practice), c = mk(s), m = c.migrate();
+    T.ok('corrupt: skipped, the old key kept as it is, no marker', m.status === 'corrupt' && s.getItem(K.practice) === raw && s.getItem(K.migrated) === null && s.getItem(K.skills) === null);
+    c.migrate(); c.reviewQueue();
+    T.ok('corrupt: one coded console line, however often it is read', logs.length === 1 && /^\[JetCourse\] COURSE_PRACTICE_CORRUPT: /.test(logs[0]), logs);
+    T.ok('corrupt: the hub still counts (0, nothing mastered)', c.reviewQueue().total === 0 && c.unitStatus('m1').state === 'not-started'); }
+  { logs.length = 0; const s = seeded('corruptRecord'), c = mk(s), m = c.migrate(), n = newStore(s);
+    T.ok('corrupt record: the good ones migrate, the bad one is skipped and named', m.status === 'migrated' && !n.skills['m1.pr'] && n.skills['m1.euler'] && m.kept.join() === 'm1.pr');
+    T.ok('corrupt record: kept in the old key', JSON.parse(s.getItem(K.practice)).skills['m1.pr'].stage === 'two');
+    T.ok('corrupt record: one coded line', logs.length === 1 && /COURSE_PRACTICE_CORRUPT/.test(logs[0])); }
+  { const s = new Mem({ [K.practice]: JSON.stringify({ skills: [1, 2] }) }); T.ok('corrupt: skills not an object is refused', mk(s).migrate().status === 'corrupt'); }
+  { const s = new Mem({ [K.practice]: '{"skills":{"__proto__":{"mastered":true}},"done":{"__proto__":true}}' }), c = mk(s);
+    T.ok('corrupt: __proto__ is never taken', c.migrate().status === 'migrated' && Object.keys(newStore(s).skills).length === 0 && ({}).mastered === undefined); }
+
+  /* fixture: both keys present */
+  { const s = seeded('both'), c = mk(s), m = c.migrate(), n = newStore(s);
+    T.ok('both keys: the record with more answers wins (new m1.euler kept)', m.status === 'migrated' && n.skills['m1.euler'].tries === 6 && n.skills['m1.euler'].due === NOW + 3 * F.DAY);
+    T.ok('both keys: a skill only the old key has is taken (f1.tip)', n.skills['f1.tip'] && n.skills['f1.tip'].unit === 'f1');
+    T.ok('both keys: 1 to review (f1.tip), m1.euler no longer due', c.reviewQueue().total === 1 && c.unitStatus('m1').due === 0);
+    const t = JSON.parse(FX.both.storage[K.skills]); t.skills['m1.tri'].tries = 4;
+    const s2 = new Mem({ [K.practice]: FX.both.storage[K.practice], [K.skills]: JSON.stringify(Object.assign(t, { skills: Object.assign(t.skills, { 'm1.tri': Object.assign(t.skills['m1.tri'], { box: 4 }) }) })) });
+    mk(s2).migrate();
+    T.ok('both keys: on a tie the new store\'s record stays', newStore(s2).skills['m1.tri'].box === 4); }
+
+  /* fixture: an unknown skill id */
+  { logs.length = 0; const s = seeded('unknown'), c = mk(s), m = c.migrate(), n = newStore(s);
+    T.ok('unknown id: carried over with unit null', m.status === 'migrated' && n.skills['zz.ghost'] && n.skills['zz.ghost'].unit === null && m.unknown.join() === 'zz.ghost');
+    T.ok('unknown id: never counted to review', c.reviewQueue().total === 2);
+    T.ok('unknown id: one coded line', logs.length === 1 && /^\[JetCourse\] COURSE_SKILL_UNKNOWN: /.test(logs[0]), logs); }
+
+  /* fixture: storage off */
+  { const c = mk(new Blocked());
+    let threw = false, q;
+    try { q = c.reviewQueue(); c.migrate(); c.unitStatus('m1'); } catch (e) { threw = true; }
+    T.ok('storage off: nothing throws, nothing due', !threw && q.total === 0);
+    T.ok('storage off: store.ok is false (the hub shows the notice)', c.store.ok === false);
+    T.ok('storage off: skills.save keeps progress for the page', c.skills.save({ skills: { 'm1.euler': { stage: 2, streak: 3, mastered: true, box: 0, due: NOW - 1, tries: 1 } }, done: {} }) && c.reviewQueue().total === 1); }
+  { /* a write that is not confirmed never writes the marker */
+    class NoWrite extends Mem { setItem(k, v) { if (k !== K.skills) super.setItem(k, v); } }
+    const s = new NoWrite(FX.prototype.storage), m = mk(s).migrate();
+    T.ok('unconfirmed write: no marker, old key kept', m.status === 'unconfirmed' && s.getItem(K.migrated) === null && s.getItem(K.practice) === FX.prototype.storage[K.practice]); }
+
+  /* the player's side: skills.load / skills.save */
+  { const s = seeded('prototype'), c = mk(s), st = c.skills.load();
+    T.ok('skills.load: practice.js\'s shape, migrated first', st.skills['m1.euler'].mastered === true && st.done['m1.watch'] === true && st.skills['m1.euler'].unit === 'm1');
+    st.skills['m1.dh'] = { stage: 0, streak: 0, mastered: false, box: -1, due: 0, right: 0, tries: 1 };
+    T.ok('skills.save: writes the new store with unit ids', c.skills.save(st) && newStore(s).skills['m1.dh'].unit === 'm1');
+    T.ok('skills.save: a damaged record is not saved over a good one', c.skills.save(Object.assign({}, st, { skills: Object.assign({}, st.skills, { 'm1.tri': { due: 'x' } }) })) && newStore(s).skills['m1.tri'].due === NOW + 3 * F.DAY); }
+
+  /* done: every skill mastered and the gate passed */
+  { const sk = {}; J.UNITS.m1.skills.forEach(id => { sk[id] = { stage: 2, streak: 3, mastered: true, box: 0, due: NOW + F.DAY, tries: 3 }; });
+    const s = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: sk, done: {} }) }), c = mk(s);
+    T.ok('unitStatus: all skills mastered without the design task is in progress', c.unitStatus('m1').state === 'in-progress');
+    s.setItem(K.skills, JSON.stringify({ v: 1, skills: sk, done: { 'm1.design': true } }));
+    T.ok('unitStatus: all skills mastered and the design task passed is done', c.unitStatus('m1').state === 'done' && c.unitStatus('m1').due === 0);
+    T.ok('review queue: mastered but nothing due is "all caught up" (0, anyMastered)', c.reviewQueue().total === 0 && c.reviewQueue().anyMastered === true); }
+
+  /* links to a unit carry progress and the route first */
+  { const c = mk(new Mem({ 'jet-tree-learned': '["m1"]' }));
+    T.ok('unitHref: from the hub, #review first, then the progress code', c.unitHref('m1', 'hub', J.REVIEW_HASH) === J.UNITS.m1.page + '#review&jp=' + c.code());
+    T.ok('unitHref: hosted is absolute', mk(new Mem(), { mode: 'hosted' }).unitHref('m1', 'hub', '#review') === J.BASE + J.UNITS.m1.page + '#review');
+    T.ok('unitHref: unknown unit is null', c.unitHref('zz', 'hub') === null); }
+}
+
 const r = T.done(false);
 r.fail.forEach(x => console.log('FAIL  ' + x));
 console.log(`JetCourse: ${r.passed} passed, ${r.failed} failed`);
