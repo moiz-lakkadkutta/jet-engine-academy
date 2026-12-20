@@ -343,16 +343,21 @@ const SKELETON = `
 function start() {
   const L = window.LESSON;
   if (!L) return;   // a practice page loads the player for its helpers only
-  document.body.innerHTML = SKELETON;
-  document.title = `${L.title} · narrated lesson`;
+  /* a unit page (kit/DESIGN.md §13; built by tools/build-units.mjs) gives the player a root, [data-lesson-root], on its sheet:
+     the Watch mounts there, never over the whole page, and docs/lessons/player/unit.js moves the picture parts onto the stage
+     on "jet:lesson-mount". A Watch page of its own (watch.html) still takes the body. */
+  const ROOT = document.querySelector('[data-lesson-root]');
+  if (ROOT) ROOT.innerHTML = SKELETON.replace(/<a class="skip"[^>]*>[^<]*<\/a>/, '').replace('<main id="lesson-main"', '<div id="lesson-main"').replace('</main>', '</div>');
+  else { document.body.innerHTML = SKELETON; document.title = `${L.title} · narrated lesson`; }
   const $ = s => document.querySelector(s);
+  if (ROOT) document.dispatchEvent(new CustomEvent('jet:lesson-mount', { detail: { L } }));
   $('header h1').textContent = L.title; $('header .tag').textContent = L.tag || '';
   if (L.back) $('header .back').setAttribute('href', L.back);
   if (L.backLabel) $('header .back').textContent = L.backLabel;
   const B = L.steps, CH = L.chapters;
   const eqEl = $('#eq'), ghostEl = $('#ghosts'), boardEl = $('.board'), cap = $('#cap'), askEl = $('.ask'), scaleEl = $('.scale'), picEl = $('.pic'), cardEl = $('.card'), endEl = $('.end');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('main').classList.toggle('asks', B.some(b => b.ask) && B.some(b => /data-stage=/.test(b.pic || '')));   // pictures that morph: a desktop keeps the question column on every step (player.css), a fixed stage
+  const reduce = window.JetTheme ? JetTheme.reducedMotion() : matchMedia('(prefers-reduced-motion: reduce)').matches;   // the OS setting, or #rm (DESIGN.md §1)
+  $('#lesson-main').classList.toggle('asks', B.some(b => b.ask) && B.some(b => /data-stage=/.test(b.pic || '')));   // pictures that morph: a desktop keeps the question column on every step (player.css), a fixed stage
 
   /* board */
   const subs = t => t.replace(/[₀-₉]/g, c => `<span class="sb">${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}</span>`);
@@ -646,13 +651,18 @@ function start() {
   const synth = window.speechSynthesis || null;
   // recorded narration (docs/lessons/voice/): one Opus clip per say line, embedded in the unit's voice.js, with each sentence's start time
   // for the caption highlight; the browser voice speaks anything without a clip (hints, explain again, feedback)
-  const VO = window.LESSON_VOICE, probe = document.createElement('audio');
-  const clips = VO && VO.clips && probe.canPlayType && probe.canPlayType(VO.mime) ? VO.clips : null;
-  let voice = null, sayTok = 0, timer = 0, clip = null;
+  let VO = window.LESSON_VOICE;
+  const probe = document.createElement('audio'), playable = v => v && v.clips && probe.canPlayType && probe.canPlayType(v.mime) ? v.clips : null;
+  let clips = playable(VO);
+  /* a unit page parses its embedded voice after the first paint (L.voiceLoading; unit.js calls __lesson.setVoice): until
+     then Play reads "Loading the voice…" and is disabled, and the first picture and caption are already drawn (§13) */
+  let voiceWait = !!(ROOT && L.voiceLoading), muted = false;
+  const voiceEvent = k => { if (L.onVoice) try { L.onVoice(k); } catch (e) {} };
+  let voice = null, sayTok = 0, timer = 0, clip = null, sayingRec = false;
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
   if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; } else if (!clips) { $('#voice').checked = false; $('#voice').disabled = true; }
   // testers and automated browsers never speak: ?mute, navigator.webdriver or a headless user agent turn the voice off for good
-  if (/[?&]mute\b/.test(location.search) || navigator.webdriver || /Headless/i.test(navigator.userAgent)) { $('#voice').checked = false; $('#voice').disabled = true; if (synth) synth.cancel(); }
+  if (/[?&]mute\b/.test(location.search) || navigator.webdriver || /Headless/i.test(navigator.userAgent)) { muted = true; $('#voice').checked = false; $('#voice').disabled = true; if (synth) synth.cancel(); }
   const rate = () => +$('#rate').value;
   function hush() { sayTok++; clearTimeout(timer); if (synth) synth.cancel(); if (clip) { clip.onended = clip.onerror = clip.ontimeupdate = null; clip.pause(); clip = null; } }
   // the learner's speed is remembered between visits (storage may be off: then it lasts this visit only)
@@ -660,6 +670,7 @@ function start() {
   $('#rate').addEventListener('input', () => { if (clip) clip.playbackRate = rate(); try { localStorage.setItem('jet-lesson-rate', $('#rate').value); } catch (e) {} });
   function synthSay(text, next, slow) {
     if (!synth) { timer = setTimeout(next, Math.max(1400, text.split(/\s+/).length / (2.7 * rate() * slow) * 1000)); return; }
+    if (slow === 1 && sayingRec) voiceEvent('browser');   // the browser voice reads a line that has (or had) a recording
     const u = new SpeechSynthesisUtterance(text); u.rate = rate() * slow; if (voice) u.voice = voice;
     u.onend = next; u.onerror = next; synth.speak(u);
   }
@@ -676,19 +687,23 @@ function start() {
       else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
     };
     const rec = clips && slow === 1 && clips[text];
+    sayingRec = !!(ROOT && slow === 1 && text === (B[idx] || {}).say && (!clips || rec));   // a step's own line: recorded, or the recordings are absent
     if (!rec || !$('#voice').checked || $('#voice').disabled) return next();
     // the recorded line: the caption follows the sentence start times; if the clip will not play, the browser voice takes over from that sentence
     const a = clip = new Audio(`data:${VO.mime};base64,${rec.a}`); a.playbackRate = rate();
     const at = () => { let k = 0; rec.t.forEach((s, j) => { if (a.currentTime >= s) k = j; }); return k; };
     let on = -1;
-    const fail = () => { if (a !== clip || my !== sayTok) return; clip = null; i = Math.max(0, on); next(); };
+    const fail = () => { if (a !== clip || my !== sayTok) return; clip = null; i = Math.max(0, on); voiceEvent('failed'); next(); };
+    /* a play the learner did not start in this gesture (Auto, a resume) that the browser refuses: stop, and say so (§13) */
+    const refused = e => { if (a !== clip || my !== sayTok) return; if (!(ROOT && e && e.name === 'NotAllowedError')) return fail(); hush(); playing = false; syncPlay(); voiceEvent('blocked'); };
     a.ontimeupdate = () => { const k = at(); if (k !== on) renderCaption(text, on = k); };
     a.onended = () => { if (a !== clip || my !== sayTok) return; clip = null; renderCaption(text); done(); };
-    a.onerror = fail; renderCaption(text, on = 0); a.play().catch(fail);
+    a.onerror = fail; renderCaption(text, on = 0); a.play().catch(refused);
   }
 
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */
   const reveal = (el, top) => requestAnimationFrame(() => {
+    if (ROOT) { if (!ROOT.closest('[hidden]')) (top || el).scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); if (top && top !== el) el.scrollIntoView({ block: 'nearest', behavior: 'auto' }); return; }   // a unit page: the sheet scrolls, never the page
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.getBoundingClientRect().top : innerHeight, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
     if (dstack() && el !== askEl && askEl.contains(el)) return cardTo(el, top || (el.matches('.go') && askEl.querySelector('.fb:not([hidden])')) || el);   // Continue focused: the feedback's first line still first   // a phone's answered card: inside it, the page holds still
     if (docked() && el !== askEl && askEl.contains(el)) {   // the docked question card scrolls inside itself: the picture and the board never move
@@ -715,8 +730,8 @@ function start() {
   /* where a step puts the page: the stage at the top of the screen, or, for a stage lesson on a desktop (board and question
      in their own column beside the picture, player.css), the top of the page, so the title and chapters stay in view and
      the picture has one size from the first paint (fitRoom) */
-  const keepHead = () => $('main').classList.contains('asks') && matchMedia(DOCK + ' and (min-height:700px)').matches;   // a short desktop (under 700 px) needs the header's room for the question card
-  const stageY = () => keepHead() ? 0 : Math.max(0, $('main').getBoundingClientRect().top + scrollY - 8);
+  const keepHead = () => $('#lesson-main').classList.contains('asks') && matchMedia(DOCK + ' and (min-height:700px)').matches;   // a short desktop (under 700 px) needs the header's room for the question card
+  const stageY = () => keepHead() ? 0 : Math.max(0, $('#lesson-main').getBoundingClientRect().top + scrollY - 8);
   const docked = () => !askEl.hidden && !askEl.classList.contains('wide') && matchMedia(DOCK).matches;
   const barSticky = () => getComputedStyle(document.querySelector('.controls')).position === 'sticky';
   /* a phone (or a tablet) keeps the stack: the question heading just above the bar and as much of the picture as fits over
@@ -727,7 +742,7 @@ function start() {
     const hi = Math.min(r.top - 12, pic ? pic.getBoundingClientRect().top - 8 : Infinity);
     let dy = lo > 0 ? Math.min(lo, r.top - 12) : hi < 0 ? Math.max(lo, hi) : 0;
     // arrived by a step (pin): the stage where every other step puts it (go_), so the picture holds still; lower only as far as the heading needs
-    if (pin === true) { dy = $('main').getBoundingClientRect().top - 8; if (lo - dy > 0) dy = Math.min(lo, r.top - 12); }
+    if (pin === true) { dy = $('#lesson-main').getBoundingClientRect().top - 8; if (lo - dy > 0) dy = Math.min(lo, r.top - 12); }
     if (Math.round(dy)) scrollBy({ top: dy, behavior: 'auto' });
   };
   const dockAsk = () => { if (askEl.hidden || askEl.classList.contains('wide')) return;
@@ -894,7 +909,7 @@ function start() {
   const fitRoom = () => {
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.offsetHeight : 0, de = document.documentElement;
     de.style.setProperty('--room', Math.max(160, innerHeight - bar - 24) + 'px'); de.style.setProperty('--bar', bar + 'px');
-    const m = document.querySelector('main'), pe = m && m.querySelector('.pic');   // the picture gets what is left below the board, with the stage scrolled to the top
+    const m = document.querySelector('#lesson-main'), pe = m && m.querySelector('.pic');   // the picture gets what is left below the board, with the stage scrolled to the top
     if (pe && !pe.hidden) { const side = getComputedStyle(m).flexDirection === 'row', above = side ? 0 : pe.offsetTop;   /* layout, not the screen: a FLIP glide in progress does not count */ const under = bar ? 0 : c.offsetHeight;   // a short screen, where the bar scrolls with the page: picture, caption and Next on one screen
       // ...or where it is now, when that is lower: a step opened at its link (or played where it is) keeps the header on screen, and the whole picture still clears the bar.
       // A phone's stacked question is placed by stackAsk instead, and keeps the room it had.
@@ -905,7 +920,7 @@ function start() {
         : bar && !side && !(!askEl.hidden && !docked()) ? Math.max(0, m.getBoundingClientRect().top - 8) : 0;
       const slack = bar && m.classList.contains('asks') && !matchMedia(DOCK).matches ? 16 : 40;   // a stage lesson on a phone: the picture as large as the screen allows, the question below it
       de.style.setProperty('--picroom', Math.max(under ? 200 : 160, innerHeight - bar - under - above - low - slack) + 'px'); }
-    const ae = document.activeElement, ask = document.querySelector('.ask');   // the bar grew (a longer caption): keep the focused answer above it
+    const ae = document.activeElement, ask = askEl;   // the bar grew (a longer caption): keep the focused answer above it
     if (bar && ask && !ask.hidden && ae && ask.contains(ae) && !docked() && !dstack()) { const r2 = ask.querySelector('.row2'), low = ae.id !== 'askq' && r2 && !r2.hidden && r2.getBoundingClientRect().bottom > ae.getBoundingClientRect().bottom ? r2 : ae, r = low.getBoundingClientRect(), top = c.getBoundingClientRect().top; if (r.bottom > top - 8) scrollBy({ top: Math.min(r.bottom - top + 16, ae.getBoundingClientRect().top - 8), behavior: 'auto' }); }   // the answer and its tools (Hint) above the bar
     if (!bar && ae && c.contains(ae)) { const r = ae.getBoundingClientRect(); if (r.bottom > innerHeight - 6) scrollBy({ top: r.bottom - innerHeight + 10, behavior: 'auto' }); }   // a short window: a longer caption never pushes the focused control off screen
   };
@@ -929,14 +944,20 @@ function start() {
      go on (a question answered: as Continue does); or play */
   let heard = -1;   // the step whose line was said to its end since it was shown
   const answered = () => !!(B[idx] && B[idx].ask && work[idx] && work[idx].done);
-  function syncPlay() { $('#play').textContent = playing ? '❚❚ Pause' : ended ? '↺ Replay' : answered() ? '▶ Continue' : heard === idx ? '↺ Replay' : '▶ Play'; }
+  /* no voice at all on a unit page (no recording, no browser voice): Play shows the next line, and the captions are the lesson (§13) */
+  const lineMode = () => !!ROOT && !voiceWait && !clips && !synth;
+  function syncPlay() { const p = $('#play'); p.disabled = voiceWait; if (voiceWait) { p.textContent = 'Loading the voice…'; return; }
+    p.textContent = playing ? '❚❚ Pause' : ended ? '↺ Replay' : answered() ? '▶ Continue' : lineMode() ? '▶ Next line' : heard === idx ? '↺ Replay' : '▶ Play'; }
   /* a picture's words for a screen reader may name the answer only once it is given: data-label-done on the <svg> replaces
      its aria-label when the step's question is answered (and the aria-label comes back on a fresh render) */
   const picAlt = () => { const svg = picEl.querySelector('svg'); if (!svg || svg.dataset.labelDone === undefined) return;
     if (svg.dataset.labelPre === undefined) svg.dataset.labelPre = svg.getAttribute('aria-label') || '';
     svg.setAttribute('aria-label', answered() ? svg.dataset.labelDone : svg.dataset.labelPre); };
+  /* a unit page: the step rides in the route's fragment (#watch&step=9&theme=dark), and only while the Watch is the route */
+  const stepHash = n => { const m = /^#watch(?=$|[&,;])/.exec(location.hash); if (!m) return null; return '#watch&step=' + n + location.hash.slice(6).replace(/(?:^|[&,;])step=\d+/g, '').replace(/^[,;]/, '&'); };
+  const onStep = () => { if (L.onStep) try { L.onStep(idx, ended, B.length); } catch (e) {} };
   function go_(i) {
-    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); renderEnd(true); syncPlay(); return; }
+    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); renderEnd(true); syncPlay(); onStep(); return; }
     heard = -1;
     const was = ended ? null : flipFrom(), same = !ended && Math.max(0, i) === idx;   // Play on the step in view: the page stays where it is
     ended = false; renderEnd(false);
@@ -944,7 +965,7 @@ function start() {
     const b = B[idx];
     const moved = focusAsk;
     renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx); picAlt();
-    try { const h = `#step=${idx + 1}`; if (location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* a page that cannot rewrite its address */ }   // the address follows the step: a reload comes back here
+    try { const h = ROOT ? stepHash(idx + 1) : `#step=${idx + 1}`; if (h && location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* a page that cannot rewrite its address */ }   // the address follows the step: a reload comes back here
     focusAsk = true;
     if (idx === B.length - 1) markEnd();
     fitRoom(); requestAnimationFrame(() => requestAnimationFrame(() => { fitRoom(); if (askReveal) askReveal();
@@ -954,7 +975,7 @@ function start() {
       scrollTo({ top: stageY(), behavior: 'auto' });
       const c = document.querySelector('.controls');   // a short screen, where the bar scrolls with the page: bring the caption and Next into view
       if (getComputedStyle(c).position !== 'sticky') { const r = c.getBoundingClientRect(); if (r.bottom > innerHeight) scrollBy({ top: Math.min(r.bottom - innerHeight + 8, r.top - 8), behavior: 'auto' });
-        const pic = $('main .pic svg'), nx = $('#next');   // then the picture's top back on screen, as far as Next allows
+        const pic = picEl.querySelector('svg'), nx = $('#next');   // then the picture's top back on screen, as far as Next allows
         if (pic && !pic.closest('[hidden]')) { const pt = pic.getBoundingClientRect().top, room = innerHeight - 8 - nx.getBoundingClientRect().bottom; if (pt < 8 && room > 0) scrollBy({ top: -Math.min(8 - pt, room), behavior: 'auto' }); }
         const nb = nx.getBoundingClientRect().bottom; if (nb > innerHeight - 6) scrollBy({ top: nb - innerHeight + 10, behavior: 'auto' }); }   // the focused Next always fully on screen
       const ae = document.activeElement, cta = cardEl.querySelector('a.btn');   // a card's own link (the last step's "Start practising") is where the lesson goes next: focus lands there
@@ -969,7 +990,7 @@ function start() {
     if (playing) speak(b.say, () => { heard = idx; if (!b.ask && playing && $('#auto').checked) return setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1), 500);
       playing = false; syncPlay(); if (!b.ask && idx < B.length - 1) $('#next').classList.add('pulse'); });   // the line is over: Play says so; › invites, except on the last step (its card's link goes on)
     else { hush(); renderCaption(b.say); }
-    syncPlay();
+    syncPlay(); onStep();
     if (was) { fitRoom(); flipTo(was); }
   }
   /* FLIP: the board and the picture glide from where they were on the screen to where the new step puts them (a question
@@ -986,6 +1007,8 @@ function start() {
       el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: MO, easing: 'cubic-bezier(.65,0,.35,1)', id: 'lp-flip' });
     }); };
   $('#play').onclick = () => {
+    if (voiceWait) return;
+    if (lineMode() && !ended) { playing = false; $('#next').click(); return; }   // no voice: the next line, read from the caption
     if (ended) { playing = true; go_(0); return; }
     if (!playing && answered()) { playing = true; go_(idx + 1); return; }   // answered: Play goes on, as Continue
     playing = !playing;
@@ -1018,6 +1041,7 @@ function start() {
     h.textContent = ''; requestAnimationFrame(() => { h.textContent = 'Answer the question to go on. To skip it, use › in the bar.'; }); };   /* emptied first: the same words are said again on a second press */
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (ROOT && (ROOT.closest('[hidden]') || e.target.closest('[role="dialog"],.u-panel'))) return;   // a unit page on another route, or a panel open
     if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest('.ask') && !e.target.closest('input,select,textarea,summary,[contenteditable],.panel,canvas')) {
       e.preventDefault();
       if (e.key === 'ArrowLeft') return go_(ended ? idx : idx - 1);
@@ -1029,18 +1053,23 @@ function start() {
     else if (e.key === 'ArrowLeft') go_(ended ? idx : idx - 1);
   });
   // whatever gets focus inside the lesson is kept clear of the sticky control bar
-  $('main').addEventListener('focusin', e => { if (e.target !== $('main')) reveal(e.target); });
+  $('#lesson-main').addEventListener('focusin', e => { if (e.target !== $('main')) reveal(e.target); });
   $('#tx').onclick = () => { go_(B.length); const d = endEl.querySelector('.transcript'); if (d) { d.open = true; d.querySelector('summary').focus({ preventScroll: true }); reveal(d.querySelector('summary'), d.querySelector('summary')); } };
   if (L.keyHref) { const k = $('.keylink'); k.hidden = false; k.href = L.keyHref; }
   const fromHash = +(location.hash.match(/step=(\d+)/) || [])[1];
   go_(fromHash ? fromHash - 1 : 0);
-  if ($('main').classList.contains('asks') && matchMedia(DOCK).matches && !keepHead()) scrollTo({ top: stageY(), behavior: 'auto' });   // a short desktop: where every step puts the stage, from the first paint
+  if ($('#lesson-main').classList.contains('asks') && matchMedia(DOCK).matches && !keepHead()) scrollTo({ top: stageY(), behavior: 'auto' });   // a short desktop: where every step puts the stage, from the first paint
   /* the first step on load shows its picture whole and still (a build keyed on .at, like the power counting up, is held at its
      end), so Play is the first time it builds: never once on load and again on Play */
   { const svg = picEl.querySelector('svg'); if (svg && !playing) svg.getAnimations({ subtree: true }).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); if (a.animationName && t && Number.isFinite(t.endTime)) { a.currentTime = Math.max(0, t.endTime - 1); a.pause(); } }); }
   /* an address typed or changed by hand (#step=N) goes to that step */
   addEventListener('hashchange', () => { const n = +(location.hash.match(/step=(\d+)/) || [])[1]; if (n >= 1 && n <= B.length && (n - 1 !== idx || ended)) go_(n - 1); });
-  window.__lesson = { L, B, go: go_ };
+  window.__lesson = { L, B, go: go_, idx: () => idx, ended: () => ended,
+    /* unit page (unit.js): pause when the learner leaves #watch (the place is kept); the embedded voice, once parsed; play the
+       step again from its recording ("Try the recording again") */
+    pause: () => { if (playing) { playing = false; hush(); renderCaption(B[idx] ? B[idx].say : ''); syncPlay(); } },
+    setVoice: v => { VO = v; clips = playable(v); voiceWait = false; if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
+    replay: () => { playing = true; go_(idx); }, lineMode };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
 })();

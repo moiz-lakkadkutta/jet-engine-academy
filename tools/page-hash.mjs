@@ -24,6 +24,11 @@
      node tools/page-hash.mjs <page folder> [...]   recompute and write the hashes (e.g. modules/04-inlets-nozzles-acoustics)
      node tools/page-hash.mjs --all                 recompute and write every registered page
      node tools/page-hash.mjs --check               fail if any registered page's hashes are out of date
+
+   Unit pages (tools/pages.json "units", built by tools/build-units.mjs) keep their hashes in their pages.json entry, as
+   they have no page folder: sources = every file in the unit folder (src), out = the built page, deps = every file
+   outside the unit folder that the build inlines (the lesson runtime, the kit files, the embedded fonts).
+     node tools/page-hash.mjs modules/05-turbomachinery/units/m1.html   record one unit page (its "out")
 */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -31,6 +36,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, readRegistry, registeredPages } from './registry.mjs';
+import { buildUnit } from './build-units.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 
@@ -78,6 +84,36 @@ export function computeHashes(folder) {
   return { pj, hash: { sources: hashFiles(expand(pj.sources, `${folder} sources`)), out: hashFiles(expand([pj.entry], `${folder} entry`)), deps } };
 }
 
+/* ---- unit pages: hashes in their tools/pages.json "units" entry ---- */
+const REG = join(ROOT, 'tools/pages.json');
+const unitEntries = () => JSON.parse(readFileSync(REG, 'utf8')).units || [];
+export function computeUnitHashes(u) {
+  const src = u.src.replace(/\/+$/, '') + '/', b = buildUnit(src);
+  const deps = b.used.concat(b.fontFiles).filter(f => !f.startsWith(src));
+  return { sources: hashFiles(expand([src + '**'], `${u.out} sources`)), out: hashFiles(expand([u.out], `${u.out} out`)), deps: hashFiles([...new Set(deps)].sort()) };
+}
+function writeUnit(out) {
+  const text = readFileSync(REG, 'utf8'), reg = JSON.parse(text), u = (reg.units || []).find(x => x.out === out);
+  if (!u) { console.log(`${out}: no entry in tools/pages.json "units"`); process.exitCode = 1; return; }
+  const hash = computeUnitHashes(u);
+  /* rewrite only this entry's "hash" line, so the file keeps its hand layout */
+  const re = new RegExp(`("out":\\s*"${out.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}",\\s*"hash":\\s*)\\{[^}]*\\}`);
+  if (!re.test(text)) throw new Error(`tools/pages.json: the "units" entry for ${out} needs "out" then "hash" on one line`);
+  writeFileSync(REG, text.replace(re, `$1${JSON.stringify(hash).replace(/,/g, ', ').replace(/:/g, ': ')}`));
+  console.log(`hashed ${out}  sources ${hash.sources.slice(0, 12)}  out ${hash.out.slice(0, 12)}  deps ${hash.deps.slice(0, 12)}`);
+}
+function checkUnits() {
+  let stale = 0; const us = unitEntries();
+  for (const u of us) {
+    let h; try { h = computeUnitHashes(u); } catch (e) { stale++; console.log(`FAIL  ${u.out}: ${e.message}`); continue; }
+    const rec = u.hash || {}, diff = ['sources', 'out', 'deps'].filter(k => rec[k] !== h[k]);
+    if (!diff.length) continue;
+    stale++;
+    console.log(`STALE ${u.out}: ${diff.join(', ')} changed since tools/pages.json was recorded. ${diff.includes('out') ? '' : `rebuild with \`node tools/build-units.mjs ${u.unit}\`, then `}update with: node tools/page-hash.mjs ${u.out}`);
+  }
+  return { stale, n: us.length };
+}
+
 function write(folder) {
   const { pj, hash } = computeHashes(folder);
   pj.hash = hash;
@@ -99,7 +135,9 @@ function check() {
     const build = pj.legacy && pj.build && diff.includes('sources') ? `rebuild with \`${pj.build}\`, then ` : '';
     console.log(`STALE ${folder}: ${why} changed since page.json was recorded. ${build}update with: node tools/page-hash.mjs ${folder}`);
   }
-  console.log(stale ? `${stale} of ${n} page(s) have out-of-date hashes` : `${n} pages: sources, out and deps hashes match page.json`);
+  const un = checkUnits();
+  stale += un.stale; n += un.n;
+  console.log(stale ? `${stale} of ${n} page(s) have out-of-date hashes` : `${n} pages: sources, out and deps hashes match page.json (${un.n} unit pages: tools/pages.json)`);
   return stale;
 }
 
@@ -108,6 +146,7 @@ function main(argv) {
   const folders = argv.includes('--all') ? registeredPages(readRegistry()) : argv.filter(a => !a.startsWith('--')).map(a => a.replace(/\/+$/, ''));
   if (!folders.length) { console.log('usage: node tools/page-hash.mjs <page folder> [...] | --all | --check'); process.exitCode = 2; return; }
   for (const f of folders) {
+    if (/\/units\/[^/]+\.html$/.test(f)) { writeUnit(f); continue; }
     if (!existsSync(join(ROOT, f, 'page.json'))) { console.log(`no page.json in ${f}`); process.exitCode = 1; continue; }
     write(f);
   }

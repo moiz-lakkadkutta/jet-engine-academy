@@ -1,0 +1,409 @@
+/* Jet Engine Academy · unit page shell, the "Stage" page (kit/DESIGN.md §13; plan finish-2026-12-20, lane P2).
+   tools/build-units.mjs builds each unit, modules/NN-name/lessons/<unit>/, into one self-contained page,
+   modules/NN-name/units/<unit>.html, and puts this file at the end of its <body>, after the unit's own markup and script.
+   It turns the unit's authored page (sections #check, #watch, #practise, #do, #deep, #gate, details #outcomes and #key)
+   into one routed document:
+     course bar (Back to the owning module's concept) · an always-dark stage (the picture) · one sheet (words and controls)
+     routes: (none) the unit home · #review (the unit's #check) · #watch · #practise · #do · #deep (exam depth, optional)
+   It reads, never changes, the unit's own logic: the parts still run through JetPractice exactly as on the authored page.
+
+   Contract with the build: window.JET_UNIT = { id, title, path, module: { key, short, href }, concept, skills, pre, deep, hub }
+   is set before this file runs. The narrated lesson (window.LESSON) is in the page; its voice is a JSON block,
+   <script type="application/json" id="u-voice">, parsed here after the first paint (the Watch's "Loading" state).
+
+   Unit-id contract and events for the course (lane P2b reads these; nothing here writes kit/course storage):
+     window.JetUnit = { id, path, module, concept, parts(), status() }   path is 'modules/NN-name/units/<id>.html'
+     window 'jet:complete' { detail: { unit: path, id, part: 'review'|'watch'|'practise'|'do'|'unit', from: null, at } }
+       fired once per part the first time this page sees it done (the shape of kit/course's own jet:complete, plus id and part) */
+(function () {
+'use strict';
+const U = window.JET_UNIT, L = window.LESSON, P = window.JetPractice;
+if (!U || !P) return;
+const D = document, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const RM = () => (window.JetTheme ? JetTheme.reducedMotion() : matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (RM()) D.documentElement.classList.add('rm');
+const phone = () => matchMedia('(max-width:599.98px)').matches;   // --bp-phone (600 px)
+
+/* storage: every part still works without it; progress lasts for the open page (§13 "The storage-off notice") */
+const storageOK = (() => { try { const k = '__jet_probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; } })();
+const sget = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const sset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+/* ---------- the unit's own parts, read from its authored markup ---------- */
+const src = $('#main');   // the unit's <main class="wrap">, renamed a div by the build
+const SEC = { review: $('#check'), watch: $('#watch'), practise: $('#practise'), do: $('#do'), deep: $('#deep') };
+const NAMES = { review: 'Review', watch: 'Watch', practise: 'Practise', do: 'Do', deep: 'Exam depth' };
+const PARTS = ['review', 'watch', 'practise', 'do'].filter(k => SEC[k]);
+const ROUTES = [...PARTS, ...(SEC.deep ? ['deep'] : [])];
+const why = k => (SEC[k] && $('.why', SEC[k]) ? $('.why', SEC[k]).textContent : '');
+const minutes = k => { const m = /(?:about|About)\s+(\d+(?:\s*(?:to|–)\s*\d+)?)\s*min/.exec(why(k)) || /(\d+(?:\s*(?:to|–)\s*\d+)?)\s*min\b/.exec(why(k)); return m ? m[1].replace(/\s*–\s*/, ' to ') + ' min' : ''; };
+const doTitle = () => { const h = SEC.do && $('h2', SEC.do); const t = h ? h.textContent.replace(/^\s*\d+\s*·\s*/, '').replace(/^Do:\s*/i, '').trim() : ''; return t ? t[0].toUpperCase() + t.slice(1) : 'The design task'; };
+const preFrom = [...new Set((U.pre || []).map(id => id.split('.')[0]))].join(' and ');
+
+/* ---------- progress, from JetPractice (the unit's own rule: every skill mastered and the design task passed) ---------- */
+function status() {
+  const st = P.state(), done = st.done || {}, sk = U.skills || [];
+  const mastered = sk.filter(id => P.skill(id).mastered).length;
+  const tries = [...sk, ...(U.deep || [])].reduce((a, id) => a + (P.skill(id).tries || 0), 0);
+  const d = { review: !!done[U.id + '.check'], watch: !!done[U.id + '.watch'], practise: sk.length > 0 && mastered === sk.length, do: !!done[U.id + '.design'] };
+  const all = d.practise && d.do;
+  const faded = !all && !!done[U.id + '.mastered'] && sk.some(id => P.skill(id).last === 'faded');
+  const started = PARTS.some(k => d[k]) || tries > 0;
+  return { done: d, mastered, of: sk.length, all, faded, started, next: PARTS.find(k => !d[k]) || null };
+}
+/* when mastered skills come back, in words (the authored page's own phrasing): "tomorrow, 3 skills" */
+function nextReview() {
+  const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5)));
+  if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length;
+  return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`;
+}
+function partLine(k, s) {
+  const t = minutes(k), dot = t ? ' · ' + t : '';
+  if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} questions${preFrom ? ' from ' + preFrom : ''}${dot}`;
+  if (k === 'watch') return s.done.watch ? 'Watched' : `${L && L.chapters ? L.chapters.length + ' chapters' : 'The narrated lesson'}${dot}`;
+  if (k === 'practise') return s.mastered || s.started && s.done.watch ? `${s.mastered} of ${s.of} skills mastered` : `${s.of} skills${dot}`;
+  if (k === 'do') return s.done.do ? 'Passed' : doTitle() + dot;
+  return '';
+}
+
+/* ---------- the page frame ---------- */
+const body = D.body;
+body.classList.add('u-page');
+const backHref = U.module.href, backLabel = `Back to ${U.module.short}${U.concept ? ': ' + U.concept.name : ''}`;
+const hubHref = U.hub;
+const bar = D.createElement('header');
+bar.className = 'cbar'; bar.id = 'u-bar';
+bar.innerHTML = `<a class="ic desk" id="u-hub" href="${esc(hubHref)}" aria-label="Course hub"><span aria-hidden="true">⌂</span></a>
+  <a class="cb-back" id="u-back" href="${esc(backHref)}" aria-label="${esc(backLabel)}"><span aria-hidden="true">‹</span><span class="cb-t">${esc(U.module.short)}</span></a>
+  <span class="cb-title" id="u-title"></span>
+  <button class="ic desk" type="button" id="u-theme" aria-label="Switch to the dark theme"><span aria-hidden="true">◐</span></button>
+  <span class="cb-more phone"><button class="ic" type="button" id="u-more" aria-haspopup="true" aria-expanded="false" aria-controls="u-menu" aria-label="More: course hub, theme"><span aria-hidden="true">⋯</span></button>
+    <span class="cb-menu" id="u-menu" hidden><a href="${esc(hubHref)}">Course hub</a><button type="button" id="u-theme2">Dark theme</button></span></span>`;
+const main = D.createElement('main');
+main.className = 'u-main'; main.id = 'u-main';
+main.innerHTML = `<section class="u-stage" id="u-stage" aria-label="Picture">
+    <p class="u-chap" id="u-chap" hidden></p>
+    <div class="u-snotes" id="u-snotes"></div>
+    <div class="u-fig" id="u-fig"></div>
+    <div class="u-watchstage" id="u-ws" hidden></div>
+    <p class="u-stagecap" id="u-stagecap" aria-live="polite"></p>
+    <div class="u-resume" id="u-resume" role="group" aria-labelledby="u-resq" hidden></div>
+  </section>
+  <section class="u-sheet" id="u-sheet" aria-label="Unit ${esc(U.id)}">
+    <button class="u-handle" id="u-handle" type="button" aria-controls="u-sheet"><span aria-hidden="true"></span></button>
+    <div class="u-scroll" id="u-scroll">
+      <div class="u-notes" id="u-notes"></div>
+      <nav class="u-seg" id="u-seg" aria-label="Parts of the unit" hidden></nav>
+      <div class="u-home" id="u-home"></div>
+      <div class="u-parts-host" id="u-host"></div>
+    </div>
+  </section>
+  <section class="u-panel" id="u-panel" role="dialog" aria-modal="false" aria-labelledby="u-panel-h" hidden></section>`;
+body.prepend(main); body.prepend(bar);
+const skip = D.createElement('a'); skip.className = 'skip'; skip.href = '#u-sheet'; skip.textContent = 'Skip to the unit'; body.prepend(skip);
+src.hidden = true; src.setAttribute('aria-hidden', 'true');
+const stage = $('#u-stage'), sheet = $('#u-sheet'), scroller = $('#u-scroll'), home = $('#u-home'), host = $('#u-host'), seg = $('#u-seg');
+
+/* the parts move from the authored page onto the sheet, one shown at a time */
+const holder = {};
+ROUTES.forEach(k => {
+  const h = D.createElement('div'); h.className = 'u-part'; h.dataset.part = k; h.hidden = true;
+  const sec = SEC[k]; h.appendChild(sec); host.appendChild(h); holder[k] = h;
+  const hd = $('h2', sec); if (hd) { hd.tabIndex = -1; hd.classList.add('u-ph'); }
+});
+/* the Watch: the player mounts on the sheet ([data-lesson-root]); its picture parts go onto the stage (jet:lesson-mount) */
+if (SEC.watch && L) {
+  const m = $('.mount', SEC.watch); m.innerHTML = ''; m.className = 'u-lesson'; m.setAttribute('data-lesson-root', '');
+  L.voiceLoading = !!$('#u-voice');
+  L.back = backHref; L.backLabel = backLabel;
+  const local = h => (typeof h === 'string' ? h.replace(/^(?:\.\/)?index\.html(?=#|$)/, '').replace(/^(?:\.\/)?watch\.html$/, '#watch') || '#' : h);
+  if (L.keyHref) L.keyHref = local(L.keyHref);
+  if (L.next && L.next.href) L.next.href = local(L.next.href);
+  (L.steps || []).forEach(b => { if (b.card && b.card.cta) b.card.cta.href = local(b.card.cta.href); });
+}
+/* links the authored page wrote to its own files: watch.html is the #watch route now */
+$$('a[href="watch.html"]').forEach(a => a.setAttribute('href', '#watch'));
+
+/* ---------- theme ---------- */
+const themeSync = () => { const dark = window.JetTheme ? JetTheme.current() === 'dark' : false, t = `Switch to the ${dark ? 'light' : 'dark'} theme`;
+  $('#u-theme').setAttribute('aria-label', t); $('#u-theme').title = t; $('#u-theme2').textContent = dark ? 'Light theme' : 'Dark theme'; };
+const toggleTheme = () => { if (window.JetTheme) JetTheme.toggle(); themeSync(); };
+$('#u-theme').onclick = toggleTheme; $('#u-theme2').onclick = () => { toggleTheme(); closeMenu(); };
+if (window.JetTheme) JetTheme.subscribe(themeSync); themeSync();
+const menu = $('#u-menu'), more = $('#u-more');
+const closeMenu = (focus) => { menu.hidden = true; more.setAttribute('aria-expanded', 'false'); if (focus) more.focus(); };
+more.onclick = () => { const open = menu.hidden; menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) $('a, button', menu).focus(); };
+menu.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(true); } });
+D.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.cb-more')) closeMenu(); });
+
+/* the travelling fragment (#jp=…&deck=…, kit/course) on the course links, refreshed when one is followed */
+const carry = a => { if (!window.JetCourse || !JetCourse.fragment) return; try { const base = a.getAttribute('href').split('#'); const own = base[1] ? Object.fromEntries(base[1].split('&').map(p => p.split('=')).filter(p => p[0] && p[0] !== 'jp' && p[0] !== 'deck').map(([k, v]) => [k, decodeURIComponent(v || '')])) : null; a.setAttribute('href', base[0] + JetCourse.fragment(own)); } catch (e) {} };
+[$('#u-back'), $('#u-hub'), $('a', menu)].forEach(a => { carry(a); a.addEventListener('pointerdown', () => carry(a)); a.addEventListener('keydown', e => { if (e.key === 'Enter') carry(a); }); });
+
+/* ---------- notices: one line, dismissible, never a modal (§8 pattern) ---------- */
+const shown = new Set();
+function notice(where, key, html, { once = true } = {}) {
+  if (once && shown.has(key)) return; shown.add(key);
+  const box = where === 'stage' ? $('#u-snotes') : $('#u-notes');
+  $$(`[data-n="${key}"]`, box).forEach(n => n.remove());
+  const n = D.createElement('div'); n.className = 'notice' + (where === 'stage' ? ' stage' : ''); n.dataset.n = key; n.setAttribute('role', 'status');
+  n.innerHTML = `<p>${html}</p><button class="x" type="button" aria-label="Dismiss this notice">×</button>`;
+  $('.x', n).onclick = () => { const f = n.contains(D.activeElement); n.remove(); if (f) (route() === 'watch' ? $('#play') : $('#u-seg a[aria-current], #u-home .btn.primary, #u-scroll a, #u-scroll button'))?.focus(); };
+  box.appendChild(n); return n;
+}
+const dropNotice = key => $$(`[data-n="${key}"]`).forEach(n => n.remove());
+if (!storageOK) notice('sheet', 'storage', 'Your progress can’t be saved in this browser, so it lasts until you close this page.');
+
+/* ---------- the stage: what it shows on each route ---------- */
+const fig = $('#u-fig'), ws = $('#u-ws'), cap = $('#u-stagecap');
+const hookSVG = L && L.steps && L.steps.find(b => b.pic) ? L.steps.find(b => b.pic).pic : '';
+function showFigure(svgText, label) {
+  fig.hidden = false; ws.hidden = true;
+  if (fig.dataset.src !== svgText) {
+    fig.innerHTML = svgText || ''; fig.dataset.src = svgText || '';
+    const svg = $('svg', fig);
+    if (svg) $$('[data-at]', svg).forEach(e => e.classList.add('at'));
+  }
+  const svg = $('svg', fig);
+  if (svg) settle(svg);   // every time: a picture shown again after display:none starts its CSS animations over
+  cap.textContent = label || (svg && (svg.getAttribute('aria-label') || ($('title', svg) || {}).textContent)) || '';
+}
+/* a picture shown still: built whole, cropped to what it draws, its count-ups at their end and its loops paused */
+function settle(svg) {
+  const run = () => { if (!svg.isConnected) return; if (window.LP && LP.crop) try { LP.crop(svg); } catch (e) {}
+    void svg.getBoundingClientRect();
+    (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); else a.pause(); } catch (e) {} });
+    if (svg.pauseAnimations) try { svg.pauseAnimations(); } catch (e) {} };
+  run(); requestAnimationFrame(run);
+}
+/* a picture from the active part (the design task's live model, a problem's triangle) is shown large on the stage */
+let mirrorFrom = null, mirrorObs = null;
+function mirror(k) {
+  if (mirrorObs) { mirrorObs.disconnect(); mirrorObs = null; }
+  if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = null;
+  const part = holder[k]; if (!part || k === 'watch') return false;
+  const sync = () => {
+    const el = $$('.dpic, .item .pic', part).find(e => $('svg', e) && !e.closest('[hidden]'));
+    if (el !== mirrorFrom) { if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = el || null; if (el) el.classList.add('u-mirrored'); }
+    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.innerHTML = el.innerHTML; const svg = $('svg', fig); if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
+      cap.textContent = k === 'do' ? (($('.sum', part) || {}).textContent || (svg && svg.getAttribute('aria-label')) || 'The live model.') : (svg && svg.getAttribute('aria-label')) || ''; }
+    else showFigure(hookSVG);
+  };
+  mirrorObs = new MutationObserver(() => requestAnimationFrame(sync));
+  mirrorObs.observe(part, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+  sync(); return true;
+}
+
+/* ---------- the Watch on the stage ---------- */
+let watchMounted = false;
+D.addEventListener('jet:lesson-mount', () => {
+  const root = $('[data-lesson-root]');
+  ['.card', '.board', '.scale', '.pic'].forEach(s => { const e = $(s, root); if (e) ws.appendChild(e); });
+  /* after .pic, a stand-in for the question's Continue: ".pic:has(~ .ask .go:not([hidden]))" (kit/lesson/pics.js), a picture's
+     answered look, still matches on the stage. It becomes an .ask only once the player has found its own (after start) */
+  const mi = D.createElement('div'); mi.id = 'u-mirror'; mi.hidden = true; mi.setAttribute('aria-hidden', 'true'); mi.innerHTML = '<button class="go" tabindex="-1" hidden></button>';
+  ws.appendChild(mi); queueMicrotask(() => { mi.classList.add('ask'); mirrorGo(); });
+  const c = $('.caption', root); if (c) { c.classList.add('u-cap'); ws.after(c); }
+  watchMounted = true;
+});
+/* reduced motion (§13): the part the voice is on gets a still dashed ring in the accent; the player marks it .lp-hi */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function rings() {
+  $$('.u-ring', ws).forEach(r => r.remove());
+  $$('.pic svg .lp-hi', ws).forEach(el => { try { const b = el.getBBox(); if (!b.width && !b.height) return; const p = 5, r = D.createElementNS(SVGNS, 'rect');
+    [['x', b.x - p], ['y', b.y - p], ['width', b.width + 2 * p], ['height', b.height + 2 * p], ['rx', 6]].forEach(([k, v]) => r.setAttribute(k, v));
+    r.setAttribute('class', 'u-ring'); r.setAttribute('aria-hidden', 'true'); const t = el.getAttribute('transform'); if (t) r.setAttribute('transform', t); el.after(r); } catch (e) {} });
+}
+if (RM()) new MutationObserver(ms => { if (ms.some(m => m.attributeName === 'class' && m.target.classList && (m.target.classList.contains('lp-hi') || /\blp-hi\b/.test(m.oldValue || '')))) rings(); })
+  .observe(ws, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+/* the mirror's Continue follows the real one, so a picture's answer styles still match on the stage */
+function mirrorGo() { const real = $('[data-lesson-root] .ask .go'), m = $('#u-mirror .go'); if (m) m.hidden = !real || real.hidden || !!real.closest('.ask[hidden]'); }
+new MutationObserver(mirrorGo).observe(host, { subtree: true, attributes: true, attributeFilter: ['hidden'], childList: true });
+
+/* the chapter label, the saved place and the end of the Watch */
+const PLACE = 'jet-lesson-place';
+const savedPlace = () => { try { const o = JSON.parse(sget(PLACE) || '{}'); return o && typeof o[U.id] === 'number' ? o[U.id] : null; } catch (e) { return null; } };
+const savePlace = i => { if (!storageOK) return; try { const o = JSON.parse(sget(PLACE) || '{}') || {}; o[U.id] = i; sset(PLACE, JSON.stringify(o)); } catch (e) {} };
+if (L) L.onStep = (i, ended, n) => {
+  const ch = $('#u-chap'), b = L.steps[i];
+  if (ended || !b) { ch.hidden = true; savePlace(n); }
+  else { ch.hidden = route() !== 'watch'; ch.textContent = `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`; savePlace(i); }
+  const c = $('.u-cap'); if (c) c.hidden = !!ended;
+  if (route() === 'watch') { ws.hidden = !!ended && !$('.pic:not([hidden]) svg, .card:not([hidden])', ws); fig.hidden = !ws.hidden; if (!ws.hidden) cap.textContent = ''; else showFigure(hookSVG); }
+};
+/* voice states (§13 "Watch states"): one line on the stage, dismissible */
+if (L) L.onVoice = k => {
+  if (k === 'blocked') notice('stage', 'blocked', 'Your browser paused the voice until you press Play.', { once: false });
+  else if (k === 'failed') { const n = notice('stage', 'fallback', 'The recorded voice didn’t load, so your browser’s voice is reading instead. <button type="button" class="link" data-retry>Try the recording again</button>');
+    if (n) $('[data-retry]', n).onclick = () => { n.remove(); window.__lesson && __lesson.replay(); }; }
+  else if (k === 'browser') notice('stage', 'fallback', 'The recorded voice didn’t load, so your browser’s voice is reading instead.');
+};
+function voiceLoaded() {
+  const el = $('#u-voice'); let v = null;
+  if (el) try { v = JSON.parse(el.textContent); } catch (e) { console.warn('VOICE_PARSE: the embedded voice did not parse; the browser voice reads instead', e); }
+  const meter = $('#u-meter'); if (meter) { meter.firstChild.style.width = '100%'; setTimeout(() => meter.remove(), 400); }
+  if (window.__lesson && __lesson.setVoice) __lesson.setVoice(v);
+  if (window.__lesson && __lesson.lineMode && __lesson.lineMode()) notice('stage', 'novoice', 'This browser has no voice, so the captions carry the lesson.');
+}
+
+/* the resume card: on arriving at #watch with a saved place that is not step 1 and not the end (§13) */
+let resumeAsked = false;
+function maybeResume() {
+  if (resumeAsked || !window.__lesson || !storageOK) return; resumeAsked = true;
+  if (/(?:^#|[&,;])step=\d+/.test(location.hash)) return;   // a link to a step goes there
+  const i = savedPlace(), n = L.steps.length;
+  if (i == null || i <= 0 || i >= n) return;
+  const b = L.steps[i], card = $('#u-resume');
+  card.innerHTML = `<p id="u-resq"><strong>Pick up where you left off?</strong><br><span class="mono">Step ${i + 1} of ${n}</span> · ${esc(L.chapters[b.ch])}</p><div class="u-row"><button class="btn primary" type="button" data-r="1">Resume</button><button class="btn" type="button" data-r="0">Start over</button></div>`;
+  card.hidden = false;
+  const close = go => { card.hidden = true; __lesson.go(go); $('#play').focus({ preventScroll: true }); };
+  $('[data-r="1"]', card).onclick = () => close(i); $('[data-r="0"]', card).onclick = () => close(0);
+  card.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); card.hidden = true; $('#play').focus(); } });
+  setTimeout(() => $('[data-r="1"]', card).focus({ preventScroll: true }), 0);
+}
+
+/* ---------- panels: the transcript and the symbols, in the sheet's place (§5, "one sheet open at a time") ---------- */
+const panel = $('#u-panel');
+let panelOpener = null;
+function openPanel(title, html, opener) {
+  panelOpener = opener || D.activeElement;
+  panel.innerHTML = `<div class="u-ph-row"><h2 id="u-panel-h" tabindex="-1">${esc(title)}</h2><button class="btn" type="button" data-close>Close</button></div><div class="u-pbody">${html}</div>`;
+  panel.hidden = false; sheet.classList.add('u-under');
+  $('[data-close]', panel).onclick = closePanel;
+  $('#u-panel-h').focus();
+}
+function closePanel() { if (panel.hidden) return; panel.hidden = true; sheet.classList.remove('u-under'); const o = panelOpener; panelOpener = null; if (o && D.contains(o) && !o.closest('[hidden]')) o.focus(); else $('#u-seg a[aria-current]')?.focus(); }
+panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel(); } });
+const transcriptHTML = () => L.chapters.map((c, k) => `<h3>${k + 1} · ${esc(c)}</h3>${L.steps.filter(b => b.ch === k).map(b => `<p>${b.say}</p>${b.more ? `<p class="more"><strong>Explained again:</strong> ${b.more}</p>` : ''}${b.ask ? `<p class="q"><strong>Question.</strong> ${b.ask.q}${b.ask.choices ? ' (' + b.ask.choices.join(' / ') + ')' : ''}</p><p class="q"><strong>Answer.</strong> ${b.ask.why}</p>` : ''}`).join('')}`).join('') + ((L.sources || []).length ? `<p class="srcs"><strong>Sources.</strong> ${L.sources.join(' · ')}</p>` : '');
+const keyEl = $('#key');
+const openSymbols = opener => { if (keyEl) openPanel(($('summary', keyEl) || {}).textContent || 'Symbols', $$(':scope > :not(summary)', keyEl).map(e => e.outerHTML).join(''), opener); };
+D.addEventListener('click', e => {
+  const tx = e.target.closest('#tx'); if (tx && sheet.contains(tx)) { e.preventDefault(); e.stopImmediatePropagation(); openPanel('Transcript', transcriptHTML(), tx); return; }
+  const k = e.target.closest('a[href="#key"]'); if (k) { e.preventDefault(); openSymbols(k); }
+}, true);
+
+/* ---------- the parts control (on a route) and the unit home ---------- */
+function renderSeg(r, s) {
+  seg.innerHTML = PARTS.map((k, i) => { const done = s.done[k];
+    return `<a href="#${k}"${k === r ? ' aria-current="page"' : ''}${done ? ' class="done"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span>${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}</a>`; }).join('');
+  seg.hidden = false;
+}
+function primaryFor(s) {
+  if (!s.started) return { href: '#' + PARTS[0], label: 'Start the unit' };
+  if (s.next) return { href: '#' + s.next, label: `Continue: ${NAMES[s.next]}` };
+  return { href: '#' + PARTS[PARTS.length - 1], label: `Continue: ${NAMES[PARTS[PARTS.length - 1]]}` };
+}
+const lede = $('#lede'), gate = $('#gate'), due = $('#due');
+function renderHome() {
+  const s = status(), nr = nextReview(), dueN = P.due().length;
+  const res = gate ? $('.res', gate) : null;
+  let top;
+  if (s.all) {
+    top = `<div class="endsc"><div class="seal" aria-hidden="true">✓</div><h1 class="u-h1 serif" id="u-h">Unit mastered</h1>
+      <p>Each skill comes back for review after 1, 3, 10, 30 and 60 days.${nr && storageOK ? ` <strong>Next review: ${esc(nr)}.</strong>` : ''}</p>${res ? `<p class="u-res">${res.innerHTML}</p>` : ''}
+      <div class="acts"><a class="btn primary" href="${esc(backHref)}" data-course>Back to ${esc(U.module.short)}</a>${SEC.deep ? '<a class="btn" href="#deep">Exam depth (optional)</a>' : ''}</div></div>`;
+  } else {
+    const pr = s.faded && dueN ? { href: due ? due.getAttribute('href') : '#practise', label: `Review ${dueN} skill${dueN > 1 ? 's' : ''}` } : primaryFor(s);
+    top = `<p class="u-eyebrow">Unit ${esc(U.id)} · ${esc(U.module.short)}</p><h1 class="u-h1 serif" id="u-h">${esc(U.title)}</h1>
+      ${s.faded ? '<p class="u-faded"><strong>Unit mastered earlier; some skills have faded.</strong></p>' : ''}
+      <p class="u-hook">${lede ? lede.innerHTML : ''}</p>
+      <a class="btn primary wide" id="u-primary" href="${esc(pr.href)}">${esc(pr.label)}</a>`;
+  }
+  const rows = PARTS.map((k, i) => { const done = s.done[k], nxt = !s.all && k === (s.started ? s.next : PARTS[0]);
+    return `<li><a class="u-prow" href="#${k}"${nxt ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : String(i + 1).padStart(2, '0')}</span><span class="t"><span class="nm">${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}${nxt ? ' <span class="nx">Up next</span>' : ''}</span><span class="sl">${esc(partLine(k, s))}</span></span><span class="cv" aria-hidden="true">›</span></a></li>`; }).join('');
+  const dueRow = due && !due.hidden && storageOK && !(s.faded && dueN) ? `<p class="u-due"><a href="${esc(due.getAttribute('href'))}">${due.innerHTML}</a></p>` : '';
+  home.innerHTML = `${top}${dueRow}<h2 class="vh">Parts of the unit</h2><ol class="u-plist">${rows}</ol><div class="u-dis" id="u-dis"></div>`;
+  /* the closed disclosures: the authored page's own (outcomes, textbook map and notation; symbols), and its progress */
+  const dis = $('#u-dis');
+  [$('#outcomes'), keyEl].filter(Boolean).forEach(d => { d.classList.add('dis'); dis.appendChild(d); });
+  if (gate) { let g = $('#u-gate-d'); if (!g) { g = D.createElement('details'); g.id = 'u-gate-d'; g.className = 'dis'; g.innerHTML = '<summary>Your progress</summary>'; } g.appendChild(gate); dis.appendChild(g); }
+  $$('a[data-course]', home).forEach(carry);
+}
+
+/* ---------- routes: one document, four parts (§13) ---------- */
+const route = () => { const r = (location.hash.slice(1).split(/[&,;]/)[0] || '').trim(); return r === 'check' ? 'review' : ROUTES.includes(r) ? r : 'home'; };
+let current = null, lastStatus = null;
+function apply(fromNav) {
+  const r = route(), s = status();
+  closePanel();
+  if (r !== 'watch' && window.__lesson && __lesson.pause) __lesson.pause();
+  ROUTES.forEach(k => { holder[k].hidden = k !== r; });
+  home.hidden = r !== 'home';
+  sheet.setAttribute('aria-label', r === 'home' ? `Unit ${U.id}: ${U.title}` : `${NAMES[r]} · unit ${U.id}`);
+  if (r === 'home') { seg.hidden = true; renderHome(); } else renderSeg(r, s);
+  /* the title: the unit's on the home; "<Part> · <unit id>" on a route (§13), and the document title follows */
+  $('#u-title').textContent = r === 'home' ? U.title : `${NAMES[r]} · ${U.id}`;
+  D.title = r === 'home' ? `${U.id} · ${U.title}` : `${NAMES[r]} · ${U.id} · ${U.title}`;
+  body.dataset.route = r;
+  /* the stage */
+  $('#u-resume').hidden = true;
+  if (r === 'watch') { ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => LP.crop(wsvg)); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length); }
+  else { $('#u-chap').hidden = true; if (!mirror(r)) showFigure(hookSVG); }
+  if (r !== 'watch') ['blocked', 'fallback', 'novoice'].forEach(dropNotice);
+  /* a part that waits behind its start button (the authored page's "Start the check", "Open the design task") opens */
+  if (r !== 'home' && r !== 'watch') { const b = $('.mount > button.btn.primary:only-child', SEC[r]); if (b) b.click(); }
+  /* focus and scroll: the part's heading, the top of the sheet (§13); after the part's own focus (a practice card puts focus
+     in its answer box on the next frame), so the learner starts at the top of the part */
+  scroller.scrollTop = 0;
+  const top = () => { scroller.scrollTop = 0; if (!fromNav) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
+    if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+  top(); requestAnimationFrame(() => requestAnimationFrame(() => { if (current === r) top(); }));
+  if (r === 'watch') { maybeResume(); }
+  current = r; lastStatus = s;
+  if (phone() && fromNav && snap === 'peek') setSnap('half');
+}
+addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
+/* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
+addEventListener('hashchange', () => { if (location.hash === '#key') { history.replaceState(null, '', location.pathname + location.search + '#' + (current === 'home' ? '' : current)); openSymbols(); } }, true);
+
+/* progress changes: the parts, the home and the course events */
+const fired = new Set();
+const atDate = () => new Date().toISOString().slice(0, 10);
+const fire = part => { if (fired.has(part)) return; fired.add(part); try { dispatchEvent(new CustomEvent('jet:complete', { detail: { unit: U.path, id: U.id, part, from: null, at: atDate() } })); } catch (e) {} };
+{ const s0 = status(); PARTS.forEach(k => { if (s0.done[k]) fired.add(k); }); if (s0.all) fired.add('unit'); }
+P.on(() => {
+  const s = status();
+  PARTS.forEach(k => { if (s.done[k]) fire(k); }); if (s.all) fire('unit');
+  if (current === 'home') renderHome(); else if (current) renderSeg(current, s);
+});
+
+/* ---------- the bottom sheet on a phone: peek, half, full (§5) ---------- */
+const SNAPS = ['peek', 'half', 'full'];
+let snap = 'half', cycleUp = true;
+function setSnap(v) {
+  snap = v; sheet.dataset.snap = v;
+  const h = $('#u-handle'); h.setAttribute('aria-label', `Sheet: ${v === 'peek' ? 'lowered' : v === 'half' ? 'half height' : 'full height'}. Press to change`);
+  D.documentElement.style.setProperty('--u-sheet-h', snapPx(v) + 'px');
+}
+const vh = () => innerHeight;
+const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
+const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(vh() * 0.5) : Math.round(vh() - barH());
+$('#u-handle').onclick = () => { const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n]); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
+/* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
+{ const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
+  hd.addEventListener('pointerdown', e => { if (!phone()) return; y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); moved = false; hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
+  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; D.documentElement.style.setProperty('--u-sheet-h', Math.max(120, Math.min(vh() - barH(), h0 - dy)) + 'px'); });
+  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return;
+    const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
+    const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
+    setSnap(pick); hd.addEventListener('click', ev => ev.stopImmediatePropagation(), { once: true, capture: true }); };
+  hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
+addEventListener('resize', () => setSnap(snap));
+setSnap('half');
+
+/* ---------- the unit-id contract ---------- */
+window.JetUnit = Object.freeze({ id: U.id, path: U.path, module: U.module.key, concept: U.concept ? U.concept.id : null, parts: () => PARTS.slice(), status });
+
+/* ---------- start ---------- */
+apply(false);
+/* the voice: parsed after the first paint, so the bar, the parts and the first picture never wait for it */
+if (L && $('#u-voice')) {
+  const capEl = () => $('.u-cap');
+  const m = D.createElement('div'); m.className = 'u-meter'; m.id = 'u-meter'; m.setAttribute('role', 'progressbar'); m.setAttribute('aria-label', 'Loading the voice'); m.innerHTML = '<i></i>';
+  D.addEventListener('jet:lesson-mount', () => { const c = capEl(); if (c) c.after(m); });
+  const go = () => { requestAnimationFrame(() => { m.firstChild.style.width = '60%'; setTimeout(voiceLoaded, 30); }); };
+  if (D.readyState === 'complete') setTimeout(go, 0); else addEventListener('load', () => setTimeout(go, 0));
+} else if (L) addEventListener('load', () => setTimeout(voiceLoaded, 0));
+if (L) addEventListener('DOMContentLoaded', () => { if (current === 'watch') apply(false); });
+})();

@@ -49,6 +49,10 @@ const steps = [
   ['kit/sim Workshop adapter (d10a)', ['kit/sim/test/workshop.test.js'], { counted: true }],
   ['experimental engines lab physics', ['simulator/experimental/test/run.js']],
   ['sandbox physics self-test', ['simulator/sandbox/src/sandbox-physics.js']],
+  /* unit pages (tools/build-units.mjs, kit/DESIGN.md §13): the 2 MB budget, the embedded fonts cover every character,
+     no "runtime=" in a built page, every unit registered, on planted pages and on every unit; build.mjs --check below
+     also fails on a stale unit page */
+  ['unit pages: budget, glyphs, no runtime=, registered', ['tools/build-units.mjs', '--self-test'], { counted: true }],
   ['built pages up to date', ['tools/build.mjs', '--check']],
   /* page registry: every page folder (knowledge-tree, modules/*, simulator/* but core, hub) has an entry and a page.json */
   ['page registry folder glob and exclusions', ['tools/registry.mjs', '--self-test']],

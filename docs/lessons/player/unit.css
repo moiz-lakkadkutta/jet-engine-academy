@@ -1,0 +1,274 @@
+/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; docs/lessons/player/unit.js builds the frame).
+   Loaded after player.css. Tokens only. The stage is always dark; the sheet, the course bar and panels follow the theme.
+   player.css was written for a dark page: inside the sheet its ink tokens are remapped to the sheet's, so the Watch
+   controls, the questions and the practice cards follow the light or dark theme without a second set of rules. */
+
+/* ---- the page: a course bar over a fixed stage and one sheet; the window itself never scrolls ---- */
+html:has(body.u-page){height:100%;overflow:hidden}
+body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--stage);color:var(--ink);font-family:var(--f-ui);font-size:var(--fs-body);line-height:1.5;-webkit-font-smoothing:antialiased;--u-sheet-w:clamp(var(--side-min),30vw,var(--side-max))}
+.u-page *,.u-page *::before,.u-page *::after{box-sizing:border-box}
+.u-page a{color:inherit;text-underline-offset:3px}
+.u-page :focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--r-s)}
+/* a heading that takes focus on a route change (tabindex -1) shows no ring: it is a place to start reading, not a control */
+.u-page :is(h1,h2)[tabindex="-1"]:focus{outline:none;box-shadow:none}
+.u-page .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.u-page .skip{position:fixed;left:var(--sp-3);top:-80px;z-index:var(--z-dialog);background:var(--surface);color:var(--s-ink);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m)}
+.u-page .skip:focus{top:var(--sp-2)}
+.u-page .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---- the sheet's tokens: player.css's dark-page inks become the sheet's, in both themes ---- */
+.u-sheet,.u-panel,.cbar{--ink:var(--s-ink);--ink-2:var(--s-ink-2);--ink-3:var(--s-ink-3);--line:var(--s-line);--stage:var(--sheet);--stage-raise:var(--surface);--stage-glow:var(--tile);--accent-text:var(--s-accent-text);color:var(--s-ink);background:var(--sheet)}
+/* pictures drawn on the sheet (a problem's triangle, the design task's model before it moves to the stage) keep the sheet's inks */
+.u-sheet .pic svg text{fill:var(--s-ink)}
+
+/* ---- course bar (§6, unit-page row of §13) ---- */
+.cbar{position:fixed;top:0;left:0;right:0;z-index:var(--z-bar);height:var(--bar-h);display:flex;flex-wrap:nowrap;align-items:center;gap:var(--sp-1);padding:0 var(--sp-2);border-bottom:var(--s-border)}
+.cbar .ic{width:var(--ctl-h);height:var(--ctl-h);min-height:var(--ctl-h);display:inline-grid;place-items:center;border-radius:var(--r-s);border:0;background:none;color:var(--s-ink);text-decoration:none;cursor:pointer;font-size:18px;padding:0;flex:none}
+.cbar .ic:hover{background:var(--tile)}
+.cbar .cb-back{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl-h);padding:0 var(--sp-3) 0 var(--sp-2);border-radius:var(--r-pill);color:var(--s-ink);text-decoration:none;font-size:var(--fs-min);font-weight:500;max-width:46%;flex:none}
+.cbar .cb-back:hover{background:var(--tile)}
+.cbar .cb-back .cb-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar .cb-title{flex:1;min-width:0;text-align:center;font-size:var(--fs-min);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar .desk{display:none}
+.cbar .cb-more{position:relative;flex:none}
+.cbar .cb-menu{position:absolute;right:0;top:calc(var(--ctl-h) + 4px);z-index:var(--z-panel);display:grid;min-width:200px;padding:var(--sp-1);border-radius:var(--r-m);background:var(--surface);border:var(--s-border);box-shadow:var(--shadow-pop)}
+.cbar .cb-menu[hidden]{display:none}
+.cbar .cb-menu a,.cbar .cb-menu button{display:flex;align-items:center;min-height:var(--ctl-h);padding:0 var(--sp-3);border:0;background:none;border-radius:var(--r-s);color:var(--s-ink);text-decoration:none;font:inherit;font-size:var(--fs-body);text-align:left;cursor:pointer}
+.cbar .cb-menu a:hover,.cbar .cb-menu button:hover{background:var(--tile)}
+@media (min-width:600px){.cbar{padding:0 var(--sp-4)}.cbar .desk{display:inline-grid}.cbar .phone{display:none}}
+
+/* ---- buttons, links and notices on the sheet (the mockups' parts, design/units/_mock.css) ---- */
+.u-page .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:inherit;font-weight:500;font-size:var(--fs-body);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background var(--t-fast) var(--ease-out),transform var(--t-fast) var(--ease-out)}
+.u-page .btn:hover{background:var(--tile)}
+.u-page .btn:active{transform:scale(.98)}
+.u-page .btn.primary{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink);font-weight:600}
+.u-page .btn.primary:hover{background:var(--s-ink);opacity:.9}
+.u-page .btn.wide{width:100%}
+.u-page .btn:disabled{opacity:.5;cursor:default;transform:none}
+.u-page .link{background:none;border:0;padding:0 var(--sp-1);min-height:var(--ctl-h);color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;font-size:var(--fs-min);display:inline-flex;align-items:center}
+.u-page .notice{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-1) var(--sp-2) var(--sp-4);border-radius:var(--r-m);background:var(--tile);color:var(--s-ink);font-size:var(--fs-min);line-height:1.4;margin:0 0 var(--sp-3)}
+.u-page .notice p{margin:0;flex:1}
+.u-page .notice .x{width:var(--ctl-h);height:var(--ctl-h);flex:none;border:0;background:none;border-radius:var(--r-s);cursor:pointer;color:var(--s-ink-2);font-size:20px;line-height:1}
+.u-page .notice .x:hover{background:var(--sheet)}
+.u-page .notice.stage{background:var(--ctl);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line)}
+.u-page .notice.stage .x{color:var(--ink-2)}
+.u-page .notice.stage .x:hover{background:var(--stage-glow)}
+
+/* ---- layout: desktop (a side sheet on the right) ---- */
+.u-main{position:fixed;top:var(--bar-h);left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) var(--u-sheet-w);grid-template-rows:minmax(0,1fr);align-items:stretch;justify-content:stretch;justify-items:stretch;padding:0;min-height:0;gap:0}
+.u-stage{position:relative;grid-column:1;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:var(--stage);color:var(--ink);padding:var(--sp-5) var(--sp-6)}
+.u-sheet{position:relative;grid-column:2;min-height:0;display:flex;flex-direction:column;border-left:var(--s-border);z-index:var(--z-sheet)}
+.u-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-5) var(--sp-5) var(--sp-6);scrollbar-width:thin;scrollbar-color:var(--s-line) transparent}
+.u-handle{display:none}
+.u-panel{position:fixed;top:var(--bar-h);right:0;bottom:0;width:max(var(--u-sheet-w),min(480px,40vw));z-index:var(--z-panel);overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-5);border-left:var(--s-border);box-shadow:var(--shadow-pop)}
+.u-panel[hidden]{display:none}
+.u-sheet.u-under{visibility:hidden}
+
+/* ---- layout: phone (below 600 px; --bp-phone): the stage under the bar, the bottom sheet at half by default ---- */
+@media (max-width:599.98px){
+  .u-main{display:block}
+  .u-stage{position:fixed;top:var(--bar-h);left:0;right:0;bottom:calc(var(--u-sheet-h,50vh) - var(--r-l));padding:var(--sp-3) var(--sp-4) calc(var(--r-l) + var(--sp-3))}
+  .u-sheet{position:fixed;left:0;right:0;bottom:0;height:var(--u-sheet-h,50vh);max-height:calc(100dvh - var(--bar-h));border-left:0;border-top:var(--s-border);border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.35);transition:height var(--t-sheet) var(--ease-out)}
+  .u-sheet.u-drag{transition:none}
+  .u-handle{display:grid;place-items:center;flex:none;width:var(--ctl-h);height:var(--ctl-h);margin:-4px auto -8px;border:0;background:none;cursor:grab;touch-action:none;border-radius:var(--r-s)}
+  .u-handle span{display:block;width:36px;height:4px;border-radius:2px;background:var(--s-ink-3)}
+  .u-scroll{padding:var(--sp-2) var(--sp-4) var(--sp-6)}
+  .u-panel{left:0;width:auto;border-left:0;box-shadow:none}
+  .u-sheet[data-snap="full"]{border-radius:0}
+}
+
+/* ---- the stage: a picture, its caption, the chapter label, state notices and the resume card ---- */
+.u-chap{margin:0 0 var(--sp-2);font-size:var(--fs-min);color:var(--ink-3);letter-spacing:.01em}
+.u-chap[hidden]{display:none}
+.u-snotes{position:absolute;top:var(--sp-3);left:var(--sp-4);right:var(--sp-4);z-index:var(--z-hint);display:grid;gap:var(--sp-2)}
+.u-snotes .notice{margin:0}
+.u-fig{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.u-fig[hidden]{display:none}
+.u-fig svg{display:block;width:100%;height:100%;max-height:100%;max-width:min(100%,880px)}
+.u-fig svg text{fill:var(--ink);font-family:var(--f-ui);font-size:15px}
+.u-fig svg .serif{font-family:var(--f-serif);font-style:italic;font-size:20px}
+.u-fig svg .acc{fill:var(--accent-text)}
+.u-fig svg .dim{fill:var(--ink-3)}
+.u-stagecap{margin:var(--sp-3) 0 0;font-size:var(--fs-min);color:var(--ink-2);line-height:1.4;max-width:70ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.u-stagecap:empty{display:none}
+body[data-route="watch"] .u-stagecap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* the Watch's picture parts, moved here from the player (unit.js, jet:lesson-mount) */
+.u-watchstage{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3)}
+.u-watchstage[hidden]{display:none}
+.u-watchstage .board{flex:none;width:100%;max-width:none;min-height:0;background:radial-gradient(ellipse at center,var(--stage-glow) 0%,transparent 70%)}
+.u-watchstage .board.off{display:none}
+.u-watchstage .board :is(#eq,#ghosts){font-size:clamp(24px,3.2vw,44px)}
+.u-watchstage .pic{flex:1 1 0;min-height:0;width:100%;max-width:none;display:flex;align-items:center;justify-content:center}
+.u-watchstage .pic[hidden]{display:none}
+.u-watchstage .pic svg{width:100%;height:100%;max-height:100%;max-width:min(100%,960px)}
+.u-watchstage .card{flex:none;max-width:560px;max-height:100%;overflow:auto;box-shadow:none}
+.u-watchstage .scale{flex:none;max-height:40%}
+.u-page #u-mirror{display:none}
+/* the caption: on a plate at the bottom of the stage; the sentence being spoken in --ink, the rest in --ink-2; three lines in view */
+.u-cap{flex:none;margin-top:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);background:var(--ctl);border:1px solid var(--line);display:block}
+.u-cap[hidden],.u-cap.quiet,body:not([data-route="watch"]) .u-cap,body:not([data-route="watch"]) .u-meter{display:none}
+.u-cap p{margin:0;max-width:none;min-height:0;font-size:var(--fs-body);line-height:1.5;color:var(--ink-2);text-align:left;--capl:3;height:calc(var(--capl) * 1lh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;--mt:0px;--mb:0px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%)}
+.u-cap p::-webkit-scrollbar{display:none}
+.u-cap p.up{--mt:.75lh}.u-cap p.down{--mb:.75lh}
+.u-cap .s.on{color:var(--ink)}
+@media (min-width:1100px){.u-cap p{font-size:18px}}
+@media (max-width:599.98px){.u-cap{padding:var(--sp-2) var(--sp-3)}.u-cap p{font-size:var(--fs-body);--capl:3}}
+.u-meter{flex:none;height:3px;margin-top:var(--sp-2);border-radius:2px;background:var(--line);overflow:hidden}
+.u-meter i{display:block;height:100%;width:8%;background:var(--ink);transition:width var(--t-med) var(--ease-out)}
+.u-resume{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:var(--z-hint);width:min(380px,calc(100% - 2 * var(--sp-4)));display:grid;gap:var(--sp-3);padding:var(--sp-4) var(--sp-5);border-radius:var(--r-l);background:var(--surface);color:var(--s-ink);border:var(--s-border);box-shadow:var(--shadow-pop)}
+.u-resume[hidden]{display:none}
+.u-resume p{margin:0;line-height:1.5}
+.u-row{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+/* reduced motion: the part the voice is on gets a still dashed ring in the accent (unit.js draws it), and nothing moves */
+.u-ring{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;pointer-events:none}
+html.rm .u-page *,html.rm .u-page *::before,html.rm .u-page *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+html.rm .pic svg .lp-hi{filter:none}
+
+/* ---- the sheet: the parts control (on a route) ---- */
+.u-seg{position:sticky;top:calc(-1 * var(--sp-5));z-index:2;display:grid;grid-template-columns:repeat(var(--u-n,4),1fr);gap:2px;margin:calc(-1 * var(--sp-5)) calc(-1 * var(--sp-5)) var(--sp-4);padding:var(--sp-3) var(--sp-5);background:var(--sheet);border-bottom:var(--s-border)}
+.u-seg[hidden]{display:none}
+.u-seg a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ctl-h);padding:0 var(--sp-1);border-radius:var(--r-s);color:var(--s-ink-2);text-decoration:none;font-size:var(--fs-min);font-weight:500;white-space:nowrap;position:relative}
+.u-seg a:hover{background:var(--tile);color:var(--s-ink)}
+.u-seg a .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-seg a.done .n{color:var(--s-ink);font-family:var(--f-ui)}
+.u-seg a[aria-current="page"]{color:var(--s-ink);font-weight:600}
+.u-seg a[aria-current="page"]::after{content:"";position:absolute;left:var(--sp-2);right:var(--sp-2);bottom:2px;height:2px;border-radius:1px;background:var(--accent)}
+@media (max-width:599.98px){.u-seg{top:calc(-1 * var(--sp-2));margin:calc(-1 * var(--sp-2)) calc(-1 * var(--sp-4)) var(--sp-3);padding:var(--sp-1) var(--sp-3)}.u-seg a{gap:4px}}
+@media (max-width:359.98px){.u-seg a .n{display:none}}
+
+/* ---- the unit home (on the sheet) ---- */
+.u-home[hidden],.u-part[hidden]{display:none}
+.u-eyebrow{margin:0 0 var(--sp-2);font-size:var(--fs-min);color:var(--s-ink-2)}
+.u-h1{margin:0 0 var(--sp-3);font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);line-height:1.08;letter-spacing:-.005em;color:var(--s-ink)}
+.u-h1:focus{outline:none}
+.u-hook{margin:0 0 var(--sp-5);color:var(--s-ink-2);line-height:1.6}
+.u-faded{margin:0 0 var(--sp-3)}
+.u-due{margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);background:var(--tile);font-size:var(--fs-min);line-height:1.45}
+.u-due a{color:var(--s-ink)}
+.u-plist{list-style:none;margin:var(--sp-5) 0 0;padding:0;border-top:var(--s-border)}
+.u-plist li{border-bottom:var(--s-border)}
+.u-prow{display:grid;grid-template-columns:2.25em 1fr auto;align-items:center;gap:var(--sp-2);min-height:56px;padding:var(--sp-2) var(--sp-1);color:var(--s-ink);text-decoration:none;border-radius:var(--r-s)}
+.u-prow:hover{background:var(--tile)}
+.u-prow .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-3);text-align:center}
+.u-prow .t{display:grid;gap:1px;min-width:0}
+.u-prow .nm{font-weight:500}
+.u-prow .nx{display:inline-block;margin-left:var(--sp-2);padding:0 var(--sp-2);border-radius:var(--r-pill);border:1px solid var(--s-ink);font-size:var(--fs-min);font-weight:600;line-height:1.5}
+.u-prow .sl{font-size:var(--fs-min);color:var(--s-ink-2)}
+.u-prow .cv{color:var(--s-ink-3);font-size:20px;padding-right:var(--sp-1)}
+.u-prow[aria-current="step"] .n{color:var(--s-ink);font-weight:600}
+li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
+.u-dis{margin-top:var(--sp-6)}
+.u-page details.dis{border-top:var(--s-border);margin:0;color:var(--s-ink-2);line-height:1.55}
+.u-page details.dis:last-of-type{border-bottom:var(--s-border)}
+.u-page details.dis > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:56px;cursor:pointer;font-weight:500;color:var(--s-ink)}
+.u-page details.dis > summary::-webkit-details-marker{display:none}
+.u-page details.dis > summary::after{content:"+";font-size:22px;font-weight:300;color:var(--s-ink-3)}
+.u-page details.dis[open] > summary::after{content:"−"}
+.u-page details.dis > :not(summary){font-size:var(--fs-body)}
+.u-page details.dis[open]{padding-bottom:var(--sp-4)}
+.u-page details.dis dl{display:grid;grid-template-columns:1fr;gap:var(--sp-1) 0;margin:0;font-size:var(--fs-min)}
+.u-page details.dis dt{color:var(--s-ink);font-weight:600;margin-top:var(--sp-2)}
+.u-page details.dis dd{margin:0}
+.u-page details.dis h3{font-size:var(--fs-body);color:var(--s-ink);margin:var(--sp-4) 0 var(--sp-2)}
+.u-page details.dis ol,.u-page details.dis ul{padding-left:1.3em;margin:var(--sp-2) 0}
+.u-page details.dis li{margin-bottom:var(--sp-2)}
+.u-page details.dis .tw{overflow-x:auto;margin:0 0 var(--sp-3)}
+.u-page details.dis table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+.u-page details.dis th,.u-page details.dis td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:var(--s-border);vertical-align:top}
+.u-page details.dis th{color:var(--s-ink);font-weight:600}
+.u-page details.dis .opt{display:inline-block;font-size:var(--fs-min);color:var(--s-ink-2);border:var(--s-border);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-1)}
+/* the progress block (the authored page's #gate), inside its disclosure */
+.u-page #gate{border-top:0;padding-top:0;color:var(--s-ink-2)}
+.u-page #gate .gh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.u-page #gate .skills{display:grid;gap:var(--sp-2);margin:var(--sp-3) 0;padding:0;list-style:none}
+.u-page #gate .skills li{display:grid;gap:2px;font-size:var(--fs-min);margin:0}
+.u-page #gate .skills li span:first-child{color:var(--s-ink);font-weight:500}
+.u-page #gate .mini-link{min-height:var(--ctl-h);background:none;border:none;color:var(--s-ink-2);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min);padding:0}
+/* the end screen and "unit mastered" (§13): a ✓ seal in --s-ink, never the accent; at most a fade */
+.u-page .endsc{display:grid;gap:var(--sp-3);justify-items:start;margin-bottom:var(--sp-2)}
+.u-page .endsc .seal{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--s-ink);color:var(--s-ink);font-size:26px;font-weight:600;animation:u-fade var(--t-med) var(--ease-out) both}
+.u-page .endsc .u-h1{margin:0}
+.u-page .endsc p{margin:0;color:var(--s-ink-2)}
+.u-page .endsc .acts{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+@keyframes u-fade{from{opacity:0}to{opacity:1}}
+
+/* ---- the parts on the sheet: the authored sections, flat on the sheet ---- */
+.u-page section.part{margin:0;scroll-margin-top:0}
+.u-page section.part > h2{font-size:var(--fs-h3);font-weight:600;line-height:1.3;margin:0 0 var(--sp-2);color:var(--s-ink)}
+.u-page section.part > h2:focus{outline:none}
+.u-page section.part > .why{margin:0 0 var(--sp-4);color:var(--s-ink-2);font-size:var(--fs-min);line-height:1.55}
+.u-page section.part .mount{display:block}
+.u-page section.part .opt{font-size:var(--fs-min);font-weight:400;color:var(--s-ink-2);border:var(--s-border);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+/* practice cards sit flat on the sheet: one surface, never a card in a card */
+.u-sheet .item{max-width:none;background:none;color:var(--s-ink);border-radius:0;padding:0;box-shadow:none}
+.u-sheet .item .ctx{font-size:var(--fs-body)}
+.u-sheet .item .meta{gap:var(--sp-2)}
+.u-sheet .item .stage{margin-left:0}
+.u-sheet .item .panels.two{grid-template-columns:1fr}
+.u-sheet .item.design .dz{grid-template-columns:1fr}
+.u-sheet .item.design .slider{background:var(--sheet)}
+.u-sheet .u-mirrored{display:none}
+.u-sheet .item input,.u-sheet .ask input{max-width:100%}
+.u-sheet .item .num-row,.u-sheet .ask .num-row{flex-wrap:wrap}
+.u-sheet .endcard{margin-top:var(--sp-4)}
+
+/* ---- the Watch on the sheet (the player, [data-lesson-root]): controls first, then the question or the recap ---- */
+.u-lesson{display:flex;flex-direction:column;gap:var(--sp-3)}
+.u-lesson > header{order:3;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-3);padding:0;border:0}
+.u-lesson > header h1,.u-lesson > header .tag,.u-lesson > header .back,.u-lesson > header .hkeys{display:none}
+.u-lesson > header .linkish,.u-lesson > header .keylink{min-height:var(--ctl-h);margin:0;padding:0 var(--sp-1);color:var(--s-ink);font-size:var(--fs-min);text-decoration:underline;text-underline-offset:3px}
+.u-lesson > header .keylink[hidden]{display:none}
+.u-lesson > .controls{order:1;position:static;display:flex;flex-direction:column;gap:var(--sp-3);padding:0;border:0;background:none;z-index:auto}
+.u-lesson > nav.chapters{order:4;display:flex;flex-wrap:wrap;gap:var(--sp-1);padding:0;min-height:0;overflow:visible}
+.u-lesson > nav.chapters::before{content:"Chapters";flex-basis:100%;font-size:var(--fs-min);color:var(--s-ink-2);margin-bottom:2px}
+.u-lesson > nav.chapters button{min-height:var(--ctl-h);padding:0 var(--sp-3);border:var(--s-border);background:var(--surface);color:var(--s-ink);font-size:var(--fs-min);border-radius:var(--r-pill);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.u-lesson > nav.chapters button[aria-current="true"]{background:var(--surface);color:var(--s-ink);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.u-lesson > #lesson-main{order:2;display:block;min-height:0;padding:0;gap:0}
+.u-lesson .track{order:-1;display:flex;gap:3px;height:var(--ctl-h);align-items:center;cursor:pointer}
+.u-lesson .track button{height:var(--ctl-h);min-width:4px;background:linear-gradient(var(--s-line),var(--s-line)) center/100% 4px no-repeat;border-radius:0}
+.u-lesson .track button.done{background:linear-gradient(var(--s-ink-3),var(--s-ink-3)) center/100% 4px no-repeat}
+.u-lesson .track button.now{background:linear-gradient(var(--accent),var(--accent)) center/100% 4px no-repeat}
+.u-lesson .row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.u-lesson .row > *{order:10}
+.u-lesson .row #prev{order:1}.u-lesson .row #play{order:2;flex:1 1 auto;min-width:8.5em}.u-lesson .row #next{order:3}
+.u-lesson .row .spacer{display:none}
+.u-lesson .row .count{order:4;display:inline;margin-left:auto;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--fs-min);color:var(--s-ink-2);padding-left:var(--sp-2)}
+.u-lesson .row label:has(#rate){order:5;flex-basis:auto}
+.u-lesson .row label:has(#cc){order:6}
+.u-lesson .row #again{order:7}
+.u-lesson .row label:has(#voice){order:8}
+.u-lesson .row label:has(#auto){order:9;display:inline-flex}
+.u-lesson .row .keys-hint{order:11;flex-basis:100%;display:block;font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-lesson .row #prev,.u-lesson .row #next{width:var(--ctl-h);padding:0;font-size:20px}
+.u-lesson .row #play{font-size:var(--fs-body)}
+.u-lesson .row #again{font-size:var(--fs-min)}
+.u-lesson .row label{min-height:var(--ctl-h);display:inline-flex;align-items:center;gap:6px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);font-size:var(--fs-min);color:var(--s-ink);cursor:pointer}
+.u-lesson .row label:has(input:checked:not(:disabled)){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.u-lesson .row label:has(input:disabled){opacity:.75;cursor:default}
+.u-lesson .row input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--s-ink)}
+.u-lesson .row select{min-height:32px;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);padding:0;cursor:pointer}
+.u-lesson .btn.pulse{box-shadow:0 0 0 3px var(--accent)}
+@media (max-width:599.98px){.u-lesson .row .keys-hint{display:none}}
+/* the question, the recap: on the sheet, one surface (no shadow, no second sheet) */
+.u-lesson .ask{max-width:none;width:100%;margin:0;padding:var(--sp-4);border-radius:var(--r-l);background:var(--surface);color:var(--s-ink);border:var(--s-border);box-shadow:none;position:static;max-height:none;overflow:visible}
+.u-lesson .ask h2{font-size:var(--fs-body);font-weight:600;line-height:1.45;margin:0 0 var(--sp-3)}
+.u-lesson .ask .choices button{font-family:var(--f-ui);font-size:var(--fs-body);line-height:1.4;padding:var(--sp-2) var(--sp-3)}
+.u-lesson .ask .row2{margin-top:var(--sp-3)}
+.u-lesson .ask .panels.two{grid-template-columns:1fr}
+.u-lesson .ask.dstack{max-height:none;overflow:visible}
+.u-lesson .ask .replay{display:none!important}
+.u-lesson .end{max-width:none;width:100%;color:var(--s-ink)}
+.u-lesson .end h2{font-size:var(--fs-h3);font-family:var(--f-ui);font-weight:600;margin:0 0 var(--sp-2)}
+.u-lesson .end ol{color:var(--s-ink-2);padding-left:1.3em}
+.u-lesson .end .transcript summary{min-height:var(--ctl-h);display:flex;align-items:center}
+/* panels (transcript, symbols) */
+.u-ph-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin:0 0 var(--sp-3)}
+.u-ph-row h2{margin:0;font-size:var(--fs-h3);font-weight:600}
+.u-ph-row h2:focus{outline:none}
+.u-pbody{color:var(--s-ink-2);line-height:1.6}
+.u-pbody h3{font-size:var(--fs-body);color:var(--s-ink);margin:var(--sp-5) 0 var(--sp-2)}
+.u-pbody .q{padding-left:var(--sp-3);border-left:2px solid var(--s-line)}
+.u-pbody .more,.u-pbody .srcs{color:var(--s-ink-3);font-size:var(--fs-min)}
+.u-pbody dl{display:grid;gap:var(--sp-1);margin:0;font-size:var(--fs-min)}
+.u-pbody dt{color:var(--s-ink);font-weight:600;margin-top:var(--sp-2)}
+.u-pbody dd{margin:0}
