@@ -409,6 +409,10 @@ for (const [dir, al] of Object.entries(ALLOW)) {
 /* symlinks: a unit folder or the voice cache holds real files only (a link would get round RUNTIME_DIRECT and lane-diff) */
 {
   const walk = d => readdirSync(root + d, { withFileTypes: true }).flatMap(e => e.isSymbolicLink() ? [d + e.name] : e.isDirectory() ? walk(d + e.name + '/') : []);
+  /* a symlinked unit folder is not a directory to the unit scan, so it would be skipped silently: list each lessons/ folder's own links too */
+  const lessonsDirs = existsSync(root + 'modules/') ? readdirSync(root + 'modules/').map(m => `modules/${m}/lessons/`).filter(d => existsSync(root + d)) : [];
+  const top = lessonsDirs.flatMap(d => readdirSync(root + d, { withFileTypes: true }).filter(e => e.isSymbolicLink()).map(e => [d, d + e.name]));
+  for (const [d, f] of top) { let to = '?'; try { to = realpathSync(root + f).replace(root, ''); } catch { to = '(broken link)'; } fail('SYMLINK', { dir: d, unit: f.split('/').pop(), file: f }, 'a symlinked unit folder (the unit scan skips it)', to, 'lstat'); }
   for (const d of [...UNITS, 'docs/lessons/voice/cache/']) if (existsSync(root + d)) for (const f of walk(d)) {
     let to = '?'; try { to = realpathSync(root + f).replace(root, ''); } catch { to = '(broken link)'; }
     fail('SYMLINK', { dir: d, unit: unitName(d), file: f }, 'a symlink', to, 'lstat');

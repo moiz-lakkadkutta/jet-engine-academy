@@ -37,6 +37,9 @@ try {
   symlinkSync(root + 'docs/lessons/player/practice.js', root + M1 + 'extra.js');
   r = check(); t(r.code === 1 && has(r, 'SYMLINK') && r.out.includes('docs/lessons/player/practice.js'), '3. a symlink in a unit folder fails SYMLINK, naming its target');
   rmSync(root + M1 + 'extra.js');
+  symlinkSync(root + M1.replace(/\/$/, ''), root + 'modules/05-turbomachinery/lessons/m7');   // a unit folder that is itself a link
+  r = check(); t(r.code === 1 && has(r, 'SYMLINK') && /symlinked unit folder/.test(r.out) && r.out.includes('lessons/m7'), '3. a symlinked unit folder fails SYMLINK (not skipped)');
+  rmSync(root + 'modules/05-turbomachinery/lessons/m7');
   mkdirSync(root + 'docs/lessons/voice/cache', { recursive: true });
   symlinkSync('/etc/passwd', root + 'docs/lessons/voice/cache/' + 'a'.repeat(24) + '.json');
   r = check(); t(r.code === 1 && has(r, 'SYMLINK'), '3. a symlink in the voice cache fails SYMLINK');
@@ -68,11 +71,14 @@ try {
   writeFileSync(g + M1 + 'check-allow.json', '{"SKILL_FIELDS":{"m1.x":"my own waiver"}}\n');
   symlinkSync('../../../../docs/lessons/player/practice.js', g + M1 + 'practice.js');
   mkdirSync(g + 'docs/lessons/voice/cache', { recursive: true }); symlinkSync('/etc/passwd', g + 'docs/lessons/voice/cache/' + 'b'.repeat(24) + '.json');
-  git('-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '-A'); git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'lane');
+  git('-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '-A');
+  git('update-index', '--add', '--cacheinfo', `160000,${'a'.repeat(40)},${M1}vendor`);   // a submodule entry (gitlink)
+  git('-c', 'user.email=t@t', '-c', 'user.name=t', 'commit', '-qm', 'lane');
   const ld = spawnSync(process.execPath, [g + 'tools/lane-diff.mjs', '--base', 'main', '--unit', 'm1'], { cwd: g, encoding: 'utf8' });
   t(ld.status === 1 && /FAIL \[LANE_WAIVER\] M .*check-allow\.json/.test(ld.stdout), '2. lane-diff: the lane\'s own check-allow.json fails LANE_WAIVER');
   t(/FAIL \[LANE_SYMLINK\] A .*m1\/practice\.js/.test(ld.stdout) && /FAIL \[LANE_SYMLINK\] A .*voice\/cache\//.test(ld.stdout), '3. lane-diff: symlinks in the unit folder and the voice cache fail LANE_SYMLINK');
-  t(/^ok|lane-diff: 1 passed, 3 failed/m.test(ld.stdout), '2. lane-diff: the lesson change itself passes (' + ld.stdout.trim().split('\n').pop() + ')');
+  t(/FAIL \[LANE_GITLINK\] A .*m1\/vendor/.test(ld.stdout), '3. lane-diff: a gitlink (submodule) in the unit folder fails LANE_GITLINK');
+  t(/^lane-diff: 1 passed, 4 failed$/m.test(ld.stdout) && !/FAIL .*m1\/lesson\.js/.test(ld.stdout), '2. lane-diff: the lesson change itself passes (' + ld.stdout.trim().split('\n').pop() + ')');
   const ldc = spawnSync(process.execPath, [g + 'tools/lane-diff.mjs', '--base', 'main', '--unit', 'm1', '--conductor'], { cwd: g, encoding: 'utf8' });
   t(ldc.status === 0 && /exempt  \[LANE_WAIVER\]/.test(ldc.stdout), '2. lane-diff --conductor: the waiver is exempt');
 } finally { rmSync(tmp, { recursive: true, force: true }); }
