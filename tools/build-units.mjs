@@ -21,7 +21,9 @@
      - a page is over the BUDGET; the message names the page, its size, the budget and the largest assets;
      - a character in the page's text is in no embedded face and not in kit/fonts/fonts.json "fallback";
      - a built page contains "runtime=" (no runtime override may reach a published page);
-     - a unit is built but not registered in tools/pages.json "units" (record it: node tools/page-hash.mjs <out>).
+   A unit folder with no entry in tools/pages.json "units" is built (and with --check, skipped) with a NOTE, not a failure,
+   so a unit can merge before its page is registered; registering it (and recording its hashes with
+   node tools/page-hash.mjs <out>) is what makes --check and tools/test.mjs hold its page to the rules above.
 
    Usage:
      node tools/build-units.mjs              build every unit page
@@ -207,7 +209,7 @@ export function checkRuntime(name, html) {
 }
 export function registry() { return JSON.parse(readFileSync(join(ROOT, 'tools/pages.json'), 'utf8')); }
 export function checkRegistered(out, reg = registry()) {
-  return (reg.units || []).some(u => u.out === out) ? null : `UNIT_NOT_REGISTERED ${out}: no entry in tools/pages.json "units". Fix: add { "unit": "<id>", "src": "<unit folder>", "out": "${out}" } and run node tools/page-hash.mjs ${out}`;
+  return (reg.units || []).some(u => u.out === out) ? null : `UNIT_NOT_REGISTERED ${out}: no entry in tools/pages.json "units". To publish it: add { "unit": "<id>", "src": "<unit folder>", "out": "${out}", "hash": {} } and run node tools/page-hash.mjs ${out}`;
 }
 export const allUnits = () => moduleUnits();
 
@@ -227,7 +229,10 @@ export function run(argv) {
     let b;
     try { b = buildUnit(d); } catch (e) { bad++; console.log(`FAIL   ${d}: ${e.message}`); continue; }
     if (size) { sizeReport(b); continue; }
-    const problems = [checkBudget(b.out, b.html, b.assets), checkGlyphs(b.out, b.html, b.cover), checkRuntime(b.out, b.html), checkRegistered(b.out, reg)].filter(Boolean);
+    const unreg = checkRegistered(b.out, reg);
+    if (unreg && check) { console.log(`NOTE   ${unreg} (not checked)`); continue; }
+    if (unreg) console.log(`NOTE   ${unreg}`);
+    const problems = [checkBudget(b.out, b.html, b.assets), checkGlyphs(b.out, b.html, b.cover), checkRuntime(b.out, b.html)].filter(Boolean);
     const file = join(ROOT, b.out), cur = existsSync(file) ? readFileSync(file, 'utf8') : null;
     if (check) {
       if (cur !== b.html) problems.unshift(`STALE  ${b.out} (rebuild: node tools/build-units.mjs ${b.id})`);
@@ -260,8 +265,8 @@ function selfTest() {
   const cover = new Set([...'abc '].map(c => c.codePointAt(0)));
   ok(/UNIT_GLYPH_MISSING.*"Ω"/.test(checkGlyphs('a', 'abc Ω', cover) || ''), 'a character no face covers fails, named');
   ok(checkGlyphs('a', 'abc url(data:font/woff2;base64,ΩΩ)', cover) === null, 'font data is not page text');
-  ok(/UNIT_NOT_REGISTERED/.test(checkRegistered('modules/00-x/units/a.html', { units: [] }) || ''), 'an unregistered unit page fails');
-  ok(checkRegistered('o', { units: [{ out: 'o' }] }) === null, 'a registered unit page passes');
+  ok(/UNIT_NOT_REGISTERED/.test(checkRegistered('modules/00-x/units/a.html', { units: [] }) || ''), 'an unregistered unit page is reported');
+  ok(checkRegistered('o', { units: [{ out: 'o' }] }) === null, 'a registered unit page is not');
   const tags = headTags('<head><title>T</title><link rel="preconnect" href="https://x"><script src="a.js"></script><script>JetLessonPaths.loadRuntime(\'player.js\', \'x.css\'); JetLessonPaths.loadUnit(\'docs/y.js\');</script></head>');
   ok(tags.length === 4 && tags[2].src === 'a.js', 'head tags in order');
   const rc = resolverCalls(tags[3].text);

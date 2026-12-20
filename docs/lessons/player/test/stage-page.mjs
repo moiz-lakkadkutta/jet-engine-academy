@@ -1,0 +1,117 @@
+// The built unit page, the "Stage" page (kit/DESIGN.md §13), in Chromium: every unit page in tools/pages.json "units".
+//   node docs/lessons/player/test/stage-page.mjs [unit ...]      (QA_VIEWPORT=390|1280, default 1280)
+// Run by the lessons gate (node tools/qa/qa.mjs lessons --unit <id> --viewport 390|1280) for each unit that has a page.
+// Checks: nothing loads from the network; the course bar (Back to the module concept, the hub, the theme); home (one
+// primary action, a row per part); the routes (#review #watch #practise #do, unknown -> home, a history entry each,
+// the title, aria-current); the stage stays dark in the light theme; the Watch (caption on the stage, the voice loads,
+// voice-off and reduced-motion states); the jet:complete hook; 44 px targets at 390.
+import { chromium } from '../../../../tools/qa/node_modules/playwright/index.mjs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+const reg = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8'));
+const want = process.argv.slice(2);
+const units = (reg.units || []).filter(u => !want.length || want.includes(u.unit));
+const W = process.env.QA_VIEWPORT || '1280', VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[W];
+let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
+const PARTS = { review: 'Review', watch: 'Watch', practise: 'Practise', do: 'Do' };
+const b = await chromium.launch();
+
+async function open(u, hash = '', opts = {}) {
+  const ctx = await b.newContext({ viewport: VP, reducedMotion: opts.rm ? 'reduce' : 'no-preference' });
+  if (opts.init) await ctx.addInitScript(opts.init);
+  const net = [];
+  await ctx.route(/^(https?|wss?):/, r => { net.push(r.request().url()); r.abort(); });
+  const pg = await ctx.newPage(), errs = [];
+  pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto('file://' + ROOT + u.out + hash); await pg.waitForTimeout(600);
+  return { ctx, pg, errs, net };
+}
+
+for (const u of units) {
+  const id = u.unit, tag = `${id} @${W}:`;
+  /* ---- home ---- */
+  let { ctx, pg, errs, net } = await open(u, '#theme=light');
+  const J = await pg.evaluate(() => window.JET_UNIT);
+  const parts = await pg.evaluate(() => JetUnit.parts());
+  ok(net.length === 0, `${tag} nothing from the network (${net.slice(0, 3).join(', ')})`);
+  ok(await pg.evaluate(() => [...document.styleSheets].every(s => !s.href) && !document.querySelector('link[href*="googleapis"]')), `${tag} no stylesheet links: the fonts are embedded`);
+  ok(await pg.evaluate(async () => { await document.fonts.ready; return ['400 16px "Inter Tight"', '400 16px "Instrument Serif"', '400 16px "JetBrains Mono"'].every(f => document.fonts.check(f)); }), `${tag} the three faces load from data: URLs`);
+  ok(await pg.evaluate(() => document.querySelector('head > *:first-child').tagName === 'SCRIPT' && /theme/.test(document.querySelector('head > *:first-child').textContent)), `${tag} the theme pre-paint snippet is first in <head>`);
+  ok(J && J.id === id && J.path === u.out, `${tag} JET_UNIT names the unit and its path`);
+  const back = await pg.evaluate(() => { const a = document.querySelector('#u-back'); return { href: a.getAttribute('href'), text: a.textContent.trim(), label: a.getAttribute('aria-label') }; });
+  ok(/^\.\.\/index\.html(#c=[a-z0-9]+)?/.test(back.href) && (!J.concept || back.href.includes('#c=' + J.concept.id)), `${tag} Back goes to the module concept (${back.href})`);
+  ok(back.text.includes(J.module.short) && back.label.includes(J.module.short) && (!J.concept || back.label.includes(J.concept.name)), `${tag} Back reads "‹ ${J.module.short}" and its label names the concept (${back.label})`);
+  ok(await pg.locator('#u-sheet .btn.primary:visible').count() === 1, `${tag} home has one primary action`);
+  ok(/^(Start the unit|Continue: )/.test((await pg.locator('#u-primary').innerText()).trim()), `${tag} the primary reads "Start the unit"`);
+  ok(await pg.locator('.u-prow').count() === parts.length && parts.length >= 3, `${tag} a row per part (${parts.length})`);
+  ok(await pg.locator('#u-home details:not([open])').count() >= 2, `${tag} the disclosures start closed`);
+  /* the theme: the sheet follows it, the stage never does */
+  const bg = () => pg.evaluate(() => [getComputedStyle(document.querySelector('#u-stage')).backgroundColor, getComputedStyle(document.querySelector('#u-sheet')).backgroundColor, document.documentElement.className]);
+  const [st1, sh1] = await bg();
+  await pg.click(W === '390' ? '#u-more' : '#u-theme'); if (W === '390') await pg.click('#u-theme2');
+  const [st2, sh2, cls] = await bg();
+  ok(st1 === st2 && sh1 !== sh2 && /theme-dark/.test(cls), `${tag} the theme changes the sheet, not the stage (${sh1} -> ${sh2})`);
+  /* routes */
+  const n0 = await pg.evaluate(() => history.length);
+  await pg.click('#u-primary'); await pg.waitForTimeout(300);
+  ok(await pg.evaluate(() => location.hash.startsWith('#' + JetUnit.parts()[0])), `${tag} "Start the unit" opens part 1`);
+  for (const [i, r] of parts.entries()) {
+    if (i) { await pg.click(`#u-seg a[data-part="${r}"]`); await pg.waitForTimeout(250); }
+    const s = await pg.evaluate(r => ({ route: document.body.dataset.route, title: document.title, cur: document.querySelector('#u-seg [aria-current="page"]')?.dataset.part, vis: !!document.querySelector(`.u-part[data-part="${r}"]:not([hidden])`), focus: document.activeElement.matches('.u-ph, h2') }), r);
+    ok(s.route === r && s.cur === r && s.vis, `${tag} #${r}: its part shows, the parts control marks it`);
+    ok(s.title.startsWith(PARTS[r] + ' · ' + id), `${tag} #${r}: title "${s.title}"`);
+    ok(s.focus, `${tag} #${r}: focus on the part's heading`);
+  }
+  ok(await pg.evaluate(() => history.length) >= n0 + parts.length - 1 + 1, `${tag} every route change is a history entry`);
+  await pg.goBack(); await pg.waitForTimeout(250);
+  ok(await pg.evaluate(() => document.body.dataset.route) === parts[parts.length - 2], `${tag} Back in the browser returns to the previous part`);
+  await pg.evaluate(() => { location.hash = '#nowhere'; }); await pg.waitForTimeout(250);
+  ok(await pg.evaluate(() => document.body.dataset.route) === 'home', `${tag} an unknown route shows home`);
+  /* 44 px targets on the phone */
+  if (W === '390') {
+    const small = await pg.evaluate(() => [...document.querySelectorAll('#u-bar a, #u-bar button, #u-seg a, .u-prow a, #u-primary, #u-handle')].filter(e => e.offsetParent).map(e => [e.id || e.className || e.tagName, Math.round(e.getBoundingClientRect().height)]).filter(([, h]) => h < 44));
+    ok(!small.length, `${tag} course bar, parts control, part rows and the sheet handle are at least 44 px tall (${JSON.stringify(small)})`);
+  }
+  /* jet:complete: once, with the unit's path */
+  const done = await pg.evaluate(() => new Promise(res => { const got = []; addEventListener('jet:complete', e => got.push(e.detail)); JetPractice.mark(JetUnit.id + '.watch'); setTimeout(() => res(got), 50); }));
+  ok(done.length === 1 && done[0].unit === u.out && done[0].part === 'watch', `${tag} jet:complete fires once for a finished part, with the unit path (${JSON.stringify(done)})`);
+  ok(!errs.length, `${tag} no page errors (${errs.slice(0, 2).join(' | ')})`);
+  await ctx.close();
+
+  /* ---- Watch: the caption sits on the stage, the voice loads, a deep link lands on its step ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch&step=2'));
+  await pg.waitForTimeout(600);
+  const w = await pg.evaluate(() => ({ cap: !!document.querySelector('#u-stage .caption'), pic: !!document.querySelector('#u-stage .pic svg, #u-stage .card:not([hidden])'), play: document.querySelector('#play').textContent, dis: document.querySelector('#play').disabled, idx: __lesson.idx(), chap: document.querySelector('#u-chap').textContent }));
+  ok(w.cap && w.pic, `${tag} Watch: picture and caption on the stage`);
+  ok(!w.dis && /Play|Continue|Next line/.test(w.play), `${tag} Watch: Play is ready once the voice has loaded (${w.play})`);
+  ok(w.idx === 1 && /^Chapter \d+ of \d+ · /.test(w.chap), `${tag} Watch: #watch&step=2 opens step 2 with its chapter label (${w.chap})`);
+  await pg.click('#prev'); await pg.waitForTimeout(200);
+  ok(/#watch&step=1/.test(await pg.evaluate(() => location.hash)), `${tag} Watch: the step is kept in the fragment`);
+  await pg.click('#u-seg a[data-part="practise"]'); await pg.waitForTimeout(200);
+  ok(await pg.evaluate(() => !document.querySelector('.u-lesson').closest('[hidden]') === false), `${tag} Watch is hidden on another part`);
+  ok(!errs.length, `${tag} Watch: no page errors (${errs.slice(0, 2).join(' | ')})`);
+  await ctx.close();
+
+  /* ---- no voice at all: no recording, no browser voice ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch', { init: () => { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); new MutationObserver(() => { const v = document.getElementById('u-voice'); if (v) v.remove(); }).observe(document, { childList: true, subtree: true }); } }));
+  const nv = await pg.evaluate(() => ({ play: document.querySelector('#play').textContent, note: [...document.querySelectorAll('.notice')].map(n => n.textContent).join(' '), cc: [document.querySelector('#cc').checked, document.querySelector('#cc').disabled] }));
+  ok(/Next line/.test(nv.play) && /no voice, so the captions carry the lesson/.test(nv.note) && nv.cc[0] && nv.cc[1], `${tag} no voice: "▶ Next line", the notice, captions on and locked (${JSON.stringify(nv)})`);
+  const i0 = await pg.evaluate(() => __lesson.idx()); await pg.click('#play'); await pg.waitForTimeout(200);
+  ok(await pg.evaluate(() => __lesson.idx()) === i0 + 1, `${tag} no voice: "Next line" moves one step`);
+  ok(!errs.length, `${tag} no voice: no page errors (${errs.slice(0, 2).join(' | ')})`);
+  await ctx.close();
+
+  /* ---- reduced motion: a highlighted part gets a still dashed ring ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch', { rm: true }));
+  const ring = await pg.evaluate(async () => { const el = document.querySelector('#u-stage .pic svg [data-at]'); if (!el) return 'no part'; el.classList.add('lp-hi'); await new Promise(r => setTimeout(r, 50));
+    const r = document.querySelector('#u-stage .u-ring'); if (!r) return 'no ring'; const cs = getComputedStyle(r); const ok1 = cs.strokeDasharray !== 'none' && cs.fill === 'none';
+    el.classList.remove('lp-hi'); await new Promise(r => setTimeout(r, 50)); return ok1 && !document.querySelector('#u-stage .u-ring') ? 'ok' : 'ring not dashed or not removed'; });
+  ok(ring === 'ok', `${tag} reduced motion: a dashed ring follows the highlight (${ring})`);
+  ok(await pg.evaluate(() => JetTheme.reducedMotion()), `${tag} reduced motion is read through JetTheme`);
+  ok(!errs.length, `${tag} reduced motion: no page errors (${errs.slice(0, 2).join(' | ')})`);
+  await ctx.close();
+}
+await b.close();
+console.log(`stage page: ${units.length} unit(s) at ${W}: ${passes} passed, ${fails} failed`);
+process.exitCode = fails ? 1 : 0;

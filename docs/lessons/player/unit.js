@@ -286,7 +286,7 @@ D.addEventListener('click', e => {
 /* ---------- the parts control (on a route) and the unit home ---------- */
 function renderSeg(r, s) {
   seg.innerHTML = PARTS.map((k, i) => { const done = s.done[k];
-    return `<a href="#${k}"${k === r ? ' aria-current="page"' : ''}${done ? ' class="done"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span>${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}</a>`; }).join('');
+    return `<a href="#${k}" data-part="${k}"${k === r ? ' aria-current="page"' : ''}${done ? ' class="done"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span>${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}</a>`; }).join('');
   seg.hidden = false;
 }
 function primaryFor(s) {

@@ -6,6 +6,8 @@
      2. <unit>/test/svg-golden.mjs             the unit's recorded drawings, when it has them (node)
      3. docs/lessons/player/test/cues.mjs      the player's picture-cue contract in Chromium (browser)
      4. <unit>/test/unit-page.mjs              the unit page in Chromium (browser; required for units under modules/)
+     5. docs/lessons/player/test/stage-page.mjs the built unit page, modules/NN/units/<unit>.html (kit/DESIGN.md §13), for
+                                               each unit with an entry in tools/pages.json "units" (browser)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
    artefact folder (QA_ARTIFACTS: a test may write its trace and screenshots there). The viewport reaches the browser
    tests as QA_VIEWPORT (390 → 390×844, 1280 → 1280×800): the unit page runs at that size, and cues.mjs opens every page at
@@ -44,11 +46,11 @@ export async function run(ARG = {}) {
 
   const art = fs.mkdtempSync(path.join(os.tmpdir(), `qa-lessons-${want}-`));
   let pass = 0, fail = 0;
-  const job = (label, file, { browser = false } = {}) => {
+  const job = (label, file, { browser = false, args = [] } = {}) => {
     if (browser && missing) { fail++; console.log(`FAIL  ${label.padEnd(44)} QA_NO_BROWSER: not run`); return; }
     const env = { ...process.env, QA_VIEWPORT: vp, QA_ARTIFACTS: art };
     let r, tries = 0;
-    do { r = spawnSync(process.execPath, [file], { cwd: ROOT, encoding: 'utf8', env, maxBuffer: 64 << 20 }); tries++; }
+    do { r = spawnSync(process.execPath, [file, ...args], { cwd: ROOT, encoding: 'utf8', env, maxBuffer: 64 << 20 }); tries++; }
     while (r.status !== 0 && browser && tries < 2);
     const out = (r.stdout || '') + (r.stderr || ''), last = out.trim().split('\n').filter(l => !/^REPORT /.test(l)).pop() || '';
     if (r.status === 0) { pass++; console.log(`ok    ${label.padEnd(44)} ${last}${tries > 1 ? '  (passed on the retry)' : ''}`); return; }
@@ -71,6 +73,8 @@ export async function run(ARG = {}) {
   /* the golden journey joins the gate when it has nothing pending (golden-journey.mjs IN_GATE, switched with UNIT after P2a) */
   const GJ = await import('./golden-journey-config.mjs');
   if (GJ.IN_GATE) job('golden journey', 'tools/qa/golden-journey.mjs', { browser: true });
+  const built = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units || [];
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} built unit page (Stage)`, 'docs/lessons/player/test/stage-page.mjs', { browser: true, args: [name(d)] });
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
   console.log(`\nlessons: ${pass} passed, ${fail} failed`);
