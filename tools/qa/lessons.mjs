@@ -8,7 +8,8 @@
      4. <unit>/test/unit-page.mjs              the unit page in Chromium (browser; required for units under modules/)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
    artefact folder (QA_ARTIFACTS: a test may write its trace and screenshots there). The viewport reaches the browser
-   tests as QA_VIEWPORT (390 → 390×844, 1280 → 1280×800).
+   tests as QA_VIEWPORT (390 → 390×844, 1280 → 1280×800): the unit page runs at that size, and cues.mjs opens every page at
+   it except the checks that name their own size (the 390 and 1280 layout checks run at both, whatever the gate's viewport).
    A missing Playwright or Chromium exits 3 with QA_NO_BROWSER and the fix command on the first stderr line: never green.
    Last line: "lessons: N passed, M failed". */
 import fs from 'node:fs';

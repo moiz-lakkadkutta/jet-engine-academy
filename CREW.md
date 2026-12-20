@@ -52,7 +52,7 @@ A U-lane builds one lesson unit. It follows everything above, with these paths a
 
 **Allowed paths** (`node tools/lane-diff.mjs --base origin/main` enforces them in the merge gate):
 
-- your unit folder, `modules/NN-name/lessons/<unit>/`: `lesson.js`, `calc.js`, `skills.js`, `pics/`, `index.html`, `watch.html`, `voice.js`, `test/`, `check-allow.json`, the panel report and its clips;
+- your unit folder, `modules/NN-name/lessons/<unit>/`: `lesson.js`, `calc.js`, `skills.js`, `pics/`, `index.html`, `watch.html`, `voice.js`, `test/`, the panel report and its clips (no symlinks: `LANE_SYMLINK`);
 - new voice clips in `docs/lessons/voice/cache/` (`<hash>.webm` and `<hash>.json`), add only: never change or delete one.
 
 **Forbidden paths:** the runtime (`docs/lessons/player/`: `player.js`, `player.css`, `practice.js`, `skills-runtime.js`), any other unit's folder or skills file (the v1 `docs/lessons/foundations/skills.js` included), `docs/lessons/check.mjs` and `check-m1c.mjs`, `docs/lessons/skill-ids.json` and `skill-migrations.json`, the review page, `kit/` (`kit/lesson/paths.js` included), `tools/`, the module's own page (`modules/NN-name/src/`, `index.html`, `page.json`) and `units/` (P2 build output). Need one of them changed? File a kit change request with the conductor.
@@ -61,7 +61,7 @@ A U-lane builds one lesson unit. It follows everything above, with these paths a
 
 - Every page in the unit includes `<script src="../../../../kit/lesson/paths.js"></script>`. It loads the runtime only with `JetLessonPaths.loadRuntime(...)` and other units' files only with `JetLessonPaths.loadUnit('<address from the site root>')`. It links other units with `data-unit-href="<address>"`. No `?runtime=` or other override in page JS.
 - Skill ids are `<unit>.<name>` and are frozen once merged: never rename or delete one. Your skills file registers them with `JetSkillsRT.add(S)` and uses only the frozen helpers on `window.JetSkillsRT`.
-- A check that is wrong for one of your skills or steps may be waived only in your `check-allow.json`, as `{ "<CODE>": { "<skill id or step N>": "<reason>" } }`. The conductor reviews every waiver. Never edit a check to make it pass.
+- A check that is wrong for one of your skills or steps may be waived only in your unit's `check-allow.json`, as `{ "<CODE>": { "<skill id or step N>": "<reason>" } }`, and only by the conductor: ask in your PR. A lane's own change to it fails lane-diff (`LANE_WAIVER`). Correctness codes (a broken value, a wrong last step, a trap on the answer, a failed independent check) can never be waived, and a waiver that no longer matches a failure fails as `ALLOW_STALE`. Never edit a check to make it pass.
 
 **The gate command** (run it on the final tree; it must end `0 failed`):
 

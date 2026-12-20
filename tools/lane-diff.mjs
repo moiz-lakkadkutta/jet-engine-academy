@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /* Lane rule 1 for unit lanes (CREW.md, "U-lane quick start"), run in the merge gate:
      node tools/lane-diff.mjs --base origin/main [--unit <id>] [--head HEAD] [--conductor]
-   Applies the U-lane allowlist to `git diff --name-status --no-renames <base>...<head>` (the PR's own changes):
+   Applies the U-lane allowlist to `git diff --raw --no-renames <base>...<head>` (the PR's own changes):
      - the lane's own unit folder, modules/NN-name/lessons/<unit>/ (anything inside it: added, changed or deleted);
      - add-only, hash-named voice clips in docs/lessons/voice/cache/ (<24 hex>.webm and <24 hex>.json, status A).
-   Everything else fails, with units/ (the P2 build output) named on its own. The unit is --unit, or the one unit folder the
+   Everything else fails, with units/ (the P2 build output) named on its own. Inside the own folder two things fail too: a
+   symlink anywhere (mode 120000: LANE_SYMLINK) and a change to the unit's check-allow.json (LANE_WAIVER: waivers are the
+   conductor's call). The unit is --unit, or the one unit folder the
    diff touches; a diff that touches two unit folders fails. --conductor exempts a conductor PR (prints, exits 0).
    Exit 0 when every path is allowed, 1 when one is not, 2 on a usage or git error. Last line: "lane-diff: N passed, M failed". */
 import { execFileSync } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,12 +22,17 @@ if (!base && !SELF_TEST) { console.error('LANE_DIFF_USAGE: no --base. Fix: node 
 const UNIT_DIR = /^modules\/\d{2}-[a-z0-9-]+\/lessons\/([a-z0-9][a-z0-9-]*)\//;
 const VOICE = /^docs\/lessons\/voice\/cache\/[0-9a-f]{24}\.(?:webm|json)$/;
 
+/* git diff --raw: ":<old mode> <new mode> <old sha> <new sha> <status>\t<path>" → [status, path, new mode] (120000: a symlink) */
+export const parseRaw = raw => raw.trim().split('\n').filter(Boolean).map(l => { const [meta, p] = l.split('\t'), f = meta.replace(/^:/, '').split(' '); return [f[4][0], p, f[1]]; });
+
 export function classify(rows, unit) {
   const units = [...new Set(rows.map(([, p]) => (UNIT_DIR.exec(p) || [])[0]).filter(Boolean))];
   const own = unit ? units.find(u => UNIT_DIR.exec(u)[1] === unit) || null : units.length === 1 ? units[0] : null;
   const out = [];
   if (!unit && units.length > 1) out.push(['LANE_TWO_UNITS', '', units.join(', '), 'a unit lane changes one unit folder: split the PR, or name the unit with --unit']);
-  for (const [st, p] of rows) {
+  for (const [st, p, mode] of rows) {
+    if (mode === '120000') { out.push(['LANE_SYMLINK', st, p, 'no symlinks: a link can point at the runtime or outside the repo. Commit the real file']); continue; }
+    if (own && p === own + 'check-allow.json') { out.push(['LANE_WAIVER', st, p, 'a waiver is the conductor\'s call: ask in the PR (the conductor reviews it and merges it as a conductor PR)']); continue; }
     if (own && p.startsWith(own)) { out.push(['ok', st, p, 'own unit folder']); continue; }
     if (VOICE.test(p)) { out.push(st === 'A' ? ['ok', st, p, 'new voice clip (add-only cache)'] : ['LANE_VOICE_CACHE', st, p, 'the voice cache is add-only: never change or delete a clip, add a new one']); continue; }
     if (/^(?:modules\/[^/]+\/)?units\//.test(p) || /\/units\//.test(p)) { out.push(['LANE_UNITS_OUTPUT', st, p, 'units/ is the P2 build output: never edit it, the conductor rebuilds it']); continue; }
@@ -50,15 +58,19 @@ if (SELF_TEST) {
   t('kit refused', codes([`A ${U}a.js`, 'M kit/lesson/paths.js']).includes('LANE_OUTSIDE'));
   t('two unit folders refused', codes([`A ${U}a.js`, 'A modules/03-x/lessons/c1/a.js']).includes('LANE_TWO_UNITS'));
   t('--unit picks the own folder, the other is refused', codes([`A ${U}a.js`, 'A modules/03-x/lessons/c1/a.js'], 't1').includes('LANE_OTHER_UNIT'));
+  t('a symlink in the own folder refused', classify([['A', `${U}practice.js`, '120000']], 't1').out.some(o => o[0] === 'LANE_SYMLINK'));
+  t('a symlink in the voice cache refused', classify([['A', `docs/lessons/voice/cache/${H}.json`, '120000']]).out.some(o => o[0] === 'LANE_SYMLINK'));
+  t('the lane\'s own check-allow.json refused', codes([`A ${U}a.js`, `M ${U}check-allow.json`]).includes('LANE_WAIVER'));
+  t('--raw parsed: status, path, new mode', JSON.stringify(parseRaw(`:000000 120000 ${'0'.repeat(40)} ${'1'.repeat(40)} A\t${U}x.js\n:100644 100644 ${'2'.repeat(40)} ${'3'.repeat(40)} M\t${U}y.js\n`)) === JSON.stringify([['A', U + 'x.js', '120000'], ['M', U + 'y.js', '100644']]));
   t('module page sources refused', codes([`A ${U}a.js`, 'M modules/05-turbomachinery/src/body.html']).includes('LANE_OUTSIDE'));
   console.log(`lane-diff self-test: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {   // realpath: /var and /private/var are one folder on macOS
   let raw;
-  try { raw = execFileSync('git', ['diff', '--name-status', '--no-renames', `${base}...${head}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
+  try { raw = execFileSync('git', ['diff', '--raw', '--no-renames', '--no-abbrev', `${base}...${head}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
   catch (e) { console.error(`LANE_DIFF_GIT: git diff ${base}...${head} failed (${(e.stderr || e.message).toString().trim().split('\n')[0]}). Fix: git fetch origin, and check the --base and --head names`); process.exit(2); }
-  const rows = raw.trim().split('\n').filter(Boolean).map(l => l.split('\t'));
+  const rows = parseRaw(raw);
   const { own, out } = classify(rows, want);
   if (want && !own && rows.length) console.log(`note: the diff does not touch modules/NN-name/lessons/${want}/`);
   console.log(`lane-diff ${base}...${head}: ${rows.length} path${rows.length === 1 ? '' : 's'}, unit folder ${own || '(none)'}${conductor ? ', conductor PR (exempt)' : ''}`);

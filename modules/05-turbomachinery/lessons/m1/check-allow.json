@@ -1,7 +1,4 @@
 {
-  "SKILL_ANS_NOT_POSITIVE": {
-    "m1.tri": "Turbine triangles are written signed (Wθ = Vθ − U), so a correct answer can be negative or zero."
-  },
   "M1C-12": {
     "m1.derive2": "Known m1 defect found when M1C landed (P1a-gate): trap message 'Upside down: that is 1/U'. A learner-copy change for the owner; fix in lane M1x, then delete this waiver.",
     "m1.exam": "Known m1 defect found when M1C landed (P1a-gate): trap message 'You dropped the inlet swirl everywhere'. A learner-copy change for the owner; fix in lane M1x, then delete this waiver."

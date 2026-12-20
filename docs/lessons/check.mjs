@@ -12,7 +12,7 @@
 // FIX below. A unit may waive a code for one of its own skills or steps in <unit>/check-allow.json, with a reason:
 //   { "SKILL_ANS_NOT_POSITIVE": { "m1.tri": "why this is right for this skill" } }
 // --freeze-ids (conductor, after a merge): adds every registered skill id to docs/lessons/skill-ids.json.
-import { readFileSync, readdirSync, existsSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync, writeFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
@@ -86,17 +86,20 @@ const FIX = {
   UNIT_NOT_SCANNED: 'a unit folder needs lesson.js and index.html, and must load; anything else belongs outside modules/NN/lessons/',
   REVIEW_SKILLS_MISSING: `the review page (${REVIEW_PAGE}) loads every skills file with JetLessonPaths.loadUnit (conductor)`,
   ALLOW_BAD: 'check-allow.json maps a known code to the unit\'s own skill ids or "step N" keys, each with a reason',
+  ALLOW_STALE: 'the waiver matches no failure any more: delete it from check-allow.json (the defect it covered is fixed)',
+  SYMLINK: 'no symlinks in a unit folder or the voice cache: commit the real file (a link can point anywhere, the runtime included)',
   ...Object.fromEntries(Object.entries(M1C).map(([k, v]) => [k, v.fix]))
 };
 
 /* one failure. w: { dir, unit, file, line, id }. A unit's check-allow.json can waive a code for its own skill or step id. */
-const ALLOW = {};
+const ALLOW = {}, usedWaivers = new Set();
 /* platform codes: never waived, whatever a check-allow.json says */
-const NO_WAIVE = ['ALLOW_BAD', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
+/* correctness codes too: a wrong answer, a broken value or a trap on the answer is never a design choice */
+const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'SKILL_BROKEN_VALUE', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
 function fail(code, w, what, value, tried) {
   if (!FIX[code]) throw new Error('check.mjs: unknown code ' + code);
   const reason = !NO_WAIVE.includes(code) && w.dir && w.id && typeof ALLOW[w.dir]?.[code]?.[w.id] === 'string' && ALLOW[w.dir][code][w.id];
-  if (reason) { waived.add(code + ' ' + w.id); return false; }
+  if (reason) { waived.add(code + ' ' + w.id); usedWaivers.add(`${w.dir}|${code}|${w.id}`); return false; }
   fails++;
   const v = value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value);
   console.log(`FAIL [${code}] ${w.unit || '-'}${w.id ? ' ' + w.id : ''} · ${w.file || '-'}${w.line ? ':' + w.line : ''} · ${what} · value ${JSON.stringify(v.length > 120 ? v.slice(0, 117) + '…' : v)} · tried ${tried || '-'} · fix: ${FIX[code]}`);
@@ -289,6 +292,7 @@ for (const f of SKILL_FILES) {
   }
 }
 
+let freeze = null;
 /* frozen skill ids: a listed id stays registered, or is mapped by the migration map to a registered id */
 {
   const frozen = readJSON(IDS_FILE), mig = readJSON(MIGRATIONS_FILE);
@@ -301,10 +305,11 @@ for (const f of SKILL_FILES) {
       if (!to || !idFile[to]) fail('SKILL_ID_REMOVED', { unit: 'skills', file: IDS_FILE, line: lineOf(text, text.indexOf(`"${id}"`)), id }, to ? `migrates to ${to}, which is not registered` : 'frozen id no longer registered, and not in the migration map', id, to ? `${MIGRATIONS_FILE}: ${id} → ${to}` : MIGRATIONS_FILE);
     }
     const fresh = Object.keys(idFile).filter(id => !frozen.ids.includes(id));
-    if (process.argv.includes('--freeze-ids')) {
+    if (process.argv.includes('--freeze-ids')) freeze = () => {   // written at the end, and only on a clean run
+      if (fails) { console.log(`not frozen: ${fails} failure${fails === 1 ? '' : 's'} (--freeze-ids writes ${IDS_FILE} only when check.mjs passes)`); return; }
       if (fresh.length) { frozen.ids = [...frozen.ids, ...fresh].sort(); writeFileSync(root + IDS_FILE, JSON.stringify(frozen, null, 2) + '\n'); }
       console.log(`froze ${fresh.length} new skill id${fresh.length === 1 ? '' : 's'}${fresh.length ? ': ' + fresh.join(', ') : ''}`);
-    } else if (fresh.length) console.log(`note: ${fresh.length} skill id${fresh.length === 1 ? '' : 's'} not frozen yet (the conductor freezes them after the merge: node docs/lessons/check.mjs --freeze-ids): ${fresh.join(', ')}`);
+    }; else if (fresh.length) console.log(`note: ${fresh.length} skill id${fresh.length === 1 ? '' : 's'} not frozen yet (the conductor freezes them after the merge: node docs/lessons/check.mjs --freeze-ids): ${fresh.join(', ')}`);
   }
 }
 
@@ -378,8 +383,8 @@ for (const [dir, al] of Object.entries(ALLOW)) {
     for (let i = 1; i <= 300; i++) {
       problems++;
       const p = k.gen(rng(i * 7919)), seed = `seed ${i}`;
-      if (/undefined|NaN|Infinity/.test(JSON.stringify(p))) { fail('SKILL_BROKEN_VALUE', w, 'broken value in a problem', (JSON.stringify(p).match(/.{0,40}(?:undefined|NaN|Infinity).{0,20}/) || [''])[0], seed); break; }
-      if (!p.ctx || !p.hints?.length) { fail('SKILL_NO_HINTS', w, 'no context or hints', { ctx: !!p.ctx, hints: p.hints?.length || 0 }, seed); break; }
+      if (/undefined|NaN|Infinity/.test(JSON.stringify(p))) { if (fail('SKILL_BROKEN_VALUE', w, 'broken value in a problem', (JSON.stringify(p).match(/.{0,40}(?:undefined|NaN|Infinity).{0,20}/) || [''])[0], seed)) break; }
+      if (!p.ctx || !p.hints?.length) { if (fail('SKILL_NO_HINTS', w, 'no context or hints', { ctx: !!p.ctx, hints: p.hints?.length || 0 }, seed)) break; }
       sample.push(p);
       if (k.kind === 'formula') {
         try { if (!ctx.LP.sameFormula(p.expr, p.expr, p.vars)) fail('SKILL_FORMULA', w, 'formula does not evaluate', p.expr, seed); (p.traps || []).forEach(([t, m]) => { if (ctx.LP.sameFormula(t, p.expr, p.vars)) fail('SKILL_FORMULA', w, 'formula trap equals the answer: ' + m, t, seed); }); }
@@ -387,12 +392,12 @@ for (const [dir, al] of Object.entries(ALLOW)) {
         if (!p.show) fail('SKILL_NO_SHOW', w, 'no worked form', p.show, seed);
         continue;
       }
-      if (!(p.tol > 0) || !p.unit || !p.sense) { fail('SKILL_FIELDS', w, 'tolerance, unit or sense check missing', { tol: p.tol, unit: p.unit, sense: !!p.sense }, seed); break; }
+      if (!(p.tol > 0) || !p.unit || !p.sense) { if (fail('SKILL_FIELDS', w, 'tolerance, unit or sense check missing', { tol: p.tol, unit: p.unit, sense: !!p.sense }, seed)) break; }
       const last = p.steps[p.steps.length - 1];
-      if (Math.abs(last.v - p.ans) > 1e-9 * Math.max(1, Math.abs(p.ans))) { fail('SKILL_LAST_STEP', w, 'last step is not the answer', { last: last.v, ans: p.ans }, seed); break; }
-      if (p.steps.some(s => !s.label || !s.show || s.unit === undefined)) { fail('SKILL_STEP_FIELDS', w, 'a step lacks a label, working or unit', p.steps.findIndex(s => !s.label || !s.show || s.unit === undefined) + 1, seed); break; }
-      if (p.traps.some(([t]) => Math.abs(t - p.ans) <= p.tol)) { fail('SKILL_TRAP_COLLIDES', w, 'trap collides with the answer', p.traps.find(([t]) => Math.abs(t - p.ans) <= p.tol), `${seed}, answer ${p.ans} ± ${p.tol}`); break; }
-      if (k.verify && Math.abs(k.verify(p) - p.ans) > p.tol) { fail('SKILL_VERIFY', w, 'independent check disagrees', { verify: k.verify(p), gen: p.ans }, seed); break; }
+      if (Math.abs(last.v - p.ans) > 1e-9 * Math.max(1, Math.abs(p.ans))) { if (fail('SKILL_LAST_STEP', w, 'last step is not the answer', { last: last.v, ans: p.ans }, seed)) break; }
+      if (p.steps.some(s => !s.label || !s.show || s.unit === undefined)) { if (fail('SKILL_STEP_FIELDS', w, 'a step lacks a label, working or unit', p.steps.findIndex(s => !s.label || !s.show || s.unit === undefined) + 1, seed)) break; }
+      if (p.traps.some(([t]) => Math.abs(t - p.ans) <= p.tol)) { if (fail('SKILL_TRAP_COLLIDES', w, 'trap collides with the answer', p.traps.find(([t]) => Math.abs(t - p.ans) <= p.tol), `${seed}, answer ${p.ans} ± ${p.tol}`)) break; }
+      if (k.verify && Math.abs(k.verify(p) - p.ans) > p.tol) { if (fail('SKILL_VERIFY', w, 'independent check disagrees', { verify: k.verify(p), gen: p.ans }, seed)) break; }
       if (p.ans <= 0 && fail('SKILL_ANS_NOT_POSITIVE', w, 'answer not positive', p.ans, seed)) break;
       shown += p.traps.length;
     }
@@ -401,6 +406,20 @@ for (const [dir, al] of Object.entries(ALLOW)) {
     if (existsSync(root + dir + 'index.html')) for (const [code, what, value, tried] of skillClasses(id, k, sample, ctx, { keyText: keyOf(src(dir + 'index.html')) })) fail(code, w, what, value, tried);
   }
 }
+/* symlinks: a unit folder or the voice cache holds real files only (a link would get round RUNTIME_DIRECT and lane-diff) */
+{
+  const walk = d => readdirSync(root + d, { withFileTypes: true }).flatMap(e => e.isSymbolicLink() ? [d + e.name] : e.isDirectory() ? walk(d + e.name + '/') : []);
+  for (const d of [...UNITS, 'docs/lessons/voice/cache/']) if (existsSync(root + d)) for (const f of walk(d)) {
+    let to = '?'; try { to = realpathSync(root + f).replace(root, ''); } catch { to = '(broken link)'; }
+    fail('SYMLINK', { dir: d, unit: unitName(d), file: f }, 'a symlink', to, 'lstat');
+  }
+}
+/* stale waivers: every check-allow.json entry must still match a failure it waives */
+for (const [dir, al] of Object.entries(ALLOW)) for (const [code, ids] of Object.entries(al || {})) {
+  if (!FIX[code] || NO_WAIVE.includes(code)) continue;   // reported as ALLOW_BAD
+  for (const id of Object.keys(ids || {})) if (!usedWaivers.has(`${dir}|${code}|${id}`)) fail('ALLOW_STALE', { dir, unit: unitName(dir), file: dir + 'check-allow.json' }, 'waiver matches no failure', `${code}: ${id}`, 'every check in this run');
+}
+if (freeze) freeze();
 if (v1.length) console.log(`note: v1 lessons, numbers not yet bound (plan v2 rule 10): ${v1.join(', ')}`);
 console.log(`${lessons} lessons (${MODULE_UNITS.filter(d => scanned.has(d)).length} under modules/*/lessons), ${steps} steps, ${asks} questions; ${bound} shown numbers bound, ${refs} referee checks; ${SKILL_FILES.length} skills files, ${skillCtx.length} skills, ${problems} practice problems; ${links} links resolved; ${waived.size} waived (check-allow.json); ${fails} failures`);
 process.exitCode = fails ? 1 : 0;

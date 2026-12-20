@@ -80,7 +80,9 @@ const steps = [
   ['lessons: units, links, skills (check.mjs)', ['docs/lessons/check.mjs']],
   /* the U-lane allowlist (CREW.md "U-lane quick start") on fixed diffs; the merge gate runs it on the PR:
      node tools/lane-diff.mjs --base origin/main */
-  ['lane-diff allowlist self-test', ['tools/lane-diff.mjs', '--self-test'], { counted: true }]
+  ['lane-diff allowlist self-test', ['tools/lane-diff.mjs', '--self-test'], { counted: true }],
+  /* planted defects: unwaivable correctness codes, symlinks, stale waivers, --freeze-ids on a failing run, a lane's own waiver */
+  ['check.mjs and lane-diff planted defects', ['docs/lessons/test/check-planted.mjs'], { counted: true }]
 ];
 let bad = 0;
 for (const [name, args, opt = {}] of steps) {
