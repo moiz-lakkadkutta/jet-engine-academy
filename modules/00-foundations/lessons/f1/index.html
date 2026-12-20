@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>f1 · Algebra, trigonometry and units · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{display:block;width:100%;box-sizing:border-box;max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .wrap > *{text-align:left}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .eyebrow{color:var(--ink-3);font-size:var(--fs-min);margin:0 0 var(--sp-1);text-transform:uppercase;letter-spacing:.06em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35;min-height:44px}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+  /* the Do's tank picture */
+  .tank text{font:15px var(--f-ui);fill:var(--ink)}.tank .k{fill:var(--ink-2)}.tank .bar{fill:var(--s-q-axial)}.tank .ghost{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-dasharray:6 5}.tank .need{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:2 4}.tank .now{fill:var(--s-q-axial);opacity:.45}
+</style>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+</head>
+<body>
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <p class="eyebrow">Unit f1 · Foundations</p>
+  <div class="top"><h1><span class="uid">f1</span> · Every number carries its unit</h1><a data-unit-href="modules/00-foundations/index.html#f1" aria-label="Back to Foundations, concept f1: algebra, trigonometry and units">‹ Foundations</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <p><a class="btn primary" id="go" href="watch.html">Start the unit</a></p>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="watch"><h2>1 · Watch</h2><p class="why">About 4 min to listen, about 10 with the questions. You redo the fuel sum that went wrong in 1983, convert ESN 011’s fuel flow, turn a formula round and find the angle the air meets the fan tip.</p><div class="mount"><a class="btn" href="watch.html">▶ Watch: Every number carries its unit</a></div></section>
+  <section class="part" id="practise"><h2>2 · Practise</h2><p class="why">Four skills. Each starts as a worked example, then guided (formula skills: with the first step shown), then on your own. Three clean answers on your own master a skill, with every type of problem in it done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 20 to 30 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>3 · Do: refuel Flight 143 right</h2><p class="why">Predict first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Convert a quantity from one unit to another by chaining factors equal to one, with the units written on every line, including mass and volume through a density. <span class="opt">Convert with unit factors</span></li>
+      <li>Turn a formula round to get any letter on its own, undoing in reverse order on both sides, and check the result by its units. <span class="opt">Turn a formula round</span></li>
+      <li>Find a rotor’s tip speed from its diameter and rpm, the highest rpm for a tip-speed limit, and the diameter for a target tip speed. <span class="opt">Tip speed and rpm, both ways</span></li>
+      <li>Find an angle in a right triangle from two sides (tan⁻¹), one side from an angle (sin, cos), and the long side (Pythagoras). <span class="opt">Angles from two sides</span></li>
+      <li>Use them together to put the right fuel in an aircraft’s tanks when the dipstick, the plan and the truck use different units. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Stroud &amp; Booth, <i>Engineering Mathematics</i></th><th scope="col">Other sources</th></tr></thead>
+      <tbody>
+        <tr><td>Rearranging formulas (transposition)</td><td>Foundation topics: expressions and equations</td><td></td></tr>
+        <tr><td>Right-angled triangles, sin, cos, tan, Pythagoras</td><td>Foundation topics: trigonometry</td><td></td></tr>
+        <tr><td>Units and conversion factors</td><td></td><td>NIST Special Publication 811, <i>Guide for the Use of the SI</i>, appendix B (conversion factors)</td></tr>
+        <tr><td>Tip speed and velocity triangles at a blade (next steps)</td><td></td><td>Unit m1; Dixon &amp; Hall, <i>Fluid Mechanics and Thermodynamics of Turbomachinery</i>, ch. 1 and 5</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The same quantity in each book</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">This unit</th><th scope="col">Unit m1 and later</th><th scope="col">Dixon &amp; Hall</th><th scope="col">Saravanamuttoo</th></tr></thead>
+      <tbody>
+        <tr><td>Blade (tip) speed</td><td>v</td><td>U</td><td>U</td><td>U</td></tr>
+        <tr><td>Axial speed of the air</td><td>Cx</td><td>Cx</td><td>cₓ</td><td>Cₐ</td></tr>
+        <tr><td>Air speed as the blade sees it</td><td>W₁</td><td>W</td><td>w</td><td>V</td></tr>
+        <tr><td>Angle from the axis, as the blade sees it</td><td>β</td><td>β</td><td>β</td><td>β</td></tr>
+        <tr><td>Shaft speed</td><td>N, rpm</td><td>N, rpm; ω, rad/s</td><td>Ω</td><td>N</td></tr>
+      </tbody>
+    </table></div>
+    <p>Chapter 2 of the Watch calls the tip speed v, the letter for any speed; from unit m1 on, a blade’s speed is U.</p>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>Final Report of the Board of Inquiry into Air Canada Flight 143, Boeing 767 C-GAUN, Gimli, Manitoba, 23 July 1983 (G. H. Lockwood, 1985): the dipstick reading, the plan’s fuel, the density and the factor used.</li>
+      <li>ESN 011’s numbers come from the course reference engine, JetRef (fan diameter, take-off N1, mass flow, hub-to-tip ratio, take-off fuel flow), and are computed, never typed in. The tip triangle is checked against the course engine model.</li>
+      <li>K. A. Stroud and D. J. Booth, <i>Engineering Mathematics</i>, Red Globe Press / Bloomsbury.</li>
+      <li>B. N. Taylor and A. Thompson (eds.), NIST Special Publication 811, <i>Guide for the Use of the International System of Units (SI)</i>, 2008.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>Unit factor</dt><dd>a fraction whose top and bottom are the same amount in two units, such as 2.2046 lb / 1 kg. It equals 1, so multiplying by it changes the unit, never the amount.</dd>
+      <dt>kg, lb</dt><dd>kilogram and pound, units of mass. 1 lb = 0.45359237 kg exactly, so 1 kg ≈ 2.2046 lb.</dd>
+      <dt>N, kN, lbf</dt><dd>newton, kilonewton (1,000 N) and pound-force, units of force. 1 lbf ≈ 4.4482 N. (N in rpm, below, is a different N: the shaft speed.)</dd>
+      <dt>L, kg/L</dt><dd>litre, a unit of volume; kilograms per litre, a density: the mass of one litre. Jet fuel is about 0.8 kg/L.</dd>
+      <dt>kg/s, lb/h</dt><dd>fuel flow: kilograms each second, pounds each hour.</dd>
+      <dt>D, r</dt><dd>diameter and radius, m. D = 2r. One lap of the tip is πD = 2πr.</dd>
+      <dt>N, rpm</dt><dd>shaft speed in revolutions (laps) per minute. N ÷ 60 is laps per second.</dd>
+      <dt>v</dt><dd>tip speed, m/s: v = πDN ÷ 60.</dd>
+      <dt>U</dt><dd>blade speed (the same thing as the tip speed v at the tip), the letter unit m1 and the textbooks use.</dd>
+      <dt>Cx</dt><dd>axial speed: how fast the air flows along the engine’s axis, m/s. The x is a label, not a multiplication.</dd>
+      <dt>W₁</dt><dd>the air’s speed as the moving blade sees it, at the blade’s inlet.</dd>
+      <dt>β (beta)</dt><dd>the angle from the axis at which the air meets the blade, as the blade sees it.</dd>
+      <dt>sin, cos, tan</dt><dd>in a right triangle: sin = opposite ÷ long side, cos = adjacent ÷ long side, tan = opposite ÷ adjacent. tan⁻¹ (atan) turns a ratio back into an angle.</dd>
+      <dt>Opposite, adjacent, long side</dt><dd>the side across from the angle, the side next to it (not the long one), and the hypotenuse, across from the right angle.</dd>
+      <dt>Crosswind, headwind</dt><dd>the parts of the wind across and along a runway.</dd>
+      <dt>Uplift</dt><dd>the fuel added to an aircraft’s tanks before a flight.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
+      <dt>ISA</dt><dd>International Standard Atmosphere: at sea level 288.15 K and 101,325 Pa.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, F = window.F1, G = F.G, f = window.LP.f;
+  const SKILLS = ['f1.factor', 'f1.solve', 'f1.spin', 'f1.angle'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `On ESN 011’s test stand the fuel meter reads ${f(F.Wf, 3)} kg/s, the fuel truck counts litres and the flight plan counts pounds. In ${G.year}, a mix like that emptied a Boeing ${G.type}’s tanks at ${f(G.alt)} ft. Here you pick up the first tools: units, formulas turned round and triangles. Work through the three parts in order.`;
+
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [['watch', 'Watch', st.done['f1.watch'], st.done['f1.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['f1.design'], st.done['f1.design'] ? 'passed' : 'design task, 5 min']];
+    const next = parts.findIndex(p => !p[2]);
+    const go = $('#go'), nx = parts[next];
+    go.hidden = next < 0; if (nx) { go.textContent = next === 0 && !Object.keys(st.done).length && SKILLS.every(id => !P.skill(id).tries) ? 'Start the unit: Watch ›' : `Continue: ${nx[1]} ›`; go.href = nx[0] === 'watch' ? 'watch.html' : '#' + nx[0]; }
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"${i === next ? ' aria-current="step"' : ''}><b>${i + 1} · ${t}</b>${sub}${i === next ? ' · up next' : ''}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['f1.design'];
+    if (all && !st.done['f1.mastered']) P.mark('f1.mastered');
+    const faded = st.done['f1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['f1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      ${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
+  };
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  P.on(status); status();
+
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); m.innerHTML = `<button class="btn">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['f1.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  P.on(() => { const a = document.querySelector('#practise .doneall a.btn[href="#do"]'); if (a && P.state().done['f1.design']) a.parentElement.innerHTML = '<a class="btn primary" href="#gate">Unit mastered: see your progress ›</a>'; });
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  /* ---------- Do: refuel Flight 143 right. A unit-local design task (the shared design() words its slider for speeds). ---------- */
+  const STEP = G.STEP, MAXL = 26000, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const model = add => {
+    const L = G.onL + add, kg = L * G.rho, said = L * G.wrong, ok = kg >= G.needKg, X0 = 20, XW = 300, x = v => X0 + XW * Math.min(v, 1.6 * G.needKg) / (1.6 * G.needKg);
+    const svg = `<svg class="tank" viewBox="0 0 360 170" role="img" aria-label="Fuel mass on board after adding ${f(add)} L: ${f(kg)} kg against the plan's ${f(G.needKg)} kg; the 1983 sum would call it ${f(said)} kg.">
+      <text x="${X0}" y="18" class="k">on board after the uplift, kg</text>
+      <rect x="${X0}" y="30" width="${x(G.onKg) - X0}" height="34" rx="4" class="now"/><rect x="${x(G.onKg)}" y="30" width="${Math.max(0, x(kg) - x(G.onKg))}" height="34" rx="4" class="bar"/>
+      <text x="${X0}" y="84">real: ${f(kg)} kg</text>
+      <rect x="${X0}" y="100" width="${x(said) - X0}" height="20" rx="4" class="ghost"/><text x="${X0}" y="140" class="k">the ${G.year} sum (× ${f(G.wrong, 2)}) would say ${f(said)} “kg”</text>
+      <line x1="${x(G.needKg)}" y1="24" x2="${x(G.needKg)}" y2="124" class="need"/><text x="${x(G.needKg)}" y="160" text-anchor="middle">plan ${f(G.needKg)} kg</text></svg>`;
+    return { svg, ok, kg, rows: [['On board, litres', f(L), 'L'], ['Real mass, × ' + f(G.rho, 3) + ' kg/L', f(kg), 'kg'], ['The plan needs', f(G.needKg), 'kg'], [ok ? 'Meets the plan' : 'Short of the plan by', ok ? '✓' : f(G.needKg - kg), ok ? 'passes' : 'kg', ok]] };
+  };
+  let doEnd = null;
+  const doTask = el => {
+    el.innerHTML = `<div class="item design">
+      <p class="ctx">Gimli, ${G.year}: before take-off the dipstick shows <strong>${f(G.onL)} L</strong> in the tanks. The flight plan needs <strong>${f(G.needKg)} kg</strong> of fuel. Today’s fuel weighs <strong>${f(G.rho, 3)} kg/L</strong>. The fuel truck counts litres.</p>
+      <p class="ctx"><strong>What is the least fuel, in litres, the truck must add so the tanks hold the plan’s ${f(G.needKg)} kg?</strong> The model moves in ${STEP} L steps: give the least that meets the plan.</p>
+      <p class="ctx">Predict first: work it out on paper with units on every line. Then test it on the model.</p>
+      <form class="num-row predict"><label for="dpred">Your prediction of the litres to add =</label> <input id="dpred" inputmode="decimal" aria-describedby="dfbp"> <span>L</span> <button class="btn primary" type="submit">Save my prediction</button></form>
+      <p class="fbp" id="dfbp" aria-live="polite"></p>
+      <div class="model" hidden>
+        <div class="slider"><label for="dsl">Litres to add</label> <button type="button" class="mini" data-d="-100" aria-label="${f(100 * STEP)} litres less">−${f(100 * STEP)}</button><button type="button" class="mini" data-d="-1" aria-label="${STEP} litres less">−${STEP}</button><input id="dsl" type="range" min="0" max="${MAXL}" step="${STEP}" value="${Math.round(G.wAddL / STEP) * STEP}"><button type="button" class="mini" data-d="1" aria-label="${STEP} litres more">+${STEP}</button><button type="button" class="mini" data-d="100" aria-label="${f(100 * STEP)} litres more">+${f(100 * STEP)}</button> <output for="dsl"></output></div>
+        <p class="ctx">The slider starts at the ${f(G.wAddL)} L the crew added in ${G.year}.</p>
+        <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+        <p class="sum" aria-live="polite"></p>
+        <form class="num-row final"><label for="dans">Least fuel to add =</label> <input id="dans" inputmode="decimal" aria-describedby="dfb"> <span>L</span> <button class="btn primary" type="submit">Check</button></form>
+        <p class="fb" id="dfb" role="status" hidden></p>
+        <div class="whyq" hidden></div>
+      </div></div>`;
+    const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
+    let pred = null, sumT = 0;
+    const draw = () => { const a = +rng.value, m = model(a), txt = `${f(a)} L`; out.textContent = txt; rng.setAttribute('aria-valuetext', `${txt}: ${f(m.kg)} kg on board, ${m.ok ? 'meets the plan' : 'short of the plan'}`);
+      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
+      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${txt}: ${f(m.kg)} kg on board, ${m.ok ? 'meets the plan' : 'short of the plan'}.`; }, 600); };
+    const num = raw => { const r = window.LP.nums(raw); if (!r.length) return NaN; return /,\d{3}(?!\d)/.test(raw) && !/\./.test(raw) ? Math.max(...r) : r[0]; };
+    q('form.predict').onsubmit = e => { e.preventDefault(); const v = num(q('#dpred').value);
+      if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; return; }
+      pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} L.</strong> Now move the slider and watch the real mass against the plan. The −${f(100 * STEP)} and +${f(100 * STEP)} buttons move it fast; −${STEP} and +${STEP} step it exactly.`;
+      q('.model').hidden = false; draw(); rng.focus(); };
+    rng.oninput = draw;
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAXL, Math.max(0, +rng.value + b.dataset.d * STEP)); draw(); });
+    q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = num(inp.value); fb.hidden = false;
+      if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; return; }
+      const lo = G.addL, hi = G.addFirst + STEP / 2;
+      if (v < lo || v > hi) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
+        fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((G.onL + v) * G.rho)} kg, short of the plan’s ${f(G.needKg)} kg. Add more.` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do. Find the least, to the nearest ${STEP} L above the exact sum.`; inp.focus(); return; }
+      inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
+      const off = pred - G.addL;
+      fb.innerHTML = `<strong>✓ Right.</strong> ${Math.abs(off) <= 50 ? `Your prediction, ${f(pred)} L, was within 50 L: well worked.` : `Your prediction was ${f(pred)} L, ${f(Math.abs(off))} L ${off > 0 ? 'too much' : 'too little'}.`}`;
+      rng.value = G.addFirst; draw(); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      const ex = { q: `Why did the ${G.year} sum, which added only ${f(G.wAddL)} L, look right on paper?`, ans: 1,
+        choices: ['The dipstick was read wrongly', `${f(G.wrong, 2)} is pounds per litre, so its “kilograms” were really pounds, a number over twice too big`, 'The fuel was heavier that day than planned'],
+        whyNot: [`The dipstick’s ${f(G.onL)} L was right; you used it too.`, '', `The density was ${f(G.rho, 3)} kg/L, the value you used. The factor in their sum was the trouble.`] };
+      const w = q('.whyq'); w.hidden = false;
+      w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join('')}</div><p class="fbw" role="status"></p>`;
+      w.querySelectorAll('button').forEach(b => b.onclick = () => {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; return; }
+        w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
+        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> ${f(G.onL)} L × ${f(G.wrong, 2)} = ${f(G.wOnKg)}: pounds, read as kilograms. The tanks looked more than half full, so ${f(G.wAddL)} L seemed enough. They really held ${f(G.loadedKg)} kg, ${f(100 * G.share)} % of the plan. Written with units, the line reads “lb”, and the sum stops there.`;
+        P.mark('f1.design');
+        const ec = document.createElement('div'); ec.className = 'endcard'; ec.innerHTML = doEnd(); w.after(ec); const a = ec.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
+      });
+      w.querySelector('button').focus();
+    };
+    q('#dpred').focus();
+  };
+  doEnd = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  P.on(() => { const ec = $('#do .endcard'); if (ec && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  startBtn('#do', st0['f1.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', doTask);
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>
