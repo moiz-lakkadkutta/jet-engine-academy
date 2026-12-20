@@ -5,3 +5,5 @@
 - 19:35 cues test green (186)
 - 19:37 tools/test.mjs 36/36 ok; shooting frames
 - 19:38 panel round 1 started (P1 gate, P2, P4 opus, P5, P6, P10, P13; sonnet unless noted)
+- 19:46 panel round 1 reports in (7/7): 1 blocker, 4 high; fixing
+- 19:59 round-1 fixes done (blocker f1.solve one-step type; Do fresh numbers; hook/Gimli pictures; N1 %; answers hidden until answered; traps; facts); gate green

@@ -28,12 +28,20 @@ G.wMoreKg = G.needKg - G.wOnKg;
 G.wAddL = G.wMoreKg / G.wrong;       // what they added, L
 G.loadedKg = (G.onL + G.wAddL) * G.rho;   // what they really took off with, kg
 G.share = G.loadedKg / G.needKg;
-G.STEP = 10;                         // the Do slider's step, L
-G.addFirst = Math.ceil(G.addL / G.STEP) * G.STEP;   // the least uplift on the slider that meets the plan
+/* The Do: the same sum on a 767 today (a declared scenario, not the 1983 numbers, so the prediction is worked, not
+   recalled). The density comes from the fuel's delivery note, at the day's temperature. */
+const Q = { onL: 6240, needKg: 21800, rho: 0.795, STEP: 10 };
+Q.onKg = Q.onL * Q.rho; Q.moreKg = Q.needKg - Q.onKg; Q.addL = Q.moreKg / Q.rho;
+Q.addFirst = Math.ceil(Q.addL / Q.STEP) * Q.STEP;   // the least uplift on the slider that meets the plan
+Q.wAddL = (Q.needKg - Q.onL * G.wrong) / G.wrong;   // what the 1983 method would add today
+Q.start = Math.round(Q.wAddL / Q.STEP) * Q.STEP;     // the slider starts there, on its 10 L steps
+Q.wLoadedKg = (Q.onL + Q.start) * Q.rho;
 
 /* ESN 011 at take-off */
 const D = R('esn011.design.fanD'), N1 = R('esn011.takeoff.N1'), W = R('esn011.takeoff.W2'), HT = R('esn011.design.fanHubTip');
-const Wf = R('esn011.takeoff.Wf');
+const Wf = R('esn011.takeoff.Wf'), blades = R('esn011.design.fanBlades');
+/* the flight deck shows N1 as a percentage of a reference speed: for the GEnx-1B, ESN 011's class, 100 % N1 is 2,560 rpm */
+const N100 = R('genx_1b67_p2.limit.N1_100'), N1pct = 100 * N1 / N100;
 const cp = R('const.cp_cold'), g = R('const.gamma_cold'), Rg = R('const.R');
 /* fuel flow: kg/s → kg/h → lb/h, with the factors as shown */
 const WfH = Wf * A_.S_PER_H, WfLb = WfH * A_.LB_PER_KG;
@@ -48,5 +56,5 @@ const a0 = Math.sqrt(g * Rg * A_.T0);   // speed of sound in the still air outsi
 const ratio = U / Cx, b1 = deg(Math.atan(ratio)), W1 = Math.hypot(U, Cx);
 const Uh = PI * 2 * rh * nps, bh = deg(Math.atan(Uh / Cx));
 
-window.F1 = { A: A_, G, D, N1, W, HT, Wf, WfH, WfLb, rt, rh, lap, nps, U, Cx, a0, ratio, b1, W1, Uh, bh };
+window.F1 = { A: A_, G, Q, blades, N100, N1pct, D, N1, W, HT, Wf, WfH, WfLb, rt, rh, lap, nps, U, Cx, a0, ratio, b1, W1, Uh, bh };
 })();

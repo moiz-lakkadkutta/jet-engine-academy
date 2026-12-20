@@ -74,7 +74,7 @@
 
   <section class="part" id="watch"><h2>1 · Watch</h2><p class="why">About 4 min to listen, about 10 with the questions. You redo the fuel sum that went wrong in 1983, convert ESN 011’s fuel flow, turn a formula round and find the angle the air meets the fan tip.</p><div class="mount"><a class="btn" href="watch.html">▶ Watch: Every number carries its unit</a></div></section>
   <section class="part" id="practise"><h2>2 · Practise</h2><p class="why">Four skills. Each starts as a worked example, then guided (formula skills: with the first step shown), then on your own. Three clean answers on your own master a skill, with every type of problem in it done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 20 to 30 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>3 · Do: refuel Flight 143 right</h2><p class="why">Predict first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>3 · Do: refuel the 767 right</h2><p class="why">Predict first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
@@ -166,7 +166,7 @@
     go.hidden = next < 0; if (nx) { go.textContent = next === 0 && !Object.keys(st.done).length && SKILLS.every(id => !P.skill(id).tries) ? 'Start the unit: Watch ›' : `Continue: ${nx[1]} ›`; go.href = nx[0] === 'watch' ? 'watch.html' : '#' + nx[0]; }
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"${i === next ? ' aria-current="step"' : ''}><b>${i + 1} · ${t}</b>${sub}${i === next ? ' · up next' : ''}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
-    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = !due && !nr ? '' : due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
     const all = m === SKILLS.length && st.done['f1.design'];
     if (all && !st.done['f1.mastered']) P.mark('f1.mastered');
     const faded = st.done['f1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
@@ -188,29 +188,30 @@
   const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
   addEventListener('hashchange', openKey); openKey();
 
-  /* ---------- Do: refuel Flight 143 right. A unit-local design task (the shared design() words its slider for speeds). ---------- */
-  const STEP = G.STEP, MAXL = 26000, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* ---------- Do: refuel a 767 right, today. A unit-local design task (the shared design() words its slider for speeds).
+     Fresh numbers (F.Q), not the Watch's 1983 ones, so the prediction is worked, not recalled. ---------- */
+  const Q = F.Q, STEP = Q.STEP, MAXL = 26000, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const model = add => {
-    const L = G.onL + add, kg = L * G.rho, said = L * G.wrong, ok = kg >= G.needKg, X0 = 20, XW = 300, x = v => X0 + XW * Math.min(v, 1.6 * G.needKg) / (1.6 * G.needKg);
-    const svg = `<svg class="tank" viewBox="0 0 360 170" role="img" aria-label="Fuel mass on board after adding ${f(add)} L: ${f(kg)} kg against the plan's ${f(G.needKg)} kg; the 1983 sum would call it ${f(said)} kg.">
+    const L = Q.onL + add, kg = L * Q.rho, said = L * G.wrong, ok = kg >= Q.needKg, X0 = 20, XW = 300, x = v => X0 + XW * Math.min(v, 1.6 * Q.needKg) / (1.6 * Q.needKg);
+    const svg = `<svg class="tank" viewBox="0 0 360 170" role="img" aria-label="Fuel mass on board after adding ${f(add)} L: ${f(kg)} kg against the plan's ${f(Q.needKg)} kg; the 1983 method would call it ${f(said)} kg.">
       <text x="${X0}" y="18" class="k">on board after the uplift, kg</text>
-      <rect x="${X0}" y="30" width="${x(G.onKg) - X0}" height="34" rx="4" class="now"/><rect x="${x(G.onKg)}" y="30" width="${Math.max(0, x(kg) - x(G.onKg))}" height="34" rx="4" class="bar"/>
+      <rect x="${X0}" y="30" width="${x(Q.onKg) - X0}" height="34" rx="4" class="now"/><rect x="${x(Q.onKg)}" y="30" width="${Math.max(0, x(kg) - x(Q.onKg))}" height="34" rx="4" class="bar"/>
       <text x="${X0}" y="84">real: ${f(kg)} kg</text>
-      <rect x="${X0}" y="100" width="${x(said) - X0}" height="20" rx="4" class="ghost"/><text x="${X0}" y="140" class="k">the ${G.year} sum (× ${f(G.wrong, 2)}) would say ${f(said)} “kg”</text>
-      <line x1="${x(G.needKg)}" y1="24" x2="${x(G.needKg)}" y2="124" class="need"/><text x="${x(G.needKg)}" y="160" text-anchor="middle">plan ${f(G.needKg)} kg</text></svg>`;
-    return { svg, ok, kg, rows: [['On board, litres', f(L), 'L'], ['Real mass, × ' + f(G.rho, 3) + ' kg/L', f(kg), 'kg'], ['The plan needs', f(G.needKg), 'kg'], [ok ? 'Meets the plan' : 'Short of the plan by', ok ? '✓' : f(G.needKg - kg), ok ? 'passes' : 'kg', ok]] };
+      <rect x="${X0}" y="100" width="${x(said) - X0}" height="20" rx="4" class="ghost"/><text x="${X0}" y="140" class="k">the ${G.year} method (× ${f(G.wrong, 2)}) would say ${f(said)} “kg”</text>
+      <line x1="${x(Q.needKg)}" y1="24" x2="${x(Q.needKg)}" y2="124" class="need"/><text x="${x(Q.needKg)}" y="160" text-anchor="middle">plan ${f(Q.needKg)} kg</text></svg>`;
+    return { svg, ok, kg, rows: [['On board, litres', f(L), 'L'], ['Real mass, × ' + f(Q.rho, 3) + ' kg/L', f(kg), 'kg'], ['The plan needs', f(Q.needKg), 'kg'], [ok ? 'Meets the plan' : 'Short of the plan by', ok ? '✓' : f(Q.needKg - kg), ok ? 'passes' : 'kg', ok]] };
   };
   let doEnd = null;
   const doTask = el => {
     el.innerHTML = `<div class="item design">
-      <p class="ctx">Gimli, ${G.year}: before take-off the dipstick shows <strong>${f(G.onL)} L</strong> in the tanks. The flight plan needs <strong>${f(G.needKg)} kg</strong> of fuel. Today’s fuel weighs <strong>${f(G.rho, 3)} kg/L</strong>. The fuel truck counts litres.</p>
-      <p class="ctx"><strong>What is the least fuel, in litres, the truck must add so the tanks hold the plan’s ${f(G.needKg)} kg?</strong> The model moves in ${STEP} L steps: give the least that meets the plan.</p>
+      <p class="ctx">Montreal, today: a Boeing ${G.type} like Flight ${G.flight}, before take-off. The dripsticks show <strong>${f(Q.onL)} L</strong> in the tanks. The flight plan needs <strong>${f(Q.needKg)} kg</strong> of fuel. The delivery note gives today’s fuel a density of <strong>${f(Q.rho, 3)} kg/L</strong>. The fuel truck counts litres.</p>
+      <p class="ctx"><strong>What is the least fuel, in litres, the truck must add so the tanks hold the plan’s ${f(Q.needKg)} kg?</strong> The model moves in ${STEP} L steps: give the least that meets the plan.</p>
       <p class="ctx">Predict first: work it out on paper with units on every line. Then test it on the model.</p>
       <form class="num-row predict"><label for="dpred">Your prediction of the litres to add =</label> <input id="dpred" inputmode="decimal" aria-describedby="dfbp"> <span>L</span> <button class="btn primary" type="submit">Save my prediction</button></form>
       <p class="fbp" id="dfbp" aria-live="polite"></p>
       <div class="model" hidden>
-        <div class="slider"><label for="dsl">Litres to add</label> <button type="button" class="mini" data-d="-100" aria-label="${f(100 * STEP)} litres less">−${f(100 * STEP)}</button><button type="button" class="mini" data-d="-1" aria-label="${STEP} litres less">−${STEP}</button><input id="dsl" type="range" min="0" max="${MAXL}" step="${STEP}" value="${Math.round(G.wAddL / STEP) * STEP}"><button type="button" class="mini" data-d="1" aria-label="${STEP} litres more">+${STEP}</button><button type="button" class="mini" data-d="100" aria-label="${f(100 * STEP)} litres more">+${f(100 * STEP)}</button> <output for="dsl"></output></div>
-        <p class="ctx">The slider starts at the ${f(G.wAddL)} L the crew added in ${G.year}.</p>
+        <div class="slider"><label for="dsl">Litres to add</label> <button type="button" class="mini" data-d="-100" aria-label="${f(100 * STEP)} litres less">−${f(100 * STEP)}</button><button type="button" class="mini" data-d="-1" aria-label="${STEP} litres less">−${STEP}</button><input id="dsl" type="range" min="0" max="${MAXL}" step="${STEP}" value="${Q.start}"><button type="button" class="mini" data-d="1" aria-label="${STEP} litres more">+${STEP}</button><button type="button" class="mini" data-d="100" aria-label="${f(100 * STEP)} litres more">+${f(100 * STEP)}</button> <output for="dsl"></output></div>
+        <p class="ctx">The slider starts at what the ${G.year} method would add today, ${f(Q.wAddL)} L, rounded to its ${STEP} L steps: ${f(Q.start)} L.</p>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum" aria-live="polite"></p>
         <form class="num-row final"><label for="dans">Least fuel to add =</label> <input id="dans" inputmode="decimal" aria-describedby="dfb"> <span>L</span> <button class="btn primary" type="submit">Check</button></form>
@@ -232,23 +233,23 @@
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAXL, Math.max(0, +rng.value + b.dataset.d * STEP)); draw(); });
     q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = num(inp.value); fb.hidden = false;
       if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; return; }
-      const lo = G.addL, hi = G.addFirst + STEP / 2;
+      const lo = Q.addL, hi = Q.addFirst + STEP / 2;
       if (v < lo || v > hi) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
-        fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((G.onL + v) * G.rho)} kg, short of the plan’s ${f(G.needKg)} kg. Add more.` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do. Find the least, to the nearest ${STEP} L above the exact sum.`; inp.focus(); return; }
+        fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((Q.onL + v) * Q.rho)} kg, short of the plan’s ${f(Q.needKg)} kg. Add more.` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do. Find the least, to the nearest ${STEP} L above the exact sum.`; inp.focus(); return; }
       inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
-      const off = pred - G.addL;
+      const off = pred - Q.addL;
       fb.innerHTML = `<strong>✓ Right.</strong> ${Math.abs(off) <= 50 ? `Your prediction, ${f(pred)} L, was within 50 L: well worked.` : `Your prediction was ${f(pred)} L, ${f(Math.abs(off))} L ${off > 0 ? 'too much' : 'too little'}.`}`;
-      rng.value = G.addFirst; draw(); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      const ex = { q: `Why did the ${G.year} sum, which added only ${f(G.wAddL)} L, look right on paper?`, ans: 1,
-        choices: ['The dipstick was read wrongly', `${f(G.wrong, 2)} is pounds per litre, so its “kilograms” were really pounds, a number over twice too big`, 'The fuel was heavier that day than planned'],
-        whyNot: [`The dipstick’s ${f(G.onL)} L was right; you used it too.`, '', `The density was ${f(G.rho, 3)} kg/L, the value you used. The factor in their sum was the trouble.`] };
+      rng.value = Q.addFirst; draw(); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      const ex = { q: `The ${G.year} method would add only ${f(Q.wAddL)} L today. Why does it look right on paper?`, ans: 1,
+        choices: ['The dripsticks are misread, so the litres on board come out wrong', `${f(G.wrong, 2)} is pounds per litre, so its “kilograms” are really pounds`, 'The fuel is denser today, so each litre weighs more than planned'],
+        whyNot: [`The dripsticks’ ${f(Q.onL)} L is right: you used it too.`, '', `The density is ${f(Q.rho, 3)} kg/L, the value you used. The factor in the method is the trouble.`] };
       const w = q('.whyq'); w.hidden = false;
       w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join('')}</div><p class="fbw" role="status"></p>`;
       w.querySelectorAll('button').forEach(b => b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
         if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> ${f(G.onL)} L × ${f(G.wrong, 2)} = ${f(G.wOnKg)}: pounds, read as kilograms. The tanks looked more than half full, so ${f(G.wAddL)} L seemed enough. They really held ${f(G.loadedKg)} kg, ${f(100 * G.share)} % of the plan. Written with units, the line reads “lb”, and the sum stops there.`;
+        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> ${f(Q.onL)} L × ${f(G.wrong, 2)} = ${f(Q.onL * G.wrong)}: pounds, read as kilograms. That makes the tanks look far fuller, so ${f(Q.wAddL)} L seems enough. With ${f(Q.start)} L added they would really hold ${f(Q.wLoadedKg)} kg, ${f(100 * Q.wLoadedKg / Q.needKg)} % of the plan: in ${G.year} it was ${f(100 * G.share)} %. Written with units, the line reads “lb”, and the sum stops there.`;
         P.mark('f1.design');
         const ec = document.createElement('div'); ec.className = 'endcard'; ec.innerHTML = doEnd(); w.after(ec); const a = ec.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
       });

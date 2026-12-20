@@ -10,12 +10,14 @@ const W = 460, H = 260;
 /* step 1 · the hook. Sentence 0: ESN 011's fuel meter, in kg/s. 1: the truck in litres, the plan in pounds.
    2: Flight 143 at 41,000 ft, both engines stopped, the glide. 3: the empty tanks. 4: the three units blink. */
 const meter = (y, title, val, unit, at) => G(`<rect x="8" y="${y}" width="206" height="62" rx="8" class="box"/>${T(20, y + 22, title, 'k sm')}${val ? T(20, y + 50, val, 'big') : ''}${G(T(20 + (val ? val.length * 14.4 + 12 : 0), y + 50, unit, val ? 'u big' : 'u'), null, 4)}`, at);
-/* a side view of a twin-engine airliner, nose to the right, about 150 px long */
-const plane = `<g transform="translate(330 62)"><path d="M-72 0C-72-7-64-10-54-10L48-10C62-10 72-5 78 0C72 4 62 6 48 6L-54 6C-64 6-72 4-72 0Z" class="box"/><path d="M-62-10L-76-38L-62-38L-42-10Z" class="box"/><path d="M-14 0L22 0L4 12L-22 12Z" class="box"/><rect x="0" y="9" width="26" height="11" rx="5" class="box"/>${[...Array(9)].map((_, i) => `<circle cx="${-40 + i * 10}" cy="-3" r="1.6" fill="var(--tri-2,var(--ink-2))"/>`).join('')}</g>`;
-P.hook = svg(W, H, `ESN 011's fuel meter reads ${f(F.Wf, 3)} kg/s; a fuel truck counts litres, a flight plan pounds. Flight 143, a Boeing 767, with both engines stopped at ${f(G0.alt)} ft, gliding down.`,
+/* a side view of a twin-engine airliner, nose to the right, about 190 px long; its engine pod lit (running) */
+const plane = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><path d="M-72 0C-72-7-64-10-54-10L48-10C62-10 72-5 78 0C72 4 62 6 48 6L-54 6C-64 6-72 4-72 0Z" class="box"/><path d="M-62-10L-76-38L-62-38L-42-10Z" class="box"/><path d="M-14 0L22 0L4 12L-22 12Z" class="box"/>${[...Array(9)].map((_, i) => `<circle cx="${-40 + i * 10}" cy="-3" r="1.6" fill="var(--tri-2,var(--ink-2))"/>`).join('')}<rect x="0" y="9" width="26" height="11" rx="5" fill="var(--q-blade)"/></g>`;
+const pod = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><rect x="0" y="9" width="26" height="11" rx="5" fill="var(--stage)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 2"/></g>`;
+const PX = 336, PY = 96;
+P.hook = svg(W, H, `ESN 011's fuel meter reads ${f(F.Wf, 3)} kg/s; a fuel truck counts litres, a flight plan pounds. Flight 143, a Boeing 767 at ${f(G0.alt)} ft: both engines stopped, the tanks empty, and it glides down.`,
   meter(14, 'ESN 011 fuel meter', f(F.Wf, 3), 'kg/s', 0) + meter(98, 'fuel truck', '', 'litres, L', 1) + meter(182, 'flight plan', '', 'pounds, lb', 1)
-  + G(`${T(236, 30, `Flight ${G0.flight} · ${G0.year}`, 'k sm')}${T(236, 118, `${f(G0.alt)} ft`, 'n')}${plane}<path d="M406 70Q436 150 450 232" class="ax"/><line x1="410" y1="236" x2="458" y2="236" class="ln"/>${T(236, 142, 'both engines stopped', 'a')}`, 2)
-  + G(T(236, 200, 'the tanks were empty', 'n'), 3));
+  + G(`${T(236, 26, `Flight ${G0.flight} · ${G0.year}`, 'k sm')}${T(236, 160, `${f(G0.alt)} ft`, 'big')}${plane(PX, PY)}${T(236, 190, 'both engines stopped', 'a')}`, 2)
+  + G(`${pod(PX, PY)}<path d="M${PX + 112} ${PY + 8}Q${PX + 118} ${PY + 80} ${PX + 120} ${PY + 140}" class="ax" fill="none" stroke-dasharray="6 6"/><line x1="400" y1="240" x2="458" y2="240" class="ln"/>${T(236, 222, 'the tanks were empty', 'n')}`, 3));
 
 /* step 2 · the dipstick and the plan; the question: litres to add. Guess, then the answer shows. */
 const tankH = 170, full = G0.needKg / G0.rho, fillH = tankH * G0.onL / full;
@@ -62,15 +64,15 @@ P.wrong = svg(W, H, `The 1983 sum: ${f(G0.onL)} L × ${f(G0.wrong, 2)}, a pounds
   + G(chain(20, 70, [{ n: f(G0.onL), u: 'L' }, '×', { t: [f(G0.wrong, 2), 'kg'], b: ['1', 'L'], cut: { t: 2, rt: { s: 'lb', at: 2 } } }]).h, 1)
   + G(T(236, 76, 'pounds, not kilograms', 'a'), 2)
   + need(1)
-  + G(`<rect x="${BX}" y="122" width="${BW}" height="24" rx="4" class="ghost"/>${T(BX + 8, 140, 'what the sum said', 'k sm')}`, 1)
+  + G(`<rect x="${BX}" y="122" width="${BW}" height="24" rx="4" class="ghost"/><rect x="${BX}" y="122" width="${BW}" height="24" rx="4" fill="url(#f1hatch)"/>${T(BX + 8, 140, `the sum said: full, ${f(G0.needKg)} “kg”`, 'n sm')}`, 1)
   + G(`<rect x="${BX}" y="160" width="${bx(G0.loadedKg) - BX}" height="24" rx="4" class="bar"/>${T(BX, 206, `really on board ${f(G0.loadedKg)} kg`, 'n sm')}`, 3)
-  + G(T(20, 252, `Gimli: the ${G0.type} glided in; all ${G0.people} on board survived`, 'k sm'), 4));
+  + G(`<path d="M${bx(G0.loadedKg) + 8} 172Q300 190 352 238" class="ax" fill="none" stroke-dasharray="5 5" marker-end="url(#f1ah)"/>${T(360, 244, 'Gimli', 'a sm')}${T(20, 252, `glided down: all ${G0.people} on board survived`, 'n sm')}`, 4));
 
 /* step 7 · ESN 011's fuel flow to lb/h. 1: kg/s. 3: the two factors, each equal to one; s and kg cancel. */
 P.esn = svg(W, H, `ESN 011 burns ${f(F.Wf, 3)} kg/s at take-off. × 3,600 s/h × ${f(LB, 4)} lb/kg: seconds and kilograms cancel, leaving lb/h.`,
   G(T(20, 30, 'ESN 011 at take-off', 'k sm'), 0)
   + G(chain(14, 110, [{ t: [f(F.Wf, 3), 'kg'], b: ['1', 's'], cut: { t: 3, b: 3 } }]).h, 1)
   + G(T(250, 30, 'the planner wants lb/h', 'k sm'), 2)
-  + G(chain(111, 110, ['×', { t: [f(F.A.S_PER_H), 's'], b: ['1', 'h'], cut: { t: 3 } }, '×', { t: [f(LB, 4), 'lb'], b: ['1', 'kg'], cut: { b: 3 } }, '=']).h, 3)
+  + G(`<g class="unrev">${chain(111, 110, ['×', { t: ['?', 's'], b: ['?', 'h'], cut: { t: 3 } }, '×', { t: ['?', 'lb'], b: ['?', 'kg'], cut: { b: 3 } }, '=']).h}</g><g class="rev">${chain(111, 110, ['×', { t: [f(F.A.S_PER_H), 's'], b: ['1', 'h'], cut: { t: 3 } }, '×', { t: [f(LB, 4), 'lb'], b: ['1', 'kg'], cut: { b: 3 } }, '=']).h}</g>`, 3)
   + G(`<g class="unrev">${T(240, 200, '? lb/h', 'big')}</g><g class="rev">${T(240, 200, `${f(F.WfLb)} lb/h`, 'big a')}</g>`, 3));
 })();

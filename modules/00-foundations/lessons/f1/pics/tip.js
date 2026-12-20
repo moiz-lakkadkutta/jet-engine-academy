@@ -12,7 +12,7 @@ const W = 460, H = 260;
 const cx = 120, cy = 116, r = 98;
 P.fan = svg(W, H, `ESN 011's fan, ${f(F.D, 2)} m across. One lap of the tip is π × D = ${f(F.lap, 2)} m; at ${f(F.N1)} rpm that is ${f(F.nps, 1)} laps each second.`,
   `<style>.spin{animation:f1spin 2.4s linear infinite;transform-origin:${cx}px ${cy}px;transform-box:view-box}@keyframes f1spin{to{transform:rotate(360deg)}}</style>`
-  + G(`<circle cx="${cx}" cy="${cy}" r="${r}" class="ln"/><circle cx="${cx}" cy="${cy}" r="${r * F.HT}" class="box"/>${[0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3; return `<line x1="${(cx + r * F.HT * Math.cos(a)).toFixed(1)}" y1="${(cy + r * F.HT * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 4) * Math.cos(a + .35)).toFixed(1)}" y2="${(cy + (r - 4) * Math.sin(a + .35)).toFixed(1)}" class="ln"/>`; }).join('')}
+  + G(`<circle cx="${cx}" cy="${cy}" r="${r}" class="ln"/><circle cx="${cx}" cy="${cy}" r="${r * F.HT}" class="box"/>${[...Array(F.blades)].map((_, i) => { const a = i * 2 * Math.PI / F.blades; return `<line x1="${(cx + r * F.HT * Math.cos(a)).toFixed(1)}" y1="${(cy + r * F.HT * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 4) * Math.cos(a + .3)).toFixed(1)}" y2="${(cy + (r - 4) * Math.sin(a + .3)).toFixed(1)}" class="ln" stroke-width="1.5"/>`; }).join('')}
     <line x1="${cx - r}" y1="${cy + r + 14}" x2="${cx + r}" y2="${cy + r + 14}" class="ln" marker-end="url(#f1ah)" marker-start="url(#f1ah)"/>${T(cx, cy + r + 40, `D ${f(F.D, 2)} m`, "k sm", "middle")}`, 0)
   + G(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="3"/><g class="spin"><circle cx="${cx + r}" cy="${cy}" r="7" fill="var(--q-blade)"/></g>${T(256, 50, 'one lap = πD', 'n')}${T(256, 76, `= ${f(F.lap, 2)} m`, 'a')}`, 1)
   + G(`${T(256, 120, `${f(F.N1)} laps a minute`, 'n sm')}${T(256, 144, `÷ ${F.A.S_PER_MIN} s/min = ${f(F.nps, 1)} a second`, 'n sm')}`, 2)
@@ -25,6 +25,11 @@ P.rearr = svg(W, H, 'An equation as a balance: v on one pan, πDN ÷ 60 on the o
   G(`<path d="M230 120L214 150L246 150Z" class="box"/><line x1="60" y1="120" x2="400" y2="120" class="ln" stroke-width="4"/>${pan(110, 'v')}${pan(350, 'πDN ÷ 60')}${T(230, 36, 'level: the two sides are equal', 'k sm', 'middle')}`, 0)
   + G(T(230, 182, 'the same to both sides keeps it level', 'n', 'middle'), 2)
   + G(`${T(110, 218, '1st: × 60', 'a', 'middle')}${T(350, 218, '1st: × 60', 'a', 'middle')}${T(110, 246, '2nd: ÷ πD', 'a', 'middle')}${T(350, 246, '2nd: ÷ πD', 'a', 'middle')}`, 3));
+
+/* step 10 · the same balance as the learner's own turn: the two undo steps show only once N is written. */
+P.rearr2 = svg(W, H, 'The balance again: v on one pan, πDN ÷ 60 on the other. Undo what was done to N, in reverse order, on both sides.',
+  `<path d="M230 120L214 150L246 150Z" class="box"/><line x1="60" y1="120" x2="400" y2="120" class="ln" stroke-width="4"/>${pan(110, 'v')}${pan(350, 'πDN ÷ 60')}${T(230, 36, 'get N on its own', 'k sm', 'middle')}`
+  + `<g class="unrev">${T(230, 218, 'undo, last done first: ?', 'a', 'middle')}</g><g class="rev">${T(110, 218, '1st: × 60', 'a', 'middle')}${T(350, 218, '1st: × 60', 'a', 'middle')}${T(110, 246, '2nd: ÷ πD', 'a', 'middle')}${T(350, 246, '2nd: ÷ πD', 'a', 'middle')}</g>`);
 
 /* step 11 · the units check of N = 60v/(πD). 1: each symbol's unit. 2: s and m cancel, per minute is left.
    3: ESN 011's tip at take-off. 4: against the speed of sound in the still air outside. */
@@ -45,10 +50,10 @@ const tri = o => {
     `<line x1="${ox - 40}" y1="${oy}" x2="${W - 10}" y2="${oy}" class="ax"/>${T(ox - 50, oy + 22, 'axis →', 'k sm')}`
     + G(`<g data-q="blade"><line x1="${c}" y1="${u}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(c + 10, u + 40, `U ${f(F.U, 1)} m/s`)}${T(c + 10, u + 62, '↓ blade moves', 'sm')}</g>`, at.U, hi.U)
     + G(`<g data-q="axial"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(ox + 4, oy + 44, `Cx ${f(F.Cx, 1)} m/s`)}</g>`, at.Cx, hi.Cx)
-    + G(`<g data-q="rel"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${u}" marker-end="url(#f1ah)"/>${T(ox - 60, u + 60, `W₁ ${f(F.W1, 1)}`)}</g><path d="M${ox + ar} ${oy}A${ar} ${ar} 0 0 0 ${(ox + ar * Math.cos(a)).toFixed(1)} ${(oy - ar * Math.sin(a)).toFixed(1)}" class="ln" stroke="var(--accent)" stroke-width="2.5"/><g class="unrev">${T(ox + 30, oy - 48, 'β = ?', 'a')}</g><g class="rev">${T(ox + 30, oy - 48, `β ${f(F.b1, 1)}°`, 'a')}</g>`, at.W, hi.W)
+    + G(`<g data-q="rel"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${u}" marker-end="url(#f1ah)"/>${T(ox - 66, u + 60, `W₁ ${f(F.W1, 1)}`)}${T(ox - 66, u + 82, 'm/s', 'sm')}</g><path d="M${ox + ar} ${oy}A${ar} ${ar} 0 0 0 ${(ox + ar * Math.cos(a)).toFixed(1)} ${(oy - ar * Math.sin(a)).toFixed(1)}" class="ln" stroke="var(--accent)" stroke-width="2.5"/><g class="unrev">${T(ox + 30, oy - 48, 'β = ?', 'a')}</g><g class="rev">${T(ox + 30, oy - 48, `β ${f(F.b1, 1)}°`, 'a')}</g>`, at.W, hi.W)
     + (o.names ? G(`${T(c + 10, u + 100, 'opposite β', 'k sm')}${T(ox + 92, oy + 22, 'adjacent', 'k sm')}`, o.names) : '')
     + (o.m1 != null ? G(`${T(270, 40, 'full velocity triangles,', 'k sm')}${T(270, 62, 'in and out of the blade:', 'k sm')}${T(270, 84, 'unit m1', 'n')}`, o.m1) : '')
-    + (o.tan != null ? G(`${T(250, 150, 'tan β = U ÷ Cx', 'n')}${T(250, 178, `= ${f(F.ratio, 3)}`, 'n')}${T(250, 204, 'm/s ÷ m/s: no unit', 'k sm')}`, o.tan) : ''));
+    + (o.tan != null ? G(`${T(250, 150, 'tan β = U ÷ Cx', 'n')}<g class="rev">${T(250, 178, `= ${f(F.ratio, 3)}`, 'n')}</g>${T(250, 204, 'm/s ÷ m/s: no unit', 'k sm')}`, o.tan) : ''));
 };
 P.tri = tri({ at: { U: 0, Cx: 1, W: 2 }, m1: 3 });
 P.tri2 = tri({ hi: { U: 1, Cx: 1 }, names: 1, tan: 3 });
@@ -61,5 +66,6 @@ const slices = [0, 0.25, 0.5, 0.75, 1].map(t => { const rr = F.rh + t * (F.rt - 
   return `<line x1="${(390 - L * Math.cos(b)).toFixed(1)}" y1="${(y + L * Math.sin(b) * 0.35).toFixed(1)}" x2="${(390 + L * Math.cos(b)).toFixed(1)}" y2="${(y - L * Math.sin(b) * 0.35).toFixed(1)}" stroke="var(--tri-1,var(--ink))" stroke-width="5" stroke-linecap="round"/>`; }).join('');
 P.end = svg(W, H, `Near the hub the blade moves at ${f(F.Uh, 1)} m/s and meets the air at ${f(F.bh, 1)}°; at the tip, ${f(F.b1, 1)}°. So the blade's sections twist from hub to tip.`,
   G(`${mini(20, F.Uh, F.bh, 'hub', 'h')}${mini(140, F.U, F.b1, 'tip', 't')}`, 0)
-  + G(`<line x1="390" y1="236" x2="390" y2="30" class="ax"/>${slices}${T(318, 250, 'hub', 'k sm')}${T(318, 30, 'tip', 'k sm')}${T(300, 140, 'twist', 'a')}`, 1));
+  + G(`<line x1="390" y1="236" x2="390" y2="30" class="ax"/>${slices}${T(318, 250, 'hub', 'k sm')}${T(318, 30, 'tip', 'k sm')}${T(300, 140, 'twist', 'a')}`, 1)
+  + G(T(20, 22, 'same axial speed, hub and tip', 'k sm'), 0));
 })();

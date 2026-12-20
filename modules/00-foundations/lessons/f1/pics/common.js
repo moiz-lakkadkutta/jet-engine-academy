@@ -47,6 +47,6 @@ const chain = (x, y, items) => {
   }
   return { h, x };
 };
-const svg = (w, h, label, body, ex = '') => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${ex}><defs>${ARROWM('f1ah')}</defs><style>${STYLE}</style>${body}</svg>`;
+const svg = (w, h, label, body, ex = '') => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${ex}><defs>${ARROWM('f1ah')}<pattern id="f1hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--ink-2)" stroke-width="2" opacity=".5"/></pattern></defs><style>${STYLE}</style>${body}</svg>`;
 Object.assign(P, { T, G, frac, chain, svg, f });
 })();

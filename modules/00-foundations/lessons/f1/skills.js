@@ -18,12 +18,12 @@ S['f1.factor'] = {
   gen(r, o) {
     const k = pv('f1.factor', ['fuel', 'thrust', 'uplift'], o);
     if (k === 'fuel') {
-      const m = pick(r, [{ what: 'An airliner engine at take-off', lo: 1.6, hi: 3.4 }, { what: 'A turboprop engine in cruise', lo: 0.08, hi: 0.3 }, { what: 'A business-jet engine in cruise', lo: 0.12, hi: 0.4 }, { what: 'A helicopter engine in a hover', lo: 0.05, hi: 0.2 }]);
+      const AL = { what: 'An airliner engine at take-off', lo: 1.6, hi: 3.4 }, m = o && o.first ? AL : pick(r, [AL, { what: 'A turboprop engine in cruise', lo: 0.09, hi: 0.15 }, { what: 'A business-jet engine in cruise', lo: 0.06, hi: 0.2 }, { what: 'A helicopter engine in a hover', lo: 0.05, hi: 0.2 }]);
       const w = span(r, m.lo, m.hi, m.hi > 1 ? 0.01 : 0.005), h = w * 3600, lb = h * LB;
       return { ctx: `${m.what} burns ${sig(w)} kg of fuel each second. The flight planner works in pounds per hour. Convert it.`,
         givens: [['fuel flow', w, 'kg/s'], ['1 h', 3600, 's'], ['1 kg', LB, 'lb']],
         steps: [{ label: 'Per hour', show: `${sig(w)} kg/s × 3,600 s/h`, v: h, unit: 'kg/h', traps: [[w * 60, 'That is per minute. An hour is 3,600 s.'], [w / 3600, 'Upside down: seconds must cancel, so 3,600 s goes on top.']] },
-                { label: 'In pounds', show: `${sig(h)} kg/h × ${LB} lb/kg`, v: lb, unit: 'lb/h', traps: [[h / LB, 'Upside down: kilograms must cancel, so kg goes underneath.']] }],
+                { label: 'Pounds per hour', show: `${sig(h)} kg/h × ${LB} lb/kg`, v: lb, unit: 'lb/h', traps: [[h / LB, 'Upside down: kilograms must cancel, so kg goes underneath.']] }],
         ask: 'Fuel flow', ans: lb, unit: 'lb/h', tol: rel(lb, 0.005),
         traps: [[h, `That is kg/h. One more factor: × ${LB} lb/kg.`], [h / LB, 'The pounds factor is upside down: kilograms must cancel, so kg goes underneath.'], [w * LB, 'That is pounds per second. You still need × 3,600 s/h.'], [w * LB * 60, 'That is pounds per minute. An hour is 3,600 s, not 60.']],
         hints: ['Write each factor as a fraction equal to one, with its units. Which units must cancel?', `kg/s × (3,600 s / 1 h) × (${LB} lb / 1 kg).`],
@@ -31,11 +31,11 @@ S['f1.factor'] = {
     }
     if (k === 'thrust') {
       const m = pick(r, [{ what: 'A big airliner engine’s take-off thrust', lo: 200, hi: 480 }, { what: 'A narrow-body engine’s take-off thrust', lo: 90, hi: 150 }, { what: 'A business-jet engine’s take-off thrust', lo: 25, hi: 70 }]);
-      const F = span(r, m.lo, m.hi, 0.5), N = F * 1000, lbf = N / NLBF;
+      const F = span(r, m.lo, m.hi, 0.1), N = F * 1000, lbf = N / NLBF;
       return { ctx: `${m.what} is listed as ${sig(F)} kN. An American data sheet uses pounds-force (lbf). Convert it.`,
         givens: [['thrust', F, 'kN'], ['1 kN', 1000, 'N'], ['1 lbf', NLBF, 'N']],
-        steps: [{ label: 'In newtons', show: `${sig(F)} kN × 1,000 N/kN`, v: N, unit: 'N' },
-                { label: 'In pounds-force', show: `${sig(N)} N ÷ ${NLBF} N/lbf`, v: lbf, unit: 'lbf', traps: [[N * NLBF, 'Upside down: newtons must cancel, so use 1 lbf / 4.4482 N.']] }],
+        steps: [{ label: 'Thrust', show: `${sig(F)} kN × 1,000 N/kN`, v: N, unit: 'N' },
+                { label: 'Thrust, US units', show: `${sig(N)} N ÷ ${NLBF} N/lbf`, v: lbf, unit: 'lbf', traps: [[N * NLBF, 'Upside down: newtons must cancel, so use 1 lbf / 4.4482 N.']] }],
         ask: 'Thrust', ans: lbf, unit: 'lbf', tol: rel(lbf, 0.005),
         traps: [[N * NLBF, 'Upside down: newtons must cancel, so use 1 lbf / 4.4482 N.'], [F / NLBF, 'Watch the k: kN to N first, × 1,000 N/kN.'], [F * NLBF, 'Two slips: the k (× 1,000), and the factor is upside down.']],
         hints: ['Go kN → N → lbf. Write each factor with its units.', `kN × (1,000 N / 1 kN) × (1 lbf / ${NLBF} N).`],
@@ -45,11 +45,11 @@ S['f1.factor'] = {
     const m = pick(r, [{ what: 'A twin-engine airliner', need: [15000, 40000], on: [0.15, 0.4] }, { what: 'A regional jet', need: [5000, 9000], on: [0.15, 0.4] }, { what: 'A large helicopter', need: [1500, 3000], on: [0.2, 0.5] }]);
     const need = span(r, m.need[0], m.need[1], 100), rho = span(r, 0.775, 0.84, 0.001), onL = Math.round(need / rho * span(r, m.on[0], m.on[1], 0.01) / 10) * 10;
     const onKg = onL * rho, more = need - onKg, addL = more / rho;
-    return { ctx: `${m.what}: the dipstick reads ${sig(onL)} L on board. The flight plan needs ${sig(need)} kg. Today’s fuel weighs ${sig(rho, 3)} kg/L. How many litres must the truck add?`,
+    return { ctx: `${m.what}: the dripsticks show ${sig(onL)} L on board. The flight plan needs ${sig(need)} kg. The delivery note gives today’s fuel a density of ${sig(rho, 3)} kg/L. How many litres must the truck add?`,
       givens: [['on board', onL, 'L'], ['plan needs', need, 'kg'], ['density', rho, 'kg/L']],
-      steps: [{ label: 'On board, in kg', show: `${sig(onL)} L × ${sig(rho, 3)} kg/L`, v: onKg, unit: 'kg', traps: [[onL / rho, 'Multiply: L × kg/L, so litres cancel and kilograms are left.']] },
+      steps: [{ label: 'On board', show: `${sig(onL)} L × ${sig(rho, 3)} kg/L`, v: onKg, unit: 'kg', traps: [[onL / rho, 'Multiply: L × kg/L, so litres cancel and kilograms are left.']] },
               { label: 'Still needed', show: `${sig(need)} kg − ${sig(onKg)} kg`, v: more, unit: 'kg', traps: [[need - onL, 'Units must match before you subtract: turn the litres into kilograms first.']] },
-              { label: 'To add, in litres', show: `${sig(more)} kg ÷ ${sig(rho, 3)} kg/L`, v: addL, unit: 'L', traps: [[more * rho, 'Divide: kg ÷ (kg/L), so kilograms cancel and litres are left.']] }],
+              { label: 'To add', show: `${sig(more)} kg ÷ ${sig(rho, 3)} kg/L`, v: addL, unit: 'L', traps: [[more * rho, 'Divide: kg ÷ (kg/L), so kilograms cancel and litres are left.'], [more, 'That is still kilograms. The truck counts litres: divide by the density.']] }],
       ask: 'Fuel to add', ans: addL, unit: 'L', tol: rel(addL, 0.005),
       traps: [[more, 'That is in kilograms. The truck counts litres: divide by the density.'], [more * rho, 'Multiply or divide? kg × kg/L leaves kg²/L. Divide by the density.'], [need / rho, 'That fills the plan from empty. Take off what is already on board first.'], [(need - onL) / rho, 'You took litres away from kilograms. Turn the dipstick litres into kilograms first.'], [(need - onL * 1.77) / 1.77, 'That is the 1983 mistake: 1.77 is pounds per litre.']],
       hints: ['Three lines, units on each: on board in kg, still needed in kg, then that mass in litres.', 'L × kg/L = kg. Then kg ÷ kg/L = L.'],
@@ -84,7 +84,15 @@ S['f1.solve'] = {
       { m: 'one', easy: true, ctx: 'Mach number: M = V/a, the speed V divided by the speed of sound a. Write V using M and a.', ask: 'V =', expr: 'M*a', vars: { M: [0.1, 2.5], a: [280, 360] },
         traps: [['M/a', 'V was divided by a, so multiply by a to undo it.'], ['a/M', 'Multiply: V = M × a.']],
         hints: ['V is divided by a. Undo it on both sides.'], hints1: ['Multiply both sides by a.'],
-        work: ['M = V/a', 'Multiply both sides by a:', 'V = Ma'], show: 'V = Ma' }
+        work: ['M = V/a', 'Multiply both sides by a:', 'V = Ma'], show: 'V = Ma' },
+      { m: 'one', ctx: 'Blade speed from spin: U = ωr, the angular speed ω (rad/s) times the radius r. Write the radius r that gives blade speed U (type w for ω).', ask: 'r =', expr: 'U/w', vars: { U: [100, 500], w: [50, 1500] },
+        traps: [['w/U', 'Upside down: U goes on top.'], ['U*w', 'r was multiplied by ω, so divide by ω.'], ['U - w', 'r is multiplied by ω, not added to it: divide.']],
+        hints: ['r is multiplied by ω. Undo that on both sides.'], hints1: ['Divide both sides by ω.'],
+        work: ['U = ωr', 'Divide both sides by ω:', 'r = U/ω'], show: 'r = U/ω' },
+      { m: 'one', ctx: 'Specific fuel consumption: SFC = Wf/F, the fuel flow Wf for each newton of thrust F. Write the thrust F using Wf and SFC.', ask: 'F =', expr: 'Wf/SFC', vars: { Wf: [0.05, 3], SFC: [1e-5, 2e-5] },
+        traps: [['Wf*SFC', 'F was dividing Wf. Multiply both sides by F first, then divide by SFC.'], ['SFC/Wf', 'Upside down: Wf goes on top.']],
+        hints: ['F is underneath. Multiply both sides by F to bring it up, then get it on its own.'], hints1: ['Multiply both sides by F, then divide both sides by SFC.'],
+        work: ['SFC = Wf/F', 'Multiply both sides by F: SFC·F = Wf', 'Divide both sides by SFC: F = Wf/SFC'], show: 'F = Wf/SFC' }
     ], o);
   }
 };
@@ -93,7 +101,7 @@ S['f1.spin'] = {
   title: 'Tip speed and rpm, both ways', unit: 'f1', back: BACK,
   gen(r, o) {
     const k = pv('f1.spin', ['tip', 'rpm', 'dia'], o);
-    const m = o && o.first ? { what: 'an airliner fan like ESN 011’s', D: [2.0, 3.0, 0.02], v: [340, 420], q: 10 } : pick(r, [
+    const m = o && o.first ? { what: 'an airliner fan', D: [2.0, 3.0, 0.02], v: [340, 420], q: 10 } : pick(r, [
       { what: 'an airliner fan', D: [1.6, 3.2, 0.02], v: [320, 460], q: 10 },
       { what: 'a turbocharger compressor wheel', D: [0.04, 0.09, 0.002], v: [380, 540], q: 1000 },
       { what: 'a wind-turbine rotor', D: [80, 170, 1], v: [60, 90], q: 0.5 },
@@ -107,7 +115,7 @@ S['f1.spin'] = {
       ask: 'Tip speed v', ans: v, unit: 'm/s', tol: rel(v, 0.005),
       traps: [[v * 60, '60 times too big: rpm is per minute, so divide by 60 s/min.'], [v * 2, 'Twice the right value: with the diameter, one lap is πD, not 2πD.'], [v / 60, '60 times too small: you divided by 60 twice.'], [v / PI, 'You left out π: one lap is π × D.']],
       hints: ['Speed is distance per time. How far does the tip go in one lap?', 'v = πD × N ÷ 60.'],
-      sense: `Sound travels at about 340 m/s in sea-level air. ${v > 340 ? 'This tip moves faster than that.' : 'This tip moves slower than that.'}` };
+      sense: `Sound travels at about 340 m/s in still sea-level air. ${v > 340 ? 'This tip moves faster than that.' : 'This tip moves slower than that.'}` };
     if (k === 'rpm') { const vl = Math.round(v / 5) * 5, nl = vl / lap, Nl = nl * 60;
       return { ctx: `The tip of ${m.what} (diameter ${sig(D)} m) must not go faster than ${sig(vl)} m/s. What is the highest rpm allowed?`,
         givens: [['diameter D', D, 'm'], ['tip-speed limit v', vl, 'm/s']],
@@ -140,19 +148,19 @@ S['f1.angle'] = {
       const T = { fan: () => { const U = span(r, 300, 460, 1), C = span(r, 140, 200, 1); return { a: C, b: U, ctx: `At a fan blade tip the air flows in along the axis at ${sig(C)} m/s, and the blade moves across it at ${sig(U)} m/s. At what angle from the axis does the air meet the blade, as the blade sees it?`, g: [['axial speed Cx', C, 'm/s'], ['blade speed U', U, 'm/s']], op: 'U', ad: 'Cx' }; },
         comp: () => { const U = span(r, 220, 380, 1), C = span(r, 130, 190, 1); return { a: C, b: U, ctx: `In a compressor, the air arrives along the axis at ${sig(C)} m/s and the blade moves across it at ${sig(U)} m/s. At what angle from the axis does the blade see the air arrive?`, g: [['axial speed Cx', C, 'm/s'], ['blade speed U', U, 'm/s']], op: 'U', ad: 'Cx' }; },
         swim: () => { const a = span(r, 0.6, 1.6, 0.05), b = span(r, 0.3, 1.2, 0.05); return { a, b, ctx: `A swimmer heads straight across a river at ${sig(a)} m/s, and the current carries her downstream at ${sig(b)} m/s. At what angle from her heading does she really move?`, g: [['across', a, 'm/s'], ['current', b, 'm/s']], op: 'the current', ad: 'her speed across' }; },
-        drift: () => { const a = span(r, 60, 130, 1), b = span(r, 8, 30, 1); return { a, b, ctx: `A light aircraft flies at ${sig(a)} m/s through the air, and a wind from the side, at right angles, carries it sideways at ${sig(b)} m/s. By what angle does its track over the ground drift from its heading?`, g: [['airspeed', a, 'm/s'], ['crosswind', b, 'm/s']], op: 'the crosswind', ad: 'the airspeed' }; } }[m]();
+        drift: () => { const a = span(r, 40, 75, 1), b = span(r, 5, 20, 1); return { a, b, ctx: `A light aircraft flies at ${sig(a)} m/s through the air, and a wind from the side, at right angles, carries it sideways at ${sig(b)} m/s. By what angle does its track over the ground drift from its heading?`, g: [['airspeed', a, 'm/s'], ['crosswind', b, 'm/s']], op: 'the crosswind', ad: 'the airspeed' }; } }[m]();
       const t = T.b / T.a, b = deg(Math.atan(t));
       return { ctx: T.ctx, givens: T.g,
-        steps: [{ label: 'tan of the angle', show: `opposite ÷ adjacent = ${sig(T.b)} ÷ ${sig(T.a)}`, v: t, unit: '', tol4: true, traps: [[T.a / T.b, `Upside down: opposite is ${T.op}, adjacent is ${T.ad}.`]] },
+        steps: [{ label: 'tan of the angle', show: `opposite ÷ adjacent = ${sig(T.b)} ÷ ${sig(T.a)}`, v: t, unit: '', tol: Math.abs(t) * 0.005, traps: [[T.a / T.b, `Upside down: opposite is ${T.op}, adjacent is ${T.ad}.`]] },
                 { label: 'The angle', show: `tan⁻¹(${sigz(t, 4)})`, v: b, unit: '°', traps: [[Math.atan(t), 'That is in radians. Set the calculator to degrees.']] }],
         ask: 'Angle', ans: b, unit: '°', tol: 0.2,
         traps: [[90 - b, `That is the other angle. Here the opposite side is ${T.op}, and the adjacent side is ${T.ad}.`], [Math.atan(t), 'That is in radians. Use degrees.'], [t, 'That is the tangent, a ratio. Undo it with tan⁻¹ to get the angle.']],
         hints: [`Draw the right triangle. Which side is opposite the angle, which is next to it?`, `angle = tan⁻¹(${T.op} ÷ ${T.ad}).`],
-        sense: `The opposite side is ${T.b > T.a ? 'longer than' : 'shorter than'} the adjacent one, so the angle is ${T.b > T.a ? 'more' : 'less'} than 45°.` };
+        sense: Math.abs(T.b - T.a) < 1e-9 ? 'The two sides are equal, so the angle is exactly 45°.' : `The opposite side is ${T.b > T.a ? 'longer than' : 'shorter than'} the adjacent one, so the angle is ${T.b > T.a ? 'more' : 'less'} than 45°.` };
     }
     if (k === 'side') {
       const m = pick(r, ['cross', 'climb']);
-      if (m === 'cross') { const V = span(r, 8, 30, 1), a = span(r, 20, 70, 5), c = V * Math.sin(rad(a));
+      if (m === 'cross') { const V = span(r, 5, 20, 1), a = pick(r, [20, 25, 30, 35, 40, 50, 55, 60, 65, 70]), c = V * Math.sin(rad(a));
         return { ctx: `The wind blows at ${sig(V)} m/s from ${a}° to one side of the runway. How big is the crosswind: the part of the wind across the runway?`,
           givens: [['wind', V, 'm/s'], ['angle from the runway', a, '°']],
           steps: [{ label: 'sin of the angle', show: `sin ${a}°`, v: Math.sin(rad(a)), unit: '', tol4: true, traps: [[Math.cos(rad(a)), 'That is cos. The crosswind is opposite the angle: sin.']] },
@@ -161,7 +169,7 @@ S['f1.angle'] = {
           traps: [[V * Math.cos(rad(a)), 'That is the headwind, along the runway (cos). The crosswind is across it, opposite the angle: sin.'], [V * Math.tan(rad(a)), 'Use sin: the wind is the long side, and opposite ÷ long side is sin.'], [V * Math.sin(a), 'Your calculator is in radians. Switch it to degrees.']],
           hints: ['The wind is the long side (hypotenuse). The crosswind is opposite the angle.', 'crosswind = wind × sin(angle).'],
           sense: `The crosswind is smaller than the wind itself, and ${a < 45 ? 'smaller' : 'larger'} than the headwind part, because the angle is ${a < 45 ? 'under' : 'over'} 45°.` }; }
-      const V = span(r, 70, 120, 1), g = span(r, 3, 12, 0.5), h = V * Math.sin(rad(g));
+      const V = span(r, 70, 120, 1), g = span(r, 3, 8, 0.5), h = V * Math.sin(rad(g));
       return { ctx: `An airliner climbs at ${sig(V)} m/s along a path tilted ${sig(g)}° above the horizontal. How fast does it gain height?`,
         givens: [['speed along the path', V, 'm/s'], ['climb angle', g, '°']],
         steps: [{ label: 'sin of the angle', show: `sin ${sig(g)}°`, v: Math.sin(rad(g)), unit: '', tol4: true },

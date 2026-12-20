@@ -41,7 +41,7 @@ ok(s.counted === 1 && s.clean === 1, `guided answer counted clean: ${JSON.string
 ok((await pg.innerText('#gate .skills li:first-child')).includes('1 of 1 clean'), 'the factor row shows 1 of 1 clean');
 
 /* ---------- Do, keyboard only ---------- */
-const G = await pg.evaluate(() => F1.G);
+const G = await pg.evaluate(() => F1.Q);
 await pg.evaluate(() => { location.hash = '#do'; });
 await pg.waitForTimeout(150);
 ok(await tabTo(pg, '#do .mount button'), 'keyboard: reach "Open the design task"');
