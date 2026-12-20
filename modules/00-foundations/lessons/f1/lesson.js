@@ -24,7 +24,7 @@ const B = [
   tone: 'curious', say: `The fuel gauges had failed, so the tanks were measured by hand, with dripsticks: ${f(G.onL)} litres. The flight plan needed ${f(G.needKg)} kilograms. Guess: how many litres should the truck add?` },
 
 { ch: 1, pic: P.letters,
-  eq: [['a|unit|u'], ['b|letter|v']],
+  eq: [['a|unit|u'], ['b|letter|u']],
   say: 'A unit behaves like a letter in algebra. Three litres plus two litres is five litres, just like 3x plus 2x. Litres divided by litres cancel, just like x over x.',
   more: 'Write the unit beside every number and treat it as part of the number. Like units add: 3 L + 2 L = 5 L. Unlike units do not: 3 kg + 2 L is like 3x + 2y, and it does not simplify. A unit divided by the same unit is 1, so it disappears. That one fact is the whole trick of converting.' },
 { ch: 1, pic: P.balance,
@@ -44,7 +44,7 @@ const B = [
   say: `Here is the ${G.year} sum. The factor used was ${f(G.wrong, 2)}: that is pounds per litre, not kilograms. Write the units, and the line says pounds where kilograms should be. They took off with ${f(G.loadedKg)} kilograms, less than half the plan. The captain glided the ${G.type} to an old airbase at Gimli, and everyone survived.`,
   more: `The ${G.type} was one of the first aircraft in its airline to use metric units. The fuel gauges had been deferred as unserviceable, so the load was worked out by hand, and the factor everyone used, 1.77, was the familiar pounds-per-litre one. ${f(G.onL)} L × ${f(G.wrong, 2)} gave ${f(G.wOnKg)}, which really was pounds. Read as kilograms, it made the tanks look more than half full, so they added only ${f(G.wAddL)} L. Every step after that line was done carefully, and every step was wrong. In 1999, NASA lost the Mars Climate Orbiter the same way: one team's software gave pound-force seconds, and the other read them as newton seconds.` },
 { ch: 1, pic: P.esn,
-  eq: [['WfL|fuel flow|v'], ['q|? lb/h|n']],
+  eq: [['WfL|fuel flow|u'], ['q|? lb/h|n']],
   ask: { q: `ESN 011 burns ${f(F.Wf, 3)} kg/s at take-off. How many pounds per hour (lb/h) is that?`, num: F.WfLb, tol: 0.004 * F.WfLb, unit: 'lb/h', placeholder: 'e.g. 5000',
     vals: [['fuel flow', F.Wf, 'kg/s'], ['1 h', F.A.S_PER_H, 's'], ['1 kg', LB, 'lb']],
     hints: ['Write each factor as a fraction equal to one. Which units must cancel?', `kg/s × (${f(F.A.S_PER_H)} s / 1 h) × (${f(LB, 4)} lb / 1 kg).`],
