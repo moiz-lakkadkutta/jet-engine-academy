@@ -74,7 +74,7 @@ S['t1.dT'] = {
         givens: [['shaft power', P, 'MW'], ['mass flow ṁ', m, 'kg/s'], ['in', Tin, '°C'], ['cp', cp, 'J/(kg·K)']],
         steps: [{ label: 'Work per kg', show: `w = P ÷ ṁ = ${sig(P)} × 10⁶ W ÷ ${sig(m)} kg/s`, v: w, unit: 'J/kg', traps: [[P / m, 'The power was in MW: × 10⁶ for watts, so the work comes out in J/kg.']] },
                 { label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w)} ÷ ${sig(cp, 5)}`, v: dT, unit: 'K', tol: tc(dT), traps: [[w / 1000, CP1]] },
-                { label: 'Exit temperature', show: `${sig(Tin)} °C + ${sig(dT)} K`, v: Tout, unit: '°C' }],
+                { label: 'Exit temperature', show: `${sig(Tin)} °C + ${sig(dT)} K`, v: Tout, unit: '°C', tol: tc(Tout), traps: [[Tin + w / 1000, 'That adds the work’s number, as if cp were 1. Add the rise from the box above.']] }],
         ask: 'Exit temperature', ans: Tout, unit: '°C', tol: rel(Tout, 0.002), multi: true,
         traps: [[Tin + w / 1000, CP1], [dT, 'That is the rise. Add it to the inlet temperature.'], [Tout + K0, 'That is in kelvin. The question asks for °C.'], [Tin + w / CV, 'That used cv. Flowing air takes cp.'], [Tin + P * 1e6 * m / cp, 'Divide the power by the mass flow, do not multiply.']],
         hints: ['Power ÷ mass flow gives the work per kilogram.', 'Then ΔT = w ÷ cp, and add the rise to the inlet temperature.'], sense: 'Core compressors typically leave the air at 400 to 650 °C at take-off: about 1 K of rise for each kJ/kg.' };
@@ -92,7 +92,7 @@ S['t1.dT'] = {
     traps.push([Tin + w, gas ? 'You added the work’s number in kJ/kg. The rise is w ÷ cp: divide by the cp given.' : CP1]);
     return { ctx, givens: [['work', w, 'kJ/kg'], ['in', Tin, u], ['cp', c, 'J/(kg·K)']],
       steps: [{ label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w)} × 1,000 J/kJ ÷ ${sig(c, 5)} J/(kg·K)`, v: dT, unit: 'K', tol: tc(dT), traps: [[w / c, 'Convert the work to J/kg first (× 1,000).'], ...(gas ? [] : [[w, CP1]])] },
-              { label: 'Exit temperature', show: `${sig(Tin)} ${u} + ${sig(dT)} K`, v: Tout, unit: u }],
+              { label: 'Exit temperature', show: `${sig(Tin)} ${u} + ${sig(dT)} K`, v: Tout, unit: u, tol: tc(Tout), ...(gas ? {} : { traps: [[Tin + w, 'That adds the work’s number, as if cp were 1. Add the rise from the box above.']] }) }],
       ask: 'Exit temperature', ans: Tout, unit: u, tol: rel(Tout, 0.0015), traps,
       hints: ['First law, no heat: w = cp × ΔT, so ΔT = w ÷ cp.', 'Use the work in J/kg. Then add the rise to the inlet temperature (a rise in K is the same in °C).'],
       sense: core ? 'About 1 K of rise for each kJ/kg of work: an airliner’s core compressor delivers air at roughly 750 to 970 K.' : gas ? 'Natural gas has about twice air’s cp, so the same work warms it about half as much.' : 'A hard-working turbocharger’s air reaches about 180 to 280 °C, which is why engines have intercoolers.' };
@@ -139,9 +139,9 @@ S['t1.sfee'] = {
       const Tin = span(r, 320, 340, 1), dT = Math.round(Tin * span(r, 0.09, 0.12, 0.005)), V = Math.sqrt(2 * cp * dT);
       return { ctx: `Air from a turbofan’s fan reaches the bypass nozzle slowly (take its speed there as zero), at ${sig(Tin)} K. The nozzle does no work and loses no heat. At the exit its static temperature, the one a thermometer moving with the air would read, is ${sig(dT)} K lower than at the inlet. How fast is it going? ${cpTxt}.`,
         givens: [['in', Tin, 'K'], ['drop', dT, 'K'], ['cp', cp, 'J/(kg·K)']],
-        steps: [{ label: 'Enthalpy given up', show: `h₁ = h₂ + V²/2, so V²/2 = cp × ΔT = ${sig(cp, 5)} × ${sig(dT)}`, v: cp * dT, unit: 'J/kg', tol: tc(cp * dT), traps: [[1000 * dT, CP1]] }, { label: 'Exit speed', show: `V = √(2 × ${sig(cp * dT)} J/kg)`, v: V, unit: 'm/s' }],
-        ask: 'Exit speed V', ans: V, unit: 'm/s', tol: rel(V, 0.006),
-        traps: [[Math.sqrt(cp * dT), 'Kinetic energy per kilogram is V²/2: V = √(2 × cp × ΔT). You left out the 2.'], [2 * cp * dT, 'That is V². Take the square root.'], [cp * dT, 'That is V²/2, the energy per kilogram. Double it, then take the square root.'], [Math.sqrt(2 * cp * dT / 1000), 'Keep cp in J/(kg·K): J/kg is m²/s², so the root comes out in m/s.'], [Math.sqrt(2 * CV * dT), 'That used cv. Flowing air takes cp.']],
+        steps: [{ label: 'Enthalpy given up', show: `h₁ = h₂ + V²/2, so V²/2 = cp × ΔT = ${sig(cp, 5)} × ${sig(dT)}`, v: cp * dT, unit: 'J/kg', tol: tc(cp * dT), traps: [[1000 * dT, CP1]] }, { label: 'Exit speed', show: `V = √(2 × ${sig(cp * dT)} J/kg)`, v: V, unit: 'm/s', tol: tc(V), traps: [[Math.sqrt(2000 * dT), CP1]] }],
+        ask: 'Exit speed V', ans: V, unit: 'm/s', tol: tc(V),
+        traps: [[Math.sqrt(2000 * dT), CP1], [Math.sqrt(cp * dT), 'Kinetic energy per kilogram is V²/2: V = √(2 × cp × ΔT). You left out the 2.'], [2 * cp * dT, 'That is V². Take the square root.'], [cp * dT, 'That is V²/2, the energy per kilogram. Double it, then take the square root.'], [Math.sqrt(2 * cp * dT / 1000), 'Keep cp in J/(kg·K): J/kg is m²/s², so the root comes out in m/s.'], [Math.sqrt(2 * CV * dT), 'That used cv. Flowing air takes cp.']],
         hints: ['No work, no heat: h₁ = h₂ + V²/2, with h₂ from the static temperature. The enthalpy the air gives up becomes speed.', 'V²/2 = cp × ΔT, so V = √(2 cp ΔT).'], sense: 'A bypass nozzle throws the air out at roughly 200 to 300 m/s. Its total temperature does not change: the static temperature falls as the speed rises.' };
     }
     if (k === 'heater') {

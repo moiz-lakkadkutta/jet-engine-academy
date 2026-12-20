@@ -232,7 +232,7 @@
       const open = () => { q('.model').hidden = false; draw(); rng.focus(); };
       /* step 2 of the hand check: the degrees spare (or over) become the most work, by hand; only then does the model open */
       const fixStep = () => { const gap = LIM - T.K0 - hotX, wm = T.wMax;
-        const ft = [[T.wMaxStd, `That is what the ${f(T.T2C)} °C day alone allows. The hot day starts warmer, so it sets the limit.`], [v + (v - wm), 'Over the limit means less work, not more: subtract.'],
+        const ft = [[T.wMaxStd, `That is what the ${f(T.T2C)} °C day alone allows. The hot day starts warmer, so it sets the limit.`], [v + (v - wm), gap >= 0 ? 'Under the limit there is room for more work: add the spare degrees × cp, do not subtract.' : 'Over the limit means less work, not more: subtract.'],
           [T.limC - T.hotC, 'You used cp = 1 kJ/(kg·K): close, but at a limit it matters. Use cp = 1,004.5 J/(kg·K).'], [T.cp * T.A.T3MAX / 1000, 'That is cp × the limit alone. The work goes with the rise, from 30 °C up to the limit.'], [v + gap, 'Degrees are not kJ/kg: multiply the degrees by cp, then ÷ 1,000.']];
         const fx = document.createElement('form'); fx.className = 'num-row fix';
         fx.innerHTML = `<label for="dfix">${gap >= 0 ? `You have ${f(gap, 1)} degrees to spare.` : `You are ${f(-gap, 1)} degrees over.`} So, by hand: the most work that keeps the hot day’s exit at ${f(T.limC)} °C is</label> <input id="dfix" inputmode="decimal" aria-describedby="dfbx"> <span>kJ/kg</span> <button class="btn primary" type="submit">Check</button>`;
@@ -240,9 +240,9 @@
         q('.fbp').append(fx, fbx);
         fx.onsubmit = ev => { ev.preventDefault(); const xr = q('#dfix').value, x = read(xr);
           if (!Number.isFinite(x)) { fbx.textContent = 'Type the work in kJ/kg first.'; return; }
-          if (Math.abs(x - wm) <= 1.5) { fx.querySelectorAll('input, button').forEach(z => { z.disabled = true; });
-            fbx.innerHTML = `<strong>Right: about ${f(wm, 1)} kJ/kg.</strong> Each degree costs cp ≈ 1 kJ/kg. Now confirm it on the live model, in whole kJ/kg: the −10 and +10 buttons move fast; −1 and +1 step exactly.`; open(); return; }
-          const tr = ft.find(([t]) => Math.abs(x - t) <= 1.5);
+          if (Math.abs(x - wm) <= 1) { fx.querySelectorAll('input, button').forEach(z => { z.disabled = true; });
+            fbx.innerHTML = `<strong>Right.</strong> Each degree costs cp ≈ 1 kJ/kg. Now find the most that passes on the live model, in whole kJ/kg: the −10 and +10 buttons move fast; −1 and +1 step exactly.`; open(); return; }
+          const tr = ft.find(([t]) => Math.abs(x - t) <= 1);
           fbx.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Start from your ${f(v)} kJ/kg and ${gap >= 0 ? 'add' : 'take away'} the degrees × cp ÷ 1,000.`}`; q('#dfix').select(); };
         q('#dfix').focus(); };
       q('.fbp form.sense').onsubmit = ev => { ev.preventDefault(); const sraw = q('#dsc').value, x = read(sraw), fs = q('.fbp .fbs');

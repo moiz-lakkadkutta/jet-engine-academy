@@ -11,3 +11,4 @@
 | Round 2 fixes: graded Do sense check, step 8 split (full books, nozzle question), tolerances on every cp step, turbine split | 20:15 | 20:24 | 9 | tools/test.mjs exit 0; cues 31, unit page, frames 37 |
 | Panel round 3: 7 personas (fresh P1 gate passed) | 20:25 | 20:33 | 8 | 2 High (Do sense check one-sided; nozzle J/kg step tolerance) |
 | Round 3 fixes: two-sided hand check in the Do, cp = 1 named on every step, harder nozzle question, larger picture labels | 20:33 | 20:47 | 14 | tools/test.mjs exit 0 (36 ok); cues 31; unit page; frames 37 |
+| Targeted re-check (P6, P2) and its fixes | 20:50 | 20:56 | — | rows 66–68 FIXED; rows 89–92 |

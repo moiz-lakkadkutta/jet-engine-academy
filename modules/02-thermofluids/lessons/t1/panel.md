@@ -28,6 +28,18 @@ Learning gate: P1 plays cold and must finish the Do. PASS = no Blocker or High l
 | P8 | 8 / 7 / 7 / 7 / 7 | |
 | P13 | 7 / 6 / 7 / 6 / 8 | |
 
+## Round 3 · scores
+
+| Persona | Scores | Learning gate |
+|---|---|---|
+| P1 (fresh, cold) | 8 / 7 / 7 / 6 / 9 | **Passed**: prediction 673 from (700 − 30) × 1.0045, sense check 700 °C first try, model, 673, explain right first try; every slip fixed by the page's own feedback, no hints |
+| P2 | 8 / 8 / 6 / 6 / 7 | 11 slips; 2 marked right (rows 66, 68) |
+| P4 | 8 / 7 / 7 / 6 / 8 | |
+| P5 | 8 / 8 / 7 / 7 / 9 | |
+| P6 | 8 / 7 / 7 / 7 / 9 | |
+| P8 | 8 / 7 / 7 / 7 / 8 | |
+| P13 | 8 / 7 / 7 / 6 / 8 | |
+
 ## Findings, one row each
 
 Status: **fixed** (in this branch), **kit** (outside the unit folder: a kit change request in the PR), **owner** (a decision for the owner), **kept** (no change, reason given).
@@ -99,3 +111,40 @@ Status: **fixed** (in this branch), **kit** (outside the unit folder: a kit chan
 | 63 | 2 | P5 | Low | Do slider | Which day fails not visible | "✗ the 30 °C day is over the limit" | fixed |
 | 64 | 2 | P1 | Low | Do text | Jargon (cooled cooling air, flat rating, corrected speed) | Kept: the end text is for the curious; owner may fold it | owner |
 | 65 | 2 | P1, P5 | Low | Do Check click (#39) | gstack click times out; Enter and Playwright clicks work | Not reproduced outside gstack; the button is on top (elementFromPoint) | kept |
+| 66 | 3 | P2 | High | Practise skill 4, nozzle step "Enthalpy given up" (J/kg) | cp = 1 (20,000 for 20,090) marked right: the step kept the 1 % default | 0.2 % (never tighter than 3 figures) with a named trap; the mass-flow "Per kg" step too, and its rise capped at 99 K so the slip shows at 3 figures. Sampled 6,000 problems: the slip is inside tolerance only in 4 turbo-power draws (3-figure rounding) | fixed |
+| 67 | 3 | P6 | High | Do | The sense check judged one side: a low prediction opened the model, and the most work could be found by sliding | Two graded hand steps before the model: the hot-day exit from the prediction (to 0.6 K), then the most work from the degrees spare or over (±1.5 kJ/kg, named: standard day, wrong direction, cp = 1, cp × limit, degrees not converted). The model only confirms | fixed |
+| 68 | 3 | P4, P2 | Medium | Do sense check | cp = 1 (703 for 673) told "under the limit": tolerance ±4 K | ±0.6 K ("to the nearest 0.5 °C") and a named cp = 1 trap | fixed |
+| 69 | 3 | P2, P6, P4 | Medium | Practise rise/drop steps | cp = 1 named in some places, vague in others | One message everywhere ("You used cp = 1 kJ/(kg·K), or the rise alone. Close, but 0.45 % off: use the cp given."), on every rise, drop, J/kg and final that uses air's cp; the turbine drop names cp = 1 and cold-air cp | fixed |
+| 70 | 3 | P6, P8, P1, P4 | Medium | Watch step 9 | The equation on screen and the stem gave the answer away | Now "warmer or colder?" with three real ideas (paid from enthalpy / squeezed / no work so the same); the equation shows only h₁ + V₁²/2 = h₂ + V₂²/2; the colder exit thermometer appears only after the answer | fixed |
+| 71 | 3 | P13, P6 | Medium | Watch, turbine | Turbines practised but never spoken | Step 9's answer and the end card say it: "turbines, which are compressors run backwards" | fixed |
+| 72 | 3 | P13 | Medium | Watch step 10 | `T2 − T1` gets a generic message | Named: "That is the rise in kelvin, not energy. Multiply by cp" | fixed |
+| 73 | 3 | P5 | Medium | Watch steps 8, 9, 15 pictures | Labels 10–14 px at 200 % zoom; faded entries dim | Labels 22 px UI font in the 380-wide pictures (about 16 px at 640 wide); faded entries at 60 %; end card labels at base size | fixed |
+| 74 | 3 | P5 | Medium | Do explain question | After a miss, focus lands on the right option | Focus goes to the feedback | fixed |
+| 75 | 3 | P4 | Medium | Practise dryer | Still mostly under 1 kW | Flow 0.022–0.030 kg/s, rise 50–70 K: about 1.1–2.1 kW | fixed |
+| 76 | 3 | P4 | Medium | Practise cooled compressor | 250–350 °C exit for a finned air compressor | Now a process compressor whose casing loses heat; sense line says machines that must run cool are cooled harder | fixed |
+| 77 | 3 | P5 | Medium | Watch progress segments | 15 tab stops named by chapter | Player | kit |
+| 78 | 3 | P1, P6 | Medium | Practise pacing; guided retry repeats the same numbers | Shared ladder | kit |
+| 79 | 3 | P4 | Low | Bypass nozzle | Inlet and drop drawn independently (choked cases) | Drop tied to the inlet (9–12 %), inlet 320–340 K: 241–287 m/s | fixed |
+| 80 | 3 | P8, P4, P1 | Low | Do readout vs text | 699.9 vs 699.99 vs 701.0; 30 + 670.0 ≠ 699.9 | Every figure floored to 0.01 (rise 669.98, exit 699.98, 674 → 700.98) | fixed |
+| 81 | 3 | P8 | Low | Step 13 | "raised the internal energy" vs step 6 | "raised the air’s enthalpy" | fixed |
+| 82 | 3 | P8 | Low | Unit lede, glossary | 65.1 MW as fact; "a few per cent" | "about 65.1 MW (a cold-air estimate)"; "more than 10 % at the compressor exit, about 5 % on average" | fixed |
+| 83 | 3 | P4, P6 | Low | Steps 7, 8 | cv constant; "these entries cancel" for q | "(taking cv as constant)"; "q drops out, and the two speed terms cancel" | fixed |
+| 84 | 3 | P1 | Low | Step 6 | p and v not said aloud | "pressure p times volume v" | fixed |
+| 85 | 3 | P1 | Low | Do | "within 5 kJ/kg" for an exact match | "matched exactly" | fixed |
+| 86 | 3 | P6, P4 | Low | Check (f1) | Sense line "250 to 300 km/h" vs answers 302–306 | f1’s skill file (docs/lessons/foundations) | kit |
+| 87 | 3 | P5 | Low | Unit page Reset | Stays armed after blur | Shared unit-page code from m1’s template; flag for both | kit |
+| 88 | 3 | P13 | Low | Unit page Check | Not recorded until Next (row 52) | | kit |
+
+## Round 3 · targeted re-check of rows 66–69 (P6 opus, P2 sonnet)
+
+- Row 67 (Do one-sided): **FIXED** (P6). Low (650) and high (690) predictions both need both hand steps; the model, the slider and the final box cannot be reached first; reload restarts at the prediction.
+- Row 66 (nozzle J/kg step): **FIXED** (P2). 37,000 for 37,166.5 is named cp = 1.
+- Row 68 (Do sense check cp = 1): **FIXED** (P2). 700 for 697 is named.
+- Row 69 (cp = 1 named everywhere): mostly fixed (P2): skill 1, 2 rise, 3, 4 turbine all named.
+
+| # | Round | Persona | Severity | Where | Finding | Change | Status |
+|---|---|---|---|---|---|---|---|
+| 89 | 3v | P6 | Medium | Do most-work step | Under the limit, subtracting got "over the limit… subtract" | The message depends on the side: "Under the limit there is room for more work: add the spare degrees × cp" | fixed |
+| 90 | 3v | P6 | Low | Do most-work step | ±1.5 kJ/kg accepts 674.4 (over the limit); the "Right" message gave away 673.0 | ±1 kJ/kg; "Right." without the number, and the model asks for the most that passes | fixed |
+| 91 | 3v | P2 | Medium | Practise skill 2, guided exit step | cp = 1 exit after a named rise slip gets the generic "close" message: the runtime drops a trap whose message was already named upstream | The exit step has its own message: "That adds the work’s number, as if cp were 1. Add the rise from the box above."; both exit steps held to 0.2 % | fixed |
+| 92 | 3v | P2 | Low | Practise nozzle speed | The cp = 1 speed (0.22 % low: the root halves the slip) passes | Speed tolerance 0.6 % → 0.2 % (3-figure floor) with a named trap. At 240–290 m/s the slip is about one unit in the 3rd figure, so about half still pass: below the precision asked. The enthalpy step before it catches the slip | kept |
