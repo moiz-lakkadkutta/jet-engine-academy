@@ -25,7 +25,7 @@ P.dip = svg(W, H, `A fuel tank measured with dripsticks: ${f(G0.onL)} L on board
   `<rect x="30" y="50" width="150" height="${tankH}" rx="10" class="box"/>`
   + G(`<rect x="31" y="${50 + tankH - fillH}" width="148" height="${fillH - 1}" rx="8" class="bar" opacity=".75"/><line x1="160" y1="30" x2="160" y2="${50 + tankH - 4}" class="ln"/>${T(30, 34, 'dripstick', 'k sm')}${T(40, 50 + tankH - fillH - 10, `${f(G0.onL)} L`, 'big')}`, 0)
   + G(`<rect x="250" y="40" width="196" height="76" rx="8" class="box"/>${T(262, 64, 'flight plan needs', 'k sm')}<text x="262" y="98" class="big"><tspan class="n">${f(G0.needKg)}</tspan> <tspan class="u">kg</tspan></text>`, 1)
-  + G(`<line x1="254" y1="170" x2="196" y2="150" class="ln" marker-end="url(#f1ah)"/>${T(262, 190, 'fuel truck adds', 'k sm')}<g class="unrev">${T(262, 226, '? L', 'big')}</g><g class="rev">${T(262, 226, `${f(G0.addL)} L`, 'big a')}</g>`, 2));
+  + G(`<line x1="254" y1="170" x2="196" y2="150" class="ln" marker-end="url(#f1ah)"/>${T(262, 190, 'fuel truck adds', 'k sm')}<g class="unrev">${T(262, 226, '? L', 'big')}</g><g class="rev">${T(262, 226, `about ${f(20000)} L`, 'big a')}</g>`, 2));
 
 /* step 3 · a unit behaves like a letter. 0: the heading. 1: like terms add. 2: a unit over itself cancels, like x/x. */
 const two = (y, l, r, at) => G(chain(20, y, l).h + chain(250, y, r).h, at);
@@ -55,7 +55,7 @@ P.right = svg(W, H, `${f(G0.onL)} L × ${f(G0.rho, 3)} kg/L = ${f(G0.onKg)} kg o
   + G(chain(chain(20, 64, [{ n: f(G0.onL), u: 'L' }, '×', { t: [f(G0.rho, 3), 'kg'], b: ['1', 'L'] }, '=']).x, 64, [{ n: f(G0.onKg), u: 'kg' }]).h, 2)
   + need(0)
   + G(`<rect x="${BX}" y="130" width="${bx(G0.onKg) - BX}" height="30" rx="4" class="bar"/>${T(BX, 186, `on board ${f(G0.onKg)} kg`, 'n sm')}`, 2)
-  + G(`<rect x="${bx(G0.onKg)}" y="130" width="${bx(G0.needKg) - bx(G0.onKg)}" height="30" rx="4" class="ghost"/><g class="unrev">${T(bx(G0.onKg) + 10, 210, 'still needed: ? L', 'a sm')}</g><g class="rev">${T(bx(G0.onKg) + 10, 210, `${f(G0.moreKg)} kg = ${f(G0.addL)} L`, 'a sm')}</g>`, 3));
+  + G(`<rect x="${bx(G0.onKg)}" y="130" width="${bx(G0.needKg) - bx(G0.onKg)}" height="30" rx="4" class="ghost"/><g class="unrev">${T(bx(G0.onKg) + 10, 210, 'still needed: ? L', 'a sm')}</g><g class="rev">${T(bx(G0.onKg) + 10, 210, `${f(G0.moreKg)} kg more`, 'a sm')}</g>`, 3));
 
 /* step 6 · the 1983 sum. 1: the factor 1.77. 2: its real unit, lb/L: the line says pounds. 3: what they really had.
    4: the glide to Gimli. */
@@ -75,5 +75,5 @@ P.esn = svg(W, H, `ESN 011 burns ${f(F.Wf, 3)} kg/s at take-off. × 3,600 s/h ×
   + G(chain(14, 110, [{ t: [f(F.Wf, 3), 'kg'], b: ['1', 's'], cut: { t: 3, b: 3 } }]).h, 1)
   + G(T(W - 6, 30, 'the planner wants lb/h', 'k sm', 'end'), 2)
   + G(`<g class="unrev">${chain(111, 110, ['×', { t: ['?', 's'], b: ['?', 'h'], cut: { t: 3 } }, '×', { t: ['?', 'lb'], b: ['?', 'kg'], cut: { b: 3 } }, '=']).h}</g><g class="rev">${chain(111, 110, ['×', { t: [f(F.A.S_PER_H), 's'], b: ['1', 'h'], cut: { t: 3 } }, '×', { t: [f(LB, 4), 'lb'], b: ['1', 'kg'], cut: { b: 3 } }, '=']).h}</g>`, 3)
-  + G(`<g class="unrev">${T(EQX, 116, '?', 'big')}</g><g class="rev">${T(200, 186, `= ${f(F.WfLb)} lb/h`, 'big a')}</g>`, 3));
+  + G(`<g class="unrev">${T(EQX, 116, '?', 'big')}</g><g class="rev">${T(200, 186, '= lb/h', 'big a')}</g>`, 3));
 })();

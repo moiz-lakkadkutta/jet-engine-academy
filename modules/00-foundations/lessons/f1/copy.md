@@ -36,8 +36,8 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Watch 7 (ch. 2) | hint 1 | Write each factor as a fraction equal to one. Which units must cancel? |
 | Watch 7 (ch. 2) | hint 2 | kg/s × (3,600 s / 1 h) × (2.2046 lb / 1 kg). |
 | Watch 7 (ch. 2) | wrong-answer message | That is in kg/h. One more factor: × 2.2046 lb/kg. |
-| Watch 7 (ch. 2) | wrong-answer message | The pounds factor is upside down: kilograms must cancel, so kg goes underneath. |
-| Watch 7 (ch. 2) | wrong-answer message | Far too small for a whole hour. Did you stop at pounds per second, or turn the hours factor upside down? It is 3,600 s over 1 h, so the number grows. |
+| Watch 7 (ch. 2) | wrong-answer message | The pounds factor is the wrong way up: kilograms must cancel, so kg goes underneath. |
+| Watch 7 (ch. 2) | wrong-answer message | Far too small for a whole hour. Did you stop at pounds per second, or turn the hours factor the wrong way up? It is 3,600 s over 1 h, so the number grows. |
 | Watch 7 (ch. 2) | wrong-answer message | You used 60 seconds: that is per minute. An hour is 3,600 seconds. |
 | Watch 7 (ch. 2) | answer explained | 2.576 kg/s × 3,600 s/h × 2.2046 lb/kg = 20,445 lb/h. Seconds and kilograms cancel. Sense check: an hour holds many seconds, and a kilogram is more than two pounds, so the number grows a lot. |
 | Watch 8 (ch. 3) | voice | Next, a formula that is the wrong way round. In one turn, the tip travels once round its circle: pi times D. N turns per minute is N over 60 turns each second. So the tip speed v is pi D N over 60. |
@@ -50,13 +50,13 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Watch 10 (ch. 3) | hint 2 | Then divide both sides by πD. |
 | Watch 10 (ch. 3) | wrong-answer message | That is turns per second. Multiply by 60 for turns per minute. |
 | Watch 10 (ch. 3) | wrong-answer message | N was multiplied by πD, so divide by πD to undo it. |
-| Watch 10 (ch. 3) | wrong-answer message | Upside down: v goes on top. |
+| Watch 10 (ch. 3) | wrong-answer message | Wrong way up: v goes on top. |
 | Watch 10 (ch. 3) | wrong-answer message | With the diameter, one lap is πD. The 2π goes with the radius. |
 | Watch 10 (ch. 3) | wrong-answer message | Brackets: divide by the whole of πD, so write 60*v/(pi*D). |
 | Watch 10 (ch. 3) | wrong-answer message | That multiplies by πD again. Divide by it instead. |
 | Watch 10 (ch. 3) | answer explained | N = 60v ÷ (πD). Multiply both sides by 60, then divide both sides by πD. |
 | Watch 11 (ch. 3) | voice | Check it by its units. Sixty is seconds per minute, v is metres per second, and D is metres. Seconds cancel seconds, metres cancel metres, and per minute is left. For ESN 011, 2,600 rpm puts the tip at 383.9 metres per second. That is faster than sound travels in the still air outside. |
-| Watch 11 (ch. 3) | Explain again | A units check catches most slips. Forget the 60 and the units catch it: per second is left, not per minute. But use 2πD in place of πD and the units still pass, while the size is twice too small: so do both checks, units and size. ESN 011's tip at 383.9 m/s is faster than sound in the still air outside, 340.3 m/s at 288.15 K, As the blade sees it the air is faster still, 421.6 m/s, and at the fan face the air is colder, so sound is slower there: the blade tips run supersonic, and their shock waves are the buzz-saw sound of a big fan at take-off. |
+| Watch 11 (ch. 3) | Explain again | A units check catches most mistakes. Forget the 60 and the units catch it: per second is left, not per minute. But use 2πD in place of πD and the units still pass, while the size is twice too small: so do both checks, units and size. ESN 011's tip at 383.9 m/s is faster than sound in the still air outside, 340.3 m/s at 288.15 K, As the blade sees it the air is faster still, 421.6 m/s, and at the fan face the air is colder, so sound is slower there: the blade tips run supersonic, and their shock waves are the buzz-saw sound of a big fan at take-off. |
 | Watch 12 (ch. 4) | voice | At the tip, the blade sweeps across the air at 383.9 metres per second. The air flows in along the axis at 174.2 metres per second. Seen from the blade, the air arrives at a slant: the long side of a right triangle. From here on, the tip speed is called U. |
 | Watch 12 (ch. 4) | Explain again | Unit m1 works out that axial speed, and builds the full velocity triangles. Walk forward through rain that falls straight down: to you, it comes at your face at a slant. Here the air comes straight along the axis, and the blade moves across it. Add the two at right angles, and the slanted arrow is the air as the blade sees it, W₁. Its angle from the axis is β. |
 | Watch 13 (ch. 4) | voice | In a right triangle, the ratio of two sides fixes the angle. The side opposite β is U, and the side next to it is Cx. Opposite over adjacent is the tangent. Metres per second over metres per second: the units cancel to a pure number. Your turn: find β. |
@@ -173,6 +173,12 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Unit page | text | the side across from the angle, the side next to it (not the long one), and the hypotenuse, across from the right angle. |
 | Unit page | text | Crosswind, headwind |
 | Unit page | text | the parts of the wind across and along a runway. |
+| Unit page | text | ω (omega) |
+| Unit page | text | shaft speed in radians per second: ω = 2πN ÷ 60. |
+| Unit page | text | Formula letters in Practise |
+| Unit page | text | ṁ mass flow, kg/s; A area, m²; V speed, m/s; p pressure, Pa (p₂, p₃ at stations 2 and 3); PR pressure ratio; R gas constant; T temperature, K, or torque, N·m; P power, W; q dynamic pressure, Pa; F force, N; m mass, kg; a acceleration, m/s²; M Mach number; Wf fuel flow; SFC specific fuel consumption. |
+| Unit page | text | ρ (rho) |
+| Unit page | text | density: mass per volume, kg/m³ (or kg/L for fuel). |
 | Unit page | text | Uplift |
 | Unit page | text | the fuel added to an aircraft’s tanks before a flight. |
 | Unit page | text | Clean answer |

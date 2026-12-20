@@ -20,6 +20,7 @@ const B = [
   more: `Air Canada Flight ${G.flight} was a new Boeing ${G.type}, flying from Montreal to Edmonton by way of Ottawa, with ${G.people} people on board. Over northern Ontario, at ${f(G.alt)} feet, the left engine stopped, then the right. The tanks were nearly empty. The fuel had been loaded carefully. The mistake was in one conversion factor, worked out on the ramp at Montreal before take-off.` },
 { ch: 0, pic: P.dip,
   ask: { guess: true, q: `On board: ${f(G.onL)} L. The plan needs ${f(G.needKg)} kg. About how many litres should the truck add?`, choices: [`About ${f(5000)} L`, `About ${f(15000)} L`, `About ${f(20000)} L`], ans: 2,
+    whyNot: [`${f(5000)} L is close to what the crew added in ${G.year}: too little.`, `${f(15000)} L is ${f(G.needKg)} − ${f(G.onL)}: kilograms minus litres, which does not work.`, ''],
     why: `About ${f(20000)} L. ${f(15000)} L comes from ${f(G.needKg)} − ${f(G.onL)}: kilograms minus litres, which does not work. ${f(5000)} L is close to what the crew added in ${G.year}. Next you work out the exact number, with units on every line.` },
   tone: 'curious', say: `The fuel gauges had failed, so the tanks were measured by hand, with dripsticks: ${f(G.onL)} litres. The flight plan needed ${f(G.needKg)} kilograms. Guess: how many litres should the truck add?` },
 
@@ -48,7 +49,7 @@ const B = [
   ask: { q: `ESN 011 burns ${f(F.Wf, 3)} kg/s at take-off. How many pounds per hour (lb/h) is that?`, num: F.WfLb, tol: 0.004 * F.WfLb, unit: 'lb/h', placeholder: 'e.g. 5000',
     vals: [['fuel flow', F.Wf, 'kg/s'], ['1 h', F.A.S_PER_H, 's'], ['1 kg', LB, 'lb']],
     hints: ['Write each factor as a fraction equal to one. Which units must cancel?', `kg/s × (${f(F.A.S_PER_H)} s / 1 h) × (${f(LB, 4)} lb / 1 kg).`],
-    traps: [[F.WfH, `That is in kg/h. One more factor: × ${f(LB, 4)} lb/kg.`], [F.WfH / LB, 'The pounds factor is upside down: kilograms must cancel, so kg goes underneath.'], [F.Wf * LB, `Far too small for a whole hour. Did you stop at pounds per second, or turn the hours factor upside down? It is ${f(F.A.S_PER_H)} s over 1 h, so the number grows.`], [F.Wf * F.A.S_PER_MIN * LB, `You used ${F.A.S_PER_MIN} seconds: that is per minute. An hour is ${f(F.A.S_PER_H)} seconds.`]],
+    traps: [[F.WfH, `That is in kg/h. One more factor: × ${f(LB, 4)} lb/kg.`], [F.WfH / LB, 'The pounds factor is the wrong way up: kilograms must cancel, so kg goes underneath.'], [F.Wf * LB, `Far too small for a whole hour. Did you stop at pounds per second, or turn the hours factor the wrong way up? It is ${f(F.A.S_PER_H)} s over 1 h, so the number grows.`], [F.Wf * F.A.S_PER_MIN * LB, `You used ${F.A.S_PER_MIN} seconds: that is per minute. An hour is ${f(F.A.S_PER_H)} seconds.`]],
     why: `${f(F.Wf, 3)} kg/s × ${f(F.A.S_PER_H)} s/h × ${f(LB, 4)} lb/kg = ${f(F.WfLb)} lb/h. Seconds and kilograms cancel. Sense check: an hour holds many seconds, and a kilogram is more than two pounds, so the number grows a lot.` },
   say: `Back to ESN 011. At take-off it burns ${f(F.Wf, 3)} kilograms of fuel every second. A flight planner wants pounds per hour. Chain two factors, each equal to one, so the unwanted units cancel. Your turn.` },
 
@@ -65,14 +66,14 @@ const B = [
   eq: [['N|N|v'], ['q|?|o']],
   ask: { q: 'Turn v = πDN ÷ 60 round. Write N using v and D (type pi for π).', expr: '60*v/(pi*D)', placeholder: 'e.g. v*D/2', vars: { v: [100, 500], D: [0.05, 3] },
     hints: ['N was multiplied by π and D, then divided by 60. Undo the ÷ 60 first: multiply both sides by 60.', 'Then divide both sides by πD.'],
-    traps: [['v/(pi*D)', 'That is turns per second. Multiply by 60 for turns per minute.'], ['60*v*pi*D', 'N was multiplied by πD, so divide by πD to undo it.'], ['pi*D/(60*v)', 'Upside down: v goes on top.'], ['60*v/(2*pi*D)', 'With the diameter, one lap is πD. The 2π goes with the radius.'], ['60*v/pi*D', 'Brackets: divide by the whole of πD, so write 60*v/(pi*D).'], ['v*pi*D/60', 'That multiplies by πD again. Divide by it instead.']],
+    traps: [['v/(pi*D)', 'That is turns per second. Multiply by 60 for turns per minute.'], ['60*v*pi*D', 'N was multiplied by πD, so divide by πD to undo it.'], ['pi*D/(60*v)', 'Wrong way up: v goes on top.'], ['60*v/(2*pi*D)', 'With the diameter, one lap is πD. The 2π goes with the radius.'], ['60*v/pi*D', 'Brackets: divide by the whole of πD, so write 60*v/(pi*D).'], ['v*pi*D/60', 'That multiplies by πD again. Divide by it instead.']],
     why: 'N = 60v ÷ (πD). Multiply both sides by 60, then divide both sides by πD.' },
   pic: P.rearr2, tone: 'encouraging', say: 'Your turn. Write N on its own.' },
 { ch: 2, pic: P.units,
   eq: [['N|N|v'], [fr(['60|60|n', 'v|v|v'], ['pi|π|v', 'D|D|v'])]],
   eqAt: { 0: [['N|N|v'], [fr(['60|60|n', 'v|v|v'], ['pi|π|v', 'D|D|v'])]], 3: [['U|v|v'], [`u|${f(F.U, 1)} m/s|n`]] },
   say: `Check it by its units. Sixty is seconds per minute, v is metres per second, and D is metres. Seconds cancel seconds, metres cancel metres, and per minute is left. For ESN 011, ${f(F.N1)} rpm puts the tip at ${f(F.U, 1)} metres per second. That is faster than sound travels in the still air outside.`,
-  more: `A units check catches most slips. Forget the 60 and the units catch it: per second is left, not per minute. But use 2πD in place of πD and the units still pass, while the size is twice too small: so do both checks, units and size. ESN 011's tip at ${f(F.U, 1)} m/s is faster than sound in the still air outside, ${f(F.a0, 1)} m/s at 288.15 K, As the blade sees it the air is faster still, ${f(F.W1, 1)} m/s, and at the fan face the air is colder, so sound is slower there: the blade tips run supersonic, and their shock waves are the buzz-saw sound of a big fan at take-off.` },
+  more: `A units check catches most mistakes. Forget the 60 and the units catch it: per second is left, not per minute. But use 2πD in place of πD and the units still pass, while the size is twice too small: so do both checks, units and size. ESN 011's tip at ${f(F.U, 1)} m/s is faster than sound in the still air outside, ${f(F.a0, 1)} m/s at 288.15 K, As the blade sees it the air is faster still, ${f(F.W1, 1)} m/s, and at the fan face the air is colder, so sound is slower there: the blade tips run supersonic, and their shock waves are the buzz-saw sound of a big fan at take-off.` },
 
 { ch: 3, pic: P.tri,
   say: `At the tip, the blade sweeps across the air at ${f(F.U, 1)} metres per second. The air flows in along the axis at ${f(F.Cx, 1)} metres per second. Seen from the blade, the air arrives at a slant: the long side of a right triangle. From here on, the tip speed is called U.`,
