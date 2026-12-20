@@ -4,7 +4,7 @@
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Unit page and concept card · comparison board</title>
+<title>Unit page and concept card · approved design</title>
 <style>/*@inline kit/ui/tokens.css*/
 /* Jet Engine Academy kit · ui/tokens.css
    The One Breath design tokens every page shares: stage colours, ink, accent, the light/dark
@@ -225,8 +225,8 @@ html.rm *{transition:none!important;animation:none!important}
 
 /*@end*/</style>
 <style>
-/* The comparison board (kit/DESIGN.md §13). Each variant runs live in two frames: 390 px and 1280 px (scaled).
-   The theme switch reloads every frame in light or dark. The owner picks one unit-page variant and one card variant. */
+/* The approved design (kit/DESIGN.md §13): unit page Stage and concept card Footer row, live at 390 px and 1280 px (scaled).
+   The theme switch reloads every frame in light or dark. The owner picked Stage and Footer row. */
 .board{max-width:1600px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
 h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0 0 var(--sp-2)}
 .lede{color:var(--s-ink-2);max-width:72ch;margin:0 0 var(--sp-4)}
@@ -251,13 +251,13 @@ h2{font-size:var(--fs-h3);margin:var(--sp-6) 0 var(--sp-3)}
 <body>
 <main class="board">
   <h1>Unit page and concept card</h1>
-  <p class="lede">Mockups for kit/DESIGN.md §13. Pick one unit-page variant and one concept-card variant; the shared rules in §13 hold for all of them. The frames are live: click the parts, the theme toggle and the state links. Screenshots are in <a href="shots/">shots/</a>. Fonts fall back to system faces here; the built unit page embeds subset fonts.</p>
+  <p class="lede">The approved design for kit/DESIGN.md §13: the unit page is <b>Stage</b> and the concept card is <b>Footer row</b> (owner decision). The frames are live: click the parts, the theme toggle and the state links. Screenshots are in <a href="shots/">shots/</a>. Fonts fall back to system faces here; the built unit page embeds subset fonts. The variants not picked are in <a href="rejected/">rejected/</a>, for the record only.</p>
   <div class="ctl"><span>Frames in</span><span class="seg" role="group" aria-label="Theme of the frames"><button type="button" data-t="light" aria-pressed="true">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></span>
     <span class="seg" role="group" aria-label="Learner progress"><button type="button" data-p="new" aria-pressed="false">New</button><button type="button" data-p="mid" aria-pressed="true">Mid-unit</button><button type="button" data-p="done" aria-pressed="false">Mastered</button></span></div>
 
-  <h2>Unit page: 3 variants</h2>
+  <h2>Unit page</h2>
   <div id="units"></div>
-  <h2>Module concept card: 2 variants</h2>
+  <h2>Module concept card</h2>
   <div id="cards"></div>
 </main>
 <script>/*@inline kit/ui/theme.js*/
@@ -326,13 +326,10 @@ h2{font-size:var(--fs-h3);margin:var(--sp-6) 0 var(--sp-3)}
 <script>
 (function () {
   const UNITS = [
-    ['unit-a', 'A · Contents', 'One calm reading column on the sheet. The home is a table of contents with one primary action; each part opens in the same column, with a parts row on top. The dark stage appears only inside the Watch.'],
-    ['unit-b', 'B · Stage', 'The house layout of every module page: the dark stage holds the picture and one sheet holds the words (bottom sheet at half on phone, side sheet on desktop). The parts are a segmented control on the sheet. The most consistent with §4–§5, and the most immersive Watch.'],
-    ['unit-c', 'C · Path', 'The four parts are always in view as a path: a left rail on desktop, a 4-step strip under the course bar on phone, and the primary action docked under the thumb. The clearest “where am I”, at the cost of a second surface on desktop.'],
+    ['unit-b', 'Stage', 'The house layout of every module page: the dark stage holds the picture and one sheet holds the words (bottom sheet at half on phone, side sheet on desktop). The parts are a segmented control on the sheet.'],
   ];
   const CARDS = [
-    ['card-a', 'A · Footer row', 'The unit is a quiet row under the module’s own step text: hairline, status chip, unit name, one button. The module stays the main story.'],
-    ['card-b', 'B · Unit tile', 'The unit is its own raised tile in the step: serif title, a four-part meter with words, the chip at the top right and a full-width button. More visible, more to read.'],
+    ['card-a', 'Footer row', 'The unit is a quiet row under the module’s own step text: hairline, status chip, unit name, one button. The module stays the main story.'],
   ];
   const ST = 'Watch states: <a data-q="w=loading" href="#watch">loading</a> · <a data-q="w=blocked" href="#watch">autoplay blocked</a> · <a data-q="w=fallback" href="#watch">recording failed → browser voice</a> · <a data-q="w=novoice" href="#watch">no voice</a> · <a data-q="w=resume" href="#watch">resume</a> · <a data-q="w=rm" href="#watch">reduced motion</a>. Practise: <a data-q="fb=clean" href="#practise">clean</a> · <a data-q="fb=help" href="#practise">with help</a> · <a data-q="fb=miss" href="#practise">not yet</a> · <a data-q="fb=close" href="#practise">close</a> · <a data-q="fb=format" href="#practise">format note</a> · <a data-q="fb=worked" href="#practise">worked solution</a> · <a data-q="fb=mastered" href="#practise">skill mastered</a>. Other: <a data-q="p=done" href="#">unit mastered</a> · <a data-q="storage=off" href="#">storage off</a> · <a data-q="" href="#do">Do</a> · <a data-q="" href="#review">Review</a>';
   let theme = (window.JetTheme && JetTheme.current()) || 'light', prog = 'mid';

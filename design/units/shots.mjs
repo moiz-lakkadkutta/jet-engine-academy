@@ -9,7 +9,7 @@ const req = createRequire(import.meta.url);
 let pw; try { pw = req(process.env.PLAYWRIGHT || 'playwright'); } catch (e) { console.error('Playwright not found: set PLAYWRIGHT to its node_modules folder.'); process.exit(2); }
 mkdirSync(out, { recursive: true });
 /* [file, route, query, name] */
-const UNIT = ['unit-a', 'unit-b', 'unit-c'], CARD = ['card-a', 'card-b'];
+const UNIT = ['unit-b'], CARD = ['card-a'];
 const VIEWS = [
   ...UNIT.flatMap(f => [[f, '', 'p=mid', 'home'], [f, 'watch', 'p=mid', 'watch'], [f, 'practise', 'p=mid&fb=miss', 'practise'], [f, '', 'p=done', 'mastered']]),
   ...CARD.map(f => [f, '', '', 'states']),
