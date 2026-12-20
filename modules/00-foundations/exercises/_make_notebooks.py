@@ -67,6 +67,10 @@ F2_EXACT, F2_LEFT, F2_TRAP = _f2(WF_TO, WF_CR)
 WING = 2.6                                                                   # the toy wing limit, m (as on the page)
 TD0, TDK = D - 0.8 * (D - WING) / 0.1, (D - WING) / 0.1                      # terrain: x = 0.8 is today's fan, x = 0.7 the wing
 A2, K4 = round(_A, 2), round(_K, 4)
+CAPA = round(2 * 60e3 ** 2 / (_rho_c * _V0 * math.pi) / 1e6, 2)               # capstone variant (60 kN cruise) at the same cruise point
+CAP_DOPT = (2 * CAPA / K4) ** (1 / 3)
+_capf = lambda d: CAPA / d ** 2 + K4 * d
+CAP_COST = (_capf(3.4) - _capf(CAP_DOPT)) * 1000
 DOPT = (2 * A2 / K4) ** (1 / 3)
 _b = lambda r: math.degrees(math.atan(OMEGA * r / 170))
 _g = lambda x, d: f"{x:,.{d}f}"
@@ -81,6 +85,7 @@ V = {
     "umid": f"{OMEGA * rMid:.1f}", "swirl": f"{SWIRL}", "work": f"{OMEGA * rMid * SWIRL / 1e3:.1f}", "pfan": f"{W2 * OMEGA * rMid * SWIRL / 1e6:.1f}", "pfan0": f"{W2 * OMEGA * rMid * SWIRL / 1e6:.0f}", "fpr": f"{R('esn011.takeoff.FPR'):.2f}",
     "A2": f"{A2:.2f}", "A2x2": f"{2 * A2:.2f}", "K4": f"{K4:.4f}", "dopt": f"{DOPT:.2f}", "fopt": f"{A2 / DOPT ** 2 + K4 * DOPT:.3f}",
     "td0": f"{TD0:.2f}", "tdk": f"{TDK:.1f}", "wing": f"{WING:.1f}",
+    "capA": f"{CAPA:.2f}", "capdopt": f"{CAP_DOPT:.2f}", "capcost": f"{CAP_COST:.0f}", "cappct": f"{CAP_COST / _capf(CAP_DOPT) / 10:.1f}", "MCr": f"{R('esn011.cruise.M'):.2f}",
     "sx": f"{SX:.1f}", "thp": f"{0.5 * math.degrees(math.atan2(120, SX)):.2f}",
 }
 
@@ -939,7 +944,7 @@ notebook(
     [
         md("""
 ## The variant's data plate
-fan diameter 3.40 m; 16 blades; take-off fan speed 2,300 rpm; fan-face air speed 175 m/s; blade mass 15 kg with centre of mass at 1.15 m; blade root area 45 cm^2, root shear 50 MPa; blade first-bending frequency at rest 52 Hz, spin stiffening S = 1.5; spool time constant 1.5 s; cruise thrust 60 kN at 35,000 ft, Mach 0.85; life data beta = 3, eta = 30,000 flights; titanium fan-disc bore 120 mm wide, alpha = 2.9 mm^2/s."""),
+fan diameter 3.40 m; 16 blades; take-off fan speed 2,300 rpm; fan-face air speed 175 m/s; blade mass 15 kg with centre of mass at 1.15 m; blade root area 45 cm^2, root shear 50 MPa; blade first-bending frequency at rest 52 Hz, spin stiffening S = 1.5; spool time constant 1.5 s; cruise thrust 60 kN at 35,000 ft, Mach <<MCr>>; life data beta = 3, eta = 30,000 flights; titanium fan-disc bore 120 mm wide, alpha = 2.9 mm^2/s."""),
         code('''
 from jetlab.units import rpm_to_rads
 D, N, ca, m_bl, r_cg = 3.40, 2300.0, 175.0, 15.0, 1.15
@@ -995,14 +1000,14 @@ sheet = []'''),
              "answer = None",
              "answer = eta * (-np.log(1 - 0.001)) ** (1 / beta)",
              "**3,000 flights**: pass with action (life-limit, inspect to extend)."),
-        task("F11.8a", "**Check 8 (f13, f2).** Cost 24.1 / D^2 + 1.5 D (MW). Best diameter?",
+        task("F11.8a", "**Check 8 (f13, f2).** Cost <<capA>> / D^2 + <<K4>> D (MW): the variant's wasted jet power plus the same size penalty as F08. Best diameter?",
              "answer = None",
-             "cost = lambda d: 24.1 / d ** 2 + 1.5 * d\nDopt = (2 * 24.1 / 1.5) ** (1 / 3)\nanswer = Dopt",
-             "**3.18 m**."),
+             "cost = lambda d: <<capA>> / d ** 2 + <<K4>> * d\nDopt = (2 * <<capA>> / <<K4>>) ** (1 / 3)\nanswer = Dopt",
+             "**<<capdopt>> m**."),
         task("F11.8b", "... how many kW does choosing 3.4 m cost?",
              "answer = None",
              "answer = (cost(3.4) - cost(Dopt)) * 1000",
-             "About **31 kW**, under 0.5% of the total: the optimum is flat, so 3.4 m passes."),
+             "About **<<capcost>> kW**, <<cappct>>% of the total: the optimum is flat, so 3.4 m passes."),
         task("F11.9a", "**Check 9 (f12).** The bore's thermal time constant, seconds.",
              "answer = None",
              "tau_th = bore ** 2 / (np.pi ** 2 * alpha)\nanswer = tau_th",
@@ -1019,7 +1024,7 @@ import datetime
 U = w * D / 2; F_root = m_bl * w ** 2 * r_cg; sx = F_root / A_root / 1e6
 vm = np.sqrt(sx ** 2 + 3 * tau_root ** 2); N2 = 60 * f0 / np.sqrt(4 - S)
 N95 = 100 * 0.95 ** (1 / 3); t95 = -tau_spool * np.log((100 - N95) / 75)
-life = eta * (-np.log(0.999)) ** (1 / beta); Dopt = (2 * 24.1 / 1.5) ** (1 / 3)
+life = eta * (-np.log(0.999)) ** (1 / beta); Dopt = (2 * <<capA>> / <<K4>>) ** (1 / 3)
 tau_th = bore ** 2 / (np.pi ** 2 * alpha)
 lines = [
     f"1 Tip speed {U:.0f} m/s (Mach {U / a0:.2f}), same as the current engine.             PASS",
@@ -1029,7 +1034,7 @@ lines = [
     f"5 2-per-turn resonance at {N2:,.0f} rpm, inside the range. Stiffen to 67 Hz.  FAIL, ACTION",
     f"6 {t95:.1f} s from normal idle. Hold approach idle at 53% fan speed.         FAIL, ACTION",
     f"7 Life limit {life:,.0f} flights; inspect to extend.                         PASS, ACTION",
-    f"8 3.4 m is within 0.5% of the optimum ({Dopt:.2f} m).                       PASS",
+    f"8 3.4 m is within 1% of the optimum ({Dopt:.2f} m).                         PASS",
     f"9 Allow {3 * tau_th / 60:.0f} minutes of thermal soak before clearance checks.        PASS, ACTION",
 ]
 print("Design review: 3.4 m fan blade\\n" + "=" * 31)

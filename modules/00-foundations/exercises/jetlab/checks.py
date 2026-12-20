@@ -118,8 +118,8 @@ ANSWERS = {
     "F11.6a": (5.68, 0.01, "s", [], "Spool-up with tau = 1.5 s from 25% to 98.3% speed."),
     "F11.6b": (52.5, 0.02, "%", [], "Solve the spool-up time for the starting speed that gives exactly 5 s."),
     "F11.7": (3000.0, 0.02, "flights", [], "eta (-ln 0.999)^(1/beta) with beta = 3, eta = 30,000."),
-    "F11.8a": (3.18, 0.0063, "m", [], "Minimise 24.1 / D^2 + 1.5 D."),
-    "F11.8b": (31.0, 0.13, "kW", [], "Difference in the cost function between 3.4 m and the optimum, in kW."),
+    "F11.8a": (3.692, 0.0063, "m", [], "Minimise 25.45 / D^2 + 1.0113 D."),
+    "F11.8b": (39.17, 0.13, "kW", [], "Difference in the cost function between 3.4 m and the optimum, in kW."),
     "F11.9a": (503.0, 0.03, "s", [(4966.0, 0.02, "You forgot the pi^2.")], "L^2 / (pi^2 alpha) with L = 0.12 m, alpha = 2.9e-6."),
     "F11.9b": (25.0, 0.04, "min", [], "Three time constants, in minutes."),
 }

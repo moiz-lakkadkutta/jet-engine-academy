@@ -2325,6 +2325,8 @@ const TD = x => ENG.D + (x - .8) * (ENG.D - F13.WING) / .1;
 const TX = D => .8 + (D - ENG.D) * .1 / (ENG.D - F13.WING);
 function descend1(alpha, D0 = 2, n = 12) { const s = [D0]; let D = D0; for (let i = 0; i < n; i++) { D = D - alpha * dfD(D); s.push(D); if (!isFinite(D) || D <= 0.05 || D > 50) break; } return s; }
 const F13SEQ = descend1(.2, 2, 12);   /* the α = 0.2 steps the lesson quotes */
+/* the capstone variant's wasted jet power x D^2, MW m^2: f13's formula with the variant's cruise thrust VAR.Fcr at ESN 011's cruise point */
+const CAPA = 2 * VAR.Fcr ** 2 / (CR.rho * CR.V0 * PI) / 1e6;
 const F13N = a => { const q = descend1(a, 2, 12); return q.findIndex(d => Math.abs(d - F13.Dopt) <= .01); };   /* steps to within 0.01 m */
 function minLine(f, a, b) { for (let i = 0; i < 200; i++) { const m1 = a + (b - a) / 3, m2 = b - (b - a) / 3; if (f(m1) < f(m2)) b = m2; else a = m1; } return (a + b) / 2; }
 mkSim('f13', { x: .1, y: .12, wall: false, method: 'gd', step: 6, mom: false }, p => ({ f: land(p.x, p.y), D: TD(p.x), OPR: 20 + 50 * p.y }), {
@@ -2367,9 +2369,9 @@ mkSim('f12', { L: 3, mat: 'ni', shape: 'hotfaces', tt: 0, waves: 40, running: fa
 /* --- capstone (§8) --- */
 const CAP = (() => {
   const w = VAR.N1 * 2 * PI / 60, U = w * VAR.D / 2, F = VAR.m * w * w * VAR.rCg, sx = F / VAR.A / 1e6;
-  const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * 24.1 / 1.5), g = D => 24.1 / (D * D) + 1.5 * D;
+  const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * CAPA / F13.k), g = D => CAPA / (D * D) + F13.k * D;
   const Nt = Math.pow(.95, 1 / 3) * 100, idle = 100 - (100 - Nt) / Math.exp(-5 / VAR.tc);
-  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(3.4) - g(Dopt)) * 1000, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
+  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(VAR.D) - g(Dopt)) * 1000, costPct: (g(VAR.D) - g(Dopt)) / g(Dopt) * 100, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
 })();
 
 /* ---- 20-content-a.js ---- */
@@ -3352,8 +3354,8 @@ const CAPCARDS = [
     verdict: 1, action: true, line: () => '5.7 s from normal idle. Hold approach idle at 53% fan speed (14% thrust).', note: 'Real engines do exactly this: a higher idle on approach.', py: 'import math\nN95 = 0.95 ** (1 / 3) * 100\nprint(-1.5 * math.log((100 - N95) / 75))\nprint(100 - (100 - N95) / math.exp(-5 / 1.5))', how: 't = −1.5 ln(1.69/75) = 5.68 s. For 5 s: 100 − 1.69/e^(−5/1.5) = 52.5%.' },
   { f: 'f7', pose: 'f7', q: "At how many flights must the blade be retired to keep the chance of failure at 1 in 1,000?", fields: [['flights', () => CAP.life, .02, [[() => wT(.1, 3, 30000), .02, "That is the B10 life. You want the 1-in-1,000 life."]]]],
     verdict: 2, line: () => 'Life limit 3,000 flights; inspect to extend.', py: 'import math\nprint(30000 * (-math.log(1 - 0.001)) ** (1 / 3))', how: 't = 30,000 × (0.0010005)^(1/3) = 3,000 flights.' },
-  { f: 'f13', pose: 'f13', q: "Cruise wasted jet power is 24.1/D² MW and the size penalty is 1.5 MW per metre. What diameter is best, and how many kW does choosing 3.4 m cost?", fields: [['m', () => CAP.Dopt, 0, [], .02], ['kW', () => CAP.cost, 0, [], 0, 27, 35]],
-    verdict: 0, line: () => '3.4 m is within 0.5% of the optimum.', py: 'f = lambda D: 24.1 / D**2 + 1.5 * D\nD = (2 * 24.1 / 1.5) ** (1 / 3)\nprint(D, (f(3.4) - f(D)) * 1000)', how: 'D = (48.2/1.5)^(1/3) = 3.18 m; f(3.4) − f(3.18) = 0.032 MW = 32 kW.' },
+  { f: 'f13', pose: 'f13', q: `Cruise wasted jet power is ${fmt(CAPA, 2)}/D² MW and the size penalty is ${fmt(F13.k, 2)} MW per metre, the same as tool 11. What diameter is best, and how many kW does choosing ${fmt(VAR.D, 1)} m cost?`, fields: [['m', () => CAP.Dopt, 0, [], .02], ['kW', () => CAP.cost, 0, [], 0, Math.round(CAP.cost) - 5, Math.round(CAP.cost) + 3]],
+    verdict: 0, line: () => `${fmt(VAR.D, 1)} m costs ${fmt(CAP.costPct, 1)}% more than the optimum: within 1%.`, py: `f = lambda D: ${fmt(CAPA, 2)} / D**2 + ${fmt(F13.k, 2)} * D\nD = (2 * ${fmt(CAPA, 2)} / ${fmt(F13.k, 2)}) ** (1 / 3)\nprint(D, (f(${fmt(VAR.D, 1)}) - f(D)) * 1000)`, how: `D = (${fmt(2 * CAPA, 1)}/${fmt(F13.k, 2)})^(1/3) = ${fmt(CAP.Dopt, 2)} m; f(${fmt(VAR.D, 1)}) − f(${fmt(CAP.Dopt, 2)}) = ${fmt(CAP.cost / 1000, 3)} MW = ${fmt(CAP.cost)} kW.` },
   { f: 'f12', pose: 'f12', q: "The titanium fan disc's bore is 120 mm wide (α = 2.9 mm²/s). Its thermal time constant in seconds, and the minutes until it has settled (three time constants)?", fields: [['s', () => CAP.tau, .03, [[() => .0144 / 2.9e-6, .02, "You left out π²: τ₁ = L²/(π²α)."]]], ['min', () => CAP.soak, 0, [], 1]],
     verdict: 2, line: () => 'Allow 25 minutes of thermal soak before clearance checks.', py: 'import math\ntau = 0.120**2 / (math.pi**2 * 2.9e-6)\nprint(tau, 3 * tau / 60)', how: 'τ₁ = 0.0144/(9.87 × 2.9 × 10⁻⁶) = 503 s; 3τ₁ = 1,509 s = 25 min.' }
 ];
@@ -6718,7 +6720,7 @@ function capStage(cap, k, ph) {
   G.alab.length = 0; hideArrows(0); G.ring.visible = false; G.sonic.visible = false;
   const K = STAGE.st.capK, dn = capDone(K), T = [['1.70 m · 2,300 rpm: tip speed?', `${fmt(CAP.U, 1)} m/s · Mach ${fmt(CAP.mach, 2)}`], ['175 m/s inflow meets the tip', `tip feels Mach ${fmt(CAP.wm, 2)} at ${fmt(CAP.beta, 1)}°`], ['15 kg at 1.15 m, 2,300 rpm: pull?', `root pull ${fmt(CAP.F)} kN, about 100 tonnes`],
     ['45 cm² root, 50 MPa shear, limit 300', `von Mises ${fmt(CAP.vm)} MPa, under 300`], ['52 Hz at rest, S = 1.5, runs to 2,300 rpm', `fail: crossing at ${fmt(CAP.N2)} rpm · stiffen to 67 Hz`], ['τ = 1.5 s from 25% fan speed · rule 5 s', `fail: ${fmt(CAP.t95, 2)} s · approach idle 53%`],
-    ['β = 3, η = 30,000 flights: 1 in 1,000?', `retire at ${fmt(CAP.life)} flights`], ['waste 24.1/D² + 1.5 D MW', `best ${fmt(CAP.Dopt, 2)} m · 3.4 m costs ${fmt(CAP.cost)} kW`], ['titanium bore 120 mm, α = 2.9 mm²/s', `τ₁ ${fmt(CAP.tau)} s · soak ${fmt(CAP.soak)} min`]][K];
+    ['β = 3, η = 30,000 flights: 1 in 1,000?', `retire at ${fmt(CAP.life)} flights`], [`waste ${fmt(CAPA, 2)}/D² + ${fmt(F13.k, 2)} D MW`, `best ${fmt(CAP.Dopt, 2)} m · ${fmt(VAR.D, 1)} m costs ${fmt(CAP.cost)} kW`], ['titanium bore 120 mm, α = 2.9 mm²/s', `τ₁ ${fmt(CAP.tau)} s · soak ${fmt(CAP.soak)} min`]][K];
   if (!T) return; const P = { f1: [fx, fy - RT3 * k - .25, 0], f3: [fx, fy + 1.2 * k, .9], f4: [1.6 * k, fy + .9, .3], f6: [0, 1.45, 4.0], f7: [0, 1.6, 12.5], f11: [6.55, .45, 0], f13: [.45, 1.9, 10], f12: [-6, 1.3, -6] }[cr];
   if (cr === 'f1') { G.ring.visible = true; G.ring.scale.setScalar(RT3 * k); G.ring.position.set(fx, fy, 0); setArrow(0, [fx, fy + RT3 * k, 0], [0, 0, -CAP.U / 200], '#ff4f00', dn ? 'tip speed' : '?', 'acc'); }
   if (P) lab(P, dn ? T[1] : T[0], dn || K === 4 || K === 5 ? 'acc' : '');
@@ -6771,8 +6773,8 @@ function selfTest() {
     }); add('Lesson completeness', !bad.length, bad.join('; ') || 'all 13 lessons complete'); }
     /* Golden numbers */
     { const bad = []; const G2 = {}; ORDER.forEach(id => { G2[id] = SIM[id].golden(); }); GOLD.forEach(([id, k, v, tol]) => { const got = G2[id][k]; const t = tol == null ? .001 : tol; const ok = t === 0 ? got === v : Math.abs(got - v) <= t * Math.max(Math.abs(v), 1e-9) + (t < 1e-6 ? t : 0); if (!ok) bad.push(`${id}.${k} ${got} vs ${v}`); });
-      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.684], ['idle', 52.48], ['life', 3000.5], ['Dopt', 3.180], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
-      add('Golden numbers', !bad.length, bad.join('; ') || GOLD.length + 14 + ' values'); }
+      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.684], ['idle', 52.48], ['life', 3000.5], ['Dopt', 3.692], ['cost', 39.18], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
+      add('Golden numbers', !bad.length, bad.join('; ') || GOLD.length + 15 + ' values'); }
     /* Try-it checkers */
     { const bad = []; ORDER.forEach(id => L[id].tries.forEach((t, k) => {
       if (['choice', 'cell', 'basin', 'alpha', 'multi'].includes(t.kind) || (t.kind === 'stage' && t.ans == null && !t.ok)) {

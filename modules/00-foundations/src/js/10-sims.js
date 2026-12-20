@@ -128,6 +128,8 @@ const TD = x => ENG.D + (x - .8) * (ENG.D - F13.WING) / .1;
 const TX = D => .8 + (D - ENG.D) * .1 / (ENG.D - F13.WING);
 function descend1(alpha, D0 = 2, n = 12) { const s = [D0]; let D = D0; for (let i = 0; i < n; i++) { D = D - alpha * dfD(D); s.push(D); if (!isFinite(D) || D <= 0.05 || D > 50) break; } return s; }
 const F13SEQ = descend1(.2, 2, 12);   /* the α = 0.2 steps the lesson quotes */
+/* the capstone variant's wasted jet power x D^2, MW m^2: f13's formula with the variant's cruise thrust VAR.Fcr at ESN 011's cruise point */
+const CAPA = 2 * VAR.Fcr ** 2 / (CR.rho * CR.V0 * PI) / 1e6;
 const F13N = a => { const q = descend1(a, 2, 12); return q.findIndex(d => Math.abs(d - F13.Dopt) <= .01); };   /* steps to within 0.01 m */
 function minLine(f, a, b) { for (let i = 0; i < 200; i++) { const m1 = a + (b - a) / 3, m2 = b - (b - a) / 3; if (f(m1) < f(m2)) b = m2; else a = m1; } return (a + b) / 2; }
 mkSim('f13', { x: .1, y: .12, wall: false, method: 'gd', step: 6, mom: false }, p => ({ f: land(p.x, p.y), D: TD(p.x), OPR: 20 + 50 * p.y }), {
@@ -170,7 +172,7 @@ mkSim('f12', { L: 3, mat: 'ni', shape: 'hotfaces', tt: 0, waves: 40, running: fa
 /* --- capstone (§8) --- */
 const CAP = (() => {
   const w = VAR.N1 * 2 * PI / 60, U = w * VAR.D / 2, F = VAR.m * w * w * VAR.rCg, sx = F / VAR.A / 1e6;
-  const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * 24.1 / 1.5), g = D => 24.1 / (D * D) + 1.5 * D;
+  const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * CAPA / F13.k), g = D => CAPA / (D * D) + F13.k * D;
   const Nt = Math.pow(.95, 1 / 3) * 100, idle = 100 - (100 - Nt) / Math.exp(-5 / VAR.tc);
-  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(3.4) - g(Dopt)) * 1000, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
+  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(VAR.D) - g(Dopt)) * 1000, costPct: (g(VAR.D) - g(Dopt)) / g(Dopt) * 100, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
 })();

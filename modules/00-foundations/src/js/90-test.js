@@ -44,8 +44,8 @@ function selfTest() {
     }); add('Lesson completeness', !bad.length, bad.join('; ') || 'all 13 lessons complete'); }
     /* Golden numbers */
     { const bad = []; const G2 = {}; ORDER.forEach(id => { G2[id] = SIM[id].golden(); }); GOLD.forEach(([id, k, v, tol]) => { const got = G2[id][k]; const t = tol == null ? .001 : tol; const ok = t === 0 ? got === v : Math.abs(got - v) <= t * Math.max(Math.abs(v), 1e-9) + (t < 1e-6 ? t : 0); if (!ok) bad.push(`${id}.${k} ${got} vs ${v}`); });
-      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.684], ['idle', 52.48], ['life', 3000.5], ['Dopt', 3.180], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
-      add('Golden numbers', !bad.length, bad.join('; ') || GOLD.length + 14 + ' values'); }
+      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.684], ['idle', 52.48], ['life', 3000.5], ['Dopt', 3.692], ['cost', 39.18], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
+      add('Golden numbers', !bad.length, bad.join('; ') || GOLD.length + 15 + ' values'); }
     /* Try-it checkers */
     { const bad = []; ORDER.forEach(id => L[id].tries.forEach((t, k) => {
       if (['choice', 'cell', 'basin', 'alpha', 'multi'].includes(t.kind) || (t.kind === 'stage' && t.ans == null && !t.ok)) {
