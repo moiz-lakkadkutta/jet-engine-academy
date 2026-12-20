@@ -1,0 +1,88 @@
+/* t1 · Watch: "Where did the heat come from?". Plan v2: at most 4 minutes, the learner derives a line, every number computed.
+   Numbers: calc.js (JetRef + declared assumptions). check.mjs enforces calc/lit and asserts; test/referee.mjs referees the
+   work against the engine model. Pictures: pics/*.js (window.T1P); each picture's data-at / data-hi cues name sentences
+   of the step that first shows it. */
+(function () {
+'use strict';
+const LP = window.LP, T = window.T1, f = LP.f, P = window.T1P;
+const KJ = T.w / 1000, T3hotC = T.T3C + T.dDay;
+const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: compressor exit temperature T3, mass flow and bypass ratio; cold-air cp',
+  'Assumptions: take-off from rest at ISA sea level, so the air reaches the engine at 288.15 K (15 °C)',
+  'Checked against the course engine model’s enthalpy rise from the fan face to the compressor exit (test/referee.mjs)',
+  'Çengel & Boles, Thermodynamics: An Engineering Approach, ch. 5 (energy analysis of control volumes); Saravanamuttoo et al., Gas Turbine Theory, ch. 2'];
+
+const B = [
+{ ch: 0, pic: P.pump, tone: [null, null, 'curious'],
+  say: 'Pump up a bicycle tyre fast, and the bottom of the pump gets hot. You never lit anything. So where did the heat come from?',
+  more: 'Try it: ten quick strokes on a floor pump, then touch the barrel near the hose. It is warm, sometimes too warm to hold. No flame, no battery, no chemical reaction. Only you, pushing.' },
+{ ch: 0, pic: P.engine,
+  say: `Now the same puzzle, at the size of our engine. ESN 011 runs at take-off power on the night test stand. A probe sits just behind the last compressor blade. It reads ${f(T.T3C)} degrees Celsius. And the fire is still ahead of this air, in the combustor.`,
+  more: `Engineers call the compressor exit station 3, and its temperature T3. At take-off ESN 011’s T3 is ${f(T.T3, 1)} K, which is ${f(T.T3C)} °C. The air arrived at the fan at ${f(T.T2C)} °C. Fuel is only added after station 3, in the combustor.` },
+{ ch: 0, pic: P.engine, ask: { guess: true, q: `The air leaving ESN 011’s compressor is at ${f(T.T3C)} °C, and no fuel has burned yet. Where did the heat come from?`, choices: ['Friction: the blades rub the air', 'The work the blades do squeezing the air', 'Heat leaking forward from the combustor'], ans: 1,
+  whyNot: ['Friction and other losses add some heat, but only a small share. Even a perfect, loss-free compressor would heat the air almost as much.', '', 'The air flows away from the combustor, fast, and the compressor sits in front of it. Heat cannot swim upstream against a gale.'],
+  why: 'The heat comes from the work. The blades push on the air and squeeze it; that work goes into the air as energy, and the air gets hotter. The rest of this lesson is the bookkeeping that proves it, and tells you exactly how much.' },
+  tone: 'encouraging', say: 'Guess first. Where did that heat come from?' },
+
+{ ch: 1, pic: P.myth, tone: ['thoughtful'],
+  say: 'Most people guess friction. But friction would warm the barrel where the piston rubs, all along it. The hottest part is the bottom, where the air is squeezed hardest. And squeezed air does not stay hot: a filled dive tank cools back to room temperature. The heat comes from doing the squeezing, not from being squeezed.',
+  more: 'Friction does add a little heat to a pump, but the main effect is compression: the air is squeezed most at the bottom, so that is where it heats most. A dive tank is filled to very high pressure; it gets hot while it fills, then cools down in the water bath, and its pressure drops a little as it cools. High pressure alone is not hot. Pushing the air into a smaller space is what heats it.' },
+{ ch: 1, pic: P.books, eq: [['ein|energy in|v', 'eq|=|o', 'eout|energy out|v']],
+  eqAt: { 0: [['kg|1 kg|v']], 1: [['ein|energy in|v', 'eq|=|o', 'eout|energy out|v']] },
+  say: 'Keep the books for one kilogram of air passing through the compressor. Energy is never made or destroyed, only moved. In comes the energy the air carries, plus the work from the shaft. Out goes the energy the air carries away.',
+  more: 'This is the first law of thermodynamics: energy is conserved. Draw a box around the compressor and keep a ledger for each kilogram that passes. No heat crosses the casing worth counting, so the only extra energy coming in is the shaft’s work.' },
+{ ch: 1, pic: P.flow, eq: [['h|h|v', 'eq|=|o', 'u|u|v', 'pl|+|o', 'pv|pv|v']],
+  eqAt: { 0: [['u|u|v']], 2: [['pv|pv|v']], 3: [['h|h|v', 'eq|=|o', 'u|u|v', 'pl|+|o', 'pv|pv|v']] },
+  say: 'The energy the air carries is first its internal energy, u: its molecules jiggling. Flowing air carries one more thing. The air behind pushes each kilogram in, and that push is work: p times v. Together they make the enthalpy, h, which is u plus p v.',
+  more: 'u is the internal energy per kilogram: the energy of the molecules’ random motion. p is the pressure and v the volume of one kilogram. To push a kilogram into the box, the air behind must do work p × v on it; the same is paid back on the way out. Engineers bundle u and pv into one quantity, the enthalpy h, so a flowing gas needs only one number per kilogram.' },
+{ ch: 1, pic: P.dh, eq: [['dh|Δh|v', 'eq|=|o', 'cp|cp|v', 'x|×|o', 'dT|ΔT|v']],
+  eqAt: { 0: [['dh|Δh|v', 'eq|=|o', 'cp|cp|v', 'x|×|o', 'dT|ΔT|v']], 1: [['cp|cp|v', 'eq|≈|o', 'k|1|n', 'kj|kJ/(kg·K)|u']], 2: [['k1|1|n', 'kj|kJ/kg|u', 'ar|→|o', 'k2|≈ 1|n', 'kk|K|u']] },
+  say: 'Enthalpy rises in step with temperature: delta h is cp times delta T. For air, cp is about one kilojoule per kilogram per kelvin. So every kilojoule of work per kilogram warms the air by about one degree.',
+  more: `cp, the specific heat at constant pressure, is the energy one kilogram of air takes to warm by one kelvin as it flows: ${f(T.cp, 1)} J/(kg·K) for cold air. One kilojoule per kilogram therefore warms it by ${f(T.perK, 3)} K: about one degree. A temperature difference is the same in kelvin and in degrees Celsius.` },
+
+{ ch: 2, pic: P.comp,
+  ask: { q: 'No heat crosses the casing, and the air’s speed in and out is about the same. Write the work per kilogram, w, using cp, T₁ (in) and T₂ (out).', expr: 'cp*(T2 - T1)', placeholder: 'e.g. cp × (…)', vars: { cp: [900, 1200], T1: [250, 400], T2: [450, 950] },
+    hints: ['Energy in = energy out: h₁ + w = h₂. So w = h₂ − h₁.', 'Δh = cp × ΔT, and the rise ΔT is T₂ − T₁.'],
+    traps: [['cp*(T1 - T2)', 'Order: the rise is out minus in, T₂ − T₁. In minus out would be negative.'], ['cp*T2', 'You left out what the air brought in: subtract cp × T₁.'], ['cp*T2 - T1', 'Brackets: cp multiplies both temperatures.'], ['(T2 - T1)/cp', 'Multiply by cp, do not divide: cp is energy per kilogram per kelvin.'], ['cp*(T2 + T1)', 'Change means out minus in: subtract.']],
+    why: 'w = cp(T₂ − T₁). You just wrote the first law for a compressor.' },
+  tone: 'encouraging', say: 'Your turn. Energy in equals energy out. Write the work per kilogram from the two temperatures.',
+  more: 'h₁ + w = h₂, so w = h₂ − h₁ = cp(T₂ − T₁). Here T₁ and T₂ are the temperatures in and out. Strictly they are total temperatures: what a probe reads when it brings the air to rest. They count the air’s speed too, so the books balance even when the speed changes.' },
+{ ch: 2, pic: P.comp2, eq: [['w|w|v', 'eq|=|o', 'cp|cp|v', 'p1|(|o', 'T2|T₂|v', 'mi|−|o', 'T1|T₁|v', 'p2|)|o']],
+  ask: { q: `ESN 011’s core air enters at T₁ = ${f(T.T2, 2)} K (${f(T.T2C)} °C) and leaves the compressor at T₂ = ${f(T.T3, 1)} K (${f(T.T3C)} °C). With cp = ${f(T.cp, 1)} J/(kg·K), how much work does the compression put into each kilogram?`, num: KJ, tol: KJ * 0.006, unit: 'kJ/kg',
+    vals: [['cp', T.cp, 'J/(kg·K)'], ['T₁', T.T2, 'K'], ['T₂', T.T3, 'K']],
+    hints: ['w = cp × (T₂ − T₁). Find the rise first.', 'The rise is the same in K and in °C. J/kg ÷ 1,000 gives kJ/kg.'],
+    traps: [[T.cp * (T.dT + T.K0) / 1000, 'You added 273.15 to the rise. A rise of so many degrees Celsius is the same number of kelvin: no conversion for a difference.'], [T.cp * T.T3 / 1000, 'That is cp × T₂ alone. The work goes with the rise, T₂ − T₁.'], [T.cv * T.dT / 1000, 'That used cv. Flowing air also carries the push pv, so it takes cp.'], [T.cp * T.T3C / 1000, 'You used the exit temperature in °C on its own. The work goes with the rise, T₂ − T₁.'], [T.dT / T.cp * 1000, 'Multiply by cp, do not divide.']],
+    why: `w = ${f(T.cp, 1)} J/(kg·K) × (${f(T.T3, 1)} − ${f(T.T2, 2)}) K = ${f(KJ, 1)} kJ/kg. Sense check: a rise of ${f(T.dT)} degrees, about one kilojoule per kilogram per degree.` },
+  say: `Now ESN 011. The air enters at ${f(T.T2C)} degrees and leaves the compressor at ${f(T.T3C)}. Work out the work per kilogram.` },
+
+{ ch: 3, pic: P.power, eq: [['P|P|v', 'eq|=|o', 'm|ṁ|v', 'x|×|o', 'w|w|v']],
+  ask: { q: `Of the ${f(T.W)} kg/s entering the fan, ${f(T.mc)} kg/s go through the core. Each kilogram takes ${f(KJ, 1)} kJ of work. How much power does the squeezing take?`, num: T.MW, tol: T.MW * 0.006, unit: 'MW',
+    vals: [['core flow', T.mc, 'kg/s'], ['work', KJ, 'kJ/kg']],
+    hints: ['Power = mass flow × work per kilogram.', 'kg/s × kJ/kg = kJ/s = kW. Divide by 1,000 for MW.'],
+    traps: [[T.mc * KJ, 'That is in kW: kg/s × kJ/kg = kJ/s. Divide by 1,000 for MW.'], [T.W * KJ / 1000, 'That used the whole flow into the fan. Only the core air is squeezed this hard.'], [KJ / T.mc, 'Multiply, do not divide: each of the kilograms per second needs its work.']],
+    why: `P = ${f(T.mc)} kg/s × ${f(KJ, 1)} kJ/kg = ${f(T.mc * KJ)} kW = ${f(T.MW, 1)} MW.` },
+  say: `The bypass ratio is ${f(T.BPR)}: for each kilogram through the core, ${f(T.BPR)} go around it. So ${f(T.mc)} kilograms per second are squeezed this hard. How much power does that take?` },
+{ ch: 3, pic: P.cars, tone: ['warmly'],
+  say: `That is ${f(T.MW, 1)} megawatts, about ${f(T.cars)} family car engines at full power. The turbines pay that bill, every second, from the fire behind. The heat in the air is that work, arriving as temperature.`,
+  more: `The power to squeeze the core air comes from the turbines, which take it back out of the hot gas after the combustor. Roughly ${f(T.cars)} car engines of ${f(T.A.CAR_KW)} kW each, spent only on squeezing ${f(T.mc)} kilograms of air per second. One honest note: hot air takes a little more energy per degree than cold air, so the real work is about 5 % more than this cold-air estimate. A later unit on gas properties puts that in.` },
+{ ch: 3, pic: P.hotday,
+  ask: { q: `A ${f(T.hotC)} °C day instead of ${f(T.T2C)} °C. The compressor puts the same work into each kilogram. The air leaving it is…`, choices: [`about ${f(T.dDay)} degrees hotter`, 'just as hot', `about ${f(T.dDay)} degrees cooler`], ans: 0,
+    hints: ['Same work per kilogram means the same rise ΔT = w ÷ cp. What changed is where the rise starts.'],
+    whyNot: ['', 'The exit is where the rise ends. Same rise, warmer start: a warmer finish.', 'A warmer start cannot give a cooler finish with the same rise.'],
+    why: `Same work, same rise of ${f(T.dT)} degrees, on top of a warmer start: the exit is about ${f(T3hotC)} °C. On hot days the compressor exit runs hottest. That is your design task.` },
+  tone: 'curious', say: 'Now the airport is hot. What happens at the compressor exit?' },
+{ ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then design', body: 'Turbochargers, pipeline compressors, nozzles and heaters, with fresh numbers each time. Then find how hard ESN 011’s compressor may squeeze.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
+  tone: 'warmly', say: 'Work in, temperature up: about one degree for each kilojoule per kilogram. Now practise it on other machines. Then find how hard ESN 011’s compressor may squeeze on a hot day.' }
+];
+
+window.LESSON = {
+  id: 't1-watch', v: 2, title: 'Where did the heat come from?', tag: 't1 · Watch · 4 min to listen, about 10 with the questions',
+  chapters: [`${f(T.T3C)} °C`, 'The books', 'Your turn', `${f(T.MW)} MW`], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  recap: ['First law: energy in = energy out. For one kilogram through a compressor, h₁ + w = h₂.', 'Enthalpy h = u + pv: the internal energy plus the push of the flow.', 'Δh = cp ΔT, with cp ≈ 1 kJ/(kg·K): each kJ/kg of work warms air by about 1 K.', `ESN 011’s core compression: ${f(KJ, 1)} kJ/kg and ${f(T.MW, 1)} MW, which is why the air leaves at ${f(T.T3C)} °C.`],
+  next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
+  calc: { T2: T.T2, T3: T.T3, T2C: T.T2C, T3C: T.T3C, dT: T.dT, cp: T.cp, cv: T.cv, KJ, J: T.w, perK: T.perK, W: T.W, BPR: T.BPR, mc: T.mc, kW: T.mc * KJ, MW: T.MW, cars: T.cars, carKW: T.A.CAR_KW, hotC: T.hotC, dDay: T.dDay, T3hotC, K0: T.K0,
+    tr1: T.cp * (T.dT + T.K0) / 1000, tr2: T.cp * T.T3 / 1000, tr3: T.cv * T.dT / 1000, tr4: T.cp * T.T3C / 1000, tr5: T.dT / T.cp * 1000 },
+  lit: [0, 1, 2, 3, 5, 10, 1000],
+  asserts: [['the compressor exit is hotter than 600 °C', T.T3C > 600], ['about one degree per kJ/kg', Math.abs(T.perK - 1) < 0.01], ['the core is one kilogram in ten', Math.abs(T.mc * 10 - T.W) < 1e-9], ['the squeezing takes more than 60 MW', T.MW > 60], ['the hot day sets the design limit', T.wMax < T.wMaxStd]],
+  referee: []   // check.mjs's model table has no core-compression entry yet (kit change request); test/referee.mjs referees KJ and MW
+};
+})();
