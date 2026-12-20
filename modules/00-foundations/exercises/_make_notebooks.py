@@ -11,12 +11,86 @@ solution code, and a short explanation. The exercise notebook gets the stub
 plus a check() line and a collapsed worked solution; the solutions/ copy
 gets the solution code in place of the stub.
 """
+import json
+import math
 import pathlib
 import sys
 
 import nbformat as nbf
 
 HERE = pathlib.Path(__file__).resolve().parent
+
+# ---------------------------------------------------------------------------
+# ESN 011's numbers come from JetRef (kit/reference/reference-engine.json, the course's one table; Lanes 2a and 2b).
+# They are written into the notebooks as plain numbers when this script runs, so the exercises/ folder still works on
+# its own (Colab). In the text below, a token such as <<rTip>> is replaced by the value named in V.
+_REF = json.loads((HERE.parents[2] / "kit" / "reference" / "reference-engine.json").read_text(encoding="utf-8"))["values"]
+R = lambda k: _REF[k]["value"]
+
+
+def _isa(h):
+    T = 288.15 - 0.0065 * h
+    p = 101325 * (T / 288.15) ** 5.2559
+    return T, p / (287.05 * T), math.sqrt(1.4 * 287.05 * T)
+
+
+def _f2(to, cr):
+    """The F02 flight: exact total, and the left-rectangle and trapezium sums with a 300 s step."""
+    def flow(t):
+        if t < 120: return to
+        if t < 1320: return 2.0 - (t - 120) / 1200 * 1.1
+        if t < 26520: return cr
+        if t < 28020: return 0.2
+        return 0.0
+    exact = to * 120 + 0.5 * (2.0 + 0.9) * 1200 + cr * 25200 + 0.2 * 1500
+    ts = [300.0 * i for i in range(0, 28020 // 300 + 1)]
+    left = sum(flow(t) * 300 for t in ts[:-1])
+    trap = sum((flow(a) + flow(b)) / 2 * (b - a) for a, b in zip(ts[:-1], ts[1:]))
+    return exact, left, trap
+
+
+D, N1, W2 = R("esn011.design.fanD"), R("esn011.takeoff.N1"), R("esn011.takeoff.W2")
+rTip = D / 2
+rHub = R("esn011.design.fanHubTip") * rTip
+rMid = (rHub + rTip) / 2
+OMEGA = N1 * 2 * math.pi / 60
+WF_TO, WF_CR = R("esn011.takeoff.Wf"), R("esn011.cruise.Wf")
+_Tc, _rho_c, _a_c = _isa(R("esn011.cruise.alt"))
+_V0 = R("esn011.cruise.M") * _a_c
+_A = 2 * (R("esn011.cruise.Fn") * 1e3) ** 2 / (_rho_c * _V0 * math.pi) / 1e6    # wasted jet power x D^2, MW m^2
+_K = 2 * _A / D ** 3                                                         # toy size penalty, MW per m: optimum at today's fan
+_DT = 288.15 * (R("esn011.takeoff.FPR") ** (0.4 / 1.4) - 1) / 0.9            # fan temperature rise for its pressure ratio
+SWIRL = round(1004.5 * _DT / (OMEGA * rMid))                                 # m/s at mid-span (the page's Euler step)
+_PULL = R("esn011.design.fanBladeMass") * OMEGA ** 2 * R("esn011.design.fanBladeRcg")
+SX = round(_PULL / 40e-4 / 1e6, 1)                                           # blade-root pull over 40 cm^2, MPa
+F2_EXACT, F2_LEFT, F2_TRAP = _f2(WF_TO, WF_CR)
+WING = 2.6                                                                   # the toy wing limit, m (as on the page)
+TD0, TDK = D - 0.8 * (D - WING) / 0.1, (D - WING) / 0.1                      # terrain: x = 0.8 is today's fan, x = 0.7 the wing
+A2, K4 = round(_A, 2), round(_K, 4)
+DOPT = (2 * A2 / K4) ** (1 / 3)
+_b = lambda r: math.degrees(math.atan(OMEGA * r / 170))
+_g = lambda x, d: f"{x:,.{d}f}"
+V = {
+    "N1": f"{N1:.0f}", "N1c": _g(N1, 0), "D": f"{D:.2f}", "rTip": f"{rTip:.2f}", "rHub": f"{rHub:.3f}", "rMid": f"{round(rMid + 1e-9, 3):.3f}", "rMid4": f"{rMid:.4f}",
+    "vtip0": f"{OMEGA * rTip:.0f}", "vtip1": f"{OMEGA * rTip:.1f}", "vtip2": f"{OMEGA * rTip:.2f}", "mcr": f"{OMEGA * rTip / _a_c:.3f}",
+    "W2": f"{W2:.0f}", "W2c": _g(W2, 0), "mf": f"{WF_TO}", "mfCr": f"{WF_CR}",
+    "f2to": _g(WF_TO * 120, 1), "f2cr": _g(WF_CR * 25200, 1), "f2tot": f"{F2_EXACT:.2f}", "f2totc": _g(F2_EXACT, 0), "f2share": f"{WF_TO * 120 / F2_EXACT * 100:.2f}",
+    "f2crshare": f"{WF_CR * 25200 / F2_EXACT * 100:.0f}", "f2left": f"{F2_LEFT - F2_EXACT:+,.0f}", "f2trap": f"{abs(F2_TRAP - F2_EXACT):.0f}",
+    "f2run": _g(W2 * 230 / 1000, 1), "f2runN": _g(W2 * 230, 0),
+    "wrel": f"{math.hypot(170, OMEGA * rTip):.1f}", "mrel": f"{math.hypot(170, OMEGA * rTip) / 340.3:.1f}", "btip": f"{_b(rTip):.1f}", "bhub": f"{_b(rHub):.1f}", "twist": f"{_b(rTip) - _b(rHub):.1f}",
+    "umid": f"{OMEGA * rMid:.1f}", "swirl": f"{SWIRL}", "work": f"{OMEGA * rMid * SWIRL / 1e3:.1f}", "pfan": f"{W2 * OMEGA * rMid * SWIRL / 1e6:.1f}", "pfan0": f"{W2 * OMEGA * rMid * SWIRL / 1e6:.0f}", "fpr": f"{R('esn011.takeoff.FPR'):.2f}",
+    "A2": f"{A2:.2f}", "A2x2": f"{2 * A2:.2f}", "K4": f"{K4:.4f}", "dopt": f"{DOPT:.2f}", "fopt": f"{A2 / DOPT ** 2 + K4 * DOPT:.3f}",
+    "td0": f"{TD0:.2f}", "tdk": f"{TDK:.1f}", "wing": f"{WING:.1f}",
+    "sx": f"{SX:.1f}", "thp": f"{0.5 * math.degrees(math.atan2(120, SX)):.2f}",
+}
+
+
+def fill(text):
+    for k, v in V.items():
+        text = text.replace("<<" + k + ">>", v)
+    if "<<" in text and ">>" in text.split("<<", 1)[1]:
+        raise SystemExit("unknown token in: " + text[:120])
+    return text
 
 SETUP = '''# Setup: find the course's jetlab library (works from exercises/ and exercises/solutions/)
 import sys, pathlib
@@ -44,8 +118,9 @@ NOTEBOOKS = []
 
 
 def notebook(name, title, level, tools, minutes, question, analogy, cells, built, nxt):
+    cells = [tuple(fill(x) if isinstance(x, str) else x for x in c) for c in cells]
     NOTEBOOKS.append(dict(name=name, title=title, level=level, tools=tools, minutes=minutes,
-                          question=question, analogy=analogy, cells=cells, built=built, nxt=nxt))
+                          question=fill(question), analogy=fill(analogy), cells=cells, built=built, nxt=fill(nxt)))
 
 
 # ---------------------------------------------------------------------------
@@ -61,20 +136,20 @@ A notebook is a page of **cells**. Click a cell and press **Shift + Enter** to r
 
 Run the setup cell above first. Then try the cell below: change a number and run it again."""),
         code('''
-rpm = 2600            # turns per minute
-radius = 1.5          # metres, from the axis to the ring we care about
+rpm = <<N1>>            # turns per minute
+radius = <<rTip>>          # metres, from the axis to the ring we care about
 omega = rpm * 2 * np.pi / 60          # radians per second: one turn is 2*pi radians
 v = omega * radius                    # metres per second
 print(f"omega = {omega:.2f} rad/s, speed at {radius} m = {v:.1f} m/s")'''),
         md("""
-An **f-string** (the `f"..."` above) drops values into text; `:.1f` means "one decimal place". Notice we never typed 408 anywhere: the notebook worked it out, and if the rpm changes, so does the answer.
+An **f-string** (the `f"..."` above) drops values into text; `:.1f` means "one decimal place". Notice we never typed <<vtip0>> anywhere: the notebook worked it out, and if the rpm changes, so does the answer.
 
 ### Why radians?
 A radian is the angle where the arc you walk along the rim is exactly as long as the radius. So *arc = angle x radius* with no fudge factor, and speed = *spin rate x radius*. In degrees you would need a 2*pi/360 in every formula."""),
-        task("F01.1", "**Task 1.** The fan is 3.0 m across (radius 1.5 m) and turns at 2,600 rpm. What is the tip speed in m/s?",
+        task("F01.1", "**Task 1.** The fan is <<D>> m across (radius <<rTip>> m) and turns at <<N1c>> rpm. What is the tip speed in m/s?",
              "answer = None   # replace None with your calculation",
-             "answer = 2600 * 2 * np.pi / 60 * 1.5",
-             "Turn rpm into rad/s (x 2 pi / 60 = 272.3 rad/s), then multiply by the radius. 272.3 x 1.5 = **408.4 m/s**, faster than sound at sea level (340.3 m/s)."),
+             "answer = <<N1>> * 2 * np.pi / 60 * <<rTip>>",
+             "Turn rpm into rad/s (x 2 pi / 60 = 272.3 rad/s), then multiply by the radius. 272.3 x <<rTip>> = **<<vtip1>> m/s**, faster than sound at sea level (340.3 m/s)."),
         md("""
 ## Write your own units module
 
@@ -131,10 +206,10 @@ ax[0].plot(T, h / 1000); ax[0].set_xlabel("T (K)"); ax[0].set_ylabel("altitude (
 ax[1].plot(p / 1000, h / 1000); ax[1].set_xlabel("p (kPa)")
 ax[2].plot(rho, h / 1000); ax[2].set_xlabel("rho (kg/m^3)")
 fig.suptitle("ISA, 0 to 15 km"); plt.tight_layout(); plt.show()'''),
-        task("F01.5", "**Task 5.** At 10,668 m the speed of sound is lower because the air is colder. If the tip still moves at 408.4 m/s, what is the tip Mach number there?",
+        task("F01.5", "**Task 5.** At 10,668 m the speed of sound is lower because the air is colder. If the tip still moves at <<vtip1>> m/s, what is the tip Mach number there?",
              "answer = None",
-             "T, p, rho, a = isa(10668)\nanswer = 408.41 / a",
-             "a = sqrt(1.4 x 287.05 x 218.81) = 296.5 m/s, so M = 408.4 / 296.5 = **1.377**. The same blade is *more* supersonic at cruise than on the runway."),
+             "T, p, rho, a = isa(10668)\nanswer = <<vtip2>> / a",
+             "a = sqrt(1.4 x 287.05 x 218.81) = 296.5 m/s, so M = <<vtip1>> / 296.5 = **<<mcr>>**. The same blade is *more* supersonic at cruise than on the runway."),
         md("""
 ### Corrected speed
 Engineers compare an engine on a cold day and a hot day by its **corrected speed**, N / sqrt(theta), where theta = T / 288.15. It is the speed the engine *would* need at sea-level standard temperature to see the same Mach numbers."""),
@@ -160,26 +235,26 @@ A simplified seven-and-three-quarter-hour flight, as fuel flow in kg/s:
 
 | phase | time | flow |
 |---|---|---|
-| take-off | 0 to 120 s | 2.5 kg/s |
+| take-off | 0 to 120 s | <<mf>> kg/s |
 | climb | 120 to 1,320 s | falls steadily from 2.0 to 0.9 kg/s |
-| cruise | 1,320 to 26,520 s | 0.7 kg/s |
+| cruise | 1,320 to 26,520 s | <<mfCr>> kg/s |
 | descent | 26,520 to 28,020 s | 0.2 kg/s |"""),
         code('''
 def flow(t):
     t = np.asarray(t, float)
     return np.select([t < 120, t < 1320, t < 26520, t < 28020],
-                     [2.5, 2.0 - (t - 120) / 1200 * 1.1, 0.7, 0.2], 0.0)
+                     [<<mf>>, 2.0 - (t - 120) / 1200 * 1.1, <<mfCr>>, 0.2], 0.0)
 
 t = np.linspace(0, 28020, 5000)
 plt.plot(t / 3600, flow(t)); plt.xlabel("time (h)"); plt.ylabel("fuel flow (kg/s)"); plt.show()'''),
         task("F02.1", "**Task 1.** Exact total fuel in kg: add the area of each phase by hand (rectangles and one trapezium).",
              "answer = None   # kg",
-             "answer = 2.5 * 120 + 0.5 * (2.0 + 0.9) * 1200 + 0.7 * 25200 + 0.2 * 1500",
-             "300 + 1,740 + 17,640 + 300 = **19,980 kg**. Area under a rate curve is an amount: that is the integral."),
+             "answer = <<mf>> * 120 + 0.5 * (2.0 + 0.9) * 1200 + <<mfCr>> * 25200 + 0.2 * 1500",
+             "<<f2to>> + 1,740 + <<f2cr>> + 300 = **<<f2totc>> kg**. Area under a rate curve is an amount: that is the integral."),
         task("F02.2", "**Task 2.** Take-off is the thirstiest moment. What percentage of the whole flight's fuel does it burn?",
              "answer = None   # percent",
-             "answer = 300 / 19980 * 100",
-             "300 / 19,980 = **1.5%**. Highest rate, shortest time: the area is small. Cruise is 88%."),
+             "answer = <<mf>> * 120 / <<f2tot>> * 100",
+             "<<f2to>> / <<f2totc>> = **<<f2share>>%**. Highest rate, shortest time: the area is small. Cruise is <<f2crshare>>%."),
         md("""
 ## Three ways to add up area
 Computers integrate by sampling. Below: left rectangles and trapezia with one sample every 300 s (5 minutes)."""),
@@ -187,22 +262,22 @@ Computers integrate by sampling. Below: left rectangles and trapezia with one sa
 ts = np.arange(0, 28020 + 1, 300.0)
 left = np.sum(flow(ts[:-1]) * 300)
 trap = np.trapezoid(flow(ts), ts)
-print(f"left rectangles {left:,.0f} kg, trapezia {trap:,.0f} kg, exact 19,980 kg")'''),
+print(f"left rectangles {left:,.0f} kg, trapezia {trap:,.0f} kg, exact <<f2totc>> kg")'''),
         task("F02.3", "**Task 3.** By how many kg does the left-rectangle sum over-count?",
              "answer = None   # kg, positive if it over-counts",
-             "answer = left - 19980",
-             "**+357 kg**. Each left rectangle uses the flow at the *start* of its 5 minutes; when the flow is falling (climb) or a phase ends mid-interval, that over-counts. Trapezia are off by only 12 kg here. The next cell shows something subtler: because the flow *jumps* between phases, neither error shrinks smoothly as the step halves. The textbook rates (error proportional to the step for rectangles, to its square for trapezia) hold only for smooth curves."),
+             "answer = left - <<f2tot>>",
+             "**<<f2left>> kg**. Each left rectangle uses the flow at the *start* of its 5 minutes; when the flow is falling (climb) or a phase ends mid-interval, that over-counts. Trapezia are off by only <<f2trap>> kg here. The next cell shows something subtler: because the flow *jumps* between phases, neither error shrinks smoothly as the step halves. The textbook rates (error proportional to the step for rectangles, to its square for trapezia) hold only for smooth curves."),
         code('''
 for dt in (600, 300, 150, 75, 30):
     ts = np.arange(0, 28020 + 1, float(dt))
-    print(f"dt = {dt:4d} s   left error {np.sum(flow(ts[:-1]) * dt) - 19980:8.1f} kg   trapezium error {np.trapezoid(flow(ts), ts) - 19980:7.2f} kg")'''),
+    print(f"dt = {dt:4d} s   left error {np.sum(flow(ts[:-1]) * dt) - <<f2tot>>:8.1f} kg   trapezium error {np.trapezoid(flow(ts), ts) - <<f2tot>>:7.2f} kg")'''),
         md("""
 ## Thrust is a rate too
 Newton's second law in its original form: force is the rate of change of momentum. An engine takes in air at the flight speed and throws it out faster: **F = m_dot (V_out - V_in)**."""),
-        task("F02.4", "**Task 4.** 1,200 kg/s of air comes in at 70 m/s (rolling down the runway) and leaves at 300 m/s. Thrust in kN?",
+        task("F02.4", "**Task 4.** <<W2c>> kg/s of air comes in at 70 m/s (rolling down the runway) and leaves at 300 m/s. Thrust in kN?",
              "answer = None   # kN",
-             "answer = 1200 * (300 - 70) / 1000",
-             "1,200 x 230 = 276,000 N = **276 kN**. As the aircraft speeds up, V_in grows and thrust falls: one reason take-off thrust is quoted at zero speed."),
+             "answer = <<W2>> * (300 - 70) / 1000",
+             "<<W2c>> x 230 = <<f2runN>> N = **<<f2run>> kN**. As the aircraft speeds up, V_in grows and thrust falls: one reason take-off thrust is quoted at zero speed."),
         md("""
 ### Stretch: Breguet range as an integral
 In cruise, range R = integral of V / (g TSFC) x L/D x dm/m, from the final mass to the initial mass. With constant V, TSFC and L/D this is the Breguet range equation, R = (V L/D) / (g TSFC) x ln(m0 / m1). Try it: V = 250 m/s, L/D = 18, TSFC = 15 g/(kN s), m0 = 250 t, m1 = 200 t. (About 6,800 km.)"""),
@@ -226,42 +301,42 @@ notebook(
 ## Arrays are vectors
 NumPy arrays add component by component, which is exactly vector addition. Air arrives along the axis at c_a = 170 m/s; the blade moves sideways at U = omega r. In the blade's frame the air comes at the blade with **relative velocity W = c - U**."""),
         code('''
-omega = 2600 * 2 * np.pi / 60
+omega = <<N1>> * 2 * np.pi / 60
 ca = 170.0
 def triangle(r):
     c = np.array([ca, 0.0])          # absolute air velocity: (axial, tangential)
     U = np.array([0.0, omega * r])   # blade velocity
     W = c - U                        # what the blade feels
     return c, U, W
-c, U, W = triangle(1.5)
+c, U, W = triangle(<<rTip>>)
 print("W =", W, " |W| =", np.linalg.norm(W))'''),
-        task("F03.1", "**Task 1.** The size of the relative velocity at the tip (r = 1.5 m), in m/s?",
+        task("F03.1", "**Task 1.** The size of the relative velocity at the tip (r = <<rTip>> m), in m/s?",
              "answer = None",
-             "answer = np.linalg.norm(triangle(1.5)[2])",
-             "sqrt(408.4^2 + 170^2) = **442.4 m/s**: Mach 1.3 at sea level, although neither the air nor the blade alone is that fast."),
+             "answer = np.linalg.norm(triangle(<<rTip>>)[2])",
+             "sqrt(<<vtip1>>^2 + 170^2) = **<<wrel>> m/s**: Mach <<mrel>> at sea level, although neither the air nor the blade alone is that fast."),
         task("F03.2", "**Task 2.** The angle of that relative wind from the axis, in degrees?",
              "answer = None",
-             "answer = np.degrees(np.arctan2(omega * 1.5, ca))",
-             "atan(408.4 / 170) = **67.4 degrees**. The blade's leading edge has to point into that wind."),
+             "answer = np.degrees(np.arctan2(omega * <<rTip>>, ca))",
+             "atan(<<vtip1>> / 170) = **<<btip>> degrees**. The blade's leading edge has to point into that wind."),
         code('''
 fig, ax = plt.subplots(figsize=(6, 4))
-for r, col in ((0.45, "tab:blue"), (1.0, "tab:green"), (1.5, "tab:orange")):
+for r, col in ((<<rHub>>, "tab:blue"), (<<rMid>>, "tab:green"), (<<rTip>>, "tab:orange")):
     c, U, W = triangle(r)
     ax.annotate("", xy=W, xytext=(0, 0), arrowprops=dict(arrowstyle="->", color=col, lw=2))
     ax.text(*(W * 1.02), f"r = {r} m", color=col)
 ax.set_xlim(0, 260); ax.set_ylim(-450, 30); ax.set_xlabel("axial (m/s)"); ax.set_ylabel("tangential (m/s)")
 ax.set_title("Relative velocity W from hub to tip"); ax.set_aspect("equal"); plt.show()'''),
-        task("F03.3", "**Task 3.** How many degrees of twist does the blade need between hub (r = 0.45 m) and tip, to meet that wind everywhere?",
+        task("F03.3", "**Task 3.** How many degrees of twist does the blade need between hub (r = <<rHub>> m) and tip, to meet that wind everywhere?",
              "answer = None",
-             "beta = lambda r: np.degrees(np.arctan(omega * r / ca))\nanswer = beta(1.5) - beta(0.45)",
-             "35.8 degrees at the hub and 67.4 at the tip: **31.6 degrees** of twist. That is why fan blades look wrung like a towel."),
+             "beta = lambda r: np.degrees(np.arctan(omega * r / ca))\nanswer = beta(<<rTip>>) - beta(<<rHub>>)",
+             "<<bhub>> degrees at the hub and <<btip>> at the tip: **<<twist>> degrees** of twist. That is why fan blades look wrung like a towel."),
         md("""
 ## Work done on the air
-Euler's turbine equation: each kilogram of air gains work **U x delta c_theta**, the blade speed times the swirl it adds. At r = 1 m (U = 272.3 m/s) with 120 m/s of swirl added:"""),
-        task("F03.4", "**Task 4.** Power absorbed, in MW, if 1,200 kg/s gets that work?",
+Euler's turbine equation: each kilogram of air gains work **U x delta c_theta**, the blade speed times the swirl it adds. At mid-span, r = <<rMid>> m (U = <<umid>> m/s), with <<swirl>> m/s of swirl added (the swirl that gives my fan pressure ratio of <<fpr>>):"""),
+        task("F03.4", "**Task 4.** Power absorbed, in MW, if <<W2c>> kg/s gets that work?",
              "answer = None   # MW",
-             "answer = 1200 * omega * 1.0 * 120 / 1e6",
-             "272.3 x 120 = 32.7 kJ/kg; x 1,200 kg/s = **39.2 MW**, about 40 MW of shaft power into the fan, from a turbine you could hold in your arms."),
+             "answer = <<W2>> * omega * <<rMid4>> * <<swirl>> / 1e6",
+             "<<umid>> x <<swirl>> = <<work>> kJ/kg; x <<W2c>> kg/s = **<<pfan>> MW**, about <<pfan0>> MW of shaft power into the fan, from a turbine you could hold in your arms."),
         md("""
 ## Matrices: two blades on a disc
 Two blades coupled through a flexible disc have a stiffness matrix K = [[2, -1], [-1, 2]] (in units of k). Its eigenvectors are the shapes in which they vibrate together; the eigenvalues set the frequencies (omega^2 = lambda k / m)."""),
@@ -604,10 +679,10 @@ notebook(
     [
         md("""
 ## One variable: fan diameter
-A bigger fan wastes less jet power but weighs and drags more. A toy cost: f(D) = 20.27 / D^2 + 1.5 D."""),
+A bigger fan wastes less jet power but weighs and drags more. A toy cost: f(D) = <<A2>> / D^2 + <<K4>> D. The first term is my wasted jet power at cruise (my cruise thrust, density and speed); the second is a toy weight-and-drag penalty, set so that the best diameter is my own fan."""),
         code('''
-f = lambda D: 20.27 / D ** 2 + 1.5 * D
-df = lambda D: -2 * 20.27 / D ** 3 + 1.5
+f = lambda D: <<A2>> / D ** 2 + <<K4>> * D
+df = lambda D: -2 * <<A2>> / D ** 3 + <<K4>>
 D = 2.0; path = [D]
 for _ in range(25):
     D -= 0.6 * df(D); path.append(D)
@@ -616,15 +691,15 @@ plt.plot(Ds, f(Ds)); plt.plot(path, [f(p) for p in path], "o-", ms=3); plt.xlabe
 print(f"gradient descent ends at D = {D:.4f} m")'''),
         task("F08.1", "**Task 1.** The best diameter, exactly (set the derivative to zero)?",
              "answer = None",
-             "answer = (2 * 20.27 / 1.5) ** (1 / 3)",
-             "D^3 = 40.54 / 1.5, so D = **3.00 m**."),
+             "answer = (2 * <<A2>> / <<K4>>) ** (1 / 3)",
+             "D^3 = <<A2x2>> / <<K4>>, so D = **<<dopt>> m**: my own fan. My designers sat me at the bottom of the valley."),
         task("F08.2", "**Task 2.** The cost at that best diameter?",
              "answer = None",
-             "answer = f((2 * 20.27 / 1.5) ** (1 / 3))",
-             "**6.752**. Near the optimum the curve is flat: 10 cm either way costs very little. That flatness is why engineers can afford to respect other limits."),
+             "answer = f((2 * <<A2>> / <<K4>>) ** (1 / 3))",
+             "**<<fopt>>**. Near the optimum the curve is flat: 10 cm either way costs very little. That flatness is why engineers can afford to respect other limits."),
         md("""
 ## Two variables: diameter and pressure ratio
-x in [0, 1] maps to D = 2 + 2x m; y in [0, 1] maps to overall pressure ratio 20 + 50y. The landscape has a long, narrow, tilted valley and a small false dip. Same formula as the web page."""),
+x in [0, 1] maps to D = <<td0>> + <<tdk>>x m; y in [0, 1] maps to overall pressure ratio 20 + 50y. The landscape has a long, narrow, tilted valley and a small false dip. Same formula as the web page."""),
         code('''
 def land(x, y):
     dx, dy = x - 0.8, y - 0.55
@@ -652,17 +727,17 @@ for a, m, lab in ((0.006, 0.0, "steepest, big step"), (0.002, 0.8, "with momentu
     plt.plot(pth[:, 0], pth[:, 1], ".-", ms=2, label=lab)
 plt.xlabel("x (diameter)"); plt.ylabel("y (pressure ratio)"); plt.legend(); plt.show()'''),
         md("""
-With a big step, steepest descent zig-zags across the valley: steepest is not fastest. Momentum smooths it. Now SciPy's quasi-Newton method, BFGS, and a bound for the wing: D <= 3.4 m means x <= 0.7."""),
+With a big step, steepest descent zig-zags across the valley: steepest is not fastest. Momentum smooths it. Now SciPy's quasi-Newton method, BFGS, and a bound for the wing: D <= <<wing>> m means x <= 0.7."""),
         code('''
 from scipy.optimize import minimize
 free = minimize(lambda z: land(*z), [0.1, 0.9], method="BFGS")
 walled = minimize(lambda z: land(*z), [0.1, 0.9], method="L-BFGS-B", bounds=[(0, 0.7), (0, 1)])
-for name, r in (("free", free), ("D <= 3.4 m", walled)):
-    print(f"{name:11s} D = {2 + 2 * r.x[0]:.2f} m, OPR = {20 + 50 * r.x[1]:.1f}, index = {r.fun:.2f}, evaluations = {r.nfev}")'''),
-        task("F08.3", "**Task 3.** The best fuel-burn index with the wing limit D <= 3.4 m?",
+for name, r in (("free", free), ("D <= <<wing>> m", walled)):
+    print(f"{name:11s} D = {<<td0>> + <<tdk>> * r.x[0]:.2f} m, OPR = {20 + 50 * r.x[1]:.1f}, index = {r.fun:.2f}, evaluations = {r.nfev}")'''),
+        task("F08.3", "**Task 3.** The best fuel-burn index with the wing limit D <= <<wing>> m?",
              "answer = None",
              "answer = walled.fun",
-             "**100.20**, at D = 3.4 m and OPR 44.5: the best design sits on the limit, and the pressure ratio shifts to compensate. Constrained optima usually live on a wall."),
+             "**100.20**, at D = <<wing>> m and OPR 44.5: the best design sits on the limit, and the pressure ratio shifts to compensate. Constrained optima usually live on a wall."),
         md("""
 ## A swarm (evolutionary search)
 No gradients: keep the best 8 of 24, scatter 16 children around them, shrink the scatter, repeat."""),
@@ -716,14 +791,14 @@ notebook(
     [
         md("""
 ## A stress matrix
-In 2D, sigma = [[sx, t], [t, sy]]. At the blade root: sx = 222.5 MPa (pull), sy = 0, shear t = 60 MPa. Turn the little cube by theta: the stress on the new faces is **Q sigma Q^T**."""),
+In 2D, sigma = [[sx, t], [t, sy]]. At the blade root: sx = <<sx>> MPa (pull), sy = 0, shear t = 60 MPa. Turn the little cube by theta: the stress on the new faces is **Q sigma Q^T**."""),
         code('''
-sig = np.array([[222.5, 60.0], [60.0, 0.0]])
+sig = np.array([[<<sx>>, 60.0], [60.0, 0.0]])
 def rotate(sig, deg):
     th = np.radians(deg)
     Q = np.array([[np.cos(th), np.sin(th)], [-np.sin(th), np.cos(th)]])
     return np.einsum("ik,kl,jl->ij", Q, sig, Q)     # the same as Q @ sig @ Q.T
-for d in (0, 14.17, 45):
+for d in (0, <<thp>>, 45):
     print(d, "degrees:\\n", np.round(rotate(sig, d), 2))'''),
         task("F09.1", "**Task 1.** The largest principal stress, in MPa (`np.linalg.eigh`)?",
              "answer = None",

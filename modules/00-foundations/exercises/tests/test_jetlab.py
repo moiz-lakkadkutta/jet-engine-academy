@@ -17,7 +17,7 @@ from jetlab.checks import ANSWERS, check  # noqa: E402
 
 
 def test_tip_speed():
-    assert units.rpm_to_rads(2600) * 1.5 == pytest.approx(408.41, abs=0.01)
+    assert units.rpm_to_rads(2600) * 1.41 == pytest.approx(383.90, abs=0.01)
 
 
 def test_unit_conversions():
