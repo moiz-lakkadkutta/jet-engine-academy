@@ -102,6 +102,25 @@ From `kit/physics/gas.js` (JetGas), as JetRef `const.*`:
 - **HPT / LPT**: high-pressure / low-pressure turbine; **HPC**: high-pressure compressor; **LPC** or booster.
 - **Take-off**, **top of climb**, **cruise**: name the condition with every performance number.
 
+## Lesson unit ids and modules {#unit-modules}
+A lesson unit's id is its act letter and number (`m1`, `t1`, `f12`). The letter names the module folder its unit lives in, `modules/<folder>/lessons/<id>/`. `tools/new-unit.mjs` reads this table; `--module` overrides it.
+
+| Prefix | Act (narrated-lessons §9) | Module folder |
+|---|---|---|
+| `f` | Act I · Foundations | `00-foundations` |
+| `a` | Act I · Architectures & history | `01-architectures-and-history` |
+| `t` | Act II · Thermofluids | `02-thermofluids` |
+| `c` | Act II · Cycle & performance | `03-cycle-and-performance` |
+| `i` | Act III · Inlets, nozzles & acoustics | `04-inlets-nozzles-acoustics` |
+| `m` | Act III · Turbomachinery | `05-turbomachinery` |
+| `b` | Act III · Combustion | `06-combustion-fuels-emissions` |
+| `h` | Act IV · Heat transfer & cooling | `07-heat-transfer-and-cooling` |
+| `x` | Act IV · Materials | `08-materials-and-manufacturing` |
+| `s` | Act IV · Structures & rotordynamics | `09-structures-and-rotordynamics` |
+| `k` | Act V · Controls | `10-controls-sensors-systems` |
+| `o` | Act VI · Testing, certification & MRO | `11-testing-certification-mro` |
+| `n` | Act VII · Future propulsion | `12-future-propulsion` |
+
 ## Provenance kinds {#provenance}
 - `model`: computed by the named file and function (`ref` says which field).
 - `cited`: from the named document (`doc`) and page or row (`ref`). A value still waiting for a document is `null` with a ref starting `PENDING:`.

@@ -1,0 +1,274 @@
+#!/usr/bin/env node
+/* The unit factory (plan finish-2026-12-20, P1b): turns a unit brief into a lesson unit that is green before any content.
+     node tools/new-unit.mjs <unit-id> --brief <path> [--module NN-name] [--dry-run] [--force]
+     node tools/new-unit.mjs --self-test          the factory in a temp copy of the repo (cleaned up in finally)
+   The brief format is docs/lessons/brief.template.md (m1 as the worked example). The id's letter picks the module from
+   the table in kit/reference/GLOSSARY.md ("Lesson unit ids and modules"); --module overrides it.
+   Order: read and validate everything (args, brief, module, ids, primitives, the target), print every problem as one
+   line `NEW_UNIT_<CODE>: what · fix`, and only when there is none write the unit into a temp folder beside its home and
+   rename it into place: no partial scaffold. An existing unit is refused without --force; with --force the old folder
+   is swapped out and deleted only after the new one is in place.
+   What it writes (templates in tools/unit-template/): calc.js, lesson.js, pics/common.js, skills.js (one placeholder
+   generator per brief skill, by kind), index.html (the m1 unit page, made generic), watch.html, test/unit-page.mjs and
+   brief.md. It also adds the unit's skills file to the review page's hand-kept list (check.mjs REVIEW_SKILLS_MISSING),
+   so the conductor runs the factory and merges the skeleton before the U-lane starts (CREW.md, "U-lane quick start").
+   Exit codes: 0 written (or the dry run is clean), 1 the brief or the target is refused, 2 usage. */
+import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync, readdirSync, cpSync, mkdtempSync, symlinkSync, statSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(HERE, '..') + '/';
+const CORE = ['P1', 'P2', 'P4', 'P5', 'P6'];
+const KINDS = ['number', 'formula'];
+const REVIEW_PAGE = 'docs/lessons/review/index.html';
+
+/* ---------- the brief ---------- */
+const section = (md, re) => { const lines = md.split('\n'), i = lines.findIndex(l => /^## /.test(l) && re.test(l)); if (i < 0) return null; const j = lines.findIndex((l, k) => k > i && /^## /.test(l)); return { head: lines[i], body: lines.slice(i + 1, j < 0 ? undefined : j).join('\n').trim() }; };
+const field = (md, name) => { const m = md.match(new RegExp(`\\*\\*${name}[^*]*\\*\\*:?\\s*(.+)`)); return m ? m[1].trim() : null; };
+const ticks = s => [...(s || '').matchAll(/`([^`]+)`/g)].map(m => m[1]);
+/* a markdown table as rows of cells, keyed by the header */
+function table(body) {
+  const rows = (body || '').split('\n').filter(l => /^\s*\|/.test(l)).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+  if (rows.length < 2) return [];
+  const head = rows[0].map(h => h.toLowerCase());
+  return rows.slice(1).filter(r => !r.every(c => /^:?-+:?$/.test(c))).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ''])));
+}
+export function parseBrief(md) {
+  md = md.replace(/<!--[\s\S]*?-->/g, '');   // the template's instructions are not fields
+  const h1 = (md.match(/^# (.+)$/m) || [])[1] || '';
+  const watch = section(md, /^## Watch/), skills = section(md, /^## Skills/), doS = section(md, /^## (Do|Design task)\b/), exit = section(md, /^## Exit level/);
+  const review = section(md, /^## Review/), pers = section(md, /^## (Personas|Panel)\b/), hook = section(md, /^## Hook/);
+  const minutes = (s => { const m = (s || '').match(/(?:≤|<=|at most|≈|about)\s*(\d+(?:\.\d+)?)\s*min/); return m ? +m[1] : null; })(watch && (watch.head + ' ' + watch.body.split('\n')[0]));
+  const rows = table(skills && skills.body);
+  const col = (r, ...names) => { for (const n of names) for (const k of Object.keys(r)) if (k === n || k.startsWith(n)) return r[k]; return ''; };
+  const deck = field(md, 'Deck') || (doS && /not a simulator deck|no deck/i.test(doS.body) ? 'none' : null);
+  const prim = field(md, 'New pics primitives');
+  return {
+    id: (h1.match(/^([a-z]\d+)\b/) || [])[1] || null,
+    title: (h1.match(/["“]([^"”]+)["”]/) || [])[1] || null,
+    module: (md.match(/module `(\d{2}-[a-z0-9-]+)`/) || [])[1] || null,
+    chapter: field(md, 'Chapter'), beat: field(md, 'Act beat'),
+    hook: hook && hook.body ? hook.body : null,
+    minutes,
+    skills: rows.map(r => ({ id: (ticks(col(r, 'id')).concat([col(r, 'id')]))[0], kind: col(r, 'kind').toLowerCase().replace(/[`*]/g, ''), title: col(r, 'skill', 'title', 'what').replace(/\*\*/g, '') })),
+    design: doS ? ((doS.head + '\n' + doS.body).match(/["“]([^"”]+)["”]/) || [])[1] || doS.head.replace(/^## (Do|Design task)\b[^:]*:?\s*/, '').trim() || null : null,
+    deck,
+    exit: (exit && (exit.body.match(/\bL[1-4]\b/) || [])[0]) || (md.match(/exit level \*\*(L[1-4])\*\*/i) || [])[1] || null,
+    review: review ? (/^none\b/i.test(review.body) ? [] : ticks(review.body).filter(x => /^[a-z]\d+\.[a-z0-9]+$/.test(x))) : [],
+    personas: pers ? [...new Set([...pers.body.matchAll(/\bP(\d+)\b/g)].map(m => 'P' + m[1]))] : null,
+    primitives: prim == null ? null : /^none\b/i.test(prim) ? [] : ticks(prim).length ? ticks(prim) : ['?' + prim]
+  };
+}
+
+/* ---------- the repo's facts ---------- */
+function moduleTable(root) {
+  const g = readFileSync(root + 'kit/reference/GLOSSARY.md', 'utf8'), s = section(g, /^## Lesson unit ids and modules/);
+  return Object.fromEntries(table(s ? s.body : '').map(r => [ticks(r.prefix)[0], ticks(r['module folder'])[0]]));
+}
+function picsNames(root) {
+  if (!existsSync(root + 'kit/lesson/pics.js')) return new Set();
+  const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
+  try { vm.runInContext(readFileSync(root + 'kit/lesson/pics.js', 'utf8'), ctx); } catch { return new Set(); }
+  return new Set(Object.keys(ctx.JetPics || {}));
+}
+function registeredIds(root, skip) {
+  const ids = new Set(JSON.parse(readFileSync(root + 'docs/lessons/skill-ids.json', 'utf8')).ids || []);
+  const scan = d => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? scan(d + e.name + '/') : e.name === 'skills.js' && d !== skip ? [d + e.name] : []) : [];
+  for (const f of [...scan(root + 'modules/'), ...scan(root + 'docs/lessons/')]) for (const m of readFileSync(f, 'utf8').matchAll(/\bS\[(['"])([^'"]+)\1\]\s*=(?!=)/g)) ids.add(m[2]);
+  return ids;
+}
+
+/* ---------- validate: every problem, before anything is written ---------- */
+export function plan(root, id, o) {
+  const errs = [], E = (code, what, fix) => errs.push({ code, what, fix });
+  if (!/^[a-z]\d{1,2}$/.test(id || '')) { E('NEW_UNIT_ID', `bad unit id "${id}"`, 'a unit id is its act letter and number, e.g. t1, c12 (kit/reference/GLOSSARY.md, "Lesson unit ids and modules")'); return { errs }; }
+  const table = moduleTable(root), mod = o.module || table[id[0]];
+  if (!mod) { E('NEW_UNIT_MODULE', `no module for the prefix "${id[0]}"`, `use a prefix from the GLOSSARY table (${Object.keys(table).join(', ')}) or pass --module NN-name`); return { errs }; }
+  if (!/^\d{2}-[a-z0-9-]+$/.test(mod) || !existsSync(root + 'modules/' + mod)) { E('NEW_UNIT_MODULE', `module folder modules/${mod}/ not found`, 'pass --module with an existing folder name, e.g. 02-thermofluids'); return { errs }; }
+  const dir = `modules/${mod}/lessons/${id}/`;
+  if (!existsSync(o.brief)) { E('NEW_UNIT_BRIEF', `brief not found: ${o.brief}`, 'write the brief from docs/lessons/brief.template.md and pass its path'); return { errs }; }
+  const b = parseBrief(readFileSync(o.brief, 'utf8'));
+  if (b.id !== id) E('NEW_UNIT_ID', `the brief is for "${b.id}", not "${id}"`, 'the brief\'s first heading starts with the unit id: # <id> · brief: "<title>"');
+  if (b.module && !o.module && b.module !== mod) E('NEW_UNIT_MODULE', `the brief says module ${b.module}, the GLOSSARY table says ${mod}`, 'fix the brief, or pass --module to override the table');
+  const need = { title: 'the title in quotes in the first heading', chapter: '**Chapter:** (design/story.md)', beat: '**Act beat:**', hook: '## Hook', minutes: '"≤ N min" in the ## Watch heading', design: '## Do with the design task\'s title in quotes', deck: '**Deck:** none, or the #deck= the Do uses', exit: '## Exit level with L1 to L4', personas: '## Personas', primitives: '**New pics primitives:** none, or `names`' };
+  for (const [k, fix] of Object.entries(need)) if (b[k] == null || b[k] === '') E('NEW_UNIT_FIELD', `the brief has no ${k}`, 'add ' + fix + ' (docs/lessons/brief.template.md)');
+  if (b.minutes > 4) E('NEW_UNIT_WATCH', `Watch of ${b.minutes} min`, 'one Watch of at most 4 minutes to listen (plan, "Unit template" step 1): cut, or split the unit');
+  if (b.skills.length < 3 || b.skills.length > 6) E('NEW_UNIT_SKILLS', `${b.skills.length} skills in the ## Skills table`, 'a unit has 3 to 6 skills, one row each with Id, Kind and Skill');
+  const known = registeredIds(root, root + dir), seen = new Set();
+  for (const s of b.skills) {
+    if (!new RegExp(`^${id}\\.[a-z][A-Za-z0-9]*$`).test(s.id || '')) E('NEW_UNIT_SKILL_ID', `skill id "${s.id}"`, `skill ids are ${id}.<name>: a lower-case letter, then letters and digits`);
+    else if (seen.has(s.id)) E('NEW_UNIT_SKILL_ID', `skill id "${s.id}" twice`, 'one row per skill');
+    else if (known.has(s.id)) E('NEW_UNIT_SKILL_ID', `skill id "${s.id}" is already registered or frozen`, 'ids are frozen: choose a new name (docs/lessons/skill-ids.json)');
+    seen.add(s.id);
+    if (!KINDS.includes(s.kind)) E('NEW_UNIT_SKILL_KIND', `skill ${s.id}: kind "${s.kind}"`, `Kind is ${KINDS.join(' or ')}`);
+    if (!s.title) E('NEW_UNIT_FIELD', `skill ${s.id} has no title`, 'fill the Skill column');
+  }
+  if (b.exit && !/^L[1-4]$/.test(b.exit)) E('NEW_UNIT_FIELD', `exit level ${b.exit}`, 'L1 to L4 (narrated-lessons §2 rule 12)');
+  for (const r of b.review) if (!known.has(r)) E('NEW_UNIT_REVIEW', `review skill "${r}" is not registered`, 'the Check uses built skills only: name a registered id or write "none"');
+  if (b.personas) { const extra = b.personas.filter(p => !CORE.includes(p)); if (extra.length !== 2) E('NEW_UNIT_PERSONAS', `${extra.length} extra personas (${extra.join(', ') || 'none'})`, `name exactly 2 beyond the core ${CORE.join(', ')} (plan, "Unit template" step 4)`); }
+  if (b.primitives) {
+    const have = picsNames(root);
+    for (const p of b.primitives) {
+      if (p.startsWith('?')) E('NEW_UNIT_PRIMITIVE', `new pics primitives written as prose: "${p.slice(1, 70)}"`, 'list them as `JetPics` names in backticks, or none (kit/README.md, "Pictures library")');
+      else if (!have.has(p)) E('NEW_UNIT_PRIMITIVE', `pics primitive "${p}" is not in the library`, `the conductor adds ${p} to the pics library first (kit/lesson/pics.js), then the factory runs`);
+    }
+  }
+  if (existsSync(root + dir) && !o.force) E('NEW_UNIT_EXISTS', `${dir} exists`, 'pass --force to replace the whole unit (its work is lost), or pick another id');
+  return { errs, b, mod, dir };
+}
+
+/* ---------- render ---------- */
+const T = f => readFileSync(HERE + '/unit-template/' + f, 'utf8');
+const fill = (s, v) => s.replace(/\{\{(\w+)\}\}/g, (m, k) => k in v ? v[k] : m);
+export function render(p, date) {
+  const { b, dir } = p, id = b.skills.length ? p.b.id : '', ID = id.toUpperCase();
+  const pre = b.review, n0 = pre.length ? 2 : 1;
+  const v = {
+    id, ID, title: b.title, watch: String(b.minutes), date, dir, design: b.design,
+    n_watch: n0, n_practise: n0 + 1, n_do: n0 + 2, n_skills: b.skills.length,
+    PRE: JSON.stringify(pre).replace(/"/g, "'"), SKILL_IDS: JSON.stringify(b.skills.map(s => s.id)).replace(/"/g, "'"), FIRST: `'${b.skills[0].id}'`,
+    CHECK_SECTION: pre.length ? `  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">${pre.length} question${pre.length > 1 ? 's' : ''} from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>\n` : '',
+    OUTCOMES: b.skills.map(s => `      <li>Placeholder outcome for this skill. <span class="opt">${s.title.replace(/</g, '&lt;')}</span></li>`).join('\n'),
+    PICS_TAGS: '<script src="pics/common.js"></script>',
+    SKILLS: b.skills.map(s => fill(T(`skill-${s.kind}.js`), { sid: s.id, stitle: JSON.stringify(s.title), id })).join('\n')
+  };
+  const files = { 'calc.js': 'calc.js', 'lesson.js': 'lesson.js', 'pics/common.js': 'pics/common.js', 'skills.js': 'skills.js', 'index.html': 'index.html', 'watch.html': 'watch.html', 'test/unit-page.mjs': 'test/unit-page.mjs' };
+  return Object.fromEntries(Object.entries(files).map(([to, from]) => [to, fill(T(from), v)]));
+}
+/* the review page loads every skills file by hand (check.mjs REVIEW_SKILLS_MISSING): add this unit's */
+function reviewPage(root, dir) {
+  const f = root + REVIEW_PAGE, s = readFileSync(f, 'utf8'), want = `'${dir}skills.js'`;
+  if (s.includes(want)) return null;
+  const m = s.match(/JetLessonPaths\.loadUnit\(([^)]*)\)/);
+  if (!m) return { error: 'no JetLessonPaths.loadUnit(...) call on the review page' };
+  return s.replace(m[0], `JetLessonPaths.loadUnit(${m[1]}, ${want})`);
+}
+
+/* ---------- write: temp folder, then rename ---------- */
+export function write(root, p, files, log = console.log) {
+  const home = root + p.dir, parent = path.dirname(home), tmp = path.join(parent, `.${p.b.id}.tmp-${process.pid}`), old = path.join(parent, `.${p.b.id}.old-${process.pid}`);
+  const rp = reviewPage(root, p.dir);
+  if (rp && rp.error) throw Object.assign(new Error(rp.error), { code: 'NEW_UNIT_REVIEW_PAGE' });
+  try {
+    rmSync(tmp, { recursive: true, force: true });
+    for (const [f, text] of Object.entries(files)) { mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); writeFileSync(path.join(tmp, f), text); }
+    if (p.briefText) writeFileSync(path.join(tmp, 'brief.md'), p.briefText);
+    if (existsSync(home)) renameSync(home, old);
+    renameSync(tmp, home);
+    if (rp) { writeFileSync(root + REVIEW_PAGE + '.tmp', rp); renameSync(root + REVIEW_PAGE + '.tmp', root + REVIEW_PAGE); }
+    rmSync(old, { recursive: true, force: true });
+  } catch (e) {
+    if (!existsSync(home) && existsSync(old)) renameSync(old, home);   // put the old unit back
+    throw e;
+  } finally { rmSync(tmp, { recursive: true, force: true }); rmSync(root + REVIEW_PAGE + '.tmp', { force: true }); }
+  log(`wrote ${p.dir}: ${[...Object.keys(files), ...(p.briefText ? ['brief.md'] : [])].join(', ')}${rp ? `; added ${p.dir}skills.js to ${REVIEW_PAGE}` : ''}`);
+}
+
+/* ---------- the CLI ---------- */
+export function main(argv, root = REPO, log = console.log, err = console.error) {
+  const usage = (what, fix) => { err(`NEW_UNIT_USAGE: ${what} · fix: ${fix}`); return 2; };
+  const opt = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
+  const known = ['--brief', '--module', '--dry-run', '--force', '--self-test'];
+  const bad = argv.find((a, i) => a.startsWith('--') && !known.includes(a));
+  if (bad) return usage(`unknown option ${bad}`, 'node tools/new-unit.mjs <unit-id> --brief <path> [--module NN-name] [--dry-run] [--force]');
+  const id = argv.find((a, i) => !a.startsWith('--') && !['--brief', '--module'].includes(argv[i - 1]));
+  if (!id) return usage('no unit id', 'node tools/new-unit.mjs <unit-id> --brief <path> [--module NN-name] [--dry-run] [--force]');
+  const brief = opt('--brief'), module = opt('--module');
+  if (!brief || brief.startsWith('--')) return usage('no --brief <path>', 'write the brief from docs/lessons/brief.template.md and pass --brief <path>');
+  if (argv.includes('--module') && (!module || module.startsWith('--'))) return usage('--module needs a folder name', 'e.g. --module 02-thermofluids');
+  const p = plan(root, id, { brief: path.resolve(brief), module, force: argv.includes('--force') });
+  if (p.errs.length) {
+    for (const e of p.errs) err(`${e.code}: ${e.what} · fix: ${e.fix}`);
+    err(`new-unit: ${id} refused, ${p.errs.length} problem${p.errs.length > 1 ? 's' : ''}; nothing written`);
+    return ['NEW_UNIT_MODULE', 'NEW_UNIT_BRIEF'].includes(p.errs[0].code) && p.errs.length === 1 ? 2 : 1;
+  }
+  p.briefText = readFileSync(path.resolve(brief), 'utf8');
+  const files = render(p, new Date().toISOString().slice(0, 10));
+  if (argv.includes('--dry-run')) {
+    log(`new-unit --dry-run: ${id} "${p.b.title}" → ${p.dir}${existsSync(root + p.dir) ? ' (replaces the existing unit: --force)' : ''}`);
+    log(`  skills: ${p.b.skills.map(s => `${s.id} (${s.kind})`).join(', ')}; review: ${p.b.review.join(', ') || 'none'}; personas: ${CORE.join(' ')} + ${p.b.personas.filter(x => !CORE.includes(x)).join(' ')}; primitives: ${p.b.primitives.join(', ') || 'none'}`);
+    log(`  would write: ${[...Object.keys(files), 'brief.md'].join(', ')}; and add ${p.dir}skills.js to ${REVIEW_PAGE}`);
+    return 0;
+  }
+  try { write(root, p, files, log); }
+  catch (e) { err(`${e.code || 'NEW_UNIT_WRITE'}: ${e.message} · fix: nothing was left half-written; fix the cause and run again`); return 1; }
+  log(`next: node docs/lessons/check.mjs  ·  node tools/qa/qa.mjs lessons --unit ${id} --viewport 390  ·  then replace every Placeholder (grep -rn Placeholder ${p.dir})`);
+  log(`after merge, the conductor freezes the new ids: node docs/lessons/check.mjs --freeze-ids`);
+  return 0;
+}
+
+/* ---------- self-test: the factory in a temp copy of the repo ---------- */
+async function selfTest() {
+  let pass = 0, failN = 0; const t = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); c ? pass++ : failN++; };
+  const tmp = mkdtempSync(path.join(tmpdir(), 'new-unit-')), root = tmp + '/repo/';
+  try {
+    const tracked = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean)
+      .filter(f => !/^docs\/lessons\/voice\/cache\//.test(f) && existsSync(REPO + f));
+    for (const f of tracked) { mkdirSync(path.dirname(root + f), { recursive: true }); cpSync(REPO + f, root + f); }
+    // tracked and new files, as they are in the working tree (the templates and the pics library included)
+    const cap = () => { const out = [], er = []; return { out, er, log: s => out.push(s), err: s => er.push(s) }; };
+    const run = (args, c = cap()) => ({ code: main(args, root, c.log, c.err), ...c });
+    const brief = (edit = s => s) => { const f = tmp + `/brief-${Math.random().toString(36).slice(2)}.md`; writeFileSync(f, edit(readFileSync(REPO + 'docs/lessons/brief.template.md', 'utf8').replace(/\bm1\b/g, 'm9').replace(/\bm1\./g, 'm9.'))); return f; };
+    const good = brief(), dir = 'modules/05-turbomachinery/lessons/m9/';
+
+    let r = run(['m9']); t(r.code === 2 && /^NEW_UNIT_USAGE: no --brief/.test(r.er[0]), 'no --brief: usage, exit 2');
+    r = run(['m9', '--brief', good, '--bogus']); t(r.code === 2 && /unknown option --bogus/.test(r.er[0]), 'unknown option: usage, exit 2');
+    r = run(['z9', '--brief', good]); t(r.code === 2 && /^NEW_UNIT_MODULE/.test(r.er[0]), 'unknown prefix: NEW_UNIT_MODULE, exit 2');
+    r = run(['m9', '--brief', tmp + '/nope.md']); t(r.code === 2 && /^NEW_UNIT_BRIEF/.test(r.er[0]), 'missing brief file: exit 2');
+    r = run(['m9', '--brief', good, '--dry-run']); t(r.code === 0 && !existsSync(root + dir) && /would write/.test(r.out.join('\n')), 'dry run: clean, writes nothing');
+    // every field missing at once: all reported, nothing written
+    r = run(['m9', '--brief', brief(s => s.replace(/\*\*Chapter:\*\*/g, 'Chapter').replace(/\*\*Deck:\*\*.*\n/g, '').replace('≤ 4 min', '≤ 6 min').replace(/\| `m9\.(?:derive|pr|dh|cont)` .*\n/g, '').replace('`m9.tri` | number', '`m9.tri` | picture').replace('**P7**', '**P9**, **P10**').replace('**New pics primitives:** none', '**New pics primitives:** `flame`'))]);
+    const codes = r.er.map(l => l.split(':')[0]);
+    t(r.code === 1 && ['NEW_UNIT_FIELD', 'NEW_UNIT_WATCH', 'NEW_UNIT_SKILLS', 'NEW_UNIT_SKILL_KIND', 'NEW_UNIT_PERSONAS', 'NEW_UNIT_PRIMITIVE'].every(c => codes.includes(c)) && !existsSync(root + dir), `a bad brief: every problem reported, nothing written (${[...new Set(codes)].join(', ')})`);
+    t(r.er.some(l => /the conductor adds flame to the pics library first/.test(l)), 'a missing primitive is named: "the conductor adds flame to the pics library first"');
+    r = run(['m9', '--brief', brief(s => s.replace('`m9.tri`', '`m1.tri`'))]); t(r.code === 1 && r.er.some(l => /NEW_UNIT_SKILL_ID: skill id "m1.tri"/.test(l)), 'a skill id with another unit\'s prefix is refused');
+    r = run(['m9', '--brief', brief(s => s.replace('`m9.tri`', '`m9.euler`'))]); t(r.code === 1 && r.er.some(l => /"m9.euler" twice/.test(l)), 'a duplicate skill id is refused');
+    r = run(['m9', '--brief', brief(s => s.replace('`m9.tri`', '`m9.tri`').replace('`f1.tip`', '`f1.nope`'))]); t(r.code === 1 && r.er.some(l => /NEW_UNIT_REVIEW/.test(l)), 'an unregistered review skill is refused');
+    r = run(['m1', '--brief', brief(s => s.replace(/\bm9\b/g, 'm1').replace(/\bm9\./g, 'm1.'))]); t(r.code === 1 && r.er.some(l => /already registered or frozen/.test(l)) && r.er.some(l => /^NEW_UNIT_EXISTS/.test(l)), 'm1 again: frozen ids and the existing unit refused');
+
+    // write it, then the checks the scaffold must pass before any content
+    r = run(['m9', '--brief', good]); t(r.code === 0 && existsSync(root + dir + 'index.html') && existsSync(root + dir + 'brief.md'), 'm9 written: ' + (r.out[0] || r.er.join(' | ')));
+    t(!readdirSync(root + 'modules/05-turbomachinery/lessons').some(d => d.startsWith('.')), 'no temp folder left beside the unit');
+    t(readFileSync(root + REVIEW_PAGE, 'utf8').includes(`'${dir}skills.js'`), 'the review page loads the new skills file');
+    const chk = spawnSync(process.execPath, [root + 'docs/lessons/check.mjs'], { cwd: root, encoding: 'utf8' });
+    const last = chk.stdout.trim().split('\n').pop();
+    t(chk.status === 0 && / 0 failures$/.test(last), 'check.mjs on the scaffold: ' + last + (chk.status ? '\n' + chk.stdout.split('\n').filter(l => /^FAIL/.test(l)).slice(0, 8).join('\n') : ''));
+    t(/5 lessons \(2 under/.test(last) && /m9\./.test(chk.stdout), 'check.mjs scanned m9 and noted its unfrozen ids');
+    // refuse again without --force; --force swaps it atomically
+    r = run(['m9', '--brief', good]); t(r.code === 1 && /^NEW_UNIT_EXISTS/.test(r.er[0]), 'existing unit refused without --force');
+    writeFileSync(root + dir + 'marker.txt', 'old');
+    r = run(['m9', '--brief', good, '--force']); t(r.code === 0 && !existsSync(root + dir + 'marker.txt') && existsSync(root + dir + 'lesson.js'), '--force replaces the unit whole');
+    t((readFileSync(root + REVIEW_PAGE, 'utf8').match(/m9\/skills\.js/g) || []).length === 1, 'the review page lists it once');
+    // a failure while writing leaves the old unit in place
+    const rp = root + REVIEW_PAGE, keep = readFileSync(rp, 'utf8');
+    writeFileSync(rp, keep.replace(/JetLessonPaths\.loadUnit\([^)]*\);?/g, ''));   // no list to add the unit to
+    writeFileSync(root + dir + 'marker.txt', 'old');
+    r = run(['m9', '--brief', good, '--force']); t(r.code === 1 && existsSync(root + dir + 'marker.txt') && /NEW_UNIT_REVIEW_PAGE/.test(r.er[0]), 'a write that fails keeps the old unit: ' + r.er.join(' | '));
+    writeFileSync(rp, keep);
+    // optional: the browser half of the gate, when Playwright is installed in the source checkout
+    if (process.argv.includes('--browser')) {
+      const nm = REPO + 'tools/qa/node_modules', alt = '/Users/moizp/jet/jet-engine-academy/tools/qa/node_modules';
+      const src = existsSync(nm) ? nm : existsSync(alt) ? alt : null;
+      if (!src) t(false, 'QA_NO_BROWSER: no tools/qa/node_modules to run the lessons gate');
+      else {
+        symlinkSync(src, root + 'tools/qa/node_modules');
+        for (const vp of ['390', '1280']) {
+          const q = spawnSync(process.execPath, [root + 'tools/qa/qa.mjs', 'lessons', '--unit', 'm9', '--viewport', vp], { cwd: root, encoding: 'utf8' });
+          const line = q.stdout.trim().split('\n').filter(l => /^lessons: /.test(l)).pop() || q.stderr.split('\n')[0];
+          t(q.status === 0, `qa.mjs lessons --unit m9 --viewport ${vp}: ${line}` + (q.status ? '\n' + q.stdout.split('\n').filter(l => /^FAIL|FAIL /.test(l)).slice(0, 8).join('\n') : ''));
+        }
+      }
+    }
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  console.log(`new-unit: ${pass} passed, ${failN} failed`);
+  return failN ? 1 : 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  process.exitCode = process.argv.includes('--self-test') ? await selfTest() : main(process.argv.slice(2));
+}
