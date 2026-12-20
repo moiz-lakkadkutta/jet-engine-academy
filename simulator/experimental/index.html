@@ -61,6 +61,15 @@ html.theme-dark{--sheet:#14171c;--surface:#1c2027;--tile:#242932;--s-ink:#f4f1ea
 @media (prefers-color-scheme:dark){:root{--s-temp-0:#6192db;--s-temp-1:#3f9cff;--s-temp-2:#8fd0ff;--s-temp-3:#ffd9a0;--s-temp-4:#ff7a2e;--s-temp-5:#ffc457;--s-temp-6:#fff1d6}}
 html.theme-light{--s-temp-0:#2c67c2;--s-temp-1:#0066d2;--s-temp-2:#006bb9;--s-temp-3:#985b00;--s-temp-4:#b74300;--s-temp-5:#925e00;--s-temp-6:#905f00}
 html.theme-dark{--s-temp-0:#6192db;--s-temp-1:#3f9cff;--s-temp-2:#8fd0ff;--s-temp-3:#ffd9a0;--s-temp-4:#ff7a2e;--s-temp-5:#ffc457;--s-temp-6:#fff1d6}
+/* Quantity colours (kit/DESIGN.md, "Quantity colours"): one colour per flow quantity, the same in a picture and on
+   the equation board. U and ω share --q-blade (U = ωr); Vθ --q-swirl; Cx --q-axial; W --q-rel. The absolute velocity V is
+   ink. Okabe-Ito hues, so they stay apart in the common colour-vision deficiencies. --q-* sit on the always-dark stage;
+   --s-q-* on sheets (AA text on every sheet colour; light values here, dark below). kit/ui/test/quantity.test.js checks them.
+   Never for temperatures (--temp-*), and never instead of a label: every quantity keeps its symbol. */
+:root{--q-blade:#56b4e9;--q-swirl:#e47fbd;--q-axial:#2bc49a;--q-rel:#f0e442;--s-q-blade:#0068a8;--s-q-swirl:#a8407f;--s-q-axial:#00704f;--s-q-rel:#716400;}
+@media (prefers-color-scheme:dark){:root{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-q-rel:#f0e442;}}
+html.theme-light{--s-q-blade:#0068a8;--s-q-swirl:#a8407f;--s-q-axial:#00704f;--s-q-rel:#716400;}
+html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-q-rel:#f0e442;}
 </style>
 <style data-src="simulator/experimental/src/ui/style.css">
 :root{
