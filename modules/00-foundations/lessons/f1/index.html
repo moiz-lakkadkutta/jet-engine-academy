@@ -26,6 +26,8 @@
   ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35;min-height:44px}
   ol.parts a b{display:block;font-size:var(--fs-body)}
   ol.parts a.ok{background:var(--stage-raise)}
+  .store-note{margin:0 0 var(--sp-3);padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--r-m);font-size:var(--fs-min);color:var(--ink)}
+  .part .mount{text-align:left}
   ol.parts a.ok b::after{content:" ✓";color:var(--ink)}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr}}
   section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
@@ -150,7 +152,7 @@
   const P = window.JetPractice, SK = window.JetSkills, F = window.F1, G = F.G, f = window.LP.f;
   const SKILLS = ['f1.factor', 'f1.solve', 'f1.spin', 'f1.angle'];
   const $ = s => document.querySelector(s);
-  try { localStorage.setItem('jet-probe', '1'); localStorage.removeItem('jet-probe'); } catch (e) { const n = document.createElement('p'); n.className = 'note'; n.setAttribute('role', 'status'); n.textContent = 'Your progress can’t be saved in this browser: it lasts while this page is open.'; $('#lede').before(n); }
+  try { localStorage.setItem('jet-probe', '1'); localStorage.removeItem('jet-probe'); } catch (e) { const n = document.createElement('p'); n.className = 'store-note'; n.setAttribute('role', 'status'); n.innerHTML = 'Your progress can’t be saved in this browser, so it lasts until you close this page. <button type="button" class="mini-link" aria-label="Dismiss this notice">Dismiss</button>'; n.querySelector('button').onclick = () => n.remove(); document.querySelector('.wrap').prepend(n); }
   $('#lede').textContent = `In ${G.year}, one wrong unit emptied a Boeing ${G.type}’s tanks at ${f(G.alt)} ft. Here you pick up the first tools: units, formulas turned round and triangles.`;
 
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
