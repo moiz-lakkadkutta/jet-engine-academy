@@ -1,7 +1,7 @@
 # Deep learning units: plan (v2)
 
 Status: rewritten 2026-12-13 after a five-reviewer evaluation (learning science, learner playtest, research on other courses, production and architecture, devil's advocate). The owner approved the new method and the m1 proof.
-Proof unit: `docs/lessons/turbo/m1/` (Euler's equation and velocity triangles).
+Proof unit: `modules/05-turbomachinery/lessons/m1/` (Euler's equation and velocity triangles; moved from `docs/lessons/turbo/m1/` in P1a, which now redirects).
 v1 episodes, kept as material for re-cutting: `docs/lessons/foundations/f1-1` to `f1-3`.
 
 ## 1. The decision
@@ -55,10 +55,10 @@ The unit is **mastered** when the learner gets every skill right 3 times in a ro
 | Block | Where | What it does |
 |---|---|---|
 | Watch player | `docs/lessons/player/player.js` | Animated board, pictures, voice. Asks of type choice, guess, number and formula. Captions toggle and learner pacing |
-| Skill bank | `docs/lessons/player/skills.js` | One generator per skill. Each returns a problem with given values, a solution chain (each step's value, unit and formula), traps and hints. Shared by every unit, which is what allows mixed review |
+| Skill bank | runtime `docs/lessons/player/skills-runtime.js`; skills per unit in `modules/NN/lessons/<unit>/skills.js` | One generator per skill. Each returns a problem with given values, a solution chain (each step's value, unit and formula), traps and hints. Every unit registers its skills with the runtime, which is what allows mixed review. Skill ids are frozen (`docs/lessons/skill-ids.json`; renames go in `docs/lessons/skill-migrations.json`) |
 | Practice engine | `docs/lessons/player/practice.js` | Fading ladder, mastery streak, spaced-review queue, design tasks. State in `localStorage` (`jet-lessons-practice`) |
 | Review page | `docs/lessons/review/` | Every due item, mixed across units |
-| Checker | `docs/lessons/check.mjs` | v1 checks plus rule 10 (number binding), asserts, referee (rule 11), and 300 seeded runs of every generator: finite values, chain consistent, traps don't collide with the answer |
+| Checker | `docs/lessons/check.mjs` (in `tools/test.mjs`) | v1 checks plus rule 10 (number binding), asserts, referee (rule 11), and 300 seeded runs of every generator: finite values, chain consistent, traps don't collide with the answer. Every failure has a code; m1's panel failure classes are checks `M1C-01`… (`docs/lessons/check-m1c.mjs`); a unit waives a code for its own skill only in its `check-allow.json`, with a reason |
 
 ## 4. Question types
 
@@ -100,7 +100,7 @@ The unit is **mastered** when the learner gets every skill right 3 times in a ro
 
 v2 stays in `docs/lessons/` as a prototype until the owner accepts the m1 proof. Then it goes through kit change requests:
 
-1. **Move the code.** Player, skill-bank runtime and practice engine go to `kit/lesson/`. Each skill generator lives with its module: `modules/NN/lessons/skills.js`.
+1. **Move the code.** Player, skill-bank runtime and practice engine go to `kit/lesson/`. Each unit keeps its skill generators in its own folder: `modules/NN/lessons/<unit>/skills.js` (amended 2026-12-20, plan finish-2026-12-20 lane P1a: one file per unit, not per module, so parallel unit lanes in one module never edit the same file). The runtime (`skills-runtime.js`: `sig`, `sigz`, `pick`, `cycle`, `bags`, `LASTV`, … as a frozen API) stays shared; the v1 `f1.*` skills stay in `docs/lessons/foundations/skills.js` until the f1 re-cut. Until P2, the runtime stays in `docs/lessons/player/`: unit pages reach it only through `kit/lesson/paths.js` (`LESSON_RUNTIME`, `UNIT_BASE`), so P2 re-points one file.
 2. **Units go inside their module.** They sit behind each concept's **▶ Start unit** button, inlined by the module build, so each page stays one self-contained file. One track, no separate `docs/` course.
 3. **Tests.** `check.mjs` (including the referee) runs in `tools/test.mjs`. Page hashes are recorded. QA tier 1 shots cover one board, one practice item and the review page.
 4. **Progress.** Mastery and review join `kit/course` progress, with the same storage and `#jp=` union rules. The hub shows "N to review".

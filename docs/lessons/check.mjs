@@ -1,42 +1,126 @@
-// Checks every narrated lesson and every practice skill: node docs/lessons/check.mjs
+// Checks every narrated lesson and every practice skill: node docs/lessons/check.mjs [--freeze-ids]
 // Lessons: loads each lesson.js (with calc.js when present) with JetRef and the player helpers (no DOM).
 // v2 lessons (plan rules 10 and 11): every number shown must come from calc or lit, asserts must hold,
 // and referee entries must match the engine model (knowledge-tree/src/physics-model.js).
 // Skills: runs every generator in every skills file (kit/lesson/paths.mjs skillFiles) 300 times and checks each problem.
-// Units: every folder modules/*/lessons/<unit>/ (final layout; a folder that is not a loadable unit fails UNIT_NOT_SCANNED)
+// Units: every folder modules/NN/lessons/<unit>/ (final layout; a folder that is not a loadable unit fails UNIT_NOT_SCANNED)
 // and docs/lessons/<area>/<unit>/ with a lesson.js (old layout). Links: every unit link, runtime load and relative src/href
-// in the lesson pages must resolve (LINK_UNRESOLVED); a unit page loads the runtime only through kit/lesson/paths.js;
-// a skill id is defined in one skills file only (DUP_SKILL_ID).
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+// in the lesson pages must resolve; a unit page loads the runtime only through kit/lesson/paths.js.
+// Skill ids are frozen (docs/lessons/skill-ids.json): one disappears only with an entry in docs/lessons/skill-migrations.json.
+// m1's persona-panel failure classes are checks M1C-01… (docs/lessons/testing/m1-panel.md).
+// Every failure is one line: FAIL [CODE] unit · file:line · what · value · tried · fix. The codes and their fixes are in
+// FIX below. A unit may waive a code for one of its own skills or steps in <unit>/check-allow.json, with a reason:
+//   { "SKILL_ANS_NOT_POSITIVE": { "m1.tri": "why this is right for this skill" } }
+// --freeze-ids (conductor, after a merge): adds every registered skill id to docs/lessons/skill-ids.json.
+import { readFileSync, readdirSync, existsSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
+import { lessonClasses, skillClasses, unitClasses, keyOf, M1C } from './check-m1c.mjs';
 const require = createRequire(import.meta.url);
 const JetRef = require(root + 'kit/reference/reference.js');
 const Model = require(root + 'knowledge-tree/src/physics-model.js');
 const src = f => readFileSync(root + f, 'utf8');
 const playerSrc = src(RUNTIME_SCRIPTS[0]);
-let fails = 0, lessons = 0, steps = 0, asks = 0, bound = 0, refs = 0, problems = 0, links = 0;
+const IDS_FILE = 'docs/lessons/skill-ids.json', MIGRATIONS_FILE = 'docs/lessons/skill-migrations.json', REVIEW_PAGE = 'docs/lessons/review/index.html';
+let fails = 0, waived = new Set(), lessons = 0, steps = 0, asks = 0, bound = 0, refs = 0, problems = 0, links = 0;
 const v1 = [];
-const bad = (id, msg) => { fails++; console.log(`FAIL ${id}: ${msg}`); };
-/* a coded failure: unit, file:line, the value, the path tried and a one-line fix */
+
+/* every code, with the one-line fix printed beside it */
+const FIX = {
+  LESSON_LOAD: 'the unit\'s scripts must run in node in page order (runtime, skills, calc.js, pics, lesson.js): fix the error named',
+  LESSON_NO_STEPS: 'lesson.js sets window.LESSON with a non-empty steps list',
+  LESSON_NO_PAGE: 'a unit has index.html (the unit page) and watch.html',
+  LESSON_NO_RECAP: 'give LESSON a recap list',
+  LESSON_NO_SOURCES: 'give LESSON a sources list',
+  PIC_CUE_RANGE: 'data-at / data-hi count sentences of the step that first shows the picture, from 0: lower the cue or add the sentence',
+  PIC_NOT_STRING: 'pic is an SVG string: check the P.<name> it names exists',
+  PIC_DUP_K: 'data-k names one part per picture: rename one of them',
+  PIC_Q_TOKEN: 'data-q takes a quantity colour from kit/ui/tokens.css (--q-*)',
+  PIC_MORPH_CMDS: 'a path that keeps its data-k between neighbouring steps of one data-stage keeps its command letters (or give it a new data-k)',
+  EQAT_RANGE: 'eqAt keys are sentence numbers of the step, from 0',
+  EQAT_NO_ZERO: 'give eqAt a board for sentence 0',
+  EQAT_BOARD: 'each eqAt value is a board: a non-empty list of non-empty rows',
+  STEP_CHAPTER: 'ch is an index into LESSON.chapters',
+  STEP_SAY: 'every step has a say line, with no undefined or NaN in it',
+  STEP_TONE: 'tone is one tag word, or one per sentence (null for none)',
+  VOICE_TAG_SHOWN: 'voice tags such as [warmly] go in tone, never in shown text',
+  BOARD_DUP_KEY: 'each key appears once on a board',
+  BOARD_KEY_MISSING: 'hl and st name keys that are on the board',
+  BROKEN_VALUE: 'a shown value is undefined or NaN: check the calc or variable it comes from',
+  EVENT_NO_SOURCE: 'a card about a real dated event gives src',
+  ASK_NO_WHY: 'every question explains its answer in why',
+  ASK_ANS_RANGE: 'ans is the index of the right choice',
+  ASK_NUM: 'a numeric question has a finite num and tol > 0',
+  ASK_NO_UNIT: 'a numeric question names its unit',
+  ASK_TRAP_COLLIDES: 'a trap value must lie outside the answer\'s tolerance: change the trap or the tolerance',
+  ASK_CHIP: 'every calculator chip value is a finite number',
+  ASK_NO_HINTS: 'a calculation or formula question has hints',
+  ASK_FORMULA: 'the formula answer must evaluate with its vars, and no trap may equal it',
+  NARRATION_NO_ASK: 'more than about 90 s of narration without a question: add a question or cut narration',
+  CALC_NAN: 'every calc value is a finite number',
+  NUMBER_TYPED: 'a shown number must come from calc or lit (rule 10): compute it in calc.js or add it to lit with its source',
+  ASSERT_FALSE: 'an assert in lesson.js is false: the copy and the model disagree',
+  REFEREE_MISSING: 'the referee names a calc key and an engine-model key that both exist',
+  REFEREE_OFF: 'the calc value differs from the engine model by more than the allowed share (rule 11)',
+  SVG_GOLDEN: 'a recorded drawing changed: revert, or record only a change the conductor approved (test/svg-golden.mjs --write)',
+  SKILLS_LOAD: 'the skills file must run after the runtime: fix the error named',
+  DUP_SKILL_ID: 'skill ids are unique and frozen: give the new skill another id (a renamed id needs an entry in docs/lessons/skill-migrations.json)',
+  SKILL_ID_REMOVED: 'a frozen skill id (docs/lessons/skill-ids.json) must stay registered, or get an entry in docs/lessons/skill-migrations.json (conductor) that maps it to a registered id',
+  SKILL_BROKEN_VALUE: 'a generated problem holds undefined, NaN or Infinity: check the draw ranges and formulas',
+  SKILL_NO_HINTS: 'every problem has ctx and hints',
+  SKILL_FORMULA: 'the formula must evaluate with its vars, and no trap may equal it',
+  SKILL_NO_SHOW: 'a formula problem gives show, its worked form',
+  SKILL_FIELDS: 'a numeric problem has tol > 0, unit and sense',
+  SKILL_LAST_STEP: 'the last step\'s value is the answer',
+  SKILL_STEP_FIELDS: 'every step has label, show and unit',
+  SKILL_TRAP_COLLIDES: 'a trap must lie outside the answer\'s tolerance',
+  SKILL_VERIFY: 'the independent check (verify) and the generator disagree: one of them is wrong',
+  SKILL_ANS_NOT_POSITIVE: 'answers are positive; a skill whose answer is signed lists itself in its unit\'s check-allow.json with the reason',
+  SKILL_NO_TRAPS: 'a numeric skill names at least one mistake (traps) in its problems',
+  LINK_UNRESOLVED: 'correct the path: a relative src/href is relative to the page, a unit address (data-unit-href, loadUnit, back) is from the site root, a runtime file is in LESSON_RUNTIME',
+  PATHS_MISSING: `a unit page includes <script src="${PATHS_TAG}"></script>`,
+  RUNTIME_DIRECT: 'load runtime files with JetLessonPaths.loadRuntime(...), never by a direct path',
+  RUNTIME_VIA_UNIT: 'a runtime file loads with JetLessonPaths.loadRuntime(...), never loadUnit or href (that gets round the resolver)',
+  RUNTIME_OVERRIDE: 'no runtime override in page or runtime JS: only the QA dev server may serve another runtime',
+  UNIT_NOT_SCANNED: 'a unit folder needs lesson.js and index.html, and must load; anything else belongs outside modules/NN/lessons/',
+  REVIEW_SKILLS_MISSING: `the review page (${REVIEW_PAGE}) loads every skills file with JetLessonPaths.loadUnit (conductor)`,
+  ALLOW_BAD: 'check-allow.json maps a known code to the unit\'s own skill ids or "step N" keys, each with a reason',
+  ...Object.fromEntries(Object.entries(M1C).map(([k, v]) => [k, v.fix]))
+};
+
+/* one failure. w: { dir, unit, file, line, id }. A unit's check-allow.json can waive a code for its own skill or step id. */
+const ALLOW = {};
+/* platform codes: never waived, whatever a check-allow.json says */
+const NO_WAIVE = ['ALLOW_BAD', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
+function fail(code, w, what, value, tried) {
+  if (!FIX[code]) throw new Error('check.mjs: unknown code ' + code);
+  const reason = !NO_WAIVE.includes(code) && w.dir && w.id && typeof ALLOW[w.dir]?.[code]?.[w.id] === 'string' && ALLOW[w.dir][code][w.id];
+  if (reason) { waived.add(code + ' ' + w.id); return false; }
+  fails++;
+  const v = value === undefined ? '' : typeof value === 'string' ? value : JSON.stringify(value);
+  console.log(`FAIL [${code}] ${w.unit || '-'}${w.id ? ' ' + w.id : ''} · ${w.file || '-'}${w.line ? ':' + w.line : ''} · ${what} · value ${JSON.stringify(v.length > 120 ? v.slice(0, 117) + '…' : v)} · tried ${tried || '-'} · fix: ${FIX[code]}`);
+  return true;
+}
 const lineOf = (text, i) => i < 0 ? 0 : text.slice(0, i).split('\n').length;
-const coded = (code, unit, file, line, value, tried, fix) => bad(`[${code}] ${unit}`, `${file}${line ? ':' + line : ''}: ${JSON.stringify(value)}${tried ? ` (tried ${tried})` : ''}. Fix: ${fix}`);
 const keysOf = it => typeof it === 'string' ? [it.split('|')[0]] : [...it.f[0], ...it.f[1]].flatMap(keysOf);
 const textOf = it => typeof it === 'string' ? [it.split('|')[1]] : [...it.f[0], ...it.f[1]].flatMap(textOf);
 const context = () => { const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(playerSrc, ctx); return ctx; };
 const MODULE_UNITS = moduleUnits(), UNITS = [...legacyUnits(), ...MODULE_UNITS];
 const unitName = dir => dir.split('/').filter(Boolean).pop();
+const readJSON = f => { try { return JSON.parse(src(f)); } catch (e) { return { error: e.message }; } };
+
+/* per-unit waivers: <unit>/check-allow.json (validated once the unit's skill ids are known, below) */
+for (const dir of UNITS) if (existsSync(root + dir + 'check-allow.json')) ALLOW[dir] = readJSON(dir + 'check-allow.json');
 
 /* a unit's recorded drawings (m1: test/svg-golden.mjs pins calc.js svg() for every option set in use) */
 for (const dir of UNITS) if (existsSync(root + dir + 'test/svg-golden.mjs')) {
   const { check: svgGolden } = await import(root + dir + 'test/svg-golden.mjs');
-  for (const k of svgGolden()) bad(unitName(dir), `calc.js svg() output changed for "${k}" (record only an approved change: node ${dir}test/svg-golden.mjs --write)`);
+  for (const k of svgGolden()) fail('SVG_GOLDEN', { dir, unit: unitName(dir), file: dir + 'test/svg-golden.json' }, 'calc.js svg() output changed', k, `node ${dir}test/svg-golden.mjs`);
 }
 
 /* the quantity colour names (blade, swirl, axial, rel) kit/ui/tokens.css defines as --q-* */
 const QTOK = new Set([...src('kit/ui/tokens.css').matchAll(/--q-([a-z]+):/g)].map(m => m[1]));
-
 
 /* the engine model at take-off, for the referee */
 const eng = Model.design(), to = Model.run(eng, Model.CONDS.takeoff, 1, Model.buildTable(eng, Model.CONDS.takeoff)), tri = Model.triangles(to, 1);
@@ -52,129 +136,192 @@ function boundOK(tok, values) {
 
 const scanned = new Set(), lessonOf = {};
 for (const dir of UNITS) {
-  {
-    const d = { name: unitName(dir) };
-    if (!existsSync(root + dir + 'lesson.js')) continue;   // reported below as UNIT_NOT_SCANNED
-    const ctx = context();
-    try { unitScripts(dir).slice(1).forEach(f => vm.runInContext(src(f), ctx, { filename: f })); }
-    catch (e) { bad(d.name, 'does not load: ' + e.message); continue; }
-    const L = ctx.LESSON; lessons++; scanned.add(dir); lessonOf[dir] = L;
-    if (!L || !L.steps?.length) { bad(d.name, 'no steps'); continue; }
-    if (!existsSync(root + dir + 'index.html') && !existsSync(root + dir + 'watch.html')) bad(d.name, 'no page');
-    if (!L.recap?.length) bad(d.name, 'no recap');
-    if (!L.sources?.length) bad(d.name, 'no sources');
-    // voice-synced pictures: every data-at / data-hi cue names a sentence the step that first shows the picture actually says
-    L.steps.forEach((s, i) => {
-      if (!s.pic || (i > 0 && L.steps[i - 1].pic === s.pic)) return;
-      const n = ctx.LP.sentences(s.say || '').length;
-      for (const m of s.pic.matchAll(/data-(at|hi)="(\d+)"/g)) if (+m[2] >= n) bad(d.name, `step ${i + 1}: picture cue data-${m[1]}="${m[2]}" but the narration has ${n} sentence${n === 1 ? '' : 's'}`);
-    });
-    /* picture contract (player.js, the comment above cuePic), lane 0 of docs/plans/m1-visuals-2026-12-18.md:
-       data-k names a part that carries over between steps, so it is unique within its picture; data-q names a quantity
-       colour that kit/ui/tokens.css defines; a path that keeps its data-k across two neighbouring steps of the same
-       data-stage keeps its command letters (a morph can only tween like-for-like); eqAt keys are sentences of the step. */
-    const attrs = (pic, a) => [...(pic || '').matchAll(new RegExp(`<([a-z]+)\\b[^>]*\\b${a}="([^"]*)"[^>]*>`, 'g'))];
-    const stageOf = pic => (/data-stage="([^"]*)"/.exec(pic || '') || [])[1];
-    const pathsByK = pic => { const m = new Map(); for (const x of (pic || '').matchAll(/<path\b[^>]*>/g)) { const k = (/data-k="([^"]*)"/.exec(x[0]) || [])[1], d = (/\bd="([^"]*)"/.exec(x[0]) || [])[1]; if (k && d) m.set(k, d.replace(/[^A-Za-z]/g, '')); } return m; };
-    L.steps.forEach((s, i) => {
-      if ('pic' in s && typeof s.pic !== 'string') bad(d.name, `step ${i + 1}: pic is ${s.pic === undefined ? 'undefined (a misspelt P.<name>?)' : typeof s.pic}, not an SVG string`);
-      if (s.pic) {
-        const ks = attrs(s.pic, 'data-k').map(m => m[2]), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
-        if (dup.length) bad(d.name, `step ${i + 1}: data-k used twice in one picture: ${[...new Set(dup)].join(', ')}`);
-        for (const m of attrs(s.pic, 'data-q')) if (!QTOK.has(m[2])) bad(d.name, `step ${i + 1}: data-q="${m[2]}" is not a quantity colour in kit/ui/tokens.css (${[...QTOK].join(', ')})`);
-        const prev = i > 0 && L.steps[i - 1].pic;
-        if (prev && prev !== s.pic && stageOf(prev) && stageOf(prev) === stageOf(s.pic)) {
-          const a = pathsByK(prev), b = pathsByK(s.pic);
-          for (const [k, cmd] of b) if (a.has(k) && a.get(k) !== cmd) bad(d.name, `step ${i + 1}: path data-k="${k}" morphs from step ${i} but its commands change (${a.get(k)} → ${cmd})`);
-        }
+  const name = unitName(dir), file = dir + 'lesson.js';
+  if (!existsSync(root + file)) continue;   // reported below as UNIT_NOT_SCANNED
+  const text = src(file);
+  /* step i's line in lesson.js: the i-th "{ ch:" when the file writes one per step, else the file */
+  const stepAt = [...text.matchAll(/\{\s*ch:\s*\d/g)].map(m => lineOf(text, m.index));
+  const W = (i, extra = {}) => ({ dir, unit: name, file, line: i === undefined ? 0 : stepAt[i] || 0, id: i === undefined ? undefined : `step ${i + 1}`, ...extra });
+  const ctx = context();
+  let cur = '';
+  try { for (const f of unitScripts(dir).slice(1)) { cur = f; vm.runInContext(src(f), ctx, { filename: f }); } }
+  catch (e) { fail('LESSON_LOAD', { dir, unit: name, file: cur, line: +((e.stack || '').match(new RegExp(cur.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + ':(\\d+)')) || [])[1] || 0 }, 'does not load', e.message, cur); continue; }
+  const L = ctx.LESSON;
+  if (!L || !L.steps?.length) { fail('LESSON_NO_STEPS', W(), 'no steps', L ? 'steps: ' + JSON.stringify(L.steps) : 'window.LESSON unset', file); continue; }
+  if (stepAt.length !== L.steps.length) stepAt.length = 0;
+  lessons++; scanned.add(dir); lessonOf[dir] = L;
+  if (!existsSync(root + dir + 'index.html') && !existsSync(root + dir + 'watch.html')) fail('LESSON_NO_PAGE', W(), 'no page', dir, dir + 'index.html, ' + dir + 'watch.html');
+  if (!L.recap?.length) fail('LESSON_NO_RECAP', W(), 'no recap', L.recap, 'LESSON.recap');
+  if (!L.sources?.length) fail('LESSON_NO_SOURCES', W(), 'no sources', L.sources, 'LESSON.sources');
+  const nSent = s => ctx.LP.sentences(s.say || '').length;
+  // voice-synced pictures: every data-at / data-hi cue names a sentence the step that first shows the picture actually says
+  L.steps.forEach((s, i) => {
+    if (!s.pic || typeof s.pic !== 'string' || (i > 0 && L.steps[i - 1].pic === s.pic)) return;
+    const n = nSent(s);
+    for (const m of s.pic.matchAll(/data-(at|hi)="(\d+)"/g)) if (+m[2] >= n) fail('PIC_CUE_RANGE', W(i), 'picture cue past the narration', `data-${m[1]}="${m[2]}"`, `${n} sentence${n === 1 ? '' : 's'} in the step`);
+  });
+  /* picture contract (player.js, the comment above cuePic), lane 0 of docs/plans/m1-visuals-2026-12-18.md:
+     data-k names a part that carries over between steps, so it is unique within its picture; data-q names a quantity
+     colour that kit/ui/tokens.css defines; a path that keeps its data-k across two neighbouring steps of the same
+     data-stage keeps its command letters (a morph can only tween like-for-like); eqAt keys are sentences of the step. */
+  const attrs = (pic, a) => [...(pic || '').matchAll(new RegExp(`<([a-z]+)\\b[^>]*\\b${a}="([^"]*)"[^>]*>`, 'g'))];
+  const stageOf = pic => (/data-stage="([^"]*)"/.exec(pic || '') || [])[1];
+  const pathsByK = pic => { const m = new Map(); for (const x of (pic || '').matchAll(/<path\b[^>]*>/g)) { const k = (/data-k="([^"]*)"/.exec(x[0]) || [])[1], d = (/\bd="([^"]*)"/.exec(x[0]) || [])[1]; if (k && d) m.set(k, d.replace(/[^A-Za-z]/g, '')); } return m; };
+  L.steps.forEach((s, i) => {
+    if ('pic' in s && typeof s.pic !== 'string') { fail('PIC_NOT_STRING', W(i), 'pic is not an SVG string', s.pic === undefined ? 'undefined' : typeof s.pic, 'a misspelt P.<name>?'); return; }
+    if (s.pic) {
+      const ks = attrs(s.pic, 'data-k').map(m => m[2]), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
+      if (dup.length) fail('PIC_DUP_K', W(i), 'data-k used twice in one picture', [...new Set(dup)].join(', '), 'data-k in the step\'s pic');
+      for (const m of attrs(s.pic, 'data-q')) if (!QTOK.has(m[2])) fail('PIC_Q_TOKEN', W(i), 'unknown quantity colour', `data-q="${m[2]}"`, `kit/ui/tokens.css: ${[...QTOK].join(', ')}`);
+      const prev = i > 0 && L.steps[i - 1].pic;
+      if (prev && prev !== s.pic && stageOf(prev) && stageOf(prev) === stageOf(s.pic)) {
+        const a = pathsByK(prev), b = pathsByK(s.pic);
+        for (const [k, cmd] of b) if (a.has(k) && a.get(k) !== cmd) fail('PIC_MORPH_CMDS', W(i), `path data-k="${k}" morphs from step ${i} but its commands change`, `${a.get(k)} → ${cmd}`, `data-stage="${stageOf(s.pic)}"`);
       }
-      if (s.eqAt) { const n = ctx.LP.sentences(s.say || '').length; Object.keys(s.eqAt).forEach(k => { if (!(+k >= 0 && +k < n)) bad(d.name, `step ${i + 1}: eqAt["${k}"] but the narration has ${n} sentence${n === 1 ? '' : 's'}`); }); if (!s.eqAt[0]) bad(d.name, `step ${i + 1}: eqAt has no sentence 0, so the board would open on the final equation`); Object.entries(s.eqAt).forEach(([k, v]) => { if (!Array.isArray(v) || !v.length || !v.every(r => Array.isArray(r) && r.length)) bad(d.name, `step ${i + 1}: eqAt["${k}"] is not a board (a non-empty list of non-empty rows); the player cannot draw it`); }); }
-    });
-    const shown = [...L.chapters];
-    let sinceAsk = 0;
-    L.steps.forEach((b, i) => {
-      steps++;
-      const id = `${d.name} step ${i + 1}`;
-      if (!(b.ch >= 0 && b.ch < L.chapters.length)) bad(id, 'chapter out of range');
-      if (!b.say || /undefined|NaN/.test(b.say)) bad(id, 'missing or broken narration');
-      // recorded-voice emotion tags (tone) live only in the spoken form: valid tag words, never in anything shown
-      if (b.tone !== undefined) {
-        const t = typeof b.tone === 'string' ? [b.tone] : b.tone;
-        if (!Array.isArray(t) || !t.length || t.some(x => x !== null && !/^[a-z]+(?: [a-z]+)?$/.test(x)) || t.length > ctx.LP.sentences(b.say || '').length) bad(id, 'tone must be one tag word, or one per sentence (null for none)');
+    }
+    if (s.eqAt) {
+      const n = nSent(s);
+      Object.keys(s.eqAt).forEach(k => { if (!(+k >= 0 && +k < n)) fail('EQAT_RANGE', W(i), 'eqAt key past the narration', `eqAt["${k}"]`, `${n} sentence${n === 1 ? '' : 's'}`); });
+      if (!s.eqAt[0]) fail('EQAT_NO_ZERO', W(i), 'eqAt has no sentence 0, so the board would open on the final equation', Object.keys(s.eqAt).join(', '), 'eqAt[0]');
+      Object.entries(s.eqAt).forEach(([k, v]) => { if (!Array.isArray(v) || !v.length || !v.every(r => Array.isArray(r) && r.length)) fail('EQAT_BOARD', W(i), 'eqAt value is not a board', `eqAt["${k}"]`, 'a list of non-empty rows'); });
+    }
+  });
+  const shown = [...L.chapters];
+  let sinceAsk = 0;
+  L.steps.forEach((b, i) => {
+    steps++;
+    const w = W(i);
+    if (!(b.ch >= 0 && b.ch < L.chapters.length)) fail('STEP_CHAPTER', w, 'chapter out of range', b.ch, `${L.chapters.length} chapters`);
+    if (!b.say || /undefined|NaN/.test(b.say)) fail('STEP_SAY', w, 'missing or broken narration', b.say, 'say');
+    // recorded-voice emotion tags (tone) live only in the spoken form: valid tag words, never in anything shown
+    if (b.tone !== undefined) {
+      const t = typeof b.tone === 'string' ? [b.tone] : b.tone;
+      if (!Array.isArray(t) || !t.length || t.some(x => x !== null && !/^[a-z]+(?: [a-z]+)?$/.test(x)) || t.length > nSent(b)) fail('STEP_TONE', w, 'bad tone', b.tone, `${nSent(b)} sentences`);
+    }
+    const tagged = JSON.stringify({ say: b.say, more: b.more, card: b.card, ask: b.ask, eq: b.eq }).match(/\[[a-z]+(?: [a-z]+)?\]/);
+    if (tagged) fail('VOICE_TAG_SHOWN', w, 'voice tag in displayed text', tagged[0], 'say, more, card, ask, eq');
+    shown.push(b.say, b.more || '');
+    if (b.eq) {
+      const ks = b.eq.flat().flatMap(keysOf), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
+      if (dup.length) fail('BOARD_DUP_KEY', w, 'duplicate keys on the board', dup.join(', '), 'eq');
+      [...(b.hl || []), ...(b.st || [])].forEach(k => { if (!ks.includes(k)) fail('BOARD_KEY_MISSING', w, 'highlight/cross-out key not on the board', k, 'eq keys: ' + ks.join(', ')); });
+      if (/undefined|NaN/.test(JSON.stringify(b.eq))) fail('BROKEN_VALUE', w, 'broken value on the board', JSON.stringify(b.eq), 'eq');
+      shown.push(...b.eq.flat().flatMap(textOf));
+    }
+    if (b.card) { if (/undefined|NaN/.test(JSON.stringify(b.card))) fail('BROKEN_VALUE', w, 'broken value in card', JSON.stringify(b.card), 'card'); shown.push(b.card.kick || '', b.card.title || '', b.card.big || '', b.card.body || ''); }
+    if (b.pic && !(i > 0 && L.steps[i - 1].pic === b.pic)) {   // a picture's words and its spoken label are shown numbers too
+      if (/undefined|NaN/.test(b.pic)) fail('BROKEN_VALUE', w, 'broken value in picture', (b.pic.match(/.{0,40}(?:undefined|NaN).{0,20}/) || [''])[0], 'pic');
+      shown.push(...[...b.pic.matchAll(/<text[^>]*>([^<]*)<\/text>|aria-label="([^"]*)"/g)].map(m => m[1] ?? m[2]));
+    }
+    if (b.card?.kick && /\b\d{4}\b/.test(b.card.kick) && !b.card.src) fail('EVENT_NO_SOURCE', w, 'a real event needs its source', b.card.kick, 'card.src');
+    sinceAsk += (b.say || '').split(/\s+/).length;
+    if (b.ask) {
+      asks++; sinceAsk = 0;
+      const a = b.ask;
+      if (!a.why) fail('ASK_NO_WHY', w, 'question without explanation', a.q, 'ask.why');
+      shown.push(a.q, a.why, ...(a.choices || []), ...(a.hints || []));
+      if (a.choices && !(a.ans >= 0 && a.ans < a.choices.length)) fail('ASK_ANS_RANGE', w, 'answer index out of range', a.ans, `${a.choices.length} choices`);
+      if (a.num !== undefined) {
+        if (!Number.isFinite(a.num) || !(a.tol > 0)) fail('ASK_NUM', w, 'numeric answer or tolerance broken', { num: a.num, tol: a.tol }, 'ask.num, ask.tol');
+        if (!a.unit) fail('ASK_NO_UNIT', w, 'numeric question without a unit', a.q, 'ask.unit');
+        (a.traps || []).forEach(([t, m]) => { if (!Number.isFinite(t) || Math.abs(t - a.num) <= a.tol) fail('ASK_TRAP_COLLIDES', w, 'trap value collides with the answer: ' + m, t, `answer ${a.num} ± ${a.tol}`); });
+        (a.vals || []).forEach(([n, v]) => { if (!Number.isFinite(v)) fail('ASK_CHIP', w, 'calculator chip broken', n, 'ask.vals'); });
+        if (!a.hints?.length) fail('ASK_NO_HINTS', w, 'calculation without hints', a.q, 'ask.hints');
       }
-      const tagged = JSON.stringify({ say: b.say, more: b.more, card: b.card, ask: b.ask, eq: b.eq }).match(/\[[a-z]+(?: [a-z]+)?\]/);
-      if (tagged) bad(id, 'voice tag in displayed text: ' + tagged[0]);
-      shown.push(b.say, b.more || '');
-      if (b.eq) {
-        const ks = b.eq.flat().flatMap(keysOf), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
-        if (dup.length) bad(id, 'duplicate keys ' + dup);
-        [...(b.hl || []), ...(b.st || [])].forEach(k => { if (!ks.includes(k)) bad(id, 'highlight/cross-out key not on the board: ' + k); });
-        if (/undefined|NaN/.test(JSON.stringify(b.eq))) bad(id, 'broken value on the board');
-        shown.push(...b.eq.flat().flatMap(textOf));
+      if (a.expr !== undefined) {
+        try { if (!ctx.LP.sameFormula(a.expr, a.expr, a.vars)) fail('ASK_FORMULA', w, 'formula answer does not evaluate', a.expr, 'LP.sameFormula'); (a.traps || []).forEach(([t, m]) => { if (ctx.LP.sameFormula(t, a.expr, a.vars)) fail('ASK_FORMULA', w, 'formula trap equals the answer: ' + m, t, 'LP.sameFormula'); }); }
+        catch (e) { fail('ASK_FORMULA', w, 'formula broken: ' + e.message, a.expr, 'LP.sameFormula'); }
+        if (!a.hints?.length) fail('ASK_NO_HINTS', w, 'formula question without hints', a.q, 'ask.hints');
       }
-      if (b.card) { if (/undefined|NaN/.test(JSON.stringify(b.card))) bad(id, 'broken value in card'); shown.push(b.card.kick || '', b.card.title || '', b.card.big || '', b.card.body || ''); }
-      if (b.pic && !(i > 0 && L.steps[i - 1].pic === b.pic)) {   // a picture's words and its spoken label are shown numbers too
-        if (/undefined|NaN/.test(b.pic)) bad(id, 'broken value in picture');
-        shown.push(...[...b.pic.matchAll(/<text[^>]*>([^<]*)<\/text>|aria-label="([^"]*)"/g)].map(m => m[1] ?? m[2]));
-      }
-      if (b.card?.kick && /\b\d{4}\b/.test(b.card.kick) && !b.card.src) bad(id, 'a real event needs its source');
-      sinceAsk += b.say.split(/\s+/).length;
-      if (b.ask) {
-        asks++; sinceAsk = 0;
-        const a = b.ask;
-        if (!a.why) bad(id, 'question without explanation');
-        shown.push(a.q, a.why, ...(a.choices || []), ...(a.hints || []));
-        if (a.choices && !(a.ans >= 0 && a.ans < a.choices.length)) bad(id, 'answer index out of range');
-        if (a.num !== undefined) {
-          if (!Number.isFinite(a.num) || !(a.tol > 0)) bad(id, 'numeric answer or tolerance broken');
-          if (!a.unit) bad(id, 'numeric question without a unit');
-          (a.traps || []).forEach(([t, m]) => { if (!Number.isFinite(t) || Math.abs(t - a.num) <= a.tol) bad(id, 'trap value collides with the answer: ' + m); });
-          (a.vals || []).forEach(([n, v]) => { if (!Number.isFinite(v)) bad(id, 'calculator chip broken: ' + n); });
-          if (!a.hints?.length) bad(id, 'calculation without hints');
-        }
-        if (a.expr !== undefined) {
-          try { if (!ctx.LP.sameFormula(a.expr, a.expr, a.vars)) bad(id, 'formula answer does not evaluate'); (a.traps || []).forEach(([t, m]) => { if (ctx.LP.sameFormula(t, a.expr, a.vars)) bad(id, 'formula trap equals the answer: ' + m); }); }
-          catch (e) { bad(id, 'formula broken: ' + e.message); }
-          if (!a.hints?.length) bad(id, 'formula question without hints');
-        }
-        if (/undefined|NaN/.test(JSON.stringify(a))) bad(id, 'broken value in question');
-      }
-      if (sinceAsk > 260) { bad(id, 'more than about 90 s of narration without a question'); sinceAsk = 0; }
-    });
-    if (L.v !== 2) { v1.push(d.name); continue; }
-    /* rule 10: every shown number comes from calc or lit */
-    const values = [...Object.values(L.calc || {}), ...(L.lit || [])];
-    Object.entries(L.calc || {}).forEach(([k, v]) => { if (!Number.isFinite(v)) bad(d.name, `calc.${k} is not a number`); });
-    for (const t of shown.filter(Boolean)) for (const m of String(t).replace(/<[^>]+>/g, '').replace(/ESN 011/g, 'ESN').matchAll(NUM)) { bound++; if (!boundOK(m[0], values)) bad(d.name, `number ${m[0]} is typed, not computed: "${String(t).slice(0, 70)}…"`); }
-    (L.asserts || []).forEach(([claim, ok]) => { if (ok !== true) bad(d.name, 'claim is false: ' + claim); });
-    /* rule 11: referee against the engine model */
-    (L.referee || []).forEach(([k, mk, tol]) => {
-      refs++;
-      const a = L.calc[k], b = MODEL[mk];
-      if (!Number.isFinite(a) || !Number.isFinite(b)) bad(d.name, `referee ${k} vs ${mk}: missing value`);
-      else if (Math.abs(a - b) > tol * Math.abs(b)) bad(d.name, `referee ${k} = ${a.toFixed(4)} but the model gives ${mk} = ${b.toFixed(4)} (allowed ${tol * 100}%)`);
-    });
+      if (/undefined|NaN/.test(JSON.stringify(a))) fail('BROKEN_VALUE', w, 'broken value in question', JSON.stringify(a), 'ask');
+    }
+    if (sinceAsk > 260) { fail('NARRATION_NO_ASK', w, 'more than about 90 s of narration without a question', `${sinceAsk} words`, '260 words'); sinceAsk = 0; }
+  });
+  if (L.v !== 2) { v1.push(name); continue; }
+  /* m1's panel failure classes (v2 lessons) */
+  const page = existsSync(root + dir + 'index.html') ? src(dir + 'index.html') : null;
+  const pageOf = f => existsSync(root + dir + f) ? src(dir + f) : null;
+  for (const [code, i, what, value, tried] of lessonClasses(L, ctx, { keyText: keyOf(page), pageOf })) fail(code, W(i ?? undefined), what, value, tried);
+  for (const [code, , what, value, tried] of unitClasses(page)) fail(code, { dir, unit: name, file: dir + 'index.html' }, what, value, tried);
+  if (dir.startsWith('modules/') && keyOf(page) == null) fail('M1C-07', { dir, unit: name, file: dir + 'index.html' }, 'the unit page has no key', '<details id="key">', dir + 'index.html');
+  /* rule 10: every shown number comes from calc or lit */
+  const values = [...Object.values(L.calc || {}), ...(L.lit || [])];
+  const calcFile = existsSync(root + dir + 'calc.js') ? dir + 'calc.js' : file;
+  Object.entries(L.calc || {}).forEach(([k, v]) => { if (!Number.isFinite(v)) fail('CALC_NAN', { dir, unit: name, file: calcFile }, `calc.${k} is not a number`, v, 'LESSON.calc'); });
+  for (const t of shown.filter(Boolean)) for (const m of String(t).replace(/<[^>]+>/g, '').replace(/ESN 011/g, 'ESN').matchAll(NUM)) {
+    bound++;
+    if (!boundOK(m[0], values)) { const si = L.steps.findIndex(s => JSON.stringify(s).includes(JSON.stringify(String(t)).slice(1, -1))); fail('NUMBER_TYPED', W(si < 0 ? undefined : si), `number typed, not computed, in "${String(t).replace(/<[^>]+>/g, '').slice(0, 60)}…"`, m[0], `${values.length} calc and lit values`); }
   }
+  (L.asserts || []).forEach(([claim, ok]) => { if (ok !== true) fail('ASSERT_FALSE', W(), 'claim is false', claim, 'LESSON.asserts'); });
+  /* rule 11: referee against the engine model */
+  (L.referee || []).forEach(([k, mk, tol]) => {
+    refs++;
+    const a = L.calc[k], b = MODEL[mk];
+    if (!Number.isFinite(a) || !Number.isFinite(b)) fail('REFEREE_MISSING', W(), `referee ${k} vs ${mk}: missing value`, { [k]: a, [mk]: b }, 'knowledge-tree/src/physics-model.js');
+    else if (Math.abs(a - b) > tol * Math.abs(b)) fail('REFEREE_OFF', W(), `referee ${k} = ${a.toFixed(4)} but the model gives ${mk} = ${b.toFixed(4)}`, a, `${mk} ± ${tol * 100}%`);
+  });
 }
 
 // every folder under modules/NN/lessons/ is a unit, and every unit was scanned: none is skipped
 for (const dir of MODULE_UNITS) if (!scanned.has(dir)) {
   const miss = ['lesson.js', 'index.html'].filter(f => !existsSync(root + dir + f));
-  coded('UNIT_NOT_SCANNED', unitName(dir), dir, 0, dir, miss.length ? miss.map(f => dir + f).join(', ') : '', miss.length ? `a unit folder needs ${miss.join(' and ')}; anything else belongs outside modules/*/lessons/` : 'the unit does not load: see the failure above');
+  fail('UNIT_NOT_SCANNED', { dir, unit: unitName(dir), file: dir }, miss.length ? `missing ${miss.join(' and ')}` : 'the unit does not load (see above)', dir, miss.length ? miss.map(f => dir + f).join(', ') : unitScripts(dir).join(', '));
 }
 
-/* skills files: each loads on its own; a skill id is defined in one file only */
-const SKILL_FILES = skillFiles(), idFile = {}, skillCtx = [];
+/* skills files: each loads on its own; a skill id is defined once, in one file */
+const SKILL_FILES = skillFiles(), idFile = {}, skillCtx = [], unitIds = {};
+const dirOf = f => f.slice(0, f.lastIndexOf('/') + 1);
 for (const f of SKILL_FILES) {
-  const ctx = context(), text = src(f);
-  try { RUNTIME_SCRIPTS.slice(1).forEach(r => vm.runInContext(src(r), ctx, { filename: r })); vm.runInContext(text, ctx, { filename: f }); }
-  catch (e) { bad(f, 'does not load: ' + e.message); continue; }
+  const ctx = context(), text = src(f), dir = dirOf(f), unit = unitName(dir);
   const at = id => lineOf(text, text.search(new RegExp(`\\[['"]${id.replace(/\./g, '\\.')}['"]\\]`)));
+  /* the same id assigned twice in one file: the second silently replaces the first, so count the assignments */
+  const assigned = {};
+  for (const m of text.matchAll(/\bS\[(['"])([^'"]+)\1\]\s*=(?!=)/g)) (assigned[m[2]] = assigned[m[2]] || []).push(lineOf(text, m.index));
+  for (const [id, lines] of Object.entries(assigned)) if (lines.length > 1) fail('DUP_SKILL_ID', { dir, unit, file: f, line: lines[1], id }, `assigned ${lines.length} times in one file`, id, `lines ${lines.join(', ')}`);
+  try { RUNTIME_SCRIPTS.slice(1).forEach(r => vm.runInContext(src(r), ctx, { filename: r })); vm.runInContext(text, ctx, { filename: f }); }
+  catch (e) { fail('SKILLS_LOAD', { dir, unit, file: f }, 'does not load', e.message, RUNTIME_SCRIPTS.slice(1).concat(f).join(' → ')); continue; }
+  unitIds[dir] = [];
   for (const id of Object.keys(ctx.JetSkills)) {
-    if (idFile[id]) { coded('DUP_SKILL_ID', id, f, at(id), id, `also in ${idFile[id]}`, 'skill ids are unique and frozen: give the new skill another id (a renamed id needs an entry in the migration map)'); continue; }
-    idFile[id] = f; skillCtx.push([id, ctx.JetSkills[id], ctx, f]);
+    if (idFile[id]) { fail('DUP_SKILL_ID', { dir, unit, file: f, line: at(id), id }, 'defined in two skills files', id, `also in ${idFile[id]}`); continue; }
+    idFile[id] = f; unitIds[dir].push(id); skillCtx.push([id, ctx.JetSkills[id], ctx, f, at(id)]);
     const back = ctx.JetSkills[id].back;
-    if (back !== undefined) { links++; if (!/^[a-z0-9]/.test(back) || !existsSync(root + back.split(/[?#]/)[0])) coded('LINK_UNRESOLVED', id, f, at(id), back, root + back.split(/[?#]/)[0], 'back is a unit address from the site root, such as docs/lessons/foundations/f1-1/index.html'); }
+    if (back !== undefined) { links++; if (!/^[a-z0-9]/.test(back) || !existsSync(root + back.split(/[?#]/)[0])) fail('LINK_UNRESOLVED', { dir, unit, file: f, line: at(id), id }, 'back link does not resolve (a unit address from the site root)', back, root + back.split(/[?#]/)[0]); }
+  }
+}
+
+/* frozen skill ids: a listed id stays registered, or is mapped by the migration map to a registered id */
+{
+  const frozen = readJSON(IDS_FILE), mig = readJSON(MIGRATIONS_FILE);
+  if (!Array.isArray(frozen.ids)) fail('SKILL_ID_REMOVED', { unit: 'skills', file: IDS_FILE }, 'frozen id list unreadable', frozen.error || 'no "ids" list', IDS_FILE);
+  else if (!mig.map || typeof mig.map !== 'object') fail('SKILL_ID_REMOVED', { unit: 'skills', file: MIGRATIONS_FILE }, 'migration map unreadable', mig.error || 'no "map" object', MIGRATIONS_FILE);
+  else {
+    const text = src(IDS_FILE);
+    for (const id of frozen.ids) if (!idFile[id]) {
+      const to = mig.map[id];
+      if (!to || !idFile[to]) fail('SKILL_ID_REMOVED', { unit: 'skills', file: IDS_FILE, line: lineOf(text, text.indexOf(`"${id}"`)), id }, to ? `migrates to ${to}, which is not registered` : 'frozen id no longer registered, and not in the migration map', id, to ? `${MIGRATIONS_FILE}: ${id} → ${to}` : MIGRATIONS_FILE);
+    }
+    const fresh = Object.keys(idFile).filter(id => !frozen.ids.includes(id));
+    if (process.argv.includes('--freeze-ids')) {
+      if (fresh.length) { frozen.ids = [...frozen.ids, ...fresh].sort(); writeFileSync(root + IDS_FILE, JSON.stringify(frozen, null, 2) + '\n'); }
+      console.log(`froze ${fresh.length} new skill id${fresh.length === 1 ? '' : 's'}${fresh.length ? ': ' + fresh.join(', ') : ''}`);
+    } else if (fresh.length) console.log(`note: ${fresh.length} skill id${fresh.length === 1 ? '' : 's'} not frozen yet (the conductor freezes them after the merge: node docs/lessons/check.mjs --freeze-ids): ${fresh.join(', ')}`);
+  }
+}
+
+/* the review page mixes every unit's mastered skills, so it loads every skills file */
+{
+  const text = src(REVIEW_PAGE), loaded = new Set([...text.matchAll(/JetLessonPaths\.loadUnit\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(a => a[1])));
+  for (const f of SKILL_FILES) if (!loaded.has(f)) fail('REVIEW_SKILLS_MISSING', { dir: dirOf(f), unit: unitName(dirOf(f)), file: REVIEW_PAGE, line: lineOf(text, text.indexOf('JetLessonPaths.loadUnit')) }, 'skills file not loaded by the review page', f, 'loadUnit addresses in ' + REVIEW_PAGE);
+}
+
+/* waivers name a known code and the unit's own skill ids or steps, each with a reason */
+for (const [dir, al] of Object.entries(ALLOW)) {
+  const file = dir + 'check-allow.json', w = { dir, unit: unitName(dir), file };
+  if (al.error || typeof al !== 'object' || Array.isArray(al)) { fail('ALLOW_BAD', w, 'not a JSON object', al.error || al, file); delete ALLOW[dir]; continue; }
+  const nSteps = lessonOf[dir]?.steps.length || 0, own = new Set([...(unitIds[dir] || []), ...Array.from({ length: nSteps }, (_, i) => `step ${i + 1}`)]);
+  for (const [code, ids] of Object.entries(al)) {
+    if (!FIX[code] || NO_WAIVE.includes(code)) { fail('ALLOW_BAD', w, 'code cannot be waived', code, 'the codes in FIX, less the platform ones'); continue; }
+    for (const [id, why] of Object.entries(ids || {})) if (!own.has(id) || typeof why !== 'string' || why.trim().length < 10) fail('ALLOW_BAD', w, own.has(id) ? 'waiver without a reason' : 'waiver for an id that is not this unit\'s', `${code}: ${id}`, [...own].join(', '));
   }
 }
 
@@ -187,57 +334,73 @@ for (const f of SKILL_FILES) {
       .flatMap(a => readdirSync(root + 'docs/lessons/' + a).filter(u => statSync(root + `docs/lessons/${a}/${u}`).isDirectory()).flatMap(u => htmlIn(`docs/lessons/${a}/${u}/`)))])];
   const rel = (from, v) => new URL(v, 'file://' + root + from).pathname;
   const local = v => v && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\$\{)/i.test(v);
+  const inRuntime = p => p.startsWith(root + LESSON_RUNTIME);
   for (const f of pages) {
-    const text = src(f), unit = f.split('/').slice(-2)[0], inModules = f.startsWith('modules/');
-    const test = (i, v, p, fix) => { links++; if (!exists(p)) coded('LINK_UNRESOLVED', unit, f, lineOf(text, i), v, p, fix); };
-    for (const m of text.matchAll(/(?<![\w-])(?:src|href)="([^"]*)"/g)) if (local(m[1])) test(m.index, m[1], rel(f, m[1].split(/[?#]/)[0]), 'correct the relative path, or link another unit through data-unit-href');
-    for (const m of text.matchAll(/http-equiv="refresh" content="\d+;\s*url=([^"]+)"/g)) test(m.index, m[1], rel(f, m[1].split(/[?#]/)[0]), 'point the redirect at the unit\'s new page');
-    for (const m of text.matchAll(/location\.replace\('([^']+)'/g)) test(m.index, m[1], rel(f, m[1].split(/[?#]/)[0]), 'point the redirect at the unit\'s new page');
-    for (const m of text.matchAll(/data-unit-href="([^"]*)"/g)) test(m.index, m[1], root + m[1].split(/[?#]/)[0], 'a unit address is a path from the site root');
-    for (const m of text.matchAll(/JetLessonPaths\.(loadRuntime|loadUnit|href|runtimeURL)\(([^)]*)\)/g)) for (const a of m[2].matchAll(/'([^']+)'/g))
-      test(m.index, a[1], root + (/Runtime|runtimeURL/.test(m[1]) ? LESSON_RUNTIME : '') + a[1].split(/[?#]/)[0], /Runtime|runtimeURL/.test(m[1]) ? `runtime files live in ${LESSON_RUNTIME}` : 'a unit address is a path from the site root');
-    if (/[?&]runtime=|\bruntime=/.test(text)) coded('RUNTIME_OVERRIDE', unit, f, lineOf(text, text.search(/runtime=/)), 'runtime=', '', 'no runtime override in page JS: only the QA dev server may serve another runtime');
+    const text = src(f), unit = f.split('/').slice(-2)[0], dir = dirOf(f), inModules = f.startsWith('modules/');
+    const w = i => ({ dir, unit, file: f, line: lineOf(text, i) });
+    const test = (i, v, p, what) => { links++; if (!exists(p)) fail('LINK_UNRESOLVED', w(i), what, v, p); };
+    for (const m of text.matchAll(/(?<![\w-])(?:src|href)="([^"]*)"/g)) if (local(m[1])) test(m.index, m[1], rel(f, m[1].split(/[?#]/)[0]), 'relative src/href does not resolve');
+    for (const m of text.matchAll(/http-equiv="refresh" content="\d+;\s*url=([^"]+)"/g)) test(m.index, m[1], rel(f, m[1].split(/[?#]/)[0]), 'redirect target does not resolve');
+    for (const m of text.matchAll(/location\.replace\('([^']+)'/g)) test(m.index, m[1], rel(f, m[1].split(/[?#]/)[0]), 'redirect target does not resolve');
+    for (const m of text.matchAll(/data-unit-href="([^"]*)"/g)) test(m.index, m[1], root + m[1].split(/[?#]/)[0], 'unit link does not resolve (a unit address from the site root)');
+    for (const m of text.matchAll(/JetLessonPaths\.(loadRuntime|loadUnit|href|runtimeURL)\(([^)]*)\)/g)) for (const a of m[2].matchAll(/'([^']+)'/g)) {
+      const runtime = /Runtime|runtimeURL/.test(m[1]), p = root + (runtime ? LESSON_RUNTIME : '') + a[1].split(/[?#]/)[0];
+      if (!runtime && inRuntime(p)) fail('RUNTIME_VIA_UNIT', w(m.index), `JetLessonPaths.${m[1]} names a runtime file`, a[1], p);
+      else test(m.index, a[1], p, runtime ? `runtime file does not resolve (in ${LESSON_RUNTIME})` : 'unit address does not resolve (from the site root)');
+    }
     if (inModules) {
-      if (!text.includes(`src="${PATHS_TAG}"`)) coded('LINK_UNRESOLVED', unit, f, 0, PATHS_TAG, '', `a unit page includes <script src="${PATHS_TAG}"></script>`);
-      for (const m of text.matchAll(/(?<![\w-])(?:src|href)="([^"]*)"/g)) if (local(m[1]) && rel(f, m[1]).startsWith(root + LESSON_RUNTIME)) coded('LINK_UNRESOLVED', unit, f, lineOf(text, m.index), m[1], '', 'load runtime files with JetLessonPaths.loadRuntime(...), never by a direct path');
+      if (!text.includes(`src="${PATHS_TAG}"`)) fail('PATHS_MISSING', w(-1), 'unit page does not include kit/lesson/paths.js by its fixed path', f, PATHS_TAG);
+      for (const m of text.matchAll(/(?<![\w-])(?:src|href)="([^"]*)"/g)) if (local(m[1]) && inRuntime(rel(f, m[1]))) fail('RUNTIME_DIRECT', w(m.index), 'runtime file loaded by a direct path', m[1], rel(f, m[1]));
     }
   }
-  for (const f of ['kit/lesson/paths.js']) if (/runtime=|location\.(?:search|hash)/.test(src(f))) coded('RUNTIME_OVERRIDE', 'paths', f, 0, 'runtime=', '', 'paths.js takes no override from the address');
+  /* no runtime override: every .js and .html in the unit folders, in LESSON_RUNTIME and kit/lesson/paths.js */
+  const walk = d => readdirSync(root + d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + e.name + '/') : /\.(?:js|html)$/.test(e.name) ? [d + e.name] : []);
+  const OVR = [/['"]runtime['"]/g, /runtime=/g], NEAR = /location\.search|location\.href|URLSearchParams/;
+  for (const f of [...new Set([...UNITS.flatMap(walk), ...walk(LESSON_RUNTIME), 'kit/lesson/paths.js'])]) {
+    const text = src(f);
+    for (const m of text.matchAll(OVR[0])) fail('RUNTIME_OVERRIDE', { dir: dirOf(f), unit: unitName(dirOf(f)), file: f, line: lineOf(text, m.index) }, 'a "runtime" key or parameter', m[0], 'quoted "runtime"');
+    for (const m of text.matchAll(OVR[1])) if (NEAR.test(text.slice(Math.max(0, m.index - 300), m.index + 300))) fail('RUNTIME_OVERRIDE', { dir: dirOf(f), unit: unitName(dirOf(f)), file: f, line: lineOf(text, m.index) }, 'runtime= next to an address read', text.slice(m.index, m.index + 30), 'location.search / location.href / URLSearchParams within 300 characters');
+  }
   /* a lesson's own links (back, next, the Symbols link, card buttons) are relative to its folder */
   for (const [dir, L] of Object.entries(lessonOf)) {
     const hrefs = [['back', L.back], ['next.href', L.next?.href], ['keyHref', L.keyHref], ...L.steps.map((s, i) => [`step ${i + 1} card cta`, s.card?.cta?.href])];
-    for (const [k, v] of hrefs) if (local(v)) { links++; const p = rel(dir, v.split(/[?#]/)[0]); if (!exists(p)) coded('LINK_UNRESOLVED', unitName(dir), dir + 'lesson.js', 0, `${k}: ${v}`, p, 'lesson links are relative to the unit folder'); }
+    for (const [k, v] of hrefs) if (local(v)) { links++; const p = rel(dir, v.split(/[?#]/)[0]); if (!exists(p)) fail('LINK_UNRESOLVED', { dir, unit: unitName(dir), file: dir + 'lesson.js' }, `lesson link ${k} does not resolve (relative to the unit folder)`, v, p); }
   }
 }
 
 /* skills: 300 seeded problems each */
 {
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  for (const [id, k, ctx] of skillCtx) {
+  for (const [id, k, ctx, f, line] of skillCtx) {
+    const dir = dirOf(f), w = { dir, unit: unitName(dir), file: f, line, id };
     let shown = 0;
+    const sample = [];
     for (let i = 1; i <= 300; i++) {
       problems++;
-      const p = k.gen(rng(i * 7919)), tag = `skill ${id} seed ${i}`;
-      if (/undefined|NaN|Infinity/.test(JSON.stringify(p))) { bad(tag, 'broken value'); break; }
-      if (!p.ctx || !p.hints?.length) { bad(tag, 'no context or hints'); break; }
+      const p = k.gen(rng(i * 7919)), seed = `seed ${i}`;
+      if (/undefined|NaN|Infinity/.test(JSON.stringify(p))) { fail('SKILL_BROKEN_VALUE', w, 'broken value in a problem', (JSON.stringify(p).match(/.{0,40}(?:undefined|NaN|Infinity).{0,20}/) || [''])[0], seed); break; }
+      if (!p.ctx || !p.hints?.length) { fail('SKILL_NO_HINTS', w, 'no context or hints', { ctx: !!p.ctx, hints: p.hints?.length || 0 }, seed); break; }
+      sample.push(p);
       if (k.kind === 'formula') {
-        try { if (!ctx.LP.sameFormula(p.expr, p.expr, p.vars)) bad(tag, 'formula does not evaluate'); (p.traps || []).forEach(([t, m]) => { if (ctx.LP.sameFormula(t, p.expr, p.vars)) bad(tag, 'formula trap equals the answer: ' + m); }); }
-        catch (e) { bad(tag, 'formula broken: ' + e.message); }
-        if (!p.show) bad(tag, 'no worked form');
+        try { if (!ctx.LP.sameFormula(p.expr, p.expr, p.vars)) fail('SKILL_FORMULA', w, 'formula does not evaluate', p.expr, seed); (p.traps || []).forEach(([t, m]) => { if (ctx.LP.sameFormula(t, p.expr, p.vars)) fail('SKILL_FORMULA', w, 'formula trap equals the answer: ' + m, t, seed); }); }
+        catch (e) { fail('SKILL_FORMULA', w, 'formula broken: ' + e.message, p.expr, seed); }
+        if (!p.show) fail('SKILL_NO_SHOW', w, 'no worked form', p.show, seed);
         continue;
       }
-      if (!(p.tol > 0) || !p.unit || !p.sense) { bad(tag, 'tolerance, unit or sense check missing'); break; }
+      if (!(p.tol > 0) || !p.unit || !p.sense) { fail('SKILL_FIELDS', w, 'tolerance, unit or sense check missing', { tol: p.tol, unit: p.unit, sense: !!p.sense }, seed); break; }
       const last = p.steps[p.steps.length - 1];
-      if (Math.abs(last.v - p.ans) > 1e-9 * Math.max(1, Math.abs(p.ans))) { bad(tag, 'last step is not the answer'); break; }
-      if (p.steps.some(s => !s.label || !s.show || s.unit === undefined)) { bad(tag, 'a step lacks a label, working or unit'); break; }
-      if (p.traps.some(([t]) => Math.abs(t - p.ans) <= p.tol)) { bad(tag, 'trap collides with the answer'); break; }
-      if (k.verify && Math.abs(k.verify(p) - p.ans) > p.tol) { bad(tag, `independent check gives ${k.verify(p)}, generator gives ${p.ans}`); break; }
-      if (p.ans <= 0 && id !== 'm1.tri') { bad(tag, 'answer not positive'); break; }
+      if (Math.abs(last.v - p.ans) > 1e-9 * Math.max(1, Math.abs(p.ans))) { fail('SKILL_LAST_STEP', w, 'last step is not the answer', { last: last.v, ans: p.ans }, seed); break; }
+      if (p.steps.some(s => !s.label || !s.show || s.unit === undefined)) { fail('SKILL_STEP_FIELDS', w, 'a step lacks a label, working or unit', p.steps.findIndex(s => !s.label || !s.show || s.unit === undefined) + 1, seed); break; }
+      if (p.traps.some(([t]) => Math.abs(t - p.ans) <= p.tol)) { fail('SKILL_TRAP_COLLIDES', w, 'trap collides with the answer', p.traps.find(([t]) => Math.abs(t - p.ans) <= p.tol), `${seed}, answer ${p.ans} ± ${p.tol}`); break; }
+      if (k.verify && Math.abs(k.verify(p) - p.ans) > p.tol) { fail('SKILL_VERIFY', w, 'independent check disagrees', { verify: k.verify(p), gen: p.ans }, seed); break; }
+      if (p.ans <= 0 && fail('SKILL_ANS_NOT_POSITIVE', w, 'answer not positive', p.ans, seed)) break;
       shown += p.traps.length;
     }
-    if (k.kind !== 'formula' && shown === 0) bad('skill ' + id, 'never offers a named-mistake reply');
+    if (k.kind !== 'formula' && shown === 0) fail('SKILL_NO_TRAPS', w, 'never offers a named-mistake reply', 0, '300 seeds');
+    /* m1's panel failure classes, for skills that live with a unit page (the v1 f1 skills wait for the f1 re-cut) */
+    if (existsSync(root + dir + 'index.html')) for (const [code, what, value, tried] of skillClasses(id, k, sample, ctx, { keyText: keyOf(src(dir + 'index.html')) })) fail(code, w, what, value, tried);
   }
 }
 if (v1.length) console.log(`note: v1 lessons, numbers not yet bound (plan v2 rule 10): ${v1.join(', ')}`);
-console.log(`${lessons} lessons (${MODULE_UNITS.length} under modules/*/lessons), ${steps} steps, ${asks} questions; ${bound} shown numbers bound, ${refs} referee checks; ${SKILL_FILES.length} skills files, ${skillCtx.length} skills, ${problems} practice problems; ${links} links resolved; ${fails} failures`);
+console.log(`${lessons} lessons (${MODULE_UNITS.length} under modules/*/lessons), ${steps} steps, ${asks} questions; ${bound} shown numbers bound, ${refs} referee checks; ${SKILL_FILES.length} skills files, ${skillCtx.length} skills, ${problems} practice problems; ${links} links resolved; ${waived.size} waived (check-allow.json); ${fails} failures`);
 process.exitCode = fails ? 1 : 0;

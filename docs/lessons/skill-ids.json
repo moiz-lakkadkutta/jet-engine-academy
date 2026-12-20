@@ -1,0 +1,20 @@
+{
+  "about": "Frozen skill ids (conductor-owned). Stored progress (jet-lessons-practice) is keyed by these ids, so none may disappear: docs/lessons/check.mjs fails SKILL_ID_REMOVED unless docs/lessons/skill-migrations.json maps it to a registered id. The conductor adds new ids after a merge: node docs/lessons/check.mjs --freeze-ids.",
+  "ids": [
+    "f1.rel",
+    "f1.rpm",
+    "f1.tip",
+    "f1.units",
+    "m1.cont",
+    "m1.derive",
+    "m1.derive2",
+    "m1.dh",
+    "m1.euler",
+    "m1.exam",
+    "m1.inv",
+    "m1.pr",
+    "m1.stage",
+    "m1.tri",
+    "m1.turb"
+  ]
+}
