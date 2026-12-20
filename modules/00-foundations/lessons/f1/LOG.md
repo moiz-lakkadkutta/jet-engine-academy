@@ -24,3 +24,4 @@ line up with the later lines. Read the brief's time as "about 43 min incl. readi
 - 20:48 design review 3 (unit's own): 8/7/7/7/8; pass 3 fixes (phone text floor, step 6 callout, duplicate board equations, storage notice per §13, W1 font, dead accent stroke); final score started
 - 20:59 design review 4 (unit's own): 8/8/6/8/8; polish pass (text halo removed, label collisions on steps 5, 6, 7, 11, 13, step-14 labels to 18 px); final re-score started
 - 21:06 design review 5 (unit's own): 8/7/7/8/8; fixes: board word labels in the unit face, home buttons aligned, step 6/7/1 label fixes; final score started
+- 22:58 design review 6 (unit's own): 7/7/7/8/7; its unit-side list fixed (step 6, dripstick, beta label, reveal motion). Scores recorded in panel.md; stopping the design loop at 6 reviews

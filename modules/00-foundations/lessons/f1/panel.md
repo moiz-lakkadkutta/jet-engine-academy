@@ -127,9 +127,24 @@ These were the personas with Blocker or High findings in round 1, plus P2, who h
 | 58 | L | P2 | 5 | A near miss gets no too-high or too-low hint; "same value as before" shows after a changed entry. | Runtime (player.js): kit change request 1. |
 | 59 | L | P6 | Pr skill 2 | Every formula isolates a letter that appears once; there are no squares or roots. | Left as it is for f1 (L1–2). Squares appear only as V·V. |
 
-## Design review (D1 rubric, opus, fresh reviewer; bar 8)
+## Design review (D1 rubric, opus, a fresh reviewer each time; bar 8)
 
-**Review 1, on the 62 frames:** hierarchy 6, consistency 5, polish 5, states 4, motion 7.
+Six reviews, each by a new opus agent that had not seen the earlier reports. From review 2 on, each gave two scores: (a) the unit's own work (pictures, words, unit page and Do), and (b) the page as a learner sees it, including the m1 template and the shared player.
+
+| Review | Frames | (a) H / C / P / S / M | (b) H / C / P / S / M |
+|---|---|---|---|
+| 1 | 62, fonts stubbed | 6 / 5 / 5 / 4 / 7 (one score) | n/a |
+| 2 | 67, fonts stubbed | 7 / 6 / 6 / 8 / 7 | 6 / 4 / 6 / 5 / 7 |
+| 3 | 67, real fonts | 8 / 7 / 7 / 7 / 8 | 6 / 4 / 6 / 5 / 7 |
+| 4 | 67 | 8 / 8 / 6 / 8 / 8 | 6 / 4 / 5 / 5 / 6 |
+| 5 | 67 | 8 / 7 / 7 / 8 / 8 | 7 / 5 / 5 / 5 / 6 |
+| 6 | 67 | 7 / 7 / 7 / 8 / 7 | 6 / 5 / 6 / 5 / 7 |
+
+**Not at the bar.** The unit's own work sits at 7 to 8 on every axis. It has not held 8 on all five in any one review: each fresh reviewer finds a new layout nit and scores a little differently. Every unit-side defect named in reviews 1 to 6 is fixed, and the frames are reshot after each fix (commits e1dadac, 7c880d5, 992ce39, 9d6d4f6, ff7e363 and the last one). Review 6's own list was fixed after it scored: the step-6 layout, "dripstick" in the picture, the β label, and the reveal fade now uses `--t-med` and stops under reduced motion. No review 7 was run. The (b) scores stay at 4 to 7 because of the template and the player, listed below.
+
+**The biggest find (review 2):** player.css's `.pic svg text{font-family:var(--f-ui);font-size:15px;fill:var(--ink)}` outranks a unit's own `<style>` inside the SVG. Every picture style f1 set (mono numbers, sizes, quantity colours) was being dropped. f1's picture CSS is now scoped as `.pic svg …`, so it wins. Other units built on the m1 template likely have the same problem: see kit change request 9.
+
+**Review 1 fixes:**
 
 Fixed in the unit:
 - Picture text is held to 18 px in the viewBox (about 14 px at 390 px wide).
@@ -141,6 +156,13 @@ Fixed in the unit:
 - The unit page's lede is cut to 2 sentences, and the disclosures have ▸/▾ markers.
 - State frames added: playing, reduced-motion playing, Watch done, Do passed, storage blocked.
 
+**Later fixes (reviews 2 to 6):**
+- Units are drawn in ink, not the accent. Fuel bars are neutral, not `--q-axial`. The plane is ink, not `--q-blade`. The accent marks only the group the voice is on (`data-hi`).
+- Picture text has a phone floor: 22 px in the viewBox under 600 px wide, so it renders at 14 px or more. The text halo is removed.
+- Layouts fixed on steps 1, 5, 6, 7, 11, 12, 13 and 14. The board no longer repeats the picture's equation (steps 3, 4 and 6), and word labels on the board are set in the unit face.
+- Unit page: the ✓ on done parts is ink, not accent, and the section buttons are left-aligned. The storage-off notice uses §13's wording and can be dismissed.
+- Frames are now shot with real fonts (the stub is opt-in, `F1_NOFONTS=1`).
+
 Template and runtime (kit change requests):
 - The template has no light theme, so the light and dark frames are identical: request 8.
 - No Stage-and-sheet layout (§13): built by P2.
@@ -148,3 +170,6 @@ Template and runtime (kit change requests):
 - The no-voice state: Play stays "▶ Play" and there is no fallback line: request 1.
 - Keypad set and serif guess options: request 4.
 - End-card accent kicker and overlap: request 2.
+- The reduced-motion highlight is a filled glow, not §13's still dashed ring, and the reveal under the end card shrinks step 14's picture below 14 px: request 2.
+- The keypad offers ω θ α β Δh₀ on N = 60v/πD, and guess options are in the serif: request 4.
+- player.css's `.pic svg text` rule overrides unit picture styles: request 9.

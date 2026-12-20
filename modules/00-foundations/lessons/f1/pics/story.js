@@ -17,13 +17,13 @@ const PX = 336, PY = 96;
 P.hook = svg(W, H, `ESN 011's fuel meter reads ${f(F.Wf, 3)} kg/s; a fuel truck counts litres, a flight plan pounds. Flight 143, a Boeing 767 at ${f(G0.alt)} ft: both engines stopped, the tanks empty, and it glides down.`,
   meter(14, 'ESN 011 fuel meter', f(F.Wf, 3), 'kg/s', 0) + meter(98, 'fuel truck', '', 'litres, L', 1) + meter(182, 'flight plan', '', 'pounds, lb', 1)
   + G(`${T(236, 26, `Flight ${G0.flight} · ${G0.year}`, 'k sm')}${T(236, 160, `${f(G0.alt)} ft`, 'big')}${plane(PX, PY)}${T(236, 190, 'both engines stopped', 'a')}`, 2)
-  + G(`${pod(PX, PY)}<path d="M${PX + 112} ${PY + 8}Q${PX + 118} ${PY + 80} ${PX + 120} ${PY + 140}" class="ax" fill="none" stroke-dasharray="6 6"/><line x1="400" y1="240" x2="452" y2="240" class="ln"/>${T(236, 222, 'the tanks were empty', 'n')}`, 3));
+  + G(`${pod(PX, PY)}<path d="M${PX + 112} ${PY + 8}Q${PX + 118} ${PY + 80} ${PX + 120} ${PY + 140}" class="ax" fill="none" stroke-dasharray="6 6"/><line x1="400" y1="240" x2="440" y2="240" class="ln"/>${T(236, 222, 'the tanks were empty', 'n')}`, 3));
 
 /* step 2 · the dipstick and the plan; the question: litres to add. Guess, then the answer shows. */
 const tankH = 170, full = G0.needKg / G0.rho, fillH = tankH * G0.onL / full;
-P.dip = svg(W, H, `A fuel tank measured with a dipstick: ${f(G0.onL)} L on board. The flight plan needs ${f(G0.needKg)} kg. How many litres to add?`,
+P.dip = svg(W, H, `A fuel tank measured with dripsticks: ${f(G0.onL)} L on board. The flight plan needs ${f(G0.needKg)} kg. How many litres to add?`,
   `<rect x="30" y="50" width="150" height="${tankH}" rx="10" class="box"/>`
-  + G(`<rect x="31" y="${50 + tankH - fillH}" width="148" height="${fillH - 1}" rx="8" class="bar" opacity=".75"/><line x1="160" y1="30" x2="160" y2="${50 + tankH - 4}" class="ln"/>${T(30, 34, 'dipstick', 'k sm')}${T(40, 50 + tankH - fillH - 10, `${f(G0.onL)} L`, 'big')}`, 0)
+  + G(`<rect x="31" y="${50 + tankH - fillH}" width="148" height="${fillH - 1}" rx="8" class="bar" opacity=".75"/><line x1="160" y1="30" x2="160" y2="${50 + tankH - 4}" class="ln"/>${T(30, 34, 'dripstick', 'k sm')}${T(40, 50 + tankH - fillH - 10, `${f(G0.onL)} L`, 'big')}`, 0)
   + G(`<rect x="250" y="40" width="196" height="76" rx="8" class="box"/>${T(262, 64, 'flight plan needs', 'k sm')}<text x="262" y="98" class="big"><tspan class="n">${f(G0.needKg)}</tspan> <tspan class="u">kg</tspan></text>`, 1)
   + G(`<line x1="254" y1="170" x2="196" y2="150" class="ln" marker-end="url(#f1ah)"/>${T(262, 190, 'fuel truck adds', 'k sm')}<g class="unrev">${T(262, 226, '? L', 'big')}</g><g class="rev">${T(262, 226, `${f(G0.addL)} L`, 'big a')}</g>`, 2));
 
@@ -46,7 +46,7 @@ P.balance = svg(W, H, `A level balance: 1 kg on one pan, ${f(LB, 4)} lb on the o
 
 /* a bar chart of fuel mass against the plan, from x0, 360 px for the plan's mass */
 const BX = 20, BW = 330, bx = kg => BX + BW * kg / G0.needKg;
-const need = at => G(`<line x1="${bx(G0.needKg)}" y1="124" x2="${bx(G0.needKg)}" y2="226" class="need"/>${T(W - 6, 114, `plan ${f(G0.needKg)} kg`, 'k sm', 'end')}`, at);
+const need = (at, side) => G(`<line x1="${bx(G0.needKg)}" y1="122" x2="${bx(G0.needKg)}" y2="226" class="need"/>${side ? `${T(bx(G0.needKg) + 8, 140, 'plan', 'k sm')}${T(bx(G0.needKg) + 8, 162, `${f(G0.needKg)} kg`, 'k sm')}` : T(W - 6, 114, `plan ${f(G0.needKg)} kg`, 'k sm', 'end')}`, at);
 
 /* step 5 · the sum done right. 1: litres × kg/L. 2: litres cancel, 6,169 kg on board. 3: the gap still needed. */
 P.right = svg(W, H, `${f(G0.onL)} L × ${f(G0.rho, 3)} kg/L = ${f(G0.onKg)} kg on board, against a plan of ${f(G0.needKg)} kg. How many litres to add?`,
@@ -60,13 +60,13 @@ P.right = svg(W, H, `${f(G0.onL)} L × ${f(G0.rho, 3)} kg/L = ${f(G0.onKg)} kg o
 /* step 6 · the 1983 sum. 1: the factor 1.77. 2: its real unit, lb/L: the line says pounds. 3: what they really had.
    4: the glide to Gimli. */
 P.wrong = svg(W, H, `The 1983 sum: ${f(G0.onL)} L × ${f(G0.wrong, 2)}, a pounds-per-litre factor used as kilograms per litre. They took off with ${f(G0.loadedKg)} kg, less than half the ${f(G0.needKg)} kg planned.`,
-  G(T(20, 22, `the ${G0.year} sum`, 'k sm'), 0)
-  + G(chain(20, 76, [{ n: f(G0.onL), u: 'L' }, '×', { t: [f(G0.wrong, 2), 'kg'], b: ['1', 'L'], cut: { t: 2, rt: { s: 'lb', at: 2 } } }]).h, 1)
-  + G(T(250, 76, 'pounds, not kilograms', 'a'), 2)
-  + need(1)
-  + G(`${T(BX, 122, 'what the sum said:', 'k sm')}<rect x="${BX}" y="128" width="${BW - 4}" height="24" rx="4" class="ghost"/><rect x="${BX}" y="128" width="${BW - 4}" height="24" rx="4" fill="url(#f1hatch)"/>${T(BX + 8, 146, `${f(G0.wOnKg)} + uplift = ${f(G0.needKg)} “kg”`, 'n sm')}`, 1)
-  + G(`<rect x="${BX}" y="164" width="${bx(G0.loadedKg) - BX}" height="24" rx="4" class="bar"/>${T(BX, 208, `really on board ${f(G0.loadedKg)} kg`, 'n sm')}`, 3)
-  + G(`<path d="M${bx(G0.loadedKg) + 8} 172Q300 190 352 238" class="ln" fill="none" stroke-dasharray="6 4" marker-end="url(#f1ah)"/>${T(W - 6, 252, 'Gimli', 'a sm', 'end')}${T(20, 240, `glided down: all ${G0.people} on board survived`, 'n sm')}`, 4));
+  G(T(20, 20, `the ${G0.year} sum`, 'k sm'), 0)
+  + G(chain(20, 86, [{ n: f(G0.onL), u: 'L' }, '×', { t: [f(G0.wrong, 2), 'kg'], b: ['1', 'L'], cut: { t: 2, rt: { s: 'lb', at: 2 } } }]).h, 1)
+  + G(T(250, 92, 'pounds, not kilograms', 'a'), 2)
+  + need(1, true)
+  + G(`${T(BX, 136, 'what the sum said:', 'k sm')}<rect x="${BX}" y="144" width="${BW - 4}" height="26" rx="4" class="ghost"/><rect x="${BX}" y="144" width="${BW - 4}" height="26" rx="4" fill="url(#f1hatch)" opacity=".5"/>${T(BX + 10, 163, `${f(G0.wOnKg)} + uplift = ${f(G0.needKg)} “kg”`, 'n sm')}`, 1)
+  + G(`<rect x="${BX}" y="182" width="${bx(G0.loadedKg) - BX}" height="24" rx="4" class="bar"/>${T(BX, 226, `really on board ${f(G0.loadedKg)} kg`, 'n sm')}`, 3)
+  + G(T(20, 254, `→ glided to Gimli: all ${G0.people} survived`, 'a'), 4));
 
 /* step 7 · ESN 011's fuel flow to lb/h. 1: kg/s. 3: the two factors, each equal to one; s and kg cancel. */
 const EQX = chain(111, 110, ['×', { t: ['?', 's'], b: ['?', 'h'] }, '×', { t: ['?', 'lb'], b: ['?', 'kg'] }, '=']).x - 4;   // the answer slot, right after the unanswered chain's "="

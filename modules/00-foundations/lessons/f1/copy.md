@@ -18,7 +18,7 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Watch 3 (ch. 2) | Explain again | Write the unit beside every number and treat it as part of the number. Like units add: 3 L + 2 L = 5 L. Unlike units do not: 3 kg + 2 L is like 3x + 2y, and it does not simplify. A unit divided by the same unit is 1, so it disappears. That one fact is the whole trick of converting. |
 | Watch 4 (ch. 2) | voice | One kilogram and 2.2046 pounds are the same lump of fuel. So 2.2046 pounds over one kilogram equals exactly one. Multiplying by one changes the unit, never the amount. |
 | Watch 4 (ch. 2) | Explain again | A pound is defined as exactly 0.45359237 kg, so one kilogram is 2.2046 lb to five figures. Because top and bottom are the same mass, the fraction is 1, and multiplying by 1 is always allowed. Write it either way up: 2.2046 lb over 1 kg, or 1 kg over 2.2046 lb. Choose the way that puts the unit you want to lose on the bottom. |
-| Watch 5 (ch. 2) | voice | Now the sum, with units on every line. The dipstick gave litres, and the density turns them into kilograms. Litres cancel litres, leaving 6,169 kilograms on board. How many litres must the truck add? |
+| Watch 5 (ch. 2) | voice | Now the sum, with units on every line. The dripsticks gave litres, and the density turns them into kilograms. Litres cancel litres, leaving 6,169 kilograms on board. How many litres must the truck add? |
 | Watch 5 (ch. 2) | question | On board: 6,169 kg. The plan needs 22,300 kg. The fuel is 0.803 kg/L. How many litres must the truck add? |
 | Watch 5 (ch. 2) | hint 1 | First the kilograms still needed: 22,300 kg − 6,169 kg. |
 | Watch 5 (ch. 2) | hint 2 | Then turn kilograms into litres. kg ÷ (kg/L): kilograms cancel, litres are left. |
