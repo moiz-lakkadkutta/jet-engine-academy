@@ -81,7 +81,7 @@ const FIX = {
   LINK_UNRESOLVED: 'correct the path: a relative src/href is relative to the page, a unit address (data-unit-href, loadUnit, back) is from the site root, a runtime file is in LESSON_RUNTIME',
   PATHS_MISSING: `a unit page includes <script src="${PATHS_TAG}"></script>`,
   RUNTIME_DIRECT: 'load runtime files with JetLessonPaths.loadRuntime(...), never by a direct path',
-  RUNTIME_VIA_UNIT: 'a runtime file loads with JetLessonPaths.loadRuntime(...), never loadUnit or href (that gets round the resolver)',
+  RUNTIME_VIA_UNIT: 'load runtime files with JetLessonPaths.loadRuntime(...) (never loadUnit or href: that gets round the resolver)',
   RUNTIME_OVERRIDE: 'no runtime override in page or runtime JS: only the QA dev server may serve another runtime',
   UNIT_NOT_SCANNED: 'a unit folder needs lesson.js and index.html, and must load; anything else belongs outside modules/NN/lessons/',
   REVIEW_SKILLS_MISSING: `the review page (${REVIEW_PAGE}) loads every skills file with JetLessonPaths.loadUnit (conductor)`,
@@ -402,5 +402,5 @@ for (const [dir, al] of Object.entries(ALLOW)) {
   }
 }
 if (v1.length) console.log(`note: v1 lessons, numbers not yet bound (plan v2 rule 10): ${v1.join(', ')}`);
-console.log(`${lessons} lessons (${MODULE_UNITS.length} under modules/*/lessons), ${steps} steps, ${asks} questions; ${bound} shown numbers bound, ${refs} referee checks; ${SKILL_FILES.length} skills files, ${skillCtx.length} skills, ${problems} practice problems; ${links} links resolved; ${waived.size} waived (check-allow.json); ${fails} failures`);
+console.log(`${lessons} lessons (${MODULE_UNITS.filter(d => scanned.has(d)).length} under modules/*/lessons), ${steps} steps, ${asks} questions; ${bound} shown numbers bound, ${refs} referee checks; ${SKILL_FILES.length} skills files, ${skillCtx.length} skills, ${problems} practice problems; ${links} links resolved; ${waived.size} waived (check-allow.json); ${fails} failures`);
 process.exitCode = fails ? 1 : 0;
