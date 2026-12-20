@@ -165,7 +165,7 @@ export async function build(o = {}) {
         st.calls++;
         if (res?.ok) return res;
         if (res) {
-          const s = res.status, body = scrub((await res.text().catch(() => '')).slice(0, 300)), what = `ElevenLabs ${s} on step ${i + 1}: ${body}`;
+          const s = res.status, body = scrub(await res.text().catch(() => '')).slice(0, 300)   /* scrub, then cut: a cut first can split the key so scrub misses it */, what = `ElevenLabs ${s} on step ${i + 1}: ${body}`;
           if (s === 402 || /quota|insufficient[ _-]?credits/i.test(body)) throw new VoiceError('QUOTA', what, 'the account is out of credits: wait for the monthly reset or raise the plan, then rerun (no retry was made)');
           if (s === 401 || s === 403) throw new VoiceError('AUTH', what, 'the API key was refused: replace ~/.config/elevenlabs/key with a valid key, then rerun (no retry was made)');
           if ((s === 400 || s === 422) && /\bmodel/i.test(body)) throw new VoiceError('MODEL', `model ${MODEL} rejected — ${what}`, `check MODEL in build-voice.mjs against the ElevenLabs model list; stopped before any further clip`);
@@ -187,7 +187,8 @@ export async function build(o = {}) {
       const h = createHash('sha256').update(JSON.stringify({ voice: voiceId, body, endpoint: 'with-timestamps', format: FORMAT })).digest('hex').slice(0, 24);
       const file = cacheDir + h + '.webm', meta = cacheDir + h + '.json';
       used.add(h + '.webm'); used.add(h + '.json');
-      const known = existsSync(file) && existsSync(meta) ? JSON.parse(readFileSync(meta, 'utf8')) : null;
+      let known = null;   // a torn or unreadable .json is a cache miss: the clip is made again
+      if (existsSync(file) && existsSync(meta)) try { known = JSON.parse(readFileSync(meta, 'utf8')); } catch { known = null; }
       if (known && Array.isArray(known.t)) { st.hits++; return { file, ...known }; }   // a clip without sentence times (an A/B sample) is made again
       if (a.dry) throw new VoiceError('DRY_MISS', `--dry: no cached clip for step ${i + 1}.`, 'run without --dry to make the missing clips (this uses credits)');
       if (st.chars + text.length > a.budget) throw new VoiceError('BUDGET', `this run would send more than ${a.budget} characters (step ${i + 1} needs ${text.length} more).`, '--budget N to allow more on purpose, then ' + RESUME);
@@ -206,7 +207,7 @@ export async function build(o = {}) {
       renameSync(file + '.tmp', file);
       const dur = ffmpeg.duration(file);
       const info = { t: aligned ? times : offsets.map(o => +(dur * o / text.length).toFixed(2)), aligned, dur, billed };
-      writeFileSync(meta, JSON.stringify(info));   // cached now: a later failure does not lose this clip
+      writeFileSync(meta + '.tmp', JSON.stringify(info)); renameSync(meta + '.tmp', meta);   // cached now, atomically: a later failure does not lose this clip
       return { file, ...info };
     }
 

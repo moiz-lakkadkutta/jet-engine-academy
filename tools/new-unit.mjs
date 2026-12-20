@@ -59,7 +59,7 @@ export function parseBrief(md) {
     design: doS ? ((doS.head + '\n' + doS.body).match(/["“]([^"”]+)["”]/) || [])[1] || doS.head.replace(/^## (Do|Design task)\b[^:]*:?\s*/, '').trim() || null : null,
     deck,
     exit: (exit && (exit.body.match(/\bL[1-4]\b/) || [])[0]) || (md.match(/exit level \*\*(L[1-4])\*\*/i) || [])[1] || null,
-    review: review ? (/^none\b/i.test(review.body) ? [] : ticks(review.body).filter(x => /^[a-z]\d+\.[a-z0-9]+$/.test(x))) : [],
+    review: review ? (/^none\b/i.test(review.body) ? [] : ticks(review.body).filter(x => /^[a-z]\d+\.[A-Za-z][A-Za-z0-9]*$/.test(x))) : [],
     personas: pers ? [...new Set([...pers.body.matchAll(/\bP(\d+)\b/g)].map(m => 'P' + m[1]))] : null,
     primitives: prim == null ? null : /^none\b/i.test(prim) ? [] : ticks(prim).length ? ticks(prim) : ['?' + prim]
   };
@@ -150,22 +150,32 @@ function reviewPage(root, dir) {
 }
 
 /* ---------- write: temp folder, then rename ---------- */
-export function write(root, p, files, log = console.log) {
+export function write(root, p, files, log = console.log, failAt = null) {
   const home = root + p.dir, parent = path.dirname(home), tmp = path.join(parent, `.${p.b.id}.tmp-${process.pid}`), old = path.join(parent, `.${p.b.id}.old-${process.pid}`);
   const rp = reviewPage(root, p.dir);
   if (rp && rp.error) throw Object.assign(new Error(rp.error), { code: 'NEW_UNIT_REVIEW_PAGE' });
+  /* everything is written to temp files first; then three renames. A failure at any point puts the old unit back and leaves
+     the review page as it was (its rename is the last step). failAt plants a failure, for the self-test only. */
+  const fault = at => { if (failAt === at) throw new Error(`planted failure at ${at}`); };
+  let moved = false, placed = false;
   try {
     rmSync(tmp, { recursive: true, force: true });
     for (const [f, text] of Object.entries(files)) { mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true }); writeFileSync(path.join(tmp, f), text); }
     if (p.briefText) writeFileSync(path.join(tmp, 'brief.md'), p.briefText);
-    if (existsSync(home)) renameSync(home, old);
-    renameSync(tmp, home);
-    if (rp) { writeFileSync(root + REVIEW_PAGE + '.tmp', rp); renameSync(root + REVIEW_PAGE + '.tmp', root + REVIEW_PAGE); }
-    rmSync(old, { recursive: true, force: true });
+    if (rp) writeFileSync(root + REVIEW_PAGE + '.tmp', rp);
+    fault('before-swap');
+    if (existsSync(home)) { renameSync(home, old); moved = true; }
+    fault('after-move');
+    renameSync(tmp, home); placed = true;
+    fault('before-review');
+    if (rp) renameSync(root + REVIEW_PAGE + '.tmp', root + REVIEW_PAGE);
   } catch (e) {
-    if (!existsSync(home) && existsSync(old)) renameSync(old, home);   // put the old unit back
+    if (placed) rmSync(home, { recursive: true, force: true });          // take the new unit out
+    if (moved && existsSync(old)) renameSync(old, home);                  // and put the old one back
     throw e;
   } finally { rmSync(tmp, { recursive: true, force: true }); rmSync(root + REVIEW_PAGE + '.tmp', { force: true }); }
+  try { fault('old-rm'); rmSync(old, { recursive: true, force: true }); }   // done; a leftover dot-folder is skipped by kit/lesson/paths.mjs
+  catch (e) { log(`note: could not remove ${path.relative(root, old)} (${e.message}); delete it by hand`); }
   log(`wrote ${p.dir}: ${[...Object.keys(files), ...(p.briefText ? ['brief.md'] : [])].join(', ')}${rp ? `; added ${p.dir}skills.js to ${REVIEW_PAGE}` : ''}`);
 }
 
@@ -185,7 +195,7 @@ export function main(argv, root = REPO, log = console.log, err = console.error) 
   if (p.errs.length) {
     for (const e of p.errs) err(`${e.code}: ${e.what} · fix: ${e.fix}`);
     err(`new-unit: ${id} refused, ${p.errs.length} problem${p.errs.length > 1 ? 's' : ''}; nothing written`);
-    return ['NEW_UNIT_MODULE', 'NEW_UNIT_BRIEF'].includes(p.errs[0].code) && p.errs.length === 1 ? 2 : 1;
+    return p.errs.length === 1 && ['NEW_UNIT_ID', 'NEW_UNIT_MODULE', 'NEW_UNIT_BRIEF'].includes(p.errs[0].code) ? 2 : 1;   // usage errors: 2
   }
   p.briefText = readFileSync(path.resolve(brief), 'utf8');
   const files = render(p, new Date().toISOString().slice(0, 10));
@@ -250,9 +260,33 @@ async function selfTest() {
     writeFileSync(root + dir + 'marker.txt', 'old');
     r = run(['m9', '--brief', good, '--force']); t(r.code === 1 && existsSync(root + dir + 'marker.txt') && /NEW_UNIT_REVIEW_PAGE/.test(r.er[0]), 'a write that fails keeps the old unit: ' + r.er.join(' | '));
     writeFileSync(rp, keep);
+    // review #49: a failure at any step of the swap puts the old unit back and leaves the review page as it was
+    const lessons = root + 'modules/05-turbomachinery/lessons/', dots = () => readdirSync(lessons).filter(d => d.startsWith('.'));
+    for (const at of ['before-swap', 'after-move', 'before-review']) {
+      writeFileSync(rp, keep.replace(`, '${dir}skills.js'`, ''));          // so this write must also edit the review page
+      const rpBefore = readFileSync(rp, 'utf8'); writeFileSync(root + dir + 'marker.txt', 'old');
+      const pl = plan(root, 'm9', { brief: good, force: true }); pl.briefText = readFileSync(good, 'utf8');
+      let threw = null; try { write(root, pl, render(pl, '2026-12-20'), () => {}, at); } catch (e) { threw = e.message; }
+      t(threw && existsSync(root + dir + 'marker.txt') && readFileSync(rp, 'utf8') === rpBefore && !existsSync(rp + '.tmp') && !dots().length,
+        `a failure ${at}: the old unit is back, the review page unchanged, no temp left (${threw || 'did not throw'}; ${dots().join(' ')})`);
+    }
+    writeFileSync(rp, keep);
+    { // the old copy cannot be removed: the write still stands, and check.mjs skips the leftover dot-folder
+      const pl = plan(root, 'm9', { brief: good, force: true }); pl.briefText = readFileSync(good, 'utf8'); const notes = [];
+      write(root, pl, render(pl, '2026-12-20'), s => notes.push(s), 'old-rm');
+      const left = dots(), ck = spawnSync(process.execPath, [root + 'docs/lessons/check.mjs'], { cwd: root, encoding: 'utf8' });
+      t(!existsSync(root + dir + 'marker.txt') && left.length === 1 && notes.some(n => /could not remove/.test(n)) && ck.status === 0 && /5 lessons \(2 under/.test(ck.stdout),
+        `a leftover ${left[0]} is reported and skipped by check.mjs (moduleUnits): ${ck.stdout.trim().split('\n').pop()}`);
+      for (const d of left) rmSync(lessons + d, { recursive: true, force: true });
+    }
+    // review #49: a bad unit id is a usage error (exit 2); review ids may be camelCase
+    for (const bad of ['M9', 'm', 'm9x', '9m']) { r = run([bad, '--brief', good]); t(r.code === 2 && /^NEW_UNIT_ID/.test(r.er[0]), `bad unit id "${bad}": NEW_UNIT_ID, exit 2`); }
+    t(parseBrief(readFileSync(good, 'utf8').replace(/\n## Review\n\n[^\n]*/, '\n## Review\n\n`t1.dT`, `f1.tip`')).review.join() === 't1.dT,f1.tip', 'a camelCase review id (t1.dT) is read');
     // optional: the browser half of the gate, when Playwright is installed in the source checkout
     if (process.argv.includes('--browser')) {
-      const nm = REPO + 'tools/qa/node_modules', alt = '/Users/moizp/jet/jet-engine-academy/tools/qa/node_modules';
+      /* in a git worktree Playwright lives in the main checkout: git's common dir is <main>/.git */
+      const common = path.resolve(REPO, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: REPO, encoding: 'utf8' }).trim());
+      const nm = REPO + 'tools/qa/node_modules', alt = path.dirname(common) + '/tools/qa/node_modules';
       const src = existsSync(nm) ? nm : existsSync(alt) ? alt : null;
       if (!src) t(false, 'QA_NO_BROWSER: no tools/qa/node_modules to run the lessons gate');
       else {

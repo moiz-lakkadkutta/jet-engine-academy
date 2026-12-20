@@ -10,7 +10,8 @@ if (!LESSON_RUNTIME) throw new Error('kit/lesson/paths.mjs: no LESSON_RUNTIME in
 export const PATHS_TAG = '../../../../kit/lesson/paths.js';
 /* runtime scripts a node check loads, in page order, before any skills file */
 export const RUNTIME_SCRIPTS = ['player.js', 'skills-runtime.js'].map(f => LESSON_RUNTIME + f);
-const dirs = p => existsSync(ROOT + p) ? readdirSync(ROOT + p, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort() : [];
+/* folders, without dot-folders (a factory's temp or leftover copy is not a unit) */
+const dirs = p => existsSync(ROOT + p) ? readdirSync(ROOT + p, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('.')).map(d => d.name).sort() : [];
 // units in the final layout: every folder modules/NN-name/lessons/<unit>/ (each must be a unit)
 export const moduleUnits = () => dirs('modules').flatMap(m => dirs(`modules/${m}/lessons`).map(u => `modules/${m}/lessons/${u}/`));
 /* units still in the old layout: docs/lessons/<area>/<unit>/ with a lesson.js */

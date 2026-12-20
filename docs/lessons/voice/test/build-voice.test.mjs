@@ -146,6 +146,17 @@ try {
   { const t = await run({ plan: [], steps: 1 });   // no header → billed = characters sent
     ok(t.out.some(l => /characters sent 37; credits used 18\.5 of reserve 10000 \(9981\.5 left\)/.test(l)), 'i: default reserve, billed falls back to characters', t.out.join(' | ')); }
 
+  // (j) review #49: a key that straddles the 300-character cut is still scrubbed (scrub first, then cut)
+  { const t = await run({ plan: [{ status: 400, body: 'x'.repeat(290) + KEY + ' echoed back' }], steps: 1 });
+    ok(t.r.code === 'API' && !t.errs.concat(t.out).some(l => l.includes(KEY.slice(0, 10))), 'j: a key across the cut is never printed, not even in part', t.errs.join(' | ').slice(-80)); }
+  // (k) review #49: the cache's .json is written atomically, and a torn one is a miss, not a crash
+  { const t = await run({ plan: [200, 200], steps: 2 }), dir = t.dir;
+    const metas = readdirSync(dir).filter(f => /^[0-9a-f]{24}\.json$/.test(f));
+    ok(t.r.ok && metas.length === 2 && !readdirSync(dir).some(f => f.endsWith('.tmp')), 'k: two .json written, no .tmp left', readdirSync(dir).join(' '));
+    writeFileSync(dir + metas[0], '{"t":[0,1.2');   // a write cut off half way
+    const t2 = await run({ plan: [200], steps: 2, dir });
+    ok(t2.r.ok && t2.fetch.calls.length === 1 && JSON.parse(readFileSync(dir + metas[0], 'utf8')).t.length === 2, 'k: the torn .json is a cache miss: 1 clip made again, 1 hit', JSON.stringify(t2.r) + ' ' + t2.errs.join(' | ')); }
+
   // (h) the dummy key never appears in anything printed, though a response echoed it; it was sent only as the header
   ok(!allOut.some(l => l.includes(KEY)), 'h: key never printed', allOut.find(l => l.includes(KEY)));
   ok(!allOut.some(l => /xi-api-key/i.test(l)), 'h: request header never printed');

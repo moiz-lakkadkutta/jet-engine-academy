@@ -120,20 +120,23 @@ export function plan(root, o) {
 export function parseReply(text, id, novice) {
   const all = [...String(text ?? '').matchAll(/^=== PANEL RESULT ===\s*$([\s\S]*?)^=== END PANEL RESULT ===\s*$/gm)];
   if (!all.length) return { ok: false, cause: 'no result block in the reply' };
-  const lines = all.at(-1)[1].split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('```'));
+  /* list and quote markers and bold keys are tolerated ("- finding:", "> stuck:", "**finding:**"); a line that still names a
+     finding, a stuck point or a first try but does not parse makes the reply unusable, so nothing is dropped silently */
+  const norm = l => { l = l.replace(/^(?:[-*+>]\s*)+/, '').trim(); const m = /^([*_`\s]*[a-z][a-z ]*?[*_`\s]*):\s*(?:[*_`]+\s*)?(.*)$/i.exec(l); return m ? m[1].replace(/[*_`]/g, '').trim() + ': ' + m[2].replace(/^[*_`]+\s*/, '') : l; };
+  const lines = all.at(-1)[1].split('\n').map(l => norm(l.trim())).filter(l => l && !l.startsWith('```'));
   const field = (l, k) => l.toLowerCase().startsWith(k + ':') ? l.slice(k.length + 1).trim() : null;
   const r = { persona: id, scores: null, findings: [], exit: null, firstTry: [], stuck: [] };
-  let sawFinding = false, sawStuck = false;
+  let sawFinding = false, sawStuck = false, sawPersona = false, sawNone = false;
   for (const l of lines) {
     let v;
-    if ((v = field(l, 'persona')) !== null) { if (v.toLowerCase() !== id.toLowerCase()) return { ok: false, cause: `result block is for "${v}", not ${id}` }; }
+    if ((v = field(l, 'persona')) !== null) { sawPersona = true; if (v.toLowerCase() !== id.toLowerCase()) return { ok: false, cause: `result block is for "${v}", not ${id}` }; }
     else if ((v = field(l, 'scores')) !== null) {
       const s = {};
       for (const part of v.split('|')) { const m = /^\s*([a-z ]+?)\s*:?\s*(\d+(?:\.\d+)?)\s*$/i.exec(part); if (m) s[m[1].toLowerCase()] = Number(m[2]); }
       if (!SCORES.every(k => s[k] >= 1 && s[k] <= 10)) return { ok: false, cause: `scores line unreadable: "${v}" (need ${SCORES.join(', ')}, each 1–10)` };
       r.scores = SCORES.map(k => s[k]);
     } else if ((v = field(l, 'finding')) !== null) {
-      sawFinding = true; if (/^none\.?$/i.test(v)) continue;
+      sawFinding = true; if (/^none\.?$/i.test(v)) { sawNone = true; continue; }
       const f = v.split(/\s+\|\s+/);
       const sev = SEVERITIES.find(s => s.toLowerCase() === (f[0] || '').trim().toLowerCase());
       if (!sev || f.length < 4) return { ok: false, cause: `finding row unreadable: "${v.slice(0, 80)}" (need severity | step | what | fix)` };
@@ -143,7 +146,10 @@ export function parseReply(text, id, novice) {
       r.exit = v.toLowerCase().startsWith('y') ? 'yes' : 'no';
     } else if ((v = field(l, 'first try')) !== null) r.firstTry.push(v);
     else if ((v = field(l, 'stuck')) !== null) { sawStuck = true; if (!/^none\.?$/i.test(v)) r.stuck.push(v); }
+    else if (/\bfinding\b|\bstuck\b|\bfirst try\b/i.test(l)) return { ok: false, cause: `line not in the result format: "${l.slice(0, 80)}" (finding:, stuck: and first try: lines start with their key)` };
   }
+  if (!sawPersona) return { ok: false, cause: 'no persona line' };
+  if (sawNone && r.findings.length) return { ok: false, cause: '"finding: none" next to real findings' };
   if (!r.scores) return { ok: false, cause: 'no scores line' };
   if (!sawFinding) return { ok: false, cause: 'no finding lines (write "finding: none" when there are none)' };
   if (novice) {
@@ -195,17 +201,18 @@ export function renderRound({ round, attempt, date, model, hash, status, results
 
 /* one persona: up to 1 + MAX_RETRIES attempts. A thrown error (the runner itself broke) is not a failed attempt: it ends
    the run before panel.md is touched. */
-async function runPersona(p, { runAgent, model, stateFile }) {
+async function runPersona(p, { runAgent, model, stateFile }) {   // the saved state records the model, so --resume never mixes models
   let cost = 0, cause = 'not run', attempts = 0;
   for (; attempts < 1 + MAX_RETRIES;) {
     attempts++;
     if (isFable(model)) throw new PanelError('FABLE', 'refusing to start an agent on Fable', '--model opus or sonnet');
     const r = await runAgent({ persona: p.id, prompt: p.prompt, model });
     cost += Number(r?.costUSD) || 0;
+    if (r?.fatal === 'FABLE') throw new PanelError('FABLE', `${p.id}'s agent ran on Fable (${r.error}); the round is void`, 'remove the model remap (ANTHROPIC_*_MODEL, settings.json "model" or "env") and run again', 1);
     if (!r?.ok) { cause = `agent failed: ${r?.error || 'no reason given'}`; continue; }
     const parsed = parseReply(r.text, p.id, p.novice);
     if (!parsed.ok) { cause = `unusable reply: ${parsed.cause}`; continue; }
-    const out = { id: p.id, ok: true, result: parsed.result, attempts, cost, hash: p.hash };
+    const out = { id: p.id, ok: true, result: parsed.result, attempts, cost, hash: p.hash, model };
     writeAtomic(stateFile, JSON.stringify({ ...out, text: r.text }, null, 1) + '\n');
     return out;
   }
@@ -235,8 +242,8 @@ export async function main(argv, deps = {}) {
       const stateFile = `${sdir}${p.id}.json`;
       if (o.resume && existsSync(stateFile)) {
         const s = JSON.parse(readFileSync(stateFile, 'utf8'));
-        if (s.ok && s.hash === p.hash) { log(`  ${p.id}: resumed from ${P.stateDir}round-${round}/${p.id}.json`); results.push({ ...s, text: undefined, cost: 0, attempts: 0, reused: true }); continue; }
-        log(`  ${p.id}: saved result is for another prompt (${s.hash}), running again`);
+        if (s.ok && s.hash === p.hash && s.model === o.model) { log(`  ${p.id}: resumed from ${P.stateDir}round-${round}/${p.id}.json`); results.push({ ...s, text: undefined, cost: 0, attempts: 0, reused: true }); continue; }
+        log(`  ${p.id}: saved result is for another ${s.hash !== p.hash ? `prompt (${s.hash})` : `model (${s.model || 'unknown'})`}, running again`);
       }
       log(`  ${p.id}: running on ${o.model}`);
       const r = await runPersona(p, { runAgent, model: o.model, stateFile });
@@ -265,6 +272,8 @@ export async function main(argv, deps = {}) {
 
 /* the real runner: one headless Claude Code agent per persona, in its own empty working directory (its own browser and
    saved progress), the repository readable through --add-dir. Never throws: every failure is { ok: false, error }. */
+/* the agent's environment, without the variables that remap a model alias (a remap could put "opus" on Fable) */
+export const agentEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(?:ANTHROPIC_MODEL|ANTHROPIC_DEFAULT_[A-Z_]*_MODEL|ANTHROPIC_SMALL_FAST_MODEL|CLAUDE_CODE_SUBAGENT_MODEL)$/.test(k)));
 export function claudeAgent({ persona, prompt, model }) {
   if (isFable(model) || !MODELS.includes(model)) return Promise.resolve({ ok: false, error: `model ${model} refused`, costUSD: 0 });
   const cwd = join(tmpdir(), `jet-panel-${persona}-${process.pid}-${Date.now()}`), minutes = Number(process.env.PANEL_TIMEOUT_MIN) || 45;
@@ -275,7 +284,7 @@ export function claudeAgent({ persona, prompt, model }) {
     let child;
     try {
       child = spawn('claude', ['-p', prompt, '--model', model, '--output-format', 'json', '--add-dir', ROOT,
-        '--allowedTools', 'Bash', 'Read', 'Glob', 'Grep', '--disallowedTools', 'Agent', 'mcp__claude-in-chrome'], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+        '--allowedTools', 'Bash', 'Read', 'Glob', 'Grep', '--disallowedTools', 'Agent', 'mcp__claude-in-chrome'], { cwd, env: agentEnv(), stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (e) { return fin({ ok: false, error: `could not start claude: ${e.message}`, costUSD: 0 }); }
     timer = setTimeout(() => child.kill('SIGTERM'), minutes * 60e3);
     child.stdout.on('data', d => out += d); child.stderr.on('data', d => errText += d);
@@ -285,6 +294,8 @@ export function claudeAgent({ persona, prompt, model }) {
       const costUSD = Number(j?.total_cost_usd) || 0;
       if (sig) return fin({ ok: false, error: `killed by ${sig}${sig === 'SIGTERM' ? ` after ${minutes} min (PANEL_TIMEOUT_MIN)` : ''}`, costUSD });
       if (!j) return fin({ ok: false, error: `exit ${code}, no JSON result (${(errText || out).trim().split('\n')[0].slice(0, 120)})`, costUSD });
+      const fable = Object.keys(j.modelUsage || {}).find(k => isFable(k));   // a remap the env strip cannot see (settings.json)
+      if (fable) return fin({ ok: false, fatal: 'FABLE', error: `modelUsage names ${fable}`, costUSD });
       if (j.is_error || j.subtype !== 'success') return fin({ ok: false, error: `agent ${j.subtype || 'error'}: ${String(j.result || '').slice(0, 120)}`, costUSD });
       fin({ ok: true, text: String(j.result || ''), costUSD });
     });

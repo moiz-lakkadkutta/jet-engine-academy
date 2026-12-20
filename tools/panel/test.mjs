@@ -7,7 +7,8 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { main, parseReply, readRounds, ROOT, CORE, NOVICE } from '../panel.mjs';
+import { chmodSync } from 'node:fs';
+import { main, parseReply, readRounds, ROOT, CORE, NOVICE, claudeAgent, agentEnv } from '../panel.mjs';
 
 const UNIT = 'modules/05-test/lessons/t1/';
 /* a valid reply; opts: findings [[severity, step, what, fix]], exit 'yes'|'no', persona override */
@@ -179,6 +180,55 @@ export async function selfTest() {
       const r8 = await run(root, ['--unit', 't1', '--bogus'], f);
       t('unknown option → PANEL_USAGE', r8.code === 2 && /^PANEL_USAGE/.test(r8.err));
       t('nothing ran', f.calls.length === 0);
+    }],
+    ['review #49: a Blocker written as a list item, bold or quoted is never dropped', async root => {
+      const base = reply('P4', { findings: [['Blocker', 'step 3', 'wrong sign', 'fix the sign']] });
+      for (const [how, line] of [['"- finding:"', '- finding: Blocker | step 3 | wrong sign | fix the sign'], ['"**finding:**"', '**finding:** Blocker | step 3 | wrong sign | fix the sign'], ['"> finding:"', '> finding: Blocker | step 3 | wrong sign | fix the sign'], ['"* **Finding**:"', '* **Finding**: Blocker | step 3 | wrong sign | fix the sign']]) {
+        const p = parseReply(base.replace('finding: Blocker | step 3 | wrong sign | fix the sign', line), 'P4', false);
+        t(`${how} parses as the Blocker`, p.ok && p.result.findings.length === 1 && p.result.findings[0].severity === 'Blocker', JSON.stringify(p));
+      }
+      const odd = parseReply(base.replace('finding: Blocker | step 3 | wrong sign | fix the sign', 'Finding (blocker) wrong sign at step 3'), 'P4', false);
+      t('a finding line out of format makes the reply unusable', !odd.ok && /not in the result format/.test(odd.cause), JSON.stringify(odd));
+      const none = parseReply(base.replace('finding: Blocker', 'finding: none\nfinding: Blocker'), 'P4', false);
+      t('"finding: none" next to a real finding is refused', !none.ok && /finding: none/.test(none.cause));
+      const nop = parseReply(base.replace('persona: P4\n', ''), 'P4', false);
+      t('the persona line is required', !nop.ok && /no persona line/.test(nop.cause));
+      const nv = reply(NOVICE, { exit: 'no' });
+      const st = parseReply(nv.replace('stuck: Do task', '- **stuck**: Do task'), NOVICE, true);
+      t('a bold, listed stuck line parses', st.ok && st.result.stuck.length === 1, JSON.stringify(st));
+      const st2 = parseReply(nv.replace('stuck: Do task | slider never passed', 'I got stuck on the Do task'), NOVICE, true);
+      t('a stuck point out of format makes the novice reply unusable', !st2.ok && /not in the result format/.test(st2.cause));
+      const ft = parseReply(nv.replace('first try: Watch step 4', 'First try at Watch step 4'), NOVICE, true);
+      t('a first-try line out of format makes the novice reply unusable', !ft.ok && /not in the result format/.test(ft.cause));
+      // end to end: P4 reports its Blocker as a list item every time; the round must FAIL, not PASS
+      const f = fake({ P4: [reply('P4').replace('finding: none', '- finding: Blocker | step 3 | wrong sign | fix the sign')] }), r = await run(root, ['--unit', 't1'], f);
+      t('a listed Blocker fails the round', r.code === 1 && /attempt 1: FAIL ·/.test(r.out) && /Blocker/.test(r.md), r.out);
+    }],
+    ['review #49: Fable through a model remap is refused', async root => {
+      const bin = tree2(), log = bin + 'env.log';
+      writeFileSync(bin + 'claude', `#!/usr/bin/env node\nconst fs = require('fs');\nfs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(Object.keys(process.env).filter(k => /^(ANTHROPIC_MODEL|ANTHROPIC_DEFAULT_\\w*_MODEL|ANTHROPIC_SMALL_FAST_MODEL|CLAUDE_CODE_SUBAGENT_MODEL)$/.test(k))) + '\\n');\nconst mu = process.env.FAKE_MODEL_USAGE ? { [process.env.FAKE_MODEL_USAGE]: {} } : { 'claude-opus-5': {} };\nprocess.stdout.write(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'hi', total_cost_usd: 0.1, modelUsage: mu }));\n`);
+      chmodSync(bin + 'claude', 0o755);
+      const keep = { ...process.env };
+      try {
+        Object.assign(process.env, { PATH: bin + ':' + process.env.PATH, ANTHROPIC_DEFAULT_OPUS_MODEL: 'claude-fable-5', ANTHROPIC_MODEL: 'claude-fable-5', ANTHROPIC_SMALL_FAST_MODEL: 'claude-fable-5', CLAUDE_CODE_SUBAGENT_MODEL: 'claude-fable-5', ANTHROPIC_DEFAULT_SONNET_MODEL: 'claude-fable-5' });
+        t('agentEnv strips every alias remap', Object.keys(agentEnv()).every(k => !/^(ANTHROPIC_MODEL|ANTHROPIC_DEFAULT_\w*_MODEL|ANTHROPIC_SMALL_FAST_MODEL|CLAUDE_CODE_SUBAGENT_MODEL)$/.test(k)));
+        const ok = await claudeAgent({ persona: 'P1', prompt: 'x', model: 'opus' });
+        const seen = JSON.parse(readFileSync(log, 'utf8').trim().split('\n').pop());
+        t('the fake claude saw no model remap in its environment', ok.ok && seen.length === 0, JSON.stringify({ ok, seen }));
+        process.env.FAKE_MODEL_USAGE = 'claude-fable-5-20261201';
+        const bad = await claudeAgent({ persona: 'P1', prompt: 'x', model: 'opus' });
+        t('modelUsage naming Fable → fatal FABLE', !bad.ok && bad.fatal === 'FABLE', JSON.stringify(bad));
+        const n0 = readFileSync(log, 'utf8').trim().split('\n').length;
+        const r = await run(root, ['--unit', 't1'], { runAgent: claudeAgent });
+        const n1 = readFileSync(log, 'utf8').trim().split('\n').length;
+        t('a Fable run stops the round at once: PANEL_FABLE, no retry, panel.md not written', r.code === 1 && /^PANEL_FABLE/.test(r.err) && n1 - n0 === 1 && r.md === null, JSON.stringify({ code: r.code, err: r.err, calls: n1 - n0 }));
+      } finally { for (const k of Object.keys(process.env)) if (!(k in keep)) delete process.env[k]; Object.assign(process.env, keep); }
+    }],
+    ['review #49: --resume never reuses a result from another model', async root => {
+      const f = fake({ P2: [{ ok: false, error: 'boom' }] }), r1 = await run(root, ['--unit', 't1', '--model', 'sonnet'], f);
+      t('round 1 on sonnet is INCOMPLETE', r1.code === 1 && /INCOMPLETE/.test(r1.out));
+      const g = fake(), r2 = await run(root, ['--unit', 't1', '--model', 'opus', '--resume'], g);
+      t('resume on opus reruns every persona', g.calls.length === ALL.length && /another model \(sonnet\)/.test(r2.out), `${g.calls.length} calls`);
     }],
     ['prompt hash changes with the template and with the persona', async root => {
       const a = await run(root, ['--unit', 't1', '--dry-run'], fake());
