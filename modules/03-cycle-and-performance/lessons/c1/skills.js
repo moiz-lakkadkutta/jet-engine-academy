@@ -17,7 +17,7 @@ S['c1.net'] = {
     const k = pv('c1.net', ['turbojet', 'jetski', 'hose', 'rocket', 'drone', 'mdot', 'vjet'], o);
     if (k === 'turbojet' || k === 'jetski') {
       const tj = k === 'turbojet';
-      const m = tj ? span(r, 20, 120, 1) : span(r, 200, 350, 5), V0 = tj ? span(r, 150, 260, 1) : span(r, 8, 16, 1), Vj = tj ? span(r, 480, 900, 5) : span(r, 26, 35, 1);   // a jet-ski adds at most about 200 kW to its water
+      const m = tj ? span(r, 20, 120, 1) : span(r, 200, 350, 5), V0 = tj ? span(r, 150, 260, 1) : span(r, 8, 16, 1), Vj = tj ? span(r, 480, 800, 5) : span(r, 26, 35, 1);   // a jet-ski adds at most about 200 kW to its water
       const Fg = m * Vj, Fr = m * V0, F = Fg - Fr;
       const ctx = tj ? `A turbojet at cruise swallows ${sig(m)} kg/s of air while flying at ${sig(V0)} m/s, and throws it out at ${sig(Vj)} m/s (ignore the fuel). What is its net thrust, in kN?`
         : `A jet-ski’s pump takes in ${sig(m)} kg/s of water through the hull while the craft moves at ${sig(V0)} m/s, and throws it out of the back at ${sig(Vj)} m/s. What is the net thrust, in kN?`;
@@ -42,11 +42,11 @@ S['c1.net'] = {
           hints: ['Ram drag is the momentum of what the engine takes in from outside. What does a rocket take in?', 'F = ṁVj, with ṁ in kg/s and Vj in m/s, then ÷ 1,000.'],
           sense: 'No ram drag, so a rocket’s thrust hardly changes with speed. That is why rockets suit very high speeds and jets do not.' };
       }
-      const hose = k === 'hose', m = hose ? span(r, 4, 16, 0.5) : span(r, 3, 14, 0.5), Vj = hose ? span(r, 18, 35, 1) : span(r, 12, 32, 1), F = m * Vj;
-      return { m: 'still', ctx: hose ? `A firefighter holds a hose that throws ${sig(m)} kg/s of water at ${sig(Vj)} m/s. The firefighter stands still, and the water creeps along the wide hose so slowly that its incoming speed can be taken as zero. How hard does the hose push back on their hands, in N?`
+      const hose = k === 'hose', m = hose ? span(r, 4, 12, 0.5) : span(r, 3, 14, 0.5), Vj = hose ? span(r, 18, 35, 1) : span(r, 12, 32, 1), F = m * Vj;
+      return { m: 'still', ctx: hose ? `A firefighter holds a hose that throws ${sig(m)} kg/s of water at ${sig(Vj)} m/s. The firefighter stands still. Use the firefighters’ rule of thumb: the nozzle reaction is ṁVj (the water already moving in the hose is ignored). How hard does the hose push back on their hands, in N?`
         : `A delivery drone hovers on one ducted fan that pulls in still air and throws ${sig(m)} kg/s of it down at ${sig(Vj)} m/s. What thrust holds it up, in N?`,
         givens: [['mass flow ṁ', m, 'kg/s'], ['jet speed Vj', Vj, 'm/s']],
-        steps: [{ label: 'Speed of what comes in, V₀', show: hose ? 'The water comes from a still pipe end: V₀ = 0' : 'Hovering, the air arrives from rest: V₀ = 0', v: 0, unit: 'm/s', tol: 0.001 },
+        steps: [{ label: 'Speed of what comes in, V₀', show: hose ? 'By the rule of thumb, the water in the hose counts as arriving at rest: V₀ = 0' : 'Hovering, the air arrives from rest: V₀ = 0', v: 0, unit: 'm/s', tol: 0.001 },
                 { label: 'Thrust ṁ(Vj − V₀)', show: `${sig(m)} kg/s × (${sig(Vj)} − 0) m/s`, v: F, unit: 'N' }],
         ask: 'Thrust F', ans: F, unit: 'N', tol: rel(F, 0.006),
         traps: [[F / 1000, 'The question asks for newtons: kg/s × m/s is already N.'], [m * Vj * Vj / 2, 'That is power (½ṁVj², in W), not force. Force is ṁ × Vj.'], [m * Vj * 9.81, 'No g here: kg/s × m/s is already a force in newtons.']],

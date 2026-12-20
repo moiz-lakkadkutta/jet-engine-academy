@@ -45,7 +45,7 @@ const XR = 440;                 // the forces start at the right and the thrust 
     ${cue(2, 2, `<rect x="${xb}" y="${yP - 14}" width="${LI.toFixed(1)}" height="28" class="bar fwd" opacity=".8"/>${txt(xb, yP - 22, `Ps₁₉ ${f(C.A.PS19 / 1000, 1)} kPa`, 'fwd')}
       <rect x="${xb}" y="${yO - 14}" width="${LO.toFixed(1)}" height="28" class="bar drag" opacity=".8"/>${txt(xb, yO + 40, `P₀ ${f(C.P0 / 1000, 1)} kPa`, 'drag')}
       <line x1="${xb + LO}" y1="${yP - 30}" x2="${xb + LO}" y2="${yO + 14}" class="ax"/>
-      <rect x="${(xb + LO).toFixed(1)}" y="${yP - 14}" width="${(LI - LO).toFixed(1)}" height="28" class="a bar"/>${txt(xb + LI + 6, yP + 52, `+${f(dP / 1000, 1)}`, 'a', 'end')}`)}
+      <rect x="${(xb + LO).toFixed(1)}" y="${yP - 14}" width="${(LI - LO).toFixed(1)}" height="28" class="a bar"/>${txt(xb + LI + 6, yP + 52, `+${f(dP / 1000, 1)} kPa`, 'a', 'end')}`)}
     ${cue(3, 3, `<line x1="${X}" y1="${Y0}" x2="${X}" y2="${Y1}" class="a" stroke-width="5" stroke-dasharray="8 5"/>${txt(X + 6, Y1 + 50, `exit area A₁₉ ${f(C.A.A19, 2)} m²`, 'a', 'middle')}`)}`, { h: 290 });
 }
 

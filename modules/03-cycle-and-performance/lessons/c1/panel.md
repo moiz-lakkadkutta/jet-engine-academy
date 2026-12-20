@@ -59,3 +59,73 @@ The panel is P1, P2, P4, P5 and P6 (core), plus P8 (whole-engine performance) an
 | 30 | Low | P8 | Unit | SFC and specific thrust of ESN 011 are never computed. | **Deferred** to c3 (propulsive efficiency, SFC). Noted for the owner. |
 | 31 | Low | P1 | Check | Check 2 (f1.rel, a relative-flow angle) feels off-topic and needs arctan. | **Owner question:** keep f1.rel as the "ride with the engine" prerequisite, or swap it. |
 | 32 | Low | P1, P8 | Watch / Do | 40.1 kN by hand against 40.05 kN from the model. | **No change.** The step 11 why explains it ("the same, to rounding"). |
+
+## Round 2 (20:20–20:28): P4, P6, P2 re-test the round-1 fixes
+
+**Scores:**
+
+| Tester | Clarity | Depth | Engagement | Would come back | Trust |
+|---|---|---|---|---|---|
+| P4 | 8 | 7 | 7 | 7 | 8 (up from 6) |
+| P6 | 8 | 7 | 7 | 6 | 8 |
+| P2 | 8 | 7 | 6 | 5 | 6 |
+
+**Round-1 fixes:**
+- **Verified by P4:**
+  - #1: ρVA matches ṁ within 0.5 % on 15 sampled problems.
+  - #2: the Watch wording.
+  - #3, #24, #25.
+  - #9: the ratio checks out, 395.1 ÷ 34.4 = 11.48.
+- **Verified by P6:**
+  - #7 (b–f).
+  - #8, #9, #23.
+- **Verified by P2:** #8, #23.
+
+| # | Severity | Persona | Step / skill | Finding | Fix |
+|---|---|---|---|---|---|
+| 33 | High | P4 | Watch 1, hook, unit-page intro | "momentum they carry out each second" was called 133.8 kN, but that figure is gross thrust: 124.3 kN of momentum plus the 9.5 kN pressure term. The unit page still said "nozzles push", and "wing" where the Watch says "pylon". | **Fixed.** "Its jets give 133.8 kilonewtons of gross thrust, mostly from the air they throw out of the back." The `more` adds "plus a small pressure push you meet later". The intro now reads "ESN 011’s jets give 133.8 kN of gross thrust, yet the pylon that holds it feels only 40.1 kN". |
+| 34 | High | P6 | c1.net rocket at the own stage | The named rocket ram-drag trap lived only on the guided step, and the rocket can arrive unguided. | **Fixed.** The trap is now also on the final answer. |
+| 35 | High | P2 | Every numeric answer | "31.04 N" was marked right for a kN answer: the number reader ignores typed units. | **Runtime: KCR-J.** It needs a unit-aware reader. |
+| 36 | High | P2 | Watch 4, c1.derive | "Vo" (the letter o) gets the turbomachinery P/ṁ message. | **Runtime: KCR-C** (as #6). The fix should also add a "use V₀ (zero), not the letter o" message. |
+| 37 | Low | P4 | c1.net jet-ski, hose | The jet-ski added up to 323 kW to its water, and the hose reached 1.35 kN (a fixed monitor, not a handline). | **Fixed.** Jet-ski ṁ is 200–350 kg/s, Vj ≤ 35 m/s, V₀ 8–16 m/s, so at most about 200 kW. Hose ṁ ≤ 16 kg/s and Vj ≤ 35 m/s. The sense line no longer claims "a few kN". |
+| 38 | Low | P4 | c1.pres | "Small turbojet" was used up to 80 kg/s, and the area was sized from the air alone. | **Fixed:** "A turbojet’s choked nozzle", with A sized from ṁ₀(1 + f). |
+| 39 | Low | P4 | Watch 5 `more` | It said "At take-off the aircraft stands still". | **Fixed:** "At the start of the take-off run … (the static rating)". |
+| 40 | Low | P4 | Watch 9 picture | The "Mach 1" label sat upstream. | **Fixed:** "Mach 1 at exit" now sits at the exit plane. |
+| 41 | Low | P2, P6 | c1.net guided; Watch 8, 10 | Ram drag worked with Vj, ṁ × V₁₉ for the ram drag, and Ps₁₉ alone all got generic feedback. | **Fixed.** Named traps for each. |
+| 42 | Low | P2, P6 | Watch 3, 5, 11 pictures | "ṁ at V₀" and "ram drag" collided with the box; "kN, forward is to the left" read as clipped. | **Fixed.** The inflow labels sit below the box; the header reads "Forces in kN (forward is to the left)". |
+| 43 | Low | P2 | Do | "every slider position", while the phone shows buttons too. | **Fixed:** "every jet speed you try". |
+| 44 | Low | P6, P2 | Watch 2, 11 | The guess's correct option echoes the narration; step 11 is a signed sum of given terms. | **No change.** The guess step is a hook (never marked); step 11 is the deliberate "add with signs" beat after steps 7, 8 and 10. Noted for the owner. |
+| 45 | Low | P2 | Phone layout | Empty space under short pictures; the step 2 card sits partly under the control bar; long scrolls. | **Runtime layout: KCR-I.** |
+| 46 | Low | P2 | Watch 6 | The station numbers 19 and 9 are unexplained on screen. | **No change.** The step 6 `more` defines them, and so do the unit page's symbols list. |
+| 47 | — | P2 | Unit page | "A is not defined" at skills.js:177. | **Not a learner issue.** P2 loaded the page during a 1-minute window while the lane was mid-edit. The error was fixed before the commit, and check.mjs and the unit-page test cover it. |
+
+## Round 3, final (20:30–20:36): P4, P6 verify
+
+**Scores:**
+
+| Tester | Clarity | Depth | Engagement | Would come back | Trust |
+|---|---|---|---|---|---|
+| P4 | 9 | 8 | 8 | 8 | 9 |
+| P6 | 8 | 8 | 7 | 7 | 8 |
+
+**Round-2 fixes:** P4 verified #33, #37, #38, #39 and #40. P6 verified #34, #41 and #42.
+
+**Neither tester reported a blocker or a major.**
+
+| # | Severity | Persona | Step / skill | Finding | Fix |
+|---|---|---|---|---|---|
+| 48 | Low | P4 | c1.net hose | "Water creeps along the hose so slowly…" is physically wrong: a handline's water moves at 8–10 m/s. 16 kg/s was also too much for a handline. | **Fixed.** The text now gives the firefighters' rule of thumb: the nozzle reaction is ṁVj, ignoring the water already moving in the hose. ṁ is now ≤ 12 kg/s. |
+| 49 | Low | P4 | Watch 1 `more` | A "small pressure push" contradicted step 10's "nearly a quarter of the net". | **Fixed:** "small beside the gross thrust, but nearly a quarter of the net". |
+| 50 | Low | P4 | Watch 9 picture | The "+3.3" label had no unit. | **Fixed:** "+3.3 kPa". |
+| 51 | Nit | P4 | Watch 1 `more` | "the push it feels is the push the aircraft gets" sat next to the nacelle-drag caveat. | **Fixed:** "close to the push the aircraft gets". |
+| 52 | Nit | P4 | c1.net turbojet | Vj of up to 900 m/s is high for a dry turbojet. | **Fixed:** capped at 800 m/s. |
+| 53 | Low | P6 | Watch 10 | 9.5 typed twice gets "Close" twice, and the learner can't finish. | **Runtime: KCR-A** (as #4). The KCR asks to accept the answer, or show the 3-figure value, after a second rounded answer. |
+| 54 | Low | P6 | c1.net rocket | The rocket message gives the answer away and never asks the learner why. | **No change for now.** The learner still has to type ṁVj. A retrieval question is an owner question (it fits the review page). |
+| 55 | Low | P6 | Watch 11 picture | P6 thought the arrows were not to scale. | **No change.** They are to scale (one force scale, 1.7 px per kN). The net arrow (40.1 kN) is shorter than the bypass arrow (109.3 kN). |
+
+## Result
+
+**PASS.**
+- **Learning gate:** N1 passed both parts on the first try.
+- **Unit findings:** after round 3, no Blocker or High finding is left in the unit.
+- **Runtime findings:** six High findings are in the shared runtime, not the unit: #4/#53, #5, #6/#36 and #35. They can't be fixed in this lane, so they are kit change requests A, B, C and J. The conductor decides whether the unit ships before they land.
