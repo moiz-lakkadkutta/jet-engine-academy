@@ -315,6 +315,7 @@ function item(el, id, stage, done, meta, opts = {}) {
 const days = n => `${n} day${n === 1 ? '' : 's'}`;
 function grade(id, r, inReview) {
   const s = sk(id); s.tries++; if (r.ok) s.right++;
+  if (!(SK[id].kind !== 'formula' && r.stage === 0 && !inReview)) { s.counted = (s.counted || 0) + 1; if (r.clean) s.clean = (s.clean || 0) + 1; }   // for the unit page's results: clean answers out of those counted. A worked example is not counted (its steps are shown), nor is progress saved before this count began
   const formula = SK[id].kind === 'formula';
   let note = '';
   if (inReview === 'extra') return `Extra practice: this skill stays mastered, and its review date does not change.${r.clean ? ' That was a clean answer.' : ''}`;
