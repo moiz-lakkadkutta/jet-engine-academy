@@ -11,12 +11,10 @@
    node tools/qa/qa.mjs status                           write tools/qa/STATUS.md from the latest reports
    node tools/qa/qa.mjs archive  --kit <version> [--set <branch>/<sha>]   tar a baseline set into the archive root
    node tools/qa/qa.mjs tier2    --page <id|all>         headed, real GPU, 3D pages only (conductor; opens windows)
+   node tools/qa/qa.mjs lessons  --unit <id|all> [--viewport 390|1280]   lesson units: check.mjs, goldens, cues, unit page (tools/qa/lessons.mjs)
 
    <id> is the page folder's last segment (knowledge-tree, 07-heat-transfer-and-cooling, workbench), a unique prefix
    of it (07, work), or the folder itself. Settings: tools/qa/config.json. README: tools/qa/README.md. */
-import { chromium } from 'playwright';
-import { PNG } from 'pngjs';
-import pixelmatch from 'pixelmatch';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +23,9 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROOT, readRegistry, registeredPages, readPageJson } from '../registry.mjs';
+/* Playwright and friends load lazily, so a missing install is reported as QA_NO_BROWSER (and the lessons job can still run its node checks) */
+let chromium, PNG, pixelmatch, NO_BROWSER = null;
+try { ({ chromium } = await import('playwright')); ({ PNG } = await import('pngjs')); ({ default: pixelmatch } = await import('pixelmatch')); } catch (e) { NO_BROWSER = e; }
 
 const QA = path.dirname(fileURLToPath(import.meta.url));
 const CFG = JSON.parse(fs.readFileSync(path.join(QA, 'config.json'), 'utf8'));
@@ -759,6 +760,7 @@ async function cmdRepeat() {
   await browser.close(); srv.close(); process.exitCode = stable ? 0 : 1;
 }
 
-const COMMANDS = { 'fetch-vendor': cmdFetchVendor, capture: cmdCapture, tier1: cmdTier1, probe: cmdProbe, 'probe-proof': cmdProbeProof, sweep: cmdSweep, repeat: cmdRepeat, status: cmdStatus, archive: cmdArchive, tier2: cmdTier2 };
-if (!COMMANDS[CMD]) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\n\/\*\s*/, '')); process.exitCode = CMD ? 2 : 0; }
+const COMMANDS = { 'fetch-vendor': cmdFetchVendor, capture: cmdCapture, tier1: cmdTier1, probe: cmdProbe, 'probe-proof': cmdProbeProof, sweep: cmdSweep, repeat: cmdRepeat, status: cmdStatus, archive: cmdArchive, tier2: cmdTier2, lessons: () => import('./lessons.mjs').then(m => m.run(ARG)) };
+if (NO_BROWSER && COMMANDS[CMD] && CMD !== 'lessons') { console.error(`QA_NO_BROWSER: Playwright is not installed in tools/qa (${NO_BROWSER.code || NO_BROWSER.message}). Fix: cd tools/qa && npm ci && npx playwright install chromium-headless-shell chromium`); process.exitCode = 3; }
+else if (!COMMANDS[CMD]) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\n\/\*\s*/, '')); process.exitCode = CMD ? 2 : 0; }
 else Promise.resolve(COMMANDS[CMD]()).catch(e => { console.error('qa: ' + e.message); process.exitCode = 1; });

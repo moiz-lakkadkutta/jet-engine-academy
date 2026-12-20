@@ -4,7 +4,9 @@
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
-const b = await chromium.launch(), pg = await b.newPage(), errs = [];
+// the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS
+const VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[process.env.QA_VIEWPORT || '1280'];
+const b = await chromium.launch(), pg = await b.newPage({ viewport: VP }), errs = [];
 pg.on('pageerror', e => errs.push(e.message));
 await pg.goto(page);
 
@@ -43,5 +45,6 @@ await pg.reload();
 ok((await pg.innerText('#gate .res')).trim() === 'Your results: 5 answers, 4 right in the end.', 'old progress: answers shown, no clean share');
 ok(!(await pg.innerText('#gate .skills li:nth-child(2)')).includes('clean ·') && !(await pg.innerText('#gate .skills li:nth-child(2)')).match(/\d+ of \d+ clean/), 'old progress: no clean figure on the row');
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join('; ') : ''));
+if (fails && process.env.QA_ARTIFACTS) { const shot = process.env.QA_ARTIFACTS + '/m1-unit-page.png'; await pg.screenshot({ path: shot, fullPage: true }); console.log('screenshot: ' + shot); }
 await b.close();
 console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);

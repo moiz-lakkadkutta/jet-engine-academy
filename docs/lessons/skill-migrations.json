@@ -1,0 +1,4 @@
+{
+  "about": "Renamed skill ids, old → new (conductor-owned). check.mjs accepts a frozen id that is gone only when it maps here to a registered id; P2 uses this map to carry stored progress over.",
+  "map": {}
+}

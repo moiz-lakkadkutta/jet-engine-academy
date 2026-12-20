@@ -1,0 +1,18 @@
+{
+  "M1C-12": {
+    "m1.derive2": "Known m1 defect found when M1C landed (P1a-gate): trap message 'Upside down: that is 1/U'. A learner-copy change for the owner; fix in lane M1x, then delete this waiver.",
+    "m1.exam": "Known m1 defect found when M1C landed (P1a-gate): trap message 'You dropped the inlet swirl everywhere'. A learner-copy change for the owner; fix in lane M1x, then delete this waiver."
+  },
+  "M1C-13": {
+    "m1.inv": "Known m1 defect found when M1C landed (P1a-gate): about 7 in 300 answers (22.7–24.4 kJ/kg) fall below the sense line's '25 to 70 kJ/kg'. Fix the draw or the range in lane M1x, then delete this waiver."
+  },
+  "M1C-14": {
+    "m1.inv": "Known m1 defect found when M1C landed (P1a-gate): the 'That is ω in rad/s' trap is listed twice in half the problems. Fix in lane M1x, then delete this waiver."
+  },
+  "M1C-15": {
+    "m1.pr": "Known m1 defect found when M1C landed (P1a-gate): efficiency printed 0.9 in the context and 0.90 in the givens list. A learner-visible change; fix in lane M1x, then delete this waiver.",
+    "m1.stage": "Known m1 defect found when M1C landed (P1a-gate): solidity printed 1.5 in the context and 1.50 in the givens list. Fix in lane M1x, then delete this waiver.",
+    "m1.inv": "Known m1 defect found when M1C landed (P1a-gate): pressure ratio printed 1.5 in the context and 1.50 in the givens list. Fix in lane M1x, then delete this waiver.",
+    "m1.exam": "Known m1 defect found when M1C landed (P1a-gate): pressure ratio printed 1.4 in the context and 1.400 in the givens list. Fix in lane M1x, then delete this waiver."
+  }
+}

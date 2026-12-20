@@ -46,6 +46,40 @@ A READY with a missing field goes back to the lane.
 
 6. The conductor merges one PR at a time with `gh pr merge <n> --match-head-commit <sha>`, using the head SHA from the READY block, then reruns `node tools/test.mjs` on `main` before merging the next one. A push after READY means a new READY.
 
+## U-lane quick start (lesson units)
+
+A U-lane builds one lesson unit. It follows everything above, with these paths and this gate instead of a page folder and tier 1.
+
+**Allowed paths** (`node tools/lane-diff.mjs --base origin/main` enforces them in the merge gate):
+
+- your unit folder, `modules/NN-name/lessons/<unit>/`: `lesson.js`, `calc.js`, `skills.js`, `pics/`, `index.html`, `watch.html`, `voice.js`, `test/`, the panel report and its clips (no symlinks: `LANE_SYMLINK`);
+- new voice clips in `docs/lessons/voice/cache/` (`<hash>.webm` and `<hash>.json`), add only: never change or delete one.
+
+**Forbidden paths:** the runtime (`docs/lessons/player/`: `player.js`, `player.css`, `practice.js`, `skills-runtime.js`), any other unit's folder or skills file (the v1 `docs/lessons/foundations/skills.js` included), `docs/lessons/check.mjs` and `check-m1c.mjs`, `docs/lessons/skill-ids.json` and `skill-migrations.json`, the review page, `kit/` (`kit/lesson/paths.js` included), `tools/`, the module's own page (`modules/NN-name/src/`, `index.html`, `page.json`) and `units/` (P2 build output). Need one of them changed? File a kit change request with the conductor.
+
+**Unit rules:**
+
+- Every page in the unit includes `<script src="../../../../kit/lesson/paths.js"></script>`. It loads the runtime only with `JetLessonPaths.loadRuntime(...)` and other units' files only with `JetLessonPaths.loadUnit('<address from the site root>')`. It links other units with `data-unit-href="<address>"`. No `?runtime=` or other override in page JS.
+- Skill ids are `<unit>.<name>` and are frozen once merged: never rename or delete one. Your skills file registers them with `JetSkillsRT.add(S)` and uses only the frozen helpers on `window.JetSkillsRT`.
+- A check that is wrong for one of your skills or steps may be waived only in your unit's `check-allow.json`, as `{ "<CODE>": { "<skill id or step N>": "<reason>" } }`, and only by the conductor: ask in your PR. A lane's own change to it fails lane-diff (`LANE_WAIVER`). Correctness codes (a broken value, a wrong last step, a trap on the answer, a failed independent check) can never be waived, and a waiver that no longer matches a failure fails as `ALLOW_STALE`. Never edit a check to make it pass.
+
+**The gate command** (run it on the final tree; it must end `0 failed`):
+
+```
+node tools/test.mjs
+node tools/qa/qa.mjs lessons --unit <unit> --viewport 390
+node tools/qa/qa.mjs lessons --unit <unit> --viewport 1280
+node tools/lane-diff.mjs --base origin/main --unit <unit>
+```
+
+`qa.mjs lessons` runs `docs/lessons/check.mjs` (every unit, link, skill and the M1C panel classes), the unit's goldens, `cues.mjs` and the unit's `test/unit-page.mjs`, then prints the steps that are still manual: frames, design score, keyboard pass and the browser-only panel classes. Do those yourself and report them. Every failure line reads `FAIL [CODE] unit · file:line · what · value · tried · fix`. A missing Playwright or Chromium exits non-zero with `QA_NO_BROWSER` and the fix command; that is never green. Put the gate output in the READY block's Tests and Failed fields.
+
+**The brief:** the conductor gives you a unit brief with the chapter and beat, the hook, the Watch length, 3–6 skills, the design task, the exit level, the deck, 2 extra personas and any new pics primitives. The template (`docs/lessons/brief.template.md`) arrives with P1b, the unit factory. Until then m1 (`modules/05-turbomachinery/lessons/m1/`) is the worked example. Copy its shape, never its code paths into shared files.
+
+**A new pics primitive** (a drawing helper several units need): list it in your brief or ask the conductor before you start. The conductor adds it to the shared kit. Until then, draw it in your own `pics/` and say so under "Also changed".
+
+**The panel:** before READY, run the persona panel (`docs/lessons/testing/personas.md`): the core personas plus the brief's 2 extra, each as its own tester agent in its own browser, never the Fable model. Merge their findings, ranked by severity, into `<unit>/testing/panel.md` in your folder, fix them in rounds, and record the scores per round. m1's report (`docs/lessons/testing/m1-panel.md`) shows the format. Its failure classes are now the M1C checks, so start from a green `check.mjs`.
+
 ## Referee
 
 Each lane gets one referee agent. It receives the lane's diff, QA report and page, and recomputes the values the page shows that come from page-local models (values from the shared reference are covered by its own drift test).

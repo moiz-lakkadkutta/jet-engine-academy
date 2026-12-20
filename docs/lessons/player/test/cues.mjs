@@ -24,8 +24,11 @@ const ok = (name, cond, info = '') => { if (cond) pass++; else { fail++; console
 const browser = await chromium.launch({ headless: true });
 try {
 
+/* the default viewport follows the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280 sets QA_VIEWPORT); a check that
+   needs one size names it */
+const VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 860 } }[process.env.QA_VIEWPORT || '1280'] || { width: 1280, height: 860 };
 async function open(url, opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: opts.width || 1280, height: opts.height || 860 }, reducedMotion: opts.reduce ? 'reduce' : 'no-preference' });
+  const ctx = await browser.newContext({ viewport: { width: opts.width || VP.width, height: opts.height || VP.height }, reducedMotion: opts.reduce ? 'reduce' : 'no-preference' });
   await ctx.route(u => !u.href.startsWith(BASE), r => /fonts\.(googleapis|gstatic)/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/css', body: '' }) : r.abort());
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
@@ -241,7 +244,7 @@ const onScreen = page => page.evaluate(() => {
   return bad; });
 for (const n of [2, 5, 9, 11, 13]) {
   for (const how of ['next', 'open']) {
-    const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${how === 'next' ? n - 1 : n}`), { height: 800 });
+    const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${how === 'next' ? n - 1 : n}`), { width: 1280, height: 800 });
     if (how === 'next') await page.click('#next');
     await page.waitForTimeout(1200);   // past the smooth reveal scroll
     const bad = await onScreen(page);
