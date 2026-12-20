@@ -62,3 +62,45 @@ Severity: B = Blocker, H = High, M = Medium, L = Low. Steps are Watch steps unle
 | 31 | L | P2 P1 | Pr | The bracket tip then counted "clean"; the results line counts guided answers; mastery wording is confusing. | Runtime (practice.js): kit change request 4. |
 | 32 | L | P10 P6 | Pr skill 2 | The keypad shows ω θ α β φ Δh₀ on every formula. | Runtime: kit change request 4. |
 | 33 | L | P6 | Pr skill 4 | The outcomes promise sin, cos and Pythagoras, while the Watch uses only tan. | sin and Pythagoras are practised (the "side" and "hyp" types). Left as it is, with the outcomes unchanged. |
+
+## Round 2: scores (1–10)
+
+Round 2 used P1 (a fresh learning gate), P2, P6, P10 and P13.
+These were the personas with Blocker or High findings in round 1, plus P2, who had flagged the answers shown early.
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P1 (fresh gate) | 8 | 6 | 7 | 6 | 8 |
+| P2 | 7 | 6 | 6 | 6 | 7 |
+| P6 | 8 | 6 | 7 | 7 | 7 |
+| P10 | 8 | 6 | 7 | 6 | 8 |
+| P13 | 7 | 6 | 6 | 5 | 8 |
+
+**Learning gate (a fresh P1, cold): passed.**
+- Step 7: 20,445 lb/h, right on the first try.
+- Step 13: 65.6°, right on the first try.
+- Do: predicted 21,181 L, then 21,190 L, right.
+- Skill 2 reached mastery (P1, P2, P6 and P10 each mastered it), so round 1's Blocker is closed.
+
+## Round 2: findings
+
+| # | Sev | Persona | Step | Finding | Fix |
+|---|---|---|---|---|---|
+| 34 | H | P6 (P2 M) | Pr skill 2 | The pool was 8 formulas, so items repeated word for word and mastery turned into recall. | Now 14 formulas across the three types: p2 = p3/PR, A = ṁ/(ρV), T = 60P/(2πN), ρ = 2q/V², t = (m0 − m)/Wf and t = (V − u)/a. |
+| 35 | H | P2 (P6 M) | Do | 21,181 L gave "would hold 21,800 kg, short of the plan's 21,800 kg". | The mass now shows to 0.1 kg when within 1 kg, followed by the shortfall to 0.1 kg. Just short of the answer, it says to round up to the next 10 L step. |
+| 36 | M | P6 | 11 more | "Forget the 60 and the units would still pass" is false (per second is left over). | Now: the units catch a missing 60, but not 2πD in place of πD. |
+| 37 | M | P6 | 9 → 10 | Step 9's picture showed the exact undo steps that step 10 then asks for. | Step 9 now shows the rule only ("undo in reverse order: the last thing done comes off first"), and its "Explain again" no longer names the steps. |
+| 38 | M | P1 | 12 | The tip speed was called v up to step 11 and U from step 12, with no bridge. | Step 12 says "From here on, the tip speed is called U." |
+| 39 | M | P1 | 6 | The step from 13,597 to "full" was not shown. | The bar now reads "the sum said: 13,597 + uplift = 22,300 'kg'". |
+| 40 | M | P6 P10 P13 | Do | A wrong prediction was never diagnosed. | Kilograms minus litres and filling from empty are now named. |
+| 41 | M | P6 | Pr skill 2 | Common slips got only a generic reply. | Traps added for 60v/π, v/(πN·60) and (F − A·dp)·m. |
+| 42 | M | P10 | 8, Pr skill 3 | N1 % was only in "Explain again". | The step 8 picture now shows "flight deck: N1 ≈ 102 %". Skill 3 has an N1 % → rpm → tip speed problem on airliner fans. |
+| 43 | M | P10 | 8 | The fan looked like a bicycle wheel. | Thick blades and a filled spinner. A full wide-chord drawing is still open (low). |
+| 44 | M | P10 | Pr skill 2 | "dp" in F = ṁV + A·dp was not explained. | The context now explains it. |
+| 45 | M | P13 | 1 | The hook picture is still not cinematic on a phone. | Accepted as Medium. Animating the engines and the glide needs a timing cue the runtime lacks: kit change request 5. |
+| 46 | M | P13 | 10, Pr skill 2 | On the phone, the symbol keypad sits partly behind the caption bar. | Runtime layout: kit change request 2. |
+| 47 | M | P2 | Do | The final box accepts a typed answer without moving the slider. | Left open (Low in effect): the prediction is already saved, and the slider then jumps to the answer to show it. |
+| 48 | M | P6 P2 | Pr skill 2 | "First step shown" displays the generic method line. | That is the runtime's rule (practice.js: a first line that only restates the question is replaced by the method line): kit change request 4. |
+| 49 | L | P1 | Do | "In 1983 it was 45 %" was cryptic. | Now "much as in 1983, when the tanks held 45 %". |
+| 50 | L | P6 | Do | The wrong-reason reply said "the value you used". | Reworded. |
+| 51 | L | P1 P2 P13 | Watch | Step 14 still shows "Pause"; the chapter pills cut off on the phone; the card overlaps for about 2 s; Next skips a worked example. | Runtime: kit change requests 1 and 2. |

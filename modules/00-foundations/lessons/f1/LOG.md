@@ -8,3 +8,14 @@
 - 19:46 panel round 1 reports in (7/7): 1 blocker, 4 high; fixing
 - 19:59 round-1 fixes done (blocker f1.solve one-step type; Do fresh numbers; hook/Gimli pictures; N1 %; answers hidden until answered; traps; facts); gate green
 - 20:15 round 2 reports in (5/5): 0 blocker, 2 high (skill-2 pool, Do short message); fixed with mediums; gate green
+- 20:16 panel round 3 started (P6, P2: verify the two round-2 highs)
+- 20:17 PR opened early at the conductor's request (copy table for the owner); rebase pending P1a-gate (#48)
+
+Time per step (shell clock). The first two lines were written before a session restart, from a clock that does not
+line up with the later lines. Read the brief's time as "about 43 min incl. reading". The build's start time was not logged.
+- Brief: about 43 min.
+- Build: ends 19:20; its start time was not logged.
+- Gate (tests, frames, keyboard, tools/test.mjs): 19:20–19:38, 18 min.
+- Panel round 1, run and fix: 19:38–19:59, 21 min.
+- Panel round 2, run and fix: 19:59–20:15, 16 min.
+- Panel round 3: from 20:16, see below.
