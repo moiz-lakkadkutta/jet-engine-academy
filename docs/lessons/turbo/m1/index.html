@@ -42,6 +42,13 @@
   .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
   .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
   @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
   .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
 </style>
 <script src="../../../../kit/reference/reference.js"></script>
@@ -66,6 +73,56 @@
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students. Stage shape (φ, ψ, reaction, angle-given problems, free vortex at the hub, diffusion factor), deriving stage relations, turbine triangles, working backwards from a target, and a full exam question with a work-done factor. Not needed to master the unit. About 30 to 45 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find the work a rotor puts into each kilogram of air from its speed and the change in swirl, with Euler’s equation (Δh₀ = UΔVθ). <span class="opt">Work from Euler’s equation</span></li>
+      <li>Draw and solve the velocity triangles at a blade section: absolute and relative speeds, and the angles α and β. <span class="opt">Exit velocity triangle</span></li>
+      <li>Turn the work per kilogram into a stage pressure ratio, given an efficiency. <span class="opt">Work to pressure ratio</span></li>
+      <li>Check a rotor against de Haller’s limit on how far it may slow the relative flow (W₂/W₁ ≥ <span class="dhmin"></span>). <span class="opt">de Haller check</span></li>
+      <li>Find the axial speed from mass flow and annulus area, by continuity. <span class="opt">Axial speed from continuity</span></li>
+      <li>Rearrange the unit’s equations and derive one from another. <span class="opt">Rearrange and derive</span></li>
+      <li>Use all of these together to find the lowest speed at which a fan tip still does its work within de Haller’s limit. <span class="opt">Design task</span></li>
+    </ol>
+    <p>Part 5 (optional) adds stage shape (φ, ψ, reaction), turbine triangles, working backwards from a target, and an exam question with a work-done factor.</p>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Dixon &amp; Hall, <i>Fluid Mechanics and Thermodynamics of Turbomachinery</i>, 7th ed.</th><th scope="col">Saravanamuttoo et al., <i>Gas Turbine Theory</i>, 7th ed.</th></tr></thead>
+      <tbody>
+        <tr><td>Euler’s work equation</td><td>ch. 1</td><td>ch. 5</td></tr>
+        <tr><td>Velocity triangles, compressor and fan stages</td><td>ch. 5</td><td>ch. 5</td></tr>
+        <tr><td>Isentropic and polytropic efficiency, pressure ratio</td><td>ch. 2</td><td>ch. 2</td></tr>
+        <tr><td>de Haller, diffusion factor</td><td>ch. 3 and 5</td><td>ch. 5</td></tr>
+        <tr><td>Stage shape: φ, ψ, reaction; work-done factor (part 5)</td><td>ch. 5</td><td>ch. 5</td></tr>
+        <tr><td>Turbine triangles (part 5)</td><td>ch. 4</td><td>ch. 7</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The same quantity in each book</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">This course</th><th scope="col">Dixon &amp; Hall</th><th scope="col">Saravanamuttoo</th></tr></thead>
+      <tbody>
+        <tr><td>Blade speed</td><td>U</td><td>U</td><td>U</td></tr>
+        <tr><td>Axial speed</td><td>Cx</td><td>cₓ</td><td>Cₐ</td></tr>
+        <tr><td>Absolute speed</td><td>V</td><td>c</td><td>C</td></tr>
+        <tr><td>Swirl (absolute)</td><td>Vθ</td><td>c<sub>θ</sub></td><td>C<sub>w</sub> (whirl)</td></tr>
+        <tr><td>Relative speed</td><td>W</td><td>w</td><td>V</td></tr>
+        <tr><td>Total temperature</td><td>Tt₁</td><td>T₀₁</td><td>T₀₁</td></tr>
+        <tr><td>Degree of reaction</td><td>R</td><td>R</td><td>Λ</td></tr>
+      </tbody>
+    </table></div>
+    <p>Angles: all three measure α (absolute) and β (relative) from the axial direction. Watch the letters: Saravanamuttoo’s V is the relative speed, where this course’s V is the absolute one.</p>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s numbers come from the course reference engine, JetRef (take-off: fan diameter, N1, mass flow, bypass ratio, fan pressure ratio and fan efficiency). ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
+      <li>The fan triangles are checked against the course engine model.</li>
+      <li>S. L. Dixon and C. A. Hall, <i>Fluid Mechanics and Thermodynamics of Turbomachinery</i>, 7th ed., Butterworth-Heinemann, 2014.</li>
+      <li>H. I. H. Saravanamuttoo, G. F. C. Rogers, H. Cohen, P. V. Straznicky and A. C. Nix, <i>Gas Turbine Theory</i>, 7th ed., Pearson, 2017.</li>
+    </ul>
+  </details>
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
       <dt>Notation</dt><dd>In Vθ, Wθ and Cx, the θ and x are labels (which direction), not multiplied: Vθ₂ is one quantity. Some books write Cx as Vx or Ca, and V as C.</dd>
@@ -112,10 +169,18 @@
   const P = window.JetPractice, SK = window.JetSkills, M = window.M1, f = window.LP.f;
   const PRE = ['f1.tip', 'f1.rel', 'f1.units'], SKILLS = ['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont'], DEEP = ['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam'];
   const $ = s => document.querySelector(s);
+  document.querySelectorAll('.dhmin').forEach(e => { e.textContent = f(M.A.DH_MIN, 2); });
   $('#lede').textContent = `At take-off, ESN 011’s fan puts ${f(M.P / 1e6, 1)} MW into its bypass air alone. One equation, Euler’s, says where that power goes, what angles the blades need and how slow the fan may spin. Work through the four parts in order; part 5 is optional exam depth.`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  // the learner's record, in numbers: every answer in Practise, part 5 and review; the clean share leaves out worked examples (their steps are shown)
+  const results = () => {
+    const ss = [...SKILLS, ...DEEP].map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
     const parts = [['check', 'Check', st.done['m1.check'], st.done['m1.check'] ? 'done' : 'f1 skills, 4 min'], ['watch', 'Watch', st.done['m1.watch'], st.done['m1.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m1.design'], st.done['m1.design'] ? 'passed' : 'design task, 5 min']];
@@ -126,8 +191,8 @@
     if (all && !st.done['m1.mastered']) P.mark('m1.mastered');
     const faded = st.done['m1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
     $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
-      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
-      <p>Exam depth (optional): ${DEEP.filter(id => P.skill(id).mastered).length} of ${DEEP.length} mastered.</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      <p>Exam depth (optional): ${DEEP.filter(id => P.skill(id).mastered).length} of ${DEEP.length} mastered.</p>${results()}
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
     $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
   };
