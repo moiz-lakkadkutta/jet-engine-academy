@@ -320,11 +320,22 @@ t.ok('withCal clamps a calibration past its registry range', D.withCal(d0, { dBl
   const wbSrc = fs.readFileSync(path.join(__dirname, '../../../simulator/workbench/src/index.html'), 'utf8');
   const wbOut = fs.readFileSync(path.join(__dirname, '../../../simulator/workbench/index.html'), 'utf8');
   for (const [name, html] of [['source', wbSrc], ['built page', wbOut]]) {
-    t.ok(`Workbench ${name}: Lock calibration saves with { hash: location.hash }, and that is the page's only JetDeck.save`, /lock: \(\) => \{\s*LAB\.deck = labCalDeck\(\); JetDeck\.save\(localStorage, LAB\.deck, \{ hash: location\.hash \}\);/.test(html) && (html.match(/JetDeck\.save\(/g) || []).length === 1);
-    t.ok(`Workbench ${name}: its own store (wb1-state, wb1-cases) writes nothing while JetDeck.temporary(location.hash)`, /set\(k, v\) \{ if \(wbTemporary\(\)\) return; try \{ localStorage\.setItem\('wb1-'/.test(html) && /function wbTemporary\(\) \{ try \{ return !!\(window\.JetDeck && JetDeck\.temporary\(location\.hash\)\); \} catch \(e\) \{ return false; \} \}/.test(html)
+    t.ok(`Workbench ${name}: Lock calibration saves with { temporary: WB_TEMP } (frozen at load), and that is the page's only JetDeck.save`, /lock: \(\) => \{\s*LAB\.deck = labCalDeck\(\); JetDeck\.save\(localStorage, LAB\.deck, \{ temporary: WB_TEMP \}\);/.test(html) && (html.match(/JetDeck\.save\(/g) || []).length === 1);
+    t.ok(`Workbench ${name}: WB_TEMP is computed once at load from location.hash (JetDeck.temporary, else JetReturn.temporary) and never reassigned`, /const WB_TEMP = \(\(\) => \{ try \{ const h = location\.hash; return window\.JetDeck \? JetDeck\.temporary\(h\) : window\.JetReturn \? JetReturn\.temporary\(h\) : false; \} catch \(e\) \{ return false; \} \}\)\(\);/.test(html) && (html.match(/WB_TEMP\s*=[^=]/g) || []).length === 1);
+    t.ok(`Workbench ${name}: its own store (wb1-state, wb1-cases) writes nothing while WB_TEMP`, /set\(k, v\) \{ if \(wbTemporary\(\)\) return; try \{ localStorage\.setItem\('wb1-'/.test(html) && /function wbTemporary\(\) \{ return WB_TEMP; \}/.test(html)
       && (html.match(/localStorage\.setItem\(/g) || []).length === 1 && /function persist\(\) \{ store\.set\('state'/.test(html));
     t.ok(`Workbench ${name}: inlines kit/sim/return.js before kit/ui/coursebar.js`, (() => { const a = html.indexOf('kit/sim/return.js'), b = html.indexOf('kit/ui/coursebar.js'); return a > 0 && b > a; })());
   }
+
+  /* a bare &return survives two Locks: the flag is frozen at load, though withDeck drops the bare key from the hash */
+  t.ok('bare &return: after Lock rewrites the hash (withDeck drops the bare key), a second Lock with the frozen flag stores nothing', (() => {
+    const st = fakeStorage({ 'jet-deck': sStd }), h0 = '#act=2&deck=' + sTmp + '&return', WB_TEMP = D.temporary(h0);
+    D.load({ hash: h0, storage: st });
+    const lock1 = D.withCal(dTmp, { dEffFan: -0.01 }), ok1 = D.save(st, lock1, { temporary: WB_TEMP }), h1 = D.withDeck(h0, lock1);
+    const lock2 = D.withCal(dTmp, { dEffFan: -0.02 }), ok2 = D.save(st, lock2, { temporary: WB_TEMP });
+    return WB_TEMP === true && D.temporary(h1) === false && ok1 === false && ok2 === false && st.m.get('jet-deck') === sStd && st.m.size === 1;
+  })());
+  t.ok('save({ temporary: false }) and save() still store (the flag only ever blocks)', (() => { const st = fakeStorage(); return D.save(st, dTmp, { temporary: false }) === true && st.m.get('jet-deck') === sTmp; })());
 
   /* the course bar in a DOM shim: Back only for a valid return; Prev hidden on a phone; complete() reaches kit/course */
   const SIM = 'http://127.0.0.1:8791/simulator/workbench/index.html';

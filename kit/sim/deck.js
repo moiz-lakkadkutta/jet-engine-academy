@@ -258,9 +258,11 @@
     return false;
   }
   /* store a deck as the current one; the one it replaces becomes the previous engine.
+     opts.temporary: true stores nothing and returns false. A page should freeze it at load (temporary(location.hash))
+     and pass that: withDeck() and readHash() drop a bare key, so a later hash can lose a bare 'return'.
      opts.hash: the page's fragment; a temporary one (return=) stores nothing and returns false. */
   function save(storage, deck, opts) {
-    if (opts && opts.hash != null && temporary(opts.hash)) return false;
+    if (opts && (opts.temporary === true || (opts.hash != null && temporary(opts.hash)))) return false;
     const s = encode(deck), cur = sget(storage, STORE_KEY);
     if (cur && cur !== s && decode(cur).ok) sset(storage, STORE_PREVIOUS, cur);
     return sset(storage, STORE_KEY, s);

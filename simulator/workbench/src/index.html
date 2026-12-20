@@ -401,8 +401,11 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const clone = o => JSON.parse(JSON.stringify(o));
 const lin = (a, b, n) => Array.from({ length: n }, (_, i) => n === 1 ? a : a + (b - a) * i / (n - 1));
 const store = { get(k, d) { try { const v = localStorage.getItem('wb1-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { if (wbTemporary()) return; try { localStorage.setItem('wb1-' + k, JSON.stringify(v)); } catch (e) {} } };
-/* a unit's Do (#…&return=, kit/sim/return.js): the deck is temporary, so the Workbench stores nothing of its own either (wb1-state, wb1-cases) */
-function wbTemporary() { try { return !!(window.JetDeck && JetDeck.temporary(location.hash)); } catch (e) { return false; } }
+/* a unit's Do (#…&return=, kit/sim/return.js): the deck is temporary, so the Workbench stores nothing of its own either
+   (wb1-state, wb1-cases), and Lock calibration stores no deck. Frozen once at load: Lock and "Open in the full Workbench"
+   rewrite the hash through JetDeck.readHash, which drops a bare key, so a bare &return would be lost after the first. */
+const WB_TEMP = (() => { try { const h = location.hash; return window.JetDeck ? JetDeck.temporary(h) : window.JetReturn ? JetReturn.temporary(h) : false; } catch (e) { return false; } })();
+function wbTemporary() { return WB_TEMP; }
 
 /* ------------------------------------------------------------------ state */
 const S = { units: 'si', view: 'model', sel: 'all', q: '', modOnly: false, spec: null, base: null, op: null, health: {}, cases: [], ui: {} };
@@ -1653,7 +1656,7 @@ const LABACT = {
   reset: () => { LAB.cal = Object.assign({}, LAB.deck.cal); LAB.score = LAB.locked; renderView(); },
   zero: () => { for (const k in LAB.cal) LAB.cal[k] = 0; LAB.score = JetMatch.score(labCalDeck(), { engine: LAB.eng }); renderView(); },
   lock: () => {
-    LAB.deck = labCalDeck(); JetDeck.save(localStorage, LAB.deck, { hash: location.hash });   /* a unit's temporary deck (&return=) is not stored */
+    LAB.deck = labCalDeck(); JetDeck.save(localStorage, LAB.deck, { temporary: WB_TEMP });   /* a unit's temporary deck (&return=, frozen at load) is not stored */
     try { history.replaceState(null, '', JetDeck.withDeck(location.hash, LAB.deck)); } catch (e) {}
     LAB.locked = JetMatch.score(LAB.deck, { engine: LAB.eng }); LAB.score = LAB.locked;
     toast(JetMatch.calibrated(LAB.deck) ? `Locked: ${JetMatch.label(LAB.locked)}` : 'Locked: no calibration'); renderView();
