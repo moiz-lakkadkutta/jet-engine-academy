@@ -1,2 +1,4 @@
 .claude/worktrees/
 .gstack/
+# persona panel resume state (tools/panel.mjs): per-machine, never committed; the round report is <unit>/panel.md
+modules/*/lessons/*/panel-state/

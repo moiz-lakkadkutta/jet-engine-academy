@@ -32,6 +32,7 @@ export function classify(rows, unit) {
   if (!unit && units.length > 1) out.push(['LANE_TWO_UNITS', '', units.join(', '), 'a unit lane changes one unit folder: split the PR, or name the unit with --unit']);
   for (const [st, p, mode] of rows) {
     if (mode === '120000') { out.push(['LANE_SYMLINK', st, p, 'no symlinks: a link can point at the runtime or outside the repo. Commit the real file']); continue; }
+    if (mode === '160000') { out.push(['LANE_GITLINK', st, p, 'no submodules (gitlinks): a lane commits real files only']); continue; }
     if (own && p === own + 'check-allow.json') { out.push(['LANE_WAIVER', st, p, 'a waiver is the conductor\'s call: ask in the PR (the conductor reviews it and merges it as a conductor PR)']); continue; }
     if (own && p.startsWith(own)) { out.push(['ok', st, p, 'own unit folder']); continue; }
     if (VOICE.test(p)) { out.push(st === 'A' ? ['ok', st, p, 'new voice clip (add-only cache)'] : ['LANE_VOICE_CACHE', st, p, 'the voice cache is add-only: never change or delete a clip, add a new one']); continue; }
@@ -59,6 +60,7 @@ if (SELF_TEST) {
   t('two unit folders refused', codes([`A ${U}a.js`, 'A modules/03-x/lessons/c1/a.js']).includes('LANE_TWO_UNITS'));
   t('--unit picks the own folder, the other is refused', codes([`A ${U}a.js`, 'A modules/03-x/lessons/c1/a.js'], 't1').includes('LANE_OTHER_UNIT'));
   t('a symlink in the own folder refused', classify([['A', `${U}practice.js`, '120000']], 't1').out.some(o => o[0] === 'LANE_SYMLINK'));
+  t('a gitlink (submodule) in the own folder refused', classify([['A', `${U}vendor`, '160000']], 't1').out.some(o => o[0] === 'LANE_GITLINK'));
   t('a symlink in the voice cache refused', classify([['A', `docs/lessons/voice/cache/${H}.json`, '120000']]).out.some(o => o[0] === 'LANE_SYMLINK'));
   t('the lane\'s own check-allow.json refused', codes([`A ${U}a.js`, `M ${U}check-allow.json`]).includes('LANE_WAIVER'));
   t('--raw parsed: status, path, new mode', JSON.stringify(parseRaw(`:000000 120000 ${'0'.repeat(40)} ${'1'.repeat(40)} A\t${U}x.js\n:100644 100644 ${'2'.repeat(40)} ${'3'.repeat(40)} M\t${U}y.js\n`)) === JSON.stringify([['A', U + 'x.js', '120000'], ['M', U + 'y.js', '100644']]));

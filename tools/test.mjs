@@ -82,7 +82,13 @@ const steps = [
      node tools/lane-diff.mjs --base origin/main */
   ['lane-diff allowlist self-test', ['tools/lane-diff.mjs', '--self-test'], { counted: true }],
   /* planted defects: unwaivable correctness codes, symlinks, stale waivers, --freeze-ids on a failing run, a lane's own waiver */
-  ['check.mjs and lane-diff planted defects', ['docs/lessons/test/check-planted.mjs'], { counted: true }]
+  ['check.mjs and lane-diff planted defects', ['docs/lessons/test/check-planted.mjs'], { counted: true }],
+  /* P1b: the unit factory in a temp copy of the repo (its scaffold must pass check.mjs), the fail-closed persona
+     panel runner and the voice build's retry, quota and resume rules, all with fakes: no agent, no API call */
+  ['lesson pictures library (JetPics)', ['kit/lesson/test/pics.test.mjs'], { counted: true }],
+  ['unit factory self-test (new-unit.mjs)', ['tools/new-unit.mjs', '--self-test'], { counted: true }],
+  ['persona panel runner self-test', ['tools/panel.mjs', '--self-test'], { counted: true }],
+  ['voice build: retry, quota, resume (fake fetch)', ['docs/lessons/voice/test/build-voice.test.mjs'], { counted: true }]
 ];
 let bad = 0;
 for (const [name, args, opt = {}] of steps) {

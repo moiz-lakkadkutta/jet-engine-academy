@@ -10,7 +10,8 @@ if (!LESSON_RUNTIME) throw new Error('kit/lesson/paths.mjs: no LESSON_RUNTIME in
 export const PATHS_TAG = '../../../../kit/lesson/paths.js';
 /* runtime scripts a node check loads, in page order, before any skills file */
 export const RUNTIME_SCRIPTS = ['player.js', 'skills-runtime.js'].map(f => LESSON_RUNTIME + f);
-const dirs = p => existsSync(ROOT + p) ? readdirSync(ROOT + p, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort() : [];
+/* folders, without dot-folders (a factory's temp or leftover copy is not a unit) */
+const dirs = p => existsSync(ROOT + p) ? readdirSync(ROOT + p, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('.')).map(d => d.name).sort() : [];
 // units in the final layout: every folder modules/NN-name/lessons/<unit>/ (each must be a unit)
 export const moduleUnits = () => dirs('modules').flatMap(m => dirs(`modules/${m}/lessons`).map(u => `modules/${m}/lessons/${u}/`));
 /* units still in the old layout: docs/lessons/<area>/<unit>/ with a lesson.js */
@@ -20,8 +21,12 @@ export const legacyUnits = () => dirs('docs/lessons').filter(a => !['player', 'r
 export const legacySkills = () => dirs('docs/lessons').map(a => `docs/lessons/${a}/skills.js`).filter(f => existsSync(ROOT + f));
 /* every skills file: the legacy ones, then each unit's own */
 export const skillFiles = () => [...legacySkills(), ...[...legacyUnits(), ...moduleUnits()].map(d => d + 'skills.js').filter(f => existsSync(ROOT + f))];
-/* the files a unit's lesson needs in node, in page order: runtime, legacy skills, the unit's skills, calc.js, pics, lesson.js */
+/* the shared pictures library and the temperature scale it fills from, loaded before a unit's pics/ (kit/README.md,
+   "Pictures library (JetPics)"); a unit page includes them by these paths, in this order */
+export const PICS_SCRIPTS = ['kit/ui/temp.js', 'kit/lesson/pics.js'];
+/* the files a unit's lesson needs in node, in page order: runtime, legacy skills, the unit's skills, calc.js, and for a
+   unit with pics/: kit/ui/temp.js, kit/lesson/pics.js, pics/common.js, the other pics; then lesson.js */
 export function unitScripts(dir) {
   const pics = existsSync(ROOT + dir + 'pics') ? ['common.js', ...readdirSync(ROOT + dir + 'pics').filter(f => f.endsWith('.js') && f !== 'common.js').sort()].filter(f => existsSync(ROOT + dir + 'pics/' + f)).map(f => dir + 'pics/' + f) : [];
-  return [...RUNTIME_SCRIPTS, ...legacySkills(), ...[dir + 'skills.js', dir + 'calc.js'].filter(f => existsSync(ROOT + f)), ...pics, dir + 'lesson.js'];
+  return [...RUNTIME_SCRIPTS, ...legacySkills(), ...[dir + 'skills.js', dir + 'calc.js'].filter(f => existsSync(ROOT + f)), ...(pics.length ? PICS_SCRIPTS : []), ...pics, dir + 'lesson.js'];
 }

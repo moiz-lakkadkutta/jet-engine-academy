@@ -2,7 +2,7 @@
    P.tip here, and hands its parts to pics/side.js (P._sw) for P.torque, P.power and P.noSwirl. */
 (function () {
 'use strict';
-const LP = window.LP, M = window.M1, T = M.T, f = LP.f, P = window.M1P = window.M1P || {};
+const LP = window.LP, M = window.M1, T = M.T, f = LP.f, P = window.M1P = window.M1P || {}, JP = window.JetPics;
 const { ARROW, PICSTYLE, ASTROKE } = P;
 /* ---- The swirl stage, steps 2–7 (docs/plans/m1-visuals-2026-12-18.md, lane B) ----
    One stage, data-stage="fan". The fan sits big in the middle (steps 2, 3, 6) or shrinks to a front ring beside the side
@@ -20,8 +20,8 @@ const BIG = { x: 150, y: 172, s: 1 }, RING = { x: 76, y: 166, s: .5 };
 const pt = (L, r, a) => [L.x + L.s * r * Math.cos(a), L.y - L.s * r * Math.sin(a)];   // a: radians, anticlockwise from 3 o'clock
 const arc = (L, r, a0, a1) => `M${xy(pt(L, r, a0))}A${n1(L.s * r)} ${n1(L.s * r)} 0 ${a0 - a1 > PI ? 1 : 0} 1 ${xy(pt(L, r, a1))}`;   // clockwise on screen, from a0 down to a1 (a1 < a0)
 const tan = (p, a, len) => [p[0] + len * Math.sin(a), p[1] + len * Math.cos(a)];   // len along the clockwise tangent at angle a: the way the fan turns
-const cue = (c, h, cls) => c == null && !cls ? h : `<g${cls ? ` class="${cls}"` : ''}${c && c.at != null ? ` data-at="${c.at}"` : ''}${c && c.hi != null ? ` data-hi="${c.hi}"` : ''}>${h}</g>`;
-const spin = (dur, h, cls = '') => `<g${cls ? ` class="${cls}"` : ''}><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="${n1(dur)}s" repeatCount="indefinite"/>${h}</g>`;
+const cue = (c, h, cls) => JP.cue(h, { at: c && c.at, hi: c && c.hi, cls });   // JetPics: <g class data-at data-hi>
+const spin = JP.spin;                                                          // JetPics: a group turning clockwise once in dur s
 const upright = (x, y, t, attrs = '') => `<text x="${n1(x)}" y="${n1(y + 7)}" text-anchor="middle"${attrs}>${t}<animateTransform attributeName="transform" type="rotate" from="0 ${n1(x)} ${n1(y)}" to="-360 ${n1(x)} ${n1(y)}" dur="${n1(AIR)}s" repeatCount="indefinite"/></text>`;   // rides an orbit, stays level
 const scope = (css, pre) => css.replace(/([^{}]+)\{/g, (m, sel) => sel.split(',').map(s => `${pre} ${s.trim()}`).join(',') + '{');
 const CSS = scope(PICSTYLE, '.sw') + `.pic svg.m1b text,svg.m1b text{font-size:22.5px}.pic svg.m1b text.big,svg.m1b text.big{font-size:25px}.sw line.ink{stroke:var(--tri-1,var(--ink))}
@@ -52,19 +52,12 @@ const VB = { front: [1.9, -2.3, 482.2, 302.3], spin: [1.9, -2.3, 497.5, 318.3], 
    its go-on button, the same cue as .post). */
 const SVG = (label, body, vb, key = '', post = '') => { const m = MG * KZ, [x, y, w, h] = vb, a = Z([x, y]), hid = post ? ' aria-hidden="true"' : '';
   return `<svg class="m1b" data-stage="fan" viewBox="${n1(a[0])} ${n1(a[1])} ${n1(w / KZ)} ${n1(h / KZ)}" role="${post ? 'group' : 'img'}" aria-label="${label}">${ARROW('ahB')}<style>${CSS}${BACK}</style><g class="sw" transform="${WRAP}"><g${hid}><rect class="pad" x="${n1(x + m)}" y="${n1(y + m)}" width="${n1(w - 2 * m)}" height="${n1(h - 2 * m)}" fill="none"/>${body}</g>${post ? `<g class="postalt" role="img" aria-label="${post}"><rect x="${n1(x + m)}" y="${n1(y + m)}" width="1" height="1" fill="none"/></g>` : ''}</g>${key ? `<g class="sw"${hid}>${key}</g>` : ''}</svg>`; };
-/* the blades: 18 wide-chord fan blades seen from the front, each a broad blade, not a stick (a stick reads as a pinwheel).
-   The leading edge (the side that leads as the fan turns clockwise) runs from the hub and sweeps forward, clockwise, to the
-   tip; the trailing edge follows it a chord's width behind. At the tip a blade covers about three quarters of the gap to
-   the next, so the disc reads as a fan face, with the air's dots seen between the blades. */
-const BLADES = Array.from({ length: 18 }, (_, i) => { const a = i * 2 * PI / 18, S = (r, b) => `${n1(r * Math.cos(b))} ${n1(-r * Math.sin(b))}`, m = (RH + R) / 2;
-  return `<path d="M${S(RH, a)}Q${S(m, a - .10)} ${S(R - 2, a - .30)}L${S(R - 2, a - .04)}Q${S(m, a + .14)} ${S(RH, a + .17)}Z"/>`; }).join('');
+/* the blades: 18 wide-chord fan blades seen from the front (JetPics.fanBlades), the air's dots seen between them */
 const DOTS = q => [[.55, .6], [.55, 2.7], [.55, 4.8], [.8, 1.5], [.8, 3.6], [.8, 5.7], [.93, .2], [.93, 2.3], [.93, 4.4]].map(([k, a]) => `<circle cx="${n1(k * R * Math.cos(a))}" cy="${n1(-k * R * Math.sin(a))}" r="5" class="air" data-q="${q}"/>`).join('');
 /* the fan from the front: blades turning, the air behind them orbiting the same way, more slowly. o.gate (step 2): until the
    guess is answered the air sits still, straight on (axial colour); the answer sets it turning. */
-const CORE = (L, o = {}) => `<g data-k="fanT" transform="translate(${L.x} ${L.y})"><g data-k="fanS" transform="scale(${L.s})">
-  <circle r="${R + 4}" class="case" vector-effect="non-scaling-stroke"/>${spin(TURN, BLADES, 'bl')}
-  ${o.gate ? `<g class="pre">${DOTS('axial')}</g>${spin(AIR, DOTS('swirl'), 'post')}` : spin(AIR, DOTS('swirl'))}
-  <circle r="${n1(RH)}" class="hub" vector-effect="non-scaling-stroke"/></g></g>`;
+const CORE = (L, o = {}) => JP.fan({ x: L.x, y: L.y, s: L.s, r: R, rh: RH, n: 18, turn: TURN, keyT: 'fanT', keyS: 'fanS',
+  inner: o.gate ? `<g class="pre">${DOTS('axial')}</g>${spin(AIR, DOTS('swirl'), 'post')}` : spin(AIR, DOTS('swirl')) });
 const TITLE = `<text x="150" y="32" text-anchor="middle" class="k">ESN 011’s fan, from the front</text>`, AXIS = `<text x="150" y="179" text-anchor="middle" class="k">axis</text>`;
 /* ω round the hub, and the tip: a dot on the blade tip circle, U along the tangent (steps 5–7, keyed) */
 const AT = .35;   // the tip dot: a little above 3 o'clock, so U (down the clockwise tangent) runs down and away from the ring's middle
