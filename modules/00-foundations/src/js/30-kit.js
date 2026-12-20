@@ -93,14 +93,14 @@ function symValue(key) {
   try {
     if (id === 'f1' || id === 'home') { const x = g('f1'); return { 'ω': fmt(x.w, 1) + ' rad/s', 'r': fmt(SIM.f1.params.r, 2) + ' m', 'v': fmt(x.v, 1) + ' m/s', 'N': fmt(SIM.f1.params.rpm) + ' rpm' }[key]; }
     if (id === 'f3') { const x = g('f3'); return { 'U': fmt(x.U, 1) + ' m/s', 'c': fmt(x.c) + ' m/s', 'w': fmt(x.w, 1) + ' m/s', 'β': fmt(x.beta, 1) + '°', 'r': fmt(SIM.f3.params.r, 2) + ' m' }[key]; }
-    if (id === 'f5') { const x = g('f5'); return { 'T': fmt(x.T, 1) + ' kN', 'A': fmt(x.A, 1) + ' kN', 'B': fmt(x.B, 1) + ' kN', 'W': '58.9 kN', 'H': fmt(x.H, 1) + ' kN', 'L': '2.5 m', 'h': '1.2 m', 'a': '1.0 m' }[key]; }
+    if (id === 'f5') { const x = g('f5'); return { 'T': fmt(x.T, 1) + ' kN', 'A': fmt(x.A, 1) + ' kN', 'B': fmt(x.B, 1) + ' kN', 'W': NUM.W1 + ' kN', 'H': fmt(x.H, 1) + ' kN', 'L': '2.5 m', 'h': '1.2 m', 'a': '1.0 m' }[key]; }
     if (id === 'f4') { const x = g('f4'); return { 'τ': fmt(SIM.f4.params.tau, 2) + ' s', 'N': fmt(x.N, 1) + '%', 't': fmt(SIM.f4.params.t, 2) + ' s' }[key]; }
     if (id === 'f6') { const x = g('f6'); return { 'ζ': fmtS(SIM.f6.params.z, 2), 'M': fmt(x.M, 2), 'f_0': fmt(SIM.f6.params.f0, 1) + ' Hz', 'r': fmt(SIM.f6.params.r, 2) }[key]; }
     if (id === 'f7') return { 'β': fmt(SIM.f7.params.beta, 1), 'η': fmt(SIM.f7.params.eta) + ' flights' }[key];
     if (id === 'f8') { const x = g('f8'); return { 'M': fmt(x.cur, 6), 'g': fmtS(x.g, 4) }[key]; }
     if (id === 'f11') { const x = g('f11'); return { 'σ_x': fmt(SIM.f11.params.sx, 1) + ' MPa', 'σ_y': fmt(SIM.f11.params.sy, 1) + ' MPa', 'τ': fmt(SIM.f11.params.t, 1) + ' MPa', 'θ': fmt(SIM.f11.params.th, 1) + '°', 'σ_1': fmt(x.s1, 1) + ' MPa', 'σ_2': fmt(x.s2, 1) + ' MPa' }[key]; }
     if (id === 'f12') { const x = g('f12'); return { 'L': fmt(SIM.f12.params.L, 1) + ' mm', 'α': (SIM.f12.params.mat === 'ni' ? '4' : '0.4') + ' mm²/s', 't': fmtS(x.time, 3) + ' s' }[key]; }
-    if (id === 'f13') return { 'D': fmt(2 + 2 * SIM.f13.params.x, 2) + ' m' }[key];
+    if (id === 'f13') return { 'D': fmt(TD(SIM.f13.params.x), 2) + ' m' }[key];
   } catch (e) {}
   return null;
 }

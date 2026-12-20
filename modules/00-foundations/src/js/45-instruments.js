@@ -33,12 +33,12 @@ INST.f1 = host => {
   $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
   const g = ctl(host);
   const sR = slider(g, { label: 'Spin', min: 0, max: 3000, step: 10, value: sim.params.rpm, fmt: v => U_(fmt(v), 'rpm'), onInput: v => { sim.set({ rpm: v }); upd(); } });
-  const sr = slider(g, { label: 'Radius of the ring', min: .45, max: ENG.rTip, step: .01, value: sim.params.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
+  const sr = slider(g, { label: 'Radius of the ring', min: +NUM.rHub, max: ENG.rTip, step: .01, value: sim.params.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
   const cw = el('div', 'nc'); cw.style.cssText = 'display:flex;flex-direction:column;gap:8px'; host.appendChild(cw);
   segChips(cw, [['ms', 'm/s'], ['kmh', 'km/h'], ['mph', 'mph'], ['mach', 'Mach']], unit, k => { unit = k; upd(); });
   segChips(cw, [['ours', 'Our engine'], ['cfm', 'CFM56-7B'], ['ge90', 'GE90-115B']], sim.params.eng, k => {
     const E = ENGINES[k], real = k !== 'ours';
-    sR.input.max = real ? 15000 : 3000; sR.input.step = real ? 25 : 10; sr.input.min = real ? .1 : .45; sr.input.max = real ? 1.7 : ENG.rTip;
+    sR.input.max = real ? 15000 : 3000; sR.input.step = real ? 25 : 10; sr.input.min = real ? .1 : +NUM.rHub; sr.input.max = real ? 1.7 : ENG.rTip;
     sim.set({ eng: k, rpm: E.N, r: E.D / 2 }); sR.set(E.N, true); sr.set(E.D / 2, true); upd();
   });
   function upd() {
@@ -65,7 +65,7 @@ INST.f2 = host => {
   const tS = slider(g, { label: 'Time', min: 0, max: 8.5, step: .01, value: P.t / 3600, fmt: v => U_(fmt(v, 2), 'h'), onInput: v => { sim.set({ t: Math.min(v * 3600, sim.get().T) }); upd(); } });
   const r = row(host); let playing = false;
   const pb = btn(r, 'Play', 'play', () => { if (playing) { playing = false; pb.lastChild.textContent = 'Play'; return; } playing = true; pb.lastChild.textContent = 'Pause'; const T = sim.get().T; if (P.t >= T - 1) P.t = 0; tick(dt => { if (!playing || !host.isConnected) return false; P.t = Math.min(T, P.t + dt * T / 8); tS.set(P.t / 3600, true); upd(); if (P.t >= T) { playing = false; pb.lastChild.textContent = 'Play'; return false; } }); });
-  btn(r, 'Reset', 'reset', () => { playing = false; Object.assign(P, { to: 2.5, climb0: 2.0, cruise: .7, cruiseH: 7, t: 0 }); tS.set(0, true); upd(); }, 'lnk');
+  btn(r, 'Reset', 'reset', () => { playing = false; Object.assign(P, { to: ENG.mf, climb0: 2.0, cruise: ENG.mfCr, cruiseH: 7, t: 0 }); tS.set(0, true); upd(); }, 'lnk');
   const cl = () => P.toT / 3600 + .6 * P.climbT / 3600;
   const mk = (label, pos, drag) => handle(A, { label, pos, drag: (x, y) => { drag(A.ix(x), A.iy(y)); upd(); }, key: (dx, dy) => { const p = pos(); drag(A.ix(p[0] + dx * 4), A.iy(p[1] - dy * 4)); upd(); } });
   const hs = [
@@ -135,7 +135,7 @@ INST.f3 = host => {
   $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
   const box = chartBox(host); const pl = new Plot(box, { h: phoneH(230), noAxes: true });
   const g = ctl(host);
-  const sr = slider(g, { label: 'Radius of the ring', min: .45, max: ENG.rTip, step: .01, value: P.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
+  const sr = slider(g, { label: 'Radius of the ring', min: +NUM.rHub, max: ENG.rTip, step: .01, value: P.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
   const sN = slider(g, { label: 'Spin', min: 0, max: 2600, step: 10, value: P.rpm, fmt: v => U_(fmt(v), 'rpm'), onInput: v => { sim.set({ rpm: v }); upd(); } });
   const sc = slider(g, { label: 'Air speed in', min: 100, max: 220, step: 1, value: P.c, fmt: v => U_(fmt(v), 'm/s'), onInput: v => { sim.set({ c: v }); upd(); } });
   sN.el.classList.add('nc'); sc.el.classList.add('nc');

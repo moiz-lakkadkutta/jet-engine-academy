@@ -26,33 +26,61 @@ const parseNum = s => { s = String(s || '').trim().replace(/[−–]/g, '-').rep
 const el = (tag, cls, html) => { const e = D_.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 /* ---------- the one engine (§2) ----------
-   ESN 011's fan diameter, take-off thrust, take-off airflow and spool speeds come from JetRef
-   (kit/reference/reference.js, inlined by build.py ahead of this file); never type them here.
-   The other numbers below are still the module's own (Lane 2b: masses, inertia, blade count, hub, cruise). */
+   ESN 011's numbers come from JetRef (kit/reference/reference.js, inlined by build.py ahead of this file); never type
+   them here. Lane 2a: fan diameter, take-off thrust, airflow and spool speeds. Lane 2b: hub, blade count, masses,
+   inertia, fuel flows, fan pressure ratio and the cruise point. What is left below is the module's own teaching
+   geometry (fan-face speed 170 m/s, the two-mount layout, the HP disc rim) and sea-level ISA. */
 const REF = k => JetRef.get(k);
-const ENG = Object.freeze({
-  D: REF('esn011.design.fanD'), rTip: REF('esn011.design.fanD') / 2, rHub: 0.45, nFan: 18,
-  N1: REF('esn011.takeoff.N1'), N2: REF('esn011.takeoff.N2'), Fto: REF('esn011.takeoff.Fn') * 1e3, mdot: REF('esn011.takeoff.W2'), mf: 2.5,
-  Fcr: 55e3, mfCr: 0.70, mEng: 6000, W: 58.9e3, mBlade: 12, rCg: 1.00, cx: 170, J1: 300, rRim: 0.30, rhoNi: 8200,
-  a0: 340.3, T0: 288.15, p0: 101325, rho0: 1.225, hCr: 10668, aCr: 296.5, rhoCr: 0.380
-});
+const G0 = 9.80665;                                   /* standard gravity, m/s² */
+const ENG = Object.freeze((() => {
+  const D = REF('esn011.design.fanD'), rTip = D / 2, rHub = REF('esn011.design.fanHubTip') * rTip, mEng = REF('esn011.design.mass');
+  return {
+    D, rTip, rHub, rMid: (rHub + rTip) / 2, nFan: REF('esn011.design.fanBlades'),
+    N1: REF('esn011.takeoff.N1'), N2: REF('esn011.takeoff.N2'), Fto: REF('esn011.takeoff.Fn') * 1e3, mdot: REF('esn011.takeoff.W2'), mf: REF('esn011.takeoff.Wf'), FPR: REF('esn011.takeoff.FPR'),
+    Fcr: REF('esn011.cruise.Fn') * 1e3, mfCr: REF('esn011.cruise.Wf'), mdotCr: REF('esn011.cruise.W2'), hCr: REF('esn011.cruise.alt'), MCr: REF('esn011.cruise.M'),
+    mEng, W: mEng * G0, mBlade: REF('esn011.design.fanBladeMass'), rCg: REF('esn011.design.fanBladeRcg'), J1: REF('esn011.design.J_LP'),
+    cx: 170, rRim: 0.30, rhoNi: 8200, a0: 340.3, T0: 288.15, p0: 101325, rho0: 1.225
+  };
+})());
 const w1 = ENG.N1 * 2 * PI / 60; // 272.27 rad/s
 /* numbers the copy quotes, derived from ENG so that copy, quizzes and instruments agree */
 const VTIP = w1 * ENG.rTip;           // fan tip speed at take-off, m/s
 const MTIP = VTIP / ENG.a0;           // its Mach number at sea level
 const VJ = ENG.Fto / ENG.mdot;        // jet speed gained at take-off, m/s (F = mdot (Vj - V0), V0 = 0)
 const FKN = ENG.Fto / 1e3;            // take-off thrust, kN
+const WKN = ENG.W / 1e3;              // my weight, kN
 const BETA_TIP = Math.atan2(VTIP, 170) / DEG;   // tip relative-wind angle from the axis, 170 m/s fan-face speed
-const PFAN = ENG.mdot * 32.7e3;       // fan power at take-off, W (32.7 kJ/kg Euler work at r = 1.0 m)
+const BETA_HUB = Math.atan2(w1 * ENG.rHub, 170) / DEG;   // the same at the hub
+const UMID = w1 * ENG.rMid;           // blade speed at mid-span, m/s
+/* Euler work at mid-span: the work per kilogram that gives the fan pressure ratio at 90% efficiency (cold air, sea level) */
+const DT_FAN = ENG.T0 * (Math.pow(ENG.FPR, .4 / 1.4) - 1) / .9;   // fan temperature rise, K
+const WFAN = 1004.5 * DT_FAN;         // work per kilogram, J/kg
+const DCT = WFAN / UMID;              // the swirl the blade adds at mid-span, m/s
+const PFAN = ENG.mdot * WFAN;         // fan power at take-off, W
 const QFAN = PFAN / w1;               // LP shaft torque, N·m
-const MNT = (() => { const W = 58.9, B = (W * 1.0 + FKN * 1.2) / 2.5; return { B, A: W - B }; })(); // mount loads at take-off, kN
+const PULL = ENG.mBlade * w1 * w1 * ENG.rCg;   // one fan blade's root pull at take-off, N
+const MNT = (() => { const W = WKN, B = (W * 1.0 + FKN * 1.2) / 2.5; return { B, A: W - B, B0: W / 2.5, A0: W - W / 2.5 }; })(); // mount loads, kN (take-off; idle B0, A0)
+/* the cruise point: ISA at JetRef's cruise altitude (isa() is in 10-sims.js; one script, so it is hoisted) */
+const CR = (() => { const A = isa(ENG.hCr), V0 = ENG.MCr * A.a, dV = ENG.Fcr / ENG.mdotCr; return { rho: A.rho, a: A.a, T: A.T, V0, dV, Vj: V0 + dV }; })();
 const NUM = {
   D: fmt(ENG.D, 2), rTip: fmt(ENG.rTip, 2), N1: fmt(ENG.N1), N2: fmt(ENG.N2), mdot: fmt(ENG.mdot), Fkn: fmt(FKN, 1), FknR: fmt(FKN), FN: fmt(ENG.Fto),
   vtip: fmt(VTIP), vtip1: fmt(VTIP, 1), kmh: fmt(VTIP * 3.6), mach: fmt(MTIP, 2), vj: fmt(VJ), vj1: fmt(VJ, 1),
   beta: fmt(BETA_TIP), beta1: fmt(BETA_TIP, 1), wrel1: fmt(Math.hypot(170, VTIP), 1), mach1: fmt(MTIP, 1), mrel1: fmt(Math.hypot(170, VTIP) / ENG.a0, 1),
   pfan: fmt(PFAN / 1e6), pfan1: fmt(PFAN / 1e6, 1), qfan: fmt(QFAN / 1e3),
-  B1: fmt(MNT.B, 1), A1: fmt(MNT.A, 1), B: fmt(MNT.B), Aabs: fmt(-MNT.A)
+  B1: fmt(MNT.B, 1), A1: fmt(MNT.A, 1), B: fmt(MNT.B), Aabs: fmt(-MNT.A),
+  /* Lane 2b */
+  nFan: fmt(ENG.nFan), rHub: fmt(ENG.rHub, 2), rHub3: fmt(ENG.rHub, 3), rMid: fmt(ENG.rMid, 2), rMid3: fmt(ENG.rMid, 3), betaHub: fmt(BETA_HUB), betaHub1: fmt(BETA_HUB, 1),
+  umid1: fmt(UMID, 1), uhub1: fmt(w1 * ENG.rHub, 1), dct: fmt(DCT), wfan1: fmt(WFAN / 1e3, 1), dtfan1: fmt(DT_FAN, 1), fpr: fmt(ENG.FPR, 2),
+  mEng: fmt(ENG.mEng), W1: fmt(WKN, 1), B01: fmt(MNT.B0, 1), A01: fmt(MNT.A0, 1), mBlade: fmt(ENG.mBlade), rCg: fmt(ENG.rCg, 2), pull: fmt(PULL / 1e3), pull1: fmt(PULL / 1e3, 1), J1: fmt(ENG.J1),
+  mf: fmt(ENG.mf, 3), mf1: fmt(ENG.mf, 1), mfCr: fmt(ENG.mfCr, 4), mfCr2: fmt(ENG.mfCr, 2), mfCr3: fmt(ENG.mfCr, 3),
+  Fcr: fmt(ENG.Fcr / 1e3, 2), Fcr1: fmt(ENG.Fcr / 1e3, 1), mdotCr1: fmt(ENG.mdotCr, 1), mdotCr: fmt(ENG.mdotCr), hCr: fmt(ENG.hCr), MCr: fmt(ENG.MCr, 2),
+  rhoCr: fmt(CR.rho, 3), V0cr: fmt(CR.V0), V0cr1: fmt(CR.V0, 1), Vjcr: fmt(CR.Vj), Vjcr1: fmt(CR.Vj, 1), dVcr1: fmt(CR.Vj.toFixed(1) - CR.V0.toFixed(1), 1)
 };
+const F5Z = +(WKN * 1.5 / 1.2).toFixed(1);   /* f5: the thrust at which the front mount carries nothing, kN */
+const F5CR = +(+NUM.mdotCr1 * (+NUM.Vjcr1 - +NUM.V0cr1) / 1000).toFixed(2);   /* f5 cruise try-it, from the numbers it shows, kN */
+const ELP = .5 * ENG.J1 * w1 * w1;          /* LP spool kinetic energy at take-off, J */
+NUM.pullR = fmt(Math.round(PULL / 1e4) * 10);   /* the root pull to the nearest 10 kN, for prose */
+const CR_TRIM = Math.floor(ENG.mfCr * .95 * 100) / 100;   /* f2 quest: a cruise trim of about 5%, kg/s */
 /* the capstone variant (§8) */
 const VAR = Object.freeze({ D: 3.40, n: 16, N1: 2300, cx: 175, m: 15, rCg: 1.15, A: 45e-4, tau: 50, f0: 52, S: 1.5, tc: 1.5, Fcr: 60e3, beta: 3, eta: 30000, L: 0.120, alpha: 2.9e-6 });
 

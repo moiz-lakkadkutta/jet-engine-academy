@@ -207,7 +207,7 @@ function buildEngine() {
   fan.add(tagPart(new T3.Mesh(spinG, mat3('spinner')), 'spinner'));
   const fb = fanBladeGeom(lo); G.fanGeo = fb;
   const fanMat = new T3.MeshStandardMaterial({ color: col('#aeb5bd'), metalness: .9, roughness: .35, side: T3.DoubleSide, envMapIntensity: 1.1 }); G.fanMat = fanMat;
-  const im = new T3.InstancedMesh(fb, fanMat, 18); G.fanIM = im; layFan(18);
+  const im = new T3.InstancedMesh(fb, fanMat, ENG.nFan); G.fanIM = im; layFan(ENG.nFan);
   fan.add(tagPart(im, 'fan'));
   const tipProxy = new T3.Mesh(new T3.TorusGeometry(1.36, .14, 6, 48), new T3.MeshBasicMaterial({ visible: false })); tipProxy.rotation.y = PI / 2; fan.add(tagPart(tipProxy, 'fantip'));
   /* outlet guide vanes, from the core cowl to the fan case */

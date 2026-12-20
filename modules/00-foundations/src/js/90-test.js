@@ -3,20 +3,23 @@
    ================================================================ */
 function predictsOf(id) { const L2 = L[id], out = []; [L2.hook, L2.intu, L2.eng, L2.maths, L2.deeper].forEach(a => (a || []).forEach(b => { if (b[0] === 'predict') out.push(b[2]); })); return out; }
 function allBlocks(id) { const L2 = L[id]; return [].concat(L2.hook, L2.intu, L2.eng, L2.maths, L2.deeper); }
-/* f1 tip/mach, f5 A/B, f3 w/beta and f9 m11 follow JetRef's fan diameter and take-off thrust (Lane 2a; old values in the PR) */
+/* f1 tip/mach, f5 A/B, f3 w/beta and f9 m11 follow JetRef's fan diameter and take-off thrust (Lane 2a; old values in the PR).
+   Lane 2b (old values and an independent referee in the PR): f2 follows JetRef's take-off and cruise fuel flows; f5 A/B/zero
+   its engine mass; f3 hub/mid its hub radius (fanHubTip) and mid-span; f13 Dopt/fopt its cruise point, with the toy penalty
+   set so the optimum is today's fan; f11 its blade mass and CG radius (the root pull). Tolerances unchanged. */
 const GOLD = [
   ['f1', 'tip', 383.90], ['f1', 'mach', 1.1281], ['f1', 'omega', 272.27], ['f1', 'cfm', 420.0, .005],
-  ['f2', 'total', 19980], ['f2', 'share', 1.50, .005], ['f2', 'five', 14940],
-  ['f5', 'A', -111.83, .002], ['f5', 'B', 170.73, .002], ['f5', 'zero', 73.58, .002],
-  ['f3', 'w', 419.86], ['f3', 'beta', 66.12], ['f3', 'hub', 35.78], ['f3', 'mid', 321.0],
+  ['f2', 'total', 17854.68], ['f2', 'share', 1.7313, .005], ['f2', 'five', 13424.52],
+  ['f5', 'A', -111.00, .002], ['f5', 'B', 171.28, .002], ['f5', 'zero', 75.35, .002],
+  ['f3', 'w', 419.86], ['f3', 'beta', 66.12], ['f3', 'hub', 34.12], ['f3', 'mid', 301.94],
   ['f4', 't95', 4.927], ['f4', 'th80', 51.2], ['f4', 'teaNow', 56.73], ['f4', 'teaLater', 56.07],
   ['f6', 'm1', 25], ['f6', 'm2', .3333], ['f6', 'f2600', 80.10], ['f6', 'eo2', 2276.8], ['f6', 'ruler', 13.05, .002],
   ['f7', 'b10', 9446.2], ['f7', 'b001', 2000.3], ['f7', 'bayes', 9.016], ['f7', 'bayes100', 50.0],
   ['f9', 'T', 218.808], ['f9', 'p', 23842], ['f9', 'rho', .37960], ['f9', 'm11', 1.301], ['f9', 'rho5', .7361],
   ['f10', 'steady', .4975, .012], ['f10', 'reslam', -.870, .002], ['f10', 'clears', 2.12, .002],
   ['f8', 'lo', .3059038342, 1e-8], ['f8', 'hi', 2.1971981217, 1e-8], ['f8', 'first', 2.2222222], ['f8', 'n2', 5, 0], ['f8', 'n05', 8, 0],
-  ['f13', 'Dopt', 3.001], ['f13', 'fopt', 6.752], ['f13', 'glob', 100.0], ['f13', 'ff', 101.0, .0005], ['f13', 'yw', .49, .01], ['f13', 'fw', 100.20, .0005],
-  ['f11', 's1', 237.65], ['f11', 's2', -15.15, .002], ['f11', 'tmax', 126.40], ['f11', 'th', 14.17, .002], ['f11', 'vm', 245.57], ['f11', 'ring', 892.3, .002],
+  ['f13', 'Dopt', 2.820], ['f13', 'fopt', 4.278], ['f13', 'glob', 100.0], ['f13', 'ff', 101.0, .0005], ['f13', 'yw', .49, .01], ['f13', 'fw', 100.20, .0005],
+  ['f11', 's1', 220.90], ['f11', 's2', -16.30, .002], ['f11', 'tmax', 118.60], ['f11', 'th', 15.20, .002], ['f11', 'vm', 229.48], ['f11', 'ring', 892.3, .002],
   ['f12', 't15', .05699], ['f12', 't100', 253.3], ['f12', 'centre', 328.3, .002], ['f12', 'stable', .5]
 ];
 function selfTest() {
@@ -52,7 +55,7 @@ function selfTest() {
         if (t.kind === 'alpha' && checkTry(id, k, .2).right) bad.push(id + '.' + k + ' alpha .2');
         return;
       }
-      const ans = t.ok ? 14.17 : t.ans != null ? t.ans : (t.lo + t.hi) / 2;
+      const ans = t.ok ? 15.20 : t.ans != null ? t.ans : (t.lo + t.hi) / 2;
       if (!checkTry(id, k, ans).right) bad.push(id + '.' + k + ' ans');
       const up = t.lo != null ? t.hi + (t.hi - (t.lo + t.hi) / 2) * .1 + Math.abs(t.hi) * .1 : t.abs != null ? ans + t.abs * 1.1 + 1e-9 : ans + Math.abs(ans) * (t.rel || .02) * 1.1;
       if (!t.ok && checkTry(id, k, up).right) bad.push(id + '.' + k + ' 1.1x');

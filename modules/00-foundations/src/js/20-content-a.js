@@ -31,7 +31,7 @@ L.f1 = {
   ],
   eng: [
     fa(1, [[NUM.vtip, 'm/s', 'fan tip'], [NUM.kmh, 'km/h', 'the same thing'], [NUM.mach, '', 'Mach number at sea level']]),
-    sy(1, "At that speed the root of each 12 kg blade is being pulled outwards with about 890 kN. That is roughly two fully loaded 44-tonne lorries hanging from one blade. Eighteen blades, all at once."),
+    sy(1, `At that speed the root of each ${NUM.mBlade} kg blade is being pulled outwards with about ${NUM.pullR} kN. That is nearly two fully loaded 44-tonne lorries hanging from one blade. And there are ${NUM.nFan} blades, all at once.`),
     sy(1, "Real engines live in mixed units: thrust in pounds-force or kilonewtons, fuel in pounds per hour or kilograms per second, pressure in psi or kilopascals. You will convert every day. So will your mistakes, unless you carry the units."),
     sy(2, `Angles matter too. Air arrives along the axis at 170 m/s while the tip crosses it at ${NUM.vtip} m/s. The blade must meet that air at tan⁻¹(${NUM.vtip}/170) = ${NUM.beta}° from the axis. That is trigonometry deciding the shape of metal, and it is the whole of tool 4.`)
   ],
@@ -43,7 +43,7 @@ L.f1 = {
       [1, 'Check the units', "A radian is a length divided by a length, so it has no unit of its own.", '\\t{rad/s} × \\t{m} = \\t{m/s}', "It came out as a speed. Good."],
       [1, 'Convert', '', `${NUM.vtip1} m/s × 3.6 = ${NUM.kmh} km/h`, `And ${NUM.vtip1} ÷ 340.3 = Mach ${NUM.mach}. 3.6 is just 3,600 seconds per hour over 1,000 metres per kilometre.`],
       [2, 'Turn the formula round', "Suppose the tip must stay under 450 m/s on a 3.4 m fan.", 'N = \\f{60 v}{2π r} = \\f{60 × 450}{2π × 1.70} = 2,528 rpm', "Algebra is doing the same thing to both sides until the thing you want is alone."],
-      [3, 'Let the units write the formula', "The blade's pull can only depend on its mass m, spin ω and radius r. The only way to multiply those into a force (kg·m/s²) is", 'F = m ω^2 r = 12 × 272.3^2 × 1.00 = 889.6 kN', "This trick is called _dimensional analysis_. It cannot give you a missing pure number such as ½, but it catches most wrong formulas on sight."]
+      [3, 'Let the units write the formula', "The blade's pull can only depend on its mass m, spin ω and radius r. The only way to multiply those into a force (kg·m/s²) is", `F = m ω^2 r = ${NUM.mBlade} × 272.3^2 × ${NUM.rCg} = ${NUM.pull1} kN`, "This trick is called _dimensional analysis_. It cannot give you a missing pure number such as ½, but it catches most wrong formulas on sight."]
     ]],
     ['worked', 1, 'Thrust and fuel in SI', [
       ['100,000 lbf × 4.448 \\f{N}{lbf} = 444.8 kN', 'Pounds-force to newtons: lbf cancels lbf, leaving 444,800 N.'],
@@ -93,8 +93,8 @@ L.f2 = {
     ins(1, 'f2'),
     mini(1, 'quest'),
     sy(1, "Top dial to bottom dial: add up the area. Bottom dial to top dial: read the slope. Slope is called the _derivative_. Area is called the _integral_."),
-    pr(1, { id: 'share', ww: true, q: "Take-off is my thirstiest moment: 2.5 kg every second, nearly four times cruise. What share of this whole flight's fuel does the take-off run burn?", o: ['About half', 'About a fifth', 'Under 2%'], a: 2, act: 'f2share',
-      r: ["Under 2%: 300 kg out of about 20,000.", "Height says how hard. Area says how much. A tall, thin spike holds almost nothing. This is why airlines care far more about cruise efficiency than take-off."] }),
+    pr(1, { id: 'share', ww: true, q: `Take-off is my thirstiest moment: ${NUM.mf1} kg every second, more than four times cruise. What share of this whole flight's fuel does the take-off run burn?`, o: ['About half', 'About a fifth', 'Under 2%'], a: 2, act: 'f2share',
+      r: [`Under 2%: ${fmt(F2T.to)} kg out of about ${fmt(Math.round(F2T.total / 1000) * 1000)}.`, "Height says how hard. Area says how much. A tall, thin spike holds almost nothing. This is why airlines care far more about cruise efficiency than take-off."] }),
     mini(1, 'zoom')
   ],
   eng: [
@@ -104,7 +104,7 @@ L.f2 = {
   ],
   maths: [
     ['steps', 1, [
-      [1, 'Average rate', "Fuel used went from 5,000 kg to 5,630 kg in 15 minutes.", '\\f{Δm}{Δt} = \\f{630 kg}{900 s} = 0.70 kg/s', ''],
+      [1, 'Average rate', `Fuel used went from 5,000 kg to ${fmt(5000 + Math.round(ENG.mfCr * 900))} kg in 15 minutes.`, `\\f{Δm}{Δt} = \\f{${fmt(Math.round(ENG.mfCr * 900))} kg}{900 s} = ${NUM.mfCr3} kg/s`, ''],
       [1, 'Shrink the interval', "Make Δt smaller and smaller. The value the ratio settles on is the derivative.", 'ṁ = \\f{dm}{dt}', "The dot means per second."],
       [1, 'Go the other way', "Chop the flight into slices. In each, fuel burned is flow × time. Add them up. With ever thinner slices the sum becomes an integral.", 'm(t) = \\I_{0}^{t} ṁ dt', ''],
       [2, 'They undo each other', '', '\\f{d}{dt} \\I_{0}^{t} ṁ dt = ṁ(t)', "This is the fundamental theorem of calculus: slope and area are inverse operations."],
@@ -113,14 +113,14 @@ L.f2 = {
       [3, 'Following the fluid', "A fixed gauge sees ∂u/∂t. A speck of dust riding the flow feels more, because it also moves to where the speed is different.", '\\f{Du}{Dt} = \\f{∂u}{∂t} + u \\f{∂u}{∂x}', "", { ww: "In a steady nozzle nothing changes at any fixed place, so ∂u/∂t = 0. Yet if the gas speeds up from 150 to 300 m/s over one metre, a particle at the middle feels 225 × 150 = 33,750 m/s², about 3,400 g. Steady does not mean nothing accelerates." }]
     ]],
     ['worked', 1, 'Fuel for the flight (one engine)', [
-      ['2.5 × 120 = 300 kg', 'Take-off.'], ['½ (2.0 + 0.9) × 1,200 = 1,740 kg', 'Climb, a trapezium.'], ['0.70 × 25,200 = 17,640 kg', 'Cruise.'], ['0.20 × 1,500 = 300 kg', 'Descent.'], ['\\t{total} = 19,980 kg', 'About 20 tonnes.']
+      [`${NUM.mf} × 120 = ${fmt(F2T.to, 1)} kg`, 'Take-off.'], ['½ (2.0 + 0.9) × 1,200 = 1,740 kg', 'Climb, a trapezium.'], [`${NUM.mfCr} × 25,200 = ${fmt(F2T.cr, 1)} kg`, 'Cruise.'], ['0.20 × 1,500 = 300 kg', 'Descent.'], [`\\t{total} = ${fmt(F2T.total)} kg`, `About ${fmt(F2T.total / 1000)} tonnes.`]
     ]]
   ],
   tries: [
-    { lv: 1, q: "Head-winds are kind and the cruise takes 5 hours instead of 7. Everything else is the same. How much fuel does one engine use? Drag the cruise handle, or calculate.", unit: 'kg', ans: 14940, rel: .01,
-      slips: [[2344, .03, "0.70 kg/s for 5 hours: turn hours into seconds first (× 3,600)."]],
-      right: "Right. Two hours less cruise saved 5 tonnes of fuel on one engine. That is the area you removed.", hints: ["Only the cruise slab changes: 0.70 kg/s for 5 × 3,600 s.", "300 + 1,740 + 12,600 + 300."],
-      how: [['0.70 × 18,000 = 12,600 kg', 'New cruise.'], ['300 + 1,740 + 12,600 + 300', 'Take-off, climb, cruise, descent.'], ['= 14,940 kg', '']] },
+    { lv: 1, q: "Head-winds are kind and the cruise takes 5 hours instead of 7. Everything else is the same. How much fuel does one engine use? Drag the cruise handle, or calculate.", unit: 'kg', ans: Math.round(F2T.five), rel: .01,
+      slips: [[Math.round(F2T.to + F2T.cl + ENG.mfCr * 5 + F2T.de), .03, `${NUM.mfCr} kg/s for 5 hours: turn hours into seconds first (× 3,600).`]],
+      right: `Right. Two hours less cruise saved ${fmt(ENG.mfCr * 7200 / 1000, 1)} tonnes of fuel on one engine. That is the area you removed.`, hints: [`Only the cruise slab changes: ${NUM.mfCr} kg/s for 5 × 3,600 s.`, `${fmt(F2T.to, 1)} + 1,740 + ${fmt(F2T.cr5, 1)} + 300.`],
+      how: [[`${NUM.mfCr} × 18,000 = ${fmt(F2T.cr5, 1)} kg`, 'New cruise.'], [`${fmt(F2T.to, 1)} + 1,740 + ${fmt(F2T.cr5, 1)} + 300`, 'Take-off, climb, cruise, descent.'], [`= ${fmt(F2T.five)} kg`, '']] },
     { lv: 2, q: "During a spool-up, fan speed follows N(t) = 2,600 (1 − e^(−t/1.3)) rpm. How fast is it rising at t = 0, in rpm per second?", unit: 'rpm/s', ans: 2000, rel: .01, slips: [[2600, .01, "That is the target speed, not how fast it rises. Differentiate."]],
       right: "Right. 2,000 rpm every second at first, then ever more gently.", hints: ["Use the exponential rule.", "At t = 0 the exponential is 1, so the slope is 2,600 / 1.3."],
       how: [['\\f{dN}{dt} = \\f{2,600}{1.3} e^{−t/1.3}', ''], ['\\f{dN}{dt}(0) = 2,000 rpm/s', '']] }
@@ -155,10 +155,10 @@ L.f5 = {
       r: [`Pulling me down, with ${NUM.Aabs} kN: nearly twice my weight.`, `My thrust acts 1.2 m below the mounts, so it tries to tip my nose up, the same way a motorbike's front wheel lifts when the rider opens the throttle. The rear mount carries ${NUM.B} kN. This is a simplified two-mount picture (real pylons add thrust links to tame it), but the nose-up twist is real and it bends an engine's casing slightly at take-off.`] })
   ],
   eng: [
-    fa(1, [[NUM.Fkn, 'kN', 'thrust at take-off'], ['58.9', 'kN', 'my weight']]),
+    fa(1, [[NUM.Fkn, 'kN', 'thrust at take-off'], [NUM.W1, 'kN', 'my weight']]),
     sy(1, "I push forward with more than five times my own weight."),
-    sy(2, "Moving in a circle needs a force towards the centre. Each fan blade wants to fly off in a straight line; its root says no, with 890 kN. Newton's first law is the reason engines have containment rings."),
-    sy(2, "At cruise I swallow 585 kg/s at 250 m/s and blow it out at 344 m/s. Only the change counts: 585 × 94 = 55 kN.")
+    sy(2, `Moving in a circle needs a force towards the centre. Each fan blade wants to fly off in a straight line; its root says no, with ${NUM.pullR} kN. Newton's first law is the reason engines have containment rings.`),
+    sy(2, `At cruise I swallow ${NUM.mdotCr1} kg/s at ${NUM.V0cr1} m/s and blow it out at ${NUM.Vjcr1} m/s. Only the change counts: ${NUM.mdotCr1} × ${NUM.dVcr1} ≈ ${fmt(ENG.Fcr / 1e3)} kN.`)
   ],
   maths: [
     ['steps', 1, [
@@ -167,26 +167,26 @@ L.f5 = {
       [1, "Newton's third law", `I push the air back with ${NUM.Fkn} kN, so the air pushes me forward with ${NUM.Fkn} kN. Same size, opposite direction, on different bodies.`, '', ''],
       [1, 'Cut me free', "Replace the pylon by the forces it puts on me: A (front mount, vertical), B (rear mount, vertical), H (front mount, horizontal).", '', ''],
       [2, 'Nothing is accelerating, so forces balance', 'Along the axis, and vertically:', 'H = T ,   A + B = W', ''],
-      [2, 'And nothing is starting to spin, so turning effects balance', "A _moment_ is force × distance from the pivot. About the front mount:", `B L = W a + T h  →  B = \\f{58.9 × 1.0 + ${NUM.Fkn} × 1.2}{2.5} = ${NUM.B1} kN`, `So A = 58.9 − ${NUM.B1} = ${NUM.A1} kN. The minus sign is the answer: A points down.`],
-      [2, 'Circular motion', '', 'F = m ω^2 r = 12 × 272.3^2 × 1.0 = 889.6 kN', ''],
+      [2, 'And nothing is starting to spin, so turning effects balance', "A _moment_ is force × distance from the pivot. About the front mount:", `B L = W a + T h  →  B = \\f{${NUM.W1} × 1.0 + ${NUM.Fkn} × 1.2}{2.5} = ${NUM.B1} kN`, `So A = ${NUM.W1} − ${NUM.B1} = ${NUM.A1} kN. The minus sign is the answer: A points down.`],
+      [2, 'Circular motion', '', `F = m ω^2 r = ${NUM.mBlade} × 272.3^2 × ${NUM.rCg} = ${NUM.pull1} kN`, ''],
       [3, 'The full thrust equation', "If the jet leaves at a pressure above the air outside, that pressure pushes on the exit area too.", 'F = ṁ (V_j − V_0) + (p_e − p_0) A_e', '']
     ]],
     ['worked', 1, 'Mount loads at idle and at take-off', [
-      ['T = 0:  B = \\f{58.9 × 1.0}{2.5} = 23.6 kN', 'Idle: only my weight turns about the front mount.'], ['A = 58.9 − 23.6 = 35.3 kN', 'Check: A + B = 58.9 ✓ Both hold me up.'],
-      [`T = ${NUM.Fkn}:  B = ${NUM.B1} kN`, 'Take-off: step 6.'], [`A = 58.9 − ${NUM.B1} = ${NUM.A1} kN`, 'Check: A + B = 58.9 ✓ The front mount now pulls down.']
+      [`T = 0:  B = \\f{${NUM.W1} × 1.0}{2.5} = ${NUM.B01} kN`, 'Idle: only my weight turns about the front mount.'], [`A = ${NUM.W1} − ${NUM.B01} = ${NUM.A01} kN`, `Check: A + B = ${NUM.W1} ✓ Both hold me up.`],
+      [`T = ${NUM.Fkn}:  B = ${NUM.B1} kN`, 'Take-off: step 6.'], [`A = ${NUM.W1} − ${NUM.B1} = ${NUM.A1} kN`, `Check: A + B = ${NUM.W1} ✓ The front mount now pulls down.`]
     ]]
   ],
   tries: [
-    { lv: 1, kind: 'stage', q: "On the stage: slide the thrust until the front mount carries no vertical load at all. What thrust is that? Then press Check.", unit: 'kN', ans: 73.6, lo: 72, hi: 75, read: () => SIM.f5.params.T,
-      right: "Right. Above about 74 kN, less than a quarter of full thrust, the front mount switches from holding me up to holding me down.", hints: ["Watch the front mount readout and aim for zero.", "It happens a little above 70 kN."],
-      how: [['A = 0 → B = W', 'The rear mount takes all my weight.'], ['T = \\f{W (L − a)}{h}', 'Moments about the front mount: T h + W a = B L.'], ['= \\f{58.9 × 1.5}{1.2} = 73.6 kN', '']] },
-    { lv: 1, q: "At cruise, 585 kg/s enters at 250 m/s and leaves at 344 m/s. Thrust, in kN?", unit: 'kN', ans: 55.0, rel: .02,
-      slips: [[201.2, .02, "That is the push of the jet alone. The air arrived already moving at 250 m/s; only the change in speed counts."]],
-      right: "Right. 55 kN: a sixth of take-off, because at cruise the air is already rushing in.", hints: ["Thrust = mass flow × change in speed.", "585 × (344 − 250)."],
-      how: [['F = 585 × (344 − 250)', 'Mass flow times the change in speed.'], ['= 54,990 N ≈ 55.0 kN', '']] }
+    { lv: 1, kind: 'stage', q: "On the stage: slide the thrust until the front mount carries no vertical load at all. What thrust is that? Then press Check.", unit: 'kN', ans: F5Z, lo: F5Z - 1.6, hi: F5Z + 1.4, read: () => SIM.f5.params.T,
+      right: `Right. Above about ${fmt(F5Z)} kN, just under a quarter of full thrust, the front mount switches from holding me up to holding me down.`, hints: ["Watch the front mount readout and aim for zero.", "It happens a little above 70 kN."],
+      how: [['A = 0 → B = W', 'The rear mount takes all my weight.'], ['T = \\f{W (L − a)}{h}', 'Moments about the front mount: T h + W a = B L.'], [`= \\f{${NUM.W1} × 1.5}{1.2} = ${fmt(F5Z, 1)} kN`, '']] },
+    { lv: 1, q: `At cruise, ${NUM.mdotCr1} kg/s enters at ${NUM.V0cr1} m/s and leaves at ${NUM.Vjcr1} m/s. Thrust, in kN?`, unit: 'kN', ans: F5CR, rel: .02,
+      slips: [[+(+NUM.mdotCr1 * +NUM.Vjcr1 / 1000).toFixed(1), .02, `That is the push of the jet alone. The air arrived already moving at ${NUM.V0cr1} m/s; only the change in speed counts.`]],
+      right: `Right. ${fmt(F5CR)} kN: about an eighth of take-off, because at cruise the air is already rushing in.`, hints: ["Thrust = mass flow × change in speed.", `${NUM.mdotCr1} × (${NUM.Vjcr1} − ${NUM.V0cr1}).`],
+      how: [[`F = ${NUM.mdotCr1} × (${NUM.Vjcr1} − ${NUM.V0cr1})`, 'Mass flow times the change in speed.'], [`= ${fmt(F5CR * 1000)} N ≈ ${fmt(F5CR, 1)} kN`, '']] }
   ],
   deeper: [
-    dp(3, 'Loads when things go wrong', "A released fan blade leaves an unbalance of 890 kN turning 43 times a second. The mounts, pylon and wing are sized by that case, not by thrust. A spinning rotor also resists being tilted: pitch the aircraft at 3° per second and the LP spool answers with a gyroscopic moment of J ω Ω = 300 × 272 × 0.052 ≈ 4 kN·m, at right angles to the pitch."),
+    dp(3, 'Loads when things go wrong', `A released fan blade leaves an unbalance of ${NUM.pullR} kN turning 43 times a second. The mounts, pylon and wing are sized by that case, not by thrust. A spinning rotor also resists being tilted: pitch the aircraft at 3° per second and the LP spool answers with a gyroscopic moment of J ω Ω = ${NUM.J1} × 272 × 0.052 ≈ ${fmt(ENG.J1 * 272 * .052 / 1000)} kN·m, at right angles to the pitch.`),
     dp(4, 'Energy instead of forces', "Lagrange's method writes kinetic minus potential energy and differentiates. No free-body diagrams, no internal forces. It is how rotor-dynamics models are derived.", ['Goldstein, Poole & Safko · *Classical Mechanics* (3rd ed.)']),
     dp(5, 'Where does thrust end and drag begin?', "When an engine swallows the aircraft's own boundary layer, 'thrust' and 'drag' stop being separable. Power-balance bookkeeping replaces force bookkeeping.", ['Drela · "Power balance in aerodynamic flows" · *AIAA Journal* 47 (2009)']),
     rd(1, 'Also read', ['Meriam, Kraige & Bolton · *Engineering Mechanics: Statics*', 'Mattingly · *Elements of Propulsion: Gas Turbines and Rockets* (2006) · chapter 1', 'Rolls-Royce · *The Jet Engine* (5th ed., 1986) · the chapter on thrust distribution', 'Hill & Peterson · *Mechanics and Thermodynamics of Propulsion* (2nd ed.) · chapter 5', 'Cumpsty & Heyes · *Jet Propulsion* (3rd ed., 2015)'])
@@ -195,7 +195,7 @@ L.f5 = {
     { q: "A rocket works in empty space because…", o: [['it throws mass backwards, and that mass pushes it forwards', "Right. Newton's third law needs no air."], ['it pushes against the air behind it', "There is no air in space, and it still works."], ['it pushes against the launch pad', "Only for the first instant."]], a: 0, beat: 0 },
     { q: "Double the airflow and halve the speed increase. Thrust is…", o: [['the same', "Right. Thrust is the product of the two. (The slower jet also wastes less energy: that is the idea behind big fans, and tool 11.)"], ['halved', "Thrust is the product of the two: 2 × ½ = 1."], ['doubled', "Thrust is the product of the two: 2 × ½ = 1."]], a: 0, beat: 3 },
     { q: "In the two-mount picture, more thrust makes the rear mount load…", o: [['bigger', "Right. The nose-up twist grows with thrust, and the rear mount resists it."], ['smaller', "The thrust line is below the mounts, so thrust tries to tip my nose up and my tail down. The rear mount must pull up harder to stop that."], ['no different', "Thrust is off-centre, so it creates a turning effect the mounts must react."]], a: 0, beat: 1 },
-    { q: "Halve the rpm. The pull on a fan blade root becomes…", o: [['445 kN', "Force goes with spin squared, not spin."], ['222 kN', "Right. (½)² × 890 kN."], ['890 kN', "The pull depends strongly on spin: m ω² r."], ['111 kN', "One factor of two too many."]], a: 1, beat: 3, step: 7 },
+    { q: "Halve the rpm. The pull on a fan blade root becomes…", o: [[`${fmt(PULL / 2e3)} kN`, "Force goes with spin squared, not spin."], [`${fmt(PULL / 4e3)} kN`, `Right. (½)² × ${NUM.pull} kN.`], [`${NUM.pull} kN`, "The pull depends strongly on spin: m ω² r."], [`${fmt(PULL / 8e3)} kN`, "One factor of two too many."]], a: 1, beat: 3, step: 7 },
     { q: "Which of these does not belong on my free-body diagram?", o: [['The force I put on the pylon', "Right. A free-body diagram shows only forces acting on the body. My push on the pylon acts on the pylon."], ['my weight', "Gravity acts on me: it belongs."], ["the air's push on me", "That is my thrust: it belongs."], ["the mounts' forces on me", "Those hold me up: they belong."]], a: 0, beat: 1 }
   ]
 };
@@ -211,13 +211,13 @@ L.f3 = {
     sy(1, "A _vector_ is a number with a direction: an arrow. Add arrows nose to tail. Subtract by flipping one. Slide the ring and watch the blade's wind change."),
     ins(1, 'f3'),
     mini(1, 'quest'),
-    sy(1, `At the hub the wind comes from 36° off the axis. At the tip, from ${NUM.beta}°. One blade, two winds, so the blade is twisted ${fmt(BETA_TIP - 35.78)}° to face both. Every fan, propeller and wind turbine is twisted for this reason.`),
+    sy(1, `At the hub the wind comes from ${NUM.betaHub}° off the axis. At the tip, from ${NUM.beta}°. One blade, two winds, so the blade is twisted ${fmt(BETA_TIP - BETA_HUB)}° to face both. Every fan, propeller and wind turbine is twisted for this reason.`),
     mini(2, 'matrix')
   ],
   eng: [
     sy(2, "Here is the most important sum in turbomachinery, and it is one multiplication of two arrows. The work my fan does on each kilogram of air is blade speed times how much swirl it adds."),
-    eqb(2, 'U Δc_θ = 272.3 × 120 = 32.7 \\t{kJ/kg}', 'Work per kilogram at mid-span, r = 1.0 m. Δcθ is the swirl the blade adds: how much sideways speed it gives the air, like a hand flicking water off a spinning wheel.'),
-    fa(2, [[NUM.pfan, 'MW', `fan power (${NUM.mdot} kg/s × 32.7 kJ/kg)`], [NUM.qfan, 'kN·m', 'torque in the LP shaft'], ['1.40', '', 'fan pressure ratio that results']], "Pressure ratio from a 32.5 K temperature rise at 90% efficiency.")
+    eqb(2, `U Δc_θ = ${NUM.umid1} × ${NUM.dct} = ${NUM.wfan1} \\t{kJ/kg}`, `Work per kilogram at mid-span, r = ${NUM.rMid3} m, half-way between hub and tip. Δcθ is the swirl the blade adds: how much sideways speed it gives the air, like a hand flicking water off a spinning wheel.`),
+    fa(2, [[NUM.pfan, 'MW', `fan power (${NUM.mdot} kg/s × ${NUM.wfan1} kJ/kg)`], [NUM.qfan, 'kN·m', 'torque in the LP shaft'], [NUM.fpr, '', 'fan pressure ratio that results']], `Pressure ratio from a ${NUM.dtfan1} K temperature rise at 90% efficiency.`)
   ],
   maths: [
     ['steps', 1, [
@@ -232,16 +232,16 @@ L.f3 = {
       [4, 'Any matrix is rotate, stretch, rotate', 'The singular value decomposition:', 'A = U Σ V^T', "Least-squares fitting, data compression and reduced-order flow models all stand on this."]
     ]],
     ['worked', 1, 'The triangle at mid-span', [
-      ['U = 272.3 × 1.0 = 272.3 m/s', ''], ['|w| = \\r{170^2 + 272.3^2} = 321.0 m/s', ''], ['β = atan(272.3/170) = 58.0°', ''], ['\\t{relative Mach} = 321.0/340.3 = 0.94', 'Just subsonic, half-way up the blade.']
+      [`U = 272.3 × ${NUM.rMid3} = ${NUM.umid1} m/s`, ''], [`|w| = \\r{170^2 + ${NUM.umid1}^2} = ${fmt(Math.hypot(170, UMID), 1)} m/s`, ''], [`β = atan(${NUM.umid1}/170) = ${fmt(Math.atan2(UMID, 170) / DEG, 1)}°`, ''], [`\\t{relative Mach} = ${fmt(Math.hypot(170, UMID), 1)}/340.3 = ${fmt(Math.hypot(170, UMID) / ENG.a0, 2)}`, 'Still subsonic, half-way up the blade.']
     ]]
   ],
   tries: [
-    { lv: 1, q: "Find the angle of the wind at the hub (r = 0.45 m), measured from the axis. Use the ring, or calculate.", unit: '°', ans: 35.8, abs: 1,
-      slips: [[54.2, .01, "That is measured from the plane of the fan. We measure from the axis."], [+BETA_TIP.toFixed(1), .01, "That is the tip."]],
-      right: "Right. 35.8°: the hub's wind comes in much more head-on.", hints: ["At the hub, U = 272.3 × 0.45 = 122.5 m/s.", "β = atan(122.5 / 170)."],
-      how: [['U = 272.3 × 0.45 = 122.5 m/s', ''], ['β = atan(122.5/170) = 35.8°', '']] },
-    { lv: 1, q: "So how many degrees must the blade twist between hub and tip?", unit: '°', ans: +(BETA_TIP.toFixed(1) - 35.8).toFixed(1), abs: 1.5, slips: [[+(+BETA_TIP.toFixed(1) + 35.8).toFixed(1), .01, "You added the angles. Twist is the difference between tip and hub."]],
-      right: `Right. About ${fmt(BETA_TIP - 35.8)}° of twist, from the velocity triangles alone.`, hints: ["Tip angle minus hub angle.", `${NUM.beta1}° − 35.8°.`], how: [[`${NUM.beta1}° − 35.8° = ${fmt(BETA_TIP.toFixed(1) - 35.8, 1)}°`, '']] },
+    { lv: 1, q: `Find the angle of the wind at the hub (r = ${NUM.rHub3} m), measured from the axis. Use the ring, or calculate.`, unit: '°', ans: +NUM.betaHub1, abs: 1,
+      slips: [[+(90 - NUM.betaHub1).toFixed(1), .01, "That is measured from the plane of the fan. We measure from the axis."], [+BETA_TIP.toFixed(1), .01, "That is the tip."]],
+      right: `Right. ${NUM.betaHub1}°: the hub's wind comes in much more head-on.`, hints: [`At the hub, U = 272.3 × ${NUM.rHub3} = ${NUM.uhub1} m/s.`, `β = atan(${NUM.uhub1} / 170).`],
+      how: [[`U = 272.3 × ${NUM.rHub3} = ${NUM.uhub1} m/s`, ''], [`β = atan(${NUM.uhub1}/170) = ${NUM.betaHub1}°`, '']] },
+    { lv: 1, q: "So how many degrees must the blade twist between hub and tip?", unit: '°', ans: +(BETA_TIP.toFixed(1) - NUM.betaHub1).toFixed(1), abs: 1.5, slips: [[+(+BETA_TIP.toFixed(1) + +NUM.betaHub1).toFixed(1), .01, "You added the angles. Twist is the difference between tip and hub."]],
+      right: `Right. About ${fmt(BETA_TIP - BETA_HUB)}° of twist, from the velocity triangles alone.`, hints: ["Tip angle minus hub angle.", `${NUM.beta1}° − ${NUM.betaHub1}°.`], how: [[`${NUM.beta1}° − ${NUM.betaHub1}° = ${fmt(BETA_TIP.toFixed(1) - NUM.betaHub1, 1)}°`, '']] },
     { lv: 3, q: "The matrix [[2, 1], [1, 2]] has an eigenvalue 3. What is the other?", unit: '', ans: 1, abs: .01, slips: [[-3, .01, "Eigenvalues are not negatives of each other. Use the diagonal."]],
       right: "Right. The diagonal sum is 4, so 3 + λ = 4.", hints: ["The eigenvalues of a 2 × 2 matrix add up to the sum of its diagonal.", "2 + 2 = 4, and one of them is 3."], how: [['λ_1 + λ_2 = 2 + 2 = 4 → λ_2 = 1', '']] }
   ],
@@ -277,7 +277,7 @@ L.f4 = {
   eng: [
     fa(1, [['5', 's', 'the longest an engine may take from flight idle to 95% of take-off thrust (certification rules: 14 CFR 33.73, EASA CS-E 745)']]),
     sy(2, "The same lazy curve is everywhere in me. A thermocouple reads late because its bead must warm up. A turbine disc takes minutes to heat through, so my tip clearances keep changing long after take-off. Different time constants, one equation."),
-    sy(2, `What sets my τ? Spare torque and inertia. To speed the fan up by 500 rpm every second needs 300 kg·m² × 52.4 rad/s² = 15.7 kN·m of torque over and above the ${NUM.qfan} kN·m it takes just to keep turning.`),
+    sy(2, `What sets my τ? Spare torque and inertia. To speed the fan up by 500 rpm every second needs ${NUM.J1} kg·m² × 52.4 rad/s² = ${fmt(ENG.J1 * 500 * 2 * PI / 60 / 1000, 1)} kN·m of torque over and above the ${NUM.qfan} kN·m it takes just to keep turning.`),
     sy(2, "A real engine is not exactly first order: the controller holds fuel back so the compressor does not stall. The simple model still gives the right size of answer.", { small: true })
   ],
   maths: [
@@ -338,9 +338,9 @@ L.f6 = {
     sy(2, "Notice the blade's line curves upwards. Spinning pulls the blade taut, like tightening a guitar string, and its note rises from 60 Hz at rest to 80 Hz at take-off. With enough stiffening, the once-per-turn line can never catch it.", { ww: true })
   ],
   eng: [
-    fa(2, [['43', 'turns/s', 'my fan at take-off'], ['780', 'Hz', 'blades passing a fixed point (18 × 43.3)'], ['250×', '', 'amplification of a bare titanium blade at resonance']]),
+    fa(2, [['43', 'turns/s', 'my fan at take-off'], [fmt(ENG.nFan * ENG.N1 / 60), 'Hz', `blades passing a fixed point (${NUM.nFan} × 43.3)`], ['250×', '', 'amplification of a bare titanium blade at resonance']]),
     sy(2, "'Engine order k' means k pushes per turn: one from a cross-wind, a handful from struts, dozens from vanes. Designers plot every blade's notes against every order, and make sure no strong crossing sits where I spend my time. The picture is called a Campbell diagram, after Wilfred Campbell, who drew the first in 1924."),
-    sy(2, "The LP spool at take-off stores about 11 MJ, the energy of a 1.5-tonne car at 440 km/h. That is why spinning things are treated with respect.")
+    sy(2, `The LP spool at take-off stores about ${fmt(ELP / 1e6)} MJ, the energy of a 1.5-tonne car at ${fmt(Math.round(Math.sqrt(2 * ELP / 1500) * 3.6 / 10) * 10)} km/h. That is why spinning things are treated with respect.`)
   ],
   maths: [
     ['steps', 1, [
@@ -373,7 +373,7 @@ L.f6 = {
     dp(3, 'Many masses, many modes', "A real blade has a family of shapes: first bend, first twist, second bend. Each is an eigenvector of the stiffness and mass matrices, each has its own line on the Campbell diagram.", ['Thomson & Dahleh · *Theory of Vibration with Applications* (5th ed.)', 'Ewins · *Modal Testing* (2nd ed., 2000)']),
     dp(4, 'Rotordynamics', "A flexible shaft with a disc (the Jeffcott rotor) whirls. Gyroscopic effects split each critical speed into a forward and a backward branch.", ['Jeffcott · "The lateral vibration of loaded shafts in the neighbourhood of a whirling speed" · *Phil. Mag.* 37 (1919)', 'Childs · *Turbomachinery Rotordynamics* (1993)']),
     dp(4, 'Flutter: vibration that feeds itself', "No engine order needed. If the air does positive work on a moving blade each cycle, the damping is negative and the motion grows until something gives."),
-    dp(5, 'Mistuning', "No two blades are identical. Tiny differences can trap vibration energy in a few blades; a classical bound says the worst blade can see up to (1 + √N)/2 times the tuned amplitude, 2.6 times for my 18. Predicting and exploiting this is active research.", ['Whitehead · "Effect of mistuning on the vibration of turbomachine blades induced by wakes" · *J. Mech. Eng. Sci.* 8 (1966)', 'Castanier & Pierre · "Modeling and analysis of mistuned bladed disk vibration" · *J. Propulsion and Power* 22 (2006)']),
+    dp(5, 'Mistuning', `No two blades are identical. Tiny differences can trap vibration energy in a few blades; a classical bound says the worst blade can see up to (1 + √N)/2 times the tuned amplitude, ${fmt((1 + Math.sqrt(ENG.nFan)) / 2, 1)} times for my ${NUM.nFan}. Predicting and exploiting this is active research.`, ['Whitehead · "Effect of mistuning on the vibration of turbomachine blades induced by wakes" · *J. Mech. Eng. Sci.* 8 (1966)', 'Castanier & Pierre · "Modeling and analysis of mistuned bladed disk vibration" · *J. Propulsion and Power* 22 (2006)']),
     rd(2, 'Also read', ['Den Hartog · *Mechanical Vibrations* (1956)', 'Campbell · "The protection of steam-turbine disk wheels from axial vibration" · *Trans. ASME* 46 (1924)'])
   ],
   quiz: [

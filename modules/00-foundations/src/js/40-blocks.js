@@ -154,7 +154,7 @@ function checkTry(id, k, value) {
   for (const [sv, st, msg] of (t.slips || [])) if (Math.abs(v - sv) <= st * Math.abs(sv) + 1e-9) return { right: false, message: 'Not quite. ' + msg, slip: true };
   return { right: false, message: 'Not quite. ' + t.hints[0] };
 }
-const CAP_D1 = Math.cbrt(40.54 / 1.5);
+const CAP_D1 = F13.Dopt;
 function tryCard(t, k, ctx) {
   const card = el('div', 'card try'); card.dataset.k = k;
   const key = ctx.id + '.' + k, solved = !!(FS.tryit[key]);

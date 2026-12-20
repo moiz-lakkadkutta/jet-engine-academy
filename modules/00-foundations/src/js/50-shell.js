@@ -493,7 +493,7 @@ function crow(id) {
   return r;
 }
 function plateTable() {
-  const rows = [['Fan diameter', NUM.D + ' m'], ['Fan blades', '18'], ['Hub radius', '0.45 m'], ['LP spool speed at take-off (N1)', NUM.N1 + ' rpm'], ['HP spool speed (N2)', NUM.N2 + ' rpm'], ['Take-off thrust', NUM.Fkn + ' kN'], ['Take-off airflow', NUM.mdot + ' kg/s'], ['Take-off fuel flow', '2.5 kg/s'], ['Cruise thrust (35,000 ft, Mach 0.85)', '55 kN'], ['Cruise fuel flow', '0.70 kg/s'], ['Engine mass', '6,000 kg'], ['Fan blade mass, CG radius', '12 kg, 1.00 m'], ['Fan-face air speed', '170 m/s'], ['LP spool inertia', 'about 300 kg·m²'], ['HP disc rim radius', '0.30 m']];
+  const rows = [['Fan diameter', NUM.D + ' m'], ['Fan blades', NUM.nFan], ['Hub radius', NUM.rHub3 + ' m'], ['LP spool speed at take-off (N1)', NUM.N1 + ' rpm'], ['HP spool speed (N2)', NUM.N2 + ' rpm'], ['Take-off thrust', NUM.Fkn + ' kN'], ['Take-off airflow', NUM.mdot + ' kg/s'], ['Take-off fuel flow', NUM.mf + ' kg/s'], ['Fan pressure ratio at take-off', NUM.fpr], [`Cruise thrust (${fmt(ENG.hCr / .3048)} ft, Mach ${NUM.MCr})`, NUM.Fcr + ' kN'], ['Cruise airflow', NUM.mdotCr1 + ' kg/s'], ['Cruise fuel flow', NUM.mfCr + ' kg/s'], ['Engine mass (dry)', NUM.mEng + ' kg'], ['Fan blade mass, CG radius', `${NUM.mBlade} kg, ${NUM.rCg} m`], ['Fan-face air speed', '170 m/s'], ['LP spool inertia', `about ${NUM.J1} kg·m²`], ['HP disc rim radius', '0.30 m']];
   return `<table class="dtab"><tbody>${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`;
 }
 function setProfile(p) { if (!PROFS[p]) return; S.profile = p; store.set('jet-tree-prof', p); S.depth = PROFS[p][2]; FS.depth = null; saveFS(); if (S.route.startsWith('f')) { renderBeatOnly(); } }
