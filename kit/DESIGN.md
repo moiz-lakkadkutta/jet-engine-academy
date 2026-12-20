@@ -193,7 +193,7 @@ Every module teaches in lesson steps, the knowledge tree's pattern:
 
 The stage caption (section 10) names what the stage shows at each step.
 
-**Amendment (K1): module steps and unit pages.** The rules above are for the lesson steps on a module page. A concept that has a unit keeps its four beats and its step text on the module page: the step text is the summary, and the unit is the deep path. The unit itself is a separate page with its own layout, defined in section 13. It does not have to fill the screen with the stage, but it keeps the two rules that matter here: one sheet open at a time and one primary action per state.
+**Amendment (K1): module steps and unit pages.** The rules above are for the lesson steps on a module page. A concept that has a unit keeps its four beats and its step text on the module page: the step text is the summary, and the unit is the deep path. The unit itself is a separate page, defined in section 13. It uses the same layout as a module: the stage, one sheet, and one primary action per state.
 - **Go deeper with a unit.** The unit button is the primary action, and the simulator link becomes a secondary button. The one exception is when the unit is mastered and nothing is due: then the unit button is secondary and the simulator link is primary again.
 - **No unit.** A concept with no unit shows no unit button and no dead link.
 
@@ -426,14 +426,22 @@ Tier 1 of the QA harness (`tools/qa/`) runs headless Chrome with SwiftShader, a 
 
 A **unit** is the deep path for one concept. Examples are m1 "One equation runs every fan" and the f-units in module 00. Each unit is one self-contained page, `modules/NN/units/<unit>.html` (built by P2), and it has four parts: **Review → Watch → Practise → Do**. This section is the contract for the unit page, its player, and the module concept card that links to it. The reference is m1 as it is on origin/main (`docs/lessons/turbo/m1/`, player in `docs/lessons/player/`). Where m1 differs from this section, this section wins, and the unit's lane (or P2, for the player) brings m1 into line.
 
-**Mockups:** `design/units/index.html` is the comparison board. It holds three unit-page variants (A Contents, B Stage, C Path) and two concept-card variants (A Footer row, B Unit tile). Each one runs live at 390 and 1280 px, in light and dark, with every state below reachable from the board. Screenshots are in `design/units/shots/`. **The owner picks one variant of each.** The rules in this section hold for every variant. Until the owner picks, a rule that depends on the layout says so.
+**Mockups (owner-approved):** the unit page is **Stage** (`design/units/unit-b.html`) and the concept card is **Footer row** (`design/units/card-a.html`). `design/units/index.html` shows the pair live at 390 and 1280 px, in light and dark, with every state below one click away. Screenshots are in `design/units/shots/`. The variants the owner did not pick are kept in `design/units/rejected/` for the record. They are not a reference.
+
+### Layout: stage and sheet
+
+The unit page uses the house layout of sections 4 and 5. The always-dark stage holds the picture, and one sheet holds the words and the one primary action.
+- **Phone (below 600 px):** the stage sits under the course bar and keeps at least 40 % of the height. The sheet is the bottom sheet at half, with its three snap points and drag handle (section 5).
+- **Desktop:** the stage fills the space left of the side sheet, which is `clamp(320px, 30vw, 380px)` wide, full height below the course bar.
+- **On a route,** the top of the sheet is a segmented control with the four parts: Review, Watch, Practise, Do. It has 44 px targets. The current part carries `aria-current="page"` and an accent underline (selected). A done part carries ✓ and a visually hidden ", done". The control sticks to the top of the sheet while the sheet scrolls.
+- **What the stage shows:** the unit's hook picture on the home, the Watch picture on `#watch`, and the problem's triangle (labels only, no values) on `#practise`. On `#do` it shows the live model, and on `#review` the hook picture. Its `aria-live` stage caption (section 10) names what it shows.
 
 ### One page, four routes
 
 | Route | Part | What it holds |
 |---|---|---|
 | (none) | Unit home | The hook, the one primary action, the four parts with their status, then outcomes, textbook map, notation and results as closed disclosures |
-| `#review` | 1 · Review | "Check what you already know": retrieval questions on the units this one builds on. A miss links to the lesson that teaches it. Nothing counts against the learner. (This is m1's "Check".) |
+| `#review` | 1 · Review | "Check what you already know": retrieval questions on the units this one builds on. A miss links to the lesson that teaches it. Nothing counts against the learner. This is m1's "Check", a warm-up before the Watch (owner decision). **Spaced review is not this route:** it stays on its own review page, which the unit home links to when skills are due. |
 | `#watch` | 2 · Watch | The narrated, voice-synced lesson (the player) |
 | `#practise` | 3 · Practise | The skill ladder: worked, then guided, then on your own |
 | `#do` | 4 · Do | The design task: predict, then test on the live model. Where the brief names a simulator deck and K2's return contract has merged, Do links out (see "Do in a simulator") |
@@ -469,7 +477,7 @@ The course bar is the section 6 bar, with the theme pre-paint snippet (section 2
 | Mastered | (the end screen replaces the home; see below) | |
 
 - **Each part row** shows its number, its name and one status line: the time it takes before it is started ("Derive Euler's equation · 4 min"), and its progress after that ("2 of 6 skills mastered", "Watched", "Passed"). A done part shows ✓ and a state in words (never colour alone). The next part is marked "up next" in text, or with `aria-current="step"` and a second cue.
-- **Variants:** A shows the parts as a grouped list under the hook, B as a list on the sheet, and C as a path (a left rail on desktop, a 4-step strip on phone). The primary action is under the hook in A and B. In C it is docked at the bottom of the screen on phone.
+- **Layout:** everything on the unit home is on the sheet. The primary action is a full-width button under the hook. The four parts follow as a list of 56 px rows, each with its number (or ✓), name, status line and a chevron.
 
 ### The end screen and "unit mastered"
 
@@ -483,7 +491,7 @@ A unit is **mastered** when every skill is mastered and the design task has pass
 
 ### Watch (the player)
 
-The Watch is a picture on the always-dark stage (section 1), a caption, and the controls. In variants A and C the stage is a rounded box in the column. In B it is the page's stage, and the controls sit on the sheet.
+The Watch is a picture on the page's always-dark stage (section 1), with the caption at the bottom of the stage on a `--ctl` plate. The chapter label ("Chapter 2 of 5 · The swirl") is at the stage's top left. The controls, the step track and the hangar card are on the sheet. State notices and the resume card sit on the stage.
 
 **Controls**, in this order (the keyboard order matches):
 
@@ -513,7 +521,7 @@ The Watch is a picture on the always-dark stage (section 1), a caption, and the 
 
 ### Practise feedback states
 
-The ladder and its counting are m1's (`practice.js`). This section fixes how each outcome looks. A feedback box sits under the answer with `role="status"`. It starts with a glyph and a bold lead phrase, so meaning is never colour alone. The kit has no success or error colours, and none are added: the box uses `--tile` or ink borders.
+The ladder and its counting are m1's (`practice.js`). This section fixes how each outcome looks. A feedback box sits under the answer with `role="status"`. It starts with a glyph and a bold lead phrase, so meaning is never colour alone. **Owner decision: feedback is told by symbol and border weight only.** The kit has no success or error colours, and none are added. The box uses `--tile` for right answers, a 2 px `--s-ink` border for misses and a dashed `--s-ink-3` border for notes. Every box keeps its glyph and lead phrase.
 
 | Outcome | Lead (m1's words) | Look | What follows |
 |---|---|---|---|
@@ -530,7 +538,7 @@ The ladder and its counting are m1's (`practice.js`). This section fixes how eac
 
 ### The storage-off notice
 
-When `localStorage` throws or is blocked, every part still works, and progress lasts for the open page only. The notice is the section 8 pattern: **one line at the top of the sheet or column, dismissible, never a modal**, shown once per page view:
+When `localStorage` throws or is blocked, every part still works, and progress lasts for the open page only. The notice is the section 8 pattern: **one line at the top of the sheet, dismissible, never a modal**, shown once per page view:
 
 > Your progress can't be saved in this browser, so it lasts until you close this page.
 
@@ -556,7 +564,7 @@ On the module page, at a concept's Go-deeper beat (section 4, amended), the conc
 - **One line of meta** under the unit name, in the learner's terms: "About 50 min · your progress saves", "Practise next · 2 of 6 skills mastered", "Next review: in 10 days".
 - **No unit, no button.** A concept without a unit shows its step text and the simulator link only. There is no chip, no disabled button, no "coming soon" and no dead link.
 - The button links to the built unit page. The unit's Back returns to this concept.
-- **Variants:** A (Footer row) puts the chip, the unit name and the button in a row under a hairline. B (Unit tile) is a raised `--surface` tile with a serif title, a four-part meter in words, the chip at the top right and a full-width button.
+- **Anatomy (Footer row):** the card sits under the step text, after a hairline (`--s-border`). Its left column holds three things: the chip, then "Unit <id> · <unit title>" (`--fs-body`, 600), then the one meta line (`--fs-min`, `--s-ink-2`). The button is on the right with a trailing "›". Below 420 px, the button drops under the text at full width. The group has `role="group"` and an `aria-label` naming the unit. There is no tile, no meter and no picture: the module stays the main story.
 
 ### The "In the hangar" card
 
@@ -569,7 +577,7 @@ A card that ties a step to real hardware (M1x: N1, the OGV, erosion, tip rub, th
 
 ### One sheet open at a time (a named rule)
 
-At any moment, a page shows **one** lesson surface: one sheet, or one unit column. A panel (the transcript, the symbols, all variables) replaces the sheet's place, and Escape returns to it (section 5). A dialog sits above everything and closes back to its opener. This means:
+At any moment, a page shows **one** lesson surface: one sheet. A panel (the transcript, the symbols, all variables) replaces the sheet's place, and Escape returns to it (section 5). A dialog sits above everything and closes back to its opener. This means:
 - A unit page never opens the transcript beside the Watch, or a hint sheet beside a problem. Each opens in place.
 - A module page never shows the concept card's unit inline beside the step. The card links to the unit page.
 - QA tier 1 reports any page with two sheets visible at once.

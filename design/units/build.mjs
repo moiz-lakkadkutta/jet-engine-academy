@@ -1,4 +1,4 @@
-// design/units/build.mjs: makes each mockup self-contained by inlining the kit files it names.
+// design/units/build.mjs: makes each mockup in this folder (not rejected/) self-contained by inlining the kit files it names.
 // In a mockup, a block   /*@inline <repo path>*/ ... /*@end*/   is replaced by that file's current text.
 // Run: node design/units/build.mjs   (idempotent; re-run after a token change)
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
