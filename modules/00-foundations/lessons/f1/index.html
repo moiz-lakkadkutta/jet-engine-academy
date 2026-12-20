@@ -235,21 +235,21 @@
       if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; return; }
       const lo = Q.addL, hi = Q.addFirst + STEP / 2;
       if (v < lo || v > hi) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
-        fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((Q.onL + v) * Q.rho)} kg, short of the plan’s ${f(Q.needKg)} kg. Add more.` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do. Find the least, to the nearest ${STEP} L above the exact sum.`; inp.focus(); return; }
+        fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((Q.onL + v) * Q.rho, Q.needKg - (Q.onL + v) * Q.rho < 1 ? 1 : 0)} kg: ${f(Q.needKg - (Q.onL + v) * Q.rho, 1)} kg short of the plan’s ${f(Q.needKg)} kg. ${v > lo - STEP ? `So close: the truck meters in ${STEP} L steps, so round up to the next ${STEP} L.` : 'Add more.'}` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do. Find the least, to the nearest ${STEP} L above the exact sum.`; inp.focus(); return; }
       inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
-      const off = pred - Q.addL;
-      fb.innerHTML = `<strong>✓ Right.</strong> ${Math.abs(off) <= 50 ? `Your prediction, ${f(pred)} L, was within 50 L: well worked.` : `Your prediction was ${f(pred)} L, ${f(Math.abs(off))} L ${off > 0 ? 'too much' : 'too little'}.`}`;
+      const off = pred - Q.addL, naive = Math.abs(pred - (Q.needKg - Q.onL)) <= 50, empty = Math.abs(pred - Q.needKg / Q.rho) <= 50;
+      fb.innerHTML = `<strong>✓ Right.</strong> ${Math.abs(off) <= 50 ? `Your prediction, ${f(pred)} L, was within 50 L: well worked.` : `Your prediction was ${f(pred)} L, ${f(Math.abs(off))} L ${off > 0 ? 'too much' : 'too little'}.${naive ? ` That is ${f(Q.needKg)} kg − ${f(Q.onL)} L: kilograms minus litres. Turn the litres into kilograms first.` : empty ? ' That fills the plan from empty: take off what is on board first.' : ''}`}`;
       rng.value = Q.addFirst; draw(); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       const ex = { q: `The ${G.year} method would add only ${f(Q.wAddL)} L today. Why does it look right on paper?`, ans: 1,
         choices: ['The dripsticks are misread, so the litres on board come out wrong', `${f(G.wrong, 2)} is pounds per litre, so its “kilograms” are really pounds`, 'The fuel is denser today, so each litre weighs more than planned'],
-        whyNot: [`The dripsticks’ ${f(Q.onL)} L is right: you used it too.`, '', `The density is ${f(Q.rho, 3)} kg/L, the value you used. The factor in the method is the trouble.`] };
+        whyNot: [`The dripsticks’ ${f(Q.onL)} L is right: you used it too.`, '', `The density is ${f(Q.rho, 3)} kg/L, from the delivery note, and the method uses no density at all. Its factor is the trouble.`] };
       const w = q('.whyq'); w.hidden = false;
       w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join('')}</div><p class="fbw" role="status"></p>`;
       w.querySelectorAll('button').forEach(b => b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
         if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> ${f(Q.onL)} L × ${f(G.wrong, 2)} = ${f(Q.onL * G.wrong)}: pounds, read as kilograms. That makes the tanks look far fuller, so ${f(Q.wAddL)} L seems enough. With ${f(Q.start)} L added they would really hold ${f(Q.wLoadedKg)} kg, ${f(100 * Q.wLoadedKg / Q.needKg)} % of the plan: in ${G.year} it was ${f(100 * G.share)} %. Written with units, the line reads “lb”, and the sum stops there.`;
+        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> ${f(Q.onL)} L × ${f(G.wrong, 2)} = ${f(Q.onL * G.wrong)}: pounds, read as kilograms. That makes the tanks look far fuller, so ${f(Q.wAddL)} L seems enough. With ${f(Q.start)} L added they would really hold ${f(Q.wLoadedKg)} kg, ${f(100 * Q.wLoadedKg / Q.needKg)} % of the plan, much as in ${G.year}, when the tanks held ${f(100 * G.share)} %. Written with units, the line reads “lb”, and the sum stops there.`;
         P.mark('f1.design');
         const ec = document.createElement('div'); ec.className = 'endcard'; ec.innerHTML = doEnd(); w.after(ec); const a = ec.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
       });

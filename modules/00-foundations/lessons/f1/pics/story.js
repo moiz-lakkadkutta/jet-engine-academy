@@ -64,7 +64,7 @@ P.wrong = svg(W, H, `The 1983 sum: ${f(G0.onL)} L × ${f(G0.wrong, 2)}, a pounds
   + G(chain(20, 70, [{ n: f(G0.onL), u: 'L' }, '×', { t: [f(G0.wrong, 2), 'kg'], b: ['1', 'L'], cut: { t: 2, rt: { s: 'lb', at: 2 } } }]).h, 1)
   + G(T(236, 76, 'pounds, not kilograms', 'a'), 2)
   + need(1)
-  + G(`<rect x="${BX}" y="122" width="${BW}" height="24" rx="4" class="ghost"/><rect x="${BX}" y="122" width="${BW}" height="24" rx="4" fill="url(#f1hatch)"/>${T(BX + 8, 140, `the sum said: full, ${f(G0.needKg)} “kg”`, 'n sm')}`, 1)
+  + G(`<rect x="${BX}" y="122" width="${BW}" height="24" rx="4" class="ghost"/><rect x="${BX}" y="122" width="${BW}" height="24" rx="4" fill="url(#f1hatch)"/>${T(BX + 8, 140, `the sum said: ${f(G0.wOnKg)} + uplift = ${f(G0.needKg)} “kg”`, 'n sm')}`, 1)
   + G(`<rect x="${BX}" y="160" width="${bx(G0.loadedKg) - BX}" height="24" rx="4" class="bar"/>${T(BX, 206, `really on board ${f(G0.loadedKg)} kg`, 'n sm')}`, 3)
   + G(`<path d="M${bx(G0.loadedKg) + 8} 172Q300 190 352 238" class="ax" fill="none" stroke-dasharray="5 5" marker-end="url(#f1ah)"/>${T(360, 244, 'Gimli', 'a sm')}${T(20, 252, `glided down: all ${G0.people} on board survived`, 'n sm')}`, 4));
 

@@ -12,19 +12,19 @@ const W = 460, H = 260;
 const cx = 120, cy = 116, r = 98;
 P.fan = svg(W, H, `ESN 011's fan, ${f(F.D, 2)} m across. One lap of the tip is π × D = ${f(F.lap, 2)} m; at ${f(F.N1)} rpm that is ${f(F.nps, 1)} laps each second.`,
   `<style>.spin{animation:f1spin 2.4s linear infinite;transform-origin:${cx}px ${cy}px;transform-box:view-box}@keyframes f1spin{to{transform:rotate(360deg)}}</style>`
-  + G(`<circle cx="${cx}" cy="${cy}" r="${r}" class="ln"/><circle cx="${cx}" cy="${cy}" r="${r * F.HT}" class="box"/>${[...Array(F.blades)].map((_, i) => { const a = i * 2 * Math.PI / F.blades; return `<line x1="${(cx + r * F.HT * Math.cos(a)).toFixed(1)}" y1="${(cy + r * F.HT * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 4) * Math.cos(a + .3)).toFixed(1)}" y2="${(cy + (r - 4) * Math.sin(a + .3)).toFixed(1)}" class="ln" stroke-width="1.5"/>`; }).join('')}
+  + G(`<circle cx="${cx}" cy="${cy}" r="${r}" class="ln"/><circle cx="${cx}" cy="${cy}" r="${r * F.HT}" class="box"/>${[...Array(F.blades)].map((_, i) => { const a = i * 2 * Math.PI / F.blades; return `<line x1="${(cx + r * F.HT * Math.cos(a)).toFixed(1)}" y1="${(cy + r * F.HT * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 4) * Math.cos(a + .3)).toFixed(1)}" y2="${(cy + (r - 4) * Math.sin(a + .3)).toFixed(1)}" class="ln" style="stroke-width:5;stroke-linecap:round"/>`; }).join('')}<circle cx="${cx}" cy="${cy}" r="${r * F.HT * 0.6}" fill="var(--ink-2)" opacity=".5"/>
     <line x1="${cx - r}" y1="${cy + r + 14}" x2="${cx + r}" y2="${cy + r + 14}" class="ln" marker-end="url(#f1ah)" marker-start="url(#f1ah)"/>${T(cx, cy + r + 40, `D ${f(F.D, 2)} m`, "k sm", "middle")}`, 0)
   + G(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="3"/><g class="spin"><circle cx="${cx + r}" cy="${cy}" r="7" fill="var(--q-blade)"/></g>${T(256, 50, 'one lap = πD', 'n')}${T(256, 76, `= ${f(F.lap, 2)} m`, 'a')}`, 1)
-  + G(`${T(256, 120, `${f(F.N1)} laps a minute`, 'n sm')}${T(256, 144, `÷ ${F.A.S_PER_MIN} s/min = ${f(F.nps, 1)} a second`, 'n sm')}`, 2)
+  + G(`${T(256, 120, `${f(F.N1)} laps a minute`, 'n sm')}${T(256, 144, `÷ ${F.A.S_PER_MIN} s/min = ${f(F.nps, 1)} a second`, 'n sm')}${T(256, 168, `flight deck: N1 ≈ ${f(F.N1pct)} %`, 'k sm')}`, 2)
   + G(`${T(256, 196, 'v = πD × N ÷ 60', 'n')}${T(256, 224, `= ${f(F.U, 1)} m/s`, 'a big')}`, 3));
 
 /* step 9 · an equation is a balance. 0: v on one pan, πDN/60 on the other, level. 2: whatever goes on one side goes on
    the other. 3: undo in reverse order: × 60 first, then ÷ πD, on both sides. */
 const pan = (x, s, at) => `<line x1="${x}" y1="120" x2="${x}" y2="96" class="ln"/><rect x="${x - 70}" y="56" width="140" height="40" rx="6" class="box"/>${T(x, 83, s, 'ser', 'middle')}`;
-P.rearr = svg(W, H, 'An equation as a balance: v on one pan, πDN ÷ 60 on the other, level. Undo in reverse order on both sides: × 60, then ÷ πD.',
+P.rearr = svg(W, H, 'An equation as a balance: v on one pan, πDN ÷ 60 on the other, level. Do the same to both sides; undo in reverse order.',
   G(`<path d="M230 120L214 150L246 150Z" class="box"/><line x1="60" y1="120" x2="400" y2="120" class="ln" stroke-width="4"/>${pan(110, 'v')}${pan(350, 'πDN ÷ 60')}${T(230, 36, 'level: the two sides are equal', 'k sm', 'middle')}`, 0)
   + G(T(230, 182, 'the same to both sides keeps it level', 'n', 'middle'), 2)
-  + G(`${T(110, 218, '1st: × 60', 'a', 'middle')}${T(350, 218, '1st: × 60', 'a', 'middle')}${T(110, 246, '2nd: ÷ πD', 'a', 'middle')}${T(350, 246, '2nd: ÷ πD', 'a', 'middle')}`, 3));
+  + G(`${T(230, 218, 'undo in reverse order:', 'a', 'middle')}${T(230, 246, 'the last thing done comes off first', 'a', 'middle')}`, 3));
 
 /* step 10 · the same balance as the learner's own turn: the two undo steps show only once N is written. */
 P.rearr2 = svg(W, H, 'The balance again: v on one pan, πDN ÷ 60 on the other. Undo what was done to N, in reverse order, on both sides.',

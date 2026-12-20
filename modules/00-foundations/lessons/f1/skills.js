@@ -62,7 +62,7 @@ S['f1.solve'] = {
   gen(r, o) {
     return pv('f1.solve', [
       { m: 'two', ctx: 'Tip speed: v = πDN/60, with N in rpm. Write the diameter D that gives tip speed v at N rpm.', ask: 'D =', expr: '60*v/(pi*N)', vars: { v: [100, 500], N: [500, 20000] },
-        traps: [['v/(pi*N)', 'You left out the 60: undo the ÷ 60 by multiplying both sides by 60.'], ['60*v*pi*N', 'D was multiplied by πN, so divide by πN to undo it.'], ['pi*N/(60*v)', 'Upside down: v goes on top.'], ['60*v/pi*N', 'Brackets: divide by the whole of πN, so write 60*v/(pi*N).']],
+        traps: [['v/(pi*N)', 'You left out the 60: undo the ÷ 60 by multiplying both sides by 60.'], ['60*v/pi', 'N is missing: D was multiplied by N too, so divide by πN.'], ['v/(pi*N*60)', 'Undo ÷ 60 by multiplying by 60, not dividing again.'], ['60*v*pi*N', 'D was multiplied by πN, so divide by πN to undo it.'], ['pi*N/(60*v)', 'Upside down: v goes on top.'], ['60*v/pi*N', 'Brackets: divide by the whole of πN, so write 60*v/(pi*N).']],
         hints: ['D was multiplied by π and N, then divided by 60. Undo in reverse order.'], hints1: ['Multiply both sides by 60, then divide both sides by πN.'],
         work: ['v = πDN/60', 'Multiply both sides by 60: 60v = πDN', 'Divide both sides by πN: D = 60v/(πN)'], show: 'D = 60v/(πN)' },
       { m: 'one', easy: true, ctx: 'Power from a shaft: P = Tω, torque T times angular speed ω. Write ω using P and T (type w for ω).', ask: 'ω =', expr: 'P/T', vars: { P: [1e5, 5e7], T: [1000, 200000] },
@@ -77,8 +77,8 @@ S['f1.solve'] = {
         traps: [['TF/1.8 - 32', 'Order: undo the + 32 first, then the × 1.8. Subtract 32 from the whole side before dividing.'], ['(TF - 32)*1.8', 'TC was multiplied by 1.8, so divide by 1.8.'], ['TF - 32/1.8', 'Brackets: divide the whole of (TF − 32) by 1.8.'], ['(TF + 32)/1.8', 'Undo + 32 by subtracting 32, on both sides.']],
         hints: ['To build TF from TC, TC was multiplied by 1.8, then 32 was added. Undo in reverse order.'], hints1: ['Subtract 32 from both sides, then divide both sides by 1.8.'],
         work: ['TF = 1.8 TC + 32', 'Subtract 32 from both sides: TF − 32 = 1.8 TC', 'Divide both sides by 1.8: TC = (TF − 32)/1.8'], show: 'TC = (TF − 32)/1.8' },
-      { m: 'off', ctx: 'Net thrust of a jet standing still, with a pressure term: F = ṁV + A·dp. Write the jet speed V using F, ṁ (type m), A and dp.', ask: 'V =', expr: '(F - A*dp)/m', vars: { F: [20000, 300000], m: [20, 500], A: [0.5, 3], dp: [0, 20000] },
-        traps: [['F/m - A*dp', 'Brackets: divide the whole of (F − A·dp) by ṁ, not only F.'], ['(F + A*dp)/m', 'Undo + A·dp by subtracting it, on both sides.'], ['F/m', 'Keep the pressure term: subtract A·dp first.'], ['m/(F - A*dp)', 'Upside down: ṁ goes underneath.']],
+      { m: 'off', ctx: 'Net thrust of a jet standing still, with a pressure term: F = ṁV + A·dp, where dp is the pressure difference at the nozzle exit and A its area. Write the jet speed V using F, ṁ (type m), A and dp.', ask: 'V =', expr: '(F - A*dp)/m', vars: { F: [20000, 300000], m: [20, 500], A: [0.5, 3], dp: [0, 20000] },
+        traps: [['F/m - A*dp', 'Brackets: divide the whole of (F − A·dp) by ṁ, not only F.'], ['(F - A*dp)*m', 'V was multiplied by ṁ, so divide by ṁ to undo it.'], ['(F + A*dp)/m', 'Undo + A·dp by subtracting it, on both sides.'], ['F/m', 'Keep the pressure term: subtract A·dp first.'], ['m/(F - A*dp)', 'Upside down: ṁ goes underneath.']],
         hints: ['V was multiplied by ṁ, then A·dp was added. Undo in reverse order.'], hints1: ['Subtract A·dp from both sides, then divide both sides by ṁ.'],
         work: ['F = ṁV + A·dp', 'Subtract A·dp from both sides: F − A·dp = ṁV', 'Divide both sides by ṁ: V = (F − A·dp)/ṁ'], show: 'V = (F − A·dp)/ṁ' },
       { m: 'one', easy: true, ctx: 'Mach number: M = V/a, the speed V divided by the speed of sound a. Write V using M and a.', ask: 'V =', expr: 'M*a', vars: { M: [0.1, 2.5], a: [280, 360] },
@@ -92,7 +92,31 @@ S['f1.solve'] = {
       { m: 'one', ctx: 'Specific fuel consumption: SFC = Wf/F, the fuel flow Wf for each newton of thrust F. Write the thrust F using Wf and SFC.', ask: 'F =', expr: 'Wf/SFC', vars: { Wf: [0.05, 3], SFC: [1e-5, 2e-5] },
         traps: [['Wf*SFC', 'F was dividing Wf. Multiply both sides by F first, then divide by SFC.'], ['SFC/Wf', 'Upside down: Wf goes on top.']],
         hints: ['F is underneath. Multiply both sides by F to bring it up, then get it on its own.'], hints1: ['Multiply both sides by F, then divide both sides by SFC.'],
-        work: ['SFC = Wf/F', 'Multiply both sides by F: SFC·F = Wf', 'Divide both sides by SFC: F = Wf/SFC'], show: 'F = Wf/SFC' }
+        work: ['SFC = Wf/F', 'Multiply both sides by F: SFC·F = Wf', 'Divide both sides by SFC: F = Wf/SFC'], show: 'F = Wf/SFC' },
+      { m: 'one', ctx: 'A compressor’s pressure ratio: PR = p3/p2, the exit pressure p3 over the inlet pressure p2. Write the inlet pressure p2 using PR and p3.', ask: 'p2 =', expr: 'p3/PR', vars: { p3: [2e5, 4e6], PR: [1.5, 45] },
+        traps: [['p3*PR', 'p2 was dividing p3. Multiply both sides by p2 first, then divide by PR.'], ['PR/p3', 'Upside down: p3 goes on top.']],
+        hints: ['p2 is underneath. Bring it up by multiplying both sides by p2.'], hints1: ['Multiply both sides by p2, then divide both sides by PR.'],
+        work: ['PR = p3/p2', 'Multiply both sides by p2: PR·p2 = p3', 'Divide both sides by PR: p2 = p3/PR'], show: 'p2 = p3/PR' },
+      { m: 'two', ctx: 'Mass flow through a duct: ṁ = ρAV (density ρ, area A, speed V). Write the area A that passes mass flow ṁ (type m for ṁ, rho for ρ).', ask: 'A =', expr: 'm/(rho*V)', vars: { m: [5, 1200], rho: [0.3, 1.3], V: [80, 250] },
+        traps: [['m*rho*V', 'A was multiplied by ρV, so divide by ρV.'], ['m/rho*V', 'Brackets: divide by the whole of ρV, so write m/(rho*V).'], ['rho*V/m', 'Upside down: ṁ goes on top.'], ['m/V', 'Divide by ρ too: A is multiplied by both ρ and V.']],
+        hints: ['A is multiplied by ρ and by V. Undo both.'], hints1: ['Divide both sides by ρV.'],
+        work: ['ṁ = ρAV', 'Divide both sides by ρV:', 'A = ṁ/(ρV)'], show: 'A = ṁ/(ρV)' },
+      { m: 'two', ctx: 'Shaft power from torque and rpm: P = 2πNT/60 (N in rpm, torque T). Write the torque T using P and N (type pi for π).', ask: 'T =', expr: '60*P/(2*pi*N)', vars: { P: [1e5, 6e7], N: [1000, 20000] },
+        traps: [['P/(2*pi*N)', 'You left out the 60: undo the ÷ 60 by multiplying both sides by 60.'], ['60*P/2*pi*N', 'Brackets: divide by the whole of 2πN, so write 60*P/(2*pi*N).'], ['2*pi*N/(60*P)', 'Upside down: P goes on top.'], ['60*P*2*pi*N', 'T was multiplied by 2πN, so divide by 2πN.']],
+        hints: ['T was multiplied by 2π and N, then divided by 60. Undo in reverse order.'], hints1: ['Multiply both sides by 60, then divide both sides by 2πN.'],
+        work: ['P = 2πNT/60', 'Multiply both sides by 60: 60P = 2πNT', 'Divide both sides by 2πN: T = 60P/(2πN)'], show: 'T = 60P/(2πN)' },
+      { m: 'two', ctx: 'Dynamic pressure: q = ρV²/2. Write the density ρ that gives dynamic pressure q at speed V (type rho for ρ, V*V for V²).', ask: 'ρ =', expr: '2*q/(V*V)', vars: { q: [500, 60000], V: [30, 300] },
+        traps: [['q/(V*V)', 'You left out the 2: undo the ÷ 2 by multiplying both sides by 2.'], ['2*q/V*V', 'Brackets: divide by the whole of V², so write 2*q/(V*V).'], ['2*q*V*V', 'ρ was multiplied by V², so divide by V².'], ['V*V/(2*q)', 'Upside down: q goes on top.']],
+        hints: ['ρ was multiplied by V², then divided by 2. Undo in reverse order.'], hints1: ['Multiply both sides by 2, then divide both sides by V².'],
+        work: ['q = ρV²/2', 'Multiply both sides by 2: 2q = ρV²', 'Divide both sides by V²: ρ = 2q/V²'], show: 'ρ = 2q/V²' },
+      { m: 'off', ctx: 'Fuel left in a tank: m = m0 − Wf·t (start mass m0, burn rate Wf, time t). Write the time t until the fuel left is m.', ask: 't =', expr: '(m0 - m)/Wf', vars: { m0: [20000, 90000], m: [1000, 15000], Wf: [0.5, 3] },
+        traps: [['m0 - m/Wf', 'Brackets: divide the whole of (m0 − m) by Wf.'], ['(m - m0)/Wf', 'Check the sign: m0 − Wf·t = m, so Wf·t = m0 − m.'], ['(m0 - m)*Wf', 't was multiplied by Wf, so divide by Wf.'], ['(m0 + m)/Wf', 'Move m0 across by subtracting: Wf·t = m0 − m.']],
+        hints: ['Get the Wf·t term on its own first, then undo the × Wf.'], hints1: ['Add Wf·t to both sides and subtract m: Wf·t = m0 − m. Then divide both sides by Wf.'],
+        work: ['m = m0 − Wf·t', 'Add Wf·t and subtract m on both sides: Wf·t = m0 − m', 'Divide both sides by Wf: t = (m0 − m)/Wf'], show: 't = (m0 − m)/Wf' },
+      { m: 'off', ctx: 'An aircraft speeding up on the runway: V = u + at (start speed u, acceleration a, time t). Write the time t to reach speed V.', ask: 't =', expr: '(V - u)/a', vars: { V: [60, 90], u: [0, 20], a: [1.5, 3.5] },
+        traps: [['V/a - u', 'Order: undo the + u first, then the × a.'], ['V - u/a', 'Brackets: divide the whole of (V − u) by a.'], ['(V - u)*a', 't was multiplied by a, so divide by a.'], ['(V + u)/a', 'Undo + u by subtracting u, on both sides.']],
+        hints: ['t was multiplied by a, then u was added. Undo in reverse order.'], hints1: ['Subtract u from both sides, then divide both sides by a.'],
+        work: ['V = u + at', 'Subtract u from both sides: V − u = at', 'Divide both sides by a: t = (V − u)/a'], show: 't = (V − u)/a' }
     ], o);
   }
 };
@@ -107,6 +131,18 @@ S['f1.spin'] = {
       { what: 'a wind-turbine rotor', D: [80, 170, 1], v: [60, 90], q: 0.5 },
       { what: 'a core compressor’s first rotor', D: [0.5, 0.9, 0.01], v: [300, 450], q: 100 }]);
     const D = span(r, ...m.D), N = Math.max(m.q, Math.round(span(r, m.v[0], m.v[1], 1) * 60 / (PI * D) / m.q) * m.q), lap = PI * D, n = N / 60, v = lap * n;
+    const N100 = window.LP.ref('genx_1b67_p2.limit.N1_100');   // 100 % N1 for the GEnx-1B, ESN 011's class (JetRef)
+    if (k === 'tip' && m.what === 'an airliner fan' && !(o && o.first) && r() < 0.5) { const pct = Math.round(N / N100 * 1000) / 10, Np = pct / 100 * N100, np = Np / 60, vp = lap * np;
+      return { ctx: `The flight deck shows N1 = ${sig(pct, 3)} % for an airliner fan ${sig(D)} m across. On this engine, 100 % N1 is ${sig(N100)} rpm. How fast does the fan tip move?`,
+        givens: [['N1', pct, '%'], ['100 % N1', N100, 'rpm'], ['diameter D', D, 'm']],
+        steps: [{ label: 'Speed in rpm', show: `${sig(pct, 3)} % × ${sig(N100)} rpm ÷ 100`, v: Np, unit: 'rpm', traps: [[pct * N100, 'A percentage is per hundred: divide by 100.']] },
+                { label: 'One lap', show: `π × ${sig(D)} m`, v: lap, unit: 'm', traps: [[2 * lap, 'With the diameter, one lap is πD. 2π goes with the radius.']] },
+                { label: 'Laps each second', show: `${sig(Np)} rev/min ÷ 60 s/min`, v: np, unit: 'rev/s' },
+                { label: 'Tip speed', show: `${sig(lap)} m × ${sig(np)} rev/s`, v: vp, unit: 'm/s' }],
+        ask: 'Tip speed v', ans: vp, unit: 'm/s', tol: rel(vp, 0.005),
+        traps: [[vp * 60, '60 times too big: rpm is per minute, so divide by 60 s/min.'], [vp * 2, 'Twice the right value: with the diameter, one lap is πD, not 2πD.'], [pct / 60 * lap, 'N1 is a percentage, not rpm: turn it into rpm first (× 100 % speed ÷ 100).']],
+        hints: ['First turn the N1 percentage into rpm. Then the tip speed as usual.', 'rpm = N1 % × 100 % speed ÷ 100; v = πD × rpm ÷ 60.'],
+        sense: `Sound travels at about 340 m/s in still sea-level air. ${vp > 340 ? 'This tip moves faster than that.' : 'This tip moves slower than that.'}` }; }
     if (k === 'tip') return { ctx: `How fast does the tip of ${m.what} move? Diameter ${sig(D)} m, ${sig(N)} rpm.`,
       givens: [['diameter D', D, 'm'], ['speed N', N, 'rpm']],
       steps: [{ label: 'One lap', show: `π × ${sig(D)} m`, v: lap, unit: 'm', traps: [[2 * lap, 'With the diameter, one lap is πD. 2π goes with the radius.']] },
