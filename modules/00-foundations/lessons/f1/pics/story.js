@@ -46,13 +46,13 @@ P.balance = svg(W, H, `A level balance: 1 kg on one pan, ${f(LB, 4)} lb on the o
 
 /* a bar chart of fuel mass against the plan, from x0, 360 px for the plan's mass */
 const BX = 20, BW = 330, bx = kg => BX + BW * kg / G0.needKg;
-const need = at => G(`<line x1="${bx(G0.needKg)}" y1="112" x2="${bx(G0.needKg)}" y2="226" class="need"/>${T(bx(G0.needKg) + 6, 110, `plan`, 'k sm')}${T(bx(G0.needKg) + 6, 130, `${f(G0.needKg)} kg`, 'k sm')}`, at);
+const need = at => G(`<line x1="${bx(G0.needKg)}" y1="124" x2="${bx(G0.needKg)}" y2="226" class="need"/>${T(W - 6, 114, `plan ${f(G0.needKg)} kg`, 'k sm', 'end')}`, at);
 
 /* step 5 · the sum done right. 1: litres × kg/L. 2: litres cancel, 6,169 kg on board. 3: the gap still needed. */
 P.right = svg(W, H, `${f(G0.onL)} L × ${f(G0.rho, 3)} kg/L = ${f(G0.onKg)} kg on board, against a plan of ${f(G0.needKg)} kg. How many litres to add?`,
   G(T(20, 26, 'units on every line', 'k sm'), 0)
   + G(chain(20, 64, [{ n: f(G0.onL), u: 'L', cut: 2 }, '×', { t: [f(G0.rho, 3), 'kg'], b: ['1', 'L'], cut: { b: 2 } }, '=']).h, 1)
-  + G(chain(300, 64, [{ n: f(G0.onKg), u: 'kg' }]).h, 2)
+  + G(chain(chain(20, 64, [{ n: f(G0.onL), u: 'L' }, '×', { t: [f(G0.rho, 3), 'kg'], b: ['1', 'L'] }, '=']).x, 64, [{ n: f(G0.onKg), u: 'kg' }]).h, 2)
   + need(0)
   + G(`<rect x="${BX}" y="130" width="${bx(G0.onKg) - BX}" height="30" rx="4" class="bar"/>${T(BX, 186, `on board ${f(G0.onKg)} kg`, 'n sm')}`, 2)
   + G(`<rect x="${bx(G0.onKg)}" y="130" width="${bx(G0.needKg) - bx(G0.onKg)}" height="30" rx="4" class="ghost"/><g class="unrev">${T(bx(G0.onKg) + 10, 210, 'still needed: ? L', 'a sm')}</g><g class="rev">${T(bx(G0.onKg) + 10, 210, `${f(G0.moreKg)} kg = ${f(G0.addL)} L`, 'a sm')}</g>`, 3));
@@ -62,18 +62,18 @@ P.right = svg(W, H, `${f(G0.onL)} L × ${f(G0.rho, 3)} kg/L = ${f(G0.onKg)} kg o
 P.wrong = svg(W, H, `The 1983 sum: ${f(G0.onL)} L × ${f(G0.wrong, 2)}, a pounds-per-litre factor used as kilograms per litre. They took off with ${f(G0.loadedKg)} kg, less than half the ${f(G0.needKg)} kg planned.`,
   G(T(20, 26, `the ${G0.year} sum`, 'k sm'), 0)
   + G(chain(20, 70, [{ n: f(G0.onL), u: 'L' }, '×', { t: [f(G0.wrong, 2), 'kg'], b: ['1', 'L'], cut: { t: 2, rt: { s: 'lb', at: 2 } } }]).h, 1)
-  + G(T(236, 76, 'pounds, not kilograms', 'a'), 2)
+  + G(T(250, 76, 'pounds, not kilograms', 'a'), 2)
   + need(1)
-  + G(`${T(BX, 114, 'what the sum said:', 'k sm')}<rect x="${BX}" y="122" width="${BW - 4}" height="24" rx="4" class="ghost"/><rect x="${BX}" y="122" width="${BW - 4}" height="24" rx="4" fill="url(#f1hatch)"/>${T(BX + 8, 140, `${f(G0.wOnKg)} + uplift = ${f(G0.needKg)} “kg”`, 'n sm')}`, 1)
-  + G(`<rect x="${BX}" y="160" width="${bx(G0.loadedKg) - BX}" height="24" rx="4" class="bar"/>${T(BX, 206, `really on board ${f(G0.loadedKg)} kg`, 'n sm')}`, 3)
-  + G(`<path d="M${bx(G0.loadedKg) + 8} 172Q300 190 352 238" class="ax" fill="none" stroke-dasharray="5 5" marker-end="url(#f1ah)"/>${T(360, 244, 'Gimli', 'a sm')}${T(20, 252, `glided down: all ${G0.people} on board survived`, 'n sm')}`, 4));
+  + G(`${T(BX, 122, 'what the sum said:', 'k sm')}<rect x="${BX}" y="128" width="${BW - 4}" height="24" rx="4" class="ghost"/><rect x="${BX}" y="128" width="${BW - 4}" height="24" rx="4" fill="url(#f1hatch)"/>${T(BX + 8, 146, `${f(G0.wOnKg)} + uplift = ${f(G0.needKg)} “kg”`, 'n sm')}`, 1)
+  + G(`<rect x="${BX}" y="164" width="${bx(G0.loadedKg) - BX}" height="24" rx="4" class="bar"/>${T(BX, 208, `really on board ${f(G0.loadedKg)} kg`, 'n sm')}`, 3)
+  + G(`<path d="M${bx(G0.loadedKg) + 8} 172Q300 190 352 238" class="ax" fill="none" stroke-dasharray="5 5" marker-end="url(#f1ah)"/>${T(W - 6, 252, 'Gimli', 'a sm', 'end')}${T(20, 240, `glided down: all ${G0.people} on board survived`, 'n sm')}`, 4));
 
 /* step 7 · ESN 011's fuel flow to lb/h. 1: kg/s. 3: the two factors, each equal to one; s and kg cancel. */
 const EQX = chain(111, 110, ['×', { t: ['?', 's'], b: ['?', 'h'] }, '×', { t: ['?', 'lb'], b: ['?', 'kg'] }, '=']).x - 4;   // the answer slot, right after the unanswered chain's "="
 P.esn = svg(W, H, `ESN 011 burns ${f(F.Wf, 3)} kg/s at take-off. × 3,600 s/h × ${f(LB, 4)} lb/kg: seconds and kilograms cancel, leaving lb/h.`,
   G(T(20, 30, 'ESN 011 at take-off', 'k sm'), 0)
   + G(chain(14, 110, [{ t: [f(F.Wf, 3), 'kg'], b: ['1', 's'], cut: { t: 3, b: 3 } }]).h, 1)
-  + G(T(250, 30, 'the planner wants lb/h', 'k sm'), 2)
+  + G(T(200, 30, 'the planner wants lb/h', 'k sm'), 2)
   + G(`<g class="unrev">${chain(111, 110, ['×', { t: ['?', 's'], b: ['?', 'h'], cut: { t: 3 } }, '×', { t: ['?', 'lb'], b: ['?', 'kg'], cut: { b: 3 } }, '=']).h}</g><g class="rev">${chain(111, 110, ['×', { t: [f(F.A.S_PER_H), 's'], b: ['1', 'h'], cut: { t: 3 } }, '×', { t: [f(LB, 4), 'lb'], b: ['1', 'kg'], cut: { b: 3 } }, '=']).h}</g>`, 3)
   + G(`<g class="unrev">${T(EQX, 116, '?', 'big')}</g><g class="rev">${T(200, 186, `= ${f(F.WfLb)} lb/h`, 'big a')}</g>`, 3));
 })();
