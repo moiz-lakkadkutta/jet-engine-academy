@@ -49,3 +49,13 @@ Every unit, or any change to the player, is tested by this panel before it ships
    - evidence: quote or screenshot path
 3. **What worked.** Up to 3 items.
 4. **The one change that would matter most to this persona.**
+
+## Running the panel
+
+`node tools/panel.mjs --unit <id>` runs the whole panel and the learning gate for one unit and writes `modules/NN-name/lessons/<unit>/panel.md`, the one canonical report.
+
+- **Who:** the core P1, P2, P4, P5 and P6, plus the 2 extras named in the unit's `brief.md` ("## Personas"), or `--personas P8,P13`. A brief may define a new persona on its line (`- P14: who, device, what they stress`). The learning gate is a fresh novice (P1, no prior context) who plays the unit cold to the Do task.
+- **How:** each one is a headless `claude -p` agent in its own browser, on `--model opus` (default) or `sonnet`. Fable is refused in code. The prompt is `tools/panel/prompt.md`; its hash is recorded per round. Use `--dry-run` to see the list, the hash and the paths without running anything.
+- **Fails closed:** a reply without a valid result block, or a failed agent, is retried at most twice. Still failing makes the round INCOMPLETE, with the persona and cause named. That round does not count toward the cap. Finish it with `--resume`, which reruns only the missing personas.
+- **Verdict:** PASS when every persona and the novice completed and no Blocker or High finding is left. A novice who cannot finish the exit task is a High finding. Each round records the date, model, prompt hash, cost, one row per finding, the learning gate and the scores. After 3 counted rounds the runner stops with `PANEL_CAP`, and the owner decides.
+- **Exit codes:** 0 PASS, 1 FAIL, INCOMPLETE or refused, 2 usage. Self-test: `node tools/panel.mjs --self-test`.
