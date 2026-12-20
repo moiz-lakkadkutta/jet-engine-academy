@@ -2,6 +2,44 @@
 
 Setup, once: `cd tools/qa && npm ci` (Playwright 1.66.0, pngjs 7.0.0 and pixelmatch 8.0.0, pinned). The browser is Playwright's Chromium build 1259 (Chrome 160.0.8195.19) from `~/Library/Caches/ms-playwright`. `config.json` pins it, and the harness refuses to run on another build. Then fill the CDN cache with `node tools/qa/qa.mjs fetch-vendor`.
 
+## Browser environment
+
+The conductor's machine, where baselines are captured and tier 2 runs:
+
+| What | Value |
+|---|---|
+| Machine | Apple M4 Pro (20-core GPU, Metal 4), macOS 26.2, arm64 |
+| Node | 22.19.0 |
+| npm packages | `tools/qa/node_modules`, from `npm ci` (versions above) |
+| Tier 1 browser | `~/Library/Caches/ms-playwright/chromium_headless_shell-1259` (headless shell, SwiftShader WebGL) |
+| Tier 2 browser | `~/Library/Caches/ms-playwright/chromium-1259` (Chrome for Testing, headed, real GPU) |
+| CDN cache | `tools/qa/vendor-cache/` (gitignored, about 70 files) |
+| Baselines and reports | `/Users/moizp/jet/qa-baselines` (`baselineRoot` in `config.json`) |
+
+**Bootstrap** (a new clone or a new machine), from the repo root:
+
+1. `cd tools/qa && npm ci && npx playwright install chromium-headless-shell chromium && cd ../..` installs the packages and Chromium build 1259 (both the headless shell and Chrome for Testing).
+2. `node tools/qa/qa.mjs fetch-vendor` fills `vendor-cache/` from the CDN. This is the only command that uses the network. It is safe to run again: files already cached are kept (`--refresh` fetches them again).
+
+**A git worktree** shares the browsers (they live in `~/Library/Caches`) but not `node_modules` or `vendor-cache`, which are gitignored. Link both from the main checkout instead of installing again, and remove the links before the worktree is removed:
+
+```
+ln -s /Users/moizp/jet/jet-engine-academy/tools/qa/node_modules tools/qa/node_modules
+ln -s /Users/moizp/jet/jet-engine-academy/tools/qa/vendor-cache tools/qa/vendor-cache
+```
+
+**No browser is an error, never a pass.** Every browser command (`fetch-vendor`, `capture`, `tier1`, `probe`, `probe-proof`, `sweep`, `repeat`, `tier2 --yes`) first starts the pinned browser and closes it. If that fails, the command stops before it serves a page or writes a report. It exits with code 3, and the first stderr line is:
+
+```
+QA_NO_BROWSER: <cause>. Fix: cd tools/qa && npm ci && npx playwright install chromium-headless-shell chromium
+```
+
+The cause is one of: Playwright not installed in `tools/qa/node_modules`, a Playwright version other than the pin, the pinned Chromium build not installed, Chromium not starting, or a Chromium version other than the pin. A merge gate must treat exit code 3 as a failure. The `lessons` job (`tools/qa/lessons.mjs`) follows the same contract: it still runs its node checks, but a missing browser makes it print the same first line and exit 3. Both take the line and the fix from `lib/no-browser.mjs`. `node tools/test.mjs` checks this (QA harness units). `status` and `archive` do not need the browser.
+
+## Lesson pages
+
+The lesson pages are listed in `lessons.json` (plan D18): the m1 unit page and Watch (`modules/05-turbomachinery/lessons/m1/`) and the Review page (`docs/lessons/review/`). They are not page folders, so they are not in `tools/pages.json`. Their ids are `lesson-m1`, `lesson-m1-watch` and `lesson-review`, and `--page lessons` selects all three. When a unit moves, change its entry in `paths` and nothing else: the ids, views and baselines stay the same. Each named view is a screenshot view and a sweep route. A page's `qa` block takes the same keys as a page.json `qa` block. `lesson-m1` and `lesson-m1-watch` currently report layout without gating it; the `why` field gives the reason.
+
 ## Commands
 
 | Command | What it does |
@@ -12,10 +50,12 @@ Setup, once: `cd tools/qa && npm ci` (Playwright 1.66.0, pngjs 7.0.0 and pixelma
 | `node tools/qa/qa.mjs probe-proof` | Runs the probe on the fixtures and on module 07 before the fix (`a5d3627^`) and at HEAD. |
 | `node tools/qa/qa.mjs sweep --page <id\|all>` | Runs the inventory sweep on its own. |
 | `node tools/qa/qa.mjs repeat --page <id> [--view v,..] [--vp desktop] [--scheme light] [--n 3] [--out dir] [--eval js]` | Shoots each view N times in fresh browser contexts and diffs every shot against the first. Use it to find and fix a shot that changes between runs in minutes rather than a full tier 1. `--eval` logs a page expression's value after each shot. |
-| `node tools/qa/qa.mjs status` | Writes `STATUS.md`, the course status table, from the latest reports. |
+| `node tools/qa/qa.mjs status [--branch main]` | Writes `STATUS.md`, the course status table, from the latest reports (with `--branch`, only that branch's). |
 | `node tools/qa/qa.mjs archive --kit <version>` | Writes a tar.gz of the latest baseline set to `/Users/moizp/jet/qa-baselines-archive`. |
 | `node tools/qa/qa.mjs tier2 --page <id\|all> --yes` | Tier 2. Conductor only. It opens windows on the screen. |
+| `node tools/qa/qa.mjs lessons --unit <id\|all> [--viewport 390\|1280]` | The lessons job (`lessons.mjs`): `docs/lessons/check.mjs`, the unit's SVG goldens, the player cue test and the unit-page test, then the manual steps. Last line `lessons: N passed, M failed`. |
 | `node tools/qa/qa.mjs fetch-vendor` | Fills `vendor-cache/` (gitignored) from the exact CDN URLs pages use. |
+| `--as <branch>` (any command) | The one place `--as` is described. It applies to every command that files a baseline set or a report (`capture`, `tier1`, `probe`, `probe-proof`, `tier2`, `archive`): they file under `<branch>` at this checkout's merge base with `origin/<branch>`, instead of this checkout's branch and SHA. It is checked before the command starts, and it refuses when `tools/qa` has any uncommitted or untracked change, when an untracked file exists outside `tools/qa`, or when anything outside `tools/qa` differs from that commit. Every set and report records `harness`, the commit whose `tools/qa` ran, and `STATUS.md` shows it when it differs from the pages' commit. A QA lane uses it to capture main with its own committed harness. |
 
 `<id>` is the page folder's last segment (`knowledge-tree`, `07-heat-transfer-and-cooling`, `workbench`), a unique prefix of it (`07`), or the folder itself. Reports go to `<baselineRoot>/reports/<branch>/<sha>/`.
 
@@ -23,7 +63,7 @@ Each page's `page.json` holds its `routes` (every concept, step and view) and a 
 
 ## Tier 1 (default, every lane; headless Chrome, SwiftShader WebGL)
 
-- **Shots**: each view at 390×844, 820×900 and 1280×800, in light and dark. Time belongs to the harness: `performance.now`, `Date` and timers are frozen, `Math.random` is seeded, smooth scrolling is made instant (it runs on wall-clock time, so a shot would catch it part-way), CSS animations and transitions are finished before the last two stepped frames (they also run on wall-clock time, so a page that draws from layout, such as a leader line to a list item sliding in, would draw from wherever the animation was), and requestAnimationFrame runs only when the harness steps it, at exactly 16.67 ms per frame (`lib/clock.cjs`). Page content is rasterised on the CPU (`--disable-gpu-rasterization`; WebGL still runs on SwiftShader): GPU raster through SwiftShader drew some thin edges slightly differently under load. Before each shot the harness forces a layout and waits for fonts again, because Google Fonts load a character range (Greek, for example) only when text needing it is laid out. Each stepped frame waits for one real browser frame, so the browser's own rendering work (layout, ResizeObserver) lands after the same stepped frame every run; before this, a page that reacts to a ResizeObserver (shape-lab, module 11) could react a frame earlier or later under load. Each shot is taken after N steps, and the report records N. Pixel ratio is pinned at 1. CDN files come from the vendor cache. Shots are pixel-diffed against the baseline with pixelmatch. 0 differing pixels is allowed unless a page masks a region that still moves.
+- **Shots**: each view at 390×844, 820×900 and 1280×800, in light and dark. Time belongs to the harness: `performance.now`, `Date` and timers are frozen, `Math.random` is seeded, smooth scrolling is made instant (it runs on wall-clock time, so a shot would catch it part-way), SVG SMIL animations (`<animate>`, `<animateTransform>`, which also run on wall-clock time) are paused and set to the harness clock's time before the shot, CSS animations and transitions are finished before the last two stepped frames (they also run on wall-clock time, so a page that draws from layout, such as a leader line to a list item sliding in, would draw from wherever the animation was), and requestAnimationFrame runs only when the harness steps it, at exactly 16.67 ms per frame (`lib/clock.cjs`). Page content is rasterised on the CPU (`--disable-gpu-rasterization`; WebGL still runs on SwiftShader): GPU raster through SwiftShader drew some thin edges slightly differently under load. Before each shot the harness forces a layout and waits for fonts again, because Google Fonts load a character range (Greek, for example) only when text needing it is laid out. Each stepped frame waits for one real browser frame, so the browser's own rendering work (layout, ResizeObserver) lands after the same stepped frame every run; before this, a page that reacts to a ResizeObserver (shape-lab, module 11) could react a frame earlier or later under load. Each shot is taken after N steps, and the report records N. Pixel ratio is pinned at 1. CDN files come from the vendor cache. Shots are pixel-diffed against the baseline with pixelmatch. 0 differing pixels is allowed unless a page masks a region that still moves.
 - **Console errors**: any error not already in the baseline fails.
 - **Self-test**: the page's own test, where it has one.
 - **Inventory**: every route is visited and its controls are recorded. The sweep fails when the number of routes visited differs from the number listed, or when a route records no controls. A control in the baseline that is missing or now disabled fails.

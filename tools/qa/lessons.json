@@ -1,0 +1,17 @@
+{
+  "about": "Lesson pages in QA (plan D18). They are not page folders, so they are not in tools/pages.json. When a unit moves, change its path in `paths` and nothing else: ids, views and baselines stay. `views` are named hashes (the first view is \"first\"; \"deep\" is also loop-probed). Each view is also a sweep route.",
+  "paths": {
+    "m1": "modules/05-turbomachinery/lessons/m1",
+    "review": "docs/lessons/review"
+  },
+  "pages": [
+    { "id": "lesson-m1", "name": "Lesson m1: unit page", "at": "m1", "file": "index.html",
+      "views": { "first": "", "practise": "#practise", "deep": "#gate", "key": "#key" },
+      "qa": { "layoutGate": false, "why": "Registered 2026-12-20 with small controls (summary rows 24 px tall) and 11.7 px sub text: reported, not gated, until the m1 lane fixes them (Q1 PR)." } },
+    { "id": "lesson-m1-watch", "name": "Lesson m1: Watch", "at": "m1", "file": "watch.html",
+      "views": { "first": "#step=1", "mid": "#step=8", "deep": "#step=14" },
+      "qa": { "layoutGate": false, "why": "Registered 2026-12-20 with small controls (Voice, Captions and Auto checkboxes 20 px, speed select 36 px tall, quiz buttons 24 px): reported, not gated, until the m1 lane fixes them (Q1 PR)." } },
+    { "id": "lesson-review", "name": "Lessons: Review", "at": "review", "file": "index.html",
+      "views": { "first": "" } }
+  ]
+}

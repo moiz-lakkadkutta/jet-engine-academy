@@ -19,9 +19,9 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ROOT, moduleUnits, legacyUnits } from '../../kit/lesson/paths.mjs';
 import { MANUAL } from '../../docs/lessons/check-m1c.mjs';
+import { NO_BROWSER_EXIT, noBrowserLine } from './lib/no-browser.mjs';
 
 const QA = path.dirname(fileURLToPath(import.meta.url));
-const FIX_BROWSER = 'cd tools/qa && npm ci && npx playwright install chromium-headless-shell chromium';
 
 /* Playwright and its browser: importable from tools/qa/node_modules, and the executable on disk */
 export async function browserMissing() {
@@ -34,7 +34,7 @@ export async function browserMissing() {
 
 export async function run(ARG = {}) {
   const missing = await browserMissing();
-  if (missing) console.error(`QA_NO_BROWSER: ${missing}. Fix: ${FIX_BROWSER}`);   // first stderr line, before anything else
+  if (missing) console.error(noBrowserLine(missing));   // first stderr line, before anything else
   const want = ARG.unit && ARG.unit !== true ? String(ARG.unit) : 'all';
   const vp = ARG.viewport && ARG.viewport !== true ? String(ARG.viewport) : '1280';
   if (!['390', '1280'].includes(vp)) { console.error(`QA_BAD_ARG: --viewport ${vp}. Fix: use --viewport 390 or --viewport 1280`); process.exitCode = 2; return; }
@@ -71,7 +71,7 @@ export async function run(ARG = {}) {
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
   console.log(`\nlessons: ${pass} passed, ${fail} failed`);
-  process.exitCode = missing ? 3 : fail ? 1 : 0;
+  process.exitCode = missing ? NO_BROWSER_EXIT : fail ? 1 : 0;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
