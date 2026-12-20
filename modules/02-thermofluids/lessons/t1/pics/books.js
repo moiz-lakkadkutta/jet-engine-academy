@@ -38,7 +38,8 @@ const DH = (() => {
 P.dh = P.svg(460, 300, 'Work per kilogram as a stack of blocks beside a thermometer: each kilojoule per kilogram of work raises the air’s temperature by about one kelvin, because cp is about 1 kJ/(kg·K).', DH,
   { css: `.tfill{transform-box:fill-box;transform-origin:50% 100%}[data-at="0"].at .tfill{transform:scaleY(.08)}svg:has([data-at="2"].at) .tfill{animation:t1rise 4s steps(5,end) both}
   .blk{opacity:1}svg:has([data-at="2"].at) .blk{animation:t1blk 4s both}${[0, 1, 2, 3, 4].map(i => `svg:has([data-at="2"].at) .b${i}{animation-delay:${(i * .8).toFixed(1)}s}`).join('')}
-  @keyframes t1rise{from{transform:scaleY(.08)}to{transform:scaleY(1)}}@keyframes t1blk{from{opacity:0}to{opacity:1}}` });
+  @keyframes t1rise{from{transform:scaleY(.08)}to{transform:scaleY(1)}}@keyframes t1blk{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){svg:has([data-at="2"].at) .tfill{transform:none}}` });
 
 /* THE COMPRESSOR, for the learner's line (step 8): air in at T₁, out at T₂, the shaft's work w. Once answered the line
    the learner wrote appears under it. */
@@ -54,4 +55,18 @@ P.comp = comp('T₁ in', 'T₂ out', ['w = ?', 'w = cp(T₂ − T₁)'], 'A comp
   'A compressor: air in at temperature T₁, out at T₂, with the shaft’s work w going in. The work is the unknown.');
 P.comp2 = comp(`${f(T.T2, 2)} K`, `${f(T.T3, 1)} K`, ['w = ?', `w = ${f(KJ, 1)} kJ/kg`], `ESN 011’s core compression: air in at ${f(T.T2, 2)} K, out at ${f(T.T3, 1)} K; the shaft puts in ${f(KJ, 1)} kJ per kilogram.`,
   `ESN 011’s core compression: air in at ${f(T.T2, 2)} K, out at ${f(T.T3, 1)} K, with the shaft’s work going in. The work per kilogram is the unknown.`);
+
+/* THE FULL BOOKS (step 8). 0: the box with h₁ in, the shaft's work w, h₂ out. 1: heat q through the wall. 2: the speed term
+   V²/2 on the way out. 3: in the compressor both are crossed out (no heat, speed about the same). 4: a nozzle: no work,
+   and the enthalpy given up becomes speed. */
+P.full = P.svg(460, 300, 'The full energy books for one kilogram in steady flow: enthalpy h₁ in, plus heat q through the wall, plus the shaft’s work w, equals enthalpy h₂ out plus the kinetic energy V²/2. In a compressor q and V²/2 drop out; in a nozzle w does.', `
+  <g data-at="0"><rect x="150" y="70" width="150" height="120" rx="8" class="dash"/>
+    <line x1="30" y1="130" x2="146" y2="130" class="ln" marker-end="url(#t1ah)"/><text x="40" y="118">h₁</text>
+    <line x1="304" y1="130" x2="440" y2="130" class="ln" marker-end="url(#t1ah)"/><text x="316" y="118">h₂</text>
+    <line x1="225" y1="14" x2="225" y2="66" class="a" marker-end="url(#t1ah)"/><text x="236" y="34" class="a">work w</text></g>
+  <g data-at="1" class="qq"><path d="M195 250q-8-8 0-16t0-16 0-16 0-16" class="ln2" style="stroke:var(--temp-3);stroke-width:3" marker-end="url(#t1ah)"/><text x="100" y="246" class="hot">heat q</text></g>
+  <g data-at="2" class="ke"><text x="330" y="176" class="mid">+ V²/2</text>${[0, 1, 2].map(i => `<line x1="${330 + i * 34}" y1="${192 + (i % 2) * 6}" x2="${354 + i * 34}" y2="${192 + (i % 2) * 6}" class="ln2 spd"/>`).join('')}</g>
+  <g data-at="3"><line x1="88" y1="236" x2="210" y2="244" class="ln" style="stroke-width:4"/><line x1="326" y1="166" x2="436" y2="168" class="ln" style="stroke-width:4"/><text x="226" y="224" class="k sm">compressor: both ≈ 0</text></g>
+  <g data-at="4"><path d="M262 256L330 262L330 278L262 284Z" class="ln" style="fill:var(--stage-raise,var(--tile))"/><line x1="334" y1="270" x2="440" y2="270" class="a" style="stroke-width:4" marker-end="url(#t1ah)"/><text x="268" y="250" class="k sm">nozzle: w = 0</text><text x="346" y="296" class="sm">h → V²/2</text></g>`,
+  { css: `.spd{animation:t1spd .9s linear infinite}@keyframes t1spd{from{transform:translateX(-8px);opacity:.3}to{transform:translateX(8px);opacity:1}}` });
 })();

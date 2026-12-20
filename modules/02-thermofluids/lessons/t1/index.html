@@ -142,7 +142,7 @@
   const P = window.JetPractice, SK = window.JetSkills, T = window.T1, LP = window.LP, f = LP.f, PIC = window.T1P;
   const PRE = ['f1.units'], SKILLS = ['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `On the test stand at take-off, the air leaving ESN 011’s compressor is at ${f(T.T3C)} °C, and no fuel has burned yet. The first law of thermodynamics says where that heat came from, and how much work it took: ${f(T.MW, 1)} MW. Work through the four parts in order.`;
+  $('#lede').textContent = `On the test stand at take-off, the air leaving ESN 011’s compressor is at ${f(T.T3C)} °C, and no fuel has burned yet. The first law of thermodynamics says where that heat came from, and how much power the squeezing takes: ${f(T.MW, 1)} MW. Work through the four parts in order.`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -157,7 +157,7 @@
     const parts = [['check', 'Check', st.done['t1.check'], st.done['t1.check'] ? 'done' : 'f1 skill, 2 min'], ['watch', 'Watch', st.done['t1.watch'], st.done['t1.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['t1.design'], st.done['t1.design'] ? 'passed' : 'design task, 5 min']];
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
-    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = !due && !nr ? '' : due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
     const all = m === SKILLS.length && st.done['t1.design'];
     if (all && !st.done['t1.mastered']) P.mark('t1.mastered');
     const faded = st.done['t1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
@@ -200,7 +200,7 @@
     el.innerHTML = `<div class="item design">
       <p class="ctx">${brief}</p>
       <form class="num-row predict"><label for="dpred">Your prediction of the most work =</label> <input id="dpred" inputmode="decimal" aria-describedby="dfbp"> <span>kJ/kg</span> <button class="btn primary" type="submit">Save my prediction</button></form>
-      <p class="fbp" id="dfbp" aria-live="polite"></p>
+      <div class="fbp" id="dfbp" aria-live="polite"></div>
       <div class="model" hidden>
         <div class="slider"><label for="dsl">Work per kilogram</label> <button type="button" class="mini" data-d="-10" aria-label="10 kJ/kg less">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 kJ/kg less">−1</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="${STEP}" value="${Math.round(T.w / 1000)}"><button type="button" class="mini" data-d="1" aria-label="1 kJ/kg more">+1</button><button type="button" class="mini" data-d="10" aria-label="10 kJ/kg more">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
@@ -212,7 +212,7 @@
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
     let pred = null, sumT = 0;
     const draw = () => { const x = +rng.value, m = model(x), txt = `${f(x)} kJ/kg`;
-      out.textContent = txt; rng.setAttribute('aria-valuetext', `${txt}: ${m.summary}`); q('.live').textContent = m.short;
+      out.textContent = `${txt} · ${m.short}`; rng.setAttribute('aria-valuetext', `${txt}: ${m.summary}`); q('.live').textContent = '';
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${txt}: ${m.summary}`; }, 600); };
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = Math.min(HI, Math.max(LO, +rng.value + (e.key === 'PageUp' ? 10 : -10))); draw(); });
@@ -223,15 +223,27 @@
       if (v < 50) { q('.fbp').innerHTML = `“${esc(raw.trim())}” reads as ${f(v, 2)} kJ/kg. Type the work in kJ/kg, for example ${Math.round(T.w / 1000)}.`; return; }
       if (v < T.w / 1000) { q('.fbp').innerHTML = `Today’s ${f(T.w / 1000, 1)} kJ/kg already passes on both days. The question is how much <em>more</em> work fits under the limit: predict more than that.`; return; }
       pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} kJ/kg.</strong> Now move the work and watch both exits. The −10 and +10 buttons move it fast; −1 and +1 step it exactly.`;
-      q('.model').hidden = false; draw(); rng.focus(); };
+      /* the sense check (exit level L2): before the model opens, the learner says what rise that work gives */
+      const rK = v * 1000 / T.cp, sc = { ans: 1, choices: [`about ${f(rK / 1000, 2)} K`, `about ${f(rK)} K`, `about ${f(rK + T.K0)} K`],
+        whyNot: ['cp is in J/(kg·K): turn the work into J/kg first (× 1,000), then divide by cp.', '', 'A rise needs no 273.15: that converts a temperature, not a difference.'] };
+      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v)} kJ/kg.</strong></p><p id="scq"><strong>Sense check first.</strong> That much work warms each kilogram of air by…</p><div class="choices judge sense" role="group" aria-labelledby="scq">${sc.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbs" aria-live="polite"></p>`;
+      const open = () => { q('.model').hidden = false; draw(); rng.focus(); };
+      q('.fbp').querySelectorAll('.sense button').forEach(b => b.onclick = () => {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        const fs = q('.fbp .fbs');
+        if (+b.dataset.k !== sc.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; q('.fbp .sense button:not([aria-disabled])').focus(); fs.innerHTML = `<strong>Not that one.</strong> ${sc.whyNot[+b.dataset.k]}`; return; }
+        q('.fbp').querySelectorAll('.sense button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
+        fs.innerHTML = `<strong>Yes:</strong> about one kelvin for each kJ/kg. Now move the work and watch both exits. The −10 and +10 buttons move it fast; −1 and +1 step it exactly.`;
+        open(); });
+      q('.fbp .sense button').focus(); };
     q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw);
       fb.hidden = false; fb.classList.remove('good', 'bad');
       if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number first.'; return; }
       if (v < 50) { fb.classList.add('bad'); fb.innerHTML = `“${esc(raw.trim())}” reads as ${f(v, 2)} kJ/kg. Type the work in kJ/kg.`; return; }
       const wv = Math.round(v * 10) / 10;
       if (wv === ANS) {
-        const off = pred - ANS, pnote = Math.abs(off) <= 5 ? `Your prediction, ${f(pred)} kJ/kg, was within 5 kJ/kg: well reasoned.` : `Your prediction was ${f(pred)} kJ/kg, ${f(Math.abs(off))} kJ/kg ${off > 0 ? 'too much' : 'too little'}.`;
+        const off = pred - ANS, why = Math.abs(pred - T.wMaxStd) <= 3 ? ' That is what the standard day alone allows: the hot day starts warmer, so it reaches the limit first.' : Math.abs(pred - T.cp * T.A.T3MAX / 1000) <= 10 ? ' That is cp × the limit alone: the work goes with the rise, from the inlet temperature up to the limit.' : Math.abs(pred - T.cp * (T.A.T3MAX - T.T2 + T.K0) / 1000) <= 10 ? ' You added 273.15 to a difference: a rise is the same in kelvin and °C.' : '';
+        const pnote = Math.abs(off) <= 5 ? `Your prediction, ${f(pred)} kJ/kg, was within 5 kJ/kg: well reasoned.` : `Your prediction was ${f(pred)} kJ/kg, ${f(Math.abs(off))} kJ/kg ${off > 0 ? 'too much' : 'too little'}.${why}`;
         fb.innerHTML = `<strong>Right.</strong> ${pnote}`; fb.classList.add('good'); rng.value = ANS; draw();
         q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
         const w = q('.whyq'); w.hidden = false;
@@ -242,7 +254,7 @@
           if (b.getAttribute('aria-disabled') === 'true') return;
           if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; return; }
           w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-          w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> At ${f(ANS)} kJ/kg the hot day’s exit is ${f(T.exitT(ANS, T.A.THOT) - T.K0, 1)} °C, just under ${f(T.limC)} °C; at ${f(ANS + 1)} kJ/kg it is ${f(T.exitT(ANS + 1, T.A.THOT) - T.K0, 1)} °C and fails. The standard day alone would have allowed ${f(Math.floor(T.wMaxStd))} kJ/kg. So the hot day costs ${f(Math.floor(T.wMaxStd) - ANS)} kJ/kg of squeeze. Real engines meet the same wall: the compressor exit temperature is one of the limits on how much pressure ratio an engine can have, and hot days are when it binds. Designers answer with disc alloys that stand more heat, or by cooling the air between compressors.<br><br>One simplification: here the work per kilogram stays fixed. A real engine at the same corrected speed puts in even more work on a hot day, which makes the hot day worse still.`;
+          w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> At ${f(ANS)} kJ/kg the hot day’s exit is ${f(T.exitT(ANS, T.A.THOT) - T.K0, 2)} °C, just under ${f(T.limC)} °C; at ${f(ANS + 1)} kJ/kg it is ${f(T.exitT(ANS + 1, T.A.THOT) - T.K0, 1)} °C and fails. The standard day alone would have allowed ${f(Math.floor(T.wMaxStd))} kJ/kg. So the hot day costs ${f(Math.floor(T.wMaxStd) - ANS)} kJ/kg of squeeze. Real engines meet the same wall: the compressor exit temperature is one of the limits on how much pressure ratio an engine can have, and hot days are when it binds. Designers answer with disc alloys that stand more heat, with cooled cooling air for the last discs, or by flat-rating the engine so it gives no more thrust on the hottest days.<br><br>One simplification: here the work per kilogram stays fixed. A real engine at the same corrected speed puts in even more work on a hot day, which makes the hot day worse still.`;
           P.mark('t1.design');
           const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a = e2.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
         });

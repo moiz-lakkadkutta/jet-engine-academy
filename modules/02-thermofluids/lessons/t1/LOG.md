@@ -2,6 +2,8 @@
 
 | Step | Start | End | Minutes | Notes |
 |---|---|---|---|---|
-| Brief: reading the plan, m1, story, DESIGN §13, JetRef, model | 19:07 | 19:30 | 23 | m1 is large (skills.js 111 KB); calc/lesson/pics/test structure copied |
+| Brief: reading the plan, m1, story, DESIGN §13, JetRef, model | 19:07 | 19:12 | 5 | m1 is large (skills.js 111 KB); calc/lesson/pics/test structure copied |
 | Build: calc, lesson (13 steps, 405 spoken words), pics (13 pictures, 5 files), skills (5), unit page, own Do flow | 19:10 | 19:27 | 17 | check.mjs green first run after 3 fixes (sentence split, two literals) |
 | Gate: referee, cues (27), unit page incl. keyboard-only, frames (29), tools/test.mjs | 19:27 | 19:36 | 9 | fixed picture text styles (player.css specificity) and label overlaps after the first frames |
+| Panel round 1: 7 personas in parallel (P1 gate passed) | 19:38 | 19:52 | 14 | 7 High, 24 Medium/Low; slowest tester (P5) about 9 min |
+| Round 1 fixes: skills tolerances and generators, new Watch step (full books), Do sense check, physics wording, Do picture on the sheet | 19:52 | 20:12 | 20 | check, referee, cues (28), unit page, frames (33) green |

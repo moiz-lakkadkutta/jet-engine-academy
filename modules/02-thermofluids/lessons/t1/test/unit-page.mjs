@@ -33,7 +33,12 @@ try {
   await pg.keyboard.type('500'); await pg.keyboard.press('Enter');
   ok((await pg.innerText('#dfbp')).includes('already passes'), 'design task: a prediction below today’s work is refused with a reason');
   await pg.fill('#dpred', ''); await pg.keyboard.type('680'); await pg.keyboard.press('Enter');
-  ok(await pg.evaluate(() => document.activeElement.id === 'dsl'), 'design task: prediction saved, focus on the slider');
+  ok(await pg.evaluate(() => !!document.activeElement.closest('.sense')), 'design task: prediction saved, focus on the sense check');
+  ok(await pg.isHidden('#do .model'), 'design task: the model stays closed until the sense check is answered');
+  await pg.keyboard.press('Enter');   // the first choice: a thousand times too small
+  ok((await pg.innerText('#dfbp')).includes('Not that one.') && (await pg.innerText('#dfbp')).includes('J/kg first'), 'design task: a wrong sense check names the mistake');
+  await pg.keyboard.press('Enter');   // focus moved to the next choice: the right one
+  ok(await pg.evaluate(() => document.activeElement.id === 'dsl'), 'design task: sense check right, model open, focus on the slider');
   for (let i = 0; i < 5; i++) await pg.keyboard.press('PageUp');   // +50
   const v1 = +await pg.inputValue('#dsl');
   ok(v1 === Math.round(T.w / 1000) + 50, `design task: Page Up moves 10 kJ/kg (${v1})`);
@@ -54,16 +59,16 @@ try {
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
   await ctx.close();
 
-  /* the Watch's questions, keyboard only: the guess (step 3), the formula (step 8), the number (step 9) */
+  /* the Watch's questions, keyboard only: the guess (step 3), the formula (step 9), the number (step 10) */
   const { page: w, ctx: c2, errors: e2 } = await open(b, BASE, UNIT + 'watch.html?mute#step=3');
   await w.waitForFunction(() => window.__lesson);
   await w.focus('.ask button'); await w.keyboard.press('Tab'); await w.keyboard.press('Enter');
   ok(await w.isVisible('.ask .go'), 'Watch step 3: the guess answered by keyboard, Continue shown');
   await w.focus('.ask .go'); await w.keyboard.press('Enter'); await w.waitForTimeout(250);   // Continue
-  for (let i = 0; i < 12 && await w.$eval('#count', e => +e.textContent.split('/')[0]) < 8; i++) { await w.focus('#next'); await w.keyboard.press('Enter'); await w.waitForTimeout(250); }   // Tab to › and Enter
-  ok(await w.$eval('#count', e => +e.textContent.split('/')[0]) === 8, 'Watch: arrow keys reach step 8');
+  for (let i = 0; i < 12 && await w.$eval('#count', e => +e.textContent.split('/')[0]) < 9; i++) { await w.focus('#next'); await w.keyboard.press('Enter'); await w.waitForTimeout(250); }   // Tab to › and Enter
+  ok(await w.$eval('#count', e => +e.textContent.split('/')[0]) === 9, 'Watch: arrow keys reach step 9');
   await w.focus('.ask input'); await w.keyboard.type('cp*(T2-T1)'); await w.keyboard.press('Enter'); await w.waitForTimeout(200);
-  ok(await w.isVisible('.ask .go'), 'Watch step 8: the formula typed and checked by keyboard');
+  ok(await w.isVisible('.ask .go'), 'Watch step 9: the formula typed and checked by keyboard');
   ok(!e2.length, 'Watch: no page errors' + (e2.length ? ': ' + e2.join('; ') : ''));
   await c2.close();
 } catch (e) { fails++; console.log('FAIL (the test threw) ' + String(e.message).split('\n')[0]); }

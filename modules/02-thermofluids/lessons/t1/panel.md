@@ -1,0 +1,64 @@
+# t1 · persona panel
+
+Panel run by hand with subagents (opus for P1, P4, P6, P8; sonnet for P2, P5, P13; never Fable), gstack headless browser,
+local server, audio never played. Personas: core P1, P2, P4, P5, P6, plus P8 (performance engineer) and P13 (enthusiast).
+Learning gate: P1 plays cold and must finish the Do. PASS = no Blocker or High left. Cap: 3 rounds.
+
+## Round 1 · scores (clarity / depth / engagement / come back / trust)
+
+| Persona | Device | Scores | Learning gate |
+|---|---|---|---|
+| P1 rusty adult, ADHD | laptop 1280 | 7 / 7 / 7 / 6 / 8 | **Passed**: Do finished, 673 kJ/kg, explain right first try. Stuck once (skill 4's √2Δh), unstuck by hint 2. |
+| P2 student 16 | phone 390 | 8 / 6 / 6 / 5 / 5 | 12 deliberate slips, 9 named |
+| P4 gas-turbine engineer | desktop | 8 / 5 / 6 / 5 / 6 | |
+| P5 keyboard, 200 % zoom | 640×400 | 7 / 7 / 6 / 6 / 8 | Whole unit done by keyboard |
+| P6 teacher, instructional design | laptop | 8 / 6 / 7 / 7 / 8 | |
+| P8 performance engineer | desktop | 8 / 6 / 7 / 6 / 7 | |
+| P13 enthusiast | phone 390 | 7 / 6 / 7 / 6 / 8 | |
+
+## Findings, one row each
+
+Status: **fixed** (in this branch), **kit** (outside the unit folder: a kit change request in the PR), **owner** (a decision for the owner), **kept** (no change, reason given).
+
+| # | Round | Persona | Severity | Where | Finding | Action | Status |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | P1, P13, P6, P2 | High | Practise skill 4 (nozzle), derive 3 | V²/2 and q never taught in the Watch; the nozzle problem jumps to √(2 × …) | New Watch step 8 "the full books": h₁ + q + w = h₂ + V²/2 with a picture (heat through the wall, speed term, both crossed out for the compressor, a nozzle). Nozzle worked step now starts from h₁ = h₂ + V²/2 | fixed |
+| 2 | 1 | P2 | High | Practise skills 1–3, Watch steps 10–11 | Typing the rise (K) as the work is marked right: cp ≈ 1 kJ/(kg·K) puts it 0.45 % off, inside the 0.6 % tolerance | Tolerance 0.2 % on work, rise, power and exit answers (0.15 % on exits in K); named traps "that is the rise alone", "you added the work’s number", "you left out cp" | fixed |
+| 3 | 1 | P4, P5, P8, P6 | High | Practise skill 1 | Only the airliner core is ever served: the ÷cp trap sat 0.9 % from the answer, so the clash check redrew every air machine and pushed index 0 back into the bag | Clash gone with the tighter tolerance; turbo and shop rises set under 100 K so the rise-alone slip stays visible at 3 figures. Checked: 500 draws give 100 of each of the 5 machines; worked-example calls leave the bag empty | fixed |
+| 4 | 1 | P4 | High | Practise skill 2, power form | Power and flow drawn independently: 64 % of exits outside the sense line, up to 1,190 °C | Draw the work per kg (420–620 kJ/kg) and set the power from it: exits 432–648 °C, inside the 400–650 °C sense line | fixed |
+| 5 | 1 | P6 | High | Exit level L2 | The sense check is shown, never asked; units are pre-printed | Do: after the prediction, a sense-check question (what rise that work gives: ×1,000 slip and +273 slip named) gates the live model. Practice asking a sense check on "on your own" problems needs the runtime | fixed (Do); kit (practice) |
+| 6 | 1 | P8, P4 | High | Practise skill 5 item 5 | "Δh₀ − q = cp(T₂ − T₁)" contradicts Δh₀ = total enthalpy rise | Item rewritten: h₁ + w = h₂ + q, write w = cp(T₂ − T₁) + q (the parser shows the variable w as ω, so the work is the answer, not a symbol) | fixed |
+| 7 | 1 | P8, P4 | High | Watch step 6, Explain again | "the same is paid back on the way out" is wrong: p₂v₂ ≠ p₁v₁ | "…does work p₁v₁ on it. On the way out, the kilogram does work p₂v₂… The two differ, so the books carry pv along with u." | fixed |
+| 8 | 1 | P1, P6, P5 | Medium | Do, live model | Labels black smudges on the light sheet (dark-stage halo); limit label under the tube | Sheet styles for the model (ink on a surface halo), wider picture, limit label left of the tubes | fixed |
+| 9 | 1 | P1, P2, P13, P6 | Medium | Watch step 10 (number) | J/kg typed in the kJ/kg box gets a generic "Not yet" | Traps: J/kg, rise alone; step 11: W, flow × rise | fixed |
+| 10 | 1 | P4 | Medium | Watch step 7, Explain again | Why cp when the pressure rises 40×? | Added: for an ideal gas h depends on T alone | fixed |
+| 11 | 1 | P4 | Medium | Throughout | "Heat" used loosely and technically | Step 12 now "The hot air is that work"; Explain again names it: no heat crossed the casing, the work raised the internal energy | fixed |
+| 12 | 1 | P4, P6, P8 | Medium | Glossary vs nozzle problems | Total T in the glossary, static T in the nozzle | Nozzle problem and derive item say "static temperature", sense line says the total stays | fixed |
+| 13 | 1 | P8 | Medium | Watch 11–12, skill 3 | 65 MW is not all the turbines pay: the LPT pays ~40 MW of fan bypass work | Skill 3 asks "power the core compression takes"; Explain again says which turbine drives which and that the fan spends tens of MW more | fixed |
+| 14 | 1 | P6 | Medium | Watch step 3 (guess) | Friction-specific whyNot never shown for a guess | The loss-free-compressor line moved into step 4’s Explain again. Showing whyNot on guesses is the player’s | fixed; kit |
+| 15 | 1 | P6 | Medium | Practise skill 4 cooled, step 1 | w + q gets a generic message | Step trap: "The heat leaves the air: subtract it" | fixed |
+| 16 | 1 | P6, P2 | Medium | Do | Prediction feedback only "15 kJ/kg too much"; slider-poking possible | Prediction diagnosed: standard-day answer, cp × limit alone, +273; sense check gates the model | fixed |
+| 17 | 1 | P13, P2, P6 | Medium | Unit page | "Next review: ." in the text | The line was hidden (display none); now also left empty when there is no date | fixed |
+| 18 | 1 | P1, P2, P13, P6, P5 | Medium | Practise counters | "one type" / "1 of 2 types" / "1 of 3": counters fight; pacing of 5 forms | The counts are the shared runtime’s (m1’s template). Most of the mismatch came from #3 (one machine only) | kit |
+| 19 | 1 | P5 | Medium | Practise skill 5 | 17 symbol keys in the tab order | Shared keypad | kit |
+| 20 | 1 | P5, P13 | Medium | Watch pictures | Labels 12–15 px at normal zoom | Picture text 18 px base, 15 px small (after the specificity fix in the gate); stage size is the player’s | kit |
+| 21 | 1 | P5 | Medium | Watch, motion | books.js loops have no reduce rule | player.css stops every .pic animation under reduced motion; the Δh thermometer now ends full when it does | fixed |
+| 22 | 1 | P13, P2 | Medium | Watch on phone | Caption cut mid-sentence; question card under the controls | Player layout | kit |
+| 23 | 1 | P13 | Medium | Watch steps 6–7 | Pictures label the maths more than they explain it | Kept for round 2’s eyes; the new full-books picture adds the nozzle | kept |
+| 24 | 1 | P8 | Medium | Practise | A mean hot-air cp answer gets a generic message | Kept: no single wrong value to trap; the Watch’s 5 % note covers it | kept |
+| 25 | 1 | P4 | Low | Step 4 | "squeezed hardest at the bottom" is loose | "where the most squeezed air sits at the end of every stroke" | fixed |
+| 26 | 1 | P4, P8 | Low | Do | Intercooling is not aero practice; "700.0 °C, just under 700" | Alloys, cooled cooling air, flat rating; 699.99 °C | fixed |
+| 27 | 1 | P4 | Low | Unit lede | Power called work | "how much power the squeezing takes" | fixed |
+| 28 | 1 | P4 | Low | Sense lines | Generators outside their own ranges | Ranges aligned (core 30–90 MW, 750–970 K, stage 20–45) | fixed |
+| 29 | 1 | P4, P8 | Low | Watch step 9–10 | T₂ for the compressor exit clashes with station 2 | The question says 1 and 2 mean in and out, not station numbers | fixed |
+| 30 | 1 | P2 | Low | Watch hot-day question | Wrong "just as hot" feedback terse | "Same work means the same rise, not the same exit…" | fixed |
+| 31 | 1 | P5 | Low | Do slider | Pass/fail not in the live output | Output now reads "674 kJ/kg · ✗ over the limit" | fixed |
+| 32 | 1 | P1 | Low | Skill 5 | Method line for substitution on rearranging items | Items 3 and 5 marked as rearranging | fixed |
+| 33 | 1 | P1, P4, P6 | Low | Formula keypad | ω θ α β φ π shown | Shared keypad: per-unit symbol set | kit |
+| 34 | 1 | P1, P5 | Low | Practise | "In J/kg in J/kg" accessible name; a missed entry not selected | Runtime | kit |
+| 35 | 1 | P5 | Low | Watch | Step buttons named by chapter; arrow keys start playback | Player | kit |
+| 36 | 1 | P8 | Low | Watch step 2 picture | No fan or bypass drawn | Kept: the picture is about the core; the bypass is said in step 11 | kept |
+| 37 | 1 | P8 | Low | Watch | "about 651 cars" is false precision | owner: keep the computed figure or say "about 650" | owner |
+| 38 | 1 | P2 | Low | Watch, Voice off by default | Testers ran muted by rule | Not a finding: voice is the player's default with audio | kept |
+| 39 | 1 | P1 | Medium | Do, Check button | Click timed out twice in the headless browser; Enter worked | Not reproduced in Playwright (unit-page test clicks through) | kept |
+| 40 | 1 | — | Note | Practise skill 2, turbo exit | Typing inlet + work’s number is within 3-figure rounding of the answer (under 0.7 K) | Cannot be told apart at the 3 figures the page asks for | kept |
