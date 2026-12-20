@@ -117,6 +117,7 @@ export function plan(root, o) {
 }
 
 /* the result block: the last "=== PANEL RESULT ===" … "=== END PANEL RESULT ===" in the reply; any defect is a cause */
+const KEYS = ['persona', 'scores', 'finding', 'exit task completed', 'first try', 'stuck'];
 export function parseReply(text, id, novice) {
   const all = [...String(text ?? '').matchAll(/^=== PANEL RESULT ===\s*$([\s\S]*?)^=== END PANEL RESULT ===\s*$/gm)];
   if (!all.length) return { ok: false, cause: 'no result block in the reply' };
@@ -146,7 +147,8 @@ export function parseReply(text, id, novice) {
       r.exit = v.toLowerCase().startsWith('y') ? 'yes' : 'no';
     } else if ((v = field(l, 'first try')) !== null) r.firstTry.push(v);
     else if ((v = field(l, 'stuck')) !== null) { sawStuck = true; if (!/^none\.?$/i.test(v)) r.stuck.push(v); }
-    else if (/\bfinding\b|\bstuck\b|\bfirst try\b/i.test(l)) return { ok: false, cause: `line not in the result format: "${l.slice(0, 80)}" (finding:, stuck: and first try: lines start with their key)` };
+    /* only the known keys: any other line ("findings:", "| Blocker |", "Blocker:", "issue:") could hide a finding */
+    else return { ok: false, cause: `line not in the result format: "${l.slice(0, 80)}" (each line starts with one of: ${KEYS.join(', ')})` };
   }
   if (!sawPersona) return { ok: false, cause: 'no persona line' };
   if (sawNone && r.findings.length) return { ok: false, cause: '"finding: none" next to real findings' };
@@ -209,6 +211,8 @@ async function runPersona(p, { runAgent, model, stateFile }) {   // the saved st
     const r = await runAgent({ persona: p.id, prompt: p.prompt, model });
     cost += Number(r?.costUSD) || 0;
     if (r?.fatal === 'FABLE') throw new PanelError('FABLE', `${p.id}'s agent ran on Fable (${r.error}); the round is void`, 'remove the model remap (ANTHROPIC_*_MODEL, settings.json "model" or "env") and run again', 1);
+    if (r?.fatal === 'MODEL_UNVERIFIED') throw new PanelError('MODEL_UNVERIFIED', `${p.id}: ${r.error}; the round is void`, 'update Claude Code (claude -p --output-format json must report modelUsage), then run again', 1);
+    if (r?.fatal) throw new PanelError(r.fatal, `${p.id}: ${r.error}; the round is void`, 'fix the cause, then run again', 1);
     if (!r?.ok) { cause = `agent failed: ${r?.error || 'no reason given'}`; continue; }
     const parsed = parseReply(r.text, p.id, p.novice);
     if (!parsed.ok) { cause = `unusable reply: ${parsed.cause}`; continue; }
@@ -294,7 +298,11 @@ export function claudeAgent({ persona, prompt, model }) {
       const costUSD = Number(j?.total_cost_usd) || 0;
       if (sig) return fin({ ok: false, error: `killed by ${sig}${sig === 'SIGTERM' ? ` after ${minutes} min (PANEL_TIMEOUT_MIN)` : ''}`, costUSD });
       if (!j) return fin({ ok: false, error: `exit ${code}, no JSON result (${(errText || out).trim().split('\n')[0].slice(0, 120)})`, costUSD });
-      const fable = Object.keys(j.modelUsage || {}).find(k => isFable(k));   // a remap the env strip cannot see (settings.json)
+      /* the model check: modelUsage must name the models that ran. Missing or empty fails closed (the check cannot be
+         skipped); a Fable key is a remap the env strip cannot see (settings.json) */
+      const used = j.modelUsage && typeof j.modelUsage === 'object' && !Array.isArray(j.modelUsage) ? Object.keys(j.modelUsage) : [];
+      if (!used.length) return fin({ ok: false, fatal: 'MODEL_UNVERIFIED', error: `the result has no modelUsage (${j.modelUsage === undefined ? 'missing' : 'empty'}): the models that ran cannot be checked`, costUSD });
+      const fable = used.find(k => isFable(k));
       if (fable) return fin({ ok: false, fatal: 'FABLE', error: `modelUsage names ${fable}`, costUSD });
       if (j.is_error || j.subtype !== 'success') return fin({ ok: false, error: `agent ${j.subtype || 'error'}: ${String(j.result || '').slice(0, 120)}`, costUSD });
       fin({ ok: true, text: String(j.result || ''), costUSD });

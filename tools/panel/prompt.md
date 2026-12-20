@@ -50,7 +50,7 @@ Also report any problem you meet, ranked Blocker, High, Medium or Low as below. 
 
 Write your report first (at most 600 words): scores, top issues with evidence (a quote or a screenshot path), what worked, and the one change that would matter most to you.
 
-Then end your reply with exactly one result block in this format. The panel reads only this block; a reply without it, or with a malformed one, is thrown away and the run repeated.
+Then end your reply with exactly one result block in this format. The panel reads only this block; a reply without it, or with a malformed one, is thrown away and the run repeated. Every line inside the block starts with one of its keys (persona, scores, finding, {{#novice}}exit task completed, first try, stuck{{/novice}}{{#tester}}nothing else{{/tester}}); any other line, a table row or a heading included, makes the block malformed. One `finding:` line per finding; `finding: none` only when there are none.
 
 ```
 === PANEL RESULT ===

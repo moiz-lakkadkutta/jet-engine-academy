@@ -187,6 +187,13 @@ export async function selfTest() {
         const p = parseReply(base.replace('finding: Blocker | step 3 | wrong sign | fix the sign', line), 'P4', false);
         t(`${how} parses as the Blocker`, p.ok && p.result.findings.length === 1 && p.result.findings[0].severity === 'Blocker', JSON.stringify(p));
       }
+      // gap A: only the known keys; any other non-empty line in the block makes the reply unusable
+      for (const line of ['findings: Blocker | step 3 | wrong sign | fix the sign', '| Blocker | step 3 | wrong sign | fix the sign |', 'Blocker: step 3 wrong sign', 'issue: step 3 wrong sign', 'notes: all fine', 'Overall the page works.']) {
+        const p = parseReply(base.replace('scores:', line + '\nscores:'), 'P4', false);
+        t(`an unknown line is refused: "${line.slice(0, 30)}"`, !p.ok && /not in the result format/.test(p.cause), JSON.stringify(p));
+      }
+      { const f = fake({ P5: [reply('P5').replace('finding: none', 'finding: none\n| High | step 2 | the dial lies | fix it |')] }), r = await run(tree2(), ['--unit', 't1'], f);
+        t('an unknown line: retried, then INCOMPLETE (3 calls, exit 1)', r.code === 1 && f.count('P5') === 3 && /INCOMPLETE/.test(r.out) && /not in the result format/.test(r.err), r.err); }
       const odd = parseReply(base.replace('finding: Blocker | step 3 | wrong sign | fix the sign', 'Finding (blocker) wrong sign at step 3'), 'P4', false);
       t('a finding line out of format makes the reply unusable', !odd.ok && /not in the result format/.test(odd.cause), JSON.stringify(odd));
       const none = parseReply(base.replace('finding: Blocker', 'finding: none\nfinding: Blocker'), 'P4', false);
@@ -206,7 +213,7 @@ export async function selfTest() {
     }],
     ['review #49: Fable through a model remap is refused', async root => {
       const bin = tree2(), log = bin + 'env.log';
-      writeFileSync(bin + 'claude', `#!/usr/bin/env node\nconst fs = require('fs');\nfs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(Object.keys(process.env).filter(k => /^(ANTHROPIC_MODEL|ANTHROPIC_DEFAULT_\\w*_MODEL|ANTHROPIC_SMALL_FAST_MODEL|CLAUDE_CODE_SUBAGENT_MODEL)$/.test(k))) + '\\n');\nconst mu = process.env.FAKE_MODEL_USAGE ? { [process.env.FAKE_MODEL_USAGE]: {} } : { 'claude-opus-5': {} };\nprocess.stdout.write(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'hi', total_cost_usd: 0.1, modelUsage: mu }));\n`);
+      writeFileSync(bin + 'claude', `#!/usr/bin/env node\nconst fs = require('fs');\nfs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(Object.keys(process.env).filter(k => /^(ANTHROPIC_MODEL|ANTHROPIC_DEFAULT_\\w*_MODEL|ANTHROPIC_SMALL_FAST_MODEL|CLAUDE_CODE_SUBAGENT_MODEL)$/.test(k))) + '\\n');\nconst v = process.env.FAKE_MODEL_USAGE, mu = v === '__missing__' ? undefined : v === '__empty__' ? {} : v === '__array__' ? [] : v ? { [v]: {} } : { 'claude-opus-5': {} };\nprocess.stdout.write(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'hi', total_cost_usd: 0.1, modelUsage: mu }));\n`);
       chmodSync(bin + 'claude', 0o755);
       const keep = { ...process.env };
       try {
@@ -222,6 +229,16 @@ export async function selfTest() {
         const r = await run(root, ['--unit', 't1'], { runAgent: claudeAgent });
         const n1 = readFileSync(log, 'utf8').trim().split('\n').length;
         t('a Fable run stops the round at once: PANEL_FABLE, no retry, panel.md not written', r.code === 1 && /^PANEL_FABLE/.test(r.err) && n1 - n0 === 1 && r.md === null, JSON.stringify({ code: r.code, err: r.err, calls: n1 - n0 }));
+        // gap B: no modelUsage, or an empty one, fails closed: the model check cannot be skipped
+        for (const how of ['__missing__', '__empty__', '__array__']) {
+          process.env.FAKE_MODEL_USAGE = how;
+          const one = await claudeAgent({ persona: 'P1', prompt: 'x', model: 'opus' });
+          t(`modelUsage ${how.replace(/_/g, '')} → fatal MODEL_UNVERIFIED`, !one.ok && one.fatal === 'MODEL_UNVERIFIED', JSON.stringify(one));
+          const m0 = readFileSync(log, 'utf8').trim().split('\n').length;
+          const rr = await run(root, ['--unit', 't1'], { runAgent: claudeAgent });
+          const m1 = readFileSync(log, 'utf8').trim().split('\n').length;
+          t(`modelUsage ${how.replace(/_/g, '')}: the round stops (PANEL_MODEL_UNVERIFIED, exit 1, one call, no retry, panel.md untouched)`, rr.code === 1 && /^PANEL_MODEL_UNVERIFIED/.test(rr.err) && m1 - m0 === 1 && rr.md === null, JSON.stringify({ code: rr.code, err: rr.err, calls: m1 - m0 }));
+        }
       } finally { for (const k of Object.keys(process.env)) if (!(k in keep)) delete process.env[k]; Object.assign(process.env, keep); }
     }],
     ['review #49: --resume never reuses a result from another model', async root => {
