@@ -16,6 +16,18 @@ Learning gate: P1 plays cold and must finish the Do. PASS = no Blocker or High l
 | P8 performance engineer | desktop | 8 / 6 / 7 / 6 / 7 | |
 | P13 enthusiast | phone 390 | 7 / 6 / 7 / 6 / 8 | |
 
+## Round 2 · scores
+
+| Persona | Scores | Learning gate |
+|---|---|---|
+| P1 (fresh, cold) | 8 / 7 / 7 / 6 / 8 | **Passed**: prediction 673, sense check, model, answer 673 and explain right first try; stuck only on two unit slips, each fixed by the page's own feedback |
+| P2 | 8 / 6 / 6 / 6 / 8 | 14 deliberate slips: 13 named, 1 caught unnamed, **none marked right** |
+| P4 | 8 / 6 / 7 / 6 / 8 | |
+| P5 | 8 / 7 / 7 / 7 / 8 | |
+| P6 | 8 / 7 / 7 / 7 / 9 | |
+| P8 | 8 / 7 / 7 / 7 / 7 | |
+| P13 | 7 / 6 / 7 / 6 / 8 | |
+
 ## Findings, one row each
 
 Status: **fixed** (in this branch), **kit** (outside the unit folder: a kit change request in the PR), **owner** (a decision for the owner), **kept** (no change, reason given).
@@ -62,3 +74,28 @@ Status: **fixed** (in this branch), **kit** (outside the unit folder: a kit chan
 | 38 | 1 | P2 | Low | Watch, Voice off by default | Testers ran muted by rule | Not a finding: voice is the player's default with audio | kept |
 | 39 | 1 | P1 | Medium | Do, Check button | Click timed out twice in the headless browser; Enter worked | Not reproduced in Playwright (unit-page test clicks through) | kept |
 | 40 | 1 | — | Note | Practise skill 2, turbo exit | Typing inlet + work’s number is within 3-figure rounding of the answer (under 0.7 K) | Cannot be told apart at the 3 figures the page asks for | kept |
+| 41 | 2 | P6 | High | Do, sense check | Recognition, not sense: the right choice is always the middle one and repeats the prediction; the standard-day slip passes | Typed and graded: the learner computes the hot-day exit from their own prediction, in °C; rise alone, standard day, kelvin, ×1,000 and cv are named; a prediction whose hot-day exit is over the limit is sent back before the model opens | fixed |
+| 42 | 2 | P6 | High | Do | Answer can be found by slider-poking; L2 not graded | The graded sense check above is the L2 item: hand calculation, units, judged against the limit, before the model; the model then tests it | fixed |
+| 43 | 2 | P8, P4 | High | Watch step 13 (was 12), Explain again | "the HP turbine drives this compressor": the 65 MW runs from the fan face, so the LP turbine pays the fan root and booster share (~14 %) | "…fan face to the last compressor blade. The high-pressure turbine pays most of it, for the high-pressure compressor. The low-pressure turbine pays the rest, for the fan root and the booster, and tens of megawatts more for the fan’s bypass air." | fixed |
+| 44 | 2 | P5 | High | Watch step 8 picture | Strike lines through "heat q" and "+V²/2"; text 9–11 px at 640 px | Redrawn in a 380-wide box (text about 20 % larger), no strikes: the two entries fade, and the reason is written ("compressor: q = 0, speeds cancel") | fixed |
+| 45 | 2 | P6, P13, P4, P8 | Medium | Watch step 8 | Four ideas in one step; equation only has V²/2 out but says "speed barely changes" | Split: step 8 the full books h₁ + V₁²/2 + q + w = h₂ + V₂²/2 (entries cancel in the compressor; total temperature in Explain again); step 9 the nozzle, a large picture (slow and warm in, fast and colder out, "speeding up costs warmth") and a question: which entries stay | fixed |
+| 46 | 2 | P4 | Medium | Practise: guided steps, heater, cooled, mass flow, turbo exit | The cp ≈ 1 slip still passed: step tolerance 1 %, finals 0.3–0.6 % | Every step on air's cp at 0.2 % (never tighter than 3 figures); heater, cooled and mass-flow finals tightened with named traps; ranges moved so the slip is visible at 3 figures (rig preheater 200–300 kJ/kg, cooled 280–360 kJ/kg, hard-working turbo 170–240 kJ/kg). Sampled: slip caught in 3,438 of 3,440 problems (2 turbo-power draws lose it to 3-figure rounding) | fixed |
+| 47 | 2 | P4 | Medium | Practise skill 3, dryer | Answers 0.6–1.0 kW vs sense "1 to 2 kW"; turbo 8–36 vs "10 to 40" | Dryer flow 0.018–0.030 kg/s; sense lines aligned | fixed |
+| 48 | 2 | P2 | Medium | Do answer box | 673000 and 700 get no named message | Named: J/kg; "700 °C is the limit, a temperature" | fixed |
+| 49 | 2 | P8 | Medium | Watch hot-day question | Same-work assumption without the Do's caveat | Caveat added to the answer | fixed |
+| 50 | 2 | P6, P4 | Medium | q sign | Heat in (Watch) vs heat out (cooled items) | Cooled items say "here q counts the heat going out" | fixed |
+| 51 | 2 | P5 | Medium | Watch step 11 | cp = 1 answer (611) generic | The rise-alone message now names cp = 1 too | fixed |
+| 52 | 2 | P1 | Medium | Unit page, Check | A right answer is not recorded until Next | Shared check flow (practice.js) | kit |
+| 53 | 2 | P1, P2, P13 | Medium | Practise pacing | Each new type opens guided: about 5 guided problems before the first on your own | Shared ladder (practice.js); a clean guided first try counting would need a runtime change | kit |
+| 54 | 2 | P2, P13, P5 | Medium | Watch on phone / zoom | Answer card under the controls; Next starts playback; caption clipped; tabs clipped | Player layout | kit |
+| 55 | 2 | P6 | Medium | Watch hook | The work is computed from the measured rise: circular | Kept: the unit's claim is the bookkeeping, and the referee checks it against the model's independent compressor work (+4.9 %); a predict-T3-from-turbine-power hook would need HP-spool power in JetRef | owner |
+| 56 | 2 | P6 | Medium | Derive skill | Bracket error "not counted as wrong" | Runtime rule | kit |
+| 57 | 2 | P13 | Medium | Watch steps 5–6 | Pictures still label more than explain (round 1 #23) | Kept for the owner's picture review | owner |
+| 58 | 2 | P8, P4 | Low | Do readout | "700.0 °C ✓ under" | Readout rounds down to 0.1 °C (699.9) | fixed |
+| 59 | 2 | P8, P4 | Low | Do text | Flat rating loose; power row's flow unnamed | "full thrust is held up to a set hot day, and above that the engine gives less"; "(today’s core flow)" | fixed |
+| 60 | 2 | P8 | Low | Practise nozzle | "almost at rest" unflagged | "take its speed there as zero" | fixed |
+| 61 | 2 | P4 | Low | Step 7 Explain again | Why cp, thin | h = u + RT, so Δh = (cv + R)ΔT = cp ΔT | fixed |
+| 62 | 2 | P5 | Low | Practise nozzle | V²/2 typed as V: generic | Named | fixed |
+| 63 | 2 | P5 | Low | Do slider | Which day fails not visible | "✗ the 30 °C day is over the limit" | fixed |
+| 64 | 2 | P1 | Low | Do text | Jargon (cooled cooling air, flat rating, corrected speed) | Kept: the end text is for the curious; owner may fold it | owner |
+| 65 | 2 | P1, P5 | Low | Do Check click (#39) | gstack click times out; Enter and Playwright clicks work | Not reproduced outside gstack; the button is on top (elementFromPoint) | kept |

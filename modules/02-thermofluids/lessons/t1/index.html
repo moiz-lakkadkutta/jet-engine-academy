@@ -186,9 +186,9 @@
      "too fast"), so this task runs its own copy of that flow with the same classes and states (kit change request). */
   const STEP = 1, LO = 600, HI = 720, ANS = T.wBest, LIM = T.A.T3MAX;
   const model = wk => { const ts = T.exitT(wk, T.T2), th = T.exitT(wk, T.A.THOT), okS = ts <= LIM + 1e-9, okH = th <= LIM + 1e-9;
-    return { svg: PIC.doModel(wk), ok: okS && okH, short: okS && okH ? '✓ both days under the limit' : '✗ over the limit',
+    return { svg: PIC.doModel(wk), ok: okS && okH, short: okS && okH ? '✓ both days under the limit' : okS ? `✗ the ${f(T.hotC)} °C day is over the limit` : '✗ both days over the limit',
       summary: `standard day ${f(ts - T.K0)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${f(th - T.K0)} °C, ${okH ? 'under' : 'over'} the limit.`,
-      rows: [['Work per kg w', f(wk), 'kJ/kg'], ['Rise ΔT = w ÷ cp', f(wk * 1000 / T.cp, 1), 'K'], [`Exit, ${f(T.T2C)} °C day`, f(ts - T.K0, 1), okS ? '°C ✓ under' : '°C ✗ over', okS], [`Exit, ${f(T.hotC)} °C day`, f(th - T.K0, 1), okH ? '°C ✓ under' : '°C ✗ over', okH], ['Shaft power ṁ × w', f(T.mc * wk / 1000, 1), 'MW']] }; };
+      rows: [['Work per kg w', f(wk), 'kJ/kg'], ['Rise ΔT = w ÷ cp', f(wk * 1000 / T.cp, 1), 'K'], [`Exit, ${f(T.T2C)} °C day`, f(Math.floor((ts - T.K0) * 10) / 10, 1), okS ? '°C ✓ under' : '°C ✗ over', okS], [`Exit, ${f(T.hotC)} °C day`, f(Math.floor((th - T.K0) * 10) / 10, 1), okH ? '°C ✓ under' : '°C ✗ over', okH], ['Shaft power ṁ × w (today’s core flow)', f(T.mc * wk / 1000, 1), 'MW']] }; };
   const brief = `Today ESN 011’s core compression puts <strong>${f(T.w / 1000, 1)} kJ/kg</strong> into the air at take-off, and it leaves at ${f(T.T3C)} °C.</p><p class="ctx">A future version will need more pressure, so its compressor must put more work into each kilogram. The last compressor disc’s alloy allows air up to <strong>${f(T.limC)} °C</strong> (an assumption for this task). The engine must take off on a standard ${f(T.T2C)} °C day <em>and</em> on a ${f(T.hotC)} °C day. On both, the compressor puts the same work into each kilogram.</p><p class="ctx"><strong>What is the most work per kilogram that keeps the compressor exit at or under ${f(T.limC)} °C on both days?</strong></p><p class="ctx">Predict first: estimate it on paper from w = cp ΔT, with cp = ${f(T.cp, 1)} J/(kg·K). Then test your prediction on the live model, which moves in ${STEP} kJ/kg steps: give the most work that passes, in whole kJ/kg.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
@@ -223,27 +223,36 @@
       if (v < 50) { q('.fbp').innerHTML = `“${esc(raw.trim())}” reads as ${f(v, 2)} kJ/kg. Type the work in kJ/kg, for example ${Math.round(T.w / 1000)}.`; return; }
       if (v < T.w / 1000) { q('.fbp').innerHTML = `Today’s ${f(T.w / 1000, 1)} kJ/kg already passes on both days. The question is how much <em>more</em> work fits under the limit: predict more than that.`; return; }
       pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      /* the sense check (exit level L2): before the model opens, the learner says what rise that work gives */
-      const rK = v * 1000 / T.cp, sc = { ans: 1, choices: [`about ${f(rK / 1000, 2)} K`, `about ${f(rK)} K`, `about ${f(rK + T.K0)} K`],
-        whyNot: ['cp is in J/(kg·K): turn the work into J/kg first (× 1,000), then divide by cp.', '', 'A rise needs no 273.15: that converts a temperature, not a difference.'] };
-      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v)} kJ/kg.</strong></p><p id="scq"><strong>Sense check first.</strong> That much work warms each kilogram of air by…</p><div class="choices judge sense" role="group" aria-labelledby="scq">${sc.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbs" aria-live="polite"></p>`;
+      /* the sense check (exit level L2), graded: by hand, with units, from the learner's own prediction: the hot day's exit
+         temperature it gives, then whether that is under the limit. Over the limit: predict again before the model opens. */
+      const hotX = T.hotC + v * 1000 / T.cp, stdX = T.T2C + v * 1000 / T.cp;
+      const st = [[v * 1000 / T.cp, `That is the rise alone. Add it to the ${f(T.hotC)} °C the air starts from.`], [stdX, `That is the ${f(T.T2C)} °C day. Use the hot day: it starts at ${f(T.hotC)} °C.`],
+        [hotX + T.K0, 'That is in kelvin. Give it in °C, like the limit.'], [T.hotC + v / T.cp, 'cp is in J/(kg·K): turn the work into J/kg first (× 1,000), then divide by cp.'], [T.hotC + v * 1000 / T.cv, 'That used cv. Flowing air takes cp.']];
+      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v)} kJ/kg.</strong></p><form class="num-row sense"><label for="dsc"><strong>Sense check first.</strong> With your prediction, what is the compressor exit on the ${f(T.hotC)} °C day? Work it out by hand.</label> <input id="dsc" inputmode="decimal" aria-describedby="dfbs"> <span>°C</span> <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="dfbs" aria-live="polite"></p>`;
       const open = () => { q('.model').hidden = false; draw(); rng.focus(); };
-      q('.fbp').querySelectorAll('.sense button').forEach(b => b.onclick = () => {
-        if (b.getAttribute('aria-disabled') === 'true') return;
-        const fs = q('.fbp .fbs');
-        if (+b.dataset.k !== sc.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; q('.fbp .sense button:not([aria-disabled])').focus(); fs.innerHTML = `<strong>Not that one.</strong> ${sc.whyNot[+b.dataset.k]}`; return; }
-        q('.fbp').querySelectorAll('.sense button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-        fs.innerHTML = `<strong>Yes:</strong> about one kelvin for each kJ/kg. Now move the work and watch both exits. The −10 and +10 buttons move it fast; −1 and +1 step it exactly.`;
-        open(); });
-      q('.fbp .sense button').focus(); };
+      q('.fbp form.sense').onsubmit = ev => { ev.preventDefault(); const sraw = q('#dsc').value, x = read(sraw), fs = q('.fbp .fbs');
+        if (!Number.isFinite(x)) { fs.textContent = 'Type a temperature in °C first.'; return; }
+        if (Math.abs(x - hotX) <= Math.max(1, hotX * 0.006)) {
+          q('.fbp form.sense').querySelectorAll('input, button').forEach(z => { z.disabled = true; });
+          if (hotX > LIM - T.K0 + 1e-9) {   // over the limit: the learner's own number says so; predict again
+            fs.innerHTML = `<strong>Right: about ${f(hotX)} °C.</strong> That is over the ${f(T.limC)} °C limit, so your prediction is too much. Predict again: the hot day sets the limit.`;
+            pred = null; q('form.predict').querySelectorAll('input, button').forEach(z => { z.disabled = false; }); q('#dpred').select(); q('#dpred').focus(); return; }
+          fs.innerHTML = `<strong>Right: about ${f(hotX)} °C, under the ${f(T.limC)} °C limit.</strong> About one kelvin for each kJ/kg. Now test it on the live model: the −10 and +10 buttons move fast; −1 and +1 step exactly.`;
+          open(); return; }
+        const tr = st.find(([t]) => Math.abs(x - t) <= Math.max(1, Math.abs(t) * 0.006));
+        fs.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Exit = inlet + rise, and the rise is w ÷ cp with w in J/kg.`}`; q('#dsc').select(); };
+      q('#dsc').focus(); };
     q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw);
       fb.hidden = false; fb.classList.remove('good', 'bad');
       if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number first.'; return; }
       if (v < 50) { fb.classList.add('bad'); fb.innerHTML = `“${esc(raw.trim())}” reads as ${f(v, 2)} kJ/kg. Type the work in kJ/kg.`; return; }
+      if (v >= 1e4) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> That reads as J/kg. Give the work in kJ/kg: divide by 1,000.`; return; }
+      if (Math.abs(v - T.limC) < 0.5) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${f(T.limC)} °C is the limit, a temperature. The answer is the work per kilogram, in kJ/kg.`; return; }
       const wv = Math.round(v * 10) / 10;
       if (wv === ANS) {
         const off = pred - ANS, why = Math.abs(pred - T.wMaxStd) <= 3 ? ' That is what the standard day alone allows: the hot day starts warmer, so it reaches the limit first.' : Math.abs(pred - T.cp * T.A.T3MAX / 1000) <= 10 ? ' That is cp × the limit alone: the work goes with the rise, from the inlet temperature up to the limit.' : Math.abs(pred - T.cp * (T.A.T3MAX - T.T2 + T.K0) / 1000) <= 10 ? ' You added 273.15 to a difference: a rise is the same in kelvin and °C.' : '';
-        const pnote = Math.abs(off) <= 5 ? `Your prediction, ${f(pred)} kJ/kg, was within 5 kJ/kg: well reasoned.` : `Your prediction was ${f(pred)} kJ/kg, ${f(Math.abs(off))} kJ/kg ${off > 0 ? 'too much' : 'too little'}.${why}`;
+        const isRise = Math.abs(pred - (T.limC - T.hotC)) < 0.5;
+        const pnote = isRise ? `Your prediction, ${f(pred)} kJ/kg, is the rise from ${f(T.hotC)} °C to ${f(T.limC)} °C in kelvin. It lands close because cp ≈ 1 kJ/(kg·K); the work is that rise × cp.` : Math.abs(off) <= 5 ? `Your prediction, ${f(pred)} kJ/kg, was within 5 kJ/kg: well reasoned.` : `Your prediction was ${f(pred)} kJ/kg, ${f(Math.abs(off))} kJ/kg ${off > 0 ? 'too much' : 'too little'}.${why}`;
         fb.innerHTML = `<strong>Right.</strong> ${pnote}`; fb.classList.add('good'); rng.value = ANS; draw();
         q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
         const w = q('.whyq'); w.hidden = false;
@@ -254,7 +263,7 @@
           if (b.getAttribute('aria-disabled') === 'true') return;
           if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; return; }
           w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-          w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> At ${f(ANS)} kJ/kg the hot day’s exit is ${f(T.exitT(ANS, T.A.THOT) - T.K0, 2)} °C, just under ${f(T.limC)} °C; at ${f(ANS + 1)} kJ/kg it is ${f(T.exitT(ANS + 1, T.A.THOT) - T.K0, 1)} °C and fails. The standard day alone would have allowed ${f(Math.floor(T.wMaxStd))} kJ/kg. So the hot day costs ${f(Math.floor(T.wMaxStd) - ANS)} kJ/kg of squeeze. Real engines meet the same wall: the compressor exit temperature is one of the limits on how much pressure ratio an engine can have, and hot days are when it binds. Designers answer with disc alloys that stand more heat, with cooled cooling air for the last discs, or by flat-rating the engine so it gives no more thrust on the hottest days.<br><br>One simplification: here the work per kilogram stays fixed. A real engine at the same corrected speed puts in even more work on a hot day, which makes the hot day worse still.`;
+          w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> At ${f(ANS)} kJ/kg the hot day’s exit is ${f(T.exitT(ANS, T.A.THOT) - T.K0, 2)} °C, just under ${f(T.limC)} °C; at ${f(ANS + 1)} kJ/kg it is ${f(T.exitT(ANS + 1, T.A.THOT) - T.K0, 1)} °C and fails. The standard day alone would have allowed ${f(Math.floor(T.wMaxStd))} kJ/kg. So the hot day costs ${f(Math.floor(T.wMaxStd) - ANS)} kJ/kg of squeeze. Real engines meet the same wall: the compressor exit temperature is one of the limits on how much pressure ratio an engine can have, and hot days are when it binds. Designers answer with disc alloys that stand more heat, with cooled cooling air for the last discs, or by flat-rating the engine: full thrust is held up to a set hot day, and above that the engine gives less.<br><br>One simplification: here the work per kilogram stays fixed. A real engine at the same corrected speed puts in even more work on a hot day, which makes the hot day worse still.`;
           P.mark('t1.design');
           const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a = e2.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
         });

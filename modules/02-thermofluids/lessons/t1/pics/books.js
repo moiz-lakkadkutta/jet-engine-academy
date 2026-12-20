@@ -56,17 +56,26 @@ P.comp = comp('T₁ in', 'T₂ out', ['w = ?', 'w = cp(T₂ − T₁)'], 'A comp
 P.comp2 = comp(`${f(T.T2, 2)} K`, `${f(T.T3, 1)} K`, ['w = ?', `w = ${f(KJ, 1)} kJ/kg`], `ESN 011’s core compression: air in at ${f(T.T2, 2)} K, out at ${f(T.T3, 1)} K; the shaft puts in ${f(KJ, 1)} kJ per kilogram.`,
   `ESN 011’s core compression: air in at ${f(T.T2, 2)} K, out at ${f(T.T3, 1)} K, with the shaft’s work going in. The work per kilogram is the unknown.`);
 
-/* THE FULL BOOKS (step 8). 0: the box with h₁ in, the shaft's work w, h₂ out. 1: heat q through the wall. 2: the speed term
-   V²/2 on the way out. 3: in the compressor both are crossed out (no heat, speed about the same). 4: a nozzle: no work,
-   and the enthalpy given up becomes speed. */
-P.full = P.svg(460, 300, 'The full energy books for one kilogram in steady flow: enthalpy h₁ in, plus heat q through the wall, plus the shaft’s work w, equals enthalpy h₂ out plus the kinetic energy V²/2. In a compressor q and V²/2 drop out; in a nozzle w does.', `
-  <g data-at="0"><rect x="150" y="70" width="150" height="120" rx="8" class="dash"/>
-    <line x1="30" y1="130" x2="146" y2="130" class="ln" marker-end="url(#t1ah)"/><text x="40" y="118">h₁</text>
-    <line x1="304" y1="130" x2="440" y2="130" class="ln" marker-end="url(#t1ah)"/><text x="316" y="118">h₂</text>
-    <line x1="225" y1="14" x2="225" y2="66" class="a" marker-end="url(#t1ah)"/><text x="236" y="34" class="a">work w</text></g>
-  <g data-at="1" class="qq"><path d="M195 250q-8-8 0-16t0-16 0-16 0-16" class="ln2" style="stroke:var(--temp-3);stroke-width:3" marker-end="url(#t1ah)"/><text x="100" y="246" class="hot">heat q</text></g>
-  <g data-at="2" class="ke"><text x="330" y="176" class="mid">+ V²/2</text>${[0, 1, 2].map(i => `<line x1="${330 + i * 34}" y1="${192 + (i % 2) * 6}" x2="${354 + i * 34}" y2="${192 + (i % 2) * 6}" class="ln2 spd"/>`).join('')}</g>
-  <g data-at="3"><line x1="88" y1="236" x2="210" y2="244" class="ln" style="stroke-width:4"/><line x1="326" y1="166" x2="436" y2="168" class="ln" style="stroke-width:4"/><text x="226" y="224" class="k sm">compressor: both ≈ 0</text></g>
-  <g data-at="4"><path d="M262 256L330 262L330 278L262 284Z" class="ln" style="fill:var(--stage-raise,var(--tile))"/><line x1="334" y1="270" x2="440" y2="270" class="a" style="stroke-width:4" marker-end="url(#t1ah)"/><text x="268" y="250" class="k sm">nozzle: w = 0</text><text x="346" y="296" class="sm">h → V²/2</text></g>`,
-  { css: `.spd{animation:t1spd .9s linear infinite}@keyframes t1spd{from{transform:translateX(-8px);opacity:.3}to{transform:translateX(8px);opacity:1}}` });
+/* THE FULL BOOKS (step 8), drawn in a 380-wide box so its text renders larger. 0: the box with h₁ in, the shaft's work w,
+   h₂ out. 1: heat q through the wall. 2: the speed terms, in and out. 3: in the compressor both fade (no heat; the speeds
+   cancel), with the reason written, not struck through. */
+P.full = P.svg(380, 260, 'The full energy books for one kilogram in steady flow: enthalpy h₁ and kinetic energy V₁²/2 in, plus heat q through the wall, plus the shaft’s work w, equal enthalpy h₂ and kinetic energy V₂²/2 out. In a compressor no heat crosses and the speeds in and out are about the same, so only the work is left.', `
+  <g data-at="0"><rect x="130" y="60" width="120" height="110" rx="8" class="dash"/>
+    <line x1="8" y1="115" x2="126" y2="115" class="ln" marker-end="url(#t1ah)"/><text x="16" y="102">h₁</text>
+    <line x1="254" y1="115" x2="372" y2="115" class="ln" marker-end="url(#t1ah)"/><text x="262" y="102">h₂</text>
+    <line x1="190" y1="4" x2="190" y2="56" class="a" marker-end="url(#t1ah)"/><text x="200" y="26" class="a">work w</text></g>
+  <g data-at="1"><g class="qq"><path d="M172 236q-8-8 0-16t0-16 0-16 0-14" class="ln2" style="stroke:var(--temp-3);stroke-width:3" marker-end="url(#t1ah)"/><text x="186" y="222" class="hot">heat q</text></g></g>
+  <g data-at="2"><g class="ke"><text x="8" y="146">+ V₁²/2</text><text x="262" y="146">+ V₂²/2</text>${[0, 1, 2].map(i => `<line x1="${268 + i * 34}" y1="${160 + (i % 2) * 6}" x2="${290 + i * 34}" y2="${160 + (i % 2) * 6}" class="ln2 spd"/>`).join('')}</g></g>
+  <g data-at="3"><text x="8" y="252" class="k sm">compressor: q = 0, speeds cancel</text></g>`,
+  { css: `.spd{animation:t1spd .9s linear infinite}@keyframes t1spd{from{transform:translateX(-8px);opacity:.3}to{transform:translateX(8px);opacity:1}}
+  .qq,.ke{transition:opacity .6s}svg:has([data-at="3"].at) .qq,svg:has([data-at="3"].at) .ke{opacity:.3}` });
+
+/* THE NOZZLE (step 9). 0: a big converging nozzle, slow warm air in. 1: no shaft, no heater. 2: the air leaves fast and
+   colder: the exit thermometer lower, the arrow long. */
+P.nozzle = P.svg(380, 260, 'A nozzle: slow, warmer air comes in; there is no shaft and no heater; the air leaves fast and colder. The enthalpy it gives up becomes speed.', `
+  <g data-at="0"><path d="M50 50L300 95L300 165L50 210Z" class="ln" style="fill:var(--stage-raise,var(--tile))"/><line x1="4" y1="130" x2="44" y2="130" class="ln" marker-end="url(#t1ah)"/>
+    ${P.thermo(110, 175, 90, .8, '--temp-3')}<text x="66" y="244" class="sm">slow, warm</text></g>
+  <g data-at="1"><text x="140" y="34" class="k">no shaft · no heater</text></g>
+  <g data-at="2">${P.thermo(255, 160, 50, .4, '--temp-1')}<line x1="304" y1="130" x2="376" y2="130" class="a spd" style="stroke-width:5" marker-end="url(#t1ah)"/><text x="232" y="244" class="sm">fast, colder</text></g>`,
+  { css: `.spd{animation:t1spd .9s linear infinite}@keyframes t1spd{from{transform:translateX(-6px)}to{transform:translateX(6px)}}` });
 })();
