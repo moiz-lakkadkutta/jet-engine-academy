@@ -836,6 +836,22 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     return { params, rejected };
   }
 
+  /* THE temporary rule (deck return contract, plan K2), written the same in kit/sim/deck.js, kit/course/course.js and
+     kit/sim/return.js (a test checks the three agree): a fragment is temporary when any '&' part's key, the text before
+     its first '=' (or the whole part when it has none), percent-decodes to exactly 'return'. A key that does not decode
+     is skipped; the value is never looked at, and there is no size cap, so a part that can name return always counts. */
+  function temporary(hash) {
+    const s = String(hash == null ? '' : hash).replace(/^#/, '');
+    for (const part of s.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i);
+      try { k = decodeURIComponent(k); } catch (e) { continue; }
+      if (k === 'return') return true;
+    }
+    return false;
+  }
+
   /* a pasted code may be the bare value, "jp=…", "#jp=…" or a whole course link */
   function readCode(text) {
     if (typeof text !== 'string') return parse(text);
@@ -917,7 +933,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
         if (p.ok) Object.assign(r, merge(p)); else r.error = p.error;
       }
       /* return= marks a temporary deck (a unit's Do, kit/sim/return.js): it is never stored */
-      if (params.deck != null) r.deck = params.return != null ? { taken: false, reason: 'temporary' } : takeDeck(params.deck);
+      if (params.deck != null) r.deck = temporary(hash != null ? hash : loc().hash) ? { taken: false, reason: 'temporary' } : takeDeck(params.deck);
       if (params.c != null && CONCEPT[params.c]) r.concept = params.c;
       arrival = r;
       return r;
@@ -1029,7 +1045,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     BASE, KEYS, LIMIT, VERSION, SEQUENCE, PAGES,
     page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
     concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
-    encode, parse, parseFragment, readCode, create
+    encode, parse, parseFragment, readCode, create, temporary
   };
   /* the page's own instance; in a browser it merges the page's fragment at load (coursebar.js calls arrive()) */
   const inst = create();

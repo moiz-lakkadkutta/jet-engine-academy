@@ -400,7 +400,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const clone = o => JSON.parse(JSON.stringify(o));
 const lin = (a, b, n) => Array.from({ length: n }, (_, i) => n === 1 ? a : a + (b - a) * i / (n - 1));
-const store = { get(k, d) { try { const v = localStorage.getItem('wb1-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('wb1-' + k, JSON.stringify(v)); } catch (e) {} } };
+const store = { get(k, d) { try { const v = localStorage.getItem('wb1-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { if (wbTemporary()) return; try { localStorage.setItem('wb1-' + k, JSON.stringify(v)); } catch (e) {} } };
+/* a unit's Do (#…&return=, kit/sim/return.js): the deck is temporary, so the Workbench stores nothing of its own either (wb1-state, wb1-cases) */
+function wbTemporary() { try { return !!(window.JetDeck && JetDeck.temporary(location.hash)); } catch (e) { return false; } }
 
 /* ------------------------------------------------------------------ state */
 const S = { units: 'si', view: 'model', sel: 'all', q: '', modOnly: false, spec: null, base: null, op: null, health: {}, cases: [], ui: {} };

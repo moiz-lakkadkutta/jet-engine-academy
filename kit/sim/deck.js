@@ -242,8 +242,21 @@
   }
   const sget = (st, k) => { try { return st ? st.getItem(k) : null; } catch (e) { return null; } };
   const sset = (st, k, v) => { try { if (st) st.setItem(k, v); return true; } catch (e) { return false; } };
-  /* a fragment with return= (a unit's Do): the deck is temporary and storage is never written */
-  const temporary = hash => readHash(hash).return !== undefined;
+  /* THE temporary rule (deck return contract, plan K2), written the same in kit/sim/deck.js, kit/course/course.js and
+     kit/sim/return.js (a test checks the three agree): a fragment is temporary when any '&' part's key, the text before
+     its first '=' (or the whole part when it has none), percent-decodes to exactly 'return'. A key that does not decode
+     is skipped; the value is never looked at, and there is no size cap, so a part that can name return always counts. */
+  function temporary(hash) {
+    const s = String(hash == null ? '' : hash).replace(/^#/, '');
+    for (const part of s.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i);
+      try { k = decodeURIComponent(k); } catch (e) { continue; }
+      if (k === 'return') return true;
+    }
+    return false;
+  }
   /* store a deck as the current one; the one it replaces becomes the previous engine.
      opts.hash: the page's fragment; a temporary one (return=) stores nothing and returns false. */
   function save(storage, deck, opts) {

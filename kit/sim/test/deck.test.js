@@ -293,6 +293,61 @@ t.ok('withCal clamps a calibration past its registry range', D.withCal(d0, { dBl
     return seen.length === 1 && seen[0].type === 'jet:complete' && seen[0].detail.unit === 'modules/00-foundations/units/f2.html' && seen[0].detail.from === 'lab' && seen[0].detail.at === '2026-12-20';
   })());
 }
+
+/* ---- K2 review fixes (PR #43): one temporary rule, the Workbench's own storage, the course bar in a DOM shim */
+{
+  const R = require('../return.js'), C = require('../../course/course.js'), fs = require('fs'), path = require('path');
+  const { mountBar, memStorage } = require('./coursebar-dom.js');
+  const enc = encodeURIComponent, UNIT = '../../modules/00-foundations/units/f2.html';
+  const sStd = D.encode(d0), dTmp = D.fromDesign({ BPR: 11 }).deck, sTmp = D.encode(dTmp);
+  /* one rule: deck.js, course.js and return.js say the same for every fragment, and their code is the same text */
+  const corpus = ['', '#', '#deck=' + sTmp, '#deck=' + sTmp + '&return', '#deck=' + sTmp + '&%72eturn=x', '#deck=' + sTmp + '&return=', '#return=' + enc(UNIT + '#do'),
+    '#%72%65%74%75%72%6E=1', '#RETURN=1', '#returns=1', '#xreturn=1', '#re%74urn', '#return%=1', '#%E0%A4%A=1&deck=' + sTmp, '#deck=' + sTmp + '&return=%E0%A4%A',
+    '#a=return', '#deck=return', '#&&return&&', '#jp=v1.F1&deck=' + sTmp + '&return=' + enc(UNIT), 'return=1', '##return=1', '#return=1'.padEnd(20000, 'x'), '#' + 'x'.repeat(17000) + '&return=1&deck=' + sTmp, null, undefined];
+  t.ok('temporary rule: kit/sim/deck.js, kit/course/course.js and kit/sim/return.js agree on ' + corpus.length + ' fragments', corpus.every(h => D.temporary(h) === C.temporary(h) && R.temporary(h) === D.temporary(h) && (R.param(h) !== undefined) === D.temporary(h)),
+    JSON.stringify(corpus.filter(h => !(D.temporary(h) === C.temporary(h) && R.temporary(h) === D.temporary(h) && (R.param(h) !== undefined) === D.temporary(h))).map(h => String(h).slice(0, 40))));
+  t.ok('temporary rule: the three copies are the same code', D.temporary.toString() === C.temporary.toString() && R.temporary.toString() === D.temporary.toString());
+  t.ok('temporary rule: a bare key, an encoded key and a bad value all count; other keys do not', ['#deck=x&return', '#deck=x&%72eturn=x', '#%72%65%74%75%72%6E', '#return=%E0'].every(D.temporary) && !['#RETURN=1', '#returns=1', '#a=return', '#return%=1', 'x'].some(D.temporary));
+  for (const [why, tail] of [['bare return (no =)', '&return'], ['percent-encoded key %72eturn', '&%72eturn=x'], ['undecodable return value', '&return=%E0%A4%A']]) {
+    t.ok(`temporary (${why}): JetDeck.load and JetCourse.arrive both leave jet-deck and jet-deck-previous untouched`, (() => {
+      const st = fakeStorage({ 'jet-deck': sStd, 'jet-deck-previous': sStd }), before = JSON.stringify([...st.m]), h = '#deck=' + sTmp + tail;
+      const r = D.load({ hash: h, storage: st }), a = C.create({ storage: st }).arrive(h);
+      return r.temporary === true && r.source === 'fragment' && a.deck.taken === false && a.deck.reason === 'temporary' && JSON.stringify([...st.m]) === before;
+    })());
+  }
+
+  /* the Workbench (Engine Lab and its "Open in the full Workbench"): source assertions on the authored and built page */
+  const wbSrc = fs.readFileSync(path.join(__dirname, '../../../simulator/workbench/src/index.html'), 'utf8');
+  const wbOut = fs.readFileSync(path.join(__dirname, '../../../simulator/workbench/index.html'), 'utf8');
+  for (const [name, html] of [['source', wbSrc], ['built page', wbOut]]) {
+    t.ok(`Workbench ${name}: Lock calibration saves with { hash: location.hash }, and that is the page's only JetDeck.save`, /lock: \(\) => \{\s*LAB\.deck = labCalDeck\(\); JetDeck\.save\(localStorage, LAB\.deck, \{ hash: location\.hash \}\);/.test(html) && (html.match(/JetDeck\.save\(/g) || []).length === 1);
+    t.ok(`Workbench ${name}: its own store (wb1-state, wb1-cases) writes nothing while JetDeck.temporary(location.hash)`, /set\(k, v\) \{ if \(wbTemporary\(\)\) return; try \{ localStorage\.setItem\('wb1-'/.test(html) && /function wbTemporary\(\) \{ try \{ return !!\(window\.JetDeck && JetDeck\.temporary\(location\.hash\)\); \} catch \(e\) \{ return false; \} \}/.test(html)
+      && (html.match(/localStorage\.setItem\(/g) || []).length === 1 && /function persist\(\) \{ store\.set\('state'/.test(html));
+    t.ok(`Workbench ${name}: inlines kit/sim/return.js before kit/ui/coursebar.js`, (() => { const a = html.indexOf('kit/sim/return.js'), b = html.indexOf('kit/ui/coursebar.js'); return a > 0 && b > a; })());
+  }
+
+  /* the course bar in a DOM shim: Back only for a valid return; Prev hidden on a phone; complete() reaches kit/course */
+  const SIM = 'http://127.0.0.1:8791/simulator/workbench/index.html';
+  {
+    const st = memStorage({ 'jet-deck': sStd }), m = mountBar({ href: SIM + '#act=2&deck=' + sTmp + '&return=' + enc(UNIT + '#do'), storage: st });
+    const back = m.bar && m.bar.querySelectorAll('.jcb-back');
+    t.ok('course bar (DOM shim): a valid return mounts one "‹ Back to unit f2" link, first in the bar, to the unit', !!m.bar && back.length === 1 && m.bar.firstChild === back[0] && back[0].tagName === 'A' && back[0].textContent === '‹ Back to unit f2' && back[0].getAttribute('href') === 'http://127.0.0.1:8791/modules/00-foundations/units/f2.html#do' && back[0].getAttribute('data-return') === 'modules/00-foundations/units/f2.html');
+    t.ok('course bar (DOM shim): the bar is marked jcb-has-back and still has its Prev item (hidden on a phone by CSS)', m.bar.classList.contains('jcb-has-back') && m.bar.querySelectorAll('.jcb-prev').length === 1);
+    t.ok('course bar (DOM shim): arriving with a temporary deck leaves jet-deck untouched', st.m.get('jet-deck') === sStd && !st.m.has('jet-deck-prev') && !st.m.has('jet-deck-previous'));
+    const rec = m.win.JetCourseBar.complete();
+    t.ok('course bar (DOM shim): JetCourseBar.complete() records the unit in jet-course-done and fires jet:complete', !!rec && rec.from === 'lab' && JSON.parse(st.m.get('jet-course-done'))['modules/00-foundations/units/f2.html'].from === 'lab' && m.win.events.some(e => e.type === 'jet:complete' && e.detail.unit === 'modules/00-foundations/units/f2.html'));
+    const n = mountBar({ href: SIM + '#deck=' + sTmp + '&return=' + enc(UNIT), page: 'workbench' });
+    t.ok('course bar (DOM shim): a return with no hash links to the unit with no hash', (() => { const b = n.bar.querySelector('.jcb-back'); return !!b && b.getAttribute('href') === 'http://127.0.0.1:8791/modules/00-foundations/units/f2.html'; })());
+  }
+  for (const [why, frag] of [['no return', '#act=2&deck=' + sTmp], ['javascript:', '#act=2&return=' + enc('javascript:alert(1)')], ['protocol-relative', '#act=2&return=' + enc('//evil.example/modules/00-foundations/units/f2.html#do')],
+    ['foreign host', '#act=2&return=' + enc('https://evil.example/modules/00-foundations/units/f2.html#do')], ['encoded traversal', '#act=2&return=' + enc('../../x/%2e%2e/modules/00-foundations/units/f2.html#do')], ['backslash', '#act=2&return=' + enc('..\\..\\modules\\00-foundations\\units\\f2.html#do')], ['bare return', '#act=2&return'], ['other hash', '#act=2&return=' + enc(UNIT + '#x')]]) {
+    const m = mountBar({ href: SIM + frag });
+    t.ok(`course bar (DOM shim, ${why}): no Back link, no jcb-has-back, Prev shown, complete() does nothing`, !!m.bar && m.bar.querySelectorAll('.jcb-back').length === 0 && !m.bar.classList.contains('jcb-has-back') && m.bar.querySelectorAll('.jcb-prev').length === 1 && m.win.JetCourseBar.complete() === null && m.win.JetCourseBar.returnTo === null);
+  }
+  t.ok('course bar (DOM shim): a file:// page (origin "null") gets the Back link to a file:// unit', (() => { const m = mountBar({ href: 'file:///Users/me/jea/simulator/workbench/index.html#return=' + enc(UNIT + '#review') }); const b = m.bar.querySelector('.jcb-back'); return !!b && b.getAttribute('href') === 'file:///Users/me/jea/modules/00-foundations/units/f2.html#review'; })());
+  const css = fs.readFileSync(path.join(__dirname, '../../ui/coursebar.css'), 'utf8');
+  t.ok('course bar CSS: on a phone (below 600 px) a bar with Back hides Prev; from 600 px Prev stays', /@media \(max-width:599\.98px\)\{[^}]*\}\.jcb-has-back \.jcb-prev\{display:none\}\}/.test(css) && (css.match(/\.jcb-has-back \.jcb-prev/g) || []).length === 1);
+}
 const r = t.done(process.argv.includes('-v'));
 if (r.failed) r.fail.forEach(x => console.log('FAIL ' + x));
 console.log(`JetDeck: ${r.passed} passed, ${r.failed} failed`);
