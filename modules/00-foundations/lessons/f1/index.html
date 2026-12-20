@@ -25,8 +25,8 @@
   ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}
   ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35;min-height:44px}
   ol.parts a b{display:block;font-size:var(--fs-body)}
-  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
-  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  ol.parts a.ok{background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--ink)}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr}}
   section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
   section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
@@ -150,6 +150,7 @@
   const P = window.JetPractice, SK = window.JetSkills, F = window.F1, G = F.G, f = window.LP.f;
   const SKILLS = ['f1.factor', 'f1.solve', 'f1.spin', 'f1.angle'];
   const $ = s => document.querySelector(s);
+  try { localStorage.setItem('jet-probe', '1'); localStorage.removeItem('jet-probe'); } catch (e) { const n = document.createElement('p'); n.className = 'note'; n.setAttribute('role', 'status'); n.textContent = 'Your progress can’t be saved in this browser: it lasts while this page is open.'; $('#lede').before(n); }
   $('#lede').textContent = `In ${G.year}, one wrong unit emptied a Boeing ${G.type}’s tanks at ${f(G.alt)} ft. Here you pick up the first tools: units, formulas turned round and triangles.`;
 
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };

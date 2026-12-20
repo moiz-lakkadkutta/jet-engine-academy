@@ -20,3 +20,4 @@ line up with the later lines. Read the brief's time as "about 43 min incl. readi
 - Panel round 2, run and fix: 19:59–20:15, 16 min.
 - Panel round 3: from 20:16, see below.
 - 20:28 round 3 (P6, P2): 0 blocker, 0 high: PANEL PASS. Design review 1: hierarchy 6, consistency 5, polish 5, states 4, motion 7; unit-side fixes done; state frames added; re-score started
+- 20:40 design review 2 (unit's own): 7/6/6/8/7. Root cause found: player.css '.pic svg text' overrode every f1 picture style (size 15px, UI font, ink fill); f1's picture CSS now scoped under .pic svg. Units neutral, fuel bars neutral, accent only on the sentence being spoken, layouts fixed; frames with real fonts

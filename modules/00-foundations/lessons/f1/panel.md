@@ -104,3 +104,47 @@ These were the personas with Blocker or High findings in round 1, plus P2, who h
 | 49 | L | P1 | Do | "In 1983 it was 45 %" was cryptic. | Now "much as in 1983, when the tanks held 45 %". |
 | 50 | L | P6 | Do | The wrong-reason reply said "the value you used". | Reworded. |
 | 51 | L | P1 P2 P13 | Watch | Step 14 still shows "Pause"; the chapter pills cut off on the phone; the card overlaps for about 2 s; Next skips a worked example. | Runtime: kit change requests 1 and 2. |
+
+## Round 3 (final): P6 and P2 checked the two round-2 Highs
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust |
+|---|---|---|---|---|---|
+| P2 | 8 | 7 | 7 | 7 | 8 |
+| P6 | 8 | 6 | 7 | 7 | 8 |
+
+**PASS: no Blocker or High left.**
+- Both mastered skill 2 on varied formulas: P2 met 8 different formulas in 8 problems.
+- The Do's just-short message is right: "21,799.7 kg: 0.3 kg short … round up to the next 10 L".
+
+| # | Sev | Persona | Step | Finding | Fix |
+|---|---|---|---|---|---|
+| 52 | M (P6: "medium-high") | P6 | Pr skill 2 | After a miss the same formula comes back. In a slip-prone run, the three counted clean answers used only 2 formulas, so mastery rested on recall. With no slips there were no repeats. | The scheduler is shared runtime (practice.js): kit change request 4. It should re-serve an owed type with a different formula and require distinct formulas for the count. The unit's pool is 14 formulas. |
+| 53 | M | P6 | Pr skill 2 | "First step shown" shows the method line, not the first step. | Kit change request 4 (as row 48). |
+| 54 | M | P6 | Pr skill 2 | After a miss, "Types of problem done" can go backwards with no explanation. | Kit change request 4. |
+| 55 | L | P6 | Pr skill 2 | Generic replies for q·V²/2 and 2q/V. | Traps added. |
+| 56 | L | P6 | Do | 27,430 L (filled from empty) got only "less will do". | Now also says "That fills the plan from empty: the tanks already hold 6,240 L". |
+| 57 | L | P2 | Do | The prediction is saved with no word on whether it is marked. | Now says "It is not marked: you compare it with the answer at the end". |
+| 58 | L | P2 | 5 | A near miss gets no too-high or too-low hint; "same value as before" shows after a changed entry. | Runtime (player.js): kit change request 1. |
+| 59 | L | P6 | Pr skill 2 | Every formula isolates a letter that appears once; there are no squares or roots. | Left as it is for f1 (L1–2). Squares appear only as V·V. |
+
+## Design review (D1 rubric, opus, fresh reviewer; bar 8)
+
+**Review 1, on the 62 frames:** hierarchy 6, consistency 5, polish 5, states 4, motion 7.
+
+Fixed in the unit:
+- Picture text is held to 18 px in the viewBox (about 14 px at 390 px wide).
+- Mono numbers and units are drawn at their measured width (`textLength`), so gaps and cancel strokes hold in any font. Meter readings are single text runs.
+- The accent is taken off the fan rim and the β arc; the rim is highlighted at its sentence.
+- W₁ is drawn with a real subscript.
+- The step-2 arrow no longer crosses its label.
+- The tip-dot spin stops under reduced motion.
+- The unit page's lede is cut to 2 sentences, and the disclosures have ▸/▾ markers.
+- State frames added: playing, reduced-motion playing, Watch done, Do passed, storage blocked.
+
+Template and runtime (kit change requests):
+- The template has no light theme, so the light and dark frames are identical: request 8.
+- No Stage-and-sheet layout (§13): built by P2.
+- Phone question card and keypad under the caption: request 2.
+- The no-voice state: Play stays "▶ Play" and there is no fallback line: request 1.
+- Keypad set and serif guess options: request 4.
+- End-card accent kicker and overlap: request 2.

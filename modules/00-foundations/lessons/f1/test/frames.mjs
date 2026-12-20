@@ -9,7 +9,7 @@ const b = await chromium.launch(), errs = [];
 const shot = async (name, url, { w = 1280, h = 860, dark = false, reduce = false, act, init } = {}) => {
   if (only && !name.includes(only)) return;
   const ctx = await b.newContext({ viewport: { width: w, height: h }, colorScheme: dark ? 'dark' : 'light', reducedMotion: reduce ? 'reduce' : 'no-preference' });
-  await ctx.route(u => /fonts\.(googleapis|gstatic)/.test(u.href), r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  if (process.env.F1_NOFONTS) await ctx.route(u => /fonts\.(googleapis|gstatic)/.test(u.href), r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));   // real fonts by default: the design review judges type
   const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(name + ': ' + e.message));
   if (dark) await pg.addInitScript(() => { try { localStorage.setItem('jet-theme', 'dark'); } catch (e) {} });
   if (init) await pg.addInitScript(init);

@@ -37,7 +37,7 @@ const sx = v => 30 + 380 * v / 450;
 P.units = svg(W, H, `Units of 60v ÷ (πD): seconds per minute × metres per second ÷ metres leaves per minute. ESN 011 at ${f(F.N1)} rpm: tip ${f(F.U, 1)} m/s, faster than sound outside, ${f(F.a0, 1)} m/s.`,
   G(T(20, 26, 'N = 60 v ÷ (π D), in units', 'k sm'), 0)
   + G(chain(20, 76, [{ t: ['60', 's'], b: ['1', 'min'], cut: { t: 2 } }, '×', { t: ['v', 'm'], b: ['1', 's'], cut: { t: 2, b: 2 } }, '÷', { n: 'πD', u: 'm', cut: 2 }, '=']).h, 1)
-  + G(T(330, 82, 'per minute', 'u'), 2)
+  + G(T(chain(20, 76, [{ t: ['60', 's'], b: ['1', 'min'] }, '×', { t: ['v', 'm'], b: ['1', 's'] }, '÷', { n: 'πD', u: 'm' }, '=']).x + 4, 82, 'per minute', 'u'), 2)
   + G(`<rect x="30" y="150" width="${sx(F.U) - 30}" height="22" rx="4" fill="var(--q-blade)"/>${T(30, 140, `ESN 011's tip at ${f(F.N1)} rpm: ${f(F.U, 1)} m/s`, 'n sm')}`, 3)
   + G(`<line x1="${sx(F.a0)}" y1="144" x2="${sx(F.a0)}" y2="196" class="need"/>${T(30, 222, `sound in the still air outside: ${f(F.a0, 1)} m/s`, 'k sm')}`, 4));
 
@@ -50,10 +50,10 @@ const tri = o => {
     `<line x1="${ox - 40}" y1="${oy}" x2="${W - 10}" y2="${oy}" class="ax"/>${T(ox - 50, oy + 22, 'axis →', 'k sm')}`
     + G(`<g data-q="blade"><line x1="${c}" y1="${u}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(c + 10, u + 40, `U ${f(F.U, 1)} m/s`)}${T(c + 10, u + 62, '↓ blade moves', 'sm')}</g>`, at.U, hi.U)
     + G(`<g data-q="axial"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(ox + 4, oy + 44, `Cx ${f(F.Cx, 1)} m/s`)}</g>`, at.Cx, hi.Cx)
-    + G(`<g data-q="rel"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${u}" marker-end="url(#f1ah)"/>${T(ox - 76, u + 60, `W<tspan baseline-shift="sub">1</tspan> ${f(F.W1, 1)}`)}${T(ox - 76, u + 82, 'm/s')}</g><path d="M${ox + ar} ${oy}A${ar} ${ar} 0 0 0 ${(ox + ar * Math.cos(a)).toFixed(1)} ${(oy - ar * Math.sin(a)).toFixed(1)}" class="ln" style="stroke:var(--tri-1,var(--ink));stroke-width:2.5"/><g class="unrev">${T(ox + 30, oy - 48, 'β = ?', 'a')}</g><g class="rev">${T(ox + 30, oy - 48, `β ${f(F.b1, 1)}°`, 'a')}</g>`, at.W, hi.W)
+    + G(`<g data-q="rel"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${u}" marker-end="url(#f1ah)"/>${T(ox - 64, u + 60, 'W₁', 'm')}${T(ox - 64, u + 84, `${f(F.W1, 1)} m/s`, 'sm')}</g><path d="M${ox + ar} ${oy}A${ar} ${ar} 0 0 0 ${(ox + ar * Math.cos(a)).toFixed(1)} ${(oy - ar * Math.sin(a)).toFixed(1)}" class="ln" style="stroke:var(--tri-1,var(--ink));stroke-width:2.5"/><g class="unrev">${T(ox + 30, oy - 48, 'β = ?', 'a')}</g><g class="rev">${T(ox + 30, oy - 48, `β ${f(F.b1, 1)}°`, 'a')}</g>`, at.W, hi.W)
     + (o.names ? G(`${T(c + 10, u + 100, 'opposite β', 'k sm')}${T(ox + 92, oy + 22, 'adjacent', 'k sm')}`, o.names) : '')
-    + (o.m1 != null ? G(`${T(270, 40, 'full velocity triangles,', 'k sm')}${T(270, 62, 'in and out of the blade:', 'k sm')}${T(270, 84, 'unit m1', 'n')}`, o.m1) : '')
-    + (o.tan != null ? G(`${T(250, 150, 'tan β = U ÷ Cx', 'n')}<g class="rev">${T(250, 178, `= ${f(F.ratio, 3)}`, 'n')}</g>${T(250, 204, 'm/s ÷ m/s: no unit', 'k sm')}`, o.tan) : ''));
+    + (o.m1 != null ? G(`${T(290, 150, 'full velocity triangles,', 'k sm')}${T(290, 172, 'in and out of the blade:', 'k sm')}${T(290, 194, 'unit m1', 'n')}`, o.m1) : '')
+    + (o.tan != null ? G(`${T(300, 170, 'tan β = U ÷ Cx', 'n')}<g class="rev">${T(300, 196, `= ${f(F.ratio, 3)}`, 'n')}</g>${T(300, 222, 'm/s ÷ m/s:', 'k sm')}${T(300, 244, 'no unit', 'k sm')}`, o.tan) : ''));
 };
 P.tri = tri({ at: { U: 0, Cx: 1, W: 2 }, m1: 3 });
 P.tri2 = tri({ hi: { U: 1, Cx: 1 }, names: 1, tan: 3 });

@@ -11,7 +11,7 @@ const W = 460, H = 260;
    2: Flight 143 at 41,000 ft, both engines stopped, the glide. 3: the empty tanks. 4: the three units blink. */
 const meter = (y, title, val, unit, at) => G(`<rect x="8" y="${y}" width="206" height="62" rx="8" class="box"/>${T(20, y + 22, title, 'k sm')}${G(`<text x="20" y="${y + 50}" class="${val ? 'big' : ''}">${val ? `<tspan class="n">${val}</tspan> ` : ''}<tspan class="u">${unit}</tspan></text>`, null, 4)}`, at);
 /* a side view of a twin-engine airliner, nose to the right, about 190 px long; its engine pod lit (running) */
-const plane = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><path d="M-72 0C-72-7-64-10-54-10L48-10C62-10 72-5 78 0C72 4 62 6 48 6L-54 6C-64 6-72 4-72 0Z" class="box"/><path d="M-62-10L-76-38L-62-38L-42-10Z" class="box"/><path d="M-14 0L22 0L4 12L-22 12Z" class="box"/>${[...Array(9)].map((_, i) => `<circle cx="${-40 + i * 10}" cy="-3" r="1.6" fill="var(--tri-2,var(--ink-2))"/>`).join('')}<rect x="0" y="9" width="26" height="11" rx="5" fill="var(--q-blade)"/></g>`;
+const plane = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><path d="M-72 0C-72-7-64-10-54-10L48-10C62-10 72-5 78 0C72 4 62 6 48 6L-54 6C-64 6-72 4-72 0Z" class="box"/><path d="M-62-10L-76-38L-62-38L-42-10Z" class="box"/><path d="M-14 0L22 0L4 12L-22 12Z" class="box"/>${[...Array(9)].map((_, i) => `<circle cx="${-40 + i * 10}" cy="-3" r="1.6" fill="var(--tri-2,var(--ink-2))"/>`).join('')}<rect x="0" y="9" width="26" height="11" rx="5" fill="var(--tri-1,var(--ink))"/></g>`;
 const pod = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><rect x="0" y="9" width="26" height="11" rx="5" fill="var(--stage)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 2"/></g>`;
 const PX = 336, PY = 96;
 P.hook = svg(W, H, `ESN 011's fuel meter reads ${f(F.Wf, 3)} kg/s; a fuel truck counts litres, a flight plan pounds. Flight 143, a Boeing 767 at ${f(G0.alt)} ft: both engines stopped, the tanks empty, and it glides down.`,
@@ -69,10 +69,11 @@ P.wrong = svg(W, H, `The 1983 sum: ${f(G0.onL)} L × ${f(G0.wrong, 2)}, a pounds
   + G(`<path d="M${bx(G0.loadedKg) + 8} 172Q300 190 352 238" class="ax" fill="none" stroke-dasharray="5 5" marker-end="url(#f1ah)"/>${T(360, 244, 'Gimli', 'a sm')}${T(20, 252, `glided down: all ${G0.people} on board survived`, 'n sm')}`, 4));
 
 /* step 7 · ESN 011's fuel flow to lb/h. 1: kg/s. 3: the two factors, each equal to one; s and kg cancel. */
+const EQX = chain(111, 110, ['×', { t: ['?', 's'], b: ['?', 'h'] }, '×', { t: ['?', 'lb'], b: ['?', 'kg'] }, '=']).x - 4;   // the answer slot, right after the unanswered chain's "="
 P.esn = svg(W, H, `ESN 011 burns ${f(F.Wf, 3)} kg/s at take-off. × 3,600 s/h × ${f(LB, 4)} lb/kg: seconds and kilograms cancel, leaving lb/h.`,
   G(T(20, 30, 'ESN 011 at take-off', 'k sm'), 0)
   + G(chain(14, 110, [{ t: [f(F.Wf, 3), 'kg'], b: ['1', 's'], cut: { t: 3, b: 3 } }]).h, 1)
   + G(T(250, 30, 'the planner wants lb/h', 'k sm'), 2)
   + G(`<g class="unrev">${chain(111, 110, ['×', { t: ['?', 's'], b: ['?', 'h'], cut: { t: 3 } }, '×', { t: ['?', 'lb'], b: ['?', 'kg'], cut: { b: 3 } }, '=']).h}</g><g class="rev">${chain(111, 110, ['×', { t: [f(F.A.S_PER_H), 's'], b: ['1', 'h'], cut: { t: 3 } }, '×', { t: [f(LB, 4), 'lb'], b: ['1', 'kg'], cut: { b: 3 } }, '=']).h}</g>`, 3)
-  + G(`<g class="unrev">${T(240, 200, '? lb/h', 'big')}</g><g class="rev">${T(240, 200, `${f(F.WfLb)} lb/h`, 'big a')}</g>`, 3));
+  + G(`<g class="unrev">${T(EQX, 116, '?', 'big')}</g><g class="rev">${T(200, 186, `= ${f(F.WfLb)} lb/h`, 'big a')}</g>`, 3));
 })();
