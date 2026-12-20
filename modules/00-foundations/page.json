@@ -8,7 +8,8 @@
     "modules/00-foundations/src/**"
   ],
   "deps": [
-    "knowledge-tree/tree.json"
+    "knowledge-tree/tree.json",
+    "kit/reference/reference.js"
   ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
@@ -172,9 +173,9 @@
     }
   ],
   "hash": {
-    "sources": "e06137237a2157dc590d5c766bd8adcf8ccc6f9bea9315616ed894255e7d9992",
-    "out": "f78c6ca5fdf41c9bbca2aca86ab1a0b9fece189817b52698fce64d77fa5fc712",
-    "deps": "f516b7812a1dd0f813e953de0e881afd43729134dd00bc62e1ae028bdc4f46d4"
+    "sources": "6439a51a5acb2d3e29e3809f5f9ac73318f88903caa1197831b20e585bd1fe32",
+    "out": "cf3babbf812b749e782b0a1de5ecde819ad27425a85e9f82169bd4cbd52401e7",
+    "deps": "d9e1fac5024a2534740c0c203c41529f5ad8cb89a661f5be8720fafada61310c"
   },
   "preflight": {
     "needs": [

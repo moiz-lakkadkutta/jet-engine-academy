@@ -317,7 +317,7 @@ const PLOTDRAW = {
 PLOTDRAW.mach = (P, p) => {
   const ch = p.choice;
   const aOf = T => ch === 0 ? Math.sqrt(1.4 * 287.05 * T) : ch === 1 ? 1.4 * 287.05 * T : Math.sqrt(1.4 * 287.05) * T;
-  const pts = ch >= 0 ? hs().map(h => [408.4 / aOf(isa(h).T), h / 1000]) : [];
+  const pts = ch >= 0 ? hs().map(h => [VTIP / aOf(isa(h).T), h / 1000]) : [];
   P.o.xr = ch === 0 ? [1, 1.5] : ch > 0 ? [0, Math.max(...pts.map(q => q[0])) * 1.25] : [1, 1.5];
   P.o.fx = v => v < .01 ? v.toExponential(0) : fmtS(v, 2);
   P.draw((pl, g, c) => {

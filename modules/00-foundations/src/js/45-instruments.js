@@ -33,12 +33,12 @@ INST.f1 = host => {
   $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
   const g = ctl(host);
   const sR = slider(g, { label: 'Spin', min: 0, max: 3000, step: 10, value: sim.params.rpm, fmt: v => U_(fmt(v), 'rpm'), onInput: v => { sim.set({ rpm: v }); upd(); } });
-  const sr = slider(g, { label: 'Radius of the ring', min: .45, max: 1.5, step: .01, value: sim.params.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
+  const sr = slider(g, { label: 'Radius of the ring', min: .45, max: ENG.rTip, step: .01, value: sim.params.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
   const cw = el('div', 'nc'); cw.style.cssText = 'display:flex;flex-direction:column;gap:8px'; host.appendChild(cw);
   segChips(cw, [['ms', 'm/s'], ['kmh', 'km/h'], ['mph', 'mph'], ['mach', 'Mach']], unit, k => { unit = k; upd(); });
   segChips(cw, [['ours', 'Our engine'], ['cfm', 'CFM56-7B'], ['ge90', 'GE90-115B']], sim.params.eng, k => {
     const E = ENGINES[k], real = k !== 'ours';
-    sR.input.max = real ? 15000 : 3000; sR.input.step = real ? 25 : 10; sr.input.min = real ? .1 : .45; sr.input.max = real ? 1.7 : 1.5;
+    sR.input.max = real ? 15000 : 3000; sR.input.step = real ? 25 : 10; sr.input.min = real ? .1 : .45; sr.input.max = real ? 1.7 : ENG.rTip;
     sim.set({ eng: k, rpm: E.N, r: E.D / 2 }); sR.set(E.N, true); sr.set(E.D / 2, true); upd();
   });
   function upd() {
@@ -111,7 +111,7 @@ INST.f5 = host => {
   const ro = readouts(host, [['A', 'front mount, vertical', 1], ['B', 'rear mount, vertical']]);
   $$('.ro', ro.el)[1].classList.add('nc');
   const g = ctl(host);
-  const s = slider(g, { label: 'Thrust', min: 0, max: 330, step: .5, value: sim.params.T, fmt: v => U_(fmt(v, 1), 'kN') + (v <= 25 ? ' <small>idle</small>' : ''), onInput: v => { sim.set({ T: v }); upd(); } });
+  const s = slider(g, { label: 'Thrust', min: 0, max: FKN, step: .1, value: sim.params.T, fmt: v => U_(fmt(v, 1), 'kN') + (v <= 25 ? ' <small>idle</small>' : ''), onInput: v => { sim.set({ T: v }); upd(); } });
   const tw = el('div', 'nc'); host.appendChild(tw);
   toggle(tw, 'Show moments', sim.params.moments, v => { sim.set({ moments: v }); upd(); });
   const note = el('p', 'small nc'); host.appendChild(note);
@@ -135,7 +135,7 @@ INST.f3 = host => {
   $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
   const box = chartBox(host); const pl = new Plot(box, { h: phoneH(230), noAxes: true });
   const g = ctl(host);
-  const sr = slider(g, { label: 'Radius of the ring', min: .45, max: 1.5, step: .01, value: P.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
+  const sr = slider(g, { label: 'Radius of the ring', min: .45, max: ENG.rTip, step: .01, value: P.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
   const sN = slider(g, { label: 'Spin', min: 0, max: 2600, step: 10, value: P.rpm, fmt: v => U_(fmt(v), 'rpm'), onInput: v => { sim.set({ rpm: v }); upd(); } });
   const sc = slider(g, { label: 'Air speed in', min: 100, max: 220, step: 1, value: P.c, fmt: v => U_(fmt(v), 'm/s'), onInput: v => { sim.set({ c: v }); upd(); } });
   sN.el.classList.add('nc'); sc.el.classList.add('nc');
