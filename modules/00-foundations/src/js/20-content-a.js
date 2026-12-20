@@ -177,7 +177,7 @@ L.f5 = {
     ]]
   ],
   tries: [
-    { lv: 1, kind: 'stage', q: "On the stage: slide the thrust until the front mount carries no vertical load at all. What thrust is that? Then press Check.", unit: 'kN', ans: F5Z, lo: F5Z - 1.6, hi: F5Z + 1.4, read: () => SIM.f5.params.T,
+    { lv: 1, kind: 'stage', q: "On the stage: slide the thrust until the front mount carries no vertical load at all. What thrust is that? Then press Check.", unit: 'kN', ans: F5Z, lo: +(F5Z - 1.6).toFixed(1), hi: +(F5Z + 1.4).toFixed(1), read: () => SIM.f5.params.T,
       right: `Right. Above about ${fmt(F5Z)} kN, just under a quarter of full thrust, the front mount switches from holding me up to holding me down.`, hints: ["Watch the front mount readout and aim for zero.", "It happens a little above 70 kN."],
       how: [['A = 0 → B = W', 'The rear mount takes all my weight.'], ['T = \\f{W (L − a)}{h}', 'Moments about the front mount: T h + W a = B L.'], [`= \\f{${NUM.W1} × 1.5}{1.2} = ${fmt(F5Z, 1)} kN`, '']] },
     { lv: 1, q: `At cruise, ${NUM.mdotCr1} kg/s enters at ${NUM.V0cr1} m/s and leaves at ${NUM.Vjcr1} m/s. Thrust, in kN?`, unit: 'kN', ans: F5CR, rel: .02,
