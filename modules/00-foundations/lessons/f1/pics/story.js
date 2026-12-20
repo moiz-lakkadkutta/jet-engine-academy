@@ -9,7 +9,7 @@ const W = 460, H = 260;
 
 /* step 1 · the hook. Sentence 0: ESN 011's fuel meter, in kg/s. 1: the truck in litres, the plan in pounds.
    2: Flight 143 at 41,000 ft, both engines stopped, the glide. 3: the empty tanks. 4: the three units blink. */
-const meter = (y, title, val, unit, at) => G(`<rect x="8" y="${y}" width="206" height="62" rx="8" class="box"/>${T(20, y + 22, title, 'k sm')}${val ? T(20, y + 50, val, 'big') : ''}${G(T(20 + (val ? val.length * 14.4 + 12 : 0), y + 50, unit, val ? 'u big' : 'u'), null, 4)}`, at);
+const meter = (y, title, val, unit, at) => G(`<rect x="8" y="${y}" width="206" height="62" rx="8" class="box"/>${T(20, y + 22, title, 'k sm')}${G(`<text x="20" y="${y + 50}" class="${val ? 'big' : ''}">${val ? `<tspan class="n">${val}</tspan> ` : ''}<tspan class="u">${unit}</tspan></text>`, null, 4)}`, at);
 /* a side view of a twin-engine airliner, nose to the right, about 190 px long; its engine pod lit (running) */
 const plane = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><path d="M-72 0C-72-7-64-10-54-10L48-10C62-10 72-5 78 0C72 4 62 6 48 6L-54 6C-64 6-72 4-72 0Z" class="box"/><path d="M-62-10L-76-38L-62-38L-42-10Z" class="box"/><path d="M-14 0L22 0L4 12L-22 12Z" class="box"/>${[...Array(9)].map((_, i) => `<circle cx="${-40 + i * 10}" cy="-3" r="1.6" fill="var(--tri-2,var(--ink-2))"/>`).join('')}<rect x="0" y="9" width="26" height="11" rx="5" fill="var(--q-blade)"/></g>`;
 const pod = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><rect x="0" y="9" width="26" height="11" rx="5" fill="var(--stage)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 2"/></g>`;
@@ -24,8 +24,8 @@ const tankH = 170, full = G0.needKg / G0.rho, fillH = tankH * G0.onL / full;
 P.dip = svg(W, H, `A fuel tank measured with a dipstick: ${f(G0.onL)} L on board. The flight plan needs ${f(G0.needKg)} kg. How many litres to add?`,
   `<rect x="30" y="50" width="150" height="${tankH}" rx="10" class="box"/>`
   + G(`<rect x="31" y="${50 + tankH - fillH}" width="148" height="${fillH - 1}" rx="8" class="bar" opacity=".75"/><line x1="160" y1="30" x2="160" y2="${50 + tankH - 4}" class="ln"/>${T(30, 34, 'dipstick', 'k sm')}${T(40, 50 + tankH - fillH - 10, `${f(G0.onL)} L`, 'big')}`, 0)
-  + G(`<rect x="250" y="40" width="196" height="76" rx="8" class="box"/>${T(262, 64, 'flight plan needs', 'k sm')}${T(262, 98, f(G0.needKg), 'big')}${T(262 + f(G0.needKg).length * 14.5 + 8, 98, 'kg', 'u big')}`, 1)
-  + G(`<line x1="400" y1="200" x2="196" y2="150" class="ln" marker-end="url(#f1ah)"/>${T(262, 190, 'fuel truck adds', 'k sm')}<g class="unrev">${T(262, 226, '? L', 'big')}</g><g class="rev">${T(262, 226, `${f(G0.addL)} L`, 'big a')}</g>`, 2));
+  + G(`<rect x="250" y="40" width="196" height="76" rx="8" class="box"/>${T(262, 64, 'flight plan needs', 'k sm')}<text x="262" y="98" class="big"><tspan class="n">${f(G0.needKg)}</tspan> <tspan class="u">kg</tspan></text>`, 1)
+  + G(`<line x1="254" y1="170" x2="196" y2="150" class="ln" marker-end="url(#f1ah)"/>${T(262, 190, 'fuel truck adds', 'k sm')}<g class="unrev">${T(262, 226, '? L', 'big')}</g><g class="rev">${T(262, 226, `${f(G0.addL)} L`, 'big a')}</g>`, 2));
 
 /* step 3 · a unit behaves like a letter. 0: the heading. 1: like terms add. 2: a unit over itself cancels, like x/x. */
 const two = (y, l, r, at) => G(chain(20, y, l).h + chain(250, y, r).h, at);

@@ -42,6 +42,7 @@
   .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
   .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
   .key summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center}
+  .key summary::before{content:'▸';margin-right:.5em;color:var(--ink-2)}.key[open] summary::before{content:'▾'}
   .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
   .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
   @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
@@ -149,7 +150,7 @@
   const P = window.JetPractice, SK = window.JetSkills, F = window.F1, G = F.G, f = window.LP.f;
   const SKILLS = ['f1.factor', 'f1.solve', 'f1.spin', 'f1.angle'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `On ESN 011’s test stand the fuel meter reads ${f(F.Wf, 3)} kg/s, the fuel truck counts litres and the flight plan counts pounds. In ${G.year}, a mix like that emptied a Boeing ${G.type}’s tanks at ${f(G.alt)} ft. Here you pick up the first tools: units, formulas turned round and triangles. Work through the three parts in order.`;
+  $('#lede').textContent = `In ${G.year}, one wrong unit emptied a Boeing ${G.type}’s tanks at ${f(G.alt)} ft. Here you pick up the first tools: units, formulas turned round and triangles.`;
 
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
   const results = () => {
@@ -227,7 +228,7 @@
     q('form.predict').onsubmit = e => { e.preventDefault(); const v = num(q('#dpred').value);
       if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; return; }
       pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} L.</strong> Now move the slider and watch the real mass against the plan. The −${f(100 * STEP)} and +${f(100 * STEP)} buttons move it fast; −${STEP} and +${STEP} step it exactly.`;
+      q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} L.</strong> It is not marked: you compare it with the answer at the end. Now move the slider and watch the real mass against the plan. The −${f(100 * STEP)} and +${f(100 * STEP)} buttons move it fast; −${STEP} and +${STEP} step it exactly.`;
       q('.model').hidden = false; draw(); rng.focus(); };
     rng.oninput = draw;
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAXL, Math.max(0, +rng.value + b.dataset.d * STEP)); draw(); });
@@ -235,7 +236,7 @@
       if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; return; }
       const lo = Q.addL, hi = Q.addFirst + STEP / 2;
       if (v < lo || v > hi) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
-        fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((Q.onL + v) * Q.rho, Q.needKg - (Q.onL + v) * Q.rho < 1 ? 1 : 0)} kg: ${f(Q.needKg - (Q.onL + v) * Q.rho, 1)} kg short of the plan’s ${f(Q.needKg)} kg. ${v > lo - STEP ? `So close: the truck meters in ${STEP} L steps, so round up to the next ${STEP} L.` : 'Add more.'}` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do. Find the least, to the nearest ${STEP} L above the exact sum.`; inp.focus(); return; }
+        fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((Q.onL + v) * Q.rho, Q.needKg - (Q.onL + v) * Q.rho < 1 ? 1 : 0)} kg: ${f(Q.needKg - (Q.onL + v) * Q.rho, 1)} kg short of the plan’s ${f(Q.needKg)} kg. ${v > lo - STEP ? `So close: the truck meters in ${STEP} L steps, so round up to the next ${STEP} L.` : 'Add more.'}` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do.${Math.abs(v - Q.needKg / Q.rho) <= 50 ? ` That fills the plan from empty: the tanks already hold ${f(Q.onL)} L.` : ''} Find the least, to the nearest ${STEP} L above the exact sum.`; inp.focus(); return; }
       inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
       const off = pred - Q.addL, naive = Math.abs(pred - (Q.needKg - Q.onL)) <= 50, empty = Math.abs(pred - Q.needKg / Q.rho) <= 50;
       fb.innerHTML = `<strong>✓ Right.</strong> ${Math.abs(off) <= 50 ? `Your prediction, ${f(pred)} L, was within 50 L: well worked.` : `Your prediction was ${f(pred)} L, ${f(Math.abs(off))} L ${off > 0 ? 'too much' : 'too little'}.${naive ? ` That is ${f(Q.needKg)} kg − ${f(Q.onL)} L: kilograms minus litres. Turn the litres into kilograms first.` : empty ? ' That fills the plan from empty: take off what is on board first.' : ''}`}`;

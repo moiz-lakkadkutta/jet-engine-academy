@@ -19,3 +19,4 @@ line up with the later lines. Read the brief's time as "about 43 min incl. readi
 - Panel round 1, run and fix: 19:38–19:59, 21 min.
 - Panel round 2, run and fix: 19:59–20:15, 16 min.
 - Panel round 3: from 20:16, see below.
+- 20:28 round 3 (P6, P2): 0 blocker, 0 high: PANEL PASS. Design review 1: hierarchy 6, consistency 5, polish 5, states 4, motion 7; unit-side fixes done; state frames added; re-score started

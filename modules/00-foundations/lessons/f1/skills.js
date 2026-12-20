@@ -106,7 +106,7 @@ S['f1.solve'] = {
         hints: ['T was multiplied by 2π and N, then divided by 60. Undo in reverse order.'], hints1: ['Multiply both sides by 60, then divide both sides by 2πN.'],
         work: ['P = 2πNT/60', 'Multiply both sides by 60: 60P = 2πNT', 'Divide both sides by 2πN: T = 60P/(2πN)'], show: 'T = 60P/(2πN)' },
       { m: 'two', ctx: 'Dynamic pressure: q = ρV²/2. Write the density ρ that gives dynamic pressure q at speed V (type rho for ρ, V*V for V²).', ask: 'ρ =', expr: '2*q/(V*V)', vars: { q: [500, 60000], V: [30, 300] },
-        traps: [['q/(V*V)', 'You left out the 2: undo the ÷ 2 by multiplying both sides by 2.'], ['2*q/V*V', 'Brackets: divide by the whole of V², so write 2*q/(V*V).'], ['2*q*V*V', 'ρ was multiplied by V², so divide by V².'], ['V*V/(2*q)', 'Upside down: q goes on top.']],
+        traps: [['q*V*V/2', 'That builds q again, it does not undo it: divide by V² and multiply by 2.'], ['2*q/V', 'Divide by V², the speed squared, not by V.'], ['q/(V*V)', 'You left out the 2: undo the ÷ 2 by multiplying both sides by 2.'], ['2*q/V*V', 'Brackets: divide by the whole of V², so write 2*q/(V*V).'], ['2*q*V*V', 'ρ was multiplied by V², so divide by V².'], ['V*V/(2*q)', 'Upside down: q goes on top.']],
         hints: ['ρ was multiplied by V², then divided by 2. Undo in reverse order.'], hints1: ['Multiply both sides by 2, then divide both sides by V².'],
         work: ['q = ρV²/2', 'Multiply both sides by 2: 2q = ρV²', 'Divide both sides by V²: ρ = 2q/V²'], show: 'ρ = 2q/V²' },
       { m: 'off', ctx: 'Fuel left in a tank: m = m0 − Wf·t (start mass m0, burn rate Wf, time t). Write the time t until the fuel left is m.', ask: 't =', expr: '(m0 - m)/Wf', vars: { m0: [20000, 90000], m: [1000, 15000], Wf: [0.5, 3] },
