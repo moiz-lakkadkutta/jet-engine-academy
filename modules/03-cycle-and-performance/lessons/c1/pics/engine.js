@@ -18,7 +18,7 @@ const XR = 440;                 // the forces start at the right and the thrust 
   P.hook = P.svg(`ESN 011 at cruise, flying left at Mach ${f(C.M0, 1)}. Air comes in at ${f(C.V0, 1)} m/s; the bypass jets leave at ${f(C.A.V19, 1)} m/s and the core jet at ${f(C.A.V9, 1)} m/s. Below, three forces added tip to tail: the nozzles push forward with ${kN(C.Fg)} kN (gross thrust), something pulls back ${kN(C.ram)} kN, and the pylon feels ${kN(C.Fn)} kN forward (net thrust).`,
     `${cue(0, null, `${arr(150, 30, 70, 30, 'net')}${txt(160, 38, `flying at Mach ${f(C.M0, 1)}`, 'n')}${inlet}${txt(10, 76, 'air in', 'air sm')}`)}
     ${engine()}
-    ${cue(1, null, `${jets}${txt(G.BYX + 6, 80, 'jets out', 'air sm')}${arr(XR, yG, xG, yG, 'fwd')}${txt(xG + 8, yG - 10, `nozzles push: ${kN(C.Fg)} kN`, 'fwd')}`)}
+    ${cue(1, null, `${jets}${txt(G.BYX + 6, 80, 'jets out', 'air sm')}${arr(XR, yG, xG, yG, 'fwd')}${txt(xG + 8, yG - 10, `jets give (gross): ${kN(C.Fg)} kN`, 'fwd')}`)}
     ${cue(3, 3, `${arr(xG, yR, xN, yR, 'drag')}${txt(xG + 4, yR + 26, `${kN(C.ram)} kN back: why?`, 'drag')}`)}
     ${cue(2, null, `${arr(XR, yN, xN, yN, 'net')}${txt(XR + 30, yN + 30, `pylon feels: ${kN(C.Fn)} kN`, 'net', 'end')}`)}`, { h: 376 });
 }

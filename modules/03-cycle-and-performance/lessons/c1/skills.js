@@ -28,14 +28,14 @@ S['c1.net'] = {
         ask: 'Net thrust F', ans: kN(F), unit: 'kN', tol: rel(kN(F), 0.006),
         traps: [[kN(Fg), `That is the gross thrust. The ${tj ? 'air' : 'water'} comes in already moving at ${sig(V0)} m/s: subtract the ram drag ṁV₀.`], [F, 'That is in newtons. Divide by 1,000 for kN.'], [kN(Fg + Fr), 'Ram drag pulls back: subtract ṁV₀, do not add it.'], [kN(m * (Vj - V0) ** 2 / 2), 'That is power (½ṁΔV², in kW), not force. Force is ṁ × (Vj − V₀).']],
         hints: ['F = ṁ(Vj − V₀): momentum out each second minus momentum in.', 'kg/s × m/s = N. Divide by 1,000 for kN.'],
-        sense: tj ? `The jet is ${sig(Vj - V0)} m/s faster than the air arrived. A small turbojet makes about 10 to 60 kN.` : `Water is about 800 times denser than air, so a slow water jet can throw a lot of mass: a jet-ski makes a few kN.` };
+        sense: tj ? `The jet is ${sig(Vj - V0)} m/s faster than the air arrived. Each kg/s of air gives ${sig(Vj - V0)} N of thrust.` : `Water is about 800 times denser than air, so a slow water jet can throw a lot of mass: a jet-ski makes a few kN.` };
     }
     if (k === 'hose' || k === 'drone' || k === 'rocket') {
       if (k === 'rocket') {
         const m = span(r, 60, 420, 5), Ve = span(r, 2400, 3400, 10), V0 = span(r, 200, 900, 10), F = m * Ve;
         return { m: 'still', ctx: `A rocket engine burns ${sig(m)} kg/s of propellant it carries on board and throws the exhaust out at ${sig(Ve)} m/s. The rocket is climbing at ${sig(V0)} m/s. Ignore any pressure term. What is its thrust, in kN?`,
           givens: [['propellant flow ṁ', m, 'kg/s'], ['exhaust speed Vj', Ve, 'm/s'], ['climb speed', V0, 'm/s']],
-          steps: [{ label: 'Momentum in each second', show: 'The propellant rides with the rocket: it arrives with no speed relative to the engine, so ṁV₀ = 0', v: 0, unit: 'kN', tol: 0.001 },
+          steps: [{ label: 'Momentum the propellant brings in each second (ram drag)', show: 'The propellant rides with the rocket: it arrives with no speed relative to the engine, so ṁV₀ = 0', v: 0, unit: 'kN', tol: 0.001, traps: [[kN(m * V0), 'The propellant is not swallowed from outside: it rides with the rocket, so it arrives with no speed relative to the engine. The ram drag is 0.'], [m * V0, 'The propellant rides with the rocket, so it brings no momentum in: the ram drag is 0.']] },
                   { label: 'Thrust ṁVj', show: `${sig(m)} kg/s × ${sig(Ve)} m/s ÷ 1,000 N/kN`, v: kN(F), unit: 'kN', traps: [[F, 'That is in newtons. Divide by 1,000 for kN.']] }],
           ask: 'Thrust F', ans: kN(F), unit: 'kN', tol: rel(kN(F), 0.006),
           traps: [[kN(m * (Ve - V0)), 'A rocket swallows no air: its propellant rides with it, so there is no ram drag to subtract.'], [F, 'That is in newtons. Divide by 1,000 for kN.']],
@@ -43,7 +43,7 @@ S['c1.net'] = {
           sense: 'No ram drag, so a rocket’s thrust hardly changes with speed. That is why rockets suit very high speeds and jets do not.' };
       }
       const hose = k === 'hose', m = hose ? span(r, 4, 30, 0.5) : span(r, 3, 14, 0.5), Vj = hose ? span(r, 18, 45, 1) : span(r, 12, 32, 1), F = m * Vj;
-      return { m: 'still', ctx: hose ? `A firefighter holds a hose that throws ${sig(m)} kg/s of water at ${sig(Vj)} m/s. The firefighter stands still. How hard does the hose push back on their hands, in N?`
+      return { m: 'still', ctx: hose ? `A firefighter holds a hose that throws ${sig(m)} kg/s of water at ${sig(Vj)} m/s. The firefighter stands still, and the water creeps along the wide hose so slowly that its incoming speed can be taken as zero. How hard does the hose push back on their hands, in N?`
         : `A delivery drone hovers on one ducted fan that pulls in still air and throws ${sig(m)} kg/s of it down at ${sig(Vj)} m/s. What thrust holds it up, in N?`,
         givens: [['mass flow ṁ', m, 'kg/s'], ['jet speed Vj', Vj, 'm/s']],
         steps: [{ label: 'Speed of what comes in, V₀', show: hose ? 'The water comes from a still pipe end: V₀ = 0' : 'Hovering, the air arrives from rest: V₀ = 0', v: 0, unit: 'm/s', tol: 0.001 },
@@ -94,7 +94,7 @@ S['c1.ram'] = {
         ask: 'Net thrust', ans: kN(F), unit: 'kN', tol: rel(kN(F), 0.006),
         traps: [[kN(Fg + Fr), 'Ram drag pulls back: subtract it.'], [kN(Fg) - Fr, 'Units: the ram drag came out in N. Divide it by 1,000 before subtracting kN.'], [kN(Fr), 'That is the ram drag alone. Net = gross − ram drag.']],
         hints: ['Ram drag = ṁ₀V₀: the momentum the air brings in.', 'Net = gross − ram drag, both in kN.'],
-        sense: `At cruise the ram drag (${sig(kN(Fr))} kN) eats most of the gross thrust: net is ${sig(100 * F / Fg, 2)} % of gross.` };
+        sense: `At cruise the ram drag (${sig(kN(Fr))} kN) cancels ${sig(100 * Fr / Fg, 2)} % of the gross thrust: net is ${sig(100 * F / Fg, 2)} % of gross.` };
     }
     if (k === 'speed') {
       const V0 = Vj / 2;
@@ -118,7 +118,7 @@ S['c1.ram'] = {
         ask: 'Gross thrust', ans: G, unit: 'kN', tol: rel(G, 0.006),
         traps: [[Fn - kN(Fr), 'Gross is bigger than net: add the ram drag back.'], [Fn + Fr, 'Units: the ram drag is in N. Divide by 1,000 before adding.']],
         hints: ['Net = gross − ram drag, so gross = net + ram drag.', 'Ram drag = ṁ₀V₀, ÷ 1,000 for kN.'],
-        sense: `The jets push ${sig(G / Fn, 2)} times harder than the net thrust the aircraft gets.` };
+        sense: `The gross thrust is ${sig(G / Fn, 2)} times the net thrust the aircraft gets.` };
     }
     const V0 = span(r, 200, 260, 1), Fr = m * V0, pct = 100 * Fr / Fg;
     return { m: 'share', ctx: `At cruise an engine swallows ${sig(m)} kg/s of air at ${sig(V0)} m/s, and its jets give ${sig(kN(Fg))} kN of gross thrust. What percentage of the gross thrust does the ram drag cancel?`,
@@ -128,7 +128,7 @@ S['c1.ram'] = {
       ask: 'Ram drag ÷ gross thrust', ans: pct, unit: '%', tol: rel(pct, 0.006),
       traps: [[100 - pct, 'That is the share left as net thrust. The question asks what the ram drag cancels.'], [pct / 100, 'Times 100 for a percentage.'], [100 * Fg / Fr, 'Inverted: ram drag ÷ gross.']],
       hints: ['Ram drag = ṁ₀V₀.', 'Divide by the gross thrust, in the same units, × 100.'],
-      sense: 'For an airliner at cruise the ram drag cancels well over half of the gross thrust: ESN 011’s cancels about 70 %.' };
+      sense: 'At cruise the ram drag cancels a large share of the gross thrust, because the air arrives at the flight speed: ESN 011’s cancels about 70 %.' };
   }
 };
 
@@ -137,13 +137,13 @@ S['c1.two'] = {
   title: 'Net thrust of a turbofan', unit: 'c1', oneMethod: true,
   gen(r, o) {
     const k = pv('c1.two', ['airliner', 'regional', 'military'], o);
-    const [W, B, V0, Vb, Vc] = k === 'airliner' ? [span(r, 300, 500, 1), span(r, 8, 12, 0.1), span(r, 225, 250, 1), span(r, 290, 330, 1), span(r, 380, 460, 1)]
+    const [W, B, V0, Vb, Vc] = k === 'airliner' ? [span(r, 300, 500, 1), span(r, 8, 12, 0.1), span(r, 225, 250, 1), span(r, 320, 360, 1), span(r, 380, 460, 1)]
       : k === 'regional' ? [span(r, 120, 260, 1), span(r, 4.5, 7.5, 0.1), span(r, 200, 235, 1), span(r, 300, 360, 1), span(r, 420, 520, 1)]
       : [span(r, 60, 120, 1), span(r, 0.3, 1.0, 0.05), span(r, 230, 280, 1), span(r, 480, 620, 5), span(r, 520, 700, 5)];
-    const far = span(r, 0.016, 0.026, 0.001), Wc = W / (1 + B), Wb = W - Wc, Wf = far * Wc, W9 = Wc + Wf;
+    const far = span(r, 0.018, 0.022, 0.001), Wc = W / (1 + B), Wb = W - Wc, Wf = far * Wc, W9 = Wc + Wf;
     const Gb = Wb * Vb, Gc = W9 * Vc, Fr = W * V0, F = Gb + Gc - Fr;
     const name = { airliner: 'An airliner turbofan', regional: 'A regional-jet turbofan', military: 'A low-bypass military turbofan (separate jets)' }[k];
-    return { ctx: `${name} at cruise, ${sig(V0)} m/s: it swallows ${sig(W)} kg/s of air, bypass ratio ${sig(B)}. The bypass jet leaves at ${sig(Vb)} m/s. The core burns fuel at ${sigz(far, 2)} kg per kg of core air, and the core jet leaves at ${sig(Vc)} m/s. Both nozzles expand fully (no pressure term). Net thrust, in kN?`,
+    return { ctx: `${name} at cruise, ${sig(V0)} m/s: it swallows ${sig(W)} kg/s of air, bypass ratio ${sig(B)}. The bypass jet leaves at ${sig(Vb)} m/s. The core burns fuel at ${sigz(far, 2)} kg per kg of core air, and the core jet leaves at ${sig(Vc)} m/s. Take both nozzles as ideal: each expands its jet fully to the outside pressure, so there is no pressure term. Net thrust, in kN?`,
       givens: [['air in ṁ₀', W, 'kg/s'], ['bypass ratio', B, ''], ['fuel–air ratio f', far, 'kg/kg'], ['V₀', V0, 'm/s'], ['bypass jet V₁₉', Vb, 'm/s'], ['core jet V₉', Vc, 'm/s']],
       steps: [{ label: 'Core air ṁ₀ ÷ (1 + bypass ratio)', show: `${sig(W)} ÷ (1 + ${sig(B)})`, v: Wc, unit: 'kg/s', traps: [[W / B, 'The bypass ratio is bypass ÷ core, so the core is ṁ₀ ÷ (1 + bypass ratio).'], [W * B / (1 + B), 'That is the bypass air. The core takes ṁ₀ ÷ (1 + bypass ratio).']] },
               { label: 'Bypass air ṁ₁₉', show: `${sig(W)} − ${sig(Wc)}`, v: Wb, unit: 'kg/s' },
@@ -151,7 +151,7 @@ S['c1.two'] = {
               { label: 'Gross thrust ṁ₁₉V₁₉ + ṁ₉V₉', show: `(${sig(Wb)} × ${sig(Vb)} + ${sig(W9)} × ${sig(Vc)}) ÷ 1,000`, v: kN(Gb + Gc), unit: 'kN' },
               { label: 'Net thrust = gross − ṁ₀V₀', show: `${sig(kN(Gb + Gc))} − ${sig(W)} × ${sig(V0)} ÷ 1,000`, v: kN(F), unit: 'kN', traps: [[kN(Gb + Gc - (W + Wf) * V0), 'The fuel is carried on board: it brings no ram drag. Use the air alone, ṁ₀V₀.']] }],
       ask: 'Net thrust F', ans: kN(F), unit: 'kN', tol: rel(kN(F), 0.006),
-      traps: [[kN(Gb + Gc), 'That is the gross thrust: subtract the ram drag ṁ₀V₀.'], [kN(Gb + Wc * Vc - Fr), 'You left out the fuel: the core jet carries the core air plus its fuel.'], [kN(Gb - Wb * V0), 'You left out the core jet.'], [kN(Gb + Gc - (W + Wf) * V0), 'The fuel is carried on board: it brings no ram drag. Use the air alone, ṁ₀V₀.'], [kN(W * B / (1 + B) * Vc + W / (1 + B) * (1 + far) * Vb - Fr), 'The speeds are swapped: the bypass air leaves at V₁₉, the core at V₉.']],
+      traps: [[kN(Gb + Gc), 'That is the gross thrust: subtract the ram drag ṁ₀V₀.'], [kN(Gb + Wc * Vc - Fr), 'You left out the fuel: the core jet carries the core air plus its fuel.'], [kN(Gb - Wb * V0), 'You left out the core jet.'], [kN(Gb + Gc - (W + Wf) * V0), 'The fuel is carried on board: it brings no ram drag. Use the air alone, ṁ₀V₀.'], [kN(Gb + Gc - Wb * V0), 'The core air arrived at V₀ too: the ram drag is all the air, ṁ₀V₀, not just the bypass air.'], [kN(W * B / (1 + B) * Vc + W / (1 + B) * (1 + far) * Vb - Fr), 'The speeds are swapped: the bypass air leaves at V₁₉, the core at V₉.']],
       hints: ['Split the air: core = ṁ₀ ÷ (1 + bypass ratio), bypass = the rest. Fuel adds f × core air to the core jet.', 'F = ṁ₁₉V₁₉ + ṁ₉V₉ − ṁ₀V₀, then ÷ 1,000 for kN.'],
       sense: `The bypass jet gives ${sig(100 * Gb / (Gb + Gc), 2)} % of the gross thrust.${k === 'military' ? ' At low bypass ratio the core jet matters much more.' : ' At high bypass ratio most of the push comes from the fan’s air.'}` };
   }
@@ -162,42 +162,53 @@ S['c1.pres'] = {
   title: 'Pressure term of a choked nozzle', unit: 'c1',
   gen(r, o) {
     const k = pv('c1.pres', ['term', 'gross', 'net'], o);
-    const alt = pick(r, [['at cruise height', 20, 30], ['at sea level', 100, 102], ['on a hot-and-high runway', 75, 85]]);
-    const p0 = span(r, alt[1], alt[2], 0.1), pe = Math.round(p0 * span(r, 1.08, 1.6, 0.01) * 10) / 10, A = span(r, 0.2, 3.2, 0.01), Fp = (pe - p0) * A;   // kPa × m² = kN
+    /* every problem is one consistent nozzle: pick the flight condition and the nozzle's total temperature and pressure;
+       a choked convergent nozzle then leaves at its critical state (T* = Tt·2/(γ+1), p* = Pt/((γ+1)/2)^(γ/(γ−1)), V = √(γRT*)),
+       and continuity fixes the exit area A = ṁ/(ρV) with ρ = p/(RT). Cold (fan) air γ = 1.4, hot (core) gas γ = 1.33. */
+    const R = 287, cold = k === 'gross' || (k === 'term' && span(r, 0, 1, 1) === 1);
+    const g = cold ? 1.4 : 1.33, crit = Math.pow((g + 1) / 2, g / (g - 1));
+    // flight condition: a fan nozzle chokes only at cruise (its pressure ratio is too low at take-off); a turbojet chokes at both
+    const fl = cold ? { where: 'at cruise height', p0: span(r, 20, 30, 0.1), V0: span(r, 220, 250, 1) }
+      : pick(r, [{ where: 'at cruise height', p0: span(r, 20, 30, 0.1), V0: span(r, 200, 250, 1) }, { where: 'during the take-off run at sea level', p0: 101.3, V0: span(r, 50, 80, 1) }]);
+    const Tt = cold ? span(r, 255, 290, 1) : span(r, 850, 1050, 10), npr = cold ? span(r, 2.0, 2.6, 0.01) : span(r, 2.0, 3.2, 0.01);
+    const T = Tt * 2 / (g + 1), V = Math.round(Math.sqrt(g * R * T)), pe = Math.round(fl.p0 * npr / crit * 10) / 10, p0 = fl.p0;
+    const m = cold ? span(r, 150, 400, 1) : span(r, 20, 80, 1);
+    const A0 = m / (pe * 1000 / (R * T) * V), A = A0 < 1 ? Math.round(A0 * 1000) / 1000 : Math.round(A0 * 100) / 100;
+    const Fp = (pe - p0) * A;   // kPa × m² = kN
+    const what = cold ? 'A choked fan (bypass) nozzle' : 'A small turbojet’s choked nozzle';
     if (k === 'term') {
-      return { m: 'term', ctx: `A choked convergent nozzle ${alt[0]}: in its exit plane the static pressure is ${sig(pe)} kPa, while outside it is ${sig(p0)} kPa. The exit area is ${sig(A)} m². What is the pressure term, in kN?`,
+      return { m: 'term', ctx: `${what} ${fl.where}: in its exit plane the static pressure is ${sig(pe)} kPa, while outside it is ${sig(p0)} kPa. The exit area is ${sig(A)} m². What is the pressure term, in kN?`,
         givens: [['exit pressure Pe', pe, 'kPa'], ['outside pressure P₀', p0, 'kPa'], ['exit area Ae', A, 'm²']],
         steps: [{ label: 'Extra pressure Pe − P₀', show: `${sig(pe)} − ${sig(p0)} kPa`, v: pe - p0, unit: 'kPa' },
                 { label: 'Pressure term (Pe − P₀)Ae', show: `${sig(pe - p0)} kPa × ${sig(A)} m²`, v: Fp, unit: 'kN' }],
         ask: 'Pressure term', ans: Fp, unit: 'kN', tol: rel(Fp, 0.006),
-        traps: [[pe * A, 'Only the extra over the outside pressure pushes: subtract P₀ first.'], [Fp * 1000, 'kPa × m² is already kN.'], [(pe - p0) / A, 'Force = pressure × area: multiply.'], [(pe + p0) * A, 'Subtract the outside pressure, do not add it.']],
+        traps: [...(Math.abs(A - 1) > 0.05 ? [[pe - p0, 'That is the extra pressure, in kPa. Multiply it by the exit area: kPa × m² = kN.']] : []), [pe * A, 'Only the extra over the outside pressure pushes: subtract P₀ first.'], [Fp * 1000, 'kPa × m² is already kN.'], [(pe - p0) / A, 'Force = pressure × area: multiply.'], [(pe + p0) * A, 'Subtract the outside pressure, do not add it.']],
         hints: ['Force = pressure × area, and only the pressure above the outside air counts.', 'kPa × m² = kN.'],
-        sense: `The jet leaves ${sig(100 * (pe / p0 - 1), 2)} % above the outside pressure.` };
+        sense: `The jet leaves ${sig(100 * (pe / p0 - 1), 2)} % above the outside pressure: a choked convergent nozzle cannot expand it further.` };
     }
-    const m = span(r, 40, 400, 1), a = span(r, 290, 330, 1), V = k === 'gross' ? a : Math.round(a * 1.6);   // a choked cold jet leaves at about 300 m/s; a hot one faster
     const Gm = kN(m * V), G = Gm + Fp;
     if (k === 'gross') {
-      return { m: 'gross', ctx: `A choked bypass nozzle ${alt[0]} throws ${sig(m)} kg/s at the speed of sound there, ${sig(V)} m/s. Its exit pressure is ${sig(pe)} kPa against ${sig(p0)} kPa outside, over ${sig(A)} m². What gross thrust does it give, in kN?`,
+      return { m: 'gross', ctx: `${what} ${fl.where} throws ${sig(m)} kg/s at the local speed of sound in the exit plane, ${sig(V)} m/s. Its exit pressure is ${sig(pe)} kPa against ${sig(p0)} kPa outside, over ${sig(A)} m². What gross thrust does it give, in kN?`,
         givens: [['mass flow ṁ', m, 'kg/s'], ['jet speed Vj', V, 'm/s'], ['exit pressure Pe', pe, 'kPa'], ['outside P₀', p0, 'kPa'], ['exit area Ae', A, 'm²']],
         steps: [{ label: 'Momentum term ṁVj', show: `${sig(m)} × ${sig(V)} ÷ 1,000`, v: Gm, unit: 'kN' },
-                { label: 'Pressure term (Pe − P₀)Ae', show: `(${sig(pe)} − ${sig(p0)}) × ${sig(A)}`, v: Fp, unit: 'kN', traps: [[pe * A, 'Only the extra over P₀ pushes.']] },
+                { label: 'Pressure term (Pe − P₀)Ae', show: `(${sig(pe)} − ${sig(p0)}) × ${sig(A)}`, v: Fp, unit: 'kN', traps: [[pe * A, 'Only the extra over P₀ pushes.'], ...(Math.abs(A - 1) > 0.05 ? [[pe - p0, 'That is the extra pressure, in kPa. Multiply it by the exit area.']] : [])] },
                 { label: 'Gross thrust', show: `${sig(Gm)} + ${sig(Fp)} kN`, v: G, unit: 'kN' }],
         ask: 'Gross thrust', ans: G, unit: 'kN', tol: rel(G, 0.006),
         traps: [[Gm, 'You left out the pressure term: a choked jet leaves above the outside pressure.'], [Gm + pe * A, 'Only the extra over the outside pressure pushes: (Pe − P₀)Ae.'], [Gm - Fp, 'The extra pressure pushes the engine forward: add it.']],
         hints: ['Gross thrust = ṁVj + (Pe − P₀)Ae.', 'kg/s × m/s ÷ 1,000 = kN; kPa × m² = kN.'],
-        sense: `The pressure term is ${sig(100 * Fp / G, 2)} % of the gross thrust.` };
+        sense: `The pressure term is ${sig(100 * Fp / G, 2)} % of the gross thrust. It is not a bonus: a nozzle that expanded the jet fully would give a little more in total, but it would be longer and heavier.` };
     }
-    const V0 = span(r, 0, 1, 1) ? span(r, 180, 250, 1) : span(r, 60, 90, 1), far = span(r, 0.015, 0.025, 0.001), m9 = m * (1 + far), F = kN(m9 * V - m * V0) + Fp;
-    return { m: 'net', ctx: `A small turbojet with a choked nozzle flies at ${sig(V0)} m/s ${alt[0]}. It swallows ${sig(m)} kg/s of air, adds fuel at ${sigz(far, 2)} kg per kg of air, and its jet leaves at ${sig(V)} m/s. Exit pressure ${sig(pe)} kPa against ${sig(p0)} kPa outside, exit area ${sig(A)} m². Net thrust, in kN?`,
+    const V0 = fl.V0, far = span(r, 0.015, 0.022, 0.001), m9 = m * (1 + far), F = kN(m9 * V - m * V0) + Fp;
+    return { m: 'net', ctx: `${what} ${fl.where}: it flies at ${sig(V0)} m/s, swallows ${sig(m)} kg/s of air and adds fuel at ${sigz(far, 2)} kg per kg of air. The jet leaves at the local speed of sound, ${sig(V)} m/s, with ${sig(pe)} kPa in the exit plane against ${sig(p0)} kPa outside, over ${sig(A)} m². Net thrust, in kN?`,
       givens: [['air in ṁ₀', m, 'kg/s'], ['fuel–air ratio f', far, 'kg/kg'], ['V₀', V0, 'm/s'], ['jet speed Vj', V, 'm/s'], ['Pe', pe, 'kPa'], ['P₀', p0, 'kPa'], ['Ae', A, 'm²']],
       steps: [{ label: 'Jet momentum ṁ₀(1 + f)Vj', show: `${sig(m)} × (1 + ${sigz(far, 2)}) × ${sig(V)} ÷ 1,000`, v: kN(m9 * V), unit: 'kN' },
-              { label: 'Pressure term (Pe − P₀)Ae', show: `(${sig(pe)} − ${sig(p0)}) × ${sig(A)}`, v: Fp, unit: 'kN' },
+              { label: 'Pressure term (Pe − P₀)Ae', show: `(${sig(pe)} − ${sig(p0)}) × ${sig(A)}`, v: Fp, unit: 'kN', traps: [[pe * A, 'Only the extra over P₀ pushes.'], ...(Math.abs(A - 1) > 0.05 ? [[pe - p0, 'That is the extra pressure, in kPa. Multiply it by the exit area.']] : [])] },
               { label: 'Ram drag ṁ₀V₀', show: `${sig(m)} × ${sig(V0)} ÷ 1,000`, v: kN(m * V0), unit: 'kN' },
               { label: 'Net thrust', show: `${sig(kN(m9 * V))} + ${sig(Fp)} − ${sig(kN(m * V0))} kN`, v: F, unit: 'kN' }],
       ask: 'Net thrust F', ans: F, unit: 'kN', tol: rel(F, 0.006),
-      traps: [[F - Fp, 'You left out the pressure term.'], [F + 2 * kN(m * V0), 'Ram drag pulls back: subtract it, do not add it.'], [kN(m * V - m * V0) + Fp, 'You left out the fuel: the jet carries the air plus its fuel.'], [F - Fp + pe * A, 'Only the extra over the outside pressure pushes: (Pe − P₀)Ae.']],
+      traps: [[F - Fp, 'You left out the pressure term.'], [F + 2 * kN(m * V0), 'Ram drag pulls back: subtract it, do not add it.'], [kN(m * V - m * V0) + Fp, 'You left out the fuel: the jet carries the air plus its fuel.'], [kN(m9 * V - m9 * V0) + Fp, 'The fuel is carried on board: it brings no ram drag. Use the air alone, ṁ₀V₀.'], [F - Fp + pe * A, 'Only the extra over the outside pressure pushes: (Pe − P₀)Ae.']],
       hints: ['F = ṁ₀(1 + f)Vj + (Pe − P₀)Ae − ṁ₀V₀.', 'Work each term in kN: kg/s × m/s ÷ 1,000, and kPa × m².'],
-      sense: `Here the pressure term is ${sig(100 * Fp / F, 2)} % of the net thrust: worth counting.` };
+      sense: `Here the pressure term is ${sig(100 * Fp / F, 2)} % of the net thrust: big enough that leaving it out is a real error.` };
   }
 };
 

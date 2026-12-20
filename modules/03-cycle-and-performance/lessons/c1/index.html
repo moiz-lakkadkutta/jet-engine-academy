@@ -90,10 +90,10 @@
     <div class="tw"><table>
       <thead><tr><th scope="col">Topic</th><th scope="col">Saravanamuttoo et al., <i>Gas Turbine Theory</i>, 7th ed.</th><th scope="col">Mattingly, <i>Elements of Propulsion</i>, 2nd ed.</th></tr></thead>
       <tbody>
-        <tr><td>Net thrust, momentum and pressure thrust</td><td>ch. 3</td><td>ch. 1</td></tr>
-        <tr><td>Ram drag, gross and net thrust</td><td>ch. 3</td><td>ch. 1</td></tr>
-        <tr><td>Two-stream (turbofan) thrust</td><td>ch. 3</td><td>ch. 1</td></tr>
-        <tr><td>Choked convergent nozzles</td><td>ch. 3</td><td>ch. 2</td></tr>
+        <tr><td>Net thrust, momentum and pressure thrust</td><td>ch. 3</td><td>ch. 1 (stated); ch. 4 (control-volume derivation, uninstalled thrust)</td></tr>
+        <tr><td>Ram drag, gross and net thrust</td><td>ch. 3</td><td>ch. 4</td></tr>
+        <tr><td>Two-stream (turbofan) thrust</td><td>ch. 3</td><td>ch. 4–5</td></tr>
+        <tr><td>Choked convergent nozzles</td><td>ch. 3</td><td>ch. 3 (compressible flow); ch. 10 (nozzles)</td></tr>
       </tbody>
     </table></div>
 
@@ -107,9 +107,11 @@
         <tr><td>Exit static pressure</td><td>Pe (Ps₁₉)</td><td>p<sub>j</sub></td><td>P₉, P₁₉</td></tr>
         <tr><td>Outside (ambient) pressure</td><td>P₀</td><td>p<sub>a</sub></td><td>P₀</td></tr>
         <tr><td>Nozzle exit area</td><td>Ae (A₁₉)</td><td>A<sub>j</sub></td><td>A₉, A₁₉</td></tr>
+        <tr><td>Ram drag ṁ₀V₀</td><td>ram drag</td><td>momentum drag, mC<sub>a</sub></td><td>ram drag</td></tr>
+        <tr><td>(Pe − P₀)Ae</td><td>pressure term</td><td>pressure thrust</td><td>pressure term</td></tr>
       </tbody>
     </table></div>
-    <p>All write the same equation: F = ṁ(Vj − V₀) + (Pe − P₀)Ae. Saravanamuttoo writes it F = m(C<sub>j</sub> − C<sub>a</sub>) + (p<sub>j</sub> − p<sub>a</sub>)A<sub>j</sub>.</p>
+    <p>All write the same equation: F = ṁ(Vj − V₀) + (Pe − P₀)Ae. Saravanamuttoo writes it F = m(C<sub>j</sub> − C<sub>a</sub>) + (p<sub>j</sub> − p<sub>a</sub>)A<sub>j</sub>. Mattingly keeps the fuel: F = (ṁ₀ + ṁ<sub>f</sub>)V₉ − ṁ₀V₀ + (P₉ − P₀)A₉.</p>
 
     <h3>Sources</h3>
     <ul>
@@ -167,7 +169,7 @@
     const parts = [['check', 'Check', st.done['c1.check'], st.done['c1.check'] ? 'done' : 'f1 skills, 3 min'], ['watch', 'Watch', st.done['c1.watch'], st.done['c1.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['c1.design'], st.done['c1.design'] ? 'passed' : 'design task, 5 min']];
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
-    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = !due && !nr ? '' : due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
     const all = m === SKILLS.length && st.done['c1.design'];
     if (all && !st.done['c1.mastered']) P.mark('c1.mastered');
     const faded = st.done['c1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
@@ -200,7 +202,7 @@
   startBtn('#do', st0['c1.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => P.design(m, {
     key: 'c1.design',
     end: doEnd = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; },
-    brief: `At cruise ESN 011 makes <strong>${f(need, 2)} kN</strong> of net thrust at a flight speed of V₀ = ${f(C.V0, 1)} m/s. It splits its ${f(C.W2, 1)} kg/s of air into two jets, at ${f(C.A.V19, 1)} m/s (bypass) and ${f(C.A.V9, 1)} m/s (core), plus a pressure term.</p><p class="ctx">A quieter design would throw the air more gently. Suppose ESN 011 threw <em>all</em> its ${f(C.W2, 1)} kg/s as one jet that expands fully (no pressure term; ignore the fuel), at the same flight speed.</p><p class="ctx"><strong>What is the slowest jet speed that still makes ${f(need, 2)} kN of net thrust?</strong></p><p class="ctx">Predict first: estimate it on paper with the thrust equation, or reason from ESN 011’s two jets. Then test your prediction on the live model. The model’s jet speed moves in 1 m/s steps: give the slowest whole speed that makes enough thrust.`,
+    brief: `At cruise ESN 011 makes <strong>${f(need, 2)} kN</strong> of net thrust at a flight speed of V₀ = ${f(C.V0, 1)} m/s. It splits its ${f(C.W2, 1)} kg/s of air into two jets, at ${f(C.A.V19, 1)} m/s (bypass) and ${f(C.A.V9, 1)} m/s (core), plus a pressure term.</p><p class="ctx">Throwing air more gently wastes less power and makes less noise. Suppose ESN 011 threw <em>all</em> its ${f(C.W2, 1)} kg/s as one jet that expands fully (no pressure term; ignore the fuel), at the same flight speed. One jet now does the work of both, so its speed will sit somewhere between ESN 011’s two jet speeds.</p><p class="ctx"><strong>What is the slowest jet speed that still makes ${f(need, 2)} kN of net thrust?</strong></p><p class="ctx">Predict first: estimate it on paper with the thrust equation, or reason from ESN 011’s two jets. Then test your prediction on the live model. The model’s jet speed moves in 1 m/s steps: give the slowest whole speed that makes enough thrust.`,
     predict: 'Your prediction of the slowest jet speed',
     afterPredict: 'Now move the jet speed and watch the net thrust against the line. The −10 and +10 buttons move it fast; −1 and +1 step it exactly.',
     predictLow: 'Why faster: the air arrives at V₀ already, so only the speed added above V₀ makes thrust: Vj = V₀ + F ÷ ṁ.',
