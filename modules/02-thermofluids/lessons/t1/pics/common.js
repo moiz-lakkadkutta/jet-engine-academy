@@ -14,12 +14,14 @@ const R = [['text', 'font:18px var(--f-ui);paint-order:stroke;stroke:var(--stage
   ['.a', 'stroke:var(--accent);stroke-width:3;fill:none'], ['text.a', 'fill:var(--tri-a,var(--accent-text));stroke:var(--stage,var(--surface));stroke-width:5px'],
   ['.hot', 'fill:var(--temp-3)'], ['.cold', 'fill:var(--temp-1)'], ['.warm', 'fill:var(--temp-2)'], ['text.hot', 'fill:var(--temp-3)'], ['text.cold', 'fill:var(--temp-1)'],
   ['.metal', 'fill:var(--stage-raise,var(--tile));stroke:var(--tri-2,var(--ink-2));stroke-width:2']];
-const STYLE = R.map(([s, d]) => `svg ${s},.pic svg ${s}{${d}}`).join('');
+const STYLE = R.map(([s, d]) => `svg.t1 ${s},.pic svg.t1 ${s}{${d}}`).join('')
+  /* phone: a 460-wide picture renders at about 0.75 scale, so labels grow to stay at or above 14 px on screen (DESIGN §13 text floor) */
+  + '@media (max-width:600px){' + [['text', 22], ['text.sm', 20], ['text.mid', 25], ['text.lg', 25], ['text.big', 36]].map(([s, z]) => `svg.t1 ${s},.pic svg.t1 ${s}{font-size:${z}px}`).join('') + '}';   /* svg.t1 outranks player.css's .pic svg text, whatever the order */
 /* a thermometer: bulb at (x, y), tube of height h, filled to frac (0..1) with a JetTemp token; o.id names the fill for CSS */
 const thermo = (x, y, h, frac, tok, o = {}) => `<g${o.cls ? ` class="${o.cls}"` : ''}><rect x="${x - 7}" y="${y - h}" width="14" height="${h}" rx="7" class="metal"/>
   <rect x="${x - 3.5}" y="${y - h * frac}" width="7" height="${h * frac}" style="fill:var(${tok})"${o.fid ? ` class="${o.fid}"` : ''}/><circle cx="${x}" cy="${y + 6}" r="12" class="metal"/><circle cx="${x}" cy="${y + 6}" r="8" style="fill:var(${tok})"/></g>`;
 /* a parcel of air: a rounded square with a few molecule dots */
 const parcel = (x, y, s, cls = '') => `<g class="${cls}"><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="6" class="ln2" style="fill:var(--stage-raise,var(--tile))"/>${[[.3, .3], [.7, .35], [.45, .7], [.75, .75], [.25, .75]].map(([a, b]) => `<circle cx="${(x + a * s).toFixed(1)}" cy="${(y + b * s).toFixed(1)}" r="${(s / 16).toFixed(1)}" class="cold mol"/>`).join('')}</g>`;
-const svg = (w, h, label, body, o = {}) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}${o.stage ? ` data-stage="${o.stage}"` : ''}><defs>${ARROWM('t1ah')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style>${body}</svg>`;
+const svg = (w, h, label, body, o = {}) => `<svg class="t1" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}${o.stage ? ` data-stage="${o.stage}"` : ''}><defs>${ARROWM('t1ah')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style>${body}</svg>`;
 Object.assign(P, { ARROWM, STYLE, thermo, parcel, svg });
 })();

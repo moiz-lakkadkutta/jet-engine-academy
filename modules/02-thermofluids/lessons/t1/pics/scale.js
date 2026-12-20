@@ -24,7 +24,7 @@ const CARS = (() => {
   const n = Math.round(T.cars / 10), per = 13, car = (x, y) => `<path d="M${x} ${y + 9}h20v-5l-4-4h-11l-4 4h-1z" class="carp"/><circle cx="${x + 5}" cy="${y + 10}" r="2.2" class="ln2"/><circle cx="${x + 15}" cy="${y + 10}" r="2.2" class="ln2"/>`;
   const icons = Array.from({ length: n }, (_, i) => `<g class="cr r${Math.floor(i / per)}">${car(30 + (i % per) * 26, 60 + Math.floor(i / per) * 24)}</g>`).join('');
   return `<g data-at="0"><text x="30" y="36" class="mid">${f(T.MW, 1)} MW ≈ ${f(T.cars)} cars</text>${icons}<text x="30" y="200" class="k sm">each icon: 10 car engines at full power</text></g>
-  <g data-at="1"><rect x="300" y="222" width="70" height="40" rx="6" style="fill:var(--temp-4);opacity:.85"/><text x="306" y="290" class="sm">turbines</text><path d="M296 242H120" class="a" marker-end="url(#t1ah)"/><text x="124" y="232" class="a sm">pay for the squeezing</text></g>
+  <g data-at="1"><rect x="300" y="222" width="70" height="40" rx="6" class="metal"/><text x="306" y="290" class="sm">turbines</text><path d="M296 242H120" class="a" marker-end="url(#t1ah)"/><text x="124" y="232" class="a sm">pay for the squeezing</text></g>
   <g data-at="2"><text x="30" y="270" class="hot">→ ${f(T.T3C)} °C</text></g>`;
 })();
 P.cars = P.svg(460, 300, `${f(T.MW, 1)} megawatts is about ${f(T.cars)} family car engines at full power. The turbines, behind the fire, pay for it; the work shows up in the air as ${f(T.T3C)} °C.`, CARS,

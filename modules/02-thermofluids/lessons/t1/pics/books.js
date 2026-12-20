@@ -23,7 +23,7 @@ P.flow = P.svg(460, 300, 'Inside a duct, a parcel of air whose molecules jiggle 
   <g data-at="0">${P.parcel(240, 120, 80, 'jig')}<text x="228" y="232" class="sm">u: molecules</text><text x="228" y="254" class="sm">jiggling</text></g>
   <g data-at="1"><line x1="20" y1="100" x2="440" y2="100" class="ln"/><line x1="20" y1="220" x2="440" y2="220" class="ln2" style="stroke-dasharray:2 0"/><line x1="350" y1="160" x2="430" y2="160" class="ln2" marker-end="url(#t1ah)"/><text x="352" y="148" class="k sm">flow</text></g>
   <g data-at="2">${P.parcel(110, 120, 80)}<line x1="192" y1="160" x2="236" y2="160" class="a" marker-end="url(#t1ah)"/><text x="90" y="88" class="a">push: p × v</text></g>
-  <g data-at="3"><path d="M110 60q0-14 14-14h182q14 0 14 14" class="ln2"/><text x="150" y="34" class="mid">h = u + pv</text></g>`,
+  <g data-at="3"><path d="M110 60q0-14 14-14h182q14 0 14 14" class="ln2"/><text x="160" y="34" class="lg">enthalpy h</text></g>`,
   { css: `.jig .mol{animation:t1jig .35s steps(2) infinite}.jig .mol:nth-child(odd){animation-duration:.27s}@keyframes t1jig{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}100%{transform:translate(-2px,2px)}}` });
 
 /* Δh = cp ΔT. 0: the work, as a stack of blocks, beside a thermometer. 1: cp is about 1 kJ per kg per K. 2: block by block,
@@ -59,14 +59,14 @@ P.comp2 = comp(`${f(T.T2, 2)} K`, `${f(T.T3, 1)} K`, ['w = ?', `w = ${f(KJ, 1)} 
 /* THE FULL BOOKS (step 8), drawn in a 380-wide box so its text renders larger. 0: the box with h₁ in, the shaft's work w,
    h₂ out. 1: heat q through the wall. 2: the speed terms, in and out. 3: in the compressor both fade (no heat; the speeds
    cancel), with the reason written, not struck through. */
-P.full = P.svg(380, 260, 'The full energy books for one kilogram in steady flow: enthalpy h₁ and kinetic energy V₁²/2 in, plus heat q through the wall, plus the shaft’s work w, equal enthalpy h₂ and kinetic energy V₂²/2 out. In a compressor no heat crosses and the speeds in and out are about the same, so only the work is left.', `
+P.full = P.svg(380, 276, 'The full energy books for one kilogram in steady flow: enthalpy h₁ and kinetic energy V₁²/2 in, plus heat q through the wall, plus the shaft’s work w, equal enthalpy h₂ and kinetic energy V₂²/2 out. In a compressor no heat crosses and the speeds in and out are about the same, so only the work is left.', `
   <g data-at="0"><rect x="130" y="62" width="120" height="96" rx="8" class="dash"/>
     <line x1="8" y1="110" x2="126" y2="110" class="ln" marker-end="url(#t1ah)"/><text x="12" y="96" class="lg">h₁</text>
     <line x1="254" y1="110" x2="372" y2="110" class="ln" marker-end="url(#t1ah)"/><text x="260" y="96" class="lg">h₂</text>
     <line x1="190" y1="4" x2="190" y2="58" class="a" marker-end="url(#t1ah)"/><text x="200" y="28" class="a lg">work w</text></g>
   <g data-at="1"><g class="qq"><path d="M160 214q-8-8 0-14t0-14 0-14 0-10" class="ln2" style="stroke:var(--temp-3);stroke-width:3" marker-end="url(#t1ah)"/><text x="174" y="200" class="hot lg">heat q</text></g></g>
-  <g data-at="2"><g class="ke"><text x="4" y="142" class="lg">+ V₁²/2</text><text x="258" y="142" class="lg">+ V₂²/2</text>${[0, 1, 2].map(i => `<line x1="${268 + i * 34}" y1="${158 + (i % 2) * 5}" x2="${290 + i * 34}" y2="${158 + (i % 2) * 5}" class="ln2 spd"/>`).join('')}</g></g>
-  <g data-at="3"><text x="4" y="238" class="lg">compressor: q = 0,</text><text x="4" y="258" class="lg">speeds cancel</text></g>`,
+  <g data-at="2"><g class="ke"><text x="4" y="142" class="lg">+ V₁²/2</text><text x="258" y="142" class="lg">+ V₂²/2</text></g></g>
+  <g data-at="3"><text x="4" y="236" class="lg">compressor: q = 0,</text><text x="4" y="266" class="lg">speeds cancel</text></g>`,
   { css: `.spd{animation:t1spd .9s linear infinite}@keyframes t1spd{from{transform:translateX(-8px);opacity:.3}to{transform:translateX(8px);opacity:1}}
   .qq,.ke{transition:opacity .6s}svg:has([data-at="3"].at) .qq,svg:has([data-at="3"].at) .ke{opacity:.6}` });
 
