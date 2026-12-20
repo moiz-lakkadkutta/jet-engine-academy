@@ -695,6 +695,66 @@ for (const n of [4, 7]) {
   ok(`z13: m1 step ${n}: past the fan every parcel's height changes (it spirals), the hero's most of all`, all.filter(t => t.dn.length >= 4).every(t => span(t.dn) > 3) && all.some(t => t.h && t.dn.length >= 4 && span(t.dn) > 15), rep);
   await ctx.close(); }
 
+/* (k3) the shared runtime fixes found by the f1, t1 and c1 panels (lane K3), on fixture/k3-watch.html and k3-practice.html */
+{ const { page, ctx, errors } = await open('docs/lessons/player/test/fixture/k3-watch.html?mute');
+  const submit = async v => { await page.fill('#numIn', v); await page.click('.ask form button[type=submit]'); await page.waitForTimeout(150); };
+  const fb = () => page.$eval('.ask .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad'), hidden: e.hidden }));
+  // 1. a typed unit is read: 9.504 N where kN is asked is a named mistake, never right
+  await submit('9.504 N');
+  let f = await fb();
+  ok('k3 1: Watch, "9.504 N" for a kN answer is marked wrong, naming both units', f.bad && /That is in N, but the answer is in kN/.test(f.t) && await page.$eval('#numIn', e => e.getAttribute('aria-invalid')) === 'true' && await page.$eval('.ask .go', e => e.hidden), f.t);
+  // 2. 9.50 has 3 significant figures: right, not a close note
+  await submit('9.50');
+  f = await fb();
+  ok('k3 2: Watch, "9.50" for 9.504 kN is right (3 significant figures)', /^Right\./.test(f.t.trim()) && !(await page.$eval('.ask .go', e => e.hidden)), f.t);
+  // 3. the formula note comes from this question only: no P/ṁ note; the letter o typed for a zero is named
+  await page.evaluate(() => window.__lesson.go(1)); await page.waitForTimeout(150);
+  await submit('m*(Vj - Vo)');
+  f = await fb();
+  ok('k3 3: Watch, a thrust formula never gets m1\'s P/ṁ note', !/P\/ṁ/.test(f.t), f.t);
+  ok('k3 3: Watch, "Vo" for V₀ is named', /V₀ ends in a zero, not the letter o/.test(f.t), f.t);
+  // 7. → on an unanswered question says why it waits, on screen and in a live region; answered, → goes on
+  await page.evaluate(() => window.__lesson.go(2)); await page.waitForTimeout(150);
+  await page.focus('#askq'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150);
+  const kh = await page.evaluate(() => { const h = document.querySelector('.ask .keyhint'); return h && { t: h.textContent, role: h.getAttribute('role'), shown: h.getBoundingClientRect().height > 0 && getComputedStyle(h).visibility !== 'hidden' }; });
+  ok('k3 7: → on an unanswered question shows and announces "Answer the question to go on"', kh && /^Answer the question to go on\./.test(kh.t) && kh.role === 'status' && kh.shown && (await step(page)) === 3, JSON.stringify(kh));
+  await page.click('.ask .choices button[data-j="1"]'); await page.waitForTimeout(150);
+  ok('k3 7: the hint goes once the question is answered', !(await page.$('.ask .keyhint')));
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200);
+  ok('k3 7: answered, → in the question card goes on', (await step(page)) === 4, String(await step(page)));
+  // 6. a close note takes the focus, so a screen reader reads it and a second Enter types nothing
+  await submit('52');
+  f = await fb();
+  ok('k3 6: Watch, after a close note the focus is on the note', /^Close/.test(f.t.trim()) && await page.evaluate(() => document.activeElement && document.activeElement.matches('.ask .fb')), `${f.t} · focus ${await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 60))}`);
+  // 4. a unit's own picture styles win over player.css (text, and a class)
+  await page.evaluate(() => window.__lesson.go(4)); await page.waitForTimeout(200);
+  const ps = await page.evaluate(() => ['.plain', '.mine'].map(s => { const c = getComputedStyle(document.querySelector('.pic svg ' + s)); return [c.fontSize, c.fill, c.fontFamily]; }));
+  ok('k3 4: a picture\'s own <style> wins over player.css', ps[0][0] === '22px' && ps[1][0] === '31px' && ps[1][1] === 'rgb(1, 2, 3)' && /monospace/.test(ps[1][2]), JSON.stringify(ps));
+  ok('k3: Watch fixture, no page or console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close(); }
+{ const PR = 'docs/lessons/player/test/fixture/k3-practice.html';
+  const openP = async q => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + PR + q); await page.waitForSelector('form.final input'); return { page, ctx, errors }; };
+  const submit = async (page, v) => { await page.fill('form.final input', v); await page.click('form.final button[type=submit]'); await page.waitForTimeout(150); };
+  const fbp = page => page.$eval('.item .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad') }));
+  let { page, ctx, errors } = await openP('?skill=k3.thrust');
+  // 5. a hidden line stays hidden whatever display the page gives it
+  ok('k3 5: a hidden "Next review" line is not displayed, whatever the page CSS says', await page.$eval('#due', e => getComputedStyle(e).display) === 'none');
+  ok('k3 5: JetPractice.nextReview() is null with nothing mastered', await page.evaluate(() => window.JetPractice.nextReview && window.JetPractice.nextReview() === null));
+  ok('k3 5: JetPractice.nextReview() gives the date of the next review', await page.evaluate(() => { const s = window.JetPractice.skill('k3.thrust'); s.mastered = true; s.due = Date.now() + 3 * 864e5; const r = window.JetPractice.nextReview(); s.mastered = false; return r && r.text; }) === 'in 3 days, 1 skill');
+  await submit(page, '9.504 N');
+  let f = await fbp(page);
+  ok('k3 1: Practise, "9.504 N" for a kN answer is marked wrong, naming both units', f.bad && /That is in N, but the answer is in kN/.test(f.t), f.t);
+  await submit(page, '9.5');
+  f = await fbp(page);
+  ok('k3 6: Practise, after a close note the focus is on the note', /^Close/.test(f.t.trim()) && await page.evaluate(() => document.activeElement && document.activeElement.matches('.item .fb')), f.t);
+  ok('k3: Practise fixture, no page errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+  ({ page, ctx, errors } = await openP('?skill=k3.derive'));
+  await submit(page, 'm*(Vj - Vo)');
+  f = await fbp(page);
+  ok('k3 3: Practise, a thrust formula never gets m1\'s P/ṁ note, and "Vo" for V₀ is named', !/P\/ṁ/.test(f.t) && /V₀ ends in a zero, not the letter o/.test(f.t), f.t);
+  await ctx.close(); }
+
 /* (i) real lessons load clean and step through every step */
 for (const url of ['modules/05-turbomachinery/lessons/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
   const { page, ctx, errors } = await open(url);

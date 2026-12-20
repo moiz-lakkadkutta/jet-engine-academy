@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+  [hidden]{display:none!important}   /* K3: hidden always wins over a display rule, so a hidden line ("Next review: .") never shows */
   html{height:100%}
   body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--f-ui);font-size:var(--fs-body);display:grid;grid-template-rows:auto auto 1fr auto auto;min-height:100%}
   button,input{font:inherit}
@@ -125,10 +126,11 @@
   @media (min-width:1100px) and (max-height:899px){.pic:has(> svg[data-stage="fan"]){width:min(900px,92%)}}
   .pic[hidden]{display:none}
   .pic svg{width:100%;height:auto}
-  .pic svg text{fill:var(--ink);font-family:var(--f-ui);font-size:15px}
-  .pic svg .serif{font-family:var(--f-serif);font-style:italic;font-size:20px}
-  .pic svg .acc{fill:var(--accent-text)}
-  .pic svg .dim{fill:var(--ink-3)}
+  /* picture text defaults, at the lowest weight (K3): a unit's own <style> in its svg (text, .lbl, .mono) always wins */
+  :where(.pic svg) text{fill:var(--ink);font-family:var(--f-ui);font-size:15px}
+  :where(.pic svg) .serif{font-family:var(--f-serif);font-style:italic;font-size:20px}
+  :where(.pic svg) .acc{fill:var(--accent-text)}
+  :where(.pic svg) .dim{fill:var(--ink-3)}
   .board:empty,.board.off{display:none}
   .end{width:100%;max-width:720px}
   .end h2{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0 0 var(--sp-3)}
@@ -140,6 +142,7 @@
   header a:hover{color:var(--ink)}
   /* v2 */
   .caption.quiet{display:none}
+  .ask .keyhint{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-2)}
   .ask .kick{margin:0 0 var(--sp-2);font-size:var(--fs-min);text-transform:uppercase;letter-spacing:.08em;color:var(--s-ink-2)}
   .ask .formula input{width:min(26em,100%);font-family:var(--f-mono)}
   .ask .vars{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-2)}

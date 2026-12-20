@@ -97,6 +97,16 @@ try {
   }
   writeFileSync(root + CHECK, goodCheck);
 
+  // 6. a type of problem with only easy problems (f1's round-1 Blocker): every m1.dh problem marked easy fails SKILL_TYPE_ALL_EASY, and cannot be waived
+  edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => Object.assign(g0(r, o), { easy: true }); }$1"));
+  r = check(); t(r.code === 1 && has(r, 'SKILL_TYPE_ALL_EASY') && /m1\.dh/.test(r.out.split('\n').find(l => l.startsWith('FAIL [SKILL_TYPE_ALL_EASY]')) || ''), '6. a type with only easy problems fails SKILL_TYPE_ALL_EASY, naming the skill');
+  setAllow({ ...allow(), SKILL_TYPE_ALL_EASY: { 'm1.dh': 'planted: trying to waive an unmasterable skill' } });
+  r = check(); t(r.code === 1 && has(r, 'SKILL_TYPE_ALL_EASY') && has(r, 'ALLOW_BAD'), '6. SKILL_TYPE_ALL_EASY cannot be waived');
+  restore(M1 + 'skills.js', M1 + 'check-allow.json');
+  edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; let n = 0; S['m1.dh'].gen = (r, o) => { const p = g0(r, o); if (n++ % 2) p.easy = true; return p; }; }$1"));
+  r = check(); t(!has(r, 'SKILL_TYPE_ALL_EASY') && r.out.includes('4500 practice problems'), '6. easy problems are fine while every type keeps one that is not easy (every other m1.dh problem easy)');
+  restore(M1 + 'skills.js');
+
   // 2 and 3: lane-diff in a real git repo: a lane's own waiver, and symlinks, fail
   const g = tmp + '/git/', git = (...a) => execFileSync('git', a, { cwd: g, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   mkdirSync(g + 'tools', { recursive: true }); cpSync(REPO + 'tools/lane-diff.mjs', g + 'tools/lane-diff.mjs');
