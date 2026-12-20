@@ -1,5 +1,7 @@
 # Foundations: build notes
 
+> **History note (2026-12-20):** this file is kept as a record. ESN 011's numbers on the page and in the notebooks have since moved to JetRef (`kit/reference/`) in Lanes 2a and 2b, so figures quoted here (for example the 3.0 m fan, 2.5 kg/s take-off fuel and the 20.27/D² + 1.5 D cost) may no longer match. JetRef and the built page are the source of truth.
+
 Built against `design/spec.md`. This file records what was built, every deviation from the spec and why, the test results, the screenshots reviewed, and the known risks.
 
 ## What was built
