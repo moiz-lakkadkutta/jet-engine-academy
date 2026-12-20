@@ -1,7 +1,7 @@
 /* m1 pictures · the opening scene (lane E) and the closing one. Step pictures: P.hook (step 1) and P.end (step 14). */
 (function () {
 'use strict';
-const LP = window.LP, M = window.M1, f = LP.f, P = window.M1P = window.M1P || {};
+const LP = window.LP, M = window.M1, f = LP.f, P = window.M1P = window.M1P || {}, JP = window.JetPics;
 const MW = M.P / 1e6;
 /* HOOK (owner, 2026-12-18: "the first slide lost me"; style: Kurzgesagt, 3Blue1Brown). A drawn high-bypass turbofan, cut
    open along its axis: nacelle, spinner, fan, booster, compressor, combustor, turbines, the bypass duct with its outlet
@@ -19,7 +19,7 @@ const MW = M.P / 1e6;
    Cost: one clock drives every particle and the fan (a registered custom property, --hkt, inherited); one counter;
    one animation per tile of cars. Reduced motion: still dots, a speed streak behind each straight-moving dot, and the
    fan's speed in rpm (calc's N1). */
-const CSS_ONCE = `@property --hkt{syntax:'&lt;number>';inherits:true;initial-value:0}@property --hkn{syntax:'&lt;integer>';inherits:false;initial-value:0}@property --hki{syntax:'&lt;integer>';inherits:false;initial-value:0}@property --hkd{syntax:'&lt;integer>';inherits:false;initial-value:0}`;
+const CSS_ONCE = `@property --hkt{syntax:'&lt;number>';inherits:true;initial-value:0}${JP.counterProps('hk')}`;   // the clock, then the counter's (JetPics)
 /* END (step 14, P.end): the payoff. Back to step 1's engine, its power now explained: the fan and its 40.5 MW, and under
    it the three things the one equation set, one after another while sentence 0 says them: the swirl (a small front ring,
    turning clockwise, and Vθ₂), the angles (the tip's two triangles to scale, W₁ at β₁ and W₂ at β₂ on the same Cx and U)
@@ -49,7 +49,7 @@ const END = (() => {
     ${txt(cs[2] + 54, ['limit', `W₂/W₁ ${f(T.DH, 2)}`])}<text x="${cs[2] + 54}" y="${py + 72}" class="wt">rule ≈ ${f(M.A.DH_MIN, 2)}</text>`;
   /* the LP turbine in the half-size engine (step 1 draws its rows at x 246-285, radius 25-41), ringed in sentence 1 */
   const lt = E([265.5, 170]), lr = E([290, 170 - 46]);
-  const body = `<defs><marker id="hkah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+  const body = `${JP.ARROW('hkah', 4.5)}
   <text x="${W - 4}" y="34" text-anchor="end" class="mw">${f(MW, 1)} MW</text><text x="${W - 4}" y="58" text-anchor="end">into the bypass air</text>
   <g data-at="0" class="end"><g class="e1">${swirl}</g><g class="e2">${ang}</g><g class="e3">${gauge}</g></g>
   <g data-at="1" class="end nx"><ellipse cx="${lt[0]}" cy="${lt[1]}" rx="${r1(lr[0] - lt[0])}" ry="${r1(lt[1] - lr[1])}" class="lp"/><line x1="${r1(lr[0] + 2)}" y1="${lt[1]}" x2="190" y2="82" class="ld"/>
@@ -67,9 +67,7 @@ const END = (() => {
 })();
 const HOOK = (o = {}) => {
   const ax = 170, r1 = v => +v.toFixed(1);
-  const pt = (s, x, r) => `${r1(x)} ${r1(ax - s * r)}`;                       // (axial x, radius r) → the page; s = 1 top half, −1 bottom
-  const D = (s, ...a) => a.map(v => typeof v === 'string' ? v : pt(s, v[0], v[1])).join(' ');
-  const lerp = (tab, x) => { for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const [x0, y0] = tab[i - 1], [x1, y1] = tab[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return tab[tab.length - 1][1]; };
+  const { D, both } = JP.side(ax), lerp = JP.lerp;                            // JetPics: (axial x, radius r) → the page; s = 1 top half, −1 bottom
   /* the core's flow path: outer wall Ro, inner wall Ri (radius against x); the bypass duct's outer wall (the nacelle) */
   const Ro = [[110, 44], [140, 41], [200, 34], [205, 38], [229, 38], [234, 34], [242, 34], [292, 41], [306, 40]];
   const Ri = [[110, 28], [140, 28], [200, 27], [205, 24], [229, 24], [242, 27], [292, 25]];
@@ -81,7 +79,7 @@ const HOOK = (o = {}) => {
   const BYP = [61, 69], KC = 2, KB = Math.round(M.BPR * KC / 2), VB = 136, VC = 108.8, LAMB = VB / KB, LAMC = VC / KC;
   /* dots on a path: a dash pattern of round dots, k of them pass a point per clock cycle; off continues an earlier piece */
   const dots = (d, cls, lam, k, off = 0) => `<path d="${d}" class="${cls}" style="stroke-dasharray:.01 ${r1(lam)};stroke-dashoffset:calc(${r1(off)}px - var(--hkt) * ${r1(k * lam)}px)"/>`;
-  const line = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r1(x)} ${r1(y)}`).join('');
+  const line = JP.polyline;
   /* the swirl: the bypass air corkscrews round the OUTSIDE of the core cowl, in the duct, two turns from the fan to the vanes
      (four strands a quarter turn apart, at mid-duct). Seen from the side, a little obliquely: y = ax − r cos θ,
      depth z = sin θ, and the near side leans downstream. Only what is in the duct is drawn solid: seen above or below the
@@ -113,7 +111,6 @@ const HOOK = (o = {}) => {
     + [146, 153, 160, 167, 174, 181, 188, 195].map((x, i) => row(x, 3, i % 2 ? 'st' : 'ro')).join('')            // high-pressure compressor
     + row(231, 3, 'st') + row(237, 3.5, 'rh')                                                                       // high-pressure turbine
     + [246, 253, 260, 267, 274, 281].map((x, i) => row(x, 4, i % 2 ? 'st' : 'rl')).join('');                     // low-pressure turbine
-  const both = (...a) => [1, -1].map(s => D(s, ...a)).join('');
   const nac = both('M', [24, 80], 'Q', [26, 90], [54, 91], 'C', [120, 93], [200, 85], [252, 70.4], 'L', [224, 72], 'L', [106, 76.5], 'L', [80, 76.5], 'Q', [46, 75], [34, 74.5], 'Q', [25, 75], [24, 80], 'Z');
   const cowl = both('M', [108, 45], 'Q', [124, 55], [160, 55], 'C', [232, 55], [282, 49], [306, 40.6], ...Ro.slice().reverse().flatMap(p => ['L', p]), 'Z');
   const hub = both('M', [86, 27], ...Ri.flatMap(p => ['L', p]), 'Q', [318, 18], [350, 0], 'L', [86, 0], 'Z');
@@ -127,8 +124,8 @@ const HOOK = (o = {}) => {
   const tail = (x, y, k) => `<line x1="${r1(x - 4 - k)}" y1="${r1(y)}" x2="${r1(x - 4)}" y2="${r1(y)}"/>`;
   const streaks = [1, -1].map(s => BYP.map(r => [1, 2, 3, 4].map(k => tail(4 + k * LAMB, ax - s * r, 6)).join('')
       + [1, 2, 3, 4, 5, 6, 7].map(k => { const x = OGV + 8 + k * LAMB, rr = x < 252 ? r - 4 * (x - OGV - 8) / (252 - OGV - 8) : r - 4 - 2 * (x - 252) / 84; return tail(x, ax - s * rr, 8); }).join('')).join('')).join('');
-  /* the counter: counts 0 → calc's power, tenths of a MW, in HTML (a CSS counter); its resting value is the calc value */
-  const N10 = Math.round(MW * 10), canCount = `${Math.floor(N10 / 10)}.${N10 % 10}` === f(MW, 1);
+  /* the counter (JetPics.counter): counts 0 → calc's power, tenths of a MW, in HTML (a CSS counter); its resting value is
+     the calc value, or a still text when the count cannot spell it */
   /* the cars: one per CAR_KW, in tiles of ten: each tile is one car big enough to read as a car (a second, fainter car
      behind it says "a stack"), 11 tiles a row; the last tile is the rest, a car cut to rest/10 of its length over a faint
      whole one. They land in three waves, one animation per tile */
@@ -165,8 +162,7 @@ const HOOK = (o = {}) => {
   .hook .px{stroke:var(--tri-1,var(--ink));stroke-width:5.5}.hook .c0{stroke:var(--tri-1,var(--ink));stroke-width:3.6;stroke-opacity:.6}.hook .c1{stroke:var(--temp-4);stroke-width:4.5}
   .hook .ld{stroke:var(--tri-2,var(--ink-2));stroke-width:1.5}.hook .rm{display:none}.hook .rm line{stroke:var(--tri-2,var(--ink-2));stroke-width:2;stroke-opacity:.7;stroke-linecap:round}
   @media (prefers-reduced-motion:reduce){.hook .rm{display:inline}}
-  .hkmw{font:600 38px/44px var(--f-mono,var(--f-ui));color:var(--tri-1,var(--ink));text-align:right;white-space:nowrap;--hkn:var(--hkto);--hki:calc((var(--hkn) - 5) / 10);--hkd:calc(var(--hkn) - var(--hki) * 10);counter-reset:hki var(--hki) hkd var(--hkd)}
-  .hkmw::after{content:counter(hki) "." counter(hkd) "\\a0MW"}.at .hkmw{animation:hkcount 2.4s cubic-bezier(.2,.75,.3,1) .25s backwards}@keyframes hkcount{from{--hkn:0}}
+  ${JP.counterCss({ prefix: 'hk', decimals: 1, unit: 'MW', sep: '\n  ' })}
   .hkcb{fill:var(--tri-2,var(--ink-2))}.hkcw{fill:var(--stage,var(--surface))}.hkwh{fill:var(--tri-1,var(--ink))}.hkbk{opacity:.3}.hook .cars.at>use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
   .hook .at text.q{animation:hkq 1.6s ease-in-out .2s 2}@keyframes hkq{50%{opacity:.35}}.hook .hkwf{display:none}
   @media (min-width:1024px) and (min-height:521px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hkc{text-anchor:middle;translate:-89px 0}.hkmw{text-align:center}.hook .hknf{display:none}.hook .hkwf{display:inline}}${o.end ? END.css : ''}</style>
@@ -184,7 +180,7 @@ const HOOK = (o = {}) => {
   <g data-at="0"><line x1="93" y1="${ax + 98}" x2="93" y2="${ax + 66}" class="ld"/><text x="97" y="${ax + 116}" text-anchor="end">fan</text><text x="97" y="${ax + 140}" text-anchor="end" class="rm">${f(M.N1, 0)} rpm</text>
    <text x="372" y="${ax + 6}" text-anchor="middle">core</text>
    <text x="394" y="${ax + 116}" text-anchor="end">bypass air: ${f(M.BPR)} kg round the core</text><text x="394" y="${ax + 140}" text-anchor="end">for every 1 kg in it</text></g>
-  <g data-at="0" class="hkw" style="${wv(PC - 305, WY - 2)}">${canCount ? `<foreignObject x="214" y="2" width="182" height="44"><div xmlns="http://www.w3.org/1999/xhtml" class="hkmw" style="--hkto:${N10}"></div></foreignObject>` : `<text x="394" y="40" text-anchor="end" class="hkc" style="font:600 38px var(--f-mono,var(--f-ui));fill:var(--tri-1,var(--ink))">${f(MW, 1)} MW</text>`}
+  <g data-at="0" class="hkw" style="${wv(PC - 305, WY - 2)}">${JP.counter({ prefix: 'hk', x: 214, y: 2, w: 182, h: 44, value: MW, decimals: 1, text: f(MW, 1), fallback: `<text x="394" y="40" text-anchor="end" class="hkc" style="font:600 38px var(--f-mono,var(--f-ui));fill:var(--tri-1,var(--ink))">${f(MW, 1)} MW</text>` })}
    <text x="394" y="66" text-anchor="end" class="hkc">into the bypass air alone</text></g>
   <g data-at="2"><text x="374" y="${ax - 35}" text-anchor="middle" class="q">?</text></g>
   <g data-at="1" class="hkw" style="${wv(PC - 200, WY + 142 - cy0)}"><text x="200" y="${cy0 - 38}" text-anchor="middle">≈ ${f(M.cars)} car engines at full power,</text><text x="200" y="${cy0 - 13}" text-anchor="middle">${f(M.A.CAR_KW)} kW each · one tile = ten cars</text></g>

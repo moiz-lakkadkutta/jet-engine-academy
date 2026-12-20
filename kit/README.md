@@ -32,6 +32,52 @@ UI and test layers sit beside these. The rules for using the UI layer are in `DE
 | `story/story.js`, `story/story.css` | `JetStory` | the story spine from `design/story.md`, word for word: chapter order, roles, traveller lines, openers, closers and simulator banners. `JetStory.opener(el, key)`, `closer(el, key)`, `chapter(key)`; relative links; a traveller line is signed when every concept of its module is in `jet-tree-learned`. `node kit/story/test.js` checks it against story.md and tree.json. Story numbers that disagree with JetRef: `story/STORY-NUMBERS.md` |
 | `course/course.js`, `course/concepts.js` | `JetCourse`, `JetConcepts` | the course: page registry (repo path, GitHub Pages URL, claude.ai preview), story order with previous/next and related simulator, concept deep links, the `#jp=` progress code (data only, 8 KB cap, whitelisted against concepts.js, null-prototype merges) merged as a union into `jet-tree-learned`, the `#deck=` pass-through. concepts.js is generated from tree.json by `node tools/course.mjs`. Plan and decisions: `course/PLAN.md` |
 | `ui/coursebar.js`, `ui/coursebar.css` | `JetCourseBar` | the course bar (DESIGN.md §6) and the progress-code dialog; in `<head>` after story.js, concepts.js and course.js, it merges the page's fragment before the page reads progress. Mounts on `<html data-course-page="<id>">` |
+| `lesson/pics.js` | `JetPics` | the shared lesson pictures library: the arrowhead and picture style, the q1 revealed label, velocity triangles, the de Haller gauge, the counter, the fan, the duct, streams, the control-volume box, the nozzle exit and the JetTemp thermometer. See "Pictures library (JetPics)" below |
+
+## Pictures library (JetPics)
+
+`kit/lesson/pics.js` (`window.JetPics`) holds the drawing parts that more than one lesson unit needs. A unit's `pics/*.js` draw their step pictures from it instead of keeping private copies. It is a plain script with no modules and no DOM, so it runs in the browser and in the node vm contexts that `docs/lessons/check.mjs`, the voice tools and the unit tests use. The test is `node kit/lesson/test/pics.test.mjs`.
+
+**Every primitive** returns an SVG string: an element or a `<g>` to compose into one `<svg>`, or a whole picture through `svg(body, o)`. It takes one options object. Numbers are passed in: the library holds no ESN 011 number (those come from JetRef and the unit's `calc.js`). `o.at` and `o.hi` become `data-at` and `data-hi`, the player's voice-synced build and highlight. A composite also takes them per part, as `{ part: n }`. Parts use the shared classes from `PICSTYLE` (`.k` labels and outlines, `.n` the neutral ink, `.a` the accent, only for what the voice is on now) and the quantity colours by `data-q` (`blade`, `swirl`, `axial`, `rel`). The library has no colour literal: colours are tokens, and every temperature fill comes from JetTemp.
+
+| Name | What |
+|---|---|
+| `AHEAD`, `ASTROKE`, `ARROWM(id, head)`, `ARROW(id, head)` | the one arrowhead: marker `AHEAD` × the stroke, vectors at `ASTROKE`, so every head is 18 px |
+| `PICSTYLE`, `PARTSTYLE` | the picture style (m1's, unchanged) and the style of the other parts (quantity colours, arcs, blades) |
+| `REVEAL`, `ASKED`, `ANSWERED`, `revealed(h)`, `asked(h)`, `revealCss(scope, name)` | the q1 revealed label (below) |
+| `cue(h, o)`, `vec(p1, p2, o)`, `label(x, y, text, o)`, `angle(v, r, a0, a1, o)` | a cue group, a vector with the arrowhead, a text, an angle arc with its label (`o.k` data-k for morphs, `o.q` data-q) |
+| `triGeom(o)`, `triangle(o)` | velocity triangles to scale: the geometry as data, and an inlet (Cx, U, W₁) and exit (W₂, Wθ₂, Vθ₂, V₂) drawing |
+| `gauge(o)`, `gaugeAngle(v, o)`, `gaugeCss(scope)` | a de Haller-style half-circle gauge: track, ticks, needle, limit zone and tick, the limit's words, the readout |
+| `counter(o)`, `counterProps(prefix)`, `counterCss(o)` | a number that counts up in CSS on its sentence, with a still fallback when the count cannot spell the value |
+| `spin(dur, h, cls)`, `fanBlades(o)`, `fan(o)` | the fan from the front: casing, wide-chord blades turning clockwise, the air (`o.inner`), the hub |
+| `lerp(tab, x)`, `polyline(pts)`, `side(ax)`, `duct(o)` | a machine cut along its axis, from (x, radius) tables: mirrored walls, a flow path |
+| `streams(o)` | an engine side view with the inlet, bypass and core jets as speed arrows to one scale |
+| `cvBox(o)` | a control volume: a dashed box, labelled in and out arrows (mass, momentum, energy), work and heat arrows |
+| `nozzleExit(o)` | a nozzle's exit plane: the exit pressure against the ambient pressure, arrows to one scale |
+| `thermometer(o)` | a JetTemp thermometer: column and bulb filled `JetTemp.css(T)`, the JetTemp scale beside it with the shared legend's ticks (`JetTemp.legendModel`), the value by `JetTemp.fmt` |
+| `svg(body, o)` | a whole picture: `<svg>` with the arrowhead, `PICSTYLE` and `PARTSTYLE` |
+
+Each function's options are documented where it is defined in `pics.js`.
+
+**Loading.** A unit page loads the library after `calc.js` and before its own `pics/`:
+
+```html
+<script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script>
+```
+
+`kit/ui/temp.js` is needed only by `thermometer()`, which reads `JetTemp` when it is called (or `o.JetTemp`), not when the library loads. Load both anyway, so that node sees the same order: `unitScripts()` in `kit/lesson/paths.mjs` loads `kit/ui/temp.js` and `kit/lesson/pics.js` (its `PICS_SCRIPTS`) before the pictures of every unit that has a `pics/` folder.
+
+**The q1 revealed label.** This is a contract with the player (`docs/lessons/player/player.js`, "The answer reward"). Any element with class `q1` (`JetPics.REVEAL`) inside a picture stays hidden until the step's question is answered. Then it shows, swelling in unless the learner prefers reduced motion. An element with class `q0` (`JetPics.ASKED`) shows until the answer and then goes, so a "Vθ₂ = ?" can become the value. The trigger is the player's selector `JetPics.ANSWERED` (`.pic:has(~ .ask .go:not([hidden]))`: the ask's Continue button is showing). A picture uses the contract like this:
+
+1. Its root carries a scope class, for example `<svg class="cas">`.
+2. Its `<style>` carries `JetPics.revealCss('.cas', 'casswell')`. The second argument names the swell's keyframes, which must be unique to that family of pictures.
+3. It wraps the parts with `revealed(h)` and `asked(h)`, or puts `class="q1"` on a label.
+
+A picture whose label would give the answer away also sets `data-label-done` on its `<svg>` (player.js `picAlt`).
+
+**Asking for a new primitive.** A lane that needs a drawing part other units will need lists it in its unit brief, under "New pics primitives", as `JetPics` names. The conductor adds it here, with a test in `kit/lesson/test/pics.test.mjs`, before the lane starts. A lane never edits `kit/lesson/pics.js`. Until the primitive lands, the lane draws it in its own `pics/` and says so under "Also changed". If a lane finds that a primitive needs a new option, it asks through a kit change request (`CREW.md`). A change to a primitive must not change what an existing unit draws: m1's pictures are checked byte for byte.
 
 ## Two levels of physics, on purpose
 

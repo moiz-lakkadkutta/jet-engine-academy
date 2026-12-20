@@ -9,7 +9,7 @@
    about the tip, so the two share one set of coordinates; P._cas hands pics/fan.js what it needs. */
 (function () {
 'use strict';
-const LP = window.LP, M = window.M1, T = M.T, f = LP.f, P = window.M1P = window.M1P || {};
+const LP = window.LP, M = window.M1, T = M.T, f = LP.f, P = window.M1P = window.M1P || {}, JP = window.JetPics;
 const R = Math.PI / 180, s = 0.3, pitch = 100, LE = [140, 200], Cx = M.Cx;   // s: px per m/s; one blade's axial chord and the pitch, px
 const F = v => f(v, 1), n1 = v => +v.toFixed(1), pt = ([x, y]) => `${n1(x)} ${n1(y)}`;
 
@@ -30,10 +30,7 @@ const B0 = blade(T, LE[0], LE[1]), TE = B0.te;   // the blade the triangles sit 
 /* the triangles, to scale. Inlet: Cx along the axis into the leading edge, U down from its tail, W₁ from U's head up
    into the leading edge (U + W₁ = V₁ = Cx). Exit: W₂ leaves the trailing edge at β₂; from its head U runs down, split by
    the axis line into the relative swirl Wθ₂ (above) and the swirl Vθ₂ (below); V₂ = W₂ + U. */
-const tri = t => {
-  const q = [LE[0] - Cx * s, LE[1]], qu = [q[0], LE[1] + t.U * s], ex = TE[0] + Cx * s;
-  return { q, qu, ex, h: [ex, TE[1] - t.Wt * s], k: [ex, TE[1] + t.Vt * s], a2: Math.atan(t.Vt / Cx) / R };
-};
+const tri = t => JP.triGeom({ le: LE, te: TE, Cx, s, U: t.U, Vt: t.Vt, Wt: t.Wt });   // JetPics: q, qu, ex, h, k, a2
 const G = tri(T);
 /* the exit's U, twice: a bracket just right of the Wθ₂ and Vθ₂ arrows, from W₂'s head (h) to V₂'s (k), that reads as
    their sum (both are lengths along U), and beside it U itself as a blue arrow pointing the way the blade moves, from h
@@ -43,12 +40,13 @@ const BX = G.ex + 10, UX = BX + 14, LX = UX + 12;
 const brk = g => { const m = (g.h[1] + g.k[1]) / 2; return `M${n1(BX - 6)} ${n1(g.h[1])}H${n1(BX)}V${n1(m - 6)}L${n1(BX + 6)} ${n1(m)}L${n1(BX)} ${n1(m + 6)}V${n1(g.k[1])}H${n1(BX - 6)}`; };
 
 /* parts */
-const ln = (k, q, [x1, y1], [x2, y2], ex = '') => `<line data-k="${k}"${q ? ` data-q="${q}"` : ''} x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" marker-end="url(#cah)"${ex}/>`;
-const tx = (k, q, x, y, t, ex = '') => `<text data-k="${k}"${q ? ` data-q="${q}"` : ''} x="${n1(x)}" y="${n1(y)}"${ex}>${t}</text>`;
-const cue = (o, k, h) => { const at = o.at && o.at[k], hi = o.hi && o.hi[k]; return at == null && hi == null ? h : `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`; };
-/* an angle arc at the vertex v from the direction a0 to a1 (degrees, screen: 0 = right, 90 = down) */
-const arc = (k, q, v, r, a0, a1, lab, lp) => { const p = (a, rr = r) => [v[0] + rr * Math.cos(a * R), v[1] + rr * Math.sin(a * R)], m = lp || p((a0 + a1) / 2, r + 13);   // lp: the label's place, when the middle of the arc is too tight
-  return `<path data-k="${k}"${q ? ` data-q="${q}"` : ''} class="arc" d="M${pt(p(a0))}A${r} ${r} 0 0 ${a1 > a0 ? 1 : 0} ${pt(p(a1))}"/>${tx(k + 't', q, m[0], m[1] + 6, lab, ' text-anchor="middle"')}`; };
+/* the parts, from JetPics: a keyed vector (the arrowhead cah), a keyed text, a part's cue, an angle arc at the vertex v
+   from the direction a0 to a1 (degrees, screen: 0 = right, 90 = down; lp: the label's place, when the middle of the arc
+   is too tight) */
+const ln = (k, q, p1, p2, ex = '') => JP.vec(p1, p2, { k, q, marker: 'cah', ex });
+const tx = (k, q, x, y, t, ex = '') => JP.label(x, y, t, { k, q, ex });
+const cue = (o, k, h) => JP.cue(h, { at: o.at && o.at[k], hi: o.hi && o.hi[k] });
+const arc = (k, q, v, r, a0, a1, lab, lp) => JP.angle(v, r, a0, a1, { k, q, label: lab, lp });
 const UBR = () => `<path data-k="ubr" data-q="blade" class="ubr" d="${brk(G)}"/>${ln('ue', 'blade', [UX, G.h[1]], [UX, G.k[1]])}`;
 /* the exit's labels, one column right of U, top to bottom: W₂ at its head, a free line for β₂'s value (step 11 fills it
    once answered), Wθ₂, U, Vθ₂ at its head; Wθ₂ = U − Vθ₂ under the column, its symbols in their quantities' colours */
@@ -57,10 +55,8 @@ const qs = (q, t) => `<tspan data-q="${q}">${t}</tspan>`;
 const WTEQ = (k = 'wteq') => `<text data-k="${k}" class="cap" x="${n1(G.ex - 14)}" y="${n1(EL.eq)}">${qs('rel', 'Wθ₂')} = ${qs('blade', 'U')} − ${qs('swirl', 'Vθ₂')}</text>`;
 /* an answer landing in the picture (the player's DONE hook: the ask's Continue shows once it is answered): the question
    part (.q0) goes, the answer (.q1) swells in. Reduced motion: it is simply there. */
-const DONE = '.pic:has(~ .ask .go:not([hidden])) .cas';
-const ANSCSS = `.cas .q1{display:none}${DONE} .q0{display:none}${DONE} .q1{display:inline}
-@media (prefers-reduced-motion:no-preference){${DONE} .q1{animation:casswell .9s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:0 50%}}
-@keyframes casswell{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.25)}100%{transform:scale(1)}}`;
+const DONE = JP.ANSWERED + ' .cas';
+const ANSCSS = JP.revealCss('.cas', 'casswell');   // the JetPics q1 contract: .q0 until the answer, .q1 after
 
 /* the moving things: SMIL patterns, so a loop is one animation and the frame never outgrows its picture.
    vU px/s on screen for the blade speed; the air at the same scale (Cx, W). */
@@ -148,9 +144,9 @@ const STYLE = `<style>.cas{--cas-warn:var(--temp-5);--cas-p:var(--temp-3)}.pic s
 .cas text[data-q],.cas tspan[data-q]{stroke:var(--stage)}.cas tspan[data-q=blade]{fill:var(--q-blade)}.cas tspan[data-q=swirl]{fill:var(--q-swirl)}.cas tspan[data-q=rel]{fill:var(--q-rel)}.cas .ax{stroke:var(--line);stroke-dasharray:4 5;stroke-width:1.5}.cas .lead{stroke:var(--ink-3);stroke-width:1.2}.cas .ubr{fill:none;stroke-width:1.5;stroke-linejoin:round}
 .cas .cap{fill:var(--ink-2)}.cas:has(.bf.at) .gf{opacity:0;transition:opacity .6s}.cas .frw{display:none}${LAPTOP}{.cas .frw{display:inline}.pic svg.cas text:not(.sw *),.pic svg.cas.c12 text:not(.sw *){font-size:${FSL}px!important}.cas :is([data-k=cap],.gf > .cap){transform:translateX(-60px)}}
 ${UNROLLCSS}${ANSCSS}</style>`;
-/* the arrowhead: steps 1-7's (marker 6 × 6 in stroke widths, vectors at stroke 3, so every head is 18 px), kept here
-   until the conductor's shared helper lands */
-const DEFS = `<defs><marker id="cah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>${rowPat('cblg', true)}${rowPat('cbl', false)}${dots('cdg', 'axial', 0, true)}${dots('cdb', 'rel', T.U / Cx, true)}${dots('cdx', 'rel', T.Wt / Cx, true)}</defs>`;
+/* the arrowhead: steps 1-7's, the shared one (JetPics: marker 6 × 6 in stroke widths, vectors at stroke 3, so every
+   head is 18 px) */
+const DEFS = `<defs>${JP.ARROWM('cah')}${rowPat('cblg', true)}${rowPat('cbl', false)}${dots('cdg', 'axial', 0, true)}${dots('cdb', 'rel', T.U / Cx, true)}${dots('cdx', 'rel', T.Wt / Cx, true)}</defs>`;
 
 /* the inlet triangle on the leading edge. U's words stack left of its arrow (the blade's speed, in m/s, the way it moves);
    W₁'s run under its tail, and beside them the relative Mach number: W₁ over the speed of sound in the incoming air (calc:
@@ -178,8 +174,8 @@ const SCENE = o => `<svg viewBox="0 0 392 346" data-stage="fan"${o.unroll ? ` da
 
 /* step 9: the swirl the blade must leave, asked: a stub at the trailing edge. Answered, the stub grows to the full Vθ₂ and
    the question mark becomes its value (.q0 / .q1, the DONE hook). */
-const ASK = `<g data-at="1"><line class="ax" x1="${n1(TE[0] - 4)}" y1="${n1(TE[1])}" x2="${n1(G.ex + 14)}" y2="${n1(TE[1])}"/><g class="q0">${ln('vt2', 'swirl', [G.ex, TE[1]], [G.ex, TE[1] + 22])}${tx('vt2t', 'swirl', G.ex + 12, TE[1] + 24, 'Vθ₂ = ?')}</g>
-  <g class="q1"><line data-q="swirl" x1="${n1(G.ex)}" y1="${n1(TE[1])}" x2="${n1(G.ex)}" y2="${n1(G.k[1])}" marker-end="url(#cah)"/><text data-q="swirl" x="${n1(G.ex + 12)}" y="${n1(G.k[1] + 5)}">Vθ₂ ${F(T.Vt)} m/s</text></g></g>`;
+const ASK = `<g data-at="1"><line class="ax" x1="${n1(TE[0] - 4)}" y1="${n1(TE[1])}" x2="${n1(G.ex + 14)}" y2="${n1(TE[1])}"/>${JP.asked(ln('vt2', 'swirl', [G.ex, TE[1]], [G.ex, TE[1] + 22]) + tx('vt2t', 'swirl', G.ex + 12, TE[1] + 24, 'Vθ₂ = ?'))}
+  ${JP.revealed(JP.vec([G.ex, TE[1]], G.k, { q: 'swirl', marker: 'cah' }) + JP.label(G.ex + 12, G.k[1] + 5, `Vθ₂ ${F(T.Vt)} m/s`, { q: 'swirl' }))}</g>`;
 /* steps 10-11: the exit triangle on the trailing edge, β₂ still unknown (step 11 asks it); V₂ comes at step 12. Wθ₂ is a
    full arrow up from the axis line to W₂'s head; beside it and Vθ₂, the bracket (their sum) and U (UBR). One short label
    per part in the column right of U (EL), and Wθ₂ = U − Vθ₂ under it. Answered (step 11), β₂'s question mark goes and
@@ -240,16 +236,10 @@ const GHOST = `<g class="ghost"><line data-q="rel" class="gh" x1="${pt(TE).repla
 /* the gauge (o.hi: the sentence that says 0.77 and 0.72 aloud swells the gauge and the limit): W₂/W₁ from 0.6 (left) to 1
    (right) on the upper half circle; the limit at de Haller's DH_MIN, in the warning tone, named as the rule of thumb it
    is. Its readout comes on the sentence that says the number (o.readAt), under the hub, clear of the "1". */
-const GC = [80, 118], GR = 48, gA = r => 180 + (r - 0.6) / 0.4 * 180, gP = (r, rr) => [GC[0] + rr * Math.cos(gA(r) * R), GC[1] + rr * Math.sin(gA(r) * R)];
+const GC = [80, 118], GR = 48, GMIN = 0.6, GMAX = 1, gA = r => JP.gaugeAngle(r, { min: GMIN, max: GMAX });
 const GREAD = [GC[0], GC[1] + 34];   // the readout, under the hub
-const GLT = gP(M.A.DH_MIN, GR + 8);   // the limit tick's outer end: its words above and left of it
-const GAUGE = o => `<g${o.at == null ? '' : ` data-at="${o.at}"`}${o.hi == null ? '' : ` data-hi="${o.hi}"`}><path class="gtrack" d="M${pt(gP(0.6, GR))}A${GR} ${GR} 0 0 1 ${pt(gP(1, GR))}"/>
-  ${[0.7, 0.8, 0.9].map(r => `<line class="gtick" x1="${pt(gP(r, GR - 6)).replace(' ', '" y1="')}" x2="${pt(gP(r, GR + 4)).replace(' ', '" y2="')}"/>`).join('')}
-  <text x="${n1(gP(1, GR)[0] + 8)}" y="${GC[1] - 4}" class="cap">1</text>
-  <g data-k="needle" transform="rotate(${n1(gA(T.DH))} ${GC[0]} ${GC[1]})"><g class="${o.needle || ''}" style="transform-origin:${GC[0]}px ${GC[1]}px"><line class="gneedle" x1="${GC[0]}" y1="${GC[1]}" x2="${GC[0] + GR - 4}" y2="${GC[1]}"/></g></g><circle cx="${GC[0]}" cy="${GC[1]}" r="4" class="ghub"/>
-  ${o.read || `<g class="rd"${o.readAt == null ? '' : ` data-at="${o.readAt}"`}>${tx('gread', '', GREAD[0], GREAD[1], `W₂/W₁ = ${f(T.DH, 2)}`, ' text-anchor="middle"')}</g>`}</g>
-  <g${o.limAt == null ? '' : ` data-at="${o.limAt}"`}${o.hi == null ? '' : ` data-hi="${o.hi}"`}><path data-k="gzone" class="gzone" d="M${pt(gP(0.6, GR))}A${GR} ${GR} 0 0 1 ${pt(gP(M.A.DH_MIN, GR))}"/><line data-k="glim" class="glim" x1="${pt(gP(M.A.DH_MIN, GR - 12)).replace(' ', '" y1="')}" x2="${pt(GLT).replace(' ', '" y2="')}"/>
-  ${tx('glimt', '', 4, n1(GLT[1] - 38), 'rule of thumb', ' class="lim"')}${tx('glimv', '', 4, n1(GLT[1] - 14), `≈ ${f(M.A.DH_MIN, 2)}`, ' class="lim"')}</g>`;
+const GAUGE = o => JP.gauge({ ...o, c: GC, r: GR, min: GMIN, max: GMAX, ticks: [0.7, 0.8, 0.9], value: T.DH, limit: M.A.DH_MIN, readPos: GREAD,
+  readText: `W₂/W₁ = ${f(T.DH, 2)}`, text: ['rule of thumb', `≈ ${f(M.A.DH_MIN, 2)}`], limitX: 4 });   // JetPics: the limit's words above and left of its tick
 /* the stator (OGV): vanes standing still, their leading edges on V₂'s angle α₂ (the camber line starts along V₂), turning
    the air back to the axis; its name, when it has one, between its vanes, right-aligned to them */
 const SX = 346, SY = [196, 280];

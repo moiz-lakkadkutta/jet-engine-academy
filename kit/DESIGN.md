@@ -160,6 +160,8 @@ Every temperature view shows the shared legend: `JetTemp.legend(el, { min, max, 
 - `role="img"` with an `aria-label` naming both ends in both units. Text uses `--s-ink` and `--s-ink-3`, so it follows the sheet theme.
 - `JetTemp.legendModel(opts)` returns the same legend as data, for canvas and SVG charts.
 
+**Lesson thermometers.** A lesson picture that shows a temperature as a thermometer uses `JetPics.thermometer` (`kit/lesson/pics.js`; see kit/README.md, "Pictures library (JetPics)"). Its column and bulb are filled with `JetTemp.css(T)`. Beside the tube is the JetTemp scale, with the shared legend's ticks from `JetTemp.legendModel`, and the value is labelled with `JetTemp.fmt`. A unit never draws its own temperature ramp.
+
 ### Colour-vision check
 
 The test simulates protanopia, deuteranopia and tritanopia (Machado, Oliveira and Fernandes 2009, severity 1, in linear RGB) and requires every pair of neighbouring anchors to differ by at least ΔE00 10 for every vision type. The colour maths is checked against the published CIEDE2000 test pairs (Sharma, Wu and Dalal 2005). Computed results, closest neighbours per row:
