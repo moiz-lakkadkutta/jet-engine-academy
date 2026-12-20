@@ -159,8 +159,8 @@
     var e = C.byId[st.id], f = F(), r = e.flightRange, hs = HIGH[st.id];
     var mq = { key: 'M', label: 'Flight Mach number', min: r.M[0], max: r.M[1], step: r.M[1] > 3 ? 0.1 : 0.01 };
     var h = '<div class="f"><div class="row"><label for="' + idp + '-M">Mach</label><output>' + fmt(f.M, 2) + '</output></div><input type="range" data-f="1" data-k="M" id="' + idp + '-M" min="' + mq.min + '" max="' + mq.max + '" step="' + mq.step + '" value="' + f.M + '" style="--fill:' + ((f.M - mq.min) / (mq.max - mq.min) * 100) + '%"></div>';
-    if (hs && st.corridor) h += '<div class="f"><div class="row"><span>Altitude (corridor)</span><output>' + fmt(f.alt / 1000, 1) + ' km</output></div><button class="btn" data-act="corridor" style="height:32px;margin-top:2px;font-size:14px">Set altitude myself</button></div>';
-    else h += '<div class="f"><div class="row"><label for="' + idp + '-alt">Altitude</label><output>' + fmt(f.alt / 1000, 1) + ' km</output></div><input type="range" data-f="1" data-k="alt" id="' + idp + '-alt" min="' + r.alt[0] + '" max="' + r.alt[1] + '" step="100" value="' + f.alt + '" style="--fill:' + ((f.alt - r.alt[0]) / (r.alt[1] - r.alt[0]) * 100) + '%">' + (hs ? '<button class="btn" data-act="corridor" style="height:30px;font-size:14px">Follow the corridor</button>' : '') + '</div>';
+    if (hs && st.corridor) h += '<div class="f"><div class="row"><span>Altitude (corridor)</span><output>' + fmt(f.alt / 1000, 1) + ' km</output></div><button class="btn" data-act="corridor" style="margin-top:2px;font-size:14px">Set altitude myself</button></div>';
+    else h += '<div class="f"><div class="row"><label for="' + idp + '-alt">Altitude</label><output>' + fmt(f.alt / 1000, 1) + ' km</output></div><input type="range" data-f="1" data-k="alt" id="' + idp + '-alt" min="' + r.alt[0] + '" max="' + r.alt[1] + '" step="100" value="' + f.alt + '" style="--fill:' + ((f.alt - r.alt[0]) / (r.alt[1] - r.alt[0]) * 100) + '%">' + (hs ? '<button class="btn" data-act="corridor" style="font-size:14px">Follow the corridor</button>' : '') + '</div>';
     return h;
   }
   function renderFlight() {

@@ -409,11 +409,16 @@ const FLIGHTS_PER_DAY = { short: 6, medium: 4, long: 1.2, circuits: 3 };
 const TREE = '../../knowledge-tree/index.html#concept=';
 
 // ---------------------------------------------------------------- state
+// storage can be blocked (private mode, sandboxed frames): reads give null, writes do nothing
+const store = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+};
 const S = {
   design: LM.normalizeDesign({}), ops: LM.normalizeOps({}),
-  prof: localStorage.getItem('life-prof') || 'new', lens: 'heat', cam: 'blade', theme: localStorage.getItem('life-theme') || 'dark',
+  prof: store.get('life-prof') || 'new', lens: 'heat', cam: 'blade', theme: store.get('life-theme') || 'dark',
   tab: 'material', result: null, fl: null, cursor: 0, playing: false, speed: 1, pinned: null, preset: 'baseline',
-  done: JSON.parse(localStorage.getItem('life-done') || '{}'), stab: 'results', passed: new Set(), coreOn: false
+  done: JSON.parse(store.get('life-done') || '{}'), stab: 'results', passed: new Set(), coreOn: false
 };
 document.documentElement.dataset.theme = S.theme;
 document.documentElement.dataset.prof = S.prof;
@@ -1164,7 +1169,7 @@ function runExperimentUI(id, opt) {
   if (x.judge) right = x.judge(a, b);
   else { const r = x.metric(b) / x.metric(a); right = x.opts.findIndex(op => op[1] && op[1](r)); if (right < 0) right = x.opts.length - 1; }
   expState[id] = { pick: Number(opt), right, text: x.explain(a, b) + ` (Before: ${about(a.firstRun)} flights to the first shop visit; after: ${about(b.firstRun)}.)` };
-  S.done['e_' + id] = true; localStorage.setItem('life-done', JSON.stringify(S.done));
+  S.done['e_' + id] = true; store.set('life-done', JSON.stringify(S.done));
   $('#drawerBody').innerHTML = learnHTML(); renderLearnBadge();
   const el = document.getElementById('exp_' + id); if (el) el.scrollIntoView({ block: 'nearest' });
 }
@@ -1185,7 +1190,7 @@ function checkChallenges() {
   if (!S.activeChal || !S.result) return;
   const c = CHALLENGES.find(x => x.id === S.activeChal);
   if (c && c.check(S.result) && !S.done['c_' + c.id]) {
-    S.done['c_' + c.id] = true; localStorage.setItem('life-done', JSON.stringify(S.done));
+    S.done['c_' + c.id] = true; store.set('life-done', JSON.stringify(S.done));
     setTimeout(() => toast({ sev: 'good', title: 'Challenge solved: ' + c.title, text: 'Pin this design as A, then try another challenge.', acts: [['More challenges', openLearn]] }), 200);
   }
   if (drawerKey === 'learn') $('#drawerBody').innerHTML = learnHTML();
@@ -1195,7 +1200,7 @@ $('#btnLearn').onclick = openLearn;
 
 // ---------------------------------------------------------------- misc controls
 function setProf(p) {
-  S.prof = p; document.documentElement.dataset.prof = p; localStorage.setItem('life-prof', p);
+  S.prof = p; document.documentElement.dataset.prof = p; store.set('life-prof', p);
   $$('[data-prof]').forEach(b => b.setAttribute('aria-pressed', b.dataset.prof === p));
   if (p === 'new' && S.tab === 'engine') S.tab = 'material';
   renderBuild(); if (drawerKey && drawerKey !== 'learn') openDetail(drawerKey);
@@ -1208,7 +1213,7 @@ function setStab(t) {
 }
 function pin() { S.pinned = S.result; toast({ sev: 'info', title: 'Pinned as A', text: 'Change anything: the results show the difference from A, and the timeline shows A\'s EGT margin dashed.' }); renderNow(); renderTimeline(); }
 $('#btnPin').onclick = pin;
-$('#btnTheme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; localStorage.setItem('life-theme', S.theme); renderTimeline(); setSceneTheme(); };
+$('#btnTheme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; store.set('life-theme', S.theme); renderTimeline(); setSceneTheme(); };
 $('#btnShare').onclick = () => { saveHash(); const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast({ sev: 'good', title: 'Link copied', text: 'Anyone opening it gets this exact design and flying.' }), () => toast({ sev: 'info', title: 'Copy this link', text: u })); };
 function saveHash() {
   try { const j = JSON.stringify({ d: S.design, o: S.ops }); history.replaceState(null, '', '#design=' + encodeURIComponent(btoa(unescape(encodeURIComponent(j))))); } catch (e) {}
@@ -1243,7 +1248,7 @@ function openDetailRaw(title, html) { drawerKey = 'raw'; $('#drawerTitle').textC
 
 // ---------------------------------------------------------------- intro
 function showIntro() {
-  if (localStorage.getItem('life-intro') === 'done' || /nointro/.test(location.hash)) return;
+  if (store.get('life-intro') === 'done' || /nointro/.test(location.hash)) return;
   const f = S.fl, h = f.TO.th.hot, mat = LM.BLADE_MATERIALS[S.design.blade.material];
   const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.id = 'scrim';
   const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'introH');
@@ -1269,7 +1274,7 @@ function showIntro() {
   $('#introBuild').onclick = () => { closeIntro(); setStab('build'); S.tab = 'material'; renderBuild(); };
   setTimeout(() => $('#introFly').focus(), 60);
 }
-function closeIntro() { const a = $('#intro'), b = $('#scrim'); if (a) a.remove(); if (b) b.remove(); localStorage.setItem('life-intro', 'done'); }
+function closeIntro() { const a = $('#intro'), b = $('#scrim'); if (a) a.remove(); if (b) b.remove(); store.set('life-intro', 'done'); }
 
 // ---------------------------------------------------------------- 3D
 let R3 = null;

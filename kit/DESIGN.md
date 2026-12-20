@@ -35,12 +35,33 @@ Use the tokens, never the raw values. A page that needs a value the kit lacks as
 | `--temp-0` … `--temp-6` | section 3 | temperature fills on the stage and in charts |
 | `--s-temp-0` … `--s-temp-6` | section 3 | temperature-coloured text on sheets (AA in both themes) |
 | `--ctl` | `#171b2299` | translucent controls floating on the stage |
+| `--q-blade`, `--q-swirl`, `--q-axial`, `--q-rel` | `#56b4e9`, `#e47fbd`, `#2bc49a`, `#f0e442` | quantity colours on the stage: U and ω, Vθ, Cx, W (see "Quantity colours") |
+| `--s-q-*` | light `#0068a8`, `#a8407f`, `#00704f`, `#716400`; dark as `--q-*` | the same quantities as text or lines on sheets (AA in both themes) |
 
 The accent rule means:
 - **Primary buttons are not orange.** A primary button is filled with `--s-ink` and labelled in `--sheet` (on a sheet), or filled with `--ink` and labelled in `--stage` (floating on the stage). Pages that fill primary buttons with the accent today change this in their lane.
 - **Links** are `--s-ink` with an underline, not accent text.
 - **Temperatures never use the accent.** `#ff4f00` is not in the JetTemp scale, and the test checks that no temperature colour comes within ΔE00 8 of it.
 - **Selected is never colour alone.** A selected control also carries `aria-pressed="true"`, `aria-selected="true"` or `aria-current`, and a second cue: a 2 px accent border, a check mark or bold text.
+
+### Quantity colours
+
+A flow quantity keeps one colour everywhere it appears: in a lesson picture, on the equation board, in a velocity triangle on a practice sheet.
+
+- **U and ω** use `--q-blade`, because U = ωr.
+- **Vθ** (swirl) uses `--q-swirl`.
+- **Cx** (axial) uses `--q-axial`.
+- **W** (relative to the blade) uses `--q-rel`.
+- **The absolute velocity V** stays ink.
+
+The hues are Okabe-Ito, so they stay apart under the common colour-vision deficiencies.
+
+Rules:
+- **Never colour alone.** Every coloured part still carries its symbol.
+- **Never for temperatures.** Temperatures use `--temp-*` only.
+- **The accent keeps its one meaning.** In a narrated picture it marks the part the voice is on now.
+- **On sheets, use `--s-q-*`**, which flip with the theme.
+- **Tests:** `kit/ui/test/quantity.test.js` checks that every value is AA text on the stage and on every sheet colour, and that all four are distinct. `docs/lessons/check.mjs` fails a picture whose `data-q` names a missing token.
 
 `--s-focus` (ink-coloured) is older than `--focus`. It stays only until the knowledge tree's lane moves to `--focus`; new code uses `--focus`.
 

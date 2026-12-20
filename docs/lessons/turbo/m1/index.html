@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>m1 · Euler’s equation and velocity triangles · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<link rel="stylesheet" href="../../player/player.css">
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style>
+<script src="../../../../kit/reference/reference.js"></script>
+<script src="../../player/player.js"></script>
+<script src="../../player/skills.js"></script>
+<script src="../../player/practice.js"></script>
+<script src="calc.js"></script>
+</head>
+<body>
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">m1</span> · One equation runs every fan</h1><a href="../../index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" href="../../review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions from f1, on your own. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 10 with the questions. You derive Euler’s equation yourself, then use it on ESN 011’s fan tip.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: One equation runs every fan</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (formula skills: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time (formula skills: a different formula). About 30 to 40 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: design the slowest fan that works</h2><p class="why">Predict first, then test it on a live model of ESN 011’s fan tip. About 5 min.</p><div class="mount"></div></section>
+
+  <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students. Stage shape (φ, ψ, reaction, angle-given problems, free vortex at the hub, diffusion factor), deriving stage relations, turbine triangles, working backwards from a target, and a full exam question with a work-done factor. Not needed to master the unit. About 30 to 45 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>Notation</dt><dd>In Vθ, Wθ and Cx, the θ and x are labels (which direction), not multiplied: Vθ₂ is one quantity. Some books write Cx as Vx or Ca, and V as C.</dd>
+      <dt>Stage stations 1, 2, 3</dt><dd>numbers inside one stage. Compressor or fan stage: 1 = rotor inlet, 2 = rotor exit (= stator inlet), 3 = stator exit. Turbine stage (the vanes come first): 1 = vane inlet, 2 = rotor inlet (after the vanes), 3 = rotor exit. These stage stations are not the engine stations (2 = fan face, 3 = compressor exit, and so on).</dd>
+      <dt>V</dt><dd>absolute speed of the air, seen from the ground, m/s: V = √(Cx² + Vθ²).</dd>
+      <dt>ΔVθ</dt><dd>change in swirl through the rotor, Vθ₂ − Vθ₁.</dd>
+      <dt>U</dt><dd>blade speed at the radius you look at, m/s. U = ωr.</dd>
+      <dt>ω, N</dt><dd>shaft speed: ω in radians per second, N in revolutions per minute (rpm). ω = 2πN ÷ 60.</dd>
+      <dt>Cx</dt><dd>axial speed: how fast the air moves along the engine, m/s.</dd>
+      <dt>Vθ (V theta)</dt><dd>swirl: the air’s speed around the axis, seen from the ground, m/s.</dd>
+      <dt>W, Wθ</dt><dd>the air’s speed and swirl as the moving blade sees it (relative). Compressors and fans: its size is U − Vθ. Turbines: written signed, Wθ = Vθ − U, so it can be negative.</dd>
+      <dt>α, β</dt><dd>flow angles from the axis: α as a stationary vane sees it, β as the blade sees it.</dd>
+      <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
+      <dt>ρ, A</dt><dd>air density, kg/m³, and flow area, m². ṁ = ρACx.</dd>
+      <dt>D, r, annulus</dt><dd>diameter and radius, m. The annulus is the ring the air flows through, between the hub and the tip: A = π(r<sub>tip</sub>² − r<sub>hub</sub>²).</dd>
+      <dt>P</dt><dd>power, W. P = torque × ω.</dd>
+      <dt>Δh₀ (delta h zero)</dt><dd>work per kilogram of air: the rise in total (stagnation) enthalpy, J/kg or kJ/kg. Total means measured as if the air were brought to rest. Δh₀ is the only symbol where the 0 means total. Elsewhere total is written t (Tt₁), and 0 means the free stream (T₀).</dd>
+      <dt>Tt₁, Tt₂, Pt₁</dt><dd>total (stagnation) temperature and pressure at stage station 1 or 2. Static values (Ts, or plain T and p with “static”) are what a thermometer moving with the air reads; T₀ and p₀ mean the free stream outside.</dd>
+      <dt>Textbooks</dt><dd>many write totals with a 0: T01, T02, p01. In this course those are Tt₁, Tt₂, Pt₁.</dd><!-- continuity-ok: R1 textbook bridge note -->
+      <dt>cp, γ</dt><dd>specific heat at constant pressure, J/(kg·K), and the ratio of specific heats. This unit uses cold-air values: cp and γ of air near room temperature (cp ≈ 1,004.5 J/(kg·K), γ = 1.4).</dd>
+      <dt>η</dt><dd>efficiency. Isentropic: ideal work ÷ real work for the whole compression. Polytropic: the same, step by small step.</dd>
+      <dt>FPR</dt><dd>fan pressure ratio, Pt out ÷ Pt in.</dd>
+      <dt>φ, ψ, R</dt><dd>flow coefficient Cx/U, loading Δh₀/U², degree of reaction (the rotor’s share of the stage’s static enthalpy rise).</dd>
+      <dt>σ</dt><dd>two standard meanings; the problem says which. Slip factor (radial wheels): the air leaves with less swirl than the blade angle asks for, exit swirl ≈ σU. Solidity (diffusion factor): blade chord ÷ blade spacing.</dd>
+      <dt>λ</dt><dd>work-done factor (multistage compressors), defined by Δh₀ = λUΔVθ. It corrects the mid-span (mean-line) Euler estimate for the slower air near the hub and casing walls.</dd>
+      <dt>Mid-span, section</dt><dd>a section is the blade’s cross-section at one radius; mid-span is halfway between hub and tip.</dd>
+      <dt>Repeating stage</dt><dd>a stage whose air leaves with the same speed and angle it arrived with, so the next stage is the same again.</dd>
+      <dt>IP compressor</dt><dd>intermediate-pressure compressor: the stages between the fan and the high-pressure core, on a faster shaft than the fan.</dd>
+      <dt>Boundary layer, separation, stall</dt><dd>the thin, slow layer of air next to a blade surface. If the pressure rises too fast it separates (leaves the surface); many separated blades make the stage stall: lose pressure rise.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
+      <dt>Diffusion, diffusion factor</dt><dd>in a blade passage, diffusion means slowing the flow so its pressure rises, as in a widening duct (not the mixing of gases). Lieblein’s diffusion factor DF measures how hard a blade row does it: about 0.45 at most at a rotor tip, about 0.6 elsewhere.</dd>
+      <dt>Booster, hub-to-tip ratio</dt><dd>booster: the low-pressure compressor stages behind the fan, on the fan’s shaft. Hub-to-tip ratio: hub radius ÷ tip radius.</dd>
+      <dt>Relative tip Mach number</dt><dd>the speed of the air as the blade tip sees it (W₁), divided by the speed of sound. Above 1 the flow is supersonic.</dd>
+      <dt>Shock wave</dt><dd>a very thin region where supersonic air slows suddenly and its pressure jumps. Shocks cause loss and noise.</dd>
+      <dt>Rule of thumb, sense check</dt><dd>a rule of thumb is a simple limit from experience, not an exact law. A sense check compares your answer with typical real values, to catch a mistake.</dd>
+      <dt>de Haller</dt><dd>a rule of thumb: if the blade slows the relative flow below about W₂/W₁ = 0.72, the flow tends to separate.</dd>
+      <dt>N1, HP, ISA</dt><dd>fan (low-pressure) shaft speed; high-pressure spool; International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, M = window.M1, f = window.LP.f;
+  const PRE = ['f1.tip', 'f1.rel', 'f1.units'], SKILLS = ['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont'], DEEP = ['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `At take-off, ESN 011’s fan puts ${f(M.P / 1e6, 1)} MW into its bypass air alone. One equation, Euler’s, says where that power goes, what angles the blades need and how slow the fan may spin. Work through the four parts in order; part 5 is optional exam depth.`;
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [['check', 'Check', st.done['m1.check'], st.done['m1.check'] ? 'done' : 'f1 skills, 4 min'], ['watch', 'Watch', st.done['m1.watch'], st.done['m1.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m1.design'], st.done['m1.design'] ? 'passed' : 'design task, 5 min']];
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['m1.design'];
+    if (all && !st.done['m1.mastered']) P.mark('m1.mastered');
+    const faded = st.done['m1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      <p>Exam depth (optional): ${DEEP.filter(id => P.skill(id).mastered).length} of ${DEEP.length} mastered.</p>
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  P.on(status); status();
+
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  startBtn('#check', st0['m1.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'm1.check' }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['m1.design'] ? [{ href: '#gate', label: 'Unit mastered: see your progress ›' }, { href: '#deep', label: 'Exam depth (optional) ›' }] : { href: '#do', label: 'Next: the design task ›' } }));
+  P.on(() => { const a = document.querySelector('#practise .doneall a.btn[href="#do"]'); if (a && P.state().done['m1.design']) a.parentElement.innerHTML = '<a class="btn primary" href="#gate">Unit mastered: see your progress ›</a> <a class="btn" href="#deep">Exam depth (optional) ›</a>'; });   // the card's link follows the design task even while it is open
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|deep|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });   // in that order: a finished part offers its way on first
+  startBtn('#deep', 'Start exam depth', m => P.ladder(m, DEEP, { name: 'exam depth' }));
+  // the Symbols link in the lesson header opens the key
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  const row = (k, v, u, ok) => [k, v, u, ok];
+  let doEnd = null;   // the design task's end line, rebuilt when practice changes
+  P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  startBtn('#do', st0['m1.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => P.design(m, {
+    key: 'm1.design',
+    end: doEnd = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; },
+    brief: `Today ESN 011’s fan runs at <strong>${f(M.N1)} rpm</strong> at take-off: tip diameter ${f(M.D, 2)} m, tip speed U = ${f(M.T.U, 1)} m/s, and the tip passes de Haller’s rule with W₂/W₁ = ${f(M.T.DH, 2)}.</p><p class="ctx">A slower fan would be quieter and have weaker shocks at the tip. It must still add ${f(M.dh / 1000, 2)} kJ/kg at the tip (pressure ratio ${f(M.FPR, 2)}) with the same air speed in, Cx = ${f(M.Cx, 1)} m/s. This task checks the blade tip only.</p><p class="ctx"><strong>What is the lowest fan speed at which the tip still passes de Haller’s rule of thumb (W₂/W₁ ≥ ${f(M.A.DH_MIN, 2)})?</strong></p><p class="ctx">Predict first: estimate it on paper, or reason from today’s numbers. Then test your prediction on the live model. The model’s speed moves in 10 rpm steps: give the lowest speed that passes.`,
+    predict: 'Your prediction of the lowest speed',
+    maxPredict: M.N1,
+    tooHigh: `Today’s ${f(M.N1)} rpm already passes. The question is how much <em>slower</em> the fan can go: predict a speed below ${f(M.N1)} rpm.`,
+    afterPredict: 'Now move the speed and watch W₂/W₁. The −100 and +100 buttons move it fast; −10 and +10 step it exactly.',
+    predictLow: 'Why lower fails: below the limit, the swirl needed grows quickly, because Vθ₂ = Δh₀/U and W₂ depends on U − Vθ₂.',
+    predictHigh: 'Why lower still works: the tip passes at speeds below your prediction.',
+    answer: M.Nfirst,
+    slider: { label: 'Fan speed', min: 1800, max: 3200, step: 10, value: M.N1, unit: 'rpm' },
+    model: N => { const t = M.tip(N), ok = t.DH >= M.A.DH_MIN; return { svg: M.svg(t, { out: true }),
+      short: `W₂/W₁ ${f(t.DH, 4)}: ${ok ? '✓ passes' : '✗ fails'}`,
+      summary: `W₂/W₁ ${f(t.DH, 4)}, ${ok ? 'passes the rule' : 'fails the rule'}; turning ${f(t.turn, 1)}°; relative tip Mach ${f(t.Mrel, 2)}.`, rows: [
+      row('Blade speed U', f(t.U, 1), 'm/s'), row('Swirl needed Vθ₂ = Δh₀/U', f(t.Vt, 1), 'm/s'), row('Turning β₁ − β₂', f(t.turn, 1), '°'),
+      row('de Haller W₂/W₁', f(t.DH, 4), ok ? '✓ passes' : '✗ fails the rule', ok), row('Relative tip Mach', f(t.Mrel, 2), t.Mrel > 1 ? 'supersonic' : 'subsonic')] }; },
+    ask: 'Lowest fan speed', unit: 'rpm', lo: Math.ceil(M.Nmin), hi: M.Nfirst + 5,
+    low: `At that speed W₂/W₁ is below ${f(M.A.DH_MIN, 2)}: the blade would have to slow the relative flow so much that the flow would likely separate from it. Go faster.`,
+    high: `That passes, but you can go slower. Find the lowest speed, in 10 rpm steps, where W₂/W₁ is still at least ${f(M.A.DH_MIN, 2)}.`,
+    why: `At ${f(M.Nfirst)} rpm W₂/W₁ is ${f(M.tip(M.Nfirst).DH, 4)}, just above ${f(M.A.DH_MIN, 2)}; at ${f(M.Nfirst - 10)} rpm it is ${f(M.tip(M.Nfirst - 10).DH, 4)} and fails. ESN 011 runs at ${f(M.N1)} rpm, faster than the tip alone needs, and the cost is a relative tip Mach of ${f(M.T.Mrel, 2)}: shocks, loss and noise. This task checked the tip only. Sections nearer the hub move slower, so the same work needs more swirl there; where the work is shared as a free vortex (part 5), the hub is often the hardest section for de Haller; designers usually ask the hub sections for less work. How designers share the work along the span comes in a later unit.`,
+    explain: { q: 'Below that speed, why does W₂/W₁ fall under the limit?', ans: 1, choices: ['Less air flows through, so each blade does less work', 'U falls while the swirl needed grows, so U − Vθ₂ gets small', 'W₁ rises at the slower speed, so the ratio falls'],
+      whyNot: ['The axial speed Cx was held fixed in this task, so the airflow did not change.', '', 'W₁ = √(Cx² + U²). What happens to it when U falls?'] }
+  }));
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>
