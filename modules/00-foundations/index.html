@@ -1076,7 +1076,12 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
         "url": "https://www.easa.europa.eu/en/downloads/7641/en",
         "sha256": "15b0fc64faea5545abb3853d7cc883c15aa067d6016d540e78a82973e83ae05a",
         "bytes": 533076,
-        "fetched": "2026-12-12, this lane (WebFetch), read with pdftotext"
+        "fetched": "2026-12-12, this lane (WebFetch), read with pdftotext. Read again on 2026-12-20 (Lane 2b) for the dry weight, p. 8: a direct download hit EASA's browser challenge, so the PDF's text was read through a Firecrawl scrape of the same url (title \"TCDS IM E102_issue12_20260225\"); its sha256 was not re-checked"
+      },
+      "ge-genx-product-page": {
+        "title": "GE Aerospace, GEnx engine product page (\"More efficient design\": carbon-fibre composite fan blades, blade count reduced from 22 to 18; model comparison table, fan diameter 111.1 in for the GEnx-1B)",
+        "url": "https://www.geaerospace.com/commercial/aircraft-engines/genx",
+        "fetched": "2026-12-20, Lane 2b (Firecrawl scrape of the HTML page; a web page, so no file hash is kept). GE's press releases say the same (for example \"Key GEnx Engine Component Tests Lead To First Full Engine Test In 2006\": \"18 composite fan blades (down from 22 blades for the GE90)\")"
       },
       "icao-eedb-v32b": {
         "title": "ICAO Aircraft Engine Emissions Databank, Issue 32B (Record of Changes: issue 32, 11 November 2026, \"Issue 32B implemented on Website\"), file edb-emissions-databank_v32B__web_.xlsx, sheet \"Gaseous Emissions and Smoke\", published by EASA",
@@ -1368,6 +1373,15 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
           "ref": "knowledge-tree/src/physics-model.js CONDS.cruise.alt"
         }
       },
+      "esn011.design.J_LP": {
+        "value": 300,
+        "unit": "kg·m²",
+        "source": {
+          "kind": "convention",
+          "ref": "GLOSSARY.md#esn011-conventions (LP spool inertia)",
+          "note": "No public source. Estimate: 18 blades of 12 kg spread evenly from r = 0.423 m to 1.41 m give 18 × 12 × (0.423² + 0.423 × 1.41 + 1.41²) / 3 ≈ 199 kg·m²; the fan disc, spinner, booster, LP turbine and shaft add about half as much again, so about 300 kg·m²"
+        }
+      },
       "esn011.design.bleedCabin": {
         "value": 0,
         "unit": "-",
@@ -1485,6 +1499,33 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
           "ref": "knowledge-tree/src/physics-model.js BASE.etaMechLP (LP shaft mechanical efficiency)"
         }
       },
+      "esn011.design.fanBladeMass": {
+        "value": 12,
+        "unit": "kg",
+        "source": {
+          "kind": "convention",
+          "ref": "GLOSSARY.md#esn011-conventions (fan blade mass)",
+          "note": "No public source gives a GEnx fan blade's mass. Estimate for a carbon-fibre composite blade of ESN 011's size: span 0.99 m (tip 1.41 m, hub 0.42 m), mean chord about 0.50 m, mean thickness about 13 mm (thick root, thin tip), density about 1,580 kg/m³: 0.99 × 0.50 × 0.013 × 1,580 ≈ 10.2 kg, plus a titanium leading-edge guard of about 1.5 kg, so about 12 kg"
+        }
+      },
+      "esn011.design.fanBladeRcg": {
+        "value": 0.92,
+        "unit": "m",
+        "source": {
+          "kind": "convention",
+          "ref": "GLOSSARY.md#esn011-conventions (fan blade centre-of-mass radius)",
+          "note": "No public source. Taken at mid-span, (r_hub + r_tip) / 2 = (0.423 + 1.41) / 2 = 0.917 m, rounded to 0.92 m: a wide-chord blade's chord grows outwards while its thickness falls, so its mass is taken as spread evenly along the span. A blade with a heavier root would put it further in"
+        }
+      },
+      "esn011.design.fanBlades": {
+        "value": 18,
+        "unit": "-",
+        "source": {
+          "kind": "cited",
+          "doc": "ge-genx-product-page",
+          "ref": "GE Aerospace GEnx product page, More efficient design: \"a reduced blade count (from 22 to 18 fan blades)\". ESN 011 is GEnx-1B class, so it has 18 fan blades"
+        }
+      },
       "esn011.design.fanD": {
         "value": 2.82,
         "unit": "m",
@@ -1501,6 +1542,15 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
         "source": {
           "kind": "model",
           "ref": "knowledge-tree/src/physics-model.js BASE.fanHubTip (fan hub radius ÷ tip radius)"
+        }
+      },
+      "esn011.design.mass": {
+        "value": 6147.1,
+        "unit": "kg",
+        "source": {
+          "kind": "cited",
+          "doc": "easa-tcds-im-e102-i12",
+          "ref": "EASA TCDS IM.E.102 Issue 12, p. 8, III.5 Dry Weight: GEnx-1B models 6147,1 kg (basic engine, basic engine accessories and optional equipment). ESN 011 is GEnx-1B class with the same 2.82 m fan, so it takes this dry weight"
         }
       },
       "esn011.design.piBurner": {
