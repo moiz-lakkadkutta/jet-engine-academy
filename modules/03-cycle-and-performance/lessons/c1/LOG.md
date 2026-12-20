@@ -1,0 +1,7 @@
+# c1 lane log (pilot timing)
+
+| Step | Start | End | Minutes | Notes |
+|---|---|---|---|---|
+| Brief (reading + writing) | 19:07 | 19:10 | 3 | brief.md, summary sent |
+| Build | 19:10 | 19:37 | 27 | calc, pics, lesson, skills, Do, index/watch; frames looked at and pictures redrawn for 390 px |
+| Gate | 19:37 | 20:01 | 24 | cues 68/0, unit page 16/0, keyboard (1280 and 390) all passed, referee 17/17, check.mjs 0 failures; 58 frames; fixed: engine outline path, picture text < 14 px at 390, two boards wider than 390, pressure and end pictures redrawn |

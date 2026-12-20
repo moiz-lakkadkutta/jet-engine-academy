@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>c1 · The thrust equation · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+<script src="pics/common.js"></script>
+<script src="pics/do.js"></script>
+</head>
+<body>
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">c1</span> · What you throw, minus what you swallow</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from f1, on your own: unit factors and relative speed. About 3 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 10 with the questions. You derive the thrust equation yourself, then use it to add up ESN 011’s net thrust at cruise.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: What you throw, minus what you swallow</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five skills. Each starts as a worked example, then guided (formula skills: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time: turbojets, turbofans, rockets, jet-skis, fire hoses and drones. About 25 to 35 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: same push, different throw</h2><p class="why">Predict first, then test it on a live model of ESN 011 at cruise. About 5 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find the net thrust of one jet from its mass flow, jet speed and flight speed: F = ṁ(Vj − V₀). <span class="opt">Net thrust of one jet</span></li>
+      <li>Split net thrust into gross thrust and ram drag, and say why ram drag vanishes on the runway. <span class="opt">Gross thrust, ram drag and net</span></li>
+      <li>Add up the net thrust of a two-stream turbofan, with the fuel added to the core jet. <span class="opt">Net thrust of a turbofan</span></li>
+      <li>Find the pressure term (Pe − P₀)Ae of a choked nozzle and add it to the thrust. <span class="opt">Pressure term of a choked nozzle</span></li>
+      <li>Rearrange the thrust equation and extend it with fuel, a pressure term and two streams. <span class="opt">Rearrange and derive</span></li>
+      <li>Use the thrust equation to find how gently an engine can throw its air and still make the thrust it needs. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Saravanamuttoo et al., <i>Gas Turbine Theory</i>, 7th ed.</th><th scope="col">Mattingly, <i>Elements of Propulsion</i>, 2nd ed.</th></tr></thead>
+      <tbody>
+        <tr><td>Net thrust, momentum and pressure thrust</td><td>ch. 3</td><td>ch. 1</td></tr>
+        <tr><td>Ram drag, gross and net thrust</td><td>ch. 3</td><td>ch. 1</td></tr>
+        <tr><td>Two-stream (turbofan) thrust</td><td>ch. 3</td><td>ch. 1</td></tr>
+        <tr><td>Choked convergent nozzles</td><td>ch. 3</td><td>ch. 2</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The same quantity in each book</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">This course</th><th scope="col">Saravanamuttoo</th><th scope="col">Mattingly</th></tr></thead>
+      <tbody>
+        <tr><td>Flight speed</td><td>V₀</td><td>C<sub>a</sub></td><td>V₀</td></tr>
+        <tr><td>Jet speed</td><td>Vj (V₉, V₁₉)</td><td>C<sub>j</sub></td><td>V₉, V₁₉</td></tr>
+        <tr><td>Air mass flow</td><td>ṁ₀</td><td>m</td><td>ṁ₀</td></tr>
+        <tr><td>Exit static pressure</td><td>Pe (Ps₁₉)</td><td>p<sub>j</sub></td><td>P₉, P₁₉</td></tr>
+        <tr><td>Outside (ambient) pressure</td><td>P₀</td><td>p<sub>a</sub></td><td>P₀</td></tr>
+        <tr><td>Nozzle exit area</td><td>Ae (A₁₉)</td><td>A<sub>j</sub></td><td>A₉, A₁₉</td></tr>
+      </tbody>
+    </table></div>
+    <p>All write the same equation: F = ṁ(Vj − V₀) + (Pe − P₀)Ae. Saravanamuttoo writes it F = m(C<sub>j</sub> − C<sub>a</sub>) + (p<sub>j</sub> − p<sub>a</sub>)A<sub>j</sub>.</p>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s numbers come from the course reference engine, JetRef (cruise: Mach number, altitude, mass flow, bypass ratio, fuel flow and net thrust). The nozzle exit values (jet speeds, the bypass exit pressure and area) come from the course engine model’s cruise point, until JetRef carries them. Every number on this page and in the lesson is computed, never typed in.</li>
+      <li>The hand sum is checked against the course engine model’s cruise thrust.</li>
+      <li>H. I. H. Saravanamuttoo, G. F. C. Rogers, H. Cohen, P. V. Straznicky and A. C. Nix, <i>Gas Turbine Theory</i>, 7th ed., Pearson, 2017.</li>
+      <li>J. D. Mattingly, <i>Elements of Propulsion: Gas Turbines and Rockets</i>, 2nd ed., AIAA, 2006.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>Thrust, N and kN</dt><dd>the push an engine gives, in newtons (N); 1 kN = 1,000 N. kg/s × m/s = kg·m/s² = N.</dd>
+      <dt>Momentum</dt><dd>mass × speed. A force is the momentum added each second: Newton’s second law.</dd>
+      <dt>ṁ, ṁ₀ (m dot)</dt><dd>mass flow, kg/s: kilograms of air (or water, or propellant) per second. ṁ₀ is the air the engine swallows.</dd>
+      <dt>V₀</dt><dd>flight speed: the speed the air arrives at, seen from the engine, m/s. The 0 means the free stream, far ahead.</dd>
+      <dt>Vj</dt><dd>jet speed: how fast the jet leaves, seen from the engine, m/s. ESN 011 has two: V₁₉ (bypass) and V₉ (core).</dd>
+      <dt>Gross thrust</dt><dd>the push the jets give: ṁVj for each jet, plus any pressure term.</dd>
+      <dt>Ram drag</dt><dd>ṁ₀V₀: the momentum the swallowed air already has. The engine must pay it back before it gains any push. Zero standing still.</dd>
+      <dt>Net thrust F</dt><dd>gross thrust − ram drag: the push the aircraft actually gets, through the pylon.</dd>
+      <dt>Pylon</dt><dd>the strut that joins the engine to the wing.</dd>
+      <dt>Box (control volume)</dt><dd>an imaginary box drawn round the engine. Count the momentum that crosses its walls each second, and you have the force, without looking inside.</dd>
+      <dt>Stations 0, 9, 19</dt><dd>0: the free stream far ahead; 9: core nozzle exit; 19: bypass nozzle exit (SAE numbering, as in the rest of the course).</dd>
+      <dt>Bypass ratio</dt><dd>bypass air ÷ core air. Core air = ṁ₀ ÷ (1 + bypass ratio).</dd>
+      <dt>Fuel–air ratio f</dt><dd>kilograms of fuel burned per kilogram of core air. The fuel is carried on board, so it adds to the jet but brings no ram drag.</dd>
+      <dt>Choked nozzle</dt><dd>a narrowing (convergent) nozzle whose jet already leaves at the speed of sound (Mach 1). It cannot speed the jet up more, so the jet leaves above the outside pressure.</dd>
+      <dt>Pe, P₀, Ae</dt><dd>static pressure in the nozzle’s exit plane, the outside air’s pressure, and the exit area. Ps₁₉ is Pe for the bypass nozzle. 1 kPa = 1,000 Pa; kPa × m² = kN.</dd>
+      <dt>Pressure term</dt><dd>(Pe − P₀)Ae: the extra push of a jet that leaves above the outside pressure. Zero when the jet expands fully.</dd>
+      <dt>Mach number</dt><dd>speed ÷ the speed of sound. ESN 011 cruises at Mach 0.8.</dd>
+      <dt>ISA</dt><dd>International Standard Atmosphere: the standard temperature and pressure at each height.</dd>
+      <dt>Wake, kinetic power</dt><dd>the moving air an engine leaves behind. Its kinetic power, ½ṁ(Vj − V₀)² seen from the ground, is energy spent that does not push the aircraft.</dd>
+      <dt>Specific thrust</dt><dd>net thrust per kg/s of air, F ÷ ṁ₀: the speed added, for one jet.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, C = window.C1, f = window.LP.f;
+  const PRE = ['f1.units', 'f1.rel'], SKILLS = ['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `At cruise, ESN 011’s nozzles push forward with ${f(C.Fg / 1000, 1)} kN, yet the wing feels only ${f(C.Fn / 1000, 1)} kN. One equation, the thrust equation, says where the rest goes, and why engines throw a lot of air gently. Work through the four parts in order.`;
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  // the learner's record, in numbers: every answer in Practise and review; the clean share leaves out worked examples (their steps are shown)
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [['check', 'Check', st.done['c1.check'], st.done['c1.check'] ? 'done' : 'f1 skills, 3 min'], ['watch', 'Watch', st.done['c1.watch'], st.done['c1.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['c1.design'], st.done['c1.design'] ? 'passed' : 'design task, 5 min']];
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['c1.design'];
+    if (all && !st.done['c1.mastered']) P.mark('c1.mastered');
+    const faded = st.done['c1.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['c1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      ${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  P.on(status); status();
+
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  startBtn('#check', st0['c1.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'c1.check' }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['c1.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  P.on(() => { const a = document.querySelector('#practise .doneall a.btn[href="#do"]'); if (a && P.state().done['c1.design']) a.parentElement.innerHTML = '<a class="btn primary" href="#gate">Unit mastered: see your progress ›</a>'; });   // the card's link follows the design task even while it is open
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });   // in that order: a finished part offers its way on first
+  // the Symbols link in the lesson header opens the key
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  const row = (k, v, u, ok) => [k, v, u, ok];
+  const MW = w => f(w / 1e6, 2), need = C.FnRef / 1000;
+  let doEnd = null;   // the design task's end line, rebuilt when practice changes
+  P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  startBtn('#do', st0['c1.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => P.design(m, {
+    key: 'c1.design',
+    end: doEnd = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; },
+    brief: `At cruise ESN 011 makes <strong>${f(need, 2)} kN</strong> of net thrust at a flight speed of V₀ = ${f(C.V0, 1)} m/s. It splits its ${f(C.W2, 1)} kg/s of air into two jets, at ${f(C.A.V19, 1)} m/s (bypass) and ${f(C.A.V9, 1)} m/s (core), plus a pressure term.</p><p class="ctx">A quieter design would throw the air more gently. Suppose ESN 011 threw <em>all</em> its ${f(C.W2, 1)} kg/s as one jet that expands fully (no pressure term; ignore the fuel), at the same flight speed.</p><p class="ctx"><strong>What is the slowest jet speed that still makes ${f(need, 2)} kN of net thrust?</strong></p><p class="ctx">Predict first: estimate it on paper with the thrust equation, or reason from ESN 011’s two jets. Then test your prediction on the live model. The model’s jet speed moves in 1 m/s steps: give the slowest whole speed that makes enough thrust.`,
+    predict: 'Your prediction of the slowest jet speed',
+    afterPredict: 'Now move the jet speed and watch the net thrust against the line. The −10 and +10 buttons move it fast; −1 and +1 step it exactly.',
+    predictLow: 'Why faster: the air arrives at V₀ already, so only the speed added above V₀ makes thrust: Vj = V₀ + F ÷ ṁ.',
+    predictHigh: `Why slower still works: with ${f(C.W2, 1)} kg/s, each 1 m/s added above V₀ gives ${f(C.W2, 1)} N.`,
+    answer: C.Vfirst,
+    slider: { label: 'Jet speed', min: 240, max: 600, step: 1, value: Math.round(C.A.V19), unit: 'm/s' },
+    model: V => { const F = C.W2 * (V - C.V0) / 1000, ok = F >= need, w = 0.5 * C.W2 * (V - C.V0) ** 2; return { svg: C1P.doSvg(V),
+      short: `net ${f(F, 2)} kN: ${ok ? '✓ enough' : '✗ not enough'}`,
+      summary: `net thrust ${f(F, 2)} kN, ${ok ? 'enough' : 'not enough'} (needed ${f(need, 2)} kN); speed added ${f(V - C.V0, 1)} m/s; kinetic power left in the wake ${MW(w)} MW.`, rows: [
+      row('Speed added Vj − V₀', f(V - C.V0, 1), 'm/s'), row('Net thrust ṁ(Vj − V₀)', f(F, 2), ok ? `kN ✓ enough (≥ ${f(need, 2)})` : `kN ✗ not enough (< ${f(need, 2)})`, ok),
+      row('Kinetic power left in the wake ½ṁ(Vj − V₀)²', MW(w), 'MW')] }; },
+    ask: 'Slowest jet speed', unit: 'm/s', lo: C.VjAll - 0.05, hi: C.Vfirst + 0.5,
+    low: `At that speed the net thrust is below ${f(need, 2)} kN: the air is not thrown fast enough. Go faster.`,
+    high: `That makes enough thrust, but you can throw the air more gently. Find the slowest whole speed that still makes ${f(need, 2)} kN.`,
+    why: `Vj = V₀ + F ÷ ṁ = ${f(C.V0, 1)} + ${f(C.FnRef)} ÷ ${f(C.W2, 1)} = ${f(C.VjAll, 1)} m/s, so ${f(C.Vfirst)} m/s on the slider. The wake keeps ${MW(C.wakeAll)} MW of kinetic power. A turbojet throwing only the core’s ${f(C.Wc, 1)} kg/s would need ${f(C.VjCore)} m/s for the same push, and leave ${MW(C.wakeCore)} MW in its wake: ${f(C.wakeCore / C.wakeAll, 1)} times as much. Same push, different throw: that is why engines grew bigger fans rather than faster jets. Unit c3, propulsive efficiency, measures it.`,
+    explain: { q: 'Throwing the same push more gently wastes less energy. Why?', ans: 0, choices: ['A slower jet leaves less kinetic energy behind in the wake', 'A slower jet has less ram drag', 'A slower jet is colder, so it carries away less heat'],
+      whyNot: ['', 'Ram drag, ṁ₀V₀, depends on the air swallowed and the flight speed, not on the jet speed. It is the same here at every slider position.', 'Heat in the exhaust is a separate loss (unit c3). Here the same air is thrown: the difference is the speed it is left with.'] }
+  }));
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>

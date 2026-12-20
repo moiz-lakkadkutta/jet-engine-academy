@@ -1,0 +1,45 @@
+/* c1 pictures · common: the arrowhead, the picture style, ESN 011 from the side, and the cue wrapper every c1 picture shares.
+   The engine flies to the LEFT: air arrives from the left, the jets leave to the right, thrust points left (forward).
+   Colours: --q-blade (blue) for a push forward (thrust), --q-swirl (pink) for ram drag, --q-axial (green) for air speeds,
+   ink for the net. They are the stage's quantity tokens (kit/ui/tokens.css), used here as plain colours, with no data-q:
+   a c1 picture has no blade, swirl or relative-speed quantity. .a is the accent: only what the voice is on now.
+   Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each file adds to window.C1P. */
+(function () {
+'use strict';
+const LP = window.LP, P = window.C1P = window.C1P || {};
+const AHEAD = 6, ASTROKE = 3;
+const ARROWM = id => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${AHEAD}" markerHeight="${AHEAD}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>`;
+const STYLE = `<style>text{font:23px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round}
+.k{fill:var(--tri-2,var(--ink-2))}.n{fill:var(--tri-1,var(--ink))}.sm{font-size:22px}.big{font-size:27px}.pic svg text{font-size:23px}.pic svg text.sm{font-size:22px}.pic svg text.big{font-size:27px}
+.case{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:3;stroke-linejoin:round}.core{fill:var(--stage-raise,var(--surface));stroke:var(--tri-2,var(--ink-2));stroke-width:2}
+.fan{stroke:var(--tri-2,var(--ink-2));stroke-width:4;stroke-dasharray:2 5}
+.air{stroke:var(--q-axial,var(--ink-2));fill:var(--q-axial,var(--ink-2))}text.air{stroke:var(--stage,var(--surface))}
+.fwd{stroke:var(--q-blade,var(--ink));fill:var(--q-blade,var(--ink))}text.fwd{stroke:var(--stage,var(--surface))}
+.drag{stroke:var(--q-swirl,var(--ink));fill:var(--q-swirl,var(--ink))}text.drag{stroke:var(--stage,var(--surface))}
+.net{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}text.net{stroke:var(--stage,var(--surface))}
+.a{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}text.a{stroke:var(--stage,var(--surface))}
+line.v,path.v{stroke-width:${ASTROKE};fill:none}.bar{stroke:none}.box{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:2;stroke-dasharray:7 6}
+.ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}.pp{stroke-width:2.5}</style>`;
+/* a part the voice draws in (data-at) or points at (data-hi): the player owns the timing (player.js cuePic) */
+const cue = (at, hi, h) => at == null && hi == null ? h : `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
+/* an arrow from (x1,y1) to (x2,y2), class cls, with its marker */
+const arr = (x1, y1, x2, y2, cls, id = 'ah') => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="v ${cls}" marker-end="url(#${id})"/>`;
+const txt = (x, y, s, cls = 'k', anchor) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}"${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
+/* ESN 011 from the side, flying left: nacelle (the bypass duct's outer wall), fan, core cowl and the core nozzle's plug.
+   Geometry in px (viewBox 480 wide); the exits are returned so the jets start there. A drawing, not to scale. */
+const G = { FAN: 108, BYX: 262, COREX: 318, AX: 150, NT: 84, NB: 216, CT: 124, CB: 176 };
+const engine = (o = {}) => {
+  const { FAN, BYX, COREX, AX, NT, NB, CT, CB } = G;
+  return `<g class="eng"${o.dim ? ' opacity=".45"' : ''}>
+  <path d="M70 ${NT + 10}Q74 ${NT} 96 ${NT}L${BYX - 20} ${NT + 2}L${BYX} ${NT + 12}" class="case"/>
+  <path d="M70 ${NB - 10}Q74 ${NB} 96 ${NB}L${BYX - 20} ${NB - 2}L${BYX} ${NB - 12}" class="case"/>
+  <line x1="${FAN}" y1="${NT + 4}" x2="${FAN}" y2="${NB - 4}" class="fan"/>
+  <path d="M${FAN + 14} ${AX}Q${FAN + 20} ${CT} ${FAN + 50} ${CT}L${COREX - 30} ${CT + 4}L${COREX} ${CT + 14}L${COREX} ${CB - 14}L${COREX - 30} ${CB - 4}L${FAN + 50} ${CB}Q${FAN + 20} ${CB} ${FAN + 14} ${AX}Z" class="core"/>
+  <path d="M${COREX} ${AX - 9}L${COREX + 24} ${AX}L${COREX} ${AX + 9}Z" class="core"/>
+  </g>`;
+};
+/* speeds to arrow lengths: one scale for every air speed in a picture (px per m/s) */
+const VS = 0.25;
+P.cue = cue; P.arr = arr; P.txt = txt; P.engine = engine; P.G = G; P.VS = VS; P.STYLE = STYLE; P.ARROWM = ARROWM; P.f = LP.f;
+P.svg = (label, body, o = {}) => `<svg viewBox="0 0 ${o.w || 480} ${o.h || 300}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${ARROWM('ah')}</defs>${STYLE}${body}</svg>`;
+})();

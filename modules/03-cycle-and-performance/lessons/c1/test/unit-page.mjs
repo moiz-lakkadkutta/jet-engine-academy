@@ -1,0 +1,53 @@
+// The c1 unit page: learning outcomes, textbook chapters, notation crosswalk, the learner's results and the design task
+// (m1's test/unit-page.mjs, adapted).   node modules/03-cycle-and-performance/lessons/c1/test/unit-page.mjs
+import { serve, open, chromium, UNIT } from './serve.mjs';
+const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`;
+let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+const browser = await chromium.launch({ headless: true });
+const { page: pg, errors: errs } = await open(browser, BASE, UNIT + 'index.html');
+const num = (t, re) => +t.match(re)[1].replace(/,/g, '');
+
+ok(await pg.locator('#outcomes').count() === 1 && !(await pg.locator('#outcomes').getAttribute('open')), 'outcomes block present and closed');
+ok(await pg.locator('#outcomes ol > li').count() === 6, '6 learning outcomes');
+ok(await pg.locator('#outcomes table').count() === 2, 'textbook chapters and notation tables');
+ok(await pg.locator('#gate .res').count() === 0, 'no results line before any answer');
+ok(/\d/.test(await pg.textContent('#lede')) && !/undefined|NaN/.test(await pg.textContent('#lede')), 'the hook line carries computed numbers');
+
+// a worked example, right: counted as an answer, not in the clean share
+await pg.click('#practise .mount button');
+let t = await pg.innerText('#practise .mount');
+let m = num(t, /swallows ([\d.,]+) kg\/s/), V0 = num(t, /flying at ([\d.,]+) m\/s/), Vj = num(t, /out at ([\d.,]+) m\/s/);
+await pg.locator('#practise .mount input').last().fill((m * (Vj - V0) / 1000).toPrecision(4));
+await pg.locator('#practise button:has-text("Check")').last().click();
+let s = await pg.evaluate(() => JetPractice.skill('c1.net'));
+ok(s.tries === 1 && !s.counted, `worked example: 1 answer, not counted in the clean share ${JSON.stringify(s)}`);
+ok(/^Your results: 1 answer, 1 right in the end\.$/.test((await pg.innerText('#gate .res')).trim()), 'results line after the worked example');
+
+// a guided problem, every box right on the first try: clean
+await pg.click('#practise button:has-text("Next")');
+t = await pg.innerText('#practise .mount');
+m = num(t, /swallows ([\d.,]+) kg\/s/); V0 = num(t, /flying at ([\d.,]+) m\/s/); Vj = num(t, /out at ([\d.,]+) m\/s/);
+const vals = [m * Vj / 1000, m * V0 / 1000, m * (Vj - V0) / 1000], ins = pg.locator('#practise .mount input'), checks = pg.locator('#practise .mount button:has-text("Check")');
+const nBox = await ins.count();
+for (const v of vals.slice(vals.length - nBox)) { await ins.first().fill(v.toPrecision(4)); await checks.first().click(); }
+s = await pg.evaluate(() => JetPractice.skill('c1.net'));
+ok(s.tries === 2 && s.counted === 1 && s.clean === 1, `guided clean answer counted: ${JSON.stringify({ tries: s.tries, counted: s.counted, clean: s.clean, boxes: nBox })}`);
+ok((await pg.innerText('#gate .res')).includes('2 answers, 2 right in the end. Outside the worked examples, 1 of 1 clean'), 'results line: 1 of 1 clean');
+
+// the design task: predict, find the slowest jet, explain; the unit records it
+await pg.click('#do .mount button');
+await pg.fill('#do form.predict input', '330'); await pg.click('#do form.predict button');
+ok(!(await pg.locator('#do .model').getAttribute('hidden') !== null), 'the live model opens after the prediction');
+const ans = await pg.evaluate(() => C1.Vfirst);
+await pg.fill('#do form.final input', String(ans - 3)); await pg.click('#do form.final button');
+ok((await pg.innerText('#do .fb')).startsWith('Not yet.'), 'too slow a jet: Not yet');
+await pg.fill('#do form.final input', String(ans)); await pg.click('#do form.final button');
+ok((await pg.innerText('#do .fb')).startsWith('Right.'), `the slowest whole speed, ${ans} m/s, is right`);
+await pg.click('#do .whyq button[data-k="1"]');
+ok((await pg.innerText('#do .fbw')).includes('Not that one'), 'explain: the ram-drag choice is named as wrong');
+await pg.click('#do .whyq button[data-k="0"]');
+ok(await pg.evaluate(() => JetPractice.state().done['c1.design'] === true), 'design task recorded as passed');
+ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
+ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join('; ') : ''));
+await browser.close(); srv.close();
+console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);
