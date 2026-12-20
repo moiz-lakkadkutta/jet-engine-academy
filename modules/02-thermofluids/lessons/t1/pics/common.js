@@ -9,7 +9,7 @@ const ARROWM = id => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" m
 /* the player's sheet styles .pic svg text (player.css), so every rule is written for both a bare svg (the design task's
    model on the sheet) and the stage's .pic svg */
 const R = [['text', 'font:18px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round;fill:var(--tri-1,var(--ink))'],
-  ['text.k', 'fill:var(--tri-2,var(--ink-2))'], ['text.big', 'font:600 34px var(--f-mono,var(--f-ui))'], ['text.mid', 'font:600 22px var(--f-mono,var(--f-ui))'], ['text.sm', 'font-size:15px'],
+  ['text.k', 'fill:var(--tri-2,var(--ink-2))'], ['text.big', 'font:600 34px var(--f-mono,var(--f-ui))'], ['text.mid', 'font:600 22px var(--f-mono,var(--f-ui))'], ['text.sm', 'font-size:15px'], ['text.lg', 'font:500 22px var(--f-ui)'],
   ['.ln', 'stroke:var(--tri-1,var(--ink));stroke-width:3;fill:none'], ['.ln2', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none'], ['.dash', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none;stroke-dasharray:6 5'],
   ['.a', 'stroke:var(--accent);stroke-width:3;fill:none'], ['text.a', 'fill:var(--tri-a,var(--accent-text));stroke:var(--stage,var(--surface));stroke-width:5px'],
   ['.hot', 'fill:var(--temp-3)'], ['.cold', 'fill:var(--temp-1)'], ['.warm', 'fill:var(--temp-2)'], ['text.hot', 'fill:var(--temp-3)'], ['text.cold', 'fill:var(--temp-1)'],

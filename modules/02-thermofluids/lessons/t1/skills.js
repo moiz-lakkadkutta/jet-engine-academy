@@ -16,6 +16,8 @@ const cpTxt = `cp = ${sig(cp, 5)} J/(kg·K)`;
    1,004.5 J/(kg·K), the rise typed for the work (or cp taken as exactly 1 kJ/(kg·K)) is 0.45 % off: outside this. */
 const s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const tc = v => Math.max(Math.abs(v) * 0.002, s3(v) * 1.001);
+/* one message for the commonest slip: cp taken as exactly 1 kJ/(kg·K) (or the rise used as the work) */
+const CP1 = 'You used cp = 1 kJ/(kg·K), or the rise alone. Close, but 0.45 % off: use the cp given.';
 
 S['t1.work'] = {
   title: 'Work per kilogram from a temperature rise', unit: 't1',
@@ -41,12 +43,12 @@ S['t1.work'] = {
     givens = [['in', Tin, u], ['out', Tout, u], ['cp', c, 'J/(kg·K)']];
     const traps = [[c * (dT + K0) / 1000, 'You added 273.15 to the rise. A difference is the same in kelvin and in °C: no conversion.'], [w * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.'],
       [c * (Tout + (inC ? K0 : 0)) / 1000, 'That is cp × the exit temperature alone. The work goes with the rise, out minus in.'], [dT * 1000 / c, 'Multiply by cp, do not divide.'],
-      [dT, 'That is the rise alone, in K. Work per kilogram is cp × ΔT: multiply by cp, then ÷ 1,000 for kJ/kg.']];
+      [dT, CP1]];
     if (gas === 'air') traps.push([CV * dT / 1000, `That used cv (${sig(CV, 4)} J/(kg·K)). Flowing air also carries the push pv, so it takes cp.`]);
     else traps.push([cp * dT / 1000, 'That used air’s cp. This gas has its own cp, given in the problem.']);
     return { ctx, givens,
       steps: [{ label: 'Temperature rise', show: `ΔT = ${sig(Tout)} − ${sig(Tin)} ${u}`, v: dT, unit: 'K', traps: [[dT + K0, 'A difference needs no conversion: a rise in °C is the same number of kelvin.']] },
-              { label: 'Work per kg', show: `w = cp × ΔT = ${sig(c, 5)} J/(kg·K) × ${sig(dT)} K ÷ 1,000 J/kJ`, v: w, unit: 'kJ/kg', tol: tc(w), traps: [[dT, 'That is the rise alone. Multiply by cp, then ÷ 1,000.']] }],
+              { label: 'Work per kg', show: `w = cp × ΔT = ${sig(c, 5)} J/(kg·K) × ${sig(dT)} K ÷ 1,000 J/kJ`, v: w, unit: 'kJ/kg', tol: tc(w), traps: [[dT, CP1]] }],
       ask: 'Work w', ans: w, unit: 'kJ/kg', tol: rel(w, 0.002), traps,
       hints: ['First law for steady flow, no heat: w = h₂ − h₁ = cp(T₂ − T₁).', 'Find the rise, multiply by cp, then ÷ 1,000 for kJ/kg.'], sense };
   },
@@ -61,9 +63,9 @@ S['t1.dT'] = {
       const w = span(r, 20, 45, 1), dT = w * 1000 / cp;
       return { ctx: `One stage of an axial compressor puts ${sig(w)} kJ into each kilogram of air. By how much does the air’s temperature rise across the stage? ${cpTxt}.`,
         givens: [['work', w, 'kJ/kg'], ['cp', cp, 'J/(kg·K)']],
-        steps: [{ label: 'In J/kg', show: `${sig(w)} kJ/kg × 1,000 J/kJ`, v: w * 1000, unit: 'J/kg' }, { label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w * 1000)} ÷ ${sig(cp, 5)}`, v: dT, unit: 'K', tol: tc(dT) }],
+        steps: [{ label: 'In J/kg', show: `${sig(w)} kJ/kg × 1,000 J/kJ`, v: w * 1000, unit: 'J/kg' }, { label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w * 1000)} ÷ ${sig(cp, 5)}`, v: dT, unit: 'K', tol: tc(dT), traps: [[w, CP1]] }],
         ask: 'Rise ΔT', ans: dT, unit: 'K', tol: rel(dT, 0.002),
-        traps: [[w, 'That is the work’s number. The rise is w ÷ cp: divide the work in J/kg by cp.'], [w / cp, 'The work was in kJ/kg. Convert to J/kg first (× 1,000), so the units cancel with cp.'], [w * cp / 1000, 'Divide by cp, do not multiply.'], [w * 1000 / CV, 'That used cv. Flowing air takes cp.'], [dT + K0, 'The rise is a difference: do not add 273.15.']],
+        traps: [[w, CP1], [w / cp, 'The work was in kJ/kg. Convert to J/kg first (× 1,000), so the units cancel with cp.'], [w * cp / 1000, 'Divide by cp, do not multiply.'], [w * 1000 / CV, 'That used cv. Flowing air takes cp.'], [dT + K0, 'The rise is a difference: do not add 273.15.']],
         hints: ['w = cp × ΔT, so ΔT = w ÷ cp.', 'Use the work in J/kg: J/kg ÷ J/(kg·K) = K.'], sense: 'About 1 K for each kJ/kg: a stage of 20 to 45 kJ/kg warms the air by 20 to 45 K.' };
     }
     if (k === 'power') {
@@ -71,10 +73,10 @@ S['t1.dT'] = {
       return { ctx: `An engine’s core compressor absorbs ${sig(P)} MW from its shaft and passes ${sig(m)} kg/s of air, which arrives at ${sig(Tin)} °C. No heat crosses the casing. At what temperature, in °C, does the air leave? ${cpTxt}.`,
         givens: [['shaft power', P, 'MW'], ['mass flow ṁ', m, 'kg/s'], ['in', Tin, '°C'], ['cp', cp, 'J/(kg·K)']],
         steps: [{ label: 'Work per kg', show: `w = P ÷ ṁ = ${sig(P)} × 10⁶ W ÷ ${sig(m)} kg/s`, v: w, unit: 'J/kg', traps: [[P / m, 'The power was in MW: × 10⁶ for watts, so the work comes out in J/kg.']] },
-                { label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w)} ÷ ${sig(cp, 5)}`, v: dT, unit: 'K', tol: tc(dT) },
+                { label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w)} ÷ ${sig(cp, 5)}`, v: dT, unit: 'K', tol: tc(dT), traps: [[w / 1000, CP1]] },
                 { label: 'Exit temperature', show: `${sig(Tin)} °C + ${sig(dT)} K`, v: Tout, unit: '°C' }],
         ask: 'Exit temperature', ans: Tout, unit: '°C', tol: rel(Tout, 0.002), multi: true,
-        traps: [[Tin + w / 1000, 'You added the work’s number in kJ/kg. The rise is w ÷ cp: divide by cp.'], [dT, 'That is the rise. Add it to the inlet temperature.'], [Tout + K0, 'That is in kelvin. The question asks for °C.'], [Tin + w / CV, 'That used cv. Flowing air takes cp.'], [Tin + P * 1e6 * m / cp, 'Divide the power by the mass flow, do not multiply.']],
+        traps: [[Tin + w / 1000, CP1], [dT, 'That is the rise. Add it to the inlet temperature.'], [Tout + K0, 'That is in kelvin. The question asks for °C.'], [Tin + w / CV, 'That used cv. Flowing air takes cp.'], [Tin + P * 1e6 * m / cp, 'Divide the power by the mass flow, do not multiply.']],
         hints: ['Power ÷ mass flow gives the work per kilogram.', 'Then ΔT = w ÷ cp, and add the rise to the inlet temperature.'], sense: 'Core compressors typically leave the air at 400 to 650 °C at take-off: about 1 K of rise for each kJ/kg.' };
     }
     const core = k === 'core' || o?.first, gas = k === 'pipeline';
@@ -87,9 +89,9 @@ S['t1.dT'] = {
     const traps = [[dT, 'That is the rise. Add it to the inlet temperature.'], [Tin + w / c, 'The work was in kJ/kg: × 1,000 for J/kg, so that the units cancel with cp.'], [Tin + w * c / 1000, 'Divide the work by cp, do not multiply.'],
       inC ? [Tout + K0, 'That is in kelvin. The question asks for °C.'] : [Tout - K0, 'That is in °C. The question asks for kelvin.']];
     traps.push(gas ? [Tin + w * 1000 / cp, 'That used air’s cp. This gas has its own, given in the problem.'] : [Tin + w * 1000 / CV, 'That used cv. Flowing air takes cp.']);
-    traps.push([Tin + w, 'You added the work’s number in kJ/kg. The rise is w ÷ cp: divide by cp.']);
+    traps.push([Tin + w, gas ? 'You added the work’s number in kJ/kg. The rise is w ÷ cp: divide by the cp given.' : CP1]);
     return { ctx, givens: [['work', w, 'kJ/kg'], ['in', Tin, u], ['cp', c, 'J/(kg·K)']],
-      steps: [{ label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w)} × 1,000 J/kJ ÷ ${sig(c, 5)} J/(kg·K)`, v: dT, unit: 'K', tol: tc(dT), traps: [[w / c, 'Convert the work to J/kg first (× 1,000).']] },
+      steps: [{ label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w)} × 1,000 J/kJ ÷ ${sig(c, 5)} J/(kg·K)`, v: dT, unit: 'K', tol: tc(dT), traps: [[w / c, 'Convert the work to J/kg first (× 1,000).'], ...(gas ? [] : [[w, CP1]])] },
               { label: 'Exit temperature', show: `${sig(Tin)} ${u} + ${sig(dT)} K`, v: Tout, unit: u }],
       ask: 'Exit temperature', ans: Tout, unit: u, tol: rel(Tout, 0.0015), traps,
       hints: ['First law, no heat: w = cp × ΔT, so ΔT = w ÷ cp.', 'Use the work in J/kg. Then add the rise to the inlet temperature (a rise in K is the same in °C).'],
@@ -102,19 +104,19 @@ S['t1.power'] = {
   gen(r, o) {
     const k = pv('t1.power', ['core', 'dryer', 'massflow', 'turbo'], o);
     if (k === 'massflow') {
-      const P = span(r, 200, 900, 10), dT = span(r, 40, 120, 1), m = P * 1000 / (cp * dT);
+      const P = span(r, 200, 900, 10), dT = span(r, 40, 99, 1), m = P * 1000 / (cp * dT);
       return { ctx: `A test-cell air heater delivers ${sig(P)} kW to a steady flow of air and warms it by ${sig(dT)} K. No work is done on the air. What mass flow of air is it heating? ${cpTxt}.`,
         givens: [['heat input', P, 'kW'], ['rise ΔT', dT, 'K'], ['cp', cp, 'J/(kg·K)']],
-        steps: [{ label: 'Per kg', show: `cp × ΔT = ${sig(cp, 5)} × ${sig(dT)}`, v: cp * dT, unit: 'J/kg' }, { label: 'Mass flow', show: `ṁ = ${sig(P)} × 1,000 W ÷ ${sig(cp * dT)} J/kg`, v: m, unit: 'kg/s', tol: tc(m) }],
+        steps: [{ label: 'Per kg', show: `cp × ΔT = ${sig(cp, 5)} × ${sig(dT)}`, v: cp * dT, unit: 'J/kg', tol: tc(cp * dT), traps: [[1000 * dT, CP1]] }, { label: 'Mass flow', show: `ṁ = ${sig(P)} × 1,000 W ÷ ${sig(cp * dT)} J/kg`, v: m, unit: 'kg/s', tol: tc(m) }],
         ask: 'Mass flow ṁ', ans: m, unit: 'kg/s', tol: rel(m, 0.002),
-        traps: [[P / dT, 'You left out cp (or took it as exactly 1 kJ/(kg·K)). ṁ = P ÷ (cp × ΔT) with the cp given, P in W.'], [P / (cp * dT), 'The heat input was in kW: × 1,000 for watts.'], [P * 1000 * cp * dT, 'Divide the power by cp × ΔT, do not multiply.'], [P * 1000 / (CV * dT), 'That used cv. Flowing air takes cp.']],
+        traps: [[P / dT, CP1], [P / (cp * dT), 'The heat input was in kW: × 1,000 for watts.'], [P * 1000 * cp * dT, 'Divide the power by cp × ΔT, do not multiply.'], [P * 1000 / (CV * dT), 'That used cv. Flowing air takes cp.']],
         hints: ['Heat in = ṁ × cp × ΔT, the same first law as for work.', 'ṁ = P ÷ (cp × ΔT), with P in watts.'], sense: 'Each kilogram per second warmed by 100 K takes about 100 kW.' };
     }
     let m, Tin, Tout, unitP, ctx, sense, inC = true;
     if (k === 'core') { inC = false; m = span(r, 62, 130, 1); Tin = span(r, 280, 300, 1); Tout = Tin + span(r, 480, 640, 1); unitP = 'MW';
       ctx = `An airliner’s core passes ${sig(m)} kg/s of air, squeezed from ${sig(Tin)} K to ${sig(Tout)} K with no heat through the casing. What power, in MW, does the core compression take? ${cpTxt}.`;
       sense = 'A big airliner’s core compression takes 30 to 90 MW: hundreds of car engines.'; }
-    else if (k === 'dryer') { m = span(r, 0.018, 0.03, 0.001); Tin = span(r, 18, 25, 1); Tout = Tin + span(r, 40, 60, 1); unitP = 'kW';
+    else if (k === 'dryer') { m = span(r, 0.022, 0.03, 0.001); Tin = span(r, 18, 25, 1); Tout = Tin + span(r, 50, 70, 1); unitP = 'kW';
       ctx = `A hair dryer blows ${sig(m)} kg/s of air, warming it from ${sig(Tin)} °C to ${sig(Tout)} °C. Its heater does the warming (heat, not work, but the same first law). What power, in kW, goes into the air? ${cpTxt}.`;
       sense = 'Hair dryers are rated at about 1 to 2 kW, and most of it reaches the air.'; }
     else { m = span(r, 0.08, 0.25, 0.01); Tin = span(r, 15, 30, 1); Tout = Tin + span(r, 90, 150, 1); unitP = 'kW';
@@ -124,7 +126,7 @@ S['t1.power'] = {
     return { ctx, givens: [['mass flow ṁ', m, 'kg/s'], ['in', Tin, u], ['out', Tout, u], ['cp', cp, 'J/(kg·K)']],
       steps: [{ label: 'Rise', show: `ΔT = ${sig(Tout)} − ${sig(Tin)}`, v: dT, unit: 'K' }, { label: 'Power', show: `P = ṁ × cp × ΔT = ${sig(m)} × ${sig(cp, 5)} × ${sig(dT)} ÷ ${unitP === 'MW' ? '10⁶ W/MW' : '1,000 W/kW'}`, v: ans, unit: unitP, tol: tc(ans) }],
       ask: 'Power P', ans, unit: unitP, tol: rel(ans, 0.002),
-      traps: [[m * dT / (div / 1000), 'You left out cp (or took it as exactly 1 kJ/(kg·K)). P = ṁ × cp × ΔT with the cp given.'], [ans * 1000, unitP === 'MW' ? 'That is in kW. Divide by 1,000 for MW.' : 'That is in W. Divide by 1,000 for kW.'], ...(unitP === 'MW' ? [[ans * 1e6, 'That is in W. Divide by 10⁶ for MW.']] : []), [m * cp * (Tout + (inC ? K0 : 0)) / div, 'That used the exit temperature alone. Power goes with the rise, out minus in.'], [m * CV * dT / div, 'That used cv. Flowing air takes cp.'], [cp * dT / div, 'That is the work for one kilogram. Multiply by the mass flow.']],
+      traps: [[m * dT / (div / 1000), CP1], [ans * 1000, unitP === 'MW' ? 'That is in kW. Divide by 1,000 for MW.' : 'That is in W. Divide by 1,000 for kW.'], ...(unitP === 'MW' ? [[ans * 1e6, 'That is in W. Divide by 10⁶ for MW.']] : []), [m * cp * (Tout + (inC ? K0 : 0)) / div, 'That used the exit temperature alone. Power goes with the rise, out minus in.'], [m * CV * dT / div, 'That used cv. Flowing air takes cp.'], [cp * dT / div, 'That is the work for one kilogram. Multiply by the mass flow.']],
       hints: ['Power = mass flow × work per kilogram = ṁ × cp × ΔT.', `kg/s × J/(kg·K) × K = W. Then convert to ${unitP}.`], sense };
   }
 };
@@ -134,10 +136,10 @@ S['t1.sfee'] = {
   gen(r, o) {
     const k = pv('t1.sfee', ['nozzle', 'heater', 'cooled', 'turbine'], o);
     if (k === 'nozzle') {
-      const Tin = span(r, 320, 360, 1), dT = span(r, 18, 40, 1), V = Math.sqrt(2 * cp * dT);
+      const Tin = span(r, 320, 340, 1), dT = Math.round(Tin * span(r, 0.09, 0.12, 0.005)), V = Math.sqrt(2 * cp * dT);
       return { ctx: `Air from a turbofan’s fan reaches the bypass nozzle slowly (take its speed there as zero), at ${sig(Tin)} K. The nozzle does no work and loses no heat. At the exit its static temperature, the one a thermometer moving with the air would read, is ${sig(dT)} K lower than at the inlet. How fast is it going? ${cpTxt}.`,
         givens: [['in', Tin, 'K'], ['drop', dT, 'K'], ['cp', cp, 'J/(kg·K)']],
-        steps: [{ label: 'Enthalpy given up', show: `h₁ = h₂ + V²/2, so V²/2 = cp × ΔT = ${sig(cp, 5)} × ${sig(dT)}`, v: cp * dT, unit: 'J/kg' }, { label: 'Exit speed', show: `V = √(2 × ${sig(cp * dT)} J/kg)`, v: V, unit: 'm/s' }],
+        steps: [{ label: 'Enthalpy given up', show: `h₁ = h₂ + V²/2, so V²/2 = cp × ΔT = ${sig(cp, 5)} × ${sig(dT)}`, v: cp * dT, unit: 'J/kg', tol: tc(cp * dT), traps: [[1000 * dT, CP1]] }, { label: 'Exit speed', show: `V = √(2 × ${sig(cp * dT)} J/kg)`, v: V, unit: 'm/s' }],
         ask: 'Exit speed V', ans: V, unit: 'm/s', tol: rel(V, 0.006),
         traps: [[Math.sqrt(cp * dT), 'Kinetic energy per kilogram is V²/2: V = √(2 × cp × ΔT). You left out the 2.'], [2 * cp * dT, 'That is V². Take the square root.'], [cp * dT, 'That is V²/2, the energy per kilogram. Double it, then take the square root.'], [Math.sqrt(2 * cp * dT / 1000), 'Keep cp in J/(kg·K): J/kg is m²/s², so the root comes out in m/s.'], [Math.sqrt(2 * CV * dT), 'That used cv. Flowing air takes cp.']],
         hints: ['No work, no heat: h₁ = h₂ + V²/2, with h₂ from the static temperature. The enthalpy the air gives up becomes speed.', 'V²/2 = cp × ΔT, so V = √(2 cp ΔT).'], sense: 'A bypass nozzle throws the air out at roughly 200 to 300 m/s. Its total temperature does not change: the static temperature falls as the speed rises.' };
@@ -146,24 +148,24 @@ S['t1.sfee'] = {
       const Tin = span(r, 285, 320, 1), q = span(r, 200, 300, 1), Tout = Tin + q * 1000 / cp;
       return { ctx: `An electric preheater on a combustor test rig adds ${sig(q)} kJ of heat to each kilogram of air flowing through it. No work is done and the speed barely changes. The air arrives at ${sig(Tin)} K. Exit temperature, in K? ${cpTxt}.`,
         givens: [['heat q', q, 'kJ/kg'], ['in', Tin, 'K'], ['cp', cp, 'J/(kg·K)']],
-        steps: [{ label: 'Rise', show: `ΔT = q ÷ cp = ${sig(q)} × 1,000 ÷ ${sig(cp, 5)}`, v: q * 1000 / cp, unit: 'K', tol: tc(q * 1000 / cp) }, { label: 'Exit', show: `${sig(Tin)} K + ${sig(q * 1000 / cp)} K`, v: Tout, unit: 'K' }],
+        steps: [{ label: 'Rise', show: `ΔT = q ÷ cp = ${sig(q)} × 1,000 ÷ ${sig(cp, 5)}`, v: q * 1000 / cp, unit: 'K', tol: tc(q * 1000 / cp), traps: [[q, CP1]] }, { label: 'Exit', show: `${sig(Tin)} K + ${sig(q * 1000 / cp)} K`, v: Tout, unit: 'K' }],
         ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.0012),
-        traps: [[Tin + q, 'You added the heat’s number in kJ/kg. The rise is q ÷ cp: divide by cp.'], [Tin - q * 1000 / cp, 'Heat goes in, so the temperature rises: add.'], [q * 1000 / cp, 'That is the rise. Add it to the inlet temperature.'], [Tin + q * 1000 / CV, 'That used cv. Flowing air takes cp.']],
+        traps: [[Tin + q, CP1], [Tin - q * 1000 / cp, 'Heat goes in, so the temperature rises: add.'], [q * 1000 / cp, 'That is the rise. Add it to the inlet temperature.'], [Tin + q * 1000 / CV, 'That used cv. Flowing air takes cp.']],
         hints: ['Heat in, no work: q = h₂ − h₁ = cp ΔT. The same books as for work.', 'ΔT = q ÷ cp (q in J/kg), then add it to T₁.'], sense: 'About 1 K for each kJ/kg, whether the energy arrives as heat or as work.' };
     }
     if (k === 'cooled') {
       const Tin = span(r, 288, 300, 1), w = span(r, 280, 360, 1), q = span(r, 20, 60, 1), Tout = Tin + (w - q) * 1000 / cp;
-      return { ctx: `A multi-stage air compressor puts ${sig(w)} kJ of work into each kilogram, while its cooling fins carry ${sig(q)} kJ/kg away as heat. Air arrives at ${sig(Tin)} K. Exit temperature, in K? ${cpTxt}.`,
+      return { ctx: `A process compressor puts ${sig(w)} kJ of work into each kilogram, while its casing loses ${sig(q)} kJ/kg as heat. Air arrives at ${sig(Tin)} K. Exit temperature, in K? ${cpTxt}.`,
         givens: [['work in w', w, 'kJ/kg'], ['heat out q', q, 'kJ/kg'], ['in', Tin, 'K'], ['cp', cp, 'J/(kg·K)']],
-        steps: [{ label: 'Energy kept', show: `w − q = ${sig(w)} − ${sig(q)}`, v: w - q, unit: 'kJ/kg', traps: [[w + q, 'The heat leaves the air: subtract it from the work.']] }, { label: 'Rise', show: `ΔT = ${sig(w - q)} × 1,000 ÷ ${sig(cp, 5)}`, v: (w - q) * 1000 / cp, unit: 'K', tol: tc((w - q) * 1000 / cp) }, { label: 'Exit', show: `${sig(Tin)} + ${sig((w - q) * 1000 / cp)}`, v: Tout, unit: 'K' }],
+        steps: [{ label: 'Energy kept', show: `w − q = ${sig(w)} − ${sig(q)}`, v: w - q, unit: 'kJ/kg', traps: [[w + q, 'The heat leaves the air: subtract it from the work.']] }, { label: 'Rise', show: `ΔT = ${sig(w - q)} × 1,000 ÷ ${sig(cp, 5)}`, v: (w - q) * 1000 / cp, unit: 'K', tol: tc((w - q) * 1000 / cp), traps: [[w - q, CP1]] }, { label: 'Exit', show: `${sig(Tin)} + ${sig((w - q) * 1000 / cp)}`, v: Tout, unit: 'K' }],
         ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.0012), multi: true,
-        traps: [[Tin + w - q, 'You added the energy’s number in kJ/kg. The rise is (w − q) ÷ cp: divide by cp.'], [Tin + (w + q) * 1000 / cp, 'The heat leaves the air: subtract it from the work.'], [Tin + w * 1000 / cp, 'You left out the heat the fins carry away.'], [(w - q) * 1000 / cp, 'That is the rise. Add the inlet temperature.']],
-        hints: ['Energy in = energy out: h₁ + w = h₂ + q.', 'So cp(T₂ − T₁) = w − q.'], sense: 'Cooling lowers the exit temperature: part of the work leaves again through the fins.' };
+        traps: [[Tin + w - q, CP1], [Tin + (w + q) * 1000 / cp, 'The heat leaves the air: subtract it from the work.'], [Tin + w * 1000 / cp, 'You left out the heat the casing loses.'], [(w - q) * 1000 / cp, 'That is the rise. Add the inlet temperature.']],
+        hints: ['Energy in = energy out: h₁ + w = h₂ + q.', 'So cp(T₂ − T₁) = w − q.'], sense: 'Heat lost through the casing lowers the exit temperature: part of the work leaves again. Machines that must run cool, like workshop compressors, are cooled much harder.' };
     }
     const Tin = span(r, 1250, 1500, 5), w = span(r, 250, 420, 1), Tout = Tin - w * 1000 / CPH;
     return { ctx: `Hot gas enters a turbine at ${sig(Tin)} K. The turbine takes ${sig(w)} kJ of work out of each kilogram, with no heat loss. For the hot gas, cp = ${sig(CPH)} J/(kg·K). Exit temperature, in K?`,
       givens: [['in', Tin, 'K'], ['work out', w, 'kJ/kg'], ['cp (hot gas)', CPH, 'J/(kg·K)']],
-      steps: [{ label: 'Drop', show: `ΔT = ${sig(w)} × 1,000 ÷ ${sig(CPH)}`, v: w * 1000 / CPH, unit: 'K' }, { label: 'Exit', show: `${sig(Tin)} − ${sig(w * 1000 / CPH)}`, v: Tout, unit: 'K' }],
+      steps: [{ label: 'Drop', show: `ΔT = ${sig(w)} × 1,000 ÷ ${sig(CPH)}`, v: w * 1000 / CPH, unit: 'K', traps: [[w, 'You used cp = 1 kJ/(kg·K). Hot gas has the larger cp given.'], [w * 1000 / cp, 'That used cold air’s cp. Use the hot-gas cp given.']] }, { label: 'Exit', show: `${sig(Tin)} − ${sig(w * 1000 / CPH)}`, v: Tout, unit: 'K' }],
       ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.003),
       traps: [[Tin + w * 1000 / CPH, 'Work leaves the gas in a turbine: the temperature falls.'], [Tin - w * 1000 / cp, 'That used cold air’s cp. Hot combustion gas has the larger cp given.'], [w * 1000 / CPH, 'That is the drop. Subtract it from the inlet temperature.']],
       hints: ['A turbine is a compressor run backwards: work comes out, so h₂ = h₁ − w.', 'ΔT = w ÷ cp with the hot-gas cp, then subtract.'], sense: 'Each turbine takes a few hundred kelvin out of the gas: that temperature drop is the shaft’s work.' };

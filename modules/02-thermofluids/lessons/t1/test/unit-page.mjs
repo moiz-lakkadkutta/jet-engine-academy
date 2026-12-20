@@ -6,7 +6,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
 const b = await chromium.launch();
 try {
   const { page: pg, ctx, errors } = await open(b, BASE, UNIT + 'index.html');
-  const T = await pg.evaluate(() => ({ T3C: LP.f(T1.T3C), MW: LP.f(T1.MW, 1), wBest: T1.wBest, w: T1.w, cp: T1.cp, T2C: T1.T2C, hotC: T1.hotC }));
+  const T = await pg.evaluate(() => ({ T3C: LP.f(T1.T3C), MW: LP.f(T1.MW, 1), wBest: T1.wBest, w: T1.w, cp: T1.cp, T2C: T1.T2C, hotC: T1.hotC, wMax: T1.wMax, wMaxStd: T1.wMaxStd }));
   ok((await pg.textContent('#lede')).includes(`${T.T3C} °C`) && (await pg.textContent('#lede')).includes(`${T.MW} MW`), 'the hook in the lede is bound to calc (T3 and the power)');
   ok(await pg.locator('#outcomes').count() === 1 && !(await pg.locator('#outcomes').getAttribute('open')), 'outcomes block present and closed');
   ok(await pg.locator('#outcomes ol > li').count() === 6, '6 learning outcomes');
@@ -32,19 +32,25 @@ try {
   ok(await pg.evaluate(() => document.activeElement.id === 'dpred'), 'design task: focus lands in the prediction box');
   await pg.keyboard.type('500'); await pg.keyboard.press('Enter');
   ok((await pg.innerText('#dfbp')).includes('already passes'), 'design task: a prediction below today’s work is refused with a reason');
-  await pg.fill('#dpred', ''); await pg.keyboard.type('680'); await pg.keyboard.press('Enter');
+  await pg.fill('#dpred', ''); await pg.keyboard.type('684'); await pg.keyboard.press('Enter');
   ok(await pg.evaluate(() => document.activeElement.id === 'dsc'), 'design task: prediction saved, focus on the sense check');
   ok(await pg.isHidden('#do .model'), 'design task: the model stays closed until the sense check is right');
-  const r680 = 680 * 1000 / T.cp;
+  const r680 = 684 * 1000 / T.cp;
   await pg.keyboard.type(String(Math.round(r680))); await pg.keyboard.press('Enter');   // the rise alone
   ok((await pg.innerText('#dfbs')).includes('rise alone'), 'design task: the rise alone is named in the sense check');
   await pg.keyboard.type(String(Math.round(T.T2C + r680))); await pg.keyboard.press('Enter');   // the standard day
   ok((await pg.innerText('#dfbs')).includes(`${T.T2C.toFixed(0)} °C day`), 'design task: the standard day is named in the sense check');
-  await pg.keyboard.type(String(Math.round(T.hotC + r680))); await pg.keyboard.press('Enter');   // right, and over the limit
-  ok((await pg.innerText('#dfbs')).includes('over the') && await pg.evaluate(() => document.activeElement.id === 'dpred') && await pg.isHidden('#do .model'), 'design task: a prediction over the limit is sent back, model still closed');
-  await pg.keyboard.type('670'); await pg.keyboard.press('Enter');
-  await pg.keyboard.type(String(Math.round(T.hotC + 670 * 1000 / T.cp))); await pg.keyboard.press('Enter');
-  ok(await pg.evaluate(() => document.activeElement.id === 'dsl'), 'design task: sense check right and under the limit, model open, focus on the slider');
+  await pg.keyboard.type(String(Math.round(T.hotC + 684))); await pg.keyboard.press('Enter');   // cp taken as 1
+  ok((await pg.innerText('#dfbs')).includes('cp = 1'), 'design task: cp = 1 is named in the sense check, not passed');
+  await pg.keyboard.type((T.hotC + r680).toFixed(1)); await pg.keyboard.press('Enter');   // right, and over the limit
+  ok((await pg.innerText('#dfbs')).includes('over the') && await pg.evaluate(() => document.activeElement.id === 'dfix') && await pg.isHidden('#do .model'), 'design task: over the limit, the most-work step opens, model still closed');
+  await pg.keyboard.type(String(Math.round(684 + (684 - T.wMax)))); await pg.keyboard.press('Enter');   // wrong direction
+  ok((await pg.innerText('#dfbx')).includes('subtract'), 'design task: the wrong direction is named');
+  await pg.keyboard.type(String(Math.round(T.wMaxStd))); await pg.keyboard.press('Enter');   // the standard day
+  ok((await pg.innerText('#dfbx')).includes('alone allows'), 'design task: the standard-day answer is named');
+  ok(await pg.isHidden('#do .model'), 'design task: the model stays closed until the most work is found by hand');
+  await pg.keyboard.type(T.wMax.toFixed(0)); await pg.keyboard.press('Enter');
+  ok(await pg.evaluate(() => document.activeElement.id === 'dsl'), 'design task: most work right by hand, model open, focus on the slider');
   for (let i = 0; i < 5; i++) await pg.keyboard.press('PageUp');   // +50
   const v1 = +await pg.inputValue('#dsl');
   ok(v1 === Math.round(T.w / 1000) + 50, `design task: Page Up moves 10 kJ/kg (${v1})`);

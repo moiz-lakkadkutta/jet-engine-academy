@@ -47,6 +47,6 @@ P.hotday = P.svg(460, 300, `Two thermometers: a ${f(T.T2C)} °C day and a ${f(T.
 /* END. 0: the rule: work in, temperature up. 1: the machines practice uses. 2: the design task: a hot day, and a limit. */
 P.end = P.svg(460, 300, 'Summary: work in, temperature up, about one kelvin for each kilojoule per kilogram. Next: practise on turbochargers, pipeline compressors, nozzles and heaters, then design for a hot day under a temperature limit.', `
   <g data-at="0"><line x1="40" y1="70" x2="170" y2="70" class="a" style="stroke-width:6" marker-end="url(#t1ah)"/><text x="40" y="50" class="a">work in</text>${P.thermo(220, 110, 80, .8, '--temp-3')}<text x="250" y="70" class="mid">≈ 1 K per kJ/kg</text></g>
-  <g data-at="1"><text x="40" y="180" class="k">turbochargers · pipelines</text><text x="40" y="206" class="k">nozzles · heaters</text></g>
-  <g data-at="2"><line x1="330" y1="168" x2="430" y2="168" class="dash"/><text x="336" y="160" class="k sm">limit</text>${P.thermo(380, 270, 96, .9, '--temp-3')}<text x="300" y="296" class="sm">hot day</text></g>`);
+  <g data-at="1"><text x="40" y="184" class="k">turbochargers · pipelines</text><text x="40" y="212" class="k">nozzles · heaters · turbines</text></g>
+  <g data-at="2"><line x1="330" y1="168" x2="430" y2="168" class="dash"/><text x="300" y="158">limit</text>${P.thermo(380, 262, 90, .9, '--temp-3')}<text x="250" y="296">hot day</text></g>`);
 })();

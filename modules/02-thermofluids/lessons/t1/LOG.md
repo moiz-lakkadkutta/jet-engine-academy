@@ -8,4 +8,6 @@
 | Panel round 1: 7 personas in parallel (P1 gate passed) | 19:38 | 19:52 | 14 | 7 High, 24 Medium/Low; slowest tester (P5) about 9 min |
 | Round 1 fixes: skills tolerances and generators, new Watch step (full books), Do sense check, physics wording, Do picture on the sheet | 19:52 | 20:04 | 12 | check, referee, cues (28), unit page, frames (33) green |
 | Panel round 2: 7 personas (fresh P1 gate passed) | 20:05 | 20:15 | 10 | 4 High (Do sense check, turbine split, step 8 picture) |
-| Round 2 fixes: graded Do sense check, step 8 split (full books, nozzle question), tolerances on every cp step, turbine split | 20:15 | 20:40 | 25 | tools/test.mjs exit 0; cues 31, unit page, frames 37 |
+| Round 2 fixes: graded Do sense check, step 8 split (full books, nozzle question), tolerances on every cp step, turbine split | 20:15 | 20:24 | 9 | tools/test.mjs exit 0; cues 31, unit page, frames 37 |
+| Panel round 3: 7 personas (fresh P1 gate passed) | 20:25 | 20:33 | 8 | 2 High (Do sense check one-sided; nozzle J/kg step tolerance) |
+| Round 3 fixes: two-sided hand check in the Do, cp = 1 named on every step, harder nozzle question, larger picture labels | 20:33 | 20:47 | 14 | tools/test.mjs exit 0 (36 ok); cues 31; unit page; frames 37 |
