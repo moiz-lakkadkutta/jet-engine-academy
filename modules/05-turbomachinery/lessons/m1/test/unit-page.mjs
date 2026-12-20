@@ -1,5 +1,5 @@
 // The m1 unit page: learning outcomes, textbook chapters, notation crosswalk, and the learner's results (panel P11, P12).
-//   node docs/lessons/turbo/m1/test/unit-page.mjs
+//   node modules/05-turbomachinery/lessons/m1/test/unit-page.mjs
 // Answers a worked example and a guided problem in Practise, then checks the counts the unit page shows.
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const page = new URL('../index.html', import.meta.url).href;

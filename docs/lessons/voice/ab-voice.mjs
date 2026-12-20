@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import vm from 'node:vm';
+import { unitScripts } from '../../../kit/lesson/paths.mjs';
 
 const require = createRequire(import.meta.url);
 const root = new URL('../../../', import.meta.url).pathname, here = new URL('./', import.meta.url).pathname;
@@ -40,7 +41,7 @@ const TAGS = [s => s.replace(/^/, '[warmly] ').replace(/(Where does it go\?)/, '
 /* the lesson's narration and the player's spoken form (lesson.js words unchanged) */
 const ctx = { JetRef: require(root + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['docs/lessons/player/player.js', 'docs/lessons/player/skills.js', 'docs/lessons/turbo/m1/calc.js', 'docs/lessons/turbo/m1/lesson.js']) vm.runInContext(readFileSync(root + f, 'utf8'), ctx);
+for (const f of unitScripts('modules/05-turbomachinery/lessons/m1/')) vm.runInContext(readFileSync(root + f, 'utf8'), ctx);
 const { LP, LESSON } = ctx, says = LESSON.steps.map(b => b.say);
 const tidy = t => t.replace(/\s+([.,?!:;])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 // speech-only punctuation: a colon becomes a spoken dash, a closing question after statements gets a beat before it

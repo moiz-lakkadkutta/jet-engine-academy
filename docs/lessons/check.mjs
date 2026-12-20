@@ -2,32 +2,41 @@
 // Lessons: loads each lesson.js (with calc.js when present) with JetRef and the player helpers (no DOM).
 // v2 lessons (plan rules 10 and 11): every number shown must come from calc or lit, asserts must hold,
 // and referee entries must match the engine model (knowledge-tree/src/physics-model.js).
-// Skills: runs every generator in player/skills.js 300 times and checks each problem.
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+// Skills: runs every generator in every skills file (kit/lesson/paths.mjs skillFiles) 300 times and checks each problem.
+// Units: every folder modules/*/lessons/<unit>/ (final layout; a folder that is not a loadable unit fails UNIT_NOT_SCANNED)
+// and docs/lessons/<area>/<unit>/ with a lesson.js (old layout). Links: every unit link, runtime load and relative src/href
+// in the lesson pages must resolve (LINK_UNRESOLVED); a unit page loads the runtime only through kit/lesson/paths.js;
+// a skill id is defined in one skills file only (DUP_SKILL_ID).
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { check as svgGolden } from './turbo/m1/test/svg-golden.mjs';
+import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
 const require = createRequire(import.meta.url);
-const root = new URL('../../', import.meta.url).pathname;
 const JetRef = require(root + 'kit/reference/reference.js');
 const Model = require(root + 'knowledge-tree/src/physics-model.js');
 const src = f => readFileSync(root + f, 'utf8');
-const playerSrc = src('docs/lessons/player/player.js'), skillsSrc = src('docs/lessons/player/skills.js');
-let fails = 0, lessons = 0, steps = 0, asks = 0, bound = 0, refs = 0, problems = 0;
+const playerSrc = src(RUNTIME_SCRIPTS[0]);
+let fails = 0, lessons = 0, steps = 0, asks = 0, bound = 0, refs = 0, problems = 0, links = 0;
 const v1 = [];
 const bad = (id, msg) => { fails++; console.log(`FAIL ${id}: ${msg}`); };
+/* a coded failure: unit, file:line, the value, the path tried and a one-line fix */
+const lineOf = (text, i) => i < 0 ? 0 : text.slice(0, i).split('\n').length;
+const coded = (code, unit, file, line, value, tried, fix) => bad(`[${code}] ${unit}`, `${file}${line ? ':' + line : ''}: ${JSON.stringify(value)}${tried ? ` (tried ${tried})` : ''}. Fix: ${fix}`);
 const keysOf = it => typeof it === 'string' ? [it.split('|')[0]] : [...it.f[0], ...it.f[1]].flatMap(keysOf);
 const textOf = it => typeof it === 'string' ? [it.split('|')[1]] : [...it.f[0], ...it.f[1]].flatMap(textOf);
 const context = () => { const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(playerSrc, ctx); return ctx; };
+const MODULE_UNITS = moduleUnits(), UNITS = [...legacyUnits(), ...MODULE_UNITS];
+const unitName = dir => dir.split('/').filter(Boolean).pop();
 
-/* m1's velocity-triangle drawing keeps its recorded output for every option set in use (turbo/m1/test/svg-golden.mjs) */
-for (const k of svgGolden()) bad('m1', `calc.js svg() output changed for "${k}" (record only an approved change: node docs/lessons/turbo/m1/test/svg-golden.mjs --write)`);
+/* a unit's recorded drawings (m1: test/svg-golden.mjs pins calc.js svg() for every option set in use) */
+for (const dir of UNITS) if (existsSync(root + dir + 'test/svg-golden.mjs')) {
+  const { check: svgGolden } = await import(root + dir + 'test/svg-golden.mjs');
+  for (const k of svgGolden()) bad(unitName(dir), `calc.js svg() output changed for "${k}" (record only an approved change: node ${dir}test/svg-golden.mjs --write)`);
+}
 
 /* the quantity colour names (blade, swirl, axial, rel) kit/ui/tokens.css defines as --q-* */
 const QTOK = new Set([...src('kit/ui/tokens.css').matchAll(/--q-([a-z]+):/g)].map(m => m[1]));
 
-/* a lesson's pictures: pics/common.js first, then the other pics/*.js in name order (the page loads them in the same order) */
-const picFiles = dir => existsSync(root + dir + 'pics') ? ['common.js', ...readdirSync(root + dir + 'pics').filter(f => f.endsWith('.js') && f !== 'common.js').sort()].filter(f => existsSync(root + dir + 'pics/' + f)).map(f => 'pics/' + f) : [];
 
 /* the engine model at take-off, for the referee */
 const eng = Model.design(), to = Model.run(eng, Model.CONDS.takeoff, 1, Model.buildTable(eng, Model.CONDS.takeoff)), tri = Model.triangles(to, 1);
@@ -41,14 +50,15 @@ function boundOK(tok, values) {
   return values.some(c => Math.abs(Math.abs(c) - n) <= half);
 }
 
-for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).filter(d => d.isDirectory() && !['player', 'review'].includes(d.name))) {
-  for (const d of readdirSync(root + 'docs/lessons/' + area.name, { withFileTypes: true }).filter(d => d.isDirectory())) {
-    const dir = `docs/lessons/${area.name}/${d.name}/`;
-    if (!existsSync(root + dir + 'lesson.js')) continue;
+const scanned = new Set(), lessonOf = {};
+for (const dir of UNITS) {
+  {
+    const d = { name: unitName(dir) };
+    if (!existsSync(root + dir + 'lesson.js')) continue;   // reported below as UNIT_NOT_SCANNED
     const ctx = context();
-    try { vm.runInContext(skillsSrc, ctx); if (existsSync(root + dir + 'calc.js')) vm.runInContext(src(dir + 'calc.js'), ctx); picFiles(dir).forEach(f => vm.runInContext(src(dir + f), ctx)); vm.runInContext(src(dir + 'lesson.js'), ctx); }
+    try { unitScripts(dir).slice(1).forEach(f => vm.runInContext(src(f), ctx, { filename: f })); }
     catch (e) { bad(d.name, 'does not load: ' + e.message); continue; }
-    const L = ctx.LESSON; lessons++;
+    const L = ctx.LESSON; lessons++; scanned.add(dir); lessonOf[dir] = L;
     if (!L || !L.steps?.length) { bad(d.name, 'no steps'); continue; }
     if (!existsSync(root + dir + 'index.html') && !existsSync(root + dir + 'watch.html')) bad(d.name, 'no page');
     if (!L.recap?.length) bad(d.name, 'no recap');
@@ -147,12 +157,63 @@ for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).f
   }
 }
 
+// every folder under modules/NN/lessons/ is a unit, and every unit was scanned: none is skipped
+for (const dir of MODULE_UNITS) if (!scanned.has(dir)) {
+  const miss = ['lesson.js', 'index.html'].filter(f => !existsSync(root + dir + f));
+  coded('UNIT_NOT_SCANNED', unitName(dir), dir, 0, dir, miss.length ? miss.map(f => dir + f).join(', ') : '', miss.length ? `a unit folder needs ${miss.join(' and ')}; anything else belongs outside modules/*/lessons/` : 'the unit does not load: see the failure above');
+}
+
+/* skills files: each loads on its own; a skill id is defined in one file only */
+const SKILL_FILES = skillFiles(), idFile = {}, skillCtx = [];
+for (const f of SKILL_FILES) {
+  const ctx = context(), text = src(f);
+  try { RUNTIME_SCRIPTS.slice(1).forEach(r => vm.runInContext(src(r), ctx, { filename: r })); vm.runInContext(text, ctx, { filename: f }); }
+  catch (e) { bad(f, 'does not load: ' + e.message); continue; }
+  const at = id => lineOf(text, text.search(new RegExp(`\\[['"]${id.replace(/\./g, '\\.')}['"]\\]`)));
+  for (const id of Object.keys(ctx.JetSkills)) {
+    if (idFile[id]) { coded('DUP_SKILL_ID', id, f, at(id), id, `also in ${idFile[id]}`, 'skill ids are unique and frozen: give the new skill another id (a renamed id needs an entry in the migration map)'); continue; }
+    idFile[id] = f; skillCtx.push([id, ctx.JetSkills[id], ctx, f]);
+    const back = ctx.JetSkills[id].back;
+    if (back !== undefined) { links++; if (!/^[a-z0-9]/.test(back) || !existsSync(root + back.split(/[?#]/)[0])) coded('LINK_UNRESOLVED', id, f, at(id), back, root + back.split(/[?#]/)[0], 'back is a unit address from the site root, such as docs/lessons/foundations/f1-1/index.html'); }
+  }
+}
+
+/* links: every page and lesson link resolves; unit pages load the runtime only through kit/lesson/paths.js */
+{
+  const exists = p => { try { return statSync(p).isFile(); } catch { return false; } };
+  const htmlIn = dir => readdirSync(root + dir).filter(f => f.endsWith('.html')).map(f => dir + f);
+  const pages = [...new Set([...UNITS.flatMap(htmlIn), ...htmlIn('docs/lessons/'), ...htmlIn('docs/lessons/review/'),
+    ...readdirSync(root + 'docs/lessons').filter(a => statSync(root + 'docs/lessons/' + a).isDirectory() && !['player', 'testing', 'voice', 'review'].includes(a))
+      .flatMap(a => readdirSync(root + 'docs/lessons/' + a).filter(u => statSync(root + `docs/lessons/${a}/${u}`).isDirectory()).flatMap(u => htmlIn(`docs/lessons/${a}/${u}/`)))])];
+  const rel = (from, v) => new URL(v, 'file://' + root + from).pathname;
+  const local = v => v && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\$\{)/i.test(v);
+  for (const f of pages) {
+    const text = src(f), unit = f.split('/').slice(-2)[0], inModules = f.startsWith('modules/');
+    const test = (i, v, p, fix) => { links++; if (!exists(p)) coded('LINK_UNRESOLVED', unit, f, lineOf(text, i), v, p, fix); };
+    for (const m of text.matchAll(/(?<![\w-])(?:src|href)="([^"]*)"/g)) if (local(m[1])) test(m.index, m[1], rel(f, m[1].split(/[?#]/)[0]), 'correct the relative path, or link another unit through data-unit-href');
+    for (const m of text.matchAll(/http-equiv="refresh" content="\d+;\s*url=([^"]+)"/g)) test(m.index, m[1], rel(f, m[1].split(/[?#]/)[0]), 'point the redirect at the unit\'s new page');
+    for (const m of text.matchAll(/location\.replace\('([^']+)'/g)) test(m.index, m[1], rel(f, m[1].split(/[?#]/)[0]), 'point the redirect at the unit\'s new page');
+    for (const m of text.matchAll(/data-unit-href="([^"]*)"/g)) test(m.index, m[1], root + m[1].split(/[?#]/)[0], 'a unit address is a path from the site root');
+    for (const m of text.matchAll(/JetLessonPaths\.(loadRuntime|loadUnit|href|runtimeURL)\(([^)]*)\)/g)) for (const a of m[2].matchAll(/'([^']+)'/g))
+      test(m.index, a[1], root + (/Runtime|runtimeURL/.test(m[1]) ? LESSON_RUNTIME : '') + a[1].split(/[?#]/)[0], /Runtime|runtimeURL/.test(m[1]) ? `runtime files live in ${LESSON_RUNTIME}` : 'a unit address is a path from the site root');
+    if (/[?&]runtime=|\bruntime=/.test(text)) coded('RUNTIME_OVERRIDE', unit, f, lineOf(text, text.search(/runtime=/)), 'runtime=', '', 'no runtime override in page JS: only the QA dev server may serve another runtime');
+    if (inModules) {
+      if (!text.includes(`src="${PATHS_TAG}"`)) coded('LINK_UNRESOLVED', unit, f, 0, PATHS_TAG, '', `a unit page includes <script src="${PATHS_TAG}"></script>`);
+      for (const m of text.matchAll(/(?<![\w-])(?:src|href)="([^"]*)"/g)) if (local(m[1]) && rel(f, m[1]).startsWith(root + LESSON_RUNTIME)) coded('LINK_UNRESOLVED', unit, f, lineOf(text, m.index), m[1], '', 'load runtime files with JetLessonPaths.loadRuntime(...), never by a direct path');
+    }
+  }
+  for (const f of ['kit/lesson/paths.js']) if (/runtime=|location\.(?:search|hash)/.test(src(f))) coded('RUNTIME_OVERRIDE', 'paths', f, 0, 'runtime=', '', 'paths.js takes no override from the address');
+  /* a lesson's own links (back, next, the Symbols link, card buttons) are relative to its folder */
+  for (const [dir, L] of Object.entries(lessonOf)) {
+    const hrefs = [['back', L.back], ['next.href', L.next?.href], ['keyHref', L.keyHref], ...L.steps.map((s, i) => [`step ${i + 1} card cta`, s.card?.cta?.href])];
+    for (const [k, v] of hrefs) if (local(v)) { links++; const p = rel(dir, v.split(/[?#]/)[0]); if (!exists(p)) coded('LINK_UNRESOLVED', unitName(dir), dir + 'lesson.js', 0, `${k}: ${v}`, p, 'lesson links are relative to the unit folder'); }
+  }
+}
+
 /* skills: 300 seeded problems each */
 {
-  const ctx = context(); vm.runInContext(skillsSrc, ctx);
-  const S = ctx.JetSkills;
   const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  for (const [id, k] of Object.entries(S)) {
+  for (const [id, k, ctx] of skillCtx) {
     let shown = 0;
     for (let i = 1; i <= 300; i++) {
       problems++;
@@ -177,6 +238,6 @@ for (const area of readdirSync(root + 'docs/lessons', { withFileTypes: true }).f
     if (k.kind !== 'formula' && shown === 0) bad('skill ' + id, 'never offers a named-mistake reply');
   }
 }
-console.log(`${lessons} lessons, ${steps} steps, ${asks} questions; ${bound} shown numbers bound, ${refs} referee checks; ${problems} practice problems; ${fails} failures`);
 if (v1.length) console.log(`note: v1 lessons, numbers not yet bound (plan v2 rule 10): ${v1.join(', ')}`);
+console.log(`${lessons} lessons (${MODULE_UNITS.length} under modules/*/lessons), ${steps} steps, ${asks} questions; ${bound} shown numbers bound, ${refs} referee checks; ${SKILL_FILES.length} skills files, ${skillCtx.length} skills, ${problems} practice problems; ${links} links resolved; ${fails} failures`);
 process.exitCode = fails ? 1 : 0;

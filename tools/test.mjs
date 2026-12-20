@@ -71,7 +71,13 @@ const steps = [
   /* QA harness (tools/qa): node-only parts. The determinism shim and the loop probe against fake windows, and the
      page.json routes generated from knowledge-tree/tree.json. Browser runs (node tools/qa/qa.mjs tier1) are not here. */
   ['QA harness units (clock shim, loop probe)', ['tools/qa/test/units.mjs'], { counted: true }],
-  ['QA page routes match their sources', ['tools/qa/routes.mjs', '--check']]
+  ['QA page routes match their sources', ['tools/qa/routes.mjs', '--check']],
+  /* narrated lessons (docs/lessons/check.mjs): every unit under modules/NN/lessons/ and docs/lessons/<area>/ loads, its
+     shown numbers are bound, its links and runtime loads resolve through kit/lesson/paths.js, no unit folder is skipped
+     (UNIT_NOT_SCANNED), no skill id is defined twice (DUP_SKILL_ID), and every skill generator passes 300 seeded problems.
+     The lessons' browser tests (docs/lessons/player/test/cues.mjs, each unit's test/unit-page.mjs) need Playwright and
+     are not run here. */
+  ['lessons: units, links, skills (check.mjs)', ['docs/lessons/check.mjs']]
 ];
 let bad = 0;
 for (const [name, args, opt = {}] of steps) {

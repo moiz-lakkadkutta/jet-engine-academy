@@ -232,7 +232,7 @@ const vis = (page, v) => page.evaluate(v => { if (!window.__visHook) { window.__
    are on screen together, above the control bar (on arrival by ›, and opened at the step). A phone keeps the stack: the
    question heading shows above the bar, under the whole picture when the step is opened, and on arrival by › the heading sits
    just above the bar with as much of the picture as fits (dockAsk's stackAsk; the share is reported, at least half) */
-const M1 = 'docs/lessons/turbo/m1/watch.html?mute';
+const M1 = 'modules/05-turbomachinery/lessons/m1/watch.html?mute';
 const onScreen = page => page.evaluate(() => {
   const bar = document.querySelector('.controls').getBoundingClientRect().top, bad = [];
   const box = (sel, name) => { const e = document.querySelector(sel); if (!e || e.closest('[hidden], .off')) return; const r = e.getBoundingClientRect();
@@ -693,7 +693,7 @@ for (const n of [4, 7]) {
   await ctx.close(); }
 
 /* (i) real lessons load clean and step through every step */
-for (const url of ['docs/lessons/turbo/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
+for (const url of ['modules/05-turbomachinery/lessons/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
   const { page, ctx, errors } = await open(url);
   const n = await page.evaluate(() => window.__lesson.B.length);
   for (let i = 1; i < n; i++) {
