@@ -189,9 +189,13 @@ Every module teaches in lesson steps, the knowledge tree's pattern:
 | Hook | "Try it" |
 | Try it | the interaction itself (the slider, the drag, the switch); no button competes with it |
 | Why | "Next" |
-| Go deeper | the related simulator link, for example "Open in the Workbench" |
+| Go deeper | the concept's unit button when the concept has a unit (section 13, "Module concept card"); otherwise the related simulator link, for example "Open in the Workbench" |
 
 The stage caption (section 10) names what the stage shows at each step.
+
+**Amendment (K1): module steps and unit pages.** The rules above are for the lesson steps on a module page. A concept that has a unit keeps its four beats and its step text on the module page: the step text is the summary, and the unit is the deep path. The unit itself is a separate page with its own layout, defined in section 13. It does not have to fill the screen with the stage, but it keeps the two rules that matter here: one sheet open at a time and one primary action per state.
+- **Go deeper with a unit.** The unit button is the primary action, and the simulator link becomes a secondary button. The one exception is when the unit is mastered and nothing is due: then the unit button is secondary and the simulator link is primary again.
+- **No unit.** A concept with no unit shows no unit button and no dead link.
 
 ---
 
@@ -201,7 +205,7 @@ The stage caption (section 10) names what the stage shows at each step.
 
 Designed at 390 px wide first.
 - Controls are at least 44 px (`--ctl-h`). Text is at least 14 px (`--fs-min`).
-- One sheet open at a time.
+- One sheet open at a time (the named rule in section 13, which holds at every width).
 - The stage keeps at least 40 % of the height.
 
 **Budget at 390 × 844:**
@@ -414,3 +418,166 @@ Every page, before its lane's READY:
 ## 12. What the QA harness cannot catch
 
 Tier 1 of the QA harness (`tools/qa/`) runs headless Chrome with SwiftShader, a software renderer. **It cannot catch GPU-only defects:** real-GPU frame rate, driver and shader differences, bloom and material look, or a render loop that only stalls on hardware. Those are caught by tier 2, the conductor's real-GPU check at the merge gate, for every page with a 3D stage.
+
+---
+
+## 13. Unit page and player
+
+A **unit** is the deep path for one concept. Examples are m1 "One equation runs every fan" and the f-units in module 00. Each unit is one self-contained page, `modules/NN/units/<unit>.html` (built by P2), and it has four parts: **Review → Watch → Practise → Do**. This section is the contract for the unit page, its player, and the module concept card that links to it. The reference is m1 as it is on origin/main (`docs/lessons/turbo/m1/`, player in `docs/lessons/player/`). Where m1 differs from this section, this section wins, and the unit's lane (or P2, for the player) brings m1 into line.
+
+**Mockups:** `design/units/index.html` is the comparison board. It holds three unit-page variants (A Contents, B Stage, C Path) and two concept-card variants (A Footer row, B Unit tile). Each one runs live at 390 and 1280 px, in light and dark, with every state below reachable from the board. Screenshots are in `design/units/shots/`. **The owner picks one variant of each.** The rules in this section hold for every variant. Until the owner picks, a rule that depends on the layout says so.
+
+### One page, four routes
+
+| Route | Part | What it holds |
+|---|---|---|
+| (none) | Unit home | The hook, the one primary action, the four parts with their status, then outcomes, textbook map, notation and results as closed disclosures |
+| `#review` | 1 · Review | "Check what you already know": retrieval questions on the units this one builds on. A miss links to the lesson that teaches it. Nothing counts against the learner. (This is m1's "Check".) |
+| `#watch` | 2 · Watch | The narrated, voice-synced lesson (the player) |
+| `#practise` | 3 · Practise | The skill ladder: worked, then guided, then on your own |
+| `#do` | 4 · Do | The design task: predict, then test on the live model. Where the brief names a simulator deck and K2's return contract has merged, Do links out (see "Do in a simulator") |
+
+- **One document.** A route swaps the part in place. It never loads another HTML file. `watch.html` is retired into `#watch`.
+- **Routes share the fragment** with the course's other keys, for example `#watch&theme=dark` or `#practise&jp=…`. The route is the first key, and the other keys keep their meanings (`theme`, `rm`, `jp`, `deck`). A route the page does not know opens the unit home.
+- **Every route change is a history entry** (`pushState`, or an `<a href>` to the fragment). Browser Back steps back through the routes the learner visited, then back to the page they came from. A route change never replaces the entry. The only exception is a redirect from a retired URL, which uses `replaceState`.
+- **On a route change**, focus moves to the part's heading (`tabindex="-1"`), the page scrolls to the top, and the document title becomes "<Part> · <unit id> · <unit title>". The Watch pauses when the learner leaves `#watch`, and it keeps its place.
+- **Deep links work cold.** Opening `…/m1.html#practise` draws the course bar, the parts navigation and Practise, with no stop at the unit home first.
+
+### The course bar on a unit page
+
+The course bar is the section 6 bar, with the theme pre-paint snippet (section 2) as the first element in `<head>`. On a unit page:
+
+| | Phone | Desktop |
+|---|---|---|
+| Shown | **Back**, unit title, overflow menu | hub, **Back**, unit title (or "<Part> · <unit id>" on a route), theme toggle |
+| Overflow | hub, theme toggle | none |
+
+- **Back always leads to the owning module's concept**: `modules/NN/index.html#c=<concept id>`. That module page opens on that concept's step, at the Go-deeper beat. Back reads "‹ <module short name>", and its `aria-label` names the module and the concept. It is never "the previous page" and never browser history. Browser Back does that.
+- A unit page has no previous or next buttons, because a learner reaches a unit from its concept, not in a sequence.
+- The links carry `#jp=…&deck=…` as on every page (section 6).
+
+### The unit home
+
+- **Top to bottom:** an eyebrow ("Unit m1 · Turbomachinery"), the title in `--f-serif` at `--fs-display`, then the hook. The hook is a moment in ESN 011's story that poses the question the unit answers, in at most 3 lines on phone. After the hook come the one primary action, then the four parts with their status, then the closed disclosures.
+- **The one primary action, by state:**
+
+| State | Label | Goes to |
+|---|---|---|
+| Not started | "Start the unit" | `#review` |
+| In progress | "Continue: <next part>" | the first part not done |
+| Mastered | (the end screen replaces the home; see below) | |
+
+- **Each part row** shows its number, its name and one status line: the time it takes before it is started ("Derive Euler's equation · 4 min"), and its progress after that ("2 of 6 skills mastered", "Watched", "Passed"). A done part shows ✓ and a state in words (never colour alone). The next part is marked "up next" in text, or with `aria-current="step"` and a second cue.
+- **Variants:** A shows the parts as a grouped list under the hook, B as a list on the sheet, and C as a path (a left rail on desktop, a 4-step strip on phone). The primary action is under the hook in A and B. In C it is docked at the bottom of the screen on phone.
+
+### The end screen and "unit mastered"
+
+A unit is **mastered** when every skill is mastered and the design task has passed (m1's rule). The Review part and the optional exam depth do not count.
+
+- **The end screen** shows when Do passes and the skills are already mastered, or when the last skill is mastered after Do. On the unit home of a mastered unit, it replaces the hook block.
+- **It holds:** a ✓ seal (a 56 px ring in `--s-ink`, never the accent), "Unit mastered" in `--f-serif`, and one line on spaced review: "Each skill comes back for review after 1, 3, 10, 30 and 60 days. **Next review: <when>, <n> skills.**" Below that come the results line, then the actions.
+- **Actions:** the primary is "Back to <module>", which goes to the owning concept (it writes nothing more). The secondary actions are "Exam depth (optional)" where the unit has it, and the parts list, which stays below for revisiting.
+- **Faded:** if review finds a mastered skill rusty, the unit stays mastered. The home shows "Unit mastered earlier; some skills have faded." with "Review <n> skills" as the primary action (m1's wording).
+- **No celebration motion.** At most, the seal fades in over `--t-med`, and with reduced motion it appears at once.
+
+### Watch (the player)
+
+The Watch is a picture on the always-dark stage (section 1), a caption, and the controls. In variants A and C the stage is a rounded box in the column. In B it is the page's stage, and the controls sit on the sheet.
+
+**Controls**, in this order (the keyboard order matches):
+
+| Control | Rule |
+|---|---|
+| ‹ Previous, **Play / Pause**, Next › | **Play / Pause is the one primary action.** Its label says what pressing it does: "▶ Play", "❚❚ Pause", "▶ Continue", "↺ Replay". Keys: ← → for steps, P for play |
+| Step count | "9 / 24" in `--f-mono`, with an `aria-label` of "Step 9 of 24", and a step track of one segment per step. The current step is in the accent, as the selected thing |
+| Speed | 0.75× to 1.4×, remembered as `jet-lesson-rate`. With storage off, it lasts for the visit |
+| Captions | a toggle with `aria-pressed`. With no voice, it is forced on and disabled, titled "With no voice, the captions are the narration" |
+| Transcript | opens the full transcript, by chapter, with each step's questions. It is a panel on the sheet (section 5), never a second sheet |
+| Explain again, slower; Voice; Auto | secondary, kept from m1 |
+
+- **Captions** show the sentence being spoken in `--ink` and the rest of the line in `--ink-2`, with at most three lines in view. With the voice on, the caption is `aria-live="off"`. With the voice off, the caption is the narration, and a screen reader hears each new step.
+- **Reduced motion** (OS or `#rm`): pictures never morph or glide, and a new picture cuts in at once. The **`data-at` highlight still moves with the voice**: the part being spoken gets a still outline (a dashed `--accent` ring, the one place the accent marks "the part the voice is on now") and its term is underlined. Nothing else moves.
+- **The "In the hangar" card** sits under the Watch controls (see below), at most one per step.
+
+**Watch states.** Each is one line at the top of the stage or sheet, dismissible, never a modal (the section 8 pattern):
+
+| State | What the learner sees |
+|---|---|
+| **Loading** | The course bar, the unit header and the parts navigation render first, from the HTML, before any audio is parsed. The first picture and its caption draw next, at once. Play reads "Loading the voice…", is disabled, and has a thin determinate meter under the caption. When the voice is ready, Play becomes "▶ Play". A Watch never waits on the voice before showing its first picture. |
+| **Autoplay blocked** | The Watch never starts the voice by itself on arrival. If a play the learner did not start in the same gesture (Auto, or resume after a hidden tab) is refused, the player stops, shows "▶ Play", and says: "Your browser paused the voice until you press Play." |
+| **Recording fails to decode or play** | The browser voice takes over from that sentence: "The recorded voice didn't load, so your browser's voice is reading instead." with a "Try the recording again" link. The caption timing then follows the browser voice. |
+| **Browser-voice fallback** | Whenever the browser voice is speaking a line that has a recording (after a failure, or with recordings absent), that one-line notice shows once per visit. The browser voice speaking extras (hints, "explain again", feedback) needs no notice. |
+| **No voice at all** | Captions are forced on, and Play becomes "▶ Next line": "This browser has no voice, so the captions carry the lesson." |
+| **Resume mid-Watch** | On returning to `#watch` with a saved place that is not step 1 and not the end, a card over the stage asks "Pick up where you left off? Step 9 of 24 · <chapter>", with "Resume" as the primary and "Start over" as a secondary. Nothing plays until one is pressed. With storage off, there is nothing to resume. |
+
+### Practise feedback states
+
+The ladder and its counting are m1's (`practice.js`). This section fixes how each outcome looks. A feedback box sits under the answer with `role="status"`. It starts with a glyph and a bold lead phrase, so meaning is never colour alone. The kit has no success or error colours, and none are added: the box uses `--tile` or ink borders.
+
+| Outcome | Lead (m1's words) | Look | What follows |
+|---|---|---|---|
+| Right, clean | "Right on the first try." with the clean count ("2 of 3 clean answers on your own") | ✓, `--tile` | the primary becomes "Next problem" |
+| Right with help | "Right, with a hint." / "Right, with the worked solution." It doesn't count toward the three clean answers | ✓, `--tile` | "Next problem" |
+| Not yet | "Not yet." plus the named mistake, then "Try again." | ✗, a 2 px `--s-ink` border, `aria-invalid="true"` on the field | the field stays focused, and Check stays the primary |
+| Second miss | "Not yet." plus "A worked solution is available below." | as above, with the worked solution opening below in a 3 px `--s-ink-3` left rule | "Try a fresh one" |
+| Close (rounding) | "Close: check your rounding." "Not counted as wrong." | ≈, a dashed `--s-ink-3` border | the field stays editable |
+| Format note (brackets, units, a V2 read as Vθ₂) | names the fix, then "Not counted as wrong." | a dashed border, as for Close | the field stays editable |
+| Skill mastered | "Skill mastered." plus when it comes back for review | ✓, `--tile` | "Next skill: <name>" as the primary, plus "Skip to the design task" as a secondary |
+
+- Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered.
+- The skill header shows "Skill k of n", the skill name, the stage ("Worked example", "Guided", "On your own") and the clean dots, with an `aria-label` of "1 of 3 clean answers".
+
+### The storage-off notice
+
+When `localStorage` throws or is blocked, every part still works, and progress lasts for the open page only. The notice is the section 8 pattern: **one line at the top of the sheet or column, dismissible, never a modal**, shown once per page view:
+
+> Your progress can't be saved in this browser, so it lasts until you close this page.
+
+Resume, "Next review" and the concept card's status are then hidden rather than wrong. The same line shows on the module page when the concept card cannot read progress.
+
+### Do in a simulator
+
+A brief names a deck only after K2 merges. A Do that opens a simulator uses `#deck=…&return=<unit url>`. The simulator loads a temporary deck (the stored `jet-deck` is untouched), its course bar shows "Back to <unit title>", and completion is written to kit/course. Until then the Do stays inside the unit page.
+
+### Module concept card
+
+On the module page, at a concept's Go-deeper beat (section 4, amended), the concept's unit appears as a card. **The module's step text stays as the summary. The unit is the deep path.**
+
+- **Status chip.** The status comes from kit/course (P2 adds the unit progress there). The chip is text plus a glyph, and never uses the accent:
+
+| kit/course state | Chip | Button | Button weight |
+|---|---|---|---|
+| not started | "○ Not started" (outline) | "Start unit" | primary |
+| in progress | "◐ In progress" (`--tile`) | "Continue unit" | primary |
+| review due | "↻ Review due · n skills" (filled `--s-ink`) | "Review unit" | primary |
+| mastered, nothing due | "✓ Mastered" (`--s-ink` outline) | "Review unit" | secondary; the simulator link is the primary again |
+
+- **One line of meta** under the unit name, in the learner's terms: "About 50 min · your progress saves", "Practise next · 2 of 6 skills mastered", "Next review: in 10 days".
+- **No unit, no button.** A concept without a unit shows its step text and the simulator link only. There is no chip, no disabled button, no "coming soon" and no dead link.
+- The button links to the built unit page. The unit's Back returns to this concept.
+- **Variants:** A (Footer row) puts the chip, the unit name and the button in a row under a hairline. B (Unit tile) is a raised `--surface` tile with a serif title, a four-part meter in words, the chip at the top right and a full-width button.
+
+### The "In the hangar" card
+
+A card that ties a step to real hardware (M1x: N1, the OGV, erosion, tip rub, the geared fan).
+
+- **Anatomy**, in order: the picture first (a diagram or a photo, on `--stage`, with alt text that says what it shows), then the kicker "In the hangar" (`--fs-min`, uppercase, `--s-ink-2`), then the title (`--fs-h3`) and one or two sentences of body. Last comes the **source line**, in `--fs-min` `--s-ink-3`. It names the photo or diagram credit and the public source. A card with no source does not ship.
+- **Place:** at most one card per step. It sits after the step's picture and controls, never inside the caption and never over the stage. On desktop it may run as a row (picture left, words right) from 600 px.
+- **Colour:** a `--surface` card with `--s-border`. Temperatures in a card follow JetTemp and its legend (section 3).
+- A hangar card has no primary button. At most, it has a link.
+
+### One sheet open at a time (a named rule)
+
+At any moment, a page shows **one** lesson surface: one sheet, or one unit column. A panel (the transcript, the symbols, all variables) replaces the sheet's place, and Escape returns to it (section 5). A dialog sits above everything and closes back to its opener. This means:
+- A unit page never opens the transcript beside the Watch, or a hint sheet beside a problem. Each opens in place.
+- A module page never shows the concept card's unit inline beside the step. The card links to the unit page.
+- QA tier 1 reports any page with two sheets visible at once.
+
+### Fonts embedded
+
+A unit page loads no fonts from a CDN. The build (P2) embeds **subset** WOFF2 files of Inter Tight (400, 500, 600), Instrument Serif (400) and JetBrains Mono (400, 500) as `data:` URLs in `@font-face` rules, with `font-display: swap`. The subset holds Latin-1, the Greek letters the course uses (α β γ δ Δ η θ λ π ρ σ φ ψ ω), sub- and superscript digits, and the maths and arrow glyphs in the unit's text. The build checks that every character in the page's text is in the subset. The font bytes count toward the unit's 2 MB budget. The fallback stack is the one in `tokens.css`.
+
+### Checks
+
+- tools/qa tier 1 (the lessons job) covers every route of each unit at 390 and 1280 px, in light and dark. It checks the 14 px text floor, 44 px targets, one primary per state, and Back pointing to the owning concept. It also captures a frame of the Watch for: loading, autoplay blocked, voice fallback, no voice, resume and reduced motion.
+- The mockups have their own state check, `design/units/check.mjs`. It opens every route with every state at 390 px and fails on any script error or any text under 14 px. It is not part of `tools/test.mjs`, because it needs Playwright.
