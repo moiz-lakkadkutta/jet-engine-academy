@@ -80,3 +80,9 @@ Each page's `page.json` holds its `routes` (every concept, step and view) and a 
 ## What tier 1 cannot catch
 
 SwiftShader is a software renderer. Tier 1 cannot see GPU-only defects: real-GPU frame rate, driver and shader differences, how bloom and materials look, or a loop that only stalls on hardware. Module 07 ran at 0.3 fps on a real GPU and looked fine in SwiftShader. The loop probe now catches that class of bug, but anything else that only happens on a GPU is tier 2's job.
+
+## The golden journey (tier 1, lane P2b)
+
+`node tools/qa/qa.mjs journey [--viewport 390|1280]` runs `tools/qa/golden-journey.mjs` at 1280 and 390 (one retry on a failure). One learner's path: hub → module → ▶ Start unit → Watch step 1 → one Practise answer → the review queue, plus the prototype-key migration, progress kept after a reload mid-unit, Back from the unit to its module, "N to review" changing after the answer and in a second tab, the review sheet, and storage off. Pages are served over http from the repository root, so every page shares one origin and the storage event reaches the other tab. Fixtures: `kit/course/fixtures/progress.js`.
+
+Where the unit lives is one constant, `UNIT` in `tools/qa/golden-journey-config.mjs`. It points at m1's authored page until lane P2a builds `modules/NN/units/<unit>.html`; then it is switched in one commit, together with `IN_GATE = true`, which adds the journey to `qa.mjs lessons` (the gate). A step whose hook is not in the course yet prints `PENDING [JOURNEY_HOOK_MISSING] …` and the journey goes on by URL. Exit codes: 0 all passed, 1 a failure, 4 only hooks pending (never green), 3 no browser.

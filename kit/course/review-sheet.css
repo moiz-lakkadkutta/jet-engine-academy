@@ -9,7 +9,8 @@
 .jrs-link:hover{background:var(--tile)}
 .jrs-link:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
 .jrs-text{display:flex;flex-direction:column;min-width:0}
-.jrs-kicker{font-family:var(--f-mono);font-size:var(--fs-min);letter-spacing:.02em;color:var(--s-ink-3)}
+.jrs-kicker{font-family:var(--f-mono);font-size:var(--fs-min);letter-spacing:.04em;color:var(--s-ink-3)}   /* "UNIT" is written in capitals; the id keeps its case */
 .jrs-title{font-weight:600}
 .jrs-meta{font-size:var(--fs-min);color:var(--s-ink-2)}
-.jrs-go{flex:none;font-weight:600;font-size:var(--fs-min);text-decoration:underline;text-underline-offset:3px}
+.jrs-go{flex:none;align-self:flex-start;margin-top:1.4em;font-weight:600;font-size:var(--fs-min);text-decoration:underline;text-underline-offset:3px}
+.jrs-scrim{background:rgba(12,15,20,.72)}   /* the course bar's scrim (.55) barely separates a dialog from the dark page */

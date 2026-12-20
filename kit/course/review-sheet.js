@@ -19,7 +19,7 @@
     return e;
   };
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-  let back = null, opener = null, from = 'hub';
+  let back = null, opener = null, from = 'hub', inerted = [];
 
   function fill(dlg) {
     dlg.textContent = '';
@@ -35,12 +35,16 @@
         const a = h('a', { class: 'jrs-link', href: C.unitHref(u.unit, from, C.REVIEW_HASH), 'data-unit': u.unit,
           'aria-label': 'Review unit ' + u.unit + ', ' + u.title + ': ' + plural(u.due, 'skill') + ' due' });
         const txt = h('span', { class: 'jrs-text' });
-        txt.appendChild(h('span', { class: 'jrs-kicker' }, 'Unit ' + u.unit));
+        txt.appendChild(h('span', { class: 'jrs-kicker' }, 'UNIT ' + u.unit));
         txt.appendChild(h('span', { class: 'jrs-title' }, u.title));
         txt.appendChild(h('span', { class: 'jrs-meta' }, plural(u.due, 'skill') + ' due'));
         a.appendChild(txt);
         a.appendChild(h('span', { class: 'jrs-go', 'aria-hidden': 'true' }, 'Review ›'));
-        if (C.mode() === 'hosted') { a.target = '_blank'; a.rel = 'noopener'; }
+        if (C.mode() === 'hosted') {
+          a.target = '_blank'; a.rel = 'noopener';
+          a.setAttribute('aria-label', a.getAttribute('aria-label') + ', opens in a new tab');
+          a.lastChild.textContent = 'Review ↗';
+        }
         li.appendChild(a); ul.appendChild(li);
       });
       dlg.appendChild(ul);
@@ -69,6 +73,9 @@
         if (e.shiftKey && (D.activeElement === first || D.activeElement === dlg.querySelector('h2'))) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && D.activeElement === last) { e.preventDefault(); first.focus(); }
       });
+      /* the page behind is inert while the sheet is open, so a screen reader stays in it */
+      inerted = [...D.body.children].filter(e => e !== back && !e.inert);
+      inerted.forEach(e => { e.inert = true; });
       D.body.appendChild(back);
       if (opener && opener.setAttribute) opener.setAttribute('aria-expanded', 'true');
       dlg.querySelector('h2').focus();
@@ -76,6 +83,7 @@
     close() {
       if (!back) return;
       back.remove(); back = null;
+      inerted.forEach(e => { e.inert = false; }); inerted = [];
       if (opener && opener.setAttribute) opener.setAttribute('aria-expanded', 'false');
       if (opener && opener.focus && D.contains(opener)) opener.focus();
     },

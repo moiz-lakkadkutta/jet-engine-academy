@@ -205,13 +205,16 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 /* "N to review" beside the primary action (plan P2): a quiet outline pill on the stage, the count in mono. Never the
    accent and never a second primary. "All caught up" is plain text with a tick. */
 .btn-review{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:0;
-  background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:600 var(--fs-body)/1.2 var(--f-ui);cursor:pointer}
+  background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:500 var(--fs-body)/1.2 var(--f-ui);cursor:pointer}
 .btn-review:hover{background:var(--ctl)}
 .review-n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .caught-up{margin:0;color:var(--ink-2);font-size:var(--fs-min);display:inline-flex;align-items:center;min-height:var(--ctl-h)}
 /* storage off (DESIGN.md §13): one line at the top of the sheet, dismissible */
-.store-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-1) var(--sp-3);margin:0 0 var(--sp-5);
-  padding:var(--sp-1) var(--sp-3);border-radius:var(--r-s);border:1px dashed var(--s-ink-3);color:var(--s-ink);font-size:var(--fs-min)}
+.store-note{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin:0 0 var(--sp-5);
+  padding:var(--sp-1) var(--sp-3);border-radius:var(--r-s);border:var(--s-border);background:var(--tile);color:var(--s-ink);font-size:var(--fs-min)}
+.store-note > span{flex:1 1 0}
+.store-note .textbtn{flex:none}
+@media (max-width:599.98px){.primary-slot .where{flex-basis:100%}}
 .store-note[hidden]{display:none}
 </style>
 <script data-src="kit/ui/theme.js">
@@ -1624,10 +1627,11 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 .jrs-link:hover{background:var(--tile)}
 .jrs-link:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
 .jrs-text{display:flex;flex-direction:column;min-width:0}
-.jrs-kicker{font-family:var(--f-mono);font-size:var(--fs-min);letter-spacing:.02em;color:var(--s-ink-3)}
+.jrs-kicker{font-family:var(--f-mono);font-size:var(--fs-min);letter-spacing:.04em;color:var(--s-ink-3)}   /* "UNIT" is written in capitals; the id keeps its case */
 .jrs-title{font-weight:600}
 .jrs-meta{font-size:var(--fs-min);color:var(--s-ink-2)}
-.jrs-go{flex:none;font-weight:600;font-size:var(--fs-min);text-decoration:underline;text-underline-offset:3px}
+.jrs-go{flex:none;align-self:flex-start;margin-top:1.4em;font-weight:600;font-size:var(--fs-min);text-decoration:underline;text-underline-offset:3px}
+.jrs-scrim{background:rgba(12,15,20,.72)}   /* the course bar's scrim (.55) barely separates a dialog from the dark page */
 </style>
 <script data-src="kit/course/review-sheet.js">
 /* ============================================================================
@@ -1651,7 +1655,7 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
     return e;
   };
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-  let back = null, opener = null, from = 'hub';
+  let back = null, opener = null, from = 'hub', inerted = [];
 
   function fill(dlg) {
     dlg.textContent = '';
@@ -1667,12 +1671,16 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
         const a = h('a', { class: 'jrs-link', href: C.unitHref(u.unit, from, C.REVIEW_HASH), 'data-unit': u.unit,
           'aria-label': 'Review unit ' + u.unit + ', ' + u.title + ': ' + plural(u.due, 'skill') + ' due' });
         const txt = h('span', { class: 'jrs-text' });
-        txt.appendChild(h('span', { class: 'jrs-kicker' }, 'Unit ' + u.unit));
+        txt.appendChild(h('span', { class: 'jrs-kicker' }, 'UNIT ' + u.unit));
         txt.appendChild(h('span', { class: 'jrs-title' }, u.title));
         txt.appendChild(h('span', { class: 'jrs-meta' }, plural(u.due, 'skill') + ' due'));
         a.appendChild(txt);
         a.appendChild(h('span', { class: 'jrs-go', 'aria-hidden': 'true' }, 'Review ›'));
-        if (C.mode() === 'hosted') { a.target = '_blank'; a.rel = 'noopener'; }
+        if (C.mode() === 'hosted') {
+          a.target = '_blank'; a.rel = 'noopener';
+          a.setAttribute('aria-label', a.getAttribute('aria-label') + ', opens in a new tab');
+          a.lastChild.textContent = 'Review ↗';
+        }
         li.appendChild(a); ul.appendChild(li);
       });
       dlg.appendChild(ul);
@@ -1701,6 +1709,9 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
         if (e.shiftKey && (D.activeElement === first || D.activeElement === dlg.querySelector('h2'))) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && D.activeElement === last) { e.preventDefault(); first.focus(); }
       });
+      /* the page behind is inert while the sheet is open, so a screen reader stays in it */
+      inerted = [...D.body.children].filter(e => e !== back && !e.inert);
+      inerted.forEach(e => { e.inert = true; });
       D.body.appendChild(back);
       if (opener && opener.setAttribute) opener.setAttribute('aria-expanded', 'true');
       dlg.querySelector('h2').focus();
@@ -1708,6 +1719,7 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
     close() {
       if (!back) return;
       back.remove(); back = null;
+      inerted.forEach(e => { e.inert = false; }); inerted = [];
       if (opener && opener.setAttribute) opener.setAttribute('aria-expanded', 'false');
       if (opener && opener.focus && D.contains(opener)) opener.focus();
     },
@@ -1740,7 +1752,7 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
       <p id="store-note" class="store-note" role="status" hidden><span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" id="store-note-x" class="textbtn" aria-label="Dismiss this notice">Dismiss</button></p>
       <section id="finale" class="finale" hidden aria-labelledby="finale-h"></section>
       <section aria-labelledby="acts-h">
-        <h2 id="acts-h" class="h2">The acts</h2>
+        <h2 id="acts-h" class="h2" tabindex="-1">The acts</h2>
         <ol id="acts" class="acts"></ol>
       </section>
       <section aria-labelledby="trav-h" class="trav">
@@ -1843,7 +1855,7 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
       node.appendChild(D.createTextNode(' to review'));
       node.addEventListener('click', e => window.JetReviewSheet && window.JetReviewSheet.open(e.currentTarget, 'hub'));
     } else {
-      node = h('p', 'caught-up', null, { id: 'review' });
+      node = h('p', 'caught-up', null, { id: 'review', role: 'status' });
       node.appendChild(h('span', 'tick', '✓', { 'aria-hidden': 'true' }));
       node.appendChild(D.createTextNode(' All caught up'));
     }
@@ -1957,7 +1969,7 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
   /* another tab changed progress: concepts, the finale line, or the lesson skills (either store) */
   const WATCH = [C.KEYS.learned, C.KEYS.ownEngine, C.KEYS.skills, C.KEYS.practice, C.KEYS.migrated];
   window.addEventListener('storage', e => { if (!e.key || WATCH.includes(e.key)) render(); });
-  $('store-note-x').addEventListener('click', () => { storeNoteShut = true; storeNote(); });
+  $('store-note-x').addEventListener('click', () => { storeNoteShut = true; storeNote(); $('acts-h').focus(); });
   $('code-link').addEventListener('click', e => window.JetCourseBar && window.JetCourseBar.openProgressCode(e.currentTarget));
 })();
 </script>

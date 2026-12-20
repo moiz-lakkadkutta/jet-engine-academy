@@ -77,7 +77,7 @@
       node.appendChild(D.createTextNode(' to review'));
       node.addEventListener('click', e => window.JetReviewSheet && window.JetReviewSheet.open(e.currentTarget, 'hub'));
     } else {
-      node = h('p', 'caught-up', null, { id: 'review' });
+      node = h('p', 'caught-up', null, { id: 'review', role: 'status' });
       node.appendChild(h('span', 'tick', '✓', { 'aria-hidden': 'true' }));
       node.appendChild(D.createTextNode(' All caught up'));
     }
@@ -191,6 +191,6 @@
   /* another tab changed progress: concepts, the finale line, or the lesson skills (either store) */
   const WATCH = [C.KEYS.learned, C.KEYS.ownEngine, C.KEYS.skills, C.KEYS.practice, C.KEYS.migrated];
   window.addEventListener('storage', e => { if (!e.key || WATCH.includes(e.key)) render(); });
-  $('store-note-x').addEventListener('click', () => { storeNoteShut = true; storeNote(); });
+  $('store-note-x').addEventListener('click', () => { storeNoteShut = true; storeNote(); $('acts-h').focus(); });
   $('code-link').addEventListener('click', e => window.JetCourseBar && window.JetCourseBar.openProgressCode(e.currentTarget));
 })();
