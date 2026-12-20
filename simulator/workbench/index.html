@@ -1055,8 +1055,9 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
        user name or password;
      - the pathname may hold no percent-encoding at all (so no encoded traversal or encoded slash), no '.' or '..'
        segment and no empty segment, and must match ^/(?:.*\/)?modules/[0-9]{2}-[a-z0-9-]+/units/[a-z0-9-]+\.html$;
-     - the query is dropped; the hash must be exactly #review or #do.
-   -> { href, unit: 'modules/NN-name/units/<id>.html', id: '<id>', hash: '#review' | '#do' }
+     - the query is dropped; the hash is none (the unit opens at the top; conductor decision on PR #43),
+       #review or #do, nothing else (a bare trailing '#' is refused too).
+   -> { href, unit: 'modules/NN-name/units/<id>.html', id: '<id>', hash: '' | '#review' | '#do' }
 
    Browser: window.JetReturn. Node: require('kit/sim/return.js').
    ============================================================================ */
@@ -1081,7 +1082,8 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     const p = u.pathname;
     if (p.includes('%') || p.includes('//') || /(^|\/)\.{1,2}(\/|$)/.test(p)) return null;
     const m = PATH.exec(p);
-    if (!m || !HASHES.includes(u.hash)) return null;
+    /* no hash (the unit opens at the top), #review or #do; a bare '#' is refused (URL reads it as no hash) */
+    if (!m || !(HASHES.includes(u.hash) || (u.hash === '' && !ret.includes('#')))) return null;
     u.search = '';
     return { href: u.href, unit: m[1], id: m[2], hash: u.hash };
   }

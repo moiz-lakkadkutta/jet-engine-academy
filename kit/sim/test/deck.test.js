@@ -173,7 +173,7 @@ t.ok('withCal clamps a calibration past its registry range', D.withCal(d0, { dBl
   const FILE = 'file:///Users/me/jet-engine-academy/simulator/workbench/index.html';
   const LOCAL = 'http://localhost:8080/simulator/workbench/index.html';
   const UNIT = '../../modules/00-foundations/units/f2.html';
-  /* valid: relative, root-relative and absolute same-origin, #review and #do, file:// (origin "null") */
+  /* valid: relative, root-relative and absolute same-origin, no hash, #review and #do, file:// (origin "null") */
   const valid = [
     [HTTP, UNIT + '#do', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do'],
     [HTTP, UNIT + '#review', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#review'],
@@ -182,11 +182,16 @@ t.ok('withCal clamps a calibration past its registry range', D.withCal(d0, { dBl
     [LOCAL, '/modules/00-foundations/units/f2.html#review', 'http://localhost:8080/modules/00-foundations/units/f2.html#review'],
     [FILE, UNIT + '#do', 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html#do'],
     [FILE, 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html#review', 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html#review'],
-    [HTTP, UNIT + '?x=1&y=<b>#do', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do']   // the query is dropped
+    [HTTP, UNIT + '?x=1&y=<b>#do', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do'],   // the query is dropped
+    /* no hash: the unit opens at the top (conductor decision, PR #43) */
+    [HTTP, UNIT, 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html'],
+    [HTTP, UNIT + '?x=1', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html'],
+    [LOCAL, '/modules/00-foundations/units/f2.html', 'http://localhost:8080/modules/00-foundations/units/f2.html'],
+    [FILE, UNIT, 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html']
   ];
   for (const [base, ret, href] of valid) {
     const v = R.validate(ret, base);
-    t.ok(`return valid: ${ret} from ${base.split(':')[0]}: -> ${href}`, !!v && v.href === href && v.unit === href.slice(href.indexOf('modules/')).replace(/#.*$/, '') && v.id === href.replace(/^.*\/units\/|\.html.*$/g, ''), JSON.stringify(v));
+    t.ok(`return valid: ${ret} from ${base.split(':')[0]}: -> ${href}`, !!v && v.href === href && v.hash === (href.includes('#') ? href.slice(href.indexOf('#')) : '') && v.unit === href.slice(href.indexOf('modules/')).replace(/#.*$/, '') && v.id === href.replace(/^.*\/units\/|\.html.*$/g, ''), JSON.stringify(v));
   }
   /* hostile: each gives no Back link */
   const hostile = [
@@ -214,8 +219,8 @@ t.ok('withCal clamps a calibration past its registry range', D.withCal(d0, { dBl
     [HTTP, 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html#do', 'a web page given a file:// URL (origin "null")'],
     [FILE, 'file://evil.example/share/modules/00-foundations/units/f2.html#do', 'file:// with a foreign host'],
     ['about:blank', 'modules/00-foundations/units/f2.html#do', 'a page with no usable base (about:)'],
-    [HTTP, UNIT, 'no hash'],
-    [HTTP, UNIT + '#', 'empty hash'],
+    [HTTP, UNIT + '#', 'a bare trailing #'],
+    [HTTP, UNIT + '?x=1#', 'a query and a bare trailing #'],
     [HTTP, UNIT + '#done', 'other hash'],
     [HTTP, UNIT + '#do&x=1', 'hash with extra parts'],
     [HTTP, UNIT + '#DO', 'hash in capitals'],
