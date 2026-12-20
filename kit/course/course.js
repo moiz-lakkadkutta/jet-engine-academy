@@ -43,8 +43,10 @@
     ownEngine: Story.KEYS.ownEngine,        // the finale line (JetStory)
     deck: 'jet-deck',                       // the engine deck text (#deck= value), owned by kit/sim/deck.js
     deckPrev: 'jet-deck-prev',              // the stored deck a link's deck replaced ("previous engine")
-    acts: 'jet-course-acts'                 // { "<act>": "YYYY-MM-DD" }: when the hub first saw each act complete
+    acts: 'jet-course-acts',                // { "<act>": "YYYY-MM-DD" }: when the hub first saw each act complete
+    done: 'jet-course-done'                 // { "modules/NN-x/units/<id>.html": { at: "YYYY-MM-DD", from: "<page id>" } }: unit Dos done in a simulator
   });
+  const UNIT_RE = /^modules\/[0-9]{2}-[a-z0-9-]+\/units\/[a-z0-9-]+\.html$/;
   const LIMIT = 8192;                       // bytes of #jp= text (and of a pasted code) parsed at most
   const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
   const VERSION = 1;
@@ -266,7 +268,8 @@
         const p = parse(params.jp);
         if (p.ok) Object.assign(r, merge(p)); else r.error = p.error;
       }
-      if (params.deck != null) r.deck = takeDeck(params.deck);
+      /* return= marks a temporary deck (a unit's Do, kit/sim/return.js): it is never stored */
+      if (params.deck != null) r.deck = params.return != null ? { taken: false, reason: 'temporary' } : takeDeck(params.deck);
       if (params.c != null && CONCEPT[params.c]) r.concept = params.c;
       arrival = r;
       return r;
@@ -336,8 +339,39 @@
       return date;
     }
 
+    /* unit Dos completed in a simulator (the deck return contract, plan K2). unit: the validated return's
+       'modules/NN-name/units/<id>.html' (JetReturn). complete() records the first completion date and fires
+       "jet:complete" on window ({ detail: { unit, from, at } }); a unit page reads completed(unit) on return. */
+    function completions() {
+      const out = Object.create(null);
+      try {
+        const raw = store.get(KEYS.done);
+        if (raw && raw.length <= LIMIT) {
+          const o2 = JSON.parse(raw);
+          if (o2 && typeof o2 === 'object' && !Array.isArray(o2)) {
+            for (const k of Object.keys(o2)) {
+              const v = o2[k];
+              if (UNIT_RE.test(k) && v && typeof v === 'object' && typeof v.at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.at))
+                out[k] = Object.freeze({ at: v.at, from: typeof v.from === 'string' && BY_ID[v.from] ? v.from : null });
+            }
+          }
+        }
+      } catch (e) {}
+      return out;
+    }
+    const completed = unit => completions()[unit] || null;
+    function complete(unit, from, date) {
+      if (typeof unit !== 'string' || !UNIT_RE.test(unit)) return null;
+      const d = completions(), at = date || new Date().toISOString().slice(0, 10);
+      const rec = d[unit] || Object.freeze({ at, from: typeof from === 'string' && BY_ID[from] ? from : null });
+      if (!d[unit]) { d[unit] = rec; store.set(KEYS.done, JSON.stringify(d)); }
+      if (root && typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function')
+        root.dispatchEvent(new root.CustomEvent('jet:complete', { detail: { unit, from: rec.from, at: rec.at } }));
+      return rec;
+    }
+
     return {
-      store, learned, ownEngine, merge, applyCode, code, takeDeck, deck, arrive,
+      store, learned, ownEngine, merge, completions, completed, complete, applyCode, code, takeDeck, deck, arrive,
       get arrival() { return arrival; },
       mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct
     };

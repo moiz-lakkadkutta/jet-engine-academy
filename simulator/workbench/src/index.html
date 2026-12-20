@@ -15,6 +15,7 @@
 <script src="../../../kit/story/story.js" data-inline></script>
 <script src="../../../kit/course/concepts.js" data-inline></script>
 <script src="../../../kit/course/course.js" data-inline></script>
+<script src="../../../kit/sim/return.js" data-inline></script>
 <script src="../../../kit/ui/coursebar.js" data-inline></script>
 <script src="../../../kit/reference/reference.js" data-inline></script>
 <script src="../../../kit/sim/safejson.js" data-inline></script>
@@ -1650,7 +1651,7 @@ const LABACT = {
   reset: () => { LAB.cal = Object.assign({}, LAB.deck.cal); LAB.score = LAB.locked; renderView(); },
   zero: () => { for (const k in LAB.cal) LAB.cal[k] = 0; LAB.score = JetMatch.score(labCalDeck(), { engine: LAB.eng }); renderView(); },
   lock: () => {
-    LAB.deck = labCalDeck(); JetDeck.save(localStorage, LAB.deck);
+    LAB.deck = labCalDeck(); JetDeck.save(localStorage, LAB.deck, { hash: location.hash });   /* a unit's temporary deck (&return=) is not stored */
     try { history.replaceState(null, '', JetDeck.withDeck(location.hash, LAB.deck)); } catch (e) {}
     LAB.locked = JetMatch.score(LAB.deck, { engine: LAB.eng }); LAB.score = LAB.locked;
     toast(JetMatch.calibrated(LAB.deck) ? `Locked: ${JetMatch.label(LAB.locked)}` : 'Locked: no calibration'); renderView();
