@@ -27,7 +27,9 @@
   ol.parts a.ok b::after{content:" ✓"}
   ol.parts a.next{border:2px solid var(--ink)}ol.parts a.next b::before{content:"Up next · ";font-weight:400;color:var(--ink-2)}
   /* the Do on the sheet: status by glyph and word, never the accent (DESIGN §1, §13); kit-styled steppers; the bar scrolls with the model on desktop */
-  .item.design .rd.ok{box-shadow:inset 4px 0 0 var(--s-ink)}
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
+  .item.design .dleg{max-width:420px;margin:var(--sp-2) auto var(--sp-3)}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
   .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   @media (min-width:900px){.item.design .slider{position:static}}
@@ -57,7 +59,8 @@
   .key th{color:var(--ink);font-weight:600}
   .gate .res{margin:var(--sp-3) 0}
   .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
-</style><script src="../../../../kit/reference/reference.js"></script>
+</style><script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
 <script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js');</script>
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
@@ -133,6 +136,7 @@
       <dt>h (enthalpy)</dt><dd>h = u + pv, per kilogram. The one number a flowing gas carries in the energy books.</dd>
       <dt>cp, cv</dt><dd>specific heats, J/(kg·K): the energy to warm one kilogram by one kelvin, at constant pressure (cp) or in a sealed, fixed volume (cv). For a flowing gas, Δh = cpΔT. This unit uses cold-air values: cp = 1,004.5 J/(kg·K), cv = 717.45 J/(kg·K). Hot air’s cp is higher: more than 10 % at the compressor exit, about 5 % on average over this compression.</dd>
       <dt>T₁, T₂</dt><dd>temperature in and out of the machine, K. Strictly these are total temperatures: what a probe reads when it brings the air to rest, so they include the air’s speed. A temperature difference is the same number in kelvin and in °C.</dd>
+      <dt>V</dt><dd>the air’s speed, m/s. V²/2 is its kinetic energy per kilogram, J/kg.</dd>
       <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
       <dt>P</dt><dd>power, W: P = ṁ × w.</dd>
       <dt>Station 3, T3</dt><dd>the engine station at the compressor exit, and its temperature. Engine stations (2 = fan face, 3 = compressor exit) are not the in/out numbers 1 and 2 of a formula.</dd>
@@ -212,7 +216,7 @@
       <div class="fbp" id="dfbp" aria-live="polite"></div>
       <div class="model" hidden>
         <div class="slider"><label for="dsl">Work per kilogram</label> <button type="button" class="mini" data-d="-10" aria-label="10 kJ/kg less">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 kJ/kg less">−1</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="${STEP}" value="${Math.round(T.w / 1000)}"><button type="button" class="mini" data-d="1" aria-label="1 kJ/kg more">+1</button><button type="button" class="mini" data-d="10" aria-label="10 kJ/kg more">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
-        <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+        <div class="dz"><div class="dpic"></div><div class="dread"></div></div><div class="dleg"></div>
         <p class="sum" aria-live="polite"></p>
         <form class="num-row final"><label for="dans">Most work per kilogram =</label> <input id="dans" inputmode="decimal" aria-describedby="dfb"> <span>kJ/kg</span> <button class="btn primary" type="submit">Check</button></form>
         <p class="fb" id="dfb" hidden aria-live="polite"></p>
@@ -222,6 +226,7 @@
     let pred = null, sumT = 0;
     const draw = () => { const x = +rng.value, m = model(x), txt = `${f(x)} kJ/kg`;
       out.textContent = `${txt} · ${m.short}`; rng.setAttribute('aria-valuetext', `${txt}: ${m.summary}`); q('.live').textContent = '';
+      if (window.JetTemp && !q('.dleg').firstChild) JetTemp.legend(q('.dleg'), { min: T.K0, max: T.K0 + 800, unit: 'C', label: 'Air temperature', ticks: [T.K0, T.K0 + 400, T.K0 + 800] });   /* the shared JetTemp legend (DESIGN §3) */
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${txt}: ${m.summary}`; }, 600); };
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = Math.min(HI, Math.max(LO, +rng.value + (e.key === 'PageUp' ? 10 : -10))); draw(); });

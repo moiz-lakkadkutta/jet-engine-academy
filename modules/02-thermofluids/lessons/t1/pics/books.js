@@ -1,5 +1,5 @@
 /* t1 pictures · the bookkeeping: the energy ledger for one kilogram (step 5), flow work and enthalpy (step 6), Δh = cpΔT
-   (step 7), and the compressor the learner writes the first law for (steps 8 and 9). The shaft's work is the accent:
+   (step 7), and the compressor the learner writes the first law for (steps 8 and 9). The shaft's work is drawn heavier:
    it is the thing the lesson is about. */
 (function () {
 'use strict';
@@ -20,7 +20,7 @@ P.books = P.svg(460, 300, 'An energy ledger for one kilogram of air passing thro
 /* FLOW WORK. 0: a kilogram's internal energy u: its molecules jiggle. 1: the duct, flowing. 2: the kilogram behind pushes
    it in: work p × v. 3: the two together are the enthalpy h. */
 P.flow = P.svg(460, 300, 'Inside a duct, a parcel of air whose molecules jiggle (its internal energy u), pushed along by the parcel behind it (the flow work p times v). Together: the enthalpy h = u + pv.', `
-  <g data-at="0">${P.parcel(240, 120, 80, 'jig')}<text x="228" y="232" class="sm">u: molecules</text><text x="228" y="254" class="sm">jiggling</text></g>
+  <g data-at="0">${P.parcel(240, 120, 80, 'jig')}<text x="228" y="252" class="sm">u: molecules</text><text x="228" y="276" class="sm">jiggling</text></g>
   <g data-at="1"><line x1="20" y1="100" x2="440" y2="100" class="ln"/><line x1="20" y1="220" x2="440" y2="220" class="ln2" style="stroke-dasharray:2 0"/><line x1="350" y1="160" x2="430" y2="160" class="ln2" marker-end="url(#t1ah)"/><text x="352" y="148" class="k sm">flow</text></g>
   <g data-at="2">${P.parcel(110, 120, 80)}<line x1="192" y1="160" x2="236" y2="160" class="a" marker-end="url(#t1ah)"/><text x="90" y="88" class="a">push: p × v</text></g>
   <g data-at="3"><path d="M110 60q0-14 14-14h182q14 0 14 14" class="ln2"/><text x="160" y="34" class="lg">enthalpy h</text></g>`,
@@ -49,7 +49,7 @@ const comp = (tl1, tl2, qa, done, label) => P.svg(460, 300, label, `
     ${P.thermo(70, 116, 60, .25, '--temp-1')}${P.thermo(370, 116, 60, .85, '--temp-3')}<text x="20" y="196" class="cold">${tl1}</text><text x="330" y="196" class="hot">${tl2}</text>
     <line x1="230" y1="20" x2="230" y2="84" class="a" marker-end="url(#t1ah)"/><text x="240" y="38" class="a">work w</text></g>
   <g data-at="1"><text x="104" y="250" class="k sm">energy in = energy out</text></g>
-  <g data-at="2"><text x="150" y="284" class="mid q">${qa[0]}</text><text x="150" y="284" class="mid ans">${qa[1]}</text></g>`,
+  <g data-at="2"><text x="150" y="284" class="mid q">${qa[0]}</text><text x="150" y="284" class="mid ans q1">${qa[1]}</text></g>`,
   { done, css: `.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}main:has(.ask .go:not([hidden])) .q{display:none}` });
 P.comp = comp('T₁ in', 'T₂ out', ['w = ?', 'w = cp(T₂ − T₁)'], 'A compressor: air in at T₁, out at T₂, the shaft’s work w. The first law gives w = cp(T₂ − T₁).',
   'A compressor: air in at temperature T₁, out at T₂, with the shaft’s work w going in. The work is the unknown.');
@@ -77,7 +77,7 @@ P.nozzle = P.svg(380, 260, 'A nozzle: slow, warm air comes in; there is no shaft
     ${P.thermo(110, 175, 90, .8, '--temp-3')}<text x="50" y="250" class="lg">slow, warm</text></g>
   <g data-at="1"><text x="110" y="34" class="k lg">no shaft · no heater</text></g>
   <g data-at="2"><line x1="304" y1="130" x2="376" y2="130" class="a spd" style="stroke-width:5" marker-end="url(#t1ah)"/><text x="250" y="250" class="lg">fast</text></g>
-  <g class="ans">${P.thermo(255, 160, 50, .4, '--temp-1')}<text x="300" y="250" class="lg">, colder</text></g>`,
+  <g class="ans q1">${P.thermo(255, 160, 50, .4, '--temp-1')}<text x="300" y="250" class="lg">, colder</text></g>`,
   { done: 'A nozzle: slow, warm air comes in; with no shaft and no heater, the air leaves much faster and colder. The enthalpy it gives up becomes speed.',
     css: `.spd{animation:t1spd .9s linear infinite}@keyframes t1spd{from{transform:translateX(-6px)}to{transform:translateX(6px)}}.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}` });
 })();

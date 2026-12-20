@@ -12,7 +12,7 @@ const POWER = (() => {
   return `<g data-at="0">${dots}<path d="M60 70C120 40 300 40 440 50" class="ln2" marker-end="url(#t1ah)"/><text x="150" y="36" class="k sm">${f(T.BPR)} go around the core</text>
     <rect x="160" y="190" width="160" height="50" rx="8" class="ln"/><text x="196" y="222" class="sm">core</text><path d="M50 240L156 220" class="ln" marker-end="url(#t1ah)"/></g>
   <g data-at="1"><text x="140" y="276" class="mid">${f(T.mc)} kg/s</text><text x="330" y="190" class="a sm">× ${f(KJ, 1)} kJ</text><text x="330" y="210" class="a sm">each kilogram</text></g>
-  <g data-at="2"><text x="170" y="140" class="big q">P = ?</text><text x="150" y="140" class="big ans">${f(T.MW, 1)} MW</text></g>`;
+  <g data-at="2"><text x="170" y="140" class="big q">P = ?</text><text x="150" y="140" class="big ans q1">${f(T.MW, 1)} MW</text></g>`;
 })();
 P.power = P.svg(460, 300, `Ten kilograms of air arrive at the fan: ${f(T.BPR)} go around the core, one goes through it. The core takes ${f(T.mc)} kg/s, each kilogram taking ${f(KJ, 1)} kJ of work. The power is the unknown.`, POWER,
   { done: `The core takes ${f(T.mc)} kg/s at ${f(KJ, 1)} kJ per kilogram: ${f(T.MW, 1)} MW.`, css: `.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}main:has(.ask .go:not([hidden])) .q{display:none}` });
@@ -23,11 +23,11 @@ P.power = P.svg(460, 300, `Ten kilograms of air arrive at the fan: ${f(T.BPR)} g
 const CARS = (() => {
   const n = Math.round(T.cars / 10), per = 13, car = (x, y) => `<path d="M${x} ${y + 9}h20v-5l-4-4h-11l-4 4h-1z" class="carp"/><circle cx="${x + 5}" cy="${y + 10}" r="2.2" class="ln2"/><circle cx="${x + 15}" cy="${y + 10}" r="2.2" class="ln2"/>`;
   const icons = Array.from({ length: n }, (_, i) => `<g class="cr r${Math.floor(i / per)}">${car(30 + (i % per) * 26, 60 + Math.floor(i / per) * 24)}</g>`).join('');
-  return `<g data-at="0"><text x="30" y="36" class="mid">${f(T.MW, 1)} MW ≈ ${f(T.cars)} cars</text>${icons}<text x="30" y="200" class="k sm">each icon: 10 car engines at full power</text></g>
-  <g data-at="1"><rect x="300" y="222" width="70" height="40" rx="6" class="metal"/><text x="306" y="290" class="sm">turbines</text><path d="M296 242H120" class="a" marker-end="url(#t1ah)"/><text x="124" y="232" class="a sm">pay for the squeezing</text></g>
+  return `<g data-at="0"><text x="30" y="36" class="mid">${f(T.MW, 1)} MW ≈ ${f(T.cars10)} cars</text>${icons}<text x="30" y="190" class="k sm">each icon: 10 car engines at full power</text></g>
+  <g data-at="1"><rect x="300" y="222" width="70" height="40" rx="6" class="metal"/><text x="306" y="290" class="sm">turbines</text><path d="M296 242H120" class="a" marker-end="url(#t1ah)"/><text x="120" y="218" class="a sm">pay for the squeezing</text></g>
   <g data-at="2"><text x="30" y="270" class="hot">→ ${f(T.T3C)} °C</text></g>`;
 })();
-P.cars = P.svg(460, 300, `${f(T.MW, 1)} megawatts is about ${f(T.cars)} family car engines at full power. The turbines, behind the fire, pay for it; the work shows up in the air as ${f(T.T3C)} °C.`, CARS,
+P.cars = P.svg(460, 300, `${f(T.MW, 1)} megawatts is about ${f(T.cars10)} family car engines at full power. The turbines, behind the fire, pay for it; the work shows up in the air as ${f(T.T3C)} °C.`, CARS,
   { css: `.carp{fill:var(--tri-2,var(--ink-2))}${[0, 1, 2, 3, 4].map(i => `svg:has([data-at="0"].at) .r${i}{animation:t1land .5s ${(i * .35).toFixed(2)}s both}`).join('')}@keyframes t1land{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}` });
 
 /* HOT DAY. Two thermometers, to scale in °C: a standard day and a hot day, each with the same rise (the same work).
@@ -39,7 +39,7 @@ const HOT = (() => {
     <text x="${x - 30}" y="${y0 + 32}" class="sm">${lab}</text><text x="${x - 36}" y="${(+Y(inC) + 6).toFixed(1)}" class="cold sm" text-anchor="end">${f(inC)} °C in</text>${q}`;
   return `<g data-at="0">${col(110, T.T2C, T.T3C, `${f(T.T2C)} °C day`, `<text x="${110 - 36}" y="${(+Y(T.T3C) + 6).toFixed(1)}" class="hot sm" text-anchor="end">${f(T.T3C)} °C</text>`)}
     ${col(330, T.hotC, T3hotC, `${f(T.hotC)} °C day`, '')}</g>
-  <g data-at="1"><text x="${330 - 36}" y="${(+Y(T3hotC) + 6).toFixed(1)}" class="hot sm q" text-anchor="end">?</text><text x="${330 - 36}" y="${(+Y(T3hotC) + 6).toFixed(1)}" class="hot sm ans" text-anchor="end">${f(T3hotC)} °C</text></g>`;
+  <g data-at="1"><text x="${330 - 36}" y="${(+Y(T3hotC) + 6).toFixed(1)}" class="hot sm q" text-anchor="end">?</text><text x="${330 - 36}" y="${(+Y(T3hotC) + 6).toFixed(1)}" class="hot sm ans q1" text-anchor="end">${f(T3hotC)} °C</text></g>`;
 })();
 P.hotday = P.svg(460, 300, `Two thermometers: a ${f(T.T2C)} °C day and a ${f(T.hotC)} °C day. The compressor adds the same rise on both. The standard day leaves at ${f(T.T3C)} °C; the hot day’s exit is the question.`, HOT,
   { done: `Same rise on both days: the ${f(T.T2C)} °C day leaves at ${f(T.T3C)} °C, the ${f(T.hotC)} °C day at ${f(T3hotC)} °C.`, css: `.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}main:has(.ask .go:not([hidden])) .q{display:none}` });

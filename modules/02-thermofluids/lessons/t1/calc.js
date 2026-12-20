@@ -24,6 +24,7 @@ const exitT = (wk, Tin) => Tin + wk * 1000 / cp;   // wk in kJ/kg
 const wMax = cp * (A_.T3MAX - A_.THOT) / 1000;      // kJ/kg: the hot day binds
 const wMaxStd = cp * (A_.T3MAX - T2) / 1000;        // kJ/kg: what a standard day alone would allow
 const wBest = Math.floor(wMax + 1e-9);              // the answer on the task's 1 kJ/kg steps
-window.T1 = { A: A_, K0, cp, cv, g, T2, T3, T2C: T2 - K0, T3C: T3 - K0, dT, w, W, BPR, mc, P, MW: P / 1e6, cars: P / (A_.CAR_KW * 1000), perK,
+window.T1 = { A: A_, K0, cp, cv, g, T2, T3, T2C: T2 - K0, T3C: T3 - K0, dT, w, W, BPR, mc, P, MW: P / 1e6, cars: P / (A_.CAR_KW * 1000), cars10: Math.round(P / (A_.CAR_KW * 1000) / 10) * 10,   /* said to the nearest ten (owner, copy sign-off) */
+   perK,
   exitT, wMax, wMaxStd, wBest, hotC: A_.THOT - K0, limC: A_.T3MAX - K0, dDay: A_.THOT - T2 };
 })();

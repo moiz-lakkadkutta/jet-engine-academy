@@ -148,3 +148,46 @@ Status: **fixed** (in this branch), **kit** (outside the unit folder: a kit chan
 | 90 | 3v | P6 | Low | Do most-work step | ±1.5 kJ/kg accepts 674.4 (over the limit); the "Right" message gave away 673.0 | ±1 kJ/kg; "Right." without the number, and the model asks for the most that passes | fixed |
 | 91 | 3v | P2 | Medium | Practise skill 2, guided exit step | cp = 1 exit after a named rise slip gets the generic "close" message: the runtime drops a trap whose message was already named upstream | The exit step has its own message: "That adds the work’s number, as if cp were 1. Add the rise from the box above."; both exit steps held to 0.2 % | fixed |
 | 92 | 3v | P2 | Low | Practise nozzle speed | The cp = 1 speed (0.22 % low: the root halves the slip) passes | Speed tolerance 0.6 % → 0.2 % (3-figure floor) with a named trap. At 240–290 m/s the slip is about one unit in the 3rd figure, so about half still pass: below the precision asked. The enthalpy step before it catches the slip | kept |
+
+## Design score (fresh opus reviewer on the 37 frames, against kit/DESIGN.md §4 and §13; bar 8 on every axis)
+
+Scope decision (team-lead): t1 stays on m1's template; P2 builds the §13 Stage page for every unit. Scores are given two ways: the page as learners see it, and the unit's own work (counting the shared player and the not-yet-built §13 template as meeting spec).
+
+| Axis | Review 1 (page) | Re-score (page) | Re-score (unit's own work) |
+|---|---|---|---|
+| Hierarchy | 4 | 4 | 6 |
+| Consistency | 3 | 3 | 5 |
+| Polish | 4 | 4 | 5 |
+| States | 3 | 5 | 7 |
+| Motion | 5 | 5 | 7 |
+
+The re-score came after the first round of in-folder fixes. The second round (rows 101–108) followed it and has not been re-scored.
+
+| # | Round | Source | Severity | Where | Finding | Change | Status |
+|---|---|---|---|---|---|---|---|
+| 93 | D1 | design | High | Unit home | Four equal filled buttons | Only the part up next keeps the primary, marked "Up next" (aria-current="step") | fixed |
+| 94 | D1 | design | Medium | Unit home, Do | Accent used for status (done tile, due box, exit-row bars) | ✓ and ink; rows say ✓ under / ✗ over in words | fixed |
+| 95 | D1 | design | High | Watch, phone | Picture text under 14 px at 390 | Phone sizes: labels 20–36 px in a 460-wide picture (≥ 15 px on screen) | fixed |
+| 96 | D1 | design | Medium | Step 8 | Two labels overlap; orphan speed dashes | 30 px line pitch, dashes removed | fixed |
+| 97 | D1 | design | Medium | Step 13 | Turbines box filled with a temperature colour and no number | Metal fill | fixed |
+| 98 | D1 | design | Low | Step 6 | Equation repeated in a second font | Picture label says "enthalpy h" | fixed |
+| 99 | D1 | design | Low | Do | Native slider and grey steppers, "+10" wraps alone | Kit pill steppers in one row of four on phone, ink slider | fixed |
+| 100 | D1 | design | — | All pictures | Shared `.pic svg text` rule could override picture styles | Every picture rule scoped under `svg.t1`, which outranks it whatever the order | fixed |
+| 101 | D2 | design | High | Do chart (light) | Labels unreadable: stage ink and halo on the light sheet (the svg.t1 scoping had outranked the Do's sheet rules) | Sheet rules under `.dpic svg.t1`, sheet tokens (`--s-ink*`, `--s-temp-*`) | fixed |
+| 102 | D2 | design | High | Pictures | Accent drawn as a fixed colour (work arrows, "probe", "push") | Ink at a heavier weight; the accent comes only from the player's highlight of the part the voice is on | fixed |
+| 103 | D2 | design | Medium | Do | No JetTemp legend | Shared `JetTemp.legend` under the chart (0, 400, 800 °C) | fixed |
+| 104 | D2 | design | Medium | Steps 6, 13 | Labels jammed under a wall line; "pay for the squeezing" into the turbines box | Moved | fixed |
+| 105 | D2 | design | Medium | Watch s9, s11 | Thermometers with no legend or number | The Watch has no legend slot (player) | kit |
+| 106 | D2 | design | Low | Step 13 | Car icons about 12 px and crowded | Kept: shapes, not text; the count is in words above them | kept |
+| 107 | D1, D2 | design | High | Unit home | Not a §13 Stage home: no course bar, stage and sheet, segmented parts, or single "Start the unit"; light and dark identical because the whole home sits on the always-dark stage | P2 template | kit |
+| 108 | D1, D2 | design | High / Medium / Low | Player | Each item below is shared player or build code | See the list | kit |
+
+Row 108 covers these player and build items:
+- On phone the question card covers the controls.
+- Play and Check are both primaries.
+- No still outline under reduced motion.
+- No voice-fallback notice.
+- Captions clipped mid-line.
+- Chapter pills overflow.
+- Fonts come from a CDN instead of being embedded.
+- The header scrolls away when a question opens.

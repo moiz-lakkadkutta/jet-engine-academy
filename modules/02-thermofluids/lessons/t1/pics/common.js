@@ -1,6 +1,7 @@
 /* t1 pictures · common: the arrowhead, the shared picture style and two small parts (a thermometer and an air parcel).
    Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each file adds to window.T1P.
-   Colours: ink and ink-2 for drawing, the accent only for what the voice is on now (the shaft's work), and temperatures
+   Colours: ink and ink-2 for drawing (the shaft's work by weight: a heavier stroke), the accent never drawn in: only the player's
+   highlight of the part the voice is on now (DESIGN §13); temperatures
    only from the kit's JetTemp tokens (--temp-1 ≈ 288 K, --temp-2 ≈ 600 K, --temp-3 ≈ 900 K: kit/ui/temp.js anchors). */
 (function () {
 'use strict';
@@ -11,7 +12,7 @@ const ARROWM = id => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" m
 const R = [['text', 'font:18px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round;fill:var(--tri-1,var(--ink))'],
   ['text.k', 'fill:var(--tri-2,var(--ink-2))'], ['text.big', 'font:600 34px var(--f-mono,var(--f-ui))'], ['text.mid', 'font:600 22px var(--f-mono,var(--f-ui))'], ['text.sm', 'font-size:15px'], ['text.lg', 'font:500 22px var(--f-ui)'],
   ['.ln', 'stroke:var(--tri-1,var(--ink));stroke-width:3;fill:none'], ['.ln2', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none'], ['.dash', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none;stroke-dasharray:6 5'],
-  ['.a', 'stroke:var(--accent);stroke-width:3;fill:none'], ['text.a', 'fill:var(--tri-a,var(--accent-text));stroke:var(--stage,var(--surface));stroke-width:5px'],
+  ['.a', 'stroke:var(--tri-1,var(--ink));stroke-width:4.5;fill:none'], ['text.a', 'fill:var(--tri-1,var(--ink));font-weight:700;stroke:var(--stage,var(--surface));stroke-width:5px'],
   ['.hot', 'fill:var(--temp-3)'], ['.cold', 'fill:var(--temp-1)'], ['.warm', 'fill:var(--temp-2)'], ['text.hot', 'fill:var(--temp-3)'], ['text.cold', 'fill:var(--temp-1)'],
   ['.metal', 'fill:var(--stage-raise,var(--tile));stroke:var(--tri-2,var(--ink-2));stroke-width:2']];
 const STYLE = R.map(([s, d]) => `svg.t1 ${s},.pic svg.t1 ${s}{${d}}`).join('')

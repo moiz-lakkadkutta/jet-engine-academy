@@ -35,7 +35,7 @@ const ENG = (() => {
     <text x="62" y="58" class="k">compressor</text><text x="238" y="106" class="k">combustor</text><text x="356" y="88" class="k">turbine</text>
     <text x="0" y="56" class="cold">${f(T.T2C)} °C</text><line x1="0" y1="190" x2="36" y2="190" class="ln2" marker-end="url(#t1ah)"/><text x="0" y="182" class="k sm">air</text></g>
   <g data-at="1"><path d="M150 230L130 280M300 230L320 280M110 280L340 280" class="ln2"/><text x="350" y="276" class="k sm">test stand, take-off power</text></g>
-  <g data-at="2"><line x1="232" y1="66" x2="232" y2="132" class="a"/><circle cx="232" cy="134" r="4.5" style="fill:var(--accent)"/><text x="176" y="80" class="a">probe</text></g>
+  <g data-at="2"><line x1="232" y1="66" x2="232" y2="132" class="a"/><circle cx="232" cy="134" r="4.5" style="fill:var(--ink)"/><text x="176" y="80" class="a">probe</text></g>
   <g data-at="3"><path d="M40 70L40 168L230 150L230 118Z" fill="url(#t1band)" opacity=".75"/><text x="242" y="58" class="big hot">${f(T.T3C)} °C</text></g>
   <g data-at="4"><path d="M262 145c-6-10 2-16 6-24 2 8 8 10 6 18 4-4 4-8 3-12 6 6 8 14 4 18z" style="fill:var(--temp-4)"/><text x="244" y="186" class="k sm">fire: still ahead</text></g>`;
 })();
