@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- built by tools/build.mjs from simulator/workbench/src/index.html; inlined: kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/ui/coursebar.js, kit/reference/reference.js, kit/sim/safejson.js, kit/sim/deck-migrate.js, kit/sim/registry.js, kit/sim/deck.js, kit/sim/match.js, kit/ui/tokens.css, kit/ui/coursebar.css. Edit the sources, not this file. -->
+<!-- built by tools/build.mjs from simulator/workbench/src/index.html; inlined: kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/sim/return.js, kit/ui/coursebar.js, kit/reference/reference.js, kit/sim/safejson.js, kit/sim/deck-migrate.js, kit/sim/registry.js, kit/sim/deck.js, kit/sim/match.js, kit/ui/tokens.css, kit/ui/coursebar.css. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -78,6 +78,8 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
    on the sheet surface of the current theme with --s-border along its bottom edge, at --z-bar.
    Phone (below 600 px, --bp-phone): previous, title, next and an overflow menu (hub, related simulator, theme,
    progress code). From 600 px: hub, previous, title, next, related simulator, theme, progress code.
+   A simulator opened from a unit (#…&return=, kit/sim/return.js) adds "Back to unit <id>" first; on a phone it
+   replaces previous.
    No accent here: the accent means "selected" only (d8a). */
 .jcb{position:fixed;top:0;left:0;right:0;height:var(--bar-h);z-index:var(--z-bar);display:flex;align-items:center;gap:var(--sp-1);padding:0 var(--sp-2);
   background:var(--sheet);color:var(--s-ink);border-bottom:var(--s-border);font-family:var(--f-ui);font-size:var(--fs-min);box-sizing:border-box}
@@ -95,7 +97,8 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   background:var(--surface);border:var(--s-border);border-radius:var(--r-m);box-shadow:var(--shadow-pop)}
 .jcb-menu[hidden]{display:none}
 .jcb-mi{justify-content:flex-start;width:100%}
-@media (max-width:599.98px){.jcb-wide{display:none}}
+@media (max-width:599.98px){.jcb-wide{display:none}.jcb-has-back .jcb-prev{display:none}}
+.jcb-back{font-weight:600}
 @media (min-width:600px){.jcb-morewrap{display:none}.jcb{padding:0 var(--sp-3)}}
 
 .jcb-scrim{position:fixed;inset:0;z-index:var(--z-dialog);background:rgba(12,15,20,.55);display:flex;align-items:center;justify-content:center;padding:var(--sp-4)}
@@ -684,8 +687,10 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     ownEngine: Story.KEYS.ownEngine,        // the finale line (JetStory)
     deck: 'jet-deck',                       // the engine deck text (#deck= value), owned by kit/sim/deck.js
     deckPrev: 'jet-deck-prev',              // the stored deck a link's deck replaced ("previous engine")
-    acts: 'jet-course-acts'                 // { "<act>": "YYYY-MM-DD" }: when the hub first saw each act complete
+    acts: 'jet-course-acts',                // { "<act>": "YYYY-MM-DD" }: when the hub first saw each act complete
+    done: 'jet-course-done'                 // { "modules/NN-x/units/<id>.html": { at: "YYYY-MM-DD", from: "<page id>" } }: unit Dos done in a simulator
   });
+  const UNIT_RE = /^modules\/[0-9]{2}-[a-z0-9-]+\/units\/[a-z0-9-]+\.html$/;
   const LIMIT = 8192;                       // bytes of #jp= text (and of a pasted code) parsed at most
   const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
   const VERSION = 1;
@@ -827,6 +832,22 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     return { params, rejected };
   }
 
+  /* THE temporary rule (deck return contract, plan K2), written the same in kit/sim/deck.js, kit/course/course.js and
+     kit/sim/return.js (a test checks the three agree): a fragment is temporary when any '&' part's key, the text before
+     its first '=' (or the whole part when it has none), percent-decodes to exactly 'return'. A key that does not decode
+     is skipped; the value is never looked at, and there is no size cap, so a part that can name return always counts. */
+  function temporary(hash) {
+    const s = String(hash == null ? '' : hash).replace(/^#/, '');
+    for (const part of s.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i);
+      try { k = decodeURIComponent(k); } catch (e) { continue; }
+      if (k === 'return') return true;
+    }
+    return false;
+  }
+
   /* a pasted code may be the bare value, "jp=…", "#jp=…" or a whole course link */
   function readCode(text) {
     if (typeof text !== 'string') return parse(text);
@@ -907,7 +928,8 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
         const p = parse(params.jp);
         if (p.ok) Object.assign(r, merge(p)); else r.error = p.error;
       }
-      if (params.deck != null) r.deck = takeDeck(params.deck);
+      /* return= marks a temporary deck (a unit's Do, kit/sim/return.js): it is never stored */
+      if (params.deck != null) r.deck = temporary(hash != null ? hash : loc().hash) ? { taken: false, reason: 'temporary' } : takeDeck(params.deck);
       if (params.c != null && CONCEPT[params.c]) r.concept = params.c;
       arrival = r;
       return r;
@@ -977,8 +999,39 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
       return date;
     }
 
+    /* unit Dos completed in a simulator (the deck return contract, plan K2). unit: the validated return's
+       'modules/NN-name/units/<id>.html' (JetReturn). complete() records the first completion date and fires
+       "jet:complete" on window ({ detail: { unit, from, at } }); a unit page reads completed(unit) on return. */
+    function completions() {
+      const out = Object.create(null);
+      try {
+        const raw = store.get(KEYS.done);
+        if (raw && raw.length <= LIMIT) {
+          const o2 = JSON.parse(raw);
+          if (o2 && typeof o2 === 'object' && !Array.isArray(o2)) {
+            for (const k of Object.keys(o2)) {
+              const v = o2[k];
+              if (UNIT_RE.test(k) && v && typeof v === 'object' && typeof v.at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.at))
+                out[k] = Object.freeze({ at: v.at, from: typeof v.from === 'string' && BY_ID[v.from] ? v.from : null });
+            }
+          }
+        }
+      } catch (e) {}
+      return out;
+    }
+    const completed = unit => completions()[unit] || null;
+    function complete(unit, from, date) {
+      if (typeof unit !== 'string' || !UNIT_RE.test(unit)) return null;
+      const d = completions(), at = date || new Date().toISOString().slice(0, 10);
+      const rec = d[unit] || Object.freeze({ at, from: typeof from === 'string' && BY_ID[from] ? from : null });
+      if (!d[unit]) { d[unit] = rec; store.set(KEYS.done, JSON.stringify(d)); }
+      if (root && typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function')
+        root.dispatchEvent(new root.CustomEvent('jet:complete', { detail: { unit, from: rec.from, at: rec.at } }));
+      return rec;
+    }
+
     return {
-      store, learned, ownEngine, merge, applyCode, code, takeDeck, deck, arrive,
+      store, learned, ownEngine, merge, completions, completed, complete, applyCode, code, takeDeck, deck, arrive,
       get arrival() { return arrival; },
       mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct
     };
@@ -988,7 +1041,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     BASE, KEYS, LIMIT, VERSION, SEQUENCE, PAGES,
     page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
     concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
-    encode, parse, parseFragment, readCode, create
+    encode, parse, parseFragment, readCode, create, temporary
   };
   /* the page's own instance; in a browser it merges the page's fragment at load (coursebar.js calls arrive()) */
   const inst = create();
@@ -996,6 +1049,95 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   for (const src of [shared, inst]) for (const k of Object.keys(src)) if (k !== 'arrival') api[k] = src[k];
   Object.defineProperty(api, 'arrival', { get: () => inst.arrival, enumerable: true });
   return Object.freeze(api);
+});
+</script>
+<script data-src="kit/sim/return.js">
+/* ============================================================================
+   Jet Engine Academy kit · sim/return.js  (JetReturn)
+   The deck return contract (plan K2): a unit page opens a simulator with
+
+       <simulator>#deck=<deck>&return=<unit url, percent-encoded>
+
+   and the simulator (1) loads the deck as a temporary deck that never writes 'jet-deck' or 'jet-deck-previous'
+   (kit/sim/deck.js: any return= makes the load temporary, valid or not), (2) shows "Back to unit <id>" in its
+   course bar (kit/ui/coursebar.js) and (3) reports completion to kit/course (JetCourse.complete).
+
+   Validation is strict; anything that fails gives no Back link (null):
+     - the value is percent-decoded once; it may then not hold a percent sign (no encoded traversal such as %2e%2e
+       or ..%2f, no double encoding), a backslash, a control character or whitespace, and may not start with '//'
+       (protocol-relative);
+     - it is parsed with new URL(ret, location.href) and must have the page's own protocol and host (compared one
+       by one, not by origin: a file:// page's origin is the string "null"), http:, https: or file: only, no
+       user name or password;
+     - the pathname may hold no percent-encoding at all (so no encoded traversal or encoded slash), no '.' or '..'
+       segment and no empty segment, and must match ^/(?:.*\/)?modules/[0-9]{2}-[a-z0-9-]+/units/[a-z0-9-]+\.html$;
+     - the query is dropped; the hash is none (the unit opens at the top; conductor decision on PR #43),
+       #review or #do, nothing else (a bare trailing '#' is refused too).
+   -> { href, unit: 'modules/NN-name/units/<id>.html', id: '<id>', hash: '' | '#review' | '#do' }
+
+   Browser: window.JetReturn. Node: require('kit/sim/return.js').
+   ============================================================================ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.JetReturn = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const PATH = /^\/(?:.*\/)?(modules\/[0-9]{2}-[a-z0-9-]+\/units\/([a-z0-9-]+)\.html)$/;
+  const HASHES = ['#review', '#do'];
+  const PROTOCOLS = ['http:', 'https:', 'file:'];
+  const MAX = 2048;
+
+  /* ret: the decoded return= value; base: the simulator page's own location.href */
+  function validate(ret, base) {
+    if (typeof ret !== 'string' || typeof base !== 'string' || !ret || ret.length > MAX) return null;
+    if (/[\\%\x00-\x20\x7f]/.test(ret) || /^\/\//.test(ret)) return null;
+    let u, b;
+    try { b = new URL(base); u = new URL(ret, b); } catch (e) { return null; }
+    if (!PROTOCOLS.includes(b.protocol) || u.protocol !== b.protocol || u.host !== b.host) return null;
+    if (u.username || u.password) return null;
+    const p = u.pathname;
+    if (p.includes('%') || p.includes('//') || /(^|\/)\.{1,2}(\/|$)/.test(p)) return null;
+    const m = PATH.exec(p);
+    /* no hash (the unit opens at the top), #review or #do; a bare '#' is refused (URL reads it as no hash) */
+    if (!m || !(HASHES.includes(u.hash) || (u.hash === '' && !ret.includes('#')))) return null;
+    u.search = '';
+    return { href: u.href, unit: m[1], id: m[2], hash: u.hash };
+  }
+
+  /* THE temporary rule (deck return contract, plan K2), written the same in kit/sim/deck.js, kit/course/course.js and
+     kit/sim/return.js (a test checks the three agree): a fragment is temporary when any '&' part's key, the text before
+     its first '=' (or the whole part when it has none), percent-decodes to exactly 'return'. A key that does not decode
+     is skipped; the value is never looked at, and there is no size cap, so a part that can name return always counts. */
+  function temporary(hash) {
+    const s = String(hash == null ? '' : hash).replace(/^#/, '');
+    for (const part of s.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i);
+      try { k = decodeURIComponent(k); } catch (e) { continue; }
+      if (k === 'return') return true;
+    }
+    return false;
+  }
+  /* the return= value from a page's fragment ('#deck=…&return=…'): the first part whose key decodes to 'return' (the
+     rule above), its value percent-decoded once ('' when it does not decode or is missing); undefined when absent */
+  function param(hash) {
+    const s = String(hash == null ? '' : hash).replace(/^#/, '');
+    for (const part of s.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i);
+      try { k = decodeURIComponent(k); } catch (e) { continue; }
+      if (k !== 'return') continue;
+      if (i < 0) return '';
+      try { return decodeURIComponent(part.slice(i + 1)); } catch (e) { return ''; }
+    }
+    return undefined;
+  }
+  /* the validated return of a page, or null */
+  const fromLocation = loc => (loc ? validate(param(loc.hash), loc.href) : null);
+
+  return Object.freeze({ validate, param, fromLocation, temporary, PATH, HASHES });
 });
 </script>
 <script data-src="kit/ui/coursebar.js">
@@ -1014,6 +1156,11 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
    - Every course link (bar, JetStory openers and closers, data-concept links) carries #jp=…&deck=…, refreshed
      at the moment it is followed.
    - The progress-code dialog: copy this browser's code, paste one from elsewhere (merged as a union).
+   - The deck return contract (plan K2): on a page opened with #deck=…&return=<unit url> and kit/sim/return.js
+     (JetReturn) inlined before this file, a valid return puts "‹ Back to unit <id>" first in the bar (on a phone it
+     takes the place of Prev). An invalid return shows nothing. JetCourseBar.complete() records the unit's Do as
+     done in kit/course (JetCourse.complete, the "jet:complete" event); JetCourseBar.returnTo is the validated
+     return or null.
 
    Styles: kit/ui/coursebar.css (inline both with data-inline). Pages keep their content clear of var(--bar-h).
    Browser only: window.JetCourseBar.
@@ -1023,8 +1170,10 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   const C = root.JetCourse, D = root.document;
   if (!C || !D) return;
 
-  /* 1. merge what the link brought, before the page reads progress */
+  /* 1. merge what the link brought, before the page reads progress (a return= deck is temporary: not stored) */
   C.arrive();
+  /* the unit this page was opened from, read now, before the page rewrites its fragment */
+  const ret = root.JetReturn && root.location ? root.JetReturn.fromLocation(root.location) : null;
   if (root.JetStory && root.JetStory.config) {
     root.JetStory.config({
       learned: () => Array.from(C.learned()),
@@ -1086,6 +1235,10 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     if (bar) bar.remove();
     bar = h('nav', { class: 'jcb', 'aria-label': 'Course' });
     const hub = id === 'hub' ? null : 'hub', rel = C.related(id);
+    if (ret) {
+      bar.classList.add('jcb-has-back');
+      bar.appendChild(h('a', { class: 'jcb-item jcb-back', href: ret.href, 'data-return': ret.unit }, '‹ Back to unit ' + ret.id));
+    }
     if (hub) bar.appendChild(link('jcb-wide jcb-hub', hub, 'Hub', 'Course hub'));   // on the hub itself the title names it. 'Hub', not 'Course': pages have their own Course button (owner, 2026-12-12)
     bar.appendChild(link('jcb-prev', C.prev(id), '‹ Prev', 'Previous'));
     const title = h('span', { class: 'jcb-title', title: p.title }, p.short);
@@ -1216,7 +1369,10 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     mount: (id, el) => mount(id, el),
     openProgressCode: opener => openCode(opener),
     closeProgressCode: closeCode,
-    fillConcepts
+    fillConcepts,
+    get returnTo() { return ret; },
+    /* the learner finished the unit's Do here: record it in kit/course. Returns the record, or null with no return. */
+    complete: () => (ret ? C.complete(ret.unit, current) : null)
   });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -2483,6 +2639,10 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
    standard ESN 011 deck. A deck taken from the fragment is stored as 'jet-deck'; the deck it replaces moves to
    'jet-deck-previous' ("previous engine"). A rejected fragment loads the standard ESN 011 and stores nothing.
 
+   Temporary mode (the deck return contract, plan K2; kit/sim/return.js): when the fragment holds return= (valid
+   or not), the deck loads the same way but nothing is written: not 'jet-deck', not 'jet-deck-previous', and
+   save(storage, deck, { hash }) with that hash is a no-op. load() then says temporary: true.
+
    Needs kit/reference/reference.js (JetRef), kit/sim/safejson.js, kit/sim/deck-migrate.js, kit/sim/registry.js and
    the simulator core loaded first in the browser. Browser: window.JetDeck. Node: require('kit/sim/deck.js').
    ============================================================================ */
@@ -2691,27 +2851,46 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   }
   const sget = (st, k) => { try { return st ? st.getItem(k) : null; } catch (e) { return null; } };
   const sset = (st, k, v) => { try { if (st) st.setItem(k, v); return true; } catch (e) { return false; } };
-  /* store a deck as the current one; the one it replaces becomes the previous engine */
-  function save(storage, deck) {
+  /* THE temporary rule (deck return contract, plan K2), written the same in kit/sim/deck.js, kit/course/course.js and
+     kit/sim/return.js (a test checks the three agree): a fragment is temporary when any '&' part's key, the text before
+     its first '=' (or the whole part when it has none), percent-decodes to exactly 'return'. A key that does not decode
+     is skipped; the value is never looked at, and there is no size cap, so a part that can name return always counts. */
+  function temporary(hash) {
+    const s = String(hash == null ? '' : hash).replace(/^#/, '');
+    for (const part of s.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i);
+      try { k = decodeURIComponent(k); } catch (e) { continue; }
+      if (k === 'return') return true;
+    }
+    return false;
+  }
+  /* store a deck as the current one; the one it replaces becomes the previous engine.
+     opts.temporary: true stores nothing and returns false. A page should freeze it at load (temporary(location.hash))
+     and pass that: withDeck() and readHash() drop a bare key, so a later hash can lose a bare 'return'.
+     opts.hash: the page's fragment; a temporary one (return=) stores nothing and returns false. */
+  function save(storage, deck, opts) {
+    if (opts && (opts.temporary === true || (opts.hash != null && temporary(opts.hash)))) return false;
     const s = encode(deck), cur = sget(storage, STORE_KEY);
     if (cur && cur !== s && decode(cur).ok) sset(storage, STORE_PREVIOUS, cur);
     return sset(storage, STORE_KEY, s);
   }
   /* load order: fragment, stored, standard ESN 011. -> { deck, source: 'fragment' | 'stored' | 'default', notices, link? } */
   function load({ hash, storage } = {}) {
-    const frag = readHash(hash).deck;
+    const frag = readHash(hash).deck, temp = temporary(hash), out = o => Object.assign(o, { temporary: temp });
     if (frag !== undefined) {
       const r = decode(frag);
-      if (r.ok) { save(storage, r.deck); return { deck: r.deck, source: 'fragment', notices: r.notices }; }
-      return { deck: defaultDeck(), source: 'default', notices: r.notices, rejected: r.code, link: r.code === 'arch' ? { path: WORKBENCH, hash: '#deck=' + frag } : null };
+      if (r.ok) { if (!temp) save(storage, r.deck); return out({ deck: r.deck, source: 'fragment', notices: r.notices }); }
+      return out({ deck: defaultDeck(), source: 'default', notices: r.notices, rejected: r.code, link: r.code === 'arch' ? { path: WORKBENCH, hash: '#deck=' + frag } : null });
     }
     const st = sget(storage, STORE_KEY);
     if (st) {
       const r = decode(st);
-      if (r.ok) return { deck: r.deck, source: 'stored', notices: r.notices };
-      return { deck: defaultDeck(), source: 'default', notices: r.notices, rejected: r.code };
+      if (r.ok) return out({ deck: r.deck, source: 'stored', notices: r.notices });
+      return out({ deck: defaultDeck(), source: 'default', notices: r.notices, rejected: r.code });
     }
-    return { deck: defaultDeck(), source: 'default', notices: [] };
+    return out({ deck: defaultDeck(), source: 'default', notices: [] });
   }
   /* the previous engine, or null */
   function previous(storage) { const s = sget(storage, STORE_PREVIOUS); if (!s) return null; const r = decode(s); return r.ok ? r.deck : null; }
@@ -2722,7 +2901,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   return Object.freeze({
     CURRENT, MAX_CHARS, STORE_KEY, STORE_PREVIOUS, MSG, WORKBENCH,
     encode, decode, fromObject, fromDesign, canonical, json, equal, defaultDeck, rate, withCal,
-    readHash, fragment, withDeck, load, save, previous,
+    readHash, fragment, withDeck, load, save, previous, temporary,
     toSpec: deck => Reg.deckToSpec(deck), health: deck => Reg.deckHealth(deck),
     _bytes: { utf8, b64url, unb64url, crc32 }
   });
@@ -3178,7 +3357,12 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const clone = o => JSON.parse(JSON.stringify(o));
 const lin = (a, b, n) => Array.from({ length: n }, (_, i) => n === 1 ? a : a + (b - a) * i / (n - 1));
-const store = { get(k, d) { try { const v = localStorage.getItem('wb1-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('wb1-' + k, JSON.stringify(v)); } catch (e) {} } };
+const store = { get(k, d) { try { const v = localStorage.getItem('wb1-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { if (wbTemporary()) return; try { localStorage.setItem('wb1-' + k, JSON.stringify(v)); } catch (e) {} } };
+/* a unit's Do (#…&return=, kit/sim/return.js): the deck is temporary, so the Workbench stores nothing of its own either
+   (wb1-state, wb1-cases), and Lock calibration stores no deck. Frozen once at load: Lock and "Open in the full Workbench"
+   rewrite the hash through JetDeck.readHash, which drops a bare key, so a bare &return would be lost after the first. */
+const WB_TEMP = (() => { try { const h = location.hash; return window.JetDeck ? JetDeck.temporary(h) : window.JetReturn ? JetReturn.temporary(h) : false; } catch (e) { return false; } })();
+function wbTemporary() { return WB_TEMP; }
 
 /* ------------------------------------------------------------------ state */
 const S = { units: 'si', view: 'model', sel: 'all', q: '', modOnly: false, spec: null, base: null, op: null, health: {}, cases: [], ui: {} };
@@ -4429,7 +4613,7 @@ const LABACT = {
   reset: () => { LAB.cal = Object.assign({}, LAB.deck.cal); LAB.score = LAB.locked; renderView(); },
   zero: () => { for (const k in LAB.cal) LAB.cal[k] = 0; LAB.score = JetMatch.score(labCalDeck(), { engine: LAB.eng }); renderView(); },
   lock: () => {
-    LAB.deck = labCalDeck(); JetDeck.save(localStorage, LAB.deck);
+    LAB.deck = labCalDeck(); JetDeck.save(localStorage, LAB.deck, { temporary: WB_TEMP });   /* a unit's temporary deck (&return=, frozen at load) is not stored */
     try { history.replaceState(null, '', JetDeck.withDeck(location.hash, LAB.deck)); } catch (e) {}
     LAB.locked = JetMatch.score(LAB.deck, { engine: LAB.eng }); LAB.score = LAB.locked;
     toast(JetMatch.calibrated(LAB.deck) ? `Locked: ${JetMatch.label(LAB.locked)}` : 'Locked: no calibration'); renderView();

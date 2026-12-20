@@ -4,6 +4,8 @@
    on the sheet surface of the current theme with --s-border along its bottom edge, at --z-bar.
    Phone (below 600 px, --bp-phone): previous, title, next and an overflow menu (hub, related simulator, theme,
    progress code). From 600 px: hub, previous, title, next, related simulator, theme, progress code.
+   A simulator opened from a unit (#…&return=, kit/sim/return.js) adds "Back to unit <id>" first; on a phone it
+   replaces previous.
    No accent here: the accent means "selected" only (d8a). */
 .jcb{position:fixed;top:0;left:0;right:0;height:var(--bar-h);z-index:var(--z-bar);display:flex;align-items:center;gap:var(--sp-1);padding:0 var(--sp-2);
   background:var(--sheet);color:var(--s-ink);border-bottom:var(--s-border);font-family:var(--f-ui);font-size:var(--fs-min);box-sizing:border-box}
@@ -21,7 +23,8 @@
   background:var(--surface);border:var(--s-border);border-radius:var(--r-m);box-shadow:var(--shadow-pop)}
 .jcb-menu[hidden]{display:none}
 .jcb-mi{justify-content:flex-start;width:100%}
-@media (max-width:599.98px){.jcb-wide{display:none}}
+@media (max-width:599.98px){.jcb-wide{display:none}.jcb-has-back .jcb-prev{display:none}}
+.jcb-back{font-weight:600}
 @media (min-width:600px){.jcb-morewrap{display:none}.jcb{padding:0 var(--sp-3)}}
 
 .jcb-scrim{position:fixed;inset:0;z-index:var(--z-dialog);background:rgba(12,15,20,.55);display:flex;align-items:center;justify-content:center;padding:var(--sp-4)}

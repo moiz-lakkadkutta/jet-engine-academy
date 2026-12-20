@@ -13,6 +13,11 @@
    - Every course link (bar, JetStory openers and closers, data-concept links) carries #jp=…&deck=…, refreshed
      at the moment it is followed.
    - The progress-code dialog: copy this browser's code, paste one from elsewhere (merged as a union).
+   - The deck return contract (plan K2): on a page opened with #deck=…&return=<unit url> and kit/sim/return.js
+     (JetReturn) inlined before this file, a valid return puts "‹ Back to unit <id>" first in the bar (on a phone it
+     takes the place of Prev). An invalid return shows nothing. JetCourseBar.complete() records the unit's Do as
+     done in kit/course (JetCourse.complete, the "jet:complete" event); JetCourseBar.returnTo is the validated
+     return or null.
 
    Styles: kit/ui/coursebar.css (inline both with data-inline). Pages keep their content clear of var(--bar-h).
    Browser only: window.JetCourseBar.
@@ -22,8 +27,10 @@
   const C = root.JetCourse, D = root.document;
   if (!C || !D) return;
 
-  /* 1. merge what the link brought, before the page reads progress */
+  /* 1. merge what the link brought, before the page reads progress (a return= deck is temporary: not stored) */
   C.arrive();
+  /* the unit this page was opened from, read now, before the page rewrites its fragment */
+  const ret = root.JetReturn && root.location ? root.JetReturn.fromLocation(root.location) : null;
   if (root.JetStory && root.JetStory.config) {
     root.JetStory.config({
       learned: () => Array.from(C.learned()),
@@ -85,6 +92,10 @@
     if (bar) bar.remove();
     bar = h('nav', { class: 'jcb', 'aria-label': 'Course' });
     const hub = id === 'hub' ? null : 'hub', rel = C.related(id);
+    if (ret) {
+      bar.classList.add('jcb-has-back');
+      bar.appendChild(h('a', { class: 'jcb-item jcb-back', href: ret.href, 'data-return': ret.unit }, '‹ Back to unit ' + ret.id));
+    }
     if (hub) bar.appendChild(link('jcb-wide jcb-hub', hub, 'Hub', 'Course hub'));   // on the hub itself the title names it. 'Hub', not 'Course': pages have their own Course button (owner, 2026-12-12)
     bar.appendChild(link('jcb-prev', C.prev(id), '‹ Prev', 'Previous'));
     const title = h('span', { class: 'jcb-title', title: p.title }, p.short);
@@ -215,6 +226,9 @@
     mount: (id, el) => mount(id, el),
     openProgressCode: opener => openCode(opener),
     closeProgressCode: closeCode,
-    fillConcepts
+    fillConcepts,
+    get returnTo() { return ret; },
+    /* the learner finished the unit's Do here: record it in kit/course. Returns the record, or null with no return. */
+    complete: () => (ret ? C.complete(ret.unit, current) : null)
   });
 })(typeof window !== 'undefined' ? window : globalThis);

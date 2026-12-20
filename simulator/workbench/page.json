@@ -13,6 +13,7 @@
     "kit/story/story.js",
     "kit/course/concepts.js",
     "kit/course/course.js",
+    "kit/sim/return.js",
     "kit/ui/coursebar.js",
     "kit/reference/reference.js",
     "kit/sim/safejson.js",
@@ -119,7 +120,7 @@
   "hash": {
     "sources": null,
     "out": null,
-    "deps": "6a6e2042356a8f32f88876389c6e939d8470e466afda12a7fc945a86e328a025"
+    "deps": "dde6712387d71fa285075152bdf7865ca204d64735cc694c119ededebcdb1b97"
   },
   "preflight": {
     "needs": [],

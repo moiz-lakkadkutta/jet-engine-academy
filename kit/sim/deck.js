@@ -30,6 +30,10 @@
    standard ESN 011 deck. A deck taken from the fragment is stored as 'jet-deck'; the deck it replaces moves to
    'jet-deck-previous' ("previous engine"). A rejected fragment loads the standard ESN 011 and stores nothing.
 
+   Temporary mode (the deck return contract, plan K2; kit/sim/return.js): when the fragment holds return= (valid
+   or not), the deck loads the same way but nothing is written: not 'jet-deck', not 'jet-deck-previous', and
+   save(storage, deck, { hash }) with that hash is a no-op. load() then says temporary: true.
+
    Needs kit/reference/reference.js (JetRef), kit/sim/safejson.js, kit/sim/deck-migrate.js, kit/sim/registry.js and
    the simulator core loaded first in the browser. Browser: window.JetDeck. Node: require('kit/sim/deck.js').
    ============================================================================ */
@@ -238,27 +242,46 @@
   }
   const sget = (st, k) => { try { return st ? st.getItem(k) : null; } catch (e) { return null; } };
   const sset = (st, k, v) => { try { if (st) st.setItem(k, v); return true; } catch (e) { return false; } };
-  /* store a deck as the current one; the one it replaces becomes the previous engine */
-  function save(storage, deck) {
+  /* THE temporary rule (deck return contract, plan K2), written the same in kit/sim/deck.js, kit/course/course.js and
+     kit/sim/return.js (a test checks the three agree): a fragment is temporary when any '&' part's key, the text before
+     its first '=' (or the whole part when it has none), percent-decodes to exactly 'return'. A key that does not decode
+     is skipped; the value is never looked at, and there is no size cap, so a part that can name return always counts. */
+  function temporary(hash) {
+    const s = String(hash == null ? '' : hash).replace(/^#/, '');
+    for (const part of s.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i);
+      try { k = decodeURIComponent(k); } catch (e) { continue; }
+      if (k === 'return') return true;
+    }
+    return false;
+  }
+  /* store a deck as the current one; the one it replaces becomes the previous engine.
+     opts.temporary: true stores nothing and returns false. A page should freeze it at load (temporary(location.hash))
+     and pass that: withDeck() and readHash() drop a bare key, so a later hash can lose a bare 'return'.
+     opts.hash: the page's fragment; a temporary one (return=) stores nothing and returns false. */
+  function save(storage, deck, opts) {
+    if (opts && (opts.temporary === true || (opts.hash != null && temporary(opts.hash)))) return false;
     const s = encode(deck), cur = sget(storage, STORE_KEY);
     if (cur && cur !== s && decode(cur).ok) sset(storage, STORE_PREVIOUS, cur);
     return sset(storage, STORE_KEY, s);
   }
   /* load order: fragment, stored, standard ESN 011. -> { deck, source: 'fragment' | 'stored' | 'default', notices, link? } */
   function load({ hash, storage } = {}) {
-    const frag = readHash(hash).deck;
+    const frag = readHash(hash).deck, temp = temporary(hash), out = o => Object.assign(o, { temporary: temp });
     if (frag !== undefined) {
       const r = decode(frag);
-      if (r.ok) { save(storage, r.deck); return { deck: r.deck, source: 'fragment', notices: r.notices }; }
-      return { deck: defaultDeck(), source: 'default', notices: r.notices, rejected: r.code, link: r.code === 'arch' ? { path: WORKBENCH, hash: '#deck=' + frag } : null };
+      if (r.ok) { if (!temp) save(storage, r.deck); return out({ deck: r.deck, source: 'fragment', notices: r.notices }); }
+      return out({ deck: defaultDeck(), source: 'default', notices: r.notices, rejected: r.code, link: r.code === 'arch' ? { path: WORKBENCH, hash: '#deck=' + frag } : null });
     }
     const st = sget(storage, STORE_KEY);
     if (st) {
       const r = decode(st);
-      if (r.ok) return { deck: r.deck, source: 'stored', notices: r.notices };
-      return { deck: defaultDeck(), source: 'default', notices: r.notices, rejected: r.code };
+      if (r.ok) return out({ deck: r.deck, source: 'stored', notices: r.notices });
+      return out({ deck: defaultDeck(), source: 'default', notices: r.notices, rejected: r.code });
     }
-    return { deck: defaultDeck(), source: 'default', notices: [] };
+    return out({ deck: defaultDeck(), source: 'default', notices: [] });
   }
   /* the previous engine, or null */
   function previous(storage) { const s = sget(storage, STORE_PREVIOUS); if (!s) return null; const r = decode(s); return r.ok ? r.deck : null; }
@@ -269,7 +292,7 @@
   return Object.freeze({
     CURRENT, MAX_CHARS, STORE_KEY, STORE_PREVIOUS, MSG, WORKBENCH,
     encode, decode, fromObject, fromDesign, canonical, json, equal, defaultDeck, rate, withCal,
-    readHash, fragment, withDeck, load, save, previous,
+    readHash, fragment, withDeck, load, save, previous, temporary,
     toSpec: deck => Reg.deckToSpec(deck), health: deck => Reg.deckHealth(deck),
     _bytes: { utf8, b64url, unb64url, crc32 }
   });

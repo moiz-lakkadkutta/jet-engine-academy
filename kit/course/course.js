@@ -43,8 +43,10 @@
     ownEngine: Story.KEYS.ownEngine,        // the finale line (JetStory)
     deck: 'jet-deck',                       // the engine deck text (#deck= value), owned by kit/sim/deck.js
     deckPrev: 'jet-deck-prev',              // the stored deck a link's deck replaced ("previous engine")
-    acts: 'jet-course-acts'                 // { "<act>": "YYYY-MM-DD" }: when the hub first saw each act complete
+    acts: 'jet-course-acts',                // { "<act>": "YYYY-MM-DD" }: when the hub first saw each act complete
+    done: 'jet-course-done'                 // { "modules/NN-x/units/<id>.html": { at: "YYYY-MM-DD", from: "<page id>" } }: unit Dos done in a simulator
   });
+  const UNIT_RE = /^modules\/[0-9]{2}-[a-z0-9-]+\/units\/[a-z0-9-]+\.html$/;
   const LIMIT = 8192;                       // bytes of #jp= text (and of a pasted code) parsed at most
   const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
   const VERSION = 1;
@@ -186,6 +188,22 @@
     return { params, rejected };
   }
 
+  /* THE temporary rule (deck return contract, plan K2), written the same in kit/sim/deck.js, kit/course/course.js and
+     kit/sim/return.js (a test checks the three agree): a fragment is temporary when any '&' part's key, the text before
+     its first '=' (or the whole part when it has none), percent-decodes to exactly 'return'. A key that does not decode
+     is skipped; the value is never looked at, and there is no size cap, so a part that can name return always counts. */
+  function temporary(hash) {
+    const s = String(hash == null ? '' : hash).replace(/^#/, '');
+    for (const part of s.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i);
+      try { k = decodeURIComponent(k); } catch (e) { continue; }
+      if (k === 'return') return true;
+    }
+    return false;
+  }
+
   /* a pasted code may be the bare value, "jp=…", "#jp=…" or a whole course link */
   function readCode(text) {
     if (typeof text !== 'string') return parse(text);
@@ -266,7 +284,8 @@
         const p = parse(params.jp);
         if (p.ok) Object.assign(r, merge(p)); else r.error = p.error;
       }
-      if (params.deck != null) r.deck = takeDeck(params.deck);
+      /* return= marks a temporary deck (a unit's Do, kit/sim/return.js): it is never stored */
+      if (params.deck != null) r.deck = temporary(hash != null ? hash : loc().hash) ? { taken: false, reason: 'temporary' } : takeDeck(params.deck);
       if (params.c != null && CONCEPT[params.c]) r.concept = params.c;
       arrival = r;
       return r;
@@ -336,8 +355,39 @@
       return date;
     }
 
+    /* unit Dos completed in a simulator (the deck return contract, plan K2). unit: the validated return's
+       'modules/NN-name/units/<id>.html' (JetReturn). complete() records the first completion date and fires
+       "jet:complete" on window ({ detail: { unit, from, at } }); a unit page reads completed(unit) on return. */
+    function completions() {
+      const out = Object.create(null);
+      try {
+        const raw = store.get(KEYS.done);
+        if (raw && raw.length <= LIMIT) {
+          const o2 = JSON.parse(raw);
+          if (o2 && typeof o2 === 'object' && !Array.isArray(o2)) {
+            for (const k of Object.keys(o2)) {
+              const v = o2[k];
+              if (UNIT_RE.test(k) && v && typeof v === 'object' && typeof v.at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.at))
+                out[k] = Object.freeze({ at: v.at, from: typeof v.from === 'string' && BY_ID[v.from] ? v.from : null });
+            }
+          }
+        }
+      } catch (e) {}
+      return out;
+    }
+    const completed = unit => completions()[unit] || null;
+    function complete(unit, from, date) {
+      if (typeof unit !== 'string' || !UNIT_RE.test(unit)) return null;
+      const d = completions(), at = date || new Date().toISOString().slice(0, 10);
+      const rec = d[unit] || Object.freeze({ at, from: typeof from === 'string' && BY_ID[from] ? from : null });
+      if (!d[unit]) { d[unit] = rec; store.set(KEYS.done, JSON.stringify(d)); }
+      if (root && typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function')
+        root.dispatchEvent(new root.CustomEvent('jet:complete', { detail: { unit, from: rec.from, at: rec.at } }));
+      return rec;
+    }
+
     return {
-      store, learned, ownEngine, merge, applyCode, code, takeDeck, deck, arrive,
+      store, learned, ownEngine, merge, completions, completed, complete, applyCode, code, takeDeck, deck, arrive,
       get arrival() { return arrival; },
       mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct
     };
@@ -347,7 +397,7 @@
     BASE, KEYS, LIMIT, VERSION, SEQUENCE, PAGES,
     page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
     concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
-    encode, parse, parseFragment, readCode, create
+    encode, parse, parseFragment, readCode, create, temporary
   };
   /* the page's own instance; in a browser it merges the page's fragment at load (coursebar.js calls arrive()) */
   const inst = create();

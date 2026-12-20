@@ -248,6 +248,7 @@ Floats over the stage at the top of every page, `--bar-h` high, light or dark su
 - The title is the page's short name, truncated with an ellipsis, never wrapped.
 - Every link carries the learner's progress and engine in the fragment (`#jp=…&deck=…`; kit/course, step 7).
 - All items are 44 px targets.
+- **Back to unit:** a simulator opened from a unit's Do (`#deck=…&return=<unit URL>`, kit/sim/README.md "Temporary deck") shows "‹ Back to unit <id>" as the first item when the return is valid, on phone and desktop; on a phone it takes the place of previous. An invalid return shows nothing.
 
 ---
 

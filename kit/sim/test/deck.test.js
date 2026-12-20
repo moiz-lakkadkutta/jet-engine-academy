@@ -164,6 +164,201 @@ t.ok('withCal clamps a calibration past its registry range', D.withCal(d0, { dBl
   t.ok('fromDesign: the standard deck is not changed by it', D.defaultDeck().rated.Fn_SLS_N === d0.rated.Fn_SLS_N);
   t.ok('fromDesign: the frozen deck round-trips exactly', (() => { const f = FZ.fields(L.CYC, L.CYC.designPreset('cfm')), r = D.fromDesign(f.design), b = D.decode(D.encode(r.deck)); return b.ok && b.notices.length === 0 && D.encode(b.deck) === D.encode(r.deck); })());
 }
+
+/* ---- the deck return contract (plan K2): temporary mode and return= validation (kit/sim/return.js) */
+{
+  const R = require('../return.js');
+  const enc = s => encodeURIComponent(s);
+  const HTTP = 'https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/workbench/index.html#act=2';
+  const FILE = 'file:///Users/me/jet-engine-academy/simulator/workbench/index.html';
+  const LOCAL = 'http://localhost:8080/simulator/workbench/index.html';
+  const UNIT = '../../modules/00-foundations/units/f2.html';
+  /* valid: relative, root-relative and absolute same-origin, no hash, #review and #do, file:// (origin "null") */
+  const valid = [
+    [HTTP, UNIT + '#do', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do'],
+    [HTTP, UNIT + '#review', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#review'],
+    [HTTP, '/jet-engine-academy/modules/03-cycle-and-performance/units/brayton-loop.html#do', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/brayton-loop.html#do'],
+    [HTTP, 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do'],
+    [LOCAL, '/modules/00-foundations/units/f2.html#review', 'http://localhost:8080/modules/00-foundations/units/f2.html#review'],
+    [FILE, UNIT + '#do', 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html#do'],
+    [FILE, 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html#review', 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html#review'],
+    [HTTP, UNIT + '?x=1&y=<b>#do', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do'],   // the query is dropped
+    /* no hash: the unit opens at the top (conductor decision, PR #43) */
+    [HTTP, UNIT, 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html'],
+    [HTTP, UNIT + '?x=1', 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html'],
+    [LOCAL, '/modules/00-foundations/units/f2.html', 'http://localhost:8080/modules/00-foundations/units/f2.html'],
+    [FILE, UNIT, 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html']
+  ];
+  for (const [base, ret, href] of valid) {
+    const v = R.validate(ret, base);
+    t.ok(`return valid: ${ret} from ${base.split(':')[0]}: -> ${href}`, !!v && v.href === href && v.hash === (href.includes('#') ? href.slice(href.indexOf('#')) : '') && v.unit === href.slice(href.indexOf('modules/')).replace(/#.*$/, '') && v.id === href.replace(/^.*\/units\/|\.html.*$/g, ''), JSON.stringify(v));
+  }
+  /* hostile: each gives no Back link */
+  const hostile = [
+    [HTTP, 'javascript:alert(1)//modules/00-foundations/units/f2.html#do', 'javascript:'],
+    [HTTP, 'JaVaScRiPt:alert(document.domain)', 'javascript: (mixed case)'],
+    [HTTP, ' javascript:alert(1)', 'javascript: (leading space)'],
+    [HTTP, 'data:text/html,<script>alert(1)</script>#do', 'data:'],
+    [HTTP, 'data:text/html;base64,PHNjcmlwdD4=/modules/00-foundations/units/f2.html#do', 'data: (base64 with a unit path)'],
+    [HTTP, '//evil.example/modules/00-foundations/units/f2.html#do', 'protocol-relative, foreign host'],
+    [HTTP, '//moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do', 'protocol-relative, own host'],
+    [HTTP, '/\\evil.example/modules/00-foundations/units/f2.html#do', 'slash-backslash (protocol-relative in disguise)'],
+    [HTTP, '\\\\evil.example\\modules\\00-foundations\\units\\f2.html#do', 'backslashes'],
+    [HTTP, '..\\..\\modules\\00-foundations\\units\\f2.html#do', 'backslash path'],
+    [HTTP, '../../modules/00-foundations/units/..%2f..%2f..%2fsecret/units/f2.html#do', 'encoded traversal (%2f)'],
+    [HTTP, '../../x/%2e%2e/modules/00-foundations/units/f2.html#do', 'encoded dot segments (%2e%2e)'],
+    [HTTP, '../../modules/00-foundations/units/f%32.html#do', 'any percent-encoding in the path'],
+    [HTTP, '../../modules/00-foundations/units/f2%2ehtml#do', 'encoded dot before html'],
+    [HTTP, '../../modules/00-foundations/units/f2.html%23do', 'encoded hash'],
+    [HTTP, 'https://evil.example/modules/00-foundations/units/f2.html#do', 'foreign host'],
+    [HTTP, 'https://moiz-lakkadkutta.github.io.evil.example/modules/00-foundations/units/f2.html#do', 'foreign host with our name as a prefix'],
+    [HTTP, 'https://moiz-lakkadkutta.github.io:8443/jet-engine-academy/modules/00-foundations/units/f2.html#do', 'same host name, other port'],
+    [HTTP, 'https://evil@moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do', 'user name in the URL'],
+    [HTTP, 'http://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do', 'other protocol (http from https)'],
+    [FILE, 'https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html#do', 'a null (file://) origin page given a web URL'],
+    [HTTP, 'file:///Users/me/jet-engine-academy/modules/00-foundations/units/f2.html#do', 'a web page given a file:// URL (origin "null")'],
+    [FILE, 'file://evil.example/share/modules/00-foundations/units/f2.html#do', 'file:// with a foreign host'],
+    ['about:blank', 'modules/00-foundations/units/f2.html#do', 'a page with no usable base (about:)'],
+    [HTTP, UNIT + '#', 'a bare trailing #'],
+    [HTTP, UNIT + '?x=1#', 'a query and a bare trailing #'],
+    [HTTP, UNIT + '#done', 'other hash'],
+    [HTTP, UNIT + '#do&x=1', 'hash with extra parts'],
+    [HTTP, UNIT + '#DO', 'hash in capitals'],
+    [HTTP, '../../modules/00-foundations/units/f2.htm#do', 'not .html'],
+    [HTTP, '../../modules/0-foundations/units/f2.html#do', 'module number not two digits'],
+    [HTTP, '../../modules/00-Foundations/units/f2.html#do', 'capitals in the module'],
+    [HTTP, '../../modules/00-foundations/units/F2.html#do', 'capitals in the unit'],
+    [HTTP, '../../modules/00-foundations/units/sub/f2.html#do', 'a folder under units'],
+    [HTTP, '../../modules/00-foundations/lessons/f2.html#do', 'not under units'],
+    [HTTP, '../../modules/00-foundations//units/f2.html#do', 'empty segment'],
+    [HTTP, '../../index.html#do', 'not a unit'],
+    [HTTP, 'modules/00-foundations/units/f2.html\n#do', 'newline'],
+    [HTTP, 'modules/00-foundations/units/f2.html\t#do', 'tab'],
+    [HTTP, '', 'empty'],
+    [HTTP, '../../modules/00-foundations/units/' + 'a'.repeat(3000) + '.html#do', 'over 2 KB']
+  ];
+  for (const [base, ret, why] of hostile) t.ok(`return hostile (${why}): no Back link`, R.validate(ret, base) === null, JSON.stringify(R.validate(ret, base)));
+  t.ok('return hostile: not a string', R.validate(null, HTTP) === null && R.validate({ toString: () => UNIT + '#do' }, HTTP) === null && R.validate(UNIT + '#do', undefined) === null);
+
+  /* reading return= from the fragment: decoded once, absent vs empty vs bad encoding */
+  t.ok('return param: decoded once from #deck=…&return=…', R.param('#deck=abc.12345678&return=' + enc(UNIT + '#do')) === UNIT + '#do' && R.param('#deck=x') === undefined && R.param('#return=') === '' && R.param('#return=%E0%A4%A') === '');
+  t.ok('return param: double-encoded traversal stays encoded after one decode, and is refused', (() => { const p = R.param('#return=' + enc(enc('../../x/%2e%2e/modules/00-foundations/units/f2.html#do'))); return /%25/.test(p) && R.validate(p, HTTP) === null; })());
+  t.ok('return fromLocation: a valid link gives the Back target, a hostile one null', (() => {
+    const ok = R.fromLocation({ href: HTTP + '&deck=a.00000000&return=' + enc(UNIT + '#do'), hash: '#act=2&deck=a.00000000&return=' + enc(UNIT + '#do') });
+    const bad = R.fromLocation({ href: HTTP, hash: '#return=' + enc('javascript:alert(1)') });
+    return ok && ok.unit === 'modules/00-foundations/units/f2.html' && ok.id === 'f2' && ok.hash === '#do' && bad === null && R.fromLocation(null) === null;
+  })());
+
+  /* temporary mode: stored jet-deck and jet-deck-previous are untouched */
+  const theirs = D.withCal(d0, { dEffFan: -0.02 }), sTheirs = D.encode(theirs), sOld = D.encode(D.withCal(d0, { dBleedHPT: 0.01 }));
+  const tmp = D.fromDesign({ BPR: 11 }).deck, sTmp = D.encode(tmp);
+  for (const [why, ret] of [['a valid return', enc(UNIT + '#do')], ['a hostile return', enc('javascript:alert(1)')], ['an empty return', '']]) {
+    t.ok(`temporary load (${why}): the fragment deck loads, jet-deck and jet-deck-previous are untouched`, (() => {
+      const st = fakeStorage({ 'jet-deck': sTheirs, 'jet-deck-previous': sOld }), before = JSON.stringify([...st.m]);
+      const r = D.load({ hash: '#deck=' + sTmp + '&return=' + ret, storage: st });
+      return r.source === 'fragment' && r.temporary === true && D.equal(r.deck, tmp) && JSON.stringify([...st.m]) === before;
+    })());
+  }
+  t.ok('temporary load with nothing stored writes nothing', (() => { const st = fakeStorage(), r = D.load({ hash: '#return=' + enc(UNIT + '#do') + '&deck=' + sTmp, storage: st }); return r.temporary && r.source === 'fragment' && st.m.size === 0; })());
+  t.ok('temporary load of a damaged deck: the default, storage untouched', (() => { const st = fakeStorage({ 'jet-deck': sTheirs }), r = D.load({ hash: '#deck=zzz&return=' + enc(UNIT + '#do'), storage: st }); return r.source === 'default' && r.temporary && st.m.get('jet-deck') === sTheirs && st.m.size === 1; })());
+  t.ok('temporary page with no deck reads the stored one and writes nothing', (() => { const st = fakeStorage({ 'jet-deck': sTheirs }), r = D.load({ hash: '#return=' + enc(UNIT + '#do'), storage: st }); return r.source === 'stored' && r.temporary && D.equal(r.deck, theirs) && st.m.size === 1; })());
+  t.ok('save with a temporary hash (Lock calibration in a unit\'s Do) stores nothing', (() => { const st = fakeStorage({ 'jet-deck': sTheirs }); const ok = D.save(st, tmp, { hash: '#deck=' + sTmp + '&return=' + enc(UNIT + '#do') }); return ok === false && st.m.get('jet-deck') === sTheirs && !st.m.has('jet-deck-previous'); })());
+  t.ok('without return= the fragment is still stored (not temporary)', (() => { const st = fakeStorage({ 'jet-deck': sTheirs }), r = D.load({ hash: '#deck=' + sTmp, storage: st }); return r.temporary === false && st.m.get('jet-deck') === sTmp && st.m.get('jet-deck-previous') === sTheirs && D.save(st, theirs, { hash: '#deck=' + sTmp }) === true; })());
+  t.ok('kit/course arrive(): a return= link merges progress but does not take its deck', (() => {
+    const C = require('../../course/course.js'), st = fakeStorage({ 'jet-deck': sTheirs, 'jet-deck-previous': sOld });
+    const c = C.create({ storage: st }), r = c.arrive('#jp=v1.F1&deck=' + sTmp + '&return=' + enc(UNIT + '#do'));
+    return r.added === 1 && r.deck && r.deck.taken === false && r.deck.reason === 'temporary' && st.m.get('jet-deck') === sTheirs && st.m.get('jet-deck-previous') === sOld;
+  })());
+  t.ok('kit/course arrive(): without return= the deck is still taken', (() => { const C = require('../../course/course.js'), st = fakeStorage({ 'jet-deck': sTheirs }); const r = C.create({ storage: st }).arrive('#deck=' + sTmp); return r.deck.taken === true && st.m.get('jet-deck') === sTmp; })());
+
+  /* completion reaches kit/course */
+  t.ok('completion: JetCourse.complete records the unit once, completed() reads it, junk is refused', (() => {
+    const C = require('../../course/course.js'), st = fakeStorage(), c = C.create({ storage: st });
+    const a = c.complete('modules/00-foundations/units/f2.html', 'lab', '2026-12-20'), b = c.complete('modules/00-foundations/units/f2.html', 'workbench', '2026-12-21');
+    return a.at === '2026-12-20' && a.from === 'lab' && b.at === '2026-12-20' && c.completed('modules/00-foundations/units/f2.html').from === 'lab'
+      && c.complete('../x.html', 'lab') === null && c.complete('modules/00-foundations/units/f2.html#do', 'lab') === null && c.completed('modules/00-foundations/units/f3.html') === null
+      && C.create({ storage: st }).completed('modules/00-foundations/units/f2.html').at === '2026-12-20';
+  })());
+  t.ok('completion: a tampered jet-course-done is read as data only (bad keys, __proto__, bad dates dropped)', (() => {
+    const C = require('../../course/course.js'), st = fakeStorage({ 'jet-course-done': JSON.stringify({ '__proto__': { at: '2026-01-01' }, 'modules/00-foundations/units/f2.html': { at: 'soon' }, 'x': { at: '2026-01-01' }, 'modules/01-a/units/b.html': { at: '2026-01-01', from: 'nope' } }) });
+    const all = C.create({ storage: st }).completions();
+    return Object.keys(all).join() === 'modules/01-a/units/b.html' && all['modules/01-a/units/b.html'].from === null && ({}).at === undefined;
+  })());
+  t.ok('completion: fires "jet:complete" on window with { unit, from, at }', (() => {
+    const g = globalThis, seen = []; const hadCE = 'CustomEvent' in g, hadDE = 'dispatchEvent' in g, oCE = g.CustomEvent, oDE = g.dispatchEvent;
+    g.CustomEvent = class { constructor(type, o) { this.type = type; this.detail = o && o.detail; } };
+    g.dispatchEvent = e => { seen.push(e); return true; };
+    try { require('../../course/course.js').create({ storage: fakeStorage() }).complete('modules/00-foundations/units/f2.html', 'lab', '2026-12-20'); }
+    finally { if (hadCE) g.CustomEvent = oCE; else delete g.CustomEvent; if (hadDE) g.dispatchEvent = oDE; else delete g.dispatchEvent; }
+    return seen.length === 1 && seen[0].type === 'jet:complete' && seen[0].detail.unit === 'modules/00-foundations/units/f2.html' && seen[0].detail.from === 'lab' && seen[0].detail.at === '2026-12-20';
+  })());
+}
+
+/* ---- K2 review fixes (PR #43): one temporary rule, the Workbench's own storage, the course bar in a DOM shim */
+{
+  const R = require('../return.js'), C = require('../../course/course.js'), fs = require('fs'), path = require('path');
+  const { mountBar, memStorage } = require('./coursebar-dom.js');
+  const enc = encodeURIComponent, UNIT = '../../modules/00-foundations/units/f2.html';
+  const sStd = D.encode(d0), dTmp = D.fromDesign({ BPR: 11 }).deck, sTmp = D.encode(dTmp);
+  /* one rule: deck.js, course.js and return.js say the same for every fragment, and their code is the same text */
+  const corpus = ['', '#', '#deck=' + sTmp, '#deck=' + sTmp + '&return', '#deck=' + sTmp + '&%72eturn=x', '#deck=' + sTmp + '&return=', '#return=' + enc(UNIT + '#do'),
+    '#%72%65%74%75%72%6E=1', '#RETURN=1', '#returns=1', '#xreturn=1', '#re%74urn', '#return%=1', '#%E0%A4%A=1&deck=' + sTmp, '#deck=' + sTmp + '&return=%E0%A4%A',
+    '#a=return', '#deck=return', '#&&return&&', '#jp=v1.F1&deck=' + sTmp + '&return=' + enc(UNIT), 'return=1', '##return=1', '#return=1'.padEnd(20000, 'x'), '#' + 'x'.repeat(17000) + '&return=1&deck=' + sTmp, null, undefined];
+  t.ok('temporary rule: kit/sim/deck.js, kit/course/course.js and kit/sim/return.js agree on ' + corpus.length + ' fragments', corpus.every(h => D.temporary(h) === C.temporary(h) && R.temporary(h) === D.temporary(h) && (R.param(h) !== undefined) === D.temporary(h)),
+    JSON.stringify(corpus.filter(h => !(D.temporary(h) === C.temporary(h) && R.temporary(h) === D.temporary(h) && (R.param(h) !== undefined) === D.temporary(h))).map(h => String(h).slice(0, 40))));
+  t.ok('temporary rule: the three copies are the same code', D.temporary.toString() === C.temporary.toString() && R.temporary.toString() === D.temporary.toString());
+  t.ok('temporary rule: a bare key, an encoded key and a bad value all count; other keys do not', ['#deck=x&return', '#deck=x&%72eturn=x', '#%72%65%74%75%72%6E', '#return=%E0'].every(D.temporary) && !['#RETURN=1', '#returns=1', '#a=return', '#return%=1', 'x'].some(D.temporary));
+  for (const [why, tail] of [['bare return (no =)', '&return'], ['percent-encoded key %72eturn', '&%72eturn=x'], ['undecodable return value', '&return=%E0%A4%A']]) {
+    t.ok(`temporary (${why}): JetDeck.load and JetCourse.arrive both leave jet-deck and jet-deck-previous untouched`, (() => {
+      const st = fakeStorage({ 'jet-deck': sStd, 'jet-deck-previous': sStd }), before = JSON.stringify([...st.m]), h = '#deck=' + sTmp + tail;
+      const r = D.load({ hash: h, storage: st }), a = C.create({ storage: st }).arrive(h);
+      return r.temporary === true && r.source === 'fragment' && a.deck.taken === false && a.deck.reason === 'temporary' && JSON.stringify([...st.m]) === before;
+    })());
+  }
+
+  /* the Workbench (Engine Lab and its "Open in the full Workbench"): source assertions on the authored and built page */
+  const wbSrc = fs.readFileSync(path.join(__dirname, '../../../simulator/workbench/src/index.html'), 'utf8');
+  const wbOut = fs.readFileSync(path.join(__dirname, '../../../simulator/workbench/index.html'), 'utf8');
+  for (const [name, html] of [['source', wbSrc], ['built page', wbOut]]) {
+    t.ok(`Workbench ${name}: Lock calibration saves with { temporary: WB_TEMP } (frozen at load), and that is the page's only JetDeck.save`, /lock: \(\) => \{\s*LAB\.deck = labCalDeck\(\); JetDeck\.save\(localStorage, LAB\.deck, \{ temporary: WB_TEMP \}\);/.test(html) && (html.match(/JetDeck\.save\(/g) || []).length === 1);
+    t.ok(`Workbench ${name}: WB_TEMP is computed once at load from location.hash (JetDeck.temporary, else JetReturn.temporary) and never reassigned`, /const WB_TEMP = \(\(\) => \{ try \{ const h = location\.hash; return window\.JetDeck \? JetDeck\.temporary\(h\) : window\.JetReturn \? JetReturn\.temporary\(h\) : false; \} catch \(e\) \{ return false; \} \}\)\(\);/.test(html) && (html.match(/WB_TEMP\s*=[^=]/g) || []).length === 1);
+    t.ok(`Workbench ${name}: its own store (wb1-state, wb1-cases) writes nothing while WB_TEMP`, /set\(k, v\) \{ if \(wbTemporary\(\)\) return; try \{ localStorage\.setItem\('wb1-'/.test(html) && /function wbTemporary\(\) \{ return WB_TEMP; \}/.test(html)
+      && (html.match(/localStorage\.setItem\(/g) || []).length === 1 && /function persist\(\) \{ store\.set\('state'/.test(html));
+    t.ok(`Workbench ${name}: inlines kit/sim/return.js before kit/ui/coursebar.js`, (() => { const a = html.indexOf('kit/sim/return.js'), b = html.indexOf('kit/ui/coursebar.js'); return a > 0 && b > a; })());
+  }
+
+  /* a bare &return survives two Locks: the flag is frozen at load, though withDeck drops the bare key from the hash */
+  t.ok('bare &return: after Lock rewrites the hash (withDeck drops the bare key), a second Lock with the frozen flag stores nothing', (() => {
+    const st = fakeStorage({ 'jet-deck': sStd }), h0 = '#act=2&deck=' + sTmp + '&return', WB_TEMP = D.temporary(h0);
+    D.load({ hash: h0, storage: st });
+    const lock1 = D.withCal(dTmp, { dEffFan: -0.01 }), ok1 = D.save(st, lock1, { temporary: WB_TEMP }), h1 = D.withDeck(h0, lock1);
+    const lock2 = D.withCal(dTmp, { dEffFan: -0.02 }), ok2 = D.save(st, lock2, { temporary: WB_TEMP });
+    return WB_TEMP === true && D.temporary(h1) === false && ok1 === false && ok2 === false && st.m.get('jet-deck') === sStd && st.m.size === 1;
+  })());
+  t.ok('save({ temporary: false }) and save() still store (the flag only ever blocks)', (() => { const st = fakeStorage(); return D.save(st, dTmp, { temporary: false }) === true && st.m.get('jet-deck') === sTmp; })());
+
+  /* the course bar in a DOM shim: Back only for a valid return; Prev hidden on a phone; complete() reaches kit/course */
+  const SIM = 'http://127.0.0.1:8791/simulator/workbench/index.html';
+  {
+    const st = memStorage({ 'jet-deck': sStd }), m = mountBar({ href: SIM + '#act=2&deck=' + sTmp + '&return=' + enc(UNIT + '#do'), storage: st });
+    const back = m.bar && m.bar.querySelectorAll('.jcb-back');
+    t.ok('course bar (DOM shim): a valid return mounts one "‹ Back to unit f2" link, first in the bar, to the unit', !!m.bar && back.length === 1 && m.bar.firstChild === back[0] && back[0].tagName === 'A' && back[0].textContent === '‹ Back to unit f2' && back[0].getAttribute('href') === 'http://127.0.0.1:8791/modules/00-foundations/units/f2.html#do' && back[0].getAttribute('data-return') === 'modules/00-foundations/units/f2.html');
+    t.ok('course bar (DOM shim): the bar is marked jcb-has-back and still has its Prev item (hidden on a phone by CSS)', m.bar.classList.contains('jcb-has-back') && m.bar.querySelectorAll('.jcb-prev').length === 1);
+    t.ok('course bar (DOM shim): arriving with a temporary deck leaves jet-deck untouched', st.m.get('jet-deck') === sStd && !st.m.has('jet-deck-prev') && !st.m.has('jet-deck-previous'));
+    const rec = m.win.JetCourseBar.complete();
+    t.ok('course bar (DOM shim): JetCourseBar.complete() records the unit in jet-course-done and fires jet:complete', !!rec && rec.from === 'lab' && JSON.parse(st.m.get('jet-course-done'))['modules/00-foundations/units/f2.html'].from === 'lab' && m.win.events.some(e => e.type === 'jet:complete' && e.detail.unit === 'modules/00-foundations/units/f2.html'));
+    const n = mountBar({ href: SIM + '#deck=' + sTmp + '&return=' + enc(UNIT), page: 'workbench' });
+    t.ok('course bar (DOM shim): a return with no hash links to the unit with no hash', (() => { const b = n.bar.querySelector('.jcb-back'); return !!b && b.getAttribute('href') === 'http://127.0.0.1:8791/modules/00-foundations/units/f2.html'; })());
+  }
+  for (const [why, frag] of [['no return', '#act=2&deck=' + sTmp], ['javascript:', '#act=2&return=' + enc('javascript:alert(1)')], ['protocol-relative', '#act=2&return=' + enc('//evil.example/modules/00-foundations/units/f2.html#do')],
+    ['foreign host', '#act=2&return=' + enc('https://evil.example/modules/00-foundations/units/f2.html#do')], ['encoded traversal', '#act=2&return=' + enc('../../x/%2e%2e/modules/00-foundations/units/f2.html#do')], ['backslash', '#act=2&return=' + enc('..\\..\\modules\\00-foundations\\units\\f2.html#do')], ['bare return', '#act=2&return'], ['other hash', '#act=2&return=' + enc(UNIT + '#x')]]) {
+    const m = mountBar({ href: SIM + frag });
+    t.ok(`course bar (DOM shim, ${why}): no Back link, no jcb-has-back, Prev shown, complete() does nothing`, !!m.bar && m.bar.querySelectorAll('.jcb-back').length === 0 && !m.bar.classList.contains('jcb-has-back') && m.bar.querySelectorAll('.jcb-prev').length === 1 && m.win.JetCourseBar.complete() === null && m.win.JetCourseBar.returnTo === null);
+  }
+  t.ok('course bar (DOM shim): a file:// page (origin "null") gets the Back link to a file:// unit', (() => { const m = mountBar({ href: 'file:///Users/me/jea/simulator/workbench/index.html#return=' + enc(UNIT + '#review') }); const b = m.bar.querySelector('.jcb-back'); return !!b && b.getAttribute('href') === 'file:///Users/me/jea/modules/00-foundations/units/f2.html#review'; })());
+  const css = fs.readFileSync(path.join(__dirname, '../../ui/coursebar.css'), 'utf8');
+  t.ok('course bar CSS: on a phone (below 600 px) a bar with Back hides Prev; from 600 px Prev stays', /@media \(max-width:599\.98px\)\{[^}]*\}\.jcb-has-back \.jcb-prev\{display:none\}\}/.test(css) && (css.match(/\.jcb-has-back \.jcb-prev/g) || []).length === 1);
+}
 const r = t.done(process.argv.includes('-v'));
 if (r.failed) r.fail.forEach(x => console.log('FAIL ' + x));
 console.log(`JetDeck: ${r.passed} passed, ${r.failed} failed`);
