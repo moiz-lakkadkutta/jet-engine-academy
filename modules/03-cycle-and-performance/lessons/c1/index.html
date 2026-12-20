@@ -153,7 +153,7 @@
   const P = window.JetPractice, SK = window.JetSkills, C = window.C1, f = window.LP.f;
   const PRE = ['f1.units', 'f1.rel'], SKILLS = ['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `At cruise, ESN 011’s nozzles push forward with ${f(C.Fg / 1000, 1)} kN, yet the wing feels only ${f(C.Fn / 1000, 1)} kN. One equation, the thrust equation, says where the rest goes, and why engines throw a lot of air gently. Work through the four parts in order.`;
+  $('#lede').textContent = `At cruise, ESN 011’s jets give ${f(C.Fg / 1000, 1)} kN of gross thrust, yet the pylon that holds it feels only ${f(C.Fn / 1000, 1)} kN. One equation, the thrust equation, says where the rest goes, and why engines throw a lot of air gently. Work through the four parts in order.`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -219,7 +219,7 @@
     high: `That makes enough thrust, but you can throw the air more gently. Find the slowest whole speed that still makes ${f(need, 2)} kN.`,
     why: `Vj = V₀ + F ÷ ṁ = ${f(C.V0, 1)} + ${f(C.FnRef)} ÷ ${f(C.W2, 1)} = ${f(C.VjAll, 1)} m/s, so ${f(C.Vfirst)} m/s on the slider. The wake keeps ${MW(C.wakeAll)} MW of kinetic power. A turbojet throwing only the core’s ${f(C.Wc, 1)} kg/s would need ${f(C.VjCore)} m/s for the same push, and leave ${MW(C.wakeCore)} MW in its wake: ${f(C.wakeCore / C.wakeAll, 1)} times as much. Same push, different throw: that is why engines grew bigger fans rather than faster jets. Unit c3, propulsive efficiency, measures it.`,
     explain: { q: 'Throwing the same push more gently wastes less energy. Why?', ans: 0, choices: ['A slower jet leaves less kinetic energy behind in the wake', 'A slower jet has less ram drag', 'A slower jet is colder, so it carries away less heat'],
-      whyNot: ['', 'Ram drag, ṁ₀V₀, depends on the air swallowed and the flight speed, not on the jet speed. It is the same here at every slider position.', 'Heat in the exhaust is a separate loss (unit c3). Here the same air is thrown: the difference is the speed it is left with.'] }
+      whyNot: ['', 'Ram drag, ṁ₀V₀, depends on the air swallowed and the flight speed, not on the jet speed. It is the same here at every jet speed you try.', 'Heat in the exhaust is a separate loss (unit c3). Here the same air is thrown: the difference is the speed it is left with.'] }
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();

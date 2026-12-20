@@ -41,7 +41,7 @@ const XR = 440;                 // the forces start at the right and the thrust 
   const LI = C.A.PS19 / 1000 * K, LO = C.P0 / 1000 * K;
   P.pres = P.svg(`The bypass nozzle's exit plane. The nozzle is choked: the jet leaves at the speed of sound. Two bars, to one scale: the jet's static pressure in the exit plane, ${f(C.A.PS19 / 1000, 1)} kPa, and the outside air's, ${f(C.P0 / 1000, 1)} kPa. The small extra, ${f(dP / 1000, 1)} kPa, acts over the exit area of ${f(C.A.A19, 2)} m².`,
     `<path d="M14 40L${X} ${Y0}M14 260L${X} ${Y1}" class="case"/>${txt(14, 28, 'bypass nozzle', 'k sm')}
-    ${cue(1, null, `${arr(40, 150, 40 + C.A.V19 * VS, 150, 'air')}${txt(30, 132, 'Mach 1', 'air')}`)}
+    ${cue(1, null, `${arr(40, 150, X - 8, 150, 'air')}${txt(X - 12, 132, 'Mach 1 at exit', 'air', 'end')}`)}
     ${cue(2, 2, `<rect x="${xb}" y="${yP - 14}" width="${LI.toFixed(1)}" height="28" class="bar fwd" opacity=".8"/>${txt(xb, yP - 22, `Ps₁₉ ${f(C.A.PS19 / 1000, 1)} kPa`, 'fwd')}
       <rect x="${xb}" y="${yO - 14}" width="${LO.toFixed(1)}" height="28" class="bar drag" opacity=".8"/>${txt(xb, yO + 40, `P₀ ${f(C.P0 / 1000, 1)} kPa`, 'drag')}
       <line x1="${xb + LO}" y1="${yP - 30}" x2="${xb + LO}" y2="${yO + 14}" class="ax"/>
@@ -56,7 +56,7 @@ const XR = 440;                 // the forces start at the right and the thrust 
   let x = XR0; const parts = rows.map(([lab, F, cls], i) => { const y = 44 + i * 50, x2 = x - F / 1000 * S, h = `${txt(8, y + 8, `${lab} ${F > 0 ? '+' : '−'}${kN(Math.abs(F))}`, cls)}${arr(x, y, x2, y, cls)}<line x1="${x2}" y1="${y}" x2="${x2}" y2="${y + 50}" class="ax"/>`; x = x2; return cue(i + 1, null, h); });
   const yN = 44 + 4 * 50;
   P.sum = P.svg(`ESN 011's net thrust at cruise, added up as arrows tip to tail, in kN: bypass jet ${kN(C.mom19)} forward, core jet ${kN(C.mom9)} forward, pressure term ${kN(C.Fp)} forward, ram drag ${kN(C.ram)} back. What is left is the net thrust.`,
-    `${txt(8, 18, 'kN, forward is to the left', 'k sm')}${parts.join('')}${cue(5, null, `${txt(8, yN + 8, 'net thrust = ?', 'net')}${arr(XR0, yN, x, yN, 'net')}`)}`,
+    `${txt(8, 18, 'Forces in kN (forward is to the left)', 'k sm')}${parts.join('')}${cue(5, null, `${txt(8, yN + 8, 'net thrust = ?', 'net')}${arr(XR0, yN, x, yN, 'net')}`)}`,
     { h: 280, done: `ESN 011's net thrust at cruise, added up: ${kN(C.mom19)} + ${kN(C.mom9)} + ${kN(C.Fp)} − ${kN(C.ram)} = ${kN(C.Fn)} kN.` });
 }
 })();
