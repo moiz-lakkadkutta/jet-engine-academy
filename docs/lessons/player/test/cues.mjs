@@ -733,7 +733,7 @@ for (const n of [4, 7]) {
   ok('k3: Watch fixture, no page or console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close(); }
 { const PR = 'docs/lessons/player/test/fixture/k3-practice.html';
-  const openP = async q => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + PR + q); await page.waitForSelector('form.final input'); return { page, ctx, errors }; };
+  const openP = async q => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + PR + q); await page.waitForSelector('form.final input', { state: 'attached' }); return { page, ctx, errors }; };
   const submit = async (page, v) => { await page.fill('form.final input', v); await page.click('form.final button[type=submit]'); await page.waitForTimeout(150); };
   const fbp = page => page.$eval('.item .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad') }));
   let { page, ctx, errors } = await openP('?skill=k3.thrust');
@@ -748,6 +748,14 @@ for (const n of [4, 7]) {
   f = await fbp(page);
   ok('k3 6: Practise, after a close note the focus is on the note', /^Close/.test(f.t.trim()) && await page.evaluate(() => document.activeElement && document.activeElement.matches('.item .fb')), f.t);
   ok('k3: Practise fixture, no page errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+  ({ page, ctx, errors } = await openP('?design'));
+  await page.fill('form.predict input', '3000'); await page.click('form.predict button[type=submit]'); await page.waitForTimeout(150);
+  await submit(page, '57.5 rev/s');
+  f = await page.$eval('.item .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad') }));
+  ok('k3 1: Do, "57.5 rev/s" for an rpm answer is marked wrong, naming both units', f.bad && /That is in rev\/s, but the answer is in rpm/.test(f.t), f.t);
+  await submit(page, '3450 rpm');
+  ok('k3 1: Do, "3450 rpm" for an rpm answer is right', /^Right\./.test(await page.$eval('.item .fb', e => e.textContent.trim())), await page.$eval('.item .fb', e => e.textContent));
   await ctx.close();
   ({ page, ctx, errors } = await openP('?skill=k3.derive'));
   await submit(page, 'm*(Vj - Vo)');

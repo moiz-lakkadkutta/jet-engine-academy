@@ -467,6 +467,7 @@ function design(el, c) {
     e.preventDefault(); const raw = $('form.final input').value, v = usual(raw);
     fb.hidden = false; requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));   // every message, not only the verdict, lands in the window
     if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number first.'; return; }
+    { const uc = LP.unitCheck(raw, c.unit); if (uc) { fb.classList.add('bad'); fb.innerHTML = uc.ask ? uc.ask + ' Not counted as wrong.' : `<strong>Not yet.</strong> ${uc.wrong}`; return; } }   /* a typed unit is read (K3) */
     if (tooSmall(raw, v)) { fb.classList.add('bad'); fb.innerHTML = tooSmall(raw, v); return; }
     if (v >= c.lo && v <= c.hi) {
       fb.classList.remove('bad');

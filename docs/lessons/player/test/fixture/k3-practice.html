@@ -19,8 +19,12 @@
 <script>
 /* ?skill=<id> runs one item of that skill on your own (JetPractice.check), as the review and the prerequisite check do */
 localStorage.removeItem('jet-lessons-practice');
-const id = new URLSearchParams(location.search).get('skill') || 'k3.thrust';
-JetPractice.check(document.getElementById('p'), [id]);
+const q = new URLSearchParams(location.search), id = q.get('skill') || 'k3.thrust';
+/* ?design: a Do task (JetPractice.design) whose answer is in rpm */
+if (q.has('design')) JetPractice.design(document.getElementById('p'), { key: 'k3-design', brief: 'Find the fan speed.', unit: 'rpm', ask: 'Fan speed',
+  slider: { label: 'Fan speed', min: 1000, max: 5000, step: 10, value: 3000, unit: 'rpm' }, model: x => ({ svg: '<svg viewBox="0 0 10 10"></svg>', rows: [['Speed', x, 'rpm']], summary: 'fine', short: '' }),
+  lo: 3400, hi: 3500, answer: 3450, low: 'Too slow.', high: 'Too fast.', explain: { q: 'Why?', choices: ['A', 'B'], ans: 0 }, why: 'Because.' });
+else JetPractice.check(document.getElementById('p'), [id]);
 </script>
 </body>
 </html>
