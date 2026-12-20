@@ -135,16 +135,16 @@ MINI.matrix = host => {
 
 /* ---------- f1-f5: "Your turn" challenges beside the instrument; each ticks the moment the learner gets there ---------- */
 const QUESTS = {
-  f1: [["Slide the ring down to the hub, 0.45 m. Same spin rate, so the same speed?", () => SIM.f1.params.r <= .46, () => `No: ${fmt(SIM.f1.get().v, 1)} m/s, under a third of the tip. Like the outside horse on a merry-go-round, the tip covers more ground every turn.`],
+  f1: [[`Slide the ring down to the hub, ${NUM.rHub3} m. Same spin rate, so the same speed?`, () => SIM.f1.params.r <= +NUM.rHub + .01, () => `No: ${fmt(SIM.f1.get().v, 1)} m/s, under a third of the tip. Like the outside horse on a merry-go-round, the tip covers more ground every turn.`],
     ["Find the radius where the blade breaks the sound barrier: Mach 1.00.", () => SIM.f1.params.eng === 'ours' && Math.abs(SIM.f1.get().mach - 1) < .012, () => `About ${fmt(SIM.f1.get().rSonic, 2)} m. Everything further out, the outer ${fmt((ENG.rTip - SIM.f1.get().rSonic) * 100)} cm of every blade, is supersonic while I sit on the runway.`],
     ["Pick the CFM56-7B: half my size, twice my rpm. Whose tip is faster?", () => SIM.f1.params.eng === 'cfm', () => `Theirs: 420 m/s against my ${NUM.vtip}. Rpm alone tells you almost nothing. Tip speed is what the metal feels.`]],
   f2: [["Press Play and watch the fuel-used line. Where is it steepest?", () => SIM.f2.params.t > 1500, () => "At take-off, where the flow is highest. The steepness of a running total is its rate: that is a derivative."],
-    ["Drag the take-off handle up to 3.0 kg/s. How much more fuel for the whole flight?", () => SIM.f2.params.to >= 2.95, () => `Only ${fmt((SIM.f2.params.to - 2.5) * 120)} kg more, about 0.3%. A tall, thin spike holds almost nothing.`],
-    ["Now drag the cruise line down to 0.65 kg/s, a tiny trim.", () => SIM.f2.params.cruise <= .66, () => `That saves ${fmt((.7 - SIM.f2.params.cruise) * SIM.f2.params.cruiseH * 3600)} kg, about twenty times what the bigger take-off cost. Long and low beats tall and short.`]],
-  f5: [["Pull the thrust right back to 0. Add the two mount loads together.", () => SIM.f5.params.T <= .5, () => "35.3 + 23.6 = 58.9 kN: exactly my weight. Hold that thought."],
-    [`Now push it to full thrust, ${NUM.Fkn} kN. Which arrow turns round?`, () => SIM.f5.params.T >= FKN - 1, () => `The front mount: it now pulls me down with ${NUM.Aabs} kN, nearly twice my weight, like a wheelie on a motorbike. And still A + B = 58.9.`],
-    ["Find the thrust where the front mount pulls down with my whole weight, 58.9 kN.", () => Math.abs(SIM.f5.get().A + 58.9) < 1, () => `${fmt(SIM.f5.params.T)} kN, only ${fmt(SIM.f5.params.T / FKN * 100)}% of full thrust. Thrust doesn't change how much weight the pylon holds, only how it is shared.`]],
-  f3: [["Slide the ring down to the hub, 0.45 m. Does the wind come from further round, or more head-on?", () => SIM.f3.params.r <= .46, () => `More head-on: ${fmt(SIM.f3.get().beta, 1)}° against ${NUM.beta1}° at the tip. Same air, different blade speed, different wind.`],
+    ["Drag the take-off handle up to 3.0 kg/s. How much more fuel for the whole flight?", () => SIM.f2.params.to >= 2.95, () => `Only ${fmt((SIM.f2.params.to - ENG.mf) * 120)} kg more, about ${fmt((SIM.f2.params.to - ENG.mf) * 120 / SIM.f2.get().total * 100, 1)}%. A tall, thin spike holds almost nothing.`],
+    [`Now drag the cruise line down to ${fmt(CR_TRIM, 2)} kg/s, a tiny trim.`, () => SIM.f2.params.cruise <= CR_TRIM + .01, () => { const save = (ENG.mfCr - SIM.f2.params.cruise) * SIM.f2.params.cruiseH * 3600; return `That saves ${fmt(save)} kg, about ${fmt(save / ((3 - ENG.mf) * 120))} times what the bigger take-off cost. Long and low beats tall and short.`; }]],
+  f5: [["Pull the thrust right back to 0. Add the two mount loads together.", () => SIM.f5.params.T <= .5, () => `${NUM.A01} + ${NUM.B01} = ${NUM.W1} kN: exactly my weight. Hold that thought.`],
+    [`Now push it to full thrust, ${NUM.Fkn} kN. Which arrow turns round?`, () => SIM.f5.params.T >= FKN - 1, () => `The front mount: it now pulls me down with ${NUM.Aabs} kN, nearly twice my weight, like a wheelie on a motorbike. And still A + B = ${NUM.W1}.`],
+    [`Find the thrust where the front mount pulls down with my whole weight, ${NUM.W1} kN.`, () => Math.abs(SIM.f5.get().A + WKN) < 1, () => `${fmt(SIM.f5.params.T)} kN, only ${fmt(SIM.f5.params.T / FKN * 100)}% of full thrust. Thrust doesn't change how much weight the pylon holds, only how it is shared.`]],
+  f3: [[`Slide the ring down to the hub, ${NUM.rHub3} m. Does the wind come from further round, or more head-on?`, () => SIM.f3.params.r <= +NUM.rHub + .01, () => `More head-on: ${fmt(SIM.f3.get().beta, 1)}° against ${NUM.beta1}° at the tip. Same air, different blade speed, different wind.`],
     ["Find the radius where the blade's own wind turns supersonic: relative Mach 1.00.", () => Math.abs(SIM.f3.get().mach - 1) < .01, () => `About ${fmt(SIM.f3.params.r, 2)} m. Outboard of that, my blade slices supersonic air while the aircraft is parked.`],
     ["Open All controls and push Air speed in to 220 m/s. Does β grow or shrink?", () => SIM.f3.params.c >= 219, () => `It shrinks, to ${fmt(SIM.f3.get().beta, 1)}°: more axial flow swings the wind back towards the axis. A blade is twisted for one flow; away from it, the air meets it at the wrong angle.`]],
   f4: [["Press Play and watch the orange thrust curve against fan speed.", () => SIM.f4.params.t > 2.5 && SIM.f4.params.lever === 1, () => "Thrust trails behind and then arrives in a rush: it goes roughly with fan speed cubed."],
@@ -342,7 +342,7 @@ MINI.foggame = host => {
     say(msg.textContent); FS.fog = { done: 1, f: here }; saveFS(); safe('act', () => STAGE.act('f13fog'));
   }
   function upd() {
-    const f = land(pos[0], pos[1]); ro.set('f', fmt(f, 2)); ro.set('n', String(n)); ro.set('d', `${fmt(2 + 2 * pos[0], 2)}<small>m</small> · ${fmt(20 + 50 * pos[1], 0)}<small>OPR</small>`);
+    const f = land(pos[0], pos[1]); ro.set('f', fmt(f, 2)); ro.set('n', String(n)); ro.set('d', `${fmt(TD(pos[0]), 2)}<small>m</small> · ${fmt(20 + 50 * pos[1], 0)}<small>OPR</small>`);
     SIM.f13.params.x = pos[0]; SIM.f13.params.y = pos[1]; SIM.f13.params.seen = seen;
     pl.draw((p, g, c) => {
       p.bg();
@@ -356,8 +356,8 @@ MINI.foggame = host => {
       const gr2 = landG(pos[0], pos[1]), gm = Math.hypot(gr2[0], gr2[1]) || 1, ax = p.px(pos[0]), ay = p.py(pos[1]), ex = ax - gr2[0] / gm * 26, ey = ay + gr2[1] / gm * 26;
       g.save(); g.strokeStyle = '#3f9cff'; g.fillStyle = '#3f9cff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ex, ey); g.stroke(); g.restore();
       g.fillStyle = '#ff4f00'; g.beginPath(); g.arc(ax, ay, 7, 0, 2 * PI); g.fill();
-      if (lifted > .99) { p.ring(2 + 2 * .8, 20 + 50 * .55, c.ink, 9); p.label('the true best', p.px(.8) + 12, p.py(.55) - 14, c.ink, 'left', { bg: '#0c0f14cc' }); p.ring(2 + 2 * .32, 20 + 50 * .21, c.ink2, 9); p.label('false bottom', p.px(.32) + 12, p.py(.21) + 16, c.ink2, 'left', { bg: '#0c0f14cc' }); }
-      p.setAlt(`Fog game: ${n} tests, fuel-burn index ${fmt(f, 2)} at D ${fmt(2 + 2 * pos[0], 2)} m.${done ? ' Fog lifted.' : ''}`);
+      if (lifted > .99) { p.ring(TD(.8), 20 + 50 * .55, c.ink, 9); p.label('the true best', p.px(.8) + 12, p.py(.55) - 14, c.ink, 'left', { bg: '#0c0f14cc' }); p.ring(TD(.32), 20 + 50 * .21, c.ink2, 9); p.label('false bottom', p.px(.32) + 12, p.py(.21) + 16, c.ink2, 'left', { bg: '#0c0f14cc' }); }
+      p.setAlt(`Fog game: ${n} tests, fuel-burn index ${fmt(f, 2)} at D ${fmt(TD(pos[0]), 2)} m.${done ? ' Fog lifted.' : ''}`);
     });
     poke();
   }
@@ -412,14 +412,14 @@ Object.assign(TRYUI, {
   'f13.0': host => {
     /* instant: every move of the slider re-runs the six steps */
     const ro = readouts(host, [['d', 'where six steps land', 1]]); const sq = el('p', 'cap13'); ro.el.appendChild(sq);
-    const pl = new Plot(host, { h: 190, xr: [1.5, 5], yr: [6.5, 9.5], xt: 'fan diameter D (m)', yt: 'f (MW)', pad: [26, 16, 42, 46] });
+    const pl = new Plot(host, { h: 190, xr: [1.5, 5], yr: [Math.floor(F13.fopt), Math.ceil(fD(1.5))], xt: 'fan diameter D (m)', yt: 'f (MW)', pad: [26, 16, 42, 46] });
     let a = .2, seq = null;
-    slider(ctl(host), { label: 'Step size α', min: .05, max: 1.5, step: .05, value: a, fmt: v => fmt(v, 2), onInput: v => { a = v; run(); } });
+    slider(ctl(host), { label: 'Step size α', min: .05, max: Math.ceil(F13.alim * 2 + 1) / 2, step: .05, value: a, fmt: v => fmt(v, 2), onInput: v => { a = v; run(); } });
     function run() { seq = descend1(a, 2, 6); TRY_F13.alpha = a; draw(); }
-    function draw() { pl.draw((p, g, c) => { p.fn(fD, 1.5, 5, c.ink, 2); p.ring(CAP_D1, fD(CAP_D1), c.ink2, 6); if (seq) { seq.forEach((d, i) => { if (i) p.path([[clamp(seq[i - 1], 1.5, 5), fD(clamp(seq[i - 1], 1.5, 5))], [clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5))]], c.ink3, 1.5); p.dot(clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5)), i === seq.length - 1 ? c.acc : c.warm, i === seq.length - 1 ? 6 : 4); }); } p.setAlt(seq ? `Steps with α = ${fmt(a, 2)}: ${seq.map(d => fmt(d, 3)).join(', ')}.` : 'f(D) with its minimum at 3.00 m.'); });
+    function draw() { pl.draw((p, g, c) => { p.fn(fD, 1.5, 5, c.ink, 2); p.ring(CAP_D1, fD(CAP_D1), c.ink2, 6); if (seq) { seq.forEach((d, i) => { if (i) p.path([[clamp(seq[i - 1], 1.5, 5), fD(clamp(seq[i - 1], 1.5, 5))], [clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5))]], c.ink3, 1.5); p.dot(clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5)), i === seq.length - 1 ? c.acc : c.warm, i === seq.length - 1 ? 6 : 4); }); } p.setAlt(seq ? `Steps with α = ${fmt(a, 2)}: ${seq.map(d => fmt(d, 3)).join(', ')}.` : `f(D) with its minimum at ${fmt(CAP_D1, 2)} m.`); });
       const last = seq[seq.length - 1], ok = isFinite(last) && last > 0 && last < 50, miss = ok ? Math.abs(last - CAP_D1) : Infinity;
       ro.set('d', ok ? U_(fmt(last, 3), 'm') : 'blew up');
-      sq.textContent = (ok ? seq.map(d => fmt(d, 2)).join(' → ') : 'Each step overshoots by more than the last.') + (ok ? (miss <= .01 ? ' · within 0.01 m' : ` · ${fmt(miss, 2)} m short of 3.00`) : ''); }
+      sq.textContent = (ok ? seq.map(d => fmt(d, 2)).join(' → ') : 'Each step overshoots by more than the last.') + (ok ? (miss <= .01 ? ' · within 0.01 m' : ` · ${fmt(miss, 2)} m short of ${fmt(CAP_D1, 2)}`) : ''); }
     run();
   }
 });

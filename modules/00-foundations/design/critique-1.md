@@ -1,5 +1,7 @@
 # Foundations: design critique 1
 
+> **History note (2026-12-20):** this file is kept as a record. ESN 011's numbers on the page and in the notebooks have since moved to JetRef (`kit/reference/`) in Lanes 2a and 2b, so figures quoted here (for example the 3.0 m fan, 2.5 kg/s take-off fuel and the 20.27/D² + 1.5 D cost) may no longer match. JetRef and the built page are the source of truth.
+
 Reviewed in headless Chromium (SwiftShader WebGL) at 1280×800 and 390×844, OS light and dark: home, f1 (all seven beats), f3, f5, f6, f9, f10, f11, f13, a Try-it, a quiz, the capstone, lab, search, map, view and depth. Not checked: motion (stills only), real GPUs, f2/f4/f7/f8/f12 visuals (copy only). Screenshots are in `/tmp/f-review/`; names below are relative to it.
 
 **Verdict: not at the bar.** The copy, numbers and simulations are good and should be kept. The 3D, the lesson-panel layout and the home first-run flow should be rebuilt, not patched. The builder's own `selfTest()` also fails "Chrome area" at 1280×800 (49 to 54% against a 46% budget).

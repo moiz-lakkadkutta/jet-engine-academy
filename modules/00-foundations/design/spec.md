@@ -1,5 +1,7 @@
 # Module 1 · Foundations: design spec, "The Engine Asks"
 
+> **History note (2026-12-20):** this file is kept as a record. ESN 011's numbers on the page and in the notebooks have since moved to JetRef (`kit/reference/`) in Lanes 2a and 2b, so figures quoted here (for example the 3.0 m fan, 2.5 kg/s take-off fuel and the 20.27/D² + 1.5 D cost) may no longer match. JetRef and the built page are the source of truth.
+
 Deliverable: `modules/00-foundations/index.html`, one self-contained page, published as a claude.ai artifact, plus the files in `modules/00-foundations/exercises/` (§9). This spec is the single source for the build. Where it is silent, follow the root `README.md` style guide and the knowledge tree's `design/spec.md` (v5, "One Breath"); the module must feel like the same product as the tree.
 
 Reading order for the builder: §1 (the idea), §2 (the one set of numbers), §3 to §6 (shell, system, stage, shared components), §7 (the thirteen lessons, with all learner-facing copy), §8 to §9 (capstone, exercises), §10 (acceptance), §11 (build order). Text in "quotes" or in `Copy:` blocks is learner-facing copy and ships as written. `->` in a button label means the SVG chevron, never a text arrow.

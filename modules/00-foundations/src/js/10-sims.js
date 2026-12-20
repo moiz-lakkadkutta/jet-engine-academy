@@ -14,22 +14,25 @@ mkSim('f1', { rpm: ENG.N1, r: ENG.rTip, eng: 'ours', unit: 'ms' }, p => {
 }, { golden() { const g = this.set({ rpm: ENG.N1, r: ENG.rTip }); const c = this.set({ rpm: 5175, r: 0.775 }); this.set({ rpm: ENG.N1, r: ENG.rTip }); return { tip: g.v, mach: g.mach, omega: g.w, cfm: c.v }; } });
 
 /* --- f2 flight fuel --- */
-mkSim('f2', { to: 2.5, toT: 120, climb0: 2.0, climb1: 0.9, climbT: 1200, cruise: 0.70, cruiseH: 7, desc: 0.20, descT: 1500, t: 0 }, p => {
+mkSim('f2', { to: ENG.mf, toT: 120, climb0: 2.0, climb1: 0.9, climbT: 1200, cruise: ENG.mfCr, cruiseH: 7, desc: 0.20, descT: 1500, t: 0 }, p => {
   const segs = [[0, p.to], [p.toT, p.to], [p.toT, p.climb0], [p.toT + p.climbT, p.climb1], [p.toT + p.climbT, p.cruise], [p.toT + p.climbT + p.cruiseH * 3600, p.cruise], [p.toT + p.climbT + p.cruiseH * 3600, p.desc], [p.toT + p.climbT + p.cruiseH * 3600 + p.descT, p.desc]];
   const T = segs[segs.length - 1][0];
   const flow = t => { for (let i = 1; i < segs.length; i++) { const a = segs[i - 1], b = segs[i]; if (t <= b[0] && b[0] > a[0]) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); } return t <= 0 ? p.to : 0; };
   const used = t => { let s = 0; for (let i = 1; i < segs.length; i++) { const a = segs[i - 1], b = segs[i]; if (b[0] <= a[0]) continue; const t1 = Math.min(t, b[0]); if (t1 <= a[0]) break; const fb = a[1] + (b[1] - a[1]) * (t1 - a[0]) / (b[0] - a[0]); s += (a[1] + fb) / 2 * (t1 - a[0]); } return s; };
   const total = used(T), toUse = p.to * p.toT;
   return { segs, T, flow, used, total, toUse, share: toUse / total, now: flow(p.t), usedNow: used(p.t), cruiseUse: p.cruise * p.cruiseH * 3600 };
-}, { golden() { const keep = Object.assign({}, this.params); this.set({ to: 2.5, climb0: 2.0, cruise: .7, cruiseH: 7 }); const g = this.get(); this.set({ cruiseH: 5 }); const g5 = this.get(); this.params = keep; return { total: g.total, share: g.share * 100, five: g5.total }; } });
+}, { golden() { const keep = Object.assign({}, this.params); this.set({ to: ENG.mf, climb0: 2.0, cruise: ENG.mfCr, cruiseH: 7 }); const g = this.get(); this.set({ cruiseH: 5 }); const g5 = this.get(); this.params = keep; return { total: g.total, share: g.share * 100, five: g5.total }; } });
+
+/* the f2 flight by hand: take-off, climb, cruise (7 h, or 5 h), descent, kg (the sim integrates the same trapezia) */
+const F2T = (() => { const to = ENG.mf * 120, cl = .5 * (2.0 + .9) * 1200, cr = ENG.mfCr * 7 * 3600, cr5 = ENG.mfCr * 5 * 3600, de = .2 * 1500; return { to, cl, cr, cr5, de, total: to + cl + cr + de, five: to + cl + cr5 + de }; })();
 
 /* --- f5 free body --- */
-const mounts = T => { const W = 58.9, a = 1.0, h = 1.2, L = 2.5; const B = (W * a + T * h) / L; return { A: W - B, B, H: T, W, Mw: W * a, Mt: T * h }; };
-mkSim('f5', { T: 20, moments: false }, p => Object.assign(mounts(p.T), { T: p.T }), { golden() { const m = mounts(FKN); return { A: m.A, B: m.B, zero: 58.9 * 1.5 / 1.2 }; } });
+const mounts = T => { const W = WKN, a = 1.0, h = 1.2, L = 2.5; const B = (W * a + T * h) / L; return { A: W - B, B, H: T, W, Mw: W * a, Mt: T * h }; };
+mkSim('f5', { T: 20, moments: false }, p => Object.assign(mounts(p.T), { T: p.T }), { golden() { const m = mounts(FKN); return { A: m.A, B: m.B, zero: WKN * 1.5 / 1.2 }; } });
 
 /* --- f3 velocity triangle --- */
 const tri = (r, rpm, c) => { const U = rpm * 2 * PI / 60 * r, w = Math.hypot(c, U); return { U, c, w, beta: Math.atan2(U, c) / DEG, mach: w / 340.3 }; };
-mkSim('f3', { r: ENG.rTip, rpm: ENG.N1, c: 170 }, p => Object.assign(tri(p.r, p.rpm, p.c), { hub: tri(0.45, p.rpm, p.c), tip: tri(ENG.rTip, p.rpm, p.c) }), { golden() { const t = tri(ENG.rTip, ENG.N1, 170), h = tri(.45, 2600, 170), m = tri(1, 2600, 170); return { w: t.w, beta: t.beta, hub: h.beta, mid: m.w }; } });
+mkSim('f3', { r: ENG.rTip, rpm: ENG.N1, c: 170 }, p => Object.assign(tri(p.r, p.rpm, p.c), { hub: tri(ENG.rHub, p.rpm, p.c), tip: tri(ENG.rTip, p.rpm, p.c) }), { golden() { const t = tri(ENG.rTip, ENG.N1, 170), h = tri(ENG.rHub, ENG.N1, 170), m = tri(ENG.rMid, ENG.N1, 170); return { w: t.w, beta: t.beta, hub: h.beta, mid: m.w }; } });
 
 /* --- f4 spool-up --- */
 const spoolN = (t, tau, N0 = 25, Nt = 100) => Nt + (N0 - Nt) * Math.exp(-t / tau);
@@ -71,8 +74,8 @@ function isa(h) {
   else { T = 216.65; p = 22632 * Math.exp(-(h - 11000) / 6341.6); }
   return { T, p, rho: p / (287.05 * T), a: Math.sqrt(1.4 * 287.05 * T) };
 }
-mkSim('f9', { rpm: ENG.N1, rTip: ENG.rTip, h: 10668, choice: -1 }, p => { const A = isa(p.h); const v = p.rpm * 2 * PI / 60 * p.rTip; return Object.assign({ v, tipMach: VTIP / A.a }, A); },
-  { golden() { const a = isa(10668); return { T: a.T, p: a.p, rho: a.rho, m11: VTIP / isa(11000).a, rho5: isa(5000).rho }; } });
+mkSim('f9', { rpm: ENG.N1, rTip: ENG.rTip, h: ENG.hCr, choice: -1 }, p => { const A = isa(p.h); const v = p.rpm * 2 * PI / 60 * p.rTip; return Object.assign({ v, tipMach: VTIP / A.a }, A); },
+  { golden() { const a = isa(ENG.hCr); return { T: a.T, p: a.p, rho: a.rho, m11: VTIP / isa(11000).a, rho5: isa(5000).rho }; } });
 
 /* --- f10 hot and cold --- */
 const gapOf = (cold, N, Td, Tc) => cold - 13e-6 * 350 * Td - 0.30 * Math.pow(N / 100, 2) + 13e-6 * 350 * Tc;
@@ -109,14 +112,31 @@ function newtonPy(target, M, tol = 1e-10) { for (let k = 0; k < 50; k++) { const
 const C35 = Math.cos(35 * DEG), S35 = Math.sin(35 * DEG);
 const land = (x, y) => { const dx = x - .8, dy = y - .55, u = dx * C35 + dy * S35, v = -dx * S35 + dy * C35; return 100 + 14 * u * u + 140 * v * v - 4 * Math.exp(-((x - .3) * (x - .3) + (y - .2) * (y - .2)) / .012); };
 const landG = (x, y) => { const h = 1e-6; return [(land(x + h, y) - land(x - h, y)) / (2 * h), (land(x, y + h) - land(x, y - h)) / (2 * h)]; };
-const fD = D => 20.27 / (D * D) + 1.5 * D, dfD = D => -40.54 / (D * D * D) + 1.5;
+/* f13's one-variable valley (Lane 2b): wasted jet power at JetRef's cruise point plus a toy size penalty, set so that the
+   bottom of the valley is ESN 011's own fan. P_waste = F² / (2 ṁ), ṁ = ρ V₀ π D² / 4, so P_waste = A / D² with A below. */
+const F13 = (() => {
+  const A = 2 * ENG.Fcr * ENG.Fcr / (CR.rho * CR.V0 * PI) / 1e6;   /* MW·m² */
+  const k = 2 * A / Math.pow(ENG.D, 3);                             /* MW per metre: f′(D) = 0 at today's fan */
+  const WING = 2.6;                                                 /* the toy wing limit, m (below today's fan) */
+  const f = D => A / (D * D) + k * D, df = D => -2 * A / (D * D * D) + k, d2 = D => 6 * A / Math.pow(D, 4);
+  const etaP = D => 2 / (2 + ENG.Fcr / (CR.rho * CR.V0 * PI * D * D / 4) / CR.V0);   /* propulsive efficiency */
+  return { A, k, WING, f, df, d2, etaP, Dopt: Math.cbrt(2 * A / k), fopt: f(ENG.D), alim: 2 / d2(ENG.D), cost: (f(WING) - f(ENG.D)) * 1000, price: -df(WING) * 1000 / 100 };
+})();
+const fD = F13.f, dfD = F13.df;
+/* the terrain's design-variable axis: x = 0.8 is the valley floor (today's fan), x = 0.7 the wing limit */
+const TD = x => ENG.D + (x - .8) * (ENG.D - F13.WING) / .1;
+const TX = D => .8 + (D - ENG.D) * .1 / (ENG.D - F13.WING);
 function descend1(alpha, D0 = 2, n = 12) { const s = [D0]; let D = D0; for (let i = 0; i < n; i++) { D = D - alpha * dfD(D); s.push(D); if (!isFinite(D) || D <= 0.05 || D > 50) break; } return s; }
+const F13SEQ = descend1(.2, 2, 12);   /* the α = 0.2 steps the lesson quotes */
+/* the capstone variant's wasted jet power x D^2, MW m^2: f13's formula with the variant's cruise thrust VAR.Fcr at ESN 011's cruise point */
+const CAPA = 2 * VAR.Fcr ** 2 / (CR.rho * CR.V0 * PI) / 1e6;
+const F13N = a => { const q = descend1(a, 2, 12); return q.findIndex(d => Math.abs(d - F13.Dopt) <= .01); };   /* steps to within 0.01 m */
 function minLine(f, a, b) { for (let i = 0; i < 200; i++) { const m1 = a + (b - a) / 3, m2 = b - (b - a) / 3; if (f(m1) < f(m2)) b = m2; else a = m1; } return (a + b) / 2; }
-mkSim('f13', { x: .1, y: .12, wall: false, method: 'gd', step: 6, mom: false }, p => ({ f: land(p.x, p.y), D: 2 + 2 * p.x, OPR: 20 + 50 * p.y }), {
+mkSim('f13', { x: .1, y: .12, wall: false, method: 'gd', step: 6, mom: false }, p => ({ f: land(p.x, p.y), D: TD(p.x), OPR: 20 + 50 * p.y }), {
   golden() {
     const yw = minLine(y => land(.7, y), 0, 1);
     let fx = .32, fy = .21; for (let i = 0; i < 4000; i++) { const g = landG(fx, fy); fx -= .0004 * g[0]; fy -= .0004 * g[1]; }
-    const Dopt = Math.cbrt(40.54 / 1.5);
+    const Dopt = F13.Dopt;
     return { Dopt, fopt: fD(Dopt), seq: descend1(.2).slice(0, 4), glob: land(.8, .55), fx, fy, ff: land(fx, fy), yw, fw: land(.7, yw) };
   }
 });
@@ -124,8 +144,11 @@ mkSim('f13', { x: .1, y: .12, wall: false, method: 'gd', step: 6, mom: false }, 
 /* --- f11 stress element --- */
 const rot2 = (sx, sy, t, th) => { const c = (sx + sy) / 2, r = (sx - sy) / 2, a = 2 * th * DEG; return { sxp: c + r * Math.cos(a) + t * Math.sin(a), syp: c - r * Math.cos(a) - t * Math.sin(a), txy: -r * Math.sin(a) + t * Math.cos(a) }; };
 const princ = (sx, sy, t) => { const c = (sx + sy) / 2, R = Math.hypot((sx - sy) / 2, t), s1 = c + R, s2 = c - R; return { c, R, s1, s2, tmax: R, th: .5 * Math.atan2(2 * t, sx - sy) / DEG, vm: Math.sqrt(s1 * s1 - s1 * s2 + s2 * s2) }; };
-mkSim('f11', { sx: 222.5, sy: 0, t: 60, th: 0 }, p => Object.assign(princ(p.sx, p.sy, p.t), rot2(p.sx, p.sy, p.t, p.th)), {
-  golden() { const g = princ(222.5, 0, 60); return { s1: g.s1, s2: g.s2, tmax: g.tmax, th: g.th, vm: g.vm, ring: 8200 * Math.pow(ENG.N2 * 2 * PI / 60 * .3, 2) / 1e6 }; }
+/* the blade-root element: the fan blade's root pull over a 40 cm² root, plus 60 MPa of shear from twist and gas bending */
+const SX11 = +(PULL / 40e-4 / 1e6).toFixed(1);   /* MPa */
+const P11 = princ(SX11, 0, 60);
+mkSim('f11', { sx: SX11, sy: 0, t: 60, th: 0 }, p => Object.assign(princ(p.sx, p.sy, p.t), rot2(p.sx, p.sy, p.t, p.th)), {
+  golden() { const g = princ(SX11, 0, 60); return { s1: g.s1, s2: g.s2, tmax: g.tmax, th: g.th, vm: g.vm, ring: 8200 * Math.pow(ENG.N2 * 2 * PI / 60 * .3, 2) / 1e6 }; }
 });
 
 /* --- f12 heat in a wall --- */
@@ -149,7 +172,7 @@ mkSim('f12', { L: 3, mat: 'ni', shape: 'hotfaces', tt: 0, waves: 40, running: fa
 /* --- capstone (§8) --- */
 const CAP = (() => {
   const w = VAR.N1 * 2 * PI / 60, U = w * VAR.D / 2, F = VAR.m * w * w * VAR.rCg, sx = F / VAR.A / 1e6;
-  const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * 24.1 / 1.5), g = D => 24.1 / (D * D) + 1.5 * D;
+  const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * CAPA / F13.k), g = D => CAPA / (D * D) + F13.k * D;
   const Nt = Math.pow(.95, 1 / 3) * 100, idle = 100 - (100 - Nt) / Math.exp(-5 / VAR.tc);
-  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(3.4) - g(Dopt)) * 1000, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
+  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(VAR.D) - g(Dopt)) * 1000, costPct: (g(VAR.D) - g(Dopt)) / g(Dopt) * 100, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
 })();

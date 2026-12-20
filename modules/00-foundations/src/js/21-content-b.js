@@ -83,7 +83,7 @@ L.f10 = {
   ],
   eng: [
     fa(2, [['0.25', 'mm', 'of extra turbine tip gap costs about 1% in fuel burn (Lattime & Steinetz, 2004)'], ['about 0.07', 'mm', 'a human hair']]),
-    sy(2, "Blades are held by shaped roots (dovetails and 'fir trees') whose contact faces are finished to a few thousandths of a millimetre, because that is where 90 tonnes passes from blade to disc."),
+    sy(2, `Blades are held by shaped roots (dovetails and 'fir trees') whose contact faces are finished to a few thousandths of a millimetre, because that is where ${fmt(PULL / G0 / 1000)} tonnes passes from blade to disc.`),
     sy(2, "Today the master is a 3D CAD model, not paper. Change one number, the chord, say, and the model rebuilds: the section, the drawing, the mass, the mesh for a flow simulation. That is what lets an optimiser (tool 11) redesign a blade overnight.")
   ],
   maths: [
@@ -203,37 +203,37 @@ L.f13 = {
     sy(1, "Downhill steps are cheap and can be fooled. The swarm tries designs all over the map, keeps the best, breeds variations, and repeats, as evolution does. It finds the true valley nearly every time and pays for it with ten times as many tests. When one test is a week on a supercomputer, that matters."),
     pr(2, { id: 'zig', ww: true, q: "In the long narrow valley, with a big step size, which path does steepest descent take?", o: ['Straight down the valley floor', 'A zig-zag from wall to wall', 'A spiral'], a: 1, act: 'f13zig',
       r: ["A zig-zag.", "The steepest way down points across a narrow valley, not along it. So the path bounces between the walls and crawls. Steepest is not fastest. Momentum, or methods that sense curvature, fix this."] }),
-    pr(2, { id: 'wall', ww: true, q: "With the wing limit on (fan no bigger than 3.4 m), where is the best allowed design?", o: ['In the middle of the allowed region', 'Pressed against the limit', 'At the false bottom'], a: 1, act: 'f13wall',
+    pr(2, { id: 'wall', ww: true, q: `With the wing limit on (fan no bigger than ${fmt(F13.WING, 1)} m), where is the best allowed design?`, o: ['In the middle of the allowed region', 'Pressed against the limit', 'At the false bottom'], a: 1, act: 'f13wall',
       r: ["Against the limit.", "The best engine is almost always the one just barely not breaking a rule: a temperature, a stress, a ground clearance. The Boeing 737's engines show it: its LEAP-1B fan is about 1.76 m across where the Airbus A320neo's LEAP-1A is about 1.98 m, because the 737 sits closer to the ground."] })
   ],
   eng: [
-    sy(2, "Why does a bigger fan save fuel? Thrust is mass flow times speed change. Push a lot of air gently, or a little air violently: same thrust, but the violent jet carries away far more wasted energy. At cruise my wasted jet power is 20.3/D² megawatts. Bigger D, less waste."),
+    sy(2, `Why does a bigger fan save fuel? Thrust is mass flow times speed change. Push a lot of air gently, or a little air violently: same thrust, but the violent jet carries away far more wasted energy. At cruise my wasted jet power is ${fmt(F13.A, 1)}/D² megawatts. Bigger D, less waste.`),
     sy(2, "Why not make the fan enormous? Weight, drag, and the ground. Optimisation is the honest arithmetic of that argument."),
-    fa(2, [['84%', '', 'propulsive efficiency of a 2.8 m fan at my cruise thrust'], ['86%', '', 'with 3.0 m']])
+    fa(2, [[fmt(F13.etaP(F13.WING) * 100) + '%', '', `propulsive efficiency of a ${fmt(F13.WING, 1)} m fan at my cruise thrust`], [fmt(F13.etaP(ENG.D) * 100) + '%', '', `with my ${NUM.D} m`]])
   ],
   maths: [
     ['steps', 2, [
       [2, 'Three words', "The _objective_ is what you want small. The _design variables_ are what you may change. The _constraints_ are the rules.", '', ''],
-      [2, 'The waste', "Jet power thrown away is thrust squared over twice the mass flow, and mass flow grows with fan area. With F = 55 kN, ρ = 0.38 kg/m³, V₀ = 250 m/s:", 'P_{waste} = \\f{F^2}{2ṁ} ,  ṁ = ρ V_0 \\f{π D^2}{4}  →  P_{waste} = \\f{20.27}{D^2} MW', ''],
-      [2, 'The penalty (a toy figure)', "1.5 MW of extra thrust power per metre of fan diameter for weight and drag.", 'f(D) = \\f{20.27}{D^2} + 1.5 D', ''],
-      [2, 'At the bottom, the slope is zero', '', 'f′(D) = −\\f{40.54}{D^3} + 1.5 = 0  →  D = (40.54/1.5)^{1/3} = 3.00 m', 'And f = 6.75 MW.'],
-      [2, 'If you could not solve that: step downhill', "With α = 0.2 from 2.0 m: 2.000, 2.714, 2.819, 2.881, 2.920 … 3.00.", 'D_{new} = D − α f′(D)', ''],
-      [3, 'Step size', "Too small crawls. Too big overshoots. Beyond α = 2/f″ it diverges; here f″ = 1.50 at the optimum, so the limit is 1.33.", '', ''],
+      [2, 'The waste', `Jet power thrown away is thrust squared over twice the mass flow, and mass flow grows with fan area. At my cruise point, ${NUM.hCr} m and Mach ${NUM.MCr}: F = ${NUM.Fcr} kN, ρ = ${NUM.rhoCr} kg/m³, V₀ = ${NUM.V0cr1} m/s:`, `P_{waste} = \\f{F^2}{2ṁ} ,  ṁ = ρ V_0 \\f{π D^2}{4}  →  P_{waste} = \\f{${fmt(F13.A, 2)}}{D^2} MW`, ''],
+      [2, 'The penalty (a toy figure)', `${fmt(F13.k, 2)} MW of extra thrust power per metre of fan diameter for weight and drag.`, `f(D) = \\f{${fmt(F13.A, 2)}}{D^2} + ${fmt(F13.k, 2)} D`, ''],
+      [2, 'At the bottom, the slope is zero', '', `f′(D) = −\\f{${fmt(2 * F13.A, 2)}}{D^3} + ${fmt(F13.k, 2)} = 0  →  D = (${fmt(2 * F13.A, 2)}/${fmt(F13.k, 2)})^{1/3} = ${fmt(F13.Dopt, 2)} m`, `And f = ${fmt(F13.fopt, 2)} MW. That is my own fan: my designers sat me at the bottom of this valley.`],
+      [2, 'If you could not solve that: step downhill', `With α = 0.2 from 2.0 m: ${F13SEQ.slice(0, 5).map(d => fmt(d, 3)).join(', ')} … ${fmt(F13.Dopt, 2)}.`, 'D_{new} = D − α f′(D)', ''],
+      [3, 'Step size', `Too small crawls. Too big overshoots. Beyond α = 2/f″ it diverges; here f″ = ${fmt(F13.d2(ENG.D), 3)} at the optimum, so the limit is ${fmt(F13.alim, 2)}.`, '', ''],
       [3, 'Many variables', "The slope becomes a vector, the _gradient_ ∇f, pointing straight uphill. Curvature becomes a matrix; its eigenvalues are the valley's widths. Quasi-Newton methods (BFGS) estimate that matrix from the steps taken and stop zig-zagging.", '', ''],
-      [3, 'Constraints have prices', "Hold the fan at 2.8 m. The slope there, f′ = −0.35 MW per metre, is the price of the rule: each extra centimetre of allowed diameter would save 3.5 kW. That price is a _Lagrange multiplier_.", '', ''],
+      [3, 'Constraints have prices', `Hold the fan at ${fmt(F13.WING, 1)} m. The slope there, f′ = ${fmt(F13.df(F13.WING), 2)} MW per metre, is the price of the rule: each extra centimetre of allowed diameter would save ${fmt(F13.price, 1)} kW. That price is a _Lagrange multiplier_.`, '', ''],
       [4, 'The adjoint trick', "A flow solution u satisfies R(x, u) = 0 for design x. Solve one extra linear system, and every slope follows:", '(∂R/∂u)^T λ = (∂f/∂u)^T ,  \\f{df}{dx} = \\f{∂f}{∂x} − λ^T \\f{∂R}{∂x}', '', { ww: "The cost of that extra solve does not depend on how many design variables there are. Ten or ten million, the whole gradient costs about one more simulation. This is what made shape optimisation of blades practical." }],
       [4, 'When there are several objectives', "Fuel, noise, weight: no single best, only a frontier of trade-offs where improving one worsens another (the Pareto front).", '', '']
     ]],
-    ['worked', 1, 'Five downhill steps', [['f′(2.0) = −40.54/8 + 1.5 = −3.57', ''], ['D = 2.0 + 0.2 × 3.57 = 2.714', ''], ['f′(2.714) = −0.528  →  D = 2.819', 'Then 2.881, 2.920, 2.946.']]]
+    ['worked', 1, 'Five downhill steps', [[`f′(2.0) = −${fmt(2 * F13.A, 2)}/8 + ${fmt(F13.k, 2)} = ${fmt(F13.df(2), 3)}`, ''], [`D = 2.0 + 0.2 × ${fmt(-F13.df(2), 3)} = ${fmt(F13SEQ[1], 3)}`, ''], [`f′(${fmt(F13SEQ[1], 3)}) = ${fmt(F13.df(F13SEQ[1]), 3)}  →  D = ${fmt(F13SEQ[2], 3)}`, `Then ${F13SEQ.slice(3, 6).map(d => fmt(d, 3)).join(', ')}.`]]]
   ],
   tries: [
-    { lv: 2, kind: 'alpha', q: "Choose a step size α that gets from 2.0 m to within 0.01 m of the best (3.00 m) in six steps. Slide α and watch the steps land, then Check.", read: () => TRY_F13.alpha,
-      right: "Right. α = 0.6 does it in six, 0.75 in five. Bigger steps get there faster, until they get too bold.", hints: ["α = 0.2 is far too timid.", "Try something between 0.5 and 0.8."] },
-    { lv: 2, q: "The wing allows only a 2.8 m fan. How much more power is wasted than at the 3.0 m optimum, in kW?", unit: 'kW', ans: 33, lo: 30, hi: 37, slips: [[6.787, .01, "That is f(2.8) itself, in MW. Subtract f at the optimum, 6.752 MW, and give the answer in kW."]],
-      right: "Only 33 kW out of 6,750: half a percent. The bottom of a valley is flat. Near an optimum you can move a design a long way for almost nothing, and engineers spend that slack on everything the model left out.", rightWW: true, hints: ["Work out f(2.8) and f(3.0).", "f(2.8) = 6.785 MW, f(3.0) = 6.752 MW."],
-      how: [['f(2.8) − f(3.0) = 6.785 − 6.752 = 0.033 MW = 33 kW', '']] },
+    { lv: 2, kind: 'alpha', q: `Choose a step size α that gets from 2.0 m to within 0.01 m of the best (${fmt(F13.Dopt, 2)} m) in six steps. Slide α and watch the steps land, then Check.`, read: () => TRY_F13.alpha,
+      right: `Right. α = 0.6 gets within 0.01 m in ${F13N(.6)} steps, 1.0 in ${F13N(1)}. Bigger steps get there faster, until they get too bold.`, hints: ["α = 0.2 is far too timid.", "Try something between 0.5 and 0.8."] },
+    { lv: 2, q: `The wing allows only a ${fmt(F13.WING, 1)} m fan. How much more power is wasted than at the ${NUM.D} m optimum, in kW?`, unit: 'kW', ans: Math.round(F13.cost), lo: Math.round(F13.cost) - 3, hi: Math.round(F13.cost) + 4, slips: [[+F13.f(F13.WING).toFixed(3), .01, `That is f(${fmt(F13.WING, 1)}) itself, in MW. Subtract f at the optimum, ${fmt(F13.fopt, 3)} MW, and give the answer in kW.`]],
+      right: `Only ${fmt(F13.cost)} kW out of ${fmt(F13.fopt * 1000)}: ${fmt(F13.cost / F13.fopt / 10, 1)}%. The bottom of a valley is flat. Near an optimum you can move a design a long way for almost nothing, and engineers spend that slack on everything the model left out.`, rightWW: true, hints: [`Work out f(${fmt(F13.WING, 1)}) and f(${NUM.D}).`, `f(${fmt(F13.WING, 1)}) = ${fmt(F13.f(F13.WING), 3)} MW, f(${NUM.D}) = ${fmt(F13.fopt, 3)} MW.`],
+      how: [[`f(${fmt(F13.WING, 1)}) − f(${NUM.D}) = ${fmt(F13.f(F13.WING), 3)} − ${fmt(F13.fopt, 3)} = ${fmt(F13.f(F13.WING) - F13.fopt, 3)} MW = ${fmt(F13.cost)} kW`, '']] },
     { lv: 3, kind: 'stage', q: "On the terrain, wing limit on: find the best allowed design (run downhill or the swarm), then Check.", read: () => TRY_F13.wallBest,
-      right: "Right. On the wall at D = 3.4 m, OPR about 44.5.", hints: ["Switch on the wing limit, then run.", "The best point slides along the wall."] }
+      right: `Right. On the wall at D = ${fmt(F13.WING, 1)} m, OPR about 44.5.`, hints: ["Switch on the wing limit, then run.", "The best point slides along the wall."] }
   ],
   deeper: [
     dp(3, 'Methods that feel curvature', "Newton-type methods take the curvature into account and walk straight down long valleys.", ['Nocedal & Wright · *Numerical Optimization* (2nd ed., 2006) · chapters 3 and 6']),
@@ -267,7 +267,7 @@ L.f11 = {
       r: ["Neither. Size cancels: σ = ρ v².", "The stress in a free spinning ring is density times rim speed squared. At my HP rim speed, 330 m/s, a plain nickel ring would carry 892 MPa, roughly nine-tenths of what the alloy can take at temperature. That is why discs are not rings: the thick hub near the centre, moving slowly, helps carry the rim."] })
   ],
   eng: [
-    fa(3, [['222', 'MPa', 'pull at my fan-blade root (890 kN over 40 cm²)'], ['about 900', 'MPa', 'yield strength of its titanium alloy'], ['892', 'MPa', 'a free ring at my HP rim speed']]),
+    fa(3, [[fmt(SX11), 'MPa', `pull at my fan-blade root (${NUM.pullR} kN over 40 cm²)`], ['about 900', 'MPa', 'yield strength of its titanium alloy'], ['892', 'MPa', 'a free ring at my HP rim speed']]),
     sy(3, "Real points in me feel everything at once: centrifugal pull, gas bending, twist, thermal squeeze. The tensor adds them honestly, and one number distilled from it (von Mises stress) is compared with the metal's strength."),
     sy(3, "The same object describes my air. Its stress is pressure plus a viscous part proportional to how fast neighbouring layers slide. Put that into the momentum law and the Navier-Stokes equations appear.")
   ],
@@ -286,12 +286,12 @@ L.f11 = {
       [5, 'Large deformation', "When shapes change a lot, 'the' stress splits into several measures, and material laws must not depend on the observer's rotation (objectivity).", '', '']
     ]],
     ['worked', 1, 'The blade root', [
-      ['σ_x = 222.5 MPa ,  τ = 60 MPa', 'Radial pull; twist and gas bending.'], ['\\t{centre} = 111.3 ,  \\t{radius} = \\r{111.3^2 + 60^2} = 126.4', ''], ['σ_1 = 237.6 ,  σ_2 = −15.1 MPa', ''], ['θ_p = ½ atan(120/222.5) = 14.2°', 'The principal angle.'], ['σ_{vM} = \\r{222.5^2 + 3 × 60^2} = 245.6 MPa', 'About 27% of yield.']
+      [`σ_x = ${fmt(SX11, 1)} MPa ,  τ = 60 MPa`, 'Radial pull; twist and gas bending.'], [`\\t{centre} = ${fmt(P11.c, 1)} ,  \\t{radius} = \\r{${fmt(P11.c, 1)}^2 + 60^2} = ${fmt(P11.R, 1)}`, ''], [`σ_1 = ${fmt(P11.s1, 1)} ,  σ_2 = ${fmt(P11.s2, 1)} MPa`, ''], [`θ_p = ½ atan(120/${fmt(SX11, 1)}) = ${fmt(P11.th, 1)}°`, 'The principal angle.'], [`σ_{vM} = \\r{${fmt(SX11, 1)}^2 + 3 × 60^2} = ${fmt(P11.vm, 1)} MPa`, `About ${fmt(P11.vm / 900 * 100)}% of yield.`]
     ]]
   ],
   tries: [
-    { lv: 2, kind: 'stage', q: "On the stage, preset 'Blade root': turn the cube until the shear arrows vanish. What angle? Press Check when you are there.", unit: '°', read: () => SIM.f11.params.th, ok: v => (v >= 13 && v <= 15.5) || (v >= -77 && v <= -74.5),
-      right: "Right. About 14°: the principal direction.", hints: ["Watch the shear readout and aim for zero.", "It is a small positive angle, under 20°."] },
+    { lv: 2, kind: 'stage', q: "On the stage, preset 'Blade root': turn the cube until the shear arrows vanish. What angle? Press Check when you are there.", unit: '°', read: () => SIM.f11.params.th, ok: v => (v >= P11.th - 1.17 && v <= P11.th + 1.33) || (v >= P11.th - 91.17 && v <= P11.th - 88.67),
+      right: `Right. About ${fmt(P11.th)}°: the principal direction.`, hints: ["Watch the shear readout and aim for zero.", "It is a small positive angle, under 20°."] },
     { lv: 3, kind: 'multi', q: "A bar is pulled with 400 MPa. What is the largest shear stress inside it, and on a plane at what angle?", fields: [['MPa', 200, .02], ['°', 45, .03]],
       right: "Right. Half the pull, on the 45° planes. Ductile metals pulled to failure show exactly those slanted slip lines.", hints: ["Mohr's circle for pure pull has centre 200 and radius 200.", "The top of the circle is at 2θ = 90°."] },
     { lv: 4, q: "A free ring of nickel alloy (8,200 kg/m³) has a rim speed of 330 m/s. Hoop stress, in MPa?", unit: 'MPa', ans: 893, rel: .02, slips: [[2.706, .02, "That is ρv, not ρv²."], [893e6, .02, "That is in pascals. Divide by a million."]],

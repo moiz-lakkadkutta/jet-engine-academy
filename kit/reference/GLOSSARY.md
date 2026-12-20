@@ -18,6 +18,19 @@ ESN 011 is the knowledge tree's engine (owner gate g5a): a two-spool, separate-f
 
 BPR 9, FPR 1.55, OPR 40 and 2,600 / 10,500 rpm are **take-off** values. Cruise has its own column. "Cruise" in the model is the lever at its Cruise detent (Tt4 = 1,500 K), not a thrust-matched cruise.
 
+### ESN 011's hardware: masses, inertia, blades {#esn011-conventions}
+Module 00 needs a few hardware numbers the tree model does not compute. Two have public sources for the GEnx-1B, the same class and fan size as ESN 011 (kind `cited`). Three have none, so they are conventions defined here (kind `convention`); each JetRef entry carries a `note` with its derivation.
+
+| Key | Value | Kind | How |
+|---|---|---|---|
+| `esn011.design.mass` | 6,147.1 kg | cited | GEnx-1B dry weight, EASA TCDS IM.E.102 Issue 12, p. 8 |
+| `esn011.design.fanBlades` | 18 | cited | GE Aerospace GEnx page: "from 22 to 18 fan blades" |
+| `esn011.design.fanBladeMass` | 12 kg | convention | a carbon-fibre blade of ESN 011's size, about 10 kg, plus a titanium leading-edge guard |
+| `esn011.design.fanBladeRcg` | 0.92 m | convention | mid-span, (r_hub + r_tip) / 2 = 0.917 m, rounded |
+| `esn011.design.J_LP` | 300 kg·m² | convention | 18 blades about 199 kg·m², plus disc, spinner, booster, LP turbine and shaft |
+
+The fan hub radius is not stored: it is `esn011.design.fanHubTip` × the tip radius (0.30 × 1.41 = 0.423 m).
+
 Named comparators, each with cited sources in JetRef:
 
 - **GEnx-1B67/P2**: the same class as ESN 011 (EASA TCDS IM.E.102; ICAO emissions databank UID 07P27GE233). Its EGT red line is the comparable type-certificate limit.

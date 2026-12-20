@@ -1076,7 +1076,12 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
         "url": "https://www.easa.europa.eu/en/downloads/7641/en",
         "sha256": "15b0fc64faea5545abb3853d7cc883c15aa067d6016d540e78a82973e83ae05a",
         "bytes": 533076,
-        "fetched": "2026-12-12, this lane (WebFetch), read with pdftotext"
+        "fetched": "2026-12-12, this lane (WebFetch), read with pdftotext. Read again on 2026-12-20 (Lane 2b) for the dry weight, p. 8: a direct download hit EASA's browser challenge, so the PDF's text was read through a Firecrawl scrape of the same url (title \"TCDS IM E102_issue12_20260225\"); its sha256 was not re-checked"
+      },
+      "ge-genx-product-page": {
+        "title": "GE Aerospace, GEnx engine product page (\"More efficient design\": carbon-fibre composite fan blades, blade count reduced from 22 to 18; model comparison table, fan diameter 111.1 in for the GEnx-1B)",
+        "url": "https://www.geaerospace.com/commercial/aircraft-engines/genx",
+        "fetched": "2026-12-20, Lane 2b (Firecrawl scrape of the HTML page; a web page, so no file hash is kept). GE's press releases say the same (for example \"Key GEnx Engine Component Tests Lead To First Full Engine Test In 2006\": \"18 composite fan blades (down from 22 blades for the GE90)\")"
       },
       "icao-eedb-v32b": {
         "title": "ICAO Aircraft Engine Emissions Databank, Issue 32B (Record of Changes: issue 32, 11 November 2026, \"Issue 32B implemented on Website\"), file edb-emissions-databank_v32B__web_.xlsx, sheet \"Gaseous Emissions and Smoke\", published by EASA",
@@ -1368,6 +1373,15 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
           "ref": "knowledge-tree/src/physics-model.js CONDS.cruise.alt"
         }
       },
+      "esn011.design.J_LP": {
+        "value": 300,
+        "unit": "kg·m²",
+        "source": {
+          "kind": "convention",
+          "ref": "GLOSSARY.md#esn011-conventions (LP spool inertia)",
+          "note": "No public source. Estimate: 18 blades of 12 kg spread evenly from r = 0.423 m to 1.41 m give 18 × 12 × (0.423² + 0.423 × 1.41 + 1.41²) / 3 ≈ 199 kg·m²; the fan disc, spinner, booster, LP turbine and shaft add about half as much again, so about 300 kg·m²"
+        }
+      },
       "esn011.design.bleedCabin": {
         "value": 0,
         "unit": "-",
@@ -1485,6 +1499,33 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
           "ref": "knowledge-tree/src/physics-model.js BASE.etaMechLP (LP shaft mechanical efficiency)"
         }
       },
+      "esn011.design.fanBladeMass": {
+        "value": 12,
+        "unit": "kg",
+        "source": {
+          "kind": "convention",
+          "ref": "GLOSSARY.md#esn011-conventions (fan blade mass)",
+          "note": "No public source gives a GEnx fan blade's mass. Estimate for a carbon-fibre composite blade of ESN 011's size: span 0.99 m (tip 1.41 m, hub 0.42 m), mean chord about 0.50 m, mean thickness about 13 mm (thick root, thin tip), density about 1,580 kg/m³: 0.99 × 0.50 × 0.013 × 1,580 ≈ 10.2 kg, plus a titanium leading-edge guard of about 1.5 kg, so about 12 kg"
+        }
+      },
+      "esn011.design.fanBladeRcg": {
+        "value": 0.92,
+        "unit": "m",
+        "source": {
+          "kind": "convention",
+          "ref": "GLOSSARY.md#esn011-conventions (fan blade centre-of-mass radius)",
+          "note": "No public source. Taken at mid-span, (r_hub + r_tip) / 2 = (0.423 + 1.41) / 2 = 0.917 m, rounded to 0.92 m: a wide-chord blade's chord grows outwards while its thickness falls, so its mass is taken as spread evenly along the span. A blade with a heavier root would put it further in"
+        }
+      },
+      "esn011.design.fanBlades": {
+        "value": 18,
+        "unit": "-",
+        "source": {
+          "kind": "cited",
+          "doc": "ge-genx-product-page",
+          "ref": "GE Aerospace GEnx product page, More efficient design: \"a reduced blade count (from 22 to 18 fan blades)\". ESN 011 is GEnx-1B class, so it has 18 fan blades"
+        }
+      },
       "esn011.design.fanD": {
         "value": 2.82,
         "unit": "m",
@@ -1501,6 +1542,15 @@ button[hidden],.btn[hidden],.btn-o[hidden],.btn-p[hidden]{display:none!important
         "source": {
           "kind": "model",
           "ref": "knowledge-tree/src/physics-model.js BASE.fanHubTip (fan hub radius ÷ tip radius)"
+        }
+      },
+      "esn011.design.mass": {
+        "value": 6147.1,
+        "unit": "kg",
+        "source": {
+          "kind": "cited",
+          "doc": "easa-tcds-im-e102-i12",
+          "ref": "EASA TCDS IM.E.102 Issue 12, p. 8, III.5 Dry Weight: GEnx-1B models 6147,1 kg (basic engine, basic engine accessories and optional equipment). ESN 011 is GEnx-1B class with the same 2.82 m fan, so it takes this dry weight"
         }
       },
       "esn011.design.piBurner": {
@@ -1956,33 +2006,61 @@ const parseNum = s => { s = String(s || '').trim().replace(/[−–]/g, '-').rep
 const el = (tag, cls, html) => { const e = D_.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
 /* ---------- the one engine (§2) ----------
-   ESN 011's fan diameter, take-off thrust, take-off airflow and spool speeds come from JetRef
-   (kit/reference/reference.js, inlined by build.py ahead of this file); never type them here.
-   The other numbers below are still the module's own (Lane 2b: masses, inertia, blade count, hub, cruise). */
+   ESN 011's numbers come from JetRef (kit/reference/reference.js, inlined by build.py ahead of this file); never type
+   them here. Lane 2a: fan diameter, take-off thrust, airflow and spool speeds. Lane 2b: hub, blade count, masses,
+   inertia, fuel flows, fan pressure ratio and the cruise point. What is left below is the module's own teaching
+   geometry (fan-face speed 170 m/s, the two-mount layout, the HP disc rim) and sea-level ISA. */
 const REF = k => JetRef.get(k);
-const ENG = Object.freeze({
-  D: REF('esn011.design.fanD'), rTip: REF('esn011.design.fanD') / 2, rHub: 0.45, nFan: 18,
-  N1: REF('esn011.takeoff.N1'), N2: REF('esn011.takeoff.N2'), Fto: REF('esn011.takeoff.Fn') * 1e3, mdot: REF('esn011.takeoff.W2'), mf: 2.5,
-  Fcr: 55e3, mfCr: 0.70, mEng: 6000, W: 58.9e3, mBlade: 12, rCg: 1.00, cx: 170, J1: 300, rRim: 0.30, rhoNi: 8200,
-  a0: 340.3, T0: 288.15, p0: 101325, rho0: 1.225, hCr: 10668, aCr: 296.5, rhoCr: 0.380
-});
+const G0 = 9.80665;                                   /* standard gravity, m/s² */
+const ENG = Object.freeze((() => {
+  const D = REF('esn011.design.fanD'), rTip = D / 2, rHub = REF('esn011.design.fanHubTip') * rTip, mEng = REF('esn011.design.mass');
+  return {
+    D, rTip, rHub, rMid: (rHub + rTip) / 2, nFan: REF('esn011.design.fanBlades'),
+    N1: REF('esn011.takeoff.N1'), N2: REF('esn011.takeoff.N2'), Fto: REF('esn011.takeoff.Fn') * 1e3, mdot: REF('esn011.takeoff.W2'), mf: REF('esn011.takeoff.Wf'), FPR: REF('esn011.takeoff.FPR'),
+    Fcr: REF('esn011.cruise.Fn') * 1e3, mfCr: REF('esn011.cruise.Wf'), mdotCr: REF('esn011.cruise.W2'), hCr: REF('esn011.cruise.alt'), MCr: REF('esn011.cruise.M'),
+    mEng, W: mEng * G0, mBlade: REF('esn011.design.fanBladeMass'), rCg: REF('esn011.design.fanBladeRcg'), J1: REF('esn011.design.J_LP'),
+    cx: 170, rRim: 0.30, rhoNi: 8200, a0: 340.3, T0: 288.15, p0: 101325, rho0: 1.225
+  };
+})());
 const w1 = ENG.N1 * 2 * PI / 60; // 272.27 rad/s
 /* numbers the copy quotes, derived from ENG so that copy, quizzes and instruments agree */
 const VTIP = w1 * ENG.rTip;           // fan tip speed at take-off, m/s
 const MTIP = VTIP / ENG.a0;           // its Mach number at sea level
 const VJ = ENG.Fto / ENG.mdot;        // jet speed gained at take-off, m/s (F = mdot (Vj - V0), V0 = 0)
 const FKN = ENG.Fto / 1e3;            // take-off thrust, kN
+const WKN = ENG.W / 1e3;              // my weight, kN
 const BETA_TIP = Math.atan2(VTIP, 170) / DEG;   // tip relative-wind angle from the axis, 170 m/s fan-face speed
-const PFAN = ENG.mdot * 32.7e3;       // fan power at take-off, W (32.7 kJ/kg Euler work at r = 1.0 m)
+const BETA_HUB = Math.atan2(w1 * ENG.rHub, 170) / DEG;   // the same at the hub
+const UMID = w1 * ENG.rMid;           // blade speed at mid-span, m/s
+/* Euler work at mid-span: the work per kilogram that gives the fan pressure ratio at 90% efficiency (cold air, sea level) */
+const DT_FAN = ENG.T0 * (Math.pow(ENG.FPR, .4 / 1.4) - 1) / .9;   // fan temperature rise, K
+const WFAN = 1004.5 * DT_FAN;         // work per kilogram, J/kg
+const DCT = WFAN / UMID;              // the swirl the blade adds at mid-span, m/s
+const PFAN = ENG.mdot * WFAN;         // fan power at take-off, W
 const QFAN = PFAN / w1;               // LP shaft torque, N·m
-const MNT = (() => { const W = 58.9, B = (W * 1.0 + FKN * 1.2) / 2.5; return { B, A: W - B }; })(); // mount loads at take-off, kN
+const PULL = ENG.mBlade * w1 * w1 * ENG.rCg;   // one fan blade's root pull at take-off, N
+const MNT = (() => { const W = WKN, B = (W * 1.0 + FKN * 1.2) / 2.5; return { B, A: W - B, B0: W / 2.5, A0: W - W / 2.5 }; })(); // mount loads, kN (take-off; idle B0, A0)
+/* the cruise point: ISA at JetRef's cruise altitude (isa() is in 10-sims.js; one script, so it is hoisted) */
+const CR = (() => { const A = isa(ENG.hCr), V0 = ENG.MCr * A.a, dV = ENG.Fcr / ENG.mdotCr; return { rho: A.rho, a: A.a, T: A.T, V0, dV, Vj: V0 + dV }; })();
 const NUM = {
   D: fmt(ENG.D, 2), rTip: fmt(ENG.rTip, 2), N1: fmt(ENG.N1), N2: fmt(ENG.N2), mdot: fmt(ENG.mdot), Fkn: fmt(FKN, 1), FknR: fmt(FKN), FN: fmt(ENG.Fto),
   vtip: fmt(VTIP), vtip1: fmt(VTIP, 1), kmh: fmt(VTIP * 3.6), mach: fmt(MTIP, 2), vj: fmt(VJ), vj1: fmt(VJ, 1),
   beta: fmt(BETA_TIP), beta1: fmt(BETA_TIP, 1), wrel1: fmt(Math.hypot(170, VTIP), 1), mach1: fmt(MTIP, 1), mrel1: fmt(Math.hypot(170, VTIP) / ENG.a0, 1),
   pfan: fmt(PFAN / 1e6), pfan1: fmt(PFAN / 1e6, 1), qfan: fmt(QFAN / 1e3),
-  B1: fmt(MNT.B, 1), A1: fmt(MNT.A, 1), B: fmt(MNT.B), Aabs: fmt(-MNT.A)
+  B1: fmt(MNT.B, 1), A1: fmt(MNT.A, 1), B: fmt(MNT.B), Aabs: fmt(-MNT.A),
+  /* Lane 2b */
+  nFan: fmt(ENG.nFan), rHub: fmt(ENG.rHub, 2), rHub3: fmt(ENG.rHub, 3), rMid: fmt(ENG.rMid, 2), rMid3: fmt(ENG.rMid, 3), betaHub: fmt(BETA_HUB), betaHub1: fmt(BETA_HUB, 1),
+  umid1: fmt(UMID, 1), uhub1: fmt(w1 * ENG.rHub, 1), dct: fmt(DCT), wfan1: fmt(WFAN / 1e3, 1), dtfan1: fmt(DT_FAN, 1), fpr: fmt(ENG.FPR, 2),
+  mEng: fmt(ENG.mEng), W1: fmt(WKN, 1), B01: fmt(MNT.B0, 1), A01: fmt(MNT.A0, 1), mBlade: fmt(ENG.mBlade), rCg: fmt(ENG.rCg, 2), pull: fmt(PULL / 1e3), pull1: fmt(PULL / 1e3, 1), J1: fmt(ENG.J1),
+  mf: fmt(ENG.mf, 3), mf1: fmt(ENG.mf, 1), mfCr: fmt(ENG.mfCr, 4), mfCr2: fmt(ENG.mfCr, 2), mfCr3: fmt(ENG.mfCr, 3),
+  Fcr: fmt(ENG.Fcr / 1e3, 2), Fcr1: fmt(ENG.Fcr / 1e3, 1), mdotCr1: fmt(ENG.mdotCr, 1), mdotCr: fmt(ENG.mdotCr), hCr: fmt(ENG.hCr), MCr: fmt(ENG.MCr, 2),
+  rhoCr: fmt(CR.rho, 3), V0cr: fmt(CR.V0), V0cr1: fmt(CR.V0, 1), Vjcr: fmt(CR.Vj), Vjcr1: fmt(CR.Vj, 1), dVcr1: fmt(CR.Vj.toFixed(1) - CR.V0.toFixed(1), 1)
 };
+const F5Z = +(WKN * 1.5 / 1.2).toFixed(1);   /* f5: the thrust at which the front mount carries nothing, kN */
+const F5CR = +(+NUM.mdotCr1 * (+NUM.Vjcr1 - +NUM.V0cr1) / 1000).toFixed(2);   /* f5 cruise try-it, from the numbers it shows, kN */
+const ELP = .5 * ENG.J1 * w1 * w1;          /* LP spool kinetic energy at take-off, J */
+NUM.pullR = fmt(Math.round(PULL / 1e4) * 10);   /* the root pull to the nearest 10 kN, for prose */
+const CR_TRIM = Math.floor(ENG.mfCr * .95 * 100) / 100;   /* f2 quest: a cruise trim of about 5%, kg/s */
 /* the capstone variant (§8) */
 const VAR = Object.freeze({ D: 3.40, n: 16, N1: 2300, cx: 175, m: 15, rCg: 1.15, A: 45e-4, tau: 50, f0: 52, S: 1.5, tc: 1.5, Fcr: 60e3, beta: 3, eta: 30000, L: 0.120, alpha: 2.9e-6 });
 
@@ -2133,22 +2211,25 @@ mkSim('f1', { rpm: ENG.N1, r: ENG.rTip, eng: 'ours', unit: 'ms' }, p => {
 }, { golden() { const g = this.set({ rpm: ENG.N1, r: ENG.rTip }); const c = this.set({ rpm: 5175, r: 0.775 }); this.set({ rpm: ENG.N1, r: ENG.rTip }); return { tip: g.v, mach: g.mach, omega: g.w, cfm: c.v }; } });
 
 /* --- f2 flight fuel --- */
-mkSim('f2', { to: 2.5, toT: 120, climb0: 2.0, climb1: 0.9, climbT: 1200, cruise: 0.70, cruiseH: 7, desc: 0.20, descT: 1500, t: 0 }, p => {
+mkSim('f2', { to: ENG.mf, toT: 120, climb0: 2.0, climb1: 0.9, climbT: 1200, cruise: ENG.mfCr, cruiseH: 7, desc: 0.20, descT: 1500, t: 0 }, p => {
   const segs = [[0, p.to], [p.toT, p.to], [p.toT, p.climb0], [p.toT + p.climbT, p.climb1], [p.toT + p.climbT, p.cruise], [p.toT + p.climbT + p.cruiseH * 3600, p.cruise], [p.toT + p.climbT + p.cruiseH * 3600, p.desc], [p.toT + p.climbT + p.cruiseH * 3600 + p.descT, p.desc]];
   const T = segs[segs.length - 1][0];
   const flow = t => { for (let i = 1; i < segs.length; i++) { const a = segs[i - 1], b = segs[i]; if (t <= b[0] && b[0] > a[0]) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); } return t <= 0 ? p.to : 0; };
   const used = t => { let s = 0; for (let i = 1; i < segs.length; i++) { const a = segs[i - 1], b = segs[i]; if (b[0] <= a[0]) continue; const t1 = Math.min(t, b[0]); if (t1 <= a[0]) break; const fb = a[1] + (b[1] - a[1]) * (t1 - a[0]) / (b[0] - a[0]); s += (a[1] + fb) / 2 * (t1 - a[0]); } return s; };
   const total = used(T), toUse = p.to * p.toT;
   return { segs, T, flow, used, total, toUse, share: toUse / total, now: flow(p.t), usedNow: used(p.t), cruiseUse: p.cruise * p.cruiseH * 3600 };
-}, { golden() { const keep = Object.assign({}, this.params); this.set({ to: 2.5, climb0: 2.0, cruise: .7, cruiseH: 7 }); const g = this.get(); this.set({ cruiseH: 5 }); const g5 = this.get(); this.params = keep; return { total: g.total, share: g.share * 100, five: g5.total }; } });
+}, { golden() { const keep = Object.assign({}, this.params); this.set({ to: ENG.mf, climb0: 2.0, cruise: ENG.mfCr, cruiseH: 7 }); const g = this.get(); this.set({ cruiseH: 5 }); const g5 = this.get(); this.params = keep; return { total: g.total, share: g.share * 100, five: g5.total }; } });
+
+/* the f2 flight by hand: take-off, climb, cruise (7 h, or 5 h), descent, kg (the sim integrates the same trapezia) */
+const F2T = (() => { const to = ENG.mf * 120, cl = .5 * (2.0 + .9) * 1200, cr = ENG.mfCr * 7 * 3600, cr5 = ENG.mfCr * 5 * 3600, de = .2 * 1500; return { to, cl, cr, cr5, de, total: to + cl + cr + de, five: to + cl + cr5 + de }; })();
 
 /* --- f5 free body --- */
-const mounts = T => { const W = 58.9, a = 1.0, h = 1.2, L = 2.5; const B = (W * a + T * h) / L; return { A: W - B, B, H: T, W, Mw: W * a, Mt: T * h }; };
-mkSim('f5', { T: 20, moments: false }, p => Object.assign(mounts(p.T), { T: p.T }), { golden() { const m = mounts(FKN); return { A: m.A, B: m.B, zero: 58.9 * 1.5 / 1.2 }; } });
+const mounts = T => { const W = WKN, a = 1.0, h = 1.2, L = 2.5; const B = (W * a + T * h) / L; return { A: W - B, B, H: T, W, Mw: W * a, Mt: T * h }; };
+mkSim('f5', { T: 20, moments: false }, p => Object.assign(mounts(p.T), { T: p.T }), { golden() { const m = mounts(FKN); return { A: m.A, B: m.B, zero: WKN * 1.5 / 1.2 }; } });
 
 /* --- f3 velocity triangle --- */
 const tri = (r, rpm, c) => { const U = rpm * 2 * PI / 60 * r, w = Math.hypot(c, U); return { U, c, w, beta: Math.atan2(U, c) / DEG, mach: w / 340.3 }; };
-mkSim('f3', { r: ENG.rTip, rpm: ENG.N1, c: 170 }, p => Object.assign(tri(p.r, p.rpm, p.c), { hub: tri(0.45, p.rpm, p.c), tip: tri(ENG.rTip, p.rpm, p.c) }), { golden() { const t = tri(ENG.rTip, ENG.N1, 170), h = tri(.45, 2600, 170), m = tri(1, 2600, 170); return { w: t.w, beta: t.beta, hub: h.beta, mid: m.w }; } });
+mkSim('f3', { r: ENG.rTip, rpm: ENG.N1, c: 170 }, p => Object.assign(tri(p.r, p.rpm, p.c), { hub: tri(ENG.rHub, p.rpm, p.c), tip: tri(ENG.rTip, p.rpm, p.c) }), { golden() { const t = tri(ENG.rTip, ENG.N1, 170), h = tri(ENG.rHub, ENG.N1, 170), m = tri(ENG.rMid, ENG.N1, 170); return { w: t.w, beta: t.beta, hub: h.beta, mid: m.w }; } });
 
 /* --- f4 spool-up --- */
 const spoolN = (t, tau, N0 = 25, Nt = 100) => Nt + (N0 - Nt) * Math.exp(-t / tau);
@@ -2190,8 +2271,8 @@ function isa(h) {
   else { T = 216.65; p = 22632 * Math.exp(-(h - 11000) / 6341.6); }
   return { T, p, rho: p / (287.05 * T), a: Math.sqrt(1.4 * 287.05 * T) };
 }
-mkSim('f9', { rpm: ENG.N1, rTip: ENG.rTip, h: 10668, choice: -1 }, p => { const A = isa(p.h); const v = p.rpm * 2 * PI / 60 * p.rTip; return Object.assign({ v, tipMach: VTIP / A.a }, A); },
-  { golden() { const a = isa(10668); return { T: a.T, p: a.p, rho: a.rho, m11: VTIP / isa(11000).a, rho5: isa(5000).rho }; } });
+mkSim('f9', { rpm: ENG.N1, rTip: ENG.rTip, h: ENG.hCr, choice: -1 }, p => { const A = isa(p.h); const v = p.rpm * 2 * PI / 60 * p.rTip; return Object.assign({ v, tipMach: VTIP / A.a }, A); },
+  { golden() { const a = isa(ENG.hCr); return { T: a.T, p: a.p, rho: a.rho, m11: VTIP / isa(11000).a, rho5: isa(5000).rho }; } });
 
 /* --- f10 hot and cold --- */
 const gapOf = (cold, N, Td, Tc) => cold - 13e-6 * 350 * Td - 0.30 * Math.pow(N / 100, 2) + 13e-6 * 350 * Tc;
@@ -2228,14 +2309,31 @@ function newtonPy(target, M, tol = 1e-10) { for (let k = 0; k < 50; k++) { const
 const C35 = Math.cos(35 * DEG), S35 = Math.sin(35 * DEG);
 const land = (x, y) => { const dx = x - .8, dy = y - .55, u = dx * C35 + dy * S35, v = -dx * S35 + dy * C35; return 100 + 14 * u * u + 140 * v * v - 4 * Math.exp(-((x - .3) * (x - .3) + (y - .2) * (y - .2)) / .012); };
 const landG = (x, y) => { const h = 1e-6; return [(land(x + h, y) - land(x - h, y)) / (2 * h), (land(x, y + h) - land(x, y - h)) / (2 * h)]; };
-const fD = D => 20.27 / (D * D) + 1.5 * D, dfD = D => -40.54 / (D * D * D) + 1.5;
+/* f13's one-variable valley (Lane 2b): wasted jet power at JetRef's cruise point plus a toy size penalty, set so that the
+   bottom of the valley is ESN 011's own fan. P_waste = F² / (2 ṁ), ṁ = ρ V₀ π D² / 4, so P_waste = A / D² with A below. */
+const F13 = (() => {
+  const A = 2 * ENG.Fcr * ENG.Fcr / (CR.rho * CR.V0 * PI) / 1e6;   /* MW·m² */
+  const k = 2 * A / Math.pow(ENG.D, 3);                             /* MW per metre: f′(D) = 0 at today's fan */
+  const WING = 2.6;                                                 /* the toy wing limit, m (below today's fan) */
+  const f = D => A / (D * D) + k * D, df = D => -2 * A / (D * D * D) + k, d2 = D => 6 * A / Math.pow(D, 4);
+  const etaP = D => 2 / (2 + ENG.Fcr / (CR.rho * CR.V0 * PI * D * D / 4) / CR.V0);   /* propulsive efficiency */
+  return { A, k, WING, f, df, d2, etaP, Dopt: Math.cbrt(2 * A / k), fopt: f(ENG.D), alim: 2 / d2(ENG.D), cost: (f(WING) - f(ENG.D)) * 1000, price: -df(WING) * 1000 / 100 };
+})();
+const fD = F13.f, dfD = F13.df;
+/* the terrain's design-variable axis: x = 0.8 is the valley floor (today's fan), x = 0.7 the wing limit */
+const TD = x => ENG.D + (x - .8) * (ENG.D - F13.WING) / .1;
+const TX = D => .8 + (D - ENG.D) * .1 / (ENG.D - F13.WING);
 function descend1(alpha, D0 = 2, n = 12) { const s = [D0]; let D = D0; for (let i = 0; i < n; i++) { D = D - alpha * dfD(D); s.push(D); if (!isFinite(D) || D <= 0.05 || D > 50) break; } return s; }
+const F13SEQ = descend1(.2, 2, 12);   /* the α = 0.2 steps the lesson quotes */
+/* the capstone variant's wasted jet power x D^2, MW m^2: f13's formula with the variant's cruise thrust VAR.Fcr at ESN 011's cruise point */
+const CAPA = 2 * VAR.Fcr ** 2 / (CR.rho * CR.V0 * PI) / 1e6;
+const F13N = a => { const q = descend1(a, 2, 12); return q.findIndex(d => Math.abs(d - F13.Dopt) <= .01); };   /* steps to within 0.01 m */
 function minLine(f, a, b) { for (let i = 0; i < 200; i++) { const m1 = a + (b - a) / 3, m2 = b - (b - a) / 3; if (f(m1) < f(m2)) b = m2; else a = m1; } return (a + b) / 2; }
-mkSim('f13', { x: .1, y: .12, wall: false, method: 'gd', step: 6, mom: false }, p => ({ f: land(p.x, p.y), D: 2 + 2 * p.x, OPR: 20 + 50 * p.y }), {
+mkSim('f13', { x: .1, y: .12, wall: false, method: 'gd', step: 6, mom: false }, p => ({ f: land(p.x, p.y), D: TD(p.x), OPR: 20 + 50 * p.y }), {
   golden() {
     const yw = minLine(y => land(.7, y), 0, 1);
     let fx = .32, fy = .21; for (let i = 0; i < 4000; i++) { const g = landG(fx, fy); fx -= .0004 * g[0]; fy -= .0004 * g[1]; }
-    const Dopt = Math.cbrt(40.54 / 1.5);
+    const Dopt = F13.Dopt;
     return { Dopt, fopt: fD(Dopt), seq: descend1(.2).slice(0, 4), glob: land(.8, .55), fx, fy, ff: land(fx, fy), yw, fw: land(.7, yw) };
   }
 });
@@ -2243,8 +2341,11 @@ mkSim('f13', { x: .1, y: .12, wall: false, method: 'gd', step: 6, mom: false }, 
 /* --- f11 stress element --- */
 const rot2 = (sx, sy, t, th) => { const c = (sx + sy) / 2, r = (sx - sy) / 2, a = 2 * th * DEG; return { sxp: c + r * Math.cos(a) + t * Math.sin(a), syp: c - r * Math.cos(a) - t * Math.sin(a), txy: -r * Math.sin(a) + t * Math.cos(a) }; };
 const princ = (sx, sy, t) => { const c = (sx + sy) / 2, R = Math.hypot((sx - sy) / 2, t), s1 = c + R, s2 = c - R; return { c, R, s1, s2, tmax: R, th: .5 * Math.atan2(2 * t, sx - sy) / DEG, vm: Math.sqrt(s1 * s1 - s1 * s2 + s2 * s2) }; };
-mkSim('f11', { sx: 222.5, sy: 0, t: 60, th: 0 }, p => Object.assign(princ(p.sx, p.sy, p.t), rot2(p.sx, p.sy, p.t, p.th)), {
-  golden() { const g = princ(222.5, 0, 60); return { s1: g.s1, s2: g.s2, tmax: g.tmax, th: g.th, vm: g.vm, ring: 8200 * Math.pow(ENG.N2 * 2 * PI / 60 * .3, 2) / 1e6 }; }
+/* the blade-root element: the fan blade's root pull over a 40 cm² root, plus 60 MPa of shear from twist and gas bending */
+const SX11 = +(PULL / 40e-4 / 1e6).toFixed(1);   /* MPa */
+const P11 = princ(SX11, 0, 60);
+mkSim('f11', { sx: SX11, sy: 0, t: 60, th: 0 }, p => Object.assign(princ(p.sx, p.sy, p.t), rot2(p.sx, p.sy, p.t, p.th)), {
+  golden() { const g = princ(SX11, 0, 60); return { s1: g.s1, s2: g.s2, tmax: g.tmax, th: g.th, vm: g.vm, ring: 8200 * Math.pow(ENG.N2 * 2 * PI / 60 * .3, 2) / 1e6 }; }
 });
 
 /* --- f12 heat in a wall --- */
@@ -2268,9 +2369,9 @@ mkSim('f12', { L: 3, mat: 'ni', shape: 'hotfaces', tt: 0, waves: 40, running: fa
 /* --- capstone (§8) --- */
 const CAP = (() => {
   const w = VAR.N1 * 2 * PI / 60, U = w * VAR.D / 2, F = VAR.m * w * w * VAR.rCg, sx = F / VAR.A / 1e6;
-  const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * 24.1 / 1.5), g = D => 24.1 / (D * D) + 1.5 * D;
+  const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * CAPA / F13.k), g = D => CAPA / (D * D) + F13.k * D;
   const Nt = Math.pow(.95, 1 / 3) * 100, idle = 100 - (100 - Nt) / Math.exp(-5 / VAR.tc);
-  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(3.4) - g(Dopt)) * 1000, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
+  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(VAR.D) - g(Dopt)) * 1000, costPct: (g(VAR.D) - g(Dopt)) / g(Dopt) * 100, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
 })();
 
 /* ---- 20-content-a.js ---- */
@@ -2307,7 +2408,7 @@ L.f1 = {
   ],
   eng: [
     fa(1, [[NUM.vtip, 'm/s', 'fan tip'], [NUM.kmh, 'km/h', 'the same thing'], [NUM.mach, '', 'Mach number at sea level']]),
-    sy(1, "At that speed the root of each 12 kg blade is being pulled outwards with about 890 kN. That is roughly two fully loaded 44-tonne lorries hanging from one blade. Eighteen blades, all at once."),
+    sy(1, `At that speed the root of each ${NUM.mBlade} kg blade is being pulled outwards with about ${NUM.pullR} kN. That is nearly two fully loaded 44-tonne lorries hanging from one blade. And there are ${NUM.nFan} blades, all at once.`),
     sy(1, "Real engines live in mixed units: thrust in pounds-force or kilonewtons, fuel in pounds per hour or kilograms per second, pressure in psi or kilopascals. You will convert every day. So will your mistakes, unless you carry the units."),
     sy(2, `Angles matter too. Air arrives along the axis at 170 m/s while the tip crosses it at ${NUM.vtip} m/s. The blade must meet that air at tan⁻¹(${NUM.vtip}/170) = ${NUM.beta}° from the axis. That is trigonometry deciding the shape of metal, and it is the whole of tool 4.`)
   ],
@@ -2319,7 +2420,7 @@ L.f1 = {
       [1, 'Check the units', "A radian is a length divided by a length, so it has no unit of its own.", '\\t{rad/s} × \\t{m} = \\t{m/s}', "It came out as a speed. Good."],
       [1, 'Convert', '', `${NUM.vtip1} m/s × 3.6 = ${NUM.kmh} km/h`, `And ${NUM.vtip1} ÷ 340.3 = Mach ${NUM.mach}. 3.6 is just 3,600 seconds per hour over 1,000 metres per kilometre.`],
       [2, 'Turn the formula round', "Suppose the tip must stay under 450 m/s on a 3.4 m fan.", 'N = \\f{60 v}{2π r} = \\f{60 × 450}{2π × 1.70} = 2,528 rpm', "Algebra is doing the same thing to both sides until the thing you want is alone."],
-      [3, 'Let the units write the formula', "The blade's pull can only depend on its mass m, spin ω and radius r. The only way to multiply those into a force (kg·m/s²) is", 'F = m ω^2 r = 12 × 272.3^2 × 1.00 = 889.6 kN', "This trick is called _dimensional analysis_. It cannot give you a missing pure number such as ½, but it catches most wrong formulas on sight."]
+      [3, 'Let the units write the formula', "The blade's pull can only depend on its mass m, spin ω and radius r. The only way to multiply those into a force (kg·m/s²) is", `F = m ω^2 r = ${NUM.mBlade} × 272.3^2 × ${NUM.rCg} = ${NUM.pull1} kN`, "This trick is called _dimensional analysis_. It cannot give you a missing pure number such as ½, but it catches most wrong formulas on sight."]
     ]],
     ['worked', 1, 'Thrust and fuel in SI', [
       ['100,000 lbf × 4.448 \\f{N}{lbf} = 444.8 kN', 'Pounds-force to newtons: lbf cancels lbf, leaving 444,800 N.'],
@@ -2369,8 +2470,8 @@ L.f2 = {
     ins(1, 'f2'),
     mini(1, 'quest'),
     sy(1, "Top dial to bottom dial: add up the area. Bottom dial to top dial: read the slope. Slope is called the _derivative_. Area is called the _integral_."),
-    pr(1, { id: 'share', ww: true, q: "Take-off is my thirstiest moment: 2.5 kg every second, nearly four times cruise. What share of this whole flight's fuel does the take-off run burn?", o: ['About half', 'About a fifth', 'Under 2%'], a: 2, act: 'f2share',
-      r: ["Under 2%: 300 kg out of about 20,000.", "Height says how hard. Area says how much. A tall, thin spike holds almost nothing. This is why airlines care far more about cruise efficiency than take-off."] }),
+    pr(1, { id: 'share', ww: true, q: `Take-off is my thirstiest moment: ${NUM.mf1} kg every second, more than four times cruise. What share of this whole flight's fuel does the take-off run burn?`, o: ['About half', 'About a fifth', 'Under 2%'], a: 2, act: 'f2share',
+      r: [`Under 2%: ${fmt(F2T.to)} kg out of about ${fmt(Math.round(F2T.total / 1000) * 1000)}.`, "Height says how hard. Area says how much. A tall, thin spike holds almost nothing. This is why airlines care far more about cruise efficiency than take-off."] }),
     mini(1, 'zoom')
   ],
   eng: [
@@ -2380,7 +2481,7 @@ L.f2 = {
   ],
   maths: [
     ['steps', 1, [
-      [1, 'Average rate', "Fuel used went from 5,000 kg to 5,630 kg in 15 minutes.", '\\f{Δm}{Δt} = \\f{630 kg}{900 s} = 0.70 kg/s', ''],
+      [1, 'Average rate', `Fuel used went from 5,000 kg to ${fmt(5000 + Math.round(ENG.mfCr * 900))} kg in 15 minutes.`, `\\f{Δm}{Δt} = \\f{${fmt(Math.round(ENG.mfCr * 900))} kg}{900 s} = ${NUM.mfCr3} kg/s`, ''],
       [1, 'Shrink the interval', "Make Δt smaller and smaller. The value the ratio settles on is the derivative.", 'ṁ = \\f{dm}{dt}', "The dot means per second."],
       [1, 'Go the other way', "Chop the flight into slices. In each, fuel burned is flow × time. Add them up. With ever thinner slices the sum becomes an integral.", 'm(t) = \\I_{0}^{t} ṁ dt', ''],
       [2, 'They undo each other', '', '\\f{d}{dt} \\I_{0}^{t} ṁ dt = ṁ(t)', "This is the fundamental theorem of calculus: slope and area are inverse operations."],
@@ -2389,14 +2490,14 @@ L.f2 = {
       [3, 'Following the fluid', "A fixed gauge sees ∂u/∂t. A speck of dust riding the flow feels more, because it also moves to where the speed is different.", '\\f{Du}{Dt} = \\f{∂u}{∂t} + u \\f{∂u}{∂x}', "", { ww: "In a steady nozzle nothing changes at any fixed place, so ∂u/∂t = 0. Yet if the gas speeds up from 150 to 300 m/s over one metre, a particle at the middle feels 225 × 150 = 33,750 m/s², about 3,400 g. Steady does not mean nothing accelerates." }]
     ]],
     ['worked', 1, 'Fuel for the flight (one engine)', [
-      ['2.5 × 120 = 300 kg', 'Take-off.'], ['½ (2.0 + 0.9) × 1,200 = 1,740 kg', 'Climb, a trapezium.'], ['0.70 × 25,200 = 17,640 kg', 'Cruise.'], ['0.20 × 1,500 = 300 kg', 'Descent.'], ['\\t{total} = 19,980 kg', 'About 20 tonnes.']
+      [`${NUM.mf} × 120 = ${fmt(F2T.to, 1)} kg`, 'Take-off.'], ['½ (2.0 + 0.9) × 1,200 = 1,740 kg', 'Climb, a trapezium.'], [`${NUM.mfCr} × 25,200 = ${fmt(F2T.cr, 1)} kg`, 'Cruise.'], ['0.20 × 1,500 = 300 kg', 'Descent.'], [`\\t{total} = ${fmt(F2T.total)} kg`, `About ${fmt(F2T.total / 1000)} tonnes.`]
     ]]
   ],
   tries: [
-    { lv: 1, q: "Head-winds are kind and the cruise takes 5 hours instead of 7. Everything else is the same. How much fuel does one engine use? Drag the cruise handle, or calculate.", unit: 'kg', ans: 14940, rel: .01,
-      slips: [[2344, .03, "0.70 kg/s for 5 hours: turn hours into seconds first (× 3,600)."]],
-      right: "Right. Two hours less cruise saved 5 tonnes of fuel on one engine. That is the area you removed.", hints: ["Only the cruise slab changes: 0.70 kg/s for 5 × 3,600 s.", "300 + 1,740 + 12,600 + 300."],
-      how: [['0.70 × 18,000 = 12,600 kg', 'New cruise.'], ['300 + 1,740 + 12,600 + 300', 'Take-off, climb, cruise, descent.'], ['= 14,940 kg', '']] },
+    { lv: 1, q: "Head-winds are kind and the cruise takes 5 hours instead of 7. Everything else is the same. How much fuel does one engine use? Drag the cruise handle, or calculate.", unit: 'kg', ans: Math.round(F2T.five), rel: .01,
+      slips: [[Math.round(F2T.to + F2T.cl + ENG.mfCr * 5 + F2T.de), .03, `${NUM.mfCr} kg/s for 5 hours: turn hours into seconds first (× 3,600).`]],
+      right: `Right. Two hours less cruise saved ${fmt(ENG.mfCr * 7200 / 1000, 1)} tonnes of fuel on one engine. That is the area you removed.`, hints: [`Only the cruise slab changes: ${NUM.mfCr} kg/s for 5 × 3,600 s.`, `${fmt(F2T.to, 1)} + 1,740 + ${fmt(F2T.cr5, 1)} + 300.`],
+      how: [[`${NUM.mfCr} × 18,000 = ${fmt(F2T.cr5, 1)} kg`, 'New cruise.'], [`${fmt(F2T.to, 1)} + 1,740 + ${fmt(F2T.cr5, 1)} + 300`, 'Take-off, climb, cruise, descent.'], [`= ${fmt(F2T.five)} kg`, '']] },
     { lv: 2, q: "During a spool-up, fan speed follows N(t) = 2,600 (1 − e^(−t/1.3)) rpm. How fast is it rising at t = 0, in rpm per second?", unit: 'rpm/s', ans: 2000, rel: .01, slips: [[2600, .01, "That is the target speed, not how fast it rises. Differentiate."]],
       right: "Right. 2,000 rpm every second at first, then ever more gently.", hints: ["Use the exponential rule.", "At t = 0 the exponential is 1, so the slope is 2,600 / 1.3."],
       how: [['\\f{dN}{dt} = \\f{2,600}{1.3} e^{−t/1.3}', ''], ['\\f{dN}{dt}(0) = 2,000 rpm/s', '']] }
@@ -2431,10 +2532,10 @@ L.f5 = {
       r: [`Pulling me down, with ${NUM.Aabs} kN: nearly twice my weight.`, `My thrust acts 1.2 m below the mounts, so it tries to tip my nose up, the same way a motorbike's front wheel lifts when the rider opens the throttle. The rear mount carries ${NUM.B} kN. This is a simplified two-mount picture (real pylons add thrust links to tame it), but the nose-up twist is real and it bends an engine's casing slightly at take-off.`] })
   ],
   eng: [
-    fa(1, [[NUM.Fkn, 'kN', 'thrust at take-off'], ['58.9', 'kN', 'my weight']]),
+    fa(1, [[NUM.Fkn, 'kN', 'thrust at take-off'], [NUM.W1, 'kN', 'my weight']]),
     sy(1, "I push forward with more than five times my own weight."),
-    sy(2, "Moving in a circle needs a force towards the centre. Each fan blade wants to fly off in a straight line; its root says no, with 890 kN. Newton's first law is the reason engines have containment rings."),
-    sy(2, "At cruise I swallow 585 kg/s at 250 m/s and blow it out at 344 m/s. Only the change counts: 585 × 94 = 55 kN.")
+    sy(2, `Moving in a circle needs a force towards the centre. Each fan blade wants to fly off in a straight line; its root says no, with ${NUM.pullR} kN. Newton's first law is the reason engines have containment rings.`),
+    sy(2, `At cruise I swallow ${NUM.mdotCr1} kg/s at ${NUM.V0cr1} m/s and blow it out at ${NUM.Vjcr1} m/s. Only the change counts: ${NUM.mdotCr1} × ${NUM.dVcr1} ≈ ${fmt(ENG.Fcr / 1e3)} kN.`)
   ],
   maths: [
     ['steps', 1, [
@@ -2443,26 +2544,26 @@ L.f5 = {
       [1, "Newton's third law", `I push the air back with ${NUM.Fkn} kN, so the air pushes me forward with ${NUM.Fkn} kN. Same size, opposite direction, on different bodies.`, '', ''],
       [1, 'Cut me free', "Replace the pylon by the forces it puts on me: A (front mount, vertical), B (rear mount, vertical), H (front mount, horizontal).", '', ''],
       [2, 'Nothing is accelerating, so forces balance', 'Along the axis, and vertically:', 'H = T ,   A + B = W', ''],
-      [2, 'And nothing is starting to spin, so turning effects balance', "A _moment_ is force × distance from the pivot. About the front mount:", `B L = W a + T h  →  B = \\f{58.9 × 1.0 + ${NUM.Fkn} × 1.2}{2.5} = ${NUM.B1} kN`, `So A = 58.9 − ${NUM.B1} = ${NUM.A1} kN. The minus sign is the answer: A points down.`],
-      [2, 'Circular motion', '', 'F = m ω^2 r = 12 × 272.3^2 × 1.0 = 889.6 kN', ''],
+      [2, 'And nothing is starting to spin, so turning effects balance', "A _moment_ is force × distance from the pivot. About the front mount:", `B L = W a + T h  →  B = \\f{${NUM.W1} × 1.0 + ${NUM.Fkn} × 1.2}{2.5} = ${NUM.B1} kN`, `So A = ${NUM.W1} − ${NUM.B1} = ${NUM.A1} kN. The minus sign is the answer: A points down.`],
+      [2, 'Circular motion', '', `F = m ω^2 r = ${NUM.mBlade} × 272.3^2 × ${NUM.rCg} = ${NUM.pull1} kN`, ''],
       [3, 'The full thrust equation', "If the jet leaves at a pressure above the air outside, that pressure pushes on the exit area too.", 'F = ṁ (V_j − V_0) + (p_e − p_0) A_e', '']
     ]],
     ['worked', 1, 'Mount loads at idle and at take-off', [
-      ['T = 0:  B = \\f{58.9 × 1.0}{2.5} = 23.6 kN', 'Idle: only my weight turns about the front mount.'], ['A = 58.9 − 23.6 = 35.3 kN', 'Check: A + B = 58.9 ✓ Both hold me up.'],
-      [`T = ${NUM.Fkn}:  B = ${NUM.B1} kN`, 'Take-off: step 6.'], [`A = 58.9 − ${NUM.B1} = ${NUM.A1} kN`, 'Check: A + B = 58.9 ✓ The front mount now pulls down.']
+      [`T = 0:  B = \\f{${NUM.W1} × 1.0}{2.5} = ${NUM.B01} kN`, 'Idle: only my weight turns about the front mount.'], [`A = ${NUM.W1} − ${NUM.B01} = ${NUM.A01} kN`, `Check: A + B = ${NUM.W1} ✓ Both hold me up.`],
+      [`T = ${NUM.Fkn}:  B = ${NUM.B1} kN`, 'Take-off: step 6.'], [`A = ${NUM.W1} − ${NUM.B1} = ${NUM.A1} kN`, `Check: A + B = ${NUM.W1} ✓ The front mount now pulls down.`]
     ]]
   ],
   tries: [
-    { lv: 1, kind: 'stage', q: "On the stage: slide the thrust until the front mount carries no vertical load at all. What thrust is that? Then press Check.", unit: 'kN', ans: 73.6, lo: 72, hi: 75, read: () => SIM.f5.params.T,
-      right: "Right. Above about 74 kN, less than a quarter of full thrust, the front mount switches from holding me up to holding me down.", hints: ["Watch the front mount readout and aim for zero.", "It happens a little above 70 kN."],
-      how: [['A = 0 → B = W', 'The rear mount takes all my weight.'], ['T = \\f{W (L − a)}{h}', 'Moments about the front mount: T h + W a = B L.'], ['= \\f{58.9 × 1.5}{1.2} = 73.6 kN', '']] },
-    { lv: 1, q: "At cruise, 585 kg/s enters at 250 m/s and leaves at 344 m/s. Thrust, in kN?", unit: 'kN', ans: 55.0, rel: .02,
-      slips: [[201.2, .02, "That is the push of the jet alone. The air arrived already moving at 250 m/s; only the change in speed counts."]],
-      right: "Right. 55 kN: a sixth of take-off, because at cruise the air is already rushing in.", hints: ["Thrust = mass flow × change in speed.", "585 × (344 − 250)."],
-      how: [['F = 585 × (344 − 250)', 'Mass flow times the change in speed.'], ['= 54,990 N ≈ 55.0 kN', '']] }
+    { lv: 1, kind: 'stage', q: "On the stage: slide the thrust until the front mount carries no vertical load at all. What thrust is that? Then press Check.", unit: 'kN', ans: F5Z, lo: +(F5Z - 1.6).toFixed(1), hi: +(F5Z + 1.4).toFixed(1), read: () => SIM.f5.params.T,
+      right: `Right. Above about ${fmt(F5Z)} kN, just under a quarter of full thrust, the front mount switches from holding me up to holding me down.`, hints: ["Watch the front mount readout and aim for zero.", "It happens a little above 70 kN."],
+      how: [['A = 0 → B = W', 'The rear mount takes all my weight.'], ['T = \\f{W (L − a)}{h}', 'Moments about the front mount: T h + W a = B L.'], [`= \\f{${NUM.W1} × 1.5}{1.2} = ${fmt(F5Z, 1)} kN`, '']] },
+    { lv: 1, q: `At cruise, ${NUM.mdotCr1} kg/s enters at ${NUM.V0cr1} m/s and leaves at ${NUM.Vjcr1} m/s. Thrust, in kN?`, unit: 'kN', ans: F5CR, rel: .02,
+      slips: [[+(+NUM.mdotCr1 * +NUM.Vjcr1 / 1000).toFixed(1), .02, `That is the push of the jet alone. The air arrived already moving at ${NUM.V0cr1} m/s; only the change in speed counts.`]],
+      right: `Right. ${fmt(F5CR)} kN: about an eighth of take-off, because at cruise the air is already rushing in.`, hints: ["Thrust = mass flow × change in speed.", `${NUM.mdotCr1} × (${NUM.Vjcr1} − ${NUM.V0cr1}).`],
+      how: [[`F = ${NUM.mdotCr1} × (${NUM.Vjcr1} − ${NUM.V0cr1})`, 'Mass flow times the change in speed.'], [`= ${fmt(F5CR * 1000)} N ≈ ${fmt(F5CR, 1)} kN`, '']] }
   ],
   deeper: [
-    dp(3, 'Loads when things go wrong', "A released fan blade leaves an unbalance of 890 kN turning 43 times a second. The mounts, pylon and wing are sized by that case, not by thrust. A spinning rotor also resists being tilted: pitch the aircraft at 3° per second and the LP spool answers with a gyroscopic moment of J ω Ω = 300 × 272 × 0.052 ≈ 4 kN·m, at right angles to the pitch."),
+    dp(3, 'Loads when things go wrong', `A released fan blade leaves an unbalance of ${NUM.pullR} kN turning 43 times a second. The mounts, pylon and wing are sized by that case, not by thrust. A spinning rotor also resists being tilted: pitch the aircraft at 3° per second and the LP spool answers with a gyroscopic moment of J ω Ω = ${NUM.J1} × 272 × 0.052 ≈ ${fmt(ENG.J1 * 272 * .052 / 1000)} kN·m, at right angles to the pitch.`),
     dp(4, 'Energy instead of forces', "Lagrange's method writes kinetic minus potential energy and differentiates. No free-body diagrams, no internal forces. It is how rotor-dynamics models are derived.", ['Goldstein, Poole & Safko · *Classical Mechanics* (3rd ed.)']),
     dp(5, 'Where does thrust end and drag begin?', "When an engine swallows the aircraft's own boundary layer, 'thrust' and 'drag' stop being separable. Power-balance bookkeeping replaces force bookkeeping.", ['Drela · "Power balance in aerodynamic flows" · *AIAA Journal* 47 (2009)']),
     rd(1, 'Also read', ['Meriam, Kraige & Bolton · *Engineering Mechanics: Statics*', 'Mattingly · *Elements of Propulsion: Gas Turbines and Rockets* (2006) · chapter 1', 'Rolls-Royce · *The Jet Engine* (5th ed., 1986) · the chapter on thrust distribution', 'Hill & Peterson · *Mechanics and Thermodynamics of Propulsion* (2nd ed.) · chapter 5', 'Cumpsty & Heyes · *Jet Propulsion* (3rd ed., 2015)'])
@@ -2471,7 +2572,7 @@ L.f5 = {
     { q: "A rocket works in empty space because…", o: [['it throws mass backwards, and that mass pushes it forwards', "Right. Newton's third law needs no air."], ['it pushes against the air behind it', "There is no air in space, and it still works."], ['it pushes against the launch pad', "Only for the first instant."]], a: 0, beat: 0 },
     { q: "Double the airflow and halve the speed increase. Thrust is…", o: [['the same', "Right. Thrust is the product of the two. (The slower jet also wastes less energy: that is the idea behind big fans, and tool 11.)"], ['halved', "Thrust is the product of the two: 2 × ½ = 1."], ['doubled', "Thrust is the product of the two: 2 × ½ = 1."]], a: 0, beat: 3 },
     { q: "In the two-mount picture, more thrust makes the rear mount load…", o: [['bigger', "Right. The nose-up twist grows with thrust, and the rear mount resists it."], ['smaller', "The thrust line is below the mounts, so thrust tries to tip my nose up and my tail down. The rear mount must pull up harder to stop that."], ['no different', "Thrust is off-centre, so it creates a turning effect the mounts must react."]], a: 0, beat: 1 },
-    { q: "Halve the rpm. The pull on a fan blade root becomes…", o: [['445 kN', "Force goes with spin squared, not spin."], ['222 kN', "Right. (½)² × 890 kN."], ['890 kN', "The pull depends strongly on spin: m ω² r."], ['111 kN', "One factor of two too many."]], a: 1, beat: 3, step: 7 },
+    { q: "Halve the rpm. The pull on a fan blade root becomes…", o: [[`${fmt(PULL / 2e3)} kN`, "Force goes with spin squared, not spin."], [`${fmt(PULL / 4e3)} kN`, `Right. (½)² × ${NUM.pull} kN.`], [`${NUM.pull} kN`, "The pull depends strongly on spin: m ω² r."], [`${fmt(PULL / 8e3)} kN`, "One factor of two too many."]], a: 1, beat: 3, step: 7 },
     { q: "Which of these does not belong on my free-body diagram?", o: [['The force I put on the pylon', "Right. A free-body diagram shows only forces acting on the body. My push on the pylon acts on the pylon."], ['my weight', "Gravity acts on me: it belongs."], ["the air's push on me", "That is my thrust: it belongs."], ["the mounts' forces on me", "Those hold me up: they belong."]], a: 0, beat: 1 }
   ]
 };
@@ -2487,13 +2588,13 @@ L.f3 = {
     sy(1, "A _vector_ is a number with a direction: an arrow. Add arrows nose to tail. Subtract by flipping one. Slide the ring and watch the blade's wind change."),
     ins(1, 'f3'),
     mini(1, 'quest'),
-    sy(1, `At the hub the wind comes from 36° off the axis. At the tip, from ${NUM.beta}°. One blade, two winds, so the blade is twisted ${fmt(BETA_TIP - 35.78)}° to face both. Every fan, propeller and wind turbine is twisted for this reason.`),
+    sy(1, `At the hub the wind comes from ${NUM.betaHub}° off the axis. At the tip, from ${NUM.beta}°. One blade, two winds, so the blade is twisted ${fmt(BETA_TIP - BETA_HUB)}° to face both. Every fan, propeller and wind turbine is twisted for this reason.`),
     mini(2, 'matrix')
   ],
   eng: [
     sy(2, "Here is the most important sum in turbomachinery, and it is one multiplication of two arrows. The work my fan does on each kilogram of air is blade speed times how much swirl it adds."),
-    eqb(2, 'U Δc_θ = 272.3 × 120 = 32.7 \\t{kJ/kg}', 'Work per kilogram at mid-span, r = 1.0 m. Δcθ is the swirl the blade adds: how much sideways speed it gives the air, like a hand flicking water off a spinning wheel.'),
-    fa(2, [[NUM.pfan, 'MW', `fan power (${NUM.mdot} kg/s × 32.7 kJ/kg)`], [NUM.qfan, 'kN·m', 'torque in the LP shaft'], ['1.40', '', 'fan pressure ratio that results']], "Pressure ratio from a 32.5 K temperature rise at 90% efficiency.")
+    eqb(2, `U Δc_θ = ${NUM.umid1} × ${NUM.dct} = ${NUM.wfan1} \\t{kJ/kg}`, `Work per kilogram at mid-span, r = ${NUM.rMid3} m, half-way between hub and tip. Δcθ is the swirl the blade adds: how much sideways speed it gives the air, like a hand flicking water off a spinning wheel.`),
+    fa(2, [[NUM.pfan, 'MW', `fan power (${NUM.mdot} kg/s × ${NUM.wfan1} kJ/kg)`], [NUM.qfan, 'kN·m', 'torque in the LP shaft'], [NUM.fpr, '', 'fan pressure ratio that results']], `Pressure ratio from a ${NUM.dtfan1} K temperature rise at 90% efficiency.`)
   ],
   maths: [
     ['steps', 1, [
@@ -2508,16 +2609,16 @@ L.f3 = {
       [4, 'Any matrix is rotate, stretch, rotate', 'The singular value decomposition:', 'A = U Σ V^T', "Least-squares fitting, data compression and reduced-order flow models all stand on this."]
     ]],
     ['worked', 1, 'The triangle at mid-span', [
-      ['U = 272.3 × 1.0 = 272.3 m/s', ''], ['|w| = \\r{170^2 + 272.3^2} = 321.0 m/s', ''], ['β = atan(272.3/170) = 58.0°', ''], ['\\t{relative Mach} = 321.0/340.3 = 0.94', 'Just subsonic, half-way up the blade.']
+      [`U = 272.3 × ${NUM.rMid3} = ${NUM.umid1} m/s`, ''], [`|w| = \\r{170^2 + ${NUM.umid1}^2} = ${fmt(Math.hypot(170, UMID), 1)} m/s`, ''], [`β = atan(${NUM.umid1}/170) = ${fmt(Math.atan2(UMID, 170) / DEG, 1)}°`, ''], [`\\t{relative Mach} = ${fmt(Math.hypot(170, UMID), 1)}/340.3 = ${fmt(Math.hypot(170, UMID) / ENG.a0, 2)}`, 'Still subsonic, half-way up the blade.']
     ]]
   ],
   tries: [
-    { lv: 1, q: "Find the angle of the wind at the hub (r = 0.45 m), measured from the axis. Use the ring, or calculate.", unit: '°', ans: 35.8, abs: 1,
-      slips: [[54.2, .01, "That is measured from the plane of the fan. We measure from the axis."], [+BETA_TIP.toFixed(1), .01, "That is the tip."]],
-      right: "Right. 35.8°: the hub's wind comes in much more head-on.", hints: ["At the hub, U = 272.3 × 0.45 = 122.5 m/s.", "β = atan(122.5 / 170)."],
-      how: [['U = 272.3 × 0.45 = 122.5 m/s', ''], ['β = atan(122.5/170) = 35.8°', '']] },
-    { lv: 1, q: "So how many degrees must the blade twist between hub and tip?", unit: '°', ans: +(BETA_TIP.toFixed(1) - 35.8).toFixed(1), abs: 1.5, slips: [[+(+BETA_TIP.toFixed(1) + 35.8).toFixed(1), .01, "You added the angles. Twist is the difference between tip and hub."]],
-      right: `Right. About ${fmt(BETA_TIP - 35.8)}° of twist, from the velocity triangles alone.`, hints: ["Tip angle minus hub angle.", `${NUM.beta1}° − 35.8°.`], how: [[`${NUM.beta1}° − 35.8° = ${fmt(BETA_TIP.toFixed(1) - 35.8, 1)}°`, '']] },
+    { lv: 1, q: `Find the angle of the wind at the hub (r = ${NUM.rHub3} m), measured from the axis. Use the ring, or calculate.`, unit: '°', ans: +NUM.betaHub1, abs: 1,
+      slips: [[+(90 - NUM.betaHub1).toFixed(1), .01, "That is measured from the plane of the fan. We measure from the axis."], [+BETA_TIP.toFixed(1), .01, "That is the tip."]],
+      right: `Right. ${NUM.betaHub1}°: the hub's wind comes in much more head-on.`, hints: [`At the hub, U = 272.3 × ${NUM.rHub3} = ${NUM.uhub1} m/s.`, `β = atan(${NUM.uhub1} / 170).`],
+      how: [[`U = 272.3 × ${NUM.rHub3} = ${NUM.uhub1} m/s`, ''], [`β = atan(${NUM.uhub1}/170) = ${NUM.betaHub1}°`, '']] },
+    { lv: 1, q: "So how many degrees must the blade twist between hub and tip?", unit: '°', ans: +(BETA_TIP.toFixed(1) - NUM.betaHub1).toFixed(1), abs: 1.5, slips: [[+(+BETA_TIP.toFixed(1) + +NUM.betaHub1).toFixed(1), .01, "You added the angles. Twist is the difference between tip and hub."]],
+      right: `Right. About ${fmt(BETA_TIP - BETA_HUB)}° of twist, from the velocity triangles alone.`, hints: ["Tip angle minus hub angle.", `${NUM.beta1}° − ${NUM.betaHub1}°.`], how: [[`${NUM.beta1}° − ${NUM.betaHub1}° = ${fmt(BETA_TIP.toFixed(1) - NUM.betaHub1, 1)}°`, '']] },
     { lv: 3, q: "The matrix [[2, 1], [1, 2]] has an eigenvalue 3. What is the other?", unit: '', ans: 1, abs: .01, slips: [[-3, .01, "Eigenvalues are not negatives of each other. Use the diagonal."]],
       right: "Right. The diagonal sum is 4, so 3 + λ = 4.", hints: ["The eigenvalues of a 2 × 2 matrix add up to the sum of its diagonal.", "2 + 2 = 4, and one of them is 3."], how: [['λ_1 + λ_2 = 2 + 2 = 4 → λ_2 = 1', '']] }
   ],
@@ -2553,7 +2654,7 @@ L.f4 = {
   eng: [
     fa(1, [['5', 's', 'the longest an engine may take from flight idle to 95% of take-off thrust (certification rules: 14 CFR 33.73, EASA CS-E 745)']]),
     sy(2, "The same lazy curve is everywhere in me. A thermocouple reads late because its bead must warm up. A turbine disc takes minutes to heat through, so my tip clearances keep changing long after take-off. Different time constants, one equation."),
-    sy(2, `What sets my τ? Spare torque and inertia. To speed the fan up by 500 rpm every second needs 300 kg·m² × 52.4 rad/s² = 15.7 kN·m of torque over and above the ${NUM.qfan} kN·m it takes just to keep turning.`),
+    sy(2, `What sets my τ? Spare torque and inertia. To speed the fan up by 500 rpm every second needs ${NUM.J1} kg·m² × 52.4 rad/s² = ${fmt(ENG.J1 * 500 * 2 * PI / 60 / 1000, 1)} kN·m of torque over and above the ${NUM.qfan} kN·m it takes just to keep turning.`),
     sy(2, "A real engine is not exactly first order: the controller holds fuel back so the compressor does not stall. The simple model still gives the right size of answer.", { small: true })
   ],
   maths: [
@@ -2614,9 +2715,9 @@ L.f6 = {
     sy(2, "Notice the blade's line curves upwards. Spinning pulls the blade taut, like tightening a guitar string, and its note rises from 60 Hz at rest to 80 Hz at take-off. With enough stiffening, the once-per-turn line can never catch it.", { ww: true })
   ],
   eng: [
-    fa(2, [['43', 'turns/s', 'my fan at take-off'], ['780', 'Hz', 'blades passing a fixed point (18 × 43.3)'], ['250×', '', 'amplification of a bare titanium blade at resonance']]),
+    fa(2, [['43', 'turns/s', 'my fan at take-off'], [fmt(ENG.nFan * ENG.N1 / 60), 'Hz', `blades passing a fixed point (${NUM.nFan} × 43.3)`], ['250×', '', 'amplification of a bare titanium blade at resonance']]),
     sy(2, "'Engine order k' means k pushes per turn: one from a cross-wind, a handful from struts, dozens from vanes. Designers plot every blade's notes against every order, and make sure no strong crossing sits where I spend my time. The picture is called a Campbell diagram, after Wilfred Campbell, who drew the first in 1924."),
-    sy(2, "The LP spool at take-off stores about 11 MJ, the energy of a 1.5-tonne car at 440 km/h. That is why spinning things are treated with respect.")
+    sy(2, `The LP spool at take-off stores about ${fmt(ELP / 1e6)} MJ, the energy of a 1.5-tonne car at ${fmt(Math.round(Math.sqrt(2 * ELP / 1500) * 3.6 / 10) * 10)} km/h. That is why spinning things are treated with respect.`)
   ],
   maths: [
     ['steps', 1, [
@@ -2649,7 +2750,7 @@ L.f6 = {
     dp(3, 'Many masses, many modes', "A real blade has a family of shapes: first bend, first twist, second bend. Each is an eigenvector of the stiffness and mass matrices, each has its own line on the Campbell diagram.", ['Thomson & Dahleh · *Theory of Vibration with Applications* (5th ed.)', 'Ewins · *Modal Testing* (2nd ed., 2000)']),
     dp(4, 'Rotordynamics', "A flexible shaft with a disc (the Jeffcott rotor) whirls. Gyroscopic effects split each critical speed into a forward and a backward branch.", ['Jeffcott · "The lateral vibration of loaded shafts in the neighbourhood of a whirling speed" · *Phil. Mag.* 37 (1919)', 'Childs · *Turbomachinery Rotordynamics* (1993)']),
     dp(4, 'Flutter: vibration that feeds itself', "No engine order needed. If the air does positive work on a moving blade each cycle, the damping is negative and the motion grows until something gives."),
-    dp(5, 'Mistuning', "No two blades are identical. Tiny differences can trap vibration energy in a few blades; a classical bound says the worst blade can see up to (1 + √N)/2 times the tuned amplitude, 2.6 times for my 18. Predicting and exploiting this is active research.", ['Whitehead · "Effect of mistuning on the vibration of turbomachine blades induced by wakes" · *J. Mech. Eng. Sci.* 8 (1966)', 'Castanier & Pierre · "Modeling and analysis of mistuned bladed disk vibration" · *J. Propulsion and Power* 22 (2006)']),
+    dp(5, 'Mistuning', `No two blades are identical. Tiny differences can trap vibration energy in a few blades; a classical bound says the worst blade can see up to (1 + √N)/2 times the tuned amplitude, ${fmt((1 + Math.sqrt(ENG.nFan)) / 2, 1)} times for my ${NUM.nFan}. Predicting and exploiting this is active research.`, ['Whitehead · "Effect of mistuning on the vibration of turbomachine blades induced by wakes" · *J. Mech. Eng. Sci.* 8 (1966)', 'Castanier & Pierre · "Modeling and analysis of mistuned bladed disk vibration" · *J. Propulsion and Power* 22 (2006)']),
     rd(2, 'Also read', ['Den Hartog · *Mechanical Vibrations* (1956)', 'Campbell · "The protection of steam-turbine disk wheels from axial vibration" · *Trans. ASME* 46 (1924)'])
   ],
   quiz: [
@@ -2808,7 +2909,7 @@ L.f10 = {
   ],
   eng: [
     fa(2, [['0.25', 'mm', 'of extra turbine tip gap costs about 1% in fuel burn (Lattime & Steinetz, 2004)'], ['about 0.07', 'mm', 'a human hair']]),
-    sy(2, "Blades are held by shaped roots (dovetails and 'fir trees') whose contact faces are finished to a few thousandths of a millimetre, because that is where 90 tonnes passes from blade to disc."),
+    sy(2, `Blades are held by shaped roots (dovetails and 'fir trees') whose contact faces are finished to a few thousandths of a millimetre, because that is where ${fmt(PULL / G0 / 1000)} tonnes passes from blade to disc.`),
     sy(2, "Today the master is a 3D CAD model, not paper. Change one number, the chord, say, and the model rebuilds: the section, the drawing, the mass, the mesh for a flow simulation. That is what lets an optimiser (tool 11) redesign a blade overnight.")
   ],
   maths: [
@@ -2928,37 +3029,37 @@ L.f13 = {
     sy(1, "Downhill steps are cheap and can be fooled. The swarm tries designs all over the map, keeps the best, breeds variations, and repeats, as evolution does. It finds the true valley nearly every time and pays for it with ten times as many tests. When one test is a week on a supercomputer, that matters."),
     pr(2, { id: 'zig', ww: true, q: "In the long narrow valley, with a big step size, which path does steepest descent take?", o: ['Straight down the valley floor', 'A zig-zag from wall to wall', 'A spiral'], a: 1, act: 'f13zig',
       r: ["A zig-zag.", "The steepest way down points across a narrow valley, not along it. So the path bounces between the walls and crawls. Steepest is not fastest. Momentum, or methods that sense curvature, fix this."] }),
-    pr(2, { id: 'wall', ww: true, q: "With the wing limit on (fan no bigger than 3.4 m), where is the best allowed design?", o: ['In the middle of the allowed region', 'Pressed against the limit', 'At the false bottom'], a: 1, act: 'f13wall',
+    pr(2, { id: 'wall', ww: true, q: `With the wing limit on (fan no bigger than ${fmt(F13.WING, 1)} m), where is the best allowed design?`, o: ['In the middle of the allowed region', 'Pressed against the limit', 'At the false bottom'], a: 1, act: 'f13wall',
       r: ["Against the limit.", "The best engine is almost always the one just barely not breaking a rule: a temperature, a stress, a ground clearance. The Boeing 737's engines show it: its LEAP-1B fan is about 1.76 m across where the Airbus A320neo's LEAP-1A is about 1.98 m, because the 737 sits closer to the ground."] })
   ],
   eng: [
-    sy(2, "Why does a bigger fan save fuel? Thrust is mass flow times speed change. Push a lot of air gently, or a little air violently: same thrust, but the violent jet carries away far more wasted energy. At cruise my wasted jet power is 20.3/D² megawatts. Bigger D, less waste."),
+    sy(2, `Why does a bigger fan save fuel? Thrust is mass flow times speed change. Push a lot of air gently, or a little air violently: same thrust, but the violent jet carries away far more wasted energy. At cruise my wasted jet power is ${fmt(F13.A, 1)}/D² megawatts. Bigger D, less waste.`),
     sy(2, "Why not make the fan enormous? Weight, drag, and the ground. Optimisation is the honest arithmetic of that argument."),
-    fa(2, [['84%', '', 'propulsive efficiency of a 2.8 m fan at my cruise thrust'], ['86%', '', 'with 3.0 m']])
+    fa(2, [[fmt(F13.etaP(F13.WING) * 100) + '%', '', `propulsive efficiency of a ${fmt(F13.WING, 1)} m fan at my cruise thrust`], [fmt(F13.etaP(ENG.D) * 100) + '%', '', `with my ${NUM.D} m`]])
   ],
   maths: [
     ['steps', 2, [
       [2, 'Three words', "The _objective_ is what you want small. The _design variables_ are what you may change. The _constraints_ are the rules.", '', ''],
-      [2, 'The waste', "Jet power thrown away is thrust squared over twice the mass flow, and mass flow grows with fan area. With F = 55 kN, ρ = 0.38 kg/m³, V₀ = 250 m/s:", 'P_{waste} = \\f{F^2}{2ṁ} ,  ṁ = ρ V_0 \\f{π D^2}{4}  →  P_{waste} = \\f{20.27}{D^2} MW', ''],
-      [2, 'The penalty (a toy figure)', "1.5 MW of extra thrust power per metre of fan diameter for weight and drag.", 'f(D) = \\f{20.27}{D^2} + 1.5 D', ''],
-      [2, 'At the bottom, the slope is zero', '', 'f′(D) = −\\f{40.54}{D^3} + 1.5 = 0  →  D = (40.54/1.5)^{1/3} = 3.00 m', 'And f = 6.75 MW.'],
-      [2, 'If you could not solve that: step downhill', "With α = 0.2 from 2.0 m: 2.000, 2.714, 2.819, 2.881, 2.920 … 3.00.", 'D_{new} = D − α f′(D)', ''],
-      [3, 'Step size', "Too small crawls. Too big overshoots. Beyond α = 2/f″ it diverges; here f″ = 1.50 at the optimum, so the limit is 1.33.", '', ''],
+      [2, 'The waste', `Jet power thrown away is thrust squared over twice the mass flow, and mass flow grows with fan area. At my cruise point, ${NUM.hCr} m and Mach ${NUM.MCr}: F = ${NUM.Fcr} kN, ρ = ${NUM.rhoCr} kg/m³, V₀ = ${NUM.V0cr1} m/s:`, `P_{waste} = \\f{F^2}{2ṁ} ,  ṁ = ρ V_0 \\f{π D^2}{4}  →  P_{waste} = \\f{${fmt(F13.A, 2)}}{D^2} MW`, ''],
+      [2, 'The penalty (a toy figure)', `${fmt(F13.k, 2)} MW of extra thrust power per metre of fan diameter for weight and drag.`, `f(D) = \\f{${fmt(F13.A, 2)}}{D^2} + ${fmt(F13.k, 2)} D`, ''],
+      [2, 'At the bottom, the slope is zero', '', `f′(D) = −\\f{${fmt(2 * F13.A, 2)}}{D^3} + ${fmt(F13.k, 2)} = 0  →  D = (${fmt(2 * F13.A, 2)}/${fmt(F13.k, 2)})^{1/3} = ${fmt(F13.Dopt, 2)} m`, `And f = ${fmt(F13.fopt, 2)} MW. That is my own fan: my designers sat me at the bottom of this valley.`],
+      [2, 'If you could not solve that: step downhill', `With α = 0.2 from 2.0 m: ${F13SEQ.slice(0, 5).map(d => fmt(d, 3)).join(', ')} … ${fmt(F13.Dopt, 2)}.`, 'D_{new} = D − α f′(D)', ''],
+      [3, 'Step size', `Too small crawls. Too big overshoots. Beyond α = 2/f″ it diverges; here f″ = ${fmt(F13.d2(ENG.D), 3)} at the optimum, so the limit is ${fmt(F13.alim, 2)}.`, '', ''],
       [3, 'Many variables', "The slope becomes a vector, the _gradient_ ∇f, pointing straight uphill. Curvature becomes a matrix; its eigenvalues are the valley's widths. Quasi-Newton methods (BFGS) estimate that matrix from the steps taken and stop zig-zagging.", '', ''],
-      [3, 'Constraints have prices', "Hold the fan at 2.8 m. The slope there, f′ = −0.35 MW per metre, is the price of the rule: each extra centimetre of allowed diameter would save 3.5 kW. That price is a _Lagrange multiplier_.", '', ''],
+      [3, 'Constraints have prices', `Hold the fan at ${fmt(F13.WING, 1)} m. The slope there, f′ = ${fmt(F13.df(F13.WING), 2)} MW per metre, is the price of the rule: each extra centimetre of allowed diameter would save ${fmt(F13.price, 1)} kW. That price is a _Lagrange multiplier_.`, '', ''],
       [4, 'The adjoint trick', "A flow solution u satisfies R(x, u) = 0 for design x. Solve one extra linear system, and every slope follows:", '(∂R/∂u)^T λ = (∂f/∂u)^T ,  \\f{df}{dx} = \\f{∂f}{∂x} − λ^T \\f{∂R}{∂x}', '', { ww: "The cost of that extra solve does not depend on how many design variables there are. Ten or ten million, the whole gradient costs about one more simulation. This is what made shape optimisation of blades practical." }],
       [4, 'When there are several objectives', "Fuel, noise, weight: no single best, only a frontier of trade-offs where improving one worsens another (the Pareto front).", '', '']
     ]],
-    ['worked', 1, 'Five downhill steps', [['f′(2.0) = −40.54/8 + 1.5 = −3.57', ''], ['D = 2.0 + 0.2 × 3.57 = 2.714', ''], ['f′(2.714) = −0.528  →  D = 2.819', 'Then 2.881, 2.920, 2.946.']]]
+    ['worked', 1, 'Five downhill steps', [[`f′(2.0) = −${fmt(2 * F13.A, 2)}/8 + ${fmt(F13.k, 2)} = ${fmt(F13.df(2), 3)}`, ''], [`D = 2.0 + 0.2 × ${fmt(-F13.df(2), 3)} = ${fmt(F13SEQ[1], 3)}`, ''], [`f′(${fmt(F13SEQ[1], 3)}) = ${fmt(F13.df(F13SEQ[1]), 3)}  →  D = ${fmt(F13SEQ[2], 3)}`, `Then ${F13SEQ.slice(3, 6).map(d => fmt(d, 3)).join(', ')}.`]]]
   ],
   tries: [
-    { lv: 2, kind: 'alpha', q: "Choose a step size α that gets from 2.0 m to within 0.01 m of the best (3.00 m) in six steps. Slide α and watch the steps land, then Check.", read: () => TRY_F13.alpha,
-      right: "Right. α = 0.6 does it in six, 0.75 in five. Bigger steps get there faster, until they get too bold.", hints: ["α = 0.2 is far too timid.", "Try something between 0.5 and 0.8."] },
-    { lv: 2, q: "The wing allows only a 2.8 m fan. How much more power is wasted than at the 3.0 m optimum, in kW?", unit: 'kW', ans: 33, lo: 30, hi: 37, slips: [[6.787, .01, "That is f(2.8) itself, in MW. Subtract f at the optimum, 6.752 MW, and give the answer in kW."]],
-      right: "Only 33 kW out of 6,750: half a percent. The bottom of a valley is flat. Near an optimum you can move a design a long way for almost nothing, and engineers spend that slack on everything the model left out.", rightWW: true, hints: ["Work out f(2.8) and f(3.0).", "f(2.8) = 6.785 MW, f(3.0) = 6.752 MW."],
-      how: [['f(2.8) − f(3.0) = 6.785 − 6.752 = 0.033 MW = 33 kW', '']] },
+    { lv: 2, kind: 'alpha', q: `Choose a step size α that gets from 2.0 m to within 0.01 m of the best (${fmt(F13.Dopt, 2)} m) in six steps. Slide α and watch the steps land, then Check.`, read: () => TRY_F13.alpha,
+      right: `Right. α = 0.6 gets within 0.01 m in ${F13N(.6)} steps, 1.0 in ${F13N(1)}. Bigger steps get there faster, until they get too bold.`, hints: ["α = 0.2 is far too timid.", "Try something between 0.5 and 0.8."] },
+    { lv: 2, q: `The wing allows only a ${fmt(F13.WING, 1)} m fan. How much more power is wasted than at the ${NUM.D} m optimum, in kW?`, unit: 'kW', ans: Math.round(F13.cost), lo: Math.round(F13.cost) - 3, hi: Math.round(F13.cost) + 4, slips: [[+F13.f(F13.WING).toFixed(3), .01, `That is f(${fmt(F13.WING, 1)}) itself, in MW. Subtract f at the optimum, ${fmt(F13.fopt, 3)} MW, and give the answer in kW.`]],
+      right: `Only ${fmt(F13.cost)} kW out of ${fmt(F13.fopt * 1000)}: ${fmt(F13.cost / F13.fopt / 10, 1)}%. The bottom of a valley is flat. Near an optimum you can move a design a long way for almost nothing, and engineers spend that slack on everything the model left out.`, rightWW: true, hints: [`Work out f(${fmt(F13.WING, 1)}) and f(${NUM.D}).`, `f(${fmt(F13.WING, 1)}) = ${fmt(F13.f(F13.WING), 3)} MW, f(${NUM.D}) = ${fmt(F13.fopt, 3)} MW.`],
+      how: [[`f(${fmt(F13.WING, 1)}) − f(${NUM.D}) = ${fmt(F13.f(F13.WING), 3)} − ${fmt(F13.fopt, 3)} = ${fmt(F13.f(F13.WING) - F13.fopt, 3)} MW = ${fmt(F13.cost)} kW`, '']] },
     { lv: 3, kind: 'stage', q: "On the terrain, wing limit on: find the best allowed design (run downhill or the swarm), then Check.", read: () => TRY_F13.wallBest,
-      right: "Right. On the wall at D = 3.4 m, OPR about 44.5.", hints: ["Switch on the wing limit, then run.", "The best point slides along the wall."] }
+      right: `Right. On the wall at D = ${fmt(F13.WING, 1)} m, OPR about 44.5.`, hints: ["Switch on the wing limit, then run.", "The best point slides along the wall."] }
   ],
   deeper: [
     dp(3, 'Methods that feel curvature', "Newton-type methods take the curvature into account and walk straight down long valleys.", ['Nocedal & Wright · *Numerical Optimization* (2nd ed., 2006) · chapters 3 and 6']),
@@ -2992,7 +3093,7 @@ L.f11 = {
       r: ["Neither. Size cancels: σ = ρ v².", "The stress in a free spinning ring is density times rim speed squared. At my HP rim speed, 330 m/s, a plain nickel ring would carry 892 MPa, roughly nine-tenths of what the alloy can take at temperature. That is why discs are not rings: the thick hub near the centre, moving slowly, helps carry the rim."] })
   ],
   eng: [
-    fa(3, [['222', 'MPa', 'pull at my fan-blade root (890 kN over 40 cm²)'], ['about 900', 'MPa', 'yield strength of its titanium alloy'], ['892', 'MPa', 'a free ring at my HP rim speed']]),
+    fa(3, [[fmt(SX11), 'MPa', `pull at my fan-blade root (${NUM.pullR} kN over 40 cm²)`], ['about 900', 'MPa', 'yield strength of its titanium alloy'], ['892', 'MPa', 'a free ring at my HP rim speed']]),
     sy(3, "Real points in me feel everything at once: centrifugal pull, gas bending, twist, thermal squeeze. The tensor adds them honestly, and one number distilled from it (von Mises stress) is compared with the metal's strength."),
     sy(3, "The same object describes my air. Its stress is pressure plus a viscous part proportional to how fast neighbouring layers slide. Put that into the momentum law and the Navier-Stokes equations appear.")
   ],
@@ -3011,12 +3112,12 @@ L.f11 = {
       [5, 'Large deformation', "When shapes change a lot, 'the' stress splits into several measures, and material laws must not depend on the observer's rotation (objectivity).", '', '']
     ]],
     ['worked', 1, 'The blade root', [
-      ['σ_x = 222.5 MPa ,  τ = 60 MPa', 'Radial pull; twist and gas bending.'], ['\\t{centre} = 111.3 ,  \\t{radius} = \\r{111.3^2 + 60^2} = 126.4', ''], ['σ_1 = 237.6 ,  σ_2 = −15.1 MPa', ''], ['θ_p = ½ atan(120/222.5) = 14.2°', 'The principal angle.'], ['σ_{vM} = \\r{222.5^2 + 3 × 60^2} = 245.6 MPa', 'About 27% of yield.']
+      [`σ_x = ${fmt(SX11, 1)} MPa ,  τ = 60 MPa`, 'Radial pull; twist and gas bending.'], [`\\t{centre} = ${fmt(P11.c, 1)} ,  \\t{radius} = \\r{${fmt(P11.c, 1)}^2 + 60^2} = ${fmt(P11.R, 1)}`, ''], [`σ_1 = ${fmt(P11.s1, 1)} ,  σ_2 = ${fmt(P11.s2, 1)} MPa`, ''], [`θ_p = ½ atan(120/${fmt(SX11, 1)}) = ${fmt(P11.th, 1)}°`, 'The principal angle.'], [`σ_{vM} = \\r{${fmt(SX11, 1)}^2 + 3 × 60^2} = ${fmt(P11.vm, 1)} MPa`, `About ${fmt(P11.vm / 900 * 100)}% of yield.`]
     ]]
   ],
   tries: [
-    { lv: 2, kind: 'stage', q: "On the stage, preset 'Blade root': turn the cube until the shear arrows vanish. What angle? Press Check when you are there.", unit: '°', read: () => SIM.f11.params.th, ok: v => (v >= 13 && v <= 15.5) || (v >= -77 && v <= -74.5),
-      right: "Right. About 14°: the principal direction.", hints: ["Watch the shear readout and aim for zero.", "It is a small positive angle, under 20°."] },
+    { lv: 2, kind: 'stage', q: "On the stage, preset 'Blade root': turn the cube until the shear arrows vanish. What angle? Press Check when you are there.", unit: '°', read: () => SIM.f11.params.th, ok: v => (v >= P11.th - 1.17 && v <= P11.th + 1.33) || (v >= P11.th - 91.17 && v <= P11.th - 88.67),
+      right: `Right. About ${fmt(P11.th)}°: the principal direction.`, hints: ["Watch the shear readout and aim for zero.", "It is a small positive angle, under 20°."] },
     { lv: 3, kind: 'multi', q: "A bar is pulled with 400 MPa. What is the largest shear stress inside it, and on a plane at what angle?", fields: [['MPa', 200, .02], ['°', 45, .03]],
       right: "Right. Half the pull, on the 45° planes. Ductile metals pulled to failure show exactly those slanted slip lines.", hints: ["Mohr's circle for pure pull has centre 200 and radius 200.", "The top of the circle is at 2θ = 90°."] },
     { lv: 4, q: "A free ring of nickel alloy (8,200 kg/m³) has a rim speed of 330 m/s. Hoop stress, in MPa?", unit: 'MPa', ans: 893, rel: .02, slips: [[2.706, .02, "That is ρv, not ρv²."], [893e6, .02, "That is in pascals. Divide by a million."]],
@@ -3217,14 +3318,14 @@ const GLOSS_EXTRA = {
 /* the lab (§9) */
 const NOTEBOOKS = [
   ['F01_units_and_isa', 'f1 f9', 1, 45, 'Units, f-strings, your first jetlab functions, and the standard atmosphere plotted from 0 to 15 km.', 'import math\nfrom jetlab.units import lbf_to_N, lbh_to_kgs\nprint(lbf_to_N(100_000) / 1000, "kN")'],
-  ['F02_calculus_fuel_and_thrust', 'f2', 1, 40, 'Slope and area with NumPy; fuel for the flight three ways and the error of each; thrust from momentum.', 'import numpy as np\nt = np.array([0, 120, 120, 1320, 1320, 26520, 26520, 28020])\nflow = np.array([2.5, 2.5, 2.0, 0.9, 0.7, 0.7, 0.2, 0.2])\nprint(np.trapezoid(flow, t), "kg")'],
-  ['F03_vectors_velocity_triangles', 'f3', 2, 45, 'Velocity triangles from hub to tip, twist, Euler work, and eigenvectors of two coupled blades.', 'import numpy as np\nr = np.linspace(0.45, 1.5, 8)\nU = 2600 * 2 * np.pi / 60 * r\nprint(np.degrees(np.arctan2(U, 170)).round(1))'],
+  ['F02_calculus_fuel_and_thrust', 'f2', 1, 40, 'Slope and area with NumPy; fuel for the flight three ways and the error of each; thrust from momentum.', `import numpy as np\nt = np.array([0, 120, 120, 1320, 1320, 26520, 26520, 28020])\nflow = np.array([${NUM.mf}, ${NUM.mf}, 2.0, 0.9, ${NUM.mfCr}, ${NUM.mfCr}, 0.2, 0.2])\nprint(np.trapezoid(flow, t), "kg")`],
+  ['F03_vectors_velocity_triangles', 'f3', 2, 45, 'Velocity triangles from hub to tip, twist, Euler work, and eigenvectors of two coupled blades.', `import numpy as np\nr = np.linspace(${NUM.rHub3}, ${NUM.rTip}, 8)\nU = ${ENG.N1} * 2 * np.pi / 60 * r\nprint(np.degrees(np.arctan2(U, 170)).round(1))`],
   ['F04_spool_up_ode', 'f4 f8', 2, 50, 'Euler and RK4 by hand, the spool-up, the stability limit, solve_ivp, the 5-second rule, tea and milk.', 'import numpy as np\ntau = 1.3\nN95 = 0.95 ** (1 / 3) * 100\nprint(-tau * np.log((100 - N95) / 75), "s")'],
   ['F05_blade_vibration_campbell', 'f6', 2, 50, 'Resonance curves, cantilever frequencies, a Campbell diagram with its crossings, and your own ruler data.', 'import numpy as np\nr = np.linspace(0, 3, 301)\nz = 0.02\nM = 1 / np.sqrt((1 - r**2)**2 + (2 * z * r)**2)\nprint(M.max().round(1))'],
   ['F06_weibull_fleet', 'f7', 2, 60, 'A synthetic fleet: median ranks, a Weibull plot, least squares and maximum likelihood with censoring, Bayes, EGT trend.', 'import numpy as np\nbeta, eta = 3, 20000\nprint(eta * (-np.log(0.9)) ** (1 / beta), "flights (B10)")'],
   ['F07_newton_area_mach', 'f8', 3, 50, 'Newton-Raphson for the area-Mach relation, both branches, basins, the step-size V-curve, brentq, a 2-unknown Newton.', 'def area_ratio(M, g=1.4):\n    return (1 / M) * ((2 / (g + 1)) * (1 + (g - 1) / 2 * M**2)) ** ((g + 1) / (2 * (g - 1)))\nprint(area_ratio(2.0))'],
-  ['F08_optimise_gradient_adjoint', 'f13', 3, 60, 'Gradient descent, momentum, BFGS with a bound, an evolutionary loop, and an adjoint checked against finite differences.', 'f = lambda D: 20.27 / D**2 + 1.5 * D\ndf = lambda D: -40.54 / D**3 + 1.5\nD = 2.0\nfor k in range(6):\n    D -= 0.6 * df(D)\nprint(round(D, 3))'],
-  ['F09_stress_tensor_mohr', 'f11', 4, 50, "Stress matrices, rotation with Q σ Qᵀ and einsum, principal stresses by eigh, Mohr's circle, von Mises, spinning rings.", 'import numpy as np\ns = np.array([[222.5, 60.0], [60.0, 0.0]])\nprint(np.linalg.eigvalsh(s).round(1))'],
+  ['F08_optimise_gradient_adjoint', 'f13', 3, 60, 'Gradient descent, momentum, BFGS with a bound, an evolutionary loop, and an adjoint checked against finite differences.', `f = lambda D: ${fmt(F13.A, 2)} / D**2 + ${fmt(F13.k, 4)} * D\ndf = lambda D: -${fmt(2 * F13.A, 2)} / D**3 + ${fmt(F13.k, 4)}\nD = 2.0\nfor k in range(6):\n    D -= 0.6 * df(D)\nprint(round(D, 3))`],
+  ['F09_stress_tensor_mohr', 'f11', 4, 50, "Stress matrices, rotation with Q σ Qᵀ and einsum, principal stresses by eigh, Mohr's circle, von Mises, spinning rings.", `import numpy as np\ns = np.array([[${fmt(SX11, 1)}, 60.0], [60.0, 0.0]])\nprint(np.linalg.eigvalsh(s).round(1))`],
   ['F10_heat_equation_fft', 'f12', 4, 60, 'Explicit finite differences, breaking them, the Fourier series, FFT filtering, Gibbs, and spectral accuracy.', 'import numpy as np\nL, alpha = 0.10, 4e-6\nprint(L**2 / (np.pi**2 * alpha), "s")'],
   ['F11_capstone_fan_blade_review', 'all', 3, 60, 'The nine checks of the design review in code, producing the same sign-off sheet as text.', 'import math\nw = 2300 * 2 * math.pi / 60\nprint(round(w * 1.70, 1), "m/s tip speed")']
 ];
@@ -3253,8 +3354,8 @@ const CAPCARDS = [
     verdict: 1, action: true, line: () => '5.7 s from normal idle. Hold approach idle at 53% fan speed (14% thrust).', note: 'Real engines do exactly this: a higher idle on approach.', py: 'import math\nN95 = 0.95 ** (1 / 3) * 100\nprint(-1.5 * math.log((100 - N95) / 75))\nprint(100 - (100 - N95) / math.exp(-5 / 1.5))', how: 't = −1.5 ln(1.69/75) = 5.68 s. For 5 s: 100 − 1.69/e^(−5/1.5) = 52.5%.' },
   { f: 'f7', pose: 'f7', q: "At how many flights must the blade be retired to keep the chance of failure at 1 in 1,000?", fields: [['flights', () => CAP.life, .02, [[() => wT(.1, 3, 30000), .02, "That is the B10 life. You want the 1-in-1,000 life."]]]],
     verdict: 2, line: () => 'Life limit 3,000 flights; inspect to extend.', py: 'import math\nprint(30000 * (-math.log(1 - 0.001)) ** (1 / 3))', how: 't = 30,000 × (0.0010005)^(1/3) = 3,000 flights.' },
-  { f: 'f13', pose: 'f13', q: "Cruise wasted jet power is 24.1/D² MW and the size penalty is 1.5 MW per metre. What diameter is best, and how many kW does choosing 3.4 m cost?", fields: [['m', () => CAP.Dopt, 0, [], .02], ['kW', () => CAP.cost, 0, [], 0, 27, 35]],
-    verdict: 0, line: () => '3.4 m is within 0.5% of the optimum.', py: 'f = lambda D: 24.1 / D**2 + 1.5 * D\nD = (2 * 24.1 / 1.5) ** (1 / 3)\nprint(D, (f(3.4) - f(D)) * 1000)', how: 'D = (48.2/1.5)^(1/3) = 3.18 m; f(3.4) − f(3.18) = 0.032 MW = 32 kW.' },
+  { f: 'f13', pose: 'f13', q: `Cruise wasted jet power is ${fmt(CAPA, 2)}/D² MW and the size penalty is ${fmt(F13.k, 2)} MW per metre, the same as tool 11. What diameter is best, and how many kW does choosing ${fmt(VAR.D, 1)} m cost?`, fields: [['m', () => CAP.Dopt, 0, [], .02], ['kW', () => CAP.cost, 0, [], 0, Math.round(CAP.cost) - 5, Math.round(CAP.cost) + 3]],
+    verdict: 0, line: () => `${fmt(VAR.D, 1)} m costs ${fmt(CAP.costPct, 1)}% more than the optimum: within 1%.`, py: `f = lambda D: ${fmt(CAPA, 2)} / D**2 + ${fmt(F13.k, 2)} * D\nD = (2 * ${fmt(CAPA, 2)} / ${fmt(F13.k, 2)}) ** (1 / 3)\nprint(D, (f(${fmt(VAR.D, 1)}) - f(D)) * 1000)`, how: `D = (${fmt(2 * CAPA, 1)}/${fmt(F13.k, 2)})^(1/3) = ${fmt(CAP.Dopt, 2)} m; f(${fmt(VAR.D, 1)}) − f(${fmt(CAP.Dopt, 2)}) = ${fmt(CAP.cost / 1000, 3)} MW = ${fmt(CAP.cost)} kW.` },
   { f: 'f12', pose: 'f12', q: "The titanium fan disc's bore is 120 mm wide (α = 2.9 mm²/s). Its thermal time constant in seconds, and the minutes until it has settled (three time constants)?", fields: [['s', () => CAP.tau, .03, [[() => .0144 / 2.9e-6, .02, "You left out π²: τ₁ = L²/(π²α)."]]], ['min', () => CAP.soak, 0, [], 1]],
     verdict: 2, line: () => 'Allow 25 minutes of thermal soak before clearance checks.', py: 'import math\ntau = 0.120**2 / (math.pi**2 * 2.9e-6)\nprint(tau, 3 * tau / 60)', how: 'τ₁ = 0.0144/(9.87 × 2.9 × 10⁻⁶) = 503 s; 3τ₁ = 1,509 s = 25 min.' }
 ];
@@ -3356,14 +3457,14 @@ function symValue(key) {
   try {
     if (id === 'f1' || id === 'home') { const x = g('f1'); return { 'ω': fmt(x.w, 1) + ' rad/s', 'r': fmt(SIM.f1.params.r, 2) + ' m', 'v': fmt(x.v, 1) + ' m/s', 'N': fmt(SIM.f1.params.rpm) + ' rpm' }[key]; }
     if (id === 'f3') { const x = g('f3'); return { 'U': fmt(x.U, 1) + ' m/s', 'c': fmt(x.c) + ' m/s', 'w': fmt(x.w, 1) + ' m/s', 'β': fmt(x.beta, 1) + '°', 'r': fmt(SIM.f3.params.r, 2) + ' m' }[key]; }
-    if (id === 'f5') { const x = g('f5'); return { 'T': fmt(x.T, 1) + ' kN', 'A': fmt(x.A, 1) + ' kN', 'B': fmt(x.B, 1) + ' kN', 'W': '58.9 kN', 'H': fmt(x.H, 1) + ' kN', 'L': '2.5 m', 'h': '1.2 m', 'a': '1.0 m' }[key]; }
+    if (id === 'f5') { const x = g('f5'); return { 'T': fmt(x.T, 1) + ' kN', 'A': fmt(x.A, 1) + ' kN', 'B': fmt(x.B, 1) + ' kN', 'W': NUM.W1 + ' kN', 'H': fmt(x.H, 1) + ' kN', 'L': '2.5 m', 'h': '1.2 m', 'a': '1.0 m' }[key]; }
     if (id === 'f4') { const x = g('f4'); return { 'τ': fmt(SIM.f4.params.tau, 2) + ' s', 'N': fmt(x.N, 1) + '%', 't': fmt(SIM.f4.params.t, 2) + ' s' }[key]; }
     if (id === 'f6') { const x = g('f6'); return { 'ζ': fmtS(SIM.f6.params.z, 2), 'M': fmt(x.M, 2), 'f_0': fmt(SIM.f6.params.f0, 1) + ' Hz', 'r': fmt(SIM.f6.params.r, 2) }[key]; }
     if (id === 'f7') return { 'β': fmt(SIM.f7.params.beta, 1), 'η': fmt(SIM.f7.params.eta) + ' flights' }[key];
     if (id === 'f8') { const x = g('f8'); return { 'M': fmt(x.cur, 6), 'g': fmtS(x.g, 4) }[key]; }
     if (id === 'f11') { const x = g('f11'); return { 'σ_x': fmt(SIM.f11.params.sx, 1) + ' MPa', 'σ_y': fmt(SIM.f11.params.sy, 1) + ' MPa', 'τ': fmt(SIM.f11.params.t, 1) + ' MPa', 'θ': fmt(SIM.f11.params.th, 1) + '°', 'σ_1': fmt(x.s1, 1) + ' MPa', 'σ_2': fmt(x.s2, 1) + ' MPa' }[key]; }
     if (id === 'f12') { const x = g('f12'); return { 'L': fmt(SIM.f12.params.L, 1) + ' mm', 'α': (SIM.f12.params.mat === 'ni' ? '4' : '0.4') + ' mm²/s', 't': fmtS(x.time, 3) + ' s' }[key]; }
-    if (id === 'f13') return { 'D': fmt(2 + 2 * SIM.f13.params.x, 2) + ' m' }[key];
+    if (id === 'f13') return { 'D': fmt(TD(SIM.f13.params.x), 2) + ' m' }[key];
   } catch (e) {}
   return null;
 }
@@ -3758,7 +3859,7 @@ function checkTry(id, k, value) {
   for (const [sv, st, msg] of (t.slips || [])) if (Math.abs(v - sv) <= st * Math.abs(sv) + 1e-9) return { right: false, message: 'Not quite. ' + msg, slip: true };
   return { right: false, message: 'Not quite. ' + t.hints[0] };
 }
-const CAP_D1 = Math.cbrt(40.54 / 1.5);
+const CAP_D1 = F13.Dopt;
 function tryCard(t, k, ctx) {
   const card = el('div', 'card try'); card.dataset.k = k;
   const key = ctx.id + '.' + k, solved = !!(FS.tryit[key]);
@@ -3896,12 +3997,12 @@ INST.f1 = host => {
   $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
   const g = ctl(host);
   const sR = slider(g, { label: 'Spin', min: 0, max: 3000, step: 10, value: sim.params.rpm, fmt: v => U_(fmt(v), 'rpm'), onInput: v => { sim.set({ rpm: v }); upd(); } });
-  const sr = slider(g, { label: 'Radius of the ring', min: .45, max: ENG.rTip, step: .01, value: sim.params.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
+  const sr = slider(g, { label: 'Radius of the ring', min: +NUM.rHub, max: ENG.rTip, step: .01, value: sim.params.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
   const cw = el('div', 'nc'); cw.style.cssText = 'display:flex;flex-direction:column;gap:8px'; host.appendChild(cw);
   segChips(cw, [['ms', 'm/s'], ['kmh', 'km/h'], ['mph', 'mph'], ['mach', 'Mach']], unit, k => { unit = k; upd(); });
   segChips(cw, [['ours', 'Our engine'], ['cfm', 'CFM56-7B'], ['ge90', 'GE90-115B']], sim.params.eng, k => {
     const E = ENGINES[k], real = k !== 'ours';
-    sR.input.max = real ? 15000 : 3000; sR.input.step = real ? 25 : 10; sr.input.min = real ? .1 : .45; sr.input.max = real ? 1.7 : ENG.rTip;
+    sR.input.max = real ? 15000 : 3000; sR.input.step = real ? 25 : 10; sr.input.min = real ? .1 : +NUM.rHub; sr.input.max = real ? 1.7 : ENG.rTip;
     sim.set({ eng: k, rpm: E.N, r: E.D / 2 }); sR.set(E.N, true); sr.set(E.D / 2, true); upd();
   });
   function upd() {
@@ -3928,7 +4029,7 @@ INST.f2 = host => {
   const tS = slider(g, { label: 'Time', min: 0, max: 8.5, step: .01, value: P.t / 3600, fmt: v => U_(fmt(v, 2), 'h'), onInput: v => { sim.set({ t: Math.min(v * 3600, sim.get().T) }); upd(); } });
   const r = row(host); let playing = false;
   const pb = btn(r, 'Play', 'play', () => { if (playing) { playing = false; pb.lastChild.textContent = 'Play'; return; } playing = true; pb.lastChild.textContent = 'Pause'; const T = sim.get().T; if (P.t >= T - 1) P.t = 0; tick(dt => { if (!playing || !host.isConnected) return false; P.t = Math.min(T, P.t + dt * T / 8); tS.set(P.t / 3600, true); upd(); if (P.t >= T) { playing = false; pb.lastChild.textContent = 'Play'; return false; } }); });
-  btn(r, 'Reset', 'reset', () => { playing = false; Object.assign(P, { to: 2.5, climb0: 2.0, cruise: .7, cruiseH: 7, t: 0 }); tS.set(0, true); upd(); }, 'lnk');
+  btn(r, 'Reset', 'reset', () => { playing = false; Object.assign(P, { to: ENG.mf, climb0: 2.0, cruise: ENG.mfCr, cruiseH: 7, t: 0 }); tS.set(0, true); upd(); }, 'lnk');
   const cl = () => P.toT / 3600 + .6 * P.climbT / 3600;
   const mk = (label, pos, drag) => handle(A, { label, pos, drag: (x, y) => { drag(A.ix(x), A.iy(y)); upd(); }, key: (dx, dy) => { const p = pos(); drag(A.ix(p[0] + dx * 4), A.iy(p[1] - dy * 4)); upd(); } });
   const hs = [
@@ -3998,7 +4099,7 @@ INST.f3 = host => {
   $$('.ro', ro.el).forEach((r, i) => { if (i) r.classList.add('nc'); });
   const box = chartBox(host); const pl = new Plot(box, { h: phoneH(230), noAxes: true });
   const g = ctl(host);
-  const sr = slider(g, { label: 'Radius of the ring', min: .45, max: ENG.rTip, step: .01, value: P.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
+  const sr = slider(g, { label: 'Radius of the ring', min: +NUM.rHub, max: ENG.rTip, step: .01, value: P.r, fmt: v => U_(fmt(v, 2), 'm'), onInput: v => { sim.set({ r: v }); upd(); } });
   const sN = slider(g, { label: 'Spin', min: 0, max: 2600, step: 10, value: P.rpm, fmt: v => U_(fmt(v), 'rpm'), onInput: v => { sim.set({ rpm: v }); upd(); } });
   const sc = slider(g, { label: 'Air speed in', min: 100, max: 220, step: 1, value: P.c, fmt: v => U_(fmt(v), 'm/s'), onInput: v => { sim.set({ c: v }); upd(); } });
   sN.el.classList.add('nc'); sc.el.classList.add('nc');
@@ -4360,9 +4461,10 @@ function landImage(w, h, wall, fog) {
   g.putImageData(im, 0, 0); return cv;
 }
 function mapPlot(host, h) {
-  const pl = new Plot(host, { h, xr: [2, 4], yr: [20, 70], xt: 'fan diameter D (m)', yt: 'pressure ratio', pad: [26, 16, 42, 46], xticks: [2, 2.5, 3, 3.5, 4], yticks: [20, 30, 40, 50, 60, 70], fy: v => fmt(v) });
-  pl.px = x => pl.x(2 + 2 * x); pl.py = y => pl.y(20 + 50 * y); pl.ux = X => (pl.ix(X) - 2) / 2; pl.uy = Y => (pl.iy(Y) - 20) / 50;
-  pl.bg = () => { const key = 'map'; if (!LANDIMG[key]) LANDIMG[key] = landImage(160, 120); const g = pl.g; const x0 = pl.x(2), x1 = pl.x(4), y0 = pl.y(70), y1 = pl.y(20); g.save(); g.imageSmoothingEnabled = true; g.globalAlpha = .9; g.drawImage(LANDIMG[key], x0, y0, x1 - x0, y1 - y0); g.restore(); };
+  const d0 = TD(0), d1 = TD(1), ticks = []; for (let t = Math.ceil(d0 * 2) / 2; t <= d1 + 1e-9; t += .5) ticks.push(t);
+  const pl = new Plot(host, { h, xr: [d0, d1], yr: [20, 70], xt: 'fan diameter D (m)', yt: 'pressure ratio', pad: [26, 16, 42, 46], xticks: ticks, yticks: [20, 30, 40, 50, 60, 70], fy: v => fmt(v) });
+  pl.px = x => pl.x(TD(x)); pl.py = y => pl.y(20 + 50 * y); pl.ux = X => TX(pl.ix(X)); pl.uy = Y => (pl.iy(Y) - 20) / 50;
+  pl.bg = () => { const key = 'map'; if (!LANDIMG[key]) LANDIMG[key] = landImage(160, 120); const g = pl.g; const x0 = pl.x(d0), x1 = pl.x(d1), y0 = pl.y(70), y1 = pl.y(20); g.save(); g.imageSmoothingEnabled = true; g.globalAlpha = .9; g.drawImage(LANDIMG[key], x0, y0, x1 - x0, y1 - y0); g.restore(); };
   return pl;
 }
 INST.f13 = host => {
@@ -4382,7 +4484,7 @@ INST.f13 = host => {
   btn(r, '', 'again', () => { stop(); reset(); }, 'ib').setAttribute('aria-label', 'Reset the run');
   const tw = el('div', 't13'); r.appendChild(tw);
   toggle(tw, 'Momentum', mom, v => { mom = v; reset(); });
-  const wt = toggle(tw, 'Wing limit', wall, v => { wall = v; P.wall = v; reset(); }); wt.title = 'Fan no bigger than 3.4 m';
+  const wt = toggle(tw, 'Wing limit', wall, v => { wall = v; P.wall = v; reset(); }); wt.title = `Fan no bigger than ${fmt(F13.WING, 1)} m`;
   const clip = p => [clamp(p[0], 0, wall ? .7 : 1), clamp(p[1], 0, 1)];
   const consider = p => { const f = land(p[0], p[1]); if (!best || f < best[2]) best = [p[0], p[1], f]; };
   function reset() { path = [start.slice()]; vel = [0, 0]; swarm = null; gen = 0; tests = 1; best = null; consider(start); upd(); }
@@ -4400,13 +4502,13 @@ INST.f13 = host => {
     const kids = Array.from({ length: 16 }, (_, i) => { const m = keep[i % 8]; return clip([m[0] + (rr() * 2 - 1) * sp, m[1] + (rr() * 2 - 1) * sp]); });
     swarm = keep.concat(kids); tests += 24; swarm.forEach(consider); gen++; return true;
   }
-  const hd = handle(pl, { label: 'Start flag', pos: () => [pl.px(start[0]), pl.py(start[1])], drag: (X, Y) => { start = clip([clamp(pl.ux(X), 0, 1), clamp(pl.uy(Y), 0, 1)]); reset(); }, key: (dx, dy) => { start = clip([start[0] + dx * .01, start[1] + dy * .01]); reset(); }, valtext: () => `D ${fmt(2 + 2 * start[0], 2)} m, OPR ${fmt(20 + 50 * start[1], 1)}` });
+  const hd = handle(pl, { label: 'Start flag', pos: () => [pl.px(start[0]), pl.py(start[1])], drag: (X, Y) => { start = clip([clamp(pl.ux(X), 0, 1), clamp(pl.uy(Y), 0, 1)]); reset(); }, key: (dx, dy) => { start = clip([start[0] + dx * .01, start[1] + dy * .01]); reset(); }, valtext: () => `D ${fmt(TD(start[0]), 2)} m, OPR ${fmt(20 + 50 * start[1], 1)}` });
   function upd() {
     if (best) { P.x = best[0]; P.y = best[1]; if (wall) TRY_F13.wallBest = { x: best[0], y: best[1] }; }
     /* the stage draws the same run on the terrain */
     P.trail = method === 'gd' ? path : (swarm || []); P.tmode = method; P.tv = (P.tv || 0) + 1; P.seen = null;
     ro.set('b', best ? fmt(best[2], 2) : '–');
-    cap.innerHTML = `${fmt(tests)} design${tests === 1 ? '' : 's'} tested<br>best at D ${best ? fmt(2 + 2 * best[0], 2) : '–'} m · OPR ${best ? fmt(20 + 50 * best[1], 1) : '–'}`;
+    cap.innerHTML = `${fmt(tests)} design${tests === 1 ? '' : 's'} tested<br>best at D ${best ? fmt(TD(best[0]), 2) : '–'} m · OPR ${best ? fmt(20 + 50 * best[1], 1) : '–'}`;
     pl.draw((p, g2, c) => {
       p.bg();
       if (wall) { g2.save(); g2.fillStyle = '#0c0f1499'; g2.fillRect(p.px(.7), p.py(1), p.px(1) - p.px(.7), p.py(0) - p.py(1)); g2.strokeStyle = c.acc; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(p.px(.7), p.py(0)); g2.lineTo(p.px(.7), p.py(1)); g2.stroke(); g2.restore(); p.label('wing limit', p.px(.7) - 6, p.py(.95), c.accT, 'right', { bg: '#0c0f14cc' }); }
@@ -4414,7 +4516,7 @@ INST.f13 = host => {
       else if (swarm) swarm.forEach(q => { g2.fillStyle = '#f4f1ea'; g2.beginPath(); g2.arc(p.px(q[0]), p.py(q[1]), 3, 0, 2 * PI); g2.fill(); });
       if (best) { g2.fillStyle = '#ff4f00'; g2.beginPath(); g2.arc(p.px(best[0]), p.py(best[1]), 6, 0, 2 * PI); g2.fill(); }
       g2.strokeStyle = '#f4f1ea'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(p.px(start[0]), p.py(start[1])); g2.lineTo(p.px(start[0]), p.py(start[1]) - 18); g2.stroke(); g2.fillStyle = '#f4f1ea'; g2.fillRect(p.px(start[0]), p.py(start[1]) - 18, 10, 7);
-      p.setAlt(`Design map. ${method === 'gd' ? 'Downhill steps' : 'Swarm'}: best fuel-burn index ${best ? fmt(best[2], 2) : 'none'} after ${tests} designs, at D ${best ? fmt(2 + 2 * best[0], 2) : '–'} m.`);
+      p.setAlt(`Design map. ${method === 'gd' ? 'Downhill steps' : 'Swarm'}: best fuel-burn index ${best ? fmt(best[2], 2) : 'none'} after ${tests} designs, at D ${best ? fmt(TD(best[0]), 2) : '–'} m.`);
     });
     hd.place(); poke();
   }
@@ -4435,7 +4537,7 @@ INST.f11 = host => {
   const cw = el('div', 'nc'); host.appendChild(cw);
   g = ctl(host, 'nc');
   const sx = mk('σx', 'sx', -300, 600, 2.5, 'MPa', 'σ<sub>x</sub>'), sy = mk('σy', 'sy', -300, 600, 2.5, 'MPa', 'σ<sub>y</sub>'), st = mk('τ', 't', -200, 200, 2.5, 'MPa');
-  const PRE = { root: [222.5, 0, 60], pull: [400, 0, 0], twist: [0, 0, 150], water: [-100, -100, 0] };
+  const PRE = { root: [SX11, 0, 60], pull: [400, 0, 0], twist: [0, 0, 150], water: [-100, -100, 0] };
   const pc = segChips(cw, [['root', 'Blade root'], ['pull', 'Pure pull'], ['twist', 'Pure twist'], ['water', 'Deep water']], 'root', k => apply(k));
   function apply(k) { const [a, b, t] = PRE[k]; Object.assign(P, { sx: a, sy: b, t, th: 0 }); sx.set(a, true); sy.set(b, true); st.set(t, true); sT.set(0, true); pc.set(k); upd(); }
   function upd() {
@@ -4665,16 +4767,16 @@ MINI.matrix = host => {
 
 /* ---------- f1-f5: "Your turn" challenges beside the instrument; each ticks the moment the learner gets there ---------- */
 const QUESTS = {
-  f1: [["Slide the ring down to the hub, 0.45 m. Same spin rate, so the same speed?", () => SIM.f1.params.r <= .46, () => `No: ${fmt(SIM.f1.get().v, 1)} m/s, under a third of the tip. Like the outside horse on a merry-go-round, the tip covers more ground every turn.`],
+  f1: [[`Slide the ring down to the hub, ${NUM.rHub3} m. Same spin rate, so the same speed?`, () => SIM.f1.params.r <= +NUM.rHub + .01, () => `No: ${fmt(SIM.f1.get().v, 1)} m/s, under a third of the tip. Like the outside horse on a merry-go-round, the tip covers more ground every turn.`],
     ["Find the radius where the blade breaks the sound barrier: Mach 1.00.", () => SIM.f1.params.eng === 'ours' && Math.abs(SIM.f1.get().mach - 1) < .012, () => `About ${fmt(SIM.f1.get().rSonic, 2)} m. Everything further out, the outer ${fmt((ENG.rTip - SIM.f1.get().rSonic) * 100)} cm of every blade, is supersonic while I sit on the runway.`],
     ["Pick the CFM56-7B: half my size, twice my rpm. Whose tip is faster?", () => SIM.f1.params.eng === 'cfm', () => `Theirs: 420 m/s against my ${NUM.vtip}. Rpm alone tells you almost nothing. Tip speed is what the metal feels.`]],
   f2: [["Press Play and watch the fuel-used line. Where is it steepest?", () => SIM.f2.params.t > 1500, () => "At take-off, where the flow is highest. The steepness of a running total is its rate: that is a derivative."],
-    ["Drag the take-off handle up to 3.0 kg/s. How much more fuel for the whole flight?", () => SIM.f2.params.to >= 2.95, () => `Only ${fmt((SIM.f2.params.to - 2.5) * 120)} kg more, about 0.3%. A tall, thin spike holds almost nothing.`],
-    ["Now drag the cruise line down to 0.65 kg/s, a tiny trim.", () => SIM.f2.params.cruise <= .66, () => `That saves ${fmt((.7 - SIM.f2.params.cruise) * SIM.f2.params.cruiseH * 3600)} kg, about twenty times what the bigger take-off cost. Long and low beats tall and short.`]],
-  f5: [["Pull the thrust right back to 0. Add the two mount loads together.", () => SIM.f5.params.T <= .5, () => "35.3 + 23.6 = 58.9 kN: exactly my weight. Hold that thought."],
-    [`Now push it to full thrust, ${NUM.Fkn} kN. Which arrow turns round?`, () => SIM.f5.params.T >= FKN - 1, () => `The front mount: it now pulls me down with ${NUM.Aabs} kN, nearly twice my weight, like a wheelie on a motorbike. And still A + B = 58.9.`],
-    ["Find the thrust where the front mount pulls down with my whole weight, 58.9 kN.", () => Math.abs(SIM.f5.get().A + 58.9) < 1, () => `${fmt(SIM.f5.params.T)} kN, only ${fmt(SIM.f5.params.T / FKN * 100)}% of full thrust. Thrust doesn't change how much weight the pylon holds, only how it is shared.`]],
-  f3: [["Slide the ring down to the hub, 0.45 m. Does the wind come from further round, or more head-on?", () => SIM.f3.params.r <= .46, () => `More head-on: ${fmt(SIM.f3.get().beta, 1)}° against ${NUM.beta1}° at the tip. Same air, different blade speed, different wind.`],
+    ["Drag the take-off handle up to 3.0 kg/s. How much more fuel for the whole flight?", () => SIM.f2.params.to >= 2.95, () => `Only ${fmt((SIM.f2.params.to - ENG.mf) * 120)} kg more, about ${fmt((SIM.f2.params.to - ENG.mf) * 120 / SIM.f2.get().total * 100, 1)}%. A tall, thin spike holds almost nothing.`],
+    [`Now drag the cruise line down to ${fmt(CR_TRIM, 2)} kg/s, a tiny trim.`, () => SIM.f2.params.cruise <= CR_TRIM + .01, () => { const save = (ENG.mfCr - SIM.f2.params.cruise) * SIM.f2.params.cruiseH * 3600; return `That saves ${fmt(save)} kg, about ${fmt(save / ((3 - ENG.mf) * 120))} times what the bigger take-off cost. Long and low beats tall and short.`; }]],
+  f5: [["Pull the thrust right back to 0. Add the two mount loads together.", () => SIM.f5.params.T <= .5, () => `${NUM.A01} + ${NUM.B01} = ${NUM.W1} kN: exactly my weight. Hold that thought.`],
+    [`Now push it to full thrust, ${NUM.Fkn} kN. Which arrow turns round?`, () => SIM.f5.params.T >= FKN - 1, () => `The front mount: it now pulls me down with ${NUM.Aabs} kN, nearly twice my weight, like a wheelie on a motorbike. And still A + B = ${NUM.W1}.`],
+    [`Find the thrust where the front mount pulls down with my whole weight, ${NUM.W1} kN.`, () => Math.abs(SIM.f5.get().A + WKN) < 1, () => `${fmt(SIM.f5.params.T)} kN, only ${fmt(SIM.f5.params.T / FKN * 100)}% of full thrust. Thrust doesn't change how much weight the pylon holds, only how it is shared.`]],
+  f3: [[`Slide the ring down to the hub, ${NUM.rHub3} m. Does the wind come from further round, or more head-on?`, () => SIM.f3.params.r <= +NUM.rHub + .01, () => `More head-on: ${fmt(SIM.f3.get().beta, 1)}° against ${NUM.beta1}° at the tip. Same air, different blade speed, different wind.`],
     ["Find the radius where the blade's own wind turns supersonic: relative Mach 1.00.", () => Math.abs(SIM.f3.get().mach - 1) < .01, () => `About ${fmt(SIM.f3.params.r, 2)} m. Outboard of that, my blade slices supersonic air while the aircraft is parked.`],
     ["Open All controls and push Air speed in to 220 m/s. Does β grow or shrink?", () => SIM.f3.params.c >= 219, () => `It shrinks, to ${fmt(SIM.f3.get().beta, 1)}°: more axial flow swings the wind back towards the axis. A blade is twisted for one flow; away from it, the air meets it at the wrong angle.`]],
   f4: [["Press Play and watch the orange thrust curve against fan speed.", () => SIM.f4.params.t > 2.5 && SIM.f4.params.lever === 1, () => "Thrust trails behind and then arrives in a rush: it goes roughly with fan speed cubed."],
@@ -4872,7 +4974,7 @@ MINI.foggame = host => {
     say(msg.textContent); FS.fog = { done: 1, f: here }; saveFS(); safe('act', () => STAGE.act('f13fog'));
   }
   function upd() {
-    const f = land(pos[0], pos[1]); ro.set('f', fmt(f, 2)); ro.set('n', String(n)); ro.set('d', `${fmt(2 + 2 * pos[0], 2)}<small>m</small> · ${fmt(20 + 50 * pos[1], 0)}<small>OPR</small>`);
+    const f = land(pos[0], pos[1]); ro.set('f', fmt(f, 2)); ro.set('n', String(n)); ro.set('d', `${fmt(TD(pos[0]), 2)}<small>m</small> · ${fmt(20 + 50 * pos[1], 0)}<small>OPR</small>`);
     SIM.f13.params.x = pos[0]; SIM.f13.params.y = pos[1]; SIM.f13.params.seen = seen;
     pl.draw((p, g, c) => {
       p.bg();
@@ -4886,8 +4988,8 @@ MINI.foggame = host => {
       const gr2 = landG(pos[0], pos[1]), gm = Math.hypot(gr2[0], gr2[1]) || 1, ax = p.px(pos[0]), ay = p.py(pos[1]), ex = ax - gr2[0] / gm * 26, ey = ay + gr2[1] / gm * 26;
       g.save(); g.strokeStyle = '#3f9cff'; g.fillStyle = '#3f9cff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ex, ey); g.stroke(); g.restore();
       g.fillStyle = '#ff4f00'; g.beginPath(); g.arc(ax, ay, 7, 0, 2 * PI); g.fill();
-      if (lifted > .99) { p.ring(2 + 2 * .8, 20 + 50 * .55, c.ink, 9); p.label('the true best', p.px(.8) + 12, p.py(.55) - 14, c.ink, 'left', { bg: '#0c0f14cc' }); p.ring(2 + 2 * .32, 20 + 50 * .21, c.ink2, 9); p.label('false bottom', p.px(.32) + 12, p.py(.21) + 16, c.ink2, 'left', { bg: '#0c0f14cc' }); }
-      p.setAlt(`Fog game: ${n} tests, fuel-burn index ${fmt(f, 2)} at D ${fmt(2 + 2 * pos[0], 2)} m.${done ? ' Fog lifted.' : ''}`);
+      if (lifted > .99) { p.ring(TD(.8), 20 + 50 * .55, c.ink, 9); p.label('the true best', p.px(.8) + 12, p.py(.55) - 14, c.ink, 'left', { bg: '#0c0f14cc' }); p.ring(TD(.32), 20 + 50 * .21, c.ink2, 9); p.label('false bottom', p.px(.32) + 12, p.py(.21) + 16, c.ink2, 'left', { bg: '#0c0f14cc' }); }
+      p.setAlt(`Fog game: ${n} tests, fuel-burn index ${fmt(f, 2)} at D ${fmt(TD(pos[0]), 2)} m.${done ? ' Fog lifted.' : ''}`);
     });
     poke();
   }
@@ -4942,14 +5044,14 @@ Object.assign(TRYUI, {
   'f13.0': host => {
     /* instant: every move of the slider re-runs the six steps */
     const ro = readouts(host, [['d', 'where six steps land', 1]]); const sq = el('p', 'cap13'); ro.el.appendChild(sq);
-    const pl = new Plot(host, { h: 190, xr: [1.5, 5], yr: [6.5, 9.5], xt: 'fan diameter D (m)', yt: 'f (MW)', pad: [26, 16, 42, 46] });
+    const pl = new Plot(host, { h: 190, xr: [1.5, 5], yr: [Math.floor(F13.fopt), Math.ceil(fD(1.5))], xt: 'fan diameter D (m)', yt: 'f (MW)', pad: [26, 16, 42, 46] });
     let a = .2, seq = null;
-    slider(ctl(host), { label: 'Step size α', min: .05, max: 1.5, step: .05, value: a, fmt: v => fmt(v, 2), onInput: v => { a = v; run(); } });
+    slider(ctl(host), { label: 'Step size α', min: .05, max: Math.ceil(F13.alim * 2 + 1) / 2, step: .05, value: a, fmt: v => fmt(v, 2), onInput: v => { a = v; run(); } });
     function run() { seq = descend1(a, 2, 6); TRY_F13.alpha = a; draw(); }
-    function draw() { pl.draw((p, g, c) => { p.fn(fD, 1.5, 5, c.ink, 2); p.ring(CAP_D1, fD(CAP_D1), c.ink2, 6); if (seq) { seq.forEach((d, i) => { if (i) p.path([[clamp(seq[i - 1], 1.5, 5), fD(clamp(seq[i - 1], 1.5, 5))], [clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5))]], c.ink3, 1.5); p.dot(clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5)), i === seq.length - 1 ? c.acc : c.warm, i === seq.length - 1 ? 6 : 4); }); } p.setAlt(seq ? `Steps with α = ${fmt(a, 2)}: ${seq.map(d => fmt(d, 3)).join(', ')}.` : 'f(D) with its minimum at 3.00 m.'); });
+    function draw() { pl.draw((p, g, c) => { p.fn(fD, 1.5, 5, c.ink, 2); p.ring(CAP_D1, fD(CAP_D1), c.ink2, 6); if (seq) { seq.forEach((d, i) => { if (i) p.path([[clamp(seq[i - 1], 1.5, 5), fD(clamp(seq[i - 1], 1.5, 5))], [clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5))]], c.ink3, 1.5); p.dot(clamp(d, 1.5, 5), fD(clamp(d, 1.5, 5)), i === seq.length - 1 ? c.acc : c.warm, i === seq.length - 1 ? 6 : 4); }); } p.setAlt(seq ? `Steps with α = ${fmt(a, 2)}: ${seq.map(d => fmt(d, 3)).join(', ')}.` : `f(D) with its minimum at ${fmt(CAP_D1, 2)} m.`); });
       const last = seq[seq.length - 1], ok = isFinite(last) && last > 0 && last < 50, miss = ok ? Math.abs(last - CAP_D1) : Infinity;
       ro.set('d', ok ? U_(fmt(last, 3), 'm') : 'blew up');
-      sq.textContent = (ok ? seq.map(d => fmt(d, 2)).join(' → ') : 'Each step overshoots by more than the last.') + (ok ? (miss <= .01 ? ' · within 0.01 m' : ` · ${fmt(miss, 2)} m short of 3.00`) : ''); }
+      sq.textContent = (ok ? seq.map(d => fmt(d, 2)).join(' → ') : 'Each step overshoots by more than the last.') + (ok ? (miss <= .01 ? ' · within 0.01 m' : ` · ${fmt(miss, 2)} m short of ${fmt(CAP_D1, 2)}`) : ''); }
     run();
   }
 });
@@ -5450,7 +5552,7 @@ function crow(id) {
   return r;
 }
 function plateTable() {
-  const rows = [['Fan diameter', NUM.D + ' m'], ['Fan blades', '18'], ['Hub radius', '0.45 m'], ['LP spool speed at take-off (N1)', NUM.N1 + ' rpm'], ['HP spool speed (N2)', NUM.N2 + ' rpm'], ['Take-off thrust', NUM.Fkn + ' kN'], ['Take-off airflow', NUM.mdot + ' kg/s'], ['Take-off fuel flow', '2.5 kg/s'], ['Cruise thrust (35,000 ft, Mach 0.85)', '55 kN'], ['Cruise fuel flow', '0.70 kg/s'], ['Engine mass', '6,000 kg'], ['Fan blade mass, CG radius', '12 kg, 1.00 m'], ['Fan-face air speed', '170 m/s'], ['LP spool inertia', 'about 300 kg·m²'], ['HP disc rim radius', '0.30 m']];
+  const rows = [['Fan diameter', NUM.D + ' m'], ['Fan blades', NUM.nFan], ['Hub radius', NUM.rHub3 + ' m'], ['LP spool speed at take-off (N1)', NUM.N1 + ' rpm'], ['HP spool speed (N2)', NUM.N2 + ' rpm'], ['Take-off thrust', NUM.Fkn + ' kN'], ['Take-off airflow', NUM.mdot + ' kg/s'], ['Take-off fuel flow', NUM.mf + ' kg/s'], ['Fan pressure ratio at take-off', NUM.fpr], [`Cruise thrust (${fmt(ENG.hCr / .3048)} ft, Mach ${NUM.MCr})`, NUM.Fcr + ' kN'], ['Cruise airflow', NUM.mdotCr1 + ' kg/s'], ['Cruise fuel flow', NUM.mfCr + ' kg/s'], ['Engine mass (dry)', NUM.mEng + ' kg'], ['Fan blade mass, CG radius', `${NUM.mBlade} kg, ${NUM.rCg} m`], ['Fan-face air speed', '170 m/s'], ['LP spool inertia', `about ${NUM.J1} kg·m²`], ['HP disc rim radius', '0.30 m']];
   return `<table class="dtab"><tbody>${rows.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>`;
 }
 function setProfile(p) { if (!PROFS[p]) return; S.profile = p; store.set('jet-tree-prof', p); S.depth = PROFS[p][2]; FS.depth = null; saveFS(); if (S.route.startsWith('f')) { renderBeatOnly(); } }
@@ -5671,7 +5773,7 @@ const D2 = {
     const x = SIM.f1.get(), p = SIM.f1.params, E = ENGINES[p.eng] || ENGINES.ours, R = E.D / 2, sc = 150 / Math.max(R, .9);
     const rr = p.r * sc, rs = x.rSonic * sc, ang = (st.t || 0) * Math.min(p.rpm / 60, 2) * 2 * PI;
     let s = `<circle cx="0" cy="0" r="${n1(R * sc + 8)}" fill="none" stroke="${INK3}" stroke-width="${2 * k}"/>`;
-    for (let i = 0; i < 18; i++) { const a = ang + i * 2 * PI / 18; const pts = [[45, -6], [R * sc, -10], [R * sc, 10], [45, 6]].map(([u, v]) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)]); s += `<path data-part="${'fantip'}" class="pt" d="M${pts.map(q => n1(q[0]) + ' ' + n1(q[1])).join('L')}Z" fill="${p.rpm / 60 > 2 ? '#a7adb555' : '#a7adb5'}"/>`; }
+    for (let i = 0; i < ENG.nFan; i++) { const a = ang + i * 2 * PI / ENG.nFan; const pts = [[45, -6], [R * sc, -10], [R * sc, 10], [45, 6]].map(([u, v]) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)]); s += `<path data-part="${'fantip'}" class="pt" d="M${pts.map(q => n1(q[0]) + ' ' + n1(q[1])).join('L')}Z" fill="${p.rpm / 60 > 2 ? '#a7adb555' : '#a7adb5'}"/>`; }
     if (p.rpm / 60 > 2) s += `<circle r="${n1(R * sc)}" fill="#a7adb522"/>`;
     s += `<circle r="45" fill="#2f353f" stroke="${INK2}" stroke-width="${1.5 * k}"/>`;
     if (rs < R * sc) s += `<circle r="${n1((rs + R * sc) / 2)}" fill="none" stroke="${WARM}" stroke-width="${n1(R * sc - rs)}" opacity=".35"/>` + T(0, -R * sc - 22 * k, 'faster than sound beyond here', k, 'middle', '', WARM);
@@ -5691,7 +5793,7 @@ const D2 = {
     const arrowF = (px, py, F, dir, col, lab) => { const L = Math.max(15, Math.abs(F) * sc); const sg = F >= 0 ? 1 : -1; if (dir === 'v') return ARW(px, py, px, py - sg * L, col, k) + T(px + 10 * k, py - sg * L / 2, lab, k, 'start', 'mono', col); return ARW(px, py, px + sg * L, py, col, k) + T(px + sg * L / 2, py - 12 * k, lab, k, 'middle', 'mono', col); };
     s += arrowF(mA[0], mA[1], x.A, 'v', x.A >= 0 ? COLD : WARM, `front ${fmt(x.A, 1)} kN`);
     s += arrowF(mB[0], mB[1], x.B, 'v', COLD, `rear ${fmt(x.B, 1)} kN`);
-    s += ARW(cg[0], cg[1], cg[0], cg[1] + 58.9, INK, k) + T(cg[0] + 10 * k, cg[1] + 40, 'weight 58.9 kN', k, 'start', 'mono', INK);
+    s += ARW(cg[0], cg[1], cg[0], cg[1] + WKN, INK, k) + T(cg[0] + 10 * k, cg[1] + 40, `weight ${NUM.W1} kN`, k, 'start', 'mono', INK);
     s += ARW(120, ty, 120 - Math.max(15, x.T), ty, ACC, k) + T(120 - Math.max(15, x.T) / 2 - 10, ty - 14 * k, `thrust ${fmt(x.T, 1)} kN`, k, 'middle', 'mono', ACCT);
     if (Math.abs(x.H) > 0) s += ARW(mA[0], mA[1] - 30, mA[0] + Math.max(15, x.H * .5), mA[1] - 30, INK2, k, 2);
     s += `<line x1="100" y1="${ty}" x2="480" y2="${ty}" stroke="${INK3}" stroke-dasharray="${5 * k} ${5 * k}" stroke-width="${k}"/>`;
@@ -5706,7 +5808,7 @@ const D2 = {
     s += `<path d="M30 0 A30 30 0 0 1 ${n1(30 * Math.cos(a))} ${n1(30 * Math.sin(a))}" fill="none" stroke="${INK2}" stroke-width="${1.5 * k}"/>` + T(40, 30, `β ${fmt(x.beta, 1)}°`, k, 'start', 'mono', INK);
     const { up, lo } = secPts(.06); const foil = (cx, cy, rot, col, op) => `<path d="M${up.concat(lo.slice().reverse()).map(([u, v]) => { const X = (u - .5) * 120, Y = -v * 120; return n1(cx + X * Math.cos(rot) - Y * Math.sin(rot)) + ' ' + n1(cy + X * Math.sin(rot) + Y * Math.cos(rot)); }).join('L')}Z" fill="${col}" opacity="${op}"/>`;
     s += foil(220, 120, a, '#c9ced4', .9) + T(220, 205, 'the blade section, lined up with w', k, 'middle', '', INK2);
-    s += foil(220, 120, Math.atan2(tri(.45, SIM.f3.params.rpm, x.c).U, x.c), '#c9ced4', .25);
+    s += foil(220, 120, Math.atan2(tri(ENG.rHub, SIM.f3.params.rpm, x.c).U, x.c), '#c9ced4', .25);
     s += T(0, 250, `twist from hub to tip: ${fmt(x.tip.beta - x.hub.beta, 1)}°`, k, 'start', 'mono', INK2);
     return { vb: [-60, -40, 400, 310], svg: s };
   },
@@ -5764,8 +5866,8 @@ const D2 = {
     let s = `<image href="${D2._img}" x="0" y="0" width="400" height="300" preserveAspectRatio="none" opacity="${st.fog ? .15 : .9}"/>`;
     if (p.wall) s += `<rect x="${X(.7)}" y="0" width="${X(.3)}" height="300" fill="#0c0f1499"/><line x1="${X(.7)}" x2="${X(.7)}" y1="0" y2="300" stroke="${ACC}" stroke-width="${2 * k}"/>`;
     const tl = (st.fog || S.beat === 0 ? p.seen : p.trail) || []; if (tl.length > 1 && (S.beat === 0 || p.tmode !== 'swarm')) s += `<polyline points="${tl.map(q => n1(X(q[0])) + ',' + n1(Y(q[1]))).join(' ')}" fill="none" stroke="${INK}" stroke-width="${1.5 * k}"/>`; else if (S.beat && p.tmode === 'swarm') s += tl.map(q => `<circle cx="${n1(X(q[0]))}" cy="${n1(Y(q[1]))}" r="${3 * k}" fill="${INK}"/>`).join('');
-    s += `<circle cx="${n1(X(p.x))}" cy="${n1(Y(p.y))}" r="${7 * k}" fill="${ACC}"/>` + T(0, 330, `D ${fmt(2 + 2 * p.x, 2)} m · OPR ${fmt(20 + 50 * p.y, 1)} · index ${fmt(land(p.x, p.y), 2)}`, k, 'start', 'mono', INK);
-    const D = 2 + 2 * p.x; s += `<g transform="translate(460 120)"><ellipse cx="0" cy="0" rx="${n1(14 * D)}" ry="${n1(14 * D)}" fill="none" stroke="${INK2}" stroke-width="${2 * k}"/><circle r="12" fill="#5b616b"/></g>` + T(460, 200, 'fan grows with D', k, 'middle', '', INK2);
+    s += `<circle cx="${n1(X(p.x))}" cy="${n1(Y(p.y))}" r="${7 * k}" fill="${ACC}"/>` + T(0, 330, `D ${fmt(TD(p.x), 2)} m · OPR ${fmt(20 + 50 * p.y, 1)} · index ${fmt(land(p.x, p.y), 2)}`, k, 'start', 'mono', INK);
+    const D = TD(p.x); s += `<g transform="translate(460 120)"><ellipse cx="0" cy="0" rx="${n1(14 * D)}" ry="${n1(14 * D)}" fill="none" stroke="${INK2}" stroke-width="${2 * k}"/><circle r="12" fill="#5b616b"/></g>` + T(460, 200, 'fan grows with D', k, 'middle', '', INK2);
     return { vb: [-10, -10, 560, 360], svg: s };
   },
   f11: (st, k) => {
@@ -6005,7 +6107,7 @@ function buildEngine() {
   fan.add(tagPart(new T3.Mesh(spinG, mat3('spinner')), 'spinner'));
   const fb = fanBladeGeom(lo); G.fanGeo = fb;
   const fanMat = new T3.MeshStandardMaterial({ color: col('#aeb5bd'), metalness: .9, roughness: .35, side: T3.DoubleSide, envMapIntensity: 1.1 }); G.fanMat = fanMat;
-  const im = new T3.InstancedMesh(fb, fanMat, 18); G.fanIM = im; layFan(18);
+  const im = new T3.InstancedMesh(fb, fanMat, ENG.nFan); G.fanIM = im; layFan(ENG.nFan);
   fan.add(tagPart(im, 'fan'));
   const tipProxy = new T3.Mesh(new T3.TorusGeometry(1.36, .14, 6, 48), new T3.MeshBasicMaterial({ visible: false })); tipProxy.rotation.y = PI / 2; fan.add(tagPart(tipProxy, 'fantip'));
   /* outlet guide vanes, from the core cowl to the fan case */
@@ -6332,7 +6434,7 @@ function sceneUpdate(dt, t) {
   if (G.pose) { G.floor.position.x = lerp(G.floor.position.x, G.pose.t[0], .1); G.floor.position.z = lerp(G.floor.position.z, G.pose.t[2], .1); }
   /* the capstone variant: 3.4 m, sixteen blades, its two flagged items in accent */
   const cap = S.route === 'capstone', scale = cap ? VAR.D / ENG.D : 1; E.scale.setScalar(S.rm ? scale : lerp(E.scale.x, scale, cap ? 1 - Math.exp(-Math.min(dt, .1) * 2) : .08));
-  if (G.fanN !== (cap ? 16 : 18)) layFan(cap ? 16 : 18);
+  if (G.fanN !== (cap ? VAR.n : ENG.nFan)) layFan(cap ? VAR.n : ENG.nFan);
   const pulse = S.rm ? .5 : .35 + .25 * Math.sin(t * 3);
   const hov = G.hover ? HSPART[G.hover] : null; sm.dim = lerp(sm.dim, hov ? 1 : 0, .15); G.r.toneMappingExposure = 1 - .5 * sm.dim;
   ['fan', 'lpshaft', 'fantip', 'pipe', 'pylon', 'ogv', 'disc', 'fadec', 'lip', 'nozzle', 'nacelle', 'turbine'].forEach(pt => { if (!HI[pt] && !(hov === pt || (cap && (pt === 'fan' || pt === 'lpshaft')) || G.flashP === pt)) return; hiPart(pt === 'fantip' ? 'fan' : pt, 0); });
@@ -6349,7 +6451,7 @@ function sceneUpdate(dt, t) {
   if (R === 'f2') { const x = SIM.f2.get(); G.pipeMat.emissiveIntensity = x.now / 2.5 * 1.6; const tk = prop('tank'); tk.userData.fluid.scale.y = Math.max(.01, 1 - x.usedNow / 22000); tk.userData.fluid.position.y = .5 * tk.userData.fluid.scale.y; G.alab[0] = { p: [5.9, 1.5, 1.7], t: `tank ${fmt(Math.max(0, 22000 - x.usedNow))} kg`, cls: '' }; G.alab[1] = { p: [.85, AXY + 1.6, .2], t: `flow ${fmt(x.now, 2)} kg/s`, cls: 'cold' }; }
   /* f5 hook reveal: where the push actually lands, module by module (forward in orange, backward in blue) */
   if (R === 'f5' && G.f5where === 'f5' + S.beat) { const s5 = 1 / 200; [[FANX + .1, .8 * FKN, `fan: forward, about ${fmt(Math.round(.8 * FKN / 5) * 5)} kN`, AXY + 1.6], [2.39, -190, 'turbine: backward', AXY - .55], [.58, 120, 'compressor: forward', AXY + .95], [1.6, 170, 'combustor: forward', AXY + .45], [3.4, -60, 'nozzle: backward', AXY - .95]].forEach(([x0, F, t, yy], i) => setArrow(i, [x0, yy, 0], [-F * s5, 0, 0], F > 0 ? '#ff4f00' : '#3f9cff', t, F > 0 ? 'acc' : 'cold')); }
-  else if (R === 'f5') { const x = SIM.f5.get(); sm.f5T = lerp(sm.f5T, x.T, .25); const m = mounts(sm.f5T); setArrow(0, [-.35, AXY + 1.85, 0], [0, m.A / 100 + Math.sign(m.A) * .15, 0], m.A >= 0 ? '#3f9cff' : '#ff9a3c', `front ${fmt(m.A, 1)} kN`, m.A >= 0 ? 'cold' : 'warm'); setArrow(1, [1.75, AXY + 1.4, 0], [0, m.B / 100 + .15, 0], '#3f9cff', `rear ${fmt(m.B, 1)} kN`, 'cold'); setArrow(2, [.9, AXY - .2, 0], [0, -.589 - .15, 0], '#f4f1ea', 'weight 58.9 kN'); setArrow(3, [-2.7, AXY, 0], [-(sm.f5T / 100 + .15), 0, 0], '#ff4f00', `thrust ${fmt(sm.f5T, 1)} kN`, 'acc'); }
+  else if (R === 'f5') { const x = SIM.f5.get(); sm.f5T = lerp(sm.f5T, x.T, .25); const m = mounts(sm.f5T); setArrow(0, [-.35, AXY + 1.85, 0], [0, m.A / 100 + Math.sign(m.A) * .15, 0], m.A >= 0 ? '#3f9cff' : '#ff9a3c', `front ${fmt(m.A, 1)} kN`, m.A >= 0 ? 'cold' : 'warm'); setArrow(1, [1.75, AXY + 1.4, 0], [0, m.B / 100 + .15, 0], '#3f9cff', `rear ${fmt(m.B, 1)} kN`, 'cold'); setArrow(2, [.9, AXY - .2, 0], [0, -WKN / 100 - .15, 0], '#f4f1ea', `weight ${NUM.W1} kN`); setArrow(3, [-2.7, AXY, 0], [-(sm.f5T / 100 + .15), 0, 0], '#ff4f00', `thrust ${fmt(sm.f5T, 1)} kN`, 'acc'); }
   if (R === 'f3') { const x = SIM.f3.get(), p = SIM.f3.params, P0 = [-1.47, AXY + p.r, -.05], s = 1 / 250; lpRate = .05; G.ring.visible = true; G.ring.scale.setScalar(p.r); G.ring.position.set(FANX + .02, AXY, 0); setArrow(1, P0, [x.c * s, 0, 0], '#3f9cff', 'air, c', 'cold'); setArrow(2, [P0[0] + x.c * s, P0[1], P0[2]], [0, 0, x.U * s], '#f4f1ea', '−U, my speed flipped'); setArrow(0, P0, [x.c * s, 0, x.U * s], '#ff9a3c', `w ${fmt(x.w, 0)} m/s, β ${fmt(x.beta, 1)}°`, 'warm'); const pit = 2 * PI / 18; G.spin.lp = lerp(G.spin.lp, Math.round(G.spin.lp / pit) * pit, .1); lpRate = 0; G.ring.visible = false; }
   G.arrows.slice(0, 3).forEach(a => { if (a) { a.userData.m.depthTest = !solo; a.renderOrder = solo ? 5 : 0; } });
   if (R === 'f4') { const x = SIM.f4.get(); sm.N4 = lerp(sm.N4, x.N, .2); lpRate = sm.N4 / 100 * 2; hpRate = sm.N4 / 100 * 3; G.comb.material.emissiveIntensity = .3 + 1.6 * Math.pow(sm.N4 / 100, 3); G.alab[0] = { p: [FANX, AXY + 1.95, .3], t: `fan ${fmt(x.N, 1)}%`, cls: '' }; G.alab[1] = { p: [1.6, AXY + .95, .3], t: `thrust ${fmt(x.thrust, 1)}%`, cls: 'warm' }; }
@@ -6361,15 +6463,15 @@ function sceneUpdate(dt, t) {
     const on = sl > .01 && sl < .99; ro.userData.capM.visible = on; ro.userData.capL.visible = on; G.rotorMat.clippingPlanes = on ? [new T3.Plane(new T3.Vector3(0, -1, 0), ro.position.y + sec.r + bl.position.y)] : [];
     G.alab.push({ p: [bl.position.x + .2, ro.position.y + sec.r + bl.position.y + .02, ro.position.z + .35], t: `slice ${fmt(sl * 100)}% · t ${fmt(x.tmax, 1)} mm`, cls: 'acc' }); G.alab.push({ p: [0, ro.position.y + 1.6, ro.position.z - .3], t: x.gap <= 0 ? 'RUB' : `gap ${fmt(x.gap, 2)} mm`, cls: x.gap <= 0 ? 'acc' : '' }); }
   if (R === 'f8') { const nz = prop('nozzle'), x = SIM.f8.get(), M = x.cur > 0 && isFinite(x.cur) ? x.cur : .05; const geo = nz.userData.m.geometry, pa = geo.attributes.position, ca = geo.attributes.color; for (let i = 0; i < pa.count; i++) { const xx = pa.getX(i) + 1.5, loc = xx < 1 ? Math.min(M, 1) * (.4 + .6 * xx) : (M > 1 ? 1 + (M - 1) * (xx - 1) / 2 : M * (1 - .3 * (xx - 1))); const [r, g2, b] = rampRGB(clamp(.08 + .22 * loc, 0, 1)); ca.setXYZ(i, r / 255, g2 / 255, b / 255); } ca.needsUpdate = true; const p = SIM.f8.params, xs = M > 1 ? 1 + Math.sqrt(Math.max(0, p.target - 1) / 1.4) : 1 - Math.sqrt(Math.max(0, p.target - 1) / 3.08); nz.userData.ring.position.x = xs - 1.5; const A = 1 + 1.4 * Math.pow(xs - 1, 2) * (xs > 1 ? 1 : 2.2); nz.userData.ring.scale.setScalar(.28 * Math.sqrt(A) / .4); G.alab[0] = { p: [nz.position.x + xs - 1.5, nz.position.y + .7, nz.position.z], t: `guess Mach ${isFinite(x.cur) && x.cur > 0 ? fmt(x.cur, 4) : 'invalid'}`, cls: 'acc' }; }
-  if (R === 'f13') { const tr = prop('terrain'), p = SIM.f13.params, W = tr.userData.W, Hh = tr.userData.H, U = G.terrMat.userData.u, hy = (x, y) => Math.min(1.6, (land(x, y) - 99) * .03); const bx = -W / 2 + p.x * W, bz = Hh / 2 - p.y * Hh, by = hy(p.x, p.y) + .09; const b = tr.userData.ball; b.position.set(lerp(b.position.x, bx, .25), lerp(b.position.y, by, .25), lerp(b.position.z, bz, .25)); tr.userData.wall.visible = !!p.wall; const D = 2 + 2 * p.x;
+  if (R === 'f13') { const tr = prop('terrain'), p = SIM.f13.params, W = tr.userData.W, Hh = tr.userData.H, U = G.terrMat.userData.u, hy = (x, y) => Math.min(1.6, (land(x, y) - 99) * .03); const bx = -W / 2 + p.x * W, bz = Hh / 2 - p.y * Hh, by = hy(p.x, p.y) + .09; const b = tr.userData.ball; b.position.set(lerp(b.position.x, bx, .25), lerp(b.position.y, by, .25), lerp(b.position.z, bz, .25)); tr.userData.wall.visible = !!p.wall; const D = TD(p.x), DS = 4.4 * TD(1) / 4;
     /* fog over the map while the learner is the optimiser; it lifts over about a second when they commit */
     const fog = S.beat === 0 && !FS.fog && !cap, seen = p.seen || [[p.x, p.y]]; U.uFog.value = S.rm ? +fog : lerp(U.uFog.value, +fog, .06); const sn = seen.slice(-24); U.uN.value = sn.length; sn.forEach((q, i) => U.uSeen.value[i].set(q[0], q[1], i === sn.length - 1 ? .075 : .055)); G.terrMat.opacity = 1;
     const tl = tr.userData.trail, dt2 = tr.userData.dots, list = fog || S.beat === 0 ? seen : (p.trail || []), sw = !fog && S.beat !== 0 && p.tmode === 'swarm';
     if (tl.userData.v !== p.tv + ':' + list.length + ':' + S.beat) { tl.userData.v = p.tv + ':' + list.length + ':' + S.beat; const pa = (sw ? dt2 : tl).geometry.attributes.position, K = sw ? 1 : 6; let n = 0; const put = (x, y) => { if (n < pa.count) pa.setXYZ(n++, -W / 2 + x * W, hy(x, y) + .03, Hh / 2 - y * Hh); }; list.forEach((q, i) => { if (!i || sw) return put(q[0], q[1]); const o = list[i - 1]; for (let k = 1; k <= K; k++) put(lerp(o[0], q[0], k / K), lerp(o[1], q[1], k / K)); }); pa.needsUpdate = true; (sw ? dt2 : tl).geometry.setDrawRange(0, n); tl.visible = !sw && n > 1; dt2.visible = sw; }
-    const e = tr.userData.eng; e.scale.setScalar(lerp(e.scale.x, D / 4.4, .2)); const cl = .5 + 1.1 * p.y; tr.userData.core.scale.y = lerp(tr.userData.core.scale.y, cl, .2); tr.userData.core.position.x = .55 + tr.userData.core.scale.y / 2;
-    G.alab[0] = { p: [e.position.x, e.position.y + D / 4.4 * 1.15 + .15, e.position.z + tr.position.z], t: `D ${fmt(D, 2)} m · OPR ${fmt(20 + 50 * p.y)} · index ${fmt(land(p.x, p.y), 2)}`, cls: 'acc' };
-    if (!ph) { G.alab.push({ p: [0, -.05, tr.position.z + Hh / 2 + .35], t: 'fan diameter 2 → 4 m', cls: '' }); G.alab.push({ p: [-W / 2 - .35, -.05, tr.position.z], t: 'pressure ratio 20 → 70', cls: '' }); }
-    if (p.wall && !ph) G.alab.push({ p: [-W / 2 + .7 * W, 1.9, tr.position.z - Hh / 2 + .3], t: 'wing limit · D 3.4 m', cls: 'acc' }); }
+    const e = tr.userData.eng; e.scale.setScalar(lerp(e.scale.x, D / DS, .2)); const cl = .5 + 1.1 * p.y; tr.userData.core.scale.y = lerp(tr.userData.core.scale.y, cl, .2); tr.userData.core.position.x = .55 + tr.userData.core.scale.y / 2;
+    G.alab[0] = { p: [e.position.x, e.position.y + D / DS * 1.15 + .15, e.position.z + tr.position.z], t: `D ${fmt(D, 2)} m · OPR ${fmt(20 + 50 * p.y)} · index ${fmt(land(p.x, p.y), 2)}`, cls: 'acc' };
+    if (!ph) { G.alab.push({ p: [0, -.05, tr.position.z + Hh / 2 + .35], t: `fan diameter ${fmt(TD(0), 1)} → ${fmt(TD(1), 1)} m`, cls: '' }); G.alab.push({ p: [-W / 2 - .35, -.05, tr.position.z], t: 'pressure ratio 20 → 70', cls: '' }); }
+    if (p.wall && !ph) G.alab.push({ p: [-W / 2 + .7 * W, 1.9, tr.position.z - Hh / 2 + .3], t: `wing limit · D ${fmt(F13.WING, 1)} m`, cls: 'acc' }); }
   if (R === 'f11') { const c = prop('cube'), x = SIM.f11.get(), p = SIM.f11.params; c.userData.cube.rotation.z = lerp(c.userData.cube.rotation.z, p.th * DEG, .3); const a = c.userData.cube.rotation.z, o = c.position, h = .25, s = 1 / 600, cs = Math.cos(a), sn = Math.sin(a); const n = (k, ux, uy, sig, lab) => { if (Math.abs(sig) < 1) return; const out = sig >= 0, L = Math.max(.05, Math.abs(sig) * s), dx = ux * cs - uy * sn, dy = ux * sn + uy * cs; const f = [o.x + dx * h, o.y + dy * h, o.z]; if (out) setArrow(k, f, [dx * L, dy * L, 0], '#ff9a3c', lab, 'warm'); else setArrow(k, [f[0] + dx * L, f[1] + dy * L, f[2]], [-dx * L, -dy * L, 0], '#3f9cff', lab, 'cold'); }; n(0, 1, 0, x.sxp, `σ ${fmt(x.sxp, 1)} MPa`); n(1, -1, 0, x.sxp, ''); n(2, 0, 1, x.syp, `σ ${fmt(x.syp, 1)}`); n(3, 0, -1, x.syp, '');
     /* shear drawn twice as long as pull, so 60 MPa reads; it vanishes on the principal faces, and the stage says so */
     const L = x.txy / 400; if (Math.abs(x.txy) >= 1.5) { const sh = (k, px, py, vx, vy, lab) => setArrow(k, [o.x + (px * cs - py * sn), o.y + (px * sn + py * cs), o.z + .27], [vx * cs - vy * sn, vx * sn + vy * cs, 0], '#f4f1ea', lab); sh(4, h + .05, -L / 2, 0, L, `τ ${fmt(x.txy, 1)}`); sh(5, -h - .05, L / 2, 0, -L, ''); sh(6, -L / 2, h + .05, L, 0, ''); sh(7, L / 2, -h - .05, -L, 0, ''); } else if (x.R > 1) G.alab.push({ p: [o.x, o.y - .5, o.z], t: `no shear at ${fmt(p.th, 1)}°: principal faces`, cls: 'acc' }); else G.alab.push({ p: [o.x, o.y - .5, o.z], t: 'same squeeze on every face', cls: 'cold' }); }
@@ -6618,7 +6720,7 @@ function capStage(cap, k, ph) {
   G.alab.length = 0; hideArrows(0); G.ring.visible = false; G.sonic.visible = false;
   const K = STAGE.st.capK, dn = capDone(K), T = [['1.70 m · 2,300 rpm: tip speed?', `${fmt(CAP.U, 1)} m/s · Mach ${fmt(CAP.mach, 2)}`], ['175 m/s inflow meets the tip', `tip feels Mach ${fmt(CAP.wm, 2)} at ${fmt(CAP.beta, 1)}°`], ['15 kg at 1.15 m, 2,300 rpm: pull?', `root pull ${fmt(CAP.F)} kN, about 100 tonnes`],
     ['45 cm² root, 50 MPa shear, limit 300', `von Mises ${fmt(CAP.vm)} MPa, under 300`], ['52 Hz at rest, S = 1.5, runs to 2,300 rpm', `fail: crossing at ${fmt(CAP.N2)} rpm · stiffen to 67 Hz`], ['τ = 1.5 s from 25% fan speed · rule 5 s', `fail: ${fmt(CAP.t95, 2)} s · approach idle 53%`],
-    ['β = 3, η = 30,000 flights: 1 in 1,000?', `retire at ${fmt(CAP.life)} flights`], ['waste 24.1/D² + 1.5 D MW', `best ${fmt(CAP.Dopt, 2)} m · 3.4 m costs ${fmt(CAP.cost)} kW`], ['titanium bore 120 mm, α = 2.9 mm²/s', `τ₁ ${fmt(CAP.tau)} s · soak ${fmt(CAP.soak)} min`]][K];
+    ['β = 3, η = 30,000 flights: 1 in 1,000?', `retire at ${fmt(CAP.life)} flights`], [`waste ${fmt(CAPA, 2)}/D² + ${fmt(F13.k, 2)} D MW`, `best ${fmt(CAP.Dopt, 2)} m · ${fmt(VAR.D, 1)} m costs ${fmt(CAP.cost)} kW`], ['titanium bore 120 mm, α = 2.9 mm²/s', `τ₁ ${fmt(CAP.tau)} s · soak ${fmt(CAP.soak)} min`]][K];
   if (!T) return; const P = { f1: [fx, fy - RT3 * k - .25, 0], f3: [fx, fy + 1.2 * k, .9], f4: [1.6 * k, fy + .9, .3], f6: [0, 1.45, 4.0], f7: [0, 1.6, 12.5], f11: [6.55, .45, 0], f13: [.45, 1.9, 10], f12: [-6, 1.3, -6] }[cr];
   if (cr === 'f1') { G.ring.visible = true; G.ring.scale.setScalar(RT3 * k); G.ring.position.set(fx, fy, 0); setArrow(0, [fx, fy + RT3 * k, 0], [0, 0, -CAP.U / 200], '#ff4f00', dn ? 'tip speed' : '?', 'acc'); }
   if (P) lab(P, dn ? T[1] : T[0], dn || K === 4 || K === 5 ? 'acc' : '');
@@ -6630,20 +6732,23 @@ function capStage(cap, k, ph) {
    ================================================================ */
 function predictsOf(id) { const L2 = L[id], out = []; [L2.hook, L2.intu, L2.eng, L2.maths, L2.deeper].forEach(a => (a || []).forEach(b => { if (b[0] === 'predict') out.push(b[2]); })); return out; }
 function allBlocks(id) { const L2 = L[id]; return [].concat(L2.hook, L2.intu, L2.eng, L2.maths, L2.deeper); }
-/* f1 tip/mach, f5 A/B, f3 w/beta and f9 m11 follow JetRef's fan diameter and take-off thrust (Lane 2a; old values in the PR) */
+/* f1 tip/mach, f5 A/B, f3 w/beta and f9 m11 follow JetRef's fan diameter and take-off thrust (Lane 2a; old values in the PR).
+   Lane 2b (old values and an independent referee in the PR): f2 follows JetRef's take-off and cruise fuel flows; f5 A/B/zero
+   its engine mass; f3 hub/mid its hub radius (fanHubTip) and mid-span; f13 Dopt/fopt its cruise point, with the toy penalty
+   set so the optimum is today's fan; f11 its blade mass and CG radius (the root pull). Tolerances unchanged. */
 const GOLD = [
   ['f1', 'tip', 383.90], ['f1', 'mach', 1.1281], ['f1', 'omega', 272.27], ['f1', 'cfm', 420.0, .005],
-  ['f2', 'total', 19980], ['f2', 'share', 1.50, .005], ['f2', 'five', 14940],
-  ['f5', 'A', -111.83, .002], ['f5', 'B', 170.73, .002], ['f5', 'zero', 73.58, .002],
-  ['f3', 'w', 419.86], ['f3', 'beta', 66.12], ['f3', 'hub', 35.78], ['f3', 'mid', 321.0],
+  ['f2', 'total', 17854.68], ['f2', 'share', 1.7313, .005], ['f2', 'five', 13424.52],
+  ['f5', 'A', -111.00, .002], ['f5', 'B', 171.28, .002], ['f5', 'zero', 75.35, .002],
+  ['f3', 'w', 419.86], ['f3', 'beta', 66.12], ['f3', 'hub', 34.12], ['f3', 'mid', 301.94],
   ['f4', 't95', 4.927], ['f4', 'th80', 51.2], ['f4', 'teaNow', 56.73], ['f4', 'teaLater', 56.07],
   ['f6', 'm1', 25], ['f6', 'm2', .3333], ['f6', 'f2600', 80.10], ['f6', 'eo2', 2276.8], ['f6', 'ruler', 13.05, .002],
   ['f7', 'b10', 9446.2], ['f7', 'b001', 2000.3], ['f7', 'bayes', 9.016], ['f7', 'bayes100', 50.0],
   ['f9', 'T', 218.808], ['f9', 'p', 23842], ['f9', 'rho', .37960], ['f9', 'm11', 1.301], ['f9', 'rho5', .7361],
   ['f10', 'steady', .4975, .012], ['f10', 'reslam', -.870, .002], ['f10', 'clears', 2.12, .002],
   ['f8', 'lo', .3059038342, 1e-8], ['f8', 'hi', 2.1971981217, 1e-8], ['f8', 'first', 2.2222222], ['f8', 'n2', 5, 0], ['f8', 'n05', 8, 0],
-  ['f13', 'Dopt', 3.001], ['f13', 'fopt', 6.752], ['f13', 'glob', 100.0], ['f13', 'ff', 101.0, .0005], ['f13', 'yw', .49, .01], ['f13', 'fw', 100.20, .0005],
-  ['f11', 's1', 237.65], ['f11', 's2', -15.15, .002], ['f11', 'tmax', 126.40], ['f11', 'th', 14.17, .002], ['f11', 'vm', 245.57], ['f11', 'ring', 892.3, .002],
+  ['f13', 'Dopt', 2.820], ['f13', 'fopt', 4.278], ['f13', 'glob', 100.0], ['f13', 'ff', 101.0, .0005], ['f13', 'yw', .49, .01], ['f13', 'fw', 100.20, .0005],
+  ['f11', 's1', 220.90], ['f11', 's2', -16.30, .002], ['f11', 'tmax', 118.60], ['f11', 'th', 15.20, .002], ['f11', 'vm', 229.48], ['f11', 'ring', 892.3, .002],
   ['f12', 't15', .05699], ['f12', 't100', 253.3], ['f12', 'centre', 328.3, .002], ['f12', 'stable', .5]
 ];
 function selfTest() {
@@ -6668,8 +6773,8 @@ function selfTest() {
     }); add('Lesson completeness', !bad.length, bad.join('; ') || 'all 13 lessons complete'); }
     /* Golden numbers */
     { const bad = []; const G2 = {}; ORDER.forEach(id => { G2[id] = SIM[id].golden(); }); GOLD.forEach(([id, k, v, tol]) => { const got = G2[id][k]; const t = tol == null ? .001 : tol; const ok = t === 0 ? got === v : Math.abs(got - v) <= t * Math.max(Math.abs(v), 1e-9) + (t < 1e-6 ? t : 0); if (!ok) bad.push(`${id}.${k} ${got} vs ${v}`); });
-      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.684], ['idle', 52.48], ['life', 3000.5], ['Dopt', 3.180], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
-      add('Golden numbers', !bad.length, bad.join('; ') || GOLD.length + 14 + ' values'); }
+      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.684], ['idle', 52.48], ['life', 3000.5], ['Dopt', 3.692], ['cost', 39.18], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
+      add('Golden numbers', !bad.length, bad.join('; ') || GOLD.length + 15 + ' values'); }
     /* Try-it checkers */
     { const bad = []; ORDER.forEach(id => L[id].tries.forEach((t, k) => {
       if (['choice', 'cell', 'basin', 'alpha', 'multi'].includes(t.kind) || (t.kind === 'stage' && t.ans == null && !t.ok)) {
@@ -6679,7 +6784,7 @@ function selfTest() {
         if (t.kind === 'alpha' && checkTry(id, k, .2).right) bad.push(id + '.' + k + ' alpha .2');
         return;
       }
-      const ans = t.ok ? 14.17 : t.ans != null ? t.ans : (t.lo + t.hi) / 2;
+      const ans = t.ok ? 15.20 : t.ans != null ? t.ans : (t.lo + t.hi) / 2;
       if (!checkTry(id, k, ans).right) bad.push(id + '.' + k + ' ans');
       const up = t.lo != null ? t.hi + (t.hi - (t.lo + t.hi) / 2) * .1 + Math.abs(t.hi) * .1 : t.abs != null ? ans + t.abs * 1.1 + 1e-9 : ans + Math.abs(ans) * (t.rel || .02) * 1.1;
       if (!t.ok && checkTry(id, k, up).right) bad.push(id + '.' + k + ' 1.1x');

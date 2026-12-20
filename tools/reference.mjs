@@ -16,7 +16,8 @@
      node tools/reference.mjs --check   drift test (writes nothing): recompute the model entries and compare them,
                                         exactly after rounding to each key's sig; every value has a source; no
                                         orphan or missing keys; cited values are numbers or explicitly PENDING;
-                                        conventions equal JetGas; reference.js carries the same data.
+                                        conventions equal JetGas, or (esn011.design.*) carry a derivation note and a
+                                        GLOSSARY.md entry; reference.js carries the same data.
 */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -167,7 +168,19 @@ export function check() {
   /* conventions follow JetGas */
   const conv = { 'const.LHV': G.LHV / 1e6, 'const.R': G.R, 'const.cp_cold': G.COLD.cp, 'const.gamma_cold': G.COLD.gamma, 'const.cp_hot': G.HOT.cp, 'const.gamma_hot': G.HOT.gamma, 'const.rho_fuel': G.RHO_FUEL };
   for (const [k, v] of Object.entries(conv)) { if (!sv[k] || sv[k].value !== v) bad(`${k}: ${sv[k] && sv[k].value} but JetGas has ${v}`); else ok(); }
-  for (const [k, e] of Object.entries(sv)) if (e.source && e.source.kind === 'convention' && !(k in conv)) bad(`${k}: convention not tied to JetGas in tools/reference.mjs`);
+  /* a convention is either a JetGas constant (above) or an ESN 011 design value no public source gives (Lane 2b, owner
+     decision 2026-12-20): that one must say how it was derived (source.note) and point to its GLOSSARY.md entry, which
+     must exist */
+  const glossary = readFileSync(P('kit/reference/GLOSSARY.md'), 'utf8');
+  for (const [k, e] of Object.entries(sv)) {
+    if (!e.source || e.source.kind !== 'convention' || k in conv) continue;
+    const anchor = (/^GLOSSARY\.md#([a-z0-9-]+)/.exec(e.source.ref) || [])[1];
+    if (!/^esn011\.design\./.test(k)) bad(`${k}: convention not tied to JetGas in tools/reference.mjs`);
+    else if (!e.source.note || e.source.note.length < 40) bad(`${k}: an ESN 011 convention must say how it was derived (source.note)`);
+    else if (!anchor || !glossary.includes(`{#${anchor}}`)) bad(`${k}: an ESN 011 convention must point to a GLOSSARY.md entry (ref "GLOSSARY.md#<anchor>")`);
+    else if (!glossary.includes('`' + k + '`')) bad(`${k}: GLOSSARY.md does not list it`);
+    else ok();
+  }
   /* reference.js carries the same table */
   const inJs = dataInJs(readFileSync(P(JS), 'utf8'));
   if (JSON.stringify(inJs) !== JSON.stringify(stored)) bad(`${JS}: data block differs from ${OUT}`); else ok();

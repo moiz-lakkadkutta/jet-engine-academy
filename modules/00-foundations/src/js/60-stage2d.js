@@ -68,7 +68,7 @@ const D2 = {
     const x = SIM.f1.get(), p = SIM.f1.params, E = ENGINES[p.eng] || ENGINES.ours, R = E.D / 2, sc = 150 / Math.max(R, .9);
     const rr = p.r * sc, rs = x.rSonic * sc, ang = (st.t || 0) * Math.min(p.rpm / 60, 2) * 2 * PI;
     let s = `<circle cx="0" cy="0" r="${n1(R * sc + 8)}" fill="none" stroke="${INK3}" stroke-width="${2 * k}"/>`;
-    for (let i = 0; i < 18; i++) { const a = ang + i * 2 * PI / 18; const pts = [[45, -6], [R * sc, -10], [R * sc, 10], [45, 6]].map(([u, v]) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)]); s += `<path data-part="${'fantip'}" class="pt" d="M${pts.map(q => n1(q[0]) + ' ' + n1(q[1])).join('L')}Z" fill="${p.rpm / 60 > 2 ? '#a7adb555' : '#a7adb5'}"/>`; }
+    for (let i = 0; i < ENG.nFan; i++) { const a = ang + i * 2 * PI / ENG.nFan; const pts = [[45, -6], [R * sc, -10], [R * sc, 10], [45, 6]].map(([u, v]) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)]); s += `<path data-part="${'fantip'}" class="pt" d="M${pts.map(q => n1(q[0]) + ' ' + n1(q[1])).join('L')}Z" fill="${p.rpm / 60 > 2 ? '#a7adb555' : '#a7adb5'}"/>`; }
     if (p.rpm / 60 > 2) s += `<circle r="${n1(R * sc)}" fill="#a7adb522"/>`;
     s += `<circle r="45" fill="#2f353f" stroke="${INK2}" stroke-width="${1.5 * k}"/>`;
     if (rs < R * sc) s += `<circle r="${n1((rs + R * sc) / 2)}" fill="none" stroke="${WARM}" stroke-width="${n1(R * sc - rs)}" opacity=".35"/>` + T(0, -R * sc - 22 * k, 'faster than sound beyond here', k, 'middle', '', WARM);
@@ -88,7 +88,7 @@ const D2 = {
     const arrowF = (px, py, F, dir, col, lab) => { const L = Math.max(15, Math.abs(F) * sc); const sg = F >= 0 ? 1 : -1; if (dir === 'v') return ARW(px, py, px, py - sg * L, col, k) + T(px + 10 * k, py - sg * L / 2, lab, k, 'start', 'mono', col); return ARW(px, py, px + sg * L, py, col, k) + T(px + sg * L / 2, py - 12 * k, lab, k, 'middle', 'mono', col); };
     s += arrowF(mA[0], mA[1], x.A, 'v', x.A >= 0 ? COLD : WARM, `front ${fmt(x.A, 1)} kN`);
     s += arrowF(mB[0], mB[1], x.B, 'v', COLD, `rear ${fmt(x.B, 1)} kN`);
-    s += ARW(cg[0], cg[1], cg[0], cg[1] + 58.9, INK, k) + T(cg[0] + 10 * k, cg[1] + 40, 'weight 58.9 kN', k, 'start', 'mono', INK);
+    s += ARW(cg[0], cg[1], cg[0], cg[1] + WKN, INK, k) + T(cg[0] + 10 * k, cg[1] + 40, `weight ${NUM.W1} kN`, k, 'start', 'mono', INK);
     s += ARW(120, ty, 120 - Math.max(15, x.T), ty, ACC, k) + T(120 - Math.max(15, x.T) / 2 - 10, ty - 14 * k, `thrust ${fmt(x.T, 1)} kN`, k, 'middle', 'mono', ACCT);
     if (Math.abs(x.H) > 0) s += ARW(mA[0], mA[1] - 30, mA[0] + Math.max(15, x.H * .5), mA[1] - 30, INK2, k, 2);
     s += `<line x1="100" y1="${ty}" x2="480" y2="${ty}" stroke="${INK3}" stroke-dasharray="${5 * k} ${5 * k}" stroke-width="${k}"/>`;
@@ -103,7 +103,7 @@ const D2 = {
     s += `<path d="M30 0 A30 30 0 0 1 ${n1(30 * Math.cos(a))} ${n1(30 * Math.sin(a))}" fill="none" stroke="${INK2}" stroke-width="${1.5 * k}"/>` + T(40, 30, `β ${fmt(x.beta, 1)}°`, k, 'start', 'mono', INK);
     const { up, lo } = secPts(.06); const foil = (cx, cy, rot, col, op) => `<path d="M${up.concat(lo.slice().reverse()).map(([u, v]) => { const X = (u - .5) * 120, Y = -v * 120; return n1(cx + X * Math.cos(rot) - Y * Math.sin(rot)) + ' ' + n1(cy + X * Math.sin(rot) + Y * Math.cos(rot)); }).join('L')}Z" fill="${col}" opacity="${op}"/>`;
     s += foil(220, 120, a, '#c9ced4', .9) + T(220, 205, 'the blade section, lined up with w', k, 'middle', '', INK2);
-    s += foil(220, 120, Math.atan2(tri(.45, SIM.f3.params.rpm, x.c).U, x.c), '#c9ced4', .25);
+    s += foil(220, 120, Math.atan2(tri(ENG.rHub, SIM.f3.params.rpm, x.c).U, x.c), '#c9ced4', .25);
     s += T(0, 250, `twist from hub to tip: ${fmt(x.tip.beta - x.hub.beta, 1)}°`, k, 'start', 'mono', INK2);
     return { vb: [-60, -40, 400, 310], svg: s };
   },
@@ -161,8 +161,8 @@ const D2 = {
     let s = `<image href="${D2._img}" x="0" y="0" width="400" height="300" preserveAspectRatio="none" opacity="${st.fog ? .15 : .9}"/>`;
     if (p.wall) s += `<rect x="${X(.7)}" y="0" width="${X(.3)}" height="300" fill="#0c0f1499"/><line x1="${X(.7)}" x2="${X(.7)}" y1="0" y2="300" stroke="${ACC}" stroke-width="${2 * k}"/>`;
     const tl = (st.fog || S.beat === 0 ? p.seen : p.trail) || []; if (tl.length > 1 && (S.beat === 0 || p.tmode !== 'swarm')) s += `<polyline points="${tl.map(q => n1(X(q[0])) + ',' + n1(Y(q[1]))).join(' ')}" fill="none" stroke="${INK}" stroke-width="${1.5 * k}"/>`; else if (S.beat && p.tmode === 'swarm') s += tl.map(q => `<circle cx="${n1(X(q[0]))}" cy="${n1(Y(q[1]))}" r="${3 * k}" fill="${INK}"/>`).join('');
-    s += `<circle cx="${n1(X(p.x))}" cy="${n1(Y(p.y))}" r="${7 * k}" fill="${ACC}"/>` + T(0, 330, `D ${fmt(2 + 2 * p.x, 2)} m · OPR ${fmt(20 + 50 * p.y, 1)} · index ${fmt(land(p.x, p.y), 2)}`, k, 'start', 'mono', INK);
-    const D = 2 + 2 * p.x; s += `<g transform="translate(460 120)"><ellipse cx="0" cy="0" rx="${n1(14 * D)}" ry="${n1(14 * D)}" fill="none" stroke="${INK2}" stroke-width="${2 * k}"/><circle r="12" fill="#5b616b"/></g>` + T(460, 200, 'fan grows with D', k, 'middle', '', INK2);
+    s += `<circle cx="${n1(X(p.x))}" cy="${n1(Y(p.y))}" r="${7 * k}" fill="${ACC}"/>` + T(0, 330, `D ${fmt(TD(p.x), 2)} m · OPR ${fmt(20 + 50 * p.y, 1)} · index ${fmt(land(p.x, p.y), 2)}`, k, 'start', 'mono', INK);
+    const D = TD(p.x); s += `<g transform="translate(460 120)"><ellipse cx="0" cy="0" rx="${n1(14 * D)}" ry="${n1(14 * D)}" fill="none" stroke="${INK2}" stroke-width="${2 * k}"/><circle r="12" fill="#5b616b"/></g>` + T(460, 200, 'fan grows with D', k, 'middle', '', INK2);
     return { vb: [-10, -10, 560, 360], svg: s };
   },
   f11: (st, k) => {

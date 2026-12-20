@@ -179,9 +179,10 @@ function landImage(w, h, wall, fog) {
   g.putImageData(im, 0, 0); return cv;
 }
 function mapPlot(host, h) {
-  const pl = new Plot(host, { h, xr: [2, 4], yr: [20, 70], xt: 'fan diameter D (m)', yt: 'pressure ratio', pad: [26, 16, 42, 46], xticks: [2, 2.5, 3, 3.5, 4], yticks: [20, 30, 40, 50, 60, 70], fy: v => fmt(v) });
-  pl.px = x => pl.x(2 + 2 * x); pl.py = y => pl.y(20 + 50 * y); pl.ux = X => (pl.ix(X) - 2) / 2; pl.uy = Y => (pl.iy(Y) - 20) / 50;
-  pl.bg = () => { const key = 'map'; if (!LANDIMG[key]) LANDIMG[key] = landImage(160, 120); const g = pl.g; const x0 = pl.x(2), x1 = pl.x(4), y0 = pl.y(70), y1 = pl.y(20); g.save(); g.imageSmoothingEnabled = true; g.globalAlpha = .9; g.drawImage(LANDIMG[key], x0, y0, x1 - x0, y1 - y0); g.restore(); };
+  const d0 = TD(0), d1 = TD(1), ticks = []; for (let t = Math.ceil(d0 * 2) / 2; t <= d1 + 1e-9; t += .5) ticks.push(t);
+  const pl = new Plot(host, { h, xr: [d0, d1], yr: [20, 70], xt: 'fan diameter D (m)', yt: 'pressure ratio', pad: [26, 16, 42, 46], xticks: ticks, yticks: [20, 30, 40, 50, 60, 70], fy: v => fmt(v) });
+  pl.px = x => pl.x(TD(x)); pl.py = y => pl.y(20 + 50 * y); pl.ux = X => TX(pl.ix(X)); pl.uy = Y => (pl.iy(Y) - 20) / 50;
+  pl.bg = () => { const key = 'map'; if (!LANDIMG[key]) LANDIMG[key] = landImage(160, 120); const g = pl.g; const x0 = pl.x(d0), x1 = pl.x(d1), y0 = pl.y(70), y1 = pl.y(20); g.save(); g.imageSmoothingEnabled = true; g.globalAlpha = .9; g.drawImage(LANDIMG[key], x0, y0, x1 - x0, y1 - y0); g.restore(); };
   return pl;
 }
 INST.f13 = host => {
@@ -201,7 +202,7 @@ INST.f13 = host => {
   btn(r, '', 'again', () => { stop(); reset(); }, 'ib').setAttribute('aria-label', 'Reset the run');
   const tw = el('div', 't13'); r.appendChild(tw);
   toggle(tw, 'Momentum', mom, v => { mom = v; reset(); });
-  const wt = toggle(tw, 'Wing limit', wall, v => { wall = v; P.wall = v; reset(); }); wt.title = 'Fan no bigger than 3.4 m';
+  const wt = toggle(tw, 'Wing limit', wall, v => { wall = v; P.wall = v; reset(); }); wt.title = `Fan no bigger than ${fmt(F13.WING, 1)} m`;
   const clip = p => [clamp(p[0], 0, wall ? .7 : 1), clamp(p[1], 0, 1)];
   const consider = p => { const f = land(p[0], p[1]); if (!best || f < best[2]) best = [p[0], p[1], f]; };
   function reset() { path = [start.slice()]; vel = [0, 0]; swarm = null; gen = 0; tests = 1; best = null; consider(start); upd(); }
@@ -219,13 +220,13 @@ INST.f13 = host => {
     const kids = Array.from({ length: 16 }, (_, i) => { const m = keep[i % 8]; return clip([m[0] + (rr() * 2 - 1) * sp, m[1] + (rr() * 2 - 1) * sp]); });
     swarm = keep.concat(kids); tests += 24; swarm.forEach(consider); gen++; return true;
   }
-  const hd = handle(pl, { label: 'Start flag', pos: () => [pl.px(start[0]), pl.py(start[1])], drag: (X, Y) => { start = clip([clamp(pl.ux(X), 0, 1), clamp(pl.uy(Y), 0, 1)]); reset(); }, key: (dx, dy) => { start = clip([start[0] + dx * .01, start[1] + dy * .01]); reset(); }, valtext: () => `D ${fmt(2 + 2 * start[0], 2)} m, OPR ${fmt(20 + 50 * start[1], 1)}` });
+  const hd = handle(pl, { label: 'Start flag', pos: () => [pl.px(start[0]), pl.py(start[1])], drag: (X, Y) => { start = clip([clamp(pl.ux(X), 0, 1), clamp(pl.uy(Y), 0, 1)]); reset(); }, key: (dx, dy) => { start = clip([start[0] + dx * .01, start[1] + dy * .01]); reset(); }, valtext: () => `D ${fmt(TD(start[0]), 2)} m, OPR ${fmt(20 + 50 * start[1], 1)}` });
   function upd() {
     if (best) { P.x = best[0]; P.y = best[1]; if (wall) TRY_F13.wallBest = { x: best[0], y: best[1] }; }
     /* the stage draws the same run on the terrain */
     P.trail = method === 'gd' ? path : (swarm || []); P.tmode = method; P.tv = (P.tv || 0) + 1; P.seen = null;
     ro.set('b', best ? fmt(best[2], 2) : '–');
-    cap.innerHTML = `${fmt(tests)} design${tests === 1 ? '' : 's'} tested<br>best at D ${best ? fmt(2 + 2 * best[0], 2) : '–'} m · OPR ${best ? fmt(20 + 50 * best[1], 1) : '–'}`;
+    cap.innerHTML = `${fmt(tests)} design${tests === 1 ? '' : 's'} tested<br>best at D ${best ? fmt(TD(best[0]), 2) : '–'} m · OPR ${best ? fmt(20 + 50 * best[1], 1) : '–'}`;
     pl.draw((p, g2, c) => {
       p.bg();
       if (wall) { g2.save(); g2.fillStyle = '#0c0f1499'; g2.fillRect(p.px(.7), p.py(1), p.px(1) - p.px(.7), p.py(0) - p.py(1)); g2.strokeStyle = c.acc; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(p.px(.7), p.py(0)); g2.lineTo(p.px(.7), p.py(1)); g2.stroke(); g2.restore(); p.label('wing limit', p.px(.7) - 6, p.py(.95), c.accT, 'right', { bg: '#0c0f14cc' }); }
@@ -233,7 +234,7 @@ INST.f13 = host => {
       else if (swarm) swarm.forEach(q => { g2.fillStyle = '#f4f1ea'; g2.beginPath(); g2.arc(p.px(q[0]), p.py(q[1]), 3, 0, 2 * PI); g2.fill(); });
       if (best) { g2.fillStyle = '#ff4f00'; g2.beginPath(); g2.arc(p.px(best[0]), p.py(best[1]), 6, 0, 2 * PI); g2.fill(); }
       g2.strokeStyle = '#f4f1ea'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(p.px(start[0]), p.py(start[1])); g2.lineTo(p.px(start[0]), p.py(start[1]) - 18); g2.stroke(); g2.fillStyle = '#f4f1ea'; g2.fillRect(p.px(start[0]), p.py(start[1]) - 18, 10, 7);
-      p.setAlt(`Design map. ${method === 'gd' ? 'Downhill steps' : 'Swarm'}: best fuel-burn index ${best ? fmt(best[2], 2) : 'none'} after ${tests} designs, at D ${best ? fmt(2 + 2 * best[0], 2) : '–'} m.`);
+      p.setAlt(`Design map. ${method === 'gd' ? 'Downhill steps' : 'Swarm'}: best fuel-burn index ${best ? fmt(best[2], 2) : 'none'} after ${tests} designs, at D ${best ? fmt(TD(best[0]), 2) : '–'} m.`);
     });
     hd.place(); poke();
   }
@@ -254,7 +255,7 @@ INST.f11 = host => {
   const cw = el('div', 'nc'); host.appendChild(cw);
   g = ctl(host, 'nc');
   const sx = mk('σx', 'sx', -300, 600, 2.5, 'MPa', 'σ<sub>x</sub>'), sy = mk('σy', 'sy', -300, 600, 2.5, 'MPa', 'σ<sub>y</sub>'), st = mk('τ', 't', -200, 200, 2.5, 'MPa');
-  const PRE = { root: [222.5, 0, 60], pull: [400, 0, 0], twist: [0, 0, 150], water: [-100, -100, 0] };
+  const PRE = { root: [SX11, 0, 60], pull: [400, 0, 0], twist: [0, 0, 150], water: [-100, -100, 0] };
   const pc = segChips(cw, [['root', 'Blade root'], ['pull', 'Pure pull'], ['twist', 'Pure twist'], ['water', 'Deep water']], 'root', k => apply(k));
   function apply(k) { const [a, b, t] = PRE[k]; Object.assign(P, { sx: a, sy: b, t, th: 0 }); sx.set(a, true); sy.set(b, true); st.set(t, true); sT.set(0, true); pc.set(k); upd(); }
   function upd() {
