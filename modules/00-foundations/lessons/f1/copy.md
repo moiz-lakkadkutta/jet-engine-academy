@@ -2,6 +2,17 @@
 
 Generated from the unit as built: the Watch from lesson.js (numbers as the learner sees them), the unit page and the Do from the browser. Practise problems are generated; their wording lives in skills.js (contexts, step labels, hints, wrong-answer messages, sense lines).
 
+## Sign-off
+
+**Frozen: 2026-12-20, at commit 9c05b4d.** The owner signed off: "f1: ok, 1 keep, 2 yes, 3 keep, 4 yes". From here on, change no learner-visible text without an owner OK relayed by the conductor.
+
+| # | Open question | Owner's answer |
+|---|---|---|
+| 1 | Three topics (units, rearranging, tan⁻¹) in one Watch | Keep: one Watch |
+| 2 | The Do retitled "refuel the 767 right", with fresh numbers at Montreal | Yes |
+| 3 | N1 %: 100 % = 2,560 rpm from the GEnx-1B, used as ESN 011's class reference | Keep |
+| 4 | Words: "dripsticks", "delivery note", "density" | Yes |
+
 ## Watch
 | Where | Kind | Text |
 |---|---|---|

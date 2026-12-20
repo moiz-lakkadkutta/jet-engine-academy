@@ -26,3 +26,4 @@ line up with the later lines. Read the brief's time as "about 43 min incl. readi
 - 21:06 design review 5 (unit's own): 8/7/7/8/8; fixes: board word labels in the unit face, home buttons aligned, step 6/7/1 label fixes; final score started
 - 22:58 design review 6 (unit's own): 7/7/7/8/7; its unit-side list fixed (step 6, dripstick, beta label, reveal motion). Scores recorded in panel.md; stopping the design loop at 6 reviews
 - 23:25 rebased on main a7820b1 (P1a-gate). qa lessons --unit f1: fixed M1C-01 (answers in pictures, steps 5, 7, 13), M1C-05 (draws widened: factor, spin, angle), M1C-06 (guess whyNot), M1C-07 (ρ, ω, formula letters in the key), M1C-12 (upside down, sideways, slip). Left: REVIEW_SKILLS_MISSING (docs/lessons/review/index.html, conductor's file)
+- 23:48 owner sign-off relayed: copy frozen at 9c05b4d (1 keep, 2 yes, 3 keep, 4 yes). Holding for voice.
