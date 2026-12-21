@@ -34,7 +34,8 @@
   .item.design input[type=range]{accent-color:var(--s-ink)}
   @media (min-width:900px){.item.design .slider{position:static}}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
-  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);width:100%;align-self:stretch;box-sizing:border-box}
+  ol.parts{width:100%;align-self:stretch;box-sizing:border-box}   /* one left edge for every block on the home (design review) */
   section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
   section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
   .mount{display:flex;justify-content:center}
@@ -65,6 +66,7 @@
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
 <script src="calc.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
 <script src="pics/common.js"></script>
 <script src="pics/do.js"></script>
 </head>

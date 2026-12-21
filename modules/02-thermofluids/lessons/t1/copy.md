@@ -11,7 +11,9 @@
   5. Enthalpy is named in step 6.
 - **Frozen at commit 61e776a.** That commit applies the owner's 650 edit. Learner text is frozen from here, apart from changes the owner relays.
 
-### Copy changed after the signed table (5503343) and before the freeze, for the owner to confirm
+### Copy changed after the signed table (5503343) and before the freeze
+
+**Owner confirmed on 2026-12-21 ("t1 ok"), relayed by team-lead.**
 
 The #48 lessons gate needed these. Its banned words include "drop", "drops" and "slip", every choice question needs a hint, the formula skill needs at least 8 items, and every sense range must contain all its answers. The rest are design fixes.
 

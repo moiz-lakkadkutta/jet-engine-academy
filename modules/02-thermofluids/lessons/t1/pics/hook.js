@@ -35,7 +35,7 @@ const ENG = (() => {
     <text x="62" y="58" class="k">compressor</text><text x="238" y="106" class="k">combustor</text><text x="356" y="88" class="k">turbine</text>
     <text x="0" y="56" class="cold">${f(T.T2C)} °C</text><line x1="0" y1="190" x2="36" y2="190" class="ln2" marker-end="url(#t1ah)"/><text x="0" y="182" class="k sm">air</text></g>
   <g data-at="1"><path d="M150 230L130 280M300 230L320 280M110 280L340 280" class="ln2"/><text x="350" y="276" class="k sm">test stand, take-off power</text></g>
-  <g data-at="2"><line x1="232" y1="66" x2="232" y2="132" class="a"/><circle cx="232" cy="134" r="4.5" style="fill:var(--ink)"/><text x="176" y="80" class="a">probe</text></g>
+  <g data-at="2"><line x1="232" y1="66" x2="232" y2="132" class="a"/><circle cx="232" cy="134" r="4.5" style="fill:var(--ink)"/><text x="222" y="80" class="a" text-anchor="end">probe</text></g>
   <g data-at="3"><path d="M40 70L40 168L230 150L230 118Z" fill="url(#t1band)" opacity=".75"/><text x="242" y="58" class="big hot">${f(T.T3C)} °C</text></g>
   <g data-at="4"><path d="M262 145c-6-10 2-16 6-24 2 8 8 10 6 18 4-4 4-8 3-12 6 6 8 14 4 18z" style="fill:var(--temp-4)"/><text x="244" y="186" class="k sm">fire: still ahead</text></g>`;
 })();
@@ -48,8 +48,8 @@ P.myth = P.svg(460, 300, 'Two myths. A pump: the piston rubs all along the barre
   <g data-at="0"><rect x="70" y="60" width="56" height="180" rx="4" class="ln"/><rect x="73" y="126" width="50" height="9" class="metal"/><line x1="98" y1="40" x2="98" y2="126" class="ln"/><line x1="56" y1="40" x2="140" y2="40" class="ln"/></g>
   <g data-at="1"><path d="M140 66v168" class="dash"/><text x="148" y="100" class="k sm">piston rubs</text><text x="148" y="120" class="k sm">all along</text></g>
   <g data-at="2"><rect x="73" y="190" width="50" height="47" fill="url(#t1glow2)"/><text x="148" y="214" class="hot sm">hottest:</text><text x="148" y="234" class="hot sm">squeezed most</text></g>
-  <g data-at="3"><rect x="300" y="86" width="64" height="168" rx="30" class="ln"/><rect x="322" y="66" width="20" height="22" class="ln2"/><text x="282" y="282" class="k sm">a full dive tank</text>
-    <g class="th">${P.thermo(404, 230, 120, .3, '--temp-1', { fid: 'tf' })}</g><text x="292" y="52" class="k sm">still full, cools</text></g>
+  <g data-at="3"><rect x="300" y="86" width="64" height="168" rx="30" class="ln"/><rect x="322" y="66" width="20" height="22" class="ln2"/><text x="282" y="28" class="k sm">a full dive tank</text>
+    <g class="th">${P.thermo(404, 230, 120, 293.15, { fid: 'tf', max: T.thWarm })}</g><text x="292" y="52" class="k sm">still full, cools</text></g>
   <g data-at="4"><text x="20" y="290" class="a">doing the squeezing heats it</text></g>`,
   { defs: '<linearGradient id="t1glow2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--temp-3)"/><stop offset="1" style="stop-color:var(--temp-3);stop-opacity:0"/></linearGradient>',
     css: `.tf{transform-box:fill-box;transform-origin:50% 100%}[data-at="3"].at .tf{animation:t1cool 3.5s ease-in-out both}
