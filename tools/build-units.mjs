@@ -14,6 +14,8 @@
        every kit file the unit loads; drops the resolver (kit/lesson/paths.js: no document.write, no runtime override)
        and writes UNIT_BASE for the units/ depth in a static JetLessonPaths;
      - resolves data-unit-href links at build time, and turns links to watch.html into #watch;
+     - takes the unit's concept (Back goes to the module page at #c=<concept>): window.LESSON.concept in lesson.js, else
+       the unit id when it is a concept of the module (see moduleOf);
      - drops the Google Fonts links and embeds the subset WOFF2 faces in kit/fonts/ as data: URLs (§13 "Fonts embedded");
      - adds the theme pre-paint snippet (first in <head>, DESIGN.md §2), JetTheme, JetStory, JetConcepts and JetCourse
        (the course bar's links carry #jp=…&deck=…).
@@ -92,7 +94,13 @@ function moduleOf(dir, id) {
   const folder = dir.replace(/\/lessons\/.*$/, '');
   const pg = Course.SEQUENCE.map(k => Course.page(k)).find(p => p.folder === folder);
   if (!pg) throw new Error(`${dir}: no course page with folder ${folder} (kit/course PAGES)`);
-  const c = Course.concept(id);
+  /* the unit-to-concept contract (Back goes to modules/NN-x/index.html#c=<concept>, §13): window.LESSON.concept in the
+     unit's lesson.js when it says one; else the unit id, when that is a concept of the unit's module (m1, f1, t1, c1);
+     else none, and Back goes to the module's top. A concept that is named but unknown or in another module fails the build. */
+  const lj = existsSync(join(ROOT, dir, 'lesson.js')) ? readFileSync(join(ROOT, dir, 'lesson.js'), 'utf8') : '';
+  const named = (/^\s*concept\s*:\s*['"]([a-z0-9-]+)['"]/m.exec(lj) || [])[1];
+  const c = Course.concept(named || id);
+  if (named && !(c && c.module === pg.id)) throw new Error(`${dir}lesson.js: concept '${named}' is not a concept of module ${pg.id} (kit/course/concepts.js)`);
   const concept = c && c.module === pg.id ? { id: c.id, name: c.name } : null;
   return { key: pg.id, short: pg.short, concept };
 }
@@ -151,12 +159,11 @@ export function buildUnit(dir) {
     .replace(/\bdata-unit-href="([^"]+)"/g, (m, a) => `href="${posix.relative(outDir, a) || '.'}" ${m}`)
     .replace(/\bhref="watch\.html"/g, 'href="#watch"');
   asset(`${dir}index.html <body>`, bodyHtml);
-  const mod = moduleOf(dir, id);
+  const mod = moduleOf(dir, id), voice = voiceOf(dir);
   const unit = { id, title: (/<h1>[\s\S]*?·\s*([^<]+)<\/h1>/.exec(idx) || [, title])[1].trim(), path: out,
     module: { key: mod.key, short: mod.short, href: `../index.html${mod.concept ? '#c=' + mod.concept.id : ''}` },
     concept: mod.concept, hub: posix.relative(outDir, 'index.html'),
-    skills: arr(idx, 'SKILLS'), pre: arr(idx, 'PRE'), deep: arr(idx, 'DEEP') };
-  const voice = voiceOf(dir);
+    skills: arr(idx, 'SKILLS'), pre: arr(idx, 'PRE'), deep: arr(idx, 'DEEP'), voice: !!voice };
   const F = fonts();
   const shim = `<script data-src="tools/build-units.mjs">/* the unit address resolver, static: the build wrote every link (kit/lesson/paths.js is not in a built page) */
 window.JetLessonPaths = Object.freeze({ UNIT_BASE: new URL('${posix.relative(outDir, '.') || '.'}/', location.href).href, href: a => new URL(a, new URL('${posix.relative(outDir, '.') || '.'}/', location.href)).href, links: () => {} });

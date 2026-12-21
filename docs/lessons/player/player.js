@@ -788,7 +788,7 @@ function start() {
     const tools = worktools || a.hints
       ? `<div class="row2"><button class="tool" data-t="pad" aria-expanded="false"${worktools ? '' : ' hidden'}>✎ Scratch pad</button><button class="tool" data-t="calc" aria-expanded="false"${worktools ? '' : ' hidden'}>Calculator</button>${a.hints ? `<button class="tool" data-t="hint">Hint</button>` : ''}<button class="tool" data-t="sol" hidden>Show worked solution</button></div><ol class="hints" hidden aria-live="polite"></ol><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>`
       : '';
-    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="fb" hidden aria-live="polite"></p><button class="btn primary go" hidden>Continue ▶</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
+    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="fb" hidden aria-live="polite"></p><button class="btn primary go" hidden>▶ Continue</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
     dockAsk();
     const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn'), replay = askEl.querySelector('.replay');
     /* a short screen (player.css shows it under 521 px): the picture is above, off the screen, when the answer lands in it;

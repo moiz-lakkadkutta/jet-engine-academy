@@ -116,7 +116,7 @@ ROUTES.forEach(k => {
 /* the Watch: the player mounts on the sheet ([data-lesson-root]); its picture parts go onto the stage (jet:lesson-mount) */
 if (SEC.watch && L) {
   const m = $('.mount', SEC.watch); m.innerHTML = ''; m.className = 'u-lesson'; m.setAttribute('data-lesson-root', '');
-  L.voiceLoading = !!$('#u-voice');
+  L.voiceLoading = !!(U.voice || $('#u-voice'));
   L.back = backHref; L.backLabel = backLabel;
   const local = h => (typeof h === 'string' ? h.replace(/^(?:\.\/)?index\.html(?=#|$)/, '').replace(/^(?:\.\/)?watch\.html$/, '#watch') || '#' : h);
   if (L.keyHref) L.keyHref = local(L.keyHref);
@@ -148,7 +148,7 @@ function notice(where, key, html, { once = true } = {}) {
   if (once && shown.has(key)) return; shown.add(key);
   const box = where === 'stage' && !phone() ? $('#u-snotes') : $('#u-notes');
   $$(`[data-n="${key}"]`, box).forEach(n => n.remove());
-  const n = D.createElement('div'); n.className = 'notice' + (where === 'stage' ? ' stage' : ''); n.dataset.n = key; n.setAttribute('role', 'status');
+  const n = D.createElement('div'); n.className = 'notice' + (box.id === 'u-snotes' ? ' stage' : ''); n.dataset.n = key; n.setAttribute('role', 'status');
   n.innerHTML = `<p>${html}</p><button class="x" type="button" aria-label="Dismiss this notice">×</button>`;
   $('.x', n).onclick = () => { const f = n.contains(D.activeElement); n.remove(); if (f) (route() === 'watch' ? $('#play') : $('#u-seg a[aria-current], #u-home .btn.primary, #u-scroll a, #u-scroll button'))?.focus(); };
   box.appendChild(n); return n;
@@ -182,10 +182,11 @@ function settle(svg) {
 let mirrorFrom = null, mirrorObs = null;
 function mirror(k) {
   if (mirrorObs) { mirrorObs.disconnect(); mirrorObs = null; }
-  if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = null;
+  if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = null; body.classList.remove('u-model');
   const part = holder[k]; if (!part || k === 'watch') return false;
   const sync = () => {
     const el = $$('.dpic, .item .pic', part).find(e => $('svg', e) && !e.closest('[hidden]'));
+    body.classList.toggle('u-model', !!el && k === 'do');
     if (el !== mirrorFrom) { if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = el || null; if (el) el.classList.add('u-mirrored'); }
     if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.innerHTML = el.innerHTML; const svg = $('svg', fig); if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
       cap.textContent = k === 'do' ? (($('.sum', part) || {}).textContent || (svg && svg.getAttribute('aria-label')) || 'The live model.') : (svg && svg.getAttribute('aria-label')) || ''; }
@@ -213,6 +214,20 @@ D.addEventListener('jet:lesson-mount', () => {
   if (ctl) root.prepend(ctl);
   watchMounted = true;
 });
+/* Captions (§13 Controls): a toggle button with aria-pressed, in step with the player's checkbox, which stays the state */
+function ccSync() {
+  const cb = $('#cc'), bt = $('#u-cc'); if (!cb || !bt) return;
+  bt.setAttribute('aria-pressed', String(!!cb.checked)); bt.disabled = !!cb.disabled;
+  bt.title = cb.disabled ? (body.classList.contains('u-novoice') ? 'With no voice, the captions are the narration' : 'With the voice off, the captions are the narration') : 'Show the words being spoken';
+}
+D.addEventListener('jet:lesson-mount', () => {
+  const cb = $('#cc'); if (!cb) return; const lab = cb.closest('label');
+  const bt = D.createElement('button'); bt.type = 'button'; bt.id = 'u-cc'; bt.className = 'btn u-toggle'; bt.textContent = 'Captions';
+  bt.onclick = () => { if (!cb.disabled) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); } ccSync(); };
+  lab.after(bt); lab.hidden = true;
+  ['#cc', '#voice'].forEach(q => { const e = $(q); if (e) e.addEventListener('change', () => requestAnimationFrame(ccSync)); });
+  ccSync();
+});
 /* reduced motion (§13): the part the voice is on gets a still dashed ring in the accent; the player marks it .lp-hi */
 const SVGNS = 'http://www.w3.org/2000/svg';
 function rings() {
@@ -232,6 +247,9 @@ const PLACE = 'jet-lesson-place';
 const savedPlace = () => { try { const o = JSON.parse(sget(PLACE) || '{}'); return o && typeof o[U.id] === 'number' ? o[U.id] : null; } catch (e) { return null; } };
 const savePlace = i => { if (!storageOK) return; try { const o = JSON.parse(sget(PLACE) || '{}') || {}; o[U.id] = i; sset(PLACE, JSON.stringify(o)); } catch (e) {} };
 if (L) L.onStep = (i, ended, n) => {
+  const cnt = $('#count'); if (cnt) cnt.setAttribute('aria-label', ended ? `End of the lesson, ${n} steps` : `Step ${i + 1} of ${n}`);
+  $$('.u-lesson .track button').forEach(b => { b.tabIndex = -1; });
+  ccSync();
   const ch = $('#u-chap'), b = L.steps[i];
   if (ended || !b) { ch.hidden = true; savePlace(n); }
   else { ch.hidden = route() !== 'watch'; ch.textContent = `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`; savePlace(i); }
@@ -252,15 +270,15 @@ function voiceLoaded() {
   if (window.__lesson && __lesson.setVoice) __lesson.setVoice(v);
   if (window.__lesson && __lesson.lineMode && __lesson.lineMode()) { notice('stage', 'novoice', 'This browser has no voice, so the captions carry the lesson.');
     /* no voice at all: the Voice switch has nothing to switch, and the captions are the narration (§13 "No voice") */
-    body.classList.add('u-novoice'); const cc = $('#cc'); if (cc) cc.closest('label').title = 'With no voice, the captions are the narration'; }
+    body.classList.add('u-novoice'); ccSync(); const cc = $('#cc'); if (cc) cc.closest('label').title = 'With no voice, the captions are the narration'; }
 }
 
 /* the resume card: on arriving at #watch with a saved place that is not step 1 and not the end (§13) */
-let resumeAsked = false;
+let resumeAsked = false; const placeAtLoad = savedPlace(), stepLinked = /(?:^#|[&,;])step=\d+/.test(location.hash);   // as the page opened: the player writes &step= once it starts
 function maybeResume() {
   if (resumeAsked || !window.__lesson || !storageOK) return; resumeAsked = true;
-  if (/(?:^#|[&,;])step=\d+/.test(location.hash)) return;   // a link to a step goes there
-  const i = savedPlace(), n = L.steps.length;
+  if (stepLinked) return;   // a link to a step goes there
+  const i = placeAtLoad, n = L.steps.length;
   if (i == null || i <= 0 || i >= n) return;
   const b = L.steps[i], card = $('#u-resume');
   card.innerHTML = `<p id="u-resq"><strong>Pick up where you left off?</strong><br><span class="mono">Step ${i + 1} of ${n}</span> · ${esc(L.chapters[b.ch])}</p><div class="u-row"><button class="btn primary" type="button" data-r="1">Resume</button><button class="btn" type="button" data-r="0">Start over</button></div>`;
@@ -399,6 +417,7 @@ const vh = () => innerHeight;
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
 const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(vh() * 0.5) : Math.round(vh() - barH());
 $('#u-handle').onclick = () => { const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n]); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
+$('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 /* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
   hd.addEventListener('pointerdown', e => { if (!phone()) return; y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); moved = false; hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });

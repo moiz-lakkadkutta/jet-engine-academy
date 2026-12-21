@@ -316,3 +316,21 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 /* one primary per state (§4): while a question is open on the Watch, its Check or Continue is the primary, not Play */
 .u-lesson:has(.ask:not([hidden])) .row #play{background:var(--surface);color:var(--s-ink);border:var(--s-border)}
 .u-novoice .u-lesson .row label:has(#voice){display:none}
+/* ---- round-2 design review ---- */
+/* the Captions toggle: pressed reads as the other pill toggles do */
+.u-lesson .u-toggle{font-size:var(--fs-min)}
+.u-lesson .u-toggle[aria-pressed="true"]{border:2px solid var(--accent);font-weight:600}
+.u-lesson .u-toggle:disabled,.u-lesson .u-toggle[aria-pressed="true"]:disabled{opacity:1;color:var(--s-ink-2);border:1px solid var(--s-line);font-weight:500;cursor:default}
+/* one "selected" look for pills: a 2 px accent border and bold (the parts control keeps its tab underline) */
+.u-lesson > nav.chapters button[aria-current="true"],.u-page .item .skillnav button[aria-current="true"]{background:var(--surface);color:var(--s-ink);border:2px solid var(--accent);box-shadow:none;font-weight:600}
+/* tools hide once the problem is answered (§13) */
+.u-page .item:has(> .go:not([hidden])) .row2{display:none}
+/* the stage caption: only the Do model's one-line summary is printed */
+body[data-route="do"]:not(.u-model) .u-stagecap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* the sticky parts control never covers what the sheet scrolls to */
+.u-sheet .u-part *{scroll-margin-top:72px}
+/* a panel is the sheet's width: it never covers the stage */
+@media (min-width:600px){.u-panel{width:var(--u-sheet-w)}}
+/* phone Watch: a two-line caption leaves the picture room */
+@media (max-width:599.98px){.u-cap p{--capl:2}.u-lesson .row .keys-hint{display:none}}
+.u-page .u-handle,.u-sheet.dragging,.u-page.dragging .u-stage{user-select:none;-webkit-user-select:none}

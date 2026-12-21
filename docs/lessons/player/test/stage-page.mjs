@@ -93,9 +93,20 @@ for (const u of units) {
   ok(!errs.length, `${tag} Watch: no page errors (${errs.slice(0, 2).join(' | ')})`);
   await ctx.close();
 
+  /* ---- resume: a saved place, a cold #watch: the card, then Resume goes to the place ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch', { init: `try { localStorage.setItem('jet-lesson-place', JSON.stringify({ ${JSON.stringify(id)}: 3 })) } catch (e) {}` }));
+  await pg.waitForTimeout(400);
+  const rc = await pg.evaluate(() => ({ vis: !document.querySelector('#u-resume').hidden, text: document.querySelector('#u-resume').textContent }));
+  ok(rc.vis && /Pick up where you left off\?/.test(rc.text) && /Step 4 of \d+/.test(rc.text), `${tag} resume: the card offers step 4 (${rc.text.slice(0, 60)})`);
+  if (rc.vis) { await pg.click('#u-resume [data-r="1"]'); await pg.waitForTimeout(200); ok(await pg.evaluate(() => __lesson.idx()) === 3, `${tag} resume: Resume opens step 4`); }
+  ok(await pg.evaluate(() => /Step \d+ of \d+/.test(document.querySelector('#count').getAttribute('aria-label') || '')), `${tag} the step count reads "Step n of N"`);
+  ok(await pg.evaluate(() => document.querySelector('.u-lesson .track button')?.tabIndex === -1), `${tag} the step track is out of the tab order`);
+  await ctx.close();
+
   /* ---- no voice at all: no recording, no browser voice ---- */
   ({ ctx, pg, errs } = await open(u, '#watch', { init: () => { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); new MutationObserver(() => { const v = document.getElementById('u-voice'); if (v) v.remove(); }).observe(document, { childList: true, subtree: true }); } }));
   const nv = await pg.evaluate(() => ({ play: document.querySelector('#play').textContent, note: [...document.querySelectorAll('.notice')].map(n => n.textContent).join(' '), cc: [document.querySelector('#cc').checked, document.querySelector('#cc').disabled] }));
+  ok(await pg.evaluate(() => { const b = document.querySelector('#u-cc'); return b && b.getAttribute('aria-pressed') === 'true' && b.disabled && /no voice/.test(b.title); }), `${tag} no voice: the Captions toggle is pressed, disabled, titled for no voice`);
   ok(/Next line/.test(nv.play) && /no voice, so the captions carry the lesson/.test(nv.note) && nv.cc[0] && nv.cc[1], `${tag} no voice: "▶ Next line", the notice, captions on and locked (${JSON.stringify(nv)})`);
   const i0 = await pg.evaluate(() => __lesson.idx()); await pg.click('#play'); await pg.waitForTimeout(200);
   ok(await pg.evaluate(() => __lesson.idx()) === i0 + 1, `${tag} no voice: "Next line" moves one step`);
