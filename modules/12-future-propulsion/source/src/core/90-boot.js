@@ -10,6 +10,11 @@ M12.boot = function () {
   computeLayout();
   bindUI();
   renderLevel(); updateChrome();
+  /* storage off: everything still works for this visit; say so once, at the top of the lesson card (DESIGN.md) */
+  { let ok = true; try { const k = 'jet-m12-probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; }
+    if (!ok) { const n = h(`<div class="stoff" role="status"><span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" class="stoffX" aria-label="Dismiss">${ico('close')}</button></div>`);
+      $('#cap').insertBefore(n, $('#capScroll'));
+      n.querySelector('.stoffX').addEventListener('click', () => { n.remove(); const f = $('#capIn h1, #capIn h2, #capIn button'); if (f) { if (!f.matches('button')) f.setAttribute('tabindex', '-1'); f.focus(); } }); } }
   fixTreeLinks(a);
   /* where to start: a hash route, a returning learner's "Continue", or the hook */
   const returning = PROG.pos && CONCEPTS[PROG.pos.c];

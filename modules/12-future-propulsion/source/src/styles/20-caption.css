@@ -46,13 +46,17 @@
 .small{font:400 14px/20px var(--f-ui);color:var(--ink-2);margin:0 0 10px}
 .builds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
 .builds .bl{font:500 14px/16px var(--f-ui);color:var(--ink-3);margin-right:2px}
-.bchip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font:500 14px/18px var(--f-ui);color:var(--ink-2);text-decoration:none}
-.bchip:hover{border-color:var(--ink-3);color:var(--ink)}
+.bchip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-6px 0;padding:4px 11px;border-radius:999px;border:0;font:500 14px/18px var(--f-ui);color:var(--ink-2);text-decoration:none}
+/* the chip is drawn 32 px tall; the button is 44 px and overlaps the 6 px row gaps, so the row keeps its height */
+.bchip::before,.bmore::before{content:"";position:absolute;left:0;right:0;top:6px;bottom:6px;border:1px solid var(--line);border-radius:999px;pointer-events:none}
+.bmore::before{border-style:dashed}
+.bchip:hover{color:var(--ink)}
+.bchip:hover::before{border-color:var(--ink-3)}
 .bchip .ico{width:14px;height:14px;color:var(--c-ok);stroke-width:2.5}
 .softline{font:400 14px/20px var(--f-ui);color:var(--ink-3);margin:-4px 0 12px}
 /* seven-beat progress strip */
-.strip7{display:flex;gap:4px;margin:0 0 14px;align-items:center}
-.strip7 button{position:relative;height:30px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font:500 14px/16px var(--f-ui);color:var(--ink-3);text-align:left;white-space:nowrap;padding:0}
+.strip7{display:flex;gap:4px;margin:-14px 0 14px;align-items:center} /* 44 px tabs; the 14 px above the 30 px strip is empty, so the strip keeps its place */
+.strip7 button{position:relative;height:44px;flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font:500 14px/16px var(--f-ui);color:var(--ink-3);text-align:left;white-space:nowrap;padding:0}
 .strip7 button i{display:block;height:4px;border-radius:2px;background:#f4f1ea24;transition:background var(--t-fast)}
 .strip7 button span{overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .strip7 button.vis i{background:var(--ink-2)}
@@ -63,8 +67,8 @@
 .strip7 button:hover{color:var(--ink)}
 .wide .strip7 button:not([aria-current=step]) span{opacity:0;transition:opacity var(--t-fast)}
 .wide .strip7:hover button span,.wide .strip7:focus-within button span{opacity:1}
-.phone .strip7,.pane.narrow .strip7{gap:6px}
-.phone .strip7 button,.pane.narrow .strip7 button{flex:0 0 auto;width:22px;height:44px;justify-content:center}
+.phone .strip7,.pane.narrow .strip7{gap:6px;margin-top:0}
+.phone .strip7 button,.pane.narrow .strip7 button{flex:0 0 auto;width:44px;margin:0 -11px;height:44px;justify-content:center;align-items:center}
 .phone .strip7 button span,.pane.narrow .strip7 button span{display:none}
 .phone .strip7 button i,.pane.narrow .strip7 button i{width:22px;height:6px;border-radius:3px}
 .strip7 .sl{display:none;margin-left:8px;font:600 14px/16px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
@@ -102,7 +106,7 @@
 .wide.hookmode #cap{top:112px}
 .wide #capScroll{-webkit-mask-image:none;mask-image:none}
 .wide #cap.more #capScroll,.pane #cap.more #capScroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
-.capmore{display:none;align-self:flex-end;align-items:center;gap:4px;height:32px;margin:-30px 0 0 2px;padding:0 12px 0 14px;border-radius:999px;background:var(--stage-raise);border:1px solid var(--line);color:var(--ink);font:600 14px/16px var(--f-ui);position:relative;z-index:2;pointer-events:auto;box-shadow:0 4px 14px #0007}
+.capmore{display:none;align-self:flex-end;align-items:center;gap:4px;height:44px;flex:none;margin:-42px 0 0 2px;padding:0 12px 0 14px;border-radius:999px;background:var(--stage-raise);border:1px solid var(--line);color:var(--ink);font:600 14px/16px var(--f-ui);position:relative;z-index:2;pointer-events:auto;box-shadow:0 4px 14px #0007}
 .capmore .ico{width:16px;height:16px}
 .wide #cap.more .capmore,.pane #cap.more .capmore{display:inline-flex}
 .phone #cap.more #capScroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
@@ -119,7 +123,7 @@
 .builds .brest{display:none}
 .builds.open .brest{display:contents}
 .builds.open .bmore{display:none}
-.bmore{min-height:32px;padding:4px 10px;border-radius:999px;border:1px dashed var(--line);font:500 14px/18px var(--f-ui);color:var(--ink-2)}
+.bmore{position:relative;min-height:44px;min-width:44px;margin:-6px 0;padding:4px 11px;border-radius:999px;border:0;font:500 14px/18px var(--f-ui);color:var(--ink-2)}
 .builds .softline{flex-basis:100%;margin:2px 0 0}
 /* pinned result strip (ctx.pin) on phone and pane */
 .pinbar{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;padding:8px 0;background:var(--stage-raise)}
@@ -170,3 +174,11 @@ html:not(.theme-dark) .phone #cap .strip7 button[aria-current=step] i{background
 /* pane: a little more room, and both columns start at the top so the control is never pushed below the fold */
 .pane #cap{max-height:55%}
 .pane .capcols{align-items:flex-start}
+
+/* storage-off notice (DESIGN.md): one line at the top of the lesson card, dismissible */
+.stoff{display:flex;align-items:center;gap:8px;flex:none;margin:0 0 10px;padding:0 0 0 14px;border-radius:12px;background:var(--stage-raise);border:1px solid var(--line);font:500 14px/20px var(--f-ui);color:var(--ink-2);pointer-events:auto}
+.phone .stoff{margin:0 12px 8px}
+.stoff span{flex:1}
+.stoffX{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2)}
+.stoffX:hover{color:var(--ink)}
+.stoffX .ico{width:18px;height:18px}
