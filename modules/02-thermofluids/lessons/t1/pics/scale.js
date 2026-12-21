@@ -25,7 +25,7 @@ const CARS = (() => {
   const icons = Array.from({ length: n }, (_, i) => `<g class="cr r${Math.floor(i / per)}">${car(30 + (i % per) * 26, 60 + Math.floor(i / per) * 24)}</g>`).join('');
   return `<g data-at="0"><text x="30" y="36" class="mid">${f(T.MW, 1)} MW ≈ ${f(T.cars10)} cars</text>${icons}<text x="30" y="200" class="k sm">each icon: 10 car engines at full power</text></g>
   <g data-at="1"><rect x="300" y="222" width="70" height="40" rx="6" class="metal"/>${[314, 328, 342, 356].map(x => `<line x1="${x}" y1="228" x2="${x - 6}" y2="256" class="ln2"/>`).join('')}<text x="306" y="290" class="sm">turbines</text><path d="M296 250H150" class="a" marker-end="url(#t1ah)"/><text x="120" y="230" class="a sm">pay for the squeezing</text></g>
-  <g data-at="2"><text x="30" y="250" class="hot">→ ${f(T.T3C)} °C</text></g>`;
+  <g data-at="2"><text x="30" y="250" class="hot">${f(T.T3C)} °C</text></g>`;
 })();
 P.cars = P.svg(460, 300, `${f(T.MW, 1)} megawatts is about ${f(T.cars10)} family car engines at full power. The turbines, behind the fire, pay for it; the work shows up in the air as ${f(T.T3C)} °C.`, CARS,
   { css: `.carp{fill:var(--tri-2,var(--ink-2))}${[0, 1, 2, 3, 4].map(i => `svg:has([data-at="0"].at) .r${i}{animation:t1land .5s ${(i * .35).toFixed(2)}s both}`).join('')}@keyframes t1land{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}` });

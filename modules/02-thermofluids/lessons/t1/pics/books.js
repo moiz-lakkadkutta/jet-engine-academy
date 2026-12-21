@@ -43,10 +43,10 @@ P.dh = P.svg(460, 300, 'Work per kilogram as a stack of blocks beside a thermome
 
 /* THE COMPRESSOR, for the learner's line (step 8): air in at T₁, out at T₂, the shaft's work w. Once answered the line
    the learner wrote appears under it. */
-const comp = (tl1, tl2, qa, done, label) => P.svg(460, 300, label, `
+const comp = (tl1, tl2, qa, done, label, ends) => P.svg(460, 300, label, `
   <g data-at="0"><path d="M150 70L310 110L310 190L150 230Z" class="ln" style="fill:var(--stage-raise,var(--tile))"/>${[175, 205, 235, 265, 290].map(x => `<line x1="${x}" y1="${(70 + (x - 150) * .25 + 6).toFixed(1)}" x2="${x}" y2="${(230 - (x - 150) * .25 - 6).toFixed(1)}" class="ln2"/>`).join('')}
     <line x1="40" y1="150" x2="146" y2="150" class="ln" marker-end="url(#t1ah)"/><line x1="314" y1="150" x2="420" y2="150" class="ln" marker-end="url(#t1ah)"/>
-    ${P.thermo(70, 116, 60, T.T2)}${P.thermo(370, 116, 60, T.T3)}<text x="20" y="196" class="cold">${tl1}</text><text x="330" y="196" class="hot">${tl2}</text>
+    ${P.thermo(70, 116, 60, T.T2, { ends })}${P.thermo(370, 116, 60, T.T3, { ends })}<text x="20" y="196" class="cold">${tl1}</text><text x="330" y="196" class="hot">${tl2}</text>
     <line x1="230" y1="20" x2="230" y2="84" class="a" marker-end="url(#t1ah)"/><text x="240" y="38" class="a">work w</text></g>
   <g data-at="1"><text x="104" y="250" class="k sm">energy in = energy out</text></g>
   <g data-at="2"><text x="150" y="284" class="mid q">${qa[0]}</text><text x="150" y="284" class="mid ans q1">${qa[1]}</text></g>`,
@@ -54,7 +54,7 @@ const comp = (tl1, tl2, qa, done, label) => P.svg(460, 300, label, `
 P.comp = comp('T₁ in', 'T₂ out', ['w = ?', 'w = cp(T₂ − T₁)'], 'A compressor: air in at T₁, out at T₂, the shaft’s work w. The first law gives w = cp(T₂ − T₁).',
   'A compressor: air in at temperature T₁, out at T₂, with the shaft’s work w going in. The work is the unknown.');
 P.comp2 = comp(`${f(T.T2, 2)} K`, `${f(T.T3, 1)} K`, ['w = ?', `w = ${f(KJ, 1)} kJ/kg`], `ESN 011’s core compression: air in at ${f(T.T2, 2)} K, out at ${f(T.T3, 1)} K; the shaft puts in ${f(KJ, 1)} kJ per kilogram.`,
-  `ESN 011’s core compression: air in at ${f(T.T2, 2)} K, out at ${f(T.T3, 1)} K, with the shaft’s work going in. The work per kilogram is the unknown.`);
+  `ESN 011’s core compression: air in at ${f(T.T2, 2)} K, out at ${f(T.T3, 1)} K, with the shaft’s work going in. The work per kilogram is the unknown.`, true);
 
 /* THE FULL BOOKS (step 8), drawn in a 380-wide box so its text renders larger. 0: the box with h₁ in, the shaft's work w,
    h₂ out. 1: heat q through the wall. 2: the speed terms, in and out. 3: in the compressor both fade (no heat; the speeds
@@ -73,10 +73,10 @@ P.full = P.svg(380, 276, 'The full energy books for one kilogram in steady flow:
    2: the air leaves much faster. The exit thermometer (colder) shows only once the question is answered. */
 P.nozzle = P.svg(380, 260, 'A nozzle: slow, warm air comes in; there is no shaft and no heater; the air leaves much faster. Is it warmer or colder?', `
   <g data-at="0"><path d="M50 50L300 95L300 165L50 210Z" class="ln" style="fill:var(--stage-raise,var(--tile))"/><line x1="4" y1="130" x2="44" y2="130" class="ln" marker-end="url(#t1ah)"/>
-    ${P.thermo(110, 175, 90, 340, { max: T.thWarm })}<text x="50" y="250" class="lg">slow, warm</text></g>
+    ${P.thermo(110, 175, 90, 340, { max: T.thWarm, ends: true })}<text x="50" y="250" class="lg">slow, warm</text></g>
   <g data-at="1"><text x="110" y="34" class="k lg">no shaft · no heater</text></g>
   <g data-at="2"><line x1="304" y1="130" x2="376" y2="130" class="a spd" style="stroke-width:5" marker-end="url(#t1ah)"/><text x="250" y="250" class="lg">fast</text></g>
-  <g class="ans q1">${P.thermo(255, 160, 50, 305, { max: T.thWarm })}<text x="300" y="250" class="lg">, colder</text></g>`,
+  <g class="ans q1">${P.thermo(255, 160, 50, 305, { max: T.thWarm, ends: true })}<text x="300" y="250" class="lg">, colder</text></g>`,
   { done: 'A nozzle: slow, warm air comes in; with no shaft and no heater, the air leaves much faster and colder. The enthalpy it gives up becomes speed.',
     css: `.spd{animation:t1spd .9s linear 6 both}@keyframes t1spd{from{transform:translateX(-6px)}to{transform:translateX(6px)}}.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}` });
 })();

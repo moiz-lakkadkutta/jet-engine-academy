@@ -50,7 +50,7 @@ P.myth = P.svg(460, 300, 'Two myths. A pump: the piston rubs all along the barre
   <g data-at="1"><path d="M140 66v168" class="dash"/><text x="148" y="100" class="k sm">piston rubs</text><text x="148" y="120" class="k sm">all along</text></g>
   <g data-at="2"><rect x="73" y="190" width="50" height="47" fill="url(#t1glow2)"/><text x="148" y="214" class="hot sm">hottest:</text><text x="148" y="234" class="hot sm">squeezed most</text></g>
   <g data-at="3"><rect x="300" y="86" width="64" height="168" rx="30" class="ln"/><rect x="322" y="66" width="20" height="22" class="ln2"/><text x="282" y="28" class="k sm">a full dive tank</text>
-    <g class="th">${P.thermo(404, 230, 120, 293.15, { fid: 'tf', max: T.thWarm })}</g><text x="292" y="52" class="k sm">still full, cools</text></g>
+    <g class="th">${P.thermo(404, 230, 120, 293.15, { fid: 'tf', max: T.thWarm, ends: true })}</g><text x="292" y="52" class="k sm">still full, cools</text></g>
   <g data-at="4"><text x="20" y="290" class="a">doing the squeezing heats it</text></g>`,
   { defs: '<linearGradient id="t1glow2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--temp-3)"/><stop offset="1" style="stop-color:var(--temp-3);stop-opacity:0"/></linearGradient>',
     css: `.tf{transform-box:fill-box;transform-origin:50% 100%}[data-at="3"].at .tf{animation:t1cool 3.5s ease-in-out both}

@@ -37,6 +37,18 @@ The #48 lessons gate needed these. Its banned words include "drop", "drops" and 
 
 Practise numbers differ from the signed table only because the draws are wider; the wording of those problems is unchanged.
 
+### Owner-approved wording W1–W5 (after the freeze)
+
+**Owner sign-off 2026-12-21: "t1 W1–W5 ok"** (relayed by team-lead; recorded as a PR #51 comment). Shipped as approved:
+
+| # | Where | Old | New (shipped) |
+|---|---|---|---|
+| W1 | Do chart value labels (pics/do.js), at 673 kJ/kg | `685 °C ✓`, `700 °C ✓` | `684.9 °C ✓`, `699.9 °C ✓` (one decimal, rounded down, as on the readout; the chart's text alternative follows) |
+| W2 | Do readout rows and the explain text (index.html), at 673 kJ/kg | `669.98 K`, `684.98 °C ✓ under`, `699.98 °C ✓ under`; "699.98 °C … 700.98 °C" | `669.9 K`, `684.9 °C ✓ under`, `699.9 °C ✓ under`; "699.9 °C … 700.9 °C" |
+| W3 | Do readout label (index.html) | `Shaft power ṁ × w (today’s core flow)` | `Shaft power ṁ × w, today’s ṁ` |
+| W4 | Watch step 13 picture (pics/scale.js) | `→ 626 °C` | `626 °C` |
+| W5 | Watch steps 4, 9 and 11, thermometers | no value text, no scale ticks | end ticks: `0 °C` and `100 °C` (steps 4 and 9), `0 °C` and `700 °C` (step 11), from calc thLo, thWarm, thHi |
+
 ## The copy (at the freeze)
 
 Generated from the unit's sources (lesson.js, skills.js, pics, index.html). Practise rows show one sample problem per type; numbers change each draw. … marks a computed value.
@@ -73,7 +85,7 @@ Generated from the unit's sources (lesson.js, skills.js, pics, index.html). Prac
 | 17 | Watch | step 4 · spoken | Most people guess friction. But friction would warm the barrel where the piston rubs, all along it. The hottest part is the bottom, where the most squeezed air sits at the end of every stroke. And squeezed air does not stay hot: a filled dive tank cools back to room temperature. The heat comes from doing the squeezing, not from being squeezed. |
 | 18 | Watch | step 4 · explain again | Friction does add a little heat to a pump, but the main effect is compression: at the end of each stroke the hottest, most squeezed air sits at the bottom, so that is where the barrel warms most. The same holds in an engine: even a perfect, loss-free compressor would heat the air almost as much. A dive tank is filled to very high pressure; it gets hot while it fills, then cools down in the water bath, and its pressure falls a little as it cools. High pressure alone is not hot. Pushing the air into a smaller space is what heats it. |
 | 19 | Watch | step 4 · picture label | Two myths. A pump: the piston rubs all along the barrel, but only the bottom, where the air is squeezed most, is hot. A full dive tank: hot while it fills, then it cools to room temperature while still at high pressure. |
-| 20 | Watch | step 4 · picture words | piston rubs / all along / hottest: / squeezed most / a full dive tank / still full, cools / doing the squeezing heats it |
+| 20 | Watch | step 4 · picture words | piston rubs / all along / hottest: / squeezed most / a full dive tank / still full, cools / doing the squeezing heats it / thermometer ends: 0 °C, 100 °C |
 | 21 | Watch | step 5 · spoken | Keep the books for one kilogram of air passing through the compressor. Energy is never made or destroyed, only moved. In comes the energy the air carries, plus the work from the shaft. Out goes the energy the air carries away. |
 | 22 | Watch | step 5 · explain again | This is the first law of thermodynamics: energy is conserved. Draw a box around the compressor and keep a ledger for each kilogram that passes. No heat crosses the casing worth counting, so the only extra energy coming in is the shaft’s work. |
 | 23 | Watch | step 5 · picture label | An energy ledger for one kilogram of air passing through a box drawn round the compressor: in comes the energy the air carries plus the shaft’s work; out goes the energy the air carries, larger by the work. |
@@ -93,7 +105,7 @@ Generated from the unit's sources (lesson.js, skills.js, pics, index.html). Prac
 | 37 | Watch | step 9 · spoken | Now a nozzle, at the back of the engine. It has no shaft and no heater, so only enthalpy and speed are left in its books. The air leaves much faster than it came in. Does it leave warmer or colder? |
 | 38 | Watch | step 9 · explain again | In a nozzle the enthalpy the air gives up becomes kinetic energy: V = √(2 cp (T₁ − T₂)). The temperature a thermometer riding with the air reads, the static temperature, falls; the total temperature stays the same. A turbine is a compressor run backwards: the work comes out, and the gas cools. Practise uses all of these. |
 | 39 | Watch | step 9 · picture label | A nozzle: slow, warm air comes in; there is no shaft and no heater; the air leaves much faster. Is it warmer or colder? |
-| 40 | Watch | step 9 · picture words | slow, warm / no shaft · no heater / fast / , colder |
+| 40 | Watch | step 9 · picture words | slow, warm / no shaft · no heater / fast / , colder / thermometer ends: 0 °C, 100 °C |
 | 41 | Watch | step 9 · question | The air leaves the nozzle much faster than it came in. Does it leave warmer or colder? |
 | 42 | Watch | step 9 · choices | Colder: its speed is paid for from its enthalpy / Warmer: it is squeezed through the narrow end / Just as warm: no work and no heat cross |
 | 43 | Watch | step 9 · why not 2 | Squeezing heats air only when something does work on it. A nozzle has no shaft: the air pays for its own speed. |
@@ -116,7 +128,7 @@ Generated from the unit's sources (lesson.js, skills.js, pics, index.html). Prac
 | 60 | Watch | step 10 · answer | w = cp(T₂ − T₁). You just wrote the first law for a compressor. |
 | 61 | Watch | step 11 · spoken | Now ESN 011. The air enters at 15 degrees and leaves the compressor at 626. Work out the work per kilogram. |
 | 62 | Watch | step 11 · picture label | ESN 011’s core compression: air in at 288.15 K, out at 899.6 K, with the shaft’s work going in. The work per kilogram is the unknown. |
-| 63 | Watch | step 11 · picture words | 288.15 K / 899.6 K / work w / energy in = energy out / w = ? / w = 614.2 kJ/kg |
+| 63 | Watch | step 11 · picture words | 288.15 K / 899.6 K / work w / energy in = energy out / w = ? / w = 614.2 kJ/kg / thermometer ends: 0 °C, 700 °C |
 | 64 | Watch | step 11 · question | ESN 011’s core air enters at T₁ = 288.15 K (15 °C) and leaves the compressor at T₂ = 899.6 K (626 °C). With cp = 1,004.5 J/(kg·K), how much work does the compression put into each kilogram? |
 | 65 | Watch | step 11 · hint 1 | w = cp × (T₂ − T₁). Find the rise first. |
 | 66 | Watch | step 11 · hint 2 | The rise is the same in K and in °C. J/kg ÷ 1,000 gives kJ/kg. |
@@ -143,7 +155,7 @@ Generated from the unit's sources (lesson.js, skills.js, pics, index.html). Prac
 | 87 | Watch | step 13 · spoken | That is 65.1 megawatts, about 650 family car engines at full power. The turbines pay that bill, every second, from the fire behind. The hot air is that work, arriving as temperature. |
 | 88 | Watch | step 13 · explain again | The power to squeeze the core air comes from the turbines, which take it back out of the hot gas after the combustor. Roughly 650 car engines of 100 kW each, spent only on squeezing 106 kilograms of air per second. One honest note: hot air takes a little more energy per degree than cold air, so the real work is about 5 % more than this cold-air estimate. A later unit on gas properties puts that in. Who pays: this is the squeeze from the fan face to the last compressor blade. The high-pressure turbine pays most of it, for the high-pressure compressor. The low-pressure turbine pays the rest, for the fan root and the booster, and tens of megawatts more for the fan’s bypass air. And strictly, no heat crossed the casing: the work raised the air’s enthalpy, and with it the temperature. Everyday speech calls that heat. |
 | 89 | Watch | step 13 · picture label | 65.1 megawatts is about 650 family car engines at full power. The turbines, behind the fire, pay for it; the work shows up in the air as 626 °C. |
-| 90 | Watch | step 13 · picture words | 65.1 MW ≈ 650 cars / each icon: 10 car engines at full power / turbines / pay for the squeezing / → 626 °C |
+| 90 | Watch | step 13 · picture words | 65.1 MW ≈ 650 cars / each icon: 10 car engines at full power / turbines / pay for the squeezing / 626 °C |
 | 91 | Watch | step 14 · spoken | Now the airport is hot. What happens at the compressor exit? |
 | 92 | Watch | step 14 · picture label | Two thermometers: a 15 °C day and a 30 °C day. The compressor adds the same rise on both. The standard day leaves at 626 °C; the hot day’s exit is the question. |
 | 93 | Watch | step 14 · picture words | same rise / 15 °C day / 15 °C in / 626 °C / same rise / 30 °C day / 30 °C in / ? / 641 °C |
@@ -506,8 +518,8 @@ Generated from the unit's sources (lesson.js, skills.js, pics, index.html). Prac
 | 450 | Unit page (script) | text | Continue practising (… of … mastered) |
 | 451 | Unit page (script) | text | ✗ the … °C day is over the limit |
 | 452 | Unit page (script) | text | standard day … °C, … the limit; hot day … °C, … the limit. |
-| 453 | Unit page (script) | text | , f(Math.floor((ts - T.K0) * 100) / 100, 2), okS ? '°C ✓ under' : '°C ✗ over', okS], [ |
-| 454 | Unit page (script) | text | , f(Math.floor((th - T.K0) * 100) / 100, 2), okH ? '°C ✓ under' : '°C ✗ over', okH], ['Shaft power ṁ × w (today’s core flow)', f(T.mc * wk / 1000, 1), 'MW']] }; };   const brief =  |
+| 453 | Unit page (script) | text | , f(Math.floor((ts - T.K0) * 10) / 10, 1), okS ? '°C ✓ under' : '°C ✗ over', okS], [ |
+| 454 | Unit page (script) | text | , f(Math.floor((th - T.K0) * 10) / 10, 1), okH ? '°C ✓ under' : '°C ✗ over', okH], ['Shaft power ṁ × w, today’s ṁ', f(T.mc * wk / 1000, 1), 'MW']] }; };   const brief =  |
 | 455 | Unit page (script) | text | ;   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '': '&gt;', '"': '&quot;' }[c]));   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };   let doEnd = null;   const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return  |
 | 456 | Unit page (script) | text | All … skills are mastered too: the unit is mastered. |
 | 457 | Unit page (script) | text | Still to master in Practise: … of … skills. |

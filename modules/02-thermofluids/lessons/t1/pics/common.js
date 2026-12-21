@@ -23,11 +23,11 @@ const STYLE = R.map(([s, d]) => `svg.t1 ${s},.pic svg.t1 ${s}{${d}}`).join('')
 /* a thermometer: bulb at (x, y), tube of height h, filled to frac (0..1) with a JetTemp token; o.id names the fill for CSS */
 /* a thermometer: the kit's (JetPics.thermometer, DESIGN §3): column and bulb filled JetTemp.css(T), the JetTemp strip beside
    it. (x, y) is the bulb's top as before, h the tube length; T in kelvin on one scale for the whole unit, 0 to 700 °C.
-   No tick labels (ticks: [NaN] gives none) and no value text: each picture names its temperatures in words or numbers
-   bound to calc. o.fid adds a class to the column (for a picture's own animation), o.cls one to the group. */
+   No tick labels (ticks: [NaN] gives none) unless o.ends (the scale's two ends, from calc: s4, s9, s11) and no value
+   text: each picture names its temperatures in words or numbers bound to calc. o.fid adds a class to the column (for a picture's own animation), o.cls one to the group. */
 let TH = 0;
 const thermo = (x, y, h, T, o = {}) => { const J = window.JetPics;
-  const g = J.thermometer({ x: x - 7, y: y - h, h, w: 14, T, min: o.min || window.T1.thLo, max: o.max || window.T1.thHi, unit: 'C', ticks: [NaN], text: '', id: 't1tg' + (++TH) });
+  const g = J.thermometer({ x: x - 7, y: y - h, h, w: 14, T, min: o.min || window.T1.thLo, max: o.max || window.T1.thHi, unit: 'C', ticks: o.ends ? [o.min || window.T1.thLo, o.max || window.T1.thHi] : [NaN], text: '', id: 't1tg' + (++TH) });
   return `<g${o.cls ? ` class="${o.cls}"` : ''}>${o.fid ? g.replace('class="jp-col"', `class="jp-col ${o.fid}"`) : g}</g>`; };
 
 /* a parcel of air: a rounded square with a few molecule dots */
