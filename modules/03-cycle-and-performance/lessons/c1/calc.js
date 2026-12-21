@@ -30,6 +30,9 @@ const jet = (m, F = FnRef) => { const dV = F / m, Vj = V0 + dV; return { m, Vj, 
 /* the design task: throw all of ESN 011's air (W2) as one jet; the slowest jet that still makes the cruise net thrust */
 const VjAll = jet(W2).Vj, VjCore = jet(Wc).Vj;
 const Vfirst = Math.ceil(VjAll);      // the first whole m/s on the slider that makes the thrust
+/* the Do's pass mark: net thrust F (kN) against the cruise net thrust, both compared as the learner sees them (kN, one
+   decimal, LP.f), so a value shown as 40.1 kN is never "not enough" for a needed 40.1 kN, and "enough" never shows less */
+const shown1 = kN => +LP.f(kN, 1).replace(/,/g, ''), enough = FkN => shown1(FkN) >= shown1(FnRef / 1000);
 window.C1 = { A: A_, M0, ALT, W2, BPR, Wf, FnRef, FnTO, Rg, g, T0, P0, a0, V0, Wc, Wb, W9, mom19, mom9, Fp, Fg, ram, Fn,
-  jet, VjAll, VjCore, Vfirst, wakeAll: jet(W2).wake, wakeCore: jet(Wc).wake };
+  jet, VjAll, VjCore, Vfirst, enough, wakeAll: jet(W2).wake, wakeCore: jet(Wc).wake };
 })();
