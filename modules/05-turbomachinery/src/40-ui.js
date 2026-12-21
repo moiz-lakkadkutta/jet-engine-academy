@@ -154,7 +154,7 @@ function unitCard(c){const J=window.JetCourse;if(!J||!J.UNITS||!J.UNITS[c.id])re
   txt.append(h('span',{class:'ucard-n'},'Unit '+c.id+' · '+u.title));
   txt.append(h('span',{class:'ucard-m'},off?'Your progress can\u2019t be saved in this browser, so it lasts until you close this page.':META));
   const a=h('a',{class:'ucard-b'+(st==='done'?' sec':''),href:J.unitHref(c.id,'M'),'data-unit':c.id,'aria-label':BTN+': unit '+c.id+', '+u.title},BTN+' ›');
-  if(J.mode()==='hosted'){a.target='_blank';a.rel='noopener'}
+  if(J.mode()==='hosted'){a.target='_blank';a.rel='noopener';a.textContent=BTN+' ↗';a.setAttribute('aria-label',a.getAttribute('aria-label')+', opens in a new tab')}
   box.append(txt,a);return box}
 function quizPassed(c){const a=STATE.quiz[c.id]||[];if(a.length<c.quiz.length)return false;let ok=0;c.quiz.forEach((q,i)=>{const t=a[i]||[];if(t.includes(q.slice(2).findIndex(o=>o[1])))ok++});
   const first=c.quiz.filter((q,i)=>(a[i]||[])[0]===q.slice(2).findIndex(o=>o[1])).length;return ok===c.quiz.length&&first>=c.quiz.length-1}
