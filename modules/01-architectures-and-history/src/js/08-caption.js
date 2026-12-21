@@ -76,7 +76,7 @@ function capLesson() {
   const full = `<button class="ib fullb" type="button" data-act="openLesson" aria-label="Full lesson: the why, the maths, ${nq} questions" data-tip="Full lesson: the why, the maths, ${nq} questions">${ico('book')}</button>`;
   return `<div class="capbody lesson" id="capbody"><p class="eyebrow">Lesson ${i + 1} of 13${ph ? '' : ' · ' + act} · ${lev}</p><h1 class="h1s">${esc(T.title)}</h1>
     ${hook}${ph ? '' : '<div class="nums" id="nums"></div>'}${chalHTML()}${pulse ? `<div class="deeper">${pulse}</div>` : ''}</div>
-    <div class="navrow${steps ? ' hasdots' : ''}${steps && steps.length <= 8 ? ' dotrow' : ''}"><button class="ib" type="button" data-act="prev" aria-label="Previous" data-tip="Previous">${ico('chevL')}</button>${full}${dots}<button class="${filled ? 'btn-p' : 'btn-o'} nextb" type="button" data-act="next" id="primary"><span>${esc(nextLabel)}</span> ${ico('chev')}</button></div>`;
+    <div class="navrow${steps ? ' hasdots' : ''}"><button class="ib" type="button" data-act="prev" aria-label="Previous" data-tip="Previous">${ico('chevL')}</button>${full}${dots}<button class="${filled ? 'btn-p' : 'btn-o'} nextb" type="button" data-act="next" id="primary"><span>${esc(nextLabel)}</span> ${ico('chev')}</button></div>`;
 }
 /* fit the caption without a scroll box: collapse the story first, then compact the numbers, then the title.
    The Try-it card is never hidden. On a phone the sheet may grow (up to 66% of the height) to keep it whole. */
@@ -125,9 +125,16 @@ function renderCaption() {
   updateReadoutsNow(true); updateScore();
   bindWidgets();
   ctxPill();
+  fitDots();
   fitCaption();
   computeSafe();
   chromeLevel();
+}
+/* 44 px step dots sit inline between Book and Next; only when that would cut the Next label short do they move to a row of their own */
+function fitDots() {
+  const nr = $('.navrow.hasdots'); if (!nr || LAY.cls === 'phone' || nr.querySelector('.dots.many')) return;
+  nr.classList.remove('dotrow');
+  const sp = nr.querySelector('.nextb span'); if (sp && sp.scrollWidth > sp.clientWidth + 1) nr.classList.add('dotrow');
 }
 function splitPane() {
   const cb = $('#capbody'); if (!cb) return;
