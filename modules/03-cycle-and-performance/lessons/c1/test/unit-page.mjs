@@ -1,10 +1,19 @@
 // The c1 unit page: learning outcomes, textbook chapters, notation crosswalk, the learner's results and the design task
 // (m1's test/unit-page.mjs, adapted).   node modules/03-cycle-and-performance/lessons/c1/test/unit-page.mjs
-import { serve, open, chromium, UNIT } from './serve.mjs';
-const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`;
+// Loads the page by file URL (no server). The lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes
+// QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS.
+import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
+const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+const VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[process.env.QA_VIEWPORT || '1280'];
 const browser = await chromium.launch({ headless: true });
-const { page: pg, errors: errs } = await open(browser, BASE, UNIT + 'index.html');
+const ctx = await browser.newContext({ viewport: VP });
+// web fonts stubbed, any other network request refused: the page must stand on its own files
+await ctx.route(u => !u.href.startsWith('file:'), r => /fonts\.(googleapis|gstatic)/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/css', body: '' }) : r.abort());
+const pg = await ctx.newPage(), errs = [];
+pg.on('pageerror', e => errs.push('pageerror: ' + e.message));
+pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+await pg.goto(page);
 const num = (t, re) => +t.match(re)[1].replace(/,/g, '');
 
 ok(await pg.locator('#outcomes').count() === 1 && !(await pg.locator('#outcomes').getAttribute('open')), 'outcomes block present and closed');
@@ -49,5 +58,6 @@ await pg.click('#do .whyq button[data-k="0"]');
 ok(await pg.evaluate(() => JetPractice.state().done['c1.design'] === true), 'design task recorded as passed');
 ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join('; ') : ''));
-await browser.close(); srv.close();
+if (fails && process.env.QA_ARTIFACTS) { const shot = process.env.QA_ARTIFACTS + '/c1-unit-page.png'; await pg.screenshot({ path: shot, fullPage: true }); console.log('screenshot: ' + shot); }
+await browser.close();
 console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);
