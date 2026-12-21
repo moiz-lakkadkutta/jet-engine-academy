@@ -33,8 +33,8 @@ P.names = P.svg('The same box. The momentum leaving each second, ṁVj, is the g
   const S = 0.16, xe = 100, yA = 84, yB = 214, SA = 80, SB = SA * Math.sqrt(C.Wc / C.W2);
   const jetA = `${arr(xe, yA, xe + C.VjAll * S, yA, 'air')}`;
   const jetB = `${arr(xe, yB, xe + C.VjCore * S, yB, 'air')}`;
-  P.end = P.svg(`Same push, different throw. Both make ${f(C.FnRef / 1000, 2)} kN at cruise. Top: all of ESN 011's ${f(C.W2, 1)} kg/s thrown at ${f(C.VjAll)} m/s. Bottom: only the core's ${f(C.Wc, 1)} kg/s, which must be thrown at ${f(C.VjCore)} m/s.`,
-    `${txt(10, 30, `same push: ${f(C.FnRef / 1000, 2)} kN`, 'n hd')}
+  P.end = P.svg(`Same push, different throw. Both make ${f(C.FnRef / 1000, 1)} kN at cruise. Top: all of ESN 011's ${f(C.W2, 1)} kg/s thrown at ${f(C.VjAll)} m/s. Bottom: only the core's ${f(C.Wc, 1)} kg/s, which must be thrown at ${f(C.VjCore)} m/s.`,
+    `${txt(10, 30, `same push: ${f(C.FnRef / 1000, 1)} kN`, 'n hd')}
     ${cue(1, null, `<rect x="${xe - SA}" y="${yA - SA / 2}" width="${SA}" height="${SA}" rx="12" class="core"/>${jetA}${txt(xe + C.VjAll * S + 12, yA + 9, `${f(C.VjAll)} m/s`, 'air big')}${txt(xe - SA, yA + SA / 2 + 30, `${f(C.W2, 1)} kg/s, gently`, 'air big')}`)}
     ${cue(2, null, `<g data-hi="3"><rect x="${(xe - SB).toFixed(1)}" y="${(yB - SB / 2).toFixed(1)}" width="${SB.toFixed(1)}" height="${SB.toFixed(1)}" rx="5" class="core"/>${jetB}</g>${txt(xe + C.VjCore * S + 12, yB + 9, `${f(C.VjCore)} m/s`, 'air big')}${txt(xe - SA, yB + SB / 2 + 30, `${f(C.Wc, 1)} kg/s, hard`, 'air big')}`)}`, { w: 480, h: 268 });
 }

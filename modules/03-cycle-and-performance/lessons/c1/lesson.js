@@ -81,7 +81,7 @@ const B = [
     vals: [['ṁ₁₉V₁₉', C.mom19 / 1000, 'kN'], ['ṁ₉V₉', C.mom9 / 1000, 'kN'], ['pressure', C.Fp / 1000, 'kN'], ['ṁ₀V₀', C.ram / 1000, 'kN']],
     hints: ['Add the three forward pushes, then subtract the ram drag.', 'F = ṁ₁₉V₁₉ + ṁ₉V₉ + (Ps₁₉ − P₀)A₁₉ − ṁ₀V₀.'],
     traps: [[C.Fg / 1000, 'That is the gross thrust. Subtract the ram drag to get the net.'], [(C.Fn - C.Fp) / 1000, 'You left out the pressure term.'], [(C.Fg + C.ram) / 1000, 'Ram drag pulls back: subtract it, do not add it.'], [(C.Fn - C.mom9) / 1000, 'You left out the core jet.'], [C.Fn, 'That is in newtons. The terms are already in kN.']],
-    why: `${kN(C.mom19)} + ${kN(C.mom9)} + ${kN(C.Fp)} − ${kN(C.ram)} = ${kN(C.Fn)} kN. The engine model gives ${f(C.FnRef / 1000, 2)} kN: the same, to rounding. And the opening question is answered: the missing ${kN(C.ram)} kN pays for taking the air on board.` },
+    why: `${kN(C.mom19)} + ${kN(C.mom9)} + ${kN(C.Fp)} − ${kN(C.ram)} = ${kN(C.Fn)} kN. The engine model gives ${kN(C.FnRef)} kN: the same, to rounding. And the opening question is answered: the missing ${kN(C.ram)} kN pays for taking the air on board.` },
   say: 'Now add it all up, as arrows tip to tail. The bypass jet pushes forward. So does the core jet. So does the pressure term. The ram drag pulls back. Your turn: what net thrust is left?' },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then design', body: 'Net thrust for turbojets, turbofans, rockets and fire hoses, with fresh numbers each time. Then throw ESN 011’s air as gently as you can.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly',
@@ -90,7 +90,7 @@ const B = [
 
 window.LESSON = {
   id: 'c1-watch', v: 2, title: 'What you throw, minus what you swallow', tag: 'c1 · Watch · 4 min to listen, about 10 with the questions',
-  chapters: [`${f(C.Fg / 1000)} kN or ${f(C.Fn / 1000)}?`, 'Derive it', 'Two jets', 'The pressure term'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  chapters: [`${f(C.Fg / 1000)} kN or ${kN(C.Fn)}?`, 'Derive it', 'Two jets', 'The pressure term'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Net thrust F = ṁ(Vj − V₀): momentum out minus momentum in, each second. You derived it.', 'ṁVj is the gross thrust; ṁV₀ is the ram drag, the price of taking air on board. At take-off V₀ = 0.', 'Each jet gets its own term; the fuel adds to the mass out, not to the ram drag.', 'A choked nozzle adds a pressure term (Ps − P₀)A at its exit.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
   calc: { M0: C.M0, altKm: C.ALT / 1000, W2: C.W2, BPR: C.BPR, Wf: C.Wf, V0: C.V0, Wb: C.Wb, Wc: C.Wc, W9: C.W9, V9: C.A.V9, V19: C.A.V19, PS19k: C.A.PS19 / 1000, P0k: C.P0 / 1000, dPk: (C.A.PS19 - C.P0) / 1000, A19: C.A.A19,

@@ -48,6 +48,26 @@ await pg.click('#do .mount button');
 await pg.fill('#do form.predict input', '330'); await pg.click('#do form.predict button');
 ok(!(await pg.locator('#do .model').getAttribute('hidden') !== null), 'the live model opens after the prediction');
 const ans = await pg.evaluate(() => C1.Vfirst);
+// owner 2026-12-21 "c1 40.1": the net thrust is shown at one decimal everywhere, and the slider's ✓/✗ agrees with the
+// numbers shown: every whole speed on the slider, the read-out and the picture, against the needed value
+const scan = await pg.evaluate(() => {
+  const rng = document.querySelector('#dsl'), out = [];
+  for (let v = +rng.min; v <= +rng.max; v += +rng.step) {
+    rng.value = v; rng.dispatchEvent(new Event('input', { bubbles: true }));
+    const rd = [...document.querySelectorAll('#do .dread .rd')], net = rd.find(r => r.textContent.startsWith('Net thrust')), need = rd.find(r => /needed/.test(r.textContent));
+    out.push({ v, F: net.querySelector('strong').textContent, ok: net.classList.contains('ok'), need: need.querySelector('strong').textContent,
+      live: document.querySelector('#do .live').textContent, pic: document.querySelector('#do .dpic svg').getAttribute('aria-label') + ' ' + document.querySelector('#do .dpic svg').textContent });
+  }
+  rng.value = 303; rng.dispatchEvent(new Event('input', { bubbles: true }));
+  return out;
+});
+const n1 = s => +s.replace(/,/g, ''), NEED = await pg.evaluate(() => LP.f(C1.FnRef / 1000, 1));
+ok(NEED === '40.1', `the needed net thrust reads 40.1 kN (owner decision), got ${NEED}`);
+ok(scan.length === 361 && scan.every(r => r.need === NEED && /^\d+\.\d$/.test(r.F)), `Do: net thrust and the needed ${NEED} kN shown at one decimal at all ${scan.length} slider speeds`);
+ok(scan.every(r => r.ok === (n1(r.F) >= n1(r.need))), 'Do: ✓ exactly when the net thrust shown is at least the needed value shown (never ✗ at "40.1", never ✓ below it)');
+ok(scan.every(r => r.live.startsWith(`net ${r.F} kN: ${r.ok ? '✓' : '✗'}`) && r.pic.includes(`Net thrust ${r.F} kN against the ${NEED} kN needed: ${r.ok ? 'enough' : 'not enough'}`) && r.pic.includes(`needed ${NEED} kN`)), 'Do: the live line and the picture show the same net thrust and verdict as the read-out');
+ok(scan.find(r => r.ok).v === ans, `Do: the first speed the slider marks enough is the answer, ${ans} m/s`);
+ok(!/40\.05/.test(await pg.innerText('#do')), 'Do: no 40.05 kN left in the task');
 await pg.fill('#do form.final input', String(ans - 3)); await pg.click('#do form.final button');
 ok((await pg.innerText('#do .fb')).startsWith('Not yet.'), 'too slow a jet: Not yet');
 await pg.fill('#do form.final input', String(ans)); await pg.click('#do form.final button');
