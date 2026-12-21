@@ -326,6 +326,31 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     c.skills.save({ skills: {}, done: {} });
     T.ok('corrupt jet-course-skills: the quarantine is not overwritten by later saves', JSON.parse(s.getItem(K.quarantine) || '{"items":[]}').items.filter(x => x.text === raw).length === 1); }
 
+  /* fixture: corrupt record in the new store (review of PR #55, item 2: the reviewer's repro) */
+  { logs.length = 0; const s = seeded('corruptNew'), raw = JSON.parse(FX.corruptNew.storage[K.skills]).skills['m1.euler'], c = mk(s), m = c.migrate(), n = newStore(s);
+    const qi = JSON.parse(s.getItem(K.quarantine) || '{"items":[]}').items;
+    T.ok('corrupt record in the new store: the old key\'s good m1.euler is taken, and the damaged record goes to the quarantine as it was (never lost)', m.status === 'migrated' && n.skills['m1.euler'].tries === 5 && qi.some(x => x.key === K.skills + '#m1.euler' && x.text === JSON.stringify(raw)), [n.skills['m1.euler'], qi]);
+    T.ok('corrupt record in the new store: COURSE_PRACTICE_CORRUPT is logged', logs.some(l => /^\[JetCourse\] COURSE_PRACTICE_CORRUPT: .*jet-course-skills/.test(l)), logs);
+    T.ok('corrupt record in the new store: the good record next to it stays', n.skills['m1.tri'] && n.skills['m1.tri'].tries === 4); }
+
+  /* item 5a: the only mastered skill faded: "All caught up", not nothing */
+  { const c = mk(seeded('faded')), q = c.reviewQueue();
+    T.ok('faded: a skill once mastered still counts as reviewed before (anyMastered), 0 due', q.anyMastered === true && q.total === 0, q); }
+
+  /* item 5b: one failed write (quota) does not hide what reads still show */
+  { class Quota extends Mem { setItem(k, v) { if (this.full) { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; } super.setItem(k, v); } }
+    const s = new Quota(FX.migrated.storage), c = mk(s);
+    s.full = true; c.skills.save(c.skills.load());
+    T.ok('quota: after a failed write, store.ok is false but store.readable is true', c.store.ok === false && c.store.readable === true);
+    s.full = false; c.skills.save(c.skills.load());
+    T.ok('quota: a later write that works makes store.ok true again', c.store.ok === true); }
+
+  /* item 5c: Safari private mode (reads work, every write throws): store.ok is false before any write */
+  { class NoWrites extends Mem { setItem() { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; } }
+    T.ok('private mode: store.ok is false with no write made yet (a probe write)', mk(new NoWrites()).store.ok === false);
+    const s = new Mem(), c = mk(s);
+    T.ok('private mode: on working storage the probe leaves nothing behind', c.store.ok === true && Object.keys(s.m).length === 0, Object.keys(s.m)); }
+
   /* a save never overwrites newer progress written since its load (another tab) (review of PR #55) */
   { const s = seeded('prototype'), a = mk(s), b = mk(s);
     const stA = a.skills.load(), stB = b.skills.load();

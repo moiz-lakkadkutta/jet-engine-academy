@@ -698,6 +698,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     practice: 'jet-lessons-practice',       // the prototype store (docs/lessons/player/practice.js): read only, never deleted here
     quarantine: 'jet-course-quarantine'     // { v: 1, items: [{ key, at: "YYYY-MM-DD", text }] }: a corrupt store's text, kept before a save replaced it
   });
+  const PROBE = 'jet-course-probe';         // written and removed at once: does this storage take writes?
   const UNIT_RE = /^modules\/[0-9]{2}-[a-z0-9-]+\/units\/[a-z0-9-]+\.html$/;
   const LIMIT = 8192;                       // bytes of #jp= text (and of a pasted code) parsed at most
   const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
@@ -914,19 +915,28 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   function create(opts) {
     const o = opts || {};
     const mem = Object.create(null);
-    let storageOK = true;
+    let readOK = true, writeOK = null;   // the last read and the last write; writeOK null: no write tried yet
     const ls = () => (o.storage !== undefined ? o.storage : (() => { try { return root.localStorage; } catch (e) { return null; } })());
     /* page-local storage, wrapped: an in-memory copy keeps the page working when storage is blocked */
     const store = {
       get(k) {
-        try { const s = ls(); if (!s) throw new Error('no storage'); const v = s.getItem(k); if (v !== null) return v; } catch (e) { storageOK = false; }
+        try { const s = ls(); if (!s) throw new Error('no storage'); const v = s.getItem(k); readOK = true; if (v !== null) return v; } catch (e) { readOK = false; }
         return k in mem ? mem[k] : null;
       },
       set(k, v) {
         mem[k] = String(v);
-        try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(k, String(v)); } catch (e) { storageOK = false; }
+        try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(k, String(v)); writeOK = true; } catch (e) { writeOK = false; }
       },
-      get ok() { return storageOK; }
+      /* ok: reads and writes both work now (a write that later works makes it true again). Before any write, one
+         probe write (removed at once) finds storage that reads but never writes (Safari private mode). */
+      get ok() {
+        if (writeOK === null) {
+          try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(PROBE, '1'); s.removeItem(PROBE); writeOK = true; } catch (e) { writeOK = false; }
+        }
+        return readOK && writeOK;
+      },
+      /* readable: what is stored can be read (a failed write, such as a full quota, does not change it) */
+      get readable() { try { const s = ls(); if (!s) throw new Error('no storage'); s.getItem(KEYS.learned); return true; } catch (e) { return false; } }
     };
     const loc = () => o.location || root.location || { hash: '', protocol: 'file:', hostname: '' };
 
@@ -1122,7 +1132,10 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     /* the text to store: the good records, plus each damaged record (junk) kept as it was where no good one replaced it */
     const plain = (st, junk) => {
       const skills = {};
-      if (junk) for (const k of Object.keys(junk)) if (!st.skills[k]) skills[k] = junk[k];
+      if (junk) for (const k of Object.keys(junk)) {
+        if (!st.skills[k]) skills[k] = junk[k];
+        else quarantine(KEYS.skills + '#' + k, JSON.stringify(junk[k]), 'the damaged record ' + k + ' in ' + KEYS.skills + ' was replaced by a good one');
+      }
       return { v: 1, skills: Object.assign(skills, st.skills), done: Object.assign({}, st.done) };
     };
     /* the new store, read; its damaged records are logged (once) and kept by every write (plain(state, junk)) */
@@ -1133,14 +1146,14 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
       return r;
     }
     /* a corrupt store's text, copied to the quarantine key before a save replaces it (never lost; once per text) */
-    function quarantine(key, text) {
+    function quarantine(key, text, why) {
       let q;
       const qraw = store.get(KEYS.quarantine);
       try { q = JSON.parse(qraw || 'null'); } catch (e) { q = null; }
       if (!q || typeof q !== 'object' || !Array.isArray(q.items)) q = { v: 1, items: qraw == null ? [] : [{ key: KEYS.quarantine, at: '', text: qraw }] };
       if (!q.items.some(x => x && x.key === key && x.text === text)) q.items.push({ key, at: new Date(now()).toISOString().slice(0, 10), text });
       store.set(KEYS.quarantine, JSON.stringify(q));
-      log('COURSE_SKILLS_QUARANTINED', key + ' was not a progress store; its text was moved to ' + KEYS.quarantine + ' before this save.');
+      log('COURSE_SKILLS_QUARANTINED', (why || key + ' was not a progress store') + '; its text was copied to ' + KEYS.quarantine + ' before it was replaced.');
     }
     function readMarker() {
       try { const m = JSON.parse(store.get(KEYS.migrated) || 'null'); return m && typeof m === 'object' && typeof m.sig === 'string' ? m : null; } catch (e) { return null; }
@@ -1232,7 +1245,8 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
       const st = skillState();
       const units = Object.keys(UNITS).map(id => unitStatus(id, st));
       const due = units.filter(x => x.due > 0);
-      const any = Object.keys(st.skills).some(s => st.skills[s].unit && st.skills[s].mastered === true);
+      /* ever mastered: mastered now, or faded in review (mastered false, box 0 or more; never mastered is box -1) */
+      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
       return { total: due.reduce((n, x) => n + x.due, 0), units: due, anyMastered: any };
     }
     /* link from page fromId to a unit's page (hash: '#review' and the like), carrying progress */

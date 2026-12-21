@@ -63,13 +63,13 @@
   }
 
   /* ---------------------------------------------------------------- 1b. "N to review", beside the primary action (plan P2)
-     Spaced review of the lesson skills (kit/course reviewQueue). Hidden until a skill has been mastered, and hidden
-     when storage is off (hidden rather than wrong, DESIGN.md §13). At 0: "All caught up". */
+     Spaced review of the lesson skills (kit/course reviewQueue). Hidden until a skill has been mastered (a skill that faded
+     in review still counts), and hidden when storage cannot be read (hidden rather than wrong, DESIGN.md §13). At 0: "All caught up". */
   function review() {
     const slot = $('primary');
     const old = $('review'); if (old) old.remove();
     const q = C.reviewQueue();
-    if (!C.store.ok || !q.anyMastered) return;
+    if (!C.store.readable || !q.anyMastered) return;   // a failed write alone (quota) does not hide what reads show
     let node;
     if (q.total) {
       node = h('button', 'btn-review', null, { id: 'review', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });

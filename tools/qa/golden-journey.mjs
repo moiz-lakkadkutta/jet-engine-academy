@@ -204,8 +204,10 @@ try {
   await pg2.evaluate(() => { window.JetPractice.skill('m1.dh').tries++; window.JetPractice.mark('m1.check'); });
   await pg.waitForFunction(n => window.__st > n, seen, { timeout: 5000 }).catch(() => null);
   ok(await pg.evaluate(() => { const a = document.activeElement; return !!a && a.closest('#jrs') && a.textContent.trim() === 'Close'; }), 'two tabs: with the review sheet open, focus stays on Close when the other tab redraws it', await pg.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.textContent.trim().slice(0, 20))));
+  ok(await pg.getAttribute('#review', 'aria-expanded') === 'true', 'two tabs: the redrawn "N to review" says the sheet is open (aria-expanded true)', await pg.getAttribute('#review', 'aria-expanded'));
   await pg.keyboard.press('Escape');
   ok(await pg.evaluate(() => document.activeElement && document.activeElement.id === 'review'), 'two tabs: after the redraw, Escape still returns focus to "N to review"');
+  ok(await pg.getAttribute('#review', 'aria-expanded') === 'false', 'two tabs: after Escape, aria-expanded is false');
   await pg2.close();
 
   /* 10b. the review queue: "N to review" → the sheet → "Start review" → the spaced-review page, with an item */
@@ -239,6 +241,14 @@ try {
   ok(!errs2.length, 'storage off: no page errors', errs2);
   if (fail) await shot(po, 'storage-off');
   await off.close();
+
+  /* 12b. Safari private mode: storage reads, every write throws, and the hub writes nothing before its check */
+  const priv = await browser.newContext({ viewport: VPS[vpName] });
+  await priv.addInitScript(() => { Storage.prototype.setItem = function () { throw new DOMException('quota', 'QuotaExceededError'); }; });
+  const pp = await priv.newPage();
+  await pp.goto(url('index.html'));
+  ok(await pp.locator('#store-note').isVisible(), 'private mode (writes throw): the hub shows the storage notice');
+  await priv.close();
 
   /* 13. a first visit: no count at all */
   const fresh = await browser.newContext({ viewport: VPS[vpName] }), pf = await fresh.newPage();

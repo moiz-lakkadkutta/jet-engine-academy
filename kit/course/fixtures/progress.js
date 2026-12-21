@@ -49,6 +49,8 @@
       migrated: { about: 'already migrated: old key, new store and a marker that matches the old text', storage: { [K.practice]: old, [K.skills]: migratedNew, [K.migrated]: marker } },
       corrupt: { about: 'corrupt: the old key is not JSON', storage: { [K.practice]: '{"skills":{"m1.euler":{"stage":2,' } },
       corruptRecord: { about: 'one corrupt record among good ones', storage: { [K.practice]: JSON.stringify(Object.assign(prototypeStore(now), { skills: Object.assign(prototypeStore(now).skills, { 'm1.pr': { stage: 'two', due: null } }) })) } },
+      corruptNew: { about: 'corrupt record in the new store: jet-course-skills holds m1.euler with tries as text, beside a good m1.tri; the old key is present', storage: { [K.practice]: old, [K.skills]: JSON.stringify({ v: 1, skills: { 'm1.euler': { tries: '7', mastered: true }, 'm1.tri': JSON.parse(migratedNew).skills['m1.tri'] }, done: {} }) } },
+      faded: { about: 'the only mastered skill faded in review: m1.euler back to guided (mastered false, box 0)', storage: { [K.skills]: JSON.stringify({ v: 1, skills: { 'm1.euler': { stage: 1, streak: 0, mastered: false, box: 0, due: now + DAY, right: 6, tries: 7, last: 'faded', unit: 'm1' } }, done: {} }) } },
       both: { about: 'both keys present, no marker: the new store is ahead on m1.euler and lacks f1.tip', storage: { [K.practice]: old, [K.skills]: fresher } },
       unknown: { about: 'an unknown skill id (zz.ghost) among good ones', storage: { [K.practice]: withUnknown } },
       off: { about: 'storage off: every localStorage call throws', storage: null }
