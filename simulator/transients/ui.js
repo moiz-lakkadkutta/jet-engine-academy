@@ -76,7 +76,7 @@
       '<line class="ndl" x1="60" y1="56" x2="60" y2="18"/>' +
       '<circle cx="60" cy="56" r="4.5" fill="var(--accent)"/>' +
       '<text class="lbl" x="60" y="103" text-anchor="middle">' + o.label + '</text>' +
-      '<text x="60" y="86" text-anchor="middle"><tspan class="val">0</tspan><tspan class="unit" dx="2">' + o.unit + '</tspan></text></svg>';
+      '<text x="60" y="86" text-anchor="middle"><tspan class="val">0</tspan><tspan class="unit" dx="1">' + o.unit + '</tspan></text></svg>';
     const g = { el, o, ang, val: $('.val', el), ndl: $('.ndl', el), arc: $('.arc', el), bug: $('.bug', el), red: $('.red', el), amb: $('.amb', el), last: null };
     g.setLimits = (amb, red) => {
       g.amb.setAttribute('d', amb != null ? arcPath(60, 56, 44, ang(amb), ang(red)) : '');

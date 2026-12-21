@@ -94,10 +94,13 @@ code{font-family:var(--f-mono);font-size:max(.85em,var(--fs-min));background:var
 .gauges{grid-area:gauges;display:flex;gap:8px}
 .gauge{width:118px;height:104px;position:relative}
 .gauge svg{width:100%;height:100%;overflow:visible}
-.gauge .lbl{font:600 var(--fs-min) var(--f-ui);letter-spacing:.02em;fill:var(--ink-3);text-transform:uppercase}
-.gauge .val{font:500 19px var(--f-mono);fill:var(--ink)}
-.gauge .unit{font:500 var(--fs-min) var(--f-mono);fill:var(--ink-3)}
-.gauge .unit{font:500 var(--fs-min) var(--f-mono);fill:var(--ink-3)}
+.gauge .lbl{font:600 calc(var(--fs-min) * 120 / 116) var(--f-ui);letter-spacing:.02em;fill:var(--ink-3);text-transform:uppercase}
+.gauge .val{font:500 18px var(--f-mono);fill:var(--ink)} /* 18 (was 19) so the value and its 14 px unit stay as wide as before and clear the arc */
+.gauge .unit{font:500 calc(var(--fs-min) * 120 / 116) var(--f-mono);fill:var(--ink-3)} /* SVG user units: the 120-unit gauge is drawn 116 px wide or more, so this renders at 14 px or more */
+/* the gauge text is SVG text, so it scales with the gauge: where a gauge is drawn about twice its 118 px size (the 820 px layout),
+   10 user units (their old size) render at about 20 px, above the 14 px floor, without the captions rivalling the values */
+.gauges .gauge{container-type:inline-size}
+@container (min-width:200px){.gauge .lbl,.gauge .unit{font-size:10px}}
 .gauge .trk{stroke:var(--line-2)}
 .gauge .red{stroke:var(--bad)}
 .gauge .amb{stroke:var(--warn)}
@@ -105,7 +108,7 @@ code{font-family:var(--f-mono);font-size:max(.85em,var(--fs-min));background:var
 .gauge .ndl{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
 .gauge .bug{fill:var(--sched)}
 .gauge.over .val{fill:var(--bad)}
-.reads{grid-area:reads;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;align-content:center;min-width:0}
+.reads{grid-area:reads;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;align-content:center;min-width:0}
 .read{display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap}
 .read .k{font-size:var(--fs-min);color:var(--ink-3);text-transform:uppercase;letter-spacing:.02em;width:100%}
 .read .v{font:500 18px var(--f-mono)}
@@ -126,7 +129,7 @@ code{font-family:var(--f-mono);font-size:max(.85em,var(--fs-min));background:var
 .btn[aria-pressed=true]{background:var(--warn);color:#1a1200;border-color:transparent}
 
 /* thrust lever (vertical on desktop, horizontal on phones) */
-.lever-wrap{grid-area:lever;display:flex;align-items:stretch;justify-content:center;padding:2px 0}
+.lever-wrap{grid-area:lever;display:flex;align-items:stretch;justify-content:center;padding:2px 0;margin-left:4px} /* 4 px more between the engine buttons and the CLB label */
 .lever{position:relative;width:118px;height:100%;min-height:150px;touch-action:none;cursor:grab;user-select:none}
 .lever-track{position:absolute;left:50%;top:10px;bottom:10px;width:12px;transform:translateX(-50%);border-radius:6px;background:var(--panel-3);border:1px solid var(--line-2);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
 .lever-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--accent),#ffb35c);height:0}
@@ -301,6 +304,7 @@ details.ref pre{font:500 var(--fs-min)/1.55 var(--f-mono);background:var(--panel
   .cockpit{grid-template-columns:1fr;grid-template-areas:"gauges" "reads" "lever" "ctrls" "transport";padding:12px;gap:6px}
   .transport{padding-right:0;gap:6px} /* 390 px: the three 44 px speed buttons and both icon buttons fit; the scrub bar takes what is left */
   .clock{min-width:52px}
+  .lever-wrap{margin-left:0}
   .speed{flex:none}
   .gauges{justify-content:space-between}
   .gauge{width:31%;height:auto;aspect-ratio:118/104}
