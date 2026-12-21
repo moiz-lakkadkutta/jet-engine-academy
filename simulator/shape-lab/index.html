@@ -205,7 +205,7 @@ svg.i.s20{width:20px;height:20px}
 :is(#sl-controls,#sl-more-controls) .row-1{height:32px}
 :is(#sl-controls,#sl-more-controls) .row .track{margin-top:6px;margin-bottom:-8px}
 #sl-peek .row-1{height:32px}
-#sl-peek .row .track{margin-top:6px}
+#sl-peek .row .track{margin-top:6px;margin-bottom:-8px} /* the slider's box reaches into the hint's top white space, so the sheet tabs sit where they did */
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--ctl-h);background:transparent;margin:0;--fill:50%}
 input[type=range]:focus-visible{outline:2px solid var(--focus-sheet);outline-offset:2px;border-radius:8px}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--s-ink) 0,var(--s-ink) var(--fill),var(--s-line) var(--fill))}
