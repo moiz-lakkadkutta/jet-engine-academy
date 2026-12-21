@@ -1348,8 +1348,11 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
      page: the unit's page from the repository root. Until P2 builds modules/NN/units/<unit>.html, it is the
      authored page; P2 switches each entry to its built page when that page ships. */
   const UNITS = Object.freeze({
-    f1: Object.freeze({ id: 'f1', title: 'Algebra, trigonometry & units', minutes: 30, skills: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), deep: Object.freeze([]), gate: Object.freeze([]),
-      page: 'docs/lessons/foundations/f1-1/index.html' }),
+    /* f1 v2 (#50) masters on its 4 ids; the 4 prototype ids (docs/lessons/foundations/skills.js) stay frozen and may sit in
+       a learner's stored progress, so f1 keeps them as deep: still owned, still counted to review, never needed for done. */
+    f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
+      deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
+      page: 'modules/00-foundations/lessons/f1/index.html' }),
     m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 50, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
       page: 'modules/05-turbomachinery/lessons/m1/index.html' })
@@ -1395,6 +1398,7 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
       set(k, v) {
         mem[k] = String(v);
         try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(k, String(v)); writeOK = true; } catch (e) { writeOK = false; }
+        return writeOK;
       },
       /* ok: reads and writes both work now (a write that later works makes it true again). Before any write, one
          probe write (removed at once) finds storage that reads but never writes (Safari private mode). */
@@ -1687,8 +1691,10 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
         }
         for (const k of Object.keys(r.state.done)) out.done[k] = true;
       }
-      store.set(KEYS.skills, JSON.stringify(plain(out, junk)));
-      return true;
+      const wrote = store.set(KEYS.skills, JSON.stringify(plain(out, junk)));
+      /* false when stored progress can be read but this write failed (a full quota, Safari private mode): the page
+         keeps it in memory but it will not outlast the page. With storage off altogether, memory is the store: true. */
+      return wrote || !store.readable;
     }
     const skillState = () => { const r = readState(store.get(KEYS.skills)); return r.ok ? r.state : blank(); };
 

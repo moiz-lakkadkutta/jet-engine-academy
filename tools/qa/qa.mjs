@@ -843,7 +843,10 @@ function cmdJourney() {
   let bad = 0;
   for (const vp of vps) {
     let r = spawnJourney(vp);
-    if (r.status === 1) { console.log(`golden journey ${vp}: failed, retrying once`); r = spawnJourney(vp); }
+    if (r.status === 1) {   /* print the failed run too, so a flaky first run is never hidden by a passing retry */
+      process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
+      console.log(`golden journey ${vp}: failed, retrying once`); r = spawnJourney(vp);
+    }
     process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
     if (r.status !== 0) bad = Math.max(bad, r.status);
   }

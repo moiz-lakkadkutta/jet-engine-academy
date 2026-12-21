@@ -75,7 +75,7 @@
       node = h('button', 'btn-review', null, { id: 'review', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
       node.appendChild(h('span', 'review-n', String(q.total)));
       node.appendChild(D.createTextNode(' to review'));
-      node.addEventListener('click', e => window.JetReviewSheet && window.JetReviewSheet.open(e.currentTarget, 'hub'));
+      node.addEventListener('click', e => window.JetReviewSheet && window.JetReviewSheet.open(e.currentTarget, 'hub', $('acts-h')));
     } else {
       node = h('p', 'caught-up', null, { id: 'review', role: 'status' });
       node.appendChild(h('span', 'tick', '✓', { 'aria-hidden': 'true' }));

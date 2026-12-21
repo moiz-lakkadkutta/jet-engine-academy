@@ -219,6 +219,10 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   T.ok('units: the rename map equals docs/lessons/skill-migrations.json', JSON.stringify(Object.assign({}, J.SKILL_RENAMES)) === JSON.stringify(ren));
   T.ok('units: each unit is a concept, with a title, minutes and a page that exists', J.units().every(u => J.concept(u) && J.UNITS[u].title && J.UNITS[u].minutes > 0 && fs.existsSync(path.join(ROOT, J.UNITS[u].page))));
   T.ok('units: m1 needs its design task', J.UNITS.m1.gate.includes('m1.design') && J.UNITS.m1.skills.length === 6);
+  T.ok('units: f1 owns its 4 v2 ids and keeps the 4 prototype ids as deep, on the v2 page', J.UNITS.f1.skills.join() === 'f1.angle,f1.factor,f1.solve,f1.spin' && J.UNITS.f1.deep.join() === 'f1.tip,f1.rel,f1.units,f1.rpm' && J.UNITS.f1.page === 'modules/00-foundations/lessons/f1/index.html');
+  { const s = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: { 'f1.spin': { unit: 'f1', stage: 2, streak: 3, mastered: true, box: 1, due: NOW - 1, right: 3, tries: 3 } }, done: {} }) }), c = mk(s), st = c.unitStatus('f1');
+    T.ok('f1 v2 id: f1.spin counts toward f1 (in progress, 1 of 4 mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === 4 && st.due === 1, st);
+    T.ok('f1 v2 id: f1.spin is in the review queue under f1', c.reviewQueue().total === 1 && c.reviewQueue().units[0].unit === 'f1'); }
 
   /* fixture: empty store */
   { const s = seeded('empty'), c = mk(s), m = c.migrate();
@@ -340,8 +344,9 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   /* item 5b: one failed write (quota) does not hide what reads still show */
   { class Quota extends Mem { setItem(k, v) { if (this.full) { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; } super.setItem(k, v); } }
     const s = new Quota(FX.migrated.storage), c = mk(s);
-    s.full = true; c.skills.save(c.skills.load());
+    s.full = true; const saved = c.skills.save(c.skills.load());
     T.ok('quota: after a failed write, store.ok is false but store.readable is true', c.store.ok === false && c.store.readable === true);
+    T.ok('quota: skills.save says the write failed (false)', saved === false);
     s.full = false; c.skills.save(c.skills.load());
     T.ok('quota: a later write that works makes store.ok true again', c.store.ok === true); }
 
