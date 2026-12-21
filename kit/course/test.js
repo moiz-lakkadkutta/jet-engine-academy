@@ -217,7 +217,7 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   T.ok('units: every unit skill is a frozen skill id', owned.every(id => ids.includes(id)), owned.filter(id => !ids.includes(id)));
   const ren = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-migrations.json'), 'utf8')).map;
   T.ok('units: the rename map equals docs/lessons/skill-migrations.json', JSON.stringify(Object.assign({}, J.SKILL_RENAMES)) === JSON.stringify(ren));
-  T.ok('units: each unit is a concept, and its page exists', J.units().every(u => J.concept(u) && fs.existsSync(path.join(ROOT, J.UNITS[u].page))));
+  T.ok('units: each unit is a concept, with a title, minutes and a page that exists', J.units().every(u => J.concept(u) && J.UNITS[u].title && J.UNITS[u].minutes > 0 && fs.existsSync(path.join(ROOT, J.UNITS[u].page))));
   T.ok('units: m1 needs its design task', J.UNITS.m1.gate.includes('m1.design') && J.UNITS.m1.skills.length === 6);
 
   /* fixture: empty store */
@@ -238,7 +238,7 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     const st = c.unitStatus('m1');
     T.ok('unitStatus m1: in progress, 2 of 6 mastered, 1 due', st.state === 'in-progress' && st.mastered === 2 && st.of === 6 && st.due === 1, st);
     T.ok('unitStatus m1: next review is m1.tri\'s date', st.nextDue === NOW + 3 * F.DAY);
-    T.ok('unitStatus m1: title from the concept', st.title === J.concept('m1').name);
+    T.ok('unitStatus m1: the unit title and its concept name', st.title === 'One equation runs every fan' && st.concept === J.concept('m1').name);
     const q = c.reviewQueue();
     T.ok('review queue: 2 to review, m1 then f1 (course order)', q.total === 2 && q.units.map(x => x.unit).join() === 'f1,m1', q);
     T.ok('review queue: a clock 4 days on adds m1.tri', mk(s, { now: () => NOW + 4 * F.DAY }).reviewQueue().total === 3);
@@ -318,7 +318,10 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
 
   /* links to a unit carry progress and the route first */
   { const c = mk(new Mem({ 'jet-tree-learned': '["m1"]' }));
-    T.ok('unitHref: from the hub, #review first, then the progress code', c.unitHref('m1', 'hub', J.REVIEW_HASH) === J.UNITS.m1.page + '#review&jp=' + c.code());
+    T.ok('unitHref: from the hub, a route first, then the progress code', c.unitHref('m1', 'hub', '#practise') === J.UNITS.m1.page + '#practise&jp=' + c.code());
+    T.ok('unitHref: from a module page, up two folders', c.unitHref('m1', 'M') === '../../' + J.UNITS.m1.page + '#jp=' + c.code());
+    T.ok('reviewHref: the spaced-review page (not a unit\'s #review, DESIGN.md §13)', c.reviewHref('hub') === 'docs/lessons/review/index.html#jp=' + c.code() && fs.existsSync(path.join(ROOT, J.REVIEW_PAGE)));
+    T.ok('reviewHref: hosted is absolute', mk(new Mem(), { mode: 'hosted' }).reviewHref('hub') === J.BASE + J.REVIEW_PAGE);
     T.ok('unitHref: hosted is absolute', mk(new Mem(), { mode: 'hosted' }).unitHref('m1', 'hub', '#review') === J.BASE + J.UNITS.m1.page + '#review');
     T.ok('unitHref: unknown unit is null', c.unitHref('zz', 'hub') === null); }
 }

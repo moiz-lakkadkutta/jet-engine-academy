@@ -1,6 +1,7 @@
 /* ============================================================================
    Jet Engine Academy kit · course/review-sheet.js  (JetReviewSheet)
-   The review sheet (plan P2): the units with skills due for spaced review, each a link into its unit at #review.
+   The review sheet (plan P2): the units with skills due for spaced review, and one action, "Start review", to the
+   spaced-review page (JetCourse.REVIEW_PAGE; DESIGN.md §13: a unit's #review is its warm-up check, not this).
    Opened from the hub's "N to review". A dialog in the course bar's style (kit/ui/coursebar.css: .jcb-scrim,
    .jcb-dialog, .jcb-btn) plus kit/course/review-sheet.css. One sheet open at a time (DESIGN.md §13): opening it
    closes the progress-code dialog. Escape or Close returns focus to the opener.
@@ -26,28 +27,24 @@
     const q = C.reviewQueue();
     dlg.appendChild(h('h2', { id: 'jrs-h', tabindex: '-1' }, q.total ? plural(q.total, 'skill') + ' to review' : 'All caught up'));
     dlg.appendChild(h('p', null, q.total
-      ? 'Skills you mastered come back after 1, 3, 10, 30 and 60 days. Review them in their unit, on fresh numbers.'
+      ? 'Skills you mastered come back after 1, 3, 10, 30 and 60 days. The review mixes them, on fresh numbers.'
       : 'Nothing is due. Skills you mastered come back after 1, 3, 10, 30 and 60 days.'));
     if (q.total) {
-      const ul = h('ul', { class: 'jrs-list' });
+      const ul = h('ul', { class: 'jrs-list', 'aria-label': 'Due, by unit' });
       q.units.forEach(u => {
         const li = h('li', { class: 'jrs-row' });
-        const a = h('a', { class: 'jrs-link', href: C.unitHref(u.unit, from, C.REVIEW_HASH), 'data-unit': u.unit,
-          'aria-label': 'Review unit ' + u.unit + ', ' + u.title + ': ' + plural(u.due, 'skill') + ' due' });
         const txt = h('span', { class: 'jrs-text' });
         txt.appendChild(h('span', { class: 'jrs-kicker' }, 'UNIT ' + u.unit));
         txt.appendChild(h('span', { class: 'jrs-title' }, u.title));
-        txt.appendChild(h('span', { class: 'jrs-meta' }, plural(u.due, 'skill') + ' due'));
-        a.appendChild(txt);
-        a.appendChild(h('span', { class: 'jrs-go', 'aria-hidden': 'true' }, 'Review ›'));
-        if (C.mode() === 'hosted') {
-          a.target = '_blank'; a.rel = 'noopener';
-          a.setAttribute('aria-label', a.getAttribute('aria-label') + ', opens in a new tab');
-          a.lastChild.textContent = 'Review ↗';
-        }
-        li.appendChild(a); ul.appendChild(li);
+        li.appendChild(txt);
+        li.appendChild(h('span', { class: 'jrs-due' }, plural(u.due, 'skill') + ' due'));
+        ul.appendChild(li);
       });
       dlg.appendChild(ul);
+      /* one action: the spaced-review page, every due skill mixed (JetCourse.REVIEW_PAGE) */
+      const go = h('a', { class: 'jcb-btn jcb-primary jrs-go', href: C.reviewHref(from), id: 'jrs-start' }, 'Start review ›');
+      if (C.mode() === 'hosted') { go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Start review ↗'; go.setAttribute('aria-label', 'Start review, opens in a new tab'); }
+      dlg.appendChild(go);
     }
     const close = h('button', { class: 'jcb-btn', type: 'button' }, 'Close');
     close.addEventListener('click', () => api.close());

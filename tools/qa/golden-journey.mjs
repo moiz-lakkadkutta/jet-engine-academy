@@ -15,9 +15,10 @@
 
    UNIT (tools/qa/golden-journey-config.mjs) is the one constant that says where the unit lives. Until lane P2a builds modules/NN/units/<unit>.html it
    points at m1's authored page; after P2a merges, switch it to the built page (and its Watch route) in one commit.
-   A step whose hook is not in the course yet (the module's "▶ Start unit", the unit's Back) prints
-     PENDING [JOURNEY_HOOK_MISSING] <step> · <what is missing> · tried <selector> · fix: <who adds it>
-   and the journey goes on by URL. PENDING is never green: exit 1 on a failure, 4 when only hooks are pending, 3 with no browser, 0 when all passed.
+   A step whose hook is not in the course yet prints
+     PENDING [JOURNEY_HOOK_MISSING] <step> · <what is missing> · tried <selector> · waits for: <the lane that owns it>
+   and the journey goes on by URL. Only the steps named in PENDING_OK (golden-journey-config.mjs) may be pending; any
+   other missing hook is a FAIL. P2 is done when PENDING_OK is empty. Exit: 0 passed, 1 a failure, 3 no browser.
    On a failure the page's screenshot goes to QA_ARTIFACTS (or the OS temp folder).
    Last line: "golden journey <vp>: N passed, M failed, P pending". */
 import fs from 'node:fs';
@@ -32,7 +33,7 @@ const require = createRequire(import.meta.url);
 const J = require(path.join(ROOT, 'kit/course/course.js'));
 const F = require(path.join(ROOT, 'kit/course/fixtures/progress.js'));
 
-import { UNIT } from './golden-journey-config.mjs';
+import { UNIT, PENDING_OK } from './golden-journey-config.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const VPS = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } };
@@ -61,7 +62,11 @@ const url = p => ORIGIN + p;
 
 let pass = 0, fail = 0, pending = 0;
 const ok = (c, m, detail) => { if (c) { pass++; console.log('ok      ' + m); } else { fail++; console.log('FAIL    ' + m + (detail !== undefined ? '  · got ' + JSON.stringify(detail) : '')); } return c; };
-const pend = (step, what, tried, fix) => { pending++; console.log(`PENDING [JOURNEY_HOOK_MISSING] ${step} · ${what} · tried ${tried} · fix: ${fix}`); };
+/* a missing hook: PENDING (printed, not gated) only while PENDING_OK names it; otherwise a FAIL */
+const pend = (step, what, tried, fix) => {
+  if (PENDING_OK[step]) { pending++; console.log(`PENDING [JOURNEY_HOOK_MISSING] ${step} · ${what} · tried ${tried} · waits for: ${PENDING_OK[step]}`); }
+  else { fail++; console.log(`FAIL    [JOURNEY_HOOK_MISSING] ${step} · ${what} · tried ${tried} · fix: ${fix}`); }
+};
 
 const T0 = Date.UTC(2026, 11, 20, 9), DAY = F.DAY;
 const browser = await pw.chromium.launch();
@@ -106,11 +111,10 @@ try {
   const sheet = pg.locator('#jrs');
   ok(await sheet.isVisible(), 'review sheet opens');
   ok(await pg.evaluate(() => document.activeElement && document.activeElement.id === 'jrs-h'), 'review sheet: focus on its heading');
-  const rows = await sheet.locator('a.jrs-link').evaluateAll(a => a.map(x => ({ unit: x.dataset.unit, href: x.getAttribute('href'), text: x.innerText })));
-  ok(rows.map(r => r.unit).join() === 'f1,m1', 'review sheet: one row per unit with skills due, in course order', rows.map(r => r.unit));
-  const m1row = rows.find(r => r.unit === 'm1') || {};
-  ok(new RegExp('^' + UNIT.page.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '#review(&|$)').test(m1row.href || ''), 'review sheet: m1 deep-links to its unit page at #review', m1row.href);
-  ok(/1 skill due/.test(m1row.text || ''), 'review sheet: m1 shows 1 skill due', m1row.text);
+  const rows = await sheet.locator('.jrs-row').evaluateAll(a => a.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+  ok(rows.length === 2 && /^UNIT f1 /.test(rows[0]) && /^UNIT m1 One equation runs every fan 1 skill due$/.test(rows[1]), 'review sheet: one row per unit with skills due, in course order, with its count', rows);
+  const startHref = await sheet.locator('#jrs-start').getAttribute('href').catch(() => null);
+  ok(new RegExp('^' + J.REVIEW_PAGE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(#|$)').test(startHref || ''), 'review sheet: "Start review" leads to the spaced-review page (DESIGN.md §13)', startHref);
   await pg.keyboard.press('Escape');
   ok(!(await sheet.count()) && await pg.evaluate(() => document.activeElement && document.activeElement.id === 'review'), 'review sheet: Escape closes it and returns focus to "N to review"');
 
@@ -120,9 +124,14 @@ try {
   else { pend('hub → module', `the hub has no link to chapter ${UNIT.module} (the page is not in the new course yet)`, `a[data-course-to="${UNIT.module}"]`, 'the module joins the course (JetCourse MIGRATED) in lane D2/P2a'); await pg.goto(url(J.page(UNIT.module).path + '#c=' + UNIT.id)); }
 
   /* 4. module → ▶ Start unit */
+  await pg.waitForSelector(UNIT.card, { state: 'attached', timeout: 15000 }).catch(() => null);
   const start = pg.locator(UNIT.startUnit).first();
-  if (await start.count()) { await start.click(); await pg.waitForLoadState(); ok(pg.url().startsWith(url(UNIT.page)), 'module → ▶ Start unit opens the unit'); }
-  else { pend('module → ▶ Start unit', 'the module\'s concept card has no unit button (DESIGN.md §13 concept card)', UNIT.startUnit, 'lane P2a adds the concept card'); await pg.goto(url(UNIT.page)); }
+  if (await start.count()) {
+    const card = (await pg.locator(UNIT.card).first().innerText()).replace(/\s+/g, ' ').trim();
+    ok(/^↻ Review due · 1 skill Unit m1 · One equation runs every fan 1 skill to review today Review unit ›$/.test(card), 'concept card: chip, name, meta and button from kit/course (m1.euler due: "Review unit")', card);
+    await start.scrollIntoViewIfNeeded(); await start.click(); await pg.waitForLoadState();
+    ok(pg.url().startsWith(url(UNIT.page)), 'module → ▶ Start unit opens the unit');
+  } else { pend('module → ▶ Start unit', 'the module\'s concept card has no unit button (DESIGN.md §13 concept card)', UNIT.startUnit, 'put the concept card back (modules/05-turbomachinery/src/40-ui.js unitCard)'); await pg.goto(url(UNIT.page)); }
 
   /* 5. Watch, step 1 */
   const [watch] = await Promise.all([ctx.waitForEvent('page', { timeout: 3000 }).catch(() => null), pg.click(UNIT.watch.open)]);
@@ -185,6 +194,15 @@ try {
   ok(tab.n === after.n - 1, 'two tabs: the hub\'s count follows a review answered in the other tab', [after.text, tab.text]);
   await pg2.close();
 
+  /* 10b. the review queue: "N to review" → the sheet → "Start review" → the spaced-review page, with an item */
+  await pg.click('#review');
+  await pg.click('#jrs-start');
+  await pg.waitForLoadState();
+  ok(pg.url().startsWith(url(J.REVIEW_PAGE)), 'review queue: "Start review" opens the spaced-review page');
+  await pg.waitForSelector('#m input, #m .doneall', { timeout: 15000 }).catch(() => null);
+  ok(await pg.locator('#m input').count() > 0, 'review queue: the review page shows a due skill to answer');
+  await pg.goto(url('index.html'));
+
   /* 11. All caught up */
   await pg.evaluate(() => { const st = JSON.parse(localStorage.getItem('jet-course-skills')); for (const id of Object.keys(st.skills)) if (st.skills[id].mastered) st.skills[id].due = Date.now() + 5 * 864e5; localStorage.setItem('jet-course-skills', JSON.stringify(st)); const o = JSON.parse(localStorage.getItem('jet-lessons-practice')); for (const id of Object.keys(o.skills)) if (o.skills[id].mastered) o.skills[id].due = Date.now() + 5 * 864e5; localStorage.setItem('jet-lessons-practice', JSON.stringify(o)); });
   await pg.reload();
@@ -221,4 +239,4 @@ try {
 }
 if (fail && shots.length) console.log('screenshots: ' + shots.join(', '));
 console.log(`golden journey ${vpName}: ${pass} passed, ${fail} failed, ${pending} pending`);
-process.exit(fail ? 1 : pending ? 4 : 0);   // 4: nothing failed, but hooks are pending (never green)
+process.exit(fail ? 1 : 0);   // a PENDING step named in PENDING_OK gates nothing; any other missing hook is already a FAIL

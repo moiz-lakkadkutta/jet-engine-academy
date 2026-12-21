@@ -103,7 +103,7 @@ function renderRail(drawId){const r=$('#rail');r.innerHTML='';
 function railKeys(e){const bs=$$('#rail .rc'),i=bs.indexOf(document.activeElement);if(i<0)return;if(e.key==='ArrowRight'){bs[Math.min(bs.length-1,i+1)].focus();e.preventDefault()}if(e.key==='ArrowLeft'){bs[Math.max(0,i-1)].focus();e.preventDefault()}}
 /* ---------- router ---------- */
 function go(r){if(!ROUTES.includes(r))r='home';if(location.hash!=='#'+r)location.hash=r;else route()}
-function route(){let r=(location.hash||'').slice(1);if(!ROUTES.includes(r))r='home';STATE.route=r;if(r!=='home')ST.set('last',r);
+function route(){let r=(location.hash||'').slice(1);{const m=/(?:^|&)c=(m\d+)(?:&|$)/.exec(r);if(m&&ROUTES.includes(m[1]))r=m[1]}   /* #c=<concept>: the course's concept link (a unit's Back, DESIGN.md §13) */if(!ROUTES.includes(r))r='home';STATE.route=r;if(r!=='home')ST.set('last',r);
   const app=$('#app');app.classList.toggle('home',r==='home');
   if((r==='lab'||r==='analogies')&&LAYOUT==='wide'&&!STATE.focus)setFocus(true,true);else if(STATE.autoFocus&&r!=='lab'&&r!=='analogies')setFocus(false);
   renderSheet();renderRail();
@@ -131,10 +131,31 @@ function renderConcept(c,sin,detached){const i=CI(c.id),prof=STATE.prof;
     if(k===5&&(prof==='new'||(prof==='student'&&i>=10))){const d=h('details',{class:'dis'},h('summary',{},'Go deeper: research-level notes'),h('div',{class:'db prose'}));d.lastChild.append(...body.childNodes);body=h('div',{class:'prose'},d)}
     if(above&&!isTry){sec.classList.add('folded');const bt=h('button',{class:'collapsed',type:'button','aria-expanded':'false',html:`<span class="cn">${PARTS[k]}</span><span class="cl">${LEVELS[lv]}</span><b>Show</b>`});bt.onclick=()=>{sec.classList.remove('folded');bt.replaceWith(head,body);mountWidgets(body)};sec.append(bt)}
     else sec.append(head,body);
+    if(k===5){const uc=unitCard(c);if(uc)sec.append(uc)}
     sin.append(sec)});
   const qs=h('section',{class:'part',id:'p6','data-part':6});qs.dataset.sc=c.parts[0][1];qs.append(h('div',{class:'ph',html:`${lvChip(Math.min(...c.quiz.map(q=>q[0])))}<h2>Check yourself</h2>`}));renderQuiz(c,qs);sin.append(qs);
   const lr=h('div',{class:'learn'});sin.append(lr);renderLearn(c,lr);
   const nav=h('div',{class:'pnav'});if(i>0)nav.append(h('button',{class:'btn-o',onclick:()=>go(C[i-1].id)},'‹ '+C[i-1].short));nav.append(h('span'));if(i<12)nav.append(h('button',{class:'btn-o',onclick:()=>go(C[i+1].id)},C[i+1].short+' ›'));else nav.append(h('a',{class:'btn-o',href:'../../knowledge-tree/index.html'},'Back to the knowledge tree'));sin.append(nav);}
+/* ---------- the concept's unit (kit/DESIGN.md §13, "Module concept card", footer row) ----------
+   At the Go-deeper beat. The step text stays the summary; the unit is the deep path. Status from kit/course
+   (JetCourse.unitStatus). A concept without a unit gets nothing: no chip, no button, no dead link. With storage off,
+   the chip and the meta line are hidden (not wrong) and the §13 notice shows instead. */
+function unitCard(c){const J=window.JetCourse;if(!J||!J.UNITS||!J.UNITS[c.id])return null;
+  const s=J.unitStatus(c.id),off=!J.store.ok,u=J.UNITS[c.id],sk=n=>n+' skill'+(n===1?'':'s');
+  const days=t=>{const d=Math.max(1,Math.round((t-Date.now())/864e5));return d===1?'tomorrow':'in '+d+' days'};
+  const st=s.due?'due':s.state;
+  const CHIP={'not-started':['○','Not started'],'in-progress':['◐','In progress'],due:['↻','Review due · '+sk(s.due)],done:['✓','Mastered']}[st];
+  const BTN={'not-started':'Start unit','in-progress':'Continue unit',due:'Review unit',done:'Review unit'}[st];
+  const META={'not-started':'About '+u.minutes+' min · your progress saves','in-progress':s.mastered+' of '+s.of+' skills mastered · your progress saves',
+    due:sk(s.due)+' to review today',done:s.nextDue?'Next review: '+days(s.nextDue):'Every skill mastered'}[st];
+  const box=h('div',{class:'ucard','role':'group','aria-label':'Unit '+c.id+': '+u.title});
+  const txt=h('div',{class:'ucard-t'});
+  if(!off)txt.append(h('span',{class:'uchip s-'+st},h('span',{'aria-hidden':'true'},CHIP[0]+' '),CHIP[1]));
+  txt.append(h('span',{class:'ucard-n'},'Unit '+c.id+' · '+u.title));
+  txt.append(h('span',{class:'ucard-m'},off?'Your progress can\u2019t be saved in this browser, so it lasts until you close this page.':META));
+  const a=h('a',{class:'ucard-b'+(st==='done'?' sec':''),href:J.unitHref(c.id,'M'),'data-unit':c.id,'aria-label':BTN+': unit '+c.id+', '+u.title},BTN+' ›');
+  if(J.mode()==='hosted'){a.target='_blank';a.rel='noopener'}
+  box.append(txt,a);return box}
 function quizPassed(c){const a=STATE.quiz[c.id]||[];if(a.length<c.quiz.length)return false;let ok=0;c.quiz.forEach((q,i)=>{const t=a[i]||[];if(t.includes(q.slice(2).findIndex(o=>o[1])))ok++});
   const first=c.quiz.filter((q,i)=>(a[i]||[])[0]===q.slice(2).findIndex(o=>o[1])).length;return ok===c.quiz.length&&first>=c.quiz.length-1}
 function renderQuiz(c,host){const saved=STATE.quiz[c.id]||[];const cards=[];const score=h('p',{class:'qscore','aria-live':'polite'});

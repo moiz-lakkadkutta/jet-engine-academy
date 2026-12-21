@@ -1031,15 +1031,17 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
      page: the unit's page from the repository root. Until P2 builds modules/NN/units/<unit>.html, it is the
      authored page; P2 switches each entry to its built page when that page ships. */
   const UNITS = Object.freeze({
-    f1: Object.freeze({ id: 'f1', skills: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), deep: Object.freeze([]), gate: Object.freeze([]),
+    f1: Object.freeze({ id: 'f1', title: 'Algebra, trigonometry & units', minutes: 30, skills: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), deep: Object.freeze([]), gate: Object.freeze([]),
       page: 'docs/lessons/foundations/f1-1/index.html' }),
-    m1: Object.freeze({ id: 'm1', skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
+    m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 50, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
       page: 'modules/05-turbomachinery/lessons/m1/index.html' })
   });
   /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
   const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
-  const REVIEW_HASH = '#review';            // where the review sheet sends a learner in a unit (plan P2)
+  /* where "N to review" leads: the spaced-review page, every due skill mixed (DESIGN.md §13: a unit's #review is
+     its warm-up check, not spaced review). The one place to change when the review page moves. */
+  const REVIEW_PAGE = 'docs/lessons/review/index.html';
   const SKILL_RE = /^[a-z][a-z0-9]{0,7}\.[a-z][a-z0-9-]{0,31}$/;
   const DONE_RE = /^[a-z][a-z0-9.-]{0,40}$/;
   const SKILL_UNIT = Object.create(null);
@@ -1322,7 +1324,7 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
     }
     const skillState = () => { const r = readState(store.get(KEYS.skills)); return r.ok ? r.state : blank(); };
 
-    /* one unit: { unit, title, state: 'not-started' | 'in-progress' | 'done', mastered, of, due, nextDue } (null for an unknown unit).
+    /* one unit: { unit, title, concept, minutes, state: 'not-started' | 'in-progress' | 'done', mastered, of, due, nextDue } (null for an unknown unit).
        done: every one of its skills mastered and every gate passed. due: its skills (deep ones too) mastered and due now. */
     function unitStatus(id, st0) {
       const u = UNITS[id]; if (!u) return null;
@@ -1336,7 +1338,7 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
       const gates = u.gate.every(k => st.done[k] === true);
       const state = mastered === u.skills.length && gates ? 'done' : started ? 'in-progress' : 'not-started';
       const c = CONCEPT[id];
-      return Object.freeze({ unit: id, title: c ? c.name : id, state, mastered, of: u.skills.length, due, nextDue: later.length ? later[0] : null });
+      return Object.freeze({ unit: id, title: u.title, concept: c ? c.name : id, minutes: u.minutes, state, mastered, of: u.skills.length, due, nextDue: later.length ? later[0] : null });
     }
     /* every unit with something due, in course order, plus the total: what the hub's "N to review" counts */
     function reviewQueue() {
@@ -1356,11 +1358,18 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
       return base + (hash || '') + (f ? (hash ? '&' + f.slice(1) : f) : '');
     }
 
+    /* link from page fromId to the spaced-review page, carrying progress */
+    function reviewHref(fromId) {
+      const from = page(fromId);
+      const base = mode() === 'hosted' ? BASE + REVIEW_PAGE : '../'.repeat(from && from.folder ? from.folder.split('/').length : 0) + REVIEW_PAGE;
+      return base + fragment();
+    }
+
     return {
       store, learned, ownEngine, merge, completions, completed, complete, applyCode, code, takeDeck, deck, arrive,
       get arrival() { return arrival; },
       mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct,
-      migrate, unitStatus, reviewQueue, unitHref, skills: Object.freeze({ load: skillsLoad, save: skillsSave })
+      migrate, unitStatus, reviewQueue, unitHref, reviewHref, skills: Object.freeze({ load: skillsLoad, save: skillsSave })
     };
   }
 
@@ -1369,7 +1378,7 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
     page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
     concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
     encode, parse, parseFragment, readCode, create, temporary,
-    UNITS, SKILL_RENAMES, REVIEW_HASH, unitOfSkill, fingerprint, units: () => Object.keys(UNITS)
+    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, fingerprint, units: () => Object.keys(UNITS)
   };
   /* the page's own instance; in a browser it merges the page's fragment at load (coursebar.js calls arrive()) */
   const inst = create();
@@ -1617,26 +1626,26 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 </script>
 <style data-src="kit/course/review-sheet.css">
 /* Jet Engine Academy kit · course/review-sheet.css: the review sheet (kit/course/review-sheet.js), on the course
-   bar's dialog (kit/ui/coursebar.css) and kit/ui/tokens.css only. Rows are 56 px links (DESIGN.md §13 part rows):
-   kicker, title, one meta line, a trailing "Review ›". No accent: nothing here is selected. */
+   bar's dialog (kit/ui/coursebar.css) and kit/ui/tokens.css only. Rows are 56 px (DESIGN.md §13 part rows):
+   kicker, title, and the count due; then one primary, "Start review ›". No accent: nothing here is selected. */
 .jrs h2:focus{outline:none}
 .jrs h2:focus-visible{box-shadow:var(--focus-ring)}
 .jrs-list{list-style:none;margin:var(--sp-3) 0 0;padding:0;border:var(--s-border);border-radius:var(--r-m);overflow:hidden;background:var(--surface)}
 .jrs-row + .jrs-row{border-top:var(--s-border)}
-.jrs-link{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:56px;padding:var(--sp-2) var(--sp-4);color:var(--s-ink);text-decoration:none}
-.jrs-link:hover{background:var(--tile)}
-.jrs-link:focus-visible{outline:none;box-shadow:inset var(--focus-ring)}
+.jrs-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:56px;padding:var(--sp-2) var(--sp-4)}
 .jrs-text{display:flex;flex-direction:column;min-width:0}
 .jrs-kicker{font-family:var(--f-mono);font-size:var(--fs-min);letter-spacing:.04em;color:var(--s-ink-3)}   /* "UNIT" is written in capitals; the id keeps its case */
 .jrs-title{font-weight:600}
-.jrs-meta{font-size:var(--fs-min);color:var(--s-ink-2)}
-.jrs-go{flex:none;align-self:flex-start;margin-top:1.4em;font-weight:600;font-size:var(--fs-min);text-decoration:underline;text-underline-offset:3px}
+.jrs-due{flex:none;font-size:var(--fs-min);color:var(--s-ink-2);font-variant-numeric:tabular-nums}
+.jcb-btn.jrs-go{margin-top:var(--sp-4);text-decoration:none;display:inline-flex;align-items:center}
+.jrs-go + .jcb-btn{margin-left:var(--sp-2)}
 .jrs-scrim{background:rgba(12,15,20,.72)}   /* the course bar's scrim (.55) barely separates a dialog from the dark page */
 </style>
 <script data-src="kit/course/review-sheet.js">
 /* ============================================================================
    Jet Engine Academy kit · course/review-sheet.js  (JetReviewSheet)
-   The review sheet (plan P2): the units with skills due for spaced review, each a link into its unit at #review.
+   The review sheet (plan P2): the units with skills due for spaced review, and one action, "Start review", to the
+   spaced-review page (JetCourse.REVIEW_PAGE; DESIGN.md §13: a unit's #review is its warm-up check, not this).
    Opened from the hub's "N to review". A dialog in the course bar's style (kit/ui/coursebar.css: .jcb-scrim,
    .jcb-dialog, .jcb-btn) plus kit/course/review-sheet.css. One sheet open at a time (DESIGN.md §13): opening it
    closes the progress-code dialog. Escape or Close returns focus to the opener.
@@ -1662,28 +1671,24 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
     const q = C.reviewQueue();
     dlg.appendChild(h('h2', { id: 'jrs-h', tabindex: '-1' }, q.total ? plural(q.total, 'skill') + ' to review' : 'All caught up'));
     dlg.appendChild(h('p', null, q.total
-      ? 'Skills you mastered come back after 1, 3, 10, 30 and 60 days. Review them in their unit, on fresh numbers.'
+      ? 'Skills you mastered come back after 1, 3, 10, 30 and 60 days. The review mixes them, on fresh numbers.'
       : 'Nothing is due. Skills you mastered come back after 1, 3, 10, 30 and 60 days.'));
     if (q.total) {
-      const ul = h('ul', { class: 'jrs-list' });
+      const ul = h('ul', { class: 'jrs-list', 'aria-label': 'Due, by unit' });
       q.units.forEach(u => {
         const li = h('li', { class: 'jrs-row' });
-        const a = h('a', { class: 'jrs-link', href: C.unitHref(u.unit, from, C.REVIEW_HASH), 'data-unit': u.unit,
-          'aria-label': 'Review unit ' + u.unit + ', ' + u.title + ': ' + plural(u.due, 'skill') + ' due' });
         const txt = h('span', { class: 'jrs-text' });
         txt.appendChild(h('span', { class: 'jrs-kicker' }, 'UNIT ' + u.unit));
         txt.appendChild(h('span', { class: 'jrs-title' }, u.title));
-        txt.appendChild(h('span', { class: 'jrs-meta' }, plural(u.due, 'skill') + ' due'));
-        a.appendChild(txt);
-        a.appendChild(h('span', { class: 'jrs-go', 'aria-hidden': 'true' }, 'Review ›'));
-        if (C.mode() === 'hosted') {
-          a.target = '_blank'; a.rel = 'noopener';
-          a.setAttribute('aria-label', a.getAttribute('aria-label') + ', opens in a new tab');
-          a.lastChild.textContent = 'Review ↗';
-        }
-        li.appendChild(a); ul.appendChild(li);
+        li.appendChild(txt);
+        li.appendChild(h('span', { class: 'jrs-due' }, plural(u.due, 'skill') + ' due'));
+        ul.appendChild(li);
       });
       dlg.appendChild(ul);
+      /* one action: the spaced-review page, every due skill mixed (JetCourse.REVIEW_PAGE) */
+      const go = h('a', { class: 'jcb-btn jcb-primary jrs-go', href: C.reviewHref(from), id: 'jrs-start' }, 'Start review ›');
+      if (C.mode() === 'hosted') { go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Start review ↗'; go.setAttribute('aria-label', 'Start review, opens in a new tab'); }
+      dlg.appendChild(go);
     }
     const close = h('button', { class: 'jcb-btn', type: 'button' }, 'Close');
     close.addEventListener('click', () => api.close());
