@@ -1,6 +1,6 @@
 // Whitespace-only compaction of the inline script and CSS, using acorn's tokenizer. Keeps line breaks (ASI-safe).
 const fs = require('fs');
-const acorn = require('/opt/node-tools/node_modules/acorn');
+let acorn; try { acorn = require('/opt/node-tools/node_modules/acorn'); } catch (e) { acorn = require('acorn'); }   /* the original path, else the normal module path (NODE_PATH) */
 const [src, out] = process.argv.slice(2);
 let html = fs.readFileSync(src, 'utf8');
 const a = html.indexOf('<script>\n', html.indexOf('<body')) >= 0 ? html.indexOf('<script>\n', html.indexOf('<body')) : html.lastIndexOf('<script>');
