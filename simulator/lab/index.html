@@ -60,6 +60,12 @@ header>*{pointer-events:auto}
 .seg button{border:0;background:none;border-radius:999px;padding:5px 10px;font-size:var(--fs-min);white-space:nowrap;color:var(--ink2);min-height:var(--ctl-h)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--stage)}
 /* sliders */
+/* storage-off notice (DESIGN.md: one line at the top of the sheet, dismissible, never a modal) */
+.store-note{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:2px 2px 2px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--raise);font-size:var(--fs-min);line-height:1.4;color:var(--ink2)}
+.store-note[hidden]{display:none}
+.store-note p{margin:0;flex:1}
+.store-note button{flex:none;width:var(--ctl-h);height:var(--ctl-h);border:0;border-radius:8px;background:transparent;color:var(--ink3);font-size:20px;cursor:pointer}
+.store-note button:hover{color:var(--ink)}
 .ctl{padding:10px 0;border-bottom:1px solid var(--line)}
 .ctl:last-child{border-bottom:0}
 .ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -134,7 +140,9 @@ p{margin:6px 0}
 /* sheet (compare, challenges) */
 #sheet{position:fixed;z-index:35;right:16px;top:72px;bottom:16px;width:min(560px,calc(100vw - 32px));display:none;flex-direction:column}
 #sheet.show{display:flex;animation:pop .3s var(--ease)}
-.cbar{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:var(--fs-min);margin:4px 0}
+.cbar{display:grid;grid-template-columns:110px minmax(0,1fr) 112px;gap:8px;align-items:center;font-size:var(--fs-min);margin:4px 0}
+/* 14 px values ("17.9 g/kN·s") need 112 px to stay on one line */
+.cbar>:last-child{white-space:nowrap}
 .cbar .t{height:14px;border-radius:4px;background:var(--line)}
 .cbar .t i{display:block;height:100%;border-radius:4px}
 .chal{border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin:8px 0}
@@ -209,6 +217,7 @@ p{margin:6px 0}
   <div class="phead"><h2 id="designTitle">Design</h2>
     <div class="seg" role="group" aria-label="Detail level"><button data-lv="1" aria-pressed="true">Essentials</button><button data-lv="3" aria-pressed="false">Engineer</button></div></div>
   <div class="pbody">
+    <div class="store-note" id="storeNote" role="status" hidden><p>Your progress can't be saved in this browser, so it lasts until you close this page.</p><button type="button" aria-label="Dismiss">×</button></div>
     <p class="note" id="archBlurb"></p>
     <div class="chips" id="whatif" aria-label="What if"></div>
     <div id="sliders"></div>
@@ -289,6 +298,14 @@ const PART_NAMES = { '0': 'Free stream', '2': 'Fan face', '13': 'Fan exit (bypas
 /* ---------------------------------------------------------------- state */
 const S = { kind: KINDS[0], spec: null, eng: null, res: null, lv: 1, tab: 'limits', mapKey: 'hpc', trail: [], pins: [], health: { hpc: 0, hpt: 0, fan: 0, leak: 0 }, op: { alt_m: 10668, mach: 0.78, dT_K: 0, pla: 0.85, ab: false }, done: {}, mission: null, transient: null, pt: 'fly' };
 const store = { get(k, d) { try { const v = localStorage.getItem('engine-lab-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('engine-lab-' + k, JSON.stringify(v)); } catch (e) {} } };
+// storage-off notice: shown once per page view when localStorage is blocked; progress then lasts for this page only
+(function storageNote() {
+  let ok = true;
+  try { localStorage.setItem('engine-lab-probe', '1'); localStorage.removeItem('engine-lab-probe'); } catch (e) { ok = false; }
+  const n = document.getElementById('storeNote'); if (ok || !n) return;
+  n.hidden = false;
+  n.querySelector('button').onclick = () => { n.hidden = true; const t = document.querySelector('#design .seg [aria-pressed=true]'); if (t) t.focus(); };
+})();
 
 /* ---------------------------------------------------------------- heat colours (cold air blue -> hot gas orange/red) */
 const HEAT = [[220, [0.16, 0.36, 1.0]], [300, [0.35, 0.66, 1.0]], [450, [0.78, 0.86, 0.95]], [700, [1.0, 0.78, 0.35]], [1000, [1.0, 0.45, 0.08]], [1400, [1.0, 0.31, 0.0]], [1800, [0.92, 0.12, 0.05]], [2300, [1.0, 0.85, 0.75]]];
