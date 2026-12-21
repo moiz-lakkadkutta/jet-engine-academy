@@ -133,7 +133,7 @@ svg.i.s20{width:20px;height:20px}
 #sl-app[data-layout="dock"] #sl-cond{order:1}
 #sl-app[data-layout="dock"] #sl-model-engine{order:3;display:inline-block;max-width:min(260px,100%);overflow:hidden;text-overflow:ellipsis;line-height:24px}
 #sl-app[data-layout="dock"] #sl-model-engine .amber{display:inline-block;margin-left:6px;vertical-align:middle}
-#sl-app[data-layout="dock"] #sl-numbers-link{order:4;min-height:var(--ctl-h);padding-bottom:16px;margin-bottom:-16px;align-items:flex-start;padding-top:4px;box-sizing:border-box}
+#sl-app[data-layout="dock"] #sl-numbers-link{order:4;min-height:var(--ctl-h);padding-top:0;padding-bottom:16px;margin-bottom:-16px;box-sizing:border-box}
 /* dock: the readout cluster keeps its visual sizes (pills 36, model chip 26, link 28) so its two rows never rise over the strip labels.
    Each target still measures 44 px: the visual is a ::before, and the extra height reaches down into the row gap or the stage's bottom margin, never into a neighbour */
 #sl-app[data-layout="dock"] .er-right>.pill,#sl-app[data-layout="dock"] #sl-model-engine{position:relative;z-index:0;border-color:transparent;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -197,6 +197,10 @@ svg.i.s20{width:20px;height:20px}
 .row.shake{animation:shake 300ms}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .track{position:relative;height:var(--ctl-h);display:flex;align-items:center}
+/* compact rows: the label row lays out at 32 px while its value and info targets stay 44 px, reaching 6 px into the row's top padding;
+   the 44 px slider starts 6 px lower and reaches 8 px into the bottom padding. No two targets overlap (checked at 390, 820 and 1280) */
+:is(#sl-controls,#sl-more-controls) .row-1{height:32px}
+:is(#sl-controls,#sl-more-controls) .row .track{margin-top:6px;margin-bottom:-8px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--ctl-h);background:transparent;margin:0;--fill:50%}
 input[type=range]:focus-visible{outline:2px solid var(--focus-sheet);outline-offset:2px;border-radius:8px}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--s-ink) 0,var(--s-ink) var(--fill),var(--s-line) var(--fill))}
@@ -422,7 +426,7 @@ html[data-input="pointer"] input[type=range]:focus-visible{outline:none}
 .pill-a .pa-short{display:none}
 @media (max-width:479px){.pill-a .pa-long{display:none}.pill-a .pa-short{display:inline}.pill-a{padding:0;gap:0}}
 /* 44 px targets on a 390 px top bar: tighter gaps so the pinned pill, Missions and More still fit */
-@media (max-width:479px){#sl-app[data-layout="sheet"] #sl-topbar{gap:4px}#sl-app[data-layout="sheet"] .brand{margin-right:0}#sl-app[data-layout="sheet"] .acts{gap:0}#sl-app[data-layout="sheet"] #sl-back{padding-right:4px}}
+@media (max-width:479px){#sl-app[data-layout="sheet"] #sl-topbar{gap:4px;padding-right:2px}#sl-app[data-layout="sheet"] .brand{margin-right:0}#sl-app[data-layout="sheet"] .acts{gap:0;margin-left:auto}#sl-app[data-layout="sheet"] #sl-back{padding-right:4px}}
 #sl-app:has(#sl-compare.on) .pill-a .pa-long{display:none}
 #sl-app:has(#sl-compare.on) .pill-a .pa-short{display:inline}
 #sl-app:has(#sl-compare.on) #sl-a-pill{visibility:hidden}
