@@ -341,15 +341,19 @@ function cardFoot() {
   return `<div class="ftrow"><button class="btn-p${S.step === 6 && L ? ' done' : ''}" type="button" id="primary">${esc(primaryLabel())}${ico('chev')}</button></div>
   <div class="ftsub${mk ? ' w3' : ''}"><button class="nv" type="button" ${pv ? `data-go="${pv}"` : 'data-sheet="route"'} aria-label="${pv ? 'Previous: ' + esc(C[pv].name) : 'Open the route'}">${ico('chevL')}<span>${pv ? esc(shortName(pv)) : 'Route'}</span></button>${mk}<button class="nv nx" type="button" ${nx ? `data-go="${nx}"` : 'data-sheet="route"'} aria-label="${nx ? 'Next: ' + esc(C[nx].name) : 'Open the route'}"><span>${nx ? esc(shortName(nx)) : 'Route'}</span>${ico('chev')}</button></div>`;
 }
+/* storage off: everything works for this visit; one dismissible line at the top of the lesson card (DESIGN.md) */
+let stoffGone = false;
+const stoffHTML = () => storageOK || stoffGone ? '' : `<div class="stoff" role="status"><span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" class="stoffX" aria-label="Dismiss">${ico('close')}</button></div>`;
 function renderCard(force) {
   const key = S.view + ':' + S.concept + ':' + S.level + ':' + learned.has(S.concept);
   const cap = $('#cap');
   if (force || key !== CARD.key) {
     CARD.key = key;
     { const sc = scopeEl(); if (sc && cap.contains(sc)) app().insertBefore(sc, $('#lever')); }
-    if (S.view === 'lesson') cap.innerHTML = `<div class="cardhd" id="cardhd">${cardHeader()}</div><div class="cardlo" id="cardlo"><div class="cardbody" id="cbody"><div class="cb-in" id="cbin"></div></div><div class="cardft" id="cardft">${cardFoot()}</div></div>`;
-    else cap.innerHTML = `<div class="cardhd" id="cardhd"><div class="grab" id="grab" aria-hidden="true"><i></i></div></div><div class="cardlo" id="cardlo"><div class="cardbody" id="cbody"><div class="cb-in" id="cbin">${homeHTML()}</div></div><div class="cardft" id="cardft">${homeFoot()}</div></div>`;
+    if (S.view === 'lesson') cap.innerHTML = `<div class="cardhd" id="cardhd">${cardHeader()}</div><div class="cardlo" id="cardlo"><div class="cardbody" id="cbody">${stoffHTML()}<div class="cb-in" id="cbin"></div></div><div class="cardft" id="cardft">${cardFoot()}</div></div>`;
+    else cap.innerHTML = `<div class="cardhd" id="cardhd"><div class="grab" id="grab" aria-hidden="true"><i></i></div></div><div class="cardlo" id="cardlo"><div class="cardbody" id="cbody">${stoffHTML()}<div class="cb-in" id="cbin">${homeHTML()}</div></div><div class="cardft" id="cardft">${homeFoot()}</div></div>`;
     bindGrab();
+    const sx = $('.stoffX', cap); if (sx) sx.addEventListener('click', () => { stoffGone = true; const n = sx.parentNode; n.parentNode.removeChild(n); const f = $('#cardhd button, #cbin button', cap); if (f) f.focus(); });
   }
   if (S.view === 'lesson') { renderBody(); centerStep(); }
 }
