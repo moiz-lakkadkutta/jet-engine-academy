@@ -188,10 +188,24 @@ try {
   /* 10. two tabs: an answer elsewhere updates this hub's count without a reload (the storage event) */
   const pg2 = await ctx.newPage();
   await pg2.goto(url(UNIT.page));
+  /* focus stays where the learner left it when the other tab's change redraws the hub (review of PR #55) */
+  await pg.focus('#review');
+  const storageSeen = () => pg.evaluate(() => { window.__st = window.__st || 0; if (!window.__stOn) { window.__stOn = 1; addEventListener('storage', () => { window.__st++; }); } return window.__st; });
+  let seen = await storageSeen();
   await pg2.evaluate(() => { const s = window.JetPractice.skill('m1.euler'); s.due = Date.now() + 10 * 864e5; s.box = 2; s.tries++; window.JetPractice.mark('m1.check'); });
   await pg.waitForFunction(n => { const e = document.getElementById('review'); return e && e.innerText.trim().startsWith(n + ' '); }, after.n - 1, { timeout: 5000 }).catch(() => null);
   const tab = await hubCount(pg);
   ok(tab.n === after.n - 1, 'two tabs: the hub\'s count follows a review answered in the other tab', [after.text, tab.text]);
+  ok(await pg.evaluate(() => document.activeElement && document.activeElement.id === 'review'), 'two tabs: focus stays on "N to review" when the other tab redraws it', await pg.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.tagName)));
+  /* the sheet open, focus on Close: a change in the other tab redraws the sheet, and focus stays on Close */
+  await pg.click('#review');
+  await pg.locator('#jrs button', { hasText: 'Close' }).focus();
+  seen = await storageSeen();
+  await pg2.evaluate(() => { window.JetPractice.skill('m1.dh').tries++; window.JetPractice.mark('m1.check'); });
+  await pg.waitForFunction(n => window.__st > n, seen, { timeout: 5000 }).catch(() => null);
+  ok(await pg.evaluate(() => { const a = document.activeElement; return !!a && a.closest('#jrs') && a.textContent.trim() === 'Close'; }), 'two tabs: with the review sheet open, focus stays on Close when the other tab redraws it', await pg.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.textContent.trim().slice(0, 20))));
+  await pg.keyboard.press('Escape');
+  ok(await pg.evaluate(() => document.activeElement && document.activeElement.id === 'review'), 'two tabs: after the redraw, Escape still returns focus to "N to review"');
   await pg2.close();
 
   /* 10b. the review queue: "N to review" → the sheet → "Start review" → the spaced-review page, with an item */

@@ -308,6 +308,42 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     T.ok('skills.save: writes the new store with unit ids', c.skills.save(st) && newStore(s).skills['m1.dh'].unit === 'm1');
     T.ok('skills.save: a damaged record is not saved over a good one', c.skills.save(Object.assign({}, st, { skills: Object.assign({}, st.skills, { 'm1.tri': { due: 'x' } }) })) && newStore(s).skills['m1.tri'].due === NOW + 3 * F.DAY); }
 
+  /* corrupt data in the new store is kept, never deleted by a write (review of PR #55) */
+  { logs.length = 0;
+    const bad = { stage: 'two', due: null };
+    const cur = { v: 1, skills: { 'm1.pr': bad, 'm1.tri': { stage: 2, streak: 3, mastered: true, box: 4, due: NOW + 9 * F.DAY, right: 9, tries: 9 } }, done: {} };
+    const s = new Mem({ [K.practice]: FX.prototype.storage[K.practice], [K.skills]: JSON.stringify(cur) }), c = mk(s), m = c.migrate();
+    T.ok('corrupt record in jet-course-skills: a migration keeps it as it was', m.status === 'migrated' && JSON.stringify(newStore(s).skills['m1.pr']) === JSON.stringify(bad), newStore(s).skills['m1.pr']);
+    const st = c.skills.load();
+    T.ok('corrupt record in jet-course-skills: skills.load leaves it out', !st.skills['m1.pr'] && st.skills['m1.euler']);
+    st.skills['m1.dh'] = { stage: 0, streak: 0, mastered: false, box: -1, due: 0, right: 0, tries: 1 };
+    c.skills.save(st);
+    T.ok('corrupt record in jet-course-skills: skills.save keeps it as it was', JSON.stringify(newStore(s).skills['m1.pr']) === JSON.stringify(bad) && newStore(s).skills['m1.dh']);
+    T.ok('corrupt record in jet-course-skills: one coded line', logs.filter(l => /COURSE_PRACTICE_CORRUPT/.test(l)).length === 1, logs); }
+  { logs.length = 0; const raw = '{"v":1,"skills":{"m1.euler":{"stage":2,'; const s = new Mem({ [K.skills]: raw }), c = mk(s);
+    T.ok('corrupt jet-course-skills: a save first moves the text to the quarantine key', c.skills.save({ skills: { 'm1.dh': { stage: 0, tries: 1 } }, done: {} }) && JSON.parse(s.getItem(K.quarantine) || '{"items":[]}').items.some(x => x.key === K.skills && x.text === raw) && newStore(s).skills['m1.dh']);
+    T.ok('corrupt jet-course-skills: the quarantine is logged with its own code', logs.some(l => /^\[JetCourse\] COURSE_SKILLS_QUARANTINED: /.test(l)), logs);
+    c.skills.save({ skills: {}, done: {} });
+    T.ok('corrupt jet-course-skills: the quarantine is not overwritten by later saves', JSON.parse(s.getItem(K.quarantine) || '{"items":[]}').items.filter(x => x.text === raw).length === 1); }
+
+  /* a save never overwrites newer progress written since its load (another tab) (review of PR #55) */
+  { const s = seeded('prototype'), a = mk(s), b = mk(s);
+    const stA = a.skills.load(), stB = b.skills.load();
+    Object.assign(stB.skills['m1.euler'], { tries: 9, right: 9, box: 2, due: NOW + 10 * F.DAY });
+    stB.skills['m1.dh'] = { stage: 1, streak: 0, mastered: false, box: -1, due: 0, right: 1, tries: 1 };
+    stB.done['m1.design'] = true;
+    b.skills.save(stB);                                     // tab B answers first
+    stA.skills['m1.tri'] = Object.assign({}, stA.skills['m1.tri'], { tries: 5, right: 5 });
+    a.skills.save(stA);                                     // tab A saves the state it loaded earlier
+    const n = newStore(s);
+    T.ok('save merge: the other tab\'s newer record stays (more answers wins)', n.skills['m1.euler'].tries === 9 && n.skills['m1.euler'].box === 2, n.skills['m1.euler']);
+    T.ok('save merge: a skill only the other tab has stays', !!n.skills['m1.dh']);
+    T.ok('save merge: done flags are a union', n.done['m1.design'] === true && n.done['m1.watch'] === true);
+    T.ok('save merge: this tab\'s own new answer is saved', n.skills['m1.tri'].tries === 5);
+    T.ok('save merge: on a tie, the saved record wins (an edit with no new answer)', (() => { const st = a.skills.load(); st.skills['m1.derive'].stage = 2; a.skills.save(st); return newStore(s).skills['m1.derive'].stage === 2; })());
+    a.skills.save({ skills: {}, done: {} }, { replace: true });
+    T.ok('save { replace: true }: the player\'s reset empties the store', Object.keys(newStore(s).skills).length === 0 && Object.keys(newStore(s).done).length === 0); }
+
   /* done: every skill mastered and the gate passed */
   { const sk = {}; J.UNITS.m1.skills.forEach(id => { sk[id] = { stage: 2, streak: 3, mastered: true, box: 0, due: NOW + F.DAY, tries: 3 }; });
     const s = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: sk, done: {} }) }), c = mk(s);

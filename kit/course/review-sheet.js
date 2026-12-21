@@ -46,7 +46,7 @@
       if (C.mode() === 'hosted') { go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Start review ↗'; go.setAttribute('aria-label', 'Start review, opens in a new tab'); }
       dlg.appendChild(go);
     }
-    const close = h('button', { class: 'jcb-btn', type: 'button' }, 'Close');
+    const close = h('button', { class: 'jcb-btn', type: 'button', id: 'jrs-close' }, 'Close');
     close.addEventListener('click', () => api.close());
     dlg.appendChild(close);
   }
@@ -82,14 +82,19 @@
       back.remove(); back = null;
       inerted.forEach(e => { e.inert = false; }); inerted = [];
       if (opener && opener.setAttribute) opener.setAttribute('aria-expanded', 'false');
-      if (opener && opener.focus && D.contains(opener)) opener.focus();
+      if (opener && opener.focus && D.contains(opener)) {
+        if (!opener.matches('a[href],button,input,select,textarea,[tabindex]')) opener.tabIndex = -1;   // the page redrew it as text ("All caught up")
+        opener.focus();
+      }
     },
-    /* the count changed in another tab: redraw what is open */
-    refresh() {
+    /* the count changed in another tab: redraw what is open, keeping focus on the same control (Start review,
+       Close or the heading; the heading when that control is gone). newOpener: the page redrew its opener too. */
+    refresh(newOpener) {
       if (!back) return;
-      const dlg = back.querySelector('.jrs'), had = dlg.contains(D.activeElement);
+      if (newOpener && opener && !D.contains(opener)) { opener = newOpener; if (opener.setAttribute) opener.setAttribute('aria-expanded', 'true'); }
+      const dlg = back.querySelector('.jrs'), a = D.activeElement, had = dlg.contains(a), id = had && a.id;
       fill(dlg);
-      if (had) dlg.querySelector('h2').focus();
+      if (had) (id && D.getElementById(id) || dlg.querySelector('h2')).focus();
     },
     isOpen: () => !!back
   };

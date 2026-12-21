@@ -180,11 +180,29 @@
     n.hidden = !parts.length;
   }
 
+  /* a redraw (another tab's change, the storage event) must not lose focus: remember the focused control by its id,
+     or by its place among the focusable controls of the nearest container with an id, and focus its new copy */
+  const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]';
+  function focusKey() {
+    const a = D.activeElement;
+    if (!a || a === D.body || a === D.documentElement) return null;
+    if (a.id) return { el: a, id: a.id };
+    const box = a.parentElement && a.parentElement.closest('[id]');
+    return box ? { el: a, box: box.id, i: [...box.querySelectorAll(FOCUSABLE)].indexOf(a) } : null;
+  }
+  function refocus(k) {
+    if (!k || D.contains(k.el)) return;   // focus was not on a redrawn control
+    let n = k.id ? $(k.id) : null;
+    if (!n && k.box && $(k.box)) n = $(k.box).querySelectorAll(FOCUSABLE)[k.i] || null;
+    if (n && n.matches && !n.matches(FOCUSABLE)) n.tabIndex = -1;   // "All caught up" took the button's place
+    (n || $('acts-h')).focus();
+  }
   function render() {
-    const learned = C.learned();
+    const learned = C.learned(), k = focusKey();
     D.documentElement.classList.toggle('first-visit', learned.size === 0);
     primary(learned); review(); finale(learned); acts(learned); traveller(learned); storeNote();
-    if (window.JetReviewSheet) window.JetReviewSheet.refresh();
+    refocus(k);
+    if (window.JetReviewSheet) window.JetReviewSheet.refresh($('review'));
   }
   note(); render();
   window.addEventListener('jet:progress', render);
