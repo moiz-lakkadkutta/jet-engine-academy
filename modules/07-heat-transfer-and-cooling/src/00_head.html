@@ -61,13 +61,14 @@ svg{display:block}
 #labels svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #labels line{stroke:#f4f1ea99;stroke-width:1}
 #labels circle{fill:#f4f1ea}
-.slbl{position:absolute;left:0;top:0;font:500 14px/18px var(--f-mono);color:var(--ink);background:#0c0f14cc;border:1px solid var(--line);padding:4px 9px;border-radius:999px;white-space:nowrap;transition:opacity var(--t-med);pointer-events:auto;cursor:pointer}
-.slbl.acc{border-color:var(--accent);color:#fff}
+/* a stage label is a 44 px target: 8 px of transparent border above and below the 28 px pill (the pill's edge is an inset shadow; the placement in 50_gl.js works on the pill) */
+.slbl{position:absolute;left:0;top:0;margin-top:-8px;font:500 14px/18px var(--f-mono);color:var(--ink);background:#0c0f14cc;border:solid transparent;border-width:8px 0;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);padding:5px 10px;border-radius:999px;white-space:nowrap;transition:opacity var(--t-med);pointer-events:auto;cursor:pointer}
+.slbl.acc{box-shadow:inset 0 0 0 1px var(--accent);color:#fff}
 .slbl.hide{opacity:0;pointer-events:none}
 #labels svg{transition:opacity .2s}
 #labels path{stroke:#f4f1eaa6;stroke-width:1.2;fill:none}
 .slbl{background:#0c0f14e6}
-.phone .slbl{white-space:normal;max-width:min(176px,46vw);border-radius:12px;padding:3px 9px;line-height:18px}
+.phone .slbl{white-space:normal;max-width:min(176px,46vw);border-radius:12px/21px;border-width:9px 0;margin-top:-9px;padding:4px 10px;line-height:18px}
 #note2d{position:absolute;left:50%;top:64px;transform:translateX(-50%);font:500 14px/20px var(--f-ui);color:var(--ink-2);background:#0c0f14cc;border:1px solid var(--line);border-radius:999px;padding:6px 14px;display:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
 .wide #note2d{left:calc(var(--sx,560px) + 24px);transform:none;max-width:min(520px,calc(100% - var(--sx,560px) - 340px));white-space:normal;border-radius:14px}
 #note2d.on{display:block}
@@ -181,8 +182,8 @@ svg{display:block}
 .cflow{display:flex;align-items:center;gap:10px;padding:0 4px 0 8px;font:500 14px/18px var(--f-ui);color:var(--ink-2)}
 .cflow input{width:130px}
 .cflow output{font:500 14px/18px var(--f-mono);color:var(--ink);min-width:66px}
-.seg{display:inline-flex;padding:3px;border-radius:12px;background:#f4f1ea14;border:1px solid var(--line);gap:2px}
-.seg button{height:36px;padding:0 12px;border-radius:9px;font:500 14px/18px var(--f-ui);color:var(--ink-2);white-space:nowrap}
+.seg{display:inline-flex;padding:0 3px;border-radius:12px;background:#f4f1ea14;border:1px solid var(--line);gap:2px}
+.seg button{height:44px;border:solid transparent;border-width:4px 0;background-clip:padding-box;padding:0 12px;border-radius:9px/13px;font:500 14px/18px var(--f-ui);color:var(--ink-2);white-space:nowrap}
 .seg button[aria-checked=true]{background:#f4f1ea;color:#16181d}
 .phone .seg,.phone .cflow,.pane .cflow{display:none!important}
 .tools{display:inline-flex;gap:6px}
@@ -352,7 +353,7 @@ b,strong{font-weight:600}
 .sl .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .sl .ticks span::before{content:"";position:absolute;left:50%;top:-6px;width:1px;height:5px;background:var(--s-ink-3)}
 .sgs{display:inline-flex;flex-wrap:wrap;padding:3px;border-radius:12px;background:var(--tile);gap:2px;margin:4px 0}
-.sgs button{min-height:38px;padding:0 12px;border-radius:9px;font:500 14px/18px var(--f-ui);color:var(--s-ink-2)}
+.sgs button{min-height:44px;padding:0 12px;border-radius:9px;font:500 14px/18px var(--f-ui);color:var(--s-ink-2)}
 .sgs button[aria-checked=true]{background:var(--surface);color:var(--s-ink);box-shadow:0 1px 3px #0002,0 0 0 1px var(--s-line)}
 .ctlgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
 .phone .ctlgrid,.pane.narrowcol .ctlgrid{grid-template-columns:1fr}
@@ -568,7 +569,7 @@ details.acc .refs{margin-bottom:12px}
 .unit{font:600 14px/1 var(--f-mono)}
 .chstrip{position:relative;display:flex;align-items:center;min-width:0}
 .chstrip .chips{flex:1}
-.chev{flex:none;width:36px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2)}
+.chev{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2)}
 .chev:hover{background:#f4f1ea14;color:var(--ink)}
 .chev[disabled]{opacity:.25;cursor:default}
 .dfig{margin:12px 0;padding:12px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--s-line)}

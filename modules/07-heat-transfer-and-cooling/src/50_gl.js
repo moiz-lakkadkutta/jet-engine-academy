@@ -623,7 +623,7 @@ const GL = (() => {
     for (let i = 0; i < 8; i++) { const p = V3(F[i & 1][0], F[(i >> 1) & 1][1], F[(i >> 2) & 1][2]).project(cam); const x = (p.x + 1) / 2 * W; bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); }
     bx0 = Math.max(bx0, A.x0); bx1 = Math.min(bx1, A.x1); const mid = (bx0 + bx1) / 2;
     const items = keys.map(k => { const L = LBL[k]; let e = lblEls[k]; if (!e) { e = h('button', { type: 'button', cls: 'slbl', text: L[0], tabindex: '-1' }); e.addEventListener('click', () => { if (L[2] && L[2] !== S.ch) openCh(L[2]); }); box.appendChild(e); lblEls[k] = e; }
-      const v = fromArr(L[1]()).project(cam); return { k, e, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, ok: v.z < 1, ew: e.offsetWidth || 170, eh: e.offsetHeight || 28 }; });
+      const v = fromArr(L[1]()).project(cam); return { k, e, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, ok: v.z < 1, ew: e.offsetWidth || 170, eh: e.offsetHeight ? e.offsetHeight - 2 * (parseFloat(getComputedStyle(e).borderTopWidth) || 0) : 28 }; });
     /* a feature hidden behind chrome or off the stage gets no label */
     items.forEach(it => { it.ok = it.ok && it.x > A.x0 && it.x < A.x1 && it.y > A.y0 && it.y < A.y1 && !hit(it.x - 2, it.y - 2, it.x + 2, it.y + 2, obs); });
     const dots = items.filter(it => it.ok).map(it => ({ x0: it.x - 9, y0: it.y - 9, x1: it.x + 9, y1: it.y + 9 }));
