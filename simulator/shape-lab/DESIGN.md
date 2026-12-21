@@ -179,7 +179,7 @@ Reading order in the dock is top to bottom, cause then effect: what I changed, w
 
 | Detent | Sheet height | Shows | Stage safe rect |
 |---|---|---|---|
-| `peek` (default) | 176 (148 until the 44 px slider row, D2 2026-12) | grabber, the workbench's hero control, the sheet tabs | 366 x 412 (y 164 to 576) |
+| `peek` (default) | 164 (148 until the 44 px slider and value targets, D2 2026-12) | grabber, the workbench's hero control, the sheet tabs | 366 x 424 (y 164 to 588) |
 | `half` | 440 | the active sheet tab's content, scrolling | 366 x 236 (y 100 to 336); caption hidden, engine bar shows readouts only (52) |
 | `full` | 752 (top edge at y 92) | same, more of it | stage hidden; the render loop pauses |
 

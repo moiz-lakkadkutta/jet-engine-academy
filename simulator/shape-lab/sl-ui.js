@@ -83,7 +83,7 @@
 
   /* ------------------------------------------------------------------ layout */
   function layoutClass() { return W.innerWidth >= 900 ? 'dock' : 'sheet'; }
-  const DETENT_H = { peek: 176, half: 440 }; /* peek: 148 + 28 px for the 44 px slider row (DESIGN.md --ctl-h) */
+  const DETENT_H = { peek: 164, half: 440 }; /* peek: 148 + 16 px for the 44 px slider and its 44 px value target (DESIGN.md --ctl-h) */
   function sheetH() { return ui.detent === 'full' ? Math.max(300, W.innerHeight - 92) : DETENT_H[ui.detent] || DETENT_H.peek; }
   function applyLayout() {
     const L = layoutClass(), was = ui.layout; ui.layout = L;

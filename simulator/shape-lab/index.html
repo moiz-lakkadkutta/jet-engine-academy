@@ -85,6 +85,9 @@ svg.i.s20{width:20px;height:20px}
 .levelpill{display:inline-flex;align-items:center;gap:8px;height:var(--ctl-h);padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--ink-2);text-transform:none;letter-spacing:0}
 .dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:currentColor}
 .sheet .levelpill,.pop .levelpill{border-color:var(--s-line);color:var(--s-ink-2)}
+/* caption: the level pill keeps its 30 px look and place; its 44 px target reaches 7 px above and below into the caption's white space */
+#sl-caption-eyebrow .levelpill{position:relative;z-index:0;border-color:transparent;margin:-7px 0}
+#sl-caption-eyebrow .levelpill::before{content:"";position:absolute;left:0;right:0;top:7px;bottom:7px;z-index:-1;border:1px solid var(--line);border-radius:999px;pointer-events:none}
 .flatnote{margin-top:10px;font-size:14px;color:var(--ink-2)}
 
 /* mission card in the caption */
@@ -201,6 +204,8 @@ svg.i.s20{width:20px;height:20px}
    the 44 px slider starts 6 px lower and reaches 8 px into the bottom padding. No two targets overlap (checked at 390, 820 and 1280) */
 :is(#sl-controls,#sl-more-controls) .row-1{height:32px}
 :is(#sl-controls,#sl-more-controls) .row .track{margin-top:6px;margin-bottom:-8px}
+#sl-peek .row-1{height:32px}
+#sl-peek .row .track{margin-top:6px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--ctl-h);background:transparent;margin:0;--fill:50%}
 input[type=range]:focus-visible{outline:2px solid var(--focus-sheet);outline-offset:2px;border-radius:8px}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--s-ink) 0,var(--s-ink) var(--fill),var(--s-line) var(--fill))}
