@@ -8,13 +8,19 @@
    node tools/qa/qa.mjs probe-proof                      loop probe on the fixtures and on module 07 before/after a5d3627
    node tools/qa/qa.mjs sweep    --page <id|all>         inventory sweep only
    node tools/qa/qa.mjs repeat   --page <id> [--view v,..] [--vp desktop] [--scheme light] [--n 3] [--out dir] [--eval js]   shoot a view N times, diff against the first
-   node tools/qa/qa.mjs status                           write tools/qa/STATUS.md from the latest reports
+   node tools/qa/qa.mjs status [--branch <b>]            write tools/qa/STATUS.md from the latest reports (of branch b)
    node tools/qa/qa.mjs archive  --kit <version> [--set <branch>/<sha>]   tar a baseline set into the archive root
    node tools/qa/qa.mjs tier2    --page <id|all>         headed, real GPU, 3D pages only (conductor; opens windows)
    node tools/qa/qa.mjs lessons  --unit <id|all> [--viewport 390|1280]   lesson units: check.mjs, goldens, cues, unit page (tools/qa/lessons.mjs)
+   --as <branch> (any command): file sets and reports under <branch> at the merge base; refuses unless tools/qa is
+   committed and nothing outside it differs or is untracked (README, "Commands")
 
    <id> is the page folder's last segment (knowledge-tree, 07-heat-transfer-and-cooling, workbench), a unique prefix
-   of it (07, work), or the folder itself. Settings: tools/qa/config.json. README: tools/qa/README.md. */
+   of it (07, work), or the folder itself. Lesson pages (tools/qa/lessons.json) have ids lesson-*; --page lessons
+   picks them all. Settings: tools/qa/config.json. README: tools/qa/README.md. */
+/* the npm packages (playwright, pngjs, pixelmatch) are imported when a command needs the browser (launch), so a
+   missing install reports QA_NO_BROWSER with the fix instead of crashing at import, and status/archive run without it */
+let chromium = null, PNG = null, pixelmatch = null;
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,9 +29,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROOT, readRegistry, registeredPages, readPageJson } from '../registry.mjs';
-/* Playwright and friends load lazily, so a missing install is reported as QA_NO_BROWSER (and the lessons job can still run its node checks) */
-let chromium, PNG, pixelmatch, NO_BROWSER = null;
-try { ({ chromium } = await import('playwright')); ({ PNG } = await import('pngjs')); ({ default: pixelmatch } = await import('pixelmatch')); } catch (e) { NO_BROWSER = e; }
+import { NO_BROWSER_EXIT, noBrowserLine } from './lib/no-browser.mjs';
 
 const QA = path.dirname(fileURLToPath(import.meta.url));
 const CFG = JSON.parse(fs.readFileSync(path.join(QA, 'config.json'), 'utf8'));
@@ -47,11 +51,47 @@ for (let i = 0; i < rest.length; i++) if (rest[i].startsWith('--')) { const k = 
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim();
 function gitInfo() {
   const dirty = git('status', '--porcelain', '--untracked-files=no').split('\n').filter(Boolean);
-  return { branch: git('rev-parse', '--abbrev-ref', 'HEAD'), sha: git('rev-parse', 'HEAD'), dirty: dirty.length > 0, dirtyFiles: dirty.slice(0, 20) };
+  const head = git('rev-parse', 'HEAD');
+  /* harness: the commit whose tools/qa ran (every report records it) */
+  const g = { branch: git('rev-parse', '--abbrev-ref', 'HEAD'), sha: head, harness: head, dirty: dirty.length > 0, dirtyFiles: dirty.slice(0, 20) };
+  /* --as <branch> (every command that files a set or report goes through here: capture, tier1, probe, probe-proof,
+     tier2, archive; the dispatcher also checks it before any command starts): file baselines and reports under <branch> at the commit this checkout
+     branched from (its merge base with origin/<branch>). Allowed only when the pages are exactly that commit's and
+     the harness is exactly HEAD's: tools/qa has no uncommitted or untracked change, and outside tools/qa nothing
+     differs from the merge base and nothing is untracked. The merge base keeps the label right when origin/<branch>
+     moves during a run. */
+  if (ARG.as && ARG.as !== true) {
+    const as = String(ARG.as), lines = s => s.split('\n').filter(Boolean), list = a => `${a.slice(0, 5).join(', ')}${a.length > 5 ? ', ...' : ''}`;
+    const qaDirty = lines(git('status', '--porcelain', '--', 'tools/qa'));
+    if (qaDirty.length) throw new Error(`--as ${as}: tools/qa has uncommitted changes (${list(qaDirty.map(l => l.replace(/^\s*\S+\s+/, '')))}): commit them, so the reports name the harness that ran`);
+    const untracked = lines(git('ls-files', '--others', '--exclude-standard', '--', '.', ':(exclude)tools/qa'));
+    if (untracked.length) throw new Error(`--as ${as}: untracked files outside tools/qa (${list(untracked)}), so the pages may not be ${as}'s`);
+    const ref = `origin/${as}`, target = git('merge-base', 'HEAD', ref);
+    const differ = lines(git('diff', '--name-only', target, '--', '.', ':(exclude)tools/qa'));
+    if (differ.length) throw new Error(`--as ${as}: this checkout differs from ${ref} at ${target.slice(0, 10)} outside tools/qa (${list(differ)}), so its pages are not ${as}'s`);
+    return { ...g, branch: as, sha: target, dirty: false, dirtyFiles: [] };
+  }
+  return g;
 }
 
 /* ---------- pages ---------- */
+/* lesson pages (tools/qa/lessons.json): not page folders, so `folder` is the page file's repo path */
+export function loadLessonPages() {
+  const L = JSON.parse(fs.readFileSync(path.join(QA, 'lessons.json'), 'utf8'));
+  return L.pages.map(l => {
+    const dir = L.paths[l.at];
+    if (!dir) throw new Error(`tools/qa/lessons.json: ${l.id} names path "${l.at}", which is not in "paths"`);
+    const entry = `${dir.replace(/\/+$/, '')}/${l.file}`;
+    if (!fs.existsSync(path.join(ROOT, entry))) throw new Error(`tools/qa/lessons.json: ${l.id}: ${entry} does not exist (re-point "paths.${l.at}")`);
+    const views = Object.fromEntries(Object.entries(l.views).map(([k, h]) => [k, { id: k, hash: h, name: k }]));
+    return { id: l.id, folder: entry, name: l.name, entry, legacy: false, lesson: true, cdn: [], is3d: false, q: l.qa || {},
+      routes: Object.values(views).map(v => ({ id: v.id, hash: v.hash })), views };
+  });
+}
 export function loadPages() {
+  return [...loadFolderPages(), ...loadLessonPages()];
+}
+function loadFolderPages() {
   return registeredPages(readRegistry()).map(folder => {
     const pj = readPageJson(ROOT, folder), q = pj.qa || {};
     const routes = pj.routes || [];
@@ -67,13 +107,17 @@ function pickPages(sel) {
   const all = loadPages();
   if (!sel || sel === true) throw new Error('--page <id|all> is required');
   if (sel === 'all') return all;
-  return String(sel).split(',').map(s => {
+  const picked = String(sel).split(',').filter(Boolean).flatMap(s => {
+    if (s === 'lessons') return all.filter(p => p.lesson);
     const exact = all.find(p => p.id === s || p.folder === s.replace(/\/+$/, ''));
     if (exact) return exact;
     const hits = all.filter(p => p.id.startsWith(s));
     if (hits.length !== 1) throw new Error(`--page ${s}: ${hits.length ? 'ambiguous (' + hits.map(h => h.id).join(', ') + ')' : 'no such page'}`);
     return hits[0];
   });
+  const out = [...new Map(picked.map(p => [p.id, p])).values()]; /* a page named twice (lessons,lesson-m1) runs once */
+  if (!out.length) throw new Error(`--page ${sel}: no pages`);
+  return out;
 }
 
 /* ---------- static server ---------- */
@@ -94,6 +138,9 @@ function serve(root) {
 
 /* ---------- vendor cache (pinned local copies of CDN files; pages keep their CDN URLs) ---------- */
 const vkey = u => sha256(u).slice(0, 32);
+/* the cache's per-file metadata: <key>.json. index.json is the cache's own list, not a cached file (reading it as one
+   crashed every fetch-vendor run after the first) */
+const vendorMetaFiles = () => fs.existsSync(VENDOR) ? fs.readdirSync(VENDOR).filter(f => /^[0-9a-f]{32}\.json$/.test(f)) : [];
 function vendorGet(url) {
   const meta = path.join(VENDOR, vkey(url) + '.json');
   if (!fs.existsSync(meta)) return null;
@@ -116,18 +163,35 @@ async function routeVendor(ctx, errors) {
 }
 
 /* ---------- browser ---------- */
+/* No usable pinned browser is an error with a code, never a pass: the first stderr line is
+   "QA_NO_BROWSER: <cause>. Fix: <command>" and the exit code is 3 (README "Browser environment"). */
+class NoBrowser extends Error { constructor(cause) { super(noBrowserLine(cause)); this.code = 'QA_NO_BROWSER'; } }
 function checkBrowserPin() {
-  const pw = JSON.parse(fs.readFileSync(path.join(QA, 'node_modules/playwright/package.json'), 'utf8')).version;
-  if (pw !== CFG.browser.playwright) throw new Error(`playwright ${pw} installed, config pins ${CFG.browser.playwright}: run npm ci in tools/qa`);
+  const pj = path.join(QA, 'node_modules/playwright/package.json');
+  if (!fs.existsSync(pj)) throw new NoBrowser(`Playwright is not installed in ${path.relative(ROOT, QA)}/node_modules`);
+  const pw = JSON.parse(fs.readFileSync(pj, 'utf8')).version;
+  if (pw !== CFG.browser.playwright) throw new NoBrowser(`playwright ${pw} installed, config pins ${CFG.browser.playwright}`);
 }
 async function launch(tier = 1) {
   checkBrowserPin();
-  const b = tier === 2
-    ? await chromium.launch({ headless: false, args: CFG.browser.tier2Args })
-    : await chromium.launch({ headless: true, args: CFG.browser.tier1Args });
-  if (b.version() !== CFG.browser.chromeVersion) { await b.close(); throw new Error(`browser ${b.version()} != pinned ${CFG.browser.chromeVersion}`); }
+  if (!chromium) {
+    try { ({ chromium } = await import('playwright')); ({ PNG } = await import('pngjs')); pixelmatch = (await import('pixelmatch')).default; }
+    catch (e) { throw new NoBrowser(`Playwright does not load (${e.message.split('\n')[0]})`); }
+  }
+  let b;
+  try {
+    b = tier === 2
+      ? await chromium.launch({ headless: false, args: CFG.browser.tier2Args })
+      : await chromium.launch({ headless: true, args: CFG.browser.tier1Args });
+  } catch (e) {
+    const missing = /Executable doesn't exist at (\S+)/.exec(e.message);
+    throw new NoBrowser(missing ? `the pinned Chromium build ${CFG.browser.revision} is not installed (no ${missing[1]})` : `Chromium does not start (${e.message.split('\n')[0]})`);
+  }
+  if (b.version() !== CFG.browser.chromeVersion) { const v = b.version(); await b.close(); throw new NoBrowser(`browser ${v} != pinned ${CFG.browser.chromeVersion}`); }
   return b;
 }
+/* run before a browser command starts its server or writes a report, so a missing browser stops it at once */
+async function browserPreflight(tier = 1) { const b = await launch(tier); await b.close(); }
 /* a browser that relaunches itself if it crashed (SwiftShader GPU process under memory pressure) */
 async function relaunching(tier = 1) {
   const h = { b: await launch(tier), relaunches: 0 };
@@ -195,6 +259,8 @@ async function runExpr(page, expr, errors, label, clocked = true) {
 }
 
 /* ---------- in-page measurements ---------- */
+/* a control's key: kind|name|id|href|action. A same-origin absolute href (lesson pages resolve links through
+   kit/lesson/paths.js) is stored without the origin, whose port changes every run. */
 const INVENTORY_FN = () => {
   const sel = 'button, a[href], input, select, textarea, summary, [role=button], [role=tab], [role=slider], [role=switch], [role=checkbox], [role=radio], [role=menuitem], [tabindex]:not([tabindex="-1"]), [onclick], [data-action], [data-go]';
   const out = [], seen = new Set();
@@ -202,7 +268,7 @@ const INVENTORY_FN = () => {
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
     const name = (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || el.getAttribute('placeholder') || (el.tagName === 'INPUT' && el.type !== 'range' ? '' : '') || el.getAttribute('name') || el.id || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     const kind = el.tagName.toLowerCase() + (el.type ? ':' + el.type : '') + (el.getAttribute('role') ? '[' + el.getAttribute('role') + ']' : '');
-    const key = kind + '|' + name + '|' + (el.id || '') + '|' + (el.getAttribute('href') || '') + '|' + (el.dataset.action || el.dataset.go || '');
+    const key = kind + '|' + name + '|' + (el.id || '') + '|' + (el.getAttribute('href') || '').split(location.origin).join('') + '|' + (el.dataset.action || el.dataset.go || '');
     if (seen.has(key)) continue; seen.add(key);
     out.push({ key, kind, name, visible: r.width > 0 && r.height > 0 && cs.visibility !== 'hidden', disabled: !!el.disabled || el.getAttribute('aria-disabled') === 'true' });
   }
@@ -250,6 +316,10 @@ function diffPng(a, b, outFile) {
    The screenshot ends finite animations anyway (animations: 'disabled'); ending them before the last stepped frames
    lets the page draw from the final layout. Infinite ones are left to the screenshot. */
 const FINISH_ANIMATIONS = () => { for (const a of document.getAnimations()) { try { if (isFinite(a.effect.getComputedTiming().endTime)) a.finish(); } catch (e) {} } };
+/* SVG SMIL animations (<animate>, <animateTransform>) also run on wall-clock time, and the screenshot's
+   animations: 'disabled' does not reach them, so a repeating one is shot wherever it happened to be. Each SVG
+   time container is paused and set to the harness clock's time. */
+const FREEZE_SMIL = () => { const t = window.__qaClock ? window.__qaClock.now / 1000 : 0; for (const s of document.querySelectorAll('svg')) { if (s.ownerSVGElement) continue; try { s.pauseAnimations(); s.setCurrentTime(t); } catch (e) {} } };
 function urlFor(base, p, hash) { return base + p.entry + (hash || ''); }
 let RENDERER = null;
 /* one retry when the shot itself failed (browser lost mid-shot); the report keeps the first attempt's errors */
@@ -272,7 +342,9 @@ async function shootOnce(browser, base, p, vname, v, vp, scheme) {
     if (v.run) { await runExpr(page, v.run, errors, 'view run'); steps = await step(page, NR); }
     await settleAssets(page); mark();
     await page.evaluate(FINISH_ANIMATIONS);
+    await page.evaluate(FREEZE_SMIL);
     steps = await step(page, 2);
+    await page.evaluate(FREEZE_SMIL);
     await page.evaluate(FONTS_SETTLED);
     const masks = (p.q.masks || []).filter(m => !m.views || m.views.includes(vname)).map(m => page.locator(m.selector));
     buf = await page.screenshot({ animations: 'disabled', caret: 'hide', mask: masks, maskColor: '#ff00ff' }); mark();
@@ -480,7 +552,7 @@ async function cmdCapture() {
   const walk = d => { for (const e of fs.readdirSync(d).sort()) { const f = path.join(d, e); if (fs.statSync(f).isDirectory()) walk(f); else if (e !== 'manifest.json') files[path.relative(dir, f)] = sha256(fs.readFileSync(f)); } };
   walk(dir);
   const old = readJson(path.join(dir, 'manifest.json'), {});
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ branch: g.branch, sha: g.sha, dirty: g.dirty, created: new Date().toISOString(), browser: CFG.browser, renderer: rend || old.renderer,
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ branch: g.branch, sha: g.sha, dirty: g.dirty, harness: g.harness, created: new Date().toISOString(), browser: CFG.browser, renderer: rend || old.renderer,
     steps: CFG.steps, frameMs: CFG.frameMs, viewports: CFG.viewports, pages: [...new Set([...(old.pages || []), ...pages.map(p => p.id)])].sort(), files }, null, 1));
   console.log(`baseline set ${dir} (${Object.keys(files).length} files, ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }
@@ -499,7 +571,7 @@ async function cmdTier1() {
     const t = Date.now(), bdir = path.join(against, p.id);
     const cap = readJson(path.join(bdir, 'capture.json'), null);
     const known = new Set(cap ? Object.values(cap.errors || {}).flat().map(normErr) : []);
-    const rep = { page: p.folder, id: p.id, legacy: p.legacy, branch: g.branch, sha: g.sha, dirty: g.dirty, against: path.relative(CFG.baselineRoot, against), when: new Date().toISOString(), shots: [], errors: {}, newErrors: [] };
+    const rep = { page: p.folder, id: p.id, legacy: p.legacy, branch: g.branch, sha: g.sha, harness: g.harness, dirty: g.dirty, against: path.relative(CFG.baselineRoot, against), when: new Date().toISOString(), shots: [], errors: {}, newErrors: [] };
     if (!cap) rep.noBaseline = true;
     const layout = { smallText: new Set(), smallControls: new Set(), sheetViolations: [] };
     for (const s of shotPlan(p)) {
@@ -578,7 +650,7 @@ async function cmdTier1() {
     reducedMotion: r.reducedMotion.pass ? 'ok' : `moves (${r.reducedMotion.movedPixels} px, ${r.reducedMotion.rafPerSec} rAF/s)`,
     layout: `${r.layout.smallTextCount} small text, ${r.layout.smallControlCount} small controls, ${r.layout.sheetViolations.length} multi-sheet`,
     sweep: `${r.sweep.recorded}/${r.sweep.listed}`, inventory: r.inventory.pass ? 'ok' : `missing ${(r.inventory.missing || []).length}`, throttled: r.throttled ? r.throttled.medianFrameMs : null }));
-  fs.writeFileSync(runFile, JSON.stringify({ branch: g.branch, sha: g.sha, against, ms: Date.now() - t0, reference: ref, summary }, null, 1));
+  fs.writeFileSync(runFile, JSON.stringify({ branch: g.branch, sha: g.sha, harness: g.harness, dirty: g.dirty, against, ms: Date.now() - t0, reference: ref, summary }, null, 1));
   console.log(`\n${summary.map(s => `${s.pass ? 'PASS' : 'FAIL'}  ${s.page.padEnd(38)} ${s.failed.join(', ')}`).join('\n')}`);
   console.log(`\nreports: ${out}\nrun: ${runFile}\ntotal ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   process.exitCode = summary.every(s => s.pass) ? 0 : 1;
@@ -595,7 +667,7 @@ async function cmdProbe() {
     console.log(`${r.fail ? (r.baselined ? 'KNOWN' : 'FAIL ') : 'ok   '} ${p.id.padEnd(38)} ${r.fail || ''} ${r.routes.map(x => `${x.route}:${x.frames}f${x.idle ? '(idle)' : ''}${x.timedOut ? '(timeout)' : ''} ${x.medianFrameMs ?? '-'}ms max${x.maxPerFrame}`).join('  ')}`);
   }
   await browser.close(); srv.close();
-  fs.writeFileSync(path.join(reportDir('probe', g), `_run-${Date.now()}.json`), JSON.stringify(res, null, 1));
+  fs.writeFileSync(path.join(reportDir('probe', g), `_run-${Date.now()}.json`), JSON.stringify({ branch: g.branch, sha: g.sha, harness: g.harness, dirty: g.dirty, pages: res }, null, 1));
   process.exitCode = Object.values(res).every(r => r.pass) ? 0 : 1;
 }
 
@@ -623,7 +695,7 @@ async function cmdProbeProof() {
     console.log(`${got === want ? 'ok  ' : 'BAD '} ${name.padEnd(48)} want ${want}, got ${got}${r.fail ? ` (${r.fail.kind} at frame ${r.fail.frame}: ${r.fail.detail})` : ` (${r.frames} frames${r.idle ? ', idle' : ''})`}`);
   }
   await browser.close(); srvR.close(); srvT.close(); fs.rmSync(tmp, { recursive: true, force: true });
-  const g = gitInfo(); fs.writeFileSync(path.join(reportDir('probe-proof', g), `_run-${Date.now()}.json`), JSON.stringify(out, null, 1));
+  const g = gitInfo(); fs.writeFileSync(path.join(reportDir('probe-proof', g), `_run-${Date.now()}.json`), JSON.stringify({ branch: g.branch, sha: g.sha, harness: g.harness, dirty: g.dirty, cases: out }, null, 1));
   console.log(ok ? 'probe proof: all as expected' : 'probe proof: MISMATCH');
   process.exitCode = ok ? 0 : 1;
 }
@@ -659,20 +731,22 @@ async function cmdFetchVendor() {
     try { const page = await ctx.newPage(); await page.goto(urlFor(srv.base, p, v.hash), { waitUntil: 'load', timeout: 90000 }); await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {}); await page.close(); } catch (e) { failed.push(`${p.id}: ${e.message.split('\n')[0]}`); }
   }
   /* every font file a cached stylesheet names, used or not, so a font first needed in a deep route is cached too */
-  for (const f of fs.readdirSync(VENDOR).filter(f => f.endsWith('.json'))) {
+  for (const f of vendorMetaFiles()) {
     const m = readJson(path.join(VENDOR, f), {}); if (!/css/.test(m.contentType || '')) continue;
     const css = fs.readFileSync(path.join(VENDOR, f.replace('.json', '.bin')), 'utf8');
     for (const [, u] of css.matchAll(/url\((https:[^)]+)\)/g)) { if (vendorGet(u) && !ARG.refresh) continue; try { const r = await ctx.request.get(u); if (r.ok()) await save(u, r); else failed.push(`${r.status()} ${u}`); } catch (e) { failed.push(`${u}: ${e.message}`); } }
   }
   await browser.close(); srv.close();
-  const all = fs.readdirSync(VENDOR).filter(f => f.endsWith('.json')).map(f => readJson(path.join(VENDOR, f), {}));
+  const all = vendorMetaFiles().map(f => readJson(path.join(VENDOR, f), {}));
   fs.writeFileSync(path.join(VENDOR, 'index.json'), JSON.stringify(all.map(m => ({ url: m.url, sha256: m.sha256, bytes: m.bytes })).sort((a, b) => a.url.localeCompare(b.url)), null, 1));
   console.log(`vendor cache: ${all.length} files (${fetched} fetched now) in ${VENDOR}${failed.length ? '\nfailed:\n  ' + failed.join('\n  ') : ''}`);
   process.exitCode = failed.length ? 1 : 0;
 }
 
 function cmdStatus() {
-  const pages = loadPages(), base = path.join(CFG.baselineRoot, 'reports');
+  /* --branch <b>: only reports filed under that branch (for example main), so another lane's run never shows */
+  const br = ARG.branch && ARG.branch !== true ? String(ARG.branch) : null;
+  const pages = loadPages(), base = path.join(CFG.baselineRoot, 'reports', ...(br ? [br] : []));
   const latest = (kind, id) => {
     let best = null;
     const walk = d => { if (!fs.existsSync(d)) return; for (const e of fs.readdirSync(d)) { const f = path.join(d, e); const st = fs.statSync(f); if (st.isDirectory()) walk(f); else if (e === `${id}.json` && path.basename(d) === kind && (!best || st.mtimeMs > best.t)) best = { f, t: st.mtimeMs }; } };
@@ -680,12 +754,12 @@ function cmdStatus() {
   };
   const rows = pages.map(p => {
     const t1 = latest('tier1', p.id), t2 = latest('tier2', p.id);
-    const t1s = t1 ? `${t1.pass ? 'pass' : 'FAIL (' + Object.entries(t1.gates).filter(([, v]) => !v).map(([k]) => k).join(', ') + ')'} at ${t1.sha.slice(0, 8)}${t1.dirty ? '+' : ''}, ${t1.when.slice(0, 10)}` : 'not run';
-    const t2s = !p.is3d ? 'n/a (no 3D)' : t2 ? `${t2.pass ? 'pass' : 'FAIL'} at ${t2.sha.slice(0, 8)}, ${t2.when.slice(0, 10)}` : 'not run';
+    const t1s = t1 ? `${t1.pass ? 'pass' : 'FAIL (' + Object.entries(t1.gates).filter(([, v]) => !v).map(([k]) => k).join(', ') + ')'} at ${t1.sha.slice(0, 8)}${t1.dirty ? '+' : ''}${t1.harness && t1.harness !== t1.sha ? ` (harness ${t1.harness.slice(0, 8)})` : ''}, ${t1.when.slice(0, 10)}` : 'not run';
+    const t2s = !p.is3d ? 'n/a (no 3D)' : t2 ? `${t2.pass ? 'pass' : 'FAIL'} at ${t2.sha.slice(0, 8)}${t2.harness && t2.harness !== t2.sha ? ` (harness ${t2.harness.slice(0, 8)})` : ''}, ${t2.when.slice(0, 10)}` : 'not run';
     const notes = t1 ? [t1.loop && t1.loop.baselined ? 'loop baselined' : '', t1.storage && !t1.storage.pass ? 'storage-off fails' : '', t1.layout && !t1.layout.pass && !t1.layout.gating ? `layout ${t1.layout.smallTextCount}/${t1.layout.smallControlCount}/${t1.layout.sheetViolations.length}` : '', t1.reducedMotion && !t1.reducedMotion.pass && !t1.reducedMotion.gating ? 'moves under reduced motion' : ''].filter(Boolean).join('; ') : '';
-    return `| ${p.name} | \`${p.folder}\` | ${p.legacy ? 'legacy' : 'migrated'} | ${t1s} | ${t2s} | ${notes} |`;
+    return `| ${p.name} | \`${p.folder}\` | ${p.lesson ? 'lesson' : p.legacy ? 'legacy' : 'migrated'} | ${t1s} | ${t2s} | ${notes} |`;
   });
-  const md = `# Course QA status\n\nWritten by \`node tools/qa/qa.mjs status\` from the latest reports in \`${base}\` (${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC). Tier 1: headless SwiftShader, deterministic (tools/qa/README.md). Tier 2: real GPU, 3D pages, conductor only.\n\nReport-only notes (legacy pages are not expected to pass these yet): layout = small text / small controls / views with more than one sheet open.\n\n| Page | Folder | Build | Last tier 1 | Last tier 2 | Report-only notes |\n|---|---|---|---|---|---|\n${rows.join('\n')}\n`;
+  const md = `# Course QA status\n\nWritten by \`node tools/qa/qa.mjs status${br ? ` --branch ${br}` : ''}\` from the latest reports in \`${base}\` (${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC). Tier 1: headless SwiftShader, deterministic (tools/qa/README.md). Tier 2: real GPU, 3D pages, conductor only.\n\nReport-only notes (legacy pages are not expected to pass these yet): layout = small text / small controls / views with more than one sheet open.\n\n| Page | Folder | Build | Last tier 1 | Last tier 2 | Report-only notes |\n|---|---|---|---|---|---|\n${rows.join('\n')}\n`;
   fs.writeFileSync(path.join(QA, 'STATUS.md'), md);
   console.log(md);
 }
@@ -710,12 +784,13 @@ function cmdArchive() {
    screen; the conductor runs it at the merge gate. Absolute frame-rate floors from config.tier2.minFps. */
 async function cmdTier2() {
   const pages = pickPages(ARG.page).filter(p => p.is3d), g = gitInfo();
+  if (!pages.length) throw new Error(`tier2 --page ${ARG.page}: no 3D pages (tier 2 runs only pages with a 3D stage)`);
   if (!ARG.yes) { console.log(`tier 2 opens headed Chrome windows on the real GPU for: ${pages.map(p => p.id).join(', ')}.\nRe-run with --yes to start.`); return; }
   const out = reportDir('tier2', g), srv = await serve(ROOT), browser = await launch(2);
   const realGpu = path.join(CFG.baselineRoot); /* real-GPU baselines (Phase 1) live at the root, one folder per page */
   let all = true;
   for (const p of pages) {
-    const rep = { page: p.folder, id: p.id, branch: g.branch, sha: g.sha, dirty: g.dirty, when: new Date().toISOString(), runs: [] };
+    const rep = { page: p.folder, id: p.id, branch: g.branch, sha: g.sha, harness: g.harness, dirty: g.dirty, when: new Date().toISOString(), runs: [] };
     for (const vp of CFG.tier2.viewports) for (const scheme of CFG.themes) {
       const ctx = await browser.newContext({ viewport: VP(vp), colorScheme: scheme, deviceScaleFactor: 2 });
       const errors = []; await routeVendor(ctx, errors);
@@ -760,7 +835,15 @@ async function cmdRepeat() {
   await browser.close(); srv.close(); process.exitCode = stable ? 0 : 1;
 }
 
-const COMMANDS = { 'fetch-vendor': cmdFetchVendor, capture: cmdCapture, tier1: cmdTier1, probe: cmdProbe, 'probe-proof': cmdProbeProof, sweep: cmdSweep, repeat: cmdRepeat, status: cmdStatus, archive: cmdArchive, tier2: cmdTier2, lessons: () => import('./lessons.mjs').then(m => m.run(ARG)) };
-if (NO_BROWSER && COMMANDS[CMD] && CMD !== 'lessons') { console.error(`QA_NO_BROWSER: Playwright is not installed in tools/qa (${NO_BROWSER.code || NO_BROWSER.message}). Fix: cd tools/qa && npm ci && npx playwright install chromium-headless-shell chromium`); process.exitCode = 3; }
-else if (!COMMANDS[CMD]) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\n\/\*\s*/, '')); process.exitCode = CMD ? 2 : 0; }
-else Promise.resolve(COMMANDS[CMD]()).catch(e => { console.error('qa: ' + e.message); process.exitCode = 1; });
+const COMMANDS = { 'fetch-vendor': cmdFetchVendor, capture: cmdCapture, tier1: cmdTier1, probe: cmdProbe, 'probe-proof': cmdProbeProof, sweep: cmdSweep, repeat: cmdRepeat, status: cmdStatus, archive: cmdArchive, tier2: cmdTier2,
+  /* the lessons job (tools/qa/lessons.mjs) runs its node checks without a browser and reports QA_NO_BROWSER itself */
+  lessons: () => import('./lessons.mjs').then(m => m.run(ARG)) };
+/* commands that drive the browser: preflighted (tier 2 only once --yes is given, since without it nothing launches) */
+const BROWSER_TIER = { 'fetch-vendor': 1, capture: 1, tier1: 1, probe: 1, 'probe-proof': 1, sweep: 1, repeat: 1, tier2: ARG.yes ? 2 : 0 };
+/* a fatal error ends the process even with a server or browser still open (they kept it alive before) */
+const fatal = e => {
+  const code = e && e.code === 'QA_NO_BROWSER' ? NO_BROWSER_EXIT : 1;
+  process.stderr.write((e && e.code === 'QA_NO_BROWSER' ? '' : 'qa: ') + (e && e.message || e) + '\n', () => process.exit(code));
+};
+if (!COMMANDS[CMD]) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0].replace(/^#!.*\n\/\*\s*/, '')); process.exitCode = CMD ? 2 : 0; }
+else Promise.resolve().then(() => { if (ARG.as) gitInfo(); }).then(() => BROWSER_TIER[CMD] ? browserPreflight(BROWSER_TIER[CMD]) : Promise.resolve()).then(() => COMMANDS[CMD]()).catch(fatal);

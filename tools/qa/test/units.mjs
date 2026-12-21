@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Node-only unit tests of the QA harness (no browser): the determinism shim (lib/clock.cjs) and the loop probe
-   (lib/probe.cjs), run against fake windows. Run by tools/test.mjs. Prints "N passed, M failed". */
+/* Node-only unit tests of the QA harness (no browser): the determinism shim (lib/clock.cjs), the loop probe
+   (lib/probe.cjs) against fake windows, lessons.json, the QA_NO_BROWSER exit and the --as refusals. Run by tools/test.mjs. Prints "N passed, M failed". */
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { installQaClock } = require('../lib/clock.cjs');
@@ -116,6 +116,70 @@ function probeRun(setup, frames = 320, opts = {}) {
   ok('probe: a failed page stops queuing frames', last === 0, last);
   const idle = probeRun(() => {});
   ok('probe: an idle page (no rAF) passes with 0 frames', !idle.fail && idle.frames === 0);
+}
+
+/* ---------- lesson pages (lessons.json): every entry resolves to a file, ids are unique ---------- */
+{
+  const { readFileSync, existsSync } = await import('node:fs');
+  const L = JSON.parse(readFileSync(new URL('../lessons.json', import.meta.url), 'utf8'));
+  const root = new URL('../../../', import.meta.url);
+  const ids = L.pages.map(p => p.id);
+  ok('lessons: ids are unique and start with lesson-', new Set(ids).size === ids.length && ids.every(i => /^lesson-/.test(i)), ids);
+  for (const p of L.pages) {
+    const dir = L.paths[p.at];
+    ok(`lessons: ${p.id} resolves to a file (${dir}/${p.file})`, !!dir && existsSync(new URL(`${dir}/${p.file}`, root)));
+    ok(`lessons: ${p.id} has a "first" view`, p.views && 'first' in p.views);
+  }
+}
+
+/* ---------- no browser: a coded failure, never green ---------- */
+{
+  /* Playwright looks for its browsers in an empty folder, so tier 1 has no browser (or, without node_modules,
+     no Playwright): either way it must exit 3 with QA_NO_BROWSER and the fix on the first stderr line */
+  const { spawnSync } = await import('node:child_process');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const empty = mkdtempSync(join(tmpdir(), 'qa-no-browser-'));
+  const qa = fileURLToPath(new URL('../qa.mjs', import.meta.url));
+  for (const cmd of [['tier1', '--page', 'all'], ['fetch-vendor']]) {
+    const r = spawnSync(process.execPath, [qa, ...cmd], { env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: empty }, encoding: 'utf8', timeout: 60000 });
+    const first = (r.stderr || '').split('\n')[0];
+    ok(`no browser: ${cmd[0]} exits 3`, r.status === 3, { status: r.status, signal: r.signal });
+    ok(`no browser: ${cmd[0]} names QA_NO_BROWSER and the fix on the first stderr line`, /^QA_NO_BROWSER: .+\. Fix: cd tools\/qa && npm ci && npx playwright install chromium-headless-shell chromium$/.test(first), first);
+  }
+  rmSync(empty, { recursive: true, force: true });
+}
+
+/* ---------- --as refuses a dirty harness or stray files (checked before the browser starts) ---------- */
+{
+  const { spawnSync, execFileSync } = await import('node:child_process');
+  const { writeFileSync, rmSync, mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const qa = fileURLToPath(new URL('../qa.mjs', import.meta.url)), repo = fileURLToPath(new URL('../../../', import.meta.url));
+  /* no browser for these runs: if a regression let --as through, tier 1 stops at QA_NO_BROWSER (exit 3) instead of running */
+  const empty = mkdtempSync(join(tmpdir(), 'qa-as-no-browser-'));
+  /* the outside-file case needs a clean tools/qa, or the tools/qa refusal comes first */
+  const qaDirty = execFileSync('git', ['status', '--porcelain', '--', 'tools/qa'], { cwd: repo, encoding: 'utf8' }).trim() !== '';
+  const cases = [
+    ['an untracked file in tools/qa', new URL(`./.as-dirty-${process.pid}.tmp`, import.meta.url), /^qa: --as main: tools\/qa has uncommitted changes \(/],
+    ...(qaDirty ? [] : [['an untracked file outside tools/qa', new URL(`../../../.as-stray-${process.pid}.tmp`, import.meta.url), /^qa: --as main: untracked files outside tools\/qa \(\.as-stray-/]])
+  ];
+  if (qaDirty) console.log('note: tools/qa has uncommitted changes, so the --as outside-file case is skipped this run');
+  for (const [what, file, want] of cases) {
+    const f = fileURLToPath(file);
+    try {
+      writeFileSync(f, 'qa unit test: --as must refuse while this file exists\n');
+      const r = spawnSync(process.execPath, [qa, 'tier1', '--page', 'all', '--as', 'main'], { encoding: 'utf8', timeout: 60000, env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: empty } });
+      const first = (r.stderr || '').split('\n')[0];
+      ok(`--as refuses with ${what}: exits 1`, r.status === 1, { status: r.status, signal: r.signal });
+      ok(`--as refuses with ${what}: says why on the first stderr line`, want.test(first), first);
+    } finally { rmSync(f, { force: true }); }
+  }
+  rmSync(empty, { recursive: true, force: true });
 }
 
 console.log(`qa harness units: ${pass} passed, ${fail} failed`);
