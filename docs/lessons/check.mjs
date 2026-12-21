@@ -382,14 +382,13 @@ for (const [dir, al] of Object.entries(ALLOW)) {
   for (const [id, k, ctx, f, line] of skillCtx) {
     const dir = dirOf(f), w = { dir, unit: unitName(dir), file: f, line, id };
     let shown = 0;
-    const sample = [], hard = new Map();   // each type of problem (p.kind, as the runtime counts types): has it a problem that is not easy?
+    const sample = [], hard = new Map();   // each type of problem, as the runtime counts types (practice.js mustKinds: solo problems, never kind 'one'): has it a problem that is not easy?
     for (let i = 1; i <= 300; i++) {
       problems++;
       const p = k.gen(rng(i * 7919)), seed = `seed ${i}`;
       if (/undefined|NaN|Infinity/.test(JSON.stringify(p))) { if (fail('SKILL_BROKEN_VALUE', w, 'broken value in a problem', (JSON.stringify(p).match(/.{0,40}(?:undefined|NaN|Infinity).{0,20}/) || [''])[0], seed)) break; }
       if (!p.ctx || !p.hints?.length) { if (fail('SKILL_NO_HINTS', w, 'no context or hints', { ctx: !!p.ctx, hints: p.hints?.length || 0 }, seed)) break; }
       sample.push(p);
-      if (p.kind) hard.set(p.kind, hard.get(p.kind) || !p.easy);
       if (k.kind === 'formula') {
         try { if (!ctx.LP.sameFormula(p.expr, p.expr, p.vars)) fail('SKILL_FORMULA', w, 'formula does not evaluate', p.expr, seed); (p.traps || []).forEach(([t, m]) => { if (ctx.LP.sameFormula(t, p.expr, p.vars)) fail('SKILL_FORMULA', w, 'formula trap equals the answer: ' + m, t, seed); }); }
         catch (e) { fail('SKILL_FORMULA', w, 'formula broken: ' + e.message, p.expr, seed); }
@@ -406,6 +405,7 @@ for (const [dir, al] of Object.entries(ALLOW)) {
       shown += p.traps.length;
     }
     if (k.kind !== 'formula' && shown === 0) fail('SKILL_NO_TRAPS', w, 'never offers a named-mistake reply', 0, '300 seeds');
+    for (let i = 1; i <= 300; i++) { const q = k.gen(rng(i * 7919), { solo: true }); if (q && q.kind && q.kind !== 'one') hard.set(q.kind, hard.get(q.kind) || !q.easy); }
     for (const [kind, ok] of hard) if (!ok) fail('SKILL_TYPE_ALL_EASY', w, `type "${kind}" has only easy problems, so it can never be done and the skill can never be mastered`, kind, '300 seeds');
     /* m1's panel failure classes, for skills that live with a unit page (the v1 f1 skills wait for the f1 re-cut) */
     if (existsSync(root + dir + 'index.html')) for (const [code, what, value, tried] of skillClasses(id, k, sample, ctx, { keyText: keyOf(src(dir + 'index.html')) })) fail(code, w, what, value, tried);
@@ -424,6 +424,11 @@ for (const [dir, al] of Object.entries(ALLOW)) {
     ['mW is not MW', () => has(L.unitCheck('2 mW', 'MW'), 'wrong')],
     ['a unit on an answer with no unit is wrong', () => has(L.unitCheck('1.2 kN', '(ratio, no unit)'), 'wrong') && has(L.unitCheck('45 %', ''), 'wrong')],
     ['text that is not a unit is asked about, not marked', () => has(L.unitCheck('31 thrust', 'kN'), 'ask')],
+    ['a plural unit is that unit, not a unit times seconds (a real s, as in m/s and kg/s, stays)', () => [['5 lbs/h', 'lb/h'], ['5 kgs', 'kg'], ['5 mins', 'min'], ['5 kts', 'kt'], ['5 hrs', 'h'], ['5 hr', 'h'], ['5 bars', 'bar'], ['5 revs', 'rev']].every(([x, u]) => L.unitCheck(x, u) === null)
+      && ['m/s', 'kg/s', 'N·s', 'm²/s²'].every(u => L.unitCheck('5 ' + u, u) === null) && has(L.unitCheck('5 kg/s', 'kg'), 'wrong') && has(L.unitCheck('5 m/s', 'm'), 'wrong')],
+    ['a plural unit of another size is a conversion, not another quantity', () => /Convert it to kg/.test(L.unitCheck('5 lbs', 'kg')?.wrong || '') && /Convert it to s/.test(L.unitCheck('5 mins', 's')?.wrong || '')],
+    ['≈ and about before the number: the unit is still read', () => has(L.unitCheck('≈ 31 N', 'kN'), 'wrong') && has(L.unitCheck('about 31 N', 'kN'), 'wrong') && has(L.unitCheck('F ≈ 31 N', 'kN'), 'wrong') && L.unitCheck('≈ 31 kN', 'kN') === null && L.nums('about 31 N')[0] === 31],
+    ['1e3 and 9.5e2 are numbers, not a unit', () => L.unitCheck('1e3', 'kN') === null && L.unitCheck('9.5e2', 'kN') === null && L.nums('1e3')[0] === 1000 && L.nums('9.5e2')[0] === 950 && has(L.unitCheck('9.5e2 N', 'kN'), 'wrong')],
     ['9.50 and 0.950 have 3 significant figures', () => L.sigFigs('9.50') === 3 && L.sigFigs('0.950') === 3 && L.sigFigs('9,50') === 3],
     ['9500 and 9.5 have 2 significant figures', () => L.sigFigs('9500') === 2 && L.sigFigs('9.5') === 2],
     ['the P/ṁ note never shows without its question', () => !L.formulaHint('m*(Vj - V0)') && !L.formulaHint('m*(Vj - Vo)', { text: 'Write the net thrust F.', vars: { m: [1, 2], Vj: [1, 2], V0: [1, 2] } })?.startsWith(P)],

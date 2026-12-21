@@ -103,9 +103,12 @@ LP.calcEval = calcEval;
 /* a drawing's viewBox cropped to what is drawn (plus a margin): the same picture, larger labels */
 LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox(); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) { /* not rendered */ } };
 /* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
+/* "≈ 31", "about 31", "approx. 31": the number after the word (K3) */
+LP.approx = t => String(t).trim().replace(/^(?:[≈~∼]|about|approx(?:\.|imately)?|roughly|around)\s*/i, '').trim();
 LP.nums = t => {   // every sensible reading of a typed number; "Vθ₂ = 110.6" reads as 110.6
-  let x = String(t).split('=').pop().trim().replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
-  const m = x.match(/^[-+]?[\d.,]+/); if (!m) return [];
+  let x = LP.approx(String(t).split(/[=≈]/).pop()).replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
+  const m = x.match(/^([-+]?[\d.,]+)(?:[eE]([-+]?\d+))?/); if (!m) return [];
+  if (m[2] !== undefined) return LP.nums(m[1]).map(v => +(v * 10 ** +m[2]).toPrecision(15));   // 1e3 and 9.5e2 are numbers: the mantissa read as usual, times the power of ten
   x = m[0];
   const out = new Set(), add = y => { const v = parseFloat(y); if (Number.isFinite(v)) out.add(v); };
   if (x.includes(',') && x.includes('.')) add(x.lastIndexOf(',') < x.lastIndexOf('.') ? x.replace(/,/g, '') : x.replace(/\./g, '').replace(',', '.'));
@@ -131,7 +134,9 @@ const UATOM = Object.assign({}, ...Object.entries(UBASE).flatMap(([b, v]) => [{ 
 const UNAMES = Object.keys(UATOM).sort((a, b) => b.length - a.length);
 const UWORDS = [[/\bkilo-?newtons?\b/gi, 'kN'], [/\bnewtons?\b/gi, 'N'], [/\bkelvins?\b/gi, 'K'], [/\bper ?cent\b/gi, '%'], [/\bdeg(?:rees?)?\s*C\b/g, '°C'], [/\bdeg(?:rees?)?\b/gi, '°'],
   [/\bkilo-?joules?\b/gi, 'kJ'], [/\bjoules?\b/gi, 'J'], [/\bmega-?watts?\b/gi, 'MW'], [/\bkilo-?watts?\b/gi, 'kW'], [/\bwatts?\b/gi, 'W'], [/\bkilo-?pascals?\b/gi, 'kPa'], [/\bpascals?\b/gi, 'Pa'],
-  [/\bkilo-?grams?\b/gi, 'kg'], [/\bkilo-?metres?\b|\bkilo-?meters?\b/gi, 'km'], [/\bmetres?\b|\bmeters?\b/gi, 'm'], [/\bseconds?\b|\bsecs?\b/gi, 's'], [/\blitres?\b|\bliters?\b/gi, 'L'], [/\bRPM\b/g, 'rpm'], [/\bper\b/gi, '/'], [/[º˚]/g, '°'], [/°\s+([CF])\b/g, '°$1']];
+  [/\bkilo-?grams?\b/gi, 'kg'], [/\bkilo-?metres?\b|\bkilo-?meters?\b/gi, 'km'], [/\bmetres?\b|\bmeters?\b/gi, 'm'], [/\bseconds?\b|\bsecs?\b/gi, 's'],
+  [/\blbs\b|\bpounds?\b/gi, 'lb'], [/\bkgs\b/gi, 'kg'], [/\bmins\b|\bminutes?\b/gi, 'min'], [/\bhrs?\b|\bhours?\b/gi, 'h'], [/\bkts\b|\bknots?\b/gi, 'kt'], [/\bfeet\b|\bfoot\b|\bfts\b/gi, 'ft'],
+  [/\bbars\b/gi, 'bar'], [/\brevs\b/gi, 'rev'], [/\brads\b/gi, 'rad'], [/\bdegs\b/gi, '°'], [/\blitres?\b|\bliters?\b/gi, 'L'], [/\bRPM\b/g, 'rpm'], [/\bper\b/gi, '/'], [/[º˚]/g, '°'], [/°\s+([CF])\b/g, '°$1']];
 const unitDims = u => {
   let s = UWORDS.reduce((x, [a, b]) => x.replace(a, b), String(u)).replace(/\s*\/\s*/g, '/').trim(), scale = 1, below = false; const d = {};
   if (!s) return null;
@@ -150,7 +155,7 @@ const unitDims = u => {
   return { scale, d };
 };
 LP.unitDims = unitDims;
-LP.typedUnit = t => { const x = String(t).split('=').pop().trim().replace(/[\s  ]+(?=\d)/g, ''), m = x.match(/^\(?\s*[-+−–]?[\d.,]+\s*\)?/); return m ? x.slice(m[0].length).trim().replace(/\.$/, '').trim() : ''; };
+LP.typedUnit = t => { const x = LP.approx(String(t).split(/[=≈]/).pop()).replace(/[\s  ]+(?=\d)/g, ''), m = x.match(/^\(?\s*[-+−–]?[\d.,]+(?:[eE][-+−]?\d+)?\s*\)?/); return m ? x.slice(m[0].length).trim().replace(/\.$/, '').trim() : ''; };
 LP.unitCheck = (raw, want) => {
   const typed = LP.typedUnit(raw); if (!typed) return null;
   const w = String(want ?? '').trim(), none = !w || w.startsWith('('), sq = x => x.replace(/\s+/g, ''), shown = esc(typed);
@@ -164,7 +169,7 @@ LP.unitCheck = (raw, want) => {
   return { wrong: `That is in ${shown}, but the answer is in ${esc(w)}. ${same || (b && temp(a) && temp(b)) ? `Convert it to ${esc(w)}.` : 'Check which quantity you worked out.'}` };
 };
 /* significant figures typed: after a decimal point (or a decimal comma) trailing zeros count (9.50 has 3); in a whole number they only hold the place (9500 has 2) */
-LP.sigFigs = raw => { const x = String(raw).split('=').pop().replace(/[\s  ]+(?=\d)/g, ''), t = (x.match(/[\d.,]+/) || [''])[0];
+LP.sigFigs = raw => { const x = LP.approx(String(raw).split(/[=≈]/).pop()).replace(/[\s  ]+(?=\d)/g, ''), t = (x.match(/[\d.,]+/) || [''])[0];
   const dec = t.includes('.') || (/^\d*,\d+$/.test(t) && !/^\d{1,3},\d{3}$/.test(t)), dg = t.replace(/[^\d]/g, '').replace(/^0+/, '');
   return (dec ? dg : dg.replace(/0+$/, '')).length || 1; };
 /* the reading closest to the expected answer (ratio), so 0,749 and 2.280 and 1,162 all mean what the learner meant */

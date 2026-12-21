@@ -106,6 +106,13 @@ try {
   edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; let n = 0; S['m1.dh'].gen = (r, o) => { const p = g0(r, o); if (n++ % 2) p.easy = true; return p; }; }$1"));
   r = check(); t(!has(r, 'SKILL_TYPE_ALL_EASY') && r.out.includes('4500 practice problems'), '6. easy problems are fine while every type keeps one that is not easy (every other m1.dh problem easy)');
   restore(M1 + 'skills.js');
+  // the check counts types as the runtime does (practice.js mustKinds): problems made with { solo: true }, never kind 'one'
+  edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => { const p = g0(r, o); if (o && o.solo) p.easy = true; return p; }; }$1"));
+  r = check(); t(r.code === 1 && has(r, 'SKILL_TYPE_ALL_EASY'), '6. a type whose on-your-own (solo) problems are all easy fails SKILL_TYPE_ALL_EASY');
+  restore(M1 + 'skills.js');
+  edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].oneMethod = true; S['m1.dh'].gen = (r, o) => Object.assign(g0(r, o), { easy: true }); }$1"));
+  r = check(); t(!has(r, 'SKILL_TYPE_ALL_EASY'), "6. kind 'one' (a oneMethod skill) is not a type the runtime requires, so all-easy 'one' problems pass");
+  restore(M1 + 'skills.js');
 
   // 2 and 3: lane-diff in a real git repo: a lane's own waiver, and symlinks, fail
   const g = tmp + '/git/', git = (...a) => execFileSync('git', a, { cwd: g, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
