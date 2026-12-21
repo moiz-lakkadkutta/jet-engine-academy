@@ -125,16 +125,21 @@ function renderCaption() {
   updateReadoutsNow(true); updateScore();
   bindWidgets();
   ctxPill();
-  fitDots();
   fitCaption();
+  fitDots();
   computeSafe();
   chromeLevel();
 }
-/* 44 px step dots sit inline between Book and Next; only when that would cut the Next label short do they move to a row of their own */
+/* 44 px step dots sit inline between Book and Next. When that cuts the Next label short they move to a row of their own,
+   but only if the caption still fits as tightly as before (no extra fit level, no scroll); otherwise the label keeps its ellipsis */
 function fitDots() {
-  const nr = $('.navrow.hasdots'); if (!nr || LAY.cls === 'phone' || nr.querySelector('.dots.many')) return;
-  nr.classList.remove('dotrow');
-  const sp = nr.querySelector('.nextb span'); if (sp && sp.scrollWidth > sp.clientWidth + 1) nr.classList.add('dotrow');
+  const nr = $('.navrow.hasdots'), cap = $('#cap'), cb = $('#capbody');
+  if (!nr || !cap || !cb || LAY.cls === 'phone' || nr.querySelector('.dots.many')) return;
+  const sp = nr.querySelector('.nextb span'); if (!sp || sp.scrollWidth <= sp.clientWidth + 1) return;
+  const cost = () => ['f1', 'f2', 'f3', 'f4', 'f5'].filter(c => cap.classList.contains(c)).length + (cb.scrollHeight - cb.clientHeight > 1 ? 10 : 0);
+  const before = cost();
+  nr.classList.add('dotrow'); fitCaption();
+  if (cost() > before) { nr.classList.remove('dotrow'); fitCaption(); }
 }
 function splitPane() {
   const cb = $('#capbody'); if (!cb) return;
