@@ -24,6 +24,11 @@
     "m1.pr",
     "m1.stage",
     "m1.tri",
-    "m1.turb"
+    "m1.turb",
+    "t1.dT",
+    "t1.derive",
+    "t1.power",
+    "t1.sfee",
+    "t1.work"
   ]
 }
