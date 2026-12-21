@@ -43,7 +43,12 @@ svg.c1.c1 .sbar.drag{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2.5
 svg.c1.c1 .shead.drag{fill:var(--tri-2,var(--ink-2));stroke:none}
 svg.c1.c1 .tick{stroke:var(--tri-3,var(--ink-3));stroke-width:2}
 svg.c1.c1 .track{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:1.5}
-svg.c1.c1 .pp{stroke-width:2.5}</style>`;
+svg.c1.c1 .pp{stroke-width:2.5}
+svg.c1.c1 .dir{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}
+svg.c1.c1 text.dir{stroke:var(--stage,var(--surface))}
+svg.c1.c1 .amb{fill:var(--tri-3,var(--ink-3));stroke:none}
+svg.c1.c1 .okline{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:3}
+svg.c1.c1 .zero{stroke:var(--tri-1,var(--ink));stroke-width:2}</style>`;
 /* a part the voice draws in (data-at) or points at (data-hi): the player owns the timing (player.js cuePic) */
 const cue = (at, hi, h) => at == null && hi == null ? h : `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
 /* an arrow from (x1,y1) to (x2,y2), class cls, with its marker */
@@ -65,5 +70,8 @@ const engine = (o = {}) => {
 /* speeds to arrow lengths: one scale for every air speed in a picture (px per m/s) */
 const VS = 0.25;
 P.cue = cue; P.arr = arr; P.txt = txt; P.engine = engine; P.G = G; P.VS = VS; P.STYLE = STYLE; P.ARROWM = ARROWM; P.f = LP.f;
-P.svg = (label, body, o = {}) => `<svg class="c1" viewBox="0 0 ${o.w || 480} ${o.h || 300}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${ARROWM('ah')}</defs>${STYLE}${body}</svg>`;
+/* o.frame: the four pictures of ESN 011 from the side (P.hook, P.box, P.boxYou, P.names, P.streams) share one invisible frame,
+   so the player's crop to the content (LP.crop) gives them one viewBox and the engine keeps its size and place from step to step */
+const FRAME = '<rect x="-10" y="0" width="502" height="384" fill="none" stroke="none" aria-hidden="true"/>';
+P.svg = (label, body, o = {}) => `<svg class="c1" viewBox="${o.frame ? '-10 0 502 384' : `0 0 ${o.w || 480} ${o.h || 300}`}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${ARROWM('ah')}</defs>${STYLE}${o.frame ? FRAME : ''}${body}</svg>`;
 })();

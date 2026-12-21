@@ -15,26 +15,27 @@ const boxPic = c => P.svg(BOXL,
   `${engine({ dim: true })}${c(0, null, `${box}${txt(BX0 + 6, BY0 - 10, 'a box that rides with the engine', 'n')}`)}
   ${c(1, 1, `${inA}${txt(2, 268, 'ṁ at V₀', 'air')}`)}
   ${c(2, 1, `${outA}${txt(392, 136, 'ṁ at Vj', 'air')}`)}
-  ${c(3, 2, `${force}${txt(310, 282, 'F on the engine', 'fwd')}`)}`, { h: 306, stage: 'box' });
+  ${c(3, 2, `${force}${txt(310, 282, 'F on the engine', 'fwd')}`)}`, { frame: true, stage: 'box' });
 /* P.box draws the parts in with the voice (data-at). P.boxYou is the same box, already drawn, for the question that follows:
    the voice points (data-hi) at the air's momentum in and out ("mass times speed"), then at the force ("the momentum gained") */
 P.box = boxPic((at, hi, h) => cue(at, null, h));
 P.boxYou = boxPic((at, hi, h) => cue(null, hi, h));
 P.names = P.svg('The same box. The momentum leaving each second, ṁVj, is the gross thrust. The momentum arriving each second, ṁV₀, is the ram drag. Net thrust F is gross thrust minus ram drag.',
   `${engine({ dim: true })}${box}
-  ${cue(null, 0, `${outA}${txt(392, 136, 'ṁVj', 'fwd')}${txt(392, 176, 'gross thrust', 'fwd sm')}`)}
-  ${cue(null, 1, `${inA}${txt(2, 268, 'ṁV₀', 'drag')}${txt(2, 294, 'ram drag', 'drag sm')}`)}
-  ${cue(null, 2, `${force}${txt(310, 282, 'net F = ṁVj − ṁV₀', 'fwd')}`)}`, { h: 306, stage: 'box' });
+  ${cue(null, 0, `${outA}${txt(392, 136, 'ṁVj', 'fwd')}${txt(392, 176, 'gross', 'fwd sm')}${txt(392, 200, 'thrust', 'fwd sm')}`)}
+  <g data-hi="3">${cue(null, 1, `${inA}${txt(2, 268, 'ṁV₀', 'drag')}${txt(2, 294, 'ram drag', 'drag sm')}`)}</g>
+  ${cue(null, 2, `${force}${txt(310, 282, 'net F = ṁVj − ṁV₀', 'fwd')}`)}`, { frame: true, stage: 'box' });
 
 /* same push, different throw: two jets that make the same net thrust at the same flight speed, to one speed scale.
-   The inlet box's size shows how much air each throws */
+   The inlet square's area is to scale with how much air each throws (side ∝ √ṁ); each mass label sits under its own square
+   and each speed just right of its own arrow tip. The wake sentence points at the fast core-only jet */
 {
-  const S = 0.16, xe = 90, yA = 84, yB = 178;
+  const S = 0.16, xe = 100, yA = 84, yB = 214, SA = 80, SB = SA * Math.sqrt(C.Wc / C.W2);
   const jetA = `${arr(xe, yA, xe + C.VjAll * S, yA, 'air')}`;
   const jetB = `${arr(xe, yB, xe + C.VjCore * S, yB, 'air')}`;
   P.end = P.svg(`Same push, different throw. Both make ${f(C.FnRef / 1000, 2)} kN at cruise. Top: all of ESN 011's ${f(C.W2, 1)} kg/s thrown at ${f(C.VjAll)} m/s. Bottom: only the core's ${f(C.Wc, 1)} kg/s, which must be thrown at ${f(C.VjCore)} m/s.`,
     `${txt(10, 30, `same push: ${f(C.FnRef / 1000, 2)} kN`, 'n big')}
-    ${cue(1, null, `<rect x="10" y="${yA - 40}" width="${xe - 10}" height="80" rx="14" class="core"/>${jetA}${txt(xe + C.VjAll * S + 10, yA + 9, `${f(C.VjAll)} m/s`, 'air big')}${txt(10, yA + 68, `${f(C.W2, 1)} kg/s, gently`, 'air big')}`)}
-    ${cue(2, null, `<rect x="${xe - 30}" y="${yB - 12}" width="30" height="24" rx="6" class="core"/>${jetB}${txt(xe + C.VjCore * S, yB + 40, `${f(C.VjCore)} m/s`, 'air big', 'end')}${txt(10, yB + 40, `${f(C.Wc, 1)} kg/s, hard`, 'air big')}`)}`, { w: 320, h: 228 });
+    ${cue(1, null, `<rect x="${xe - SA}" y="${yA - SA / 2}" width="${SA}" height="${SA}" rx="12" class="core"/>${jetA}${txt(xe + C.VjAll * S + 12, yA + 9, `${f(C.VjAll)} m/s`, 'air big')}${txt(xe - SA, yA + SA / 2 + 30, `${f(C.W2, 1)} kg/s, gently`, 'air big')}`)}
+    ${cue(2, null, `<rect x="${(xe - SB).toFixed(1)}" y="${(yB - SB / 2).toFixed(1)}" width="${SB.toFixed(1)}" height="${SB.toFixed(1)}" rx="5" class="core"/><g data-hi="3">${jetB}</g>${txt(xe + C.VjCore * S + 12, yB + 9, `${f(C.VjCore)} m/s`, 'air big')}${txt(xe - SA, yB + SB / 2 + 30, `${f(C.Wc, 1)} kg/s, hard`, 'air big')}`)}`, { w: 480, h: 268 });
 }
 })();
