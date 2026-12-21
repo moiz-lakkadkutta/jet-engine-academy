@@ -132,7 +132,7 @@ code{font-family:var(--f-mono);font-size:max(.85em,var(--fs-min));background:var
 .lever-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--accent),#ffb35c);height:0}
 .lever-ab{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(45deg,#ff4f0033 0 4px,transparent 4px 8px);height:0}
 .lever-marks{position:absolute;inset:10px 0}
-.lever-marks span{position:absolute;right:calc(50% + 46px);font:600 var(--fs-min) var(--f-mono);color:var(--ink-3);transform:translateY(50%);letter-spacing:.04em;white-space:nowrap}
+.lever-marks span{position:absolute;right:calc(50% + 42px);font:600 var(--fs-min) var(--f-mono);color:var(--ink-3);transform:translateY(50%);letter-spacing:0;white-space:nowrap}
 .lever-marks span::after{content:"";position:absolute;left:calc(100% + 3px);top:50%;width:6px;height:1px;background:var(--ink-3)}
 .lever-knob{position:absolute;left:50%;z-index:2;width:58px;height:26px;margin-left:-29px;margin-bottom:-13px;bottom:10px;border-radius:8px;background:linear-gradient(#3a414c,#20252d);border:1px solid #ffffff30;box-shadow:0 6px 16px rgba(0,0,0,.4);display:grid;place-items:center;font:600 var(--fs-min) var(--f-mono);color:#fff;transition:box-shadow .2s}
 .lever:focus-visible .lever-knob,.lever.drag .lever-knob{box-shadow:0 0 0 3px var(--accent),0 6px 16px rgba(0,0,0,.4)}
@@ -299,7 +299,9 @@ details.ref pre{font:500 var(--fs-min)/1.55 var(--f-mono);background:var(--panel
   .tags{top:auto;bottom:10px;right:10px;flex-direction:row}
   .flash-msg{font-size:32px}
   .cockpit{grid-template-columns:1fr;grid-template-areas:"gauges" "reads" "lever" "ctrls" "transport";padding:12px;gap:6px}
-  .transport{padding-right:0}
+  .transport{padding-right:0;gap:6px} /* 390 px: the three 44 px speed buttons and both icon buttons fit; the scrub bar takes what is left */
+  .clock{min-width:52px}
+  .speed{flex:none}
   .gauges{justify-content:space-between}
   .gauge{width:31%;height:auto;aspect-ratio:118/104}
   .reads{grid-template-columns:1fr 1fr}
