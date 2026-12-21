@@ -526,6 +526,7 @@ function debugBlock() {
 function loop(t) { try { step(t); } catch (e) { if (APP.loopErr < 3) { APP.loopErr++; errlog.push('loop: ' + e.message); try { console.error(e); } catch (_) {} } } requestAnimationFrame(loop); }
 
 /* ---------- input: rail, lever, keys, sheet grab ---------- */
+function nearestIdx(xs, x) { let b = 0; xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(xs[b] - x)) b = i; }); return b; }
 function railX(e) { const r = $('#rail').getBoundingClientRect(); return e.clientX - r.left; }
 function bindRail() {
   const rail = $('#rail');
@@ -549,7 +550,8 @@ function bindRail() {
     if (!drag) return;
     const d = drag; drag = null; APP.dragRail = false; $('#app').classList.remove('dragging');
     if (!d.moved) {
-      if (d.node) { if (S.rail === 'time') setYear(YEARS[+d.node.dataset.yi], false); else userDial(+d.node.dataset.k, { animate: 900 }); }
+      /* node targets are 44 px wide and closer than that, so they overlap: a tap goes to the node nearest the finger, not to whichever box is on top */
+      if (d.node) { const x = railX({ clientX: d.x0 }); if (S.rail === 'time') setYear(YEARS[nearestIdx(YEARS.map(xOfYear), x)], false); else userDial(nearestIdx(RAIL.xs, x), { animate: 900 }); }
       else if (S.rail === 'time') setYear(yearOfX(railX({ clientX: d.x0 })), false);
       else userDial(clamp(sOfX(railX({ clientX: d.x0 })), 0, 8), { animate: 600 });
       return;
