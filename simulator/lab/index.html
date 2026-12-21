@@ -693,7 +693,8 @@ function renderChal() {
   $('#sheetBody').innerHTML = `<p class="note">${n} of ${CHAL.length} done. Each one teaches one idea by making you do it. The engine type switches for you when you start one.</p>` + CHAL.map(c => `<div class="chal ${S.done['c_' + c.id] ? 'done' : ''}"><div class="st">${S.done['c_' + c.id] ? 'Done' : 'To do'} · ${esc((KINDS.find(k => k.id === c.kind || k.cls === c.kind) || { label: 'Any engine' }).label)}</div><h3>${esc(c.title)}</h3><p class="note" style="color:var(--ink2)">${esc(c.text)}</p><button class="btn sec" data-c="${c.id}">Start</button></div>`).join('');
   $$('[data-c]').forEach(b => b.onclick = () => { const c = CHAL.find(x => x.id === b.dataset.c); const k = KINDS.find(x => x.id === c.kind) || KINDS.find(x => x.cls === c.kind); if (k && k.cls !== S.kind.cls) loadKind(k.id); if (c.id === 'slam' || c.id === 'mission') { S.tab = c.id === 'slam' ? 'transient' : 'mission'; renderTab(); if (isPhone()) phoneTab('results'); } if (c.id === 'wear') { const d = $('#design details'); if (d) d.open = true; if (isPhone()) phoneTab('design'); } closeSheet(); coach(`<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>`); });
 }
-function openSheet(mode) { sheetMode = mode; $('#sheetTitle').textContent = mode === 'compare' ? 'Compare designs' : 'Challenges'; $('#sheet').classList.add('show'); mode === 'compare' ? renderCompare() : renderChal(); }
+/* one sheet open at a time (DESIGN.md): between 701 and 900 px the Design panel is an overlay too, so each closes the other */
+function openSheet(mode) { if (!isPhone()) $('#design').classList.remove('open'); sheetMode = mode; $('#sheetTitle').textContent = mode === 'compare' ? 'Compare designs' : 'Challenges'; $('#sheet').classList.add('show'); mode === 'compare' ? renderCompare() : renderChal(); }
 function closeSheet() { $('#sheet').classList.remove('show'); sheetMode = null; }
 $('#openCompare').onclick = () => sheetMode === 'compare' ? closeSheet() : openSheet('compare');
 $('#openChal').onclick = () => sheetMode === 'chal' ? closeSheet() : openSheet('chal');
@@ -701,7 +702,7 @@ $('#closeSheet').onclick = closeSheet;
 $('#pin').onclick = pinCurrent;
 $('#reset').onclick = () => { S.spec = presetSpec(S.kind); S.health = { hpc: 0, hpt: 0, fan: 0, leak: 0 }; store.set('spec-' + S.kind.id, null); redesign(true); buildSliders(); buildWear(); };
 $$('[data-lv]').forEach(b => b.onclick = () => { S.lv = +b.dataset.lv; $$('[data-lv]').forEach(x => x.setAttribute('aria-pressed', x === b)); buildSliders(); });
-$('#openDesign').onclick = () => { if (isPhone()) phoneTab('design'); else $('#design').classList.toggle('open'); };
+$('#openDesign').onclick = () => { if (isPhone()) phoneTab('design'); else if ($('#design').classList.toggle('open')) closeSheet(); };
 
 /* coach */
 function coach(html) { $('#coachBody').innerHTML = html; $('#coach').classList.add('show'); }
