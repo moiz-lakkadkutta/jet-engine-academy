@@ -92,6 +92,7 @@ main.innerHTML = `<section class="u-stage" id="u-stage" aria-label="Picture">
   </section>
   <section class="u-sheet" id="u-sheet" aria-label="Unit ${esc(U.id)}">
     <button class="u-handle" id="u-handle" type="button" aria-controls="u-sheet"><span aria-hidden="true"></span></button>
+    <div class="u-peek" id="u-peek"><span class="u-peek-t" id="u-peek-t"></span><button class="btn primary" id="u-peek-go" type="button"></button></div>
     <div class="u-scroll" id="u-scroll">
       <div class="u-notes" id="u-notes"></div>
       <nav class="u-seg" id="u-seg" aria-label="Parts of the unit" hidden></nav>
@@ -145,7 +146,7 @@ const carry = a => { if (!window.JetCourse || !JetCourse.fragment) return; try {
 const shown = new Set();
 function notice(where, key, html, { once = true } = {}) {
   if (once && shown.has(key)) return; shown.add(key);
-  const box = where === 'stage' ? $('#u-snotes') : $('#u-notes');
+  const box = where === 'stage' && !phone() ? $('#u-snotes') : $('#u-notes');
   $$(`[data-n="${key}"]`, box).forEach(n => n.remove());
   const n = D.createElement('div'); n.className = 'notice' + (where === 'stage' ? ' stage' : ''); n.dataset.n = key; n.setAttribute('role', 'status');
   n.innerHTML = `<p>${html}</p><button class="x" type="button" aria-label="Dismiss this notice">×</button>`;
@@ -205,6 +206,11 @@ D.addEventListener('jet:lesson-mount', () => {
   const mi = D.createElement('div'); mi.id = 'u-mirror'; mi.hidden = true; mi.setAttribute('aria-hidden', 'true'); mi.innerHTML = '<button class="go" tabindex="-1" hidden></button>';
   ws.appendChild(mi); queueMicrotask(() => { mi.classList.add('ask'); mirrorGo(); });
   const c = $('.caption', root); if (c) { c.classList.add('u-cap'); ws.after(c); }
+  const ctl = $('.controls', root), row = $('.row', ctl), tr = $('.track', root);
+  if (ctl && tr) ctl.prepend(tr);
+  if (row) ['#prev', '#play', '#next', '#count', 'label:has(#rate)', 'label:has(#cc)', '#again', 'label:has(#voice)', 'label:has(#auto)', '.keys-hint'].forEach(q => { const e = $(q, row); if (e) row.appendChild(e); });
+  ['#lesson-main', 'header', 'nav.chapters'].forEach(q => { const e = $(':scope > ' + q, root); if (e) root.appendChild(e); });
+  if (ctl) root.prepend(ctl);
   watchMounted = true;
 });
 /* reduced motion (§13): the part the voice is on gets a still dashed ring in the accent; the player marks it .lp-hi */
@@ -244,7 +250,9 @@ function voiceLoaded() {
   if (el) try { v = JSON.parse(el.textContent); } catch (e) { console.warn('VOICE_PARSE: the embedded voice did not parse; the browser voice reads instead', e); }
   const meter = $('#u-meter'); if (meter) { meter.firstChild.style.width = '100%'; setTimeout(() => meter.remove(), 400); }
   if (window.__lesson && __lesson.setVoice) __lesson.setVoice(v);
-  if (window.__lesson && __lesson.lineMode && __lesson.lineMode()) notice('stage', 'novoice', 'This browser has no voice, so the captions carry the lesson.');
+  if (window.__lesson && __lesson.lineMode && __lesson.lineMode()) { notice('stage', 'novoice', 'This browser has no voice, so the captions carry the lesson.');
+    /* no voice at all: the Voice switch has nothing to switch, and the captions are the narration (§13 "No voice") */
+    body.classList.add('u-novoice'); const cc = $('#cc'); if (cc) cc.closest('label').title = 'With no voice, the captions are the narration'; }
 }
 
 /* the resume card: on arriving at #watch with a saved place that is not step 1 and not the end (§13) */
@@ -333,12 +341,12 @@ function apply(fromNav) {
   sheet.setAttribute('aria-label', r === 'home' ? `Unit ${U.id}: ${U.title}` : `${NAMES[r]} · unit ${U.id}`);
   if (r === 'home') { seg.hidden = true; renderHome(); } else renderSeg(r, s);
   /* the title: the unit's on the home; "<Part> · <unit id>" on a route (§13), and the document title follows */
-  $('#u-title').textContent = r === 'home' ? U.title : `${NAMES[r]} · ${U.id}`;
+  $('#u-title').textContent = r === 'home' || phone() ? U.title : `${NAMES[r]} · ${U.id}`;
   D.title = r === 'home' ? `${U.id} · ${U.title}` : `${NAMES[r]} · ${U.id} · ${U.title}`;
   body.dataset.route = r;
   /* the stage */
   $('#u-resume').hidden = true;
-  if (r === 'watch') { ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => LP.crop(wsvg)); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length); }
+  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => LP.crop(wsvg)); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length); }
   else { $('#u-chap').hidden = true; if (!mirror(r)) showFigure(hookSVG); }
   if (r !== 'watch') ['blocked', 'fallback', 'novoice'].forEach(dropNotice);
   /* a part that waits behind its start button (the authored page's "Start the check", "Open the design task") opens */
@@ -369,11 +377,22 @@ P.on(() => {
 });
 
 /* ---------- the bottom sheet on a phone: peek, half, full (§5) ---------- */
+/* at peek the sheet keeps the part's title and its primary action: on the Watch, Play itself; elsewhere the part's own
+   primary, which raises the sheet to half and takes the learner to it */
+function peekBar() {
+  const r = current || 'home', t = $('#u-peek-t'), go = $('#u-peek-go');
+  t.textContent = r === 'home' ? U.title : (($('.u-ph', SEC[r]) || {}).textContent || NAMES[r] || '');
+  const real = r === 'watch' ? $('#play') : r === 'home' ? $('#u-primary') : $$('.btn.primary', holder[r]).find(b => !b.closest('[hidden]') && !b.disabled);
+  go.hidden = !real; if (!real) return;
+  go.textContent = real.textContent.trim(); go.disabled = !!real.disabled;
+  go.onclick = () => { if (r === 'watch') { real.click(); peekBar(); return; } setSnap('half'); requestAnimationFrame(() => { const f = real.closest('form'); const i = f && $('input', f); (i || real).focus({ preventScroll: true }); (i || real).scrollIntoView({ block: 'center' }); }); };
+}
+new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
 let snap = 'half', cycleUp = true;
 function setSnap(v) {
-  snap = v; sheet.dataset.snap = v;
-  const h = $('#u-handle'); h.setAttribute('aria-label', `Sheet: ${v === 'peek' ? 'lowered' : v === 'half' ? 'half height' : 'full height'}. Press to change`);
+  snap = v; sheet.dataset.snap = v; if (v === 'peek') peekBar();
+  const h = $('#u-handle'); h.setAttribute('aria-label', `Sheet at ${v === 'peek' ? 'peek' : v === 'half' ? 'half height' : 'full height'}. Press to change`);
   D.documentElement.style.setProperty('--u-sheet-h', snapPx(v) + 'px');
 }
 const vh = () => innerHeight;

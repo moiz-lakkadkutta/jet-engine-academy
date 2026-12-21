@@ -112,8 +112,8 @@ function item(el, id, stage, done, meta, opts = {}) {
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
     ${formula ? '' : '<p class="prec">Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.</p>'}
     <div class="judge" hidden></div>
-    <p class="fb" hidden aria-live="polite"></p>
-    <button class="btn primary go" hidden>Next ›</button>
+    <p class="fb" role="status" hidden aria-live="polite"></p>
+    <button class="btn primary go" hidden>Next problem</button>
     <div class="row2"><button class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button>${formula ? '' : '<button class="tool" data-t="calc" aria-expanded="false">Calculator</button>'}<button class="tool" data-t="hint"${HINTS.length ? '' : ' hidden'}>Hint 1 of ${HINTS.length}</button><button class="tool" data-t="sol" hidden>Show worked solution</button></div>
     <ol class="hints" hidden aria-live="polite"></ol>
     <div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
@@ -129,7 +129,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     const jb = a0 && el.contains(a0) ? a0.closest('.judge') : null;   // a verdict button: the message goes under the verdicts
     if (jb) jb.after(fb);
     else if (box) { (box.matches('li') ? box : box.parentElement).insertBefore(fb, box.matches('li') ? null : box.nextSibling); fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); a.setAttribute('aria-describedby', `${(a.getAttribute('aria-describedby') || '').replace(/\s*fb\w+/g, '')} ${fb.id}`.trim()); }
-    fb.hidden = false; fb.classList.toggle('bad', !!bad); fb.innerHTML = html;
+    fb.hidden = false; fb.classList.toggle('bad', !!bad); fb.classList.toggle('ok', !bad && /^<strong>(Right|Skill mastered|Clean)/.test(html)); fb.classList.toggle('note', !bad && !fb.classList.contains('ok')); fb.innerHTML = html;
+    if (bad && a && !a.disabled) a.focus({ preventScroll: true });   /* a miss: the field stays focused (§13) */
     requestAnimationFrame(() => { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   };
   const solution = () => {

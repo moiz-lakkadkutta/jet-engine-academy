@@ -4361,8 +4361,8 @@ function item(el, id, stage, done, meta, opts = {}) {
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
     ${formula ? '' : '<p class="prec">Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.</p>'}
     <div class="judge" hidden></div>
-    <p class="fb" hidden aria-live="polite"></p>
-    <button class="btn primary go" hidden>Next ›</button>
+    <p class="fb" role="status" hidden aria-live="polite"></p>
+    <button class="btn primary go" hidden>Next problem</button>
     <div class="row2"><button class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button>${formula ? '' : '<button class="tool" data-t="calc" aria-expanded="false">Calculator</button>'}<button class="tool" data-t="hint"${HINTS.length ? '' : ' hidden'}>Hint 1 of ${HINTS.length}</button><button class="tool" data-t="sol" hidden>Show worked solution</button></div>
     <ol class="hints" hidden aria-live="polite"></ol>
     <div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
@@ -4378,7 +4378,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     const jb = a0 && el.contains(a0) ? a0.closest('.judge') : null;   // a verdict button: the message goes under the verdicts
     if (jb) jb.after(fb);
     else if (box) { (box.matches('li') ? box : box.parentElement).insertBefore(fb, box.matches('li') ? null : box.nextSibling); fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); a.setAttribute('aria-describedby', `${(a.getAttribute('aria-describedby') || '').replace(/\s*fb\w+/g, '')} ${fb.id}`.trim()); }
-    fb.hidden = false; fb.classList.toggle('bad', !!bad); fb.innerHTML = html;
+    fb.hidden = false; fb.classList.toggle('bad', !!bad); fb.classList.toggle('ok', !bad && /^<strong>(Right|Skill mastered|Clean)/.test(html)); fb.classList.toggle('note', !bad && !fb.classList.contains('ok')); fb.innerHTML = html;
+    if (bad && a && !a.disabled) a.focus({ preventScroll: true });   /* a miss: the field stays focused (§13) */
     requestAnimationFrame(() => { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   };
   const solution = () => {
@@ -6286,6 +6287,8 @@ body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--
 @media (min-width:600px){.cbar{padding:0 var(--sp-4)}.cbar .desk{display:inline-grid}.cbar .phone{display:none}}
 
 /* ---- buttons, links and notices on the sheet (the mockups' parts, design/units/_mock.css) ---- */
+/* hidden means hidden, whatever display a component sets (.btn, .row, .notice ...) */
+.u-page [hidden]{display:none !important}
 .u-page .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:inherit;font-weight:500;font-size:var(--fs-body);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background var(--t-fast) var(--ease-out),transform var(--t-fast) var(--ease-out)}
 .u-page .btn:hover{background:var(--tile)}
 .u-page .btn:active{transform:scale(.98)}
@@ -6339,6 +6342,10 @@ body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--
 .u-fig svg .dim{fill:var(--ink-3)}
 .u-stagecap{margin:var(--sp-3) 0 0;font-size:var(--fs-min);color:var(--ink-2);line-height:1.4;max-width:70ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .u-stagecap:empty{display:none}
+/* the hook's description is the picture's text alternative: read, not printed over the stage; the Do model's one-line
+   summary is printed */
+body:not([data-route="do"]) .u-stagecap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body[data-route="do"] .u-stagecap{display:block;-webkit-line-clamp:unset;overflow:visible}
 body[data-route="watch"] .u-stagecap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* the Watch's picture parts, moved here from the player (unit.js, jet:lesson-mount) */
 .u-watchstage{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3)}
@@ -6387,7 +6394,7 @@ html.rm .pic svg .lp-hi{filter:none}
 /* ---- the unit home (on the sheet) ---- */
 .u-home[hidden],.u-part[hidden]{display:none}
 .u-eyebrow{margin:0 0 var(--sp-2);font-size:var(--fs-min);color:var(--s-ink-2)}
-.u-h1{margin:0 0 var(--sp-3);font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);line-height:1.08;letter-spacing:-.005em;color:var(--s-ink)}
+.u-h1{text-wrap:balance;margin:0 0 var(--sp-3);font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);line-height:1.08;letter-spacing:-.005em;color:var(--s-ink)}
 .u-h1:focus{outline:none}
 .u-hook{margin:0 0 var(--sp-5);color:var(--s-ink-2);line-height:1.6}
 .u-faded{margin:0 0 var(--sp-3)}
@@ -6520,6 +6527,44 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-pbody dl{display:grid;gap:var(--sp-1);margin:0;font-size:var(--fs-min)}
 .u-pbody dt{color:var(--s-ink);font-weight:600;margin-top:var(--sp-2)}
 .u-pbody dd{margin:0}
+
+/* ---- round-1 design review ---- */
+/* the caption plate grows to its text, up to three lines */
+.u-cap p{height:auto;max-height:calc(var(--capl) * 1lh)}
+/* practise feedback (§13 "Practise feedback states"): symbol and border weight only, never colour */
+.u-page .item .fb,.u-page .ask .fb{position:relative;padding:var(--sp-3) var(--sp-4) var(--sp-3) calc(var(--sp-4) + 1.4em);border-radius:var(--r-m);color:var(--s-ink);background:transparent;border:1px dashed var(--s-ink-3)}
+.u-page .item .fb::before,.u-page .ask .fb::before{position:absolute;left:var(--sp-4);top:var(--sp-3);content:"≈";font-weight:600;color:var(--s-ink)}
+.u-page .item .fb.ok,.u-page .ask .fb.ok{background:var(--tile);border:1px solid transparent}
+.u-page .item .fb.ok::before,.u-page .ask .fb.ok::before{content:"✓"}
+.u-page .item .fb.bad,.u-page .ask .fb.bad{border:2px solid var(--s-ink);background:transparent}
+.u-page .item .fb.bad::before,.u-page .ask .fb.bad::before{content:"✗"}
+.u-page .item .fb strong,.u-page .item .fb.bad strong,.u-page .ask .fb strong,.u-page .ask .fb.bad strong{color:var(--s-ink)}
+.u-page .item .solution{border-left:3px solid var(--s-ink-3);padding-left:var(--sp-4)}
+/* the accent marks what is selected, nothing else (§1) */
+.u-page .item .stage.s2{border-color:var(--s-ink-3);color:var(--s-ink)}
+.u-page .item .streak{color:var(--s-ink)}
+.u-page .item.design .rd.ok{box-shadow:inset 3px 0 0 var(--s-ink)}
+.u-page .item .intro{border-left-color:var(--s-ink-3);background:transparent}
+/* the design task's controls in the kit's shapes */
+.u-page .item input[type="range"]{accent-color:var(--s-ink);min-height:var(--ctl-h);width:100%}
+.u-page .item .nudge button,.u-page .item button.step,.u-page .item .steps button{border-radius:var(--r-pill);min-height:var(--ctl-h);min-width:var(--ctl-h)}
+/* Watch: the speed menu is a full-height control; each step on the track is a 44 px target with a thin mark */
+.u-lesson .row label:has(#rate) select{min-height:36px}
+.u-lesson .track{gap:0}
+.u-lesson .track button{flex:1 1 0;min-width:0;height:var(--ctl-h);border:0;padding:0;background-clip:content-box;padding-inline:1.5px;background-origin:content-box}
+.u-lesson > nav.chapters button[aria-current="true"]:focus-visible{box-shadow:var(--focus-ring)}
+/* peek: the part's title and its primary, nothing else (§5) */
+.u-peek{display:none}
+@media (max-width:599.98px){
+  .u-sheet[data-snap="peek"] .u-scroll{display:none}
+  .u-sheet[data-snap="peek"] .u-peek{display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-4) var(--sp-3)}
+  .u-peek-t{flex:1;min-width:0;font-weight:600;color:var(--s-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .u-peek .btn{flex:none}
+  .u-notes:empty{display:none}
+}
+/* one primary per state (§4): while a question is open on the Watch, its Check or Continue is the primary, not Play */
+.u-lesson:has(.ask:not([hidden])) .row #play{background:var(--surface);color:var(--s-ink);border:var(--s-border)}
+.u-novoice .u-lesson .row label:has(#voice){display:none}
 </style>
 </head>
 <body>
@@ -6802,6 +6847,7 @@ main.innerHTML = `<section class="u-stage" id="u-stage" aria-label="Picture">
   </section>
   <section class="u-sheet" id="u-sheet" aria-label="Unit ${esc(U.id)}">
     <button class="u-handle" id="u-handle" type="button" aria-controls="u-sheet"><span aria-hidden="true"></span></button>
+    <div class="u-peek" id="u-peek"><span class="u-peek-t" id="u-peek-t"></span><button class="btn primary" id="u-peek-go" type="button"></button></div>
     <div class="u-scroll" id="u-scroll">
       <div class="u-notes" id="u-notes"></div>
       <nav class="u-seg" id="u-seg" aria-label="Parts of the unit" hidden></nav>
@@ -6855,7 +6901,7 @@ const carry = a => { if (!window.JetCourse || !JetCourse.fragment) return; try {
 const shown = new Set();
 function notice(where, key, html, { once = true } = {}) {
   if (once && shown.has(key)) return; shown.add(key);
-  const box = where === 'stage' ? $('#u-snotes') : $('#u-notes');
+  const box = where === 'stage' && !phone() ? $('#u-snotes') : $('#u-notes');
   $$(`[data-n="${key}"]`, box).forEach(n => n.remove());
   const n = D.createElement('div'); n.className = 'notice' + (where === 'stage' ? ' stage' : ''); n.dataset.n = key; n.setAttribute('role', 'status');
   n.innerHTML = `<p>${html}</p><button class="x" type="button" aria-label="Dismiss this notice">×</button>`;
@@ -6915,6 +6961,11 @@ D.addEventListener('jet:lesson-mount', () => {
   const mi = D.createElement('div'); mi.id = 'u-mirror'; mi.hidden = true; mi.setAttribute('aria-hidden', 'true'); mi.innerHTML = '<button class="go" tabindex="-1" hidden></button>';
   ws.appendChild(mi); queueMicrotask(() => { mi.classList.add('ask'); mirrorGo(); });
   const c = $('.caption', root); if (c) { c.classList.add('u-cap'); ws.after(c); }
+  const ctl = $('.controls', root), row = $('.row', ctl), tr = $('.track', root);
+  if (ctl && tr) ctl.prepend(tr);
+  if (row) ['#prev', '#play', '#next', '#count', 'label:has(#rate)', 'label:has(#cc)', '#again', 'label:has(#voice)', 'label:has(#auto)', '.keys-hint'].forEach(q => { const e = $(q, row); if (e) row.appendChild(e); });
+  ['#lesson-main', 'header', 'nav.chapters'].forEach(q => { const e = $(':scope > ' + q, root); if (e) root.appendChild(e); });
+  if (ctl) root.prepend(ctl);
   watchMounted = true;
 });
 /* reduced motion (§13): the part the voice is on gets a still dashed ring in the accent; the player marks it .lp-hi */
@@ -6954,7 +7005,9 @@ function voiceLoaded() {
   if (el) try { v = JSON.parse(el.textContent); } catch (e) { console.warn('VOICE_PARSE: the embedded voice did not parse; the browser voice reads instead', e); }
   const meter = $('#u-meter'); if (meter) { meter.firstChild.style.width = '100%'; setTimeout(() => meter.remove(), 400); }
   if (window.__lesson && __lesson.setVoice) __lesson.setVoice(v);
-  if (window.__lesson && __lesson.lineMode && __lesson.lineMode()) notice('stage', 'novoice', 'This browser has no voice, so the captions carry the lesson.');
+  if (window.__lesson && __lesson.lineMode && __lesson.lineMode()) { notice('stage', 'novoice', 'This browser has no voice, so the captions carry the lesson.');
+    /* no voice at all: the Voice switch has nothing to switch, and the captions are the narration (§13 "No voice") */
+    body.classList.add('u-novoice'); const cc = $('#cc'); if (cc) cc.closest('label').title = 'With no voice, the captions are the narration'; }
 }
 
 /* the resume card: on arriving at #watch with a saved place that is not step 1 and not the end (§13) */
@@ -7043,12 +7096,12 @@ function apply(fromNav) {
   sheet.setAttribute('aria-label', r === 'home' ? `Unit ${U.id}: ${U.title}` : `${NAMES[r]} · unit ${U.id}`);
   if (r === 'home') { seg.hidden = true; renderHome(); } else renderSeg(r, s);
   /* the title: the unit's on the home; "<Part> · <unit id>" on a route (§13), and the document title follows */
-  $('#u-title').textContent = r === 'home' ? U.title : `${NAMES[r]} · ${U.id}`;
+  $('#u-title').textContent = r === 'home' || phone() ? U.title : `${NAMES[r]} · ${U.id}`;
   D.title = r === 'home' ? `${U.id} · ${U.title}` : `${NAMES[r]} · ${U.id} · ${U.title}`;
   body.dataset.route = r;
   /* the stage */
   $('#u-resume').hidden = true;
-  if (r === 'watch') { ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => LP.crop(wsvg)); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length); }
+  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => LP.crop(wsvg)); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length); }
   else { $('#u-chap').hidden = true; if (!mirror(r)) showFigure(hookSVG); }
   if (r !== 'watch') ['blocked', 'fallback', 'novoice'].forEach(dropNotice);
   /* a part that waits behind its start button (the authored page's "Start the check", "Open the design task") opens */
@@ -7079,11 +7132,22 @@ P.on(() => {
 });
 
 /* ---------- the bottom sheet on a phone: peek, half, full (§5) ---------- */
+/* at peek the sheet keeps the part's title and its primary action: on the Watch, Play itself; elsewhere the part's own
+   primary, which raises the sheet to half and takes the learner to it */
+function peekBar() {
+  const r = current || 'home', t = $('#u-peek-t'), go = $('#u-peek-go');
+  t.textContent = r === 'home' ? U.title : (($('.u-ph', SEC[r]) || {}).textContent || NAMES[r] || '');
+  const real = r === 'watch' ? $('#play') : r === 'home' ? $('#u-primary') : $$('.btn.primary', holder[r]).find(b => !b.closest('[hidden]') && !b.disabled);
+  go.hidden = !real; if (!real) return;
+  go.textContent = real.textContent.trim(); go.disabled = !!real.disabled;
+  go.onclick = () => { if (r === 'watch') { real.click(); peekBar(); return; } setSnap('half'); requestAnimationFrame(() => { const f = real.closest('form'); const i = f && $('input', f); (i || real).focus({ preventScroll: true }); (i || real).scrollIntoView({ block: 'center' }); }); };
+}
+new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
 let snap = 'half', cycleUp = true;
 function setSnap(v) {
-  snap = v; sheet.dataset.snap = v;
-  const h = $('#u-handle'); h.setAttribute('aria-label', `Sheet: ${v === 'peek' ? 'lowered' : v === 'half' ? 'half height' : 'full height'}. Press to change`);
+  snap = v; sheet.dataset.snap = v; if (v === 'peek') peekBar();
+  const h = $('#u-handle'); h.setAttribute('aria-label', `Sheet at ${v === 'peek' ? 'peek' : v === 'half' ? 'half height' : 'full height'}. Press to change`);
   D.documentElement.style.setProperty('--u-sheet-h', snapPx(v) + 'px');
 }
 const vh = () => innerHeight;
