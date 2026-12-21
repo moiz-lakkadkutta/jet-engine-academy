@@ -9,11 +9,17 @@ const BX0 = 46, BX1 = 380, BY0 = 60, BY1 = 240;
 const box = `<rect x="${BX0}" y="${BY0}" width="${BX1 - BX0}" height="${BY1 - BY0}" rx="10" class="box"/>`;
 const inA = [110, 150, 190].map(y => arr(2, y, 62, y, 'air')).join(''), outA = arr(330, 150, 470, 150, 'air') + arr(266, 112, 350, 112, 'air') + arr(266, 188, 350, 188, 'air');
 const force = arr(300, 276, 160, 276, 'fwd');
-P.box = P.svg('A dashed box drawn round an engine, riding along with it. Each second, ṁ kilograms of air cross into the box at the flight speed V₀ and leave it at the jet speed Vj, faster. The air pushes the engine forward with a force F.',
-  `${engine({ dim: true })}${cue(0, null, `${box}${txt(BX0 + 6, BY0 - 10, 'a box that rides with the engine', 'n')}`)}
-  ${cue(1, null, `${inA}${txt(2, 88, 'ṁ at V₀', 'air')}`)}
-  ${cue(2, null, `${outA}${txt(392, 136, 'ṁ at Vj', 'air')}`)}
-  ${cue(3, null, `${force}${txt(310, 282, 'F on the engine', 'fwd')}`)}`, { h: 306, stage: 'box' });
+/* the in-label sits under the box (as P.names's ṁV₀ does), clear of the box's edge */
+const BOXL = 'A dashed box drawn round an engine, riding along with it. Each second, ṁ kilograms of air cross into the box at the flight speed V₀ and leave it at the jet speed Vj, faster. The air pushes the engine forward with a force F.';
+const boxPic = c => P.svg(BOXL,
+  `${engine({ dim: true })}${c(0, null, `${box}${txt(BX0 + 6, BY0 - 10, 'a box that rides with the engine', 'n')}`)}
+  ${c(1, 1, `${inA}${txt(2, 268, 'ṁ at V₀', 'air')}`)}
+  ${c(2, 1, `${outA}${txt(392, 136, 'ṁ at Vj', 'air')}`)}
+  ${c(3, 2, `${force}${txt(310, 282, 'F on the engine', 'fwd')}`)}`, { h: 306, stage: 'box' });
+/* P.box draws the parts in with the voice (data-at). P.boxYou is the same box, already drawn, for the question that follows:
+   the voice points (data-hi) at the air's momentum in and out ("mass times speed"), then at the force ("the momentum gained") */
+P.box = boxPic((at, hi, h) => cue(at, null, h));
+P.boxYou = boxPic((at, hi, h) => cue(null, hi, h));
 P.names = P.svg('The same box. The momentum leaving each second, ṁVj, is the gross thrust. The momentum arriving each second, ṁV₀, is the ram drag. Net thrust F is gross thrust minus ram drag.',
   `${engine({ dim: true })}${box}
   ${cue(null, 0, `${outA}${txt(392, 136, 'ṁVj', 'fwd')}${txt(392, 176, 'gross thrust', 'fwd sm')}`)}

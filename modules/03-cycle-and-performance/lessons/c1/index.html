@@ -26,7 +26,7 @@
   ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
   ol.parts a.ok b::after{content:" ✓";color:var(--ink)}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
-  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);align-self:stretch}   /* main is a centred flex column (shared player.css): every part keeps the full width, so a short part's heading is not indented */
   section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
   section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
   .mount{display:flex;justify-content:center}
@@ -38,7 +38,7 @@
   @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
   .gate .skills li span:first-child{flex:1}
   .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
-  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5;align-self:stretch}
   .key summary{cursor:pointer;color:var(--ink);font-weight:600}
   .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
   .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}

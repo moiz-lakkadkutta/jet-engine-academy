@@ -29,7 +29,7 @@ const B = [
   eqAt: { 0: [['F|F|v', 'e|=|o', 'q|?|o']], 1: [['m1|ṁV₀|v']], 2: [['m1|ṁV₀|v', 'ar|→|o', 'm2|ṁVj|v']] },
   say: 'Ride along with the engine, and draw a box around it. Each second, ṁ kilograms of air enter the box at the flight speed, V₀. The same air leaves at the jet speed, Vj, much faster. Speeding that air up takes a force, and the air pushes back on the engine just as hard.',
   more: 'This is Newton’s second law in its momentum form: force equals the momentum added each second. Momentum is mass times speed. In one second, ṁ kilograms arrive carrying ṁV₀ of momentum and leave carrying ṁVj. The difference is the force on the air, backwards. By Newton’s third law the air pushes the engine forward just as hard. We ride with the engine, so the air arrives at V₀, the flight speed.' },
-{ ch: 1, pic: P.box,
+{ ch: 1, pic: P.boxYou,
   eq: [['F|F|v', 'e|=|o', 'q|?|o']],
   more: 'Momentum per second out of the box is ṁVj. Momentum per second into it is ṁV₀. The force is the change: out minus in. Type it with m for ṁ.',
   ask: { q: 'Each second, ṁ kilograms of air arrive at V₀ and leave at Vj. Type the net force F on the engine. Use m for ṁ.', expr: 'm*(Vj - V0)', placeholder: 'e.g. m × (…)', vars: { m: [10, 1000], Vj: [300, 1500], V0: [0, 280] },
