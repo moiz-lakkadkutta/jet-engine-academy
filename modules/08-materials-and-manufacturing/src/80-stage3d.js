@@ -295,7 +295,9 @@ void main(){vec4 t=texture2D(tDiffuse,vUv);vec3 c=toSRGB(aces(t.rgb*1.05));
     }
     /* camera: per-level default view and lens; orbit only when settled */
     const dk = settled ? kk : Math.min(5, k + (f > 0.5 ? 1 : 0)), D = defOf(dk);
-    const fov = lerp(cam.fov, D.fov || 32, settled ? 0.12 : 0.08);
+    /* reduced motion: the camera, lens and dim jump to their targets instead of easing (DESIGN.md: nothing moves on its own) */
+    const ek = S.rm ? 1 : 0;
+    const fov = lerp(cam.fov, D.fov || 32, ek || (settled ? 0.12 : 0.08));
     if (Math.abs(fov - cam.fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); }
     dist = fitDist() * (D.zoom || 1);
     const dkey = dk + '|' + D.az.toFixed(2) + D.el.toFixed(2);
@@ -304,9 +306,9 @@ void main(){vec4 t=texture2D(tDiffuse,vUv);vec3 c=toSRGB(aces(t.rgb*1.05));
     const sph = new T3.Spherical().setFromVector3(cam.position);
     if (!settled || userT === 0) {
       const tTh = D.az, tPh = Math.PI / 2 - D.el; let dTh = tTh - sph.theta; dTh = Math.atan2(Math.sin(dTh), Math.cos(dTh));
-      sph.theta += dTh * 0.08; sph.phi = lerp(sph.phi, tPh, 0.08); sph.radius = lerp(sph.radius, dist, 0.15); cam.position.setFromSpherical(sph); cam.lookAt(0, 0, 0);
+      sph.theta += dTh * (ek || 0.08); sph.phi = lerp(sph.phi, tPh, ek || 0.08); sph.radius = lerp(sph.radius, dist, ek || 0.15); cam.position.setFromSpherical(sph); cam.lookAt(0, 0, 0);
       ctl.update();
-    } else { if (Math.abs(sph.radius - dist) > 1e-3) { sph.radius = lerp(sph.radius, dist, 0.15); cam.position.setFromSpherical(sph); } ctl.update(); }
+    } else { if (Math.abs(sph.radius - dist) > 1e-3) { sph.radius = lerp(sph.radius, dist, ek || 0.15); cam.position.setFromSpherical(sph); } ctl.update(); }
     /* per-level animation */
     const tt = (t - T0) / 1000;
     L.forEach((l, i) => { if (l.outer.visible && l.tick) safe('tick' + i, () => l.tick(dt, tt, settled && kk === i)); });
@@ -317,7 +319,7 @@ void main(){vec4 t=texture2D(tDiffuse,vUv);vec3 c=toSRGB(aces(t.rgb*1.05));
     const rect = cv.getBoundingClientRect(), right = V(1, 0, 0).applyQuaternion(cam.quaternion), p0 = V(0, 0, 0).project(cam), p1 = right.clone().project(cam);
     const pxPerWorld = Math.hypot((p1.x - p0.x) * rect.width / 2, (p1.y - p0.y) * rect.height / 2);
     STG.ppm = Math.exp(ppmLog) * pxPerWorld; STG.settled = settled;
-    if (fin) { fin.uniforms.uCx.value = LAY.cls === 'wide' && S.mode === 'zoom' ? .62 : .5; fin.uniforms.uDim.value = lerp(fin.uniforms.uDim.value, S.stageDim ? .32 : 1, .1); }
+    if (fin) { fin.uniforms.uCx.value = LAY.cls === 'wide' && S.mode === 'zoom' ? .62 : .5; fin.uniforms.uDim.value = lerp(fin.uniforms.uDim.value, S.stageDim ? .32 : 1, ek || .1); }
     if (comp) comp.render(dt); else drawLevels();
     /* breadcrumb snapshot: once the view has rested on a level for a moment (same task as the render, so the buffer is still there) */
     if (settled && S.mode === 'zoom' && userT === 0) { if (kk !== lastK) { lastK = kk; settleT = t; } else if (settleT && t - settleT > 900) { settleT = 0; snap(kk); } } else if (!settled) lastK = -1;

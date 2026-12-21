@@ -60,6 +60,11 @@ function boot() {
   const r = D_.documentElement; if (S.theme === 'light' || S.theme === 'dark') r.classList.add('theme-' + S.theme);
   computeLayout(); const a = $('#app'); a.classList.toggle('rm', S.rm);
   paintLevel(); updateProgress(); buildRail(); bindUI();
+  /* storage off: everything still works for this visit; say so once, at the top of the caption card (DESIGN.md) */
+  { let ok = true; try { const k = 'jet-x-probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; }
+    if (!ok) { const n = h('div', { cls: 'stoff', role: 'status' }, `<span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" class="stoffX" aria-label="Dismiss">${ico('close')}</button>`);
+      $('#cap').insertBefore(n, $('#capIn'));
+      $('.stoffX', n).addEventListener('click', () => { n.remove(); const f = $('#capIn h1, #capIn h2, #capIn button'); if (f) { if (!f.matches('button')) f.setAttribute('tabindex', '-1'); f.focus(); } }); } }
   const first = ST.get('jet-x-intro') !== '1' && !S.rm && !SW.nointro && !Object.keys(SW).some(k => BY[k] || k === 'z' || k === 'lab');
   STG.z = S.zT = first ? 1 : clamp(XST.stop != null ? XST.stop : 1, 0, 5);
   if (first) startIntro(); else { a.classList.remove('intro'); S.cap = 'hero'; S.capStop = Math.round(STG.z); if (ST.get('jet-x-intro') === '1') { S.cap = 'stop'; } renderCap(true); if (S.cap === 'stop') renderCap(true); }
