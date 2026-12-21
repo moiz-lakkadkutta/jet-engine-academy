@@ -1,25 +1,49 @@
 /* c1 pictures · common: the arrowhead, the picture style, ESN 011 from the side, and the cue wrapper every c1 picture shares.
    The engine flies to the LEFT: air arrives from the left, the jets leave to the right, thrust points left (forward).
-   Colours: --q-blade (blue) for a push forward (thrust), --q-swirl (pink) for ram drag, --q-axial (green) for air speeds,
-   ink for the net. They are the stage's quantity tokens (kit/ui/tokens.css), used here as plain colours, with no data-q:
-   a c1 picture has no blade, swirl or relative-speed quantity. .a is the accent: only what the voice is on now.
+   Colours (DESIGN.md §1, §3): a quantity colour keeps one meaning course-wide, so c1 uses only --q-axial (green), and only
+   for the air's axial speed arrows. Forces are ink weights: forward pushes solid ink, ram drag dashed ink-2, the net a
+   heavier ink line; pressures are an ink ramp. Labels are ink. The accent is never baked in: the player's data-at/data-hi
+   cue adds it to the part the voice is on now.
    Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each file adds to window.C1P. */
 (function () {
 'use strict';
 const LP = window.LP, P = window.C1P = window.C1P || {};
 const AHEAD = 6, ASTROKE = 3;
 const ARROWM = id => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${AHEAD}" markerHeight="${AHEAD}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>`;
-const STYLE = `<style>text{font:23px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round}
-.k{fill:var(--tri-2,var(--ink-2))}.n{fill:var(--tri-1,var(--ink))}.sm{font-size:22px}.big{font-size:27px}.pic svg text{font-size:23px}.pic svg text.sm{font-size:22px}.pic svg text.big{font-size:27px}
-.case{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:3;stroke-linejoin:round}.core{fill:var(--stage-raise,var(--surface));stroke:var(--tri-2,var(--ink-2));stroke-width:2}
-.fan{stroke:var(--tri-2,var(--ink-2));stroke-width:4;stroke-dasharray:2 5}
-.air{stroke:var(--q-axial,var(--ink-2));fill:var(--q-axial,var(--ink-2))}text.air{stroke:var(--stage,var(--surface))}
-.fwd{stroke:var(--q-blade,var(--ink));fill:var(--q-blade,var(--ink))}text.fwd{stroke:var(--stage,var(--surface))}
-.drag{stroke:var(--q-swirl,var(--ink));fill:var(--q-swirl,var(--ink))}text.drag{stroke:var(--stage,var(--surface))}
-.net{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}text.net{stroke:var(--stage,var(--surface))}
-.a{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}text.a{stroke:var(--stage,var(--surface))}
-line.v,path.v{stroke-width:${ASTROKE};fill:none}.bar{stroke:none}.box{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:2;stroke-dasharray:7 6}
-.ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}.pp{stroke-width:2.5}</style>`;
+/* every rule is scoped to c1's own pictures (svg.c1); the doubled class outranks the player's .pic svg text */
+const STYLE = `<style>svg.c1.c1 text{font:23px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round}
+svg.c1.c1 .k{fill:var(--tri-2,var(--ink-2))}
+svg.c1.c1 .n{fill:var(--tri-1,var(--ink))}
+svg.c1.c1 .sm{font-size:22px}
+svg.c1.c1 .big{font-size:27px}
+svg.c1.c1 .case{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:3;stroke-linejoin:round}
+svg.c1.c1 .core{fill:var(--stage-raise,var(--surface));stroke:var(--tri-2,var(--ink-2));stroke-width:2}
+svg.c1.c1 .fan{stroke:var(--tri-2,var(--ink-2));stroke-width:4;stroke-dasharray:2 5}
+svg.c1.c1 .air{stroke:var(--q-axial,var(--ink-2));fill:var(--q-axial,var(--ink-2))}
+svg.c1.c1 text.air{stroke:var(--stage,var(--surface));fill:var(--tri-1,var(--ink))}
+svg.c1.c1 .fwd{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}
+svg.c1.c1 text.fwd{stroke:var(--stage,var(--surface))}
+svg.c1.c1 .drag{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}
+svg.c1.c1 line.drag{stroke-dasharray:10 7}
+svg.c1.c1 text.drag{stroke:var(--stage,var(--surface))}
+svg.c1.c1 .net{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}
+svg.c1.c1 line.net{stroke-width:5}
+svg.c1.c1 text.net{stroke:var(--stage,var(--surface))}
+svg.c1.c1 .a{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}
+svg.c1.c1 text.a{stroke:var(--stage,var(--surface))}
+svg.c1.c1 line.v,svg.c1.c1 path.v{stroke-width:${ASTROKE};fill:none}
+svg.c1.c1 .bar{stroke:none}
+svg.c1.c1 .box{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:2;stroke-dasharray:7 6}
+svg.c1.c1 .ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}
+svg.c1.c1 .dp{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:2;stroke-dasharray:5 4}
+svg.c1.c1 .ep{stroke:var(--tri-2,var(--ink-2));stroke-width:5;stroke-dasharray:8 5}
+svg.c1.c1 .sbar.fwd,svg.c1.c1 .shead.fwd{fill:var(--tri-1,var(--ink));stroke:none}
+svg.c1.c1 .sbar.net,svg.c1.c1 .shead.net{fill:var(--tri-1,var(--ink));stroke:none}
+svg.c1.c1 .sbar.drag{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2.5;stroke-dasharray:7 5}
+svg.c1.c1 .shead.drag{fill:var(--tri-2,var(--ink-2));stroke:none}
+svg.c1.c1 .tick{stroke:var(--tri-3,var(--ink-3));stroke-width:2}
+svg.c1.c1 .track{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:1.5}
+svg.c1.c1 .pp{stroke-width:2.5}</style>`;
 /* a part the voice draws in (data-at) or points at (data-hi): the player owns the timing (player.js cuePic) */
 const cue = (at, hi, h) => at == null && hi == null ? h : `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
 /* an arrow from (x1,y1) to (x2,y2), class cls, with its marker */
@@ -41,5 +65,5 @@ const engine = (o = {}) => {
 /* speeds to arrow lengths: one scale for every air speed in a picture (px per m/s) */
 const VS = 0.25;
 P.cue = cue; P.arr = arr; P.txt = txt; P.engine = engine; P.G = G; P.VS = VS; P.STYLE = STYLE; P.ARROWM = ARROWM; P.f = LP.f;
-P.svg = (label, body, o = {}) => `<svg viewBox="0 0 ${o.w || 480} ${o.h || 300}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${ARROWM('ah')}</defs>${STYLE}${body}</svg>`;
+P.svg = (label, body, o = {}) => `<svg class="c1" viewBox="0 0 ${o.w || 480} ${o.h || 300}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${ARROWM('ah')}</defs>${STYLE}${body}</svg>`;
 })();

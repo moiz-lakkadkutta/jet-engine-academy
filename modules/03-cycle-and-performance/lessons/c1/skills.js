@@ -143,11 +143,11 @@ S['c1.two'] = {
     const far = span(r, 0.018, 0.022, 0.001), Wc = W / (1 + B), Wb = W - Wc, Wf = far * Wc, W9 = Wc + Wf;
     const Gb = Wb * Vb, Gc = W9 * Vc, Fr = W * V0, F = Gb + Gc - Fr;
     const name = { airliner: 'An airliner turbofan', regional: 'A regional-jet turbofan', military: 'A low-bypass military turbofan (separate jets)' }[k];
-    return { ctx: `${name} at cruise, ${sig(V0)} m/s: it swallows ${sig(W)} kg/s of air, bypass ratio ${sig(B)}. The bypass jet leaves at ${sig(Vb)} m/s. The core burns fuel at ${sigz(far, 2)} kg per kg of core air, and the core jet leaves at ${sig(Vc)} m/s. Take both nozzles as ideal: each expands its jet fully to the outside pressure, so there is no pressure term. Net thrust, in kN?`,
+    return { ctx: `${name} at cruise, ${sig(V0)} m/s: it swallows ${sig(W)} kg/s of air, bypass ratio ${sig(B)}. The bypass jet leaves at ${sig(Vb)} m/s. The core burns fuel at ${sig(far)} kg per kg of core air, and the core jet leaves at ${sig(Vc)} m/s. Take both nozzles as ideal: each expands its jet fully to the outside pressure, so there is no pressure term. Net thrust, in kN?`,
       givens: [['air in ṁ₀', W, 'kg/s'], ['bypass ratio', B, ''], ['fuel–air ratio f', far, 'kg/kg'], ['V₀', V0, 'm/s'], ['bypass jet V₁₉', Vb, 'm/s'], ['core jet V₉', Vc, 'm/s']],
       steps: [{ label: 'Core air ṁ₀ ÷ (1 + bypass ratio)', show: `${sig(W)} ÷ (1 + ${sig(B)})`, v: Wc, unit: 'kg/s', traps: [[W / B, 'The bypass ratio is bypass ÷ core, so the core is ṁ₀ ÷ (1 + bypass ratio).'], [W * B / (1 + B), 'That is the bypass air. The core takes ṁ₀ ÷ (1 + bypass ratio).']] },
               { label: 'Bypass air ṁ₁₉', show: `${sig(W)} − ${sig(Wc)}`, v: Wb, unit: 'kg/s' },
-              { label: 'Core jet flow ṁ₉ = core air × (1 + f)', show: `${sig(Wc)} × (1 + ${sigz(far, 2)})`, v: W9, unit: 'kg/s' },
+              { label: 'Core jet flow ṁ₉ = core air × (1 + f)', show: `${sig(Wc)} × (1 + ${sig(far)})`, v: W9, unit: 'kg/s' },
               { label: 'Gross thrust ṁ₁₉V₁₉ + ṁ₉V₉', show: `(${sig(Wb)} × ${sig(Vb)} + ${sig(W9)} × ${sig(Vc)}) ÷ 1,000`, v: kN(Gb + Gc), unit: 'kN' },
               { label: 'Net thrust = gross − ṁ₀V₀', show: `${sig(kN(Gb + Gc))} − ${sig(W)} × ${sig(V0)} ÷ 1,000`, v: kN(F), unit: 'kN', traps: [[kN(Gb + Gc - (W + Wf) * V0), 'The fuel is carried on board: it brings no ram drag. Use the air alone, ṁ₀V₀.']] }],
       ask: 'Net thrust F', ans: kN(F), unit: 'kN', tol: rel(kN(F), 0.006),
@@ -199,9 +199,9 @@ S['c1.pres'] = {
         sense: `The pressure term is ${sig(100 * Fp / G, 2)} % of the gross thrust. It is not a bonus: a nozzle that expanded the jet fully would give a little more in total, but it would be longer and heavier.` };
     }
     const V0 = fl.V0, m9 = m * (1 + far), F = kN(m9 * V - m * V0) + Fp;
-    return { m: 'net', ctx: `${what} ${fl.where}: it flies at ${sig(V0)} m/s, swallows ${sig(m)} kg/s of air and adds fuel at ${sigz(far, 2)} kg per kg of air. The jet leaves at the local speed of sound, ${sig(V)} m/s, with ${sig(pe)} kPa in the exit plane against ${sig(p0)} kPa outside, over ${sig(A)} m². Net thrust, in kN?`,
+    return { m: 'net', ctx: `${what} ${fl.where}: it flies at ${sig(V0)} m/s, swallows ${sig(m)} kg/s of air and adds fuel at ${sig(far)} kg per kg of air. The jet leaves at the local speed of sound, ${sig(V)} m/s, with ${sig(pe)} kPa in the exit plane against ${sig(p0)} kPa outside, over ${sig(A)} m². Net thrust, in kN?`,
       givens: [['air in ṁ₀', m, 'kg/s'], ['fuel–air ratio f', far, 'kg/kg'], ['V₀', V0, 'm/s'], ['jet speed Vj', V, 'm/s'], ['Pe', pe, 'kPa'], ['P₀', p0, 'kPa'], ['Ae', A, 'm²']],
-      steps: [{ label: 'Jet momentum ṁ₀(1 + f)Vj', show: `${sig(m)} × (1 + ${sigz(far, 2)}) × ${sig(V)} ÷ 1,000`, v: kN(m9 * V), unit: 'kN' },
+      steps: [{ label: 'Jet momentum ṁ₀(1 + f)Vj', show: `${sig(m)} × (1 + ${sig(far)}) × ${sig(V)} ÷ 1,000`, v: kN(m9 * V), unit: 'kN' },
               { label: 'Pressure term (Pe − P₀)Ae', show: `(${sig(pe)} − ${sig(p0)}) × ${sig(A)}`, v: Fp, unit: 'kN', traps: [[pe * A, 'Only the extra over P₀ pushes.'], ...(Math.abs(A - 1) > 0.05 ? [[pe - p0, 'That is the extra pressure, in kPa. Multiply it by the exit area.']] : [])] },
               { label: 'Ram drag ṁ₀V₀', show: `${sig(m)} × ${sig(V0)} ÷ 1,000`, v: kN(m * V0), unit: 'kN' },
               { label: 'Net thrust', show: `${sig(kN(m9 * V))} + ${sig(Fp)} − ${sig(kN(m * V0))} kN`, v: F, unit: 'kN' }],
@@ -218,7 +218,7 @@ S['c1.derive'] = {
   gen(r, o) {
     return pv('c1.derive', [
       { m: 'solve', easy: true, ctx: 'One jet, F = ṁ(Vj − V₀). Write the jet speed Vj needed to make a net thrust F. Use m for ṁ.', ask: 'Vj =', expr: 'V0 + F/m', vars: { F: [1000, 300000], m: [10, 1000], V0: [0, 280] },
-        traps: [['F/m', 'That is only the speed added: add the flight speed V₀ back.'], ['F/m - V0', 'Add V₀, do not subtract it.'], ['(F + V0)/m', 'Only F is divided by ṁ: Vj = V₀ + F/ṁ.']], hints: ['Divide both sides by ṁ, then add V₀ to both sides.'],
+        traps: [['F/m', 'That is only the speed added: add the flight speed V₀ back.'], ['F/m - V0', 'Add V₀, do not subtract it.'], ['(F + V0)/m', 'Only F is divided by ṁ: V₀ stays outside the fraction.']], hints: ['Divide both sides by ṁ, then add V₀ to both sides.'],
         work: ['F = ṁ(Vj − V₀)', 'Divide by ṁ: F/ṁ = Vj − V₀', 'Add V₀: Vj = V₀ + F/ṁ'], show: 'Vj = V₀ + F/ṁ' },
       { m: 'solve', ctx: 'One jet, F = ṁ(Vj − V₀). Write the mass flow ṁ an engine must swallow to make F. ', ask: 'ṁ =', expr: 'F/(Vj - V0)', vars: { F: [1000, 300000], Vj: [300, 1500], V0: [0, 280] },
         traps: [['F/Vj - V0', 'Brackets: F is divided by the whole speed change (Vj − V₀).'], ['F/Vj', 'Keep the ram drag: divide by Vj − V₀.'], ['F*(Vj - V0)', 'Divide, do not multiply.']], hints: ['Treat (Vj − V₀) as one block and divide both sides by it.'],
@@ -233,8 +233,11 @@ S['c1.derive'] = {
         traps: [['mb*Vb + mc*Vc - mb*V0', 'The core air arrived at V₀ too: subtract (mb + mc)V₀.'], ['(mb + mc)*(Vb + Vc) - (mb + mc)*V0', 'Each stream has its own speed: mbVb + mcVc.'], ['mb*Vb + mc*Vc', 'Subtract the ram drag of all the air.']], hints: ['One gross term per jet; one ram drag for all the air that came in.'],
         work: ['Gross: mbVb + mcVc', 'Ram drag: (mb + mc)V₀', 'F = mbVb + mcVc − (mb + mc)V₀'], show: 'F = mbVb + mcVc − (mb + mc)V₀' },
       { m: 'sub', ctx: 'An engine swallows m kg/s with bypass ratio B (bypass air ÷ core air). Write the bypass mass flow.', ask: 'mb =', expr: 'm*B/(1 + B)', vars: { m: [50, 1200], B: [0.3, 12] },
-        traps: [['m/(1 + B)', 'That is the core air. The bypass gets B times as much.'], ['m*B', 'B is bypass ÷ core, not bypass ÷ total.'], ['m/B', 'B is bypass ÷ core: bypass = B × core = m × B/(1 + B).']], hints: ['Core = m/(1 + B). Bypass = B × core.'],
+        traps: [['m/(1 + B)', 'That is the core air. The bypass gets B times as much.'], ['m*B', 'B is bypass ÷ core, not bypass ÷ total.'], ['m/B', 'B is bypass ÷ core: bypass = B × core. Write the core air first.']], hints: ['Core = m/(1 + B). Bypass = B × core.'],
         work: ['Core + bypass = m, and bypass = B × core', 'So core × (1 + B) = m: core = m/(1 + B)', 'Bypass = mB/(1 + B)'], show: 'mb = mB/(1 + B)' },
+      { m: 'solve', ctx: 'One jet, F = ṁ(Vj − V₀). Write the flight speed V₀ at which this engine’s net thrust falls to F. Use m for ṁ.', ask: 'V₀ =', expr: 'Vj - F/m', vars: { F: [1000, 300000], m: [10, 1000], Vj: [300, 1500] },
+        traps: [['F/m - Vj', 'Order: the jet speed minus the speed added.'], ['Vj - F', 'Divide F by ṁ first: F/ṁ is the speed added.'], ['Vj + F/m', 'The air arrives slower than it leaves: subtract the speed added.']], hints: ['Divide both sides by ṁ, then move V₀ to one side on its own.'],
+        work: ['F = ṁ(Vj − V₀)', 'Divide by ṁ: F/ṁ = Vj − V₀', 'Swap: V₀ = Vj − F/ṁ'], show: 'V₀ = Vj − F/ṁ: the faster the aircraft flies, the less thrust the same jet gives.' },
       { m: 'solve', ctx: 'Specific thrust is net thrust per kg/s of air, F/ṁ. For one jet with no fuel or pressure term, write it.', ask: 'F/ṁ =', expr: 'Vj - V0', vars: { Vj: [300, 1500], V0: [0, 280] },
         traps: [['Vj', 'Keep the ram drag: subtract V₀.'], ['V0 - Vj', 'Order: jet speed minus flight speed.']], hints: ['Divide F = ṁ(Vj − V₀) by ṁ.'],
         work: ['F = ṁ(Vj − V₀)', 'Divide by ṁ:', 'F/ṁ = Vj − V₀'], show: 'F/ṁ = Vj − V₀: specific thrust is just the speed added (c4 uses it).' }

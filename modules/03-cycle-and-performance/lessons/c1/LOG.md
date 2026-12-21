@@ -11,3 +11,5 @@
 | Fixes after round 2 | 20:24 | 20:30 | 6 | wording, ranges, traps, labels; tests green |
 | Panel round 3 | 20:30 | 20:36 | 6 | P4, P6; all round-2 fixes verified; no blocker or major |
 | (fixes after round 3) | 20:36 | 20:38 | 2 | five minor wording and range fixes |
+| Rebase onto main a7820b1, QA gate | — | — | 12 | M1C-01/04/07/15 fixed in the unit; REVIEW_SKILLS_MISSING is the conductor's (c1-KCR-6) |
+| Design score, 3 opus reviews + fixes | — | — | 55 | A 6.8 → 7.0 → 7.5, B 5.4 → 5.5 → 5.5; bar 8 not reached; see panel.md |

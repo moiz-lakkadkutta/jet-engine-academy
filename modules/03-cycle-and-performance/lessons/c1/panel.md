@@ -129,3 +129,40 @@ The panel is P1, P2, P4, P5 and P6 (core), plus P8 (whole-engine performance) an
 - **Learning gate:** N1 passed both parts on the first try.
 - **Unit findings:** after round 3, no Blocker or High finding is left in the unit.
 - **Runtime findings:** six High findings are in the shared runtime, not the unit: #4/#53, #5, #6/#36 and #35. They can't be fixed in this lane, so they are kit change requests A, B, C and J. The conductor decides whether the unit ships before they land.
+
+## Design score (kit/DESIGN.md §13, §4; 3 opus reviews on the 58 frames, never Fable)
+
+| Review | A: unit's own work (hier/cons/pol/states/motion → overall) | B: page as learners see it |
+|---|---|---|
+| 1 | 8/5/7/7/7 → **6.8** | 6/4/6/5/6 → 5.4 |
+| 2 | 7/8/6/7/7 → **7.0** | 6/5/6/5/7 → 5.5 |
+| 3 | 8/8/7/8/7 → **7.5** | 6/5/6/5/7 → 5.5 |
+
+Bar 8: **not reached** on A (7.5) or B (5.5) within the 3-review cap.
+
+Fixed in the unit:
+- Picture styles are scoped to `svg.c1.c1` and no longer leak.
+- Quantity colours: only `--q-axial` is used, for air speeds. Forces are drawn in ink weights (ram drag dashed), pressure as an ink ramp.
+- No accent is baked into a picture.
+- The Do bar is a neutral gauge against its threshold. The duplicate verdict is gone, V₀ is labelled, the inflow arrow is drawn to scale, and the picture is capped at 360 px.
+- Step 11 uses bars to scale with short connectors.
+- Step 12 is a tighter picture; the unexplained bands are gone.
+- Labels that collided (steps 1, 4, 11) have been moved.
+- The unit home has one primary (the next part not yet done) and no accent for "done".
+
+Review 3's remaining A items were fixed after it, but were not re-scored because of the cap:
+- the Do text size and V₀ tick;
+- the home's single primary and accent;
+- the label collisions;
+- the step-12 bands.
+
+Still open in A: the "4 · Do" section is indented by the shared design mount, and the reduced-motion ring does not show on step 4 (that step's sentences do have data-at cues).
+
+Shared or template (B), filed as KCRs in the PR:
+- No voice-fallback notice.
+- The theme never flips (player.css paints the body with the stage); P2.
+- The question card clips at 1280 and 390.
+- Captions are cut mid-line.
+- The Do slider and buttons are unstyled browser defaults (practice.js).
+- The "NEXT" kicker uses the accent.
+- Fonts come from a CDN, and the keypad shows m1's ω/θ/α/β/φ.

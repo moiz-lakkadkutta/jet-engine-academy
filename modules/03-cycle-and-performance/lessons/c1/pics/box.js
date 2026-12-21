@@ -11,7 +11,7 @@ const inA = [110, 150, 190].map(y => arr(2, y, 62, y, 'air')).join(''), outA = a
 const force = arr(300, 276, 160, 276, 'fwd');
 P.box = P.svg('A dashed box drawn round an engine, riding along with it. Each second, ṁ kilograms of air cross into the box at the flight speed V₀ and leave it at the jet speed Vj, faster. The air pushes the engine forward with a force F.',
   `${engine({ dim: true })}${cue(0, null, `${box}${txt(BX0 + 6, BY0 - 10, 'a box that rides with the engine', 'n')}`)}
-  ${cue(1, null, `${inA}${txt(2, 270, 'ṁ at V₀', 'air')}`)}
+  ${cue(1, null, `${inA}${txt(2, 88, 'ṁ at V₀', 'air')}`)}
   ${cue(2, null, `${outA}${txt(392, 136, 'ṁ at Vj', 'air')}`)}
   ${cue(3, null, `${force}${txt(310, 282, 'F on the engine', 'fwd')}`)}`, { h: 306, stage: 'box' });
 P.names = P.svg('The same box. The momentum leaving each second, ṁVj, is the gross thrust. The momentum arriving each second, ṁV₀, is the ram drag. Net thrust F is gross thrust minus ram drag.',
@@ -21,14 +21,14 @@ P.names = P.svg('The same box. The momentum leaving each second, ṁVj, is the g
   ${cue(null, 2, `${force}${txt(310, 282, 'net F = ṁVj − ṁV₀', 'fwd')}`)}`, { h: 306, stage: 'box' });
 
 /* same push, different throw: two jets that make the same net thrust at the same flight speed, to one speed scale.
-   The band's height grows with the mass flow thrown (a drawing scale, px per kg/s, capped) */
+   The inlet box's size shows how much air each throws */
 {
-  const S = 0.18, bandA = Math.min(70, C.W2 / 5), bandB = Math.max(4, C.Wc / 5), xe = 90, yA = 90, yB = 198;
-  const jetA = `<rect x="${xe}" y="${yA - bandA / 2}" width="${(C.VjAll * S).toFixed(1)}" height="${bandA.toFixed(1)}" class="air bar" opacity=".3"/>${arr(xe, yA, xe + C.VjAll * S, yA, 'air')}`;
-  const jetB = `<rect x="${xe}" y="${yB - bandB / 2}" width="${(C.VjCore * S).toFixed(1)}" height="${bandB.toFixed(1)}" class="air bar" opacity=".3"/>${arr(xe, yB, xe + C.VjCore * S, yB, 'air')}`;
+  const S = 0.16, xe = 90, yA = 84, yB = 178;
+  const jetA = `${arr(xe, yA, xe + C.VjAll * S, yA, 'air')}`;
+  const jetB = `${arr(xe, yB, xe + C.VjCore * S, yB, 'air')}`;
   P.end = P.svg(`Same push, different throw. Both make ${f(C.FnRef / 1000, 2)} kN at cruise. Top: all of ESN 011's ${f(C.W2, 1)} kg/s thrown at ${f(C.VjAll)} m/s. Bottom: only the core's ${f(C.Wc, 1)} kg/s, which must be thrown at ${f(C.VjCore)} m/s.`,
     `${txt(10, 30, `same push: ${f(C.FnRef / 1000, 2)} kN`, 'n big')}
-    ${cue(1, null, `<rect x="10" y="${yA - 40}" width="${xe - 10}" height="80" rx="14" class="core"/>${jetA}${txt(xe + C.VjAll * S + 10, yA + 9, `${f(C.VjAll)} m/s`, 'air big')}${txt(10, yA + 70, `${f(C.W2, 1)} kg/s, gently`, 'air big')}`)}
-    ${cue(2, null, `<rect x="${xe - 30}" y="${yB - 12}" width="30" height="24" rx="6" class="core"/>${jetB}${txt(xe + C.VjCore * S, yB - 16, `${f(C.VjCore)} m/s`, 'air big', 'end')}${txt(10, yB + 46, `${f(C.Wc, 1)} kg/s, hard`, 'air big')}`)}`, { w: 360, h: 256 });
+    ${cue(1, null, `<rect x="10" y="${yA - 40}" width="${xe - 10}" height="80" rx="14" class="core"/>${jetA}${txt(xe + C.VjAll * S + 10, yA + 9, `${f(C.VjAll)} m/s`, 'air big')}${txt(10, yA + 68, `${f(C.W2, 1)} kg/s, gently`, 'air big')}`)}
+    ${cue(2, null, `<rect x="${xe - 30}" y="${yB - 12}" width="30" height="24" rx="6" class="core"/>${jetB}${txt(xe + C.VjCore * S, yB + 40, `${f(C.VjCore)} m/s`, 'air big', 'end')}${txt(10, yB + 40, `${f(C.Wc, 1)} kg/s, hard`, 'air big')}`)}`, { w: 320, h: 228 });
 }
 })();
