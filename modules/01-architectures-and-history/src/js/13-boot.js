@@ -114,7 +114,7 @@ function boot() {
   applySwitches(Object.assign({}, SW), false);
   syncLever(); syncButtons(); renderCaption(); ctxPill();
   $('#app').classList.remove('booting');
-  requestAnimationFrame(loop);
+  APP.loopOn = true; requestAnimationFrame(loop);
   const haveThree = W_.THREE && W_.THREE.WebGLRenderer && !W_.__archCdnFail;
   if (SW.nogl || !haveThree) { if (!haveThree && !SW.nogl) errlog.push('three.js not available'); fallback2D(SW.nogl ? 'nogl' : 'no three'); }
   else init3D().catch(e => { errlog.push('init3D: ' + (e && e.message)); try { console.error(e); } catch (_) {} fallback2D('init error'); });
@@ -125,7 +125,7 @@ function safeBoot() {
     errlog.push('boot: ' + (e && e.message)); try { console.error(e); } catch (_) {}
     try { $('#app').classList.remove('intro', 'booting'); renderCaption(); } catch (_) {}
     try { if (APP.mode === 'boot') fallback2D('boot error'); } catch (_) {}
-    try { requestAnimationFrame(loop); } catch (_) {}
+    try { if (!APP.loopOn) { APP.loopOn = true; requestAnimationFrame(loop); } } catch (_) {}   /* boot may throw after it queued the loop: never queue it twice */
   }
 }
 if (D_.readyState === 'loading') D_.addEventListener('DOMContentLoaded', safeBoot); else safeBoot();

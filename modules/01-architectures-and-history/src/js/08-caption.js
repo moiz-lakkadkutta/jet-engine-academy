@@ -193,7 +193,10 @@ function positionCtx() {
     if (x + cw / 2 > L && x - cw / 2 < R) { const toL = L - cw / 2, toR = R + cw / 2; if (Math.abs(toL - x) <= Math.abs(toR - x) && toL > cw / 2 + 8) x = toL; else if (toR < LAY.W - cw / 2 - 8) x = toR; else y -= 30; }
   }
   if (S.rail === 'time' && LAY.cls === 'pane') { x = (c.offsetWidth || 130) / 2 + 24; y = LAY.safe.y + 54; }   /* pane: the caption fills the space above the rail */
-  c.style.left = f3(x) + 'px'; c.style.top = f3(y - (LAY.cls === 'phone' ? 24 : 8)) + 'px';
+  /* centred by hand on whole pixels: a translate(-50%) of a fractional width put the label on a sub-pixel phase that
+     changed from run to run; a ResizeObserver re-centres it when its width changes (a web font arriving, new pill text) */
+  c.style.left = Math.round(x - c.getBoundingClientRect().width / 2) + 'px'; c.style.top = Math.round(y - (LAY.cls === 'phone' ? 24 : 8)) + 'px';
+  if (!APP.ctxRO && W_.ResizeObserver) { APP.ctxRO = new ResizeObserver(() => positionCtx()); APP.ctxRO.observe(c); }
 }
 function bindWidgets() {
   const on = (sel, f) => { const el = $(sel); if (el) el.addEventListener('input', f); };
