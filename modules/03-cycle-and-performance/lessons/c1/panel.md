@@ -137,6 +137,8 @@ The panel is P1, P2, P4, P5 and P6 (core), plus P8 (whole-engine performance) an
 | 1 | 8/5/7/7/7 → **6.8** | 6/4/6/5/6 → 5.4 |
 | 2 | 7/8/6/7/7 → **7.0** | 6/5/6/5/7 → 5.5 |
 | 3 | 8/8/7/8/7 → **7.5** | 6/5/6/5/7 → 5.5 |
+| 4 (2026-12-21, unit-own only) | 7/7/7/8/8 → **7.4** | not scored (shared) |
+| 5 (2026-12-21, unit-own only) | 8/8/7/8/8 → **7.8** | not scored (shared) |
 
 Bar 8: **not reached** on A (7.5) or B (5.5) within the 3-review cap.
 
@@ -156,7 +158,23 @@ Review 3's remaining A items were fixed after it, but were not re-scored because
 - the label collisions;
 - the step-12 bands.
 
-Still open in A: the "4 · Do" section is indented by the shared design mount, and the reduced-motion ring does not show on step 4 (that step's sentences do have data-at cues).
+Rounds 4 and 5 (2026-12-21; owner cap of 2 more unit-own rounds, opus reviewers on fresh frames, never Fable):
+- Before round 4: step 4 got its own box picture (P.boxYou) with data-hi cues, so reduced motion shows the still outline; the
+  "4 · Do" indent was main's centred flex column, fixed in the unit (sections and key blocks stretch); "ṁ at V₀" moved clear of the box.
+- After round 4 (7.4): the Do's inflow arrow drawn whole to the speed scale, its labels spaced, and the met state solid with an
+  outline; one invisible frame for the engine pictures, so the player's crop gives them one viewBox and the engine stays put;
+  P.end to scale (square side ∝ √ṁ, each label under its own square, both speeds right of their tips, w 480); cues for the
+  runway (step 5) and wake (step 12) sentences; a thin flight-direction arrow; "fuel" points at the core; the net bar taller;
+  a zero line for the pressure bars, P₀ in a neutral grey; the home's header and parts strip full width; the Watch pill padded.
+- After round 5 (7.8; not re-scored, the cap): the pressure extra drawn as its own segment with a leader, lit at sentence 3;
+  labels clear of the zero line; a leader from the core label to the core jet; the jets lit on "each jet gets its own gross
+  term"; P.sum's stubs only where clear of a label; the Do's added speed (Vj − V₀) drawn heavier; the net force in the box
+  pictures in the net style; P.end's headline larger (its row labels stay 27 px: 23 px fails the 14 px floor at 390); the
+  reset link flush with the column.
+
+Bar 8 on every axis: reached on hierarchy, consistency, states and motion in round 5; polish was 7 before the round-5 fixes.
+Not fixed, owner or shared: net thrust shown as 40.1 kN (hook) and 40.05 kN (P.end, Do), a wording call; picture labels near
+13–15 px at 390 are bound by the frozen label lengths; the unit home has no "up next" tile marker (§13), same as m1's template.
 
 Shared or template (B), filed as KCRs in the PR:
 - No voice-fallback notice.

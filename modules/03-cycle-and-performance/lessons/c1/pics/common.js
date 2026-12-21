@@ -16,6 +16,7 @@ svg.c1.c1 .k{fill:var(--tri-2,var(--ink-2))}
 svg.c1.c1 .n{fill:var(--tri-1,var(--ink))}
 svg.c1.c1 .sm{font-size:22px}
 svg.c1.c1 .big{font-size:27px}
+svg.c1.c1 .hd{font-size:34px;font-weight:600}   /* a picture's headline, above its 27 px row labels */
 svg.c1.c1 .case{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:3;stroke-linejoin:round}
 svg.c1.c1 .core{fill:var(--stage-raise,var(--surface));stroke:var(--tri-2,var(--ink-2));stroke-width:2}
 svg.c1.c1 .fan{stroke:var(--tri-2,var(--ink-2));stroke-width:4;stroke-dasharray:2 5}
@@ -48,6 +49,7 @@ svg.c1.c1 .dir{stroke:var(--tri-2,var(--ink-2));fill:var(--tri-2,var(--ink-2))}
 svg.c1.c1 text.dir{stroke:var(--stage,var(--surface))}
 svg.c1.c1 .amb{fill:var(--tri-3,var(--ink-3));stroke:none}
 svg.c1.c1 .okline{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:3}
+svg.c1.c1 line.added{stroke-width:8;stroke-linecap:butt}   /* the Do: the speed added above V₀, the part that makes thrust */
 svg.c1.c1 .zero{stroke:var(--tri-1,var(--ink));stroke-width:2}</style>`;
 /* a part the voice draws in (data-at) or points at (data-hi): the player owns the timing (player.js cuePic) */
 const cue = (at, hi, h) => at == null && hi == null ? h : `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
