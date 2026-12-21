@@ -179,7 +179,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(-
 .phone #sheet.dragging{transition:none}
 .rm #sheet{transition:none!important}
 #sheet :focus-visible{outline:2px solid var(--s-focus);outline-offset:2px}
-.grab{display:none;height:44px;flex:none;place-items:center;touch-action:none;cursor:grab}
+.grab{display:none;height:44px;margin:-11px 0;position:relative;z-index:1;flex:none;place-items:center;touch-action:none;cursor:grab} /* a 44 px handle over the same 22 px of sheet: it straddles the sheet edge */
 .phone .grab{display:grid}
 .grab i{width:40px;height:4px;border-radius:2px;background:var(--s-line)}
 #colTab{display:none}
@@ -517,12 +517,12 @@ canvas.sg{width:100%;height:180px;border-radius:12px;display:block;background:#0
 .ptl .ico{width:18px;height:18px;margin-left:auto;align-self:center;flex:none;color:var(--s-ink-2)}
 .ptl[aria-expanded=true] .ico{transform:rotate(180deg)}
 .segbar{display:flex;gap:4px;padding:2px 0 10px}
-.segbar .sg{flex:1;height:44px;display:flex;align-items:center;padding:0;min-width:0}
+.segbar .sg{flex:1;height:44px;margin:-10px 0;display:flex;align-items:center;padding:0;min-width:0} /* 44 px parts in the same 24 px of bar */
 .segbar .sg i{display:block;width:100%;height:4px;border-radius:2px;background:var(--s-line);transition:background .2s}
 .segbar .sg.seen i{background:var(--s-ink-3)}
 .segbar .sg.cur i{background:var(--accent);height:6px}
 .segbar.d{max-width:560px;padding:0 0 6px}
-.segbar.d .sg{height:10px}
+.segbar.d .sg{height:10px;margin:0}
 .plist{display:grid;gap:2px;padding:0 0 8px}
 .plist[hidden]{display:none}
 .pli{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;border-radius:10px;font:500 16px/20px var(--f-ui);color:var(--s-ink);text-align:left}
