@@ -23,8 +23,8 @@ P.power = P.svg(460, 300, `Ten kilograms of air arrive at the fan: ${f(T.BPR)} g
 const CARS = (() => {
   const n = Math.round(T.cars / 10), per = 13, car = (x, y) => `<path d="M${x} ${y + 9}h20v-5l-4-4h-11l-4 4h-1z" class="carp"/><circle cx="${x + 5}" cy="${y + 10}" r="2.2" class="ln2"/><circle cx="${x + 15}" cy="${y + 10}" r="2.2" class="ln2"/>`;
   const icons = Array.from({ length: n }, (_, i) => `<g class="cr r${Math.floor(i / per)}">${car(30 + (i % per) * 26, 60 + Math.floor(i / per) * 24)}</g>`).join('');
-  return `<g data-at="0"><text x="30" y="36" class="mid">${f(T.MW, 1)} MW ≈ ${f(T.cars10)} cars</text>${icons}<text x="30" y="186" class="k sm">each icon: 10 car engines at full power</text></g>
-  <g data-at="1"><rect x="300" y="222" width="70" height="40" rx="6" class="metal"/>${[314, 328, 342, 356].map(x => `<line x1="${x}" y1="228" x2="${x - 6}" y2="256" class="ln2"/>`).join('')}<text x="306" y="290" class="sm">turbines</text><path d="M296 242H150" class="a" marker-end="url(#t1ah)"/><text x="120" y="218" class="a sm">pay for the squeezing</text></g>
+  return `<g data-at="0"><text x="30" y="36" class="mid">${f(T.MW, 1)} MW ≈ ${f(T.cars10)} cars</text>${icons}<text x="30" y="200" class="k sm">each icon: 10 car engines at full power</text></g>
+  <g data-at="1"><rect x="300" y="222" width="70" height="40" rx="6" class="metal"/>${[314, 328, 342, 356].map(x => `<line x1="${x}" y1="228" x2="${x - 6}" y2="256" class="ln2"/>`).join('')}<text x="306" y="290" class="sm">turbines</text><path d="M296 250H150" class="a" marker-end="url(#t1ah)"/><text x="120" y="230" class="a sm">pay for the squeezing</text></g>
   <g data-at="2"><text x="30" y="250" class="hot">→ ${f(T.T3C)} °C</text></g>`;
 })();
 P.cars = P.svg(460, 300, `${f(T.MW, 1)} megawatts is about ${f(T.cars10)} family car engines at full power. The turbines, behind the fire, pay for it; the work shows up in the air as ${f(T.T3C)} °C.`, CARS,
@@ -33,13 +33,13 @@ P.cars = P.svg(460, 300, `${f(T.MW, 1)} megawatts is about ${f(T.cars10)} family
 /* HOT DAY. Two thermometers, to scale in °C: a standard day and a hot day, each with the same rise (the same work).
    0: the two days. 1: the hot day's exit, unknown until answered. */
 const HOT = (() => {
-  const y0 = 250, k = 190 / 700, Y = c => (y0 - c * k).toFixed(1);
-  const col = (x, inC, outC, lab, q) => `<rect x="${x - 7}" y="${Y(700)}" width="14" height="${190}" rx="7" class="metal"/><rect x="${x - 3.5}" y="${Y(outC)}" width="7" height="${(outC * k).toFixed(1)}" style="fill:var(--temp-3)"/><rect x="${x - 3.5}" y="${Y(inC)}" width="7" height="${(inC * k).toFixed(1)}" style="fill:var(--temp-1)"/>
-    <line x1="${x + 14}" y1="${Y(inC)}" x2="${x + 14}" y2="${Y(outC)}" class="a" marker-end="url(#t1ah)"/><text x="${x + 22}" y="${(+Y((inC + outC) / 2) + 6).toFixed(1)}" class="a sm">same rise</text>
-    <text x="${x - 30}" y="${y0 + 32}" class="sm">${lab}</text><text x="${x - 36}" y="${(+Y(inC) + 6).toFixed(1)}" class="cold sm" text-anchor="end">${f(inC)} °C in</text>${q}`;
+  const y0 = 250, k = 190 / (T.thHi - T.thLo), Y = c => (y0 - c * k).toFixed(1);
+  const col = (x, inC, outC, lab, q) => `${P.thermo(x, y0, 190, T.K0 + outC)}
+    <line x1="${x + 30}" y1="${Y(inC)}" x2="${x + 30}" y2="${Y(outC)}" class="a" marker-end="url(#t1ah)"/><text x="${x + 38}" y="${(+Y((inC + outC) / 2) + 6).toFixed(1)}" class="a sm">same rise</text>
+    <text x="${x - 30}" y="${y0 + 46}" class="sm">${lab}</text><text x="${x - 36}" y="${(+Y(inC) + 6).toFixed(1)}" class="cold sm" text-anchor="end">${f(inC)} °C in</text>${q}`;
   return `<g data-at="0">${col(110, T.T2C, T.T3C, `${f(T.T2C)} °C day`, `<text x="${110 - 36}" y="${(+Y(T.T3C) + 6).toFixed(1)}" class="hot sm" text-anchor="end">${f(T.T3C)} °C</text>`)}
-    ${col(330, T.hotC, T3hotC, `${f(T.hotC)} °C day`, '')}</g>
-  <g data-at="1"><text x="${330 - 36}" y="${(+Y(T3hotC) + 6).toFixed(1)}" class="hot sm q" text-anchor="end">?</text><text x="${330 - 36}" y="${(+Y(T3hotC) + 6).toFixed(1)}" class="hot sm ans q1" text-anchor="end">${f(T3hotC)} °C</text></g>`;
+    ${col(310, T.hotC, T3hotC, `${f(T.hotC)} °C day`, '')}</g>
+  <g data-at="1"><text x="${310 - 36}" y="${(+Y(T3hotC) + 6).toFixed(1)}" class="hot sm q" text-anchor="end">?</text><text x="${310 - 36}" y="${(+Y(T3hotC) + 6).toFixed(1)}" class="hot sm ans q1" text-anchor="end">${f(T3hotC)} °C</text></g>`;
 })();
 P.hotday = P.svg(460, 300, `Two thermometers: a ${f(T.T2C)} °C day and a ${f(T.hotC)} °C day. The compressor adds the same rise on both. The standard day leaves at ${f(T.T3C)} °C; the hot day’s exit is the question.`, HOT,
   { done: `Same rise on both days: the ${f(T.T2C)} °C day leaves at ${f(T.T3C)} °C, the ${f(T.hotC)} °C day at ${f(T3hotC)} °C.`, css: `.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}main:has(.ask .go:not([hidden])) .q{display:none}` });

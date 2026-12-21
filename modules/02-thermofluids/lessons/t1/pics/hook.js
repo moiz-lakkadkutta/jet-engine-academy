@@ -18,7 +18,7 @@ P.pump = P.svg(460, 300, 'A bicycle pump connected to a tyre. The piston pushes 
     <path d="M152 222q-8-12 0-24t0-24M244 222q8-12 0-24t0-24" class="hot" style="fill:none;stroke:var(--temp-3);stroke-width:2.5"/><text x="96" y="236" class="hot">hot</text></g>
   <g data-at="2"><text x="300" y="72" class="big">?</text><text x="282" y="104" class="k">no flame</text></g>`,
   { defs: '<linearGradient id="t1glow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--temp-3)"/><stop offset="1" style="stop-color:var(--temp-3);stop-opacity:0"/></linearGradient>',
-    css: `.pst{animation:t1pst 1.2s ease-in-out infinite}.air{transform-box:view-box;transform-origin:198px 252px;animation:t1air 1.2s ease-in-out infinite}
+    css: `.pst{animation:t1pst 1.2s ease-in-out 4.5 both}.air{transform-box:view-box;transform-origin:198px 252px;animation:t1air 1.2s ease-in-out 4.5 both}
   @keyframes t1pst{0%,100%{transform:translateY(0)}50%{transform:translateY(74px)}}@keyframes t1air{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
   @media (prefers-reduced-motion:reduce){.pst{transform:translateY(37px)}}` });
 
@@ -32,15 +32,16 @@ const ENG = (() => {
   return `<line x1="20" y1="200" x2="440" y2="200" class="dash"/><text x="22" y="222" class="k sm">axis</text>
   <g data-at="0"><path d="M40 70L40 168L230 150L230 118Z" fill="url(#t1band0)" class="bandc"/><path d="${cas}" class="ln"/><path d="${hub}" class="ln"/>${rows.map(blade).join('')}
     <path d="M230 118L320 118L320 150L230 150" class="ln"/><path d="M320 118L420 96M320 150L420 160" class="ln"/>${[340, 362, 384, 406].map(x => `<line x1="${x}" y1="${(118 - (x - 320) * .22 + 3).toFixed(1)}" x2="${x}" y2="${(150 + (x - 320) * .1 - 3).toFixed(1)}" class="ln2"/>`).join('')}
-    <text x="62" y="58" class="k">compressor</text><text x="238" y="106" class="k">combustor</text><text x="356" y="88" class="k">turbine</text>
+    <text x="84" y="58" class="k">compressor</text><text x="238" y="106" class="k">combustor</text><text x="356" y="88" class="k">turbine</text>
     <text x="0" y="56" class="cold">${f(T.T2C)} °C</text><line x1="0" y1="190" x2="36" y2="190" class="ln2" marker-end="url(#t1ah)"/><text x="0" y="182" class="k sm">air</text></g>
-  <g data-at="1"><path d="M150 230L130 280M300 230L320 280M110 280L340 280" class="ln2"/><text x="350" y="276" class="k sm">test stand, take-off power</text></g>
+  <g data-at="1"><path d="M150 230L134 270M300 230L316 270M110 270L340 270" class="ln2"/><text x="60" y="298" class="k sm">test stand, take-off power</text></g>
   <g data-at="2"><line x1="232" y1="66" x2="232" y2="132" class="a"/><circle cx="232" cy="134" r="4.5" style="fill:var(--ink)"/><text x="222" y="80" class="a" text-anchor="end">probe</text></g>
   <g data-at="3"><path d="M40 70L40 168L230 150L230 118Z" fill="url(#t1band)" opacity=".75"/><text x="242" y="58" class="big hot">${f(T.T3C)} °C</text></g>
-  <g data-at="4"><path d="M262 145c-6-10 2-16 6-24 2 8 8 10 6 18 4-4 4-8 3-12 6 6 8 14 4 18z" style="fill:var(--temp-4)"/><text x="244" y="186" class="k sm">fire: still ahead</text></g>`;
+  <g data-at="4"><path d="M262 145c-6-10 2-16 6-24 2 8 8 10 6 18 4-4 4-8 3-12 6 6 8 14 4 18z" style="fill:var(--temp-4)"/><text x="200" y="186" class="k sm">fire: still ahead</text></g>`;
 })();
 P.engine = P.svg(460, 300, `ESN 011’s core cut open on the test stand: compressor, combustor, turbine. A probe behind the last compressor blade reads ${f(T.T3C)} °C; the air came in at ${f(T.T2C)} °C, and the flame is further on, in the combustor.`, ENG,
-  { defs: '<linearGradient id="t1band" x1="0" x2="1"><stop offset="0" style="stop-color:var(--temp-1)"/><stop offset=".55" style="stop-color:var(--temp-2)"/><stop offset="1" style="stop-color:var(--temp-3)"/></linearGradient><linearGradient id="t1band0"><stop offset="0" style="stop-color:var(--temp-1);stop-opacity:.25"/></linearGradient>' });
+  { defs: '<linearGradient id="t1band" x1="0" x2="1"><stop offset="0" style="stop-color:var(--temp-1)"/><stop offset=".55" style="stop-color:var(--temp-2)"/><stop offset="1" style="stop-color:var(--temp-3)"/></linearGradient><linearGradient id="t1band0"><stop offset="0" style="stop-color:var(--temp-1);stop-opacity:.25"/></linearGradient>',
+    css: '@media (max-width:600px){svg.t1:has(.bandc) text{font-size:25px}svg.t1:has(.bandc) text.sm{font-size:24px}svg.t1:has(.bandc) text.big{font-size:36px}}' });   /* height-bound on a phone: labels ≥ 14 px on screen */
 
 /* MYTHS. 0: the pump again. 1: where the piston rubs (all along the barrel). 2: where it is hot (the bottom, squeezed most).
    3: a dive tank's thermometer falls from hot to room temperature while the tank stays full. 4: the line that settles it. */

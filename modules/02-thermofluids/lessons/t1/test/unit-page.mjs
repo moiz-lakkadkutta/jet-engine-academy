@@ -1,11 +1,16 @@
 // The t1 unit page: outcomes, textbook map, notation, results, and keyboard-only completion of the Watch questions,
 // a Practise problem and the design task.   node modules/02-thermofluids/lessons/t1/test/unit-page.mjs
-import { chromium, serve, open, UNIT } from './serve.mjs';
-const { srv, BASE } = await serve();
+// Loads the pages by file URL (no server, no port), like m1's test. The lessons gate (tools/qa/qa.mjs lessons --viewport
+// 390|1280) passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS.
+import { pathToFileURL } from 'node:url';
+import { chromium, open, ROOT, UNIT } from './serve.mjs';
+const BASE = pathToFileURL(ROOT).href + '/';
+const VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[process.env.QA_VIEWPORT || '1280'];
+const shot = async (pg, tag) => { if (!fails || !process.env.QA_ARTIFACTS) return; const f = `${process.env.QA_ARTIFACTS}/t1-unit-page-${tag}.png`; await pg.screenshot({ path: f, fullPage: true }).catch(() => {}); console.log('screenshot: ' + f); };
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const b = await chromium.launch();
 try {
-  const { page: pg, ctx, errors } = await open(b, BASE, UNIT + 'index.html');
+  const { page: pg, ctx, errors } = await open(b, BASE, UNIT + 'index.html', VP);
   const T = await pg.evaluate(() => ({ T3C: LP.f(T1.T3C), MW: LP.f(T1.MW, 1), wBest: T1.wBest, w: T1.w, cp: T1.cp, T2C: T1.T2C, hotC: T1.hotC, wMax: T1.wMax, wMaxStd: T1.wMaxStd }));
   ok((await pg.textContent('#lede')).includes(`${T.T3C} °C`) && (await pg.textContent('#lede')).includes(`${T.MW} MW`), 'the hook in the lede is bound to calc (T3 and the power)');
   ok(await pg.locator('#outcomes').count() === 1 && !(await pg.locator('#outcomes').getAttribute('open')), 'outcomes block present and closed');
@@ -69,10 +74,10 @@ try {
   ok(await pg.evaluate(() => !!document.activeElement.closest('.endcard')), 'design task: focus moves to the way on');
   ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
-  await ctx.close();
+  await shot(pg, 'index'); await ctx.close();
 
   /* the Watch's questions, keyboard only: the guess (step 3), the formula (step 10), the number (step 11) */
-  const { page: w, ctx: c2, errors: e2 } = await open(b, BASE, UNIT + 'watch.html?mute#step=3');
+  const { page: w, ctx: c2, errors: e2 } = await open(b, BASE, UNIT + 'watch.html?mute#step=3', VP);
   await w.waitForFunction(() => window.__lesson);
   await w.focus('.ask button'); await w.keyboard.press('Tab'); await w.keyboard.press('Enter');
   ok(await w.isVisible('.ask .go'), 'Watch step 3: the guess answered by keyboard, Continue shown');
@@ -82,7 +87,7 @@ try {
   await w.focus('.ask input'); await w.keyboard.type('cp*(T2-T1)'); await w.keyboard.press('Enter'); await w.waitForTimeout(200);
   ok(await w.isVisible('.ask .go'), 'Watch step 10: the formula typed and checked by keyboard');
   ok(!e2.length, 'Watch: no page errors' + (e2.length ? ': ' + e2.join('; ') : ''));
-  await c2.close();
+  await shot(w, 'watch'); await c2.close();
 } catch (e) { fails++; console.log('FAIL (the test threw) ' + String(e.message).split('\n')[0]); }
-await b.close(); srv.close();
+await b.close();
 console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);

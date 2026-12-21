@@ -13,3 +13,4 @@
 | Round 3 fixes: two-sided hand check in the Do, cp = 1 named on every step, harder nozzle question, larger picture labels | 20:33 | 20:47 | 14 | tools/test.mjs exit 0 (36 ok); cues 31; unit page; frames 37 |
 | Targeted re-check (P6, P2) and its fixes | 20:50 | 20:56 | — | rows 66–68 FIXED; rows 89–92 |
 | Design score, #48 gate, rebase, owner sign-off and the 650 edit | — | 23:49 | — | qa lessons 390 and 1280: 3 passed each; tools/test.mjs: only check-planted case 5 (P1b) fails |
+| 2026-12-21 resume: rebase on main f6bbe01 (#56), unit-page test by file URL + QA_VIEWPORT/QA_ARTIFACTS, own-work design re-score (opus), 1 fix round, final score | — | — | about 60 | scores 8/6/6/8/7 → 7/7/7/8/8; qa lessons 390 and 1280 green; tools/test.mjs: new-unit self-test hard-codes the unit count (kit change request) |

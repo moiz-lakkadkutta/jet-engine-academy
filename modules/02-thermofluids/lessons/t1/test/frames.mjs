@@ -10,7 +10,7 @@ const shot = async (name, url, o, act) => { const { page, ctx, errors } = await 
 for (const [w, h] of [[390, 844], [1280, 800]]) for (const dark of [false, true]) {
   const tag = `${w}-${dark ? 'dark' : 'light'}`;
   await shot(`home-${tag}`, UNIT + 'index.html', { width: w, height: h, dark });
-  for (const n of [1, 2, 6, 8, 9, 11, 13]) await shot(`watch-s${n}-${tag}`, UNIT + `watch.html?mute#step=${n}`, { width: w, height: h, dark, wait: 3500 }, async p => { await p.waitForFunction(() => window.__lesson); });
+  for (const n of [1, 2, 6, 8, 9, 11, 13, 14]) await shot(`watch-s${n}-${tag}`, UNIT + `watch.html?mute#step=${n}`, { width: w, height: h, dark, wait: 3500 }, async p => { await p.waitForFunction(() => window.__lesson); });
 }
 await shot('watch-s11-answered-1280-dark', UNIT + 'watch.html?mute#step=11', { width: 1280, height: 800, dark: true }, async p => { await p.waitForFunction(() => window.__lesson); await p.fill('.ask input', '614.2'); await p.keyboard.press('Enter'); });
 await shot('watch-s2-reduced-motion-1280', UNIT + 'watch.html?mute#step=2', { width: 1280, height: 800, reduce: true, wait: 200 }, async p => { await p.waitForFunction(() => window.__lesson); await p.click('#play'); await p.waitForFunction(() => [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on')) === 2, null, { timeout: 15000 }); });

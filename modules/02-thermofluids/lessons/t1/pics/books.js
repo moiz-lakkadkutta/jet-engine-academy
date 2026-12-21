@@ -22,8 +22,8 @@ P.books = P.svg(460, 300, 'An energy ledger for one kilogram of air passing thro
 P.flow = P.svg(460, 300, 'Inside a duct, a parcel of air whose molecules jiggle (its internal energy u), pushed along by the parcel behind it (the flow work p times v). Together: the enthalpy h = u + pv.', `
   <g data-at="0">${P.parcel(240, 120, 80, 'jig')}<text x="228" y="252">u: molecules</text><text x="228" y="276">jiggling</text></g>
   <g data-at="1"><line x1="20" y1="100" x2="440" y2="100" class="ln"/><line x1="20" y1="220" x2="440" y2="220" class="ln2" style="stroke-dasharray:2 0"/><line x1="350" y1="160" x2="430" y2="160" class="ln2" marker-end="url(#t1ah)"/><text x="352" y="148" class="k">flow</text></g>
-  <g data-at="2">${P.parcel(110, 120, 80)}<line x1="192" y1="160" x2="236" y2="160" class="a" marker-end="url(#t1ah)"/><text x="90" y="88" class="a">push: p × v</text></g>
-  <g data-at="3"><path d="M110 60q0-14 14-14h182q14 0 14 14" class="ln2"/><text x="160" y="34" class="lg">enthalpy h</text></g>`,
+  <g data-at="2">${P.parcel(110, 120, 80)}<line x1="192" y1="160" x2="236" y2="160" class="a" marker-end="url(#t1ah)"/><text x="90" y="80" class="a">push: p × v</text></g>
+  <g data-at="3"><path d="M110 46q0-14 14-14h182q14 0 14 14" class="ln2"/><text x="160" y="22" class="lg">enthalpy h</text></g>`,
   { css: `.jig .mol{animation:t1jig .35s steps(2) 12}.jig .mol:nth-child(odd){animation-duration:.27s}@keyframes t1jig{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}100%{transform:translate(-2px,2px)}}` });
 
 /* Δh = cp ΔT. 0: the work, as a stack of blocks, beside a thermometer. 1: cp is about 1 kJ per kg per K. 2: block by block,
@@ -78,5 +78,5 @@ P.nozzle = P.svg(380, 260, 'A nozzle: slow, warm air comes in; there is no shaft
   <g data-at="2"><line x1="304" y1="130" x2="376" y2="130" class="a spd" style="stroke-width:5" marker-end="url(#t1ah)"/><text x="250" y="250" class="lg">fast</text></g>
   <g class="ans q1">${P.thermo(255, 160, 50, 305, { max: T.thWarm })}<text x="300" y="250" class="lg">, colder</text></g>`,
   { done: 'A nozzle: slow, warm air comes in; with no shaft and no heater, the air leaves much faster and colder. The enthalpy it gives up becomes speed.',
-    css: `.spd{animation:t1spd .9s linear infinite}@keyframes t1spd{from{transform:translateX(-6px)}to{transform:translateX(6px)}}.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}` });
+    css: `.spd{animation:t1spd .9s linear 6 both}@keyframes t1spd{from{transform:translateX(-6px)}to{transform:translateX(6px)}}.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}` });
 })();
