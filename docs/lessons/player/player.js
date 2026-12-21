@@ -698,7 +698,7 @@ function start() {
     const refused = e => { if (a !== clip || my !== sayTok) return; if (!(ROOT && e && e.name === 'NotAllowedError')) return fail(); hush(); playing = false; syncPlay(); voiceEvent('blocked'); };
     a.ontimeupdate = () => { const k = at(); if (k !== on) renderCaption(text, on = k); };
     a.onended = () => { if (a !== clip || my !== sayTok) return; clip = null; renderCaption(text); done(); };
-    a.onerror = fail; renderCaption(text, on = 0); a.play().catch(refused);
+    a.onerror = fail; renderCaption(text, on = 0); a.play().then(() => voiceEvent('playing'), refused);
   }
 
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */

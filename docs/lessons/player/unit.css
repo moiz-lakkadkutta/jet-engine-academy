@@ -70,7 +70,7 @@ body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--
 @media (max-width:599.98px){
   .u-main{display:block}
   .u-stage{position:fixed;top:var(--bar-h);left:0;right:0;bottom:calc(var(--u-sheet-h,50vh) - var(--r-l));padding:var(--sp-3) var(--sp-4) calc(var(--r-l) + var(--sp-3))}
-  .u-sheet{position:fixed;left:0;right:0;bottom:0;height:var(--u-sheet-h,50vh);max-height:calc(100dvh - var(--bar-h));border-left:0;border-top:var(--s-border);border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.35);transition:height var(--t-sheet) var(--ease-out)}
+  .u-sheet{position:fixed;left:0;right:0;bottom:0;height:var(--u-sheet-h,50vh);max-height:calc(100dvh - var(--bar-h));border-left:0;border-top:var(--s-border);border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.35),0 50vh 0 0 var(--sheet)}
   .u-sheet.u-drag{transition:none}
   .u-handle{display:grid;place-items:center;flex:none;width:var(--ctl-h);height:var(--ctl-h);margin:-4px auto -8px;border:0;background:none;cursor:grab;touch-action:none;border-radius:var(--r-s)}
   .u-handle span{display:block;width:36px;height:4px;border-radius:2px;background:var(--s-ink-3)}
@@ -332,5 +332,92 @@ body[data-route="do"]:not(.u-model) .u-stagecap{position:absolute;width:1px;heig
 /* a panel is the sheet's width: it never covers the stage */
 @media (min-width:600px){.u-panel{width:var(--u-sheet-w)}}
 /* phone Watch: a two-line caption leaves the picture room */
-@media (max-width:599.98px){.u-cap p{--capl:2}.u-lesson .row .keys-hint{display:none}}
+@media (max-width:599.98px){.u-lesson .keys-hint{display:none}}
 .u-page .u-handle,.u-sheet.dragging,.u-page.dragging .u-stage{user-select:none;-webkit-user-select:none}
+/* ---- round-3 design review ---- */
+/* captions: whole lines only, never a line faded or cut at the edge; the sentence being spoken in --ink, the rest --ink-2 */
+.u-cap p{-webkit-mask-image:none;mask-image:none}
+.u-cap .s{transition:color var(--t-fast) var(--ease-out)}
+/* the "In the hangar" and real-event card kicker: --ink-2, never the accent (§13 card anatomy; §1 accent rule) */
+.u-page .card .kick{color:var(--ink-2)}
+/* the Watch on the sheet: [‹ Play ›  n / N], the question, then one row of settings, one row of quiet links, the chapters */
+.u-lesson .row{flex-wrap:nowrap}
+.u-lesson .row #play{flex:1 1 auto;min-width:0}
+.u-opts{order:3;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.u-opts > label:has(#rate){min-height:var(--ctl-h);display:inline-flex;align-items:center;gap:6px;padding:0 var(--sp-2) 0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);font-size:var(--fs-min);color:var(--s-ink-2);cursor:pointer}
+.u-opts > label:has(#rate):hover{background:var(--tile)}
+.u-opts select{min-height:36px;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);font-weight:600;padding:0 2px;cursor:pointer;font-variant-numeric:tabular-nums}
+.u-opts .keys-hint{flex-basis:100%;font-size:var(--fs-min);color:var(--s-ink-3)}
+/* a switch: outline when off; when on, the selected look (a 2 px accent border) plus a ✓ and bold, never colour alone */
+.u-page .u-toggle{min-height:var(--ctl-h);padding:0 var(--sp-3);font-size:var(--fs-min);font-weight:500;color:var(--s-ink-2);gap:6px}
+.u-page .u-toggle::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--s-ink-3);box-sizing:border-box;flex:none}
+.u-page .u-toggle[aria-pressed="true"]{border:2px solid var(--accent);padding:0 calc(var(--sp-3) - 1px);color:var(--s-ink);font-weight:600}
+.u-page .u-toggle[aria-pressed="true"]::before{content:"✓";border:0;width:14px;height:14px;line-height:14px;text-align:center;font-size:13px;font-weight:700;color:var(--s-ink)}
+.u-page .u-toggle:disabled,.u-page .u-toggle[aria-pressed="true"]:disabled{opacity:1;color:var(--s-ink-3);border:var(--s-border);padding:0 var(--sp-3);font-weight:500;cursor:default}
+.u-page .u-toggle[aria-pressed="true"]:disabled::before{color:var(--s-ink-3)}
+.u-novoice .u-lesson #u-voice-t{display:none}
+/* the quiet links: Explain again, Transcript, Symbols */
+.u-lesson > header{order:4;gap:0 var(--sp-4)}
+.u-lesson > header .u-again{min-height:var(--ctl-h);margin:0;padding:0;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:var(--r-s)}
+.u-lesson > header .u-again:disabled{color:var(--s-ink-3);text-decoration:none;cursor:default}
+/* chapters: a list of rows, the current one marked as selected (accent bar, bold, aria-current) */
+.u-lesson > nav.chapters{order:5;display:grid;gap:0;border-top:var(--s-border);margin-top:var(--sp-2)}
+.u-lesson > nav.chapters::before{content:"Chapters";display:block;padding:var(--sp-3) 0 var(--sp-1);font-size:var(--fs-min);color:var(--s-ink-2)}
+.u-lesson > nav.chapters button,.u-lesson > nav.chapters button[aria-current="true"]{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:var(--ctl-h);max-width:none;margin:0;padding:0 var(--sp-3);border:0;border-bottom:var(--s-border);border-radius:0;background:none;box-shadow:none;color:var(--s-ink-2);font:inherit;font-size:var(--fs-body);font-weight:400;text-align:left;white-space:normal;cursor:pointer;position:relative}
+.u-lesson > nav.chapters button:hover{background:var(--tile);color:var(--s-ink)}
+.u-lesson > nav.chapters button[aria-current="true"]{color:var(--s-ink);font-weight:600}
+.u-lesson > nav.chapters button[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--accent)}
+.u-lesson > nav.chapters button:focus-visible{box-shadow:inset var(--focus-ring)}
+/* the part rows on the unit home: 56 px, and a done part's ✓ in full ink */
+.u-prow{min-height:56px;padding:4px var(--sp-1);line-height:1.35}
+.u-prow .t{gap:2px}
+.u-prow .n:not(:empty){font-variant-numeric:tabular-nums}
+.u-plist li:has(.vh) .u-prow .n{color:var(--s-ink);font-family:var(--f-ui);font-weight:700;font-size:var(--fs-body)}
+/* the sheet's handle: its focus ring inside its own box, never clipped at full height */
+.u-page .u-handle:focus-visible{box-shadow:inset var(--focus-ring)}
+/* the settings: a 2 × 2 grid of equal pills (speed, captions, voice, auto) */
+.u-opts{display:grid;grid-template-columns:1fr 1fr}
+.u-opts > label:has(#rate){justify-content:space-between}
+.u-opts .u-toggle{width:100%;justify-content:flex-start}
+/* a phone keeps the picture large: two caption lines with the voice on; with the voice off the caption is the lesson, four */
+@media (max-width:599.98px){.u-cap p{--capl:2}body:has(#voice:disabled) .u-cap p,body:has(#voice:not(:checked)) .u-cap p{--capl:4}}
+.u-opts .keys-hint{grid-column:1/-1}
+@media (max-width:599.98px){body:has(#voice:disabled) .u-cap p,body:has(#voice:not(:checked)) .u-cap p{--capl:3}}
+/* the design task's model: the speed slider on its own row, the four steppers under it with the value between them */
+.u-page .item.design .slider{display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"lab lab lab lab lab" "rng rng rng rng rng" "m10 m1 out p1 p10" "live live live live live";gap:var(--sp-2);align-items:center;margin-bottom:var(--sp-4);font-weight:600;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-l);border:var(--s-border);background:var(--surface)}
+.u-page .item.design .slider > label{grid-area:lab;font-size:var(--fs-min);color:var(--s-ink-2);font-weight:500}
+.u-page .item.design .slider > input[type=range]{grid-area:rng;order:0;width:100%;flex:none}
+.u-page .item.design .slider > [data-d="-10"]{grid-area:m10}.u-page .item.design .slider > [data-d="-1"]{grid-area:m1}
+.u-page .item.design .slider > [data-d="1"]{grid-area:p1}.u-page .item.design .slider > [data-d="10"]{grid-area:p10}
+.u-page .item.design .slider > output{grid-area:out;justify-self:center;text-align:center;min-width:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--fs-body);color:var(--s-ink)}
+.u-page .item.design .slider > .live{grid-area:live;font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink);font-weight:500}
+.u-page .item.design .slider > .live:empty{display:none}
+.u-page .item .slider .mini{min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--sheet);color:var(--s-ink);font:inherit;font-family:var(--f-mono);font-size:var(--fs-min);font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:none}
+.u-page .item .slider .mini:hover{background:var(--tile)}
+/* the range: a thin track in the sheet's line colour, a 24 px ink thumb; the focus ring on the thumb's row only for keyboards */
+.u-page .item input[type=range]{-webkit-appearance:none;appearance:none;height:var(--ctl-h);background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:var(--r-pill)}
+.u-page .item input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--s-line)}
+.u-page .item input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--s-line)}
+.u-page .item input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--s-ink);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--s-ink)}
+.u-page .item input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--s-ink);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--s-ink)}
+.u-page .item input[type=range]:focus{box-shadow:none}
+.u-page .item input[type=range]:focus-visible{box-shadow:var(--focus-ring)}
+/* the readouts: a passing row is outlined in ink and keeps its ✓ in words; never the accent */
+.u-page .item.design .rd.ok{box-shadow:inset 0 0 0 1px var(--s-ink);font-weight:600}
+.u-page .item.design .rd.no{box-shadow:none}
+/* a saved prediction: its button steps back to a quiet, done look (the model is the next thing) */
+.u-page .item.design form.predict .btn.primary:disabled{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line);opacity:1}
+/* the phone's Do: the model's words are on the sheet; the stage keeps its room for the triangle (the caption is still read) */
+@media (max-width:599.98px){body[data-route="do"].u-model .u-stagecap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* skills: a list of rows, as the chapters are; the current one marked as selected (accent bar, bold, aria-current) */
+.u-page .item .skillnav{display:grid;gap:0;margin-top:var(--sp-5);border-top:var(--s-border)}
+.u-page .item .skillnav > span{display:block;padding:var(--sp-3) 0 var(--sp-1);font-size:var(--fs-min);color:var(--s-ink-2)}
+.u-page .item .skillnav button,.u-page .item .skillnav button[aria-current="true"]{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:var(--ctl-h);margin:0;padding:0 var(--sp-3);border:0;border-bottom:var(--s-border);border-radius:0;background:none;box-shadow:none;color:var(--s-ink-2);font:inherit;font-size:var(--fs-body);font-weight:400;text-align:left;white-space:normal;cursor:pointer;position:relative}
+.u-page .item .skillnav button:hover{background:var(--tile);color:var(--s-ink)}
+.u-page .item .skillnav button[aria-current="true"]{color:var(--s-ink);font-weight:600}
+.u-page .item .skillnav button[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--accent)}
+.u-page .item .skillnav button:focus-visible{box-shadow:inset var(--focus-ring)}
+.u-page .item.design .slider{grid-template-areas:"lab lab out out out" "rng rng rng rng rng" "m10 m1 . p1 p10" "live live live live live"}
+.u-page .item.design .slider > output{justify-self:end;text-align:right;white-space:nowrap}
+.u-page .item.design .slider > input[type=range]{height:36px}
+.u-sheet .u-part *{scroll-margin-top:84px}

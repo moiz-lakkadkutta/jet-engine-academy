@@ -143,14 +143,18 @@ const carry = a => { if (!window.JetCourse || !JetCourse.fragment) return; try {
 [$('#u-back'), $('#u-hub'), $('a', menu)].forEach(a => { carry(a); a.addEventListener('pointerdown', () => carry(a)); a.addEventListener('keydown', e => { if (e.key === 'Enter') carry(a); }); });
 
 /* ---------- notices: one line, dismissible, never a modal (§8 pattern) ---------- */
-const shown = new Set();
+const shown = new Set(), dismissed = new Set(), WATCH_N = ['blocked', 'fallback', 'novoice'], pendingN = {};
 function notice(where, key, html, { once = true } = {}) {
-  if (once && shown.has(key)) return; shown.add(key);
+  /* a voice state belongs to the Watch: kept until the learner is on #watch, then shown there (and again on each return,
+     until dismissed) */
+  if (WATCH_N.includes(key)) { if (dismissed.has(key)) return; pendingN[key] = [where, html]; if (route() !== 'watch') return; }
+  else { if (once && shown.has(key)) return; shown.add(key); }
+  if (WATCH_N.includes(key) && $(`[data-n="${key}"]`)) return $(`[data-n="${key}"]`);
   const box = where === 'stage' && !phone() ? $('#u-snotes') : $('#u-notes');
   $$(`[data-n="${key}"]`, box).forEach(n => n.remove());
   const n = D.createElement('div'); n.className = 'notice' + (box.id === 'u-snotes' ? ' stage' : ''); n.dataset.n = key; n.setAttribute('role', 'status');
   n.innerHTML = `<p>${html}</p><button class="x" type="button" aria-label="Dismiss this notice">×</button>`;
-  $('.x', n).onclick = () => { const f = n.contains(D.activeElement); n.remove(); if (f) (route() === 'watch' ? $('#play') : $('#u-seg a[aria-current], #u-home .btn.primary, #u-scroll a, #u-scroll button'))?.focus(); };
+  $('.x', n).onclick = () => { const f = n.contains(D.activeElement); n.remove(); dismissed.add(key); delete pendingN[key]; if (f) (route() === 'watch' ? $('#play') : $('#u-seg a[aria-current], #u-home .btn.primary, #u-scroll a, #u-scroll button'))?.focus(); };
   box.appendChild(n); return n;
 }
 const dropNotice = key => $$(`[data-n="${key}"]`).forEach(n => n.remove());
@@ -209,23 +213,36 @@ D.addEventListener('jet:lesson-mount', () => {
   const c = $('.caption', root); if (c) { c.classList.add('u-cap'); ws.after(c); }
   const ctl = $('.controls', root), row = $('.row', ctl), tr = $('.track', root);
   if (ctl && tr) ctl.prepend(tr);
-  if (row) ['#prev', '#play', '#next', '#count', 'label:has(#rate)', 'label:has(#cc)', '#again', 'label:has(#voice)', 'label:has(#auto)', '.keys-hint'].forEach(q => { const e = $(q, row); if (e) row.appendChild(e); });
-  ['#lesson-main', 'header', 'nav.chapters'].forEach(q => { const e = $(':scope > ' + q, root); if (e) root.appendChild(e); });
+  if (row) ['#prev', '#play', '#next', '#count'].forEach(q => { const e = $(q, row); if (e) row.appendChild(e); });
+  /* the settings (speed and the three switches) sit in their own row under the question, so a question opens right under
+     Play; "Explain again, slower" joins Transcript and Symbols as a quiet link row */
+  const opts = D.createElement('div'); opts.className = 'u-opts'; opts.id = 'u-opts';
+  if (row) ['label:has(#rate)', 'label:has(#cc)', 'label:has(#voice)', 'label:has(#auto)', '.keys-hint'].forEach(q => { const e = $(q, row); if (e) opts.appendChild(e); });
+  const hd = $(':scope > header', root), again = row && $('#again', row);
+  if (hd && again) { again.classList.remove('btn'); again.classList.add('linkish', 'u-again'); hd.prepend(again); }
+  ['#lesson-main'].forEach(q => { const e = $(':scope > ' + q, root); if (e) root.appendChild(e); });
+  root.appendChild(opts);
+  ['header', 'nav.chapters'].forEach(q => { const e = $(':scope > ' + q, root); if (e) root.appendChild(e); });
   if (ctl) root.prepend(ctl);
   watchMounted = true;
 });
-/* Captions (§13 Controls): a toggle button with aria-pressed, in step with the player's checkbox, which stays the state */
+/* Captions, Voice and Auto (§13 Controls): toggle buttons with aria-pressed and a ✓, in step with the player's checkboxes,
+   which stay the state */
+const TOGGLES = [['cc', 'u-cc', 'Captions'], ['voice', 'u-voice-t', 'Voice'], ['auto', 'u-auto', 'Auto']];
 function ccSync() {
+  TOGGLES.forEach(([c, b]) => { const cb = $('#' + c), bt = $('#' + b); if (!cb || !bt) return;
+    bt.setAttribute('aria-pressed', String(!!cb.checked)); bt.disabled = !!cb.disabled; });
   const cb = $('#cc'), bt = $('#u-cc'); if (!cb || !bt) return;
-  bt.setAttribute('aria-pressed', String(!!cb.checked)); bt.disabled = !!cb.disabled;
   bt.title = cb.disabled ? (body.classList.contains('u-novoice') ? 'With no voice, the captions are the narration' : 'With the voice off, the captions are the narration') : 'Show the words being spoken';
+  const vb = $('#u-voice-t'); if (vb) vb.title = vb.disabled ? 'The voice is off in this browser' : 'Read the lesson aloud';
+  const ab = $('#u-auto'); if (ab) ab.title = 'Move to the next step by itself';
 }
 D.addEventListener('jet:lesson-mount', () => {
-  const cb = $('#cc'); if (!cb) return; const lab = cb.closest('label');
-  const bt = D.createElement('button'); bt.type = 'button'; bt.id = 'u-cc'; bt.className = 'btn u-toggle'; bt.textContent = 'Captions';
-  bt.onclick = () => { if (!cb.disabled) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); } ccSync(); };
-  lab.after(bt); lab.hidden = true;
-  ['#cc', '#voice'].forEach(q => { const e = $(q); if (e) e.addEventListener('change', () => requestAnimationFrame(ccSync)); });
+  TOGGLES.forEach(([c, id, text]) => { const cb = $('#' + c); if (!cb) return; const lab = cb.closest('label');
+    const bt = D.createElement('button'); bt.type = 'button'; bt.id = id; bt.className = 'btn u-toggle'; bt.textContent = text;
+    bt.onclick = () => { if (!cb.disabled) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); } ccSync(); };
+    lab.after(bt); lab.hidden = true;
+    cb.addEventListener('change', () => requestAnimationFrame(ccSync)); });
   ccSync();
 });
 /* reduced motion (§13): the part the voice is on gets a still dashed ring in the accent; the player marks it .lp-hi */
@@ -258,11 +275,13 @@ if (L) L.onStep = (i, ended, n) => {
 };
 /* voice states (§13 "Watch states"): one line on the stage, dismissible */
 if (L) L.onVoice = k => {
-  if (k === 'blocked') notice('stage', 'blocked', 'Your browser paused the voice until you press Play.', { once: false });
+  if (k === 'blocked') { dismissed.delete('blocked'); notice('stage', 'blocked', 'Your browser paused the voice until you press Play.'); }
+  else if (k === 'playing') { dropNotice('blocked'); delete pendingN.blocked; }
   else if (k === 'failed') { const n = notice('stage', 'fallback', 'The recorded voice didn’t load, so your browser’s voice is reading instead. <button type="button" class="link" data-retry>Try the recording again</button>');
-    if (n) $('[data-retry]', n).onclick = () => { n.remove(); window.__lesson && __lesson.replay(); }; }
+    if (n && $('[data-retry]', n)) $('[data-retry]', n).onclick = retry(n); }
   else if (k === 'browser') notice('stage', 'fallback', 'The recorded voice didn’t load, so your browser’s voice is reading instead.');
 };
+function retry(n) { return () => { n.remove(); delete pendingN.fallback; window.__lesson && __lesson.replay(); }; }
 function voiceLoaded() {
   const el = $('#u-voice'); let v = null;
   if (el) try { v = JSON.parse(el.textContent); } catch (e) { console.warn('VOICE_PARSE: the embedded voice did not parse; the browser voice reads instead', e); }
@@ -366,22 +385,38 @@ function apply(fromNav) {
   $('#u-resume').hidden = true;
   if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => LP.crop(wsvg)); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length); }
   else { $('#u-chap').hidden = true; if (!mirror(r)) showFigure(hookSVG); }
-  if (r !== 'watch') ['blocked', 'fallback', 'novoice'].forEach(dropNotice);
+  if (r !== 'watch') WATCH_N.forEach(dropNotice);
+  else WATCH_N.forEach(k => { if (pendingN[k]) { const n = notice(pendingN[k][0], k, pendingN[k][1]); if (k === 'fallback' && n && $('[data-retry]', n)) $('[data-retry]', n).onclick = retry(n); } });
   /* a part that waits behind its start button (the authored page's "Start the check", "Open the design task") opens */
   if (r !== 'home' && r !== 'watch') { const b = $('.mount > button.btn.primary:only-child', SEC[r]); if (b) b.click(); }
   /* focus and scroll: the part's heading, the top of the sheet (§13); after the part's own focus (a practice card puts focus
      in its answer box on the next frame), so the learner starts at the top of the part */
   scroller.scrollTop = 0;
-  const top = () => { scroller.scrollTop = 0; if (!fromNav) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
+  const top = () => { scroller.scrollTop = 0; if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
     if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); } };
   top(); requestAnimationFrame(() => requestAnimationFrame(() => { if (current === r) top(); }));
   if (r === 'watch') { maybeResume(); }
   current = r; lastStatus = s;
-  if (phone() && fromNav && snap === 'peek') setSnap('half');
+  if (phone() && fromNav && snap === 'peek') setSnap('half', true);
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
 addEventListener('hashchange', () => { if (location.hash === '#key') { history.replaceState(null, '', location.pathname + location.search + '#' + (current === 'home' ? '' : current)); openSymbols(); } }, true);
+
+/* Review (§13): a miss links to the lesson that teaches it; the finished check leads on to the next part */
+if (holder.review) {
+  const SKD = window.JetSkills || {};
+  const fixReview = () => {
+    const part = holder.review; if (part.hidden) return;
+    const meta = $('.item .meta', part), k = meta && /Check (\d+) of/.exec(meta.textContent), id = k && (U.pre || [])[+k[1] - 1], sk = id && SKD[id];
+    $$('.item .fb.bad', part).forEach(fb => { if (!sk || !sk.back || $('.u-teach', fb)) return;
+      const p = D.createElement('span'); p.className = 'u-teach'; p.innerHTML = ` Taught in unit ${esc(sk.unit || id.split('.')[0])}: <a href="${esc(sk.back)}">${esc(sk.title)}</a>.`; fb.appendChild(p); });
+    const dn = $('.doneall', part);
+    if (dn && !$('.btn.primary', dn)) { const s = status(), nx = PARTS.find(x => x !== 'review' && !s.done[x]);
+      const p = D.createElement('p'); p.innerHTML = nx ? `<a class="btn primary" href="#${nx}">Continue: ${NAMES[nx]}</a>` : `<a class="btn primary" href="#">Back to the unit</a>`; dn.appendChild(p); }
+  };
+  new MutationObserver(() => requestAnimationFrame(fixReview)).observe(holder.review, { subtree: true, childList: true });
+}
 
 /* progress changes: the parts, the home and the course events */
 const fired = new Set();
@@ -403,20 +438,29 @@ function peekBar() {
   const real = r === 'watch' ? $('#play') : r === 'home' ? $('#u-primary') : $$('.btn.primary', holder[r]).find(b => !b.closest('[hidden]') && !b.disabled);
   go.hidden = !real; if (!real) return;
   go.textContent = real.textContent.trim(); go.disabled = !!real.disabled;
-  go.onclick = () => { if (r === 'watch') { real.click(); peekBar(); return; } setSnap('half'); requestAnimationFrame(() => { const f = real.closest('form'); const i = f && $('input', f); (i || real).focus({ preventScroll: true }); (i || real).scrollIntoView({ block: 'center' }); }); };
+  go.onclick = () => { if (r === 'watch') { real.click(); peekBar(); return; } setSnap('half', true); requestAnimationFrame(() => { const f = real.closest('form'); const i = f && $('input', f); (i || real).focus({ preventScroll: true }); (i || real).scrollIntoView({ block: 'center' }); }); };
 }
 new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
 let snap = 'half', cycleUp = true;
-function setSnap(v) {
+/* the sheet changes height once (one layout), then glides from where it was by transform alone (FLIP); with reduced
+   motion it is at its new height at once */
+function setSnap(v, glide) {
+  const h0 = sheet.getBoundingClientRect().height;
   snap = v; sheet.dataset.snap = v; if (v === 'peek') peekBar();
   const h = $('#u-handle'); h.setAttribute('aria-label', `Sheet at ${v === 'peek' ? 'peek' : v === 'half' ? 'half height' : 'full height'}. Press to change`);
   D.documentElement.style.setProperty('--u-sheet-h', snapPx(v) + 'px');
+  const h1 = sheet.getBoundingClientRect().height, dy = h1 - h0;
+  if (glide && phone() && !RM() && Math.abs(dy) > 1 && sheet.animate) {
+    const t = parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--t-sheet')) || 280;
+    sheet.getAnimations().forEach(a => a.id === 'u-snap' && a.cancel());
+    sheet.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: t, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'u-snap' });
+  }
 }
 const vh = () => innerHeight;
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
 const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(vh() * 0.5) : Math.round(vh() - barH());
-$('#u-handle').onclick = () => { const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n]); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
+$('#u-handle').onclick = () => { const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 /* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
@@ -425,7 +469,7 @@ $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
   const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
-    setSnap(pick); hd.addEventListener('click', ev => ev.stopImmediatePropagation(), { once: true, capture: true }); };
+    setSnap(pick, true); hd.addEventListener('click', ev => ev.stopImmediatePropagation(), { once: true, capture: true }); };
   hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
 addEventListener('resize', () => setSnap(snap));
 setSnap('half');

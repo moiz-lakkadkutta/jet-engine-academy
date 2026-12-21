@@ -49,6 +49,6 @@
   ],
   "units_about": "Unit pages: one self-contained page per lesson unit (kit/DESIGN.md §13), built by tools/build-units.mjs from src (the unit folder) into out. hash: sources (every file in src), out (the built page) and deps (every file outside src the build inlines), recorded with node tools/page-hash.mjs <out>.",
   "units": [
-    { "unit": "m1", "src": "modules/05-turbomachinery/lessons/m1", "out": "modules/05-turbomachinery/units/m1.html", "hash": {"sources": "f535a3491e29dd31bb39e2eb007b2091992ef4ed5e6a00d39af74a8334e8a59d", "out": "c9d8aecb94e1b2cfd2ad12f9027fdec5642704441750971f47cc81a0afbb4336", "deps": "5898fc2525a6e72ce4cc0edb5f2ee6279a06fcf4d1f472ff5e64e547733d18bb"} }
+    { "unit": "m1", "src": "modules/05-turbomachinery/lessons/m1", "out": "modules/05-turbomachinery/units/m1.html", "hash": {"sources": "f535a3491e29dd31bb39e2eb007b2091992ef4ed5e6a00d39af74a8334e8a59d", "out": "988c49d80c038d50553e0a69ed2721742b4f28f6c9f4900ac38df80bec29c0be", "deps": "4ac4891d39350d2d4543946e65bb64f7979c9590fe30d71b9c5050e9d79f4eb1"} }
   ]
 }
