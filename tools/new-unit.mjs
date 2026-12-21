@@ -225,6 +225,11 @@ async function selfTest() {
     const run = (args, c = cap()) => ({ code: main(args, root, c.log, c.err), ...c });
     const brief = (edit = s => s) => { const f = tmp + `/brief-${Math.random().toString(36).slice(2)}.md`; writeFileSync(f, edit(readFileSync(REPO + 'docs/lessons/brief.template.md', 'utf8').replace(/\bm1\b/g, 'm9').replace(/\bm1\./g, 'm9.'))); return f; };
     const good = brief(), dir = 'modules/05-turbomachinery/lessons/m9/';
+    // the lesson count before m9, so the checks below expect one more than this repo has, not a fixed number
+    const counts = s => { const m = /(\d+) lessons \((\d+) under/.exec(s); return m ? { all: +m[1], under: +m[2] } : null; };
+    const base = counts(spawnSync(process.execPath, [root + 'docs/lessons/check.mjs'], { cwd: root, encoding: 'utf8' }).stdout);
+    t(base !== null, 'check.mjs before m9: lessons counted' + (base ? ` (${base.all} lessons, ${base.under} under modules/*/lessons)` : ''));
+    const plusM9 = base ? new RegExp(`\\b${base.all + 1} lessons \\(${base.under + 1} under`) : /^(?!)/;
 
     let r = run(['m9']); t(r.code === 2 && /^NEW_UNIT_USAGE: no --brief/.test(r.er[0]), 'no --brief: usage, exit 2');
     r = run(['m9', '--brief', good, '--bogus']); t(r.code === 2 && /unknown option --bogus/.test(r.er[0]), 'unknown option: usage, exit 2');
@@ -248,7 +253,7 @@ async function selfTest() {
     const chk = spawnSync(process.execPath, [root + 'docs/lessons/check.mjs'], { cwd: root, encoding: 'utf8' });
     const last = chk.stdout.trim().split('\n').pop();
     t(chk.status === 0 && / 0 failures$/.test(last), 'check.mjs on the scaffold: ' + last + (chk.status ? '\n' + chk.stdout.split('\n').filter(l => /^FAIL/.test(l)).slice(0, 8).join('\n') : ''));
-    t(/5 lessons \(2 under/.test(last) && /m9\./.test(chk.stdout), 'check.mjs scanned m9 and noted its unfrozen ids');
+    t(plusM9.test(last) && /m9\./.test(chk.stdout), `check.mjs scanned m9 (one lesson more than before) and noted its unfrozen ids: ${last}`);
     // refuse again without --force; --force swaps it atomically
     r = run(['m9', '--brief', good]); t(r.code === 1 && /^NEW_UNIT_EXISTS/.test(r.er[0]), 'existing unit refused without --force');
     writeFileSync(root + dir + 'marker.txt', 'old');
@@ -275,7 +280,7 @@ async function selfTest() {
       const pl = plan(root, 'm9', { brief: good, force: true }); pl.briefText = readFileSync(good, 'utf8'); const notes = [];
       write(root, pl, render(pl, '2026-12-20'), s => notes.push(s), 'old-rm');
       const left = dots(), ck = spawnSync(process.execPath, [root + 'docs/lessons/check.mjs'], { cwd: root, encoding: 'utf8' });
-      t(!existsSync(root + dir + 'marker.txt') && left.length === 1 && notes.some(n => /could not remove/.test(n)) && ck.status === 1 && /5 lessons \(2 under/.test(ck.stdout) && new RegExp(`FAIL \\[DOT_FOLDER\\].*${left[0]}`).test(ck.stdout),
+      t(!existsSync(root + dir + 'marker.txt') && left.length === 1 && notes.some(n => /could not remove/.test(n)) && ck.status === 1 && plusM9.test(ck.stdout) && new RegExp(`FAIL \\[DOT_FOLDER\\].*${left[0]}`).test(ck.stdout),
         `a leftover ${left[0]} is reported, not scanned as a unit, and fails check.mjs (DOT_FOLDER) until deleted: ${ck.stdout.trim().split('\n').pop()}`);
       for (const d of left) rmSync(lessons + d, { recursive: true, force: true });
     }
