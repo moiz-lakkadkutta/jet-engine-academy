@@ -37,6 +37,14 @@
   const icon = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
 
   /* ------------------------------------------------------------------ prefs and switches */
+  /* storage-off notice: shown once per page view when localStorage is blocked; progress then lasts for this page only */
+  (function storageNote() {
+    let ok = true;
+    try { W.localStorage.setItem('sl-probe', '1'); W.localStorage.removeItem('sl-probe'); } catch (e) { ok = false; }
+    const n = Doc.getElementById('sl-store-note'); if (ok || !n) return;
+    n.hidden = false;
+    n.querySelector('button').onclick = () => { n.hidden = true; const t = Doc.querySelector('#sl-tabs [aria-selected=true]'); if (t) t.focus(); };
+  })();
   const P = SL.params;
   const prefs = Object.assign({ level: 1, introDone: false, hintsSeen: [], motion: null, theme: null }, SL.store.get('prefs', {}));
   const savePrefs = () => SL.store.set('prefs', prefs);
@@ -75,8 +83,8 @@
 
   /* ------------------------------------------------------------------ layout */
   function layoutClass() { return W.innerWidth >= 900 ? 'dock' : 'sheet'; }
-  const DETENT_H = { peek: 148, half: 440 };
-  function sheetH() { return ui.detent === 'full' ? Math.max(300, W.innerHeight - 92) : DETENT_H[ui.detent] || 148; }
+  const DETENT_H = { peek: 176, half: 440 }; /* peek: 148 + 28 px for the 44 px slider row (DESIGN.md --ctl-h) */
+  function sheetH() { return ui.detent === 'full' ? Math.max(300, W.innerHeight - 92) : DETENT_H[ui.detent] || DETENT_H.peek; }
   function applyLayout() {
     const L = layoutClass(), was = ui.layout; ui.layout = L;
     app.dataset.layout = L; app.dataset.theme = ui.theme; app.dataset.level = ui.level; app.dataset.detent = ui.detent;
@@ -566,10 +574,22 @@
     g += `<line x1="${fanless ? ix0 : fx0}" y1="${cy + 0.5}" x2="${nx1}" y2="${cy + 0.5}" stroke="var(--ink-3)" stroke-dasharray="6 3 1 3" stroke-width="1"/>`;
     g += `<g id="sl-pulse"></g>`;
     const active = ui.workbench === 'engine' ? 'engine' : ui.workbench === 'comb' ? 'comb' : ui.part;
-    for (const z of D.STRIP.zones) {
-      const x0 = z.x0 * w, x1 = z.x1 * w, on = z.id === active, none = z.id === 'fan' && fanless;
+    /* hit areas: each zone keeps its drawn span, but its invisible hit rect is at least 46 px wide (over DESIGN.md --ctl-h, 44 px, so rounding never drops it below);
+       narrow zones borrow width from wide ones, in order, so hit rects never overlap */
+    const hits = (() => {
+      const zs = D.STRIP.zones, min = 46, ws = zs.map(z => (z.x1 - z.x0) * w), fixed = ws.map(() => false);
+      if (w >= min * zs.length) for (let pass = 0; pass < zs.length; pass++) {
+        const nFix = fixed.filter(Boolean).length, rest = ws.reduce((a, v, i) => a + (fixed[i] ? 0 : v), 0), k = (w - min * nFix) / rest;
+        let changed = false;
+        ws.forEach((v, i) => { if (!fixed[i] && v * k < min) { fixed[i] = true; changed = true; } });
+        if (!changed) { ws.forEach((v, i) => { ws[i] = fixed[i] ? min : v * k; }); break; }
+      }
+      let x = 0; return ws.map(v => { const r = [x, v]; x += v; return r; });
+    })();
+    for (const [zi, z] of D.STRIP.zones.entries()) {
+      const x0 = z.x0 * w, x1 = z.x1 * w, on = z.id === active, none = z.id === 'fan' && fanless, [hx, hw] = hits[zi];
       const lab = SG.labels && z.id !== 'engine' ? `<text class="zlabel${on ? ' on' : ''}${none ? ' none' : ''}" x="${((x0 + x1) / 2).toFixed(1)}" y="${h + 19}" text-anchor="middle">${esc(none ? 'No fan' : z.label)}</text>` : '';
-      g += `<g class="zone" role="button" tabindex="0" data-zone="${z.id}" aria-label="${z.id === 'engine' ? 'Open the Engine bench' : 'Edit the ' + z.label.toLowerCase()}${on ? ', selected' : ''}"><title>${esc(z.label)}</title>${on ? `<rect x="${x0}" y="0" width="${x1 - x0}" height="${h}" rx="6" fill="#ffffff" fill-opacity=".07"/>` : ''}<rect class="zhit" x="${x0}" y="${Math.min(0, SG.total - 44)}" width="${x1 - x0}" height="${Math.max(44, SG.total)}" fill="transparent"/>${on && z.id !== 'engine' ? `<line x1="${x0 + 3}" y1="${h + 2}" x2="${x1 - 3}" y2="${h + 2}" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>` : ''}${lab}${z.id === 'engine' ? `<path d="M ${x0 + 10} ${cy - 30} l 8 9 l -8 9" stroke="${on ? 'var(--ink)' : 'var(--ink-2)'}" fill="none" stroke-width="${on ? 2 : 1.5}"/>` : ''}</g>`;
+      g += `<g class="zone" role="button" tabindex="0" data-zone="${z.id}" aria-label="${z.id === 'engine' ? 'Open the Engine bench' : 'Edit the ' + z.label.toLowerCase()}${on ? ', selected' : ''}"><title>${esc(z.label)}</title>${on ? `<rect x="${x0}" y="0" width="${x1 - x0}" height="${h}" rx="6" fill="#ffffff" fill-opacity=".07"/>` : ''}<rect class="zhit" x="${hx.toFixed(1)}" y="${Math.min(0, SG.total - 44)}" width="${hw.toFixed(1)}" height="${Math.max(44, SG.total)}" fill="transparent"/>${on && z.id !== 'engine' ? `<line x1="${x0 + 3}" y1="${h + 2}" x2="${x1 - 3}" y2="${h + 2}" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>` : ''}${lab}${z.id === 'engine' ? `<path d="M ${x0 + 10} ${cy - 30} l 8 9 l -8 9" stroke="${on ? 'var(--ink)' : 'var(--ink-2)'}" fill="none" stroke-width="${on ? 2 : 1.5}"/>` : ''}</g>`;
     }
     g += `<g id="sl-zdeltas"></g>`;
     svg.innerHTML = g;
@@ -987,7 +1007,7 @@
   function renderTopPill() {
     const p = $('sl-a-pill');
     if (!st.pinned) { p.hidden = true; p.innerHTML = ''; $('sl-compare-btn').setAttribute('aria-label', 'Pin as A'); $('sl-compare-btn').title = 'Pin as A (A)'; return; }
-    p.hidden = false; p.className = 'pill pill-a'; p.innerHTML = `<button style="display:inline-flex;align-items:center;gap:6px;height:34px" data-opencompare aria-label="A pinned: compare A and B"><span class="pa-long">A pinned</span><span class="pa-short" aria-hidden="true">A</span></button><button class="ib" data-unpin aria-label="Unpin A">${icon('close', 's20')}</button>`;
+    p.hidden = false; p.className = 'pill pill-a'; p.innerHTML = `<button style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--ctl-h);min-width:var(--ctl-h)" data-opencompare aria-label="A pinned: compare A and B"><span class="pa-long">A pinned</span><span class="pa-short" aria-hidden="true">A</span></button><button class="ib" data-unpin aria-label="Unpin A">${icon('close', 's20')}</button>`;
     if (ui.layout === 'dock') { p.style.color = 'var(--s-ink)'; p.style.background = 'transparent'; p.style.borderColor = 'var(--s-line)'; p.style.backdropFilter = 'none'; }
     $('sl-compare-btn').setAttribute('aria-label', 'Compare A and B'); $('sl-compare-btn').title = 'Compare A and B (A)';
   }
@@ -1210,7 +1230,7 @@
     const gr = $('sl-grabber'); let gy = null, gh = 0;
     gr.addEventListener('pointerdown', e => { gy = e.clientY; gh = sheetH(); gr.setPointerCapture(e.pointerId); $('sl-dock').style.transition = 'none'; });
     gr.addEventListener('pointermove', e => { if (gy == null) return; const hh = clamp(gh + (gy - e.clientY), 120, W.innerHeight - 92); app.style.setProperty('--sheet-h', hh + 'px'); });
-    gr.addEventListener('pointerup', e => { if (gy == null) return; const hh = gh + (gy - e.clientY); gy = null; $('sl-dock').style.transition = ''; const opts = [['peek', 148], ['half', 440], ['full', W.innerHeight - 92]]; let best = opts[0]; for (const o of opts) if (Math.abs(o[1] - hh) < Math.abs(best[1] - hh)) best = o; if (Math.abs(hh - gh) < 6) best = ui.detent === 'peek' ? opts[1] : opts[0]; setDetent(best[0]); });
+    gr.addEventListener('pointerup', e => { if (gy == null) return; const hh = gh + (gy - e.clientY); gy = null; $('sl-dock').style.transition = ''; const opts = [['peek', DETENT_H.peek], ['half', 440], ['full', W.innerHeight - 92]]; let best = opts[0]; for (const o of opts) if (Math.abs(o[1] - hh) < Math.abs(best[1] - hh)) best = o; if (Math.abs(hh - gh) < 6) best = ui.detent === 'peek' ? opts[1] : opts[0]; setDetent(best[0]); });
     gr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); setDetent(ui.detent === 'peek' ? 'half' : 'full'); } if (e.key === 'ArrowDown') { e.preventDefault(); setDetent(ui.detent === 'full' ? 'half' : 'peek'); } });
     W.addEventListener('resize', () => { clearTimeout(bind.rt); bind.rt = setTimeout(() => { applyLayout(); renderStrip(); renderChart(); }, 80); });
     W.addEventListener('hashchange', () => { const h = location.hash; const r = SL.hash.decode(h); if (r && SL.hash.encode(st.design, ui, {}) !== h) loadHash(h); });
