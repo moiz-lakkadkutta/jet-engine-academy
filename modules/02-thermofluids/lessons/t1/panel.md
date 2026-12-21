@@ -82,7 +82,7 @@ Status: **fixed** (in this branch), **kit** (outside the unit folder: a kit chan
 | 34 | 1 | P1, P5 | Low | Practise | "In J/kg in J/kg" accessible name; a missed entry not selected | Runtime | kit |
 | 35 | 1 | P5 | Low | Watch | Step buttons named by chapter; arrow keys start playback | Player | kit |
 | 36 | 1 | P8 | Low | Watch step 2 picture | No fan or bypass drawn | Kept: the picture is about the core; the bypass is said in step 11 | kept |
-| 37 | 1 | P8 | Low | Watch | "about 651 cars" is false precision | owner: keep the computed figure or say "about 650" | owner |
+| 37 | 1 | P8 | Low | Watch | "about 651 cars" is false precision | owner: say "about 650" (calc cars10, rounded to tens) | fixed |
 | 38 | 1 | P2 | Low | Watch, Voice off by default | Testers ran muted by rule | Not a finding: voice is the player's default with audio | kept |
 | 39 | 1 | P1 | Medium | Do, Check button | Click timed out twice in the headless browser; Enter worked | Not reproduced in Playwright (unit-page test clicks through) | kept |
 | 40 | 1 | — | Note | Practise skill 2, turbo exit | Typing inlet + work’s number is within 3-figure rounding of the answer (under 0.7 K) | Cannot be told apart at the 3 figures the page asks for | kept |
