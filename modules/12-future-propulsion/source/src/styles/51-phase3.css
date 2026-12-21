@@ -89,4 +89,4 @@
 .p3taskbox[open] summary::after{transform:rotate(-135deg)}
 .p3taskbox .p3tcount{font:500 14px/18px var(--f-mono);color:var(--w-ink2)}
 .p3teams.segw{display:flex;width:100%}
-.p3teams.segw button{flex:1 1 auto;padding:0 8px}
+.p3teams.segw button{flex:1 1 auto;padding:0 4px}

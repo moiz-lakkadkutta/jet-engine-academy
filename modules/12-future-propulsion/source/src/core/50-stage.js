@@ -202,7 +202,7 @@ function updateLabels() {
     if (!L.act) b.setAttribute('tabindex', '-1'); else b.removeAttribute('tabindex');
     const a = projectPt(L.at);
     if (!a || placed.length >= max || a[0] < s.x - 10 || a[0] > s.x + s.w + 10 || a[1] < s.y - 10 || a[1] > s.y + s.h + 10) { b.classList.add('m12l-out'); continue; }
-    if (!b._w) { b._w = b.offsetWidth || 120; b._hh = b.offsetHeight || 32; }
+    if (!b._w) { b._w = b.offsetWidth || 120; b._hh = (b.offsetHeight || 44) - 12; } /* the visible pill: the label's 6 px transparent bands make the target 44 px */
     const w = b._w, hh = b._hh;
     const tries = L.side === 'left' ? [[-w - 26, -hh - 18], [-w - 26, 18], [26, -hh - 18], [26, 18]] : L.side === 'below' ? [[-w / 2, 34], [26, 18], [-w - 26, 18], [26, -hh - 18]] : [[26, -hh - 18], [-w - 26, -hh - 18], [26, 18], [-w - 26, 18], [-w / 2, -hh - 44], [-w / 2, 40]];
     let ok = null;
@@ -213,7 +213,7 @@ function updateLabels() {
     if (!ok) { b.classList.add('m12l-out'); continue; }
     placed.push(ok); seen.add(L.id);
     b.classList.remove('m12l-out');
-    b.style.transform = `translate(${Math.round(ok.x)}px,${Math.round(ok.y)}px)`;
+    b.style.transform = `translate(${Math.round(ok.x)}px,${Math.round(ok.y) - 6}px)`;
     const ex = clamp(a[0], ok.x, ok.x + w), ey = a[1] < ok.y ? ok.y : a[1] > ok.y + hh ? ok.y + hh : ok.y + hh / 2;
     lines.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/><circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="3.5"/>`);
   }

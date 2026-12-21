@@ -26,6 +26,11 @@ safe('boot', () => {
   paintIcons(); computeLayout(); renderRow(); updateProgress(); bindUI();
   route(parseHash(location.hash) || { view: 'home' });
 });
+/* storage off: everything still works for this visit; say so once, at the top of the sheet */
+safe('storage', () => {
+  let ok = true; try { const k = 'jet-mod-I-probe'; W_.localStorage.setItem(k, '1'); W_.localStorage.removeItem(k); } catch (e) { ok = false; }
+  if (ok) return; const n = $('#stoff'); n.hidden = false; $('#stoffX').addEventListener('click', () => { n.hidden = true; const h = $('#h1'); if (h) h.focus(); });
+});
 app().classList.remove('booting');
 safe('stage', startStage);
 if (errlog.length) try { console.warn('[modI] boot issues', errlog); } catch (e) {}

@@ -127,7 +127,7 @@ function buildL0(ctx) {
       thLP += dt * (S.rm ? 0 : .45);
       if (idle) thHP += dt * .6; else { const n = Math.round((thHP - PA) / (Math.PI * 2)), tgt = PA + n * Math.PI * 2; thHP = lerp(thHP, tgt, Math.min(1, dt * 4)); }
       spinLP.rotation.x = thLP; spinHP.rotation.x = thHP;
-      followMat.emissiveIntensity = .35 + .35 * (0.5 + 0.5 * Math.sin(t * 3));
+      followMat.emissiveIntensity = .35 + .35 * (S.rm ? .5 : 0.5 + 0.5 * Math.sin(t * 3)); /* reduced motion: a steady glow, no pulse */
       flowTick(dt);
     },
     labels() {

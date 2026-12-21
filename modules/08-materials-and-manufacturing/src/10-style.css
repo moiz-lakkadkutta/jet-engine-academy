@@ -23,7 +23,7 @@ body{height:100vh;height:100dvh}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 a{color:inherit;text-decoration:none}
 svg{display:block}
-sub,sup{font-size:.72em;line-height:0}
+sub,sup{font-size:max(14px,.72em);line-height:0}
 .ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus{outline:none}
@@ -62,19 +62,19 @@ sub,sup{font-size:.72em;line-height:0}
 #leader .ret text{font:500 12px/14px var(--f-mono);fill:#f4f1eaa6;letter-spacing:.04em}
 @keyframes retspin{to{transform:rotate(360deg)}}
 .rm #leader .ret circle{animation:none}
-#stLeg{position:absolute;right:24px;top:72px;z-index:3;max-width:250px;padding:10px 12px;border-radius:12px;background:#0c0f14b8;box-shadow:0 0 0 1px var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:500 13px/18px var(--f-ui);color:var(--ink-2);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s;pointer-events:none}
+#stLeg{position:absolute;right:24px;top:72px;z-index:3;max-width:250px;padding:10px 12px;border-radius:12px;background:#0c0f14b8;box-shadow:0 0 0 1px var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:500 14px/19px var(--f-ui);color:var(--ink-2);opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s;pointer-events:none}
 #stLeg.on{opacity:1;transform:none}
-#stLeg .lgh{margin:0 0 6px;font:600 12px/16px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
-#stLeg .lgt{margin:6px 0 0;color:var(--ink-3);font-size:12.5px;line-height:17px}
+#stLeg .lgh{margin:0 0 6px;font:600 14px/18px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+#stLeg .lgt{margin:6px 0 0;color:var(--ink-3);font-size:14px;line-height:19px}
 #stLeg .lgi{display:flex;align-items:center;gap:8px;margin:3px 0;color:var(--ink)}
 #stLeg .lgi i{width:14px;height:10px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #ffffff1f}
 #stLeg .lgi i.dot{width:11px;height:11px;border-radius:50%}
 #stLeg .lgi i.ln{height:3px;border-radius:2px;box-shadow:0 0 6px #ff4f00}
 #stLeg .lgramp{height:10px;border-radius:5px;background:linear-gradient(90deg,#3f9cff,#8fd0ff 15%,#ffd9a0 37%,#ff9a3c 60%,#ff4f00 82%,#fff1d6)}
-#stLeg .lgax{display:flex;justify-content:space-between;font:500 11px/16px var(--f-mono);color:var(--ink-3);margin-top:3px}
+#stLeg .lgax{display:flex;justify-content:space-between;font:500 14px/18px var(--f-mono);color:var(--ink-3);margin-top:3px}
 #stLeg .meter{height:8px;border-radius:4px;background:#ffffff14;overflow:hidden}
 #stLeg .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a2f8a,#d14bd1);box-shadow:0 0 8px #d14bd1;transition:width .25s}
-.phone #stLeg{right:10px;top:58px;max-width:170px;padding:7px 9px;font-size:11.5px;line-height:15px}
+.phone #stLeg{right:10px;top:58px;max-width:170px;padding:7px 9px;font-size:14px;line-height:18px}
 .phone #stLeg .lgt{display:none}
 #app.lesson.wide #stLeg{right:calc(min(600px,46vw) + 24px)}
 #app.flatmode #stLeg{display:none}
@@ -248,7 +248,7 @@ sub,sup{font-size:.72em;line-height:0}
 .wide .shh{border-radius:20px 0 0 0;padding-top:6px}
 .acts{display:flex;gap:2px;overflow-x:auto;padding:4px 8px 8px 12px;scrollbar-width:none;align-items:center}
 .acts::-webkit-scrollbar{display:none}
-.act{min-height:44px;padding:0 9px;border-radius:999px;font:600 14px/18px var(--f-ui);color:var(--s-ink-2);white-space:nowrap;flex:none;border:1px solid transparent}
+.act{min-height:44px;min-width:44px;padding:0 9px;border-radius:999px;font:600 14px/18px var(--f-ui);color:var(--s-ink-2);white-space:nowrap;flex:none;border:1px solid transparent}
 .act:hover{color:var(--s-ink);background:var(--tile)}
 .act[aria-current=true]{background:var(--s-ink);color:var(--sheet)}
 .acts .sib{margin-left:auto}
@@ -262,16 +262,16 @@ sub,sup{font-size:.72em;line-height:0}
 .chd .tr1{align-items:flex-start}
 .chd .tr1 .lpill{margin-top:-2px}
 .stepstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
-.stepstrip button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;min-height:32px;padding:4px 0 0;font:500 12px/14px var(--f-ui);color:var(--s-ink-3);text-align:left;min-width:0}
+.stepstrip button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;min-height:44px;margin:-6px 0;padding:10px 0 0;font:500 14px/16px var(--f-ui);color:var(--s-ink-3);text-align:left;min-width:0}
 .stepstrip button i{display:block;height:4px;border-radius:2px;background:var(--s-line)}
 .stepstrip button.done i{background:var(--s-ink-3)}
 .stepstrip button.done{color:var(--s-ink-2)}
 .stepstrip button[aria-current=step]{color:var(--s-ink);font-weight:600}
 .stepstrip button[aria-current=step] i{background:var(--accent)}
 .stepstrip .sl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stpn{display:none;margin:4px 0 0;font:500 13px/16px var(--f-ui);color:var(--s-ink-2)}
+.stpn{display:none;margin:4px 0 0;font:500 14px/18px var(--f-ui);color:var(--s-ink-2)}
 .phone .stepstrip{margin-top:8px}
-.phone .stepstrip button{min-height:24px}
+.phone .stepstrip button{min-height:44px;margin:-10px 0;padding-top:14px} /* a 44 px target over the same 24 px of strip */
 .phone .stepstrip .sl{display:none}
 .phone .stpn{display:block}
 .phone .chd .lpill .lvn{display:none}
@@ -340,7 +340,7 @@ dfn{font-style:normal;font-weight:600;text-decoration:underline dotted var(--s-i
 .reads{margin:10px 0 0;padding:0 0 0 18px;font:400 15px/22px var(--f-ui);color:var(--s-ink-2)}
 .reads li{margin:0 0 4px}
 .chtabs{display:flex;gap:6px;margin:0 0 14px;background:var(--tile);border-radius:999px;padding:3px;max-width:520px}
-.chtabs button{flex:1;min-height:42px;border-radius:999px;font:600 15px/18px var(--f-ui);color:var(--s-ink-2);white-space:nowrap;padding:0 8px}
+.chtabs button{flex:1;min-height:44px;border-radius:999px;font:600 15px/18px var(--f-ui);color:var(--s-ink-2);white-space:nowrap;padding:0 8px}
 .chtabs button[aria-pressed=true]{background:var(--surface);color:var(--s-ink);box-shadow:0 1px 2px #0000001f,0 0 0 1px var(--s-line)}
 .phone .chtabs button{font-size:14px;padding:0 4px}
 .three,.four{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
@@ -400,7 +400,7 @@ dfn{font-style:normal;font-weight:600;text-decoration:underline dotted var(--s-i
 .tabs button[aria-selected=true]{color:var(--s-ink);border-bottom-color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--s-line);background:var(--surface);font:500 14px/18px var(--f-ui);color:var(--s-ink);text-align:left;white-space:nowrap;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--s-line);background:var(--surface);font:500 14px/18px var(--f-ui);color:var(--s-ink);text-align:left;white-space:nowrap;flex:none}
 .chip:hover{border-color:var(--s-ink-3)}
 .chip[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .chip.pin{border-style:dashed}
@@ -411,6 +411,7 @@ dfn{font-style:normal;font-weight:600;text-decoration:underline dotted var(--s-i
 .wide .ctl.two,.labc .ctl.two{grid-template-columns:1fr 1fr;column-gap:20px}
 .sl{display:grid;grid-template-columns:minmax(84px,auto) 1fr minmax(78px,auto);align-items:center;gap:10px;min-height:44px}
 .sl label{font:600 14px/18px var(--f-ui);color:var(--s-ink)}
+.sl input{min-width:44px}
 .sl output{font:500 14px/18px var(--f-mono);color:var(--s-ink-2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--s-line) var(--p,50%))}
@@ -450,8 +451,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .tbl td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tblw{overflow-x:auto}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
-.seg{display:inline-flex;height:44px;border-radius:999px;background:var(--tile);padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.seg button{border-radius:999px;font:600 14px/18px var(--f-ui);color:var(--s-ink-2);white-space:nowrap;padding:0 12px;flex:none}
+.seg{display:inline-flex;height:50px;border-radius:999px;background:var(--tile);padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg button{border-radius:999px;font:600 14px/18px var(--f-ui);color:var(--s-ink-2);white-space:nowrap;padding:0 12px;flex:none;min-width:44px}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--s-ink);box-shadow:0 1px 2px #0000001f,0 0 0 1px var(--s-line)}
 select.sel{height:44px;border-radius:12px;border:1px solid var(--s-line);background:var(--surface);color:var(--s-ink);font:500 15px/20px var(--f-ui);padding:0 10px;max-width:100%}
 input.num{height:44px;width:90px;border-radius:12px;border:1px solid var(--s-line);background:var(--surface);color:var(--s-ink);font:500 15px/20px var(--f-mono);padding:0 10px}
@@ -545,15 +546,16 @@ code,.code{font:500 14px/20px var(--f-mono);background:var(--tile);border-radius
 #nudge{position:absolute;left:12px;right:12px;bottom:84px;margin:0 auto;max-width:540px;background:var(--s-ink);color:var(--sheet);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-pop);transform:translateY(16px);opacity:0;pointer-events:none;transition:all .3s var(--ease-out);z-index:5}
 #nudge.on{transform:none;opacity:1;pointer-events:auto}
 #nudge p{flex:1;margin:0;font:500 15px/20px var(--f-ui)}
-#nudge .btn-p{height:40px;padding:0 14px}
+#nudge .btn-p{height:44px;min-width:44px;padding:0 14px}
 #err{position:absolute;left:12px;bottom:12px;z-index:99;background:#300;color:#fff;font:500 14px/18px var(--f-mono);padding:8px 10px;border-radius:8px;display:none;max-width:90vw}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}#scalebar .bar{transition:none}}
+.rm #scalebar .bar{transition:none}
 /* phone overrides for the lab and small cards */
 .phone .labc .grid2,.phone .labc .ctl.two{grid-template-columns:1fr}
 .nb .meta code{overflow-wrap:anywhere;word-break:break-word}
 .phone .case>header{flex-direction:column;gap:6px}
 /* caption extras */
-.seg2{display:inline-flex;height:44px;border-radius:999px;background:var(--ctl);border:1px solid var(--line);padding:3px;margin:0 0 12px;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.seg2{display:inline-flex;height:52px;border-radius:999px;background:var(--ctl);border:1px solid var(--line);padding:3px;margin:0 0 12px;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .seg2 button{border-radius:999px;font:600 14px/18px var(--f-ui);color:var(--ink-2);white-space:nowrap;padding:0 14px;flex:none}
 .seg2 button[aria-pressed=true]{background:var(--ink);color:var(--stage)}
 .fd{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1px #0006,inset 0 1px 1px #fff6}
@@ -591,5 +593,5 @@ code,.code{font:500 14px/20px var(--f-mono);background:var(--tile);border-radius
 .rig svg .wts{transition:transform .5s cubic-bezier(.5,0,1,1)}
 @keyframes shake{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
 .phone .tabs .later{display:none}
-.phone #stLeg{left:12px;right:auto;top:60px;max-width:150px;padding:6px 8px;font-size:11.5px;line-height:15px}
+.phone #stLeg{left:12px;right:auto;top:60px;max-width:150px;padding:6px 8px;font-size:14px;line-height:18px}
 .phone #stLeg .lgt{display:none}

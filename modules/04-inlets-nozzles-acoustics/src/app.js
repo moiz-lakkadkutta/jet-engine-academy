@@ -330,6 +330,8 @@ function renderConcept(prev) {
   const act = ACTOF[cid];
   const pos = beg ? `Beginner path · ${BEG.indexOf(cid) + 1} of 6` : `Act ${ACTS.indexOf(act) + 1} · ${act.n}`;
   const segs = VP.map((p, i) => `<button class="sg${i === pi ? ' cur' : S.seen[cid] && S.seen[cid][p.k] ? ' seen' : ''}" type="button" data-go="${partHash(cid, p.k)}" aria-label="${i + 1} of ${VP.length}: ${p.n}"${i === pi ? ' aria-current="step"' : ''}><i></i></button>`).join('');
+  /* the desktop bar is a read-only picture of progress (the step tabs above it are the controls), so its parts are spans */
+  const segsD = VP.map((p, i) => `<span class="sg${i === pi ? ' cur' : S.seen[cid] && S.seen[cid][p.k] ? ' seen' : ''}"><i></i></span>`).join('');
   const curName = pi >= 0 ? VP[pi].n : PARTS.find(p => p.k === S.part).n;
   if (phone) {
     shh.innerHTML = `<div class="phead"><button type="button" class="ptl" id="partsBtn" aria-expanded="false" aria-controls="partList"><span class="pn">${beg ? (BEG.indexOf(cid) + 1) + '/6' : META[cid].short}</span><span class="nm" id="h1" tabindex="-1">${esc(beg ? META[cid].short : C.name)}</span><span class="pp">· ${curName}</span>${ico('chevD')}</button></div>
@@ -339,7 +341,7 @@ function renderConcept(prev) {
   } else {
     shh.innerHTML = `<div class="crumb"><span>${pos}</span>${beg ? '<span class="lvpill begp">Beginner path</span>' : `<span class="lvpill">${lvDot(M.lv)}${LVN[M.lv]}</span>`}</div><h1 class="h1x" id="h1" tabindex="-1">${esc(C.name)}</h1>
     <div class="steps" role="tablist" aria-label="Parts of this idea">${VP.map((p, i) => `<button class="stp${S.seen[cid] && S.seen[cid][p.k] ? ' seen' : ''}" type="button" role="tab" title="${i + 1} ${p.n}" data-go="${partHash(cid, p.k)}" aria-current="${i === pi ? 'step' : 'false'}" aria-selected="${i === pi}"><span class="n">${i + 1}</span><span class="t">${p.n}</span></button>`).join('')}</div>
-    <div class="segbar d" aria-hidden="true">${segs}</div>`;
+    <div class="segbar d" aria-hidden="true">${segsD}</div>`;
     const cur = $('.stp[aria-current=step]', shh); if (cur) setTimeout(() => { const s = $('.steps', shh); if (s) s.scrollLeft = cur.offsetLeft - s.clientWidth / 2 + cur.clientWidth / 2; }, 0);
   }
   col.innerHTML = ''; col.className = 'col view';
@@ -547,7 +549,7 @@ const haptic = p => { try { if (!S.rm && navigator.vibrate && (!navigator.userAc
 
 /* ---------- glossary ---------- */
 function renderGlossary(col) {
-  col.innerHTML = `<p class="pt">${GLOSS.length} terms from this module, each linked to the idea that teaches it.</p><dl class="gloss">${GLOSS.slice().sort((a, b) => a[0].localeCompare(b[0])).map(([t, d, c]) => `<dt>${esc(t)}</dt><dd>${esc(d)} <a class="slnk" href="#${c}" style="min-height:32px">${esc(META[c].short)}${ico('chevR')}</a></dd>`).join('')}</dl>`;
+  col.innerHTML = `<p class="pt">${GLOSS.length} terms from this module, each linked to the idea that teaches it.</p><dl class="gloss">${GLOSS.slice().sort((a, b) => a[0].localeCompare(b[0])).map(([t, d, c]) => `<dt>${esc(t)}</dt><dd>${esc(d)} <a class="slnk" href="#${c}">${esc(META[c].short)}${ico('chevR')}</a></dd>`).join('')}</dl>`;
 }
 
 /* ---------- search ---------- */

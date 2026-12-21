@@ -173,7 +173,7 @@ function buildL1(ctx) {
       U.uTime.value = t; filmU.uTime.value = t; filmU.uOp.value = filmMat.opacity * (S.cool ? 1 : 0);
       if (S.cast) {
         castSt.p = S.rm ? .55 : (castSt.p + dt / 9) % 1.15; const p = Math.min(1, castSt.p), yF = castFront();
-        furnace.position.y = yF; heatM.emissiveIntensity = .5 + .1 * Math.sin(t * 2.3);
+        furnace.position.y = yF; heatM.emissiveIntensity = .5 + (S.rm ? 0 : .1 * Math.sin(t * 2.3));
         paintInc(); U.uSlump.value = 0; st.slump = 0; drips.visible = false; bg.rotation.y = lerp(bg.rotation.y, 0, Math.min(1, dt * 3));
         return;
       }

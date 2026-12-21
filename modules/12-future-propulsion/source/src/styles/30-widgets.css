@@ -44,16 +44,16 @@
 .phone .rorow .ro .v{font-size:22px;line-height:26px}
 
 /* ---------------- segmented switch / toggles ---------------- */
-.segw{display:inline-flex;height:44px;border-radius:999px;background:var(--w-tile);padding:3px;margin:0 0 12px;border:1px solid var(--w-line)}
-.segw button{border-radius:999px;font:600 15px/18px var(--f-ui);color:var(--w-ink2);white-space:nowrap;padding:0 14px}
-.segw button[aria-checked=true]{background:var(--w-ink);color:var(--w-bg)}
+.segw{display:inline-flex;height:44px;border-radius:999px;background:var(--w-tile);padding:0;margin:0 0 12px;box-shadow:inset 0 0 0 1px var(--w-line)}
+.segw button{border-radius:999px;border:4px solid transparent;background-clip:padding-box;font:600 15px/18px var(--f-ui);color:var(--w-ink2);white-space:nowrap;padding:0 10px}
+.segw button[aria-checked=true]{background:var(--w-ink);background-clip:padding-box;color:var(--w-bg)}
 .tgl{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 12px 0 4px;font:500 15px/20px var(--f-ui);color:var(--w-ink);text-align:left}
 .tgl .tg{background:var(--w-line)}
 .tgl[aria-checked=true] .tg{background:var(--accent)}
 .tgls{display:flex;flex-wrap:wrap;gap:2px 8px;margin:0 0 8px}
 .stepper{display:inline-flex;align-items:center;gap:6px;margin:0 12px 10px 0}
 .stepper .snl{font:500 14px/18px var(--f-ui);color:var(--w-ink2);margin-right:2px}
-.stepper button{width:40px;height:40px;border-radius:10px;border:1px solid var(--w-line);color:var(--w-ink);font:500 18px/20px var(--f-mono)}
+.stepper button{width:44px;height:44px;border-radius:10px;border:1px solid var(--w-line);color:var(--w-ink);font:500 18px/20px var(--f-mono)}
 .stepper output{font:500 16px/20px var(--f-mono);min-width:32px;text-align:center;color:var(--w-ink)}
 
 /* ---------------- "Wait, really?" ---------------- */
@@ -84,7 +84,7 @@
 .status{border:1px solid var(--w-line);border-radius:14px;padding:12px 14px;margin:0 0 14px;background:var(--w-surface)}
 .status .se{font:600 14px/16px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--w-ink3);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
 .status p{margin:0;font:400 15px/22px var(--f-ui);color:var(--w-ink)}
-.status a{color:var(--w-acc);font:500 14px/20px var(--f-ui)}
+.status a{color:var(--w-acc);font:500 14px/20px var(--f-ui);display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin-bottom:-12px}
 .fb{font:500 15px/22px var(--f-ui);color:var(--w-ink);margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:var(--w-tile);display:flex;gap:10px;align-items:flex-start}
 .fb .ico{width:20px;height:20px;flex:none;margin-top:1px;color:var(--w-ink2)}
 .fb.ok{box-shadow:inset 0 0 0 2px var(--w-ok)}
@@ -270,7 +270,7 @@
 .erasl .tk{font-size:14px}
 /* "Wait, really?" in the side column: the claim shows, the answer folds */
 .wait .wmore{display:none}
-.wide #instr .wait .wmore{display:inline-flex;align-items:center;gap:4px;min-height:32px;margin:2px 0 0;font:600 14px/16px var(--f-ui);color:var(--w-acc)}
+.wide #instr .wait .wmore{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:2px 0 0;font:600 14px/16px var(--f-ui);color:var(--w-acc)}
 .wide #instr .wait .wmore .ico{width:16px;height:16px;transition:transform var(--t-fast)}
 .wide #instr .wait.open .wmore .ico{transform:rotate(180deg)}
 .wide #instr .wait:not(.open) .wp,.wide #instr .wait:not(.open)>button:not(.wmore){display:none}
