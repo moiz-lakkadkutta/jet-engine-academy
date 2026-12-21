@@ -1,12 +1,14 @@
 // The f1 unit page and Watch, in a browser: outcomes and results, Practise counting, and keyboard-only completion of
 // the Watch (every question answered), a Practise problem and the Do. Adapted from m1's test/unit-page.mjs.
-//   node modules/00-foundations/lessons/f1/test/unit-page.mjs [base URL, default http://127.0.0.1:8791/]
-// Needs a static server on the repo root and Playwright in tools/qa/node_modules.
+//   node modules/00-foundations/lessons/f1/test/unit-page.mjs
+// Loads the unit by file URL (no server); needs Playwright in tools/qa/node_modules.
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
-const BASE = process.argv[2] || 'http://127.0.0.1:8791/', U = BASE + 'modules/00-foundations/lessons/f1/';
+const U = new URL('../', import.meta.url).href;
+// the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS
+const VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[process.env.QA_VIEWPORT || '1280'];
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const b = await chromium.launch(), errs = [];
-const fresh = async (w = 1280) => { const ctx = await b.newContext({ viewport: { width: w, height: 860 } }); await ctx.route(u => /fonts\.(googleapis|gstatic)/.test(u.href), r => r.fulfill({ status: 200, contentType: 'text/css', body: '' })); const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message)); return pg; };
+const fresh = async () => { const ctx = await b.newContext({ viewport: VP }); await ctx.route(u => /fonts\.(googleapis|gstatic)/.test(u.href), r => r.fulfill({ status: 200, contentType: 'text/css', body: '' })); const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message)); return pg; };
 /* Tab until the focused element matches sel (keyboard only); false if it never does */
 const tabTo = async (pg, sel, max = 60) => { for (let i = 0; i < max; i++) { if (await pg.evaluate(s => !!document.activeElement && document.activeElement.matches(s), sel)) return true; await pg.keyboard.press('Tab'); } return false; };
 
@@ -83,5 +85,6 @@ ok(answered === L.filter(Boolean).length, `every Watch question answered by keyb
 ok(await pg.evaluate(() => /step=14/.test(location.hash)), 'the Watch reaches its last step: ' + await pg.evaluate(() => location.hash));
 
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join('; ') : ''));
+if (fails && process.env.QA_ARTIFACTS) { const shot = process.env.QA_ARTIFACTS + '/f1-unit-page.png'; await pg.screenshot({ path: shot, fullPage: true }); console.log('screenshot: ' + shot); }
 await b.close();
 console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);
