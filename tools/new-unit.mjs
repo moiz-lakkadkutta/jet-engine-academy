@@ -174,8 +174,8 @@ export function write(root, p, files, log = console.log, failAt = null) {
     if (moved && existsSync(old)) renameSync(old, home);                  // and put the old one back
     throw e;
   } finally { rmSync(tmp, { recursive: true, force: true }); rmSync(root + REVIEW_PAGE + '.tmp', { force: true }); }
-  try { fault('old-rm'); rmSync(old, { recursive: true, force: true }); }   // done; a leftover dot-folder is skipped by kit/lesson/paths.mjs
-  catch (e) { log(`note: could not remove ${path.relative(root, old)} (${e.message}); delete it by hand`); }
+  try { fault('old-rm'); rmSync(old, { recursive: true, force: true }); }   // done; a leftover dot-folder is not scanned as a unit, and check.mjs fails it (DOT_FOLDER) until deleted
+  catch (e) { log(`note: could not remove ${path.relative(root, old)} (${e.message}); delete it by hand (check.mjs fails it: DOT_FOLDER)`); }
   log(`wrote ${p.dir}: ${[...Object.keys(files), ...(p.briefText ? ['brief.md'] : [])].join(', ')}${rp ? `; added ${p.dir}skills.js to ${REVIEW_PAGE}` : ''}`);
 }
 
@@ -271,12 +271,12 @@ async function selfTest() {
         `a failure ${at}: the old unit is back, the review page unchanged, no temp left (${threw || 'did not throw'}; ${dots().join(' ')})`);
     }
     writeFileSync(rp, keep);
-    { // the old copy cannot be removed: the write still stands, and check.mjs skips the leftover dot-folder
+    { // the old copy cannot be removed: the write still stands; the leftover dot-folder is not a unit, and check.mjs fails it
       const pl = plan(root, 'm9', { brief: good, force: true }); pl.briefText = readFileSync(good, 'utf8'); const notes = [];
       write(root, pl, render(pl, '2026-12-20'), s => notes.push(s), 'old-rm');
       const left = dots(), ck = spawnSync(process.execPath, [root + 'docs/lessons/check.mjs'], { cwd: root, encoding: 'utf8' });
-      t(!existsSync(root + dir + 'marker.txt') && left.length === 1 && notes.some(n => /could not remove/.test(n)) && ck.status === 0 && /5 lessons \(2 under/.test(ck.stdout),
-        `a leftover ${left[0]} is reported and skipped by check.mjs (moduleUnits): ${ck.stdout.trim().split('\n').pop()}`);
+      t(!existsSync(root + dir + 'marker.txt') && left.length === 1 && notes.some(n => /could not remove/.test(n)) && ck.status === 1 && /5 lessons \(2 under/.test(ck.stdout) && new RegExp(`FAIL \\[DOT_FOLDER\\].*${left[0]}`).test(ck.stdout),
+        `a leftover ${left[0]} is reported, not scanned as a unit, and fails check.mjs (DOT_FOLDER) until deleted: ${ck.stdout.trim().split('\n').pop()}`);
       for (const d of left) rmSync(lessons + d, { recursive: true, force: true });
     }
     // review #49: a bad unit id is a usage error (exit 2); review ids may be camelCase

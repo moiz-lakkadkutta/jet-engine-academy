@@ -88,6 +88,7 @@ const FIX = {
   ALLOW_BAD: 'check-allow.json maps a known code to the unit\'s own skill ids or "step N" keys, each with a reason',
   ALLOW_STALE: 'the waiver matches no failure any more: delete it from check-allow.json (the defect it covered is fixed)',
   SYMLINK: 'no symlinks in a unit folder or the voice cache: commit the real file (a link can point anywhere, the runtime included)',
+  DOT_FOLDER: 'a dot-folder in a lessons folder is a factory leftover (new-unit.mjs temp or old copy) and is never scanned: delete it',
   ...Object.fromEntries(Object.entries(M1C).map(([k, v]) => [k, v.fix]))
 };
 
@@ -95,7 +96,7 @@ const FIX = {
 const ALLOW = {}, usedWaivers = new Set();
 /* platform codes: never waived, whatever a check-allow.json says */
 /* correctness codes too: a wrong answer, a broken value or a trap on the answer is never a design choice */
-const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'SKILL_BROKEN_VALUE', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
+const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
 function fail(code, w, what, value, tried) {
   if (!FIX[code]) throw new Error('check.mjs: unknown code ' + code);
   const reason = !NO_WAIVE.includes(code) && w.dir && w.id && typeof ALLOW[w.dir]?.[code]?.[w.id] === 'string' && ALLOW[w.dir][code][w.id];
@@ -410,9 +411,16 @@ for (const [dir, al] of Object.entries(ALLOW)) {
 {
   const walk = d => readdirSync(root + d, { withFileTypes: true }).flatMap(e => e.isSymbolicLink() ? [d + e.name] : e.isDirectory() ? walk(d + e.name + '/') : []);
   /* a symlinked unit folder is not a directory to the unit scan, so it would be skipped silently: list each lessons/ folder's own links too */
-  const lessonsDirs = existsSync(root + 'modules/') ? readdirSync(root + 'modules/').map(m => `modules/${m}/lessons/`).filter(d => existsSync(root + d)) : [];
+  const linkTo = f => { try { return realpathSync(root + f).replace(root, ''); } catch { return '(broken link)'; } };
+  const mods = existsSync(root + 'modules/') ? readdirSync(root + 'modules/', { withFileTypes: true }) : [];
+  /* a module folder that is itself a link: everything under it would come from somewhere else */
+  for (const e of mods.filter(e => e.isSymbolicLink())) fail('SYMLINK', { dir: 'modules/', unit: e.name, file: 'modules/' + e.name }, 'a symlinked module folder', linkTo('modules/' + e.name), 'lstat');
+  const lessonsDirs = mods.filter(e => e.isDirectory()).map(e => `modules/${e.name}/lessons/`).filter(d => existsSync(root + d));
+  /* dot-folders are skipped by the unit scan (kit/lesson/paths.mjs), so one must not be committed */
+  for (const d of lessonsDirs) for (const e of readdirSync(root + d, { withFileTypes: true })) if (e.name.startsWith('.') && e.isDirectory())
+    fail('DOT_FOLDER', { dir: d, unit: e.name, file: d + e.name + '/' }, 'a dot-folder in a lessons folder (never scanned)', e.name, 'readdir');
   const top = lessonsDirs.flatMap(d => readdirSync(root + d, { withFileTypes: true }).filter(e => e.isSymbolicLink()).map(e => [d, d + e.name]));
-  for (const [d, f] of top) { let to = '?'; try { to = realpathSync(root + f).replace(root, ''); } catch { to = '(broken link)'; } fail('SYMLINK', { dir: d, unit: f.split('/').pop(), file: f }, 'a symlinked unit folder (the unit scan skips it)', to, 'lstat'); }
+  for (const [d, f] of top) { const to = linkTo(f); fail('SYMLINK', { dir: d, unit: f.split('/').pop(), file: f }, 'a symlinked unit folder (the unit scan skips it)', to, 'lstat'); }
   for (const d of [...UNITS, 'docs/lessons/voice/cache/']) if (existsSync(root + d)) for (const f of walk(d)) {
     let to = '?'; try { to = realpathSync(root + f).replace(root, ''); } catch { to = '(broken link)'; }
     fail('SYMLINK', { dir: d, unit: unitName(d), file: f }, 'a symlink', to, 'lstat');

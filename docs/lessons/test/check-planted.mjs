@@ -40,6 +40,14 @@ try {
   symlinkSync(root + M1.replace(/\/$/, ''), root + 'modules/05-turbomachinery/lessons/m7');   // a unit folder that is itself a link
   r = check(); t(r.code === 1 && has(r, 'SYMLINK') && /symlinked unit folder/.test(r.out) && r.out.includes('lessons/m7'), '3. a symlinked unit folder fails SYMLINK (not skipped)');
   rmSync(root + 'modules/05-turbomachinery/lessons/m7');
+  symlinkSync(root + 'modules/05-turbomachinery', root + 'modules/06-linked');   // a module folder that is itself a link
+  r = check(); t(r.code === 1 && has(r, 'SYMLINK') && /symlinked module folder/.test(r.out) && r.out.includes('modules/06-linked'), '3. a symlinked module folder fails SYMLINK');
+  rmSync(root + 'modules/06-linked');
+  mkdirSync(root + 'modules/05-turbomachinery/lessons/.m9.old-1'); writeFileSync(root + 'modules/05-turbomachinery/lessons/.m9.old-1/lesson.js', '// left over\n');
+  r = check(); t(r.code === 1 && has(r, 'DOT_FOLDER') && r.out.includes('.m9.old-1'), '3. a dot-folder under modules/*/lessons/ fails DOT_FOLDER');
+  setAllow({ ...allow(), DOT_FOLDER: { '.m9.old-1': 'planted: trying to waive it' } });
+  r = check(); t(r.code === 1 && has(r, 'DOT_FOLDER') && has(r, 'ALLOW_BAD'), '3. DOT_FOLDER cannot be waived');
+  restore(M1 + 'check-allow.json'); rmSync(root + 'modules/05-turbomachinery/lessons/.m9.old-1', { recursive: true });
   mkdirSync(root + 'docs/lessons/voice/cache', { recursive: true });
   symlinkSync('/etc/passwd', root + 'docs/lessons/voice/cache/' + 'a'.repeat(24) + '.json');
   r = check(); t(r.code === 1 && has(r, 'SYMLINK'), '3. a symlink in the voice cache fails SYMLINK');
@@ -51,15 +59,43 @@ try {
   restore(M1 + 'check-allow.json');
   r = check(); t(r.code === 0 && !has(r, 'ALLOW_STALE') && /8 waived/.test(r.out), "4. m1's 8 waivers all still match");
 
-  // 5. --freeze-ids writes nothing on a failing run, and writes on a clean one
-  const IDS = 'docs/lessons/skill-ids.json';
-  edit(IDS, s => s.replace(/\s*"m1\.dh",/, ''));
-  const before = readFileSync(root + IDS, 'utf8');
-  setAllow({ ...allow(), 'M1C-12': { ...allow()['M1C-12'], 'm1.euler': 'planted: a failure for this run' } });
-  r = check('--freeze-ids'); t(r.code === 1 && readFileSync(root + IDS, 'utf8') === before && /not frozen: \d+ failure/.test(r.out), '5. --freeze-ids on a failing run leaves skill-ids.json alone');
-  restore(M1 + 'check-allow.json');
-  r = check('--freeze-ids'); t(r.code === 0 && /"m1\.dh"/.test(readFileSync(root + IDS, 'utf8')) && /froze 1 new skill id: m1\.dh/.test(r.out), '5. --freeze-ids on a clean run freezes the new id');
-  restore(IDS);
+  // 5. --freeze-ids writes nothing on a failing run, and writes exactly the new id on a clean one. Hermetic: the temp
+  //    copy first freezes every id registered now (units waiting for the conductor's freeze, e.g. a pilot's 4-5 ids,
+  //    would otherwise be frozen too), then m1.dh alone is taken out and must come back alone.
+  const IDS = 'docs/lessons/skill-ids.json', CHECK = 'docs/lessons/check.mjs';
+  const ids = () => JSON.parse(readFileSync(root + IDS, 'utf8')).ids;
+  const freezeCase = () => {
+    restore(IDS);
+    let b = check('--freeze-ids'); const base = ids();
+    const baseOk = b.code === 0 && /^froze \d+ new skill ids?\b/m.test(b.out) && base.includes('m1.dh');
+    edit(IDS, s => { const j = JSON.parse(s); j.ids = j.ids.filter(x => x !== 'm1.dh'); return JSON.stringify(j, null, 2) + '\n'; });
+    const before = readFileSync(root + IDS, 'utf8');
+    setAllow({ ...allow(), 'M1C-12': { ...allow()['M1C-12'], 'm1.euler': 'planted: a failure for this run' } });
+    let r = check('--freeze-ids'); const failing = r.code === 1 && readFileSync(root + IDS, 'utf8') === before && /not frozen: \d+ failure/.test(r.out);
+    restore(M1 + 'check-allow.json');
+    r = check('--freeze-ids'); const after = ids();
+    const clean = r.code === 0 && /^froze 1 new skill id: m1\.dh$/m.test(r.out) && after.length === base.length && base.every(x => after.includes(x));
+    restore(IDS);
+    return { baseOk, failing, clean, out: r.out.trim().split('\n').pop() };
+  };
+  let fz = freezeCase();
+  t(fz.baseOk, '5. baseline: --freeze-ids freezes every id registered in the copy');
+  t(fz.failing, '5. --freeze-ids on a failing run leaves skill-ids.json alone');
+  t(fz.clean, '5. --freeze-ids on a clean run freezes exactly the new id: ' + fz.out);
+  // the case catches a broken freeze: each planted break in check.mjs must make case 5 fail
+  const goodCheck = readFileSync(root + CHECK, 'utf8');
+  for (const [what, from, to] of [
+    ['writes nothing', "writeFileSync(root + IDS_FILE, JSON.stringify(frozen, null, 2) + '\\n');", ''],
+    ['writes on a failing run', "if (fails) { console.log(`not frozen:", "if (false) { console.log(`not frozen:"],
+    ['freezes every id, frozen or not', 'const fresh = Object.keys(idFile).filter(id => !frozen.ids.includes(id));', 'const fresh = Object.keys(idFile);'],
+  ]) {
+    const n = goodCheck.split(from).length - 1;
+    if (n !== 1) { t(false, `5. planted break "${what}": its anchor is in check.mjs ${n} times, not once (update this test)`); continue; }
+    writeFileSync(root + CHECK, goodCheck.replace(from, to));
+    fz = freezeCase();
+    t(!(fz.baseOk && fz.failing && fz.clean), `5. a freeze that ${what} fails case 5`);
+  }
+  writeFileSync(root + CHECK, goodCheck);
 
   // 2 and 3: lane-diff in a real git repo: a lane's own waiver, and symlinks, fail
   const g = tmp + '/git/', git = (...a) => execFileSync('git', a, { cwd: g, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
