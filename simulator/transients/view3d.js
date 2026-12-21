@@ -206,9 +206,10 @@
     let a1 = 0, a2 = 0, aL = 0, time = 0, lastShake = new THREE.Vector3();
     function update(st, dt, reduced) {
       if (!eng) return;
-      time += dt;
+      // reduced motion (DESIGN.md): nothing moves by itself, so spools, particles and plume shimmer hold still
+      if (!reduced) time += dt;
       const n1 = (st.N1 || 0) / 100, n2 = (st.N2 || 0) / 100;
-      const visRate = reduced ? 0.15 : 1;
+      const visRate = reduced ? 0 : 1;
       // Real spools turn 50-240 rev/s: show them slowed so the eye can follow (keeps the ratio N2/N1)
       a1 += dt * n1 * 9 * visRate; a2 += dt * n2 * 22 * visRate;
       eng.lp.rotation.x = a1; eng.hp.rotation.x = a2;
