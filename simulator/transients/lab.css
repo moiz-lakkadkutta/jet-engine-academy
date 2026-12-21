@@ -108,9 +108,9 @@ code{font-family:var(--f-mono);font-size:max(.85em,var(--fs-min));background:var
 .gauge .ndl{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
 .gauge .bug{fill:var(--sched)}
 .gauge.over .val{fill:var(--bad)}
-.reads{grid-area:reads;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;align-content:center;min-width:0}
+.reads{grid-area:reads;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;align-content:center;min-width:0}
 .read{display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:wrap}
-.read .k{font-size:var(--fs-min);color:var(--ink-3);text-transform:uppercase;letter-spacing:.02em;width:100%}
+.read .k{font-size:var(--fs-min);color:var(--ink-3);text-transform:uppercase;letter-spacing:0;width:100%}
 .read .v{font:500 18px var(--f-mono)}
 .read .u{font-size:var(--fs-min);color:var(--ink-3)}
 .read.big .v{font-size:30px;letter-spacing:-.02em}
