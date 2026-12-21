@@ -88,7 +88,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .toggle[aria-pressed=true]{background:linear-gradient(90deg,#ff4f00,#ffb020);color:#1a0b03;border-color:transparent;box-shadow:0 0 24px #ff4f0088}
 .toggle:disabled{opacity:.35;cursor:not-allowed}
 /* results */
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 16px 8px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px 6px;padding:2px 16px 8px} /* 6 px column gap: the 14 px fuel label fits one line at 820 px */
 .big{font-family:var(--f-serif);font-size:44px;line-height:1;letter-spacing:-.01em}
 .big small{font-family:var(--f-ui);font-size:15px;color:var(--ink3);margin-left:4px}
 .kv{font-size:var(--fs-min);color:var(--ink3)}
