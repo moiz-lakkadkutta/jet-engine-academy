@@ -71,6 +71,11 @@ try {
   r = check(); t(r.code === 1 && has(r, 'SYMLINK'), '3. a symlink in the voice cache fails SYMLINK');
   rmSync(root + 'docs/lessons/voice/cache', { recursive: true, force: true });
 
+  // 3. the player's old folder is an ordinary folder now: a page put back there is checked like any other
+  mkdirSync(root + 'docs/lessons/player/old', { recursive: true }); writeFileSync(root + 'docs/lessons/player/old/index.html', '<!DOCTYPE html><a href="nowhere.html">x</a>');
+  r = check(); t(r.code === 1 && has(r, 'LINK_UNRESOLVED') && /docs\/lessons\/player\/old/.test(r.out), '3. a page put back in docs/lessons/player is checked: its broken link fails LINK_UNRESOLVED');
+  rmSync(root + 'docs/lessons/player', { recursive: true, force: true });
+
   // 4. a waiver that matches no failure
   setAllow({ ...allow(), 'M1C-12': { ...allow()['M1C-12'], 'm1.euler': 'planted: m1.euler has no banned word' } });
   r = check(); t(r.code === 1 && has(r, 'ALLOW_STALE') && r.out.includes('M1C-12: m1.euler'), '4. a stale waiver fails ALLOW_STALE');
