@@ -36,7 +36,7 @@ const now = h => `<g class="q0">${h}</g>`, done = h => `<g class="q1">${h}</g>`;
 const plot = o => { const xl = o.xl || 0, yl = o.yl || 0, kx = o.w / (o.xm - xl), ky = o.h / (o.ym - yl), X = v => o.x0 + (v - xl) * kx, Y = v => o.y0 - (v - yl) * ky;
   return { kx, ky, X, Y, path: (fn, a, b, n = 60) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n).map((t, i) => `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(fn(t)).toFixed(1)}`).join(''),
     axes: `<path d="M${o.x0} ${r1(o.y0 - o.h - 8)}V${o.y0}H${r1(o.x0 + o.w + 8)}" class="ax"/>`,
-    xt: (v, s, a = 'middle') => L(X(v), o.y0, X(v), o.y0 + 6, 'ax') + T(X(v), o.y0 + 25, s, 'k', a) }; };
+    xt: (v, s, a = 'middle') => L(X(v), o.y0, X(v), o.y0 + 6, 'ax') + T(X(v), o.y0 + 27, s, 'k', a) }; };
 /* a round aircraft instrument: bezel, scale over 240°, a needle that turns to `--a` (degrees), a hub, and its name on the
    face (bare: no words; few: only the middle mark, for a small gauge). o: x, y, r, min, max, major [[value, label, degrees and px to move the label by]], minor (count between majors), title, value, cls (the needle's class) */
 const ang = (o, v) => -120 + 240 * (v - o.min) / (o.max - o.min);

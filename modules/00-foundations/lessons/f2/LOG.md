@@ -1,24 +1,10 @@
 # f2 · build log
 
-Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/lane/p2a` merged at `7f2aa81`.
+Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/lane/p2a` merged at `b3f5f63`.
 
 ## Checks on the final state
 
-| Check | Result |
-|---|---|
-| `docs/lessons/check.mjs` | 0 failures |
-| `test/skills.mjs` | 196,356 passed, 0 failed |
-| `test/routes.mjs` (20,000 draws a skill) | 4,362,500 right answers and 1,088,100 wrong ones typed, 0 judged wrongly |
-| `test/referee.mjs` | all match |
-| `test/unit-page.mjs` at 390 and 1280 | all passed |
-| `test/keyboard.mjs` at 390 and 1280, source pages and `--built` | 51 passed, 0 failed in each of the 4 runs |
-| `test/cues.mjs` | 125 passed, 0 failed |
-| `test/keys.mjs` (built page, both widths) | 211 passed, 0 failed |
-| `test/stage.mjs` (built page, both widths, captions on) | 152 passed, 0 failed |
-| `tools/qa/qa.mjs lessons --unit f2` at 390 | 4 passed, 0 failed (golden journey 33 passed, 2 pending) |
-| the same at 1280 | 4 passed, 0 failed (golden journey 33 passed, 2 pending) |
-| `tools/lane-diff.mjs --base origin/lane/p2a --unit f2` | 25 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
-| `tools/test.mjs` | 43 checks ok, 0 failed |
+@@TABLE@@
 
 Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not listened to: no voice was made).
 
@@ -55,6 +41,8 @@ Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not liste
 - **No slip counts as right.** The generator redraws when a trap equals its target or lies within twice the tolerance. Before: 2.7 % (turbocharger turns), 1.7 % (rpm × s) and 0.5 % (fuel per km) of draws.
 - **The Do had the same fault:** see the 260 km note in `brief.md`.
 
+- **Three figures are enough in every number box.** The page asks for 3, so the test types each right answer to 3 figures through the page's own reader: Practise finals and steps, the Review's f1 skills, the Watch and the Do. No box needs more, so no label asks for more.
+
 ## Which model a number comes from
 
 The take-off and cruise flows are the reference engine's (JetRef). The climb's line from 2.0 to 0.9 kg/s is an assumption, and the engine model only checks its total. Step 11's "more" says so, and says why the flow steps down after take-off: the crew reduce power.
@@ -65,6 +53,9 @@ The take-off and cruise flows are the reference engine's (JetRef). The climb's l
 2. **Fewer labels.** Labels leave when the voice moves on (steps 3, 5, 8, 12, 15). At rest a picture has 3 to 12: step 6 has 12 (three averages closing in) and step 13 has 11 (the rule's three cases).
 3. **The Do.** ✓ or ✗ stands under the slider and in the picture. A wrong answer moves the model to the flight the feedback is about.
 4. **One label size** through the morphs, 14 px at 390. The end card is a cut; its labels are larger.
+
+5. **No line through a word.** `stage.mjs` now measures the ink of each word, not its line box, and counts the width of the line. That found "kg/s" on the step 15 axis, and seven more labels in steps 3 to 7; all moved.
+6. **Each reading by its own point** (step 4), and in the Do home is a post, with the dry point drawn to scale and its distance printed: "dry 205 km from home".
 
 The opening picture loops on the unit home by itself: cloud streaks, a gentle ride, fuel running through the pipe. No seam; still and whole under reduced motion.
 

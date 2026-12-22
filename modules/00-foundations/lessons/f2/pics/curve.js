@@ -13,18 +13,18 @@ const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${
   P.two = svg(W, 246, `Fuel left against time over four hours: from ${f(F.A.FUEL)} kg down to ${f(F.left(F.A.READ))} kg. A straight line joins the two readings; the real curve bends below it, steepest at the start.`,
     `${p.axes}<path d="M55 194l14-6m-14 12l14-6" class="ax" style="stroke:var(--stage);stroke-width:6"/><path d="M54 192l16-7m-16 13l16-7" class="ax"/>${p.xt(0, '0')}${p.xt(F.A.READ, '4 h', 'end')}${T(4, 20, 'kg left', 'k')}`
     + G(`<path d="${p.path(F.left, 0, F.A.READ, 400)}" class="cv"/>`, null, 2)
-    + dot(...A) + dot(...B) + T(A[0] + 14, A[1] + 2, f(F.A.FUEL), 'mid') + T(B[0] + 12, B[1] - 52, f(F.left(F.A.READ)), 'mid', 'end')
+    + dot(...A) + dot(...B) + T(A[0] + 14, A[1] - 6, f(F.A.FUEL), 'mid') + T(B[0] + 12, B[1] - 52, f(F.left(F.A.READ)), 'mid', 'end')
     + G(L(...A, ...B, 'ch', ' style="stroke-width:3"'), 0, 0)
-    + `${mark(2)}<g class="tri">` + G(`${L(A[0], A[1], A[0], B[1], 'gh')}${L(A[0], B[1], B[0], B[1], 'gh')}${T(A[0] + 10, B[1] - 36, 'kg down', 'n')}${T((A[0] + B[0]) / 2, B[1] + 22, 'seconds along', 'n', 'middle')}`, 1) + '</g>'
+    + `${mark(2)}<g class="tri">` + G(`${L(A[0], A[1], A[0], B[1], 'gh')}${L(A[0], B[1], B[0], B[1], 'gh')}${T(A[0] + 10, B[1] - 36, 'kg down', 'n')}${T((A[0] + B[0]) / 2, B[1] - 10, 'seconds along', 'n', 'middle')}`, 1) + '</g>'
     + G(`<path d="M196 58L122 74" class="ln" marker-end="url(#f2ah)"/>${T(204, 62, 'steeper here', 'n b')}`, 2), { css: 'svg.f2p:has(.s2.at) .tri{opacity:0;transition:opacity .4s}' }); }
 
 /* step 4 · the first minute, close up: two readings of the fine log. The drop and the time between are the learner's to find */
-{ const yl = F.left(82), p = plot({ x0: 48, y0: 196, w: 380, h: 158, xm: 66, yl, ym: F.A.FUEL }), a = [p.X(F.ra), p.Y(F.La)], b = [p.X(F.rb), p.Y(F.Lb)];
+{ const yl = F.left(80), p = plot({ x0: 20, y0: 196, w: 408, h: 158, xm: 84, yl, ym: F.A.FUEL }), a = [p.X(F.ra), p.Y(F.La)], b = [p.X(F.rb), p.Y(F.Lb)];
   P.log = svg(W, 238, `The first minute of the take-off run. The fuel log reads ${f(F.La, 2)} kg after ${F.ra} seconds and ${f(F.Lb, 2)} kg after ${F.rb} seconds.`,
     `${p.axes}${p.xt(F.ra, `${F.ra} s`)}${p.xt(F.rb, `${F.rb} s`)}${T(4, 22, 'kg left, close up', 'k')}`
-    + G(`<path d="${p.path(F.left, 0, 66, 4)}" class="cv"/>`, 0)
-    + G(`${dot(...a)}${dot(...b)}${T(a[0] + 12, a[1] - 8, f(F.La, 2), 'mid')}${T(b[0] + 14, b[1] - 60, f(F.Lb, 2), 'mid', 'end')}`, 1)
-    + G(`${L(a[0], a[1], a[0], b[1], 'gh')}${L(a[0], b[1], b[0], b[1], 'gh')}${now(T(a[0] + 10, (a[1] + b[1]) / 2 + 28, '? kg', 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, '? s', 'n b', 'middle'))}${done(T(a[0] + 10, (a[1] + b[1]) / 2 + 28, `${f(F.dL, 2)} kg`, 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, `${F.rb - F.ra} s`, 'n b', 'middle'))}`, 2),
+    + G(`<path d="${p.path(F.left, 0, 78, 4)}" class="cv"/>`, 0)
+    + G(`${dot(...a)}${dot(...b)}${T(a[0] + 12, a[1] - 8, f(F.La, 2), 'mid')}${T(b[0] + 12, b[1] - 8, f(F.Lb, 2), 'mid')}`, 1)
+    + G(`${L(a[0], a[1], a[0], b[1], 'gh')}${L(a[0], b[1], b[0], b[1], 'gh')}${now(T(a[0] + 8, b[1] - 8, '? kg', 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, '? s', 'n b', 'middle'))}${done(T(a[0] + 8, b[1] - 8, `${f(F.dL, 2)} kg`, 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, `${F.rb - F.ra} s`, 'n b', 'middle'))}`, 2),
     { done: `Between the two readings the fuel falls ${f(F.dL, 2)} kg in ${F.rb - F.ra} s: ${f(F.Wto, 3)} kg/s.` }); }
 
 /* step 5 · the curve turned over: fuel left falls, fuel burned rises as steeply. 2: it turns. 4: the straight take-off.
@@ -35,7 +35,7 @@ const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${
     `${mark(2, 4, 5)}${p.axes}${p.xt(F.tC, `${F.tC / 60} min`, 'end')}
     <g class="gl">${line} class="gh" transform="translate(0 ${2 * mid}) scale(1 -1)"/>${T(146, 172, 'fuel left', 'k')}</g>
     <g class="turn">${line} class="cv"/></g><g class="nm">${T(252, 58, 'fuel burned', 'n b', 'end')}</g>`
-    + G(`<path d="${p.path(F.burned, 0, F.A.T_TO, 2)}" class="cv" style="stroke-width:7"/><g class="w4">${T(xt + 16, 204, 'take-off: straight', 'n')}</g>`, 4)
+    + G(`<path d="${p.path(F.burned, 0, F.A.T_TO, 2)}" class="cv" style="stroke-width:7"/><g class="w4">${T(xt + 16, 199, 'take-off: straight', 'n')}</g>`, 4)
     + G(`<path d="${p.path(F.burned, F.A.T_TO, F.tC, 60)}" class="cv" style="stroke-width:6"/>${T(290, 112, 'climb: it bends', 'n')}`, 5),
     { css: `svg.f2p .turn{transform-box:view-box;transform-origin:0 ${mid}px;transform:scaleY(-1);transition:transform 1.6s cubic-bezier(.5,0,.2,1)}svg.f2p:has(.s2.at) .turn{transform:none}svg.f2p .nm{opacity:0}svg.f2p:has(.s2.at) .nm{opacity:1;transition:opacity .4s 1.2s}svg.f2p .gl{opacity:0}svg.f2p:has(.s2.at) .gl{opacity:.75}svg.f2p:has(.s4.at) .gl text,svg.f2p:has(.s5.at) .w4{opacity:0;transition:opacity .4s}` }); }
 
@@ -68,7 +68,7 @@ svg.f2p .Q{transform:translate(calc(var(--f2d) * ${p.kx.toFixed(5)}px),calc(-${p
   P.lens = svg(W, 248, `The curve and its tangent under a lens. Fifteen minutes each side of the point, the curve bends away from the straight line. Ninety seconds each side, the two are one line.`,
     G(`${lens(98, F.LENS[0], 'f2l1')}${T(98, 236, `± ${F.LENS[0] / 60} min`, 'k', 'middle')}`, 0, 0)
     + G(`${T(220, 92, '× 10', 'n b', 'middle')}<path d="M200 108H240" class="ln" marker-end="url(#f2ah)"/>${lens(342, F.LENS[1], 'f2l2')}${T(342, 236, `± ${F.LENS[1]} s`, 'k', 'middle')}`, 1, 2)
-    + G(`${L(342, 108, 386, 108, 'gh')}${L(386, 108, 386, 64, 'gh')}${T(366, 130, 'dt', 'n b', 'middle')}${T(392, 94, 'dm', 'n b')}`, 4)); }
+    + G(`${L(342, 108, 380, 108, 'gh')}${L(380, 108, 380, 70, 'gh')}${T(367, 133, 'dt', 'n b', 'middle')}${T(386, 98, 'dm', 'n b')}`, 4)); }
 
 /* step 8 · why the slope of t² is 2t: a square t by t grows by h on two sides. 1: the square. 2: t grows by h: two strips
    and a corner. 4: over h, two sides of length t are left. 5: the slopes the practice needs: t², t³, t itself, a plain number. */

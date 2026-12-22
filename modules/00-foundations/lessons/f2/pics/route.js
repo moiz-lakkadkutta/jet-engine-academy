@@ -14,16 +14,16 @@ P.route = min => { const t = F.trip(min), dry = t.land < 0, ok = t.land >= A.RES
   const left = dry ? (t.end - t.dry) * F.Vhome : 0, xd = xk(left), endS = dry ? t.dry : t.end, [ex, ey] = pt(endS), [tx, ty] = pt(t.t);
   const windY = 24, wind = [150, 250, 350].map(x => `<path d="M${x} ${windY}h46" class="ln" marker-end="url(#f2ah)"/>`).join('');
   const body = `${T(4, 30, 'wind', 'k')}<path d="M60 ${windY}h46" class="ln" marker-end="url(#f2ah)"/>${wind}
-    <circle cx="34" cy="74" r="7" class="ink"/>${T(4, 122, 'home', 'n b')}
+    <rect x="21" y="60" width="13" height="28" rx="2" class="ink"/>${T(4, 122, 'home', 'n b')}
     <path d="M34 64H${r1(xt)}" class="cv" style="stroke-width:3"/><path d="M${r1(xt)} 64a10 10 0 0 1 0 20" class="cv" style="stroke-width:3"/><path d="M${r1(xt)} 84H${r1(dry ? xd : 44)}" class="cv" style="stroke-width:3"${dry ? '' : ' marker-end="url(#f2ah)"'}/>
-    ${dry ? `<path d="M${r1(xd)} 74v20m-9-15l18 10m0-10l-18 10" class="tg"/>` : ''}
+    ${dry ? `<path d="M${r1(xd)} 77v14m-6-10.5l12 7m0-7l-12 7" class="tg"/>` : ''}
     <g transform="translate(${r1(xt)} 60)">${plane(.42)}</g>
     ${T(W2(xt), 122, `${f(t.D / 1000)} km out`, 'n', 'end')}
     ${p.axes}${T(4, 152, 'fuel left', 'k')}${p.xt(4 * 3600, '4 h')}${p.xt(8 * 3600, '8 h')}
     ${L(p.X(0), p.Y(A.RES), p.X(11 * 3600), p.Y(A.RES), 'gh')}${T(428, p.Y(A.RES) - 8, 'reserve', 'k', 'end')}
     <path d="${p.path(s => A.FUEL - F.burned(s), 0, t.t, 60)}" class="cv"/><path d="M${r1(tx)} ${r1(ty)}L${r1(ex)} ${r1(ey)}" class="cv" style="stroke:var(--tri-2,var(--ink-2))"/>
     <circle cx="${r1(tx)}" cy="${r1(ty)}" r="6" class="dot"/><circle cx="${r1(ex)}" cy="${r1(ey)}" r="6" class="dot"/>
-    ${T(tx + 10, ty - 8, 'turn', 'n')}${T(428, 182, dry ? '✗ dry before home' : `${ok ? '✓' : '✗'} lands with ${P.kg(t.land)} kg`, 'n b', 'end')}`;
+    ${T(tx + 10, ty - 8, 'turn', 'n')}${T(428, 182, dry ? `✗ dry ${f(left / 1000)} km from home` : `${ok ? '✓' : '✗'} lands with ${P.kg(t.land)} kg`, 'n b', 'end')}`;
   return svg(440, 348, `Turning back at minute ${min}, ${f(t.D / 1000)} km out with ${f(t.atTurn)} kg left. ${dry ? `The tank runs dry ${f(left / 1000)} km before home.` : `It lands with ${P.kg(t.land)} kg, ${ok ? 'at least' : 'less than'} the ${f(A.RES)} kg reserve.`}`, body); };
 function W2(x) { return Math.min(436, Math.max(x + 44, 200)); }
 })();

@@ -5,9 +5,9 @@
 import { chromium, serve, UNIT } from './serve.mjs';
 import { buildUnit } from '../../../../../tools/build-units.mjs';
 let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
-const BASE = 'http://127.0.0.1:8771/', PAGE = 'modules/00-foundations/units/f2.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
+const PAGE = 'modules/00-foundations/units/f2.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
 ok(/data-src="[^"]*lessons\/f2\/formula\.js"/.test(html), 'the build carries formula.js into the page');
-const srv = await serve(), b = await chromium.launch(), KEY = { '-': '−', '*': '×', '/': '÷', pi: 'π' };
+const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch(), KEY = { '-': '−', '*': '×', '/': '÷', pi: 'π' };
 const parts = expr => expr.replace(/\s+/g, '').match(/\^2|\^3|pi|[A-Za-z]|\d|./g).map(k => k === '^2' ? '²' : k === '^3' ? '³' : KEY[k] || k);
 /* press the keys (Enter on every third, a click on the rest); a digit is typed */
 const enter = async (page, root, expr) => { let i = 0; for (const k of parts(expr)) { if (/\d/.test(k)) { await page.keyboard.type(k); continue; } const key = page.locator(`${root} .symkeys button`).filter({ hasText: new RegExp(`^${k.replace(/[+^()]/g, '\\$&')}$`) }); if (await key.count() !== 1) return `no key ${k}`; if (i++ % 3 === 2) { await key.focus(); await page.keyboard.press('Enter'); } else await key.click(); } return ''; };

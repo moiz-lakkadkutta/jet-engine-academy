@@ -90,5 +90,14 @@ for (const { ask } of asks) { const R = WR.find(w => w[0].test(ask.q)); if (!R) 
   if (forms.size !== 15) bad('15 formulas', `${forms.size}`);
   for (const p of all) { if (!ALT[p.expr]) bad('no other forms listed for ' + p.expr, ''); for (const x of [p.expr, ...ALT[p.expr] || []]) { checks++; if (!right(x, p)) bad(`right formula refused: ${x} for ${p.expr}`, p.ctx); } for (const [x, m] of p.traps) { traps++; if (right(x, p)) bad(`wrong formula accepted: ${x} for ${p.expr} · ${m}`, p.ctx); } } }
 
+/* the page asks for 3 significant figures: every number box takes its own right answer typed to 3, read by the page's own reader.
+   Practise finals and steps, and the Review's (f1's skills, as this page loads them); the Watch and the Do are above, here again by the reader */
+let boxes = 0;
+{ vm.runInContext(readFileSync(U + '../f1/skills.js', 'utf8'), served); const LP = own.LP, take = (raw, a, tol, where) => { boxes++; const v = LP.read(raw, a, tol).v; if (!(Math.abs(v - a) <= tol)) bad(`3 figures refused: ${where}`, `${raw} for ${a} ± ${tol}`); };
+  const three = x => { const t = x.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
+  for (const id of ['f1.factor', 'f1.solve', 'f1.spin', 'f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) for (let i = 0; i < 3000; i++) { const p = served.JetSkills[id].gen(r, {}); if (p.ans === undefined) continue; take(three(p.ans), p.ans, p.tol, `${id} · the answer`);
+    (p.steps || []).slice(0, -1).forEach(t => { if (typeof t.v === 'number') take(three(t.v), t.v, t.tol || (t.tol4 ? 6e-4 : t.unit === '°' ? 0.2 : Math.max(Math.abs(t.v) * 0.01, 1e-9)), `${id} · step ${t.label}`); }); }
+  for (const { ask } of asks) take(three(ask.num), ask.num, ask.tol, 'Watch · ' + ask.q); take(three(own.F2.Q.T_ANS), own.F2.Q.T_ANS, 0, 'the Do'); if (boxes < 24000) bad('every box was typed to 3 figures', `${boxes}`); }
+
 if (MEASURE) { for (const o of Object.values(LONG)) for (const [k, x] of Object.entries(o)) if (o === LONG.max || x < 6) console.log(`${x.toFixed(2)} % ${k}`); }
-console.log(`f2 routes: ${N} draws a skill, ${checks} right answers and ${traps} wrong ones typed, ${fails} judged wrongly`); process.exit(fails ? 1 : 0);
+console.log(`f2 routes: ${N} draws a skill, ${checks} right answers and ${traps} wrong ones typed, ${boxes} boxes given 3 figures, ${fails} judged wrongly`); process.exit(fails ? 1 : 0);

@@ -10,7 +10,9 @@ export const serve = () => new Promise((res, rej) => { const s = http.createServ
   const f = path.join(ROOT, decodeURIComponent(req.url.split(/[?#]/)[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { rsp.writeHead(404); return rsp.end(); }
   rsp.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(rsp);
-}).on('error', rej).listen(8771, '127.0.0.1', () => res(s)); });   // this lane's port: run one of these tests at a time
+}).on('error', rej).listen(+process.env.F2_PORT || 0, '127.0.0.1', () => res(s)); });   // any free port, so runs can go side by side
+/* run jobs, at most n at once */
+export const pool = async (jobs, n = 4) => { const q = [...jobs]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); };
 export const UNIT = 'modules/00-foundations/lessons/f2/';
 /* a page in a fresh context: fonts stubbed, anything off the server refused; errors collected */
 export async function open(browser, base, url, o = {}) {

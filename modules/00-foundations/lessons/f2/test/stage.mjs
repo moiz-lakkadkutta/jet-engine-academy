@@ -8,22 +8,23 @@
    4  the labels keep one size while a picture changes into the next, and from step to step (the end card apart);
    5  the opening picture's loop runs without a seam, and stands still and whole under reduced motion. */
 import { mkdirSync } from 'node:fs';
-import { chromium, serve, UNIT } from './serve.mjs';
+import { chromium, serve, pool, UNIT } from './serve.mjs';
 import { buildUnit } from '../../../../../tools/build-units.mjs';
 const OUT = process.argv[2] ? process.argv[2].replace(/\/$/, '') + '/' : ''; if (OUT) mkdirSync(OUT, { recursive: true });
-let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
-const BASE = 'http://127.0.0.1:8771/', PAGE = 'modules/00-foundations/units/f2.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
-const srv = await serve(), b = await chromium.launch();
+let fails = 0, n = 0; const said = new Set(), ok = (c, m) => { n++; if (!c) { fails++; if (!said.has(m)) { said.add(m); console.log('FAIL ' + m); } } };
+const PAGE = 'modules/00-foundations/units/f2.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
+const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
 /* step: [the answer given, what must show afterwards, what must not show before] */
 const ASK = { 2: [2, /over 3 ×/, /over 3/], 4: ['2.576', /103\.04 kg.*40 s/, /103\.04|2\.576|\b40 s/], 9: ['a - 2*c*t', /a − 2ct/, /2ct|1\.725/], 11: ['1740', /1,740 kg/, /1,740/], 13: ['a*t - c*t^2', /at − ct²/, /at − ct²/], 16: ['2.594', /2\.594 kg/, /2\.59/] };
 const read = p => p.evaluate(() => { const svg = document.querySelector('.pic:not([hidden]) svg'), eq = document.querySelector('#eq');
   const vis = e => { for (let q = e; q && q !== document.body; q = q.parentElement) { const c = getComputedStyle(q); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .3) return false; } return e.getClientRects().length > 0; };
   const T = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && !t.closest('defs')), out = [];
   T.filter(t => t.classList.contains('u-off')).forEach(t => out.push(`"${t.textContent}" hidden for want of room`));
-  const L = T.filter(vis).map(t => { const r = t.getBoundingClientRect(), m = t.getScreenCTM(); return { t: t.textContent, qm: t.classList.contains('qm'), px: parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b), l: r.left, r: r.right, a: r.top + r.height * .24, b: r.bottom - r.height * .26 }; });
+  const cx = document.createElement('canvas').getContext('2d');   /* the ink of the words, not the line box: a line through one letter counts */
+  const L = T.filter(vis).map(t => { const r = t.getBoundingClientRect(), m = t.getScreenCTM(), cs = getComputedStyle(t); cx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const k = cx.measureText(t.textContent), q = t.getStartPositionOfChar(0), o = new DOMPoint(q.x, q.y).matrixTransform(m); return { t: t.textContent, qm: t.classList.contains('qm'), px: parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b), l: r.left, r: r.right, a: o.y - k.actualBoundingBoxAscent * m.d, b: o.y + k.actualBoundingBoxDescent * m.d }; });
   L.forEach((x, i) => { if (x.px < 13.95) out.push(`"${x.t}" is ${x.px.toFixed(1)} px`); if (x.l < 0 || x.r > innerWidth) out.push(`"${x.t}" runs off the screen`); L.slice(i + 1).forEach(y => { if (Math.min(x.r, y.r) > Math.max(x.l, y.l) && Math.min(x.b, y.b) > Math.max(x.a, y.a)) out.push(`"${x.t}" on "${y.t}"`); }); });
   for (const e of svg.querySelectorAll('line,path,rect,circle')) { if (e.closest('defs,marker,clipPath') || !vis(e)) continue; const c = getComputedStyle(e); if (c.stroke === 'none') continue;
-    const m = e.getScreenCTM(), len = e.getTotalLength(), k = Math.ceil(len / 2), hit = new Set(); for (let i = 0; i <= k; i++) { const q = e.getPointAtLength(len * i / k), s = new DOMPoint(q.x, q.y).matrixTransform(m); for (const x of L) if (s.x > x.l && s.x < x.r && s.y > x.a && s.y < x.b) hit.add(x.t); }
+    const m = e.getScreenCTM(), len = e.getTotalLength(), k = Math.ceil(len / 1.5), hit = new Set(), h = parseFloat(c.strokeWidth) * Math.hypot(m.a, m.b) / 2 + .5; for (let i = 0; i <= k; i++) { const q = e.getPointAtLength(len * i / k), s = new DOMPoint(q.x, q.y).matrixTransform(m); for (const x of L) if (s.x > x.l - h && s.x < x.r + h && s.y > x.a - h && s.y < x.b + h) hit.add(x.t); }
     hit.forEach(t => out.push(`"${t}" on a ${e.tagName} (${e.getAttribute('class') || ''})`)); }
   return { board: eq.closest('.off') ? '' : eq.innerText.replace(/\s+/g, ' '), pic: L.map(x => x.t).join(' | '), alt: `${svg.getAttribute('aria-label')} ${eq.getAttribute('aria-label') || ''}`, out: [...new Set(out)], n: L.length, px: Math.min(...L.filter(x => !x.qm).map(x => x.px)) }; });
 for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process.env.QA_VIEWPORT || +process.env.QA_VIEWPORT === w)) {
@@ -50,10 +51,10 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
   { const v = sizes.filter(([s]) => s < 17).map(x => x[1]);   /* step 17 is the end card: a cut, not a morph, and a small picture that must stay readable beside its card */
     ok(Math.max(...v) / Math.min(...v) <= 1.15, `4: label size differs between steps at ${width}: ${sizes.map(([s, p]) => `${s}: ${p.toFixed(1)}`).join(', ')}`); }
   /* 2, while the line is spoken: labels come and go with it. A fault counts when it is still there a second later */
-  for (const s of [1, 3, 5, 6, 7, 8, 12, 13, 14, 15]) { await page.evaluate(i => __lesson.go(i), s - 1); await page.waitForTimeout(500); await page.click('#play'); let last = [], pics = new Set(), k = 0;
-    for (let i = 0; i < 45; i++) { await page.waitForTimeout(900); const r = await read(page); r.out.filter(m => last.includes(m)).forEach(m => ok(false, `2: step ${s} at ${width}, playing: ${m}`)); last = r.out; if (!pics.has(r.pic)) { pics.add(r.pic); await snap(`p${String(s).padStart(2, '0')}-${++k}`); }
+  await pool([6, 8, 5, 15, 13, 12, 3, 7, 14, 1].map(s => async () => { const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + PAGE + '?mute=1#watch'); await page.waitForFunction(() => window.__lesson); await page.waitForTimeout(700); await page.evaluate(i => { __lesson.go(i ? 0 : 1); __lesson.go(i); }, s - 1); await page.waitForTimeout(500); await page.click('#play'); let last = [], pics = new Set(), k = 0;
+    for (let i = 0; i < 45; i++) { await page.waitForTimeout(900); const r = await read(page); r.out.filter(m => last.includes(m)).forEach(m => ok(false, `2: step ${s} at ${width}, playing: ${m}`)); last = r.out; if (!pics.has(r.pic)) { pics.add(r.pic); await snap(`p${String(s).padStart(2, '0')}-${++k}`, page); }
       if (!/Pause/.test(await page.innerText('#play'))) break; }
-    ok(pics.size > 1, `2: step ${s} at ${width} builds with the voice (${pics.size} states)`); }
+    ok(pics.size > 1, `2: step ${s} at ${width} builds with the voice (${pics.size} states)`); await page.close(); }), 5);
   /* 4: steps 10, 11 and 12 share one graph: every label, frame by frame, through each change */
   for (const s of [10, 11]) { await page.evaluate(i => __lesson.go(i), s - 1); await page.waitForTimeout(2600);
     const seen = await page.evaluate(i => new Promise(res => { const o = {}, t0 = performance.now(); __lesson.go(i); const f = () => { document.querySelectorAll('.pic:not([hidden]) svg text').forEach(t => { if (!t.getClientRects().length || t.closest('.q1')) return; const m = t.getScreenCTM(); (o[t.textContent] = o[t.textContent] || []).push(parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b)); }); performance.now() - t0 < 2200 ? requestAnimationFrame(f) : res(o); }; requestAnimationFrame(f); }), s);

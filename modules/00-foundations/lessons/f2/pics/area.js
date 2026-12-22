@@ -49,7 +49,7 @@ P.slices = svg(W, 252, `The climb's area cut into slices, each a rectangle. ${F.
 
 /* step 15 · the whole flight: every kilogram on one graph, and the tank gauge falling as each area is
    added. 3: the start goes in once: set aside minus burned. 4: half the tank. */
-{ const q = plot({ x0: 40, y0: 98, w: 388, h: 76, xm: F.A.READ, ym: 2.7 }), y0 = q.Y(0), a = q.X(F.A.T_TO), b = q.X(F.tC), e = q.X(F.A.READ), d = { ...P.TANK(66, 190, 62, 1, 'tk'), few: true };
+{ const q = plot({ x0: 56, y0: 98, w: 372, h: 76, xm: F.A.READ, ym: 2.7 }), y0 = q.Y(0), a = q.X(F.A.T_TO), b = q.X(F.tC), e = q.X(F.A.READ), d = { ...P.TANK(66, 190, 62, 1, 'tk'), few: true };
   const A = t => `${r1(ang(d, F.left(t) / F.A.FUEL))}deg`, line = (i, n, v, at, sg = '') => G(`${T(150, 148 + 28 * i, n, 'k')}${T(W - 6, 148 + 28 * i, sg + KG(v), 'm', 'end')}`, at, at);
   P.loop = svg(W, 266, `Flow against time for four hours: a tall thin take-off, a short sloping climb and a long low cruise. The areas are ${KG(F.mTO)}, ${KG(F.mCL)} and ${KG(F.mCR)}, together ${KG(F.b4)}, and the tank gauge falls from full to half: ${KG(F.A.FUEL)} set aside, minus what was burned, leaves ${KG(F.left(F.A.READ))}.`,
     `${mark(1, 2, 3)}${q.axes}${T(4, 16, 'kg/s', 'k')}${q.xt(F.A.READ, '4 h', 'end')}`
