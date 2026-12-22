@@ -41,8 +41,11 @@ const heatBar = (y, inner = '') => `<rect x="${BX}" y="${y}" width="${BW}" heigh
 /* heat on its way: the same number of streaks, at the same pace, from each fire into its bar. The open fire's stay fire-coloured
    to the end: it makes no work. The core's turn to ink as they reach the bar where part becomes work. The core's leave the way the gas does: between the turbine's blades and out at the back. */
 const flow = (k, n = 4) => `<g class="fl ${k}">${`<use href="#c2-s"/>`.repeat(n)}</g>`;
+/* without motion each streak stands on its path where its loop would start: same places, same colours, nothing at the corner */
+const rest = (name, pts, s, L) => [0, 1, 2, 3].map(j => { const u = ((j * .75 + (/b$/.test(name) ? .575 : .2)) / 3 % 1) * L, i = Math.max(1, s.findIndex(v => v >= u)), a = pts[i - 1], b = pts[i], t = (u - s[i - 1]) / (s[i] - s[i - 1]), m = q => n1(a[q] + (b[q] - a[q]) * t);
+  return `svg.c2.c2 .${name.slice(2)} use:nth-child(${j + 1}){transform:translate(${m(0)}px,${m(1)}px) rotate(${m(2)}deg);opacity:${m(3)};fill:${t < .5 ? a[4] : b[4]}}`; }).join('');
 const key = (name, pts) => { let L = 0; const s = pts.map((p, i) => L += i ? Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0);
-  return `@keyframes ${name}{${pts.map(([x, y, r, o, c], i) => `${n1(100 * s[i] / L)}%{transform:translate(${x}px,${y}px) rotate(${r}deg);opacity:${o};fill:${c}}`).join('')}}`; };
+  return rest(name, pts, s, L) + `@keyframes ${name}{${pts.map(([x, y, r, o, c], i) => `${n1(100 * s[i] / L)}%{transform:translate(${x}px,${y}px) rotate(${r}deg);opacity:${o};fill:${c}}`).join('')}}`; };
 const F = T.css(1400), F2 = T.css(1650), end = (y, c) => [[278, y, 0, 1, c], [318, y, 0, 0, c]];
 const FLOW = both(s => key(s < 0 ? 'c2fa' : 'c2fb', [[142, 86 + s * 7, -18, 0, F], [164, 78 + s * 7, -18, 1, F2], [200, 67 + s * 6, 0, 1, F2], ...end(67 + s * 6, F2)])
   + key(s < 0 ? 'c2ca' : 'c2cb', [[128, 238 + s * 32, 0, 0, F2], [152, 238 + s * 29, s * -7, 1, F2], [166, 238 + s * 28.5, s * 1, 1, F2], [184, 238 + s * 30, s * 6, 1, F2], [206, 238 + s * 32, s * 5, 1, F2], [224, 238 + s * 31, s * -14, 1, F2], [252, 235 + s * 7, s * -30, 1, INK], ...end(235 + s * 6, INK)]));
