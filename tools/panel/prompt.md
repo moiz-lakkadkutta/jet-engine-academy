@@ -6,7 +6,7 @@ The repository is at {{ROOT}} (read only: never edit, create or delete a file in
 
 ## The unit
 
-- Unit page (Check, Watch, Practise, Do, Going further): {{UNIT_URL}}
+- Unit page ({{CHECK}}, Watch, Practise, Do, {{DEEP}}): {{UNIT_URL}}
 - Watch page (always muted): {{WATCH_URL}}
 - Unit folder: {{UNIT_DIR}}
 {{BRIEF}}
@@ -24,7 +24,7 @@ Never use the `mcp__claude-in-chrome` tools. Never start a server: the local ser
 {{#tester}}
 ## Your job
 
-Play the unit as {{PERSONA_ID}}, including that persona's typical mistakes and honest reactions: the unit page, Check, Watch (muted), Practise, the Do task and, if it suits you, Going further. Look hardest at what your persona stresses. Rank every problem you find:
+Play the unit as {{PERSONA_ID}}, including that persona's typical mistakes and honest reactions: the unit page, {{CHECK}}, Watch (muted), Practise, the Do task and, if it suits you, {{DEEP}}. Look hardest at what your persona stresses. Rank every problem you find:
 
 - Blocker: a learner cannot go on, or the unit teaches something wrong.
 - High: most learners like you would be lost, misled or give up here, or an expert would distrust the unit.
@@ -36,7 +36,7 @@ Play the unit as {{PERSONA_ID}}, including that persona's typical mistakes and h
 
 You are a fresh novice. You know nothing about this unit, this course or jet engines beyond the persona above. Do not read the unit's source files, its tests or any panel report: learn only from the pages, as a learner would.
 
-Play the unit cold, in order: the unit page, Check, Watch from the first step to the last (muted), Practise, then the Do task, which is the unit's exit task. Answer every question yourself first, as the persona would. Record each first-try result (right or wrong, and what you answered) and every point where you got stuck: where, what happened and how you got unstuck, if you did. Keep going until you complete the Do task or truly cannot go on. You may read `window.__practice.P` only to check an answer you have already given, or to get unstuck; say so in a stuck line when you do.
+Play the unit cold, in order: the unit page, {{CHECK}}, Watch from the first step to the last (muted), Practise, then the Do task, which is the unit's exit task. Answer every question yourself first, as the persona would. Record each first-try result (right or wrong, and what you answered) and every point where you got stuck: where, what happened and how you got unstuck, if you did. Keep going until you complete the Do task or truly cannot go on. You may read `window.__practice.P` only to check an answer you have already given, or to get unstuck; say so in a stuck line when you do.
 
 Also report any problem you meet, ranked Blocker, High, Medium or Low as below. Not finishing the exit task is recorded by the panel as a High finding; you do not need to add it.
 
