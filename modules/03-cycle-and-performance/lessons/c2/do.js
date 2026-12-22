@@ -1,7 +1,7 @@
 /* c2 · the design task's flow: predict, check the prediction by hand (graded, with units), test on the live model, answer,
    explain. The runtime's JetPractice.design words its feedback for a speed ("too fast", "within 50"), and it has no graded
    hand step (t1's panel asked for one), so c2 brings its own, with the same markup and classes. Everything a unit says comes in cfg:
-     brief, unit, predict {label, check(v, raw) → message or ''}, hand(pred) → [{label, unit, ans, tol, traps, right}],
+     brief, unit, predict {label, check(v, raw) → message or ''}, hand(pred) → [{head, label, unit, ans, tol, traps, right} or a verdict {q, choices, ans, whyNot, right}],
      slider {label, min, max, step, value, unit}, model(x) → {svg, short, summary, rows}, ask, answer, wrong(v), predNote(pred),
      explain {q, choices, ans, whyNot, why}, end() → html, done() */
 (function () {
@@ -36,13 +36,21 @@ window.C2Do = function (el, c) {
   try { q('.dpic').innerHTML = c.model(+rng.value).svg; } catch (e) { /* the model draws once the prediction is saved */ }
   el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });
   const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-  const open = () => { q('.model').hidden = false; draw(); rng.focus(); q('.slider').scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+  const open = () => { q('.model').hidden = false; draw(); rng.focus({ preventScroll: true }); q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };   // the heading at the top, so the slider and the picture show together
   const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k); LP.escClose(el);
   const answerIn = () => el.querySelector('.hand form:last-of-type input:not(:disabled), form.predict input:not(:disabled), form.final input:not(:disabled)');
   el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
     if (on) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals: c.vals || [] }, answerIn()); p.querySelector(k === 'calc' ? 'input' : 'textarea').focus(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }; });
+  /* a hand step can be a verdict on the number just found: { head, q, choices, ans, whyNot, right } */
+  const pick = (list, i) => { const s = list[i], h = document.createElement('h3'), w = document.createElement('div'), p = document.createElement('p'); h.className = 'dh'; h.id = 'dhand' + i; h.textContent = s.q; w.className = 'choices judge'; w.setAttribute('role', 'group'); w.setAttribute('aria-labelledby', h.id); p.className = 'fbs'; p.id = h.id + 'f'; p.setAttribute('aria-live', 'polite');
+    w.innerHTML = s.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join(''); q('.hand').append(h, w, p);
+    w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
+      if (+b.dataset.k !== s.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; p.innerHTML = `<strong>Not that one.</strong> ${s.whyNot[+b.dataset.k]}`; w.querySelector('button:not([aria-disabled])')?.focus(); return; }
+      w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); z.tabIndex = -1; }); b.classList.add('chosen'); p.innerHTML = `<strong>Yes.</strong> ${s.right}`; hands(list, i + 1); }; });
+    w.querySelector('button').focus({ preventScroll: true }); w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   /* the graded hand checks, one after another; the model opens after the last */
   const hands = (list, i = 0) => { if (i >= list.length) { open(); return; }
+    if (list[i].choices) return pick(list, i);
     const s = list[i], fm = document.createElement('form'), p = document.createElement('p'), id = 'dhand' + i; fm.className = 'num-row hand-row'; let miss = 0;
     const h = document.createElement('h3'); h.className = 'dh'; h.textContent = s.head; p.className = 'fbs'; p.id = id + 'f'; p.setAttribute('aria-live', 'polite');
     fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button>`;

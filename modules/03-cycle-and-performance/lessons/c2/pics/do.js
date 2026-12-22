@@ -8,7 +8,7 @@ P.doModel = r => {
   const BX = 20, BW = 440, by = 352, gx = BX + BW * C.A.GOAL, XR = X(l.ds);
   return svg(480, 424, `The loop at pressure ratio ${f(r)}: the squeeze ends at ${f(l.T3)} K, and ${f(pct, 1)} percent of the heat becomes work, ${ok ? 'enough' : 'not enough'} for the ${f(100 * C.A.GOAL)} percent target.`,
     `<path d="${P.area.out(l)}" fill="url(#c2hd)"/><path d="${P.area.work(l)}" class="work"/><path class="ax" d="M126 ${P.G.Y0}H470"/>${g.up}${g.burn}${g.down}${g.sky}
-    ${txt(138, Y(l.T3) + 2, `T₃ ${f(l.T3)} K`, 'b', 'end')}${txt(138, Y(l.T2) + 8, `${f(l.T2)} K`, '', 'end')}${txt(Math.min(XR - 12, 372), Y(l.T4) - 10, `flame ${f(l.T4)} K`, 'k', 'end')}
+    ${txt(138, Y(l.T3) + 2, `T₃ ${f(l.T3)} K`, 'b', 'end')}${txt(138, Y(l.T2) + 8, `${f(l.T2)} K`, '', 'end')}${txt(Math.min(XR - 12, 372), Y(l.T4) - 10, `T₄ ${f(l.T4)} K`, 'k', 'end')}
     ${txt(X(l.ds / 2) + 6, (Y(l.T2 * Math.exp(l.ds / 2 / C.cp)) + Y(l.T3 * Math.exp(l.ds / 2 / C.cp))) / 2 + 8, 'work', 'b', 'middle')}
     <rect x="${BX}" y="${by}" width="${BW}" height="24" fill="url(#c2hd)"/><rect x="${BX}" y="${by}" width="${(BW * l.eta).toFixed(1)}" height="24" class="${ok ? 'solid' : 'part'}"/><rect x="${BX}" y="${by}" width="${BW}" height="24" class="ln2"/>
     <path class="ln" d="M${gx} ${by - 12}V${by + 36}"/>${txt(gx, by + 60, `target ${f(100 * C.A.GOAL)} %`, '', 'middle')}${txt(BX, by + 60, `${f(pct, 1)} % ${ok ? '✓' : '✗'}`, 'b')}`,

@@ -58,6 +58,8 @@
   .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  .hand .choices{display:grid;gap:8px;margin-block:8px}
+  .fam{max-width:480px;margin-block:12px}.fam svg{width:100%;height:auto}
   .mini-link{min-height:44px;background:none;border:none;padding-inline:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
 </style>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
@@ -70,6 +72,7 @@
 <script src="../../../../kit/ui/temp.js"></script>
 <script src="../../../../kit/lesson/pics.js"></script>
 <script src="pics/common.js"></script>
+<script src="pics/curves.js"></script>
 <script src="pics/do.js"></script>
 <script src="do.js"></script>
 </head>
@@ -125,14 +128,16 @@
     <h3>Going further</h3>
     <ul>
       <li>Where r to the power k comes from: in a perfect squeeze no heat goes in, so cp dT = v dP. Put v = RT/P in and integrate from P₂ to P₃.</li>
-      <li>Divide the work by cpT₂ and it depends on two numbers only: r and T₄/T₂. Textbooks draw one curve for each T₄/T₂. A hotter flame moves the peak to a higher pressure ratio.</li>
+      <li>Divide the work by cpT₂ and it depends on two numbers only: r and T₄/T₂. Textbooks draw one curve for each T₄/T₂. A hotter flame moves the peak to a higher pressure ratio, r = (T₄/T₂)<sup>1/(2k)</sup>:<div class="fam" id="fam"></div></li>
+      <li>Some small gas turbines use a recuperator: the hot exhaust warms the squeezed air before the fire. Then η is no longer 1 − 1/r<sup>k</sup>, and a gentle squeeze can be the better one. This unit’s loops have no heat recovery.</li>
+      <li>Where the work goes: at take-off <span id="coreflow"></span> Most of the core’s work turns the fan that moves that air. This unit’s efficiency is the core’s share of heat into work, not the whole engine’s: unit c3 follows the work to the thrust.</li>
       <li>Real losses: unit c5. The whole engine, with its bypass air: unit c6.</li>
     </ul>
 
     <h3>Sources</h3>
     <ul>
       <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
-      <li>The perfect loop is this unit’s own calculation: no losses, air with cp = 1.0045 kJ/(kg·K) and γ = 1.4 all the way round. Real engines lose some in every part, and hot gas has a higher cp: units c5 and c6.</li>
+      <li>The perfect loop is this unit’s own calculation: no losses, no cooling air, and air with cp = 1.0045 kJ/(kg·K) and γ = 1.4 all the way round. The engine stands still at take-off, so the air goes in at the outside temperature; in flight the intake squeezes it first. Real engines lose some in every part, and hot gas has a higher cp: units c5 and c6.</li>
       <li>The textbooks in the table above.</li>
     </ul>
   </details>
@@ -150,6 +155,8 @@
       <dt>cp</dt><dd>the heat that warms 1 kg of gas by 1 K at constant pressure, kJ/(kg·K).</dd>
       <dt>q<sub>in</sub>, q<sub>out</sub></dt><dd>heat in from the fire and heat thrown away in the exhaust, for each kilogram, kJ/kg.</dd>
       <dt>w</dt><dd>net work from each kilogram, kJ/kg: what is left after the turbines have paid for the squeeze. In a jet engine it turns the fan and speeds up the jet.</dd>
+      <dt>dw/dT₃</dt><dd>the slope of the work with T₃: how much w changes for each kelvin the squeeze adds. It is zero at the most work.</dd>
+      <dt>Q, W, H</dt><dd>in the formula problems: heat each second in MW, work each second in MW, and the heat in 1 kg of fuel in MJ.</dd>
       <dt>η (eta)</dt><dd>efficiency: the share of the heat in that becomes work.</dd>
       <dt>s, entropy</dt><dd>the bottom axis of the loop diagram. It grows when heat goes in, and stays the same in a perfect squeeze or expansion. On this diagram the area under a line, down to 0 K, is heat.</dd>
       <dt>Ideal Brayton cycle</dt><dd>the loop squeeze, burn, expand, cool, with perfect parts. “The perfect loop” in this unit.</dd>
@@ -164,7 +171,7 @@
   const P = window.JetPractice, SK = window.JetSkills, M = window.C2, f = window.LP.f;
   const PRE = ['f1.units','t1.work'], SKILLS = ['c2.squeeze','c2.books','c2.eff','c2.peak','c2.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `At take-off ESN 011 burns ${f(M.Wf, 2)} kg of fuel every second: a fire of ${f(M.Q)} MW. In the open air it would push nothing. How much of it can an engine turn into work, and what decides that? Work through the parts in order.`;
+  $('#lede').textContent = `At take-off ESN 011, this course’s example engine, burns ${f(M.Wf, 2)} kg of fuel every second: a fire of ${f(M.Q)} MW. In the open air it would push nothing. How much of it can an engine turn into work, and what decides that? Work through the parts in order.`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -189,9 +196,10 @@
     $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
   };
   // two clicks to reset, no browser dialog
-  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; const b = $('#reset'), t = b.textContent; b.setAttribute('aria-live', 'polite'); b.textContent = 'Click again to wipe all progress'; b.addEventListener('blur', () => { armed = false; b.textContent = t; }, { once: true }); return false; };   // leaving the button disarms it
   P.on(status); status();
 
+  $('#fam').innerHTML = C2P.family(); $('#coreflow').textContent = `${f(M.core)} kg of air goes through ESN 011’s core each second, and ${f(M.BPR)} times as much goes round it.`;
   const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
   const st0 = P.state().done;
   if (PRE.length) startBtn('#check', st0['c2.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'c2.check' }));
@@ -213,7 +221,11 @@
     hand: v => { const T3 = M.T2 * Math.pow(v, M.k), e = 1 - M.T2 / T3, hit = met(v);
       const l = [{ head: 'Check it by hand', work: `${f(v, v % 1 ? 1 : 0)}^${ex} = ${f(T3 / M.T2, 3)}, and ${f(M.T2, 2)} K × ${f(T3 / M.T2, 3)} = ${f(T3, 1)} K.`, label: `At your pressure ratio of ${f(v, v % 1 ? 1 : 0)}, how hot is the air after the squeeze? T₃ =`, unit: 'K', ans: T3, tol: Math.max(1, T3 * 0.004), help: `T₃ = T₂ × r^${ex}: the power first, then × ${f(M.T2, 2)} K.`,
         traps: [[T3 - M.K0, 'That is in °C. Give it in kelvin.'], [T3 / M.T2, `That is the temperature ratio. Multiply it by ${f(M.T2, 2)} K.`], [T3 - M.T2, 'That is only the rise. Add the starting temperature.'], [M.T2 * v, `The pressure goes up ${f(v)} times, the temperature much less: raise it to the power ${ex} first.`], [M.T2 * v * M.k, `${ex} is a power, not a multiplier.`]],
-        right: `${f(T3)} K. So η = 1 − ${f(M.T2, 2)} ÷ ${f(T3)} = ${f(100 * e, 1)} %: ${hit ? 'just enough. Now find the exact limit.' : e < M.A.GOAL ? `short of ${goal} %.` : `more than ${goal} %, so a gentler squeeze would do.`}` }];
+        right: `${f(T3)} K.` },
+        { head: 'What share is that?', label: `So what percentage of the heat becomes work at ${f(v, v % 1 ? 1 : 0)}? η =`, unit: '%', ans: 100 * e, tol: Math.max(0.25, e * 0.6), help: 'η = 1 − T₂/T₃, then × 100.', work: `1 − ${f(M.T2, 2)} ÷ ${f(T3, 1)} = ${f(e, 3)}, so ${f(100 * e, 1)} %.`,
+          traps: [[100 * (1 - e), 'That is the share thrown away. Take it from 100 %.'], [e, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * (1 - 1 / v), 'That divides by the pressure ratio. Divide by the temperature ratio T₃/T₂.'], [100 * (1 - M.T2 / M.T4), 'That uses the flame temperature. η needs T₃, the temperature after the squeeze.']], right: `${f(100 * e, 1)} %.` }];
+      if (exact(v)) return l;   // the prediction is the exact ratio already: the target steps would only repeat it
+      l.push({ q: `The job needs ${goal} %. What does your number tell you?`, choices: ['Too little becomes work: squeeze harder', 'Enough becomes work: a gentler squeeze might do'], ans: e >= M.A.GOAL ? 1 : 0, whyNot: [`Compare ${f(100 * e, 1)} % with ${goal} %. Is it below?`, `Compare ${f(100 * e, 1)} % with ${goal} %. Is it above?`], right: e >= M.A.GOAL ? `${f(100 * e, 1)} % is ${hit ? 'just enough' : `more than ${goal} %`}. Now find the exact limit.` : `${f(100 * e, 1)} % is short of ${goal} %. Now find the exact limit.` });
       l.push({ head: 'Now start from the target', work: `T₂/T₃ = 1 − ${f(M.A.GOAL, 1)} = ${f(1 - M.A.GOAL, 1)}, so T₃ = ${f(M.T2, 2)} K ÷ ${f(1 - M.A.GOAL, 1)} = ${f(M.T3goal, 1)} K.`, label: `For η = ${goal} %, how hot must the air be after the squeeze? T₃ =`, unit: 'K', ans: M.T3goal, tol: 3, help: 'Start from η = 1 − T₂/T₃, so T₂/T₃ = 1 − η.',
           traps: [[M.T2 * (1 - M.A.GOAL), 'That is colder than the air came in. Divide T₂ by 1 − η.'], [M.T2 / M.A.GOAL, 'Use the share thrown away, 1 − η, not η itself.'], [M.T3goal - M.K0, 'That is in °C. Give it in kelvin.'], [M.T2 * (1 + M.A.GOAL), 'It is a ratio: T₃ = T₂ ÷ (1 − η).']], right: `${f(M.T2, 2)} ÷ ${f(1 - M.A.GOAL, 1)} = ${f(M.T3goal)} K.` },
         { head: 'From that temperature to the pressure ratio', work: `T₃/T₂ = ${f(1 / (1 - M.A.GOAL), 1)}, and ${f(1 / (1 - M.A.GOAL), 1)}^(1 ÷ ${ex}) = ${f(M.rGoal, 1)}.`, label: `What exact pressure ratio gives that T₃? r =`, unit: '', ans: M.rGoal, tol: 0.5, help: `Turn T₃ = T₂ × r^${ex} round: start from T₃/T₂, then undo the power.`,
@@ -222,14 +234,14 @@
     slider: { label: 'Pressure ratio', min: M.A.R_LO, max: M.A.R_HI, step: 1, value: 10, unit: '' },
     model: r => { const l = M.loop(r), ok = l.eta >= M.A.GOAL; return { svg: C2P.doModel(r), short: `${f(pct(r), 1)} %: ${ok ? '✓ enough' : '✗ not enough'}`,
       summary: `${f(pct(r), 1)} percent of the heat becomes work, ${ok ? 'enough' : 'not enough'}. Each kilogram makes ${f(l.w)} kilojoules.`,
-      rows: [row('Heat into work', f(pct(r), 1), '%', ok), row('Work from each kilogram', f(l.w), 'kJ'), row('Air after the squeeze, T₃', f(l.T3), 'K'), row('Exhaust, T₉', f(l.T9), 'K')] }; },
+      rows: [row('Heat into work', f(pct(r), 1), '%', ok), row('Work from each kilogram', f(l.w), 'kJ/kg'), row('Air after the squeeze, T₃', f(l.T3), 'K'), row('Exhaust, T₉', f(l.T9), 'K')] }; },
     ask: 'Lowest whole-number pressure ratio', answer: ANS,
     wrong: v => v % 1 && exact(v) ? `${f(v, 1)} is the exact ratio. The task asks for a whole number that still does the job: ${ANS - 1} falls short, so round up.` : v <= 1 ? 'A pressure ratio is more than 1.' : v < M.rGoal ? `At ${f(v, v % 1 ? 1 : 0)} only ${f(pct(v), 1)} % becomes work. Squeeze harder.` : v % 1 ? 'Give a whole number.' : `At ${f(v)} the loop does the job, with ${f(pct(v), 1)} %, but a gentler squeeze does too. Go lower.`,
     predNote: p => { const o = Math.round((p - ANS) * 10) / 10; return `At ${ANS} the loop turns ${f(pct(ANS), 1)} % into work; at ${ANS - 1} only ${f(pct(ANS - 1), 1)} %. ${met(p) ? 'Your prediction was right.' : `Your prediction, ${f(p, p % 1 ? 1 : 0)}, was ${f(Math.abs(o), o % 1 ? 1 : 0)} too ${o > 0 ? 'high' : 'low'}.`}`; },
     explain: { q: `ESN 011 was built to ${f(M.OPR)}, not ${ANS}. What does the harder squeeze buy, and what does it cost?`, ans: 1,
-      choices: ['More work from each kilogram, but a smaller share of the heat', 'A bigger share of the heat, but hotter air at the flame and a little less work from each kilogram', 'A bigger share of the heat, for free'],
-      whyNot: [`Look at the two readings at ${ANS} and at ${f(M.OPR)}. Which one goes up?`, '', `Move the slider to ${f(M.OPR)} and read T₃ and the work from each kilogram.`],
-      why: `Going from ${ANS} to ${f(M.OPR)} lifts the share from ${f(pct(ANS), 1)} % to ${f(pct(M.OPR), 1)} %. The air reaches the flame at ${f(M.L.T3)} K instead of ${f(M.loop(ANS).T3)} K, and each kilogram makes ${f(M.L.w)} kJ instead of ${f(M.loop(ANS).w)} kJ. This task uses take-off numbers, but an airliner cruises for thousands of hours, and there the bigger share wins. The next limit is the metal: the last compressor discs must live in that hot air. Real parts also lose some of the work, which moves the best squeeze. Units c5 and c6 take that on.` },
+      choices: ['More work from each kilogram, but a smaller share of the heat', 'A bigger share of the heat, but less work from each kilogram', 'A bigger share of the heat, and more work from each kilogram'],
+      whyNot: [`Look at the two readings at ${ANS} and at ${f(M.OPR)}. Which one goes up?`, '', `Move the slider from ${ANS} to ${f(M.OPR)} and read the work from each kilogram.`],
+      why: `Going from ${ANS} to ${f(M.OPR)} lifts the share from ${f(pct(ANS), 1)} % to ${f(pct(M.OPR), 1)} %. The air reaches the flame at ${f(M.L.T3)} K instead of ${f(M.loop(ANS).T3)} K, and each kilogram makes ${f(M.L.w)} kJ instead of ${f(M.loop(ANS).w)} kJ. An airliner cruises for thousands of hours, and there the bigger share wins. The next limit is the metal: in the real engine the last compressor discs live in air at about ${f(Math.round(M.T3real / 10) * 10)} K. And ${ANS} is the cold-air answer. Hot air takes more heat to warm, so in real air even perfect parts would need about ${f(M.rReal)} to reach ${goal} %. Real parts lose some work too: units c5 and c6 take that on.` },
     end: endHTML, done: () => P.mark('c2.design')
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();

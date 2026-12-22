@@ -19,7 +19,7 @@ await Promise.all(sizes.map(async ({ w, h, dark, tag }) => {
   errs.push(...errors); await ctx.close();
   if (steps) return;
   const u = await open(browser, BASE, UNIT + 'index.html', { width: w, height: h, dark }); await u.page.waitForTimeout(400); await take(tag, 'unit-home', u.page, { full: true });
-  await u.page.click('#do .mount button'); await u.page.fill('#dpred', '25'); await u.page.keyboard.press('Enter'); await u.page.fill('#dhand0', (await u.page.evaluate(() => C2.loop(25).T3)).toFixed(1)); await u.page.keyboard.press('Enter'); for (const [i, k] of [[1, 'T3goal'], [2, 'rGoal']]) { await u.page.fill('#dhand' + i, String(+(await u.page.evaluate(k => C2[k], k)).toPrecision(4))); await u.page.keyboard.press('Enter'); } await u.page.waitForTimeout(300); await take(tag, 'unit-do-start', u.page, { el: '#do' });
+  await u.page.click('#do .mount button'); await u.page.fill('#dpred', '25'); await u.page.keyboard.press('Enter'); await u.page.fill('#dhand0', (await u.page.evaluate(() => C2.loop(25).T3)).toFixed(1)); await u.page.keyboard.press('Enter'); await u.page.fill('#dhand1', '60.1'); await u.page.keyboard.press('Enter'); await u.page.click('.hand .judge button[data-k="1"]'); for (const [i, k] of [[3, 'T3goal'], [4, 'rGoal']]) { await u.page.fill('#dhand' + i, String(+(await u.page.evaluate(k => C2[k], k)).toPrecision(4))); await u.page.keyboard.press('Enter'); } await u.page.waitForTimeout(300); await take(tag, 'unit-do-start', u.page, { el: '#do' });
   await u.page.fill('#dans', '25'); await u.page.keyboard.press('Enter'); await u.page.click('.whyq button[data-k="1"]'); await u.page.waitForTimeout(300); await take(tag, 'unit-do-passed', u.page, { el: '#do' });
   errs.push(...u.errors); await u.ctx.close();
 }));

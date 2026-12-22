@@ -149,3 +149,153 @@ Written by `node tools/panel.mjs --unit c2` (docs/lessons/testing/personas.md, "
 | P3 | 8 | 6 | 7 | 7 | 6 | complete | 1 | $2.16 | `382e0af911f6` |
 | P8 | 9 | 7 | 7 | 7 | 6 | complete | 1 | $2.03 | `e817d0b68e87` |
 | novice | 7 | 8 | 7 | 8 | 8 | complete | 1 | $3.13 | `88f775156e45` |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-22 · model: opus · prompt hash: `7ec90281b7fd` · cost this run: $19.10
+- Panel: P1 P2 P4 P5 P6 P3 P8, and the learning gate (novice: P1, cold)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Practise, skill 5 (Rearrange and derive), first problem | The worked example only writes heat in minus heat out, but the learner must then substitute into a fraction inside a fraction and cancel a bracket; it is labelled "the same method" and the single hint mostly repeats the "Start from" line, so a rusty adult is stuck and gives up | Open with a worked example that substitutes and cancels in the same way, or start with an easier formula, and split the cancelling into guided steps with a second hint |
+| 2 | High | P6 | Do, Check it by hand | The exit task asks for the ideal efficiency by hand with a sense check, but the learner types only T₃ and the page then prints "So η = 1 − 288.15 ÷ 761 = 62.2 %: more than 60 %"; the learner never produces η or a sense check | Add a graded η box after T₃, then ask whether it meets 60 % and which way to move r, before showing the verdict |
+| 3 | Medium | P1 | Practise, skill 1, mastery count | At 2 of 3 a correct first-try answer on my own did not count because "You had missed this problem before", although the numbers were new and that type had been done clean since; it feels like the goal moved | Count it, or say before the problem that it is a repeat of a missed type and will not add to the count |
+| 4 | Medium | P1 | Check, result message | After I opened the worked solution and never answered question 1 correctly, the result said "The others were right on a later try", which is untrue | Report separately the questions right on a later try and the questions where the solution was shown |
+| 5 | Medium | P1 | Check, result links | The page promises a link to the lesson for each missed question, but "Work per kilogram from a temperature rise" is plain text with no link | Add the back link for the t1.work skill |
+| 6 | Medium | P1 | Watch, steps 3 to 6 and 12 | Entropy labels the diagram, cp is in the formula question and T3 = √(T2T4) appears on screen, but the main narration explains none of them; the explanations are only behind "Explain again, slower" | Add one short spoken sentence for each in the main narration, at the moment it appears |
+| 7 | Medium | P1 | Practise, after a skill is mastered | The page advises one or two skills a day, but after "Skill mastered" the only main button is "Next problem", which goes straight into skill 2, so there is no finish line | Show a small end card: skill done, good place to stop, back tomorrow, or start skill 2 |
+| 8 | Medium | P1 | Watch, step 6 at 1280×800 | The Scratch pad, Calculator and Hint buttons are below the edge of the question card with no sign that it scrolls; they appear only after a wrong answer | Keep the help row visible by shrinking the symbol keys or pinning the row, or add a scroll cue |
+| 9 | Medium | P2 | Practise, guided problems (c2.eff target and waste) | Typing the correct final answer (18 for 18.02, 1.69 for 1.690) in the first step box gives "Not yet. Check this step's calculation", counts as a miss and brings the type back guided | Detect the final answer in an earlier step box, say "That is the final answer; this box wants step 1", and do not count it as a miss |
+| 10 | Medium | P2 | Practise, c2.books power problems | After a slip, a later problem with new numbers answered right first try says "You had missed this problem before... a fresh one will" and adds nothing to the count; this happened twice | Count a clean answer on fresh numbers, or say "you missed this type before" and explain why one extra is needed |
+| 11 | Medium | P2 | Watch, steps 11 and 12 (work per kilogram curve) | The voice says the work peaks then falls, but on a phone the curve looks flat (695 kJ against 685 kJ) and neither chart has a vertical scale | Zoom the work axis or add scale values, and say in the main narration that the top is nearly flat |
+| 12 | Medium | P4 | Watch step 8, the flame temperature cancels | The narration says efficiency depends on one thing only, the squeeze, without saying this needs constant cp and gamma as well as no losses; with real air properties and perfect parts r = 40 gives about 61.6 %, not 65.1 % | Say on screen that cp is taken as the same all the way round, and in the step 9 feedback give the perfect-parts real-air figure of about 62 % |
+| 13 | Medium | P4 | Do, design task answer and closing explanation | The answer 25 is presented as the ratio that meets 60 %, but with real air properties and perfect parts 25 gives about 56.6 % and about 35 is needed; the closing text mentions losses but not gas properties | Add one closing sentence saying 25 is the cold-air answer and that hot gas alone pushes it to about 35 before any losses |
+| 14 | Medium | P4 | Watch step 12, past the peak | "ESN 011 sits past its peak. It gives up 1.5 percent of the work" is stated as fact about the engine, but it is a cold-air result; with variable cp and no losses the peak is near 36 and the penalty is under 0.1 % | Say "in this perfect cold-air loop" and stress the flat top of the curve rather than the 1.5 % figure |
+| 15 | Medium | P4 | Practise skills 1 to 4, small generator and helium turbine problems | These machines are modelled as simple cycles at pressure ratios of 1.8 to 8, where real ones normally use a recuperator, and the unit never mentions it or that 1 − 1/r^k then no longer applies | Add "with no heat recovery" to the problem text and one line on recuperators in the sense check or Going further |
+| 16 | Medium | P5 | All pages, keyboard focus in contrast themes | The focus ring is box-shadow only with outline none, so with forced colours active the focused control has no visible focus (90-forced.png, 91-forced-watch.png) | Add a transparent 3px outline to every focus-visible rule, or a forced-colors rule with a solid Highlight outline |
+| 17 | Medium | P5 | Do, live loop slider | At 200% zoom focus lands on the slider low in the window, so the loop picture and readings are below the screen while the arrow keys move the slider (79-slider.png) | Scroll the slider to the top of the window when the model opens, so the slider and loop show together as in 92-slidertop.png |
+| 18 | Medium | P5 | Watch steps 3, 5, 8, 11 and 12, and Practise problems | These steps have no heading in the main area, and the Practise problem, Worked example and Your turn are plain paragraphs, so heading navigation skips them | Give each Watch step a short heading (visually hidden is fine) and make the Practise problem title, Worked example and Your turn real headings |
+| 19 | Medium | P5 | Practise skill 1, on your own | Typing the temperature ratio 1.244 instead of the temperature gets only "Not yet. Check your working", while Watch and Do explain this same slip | Add the ratio-only trap message to the Practise compressor problems |
+| 20 | Medium | P5 | Unit page, Reset my progress for all units | The first Enter arms the button, it stays armed after tabbing away, and the change is not in a live region, so a later Enter would wipe every unit | Disarm on blur or after a few seconds, announce the change, and move the confirm to a separate button |
+| 21 | Medium | P6 | Practise, skill 5 Rearrange and derive | The worked example can be the hard back-work-ratio simplification followed by the easy Q(1 − η), and its method line says "do the same thing to both sides", which the example does not do, because the tag loop has no method text and falls back to solve | Tag these problems sub or alg, and fix a worked example that is matched to the first question and no harder than it |
+| 22 | Medium | P6 | Watch step 12 and Practise skill 4 | T₃ = √(T₂T₄) appears on the board with no spoken reason; the derivation is only in Explain again, and the first problem type is just multiply and square root | Add a Watch question where the learner sets the slope to zero or tests T₃ either side of the peak, and add a problem that asks why the peak is there |
+| 23 | Medium | P6 | Watch steps 8 to 10 | Step 8 says the flame temperature has cancelled out, then step 10 asks if a hotter flame raises efficiency, so the misconception question tests recall and not belief | Ask for an unmarked prediction about the hotter flame before the derivation, then return to it at step 10 |
+| 24 | Medium | P6 | Practise, mastery rule | Skill 2 was mastered with its power type only ever done guided with the plan visible, because a clean guided answer marks a type as done | Require one clean answer on your own for each type before a skill is mastered |
+| 25 | Medium | P3 | Practise, c2.books and the unit as a whole | No problem runs the whole cycle: c2.books always prints all four temperatures, c2.squeeze finds one at a time, and the design task needs only T3 and r, so the standard exam question is never practised | Add a multi-part problem type giving only T2, T4, r, gamma, cp and mass flow, and asking for T3, T9, work, efficiency and power |
+| 26 | Medium | P3 | Practise, all number skills that use the exponent | The exponent is always given (0.2857 or 0.4) and never worked out from gamma, which is what exams give; the formula box also rejects gamma as an unknown symbol | In some on-your-own problems give gamma instead of the exponent, with a trap for using gamma itself or 1/gamma |
+| 27 | Medium | P3 | Practise, c2.derive peak problem | The slope of the work with T3 is given, so the learner only sets it to zero; writing w(T3) and differentiating, the part that earns exam marks, is shown only in Explain again | Add a formula step that asks for w in terms of T2, T3 and T4 only, then one that asks for its slope |
+| 28 | Medium | P3 | Watch step 11 and Going further | Only one work curve is drawn, for one flame temperature; the textbook chart of w/(cp T2) against r for several T4/T2 is two sentences of text with no picture or practice | Draw two or three T4/T2 curves with the peak moving right, and add one problem on it |
+| 29 | Medium | P8 | Watch step 9 and Do debrief | The 72.3 MW ideal work is never tied to the whole engine: core flow, bypass ratio and fan power appear nowhere, though the brief has ESN 011 asking about bypass ratio | Add a short panel from JetRef: 1,060 kg/s at bypass ratio 9 gives 106 kg/s through the core, times 685 kJ/kg is about 72 MW, most of it to drive the fan; name c3 and c6 as the next steps |
+| 30 | Medium | P8 | Watch step 10 feedback | "In a real engine, with losses, a hotter flame does raise the efficiency a little" is true of the core only; at a fixed bypass ratio the faster jet lowers propulsive efficiency and can cancel the gain | Say "a real core" and add that the whole engine gains only if the extra work drives a bigger fan (higher bypass ratio) |
+| 31 | Medium | P8 | Watch step 9, Do debrief and unit page assumptions | The standing-still assumption (T2 equals outside air temperature) is only in a calc.js comment; in flight the intake also compresses the air, yet the Do debrief argues from cruise | State on the page that the engine is standing still at take-off, and that in flight the intake adds to the squeeze |
+| 32 | Medium | P8 | Watch step 5 slower explanation and Sources | The text says "the turbine meets T4" and never declares turbine cooling air; JetRef has 1,873 K at combustor exit but 1,773 K at the rotor inlet | Add "no cooling air" to the listed simplifications and say that cooling air brings the rotor inlet to about 1,773 K |
+| 33 | Medium | novice | Watch step 7 (shorten the formula) | Big algebra jump with no worked line; the feedback says "The fraction is 1/τ" before τ is introduced on screen; I needed both hints and mostly copied the result | Split into two moves: show T₃ = τT₂ and T₄ = τT₉ with the 2.87 numbers, then ask only for the last line; define τ in the feedback |
+| 34 | Medium | novice | Watch step 12 and skill 4 (most work) | T₃ = √(T₂T₄) appears with no reason in the narration, and the slower explanation uses a slope (calculus), so skill 4 becomes pressing the square root key | Add a no-calculus reason, such as a small table of work at three pressure ratios, or start from T₉ = T₃ at the peak and derive the root |
+| 35 | Medium | novice | Watch step 4, Calculator | Opening the calculator makes the card full width and pushes the picture, question and answer box off screen at 1280×800 | Keep the question and answer box visible while the calculator is open, or use a compact calculator beside the picture |
+| 36 | Medium | novice | Practise skill 5, first problem | The worked example promises "the same method" but only flips a fraction, while my turn needs a power undone | Use a worked example that undoes a power, or add a line showing "raise both sides to 1/k" |
+| 37 | Low | P1 | Check, first wrong answer | Converting kN to lbf by multiplying without the 1,000 (1345) got only "Not yet. Check your working", while other wrong answers got a specific reply | Add a trap for the inverted factor with the 1,000 missing |
+| 38 | Low | P1 | Check, worked solution view | Two buttons do the same job in one card, "Next problem" above the solution and "Next ›" below it | Keep only the one below the solution |
+| 39 | Low | P2 | Watch, long captions on a phone (steps 1 and 5) | With the voice off the caption fades out after about three lines and nothing shows that it scrolls, while there is empty space above it | Let the caption grow into the empty space when the voice is off, or add a clear scroll cue |
+| 40 | Low | P2 | Practise, significant figures reminder | For 41.96 the learner types 42 and is told it "gives only 2 significant figures", with no hint that 42.0 is wanted | When the third figure is zero, add "a final zero counts: type it" |
+| 41 | Low | P2 | Do, live loop on a phone | After the last hand check the slider is at the bottom of the screen and the loop picture is out of view below it | Scroll the "Test it on the live loop" heading to the top when the model opens |
+| 42 | Low | P4 | Watch, Practise and Do, the term flame temperature | T₄ is labelled "flame 1,873 K" in pictures and problems although it is the combustor exit temperature; the definition is only in Explain again and the symbols list | Label pictures and problems "T₄, combustor exit" and keep flame for informal narration |
+| 43 | Low | P4 | Watch step 5, T–s areas | The baseline is not marked 0 K although the area-is-heat argument depends on it, and "heat in 1,051 kJ" floats above the loop instead of marking the whole area under the burn line | Label the baseline 0 K and add a bracket showing heat in = work + thrown away |
+| 44 | Low | P4 | Watch steps 11 and 12 and the Do readout | The two curves have no vertical scale, and specific work is shown in kJ rather than kJ/kg | Add two or three ticks with % and kJ/kg, and use kJ/kg in the labels and the Do readout |
+| 45 | Low | P5 | Watch step 4, calculator | At 200% zoom the open calculator fills the window and hides the question and answer box (21-calc.png) | Offer a compact calculator with only the entry line and value keys, and the full keypad on request |
+| 46 | Low | P5 | Watch step 4, calculator value keys | The key reads "exponent = 0.286" while the question and formula say 0.2857 | Show the exponent to four decimals on the key |
+| 47 | Low | P5 | Watch step 13, end card | Focus goes to "Start practising" and scrolls the card heading and text off the top at 200% zoom (39-s13.png) | Scroll the card heading into view, or focus the heading first |
+| 48 | Low | P5 | Watch, captions | Caption sentences not being spoken are 14 px at half-strength white, tiring for a low-vision reader with the sound off | Raise the unspoken sentences to the 72% ink and mark the current one with weight or an underline |
+| 49 | Low | P5 | Watch, step buttons | Buttons share names within a chapter, for example Step 5 to Step 9 are all "The books", so a screen-reader user cannot tell them apart by topic | Name each step by its content, for example "Step 7: shorten the formula" |
+| 50 | Low | P6 | Do, final why question | The right choice is the longest and only balanced one, and "for free" is an obvious throwaway, so it can be picked without reading the model | Make the choices equal in length and plausible, for example a bigger share with more work per kilogram |
+| 51 | Low | P6 | Watch step 6 | Typing the true result 1 − T₂/T₃ is answered "Not yet. That is true, and it is where the next step ends", which marks correct reasoning as a miss | Say "True, and ahead of us" and ask for the four-temperature form without counting a miss |
+| 52 | Low | P6 | Watch steps 11 and 12 | The two curves have no numbers on their vertical axes, so the flat peak and the diminishing gain cannot be read off | Add two or three tick values to each vertical axis |
+| 53 | Low | P3 | Do, hand checks | A learner who inverts the formula first (predicts 24.7) is asked for 720 K twice and then 24.7 again, and the slider only confirms it | When the prediction is already the exact ratio or the right whole number, skip the repeated steps and ask for something new such as T9 or the work per kilogram |
+| 54 | Low | P3 | Watch step 10 at 1440x900 | The third choice is cut off at the bottom edge of the question card, so it is easy to miss without scrolling | Let the card grow upwards or tighten it so all three choices show |
+| 55 | Low | P3 | Practise, number answers in kelvin | Typing 84.5 C gets the reply that C is not a unit I can read, not a reminder that the answer must be in kelvin | Recognise C and reply that the question asks for kelvin, add 273.15 |
+| 56 | Low | P8 | Watch steps 11 and 12 | Both curves have no vertical scale, so the flatness of the peak cannot be read off the plot | Add two or three tick values to each vertical axis, for example 0, 50 and 100 % and 0, 350 and 700 kJ |
+| 57 | Low | P8 | Do debrief | It says the last compressor discs must live in "that hot air" at the ideal 827 K and does not repeat that the real delivery temperature is 899.6 K | Add "about 900 K in the real engine" to the debrief |
+| 58 | Low | P8 | Watch step 10 at 1440x900 | After answering, the card scrolls so that most of the question is cut off above the choices and feedback | Keep the question visible or let the card grow into the empty space above it |
+| 59 | Low | novice | Unit page, first sentence | "ESN 011" is used with no explanation; a newcomer cannot tell it is an engine | Write "ESN 011, this course's example engine" at first use |
+| 60 | Low | novice | Watch step 6 | The hint, calculator and scratch pad buttons sit below the bottom edge of the question card, so I could not see that help existed | Shrink the symbol keys or move the hint button above them |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Check 1, chain unit factors \| right \| 5240 lb/h
+  - Check 2, work per kilogram \| wrong \| 90400, left in J/kg instead of kJ/kg
+  - Watch step 2, guess \| wrong \| nearly all of it
+  - Watch step 4, squeeze temperature \| right \| 827 K
+  - Watch step 6, efficiency formula \| wrong \| (T9-T2)/(T4-T3), forgot the 1 minus
+  - Watch step 7, shorten the formula \| wrong \| 1-T3/T2, upside down
+  - Watch step 9, best share \| right \| 65.1 %
+  - Watch step 10, hotter flame \| right \| it stays the same
+  - Skill 1 worked example \| right \| 820 K
+  - Skill 1 guided, temperature after squeeze \| right \| 2.37 then 678 K
+  - Skill 1 own, helium squeeze \| right \| 470 K
+  - Skill 1 guided, pressure ratio from temperatures \| right \| 2.39 then 20.9
+  - Skill 1 guided, expansion \| right \| 2.65 then 633 K
+  - Skill 1 own, turbocharger \| right \| 388 K
+  - Skill 1 own, helium pressure ratio \| wrong \| 1.19, used the exponent instead of 1 ÷ exponent
+  - Skill 1 own, helium squeeze again \| right \| 460 K
+  - Skill 2 worked example \| right \| 611 kJ/kg
+  - Skill 2 guided, work \| right \| 830, 285, 544.4 kJ/kg
+  - Skill 2 guided, power \| right \| 3199, 2254, 945, then 213 MW
+  - Skill 2 guided, efficiency \| right \| 1150, 535, then 53.5 %
+  - Skill 2 own, work \| right \| 225 kJ/kg
+  - Skill 2 own, efficiency \| right \| 37.6 %
+  - Skill 2 own, power \| right \| 269 MW
+  - Skill 3 worked example \| right \| 66.5 %
+  - Skill 3 guided, efficiency \| right \| 2.66, 0.376, 62.4 %
+  - Skill 3 guided, heat thrown away \| right \| 1.47, 0.680, 1.02 MW
+  - Skill 3 guided, pressure ratio needed \| right \| 0.428, 1.75, 7.07
+  - Skill 3 own, helium efficiency \| right \| 25.4 %
+  - Skill 3 own, 1940s jet efficiency \| right \| 29.1 %
+  - Skill 3 own, exhaust heat \| wrong \| 3.04 MW, gave the work instead
+  - Skill 3 own, pressure ratio needed \| right \| 3.71
+  - Skill 4 worked example \| right \| 677 K
+  - Skill 4 guided, best temperature \| right \| 453460 then 673 K
+  - Skill 4 guided, best pressure ratio \| right \| 665, 2.33, 19.4
+  - Skill 4 own, helium best temperature \| right \| 586 K
+  - Skill 4 guided, most work \| right \| 599, 2964, 1518, 1446 kJ/kg
+  - Skill 4 own, generator best temperature \| right \| 582 K
+  - Skill 4 own, most work \| right \| 541 kJ/kg
+  - Skill 5 worked first, write r \| right \| (T3/T2)^(1/k)
+  - Skill 5 first step shown, net work \| right \| c(T4-T3)-c(T9-T2)
+  - Skill 5 own, flame temperature \| wrong \| (q+T3)/c, divided T3 as well
+  - Skill 5 own, work from share \| right \| (1-T2/T3)*c(T4-T3)
+  - Skill 5 own, pressure ratio at the peak \| right \| (√(T2×T4)÷T2)^(1÷k)
+  - Skill 5 own, net work \| right \| c(T4-T3)-c(T9-T2)
+  - Do, prediction \| right \| 25
+  - Do, temperature at my ratio \| right \| 723 K
+  - Do, temperature for 60 % \| wrong \| 480 K, divided by 0.6 instead of 0.4
+  - Do, exact pressure ratio \| right \| 24.7
+  - Do, lowest whole number \| right \| 25
+  - Do, what 40 buys and costs \| right \| bigger share, hotter air, a little less work
+- Stuck points:
+  - Watch step 7, shorten the formula \| Could not do the algebra and guessed upside down; the feedback and both hints gave me the fraction, then I typed 1-T2/T3
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 8 | 7 | 7 | 8 | complete | 1 | $2.50 | `726d5b2c2231` |
+| P2 | 8 | 8 | 7 | 6 | 9 | complete | 1 | $2.10 | `9e1998baecb5` |
+| P4 | 9 | 8 | 7 | 7 | 7 | complete | 1 | $1.90 | `837f772d3e01` |
+| P5 | 8 | 8 | 7 | 8 | 9 | complete | 1 | $2.88 | `32df9dc00ca4` |
+| P6 | 8 | 8 | 7 | 7 | 8 | complete | 1 | $2.13 | `4fcced66722b` |
+| P3 | 9 | 6 | 8 | 7 | 9 | complete | 1 | $2.28 | `a92772542622` |
+| P8 | 9 | 7 | 8 | 8 | 8 | complete | 1 | $2.04 | `071678e66ae9` |
+| novice | 7 | 9 | 7 | 7 | 9 | complete | 1 | $3.27 | `09a3c6d94a75` |
+
+### What was done about round 2 (before round 3)
+
+- **Both Highs fixed.** Row 1: the formula skill opens with two plain rearrangements, and every formula is tagged by its method, so a worked example and the learner's formula are solved the same way. Row 2: the learner types η and judges it against 60 % before the page says anything.
+- **c2's Mediums, fixed:** rows 6, 11, 12, 13, 14, 15, 17, 19, 21, 25, 26, 27, 29, 30, 31, 32, 33, 34, 36. Row 20 is fixed on c2's page only: the reset button disarms when focus leaves it. The other unit pages have the same button.
+- **Fixed in part:** row 22: the voice and "Explain again" now give the reason for the peak without calculus, and a practice problem asks for it. There is no new Watch question. Row 28: three curves for T₄/T₂ are drawn in "Going further". No new problem was added: the peak-ratio problems already use T₂ and T₄.
+- **The shared player's or template's Mediums, sent to the conductor:** rows 3, 4, 5, 7, 8, 9, 10, 16, 18, 24, 35.
+- **Declined, with a reason:** row 23 (ask for the hotter-flame guess before the derivation). The player always shows the answer after a guess, which would give away the result the learner is about to derive. It needs a guess that stays open until later (c2-KCR-9).
+- **Lows fixed:** rows 41, 44, 50, 52, 53, 56, 57, 59; row 43 in part (0 K is marked), row 42 in the design task's picture only.

@@ -35,10 +35,16 @@ const T = await pg.evaluate(() => ({ T3: C2.loop(10).T3, goal: C2.T3goal, r: C2.
 await say('#dhand0', (T.T3 - 273.15).toFixed(0)); ok(/°C/.test(await pg.innerText('#dhand0f')), 'hand check 1: a °C answer is named');
 await say('#dhand0', (T.T2 * 10).toFixed(0)); ok(/power/.test(await pg.innerText('#dhand0f')), 'hand check 1: the pressure ratio used as the temperature ratio is named');
 ok(await pg.isVisible('#dhand0f .show'), 'after two misses a worked step is offered'); await pg.click('#dhand0f .show'); ok(/Worked:/.test(await pg.innerText('#dhand0f')), 'the worked step shows');
-await say('#dhand0', T.T3.toFixed(1)); ok(await pg.isVisible('#dhand1') && !(await pg.isVisible('#do .model')), 'hand check 1 right: the target check opens, the model still waits');
-await say('#dhand1', (T.T2 / 0.6).toFixed(0)); ok(/1 − η/.test(await pg.innerText('#dhand1f')), 'hand check 2: η used for 1 − η is named');
-await say('#dhand1', T.goal.toFixed(0)); await say('#dhand2', '2.5'); ok(/temperature ratio/.test(await pg.innerText('#dhand2f')), 'hand check 3: the temperature ratio is named');
-await say('#dhand2', T.r.toFixed(1)); ok(await pg.isVisible('#do .model'), 'the model opens after the hand checks');
+await say('#dhand0', T.T3.toFixed(1)); ok(await pg.isVisible('#dhand1') && !(await pg.isVisible('#do .model')), 'hand check 1 right: the share is asked for, the model still waits');
+ok(!/48\.2/.test(await pg.innerText('#do .hand')), 'the page does not give the share away');
+await say('#dhand1', '51.8'); ok(/thrown away/.test(await pg.innerText('#dhand1f')), 'hand check 2: the share thrown away is named');
+await say('#dhand1', '48.2'); ok(await pg.isVisible('#dhand2'), 'hand check 2 right: the verdict is asked for');
+await pg.click('.hand .judge button[data-k="1"]'); ok(/Not that one/.test(await pg.innerText('#dhand2f')) && !(await pg.isVisible('#dhand3')), 'a wrong verdict is explained and does not go on');
+await pg.click('.hand .judge button[data-k="0"]'); ok(/short of 60 %/.test(await pg.innerText('#dhand2f')) && await pg.isVisible('#dhand3'), 'the right verdict opens the target check');
+await say('#dhand3', (T.T2 / 0.6).toFixed(0)); ok(/1 − η/.test(await pg.innerText('#dhand3f')), 'hand check 4: η used for 1 − η is named');
+await say('#dhand3', T.goal.toFixed(0)); await say('#dhand4', '2.5'); ok(/temperature ratio/.test(await pg.innerText('#dhand4f')), 'hand check 5: the temperature ratio is named');
+await say('#dhand4', T.r.toFixed(1)); ok(await pg.isVisible('#do .model'), 'the model opens after the hand checks');
+ok(await pg.evaluate(() => { const h = document.querySelector('#do .model .dh').getBoundingClientRect().top, p = document.querySelector('#do .dpic').getBoundingClientRect().top; return h >= -1 && h < innerHeight / 2 && p < innerHeight; }), 'the slider and the picture show together when the model opens');
 await say('#dans', '24'); ok(/Squeeze harder/.test(await pg.innerText('#dfb')), '24 is told to squeeze harder');
 await say('#dans', '40'); ok(/Go lower/.test(await pg.innerText('#dfb')), '40 is told to go lower');
 await say('#dans', '24.7'); ok(/round up/.test(await pg.innerText('#dfb')), 'the exact ratio is told to round up');
@@ -49,7 +55,20 @@ ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 
 
 // a predicted ratio that falls just short is never called enough (24.2 gives 59.8 %)
 await pg.reload(); await pg.click('#do .mount button'); await say('#dpred', '24.2'); await say('#dhand0', (await pg.evaluate(() => C2.loop(24.2).T3)).toFixed(1));
-ok(/short of 60 %/.test(await pg.innerText('#dhand0f')), '24.2 is called short of the target');
+await say('#dhand1', '59.8'); await pg.click('.hand .judge button[data-k="0"]'); ok(/short of 60 %/.test(await pg.innerText('#dhand2f')), '24.2 is called short of the target');
+// a prediction that is the exact ratio already skips the target steps; 25 is told it is just enough
+await pg.reload(); await pg.click('#do .mount button'); await say('#dpred', '24.7'); await say('#dhand0', '720.3'); await say('#dhand1', '60'); ok(await pg.isVisible('#do .model') && await pg.locator('.hand .judge').count() === 0, '24.7 goes straight to the model');
+await pg.reload(); await pg.click('#do .mount button'); await say('#dpred', '25'); await say('#dhand0', '722.8'); await say('#dhand1', '60.1'); await pg.click('.hand .judge button[data-k="1"]'); ok(/just enough/.test(await pg.innerText('#dhand2f')), '25 is just enough');
+
+// every formula: its own answer is right, no trap is (400 draws); the skill opens with two plain rearrangements
+const fs = await pg.evaluate(() => { const S = JetSkills['c2.derive'], seen = {}, bad = [], open = new Set(); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 400; i++) { const p = S.gen(r, { solo: true }); if (seen[p.expr]) continue; seen[p.expr] = p.m; if (!LP.formulaMatch(p.expr, p.expr, p.vars)) bad.push(p.expr); p.traps.forEach(([t]) => { let m = false; try { m = LP.formulaMatch(t, p.expr, p.vars); } catch (e) { bad.push('unreadable ' + t); } if (m) bad.push(p.expr + ' = trap ' + t); }); }
+  for (let i = 0; i < 60; i++) open.add(S.gen(r, { first: false, solo: false, proof: false }).m); return { n: Object.keys(seen).length, bad, open: [...open].join() }; });
+ok(fs.n === 15 && !fs.bad.length, `15 formulas, each right answer accepted and every trap told apart (${fs.n}${fs.bad.length ? ': ' + fs.bad.join('; ') : ''})`); ok(fs.open === 'solve', 'the formula skill opens with plain rearrangements');
+const cy = await pg.evaluate(() => { const S = JetSkills['c2.books']; let s = 11, n = 0, bad = 0; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 600; i++) { const p = S.gen(r, { solo: true }); if (p.m !== 'cycle') continue; n++; const g = Object.fromEntries(p.givens.map(x => [x[0].split(' ')[0], x[1]])), t = Math.pow(p.givens[1][1], 0.4 / 1.4), w = g.cp * (g['T₄'] * (1 - 1 / t) - g['T₂'] * (t - 1)); if (Math.abs(w * p.givens[5][1] / 1000 / p.ans - 1) > 0.001) bad++; } return { n, bad }; });
+ok(cy.n > 50 && !cy.bad, `whole-loop problems: ${cy.n} checked as expansion work minus squeezing work, ${cy.bad} wrong`);
+ok(await pg.locator('#fam svg').count() === 1, 'the curves for three flame temperatures are drawn');
+await pg.evaluate(() => { document.querySelector('#reset').click(); }); await pg.focus('#reset'); await pg.locator('#reset').blur(); ok(/^Reset/.test(await pg.innerText('#reset')), 'leaving the reset button disarms it');
 
 // the formula box: the question's own symbols, small letters read, true short forms answered as true
 const fm = await pg.evaluate(() => ({ keys: LP.formulaHelp({ T2: [1, 2], T9: [1, 2] }).match(/data-sym="[^"]+"/g).join(), low: LP.formulaMatch('1 - (t9 - t₂)/(t4 - T3)', '1 - (T9 - T2)/(T4 - T3)', { T2: [220, 310], T3: [500, 950], T4: [1300, 2000], T9: [400, 900] }), other: LP.formulaMatch('t/T2', 't/T2', { t: [1, 2], T2: [3, 4] }) }));

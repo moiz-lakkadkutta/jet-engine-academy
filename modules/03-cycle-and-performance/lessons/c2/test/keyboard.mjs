@@ -35,8 +35,10 @@ try {
   await page.keyboard.press('Enter'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => document.activeElement.matches('#do form.predict input')), 'focus lands in the prediction box');
   await page.keyboard.type('20'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-  const hand = [await page.evaluate(() => C2.loop(20).T3), await page.evaluate(() => C2.T3goal), await page.evaluate(() => C2.rGoal)];
-  for (let i = 0; i < 3; i++) { ok(await page.evaluate(i => document.activeElement.id === 'dhand' + i, i), `focus lands in hand check ${i + 1}`); await page.keyboard.type(String(+hand[i].toPrecision(4))); await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
+  const hand = [await page.evaluate(() => C2.loop(20).T3), await page.evaluate(() => 100 * C2.loop(20).eta), 0, await page.evaluate(() => C2.T3goal), await page.evaluate(() => C2.rGoal)];
+  for (let i = 0; i < 5; i++) {
+    if (i === 2) { ok(await page.evaluate(() => document.activeElement.matches('.hand .judge button')), 'focus lands on the verdict'); await page.keyboard.press('Enter'); await page.waitForTimeout(200); continue; }
+    ok(await page.evaluate(i => document.activeElement.id === 'dhand' + i, i), `focus lands in hand check ${i + 1}`); await page.keyboard.type(String(+hand[i].toPrecision(4))); await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
   ok(await page.evaluate(() => document.activeElement.matches('#do input[type=range]')), 'focus moves to the slider');
   const target = await page.evaluate(() => C2.ANS), cur = await page.evaluate(() => +document.querySelector('#do input[type=range]').value);
   for (let k = 0; k < Math.abs(target - cur); k++) await page.keyboard.press(target > cur ? 'ArrowRight' : 'ArrowLeft');

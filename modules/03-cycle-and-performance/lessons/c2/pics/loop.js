@@ -23,10 +23,10 @@ P.squeeze = svg(LW, LH, `The same loop. The squeeze starts at ${f(L.T2, 2)} K an
 const wx = X(mid * 1.12), wy = Y((tMid(L.T3) + tMid(L.T2)) / 2);
 const areas = { in: `<path d="${area.in(L)}" class="heat"/>`, out: `<path d="${area.out(L)}" fill="url(#c2h)"/>`, work: `<path d="${area.work(L)}" class="work"/>` };
 P.books = svg(LW, LH, `The loop with its heat as areas. Under the burning line: ${f(L.qin)} kJ of heat in for each kilogram. Under the cooling line: ${f(L.qout)} kJ thrown away. The loop between them: ${f(L.w)} kJ of work.`,
-  `${cue(1, areas.in)}${cue(2, areas.out)}${cue(3, areas.work)}${P.axesBare}${all}${lab.t2}${lab.t3}${lab.t4}${lab.t9}
-  ${cue(1, `${txt(G.X0 + 4, 74, 'heat in', 'b')}${txt(G.X0 + 4, 100, `${f(L.qin)} kJ`, 'b')}`)}
-  ${cue(2, txt(G.X0 - 20, G.Y0 + 26, `thrown away ${f(L.qout)} kJ`, 'b'))}
-  ${cue(3, `${txt(wx, wy - 6, 'work', 'b', 'middle')}${txt(wx, wy + 20, `${f(L.w)} kJ`, 'b', 'middle')}`)}`, O);
+  `${cue(2, areas.in)}${cue(3, areas.out)}${cue(4, areas.work)}${P.axesBare}${txt(G.X0 - 32, G.Y0 + 7, '0 K', 'k', 'end')}${all}${lab.t2}${lab.t3}${lab.t4}${lab.t9}
+  ${cue(2, `${txt(G.X0 + 4, 74, 'heat in', 'b')}${txt(G.X0 + 4, 100, `${f(L.qin)} kJ`, 'b')}`)}
+  ${cue(3, txt(G.X0 - 20, G.Y0 + 26, `thrown away ${f(L.qout)} kJ`, 'b'))}
+  ${cue(4, `${txt(wx, wy - 6, 'work', 'b', 'middle')}${txt(wx, wy + 20, `${f(L.w)} kJ`, 'b', 'middle')}`)}`, O);
 
 const sym = { t2: txt(G.X0 - 14, Y(L.T2) + 8, 'T₂', 'b', 'end'), t3: txt(G.X0 - 14, Y(L.T3) + 2, 'T₃', 'b', 'end'), t4: txt(XR + 14, Y(L.T4) + 2, 'T₄', 'b'), t9: txt(XR + 14, Y(L.T9) + 14, 'T₉', 'b') };
 P.eff = svg(LW, LH, 'The loop with its four temperatures: T₂ before the squeeze, T₃ after it, T₄ after the burning, T₉ after the expansion. Heat goes in from T₃ to T₄ and is thrown away from T₉ to T₂.',
