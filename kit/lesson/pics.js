@@ -38,6 +38,7 @@
      counter(o), counterProps(prefix), counterCss(o)   a number that counts up in CSS (HTML in a foreignObject)
      spin(dur, h, cls), fanBlades(o), fan(o)           the fan from the front: casing, turning blades, hub
      lerp(tab, x), polyline(pts), side(ax), duct(o)    a side view cut along the axis: walls from (x, radius) tables
+     metal(v), ENGINE, engineCut(o)                    ESN 011 cut open from the side, lit and shaded (the opening pictures)
      streams(o)              an engine side view: inlet, bypass and core jets, speed arrows to one scale
      cvBox(o)                a control volume: dashed box, labelled in/out arrows, work and heat arrows
      nozzleExit(o)           a nozzle's exit plane: exit pressure against ambient pressure, arrows to one scale
@@ -208,6 +209,64 @@ const duct = (o = {}) => { const S = side(o.ax), halves = o.half ? [1] : [1, -1]
 
 /* ---- new primitives (plan P1b) ---- */
 const arrow = (p1, p2, o) => vec(p1, p2, { cls: o.cls || 'n', marker: o.marker, ex: ` stroke-width="${ASTROKE}"` });
+/* ---- ESN 011 cut open from the side (c1's and m1's opening pictures; owner-approved 2026-12-22) ----
+   A high-bypass turbofan along its axis, flying left: nacelle, spinner, fan, booster, compressor, combustor, turbines, outlet
+   guide vanes, core cowl and plug, lit from the upper left. A drawing, not to scale. Fan face at x = 0, the axis at y = 0, the
+   fan's tip at radius 80; place it with a transform. ENGINE: its walls as (x, radius) tables, for a unit that runs air through it.
+   engineCut(o): o.p the unit's id and class prefix (required: two units can share a page), o.spin the time a blade takes to move
+   one blade pitch, o.tint a colour over the fan. Returns { defs, wall, core, front, css }: draw wall, core, front in that order, with
+   the air between them. Parts a unit may point at: .bl the fan's near-side blades, .<p>lp the low-pressure turbine's rotor rows.
+   The near side turns down the page and each blade's front edge is its lower one, so the fan pushes the air back.
+   metal(v): the shared metal grey, v % of the stage's ink over the stage. */
+const metal = v => `color-mix(in srgb,var(--tri-1,var(--ink)) ${v}%,var(--stage,var(--surface)))`;
+const ENGINE = {
+  Ro: [[34, 41], [44, 40], [80, 33], [88, 31], [140, 27], [146, 31], [170, 31], [175, 29], [186, 29], [222, 39], [242, 31]],   // core gas path, outer wall
+  Ri: [[34, 27], [80, 25], [88, 22], [140, 21.5], [146, 20], [170, 20], [186, 21], [222, 23], [242, 19]],   // inner wall
+  Rc: [[34, 42], [50, 49], [80, 54.5], [115, 56], [150, 54], [172, 51], [242, 32]],   // the core cowl's outside
+  Rn: [[-30, 75], [0, 81], [60, 81], [130, 80.5], [170, 78]],   // the duct's outer wall
+  OGV: 112   // the outlet guide vanes
+};
+const engineCut = (o = {}) => {
+  const { p, spin = '.5s', tint = '' } = o, { Ro, Ri, Rc, OGV } = ENGINE;
+  if (!p) throw new Error('JetPics.engineCut needs o.p, the unit\'s id prefix');
+  const both = f => f(-1) + f(1), u = k => `url(#${p}${k})`, P = (s, x, r) => `${r1(x)} ${r1(s * r)}`, path = (d, a) => `<path d="${d}" ${a}/>`;
+  const pts = (s, t) => t.map(([x, r]) => 'L' + P(s, x, r)).join('');
+  const cyl = (id, r) => `<linearGradient id="${p}${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${-r}" y2="${r}"><stop offset="0" stop-color="${metal(45)}"/><stop offset=".25" stop-color="${metal(95)}"/><stop offset=".55" stop-color="${metal(58)}"/><stop offset="1" stop-color="${metal(16)}"/></linearGradient>`;
+  const v = (id, y1, y2, ...c) => `<linearGradient id="${p}${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y1}" y2="${y2}">${c.map((k, i) => `<stop offset="${r1(i / (c.length - 1) * 100) / 100}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+  const defs = cyl('hb', 26) + cyl('sp', 25) + v('nt', -97, -76, metal(95), metal(69), metal(30)) + v('nb', 76, 97, metal(58), metal(37), metal(16))
+    + v('ct', -56, -28, metal(82), metal(45), metal(23)) + v('cb', 28, 56, metal(45), metal(30), metal(14)) + v('wl', -81, 81, metal(3), metal(10), metal(16), metal(7))
+    + `<linearGradient id="${p}bl" x1="0" x2="1"><stop offset="0" stop-color="${metal(100)}"/><stop offset=".1" stop-color="${metal(73)}"/><stop offset=".45" stop-color="${metal(45)}"/><stop offset="1" stop-color="${metal(16)}"/></linearGradient>`
+    + `<linearGradient id="${p}fs" x1="0" x2="0" y1="0" y2="1"><stop offset=".45" stop-color="${metal(0)}" stop-opacity="0"/><stop offset="1" stop-color="${metal(0)}" stop-opacity=".6"/></linearGradient>`
+    + `<radialGradient id="${p}fl"><stop offset="0" stop-color="var(--temp-6)"/><stop offset=".45" stop-color="var(--temp-5)"/><stop offset="1" stop-color="var(--temp-4)"/></radialGradient><radialGradient id="${p}gw"><stop offset="0" stop-color="var(--temp-4)" stop-opacity=".55"/><stop offset="1" stop-color="var(--temp-4)" stop-opacity="0"/></radialGradient>`;
+  /* the far wall of the duct, seen through the cut, with its panel seams */
+  const wall = path(`M-56-77L-30-75L0-81L130-80.5L170-78V78L130 80.5L0 81L-30 75L-56 77Q-64 0-56-77Z`, `fill="${u('wl')}"`) + `<path d="M-30-75V75M46-81V81M138-80V80" stroke="${metal(30)}" stroke-width=".8" opacity=".6"/>`;
+  /* the core: rotor drum and plug, gas path, blade rows, combustor, cowl */
+  const drum = path(`M20-26L34-27${pts(-1, Ri.slice(1))}Q262-12 288 0Q262 12 242 19${pts(1, Ri.slice(1, -1).reverse())}L34 27L20 26Z`, `fill="${u('hb')}"`) + `<path d="M80-25V25M144-20V20M188-21V21M242-19V19" stroke="${metal(8)}" stroke-width="1" opacity=".55"/>`;
+  const gas = both(s => path(`M${P(s, 34, 41)}${pts(s, Ro.slice(1))}${pts(s, [...Ri].reverse())}Z`, `fill="${metal(3)}"`));
+  const row = (x, w, f, c) => `<path${c ? ` class="${c}"` : ''} d="${both(s => `M${P(s, x, lerp(Ri, x))}L${P(s, x + .6, lerp(Ro, x))}L${P(s, x + w, lerp(Ro, x + w))}L${P(s, x + w - .6, lerp(Ri, x + w))}Z`)}" fill="${f}"/>`;
+  const rows = [42, 50, 58, 66, 74].map((x, i) => row(x, 4.5, i % 2 ? metal(37) : metal(82))).join('') + [90, 96, 102, 108, 114, 120, 126, 132].map((x, i) => row(x, 3.6, i % 2 ? metal(37) : metal(82))).join('')
+    + row(173, 4, metal(58)) + row(180, 5, 'var(--temp-4)') + [191, 198, 205, 212, 219].map((x, i) => row(x, 4.5, i % 2 ? metal(58) : 'var(--temp-3)', i % 2 ? '' : p + 'lp')).join('');
+  const comb = both(s => `<ellipse cx="157" cy="${s * 25.5}" rx="26" ry="17" fill="${u('gw')}"/><rect x="146" y="${s * 25.5 - 5}" width="24" height="10" rx="5" fill="${metal(16)}" stroke="${metal(73)}" stroke-width=".9"/><ellipse cx="159" cy="${s * 25.5}" rx="9" ry="3.4" fill="${u('fl')}"/>`);
+  const cowl = both(s => { const d = `M${P(s, 34, 41.5)}Q${P(s, 52, 55)} ${P(s, 110, 56)}Q${P(s, 170, 55)} ${P(s, 242, 32)}${pts(s, [...Ro].reverse())}Z`;
+    return path(d, `fill="${u(s < 0 ? 'ct' : 'cb')}" stroke="${metal(8)}" stroke-width=".6"`) + path(`M${P(s, 62, 46)}Q${P(s, 90, 51)} ${P(s, 130, 50)}Q${P(s, 170, 48)} ${P(s, 212, 41)}L${P(s, 184, 34)}L${P(s, 96, 36)}Z`, `fill="${metal(8)}" opacity=".5"`); });
+  const ogv = both(s => path(`M${P(s, OGV, lerp(Rc, OGV) - .5)}L${P(s, OGV - 3, 80.8)}L${P(s, OGV + 6, 80.8)}L${P(s, OGV + 11, lerp(Rc, OGV + 11) - .5)}Z`, `fill="${s < 0 ? metal(73) : metal(45)}"`) + `<path d="M${P(s, OGV + 1.5, 56)}L${P(s, OGV - 1.5, 80)}" stroke="${metal(95)}" stroke-width="1" opacity=".7"/>`);
+  /* the fan: 18 wide-chord blades in true projection (10 on the near side), each turning one blade pitch per loop. The near side
+     moves down, so each blade's leading edge (left) is its lower edge: it scoops the air backwards */
+  const at = a => { const s = Math.sin(a * Math.PI / 180); return [r1(-Math.atan(.95 * s) * 180 / Math.PI), +Math.cos(a * Math.PI / 180).toFixed(3)]; };
+  const blades = [-1, 9, 0, 8, 1, 7, 2, 6, 3, 5, 4].map(i => { const [a, b] = at(i * 20), [c, d] = at(i * 20 + 20); return `<use href="#${p}bd" class="${p}b" style="--a:${a}deg;--b:${b};--c:${c}deg;--d:${d}${i < 0 ? ';--e:0' : i > 8 ? ';--f:0' : ''}"/>`; }).join('');
+  const sil = 'M4-25Q-1-52 5-80.5H26Q30-52 29-25V25Q30 52 26 80.5H5Q-1 52 4 25Z';
+  const fan = `${path('M3-25H32V25H3Z', `fill="${u('hb')}"`)}<path d="M3-25H32V25H3Z" fill="${metal(0)}" opacity=".45"/><g class="bl" transform="translate(15 0)">${blades}</g>${tint ? path(sil, `fill="${tint}" opacity=".3"`) : ''}${path(sil, `fill="${u('fs')}"`)}`;
+  const spinner = path('M-31 0Q-27-19 5-25V25Q-27 19-31 0Z', `fill="${u('sp')}"`) + path('M-22-5Q-12-15-3-9', `fill="none" stroke="${metal(100)}" stroke-width="1.5" stroke-linecap="round" opacity=".7"`);
+  /* the nacelle's cut section: skin, hollow, fan case, polished lip */
+  const nac = both(s => path(`M${P(s, -62, 79)}C${P(s, -62, 88)} ${P(s, -30, 97)} ${P(s, 14, 97)}C${P(s, 70, 97)} ${P(s, 130, 90)} ${P(s, 172, 78.5)}L${P(s, 130, 80.5)}L${P(s, 0, 81)}Q${P(s, -14, 76)} ${P(s, -32, 75)}Q${P(s, -60, 73)} ${P(s, -62, 79)}Z`, `fill="${u(s < 0 ? 'nt' : 'nb')}"`)
+    + path(`M${P(s, -42, 80)}Q${P(s, -20, 93.5)} ${P(s, 14, 93.5)}Q${P(s, 76, 93.5)} ${P(s, 138, 83)}L${P(s, 44, 84)}L${P(s, -2, 84)}Q${P(s, -20, 79)} ${P(s, -42, 80)}Z`, `fill="${metal(8)}" opacity=".72"`)
+    + `<path d="M${P(s, -20, 80)}V${s * 91}M${P(s, 48, 84)}V${s * 92.5}M${P(s, 84, 84)}V${s * 90}" stroke="${metal(58)}" stroke-width="1.2" opacity=".7"/>` + `<rect x="-3" y="${s < 0 ? -88 : 81}" width="40" height="7" rx="1.5" fill="${metal(58)}"/>`
+    + path(`M${P(s, -62, 79)}C${P(s, -62, 85)} ${P(s, -52, 90)} ${P(s, -44, 92)}L${P(s, -44, 75)}Q${P(s, -60, 73)} ${P(s, -62, 79)}Z`, `fill="${s < 0 ? metal(100) : metal(73)}"`));
+  return { defs: `${defs}<path id="${p}bd" d="M-11-24C-16-45-15-65-10-80H10C14-62 15-42 13-24Z" fill="${u('bl')}" stroke="${metal(8)}" stroke-width="1" vector-effect="non-scaling-stroke"/>`,
+    wall, core: drum + gas + rows + comb + cowl + ogv, front: fan + spinner + nac,
+    css: `.${p}b{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1);animation:${p}b ${spin} linear infinite}@keyframes ${p}b{from{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1)}to{transform:skewY(var(--c)) scaleY(var(--d));opacity:var(--f,1)}}` };
+};
+
 /* streams: a turbofan from the side, cut along the axis (top half and bottom), with the inlet, bypass and core jets as
    speed arrows to one scale. o: x, y, w, h (the box), v0 (flight / inlet speed), v19 (bypass jet), v9 (core jet), all
    in one unit; s (px per unit, default fits the fastest into 30 % of w); o.text { v0, v19, v9 } the labels (default
@@ -292,7 +351,7 @@ return Object.freeze({
   triGeom, triangle, gauge, gaugeAngle, gaugeCss,
   counter, counterProps, counterCss,
   spin, fanBlades, fan,
-  lerp, polyline, side, duct,
+  lerp, polyline, side, duct, metal, ENGINE, engineCut,
   streams, cvBox, nozzleExit, thermometer, svg
 });
 });
