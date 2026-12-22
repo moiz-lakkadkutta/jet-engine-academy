@@ -262,7 +262,7 @@
       <div class="model" hidden>
         <h3>Explore the model</h3>
         <div class="slider"><label for="dsl">Boiler temperature Tb</label> <button type="button" class="mini" data-d="-10" aria-label="100 K cooler">−100</button><button type="button" class="mini" data-d="-1" aria-label="10 K cooler">−10</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="${STEP}" value="${LO}"><button type="button" class="mini" data-d="1" aria-label="10 K hotter">+10</button><button type="button" class="mini" data-d="10" aria-label="100 K hotter">+100</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
-        <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+        <div class="dz"><div class="dpic"></div><div class="dread" data-verdict="prediction"></div></div>
         <p class="sum" aria-live="polite"></p>
         <form class="num-row final"><label for="dans">Best boiler temperature Tb =</label> <input id="dans" inputmode="decimal" aria-describedby="dfb"> <span>K</span> <button class="btn primary" type="submit">Check</button></form>
         <p class="fb" id="dfb" hidden aria-live="polite"></p>
