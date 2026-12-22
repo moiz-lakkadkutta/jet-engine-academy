@@ -179,6 +179,14 @@ for (const u of units) {
     ok(!raw.length, `${tag} ${r}: no control in the browser's own style (${raw.slice(0, 4).join('; ')})`); ok(!errs.length, `${tag} ${r}: no script errors on arrival (${errs[0] || ''})`);
     await ctx.close(); }
 
+  /* ---- Practise: a right answer's verdict is in view above Next problem ---- */
+  ({ ctx, pg, errs } = await open(u, '#practise')); await pg.waitForTimeout(500);
+  const rv = await pg.evaluate(() => { const li = [...document.querySelectorAll('#practise .chain li')].pop(), k = li.textContent.split('=').pop().replace(/,/g, '').match(/\d+(\.\d+)?|[×÷−+]| - /g); let x = +k[0]; for (let i = 1; i < k.length - 1; i += 2) { const n = +k[i + 1], o = k[i].trim(); x = o === '×' ? x * n : o === '÷' ? x / n : o === '+' ? x + n : x - n; } return String(+x.toPrecision(5)); });   // the worked example shows its last step's sum: work it out
+  { const i = pg.locator('#practise .item form input:visible:not([disabled])').first(); await i.fill(rv); await i.press('Enter'); await pg.waitForTimeout(1100); }
+  const rg = await pg.evaluate(() => { const fb = [...document.querySelectorAll('#practise .item .fb')].find(e => e.offsetParent && e.textContent.trim()), g = document.querySelector('#practise .item > .go'); if (!fb || !g) return null; const a = fb.getBoundingClientRect(), b = g.getBoundingClientRect(); return { t: fb.textContent.slice(0, 20), top: Math.round(a.top), go: Math.round(b.top), end: Math.round(b.bottom), seg: Math.round(document.querySelector('#u-seg').getBoundingClientRect().bottom) }; });
+  ok(rg && /Right/.test(rg.t) && rg.top >= rg.seg && rg.top + 40 < rg.go && rg.end <= VP.height, `${tag} Practise: the verdict on a right answer is in view, with Next problem (${JSON.stringify(rg)})`);
+  await ctx.close();
+
   /* ---- Do: a miss marks its field until the next input; the live model's labels stay whole and apart over the whole slider ---- */
   ({ ctx, pg, errs } = await open(u, '#do')); await pg.waitForTimeout(400);
   /* a prediction the task can take: the model's own middle value (t1 asks for a sense check of it first) */

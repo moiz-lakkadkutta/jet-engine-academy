@@ -447,13 +447,13 @@ function start() {
   const loose = (el, hit, out = []) => { for (const c of el.children) { if (QUIET.test(c.tagName) || hit.has(c)) continue; if ([...hit].some(h => c.contains(h))) loose(c, hit, out); else out.push(c); } return out; };
   /* A picture sets the morph INTO itself on its root <svg> (lane R1's hook; reduced motion never morphs, so ignores both):
        data-mo="ms"       the whole morph, from Next to the end state (default MO, 750). With data-mo, the new unmatched parts
-                          fade in from 61 % of it, so new labels arrive once the geometry has nearly settled; the old words stay until then.
+                          fade in from 66 % of it, so new labels arrive once the geometry has nearly settled; the old words stay until then.
        data-mo-hold="ms"  the old geometry (and the frame) holds still that long while the old parts fade, then the tween runs
                           over the rest of data-mo. */
   const moOf = svg => { const mo = Math.max(200, +svg.dataset.mo || MO), hold = Math.max(0, Math.min(+svg.dataset.moHold || 0, mo - 200)); return { mo, hold, set: !!+svg.dataset.mo }; };
   let morphAt = -1e9, morphLate = 0;   // a cued part that shows as its picture morphs in waits for the picture it annotates (cuePic)
   function morph(was, svg) {
-    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .61 : 300;
+    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .66 : 300;
     const nu = new Map(), ks = new Map();   // ks: old part -> new part, same data-k and tag
     svg.querySelectorAll('[data-k]').forEach(e => nu.set(e.dataset.k, e));
     was.querySelectorAll('[data-k]').forEach(e => { const n = nu.get(e.dataset.k); if (n && n.tagName === e.tagName) ks.set(e, n); });
@@ -464,7 +464,7 @@ function start() {
       const t0 = fn(o.getAttribute('transform')), t1 = fn(n.getAttribute('transform'));
       if (t0 && t1 && t0[1] === t1[1]) tween(n, 'transform', t0[2].trim(), t1[2].trim(), 'animateTransform', t0[1], mo, hold);
     });
-    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .2, delay: mo * .61, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
+    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .2, delay: mo * .66, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
     const oldHit = new Set(ks.keys()), twin = el => {   // the new picture's element in el's place: the same matched part, or as many levels above one
       if (el === was) return svg; if (ks.has(el)) return ks.get(el);
       const d = [...oldHit].find(h => el.contains(h)); let n = ks.get(d);
@@ -478,7 +478,7 @@ function start() {
       [o, ...o.querySelectorAll('*')].forEach(e => ['id', 'data-k', 'data-at', 'data-hi'].forEach(a => e.removeAttribute(a)));
       o.style.pointerEvents = 'none'; host.insertBefore(o, host.firstChild);
       const words = set && (o.matches('text') || o.querySelector('text'));   // a long morph (data-mo) keeps the old words until just before the new ones arrive, so the picture is never without labels
-      o.animate([{ opacity: 0 }], { duration: 250, delay: words ? Math.max(0, mo * .61 - 100) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
+      o.animate([{ opacity: 0 }], { duration: 250, delay: words ? Math.max(0, mo * .66 - 130) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
     });
     const v0 = was.getAttribute('viewBox'), v1 = svg.getAttribute('viewBox');   // LP.crop fits each picture: the frame glides, never jumps
     if (v0 && v1 && v0 !== v1) {

@@ -3179,13 +3179,13 @@ function start() {
   const loose = (el, hit, out = []) => { for (const c of el.children) { if (QUIET.test(c.tagName) || hit.has(c)) continue; if ([...hit].some(h => c.contains(h))) loose(c, hit, out); else out.push(c); } return out; };
   /* A picture sets the morph INTO itself on its root <svg> (lane R1's hook; reduced motion never morphs, so ignores both):
        data-mo="ms"       the whole morph, from Next to the end state (default MO, 750). With data-mo, the new unmatched parts
-                          fade in from 61 % of it, so new labels arrive once the geometry has nearly settled; the old words stay until then.
+                          fade in from 66 % of it, so new labels arrive once the geometry has nearly settled; the old words stay until then.
        data-mo-hold="ms"  the old geometry (and the frame) holds still that long while the old parts fade, then the tween runs
                           over the rest of data-mo. */
   const moOf = svg => { const mo = Math.max(200, +svg.dataset.mo || MO), hold = Math.max(0, Math.min(+svg.dataset.moHold || 0, mo - 200)); return { mo, hold, set: !!+svg.dataset.mo }; };
   let morphAt = -1e9, morphLate = 0;   // a cued part that shows as its picture morphs in waits for the picture it annotates (cuePic)
   function morph(was, svg) {
-    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .61 : 300;
+    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .66 : 300;
     const nu = new Map(), ks = new Map();   // ks: old part -> new part, same data-k and tag
     svg.querySelectorAll('[data-k]').forEach(e => nu.set(e.dataset.k, e));
     was.querySelectorAll('[data-k]').forEach(e => { const n = nu.get(e.dataset.k); if (n && n.tagName === e.tagName) ks.set(e, n); });
@@ -3196,7 +3196,7 @@ function start() {
       const t0 = fn(o.getAttribute('transform')), t1 = fn(n.getAttribute('transform'));
       if (t0 && t1 && t0[1] === t1[1]) tween(n, 'transform', t0[2].trim(), t1[2].trim(), 'animateTransform', t0[1], mo, hold);
     });
-    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .2, delay: mo * .61, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
+    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .2, delay: mo * .66, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
     const oldHit = new Set(ks.keys()), twin = el => {   // the new picture's element in el's place: the same matched part, or as many levels above one
       if (el === was) return svg; if (ks.has(el)) return ks.get(el);
       const d = [...oldHit].find(h => el.contains(h)); let n = ks.get(d);
@@ -3210,7 +3210,7 @@ function start() {
       [o, ...o.querySelectorAll('*')].forEach(e => ['id', 'data-k', 'data-at', 'data-hi'].forEach(a => e.removeAttribute(a)));
       o.style.pointerEvents = 'none'; host.insertBefore(o, host.firstChild);
       const words = set && (o.matches('text') || o.querySelector('text'));   // a long morph (data-mo) keeps the old words until just before the new ones arrive, so the picture is never without labels
-      o.animate([{ opacity: 0 }], { duration: 250, delay: words ? Math.max(0, mo * .61 - 100) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
+      o.animate([{ opacity: 0 }], { duration: 250, delay: words ? Math.max(0, mo * .66 - 130) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
     });
     const v0 = was.getAttribute('viewBox'), v1 = svg.getAttribute('viewBox');   // LP.crop fits each picture: the frame glides, never jumps
     if (v0 && v1 && v0 !== v1) {
@@ -5688,6 +5688,8 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-page .item.design .slider > [data-d="-100"]{grid-area:m10}
 .u-page .item.design .slider > [data-d="100"]{grid-area:p10}
 .u-page .item.design .fbp:not(:empty){margin-top:var(--sp-3)}
+/* one disclosure mark, the + at the end: a unit's own marker steps out */
+.u-page details.dis > summary::before{content:none}
 </style>
 </head>
 <body>
@@ -6276,8 +6278,9 @@ if (L) L.onStep = (i, ended, n) => {
     ws.hidden = !!ended && !$('.pic:not([hidden]) svg', ws); fig.hidden = !ws.hidden; if (!ws.hidden) cap.textContent = ''; else showFigure(hookSVG); }
 };
 /* a step without a question: Play and Next are the way on, so they are in view, whole, just under the parts control */
-function rowInView() { const row = $('.u-lesson .row'); if (!row || seg.hidden || row.closest('[hidden]')) return; const S = scroller.getBoundingClientRect(), lo = S.top + seg.offsetHeight, r = row.getBoundingClientRect();
-  if (r.top < lo + 4 || r.bottom > S.bottom - 8) scroller.scrollBy({ top: r.top - lo - 12, behavior: 'auto' }); }
+function rowInView() { const row = $('.u-lesson .row'); if (!row || seg.hidden || row.closest('[hidden]')) return; const S = scroller.getBoundingClientRect(), r = row.getBoundingClientRect();
+  if (r.bottom + scroller.scrollTop <= S.bottom - 8) scroller.scrollTop = 0;   // the part's top and the row both fit: always the same place
+  else scroller.scrollBy({ top: r.top - S.top - seg.offsetHeight - 12, behavior: 'auto' }); }
 /* voice states (§13 "Watch states"): one line on the stage, dismissible */
 if (L) L.onVoice = k => {
   if (k === 'blocked') { dismissed.delete('blocked'); notice('stage', 'blocked', 'Your browser paused the voice until you press Play.');
@@ -6446,12 +6449,17 @@ if (holder.review) {
 
 /* a miss marks its field (aria-invalid, a heavier border: §13), in the design task too; the mark goes with the next input */
 sheet.addEventListener('input', e => { if (e.target.matches('input') && e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid'); });
+/* a practice answer is marked: Next problem sticks to the sheet's foot, so the verdict itself is brought into view above it */
+new MutationObserver(ms => { const m = ms.find(m => m.target.matches('.item > .go') && !m.target.hidden && m.target.offsetParent); if (!m) return; const go = m.target;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const fb = $$('.fb', go.closest('.item')).find(e => e.offsetParent && e.textContent.trim()); if (!fb) return;
+    const S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), lo = S.top + seg.offsetHeight + 12, hi = S.bottom - go.offsetHeight - 32, dy = r.bottom > hi ? Math.min(r.bottom - hi, r.top - lo) : r.top < lo ? r.top - lo : 0;
+    if (Math.abs(dy) > 1) scroller.scrollBy({ top: dy, behavior: RM() ? 'auto' : 'smooth' }); })); }).observe(sheet, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 if (holder.do) {
   const own = f => (f.matches('.final') ? $('.fb', f.closest('.item')) : f.nextElementSibling && f.nextElementSibling.matches('[aria-live]') ? f.nextElementSibling : null);
   holder.do.addEventListener('submit', e => { const f = e.target; setTimeout(() => {
     if (f.matches('.predict')) { const m = f.nextElementSibling, i = $('input', f); if (m && m.matches('.fbp') && m.textContent.trim() && i && !i.disabled) { m.scrollIntoView({ block: 'end' }); scroller.scrollBy(0, 16); } return; }   // a prediction it could not take: the reason comes into view under the answer row
     const fb = own(f), i = $('input', f); if (!fb || !i) return;
-    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   // what it says is in view, its field too }, 0); }, true);
+    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
   const look = () => $$('.item.design .fb', holder.do).forEach(fb => { const t = fb.textContent.trim(), ok = fb.classList.contains('good'); if (ok && !fb.classList.contains('ok')) fb.classList.add('ok'); fb.classList.toggle('u-own', /^[✓✗≈]/.test(t)); });
   new MutationObserver(look).observe(holder.do, { subtree: true, childList: true });
 }

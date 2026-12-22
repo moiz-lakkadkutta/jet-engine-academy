@@ -559,3 +559,5 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-page .item.design .slider > [data-d="-100"]{grid-area:m10}
 .u-page .item.design .slider > [data-d="100"]{grid-area:p10}
 .u-page .item.design .fbp:not(:empty){margin-top:var(--sp-3)}
+/* one disclosure mark, the + at the end: a unit's own marker steps out */
+.u-page details.dis > summary::before{content:none}
