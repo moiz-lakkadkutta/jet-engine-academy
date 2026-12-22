@@ -7282,6 +7282,11 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 .u-page .calc .keys button.eqk{background:var(--tile);color:var(--s-ink);border-color:var(--s-ink)}
 /* the question takes the focus as a problem opens in a short window: text, so no ring round it */
 .u-page .item > .ctx:focus{outline:none;box-shadow:none}
+/* Practise and Review with no picture of the problem's own: the unit's hook steps back to a third, the problem takes the room */
+@media (min-width:600px){body.u-page.u-nopic{--u-sheet-w:max(66vw,var(--side-min))}
+  .u-nopic .u-scroll > .u-part{max-width:720px;margin-inline:auto}}
+/* a third of a small window is too narrow to read the picture's own labels: it waits on the home and in the Watch */
+@media (min-width:600px) and (max-width:899.98px){body.u-page.u-nopic{--u-sheet-w:100vw}.u-nopic .u-stage{visibility:hidden}}
 </style>
 </head>
 <body>
@@ -8097,8 +8102,8 @@ function apply(fromNav) {
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
     if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
   current = r; lastStatus = s;
-  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav)) setSnap('half', fromNav);   // the Watch's and the model's picture is never left behind a full sheet
-  fitSheet(fromNav);
+  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet
+  fitSheet();   // at once: a new part is there from the first frame, never a slide
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
@@ -8209,7 +8214,7 @@ $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 const PICH = () => Math.round(Math.min(180, vh() * .2));
 const work = () => { const r = current || route(); return r === 'practise' || r === 'review'; };
 const small = () => work() && ownPic && !kb();
-function fitSheet(glide) { if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v, glide); }
+function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
 /* the keyboard: the sheet fills what is left above it and the box being typed in stays in view; when it goes, so does this */
 let hadKb = false;
 function onRoom() {

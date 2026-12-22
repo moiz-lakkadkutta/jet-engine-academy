@@ -575,3 +575,8 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 .u-page .calc .keys button.eqk{background:var(--tile);color:var(--s-ink);border-color:var(--s-ink)}
 /* the question takes the focus as a problem opens in a short window: text, so no ring round it */
 .u-page .item > .ctx:focus{outline:none;box-shadow:none}
+/* Practise and Review with no picture of the problem's own: the unit's hook steps back to a third, the problem takes the room */
+@media (min-width:600px){body.u-page.u-nopic{--u-sheet-w:max(66vw,var(--side-min))}
+  .u-nopic .u-scroll > .u-part{max-width:720px;margin-inline:auto}}
+/* a third of a small window is too narrow to read the picture's own labels: it waits on the home and in the Watch */
+@media (min-width:600px) and (max-width:899.98px){body.u-page.u-nopic{--u-sheet-w:100vw}.u-nopic .u-stage{visibility:hidden}}

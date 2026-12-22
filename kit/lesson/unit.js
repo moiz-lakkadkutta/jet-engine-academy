@@ -625,8 +625,8 @@ function apply(fromNav) {
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
     if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
   current = r; lastStatus = s;
-  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav)) setSnap('half', fromNav);   // the Watch's and the model's picture is never left behind a full sheet
-  fitSheet(fromNav);
+  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet
+  fitSheet();   // at once: a new part is there from the first frame, never a slide
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
@@ -737,7 +737,7 @@ $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 const PICH = () => Math.round(Math.min(180, vh() * .2));
 const work = () => { const r = current || route(); return r === 'practise' || r === 'review'; };
 const small = () => work() && ownPic && !kb();
-function fitSheet(glide) { if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v, glide); }
+function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
 /* the keyboard: the sheet fills what is left above it and the box being typed in stays in view; when it goes, so does this */
 let hadKb = false;
 function onRoom() {

@@ -5,6 +5,7 @@
      L1  at most one answer row stands over the words under it; it carries its step's name; it never covers another box, its
          Check, or the question; in a short window, and when several rows are open, none does
      L2  a phone opens with the question readable, with the keyboard open too
+     L3  a picture that is not the problem's own takes a third of the window at most
      SHOTS=<folder> saves a picture of every state. */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -39,6 +40,7 @@ async function run([u, w, h, kb]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: phone });
   await ctx.route(/^(https?|wss?):/, r => r.abort());
   const pg = await ctx.newPage(); await pg.goto('file://' + ROOT + u.out + '#theme=light'); await pg.waitForTimeout(200);
+  const hook = await pg.evaluate(() => document.querySelector('#u-stage .u-fig svg').getAttribute('aria-label'));
   const pick = await pg.evaluate(() => { const ids = window.JET_UNIT.skills, S = window.JetSkills; return { num: ids.find(i => S[i].kind !== 'formula'), all: ids, pre: (window.JET_UNIT.pre || []).length }; });
   const states = [['worked', pick.num, 0], ['guided', pick.num, 1], ['alone', pick.num, 2], ['exam', pick.num, 2], ...(pick.pre ? [['review', null, 0]] : [])];
   for (const [name, sk, stage] of states) {
@@ -52,6 +54,8 @@ async function run([u, w, h, kb]) {
     const tag = `${id} ${at} ${name}:`, v = await pg.evaluate(LOOK); if (!v) { ok(false, `${tag} no problem on the page`); continue; }
     if (name === 'exam') ok(v.rows > 1, `${tag} every step is open at once (${v.rows})`);
     if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${id}-${w}x${h}-${name}.png` });
+    if (!phone) { const s = await pg.evaluate(() => ({ label: (document.querySelector('#u-stage .u-fig svg') || { getAttribute() {} }).getAttribute('aria-label'), px: getComputedStyle(document.querySelector('#u-stage')).visibility === 'hidden' ? 0 : document.querySelector('#u-stage').getBoundingClientRect().width, wide: document.documentElement.scrollWidth <= innerWidth }));
+      ok(s.wide && (s.label !== hook || !s.px || (s.px <= w * .36 && s.px >= 300)), `${tag} L3: the unit's own picture, which is not the problem's, takes a third of the window at most, and is left out where that is too narrow to read (${Math.round(s.px)} px)`); }
     ok(v.ctxSeen === v.ctxLines || (v.ctxSeen >= 5 && h < 520), `${tag} L2: the question can be read as the problem opens (${v.ctxSeen} of ${v.ctxLines} lines; sheet ${v.snap})`);
     const seen = [v]; for (let y = 0; y <= v.max; y += Math.max(40, Math.round(h / 8))) { await pg.evaluate(t => { document.querySelector('#u-scroll').scrollTop = t; }, y); seen.push(await pg.evaluate(LOOK)); }
     const most = Math.max(...seen.map(x => x.pinned.length)), un = [...new Set(seen.flatMap(x => x.unnamed))], cov = [...new Set(seen.flatMap(x => x.cover))];
