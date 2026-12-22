@@ -39,7 +39,9 @@ const clash = p => {
   if (p.multi && p.steps && p.steps.some(st => st.key && st.traps && twins(st.traps, st.v))) return true;
   return !!(p.multi && p.steps && p.steps.some(st => st.traps && st.traps.some(([t]) => near(t, st.v, stepTolOf(st)) || near(+t.toPrecision(3), st.v, stepTolOf(st)))));   // a slip typed to 3 figures, as the page asks, must not land inside either   // every step: a slip inside a step's tolerance would be marked right
 };
-const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (let n = 0; n < 150; n++) { LASTV = null; LASTN = 1; p = g(r, o); const v = LASTV; forms = LASTN; if (!clash(p)) { LASTV = v; break; } if (v) { const [key, i] = v.split(':'); (bags[key] || (bags[key] = [])).push(+i); } }
+/* a clashing draw puts its variant back, to be drawn again with new numbers; the 150th is served as it is, so its variant is
+   used up like any other (put back, it would come up on every later problem and the other variants never would) */
+const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (let n = 0; n < 150; n++) { LASTV = null; LASTN = 1; p = g(r, o); const v = LASTV; forms = LASTN; if (!clash(p)) { LASTV = v; break; } if (v && n < 149) { const [key, i] = v.split(':'); (bags[key] || (bags[key] = [])).push(+i); } }
   p.variant = LASTV || 'one'; p.nForms = forms; p.kind = k.oneMethod ? 'one' : p.m ? 'm:' + p.m : p.variant;   /* kind: a different method, not only a different machine name */
   if (p.ans !== undefined) { p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; };
 /* a skill's back link is a unit address from the site root (docs/lessons/foundations/f1-1/index.html); on a page,
