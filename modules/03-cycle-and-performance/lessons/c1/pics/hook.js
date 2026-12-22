@@ -32,21 +32,31 @@ const DEFS = `<defs>${e.defs}<linearGradient id="c1sg" x1="0" x2="1"><stop offse
 <linearGradient id="c1f" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(100)}"/><stop offset="1" stop-color="${g(82)}"/></linearGradient>
 <linearGradient id="c1kg" gradientUnits="userSpaceOnUse" x1="250" x2="355" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="c1k" maskUnits="userSpaceOnUse" x="90" y="-170" width="280" height="60"><path d="M90-170H370V-110H90Z" fill="url(#c1kg)"/></mask><pattern id="c1h" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" stroke="${g(58)}" stroke-width="3" opacity=".4"/></pattern></defs>`;
 const SCENE = `<g>${A.svg}</g><g transform="scale(1 -1)">${A.svg}</g>
-<path d="M8-94C40-112 74-124 112-131L262-126C232-112 196-98 168-80Q90-88 8-94Z" fill="url(#c1p)"/>
+<path d="M8-94C40-112 74-124 112-131L262-126C232-112 196-98 168-80Q90-88 8-94Z" fill="url(#c1p)" data-obj="pylon"/>
 <path d="M96-140C97-152 128-162 178-162C250-162 320-150 363-141V-128C300-124 230-122 178-124C128-125 98-129 96-140Z" fill="url(#c1w)" mask="url(#c1k)"/><path d="M106-144C126-154 160-157 190-157" fill="none" stroke="${g(100)}" stroke-width="1.5" opacity=".6"/>
 ${e.wall}<path d="M172-78L363-74V-48L242-32L172-51Z" fill="url(#c1j)"/><path d="M172 78L363 74V48L242 32L172 51Z" fill="url(#c1j)"/><path d="M242-31L363-26V26L242 31Z" fill="url(#c1j)"/>
 ${e.core}${two(D.svg)}${two(B1.svg + B2.svg)}${e.front}`;
 const LABEL = `ESN 011 cut open at cruise, flying left at Mach ${f(C.M0, 1)}, hanging from its pylon. Air comes in at ${f(C.V0, 1)} m/s; the bypass jets leave at ${f(C.A.V19, 1)} m/s and the core jet at ${f(C.A.V9, 1)} m/s, so they pull ahead of the air outside. Below, three forces to one scale: the jets push forward with ${kN(C.Fg)} kN (gross thrust), something pulls back ${kN(C.ram)} kN, and the pylon feels ${kN(C.Fn)} kN forward (net thrust).`, GROSS = `jets give (gross): ${kN(C.Fg)} kN`, WHY = `${kN(C.ram)} kN back: why?`, NET = `pylon feels: ${kN(C.Fn)} kN`, MACH = `flying at Mach ${f(C.M0, 1)}`;
-const pic = (w, h, cls, body) => `<svg class="c1n${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${LABEL}">${DEFS}<style>${CSS}</style><rect width="${w}" height="${h}" fill="none"/>${body}</svg>`;
-const t = (x, y, s, cls, a) => `<text x="${r1(x)}" y="${y}"${a ? ` text-anchor="${a}"` : ''}${cls ? ` class="${cls}"` : ''}>${s}</text>`, ahead = (x, y) => `<path d="M${x + 56} ${y}H${x + 10}" stroke="var(--tri-1,var(--ink))" stroke-width="3"/><path d="M${x} ${y}l13-7v14z" fill="var(--tri-1,var(--ink))"/>`;
-{ const F = 2.9, XR = 434, xG = XR - N.Fg * F, xN = XR - N.Fn * F, y1 = 298, y2 = 336;   // F: px per kN; XR: where the forces start
-P.hook = pic(480, 388, '', `<g transform="translate(146 168) scale(${K})">${SCENE}</g>
-<g data-at="0">${ahead(10, 26)}${t(78, 33, MACH, 'k')}${t(8, 90, 'air in')}</g>${t(238, 77, 'pylon', 'p')}<g data-at="1">${t(472, 90, 'jets out', '', 'end')}
-${bar(XR, xG, y1, SOLID)}${t(xG + 32, y1 + 7, GROSS, 'on')}</g><g data-at="3" data-hi="3">${bar(xG, xN, y2, GAP)}${t(xG + 24, y2 + 7, WHY, 'hl')}</g>
-<g data-at="2">${bar(XR, xN, y2, SOLID)}${t(XR, y2 + 40, NET, '', 'end')}</g>`); }
+/* a narrow column (Review and Practise on a small desktop, 242 to 360 px): a tall drawing of its own, so every label keeps its size and
+   its object. .lo shows only there, .wi everywhere else, .mv moves there (--c). The column decides, not the window.
+   data-obj names an object; a label says data-on (it stands on it) or data-by (beside it): layout.mjs L10 checks both */
+const COL = `.pic:has(> svg.c1n){container:c1-pic/inline-size}@media (min-width:600px) and (min-height:440px){@container c1-pic (max-width:360px){svg.c1n .lo{display:inline}svg.c1n .wi{display:none}svg.c1n .mv{transform:var(--c)}}}`;
+const pic = (w, h, cls, body) => `<svg class="c1n${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${LABEL}">${DEFS}<style>${CSS}${COL}</style>${body}</svg>`, frame = (w, h, a = '') => `<rect width="${w}" height="${h}" fill="none"${a}/>`;
+const t = (x, y, s, cls, a, on = '') => `<text x="${r1(x)}" y="${y}"${a ? ` text-anchor="${a}"` : ''}${cls ? ` class="${cls}"` : ''}${on}>${s}</text>`, ahead = (x, y) => `<path d="M${x + 56} ${y}H${x + 10}" stroke="var(--tri-1,var(--ink))" stroke-width="3"/><path d="M${x} ${y}l13-7v14z" fill="var(--tri-1,var(--ink))"/>`;
+const on = o => ` data-on="${o}"`, by = o => ` data-by="${o}"`, obj = o => ` data-obj="${o}"`, LO = 'class="lo" display="none"', WI = 'class="wi"';
+/* one layout's parts; F: px per kN; XR: where the forces start; y1, y2: their two rows */
+const side = ({ mach, ins, outs, pylon, F, XR, y1, y2, gross, why }) => { const xG = XR - N.Fg * F, xN = XR - N.Fn * F; return [
+  `${ahead(mach[0], mach[1])}${t(mach[0] + 68, mach[1] + 7, MACH, 'k')}${t(...ins, 'air in', '', '', by('engine'))}`, t(...pylon, 'pylon', 'p', '', on('pylon')),
+  `${t(...outs, 'jets out', '', 'end', by('engine'))}${bar(XR, xG, y1, SOLID + obj('gross'))}${t(xG + gross, y1 + 7, GROSS, 'on', '', on('gross'))}`,
+  `${bar(xG, xN, y2, GAP + obj('gap'))}${t(xG + why, y2 + 7, WHY, 'hl', '', on('gap'))}`,
+  `${bar(XR, xN, y2, SOLID + obj('net'))}${t(XR, y2 + 40, NET, '', 'end', by('net'))}`]; };
+const w = side({ mach: [10, 26], ins: [8, 90], outs: [472, 90], pylon: [238, 77], F: 2.9, XR: 434, y1: 298, y2: 336, gross: 32, why: 24 });
+const l = side({ mach: [4, 13], ins: [4, 240], outs: [294, 240], pylon: [122, 77], F: 2.1, XR: 294, y1: 272, y2: 310, gross: 24, why: 9 }), part = i => `<g ${WI}>${w[i]}</g><g ${LO}>${l[i]}</g>`;
+P.hook = pic(480, 388, '', `${frame(480, 388, ' ' + WI)}${frame(298, 358, ' ' + LO)}<g transform="translate(146 168) scale(${K})" class="mv" style="--c:translate(52px,143px) scale(.67)"${obj('engine')}>${SCENE}</g>
+<g data-at="0">${part(0)}</g>${part(1)}<g data-at="1">${part(2)}</g><g data-at="3" data-hi="3">${part(3)}</g><g data-at="2">${part(4)}</g>`);
 /* the same moment on a phone's short, wide Watch stage (lesson.js picNarrow): the engine on the left, the forces beside it */
 { const F = 1.42, XR = 400, xG = XR - N.Fg * F, xN = XR - N.Fn * F, y1 = 46, y2 = 74;
-P.hookN = pic(404, 162, ' nar', `<g transform="translate(62 90) scale(.4)">${SCENE}</g>
+P.hookN = pic(404, 162, ' nar', `${frame(404, 162)}<g transform="translate(62 90) scale(.4)">${SCENE}</g>
 <g data-at="0"><g transform="translate(0 12) scale(.6)">${ahead(4, 0)}</g>${t(42, 18, MACH, 'k')}${t(4, 156, 'air in')}</g><path d="M84 38L103 45" stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"/>${t(40, 42, 'pylon')}<g data-at="1">${t(198, 156, 'jets out', '', 'end')}
 ${bar(XR, xG, y1, SOLID, 9, 10)}${t(XR + 2, 26, GROSS, '', 'end')}</g><g data-at="3" data-hi="3">${bar(xG, xN, y2, GAP, 9, 10)}${t(xG, 106, WHY)}</g>
 <g data-at="2">${bar(XR, xN, y2, SOLID, 9, 10)}${t(XR + 2, 134, NET, '', 'end')}</g>`); }
