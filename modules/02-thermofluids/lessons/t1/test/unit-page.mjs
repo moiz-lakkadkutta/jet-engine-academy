@@ -61,6 +61,8 @@ try {
   const v1 = +await pg.inputValue('#dsl');
   ok(v1 === Math.round(T.w / 1000) + 50, `design task: Page Up moves 10 kJ/kg (${v1})`);
   while (+await pg.inputValue('#dsl') < T.wBest) await pg.keyboard.press('ArrowRight');
+  { const [say, rows] = await pg.evaluate(() => [document.querySelector('#dsl').getAttribute('aria-valuetext'), document.querySelector('.dread').innerText]), hot = say.match(/hot day ([\d.,]+) °C/)[1];
+    ok(hot === '699.9' && rows.includes(hot), `design task: at the answer the slider's words give the hot day as the read-out does, 699.9 °C (${hot})`); }
   ok((await pg.innerText('#do .dread')).includes('✓ under') && !(await pg.innerText('#do .dread')).includes('✗'), `design task: at ${T.wBest} kJ/kg both days pass`);
   await pg.keyboard.press('ArrowRight');
   ok((await pg.innerText('#do .dread')).includes('✗ over'), `design task: at ${T.wBest + 1} kJ/kg the hot day fails`);
