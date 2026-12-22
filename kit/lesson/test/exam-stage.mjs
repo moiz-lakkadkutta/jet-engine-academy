@@ -9,6 +9,7 @@
      5  the calculator opened before a miss still writes into the box
      6  a problem with several results (steps marked key) keeps all its boxes, and still prints no other step
      7  progress saved in the middle of such a skill, also by the page before this change, still loads
+     8  when the steps come back because there is a mistake to find, the page says so, in the owner's words, once for the eye and once for a screen reader
    Every type of problem of every skill of the built units, drawn until each multi-step type has been seen.
      node kit/lesson/test/exam-stage.mjs [unit…]      SHOTS=<folder> saves pictures at 390 and 1280 */
 import { readFileSync } from 'node:fs';
@@ -45,6 +46,52 @@ const SEE = () => { const it = [...document.querySelectorAll('.item')].find(e =>
     shown: (() => { const S = document.querySelector('#u-scroll').getBoundingClientRect(), g = document.querySelector('#u-seg').offsetHeight; return [...it.querySelectorAll('.chain .lab')].filter(e => { const r = e.getBoundingClientRect(); return vis(e) && r.top >= S.top + g - 1 && r.bottom <= Math.min(S.bottom, innerHeight); }).length; })(), labels: txt, boxes: boxes.length, last: boxes.length ? boxes[boxes.length - 1].value : null, focus: document.activeElement === boxes[boxes.length - 1], form: vis(it.querySelector('form.final')) ? it.querySelector('form.final').textContent.replace(/\s+/g, ' ').trim() : '', ctx: vis(it.querySelector('.ctx')), givens: it.querySelectorAll('.givens li').length, given: (P.givens || []).length, stage: it.querySelector('.stage').textContent,
     fb: vis(fb) ? fb.textContent.trim() : '', bad: fb.classList.contains('bad'), fbIn: !!fb.closest('li') && fb.closest('li') === [...it.querySelectorAll('.chain > li')].pop(), over: vis(it.querySelector('.go')), streak: s.streak, clean: s.clean || 0, tries: s.tries }; };
 const typed = v => String(+(+v).toPrecision(7));
+
+/* 8: the sentence that says why the steps are there (owner, 2026-12-22): after a miss that brings them back, seen once and announced
+   once, under the feedback and never in its place. A second near value brings them back too, and its note says there is a small mistake
+   to look for: the sentence fits. A second note on how the answer is written (cut off) has no mistake in the steps to find: no sentence */
+const BACK = 'The steps are back: check each one to find the mistake.';
+async function sentence(u, k, w, h, theme, first) {
+  const tag = `${u.unit} ${w}x${h} ${k.kind}:`, P = '.u-part:not([hidden]) ', plain = t => t.replace(/<[^>]+>/g, '').trim(), can = h => !k.can || k.can.includes(h);   // can: what this type's problems give, where kinds() says so
+  let dark = false; const at = async () => { let x; for (let i = 0; i < 3; i++) { x = await open(u, k.id, k.kind, w, false, k.multi ? ['near', 'trap'].filter(can) : []); if (i === 2 || await x.pg.evaluate(() => !!localStorage.getItem('jet-course-skills'))) break; await x.ctx.close(); }   // under load the browser can reload before it has kept the progress open() wrote
+    const pg = x.pg; await pg.setViewportSize({ width: w, height: h }); if (theme === 'dark') { await pg.evaluate(() => window.JetTheme.set('dark')); await pg.waitForTimeout(150); const L = await pg.evaluate(() => { const c = getComputedStyle(document.querySelector('.u-sheet')).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...c); }); if (!dark) ok(L < 110, `${tag} the sheet is dark (${L})`); dark = true; }
+    /* what a screen reader is told: each time the sentence comes into a live region */
+    await pg.evaluate(t => { window.__said = 0; const R = '[aria-live]:not([aria-live=off]),[role=status],[role=alert]', it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), had = new Map(); const look = () => it.querySelectorAll(R).forEach(r => { const n = r.textContent.split(t).length - 1; if (n > (had.get(r) || 0)) window.__said += n - (had.get(r) || 0); had.set(r, n); }); look(); new MutationObserver(look).observe(it, { subtree: true, childList: true, characterData: true }); }, BACK);
+    const box = () => pg.locator(P + '.item form.num-row input:visible').last();
+    const look = async () => ({ ...await pg.evaluate(SEE), ...await pg.evaluate(t => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), fb = it.querySelector('.fb'), clear = e => { const r = e.getBoundingClientRect(), S = document.querySelector('#u-scroll').getBoundingClientRect(), g = document.querySelector('#u-seg').offsetHeight; return r.top >= S.top + g - 1 && r.bottom <= Math.min(S.bottom, innerHeight) + 1; };
+      const all = [...it.querySelectorAll('*')].filter(e => ![...e.children].some(c => c.textContent.includes(t)) && e.textContent.includes(t) && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().height > 8 && !e.closest('.vh')), a = document.activeElement, by = a && (a.getAttribute('aria-describedby') || '').split(' ').map(i => document.getElementById(i)).filter(Boolean).map(e => e.textContent).join(' ');
+      return { seen: all.length, exact: all.every(e => e.textContent.trim() === t), size: all.length ? parseFloat(getComputedStyle(all[0]).fontSize) : 0, clear: all.length ? clear(all[0]) : false, below: all.length ? all[0].getBoundingClientRect().top >= fb.getBoundingClientRect().bottom - 1 : false, said: window.__said, twice: !!by && by.includes(t) }; }, BACK) });
+    return { x, pg, look, send: async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(120); return look(); } }; };
+  let o = await at(), s = await o.look(); const why = q => `seen ${q.seen}, announced ${q.said}`;
+  if (s.kind !== k.kind || (k.multi && s.boxes !== 1)) { ok(false, `${tag} the page shows this type of problem with one box (${s.kind}, ${s.boxes})`); await o.x.ctx.close(); return; }
+  ok(!s.seen && !s.said, `${tag} no sentence before a miss (${why(s)})`);
+  if (!k.multi) {   // one step: nothing comes back
+    s = await o.send(typed(s.ans * 1.37 + 7)); ok(s.bad && !s.seen && !s.said, `${tag} a miss on a one-step problem: no sentence (${why(s)}, "${s.fb.slice(0, 50)}")`); await o.x.ctx.close(); return; }
+  const slip = s.traps[0] || [s.ans * 1.37, '']; s = await o.send(typed(slip[0]));
+  ok(s.boxes === s.n && s.seen === 1 && s.exact && s.size >= 14, `${tag} a miss brings the steps back and the sentence says so, once, as written (${why(s)}, exact ${s.exact}, ${s.size} px)`);
+  ok(s.said === 1 && !s.twice, `${tag} it is announced once, and not read again with the box (announced ${s.said}, in the box's description ${s.twice})`);
+  ok(s.bad && /^Not yet\./.test(s.fb) && s.fb.includes(plain(slip[1]).slice(0, 25)) && !s.fb.includes(BACK) && s.below, `${tag} the feedback and its named slip stay as they were, above it ("${s.fb.slice(0, 80)}", below ${s.below})`);
+  ok(s.clear, `${tag} it is on screen`);
+  if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-back.png` });
+  s = await o.send(typed(s.ans * 1.61)); ok(s.bad && !s.seen && s.said === 1, `${tag} a second miss, with the steps already open: no sentence (${why(s)})`);
+  await o.x.ctx.close();
+  if (!can('near')) return;
+  /* a second near value also brings the steps back, and is no miss */
+  o = await at(); const v = await o.pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR)); s = await o.send(v[0]); if (s.boxes === 1) s = await o.send(v[1]);
+  ok(s.boxes === s.n && !s.bad && /look for a small mistake/.test(s.fb) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}; "${s.fb.slice(0, 90)}")`);
+  if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-near.png` });
+  await o.x.ctx.close();
+  if (theme === 'dark') return;   // the rest does not depend on the theme
+  /* a near value, then the answer cut off, at the first of 3 and 2 figures that is not close enough to be right and is no
+     rounding to 1 figure, which is another note. About 1 problem in 6 has one: drawn again until then */
+  let cut = false; for (let i = 0; i < 60 && !cut; i++) { o = await at(); const q = await o.look(), c = [3, 2].map(k => { const p = 10 ** (Math.floor(Math.log10(Math.abs(q.ans))) - k + 1); return [Math.trunc(q.ans / p) * p, Math.round(q.ans / p) * p]; }).filter(([t, r]) => Math.abs(t - q.ans) > q.tol && Math.abs(t - r) > 1e-9).map(([t]) => t)[0], n = await o.pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR));
+    if (c && +c.toPrecision(3) !== +q.ans.toPrecision(1)) { await o.send(n[0]); s = await o.send(String(+c.toPrecision(3))); cut = /cut off/.test(s.fb); } await o.x.ctx.close(); }
+  ok(cut && s.boxes === s.n && !s.bad && !s.seen && !s.said, `${tag} the answer cut off, as the second note, brings the steps back without the sentence (drawn ${cut}; ${s.boxes} of ${s.n} boxes; ${why(s)}; "${s.fb.slice(0, 90)}")`);
+}
+{ const todo = []; for (const u of units) { const K = await kinds(u), many = K.filter(k => k.multi && !k.keys), single = K.find(k => !k.multi && k.n === 1);
+    many.forEach((k, i) => { for (const [w, h, t] of [[390, 844, 'light'], [1280, 800, 'light'], ...(i ? [] : [[320, 640, 'light'], [320, 640, 'dark'], [390, 844, 'dark'], [1280, 800, 'dark']])]) todo.push([u, k, w, h, t, !i]); });
+    if (single) todo.push([u, single, 390, 844, 'light', false]); }
+  await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await sentence(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the sentence: ${String(e.message).split('\n')[0]}`); } } })); }
 
 async function kinds(u) {
   const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
