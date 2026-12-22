@@ -458,7 +458,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
 
 /* batch 14: the current skill keeps a visible focus ring; the locked box's dashed edge uses the card's own ink; the dots are labelled */
 .item .skillnav button[aria-current="true"]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
-.item .chain input:disabled,.item form.num-row input:disabled{background:var(--tile);border:1.5px dashed var(--s-ink-3);color:var(--s-ink);cursor:not-allowed;opacity:1}
+.item .chain input:disabled,.item form:is(.num-row,.predict,.final) input:disabled{background:var(--tile);border:1.5px dashed var(--s-ink-3);color:var(--s-ink);cursor:not-allowed;opacity:1}
 .item .meta .streaklab{font-size:var(--fs-min);color:var(--s-ink-2)}
 /* batch 15: one focus ring for every skill button; the locked box's note readable */
 .item .skillnav button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
@@ -6168,7 +6168,9 @@ const hookSVG = L && L.steps && L.steps.find(b => b.pic) ? L.steps.find(b => b.p
 const ownIds = t => { t = String(t || ''); const ids = new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])), own = i => (ids.has(i) ? 'fig-' + i : i); if (!ids.size) return t;
   return t.replace(/(\sid=")([^"]+)/g, (m, a, i) => a + own(i)).replace(/(url\((?:&quot;|["'])?#)([^)"'&]+)/g, (m, a, i) => a + own(i)).replace(/(href="#)([^"]+)/g, (m, a, i) => a + own(i))
     .replace(/(\saria-(?:labelledby|describedby|controls)=")([^"]*)/g, (m, a, l) => a + l.split(/\s+/).map(own).join(' '))
-    .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))); };
+    .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))
+      /* a rule that names an id holds for this copy alone: a picture's <style> reaches the whole page, and the Watch's own copy of it, hidden, would point this one at a gradient that is not drawn */
+      .replace(/([^{};]+)(\{[^{}]*url\(["']?#fig-[^{}]*\})/g, (r, sel, d) => sel.split(',').map(x => '.u-fig ' + x.trim()).join(',') + d)); };
 function showFigure(svgText, label) {
   fig.hidden = false; ws.hidden = true;
   if (fig.dataset.src !== svgText) {
