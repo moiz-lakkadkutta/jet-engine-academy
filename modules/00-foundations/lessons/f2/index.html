@@ -51,7 +51,7 @@
   .key th{color:var(--ink);font-weight:600}
   .gate .res{margin:var(--sp-3) 0}
   .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
-  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}.item.design .slider .live{grid-column:1/-1;order:7}}
   .facts{padding-left:1.3em;margin:var(--sp-2) 0;line-height:1.55}.facts li{margin-bottom:var(--sp-1)}
 </style>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
@@ -198,8 +198,8 @@
   const A = F.A, Q = F.Q, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clock = m => `${Math.floor(m / 60)} h ${Math.round(m) % 60} min`;
   const model = T => { const t = F.trip(T), ok = t.land >= A.RES, dry = t.land < 0;
-    return { t, ok, dry, svg: PIC.route(T), says: dry ? 'the tank runs dry before home' : `lands with ${f(t.land)} kg, ${ok ? 'reserve kept' : 'less than the reserve'}`,
-      rows: [['Burned going out', f(t.out), 'kg'], ['Needed to fly home', f(t.home), 'kg'], ['Fuel on landing', dry ? 'none' : f(t.land), dry ? '' : 'kg'], [ok ? 'Reserve kept' : 'Short of the reserve by', ok ? '✓' : f(A.RES - t.land), ok ? '' : 'kg', ok]] }; };
+    return { t, ok, dry, svg: PIC.route(T), short: dry ? '✗ runs dry before home' : ok ? '✓ reserve kept' : `✗ ${f(A.RES - t.land, A.RES - t.land < 10 ? 1 : 0)} kg short of the reserve`, says: dry ? 'the tank runs dry before home' : `lands with ${PIC.kg(t.land)} kg, ${ok ? 'reserve kept' : 'less than the reserve'}`,
+      rows: [['Burned going out', f(t.out), 'kg'], ['Needed to fly home', f(t.home), 'kg'], ['Fuel on landing', dry ? 'none' : PIC.kg(t.land), dry ? '' : 'kg'], [ok ? 'Reserve kept' : 'Short of the reserve by', ok ? '✓' : f(A.RES - t.land, A.RES - t.land < 10 ? 1 : 0), ok ? '' : 'kg', ok]] }; };
   /* a time in minutes, typed as 200, 3:20 or 3 h 20 */
   const mins = raw => { const h = String(raw).match(/^\s*(\d+)\s*(?:h(?:ours?|rs?)?|:)\s*(\d+(?:\.\d+)?)?/i); if (h) return +h[1] * 60 + (+h[2] || 0); const r = window.LP.nums(raw); return r.length ? r[0] : NaN; };
   const doTask = el => {
@@ -216,7 +216,7 @@
       <form class="num-row predict"><label for="dpred">Your prediction: turn back at minute</label> <input id="dpred" inputmode="text" autocomplete="off" aria-describedby="dfbp"> <span>min</span> <button class="btn primary" type="submit">Save my prediction</button></form>
       <p class="fbp" id="dfbp" aria-live="polite"></p>
       <div class="model" hidden>
-        <div class="slider"><label for="dsl">Turn back at</label> <button type="button" class="mini" data-d="-10" aria-label="10 minutes earlier">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 minute earlier">−1</button><input id="dsl" type="range" min="${Q.min}" max="${Q.max}" step="1" value="${Q.start}"><button type="button" class="mini" data-d="1" aria-label="1 minute later">+1</button><button type="button" class="mini" data-d="10" aria-label="10 minutes later">+10</button> <output for="dsl"></output></div>
+        <div class="slider"><label for="dsl">Turn back at</label> <button type="button" class="mini" data-d="-10" aria-label="10 minutes earlier">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 minute earlier">−1</button><input id="dsl" type="range" min="${Q.min}" max="${Q.max}" step="1" value="${Q.start}"><button type="button" class="mini" data-d="1" aria-label="1 minute later">+1</button><button type="button" class="mini" data-d="10" aria-label="10 minutes later">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <p class="ctx">The slider starts at ${f(Q.start)} min, four hours: the moment the gauge reads half.</p>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum" aria-live="polite"></p>
@@ -226,7 +226,7 @@
       </div></div>`;
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
     let pred = null, sumT = 0;
-    const draw = () => { const T = +rng.value, m = model(T), txt = `${f(T)} min`; out.textContent = `${txt} (${clock(T)})`; rng.setAttribute('aria-valuetext', `${txt}: ${m.says}`);
+    const draw = () => { const T = +rng.value, m = model(T), txt = `${f(T)} min`; out.textContent = `${txt} (${clock(T)})`; rng.setAttribute('aria-valuetext', `${txt}: ${m.says}`); q('.live').textContent = m.short;
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `Turn back at ${txt}: ${m.says}.`; }, 600); };
     q('form.predict').onsubmit = e => { e.preventDefault(); const v = mins(q('#dpred').value);
@@ -239,14 +239,15 @@
     q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = mins(inp.value); fb.hidden = false;
       if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number of minutes first.'; return; }
       if (v < Q.T_ANS || v >= Q.T_ANS + 1) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
-        const small = v < F.tC / 60, late = v >= Q.T_ANS + 1, t = small ? null : F.trip(v), over = t && t.land - A.RES, miss = -over;
+        const small = v < F.tC / 60, late = v >= Q.T_ANS + 1, w = Math.min(Q.max, Math.max(Q.min, Math.floor(v))), t = small ? null : F.trip(w), at = w === Math.floor(v) ? `Turning back at ${f(w)} min` : late ? `Even turning back at ${f(w)} min` : `Even at ${f(w)} min`, over = t && t.land - A.RES, miss = -over;
+        if (!small) { rng.value = w; draw(); }   // the picture and the verdict show the flight the feedback is about
         fb.innerHTML = '<strong>✗ Not yet.</strong> ' + (small ? `At ${f(v)} min the aircraft is still climbing. Give the time in minutes, such as 100, or as 1:40.`
-          : late ? (t.land < 0 ? `Turning back at ${f(v)} min, the tank would run dry before home.${Math.abs(v - Q.T_HALF) < 1 ? ' Half the fuel does not bring it home: the wind is now against it, and the reserve must stay in the tank.' : ''} Turn back earlier.`
-            : `Turning back at ${f(v)} min, it would land with ${f(t.land, miss < 10 ? 1 : 0)} kg: ${f(miss, miss < 10 ? 1 : 0)} kg short of the reserve. ${miss < 100 ? 'So close: turn back a little earlier.' : 'Turn back earlier.'}`)
-          : `That is safe: it would land with ${f(t.land)} kg. But that is ${f(over)} kg more than the reserve, ${over < 200 ? 'enough to fly on a little longer.' : 'so it can fly on for longer.'}`); inp.focus(); return; }
+          : late ? (t.land < 0 ? `${at}, the tank would run dry before home.${Math.abs(v - Q.T_HALF) < 1 ? ' Half the fuel does not bring it home: the wind is now against it, and the reserve must stay in the tank.' : ''} Turn back earlier.`
+            : `${at}, it would land with ${f(t.land, miss < 10 ? 1 : 0)} kg: ${f(miss, miss < 10 ? 1 : 0)} kg short of the reserve. ${miss < 100 ? 'So close: turn back a little earlier.' : 'Turn back earlier.'}`)
+          : `${w === Math.floor(v) ? `Turning back at ${f(w)} min is safe` : `${at}, turning back is safe`}: it would land with ${f(t.land)} kg. But that is ${f(over)} kg more than the reserve, ${over < 200 ? 'enough to fly on a little longer.' : 'so it can fly on for longer.'}`); inp.focus(); return; }
       inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
       const off = pred - Q.T_ANS, half = Math.abs(pred - Q.T_HALF) <= 1, last = F.trip(Q.T_ANS), next = F.trip(Q.T_ANS + 1);
-      fb.innerHTML = `<strong>✓ Right: ${f(Q.T_ANS)} min, ${clock(Q.T_ANS)}.</strong> It lands with ${f(last.land)} kg. One minute later, it would land with ${f(next.land)} kg, just under the reserve. ${Math.abs(off) <= 5 ? `Your prediction, ${f(pred)} min, was within 5 minutes: well worked.` : `Your prediction was ${f(pred)} min, ${f(Math.abs(off))} min too ${off > 0 ? 'late' : 'early'}.${half ? ' That is when the gauge reads half. By then it is already too late.' : ''}`}`;
+      fb.innerHTML = `<strong>✓ Right: ${f(Q.T_ANS)} min, ${clock(Q.T_ANS)}.</strong> It lands with ${f(last.land)} kg. One minute later, it would land with ${PIC.kg(next.land)} kg, just under the reserve. ${Math.abs(off) <= 5 ? `Your prediction, ${f(pred)} min, was within 5 minutes: well worked.` : `Your prediction was ${f(pred)} min, ${f(Math.abs(off))} min too ${off > 0 ? 'late' : 'early'}.${half ? ' That is when the gauge reads half. By then it is already too late.' : ''}`}`;
       rng.value = Q.T_ANS; draw(); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       const ex = { q: 'In cruise, a kilometre home costs more fuel than a kilometre out. Why?', ans: 1,
         choices: ['The engine burns more fuel each second when it flies into the wind', 'Against the wind, each kilometre takes more seconds at the same flow', 'The way home is longer, because the wind pushes the aircraft around'],
