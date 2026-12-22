@@ -54,11 +54,13 @@ svg{display:block}
 #labels circle{fill:#0c0f14;stroke:var(--ink);stroke-width:1.5}
 .lab{position:absolute;font:500 14px/18px var(--f-mono);color:var(--ink);background:#0c0f14c7;border:1px solid var(--line);padding:3px 8px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);transition:opacity var(--t-med)}
 .lab small{display:block;font:400 14px/18px var(--f-ui);color:var(--ink-2);white-space:normal;max-width:240px}
-.lab.pin{pointer-events:auto;cursor:pointer}
-.lab.pin.hol{background:transparent;color:var(--ink-2)}
+/* a map pin is a 44 px target round the drawn pill or dot: transparent border, inset-shadow edge. Placement works on the drawn part; where targets overlap, a tap goes to the nearest pin */
+.lab.pin{pointer-events:auto;cursor:pointer;border:solid transparent;border-width:9px 0;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);padding:4px 9px;border-radius:8px/17px}
+.lab.pin.hol{background-color:transparent;color:var(--ink-2)}
 .lab.hide{opacity:0}
 .lab.dot{font-size:14px;line-height:18px;color:transparent;overflow:hidden;width:18px;height:18px;padding:0;border-radius:50%;background:#0c0f14c7;border:1.5px solid var(--ink-2);transform:none}
 .lab.dot small{display:none}
+.lab.pin.dot{width:44px;height:44px;padding:0;border:13px solid transparent;border-radius:50%;background-clip:padding-box;box-shadow:inset 0 0 0 1.5px var(--ink-2);color:transparent}
 #app.intro.introRail #rail{opacity:1}
 #app.phone.intro #stage{height:100%!important}
 #app.nudging .lfoot .btn-p{background:transparent;color:var(--s-ink);border:1px solid var(--s-line);box-shadow:none}
@@ -103,7 +105,7 @@ svg{display:block}
 #menu.on{display:block}
 #menu h4{margin:6px 4px 6px;font:600 14px/16px var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--s-ink-2)}
 .segc{display:flex;gap:4px;background:var(--tile);border-radius:12px;padding:4px;margin-bottom:10px}
-.segc button{flex:1;min-height:40px;border-radius:9px;font:500 15px/18px var(--f-ui);color:var(--s-ink-2);padding:0 8px}
+.segc button{flex:1;min-height:44px;border-radius:9px;font:500 15px/18px var(--f-ui);color:var(--s-ink-2);padding:0 8px}
 .segc button[aria-pressed=true]{background:var(--surface);color:var(--s-ink);box-shadow:0 1px 3px #0002}
 .mrow{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;font-size:15px}
 .mlink{display:flex;align-items:center;min-height:44px;padding:0 4px;color:var(--s-accent-text);text-decoration:none;font-weight:500}
@@ -123,7 +125,7 @@ html.theme-dark .card,html:not(.theme-light) .card{}
 #app.v-explore #lesson,#app.v-explore #bench{opacity:0;pointer-events:none;transform:translateY(12px)}
 #app.intro #lesson,#app.intro #bench,#app.intro #rail,#app.intro #stagectl,#app.intro .tb-nav,#app.intro #searchWrap,#app.intro #menuBtn,#app.intro .tb-title{opacity:0;pointer-events:none}
 .lhead{padding:20px 24px 0;flex:none}
-.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:12px 6px;align-items:center;margin-bottom:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border-radius:999px;background:var(--tile);color:var(--s-ink-2);font:500 14px/18px var(--f-ui);text-decoration:none;border:0}
 a.chip,button.chip{min-height:44px;border:solid transparent;border-width:6px 0;background-clip:padding-box;border-radius:999px;margin:-6px 0}
 a.chip:hover,button.chip:hover{color:var(--s-ink)}
@@ -171,6 +173,7 @@ a.chip:hover,button.chip:hover{color:var(--s-ink)}
 .btn-o{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--s-line);color:var(--s-ink);font:500 15px/18px var(--f-ui);display:inline-flex;align-items:center;gap:8px;background:var(--surface)}
 .btn-o:hover{border-color:var(--s-ink-3)}
 .btn-o[aria-pressed=true]{border-color:var(--accent);color:var(--s-accent-text);box-shadow:inset 0 0 0 1px var(--accent)}
+.lnk.nclose{min-width:44px}
 .lnk{color:var(--s-accent-text);min-height:44px;display:inline-flex;align-items:center;gap:4px;font:500 16px/20px var(--f-ui);text-decoration:none;text-align:left}
 .lnk:hover{text-decoration:underline;text-underline-offset:3px}
 /* lesson typography */
@@ -182,7 +185,7 @@ a.chip:hover,button.chip:hover{color:var(--s-ink)}
 .lbody li{margin:0 0 6px}
 .lbody small,.small{font-size:14px;line-height:20px;color:var(--s-ink-2)}
 .lvb{display:inline-block;font:600 14px/18px var(--f-ui);color:var(--s-ink-2);border:1px solid var(--s-line);border-radius:999px;padding:2px 10px;margin-bottom:10px}
-.term{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--s-accent-text);text-underline-offset:3px;text-decoration-thickness:2px;font:inherit;padding:0;cursor:help}
+.term{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--s-accent-text);text-underline-offset:3px;text-decoration-thickness:2px;font:inherit;padding:10px 8px;margin:-10px -8px;cursor:help}
 .tpop{position:fixed;z-index:60;max-width:300px;background:var(--s-ink);color:var(--sheet);font:400 15px/21px var(--f-ui);padding:10px 12px;border-radius:12px;box-shadow:0 10px 30px #0006}
 .tpop b{display:block}
 .tile{background:var(--tile);border-radius:14px;padding:14px 16px;margin:0 0 14px}
@@ -268,7 +271,7 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 .detents{position:relative;height:18px;margin-top:-10px;font:500 14px/18px var(--f-ui);color:var(--s-ink-2)}
 .detents span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .segs{display:flex;flex-wrap:wrap;gap:6px}
-.segs button{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--s-line);background:var(--sheet);font:500 15px/18px var(--f-ui);color:var(--s-ink-2)}
+.segs button{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--s-line);background:var(--sheet);font:500 15px/18px var(--f-ui);color:var(--s-ink-2)}
 .segs button[aria-pressed=true]{border-color:var(--accent);color:var(--s-ink);box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface)}
 .ro{font:500 15px/22px var(--f-mono);color:var(--s-ink);background:var(--tile);border-radius:12px;padding:10px 12px}
 .ro b{font-weight:500;color:var(--s-accent-text)}
@@ -349,7 +352,7 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 .prow .tx span{font-size:14px;line-height:20px;color:var(--s-ink-2);display:block}
 .prow .tm{font:500 14px/18px var(--f-mono);color:var(--s-ink-2);flex:none}
 .lvchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-.lvchips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--s-line);font:500 14px/18px var(--f-ui);color:var(--s-ink-2)}
+.lvchips button{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--s-line);font:500 14px/18px var(--f-ui);color:var(--s-ink-2)}
 .lvchips button[aria-pressed=true]{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink)}
 .more{min-height:48px;width:100%;border-radius:14px;border:1px dashed var(--s-line);color:var(--s-ink-2);font-weight:500}
 .pcard{border:1px solid var(--s-line);border-radius:16px;padding:14px 16px;margin:0 0 12px;background:var(--surface)}
@@ -419,6 +422,8 @@ input[type=range]:focus-visible{outline:2px solid var(--s-focus);outline-offset:
 #app.phone .inb{margin-left:-6px;margin-right:-6px}
 #app.phone #stagectl .ib{width:44px;height:44px}
 #app.phone .lab{font-size:14px;padding:2px 6px}
+#app.phone .lab.pin{padding:3px 7px;border-width:10px 0}
+#app.phone .lab.pin.dot{padding:0;border-width:13px}
 #app.phone #exitCounter{font-size:14px}
 #app.short{--railH:64px}
 #app.short .ctitle{font-size:32px;line-height:34px}
@@ -2629,7 +2634,7 @@ document.addEventListener('click', e => {
   const g = B.GLOSS[t.dataset.t]; if (!g) return;
   const p = document.createElement('div'); p.className = 'tpop'; p.setAttribute('role', 'tooltip');
   p.innerHTML = `<b>${esc(t.textContent)}</b>${esc(g)}`; document.body.appendChild(p);
-  const r = t.getBoundingClientRect(), pw = Math.min(300, window.innerWidth - 16);
+  const q = t.getBoundingClientRect(), r = { left: q.left + 8, top: q.top + 10, bottom: q.bottom - 10 }, pw = Math.min(300, window.innerWidth - 16);   /* the word itself, without its 44 px target */
   p.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left)) + 'px';
   const top = r.bottom + 8; p.style.top = (top + p.offsetHeight > window.innerHeight - 8 ? r.top - p.offsetHeight - 8 : top) + 'px';
   B.say(t.textContent + ': ' + g);
@@ -3109,7 +3114,9 @@ const rail = B.rail = {
     if (phone) s += `<text class="m" x="12" y="17" text-anchor="start">peak ${fmt(peak)} K</text>`;
     svg.innerHTML = s;
     svg.setAttribute('aria-label', `Flame vitals at ${P.POINTS[F.pt] ? P.POINTS[F.pt].name : ''}: ${STATIONS.map(S => S[1] + ' ' + Math.round(B.field(S[2], 0.5, 0, st).T) + ' K').join(', ')}.${st.lit === false ? ' The flame is out.' : ''}`);
-    $$('.st', svg).forEach(g => { const go = () => { this.sel = +g.dataset.i; B.stage && B.stage.flyTo('rail' + (this.sel + 1)); this.draw(); }; g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { go(); e.preventDefault(); } }; });
+    /* on a phone the stations sit closer than their 46 px targets: a tap goes to the station nearest the finger (a keyboard press has no position) */
+    const near = (g, e) => { if (!e || !e.clientX) return g; let b = g, bd = 1e9; $$('.st', svg).forEach(q => { const r = q.querySelector('circle').getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - e.clientX); if (d < bd) { bd = d; b = q; } }); return b; };
+    $$('.st', svg).forEach(g => { const go = e => { this.sel = +near(g, e).dataset.i; B.stage && B.stage.flyTo('rail' + (this.sel + 1)); this.draw(); }; g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { go(); e.preventDefault(); } }; });
   }
 };
 B.onFlame(() => rail.draw());
@@ -3338,9 +3345,10 @@ B.labels = {
       const el = document.createElement(it.pin || it.onClick ? 'button' : 'div');
       el.className = 'lab' + (it.pin ? ' pin' : '') + (it.hollow ? ' hol' : '') + (it.quiet ? ' quiet' : '');
       el.innerHTML = B.esc(it.text) + (it.sub ? `<small>${B.esc(it.sub)}</small>` : '');
-      if (it.onClick) { el.onclick = it.onClick; el.setAttribute('aria-label', it.text + (it.hollow ? ' (outside your level filter)' : '')); }
+      if (it.onClick) { el.onclick = e => this.nearest(it, e).onClick(); el.setAttribute('aria-label', it.text + (it.hollow ? ' (outside your level filter)' : '')); }
       el.style.visibility = 'hidden'; host.appendChild(el);
-      it.el = el; it.w = el.offsetWidth; it.h = el.offsetHeight; it.last = '';
+      it.el = el; it.b = it.pin ? parseFloat(getComputedStyle(el).borderTopWidth) || 0 : 0;   /* the pin's transparent target border */
+      it.w = el.offsetWidth; it.h = el.offsetHeight - 2 * it.b; it.last = '';
       return it;
     });
     this.update(true);
@@ -3387,10 +3395,17 @@ B.labels = {
       if (!box || (!quiet && it.pin && shownText >= 6 && !it.quiet)) { if (it.last !== 'h') { it.el.style.visibility = 'hidden'; it.last = 'h'; } continue; }
       placed.push(box); if (!quiet) shownText++;
       const key = (box.x | 0) + ',' + (box.y | 0) + (quiet ? 'q' : '');
-      if (force || key !== it.last) { it.el.style.visibility = 'visible'; it.el.style.transform = 'none'; it.el.style.left = box.x + 'px'; it.el.style.top = box.y + 'px'; it.el.classList.toggle('dot', !!quiet); it.last = key; }   /* !!: toggle(x, undefined) flips the class on every forced update */
+      if (force || key !== it.last) { it.el.style.visibility = 'visible'; it.el.style.transform = 'none'; it.box = box; it.el.style.left = box.x - (quiet && it.pin ? 13 : 0) + 'px'; it.el.style.top = box.y - (quiet && it.pin ? 13 : it.b) + 'px'; it.el.classList.toggle('dot', !!quiet); it.last = key; }   /* !!: toggle(x, undefined) flips the class on every forced update */
       if (!quiet) lines += `<polyline points="${p.x},${p.y} ${box.x + w / 2},${box.y + (box.y > p.y ? 0 : h)}"/><circle cx="${p.x}" cy="${p.y}" r="3"/>`;
     }
     const ld = document.getElementById('leaders'); if (ld.innerHTML !== lines) ld.innerHTML = lines;
+  },
+  /* the visible pin whose drawn part is nearest the pointer (a keyboard click has no position and stays put) */
+  nearest(it, e) {
+    if (!e || (!e.clientX && !e.clientY)) return it;
+    const o = document.getElementById('labels').getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top; let best = it, bd = 1e9;
+    this.items.forEach(q => { if (!q.onClick || !q.box || q.el.style.visibility !== 'visible') return; const b = q.box, d = Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h)); if (d < bd || (d === bd && q === it)) { bd = d; best = q; } });
+    return best;
   },
   boxes() { return this.items.filter(it => it.el.style.visibility === 'visible').map(it => it.el.getBoundingClientRect()); }
 };
