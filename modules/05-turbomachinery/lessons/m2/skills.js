@@ -54,6 +54,9 @@ S['m2.phi'] = {
   }
 };
 
+/* a slip that can come out negative: the value as the learner's calculator shows it, and the same without its sign */
+const signed = (v, msg) => v < 0 ? [[v, msg], [-v, msg]] : [[v, msg]];
+
 /* ---------- m2.psi: ψ = Δh₀/U², also the swirl change over U ---------- */
 S['m2.psi'] = {
   title: 'Loading from work and blade speed', unit: 'm2', back: BACK,
@@ -112,7 +115,7 @@ S['m2.react'] = {
         steps: [{ label: 'Average swirl (Vθ₁ + Vθ₂)/2', show: comp ? `(${sig(V1)} + ${sig(V2)}) m/s ÷ 2` : `(${sig(V1)} − ${sig(out)}) m/s ÷ 2`, v: sum / 2, unit: 'm/s', traps: [[sum, 'That is the sum. The average is half of it.'], ...(comp ? [] : [[(V1 + out) / 2, 'The swirl out points against the rotation, so it is negative: subtract it.']])] },
           { label: 'Reaction R = 1 − average swirl ÷ U', show: `1 − ${sig(sum / 2)} m/s ÷ ${sig(U)} m/s`, v: R, unit: '', traps: [[sum / (2 * U), 'That is the share of the still vanes. Take it from 1.']] }],
         ask: 'R', ans: R, unit: RATIO, tol: rel(R, 0.008),
-        traps: [[sum / (2 * U), 'That is the share of the still vanes. The rotor’s share is 1 minus it.'], [Math.abs(1 - sum / U), 'Use the average swirl: divide the sum by 2U, not by U.'], [Math.abs(1 - (comp ? V2 - V1 : V1 + out) / (2 * U)), comp ? 'Reaction uses the sum of the two swirls. The change in swirl gives the loading.' : 'The swirl out is against the rotation, so it takes away from the sum. The change in swirl gives the loading, not R.']],
+        traps: [[sum / (2 * U), 'That is the share of the still vanes. The rotor’s share is 1 minus it.'], ...signed(1 - sum / U, 'Use the average swirl: divide the sum by 2U, not by U.'), ...signed(1 - (comp ? V2 - V1 : V1 + out) / (2 * U), comp ? 'Reaction uses the sum of the two swirls. The change in swirl gives the loading.' : 'The swirl out is against the rotation, so it takes away from the sum. The change in swirl gives the loading, not R.')],
         hints: ['R is 1 minus the average swirl, counted in blade speeds.', comp ? 'Both swirls point the way the blade moves, so both are positive.' : 'Swirl against the rotation is negative.', 'Add the two swirls with their signs, divide by 2U, and take the result from 1.'],
         sense: comp ? 'Compressor stages lie near 0.4 to 0.8: the rotor makes half of the pressure rise or more.' : 'High-pressure turbine stages lie near 0.2 to 0.6: the nozzle vanes make half of the enthalpy fall or more.' };
     }
@@ -131,9 +134,9 @@ S['m2.react'] = {
     const where = comp ? pick(r, ['A fan tip', 'The first stage of a compressor', 'A ventilation fan’s blade tip']) : pick(r, ['A high-pressure turbine stage', 'The last stage of a turbine', 'A turbine stage in a power station']);
     return { m: 'loading', ctx: comp ? `${where} has a loading of ${sig(psi)}. The air arrives without swirl. ${rep} What is the reaction R?` : `${where} has a loading of ${sig(psi)}. The gas leaves the rotor without swirl. ${rep} What is the reaction R?`,
       givens: [['loading ψ', psi, ''], [comp ? 'swirl in Vθ₁' : 'swirl out Vθ₂', 0, 'm/s']],
-      steps: [{ label: comp ? 'Average swirl over U: ψ = Vθ₂/U, so it is ψ/2' : 'Average swirl over U: ψ = Vθ₁/U, so it is ψ/2', show: `${sig(psi)} ÷ 2`, v: psi / 2, unit: '' }, { label: 'Reaction R = 1 − ψ/2', show: `1 − ${sig(psi / 2)}`, v: R, unit: '', traps: [[Math.abs(1 - psi), 'Halve the loading first: the average of ψ and 0 is ψ/2.']] }],
+      steps: [{ label: comp ? 'Average swirl over U: ψ = Vθ₂/U, so it is ψ/2' : 'Average swirl over U: ψ = Vθ₁/U, so it is ψ/2', show: `${sig(psi)} ÷ 2`, v: psi / 2, unit: '' }, { label: 'Reaction R = 1 − ψ/2', show: `1 − ${sig(psi / 2)}`, v: R, unit: '', traps: signed(1 - psi, 'Halve the loading first: the average of ψ and 0 is ψ/2.') }],
       ask: 'R', ans: R, unit: RATIO, tol: rel(R, 0.006),
-      traps: [[psi / 2, 'That is the share of the still vanes. The rotor has the rest: take it from 1.'], [Math.abs(1 - psi), 'Halve the loading first: one of the two swirls is zero, so their average is half.'], [1 + psi / 2, 'Subtract: more swirl means less reaction.']],
+      traps: [[psi / 2, 'That is the share of the still vanes. The rotor has the rest: take it from 1.'], ...signed(1 - psi, 'Halve the loading first: one of the two swirls is zero, so their average is half.'), [1 + psi / 2, 'Subtract: more swirl means less reaction.']],
       hints: ['With no swirl on one side, the loading is the other swirl over U.', 'The average swirl over U is then half the loading.', 'Take half the loading from 1.'],
       sense: comp ? 'Fan tips lie near 0.7 to 0.9: the rotor makes most of the pressure rise.' : 'With no swirl out, turbine stages lie near 0.1 to 0.5: more loading, less reaction.' };
   }
@@ -157,16 +160,16 @@ S['m2.angles'] = {
           { label: 'Exit angle β₂', show: comp ? `tan⁻¹((${sig(R)} − ${sig(psi)}/2)/${sig(phi)})` : `tan⁻¹((${sig(psi)}/2 + ${sig(R)})/${sig(phi)})`, v: b2, unit: '°', traps: [radT(b2), [90 - b2, 'Angles are from the axial direction: the axial part, φ, goes below.']] },
           { label: 'Turning', show: `${sigz(b1, 4)}° ${comp ? '−' : '+'} ${sigz(b2, 4)}°`, v: T, unit: '°' }],
         ask: 'Turning', ans: T, unit: '°', tol: 0.25,
-        traps: [[comp ? b1 + b2 : Math.abs(b1 - b2), comp ? 'Both angles are on the same side of the axis: subtract them.' : 'The flow crosses the axis: add the two angles.'], radT(T), [b1, 'That is the inlet angle β₁. The turning needs the exit angle too.'], [b2, 'That is the exit angle β₂. The turning needs the inlet angle too.'], [comp ? at((R + psi) / phi) - at(Math.max(R - psi, 0) / phi) : at((psi - R) / phi) + at((psi + R) / phi), 'Use half the loading, ψ/2, in both formulas.'], [at(comp ? (pl - mi) / phi : (pl + mi) / phi), 'Find each angle first. You cannot combine the tangents and then take one angle.']],
+        traps: [...signed(comp ? b1 + b2 : b1 - b2, comp ? 'Both angles are on the same side of the axis: subtract them.' : 'The flow crosses the axis: add the two angles.'), radT(T), [b1, 'That is the inlet angle β₁. The turning needs the exit angle too.'], [b2, 'That is the exit angle β₂. The turning needs the inlet angle too.'], [comp ? at((R + psi) / phi) - at(Math.max(R - psi, 0) / phi) : at((psi - R) / phi) + at((psi + R) / phi), 'Use half the loading, ψ/2, in both formulas.'], [at(comp ? (pl - mi) / phi : (pl + mi) / phi), 'Find each angle first. You cannot combine the tangents and then take one angle.']],
         hints: ['Find the two flow angles first, each from its tangent.', 'Halve ψ, combine it with R, then divide by φ. Then take the inverse tangent, in degrees.', comp ? 'Both angles are on the same side of the axis, so the turning is β₁ − β₂.' : 'The angles are on opposite sides of the axis, so the turning is β₁ + β₂.'],
         sense: comp ? 'Compressor rotors turn the flow by about 5 to 35°: the blades are gently curved.' : 'Turbine rotors turn the flow by about 75 to 130°: the blades are shaped like a bucket.' };
     }
     const t = (1 - R + psi / 2) / phi, a = at(t);
     return { m: 'vane', ctx: comp ? `A repeating compressor stage has ${st}. The swirl after the rotor, over U, is 1 − R + ψ/2. At what angle from the axis does the air reach the still vanes?` : `A repeating turbine stage has ${st}. The swirl after the nozzle vanes, over U, is 1 − R + ψ/2. At what angle from the axis must the vanes send the gas to the rotor?`,
       givens: giv,
-      steps: [{ label: 'Swirl over U', show: `1 − ${sig(R)} + ${sig(psi)}/2`, v: 1 - R + psi / 2, unit: '', traps: [[1 - R + psi, 'Use half the loading, ψ/2.'], [Math.abs(1 - R - psi / 2), 'Add ψ/2: this is the station with more swirl.']] }, { label: 'Tangent of the angle', show: `${sig(1 - R + psi / 2)} ÷ ${sig(phi)}`, v: t, unit: '' }, { label: comp ? 'Angle α₂' : 'Angle α₁', show: `tan⁻¹(${sig(t)})`, v: a, unit: '°', traps: [radT(a)] }],
+      steps: [{ label: 'Swirl over U', show: `1 − ${sig(R)} + ${sig(psi)}/2`, v: 1 - R + psi / 2, unit: '', traps: [[1 - R + psi, 'Use half the loading, ψ/2.'], ...signed(1 - R - psi / 2, 'Add ψ/2: this is the station with more swirl.')] }, { label: 'Tangent of the angle', show: `${sig(1 - R + psi / 2)} ÷ ${sig(phi)}`, v: t, unit: '' }, { label: comp ? 'Angle α₂' : 'Angle α₁', show: `tan⁻¹(${sig(t)})`, v: a, unit: '°', traps: [radT(a)] }],
       ask: comp ? 'α₂' : 'α₁', ans: a, unit: '°', tol: 0.25,
-      traps: [radT(a), [90 - a, 'Angles are from the axial direction: swirl on top, φ below.'], [at((1 - R + psi) / phi), 'Use half the loading, ψ/2.'], [at(Math.abs(1 - R - psi / 2) / phi), 'That is the other side of the rotor. Here the swirl is higher: add ψ/2.'], [at((R + psi / 2) / phi), 'That is an angle the moving blade sees. The still vanes need the swirl, 1 − R + ψ/2.']],
+      traps: [radT(a), [90 - a, 'Angles are from the axial direction: swirl on top, φ below.'], [at((1 - R + psi) / phi), 'Use half the loading, ψ/2.'], ...signed(at((1 - R - psi / 2) / phi), 'That is the other side of the rotor. Here the swirl is higher: add ψ/2.'), [at((R + psi / 2) / phi), 'That is an angle the moving blade sees. The still vanes need the swirl, 1 − R + ψ/2.']],
       hints: ['An angle from the axis has the swirl on top of its tangent and the axial speed below.', 'Both are counted in blade speeds: the axial one is φ.', 'Divide 1 − R + ψ/2 by φ, then take the inverse tangent, in degrees.'],
       sense: comp ? 'Air reaches compressor vanes at about 25 to 60° from the axis.' : 'Turbine nozzle vanes send the gas out at about 60 to 78°: very steeply, to give it a lot of swirl.' };
   }

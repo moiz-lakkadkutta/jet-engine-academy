@@ -10,3 +10,4 @@
 | m2-KCR-6 | `tools/new-unit.mjs` | Bring the t1 and c1 page layout into the skeleton, and load earlier units' skills for the check. | Done by hand in m2's `index.html`. |
 | m2-KCR-7 | player docs | State that a board's `eq` lists are joined by "=": two lists are two sides of one equation, not two rows. | Each m2 board is one true line. |
 | m2-KCR-8 | `docs/lessons/player/player.js` | Let a question step change its board after a right answer (for example `eqDone`), so a board can ask "ψ = ?" and then show the result. | The board states a true relation throughout; the "?" is in the picture, which resolves. |
+| m2-KCR-9 | `docs/lessons/player/player.js` | Let a `data-at` part appear without the orange highlight, for flow drawn in a temperature colour. | The gas dots keep their colour; the brief glow around them stays. |

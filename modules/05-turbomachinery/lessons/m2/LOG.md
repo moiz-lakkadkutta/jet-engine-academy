@@ -6,3 +6,5 @@
 | Frames, fixes, page and keyboard tests, practice audit | 13:38 | 14:01 | false "=" boards in steps 3, 4, 12 and 14; chart labels on lines; step 1 text 13.3 px on a phone; two sense ranges too narrow |
 | Logs, copy table, first gate runs | 14:01 | 14:24 | boards in steps 4 and 14 kept a “?” after the answer |
 | Lead's rules from #67's design review | 14:25 | see the commit | fewer labels in steps 3, 12, 13, 14; the Do's picture follows the answer being discussed |
+| Referee's 7 findings | after 14:29 | see the commit | signed slips named; no exit swirl stated in the Do; loading above 2 explained; 92 % line's lower side drawn; φ step's words match its triangles; station 41 in the sources |
+| Opening picture's loop | after the findings | see the commit | both wheels and both flows are slowed by one factor, 350 (the turbine turns once in 2 s, the fan in 8.1 s), so radius, rpm and axial speed keep their true ratios. The colours are the kit's for outside air and turbine inlet gas; no temperature is read from them, so there is no legend |

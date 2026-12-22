@@ -38,6 +38,15 @@ ok(await pg.evaluate(() => ['m1.euler', 'm1.tri', 'f1.tip'].every(id => JetSkill
 await pg.click('#check .mount button');
 ok((await pg.innerText('#check .mount')).includes('Check 1 of 3'), 'the check starts');
 
+// a slip that comes out negative gets its named message, signed as the calculator shows it
+{ const r = await pg.evaluate(() => { let a = 7; const rng = () => (a = (a * 16807) % 2147483647) / 2147483647, bad = []; let n = 0;
+    const has = (p, v) => p.traps.some(([t]) => Math.abs(t - v) < 1e-9), G = (p, k) => p.givens.find(g => g[0].includes(k))[1];
+    for (const id of ['m2.react', 'm2.angles']) for (let i = 0; i < 400; i++) { const p = JetSkills[id].gen(rng); let v;
+      if (id === 'm2.react') { if (p.m === 'impulse') continue; v = p.m === 'loading' ? 1 - G(p, 'ψ') : 1 - (G(p, 'Vθ₁') + G(p, 'Vθ₂')) / G(p, 'blade speed'); }
+      else { if (p.m !== 'vane') continue; v = Math.atan((1 - G(p, 'reaction') - G(p, 'ψ') / 2) / G(p, 'φ')) * 180 / Math.PI; }
+      if (v < 0) { n++; if (!has(p, v) || !has(p, -v)) bad.push([p.variant, v]); } } return { n, bad: bad.slice(0, 3) }; });
+  ok(r.n > 100 && !r.bad.length, `${r.n} negative slips drawn: each is a named mistake, with and without its sign ${JSON.stringify(r.bad)}`); }
+
 // the design task: predict, test every setting, answer, explain
 await pg.click('#do .mount button');
 ok(await pg.locator('#do .model').isHidden() && await pg.locator('#do .dpic svg').count() === 1, 'the model is hidden before the prediction (its chart is drawn for a unit page’s stage)');
@@ -51,6 +60,9 @@ const scan = await pg.evaluate(() => { const out = [], rng = document.querySelec
     out.push({ n, v, e: val('Efficiency'), eok: g('Efficiency').classList.contains('ok'), u: val('Blade speed'), uok: g('Blade speed').classList.contains('ok'), r: val('Reaction'), rok: g('Reaction').classList.contains('ok'), out: document.querySelector('#do output').textContent, pic: document.querySelector('#do .dpic svg').textContent }); } }
   return out; });
 const { bestN, bestR, maxR } = await pg.evaluate(() => ({ bestN: M2.bestN, bestR: M2.bestR, maxR: M2.maxR }));
+ok((await pg.innerText('#do .item.design .ctx')).includes('leaves each stage without swirl'), 'the brief states that the gas leaves without swirl');
+{ await pg.click('#do .stg button[data-n="1"]'); const one = await pg.innerText('#do .dread'); await pg.click('#do .stg button[data-n="2"]'); const two2 = await pg.innerText('#do .dread');
+  ok(/negative reaction: the pressure would rise/.test(one) && !/negative reaction/.test(two2), 'a loading above 2: the reason shows beside the read-out, and only then'); }
 ok(scan.length === 3 * 111, `the model was read at all ${scan.length} settings`);
 ok(scan.every(s => s.eok === (s.e >= 90) && s.uok === (s.u <= 480) && s.rok === (s.r >= 0)), 'every ✓ and ✗ agrees with the number shown beside it');
 ok(scan.every(s => s.out.includes('✓') === (s.eok && s.uok && s.rok) && s.pic.includes(`${s.v} mm`)), 'the verdict line and the picture agree with the read-out');

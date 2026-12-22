@@ -4,18 +4,25 @@
 'use strict';
 const M = window.M2, P = window.M2P, { txt, arr, cue, svg, f, q1, q0 } = P, F = M.fan, H = M.hpt, KJ = v => v / 1000;
 
-/* HOOK. The two wheels are drawn to one scale of radius and turn at one scale of speed; the two bars are to one scale of
+/* HOOK. The opening loop: each wheel, seen at an angle, turns, and the flow passes through its blades: outside air in the fan
+   (--temp-1), gas at the turbine's inlet (--temp-5). Wheel radius, rpm and axial speed are all to scale between the two
+   machines, and all four motions are slowed by one factor, SLOW (the turbine turns once in 2 s). Every loop ends where it
+   began: a wheel after a whole turn, a lane of dots after one gap. Reduced motion: the same picture, still.
+   The two wheels are drawn to one scale of radius and turn at one scale of speed; the two bars are to one scale of
    energy per kilogram. 0: the fan. 1: the turbine stage. 2: the turbine's bar measured in fan bars. 3: the question. */
 {
   const S = 0.62, RS = 40, yb = 322, hF = KJ(F.dh) * S, hT = KJ(H.dh) * S, xF = 60, xT = 262, bw = 92;
-  const wheel = (cx, cy, r, n, dur, cls) => `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" class="ln2"/><g class="${cls}" style="transform-origin:${cx}px ${cy}px">${Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n; return `<line x1="${(cx + r * .3 * Math.cos(a)).toFixed(1)}" y1="${(cy + r * .3 * Math.sin(a)).toFixed(1)}" x2="${(cx + r * Math.cos(a)).toFixed(1)}" y2="${(cy + r * Math.sin(a)).toFixed(1)}" class="ln2"/>`; }).join('')}</g>`;
+  const SLOW = 2 * M.N2 / 60, GAP = 28, turnS = N => (SLOW * 60 / N).toFixed(3), laneS = v => (GAP * SLOW / (v * RS)).toFixed(3);   // seconds for one turn; for one gap between dots
+  const wheel = (cx, cy, r, n, cls) => `<g transform="translate(${cx} ${cy}) scale(.5 1)"><circle r="${r.toFixed(1)}" class="ln2 rim"/><g class="${cls}">${Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n, p = k => `${(r * k * Math.cos(a)).toFixed(1)} ${(r * k * Math.sin(a)).toFixed(1)}`; return `<path d="M${p(.3)}L${p(1)}" class="ln2 rim"/>`; }).join('')}</g></g>`;
+  const lanes = (cx, cy, half, ys, cls) => ys.map((y, i) => `<path d="M${cx - half - (i * 11) % GAP} ${(cy + y).toFixed(1)}H${cx + half}" class="lane ${cls}"/>`).join('');
+  const fade = (id, cx, half, c) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${cx - half}" x2="${cx + half}" y1="0" y2="0">${[[0, 0], [.2, 1], [.8, 1], [1, 0]].map(([o, a]) => `<stop offset="${o}" stop-color="var(--temp-${c})" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
   const segs = Array.from({ length: Math.floor(M.ratio) }, (_, i) => `<path d="M${xT} ${(yb - hF * (i + 1)).toFixed(1)}h${bw}" class="seg"/>`).join('');
-  P.hook = svg(460, 372, `Two machines in ESN 011 at take-off. The large, slow fan puts ${f(KJ(F.dh))} kJ into each kilogram of air at its tip. The small, fast turbine wheel takes ${f(KJ(H.dh))} kJ out of each kilogram of gas in one stage: ${f(M.ratio)} times as much.`,
-    `${cue(0, `${wheel(xF + 46, 130, F.r * RS, 18, 0, 'w1')}<rect x="${xF}" y="${(yb - hF).toFixed(1)}" width="${bw}" height="${hF.toFixed(1)}" class="solid"/>${txt(xF + 46, 38, 'fan tip', 'b', { anchor: 'middle' })}${txt(xF + 46, yb - hF - 14, `${f(KJ(F.dh))} kJ in`, '', { anchor: 'middle' })}`)}
+  P.hook = svg(460, 372, `Two machines in ESN 011 at take-off, both turning, with the flow passing through their blades. The large, slow fan puts ${f(KJ(F.dh))} kJ into each kilogram of air at its tip. The small, fast turbine wheel takes ${f(KJ(H.dh))} kJ out of each kilogram of gas in one stage: ${f(M.ratio)} times as much.`,
+    `<defs>${fade('m2air', xF + 46, 84, 1)}${fade('m2gas', xT + 46, 84, 5)}</defs><g data-at="0" class="flow">${lanes(xF + 46, 130, 84, [-34, -22, 22, 34], 'air')}</g>${cue(0, `${wheel(xF + 46, 130, F.r * RS, 18, 'w1')}<rect x="${xF}" y="${(yb - hF).toFixed(1)}" width="${bw}" height="${hF.toFixed(1)}" class="solid"/>${txt(xF + 46, 38, 'fan tip', 'b', { anchor: 'middle' })}${txt(xF + 46, yb - hF - 14, `${f(KJ(F.dh))} kJ in`, '', { anchor: 'middle' })}`)}
      <path d="M20 ${yb}H440" class="ln2"/>${txt(230, yb + 34, 'energy for each kilogram', 'k', { anchor: 'middle' })}
-     ${cue(1, `${wheel(xT + 46, 72, M.A.HPT_R * RS, 12, 0, 'w2')}<rect x="${xT}" y="${(yb - hT).toFixed(1)}" width="${bw}" height="${hT.toFixed(1)}" class="solid"/>${txt(xT + 46, 38, 'one turbine stage', 'b', { anchor: 'middle' })}${txt(xT + 46, yb - hT - 12, `${f(KJ(H.dh))} kJ out`, '', { anchor: 'middle' })}`)}
+     <g data-at="1" class="flow">${lanes(xT + 46, 72, 84, [-14, 14], 'gas')}</g>${cue(1, `${wheel(xT + 46, 72, M.A.HPT_R * RS, 12, 'w2')}<rect x="${xT}" y="${(yb - hT).toFixed(1)}" width="${bw}" height="${hT.toFixed(1)}" class="solid"/>${txt(xT + 46, 38, 'one turbine stage', 'b', { anchor: 'middle' })}${txt(xT + 46, yb - hT - 12, `${f(KJ(H.dh))} kJ out`, '', { anchor: 'middle' })}`)}
      ${cue(2, `${segs}${txt(xT + bw + 12, yb - hT / 2 + 10, `${f(M.ratio)} ×`, 'big')}`)}`,
-    { cls: 'hook', css: `svg.m2.m2.hook text{font-size:25px}svg.m2.m2.hook text.big{font-size:32px}svg.m2.m2 .seg{stroke:var(--stage,var(--surface));stroke-width:3;fill:none}.w1{animation:m2spin ${(M.N2 / F.N).toFixed(2)}s linear 4}.w2{animation:m2spin 1s linear 16}@keyframes m2spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.w1,.w2{animation:none}}` });
+    { cls: 'hook', css: `svg.m2.m2.hook text{font-size:25px}svg.m2.m2.hook text.big{font-size:32px}svg.m2.m2 .seg{stroke:var(--stage,var(--surface));stroke-width:3;fill:none}.hook .rim{vector-effect:non-scaling-stroke}.hook .lane{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 ${GAP};animation:m2lane ${laneS(F.Cx)}s linear infinite}.hook .air{stroke:url(#m2air)}.hook .gas{stroke:url(#m2gas);animation-duration:${laneS(H.Cx)}s}.hook .w1{animation:m2spin ${turnS(F.N)}s linear infinite}.hook .w2{animation:m2spin ${turnS(M.N2)}s linear infinite}@keyframes m2spin{to{transform:rotate(360deg)}}@keyframes m2lane{to{stroke-dashoffset:-${GAP}px}}@media (prefers-reduced-motion:reduce){.hook .lane,.hook .w1,.hook .w2{animation:none}}` });
 }
 
 /* A velocity triangle divided by U, for a rotor with no inlet swirl, u px for one blade speed. A is the tail of the air's
@@ -39,8 +46,8 @@ const tri = (x, y, u, m, o = {}) => { const bx = x + m.phi * u, ty = y - u;
    2: the fan tip. 3: the turbine stage. */
 {
   const u = 170, y = 232, xa = 50, xb = 280, one = (x, m, lab) => { const bx = x + m.phi * u; return `${arr(x, y, bx, y - u, { q: 'rel' })}${arr(x, y, bx, y, { q: 'axial' })}${arr(bx, y - u, bx, y, { q: 'blade' })}${txt(bx + 12, y - 74, 'U = 1', '', { q: 'blade' })}${txt(x - 34, 34, lab, 'b')}`; };
-  P.phi = svg(460, 300, `Two velocity triangles with the blade speed set to 1. The axial speed is then the flow coefficient φ: ${f(F.phi, 2)} at the fan tip and ${f(H.phi, 2)} in the turbine stage.`,
-    `${cue(0, one(xa, F, 'fan tip') + one(xb, H, 'turbine stage'), 1)}${cue(2, txt(xa - 10, y + 34, `φ = ${f(F.phi, 2)}`, 'b', { q: 'axial' }))}${cue(3, txt(xb - 10, y + 34, `φ = ${f(H.phi, 2)}`, 'b', { q: 'axial' }))}`);
+  P.phi = svg(460, 300, `Two velocity triangles with the blade speed set to 1: the air going into the fan rotor at its tip, and the gas coming out of the turbine rotor. The axial speed is then the flow coefficient φ: ${f(F.phi, 2)} at the fan tip and ${f(H.phi, 2)} in the turbine stage.`,
+    `${cue(0, one(xa, F, 'fan tip: in') + one(xb, H, 'turbine: out'), 1)}${cue(2, txt(xa - 10, y + 34, `φ = ${f(F.phi, 2)}`, 'b', { q: 'axial' }))}${cue(3, txt(xb - 10, y + 34, `φ = ${f(H.phi, 2)}`, 'b', { q: 'axial' }))}`);
 }
 
 /* LOAD, for the learner's line. 0: a rotor row moving down at U. 1: the swirl before and after it: the change is the work.

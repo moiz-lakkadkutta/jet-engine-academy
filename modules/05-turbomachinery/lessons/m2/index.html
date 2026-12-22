@@ -27,6 +27,7 @@
   ol.parts a.ok b::after{content:" ✓"}
   ol.parts a.next{border:2px solid var(--ink)}ol.parts a.next b::before{content:"Up next · ";font-weight:400;color:var(--ink-2)}
   /* the Do on the sheet: status by glyph and word, never the accent (DESIGN §1, §13); two controls: stage count (buttons) and radius (slider) */
+  .item.design .why2{margin:var(--sp-2) 0 0;font-size:var(--t-sm,0.875rem);line-height:1.45}
   .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ / ✗ in words */
   .item.design .mini,.item.design .stg button{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:1px solid var(--s-ink-3);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui);cursor:pointer}
   .item.design .stg{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin:0 0 var(--sp-3)}.item.design .stg .lab{font-weight:600;margin-right:var(--sp-2)}
@@ -128,7 +129,7 @@
 
     <h3>Sources</h3>
     <ul>
-      <li>ESN 011’s shaft speeds, fan diameter, mass flow and fan pressure ratio come from the course reference engine, JetRef. The turbine’s work, stage count, mean radius and axial speed come from the course engine model at take-off, until JetRef carries them. Every result on this page is computed, never typed in.</li>
+      <li>ESN 011’s shaft speeds, fan diameter, mass flow and fan pressure ratio come from the course reference engine, JetRef. The turbine’s work, stage count, mean radius and axial speed come from the course engine model at take-off, until JetRef carries them. The turbine’s work is for each kilogram of gas that enters the rotor (engine station 41), before the rotor’s cooling air mixes in. Every result on this page is computed, never typed in.</li>
       <li>“The gas leaves each turbine stage without swirl” is a design assumption of this unit. The course engine model draws its own turbine triangle with a fixed nozzle angle and some swirl left at the exit, so its reaction is lower.</li>
       <li>The design task’s limits (stage efficiency of at least 90 %, blade speed of at most 480 m/s) are assumptions for the task, not ESN 011 data.</li>
       <li>The chart’s lines are computed with Soderberg’s correlation for stages without exit swirl. It has no cooling air and no leak over the blade tips. They are not Smith’s measured data.</li>
@@ -219,11 +220,12 @@
   const LO = M.LO, HI = M.HI, LIM = M.A, ownMM = Math.round(LIM.HPT_R * 1000);
   /* shown values never contradict their verdict: the efficiency is cut, not rounded, to one decimal (89.99 reads 89.9) */
   const pc = e => f(Math.floor(e * 1000 + 1e-9) / 10, 1);
+  const NEG = 'A loading above 2 without swirl at the exit means a negative reaction: the pressure would rise through the rotor. The model still works out the efficiency for no exit swirl, but it does not pass the stage.';
   const model = (n, mm) => { const s = M.stage(n, mm / 1000), okR = s.R >= 0, bad = [!s.okE && 'efficiency too low', !s.okU && 'blade too fast', !okR && 'negative reaction'].filter(Boolean);
     return { s, ok: s.ok, svg: PIC.doModel(n, mm), short: s.ok ? '✓ within both limits' : `✗ ${bad[0]}`,
-      summary: `loading ${f(s.psi, 2)}, flow coefficient ${f(s.phi, 2)}, efficiency ${pc(s.eta)} percent, ${s.okE ? 'enough' : 'too low'}; blade speed ${f(s.U, 1)} metres per second, ${s.okU ? 'within the limit' : 'over the limit'}${okR ? '' : '; negative reaction'}.`,
+      summary: `loading ${f(s.psi, 2)}, flow coefficient ${f(s.phi, 2)}, efficiency ${pc(s.eta)} percent, ${s.okE ? 'enough' : 'too low'}; blade speed ${f(s.U, 1)} metres per second, ${s.okU ? 'within the limit' : 'over the limit'}${okR ? '' : `; negative reaction. ${NEG}`}`,
       rows: [['Loading ψ', f(s.psi, 2), ''], ['Flow coefficient φ', f(s.phi, 2), ''], ['Reaction R', f(s.R, 2).replace('-', '−'), okR ? '✓ positive' : '✗ negative', okR], [`Efficiency, at least ${f(LIM.ETA_MIN * 100)} %`, pc(s.eta), s.okE ? '% ✓' : '% ✗ too low', s.okE], [`Blade speed U, at most ${f(LIM.U_MAX)}`, f(s.U, 1), s.okU ? 'm/s ✓' : 'm/s ✗ too fast', s.okU]] }; };
-  const brief = `ESN 011’s high-pressure turbine must take <strong>${f(LIM.HPT_DH / 1000, 1)} kJ</strong> out of each kilogram of gas, on a shaft that turns at <strong>${f(M.N2)} rpm</strong>, with an axial speed of ${f(LIM.HPT_CX, 1)} m/s. You choose the number of stages, which share the work equally, and the mean radius of the blades.</p><p class="ctx">Two limits: each stage must reach an efficiency of at least <strong>${f(LIM.ETA_MIN * 100)} %</strong> on the chart, and the blade speed may be at most <strong>${f(LIM.U_MAX)} m/s</strong>, because the disc must hold the blades (both are assumptions for this task).</p><p class="ctx"><strong>What is the fewest stages, and then the smallest mean radius, that meets both limits?</strong></p><p class="ctx">Predict first, on paper. On the chart, a stage reaches ${f(LIM.ETA_MIN * 100)} % up to a loading of about ${f(M.stage(M.bestN, M.bestR / 1000).psi, 1)}. Turn ψ = Δh₀/U² round to get U, then use U = ωr. Try 1 stage, then 2.`;
+  const brief = `ESN 011’s high-pressure turbine must take <strong>${f(LIM.HPT_DH / 1000, 1)} kJ</strong> out of each kilogram of gas, on a shaft that turns at <strong>${f(M.N2)} rpm</strong>, with an axial speed of ${f(LIM.HPT_CX, 1)} m/s. You choose the number of stages, which share the work equally, and the mean radius of the blades. As in the Watch, the gas leaves each stage without swirl.</p><p class="ctx">Two limits: each stage must reach an efficiency of at least <strong>${f(LIM.ETA_MIN * 100)} %</strong> on the chart, and the blade speed may be at most <strong>${f(LIM.U_MAX)} m/s</strong>, because the disc must hold the blades (both are assumptions for this task).</p><p class="ctx"><strong>What is the fewest stages, and then the smallest mean radius, that meets both limits?</strong></p><p class="ctx">Predict first, on paper. On the chart, a stage reaches ${f(LIM.ETA_MIN * 100)} % up to a loading of about ${f(M.stage(M.bestN, M.bestR / 1000).psi, 1)}. Turn ψ = Δh₀/U² round to get U, then use U = ωr. Try 1 stage, then 2.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
   /* a stage count and a radius as typed: whole stages 1 to 9; a radius in metres or centimetres is named, not guessed */
@@ -252,7 +254,7 @@
     const draw = () => { const x = +rng.value, m = model(n, x), txt = `${f(x)} mm`, head = `${n} ${n > 1 ? 'stages' : 'stage'}, ${txt}`;
       out.textContent = `${txt} · ${m.short}`; rng.setAttribute('aria-valuetext', `${head}: ${m.summary}`);
       el.querySelectorAll('.stg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
-      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
+      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('') + (m.s.R < 0 ? `<p class="why2">${NEG}</p>` : '');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${head}: ${m.summary}`; }, 600); };
     const move = d => { rng.value = Math.min(HI, Math.max(LO, +rng.value + d)); draw(); };
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); move(e.key === 'PageUp' ? 10 : -10); });

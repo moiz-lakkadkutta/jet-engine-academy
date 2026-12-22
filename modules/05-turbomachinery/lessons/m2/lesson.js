@@ -6,6 +6,7 @@
 const LP = window.LP, M = window.M2, f = LP.f, P = window.M2P, F = M.fan, H = M.hpt, kJ = v => v / 1000;   // P: the pictures, built in pics/*.js
 const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: shaft speeds, fan diameter, mass flow and fan pressure ratio',
   'The turbine’s work, stage count, mean radius and axial speed: the course engine model at take-off, declared in calc.js until JetRef carries them, and checked against the model (test/referee.mjs)',
+  'The turbine’s work is for each kilogram of gas that enters the rotor (engine station 41), before the rotor’s cooling air mixes in',
   'Assumptions: a standard sea-level day; both turbine stages share the work equally; the gas leaves each stage without swirl',
   'The chart’s lines are computed with Soderberg’s correlation: no cooling air, no gap at the blade tips. They are not Smith’s measured data of 1965',
   'Dixon & Hall, Fluid Mechanics and Thermodynamics of Turbomachinery, ch. 4 (turbines) and ch. 5 (compressors)'];
@@ -52,8 +53,8 @@ const B = [
   more: `Speed counts twice in U², so a blade that is ${f(H.U / F.U, 2)} times as fast can do ${f(M.ratU2, 1)} times the work at the same loading. The rest, ${f(H.psi, 2)} against ${f(F.psi, 2)}, is loading. A relaxed compressor stage has a loading of about ${f(0.3, 1)} to ${f(0.4, 1)}. A hard-working turbine stage has about ${f(1.5, 1)} to 2. ESN 011’s two machines sit close to those ranges.` },
 { ch: 1, pic: P.phi,
   eq: [['p|φ|v', 'e|=|o', LP.fr(['c|Cx|v'], ['u|U|v'])]],
-  say: `The second number is the flow coefficient, φ: the axial speed divided by the blade speed. It sets how steeply the flow meets the blades. At the fan tip it is ${f(F.phi, 2)}. In our turbine stage it is ${f(H.phi, 2)}.`,
-  more: `The axial speed, Cx, is the part of the flow’s speed along the shaft. Think of rain on a moving windscreen: the faster you drive, the flatter the rain comes at you. A low φ gives flat triangles and long, narrow passages. A high φ gives steep triangles and a compact machine, but fast flow loses more to friction. In the turbine, ${f(H.Cx, 1)} ÷ ${f(H.U, 1)} = ${f(H.phi, 2)}.` },
+  say: `The second number is the flow coefficient, φ: the axial speed divided by the blade speed. It sets how steep these triangles are. At the fan tip it is ${f(F.phi, 2)}. In our turbine stage it is ${f(H.phi, 2)}.`,
+  more: `The axial speed, Cx, is the part of the flow’s speed along the shaft. The fan triangle is the air going into the rotor. The turbine triangle is the gas coming out of the rotor. At both places the flow has no swirl, so φ alone sets the slope. Think of rain on a moving windscreen: the faster you drive, the flatter the rain comes at you. A low φ gives flat triangles and long, narrow passages. A high φ gives steep triangles and a compact machine, but fast flow loses more to friction. In the turbine, ${f(H.Cx, 1)} ÷ ${f(H.U, 1)} = ${f(H.phi, 2)}.` },
 
 { ch: 2, pic: P.react,
   eq: [['r|R|v', 'e|=|o', 'o|1|n', 'm|−|o', LP.fr(['a|Vθ₁ + Vθ₂|v'], ['b|2U|v'])]],
@@ -86,7 +87,7 @@ const B = [
 { ch: 3, pic: P.smith,
   eq: [['a|(φ, ψ)|v', 'r|→|o', 'e|efficiency|v']],
   say: `Put φ across and ψ up, and every stage has an address on one chart. In 1965, Smith plotted measured turbine stages this way. Our lines are computed: each one joins stages of equal efficiency. In a turbine like ours, more loading costs efficiency. Our stage lands just inside the ${f(M.A.ETA_MIN * 100)} percent line.`,
-  more: `Stage efficiency is the work you get, divided by the most the same fall in pressure could give. The lines come from Soderberg’s correlation, a rule for the loss in each blade row from how far it turns the flow. It leaves out cooling air and the leak over the blade tips, so a real cooled stage does worse than the ${f(H.eta * 100, 1)} % shown here. Smith’s chart from measurements has the same shape. The chart is drawn for stages whose gas leaves without swirl.` },
+  more: `Stage efficiency is the work you get, divided by the most the same fall in pressure could give. The lines come from Soderberg’s correlation, a rule for the loss in each blade row from how far it turns the flow. It leaves out cooling air and the leak over the blade tips, so a real cooled stage does worse than the ${f(H.eta * 100, 1)} % shown here. Smith’s chart from measurements shows the same trend: more loading, less efficiency. Our chart is drawn for stages whose gas leaves without swirl. Above a loading of 2, that needs a negative reaction: the pressure would rise through the rotor. Our lines still show the efficiency worked out that way. A real stage there would let the gas leave with some swirl.` },
 { ch: 3, pic: P.move, eq: [['u|U|v', 'e|=|o', 'w|ω|v', 'r|r|v']],
   ask: { q: 'Keep the rpm, the work and the axial speed. Move the turbine blades out to a larger radius. Which way does the point move on the chart?', choices: ['Straight down: only ψ falls', 'Down and to the left: ψ and φ both fall', 'Up and to the right: ψ and φ both rise'], ans: 1,
     whyNot: ['ψ does fall. But U is below the line in φ = Cx/U too, so φ also changes.', '', 'A larger radius makes the blades faster. U is below the line in both formulas, so both numbers fall.'],

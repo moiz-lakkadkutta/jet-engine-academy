@@ -19,6 +19,10 @@ try {
     for (let i = 1; i <= n; i++) { if (only && !only.includes(i)) continue; const nm = `${OUT}watch-${tag}-step${String(i).padStart(2, '0')}`;
       await page.evaluate(i => window.__lesson.go(i - 1), i); await page.waitForTimeout(1800); await page.screenshot({ path: nm + '.png' });
       if (await answer(page, i)) { await page.screenshot({ path: nm + '-answered.png' }); await page.locator('.pic').screenshot({ path: nm + '-answered-pic.png' }); } }
+    if (!only || only.includes(1)) {   // the opening picture's loop: six moments of one turn of the fan (the slowest part), set on the clock
+      await page.evaluate(() => window.__lesson.go(0)); await page.waitForTimeout(900);
+      for (let k = 0; k < 6; k++) { await page.evaluate(k => { const L = document.querySelector('.pic svg').getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations === Infinity), T = Math.max(...L.map(a => a.effect.getTiming().duration)); L.forEach(a => { a.pause(); a.currentTime = T * k * 0.153; }); }, k);   // not a whole number of blade gaps, or the fan would look still
+        await page.locator('.pic').screenshot({ path: `${OUT}loop-${tag}-${k}.png` }); } }
     errs.push(...errors); await ctx.close();
     if (only) continue;
     const u = await open(browser, BASE, UNIT + 'index.html', { width: w, height: h, dark }); await u.page.waitForTimeout(500);
@@ -32,7 +36,7 @@ try {
     await u.page.click('#check .mount button'); await u.page.waitForTimeout(300); await u.page.locator('#check').screenshot({ path: `${OUT}unit-${tag}-check.png` });
     errs.push(...u.errors); await u.ctx.close();
   }
-  for (const [w, h] of [[390, 844], [1280, 800]]) for (const s of [3, 12]) {
+  for (const [w, h] of [[390, 844], [1280, 800]]) for (const s of [1, 3, 12]) {
     const { page, ctx, errors } = await open(browser, BASE, UNIT + `watch.html?mute#step=${s}`, { reduce: true, width: w, height: h }); await page.waitForFunction(() => window.__lesson);
     await page.click('#play'); await page.waitForTimeout(6000); await page.screenshot({ path: `${OUT}watch-${w}-reduced-motion-step${String(s).padStart(2, '0')}.png` }); errs.push(...errors); await ctx.close(); }
 } finally { await browser.close(); srv.close(); }
