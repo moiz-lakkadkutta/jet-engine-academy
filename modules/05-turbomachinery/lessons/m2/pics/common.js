@@ -31,5 +31,6 @@ const blade = (x, y, c, a0, a1, th) => { const t0 = Math.tan(a0 / 57.29578), t1 
     const dx = q * (C[0] - x) + s * (E[0] - C[0]), dy = q * (C[1] - y) + s * (E[1] - C[1]), L = Math.hypot(dx, dy), h = th * 1.5 * (Math.sqrt(s) - s) * 2 + 1.2 * s;
     up.push([px + dy / L * h, py - dx / L * h]); dn.unshift([px - dy / L * h, py + dx / L * h]); }
   return { d: `M${[...up, ...dn].map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}Z`, te: E }; };
-Object.assign(P, { f, STYLE, txt, arr, cue, svg, blade, q1: J.revealed, q0: J.asked });
+/* a hidden answer is still in Chrome's accessibility tree: the picture's own label says it once the question is answered */
+Object.assign(P, { f, STYLE, txt, arr, cue, svg, blade, q1: h => J.revealed(h).replace('<g ', '<g aria-hidden="true" '), q0: J.asked });
 })();

@@ -35,6 +35,14 @@ await p.goto(U + '#do'); await p.reload(); await p.waitForTimeout(1200); await p
 await p.fill('#dpn', '2'); await p.fill('#dpr', '400'); await p.evaluate(() => document.querySelector('#do form.predict button[type=submit]').click()); await p.waitForTimeout(800);
 const root = await p.evaluate(() => [...document.querySelectorAll('svg.m2')].filter(s => s.getBoundingClientRect().width > 50 && s.querySelector('.ok90')).map(s => { s.parentNode.id ||= 'lab-do'; return `#${s.parentNode.id} > svg.m2`; })[0]);
 for (const n of [1, 2, 3]) for (const r of [370, 383, 400, 410, 425, 436, 450, 465, 480]) { await p.evaluate(([n, r]) => { document.querySelector(`#do .stg button[data-n="${n}"]`).click(); const s = document.querySelector('#dsl'); s.value = r; s.dispatchEvent(new Event('input', { bubbles: true })); }, [n, r]); await p.waitForTimeout(60); await look(`Do ${n} × ${r} mm`, root); }
+/* the practice sketches, each in the Do's place */
+{ const U = 400; for (const [n, t] of Object.entries({ 'compressor swirl': { kind: 'swirl', comp: true, U, V1: 60, V2: 260 }, 'turbine swirl': { kind: 'swirl', U, V1: 760, V2: -60 }, 'impulse swirl': { kind: 'swirl', U, V1: null, V2: -12 }, 'no swirl': { kind: 'swirl', comp: true, U, V1: 0, V2: 140 }, 'compressor rotor': { kind: 'angle', comp: true }, 'turbine rotor': { kind: 'angle' }, 'compressor vane': { kind: 'angle', comp: true, vane: true }, 'turbine vane': { kind: 'angle', vane: true } })) {
+  await p.evaluate(([root, t]) => { document.querySelector(root).outerHTML = window.M2P.tri(t); }, [root, t]); await p.waitForTimeout(300); await look(`sketch, ${n}`, root); } }
+/* a fresh load of each question: no label that waits for the answer is in Chrome's accessibility tree */
+{ await p.goto(U + '#watch'); await p.reload(); await p.waitForFunction(() => window.__lesson); const cdp = await p.context().newCDPSession(p); let hid = 0;
+  for (let i = 0; i < B.length; i++) { if (!B[i]) continue; await p.evaluate(i => window.__lesson.go(i), i); await p.waitForTimeout(600); const q = await p.evaluate(() => [...document.querySelectorAll('.pic svg .q1 text')].map(t => t.textContent)); hid += q.length;
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree'), names = new Set(nodes.filter(n => !n.ignored && n.role && n.role.value === 'StaticText').map(n => n.name && n.name.value)); q.filter(t => names.has(t)).forEach(t => found.set(`spoken ${i} ${t}`, `step ${i + 1}: the hidden label "${t}" reaches a screen reader`)); }
+  if (!hid) errs.push('no hidden label was looked at'); console.log(`${hid} hidden labels looked up in the accessibility tree`); }
 await b.close();
 for (const h of found.values()) console.log('FAIL ' + h); errs.forEach(e => console.log('FAIL page error: ' + e));
 const bad = found.size + sizes + errs.length; console.log(`m2 labels (${W}, built${REST ? ', at rest' : ''}): ${looks} looks, ${found.size} touching, ${sizes} size changes`); process.exit(bad ? 1 : 0);

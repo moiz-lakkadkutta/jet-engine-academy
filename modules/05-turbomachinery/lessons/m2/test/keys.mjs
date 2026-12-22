@@ -1,4 +1,4 @@
-// m2 formula keys on the BUILT page: in all 12 formula questions, every symbol of the answer has a key, the keys show the
+// m2 formula keys on the BUILT page: in all 13 formula questions, every symbol of the answer has a key, the keys show the
 // question's own symbols, and the right answer entered with the keys alone (digits, + and − may be typed) is accepted.
 //   node tools/build-units.mjs m2 && node modules/05-turbomachinery/lessons/m2/test/keys.mjs [--width 390] [--page file]
 import { chromium } from './serve.mjs';
@@ -7,7 +7,7 @@ const W = +opt('--width', 390), PAGE = opt('--page', new URL('../../../units/m2.
 /* the answers as a learner reads them on the board: each token is a key, or typed when it is a digit */
 const ANSWERS = {
   'sqrt(dh/psi)': '√ ( Δh₀ ÷ ψ )', '1 - psi/2': '1 − ψ ÷ 2', '2*U*(1 - R) - V2': '2 U ( 1 − R ) − Vθ₂', 'psi*U^2': 'ψ U ²', 'U*(1 - R + psi/2)': 'U ( 1 − R + ψ ÷ 2 )', 'Cx/(w*phi)': 'Cx ÷ ( ω φ )',
-  '(R + psi/2)/phi': '( R + ψ ÷ 2 ) ÷ φ', 'dh/(psi*U^2)': 'Δh₀ ÷ ( ψ U ^ 2 )', 'phi*(t1 - t2)': 'φ ( tan_β₁ − tan_β₂ )', 'phi*(t1 + t2)/2': 'φ × ( tan_β₁ + tan_β₂ ) ÷ 2', 'V1 - psi*U': 'Vθ₁ − ψ U', '(V2 - V1)/U': '( Vθ₂ − Vθ₁ ) ÷ U' };
+  '(R + psi/2)/phi': '( R + ψ ÷ 2 ) ÷ φ', 'dh/(psi*U^2)': 'Δh₀ ÷ ( ψ U ^ 2 )', 'phi*(t1 - t2)': 'φ ( tan_β₁ − tan_β₂ )', 'phi*(t1 + t2)/2': 'φ × ( tan_β₁ + tan_β₂ ) ÷ 2', 'V1 - psi*U': 'Vθ₁ − ψ U', '(V2 - V1)/U': '( Vθ₂ − Vθ₁ ) ÷ U', '1 - phi*t2': '1 − φ tan_β₂' };
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: W, height: W < 1024 ? 844 : 800 }, hasTouch: W < 1024 })).newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto(`file://${PAGE}?mute=1`); await p.waitForFunction(() => window.JetSkills && window.JetSkills['m2.derive']);
@@ -32,5 +32,5 @@ for (let i = 0; i < exprs.length; i++) {
 /* the twelfth: the Watch's own question */
 await p.evaluate(() => { location.hash = '#watch'; }); await p.waitForFunction(() => window.__lesson); await p.waitForTimeout(600); await p.evaluate(i => window.__lesson.go(i), watchAsk); await p.waitForTimeout(1200);
 await enter('.ask', await p.evaluate(i => window.LESSON.steps[i].ask.expr, watchAsk), `Watch step ${watchAsk + 1}`);
-ok(exprs.length === 11, `${exprs.length} practice formulas and the Watch's one tried`); ok(!errs.length, 'no page errors ' + errs.join('; '));
+ok(exprs.length === 12, `${exprs.length} practice formulas and the Watch's one tried`); ok(!errs.length, 'no page errors ' + errs.join('; '));
 await b.close(); console.log(`m2 keys (${W}, built): ${fails ? fails + ' failed' : 'all passed'}`); process.exit(fails ? 1 : 0);
