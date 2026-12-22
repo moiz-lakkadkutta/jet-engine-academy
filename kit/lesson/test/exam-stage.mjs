@@ -41,7 +41,8 @@ async function open(u, id, kind, w, old, need = []) {
     const mine = old ? { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 4, tries: 6, guided: 2, counted: 5, clean: 2, seen: [kind], owed: [kind], cleanK: [], missV: [], recent: [] } : { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 1, tries: 1, guided: 1, seen: [kind], cleanK: [] };
     localStorage.clear(); localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? mine : done])), done: {} })); }, [id, kind, old]);
   await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + '#theme=light'); await pg.waitForTimeout(150);
-  await pg.evaluate(([id, kind, need, lib]) => { const S = window.JetSkills[id], g = S.gen, HAS = eval(lib), fit = p => p.kind === kind && need.every(k => HAS[k](p)); S.gen = (...a) => { let p; for (let k = 0; k < 5000; k++) { p = g.apply(S, a); if (fit(p)) break; } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind, need, LIB]);
+  await pg.evaluate(([id, kind, need, lib]) => { const S = window.JetSkills[id], g = S.gen, HAS = eval(lib), fit = p => p.kind === kind && need.every(k => HAS[k](p)); const pool = []; let at = 0;   /* the player asks for up to 400 problems to choose one: 12 that fit are drawn once and served in turn */
+    S.gen = (...a) => { if (pool.length === 12) return { ...pool[at++ % 12] }; let p; for (let k = 0; k < 5000; k++) { p = g.apply(S, a); if (fit(p)) { pool.push(p); return { ...p }; } } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind, need, LIB]);
   await pg.waitForTimeout(300); const start = pg.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) { await start.first().click(); await pg.waitForTimeout(200); } const nav = pg.locator(`button[data-s="${id}"]`); if (await nav.count()) { await nav.first().evaluate(e => e.click()); await pg.waitForTimeout(150); }
   return { ctx, pg, errs };
 }
@@ -76,7 +77,7 @@ async function one(u, k, w, first) {
   const verdicts = async js => { for (let j = 0; j < js.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${js[j]}"]`).click(); return see(); };
   /* 4: nothing typed, then one figure too few */
   await box().press('Enter'); s = await see(); ok(s.boxes === 1 && !s.bad, `${tag} an empty box brings no steps back`);
-  const two = ONE(s.ans, s.tol); if (k.can.includes('one')) ok(!!two, `${tag} a problem with a 1-figure rounding near its answer was drawn (${s.ans})`);
+  const two = k.can.includes('one') ? ONE(s.ans, s.tol) : ''; if (k.can.includes('one')) ok(!!two, `${tag} a problem with a 1-figure rounding near its answer was drawn (${s.ans})`);
   if (two) { s = await send(two); ok(s.boxes === 1 && !s.bad, `${tag} ${two} for ${s.ans}, a rounding, brings no steps back ("${s.fb.slice(0, 60)}")`); }
   /* 2 */
   s = await send(typed(s.ans)); if (s.judge.length) s = await verdicts(s.judge); ok(s.over && s.clean === 1 && s.streak === 2, `${tag} the right final answer finishes the problem, clean (over ${s.over}, clean ${s.clean}, streak ${s.streak}, "${s.fb.slice(0, 60)}")`);
