@@ -4,7 +4,21 @@ Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the 
 
 ## Checks on the final state
 
-@@TABLE@@
+| Check | Result |
+|---|---|
+| `docs/lessons/check.mjs` | 0 failures |
+| `test/skills.mjs` | 196,356 passed, 0 failed |
+| `test/routes.mjs` (20,000 draws a skill) | 4,362,500 right answers and 1,088,100 wrong ones typed, 0 judged wrongly |
+| `test/referee.mjs` | all match |
+| `test/unit-page.mjs` at 390 and 1280 | all passed |
+| `test/keyboard.mjs` at 390 and 1280, source pages and `--built` | 51 passed, 0 failed in each of the 4 runs |
+| `test/cues.mjs` | 125 passed, 0 failed |
+| `test/keys.mjs` (built page, both widths) | 211 passed, 0 failed |
+| `test/stage.mjs` (built page, both widths, captions on) | 152 passed, 0 failed |
+| `tools/qa/qa.mjs lessons --unit f2` at 390 | 4 passed, 0 failed (golden journey 33 passed, 2 pending) |
+| the same at 1280 | 4 passed, 0 failed (golden journey 33 passed, 2 pending) |
+| `tools/lane-diff.mjs --base origin/lane/p2a --unit f2` | 25 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
+| `tools/test.mjs` | 43 checks ok, 0 failed |
 
 Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not listened to: no voice was made).
 
