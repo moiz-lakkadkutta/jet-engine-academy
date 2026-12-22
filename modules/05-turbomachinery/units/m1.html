@@ -6562,7 +6562,8 @@ const HOOK = (o = {}) => {
   ${JP.counterCss({ prefix: 'hk', decimals: 1, unit: 'MW', sep: '\n  ' })}
   .hkcb{fill:var(--tri-2,var(--ink-2))}.hkcw{fill:var(--stage,var(--surface))}.hkwh{fill:var(--tri-1,var(--ink))}.hkbk{opacity:.3}.hook .cars.at>use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
   .hook .at text.q{animation:hkq 1.6s ease-in-out .2s 2}@keyframes hkq{50%{opacity:.35}}.hook .hkwf{display:none}
-  @media (min-width:1024px) and (min-height:521px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hkc{text-anchor:middle;translate:-89px 0}.hkmw{text-align:center}.hook .hknf{display:none}.hook .hkwf{display:inline}}${o.end ? END.css : ''}</style>
+  /* side by side needs the room in the picture's own column, not only in the window: at 540 px its 775 units still give 14 px labels */
+  .pic:has(.hook){container:hook-pic/inline-size}@media (min-width:1024px) and (min-height:521px){@container hook-pic (min-width:540px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hkc{text-anchor:middle;translate:-89px 0}.hkmw{text-align:center}.hook .hknf{display:none}.hook .hkwf{display:inline}}}${o.end ? END.css : ''}</style>
   <g class="hook">${o.end ? `<rect x="0" y="0" width="${END.W}" height="${END.H}" fill="none"/><g transform="${END.eng}">` : `<rect x="0" y="0" width="400" height="${H}" fill="none" class="hknf"/><rect x="0" y="0" width="${r1(PX + PW)}" height="${HW}" fill="none" class="hkwf"/>
   <text x="6" y="20" class="hd">ESN 011 · TAKE-OFF</text>`}
   <ellipse cx="200" cy="${ax}" rx="200" ry="120" fill="url(#hkglow)"/>
