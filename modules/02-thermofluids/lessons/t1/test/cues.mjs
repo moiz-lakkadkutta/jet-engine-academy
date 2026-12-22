@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* t1's Watch against the picture cue contract (player.js, above cuePic), adapted from docs/lessons/player/test/cues.mjs:
+/* t1's Watch against the picture cue contract (player.js, above cuePic), adapted from kit/lesson/test/cues.mjs:
      node modules/02-thermofluids/lessons/t1/test/cues.mjs
    (a) every step that first shows a picture builds it with the voice: a part with data-at="n" is drawn from sentence n,
        not before (muted: the caption timer paces the sentences); (b) reduced motion builds per sentence too;

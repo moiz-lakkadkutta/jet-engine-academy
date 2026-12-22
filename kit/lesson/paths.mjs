@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 export const ROOT = new URL('../../', import.meta.url).pathname;
 const src = readFileSync(new URL('./paths.js', import.meta.url), 'utf8');
-/* 'docs/lessons/player/' today; P2 re-points it in paths.js and every user follows */
+/* 'kit/lesson/', set in paths.js: every user follows it */
 export const LESSON_RUNTIME = (/const LESSON_RUNTIME = new URL\('([^']+)', ROOT\)/.exec(src) || [])[1];
 if (!LESSON_RUNTIME) throw new Error('kit/lesson/paths.mjs: no LESSON_RUNTIME in kit/lesson/paths.js');
 /* the fixed path a unit page under modules/NN/lessons/<unit>/ includes paths.js by */

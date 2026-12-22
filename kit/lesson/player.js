@@ -349,7 +349,7 @@ function start() {
   const L = window.LESSON;
   if (!L) return;   // a practice page loads the player for its helpers only
   /* a unit page (kit/DESIGN.md §13; built by tools/build-units.mjs) gives the player a root, [data-lesson-root], on its sheet:
-     the Watch mounts there, never over the whole page, and docs/lessons/player/unit.js moves the picture parts onto the stage
+     the Watch mounts there, never over the whole page, and kit/lesson/unit.js moves the picture parts onto the stage
      on "jet:lesson-mount". A Watch page of its own (watch.html) still takes the body. */
   const ROOT = document.querySelector('[data-lesson-root]');
   if (ROOT) ROOT.innerHTML = SKELETON.replace(/<a class="skip"[^>]*>[^<]*<\/a>/, '').replace('<main id="lesson-main"', '<div id="lesson-main"').replace('</main>', '</div>');

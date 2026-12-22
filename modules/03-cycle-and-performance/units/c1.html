@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/03-cycle-and-performance/lessons/c1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, docs/lessons/player/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, docs/lessons/player/player.js, docs/lessons/player/skills-runtime.js, docs/lessons/foundations/skills.js, modules/03-cycle-and-performance/lessons/c1/skills.js, docs/lessons/player/practice.js, modules/03-cycle-and-performance/lessons/c1/calc.js, modules/03-cycle-and-performance/lessons/c1/pics/common.js, modules/03-cycle-and-performance/lessons/c1/pics/do.js, modules/03-cycle-and-performance/lessons/c1/pics/box.js, modules/03-cycle-and-performance/lessons/c1/pics/engine.js, modules/03-cycle-and-performance/lessons/c1/lesson.js, kit/ui/theme.js, docs/lessons/player/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/03-cycle-and-performance/lessons/c1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/03-cycle-and-performance/lessons/c1/skills.js, kit/lesson/practice.js, modules/03-cycle-and-performance/lessons/c1/calc.js, modules/03-cycle-and-performance/lessons/c1/pics/common.js, modules/03-cycle-and-performance/lessons/c1/pics/do.js, modules/03-cycle-and-performance/lessons/c1/pics/box.js, modules/03-cycle-and-performance/lessons/c1/pics/engine.js, modules/03-cycle-and-performance/lessons/c1/lesson.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -138,7 +138,7 @@ html.theme-dark{--s-temp-0:#6192db;--s-temp-1:#3f9cff;--s-temp-2:#8fd0ff;--s-tem
 html.theme-light{--s-q-blade:#0068a8;--s-q-swirl:#a8407f;--s-q-axial:#00704f;--s-q-rel:#716400;}
 html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-q-rel:#f0e442;}
 </style>
-<style data-src="docs/lessons/player/player.css">
+<style data-src="kit/lesson/player.css">
 *{box-sizing:border-box}
   [hidden]{display:none!important}   /* K3: hidden always wins over a display rule, so a hidden line ("Next review: .") never shows */
   html{height:100%}
@@ -2736,7 +2736,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
   return Object.freeze(api);
 });
 </script>
-<script data-src="docs/lessons/player/player.js">
+<script data-src="kit/lesson/player.js">
 /* Jet Engine Academy · narrated lesson player (wave 1; moves to kit/lesson/ once the owner decides plan §7).
    A lesson page loads, in order: kit/ui/tokens.css, kit/reference/reference.js, player.css, player.js, then its lesson.js.
    lesson.js sets window.LESSON = { id, title, tag, chapters, steps, sources, recap, next, back } using the helpers in window.LP.
@@ -3088,7 +3088,7 @@ function start() {
   const L = window.LESSON;
   if (!L) return;   // a practice page loads the player for its helpers only
   /* a unit page (kit/DESIGN.md §13; built by tools/build-units.mjs) gives the player a root, [data-lesson-root], on its sheet:
-     the Watch mounts there, never over the whole page, and docs/lessons/player/unit.js moves the picture parts onto the stage
+     the Watch mounts there, never over the whole page, and kit/lesson/unit.js moves the picture parts onto the stage
      on "jet:lesson-mount". A Watch page of its own (watch.html) still takes the body. */
   const ROOT = document.querySelector('[data-lesson-root]');
   if (ROOT) ROOT.innerHTML = SKELETON.replace(/<a class="skip"[^>]*>[^<]*<\/a>/, '').replace('<main id="lesson-main"', '<div id="lesson-main"').replace('</main>', '</div>');
@@ -3841,7 +3841,7 @@ function start() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
 })();
 </script>
-<script data-src="docs/lessons/player/skills-runtime.js">
+<script data-src="kit/lesson/skills-runtime.js">
 /* Jet Engine Academy · skill runtime (plan v2 §3). Loaded after player.js and before any skills file; sets window.JetSkills
    (every skill, by id) and window.JetSkillsRT (the frozen helper API the skills files use).
    Each unit keeps its skills in its own folder (modules/NN/lessons/<unit>/skills.js; the v1 f1 skills in
@@ -3906,8 +3906,8 @@ window.JetSkillsRT = Object.freeze({
 </script>
 <script data-src="docs/lessons/foundations/skills.js">
 /* Jet Engine Academy · legacy v1 skills of unit f1 (f1.tip, f1.rpm, f1.units, f1.rel), split out of the old shared
-   docs/lessons/player/skills.js (P1a). Ids and back links are kept, so stored progress (jet-lessons-practice) carries over.
-   They stay here until the f1 re-cut. Loaded after the runtime, docs/lessons/player/skills-runtime.js.
+   kit/lesson/skills.js (P1a). Ids and back links are kept, so stored progress (jet-lessons-practice) carries over.
+   They stay here until the f1 re-cut. Loaded after the runtime, kit/lesson/skills-runtime.js.
    back: a unit address from the site root; the runtime resolves it through kit/lesson/paths.js. */
 (function () {
 'use strict';
@@ -4023,7 +4023,7 @@ K.add(S);
 </script>
 <script data-src="modules/03-cycle-and-performance/lessons/c1/skills.js">
 /* Jet Engine Academy · unit c1 skills (plan v2 §3): the thrust equation. Loaded after the runtime
-   (docs/lessons/player/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen.
+   (kit/lesson/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen.
    gen(r, o): o.first gives the Watch-like machine (a turbofan or turbojet at cruise), used for worked and guided items.
    Forces: N for small machines (a hose, a drone), kN for engines; every factor carries its unit (rule 4). */
 (function () {
@@ -4272,7 +4272,7 @@ S['c1.derive'] = {
 K.add(S);
 })();
 </script>
-<script data-src="docs/lessons/player/practice.js">
+<script data-src="kit/lesson/practice.js">
 /* Jet Engine Academy · practice engine (plan v2 §3 to §5). Loaded after player.js and skills.js.
    JetPractice.ladder(el, ids, opts)   worked → guided → alone; mastered after 3 clean answers alone
    JetPractice.review(el, opts)        every mastered skill that is due, mixed; spaced 1, 3, 10, 30, 60 days
@@ -5176,8 +5176,8 @@ window.LESSON = {
 })();
 </script>
 <script data-src="modules/03-cycle-and-performance/lessons/c1/watch.html">window.LESSON.onEnd = () => window.JetPractice.mark('c1.watch');</script>
-<style data-src="docs/lessons/player/unit.css">
-/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; docs/lessons/player/unit.js builds the frame).
+<style data-src="kit/lesson/unit.css">
+/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; kit/lesson/unit.js builds the frame).
    Loaded after player.css. Tokens only. The stage is always dark; the sheet, the course bar and panels follow the theme.
    player.css was written for a dark page: inside the sheet its ink tokens are remapped to the sheet's, so the Watch
    controls, the questions and the practice cards follow the light or dark theme without a second set of rules. */
@@ -5921,7 +5921,7 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();
 </script>
-<script data-src="docs/lessons/player/unit.js">
+<script data-src="kit/lesson/unit.js">
 /* Jet Engine Academy · unit page shell, the "Stage" page (kit/DESIGN.md §13; plan finish-2026-12-20, lane P2).
    tools/build-units.mjs builds each unit, modules/NN-name/lessons/<unit>/, into one self-contained page,
    modules/NN-name/units/<unit>.html, and puts this file at the end of its <body>, after the unit's own markup and script.
