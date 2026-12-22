@@ -79,6 +79,8 @@ const FIX = {
   SKILL_ANS_NOT_POSITIVE: 'answers are positive; a skill whose answer is signed lists itself in its unit\'s check-allow.json with the reason',
   SKILL_NO_TRAPS: 'a numeric skill names at least one mistake (traps) in its problems',
   RUNTIME_READER: 'the runtime reads an answer wrongly (docs/lessons/player/player.js): fix the reader, never the case',
+  SKILL_VARIANT_UNSEEN: 'every variant of a skill comes up in its 300 sampled problems: a variant that never does is unchecked here and unseen by learners (look at the clash redraw, skills-runtime.js wrap)',
+  CHECK_NOT_REPEATABLE: 'the checker gives the same result on every run: keep Math.random seeded in context() (docs/lessons/check.mjs)',
   SKILL_TYPE_ALL_EASY: 'every type of problem (each m:, or each variant when there is no m:) needs at least one problem that is not easy: the runtime never lets a short (easy) problem finish a type, so the skill could never be mastered',
   LINK_UNRESOLVED: 'correct the path: a relative src/href is relative to the page, a unit address (data-unit-href, loadUnit, back) is from the site root, a runtime file is in LESSON_RUNTIME',
   PATHS_MISSING: `a unit page includes <script src="${PATHS_TAG}"></script>`,
@@ -98,7 +100,7 @@ const FIX = {
 const ALLOW = {}, usedWaivers = new Set();
 /* platform codes: never waived, whatever a check-allow.json says */
 /* correctness codes too: a wrong answer, a broken value or a trap on the answer is never a design choice */
-const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_TYPE_ALL_EASY', 'RUNTIME_READER', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
+const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_TYPE_ALL_EASY', 'SKILL_VARIANT_UNSEEN', 'CHECK_NOT_REPEATABLE', 'RUNTIME_READER', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
 function fail(code, w, what, value, tried) {
   if (!FIX[code]) throw new Error('check.mjs: unknown code ' + code);
   const reason = !NO_WAIVE.includes(code) && w.dir && w.id && typeof ALLOW[w.dir]?.[code]?.[w.id] === 'string' && ALLOW[w.dir][code][w.id];
@@ -111,7 +113,10 @@ function fail(code, w, what, value, tried) {
 const lineOf = (text, i) => i < 0 ? 0 : text.slice(0, i).split('\n').length;
 const keysOf = it => typeof it === 'string' ? [it.split('|')[0]] : [...it.f[0], ...it.f[1]].flatMap(keysOf);
 const textOf = it => typeof it === 'string' ? [it.split('|')[1]] : [...it.f[0], ...it.f[1]].flatMap(textOf);
-const context = () => { const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(playerSrc, ctx); return ctx; };
+/* the runtime's shuffled cycle draws from Math.random: seed it in every sandbox, so the 300 sampled problems, and so every
+   failure, are the same on every run. Learners' pages are not touched */
+const SEEDED_RANDOM = '{ let a = 1; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }';
+const context = () => { const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(SEEDED_RANDOM, ctx); vm.runInContext(playerSrc, ctx); return ctx; };
 const MODULE_UNITS = moduleUnits(), UNITS = [...legacyUnits(), ...MODULE_UNITS];
 const unitName = dir => dir.split('/').filter(Boolean).pop();
 const readJSON = f => { try { return JSON.parse(src(f)); } catch (e) { return { error: e.message }; } };
@@ -382,10 +387,12 @@ for (const [dir, al] of Object.entries(ALLOW)) {
   for (const [id, k, ctx, f, line] of skillCtx) {
     const dir = dirOf(f), w = { dir, unit: unitName(dir), file: f, line, id };
     let shown = 0;
+    const seen = new Map();   // variant key -> [how many it has, the ones that came up]
     const sample = [], hard = new Map();   // each type of problem, as the runtime counts types (practice.js mustKinds: solo problems, never kind 'one'): has it a problem that is not easy?
     for (let i = 1; i <= 300; i++) {
       problems++;
       const p = k.gen(rng(i * 7919)), seed = `seed ${i}`;
+      if (p.variant && p.variant !== 'one') { const [key, v] = p.variant.split(':'), e = seen.get(key) || seen.set(key, [p.nForms, new Set()]).get(key); e[1].add(v); }
       if (/undefined|NaN|Infinity/.test(JSON.stringify(p))) { if (fail('SKILL_BROKEN_VALUE', w, 'broken value in a problem', (JSON.stringify(p).match(/.{0,40}(?:undefined|NaN|Infinity).{0,20}/) || [''])[0], seed)) break; }
       if (!p.ctx || !p.hints?.length) { if (fail('SKILL_NO_HINTS', w, 'no context or hints', { ctx: !!p.ctx, hints: p.hints?.length || 0 }, seed)) break; }
       sample.push(p);
@@ -404,6 +411,11 @@ for (const [dir, al] of Object.entries(ALLOW)) {
       if (p.ans <= 0 && fail('SKILL_ANS_NOT_POSITIVE', w, 'answer not positive', p.ans, seed)) break;
       shown += p.traps.length;
     }
+    if (sample.length >= 300) for (const [key, [n, got]] of seen) if (got.size < n) fail('SKILL_VARIANT_UNSEEN', w, `only ${got.size} of the ${n} variants of "${key}" ever come up`, [...got].join(', '), '300 seeds');
+    /* a learner's path: a worked and a first guided item (o.first), then on their own. Every variant comes up within two rounds */
+    if (sample.length >= 300) { for (const i of [1, 2]) k.gen(rng(i * 7919), { first: true });
+      const next = new Map(); for (let i = 3, n = 1; i < 3 + 2 * n; i++) { const p = k.gen(rng(i * 7919)); if (!p.variant || p.variant === 'one') break; n = Math.max(n, p.nForms); const [key, v] = p.variant.split(':'), e = next.get(key) || next.set(key, [p.nForms, new Set()]).get(key); e[1].add(v); }
+      for (const [key, [n, got]] of next) if (got.size < n) fail('SKILL_VARIANT_UNSEEN', w, `after the worked and first guided items, only ${got.size} of the ${n} variants of "${key}" come up in ${2 * n} problems`, [...got].join(', '), 'first, first, then plain'); }
     if (k.kind !== 'formula' && shown === 0) fail('SKILL_NO_TRAPS', w, 'never offers a named-mistake reply', 0, '300 seeds');
     for (let i = 1; i <= 300; i++) { const q = k.gen(rng(i * 7919), { solo: true }); if (q && q.kind && q.kind !== 'one') hard.set(q.kind, hard.get(q.kind) || !q.easy); }
     for (const [kind, ok] of hard) if (!ok) fail('SKILL_TYPE_ALL_EASY', w, `type "${kind}" has only easy problems, so it can never be done and the skill can never be mastered`, kind, '300 seeds');
@@ -436,6 +448,8 @@ for (const [dir, al] of Object.entries(ALLOW)) {
     ['a letter o typed for a zero is named', () => /V₀ ends in a zero/.test(L.formulaHint('m*(Vj - Vo)', { text: 'Write F.', vars: { m: [1, 2], Vj: [1, 2], V0: [1, 2] } }) || '')],
     ['a question\'s own formula note comes first', () => L.formulaHint('x', { text: 'P/ṁ', vars: {}, formulaHint: () => 'own note' }) === 'own note']
   ];
+  const draws = () => vm.runInContext('[Math.random(), Math.random(), Math.random()].join()', context());
+  if (draws() !== draws()) fail('CHECK_NOT_REPEATABLE', { unit: 'checker', file: 'docs/lessons/check.mjs' }, 'the variant shuffle differs between runs', '', '2 sandboxes');
   for (const [what, ok] of cases) { let r = false; try { r = ok(); } catch (e) { r = false; } if (!r) fail('RUNTIME_READER', w, what, '', 'docs/lessons/check.mjs runtime readers'); }
 }
 /* symlinks: a unit folder or the voice cache holds real files only (a link would get round RUNTIME_DIRECT and lane-diff) */

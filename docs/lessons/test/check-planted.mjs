@@ -117,6 +117,16 @@ try {
   r = check(); t(!has(r, 'SKILL_TYPE_ALL_EASY'), "6. kind 'one' (a oneMethod skill) is not a type the runtime requires, so all-easy 'one' problems pass");
   restore(M1 + 'skills.js');
 
+  // 7. a variant that never comes up: a clash redraw that always puts its variant back (c1.two served one engine type only)
+  const RT = 'docs/lessons/player/skills-runtime.js';
+  edit(RT, s => s.replace('if (v && n < 149 && !(o && o.first))', 'if (v)'));
+  r = check(); t(r.code === 1 && has(r, 'SKILL_VARIANT_UNSEEN') && /c1\.two/.test(r.out), '7. a variant that never comes up fails SKILL_VARIANT_UNSEEN, naming the skill');
+  restore(RT);
+  // the learner's path: the worked and first guided items put variant 0 back on the bag, so practice shows nothing else for a long time
+  edit(RT, s => s.replace('if (v && n < 149 && !(o && o.first))', 'if (v && n < 149)'));
+  r = check(); t(r.code === 1 && has(r, 'SKILL_VARIANT_UNSEEN') && /after the worked and first guided items/.test(r.out) && /c1\.two/.test(r.out), '7. variants held back after the worked and first guided items fail SKILL_VARIANT_UNSEEN');
+  restore(RT);
+
   // 2 and 3: lane-diff in a real git repo: a lane's own waiver, and symlinks, fail
   const g = tmp + '/git/', git = (...a) => execFileSync('git', a, { cwd: g, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   mkdirSync(g + 'tools', { recursive: true }); cpSync(REPO + 'tools/lane-diff.mjs', g + 'tools/lane-diff.mjs');
