@@ -30,12 +30,12 @@
   .item.design .why2{margin:var(--sp-2) 0 0;font-size:var(--t-sm,0.875rem);line-height:1.45}
   .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ / ✗ in words */
   .item.design .mini,.item.design .stg button{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:1px solid var(--s-ink-3);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui);cursor:pointer}
-  .item.design .stg{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin:0 0 var(--sp-3)}.item.design .stg .lab{font-weight:600;margin-right:var(--sp-2)}
+  .item.design .stg{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin:0 0 var(--sp-3)}.item.design .stg .lab{font-weight:600;margin-right:var(--sp-2)}.u-page .item.design .stg .lab{flex-basis:100%}
   .item.design .stg button{min-width:64px}.item.design .stg button[aria-pressed=true]{background:var(--s-ink);border-color:var(--s-ink);color:var(--surface)}
-  .item.design form.two{display:grid;grid-template-columns:auto auto 1fr;gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-3) 0}.item.design form.two input{width:6em}.item.design form.two .btn{grid-column:1/-1;justify-self:start}
+  .item.design form.two{display:grid;grid-template-columns:auto auto minmax(max-content,1fr);gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-3) 0}.item.design form.two input{width:6em}.item.design form.two .btn{grid-column:1/-1;justify-self:start}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   .item.design .slider{position:static;background:transparent}
-  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}.item.design .stg .lab{flex-basis:100%}.item.design form.two{grid-template-columns:auto 1fr}.item.design form.two label{grid-column:1/-1}}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}.item.design .stg .lab{flex-basis:100%}.item.design form.two{grid-template-columns:auto 1fr}.item.design form.two label{grid-column:1/-1}}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
   section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);width:100%;align-self:stretch;box-sizing:border-box}
   ol.parts{width:100%;align-self:stretch;box-sizing:border-box}   /* one left edge for every block on the home (design review) */
@@ -242,7 +242,7 @@
       <div class="fbp" id="dfbp" aria-live="polite"></div>
       <div class="model" hidden>
         <div class="stg" role="group" aria-labelledby="dstl"><span class="lab" id="dstl">Number of stages</span>${[1, 2, 3].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === 1}">${n}</button>`).join('')}</div>
-        <div class="slider"><label for="dsl">Mean radius</label> <button type="button" class="mini" data-d="-10" aria-label="10 mm smaller">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 mm smaller">−1</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="1" value="${ownMM}"><button type="button" class="mini" data-d="1" aria-label="1 mm larger">+1</button><button type="button" class="mini" data-d="10" aria-label="10 mm larger">+10</button> <output for="dsl"></output></div>
+        <div class="slider"><label for="dsl">Mean radius</label> <button type="button" class="mini" data-d="-10" aria-label="10 mm smaller">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 mm smaller">−1</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="1" value="${ownMM}"><button type="button" class="mini" data-d="1" aria-label="1 mm larger">+1</button><button type="button" class="mini" data-d="10" aria-label="10 mm larger">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum" aria-live="polite"></p>
         <form class="final two"><label for="dan">Fewest stages =</label> <input id="dan" inputmode="numeric" aria-describedby="dfb"> <span>stages</span><label for="dar">Smallest mean radius =</label> <input id="dar" inputmode="decimal" aria-describedby="dfb"> <span>mm</span><button class="btn primary" type="submit">Check</button></form>
@@ -252,7 +252,8 @@
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
     let pred = null, sumT = 0, n = 1;
     const draw = () => { const x = +rng.value, m = model(n, x), txt = `${f(x)} mm`, head = `${n} ${n > 1 ? 'stages' : 'stage'}, ${txt}`;
-      out.textContent = `${txt} · ${m.short}`; rng.setAttribute('aria-valuetext', `${head}: ${m.summary}`);
+      out.textContent = txt; q('.live').textContent = m.short;   /* the value beside the label, the verdict on its own line, as in JetPractice.design() */
+      rng.setAttribute('aria-valuetext', `${head}: ${m.summary}`);
       el.querySelectorAll('.stg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('') + (m.s.R < 0 ? `<p class="why2">${NEG}</p>` : '');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${head}: ${m.summary}`; }, 600); };
@@ -270,19 +271,21 @@
     const top = M.top1, BN = M.bestN, BR = M.bestR;
     q('form.final').onsubmit = e => { e.preventDefault(); const rr = q('#dar').value, a = read(q('#dan').value), r0 = read(rr), msg = badN(a) || badR(rr, r0);
       fb.hidden = false; fb.classList.remove('good', 'bad');
-      const no = t => { fb.classList.add('bad'); fb.innerHTML = t; requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' })); };
-      if (msg) return no(msg);
+      /* the box to change is marked and focused. The unit page's shell marks a form's first box in a timer set before this one (m2-KCR-10) */
+      const no = (t, i = q('#dar')) => { fb.classList.add('bad'); fb.innerHTML = t; setTimeout(() => { [q('#dan'), q('#dar')].forEach(x => x.removeAttribute('aria-invalid')); i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); }, 0); requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' })); };
+      if (msg) return no(msg, badN(a) ? q('#dan') : q('#dar'));
       const r = Math.round(r0), s = M.stage(a, r / 1000);
       // the picture and the read-out go to the numbers the feedback talks about: the answer, or one stage at its best radius
       const show = a < BN ? M.maxR : r; if (a <= 3 && show >= LO && show <= HI) { n = a; rng.value = show; draw(); }
-      if (a < BN) return no(`<strong>Not yet.</strong> One stage cannot do it. Even at ${f(M.maxR)} mm, the fastest blade allowed, its loading is ${f(top.psi, 2)} and its efficiency ${pc(top.eta)} %.`);
-      if (a > BN) return no(`<strong>Not yet.</strong> ${s.ok ? 'That passes' : 'More stages lower the loading'}, but each extra stage is another disc and another set of blades to cool. Can you pass with fewer?`);
+      if (a < BN) return no(`<strong>Not yet.</strong> One stage cannot do it. Even at ${f(M.maxR)} mm, the fastest blade allowed, its loading is ${f(top.psi, 2)} and its efficiency ${pc(top.eta)} %.`, q('#dan'));
+      if (a > BN) return no(`<strong>Not yet.</strong> ${s.ok ? 'That passes' : 'More stages lower the loading'}, but each extra stage is another disc and another set of blades to cool. Can you pass with fewer?`, q('#dan'));
       if (!s.okU) return no(`<strong>Not yet.</strong> At ${f(r)} mm the blade moves at ${f(s.U, 1)} m/s, over the ${f(LIM.U_MAX)} m/s limit. Use a smaller radius.`);
       if (!s.okE) return no(`<strong>Not yet.</strong> At ${f(r)} mm the efficiency is ${pc(s.eta)} %, below the ${f(LIM.ETA_MIN * 100)} % limit. The loading, ${f(s.psi, 2)}, is too high: use a larger radius.`);
       if (r > BR) return no(`<strong>Not yet.</strong> That meets both limits, but a smaller radius does too. Come down 1 mm at a time until the efficiency fails.`);
       const off = pred.r - BR, close = Math.abs(off) <= 8;
       fb.classList.add('good'); fb.innerHTML = `<strong>Right: ${f(BN)} stages at ${f(BR)} mm.</strong> ${pred.n === BN ? (close ? `Your prediction, ${f(pred.n)} stages at ${f(pred.r)} mm, was very close: well reasoned.` : `You predicted the right number of stages. Your radius, ${f(pred.r)} mm, was ${f(Math.abs(off))} mm too ${off > 0 ? 'large' : 'small'}.`) : `You predicted ${f(pred.n)} ${pred.n > 1 ? 'stages' : 'stage'}. ${pred.n < BN ? 'One stage would need a loading far above what the chart allows.' : 'More stages pass too, but they add discs and cooling air.'}`}`;
       n = BN; rng.value = BR; draw();
+      [q('#dan'), q('#dar')].forEach(x => x.removeAttribute('aria-invalid'));
       q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       const w = q('.whyq'); w.hidden = false;
       const ex = { q: 'A larger radius lowers the loading and raises the efficiency. Why not make the radius much larger?', ans: 1,

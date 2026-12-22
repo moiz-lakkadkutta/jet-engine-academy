@@ -57,7 +57,7 @@ await predict('1', '430'); ok(await pg.locator('#do .model').isVisible(), 'the l
 const scan = await pg.evaluate(() => { const out = [], rng = document.querySelector('#dsl');
   for (const n of [1, 2, 3]) { document.querySelector(`#do .stg button[data-n="${n}"]`).click(); for (let v = +rng.min; v <= +rng.max; v++) { rng.value = v; rng.dispatchEvent(new Event('input', { bubbles: true }));
     const rd = [...document.querySelectorAll('#do .dread .rd')], g = k => rd.find(r => r.textContent.startsWith(k)), val = k => +g(k).querySelector('strong').textContent.replace('−', '-');
-    out.push({ n, v, e: val('Efficiency'), eok: g('Efficiency').classList.contains('ok'), u: val('Blade speed'), uok: g('Blade speed').classList.contains('ok'), r: val('Reaction'), rok: g('Reaction').classList.contains('ok'), out: document.querySelector('#do output').textContent, pic: document.querySelector('#do .dpic svg').textContent }); } }
+    out.push({ n, v, e: val('Efficiency'), eok: g('Efficiency').classList.contains('ok'), u: val('Blade speed'), uok: g('Blade speed').classList.contains('ok'), r: val('Reaction'), rok: g('Reaction').classList.contains('ok'), out: document.querySelector('#do .slider .live').textContent, pic: document.querySelector('#do .dpic svg').textContent }); } }
   return out; });
 const { bestN, bestR, maxR } = await pg.evaluate(() => ({ bestN: M2.bestN, bestR: M2.bestR, maxR: M2.maxR }));
 ok((await pg.innerText('#do .item.design .ctx')).includes('leaves each stage without swirl'), 'the brief states that the gas leaves without swirl');
@@ -71,6 +71,8 @@ const two = scan.filter(s => s.n === 2 && s.out.includes('✓')).map(s => s.v);
 ok(two[0] === bestR && two[two.length - 1] === maxR && two.length === maxR - bestR + 1 && two.includes(410), `two stages pass from ${bestR} to ${maxR} mm, with ESN 011's 410 mm inside`);
 const answer = async (n, r) => { await pg.fill('#dan', String(n)); await pg.fill('#dar', String(r)); await pg.click('#do form.final button[type=submit]'); return pg.innerText('#dfb'); };
 for (const [n, r, re, m] of [[1, 430, /One stage cannot/, 'one stage'], [3, 400, /fewer/, 'three stages'], [bestN, bestR - 1, /89\.9 %, below/, '1 mm too small'], [bestN, bestR + 1, /smaller radius does too/, '1 mm too large'], [bestN, maxR + 1, /over the 480/, 'too fast'], [bestN, 0.383, /millimetres/, 'metres']]) { ok(re.test(await answer(n, r)), `answer ${m}: its own feedback`);
+  await pg.waitForTimeout(40); const box = n === bestN ? 'dar' : 'dan', mk = await pg.evaluate(() => [document.activeElement.id, ...[...document.querySelectorAll('#do form.final [aria-invalid="true"]')].map(x => x.id)].join());
+  ok(mk === `${box},${box}`, `answer ${m}: the box to change is marked and focused (${mk})`);
   const want = n < bestN ? maxR : r, got = await pg.evaluate(() => [document.querySelector('#do output').textContent, document.querySelector('#do .dpic svg').textContent]);
   if (want >= 1) ok(got.every(t => t.includes(`${want} mm`)), `answer ${m}: the read-out and the picture go to ${want} mm, the number in the feedback`); }
 ok((await answer(bestN, bestR)).startsWith(`Right: ${bestN} stages at ${bestR} mm`), `${bestN} stages at ${bestR} mm is right`);

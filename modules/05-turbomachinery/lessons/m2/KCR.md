@@ -11,3 +11,5 @@
 | m2-KCR-7 | player docs | State that a board's `eq` lists are joined by "=": two lists are two sides of one equation, not two rows. | Each m2 board is one true line. |
 | m2-KCR-8 | `docs/lessons/player/player.js` | Let a question step change its board after a right answer (for example `eqDone`), so a board can ask "ψ = ?" and then show the result. | The board states a true relation throughout; the "?" is in the picture, which resolves. |
 | m2-KCR-9 | `docs/lessons/player/player.js` | Let a `data-at` part appear without the orange highlight, for flow drawn in a temperature colour. | The gas dots keep their colour; the brief glow around them stays. |
+| m2-KCR-10 | `docs/lessons/player/unit.js` | After a miss in the Do, the shell marks and focuses the form's first box. With two boxes, let the unit say which one is wrong. | m2 moves the mark after the shell's timer. |
+| m2-KCR-11 | `docs/lessons/player/unit.css` | In the Do's read-out, passing rows get an outline and bold text and failing rows get neither, so the eye goes to what passes. Consider the reverse. | None; seen on the built page. |
