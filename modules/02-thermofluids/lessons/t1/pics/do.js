@@ -20,7 +20,7 @@ P.doModel = (wk, blank) => {   // blank: before the prediction, the limit and th
   return P.svg(430, 290, blank ? `Two days, ${f(T.T2C)} °C and ${f(T.hotC)} °C, against the disc limit of ${f(lim - T.K0)} °C.` : `Compressor exit at ${f(wk)} kJ/kg: standard day ${fc(ts)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${fc(th)} °C, ${okH ? 'under' : 'over'} the limit of ${f(lim - T.K0)} °C.`,
     `<line x1="4" y1="${Y(lim)}" x2="426" y2="${Y(lim)}" class="dash"/><text x="4" y="${(+Y(lim) - 10).toFixed(1)}" class="k sm">disc limit</text><text x="4" y="${(+Y(lim) + 22).toFixed(1)}" class="k sm">${f(lim - T.K0)} °C</text>
     ${col(170, T.T2, ts, okS, `${f(T.T2C)} °C day`)}${col(300, T.A.THOT, th, okH, `${f(T.hotC)} °C day`)}`,
-    { css: SHEET });
+    { css: SHEET }).replace(/<marker id="t1ah".*?<\/marker>/, '');   // no arrow here: the Watch's pictures keep the id to themselves
 };
 /* Practise: the problem's machine on the stage, symbols only (skill.stage, skills.js). comp: work in; cooled: work in, heat
    out; turb: work out; heat: heat in, no work; noz: the speed the air gains */

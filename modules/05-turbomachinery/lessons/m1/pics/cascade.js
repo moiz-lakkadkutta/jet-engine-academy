@@ -373,7 +373,7 @@ const end = ' text-anchor="end"';
   <g data-at="0">${U1}${tx('u1b', 'blade', ql, 240, 'blade', end)}${tx('u1t', 'blade', ql, 262, `U ${F(T.U)}`, end)}${tx('u1d', 'blade', ql, 284, 'm/s ↓', end)}</g>
   <g data-at="2">${ln('w1', 'rel', G.qu, LE)}${arc('b1a', 'rel', LE, 26, 180, 180 - T.b1, 'β₁', [LE[0] - 38, LE[1] + 26])}${tx('w1s', 'rel', 107, 300, 'W₁')}${tx('w1t', 'rel', rx, 226, `W₁ ${F(T.W1)} m/s`)}${tx('w1u', 'rel', rx, 250, `at β₁ ${F(T.b1)}°`)}${tx('mach', 'rel', rx, 280, `relative Mach ${f(T.Mrel, 2)}`)}</g>`, '', NMO); }
 { const y0 = TE[1] - 10, dx = 6;   // step 9: one blade, its speed on the left, the swirl it must leave at its trailing edge
-  P.cas9n = NAR(lab9, [-20, y0 - 22, 330, 132], NFS, `<path data-k="b2" class="bl" d="${B0.d}"/>
+  P.cas9n = NAR(lab9, [-20, y0 - 22, 364, 132], NFS, `<path data-k="b2" class="bl" d="${B0.d}"/>
   <text data-k="cap" x="-20" y="${n1(y0 - 6)}" class="cap">${CAP}</text>
   <g data-k="u1g" transform="rotate(0 ${pt(G.q)})">${ln('u1', 'blade', [G.q[0] + dx, y0 + 4], [G.q[0] + dx, y0 + 4 + T.U * s])}</g>${tx('u1b', 'blade', 84, y0 + 42, 'blade', end)}${tx('u1t', 'blade', 84, y0 + 64, `U ${F(T.U)}`, end)}${tx('u1d', 'blade', 84, y0 + 86, 'm/s ↓', end)}
   ${ASK}`); }
