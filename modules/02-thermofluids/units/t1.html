@@ -4382,7 +4382,7 @@ S['t1.power'] = {
       return { ctx: `A test-cell air heater delivers ${sig(P)} kW to a steady flow of air and warms it by ${sig(dT)} K. No work is done on the air. What mass flow of air is it heating? ${cpTxt}.`,
         givens: [['heat input', P, 'kW'], ['rise ΔT', dT, 'K'], ['cp', cp, 'J/(kg·K)']],
         steps: [{ label: 'Per kg', show: `cp × ΔT = ${sig(cp, 5)} × ${sig(dT)}`, v: cp * dT, unit: 'J/kg', tol: tc(cp * dT), traps: [[1000 * dT, CP1]] }, { label: 'Mass flow', show: `ṁ = ${sig(P)} × 1,000 W ÷ ${sig(cp * dT)} J/kg`, v: m, unit: 'kg/s', tol: tc(m) }],
-        ask: 'Mass flow ṁ', ans: m, unit: 'kg/s', tol: rel(m, 0.002),
+        ask: 'Mass flow ṁ', ans: m, unit: 'kg/s', tol: tc(m),
         traps: [[P / dT, CP1], [P / (cp * dT), 'The heat input was in kW: × 1,000 for watts.'], [P * 1000 * cp * dT, 'Divide the power by cp × ΔT, do not multiply.'], [P * 1000 / (CV * dT), 'That used cv. Flowing air takes cp.']],
         hints: ['Heat in = ṁ × cp × ΔT, the same first law as for work.', 'ṁ = P ÷ (cp × ΔT), with P in watts.'], sense: 'Each kilogram per second warmed by 100 K takes about 100 kW.' };
     }
@@ -4399,7 +4399,7 @@ S['t1.power'] = {
     const dT = Tout - Tin, Pw = m * cp * dT, div = unitP === 'MW' ? 1e6 : 1e3, ans = Pw / div, u = inC ? '°C' : 'K';
     return { ctx, givens: [['mass flow ṁ', m, 'kg/s'], ['in', Tin, u], ['out', Tout, u], ['cp', cp, 'J/(kg·K)']],
       steps: [{ label: 'Rise', show: `ΔT = ${sig(Tout)} − ${sig(Tin)}`, v: dT, unit: 'K' }, { label: 'Power', show: `P = ṁ × cp × ΔT = ${sig(m)} × ${sig(cp, 5)} × ${sig(dT)} ÷ ${unitP === 'MW' ? '10⁶ W/MW' : '1,000 W/kW'}`, v: ans, unit: unitP, tol: tc(ans) }],
-      ask: 'Power P', ans, unit: unitP, tol: rel(ans, 0.002),
+      ask: 'Power P', ans, unit: unitP, tol: tc(ans),
       traps: [[m * dT / (div / 1000), CP1], [ans * 1000, unitP === 'MW' ? 'That is in kW. Divide by 1,000 for MW.' : 'That is in W. Divide by 1,000 for kW.'], ...(unitP === 'MW' ? [[ans * 1e6, 'That is in W. Divide by 10⁶ for MW.']] : []), [m * cp * (Tout + (inC ? K0 : 0)) / div, 'That used the exit temperature alone. Power goes with the rise, out minus in.'], [m * CV * dT / div, 'That used cv. Flowing air takes cp.'], [cp * dT / div, 'That is the work for one kilogram. Multiply by the mass flow.']],
       hints: ['Power = mass flow × work per kilogram = ṁ × cp × ΔT.', `kg/s × J/(kg·K) × K = W. Then convert to ${unitP}.`], sense };
   }
@@ -4742,7 +4742,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };
   };
   const miss = (m, val, box = 'f') => { if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
-  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (st.closes = (st.closes || 0) + (m.free || m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val, say(`${m.msg} ${st.closes === 2 && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);
+  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (st.closes = (st.closes || 0) + (m.free || (m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val, say(`${m.msg} ${st.closes === 2 && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);
 
   const verdictThen = () => {
     fb.hidden = true; const mk = el.querySelector('.markall'); if (mk) mk.hidden = true;
@@ -4793,7 +4793,9 @@ function item(el, id, stage, done, meta, opts = {}) {
     const inp = $('form.final input'), raw = inp.value, seen = new Set((P.traps || []).map(t => t[1])), m = judgeNum(raw, P.ans, P.tol, lone ? [...(P.traps || []), ...(P.steps[n - 1].traps || []).filter(t => !seen.has(t[1]))] : P.traps, P.unit, true);
     if (!m) return verdictThen();
 
-    if (lone && !m.empty && !m.close && !m.trap && !m.unit && LP.nums(raw).some(v => Math.abs((P.absOK ? Math.abs(v) : v) - P.ans) <= Math.abs(P.ans) * 0.01)) m.close = true;
+    if (lone && !m.empty && !m.close && !m.trap && !m.unit && LP.nums(raw).some(v => Math.abs((P.absOK ? Math.abs(v) : v) - P.ans) <= Math.abs(P.ans) * 0.01)) {
+
+      const vs = LP.nums(raw), was = st.nears || []; m.close = true; m.near = vs.some(v => was.includes(v)) ? 'same' : 'new'; st.nears = [...was, ...vs]; }
     miss(m, raw, lone ? n - 1 : 'f');
     if (lone && (st.wrong || (st.closes || 0) >= 2)) stepsBack();
   };

@@ -21,7 +21,12 @@ const SHOTS = process.env.SHOTS || '';
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const b = await chromium.launch();
 
-/* the page at one skill, on its own, serving only the wanted type of problem */
+/* one figure of the answer, when that is a rounding near it but not right: what check 4 types. In the page and here */
+const ONE = (ans, tol) => { const t = +ans.toPrecision(1), d = Math.abs(t - ans); return d > tol && d < .02 * Math.abs(ans) ? String(t) : ''; };
+/* values within 1 % of the answer, outside the tolerance, that no named slip claims: what check 4b types, three of them */
+const NEAR = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => !(t[2] && t[2].soft)).map(t => t[0]); return [.9902, .993, .9958, 1.0042, 1.0071, 1.0097].map(f => +(P.ans * f).toPrecision(6)).filter(v => Math.abs(v - P.ans) > 1.05 * P.tol && !T.some(t => Math.abs(v - t) <= Math.abs(v - P.ans))).map(String); };
+/* the page at one skill, on its own, serving only the wanted type of problem, and only problems that every check below can use:
+   an answer with such a rounding and three such near values, and a named mistake far from it. A check that a draw could skip would hide a fault */
 async function open(u, id, kind, w, old) {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 600 ? 844 : 800 }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message)); await ctx.route(/^(https?|wss?):/, r => r.abort());
@@ -30,7 +35,7 @@ async function open(u, id, kind, w, old) {
     const mine = old ? { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 4, tries: 6, guided: 2, counted: 5, clean: 2, seen: [kind], owed: [kind], cleanK: [], missV: [], recent: [] } : { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 1, tries: 1, guided: 1, seen: [kind], cleanK: [] };
     localStorage.clear(); localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? mine : done])), done: {} })); }, [id, kind, old]);
   await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + '#theme=light'); await pg.waitForTimeout(150);
-  await pg.evaluate(([id, kind]) => { const S = window.JetSkills[id], g = S.gen; S.gen = (...a) => { let p; for (let k = 0; k < 400; k++) { p = g.apply(S, a); if (p.kind === kind) break; } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind]);
+  await pg.evaluate(([id, kind, one, near]) => { const S = window.JetSkills[id], g = S.gen, ONE = eval(one), NEAR = eval(near), fit = p => p.kind === kind && (p.steps.some(s => s.key) || (ONE(p.ans, p.tol) && NEAR(p).length >= 3 && (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)))); S.gen = (...a) => { let p; for (let k = 0; k < 5000; k++) { p = g.apply(S, a); if (fit(p)) break; } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind, String(ONE), String(NEAR)]);
   await pg.waitForTimeout(300); const start = pg.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) { await start.first().click(); await pg.waitForTimeout(200); } const nav = pg.locator(`button[data-s="${id}"]`); if (await nav.count()) { await nav.first().evaluate(e => e.click()); await pg.waitForTimeout(150); }
   return { ctx, pg, errs };
 }
@@ -64,7 +69,8 @@ async function one(u, k, w, first) {
   const verdicts = async js => { for (let j = 0; j < js.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${js[j]}"]`).click(); return see(); };
   /* 4: nothing typed, then one figure too few */
   await box().press('Enter'); s = await see(); ok(s.boxes === 1 && !s.bad, `${tag} an empty box brings no steps back`);
-  const two = (+s.ans.toPrecision(1)).toString(); if (Math.abs(+two - s.ans) > s.tol && Math.abs(+two - s.ans) < .02 * Math.abs(s.ans)) { s = await send(two); ok(s.boxes === 1 && !s.bad, `${tag} ${two} for ${s.ans}, a rounding, brings no steps back ("${s.fb.slice(0, 60)}")`); }
+  const two = ONE(s.ans, s.tol); ok(!!two, `${tag} a problem with a 1-figure rounding near its answer was drawn (${s.ans})`);
+  if (two) { s = await send(two); ok(s.boxes === 1 && !s.bad, `${tag} ${two} for ${s.ans}, a rounding, brings no steps back ("${s.fb.slice(0, 60)}")`); }
   /* 2 */
   s = await send(typed(s.ans)); if (s.judge.length) s = await verdicts(s.judge); ok(s.over && s.clean === 1 && s.streak === 2, `${tag} the right final answer finishes the problem, clean (over ${s.over}, clean ${s.clean}, streak ${s.streak}, "${s.fb.slice(0, 60)}")`);
   if (SHOTS && first) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-2-right.png` });
@@ -74,7 +80,7 @@ async function one(u, k, w, first) {
   ok(fresh === 1 && s.boxes === s.n && s.labels.length === s.n && s.labels.every((l, i) => l === s.steps[i].label), `${tag} a miss brings all ${s.n} steps back by name (${s.boxes} boxes; ${s.labels.join(', ')})`);
   ok(s.bad && s.fbIn && s.last === typed(slip[0]) && s.focus, `${tag} what was typed and its message stay with the last box, which keeps the focus (in the box's step ${s.fbIn}, "${s.last}", focus ${s.focus}, "${s.fb.slice(0, 70)}")`);
   ok(s.shown >= 2, `${tag} the steps that came back are on screen above the message, with the calculator open too (${s.shown} of ${s.n})`);
-  if (slip[1]) ok(s.fb.includes(plain(slip[1]).slice(0, 25)), `${tag} the mistake is still named ("${s.fb.slice(0, 80)}")`);
+  ok(slip[1] && s.fb.includes(plain(slip[1]).slice(0, 25)), `${tag} the mistake is still named ("${s.fb.slice(0, 80)}")`);
   if (SHOTS && first) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-3-missed.png` });
   { const c = pg.locator(P + '.panel.calc'); await c.locator('input').fill('6*7'); await c.locator('[data-k="="]').click(); await c.locator('[data-use]').click(); await pg.waitForTimeout(60); const v = await box().inputValue(); ok(v === '42', `${tag} the calculator opened before the miss still fills the answer box ("${v}")`); }
   { const f = pg.locator(P + '.chain li[data-i="0"] input'); await f.fill(typed(s.steps[0].v)); await f.press('Enter'); await pg.waitForTimeout(60); const t = await see(); ok(t.boxes === s.n - 1 && !t.over, `${tag} a step can be checked on its own (${t.boxes} boxes left)`); }
@@ -89,8 +95,7 @@ async function one(u, k, w, first) {
 async function near(u, k, w) {
   const tag = `${u.unit} ${w} ${k.id} ${k.kind}:`, P = '.u-part:not([hidden]) ';
   const run = async (what, pick, after) => { const x = await open(u, k.id, k.kind, w), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
-    /* values within 1 %, outside the tolerance, that no named slip claims */
-    const vals = await pg.evaluate(() => { const P = window.__practice.P, T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => !(t[2] && t[2].soft)).map(t => t[0]); return [.9902, .9915, .993, .9944, .9958, 1.0042, 1.0056, 1.0071, 1.0084, 1.0097].map(f => +(P.ans * f).toPrecision(6)).filter(v => Math.abs(v - P.ans) > 1.05 * P.tol && !T.some(t => Math.abs(v - t) <= Math.abs(v - P.ans))).map(String); });
+    const vals = await pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR));
     if (vals.length < 3) ok(false, `${tag} ${what}: three near values to type (${vals.join(', ')})`);
     else { const typedIn = pick(vals), at = []; let s; for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
     ok(!x.errs.length, `${tag} ${what}: no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close(); };
