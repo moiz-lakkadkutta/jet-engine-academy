@@ -48,5 +48,11 @@ const side = (x, y, k = 1, b = 1) => { const p = (a, h) => `${(x + a * k).toFixe
 const fan = (x, y, r, n = 18) => `<g transform="translate(${x} ${(+y).toFixed(1)})"><circle r="${(r + 4).toFixed(1)}" class="body"/>${Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n, q = (k, t) => `${(r * k * Math.cos(a + t)).toFixed(1)} ${(r * k * Math.sin(a + t)).toFixed(1)}`; return `<path d="M${q(.3, 0)}Q${q(.65, .02)} ${q(.97, .2)}" class="ln2"/>`; }).join('')}<circle r="${(r * .3).toFixed(1)}" class="mid"/></g>`;
 /* a fuel drop, tip up, h high */
 const drop = (x, y, h = 24) => `<path d="M${x} ${y}c${h * .1} ${h * .3} ${h * .38} ${h * .42} ${h * .38} ${h * .64}a${h * .38} ${h * .36} 0 0 1 ${-h * .76} 0c0 ${-h * .22} ${h * .28} ${-h * .34} ${h * .38} ${-h * .64}Z" class="solid"/>`;
-Object.assign(P, { INK, INK2, STAGE, STYLE, cue, txt, svg, arr, thrust, bar, side, fan, drop, f });
+/* a short phone (375 x 667, or any phone whose browser bars are shown) leaves the Watch a picture 280 px wide and only 66 px high beside a
+   board, 106 without one: four or six lines of 14 px. `short` draws for that, 1 unit = 1 px there (scaled by 4, so that the player's fixed
+   margin round a picture takes only 3 px). `phone` gives a taller phone the other drawing; it is asked at every step (lesson.js) */
+const SHORT = 'svg.c4.c4 .sh text{font-size:14px;stroke-width:3px}svg.c4.c4 .sh text.big{font-size:17px}svg.c4.c4 .sh .ln{stroke-width:1.7}svg.c4.c4 .sh :is(.ln2,.dash,.ax){stroke-width:1.2}svg.c4.c4 .sh .dash{stroke-dasharray:3 3}svg.c4.c4 .sh .thr{stroke-width:3.5}svg.c4.c4 .sh .body{stroke-width:1.3}svg.c4.c4 .sh .core{stroke-width:1.1}svg.c4.c4 .sh .pt{stroke-width:1.8}svg.c4.c4 .sh .air{stroke-width:1.5;stroke-dasharray:5 10}';
+const short = (h, label, body, o = {}) => svg(1120, 4 * h, label, `<g class="sh" transform="scale(4)">${body}</g>`, { ...o, css: SHORT + (o.css || '') });
+const phone = (tall, low) => (typeof innerHeight === 'number' && innerHeight >= 800 ? tall : low);
+Object.assign(P, { short, phone, INK, INK2, STAGE, STYLE, cue, txt, svg, arr, thrust, bar, side, fan, drop, f });
 })();

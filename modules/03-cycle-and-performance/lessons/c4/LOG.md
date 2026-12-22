@@ -14,7 +14,7 @@ Decisions beyond the brief:
 - TSFC on the unit's boards is in g/(kN·s); the pound unit appears in one Watch step and two practice types.
 - There is no “keep 4 figures” message. c4's tolerances take 3-figure working by every taught route, exam depth too, and a draw where they could not is drawn again. `test/routes.mjs` tries the routes; `test/marking.mjs` fails if any problem carries the message.
 - Merged lane/p2a 65daa5c (the final player of #67). The player hides unanswered answers itself, so c4 has no rule of its own; Chrome's raw tree holds none of the 7 before the answer and all 7 after it, on the built page at 390 and 1280 (`test/hidden.mjs`).
-- One phone drawing (`picNarrow`) is left, for step 3; the other steps have one drawing for every screen (panel #2).
+- Step 3 has its own drawing for a tall phone; every phone under 800 px high gets the short drawings (below).
 - Merged lane/p2a 5815e72 (the player moved to `kit/lesson/`); four paths in c4 changed. Gate counts for the final commit are in the build agent's report.
 
 Referee report on e0f34a0 (all numbers match; 5 Medium, 11 Low):
@@ -37,7 +37,7 @@ Referee report on e0f34a0 (all numbers match; 5 Medium, 11 Low):
 
 Panel round 1 on 30201f6 (0 Blocker, 4 High, 33 Medium, 24 Low). One line for each finding. KCR = asked for in `KCR.md`, the player's part.
 - 1 (High) fixed in part, KCR-9: each number skill has 3 types instead of 4 or 5 (about 6 problems, not 8); the line above Practise says one skill is enough for today and progress is saved.
-- 2 (High) fixed, KCR-8: steps 4 and 6 to 12 redrawn, one drawing for every screen; `test/labels.mjs` finds 0 hidden labels in every step at 640 × 400, 390 × 844 and 1280 × 800, before and after the answer.
+- 2 (High) fixed, KCR-8: steps 4 and 6 to 12 redrawn, one drawing for every screen but a short phone (below); `test/labels.mjs` finds 0 hidden labels in every step, before and after the answer.
 - 3 (High) fixed: part 5, exam depth, optional, `c4.exam` (jet to trip fuel) and `c4.range` (Breguet). It does not count for mastery.
 - 4 (High) fixed: step 4 says the number turns grams per kilonewton second into pounds per pound of thrust per hour. By hand: 3,600 × 9.80665 ÷ 1,000,000 = 0.035304. The extra text, key and picture say the same; the referee has a second route.
 - 5 KCR-10. 6 fixed: a picture step of the wind left behind (step 10) comes before the formula (step 11). The Watch has 13 steps.
@@ -72,3 +72,7 @@ Merged main 1b58a89 (the player update, PR #79):
 - Every picture has its own SVG ids (`own` in `pics/common.js`).
 - The first TSFC problem (worked) and the one after it have no second question, so the first right answer is followed by “Right” and Next problem (Stage check).
 - `key: true` stands on the four results of `c4.exam`, the only problem that asks for several.
+
+Merged main 2068ef4 (the exam stage, smaller pages):
+- On a short phone the Watch leaves a picture 73 to 88 px beside a board and 113 to 150 px without one. At 375 × 667, 360 × 640 and 320 × 640 that hid, moved or overlapped labels in 11 of 13 steps (123 faults). Steps 1 to 9, 11 and 12 now have a short, wide drawing there (`short` and `phone` in `pics/common.js`), on the same cues and with the same words.
+- `test/labels.mjs` now also fails on a label moved from its place and on two labels that overlap. It checks the Watch at 8 sizes, and the home, Review, Practise and Do at 13, down to 320 px and in the narrow desktop columns (900 to 1,366 px).
