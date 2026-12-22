@@ -67,7 +67,7 @@ async function sentence(u, k, w, h, theme, first) {
     const box = () => pg.locator(P + '.item form.num-row input:visible').last();
     const look = async () => ({ ...await pg.evaluate(SEE), ...await pg.evaluate(t => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), fb = it.querySelector('.fb'), clear = e => { const r = e.getBoundingClientRect(), S = document.querySelector('#u-scroll').getBoundingClientRect(), g = document.querySelector('#u-seg').offsetHeight; return r.top >= S.top + g - 1 && r.bottom <= Math.min(S.bottom, innerHeight) + 1; };
       const all = [...it.querySelectorAll('*')].filter(e => ![...e.children].some(c => c.textContent.includes(t)) && e.textContent.includes(t) && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().height > 8 && !e.closest('.vh')), a = document.activeElement, by = a && (a.getAttribute('aria-describedby') || '').split(' ').map(i => document.getElementById(i)).filter(Boolean).map(e => e.textContent).join(' ');
-      return { seen: all.length, exact: all.every(e => e.textContent.trim() === t), size: all.length ? parseFloat(getComputedStyle(all[0]).fontSize) : 0, clear: all.length ? clear(all[0]) : false, below: all.length ? all[0].getBoundingClientRect().top >= fb.getBoundingClientRect().bottom - 1 : false, said: window.__said, twice: !!by && by.includes(t) }; }, BACK) });
+      return { seen: all.length, exact: all.every(e => e.textContent.trim() === t), size: all.length ? parseFloat(getComputedStyle(all[0]).fontSize) : 0, clear: all.length ? clear(all[0]) : false, boxClear: clear([...it.querySelectorAll('form.num-row input')].filter(e => e.offsetParent && !e.closest('.panel')).pop()), below: all.length ? all[0].getBoundingClientRect().top >= fb.getBoundingClientRect().bottom - 1 : false, said: window.__said, twice: !!by && by.includes(t) }; }, BACK) });
     return { x, pg, look, send: async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(120); return look(); } }; };
   let o = await at(), s = await o.look(); const why = q => `seen ${q.seen}, announced ${q.said}`;
   if (s.kind !== k.kind || (k.multi && s.boxes !== 1)) { ok(false, `${tag} the page shows this type of problem with one box (${s.kind}, ${s.boxes})`); await o.x.ctx.close(); return; }
@@ -78,14 +78,14 @@ async function sentence(u, k, w, h, theme, first) {
   ok(s.boxes === s.n && s.seen === 1 && s.exact && s.size >= 14, `${tag} a miss brings the steps back and the sentence says so, once, as written (${why(s)}, exact ${s.exact}, ${s.size} px)`);
   ok(s.said === 1 && !s.twice, `${tag} it is announced once, and not read again with the box (announced ${s.said}, in the box's description ${s.twice})`);
   ok(s.bad && /^Not yet\./.test(s.fb) && s.fb.includes(plain(slip[1]).slice(0, 25)) && !s.fb.includes(BACK) && s.below, `${tag} the feedback and its named slip stay as they were, above it ("${s.fb.slice(0, 80)}", below ${s.below})`);
-  ok(s.clear, `${tag} it is on screen`);
+  ok(s.clear, `${tag} it is on screen`); ok(s.boxClear, `${tag} the answer box is on screen with it`);
   if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-back.png` });
   s = await o.send(typed(s.ans * 1.61)); ok(s.bad && !s.seen && s.said === 1, `${tag} a second miss, with the steps already open: no sentence (${why(s)})`);
   await o.x.ctx.close();
   if (!can('near')) return;
   /* a second near value also brings the steps back, and is no miss */
   o = await at(); const v = await o.pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR)); s = await o.send(v[0]); if (s.boxes === 1) s = await o.send(v[1]);
-  ok(s.boxes === s.n && !s.bad && /look for a small mistake/.test(s.fb) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}; "${s.fb.slice(0, 90)}")`);
+  ok(s.boxes === s.n && !s.bad && /look for a small mistake/.test(s.fb) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
   if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-near.png` });
   await o.x.ctx.close();
   if (theme === 'dark') return;   // the rest does not depend on the theme

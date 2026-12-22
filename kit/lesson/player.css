@@ -1,3 +1,5 @@
+/* a character the monospace face does not have (ṁ, ₐ) comes from the text face, on every device alike: kit/lesson/test/glyphs.mjs */
+:root{--f-mono:"JetBrains Mono","Inter Tight",ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
   [hidden]{display:none!important}   /* K3: hidden always wins over a display rule, so a hidden line ("Next review: .") never shows */
   html{height:100%}
