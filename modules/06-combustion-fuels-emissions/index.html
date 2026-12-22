@@ -3364,6 +3364,8 @@ B.labels = {
     }
     const S = B.stage; if (!S || !this.items.length) { const ld = document.getElementById('leaders'); if (ld && ld.innerHTML) ld.innerHTML = ''; return; }
     const fr = B.freeRect(), placed = [];
+    const ec = document.getElementById('exitCounter');   /* the exit counter sits on the stage: a label never covers it */
+    if (ec && ec.classList.contains('on') && ec.offsetWidth) { const r = ec.getBoundingClientRect(), o = document.getElementById('labels').getBoundingClientRect(); placed.push({ x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }); }
     let lines = '';
     const order = this.items.slice().sort((a, b) => (b.pri || 0) - (a.pri || 0));
     let shownText = 0;
@@ -3385,7 +3387,7 @@ B.labels = {
       if (!box || (!quiet && it.pin && shownText >= 6 && !it.quiet)) { if (it.last !== 'h') { it.el.style.visibility = 'hidden'; it.last = 'h'; } continue; }
       placed.push(box); if (!quiet) shownText++;
       const key = (box.x | 0) + ',' + (box.y | 0) + (quiet ? 'q' : '');
-      if (force || key !== it.last) { it.el.style.visibility = 'visible'; it.el.style.transform = 'none'; it.el.style.left = box.x + 'px'; it.el.style.top = box.y + 'px'; it.el.classList.toggle('dot', quiet); it.last = key; }
+      if (force || key !== it.last) { it.el.style.visibility = 'visible'; it.el.style.transform = 'none'; it.el.style.left = box.x + 'px'; it.el.style.top = box.y + 'px'; it.el.classList.toggle('dot', !!quiet); it.last = key; }   /* !!: toggle(x, undefined) flips the class on every forced update */
       if (!quiet) lines += `<polyline points="${p.x},${p.y} ${box.x + w / 2},${box.y + (box.y > p.y ? 0 : h)}"/><circle cx="${p.x}" cy="${p.y}" r="3"/>`;
     }
     const ld = document.getElementById('leaders'); if (ld.innerHTML !== lines) ld.innerHTML = lines;
