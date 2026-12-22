@@ -3,7 +3,10 @@
    callback the page queues. A frame is the set of callbacks the browser runs with one timestamp.
 
    It fails on the first of:
-     dup      the same callback function runs twice with one frame timestamp (a loop queued twice: module 07's bug)
+     dup      the same callback function runs while another request of it is still pending: it was queued a second
+              time before the first request ran (a loop queued twice: module 07's bug). One chain that requests itself
+              inside each run is never pending twice, even when the browser gives two successive frames one
+              timestamp (headless Chrome does during load), so that passes.
      growth   after the first `warm` frames, the callbacks in one frame exceed 2 x the steady count (the most seen in
               the first `warm` frames), or rise above it on 3 frames in a row, each more than the last
               (a closure fork, requestAnimationFrame(() => loop()) queued twice, makes new functions each frame,
@@ -28,13 +31,13 @@ function installLoopProbe(win, opts) {
     st.prev = c.n; st.cur = null;
   }
   function failWith(kind, detail) { if (!st.fail) st.fail = { kind: kind, frame: st.frames + 1, detail: detail }; }
-  function record(cb, ts) {
+  function record(cb, ts, twin) {
     callbacks++;
     if (st.done || st.fail) return;
-    if (!st.cur || st.cur.ts !== ts) { closeFrame(); if (st.done) return; st.cur = { ts: ts, fns: new Set(), n: 0 }; }
+    if (!st.cur || st.cur.ts !== ts) { closeFrame(); if (st.done) return; st.cur = { ts: ts, n: 0 }; }
     var c = st.cur;
-    if (c.fns.has(cb)) failWith('dup', 'callback ' + (cb.name || '(anonymous)') + ' ran twice at t=' + ts);
-    c.fns.add(cb); c.n++;
+    if (twin) failWith('dup', 'callback ' + (cb.name || '(anonymous)') + ' queued twice: request ' + twin.other + ' was still pending when request ' + twin.self + ' ran at t=' + ts);
+    c.n++;
     if (c.n > CAP) failWith('runaway', c.n + ' callbacks in one frame (cap ' + CAP + ')');
     if (st.frames >= WARM) {
       var steady = Math.max(1, st.steady);
@@ -50,17 +53,22 @@ function installLoopProbe(win, opts) {
     if (c.n > Math.max(1, st.steady) && prev != null && c.n > prev) st.rising++; else st.rising = 0;
     if (st.rising >= 3) failWith('growth', 'callbacks per frame rose 3 frames in a row to ' + c.n + ', steady count ' + st.steady);
   };
-  var pending = new Set(), nativeCancel = win.cancelAnimationFrame ? win.cancelAnimationFrame.bind(win) : null;
+  /* pending: native id -> { cb, seq }, every request not yet run or cancelled; seq numbers requests in order */
+  var pending = new Map(), seq = 0, nativeCancel = win.cancelAnimationFrame ? win.cancelAnimationFrame.bind(win) : null;
   win.requestAnimationFrame = function (cb) {
     if (st.fail) return 0;
+    var me = { cb: cb, seq: ++seq };
     var id = nativeRaf(function (ts) {
       pending.delete(id);
       if (st.fail) return;
-      record(cb, ts);
+      /* another request of this function still pending: both were queued at once */
+      var twin = null;
+      pending.forEach(function (p) { if (!twin && p.cb === cb) twin = { self: me.seq, other: p.seq }; });
+      record(cb, ts, twin);
       if (st.fail) return;
       return cb(ts);
     });
-    pending.add(id);
+    pending.set(id, me);
     return id;
   };
   if (nativeCancel) win.cancelAnimationFrame = function (id) { pending.delete(id); return nativeCancel(id); };
