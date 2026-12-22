@@ -2,7 +2,7 @@
    nobody has read), the guess, and the end card (the slope turns the tank into the flow, the area turns it back). */
 (function () {
 'use strict';
-const F = window.F2, P = window.F2P, { T, L, G, mark, now, done, dial, ang, DIALCSS, plane, svg, TANK, f, r1 } = P;
+const F = window.F2, P = window.F2P, { T, L, G, now, done, dial, ang, DIALCSS, plane, svg, TANK, f, r1 } = P;
 const W = 440, KG = v => `${f(v)} kg`;
 const FLOW = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 3, major: [[0, '0'], [1, '1'], [2, '2'], [3, '3']], minor: 5, title: 'kg/s', value, cls });
 
@@ -15,9 +15,9 @@ const t1 = TANK(102, 208, 76, 1, 'tk'), half = ang(t1, F.share4), f1 = { ...FLOW
 const LOOP = [[12, 74, 16, 0], [30, 46, 22, 150], [58, 60, 18, 300], [80, 38, 24, 60]];   // y, length, seconds for one pass, start
 const streaks = LOOP.map(([y, len, s, o]) => `<path d="M0 ${y}H${W}" class="wisp" style="stroke-dasharray:${len} ${W - len};--o:${o}px;--w:${W}px;animation-duration:${s}s"/>`).join('');
 P.hook = svg(W, 318, `An airliner leaves the runway with its tank gauge full, ${KG(F.A.FUEL)}. Four hours later, in cruise, the gauge reads half. A pipe takes the fuel through a flow meter that has no needle: how fast was the engine burning at take-off?`,
-  `${mark(1)}<g class="t4">${streaks}</g><g class="t0"><path d="M4 106H200" class="ln" style="stroke-width:4"/><path d="M20 106H186" class="gh" style="stroke:var(--stage)"/></g>
+  `<g class="t4">${streaks}</g><g class="t0"><path d="M4 106H200" class="ln" style="stroke-width:4"/><path d="M20 106H186" class="gh" style="stroke:var(--stage)"/></g>
   <g class="pl"><g class="ride">${plane(.98)}</g></g>
-  <g class="t4">${T(220, 116, '4 hours later', 'n b', 'middle')}</g>
+  ${G(`<g class="t4">${T(220, 116, '4 hours later', 'n b', 'middle')}</g>`, 1, 1, ' class="s1"')}
   ${dial(t1)}<g class="t0">${T(102, 310, KG(F.A.FUEL), 'mid', 'middle')}</g>`
   + G(`<path d="M182 208H258" class="pipe"/><path d="M182 208H258" class="fuel"/>${dial(f1)}<text x="338" y="228" text-anchor="middle" class="qm">?</text>${T(338, 310, 'flow at take-off', 'k', 'middle')}`, 2),
   { css: `${DIALCSS}svg.f2p .pl{transform:translate(92px,82px);transition:transform 2.6s cubic-bezier(.4,0,.2,1)}svg.f2p:has(.s1.at) .pl{transform:translate(220px,46px)}svg.f2p:has(.s1.at) .nd.tk{--a:${r1(half)}deg !important}svg.f2p .t4{opacity:0}svg.f2p:has(.s1.at) .t4{opacity:1;transition:opacity .8s 1.2s}svg.f2p:has(.s1.at) .t0{opacity:0;transition:opacity .4s}svg.f2p text.qm,.pic svg.f2p text.qm{font:600 58px var(--f-mono,monospace)}

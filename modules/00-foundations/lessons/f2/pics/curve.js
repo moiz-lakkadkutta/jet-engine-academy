@@ -32,9 +32,9 @@ const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${
 { const p = plot({ x0: 34, y0: 210, w: 392, h: 176, xm: F.tC, ym: F.burned(F.tC) }), mid = r1(p.Y(F.burned(F.tC) / 2)), xt = p.X(F.A.T_TO);
   const line = `<path d="${p.path(F.burned, 0, F.A.T_TO, 2)}${p.path(F.burned, F.A.T_TO, F.tC, 60).replace(/^M/, 'L')}"`;
   P.flip = svg(W, 248, `Fuel left falls through take-off and climb. Turned over, the same curve is fuel burned, rising from 0 to ${f(F.burned(F.tC))} kg: a straight line in the take-off run, then a curve that bends over in the climb.`,
-    `${mark(2, 4, 5)}${p.axes}${p.xt(F.tC, `${F.tC / 60} min`, 'end')}
+    `${mark(4, 5)}${p.axes}${p.xt(F.tC, `${F.tC / 60} min`, 'end')}
     <g class="gl">${line} class="gh" transform="translate(0 ${2 * mid}) scale(1 -1)"/>${T(146, 172, 'fuel left', 'k')}</g>
-    <g class="turn">${line} class="cv"/></g><g class="nm">${T(252, 58, 'fuel burned', 'n b', 'end')}</g>`
+    <g class="turn">${line} class="cv"/></g>${G(`<g class="nm">${T(252, 58, 'fuel burned', 'n b', 'end')}</g>`, 2, 2, ' class="s2"')}`
     + G(`<path d="${p.path(F.burned, 0, F.A.T_TO, 2)}" class="cv" style="stroke-width:7"/><g class="w4">${T(xt + 16, 199, 'take-off: straight', 'n')}</g>`, 4)
     + G(`<path d="${p.path(F.burned, F.A.T_TO, F.tC, 60)}" class="cv" style="stroke-width:6"/>${T(290, 112, 'climb: it bends', 'n')}`, 5),
     { css: `svg.f2p .turn{transform-box:view-box;transform-origin:0 ${mid}px;transform:scaleY(-1);transition:transform 1.6s cubic-bezier(.5,0,.2,1)}svg.f2p:has(.s2.at) .turn{transform:none}svg.f2p .nm{opacity:0}svg.f2p:has(.s2.at) .nm{opacity:1;transition:opacity .4s 1.2s}svg.f2p .gl{opacity:0}svg.f2p:has(.s2.at) .gl{opacity:.75}svg.f2p:has(.s4.at) .gl text,svg.f2p:has(.s5.at) .w4{opacity:0;transition:opacity .4s}` }); }

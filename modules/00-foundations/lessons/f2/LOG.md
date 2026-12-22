@@ -1,23 +1,10 @@
 # f2 · build log
 
-Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/lane/p2a` merged at `b3f5f63`.
+Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/lane/p2a` merged at `65daa5c`.
 
 ## Checks on the final state
 
-| Check | Result |
-|---|---|
-| `docs/lessons/check.mjs` | 0 failures |
-| `test/skills.mjs` (3,000 draws a skill) | 196,356 passed, 0 failed |
-| `test/routes.mjs` (20,000 draws a skill) | 4,362,500 right answers and 1,088,100 wrong ones typed, 52,436 boxes given 3 figures, 0 judged wrongly |
-| `test/referee.mjs` | all match |
-| `test/unit-page.mjs` at 390 and 1280 | 27 passed, 0 failed each |
-| `test/keyboard.mjs` at 390 and 1280 | source pages 51 passed each, `--built` 49 each (it has three start buttons fewer), 0 failed |
-| `test/cues.mjs` | 125 passed, 0 failed |
-| `test/keys.mjs` (built page, both widths) | 211 passed, 0 failed |
-| `test/stage.mjs` (built page, captions on) at 390 and 1280 | 76 passed, 0 failed each |
-| `tools/qa/qa.mjs lessons --unit f2` at 390 and 1280 | 4 passed, 0 failed each (golden journey 33 passed, 0 failed, 2 pending each) |
-| `tools/lane-diff.mjs --base origin/lane/p2a --unit f2` | 25 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
-| `tools/test.mjs` | 43 checks ok, 0 failed |
+@@TABLE@@
 
 Each test takes its own free port, so they can run side by side. `QA_VIEWPORT=390` or `1280` runs `stage.mjs` at one width.
 
@@ -70,7 +57,9 @@ The take-off and cruise flows are the reference engine's (JetRef). The climb's l
 4. **One label size** through the morphs, 14 px at 390. The end card is a cut; its labels are larger.
 
 5. **No line through a word.** `stage.mjs` now measures the ink of each word, not its line box, and counts the width of the line. That found "kg/s" on the step 15 axis, and seven more labels in steps 3 to 7; all moved.
-6. **Each reading by its own point** (step 4), and in the Do home is a post, with the dry point drawn to scale and its distance printed: "dry 205 km from home".
+6. **Each reading by its own point** (step 4), and in the Do home is a post, with the dry point drawn to scale, not exaggerated, and its distance printed: "dry 205 km from home".
+7. **From the home by clicks.** Every arrowhead is drawn, a hidden answer is not in Chrome's accessibility tree, and the message after a wrong answer is on the screen.
+8. **Reduced motion.** Every cued sentence has a drawn part that gets the ring. Step 1's first and step 5's second had none.
 
 The opening picture loops on the unit home by itself: cloud streaks, a gentle ride, fuel running through the pipe. No seam; still and whole under reduced motion.
 
