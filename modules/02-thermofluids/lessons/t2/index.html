@@ -226,7 +226,7 @@
       <form class="num-row predict"><label for="dpred">Your prediction of the best Tb =</label> <input id="dpred" inputmode="decimal" aria-describedby="dfbp"> <span>K</span> <button class="btn primary" type="submit">Save my prediction</button></form>
       <div class="fbp" id="dfbp" aria-live="polite"></div>
       <div class="model" hidden>
-        <div class="slider"><label for="dsl">Boiler temperature Tb</label> <button type="button" class="mini" data-d="-50" aria-label="50 K cooler">−50</button><button type="button" class="mini" data-d="-10" aria-label="10 K cooler">−10</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="${STEP}" value="${LO}"><button type="button" class="mini" data-d="10" aria-label="10 K hotter">+10</button><button type="button" class="mini" data-d="50" aria-label="50 K hotter">+50</button> <output for="dsl"></output></div>
+        <div class="slider"><label for="dsl">Boiler temperature Tb</label> <button type="button" class="mini" data-d="-10" aria-label="100 K cooler">−100</button><button type="button" class="mini" data-d="-1" aria-label="10 K cooler">−10</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="${STEP}" value="${LO}"><button type="button" class="mini" data-d="1" aria-label="10 K hotter">+10</button><button type="button" class="mini" data-d="10" aria-label="100 K hotter">+100</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum" aria-live="polite"></p>
         <form class="num-row final"><label for="dans">Best boiler temperature Tb =</label> <input id="dans" inputmode="decimal" aria-describedby="dfb"> <span>K</span> <button class="btn primary" type="submit">Check</button></form>
@@ -236,13 +236,15 @@
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb'), clamp = x => Math.min(HI, Math.max(LO, x));
     let pred = null, sumT = 0;
     const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-    const draw = () => { const x = +rng.value, m = model(x);
-      out.textContent = `${f(x)} K · ${f(T.won(x), 1)} kJ/kg of work`; rng.setAttribute('aria-valuetext', `${f(x)} K: ${m.summary}`);
+    const draw = (at = +rng.value) => { const x = at, m = model(x);
+      const mine = T.won(pred), w1 = v => Math.round(v * 10), v1 = w1(T.won(x)) - w1(mine);   // the verdict beside the slider: against the learner's own prediction, so it never gives the best point away
+      const vs = `${v1 > 0 ? '✓ more than' : v1 < 0 ? '✗ less than' : 'the same as'} your ${f(mine, 1)}`;
+      out.textContent = `${f(x)} K`; q('.live').textContent = `${f(T.won(x), 1)} kJ/kg: ${vs}`; rng.setAttribute('aria-valuetext', `${f(x)} K: ${m.summary} That is ${vs.replace(/^. (?=more|less)/, '')}.`);
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u]) => `<div class="rd"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `At ${f(x)} K, ${m.summary}`; }, 600); };
-    rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = clamp(+rng.value + (e.key === 'PageUp' ? 50 : -50)); draw(); });
-    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
-    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = clamp(+rng.value + +b.dataset.d); draw(); });
+    rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = clamp(+rng.value + (e.key === 'PageUp' ? 100 : -100)); draw(); });
+    rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = clamp(+rng.value + STEP * +b.dataset.d); draw(); });
     /* one graded hand step: a labelled box, the right value, the named mistakes, and what to do next */
     const hand = o => { const fm = document.createElement('form'); fm.className = 'num-row ' + o.id; fm.innerHTML = `<label for="${o.id}">${o.label}</label> <input id="${o.id}" inputmode="decimal" aria-describedby="${o.id}fb"> <span>${o.unit}</span> <button class="btn primary" type="submit">Check</button>`;
       const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); q('.fbp').append(fm, p);
@@ -292,6 +294,7 @@
       else if (v < LO || v > HI) bad(`<strong>Not yet.</strong> The model runs from ${f(LO)} to ${f(HI)} K. Find where the work is largest.`);
       else if (Math.abs(v - ANS) <= 15) bad('<strong>Very close.</strong> The work changes little here: compare it to one decimal, one step at a time.');
       else bad(`<strong>Not yet.</strong> At ${f(v)} K the boiler ${v < ANS ? 'catches a lot of heat, but it is too close to the outside air: only a small share becomes work. Try hotter.' : 'turns a big share into work, but it catches too little heat. Try cooler.'}`);
+      if (Number.isFinite(v) && v >= LO && v <= HI && Math.abs(v - ANS) > 2) { rng.value = v; draw(v); }   // the picture shows the temperature the feedback talks about
       requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
     };
     q('#dpred').focus();

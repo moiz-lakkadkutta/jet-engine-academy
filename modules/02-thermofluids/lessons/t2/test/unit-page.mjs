@@ -2,7 +2,8 @@
 // design task and the Watch's questions.   node modules/02-thermofluids/lessons/t2/test/unit-page.mjs
 // Loads the pages by file URL (no server, no port). The lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes
 // QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS.
-import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, open, ROOT, UNIT } from './serve.mjs';
 const BASE = pathToFileURL(ROOT).href + '/';
 const VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[process.env.QA_VIEWPORT || '1280'];
@@ -47,8 +48,8 @@ try {
   await type((T.c * (1 - 288.15 / 800)).toFixed(1)); ok((await txt('#dworkfb')).includes('boiler’s temperature'), 'design task: the exhaust’s temperature as the hot side is named');
   await type(T.w.toFixed(1)); ok(await foc('dsl') && await pg.isVisible('#do .model'), 'design task: work right by hand, model open, focus on the slider');
   ok(await pg.inputValue('#dsl') === '600', 'design task: the model starts at the prediction');
-  await pg.keyboard.press('PageDown'); ok(await pg.inputValue('#dsl') === '550', 'design task: Page Down moves 50 K');
-  let last = 0, best = 0; for (let t = 550; t >= 430; t -= 10) { const w = +(await txt('#do output')).match(/· ([\d.]+) kJ/)[1]; if (w > last) { last = w; best = t; } await pg.keyboard.press('ArrowLeft'); }
+  await pg.keyboard.press('PageDown'); ok(await pg.inputValue('#dsl') === '500', 'design task: Page Down moves 100 K');
+  let last = 0, best = 0; for (let t = 500; t >= 430; t -= 10) { const w = +(await txt('#do .live')).match(/^([\d.]+) kJ/)[1]; if (w > last) { last = w; best = t; } await pg.keyboard.press('ArrowLeft'); }
   ok(best === T.best && String(last) === T.wBest, `design task: the readout peaks once, at ${best} K with ${last} kJ/kg`);
   await pg.focus('#dans'); await type(490); ok((await txt('#dfb')).startsWith('Very close.'), 'design task: one step away is "Very close", not passed');
   await pg.fill('#dans', ''); await type(700); ok((await txt('#dfb')).includes('Try cooler'), 'design task: too hot is told why');
@@ -79,4 +80,6 @@ try {
   await shot(w, 'watch'); await c2.close();
 } catch (e) { fails++; console.log('FAIL (the test threw) ' + String(e.message).split('\n')[0]); }
 await b.close();
+/* the built look (test/stage.mjs): answers on the board, labels, the design task's picture */
+{ const r = spawnSync(process.execPath, [fileURLToPath(new URL('./stage.mjs', import.meta.url))], { encoding: 'utf8', env: { ...process.env, QA_VIEWPORT: process.env.QA_VIEWPORT || '1280' } }); if (r.status !== 0) console.log(r.stdout + r.stderr); ok(r.status === 0, 'built look: ' + (r.stdout.trim().split('\n').pop() || 'no output')); }
 console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);

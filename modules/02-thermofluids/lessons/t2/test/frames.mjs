@@ -1,4 +1,4 @@
-// t2 gate frames: node modules/02-thermofluids/lessons/t2/test/frames.mjs [folder]   (default: a new temporary folder; a dozen are kept in ../frames/)
+// t2 gate frames: node modules/02-thermofluids/lessons/t2/test/frames.mjs [folder]   (default: a new temporary folder; the kept ones in ../frames/ are of the built page, from stage.mjs)
 // The unit page and Watch steps at 390 and 1280 px, light and dark; a step under reduced motion (the build held at its
 // sentence); answered questions; the design task's hand steps, model and pass.
 import { mkdirSync, mkdtempSync } from "node:fs";
