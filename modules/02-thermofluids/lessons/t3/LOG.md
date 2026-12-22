@@ -47,8 +47,8 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 
 ## Referee round 1 (track-b/t3-referee.md): all 6 Medium and 11 Low fixed
 
-- M3 is fixed by drawing again, not by a soft message: no right 3-figure working is refused any more. Brakes: the tolerance went from 3 to 2.1 %, so that air's R (3.4 % away) is refused and named.
-- M1: nitrogen is out of t3.gamma. Half of the γ and cp problems are named gases, mostly carbon dioxide at 300 to 600 K (its cp climbs, so the problems differ), then helium and argon.
+- M3 is fixed by drawing again, not by a soft message: none of the 3-figure routes in test/routes.mjs is refused any more. Brakes: the tolerance went from 3 to 2.1 %, so that air's R (3.4 % away) is refused and named.
+- M1: nitrogen is out of t3.gamma. Half of the γ and cp problems are named gases, mostly carbon dioxide at 300 to 900 K (its cp climbs, so the problems differ; NIST WebBook, Shomate coefficients checked 2026-12-23), then helium and argon.
 - The exit question is Watch step 9: the air density at ESN 011's cruise altitude, 0.380 kg/m³. The Do's closing question ("why does the air get thinner after row 3?") has no other name.
 
 ## Kit change requests

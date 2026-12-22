@@ -89,7 +89,7 @@ S['t3.state'] = {
           { label: 'Mass let out', show: `m₁ − m₂ = ${n5(m)} − ${n5(m2)}`, v, unit: 'kg', tol: tb }],
         ask: 'Mass let out', ans: v, unit: 'kg', tol: tb, multi: true,
         traps: [[m2, 'That is the mass left in the tyre. Subtract it from the mass at the start.'], [m, 'That is the mass at the start. How much is left when the gauge is back?'], [m * (B / A - 1), 'That compares with the hot mass. The tyre started with m₁ and ended with m₁ × T₁ ÷ T₂.'], [v * Rg / RG, WRONGR], [v * g / P, GAUGE], [P * 1000 * V / Rg * (1 / c1 - 1 / c2), CELS], [v / 1000, KPA]],
-        hints: ['Find the mass twice with m = pV ÷ (RT): cold, and hot at the same gauge reading.', 'Same pressure and volume, but hotter: m₂ = m₁ × T₁ ÷ T₂.'], sense: 'About 0.3 to 1.8 kg, a sixth to a quarter of the gas. Once cold, that tyre is far too soft. So crews set the pressure cold. Real nitrogen: about 3 % more.' };
+        hints: ['Find the mass twice with m = pV ÷ (RT): cold, and hot at the same gauge reading.', 'Same pressure and volume, but hotter: m₂ = m₁ × T₁ ÷ T₂.'], sense: 'About 0.29 to 1.8 kg, a sixth to a quarter of the gas. Once cold, that tyre is far too soft. So crews set the pressure cold. Real nitrogen: about 3 % more.' };
     }
     const cold = k === 'cold', g = cold ? span(r, 220, 260, 5) : span(r, 600, 900, 10), c1 = span(r, 18, 28, 1);
     if (cold) {
@@ -148,7 +148,7 @@ S['t3.rho'] = {
    temperature (NIST WebBook, Shomate equation, 298 to 1,200 K), so its problems differ; burnt gas has almost air's R, so it does not test R */
 const GAS = [['helium', 5193, 2077], ['argon', 520.3, 208.1], ['carbon dioxide', 844, 188.9], ['methane', 2232, 518.3]];
 const co2 = T => { const t = T / 1000; return Math.round((24.99735 + 55.18696 * t - 33.69137 * t * t + 7.948387 * t ** 3 - 0.136638 / (t * t)) / 0.04401); };
-const named = r => { const u = r(); if (u < 0.12) return [...GAS[u < 0.06 ? 0 : 1], '']; const T = span(r, 300, 600, 1); return ['carbon dioxide', co2(T), 188.9, `At ${sig(T)} K, `]; };
+const named = r => { const u = r(); if (u < 0.08) return [...GAS[u < 0.04 ? 0 : 1], '']; const T = span(r, 300, 900, 1); return ['carbon dioxide', co2(T), 188.9, `At ${sig(T)} K, `]; };
 S['t3.gamma'] = {
   title: 'cp, cv, R and γ', unit: 't3',
   intro: `Two links join these four: cp − cv = R, and γ = cp ÷ cv. Put cv = cp ÷ γ into the first and you get cp = γR ÷ (γ − 1). In a rigid, sealed box one degree costs cv. When the gas can push its surroundings away, it costs cp. ${KEEP}`,
@@ -160,7 +160,7 @@ S['t3.gamma'] = {
       return { ctx: `${N[0].toUpperCase() + N.slice(1)} has cp = ${sig(c)} ${JK} and R = ${sig(R)} ${JK}. What is its γ?`, givens: [['cp', c, JK], ['R', R, JK]],
         steps: [{ label: 'cv', show: `cp − R = ${sig(c)} − ${sig(R)}`, v: cv, unit: JK, tol: tl(cv, 0.006), traps: [[c + R, ADD]] }, { label: 'γ', show: `cp ÷ cv = ${sig(c)} ÷ ${sig(cv)}`, v, unit: '', tol: tl(v, 0.007) }],
         ask: 'γ', ans: v, unit: '(ratio, no unit)', tol: tl(v, 0.007), multi: true, traps: [[cv / c, 'Turned over: γ = cp ÷ cv, always above 1.'], [c / R, 'That is cp ÷ R. Find cv first, then take cp ÷ cv.'], [c / (c + R), ADD], ...(hot ? [] : [[c / (c - RG), WRONGR]])],
-        hints: ['cv = cp − R.', 'γ = cp ÷ cv. It has no unit.'], sense: 'About 1.21 to 1.67. Single atoms, as in argon, give the most. Larger molecules store energy in more ways and give less.' };
+        hints: ['cv = cp − R.', 'γ = cp ÷ cv. It has no unit.'], sense: 'About 1.18 to 1.67. Single atoms, as in argon, give the most. Larger molecules store energy in more ways and give less.' };
     }
     if (k === 'gR') {
       const hot = r() < 0.5, [n0, c, R, when] = hot ? ['the hot gas behind a burner', 0, span(r, 286, 290, 0.1), ''] : named(r), g = hot ? span(r, 1.29, 1.34, 0.001) : rnd(c / (c - R), 0.001), N = when + n0, n = N[0].toUpperCase() + N.slice(1), v = g * R / (g - 1);

@@ -81,6 +81,13 @@ const SLIPS = {
   't3.gamma:2': ([m, Q, d]) => [[Q * 1000 / (m * d) + A_R, AIRS]],
   't3.meancp:0': ([w, lo, hi, a, b]) => [[w * (b * hi - a * lo) / 1e6, /cp × T at each end/], [w * (a + b) / 2 * (hi + lo) / 2 / 1e6, /averaged the temperatures/]],
   't3.meancp:1': ([lo, hi, a, b]) => [[(b * hi - a * lo) / 1000, /cp × T at each end/]], 't3.meancp:2': ([lo, hi, a, b]) => [[(b * hi - a * lo) / 1000, /cp × T at each end/]], 't3.meancp:3': ([w, lo, hi, a, b]) => [[w * (b * hi - a * lo) / 1e6, /cp × T at each end/]] };
+/* (i) referee M3: airship and brakes, with each value on the way rounded to 3 figures or kept in full, in every mix; the pressure
+   is rounded with the temperature (the airship's misses came from there: 100.5 kPa read as 101) */
+for (const [id, v] of [['t3.mass', 't3.mass:2'], ['t3.state', 't3.state:4']]) for (let n = 0; n < 20000; n++) { const p = c.JetSkills[id].gen(rnd(n * 3571 + 5), {}); if (p.variant !== v) continue; const g = p.givens.map(x => x[1]);
+  for (let b = 0; b < 8; b++) for (const k of [273.15, 273]) { const [qT, qRT, qX] = [1, 2, 4].map(m => b & m ? F(3) : x => x); let xs;
+    if (id === 't3.mass') { const [V, p0, t, R] = g, P = qT(p0), RT = qRT(R * qT(t + k)); xs = { 'pressure ÷ (RT) first': qX(P * 1000 / RT) * V, 'pV first': qX(P * 1000 * V) / RT }; }
+    else { const [V, G, o, c1, c2, R] = g, m = t => qX(qT(G + o) * 1000 * V / qRT(R * qT(t + k))); xs = { 'two masses': m(c1) - m(c2) }; }
+    for (const [nm, x] of Object.entries(xs)) for (const y of [x, F(3)(x)]) ok(Math.abs(y - p.ans) <= p.tol, `${v} · mix · ${nm}: right 3-figure working is refused`); } }
 const count = {}, M = createRequire(import.meta.url)(ROOT + 'knowledge-tree/src/physics-model.js'), effs = [];
 for (const id of Object.keys(ROUTES)) for (let n = 0; n < 6000; n++) { const p = c.JetSkills[id].gen(rnd(n * 6151 + 11), {}), v = p.variant, g = p.givens.map(x => x[1]);
   if (/^t3.gamma:[01]$/.test(v)) { const z = count[v] = count[v] || [0, 0]; z[0]++; if (!(g[1] > 285 && g[1] < 291)) z[1]++; ok(!/nitrogen/i.test(p.ctx), `${v}: nitrogen`); } if (v === 't3.gamma:2') ok(!/nitrogen/i.test(p.ctx), `${v}: nitrogen`);
