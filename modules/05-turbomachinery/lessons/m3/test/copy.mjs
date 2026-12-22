@@ -8,7 +8,7 @@
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
 const cell = t => String(t ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
-const DRAFT = []; const row = (where, what, text) => { const c = cell(text), d = DRAFT.filter(x => c.includes(x)); d.forEach(x => drafted.add(x)); if (c) rows.push(`| ${where} | ${what}${d.length ? ' **(draft, owner decides)**' : ''} | ${c} |`); };
+const DRAFT = [], drafted = new Set(), rows = []; const row = (where, what, text) => { const c = cell(text), d = DRAFT.filter(x => c.includes(x)); d.forEach(x => drafted.add(x)); if (c) rows.push(`| ${where} | ${what}${d.length ? ' **(draft, owner decides)**' : ''} | ${c} |`); };
 try {
   const { page } = await open(b, BASE, UNIT + 'watch.html?mute'); await page.waitForFunction(() => window.__lesson);
   const W = await page.evaluate(() => { const L = window.LESSON; return { title: L.title, ch: L.chapters, recap: L.recap, B: window.__lesson.B.map(b => ({ say: b.say, more: b.more, ask: b.ask && { q: b.ask.q, choices: b.ask.choices, hints: b.ask.hints, traps: (b.ask.traps || []).map(t => t[1]), why: b.ask.why, whyNot: b.ask.whyNot }, card: b.card, pic: (b.pic || '').match(/aria-label="([^"]*)"/)?.[1], done: (b.pic || '').match(/data-label-done="([^"]*)"/)?.[1],
