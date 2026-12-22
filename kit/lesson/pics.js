@@ -252,7 +252,8 @@ const engineCut = (o = {}) => {
   const ogv = both(s => path(`M${P(s, OGV, lerp(Rc, OGV) - .5)}L${P(s, OGV - 3, 80.8)}L${P(s, OGV + 6, 80.8)}L${P(s, OGV + 11, lerp(Rc, OGV + 11) - .5)}Z`, `fill="${s < 0 ? metal(73) : metal(45)}"`) + `<path d="M${P(s, OGV + 1.5, 56)}L${P(s, OGV - 1.5, 80)}" stroke="${metal(95)}" stroke-width="1" opacity=".7"/>`);
   /* the fan: 18 wide-chord blades in true projection (10 on the near side), each turning one blade pitch per loop. The near side
      moves down, so each blade's leading edge (left) is its lower edge: it scoops the air backwards */
-  const at = a => { const s = Math.sin(a * Math.PI / 180); return [r1(-Math.atan(.95 * s) * 180 / Math.PI), +Math.cos(a * Math.PI / 180).toFixed(3)]; };
+  const at = a => { const s = Math.max(0, Math.sin(a * Math.PI / 180));   // past the rim a blade fades out flat: it never leans the other way
+    return [r1(-Math.atan(.95 * s) * 180 / Math.PI), +Math.cos(a * Math.PI / 180).toFixed(3)]; };
   const blades = [-1, 9, 0, 8, 1, 7, 2, 6, 3, 5, 4].map(i => { const [a, b] = at(i * 20), [c, d] = at(i * 20 + 20); return `<use href="#${p}bd" class="${p}b" style="--a:${a}deg;--b:${b};--c:${c}deg;--d:${d}${i < 0 ? ';--e:0' : i > 8 ? ';--f:0' : ''}"/>`; }).join('');
   const sil = 'M4-25Q-1-52 5-80.5H26Q30-52 29-25V25Q30 52 26 80.5H5Q-1 52 4 25Z';
   const fan = `${path('M3-25H32V25H3Z', `fill="${u('hb')}"`)}<path d="M3-25H32V25H3Z" fill="${metal(0)}" opacity=".45"/><g class="bl" transform="translate(15 0)">${blades}</g>${tint ? path(sil, `fill="${tint}" opacity=".3"`) : ''}${path(sil, `fill="${u('fs')}"`)}`;
