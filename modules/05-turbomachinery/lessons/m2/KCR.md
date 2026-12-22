@@ -1,0 +1,11 @@
+# m2 kit change requests
+
+| Id | Where | Request | Workaround in m2 |
+|---|---|---|---|
+| m2-KCR-1 | `kit/reference/` | Add the HP turbine's work per kg, stage count, mean radius and axial speed to JetRef. | Declared assumptions in `calc.js`, compared with the engine model by `test/referee.mjs`. |
+| m2-KCR-2 | `simulator/core/` | The model's turbine triangle uses a fixed 72° nozzle angle, which implies a reaction near 0.1. m2 assumes no swirl at exit, which gives 0.263. Decide which one the course states. | The no-exit-swirl assumption is stated to the learner. |
+| m2-KCR-3 | `JetPractice` `P.design` | Support two controls and wording other than speed. | m2 has its own Do flow in `index.html`. |
+| m2-KCR-4 | `docs/lessons/check.mjs` | Its MODEL has no HP turbine keys, so `lesson.js` can only referee the fan. | The turbine is compared in `test/referee.mjs`. |
+| m2-KCR-5 | m1 `skills.js` | Give `m1.euler` and `m1.tri` a `back` link. | m2's page sets it after loading. |
+| m2-KCR-6 | `tools/new-unit.mjs` | Bring the t1 and c1 page layout into the skeleton, and load earlier units' skills for the check. | Done by hand in m2's `index.html`. |
+| m2-KCR-7 | player docs | State that a board's `eq` lists are joined by "=": two lists are two sides of one equation, not two rows. | Each m2 board is one true line. |

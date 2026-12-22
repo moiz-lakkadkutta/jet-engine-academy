@@ -34,7 +34,7 @@
   .item.design form.two{display:grid;grid-template-columns:auto auto 1fr;gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-3) 0}.item.design form.two input{width:6em}.item.design form.two .btn{grid-column:1/-1;justify-self:start}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   .item.design .slider{position:static;background:transparent}
-  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}.item.design form.two{grid-template-columns:1fr auto}.item.design form.two label{grid-column:1/-1}}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}.item.design .stg .lab{flex-basis:100%}.item.design form.two{grid-template-columns:auto 1fr}.item.design form.two label{grid-column:1/-1}}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
   section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);width:100%;align-self:stretch;box-sizing:border-box}
   ol.parts{width:100%;align-self:stretch;box-sizing:border-box}   /* one left edge for every block on the home (design review) */
@@ -49,6 +49,7 @@
   @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
   .gate .skills li span:first-child{flex:1}
   .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .top,.key{width:100%;align-self:stretch;box-sizing:border-box}
   .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
   .key summary{cursor:pointer;color:var(--ink);font-weight:600}
   .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
@@ -139,7 +140,7 @@
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
       <dt>Stage, rotor, vanes</dt><dd>a stage is one row of moving blades (the rotor) and one row of still blades (the vanes, or stator). In a compressor the rotor comes first. In a turbine the still nozzle vanes come first.</dd>
-      <dt>Stations 1, 2</dt><dd>just before and just after the rotor, in this unit, for a compressor and for a turbine. They are not the engine’s station numbers.</dd>
+      <dt>Stations 1, 2</dt><dd>just before and just after the rotor, in this unit, for a compressor and for a turbine. They are not the engine’s station numbers. Unit m1 and many books call a turbine rotor’s inlet and exit 2 and 3.</dd>
       <dt>U, ω, r, N</dt><dd>blade speed, m/s: U = ωr, with ω the angle turned each second in rad/s, r the radius in m, and N the shaft speed in rpm.</dd>
       <dt>Cx</dt><dd>axial speed: the part of the flow’s speed along the shaft, m/s.</dd>
       <dt>Vθ₁, Vθ₂ (V theta)</dt><dd>swirl before and after the rotor: the part of the flow’s speed that points the way the blade moves, m/s. Swirl against the rotation is negative.</dd>

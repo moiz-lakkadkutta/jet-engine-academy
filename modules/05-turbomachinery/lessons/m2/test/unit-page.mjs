@@ -1,4 +1,4 @@
-// The m2 unit page. SKELETON (tools/new-unit.mjs, 2026-12-22): the checks every unit page passes; add the unit's own below.
+// The m2 unit page: the checks every unit page passes, then m2's own (the check's m1 questions, the results line, the design task).
 //   node modules/05-turbomachinery/lessons/m2/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit m2)
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const page = new URL('../index.html', import.meta.url).href;
@@ -22,9 +22,48 @@ ok(await pg.locator('#practise .mount input').count() > 0, 'Practise shows an an
 const s = await pg.evaluate(() => JetPractice.skill('m2.phi'));
 ok(s && s.stage === 0, 'the first skill starts as a worked example');
 
-// the design task opens and shows its brief
+const num = (t, re) => +t.match(re)[1].replace(/,/g, '');
+ok(await pg.locator('#outcomes ol > li').count() === 7 && await pg.locator('#outcomes table').count() === 2, '7 outcomes, and the chapter and notation tables');
+ok(/\d/.test(await pg.textContent('#lede')) && !/undefined|NaN/.test(await pg.textContent('#lede')), 'the hook line carries computed numbers');
+ok(!/Placeholder/i.test(await pg.innerHTML('main')), 'no Placeholder left on the page');
+// the worked example, right: an answer, not in the clean share
+{ const t = await pg.innerText('#practise .mount'), D = num(t, /is ([\d.,]+) m across/), N = num(t, /turns at ([\d.,]+) rpm/), Cx = num(t, /axial speed of ([\d.,]+) m\/s/);
+  await pg.locator('#practise .mount input').last().fill((Cx / (Math.PI * D * N / 60)).toPrecision(4)); await pg.locator('#practise button:has-text("Check")').last().click();
+  const z = await pg.evaluate(() => JetPractice.skill('m2.phi'));
+  ok(z.tries === 1 && z.right === 1 && !z.counted, `worked example: 1 answer, right, not in the clean share ${JSON.stringify(z)}`);
+  ok(/^Your results: 1 answer, 1 right in the end\.$/.test((await pg.innerText('#gate .res')).trim()), 'the results line shows after it'); }
+
+// the check asks m1's and f1's questions, and a miss links to the lesson
+ok(await pg.evaluate(() => ['m1.euler', 'm1.tri', 'f1.tip'].every(id => JetSkills[id] && JetSkills[id].back)), 'the check’s three skills are loaded, each with a link back to its lesson');
+await pg.click('#check .mount button');
+ok((await pg.innerText('#check .mount')).includes('Check 1 of 3'), 'the check starts');
+
+// the design task: predict, test every setting, answer, explain
 await pg.click('#do .mount button');
-ok((await pg.innerText('#do .mount')).length > 40, 'the design task opens');
+ok(await pg.locator('#do .model').isHidden() && await pg.locator('#do .dpic svg').count() === 1, 'the model is hidden before the prediction (its chart is drawn for a unit page’s stage)');
+const predict = async (n, r) => { await pg.fill('#dpn', n); await pg.fill('#dpr', r); await pg.click('#do form.predict button[type=submit]'); };
+await predict('2', '0.4'); ok((await pg.innerText('#do .fbp')).includes('millimetres'), 'a radius typed in metres is named, not saved');
+await predict('1.5', '400'); ok((await pg.innerText('#do .fbp')).includes('whole number'), 'half a stage is named, not saved');
+await predict('1', '430'); ok(await pg.locator('#do .model').isVisible(), 'the live model opens after the prediction');
+const scan = await pg.evaluate(() => { const out = [], rng = document.querySelector('#dsl');
+  for (const n of [1, 2, 3]) { document.querySelector(`#do .stg button[data-n="${n}"]`).click(); for (let v = +rng.min; v <= +rng.max; v++) { rng.value = v; rng.dispatchEvent(new Event('input', { bubbles: true }));
+    const rd = [...document.querySelectorAll('#do .dread .rd')], g = k => rd.find(r => r.textContent.startsWith(k)), val = k => +g(k).querySelector('strong').textContent.replace('−', '-');
+    out.push({ n, v, e: val('Efficiency'), eok: g('Efficiency').classList.contains('ok'), u: val('Blade speed'), uok: g('Blade speed').classList.contains('ok'), r: val('Reaction'), rok: g('Reaction').classList.contains('ok'), out: document.querySelector('#do output').textContent, pic: document.querySelector('#do .dpic svg').textContent }); } }
+  return out; });
+const { bestN, bestR, maxR } = await pg.evaluate(() => ({ bestN: M2.bestN, bestR: M2.bestR, maxR: M2.maxR }));
+ok(scan.length === 3 * 111, `the model was read at all ${scan.length} settings`);
+ok(scan.every(s => s.eok === (s.e >= 90) && s.uok === (s.u <= 480) && s.rok === (s.r >= 0)), 'every ✓ and ✗ agrees with the number shown beside it');
+ok(scan.every(s => s.out.includes('✓') === (s.eok && s.uok && s.rok) && s.pic.includes(`${s.v} mm`)), 'the verdict line and the picture agree with the read-out');
+ok(!scan.some(s => s.n === 1 && s.out.includes('✓')), 'one stage never passes');
+const two = scan.filter(s => s.n === 2 && s.out.includes('✓')).map(s => s.v);
+ok(two[0] === bestR && two[two.length - 1] === maxR && two.length === maxR - bestR + 1 && two.includes(410), `two stages pass from ${bestR} to ${maxR} mm, with ESN 011's 410 mm inside`);
+const answer = async (n, r) => { await pg.fill('#dan', String(n)); await pg.fill('#dar', String(r)); await pg.click('#do form.final button[type=submit]'); return pg.innerText('#dfb'); };
+for (const [n, r, re, m] of [[1, 430, /One stage cannot/, 'one stage'], [3, 400, /fewer/, 'three stages'], [bestN, bestR - 1, /89\.9 %, below/, '1 mm too small'], [bestN, bestR + 1, /smaller radius does too/, '1 mm too large'], [bestN, maxR + 1, /over the 480/, 'too fast'], [bestN, 0.383, /millimetres/, 'metres']]) ok(re.test(await answer(n, r)), `answer ${m}: its own feedback`);
+ok((await answer(bestN, bestR)).startsWith(`Right: ${bestN} stages at ${bestR} mm`), `${bestN} stages at ${bestR} mm is right`);
+await pg.click('#do .whyq button[data-k="0"]'); ok((await pg.innerText('#do .fbw')).includes('Not that one'), 'explain: a wrong reason is named');
+await pg.click('#do .whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['m2.design'] === true), 'the design task is recorded as passed');
+ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
+ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page is no wider than the screen');
 
 // the key opens from #key
 await pg.goto(page + '#key');

@@ -15,7 +15,7 @@ const M = window.M2, P = window.M2P, { txt, arr, cue, svg, f, q1, q0 } = P, F = 
      <path d="M20 ${yb}H440" class="ln2"/>${txt(230, yb + 34, 'energy for each kilogram', 'k', { anchor: 'middle' })}
      ${cue(1, `${wheel(xT + 46, 72, M.A.HPT_R * RS, 12, 0, 'w2')}<rect x="${xT}" y="${(yb - hT).toFixed(1)}" width="${bw}" height="${hT.toFixed(1)}" class="solid"/>${txt(xT + 46, 38, 'one turbine stage', 'b', { anchor: 'middle' })}${txt(xT + 46, yb - hT - 12, `${f(KJ(H.dh))} kJ out`, '', { anchor: 'middle' })}`)}
      ${cue(2, `${segs}${txt(xT + bw + 12, yb - hT / 2 + 10, `${f(M.ratio)} ×`, 'big')}`)}`,
-    { css: `svg.m2.m2 .seg{stroke:var(--stage,var(--surface));stroke-width:3;fill:none}.w1{animation:m2spin ${(M.N2 / F.N).toFixed(2)}s linear 4}.w2{animation:m2spin 1s linear 16}@keyframes m2spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.w1,.w2{animation:none}}` });
+    { cls: 'hook', css: `svg.m2.m2.hook text{font-size:25px}svg.m2.m2.hook text.big{font-size:32px}svg.m2.m2 .seg{stroke:var(--stage,var(--surface));stroke-width:3;fill:none}.w1{animation:m2spin ${(M.N2 / F.N).toFixed(2)}s linear 4}.w2{animation:m2spin 1s linear 16}@keyframes m2spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.w1,.w2{animation:none}}` });
 }
 
 /* A velocity triangle divided by U, for a rotor with no inlet swirl, u px for one blade speed. A is the tail of the air's

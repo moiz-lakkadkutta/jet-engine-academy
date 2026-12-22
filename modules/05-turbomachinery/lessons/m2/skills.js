@@ -159,7 +159,7 @@ S['m2.angles'] = {
         ask: 'Turning', ans: T, unit: '°', tol: 0.25,
         traps: [[comp ? b1 + b2 : Math.abs(b1 - b2), comp ? 'Both angles are on the same side of the axis: subtract them.' : 'The flow crosses the axis: add the two angles.'], radT(T), [b1, 'That is the inlet angle β₁. The turning needs the exit angle too.'], [b2, 'That is the exit angle β₂. The turning needs the inlet angle too.'], [comp ? at((R + psi) / phi) - at(Math.max(R - psi, 0) / phi) : at((psi - R) / phi) + at((psi + R) / phi), 'Use half the loading, ψ/2, in both formulas.'], [at(comp ? (pl - mi) / phi : (pl + mi) / phi), 'Find each angle first. You cannot combine the tangents and then take one angle.']],
         hints: ['Find the two flow angles first, each from its tangent.', 'Halve ψ, combine it with R, then divide by φ. Then take the inverse tangent, in degrees.', comp ? 'Both angles are on the same side of the axis, so the turning is β₁ − β₂.' : 'The angles are on opposite sides of the axis, so the turning is β₁ + β₂.'],
-        sense: comp ? 'Compressor rotors turn the flow by about 5 to 35°: the blades are gently curved.' : 'Turbine rotors turn the flow by about 75 to 125°: the blades are shaped like a bucket.' };
+        sense: comp ? 'Compressor rotors turn the flow by about 5 to 35°: the blades are gently curved.' : 'Turbine rotors turn the flow by about 75 to 130°: the blades are shaped like a bucket.' };
     }
     const t = (1 - R + psi / 2) / phi, a = at(t);
     return { m: 'vane', ctx: comp ? `A repeating compressor stage has ${st}. The swirl after the rotor, over U, is 1 − R + ψ/2. At what angle from the axis does the air reach the still vanes?` : `A repeating turbine stage has ${st}. The swirl after the nozzle vanes, over U, is 1 − R + ψ/2. At what angle from the axis must the vanes send the gas to the rotor?`,
@@ -168,7 +168,7 @@ S['m2.angles'] = {
       ask: comp ? 'α₂' : 'α₁', ans: a, unit: '°', tol: 0.25,
       traps: [radT(a), [90 - a, 'Angles are from the axial direction: swirl on top, φ below.'], [at((1 - R + psi) / phi), 'Use half the loading, ψ/2.'], [at(Math.abs(1 - R - psi / 2) / phi), 'That is the other side of the rotor. Here the swirl is higher: add ψ/2.'], [at((R + psi / 2) / phi), 'That is an angle the moving blade sees. The still vanes need the swirl, 1 − R + ψ/2.']],
       hints: ['An angle from the axis has the swirl on top of its tangent and the axial speed below.', 'Both are counted in blade speeds: the axial one is φ.', 'Divide 1 − R + ψ/2 by φ, then take the inverse tangent, in degrees.'],
-      sense: comp ? 'Air reaches compressor vanes at about 30 to 60° from the axis.' : 'Turbine nozzle vanes send the gas out at about 60 to 78°: very steeply, to give it a lot of swirl.' };
+      sense: comp ? 'Air reaches compressor vanes at about 25 to 60° from the axis.' : 'Turbine nozzle vanes send the gas out at about 60 to 78°: very steeply, to give it a lot of swirl.' };
   }
 };
 
