@@ -9,3 +9,9 @@
 7. **c3-KCR-7 · hidden answers reach the accessibility tree.** Solved in the shared player (lane/p2a 65daa5c). c3's own rule is gone; `test/cues.mjs` (o) still checks it.
 8. **c3-KCR-8 · a trap that is checked after the free notes** (same as c2's KCR 14). The page checks a problem's traps before its free "Close" notes, so a "keep 4 figures" trap can turn a free note into a miss. c3 places each message where it claims only a miss, and gives the last guided box its own. A trap type that is checked last would replace that code (`place` and `lay` in `skills.js`), and tell the few misses that still get the plain message. c2's version leaves the last box without a message; that only works while every 3-figure slip there lands within 1 %.
 9. **c3-KCR-9 · labels dodge outlines nobody can see.** The unit page's `inkPoints` counts the edge of a shape whose gradient fades to nothing, so a label moved off its bar in c3's opening picture. c3 made the glow smaller. Skipping gradient fills that end at zero opacity would help every opening picture.
+10. **c3-KCR-10 · the formula help names V₀ as `Vt0`.** Show `V0`, and accept η and `eta` typed for `n` (same as c4-KCR-3).
+11. **c3-KCR-11 · a wrong choice moves the focus to another choice** in the Watch and in Practise verdicts, so a second Enter answers for the learner. c3's own `do.js` now leaves the focus where it is.
+12. **c3-KCR-12 · the check's summary** names a missed skill as plain text. Make it a link to that skill's lesson.
+13. **c3-KCR-13 · opening pictures loop with no pause button**; only reduced motion stops them.
+14. **c3-KCR-14 · captions at 200 % zoom and on phones** show two or three lines and need an inner scroll.
+15. **c3-KCR-15 · an exam-depth problem's in-between results cannot be checked on request.** The exam stage marks only the asked boxes, so a learner with one early mistake sees several wrong boxes.

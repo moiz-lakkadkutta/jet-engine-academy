@@ -8,6 +8,7 @@
 | Gates, copy table, built page | about 35 min, mostly waiting for a browser slot | one glyph outside the embedded fonts and unreadable Practise labels in light mode found and fixed; all gates pass |
 | Marking fix, hidden answers, player merges (65daa5c, 5815e72), phone pictures | about 80 min, mostly waiting | free notes lost 6,664 → 0; hidden answers out of Chrome's accessibility tree; phone versions of 4 pictures |
 | Last guided box (44297c6 failed the lessons gate, 3 variants) | about 25 min | c3 subtracts two rounded numbers there, so 3-figure slips land 2 to 4 % off; the box now has its own message. Guided-box misses not told why: 792 → 0 |
+| Referee's 3 Medium and 7 Low, c4's panel points, exam depth (part 5), label check | not timed; much of it waiting for a slot | all 10 findings fixed; `c3.exam` and `c3.split` added; the last box now uses the answer's tolerance, as the page does; 2 labels hidden and 1 overlap at 640 × 400 → see `test/labels.mjs` |
 
 Decisions beyond the brief:
 - The bypass jet's effective speed is derived, not declared: (net thrust + ram drag − core push) ÷ bypass flow.
@@ -15,3 +16,6 @@ Decisions beyond the brief:
 - The early turbojet is one declared jet at 600 m/s.
 - The Watch's "why not a giant fan" picture shows 90 % and 95 %, not 85 %: that is the design task's answer.
 - The one-jet share of ESN 011's own air (82.4 %) is given in the design brief, beside a note on the real two jets (81.5 %).
+- The design task asks for the exact jet speed and air flow of 85 %, not for a limit, so a rounded 321 m/s is a right answer; the answer itself takes only 311 cm.
+- Exam depth: `c3.exam` (from the data to three efficiencies, and back from the fuel to the air flow) and `c3.split` (the bypass jet is best at ηt times the core jet's speed). The best split is checked in `test/referee.mjs` by trying every share.
+- Leaving out the fuel's mass moves the exam answers by about half a percent, inside or near the tolerance, so no message names that slip.

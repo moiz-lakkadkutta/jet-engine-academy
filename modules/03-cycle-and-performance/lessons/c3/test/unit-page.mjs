@@ -37,6 +37,7 @@ await say('#dpred', '900'); ok(/stops at 400/.test(await pg.innerText('#dfbp')) 
 await say('#dpred', '300');
 const T = await pg.evaluate(() => ({ m: C3.fanOf(300).m, W2: C3.W2, V: C3.VjGoal, g: C3.mGoal, F: C3.F, V0: C3.V0 }));
 const pic = () => pg.innerHTML('#do .dpic'); ok(/300 cm/.test(await pic()) && />\? kg\/s/.test(await pic()) && !/✗|✓/.test(await pic()), 'the picture shows the predicted fan, and none of its numbers yet');
+await pg.click('.hand .hint'); ok(/diameter squared/.test(await pg.innerText('#dhand0f')) && /Hint:/.test(await pg.innerText('#dhand0f')), 'each hand step has a hint within reach, before any miss');
 await say('#dhand0', (T.W2 * 300 / 282).toFixed(0)); ok(/diameter squared/.test(await pg.innerText('#dhand0f')), 'hand check 1: flow scaled with the diameter is named');
 await say('#dhand0', '1.13'); ok(/how many times/.test(await pg.innerText('#dhand0f')), 'hand check 1: the bare ratio is named');
 ok(await pg.isVisible('#dhand0f .show'), 'after two misses a worked step is offered'); await pg.click('#dhand0f .show'); ok(/Worked:/.test(await pg.innerText('#dhand0f')), 'the worked step shows');
@@ -44,9 +45,9 @@ await say('#dhand0', T.m.toFixed(0)); ok(await pg.isVisible('#dhand1') && !(awai
 ok(/447 kg\/s/.test(await pic()) && /jet: \?/.test(await pic()), 'the picture fills in the air flow and nothing more');
 ok(!/321/.test(await pg.innerText('#do .hand')), 'the page does not give the jet speed away');
 await say('#dhand1', (T.V - T.V0).toFixed(1)); ok(/speed gained/.test(await pg.innerText('#dhand1f')), 'hand check 2: the speed gained is named');
-await say('#dhand1', '321'); await say('#dhand2', (T.F / T.V).toFixed(1)); ok(/Vj − V₀/.test(await pg.innerText('#dhand2f')), 'hand check 3: dividing by the whole jet speed is named');
+ok(/exactly 85 %/.test(await pg.innerText('.hand')) && !/How fast may/.test(await pg.innerText('.hand')), 'hand check 2 asks for the exact speed, not for a limit'); await say('#dhand1', '329'); ok(await pg.isEnabled('#dhand1'), 'a far value is not let through'); await say('#dhand1', '321'); await say('#dhand2', (T.F / T.V).toFixed(1)); ok(/Vj − V₀/.test(await pg.innerText('#dhand2f')), 'hand check 3: dividing by the whole jet speed is named');
 await say('#dhand2', '478'); ok(await pg.isVisible('#dhand3'), 'hand check 3 right: the verdict is asked for');
-await pg.click('.hand .judge button[data-k="1"]'); ok(/Not that one/.test(await pg.innerText('#dhand3f')) && !(await pg.isVisible('#do .model')), 'a wrong verdict is explained and does not go on');
+await pg.click('.hand .judge button[data-k="1"]'); ok(/Not that one/.test(await pg.innerText('#dhand3f')) && await pg.evaluate(() => document.activeElement.dataset.k === '1') && !(await pg.isVisible('#do .model')), 'a wrong verdict is explained and does not go on');
 await pg.click('.hand .judge button[data-k="0"]'); ok(await pg.isVisible('#do .model'), 'the model opens after the hand checks');
 ok(await pg.evaluate(() => { const h = document.querySelector('#do .model .dh').getBoundingClientRect().top, p = document.querySelector('#do .dpic').getBoundingClientRect().top; return h >= -1 && h < innerHeight / 2 && p < innerHeight; }), 'the slider and the picture show together when the model opens');
 await say('#dans', '310'); ok(/84\.98 %/.test(await pg.innerText('#dfb')) && /wider/.test(await pg.innerText('#dfb')), '310 is told to go wider, and its miss does not read as 85');
@@ -61,18 +62,26 @@ ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 
 const pr = await pg.evaluate(() => { const bad = []; for (let d = 200; d <= 400; d++) { const q = C3.fanOf(d); if ((q.m >= C3.mGoal) !== (q.eta >= C3.A.GOAL) || (q.eta >= C3.A.GOAL) !== (d >= C3.ANS)) bad.push(d); } return bad; });
 ok(!pr.length, 'flow, share and answer agree for every fan from 200 to 400 cm' + (pr.length ? ': ' + pr.join() : ''));
 await pg.reload(); await pg.click('#do .mount button'); await say('#dpred', '311'); await say('#dhand0', '480.5'); await say('#dhand1', '320.9'); await say('#dhand2', '478.5'); await pg.click('.hand .judge button[data-k="1"]'); ok(/is enough/.test(await pg.innerText('#dhand3f')), '311 is called enough');
-await pg.reload(); await pg.click('#do .mount button'); await say('#dpred', '282'); await say('#dhand0', '395'); ok(await pg.isVisible('#dhand1'), 'ESN 011’s own size is a fair prediction, and its air flow is right');
+await pg.reload(); await pg.click('#do .mount button'); ok(!(await pg.isEnabled('#dpred')) && await pg.isVisible('#do .model') && /480\.5|481|480/.test(await pg.innerText('#do .hand')), 'after leaving the page the prediction and the finished steps are still there');
+await pg.click('#do .again'); ok(await pg.isEnabled('#dpred') && !(await pg.isVisible('#do .model')), '“Start again” clears them'); await say('#dpred', '282'); await say('#dhand0', '395'); ok(await pg.isVisible('#dhand1'), 'ESN 011’s own size is a fair prediction, and its air flow is right');
+
+// part 5, exam depth: opens on a worked example; at the exam stage only the asked results are boxes, marked together; it is not needed for mastery
+await pg.click('#deep .mount button'); ok(await pg.locator('#deep .chain li.done').count() >= 3 && await pg.locator('#deep .chain li.blank').count() === 1, 'exam depth starts as a worked example'); ok(/not needed to master/i.test(await pg.innerText('#deep')), 'exam depth says it is optional');
+await pg.evaluate(() => { const k = JetPractice.skill('c3.exam'); k.stage = 2; const m = document.querySelector('#deep .mount'); m.innerHTML = ''; JetPractice.ladder(m, ['c3.exam'], { name: 'exam depth' }); });
+{ const n = await pg.evaluate(() => { const { P, stage } = window.__practice; return { stage, keys: P.steps.filter(x => x.key).map(x => +x.v.toPrecision(3)), all: P.steps.length }; }); ok(n.stage >= 2 && await pg.locator('#deep .chain li').count() === n.keys.length && n.keys.length < n.all, `the exam stage shows only the ${n.keys.length} asked results of ${n.all}`);
+  const bx = pg.locator('#deep .chain li.blank input'); for (let i = 0; i < n.keys.length; i++) await bx.nth(i).fill(String(n.keys[i])); await pg.click('#deep .markall'); await pg.waitForTimeout(150); ok(await pg.locator('#deep .chain li.blank').count() === 0, 'the results to 3 figures are marked right together'); }
+await pg.evaluate(() => JetPractice.reset()); await pg.reload();
 
 // every formula: its own answer is right, no trap is (400 draws); the skill opens with two plain rearrangements
 const fs = await pg.evaluate(() => { const S = JetSkills['c3.derive'], seen = {}, bad = [], open = new Set(); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 400; i++) { const p = S.gen(r, { solo: true }); if (seen[p.expr]) continue; seen[p.expr] = p.m; if (!LP.formulaMatch(p.expr, p.expr, p.vars)) bad.push(p.expr); p.traps.forEach(([t]) => { let m = false; try { m = LP.formulaMatch(t, p.expr, p.vars); } catch (e) { bad.push('unreadable ' + t); } if (m) bad.push(p.expr + ' = trap ' + t); }); }
-  for (let i = 0; i < 60; i++) open.add(S.gen(r, { first: false, solo: false, proof: false }).m); return { n: Object.keys(seen).length, bad, open: [...open].join() }; });
+  for (let i = 0; i < 60; i++) open.add(S.gen(r, { first: false, solo: false, proof: false }).m); for (let i = 0; i < 60; i++) { const p = S.gen(r, { solo: true }); if (Object.keys(p.vars).some(v => /^(n|W|m|k)$/.test(v)) && !Object.keys(p.vars).filter(v => /^(n|W|m|k)$/.test(v)).every(v => p.ctx.includes(`${v} for `))) bad.push('no key beside ' + p.expr); } return { n: Object.keys(seen).length, bad, open: [...open].join() }; });
 ok(fs.n === 12 && !fs.bad.length, `12 formulas, each right answer accepted and every trap told apart (${fs.n}${fs.bad.length ? ': ' + fs.bad.join('; ') : ''})`); ok(fs.open === 'solve', 'the formula skill opens with plain rearrangements');
 // every taught route is accepted and every trap refused, in every variant (test/routes.mjs)
 const rt = await pg.evaluate(routes, 2000); console.log(`     ${rt.problems} problems in ${rt.variants} variants: ${rt.routes} routes typed (${rt.three} from 3-figure values, ${rt.told} of them told to keep 4, ${rt.held} not told because that would take a free note away; ${rt.close} boxes get the free close note), ${rt.steps} guided boxes, ${rt.traps} traps, ${rt.raw} problems as generated`);
-ok(rt.variants === 34, 'every variant was drawn'); ok(!rt.bad.length, 'every taught route is accepted and every trap refused' + (rt.bad.length ? ` (${rt.bad.length}): ` + rt.bad.join('; ') : ''));
+ok(rt.variants === 38 && rt.exam === 2000, 'every variant was drawn'); ok(!rt.bad.length, 'every taught route is accepted and every trap refused' + (rt.bad.length ? ` (${rt.bad.length}): ` + rt.bad.join('; ') : ''));
 // the keep-4 message only replaces a miss: judged by the page's own marking, with and without it (test/marking.mjs)
-{ const m = marking(100); ok(Object.keys(m.variants).length === 34 && !m.lost && !m.blamed && !m.boxBad, `the keep-4 message takes no free note away: ${m.lost} of ${m.typed} typed values, ${m.problems} problems, want 0; 3-figure working told of a slip it did not make: ${m.blamed}, want 0; guided-box misses not told why: ${m.boxBad} of ${m.boxes}, want 0`); }
+{ const m = marking(100); ok(Object.keys(m.variants).length === 38 && !m.lost && !m.blamed && !m.boxBad, `the keep-4 message takes no free note away: ${m.lost} of ${m.typed} typed values, ${m.problems} problems, want 0; 3-figure working told of a slip it did not make: ${m.blamed}, want 0; guided-box misses not told why: ${m.boxBad} of ${m.boxes}, want 0`); }
 
 // two-jet problems, worked again as the sum of the two wakes; the verdict keeps its right answer in any order; unneeded numbers are there
 const tw = await pg.evaluate(() => { const S = JetSkills['c3.propulsive']; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, n = { two: 0, bad: 0, j: 0, jBad: 0, extra: 0 };

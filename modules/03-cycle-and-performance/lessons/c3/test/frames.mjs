@@ -21,7 +21,7 @@ await Promise.all(sizes.map(async ({ w, h, dark, tag }) => {
   const u = await open(browser, BASE, UNIT + 'index.html', { width: w, height: h, dark }); await u.page.waitForTimeout(400); await take(tag, 'unit-home', u.page, { full: true });
   await u.page.click('#do .mount button'); await u.page.fill('#dpred', '300'); await u.page.keyboard.press('Enter'); await u.page.waitForTimeout(200); await take(tag, 'unit-do-hand', u.page, { el: '#do' }); for (const [i, v] of [[0, await u.page.evaluate(() => C3.fanOf(300).m)], [1, await u.page.evaluate(() => C3.VjGoal)], [2, await u.page.evaluate(() => C3.mGoal)]]) { await u.page.fill('#dhand' + i, String(+v.toPrecision(4))); await u.page.keyboard.press('Enter'); } await u.page.click('.hand .judge button[data-k="0"]'); await u.page.waitForTimeout(300); await take(tag, 'unit-do-start', u.page, { el: '#do' });
   await u.page.fill('#dans', '311'); await u.page.keyboard.press('Enter'); await u.page.click('.whyq button[data-k="1"]'); await u.page.waitForTimeout(300); await take(tag, 'unit-do-passed', u.page, { el: '#do' });
-  await u.page.click('#practise .mount button'); await u.page.waitForTimeout(500); await take(tag, 'unit-practise', u.page, { el: '#practise' });
+  await u.page.click('#practise .mount button'); await u.page.waitForTimeout(500); await take(tag, 'unit-practise', u.page, { el: '#practise' }); await u.page.click('#deep .mount button'); await u.page.waitForTimeout(500); await take(tag, 'unit-deep', u.page, { el: '#deep' });
   errs.push(...u.errors); await u.ctx.close();
 }));
 if (!steps && !only) await Promise.all([

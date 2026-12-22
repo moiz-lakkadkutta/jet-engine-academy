@@ -1,7 +1,7 @@
 // The full learner copy of c3 as one markdown table, for the owner's sign-off (plan v2: copy freeze).
 //   node modules/03-cycle-and-performance/lessons/c3/test/copy.mjs > modules/03-cycle-and-performance/lessons/c3/copy.md
-// Watch: every step's narration, "explained again", question, choices, hints, feedback and the end card; picture
-// descriptions; the unit page's text; and, for practice, every problem type once (seeded), with its labels, hints,
+// Watch: every step's narration, "explained again", question, choices, hints, feedback and the end card; the words in
+// each picture, wide and narrow, and its description; the unit page's text; and, for practice, every problem type once (seeded), with its labels, hints,
 // trap messages and sense checks. Numbers are filled in, as the learner sees them.
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
@@ -9,9 +9,9 @@ const cell = t => String(t ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').r
 const rows = []; const row = (where, what, text) => { if (cell(text)) rows.push(`| ${where} | ${what} | ${cell(text)} |`); };
 try {
   const { page } = await open(b, BASE, UNIT + 'watch.html?mute'); await page.waitForFunction(() => window.__lesson);
-  const W = await page.evaluate(() => { const L = window.LESSON; return { title: L.title, ch: L.chapters, recap: L.recap, B: window.__lesson.B.map(b => ({ say: b.say, more: b.more, ask: b.ask && { q: b.ask.q, choices: b.ask.choices, hints: b.ask.hints, traps: (b.ask.traps || []).map(t => t[1]), why: b.ask.why, whyNot: b.ask.whyNot }, card: b.card, pic: (b.pic || '').match(/aria-label="([^"]*)"/)?.[1], done: (b.pic || '').match(/data-label-done="([^"]*)"/)?.[1] })) }; });
+  const W = await page.evaluate(() => { const L = window.LESSON; return { title: L.title, ch: L.chapters, recap: L.recap, B: window.__lesson.B.map(b => ({ say: b.say, words: [...new Set([...new DOMParser().parseFromString(`<div>${[b.pic, b.picNarrow].filter(x => typeof x === 'string').join('')}</div>`, 'text/html').querySelectorAll('svg text')].map(t => t.textContent.trim()).filter(Boolean))].join(' · '), more: b.more, ask: b.ask && { q: b.ask.q, choices: b.ask.choices, hints: b.ask.hints, traps: (b.ask.traps || []).map(t => t[1]), why: b.ask.why, whyNot: b.ask.whyNot }, card: b.card, pic: (b.pic || '').match(/aria-label="([^"]*)"/)?.[1], done: (b.pic || '').match(/data-label-done="([^"]*)"/)?.[1] })) }; });
   row('Watch', 'title', W.title); (W.ch || []).forEach((c, i) => row('Watch', `chapter ${i + 1}`, c));
-  W.B.forEach((s, i) => { const w = `Watch step ${i + 1}`; row(w, 'narration', s.say); row(w, 'explained again', s.more); row(w, 'picture description', s.pic); row(w, 'picture description (answered)', s.done);
+  W.B.forEach((s, i) => { const w = `Watch step ${i + 1}`; row(w, 'narration', s.say); row(w, 'explained again', s.more); row(w, 'words in the picture', s.words); row(w, 'picture description', s.pic); row(w, 'picture description (answered)', s.done);
     if (s.ask) { row(w, 'question', s.ask.q); (s.ask.choices || []).forEach((c, j) => row(w, `choice ${j + 1}`, c)); (s.ask.hints || []).forEach((h, j) => row(w, `hint ${j + 1}`, h)); s.ask.traps.forEach(t => row(w, 'wrong-answer feedback', t)); (s.ask.whyNot || []).forEach(t => row(w, 'wrong-choice feedback', t)); row(w, 'answer feedback', s.ask.why); }
     if (s.card) { row(w, 'end card', `${s.card.kick}: ${s.card.title}. ${s.card.body} [${s.card.cta?.label}]`); } });
   (W.recap || []).forEach((r, i) => row('Watch', `recap ${i + 1}`, r));
