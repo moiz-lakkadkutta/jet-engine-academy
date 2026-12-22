@@ -6,3 +6,4 @@
 4. **c3-KCR-4 · design task flow** (same as c2-KCR-4). `do.js` is c2's flow with one new setting, `modelHead` (the heading over the live model). Move one copy to the kit.
 5. **c3-KCR-5 · the board's width.** On a phone the player lets a long board widen the whole page instead of shrinking it. c3's boards are kept short, and `test/cues.mjs` measures them all.
 6. **c3-KCR-6 · a skill's `pic` with sentence cues.** Practise leaves `data-at` parts of a skill's figure invisible. c3 passes a copy without the cues (`C3P.oneStill`). The runtime could show every part.
+7. **c3-KCR-7 · hidden answers reach the accessibility tree** (same as c2-KCR-13). `JetPics.revealCss` hides `.q1` with `display:none`, but Chrome's raw accessibility tree still lists the text: found on 4 of c3's 5 questions (the fifth has no hidden text). c3 adds `visibility:hidden` in `pics/common.js`, and `test/cues.mjs` (o) checks it. The fix belongs in `revealCss`.

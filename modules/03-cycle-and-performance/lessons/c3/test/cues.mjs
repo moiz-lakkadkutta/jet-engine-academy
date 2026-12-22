@@ -57,6 +57,15 @@ try {
   }));
 
   /* (m) picture text at 390 px */
+  /* an unanswered answer is not in Chrome's own accessibility tree either (display:none alone leaves SVG text in it), on a fresh load of each question */
+  for (const n of asks) {
+    const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${n}`)); await page.waitForFunction(() => window.__lesson); await page.waitForTimeout(900);
+    const hid = await page.evaluate(() => [...document.querySelectorAll('svg.c3 .q1 text, svg.c3 text.q1')].map(t => t.textContent.trim()).filter(Boolean));
+    const cdp = await ctx.newCDPSession(page), { nodes } = await cdp.send('Accessibility.getFullAXTree'), names = nodes.filter(x => !x.ignored).map(x => (x.name && x.name.value || '').trim());
+    const told = hid.filter(t => names.includes(t));
+    ok(`o: step ${n}: none of the ${hid.length} hidden answer texts is in the accessibility tree before the answer`, names.length > 10 && !told.length, told.join('; '));
+    await ctx.close();
+  }
   { const { page, ctx } = await open(browser, BASE, W, { width: 390, height: 844 }); await page.waitForFunction(() => window.__lesson);
     const n = await page.evaluate(() => window.__lesson.B.length), small = [];
     for (let i = 1; i <= n; i++) {
