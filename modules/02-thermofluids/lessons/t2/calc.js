@@ -19,11 +19,11 @@ const V = R_('esn011.cruise.M') * Math.sqrt(g * R * Tc);          // m/s: the fl
 const fuel = R_('esn011.cruise.Wf') * R_('const.LHV');            // MW: kg/s × MJ/kg
 const thrust = R_('esn011.cruise.Fn') * V / 1000;                 // MW: kN × m/s ÷ 1,000
 const rest = fuel - thrust;                                       // MW: still energy, but not thrust
-/* the ceiling: heat taken in at no more than T4, given up at no less than the outside air */
+/* the ceiling: heat taken in at T4, the average gas temperature at the turbine inlet, given up at no less than the outside air */
 const Th = R_('esn011.cruise.T4');
 const ceil = 1 - Tc / Th, Sin = fuel * 1000 / Th;                 // share; kW/K of entropy that comes in with the heat
 const least = fuel * Tc / Th, most = fuel - least;                // MW: the heat that must leave; the most work
-const other = rest - least;                                       // MW: the wake, and the entropy the engine makes itself
+const other = rest - least;                                       // MW: the wake, the still-hot exhaust, and the entropy the engine makes itself
 /* the tea */
 const sTea = A_.QTEA / A_.TEA, sRoom = A_.QTEA / A_.ROOM, sMade = sRoom - sTea;   // J/K
 /* the fan at take-off, bypass side: from still air, pressure ratio FPR, polytropic efficiency eFan */
@@ -40,7 +40,16 @@ const caught = Tb => cph * (A_.TEXH - Tb) / 1000, share = Tb => 1 - A_.TOUT / Tb
 const Topt = Math.sqrt(A_.TEXH * A_.TOUT), STEP = 10, Tbest = Math.round(Topt / STEP) * STEP;
 const all = cph * (A_.TEXH - A_.TOUT) / 1000;                     // kJ/kg: every bit of heat above the outside air
 const wMany = cph * ((A_.TEXH - A_.TOUT) - A_.TOUT * Math.log(A_.TEXH / A_.TOUT)) / 1000;    // kJ/kg: endless perfect boilers, each a little cooler
+/* the design task's hand check, at a boiler of v K: the right heat and work, their tolerances, and what each named wrong
+   method gives. At some temperatures a wrong method gives the right number (544, 400, 576 K…): clash() finds them, with half a
+   tolerance to spare, and handAt() moves the check to the nearest boiler 20, 40… K away where none does. test/hand.mjs sweeps them. */
+const handBoiler = v => { const c = caught(v), w = won(v), TX = A_.TEXH, TO = A_.TOUT; return { v,
+  heat: { v: c, tol: Math.max(c * 0.006, 0.06), wrong: { joules: c * 1000, boiler: cph * v / 1000, outside: cph * (v - TO) / 1000, all: cph * (TX - TO) / 1000, coldcp: cp * (TX - v) / 1000, fall: TX - v } },
+  work: { v: w, tol: Math.max(w * 0.01, 0.1), wrong: { rejected: c - w, exhaust: c * (1 - TO / TX), celsius: c * (1 - (TO - K0) / (v - K0)), percent: 100 * share(v), share: share(v), joules: w * 1000, coldside: c * (v / TO - 1) } } }; };
+const clash = v => { const h = handBoiler(v); return [h.heat, h.work].some(q => Object.values(q.wrong).some(x => Math.abs(x - q.v) <= 1.5 * q.tol || Math.abs(+x.toPrecision(3) - q.v) <= q.tol)); };
+const LOW = A_.TOUT + 10, HIGH = A_.TEXH - 10;                    // K: a prediction must lie between these
+const handAt = v => { for (let d = 0; d <= 200; d += 20) for (const x of d ? [v + d, v - d] : [v]) if (x > LOW && x < HIGH && !clash(x)) return x; return v; };
 window.T2 = { A: A_, HI: 340, K0, cp, R, cph, Tc, TcC: Tc - K0, V, fuel, thrust, rest, Th, ceil, ceilPc: 100 * ceil, Sin, least, most, other, sharePc: 100 * thrust / fuel,
   sTea, sRoom, sMade, T1, T2, T2p, extra: T2 - T2p, rise: T2 - T1, FPR, sWarm, sSqueeze, ds, mb, lostKg, lost, fanMW, lostPc: 100 * lost / fanMW,
-  caught, share, won, Topt, STEP, Tbest, wBest: won(Tbest), all, wMany };
+  caught, share, won, Topt, STEP, Tbest, wBest: won(Tbest), all, wMany, handBoiler, clash, handAt, LOW, HIGH };
 })();

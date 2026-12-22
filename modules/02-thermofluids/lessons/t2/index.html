@@ -99,12 +99,12 @@
 
     <h3>Where this is in the textbooks</h3>
     <div class="tw"><table>
-      <thead><tr><th scope="col">Topic</th><th scope="col">Çengel &amp; Boles, <i>Thermodynamics: An Engineering Approach</i>, 9th ed.</th><th scope="col">Saravanamuttoo et al., <i>Gas Turbine Theory</i>, 7th ed.</th></tr></thead>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Çengel, Boles &amp; Kanoğlu, <i>Thermodynamics: An Engineering Approach</i>, 9th ed.</th></tr></thead>
       <tbody>
-        <tr><td>Second law, heat engines, the Carnot limit</td><td>ch. 6</td><td>ch. 2</td></tr>
-        <tr><td>Entropy, entropy change of an ideal gas, isentropic processes</td><td>ch. 7</td><td>ch. 2</td></tr>
-        <tr><td>Lost work (exergy destroyed)</td><td>ch. 8</td><td>not covered</td></tr>
-        <tr><td>A second engine on a gas turbine’s exhaust (combined cycle)</td><td>ch. 10</td><td>ch. 2</td></tr>
+        <tr><td>Second law, heat engines, the Carnot limit</td><td>ch. 6, The Second Law of Thermodynamics</td></tr>
+        <tr><td>Entropy, entropy change of an ideal gas, isentropic processes</td><td>ch. 7, Entropy</td></tr>
+        <tr><td>Lost work (exergy destroyed)</td><td>ch. 8, Exergy</td></tr>
+        <tr><td>A second engine on a gas turbine’s exhaust (combined cycle)</td><td>ch. 10, Vapor and Combined Power Cycles</td></tr>
       </tbody>
     </table></div>
 
@@ -123,18 +123,18 @@
     <h3>Sources</h3>
     <ul>
       <li>ESN 011’s numbers come from the course reference engine, JetRef (cruise: fuel flow, thrust, Mach number, altitude, T4; take-off: fan pressure ratio, mass flow, bypass ratio; the fan’s design efficiency). They are computed from it, never typed in.</li>
-      <li>They are checked against the course engine model. The fan’s entropy rise agrees to 1 %. The same cold-air formula over the whole compressor would come out about a third too small, because air’s cp grows as it gets hot. So the lesson uses the fan.</li>
-      <li>The ceiling uses ESN 011’s peak gas temperature, T4, as the hot side. Most of the heat goes in while the gas is cooler, so the engine’s true limit is lower.</li>
+      <li>They are checked against the course engine model. The fan’s entropy rise agrees to 1 %. At take-off, the same cold-air formula over the whole compressor would come out about a third too small, because air’s cp grows as it gets hot. So the lesson uses the fan.</li>
+      <li>The ceiling uses T4, the average gas temperature at ESN 011’s turbine inlet, as the hot side. Most of the heat goes into cooler gas, so the engine’s true limit is lower.</li>
       <li>The design task’s exhaust (<span id="srcex"></span>) and its perfect second engine are assumptions for the task, not ESN 011 data.</li>
-      <li>Y. A. Çengel, M. A. Boles and M. Kanoğlu, <i>Thermodynamics: An Engineering Approach</i>, 9th ed., McGraw-Hill, 2019.</li>
-      <li>H. I. H. Saravanamuttoo, G. F. C. Rogers, H. Cohen, P. V. Straznicky and A. C. Nix, <i>Gas Turbine Theory</i>, 7th ed., Pearson, 2017.</li>
+      <li>Y. A. Çengel, M. A. Boles and M. Kanoğlu, <i>Thermodynamics: An Engineering Approach</i>, 9th ed., McGraw-Hill, 2019. Chapter titles from the bookseller’s contents list.</li>
+      <li>The real steam station: EnBW, <i>Rheinhafen steam power plant, Karlsruhe</i>. The operator gives block 8, which burns hard coal, a net efficiency of 46 %. enbw.com, read 22 December 2026.</li>
     </ul>
   </details>
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
       <dt>First law</dt><dd>energy is conserved: never made or destroyed, only moved or changed in form.</dd>
       <dt>Second law</dt><dd>the total entropy never falls. One part’s entropy can fall, if another part gains at least as much.</dd>
-      <dt>Entropy, S</dt><dd>heat moved ÷ the temperature it moves at, J/K. For a steady flow of heat in watts it is W/K. A measure of how far energy has spread out.</dd>
+      <dt>Entropy, S</dt><dd>a measure of how far energy has spread out, J/K. Heat Q crossing at temperature T carries Q ÷ T; losses make more, even when no heat crosses. For a steady flow of heat in watts it is W/K.</dd>
       <dt>Entropy made</dt><dd>the rise in the total entropy, everything counted. Zero in a perfect machine, above zero in a real one.</dd>
       <dt>Δs</dt><dd>the entropy change of one kilogram of gas, out minus in, J/(kg·K). Δ (delta) means “change in”.</dd>
       <dt>Q, Qh, Qc</dt><dd>heat, J, or a heat flow, W, kW or MW. Qh goes into an engine from the hot side; Qc leaves to the cold side.</dd>
@@ -149,7 +149,7 @@
       <dt>Ceiling</dt><dd>the largest share of the heat that can become work, 1 − Tc/Th. Also called the Carnot efficiency.</dd>
       <dt>Lost work</dt><dd>work that could have been done and now never can be: T₀ × the entropy made. Also called exergy destroyed.</dd>
       <dt>Heat engine</dt><dd>any machine that takes in heat and gives out work, again and again.</dd>
-      <dt>T4</dt><dd>the gas temperature at the turbine inlet, the hottest in the engine.</dd>
+      <dt>T4</dt><dd>the average gas temperature at the turbine inlet, after the combustor has mixed in its air. The flame itself is hotter.</dd>
       <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
       <dt>Core, bypass</dt><dd>the core is the inner stream through the compressors, combustor and turbines. The bypass air goes through the fan and then around the core.</dd>
       <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
@@ -255,25 +255,26 @@
       fm.querySelector('input').focus(); };
     q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw), no = h => { q('.fbp').innerHTML = h; };
       if (!Number.isFinite(v)) return no('Type a number first: your best estimate is fine.');
-      if (v <= TO + 10) return no(`“${esc(raw.trim())}” reads as ${f(v)} K. ${v > 15 && v < TO - 1 ? 'If you meant °C, add 273.15. ' : ''}The boiler must be clearly hotter than the outside air, ${f(TO, 2)} K, or the engine has nothing to work with. Predict again.`);
-      if (v >= TX - 10) return no(`The exhaust is at ${f(TX)} K and must be clearly hotter than the boiler, or no heat flows. Predict again.`);
+      if (v <= T.LOW) return no(`“${esc(raw.trim())}” reads as ${f(v)} K. ${v > 15 && v < TO - 1 ? 'If you meant °C, add 273.15. ' : ''}The boiler must be clearly hotter than the outside air, ${f(TO, 2)} K, or the engine has nothing to work with. Predict again.`);
+      if (v >= T.HIGH) return no(`The exhaust is at ${f(TX)} K and must be clearly hotter than the boiler, or no heat flows. Predict again.`);
       pred = v; lock(q('form.predict'));
-      const c = T.caught(v), w = T.won(v);
-      no(`<p><strong>Prediction saved: ${f(v)} K.</strong> Now check it by hand: how much work would it win?</p>`);
-      hand({ id: 'dheat', label: `<strong>First, the heat.</strong> With the boiler at ${f(v)} K, how much heat does each kilogram of exhaust give it?`, unit: 'kJ/kg', v: c, tol: Math.max(c * 0.006, 0.06),
-        traps: [[c * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.'], [T.cph * v / 1000, `Use the exhaust’s fall in temperature, ${f(TX)} − Tb, not the boiler’s temperature.`], [T.cph * (v - TO) / 1000, `That is from the boiler down to the outside air. The exhaust cools from ${f(TX)} K to the boiler’s temperature.`], [T.cph * (TX - TO) / 1000, 'That is all the way down to the outside air. The exhaust can cool only as far as the boiler.'], [T.cp * (TX - v) / 1000, `That used cold air’s cp. Hot exhaust has cp = ${f(T.cph)} J/(kg·K).`], [TX - v, 'That is the fall in temperature. Multiply it by cp.']],
+      const h = T.handAt(v), H = T.handBoiler(h), c = H.heat.v, w = H.work.v, moved = h !== v;   // calc.js: at some temperatures a wrong method gives the right number, so the check moves to a boiler where none does
+      const say = (q, m) => Object.entries(q.wrong).map(([k, x]) => [x, m[k]]);
+      no(`<p><strong>Prediction saved: ${f(v)} K.</strong> ${moved ? `At ${f(v)} K a wrong method can give the right number by chance. So check a boiler at ${f(h)} K by hand: how much work would it win?` : 'Now check it by hand: how much work would it win?'}</p>`);
+      hand({ id: 'dheat', label: `<strong>First, the heat.</strong> With the boiler at ${f(h)} K, how much heat does each kilogram of exhaust give it?`, unit: 'kJ/kg', v: c, tol: H.heat.tol,
+        traps: say(H.heat, { joules: 'That is in J/kg. Divide by 1,000 for kJ/kg.', boiler: `Use the exhaust’s fall in temperature, ${f(TX)} − Tb, not the boiler’s temperature.`, outside: `That is from the boiler down to the outside air. The exhaust cools from ${f(TX)} K to the boiler’s temperature.`, all: 'That is all the way down to the outside air. The exhaust can cool only as far as the boiler.', coldcp: `That used cold air’s cp. Hot exhaust has cp = ${f(T.cph)} J/(kg·K).`, fall: 'That is the fall in temperature. Multiply it by cp.' }),
         hint: `Heat = cp(${f(TX)} − Tb), then ÷ 1,000 for kJ/kg.`, good: `Each kilogram gives ${f(c, 1)} kJ.`,
-        next: () => hand({ id: 'dwork', label: '<strong>Then, the work.</strong> At most, how much of that heat can the second engine turn into work?', unit: 'kJ/kg', v: w, tol: Math.max(w * 0.01, 0.1),
-          traps: [[c - w, 'That is the heat that must leave. The rest is the work.'], [c * (1 - TO / TX), `The engine takes its heat in at the boiler’s temperature, not at ${f(TX)} K. Use Tb as the hot side.`], [c * (1 - (TO - K0) / (v - K0)), 'That used °C. The ceiling needs kelvin.'], [100 * T.share(v), 'That is the share, in %. Multiply it by the heat.'], [T.share(v), 'That is the share. Multiply it by the heat.'], [w * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.'], [c * (v / TO - 1), 'Divide by the hot temperature: the share is 1 − Tc/Th.']],
-          hint: `Work = heat × (1 − Tc/Th). The hot side is the boiler, ${f(v)} K; the cold side is the outside air, ${f(TO, 2)} K.`,
-          good: `Your boiler wins ${f(w, 1)} kJ/kg, less than the heat it takes in, as the second law demands. Is there a better temperature? The model starts near your prediction: move the boiler and watch the work.`,
+        next: () => hand({ id: 'dwork', label: '<strong>Then, the work.</strong> At most, how much of that heat can the second engine turn into work?', unit: 'kJ/kg', v: w, tol: H.work.tol,
+          traps: say(H.work, { rejected: 'That is the heat that must leave. The rest is the work.', exhaust: `The engine takes its heat in at the boiler’s temperature, not at ${f(TX)} K. Use Tb as the hot side.`, celsius: 'That used °C. The ceiling needs kelvin.', percent: 'That is the share, in %. Multiply it by the heat.', share: 'That is the share. Multiply it by the heat.', joules: 'That is in J/kg. Divide by 1,000 for kJ/kg.', coldside: 'Divide by the hot temperature: the share is 1 − Tc/Th.' }),
+          hint: `Work = heat × (1 − Tc/Th). The hot side is the boiler, ${f(h)} K; the cold side is the outside air, ${f(TO, 2)} K.`,
+          good: `${moved ? `A boiler at ${f(h)} K wins ${f(w, 1)} kJ/kg, and your own ${f(v)} K would win ${f(T.won(v), 1)}. Both are` : `Your boiler wins ${f(w, 1)} kJ/kg,`} less than the heat it takes in, as the second law demands. Is there a better temperature? The model starts near your prediction: move the boiler and watch the work.`,
           next: () => { q('.model').hidden = false; rng.value = clamp(Math.round(v / STEP) * STEP); draw(); rng.focus(); } }) }); };
     q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw), bad = h => { fb.classList.add('bad'); fb.innerHTML = h; };
       fb.hidden = false; fb.classList.remove('good', 'bad');
       if (!Number.isFinite(v)) bad('Type a number first.');
       else if (Math.abs(v - ANS) <= 2) {
         const off = Math.round(pred - ANS), mid = (TX + TO) / 2, exact = Math.abs(v - T.Topt) < 0.5 && v !== ANS;
-        const why = Math.abs(pred - mid) <= 6 ? ' That is the middle of the two temperatures. The best point is a little cooler, because the share falls faster and faster as the boiler cools.' : pred >= 650 ? ' A hot boiler turns a big share of its heat into work, but it catches little heat.' : pred <= 380 ? ' A cool boiler catches a lot of heat, but it can turn only a small share into work.' : '';
+        const why = Math.abs(pred - mid) <= 6 ? ' That is the middle of the two temperatures. The best point is a little cooler, because just below the middle, cooling costs little of the share and catches more heat.' : pred >= 650 ? ' A hot boiler turns a big share of its heat into work, but it catches little heat.' : pred <= 380 ? ' A cool boiler catches a lot of heat, but it can turn only a small share into work.' : '';
         const note = Math.abs(off) <= 2 ? `Your prediction, ${f(pred)} K, was right on it.` : `Your prediction was ${f(pred)} K, ${f(Math.abs(off))} K too ${off > 0 ? 'hot' : 'cool'}: it would have won ${f(T.won(pred), 1)} kJ/kg.${why}`;
         fb.innerHTML = `<strong>Right: ${f(ANS)} K wins ${f(T.wBest, 1)} kJ/kg.</strong> ${note}`; fb.classList.add('good'); rng.value = ANS; draw(); lock(q('form.final'));
         const w = q('.whyq'); w.hidden = false;
@@ -284,7 +285,7 @@
           if (b.getAttribute('aria-disabled') === 'true') return;
           if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; const fw = w.querySelector('.fbw'); fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.tabIndex = -1; fw.focus(); return; }
           w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-          w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> A hotter boiler gets a better share of less heat. A cooler one gets a poorer share of more heat. The best point is where the two balance: Tb = √(${f(TX)} × ${f(TO, 2)}) = ${f(T.Topt, 1)} K.${exact ? ' You found it exactly.' : ''}<br><br>It wins ${f(T.wBest, 1)} of the ${f(T.all, 1)} kJ/kg of heat that the exhaust carries above the outside air. One boiler at one temperature wastes some of the chance: hot exhaust gives heat to a much cooler boiler, and that makes entropy. Several boilers, each a little cooler than the one before, would do better. The second law’s limit for this exhaust is ${f(T.wMany, 1)} kJ/kg. This is why real power stations of this kind boil water at two or three different pressures.<br><br>One simplification: the second engine here is perfect. A real one wins less at every boiler temperature.`;
+          w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> A hotter boiler gets a better share of less heat. A cooler one gets a poorer share of more heat. The best point is where the two balance: Tb = √(${f(TX)} × ${f(TO, 2)}) = ${f(T.Topt, 1)} K.${exact ? ' You found it exactly.' : ''}<br><br>It wins ${f(T.wBest, 1)} of the ${f(T.all, 1)} kJ/kg of heat that the exhaust carries above the outside air. One boiler at one temperature wastes some of the chance: hot exhaust gives heat to a much cooler boiler, and that makes entropy. And the exhaust still leaves at ${f(ANS)} K. Several boilers, each a little cooler than the one before, would do better. The second law’s limit for this exhaust is ${f(T.wMany, 1)} kJ/kg. This is why real power stations of this kind boil water at two or three different pressures.<br><br>One simplification: the second engine here is perfect. A real one wins less at every boiler temperature.`;
           P.mark('t2.design');
           const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a = e2.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
         });

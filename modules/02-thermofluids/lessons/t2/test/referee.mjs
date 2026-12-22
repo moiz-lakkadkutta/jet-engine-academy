@@ -21,7 +21,7 @@ row('outside air at cruise (K)', T.Tc, cr.st['0'].T, 0.001);
 row('flight speed (m/s)', T.V, cr.perf.V0, 0.002);
 row('thrust power (MW)', T.thrust, cr.perf.thrustPower / 1e6, 0.002);
 row('not thrust: wake + warm exhaust (MW)', T.rest, (cr.perf.wakeKE + cr.perf.exhaustHeat) / 1e6, 0.002);
-row('hottest gas T4 (K)', T.Th, cr.st['4'].T, 0.001);
+row('turbine inlet gas T4 (K)', T.Th, cr.st['4'].T, 0.001);
 row('least heat that must leave (MW)', T.least, cr.perf.fuelPower / 1e6 * cr.st['0'].T / cr.st['4'].T, 0.001);
 /* the fan at take-off, bypass side: variable cp in the model, constant cold cp here */
 const fan = to.st, dsM = sOf(fan, '2', '13');
@@ -35,8 +35,10 @@ row('fan work on the bypass air (MW)', T.fanMW, to.perf.powerFanBypass / 1e6, 0.
 row('lost work in the fan (MW)', T.lost, fan['0'].T * dsM * fan['13'].W / 1e6, 0.01);
 /* what the lesson says about itself */
 const core = sOf(fan, '2', '3'), coreCold = T.cp * Math.log(fan['3'].T / fan['2'].T) - T.R * Math.log(fan['3'].P / fan['2'].P);
-claim('cold cp makes the whole compressor’s entropy "about a third too small"', Math.abs(1 - coreCold / core - 1 / 3) < 0.03, `cold cp ${coreCold.toFixed(1)}, model ${core.toFixed(1)} J/(kg K): ${(100 * (1 - coreCold / core)).toFixed(0)} % low`);
+claim('cold cp makes the whole compressor’s entropy at take-off "about a third too small"', Math.abs(1 - coreCold / core - 1 / 3) < 0.03, `cold cp ${coreCold.toFixed(1)}, model ${core.toFixed(1)} J/(kg K): ${(100 * (1 - coreCold / core)).toFixed(0)} % low`);
 claim('"some of that is motion left in the wake", less than the 13 MW', cr.perf.wakeKE / 1e6 > 0.5 && cr.perf.wakeKE / 1e6 < T.other, `wake ${(cr.perf.wakeKE / 1e6).toFixed(2)} of ${T.other.toFixed(2)} MW`);
+{ const x = cr.st['8'], T0 = cr.st['0'].T, Te = M.TofPhi(M.phi(x.T, x.f) + M.R * Math.log(cr.st['0'].P / x.P), x.f), W = x.W * (M.h(Te, x.f) - M.h(T0, x.f) - T0 * (M.phi(Te, x.f) - M.phi(T0, x.f))) / 1e6, made = T.other - W - cr.perf.wakeKE / 1e6;
+  claim('"some leaves in exhaust that is still hot, and could have done more work", and the engine’s own entropy is the rest', W > 1 && made > 1, `core exhaust at ${Te.toFixed(0)} K could give ${W.toFixed(2)} MW; wake ${(cr.perf.wakeKE / 1e6).toFixed(2)}; left for entropy made inside ${made.toFixed(2)} of ${T.other.toFixed(2)} MW`); }
 const T3 = cr.st['3'].T, T4 = cr.st['4'].T, Tmean = (T4 - T3) / Math.log(T4 / T3), lower = 1 - cr.st['0'].T / Tmean;
 claim('the true limit is lower, because most of the heat goes in while the gas is cooler', lower < T.ceil, `heat added from ${T3.toFixed(0)} to ${T4.toFixed(0)} K acts like a source at ${Tmean.toFixed(0)} K: ceiling ${(100 * lower).toFixed(1)} %, not ${T.ceilPc.toFixed(1)} %`);
 claim('the engine’s own efficiency is under the ceiling', cr.perf.etaThermal < lower, `model thermal efficiency ${(100 * cr.perf.etaThermal).toFixed(1)} %`);

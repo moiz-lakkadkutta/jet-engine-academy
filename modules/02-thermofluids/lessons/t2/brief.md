@@ -17,7 +17,7 @@ At cruise, ESN 011 burns fuel worth 26.5 MW. Its thrust does 9.5 MW of work on t
 | Ch | Steps | What happens |
 |---|---|---|
 | 0 · 17 MW | hook, guess | Fuel power, thrust power, the missing 17 MW. Guess why it cannot all come back (never marked) |
-| 1 · One way only | 3 | A film of cooling tea, played backwards: the energy books balance both ways, yet only one happens. Entropy = heat ÷ temperature; the same heat counts for more where it is colder. A cooler's air loses entropy: is the law broken? (choice) |
+| 1 · One way only | 3 | A film of cooling tea, played backwards: the energy books balance both ways, yet only one happens. Entropy moved = heat ÷ temperature; the same heat counts for more where it is colder. A cooler's air loses entropy: is the law broken? (choice) |
 | 2 · The ceiling | 4 | Work carries no entropy, so heat must leave. The learner **derives** 1 − Tc/Th (formula), then computes the least heat ESN 011 must throw away (number). What the ceiling does and does not cover |
 | 3 · Your turn | 4 | Entropy of a gas: warming adds, squeezing subtracts. The learner computes the fan's entropy rise (number), compares with a perfect fan (choice), and sees the lost work |
 | end | 1 | Practise, then the design task |
@@ -73,6 +73,6 @@ Core P1, P2, P4, P5, P6, plus:
 
 - **Why the fan and not the whole core compression:** with constant cold cp the core compression's entropy rise comes out near 85 J/(kg·K); the engine model gives about 128. The fan's small temperature rise is safe: 11.7 by both.
 - **Why take-off for the fan:** the inlet is still air at 288.15 K, so total and static agree, and the fan's design efficiency applies.
-- **The ceiling is generous.** T4 is the gas's peak temperature, not a constant-temperature source. ESN 011 is not a Carnot engine. No engine taking in heat at or below T4 can beat it.
+- **The ceiling is generous.** T4 is the average gas temperature at the turbine inlet (the flame is hotter), not a constant-temperature source. ESN 011 is not a Carnot engine. No engine taking in heat at or below T4 can beat it.
 - **What it leaves out:** the wake (propulsive loss) is a separate bill, for a later unit. The ceiling applies to heat engines: fuel that is burned first.
 - JetRef has no fan exit temperature, so calc.js finds it from FPR and the fan's polytropic efficiency; test/referee.mjs checks it against the model's station 13 (kit change request: `esn011.takeoff.T13`).

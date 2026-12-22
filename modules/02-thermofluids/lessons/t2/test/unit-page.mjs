@@ -80,6 +80,7 @@ try {
   await shot(w, 'watch'); await c2.close();
 } catch (e) { fails++; console.log('FAIL (the test threw) ' + String(e.message).split('\n')[0]); }
 await b.close();
-/* the built look (test/stage.mjs): answers on the board, labels, the design task's picture */
-{ const r = spawnSync(process.execPath, [fileURLToPath(new URL('./stage.mjs', import.meta.url))], { encoding: 'utf8', env: { ...process.env, QA_VIEWPORT: process.env.QA_VIEWPORT || '1280' } }); if (r.status !== 0) console.log(r.stdout + r.stderr); ok(r.status === 0, 'built look: ' + (r.stdout.trim().split('\n').pop() || 'no output')); }
+/* the built look (stage.mjs), the opening picture's loop (loop.mjs) and the design task's hand check (hand.mjs) */
+for (const [name, file] of [['built look', 'stage'], ['opening loop', 'loop'], ['hand check', 'hand']]) { const r = spawnSync(process.execPath, [fileURLToPath(new URL(`./${file}.mjs`, import.meta.url))], { encoding: 'utf8', env: { ...process.env, QA_VIEWPORT: process.env.QA_VIEWPORT || '1280' } });
+  if (r.status !== 0 || /PENDING/.test(r.stdout)) console.log(r.stdout + r.stderr); ok(r.status === 0, `${name}: ` + (r.stdout.trim().split('\n').pop() || 'no output')); }
 console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);
