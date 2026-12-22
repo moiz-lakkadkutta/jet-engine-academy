@@ -1,0 +1,34 @@
+# c2 lane log
+
+| Step | Result |
+|---|---|
+| Panel round 1 | FAIL: 0 Blocker, 11 High, 35 Medium, 20 Low |
+| Panel round 2 | FAIL: 0 Blocker, 2 High, 34 Medium, 24 Low |
+| Panel round 3 (the last) | FAIL: 0 Blocker, 4 High, 30 Medium, 24 Low |
+| Referee on 7157b7f | 0 Blocker, 0 High, 2 Medium, 6 Low; both Mediums fixed |
+| Independent review of 7157b7f | BLOCK; all listed items fixed in 4b965de |
+| Independent re-check of 4b965de | MERGE (reported by the conductor); its Low 1 fixed after it |
+| Copy review of 4b965de | 0 Blocker, 0 High, 5 Medium, 8 Low; all 13 fixed |
+| Design review round 1, on 4b965de | hierarchy 8, consistency 7, polish 7, states 7, motion 7; 5 Medium and 5 Low, all changed |
+| Design review round 2 (the last) | hierarchy 8, consistency 8, polish 7, states 8, motion 8. The bar of 8 is missed on polish. Its 2 Mediums and 1 Low were changed afterwards and not scored again. Left: on a phone, "60" on the graph's axis sits about 3 px above "20" and "40" |
+
+What to know for the next unit:
+- Print in-between values with enough figures for every taught route, and test every route at full, 4 and 3 figures (`test/routes.mjs`).
+- Count traps on the generator's own output: the runtime drops a trap that equals the answer without a word.
+- The player moves labels off drawn lines, so strike a label out with text-decoration, not with a line.
+- `P.tri = true` with a skill's `pic` puts the unit's own figure on the stage in Practise.
+
+## After the MERGE verdict on bd14706
+- Independent review r3: MERGE, no Blocker, High or Medium. Its four small points are done: the Do picture no longer shows the verdict before it is answered; the practice loop says "heating" for helium and draws T3 level with T9 in skill 4; copy.md now also lists wording that only some draws show.
+- Independent design check: polish 7. C1 to C4 done; not scored again. The phone drawings of steps 11 and 12 (picNarrow) need the player of 4f213de or later to show.
+- Hidden answers: Chrome's raw accessibility tree listed 6 of 6 before; 0 after (KCR 13).
+- The opening picture is redrawn in the VISUALS.md style. No tester or reviewer has seen it.
+
+## After merging lane/p2a at 65daa5c
+- The keep-4 message only replaces a miss: test/marking.mjs judges with the page's own marking. Before: 2,384 free notes lost in 9,600 problems, in 8 variants. After: 0 in 57,600. In `marking.mjs 300 --all`, 4,268 of 4,956 three-figure misses on the single answer are told to keep 4 figures; the other 688 get the page's general feedback (KCR 14).
+- c2's own rule for hidden answers is gone; the shared one does it.
+- Steps 8, 11 and 12 looked at in the new player at 390 and 1280.
+
+Opening picture (steps 1 and 2, and the core in step 9): redrawn outside this lane from the shared engine drawing and put into `pics/hook.js` unchanged. Straight casing, larger burner flames, heat streaks into both bars, and a “?” for the share that becomes work. `test/copy.mjs` now also lists the words drawn in every picture.
+
+After the reviews at d3a1da6 (code: MERGE; design: PASS, 8): main 1b58a89 merged. On Review the picture column can be 242 to 300 px wide: the opening picture spreads its rows there (a container query in `pics/hook.js`), so every label keeps its place; looked at from 320 to 1366 px. The copy table keeps “<” and “>” in step 12. The hint in Do’s last hand step no longer breaks inside its formula.
