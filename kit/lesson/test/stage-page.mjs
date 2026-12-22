@@ -118,7 +118,7 @@ for (const u of units) {
   /* D2: a phone's own drawing (picNarrow), captions on: no label on another label, an arrow, a blade, the dots or the gauge, none left out */
   if (W >= 600) skip('D2, D10', 'they are about a phone'); else { ({ ctx, pg, errs } = await open(u, '#watch', { rm: true })); const N = await pg.evaluate(() => LESSON.steps.map((s, i) => s.picNarrow ? i : -1).filter(i => i >= 0)), hits = [];
     if (N.length) await pg.evaluate(() => { const c = document.querySelector('#cc'); if (c && !c.checked && !c.disabled) document.querySelector('#u-cc').click(); });
-    if (id === 'm1') ok(N.length === 5, `${tag} D2: steps 8 to 12 have a phone drawing (${N.map(i => i + 1)})`);
+    if (id === 'm1') ok(N.map(i => i + 1).join() === '1,8,9,10,11,12', `${tag} D2: steps 1 and 8 to 12, and no others, have a phone drawing (${N.map(i => i + 1)})`);
     for (const i of N) { await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(1300);
       hits.push(...await pg.evaluate(n => { const s = [...document.querySelectorAll('#u-ws .pic svg')].find(e => e.getClientRects().length), vis = e => { for (let p = e; p && p !== s.parentElement; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .1) return false; } return true; }, out = [];
         const T = [...s.querySelectorAll('text')].filter(t => !t.closest('defs') && t.textContent.trim() && vis(t)).map(t => { const r = t.getBoundingClientRect(), p = r.height * .2; return { w: t.textContent, l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; });
