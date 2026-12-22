@@ -58,6 +58,8 @@ S['m2.phi'] = {
 const signed = (v, msg) => v < 0 ? [[v, msg], [-v, msg]] : [[v, msg]];
 
 /* ---------- m2.psi: ψ = Δh₀/U², also the swirl change over U ---------- */
+/* the slip that uses the temperature: cp × T as the work (cp as air’s usual value, or JetRef const.cp_hot) */
+const HOT = 'That uses the gas temperature. Euler’s equation has no temperature in it: the work is already given, so divide it by U².', CPS = [1005, 1148];
 S['m2.psi'] = {
   title: 'Loading from work and blade speed', unit: 'm2', back: BACK,
   gen(r, o) {
@@ -65,38 +67,38 @@ S['m2.psi'] = {
     if (k === 'swComp' || k === 'swTurb') {
       const comp = k === 'swComp', U = comp ? span(r, 290, 390, 1) : span(r, 340, 470, 1), p0 = comp ? span(r, 0.28, 0.44, 0.01) : span(r, 1.45, 1.95, 0.01), R0 = comp ? span(r, 0.5, 0.68, 0.01) : span(r, 0.33, 0.5, 0.01);
       const V1 = rnd(U * (1 - R0 + (comp ? -1 : 1) * p0 / 2)), V2 = rnd(U * (1 - R0 + (comp ? 1 : -1) * p0 / 2)), d = comp ? V2 - V1 : V1 - V2, psi = d / U;
-      const out = Math.abs(V2);
+      const out = Math.abs(V2), T = comp ? 0 : span(r, 1500, 1750, 10);   // T: a number the learner does not need (the wrong guess of Watch step 2, asked again)
       return { m: 'swirl', ctx: comp ? `A compressor rotor moves at ${sig(U)} m/s at mid-span. The air arrives with ${sig(V1)} m/s of swirl and leaves with ${sig(V2)} m/s, both the way the blade moves. What is the loading ψ?`
-          : `A turbine rotor moves at ${sig(U)} m/s at mid-span. The gas arrives with ${sig(V1)} m/s of swirl the way the blade moves. It leaves with ${sig(out)} m/s of swirl against the rotation. What is the loading ψ?`,
-        givens: [['blade speed U', U, 'm/s'], ['swirl in Vθ₁', V1, 'm/s'], ['swirl out Vθ₂', V2, 'm/s']],
+          : `A turbine rotor moves at ${sig(U)} m/s at mid-span. The gas is at ${sig(T)} K. It arrives with ${sig(V1)} m/s of swirl the way the blade moves. It leaves with ${sig(out)} m/s of swirl against the rotation. What is the loading ψ?`,
+        givens: [['blade speed U', U, 'm/s'], ['swirl in Vθ₁', V1, 'm/s'], ['swirl out Vθ₂', V2, 'm/s'], ...(comp ? [] : [['gas temperature', T, 'K']])],
         steps: [{ label: 'Change in swirl', show: comp ? `${sig(V2)} m/s − ${sig(V1)} m/s` : `${sig(V1)} m/s − (−${sig(out)} m/s)`, v: d, unit: 'm/s', traps: [[comp ? V2 + V1 : V1 - out, comp ? 'Both swirls point the same way: subtract them.' : 'The swirl out points against the rotation, so it is negative. The change is the sum of the two sizes.']] },
           { label: 'Loading ψ = change in swirl ÷ U', show: `${sig(d)} m/s ÷ ${sig(U)} m/s`, v: psi, unit: '', traps: [[U / d, 'Inverted: the change in swirl goes on top.']] }],
         ask: 'ψ', ans: psi, unit: RATIO, tol: rel(psi, 0.006),
         traps: [[(comp ? V2 + V1 : V1 - out) / U, comp ? 'Both swirls point the same way: subtract them.' : 'The gas leaves against the rotation, so Vθ₂ is negative and the change is larger: add the two sizes.'], [(comp ? V2 : V1) / U, comp ? 'Take away the swirl the air already had, Vθ₁.' : 'Count the swirl out too: the change is Vθ₁ − Vθ₂.'], [d * U, 'That is the work per kilogram, in J/kg. The loading is that work divided by U².'], [d / (U * U), 'Euler’s work is U × the change in swirl, so only one U is left below.'], [U / d, 'Inverted: the change in swirl goes on top.']],
         hints: ['Euler: the work per kilogram is U × the change in swirl.', comp ? 'Both swirls point the way the blade moves, so subtract them.' : 'The swirl out is against the rotation: give it a minus sign.', 'Divide the change in swirl by the blade speed.'],
-        sense: comp ? 'Compressor stages lie near 0.2 to 0.5. A higher loading needs more turning than rising pressure allows.' : 'Turbine stages lie near 1 to 2.5: falling pressure lets them turn the flow a long way.' };
+        sense: comp ? 'Compressor stages lie near 0.2 to 0.5. A higher loading needs more turning than rising pressure allows.' : `Turbine stages lie near 1 to 2.5: falling pressure lets them turn the flow a long way. You did not need the ${sig(T)} K: Euler’s equation has no temperature in it.` };
     }
     const D = { fan: () => ({ rad: fix(span(r, 1.6, 3.0, 0.02), 2) / 2, dia: true, U: span(r, 330, 430, 1), p: span(r, 0.24, 0.34, 0.01), n: 1 }),
       hpt: () => ({ rad: fix(span(r, 0.3, 0.5, 0.01), 2), U: span(r, 400, 480, 1), p: span(r, 1.35, 1.9, 0.01), n: 1 }),
       turbo: () => ({ rad: span(r, 25, 60, 1) / 1000, mm: true, U: span(r, 330, 480, 1), p: span(r, 0.62, 0.82, 0.01), n: 1, step: 100 }),
       lpt: () => ({ rad: fix(span(r, 0.55, 0.9, 0.01), 2), U: span(r, 160, 240, 1), p: span(r, 1.7, 2.4, 0.01), n: pick(r, [4, 5, 6, 7]) }),
       hpc: () => ({ rad: fix(span(r, 0.24, 0.36, 0.01), 2), U: span(r, 330, 410, 1), p: span(r, 0.29, 0.42, 0.01), n: pick(r, [8, 9, 10, 11]) }) }[k]();
-    const N = rpmFor(D.U, D.rad, D.step || 10), U = 2 * PI * D.rad * N / 60, tot = fix(D.p * U * U * D.n / 1000, D.n > 1 ? 0 : 1), one = tot / D.n, psi = one * 1000 / (U * U), multi = D.n > 1;
+    const N = rpmFor(D.U, D.rad, D.step || 10), U = 2 * PI * D.rad * N / 60, tot = fix(D.p * U * U * D.n / 1000, D.n > 1 ? 0 : 1), one = tot / D.n, psi = one * 1000 / (U * U), multi = D.n > 1, T = k === 'hpt' ? span(r, 1500, 1750, 10) : 0;   // T: not needed, as above
     const size = D.dia ? ['tip diameter D', fix(2 * D.rad, 2), 'm'] : D.mm ? ['wheel radius r', D.rad * 1000, 'mm'] : ['mean radius r', D.rad, 'm'];
     const ctx = { fan: `A fan is ${sig(2 * D.rad)} m across and turns at ${sig(N)} rpm. At the tip it puts ${sig(tot)} kJ into each kilogram of air. What is the loading ψ at the tip?`,
-      hpt: `One stage of a high-pressure turbine has a mean radius of ${sig(D.rad)} m and turns at ${sig(N)} rpm. It takes ${sig(tot)} kJ out of each kilogram of gas. What is its loading ψ?`,
+      hpt: `One stage of a high-pressure turbine has a mean radius of ${sig(D.rad)} m and turns at ${sig(N)} rpm. The gas reaches it at ${sig(T)} K. The stage takes ${sig(tot)} kJ out of each kilogram of gas. What is its loading ψ?`,
       turbo: `A car turbocharger’s compressor wheel has a radius of ${sig(D.rad * 1000)} mm at its rim and turns at ${sig(N)} rpm. It puts ${sig(tot)} kJ into each kilogram of air. What is the loading ψ, using the rim speed?`,
       lpt: `A low-pressure turbine has ${sig(D.n)} equal stages at a mean radius of ${sig(D.rad)} m. It turns at ${sig(N)} rpm and takes ${sig(tot)} kJ out of each kilogram of gas in all. What is the loading ψ of one stage?`,
       hpc: `A high-pressure compressor has ${sig(D.n)} equal stages at a mean radius of ${sig(D.rad)} m. It turns at ${sig(N)} rpm and puts ${sig(tot)} kJ into each kilogram of air in all. What is the loading ψ of one stage?` }[k];
     const J = one * 1000, uT = D.dia ? 2 : 0.5;
-    return { m: multi ? 'stages' : 'work', ctx, givens: [size, ['shaft speed N', N, 'rpm'], [multi ? 'total work' : 'work Δh₀', tot, 'kJ/kg'], ...(multi ? [['stages', D.n, '']] : [])],
+    return { m: multi ? 'stages' : 'work', ctx, givens: [size, ['shaft speed N', N, 'rpm'], [multi ? 'total work' : 'work Δh₀', tot, 'kJ/kg'], ...(multi ? [['stages', D.n, '']] : []), ...(T ? [['gas temperature', T, 'K']] : [])],
       steps: [{ label: 'Blade speed U', show: D.dia ? `π × ${sig(2 * D.rad)} m × ${sig(N)} rev/min ÷ 60 s/min` : `2π × ${sig(D.rad)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U, unit: 'm/s', traps: [[U * 60, 'The shaft speed is per minute. Divide by 60.'], [uT * U, D.dia ? 'π × D is already the whole circle.' : 'One turn is 2π × the radius.'], ...(D.mm ? [[U * 1000, 'The radius is in millimetres. Divide by 1,000 for metres.']] : [])] },
         ...(multi ? [{ label: 'Work of one stage', show: `${sig(tot)} kJ/kg ÷ ${sig(D.n)}`, v: one, unit: 'kJ/kg' }] : []),
         { label: 'Loading ψ = Δh₀/U²', show: `${sig(J, 5)} J/kg ÷ (${sig(U)} m/s)²`, v: psi, unit: '', traps: [[one / (U * U), 'Use J/kg: multiply the kJ by 1,000.'], [J / U, 'Square the blade speed before you divide.']] }],
       ask: 'ψ', ans: psi, unit: RATIO, tol: rel(psi, 0.008),
-      traps: [...(multi ? [[psi * D.n, 'That is the whole machine’s work. Divide it by the number of stages first.']] : []), [one / (U * U), 'Use J/kg, not kJ/kg: multiply by 1,000.'], [J / U, 'Square the blade speed before you divide.'], [psi * 2, 'That is twice the loading. This course divides by U², not by ½U².'], [psi / (uT * uT), D.dia ? 'The blade speed used is twice too large: π × D is already the whole circle.' : 'The blade speed used is half the true one: one turn is 2π × the radius.'], [1 / psi, 'Inverted: the work goes on top, U² below.']],
+      traps: [...(multi ? [[psi * D.n, 'That is the whole machine’s work. Divide it by the number of stages first.']] : []), [one / (U * U), 'Use J/kg, not kJ/kg: multiply by 1,000.'], [J / U, 'Square the blade speed before you divide.'], [psi * 2, 'That is twice the loading. This course divides by U², not by ½U².'], [psi / (uT * uT), D.dia ? 'The blade speed used is twice too large: π × D is already the whole circle.' : 'The blade speed used is half the true one: one turn is 2π × the radius.'], [1 / psi, 'Inverted: the work goes on top, U² below.'], ...(T ? [...CPS.map(c => [c * T / (U * U), HOT]), [T / (U * U), HOT]] : [])],
       hints: ['ψ is the work per kilogram of one stage, divided by the blade speed squared.', multi ? 'Share the work between the stages first, and find the blade speed from the radius and the rpm.' : `Find the blade speed first: ${D.dia ? 'π × diameter' : '2π × radius'} × turns per second.`, 'Turn kJ/kg into J/kg, then divide by U². J/kg is the same as m²/s², so the units cancel.'],
-      sense: { fan: 'Fan tips lie near 0.2 to 0.4: the tip is fast, so its loading is low.', hpt: 'High-pressure turbine stages lie near 1.2 to 2.2.', turbo: 'Turbocharger wheels lie near 0.5 to 0.9: they fling the air outwards, which adds work.', lpt: 'Low-pressure turbine stages lie near 1.5 to 2.6: their blades are slow, so the loading is high.', hpc: 'Compressor stages lie near 0.2 to 0.5, so a compressor needs many of them.' }[k] };
+      sense: { fan: 'Fan tips lie near 0.2 to 0.4: the tip is fast, so its loading is low.', hpt: `High-pressure turbine stages lie near 1.2 to 2.2. You did not need the ${sig(T)} K: Euler’s equation has no temperature in it.`, turbo: 'Turbocharger wheels lie near 0.5 to 0.9: they fling the air outwards, which adds work.', lpt: 'Low-pressure turbine stages lie near 1.5 to 2.6: their blades are slow, so the loading is high.', hpc: 'Compressor stages lie near 0.2 to 0.5, so a compressor needs many of them.' }[k] };
   }
 };
 
