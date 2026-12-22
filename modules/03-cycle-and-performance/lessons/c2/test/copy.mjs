@@ -5,7 +5,7 @@
 // trap messages and sense checks. Numbers are filled in, as the learner sees them.
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
-const cell = t => String(t ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+const cell = t => String(t ?? '').replace(/<\/?[a-z][^>]*>/gi, '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
 const rows = []; const row = (where, what, text) => { if (cell(text)) rows.push(`| ${where} | ${what} | ${cell(text)} |`); };
 try {
   const { page } = await open(b, BASE, UNIT + 'watch.html?mute'); await page.waitForFunction(() => window.__lesson);

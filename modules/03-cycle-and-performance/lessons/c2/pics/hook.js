@@ -51,19 +51,23 @@ const FLOW = both(s => key(s < 0 ? 'c2fa' : 'c2fb', [[142, 86 + s * 7, -18, 0, F
   + key(s < 0 ? 'c2ca' : 'c2cb', [[128, 238 + s * 32, 0, 0, F2], [152, 238 + s * 29, s * -7, 1, F2], [166, 238 + s * 28.5, s * 1, 1, F2], [184, 238 + s * 30, s * 6, 1, F2], [206, 238 + s * 32, s * 5, 1, F2], [224, 238 + s * 31, s * -14, 1, F2], [252, 235 + s * 7, s * -30, 1, INK], ...end(235 + s * 6, INK)]));
 /* the share that becomes work is the question, so it has no edge to read: solid ink at the bar's left, thinning evenly to nothing at its
    right end, and a "?" at the bar's middle. It thickens and thins as a whole; it never moves or stops at a width. */
-const ASK = `<rect class="c2-ask" x="${BX}" y="222" width="${BW}" height="26" fill="url(#c2-w)"/>${txt(BX + BW / 2, 243, '?', 'b', 'middle')}`;
+const ASK = `<rect class="c2-ask" x="${BX}" y="222" width="${BW}" height="26" fill="url(#c2-w)"/>${txt(BX + BW / 2, 243, '?', 'b', 'middle').replace('<text ', '<text transform="translate(0)" ')}`;   // the transform pins the "?" in its bar: the player leaves such a label where it is
 const MOVE = `svg.c2.c2 .spin{fill:none;stroke:var(--stage,var(--surface));stroke-width:1.2;opacity:.6}svg.c2.c2 .air{fill:${T.css(C.L.T2)};transform:translateX(30px)}svg.c2.c2 .a2{fill:${T.css(500)};transform:translateX(74px)}svg.c2.c2 :is(.flick,.flick3){transform-box:fill-box;transform-origin:50% 100%}svg.c2.c2 .flick3{transform-origin:0 50%}
 svg.c2.c2 .air{animation:c2air 2.4s linear infinite}svg.c2.c2 .a2{animation-delay:-1.2s}svg.c2.c2 .glow{animation:c2glow 2.2s ease-in-out infinite alternate}svg.c2.c2 g.flick{animation:c2flick 1.7s ease-in-out infinite alternate}svg.c2.c2 .flick3{animation:c2flick 1.3s ease-in-out infinite alternate-reverse}
 @media (prefers-reduced-motion:reduce){svg.c2.c2 *{animation-play-state:paused!important}}
 @keyframes c2air{0%{transform:translateX(2px) scaleX(.1);opacity:0;fill:${T.css(C.L.T2)}}24%{transform:translateX(26px);opacity:1}80%{opacity:1}100%{transform:translateX(98px);opacity:0;fill:${T.css(C.L.T3)}}}@keyframes c2glow{from{opacity:.7}to{opacity:1}}@keyframes c2flick{0%{transform:none}35%{transform:scale(.96,.93) skewX(2deg)}70%{transform:scale(1.02,.97) skewX(-2deg)}100%{transform:scale(.98,.9)}}`;
 const HEAT = `svg.c2.c2 .fl use{animation:3s linear infinite}${['fa', 'fb', 'ca', 'cb'].map(k => `svg.c2.c2 .${k} use{animation-name:c2${k}}`).join('')}${[0, 1, 2, 3].map(i => `svg.c2.c2 .fl use:nth-child(${i + 1}){animation-delay:-${+(i * .75 + .2).toFixed(2)}s}svg.c2.c2 :is(.fb,.cb) use:nth-child(${i + 1}){animation-delay:-${+(i * .75 + .575).toFixed(3)}s}`).join('')}
 svg.c2.c2 .c2-ask{animation:c2ask 4s ease-in-out infinite}@keyframes c2ask{0%,40%,100%{opacity:1}70%{opacity:.2}}${FLOW}`;
+/* in a narrow column (Review on a small desktop, 242 to 300 px) the labels stay 14 px while the drawing shrinks: the rows move
+   apart, so every label keeps its place. The column decides, not the window; wider columns and phones show the picture as drawn. */
+const NARROW = `:is(.pic,.u-fig):has(> svg.c2 .c2-lo){container:c2-pic/inline-size}@container c2-pic (max-width:300px){svg.c2.c2 .c2-up{translate:0 -14px}svg.c2.c2 .c2-dn{translate:0 6px}svg.c2.c2 .c2-dn2{translate:0 14px}svg.c2.c2 .c2-lo{translate:0 34px}svg.c2.c2 .c2-lup{translate:0 24px}svg.c2.c2 .c2-ldn{translate:-14px 46px}svg.c2.c2 .c2-lcap{translate:0 44px}}`;
+const g = (k, h) => `<g class="${k}">${h}</g>`;
 const hook = svg(480, 330, `The same ${Qf} megawatt fire twice. In the open air it makes hot air and no work. Inside ESN 011’s core, between the compressor and the turbine, part of the heat becomes work. How much is the question.`,
-  `${cue(0, `${fire(104, 124)}${txt(BX, 40, `${f(C.Wf, 2)} kg/s of fuel`)}`)}
-  ${cue(1, `${heatBar(54, flow('fa') + flow('fb'))}${txt(BX, 106, `${Qf} MW of heat`, 'b')}`)}
-  ${cue(2, `${txt(104, 28, 'in the open', 'k', 'middle')}${txt(BX, 136, 'work: 0', 'b')}`)}
-  ${cue(3, `<path class="ax" d="M10 168H470"/>${core(14, 238, `<g transform="translate(-14 -238)">${flow('ca')}${flow('cb')}</g>`)}${txt(116, 324, 'in ESN 011’s core', 'k', 'middle')}${heatBar(222)}${txt(BX, 212, 'the same heat')}`)}
-  ${cue(4, ASK + txt(BX, 276, 'part becomes work', 'b'))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT });
+  `${cue(0, `${fire(104, 124)}${g('c2-up', txt(BX, 40, `${f(C.Wf, 2)} kg/s of fuel`))}`)}
+  ${cue(1, `${heatBar(54, flow('fa') + flow('fb'))}${g('c2-dn', txt(BX, 106, `${Qf} MW of heat`, 'b'))}`)}
+  ${cue(2, `${txt(104, 28, 'in the open', 'k', 'middle')}${g('c2-dn2', txt(BX, 136, 'work: 0', 'b'))}`)}
+  ${cue(3, `${g('c2-dn2', '<path class="ax" d="M10 168H470"/>')}${g('c2-lo', `${core(14, 238, `<g transform="translate(-14 -238)">${flow('ca')}${flow('cb')}</g>`)}${heatBar(222)}`)}${g('c2-lcap', txt(116, 324, 'in ESN 011’s core', 'k', 'middle'))}${g('c2-lup', txt(BX, 212, 'the same heat'))}`)}
+  ${cue(4, g('c2-lo', ASK) + g('c2-ldn', txt(BX, 276, 'part becomes work', 'b')))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT + NARROW });
 /* step 9: the same core, today's words and bars */
 const w = BW * C.L.eta;
 const eta = svg(480, 236, `ESN 011’s core and its ${Qf} megawatts of heat as a bar. The share that a perfect core turns into work is the question.`,

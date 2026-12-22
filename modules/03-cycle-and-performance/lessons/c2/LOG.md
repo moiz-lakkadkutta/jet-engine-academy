@@ -30,3 +30,5 @@ What to know for the next unit:
 - Steps 8, 11 and 12 looked at in the new player at 390 and 1280.
 
 Opening picture (steps 1 and 2, and the core in step 9): redrawn outside this lane from the shared engine drawing and put into `pics/hook.js` unchanged. Straight casing, larger burner flames, heat streaks into both bars, and a “?” for the share that becomes work. `test/copy.mjs` now also lists the words drawn in every picture.
+
+After the reviews at d3a1da6 (code: MERGE; design: PASS, 8): main 1b58a89 merged. On Review the picture column can be 242 to 300 px wide: the opening picture spreads its rows there (a container query in `pics/hook.js`), so every label keeps its place; looked at from 320 to 1366 px. The copy table keeps “<” and “>” in step 12. The hint in Do’s last hand step no longer breaks inside its formula.
