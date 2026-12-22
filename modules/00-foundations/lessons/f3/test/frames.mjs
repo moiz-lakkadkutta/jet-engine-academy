@@ -1,6 +1,7 @@
 // f3 frames for review: the Watch's steps and the unit page at 390 and 1280 px, light and dark, plus reduced motion and the
 // browser-voice fallback notice. Writes PNGs to $FRAMES (or test/frames/) (not a pass/fail test; a reviewer looks at them).
 //   node modules/00-foundations/lessons/f3/test/frames.mjs [--steps 1,5,11]
+import { byHand } from './do.mjs';
 import fs from 'node:fs';
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const OUT = process.env.FRAMES || new URL('./frames/', import.meta.url).pathname; fs.mkdirSync(OUT, { recursive: true });
@@ -16,7 +17,7 @@ try {
     errs.push(...errors); await ctx.close();
     const u = await open(browser, BASE, UNIT + 'index.html', { width: w, height: h, dark }); await u.page.waitForTimeout(500);
     await u.page.screenshot({ path: `${OUT}unit-${tag}-home.png`, fullPage: true });
-    await u.page.click('#do .mount button'); await u.page.fill('#do form.predict input', '90'); await u.page.click('#do form.predict button');
+    await u.page.click('#do .mount button'); await u.page.fill('#do form.predict input', '90'); await u.page.waitForTimeout(200); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-before.png` }); await u.page.click('#do form.predict button'); await u.page.fill('#dh0', '10'); await u.page.press('#dh0', 'Enter'); await u.page.waitForTimeout(200); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-hand.png` }); await byHand(u.page);
     await u.page.waitForTimeout(400); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do.png` });
     errs.push(...u.errors); await u.ctx.close();
   }

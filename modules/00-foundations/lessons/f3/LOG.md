@@ -17,12 +17,13 @@ From f1, asked in Review: angles from two sides, turning a formula round, units.
 | `f3.dot` power from force and velocity, in parts | across × across + down × down | 6, 7 |
 | `f3.dot` weight along the flight path | the part along: size × cos | 6 |
 | `f3.dot` power of a pull at an angle, power of a blade | the part along the motion × the speed | 6, 7 |
-| `f3.mat` bearing support, sheared panel | each row is a dot product with the push | 8, 9 |
+| `f3.mat` bearing support, sheared panel, size of the movement | each row is a dot product with the push; the size from the two parts | 4, 8, 9 |
 | `f3.mat` "it moves the way you push it" (wrong belief) | the row for the other gauge is not zero | 2, 8 |
 | `f3.eig` equal-diagonal table: support, two coupled blades, stretched panel | (1, 1) gives a + b, (1, −1) gives a − b | 11, 12 |
 | `f3.eig` a direction is given: find its factor | movement ÷ push, the same in both parts | 10, 12 |
 | `f3.derive` parts, relative speed, rows, factors | the same rules in letters | 3 to 5, 8, 11, 12 |
-| The Do | turn the push until the two arrows line up; the biggest factor is the softest direction | 10, 12, 13 |
+| The Do by hand | a push through the matrix; movement ÷ push in both parts; the larger factor; the angle from the two parts | 5, 8, 9, 12, 13 |
+| The Do on the model | turn the push until the two arrows line up; the biggest factor is the softest direction | 10, 12, 13 |
 
 **Cut, because the Watch has no room to teach it:** engine axes to ground axes (`f3.mat`); finding the factors of a table with
 unequal diagonals by the characteristic equation (`f3.eig`). The Do's table has unequal diagonals, but the learner finds its
@@ -43,3 +44,23 @@ All right: 10 kN down gives 20 µm across and 50 µm down; factors 7 and 3 (143 
 
 The brief's title, "Push it down, it moves sideways", fails check M1C-12: "sideways" is a banned word. The check stays as it is, so
 the unit needs another title. Working title: "Push it down, it moves to the side". The owner decides.
+
+## Changes after f2's first tester round
+
+- **The Do can no longer be passed by moving the slider alone.** After the prediction the learner works out 5 values by hand: the
+  movement across and down for [2, 1] kN (14 and 7 µm), its factor (7 µm/kN), the factor of [1, −2] kN (2 µm/kN), and the angle of
+  the softer push (26.6°). Then the model opens. A worked solution with a sense check always follows. New numbers: `F3.H` in calc.js.
+- **Types per skill:** add 3, rel 3, dot 4, mat 4, eig 4, plus 15 formulas by 3 methods. "Climb" and "crosswind" were the same maths,
+  as were "fan" and "propeller": each pair is now one type with more machines. "Two coupled blades" left f3.mat (it is still in f3.eig).
+- **Time:** a run without mistakes is 44 problems (counted in the browser). At about 1.5 min each, an estimate, that is 60 to 80 min.
+- **Tolerance:** 0.6 % in place of 1.5 % (rain angle: 0.5° before). A draw is used only if 3-figure working passes by every taught route.
+- **Small slips:** where the tolerance is more than a tenth of a slip's own value, its message says "It may be ...", because other small answers get it too.
+- **Wording:** "favourite direction", "stubborn", "machine for arrows" and "gives more" are gone. "Matrix" is said before the first matrix question.
+
+## Kit change requests
+
+1. `practice.js` METHOD: a skill needs its own method lines. For f3.derive "factorise or collect terms" (alg) does not fit: none of
+   its 5 formulas has anything to factorise. "Sub" and "solve" read correctly.
+2. The formula reader takes a typed `x` as × and shows `w` as ω, so neither can be a letter in a problem.
+3. The unit template loads f1's old skills file and names `f1.units`, which does not exist.
+4. `exam-stage.mjs` passes with 0 checks when no problem has `multi`, and it cannot find test values for tolerances above about 0.67 %.

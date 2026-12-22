@@ -11,6 +11,7 @@
    6  reached by clicks from the home, every arrowhead is drawn; an answer is not in Chrome's accessibility tree before it is
       given; the message after a wrong answer is on the screen, in the Watch and in the Do;
    7  under reduced motion every cued sentence has a drawn part that gets the ring. */
+import { byHand } from './do.mjs';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium, serve, pool, UNIT } from './serve.mjs';
@@ -69,7 +70,10 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
     ok(pics.size > 1, `2: step ${s} at ${width} builds with the voice (${pics.size} states)`); await page.close(); }), 5);
   /* 3: the Do */
   await page.goto(BASE + PAGE + '?mute=1'); await page.waitForTimeout(700); await page.click('.u-prow[href="#watch"]'); await page.waitForTimeout(500); await page.goBack(); await page.waitForTimeout(400); await page.click('.u-prow[href="#do"]'); await page.waitForTimeout(900); if (!await page.locator('#dpred').count()) await page.locator('#do .mount button').click();
-  await page.fill('#dpred', '90'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
+  const drawn = () => page.evaluate(() => [...document.querySelectorAll('.u-fig svg')].filter(s => s.getClientRects().length).map(s => s.getAttribute('aria-label')).join(' '));
+  ok(/Which angle is best/.test(await drawn()), `3: at ${width} the Do shows its own picture before the prediction: ${await drawn()}`); await snap('do-before'); { const m = await page.evaluate(() => [...document.querySelectorAll('.u-fig svg text')].map(t => t.textContent).join(' ')); ok(!/2[67]/.test(m), `3: at ${width} that picture does not give the answer: ${m}`); }
+  await page.fill('#dpred', '90'); await page.keyboard.press('Enter'); await page.waitForTimeout(500); ok(/Which angle is best/.test(await drawn()) && await page.locator('#do .model').isHidden(), `3: at ${width} the model stays closed while the values are worked by hand`);
+  await page.fill('#dh0', '10'); await page.press('#dh0', 'Enter'); await page.waitForTimeout(300); await seen('#dhf0', 'the Do by hand, a miss'); await snap('do-hand'); await byHand(page); await page.waitForTimeout(700);
   const state = () => page.evaluate(() => ({ live: document.querySelector('#do .live').innerText, gap: document.querySelector('#do .live').getBoundingClientRect().top - document.querySelector('#dsl').getBoundingClientRect().bottom, out: document.querySelector('#do output').innerText, fb: document.querySelector('#dfb').innerText, pic: [...document.querySelectorAll('.u-fig svg')].filter(s => s.getClientRects().length).map(s => s.getAttribute('aria-label')).join(' ') }));
   { const r = await state(); ok(/^✗/.test(r.live) && r.gap >= 0 && r.gap < 90, `3: at ${width} the verdict stands by the slider: ${JSON.stringify(r)}`); await snap('do-start'); await heads('the Do'); }
   /* 8: both arrows can be seen at every kind of angle, also on one line: take each away in turn and count the pixels that change */

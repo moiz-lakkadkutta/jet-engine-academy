@@ -51,6 +51,7 @@ try {
     await page.keyboard.press('Enter'); await page.waitForTimeout(200); } else ok(await tabTo(page, () => document.activeElement.matches('#dpred')), 'Tab reaches the prediction box');
   ok(await page.evaluate(() => document.activeElement.matches('#do form.predict input')), 'focus lands in the prediction box');
   await page.keyboard.type('90'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  for (const [i, v] of (await page.evaluate(() => F3DO.HAND.map(h => h.v))).entries()) { ok(await page.evaluate(i => document.activeElement.id === `dh${i}`, i), `focus moves to hand-worked value ${i + 1}`); await page.keyboard.type(String(+v.toPrecision(4))); await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
   ok(await page.evaluate(() => document.activeElement.matches('#do input[type=range]')), 'focus moves to the slider');
   const target = await page.evaluate(() => F3.Q.ANS), cur = await page.evaluate(() => +document.querySelector('#do input[type=range]').value);
   for (let k = 0; k < Math.abs(target - cur); k++) await page.keyboard.press(target > cur ? 'ArrowRight' : 'ArrowLeft');

@@ -13,11 +13,11 @@ const own = make(), RT = own.JetSkillsRT, raw = {}, sig = RT.sig;
 let seed = 12345; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647, r3 = n => x => x === 0 ? 0 : +x.toPrecision(n), R = Math.PI / 180, S = d => Math.sin(d * R), C = d => Math.cos(d * R), T = x => Math.atan(x) / R;
 const root = (x, y, q) => Math.sqrt(q(q(x) ** 2) + q(q(y) ** 2));
 const ROUTES = {
-  'f3.add:0': ([F, a], q) => [F * q(S(a)), F * q(C(90 - a))], 'f3.add:3': ([F, a], q) => [F * q(S(a)), F * q(C(90 - a))],
+  'f3.add:0': ([F, a], q) => [F * q(S(a)), F * q(C(90 - a))],
   'f3.add:1': ([A, a, B, b], q) => [q(A * C(a)) + q(B * C(b)), q(A * q(C(a))) + q(B * q(C(b)))], 'f3.add:2': ([a, b, c, d], q) => [root(a + c, b + d, q)],
-  'f3.rel:0': ([c, u], q) => [root(c, u, q), u / q(S(q(T(u / c))))], 'f3.rel:3': ([c, u], q) => [root(c, u, q)], 'f3.rel:1': ([c, s, u], q) => [root(c, s - u, q)], 'f3.rel:2': ([u, f], q) => [T(q(u / f)), 90 - T(q(f / u))],
+  'f3.rel:0': ([c, u], q) => [root(c, u, q), u / q(S(q(T(u / c))))], 'f3.rel:1': ([c, s, u], q) => [root(c, s - u, q)], 'f3.rel:2': ([u, f], q) => [T(q(u / f)), 90 - T(q(f / u))],
   'f3.dot:0': ([a, b, c, d], q) => [q(a * c) + q(b * d)], 'f3.dot:1': ([F, u, a], q) => [q(F * u) * q(C(a)), q(F * q(C(a))) * u], 'f3.dot:2': ([a, b, u], q) => [b * u, a * 0 + q(b * u)], 'f3.dot:3': ([W, a], q) => [W * q(C(a)), W * q(S(90 - a))],
-  'f3.mat:0': ([a, b, d, p, h], q) => [q(b * p) + q(d * h)], 'f3.mat:1': ([a, b, d, h], q) => [q(b * h)], 'f3.mat:2': ([one, s, x, y], q) => [x + q(s * y)], 'f3.mat:3': ([a, b, p, h], q) => [q(a * p) + q(b * h)], 'f3.mat:4': ([a, b, d, p, h], q) => [root(q(a * p) + q(b * h), q(b * p) + q(d * h), q)],
+  'f3.mat:0': ([a, b, d, p, h], q) => [q(b * p) + q(d * h)], 'f3.mat:1': ([a, b, d, h], q) => [q(b * h)], 'f3.mat:2': ([one, s, x, y], q) => [x + q(s * y)], 'f3.mat:3': ([a, b, d, p, h], q) => [root(q(a * p) + q(b * h), q(b * p) + q(d * h), q)],
   'f3.eig:0': ([a, b]) => [a + b], 'f3.eig:1': ([a, b]) => [a - b], 'f3.eig:2': ([A, B, D, i, j], q) => [q(q(A * i) + q(B * j)) / i, q(q(B * i) + q(D * j)) / j], 'f3.eig:3': ([a, b, F], q) => [q(a + b) * F, q(a * F) + q(b * F)]
 };
 const Q = { full: x => x, '4 figures': r3(4), '3 figures': r3(3) }, TY = [x => x, r3(3)], num = t => +(/\d+(?:\.\d+)?/.exec(String(t).replace(/(\d),(?=\d{3})/g, '$1')) || [NaN])[0];
@@ -26,7 +26,7 @@ const line = s => { const e = s.replace(/(\d),(?=\d{3})/g, '$1').replace(/µm\/k
 /* the numbers fit the machine they are given for: [what, true when it is so] */
 const deg = (y, x) => Math.atan2(y, x) / R, REAL = (key, w, v) => { const has = s => w.startsWith(s), near = (x, lo, hi) => x >= lo && x <= hi;
   if (key === 'f3.dot:0') { const [a, b, c, d] = v, p = deg(d, c); return [`the path is ${p.toFixed(1)}° below level`, has('A truck') ? near(p, 4.5, 15.5) : has('The weight') ? near(p, 1.9, 5.1) && b > 5 * a : has('A winch') && near(p, 14, 31)]; }
-  if (key === 'f3.add:3') return ['wind across', v[0] * S(v[1]) <= (has('A light') ? 15 : has('A cargo') ? 25 : 30)];
+  if (key === 'f3.add:0' && /runway/.test(w)) return ['wind across', v[0] * S(v[1]) <= (has('A light') ? 15 : has('A cargo') ? 25 : 30)];
   if (key === 'f3.dot:1' && /glider/.test(w)) return ['the rope of a winch launch', /winch/.test(w) && near(v[2], 20, 60)];
   if (key === 'f3.dot:2' && has('Wind')) return ['more push along the axis', v[0] >= 3 * v[1]];
   if (key === 'f3.dot:3') return ['glide angle', near(90 - v[1], has('A glider') ? 1.5 : 3, has('A glider') ? 3 : 6)];

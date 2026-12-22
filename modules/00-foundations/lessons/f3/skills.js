@@ -10,16 +10,21 @@ const { PI, sig, pick, cycle, span, rel } = K;
 const S = {}, BACK = 'modules/00-foundations/lessons/f3/index.html';
 const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 /* a draw is sound when no slip equals its target or lies within twice its tolerance, and working kept to 3 figures (rough) still passes */
-const TOL = 0.015, three = v => +v.toPrecision(3), fig3 = v => 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
+const TOL = 0.006, three = v => +v.toPrecision(3), fig3 = v => 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
+/* rough: every taught route with each in-between value cut to 3 figures by q. A half may go either way (11.05 as 11.0 or 11.1) */
+const THREES = [three, x => three(x * (1 + 1e-9)), x => three(x * (1 - 1e-9))], root3 = (x, y, q) => Math.sqrt(q(q(x) ** 2) + q(q(y) ** 2));
 const clear = (traps, v, tol) => (traps || []).every(([t]) => Math.abs(t - v) > 2 * tol && Math.abs(three(t) - v) > 1.5 * tol);
 const stepTol = s => s.tol || (s.unit === '°' ? 0.2 : 0.01 * Math.abs(s.v));
-const sound = p => (p.rough || []).every(x => Math.abs(three(x) - p.ans) <= p.tol && Math.abs(x - p.ans) <= p.tol) && clear(p.traps, p.ans, Math.max(p.tol, fig3(p.ans))) && p.steps.slice(0, -1).every(s => clear(s.traps, s.v, stepTol(s)));
+const sound = p => THREES.every(q => (p.rough ? p.rough(q) : []).every(x => THREES.every(z => Math.abs(z(x) - p.ans) <= p.tol) && Math.abs(x - p.ans) <= p.tol)) && clear(p.traps, p.ans, Math.max(p.tol, fig3(p.ans))) && p.steps.slice(0, -1).every(s => clear(s.traps, s.v, stepTol(s)));
 /* a line that uses an in-between value has show and work as functions of q, the way that value is written: 4 figures, or as many
    more (at most 6) as the printed line needs to give its printed result */
 const num = t => +String(t).replace(/,/g, '').replace('−', '-'), gives = (x, v) => { const t = sig(v), d = (t.split('.')[1] || '').length; return Math.abs(x - num(t)) <= 0.5001 * 10 ** -d; };
 const written = s => { if (typeof s.show !== 'function') return true; const { show, work } = s; let n = 4; while (n < 7 && !gives(work(v => num(sig(v, n))), s.v)) n++; s.show = show(v => sig(v, n)); delete s.work; return n < 7; };
+/* a slip far smaller than the answer: the window that catches it (the answer's tolerance) is wide beside it, so other small answers
+   land there too. Its message says only what is true of all of them */
+const small = (traps, tol) => { (traps || []).forEach(t => { if (tol > 0.1 * Math.abs(t[0])) t[1] = 'Your answer is much too small. ' + t[1].replace(/^That is only /, 'It may be only ').replace(/^That is /, 'It may be ').replace('calculator is in', 'calculator may be in'); }); };
 const FOUR = ' Keep at least 4 figures until the last step.';
-const drawn = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 500; n++) { p = make(k, r, o); if (p.steps.map(written).every(Boolean) && sound(p)) break; } if (p.steps.length > 1) { p.ctx += FOUR; p.multi = true; } return p; };   // multi: on their own the learner sees one box, and a miss brings the named steps back (kit/lesson/practice.js)
+const drawn = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 500; n++) { p = make(k, r, o); if (p.steps.map(written).every(Boolean) && sound(p)) break; } small(p.traps, p.tol); p.steps.forEach(s => small(s.traps, stepTol(s))); if (p.steps.length > 1) { p.ctx += FOUR; p.multi = true; } return p; };   // multi: on their own the learner sees one box, and a miss brings the named steps back (kit/lesson/practice.js)
 const an = (r, o, list) => (o && o.first ? list[0] : pick(r, list));
 const cos = d => Math.cos(d * PI / 180), sin = d => Math.sin(d * PI / 180), hyp = Math.hypot, g = v => sig(v, 6);
 const sizeStep = (label, a, b, v, unit) => ({ label, show: q => `√(${q(Math.abs(a))}² + ${q(Math.abs(b))}²)`, work: q => hyp(q(a), q(b)), v, unit });
@@ -27,11 +32,11 @@ const sizeStep = (label, a, b, v, unit) => ({ label, show: q => `√(${q(Math.ab
 /* ---------- 1 · parts of an arrow, and adding arrows ---------- */
 S['f3.add'] = {
   title: 'Split arrows into parts and add them', unit: 'f3', back: BACK,
-  gen: drawn('f3.add', ['climb', 'ropes', 'mount', 'wind'], (k, r, o) => {
-    if (k === 'climb') {
+  gen: drawn('f3.add', ['climb', 'ropes', 'mount'], (k, r, o) => {   // climb: size × sin, on an engine in the climb or on the wind across a runway
+    if (k === 'climb' && ((o && o.first) || r() < 0.5)) {
       const m = an(r, o, [{ w: 'An airliner engine in the climb', lo: 90, hi: 280, q: 1 }, { w: 'A business-jet engine in the climb', lo: 12, hi: 32, q: 0.1 }, { w: 'A fighter engine in a steep climb', lo: 60, hi: 125, q: 1, a: [40, 65] }]), T = span(r, m.lo, m.hi, m.q), a = span(r, ...(m.a || [10, 24]), 1), v = T * sin(a);
       return { ctx: `${m.w} pushes with ${g(T)} kN. The push points ${a}° above straight across. How much of the push points up?`, givens: [['push', T, 'kN'], ['angle from straight across', a, '°']],
-        steps: [{ label: 'Part up', show: `${g(T)} kN × sin ${a}°`, v, unit: 'kN' }], ask: 'Part up', ans: v, unit: 'kN', tol: rel(v, TOL),
+        steps: [{ label: 'Part up', show: `${g(T)} kN × sin ${a}°`, v, unit: 'kN' }], ask: 'Part up', ans: v, unit: 'kN', tol: rel(v, TOL), rough: q => [T * q(sin(a))],
         traps: [[T * cos(a), 'That is the part across. The part up is the side opposite the angle: use the sine.'], [T, 'That is the whole push. Only part of it points up.'], [Math.abs(T * Math.sin(a)), 'Your calculator is in radians. Set it to degrees.']],
         hints: ['Draw the push as the long side of a right triangle.', 'The part opposite the angle is size × sine.'], sense: 'A part is always smaller than the whole arrow. The steeper the push, the more of it points up.' };
     }
@@ -41,7 +46,7 @@ S['f3.add'] = {
         givens: [['left rope', A, 'kN'], ['its angle', a, '°'], ['right rope', B, 'kN'], ['its angle', b, '°']],
         steps: [{ label: 'Left rope, ahead', show: `${g(A)} kN × cos ${a}°`, v: x, unit: 'kN', traps: [[A * sin(a), 'That is the part to the side. Ahead is next to the angle: use the cosine.']] }, { label: 'Right rope, ahead', show: `${g(B)} kN × cos ${b}°`, v: y, unit: 'kN', traps: [[B * sin(b), 'That is the part to the side. Ahead is next to the angle: use the cosine.']] },
           { label: 'Together', show: q => `${q(x)} kN + ${q(y)} kN`, work: q => q(x) + q(y), v, unit: 'kN' }],
-        ask: 'Pull straight ahead', ans: v, unit: 'kN', tol: rel(v, TOL), rough: [three(x) + three(y)],
+        ask: 'Pull straight ahead', ans: v, unit: 'kN', tol: rel(v, TOL), rough: q => [q(x) + q(y), q(A * q(cos(a))) + q(B * q(cos(b)))],
         traps: [[A + B, 'The sizes add only when both ropes point the same way. Add the parts ahead.'], [A * sin(a) + B * sin(b), 'Those are the parts to the side. The part next to the angle uses the cosine.'], [x, 'That is the left rope alone. Add the right one.'], [y, 'That is the right rope alone. Add the left one.']],
         hints: ['First find the part of each rope’s pull that points ahead: size × cosine.', 'Then add the two parts.'], sense: 'The pull ahead is less than the two sizes added, because part of each pull goes to the side.' };
     }
@@ -50,13 +55,13 @@ S['f3.add'] = {
       return { ctx: `${m.w} carries two forces, written [across, down]: [${g(a)}, ${g(b)}] kN and [${g(c)}, ${g(d)}] kN. What is the size of the total force?`,
         givens: [['first force, across', a, 'kN'], ['first force, down', b, 'kN'], ['second force, across', c, 'kN'], ['second force, down', d, 'kN']],
         steps: [{ label: 'Total across', show: `${g(a)} kN + ${g(c)} kN`, v: x, unit: 'kN' }, { label: 'Total down', show: `${g(b)} kN + ${g(d)} kN`, v: y, unit: 'kN' }, sizeStep('Size', x, y, v, 'kN')],
-        ask: 'Size of the total', ans: v, unit: 'kN', tol: rel(v, TOL), rough: [Math.sqrt(three(three(x) ** 2) + three(three(y) ** 2))],
-        traps: [[x + y, 'Across and down are at right angles, so they do not add. Square both, add, take the root.'], [x, 'That is only the part across. The part down counts too.'], [y, 'That is only the part down. The part across counts too.']],
+        ask: 'Size of the total', ans: v, unit: 'kN', tol: rel(v, TOL), rough: q => [root3(x, y, q)],
+        traps: [[x + y, 'Across and down are at right angles, so they do not add. Square both, add, take the root.'], [x, 'That is only the part across. Use the part down too.'], [y, 'That is only the part down. Use the part across too.']],
         hints: ['Add across to across, and down to down.', 'Size = root of (across² + down²).'], sense: 'The size is larger than each part, and smaller than the two parts added.' };
     }
     const m = an(r, o, [{ w: 'An airliner lands', w0: [10, 40], max: 30 }, { w: 'A light aircraft lands', w0: [6, 25], max: 15 }, { w: 'A cargo aircraft lands', w0: [10, 40], max: 25 }]), w = span(r, ...m.w0, 1), a = span(r, 15, Math.min(70, Math.floor(Math.asin(Math.min(1, m.max / w)) * 180 / PI)), 1), v = w * sin(a);   // max: the wind across that the aircraft can land in
     return { ctx: `${m.w}. The wind blows at ${w} kt, at ${a}° to the runway. How much of the wind blows straight across the runway?`, givens: [['wind', w, 'kt'], ['angle to the runway', a, '°']],
-      steps: [{ label: 'Wind across', show: `${w} kt × sin ${a}°`, v, unit: 'kt' }], ask: 'Wind across the runway', ans: v, unit: 'kt', tol: rel(v, TOL),
+      steps: [{ label: 'Wind across', show: `${w} kt × sin ${a}°`, v, unit: 'kt' }], ask: 'Wind across the runway', ans: v, unit: 'kt', tol: rel(v, TOL), rough: q => [w * q(sin(a))],
       traps: [[w * cos(a), 'That is the part along the runway. The part across it is opposite the angle: use the sine.'], [w, 'That is the whole wind. Only part of it blows across.'], [Math.abs(w * Math.sin(a)), 'Your calculator is in radians. Set it to degrees.']],
       hints: ['The angle is measured from the runway. Which side of the triangle is opposite it?', 'Part across = size × sine.'], sense: 'If the wind blew along the runway, the part across would be zero. At a right angle, it would be the whole wind.' };
   })
@@ -65,11 +70,11 @@ S['f3.add'] = {
 /* ---------- 2 · velocity seen from a moving part ---------- */
 S['f3.rel'] = {
   title: 'Velocity seen from a moving part', unit: 'f3', back: BACK,
-  gen: drawn('f3.rel', ['fan', 'swirl', 'rain', 'prop'], (k, r, o) => {
-    if (k === 'fan' || k === 'prop') {
-      const m = an(r, o, k === 'fan' ? [{ w: 'Half-way up a big fan’s blade', a: [140, 190], u: [180, 270] }, { w: 'Half-way up a small jet’s fan blade', a: [130, 180], u: [200, 300] }, { w: 'Near the foot of a fan blade', a: [140, 185], u: [90, 135] }] : [{ w: 'On a propeller blade in cruise', a: [90, 160], u: [150, 250] }, { w: 'On a light aircraft’s propeller blade', a: [40, 65], u: [90, 170] }, { w: 'Near the foot of a wind-turbine blade', a: [8, 14], u: [10, 24] }]), c = span(r, ...m.a, m.a[1] < 20 ? 0.1 : 1), u = span(r, ...m.u, m.a[1] < 20 ? 0.1 : 1), v = hyp(c, u);
+  gen: drawn('f3.rel', ['fan', 'swirl', 'rain'], (k, r, o) => {
+    if (k === 'fan') {
+      const m = an(r, o, (o && o.first) || r() < 0.5 ? [{ w: 'Half-way up a big fan’s blade', a: [140, 190], u: [180, 270] }, { w: 'Half-way up a small jet’s fan blade', a: [130, 180], u: [200, 300] }, { w: 'Near the foot of a fan blade', a: [140, 185], u: [90, 135] }] : [{ w: 'On a propeller blade in cruise', a: [90, 160], u: [150, 250] }, { w: 'On a light aircraft’s propeller blade', a: [40, 65], u: [90, 170] }, { w: 'Near the foot of a wind-turbine blade', a: [8, 14], u: [10, 24] }]), c = span(r, ...m.a, m.a[1] < 20 ? 0.1 : 1), u = span(r, ...m.u, m.a[1] < 20 ? 0.1 : 1), v = hyp(c, u);
       return { ctx: `${m.w}, the air moves at ${g(c)} m/s along the axis. The blade moves at ${g(u)} m/s at right angles to it. How fast is the wind that the blade feels?`, givens: [['air', c, 'm/s'], ['blade', u, 'm/s']],
-        steps: [sizeStep('Wind felt', c, u, v, 'm/s')], ask: 'Wind felt', ans: v, unit: 'm/s', tol: rel(v, TOL), rough: [Math.sqrt(three(c * c) + three(u * u))],
+        steps: [sizeStep('Wind felt', c, u, v, 'm/s')], ask: 'Wind felt', ans: v, unit: 'm/s', tol: rel(v, TOL), rough: q => [root3(c, u, q), u / q(sin(q(Math.atan(u / c) * 180 / PI)))],
         traps: [[c + u, 'The two arrows are at right angles, so their sizes do not add. Square, add, take the root.'], [Math.abs(u - c), 'Subtract the parts, not the sizes. The two arrows point along different lines.'], [Math.sqrt(Math.abs(u * u - c * c)), 'Taking an arrow away turns it round. Its square still adds.'], [c * c + u * u, 'Take the root at the end.']],
         hints: ['Wind felt = air − blade, part by part.', 'The parts are the air’s speed and the blade’s speed turned round. Size = root of the squares added.'], sense: 'The blade feels a wind faster than either speed alone, and slower than the two added.' };
     }
@@ -77,14 +82,14 @@ S['f3.rel'] = {
       const m = an(r, o, [{ w: 'Gas reaches a turbine blade', a: [150, 260], s: [380, 560], u: [200, 330] }, { w: 'Steam reaches a turbine blade', a: [70, 120], s: [260, 380], u: [120, 200] }, { w: 'Gas reaches a turbocharger’s turbine blade', a: [120, 200], s: [300, 420], u: [150, 260] }]), c = span(r, ...m.a, 1), s = span(r, ...m.s, 1), u = span(r, ...m.u, 1), d = s - u, v = hyp(c, d);
       return { ctx: `${m.w} with two parts: ${c} m/s along the axis, and ${s} m/s the way the blade moves. The blade moves at ${u} m/s. How fast is the gas, seen from the blade?`.replace('the gas, seen', /^Steam/.test(m.w) ? 'the steam, seen' : 'the gas, seen'), givens: [['along the axis', c, 'm/s'], ['the way the blade moves', s, 'm/s'], ['blade', u, 'm/s']],
         steps: [{ label: 'Part the way the blade moves', show: `${s} m/s − ${u} m/s`, v: d, unit: 'm/s', traps: [[s + u, 'The blade moves the same way, so take its speed away.']] }, sizeStep('Speed seen', c, d, v, 'm/s')],
-        ask: 'Speed seen from the blade', ans: v, unit: 'm/s', tol: rel(v, TOL), rough: [Math.sqrt(three(c * c) + three(d * d))],
-        traps: [[hyp(c, s), 'That is the speed seen by someone standing still. Take the blade’s speed away first.'], [hyp(c, s + u), 'The blade moves the same way as the second part of the flow, so take its speed away.'], [c + d, 'The two parts are at right angles, so they do not add. Square, add, take the root.'], [d, 'That is one part only. The part along the axis counts too.']],
+        ask: 'Speed seen from the blade', ans: v, unit: 'm/s', tol: rel(v, TOL), rough: q => [root3(c, d, q)],
+        traps: [[hyp(c, s), 'That is the speed seen by someone standing still. Take the blade’s speed away first.'], [hyp(c, s + u), 'The blade moves the same way as the second part of the flow, so take its speed away.'], [c + d, 'The two parts are at right angles, so they do not add. Square, add, take the root.'], [d, 'That is one part only. Use the part along the axis too.']],
         hints: ['Subtract the blade’s speed from the part that points the same way.', 'The part along the axis does not change. Then size = root of the squares added.'], sense: 'The blade moves away from this flow, so it sees less speed than someone standing still.' };
     }
     const m = an(r, o, [{ w: 'A cyclist rides', u: [4, 11] }, { w: 'A runner runs', u: [2.5, 6] }, { w: 'A slow tractor drives', u: [3, 9] }]), u = span(r, ...m.u, 0.1), f = span(r, 5, 9, 0.1), v = Math.atan(u / f) * 180 / PI, t = u / f;
     return { ctx: `${m.w} at ${g(u)} m/s through rain that falls straight down at ${g(f)} m/s. Seen by the rider, at what angle from straight down does the rain come?`.replace('the rider', /runner/.test(m.w) ? 'the runner' : /tractor/.test(m.w) ? 'the driver' : 'the rider'), givens: [['forward speed', u, 'm/s'], ['rain', f, 'm/s']],
-      steps: [{ label: 'Tangent of the angle', show: `${g(u)} m/s ÷ ${g(f)} m/s`, v: t, unit: '(ratio, no unit)', traps: [[f / u, 'Wrong way up. The forward speed is opposite the angle from straight down.']] }, { label: 'Angle', show: q => `tan⁻¹(${q(t)})`, work: q => Math.atan(q(t)) * 180 / PI, v, unit: '°' }],
-      ask: 'Angle from straight down', ans: v, unit: '°', tol: 0.5, rough: [Math.atan(three(t)) * 180 / PI],
+      steps: [{ label: 'Tangent of the angle', show: `${g(u)} m/s ÷ ${g(f)} m/s`, v: t, unit: '(ratio, no unit)', traps: [[f / u, 'Swap the two numbers. The forward speed is opposite the angle from straight down.']] }, { label: 'Angle', show: q => `tan⁻¹(${q(t)})`, work: q => Math.atan(q(t)) * 180 / PI, v, unit: '°' }],
+      ask: 'Angle from straight down', ans: v, unit: '°', tol: rel(v, TOL), rough: q => [Math.atan(q(t)) * 180 / PI, 90 - Math.atan(q(f / u)) * 180 / PI],
       traps: [[90 - v, 'That is the angle from straight ahead. The question measures from straight down.'], [Math.atan(t), 'That is in radians. Use degrees.'], [t, 'That is the tangent. Undo it with tan⁻¹.']],
       hints: ['Rain seen = rain − rider. One part is the fall, the other is the forward speed turned round.', 'Tangent = side opposite ÷ side next to the angle, as in f1.'], sense: 'Standing still, the angle would be zero. The faster you move, the more the rain comes from the front.' };
   })
@@ -99,14 +104,14 @@ S['f3.dot'] = {
         to = (x, q) => +(Math.round(x / q) * q).toFixed(2), path = span(r, ...m.path, 0.5), a = span(r, ...m.f, m.q), b = m.down ? span(r, ...m.down, 1) : to(a * Math.tan((path + span(r, 18, 28, 1)) * PI / 180), m.q), c = span(r, ...m.v, m.vq), d = to(c * Math.tan(path * PI / 180), m.dq), x = a * c, y = b * d, v = x + y;
       return { ctx: `${m.w}. The force is [${g(a)}, ${g(b)}] kN and the velocity is [${g(c)}, ${g(d)}] m/s, both written [across, down]. What power does the force give?`, givens: [['force across', a, 'kN'], ['force down', b, 'kN'], ['velocity across', c, 'm/s'], ['velocity down', d, 'm/s']],
         steps: [{ label: 'Across × across', show: `${g(a)} kN × ${g(c)} m/s`, v: x, unit: 'kW' }, { label: 'Down × down', show: `${g(b)} kN × ${g(d)} m/s`, v: y, unit: 'kW' }, { label: 'Power', show: q => `${q(x)} kW + ${q(y)} kW`, work: q => q(x) + q(y), v, unit: 'kW' }],
-        ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL), rough: [three(x) + three(y)],
+        ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL), rough: q => [q(x) + q(y)],
         traps: [[a * d + b * c, 'Multiply matching parts: across with across, down with down.'], [hyp(a, b) * hyp(c, d), 'Size times size is right only when both arrows point the same way.'], [(a + b) * (c + d), 'Multiply the matching parts first, then add.'], [x, 'That is the across parts only. Add down × down.'], [y, 'That is the down parts only. Add across × across.'], [v / hyp(c, d), 'That is how much of the force lies along the motion. Multiply it by the speed to get the power.']],
         hints: ['Power = force dot velocity.', 'Across × across, plus down × down. kN × m/s = kW.'], sense: 'The power can’t be more than the two sizes multiplied.' };
     }
     if (k === 'angle') {
       const m = an(r, o, [{ w: 'A tug pulls a ship', f: [150, 500], v: [1, 4], q: 5 }, { w: 'A truck pulls an aircraft along a taxiway', f: [15, 60], v: [1, 3], q: 1 }, { w: 'A winch on the ground pulls a glider into the air', f: [2, 6], v: [20, 30], q: 0.1 }]), F = span(r, ...m.f, m.q), u = span(r, ...m.v, 0.1), a = span(r, 20, 60, 1), v = F * u * cos(a);
       return { ctx: `${m.w} with ${g(F)} kN. The rope points ${a}° away from the motion, and the speed is ${g(u)} m/s. What power does the pull give?`, givens: [['pull', F, 'kN'], ['speed', u, 'm/s'], ['angle between them', a, '°']],
-        steps: [{ label: 'Pull along the motion', show: `${g(F)} kN × cos ${a}°`, v: F * cos(a), unit: 'kN' }, { label: 'Power', show: q => `${q(F * cos(a))} kN × ${g(u)} m/s`, work: q => q(F * cos(a)) * u, v, unit: 'kW' }], ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL), rough: [three(F * u) * three(cos(a)), three(F * cos(a)) * u],
+        steps: [{ label: 'Pull along the motion', show: `${g(F)} kN × cos ${a}°`, v: F * cos(a), unit: 'kN' }, { label: 'Power', show: q => `${q(F * cos(a))} kN × ${g(u)} m/s`, work: q => q(F * cos(a)) * u, v, unit: 'kW' }], ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL), rough: q => [q(F * u) * q(cos(a)), q(F * cos(a)) * u, q(F * q(cos(a))) * u],
         traps: [[F * cos(a), 'That is how much of the pull lies along the motion, in kN. Multiply it by the speed to get the power.'], [F * u, 'Only the part of the pull along the motion gives power. Multiply by the cosine too.'], [F * u * sin(a), 'The sine gives the part at right angles to the motion, which gives no power.'], [Math.abs(F * u * Math.cos(a)), 'Your calculator is in radians. Set it to degrees.']],
         hints: ['First find how much of the pull lies along the motion: size × cosine.', 'Then multiply by the speed: that is force dot velocity. kN × m/s = kW.'], sense: 'A pull straight along the motion would give the most power. At a right angle it would give none.' };
     }
@@ -119,7 +124,7 @@ S['f3.dot'] = {
     }
     const m = an(r, o, [{ w: 'An airliner glides down', q: 1, f: [400, 900], a: [84, 87] }, { w: 'A glider flies down a steady path', q: 0.1, f: [3, 7], a: [87, 88.5] }, { w: 'A business jet glides down', q: 1, f: [60, 160], a: [84, 87] }]), W = span(r, ...m.f, m.q), a = span(r, ...m.a, 0.5), v = W * cos(a);
     return { ctx: `${m.w}. Its weight is ${g(W)} kN, and the angle between the weight and the flight path is ${a}°. How much of the weight pulls along the path?`, givens: [['weight', W, 'kN'], ['angle between them', a, '°']],
-      steps: [{ label: 'Weight along the path', show: `${g(W)} kN × cos ${a}°`, v, unit: 'kN' }], ask: 'Weight along the path', ans: v, unit: 'kN', tol: rel(v, TOL),
+      steps: [{ label: 'Weight along the path', show: `${g(W)} kN × cos ${a}°`, v, unit: 'kN' }], ask: 'Weight along the path', ans: v, unit: 'kN', tol: rel(v, TOL), rough: q => [W * q(cos(a))],
       traps: [[W * sin(a), 'That is the part at right angles to the path. The part along it uses the cosine of the angle between.'], [W, 'That is the whole weight. Only a part lies along the path.'], [Math.abs(W * Math.cos(a)), 'Your calculator is in radians. Set it to degrees.']],
       hints: ['The part of the weight along the path is its size × the cosine of the angle between.', 'The angle is already the one between the two arrows.'], sense: 'The path is nearly level and the weight points straight down, so only a small part lies along the path.' };
   })
@@ -129,44 +134,36 @@ S['f3.dot'] = {
 const tab = (a, b, c, d) => `${g(a)}, ${g(b)} in the top row and ${g(c)}, ${g(d)} in the second row`;
 S['f3.mat'] = {
   title: 'Put an arrow through a 2 × 2 matrix', unit: 'f3', back: BACK,
-  gen: drawn('f3.mat', ['support', 'belief', 'panel', 'blades', 'size'], (k, r, o) => {
+  gen: drawn('f3.mat', ['support', 'belief', 'panel', 'size'], (k, r, o) => {
     const MS = [{ w: 'A bearing support', a: [3, 9], b: [0.5, 2.8], p: [2, 15] }, { w: 'An engine mount', a: [10, 40], b: [2, 9], p: [5, 60] }, { w: 'A machine-tool frame', a: [2, 8], b: [0.4, 1.8], p: [1, 9] }];
     if (k === 'panel') {
       const [w, most] = pick(r, [['A flat panel', 0.15], ['A rubber pad', 0.6], ['A sheet of metal', 0.15]]), s = span(r, 0.05, most, 0.01), x = span(r, 100, 900, 5), y = span(r, 100, 900, 5), z = s * y, v = x + z;
-      return { ctx: `${w} is pushed out of square. Its matrix is ${tab(1, s, 0, 1)}. Before, a corner is at [${x}, ${y}] mm, written [across, down]. How far across is it now?`, givens: [['top row, first number', 1, '(ratio, no unit)'], ['top row, second number', s, '(ratio, no unit)'], ['across before', x, 'mm'], ['down before', y, 'mm']],
+      return { ctx: `${w} is pushed so that its corners are no longer right angles. Its matrix is ${tab(1, s, 0, 1)}. Before, a corner is at [${x}, ${y}] mm, written [across, down]. How far across is it now?`, givens: [['top row, first number', 1, '(ratio, no unit)'], ['top row, second number', s, '(ratio, no unit)'], ['across before', x, 'mm'], ['down before', y, 'mm']],
         steps: [{ label: 'Across now', show: `1 × ${x} mm + ${g(s)} × ${y} mm`, v, unit: 'mm' }], ask: 'Across now', ans: v, unit: 'mm', tol: rel(v, TOL),
         traps: [[x, 'That is where it was. The second number in the row moves it across too.'], [y, 'That is the second row: how far down. Use the top row.'], [x + s * x, 'The second number goes with the part down, not the part across.'], [z, 'That is only how much it moved. Add where it was.']],
         hints: ['How far across comes from the top row.', 'First number × across, plus second number × down.'], sense: 'It has moved across, but it is still just as far down as before.' };
-    }
-    if (k === 'blades') {
-      const m = pick(r, [{ w: 'Two neighbouring fan blades', q: 0.01, a: [0.2, 0.6], b: [0.03, 0.14] }, { w: 'Two neighbouring turbine blades', q: 0.01, a: [0.1, 0.3], b: [0.02, 0.08] }, { w: 'Two neighbouring compressor blades', q: 0.01, a: [0.3, 0.9], b: [0.05, 0.2] }]), a = span(r, ...m.a, m.q), b = span(r, ...m.b, m.q), p = span(r, 5, 60, 1), h = span(r, 5, 60, 1), x = a * p, y = b * h, v = x + y;
-      return { ctx: `${m.w} are joined by their disc. The matrix from tip pushes (N) to tip movements (µm) is ${tab(a, b, b, a)}. Blade 1 is pushed with ${p} N and blade 2 with ${h} N. How far does the tip of blade 1 move?`, givens: [['top row, first number', a, 'µm/N'], ['top row, second number', b, 'µm/N'], ['push on blade 1', p, 'N'], ['push on blade 2', h, 'N']],
-        steps: [{ label: 'From its own push', show: `${g(a)} µm/N × ${p} N`, v: x, unit: 'µm' }, { label: 'From the other push', show: `${g(b)} µm/N × ${h} N`, v: y, unit: 'µm' }, { label: 'Blade 1 moves', show: q => `${q(x)} µm + ${q(y)} µm`, work: q => q(x) + q(y), v, unit: 'µm' }],
-        ask: 'Movement of blade 1', ans: v, unit: 'µm', tol: rel(v, TOL), rough: [three(x) + three(y)],
-        traps: [[x, 'The push on blade 2 moves blade 1 as well, through the disc.'], [b * p + a * h, 'That is blade 2: the second row. Blade 1 uses the top row.'], [(a + b) * (p + h), 'Multiply each number by its own push, then add.']],
-        hints: ['Blade 1 is the first output: use the top row.', 'First number × push on blade 1, plus second number × push on blade 2.'], sense: 'Most of the movement comes from the blade’s own push when the two pushes are alike.' };
     }
     const m = an(r, o, MS), a = span(r, ...m.a, 0.1), d = span(r, ...m.a, 0.1), b = span(r, ...m.b, 0.1), q2 = span(r, ...m.p, 0.5), U = 'µm/kN';
     if (k === 'belief') {
       const v = b * q2;
       return { ctx: `${m.w} has the matrix ${tab(a, b, b, d)}, in µm for each kN. It is pushed straight down with ${g(q2)} kN, and not across at all. How far does it move across?`, givens: [['top row, first number', a, U], ['top row, second number', b, U], ['second row, second number', d, U], ['push down', q2, 'kN']],
-        steps: [{ label: 'Movement across', show: `${g(a)} × 0 + ${g(b)} µm/kN × ${g(q2)} kN`, v, unit: 'µm' }], ask: 'Movement across', ans: v, unit: 'µm', tol: rel(v, TOL),
-        traps: [[0, 'It does not simply move the way you push it. The second number in the top row counts the push down.'], [d * q2, 'That is the movement down. Across uses the top row.'], [a * q2, 'The first number goes with the push across, which is zero here.'], [(b + d) * q2, 'Each row is its own reading. Use the top row only.']],
+        steps: [{ label: 'Movement across', show: `${g(a)} µm/kN × 0 kN + ${g(b)} µm/kN × ${g(q2)} kN`, v, unit: 'µm' }], ask: 'Movement across', ans: v, unit: 'µm', tol: rel(v, TOL),
+        traps: [[0, 'It does not simply move the way you push it. The second number in the top row multiplies the push down.'], [d * q2, 'That is the movement down. Across uses the top row.'], [a * q2, 'The first number goes with the push across, which is zero here.'], [(b + d) * q2, 'Each row is its own reading. Use the top row only.']],
         hints: ['Movement across: use the top row.', 'First number × push across, plus second number × push down. The push across is zero.'], sense: 'It moves across less than it moves down, but not zero.' };
     }
     const p = span(r, ...m.p, 0.5);
     if (k === 'size') {
       const x = a * p + b * q2, y = b * p + d * q2, v = hyp(x, y);
       return { ctx: `${m.w} has the matrix ${tab(a, b, b, d)}, in µm for each kN. The push is [${g(p)}, ${g(q2)}] kN, written [across, down]. What is the size of the whole movement?`, givens: [['top row, first number', a, U], ['both other corners', b, U], ['second row, second number', d, U], ['push across', p, 'kN'], ['push down', q2, 'kN']],
-        steps: [{ label: 'Movement across', show: `${g(a)} × ${g(p)} + ${g(b)} × ${g(q2)}`, v: x, unit: 'µm' }, { label: 'Movement down', show: `${g(b)} × ${g(p)} + ${g(d)} × ${g(q2)}`, v: y, unit: 'µm' }, sizeStep('Size', x, y, v, 'µm')],
-        ask: 'Size of the movement', ans: v, unit: 'µm', tol: rel(v, TOL), rough: [Math.sqrt(three(three(x) ** 2) + three(three(y) ** 2)), hyp(three(three(a * p) + three(b * q2)), three(three(b * p) + three(d * q2)))],
-        traps: [[x + y, 'Across and down are at right angles, so they do not add. Square both, add, take the root.'], [x, 'That is only the movement across. The movement down counts too.'], [y, 'That is only the movement down. The movement across counts too.']],
+        steps: [{ label: 'Movement across', show: `${g(a)} µm/kN × ${g(p)} kN + ${g(b)} µm/kN × ${g(q2)} kN`, v: x, unit: 'µm' }, { label: 'Movement down', show: `${g(b)} µm/kN × ${g(p)} kN + ${g(d)} µm/kN × ${g(q2)} kN`, v: y, unit: 'µm' }, sizeStep('Size', x, y, v, 'µm')],
+        ask: 'Size of the movement', ans: v, unit: 'µm', tol: rel(v, TOL), rough: q => [root3(x, y, q), root3(q(a * p) + q(b * q2), q(b * p) + q(d * q2), q)],
+        traps: [[x + y, 'Across and down are at right angles, so they do not add. Square both, add, take the root.'], [x, 'That is only the movement across. Use the movement down too.'], [y, 'That is only the movement down. Use the movement across too.']],
         hints: ['Use one row for each part of the movement.', 'Then size = root of (across² + down²).'], sense: 'The size is larger than each part, and smaller than the two parts added.' };
     }
     const x = b * p, y = d * q2, v = x + y;
     return { ctx: `${m.w} has the matrix ${tab(a, b, b, d)}, in µm for each kN. The push is [${g(p)}, ${g(q2)}] kN, written [across, down]. How far does it move down?`, givens: [['top row, first number', a, U], ['second row, first number', b, U], ['second row, second number', d, U], ['push across', p, 'kN'], ['push down', q2, 'kN']],
       steps: [{ label: 'From the push across', show: `${g(b)} µm/kN × ${g(p)} kN`, v: x, unit: 'µm' }, { label: 'From the push down', show: `${g(d)} µm/kN × ${g(q2)} kN`, v: y, unit: 'µm' }, { label: 'Movement down', show: q => `${q(x)} µm + ${q(y)} µm`, work: q => q(x) + q(y), v, unit: 'µm' }],
-      ask: 'Movement down', ans: v, unit: 'µm', tol: rel(v, TOL), rough: [three(x) + three(y)],
+      ask: 'Movement down', ans: v, unit: 'µm', tol: rel(v, TOL), rough: q => [q(x) + q(y)],
       traps: [[a * p + b * q2, 'That is the movement across: the top row. Down uses the second row.'], [y, 'The push across moves it down as well. Add that part.'], [d * p + b * q2, 'The first number goes with the push across, the second with the push down.']],
       hints: ['Movement down: use the second row.', 'First number × push across, plus second number × push down.'], sense: 'Both pushes make this movement larger, because every number in the row is positive.' };
   })
@@ -174,26 +171,26 @@ S['f3.mat'] = {
 
 /* ---------- 5 · directions that are not turned ---------- */
 S['f3.eig'] = {
-  title: 'Favourite directions and their factors', unit: 'f3', back: BACK,
+  title: 'Directions that are not turned, and their factors', unit: 'f3', back: BACK,
   gen: drawn('f3.eig', ['same', 'minus', 'given', 'load'], (k, r, o) => {
     const m = an(r, o, [{ w: 'A bearing support', a: [3, 9], b: [0.5, 2.8], in: 'push', out: 'movement', u: 'µm/kN' }, { w: 'A pair of coupled blades', a: [0.2, 0.9], b: [0.03, 0.14], in: 'push on the two tips', out: 'movement of the two tips', u: 'µm/N' }, { w: 'A stretched panel', a: [1.1, 1.6], b: [0.12, 0.5], in: 'arrow drawn on the panel', out: 'arrow after the stretch', u: '(ratio, no unit)' }]), q = m.a[1] < 2 ? 0.01 : 0.1, a = span(r, ...m.a, q), b = span(r, ...m.b, q), u = m.u, un = /ratio/.test(u) ? '' : ' ' + u, unit = un ? `, in ${u}` : '';
     if (k === 'same' || k === 'minus') { const p = k === 'same', v = p ? a + b : a - b, y = p ? '1' : '−1';
       return { ctx: `${m.w} has the matrix ${tab(a, b, b, a)}${unit}. The ${m.in} is [1, ${y}]. It comes out in the same direction. What is its factor?`, givens: [['first number, top row', a, u], ['second number, top row', b, u]],
-        steps: [{ label: 'Factor', show: p ? `${g(a)} × 1 + ${g(b)} × 1` : `${g(a)} × 1 − ${g(b)} × 1`, v, unit: u }], ask: 'Factor', ans: v, unit: u, tol: rel(v, TOL),
-        traps: [[p ? a - b : a + b, p ? 'That is the factor for [1, −1]. Here both parts are plus one.' : 'That is the factor for [1, 1]. Here the second part is minus one.'], [a, 'The second number in the row counts too.'], [a * b, 'Multiply each number by its part of the arrow, then add.'], [2 * v, 'One row gives the factor. Do not add the two rows.']],
-        hints: ['Put the arrow through the top row.', 'What comes out ÷ what went in is the factor. The first part went in as 1.'], sense: p ? 'Both numbers work together here, so this is the larger of the two factors.' : 'The second number works against the first here, so this is the smaller of the two factors.' };
+        steps: [{ label: 'Factor', show: p ? `${g(a)}${un} × 1 + ${g(b)}${un} × 1` : `${g(a)}${un} × 1 − ${g(b)}${un} × 1`, v, unit: u }], ask: 'Factor', ans: v, unit: u, tol: rel(v, TOL),
+        traps: [[p ? a - b : a + b, p ? 'That is the factor for [1, −1]. Here both parts are plus one.' : 'That is the factor for [1, 1]. Here the second part is minus one.'], [a, 'Use the second number in the row too.'], [a * b, 'Multiply each number by its part of the arrow, then add.'], [2 * v, 'One row gives the factor. Do not add the two rows.']],
+        hints: ['Put the arrow through the top row.', 'What comes out ÷ what went in is the factor. The first part went in as 1.'], sense: p ? 'Both numbers add here, so this is the larger of the two factors.' : 'The second number is taken away here, so this is the smaller of the two factors.' };
     }
     if (k === 'given') {
       const [i, j] = pick(r, [[2, 1], [1, 2], [3, 1], [1, 3]]), n = i * i + j * j, lo = span(r, 1, 4, 0.5), t = span(r, 0.2, 0.8, 0.1), A = lo + t * i * i, B = t * i * j, D = lo + t * j * j, v = lo + t * n, x = A * i + B * j;
       return { ctx: `${pick(r, ['A bearing support', 'A pump mount', 'A gearbox support'])} has the matrix ${tab(A, B, B, D)}, in µm for each kN. A push of [${i}, ${j}] kN is not turned. What is its factor?`, givens: [['first number, top row', A, 'µm/kN'], ['second number, top row', B, 'µm/kN'], ['second number, second row', D, 'µm/kN'], ['push across', i, 'kN'], ['push down', j, 'kN']],
-        steps: [{ label: 'Movement across', show: `${g(A)} × ${i} + ${g(B)} × ${j}`, v: x, unit: 'µm' }, { label: 'Factor', show: s => `${s(x)} µm ÷ ${i} kN`, work: s => s(x) / i, v, unit: 'µm/kN' }], ask: 'Factor', ans: v, unit: 'µm/kN', tol: rel(v, TOL), rough: [three(x) / i],
-        traps: [...(i > 1 ? [[x, 'That is the movement across. Divide it by the push across.']] : []), [A + B, 'That works only for a push of [1, 1]. Put this push through the top row.'], [A, 'The second number in the row counts too.'], [lo, 'That is the factor of the other direction, at right angles to this one.']],
+        steps: [{ label: 'Movement across', show: `${g(A)} µm/kN × ${i} kN + ${g(B)} µm/kN × ${j} kN`, v: x, unit: 'µm' }, { label: 'Factor', show: s => `${s(x)} µm ÷ ${i} kN`, work: s => s(x) / i, v, unit: 'µm/kN' }], ask: 'Factor', ans: v, unit: 'µm/kN', tol: rel(v, TOL), rough: q => [q(q(A * i) + q(B * j)) / i, q(q(B * i) + q(D * j)) / j, q(x) / i],
+        traps: [...(i > 1 ? [[x, 'That is the movement across. Divide it by the push across.']] : []), [A + B, 'That works only for a push of [1, 1]. Put this push through the top row.'], [A, 'Use the second number in the row too.'], [lo, 'That is the factor of the other direction, at right angles to this one.']],
         hints: ['Put the push through the top row to find the movement across.', 'Factor = movement across ÷ push across. The second row gives the same factor.'], sense: 'Check it with the second row: movement down ÷ push down gives the same factor.' };
     }
     const c = span(r, 3, 9, 0.1), e = span(r, 0.5, 2.8, 0.1), F = span(r, 2, 20, 0.5), f = c + e, v = f * F;
     return { ctx: `${pick(r, ['A bearing support', 'A pump mount', 'A gearbox support'])} has the matrix ${tab(c, e, e, c)}, in µm for each kN. It is pushed with ${g(F)} kN at 45°, half-way between straight across and straight down. How far does it move that way?`, givens: [['first number, top row', c, 'µm/kN'], ['second number, top row', e, 'µm/kN'], ['push', F, 'kN']],
-      steps: [{ label: 'Factor for this direction', show: `${g(c)} × 1 + ${g(e)} × 1`, v: f, unit: 'µm/kN', traps: [[c - e, 'That is the factor for [1, −1]. This push has equal parts across and down.']] }, { label: 'Movement', show: s => `${s(f)} µm/kN × ${g(F)} kN`, work: s => s(f) * F, v, unit: 'µm' }], ask: 'Movement', ans: v, unit: 'µm', tol: rel(v, TOL), rough: [three(f) * F],
-      traps: [[(c - e) * F, 'That is the other direction, [1, −1]. This push has equal parts across and down.'], [c * F, 'The second number in the row counts too.'], [f, 'That is the movement for each kilonewton. Multiply by the push.'], [Math.SQRT2 * v, 'The size of the push is the number given. Do not use it as the part across and the part down.']],
+      steps: [{ label: 'Factor for this direction', show: `${g(c)} µm/kN × 1 + ${g(e)} µm/kN × 1`, v: f, unit: 'µm/kN', traps: [[c - e, 'That is the factor for [1, −1]. This push has equal parts across and down.']] }, { label: 'Movement', show: s => `${s(f)} µm/kN × ${g(F)} kN`, work: s => s(f) * F, v, unit: 'µm' }], ask: 'Movement', ans: v, unit: 'µm', tol: rel(v, TOL), rough: q => [q(f) * F, q(c * F) + q(e * F)],
+      traps: [[(c - e) * F, 'That is the other direction, [1, −1]. This push has equal parts across and down.'], [c * F, 'Use the second number in the row too.'], [f, 'That is the movement for each kilonewton. Multiply by the push.'], [Math.SQRT2 * v, 'The size of the push is the number given. Do not use it as the part across and the part down.']],
       hints: ['At 45° the push has equal parts, so its direction is [1, 1].', 'Movement = factor × push.'], sense: 'The support does not turn this push, so one multiplication gives the whole movement.' };
   })
 };
@@ -214,7 +211,7 @@ S['f3.derive'] = {
     F6('alg', 'A matrix has the top row a, b and the second row c, d. The push is [p, q]. Write the movement down, D, using these letters.', 'D', 'c*p + d*q', { a: W1, b: W2, c: W2, d: W1, p: W1, q: W2 }, [['a*p + b*q', 'That is the movement across: the top row.'], ['b*p + d*q', 'Go along the second row, not down the second column.'], ['d*p + c*q', 'The first number goes with the push across.']], ['Down is the second output: use the second row.'], ['Second row dot push', 'D = cp + dq']),
     F6('alg', 'A matrix has the top row a, b and the second row b, a. The arrow [1, −1] goes in. Write the top part of what comes out, T, using a and b.', 'T', 'a - b', { a: [5, 9], b: W2 }, [['a + b', 'The second part of this arrow is minus one.'], ['b - a', 'That is the second part. The top row starts with a.']], ['Top row: first number × 1, plus second number × −1.'], ['a × 1 + b × (−1)', 'T = a − b']),
     F6('alg', 'A matrix has the top row a, b and the second row b, d. The push is [2, 1]. Write the movement across, A, using a, b and d.', 'A', '2*a + b', { a: W1, b: W2, d: W1 }, [['a + b', 'The push across is 2, so a counts twice.'], ['2*b + d', 'That is the second row. Across uses the top row.'], ['a + 2*b', 'The 2 is the push across, so it goes with the first number.']], ['Across: use the top row.'], ['a × 2 + b × 1', 'A = 2a + b']),
-    F6('solve', 'The part of a force across is A = Fc, where c is a cosine. Write the size F using A and c.', 'F', 'A/c', { A: [10, 90], c: [0.2, 0.9] }, [['A*c', 'Undo the multiplication: divide by c.'], ['c/A', 'Wrong way up: A goes on top.']], ['Divide both sides by c.'], ['A = Fc', 'F = A/c'], { easy: true }),
+    F6('solve', 'The part of a force across is A = Fc, where c is a cosine. Write the size F using A and c.', 'F', 'A/c', { A: [10, 90], c: [0.2, 0.9] }, [['A*c', 'Undo the multiplication: divide by c.'], ['c/A', 'Swap top and bottom: A goes on top.']], ['Divide both sides by c.'], ['A = Fc', 'F = A/c'], { easy: true }),
     F6('solve', 'A matrix a, b over b, a has the factor g = a + b for [1, 1]. Write b using g and a.', 'b', 'g - a', { g: [10, 15], a: W1 }, [['a - g', 'Order: take a away from g.'], ['g/a', 'a is added, so undo it by subtracting.']], ['Subtract a from both sides.'], ['g = a + b', 'b = g − a']),
     F6('solve', 'A matrix a, b over b, a has the two factors g = a + b and h = a − b. Write a using g and h.', 'a', '(g + h)/2', { g: [6, 12], h: [1, 5] }, [['g + h', 'Adding the two gives 2a. Halve it.'], ['(g - h)/2', 'That is b. Add the two factors to remove b.']], ['Add the two equations: what happens to b?'], ['g + h = 2a', 'a = (g + h)/2']),
     F6('solve', 'A matrix a, b over b, a has the two factors g = a + b and h = a − b. Write b using g and h.', 'b', '(g - h)/2', { g: [6, 12], h: [1, 5] }, [['g - h', 'Subtracting gives 2b. Halve it.'], ['(g + h)/2', 'That is a. Subtract the two factors to remove a.'], ['(h - g)/2', 'Order: take h away from g.']], ['Subtract the second equation from the first: what happens to a?'], ['g − h = 2b', 'b = (g − h)/2']),

@@ -1,6 +1,7 @@
 // The f3 unit page: outcomes, textbook chapters, the key, the learner's results and the one-sensor design task.
 //   node modules/00-foundations/lessons/f3/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit f3)
 // Loads the page by file URL (no server). The lessons gate passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS.
+import { byHand } from './do.mjs';
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
@@ -30,12 +31,27 @@ s = await pg.evaluate(() => JetPractice.skill('f3.add')); ok(s.tries === 2 && s.
 // the design task: predict, the live model over its whole range, wrong and right answers, the reason
 await pg.click('#do .mount button'); await pg.fill('#do form.predict input', 'down'); await pg.click('#do form.predict button');
 ok(await pg.locator('#do .model').isHidden(), 'words are not a prediction: the model stays closed');
-await pg.fill('#do form.predict input', '90°'); await pg.click('#do form.predict button'); ok(await pg.locator('#do .model').isVisible() && /90°/.test(await pg.innerText('#do .fbp')), 'a prediction of 90° opens the model');
+{ const s = await pg.locator('#do .dpic.before svg').getAttribute('aria-label'); ok(/Which angle is best/.test(s) && !/2[67]/.test(await pg.innerHTML('#do .dpic.before').then(h => h.replace(/<[^>]+>/g, ''))), 'before the prediction the Do shows its own picture, without the answer'); }
+ok(/A first step/.test(await pg.innerText('#do .first')) && await pg.locator('#do .tools .tool').count() === 2, 'the prediction has a first step, a scratch pad and a calculator');
+await pg.fill('#do form.predict input', '90°'); await pg.click('#do form.predict button'); ok(await pg.locator('#dh0').isVisible() && await pg.locator('#do .model').isHidden() && /90°/.test(await pg.innerText('#do .fbp')), 'a prediction of 90° opens the hand-worked values, and the model stays closed');
+// by hand: every named slip gets its own message, nothing wrong goes on, and the model opens only after the last value
+{ const H = await pg.evaluate(() => F3DO.HAND.map(h => ({ v: h.v, tol: h.tol, unit: h.unit, hints: h.hints.length, traps: h.traps, how: h.how }))), fb = i => pg.innerText(`#dhf${i}`), type = async (i, x) => { await pg.fill(`#dh${i}`, String(x)); await pg.press(`#dh${i}`, 'Enter'); };
+  ok(H.length === 5, `5 hand-worked values (${H.length})`);
+  for (const [i, h] of H.entries()) { let named = 0;
+    for (const [t, m] of h.traps) { ok(Math.abs(t - h.v) > h.tol, `value ${i + 1}: the slip ${t} is far from ${h.v}`); await type(i, +t.toPrecision(5)); const said = await fb(i); if (said.includes(m.replace(/<[^>]+>/g, ''))) named++; else console.log('     ' + t + ': ' + said); }
+    ok(named === h.traps.length && await pg.locator(`#dh${i + 1}`).count() === 0 && await pg.locator('#do .model').isHidden(), `value ${i + 1}: ${named} of ${h.traps.length} slips named, and none goes on`);
+    await type(i, ''); ok(/Type a number first.*Not counted/s.test(await fb(i)), `value ${i + 1}: an empty box is not counted`); await type(i, h.unit === '°' ? '26 µm' : '7 kg'); ok(/answer is in/.test(await fb(i)), `value ${i + 1}: another unit is named: ${await fb(i)}`);
+    await type(i, '3*4'); ok(/not the calculation/.test(await fb(i)), `value ${i + 1}: a calculation is not counted`);
+    ok(await pg.locator(`#do .hv li:nth-child(${i + 1}) [data-s]`).isVisible(), `value ${i + 1}: after two misses it can be shown`);
+    for (let k = 0; k < h.hints; k++) await pg.click(`#do .hv li:nth-child(${i + 1}) [data-h]`); ok(await pg.locator(`#do .hv li:nth-child(${i + 1}) .hints li`).count() === h.hints, `value ${i + 1}: ${h.hints} hints`);
+    if (i === 1) { await pg.click(`#do .hv li:nth-child(2) [data-s]`); ok(/This is how/.test(await fb(1)), 'value 2: shown on request'); } else { await type(i, i === 4 ? '26.6°' : `${h.v} ${h.unit}`); ok(/^✓ Right/.test(await fb(i)), `value ${i + 1}: ${h.v} ${h.unit} is right: ${(await fb(i)).slice(0, 60)}`); } } }
+ok(await pg.locator('#do .model').isVisible() && await pg.locator('#do .dpic.before').count() === 0, 'after the last hand-worked value the model opens');
+{ await pg.click('#do .tools [data-t="calc"]'); await pg.fill('#do .calc input', 'tan⁻¹(1/2)'); await pg.press('#do .calc input', 'Enter'); ok(/26\.56505/.test(await pg.innerText('#do .calc .out')), 'the calculator works in the Do'); await pg.click('#do .calc [data-use]'); ok(/^26\.56/.test(await pg.inputValue('#dans')), 'its result goes into the box in use'); await pg.click('#do .tools [data-t="calc"]'); }
 const scan = await pg.evaluate(() => { const r = document.querySelector('#dsl'), out = []; for (let v = +r.min; v <= +r.max; v++) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); const svg = document.querySelector('#do .dpic svg'), a = v * Math.PI / 180, x = 6 * Math.cos(a) + 2 * Math.sin(a), y = 2 * Math.cos(a) + 3 * Math.sin(a);
   out.push({ v, ok: document.querySelector('#do .live').textContent.startsWith('✓'), size: +document.querySelector('#do .dread strong').textContent, want: Math.sqrt(x * x + y * y), nan: /NaN|undefined/.test(svg.outerHTML + document.querySelector('#do .dread').textContent), inside: [...svg.querySelectorAll('text')].every(t => { const b = t.getBBox(); return b.x >= -1 && b.x + b.width <= 441; }) }); } return out; });
 ok(scan.length === 180 && scan.every(x => Math.abs(x.size - x.want) <= 0.0051 && !x.nan && x.inside), `Do: the movement is right and drawn inside the picture at all ${scan.length} angles`);
 ok(scan.filter(x => x.ok).map(x => x.v).join() === '26,27', `Do: the model shows ✓ only at the softest angles: ${scan.filter(x => x.ok).map(x => x.v)}`);
-const answer = async v => { await pg.fill('#do form.final input', String(v)); await pg.click('#do form.final button'); return pg.innerText('#do .fb'); };
+const answer = async v => { await pg.fill('#do form.final input', String(v)); await pg.click('#do form.final button'); return pg.innerText('#dfb'); };
 ok(/Not yet.*stiffest direction/.test(await answer(117)), 'the other favourite direction is named as the stiffest');
 ok(/Not yet.*21\.8|Not yet.*33\.7|Not yet.*away from the push/.test(await answer(90)), 'straight down: says how far the movement is from the push');
 ok(/measure from straight down/.test(await answer(63)), '63°, measured from straight down, is named'); ok(/^✗ Not yet. At −27° the push points across and up/.test(await answer(-27)), '−27° is named as across and up'); { const t = await answer(153); ok(/Not yet. At 153° the push points back and down/.test(t) && !/across and up/.test(t), '153° is named as back and down: ' + t); }
@@ -43,8 +59,8 @@ ok(/So close/.test(await answer(30)), '30° is called close'); ok(/Not yet/.test
 await pg.evaluate(() => { window.__fresh = document.querySelector('#do .mount').innerHTML.length; });
 ok(/^✓ Right: 27°.*other way/s.test(await answer(207)), '207°, the same line pushed the other way, passes');
 await pg.click('#do .whyq button[data-k="0"]'); ok(/Not that one/.test(await pg.innerText('#do .fbw')), 'explain: a wrong reason is answered');
-await pg.click('#do .whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['f3.design'] === true), 'design task recorded as passed'); ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
-for (const v of ['27', '26', '26.6', '26.57°', '206.6']) { await pg.reload(); await pg.click('#do .mount button'); await pg.fill('#do form.predict input', '45'); await pg.click('#do form.predict button'); ok(/^✓ Right/.test(await answer(v)), `${v} passes`); }
+await pg.click('#do .whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['f3.design'] === true), 'design task recorded as passed'); { const s = await pg.innerText('#do .solution'); ok(/Worked solution/.test(s) && /27° to the nearest degree/.test(s) && /Does it make sense/.test(s), 'a worked solution with a sense check follows'); } ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
+for (const v of ['27', '26', '26.6', '26.57°', '206.6']) { await pg.reload(); ok(/passed ✓/.test(await pg.innerText('#do .mount button')) && (await pg.innerText('#parts')).includes('passed'), 'the saved pass loads'); await pg.click('#do .mount button'); await pg.fill('#do form.predict input', '45'); await pg.click('#do form.predict button'); await byHand(pg); ok(/^✓ Right/.test(await answer(v)), `${v} passes`); }
 const wide = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(wide <= 0, `the page is not wider than the screen at ${VP.width} px (${wide})`);
 await pg.goto(page + '#key'); ok(await pg.evaluate(() => document.getElementById('key').open), '#key opens the key');
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join('; ') : ''));

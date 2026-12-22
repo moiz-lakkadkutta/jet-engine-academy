@@ -3,6 +3,7 @@
 // Watch: every step's narration, "explained again", question, choices, hints, feedback and the end card; picture
 // descriptions; the unit page's text; and, for practice, every problem type once (seeded), with its labels, hints,
 // trap messages and sense checks. Numbers are filled in, as the learner sees them.
+import { byHand } from './do.mjs';
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
 const cell = t => String(t ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
@@ -19,9 +20,15 @@ try {
   await u.page.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
   const U = await u.page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, main th, main td, main dt, main dd, main summary, header p, header h1')].filter(e => !e.closest('.mount, #do .mount, table td table') && e.innerText.trim() && !e.querySelector('p, li')).map(e => [e.tagName.toLowerCase(), e.innerText]));
   U.forEach(([t, x]) => row('Unit page', t, x));
-  await u.page.click('#do .mount button'); const D = await u.page.evaluate(() => document.querySelector('#do .mount').innerText); row('Unit page · Do', 'task text', D.split('\n').slice(0, 12).join(' '));
+  await u.page.click('#do .mount button'); const D = await u.page.evaluate(() => document.querySelector('#do .mount').innerText); row('Unit page · Do', 'task text', D.split('\n').slice(0, 14).join(' '));
+  row('Unit page · Do', 'picture description', await u.page.getAttribute('#do .dpic.before svg', 'aria-label')); await u.page.fill('#dpred', '90'); await u.page.press('#dpred', 'Enter'); row('Unit page · Do', 'after the prediction', await u.page.innerText('#dfbp')); row('Unit page · Do', 'by hand', await u.page.innerText('#do .hand > .ctx'));
+  for (const h of await u.page.evaluate(() => F3DO.HAND)) { row('Unit page · Do', 'value by hand', `${h.lab} ${h.unit}`); h.hints.forEach(x => row('Unit page · Do', 'hint', x)); h.traps.forEach(t => row('Unit page · Do', `feedback on ${+t[0].toPrecision(4)}`, t[1])); row('Unit page · Do', 'answer feedback', h.how); }
+  await byHand(u.page); row('Unit page · Do', 'the model opens', await u.page.innerText('#dfbp'));
+  for (const v of [90, 45, 117, 63, 30, -27, 153, 207]) { await u.page.fill('#dans', String(v)); await u.page.press('#dans', 'Enter'); row('Unit page · Do', `feedback on ${v}°`, await u.page.innerText('#dfb')); }
+  row('Unit page · Do', 'the reason, question', await u.page.innerText('#whyq')); for (const k of [0, 2, 1]) { row('Unit page · Do', `reason ${k + 1}`, await u.page.innerText(`#do .whyq button[data-k="${k}"]`)); await u.page.click(`#do .whyq button[data-k="${k}"]`); row('Unit page · Do', 'feedback on it', await u.page.innerText('#do .fbw')); }
+  row('Unit page · Do', 'worked solution', await u.page.innerText('#do .solution'));
   const S = await u.page.evaluate(() => { const out = [], seen = new Set(), rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    for (const id of Object.keys(window.JetSkills).filter(k => k.startsWith('f3.'))) { const sk = window.JetSkills[id]; for (let i = 0; i < 400; i++) { const p = sk.gen(rng(i * 7919 + 1)); const key = id + ':' + p.variant + ':' + (sk.kind === 'formula' ? '' : (p.ctx || '').replace(/[\d.,]+/g, '#') + (p.sense || '')); if (seen.has(key)) continue; seen.add(key);
+    for (const id of Object.keys(window.JetSkills).filter(k => k.startsWith('f3.'))) { const sk = window.JetSkills[id]; for (let i = 0; i < 4000; i++) { const p = sk.gen(rng(i * 7919 + 1)); const key = id + ':' + p.variant + ':' + (sk.kind === 'formula' ? '' : (p.ctx || '').replace(/[\d.,]+/g, '#') + (p.sense || '')); if (seen.has(key)) continue; seen.add(key);
       out.push({ id, title: sk.title, m: p.m, ctx: p.ctx, ask: p.ask, steps: (p.steps || []).map(s => [s.label, s.show, (s.traps || []).map(t => t[1])]), hints: p.hints, traps: (p.traps || []).map(t => t[1]), sense: p.sense, work: p.work, show: p.show }); } } return out; });
   const doneTitle = new Set();
   for (const p of S) { const w = `Practise · ${p.id}${p.m ? ' (' + p.m + ')' : ''}`; if (!doneTitle.has(p.id)) { doneTitle.add(p.id); row(`Practise · ${p.id}`, 'skill title', p.title); }
