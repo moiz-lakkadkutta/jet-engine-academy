@@ -17,16 +17,16 @@ P.air = svg(480, 316, L.air,
 
 /* two fans to one scale, the same thrust */
 const K = 52, yF = 196, big = fan(118, yF - H.d / 2 * K, H.d / 2 * K), small = fan(360, yF - X.d / 2 * K, X.d / 2 * K);
-L.sizes = `Two engines with the same net thrust, their fans drawn to one scale. ESN 011 adds about ${f(C.fs)} metres per second to ${f(H.w)} kilograms of air each second, with a fan ${f(H.d, 2)} metres across. A fighter-class engine adds ${f(X.x)} to ${f(X.w)} kilograms, with a fan of ${f(X.d, 2)} metres.`;
+L.sizes = `Two engines with the same net thrust, their fans drawn to one scale. ESN 011 adds about ${f(C.fs)} metres per second, on average, to ${f(H.w)} kilograms of air each second, with a fan ${f(H.d, 2)} metres across. A fighter-class engine adds ${f(X.x)} to ${f(X.w)} kilograms, with a fan of ${f(X.d, 2)} metres.`;
 P.sizes = svg(480, 330, L.sizes,
   `${cue(0, `${big}${txt(118, 28, 'ESN 011', 'b', 'middle')}`)}
   ${cue(1, `${txt(118, 236, `adds ${f(C.fs)} m/s`, '', 'middle')}`)}
   ${cue(2, `${small}${txt(360, 28, 'fighter-class', 'b', 'middle')}${txt(360, 236, `adds ${f(X.x)} m/s`, '', 'middle')}`)}
   ${cue(3, `${txt(118, 268, `${f(H.w)} kg/s of air`, '', 'middle')}${txt(360, 268, `${f(X.w)} kg/s of air`, '', 'middle')}`)}
   ${cue(4, `${txt(118, 300, `fan ${f(H.d, 2)} m`, 'b', 'middle')}${txt(360, 300, `fan ${f(X.d, 2)} m`, 'b', 'middle')}`)}`, { stage: 'fans' });
-P.swap = svg(480, 330, `The same two engines, with the same net thrust. The fighter-class engine burns ${f(X.c, 1)} grams for each kilonewton and second, ESN 011’s kind ${f(H.c, 1)}. Is the lower number the better engine for a fighter?`,
+P.swap = svg(480, 330, `The same two engines in the simple model, with the same net thrust at the same cruise. The fighter-class engine burns ${f(X.c, 1)} grams for each kilonewton and second, ESN 011’s kind ${f(H.c, 1)}. Is the lower number the better engine for a fighter?`,
   `${big}${small}${txt(118, 28, 'ESN 011', 'b', 'middle')}${txt(360, 28, 'fighter-class', 'b', 'middle')}
-  ${cue(0, `<rect x="24" y="226" width="${(H.c * 7.4).toFixed(1)}" height="22" class="solid"/>${txt(24, 280, f(H.c, 1), 'b')}<rect x="266" y="226" width="${(X.c * 7.4).toFixed(1)}" height="22" class="solid"/>${txt(266, 280, f(X.c, 1), 'b')}${txt(24, 314, 'TSFC, g/(kN·s)', 'k')}`)}
+  ${cue(0, `<rect x="24" y="226" width="${(H.c * 7.4).toFixed(1)}" height="22" class="solid"/>${txt(24, 280, f(H.c, 1), 'b')}<rect x="266" y="226" width="${(X.c * 7.4).toFixed(1)}" height="22" class="solid"/>${txt(266, 280, f(X.c, 1), 'b')}${txt(24, 314, 'model TSFC, g/(kN·s)', 'k')}`)}
   <g class="q1">${txt(266, 314, 'small and light', 'b')}</g>`, { stage: 'fans', done: `For the same thrust the fighter-class engine burns more fuel, ${f(X.c, 1)} against ${f(H.c, 1)}, but its fan is ${f(X.d, 2)} metres across instead of ${f(H.d, 2)}: small and light.` });
 
 /* the trade: TSFC against specific thrust at ESN 011's flight speed and thermal efficiency (the simple model): a straight line */

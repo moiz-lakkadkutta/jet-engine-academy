@@ -21,7 +21,7 @@ const M = {
   single: { name: 'A short-haul airliner’s turbofan', at: 'at cruise', V: [228, 238], Fs: [130, 170], W: [150, 180], th: [0.40, 0.43] },
   biz: { name: 'A business jet’s turbofan', at: 'at cruise', V: [225, 245], Fs: [180, 240], W: [20, 32], th: [0.38, 0.41] },
   old: { name: 'A 1950s airliner’s turbojet', at: 'at cruise', V: [235, 245], Fs: [480, 620], W: [35, 50], th: [0.38, 0.41] },
-  fighter: { name: 'A fighter’s turbofan, with its afterburner off,', at: 'standing still at sea level', V: [0, 0], Fs: [600, 720], W: [75, 115], th: [0.32, 0.36] },
+  fighter: { name: 'A fighter’s turbofan, with its afterburner off,', at: 'standing still at sea level', V: [0, 0], Fs: [600, 720], W: [75, 115], th: [0.36, 0.42] },
   stand: { name: 'An old fighter’s turbojet, with its afterburner off,', at: 'on a test stand at sea level', V: [0, 0], Fs: [600, 700], W: [70, 90], th: [0.30, 0.34] },
   sst: { name: 'A supersonic airliner’s turbojet', at: 'at twice the speed of sound', V: [585, 595], Fs: [420, 500], W: [85, 110], th: [0.54, 0.57] }
 };
@@ -29,7 +29,7 @@ const draw = (r, key) => { const d = M[key], V = span(r, ...d.V, 1), Fs0 = span(
   const F = p4(W * Fs0 / 1000), C0 = (V + Fs0 / 2) / (th * H), wf = p4(C0 * F / 1000), C = p4(C0); return { ...d, key, V, Fs0: p4(Fs0), W, th, H, F, wf, C }; };
 const who = e => `${e.name} ${e.at}`;
 /* a true line about where this machine's TSFC sits */
-const place = { long: 'Airliner engines at cruise read about 14 to 19.', single: 'Airliner engines at cruise read about 14 to 19.', biz: 'Small engines with less bypass air read higher than large airliner engines at cruise.', old: 'A turbojet sends all its air through the core and throws it hard, so it burns much more than a modern turbofan at the same speed.', fighter: 'Standing still, a large airliner engine reads about 8. A fighter’s engine throws less air, much harder.', stand: 'Standing still, a large airliner engine reads about 8. An old turbojet throws a little air very hard.', sst: 'It flies more than twice as fast as other airliners, and TSFC grows with flight speed.' };
+const place = { long: 'Modern airliner engines at cruise read about 14 to 19.', single: 'Modern airliner engines at cruise read about 14 to 19.', biz: 'Small engines with less bypass air read higher than large airliner engines at cruise.', old: 'A turbojet sends all its air through the core and throws it hard, so it burns much more than a modern turbofan at the same speed.', fighter: 'Standing still, a large airliner engine reads about 8. A fighter’s engine throws less air, much harder.', stand: 'Standing still, a large airliner engine reads about 8. An old turbojet throws a little air very hard.', sst: 'It flies more than twice as fast as other airliners, and TSFC grows with flight speed.' };
 
 /* ---------- c4.tsfc ---------- */
 S['c4.tsfc'] = {
@@ -76,7 +76,7 @@ S['c4.tsfc'] = {
 };
 
 /* ---------- c4.specific ---------- */
-const kind = { long: 'Low: a large engine that moves a lot of air gently.', single: 'Low: airliner engines move a lot of air gently.', biz: 'In the middle: a smaller fan than an airliner’s, for the thrust it makes.', old: 'High: a turbojet throws a little air hard, so it can be slim.', fighter: 'High: a small, light engine for its thrust. That is what a fighter needs.', stand: 'High: a small, light engine for its thrust. That is what a fighter needs.', sst: 'High: the engine must be slim, because it flies faster than sound.' };
+const kind = { long: 'Low: a large engine that moves a lot of air gently.', single: 'Low: airliner engines move a lot of air gently.', biz: 'In the middle: a smaller fan than an airliner’s, for the thrust it makes.', old: 'High: a turbojet throws a little air hard, so it can be slim.', fighter: 'High: a small, light engine for its thrust, as a fighter needs. Standing still, a large airliner engine gives about 290.', stand: 'High: a small, light engine for its thrust, as a fighter needs. Standing still, a large airliner engine gives about 290.', sst: 'High: the engine must be slim, because it flies faster than sound.' };
 S['c4.specific'] = {
   title: 'Specific thrust and air flow', unit: 'c4',
   gen(r, o) {
@@ -88,7 +88,7 @@ S['c4.specific'] = {
         ask: 'Air flow ṁ', ans, unit: 'kg/s', tol: rel(ans, 0.006), via: c => [1000 * c(e.F / x)],
         traps: [[ans / 1000, 'Specific thrust is in newtons: turn kilonewtons into newtons, × 1,000.'], [e.F * x, 'Divide the thrust by the specific thrust, do not multiply.'], [x / e.F, 'Inverted: put the thrust on top.'], [1000 * e.F / e.wf, 'That divides by the fuel. Divide by the specific thrust.']],
         hints: ['Each kg/s of air gives so many newtons. How many kg/s does the whole thrust need?', 'Air flow = net thrust in newtons ÷ specific thrust. The fuel flow is not needed.'],
-        judge: { q: `A new engine for the same thrust has a specific thrust of ${sig(x2)} ${FU}. What happens to its fan?`, choices: ['It gets bigger: it needs more air', 'It gets smaller: it needs less air', 'It stays the same size: the thrust is the same'], ans: low ? 0 : 1, hint: 'The thrust in total stays the same. Each kilogram now gives ' + (low ? 'less' : 'more') + ': does the engine need more kilograms, or fewer?' },
+        judge: { q: `A new engine for the same thrust has a specific thrust of ${sig(x2)} ${FU}. What happens to ${/turbojet/.test(e.name) ? 'the size of its air intake' : 'its fan'}?`, choices: ['It gets bigger: it needs more air', 'It gets smaller: it needs less air', 'It stays the same size: the thrust is the same'], ans: low ? 0 : 1, hint: 'The thrust in total stays the same. Each kilogram now gives ' + (low ? 'less' : 'more') + ': does the engine need more kilograms, or fewer?' },
         sense: kind[key] }; }
     if (m === 'thrust') { const x = e.Fs0, ans = e.W * x / 1000;
       return { m: 'thrust', ctx: `${who(e)} takes in ${sig(e.W)} kg/s of air and burns ${sig(e.wf)} kg/s of fuel. Its specific thrust is ${sig(x)} ${FU}. What net thrust does it make, in kN?`,
@@ -181,7 +181,7 @@ S['c4.link'] = {
         ask: 'Overall efficiency η', ans, unit: '%', tol: rel(ans, 0.006), via: c => [100 * e.V / c(e.C * e.H), 100 * c(e.V / c(e.C * e.H)), 100 * c(e.V / e.C) / e.H, 100 * c(e.V / e.H) / e.C],
         traps: [[n, 'That is the fraction. Multiply by 100 for a percentage.'], [100 - ans, 'That is the share that does not become useful power.'], [100 / n, 'Inverted: an efficiency cannot be more than 100 %.'], [100 * e.V / e.C / 1000, 'Divide by the heat in each kilogram, H, not by 1,000.']],
         hints: ['TSFC = V₀ ÷ (η × H). Turn it round for η.', 'One kilonewton at this speed is V₀ kilowatts of push. Its fuel brings TSFC × H kilowatts.'],
-        sense: key === 'sst' ? 'Its TSFC is about twice an airliner’s, but its overall efficiency is higher. The speed is what costs fuel.' : `The other ${sig(100 - ans, 3)} % leaves as heat and as wind.` }; }
+        sense: key === 'sst' ? 'Its TSFC is about twice an airliner’s because it flies more than twice as fast, but its overall efficiency is higher.' : `The other ${sig(100 - ans, 3)} % leaves as heat and as wind.` }; }
     if (m === 'chain') { const x = e.Fs0, q = x / e.V, p = 2 / (2 + q), n = e.th * p, ans = e.V / (n * e.H);
       return { m: 'chain', ctx: `${cr} with a specific thrust of ${sig(x)} m/s. Its thermal efficiency is ${sig(100 * e.th)} %. ${fuel}. Treat its exhaust as one jet at the outside pressure. What is its TSFC, in ${TU}?`,
         givens: [['flight speed V₀', e.V, 'm/s'], ['specific thrust Fs', x, 'm/s'], ['thermal efficiency', p4(100 * e.th), '%'], ['heat in the fuel H', e.H, 'MJ/kg']],
@@ -223,13 +223,13 @@ S['c4.derive'] = {
         work: ['M = C × F × E × t', 'Divide by F × E × t', 'C = M/(FEt)'], show: 'C = M/(FEt): you use this in the design task.' },
       { m: 'sub', ctx: 'An engine has TSFC C and specific thrust S. How much fuel does it burn for each kilogram of air? Fuel flow is C × F, and F = S × m, with m the air flow. Write fuel flow ÷ air flow.', ask: 'Fuel ÷ air =', expr: 'C*S', vars: { C: [8, 35], S: S_ },
         traps: [['C/S', 'Put F = S × m in: fuel flow = C × S × m.'], ['S/C', 'Fuel flow is C × F: C multiplies.'], ['C', 'That is fuel for each unit of thrust. Multiply by the thrust each kilogram gives.']], hints: ['Fuel flow = C × S × m. Now divide by m.'],
-        work: ['Fuel flow = C × F', 'F = S × m, so fuel flow = C × S × m', 'Divide by m: C × S'], show: 'C × S: engineers call this the fuel–air ratio.' },
+        work: ['Fuel flow = C × F', 'F = S × m, so fuel flow = C × S × m', 'Divide by m: C × S'], show: 'C × S: engineers call this the fuel–air ratio, here counted on all the engine’s air.' },
       { m: 'sub', ctx: 'Write the fuel flow of an engine from its TSFC C, its specific thrust S and its air flow m.', ask: 'Fuel flow =', expr: 'C*S*m', vars: { C: [8, 35], S: S_, m: [20, 900] },
         traps: [['C*S/m', 'Net thrust is S × m: the air flow multiplies.'], ['S*m', 'That is the net thrust. Multiply it by C.'], ['C*m', 'That leaves out the thrust each kilogram gives: multiply by S.'], ['S*m/C', 'C is fuel for each unit of thrust: multiply by it.']], hints: ['First the net thrust: S × m. Then the fuel for it.'],
         work: ['Net thrust F = S × m', 'Fuel flow = C × F', '= C × S × m'], show: 'C × S × m' },
       { m: 'sub', ctx: 'A flight covers the distance D at the speed V₀, so it takes the time D/V₀. Its fuel is TSFC × F × E × time, with F the net thrust of one engine and E the number of engines. TSFC is V₀/(η × H). Put both in and simplify: write the fuel. Use n for η.', ask: 'Fuel =', expr: 'F*E*D/(n*H)', vars: { F, E: [2, 4], D: [500, 9000], n, H },
         traps: [['F*E*D*n/H', 'A better engine burns less: η goes below the line.'], ['F*D/(n*H)', 'Count all the engines: multiply by E.'], ['F*E*D/H', 'Divide by the overall efficiency too.'], ['F*E*D/n*H', 'Brackets: divide by both η and H.']], hints: ['Fuel = V₀/(ηH) × F × E × D/V₀.', 'V₀ is above and below the line: cancel it.'],
-        work: ['Fuel = V₀/(ηH) × F × E × D/V₀', 'V₀ cancels', '= FED/(ηH)'], show: 'FED/(ηH): force × distance is work. For a given distance only the overall efficiency counts.' },
+        work: ['Fuel = V₀/(ηH) × F × E × D/V₀', 'V₀ cancels', '= FED/(ηH)'], show: 'FED/(ηH): force × distance is work. For the same thrust and distance, only the overall efficiency counts.' },
       { m: 'sub', ctx: 'An engine burns the fuel flow B and takes in the air flow m. Its specific thrust is S = F/m and its TSFC is C = B/F. Write the TSFC using only B, S and m.', ask: 'C =', expr: 'B/(S*m)', vars: { B: [1, 9], S: S_, m: [20, 900] },
         traps: [['B*S/m', 'Net thrust is S × m, and it goes below the line.'], ['B/S*m', 'Brackets: S and m both go below the line.'], ['S*m/B', 'Inverted: put the fuel on top.'], ['B/S', 'That leaves out the air flow: F = S × m.']], hints: ['Net thrust F = S × m.'],
         work: ['S = F/m, so F = S × m', 'C = B/F', 'C = B/(S × m)'], show: 'C = B/(Sm)' },

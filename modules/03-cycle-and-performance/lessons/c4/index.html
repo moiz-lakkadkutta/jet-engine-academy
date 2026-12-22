@@ -130,9 +130,9 @@
 
     <h3>Going further</h3>
     <ul>
-      <li>TSFC falls when the flight speed falls, yet a slower flight takes longer. Per kilometre the speed cancels: the fuel for a distance depends on thrust ÷ (overall efficiency × H). You derive this in Practise.</li>
-      <li>A real aircraft gets lighter as it burns fuel, so it needs less thrust. The Breguet range equation counts this: range = V₀ ÷ (g × TSFC) × (lift ÷ drag) × ln(starting mass ÷ final mass). So 1 % less TSFC saves a little more than 1 % of the fuel: the aircraft also starts with less fuel to carry.</li>
-      <li>ESN 011 has two jets: the core’s at about <span id="v9"></span> m/s and the bypass air’s at about <span id="v19"></span> m/s. One even jet with the same thrust would leave a little less wind behind. That is the whole gap between the simple model’s <span id="cone"></span> and the real <span id="creal"></span>.</li>
+      <li>TSFC falls when the flight speed falls, yet a slower flight takes longer. Per kilometre, for the same thrust and overall efficiency, the speed cancels: the fuel for a distance depends on thrust ÷ (overall efficiency × H). You derive this in Practise.</li>
+      <li>A real aircraft gets lighter as it burns fuel, so it needs less thrust. The Breguet range equation counts this: range = V₀ ÷ (g × TSFC) × (lift ÷ drag) × ln(starting mass ÷ final mass). Here TSFC must be in kg/(N·s): divide g/(kN·s) by a million. So 1 % less TSFC saves a little more than 1 % of the fuel: the aircraft also starts with less fuel to carry.</li>
+      <li>ESN 011 has two jets. Once fully expanded, the core’s moves at about <span id="v9"></span> m/s and the bypass air’s at about <span id="v19"></span> m/s. One even jet with the same thrust would leave a little less wind behind. That is the whole gap between the simple model’s <span id="cone"></span> and the real <span id="creal"></span>.</li>
       <li>In the simple model, TSFC = (V₀ + Fs/2) ÷ (thermal efficiency × H): a straight line in Fs. Standing still, only Fs/2 is left. That is why take-off reads so low.</li>
       <li>A propeller has a very low specific thrust, so it burns even less at low speed. Near the speed of sound its blade tips lose their efficiency.</li>
       <li>How the fan pressure ratio and the bypass ratio set the specific thrust, and choosing a whole cycle against a TSFC target: unit c6.</li>
@@ -141,7 +141,7 @@
     <h3>Sources</h3>
     <ul>
       <li>ESN 011’s numbers on this page and in the lesson are computed from the course reference engine, JetRef: cruise at 35,000 ft and Mach 0.80, and take-off.</li>
-      <li>The trade curve and the design task are this unit’s own simple model: one fully expanded jet of all the air, the fuel’s own mass ignored, thermal efficiency held at 44 % (the course engine model’s cruise value), and a fan whose size grows with the air flow.</li>
+      <li>The trade curve and the design task are this unit’s own simple model: one fully expanded jet of all the air, the fuel’s own mass ignored, thermal efficiency held at 44 % (the course engine model’s cruise value), and a fan that takes in the same air flow for each square metre as ESN 011’s does at cruise.</li>
       <li>The flight is 8 hours at cruise with constant thrust. Fuel for climb, descent and reserves is not in it.</li>
       <li>The fighter-class engine is an example with a specific thrust of 500 m/s at the same cruise point, not a named engine.</li>
       <li>The textbooks in the table above.</li>
@@ -252,7 +252,7 @@
     explain: { q: `You went from ESN 011’s ${f(M.fs)} m/s down to ${ANS}, and the flight saves ${f(M.HERE.t - M.one(ANS).t, 1)} tonnes of fuel. What does that cost?`, ans: 1,
       choices: ['Less thrust from each engine', 'A bigger, heavier fan with more drag', 'A lower thermal efficiency'],
       whyNot: [`Every engine here makes ${f(M.F, 2)} kN. What changed to give the same thrust with less from each kilogram?`, '', `The thermal efficiency stayed at ${f(100 * A.ETA_TH)} % in this task. Look at the fan.`],
-      why: `The same thrust from less speed needs more air: ${f(M.one(ANS).w)} kg/s instead of ${f(M.W2)}, so the fan grows from ${f(M.D, 2)} m to ${f(M.one(ANS).d, 2)} m. A bigger fan and its casing are heavier and have more drag, so the aircraft needs a little more thrust. That takes back part of the saving, and at some size all of it. The engine must also fit under the wing. The simple model leaves out weight and drag, so on its own it would always choose the biggest fan. An engine maker cannot.` },
+      why: `The same thrust from less speed needs more air: ${f(M.one(ANS).w)} kg/s instead of ${f(M.W2)}, so the fan grows from ${f(M.D, 2)} m to ${f(M.one(ANS).d, 2)} m. A bigger fan and its casing are heavier and have more drag, so the aircraft needs a little more thrust. That takes back part of the saving, and at some size all of it. The engine must also fit under the wing. The simple model leaves out weight, drag and the losses in the fan’s duct, which count for more when the fan adds less speed. So on its own it would always choose the biggest fan. A real engine with two jets would also burn a little more than this model says.` },
     end: endHTML, done: () => P.mark('c4.design')
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();
