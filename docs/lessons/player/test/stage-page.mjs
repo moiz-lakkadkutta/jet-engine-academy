@@ -317,6 +317,84 @@ for (const u of units) {
     await T('touchStart', y); for (let k = 1; k <= 8; k++) { await T('touchMove', y - k * 42); await pg.waitForTimeout(30); } await T('touchEnd'); await pg.waitForTimeout(700);
     const snap = () => pg.evaluate(() => document.querySelector('#u-sheet').dataset.snap), s1 = await snap(), [x2, y2] = await spot('#u-handle'); await pg.touchscreen.tap(x2, y2); await pg.waitForTimeout(700); const s2 = await snap();
     ok(s1 === 'full' && s2 === 'half', `${tag} after a drag, one tap on the handle moves the sheet (${s1} -> ${s2})`); await ctx.close(); }
+
+  /* ---- the home picture: whole from the first frame; its own loops run, only on the home, never with reduced motion ---- */
+  const shot = async () => { const a = await pg.locator('#u-fig').screenshot(); return a.toString('base64'); };
+  const pics = async gap => { const a = await shot(); await pg.waitForTimeout(gap); return a !== await shot(); };
+  /* the state of the picture on the stage: how many loops, how many run, where the clock is, anything still building */
+  const film = () => pg.evaluate(() => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length), A = s.getAnimations({ subtree: true }).filter(a => a.animationName), inf = A.filter(a => a.effect.getTiming().iterations === Infinity), smil = s.querySelectorAll('[repeatCount="indefinite"]').length;
+    return { loops: inf.length + smil, run: inf.filter(a => a.playState === 'running').length + (smil && !s.animationsPaused() ? smil : 0), t: inf.map(a => Math.round(a.currentTime)), building: A.length - inf.length - A.filter(a => Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState === 'finished').length }; });
+  ({ ctx, pg, errs } = await open(u, '', { init: () => { window.__first = []; window.__put = []; const put = () => { const s = document.querySelector('#u-fig svg'); if (s && document.fonts.status === 'loaded' && [...document.fonts].some(f => f.status === 'loaded')) window.__put.push([s.getAttribute('viewBox'), ...[...s.querySelectorAll('text')].map(t => t.style.transform + t.style.fontSize + t.classList.contains('u-off'))].join()); if (window.__put.length < 90) requestAnimationFrame(() => setTimeout(put)); }; requestAnimationFrame(() => setTimeout(put)); const look = () => { const s = document.querySelector('#u-fig svg'); if (s) { const c = getComputedStyle(s); window.__first.push(s.getAnimations({ subtree: true }).filter(a => a.animationName && Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState === 'running').length + (s.querySelector('[data-at]:not(.at)') ? 1 : 0)); } if (window.__first.length < 20) requestAnimationFrame(look); }; requestAnimationFrame(look); } }));
+  const h1 = await film(), first = await pg.evaluate(() => window.__first);
+  ok(first.length && first.every(n => n === 0) && h1.building === 0, `${tag} home: the picture is whole from the first frame, nothing counts up or builds (${first.slice(0, 6)})`);
+  { await pg.waitForTimeout(1000); const put = await pg.evaluate(() => window.__put), n = put.findIndex(p => p !== put[put.length - 1]) < 0 ? 0 : put.filter(p => p !== put[put.length - 1]).length; ok(put.length > 10 && n === 0, `${tag} home: the frame and every label are in place from the first frame with the page's fonts in (${n} of ${put.length} frames differ from the settled one)`); }
+  if (id === 'm1') ok(h1.loops > 0, `${tag} home: m1's picture has its loop`);
+  if (!h1.loops) { console.log(`NOTE ${tag} home: this unit's hook picture has no loop of its own, so it is still`); ok(!await pics(600), `${tag} home: a picture without a loop stays still`); }
+  else {
+    ok(h1.run === h1.loops && await pics(350), `${tag} home: the picture moves from the start (${JSON.stringify(h1)})`);
+    await pg.waitForTimeout(4600); const h2 = await film(); ok(h2.run === h2.loops, `${tag} home: it goes on moving (${JSON.stringify(h2)})`);
+    const fps = await pg.evaluate(() => new Promise(res => { const d = []; let p = performance.now(); const f = t => { const n = performance.now(); d.push(n - p); p = n; if (d.length < 120) requestAnimationFrame(f); else res(d.slice(5).sort((a, b) => a - b)); }; requestAnimationFrame(f); }));
+    const mid = fps[fps.length >> 1], slow = fps.filter(x => x > 34).length; ok(mid <= 18, `${tag} home: about 60 frames a second (median ${mid.toFixed(1)} ms, ${slow} of ${fps.length} frames over 34 ms)`);
+    /* another part, a hidden tab: paused; back: on again */
+    await pg.evaluate(() => { location.hash = 'review'; }); await pg.waitForTimeout(400); const r1 = await film(), rv = await pics(400);
+    ok(parts.includes('review') && r1.run === 0 && !rv, `${tag} Review: the same picture is still (${JSON.stringify(r1)})`);
+    await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300); const h3 = await film(); ok(h3.run === h3.loops, `${tag} back on the home, it moves again (${JSON.stringify(h3)})`);
+    const hide = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+    await hide('hidden'); const v1 = await film(); await hide('visible'); const v2 = await film(); ok(v1.run === 0 && v2.run === v2.loops, `${tag} a hidden tab pauses the picture, and it goes on when the tab is back (${v1.run}, ${v2.run})`); }
+  /* into the Watch: the same picture carries on from where it was, frame by frame */
+  const cut = await pg.evaluate(() => new Promise(res => { const out = [], read = () => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length), r = s.getBoundingClientRect(), v = s.viewBox.baseVal, inf = s.getAnimations({ subtree: true }).find(a => a.animationName && a.effect.getTiming().iterations === Infinity);
+      let o = 1; for (let p = s; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; out.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, k: Math.min(r.width / v.width, r.height / v.height), t: inf ? inf.currentTime : null, o, at: performance.now(), w: !!s.closest('#u-ws'), b: s.getAnimations({ subtree: true }).filter(a => a.animationName && Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState === 'running').length }); };
+    read(); document.querySelector('.u-prow[href="#watch"]').click(); let n = 0; const f = () => { read(); if (++n < 30) requestAnimationFrame(f); else res(out); }; addEventListener('hashchange', () => requestAnimationFrame(f), { once: true }); }));
+  const wi = cut.findIndex(c => c.w), c0 = cut[wi - 1], c1 = cut[wi], gap = c1.at - c0.at;
+  ok(wi > 0 && Math.hypot(c1.x - c0.x, c1.y - c0.y) <= Math.max(12, gap * .8) && Math.abs(c1.k / c0.k - 1) <= Math.max(.06, gap * .003) && cut.every(c => c.o > .95 && !c.b) && (c0.t === null || c1.t - c0.t >= -1 && c1.t - c0.t <= gap + 60),
+    `${tag} home to Watch step 1: the picture carries on without a jump (${JSON.stringify([c0, c1].map(c => ({ x: Math.round(c.x), y: Math.round(c.y), k: +c.k.toFixed(3), t: c.t && Math.round(c.t), o: c.o, b: c.b })))}, ${Math.round(gap)} ms, least opacity ${Math.min(...cut.map(c => c.o)).toFixed(2)})`);
+  ok(!errs.length, `${tag} home picture: no page errors (${errs.slice(0, 2).join(' | ')})`); await ctx.close();
+  for (const [how, hash, rm] of [['the system setting', '', true], ['#rm', '#rm', false]]) { ({ ctx, pg, errs } = await open(u, hash, { rm }));
+    await pg.waitForTimeout(1000); const q = await film(); ok(q.run === 0 && q.building === 0 && !await pics(500), `${tag} home: still with reduced motion, by ${how} (${JSON.stringify(q)})`); await ctx.close(); }
+
+  /* ---- the resume card is offered on every arrival until it is answered or the learner moves a step ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch', { init: `try { if (!localStorage.getItem('jet-lesson-place')) localStorage.setItem('jet-lesson-place', JSON.stringify({ ${JSON.stringify(id)}: 3 })) } catch (e) {}` }));
+  const card = () => pg.locator('#u-resume').isVisible(), seg = async r => { await pg.click(`#u-seg a[data-part="${r}"]`); await pg.waitForTimeout(350); };
+  const c1st = await card(); await seg('practise'); const away = await card(); await seg('watch'); const again = await card(); await pg.goBack(); await pg.waitForTimeout(300); await pg.goBack(); await pg.waitForTimeout(400); const byBack = await card();
+  ok(c1st && !away && again && byBack && await place() === 3, `${tag} the resume card, left without an answer, is offered again (${[c1st, away, again, byBack]}, saved ${await place()})`);
+  await pg.click('#next'); await pg.waitForTimeout(250); await seg('practise'); await seg('watch'); ok(!await card(), `${tag} after a step of the learner's own, the resume card is not offered again`);
+  await ctx.close();
+
+  /* ---- every end button of Review, Practise and Do lands on its part, or on a page that exists ---- */
+  const dead = [], went = [];
+  for (const [r, state] of [['review', 0], ['practise', 0], ['practise', 1], ['do', 0], ['do', 1]].filter(([r]) => parts.includes(r))) {
+    const all = JSON.stringify([...J.skills, ...(state ? J.deep || [] : [])]), st = `(() => { const S = {}; ${all}.forEach(i => S[i] = { stage: 2, streak: 3, mastered: true, box: 1, due: Date.now() + 9e8, right: 3, tries: 3 }); return S; })()`;
+    const done = { ...(r === 'practise' && state ? { [id + '.design']: true } : {}) };
+    ({ ctx, pg, errs } = await open(u, '#' + r, { init: `try { ${r === 'practise' || state ? `if (!localStorage.getItem('jet-course-skills')) localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: ${st}, done: ${JSON.stringify(done)} }));` : ''} } catch (e) {}` }));
+    const host = `.u-part[data-part="${r}"]`;
+    if (r === 'review') for (let k = 0; k < 12 && !await pg.locator(`${host} .doneall`).count(); k++) {   // answered right, one after another
+      const P = await pg.evaluate(() => ({ v: String(__practice.P.expr ?? __practice.P.ans), judge: [].concat(__practice.P.judge || []).map(q => q.ans) }));
+      await pg.fill(`${host} form.final input`, P.v); await pg.press(`${host} form.final input`, 'Enter'); for (const [n, j] of P.judge.entries()) await pg.locator(`${host} .jq[data-n="${n}"] button`).nth(j).click();
+      await pg.click(`${host} .item > .go`); await pg.waitForTimeout(150); }
+    if (r === 'do') {   // the task's own end, drawn by the page: the answer that passes is found on its own model
+      const send = async (f, v) => { await pg.fill(`${host} ${f} input`, String(v)); await pg.press(`${host} ${f} input`, 'Enter'); await pg.waitForTimeout(150); };
+      const [lo, hi, step] = await pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'); return [+g.min, +g.max, +g.step || 1]; }); await send('form.predict', Math.round((lo + hi) / 2));
+      const near = async (sel, a, z, d, ok) => { for (let v = a; v <= z; v += d) { await send(sel, +v.toFixed(2)); if (await ok()) return true; } return false; };
+      if (await pg.locator(`${host} form.sense`).count()) { const T = await pg.evaluate(() => ({ hot: T1.hotC, cp: T1.cp, best: T1.wMax })).catch(() => null); if (T) { await send('form.sense', (T.hot + (lo + hi) / 2 * 1000 / T.cp).toFixed(1)); if (await pg.locator(`${host} #dfix:visible`).count()) { await pg.fill(`${host} #dfix`, String(T.best)); await pg.press(`${host} #dfix`, 'Enter'); await pg.waitForTimeout(200); } } }
+      const flip = await pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'), out = [], s = +g.step || 1, seen = () => [...document.querySelectorAll('#do .dread .rd')].map(e => (e.classList.contains('ok') ? 'y' : e.classList.contains('no') ? 'n' : '')).join(''); let was = null; for (let v = +g.min; v <= +g.max; v += s) { g.value = v; g.dispatchEvent(new Event('input', { bubbles: true })); const n = seen(); if (was !== null && n !== was) out.push(v - s, v); was = n; } return out; });
+      const passed = () => pg.locator(`${host} .whyq button, ${host} .endcard a`).first().isVisible();
+      for (const v of flip) { if (await passed()) break; await send('form.final', v); }
+      if (!await passed()) { dead.push(`do: the task did not pass (tried ${flip})`); await ctx.close(); continue; }
+      for (let k = 0; k < 8 && !await pg.locator(`${host} .endcard a`).count(); k++) { const q = pg.locator(`${host} .whyq button:not([aria-disabled="true"]):visible`); if (await q.count()) await q.first().click(); await pg.waitForTimeout(200); } }
+    const ends = await pg.locator(`${host} .doneall a.btn, ${host} .endcard a`).evaluateAll(A => A.filter(a => a.offsetParent).map(a => [a.textContent.trim(), a.getAttribute('href')]));
+    if (!ends.length) dead.push(`${r}: no end button`);
+    for (const [k, [label, href]] of ends.entries()) {
+      const to = await pg.evaluate(([h, k]) => { const a = [...document.querySelectorAll(`${h} .doneall a.btn, ${h} .endcard a`)].filter(a => a.offsetParent)[k]; return decodeURIComponent(new URL(a.href).href.replace(/^file:\/\//, '')); }, [host, k]), [file, frag = ''] = to.split('#');
+      if (file !== ROOT + u.out) { let there = false; try { readFileSync(file); there = true; } catch (e) {} if (!there) dead.push(`${r}: "${label}" -> ${href}`); else went.push(`${r}: ${label}`); continue; }
+      await pg.locator(`${host} .doneall a.btn:visible, ${host} .endcard a:visible`).nth(k).click(); await pg.waitForTimeout(350);
+      const now = await pg.evaluate(() => (window.JetUnit ? document.body.dataset.route : 'gone')), want = frag === '' || frag === 'gate' ? 'home' : frag.split('&')[0]; if (now !== want || frag && want !== 'home' && !(await pg.evaluate(() => JetUnit.parts())).concat('deep').includes(want)) dead.push(`${r}: "${label}" -> ${href} opened ${now}`); else went.push(`${r}: ${label}`);
+      await pg.evaluate(h => { location.hash = h; }, r); await pg.waitForTimeout(300); }
+    await ctx.close(); }
+  ok(!dead.length && went.length >= parts.length - 1, `${tag} every end button lands (${went.join(', ')}${dead.length ? '; DEAD: ' + dead.join('; ') : ''})`);
+
+  /* ---- the authored Watch page: a question passed over gets the note's dashed edge there too ---- */
+  { const c = await b.newContext({ viewport: VP }); await c.route(/^https?:/, r => r.abort()); const p = await c.newPage(); await p.goto('file://' + ROOT + u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/watch.html') + `#step=${asks[0].i + 1}`); await p.waitForTimeout(600); await p.click('#next'); await p.waitForTimeout(200);
+    const n = await p.evaluate(() => { const f = document.querySelector('.ask .fb'), s = getComputedStyle(f); return [f.textContent.slice(0, 22), s.borderTopStyle, parseFloat(s.borderTopWidth), getComputedStyle(f, '::before').content]; }); ok(/^Try to answer/.test(n[0]) && n[1] === 'dashed' && n[2] >= 1 && /≈/.test(n[3]), `${tag} the authored Watch page shows a note as a note (${n})`); await c.close(); }
 }
 await b.close();
 console.log(`stage page: ${units.length} unit(s) at ${W}: ${passes} passed, ${fails} failed`);

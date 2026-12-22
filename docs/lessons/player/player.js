@@ -1083,7 +1083,9 @@ function start() {
        step again from its recording ("Try the recording again") */
     pause: () => { if (playing) { playing = false; hush(); renderCaption(B[idx] ? B[idx].say : ''); syncPlay(); } },
     setVoice: v => { VO = v; clips = playable(v); voiceWait = false; if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
-    replay: () => { playing = true; go_(idx); }, lineMode };
+    replay: () => { playing = true; go_(idx); }, lineMode,
+    /* the unit page shows the Watch: the picture's loops run as after any render, and stop a few seconds later unless Play is pressed */
+    show: () => { wake(picEl.querySelector('svg')); if (!talking()) idle(); } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
 })();
