@@ -111,7 +111,10 @@ function fail(code, w, what, value, tried) {
 const lineOf = (text, i) => i < 0 ? 0 : text.slice(0, i).split('\n').length;
 const keysOf = it => typeof it === 'string' ? [it.split('|')[0]] : [...it.f[0], ...it.f[1]].flatMap(keysOf);
 const textOf = it => typeof it === 'string' ? [it.split('|')[1]] : [...it.f[0], ...it.f[1]].flatMap(textOf);
-const context = () => { const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(playerSrc, ctx); return ctx; };
+/* the runtime's shuffled cycle draws from Math.random: seed it in every sandbox, so the 300 sampled problems, and so every
+   failure, are the same on every run. Learners' pages are not touched */
+const SEEDED_RANDOM = '{ let a = 1; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }';
+const context = () => { const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(SEEDED_RANDOM, ctx); vm.runInContext(playerSrc, ctx); return ctx; };
 const MODULE_UNITS = moduleUnits(), UNITS = [...legacyUnits(), ...MODULE_UNITS];
 const unitName = dir => dir.split('/').filter(Boolean).pop();
 const readJSON = f => { try { return JSON.parse(src(f)); } catch (e) { return { error: e.message }; } };
@@ -417,6 +420,7 @@ for (const [dir, al] of Object.entries(ALLOW)) {
 {
   const L = context().LP, w = { unit: 'runtime', file: RUNTIME_SCRIPTS[0] }, P = 'Your expression for P/ṁ', has = (x, k) => !!x && k in x;
   const cases = [
+    ['the sampled problems are the same on every run (seeded shuffle)', () => { const draw = () => vm.runInContext('[Math.random(), Math.random(), Math.random()].join()', context()); return draw() === draw(); }],
     ['31.04 N where kN is asked is a wrong unit, named', () => has(L.unitCheck('31.04 N', 'kN'), 'wrong') && /in N\b.*kN/.test(L.unitCheck('31.04 N', 'kN').wrong)],
     ['31040 N where kN is asked is a wrong unit', () => has(L.unitCheck('31040 N', 'kN'), 'wrong')],
     ['a bare number is allowed', () => L.unitCheck('31.04', 'kN') === null],
