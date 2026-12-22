@@ -12,3 +12,5 @@ Decisions beyond the brief:
 - Take-off and cruise TSFC are compared once, as the question whose right answer is “nothing about better or worse”. Practice repeats it beside a fair comparison.
 - The simple model gives 15.2 where ESN 011 reads 15.36. Step 11's answer, “Going further” and the sources say so and say why.
 - TSFC on the unit's boards is in g/(kN·s); the pound unit appears in one Watch step and two practice types.
+- The keep-4-figures message follows the new course rule (`fair`, `NEVER`, as in c2). In c4 no problem needs it today: 22,400 problems, 0 with the message, 0 free notes lost before and after. With the message forced on, the old code lost 306 free notes and the new code 0 (`test/marking.mjs`).
+- Hidden answers are out of Chrome's raw accessibility tree until they are given (`test/hidden.mjs`).

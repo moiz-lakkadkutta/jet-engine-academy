@@ -13,7 +13,7 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), cruise at 35,000 ft and 
 const B = [
 { ch: 0, pic: P.hook, tone: ['warmly', null, null, 'curious'],
   say: `Two engines like ESN 011 carry an airliner through ${HRS} hours of cruise. Together they burn about ${f(C.t)} tonnes of fuel. Make one number 1 percent smaller, and every flight needs less. An airline asks for that number before any other. Which number is it?`,
-  more: `${f(C.t)} tonnes is about the load of a large fuel lorry, for one flight. A long-range aircraft can fly more than ten thousand flights, so a small saving is repeated many times. This count is for cruise only: climb and descent are not in it. The thrust is held constant too, although a real aircraft needs less as its tanks empty.` },
+  more: `${f(C.t)} tonnes is a little more than a large fuel lorry carries, for one flight. A long-range aircraft can fly more than ten thousand flights, so a small saving is repeated many times. This count is for cruise only: climb and descent are not in it. The thrust is held constant too, although a real aircraft needs less as its tanks empty.` },
 { ch: 0, pic: P.hook,
   ask: { guess: true, q: `An engine that needs 1 % less fuel for the same thrust: how much does it save on this ${HRS}-hour flight?`, choices: ['About 35 kg', 'About 350 kg', 'About 3,500 kg'], ans: 1,
     whyNot: ['That is ten times too small: one part in a thousand.', '', 'That is ten times too much: one tenth of all the fuel.'],

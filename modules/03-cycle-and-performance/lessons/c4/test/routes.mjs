@@ -1,10 +1,11 @@
 // The rounding rule, tried in every variant of the four number skills (unit-page.mjs calls this in the page, so the lessons gate does too).
 // A learner sees only the printed givens. Every taught route is worked with its in-between values in full, to 4 figures and to 3, and
 // typed in full and to 3 figures. Full and 4 figures must be accepted. 3 figures must be accepted, or answered by the message that says
-// to keep 4. Every trap must be refused, in full and typed to 3 figures (the keep-4 note is not a wrong method). The routes are written
+// to keep 4; that message is held back (counted) where it would take over a value the page answers with a free note, and in a box below
+// another the page itself gives a free note within 1 % (counted; marking.mjs checks both with the page's own marking). Every trap must be refused, in full and typed to 3 figures (the keep-4 note is not a wrong method). The routes are written
 // here again, not read from skills.js.
 export const routes = n => {
-  let s = 20261222; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, sf = (v, k) => v ? +v.toPrecision(k) : 0, bad = {}, vs = {}, c = { problems: 0, routes: 0, steps: 0, traps: 0, three: 0, told: 0, raw: 0 };
+  let s = 20261222; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, sf = (v, k) => v ? +v.toPrecision(k) : 0, bad = {}, vs = {}, c = { problems: 0, routes: 0, steps: 0, traps: 0, three: 0, told: 0, held: 0, close: 0, raw: 0 };
   const note = (k, x) => { (bad[k] = bad[k] || []).push(x); };
   const T_ = (R, q) => ({ 'grams first': R(1000 * q.wf) / q.F, 'kilograms first': 1000 * R(q.wf / q.F) });
   const p_ = (R, q) => R(2 / R(2 + R(q.x / q.V)));
@@ -28,9 +29,9 @@ export const routes = n => {
     const p = JetSkills[id].gen(r, { solo: true }), q = {}, nm = `${id} ${p.variant}`, ty = id.slice(3) + '.' + p.m; c.problems++; vs[p.variant] = 1;
     p.givens.forEach(([l, v]) => { const k = K.find(([re]) => re.test(l)); if (k) q[k[1]] = sf(v, /lbf|lb\/h/.test(p.givens.find(g => g[0] === l)[2]) && k[1] !== 'LB' ? 6 : 4); else note(`${nm}: unread given`, l); });
     const said = (v, traps) => (LP.nearestTrap(v, traps, p.tol) || [0, ''])[1];
-    for (const f of [0, 4, 3]) for (const [w, v] of Object.entries(R_[ty](f ? y => sf(y, f) : y => y, q))) for (const t of [v, sf(v, 3)]) { c.routes++; if (f === 3) c.three++; if (Math.abs(t - p.ans) <= p.tol) continue; if (f === 3 && all4.test(said(t, p.traps))) c.told++; else note(`${nm}: ${w}, ${f || 'all'} figures`, `${t} for ${p.ans}, got "${said(t, p.traps)}"`); }
+    for (const f of [0, 4, 3]) for (const [w, v] of Object.entries(R_[ty](f ? y => sf(y, f) : y => y, q))) for (const t of [v, sf(v, 3)]) { c.routes++; if (f === 3) c.three++; if (Math.abs(t - p.ans) <= p.tol) continue; if (f === 3 && all4.test(said(t, p.traps))) c.told++; else if (f === 3 && !said(t, p.traps) && (p.keepAt || []).some(x => Math.abs(x - v) < 1e-9 * Math.abs(v) || Math.abs(x - t) < 1e-9 * Math.abs(t))) c.held++; else note(`${nm}: ${w}, ${f || 'all'} figures`, `${t} for ${p.ans}, got "${said(t, p.traps)}"`); }
     p.steps.forEach((e, k) => { if (Math.abs(sf(e.v, 3) - e.v) > (e.tol || Math.abs(e.v) * 0.01)) note(`${nm}: box ${k + 1}, right to 3 figures`, `${sf(e.v, 3)} for ${e.v}`); });
-    const st = p.steps; if (G[ty]) for (const f of [4, 3]) G[ty](q, st.map(e => sf(e.v, f))).forEach((v, k) => { c.steps++; const e = st[k], tol = e.tol || Math.abs(e.v) * 0.01; if (Math.abs(v - e.v) > tol && !(f === 3 && all4.test((LP.nearestTrap(v, e.traps, tol) || [0, ''])[1]))) note(`${nm}: box ${k + 1}, ${f} figures before it`, `${v} for ${e.v}`); });
+    const st = p.steps; if (G[ty]) for (const f of [4, 3]) G[ty](q, st.map(e => sf(e.v, f))).forEach((v, k) => { c.steps++; const e = st[k], tol = e.tol || Math.abs(e.v) * 0.01; if (Math.abs(v - e.v) > tol && !(f === 3 && all4.test((LP.nearestTrap(v, e.traps, tol) || [0, ''])[1]))) if (f === 3 && k > 0 && Math.abs(v - e.v) <= Math.abs(e.v) * 0.01) c.close++; else note(`${nm}: box ${k + 1}, ${f} figures before it`, `${v} for ${e.v}`); });
     for (const [who, e, a] of [['answer', p, p.ans], ...st.map((e, k) => [`box ${k + 1}`, e, e.v])]) for (const [t, m] of e.traps || []) for (const v of [t, ...(who === 'answer' ? [sf(t, 3)] : [])]) { c.traps++; if (Math.abs(v - a) <= (e.tol || Math.abs(a) * 0.01) && !all4.test(m)) note(`${nm}: ${who}, trap let through`, `${v} for ${a}: ${m.slice(0, 50)}`); }
   }
   /* the generator's own output, before the runtime filters it: a trap that equals the answer, or falls inside its tolerance, would be marked right */

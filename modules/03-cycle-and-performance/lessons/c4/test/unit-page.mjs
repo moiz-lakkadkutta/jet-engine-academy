@@ -2,6 +2,7 @@
 //   node modules/03-cycle-and-performance/lessons/c4/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit c4)
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 import { routes } from './routes.mjs';
+import { marking } from './marking.mjs';
 const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 // the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS
@@ -67,8 +68,10 @@ ok(fs.n === 12 && !fs.bad.length, `12 formulas, each right answer accepted and e
 const eq = await pg.evaluate(() => [['V₀/(η × H)', 'V0/(n*H)'], ['v0/(n h)', 'V0/(n*H)'], ['(2V₀ + S)/(2 k H)', '(V0 + S/2)/(k*H)'], ['2V₀(1 − p)/p', 'V0*(2/p - 2)']].map(([a, b]) => { const v = { V0: [100, 600], n: [.2, .45], H: [40, 50], S: [80, 700], k: [.3, .45], p: [.3, .45] }; Object.keys(v).forEach(k => { if (!b.includes(k)) delete v[k]; }); try { return LP.formulaMatch(a, b, v) ? '' : a; } catch (e) { return a + ': ' + e.message; } }).filter(Boolean));
 console.log('     other ways to write it, not read: ' + (eq.join('; ') || 'none'));
 // every taught route is accepted and every trap refused, in every variant (test/routes.mjs)
-const rt = await pg.evaluate(routes, 2000); console.log(`     ${rt.problems} problems in ${rt.variants} variants: ${rt.routes} routes typed (${rt.three} from 3-figure values, ${rt.told} of them told to keep 4), ${rt.steps} guided boxes, ${rt.traps} traps, ${rt.raw} problems as generated`);
+const rt = await pg.evaluate(routes, 2000); console.log(`     ${rt.problems} problems in ${rt.variants} variants: ${rt.routes} routes typed (${rt.three} from 3-figure values, ${rt.told} of them told to keep 4, ${rt.held} not told because that would take a free note away; ${rt.close} boxes get the free close note), ${rt.steps} guided boxes, ${rt.traps} traps, ${rt.raw} problems as generated`);
 ok(rt.variants === 51, 'every variant was drawn (' + rt.variants + ')'); ok(!rt.bad.length, 'every taught route is accepted and every trap refused' + (rt.bad.length ? ` (${rt.bad.length}): ` + rt.bad.join('; ') : ''));
+// the keep-4 message only replaces a miss: judged by the page's own marking, with and without it (test/marking.mjs)
+{ const m = marking(100); ok(Object.keys(m.variants).length === 51 && !m.lost, `the keep-4 message takes no free note away: ${m.lost} of ${m.typed} typed values, ${m.problems} problems, want 0`); }
 // the verdict questions: the fair comparison picks the lower TSFC, the other speed is never better or worse
 const jd = await pg.evaluate(() => { let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, n = { fair: 0, other: 0, bad: 0 };
   for (let i = 0; i < 900; i++) { const p = JetSkills['c4.tsfc'].gen(r, { solo: true }); if (p.m !== 'pair') continue; const two = +p.judge.q.match(/reads ([\d.]+)/)[1]; if (/runway/.test(p.judge.q)) { n.other++; if (!/flight speed is different/.test(p.judge.choices[p.judge.ans])) n.bad++; } else { n.fair++; if ((two < p.ans) !== (p.judge.ans === 1) || Math.abs(two / p.ans - 1) < 0.03) n.bad++; } } return n; });
