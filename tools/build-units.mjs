@@ -163,7 +163,7 @@ export function buildUnit(dir) {
   const unit = { id, title: (/<h1>[\s\S]*?·\s*([^<]+)<\/h1>/.exec(idx) || [, title])[1].trim(), path: out,
     module: { key: mod.key, short: mod.short, href: `../index.html${mod.concept ? '#c=' + mod.concept.id : ''}` },
     concept: mod.concept, hub: posix.relative(outDir, 'index.html'),
-    skills: arr(idx, 'SKILLS'), pre: arr(idx, 'PRE'), deep: arr(idx, 'DEEP'), voice: !!voice };
+    skills: arr(idx, 'SKILLS', dir, true), pre: arr(idx, 'PRE', dir), deep: arr(idx, 'DEEP', dir), voice: !!voice };
   const F = fonts();
   const shim = `<script data-src="tools/build-units.mjs">/* the unit address resolver, static: the build wrote every link (kit/lesson/paths.js is not in a built page) */
 window.JetLessonPaths = Object.freeze({ UNIT_BASE: new URL('${posix.relative(outDir, '.') || '.'}/', location.href).href, href: a => new URL(a, new URL('${posix.relative(outDir, '.') || '.'}/', location.href)).href, links: () => {} });
@@ -192,7 +192,19 @@ ${voice ? `<script type="application/json" id="u-voice">${asset(`${dir}voice.js 
 `;
   return { id, dir, out, html, used, assets, cover: F.cover, fontFiles: F.files, voice: !!voice };
 }
-const arr = (html, name) => { const m = new RegExp(`\\b${name}\\s*=\\s*(\\[[^\\]]*\\])`).exec(html); if (!m) return []; try { return JSON.parse(m[1].replace(/'/g, '"')); } catch (e) { return []; } };
+/* the unit's skill lists (SKILLS, PRE, DEEP), read from its page's script: each a plain list of quoted ids. A unit must have
+   SKILLS; PRE and DEEP may be absent. A list that is there but cannot be read fails the build: an empty one would publish a
+   unit that shows no skills and can never be finished. */
+export function arr(html, name, where, need) {
+  const bad = why => { throw new Error(`UNIT_LIST_UNREADABLE ${where}index.html: ${name} ${why}. Fix: write it as a plain list, const ${name} = ['x1.first', 'x1.second'];`); };
+  const at = new RegExp(`\\b${name}\\s*=(?!=)\\s*`).exec(html);
+  if (!at) return need ? bad('is missing') : [];
+  const m = /^\[[^\]]*\]/.exec(html.slice(at.index + at[0].length)); let v = null;
+  if (m) try { v = JSON.parse(m[0].replace(/'/g, '"')); } catch (e) { v = null; }
+  if (!Array.isArray(v) || !v.every(x => typeof x === 'string' && x.trim())) return bad('cannot be read');
+  if (need && !v.length) return bad('is empty');
+  return v;
+}
 
 /* ---------- checks ---------- */
 const fmtB = n => n >= 1e6 ? (n / 1e6).toFixed(2) + ' MB' : (n / 1e3).toFixed(0) + ' kB';
@@ -278,6 +290,12 @@ function selfTest() {
   ok(tags.length === 4 && tags[2].src === 'a.js', 'head tags in order');
   const rc = resolverCalls(tags[3].text);
   ok(rc.files.join() === [LESSON_RUNTIME + 'player.js', LESSON_RUNTIME + 'x.css', 'docs/y.js'].join() && !rc.rest, 'resolver loads become the runtime and unit files they name');
+  const list = (h, n, need) => { try { return arr(h, n, 'modules/00-x/lessons/a/', need).join(); } catch (e) { return e.message; } };
+  ok(list("const PRE = ['f1.a'], SKILLS = ['a.b', 'a.c'];", 'SKILLS', true) === 'a.b,a.c' && list("const PRE = ['f1.a'], SKILLS = ['a.b'];", 'PRE') === 'f1.a', 'skill lists are read');
+  ok(list("const SKILLS = ['a.b'];", 'DEEP') === '', 'a unit without PRE or DEEP builds');
+  for (const [h, why] of [["const SKILLS = ['a.b', 'a.c',];", 'cannot be read'], ['const SKILLS = IDS.slice(1);', 'cannot be read'], ["const SKILLS = ['a.b', 7];", 'cannot be read'], ['const SKILLS = [];', 'is empty'], ['const OTHER = 1;', 'is missing']])
+    ok(new RegExp(`UNIT_LIST_UNREADABLE modules/00-x/lessons/a/index\\.html: SKILLS ${why}`).test(list(h, 'SKILLS', true)), `a SKILLS list that ${why} fails the build, named: ${h}`);
+  ok(/UNIT_LIST_UNREADABLE.*PRE cannot be read/.test(list('const PRE = [f1.a];', 'PRE')), 'an unreadable PRE fails the build');
   /* every unit on disk builds, and the built m1 has its parts */
   for (const d of allUnits()) { let b = null; try { b = buildUnit(d); } catch (e) { console.log('     ' + e.message); }
     ok(b && !b.html.includes('kit/lesson/paths.js"') && !/fonts\.googleapis/.test(b.html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '')) && b.html.indexOf(PREPAINT) < b.html.indexOf('<meta'), `${d}: builds, no resolver, no CDN fonts, pre-paint first`); }
