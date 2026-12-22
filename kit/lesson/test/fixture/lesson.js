@@ -5,7 +5,7 @@
    animation keyed on .at at sentence 0. Step 9 colours its board terms by quantity. Steps 10 and 11 share data-stage "slow":
    step 11 sets its own morph (data-mo 1800 ms, data-mo-hold 300 ms) and brings a new label. Step 12 asks, and its answer
    lands in the picture. Not a course lesson:
-   check.mjs skips docs/lessons/player/. */
+   check.mjs skips kit/lesson/. */
 (function () {
 'use strict';
 const rig = o => `<svg viewBox="0 0 400 260" data-stage="rig" role="img" aria-label="fixture rig ${o.n}">

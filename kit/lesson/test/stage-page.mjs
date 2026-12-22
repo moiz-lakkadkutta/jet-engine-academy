@@ -1,14 +1,14 @@
 // The built unit page, the "Stage" page (kit/DESIGN.md §13), in Chromium: every unit page in tools/pages.json "units".
-//   node docs/lessons/player/test/stage-page.mjs [unit ...]      (QA_VIEWPORT=390|1280, default 1280)
+//   node kit/lesson/test/stage-page.mjs [unit ...]      (QA_VIEWPORT=390|1280, default 1280)
 // Run by the lessons gate (node tools/qa/qa.mjs lessons --unit <id> --viewport 390|1280) for each unit that has a page.
 // Checks: nothing loads from the network; the course bar (Back to the module concept, the hub, the theme); home (one
 // primary action, a row per part); the routes (#review #watch #practise #do, unknown -> home, a history entry each,
 // the title, aria-current); the stage stays dark in the light theme; the Watch (caption on the stage, the voice loads,
 // voice-off and reduced-motion states); the jet:complete hook; 44 px targets at 390.
-import { chromium } from '../../../../tools/qa/node_modules/playwright/index.mjs';
+import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const reg = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8'));
 const want = process.argv.slice(2);
 const units = (reg.units || []).filter(u => !want.length || want.includes(u.unit));
