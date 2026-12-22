@@ -1,5 +1,7 @@
-// The t3 unit page. SKELETON (tools/new-unit.mjs, 2026-12-22): the checks every unit page passes; add the unit's own below.
+// The t3 unit page: the checks every unit page passes, the Watch by keyboard, then this unit's own browser tests (one viewport each).
 //   node modules/02-thermofluids/lessons/t3/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit t3)
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
@@ -29,7 +31,17 @@ ok((await pg.innerText('#do .mount')).length > 40, 'the design task opens');
 // the key opens from #key
 await pg.goto(page + '#key');
 ok(await pg.evaluate(() => document.getElementById('key').open), '#key opens the key');
+
+// the Watch, keyboard only, from the first question to its end
+await pg.goto(new URL('../watch.html', import.meta.url).href + '?mute#step=3'); await pg.waitForFunction(() => window.__lesson);
+{ const at = () => pg.$eval('#count', e => +e.textContent.split('/')[0]), A = { 3: 1, 7: 'p/(R*T)', 8: 1, 9: '0.380', 13: '1.667', 15: '649' }; let n = 0;
+  for (let i = 0; i < 40 && await at() < 16; i++) { const a = A[await at()];
+    if (a !== undefined && !(await pg.isVisible('.ask .go'))) { if (typeof a === 'string') { await pg.focus('.ask input'); await pg.keyboard.type(a); } else { await pg.focus('.ask button'); for (let k = 0; k < a; k++) await pg.keyboard.press('Tab'); } await pg.keyboard.press('Enter'); await pg.waitForTimeout(250); if (!(await pg.isVisible('.ask .go'))) break; n++; await pg.focus('.ask .go'); await pg.keyboard.press('Enter'); }
+    else { await pg.focus('#next'); await pg.keyboard.press('Enter'); } await pg.waitForTimeout(250); }
+  ok(await at() === 16 && n === 6, `Watch by keyboard: ${n} of 6 questions answered, step ${await at()} of 16`); }
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join('; ') : ''));
 if (fails && process.env.QA_ARTIFACTS) { const shot = process.env.QA_ARTIFACTS + '/t3-unit-page.png'; await pg.screenshot({ path: shot, fullPage: true }); console.log('screenshot: ' + shot); }
 await b.close();
+for (const f of ['stage', 'home', 'loop', 'do', 'routes', 'referee']) { const r = spawnSync(process.execPath, [fileURLToPath(new URL(`./${f}.mjs`, import.meta.url))], { encoding: 'utf8', env: { ...process.env, QA_VIEWPORT: process.env.QA_VIEWPORT || '1280' } });
+  if (r.status !== 0 || /PENDING/.test(r.stdout)) console.log(r.stdout + r.stderr); ok(r.status === 0, `${f}: ` + (r.stdout.trim().split('\n').pop() || 'no output')); }
 console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);

@@ -39,6 +39,7 @@
   .item.design .fm{white-space:nowrap}.item.design .fm sub{font-size:.86em;line-height:0;vertical-align:-.28em}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  .item.design .mini-link{color:var(--s-ink-2);padding:0;text-align:left}.item.design .fbw{line-height:1.5}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
   section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);width:100%;align-self:stretch;box-sizing:border-box}
   ol.parts{width:100%;align-self:stretch;box-sizing:border-box}   /* one left edge for every block on the home (design review) */
@@ -278,7 +279,8 @@
       const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); const hd = document.createElement('h4'); hd.textContent = o.title; q('.hands').append(hd, fm, p, calc);
       const cp_ = calc.querySelector('.calc'), cb = calc.querySelector('.tool'), show = on => { cp_.hidden = !on; cb.setAttribute('aria-expanded', String(on)); if (on) LP.calcPanel(cp_, calcSt, { vals: o.vals }, fm.querySelector('input')); };   // the player's calculator, filled for this box
       calc.hidden = false; show(!cp_.hidden); cb.onclick = () => { show(cp_.hidden); if (!cp_.hidden) cp_.querySelector('input').focus(); };
-      fm.onsubmit = e => { e.preventDefault(); const raw = fm.querySelector('input').value, x = read(raw), figs = (raw.match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '').length, near = v => Math.abs(x - v) <= o.tol;
+      const see = () => requestAnimationFrame(() => { if (document.activeElement === fm.querySelector('input')) p.scrollIntoView({ block: 'nearest' }); });   // the message comes into view with its box
+      fm.onsubmit = e => { e.preventDefault(); see(); const raw = fm.querySelector('input').value, x = read(raw), figs = (raw.match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '').length, near = v => Math.abs(x - v) <= o.tol;
         if (!Number.isFinite(x)) { p.textContent = `Type a number first.`; return; }
         if (LP.isRounding(x, o.v) && (figs < 3 || !near(o.v)) && Math.abs(x - o.v) > 1e-9 * o.v) { p.textContent = 'Close: that is the answer rounded. Give 3 figures. Not counted as wrong.'; return; }   // the same rule as Watch and Practise, before any named mistake
         if (near(o.v)) { lock(fm); p.innerHTML = `<strong>Right.</strong> ${o.good}`; o.next(); return; }
