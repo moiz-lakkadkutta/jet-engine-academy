@@ -711,7 +711,19 @@ mark{background:#ff4f0033;color:inherit;border-radius:3px;padding:0 2px}
 .navrow.dotrow{flex-wrap:wrap;row-gap:0}
 .navrow.dotrow .dots{order:-1;flex:0 0 100%;margin:-20px 0 0 -18px}
 #cap:has(.deeper .lnk) .navrow.dotrow .dots{margin-top:-10px}   /* a link's 44 px target ends the caption here: stay clear of it */
+/* no room for a row of dots: they keep 44 px targets on a 20 px pitch, so Next keeps its width; a tap goes to the nearest dot */
+.navrow.hasdots.tight .dots{margin:0 4px}
+.navrow.tight .dots button{margin:0 -12px}
 .navrow.hasdots .nextb span{white-space:nowrap}
+/* storage off: one dismissible line at the top of the lesson sheet (DESIGN.md) */
+.stoff{display:flex;align-items:center;gap:8px;flex:none;margin:0 0 10px;padding:0 0 0 14px;border-radius:12px;background:var(--stage-raise);border:1px solid var(--line);font:500 14px/20px var(--f-ui);color:var(--ink-2);pointer-events:auto}
+.phone .stoff{margin:0 12px 8px}
+/* the notice takes 56 px: on a short window the lesson scrolls under it, so the Try-it card never covers the step dots or Next */
+.wide #cap:has(>.stoff) .capbody,.pane #cap:has(>.stoff) .capbody{overflow:auto}
+.stoff span{flex:1}
+.stoffX{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2)}
+.stoffX:hover{color:var(--ink)}
+.stoffX .ico{width:18px;height:18px}
 .btn-o.nextb{border-color:#f4f1ea4d}
 /* chrome arrives lesson by lesson */
 .no-lever #lever,.no-explode #xplBtn,.no-heat #heatBtn,.no-stations #stBtn{display:none!important}
@@ -793,7 +805,7 @@ html.theme-light .wide #sheet::before{content:"";position:absolute;left:-24px;to
 .qopt.cw{border:2px dashed var(--s-ink-3);padding:12px 13px;opacity:.92}
 .segc{display:grid;grid-template-columns:repeat(6,auto);gap:2px;padding:3px;border-radius:14px;background:var(--tile);margin:0 0 12px}
 .phone .segc{grid-template-columns:repeat(3,1fr)}
-.segc button{min-height:44px;border-radius:11px;font:600 14px/16px var(--f-ui);color:var(--s-ink-2);padding:0 8px}
+.segc button{min-width:44px;min-height:44px;border-radius:11px;font:600 14px/16px var(--f-ui);color:var(--s-ink-2);padding:0 8px}
 .segc button[aria-pressed=true]{background:var(--surface);color:var(--s-ink);box-shadow:0 1px 2px #0000001f,0 0 0 1px var(--s-line)}
 .qchips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qchip{min-height:52px}

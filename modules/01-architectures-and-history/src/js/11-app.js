@@ -526,9 +526,9 @@ function debugBlock() {
 function loop(t) { try { step(t); } catch (e) { if (APP.loopErr < 3) { APP.loopErr++; errlog.push('loop: ' + e.message); try { console.error(e); } catch (_) {} } } requestAnimationFrame(loop); }
 
 /* ---------- input: rail, lever, keys, sheet grab ---------- */
-/* station pins and chart markers can sit closer than 44 px, so their targets overlap: a tap goes to the one nearest the finger (a keyboard click has no position and stays put) */
+/* station pins, chart markers and tight step dots can sit closer than 44 px, so their targets overlap: a tap goes to the one nearest the finger (a keyboard click has no position and stays put) */
 function nearestOf(el, e) {
-  const sel = el.matches('.pin') ? '.pin' : el.matches('.chart g[data-act]') ? '.chart g[data-act]' : '';
+  const sel = ['.pin', '.chart g[data-act]', '.dots button'].find(q => el.matches(q));
   if (!sel || (!e.clientX && !e.clientY)) return el;
   let best = el, bd = 1e9;
   $$(sel).forEach(n => { const r = (n.querySelector('.hitc') || n).getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (d < bd - .01) { bd = d; best = n; } });

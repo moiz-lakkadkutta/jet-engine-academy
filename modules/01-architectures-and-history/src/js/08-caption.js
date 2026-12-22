@@ -131,16 +131,22 @@ function renderCaption() {
   chromeLevel();
 }
 /* 44 px step dots sit inline between Book and Next. When that cuts the Next label short they move to a row of their own,
-   as long as the caption still shows everything (no scroll, and not the last fit level, which hides the story); otherwise the label keeps its ellipsis */
+   as long as the caption overflows no further and keeps its story (the last fit level hides it); otherwise they stay inline on a tighter pitch */
+const capOver = () => { const cb = $('#capbody'), cap = $('#cap'); return cb ? Math.max(0, cb.scrollHeight - cb.clientHeight, cap.scrollHeight - cap.clientHeight) : 0; };
 function fitDots() {
   const nr = $('.navrow.hasdots'), cap = $('#cap'), cb = $('#capbody');
   if (!nr || !cap || !cb || LAY.cls === 'phone' || nr.querySelector('.dots.many')) return;
   const sp = nr.querySelector('.nextb span'); if (!sp || sp.scrollWidth <= sp.clientWidth + 1) return;
-  const cost = () => (cap.classList.contains('f5') ? 1 : 0) + (cb.scrollHeight - cb.clientHeight > 1 ? 10 : 0);
-  const before = cost();
-  nr.classList.add('dotrow'); fitCaption();
-  if (cost() > before) { nr.classList.remove('dotrow'); fitCaption(); }
+  const was = capOver(), hid = cap.classList.contains('f5');
+  const worse = () => { fitCaption(); return capOver() > was + 1 || (!hid && cap.classList.contains('f5')); };
+  nr.classList.add('dotrow');
+  if (worse()) { tightDots(nr); return; }
+  /* the Try-it card can grow and the window can shrink after this: give the row back before the card covers the dots */
+  if (!W_.ResizeObserver) return;
+  const ro = new ResizeObserver(() => { if (!nr.isConnected) ro.disconnect(); else if (capOver() > was + 1 && worse()) { ro.disconnect(); tightDots(nr); } });
+  ro.observe(cap); ro.observe(cb); const tr = $('.try', cb); if (tr) ro.observe(tr);
 }
+function tightDots(nr) { nr.classList.remove('dotrow'); nr.classList.add('tight'); fitCaption(); }
 function splitPane() {
   const cb = $('#capbody'); if (!cb) return;
   const h = D_.createElement('div'), a = D_.createElement('div'), b = D_.createElement('div'); h.className = 'c0'; a.className = 'c1'; b.className = 'c2';

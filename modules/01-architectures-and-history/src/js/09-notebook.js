@@ -209,6 +209,12 @@ function a10Pick(id) {
 }
 
 /* ---------- sheet open, close, render ---------- */
+/* chart markers are drawn in SVG units: size their targets so they stay 44 px at any chart width */
+function fitHits() {
+  const svg = $('#shb .chart svg'); if (!svg) return;
+  const set = () => { const k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width; if (k > 0) $$('.hitc', svg).forEach(c => c.setAttribute('r', f3(22.5 / k))); };
+  set(); if (W_.ResizeObserver) { const ro = new ResizeObserver(() => { if (svg.isConnected) set(); else ro.disconnect(); }); ro.observe(svg); }
+}
 function renderSheet(keepScroll) {
   const v = S.notebook, shb = $('#shb'); if (!v) return;
   const sk = JSON.stringify(v);
@@ -220,6 +226,7 @@ function renderSheet(keepScroll) {
   else if (v.view === 'compare') html = compareView();
   else if (v.view === 'studio') { html = studioSheet(); foot = studioFoot(); }
   shb.innerHTML = html; $('#ffootSlot').innerHTML = foot;
+  fitHits();
   if (keepScroll) shb.scrollTop = top;
   $('#sheet').classList.toggle('wider', v.view === 'compare' && LAY.cls === 'wide');
   NB.key = sk;

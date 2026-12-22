@@ -104,6 +104,12 @@ function boot() {
   if (SW.seed === 'done') PATH.forEach(id => { if (!PROG.learnedRaw.includes(id)) PROG.learnedRaw.push(id); });
   if (DEBUG) $('#app').classList.add('debug');
   $('#cap').innerHTML = '<div class="grab" aria-hidden="true"><i></i></div><div class="capin" id="capin"></div>';
+  if (!storageOK) {   /* storage off: everything still works for this visit; say so once, at the top of the caption */
+    const n = D_.createElement('div'); n.className = 'stoff'; n.setAttribute('role', 'status');
+    n.innerHTML = `<span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" class="stoffX" aria-label="Dismiss">${ico('close')}</button>`;
+    $('#cap').insertBefore(n, $('#capin'));
+    $('.stoffX', n).addEventListener('click', () => { n.remove(); $('#capin').dataset.k = ''; renderCaption(); const f = $('#primary') || $('#capin button'); if (f) f.focus(); });
+  }
   computeLayout();
   paintIcons(); buildTicks();
   $('#treeLink').href = treeLink();

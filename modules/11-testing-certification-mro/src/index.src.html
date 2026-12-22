@@ -41,6 +41,13 @@
 #bench.inset .bh{padding:8px 12px}
 #bench.inset .bb{padding:6px 10px 10px}
 .segs button{min-height:44px}
+/* storage off: one dismissible line at the top of the lesson sheet (DESIGN.md) */
+.stoff{display:flex;align-items:center;gap:8px;flex:none;margin:0 0 10px;padding:0 0 0 14px;border-radius:12px;background:var(--stage-raise);border:1px solid var(--line);font:500 14px/20px var(--f-ui);color:var(--ink-2);pointer-events:auto}
+.phone .stoff{margin:0 12px 8px}
+.stoff span{flex:1}
+.stoffX{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2)}
+.stoffX:hover{color:var(--ink)}
+.stoffX .ico{width:18px;height:18px}
 /* phone: Next question and five 44 px dots share one row; the last dot sits on the card's text edge */
 .phone .qnav{gap:8px 0}.phone .qnav .btn-os{padding:0 12px}.phone .qnav .btn-os+.btn-os{margin-left:8px}.phone .qdots{margin-right:-20px}
 /* dots only: the first dot sits on the text margin, and the current dot keeps the same 46 px pitch */
@@ -55,7 +62,7 @@
 .pane #bench .fcards{display:flex;overflow-x:auto;padding-bottom:6px}
 .pane #bench .fcard{flex:0 0 130px}
 .parts li:not(.on) .tx{display:none}
-.parts{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.parts li:not(.on){padding:7px 0 6px;margin:-7px 0 -6px;cursor:pointer}.parts li:not(.on) b{display:none}.parts li:not(.on) .n{width:32px;height:32px}.parts li.on{order:99;flex-basis:100%;padding-top:10px}
+.parts{display:flex;flex-wrap:wrap;gap:13px 6px;align-items:center}.parts li:not(.on){padding:7px 0 6px;margin:-7px 0 -6px;cursor:pointer}.parts li:not(.on) b{display:none}.parts li:not(.on) .n{width:32px;height:32px}.parts li.on{order:99;flex-basis:100%;padding-top:1px}
 .pane #cap{max-height:calc(62vh - 96px)}
 #scopeCtl{position:absolute;z-index:4;display:none;transform:translateX(-50%);gap:6px;align-items:center;background:#0c0f14cc;border-radius:14px;padding:4px;box-shadow:0 0 0 1px var(--line)}
 #scopeCtl.on{display:flex}
@@ -2040,6 +2047,10 @@ tryIt();
 function boot() {
 applyTheme(); const R = D_.documentElement; if (S.reducedMotion) R.classList.add('rm'); if (HASH.debug) R.classList.add('debug');
 if (matchMedia) { const mq = matchMedia('(prefers-reduced-motion: reduce)'); mq.addEventListener && mq.addEventListener('change', e => { S.reducedMotion = e.matches || !!HASH.rm; R.classList.toggle('rm', S.reducedMotion); }); }
+if (!store.ok) {   /* storage off: everything still works for this visit; say so once, at the top of the caption */
+const n = h('div', { class: 'stoff', role: 'status', html: `<span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" class="stoffX" aria-label="Dismiss">${ico('close')}</button>` });
+$('#cap').insertBefore(n, $('#capscroll')); n.querySelector('button').onclick = () => { n.remove(); computeLayout(); fillCaption(); const f = $('#prim') || $('#capin button'); if (f) f.focus(); };
+}
 wire(); placeRail(); computeLayout(); renderProgress();
 const c = HASH.concept;
 if (c && CMAP[c]) { store.set('jet-o-intro', 1); go(c, +HASH.beat || 0, { focus: false }); if (HASH.tab) openSheet('concept', c, HASH.tab); }
