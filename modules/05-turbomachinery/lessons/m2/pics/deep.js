@@ -1,0 +1,20 @@
+/* m2 pictures · Exam depth: the enthalpy-entropy (h-s) diagram of the turbine stage and of the fan tip's stage. The heights are
+   to scale: each row's share of the static enthalpy change is the computed reaction. The entropy steps are drawn larger than
+   they are. Loaded by index.html only. */
+(function () {
+'use strict';
+const M = window.M2, P = window.M2P, { txt, arr, svg, f, ROOT } = P, pct = v => `${f(v * 100)} %`;
+const TOP = 86, H = 170, LOW = TOP + H, V = 38;   // V: the speed's part, h₀ − h, the same before and after a repeating stage
+/* pts: [entropy x, y, name]; shares: [from y, to y, text] */
+const hs = (label, pts, shares, ideal, up) => svg(460, 336, label, `<path d="M150 20V306H452" class="ln2"/>${txt(142, 34, 'h', 'b', { anchor: 'end' })}${txt(452, 330, 's', 'b', { anchor: 'end' })}
+  ${pts.map(([x, y, n]) => `<path d="M${x - 30} ${y + 11}Q${x + 20} ${y - 4} ${x + 62} ${y - 28}" class="ln2"/>${txt(x + 66, y - 24, `p${n}`, 'k')}`).join('')}
+  <path d="${ideal}" class="dash"/><path d="M${pts.map(p => `${p[0]} ${p[1]}`).join('L')}" class="ln"/>${pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" class="solid"/>`).join('')}
+  <path d="M366 ${TOP - V}H446M366 ${LOW - V}H446" class="dash"/>${up ? arr(426, LOW - V, 426, TOP - V) : arr(426, TOP - V, 426, LOW - V)}${txt(416, (TOP + LOW) / 2 - V + 8, 'Δh₀', 'b', { anchor: 'end' })}
+  ${shares.map(([a, b, t]) => `<path d="M132 ${a + 2}H122V${b - 2}H132" class="ln2"/>${txt(114, (a + b) / 2 + 8, t, 'b', { anchor: 'end' })}`).join('')}`, { root: ROOT });
+const R = M.hpt.R, m = TOP + H * (1 - R);
+P.hsT = hs(`Enthalpy h up, entropy s across, for one turbine stage. The static state falls from pressure p0 to p1 in the nozzle vanes, ${pct(1 - R)} of the fall, and from p1 to p2 in the rotor, ${pct(R)}. The path leans to the right: the losses raise the entropy. A dashed vertical line shows the same fall in pressure without losses: it is a little longer. The total enthalpy falls by the work.`,
+  [[190, TOP, '₀'], [226, m, '₁'], [256, LOW, '₂']], [[TOP, m, `vanes ${pct(1 - R)}`], [m, LOW, `rotor ${pct(R)}`]], `M190 ${TOP}V${LOW + 20}`, false);
+const Rf = M.fan.R, n = LOW - H * Rf;
+P.hsC = hs(`Enthalpy h up, entropy s across, for the fan tip’s stage. The static state rises from pressure p1 to p2 in the rotor, ${pct(Rf)} of the rise, and from p2 to p3 in the still vanes, ${pct(1 - Rf)}. The path leans to the right: the losses raise the entropy. A dashed vertical line shows the same rise in pressure without losses: it is a little shorter. The total enthalpy rises by the work.`,
+  [[190, LOW, '₁'], [232, n, '₂'], [262, TOP, '₃']], [[n, LOW, `rotor ${pct(Rf)}`], [TOP, n, `vanes ${pct(1 - Rf)}`]], `M190 ${LOW}V${TOP + 22}`, true);
+})();

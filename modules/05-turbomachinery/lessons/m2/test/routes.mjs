@@ -8,19 +8,24 @@
 //   5. a temperature the learner does not need is in every "swirl" problem of m2.psi, whose reply names it.
 //   6. m2.derive: other correct ways to write each formula are accepted, every trap formula is refused.
 //   7. the Watch's number questions and the Do: no mistake gives the accepted answer.
+//   8. the Do's five numbers worked by hand: every route from the printed inputs is accepted, every slip gets its reply; the
+//      loading printed in the brief gives the radius that passes.
+//   The seeds are fixed: every run gives the same result.
 //   node modules/05-turbomachinery/lessons/m2/test/routes.mjs [draws per skill, default 3000]
 // Grown from track D's scripts D-routes-m2.mjs and D-raw-traps-m2.mjs.
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { ROOT, UNIT } from './serve.mjs';
 const N = +process.argv[2] || 3000, read = f => readFileSync(`${ROOT}/${f}`, 'utf8');
+/* the runtime shuffles the variants with Math.random: seeded, so that every run checks the same problems */
 const JetRef = (await import(`${ROOT}/kit/reference/reference.js`)).default;
-const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
+const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {}, getElementById: () => null, documentElement: {} }, MutationObserver: class { observe() {} disconnect() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
+{ let a = 20261222; vm.runInContext('(f => { Math.random = f; })', ctx)(() => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }); }
 const run = f => vm.runInContext(read(f), ctx);
 run('docs/lessons/player/player.js'); run('docs/lessons/player/skills-runtime.js');
 const RT = ctx.JetSkillsRT, raw = {}, K = { add: d => { for (const [id, k] of Object.entries(d)) raw[id] = k.gen; RT.add(d); } };
 for (const k of Object.keys(RT)) if (k !== 'add') Object.defineProperty(K, k, { get: () => RT[k], set: v => { RT[k] = v; } });
-ctx.JetSkillsRT = K; run(UNIT + 'skills.js'); run(UNIT + 'calc.js');
+ctx.JetSkillsRT = K; run(UNIT + 'skills.js'); run(UNIT + 'formula.js'); run(UNIT + 'calc.js');
 const SK = ctx.JetSkills, LP = ctx.LP, M2 = ctx.M2, PI = Math.PI, at = x => Math.atan(x) * 180 / PI;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -41,7 +46,11 @@ const ROUTES = {
     if (p.m === 'loading') { const h = { 'ψ/2': s / 2 }, end = { '1 − ψ/2': 1 - c(s / 2), '(2 − ψ)/2': c(2 - s) / 2 }; return { ans: end, steps: [h, end] }; }
     if (p.m === 'impulse') { const end = { '2U − Vθ₂': c(2 * U) - b }; return { ans: end, steps: [{ '2U': 2 * U }, end] }; }
     const end = { 'average ÷ U': 1 - c(c((a + b) / 2) / U), 'sum ÷ 2U': 1 - c((a + b) / c(2 * U)), 'each over U': 1 - c(c(a / U) + c(b / U)) / 2 }; return { ans: end, steps: [{ average: (a + b) / 2, 'halves': c(a / 2) + c(b / 2) }, end] }; },
-  'm2.angles'(p, c) { const f = given(p, /flow coeff/), s = given(p, /loading/), R = given(p, /reaction/), comp = /compressor/i.test(p.ctx), h = c(s / 2), dp = v => c === full ? v : Math.round(v * 10) / 10;
+  'm2.angles'(p, c) {
+    if (p.m === 'back') { const u = given(p, /blade speed/), cx = given(p, /axial/), comp = /compressor/.test(p.ctx), t = n => Math.tan(given(p, n) * PI / 180), a = t(/inlet angle/), b = t(/exit angle/), f = cx / u, want = p.ask === 'R', go = (x, y) => want ? (comp ? x + y : y - x) / 2 : comp ? x - y : x + y;
+      const end = { 'φ × tangents': c(f) * c(go(c(a), c(b))), 'each φ tan β': go(c(c(f) * c(a)), c(c(f) * c(b))), 'swirl in m/s': go(c(cx * c(a)), c(cx * c(b))) / u }; return { ans: end, steps: [{ f }, { a }, { b }, end] }; }
+    if (given(p, /shaft speed/)) { const U = speeds(p, c), w = given(p, /work/), cx = given(p, /axial/), end = {}, S = [{}, {}, {}, {}, {}, end]; for (const [k, u0] of Object.entries(U)) { const u = c(u0), f = cx / u, s = w * 1000 / c(u * u), R = 1 - c(s) / 2, h = c(c(s) / 2), b1 = at(c(c(R) + h) / c(f)), b2 = at(c(c(R) - h) / c(f)); S[0][k] = f; S[1][k] = s; S[2][k] = R; S[3][k] = b1; S[4][k] = b2; end[k] = c === full ? b1 - b2 : Math.round(b1 * 10) / 10 - Math.round(b2 * 10) / 10; S[4][k + ', from the swirl'] = at((u - c(w * 1000 / u)) / cx); } return { ans: end, steps: [U, ...S] }; }
+    const f = given(p, /flow coeff/), s = given(p, /loading/), R = given(p, /reaction/), comp = /compressor/i.test(p.ctx), h = c(s / 2), dp = v => c === full ? v : Math.round(v * 10) / 10;
     if (p.m === 'vane') { const x = { '1 − R + ψ/2': 1 - R + h }, t = { 'swirl ÷ φ': c(1 - R + h) / f }, via = comp ? c(1 / f) - c((R - h) / f) : c(1 / f) + c((h - R) / f); return { ans: { 'swirl ÷ φ': at(c(t['swirl ÷ φ'])), 'from the moving blade’s angle': at(via) }, steps: [x, t, { 'inverse tangent': at(c(t['swirl ÷ φ'])) }] }; }
     const pl = R + h, mi = Math.abs(R - h), A = v => ({ 'sum ÷ φ': at(c(c(v) / f)), 'each part ÷ φ': at(Math.abs(v === pl ? c(R / f) + c(h / f) : c(R / f) - c(h / f))) }), b1 = A(comp ? pl : mi), b2 = A(comp ? mi : pl), end = {};
     for (const k of Object.keys(b1)) for (const [n, r] of [['', c], [', angles to 0.1°', dp]]) end[k + n] = comp ? r(b1[k]) - r(b2[k]) : r(b1[k]) + r(b2[k]); return { ans: end, steps: [b1, b2, end] }; },
@@ -57,10 +66,10 @@ function speeds(p, c) { const n = given(p, /^shaft speed/), D = given(p, /diamet
 const IDS = Object.keys(raw).filter(id => SK[id].kind !== 'formula'), miss = {}, count = {}, variants = {}, bad = { exact: [], near: [], shown: [], three: [], keep: [], reply: [], temp: [], hidden: [] }; let boxes = 0, draws = 0;
 const put = (list, x) => { if (list.length < 5) list.push(x); else list.more = (list.more || 0) + 1; };
 for (const id of IDS) for (let i = 1; i <= N; i++) {
-  const q = raw[id](rng(i * 7919 + 13)); draws++;
+  const own = i % 2 ? { solo: true } : {}, q = raw[id](rng(i * 7919 + 13), own); draws++;   // half as the learner's own problem
   { const T = Math.max(q.tol, half3(q.ans) * 1.001), z = q.steps.length - 1, see = (traps, v, tol, w) => (traps || []).forEach(([t, m]) => { const d = Math.abs(t - v); if (d <= 1e-9 * Math.max(1e-9, Math.abs(v))) put(bad.exact, `${id} ${w}: ${m} | ${q.ctx}`); else if (d <= tol) put(bad.near, `${id} ${w}: ${m} | ${q.ctx}`); });
     see(q.traps, q.ans, T, 'answer'); q.steps.forEach((s, j) => see(s.traps, s.v, j === z ? T : tolOf(q, j), `box ${j + 1}`)); }
-  const p = SK[id].gen(rng(i * 104729 + 7)), V = p.variant, last = p.steps.length - 1; (variants[id] ||= new Set()).add(V);
+  const p = SK[id].gen(rng(i * 104729 + 7), own), V = p.variant, last = p.steps.length - 1; (variants[id] ||= new Set()).add(V);
   p.givens.forEach(([l, v]) => { if (Math.abs(sf(v, 4) - v) > 1e-9 * Math.max(1, Math.abs(v))) put(bad.hidden, `${V}: ${l} = ${v}`); });
   p.traps.forEach(([t, m]) => { if (Math.abs(t - p.ans) <= p.tol) put(bad.shown, `${V}: ${m}`); for (const k of [3, 4]) { const h = LP.nearestTrap(sf(t, k), p.traps, p.tol); if (!h || h[1] !== m) put(bad.reply, `${V}: "${m}" typed as ${sf(t, k)} gets "${h && h[1]}"`); } });
   [[p.ans, p.tol, 'answer'], ...p.steps.map((s, j) => [s.v, tolOf(p, j), `box ${j + 1}`])].forEach(([v, tol, w]) => { boxes++; if (!(Math.abs(sf(v, 3) - v) <= tol)) put(bad.three, `${V} ${w}: ${v} ± ${tol}`); });
@@ -78,7 +87,7 @@ ok(!bad.three.length, `the right value to 3 figures is accepted in every box${li
 ok(!bad.exact.length, `raw output: no mistake equals the right value${list(bad.exact)}`); ok(!bad.near.length, `raw output: no mistake lies inside a tolerance${list(bad.near)}`); ok(!bad.shown.length, `finished problems: no mistake is accepted${list(bad.shown)}`);
 ok(!bad.reply.length, `each mistake gets its own reply${list(bad.reply)}`); ok(!bad.hidden.length, `the printed numbers hide no digits${list(bad.hidden)}`);
 ok(!bad.keep.length, `every problem of two or more steps asks for 4 figures, and no other${list(bad.keep)}`); ok(!bad.temp.length, `m2.psi: every swirl problem gives a temperature that is not needed, and says so${list(bad.temp)}`);
-const WANT = { 'm2.phi': 7, 'm2.psi': 7, 'm2.react': 5, 'm2.angles': 4, 'm2.size': 5 }; ok(IDS.every(id => variants[id].size === WANT[id]), `every variant comes round: ${IDS.map(id => `${id} ${variants[id].size}`).join(', ')}`);
+const WANT = { 'm2.phi': 7, 'm2.psi': 7, 'm2.react': 5, 'm2.angles': 5, 'm2.size': 5 }; ok(IDS.every(id => variants[id].size === WANT[id]), `every variant comes round: ${IDS.map(id => `${id} ${variants[id].size}`).join(', ')}`);
 
 /* other correct ways to write each formula, as learners write them */
 const OTHER = {
@@ -87,12 +96,13 @@ const OTHER = {
   'phi*(t1 - t2)': ['φ tan β₁ − φ tan β₂', '(tan β₁ − tan β₂)φ', 'φ×(tan β₁−tan β₂)'], 'phi*(t1 + t2)/2': ['0.5φ(tan β₁ + tan β₂)', '(φ tan β₁ + φ tan β₂)/2', 'φ/2×(tan β₂ + tan β₁)'], 'V1 - psi*U': ['Vθ₁ − ψU', '−Uψ + Vθ₁', 'Vθ₁−U×ψ'] };
 const forms = new Map(); for (let i = 0; i < 400; i++) { const p = SK['m2.derive'].gen(rng(i)); forms.set(p.ask + p.ctx, p); }
 const same = (a, p) => { try { return !!LP.formulaMatch(a, p.expr, p.vars); } catch (e) { return false; } }; let alt = 0, tr = 0; const wrong = [];
-OTHER['(V2 - V1)/U'] = ['Vθ₂/U − Vθ₁/U', '(Vθ₂−Vθ₁)÷U', '−(Vθ₁ − Vθ₂)/U'];
+OTHER['1 - phi*t2'] = ['1 − φ tan β₂', '1 − tan β₂ × φ', '−φ·tan β₂ + 1'];
+OTHER['(V2 - V1)/U'] = ['Vθ₂/U − Vθ₁/U', '(Vθ₂−Vθ₁)÷U', '−(Vθ₁ − Vθ₂)/U', '(vt2-vt1)/u', '(VT2 − VT1)/U', '(v2-v1)/u', '(vθ₂ − vθ₁)/u'];
 for (const p of forms.values()) { if (!OTHER[p.expr]) wrong.push(`no other form listed for ${p.expr}`); for (const a of [p.expr, ...(OTHER[p.expr] || [])]) { alt++; if (!same(a, p)) wrong.push(`refused: ${p.ask} ${a}`); } for (const [t] of p.traps) { tr++; if (same(t, p)) wrong.push(`accepted: ${p.ask} ${t}`); } }
 ok(!wrong.length, `m2.derive: ${forms.size} formulas, ${alt} correct ways to write them accepted, ${tr} trap formulas refused${list(wrong)}`);
 
 /* the Watch's own questions (lesson.js), and the Do */
-for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'chart', 'hook', 'stage'].map(n => `${UNIT}pics/${n}.js`), UNIT + 'lesson.js']) run(f);
+for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'chart', 'hook', 'stage', 'do', 'practice'].map(n => `${UNIT}pics/${n}.js`), UNIT + 'lesson.js']) run(f);
 { const asks = (ctx.LESSON.steps || []).map((b, i) => [i + 1, b.ask]).filter(([, a]) => a && (a.num !== undefined || a.expr)), w = []; let t = 0;
   for (const [i, a] of asks) if (a.expr) { for (const x of [a.expr, ...(OTHER[a.expr] || [])]) if (!same(x, a)) w.push(`step ${i}: refused ${x}`); for (const [x] of a.traps) { t++; if (same(x, a)) w.push(`step ${i}: accepted ${x}`); } }
     else { for (const [x, m] of a.traps) { t++; if (Math.abs(x - a.num) <= 1.5 * a.tol) w.push(`step ${i}: ${m}`); }
@@ -104,4 +114,21 @@ for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'chart', 
      setting. The learner reads each setting's verdict on both limits from the model, so nothing is marked right unseen */
   const KNOWN = 'the efficiency goal alone', best = `${M2.bestN} × ${M2.bestR} mm`, slips = { 'the efficiency goal alone': least(s => s.okE), 'the blade speed limit alone': least(s => s.okU), 'the largest radius': `${M2.bestN} × ${M2.maxR} mm`, 'one stage more': `${M2.bestN + 1} × ${M2.first(M2.bestN + 1)} mm` };
   ok(least(s => s.ok) === best && Object.entries(slips).every(([k, x]) => k === KNOWN || x !== best), `Do: only ${best} is accepted; ${Object.entries(slips).map(([k, x]) => `${k} gives ${x}`).join(', ')}`); }
+/* the Do's numbers worked by hand: from the printed inputs only, by every taught route, with full, 4- and 3-figure working */
+{ const n = M2.bestN, r = M2.bestR / 1000, N2 = sf(M2.N2, 6), w = +(M2.A.HPT_DH / 1000).toFixed(1), Cx = +M2.A.HPT_CX.toFixed(1), wrong = []; let tries = 0, tr = 0;
+  const H = Object.fromEntries(M2.hand.map(h => [h.k, h])), say = (k, x, how) => { for (const y of [x, sf(x, 3)]) { tries++; const m = M2.judge(H[k], String(y).replace('-', '−')); if (m) wrong.push(`${k} ${how}: ${y} refused (${m})`); } };
+  for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) for (const [way, U0] of [['ω first', c(2 * PI * N2 / 60) * r], ['2πrN/60', c(2 * PI * r) * N2 / 60], ['turns a second', c(N2 / 60) * c(2 * PI * r)]]) {
+    const U = c(U0), phi = Cx / U, psi = c(w / n) * 1000 / c(U * U), p = c(psi), R = 1 - c(p / 2), f3 = c(phi), how = `${name}, ${way}`;
+    say('phi', phi, how); say('psi', psi, how); say('R', R, how); say('b1', at(c(c(p / 2) - c(R)) / f3), how); say('b2', at((c(p / 2) + c(R)) / f3), how); say('b1', -at((p - 1) / f3), `${how}, with a minus sign`); say('b1', at(c((w / n * 1000 / U - U) / Cx)), `${how}, from the swirl`); say('b2', at(c(U / Cx)), `${how}, from U/Cx`); }
+  for (const h of M2.hand) for (const [t, m] of h.traps) for (const x of [t, sf(t, 3), sf(t, 4)]) { tr++; if (M2.judge(h, String(x)) !== m) wrong.push(`${h.k}: ${x} should say "${m}"`); if (Math.abs(x - h.v) <= 1.5 * h.tol) wrong.push(`${h.k}: slip ${x} lies at the answer`); }
+  ok(!wrong.length, `Do by hand: ${M2.hand.length} numbers, ${tries} worked values accepted, ${tr} slips each get their own reply${list(wrong.slice(0, 12))}`);
+  /* the brief's loading, as printed, leads to the radius that passes */
+  const L = +M2.best.psi.toFixed(2), rad = c => Math.ceil(+(c(Math.sqrt(c(c(w * 1000 / n) / L))) / c(2 * PI * N2 / 60) * 1000).toFixed(1)); const got = [full, v => sf(v, 4)].map(rad), g3 = rad(v => sf(v, 3)); ok(got.every(x => x === M2.bestR), `Do: a loading of ${L} by hand, with the 4 figures the brief asks for, gives ${got.join(', ')} mm (3 figures: ${g3} mm); ${M2.bestR} mm passes`); }
+/* the learner's own problems print no relation: it is in the hints; the worked and the guided ones print it */
+{ const REL = /tan β|ψ\/2|[φψR] = [^0-9]|Cx\/U|Δh₀\/U|ωr/, wrong = []; let own = 0, led = 0, pics = 0;
+  for (const id of IDS) for (let i = 0; i < 200; i++) { const p = SK[id].gen(rng(i * 31 + 5), { solo: true }); own++; if (REL.test(p.ctx)) wrong.push(`printed: ${p.ctx}`);
+    if (p.tri) { pics++; const s = ctx.M2P.tri(p.tri), said = s.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/(?:points|d|x|y|x1|x2|y1|y2|cx|cy|r|viewBox|width|height)="[^"]*"/g, ''); if (id === 'm2.angles' ? /\d\d/.test(said.replace(/marker[\s\S]*?<\/marker>/g, '').replace(/m2ah|m2 /g, '')) : [3, 4].some(k => new RegExp(`(?<![\\d.,])${String(sf(p.ans, k)).replace('.', '\\.')}(?![\\d.])`).test(said))) wrong.push(`${p.variant}: the sketch gives the answer`); }
+    if (id === 'm2.angles' && p.m !== 'back') { const g = SK[id].gen(rng(i * 31 + 5), { proof: true }); led++; if (g.m !== 'back' && !/tan β₁ =|1 − R \+ ψ\/2/.test(g.ctx)) wrong.push(`not printed in a guided problem: ${g.ctx}`); }
+    if (id === 'm2.angles' && !/tan β|ψ\/2/.test(p.hints.join())) wrong.push(`no hint with the relation: ${p.ctx}`); }
+  ok(!wrong.length && pics > 200, `${own} own problems print no relation, ${led} guided angle problems print it, ${pics} sketches give no answer away${list(wrong.slice(0, 6))}`); }
 console.log(fails ? `m2 routes: ${fails} failed` : 'm2 routes: all passed'); process.exit(fails ? 1 : 0);

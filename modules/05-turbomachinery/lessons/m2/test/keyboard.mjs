@@ -49,6 +49,8 @@ try {
   ok(/2 stages, 383 mm: .*enough/.test(await page.getAttribute('#dsl', 'aria-valuetext')), 'the slider says the stages, the radius and the verdict');
   ok(await tabTo(page, () => document.activeElement.matches('#dan')), 'Tab reaches the answer boxes');
   await page.keyboard.type('2'); await page.keyboard.press('Tab'); await page.keyboard.type(String(target)); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  ok(await on(page, '#dh-phi'), 'focus moves to the first number worked by hand');
+  for (const v of await page.evaluate(() => M2.hand.map(h => String(+h.v.toPrecision(4))))) { await page.keyboard.type(v); await page.keyboard.press('Tab'); } await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   ok(await on(page, '#do .whyq button'), 'focus moves to the explain question');
   await page.keyboard.press('Enter'); await page.waitForTimeout(150); ok(await on(page, '#do .fbw'), 'a wrong reason: focus moves to its feedback');
   await page.keyboard.press('Shift+Tab'); ok(await tabTo(page, () => document.activeElement.matches('#do .whyq button[data-k="1"]'), null, 60), 'the right reason is reachable by keys');

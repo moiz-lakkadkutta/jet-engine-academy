@@ -57,15 +57,19 @@ await predict('1', '430'); ok(await pg.locator('#do .model').isVisible(), 'the l
 const scan = await pg.evaluate(() => { const out = [], rng = document.querySelector('#dsl');
   for (const n of [1, 2, 3]) { document.querySelector(`#do .stg button[data-n="${n}"]`).click(); for (let v = +rng.min; v <= +rng.max; v++) { rng.value = v; rng.dispatchEvent(new Event('input', { bubbles: true }));
     const rd = [...document.querySelectorAll('#do .dread .rd')], g = k => rd.find(r => r.textContent.startsWith(k)), val = k => +g(k).querySelector('strong').textContent.replace('−', '-');
-    out.push({ n, v, e: val('Efficiency'), eok: g('Efficiency').classList.contains('ok'), u: val('Blade speed'), uok: g('Blade speed').classList.contains('ok'), r: val('Reaction'), rok: g('Reaction').classList.contains('ok'), out: document.querySelector('#do .slider .live').textContent, pic: document.querySelector('#do .dpic svg').textContent }); } }
+    out.push({ n, v, keys: rd.map(r => r.querySelector('span').textContent).join(), rtext: g('Reaction').textContent, alt: document.querySelector('#do .dpic svg').getAttribute('aria-label') + document.querySelector('#dsl').getAttribute('aria-valuetext') + document.querySelector('#do .sum').textContent, line: document.querySelector('#do .sum').textContent, e: val('Efficiency'), eok: g('Efficiency').classList.contains('ok'), u: val('Blade speed'), uok: g('Blade speed').classList.contains('ok'), r: M2.stage(n, v / 1000).R, rok: g('Reaction').classList.contains('ok'), out: document.querySelector('#do .slider .live').textContent, pic: document.querySelector('#do .dpic svg').textContent }); } }
   return out; });
 const { bestN, bestR, maxR } = await pg.evaluate(() => ({ bestN: M2.bestN, bestR: M2.bestR, maxR: M2.maxR }));
-ok((await pg.innerText('#do .item.design .ctx')).includes('leaves each stage without swirl'), 'the brief states that the gas leaves without swirl');
+ok((await pg.innerText('#do .item.design')).includes('leaves each stage without swirl'), 'the brief states that the gas leaves without swirl');
 { await pg.click('#do .stg button[data-n="1"]'); const one = await pg.innerText('#do .dread'); await pg.click('#do .stg button[data-n="2"]'); const two2 = await pg.innerText('#do .dread');
   ok(/negative reaction: the pressure would rise/.test(one) && !/negative reaction/.test(two2), 'a loading above 2: the reason shows beside the read-out, and only then'); }
 ok(scan.length === 3 * 111, `the model was read at all ${scan.length} settings`);
 ok(scan.every(s => s.eok === (s.e >= 90) && s.uok === (s.u <= 480) && s.rok === (s.r >= 0)), 'every ✓ and ✗ agrees with the number shown beside it');
 ok(scan.every(s => s.out.includes('✓') === (s.eok && s.uok && s.rok) && s.pic.includes(`${s.v} mm`)), 'the verdict line and the picture agree with the read-out');
+ok(scan.every(s => s.line.startsWith(`${s.n} stage${s.n > 1 ? 's' : ''}, ${s.v} mm: `) && s.line.includes(`efficiency ${s.e.toFixed(1)} percent`)), 'the summary under the chart follows every setting at once');
+ok(!scan.some(s => /Loading|Flow coefficient/.test(s.keys) || /\d/.test(s.rtext) || /φ|ψ|loading \d|flow coefficient|reaction [\d−]/.test(s.alt)), 'before the hand calculation, no setting gives away φ, ψ or R, on screen or to a screen reader');
+{ await pg.focus('#dsl'); await pg.keyboard.press('ArrowRight'); const a = await pg.evaluate(() => [document.querySelector('#dsl').value, document.querySelector('#do .sum').textContent, document.querySelector('#do .say').textContent]); await pg.waitForTimeout(800); const say = await pg.innerText('#do .say');
+  ok(a[1].includes(`${a[0]} mm`) && say === a[2], `with focus on the slider the summary follows it (${a[0]} mm), and only the slider's own value is spoken`); }
 ok(!scan.some(s => s.n === 1 && s.out.includes('✓')), 'one stage never passes');
 const two = scan.filter(s => s.n === 2 && s.out.includes('✓')).map(s => s.v);
 ok(two[0] === bestR && two[two.length - 1] === maxR && two.length === maxR - bestR + 1 && two.includes(410), `two stages pass from ${bestR} to ${maxR} mm, with ESN 011's 410 mm inside`);
@@ -77,6 +81,18 @@ for (const [n, r, re, m] of [[1, 430, /One stage cannot/, 'one stage'], [3, 400,
   const want = n < bestN ? maxR : r, got = await pg.evaluate(() => [document.querySelector('#do output').textContent, document.querySelector('#do .dpic svg').textContent]);
   if (want >= 1) ok(got.every(t => t.includes(`${want} mm`)), `answer ${m}: the read-out and the picture go to ${want} mm, the number in the feedback`); }
 ok((await answer(bestN, bestR)).startsWith(`Right: ${bestN} stages at ${bestR} mm`), `${bestN} stages at ${bestR} mm is right`);
+/* the numbers worked by hand */
+ok(!/ 1 mm at a time/.test(await pg.innerText('#do')) && await pg.locator('#do .whyq').isHidden(), 'the closing question waits for the hand calculation');
+await pg.waitForTimeout(60); ok(await pg.evaluate(() => document.activeElement.id === 'dh-phi'), 'focus moves to the first number to work out');
+{ const H = await pg.evaluate(() => M2.hand.map(h => ({ k: h.k, v: h.v, traps: h.traps }))), put = async o => { for (const [k, v] of Object.entries(o)) if (await pg.locator(`#dh-${k}`).isEnabled()) await pg.fill(`#dh-${k}`, String(v)); await pg.click('#do form.hand button[type=submit]'); await pg.waitForTimeout(40); return pg.innerText('#dfh'); };
+  let miss = []; for (let i = 0; i < Math.max(...H.map(h => h.traps.length)); i++) { const o = Object.fromEntries(H.map(h => [h.k, +(h.traps[i] || h.traps[0])[0].toPrecision(4)])), t = await put(o); H.forEach(h => { if (!t.includes((h.traps[i] || h.traps[0])[1])) miss.push(`${h.k} ${o[h.k]}`); }); }
+  ok(!miss.length, `hand calculation: every named slip gets its own reply ${miss.join('; ')}`);
+  const inv = await pg.evaluate(() => [document.activeElement.id, document.querySelectorAll('#do form.hand [aria-invalid="true"]').length]); ok(inv.join() === `dh-phi,${H.length}`, `the wrong boxes are marked, the first has focus (${inv})`);
+  await put({ phi: +H[0].v.toPrecision(3) }); ok(await pg.locator('#dh-phi').isDisabled() && await pg.locator('#dh-psi').isEnabled() && await pg.locator('#do .whyq').isHidden(), 'a right number is kept, the rest stay open');
+  await pg.reload(); await pg.click('#do .mount button'); await pg.waitForTimeout(150);
+  ok(await pg.inputValue('#dpr') === '430' && await pg.inputValue('#dar') === String(bestR) && await pg.locator('#do form.hand').isVisible(), 'after a reload the prediction and the design that passed are back');
+  await put(Object.fromEntries(H.map(h => [h.k, +h.v.toPrecision(3)]))); const rd = await pg.innerText('#do .dread');
+  ok(await pg.locator('#do .whyq').isVisible() && /Loading/.test(rd) && /Flow coefficient/.test(rd), 'all five right to 3 figures: the read-out shows φ, ψ and R, and the closing question opens'); }
 await pg.click('#do .whyq button[data-k="0"]'); ok((await pg.innerText('#do .fbw')).includes('Not that one'), 'explain: a wrong reason is named');
 await pg.click('#do .whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['m2.design'] === true), 'the design task is recorded as passed');
 ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');

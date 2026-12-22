@@ -31,7 +31,7 @@ const h = M.hpt, px = X(h.phi), py = Y(h.psi);
 /* SMITH. 0: the two axes, an address (out to φ 1.2: low-pressure turbines sit near 1). 1: (Smith's measurements, said only). 2: the lines of equal efficiency. 3: said only.
    5: ESN 011's stage. 3 also: the arrow across the lines, towards less efficiency. */
 const dot = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9" class="pt"/>`;
-P.smith = svg(460, 378, `A chart with the flow coefficient φ across and the loading ψ up. Lines join stages of equal efficiency; above a loading of about 1, efficiency falls as the loading rises, shown by an arrow. The lines bend down a little at a high φ. ESN 011’s turbine stage sits at φ ${f(h.phi, 2)} and ψ ${f(h.psi, 2)}, just inside the area of at least ${f(90)} percent.`,
+P.smith = svg(460, 378, `A chart with the flow coefficient φ across and the loading ψ up. Lines join stages of equal efficiency; above a loading of about 1, efficiency falls as the loading rises, shown by an arrow. The lines bend down a little at a high φ. ESN 011’s turbine stage sits at φ ${f(h.phi, 2)} and ψ ${f(h.psi, 2)}, just below the ${f(90)} percent line.`,
   `${cue(0, frame())}${cue(2, lines())}${cue(3, `${arr(X(0.5), Y(1.85), X(0.5), Y(3.12))}${txt(X(0.5) + 24, Y(2.77), 'less efficient', 'sm')}`)}${cue(5, `<path d="M${X0} ${py.toFixed(1)}H${(px - 12).toFixed(1)}M${px.toFixed(1)} ${Y0}V${(py + 12).toFixed(1)}" class="dash"/>${dot}${txt(px + 16, py + 14, 'our stage', 'b')}`)}`, { css: CSS });
 /* MOVE. The same chart as a question: which way does the point move at a larger radius? After the answer the point slides along its trail once,
    and a hollow dot stays where it started. Reduced motion: the end state at once. */

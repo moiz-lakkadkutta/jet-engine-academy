@@ -21,7 +21,9 @@ const rpmFor = (U, r, s = 10) => rnd(U * 60 / (2 * PI * r), s);
       or in any step box; also while two different mistakes give the same number, so that the reply names the right one.
       The runtime skips a mistake that equals the answer exactly, so this is done here. The variant is chosen once, before
       the draws, so every variant still comes round.
-   2. A problem of two or more steps tells the learner, before the first answer, to keep 4 figures. */
+   2. A problem of two or more steps tells the learner, before the first answer, to keep 4 figures.
+   3. The relation itself is printed only in the worked and the guided problem (`solo` is false). On the learner's own problem
+      it is one of the hints. */
 const KEEP = ' Keep at least 4 figures until the last step.';
 const half3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);   // half a unit in the third figure
 const stepTol = s => s.tol ? s.tol : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);   // the player's, for a step box
@@ -31,7 +33,9 @@ const muddled = p => {
   const T = 1.5 * Math.max(p.tol, half3(p.ans) * 1.001);   // the runtime's own tolerance, and the margin it keeps
   return hit(p.traps, p.ans, T) || twins(p.traps) || p.steps.some((s, i) => hit(s.traps, s.v, i === p.steps.length - 1 ? T : 1.2 * stepTol(s)) || twins(s.traps));
 };
-const problems = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 400; n++) { p = make(k, r); if (!muddled(p)) break; } if (p.steps.length > 1) p.ctx += KEEP; return p; };
+const problems = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 400; n++) { p = make(k, r, !!(o && (o.solo || o.review))); if (!muddled(p)) break; } if (p.steps.length > 1) p.ctx += KEEP; return p; };
+
+const RPM = 'The shaft speed is in rev/min. Multiply it by 2π and divide by 60 to get ω in rad/s, then U = ωr.';
 
 /* ---------- m2.phi: φ = Cx/U ---------- */
 const PHI = {
@@ -47,9 +51,9 @@ S['m2.phi'] = {
     const q = PHI[back ? k.slice(2).toLowerCase() : k](r), rad = q.r || q.d / 2, N = rpmFor(q.U, rad), U = 2 * PI * rad * N / 60;
     const where = q.d ? `is ${sig(q.d)} m across` : `has its blades at a mean radius of ${sig(q.r)} m`, size = q.d ? ['diameter D', q.d, 'm'] : ['mean radius r', q.r, 'm'];
     const uShow = q.d ? `π × ${sig(q.d)} m × ${sig(N)} rev/min ÷ 60 s/min` : `2π × ${sig(q.r)} m × ${sig(N)} rev/min ÷ 60 s/min`;
-    const uTraps = [[U * 60, 'The shaft speed is per minute. Divide by 60 to get metres per second.'], q.d ? [2 * U, 'π × D is already the whole circle. A factor of 2 goes with the radius, not the diameter.'] : [U / 2, 'One turn is 2π × the radius. You used π × the radius.'], [rad * N / 60, 'You left out 2π: in one turn a blade travels the whole circle.']];
+    const uTraps = [[U * 60, 'The shaft speed is per minute. Divide by 60 to get metres per second.'], q.d ? [2 * U, 'π × D is already the whole circle. A factor of 2 goes with the radius, not the diameter.'] : [U / 2, 'One turn is 2π × the radius. You used π × the radius.'], [rad * N / 60, 'You left out 2π: in one turn a blade travels the whole circle.'], [rad * N, RPM]];
     const uStep = { label: 'Blade speed U', show: uShow, v: U, unit: 'm/s', tol: rel(U, 0.012), traps: uTraps };
-    const bad = [[q.d ? 2 * U : U / 2, q.d ? 'The blade speed used is twice too large: π × D is already the whole circle.' : 'The blade speed used is half the true one: one turn is 2π × the radius.'], [U * 60, 'The shaft speed is per minute: divide by 60 for the blade speed in m/s.'], [rad * N / 60, 'The blade speed is missing its 2π: one turn is the whole circle.']];
+    const bad = [[q.d ? 2 * U : U / 2, q.d ? 'The blade speed used is twice too large: π × D is already the whole circle.' : 'The blade speed used is half the true one: one turn is 2π × the radius.'], [U * 60, 'The shaft speed is per minute: divide by 60 for the blade speed in m/s.'], [rad * N / 60, 'The blade speed is missing its 2π: one turn is the whole circle.'], [rad * N, RPM]];
     if (!back) {
       const Cx = q.U < 30 ? fix(q.p * U, 1) : rnd(q.p * U), phi = Cx / U;
       return { m: 'phi', ctx: `${q.name} ${where} and turns at ${sig(N)} rpm. The ${q.g} comes through at an axial speed of ${sig(Cx)} m/s. What is the flow coefficient φ?`,
@@ -66,7 +70,7 @@ S['m2.phi'] = {
       steps: [uStep, { label: 'Axial speed Cx = φU', show: `${sig(phi)} × ${sig(U)} m/s`, v: Cx, unit: 'm/s', traps: [[U / phi, 'φ = Cx/U, so multiply U by φ.']] }],
       ask: 'Axial speed Cx', ans: Cx, unit: 'm/s', tol: rel(Cx, 0.012),
       traps: [[U / phi, 'φ = Cx/U, so Cx is φ times U. You divided.'], [U, 'That is the blade speed. Multiply it by φ.'], ...bad.map(([u, t]) => [phi * u, t])],
-      hints: ['Turn φ = Cx/U round: the axial speed is φ times the blade speed.', `Find the blade speed first: ${q.d ? 'π × diameter' : '2π × radius'} × turns per second.`, 'Then multiply the blade speed by φ.'],
+      hints: ['Rearrange φ = Cx/U: the axial speed is φ times the blade speed.', `Find the blade speed first: ${q.d ? 'π × diameter' : '2π × radius'} × turns per second.`, 'Then multiply the blade speed by φ.'],
       sense: `The axial speed is ${sig(phi * 100, 3)} % of the blade speed.` };
   })
 };
@@ -85,7 +89,7 @@ S['m2.psi'] = {
       const comp = k === 'swComp', U = comp ? span(r, 290, 390, 1) : span(r, 340, 470, 1), p0 = comp ? span(r, 0.28, 0.44, 0.01) : span(r, 1.45, 1.95, 0.01), R0 = comp ? span(r, 0.5, 0.68, 0.01) : span(r, 0.33, 0.5, 0.01);
       const V1 = rnd(U * (1 - R0 + (comp ? -1 : 1) * p0 / 2)), V2 = rnd(U * (1 - R0 + (comp ? 1 : -1) * p0 / 2)), d = comp ? V2 - V1 : V1 - V2, psi = d / U;
       const out = Math.abs(V2), T = comp ? span(r, 320, 620, 10) : span(r, 1500, 1750, 10);   // T: a number the learner does not need (the wrong guess of Watch step 2, asked again)
-      return { m: 'swirl', ctx: comp ? `A compressor rotor moves at ${sig(U)} m/s at mid-span. The air is at ${sig(T)} K. It arrives with ${sig(V1)} m/s of swirl and leaves with ${sig(V2)} m/s, both the way the blade moves. What is the loading ψ?`
+      return { m: 'swirl', tri: { kind: 'swirl', comp, U, V1, V2 }, ctx: comp ? `A compressor rotor moves at ${sig(U)} m/s at mid-span. The air is at ${sig(T)} K. It arrives with ${sig(V1)} m/s of swirl and leaves with ${sig(V2)} m/s, both the way the blade moves. What is the loading ψ?`
           : `A turbine rotor moves at ${sig(U)} m/s at mid-span. The gas is at ${sig(T)} K. It arrives with ${sig(V1)} m/s of swirl the way the blade moves. It leaves with ${sig(out)} m/s of swirl against the rotation. What is the loading ψ?`,
         givens: [['blade speed U', U, 'm/s'], ['swirl in Vθ₁', V1, 'm/s'], ['swirl out Vθ₂', V2, 'm/s'], [comp ? 'air temperature' : 'gas temperature', T, 'K']],
         steps: [{ label: 'Change in swirl', show: comp ? `${sig(V2)} m/s − ${sig(V1)} m/s` : `${sig(V1)} m/s − (−${sig(out)} m/s)`, v: d, unit: 'm/s', traps: [[comp ? V2 + V1 : V1 - out, comp ? 'Both swirls point the same way: subtract them.' : 'The swirl out points against the rotation, so it is negative. The change is the sum of the two sizes.']] },
@@ -114,9 +118,9 @@ S['m2.psi'] = {
         ...(multi ? [{ label: 'Work of one stage', show: `${sig(tot)} kJ/kg ÷ ${sig(D.n)}`, v: one, unit: 'kJ/kg' }] : []),
         { label: 'Loading ψ = Δh₀/U²', show: `${sig(J, 5)} J/kg ÷ (${sig(U)} m/s)²`, v: psi, unit: '', traps: [[one / (U * U), 'Use J/kg: multiply the kJ by 1,000.'], [J / U, 'Square the blade speed before you divide.']] }],
       ask: 'ψ', ans: psi, unit: RATIO, tol: rel(psi, 0.016),
-      traps: [...(multi ? [[psi * D.n, 'That is the whole machine’s work. Divide it by the number of stages first.']] : []), [one / (U * U), 'Use J/kg, not kJ/kg: multiply by 1,000.'], [J / U, 'Square the blade speed before you divide.'], [psi * 2, 'That is twice the loading. This course divides by U², not by ½U².'], [psi / (uT * uT), D.dia ? 'The blade speed used is twice too large: π × D is already the whole circle.' : 'The blade speed used is half the true one: one turn is 2π × the radius.'], [1 / psi, 'Inverted: the work goes on top, U² below.'], ...(T ? [...CPS.map(c => [c * T / (U * U), HOT]), [T / (U * U), HOT]] : [])],
+      traps: [...(multi ? [[psi * D.n, 'That is the whole machine’s work. Divide it by the number of stages first.']] : []), [one / (U * U), 'Use J/kg, not kJ/kg: multiply by 1,000.'], [J / U, 'Square the blade speed before you divide.'], [psi * 2, 'That is twice the loading. This course divides by U², not by ½U².'], [psi / (uT * uT), D.dia ? 'The blade speed used is twice too large: π × D is already the whole circle.' : 'The blade speed used is half the true one: one turn is 2π × the radius.'], [1 / psi, 'Inverted: the work goes on top, U² below.'], [J / (D.rad * N) ** 2, RPM], ...(T ? [...CPS.map(c => [c * T / (U * U), HOT]), [T / (U * U), HOT]] : [])],
       hints: ['ψ is the work per kilogram of one stage, divided by the blade speed squared.', multi ? 'Share the work between the stages first, and find the blade speed from the radius and the rpm.' : `Find the blade speed first: ${D.dia ? 'π × diameter' : '2π × radius'} × turns per second.`, 'Turn kJ/kg into J/kg, then divide by U². J/kg is the same as m²/s², so the units cancel.'],
-      sense: { fan: 'Fan tips lie near 0.2 to 0.4: the tip is fast, so its loading is low.', hpt: `High-pressure turbine stages lie near 1.2 to 2.2. You did not need the ${sig(T)} K: Euler’s equation has no temperature in it.`, turbo: 'Turbocharger wheels lie near 0.5 to 0.9: they fling the air outwards, which adds work.', lpt: 'Low-pressure turbine stages lie near 1.5 to 2.6: their blades are slow, so the loading is high.', hpc: 'Compressor stages lie near 0.2 to 0.5, so a compressor needs many of them.' }[k] };
+      sense: { fan: 'Fan tips lie near 0.2 to 0.4: the tip is fast, so its loading is low.', hpt: `High-pressure turbine stages lie near 1.2 to 2.2. You did not need the ${sig(T)} K: Euler’s equation has no temperature in it.`, turbo: 'Turbocharger wheels lie near 0.5 to 0.9: they push the air outwards, to a radius where the blade is faster, and that adds work.', lpt: 'Low-pressure turbine stages lie near 1.5 to 2.6: their blades are slow, so the loading is high.', hpc: 'Compressor stages lie near 0.2 to 0.5, so a compressor needs many of them.' }[k] };
   })
 };
 
@@ -128,7 +132,7 @@ S['m2.react'] = {
     if (k === 'comp' || k === 'turb') {
       const comp = k === 'comp', U = comp ? span(r, 290, 390, 1) : span(r, 340, 470, 1), p0 = comp ? span(r, 0.28, 0.44, 0.01) : span(r, 1.5, 1.95, 0.01), R0 = comp ? span(r, 0.5, 0.7, 0.01) : span(r, 0.32, 0.5, 0.01);
       const V1 = rnd(U * (1 - R0 + (comp ? -1 : 1) * p0 / 2)), V2 = rnd(U * (1 - R0 + (comp ? 1 : -1) * p0 / 2)), sum = V1 + V2, R = 1 - sum / (2 * U), out = Math.abs(V2);
-      return { m: 'swirl', ctx: comp ? `A compressor stage’s blades move at ${sig(U)} m/s. The air reaches the rotor with ${sig(V1)} m/s of swirl and leaves it with ${sig(V2)} m/s, both the way the blade moves. ${rep} What is the reaction R?`
+      return { m: 'swirl', tri: { kind: 'swirl', comp, U, V1, V2 }, ctx: comp ? `A compressor stage’s blades move at ${sig(U)} m/s. The air reaches the rotor with ${sig(V1)} m/s of swirl and leaves it with ${sig(V2)} m/s, both the way the blade moves. ${rep} What is the reaction R?`
           : `A turbine stage’s blades move at ${sig(U)} m/s. The gas reaches the rotor with ${sig(V1)} m/s of swirl the way the blade moves. It leaves with ${sig(out)} m/s of swirl against the rotation. ${rep} What is the reaction R?`,
         givens: [['blade speed U', U, 'm/s'], ['swirl in Vθ₁', V1, 'm/s'], ['swirl out Vθ₂', V2, 'm/s']],
         steps: [{ label: 'Average swirl (Vθ₁ + Vθ₂)/2', show: comp ? `(${sig(V1)} + ${sig(V2)}) m/s ÷ 2` : `(${sig(V1)} − ${sig(out)}) m/s ÷ 2`, v: sum / 2, unit: 'm/s', traps: [[sum, 'That is the sum. The average is half of it.'], ...(comp ? [] : [[(V1 + out) / 2, 'The swirl out points against the rotation, so it is negative: subtract it.']])] },
@@ -140,7 +144,7 @@ S['m2.react'] = {
     }
     if (k === 'impulse') {
       const steam = r() < 0.5, U = steam ? span(r, 180, 300, 1) : span(r, 330, 430, 1), out = span(r, 10, 60, 1), V1 = 2 * U + out;
-      return { m: 'impulse', ctx: `An impulse wheel in ${steam ? 'a steam turbine' : 'a rocket’s turbopump'} has zero reaction: the whole fall in enthalpy happens in its nozzles. Its blades move at ${sig(U)} m/s. The ${steam ? 'steam' : 'gas'} leaves the wheel with ${sig(out)} m/s of swirl against the rotation. ${rep} How much swirl must the nozzles give it?`,
+      return { m: 'impulse', tri: { kind: 'swirl', comp: false, U, V1: null, V2: -out }, judge: { q: 'Where does the pressure fall in this stage?', choices: ['In the rotor only', 'In the nozzle vanes only', 'Half in each row'], ans: 1, hint: 'R is the rotor’s share of the change in static enthalpy, and the pressure changes with it. Here R is zero.' }, ctx: `An impulse wheel in ${steam ? 'a steam turbine' : 'a rocket’s turbopump'} has zero reaction: the whole fall in enthalpy happens in its nozzles. Its blades move at ${sig(U)} m/s. The ${steam ? 'steam' : 'gas'} leaves the wheel with ${sig(out)} m/s of swirl against the rotation. The axial speed stays the same. How much swirl must the nozzles give it?`,
         givens: [['blade speed U', U, 'm/s'], ['swirl out Vθ₂', -out, 'm/s'], ['reaction R', 0, '']],
         steps: [{ label: 'Sum of the swirls when R = 0', show: `Vθ₁ + Vθ₂ = 2 × ${sig(U)} m/s`, v: 2 * U, unit: 'm/s', traps: [[U, 'With R = 0, the average swirl equals U, so the sum is 2U.']] },
           { label: 'Swirl in Vθ₁', show: `${sig(2 * U)} m/s − (−${sig(out)} m/s)`, v: V1, unit: 'm/s', traps: [[2 * U - out, 'The swirl out is negative. Taking a negative away adds it.']] }],
@@ -151,7 +155,8 @@ S['m2.react'] = {
     }
     const comp = k === 'psiComp', psi = comp ? fix(span(r, 0.24, 0.46, 0.002), 3) : fix(span(r, 1.1, 1.74, 0.002), 3), R = 1 - psi / 2;
     const where = comp ? pick(r, ['A fan tip', 'The first stage of a compressor', 'A ventilation fan’s blade tip']) : pick(r, ['A high-pressure turbine stage', 'The last stage of a turbine', 'A turbine stage in a power station']);
-    return { m: 'loading', ctx: comp ? `${where} has a loading of ${sig(psi)}. The air arrives without swirl. ${rep} What is the reaction R?` : `${where} has a loading of ${sig(psi)}. The gas leaves the rotor without swirl. ${rep} What is the reaction R?`,
+    return { m: 'loading', judge: comp ? { q: 'What does this R mean for the pressure?', choices: ['Most of the pressure rise happens in the rotor', 'Most of the pressure rise happens in the still vanes', 'The pressure falls through the rotor'], ans: 0, hint: 'R is the rotor’s share of the rise in static enthalpy, and the pressure rises with it. Compare R with one half.' }
+        : { q: 'What does this R mean for the pressure?', choices: ['The pressure rises through the rotor', 'Most of the pressure fall happens in the rotor', 'Most of the pressure fall happens in the nozzle vanes'], ans: 2, hint: 'R is the rotor’s share of the fall in static enthalpy, and the pressure falls with it. Compare R with one half.' }, ctx: comp ? `${where} has a loading of ${sig(psi)}. The air arrives without swirl. ${rep} What is the reaction R?` : `${where} has a loading of ${sig(psi)}. The gas leaves the rotor without swirl. ${rep} What is the reaction R?`,
       givens: [['loading ψ', psi, ''], [comp ? 'swirl in Vθ₁' : 'swirl out Vθ₂', 0, 'm/s']],
       steps: [{ label: comp ? 'Average swirl over U: ψ = Vθ₂/U, so it is ψ/2' : 'Average swirl over U: ψ = Vθ₁/U, so it is ψ/2', show: `${sig(psi)} ÷ 2`, v: psi / 2, unit: '' }, { label: 'Reaction R = 1 − ψ/2', show: `1 − ${sig(psi / 2)}`, v: R, unit: '', traps: signed(1 - psi, 'Halve the loading first: the average of ψ and 0 is ψ/2.') }],
       ask: 'R', ans: R, unit: RATIO, tol: rel(R, 0.006),
@@ -162,9 +167,42 @@ S['m2.react'] = {
 };
 
 /* ---------- m2.angles: the flow angles from φ, ψ and R ---------- */
+/* the learner's own compressor problem: the whole chain, from what a test bench gives to the rotor's turning. No relation is printed */
+const chain = r => {
+  const rad = fix(span(r, 0.2, 0.34, 0.01), 2), N = rpmFor(span(r, 300, 380, 1), rad), U = 2 * PI * rad * N / 60, Cx = rnd(span(r, 0.45, 0.62, 0.01) * U), dh = fix(span(r, 0.3, 0.42, 0.01) * U * U / 1000, 1);
+  const phi = Cx / U, psi = dh * 1000 / (U * U), R = 1 - psi / 2, t1 = (R + psi / 2) / phi, t2 = (R - psi / 2) / phi, b1 = at(t1), b2 = at(t2), T = b1 - b2, a2 = at(psi / phi);
+  return { m: 'comp', tri: { kind: 'angle', comp: true }, ctx: `The first stage of a compressor has its blades at a mean radius of ${sig(rad)} m and turns at ${sig(N)} rpm. It puts ${sig(dh)} kJ into each kilogram of air. The axial speed is ${sig(Cx)} m/s, and the air arrives without swirl. Treat it as a repeating stage. Through how many degrees does the rotor turn the flow, as the blade sees it?`,
+    givens: [['mean radius r', rad, 'm'], ['shaft speed N', N, 'rpm'], ['work Δh₀', dh, 'kJ/kg'], ['axial speed Cx', Cx, 'm/s'], ['swirl in Vθ₁', 0, 'm/s']],
+    steps: [{ label: 'Blade speed U', show: `2π × ${sig(rad)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U, unit: 'm/s', tol: rel(U, 0.012), traps: [[rad * N, RPM], [U * 60, 'The shaft speed is per minute. Divide by 60.']] },
+      { label: 'Flow coefficient φ', show: `${sig(Cx)} m/s ÷ ${sig(U)} m/s`, v: phi, unit: '', tol: rel(phi, 0.015) }, { label: 'Loading ψ', show: `${sig(dh * 1000, 5)} J/kg ÷ (${sig(U)} m/s)²`, v: psi, unit: '', tol: rel(psi, 0.016), traps: [[psi / 1000, 'Use J/kg: multiply the kJ by 1,000.']] },
+      { label: 'Reaction R = 1 − ψ/2', show: `1 − ${sig(psi)}/2`, v: R, unit: '', tol: rel(R, 0.01), traps: [[1 - psi, 'With no swirl in, the average swirl is half the loading.']] },
+      { label: 'Inlet angle β₁', show: `tan⁻¹((${sig(R)} + ${sig(psi)}/2)/${sig(phi)})`, v: b1, unit: '°', tol: 0.5 }, { label: 'Exit angle β₂', show: `tan⁻¹((${sig(R)} − ${sig(psi)}/2)/${sig(phi)})`, v: b2, unit: '°', tol: 0.5 }, { label: 'Turning', show: `${sigz(b1, 4)}° − ${sigz(b2, 4)}°`, v: T, unit: '°' }],
+    ask: 'Turning', ans: T, unit: '°', tol: 0.4,
+    traps: [[b1 + b2, 'Both angles are on the same side of the axis: subtract them.'], [T * PI / 180, 'That is the angle in radians. Set the calculator to degrees.'], [b1, 'That is the inlet angle β₁. The turning needs the exit angle too.'], [b2, 'That is the exit angle β₂. The turning needs the inlet angle too.'], [a2, 'That is the angle the still vanes meet. The question asks what the moving blade sees.'], [at((1 - psi / 2) / phi) - at((1 - 3 * psi / 2) / phi), 'With no swirl in, the average swirl is half the loading: R = 1 − ψ/2.'], [b1 - at((R - psi) / phi), 'Use half the loading, ψ/2, on each side of R.']],
+    hints: ['Find the three numbers first: φ and ψ need the blade speed, in m/s.', 'The air arrives without swirl, so R = 1 − ψ/2.', 'tan β₁ = (R + ψ/2)/φ and tan β₂ = (R − ψ/2)/φ. The turning is β₁ − β₂.'],
+    sense: `φ is ${sig(phi, 3)}, ψ is ${sig(psi, 3)} and R is ${sig(R, 3)}. Compressor rotors turn the flow by about 5 to 35°.` };
+};
+/* the other way round: from the two rotor angles to the loading or the reaction */
+const back = r => {
+  const comp = r() < 0.5, wantR = r() < 0.5, U = comp ? span(r, 290, 390, 1) : span(r, 340, 470, 1), Cx = rnd(U * span(r, 0.42, 0.66, 0.01)), phi = Cx / U;
+  const p0 = comp ? span(r, 0.3, 0.46, 0.01) : span(r, 1.4, 1.95, 0.01), R0 = comp ? span(r, 0.5, 0.75, 0.01) : span(r, 0.3, 0.5, 0.01);
+  const b1 = fix(at((comp ? R0 + p0 / 2 : p0 / 2 - R0) / phi), 1), b2 = fix(at((comp ? R0 - p0 / 2 : p0 / 2 + R0) / phi), 1), t1 = Math.tan(b1 * PI / 180), t2 = Math.tan(b2 * PI / 180);
+  const psi = phi * (comp ? t1 - t2 : t1 + t2), R = phi * (comp ? t1 + t2 : t2 - t1) / 2, v = wantR ? R : psi, other = wantR ? psi : R, tan = (n, b, t) => ({ label: `Tangent of β${n}`, show: `tan(${sigz(b, 3)}°)`, v: t, unit: '', tol: rel(t, 0.012) });
+  const plus = comp === wantR;   // the wanted number comes from the sum of the two tangents
+  return { m: 'back', tri: { kind: 'angle', comp }, ctx: `The rotor of a repeating ${comp ? 'compressor' : 'turbine'} stage moves at ${sig(U)} m/s, with an axial speed of ${sig(Cx)} m/s. As the blade sees it, the flow arrives at ${sigz(b1, 3)}° from the axis and leaves at ${sigz(b2, 3)}°, on ${comp ? 'the same side' : 'the opposite side'}. What is the ${wantR ? 'reaction R' : 'loading ψ'}?`,
+    givens: [['blade speed U', U, 'm/s'], ['axial speed Cx', Cx, 'm/s'], ['inlet angle β₁', b1, '°'], ['exit angle β₂', b2, '°']],
+    steps: [{ label: 'Flow coefficient φ', show: `${sig(Cx)} m/s ÷ ${sig(U)} m/s`, v: phi, unit: '', traps: [[1 / phi, 'Inverted: the axial speed goes on top.']] }, tan('₁', b1, t1), tan('₂', b2, t2),
+      { label: wantR ? 'Reaction R' : 'Loading ψ', show: wantR ? `${sig(phi)} × (${comp ? `${sig(t1)} + ${sig(t2)}` : `${sig(t2)} − ${sig(t1)}`}) ÷ 2` : `${sig(phi)} × (${sig(t1)} ${comp ? '−' : '+'} ${sig(t2)})`, v, unit: '' }],
+    ask: wantR ? 'R' : 'ψ', ans: v, unit: RATIO, tol: rel(v, plus ? 0.015 : 0.03),
+    traps: [[other, wantR ? 'That is the loading ψ. The other combination of the two tangents gives R.' : 'That is the reaction R. The other combination of the two tangents gives ψ.'], [wantR ? 2 * v : v / 2, wantR ? 'That is 2R: halve it.' : 'The two halves of ψ add up to a whole ψ: do not halve it.'], [v / phi, 'Multiply by φ: each tangent is a swirl divided by φ.'], ...signed(phi * (wantR ? (comp ? b1 + b2 : b2 - b1) / 2 : comp ? b1 - b2 : b1 + b2), 'Take the tangent of each angle first.')],
+    hints: ['Find φ first. Then φ × tan β is the swirl the blade sees, counted in blade speeds.', comp ? 'In a compressor rotor that swirl is R + ψ/2 at the inlet and R − ψ/2 at the exit.' : 'In a turbine rotor that swirl is ψ/2 − R at the inlet and ψ/2 + R at the exit.', plus ? `Add the two: that leaves ${wantR ? '2R' : 'ψ'}.` : `Subtract the two: that leaves ${wantR ? '2R' : 'ψ'}.`],
+    sense: comp ? 'Compressor stages lie near 0.2 to 0.5 in ψ and 0.4 to 0.8 in R.' : 'Turbine stages lie near 1 to 2.5 in ψ and 0.2 to 0.6 in R.' };
+};
 S['m2.angles'] = {
   title: 'Flow angles from φ, ψ and R', unit: 'm2', back: BACK,
-  gen: problems('m2.angles', ['comp', 'turb', 'vaneTurb', 'vaneComp'], (k, r) => {
+  gen: problems('m2.angles', ['comp', 'turb', 'vaneTurb', 'vaneComp', 'back'], (k, r, solo) => {
+    if (k === 'back') return back(r);
+    if (k === 'comp' && solo) return chain(r);
     const comp = /omp/.test(k);
     const phi = fix(span(r, 0.42, 0.68, 0.01), 2), psi = fix(comp ? span(r, 0.28, 0.44, 0.01) : span(r, 1.4, 1.95, 0.01), 2), R = fix(comp ? span(r, 0.5, 0.78, 0.01) : span(r, 0.3, 0.5, 0.01), 2);
     const giv = [['flow coefficient φ', phi, ''], ['loading ψ', psi, ''], ['reaction R', R, '']], st = `flow coefficient ${sig(phi)}, loading ${sig(psi)} and reaction ${sig(R)}`;
@@ -172,24 +210,24 @@ S['m2.angles'] = {
     const radT = a => [a * PI / 180, 'That is the angle in radians. Set the calculator to degrees.'];
     if (k === 'comp' || k === 'turb') {
       const t1 = (comp ? pl : mi) / phi, t2 = (comp ? mi : pl) / phi, b1 = at(t1), b2 = at(t2), T = comp ? b1 - b2 : b1 + b2;
-      return { m: comp ? 'comp' : 'turb', ctx: comp ? `A repeating compressor stage has ${st}. For its rotor, tan β₁ = (R + ψ/2)/φ and tan β₂ = (R − ψ/2)/φ, both on the same side of the axis. Through how many degrees does the rotor turn the flow?`
-          : `A repeating turbine stage has ${st}. For its rotor, tan β₁ = (ψ/2 − R)/φ and tan β₂ = (ψ/2 + R)/φ, on opposite sides of the axis. Through how many degrees does the rotor turn the flow?`,
+      return { m: comp ? 'comp' : 'turb', tri: { kind: 'angle', comp }, ctx: comp ? `A repeating compressor stage has ${st}. For its rotor, tan β₁ = (R + ψ/2)/φ and tan β₂ = (R − ψ/2)/φ, both on the same side of the axis. Through how many degrees does the rotor turn the flow?`
+          : `A repeating turbine stage has ${st}.${solo ? '' : ' For its rotor, tan β₁ = (ψ/2 − R)/φ and tan β₂ = (ψ/2 + R)/φ, on opposite sides of the axis.'} Through how many degrees does the rotor turn the flow?`,
         givens: giv,
         steps: [{ label: 'Inlet angle β₁', show: comp ? `tan⁻¹((${sig(R)} + ${sig(psi)}/2)/${sig(phi)})` : `tan⁻¹((${sig(psi)}/2 − ${sig(R)})/${sig(phi)})`, v: b1, unit: '°', tol: 0.4, traps: [radT(b1), [90 - b1, 'Angles are from the axial direction: the axial part, φ, goes below.']] },
           { label: 'Exit angle β₂', show: comp ? `tan⁻¹((${sig(R)} − ${sig(psi)}/2)/${sig(phi)})` : `tan⁻¹((${sig(psi)}/2 + ${sig(R)})/${sig(phi)})`, v: b2, unit: '°', tol: 0.4, traps: [radT(b2), [90 - b2, 'Angles are from the axial direction: the axial part, φ, goes below.']] },
           { label: 'Turning', show: `${sigz(b1, 4)}° ${comp ? '−' : '+'} ${sigz(b2, 4)}°`, v: T, unit: '°' }],
         ask: 'Turning', ans: T, unit: '°', tol: T >= 100 ? 1 : comp ? 0.3 : 0.5,   // 3 figures are whole degrees from 100° up
         traps: [...signed(comp ? b1 + b2 : b1 - b2, comp ? 'Both angles are on the same side of the axis: subtract them.' : 'The flow crosses the axis: add the two angles.'), radT(T), [b1, 'That is the inlet angle β₁. The turning needs the exit angle too.'], [b2, 'That is the exit angle β₂. The turning needs the inlet angle too.'], [comp ? at((R + psi) / phi) - at(Math.max(R - psi, 0) / phi) : at((psi - R) / phi) + at((psi + R) / phi), 'Use half the loading, ψ/2, in both formulas.'], [at(comp ? (pl - mi) / phi : (pl + mi) / phi), 'Find each angle first. You cannot combine the tangents and then take one angle.']],
-        hints: ['Find the two flow angles first, each from its tangent.', 'Halve ψ, combine it with R, then divide by φ. Then take the inverse tangent, in degrees.', comp ? 'Both angles are on the same side of the axis, so the turning is β₁ − β₂.' : 'The angles are on opposite sides of the axis, so the turning is β₁ + β₂.'],
+        hints: ['Find the two flow angles first, each from its tangent.', comp ? 'tan β₁ = (R + ψ/2)/φ and tan β₂ = (R − ψ/2)/φ. Take each inverse tangent in degrees.' : 'tan β₁ = (ψ/2 − R)/φ and tan β₂ = (ψ/2 + R)/φ. Take each inverse tangent in degrees.', comp ? 'Both angles are on the same side of the axis, so the turning is β₁ − β₂.' : 'The angles are on opposite sides of the axis, so the turning is β₁ + β₂.'],
         sense: comp ? 'Compressor rotors turn the flow by about 5 to 35°: the blades are gently curved.' : 'Turbine rotors turn the flow by about 75 to 130°: the blades are strongly curved.' };
     }
     const t = (1 - R + psi / 2) / phi, a = at(t);
-    return { m: 'vane', ctx: comp ? `A repeating compressor stage has ${st}. The swirl after the rotor, over U, is 1 − R + ψ/2. At what angle from the axis does the air reach the still vanes?` : `A repeating turbine stage has ${st}. The swirl after the nozzle vanes, over U, is 1 − R + ψ/2. At what angle from the axis must the vanes send the gas to the rotor?`,
+    return { m: 'vane', tri: { kind: 'angle', comp, vane: true }, ctx: comp ? `A repeating compressor stage has ${st}.${solo ? '' : ' The swirl after the rotor, over U, is 1 − R + ψ/2.'} At what angle from the axis does the air reach the still vanes?` : `A repeating turbine stage has ${st}.${solo ? '' : ' The swirl after the nozzle vanes, over U, is 1 − R + ψ/2.'} At what angle from the axis must the vanes send the gas to the rotor?`,
       givens: giv,
       steps: [{ label: 'Swirl over U', show: `1 − ${sig(R)} + ${sig(psi)}/2`, v: 1 - R + psi / 2, unit: '', traps: [[1 - R + psi, 'Use half the loading, ψ/2.'], ...signed(1 - R - psi / 2, 'Add ψ/2: this is the station with more swirl.')] }, { label: 'Tangent of the angle', show: `${sig(1 - R + psi / 2)} ÷ ${sig(phi)}`, v: t, unit: '', tol: rel(t, 0.015) }, { label: comp ? 'Angle α₂' : 'Angle α₁', show: `tan⁻¹(${sig(t)})`, v: a, unit: '°', traps: [radT(a)] }],
       ask: comp ? 'α₂' : 'α₁', ans: a, unit: '°', tol: 0.35,
       traps: [radT(a), [90 - a, 'Angles are from the axial direction: swirl on top, φ below.'], [at((1 - R + psi) / phi), 'Use half the loading, ψ/2.'], ...signed(at((1 - R - psi / 2) / phi), 'That is the other side of the rotor. Here the swirl is higher: add ψ/2.'), [at((R + psi / 2) / phi), 'That is an angle the moving blade sees. The still vanes need the swirl, 1 − R + ψ/2.']],
-      hints: ['An angle from the axis has the swirl on top of its tangent and the axial speed below.', 'Both are counted in blade speeds: the axial one is φ.', 'Divide 1 − R + ψ/2 by φ, then take the inverse tangent, in degrees.'],
+      hints: ['An angle from the axis has the swirl on top of its tangent and the axial speed below.', 'Both are counted in blade speeds: the axial one is φ, and the average swirl is 1 − R. The larger swirl is ψ/2 above the average.', 'Divide 1 − R + ψ/2 by φ, then take the inverse tangent, in degrees.'],
       sense: comp ? 'Air reaches compressor vanes at about 25 to 60° from the axis.' : 'Turbine nozzle vanes send the gas out at about 60 to 78°: very steeply, to give it a lot of swirl.' };
   })
 };
@@ -208,7 +246,7 @@ S['m2.size'] = {
           { label: 'Stages before rounding', show: `${sig(tot)} kJ/kg ÷ ${sig(one)} kJ/kg`, v: x, unit: 'stages', tol: rel(x, 0.015), traps: [[1 / x, 'Inverted: total work on top.']] }, { label: 'Whole stages', show: `round ${sig(x, 3)} up`, v: ans, unit: 'stages', tol: 0.01, traps: [[ans - 1, 'Round up: with fewer stages, each one would be loaded above the limit.']] }],
         ask: 'Fewest stages', ans, unit: 'stages', tol: 0.01,
         traps: [[ans - 1, 'Round up: with one stage fewer, each would be loaded above the limit.'], [x, 'You cannot build part of a stage. Round up to a whole number.'], [ans + 1, 'That works, but one stage fewer also stays within the limit.']],
-        hints: ['Find the most work one stage may do: turn ψ = Δh₀/U² round.', 'Divide the total work by the work of one stage, in the same units.', 'Round up to a whole stage: rounding down puts every stage above the limit.'],
+        hints: ['Find the most work one stage may do: rearrange ψ = Δh₀/U².', 'Divide the total work by the work of one stage, in the same units.', 'Round up to a whole stage: rounding down puts every stage above the limit.'],
         sense: lpt ? 'Low-pressure turbines have about 3 to 8 stages.' : 'High-pressure compressors have about 6 to 14 stages: each one may do only a little.' };
     }
     const comp = k === 'hpcU', dh = comp ? span(r, 34, 62, 0.5) : span(r, 220, 340, 1), psi = fix(comp ? span(r, 0.3, 0.42, 0.01) : span(r, 1.4, 1.9, 0.01), 2), U = Math.sqrt(dh * 1000 / psi);
@@ -218,13 +256,13 @@ S['m2.size'] = {
       steps: [{ label: 'U² = Δh₀/ψ', show: `${sig(dh * 1000, 6)} J/kg ÷ ${sig(psi)}`, v: U * U, unit: 'm²/s²', traps: [[dh / psi, 'Use J/kg: multiply the kJ by 1,000.']] }, { label: 'Blade speed U', show: `√(${sig(U * U, 6)} m²/s²)`, v: U, unit: 'm/s' }],
       ask: 'Blade speed U', ans: U, unit: 'm/s', tol: rel(U, 0.005),
       traps: [[U * U, 'That is U². Take the square root.'], [Math.sqrt(dh / psi), 'Use J/kg, not kJ/kg: multiply by 1,000.'], [Math.sqrt(dh * 1000 * psi), 'ψ = Δh₀/U², so U² = Δh₀/ψ: divide by ψ.'], [Math.sqrt(2 * dh * 1000 / psi), 'This course divides by U², not by ½U²: no factor of 2.']],
-      hints: ['Turn ψ = Δh₀/U² round to get U² on its own.', 'Turn the work into J/kg first, because J/kg is the same as m²/s².', 'Divide the work by the loading, then take the square root.'],
+      hints: ['Rearrange ψ = Δh₀/U² to get U² on its own.', 'Turn the work into J/kg first, because J/kg is the same as m²/s².', 'Divide the work by the loading, then take the square root.'],
       sense: comp ? 'Compressor blades move at about 270 to 470 m/s.' : 'Turbine blades move at about 330 to 510 m/s. Disc stress sets the upper end.' };
     const N = rpmFor(U, span(r, 0.32, 0.48, 0.01), 100), rad = U * 60 / (2 * PI * N);
     return { m: 'radius', ctx: `${job}, with a loading of ${sig(psi)}. The shaft turns at ${sig(N)} rpm. At what mean radius must its blades sit?`, givens: [['work Δh₀', dh, 'kJ/kg'], ['loading ψ', psi, ''], ['shaft speed N', N, 'rpm']],
       steps: [uStep, { label: 'Angle turned each second ω', show: `2π × ${sig(N)} rev/min ÷ 60 s/min`, v: 2 * PI * N / 60, unit: 'rad/s', tol: rel(2 * PI * N / 60, 0.012), traps: [[N / 60, 'That is turns per second. Multiply by 2π.'], [2 * PI * N, 'The shaft speed is per minute. Divide by 60.']] }, { label: 'Mean radius r = U/ω', show: `${sig(U)} m/s ÷ ${sig(2 * PI * N / 60)} rad/s`, v: rad, unit: 'm' }],
       ask: 'Mean radius r', ans: rad, unit: 'm', tol: rel(rad, 0.012),
-      traps: [[2 * rad, 'That is the mean diameter. The question asks for the radius.'], [2 * PI * rad, 'You divided by turns per second. One turn is 2π × the radius.'], [rad / 60, 'The shaft speed is per minute: divide it by 60.'], [rad * Math.sqrt(1 / 1000), 'Use J/kg, not kJ/kg: multiply by 1,000.'], [rad * psi, 'ψ = Δh₀/U², so U² = Δh₀/ψ: divide by ψ.']],
+      traps: [[2 * rad, 'That is the mean diameter. The question asks for the radius.'], [2 * PI * rad, 'You divided by turns per second. One turn is 2π × the radius.'], [rad / 60, 'The shaft speed is per minute: divide it by 60.'], [U / N, 'The shaft speed is in rev/min. Multiply it by 2π and divide by 60 to get ω, then r = U/ω.'], [rad * Math.sqrt(1 / 1000), 'Use J/kg, not kJ/kg: multiply by 1,000.'], [rad * psi, 'ψ = Δh₀/U², so U² = Δh₀/ψ: divide by ψ.']],
       hints: ['Find the blade speed first: U² is the work over the loading.', 'Then use U = ωr, with ω in radians per second.', 'Take √(work in J/kg ÷ ψ), then divide it by 2π × rpm ÷ 60.'],
       sense: 'High-pressure turbines of large engines have a mean radius of about 0.3 to 0.55 m.' };
   })
@@ -267,6 +305,9 @@ S['m2.derive'] = {
       { m: 'sub', ctx: 'In a compressor rotor, tan β₁ = (R + ψ/2)/φ and tan β₂ = (R − ψ/2)/φ. Write the reaction R using φ and the two tangents.', ask: 'R =', expr: 'phi*(t1 + t2)/2', vars: vs('phi', 't1', 't2'),
         traps: [['phi*(t1 - t2)/2', 'The difference gives the loading. Add the lines to keep R.'], ['phi*(t1 + t2)', 'Adding gives 2R/φ: halve it.'], ['(t1 + t2)/(2*phi)', 'Multiply by φ to clear it from below the line.']], hints: ['Which combination of the two lines makes ψ cancel?', 'Add the two lines. R appears twice.', 'Multiply by φ, then halve.'],
         work: ['tan β₁ + tan β₂ = (R + ψ/2 + R − ψ/2)/φ', '= 2R/φ', 'R = φ(tan β₁ + tan β₂)/2'], show: 'R = φ(tan β₁ + tan β₂)/2' },
+      { m: 'sub', ctx: 'Air reaches a compressor rotor without swirl. It leaves at the angle β₂ from the axis, as the blade sees it. The axial speed is Cx and the blade speed is U. Start from Euler’s equation, Δh₀ = U × Vθ₂. Write the loading ψ using φ and tan β₂.', ask: 'ψ =', expr: '1 - phi*t2', vars: vs('phi', 't2'),
+        traps: [['phi*t2', 'That is the swirl the blade still sees, over U. The air’s own swirl is the rest: take it from 1.'], ['1 + phi*t2', 'The blade moves faster than the air swirls: subtract.'], ['1 - t2/phi', 'tan β₂ = (U − Vθ₂)/Cx. Multiply it by Cx, and Cx/U is φ.'], ['1 - t2', 'Count the axial speed too: the swirl the blade sees is Cx × tan β₂.']], hints: ['Divide Euler’s equation by U²: ψ is Vθ₂ over U.', 'Draw the exit triangle. The blade sees U − Vθ₂ of swirl, and tan β₂ = (U − Vθ₂)/Cx.', 'So Vθ₂ = U − Cx × tan β₂. Divide by U.'],
+        work: ['Δh₀ = U × Vθ₂, so ψ = Δh₀/U² = Vθ₂/U', 'Exit triangle: tan β₂ = (U − Vθ₂)/Cx', 'Vθ₂ = U − Cx tan β₂', 'Divide by U: ψ = 1 − φ tan β₂'], show: 'ψ = 1 − φ tan β₂: with more axial flow, the same blade does less work.' },
       { m: 'solve', ctx: 'A turbine stage takes the swirl from Vθ₁ to Vθ₂, and its loading is ψ = (Vθ₁ − Vθ₂)/U. Write the swirl that leaves, Vθ₂, using Vθ₁, ψ and U.', ask: 'Vθ₂ =', expr: 'V1 - psi*U', vars: { V1: [400, 900], psi: [0.8, 2.2], U: [300, 500] },
         traps: [['psi*U - V1', 'Order: the swirl falls in a turbine, so take ψU away from Vθ₁.'], ['V1 + psi*U', 'A turbine takes swirl out of the gas: subtract.'], ['V1 - psi/U', 'Multiply both sides by U first: the change in swirl is ψ × U.'], ['V1 - psi', 'ψ is counted in blade speeds: multiply it by U.']], hints: ['Multiply both sides by U to get the change in swirl.', 'The change is the swirl in minus the swirl out.', 'Move the swirl out to one side on its own, and watch its sign.'],
         work: ['ψ = (Vθ₁ − Vθ₂)/U', 'Multiply by U: ψU = Vθ₁ − Vθ₂', 'Vθ₂ = Vθ₁ − ψU'], show: 'Vθ₂ = Vθ₁ − ψU. A negative value means the gas leaves against the rotation.' }
