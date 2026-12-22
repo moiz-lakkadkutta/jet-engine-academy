@@ -763,6 +763,27 @@ for (const n of [4, 7]) {
   ok('k3 3: Practise, a thrust formula never gets m1\'s P/ṁ note, and "Vo" for V₀ is named', !/P\/ṁ/.test(f.t) && /V₀ ends in a zero, not the letter o/.test(f.t), f.t);
   await ctx.close(); }
 
+/* (j) judging and mastery (player batch 2, lane J), through the real practice forms on fixture/j-practice.html */
+{ const { page, ctx, errors } = await (async () => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + 'docs/lessons/player/test/fixture/j-practice.html'); return { page, ctx, errors }; })();
+  const say = async (v, form = 'form.final') => { await page.fill(`${form} input`, v); await page.click(`${form} button[type=submit]`); await page.waitForTimeout(30); return page.evaluate(() => { const f = document.querySelector('.item .fb'), go = document.querySelector('.item > .go'); return { t: f.hidden ? '' : f.textContent.trim(), bad: f.classList.contains('bad'), over: !go.hidden }; }); };
+  const step = i => `.chain li[data-i="${i}"] form`, num = (ans, x = {}) => ({ steps: [{ label: 'First', show: 'x', v: 85.2, unit: 'K' }, { label: 'Last', show: 'y', v: ans, unit: x.unit ?? 'kJ/kg' }], ask: 'w', ans, unit: 'kJ/kg', tol: Math.abs(ans) * 0.002, traps: [], ...x });
+  const play = (P, stage, more) => page.evaluate(([P, s, m]) => window.play(P, s, m), [P, stage, more]);
+  const few = (f, n) => !f.bad && !f.over && /^Close: /.test(f.t) && f.t.includes(`${n} significant figure`) && /Not counted as wrong/.test(f.t);
+  /* J2: a correct rounding with too few figures gets the free reminder in every box, before any slip message or miss */
+  for (const [ans, typed, n, traps, why] of [[-0.2314, '-0.23', 2, [[-0.2296, 'A slip.']], ''], [0.8462, '0.85', 2, [[0.8508, 'A slip.']], ''], [57.4, '57', 2, [[57.1, 'You used cp = 1.']], ''], [44.9, '45', 2, [[45.04, 'You used cp = 1.']], ' (never "You used cp = 1")'], [188.2, '190', 2, [[189.1, 'Divide, do not multiply.']], ''], [0.649352, '0.6', 1, [], ''], [2177.66, '2000', 1, [[1990, 'You took litres from kilograms.']], ''], [-0.135, '-0.14', 2, [], ' (a half, below zero)']]) {
+    await play(num(ans, { traps }), 2); let f = await say(typed); ok(`j2: on your own, ${typed} for ${ans} is a free reminder${why}`, few(f, n), f.t);
+    f = await say(String(+ans.toPrecision(3))); ok(`j2: then ${ans} to 3 figures is right, and still clean`, f.over && /near answer was not counted as wrong/.test(f.t), f.t);
+    await play(num(ans, { traps: [], steps: [{ label: 'First', show: 'x', v: ans, unit: 'kJ/kg', traps }, { label: 'Last', show: 'y', v: 10, unit: 'K' }], ans: 10, unit: 'K' }), 1); f = await say(typed, step(0)); const within = Math.abs(+typed - ans) <= Math.abs(ans) * 0.01;
+    ok(`j2: in a guided step, ${typed} for ${ans} too`, few(f, n) || within && !f.bad, f.t);
+    await page.evaluate(P => window.check(P), num(ans, { traps })); f = await say(typed); ok(`j2: in a check or a review, ${typed} for ${ans} too`, few(f, n), f.t); }
+  { await play(num(9.876, { steps: [{ label: 'Ratio', show: 'x', v: 1.04716, unit: '', tol4: true, traps: [[1.0509, 'You left out η.']] }, { label: 'Last', show: 'y', v: 9.876, unit: 'K' }] }), 1); const f = await say('1.05', step(0)); ok('j2: 1.05 where the box needs 4 decimals is a free note, not the slip near it', !f.bad && /^Close: that is the answer rounded/.test(f.t), f.t); }
+  /* and nothing that is not a correct rounding gets it: a slip stays that slip, a wrong number a miss */
+  for (const [ans, typed, traps, want] of [[57.4, '56', [[56.1, 'A slip.']], /A slip/], [173, '100', [], /Not yet/], [44.9, '46', [], /Not yet/], [0.8462, '0.8508', [[0.8508, 'A slip.']], /A slip/], [0.7068, '0.7000', [[0.69999, 'λ left out.']], /λ left out/]]) { await play(num(ans, { traps, tol: 1e-5 }), 2); const f = await say(typed); ok(`j2: ${typed} for ${ans} is still marked (${want.source})`, f.bad && want.test(f.t), f.t); }
+  /* a right value that only lacks its zero costs nothing, however often */
+  { await play({ ...num(0.54), steps: [{ label: 'First', show: 'x', v: 0.38004, unit: 'K' }, { label: 'Last', show: 'y', v: 0.54004, unit: 'kJ/kg' }], ans: 0.54004, tol: 0.002 }, 1); let f = await say('0.38', step(0)); ok('j2: 0.38 for 0.380 is the free reminder', few(f, 2), f.t); await say('0.380', step(0)); f = await say('0.54', step(1)); ok('j2: a second missing zero is still not counted', few(f, 2) && !/second close note/.test(f.t), f.t); f = await say('0.540', step(1)); ok('j2: and the answer is still clean', f.over && !/does not count as clean/.test(f.t) && /Clean/.test(f.t), f.t); }
+  ok('j: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close(); }
+
 /* (i) real lessons load clean and step through every step */
 for (const url of ['modules/05-turbomachinery/lessons/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
   const { page, ctx, errors } = await open(url);
