@@ -30,6 +30,7 @@
   .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
   @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
   .item.design ul.facts{margin:0 0 var(--sp-3);padding-left:1.2em;line-height:1.5}.item.design ul.facts li{margin-bottom:var(--sp-1)}
+  .item.design h3{font-size:var(--fs-body);font-weight:600;line-height:1.4;margin:var(--sp-3) 0 var(--sp-2);color:var(--s-ink)}
   .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
   .item.design .fm{white-space:nowrap}.item.design .fm sub{font-size:.86em;line-height:0;vertical-align:-.28em}
   .item.design input[type=range]{accent-color:var(--s-ink)}
@@ -65,6 +66,7 @@
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
 <script src="../../../../kit/reference/reference.js"></script>
 <script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js'); JetLessonPaths.loadUnit('modules/02-thermofluids/lessons/t1/skills.js');</script>
+<script src="formula.js"></script>
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
 <script src="calc.js"></script>
@@ -217,7 +219,7 @@
   const STEP = 10, LO = 330, HI = 780, ANS = T.Tbest, TX = T.A.TEXH, TO = T.A.TOUT, K0 = T.K0;
   const model = t => ({ svg: PIC.doModel(t), summary: `the boiler catches ${f(T.caught(t))} kJ/kg, and ${f(100 * T.share(t), 1)} % of it can be work: ${f(T.won(t), 1)} kJ/kg.`,
     rows: [['Heat caught', f(T.caught(t), 1), 'kJ/kg'], ['Share kept, 1 − <span class="fm">T<sub>0</sub> ÷ T<sub>b</sub></span>', f(100 * T.share(t), 1), '%'], ['Work won back', f(T.won(t), 1), 'kJ/kg']] });
-  const brief = `<strong>A power station’s exhaust runs a second engine. Which boiler temperature, Tb, wins back the most work?</strong></p><ul class="facts"><li>The exhaust is at <strong>${f(TX)} K</strong>, the outside air at <strong>${f(TO, 2)} K</strong> (assumed for this task).</li><li>The exhaust heats the boiler, and can cool only to Tb. Each kilogram gives <strong>cp(${f(TX)} − Tb)</strong> of heat, with cp = ${f(T.cph)} J/(kg·K).</li><li>A perfect engine takes that heat in at Tb and gives its waste heat to the outside air.</li></ul><p class="ctx">Predict first. Then check it by hand, and test it on the live model.`;
+  const brief = `<h3>Which boiler temperature, Tb, wins back the most work?</h3><p class="ctx">A power station’s exhaust runs a second engine.</p><ul class="facts"><li>The exhaust is at <strong>${f(TX)} K</strong>, the outside air at <strong>${f(TO, 2)} K</strong> (assumed for this task).</li><li>The exhaust heats the boiler, and can cool only to Tb. Each kilogram gives <strong>cp(${f(TX)} − Tb)</strong> of heat, with cp = ${f(T.cph)} J/(kg·K).</li><li>A perfect engine takes that heat in at Tb and gives its waste heat to the outside air.</li></ul><p class="ctx">Predict first. Then check it by hand, and test it on the live model.</p>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
   let doEnd = null;
@@ -226,10 +228,11 @@
   const design = el => {
     doEnd = endHTML;
     el.innerHTML = `<div class="item design">
-      <p class="ctx">${brief}</p>
+      ${brief}
       <form class="num-row predict"><label for="dpred">Your prediction of the best Tb =</label> <input id="dpred" inputmode="decimal" aria-describedby="dfbp"> <span>K</span> <button class="btn primary" type="submit">Save my prediction</button></form>
       <div class="fbp" id="dfbp" aria-live="polite"></div>
       <div class="model" hidden>
+        <h3>Test it on the model</h3>
         <div class="slider"><label for="dsl">Boiler temperature Tb</label> <button type="button" class="mini" data-d="-10" aria-label="100 K cooler">−100</button><button type="button" class="mini" data-d="-1" aria-label="10 K cooler">−10</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="${STEP}" value="${LO}"><button type="button" class="mini" data-d="1" aria-label="10 K hotter">+10</button><button type="button" class="mini" data-d="10" aria-label="100 K hotter">+100</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum" aria-live="polite"></p>
@@ -253,11 +256,12 @@
     LP.escClose(el);
     /* one graded hand step: a labelled box, the right value, the named mistakes, and what to do next */
     const hand = o => { const fm = document.createElement('form'); fm.className = 'num-row ' + o.id; fm.innerHTML = `<label for="${o.id}">${o.label}</label> <input id="${o.id}" inputmode="decimal" aria-describedby="${o.id}fb"> <span>${o.unit}</span> <button class="btn primary" type="submit">Check</button>`;
-      const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); q('.fbp').append(fm, p, calc);
+      const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); const hd = document.createElement('h3'); hd.textContent = o.title; q('.fbp').append(hd, fm, p, calc);
       const cp_ = calc.querySelector('.calc'), cb = calc.querySelector('.tool'), show = on => { cp_.hidden = !on; cb.setAttribute('aria-expanded', String(on)); if (on) LP.calcPanel(cp_, calcSt, { vals: o.vals }, fm.querySelector('input')); };   // the player's calculator, filled for this box
       calc.hidden = false; show(!cp_.hidden); cb.onclick = () => { show(cp_.hidden); if (!cp_.hidden) cp_.querySelector('input').focus(); };
       fm.onsubmit = e => { e.preventDefault(); const x = read(fm.querySelector('input').value), near = v => Math.abs(x - v) <= o.tol;
         if (!Number.isFinite(x)) { p.textContent = `Type a number in ${o.unit} first.`; return; }
+        if (near(o.v) && (fm.querySelector('input').value.match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '').length < 3 && Math.abs(x - o.v) > 1e-9 * o.v) { p.textContent = 'Close: that is the answer rounded. Give 3 figures. Not counted as wrong.'; return; }   // the same rule as Watch and Practise
         if (near(o.v)) { lock(fm); p.innerHTML = `<strong>Right.</strong> ${o.good}`; o.next(); return; }
         const tr = o.traps.find(([v]) => near(v)); p.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : Math.abs(x - o.v) <= 0.03 * o.v ? 'Close: you rounded too early along the way. Keep 4 figures in every step, then round the answer.' : o.hint}`; fm.querySelector('input').select(); };
       fm.querySelector('input').focus(); };
@@ -269,10 +273,10 @@
       const h = T.handAt(v), H = T.handBoiler(h), c = H.heat.v, w = H.work.v, moved = h !== v;   // calc.js: at some temperatures a wrong method gives the right number, so the check moves to a boiler where none does
       const say = (q, m) => Object.entries(q.wrong).map(([k, x]) => [x, m[k]]);
       no(`<p><strong>Prediction saved: ${f(v)} K.</strong> ${moved ? `At ${f(v)} K a wrong method can give the right number by chance. So check a boiler at ${f(h)} K by hand: how much work would it win?` : 'Now check it by hand: how much work would it win?'}</p>`);
-      hand({ id: 'dheat', label: `<strong>First, the heat.</strong> With the boiler at ${f(h)} K, how much heat does each kilogram of exhaust give it? The exhaust starts at ${f(TX)} K, and cp = ${f(T.cph)} J/(kg·K). Give 3 figures.`, unit: 'kJ/kg', v: c, tol: H.heat.tol, vals: [['cp', T.cph, 'J/(kg·K)'], ['exhaust', TX, 'K'], ['Tb', h, 'K']],
+      hand({ id: 'dheat', title: 'First, the heat', label: `With the boiler at ${f(h)} K, how much heat does each kilogram of exhaust give it? The exhaust starts at ${f(TX)} K, and cp = ${f(T.cph)} J/(kg·K). Give 3 figures.`, unit: 'kJ/kg', v: c, tol: H.heat.tol, vals: [['cp', T.cph, 'J/(kg·K)'], ['exhaust', TX, 'K'], ['Tb', h, 'K']],
         traps: say(H.heat, { joules: 'That is in J/kg. Divide by 1,000 for kJ/kg.', boiler: `Use the exhaust’s fall in temperature, ${f(TX)} − Tb, not the boiler’s temperature.`, outside: `That is from the boiler down to the outside air. The exhaust cools from ${f(TX)} K to the boiler’s temperature.`, all: 'That is all the way down to the outside air. The exhaust can cool only as far as the boiler.', coldcp: `That used cold air’s cp. Hot exhaust has cp = ${f(T.cph)} J/(kg·K).`, fall: 'That is the fall in temperature. Multiply it by cp.' }),
         hint: `Heat = cp(${f(TX)} − Tb), then ÷ 1,000 for kJ/kg.`, good: `Each kilogram gives ${f(c, 1)} kJ.`,
-        next: () => hand({ id: 'dwork', label: `<strong>Then, the work.</strong> At most, how much of that heat can the second engine turn into work? The outside air is at ${f(TO, 2)} K. Give 3 figures.`, unit: 'kJ/kg', v: w, tol: H.work.tol, vals: [['heat', +c.toPrecision(4), 'kJ/kg'], ['Tb', h, 'K'], ['outside', TO, 'K']],
+        next: () => hand({ id: 'dwork', title: 'Then, the work', label: `At most, how much of that heat can the second engine turn into work? The outside air is at ${f(TO, 2)} K. Give 3 figures.`, unit: 'kJ/kg', v: w, tol: H.work.tol, vals: [['heat', +c.toPrecision(4), 'kJ/kg'], ['Tb', h, 'K'], ['outside', TO, 'K']],
           traps: say(H.work, { rejected: 'That is the heat that must leave. The rest is the work.', exhaust: `The engine takes its heat in at the boiler’s temperature, not at ${f(TX)} K. Use Tb as the hot side.`, celsius: 'That used °C. The ceiling needs kelvin.', percent: 'That is the share, in %. Multiply it by the heat.', share: 'That is the share. Multiply it by the heat.', joules: 'That is in J/kg. Divide by 1,000 for kJ/kg.', coldside: 'Divide by the hot temperature: the share is 1 − Tc/Th.' }),
           hint: `Work = heat × (1 − Tc/Th). The hot side is the boiler, ${f(h)} K; the cold side is the outside air, ${f(TO, 2)} K.`,
           good: `${moved ? `A boiler at ${f(h)} K wins ${f(w, 1)} kJ/kg, and your own ${f(v)} K would win ${f(T.won(v), 1)}. Both are` : `Your boiler wins ${f(w, 1)} kJ/kg,`} less than the heat it takes in, as the second law demands. Is there a better temperature? The model starts near your prediction: move the boiler and watch the work.`,
@@ -288,7 +292,7 @@
         const w = q('.whyq'); w.hidden = false;
         const ex = { q: `Above ${f(ANS)} K, the work falls again. Why is a hotter boiler not better?`, ans: 2, choices: ['Above the best point, the share that becomes work falls again', 'A hotter boiler sends more waste heat to the outside air', 'The exhaust can cool only to the boiler’s temperature, so a hotter boiler catches less heat'],
           whyNot: ['The share keeps growing: 1 − T₀ ÷ Tb is larger for every hotter boiler. Look at the other number that makes the work.', 'It sends less. The waste heat is the heat caught × T₀ ÷ Tb, and a hotter boiler makes both of those smaller. Look at what goes in.', ''] };
-        w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
+        w.innerHTML = `<h3 id="whyq">${ex.q}</h3><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
         w.querySelectorAll('button').forEach(b => b.onclick = () => {
           if (b.getAttribute('aria-disabled') === 'true') return;
           if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; const fw = w.querySelector('.fbw'); fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.tabIndex = -1; fw.focus(); return; }

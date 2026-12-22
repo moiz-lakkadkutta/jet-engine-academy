@@ -126,7 +126,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 
 ### Status of round 1’s findings
 
-36 fixed · 29 kit change requests (shared code or another unit) · 1 kept. The wording still needs the owner’s sign-off.
+44 fixed · 14 kit change requests (shared code or another unit) · 7 not on the built page · 1 kept. The testers saw the authored page. Shared-page findings were checked again on the built page, at the tester’s own screen size. The wording still needs the owner’s sign-off.
 
 | # | Status | What was done, or why not |
 |---|---|---|
@@ -137,20 +137,20 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 5 | fixed | Text only. Reversible, adiabatic and isentropic are named in step 12 and in the symbols; Clausius and Kelvin–Planck are in the symbols; isentropic efficiency is named as a later unit. No T-s diagram: the round rule is "fix, don’t add", and the two bars already carry the idea. |
 | 6 | fixed | Step 3 now says aloud why a second quantity is needed and what entropy measures, before the division in step 4. |
 | 7 | fixed | Step 10: the two bars and the words "warming − squeezing" come first. The formula appears only after cp, ln and R are said in plain words. |
-| 8 | kit | Caption area. |
+| 8 | kit | Built page, 1280×800: step 4 shows whole. Step 9 hides 1 of 4 lines, step 10 hides 2 of 5; an arrow shows there is more. |
 | 9 | fixed | Same fix as #6. |
 | 10 | kit | Progress circles and counts. |
-| 11 | kit | Formula keypad. |
+| 11 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
 | 12 | kit | Check summary. |
-| 13 | kit | Formula keypad. |
-| 14 | kit | Control bar on phones. |
+| 13 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 14 | not on the built page | 390×844: the controls sit in the sheet and cover nothing. Long captions: see #31. |
 | 15 | fixed | First sitting suggested, as #2. The ladder itself is shared code. |
 | 16 | kit | The t1 skill: for unit t1. |
 | 17 | fixed | The box is labelled "between 0 and 1", and 85 has its own message. Typing "85%" meets the shared unit check first: making that a free reminder is a kit request. |
 | 18 | fixed | Step 9 and its "Explain again": about a seventh of the heat must leave, and only the temperatures change that share. Better design saves fuel. |
 | 19 | fixed | Total values are named in step 11 "Explain again" and in the symbols. |
-| 20 | kit | Headings in question cards. |
-| 21 | kit | Formula keypad. |
+| 20 | kit | Still there in Practise: no heading for the skill or question. In the Do it was ours, now fixed: each step is a heading. |
+| 21 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. 8 to 15 keys now, each needed. |
 | 22 | kit | Count after a worked solution. |
 | 23 | fixed | The reason is no longer given before it is asked for, also not in the "too hot" replies. New, closer wrong choices. |
 | 24 | fixed | Renamed "Rearrange the second-law formulas". The skill id stays. |
@@ -159,40 +159,40 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 27 | kept | Later improvement: one exam-style problem in several parts. No new problems in a fix round. Isentropic efficiency is named as a later unit. |
 | 28 | fixed | Step 13 "Explain again": the extra warmth holds more than is lost, and part of it can still do work, because it sits above the outside temperature. |
 | 29 | fixed | Pressure term: as #25. The square root is said to come from calculus, where the slope of the work is zero. |
-| 30 | kit | Question cards on phones. |
-| 31 | kit | Caption area. |
-| 32 | kit | Formula keypad. |
+| 30 | not on the built page | 390×844: every answer and box is in view when a question opens, with nothing over it. At step 7 the tools row is just below; the sheet scrolls. |
+| 31 | kit | Still there at 390×844: 3 lines show of 8 (step 4), 10 (step 9) and 12 (step 10). An arrow shows there is more, and the box follows the voice. |
+| 32 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
 | 33 | fixed | Both openings cut to the one or two rules needed. |
 | 34 | fixed | Step 4 says kelvin is degrees Celsius plus 273, and the picture shows 80 °C and 20 °C. |
 | 35 | fixed | Same fix as #1. |
 | 36 | fixed | The box says "out ÷ in", so −1.31 is right. The turned ratio has its own message. |
-| 37 | kit | Question card at 1280×800. |
-| 38 | kit | Caption area. |
+| 37 | not on the built page | 1280×800: all three answers and the hint are in view. |
+| 38 | kit | As #8: still there at step 9, at 1280×800. |
 | 39 | kit | Progress circles. First sitting suggested, as #2. |
 | 40 | fixed | The question first, then three short facts. |
 | 41 | fixed | Step 13 says the numbers are for the air sent round the core. |
-| 42 | fixed | "Give 3 figures" stands in the question at step 8 and in both hand boxes. Step 11 asks for 4 in the terms. |
+| 42 | fixed | One rule: 3 figures everywhere. Steps 8 and 11 and both hand boxes in the Do say so, and 2 figures get a free reminder in all of them, so 68 is held back like 3.9. |
 | 43 | fixed | "Largest share that can become work". |
 | 44 | fixed | "The jet engine ESN 011". |
 | 45 | fixed | The Do’s ending names the pinch. |
-| 46 | kit | Caption area. |
+| 46 | not on the built page | 1440×900: steps 4 and 9 show whole. Step 10, longer since this round, hides 1 of 4 lines. |
 | 47 | fixed | Combustion is explained as the largest loss, in step 13 "Explain again". |
 | 48 | fixed | Both terms show the same number of decimals. |
-| 49 | kit | Formula keypad. |
-| 50 | kit | Reminder message. |
+| 49 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 50 | kit | The note is announced now (role=status). At 1280×800 its second line still touches the first answer’s focus ring. |
 | 51 | kit | Names of answer boxes. |
-| 52 | kit | Caption strength. |
-| 53 | kit | Pause for a moving picture. |
-| 54 | kit | Slider row at 200 % zoom. |
+| 52 | not on the built page | Before it is spoken, the caption is drawn at full opacity in light grey, 16 to 18 px. |
+| 53 | kit | In the Watch the moving parts stop by themselves within 15 s. On the unit’s home they keep moving, with no pause control. |
+| 54 | not on the built page | 640×400 (200 % zoom): the slider has its own row, with the four buttons together below it and the temperature above. |
 | 55 | fixed | Step 4 "Explain again" says why we divide, and that it holds at a steady temperature. |
 | 56 | fixed | The intro says the Watch showed it after the perfect-fan question. |
-| 57 | kit | Formula keypad. |
+| 57 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
 | 58 | fixed | Same fix as #47. |
-| 59 | kit | Formula keypad. |
-| 60 | kit | Caption area. |
+| 59 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 60 | kit | 1366×768: step 4 shows whole. Steps 9 and 10 each hide 1 of 4 lines, with an arrow. |
 | 61 | fixed | Same fix as #41. |
-| 62 | kit | Chapter tab on phones. |
+| 62 | not on the built page | 390×844: chapters are a list, and all four names are whole. |
 | 63 | fixed | Called a shortcut that takes calculus. |
 | 64 | fixed | Same fix as #7: ln is said to be a calculator key. |
-| 65 | kit | Formula keypad. |
+| 65 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
 | 66 | fixed | The player’s own Calculator, with this step’s numbers, now stands under both hand boxes. |

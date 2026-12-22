@@ -7,7 +7,8 @@
    (b) raw problems, before the runtime's wrap() filters them: no named mistake equals an answer or fits inside its tolerance;
    (c) t2.derive: every other correct way to write each formula is accepted, and no named mistake is the right formula;
    (d) every multi-step skill says "Keep 4 figures" before the first answer;
-   (e) the design task's hand boxes accept the same rounding. */
+   (e) the design task's hand boxes accept the same rounding;
+   (f) the right answer rounded to 3 figures passes in every box: answers, steps, the Do and the Watch's number questions. */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
@@ -48,6 +49,8 @@ for (const [id, list] of Object.entries(ROUTES)) {
   if (!/Keep 4 figures/.test(c.JetSkills[id].intro)) bad(`${id}: the text before the first problem does not say "Keep 4 figures"`);
   for (let n = 0; n < N; n++) {
     const p = c.JetSkills[id].gen(rnd(n * 104729 + 7), {}), i = +p.variant.split(':')[1];
+    checks++; const as3 = F(3); if (Math.abs(as3(p.ans) - p.ans) > p.tol) bad(`${p.variant}: the right answer to 3 figures is refused`);   // (f)
+    p.steps.forEach(s => { if (Math.abs(as3(s.v) - s.v) > stepTol(s)) bad(`${p.variant} · box "${s.label}": the right value to 3 figures is refused`); });
     for (const [mode, q, k, typed] of MODES) {
       if (k === 273 && !p.givens.some(g => g[2] === '°C')) continue;
       const g = p.givens.map(x => x[2] === '°C' && list[i] !== turbo ? x[1] + k : x[2] === 'kW' && list[i] === heat ? x[1] * 1e3 : x[1]), r = list[i](g, q, k), three = mode[0] === '3';
@@ -76,8 +79,11 @@ if (seen.size !== Object.keys(FORMS).length) bad(`t2.derive: ${seen.size} formul
 /* (e) the design task's two hand boxes, at every whole temperature a learner can predict */
 for (const f of ['modules/02-thermofluids/lessons/t2/calc.js']) vm.runInContext(readFileSync(ROOT + f, 'utf8'), c);
 { const T = c.T2, TX = T.A.TEXH, TO = T.A.TOUT; for (let v = Math.ceil(T.LOW) + 1; v < T.HIGH; v++) { const h = T.handAt(v), H = T.handBoiler(h);
+  for (const k of ['heat', 'work']) { checks++; if (Math.abs(F(3)(H[k].v) - H[k].v) > H[k].tol) bad(`design task: the right ${k} to 3 figures is refused`); }
   for (const [mode, q] of [['full precision', x => x], ['4 figures', F(4)], ['3 figures', F(3)]]) { const H1 = q(T.cph * (TX - h) / 1000), sh = q(TO / h);
     for (const w of [H1 * q(1 - sh), H1 - q(H1 * sh), H1 * q((h - TO) / h)]) { checks++; const x = q(w), miss = Math.abs(x - H.work.v) > H.work.tol; if (miss && (mode[0] !== '3' || Math.abs(x - H.work.v) > 0.03 * H.work.v || Object.values(H.work.wrong).some(y => Math.abs(x - y) <= H.work.tol))) bad(`design task · ${mode}: a correct work is refused, or not told to keep 4 figures`); } checks++; if (Math.abs(H1 - H.heat.v) > H.heat.tol) bad(`design task · ${mode}: a correct heat is refused`); } } }
+/* (f) the Watch, against the tolerances written in lesson.js */
+{ c.T2P = new Proxy({}, { get: () => '' }); vm.runInContext(readFileSync(new URL('../lesson.js', import.meta.url), 'utf8'), c); let seenQ = 0; c.LESSON.steps.forEach((s, i) => { if (!s.ask || s.ask.num === undefined) return; seenQ++; checks++; if (Math.abs(F(3)(s.ask.num) - s.ask.num) > s.ask.tol) bad(`Watch step ${i + 1}: the right answer to 3 figures is refused`); if (!/3 figures|answer to 3/.test(s.ask.q)) bad(`Watch step ${i + 1}: the question does not say 3 figures`); }); if (seenQ !== 2) bad(`Watch: ${seenQ} number questions found, 2 expected`); }
 for (const [k, o] of Object.entries(tally)) if (o.miss) console.log(`     ${k.padEnd(36)} ${(100 * o.miss / o.n).toFixed(1).padStart(5)} % get the "Keep 4 figures" reply`);
 if (noExp) console.log('note t2.derive: the formula box does not read exp( … ); the course writes powers');
 for (const [m, n] of Object.entries(fails)) console.log(`FAIL ${m} (${n} times)`);
