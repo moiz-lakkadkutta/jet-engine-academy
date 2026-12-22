@@ -47,6 +47,8 @@ const SPEAK = [
 ];
 const spoken = t => SPEAK.reduce((s, [a, b]) => s.replace(a, b), t);
 const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map(x => x.trim()).filter(Boolean);
+/* a board term as a screen reader says it: no markup */
+LP.boardText = t => t.replace(/<sup>(.*?)<\/sup>/g, ' to the power $1').replace(/<sub>(.*?)<\/sub>/g, ' $1').replace(/<\/?[a-z][^>]*>/gi, '');
 LP.spoken = spoken; LP.sentences = sentences;   // check.mjs counts a step's sentences against its picture cues; docs/lessons/voice/build-voice.mjs makes one clip per spoken sentence
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -229,13 +231,12 @@ LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b 
 LP.normFormula = normFormula;
 /* a small t2, t₂ or t_2 is the temperature T₂ where the question has temperatures T₁, T₂ … and no tan β of its own (phones type small letters here); a typed tan β₂ stays itself */
 const bigT = (src, vars) => { const n = Object.keys(vars || {}); return n.some(v => /^T\d$/.test(v)) && !n.some(v => /^t\d$/.test(v)) ? String(src).replace(/(?<![A-Za-z])t_?([0-9₀-₉])(?![0-9₀-₉])/g, 'T$1') : src; };
+/* the points a formula is tested at: each variable spread over its own range [lo, hi] */
+LP.testValues = (vars, n) => [...Array(n).keys()].map(i => Object.fromEntries(Object.entries(vars).map(([k, [lo, hi]], j) => [k, lo + (hi - lo) * (((Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1)])));
 function sameFormula(a, b, vars) {
   a = String(a).includes('=') ? String(a).split('=').pop() : a;   // "Vθ₂ = …": compare the right-hand side
   a = normFormula(bigT(a, vars)); b = normFormula(b);
-  const names = Object.keys(vars);
-
-  for (let i = 0; i < 6; i++) {
-    const v = {}; names.forEach((n, j) => { const [lo, hi] = vars[n]; v[n] = lo + (hi - lo) * ((Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1; });
+  for (const v of LP.testValues(vars, 6)) {
     const x = calcEval(a, 0, v), y = calcEval(b, 0, v);
     if (!Number.isFinite(x) || Math.abs(x - y) > 1e-6 * Math.max(1, Math.abs(y))) return false;
   }
@@ -269,6 +270,8 @@ LP.formulaHint = (src, ask) => {
   return null;
 };
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */
+/* [value, message, { soft: true }]: a message that is not a mistake's name ("keep 4 figures"); practice.js only gives it instead of a plain miss */
+LP.isSoft = t => !!(t[2] && t[2].soft);
 LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= Math.max(tol, Math.abs(t[0]) * 0.01) && d < bd) { best = t; bd = d; } } return best; };
 const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
 
@@ -389,7 +392,7 @@ function start() {
     const v = f.filter(x => QOF[x] && x !== 'ω'); return v.length === 1 ? QOF[v[0]] : !v.length && f.includes('ω') && f.includes('r') ? 'blade' : ''; };
   const tok = s => { const [k, t, c = ''] = s.split('|'), q = c === 'v' && qOf(t); return `<span class="tk ${c}" data-k="${k}"${q ? ` data-q="${q}"` : ''}>${subs(t)}</span>`; };
   const item = it => typeof it === 'string' ? tok(it) : `<span class="frac"><span class="num">${it.f[0].map(item).join('')}</span><span class="den">${it.f[1].map(item).join('')}</span></span>`;
-  const plain = it => typeof it === 'string' ? it.split('|')[1] : `(${it.f[0].map(plain).join(' ')}) / (${it.f[1].map(plain).join(' ')})`;
+  const plain = it => typeof it === 'string' ? LP.boardText(it.split('|')[1]) : `(${it.f[0].map(plain).join(' ')}) / (${it.f[1].map(plain).join(' ')})`;
   /* step.eqAt = { n: eq }: while the step's own narration plays, the board is eqAt[k] for the largest k <= the sentence
      (reduced motion too: the board changes with the voice, without moving); not playing, done, answer feedback or
      "Explain again": step.eq, the final state */

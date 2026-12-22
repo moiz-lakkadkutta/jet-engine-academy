@@ -4,6 +4,7 @@
    docs/lessons/foundations/skills.js) and registers them with JetSkillsRT.add(S).
    One generator per skill. gen(r) takes a seeded random source and returns a problem:
      { ctx, givens: [[label, value, unit]], steps: [{ label, show, v, unit }], ask, ans, unit, tol, traps: [[value, message]], hints, sense }
+     (a trap [value, message, { soft: true }] only takes the place of a plain miss: never of a right answer, a free note or a named slip)
    or, for a formula skill, { ctx, ask, expr, vars, traps: [[formula, message]], hints, show }.
    Rules: fresh numbers every time, many machines (rule 7), units on every factor (rule 4), the last step equals ans.
    Skill ids are frozen (stored progress in jet-lessons-practice is keyed by them): a renamed id needs an entry in the
@@ -33,11 +34,12 @@ const sf3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) 
 /* every generator: a wrong method that lands on the right answer would be marked right, in the final box or in any marked box: draw again (same form, new numbers) */
 const stepTolOf = s => s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);
 const clash = p => {
+  const hard = ts => ts.filter(t => !LP.isSoft(t));   /* a soft message names no mistake: it never causes a redraw */
   const near = (t, v, tol) => Math.abs(t - v) <= 1.2 * tol;   /* also a slip that gives the answer exactly */
-  if (p.ans !== undefined && p.traps && p.traps.some(([t]) => near(t, p.ans, 1.25 * Math.max(p.tol, sf3(p.ans))) || near(+t.toPrecision(3), p.ans, p.tol))) return true;
+  if (p.ans !== undefined && p.traps && hard(p.traps).some(([t]) => near(t, p.ans, 1.25 * Math.max(p.tol, sf3(p.ans))) || near(+t.toPrecision(3), p.ans, p.tol))) return true;
   const twins = (traps, v) => traps.some(([a, ma], i) => traps.some(([b, mb], j) => j > i && ma !== mb && Math.abs(a - b) < 2 * sf3(v) && Math.abs(a - v) > sf3(v)));   // which mistake was it? both read the same
-  if (p.multi && p.steps && p.steps.some(st => st.key && st.traps && twins(st.traps, st.v))) return true;
-  return !!(p.steps && p.steps.some((st, i) => { const tol = i === p.steps.length - 1 && p.tol ? p.tol : stepTolOf(st); return st.traps && st.traps.some(([t]) => near(t, st.v, tol) || near(+t.toPrecision(3), st.v, tol)); }));   // every step, guided ones too: a slip inside a step's tolerance would be marked right, also typed to 3 figures, as the page asks
+  if (p.multi && p.steps && p.steps.some(st => st.key && st.traps && twins(hard(st.traps), st.v))) return true;
+  return !!(p.steps && p.steps.some((st, i) => { const tol = i === p.steps.length - 1 && p.tol ? p.tol : stepTolOf(st); return st.traps && hard(st.traps).some(([t]) => near(t, st.v, tol) || near(+t.toPrecision(3), st.v, tol)); }));   // every step, guided ones too: a slip inside a step's tolerance would be marked right, also typed to 3 figures, as the page asks
 };
 /* a clashing draw puts its variant back, to be drawn again with new numbers; the 150th is served as it is, so its variant is
    used up like any other (put back, it would come up on every later problem and the other variants never would). A worked or first guided item (o.first) takes variant 0 without drawing

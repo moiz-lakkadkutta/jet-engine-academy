@@ -187,7 +187,7 @@ function item(el, id, stage, done, meta, opts = {}) {
       if (uc && uc.ask) return { msg: uc.ask + ' Not counted as wrong.', empty: true };
       if (uc && uc.wrong) return { msg: uc.wrong, unit: true }; }
     const ok = x => Math.abs(x - ans) <= tol;
-    const own = (traps || []).filter(([x]) => Math.abs(x - ans) > tol), gen = COMMON(ans, unit, ctxStr ?? P.ctx).filter(([x]) => Math.abs(x - ans) > tol);
+    const own = (traps || []).filter(t => !LP.isSoft(t) && Math.abs(t[0] - ans) > tol), gen = COMMON(ans, unit, ctxStr ?? P.ctx).filter(([x]) => Math.abs(x - ans) > tol);
     const slip = x => LP.nearestTrap(x, own, tol) || LP.nearestTrap(x, gen, tol);
     // a point is a decimal point; "43.051" for 43,051 is asked about, never guessed
     const rd = LP.read(raw, ans, tol, x => slip((final && P.absOK) ? Math.abs(x) : x));
@@ -218,6 +218,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (t) return { msg: t[1], trap: true };
     if (LP.isRounding(vv, ans)) return rounded();
     if (chain && P.steps && P.steps.length && P.steps[0].v !== ans && Math.abs(vv - ans) <= Math.abs(ans) * 0.01) return { msg: 'Close, but not a rounding of the answer. If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result); otherwise check this step.', close: true };
+    { const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); if (s) return { msg: s[1], trap: true }; }   /* a soft message only takes the place of the two plain misses below */
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };   /* the unit is printed beside the box */
   };
@@ -279,7 +280,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const checkStep = (f, quiet) => {
     const li = f.closest('li'), i = +li.dataset.i, s = P.steps[i], inp = f.querySelector('input');
     const last = i === n - 1;
-    const upNamed = multi ? new Set() : new Set(P.steps.slice(0, i).flatMap(x => (x.traps || []).map(t => t[1])));   // guided: the boxes above are right, so a mistake named there is not this one
+    const upNamed = multi ? new Set() : new Set(P.steps.slice(0, i).flatMap(x => (x.traps || []).filter(t => !LP.isSoft(t)).map(t => t[1])));   // guided: the boxes above are right, so a mistake named there is not this one
     const tl = stepTol(s, i), own = (s.traps || []).filter(t => !upNamed.has(t[1]) || !P.steps.some(x => x.key)), more = last ? P.traps || [] : [];   /* a step's own slips are always named (an exam's boxes repeat an earlier box's slip, for marking them together: not where the boxes above are already right); the problem's own slips join at the last box: its value is the problem's answer */
     const gone = more.filter(t => upNamed.has(t[1])).map(t => t[0]);   /* a problem slip already named above, and any other one with the same value: never named again under another name */
     const m = judgeNum(inp.value, s.v, tl, [...own, ...more.filter(t => !upNamed.has(t[1]) && !gone.some(g => Math.abs(g - t[0]) <= tl))], s.unit ?? P.unit, last, multi ? undefined : `${s.label} ${s.show}`);   /* guided: the common rpm and diameter slips only where this step uses them */   // a step with no unit ('') does not borrow the problem's unit

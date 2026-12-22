@@ -817,6 +817,17 @@ for (const n of [4, 7]) {
     const last = await page.evaluate(() => { let draws = 0; const S = { 'j.last': { title: 't', unit: 'j', gen: () => { draws++; return { ctx: '', hints: [], sense: '', ask: 'x', unit: 'K', tol: 0.1, ans: 50, steps: [{ label: 'a', show: '', v: 50, unit: 'K', traps: [[50.4, 'A slip.']] }], traps: [[50.4, 'A slip.']] }; } } }; JetSkillsRT.add(S); S['j.last'].gen(Math.random, {}); return draws; });
     ok('j4: the last box is tested with the tolerance it is marked with: a slip outside it needs no redraw', last === 1, String(last));
     for (const [k, v] of Object.entries(r)) ok(`j4: no problem is served where a slip is marked right (${k === 'final' ? 'equal to the answer' : k === 'guided' ? 'equal to a guided step' : 'inside a guided step’s tolerance'})`, v[0] === 0 && v[1], JSON.stringify(v)); }
+  /* J3: a message flagged soft only takes the place of a plain miss: a right answer, a free note and a named slip come first */
+  { const K = 'Keep at least 4 figures until the last step.', P = (traps, steps) => ({ steps: steps || [{ label: 'Last', show: 'y', v: 51.64, unit: 'K' }], ask: 'T', ans: 51.64, unit: 'K', tol: 0.1, traps }), soft = v => [v, K, { soft: true }];
+    await play(P([soft(52.6)])); let f = await say('52.6'); ok('j3: a soft message takes the place of "Near, but not a rounding"', f.bad && f.t.includes(K), f.t);
+    await play(P([soft(56.2)])); f = await say('56.2'); ok('j3: and of a plain "Check your working"', f.bad && f.t.includes(K), f.t);
+    await play(P([soft(52.0)])); f = await say('52'); ok('j3: never of the few-figures reminder', !f.bad && !f.t.includes(K) && /Not counted as wrong/.test(f.t), f.t);
+    await play({ ...P([soft(51.6)], [{ label: 'Last', show: 'y', v: 51.68, unit: 'K' }]), ans: 51.68, tol: 0.05 }); f = await say('51.6'); ok('j3: never of the free note about a cut answer', !f.bad && !f.t.includes(K) && /cut off/.test(f.t), f.t);
+    await play(P([soft(56.2), [56.3, 'A named slip.']])); f = await say('56.2'); ok('j3: a named slip comes before it', f.bad && /A named slip/.test(f.t), f.t);
+    await play(P([soft(51.7)])); f = await say('51.7'); ok('j3: a right answer stays right', f.over, f.t);
+    const two = [{ label: 'First', show: 'x', v: 85.2, unit: 'K' }, { label: 'Last', show: 'y', v: 51.64, unit: 'K' }];
+    await play(P([soft(52.0), soft(51.95)], two), 1); await say('85.2', step(0)); f = await say('51.95', step(1)); ok('j3: never of the free note for a value close to the step', !f.bad && !f.t.includes(K), f.t);
+    const n = await page.evaluate(() => { let draws = 0; const S = { 'j.soft': { title: 't', unit: 'j', gen: () => { draws++; return { ctx: '', hints: [], sense: '', ask: 'x', unit: 'K', tol: 0.1, ans: 50, steps: [{ label: 'a', show: '', v: 50, unit: 'K' }], traps: [[50.05, 'soft', { soft: true }]] }; } } }; JetSkillsRT.add(S); S['j.soft'].gen(Math.random, {}); return draws; }); ok('j3: a soft message never causes a redraw', n === 1, String(n)); }
   ok('j: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close(); }
 
