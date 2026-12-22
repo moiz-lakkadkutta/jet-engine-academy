@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>c2 · Squeeze first, then burn · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap;align-self:stretch}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--ink-2);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--ink)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);align-self:stretch}   /* main is a centred flex column (shared player.css): every part keeps the full width, so a short part's heading is not indented */
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount > .btn{text-align:center;padding:10px var(--sp-4);line-height:1.3}   /* a label that wraps on a phone keeps room inside its pill */
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5;align-self:stretch}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
+  .item.design .dh{font:600 var(--fs-body) var(--f-ui);margin:var(--sp-4) 0 var(--sp-2);line-height:1.35}
+  .item.design .fbs:empty{display:none}
+  .item.design .choices.judge{display:grid;gap:var(--sp-2)}.item.design .choices.judge button{text-align:left;padding:var(--sp-2) var(--sp-4);line-height:1.4}   /* room above and below a choice of two lines */
+  .item.design .mini.show{display:block;margin-top:var(--sp-2)}.item.design .nb{white-space:nowrap}
+  .item.design .tools{margin:var(--sp-3) 0}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
+  .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
+  .item.design input[type=range]{accent-color:var(--s-ink)}
+  @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  .hand .choices{display:grid;gap:8px;margin-block:8px}
+  .fam{max-width:480px;margin-block:12px}.fam svg{width:100%;height:auto}
+  .mini-link{min-height:44px;background:none;border:none;padding-inline:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style>
+<script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js', 'modules/02-thermofluids/lessons/t1/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="formula.js"></script>
+<script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script>
+<script src="pics/loop.js"></script>
+<script src="pics/curves.js"></script>
+<script src="pics/do.js"></script>
+<script src="do.js"></script>
+</head>
+<body>
+<!-- c2 unit page, from the m1 template (tools/new-unit.mjs): Check, Watch, Practise, Do. The numbers come from calc.js. -->
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">c2</span> · Squeeze first, then burn</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 12 with the questions. You follow one kilogram of air round the engine’s loop, work out how hot the squeeze makes it, and derive the efficiency yourself.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Squeeze first, then burn</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">5 skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once. Expect about 8 problems for each skill: one or two skills a day is plenty. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: Design the gentlest squeeze</h2><p class="why">Predict the gentlest squeeze that does the job, check it by hand, then test it on a live loop. About 8 minutes.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find how hot a gas gets when it is squeezed, or how much it cools when it expands, from the pressure ratio. <span class="opt">Temperature from pressure ratio</span></li>
+      <li>Work out the heat in, the heat thrown away, the work and the efficiency of a perfect loop from its four temperatures. <span class="opt">Heat, work and efficiency of a loop</span></li>
+      <li>Find the efficiency from the pressure ratio, and the pressure ratio an efficiency needs. <span class="opt">Efficiency from pressure ratio</span></li>
+      <li>Find the squeeze that gives the most work from each kilogram, and say why designers go past it. <span class="opt">The squeeze that gives the most work</span></li>
+      <li>Rearrange and derive the loop’s formulas yourself. <span class="opt">Rearrange and derive</span></li>
+      <li>Use them together: choose the gentlest squeeze that meets an efficiency target. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Saravanamuttoo et al., Gas Turbine Theory</th><th scope="col">Çengel and Boles, Thermodynamics</th><th scope="col">Cumpsty and Heyes, Jet Propulsion</th></tr></thead>
+      <tbody>
+        <tr><td>The ideal loop and its efficiency</td><td>ch. 2, ideal cycles</td><td>Gas power cycles: the Brayton cycle</td><td>ch. 4</td></tr>
+        <tr><td>The most work from each kilogram</td><td>ch. 2, simple gas turbine cycle</td><td>Gas power cycles: the Brayton cycle</td><td>ch. 4</td></tr>
+        <tr><td>Real losses</td><td>ch. 2, component losses</td><td>Gas power cycles: deviation from the ideal</td><td>ch. 4; unit c5 of this course</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>If your textbook uses other symbols</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Here</th><th scope="col">In textbooks</th></tr></thead>
+      <tbody>
+        <tr><td>Stations 2, 3, 4 and 9</td><td>1, 2, 3 and 4. This course uses the engine’s own station numbers.</td></tr>
+        <tr><td>T₂, T₃, T₄</td><td>Total (stagnation) temperatures, written with a zero in many books: T with subscript 0 and the station. This unit leaves the extra letter out.</td></tr>
+        <tr><td>r, the pressure ratio</td><td>r, r with subscript p, or π.</td></tr>
+        <tr><td>w, the work per kilogram</td><td>Specific work output, or net work.</td></tr>
+        <tr><td>τ, the temperature ratio</td><td>t in Saravanamuttoo, for T₄/T₂: a different ratio. Check which one your book means.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Going further</h3>
+    <ul>
+      <li>Where r to the power k comes from: in a perfect squeeze no heat goes in, so cp dT = v dP. Put v = RT/P in and integrate from P₂ to P₃.</li>
+      <li>Divide the work by cpT₂ and it depends on two numbers only: r and T₄/T₂. Textbooks draw one curve for each T₄/T₂. A hotter flame moves the peak to a higher pressure ratio, r = (T₄/T₂)<sup>1/(2k)</sup>:<div class="fam" id="fam"></div></li>
+      <li>Some small gas turbines use a recuperator: the hot exhaust warms the squeezed air before the fire. Then η is no longer 1 − 1/r<sup>k</sup>, and a gentle squeeze can be the better one. This unit’s loops have no heat recovery.</li>
+      <li>Real air takes more heat to warm when it is hot. With perfect parts and real air, ESN 011’s loop turns about <span id="etareal"></span> % of its heat into work, not 65 %, and the design task’s 60 % needs a pressure ratio of about <span id="rreal"></span>, not 25. Real losses change both again: unit c5.</li>
+      <li>With calculus (optional): put T₉ = T₂T₄/T₃ into the work, w = cp(T₄ + T₂ − T₃ − T₂T₄/T₃). Only T₃ changes. The slope of −T₃ is −1, and the slope of −T₂T₄/T₃ is +T₂T₄/T₃². So dw/dT₃ = cp(T₂T₄/T₃² − 1). It is zero when T₃² = T₂T₄: the peak.</li>
+      <li>Where the work goes: at take-off <span id="coreflow"></span> Most of the core’s work turns the fan that moves that air. This unit’s efficiency is the core’s share of heat into work, not the whole engine’s: unit c3 follows the work to the thrust.</li>
+      <li>Real losses: unit c5. The whole engine, with its bypass air: unit c6.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s numbers on this page and in the lesson are computed from the course reference engine, JetRef.</li>
+      <li>The perfect loop is this unit’s own calculation: no losses, no cooling air, the fuel’s own mass ignored, and air with cp = 1.0045 kJ/(kg·K) and γ = 1.4 all the way round. The engine stands still at take-off, so the air goes in at the outside temperature; in flight the intake squeezes it first. Real engines lose some in every part, and hot gas has a higher cp: units c5 and c6.</li>
+      <li>The textbooks in the table above.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
+      <dt>T₂, T₃, T₄, T₉</dt><dd>temperatures round the loop, in kelvin (K): before the squeeze, after it, after the burning, and after the expansion back to the outside pressure. T₂, T₃ and T₄ are total temperatures (Tt), which count the energy of the air’s motion too. T₉ is the temperature of the gas itself once it has expanded.</dd>
+      <dt>Flame temperature</dt><dd>this unit’s short name for T₄: the temperature of the mixed gas as it leaves the combustor. The burning itself is hotter still. Engineers say combustor exit temperature.</dd>
+      <dt>K (kelvin)</dt><dd>temperature counted from absolute zero: °C + 273.15. Ratios of temperatures only work in kelvin.</dd>
+      <dt>r</dt><dd>pressure ratio: the pressure after the squeeze ÷ the pressure before it.</dd>
+      <dt>γ (gamma)</dt><dd>a property of the gas: 1.4 for cool air. It sets the exponent.</dd>
+      <dt>R, v, P</dt><dd>in “Going further”: the gas constant, the volume of 1 kg of gas, and its pressure.</dd>
+      <dt>The exponent, k</dt><dd>(γ − 1)/γ: 0.2857 for air, 0.4 for helium. It turns a pressure ratio into a temperature ratio.</dd>
+      <dt>τ (tau)</dt><dd>the temperature ratio of the squeeze, T₃/T₂ = r to the power k.</dd>
+      <dt>cp</dt><dd>the heat that warms 1 kg of gas by 1 K at constant pressure, kJ/(kg·K).</dd>
+      <dt>q<sub>in</sub>, q<sub>out</sub></dt><dd>heat in from the fire and heat thrown away in the exhaust, for each kilogram, kJ/kg.</dd>
+      <dt>w</dt><dd>net work from each kilogram, kJ/kg: what is left after the turbines have paid for the squeeze. In a jet engine it turns the fan and speeds up the jet.</dd>
+      <dt>dw/dT₃</dt><dd>the slope of the work with T₃: how much w changes for each kelvin the squeeze adds. It is zero at the most work.</dd>
+      <dt>Q, W, H</dt><dd>in the formula problems: heat each second in MW, work each second in MW, and the heat in 1 kg of fuel in MJ.</dd>
+      <dt>η (eta)</dt><dd>efficiency: the share of the heat in that becomes work.</dd>
+      <dt>s, entropy</dt><dd>the bottom axis of the loop diagram. It grows when heat goes in, and stays the same in a perfect squeeze or expansion. On this diagram the area under a line, down to 0 K, is heat.</dd>
+      <dt>The squeeze</dt><dd>compression. Engineers call the machine that does it the compressor.</dd>
+      <dt>Carnot’s limit</dt><dd>1 − T₂/T₄: the most any engine could get if all its heat went in at T₄ and left at T₂.</dd>
+      <dt>Ideal Brayton cycle</dt><dd>the loop squeeze, burn, expand, cool, with perfect parts. “The perfect loop” in this unit.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
+      <dt>ISA</dt><dd>International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, M = window.C2, f = window.LP.f;
+  const PRE = ['f1.units','t1.work'], SKILLS = ['c2.squeeze','c2.books','c2.eff','c2.peak','c2.derive'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `At take-off ESN 011, this course’s example engine, burns ${f(M.Wf, 2)} kg of fuel every second: a fire of ${f(M.Q)} MW. In the open air it would push nothing. How much of it can an engine turn into work, and what decides that? Work through the parts in order.`;
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  // the learner's record, in numbers; the clean share leaves out worked examples (their steps are shown)
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['c2.check'], st.done['c2.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['c2.watch'], st.done['c2.watch'] ? 'watched' : '≈ 4 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['c2.design'], st.done['c2.design'] ? 'passed' : 'design task']];
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['c2.design'];
+    if (all && !st.done['c2.mastered']) P.mark('c2.mastered');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['c2.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; const b = $('#reset'), t = b.textContent; b.setAttribute('aria-live', 'polite'); b.textContent = 'Click again to wipe all progress'; b.addEventListener('blur', () => { armed = false; b.textContent = t; }, { once: true }); return false; };   // leaving the button disarms it
+  P.on(status); status();
+
+  $('#fam').innerHTML = C2P.family(); $('#etareal').textContent = f(M.etaReal); $('#rreal').textContent = f(M.rReal); $('#coreflow').textContent = `${f(M.core)} kg of air goes through ESN 011’s core each second, and ${f(M.BPR)} times as much goes round it.`;
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  if (PRE.length) startBtn('#check', st0['c2.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'c2.check' }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['c2.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  // the Symbols link in the lesson header opens the key
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  /* the design task (do.js): the lowest whole pressure ratio that turns at least GOAL of the heat into work */
+  const goal = f(100 * M.A.GOAL), ex = f(M.k, 4), ANS = M.ANS, row = (k, v, u, ok) => [k, v, u, ok];
+  const pct = r => 100 * M.loop(r).eta, exact = v => Math.abs(v - M.rGoal) < 0.06, met = v => exact(v) || v >= M.rGoal && v <= ANS;   // no whole ratio that misses rounds up to the target (24: 59.7 %)
+  const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `Still to master in Practise: ${SKILLS.length - n} of ${SKILLS.length} skills.`}</p><p><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  startBtn('#do', st0['c2.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => C2Do(m, {
+    brief: `Air enters ESN 011 at ${f(M.T2, 2)} K at take-off. Squeezing harder needs more compressor stages, so its designers want the gentlest squeeze that does the job. The job: a perfect loop that turns at least ${goal} % of its heat into work. The exponent for air is ${ex}.</p><p class="ctx"><strong>What is the lowest whole-number pressure ratio that does it?</strong></p><p class="ctx">Predict first. You can work it out from <span class="nb">η = 1 − 1/r<sup>${ex}</sup></span>.`,
+    unit: '', vals: [['T₂', M.T2, 'K'], ['target η', M.A.GOAL, '']], predict: { label: 'Your prediction of the pressure ratio', check: (v, raw) => v <= 1 ? `“${raw}” is no squeeze at all: a pressure ratio is more than 1. For example, 10 means ten times the pressure.` : v > M.A.R_HI ? `The model stops at a pressure ratio of ${M.A.R_HI}, and the job needs less than that. Predict a smaller number.` : '' },
+    hand: v => { const T3 = M.T2 * Math.pow(v, M.k), e = 1 - M.T2 / T3, hit = met(v);
+      const l = [{ head: 'Check it by hand', work: `${f(v, v % 1 ? 1 : 0)}^${ex} = ${f(T3 / M.T2, 3)}, and ${f(M.T2, 2)} K × ${f(T3 / M.T2, 3)} = ${f(T3, 1)} K.`, label: `At your pressure ratio of ${f(v, v % 1 ? 1 : 0)}, how hot is the air after the squeeze? T₃ =`, unit: 'K', ans: T3, tol: Math.max(1, T3 * 0.004), help: `T₃ = T₂ × r^${ex}: the power first, then × ${f(M.T2, 2)} K.`,
+        traps: [[T3 - M.K0, 'That is in °C. Give it in kelvin.'], [T3 / M.T2, `That is the temperature ratio. Multiply it by ${f(M.T2, 2)} K.`], [T3 - M.T2, 'That is only the rise. Add the starting temperature.'], [M.T2 * v, `The pressure goes up ${f(v)} times, the temperature much less: raise it to the power ${ex} first.`], [M.T2 * v * M.k, `${ex} is a power, not a multiplier.`]],
+        right: `${f(T3)} K.` },
+        { head: 'What share is that?', label: `So what percentage of the heat becomes work at ${f(v, v % 1 ? 1 : 0)}? η =`, unit: '%', ans: 100 * e, tol: Math.max(0.25, e * 0.6), help: 'η = 1 − T₂/T₃, then × 100.', work: `1 − ${f(M.T2, 2)} ÷ ${f(T3, 1)} = ${f(e, 3)}, so ${f(100 * e, 1)} %.`,
+          traps: [[100 * (1 - e), 'That is the share thrown away. Take it from 100 %.'], [e, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * (1 - 1 / v), 'That divides by the pressure ratio. Divide by the temperature ratio T₃/T₂.'], [100 * (1 - M.T2 / M.T4), 'That uses the flame temperature. η needs T₃, the temperature after the squeeze.']], right: `${f(100 * e, 1)} %.` }];
+      if (exact(v)) return l;   // the prediction is the exact ratio already: the target steps would only repeat it
+      l.push({ q: `The job needs ${goal} %. What does your number tell you?`, choices: ['Too little becomes work: squeeze harder', 'Enough becomes work: a gentler squeeze might do'], ans: e >= M.A.GOAL ? 1 : 0, whyNot: [`Compare ${f(100 * e, 1)} % with ${goal} %. Is it below?`, `Compare ${f(100 * e, 1)} % with ${goal} %. Is it above?`], right: e >= M.A.GOAL ? `${f(100 * e, 1)} % is ${hit ? 'just enough' : `more than ${goal} %`}. Now find the exact limit.` : `${f(100 * e, 1)} % is short of ${goal} %. Now find the exact limit.` });
+      l.push({ head: 'Now start from the target', work: `T₂/T₃ = 1 − ${f(M.A.GOAL, 1)} = ${f(1 - M.A.GOAL, 1)}, so T₃ = ${f(M.T2, 2)} K ÷ ${f(1 - M.A.GOAL, 1)} = ${f(M.T3goal, 1)} K.`, label: `For η = ${goal} %, how hot must the air be after the squeeze? T₃ =`, unit: 'K', ans: M.T3goal, tol: 3, help: 'Start from η = 1 − T₂/T₃, so <span class="nb">T₂/T₃ = 1 − η</span>.',
+          traps: [[M.T2 * (1 - M.A.GOAL), 'That is colder than the air came in. Divide T₂ by 1 − η.'], [M.T2 / M.A.GOAL, 'Use the share thrown away, 1 − η, not η itself.'], [M.T3goal - M.K0, 'That is in °C. Give it in kelvin.'], [M.T2 * (1 + M.A.GOAL), 'It is a ratio: T₃ = T₂ ÷ (1 − η).']], right: `${f(M.T2, 2)} ÷ ${f(1 - M.A.GOAL, 1)} = ${f(M.T3goal)} K.` },
+        { head: 'From that temperature to the pressure ratio', work: `T₃/T₂ = ${f(1 / (1 - M.A.GOAL), 1)}, and ${f(1 / (1 - M.A.GOAL), 1)}^(1 ÷ ${ex}) = ${f(M.rGoal, 1)}.`, label: `What exact pressure ratio gives that T₃? r =`, unit: '', ans: M.rGoal, tol: 0.5, help: `Turn T₃ = T₂ × r^${ex} round: start from T₃/T₂, then undo the power.`,
+          traps: [[1 / (1 - M.A.GOAL), 'That is the temperature ratio. Undo the power to get the pressure ratio.'], [Math.pow(1 / (1 - M.A.GOAL), M.k), 'To undo a power, raise to 1 ÷ the exponent.'], [1 / (1 - M.A.GOAL) / M.k, 'The exponent is a power: undo it with another power, not a division.']], right: `About ${f(M.rGoal, 1)}. Now find the lowest whole number that does it on the live loop.` });
+      return l; },
+    slider: { label: 'Pressure ratio', min: M.A.R_LO, max: M.A.R_HI, step: 1, value: 10, unit: '' },
+    model: (r, known) => { const l = M.loop(r), ok = l.eta >= M.A.GOAL; return { svg: C2P.doModel(r, known), short: `${f(pct(r), 1)} %: ${ok ? '✓ enough' : '✗ not enough'}`,
+      summary: `${f(pct(r), 1)} percent of the heat becomes work, ${ok ? 'enough' : 'not enough'}. Each kilogram makes ${f(l.w)} kilojoules.`,
+      rows: [row('Heat into work', f(pct(r), 1), '%', ok), row('Work from each kilogram', f(l.w), 'kJ/kg'), row('Air after the squeeze, T₃', f(l.T3), 'K'), row('Exhaust, T₉', f(l.T9), 'K')] }; },
+    ask: 'Lowest whole-number pressure ratio', answer: ANS,
+    wrong: v => v % 1 && exact(v) ? `${f(v, 1)} is the exact ratio. The task asks for a whole number that still does the job: ${ANS - 1} falls short, so round up.` : v <= 1 ? 'A pressure ratio is more than 1.' : v % 1 ? 'Give a whole number.' : v < M.rGoal ? `At ${f(v)} only ${f(pct(v), 1)} % becomes work. Squeeze harder.` : `At ${f(v)} the loop does the job, with ${f(pct(v), 1)} %, but a gentler squeeze does too. Go lower.`,
+    predNote: p => { const o = Math.round((p - ANS) * 10) / 10; return `At ${ANS} the loop turns ${f(pct(ANS), 1)} % into work; at ${ANS - 1} only ${f(pct(ANS - 1), 1)} %. ${met(p) ? 'Your prediction was right.' : `Your prediction, ${f(p, p % 1 ? 1 : 0)}, was ${f(Math.abs(o), o % 1 ? 1 : 0)} too ${o > 0 ? 'high' : 'low'}.`}`; },
+    explain: { q: `ESN 011 was built to ${f(M.OPR)}, not ${ANS}. What does the harder squeeze buy, and what does it cost?`, ans: 1,
+      choices: ['More work from each kilogram, but a smaller share of the heat', 'A bigger share of the heat, but less work from each kilogram', 'A bigger share of the heat, and more work from each kilogram'],
+      whyNot: [`The share: ${f(pct(ANS), 1)} % at ${ANS}, ${f(pct(M.OPR), 1)} % at ${f(M.OPR)}. Which way does it go?`, '', `The work from each kilogram: ${f(M.loop(ANS).w)} kJ/kg at ${ANS}, ${f(M.L.w)} kJ/kg at ${f(M.OPR)}. Which way does it go?`],
+      why: `In this perfect loop, going from ${ANS} to ${f(M.OPR)} lifts the share from ${f(pct(ANS), 1)} % to ${f(pct(M.OPR), 1)} %, and each kilogram makes ${f(M.L.w)} kJ instead of ${f(M.loop(ANS).w)} kJ. Fuel is burned for thousands of hours, so the bigger share wins. ${f(M.OPR)} is the take-off value. At cruise the engine squeezes about ${f(M.OPRcr)} times, after the intake has squeezed about ${f(M.ram, 1)} times, so the share is still about two thirds. The next limit is heat: in the real engine the last compressor discs live in air at about ${f(Math.round(M.T3real / 10) * 10)} K. Real parts also lose some work: unit c5.` },
+    end: endHTML, done: () => P.mark('c2.design')
+  }));
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>
