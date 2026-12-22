@@ -29,7 +29,7 @@ await p.evaluate(() => { location.hash = '#practise'; }); await p.waitForTimeout
 for (let i = 0; i < exprs.length; i++) {
   await p.evaluate(i => { JetSkills['m2.derive'].gen = () => ({ ...window.__forms[i] }); JetPractice.check(document.querySelector('#practise .mount'), ['m2.derive']); }, i);
   await enter('#practise .mount', exprs[i], `formula ${i + 1}`); }
-/* the twelfth: the Watch's own question */
+/* the last: the Watch's own question */
 await p.evaluate(() => { location.hash = '#watch'; }); await p.waitForFunction(() => window.__lesson); await p.waitForTimeout(600); await p.evaluate(i => window.__lesson.go(i), watchAsk); await p.waitForTimeout(1200);
 await enter('.ask', await p.evaluate(i => window.LESSON.steps[i].ask.expr, watchAsk), `Watch step ${watchAsk + 1}`);
 ok(exprs.length === 12, `${exprs.length} practice formulas and the Watch's one tried`); ok(!errs.length, 'no page errors ' + errs.join('; '));

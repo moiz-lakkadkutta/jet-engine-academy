@@ -1,5 +1,5 @@
 /* Jet Engine Academy · unit m2 skills (plan v2 §3): flow coefficient φ, loading ψ and reaction R. Loaded after the runtime
-   (docs/lessons/player/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen once merged.
+   (kit/lesson/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen once merged.
    gen(r, o): o.first gives the first variant, used for the worked and guided items.
    Draws start from φ, ψ and R in the ranges real stages use, so every problem is a stage that could be built; the numbers
    shown are rounded first, and the answer is computed from the rounded numbers.
@@ -408,6 +408,15 @@ S['m2.exam'] = {
       sense: `R is ${pct(q.R)}, so the vanes do ${pct((1 - q.R) * 100)} % of the static enthalpy change. The total temperature falls by ${pct(dh / CPH)} K. ${sw ? 'Swirl against the rotation at the exit raises the reaction, but the gas carries more kinetic energy away.' : 'With no swirl at the exit, the gas carries away as little kinetic energy as this axial speed allows.'}` };
   })
 };
+
+/* the exam's pressure ratio is a temperature ratio to the power 4, so 3-figure values along the way can miss it: say so. Soft: the
+   player gives it only in place of a plain miss (as m1's exam does, whose approved words these are) */
+const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.';
+const threes = g => { const f = v => v ? +v.toPrecision(3) : 0, z = e => f(0.04 + 0.06 * f(e / 100) ** 2), [P, m, n, rad, N, C, V2, T, c, gam] = g.map(x => x[1]), out = [];
+  for (const u of [f(f(2 * PI * rad) * N / 60), f(f(2 * PI * N / 60) * rad), f(f(N / 60) * f(2 * PI * rad))]) { const J = f(P * 1000 / m / n) * 1000, V1 = f(J / u + V2), a = (p, q) => f(at(f(p / q))), loss = f(z(f(a(V1, C) + a(-V2, C))) * f(C * C + V1 * V1) / 2) + f(z(f(a(V1 - u, C) + a(u - V2, C))) * f(C * C + (u - V2) ** 2) / 2), eta = f(J / f(J + loss)), x = f(gam / (gam - 1));
+    for (const t of [f(J / f(eta * c)), f(J / (eta * c))]) out.push(f(T / f(T - t)) ** x, (1 / f(1 - f(t / T))) ** x, (1 / f((T - t) / T)) ** x); }
+  return [...new Set(out.flatMap(v => [v, f(v)]).map(v => +v.toPrecision(5)))]; };
+{ const s = S['m2.exam'], gen = s.gen; s.gen = (r, o) => { const p = gen(r, o); p.traps = [...p.traps, ...threes(p.givens).filter(v => Math.abs(v - p.ans) > p.tol).map(v => [v, KEEP3, { soft: true }])]; return p; }; }
 
 K.add(S);
 })();

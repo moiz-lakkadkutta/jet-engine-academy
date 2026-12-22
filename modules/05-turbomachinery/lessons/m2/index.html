@@ -269,7 +269,7 @@
       summary: `${shown ? `loading ${f(s.psi, 2)}, flow coefficient ${f(s.phi, 2)}, reaction ${f(s.R, 2).replace('-', '−')}, ` : ''}efficiency ${pc(s.eta)} percent, ${s.okE ? 'enough' : 'too low'}; blade speed ${f(s.U, 1)} metres per second, ${s.okU ? 'within the limit' : 'over the limit'}${okR ? '' : `; negative reaction. ${NEG}`}`,
       rows: [...(shown ? [['Loading ψ', f(s.psi, 2), ''], ['Flow coefficient φ', f(s.phi, 2), '']] : []), ['Reaction R', shown ? f(s.R, 2).replace('-', '−') : '', okR ? '✓ positive' : '✗ negative', okR], [`Efficiency, at least ${f(LIM.ETA_MIN * 100)} %`, pc(s.eta), s.okE ? '% ✓' : '% ✗ too low', s.okE], [`Blade speed U, at most ${f(LIM.U_MAX)}`, f(s.U, 1), s.okU ? 'm/s ✓' : 'm/s ✗ too fast', s.okU]] }; };
   /* short, so that on a phone the first button is on the screen when the task opens; the rest is under the form */
-  const brief = `Take <strong>${f(LIM.HPT_DH / 1000, 1)} kJ</strong> out of each kilogram of gas at <strong>${f(M.N2)} rpm</strong>. Limits: efficiency at least <strong>${f(LIM.ETA_MIN * 100)} %</strong> (loading up to about ${LIMPSI}), blade speed at most <strong>${f(LIM.U_MAX)} m/s</strong>. Find the fewest stages, then the smallest mean radius.`;
+  const brief = `Take <strong>${f(LIM.HPT_DH / 1000, 1)} kJ</strong> from each kilogram of gas at <strong>${f(M.N2)} rpm</strong>. Limits: efficiency at least <strong>${f(LIM.ETA_MIN * 100)} %</strong> (loading up to about ${LIMPSI}), blade speed at most <strong>${f(LIM.U_MAX)} m/s</strong>. Find the fewest stages, then the smallest radius.`;
   const more = `Predict on paper, with at least 4 figures: ψ gives U, and U = ωr gives r. The stages share the work equally, and the gas leaves each stage without swirl. Both limits are assumptions for this task.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
@@ -285,7 +285,7 @@
     doEnd = endHTML; const intro = $('#do .why'); if (intro) intro.hidden = true;
     el.innerHTML = `<div class="item design">
       <p class="ctx">${brief}</p>
-      <form class="predict two"><label for="dpn">Fewest stages =</label> <input id="dpn" inputmode="numeric" aria-describedby="dfbp"> <span>stages</span><label for="dpr">Smallest mean radius =</label> <input id="dpr" inputmode="decimal" aria-describedby="dfbp"> <span>mm</span><button class="btn primary" type="submit">Save my prediction</button></form>
+      <form class="predict two num-row"><label for="dpn">Fewest stages =</label> <input id="dpn" inputmode="numeric" aria-describedby="dfbp"> <span>stages</span><label for="dpr">Smallest mean radius =</label> <input id="dpr" inputmode="decimal" aria-describedby="dfbp"> <span>mm</span><button class="btn primary" type="submit">Save my prediction</button></form>
       <p class="ctx more">${more}</p>
       <div class="fbp" id="dfbp" aria-live="polite"></div>
       <div class="model" hidden>
@@ -310,7 +310,7 @@
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.say').textContent = line; }, 600); };
     const move = d => { rng.value = Math.min(HI, Math.max(LO, +rng.value + d)); draw(); };
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); move(e.key === 'PageUp' ? 10 : -10); });
-    rng.oninput = draw; q('.dpic').model = { at: x => model(n, x, shown).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+    rng.oninput = draw; q('.dpic').model = { at: x => model(n, x, shown).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     q('.dpic').innerHTML = PIC.doModel(0);   // the chart alone until the prediction is saved
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => move(+b.dataset.d));
     el.querySelectorAll('.stg button').forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
@@ -326,6 +326,9 @@
       const no = (t, i = q('#dar')) => { fb.classList.add('bad'); fb.innerHTML = t; setTimeout(() => { [q('#dan'), q('#dar')].forEach(x => x.removeAttribute('aria-invalid')); i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); }, 0); requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' })); };
       if (msg) return no(msg, badN(a) ? q('#dan') : q('#dar'));
       const r = Math.round(r0), s = M.stage(a, r / 1000);
+      /* a radius rounded to 1 or 2 figures that misses a limit: the free reminder, not a miss. 400 mm passes both limits, so it is a design and gets its own reply */
+      const few = a === BN && !s.ok && LP.fewFigures(rr, r0, BR);
+      if (few) { fb.innerHTML = few; setTimeout(() => { [q('#dan'), q('#dar')].forEach(x => x.removeAttribute('aria-invalid')); q('#dar').focus({ preventScroll: true }); }, 0); requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       // the picture and the read-out go to the numbers the feedback talks about: the answer, or one stage at its best radius
       const show = a < BN ? M.maxR : r; if (a <= 3 && show >= LO && show <= HI) { n = a; rng.value = show; draw(); }
       if (a < BN) return no(`<strong>Not yet.</strong> One stage cannot do it. Even at ${f(M.maxR)} mm, the fastest blade allowed, its loading is ${f(top.psi, 2)} and its efficiency ${pc(top.eta)} %. Real turbines with one stage exist. Their gas leaves with swirl against the rotation, which keeps the reaction positive.`, q('#dan'));
@@ -342,10 +345,11 @@
     /* the design is right: now its three numbers and its rotor angles, worked by hand; then the read-out shows them */
     const byHand = () => { const F = q('form.hand'), fh = q('#dfh'), done = {};
       F.hidden = false; F.innerHTML = `<p class="ctx hq"><strong>Now work out your design by hand.</strong> ${f(BN)} stages at ${f(BR)} mm, axial speed ${f(LIM.HPT_CX, 1)} m/s. Keep at least 4 figures until the end. Angles are from the axis.</p>${M.hand.map(h => `<label for="dh-${h.k}">${h.label}</label> <input id="dh-${h.k}" inputmode="decimal" autocomplete="off" aria-describedby="dfh"> <span>${h.unit}</span>`).join('')}<button class="btn primary" type="submit">Check my numbers</button>`;
-      F.onsubmit = e => { e.preventDefault(); const bad = [];
-        M.hand.forEach(h => { if (done[h.k]) return; const box = q(`#dh-${h.k}`), raw = box.value.trim(), msg = M.judge(h, raw);
+      F.onsubmit = e => { e.preventDefault(); const bad = [], notes = [];
+        M.hand.forEach(h => { if (done[h.k]) return; const box = q(`#dh-${h.k}`), raw = box.value.trim(), v = LP.nums(raw)[0], few = v === undefined ? null : LP.fewFigures(raw, h.unit === '°' ? Math.abs(v) : v, h.v), msg = M.judge(h, raw);
+          if (few) { box.removeAttribute('aria-invalid'); notes.push([h, few]); return; }   // a free reminder, not a miss
           if (!msg) { done[h.k] = true; box.disabled = true; box.removeAttribute('aria-invalid'); box.nextElementSibling.textContent = `${h.unit} ✓`; } else bad.push([h, msg]); });
-        if (bad.length) { fh.innerHTML = bad.map(([h, t]) => `<p><strong>${h.label}:</strong> ${t}</p>`).join(''); setTimeout(() => { bad.forEach(([h]) => q(`#dh-${h.k}`).setAttribute('aria-invalid', 'true')); q(`#dh-${bad[0][0].k}`).focus({ preventScroll: true }); }, 0); requestAnimationFrame(() => fh.scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
+        if (bad.length || notes.length) { const all = [...bad, ...notes]; fh.innerHTML = all.map(([h, t]) => `<p><strong>${h.label}:</strong> ${t}</p>`).join(''); setTimeout(() => { notes.forEach(([h]) => q(`#dh-${h.k}`).removeAttribute('aria-invalid')); bad.forEach(([h]) => q(`#dh-${h.k}`).setAttribute('aria-invalid', 'true')); q(`#dh-${all[0][0].k}`).focus({ preventScroll: true }); }, 0); requestAnimationFrame(() => fh.scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
         F.querySelector('button').disabled = true; fh.innerHTML = '<p><strong>All five are right.</strong> The read-out now shows φ, ψ and R at every setting.</p>';
         saved({ pred, passed: true, hand: true }); shown = true; draw(); why(); };
       setTimeout(() => q('#dh-phi').focus({ preventScroll: true }), 0); requestAnimationFrame(() => F.scrollIntoView({ block: 'nearest', behavior: 'auto' })); };

@@ -22,7 +22,7 @@ const JetRef = (await import(`${ROOT}/kit/reference/reference.js`)).default;
 const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {}, getElementById: () => null, documentElement: {} }, MutationObserver: class { observe() {} disconnect() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
 { let a = 20261222; vm.runInContext('(f => { Math.random = f; })', ctx)(() => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }); }
 const run = f => vm.runInContext(read(f), ctx);
-run('docs/lessons/player/player.js'); run('docs/lessons/player/skills-runtime.js');
+run('kit/lesson/player.js'); run('kit/lesson/skills-runtime.js');
 const RT = ctx.JetSkillsRT, raw = {}, K = { add: d => { for (const [id, k] of Object.entries(d)) raw[id] = k.gen; RT.add(d); } };
 for (const k of Object.keys(RT)) if (k !== 'add') Object.defineProperty(K, k, { get: () => RT[k], set: v => { RT[k] = v; } });
 ctx.JetSkillsRT = K; run(UNIT + 'skills.js'); run(UNIT + 'formula.js'); run(UNIT + 'calc.js');
@@ -74,20 +74,20 @@ const ROUTES = {
 function speeds(p, c) { const n = given(p, /^shaft speed/), D = given(p, /diameter/), r0 = given(p, /radius/), mm = p.givens.some(([l, , u]) => /radius/.test(l) && u === 'mm'), r = D ? D / 2 : mm ? r0 / 1000 : r0;
   return { [D ? 'πDN/60' : '2πrN/60']: (D ? c(PI * D) : c(2 * PI * r)) * n / 60, 'ω first, then ωr': c(n * 2 * PI / 60) * r, 'turns a second, then once round': c(n / 60) * c(2 * PI * r) }; }
 
-const IDS = Object.keys(raw).filter(id => SK[id].kind !== 'formula'), miss = {}, count = {}, variants = {}, bad = { exact: [], near: [], shown: [], three: [], keep: [], reply: [], temp: [], hidden: [] }; let boxes = 0, draws = 0;
+const IDS = Object.keys(raw).filter(id => SK[id].kind !== 'formula'), miss = {}, count = {}, variants = {}, bad = { exact: [], near: [], shown: [], three: [], keep: [], reply: [], temp: [], hidden: [] }; let boxes = 0, draws = 0; const exam3 = { n: 0, said: 0, none: [] };
 const put = (list, x) => { if (list.length < 5) list.push(x); else list.more = (list.more || 0) + 1; };
 for (const id of IDS) for (let i = 1; i <= N; i++) {
   const own = i % 2 ? { solo: true } : {}, q = raw[id](rng(i * 7919 + 13), own); draws++;   // half as the learner's own problem
   { const T = Math.max(q.tol, half3(q.ans) * 1.001), z = q.steps.length - 1, see = (traps, v, tol, w) => (traps || []).forEach(([t, m]) => { const d = Math.abs(t - v); if (d <= 1e-9 * Math.max(1e-9, Math.abs(v))) put(bad.exact, `${id} ${w}: ${m} | ${q.ctx}`); else if (d <= tol) put(bad.near, `${id} ${w}: ${m} | ${q.ctx}`); });
-    see(q.traps, q.ans, T, 'answer'); q.steps.forEach((s, j) => see(s.traps, s.v, j === z ? T : tolOf(q, j), `box ${j + 1}`)); }
+    see(q.traps.filter(t => !LP.isSoft(t)), q.ans, T, 'answer'); q.steps.forEach((s, j) => see(s.traps, s.v, j === z ? T : tolOf(q, j), `box ${j + 1}`)); }
   const p = SK[id].gen(rng(i * 104729 + 7), own), V = p.variant, last = p.steps.length - 1; (variants[id] ||= new Set()).add(V);
   p.givens.forEach(([l, v]) => { if (Math.abs(sf(v, 4) - v) > 1e-9 * Math.max(1, Math.abs(v))) put(bad.hidden, `${V}: ${l} = ${v}`); });
-  p.traps.forEach(([t, m]) => { if (Math.abs(t - p.ans) <= p.tol) put(bad.shown, `${V}: ${m}`); for (const k of [3, 4]) { const h = LP.nearestTrap(sf(t, k), p.traps, p.tol); if (!h || h[1] !== m) put(bad.reply, `${V}: "${m}" typed as ${sf(t, k)} gets "${h && h[1]}"`); } });
+  p.traps.filter(t => !LP.isSoft(t)).forEach(([t, m]) => { if (Math.abs(t - p.ans) <= p.tol) put(bad.shown, `${V}: ${m}`); for (const k of [3, 4]) { const h = LP.nearestTrap(sf(t, k), p.traps.filter(t => !LP.isSoft(t)), p.tol); if (!h || h[1] !== m) put(bad.reply, `${V}: "${m}" typed as ${sf(t, k)} gets "${h && h[1]}"`); } });
   [[p.ans, p.tol, 'answer'], ...p.steps.map((s, j) => [s.v, tolOf(p, j), `box ${j + 1}`])].forEach(([v, tol, w]) => { boxes++; if (!(Math.abs(sf(v, 3) - v) <= tol)) put(bad.three, `${V} ${w}: ${v} ± ${tol}`); });
   if (p.steps.length > 1 !== /Keep at least 4 figures until the last step\.$/.test(p.ctx)) put(bad.keep, `${V}: ${p.ctx}`);
   if (id === 'm2.psi' && p.m === 'swirl' && !(p.givens.some(([l]) => /temperature/.test(l)) && /You did not need the [\d,]+ K/.test(p.sense) && p.traps.some(([, m]) => /uses the temperature/.test(m)))) put(bad.temp, V);
   for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) { const R = ROUTES[id](p, c); if (R.steps.length !== p.steps.length) throw Error(`${V}: ${R.steps.length} steps in the route, ${p.steps.length} in the problem`);
-    const see = (o, v, tol, w) => { for (const [n, x] of Object.entries(o)) for (const typed of [x, sf(x, 3)]) { const k = `${V} ${w}, ${n}, ${name}${typed === x ? '' : ', typed to 3'}`; count[k] = (count[k] || 0) + 1; if (!(Math.abs(typed - v) <= tol)) (miss[k] ||= { n: 0, eg: `${typed} for ${v} ± ${tol}` }).n++; } };
+    const see = (o, v, tol, w) => { for (const [n, x] of Object.entries(o)) for (const typed of [x, sf(x, 3)]) { const k = `${V} ${w}, ${n}, ${name}${typed === x ? '' : ', typed to 3'}`; count[k] = (count[k] || 0) + 1; if (!(Math.abs(typed - v) <= tol)) { if (id === 'm2.exam' && name === '3 figures' && w !== 'box 13' && w === 'answer') { exam3.n++; const h = LP.nearestTrap(typed, p.traps, p.tol); if (h) exam3.said++; else put(exam3.none, `${typed} for ${v}: ${n}`); } (miss[k] ||= { n: 0, eg: `${typed} for ${v} ± ${tol}` }).n++; } } };
     see(R.ans, p.ans, p.tol, 'answer'); R.steps.forEach((o, j) => see(o, p.steps[j].v, tolOf(p, j), `box ${j + 1}`)); } }
 const M = Object.entries(miss).map(([k, m]) => ({ k, ...m, share: m.n / Math.max(count[k], 1) })), exactM = M.filter(m => !/3 figures/.test(m.k)), EXAM = /^m2\.exam:\d (answer|box 13),/, looseM = M.filter(m => /3 figures/.test(m.k) && !EXAM.test(m.k)), examM = M.filter(m => EXAM.test(m.k) && /3 figures/.test(m.k))   /* the exam's pressure ratio is a power of 4 of a temperature ratio: 4 figures are needed there, and the question asks for them */, worst = Math.max(0, ...looseM.map(m => m.share));
 const list = a => a.length ? '\n       ' + a.join('\n       ') + (a.more ? `\n       and ${a.more} more` : '') : '';
@@ -95,6 +95,7 @@ console.log(`${draws} raw draws and as many finished problems, ${boxes} boxes, $
 ok(!exactM.length, `every route passes with full and 4-figure values${list(exactM.slice(0, 12).map(m => `${m.k}: ${m.n}/${count[m.k]}, ${m.eg}`))}`);
 ok(!looseM.some(m => m.share >= 0.01), `every route misses under 1 % with 3-figure values (worst ${(worst * 100).toFixed(2)} %)${list(looseM.filter(m => m.share >= 0.01).slice(0, 20).map(m => `${m.k}: ${(100 * m.share).toFixed(1)} %, ${m.eg}`))}`);
 console.log(`       m2.exam, pressure ratio only: 3-figure working misses up to ${(100 * Math.max(0, ...examM.map(m => m.share))).toFixed(0)} % of draws; the question asks for 4 figures`);
+ok(exam3.said >= 0.95 * exam3.n, `m2.exam: a pressure ratio missed by 3-figure working gets a reply that names it: ${exam3.said} of ${exam3.n}${list(exam3.none)}`);
 ok(!bad.three.length, `the right value to 3 figures is accepted in every box${list(bad.three)}`);
 ok(!bad.exact.length, `raw output: no mistake equals the right value${list(bad.exact)}`); ok(!bad.near.length, `raw output: no mistake lies inside a tolerance${list(bad.near)}`); ok(!bad.shown.length, `finished problems: no mistake is accepted${list(bad.shown)}`);
 ok(!bad.reply.length, `each mistake gets its own reply${list(bad.reply)}`); ok(!bad.hidden.length, `the printed numbers hide no digits${list(bad.hidden)}`);

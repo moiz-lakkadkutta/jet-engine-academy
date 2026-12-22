@@ -1,7 +1,7 @@
 /* m2 pictures · practice: a sketch of the row the problem is about, for the swirl, reaction and angle problems (skills.js sets
    `tri` on them). It shows where each number belongs and never the answer: a swirl that is asked for is drawn at a fixed
    length with a question mark, and the angle sketches keep one fixed shape whatever the numbers are. Loaded by index.html
-   only; the review page has no picture then. The runtime draws it (docs/lessons/player/practice.js, S.pic and P.tri). */
+   only; the review page has no picture then. The runtime draws it (kit/lesson/practice.js, S.pic and P.tri). */
 (function () {
 'use strict';
 const P = window.M2P, SK = window.JetSkills, { txt, arr, svg, f, blade, ROOT } = P;
@@ -31,5 +31,5 @@ const angle = t => {
      ${inA ? lab(sx + 70, sy, a0, inA, 'start') : ''}${outA ? lab(ex + 62, ey, a1, outA, 'start') : ''}${t.vane ? txt(8, 26, 'still vane', 'k') : `${moves(30, 110, 58)}${txt(46, 146, 'U', 'b', { q: 'blade' })}`}${txt(452, 26, 'not to scale', 'k', { anchor: 'end' })}`, { root: ROOT });
 };
 P.tri = t => t.kind === 'swirl' ? swirl(t) : angle(t);
-['m2.psi', 'm2.react', 'm2.angles'].forEach(id => { if (SK && SK[id]) SK[id].pic = Q => P.tri(Q.tri); });
+['m2.psi', 'm2.react', 'm2.angles', 'm2.exam'].forEach(id => { if (SK && SK[id]) SK[id].pic = Q => P.tri(Q.tri); });
 })();
