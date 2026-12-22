@@ -98,15 +98,18 @@ const END = (() => {
      the count and the landing are the same elements in both. LP.crop fits the frame of whichever is shown (.hknf, .hkwf); nothing
      moves outside it, so the crop holds still. */
   const n = Math.round(M.cars), full = Math.floor(n / 10), rest = n % 10, G = full + (rest ? 1 : 0), COLS = 11, CX = 3, CY = 430, CP = 36.2, RP = 22, WC = 9, WX = 424, WY = 168, WP = 38.5, WR = 26, CW = 29;
+  const nv = (dx, dy) => `;--nx:${r1(dx)}px;--ny:${r1(dy)}px`, NW = 7;   // the narrow column's places: NW tiles a row
   const wv = (dx, dy) => `--wx:${r1(dx)}px;--wy:${r1(dy)}px`;
   const cars = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3), x = CX + (i % COLS) * CP, y = CY + Math.floor(i / COLS) * RP;
-    return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1(x)}" y="${y}" class="hkw" style="--d:${w * 650 + (i - w0) * 35};${wv(WX + (i % WC) * WP - x, WY + Math.floor(i / WC) * WR - y)}"/>`; }).join('');
-  const PANEL = wv(398, -280), CAP = wv(398, -260), T = (x, y, s, a, c) => `<text x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''}${c ? ` class="${c}"` : ''}>${s}</text>`;
+    return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1(x)}" y="${y}" class="hkw" style="--d:${w * 650 + (i - w0) * 35};${wv(WX + (i % WC) * WP - x, WY + Math.floor(i / WC) * WR - y)}${nv(6 + (i % NW) * 42.6 - x, 366 + Math.floor(i / NW) * 24 - y)}"/>`; }).join('');
+  const PANEL = wv(398, -280) + nv(-50, -68), CAP = wv(398, -260) + nv(-50, -62), by = o => ` data-by="${o}"`, LO = 'class="lo" display="none"', T = (x, y, s, a, c, on = '') => `<text x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''}${c ? ` class="${c}"` : ''}${on}>${s}</text>`;
+  const labels = (fx, fy, lead, core, b, h) => `<path d="${lead}" stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"/>${T(fx, fy, 'fan', 'middle', '', by('engine'))}${T(...core, 'core', 'end', '', by('engine'))}${T(...b, `${BPR} the core`, 'end', 'k')}${T(b[0], b[1] + h, 'for every 1 kg in it', 'end', 'k')}`;
   const css = `svg g.hook text{font:500 19px var(--f-ui);fill:var(--tri-1,var(--ink))}svg g.hook text.k{fill:var(--tri-2,var(--ink-2))}svg g.hook text.hd{letter-spacing:.06em;font-size:18px}svg g.hook text.q{font-weight:700;font-size:54px}svg g.hook text.mw{font-weight:700;font-size:36px}svg g.hook.nar text{font-size:16.6px}svg g.hook.nar text.hd{letter-spacing:.03em}svg g.hook.nar text.q{font-size:44px}
   ${JP.counterProps('hk')}${JP.counterCss({ prefix: 'hk', decimals: 1, unit: 'MW', font: '700 36px/44px var(--f-ui)', align: 'center', sep: '\n  ' })}
   .hook .cars.at>use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
   .hook .at text.q{animation:hkask 1.6s ease-in-out .2s 2}@keyframes hkask{50%{opacity:.35}}.hook .hkwf{display:none}
-  .pic:has(.hook){container:hook-pic/inline-size}@media (min-width:1024px) and (min-height:521px){@container hook-pic (min-width:640px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hknf{display:none}.hook .hkwf{display:inline}}}`;
+  .pic:has(.hook){container:hook-pic/inline-size}@media (min-width:1024px) and (min-height:440px){@container hook-pic (min-width:640px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hknf{display:none}.hook .hkwf{display:inline}}}
+  @media (min-width:600px) and (min-height:440px){@container hook-pic (max-width:360px){.hook .hkw{translate:var(--nx) var(--ny)}.hook :is(.wi,.hknf){display:none}.hook .lo{display:inline}.hook .mv{transform:var(--c)}}}`;
   const LABEL = `ESN 011 cut open from the side, drawn, not to scale. Air pours in straight. Past the fan it corkscrews round the core, swirling, brighter than before; vanes behind the fan straighten it and the bypass air leaves bright. The fan puts ${f(MW, 1)} megawatts into the bypass air, the power of about ${f(M.cars)} car engines, drawn as tiles of ten cars. A question mark sits where the bypass air leaves: where does that power go?`;
   const DEFS = `<defs>${SDEFS}<linearGradient id="hkcg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(100)}"/><stop offset=".5" stop-color="${g(73)}"/><stop offset="1" stop-color="${g(37)}"/></linearGradient>
 <g id="hkcar"><path d="M.5 11V7.6Q.5 6.1 2.1 5.8L6.6 5.1Q9 1.2 11 1.2H18Q20 1.2 22.8 5.1L26.6 5.7Q28.4 6 28.4 7.9V11Z" fill="url(#hkcg)"/><path d="M11.2 2.5H14.3V5.2H8.8ZM15.5 2.5H17.8Q19 2.5 20.8 5.2H15.5Z" fill="${g(8)}"/><path d="M27 7H28.3V8.5H27Z" fill="var(--temp-5)"/><g fill="${g(8)}" stroke="${g(58)}" stroke-width=".9"><circle cx="7" cy="11.2" r="2.7"/><circle cx="22" cy="11.2" r="2.7"/></g></g>
@@ -115,15 +118,15 @@ const END = (() => {
   const count = (x, y) => JP.counter({ prefix: 'hk', x: x - 78, y: y - 35, w: 156, h: 44, value: MW, decimals: 1, text: f(MW, 1), fallback: T(x, y, `${f(MW, 1)} MW`, 'middle', 'mw') });
   const pic = (w, h, cls, body) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${LABEL}">${DEFS}<style>${SCSS}
   ${css}</style><g class="hook${cls}">${body}</g></svg>`;
-  P.hook = pic(400, 512, '', `<rect width="400" height="512" fill="none" class="hknf"/><rect width="780" height="306" fill="none" class="hkwf"/>${scene(TX, AX, K)}
+  P.hook = pic(400, 512, '', `<rect width="400" height="512" fill="none" class="hknf"/><rect width="780" height="306" fill="none" class="hkwf"/><rect width="300" height="508" fill="none" ${LO}/>${scene(TX, AX, K).replace('<g ', '<g class="mv" data-obj="engine" style="--c:translate(50px,92px) scale(.62)" ')}
   ${T(6, 22, 'ESN 011 · TAKE-OFF', '', 'k hd')}
   <!-- the labels come before the counter: the player's sentence-0 reset is seen before its count starts again with the voice -->
-  <g data-at="0"><path d="M92 ${AX + 72}L64 ${AX + 100}" stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"/><circle cx="92" cy="${AX + 70}" r="2.5" fill="var(--tri-1,var(--ink))"/>${T(56, AX + 116, 'fan', 'middle')}${T(56, AX + 139, RPM, 'middle', 'k rm')}
-  ${T(396, AX + 7, 'core', 'end')}${T(396, AX + 116, `${BPR} the core`, 'end', 'k')}${T(396, AX + 139, 'for every 1 kg in it', 'end', 'k')}</g>
-  <g data-at="2">${T(374, AX - 40, '?', 'middle', 'q')}</g>
+  <g data-at="0"><g class="wi">${labels(56, AX + 116, `M92 ${AX + 72}L64 ${AX + 100}`, [396, AX + 7], [396, AX + 116], 23)}<circle cx="92" cy="${AX + 70}" r="2.5" fill="var(--tri-1,var(--ink))"/>${T(56, AX + 139, RPM, 'middle', 'k rm')}</g>
+  <g ${LO}>${labels(40, 177, 'M59 140L47 162', [298, 99], [298, 203], 23)}<circle cx="59" cy="139" r="2.5" fill="var(--tri-1,var(--ink))"/>${T(66, 177, RPM, '', 'k rm')}</g></g>
+  <g data-at="2"><g class="wi">${T(374, AX - 40, '?', 'middle', 'q')}</g><g ${LO}>${T(276, 66, '?', 'middle', 'q')}</g></g>
   <g data-at="0" class="hkw" style="${PANEL}">${count(200, 340)}${T(200, 364, 'into the bypass air alone', 'middle')}</g>
-  <g data-at="1" class="hkw" style="${CAP}">${T(200, 388, CARS, 'middle', 'k')}${T(200, 411, EACH, 'middle', 'k')}</g>
-  <g class="cars" data-at="1">${cars}</g>`);
+  <g data-at="1" class="hkw" style="${CAP}">${T(200, 388, CARS, 'middle', 'k')}${T(200, 411, EACH, 'middle', 'k', by('cars'))}</g>
+  <g class="cars" data-obj="cars" data-at="1">${cars}</g>`);
   /* the same moment on a phone's short, wide Watch stage (lesson.js picNarrow): the numbers beside the engine, the cars in rows of NC */
   const NC = 14, small = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3); return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1((i % NC) * 36)}" y="${Math.floor(i / NC) * 22}" style="--d:${w * 650 + (i - w0) * 35}"/>`; }).join('');
   P.hookN = pic(400, 232, ' nar', `<rect width="400" height="232" fill="none"/>${scene(42, 74, .47)}${T(2, 17, 'ESN 011 · TAKE-OFF', '', 'k hd')}
