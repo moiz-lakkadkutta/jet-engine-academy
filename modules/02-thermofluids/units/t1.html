@@ -7345,8 +7345,22 @@ $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
    else (the unit's hook, or no room for both) at full height. The handle still sets any height, until the next part opens */
 const PICH = () => Math.round(Math.min(180, vh() * .2));
 const work = () => { const r = current || route(); return r === 'practise' || r === 'review'; };
-const small = () => work() && ownPic && !kb();
-function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
+const small = () => work() && ownPic && !tight && !kb();
+/* a picture whose labels would touch its lines in that strip (m1's angles) is not shown there: the sheet opens at full height, and
+   the handle brings the picture at half the window. Measured on the page in the strip's size, once for each picture and window */
+let tight = false, tightKey = '';
+function touches(svg) {
+  const T = $$('text', svg).filter(t => t.textContent.trim() && !t.closest('defs') && seen(t)).map(t => { const r = t.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + r.height * .18, b: r.bottom - r.height * .18 }; });
+  return $$('line,path,polyline', svg).some(e => { if (e.closest('defs') || getComputedStyle(e).stroke === 'none' || !seen(e)) return false; const n = e.getTotalLength(), m = e.getScreenCTM(); if (!m) return false;
+    for (let d = 0; d <= n; d += Math.max(.5, n / 200)) { const p = e.getPointAtLength(d).matrixTransform(m); if (T.some(t => p.x > t.l && p.x < t.r && p.y > t.t && p.y < t.b)) return true; } return false; });
+}
+function fitPicture() {
+  if (!phone() || !work() || !ownPic || kb() || vh() < 600) { if (!ownPic) { tight = false; tightKey = ''; } return; }
+  const svg = $('svg', fig); if (!svg) return; const key = [svg.getAttribute('aria-label'), svg.textContent, innerWidth, innerHeight, D.fonts ? D.fonts.status : ''].join('|'); if (key === tightKey) return; tightKey = key;
+  const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
+}
+if (D.fonts) D.fonts.ready.then(() => fitSheet());   // the labels' widths change with the page's fonts
+function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
 /* the keyboard: the sheet fills what is left above it and the box being typed in stays in view; when it goes, so does this */
 let hadKb = false;
 function onRoom() {
