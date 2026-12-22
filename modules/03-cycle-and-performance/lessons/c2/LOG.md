@@ -28,3 +28,5 @@ What to know for the next unit:
 - The keep-4 message only replaces a miss: test/marking.mjs judges with the page's own marking. Before: 2,384 free notes lost in 9,600 problems, in 8 variants. After: 0 in 57,600. In `marking.mjs 300 --all`, 4,268 of 4,956 three-figure misses on the single answer are told to keep 4 figures; the other 688 get the page's general feedback (KCR 14).
 - c2's own rule for hidden answers is gone; the shared one does it.
 - Steps 8, 11 and 12 looked at in the new player at 390 and 1280.
+
+Opening picture (steps 1 and 2, and the core in step 9): redrawn outside this lane from the shared engine drawing and put into `pics/hook.js` unchanged. Straight casing, larger burner flames, heat streaks into both bars, and a “?” for the share that becomes work. `test/copy.mjs` now also lists the words drawn in every picture.
