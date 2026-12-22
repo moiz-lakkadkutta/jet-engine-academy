@@ -271,9 +271,11 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(-
 .pane #lesson{top:44dvh}
 .phone #lesson{top:calc(var(--stH) - 0px)}
 @media (max-height:880px){.wide{--topH:48px}.wide #lesson{top:60px}}
-.lgrab{display:none;height:22px;flex:none;place-items:center;touch-action:none;cursor:grab}
+/* the handle is a 44 px target: it reaches 8 px over the empty edge of the stage and 12 px into the padding below, so the sheet loses 2 px */
+.lgrab{display:none;position:relative;z-index:4;height:44px;margin:-8px 0 -12px;flex:none;place-items:center;touch-action:none;cursor:grab}
 .lgrab i{width:40px;height:4px;border-radius:2px;background:var(--s-line)}
 .phone .lgrab{display:grid}
+.phone.full .lgrab{margin-bottom:-4px}
 #lsc{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--s-line) transparent}
 .rm #lsc{scroll-behavior:auto}
 #lchips{position:sticky;top:0;z-index:3;background:var(--sheet);padding:8px 12px 4px;display:none}
@@ -396,7 +398,7 @@ b,strong{font-weight:600}
 .refs{margin:12px 0 0;padding:0;list-style:none}
 .refs li{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);padding:6px 0;border-top:1px solid var(--s-line)}
 .refs li i{color:var(--s-ink)}
-.seeit{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;font:600 14px/18px var(--f-ui);background:var(--tile);color:var(--s-ink)}
+.seeit{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border-radius:999px;font:600 14px/18px var(--f-ui);background:var(--tile);color:var(--s-ink)}
 .seeit .ico{width:18px;height:18px;color:var(--s-accent-text)}
 .seeit:hover{box-shadow:inset 0 0 0 1px var(--s-ink-3)}
 canvas.wcv{display:block;width:100%;border-radius:10px;background:var(--tile);touch-action:pan-y}

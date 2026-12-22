@@ -239,7 +239,9 @@ function eqBlock(lines, extra) {
   const m = h('p', { cls: 'eqm', 'aria-live': 'polite' });
   const g = Object.assign({}, GLOSS, extra || {});
   pre.innerHTML = esc(lines).replace(/\[\[(.+?)\]\]/g, (_, s) => `<span class="sym" tabindex="0" role="button" data-g="${s}">${s}</span>`).replace(/\^\{(.+?)\}/g, '<sup>$1</sup>');
-  pre.addEventListener('click', e => { const s = e.target.closest('.sym'); if (!s) return; $$('.sym', pre).forEach(x => x.classList.toggle('on', x.dataset.g === s.dataset.g)); m.textContent = g[s.dataset.g] || s.dataset.g; });
+  /* a symbol is a few px wide: a tap within 22 px goes to the nearest one (a keyboard click has no position) */
+  const near = e => { const s = e.target.closest('.sym'); if (s || (!e.clientX && !e.clientY)) return s; let b = null, bd = 22; $$('.sym', pre).forEach(x => { const r = x.getBoundingClientRect(), d = Math.max(Math.abs(r.left + r.width / 2 - e.clientX) - Math.max(0, r.width / 2 - 22), Math.abs(r.top + r.height / 2 - e.clientY)); if (d <= bd) { bd = d; b = x; } }); return b; };
+  pre.addEventListener('click', e => { const s = near(e); if (!s) return; $$('.sym', pre).forEach(x => x.classList.toggle('on', x.dataset.g === s.dataset.g)); m.textContent = g[s.dataset.g] || s.dataset.g; });
   pre.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('sym')) { e.preventDefault(); e.target.click(); } });
   m.textContent = 'Tap any highlighted symbol for its meaning.';
   wrap.appendChild(pre); wrap.appendChild(m); return wrap;
