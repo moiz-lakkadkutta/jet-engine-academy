@@ -2,7 +2,7 @@
 // browser-voice fallback notice. Writes PNGs to $FRAMES (or test/frames/) (not a pass/fail test; a reviewer looks at them).
 //   node modules/00-foundations/lessons/f2/test/frames.mjs [--steps 1,5,11]
 import fs from 'node:fs';
-import { serve, open, chromium, UNIT } from './serve.mjs';
+import { serve, open, chromium, UNIT, handWork } from './serve.mjs';
 const OUT = process.env.FRAMES || new URL('./frames/', import.meta.url).pathname; fs.mkdirSync(OUT, { recursive: true });
 const arg = process.argv.indexOf('--steps'), only = arg > 0 ? process.argv[arg + 1].split(',').map(Number) : null;
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`;
@@ -16,7 +16,7 @@ try {
     errs.push(...errors); await ctx.close();
     const u = await open(browser, BASE, UNIT + 'index.html', { width: w, height: h, dark }); await u.page.waitForTimeout(500);
     await u.page.screenshot({ path: `${OUT}unit-${tag}-home.png`, fullPage: true });
-    await u.page.click('#do .mount button'); await u.page.fill('#do form.predict input', '240'); await u.page.click('#do form.predict button');
+    await u.page.click('#do .mount button'); await u.page.fill('#do form.predict input', '240'); await u.page.click('#do form.predict button'); await handWork(u.page);
     await u.page.waitForTimeout(400); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do.png` });
     errs.push(...u.errors); await u.ctx.close();
   }

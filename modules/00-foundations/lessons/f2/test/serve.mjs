@@ -14,6 +14,9 @@ export const serve = () => new Promise((res, rej) => { const s = http.createServ
 /* run jobs, at most n at once */
 export const pool = async (jobs, n = 4) => { const q = [...jobs]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); };
 export const UNIT = 'modules/00-foundations/lessons/f2/';
+/* the Do's three hand steps, by keys: each value worked out from the page's own facts, typed to 4 figures; returns what the learner sees */
+export const handWork = async page => { const v = await page.evaluate(() => { const { A, F2: X } = { A: F2.A, F2 }; return [A.FUEL - Math.round(X.H.used), 1000 * +X.Wcr.toFixed(4) / +X.Vout.toFixed(1), 1000 * +X.Wcr.toFixed(4) / +X.Vhome.toFixed(1)]; });
+  for (const [i, x] of v.entries()) { await page.fill(`#dhand${i}`, String(+x.toPrecision(i ? 4 : 5))); await page.press(`#dhand${i}`, 'Enter'); await page.waitForTimeout(60); } return page.innerText('#do .hand'); };
 /* a page in a fresh context: fonts stubbed, anything off the server refused; errors collected */
 export async function open(browser, base, url, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: o.height || 860 }, reducedMotion: o.reduce ? 'reduce' : 'no-preference', colorScheme: o.dark ? 'dark' : 'light' });

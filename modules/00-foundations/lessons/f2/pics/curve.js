@@ -20,7 +20,7 @@ const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${
 
 /* step 4 · the first minute, close up: two readings of the fine log. The drop and the time between are the learner's to find */
 { const yl = F.left(80), p = plot({ x0: 20, y0: 196, w: 408, h: 158, xm: 84, yl, ym: F.A.FUEL }), a = [p.X(F.ra), p.Y(F.La)], b = [p.X(F.rb), p.Y(F.Lb)];
-  P.log = svg(W, 238, `The first minute of the take-off run. The fuel log reads ${f(F.La, 2)} kg after ${F.ra} seconds and ${f(F.Lb, 2)} kg after ${F.rb} seconds.`,
+  P.log = svg(W, 250, `The first minute of the take-off run. The fuel log reads ${f(F.La, 2)} kg after ${F.ra} seconds and ${f(F.Lb, 2)} kg after ${F.rb} seconds.`,
     `${p.axes}${p.xt(F.ra, `${F.ra} s`)}${p.xt(F.rb, `${F.rb} s`)}${T(4, 22, 'kg left, close up', 'k')}`
     + G(`<path d="${p.path(F.left, 0, 78, 4)}" class="cv"/>`, 0)
     + G(`${dot(...a)}${dot(...b)}${T(a[0] + 12, a[1] - 8, f(F.La, 2), 'mid')}${T(b[0] + 12, b[1] - 8, f(F.Lb, 2), 'mid')}`, 1)
@@ -47,7 +47,7 @@ const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${
   const back = 190 * p.kx, fwd = 900 * p.kx, end = avg => [px + fwd, py - avg * 900 * p.ky], trace = (d, n) => { const [x, y] = end(F.chord(d)); return `<g data-at="${n}">${L(px, py, x, y, 'ch', ' style="opacity:.45"')}</g>`; };
   const row = (i, a, v, at) => G(`${T(264, 26 + 27 * i, a, 'k')}${T(436, 26 + 27 * i, v, 'm', 'end')}`, at, at), min = s => `${s / 60} min`;
   P.chord = svg(W, 226, `Fuel burned in the climb, with a line through the point at ${t0 / 60} minutes and a later point. As the time between them shrinks from ${d1 / 60} minutes to ${d2 / 60} and then ${d3 / 60}, the average rises from ${f(F.AV[0], 3)} to ${f(F.AV[1], 3)} and ${f(F.AV[2], 3)} kg/s, and the line settles on the tangent, slope ${f(F.wP, 3)} kg/s.`,
-    `${mark(1, 2, 3, 5)}${p.axes}${L(px, 196, px, 202, 'ax')}${T(px - 40, 222, `${t0 / 60} min into the climb`, 'k')}${T(22, 16, 'kg burned', 'k')}
+    `${mark(1, 2, 3, 5)}${p.axes}${L(px, 196, px, 201, 'ax')}${T(px - 40, 227, `${t0 / 60} min into the climb`, 'k')}${T(22, 16, 'kg burned', 'k')}
     <path d="${p.path(F.climb, 0, 1240, 80)}" class="cv" style="stroke:var(--tri-2,var(--ink-2));stroke-width:5"/>`
     + trace(d1, 2) + trace(d2, 3) + trace(d3, 5)
     + `<g class="sec"><g class="ang"><line x1="${r1(px - back)}" y1="${py}" x2="${r1(px + fwd)}" y2="${py}" class="tg" vector-effect="non-scaling-stroke"/></g>${`<g class="Q">${dot(px, py, 7)}</g>`}</g>`
