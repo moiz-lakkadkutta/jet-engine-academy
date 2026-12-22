@@ -16,14 +16,20 @@ P.ratio = s => f(s.okD ? s.d : Math.min(s.d, A.DH_MIN - 0.001), 3);
 const bar = (x, y, w, v, lo, hi, lim, above, name, word) => { const X = q => x + (Math.min(Math.max(q, lo), hi) - lo) / (hi - lo) * w, l = X(lim);
   return `${txt(x, y - 12, name)}${txt(x + w, y - 12, word, 'b', end)}<rect x="${r1(above ? l : x)}" y="${y}" width="${r1(above ? x + w - l : l - x)}" height="16" class="soft"/><path d="M${x} ${y + 16}H${x + w}M${r1(l)} ${y - 3}v26" class="ln"/><circle cx="${r1(X(v))}" cy="${y + 8}" r="8" class="pt"/>`; };
 P.doModel = (n, p, shown = true) => {
-  const phi = (p || 100 * A.PHI) / 100, s = M.stage(n || M.N, phi), S = 440, y = 52, Y = 272, k = 196, x = 26, pw = 33, t = n ? pair(x, Y, k, phi, s.psi) : null;
+  const phi = (p || 100 * A.PHI) / 100, s = M.task(n || M.N, phi), S = 440, y = 52, Y = 272, k = 196, x = 26, pw = 33, t = n ? pair(x, Y, k, phi, s.psi) : null;
   const blades = n ? Array.from({ length: n }, (_, i) => { const h = height(i, n, phi) * S; return `<rect x="${r1(16 + i * pw)}" y="${r1(y - h / 2)}" width="15" height="${r1(h)}" class="soft"/>`; }).join('') : '';
   return svg(460, 316, n ? `${f(n)} stages, one behind the other, the blades shorter towards the back. Below, the first rotor’s two relative speeds at a flow coefficient of ${f(phi, 2)}. W₂ is ${s.okD ? 'within' : 'below'} de Haller’s limit${shown ? `: the ratio is ${P.ratio(s)}` : ''}. The Mach number is ${P.mach(s)}, ${s.okM ? 'within' : 'over'} the limit of ${f(A.M_MAX, 2)}.` : 'The picture of your compressor appears when the model opens: its stages, its speeds and its two limits.',
     n ? `${blades}<path d="M10 ${y}H450" class="dash"/>${t.h}${txt(x + 6, t.a + 22, 'W₁', 'b', { q: 'rel' })}${txt(t.X + 12, (t.b + Y) / 2, 'W₂', 'b', { q: 'rel' })}${txt((x + t.X) / 2, Y + 32, `φ ${f(phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}
-      ${bar(232, 172, 206, s.d, 0.62, 0.82, A.DH_MIN, true, 'W₂/W₁', s.okD ? '✓' : '✗ low')}${bar(232, 254, 206, s.M, 0.7, 1.05, A.M_MAX, false, `Mach ${P.mach(s)}`, s.okM ? '✓' : '✗ high')}` : txt(230, 160, 'Predict first', 'k', { anchor: 'middle' }), { root: ROOT });
+      ${bar(232, 172, 206, s.d, 0.62, 0.82, A.DH_MIN, true, 'W₂/W₁', s.okD ? '✓' : '✗ low')}${bar(232, 254, 206, s.M, 0.7, 1.05, A.M_MAX, false, `Mach ${P.mach(s)}`, s.okM ? '✓' : '✗ high')}` : txt(230, 160, 'Predict first', 'k', { anchor: 'middle' }), { root: ROOT, id: 'do' });
 };
+/* while the learner works the hand steps: the lesson's design with the new work. A number appears once it has been found (k steps done) */
+P.doHand = k => { const s = M.task(M.N, A.PHI), y = 52, Y = 272, x = 26, t = pair(x, Y, 196, A.PHI, s.psi), dh = A.NEW_DH / M.N / 1000;
+  const L = [['Δh₀', `${f(dh, 2)} kJ/kg`], ['ψ', f(s.psi, 3)], ['W₂/W₁', P.ratio(s)]];
+  return svg(460, 316, `The lesson’s ${f(M.N)} stages, and the first rotor’s two relative speeds at φ = ${f(A.PHI, 2)}. ${k ? `Found so far: ${L.slice(0, k).map(l => l.join(' = ')).join('; ')}.` : 'The numbers you find appear here.'}`,
+    `${Array.from({ length: M.N }, (_, i) => { const h = height(i, M.N, A.PHI) * 440; return `<rect x="${r1(16 + i * 33)}" y="${r1(y - h / 2)}" width="15" height="${r1(h)}" class="soft"/>`; }).join('')}<path d="M10 ${y}H450" class="dash"/>${t.h}${txt(x + 6, t.a + 22, 'W₁', 'b', { q: 'rel' })}${txt(t.X + 12, (t.b + Y) / 2, 'W₂', 'b', { q: 'rel' })}${txt((x + t.X) / 2, Y + 32, `φ ${f(A.PHI, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}
+     ${L.map(([a, b], i) => txt(236, 164 + i * 46, `${a} = ${i < k ? b : '?'}`, i < k ? 'b' : 'k')).join('')}`, { root: ROOT, id: 'hand' }); };
 /* beside a de Haller problem: which side is which, in one fixed shape whatever the numbers are */
 P.tri = t => { const t0 = pair(46, 236, 196, 0.6, 0.4);
   return svg(460, 280, `A sketch of the two relative speeds, in blade speeds. Along the shaft both have φ, here ${f(t.phi, 2)}. The other sides are different, and you find them from ψ. The drawing is not to scale.`,
-    `${t0.h}${txt(64, t0.a + 34, 'W₁', 'b', { q: 'rel' })}${txt(t0.X + 14, (t0.b + 236) / 2 + 8, 'W₂', 'b', { q: 'rel' })}${txt((46 + t0.X) / 2, 270, `φ = ${f(t.phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}${txt(236, t0.a + 20, 'W₁ goes in', 'k')}${txt(236, t0.a + 52, 'W₂ comes out', 'k')}`, { root: ROOT }); };
+    `${t0.h}${txt(64, t0.a + 34, 'W₁', 'b', { q: 'rel' })}${txt(t0.X + 14, (t0.b + 236) / 2 + 8, 'W₂', 'b', { q: 'rel' })}${txt((46 + t0.X) / 2, 270, `φ = ${f(t.phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}${txt(236, t0.a + 20, 'W₁ goes in', 'k')}${txt(236, t0.a + 52, 'W₂ comes out', 'k')}`, { root: ROOT, id: 'tri' }); };
 })();

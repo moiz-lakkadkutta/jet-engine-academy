@@ -28,11 +28,11 @@ try {
     const u = await open(browser, BASE, UNIT + 'index.html', { width: w, height: h, dark }); await u.page.waitForTimeout(500);
     await u.page.screenshot({ path: `${OUT}unit-${tag}-home.png`, fullPage: true });
     await u.page.click('#do .mount button'); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-predict.png` });
-    await u.page.fill('#dpn', '10'); await u.page.click('#do form.predict button[type=submit]');
-    await u.page.waitForTimeout(400); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-ten.png` });
-    await u.page.fill('#dan', '10'); await u.page.fill('#dap', '0.58'); await u.page.click('#do form.final button[type=submit]'); await u.page.waitForTimeout(300); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-wrong.png` });
-    await u.page.fill('#dan', '11'); await u.page.fill('#dap', '0.56'); await u.page.click('#do form.final button[type=submit]');
-    await u.page.waitForTimeout(300); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-hand.png` }); for (const h of await u.page.evaluate(() => M3.hand(56).map(h => [h.k, String(+h.v.toPrecision(4))]))) await u.page.fill(`#dh-${h[0]}`, h[1]); await u.page.click('#do form.hand button[type=submit]');
+    const pg = u.page, shot = n => pg.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-${n}.png` }), hand = async (k, v) => { await pg.fill(`#dh-${k}`, v); await pg.press(`#dh-${k}`, 'Enter'); await pg.waitForTimeout(120); };
+    await pg.fill('#dpn', '11'); await pg.click('#do form.predict button[type=submit]'); await pg.waitForTimeout(200); await hand('dh', '50.37'); await hand('dh', '554.1'); await shot('hand1');
+    for (const [k, v] of await pg.evaluate(() => M3.hand.filter(h => h.v).map(h => [h.k, String(+h.v.toPrecision(4))]))) await hand(k, v); await shot('hand2'); await pg.click('#do .hand .choices button[data-k="1"]'); await pg.waitForTimeout(400); await shot('model');
+    await pg.fill('#dap', '0.58'); await pg.click('#do form.final button[type=submit]'); await pg.waitForTimeout(300); await shot('wrong');
+    await pg.click('#do .stg button[data-n="12"]'); await pg.fill('#dap', '0.54'); await pg.click('#do form.final button[type=submit]'); await pg.waitForTimeout(300);
     await u.page.click('#do .whyq button[data-k="2"]'); await u.page.waitForTimeout(400); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-passed.png` });
     await u.page.click('#practise .mount button'); await u.page.waitForTimeout(300); await u.page.locator('#practise').screenshot({ path: `${OUT}unit-${tag}-practise.png` });
     await u.page.click('#check .mount button'); await u.page.waitForTimeout(300); await u.page.locator('#check').screenshot({ path: `${OUT}unit-${tag}-check.png` });

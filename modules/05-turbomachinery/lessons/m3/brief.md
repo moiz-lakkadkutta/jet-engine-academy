@@ -34,15 +34,22 @@ Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 
 | `m3.height` | number | Blade height from continuity | front and rear stages |
 | `m3.derive` | formula | Derive and rearrange stage relations | stage count, pressure ratio, W₂/W₁ |
 
-## Do: design task "The shortest compressor whose air stays attached"
+## Do: design task "A compressor for 10 % more work"
 
-The learner designs ESN 011's high-pressure compressor at its fixed shaft speed and mean radius. Two controls: the number of stages and the flow coefficient φ. A live picture shows the row of stages, the mean-line triangle and two gauges. Predict the stage count first. The goal: the fewest stages with W₂/W₁ of at least 0.72 and a first-stage relative Mach number of at most 0.88 (a declared limit for subsonic blades). Fewer stages raise ψ, which breaks de Haller; a higher φ repairs it but raises the Mach number. The why: each removed stage saves weight and length, but the air sets the minimum.
+A later version of the engine needs 10 % more work from its high-pressure compressor: 610 kJ/kg, not 554.1. The growth is invented for this task and the page says so. Shaft speed, mean radius and inlet air stay the same. The learner:
+
+1. predicts the fewest stages (the tempting answer is 11);
+2. works the lesson's own design by hand with the new work, before the model opens: one stage's work (55.45 kJ/kg), ψ (0.3968), W₂/W₁ (0.7056), and whether it keeps to de Haller's limit (it does not). After two misses a step can be shown. No hand step prints the final answer;
+3. gets the live model, with two controls (the number of stages and φ), and finds the fewest stages, then the lowest φ that keeps to both limits, in steps of 0.01;
+4. says why a higher φ cannot make eleven stages enough.
+
+Limits: W₂/W₁ of at least 0.72, and a relative Mach number of at most 0.90 at the first rotor's mean radius. **Answer: 12 stages at φ = 0.54** (W₂/W₁ 0.7206, Mach 0.867). Eleven stages need φ = 0.58, where the Mach number is 0.908. Twelve pass from 0.54 to 0.58. By hand at 4 figures, 0.54 gives 0.7204 or more and 0.53 gives 0.7181 or less. Work left half-way is kept in the browser.
 
 **Deck:** none
 
 ## Exit level
 
-L3: from the total work, shaft speed, radius and loading, find the number of stages and the first and last stage pressure ratios by hand, then trade φ against stage count within two limits.
+L3: from the total work, shaft speed, radius and loading, find the number of stages and the first and last stage pressure ratios by hand, then check a design by hand and trade φ against stage count within two limits.
 
 ## Review
 
@@ -69,7 +76,7 @@ Core P1, P2, P4, P5, P6, plus:
 - Declared assumptions for this unit: mean radius 0.34 m (constant), so U 373.8 m/s; φ 0.55; reaction 0.5. With those, de Haller's 0.72 gives ψ of at most 0.372. With ψ = 0.37 each stage takes 51.7 kJ/kg, and n = 10.7, so 11. With constant cp and T3 − T25 instead, n = 10.1, also 11. Nothing in the course fixes ESN 011's stage count or this radius: say in the unit that they are this lesson's design.
 - **Do not find T3 from the pressure ratio with constant cp:** it gives 938 K against the model's 899.6 K. Air at these temperatures has a higher cp. Say so once, in "explain again".
 - m2 found 599 kJ/kg per kilogram of turbine gas; the compressor needs 554 kJ/kg of air. The powers balance (58.7 MW) because the flows differ (98.5 and 106 kg/s) and the shaft loses 0.5 %. Don't say the works per kilogram are equal.
-- Do: ψ = 554.1 kJ/kg ÷ (n U²). For n = 11, ψ = 0.361 passes from φ of about 0.54, with relative Mach about 0.87. For n = 10, ψ = 0.397 needs φ of about 0.58, with Mach about 0.91. Recompute both; the window for 11 must be wide enough to find with a sensible step.
+- Do: ψ = 610 kJ/kg ÷ (n U²). `test/referee.mjs` finds the window again from first principles; `test/routes.mjs` works both sides of the answer by hand. `m3.limit` asks for W₂/W₁; the Mach limit is 0.90 (approved by the track lead).
 - Annulus: about 0.15 m high at the front and about 0.022 m at the rear, at this mean radius. m5 uses this: small blades at the back are why small engines end in a centrifugal stage.
 - Diffusion factor: DF = 1 − W₂/W₁ + ΔWθ/(2σW₁), limit about 0.6, design about 0.45.
 - The module's m3 step (30-content-a.js:175) has the course's wording. Its worked example (11 stages for a pressure ratio of 10) is another machine: don't mix them up.

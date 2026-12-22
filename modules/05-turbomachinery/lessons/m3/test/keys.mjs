@@ -1,12 +1,11 @@
 // m3 formula questions on the BUILT page: every formula can be entered with the page's own symbol keys and plain letters, as the
 // page says ("Plain letters work too"), and is accepted; every named mistake gets its own reply.
-// A symbol with no key is typed by its plain name and reported (the shared keys had none for ψ, U, η and ρ when this was
-// written: m3-KCR-3).
+// A symbol with no key is typed by its plain name, reported, and fails.
 //   node tools/build-units.mjs m3 && node modules/05-turbomachinery/lessons/m3/test/keys.mjs [--width 390] [--page file]
 import { chromium } from './serve.mjs';
 const opt = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const W = +opt('--width', 390), PAGE = opt('--page', new URL('../../../units/m3.html', import.meta.url).pathname);
-const KEYED = { phi: 'φ', dh: 'Δh₀', psi: 'ψ', sqrt: '√', pi: 'π', '*': '×', '/': '÷', '^2': '²', eta: 'η', rho: 'ρ' };
+const KEYED = { phi: 'φ', dh: 'Δh₀', psi: 'ψ', sqrt: '√', pi: 'π', '*': '×', '/': '÷', '^2': '²', T1: 'T₁' };
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; }, noKey = new Set();
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: W, height: W < 1024 ? 844 : 800 }, hasTouch: W < 1024 })).newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto(`file://${PAGE}?mute=1`); await p.waitForFunction(() => window.JetSkills && window.JetSkills['m3.derive']);
@@ -23,5 +22,6 @@ const ask = await p.evaluate(() => window.LESSON.steps.findIndex(s => s.ask && s
 await p.evaluate(() => { location.hash = '#watch'; }); await p.waitForFunction(() => window.__lesson); await p.waitForTimeout(600); await p.evaluate(i => window.__lesson.go(i), ask); await p.waitForTimeout(1200);
 { const r = await send('.ask', await p.evaluate(i => window.LESSON.steps[i].ask.expr, ask)); ok(r.right, `Watch step ${ask + 1}: ${r.typed}${r.right ? '' : ' | ' + r.fb}`); }
 ok(forms.length === 13, `${forms.length} practice formulas tried`); ok(!errs.length, 'no page errors ' + errs.join('; '));
+ok(!noKey.size, 'every symbol has its own key');
 console.log(`REPORT no key, typed as letters: ${[...noKey].join(' ') || 'none'}`);
 await b.close(); console.log(`m3 keys (${W}, built): ${fails ? fails + ' failed' : 'all passed'}`); process.exit(fails ? 1 : 0);

@@ -36,19 +36,19 @@ try {
   ok(await tabTo(page, () => document.activeElement && document.activeElement.closest('#do') && document.activeElement.matches('button')), 'Tab reaches "Open the design task"');
   await page.keyboard.press('Enter'); await page.waitForTimeout(200);
   ok(await on(page, '#dpn'), 'focus lands in the prediction box');
-  await page.keyboard.type('10'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-  ok(await on(page, '#do .stg button[data-n="10"]'), 'focus moves to the predicted stage count');
+  await page.keyboard.type('11'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  for (const [k, v] of await page.evaluate(() => M3.hand.filter(h => h.v).map(h => [h.k, String(+h.v.toPrecision(4))]))) { ok(await on(page, `#dh-${k}`), `focus moves to the hand step ${k}`); await page.keyboard.type('0.0123'); await page.keyboard.press('Enter'); await page.waitForTimeout(120); ok(await on(page, `#dh-${k}`), 'after a miss the box keeps the focus, its text selected'); await page.keyboard.type(v); await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
+  ok(await on(page, '#do .hand .choices button'), 'focus moves to the verdict'); await page.keyboard.press('Enter'); await page.waitForTimeout(120); ok(await on(page, '#do .hand .choices button[data-k="1"]'), 'after the wrong verdict the other one has the focus'); await page.keyboard.press('Enter'); await page.waitForTimeout(250);
+  ok(await on(page, '#do .stg button[data-n="11"]'), 'the model opens, and focus moves to its stage count');
   await page.keyboard.press('Tab'); await page.keyboard.press('Space');
-  ok(await page.evaluate(() => document.querySelector('#do .stg button[data-n="11"]').getAttribute('aria-pressed') === 'true'), 'Space chooses 11 stages');
+  ok(await page.evaluate(() => document.querySelector('#do .stg button[data-n="12"]').getAttribute('aria-pressed') === 'true'), 'Space chooses 12 stages');
   ok(await tabTo(page, () => document.activeElement.matches('#dsl'), null, 8), 'Tab reaches the slider');
   const val = () => page.evaluate(() => +document.querySelector('#dsl').value), v0 = await val();
   await page.keyboard.press('PageUp'); ok(await val() === v0 + 5, 'Page Up moves 0.05');
-  for (let k = await val(); k > 57; k--) await page.keyboard.press('ArrowLeft');
-  ok(await val() === 57 && /11 stages, φ 0\.57: .*within the limit.*within the limit/.test(await page.getAttribute('#dsl', 'aria-valuetext')), 'arrow keys move the slider to 0.57, and it says the stages, φ and both verdicts');
-  ok(await tabTo(page, () => document.activeElement.matches('#dan')), 'Tab reaches the answer boxes');
-  await page.keyboard.type('11'); await page.keyboard.press('Tab'); await page.keyboard.type('0.57'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-  ok(await on(page, '#dh-psi'), 'focus moves to the first number worked by hand');
-  for (const v of await page.evaluate(() => M3.hand(57).map(h => String(+h.v.toPrecision(4))))) { await page.keyboard.type(v); await page.keyboard.press('Tab'); } await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  for (let k = await val(); k > 54; k--) await page.keyboard.press('ArrowLeft');
+  ok(await val() === 54 && /12 stages, φ 0\.54: .*within the limit.*within the limit/.test(await page.getAttribute('#dsl', 'aria-valuetext')), 'arrow keys move the slider to 0.54, and it says the stages, φ and both verdicts');
+  ok(await tabTo(page, () => document.activeElement.matches('#dap')), 'Tab reaches the answer box');
+  await page.keyboard.type('0.54'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   ok(await on(page, '#do .whyq button'), 'focus moves to the explain question');
   await page.keyboard.press('Enter'); await page.waitForTimeout(150); ok(await on(page, '#do .fbw'), 'a wrong reason: focus moves to its feedback');
   await page.keyboard.press('Shift+Tab'); ok(await tabTo(page, () => document.activeElement.matches('#do .whyq button[data-k="2"]'), null, 60), 'the right reason is reachable by keys');

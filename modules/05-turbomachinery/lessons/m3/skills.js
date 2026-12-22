@@ -21,11 +21,16 @@ const rpmFor = (U, r, s = 10) => rnd(U * 60 / (2 * PI * r), s);
    3. The relation itself is printed only in the worked and the guided problem (`solo` is false). On the learner's own problem
       it is one of the hints. */
 const KEEP = ' Keep at least 4 figures until the last step.';
+/* 3-figure values along the way that miss the tolerance get this message (the owner's wording). It is soft: practice.js gives it only in place of
+   a plain miss, so a right answer, a free note and a named mistake come first. ways: the results of 3-figure working, one for each route */
+const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', f3 = v => +v.toPrecision(3);
+const soft = (ways, ans, tol) => [...new Set(ways.flatMap(v => [v, f3(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f3(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
+const hard = traps => (traps || []).filter(t => !(t[2] && t[2].soft));
 const half3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const stepTol = s => s.tol ? s.tol : s.tol4 ? 6e-4 : Math.max(Math.abs(s.v) * 0.01, 1e-9);
 const muddled = p => {
-  const hit = (traps, v, tol) => (traps || []).some(([t]) => Math.abs(t - v) <= tol || Math.abs(+t.toPrecision(3) - v) <= tol);
-  const twins = traps => (traps || []).some(([a, m], i) => traps.some(([b, n], j) => j > i && m !== n && Math.abs(a - b) < 2 * half3(a)));
+  const hit = (traps, v, tol) => hard(traps).some(([t]) => Math.abs(t - v) <= tol || Math.abs(+t.toPrecision(3) - v) <= tol);
+  const twins = traps => hard(traps).some(([a, m], i, traps) => traps.some(([b, n], j) => j > i && m !== n && Math.abs(a - b) < 2 * half3(a)));
   const T = 1.5 * Math.max(p.tol, half3(p.ans) * 1.001);
   return hit(p.traps, p.ans, T) || twins(p.traps) || p.steps.some((s, i) => hit(s.traps, s.v, i === p.steps.length - 1 ? T : 1.2 * stepTol(s)) || twins(s.traps));
 };
@@ -68,7 +73,7 @@ S['m3.stage'] = {
     const body = { first: `The first stage of a compressor does ${sig(tot)} kJ of work on each kilogram of air. The air comes in at ${sig(T)} K.`, last: `The last stage of a high-pressure compressor does ${sig(tot)} kJ of work on each kilogram of air. The air comes in at ${sig(T)} K.`,
       fan: `A fan does ${sig(tot)} kJ of work on each kilogram of air, averaged from root to tip. The air comes in at ${sig(T)} K.`, rig: `In a test rig, air enters a single compressor stage at ${sig(T)} K. Probes behind the stage measure ${sig(T + dT0)} K.`,
       share: `A compressor has ${sig(n)} stages that do equal work. Together they do ${sig(tot)} kJ on each kilogram of air. The air reaches the first stage at ${sig(T)} K.` }[k];
-    const loose = Math.pow(+t.toPrecision(3), EX * e), near = Math.abs(loose - R) > 1.6 * tol ? [[loose, 'Nearly. Keep at least 4 figures of the temperature ratio: the power makes a small rounding larger.']] : [];
+    const near = soft([[f3(t), EX * e], [f3(t), f3(EX * e)], [+t.toFixed(4), f3(EX * e)]].map(([a, b]) => Math.pow(a, b)), R, tol);
     const rise = rig ? { label: 'Temperature rise', show: `${sig(T + dT0)} K − ${sig(T)} K`, v: dT, unit: 'K' } : { label: 'Temperature rise', show: `${sig(w)} kJ/kg × 1,000 J/kJ ÷ ${g5(cp)} J/(kg·K)`, v: dT, unit: 'K', traps: [[w / cp, 'Use J/kg for the work: multiply by 1,000.'], ...(share ? [[dT * n, 'That is the whole compressor’s rise. One stage does its share.']] : [])] };
     return { m: rig ? 'measured' : share ? 'share' : 'work', ctx: `${body} The efficiency (polytropic) is ${es}. What is the pressure ratio of ${share ? 'the first stage' : k === 'fan' ? 'the fan' : 'the stage'}?${rig ? '' : ` Use cp = ${g5(cp)} J/(kg·K).`}${tell(solo, 'Pt₂/Pt₁ = (Tt₂/Tt₁)^(3.5η).')}`,
       givens: [...(rig ? [['inlet Tt₁', T, 'K'], ['exit Tt₂', T + dT0, 'K']] : [[share ? 'total work' : 'work Δh₀', tot, 'kJ/kg'], ...(share ? [['stages', n, '']] : []), ['inlet Tt₁', T, 'K'], ['cp', cp, 'J/(kg·K)']]), ['efficiency η', e, '', es]],
@@ -84,7 +89,7 @@ S['m3.stage'] = {
 
 /* ---------- m3.limit: W₂/W₁ from φ and ψ, reaction one half ---------- */
 S['m3.limit'] = {
-  title: 'De Haller’s limit from φ and ψ', unit: 'm3', back: BACK, pic: P => window.M3P && window.M3P.tri ? window.M3P.tri(P.tri) : '',
+  title: 'Speed ratio W₂/W₁ from φ and ψ', unit: 'm3', back: BACK, pic: P => window.M3P && window.M3P.tri ? window.M3P.tri(P.tri) : '',
   gen: problems('m3.limit', ['hpc', 'booster', 'igt', 'chain', 'chainIgt'], (k, r, solo) => {
     const chain = k.startsWith('chain'), igt = k === 'igt' || k === 'chainIgt', phi = fix(k === 'booster' ? span(r, 0.5, 0.75, 0.01) : span(r, 0.42, 0.68, 0.01), 2);
     let psi = fix(span(r, 0.26, 0.48, 0.005), 3), U = 0, n = 0, tot = 0;
@@ -112,14 +117,15 @@ S['m3.poly'] = {
     const boost = k === 'booster', D = { small: () => [span(r, 5, 11, 0.5), span(r, 290, 360, 1)], booster: () => [span(r, 1.5, 2.6, 0.05), span(r, 300, 340, 1)], igt: () => [span(r, 11, 18, 0.5), span(r, 270, 308, 1)], exit: () => [span(r, 6, 14, 0.5), span(r, 290, 380, 1)], work: () => [span(r, 4, 12, 0.5), span(r, 280, 340, 1)] }[k]();
     const p = fix(D[0], 2), T = D[1], e = fix(span(r, 0.86, 0.92, 0.01), 2), es = e.toFixed(2), x = 1 / (EX * e), t = Math.pow(p, x), dT = T * (t - 1), m = k === 'exit' ? 'exit' : k === 'work' ? 'work' : 'rise';
     const who = { small: 'The compressor of a small helicopter engine', booster: 'A booster (the small compressor behind the fan)', igt: 'The compressor of a power station’s gas turbine', exit: 'A high-pressure compressor on a test stand', work: 'An industrial air compressor' }[k];
-    const V = q => m === 'exit' ? T + q : m === 'work' ? q * cp / 1000 : q, ans = V(dT), tol = m === 'exit' ? rel(dT, 0.01) + 0.5 : rel(ans, 0.01), ideal = T * (Math.pow(p, 1 / EX) - 1), up = Math.pow(p, e / EX);
-    const traps = [[V(ideal), 'You left out the efficiency: the power is 1 ÷ (3.5 × η).'], [V(T * (up - 1)), 'The efficiency goes below the line with the 3.5: 1 ÷ (3.5 × η). Losses make the air hotter, not cooler.'], [V(T * t), m === 'exit' ? 'Multiply the inlet temperature by the ratio once. You added the inlet temperature again.' : 'That uses the exit temperature. Take away the inlet temperature to get the rise.'],
+    const V = q => m === 'exit' ? T + q : m === 'work' ? q * cp / 1000 : q, ans = V(dT), tol = m === 'exit' ? rel(dT, 0.01) + 0.5 : boost ? 0.0056 * T : rel(ans, 0.01) /* a booster's ratio is near 1: rounded to 3 figures it moves the rise by up to 0.005 × T */, ideal = T * (Math.pow(p, 1 / EX) - 1), up = Math.pow(p, e / EX);
+    const near = q => { const go = [f3(x), 1 / f3(EX * e), x].map(a => f3(Math.pow(p, a))); return m === 'exit' ? soft(go.flatMap(a => [T * a, T + f3(T * (a - 1))]), T + dT, tol) : q ? soft(go.flatMap(a => [T * (a - 1), f3(T * a) - T]), dT, rel(dT, 0.01)) : soft(go.flatMap(a => [T * (a - 1), f3(T * a) - T]).map(a => V(f3(a))), ans, tol); };
+    const traps = [...near(0), [V(ideal), 'You left out the efficiency: the power is 1 ÷ (3.5 × η).'], [V(T * (up - 1)), 'The efficiency goes below the line with the 3.5: 1 ÷ (3.5 × η). Losses make the air hotter, not cooler.'], [V(T * t), m === 'exit' ? 'Multiply the inlet temperature by the ratio once. You added the inlet temperature again.' : 'That uses the exit temperature. Take away the inlet temperature to get the rise.'],
       ...(!boost ? [[V(ideal / e), 'That uses the efficiency as in unit m1, for one stage. For many stages, put it in the power: 1 ÷ (3.5 × η).']] : []), ...(m === 'exit' ? [[dT, 'That is the rise. Add the inlet temperature.']] : m === 'work' ? [[dT * cp, 'That is in J/kg. Divide by 1,000 for kJ/kg.']] : [])];
     return { m, ctx: `${who} has a pressure ratio of ${sig(p)} and an efficiency (polytropic) of ${es}. Air comes in at ${sig(T)} K. ${{ rise: 'By how many kelvin does its temperature rise?', exit: 'At what temperature does it leave?', work: 'How much work does the compressor do on each kilogram, in kJ/kg?' }[m]} Assume a constant cp${m === 'work' ? ` of ${g5(cp)} J/(kg·K)` : ''}.${tell(solo, 'Tt₂/Tt₁ = (Pt₂/Pt₁)^(1/(3.5η)).')}`,
       givens: [['pressure ratio', p, ''], ['efficiency η', e, '', es], ['inlet Tt₁', T, 'K'], ...(m === 'work' ? [['cp', cp, 'J/(kg·K)']] : [])],
       steps: [{ label: 'Power (4 decimals)', show: `1 ÷ (3.5 × ${es})`, v: x, unit: '', tol4: true, traps: [[1 / EX, 'Put the efficiency in: 1 ÷ (3.5 × η).'], [e / EX, 'The efficiency goes below the line, with the 3.5.'], [EX * e, 'That is the power from temperature to pressure. Here you go the other way: 1 over it.']] },
         { label: 'Temperature ratio (4 decimals)', show: `${sig(p)} ^ ${x.toFixed(4)}`, v: t, unit: '', tol4: true, tol: rel(t, 0.003), traps: [[p * x, 'It is a power (^), not a multiplication.']] },
-        { label: m === 'exit' ? 'Exit temperature' : 'Temperature rise', show: m === 'exit' ? `${sig(T)} K × ${t.toFixed(4)}` : `${sig(T)} K × (${t.toFixed(4)} − 1)`, v: m === 'exit' ? T + dT : dT, unit: 'K', ...(m === 'exit' ? { tol } : { tol: rel(dT, 0.01), traps: [[T * t, 'That is the exit temperature. Take away the inlet temperature.']] }) },
+        { label: m === 'exit' ? 'Exit temperature' : 'Temperature rise', show: m === 'exit' ? `${sig(T)} K × ${t.toFixed(4)}` : `${sig(T)} K × (${t.toFixed(4)} − 1)`, v: m === 'exit' ? T + dT : dT, unit: 'K', ...(m === 'exit' ? { tol } : { tol: boost ? tol : rel(dT, 0.01), traps: [...near(1), [T * t, 'That is the exit temperature. Take away the inlet temperature.']] }) },
         ...(m === 'work' ? [{ label: 'Work', show: `${sig(dT)} K × ${g5(cp)} J/(kg·K) ÷ 1,000 J/kJ`, v: ans, unit: 'kJ/kg', traps: [[dT * cp, 'That is in J/kg. Divide by 1,000 for kJ/kg.']] }] : [])],
       ask: { rise: 'Temperature rise', exit: 'Exit temperature', work: 'Work' }[m], ans, unit: m === 'work' ? 'kJ/kg' : 'K', tol, traps,
       hints: ['This is the stage’s rule run backwards: from pressure to temperature.', `The temperature ratio is the pressure ratio to the power 1 ÷ (3.5 × η), here 1 ÷ (3.5 × ${es}).`, { rise: 'The rise is the inlet temperature × (temperature ratio − 1).', exit: 'Multiply the inlet temperature by the temperature ratio.', work: 'The rise is the inlet temperature × (temperature ratio − 1). The work is the rise × cp.' }[m]],

@@ -8,6 +8,11 @@
 'use strict';
 const M = window.M3, P = window.M3P, { txt, cue, svg, f, r1, mid } = P;
 const CY = 158, S = 228, X0 = 34, PX = 21, RW = 12, XT = [352, 384], WT = 17, HT = 0.052;
+/* each label names the object it stands beside: the player then leaves it there, in any column width */
+const by = (o, t, side) => t.replace('<text ', `<text data-by="${o}" data-side="${side}" `);
+/* in a narrow picture column (Review, Practise and Do on a small laptop) the player draws the letters larger: the labels then stand a little
+   farther from the casing. It asks for the column's own width, not the window's */
+const NARROW = `:is(.pic,.u-fig):has(> svg.m3 [data-side]){container:m3-pic/inline-size}@container m3-pic (max-width:360px){svg.m3.m3 [data-side=lo]{translate:0 24px}svg.m3.m3 [data-side=hi]{translate:0 -10px}}`;
 const rm = M.A.RM * S, rt = M.hpt.r * S;
 const comp = M.stages.map((s, i) => ({ x: X0 + i * PX, tip: rm + s.h * S / 2, hub: rm - s.h * S / 2 }));
 /* one rotor from the side: a column of blade edges that moves down, shaded round like a drum */
@@ -26,7 +31,7 @@ P.hook = svg(460, 316, `The high-pressure shaft of ESN 011, with its casing cut 
    <linearGradient id="m3air" gradientUnits="userSpaceOnUse" x1="0" x2="450" y1="0" y2="0"><stop offset="0" stop-color="var(--temp-1)" stop-opacity="0"/><stop offset=".08" stop-color="var(--temp-1)"/><stop offset=".6" stop-color="var(--temp-3)"/><stop offset=".72" stop-color="var(--temp-5)"/><stop offset=".92" stop-color="var(--temp-4)"/><stop offset="1" stop-color="var(--temp-4)" stop-opacity="0"/></linearGradient>
    <path id="m3bl" d="${Array.from({ length: 27 }, (_, i) => `M0 ${i * 9 - 9}L${RW} ${i * 9 - 3}`).join('')}" fill="none" stroke="#2b3038" stroke-width="2.6"/></defs>
    ${cue(0, `<rect x="24" y="${CY - 16}" width="404" height="32" rx="6" fill="url(#m3drum)"/><path d="M${X0 - 6} ${r1(CY - comp[0].hub)}${comp.map(c => `L${r1(c.x + RW)} ${r1(CY - c.hub)}`).join('')}L276 ${CY - 60}V${CY + 60}${comp.slice().reverse().map(c => `L${r1(c.x + RW)} ${r1(CY + c.hub)}`).join('')}L${X0 - 6} ${r1(CY + comp[0].hub)}Z" fill="url(#m3drum)"/><rect x="${XT[0] - 3}" y="${r1(CY - rt + 4)}" width="${XT[1] + WT - XT[0] + 6}" height="${r1(2 * rt - 8)}" fill="url(#m3drum)"/>
-   ${flow(1)}${flow(-1)}${vanes(1)}${vanes(-1)}${comp.map(c => rotor(c.x, RW, c.tip)).join('')}${XT.map((x, i) => rotor(x, WT, rt + (HT + i * .012) * S / 2, 'h')).join('')}${wall(1)}${wall(-1)}`)}
-   ${cue(1, txt(387, 306, 'turbine', '', mid))}${cue(2, txt(150, 306, 'compressor', '', mid))}${cue(4, txt(150, 28, `${f(M.N)} stages`, 'b', mid))}${cue(5, txt(387, 28, `${f(M.hpt.n)} stages`, 'b', mid))}`,
-  { cls: 'hook', css: `.hook .turn{animation:m3turn .9s linear infinite}@keyframes m3turn{to{translate:0 9px}}.hook .lane{fill:none;stroke:url(#m3air);stroke-width:6;stroke-linecap:round;stroke-dasharray:0 26;animation:m3lane 1.5s linear infinite}@keyframes m3lane{to{stroke-dashoffset:-26px}}@media (prefers-reduced-motion:reduce){.hook .turn,.hook .lane{animation:none}}` });
+   ${flow(1)}${flow(-1)}${vanes(1)}${vanes(-1)}<g data-obj="compressor">${comp.map(c => rotor(c.x, RW, c.tip)).join('')}</g><g data-obj="turbine">${XT.map((x, i) => rotor(x, WT, rt + (HT + i * .012) * S / 2, 'h')).join('')}</g>${wall(1)}${wall(-1)}`)}
+   ${cue(1, by('turbine', txt(387, 306, 'turbine', '', mid), 'lo'))}${cue(2, by('compressor', txt(150, 306, 'compressor', '', mid), 'lo'))}${cue(4, by('compressor', txt(150, 28, `${f(M.N)} stages`, 'b', mid), 'hi'))}${cue(5, by('turbine', txt(387, 28, `${f(M.hpt.n)} stages`, 'b', mid), 'hi'))}`,
+  { cls: 'hook', css: `${NARROW}.hook .turn{animation:m3turn .9s linear infinite}@keyframes m3turn{to{translate:0 9px}}.hook .lane{fill:none;stroke:url(#m3air);stroke-width:6;stroke-linecap:round;stroke-dasharray:0 26;animation:m3lane 1.5s linear infinite}@keyframes m3lane{to{stroke-dashoffset:-26px}}@media (prefers-reduced-motion:reduce){.hook .turn,.hook .lane{animation:none}}` });
 })();

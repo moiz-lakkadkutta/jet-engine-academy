@@ -64,9 +64,9 @@ P.stair = svg(460, 300, 'A staircase with n equal steps. The whole height is the
   P.blades = svg(460, 246, `The ${f(M.N)} rows of moving blades from the side, to one scale. The air gets denser from front to back, so the ring it needs gets thinner. The first blade is ${f(M.first.h * 100, 1)} cm high and the last ${f(M.last.h * 100, 1)} cm.`,
     `${cue(0, `<path d="${wall(-1)}" class="ln2"/><path d="${wall(1)}" class="ln2"/>${row(X, y, w, M.N, h, s)}`)}${cue(1, dots)}
      ${cue(3, `${txt(X, y + M.first.h * s / 2 + 34, `${f(M.first.h * 100, 1)} cm`, 'b')}${txt(X + w, y + 44, `${f(M.last.h * 100, 1)} cm`, 'b', end)}`)}${txt(X, 28, 'front', 'k')}${txt(X + w, 28, 'back', 'k', end)}`, { cls: 'fr' }); }
-/* CLOSE. The staircase again, with larger letters: the player draws it small, under the card. 0: eleven steps. 3: can a higher φ save the last one? */
-{ const y = 262, x = 100, w = 28, h = K(M.dh1) * e, X = x + 10 * w, Y = y - 11 * h;
-  P.close = svg(460, 316, `The staircase of ${f(M.N)} equal steps. The last one is drawn with a broken line: could a higher φ save it?`,
-    `${cue(0, `<path d="M60 ${y}H440" class="ln2"/>${stairs(x, y, w, 10, K(M.dh1))}<path d="M${X} ${r1(y - 10 * h)}V${r1(Y)}h${w}V${y}" class="dash"/>${txt(250, y + 42, `${f(M.N)} stages`, 'b', mid)}`)}
-     ${cue(3, `${txt(X + w + 12, Y + 26, '?', 'b')}${txt(x - 20, y - 180, 'higher φ', 'b', { q: 'axial' })}`)}`, { cls: 'close', css: 'svg.m3.m3.close text{font-size:32px}' }); }
+/* CLOSE. The staircase again, with larger letters: the player draws it small, under the card. 0: eleven steps reach the work. 3: the new work is higher. */
+{ const y = 274, x = 100, w = 28, H0 = K(A.HPC_DH) * e, top = y - K(A.NEW_DH) * e;
+  P.close = svg(460, 328, `The staircase of ${f(M.N)} equal steps. A broken line above it shows the work a later engine needs: about 10 percent more. How many steps reach it is the question.`,
+    `${cue(0, `<path d="M60 ${y}H440" class="ln2"/>${stairs(x, y, w, M.N, K(M.dh1))}${txt(250, y + 42, `${f(M.N)} stages`, 'b', mid)}`)}
+     ${cue(3, `<path d="M60 ${r1(top)}H440" class="dash"/>${txt(60, top + 44, '10 % more', 'b')}${txt(60, top + 84, 'work: ?', 'b')}`)}`, { cls: 'close', css: 'svg.m3.m3.close text{font-size:32px}' }); }
 })();

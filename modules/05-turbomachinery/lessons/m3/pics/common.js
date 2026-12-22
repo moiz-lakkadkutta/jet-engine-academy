@@ -20,7 +20,10 @@ const txt = (x, y, s, cls = '', o = {}) => J.label(x, y, s, { cls: cls || undefi
 const mid = { anchor: 'middle' }, end = { anchor: 'end' };
 const arr = (x1, y1, x2, y2, o = {}) => J.vec([x1, y1], [x2, y2], { q: o.q, cls: `v ${o.cls || (o.q ? '' : 'ln')}`.trim(), marker: 'm3ah' });
 const cue = (at, h, hi) => J.cue(h, { at, hi });
-const svg = (w, h, label, body, o = {}) => `<svg class="m3${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 ${w} ${h}" role="img"${o.root || ''} aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}>${J.ARROW('m3ah')}<style>${STYLE}${J.revealCss('.m3', 'm3swell')}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none"/>${body}</svg>`;
+/* every picture has its own arrowhead id (m3ah-1, m3ah-2 …, or o.id): when the first copy of a shared one is hidden, every arrow that uses it loses its head */
+let nth = 0;
+const svg = (w, h, label, body, o = {}) => svg0(w, h, label, body, o).replaceAll('m3ah', `m3ah-${o.id || ++nth}`);
+const svg0 = (w, h, label, body, o) => `<svg class="m3${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 ${w} ${h}" role="img"${o.root || ''} aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}>${J.ARROW('m3ah')}<style>${STYLE}${J.revealCss('.m3', 'm3swell')}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none"/>${body}</svg>`;
 /* the two relative speeds of a stage with a reaction of one half, in blade speeds, from one tail (x, y), s px for one blade
    speed: φ to the right, half of 1 ± ψ up. o.at: the sentence of [axial, W₁, W₂] */
 const pair = (x, y, s, phi, psi, o = {}) => { const X = x + phi * s, a = y - (1 + psi) / 2 * s, b = y - (1 - psi) / 2 * s; return { X, a, b,

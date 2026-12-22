@@ -8,7 +8,7 @@
 //   4. every problem of two or more steps asks for 4 figures in its text; every variant comes round.
 //   5. the turbine's power, which the learner does not need, is in every "belief" problem of m3.count, and the sense line says so.
 //   6. m3.derive: other correct ways to write each formula are accepted, every trap formula is refused.
-//   7. the Watch's number questions, and the Do's numbers worked by hand at every φ that passes.
+//   7. the Watch's number questions, and the Do's hand steps, and its answer worked by hand on both sides.
 //   The seeds are fixed: every run gives the same result.
 //   node modules/05-turbomachinery/lessons/m3/test/routes.mjs [draws per skill, default 3000]
 // Grown from unit m2's test and track D's D-routes-m2.mjs and D-raw-traps-m2.mjs.
@@ -54,15 +54,16 @@ const ROUTES = {
 };
 function speeds(p, c) { const n = given(p, /^shaft speed/), r = given(p, /radius/); return { '2πrN/60': c(2 * PI * r) * n / 60, 'ω first, then ωr': c(n * 2 * PI / 60) * r, 'turns a second, then once round': c(n / 60) * c(2 * PI * r) }; }
 
+const hard = traps => (traps || []).filter(t => !LP.isSoft(t));   // the soft reminder names no mistake
 const IDS = Object.keys(raw).filter(id => SK[id].kind !== 'formula'), miss = {}, count = {}, variants = {}, bad = { exact: [], near: [], shown: [], three: [], keep: [], reply: [], temp: [], hidden: [] }; let boxes = 0, draws = 0;
 const put = (list, x) => { if (list.length < 5) list.push(x); else list.more = (list.more || 0) + 1; };
 for (const id of IDS) for (let i = 1; i <= N; i++) {
   const own = i % 2 ? { solo: true } : {}, q = raw[id](rng(i * 7919 + 13), own); draws++;   // half as the learner's own problem
-  { const T = Math.max(q.tol, half3(q.ans) * 1.001), z = q.steps.length - 1, see = (traps, v, tol, w) => (traps || []).forEach(([t, m]) => { const d = Math.abs(t - v); if (d <= 1e-9 * Math.max(1e-9, Math.abs(v))) put(bad.exact, `${id} ${w}: ${m} | ${q.ctx}`); else if (d <= tol) put(bad.near, `${id} ${w}: ${m} | ${q.ctx}`); });
+  { const T = Math.max(q.tol, half3(q.ans) * 1.001), z = q.steps.length - 1, see = (traps, v, tol, w) => hard(traps).forEach(([t, m]) => { const d = Math.abs(t - v); if (d <= 1e-9 * Math.max(1e-9, Math.abs(v))) put(bad.exact, `${id} ${w}: ${m} | ${q.ctx}`); else if (d <= tol) put(bad.near, `${id} ${w}: ${m} | ${q.ctx}`); });
     see(q.traps, q.ans, T, 'answer'); q.steps.forEach((s, j) => see(s.traps, s.v, j === z ? T : tolOf(q, j), `box ${j + 1}`)); }
   const p = SK[id].gen(rng(i * 104729 + 7), own), V = p.variant, last = p.steps.length - 1; (variants[id] ||= new Set()).add(V);
   p.givens.forEach(([l, v]) => { if (Math.abs(sf(v, 5) - v) > 1e-9 * Math.max(1, Math.abs(v))) put(bad.hidden, `${V}: ${l} = ${v}`); });
-  p.traps.forEach(([t, m]) => { if (Math.abs(t - p.ans) <= p.tol) put(bad.shown, `${V}: ${m}`); for (const k of [3, 4]) { const h = LP.nearestTrap(sf(t, k), p.traps, p.tol); if (!h || h[1] !== m) put(bad.reply, `${V}: "${m}" typed as ${sf(t, k)} gets "${h && h[1]}"`); } });
+  hard(p.traps).forEach(([t, m]) => { if (Math.abs(t - p.ans) <= p.tol) put(bad.shown, `${V}: ${m}`); for (const k of [3, 4]) { const h = LP.nearestTrap(sf(t, k), hard(p.traps), p.tol); if (!h || h[1] !== m) put(bad.reply, `${V}: "${m}" typed as ${sf(t, k)} gets "${h && h[1]}"`); } });
   p.steps.forEach((s, j) => { if (!!s.tol4 !== /\(4 decimals\)/.test(s.label)) put(bad.three, `${V} box ${j + 1}: needs 4 decimals and its label disagree`); });
   [[p.ans, p.tol, 'answer'], ...p.steps.map((s, j) => [s.v, tolOf(p, j), `box ${j + 1}`, s.tol4])].forEach(([v, tol, w, d4]) => { boxes++; if (!(Math.abs((d4 ? +v.toFixed(4) : sf(v, 3)) - v) <= tol)) put(bad.three, `${V} ${w}: ${v} ± ${tol}`); });
   if (p.steps.length > 1 !== /Keep at least 4 figures until the last step\.$/.test(p.ctx)) put(bad.keep, `${V}: ${p.ctx}`);
@@ -100,13 +101,17 @@ for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'hook', '
       const v = Object.fromEntries(a.vals.map(([k, x]) => [k, x])), go = c => v['ψ'] ? [v['ψ'] * c(v.U * v.U) / 1000] : v.total ? [Math.ceil(c(v.total / v['one stage']))] : [(+(1 + c(v.work / v.cp) / v['Tt₁']).toFixed(4)) ** c(3.5 * v['η'])];
       for (const x of [...go(full), ...go(q => sf(q, 4)), ...go(q => sf(q, 3)), sf(a.num, 3)]) if (Math.abs(x - a.num) > a.tol) w.push(`step ${i}: ${x} refused for ${a.num} ± ${a.tol}`); }
   ok(asks.length === 4 && !w.length, `Watch: ${asks.length} typed questions, ${t} mistakes refused with their own reply, 3-figure working accepted${list(w)}`); }
-/* the Do's numbers worked by hand, from the printed inputs only, at every φ that passes */
-{ const wrong = []; let tries = 0, tr = 0, three = 0, t3 = 0; const n = M3.bestN, w = 554.1, T1 = 377.6, TL = 854.5, e = 0.895;
-  for (const q of M3.win) { const H = Object.fromEntries(M3.hand(q).map(h => [h.k, h])), f = q / 100;
-    for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) for (const U0 of [c(2 * PI * 10500 / 60) * 0.34, c(2 * PI * 0.34) * 10500 / 60]) { const U = c(U0), J = c(w / n) * 1000, s = J / c(U * U), k = c(s), d = c(hy(f, c((1 - k) / 2))) / c(hy(f, c((1 + k) / 2))), pr = T => (c === full ? 1 + c(J / CP) / T : (+(1 + c(J / CP) / T).toFixed(4))) ** c(3.5 * e);
-      for (const [key, x] of [['psi', s], ['d', d], ['p1', pr(T1)], ['pn', pr(TL)]]) for (const y of [x, sf(x, 3)]) { const m = M3.judge(H[key], String(y)); if (name === '3 figures') { t3++; if (m) three++; } else { tries++; if (m) wrong.push(`φ ${f} ${key}, ${name}: ${y} refused (${m})`); } } }
-    for (const h of Object.values(H)) for (const [t, m] of h.traps) for (const x of [t, sf(t, 3), sf(t, 4)]) { tr++; if (M3.judge(h, String(x)) !== m) wrong.push(`φ ${f} ${h.k}: ${x} should say "${m}", says "${M3.judge(h, String(x))}"`); if (Math.abs(x - h.v) <= 1.2 * h.tol) wrong.push(`φ ${f} ${h.k}: mistake ${x} lies at the answer`); } }
-  ok(!wrong.length, `Do by hand, at φ ${M3.win.join(', ')}: ${tries} worked values accepted, ${tr} mistakes each get their own reply${list(wrong.slice(0, 12))}`); console.log(`REPORT Do by hand with 3-figure working: ${three} of ${t3} refused (the task asks for 4)`); }
+/* the Do's hand steps, from the printed inputs only; then the design itself worked by hand, on both sides of the answer */
+{ const wrong = [], n = 11, w = 610, f = 0.55, H = Object.fromEntries(M3.hand.filter(h => h.v).map(h => [h.k, h])), us = c => [c(2 * PI * 10500 / 60) * 0.34, c(2 * PI * 0.34) * 10500 / 60, 2 * PI * 0.34 * 10500 / 60].map(c); let tries = 0, tr = 0;
+  const ratio = (c, U, N, q) => { const s = c(c(w / N) * 1000 / c(U * U)); return [c(w / N), s, c(hy(q, c((1 - s) / 2))) / c(hy(q, c((1 + s) / 2)))]; };
+  for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) for (const U of us(c)) { const [J, s, d] = ratio(c, U, n, f);
+    for (const [k, x] of [['dh', J], ['psi', s], ['d', d]]) for (const y of [x, sf(x, 4), sf(x, 3)]) { tries++; const m = M3.judge(H[k], String(y)); if (m) wrong.push(`${k}, ${name}: ${y} refused (${m.msg})`); } }
+  for (const h of Object.values(H)) for (const [t, m] of h.traps) for (const x of [t, sf(t, 3), sf(t, 4)]) { tr++; const g = M3.judge(h, String(x)); if (g.msg !== m || g.note) wrong.push(`${h.k}: ${x} should say "${m}", says "${g.msg}"`); if (Math.abs(x - h.v) <= 1.2 * h.tol) wrong.push(`${h.k}: mistake ${x} lies at the answer`); }
+  ok(!wrong.length, `Do by hand: ${tries} worked values accepted, ${tr} mistakes each get their own reply${list(wrong.slice(0, 12))}`);
+  const say = (k, x) => M3.judge(H[k], x); ok(say('dh', '55').note && say('psi', '0.4').note && say('d', '0.71').note && !say('d', '0.0123').note, 'Do by hand: too few figures is a free reminder, a plain wrong value is a miss');
+  const N = M3.bestN, p = M3.best, row = q => [full, v => sf(v, 4), v => sf(v, 3)].flatMap(c => us(c).map(U => ratio(c, U, N, q / 100)[2])), up = row(p), lo = row(p - 1);
+  ok(Math.min(...up) >= 0.72 && Math.max(...lo) < 0.72 && Math.min(...up.map(x => sf(x, 3))) >= 0.72 && Math.max(...lo.map(x => sf(x, 3))) < 0.72, `by hand, ${N} stages pass at φ 0.${p} (${Math.min(...up).toFixed(4)} to ${Math.max(...up).toFixed(4)}) and fail at 0.${p - 1} (${Math.min(...lo).toFixed(4)} to ${Math.max(...lo).toFixed(4)}), with full, 4-figure and 3-figure working`);
+  const told = M3.hand.flatMap(h => [h.head, h.label, h.hint, h.work, h.right, h.q, ...(h.choices || []), ...(h.whyNot || []), ...(h.traps || []).map(t => t[1])]).join(' '); ok(!/\b12\b|twelve|0\.54\b/i.test(told), 'the hand steps do not print the final answer'); }
 /* the learner's own problems print no relation: it is in the hints; the worked and the guided ones print it */
 { const REL = /ψ × U²|√\(φ|\^\(|ṁ\/\(|3\.5 ?[η×]/, wrong = []; let own = 0, led = 0, pics = 0;
   for (const id of IDS) for (let i = 0; i < 200; i++) { const p = SK[id].gen(rng(i * 31 + 5), { solo: true }); own++; if (REL.test(p.ctx)) wrong.push(`printed: ${p.ctx}`); const g = SK[id].gen(rng(i * 31 + 5), {}); led++; if (!REL.test(g.ctx)) wrong.push(`not printed in a guided problem: ${g.ctx}`);
