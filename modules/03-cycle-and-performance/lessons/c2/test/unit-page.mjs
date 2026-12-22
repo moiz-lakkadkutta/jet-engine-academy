@@ -1,4 +1,4 @@
-// The c2 unit page. SKELETON (tools/new-unit.mjs, 2026-12-22): the checks every unit page passes; add the unit's own below.
+// The c2 unit page. The checks every unit page passes, then c2's own: the design task's graded hand checks and its messages.
 //   node modules/03-cycle-and-performance/lessons/c2/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit c2)
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const page = new URL('../index.html', import.meta.url).href;
@@ -25,6 +25,25 @@ ok(s && s.stage === 0, 'the first skill starts as a worked example');
 // the design task opens and shows its brief
 await pg.click('#do .mount button');
 ok((await pg.innerText('#do .mount')).length > 40, 'the design task opens');
+
+// a prediction outside the model is refused in words; a wrong hand check names the mistake; the model waits for the right ones
+const say = async (sel, v) => { await pg.fill(sel, String(v)); await pg.press(sel, 'Enter'); await pg.waitForTimeout(80); };
+await say('#dpred', '0.5'); ok(/no squeeze/.test(await pg.innerText('#dfbp')) && await pg.isEnabled('#dpred'), 'a ratio below 1 is not saved');
+await say('#dpred', '10');
+const T = await pg.evaluate(() => ({ T3: C2.loop(10).T3, goal: C2.T3goal, r: C2.rGoal, T2: C2.T2 }));
+await say('#dhand0', (T.T3 - 273.15).toFixed(0)); ok(/°C/.test(await pg.innerText('#dhand0f')), 'hand check 1: a °C answer is named');
+await say('#dhand0', (T.T2 * 10).toFixed(0)); ok(/power/.test(await pg.innerText('#dhand0f')), 'hand check 1: the pressure ratio used as the temperature ratio is named');
+await say('#dhand0', T.T3.toFixed(1)); ok(await pg.isVisible('#dhand1') && !(await pg.isVisible('#do .model')), 'hand check 1 right: the target check opens, the model still waits');
+await say('#dhand1', (T.T2 / 0.6).toFixed(0)); ok(/1 − η/.test(await pg.innerText('#dhand1f')), 'hand check 2: η used for 1 − η is named');
+await say('#dhand1', T.goal.toFixed(0)); await say('#dhand2', '2.5'); ok(/temperature ratio/.test(await pg.innerText('#dhand2f')), 'hand check 3: the temperature ratio is named');
+await say('#dhand2', T.r.toFixed(1)); ok(await pg.isVisible('#do .model'), 'the model opens after the hand checks');
+await say('#dans', '24'); ok(/Squeeze harder/.test(await pg.innerText('#dfb')), '24 is told to squeeze harder');
+await say('#dans', '40'); ok(/Go lower/.test(await pg.innerText('#dfb')), '40 is told to go lower');
+await say('#dans', '24.7'); ok(/round up/.test(await pg.innerText('#dfb')), 'the exact ratio is told to round up');
+await say('#dans', '25'); ok(await pg.locator('.whyq button').count() === 3, '25 opens the explain question');
+await pg.click('.whyq button[data-k="0"]'); ok(!(await pg.evaluate(() => JetPractice.state().done['c2.design'])), 'a wrong reason does not pass');
+await pg.click('.whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['c2.design'] === true), 'the right reason passes the design task');
+ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page is no wider than the screen');
 
 // the key opens from #key
 await pg.goto(page + '#key');

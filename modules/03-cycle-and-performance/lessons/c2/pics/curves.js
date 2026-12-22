@@ -1,0 +1,29 @@
+/* c2 pictures · P.curves: what a harder squeeze buys. Two panels over one pressure-ratio axis: the ideal efficiency, which
+   always climbs, and the work per kilogram, which peaks and then falls. P.end: the two controls and the design task. */
+(function () {
+'use strict';
+const C = window.C2, P = window.C2P, { cue, txt, svg, f } = P;
+const RX = 60, X0 = 58, XW = 350, x = r => X0 + XW * r / RX;
+/* top panel: efficiency 0 to 80 %; bottom panel: work per kilogram, 0 to 800 kJ: both from zero */
+const ye = e => 150 - 112 * e / .8, yw = w => 312 - 96 * w / 800;
+const pts = fn => Array.from({ length: 60 }, (_, i) => 1 + i).map(r => fn(C.loop(r)));
+const eta = P.d(pts(l => [x(l.r), ye(l.eta)])), wk = P.d(pts(l => [x(l.r), yw(l.w)]));
+const L = C.L, pk = C.PK;
+P.curves = svg(480, 352, `Two curves against pressure ratio, for the flame temperature of ESN 011 at take-off. The ideal efficiency climbs all the way but flattens. The work from each kilogram peaks near pressure ratio ${f(pk.r, 1)}, then falls. ESN 011 sits at ${f(L.r)}, past the peak: ${f(C.etaPct, 1)} percent and ${f(L.w)} kJ.`,
+  `<path class="ax" d="M${X0} 26V150H${x(RX) + 8}M${X0} 188V312H${x(RX) + 8}"/>${[20, 40, 60].map(r => `<path class="ax" d="M${x(r)} 312v6"/>${txt(x(r), 338, f(r), 'k', 'middle')}`).join('')}${txt(x(20) - 22, 338, 'pressure ratio', 'k', 'end')}
+  ${cue(1, `<path class="ln draw" pathLength="1" d="${eta}"/>${txt(X0 + 12, 24, 'share turned into work')}`)}
+  ${cue(3, `<path class="ln draw" pathLength="1" d="${wk}"/>${txt(X0 + 12, 184, 'work from each kilogram')}`)}
+  ${cue(4, `<path class="lead" d="M${x(pk.r)} ${yw(pk.w)}V312"/><circle class="pt" cx="${x(pk.r).toFixed(1)}" cy="${yw(pk.w).toFixed(1)}" r="6.5"/>${txt(x(pk.r) - 10, yw(pk.w) + 38, `peak ${f(pk.r, 1)}`, 'b', 'end')}`)}
+  ${cue(5, `<path class="dash" d="M${x(L.r)} ${ye(L.eta)}V150M${x(L.r)} ${yw(L.w)}V312"/><circle cx="${x(L.r).toFixed(1)}" cy="${ye(L.eta).toFixed(1)}" r="6.5" class="pt"/><circle cx="${x(L.r).toFixed(1)}" cy="${yw(L.w).toFixed(1)}" r="6.5" class="pt"/>${txt(x(L.r) + 10, ye(L.eta) + 34, 'ESN 011', 'b')}${txt(x(L.r) + 10, ye(L.eta) + 60, `${f(C.etaPct, 1)} %`, 'b')}${txt(x(L.r) + 10, yw(L.w) + 38, `${f(L.w)} kJ`, 'b')}`)}`);
+
+{
+  /* two pairs of bars: the squeeze changes the share, the flame changes the work */
+  /* kept to 226 high: beside the end card a phone gives the picture about 148 px, and its text must stay at 14 px or more */
+  const lo = C.loop(10), BW = 96, bar = (px, y, e, full = 1) => `<rect x="${px}" y="${y}" width="${(BW * full).toFixed(1)}" height="20" class="heat"/><rect x="${px}" y="${y}" width="${(BW * e).toFixed(1)}" height="20" class="solid"/><rect x="${px}" y="${y}" width="${(BW * full).toFixed(1)}" height="20" class="ln2"/>`;
+  const c2 = 250, tx = px => px + BW + 10, wo = L.w / C.H.w;
+  P.end = svg(480, 226, `Two controls. The squeeze sets the share: pressure ratio 10 turns ${f(100 * lo.eta)} percent of the heat into work, pressure ratio ${f(L.r)} turns ${f(C.etaPct)} percent. The flame sets the work from each kilogram: ${f(L.w)} kJ, or ${f(C.H.w)} kJ with a flame ${f(C.A.HOTTER)} K hotter. The design task: the gentlest squeeze that turns ${f(100 * C.A.GOAL)} percent.`,
+    `${cue(1, `${txt(8, 24, 'a harder squeeze: a bigger share', 'hd')}${bar(8, 36, lo.eta)}${txt(tx(8), 54, `${f(100 * lo.eta)} %`)}${bar(c2, 36, L.eta)}${txt(tx(c2), 54, `${f(C.etaPct)} %`)}`)}
+    ${cue(2, `${txt(8, 100, 'a hotter flame: more work per kilogram', 'hd')}${bar(8, 112, wo, wo)}${txt(tx(8), 130, `${f(L.w)} kJ`)}${bar(c2, 112, 1)}${txt(tx(c2), 130, `${f(C.H.w)} kJ`)}`)}
+    ${cue(3, `${txt(8, 176, 'your design task', 'hd')}${bar(8, 188, C.A.GOAL)}${txt(tx(8), 206, `at least ${f(100 * C.A.GOAL)} %, gently`)}`)}`);
+}
+})();
