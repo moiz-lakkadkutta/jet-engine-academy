@@ -6,6 +6,9 @@
          Check, or the question; in a short window, and when several rows are open, none does
      L2  a phone opens with the question readable, with the keyboard open too
      L3  a picture that is not the problem's own takes a third of the window at most
+     L4  whatever takes the keyboard's focus shows it, in Windows' high contrast (forced colours) too
+     L5  the open calculator leaves the question and its box in view; after a miss the old text is selected
+     L6  no picture label is cut at the edge once answered; a caption with more to read says so; no id twice
      SHOTS=<folder> saves a picture of every state. */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -80,7 +83,52 @@ async function keyboard(u) {
   ok(Math.abs(back) <= 1, `${tag} L2: the sheet is back at the foot of the window when the keyboard goes (${back})`);
   await ctx.close();
 }
-const W = 3; await Promise.all(Array.from({ length: W }, async () => { while (jobs.length) await run(jobs.shift()); }));
-for (const u of units) await keyboard(u);
+/* L4: Tab through each part. The focused control must look different from itself without focus */
+async function focus(u, forced) {
+  const tag = `${u.unit} 1280x800${forced ? ' forced colours' : ''}:`, ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', forcedColors: forced ? 'active' : 'none' }), pg = await ctx.newPage(), bad = new Set(); let n = 0;
+  await ctx.route(/^(https?|wss?):/, r => r.abort());
+  for (const h of ['', '#watch', '#practise', '#do']) { await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + h); await pg.waitForTimeout(300);
+    if (h === '#do') await pg.evaluate(() => { document.querySelector('#do .model').hidden = false; });
+    const seen = new Set();
+    for (let k = 0; k < 60; k++) { await pg.keyboard.press('Tab');
+      const r = await pg.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const look = () => { const c = getComputedStyle(e); return [c.boxShadow, c.outlineStyle === 'none' || !parseFloat(c.outlineWidth) ? '' : c.outlineStyle + c.outlineWidth + c.outlineColor, c.borderColor + c.borderWidth].join('|'); }; const key = (e.dataset.k9 = e.dataset.k9 || Math.random().toString(36).slice(2)), on = look(); e.blur(); const off = look(); e.focus({ preventScroll: true, focusVisible: true }); return { key, same: on === off, name: `${e.tagName.toLowerCase()}.${e.className} "${(e.getAttribute('aria-label') || e.textContent || e.type || '').trim().slice(0, 24)}"` }; });
+      if (!r || seen.has(r.key)) break; seen.add(r.key); n++; if (r.same) bad.add(`${h || 'home'} ${r.name}`); } }
+  ok(n > 20 && !bad.size, `${tag} L4: every control shows the focus (${n} tried; ${[...bad].slice(0, 6).join('; ')})`); await ctx.close();
+}
+/* L5: the calculator, in Practise and in the Watch */
+async function calculator(u) {
+  const tag = `${u.unit} 1280x800:`, ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }), pg = await ctx.newPage(); await ctx.route(/^(https?|wss?):/, r => r.abort());
+  const inView = (q, i) => pg.evaluate(([q, i]) => { const v = s => { const e = [...document.querySelectorAll(s)].find(x => x.offsetParent); if (!e) return 'none'; const r = e.getBoundingClientRect(); for (const y of [r.top + 6, r.bottom - 6]) { const t = document.elementFromPoint(r.left + 12, y); if (!t || !(e.contains(t) || t.contains(e))) return `covered or off at ${Math.round(y)}`; } return ''; }; const c = [...document.querySelectorAll('.panel.calc')].find(x => x.getClientRects().length), C = c && c.getBoundingClientRect(); return [v(q), v(i), !c ? 'closed' : C.top < 0 || C.bottom > innerHeight || C.left < 0 ? 'calculator cut' : '']; }, [q, i]);
+  await pg.goto('file://' + ROOT + u.out + '#practise'); await pg.waitForTimeout(300); const P = '.u-part[data-part="practise"] ';
+  const box = pg.locator(P + '.item input:not(:disabled)').first(); await box.fill('1'); await box.press('Enter'); await pg.waitForTimeout(150);
+  const sel = await box.evaluate(e => [document.activeElement === e, e.value.length, e.selectionEnd - e.selectionStart]); ok(sel[0] && sel[1] && sel[2] === sel[1], `${tag} L5: after a miss the old text is selected (${sel})`);
+  await pg.locator(P + '.tool[data-t="calc"]').click(); await pg.waitForTimeout(300); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-calc-practise.png` });
+  const a = await inView(P + '.item > .ctx', P + '.item input:not(:disabled)'); ok(a.every(x => !x), `${tag} L5: Practise's question and its box stay in view beside the calculator (${a})`);
+  await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + '#watch'); await pg.waitForTimeout(300); const n = await pg.evaluate(() => LESSON.steps.findIndex(s => s.ask && s.ask.num !== undefined && s.ask.calc !== false));
+  if (n >= 0) { await pg.evaluate(k => __lesson.go(k), n); await pg.waitForTimeout(400); const q = pg.locator('.u-lesson .ask form input:visible').first(); await q.fill('1'); await q.press('Enter'); await pg.waitForTimeout(120); const z = await q.evaluate(e => [document.activeElement === e, e.value.length, e.selectionEnd - e.selectionStart]); ok(z[0] && z[1] && z[2] === z[1], `${tag} L5: after a miss in the Watch the old text is selected (${z})`);
+    const t = pg.locator('.u-lesson .ask .tool[data-t="calc"]:visible'); if (await t.count()) { await t.click(); await pg.waitForTimeout(300); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-calc-watch.png` });
+    const w = await inView('.u-lesson .ask h2', '.u-lesson .ask form input'); ok(w.every(x => !x), `${tag} L5: the Watch's question and its box stay in view beside the calculator, step ${n + 1} (${w})`); } }
+  await ctx.close();
+}
+/* L6: every Watch step, answered right */
+async function steps(u, w, h) {
+  const tag = `${u.unit} ${w}x${h}:`, ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }), pg = await ctx.newPage(), cut = [], quiet = [], twice = new Set(); await ctx.route(/^(https?|wss?):/, r => r.abort());
+  const ids = async at => { for (const d of await pg.evaluate(() => { const m = {}; document.querySelectorAll('[id]').forEach(e => { m[e.id] = (m[e.id] || 0) + 1; }); return Object.keys(m).filter(k => m[k] > 1); })) twice.add(`${d} (${at})`); };
+  for (const r of ['', '#review', '#practise', '#do', '#watch']) { await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + r); await pg.waitForTimeout(250); await ids(r || 'home'); }
+  const n = await pg.evaluate(() => LESSON.steps.length); let longN = 0;
+  for (let i = 0; i < n; i++) { await pg.evaluate(k => __lesson.go(k), i); await pg.waitForTimeout(120);
+    const a = await pg.evaluate(k => { const a = LESSON.steps[k].ask; return a && { n: a.num, i: a.ans, f: a.expr || a.formula }; }, i);
+    if (a) { const inp = pg.locator('.u-lesson .ask form input:visible').first(), ch = pg.locator('.u-lesson .ask .choices button:visible'); if (await inp.count()) { await inp.fill(String(a.n ?? a.f ?? '')); await inp.press('Enter'); } else if (await ch.count()) await ch.nth(+a.i || 0).click(); await pg.waitForTimeout(200); }
+    const r = await pg.evaluate(() => { const s = [...document.querySelectorAll('#u-ws .pic svg')].find(e => e.getClientRects().length), G = document.querySelector('#u-stage').getBoundingClientRect(), out = []; if (s) { const S = getComputedStyle(s).overflow === 'visible' ? G : s.getBoundingClientRect(), L = Math.max(G.left, S.left), R = Math.min(G.right, S.right); for (const e of s.querySelectorAll('text')) { const q = e.getBoundingClientRect(), t = e.textContent.trim(); if (t && q.width > 2 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && (q.left < L - 1.5 || q.right > R + 1.5)) out.push(`${t} (${Math.round(q.left - L)}, ${Math.round(R - q.right)})`); } }
+      const c = document.querySelector('#cap'), more = c && c.getClientRects().length && c.scrollHeight - c.clientHeight - c.scrollTop > 4, m = c && getComputedStyle(c.closest('.u-cap'), '::after'); return { out, more, cue: m && m.content !== 'none' ? parseFloat(m.width) : 0 }; });
+    if (r.out.length) cut.push(`step ${i + 1}: ${r.out.join(', ')}`); if (r.more) { longN++; if (r.cue < 10) quiet.push(`step ${i + 1}: ${r.cue} px`); } }
+  ok(!cut.length, `${tag} L6: no label is cut at the picture's edge (${cut.join('; ')})`);
+  ok(!quiet.length, `${tag} L6: a caption with more to read shows a mark of 10 px or more (${longN} long; ${quiet.slice(0, 5).join('; ')})`);
+  ok(!twice.size, `${tag} L6: no id is used twice (${[...twice].join('; ')})`); await ctx.close();
+}
+const W = 3, more = units.flatMap(u => [() => focus(u), () => focus(u, true), () => calculator(u), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
+await Promise.all(Array.from({ length: W }, async () => { while (jobs.length) await run(jobs.shift()); }));
+for (const u of units) more.push(() => keyboard(u));
+await Promise.all(Array.from({ length: W }, async () => { while (more.length) await more.shift()(); }));
 await b.close();
 console.log(`layout: ${units.length} unit(s): ${passes} passed, ${fails} failed`); process.exitCode = fails ? 1 : 0;

@@ -572,6 +572,8 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
    either; opacity alone would leave it in the accessibility tree. Every unit gets this, whatever its own reveal does */
 .pic svg .q1{visibility:hidden}
 .pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg .q1{visibility:visible}
+/* Windows high contrast (forced colours) drops box-shadows, and every focus ring here is one: an outline takes its place */
+@media (forced-colors:active){:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}
 </style>
 <style data-src="modules/02-thermofluids/lessons/t1/index.html">
   body{display:block}
@@ -3791,7 +3793,8 @@ function start() {
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
+    const nudge = msg => { if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
     const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
@@ -4560,6 +4563,9 @@ const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest(
 const toQuestion = el => { const q = document.documentElement.classList.contains('u-short') && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
   sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
+/* the question from its first line, when it and the box being answered fit the sheet together */
+const seeAll = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
+  if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
@@ -4623,7 +4629,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (jb) jb.after(fb);
     else if (box) { (box.matches('li') ? box : box.parentElement).insertBefore(fb, box.matches('li') ? null : box.nextSibling); fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); a.setAttribute('aria-describedby', `${(a.getAttribute('aria-describedby') || '').replace(/\s*fb\w+/g, '')} ${fb.id}`.trim()); }
     fb.hidden = false; fb.classList.toggle('bad', !!bad); fb.classList.toggle('ok', !bad && /^<strong>(Right|Skill mastered|Clean)/.test(html)); fb.classList.toggle('note', !bad && !fb.classList.contains('ok')); fb.innerHTML = html;
-    if ((bad || keep) && a && !a.disabled) a.focus({ preventScroll: true });   /* a miss, or an entry that could not be read: the field stays focused (§13) */
+    if ((bad || keep) && a && !a.disabled) { a.focus({ preventScroll: true }); if (bad) a.select(); }   /* a miss, or an entry that could not be read: the field stays focused (§13) */
     showFb(fb, a && (a.closest('form') || a));
   };
   const solution = () => {
@@ -4798,7 +4804,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); focusIn(p.querySelector(k === 'calc' ? 'input' : 'textarea')); }
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
   // a new item: its top comes into view and focus goes to the first answer box
@@ -4968,7 +4974,7 @@ function design(el, c) {
     $('.model').hidden = false; draw(); focusIn(rng);
   };
   rng.oninput = draw; $('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (unit.js)
-  try { $('.dpic').innerHTML = c.model(+rng.value).svg; } catch (e) { /* the model draws once the prediction is saved */ }   // a unit page's stage shows the model from the start (§13); on the sheet it stays hidden until the prediction
+  try { $('.dpic').innerHTML = c.model(+rng.value, true).svg; } catch (e) { /* the model draws once the prediction is saved */ }   // a unit page's stage shows the model from the start (§13); on the sheet it stays hidden until the prediction
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = +rng.value + b.dataset.d * c.slider.step; draw(); });
   $('form.final').onsubmit = e => {
     e.preventDefault(); const raw = $('form.final input').value, v = usual(raw);
@@ -5404,7 +5410,7 @@ P.doModel = (wk, blank) => {   // blank: before the prediction, the limit and th
   return P.svg(430, 290, blank ? `Two days, ${f(T.T2C)} °C and ${f(T.hotC)} °C, against the disc limit of ${f(lim - T.K0)} °C.` : `Compressor exit at ${f(wk)} kJ/kg: standard day ${fc(ts)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${fc(th)} °C, ${okH ? 'under' : 'over'} the limit of ${f(lim - T.K0)} °C.`,
     `<line x1="4" y1="${Y(lim)}" x2="426" y2="${Y(lim)}" class="dash"/><text x="4" y="${(+Y(lim) - 10).toFixed(1)}" class="k sm">disc limit</text><text x="4" y="${(+Y(lim) + 22).toFixed(1)}" class="k sm">${f(lim - T.K0)} °C</text>
     ${col(170, T.T2, ts, okS, `${f(T.T2C)} °C day`)}${col(300, T.A.THOT, th, okH, `${f(T.hotC)} °C day`)}`,
-    { css: SHEET });
+    { css: SHEET }).replace(/<marker id="t1ah".*?<\/marker>/, '');   // no arrow here: the Watch's pictures keep the id to themselves
 };
 /* Practise: the problem's machine on the stage, symbols only (skill.stage, skills.js). comp: work in; cooled: work in, heat
    out; turb: work out; heat: heat in, no work; noz: the speed the air gains */
@@ -5498,7 +5504,7 @@ P.nozzle = P.svg(380, 260, 'A nozzle: slow, warm air comes in; there is no shaft
     ${P.thermo(74, 175, 90, 340, { max: T.thWarm, ends: true })}<text x="50" y="250" class="lg">slow, warm</text></g>
   <g data-at="1"><text x="110" y="34" class="k lg">no shaft · no heater</text></g>
   <g data-at="2"><line x1="304" y1="130" x2="376" y2="130" class="a spd" style="stroke-width:5" marker-end="url(#t1ah)"/><text x="250" y="250" class="lg">fast</text></g>
-  <g class="ans q1">${P.thermo(188, 160, 50, 305, { max: T.thWarm, ends: true })}<text x="300" y="250" class="lg">, colder</text></g>`,
+  <g class="ans q1">${P.thermo(188, 160, 50, 305, { max: T.thWarm, ends: true })}<text x="287" y="250" class="lg">, colder</text></g>`,
   { done: 'A nozzle: slow, warm air comes in; with no shaft and no heater, the air leaves much faster and colder. The enthalpy it gives up becomes speed.',
     css: `.spd{animation:t1spd .9s linear 6 both}@keyframes t1spd{from{transform:translateX(-6px)}to{transform:translateX(6px)}}.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}` });
 })();
@@ -6186,8 +6192,8 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-snotes:empty{display:none}
 /* more of the caption below */
 .u-cap{position:relative}
-.u-cap:has(p.down)::after{content:"";position:absolute;right:10px;bottom:10px;width:7px;height:7px;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.u-cap:has(p.down){padding-right:var(--sp-6)}
+.u-cap:has(p.down)::after{content:"";position:absolute;right:12px;bottom:14px;width:11px;height:11px;box-sizing:border-box;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.u-cap:has(p.down){padding-right:calc(var(--sp-6) + var(--sp-2))}
 /* feedback: a note (rounding, a format) is dashed, not a miss (§13) */
 .u-page .item .fb,.u-page .ask .fb{scroll-margin:84px 0 var(--sp-4)}
 .u-page .item .fbw:empty{display:none}
@@ -6303,6 +6309,19 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
   .u-nopic .u-scroll > .u-part{max-width:720px;margin-inline:auto}}
 /* a third of a small window is too narrow to read the picture's own labels: it waits on the home and in the Watch */
 @media (min-width:600px) and (max-width:899.98px){body.u-page.u-nopic{--u-sheet-w:100vw}.u-nopic .u-stage{visibility:hidden}}
+/* the slider's buttons show the focus: their own box-shadow:none came after the page's ring */
+.u-page .item .slider .mini:focus-visible{box-shadow:var(--focus-ring)}
+/* the open calculator on a wide window stands on the stage beside the sheet, so the question, its box and what is typed stay in
+   view; the picture makes room for it. A narrow or low window keeps it in the sheet */
+@media (min-width:1100px) and (min-height:640px){
+  .u-sheet .panels > .calc:not([hidden]){position:fixed;right:calc(var(--u-sheet-w) + var(--sp-4));bottom:var(--sp-4);width:340px;max-height:calc(100dvh - var(--bar-h) - 2*var(--sp-4));overflow-y:auto;overscroll-behavior:contain;z-index:var(--z-panel);margin:0;box-shadow:var(--shadow-pop)}
+  body:has(.u-part:not([hidden]) .panels > .calc:not([hidden])) .u-stage{padding-right:calc(340px + 2*var(--sp-4))}
+  body.u-nopic:has(.u-part:not([hidden]) .panels > .calc:not([hidden])) .u-fig{visibility:hidden}
+}
+/* a small window's stage gives its margins to the picture */
+@media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
+/* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it */
+.u-watchstage .pic svg{overflow:visible}
 </style>
 </head>
 <body>
@@ -7207,7 +7226,7 @@ if (holder.do) {
   holder.do.addEventListener('submit', e => { const f = e.target; setTimeout(() => {
     if (f.matches('.predict')) { const m = f.nextElementSibling, i = $('input', f); if (m && m.matches('.fbp') && m.textContent.trim() && i && !i.disabled) { m.scrollIntoView({ block: 'end' }); scroller.scrollBy(0, 16); } return; }   // a prediction it could not take: the reason comes into view under the answer row
     const fb = own(f), i = $('input', f); if (!fb || !i) return;
-    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
+    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); i.select(); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
   const look = () => $$('.item.design .fb', holder.do).forEach(fb => { const t = fb.textContent.trim(), ok = fb.classList.contains('good'); if (ok && !fb.classList.contains('ok')) fb.classList.add('ok'); fb.classList.toggle('u-own', /^[✓✗≈]/.test(t)); });
   new MutationObserver(look).observe(holder.do, { subtree: true, childList: true });
 }

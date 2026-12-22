@@ -463,8 +463,8 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-snotes:empty{display:none}
 /* more of the caption below */
 .u-cap{position:relative}
-.u-cap:has(p.down)::after{content:"";position:absolute;right:10px;bottom:10px;width:7px;height:7px;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.u-cap:has(p.down){padding-right:var(--sp-6)}
+.u-cap:has(p.down)::after{content:"";position:absolute;right:12px;bottom:14px;width:11px;height:11px;box-sizing:border-box;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.u-cap:has(p.down){padding-right:calc(var(--sp-6) + var(--sp-2))}
 /* feedback: a note (rounding, a format) is dashed, not a miss (§13) */
 .u-page .item .fb,.u-page .ask .fb{scroll-margin:84px 0 var(--sp-4)}
 .u-page .item .fbw:empty{display:none}
@@ -580,3 +580,16 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
   .u-nopic .u-scroll > .u-part{max-width:720px;margin-inline:auto}}
 /* a third of a small window is too narrow to read the picture's own labels: it waits on the home and in the Watch */
 @media (min-width:600px) and (max-width:899.98px){body.u-page.u-nopic{--u-sheet-w:100vw}.u-nopic .u-stage{visibility:hidden}}
+/* the slider's buttons show the focus: their own box-shadow:none came after the page's ring */
+.u-page .item .slider .mini:focus-visible{box-shadow:var(--focus-ring)}
+/* the open calculator on a wide window stands on the stage beside the sheet, so the question, its box and what is typed stay in
+   view; the picture makes room for it. A narrow or low window keeps it in the sheet */
+@media (min-width:1100px) and (min-height:640px){
+  .u-sheet .panels > .calc:not([hidden]){position:fixed;right:calc(var(--u-sheet-w) + var(--sp-4));bottom:var(--sp-4);width:340px;max-height:calc(100dvh - var(--bar-h) - 2*var(--sp-4));overflow-y:auto;overscroll-behavior:contain;z-index:var(--z-panel);margin:0;box-shadow:var(--shadow-pop)}
+  body:has(.u-part:not([hidden]) .panels > .calc:not([hidden])) .u-stage{padding-right:calc(340px + 2*var(--sp-4))}
+  body.u-nopic:has(.u-part:not([hidden]) .panels > .calc:not([hidden])) .u-fig{visibility:hidden}
+}
+/* a small window's stage gives its margins to the picture */
+@media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
+/* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it */
+.u-watchstage .pic svg{overflow:visible}
