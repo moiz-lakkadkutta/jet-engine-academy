@@ -6086,7 +6086,7 @@ body[data-route="do"]:not(.u-model) .u-stagecap{position:absolute;width:1px;heig
 .u-page .item .skillnav button[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--accent)}
 .u-page .item .skillnav button:focus-visible{box-shadow:inset var(--focus-ring)}
 .u-page .item.design .slider{grid-template-areas:"lab lab out out out" "rng rng rng rng rng" "m10 m1 . p1 p10" "live live live live live"}
-.u-page .item.design .slider > output{justify-self:end;text-align:right;white-space:nowrap}
+.u-page .item.design .slider > output{justify-self:end;text-align:right}
 .u-page .item.design .slider > input[type=range]{height:36px}
 .u-sheet .u-part *{scroll-margin-top:84px}
 /* the resume card is the one primary while it shows (§4, §13): Play steps back */
@@ -6385,7 +6385,7 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
     let pred = null, sumT = 0;
     const draw = () => { const x = +rng.value, m = model(x), txt = `${f(x)} kJ/kg`;
-      out.textContent = `${txt} · ${m.short}`; rng.setAttribute('aria-valuetext', `${txt}: ${m.summary}`); q('.live').textContent = '';
+      out.textContent = txt; rng.setAttribute('aria-valuetext', `${txt}: ${m.summary}`); q('.live').textContent = m.short;   /* the value beside the label, the verdict on its own line, as in JetPractice.design(): together they are wider than the card */
       if (window.JetTemp && !q('.dleg').firstChild) JetTemp.legend(q('.dleg'), { min: T.K0, max: T.K0 + 800, unit: 'C', label: 'Air temperature', ticks: [T.K0, T.K0 + 400, T.K0 + 800] });   /* the shared JetTemp legend (DESIGN §3) */
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${txt}: ${m.summary}`; }, 600); };
@@ -6530,7 +6530,7 @@ function nextReview() {
 }
 function partLine(k, s) {
   const t = minutes(k), dot = t ? ' · ' + t : '';
-  if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} questions${preFrom ? ' from ' + preFrom : ''}${dot}`;
+  if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} question${(U.pre || []).length === 1 ? '' : 's'}${preFrom ? ' from ' + preFrom : ''}${dot}`;
   if (k === 'watch') return s.done.watch ? 'Watched' : `${L && L.chapters ? L.chapters.length + ' chapters' : 'The narrated lesson'}${dot}`;
   if (k === 'practise') return s.mastered || s.started && s.done.watch ? `${s.mastered} of ${s.of} skills mastered` : `${s.of} skills${dot}`;
   if (k === 'do') return s.done.do ? 'Passed' : doTitle() + dot;

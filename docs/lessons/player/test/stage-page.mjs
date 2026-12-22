@@ -45,6 +45,7 @@ for (const u of units) {
   ok(await pg.locator('#u-sheet .btn.primary:visible').count() === 1, `${tag} home has one primary action`);
   ok(/^(Start the unit|Continue: )/.test((await pg.locator('#u-primary').innerText()).trim()), `${tag} the primary reads "Start the unit"`);
   ok(await pg.locator('.u-prow').count() === parts.length && parts.length >= 3, `${tag} a row per part (${parts.length})`);
+  if (parts.includes('review')) { const t = await pg.locator('.u-prow[href="#review"] .sl').innerText(), n = J.pre.length; ok(t.startsWith(`${n} question${n === 1 ? '' : 's'} from `), `${tag} the Review row counts its questions in good grammar (${t})`); }
   ok(await pg.locator('#u-home details:not([open])').count() >= 2, `${tag} the disclosures start closed`);
   /* the theme: the sheet follows it, the stage never does */
   const bg = () => pg.evaluate(() => [getComputedStyle(document.querySelector('#u-stage')).backgroundColor, getComputedStyle(document.querySelector('#u-sheet')).backgroundColor, document.documentElement.className]);
@@ -207,6 +208,15 @@ for (const u of units) {
       const w = [...fig.querySelectorAll('line.w2')][0], b1 = [...fig.querySelectorAll('text.w1.al')][0]; if (w && b1) { const m = w.getScreenCTM(), P = k => [m.a * w[k + 1].baseVal.value + m.e, m.d * w[k + 2].baseVal.value + m.f]; const x1 = m.a * w.x1.baseVal.value + m.e, y1 = m.d * w.y1.baseVal.value + m.f, x2 = m.a * w.x2.baseVal.value + m.e, y2 = m.d * w.y2.baseVal.value + m.f, r = b1.getBoundingClientRect(); for (let q = 0; q <= 60; q++) { const x = x1 + (x2 - x1) * q / 60, y = y1 + (y2 - y1) * q / 60; if (x > r.left && x < r.right && y > r.top + r.height * .2 && y < r.bottom - r.height * .2) { bad.push(`${g.value}: W₂ runs through β₁`); break; } } } }
     return bad; });
   ok(!dl.length || dl[0] === 'no live model', `${tag} Do: every label whole and apart over the whole slider (${dl.slice(0, 5).join('; ')})`);
+  /* the slider's card: its label, the value being set and the verdict are whole, inside the card and apart, over the whole range */
+  const rd = await pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'), m = document.querySelector('#do .model'); if (!g || !m) return { n: 0, bad: [] }; m.hidden = false;
+    const card = g.closest('.slider'), bad = [], lo = +g.min, hi = +g.max, st = +g.step || 1, stride = Math.max(1, Math.ceil((hi - lo) / st / 400)) * st, box = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }; let n = 0, long = '';
+    for (let v = lo; ; v = Math.min(hi, v + stride)) { g.value = v; g.dispatchEvent(new Event('input', { bubbles: true })); n++;
+      const C = card.getBoundingClientRect(), E = [...card.querySelectorAll('label,output,.live,.mini')].filter(e => e.textContent.trim() && e.getClientRects().length).map(e => ({ s: e.textContent.trim(), r: e.matches('.mini') ? e.getBoundingClientRect() : box(e) })); if (!card.querySelector('output').textContent.trim()) bad.push(`${v}: no value`);
+      E.forEach((a, k) => { if (a.s.length > long.length) long = a.s; if (a.r.left < C.left + 1 || a.r.right > C.right - 1 || a.r.bottom > C.bottom) bad.push(`${v}: "${a.s}" is cut off`); E.slice(k + 1).forEach(c => { if (Math.min(a.r.right, c.r.right) - Math.max(a.r.left, c.r.left) > 1 && Math.min(a.r.bottom, c.r.bottom) - Math.max(a.r.top, c.r.top) > 1) bad.push(`${v}: "${a.s}" on "${c.s}"`); }); });
+      if (v >= hi) break; }
+    return { n, long, bad }; });
+  ok(rd.n > 1 && !rd.bad.length, `${tag} Do: the slider's label, value and verdict are whole and apart over the whole range (${rd.n} values, longest "${rd.long}", ${rd.bad.length} bad: ${rd.bad.slice(0, 3).join('; ')})`);
   await ctx.close();
 
   /* ---- the long morph (m1 step 7 to 8): the picture has words on it in every frame ---- */

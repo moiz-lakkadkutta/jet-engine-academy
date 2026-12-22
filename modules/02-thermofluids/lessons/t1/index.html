@@ -228,7 +228,7 @@
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
     let pred = null, sumT = 0;
     const draw = () => { const x = +rng.value, m = model(x), txt = `${f(x)} kJ/kg`;
-      out.textContent = `${txt} · ${m.short}`; rng.setAttribute('aria-valuetext', `${txt}: ${m.summary}`); q('.live').textContent = '';
+      out.textContent = txt; rng.setAttribute('aria-valuetext', `${txt}: ${m.summary}`); q('.live').textContent = m.short;   /* the value beside the label, the verdict on its own line, as in JetPractice.design(): together they are wider than the card */
       if (window.JetTemp && !q('.dleg').firstChild) JetTemp.legend(q('.dleg'), { min: T.K0, max: T.K0 + 800, unit: 'C', label: 'Air temperature', ticks: [T.K0, T.K0 + 400, T.K0 + 800] });   /* the shared JetTemp legend (DESIGN §3) */
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${txt}: ${m.summary}`; }, 600); };

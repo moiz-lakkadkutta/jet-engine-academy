@@ -62,7 +62,7 @@ function nextReview() {
 }
 function partLine(k, s) {
   const t = minutes(k), dot = t ? ' · ' + t : '';
-  if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} questions${preFrom ? ' from ' + preFrom : ''}${dot}`;
+  if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} question${(U.pre || []).length === 1 ? '' : 's'}${preFrom ? ' from ' + preFrom : ''}${dot}`;
   if (k === 'watch') return s.done.watch ? 'Watched' : `${L && L.chapters ? L.chapters.length + ' chapters' : 'The narrated lesson'}${dot}`;
   if (k === 'practise') return s.mastered || s.started && s.done.watch ? `${s.mastered} of ${s.of} skills mastered` : `${s.of} skills${dot}`;
   if (k === 'do') return s.done.do ? 'Passed' : doTitle() + dot;
