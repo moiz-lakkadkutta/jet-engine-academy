@@ -49,6 +49,10 @@ const steps = [
   ['kit/sim Workshop adapter (d10a)', ['kit/sim/test/workshop.test.js'], { counted: true }],
   ['experimental engines lab physics', ['simulator/experimental/test/run.js']],
   ['sandbox physics self-test', ['simulator/sandbox/src/sandbox-physics.js']],
+  /* unit pages (tools/build-units.mjs, kit/DESIGN.md §13): the 2 MB budget, the embedded fonts cover every character,
+     no "runtime=" in a built page, every unit registered, on planted pages and on every unit; build.mjs --check below
+     also fails on a stale unit page */
+  ['unit pages: budget, glyphs, no runtime=, registered', ['tools/build-units.mjs', '--self-test'], { counted: true }],
   ['built pages up to date', ['tools/build.mjs', '--check']],
   /* page registry: every page folder (knowledge-tree, modules/*, simulator/* but core, hub) has an entry and a page.json */
   ['page registry folder glob and exclusions', ['tools/registry.mjs', '--self-test']],
@@ -75,7 +79,7 @@ const steps = [
   /* narrated lessons (docs/lessons/check.mjs): every unit under modules/NN/lessons/ and docs/lessons/<area>/ loads, its
      shown numbers are bound, its links and runtime loads resolve through kit/lesson/paths.js, no unit folder is skipped
      (UNIT_NOT_SCANNED), no skill id is defined twice (DUP_SKILL_ID), and every skill generator passes 300 seeded problems.
-     The lessons' browser tests (docs/lessons/player/test/cues.mjs, each unit's test/unit-page.mjs) need Playwright and
+     The lessons' browser tests (kit/lesson/test/cues.mjs, each unit's test/unit-page.mjs) need Playwright and
      are not run here. */
   ['lessons: units, links, skills (check.mjs)', ['docs/lessons/check.mjs']],
   /* the U-lane allowlist (CREW.md "U-lane quick start") on fixed diffs; the merge gate runs it on the PR:

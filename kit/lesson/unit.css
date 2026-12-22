@@ -1,0 +1,574 @@
+/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; kit/lesson/unit.js builds the frame).
+   Loaded after player.css. Tokens only. The stage is always dark; the sheet, the course bar and panels follow the theme.
+   player.css was written for a dark page: inside the sheet its ink tokens are remapped to the sheet's, so the Watch
+   controls, the questions and the practice cards follow the light or dark theme without a second set of rules. */
+
+/* ---- the page: a course bar over a fixed stage and one sheet; the window itself never scrolls ---- */
+html:has(body.u-page){height:100%;overflow:hidden}
+body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--stage);color:var(--ink);font-family:var(--f-ui);font-size:var(--fs-body);line-height:1.5;-webkit-font-smoothing:antialiased;--u-sheet-w:clamp(var(--side-min),30vw,var(--side-max))}
+.u-page *,.u-page *::before,.u-page *::after{box-sizing:border-box}
+.u-page a{color:inherit;text-underline-offset:3px}
+.u-page :focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--r-s)}
+/* a heading that takes focus on a route change (tabindex -1) shows no ring: it is a place to start reading, not a control */
+.u-page :is(h1,h2)[tabindex="-1"]:focus{outline:none;box-shadow:none}
+.u-page .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.u-page .skip{position:fixed;left:var(--sp-3);top:-80px;z-index:var(--z-dialog);background:var(--surface);color:var(--s-ink);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m)}
+.u-page .skip:focus{top:var(--sp-2)}
+.u-page .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+/* ---- the sheet's tokens: player.css's dark-page inks become the sheet's, in both themes ---- */
+.u-sheet,.u-panel,.cbar{--ink:var(--s-ink);--ink-2:var(--s-ink-2);--ink-3:var(--s-ink-3);--line:var(--s-line);--stage:var(--sheet);--stage-raise:var(--surface);--stage-glow:var(--tile);--accent-text:var(--s-accent-text);color:var(--s-ink);background:var(--sheet)}
+/* pictures drawn on the sheet (a problem's triangle, the design task's model before it moves to the stage) keep the sheet's inks */
+.u-sheet .pic svg text{fill:var(--s-ink)}
+
+/* ---- course bar (§6, unit-page row of §13) ---- */
+.cbar{position:fixed;top:0;left:0;right:0;z-index:var(--z-bar);height:var(--bar-h);display:flex;flex-wrap:nowrap;align-items:center;gap:var(--sp-1);padding:0 var(--sp-2);border-bottom:var(--s-border)}
+.cbar .ic{width:var(--ctl-h);height:var(--ctl-h);min-height:var(--ctl-h);display:inline-grid;place-items:center;border-radius:var(--r-s);border:0;background:none;color:var(--s-ink);text-decoration:none;cursor:pointer;font-size:18px;padding:0;flex:none}
+.cbar .ic:hover{background:var(--tile)}
+.cbar .cb-back{display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl-h);padding:0 var(--sp-3) 0 var(--sp-2);border-radius:var(--r-pill);color:var(--s-ink);text-decoration:none;font-size:var(--fs-min);font-weight:500;max-width:46%;flex:none}
+.cbar .cb-back:hover{background:var(--tile)}
+.cbar .cb-back .cb-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar .cb-title{flex:1;min-width:0;text-align:center;font-size:var(--fs-min);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbar .desk{display:none}
+.cbar .cb-more{position:relative;flex:none}
+.cbar .cb-menu{position:absolute;right:0;top:calc(var(--ctl-h) + 4px);z-index:var(--z-panel);display:grid;min-width:200px;padding:var(--sp-1);border-radius:var(--r-m);background:var(--surface);border:var(--s-border);box-shadow:var(--shadow-pop)}
+.cbar .cb-menu[hidden]{display:none}
+.cbar .cb-menu a,.cbar .cb-menu button{display:flex;align-items:center;min-height:var(--ctl-h);padding:0 var(--sp-3);border:0;background:none;border-radius:var(--r-s);color:var(--s-ink);text-decoration:none;font:inherit;font-size:var(--fs-body);text-align:left;cursor:pointer}
+.cbar .cb-menu a:hover,.cbar .cb-menu button:hover{background:var(--tile)}
+@media (min-width:600px){.cbar{padding:0 var(--sp-4)}.cbar .desk{display:inline-grid}.cbar .phone{display:none}}
+
+/* ---- buttons, links and notices on the sheet (the mockups' parts, design/units/_mock.css) ---- */
+/* hidden means hidden, whatever display a component sets (.btn, .row, .notice ...) */
+.u-page [hidden]{display:none !important}
+.u-page .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:inherit;font-weight:500;font-size:var(--fs-body);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background var(--t-fast) var(--ease-out),transform var(--t-fast) var(--ease-out)}
+.u-page .btn:hover{background:var(--tile)}
+.u-page .btn:active{transform:scale(.98)}
+.u-page .btn.primary{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink);font-weight:600}
+.u-page .btn.primary:hover{background:var(--s-ink);opacity:.9}
+.u-page .btn.wide{width:100%}
+.u-page .btn:disabled{opacity:.5;cursor:default;transform:none}
+.u-page .link{background:none;border:0;padding:0 var(--sp-1);min-height:var(--ctl-h);color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;font-size:var(--fs-min);display:inline-flex;align-items:center}
+.u-page .notice{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-1) var(--sp-2) var(--sp-4);border-radius:var(--r-m);background:var(--tile);color:var(--s-ink);font-size:var(--fs-min);line-height:1.4;margin:0 0 var(--sp-3)}
+.u-page .notice p{margin:0;flex:1}
+.u-page .notice .x{width:var(--ctl-h);height:var(--ctl-h);flex:none;border:0;background:none;border-radius:var(--r-s);cursor:pointer;color:var(--s-ink-2);font-size:20px;line-height:1}
+.u-page .notice .x:hover{background:var(--sheet)}
+.u-page .notice.stage{background:var(--ctl);color:var(--ink);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line)}
+.u-page .notice.stage .x{color:var(--ink-2)}
+.u-page .notice.stage .x:hover{background:var(--stage-glow)}
+
+/* ---- layout: desktop (a side sheet on the right) ---- */
+.u-main{position:fixed;top:var(--bar-h);left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) var(--u-sheet-w);grid-template-rows:minmax(0,1fr);align-items:stretch;justify-content:stretch;justify-items:stretch;padding:0;min-height:0;gap:0}
+.u-stage{position:relative;grid-column:1;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:var(--stage);color:var(--ink);padding:var(--sp-5) var(--sp-6)}
+.u-sheet{position:relative;grid-column:2;min-height:0;display:flex;flex-direction:column;border-left:var(--s-border);z-index:var(--z-sheet)}
+.u-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-5) var(--sp-5) var(--sp-6);scrollbar-width:thin;scrollbar-color:var(--s-line) transparent}
+.u-handle{display:none}
+.u-panel{position:fixed;top:var(--bar-h);right:0;bottom:0;width:max(var(--u-sheet-w),min(480px,40vw));z-index:var(--z-panel);overflow-y:auto;overscroll-behavior:contain;padding:var(--sp-5);border-left:var(--s-border);box-shadow:var(--shadow-pop)}
+.u-panel[hidden]{display:none}
+.u-sheet.u-under{visibility:hidden}
+
+/* ---- layout: phone (below 600 px; --bp-phone): the stage under the bar, the bottom sheet at half by default ---- */
+@media (max-width:599.98px){
+  .u-main{display:block}
+  .u-stage{position:fixed;top:var(--bar-h);left:0;right:0;bottom:calc(var(--u-stage-h,50vh) - var(--r-l));padding:var(--sp-3) var(--sp-4) calc(var(--r-l) + var(--sp-3))}
+  .u-sheet{position:fixed;left:0;right:0;bottom:0;height:var(--u-sheet-h,50vh);max-height:calc(100dvh - var(--bar-h));border-left:0;border-top:var(--s-border);border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.35),0 50vh 0 0 var(--sheet)}
+  .u-sheet.u-drag{transition:none}
+  .u-handle{display:grid;place-items:center;flex:none;width:var(--ctl-h);height:var(--ctl-h);margin:-4px auto -8px;border:0;background:none;cursor:grab;touch-action:none;border-radius:var(--r-s)}
+  .u-handle span{display:block;width:36px;height:4px;border-radius:2px;background:var(--s-ink-3)}
+  .u-scroll{padding:var(--sp-2) var(--sp-4) var(--sp-6)}
+  .u-panel{left:0;width:auto;border-left:0;box-shadow:none}
+  .u-sheet[data-snap="full"]{border-radius:0}
+}
+
+/* ---- the stage: a picture, its caption, the chapter label, state notices and the resume card ---- */
+.u-chap{margin:0 0 var(--sp-2);font-size:var(--fs-min);color:var(--ink-3);letter-spacing:.01em}
+.u-chap[hidden]{display:none}
+.u-snotes{position:absolute;top:var(--sp-3);left:var(--sp-4);right:var(--sp-4);z-index:var(--z-hint);display:grid;gap:var(--sp-2)}
+.u-snotes .notice{margin:0}
+.u-fig{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.u-fig[hidden]{display:none}
+.u-fig svg{display:block;width:100%;height:100%;max-height:100%;max-width:min(100%,880px)}
+.u-fig svg text{fill:var(--ink);font-family:var(--f-ui);font-size:15px}
+.u-fig svg .serif{font-family:var(--f-serif);font-style:italic;font-size:20px}
+.u-fig svg .acc{fill:var(--accent-text)}
+.u-fig svg .dim{fill:var(--ink-3)}
+.u-stagecap{margin:var(--sp-3) 0 0;font-size:var(--fs-min);color:var(--ink-2);line-height:1.4;max-width:70ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.u-stagecap:empty{display:none}
+/* the hook's description is the picture's text alternative: read, not printed over the stage; the Do model's one-line
+   summary is printed */
+body:not([data-route="do"]) .u-stagecap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body[data-route="do"] .u-stagecap{display:block;-webkit-line-clamp:unset;overflow:visible}
+body[data-route="watch"] .u-stagecap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* the Watch's picture parts, moved here from the player (unit.js, jet:lesson-mount) */
+.u-watchstage{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3)}
+.u-watchstage[hidden]{display:none}
+.u-watchstage .board{flex:none;width:100%;max-width:none;min-height:0;background:radial-gradient(ellipse at center,var(--stage-glow) 0%,transparent 70%)}
+.u-watchstage .board.off{display:none}
+.u-watchstage .board :is(#eq,#ghosts){font-size:clamp(24px,3.2vw,44px)}
+.u-watchstage .pic{flex:1 1 0;min-height:0;width:100%;max-width:none;display:flex;align-items:center;justify-content:center}
+.u-watchstage .pic[hidden]{display:none}
+.u-watchstage .pic svg{width:100%;height:100%;max-height:100%;max-width:min(100%,960px)}
+.u-watchstage .card{flex:none;max-width:560px;max-height:100%;overflow:auto;box-shadow:none}
+.u-watchstage .scale{flex:none;max-height:40%}
+.u-page #u-mirror{display:none}
+/* the caption: on a plate at the bottom of the stage; the sentence being spoken in --ink, the rest in --ink-2; three lines in view */
+.u-cap{flex:none;margin-top:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);background:var(--ctl);border:1px solid var(--line);display:block}
+.u-cap[hidden],.u-cap.quiet,body:not([data-route="watch"]) .u-cap,body:not([data-route="watch"]) .u-meter{display:none}
+.u-cap p{margin:0;max-width:none;min-height:0;font-size:var(--fs-body);line-height:1.5;color:var(--ink-2);text-align:left;--capl:3;height:calc(var(--capl) * 1lh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;--mt:0px;--mb:0px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%)}
+.u-cap p::-webkit-scrollbar{display:none}
+.u-cap p.up{--mt:.75lh}.u-cap p.down{--mb:.75lh}
+.u-cap .s.on{color:var(--ink)}
+@media (min-width:1100px){.u-cap p{font-size:18px}}
+@media (max-width:599.98px){.u-cap{padding:var(--sp-2) var(--sp-3)}.u-cap p{font-size:var(--fs-body);--capl:3}}
+.u-meter{flex:none;height:3px;margin-top:var(--sp-2);border-radius:2px;background:var(--line);overflow:hidden}
+.u-meter i{display:block;height:100%;width:8%;background:var(--ink);transition:width var(--t-med) var(--ease-out)}
+.u-resume{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:var(--z-hint);width:min(380px,calc(100% - 2 * var(--sp-4)));display:grid;gap:var(--sp-3);padding:var(--sp-4) var(--sp-5);border-radius:var(--r-l);background:var(--surface);color:var(--s-ink);border:var(--s-border);box-shadow:var(--shadow-pop)}
+.u-resume[hidden]{display:none}
+.u-resume p{margin:0;line-height:1.5}
+.u-row{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+/* reduced motion: the part the voice is on gets a still dashed ring in the accent (unit.js draws it), and nothing moves */
+.u-ring{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;pointer-events:none}
+html.rm .u-page *,html.rm .u-page *::before,html.rm .u-page *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+html.rm .pic svg .lp-hi{filter:none}
+
+/* ---- the sheet: the parts control (on a route) ---- */
+.u-seg{position:sticky;top:calc(-1 * var(--sp-5));z-index:2;display:grid;grid-template-columns:repeat(var(--u-n,4),1fr);gap:2px;margin:calc(-1 * var(--sp-5)) calc(-1 * var(--sp-5)) var(--sp-4);padding:var(--sp-3) var(--sp-5);background:var(--sheet);border-bottom:var(--s-border)}
+.u-seg[hidden]{display:none}
+.u-seg a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ctl-h);padding:0 var(--sp-1);border-radius:var(--r-s);color:var(--s-ink-2);text-decoration:none;font-size:var(--fs-min);font-weight:500;white-space:nowrap;position:relative}
+.u-seg a:hover{background:var(--tile);color:var(--s-ink)}
+.u-seg a .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-seg a.done .n{color:var(--s-ink);font-family:var(--f-ui)}
+.u-seg a[aria-current="page"]{color:var(--s-ink);font-weight:600}
+.u-seg a[aria-current="page"]::after{content:"";position:absolute;left:var(--sp-2);right:var(--sp-2);bottom:2px;height:2px;border-radius:1px;background:var(--accent)}
+@media (max-width:599.98px){.u-seg{top:calc(-1 * var(--sp-2));margin:calc(-1 * var(--sp-2)) calc(-1 * var(--sp-4)) var(--sp-3);padding:var(--sp-1) var(--sp-3)}.u-seg a{gap:4px}}
+@media (max-width:359.98px){.u-seg a .n{display:none}}
+
+/* ---- the unit home (on the sheet) ---- */
+.u-home[hidden],.u-part[hidden]{display:none}
+.u-eyebrow{margin:0 0 var(--sp-2);font-size:var(--fs-min);color:var(--s-ink-2)}
+.u-h1{text-wrap:balance;margin:0 0 var(--sp-3);font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);line-height:1.08;letter-spacing:-.005em;color:var(--s-ink)}
+.u-h1:focus{outline:none}
+.u-hook{margin:0 0 var(--sp-5);color:var(--s-ink-2);line-height:1.6}
+.u-faded{margin:0 0 var(--sp-3)}
+.u-due{margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);background:var(--tile);font-size:var(--fs-min);line-height:1.45}
+.u-due a{color:var(--s-ink)}
+.u-plist{list-style:none;margin:var(--sp-5) 0 0;padding:0;border-top:var(--s-border)}
+.u-plist li{border-bottom:var(--s-border)}
+.u-prow{display:grid;grid-template-columns:2.25em 1fr auto;align-items:center;gap:var(--sp-2);min-height:56px;padding:var(--sp-2) var(--sp-1);color:var(--s-ink);text-decoration:none;border-radius:var(--r-s)}
+.u-prow:hover{background:var(--tile)}
+.u-prow .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-3);text-align:center}
+.u-prow .t{display:grid;gap:1px;min-width:0}
+.u-prow .nm{font-weight:500}
+.u-prow .nx{display:inline-block;margin-left:var(--sp-2);padding:0 var(--sp-2);border-radius:var(--r-pill);border:1px solid var(--s-ink);font-size:var(--fs-min);font-weight:600;line-height:1.5}
+.u-prow .sl{font-size:var(--fs-min);color:var(--s-ink-2)}
+.u-prow .cv{color:var(--s-ink-3);font-size:20px;padding-right:var(--sp-1)}
+.u-prow[aria-current="step"] .n{color:var(--s-ink);font-weight:600}
+li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
+.u-dis{margin-top:var(--sp-6)}
+.u-page details.dis{border-top:var(--s-border);margin:0;color:var(--s-ink-2);line-height:1.55}
+.u-page details.dis:last-of-type{border-bottom:var(--s-border)}
+.u-page details.dis > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:56px;cursor:pointer;font-weight:500;color:var(--s-ink)}
+.u-page details.dis > summary::-webkit-details-marker{display:none}
+.u-page details.dis > summary::after{content:"+";font-size:22px;font-weight:300;color:var(--s-ink-3)}
+.u-page details.dis[open] > summary::after{content:"−"}
+.u-page details.dis > :not(summary){font-size:var(--fs-body)}
+.u-page details.dis[open]{padding-bottom:var(--sp-4)}
+.u-page details.dis dl{display:grid;grid-template-columns:1fr;gap:var(--sp-1) 0;margin:0;font-size:var(--fs-min)}
+.u-page details.dis dt{color:var(--s-ink);font-weight:600;margin-top:var(--sp-2)}
+.u-page details.dis dd{margin:0}
+.u-page details.dis h3{font-size:var(--fs-body);color:var(--s-ink);margin:var(--sp-4) 0 var(--sp-2)}
+.u-page details.dis ol,.u-page details.dis ul{padding-left:1.3em;margin:var(--sp-2) 0}
+.u-page details.dis li{margin-bottom:var(--sp-2)}
+.u-page details.dis .tw{overflow-x:auto;margin:0 0 var(--sp-3)}
+.u-page details.dis table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+.u-page details.dis th,.u-page details.dis td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:var(--s-border);vertical-align:top}
+.u-page details.dis th{color:var(--s-ink);font-weight:600}
+.u-page details.dis .opt{display:inline-block;font-size:var(--fs-min);color:var(--s-ink-2);border:var(--s-border);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-1)}
+/* the progress block (the authored page's #gate), inside its disclosure */
+.u-page #gate{border-top:0;padding-top:0;color:var(--s-ink-2)}
+.u-page #gate .gh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.u-page #gate .skills{display:grid;gap:var(--sp-2);margin:var(--sp-3) 0;padding:0;list-style:none}
+.u-page #gate .skills li{display:grid;gap:2px;font-size:var(--fs-min);margin:0}
+.u-page #gate .skills li span:first-child{color:var(--s-ink);font-weight:500}
+.u-page #gate .mini-link{min-height:var(--ctl-h);background:none;border:none;color:var(--s-ink-2);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min);padding:0}
+/* the end screen and "unit mastered" (§13): a ✓ seal in --s-ink, never the accent; at most a fade */
+.u-page .endsc{display:grid;gap:var(--sp-3);justify-items:start;margin-bottom:var(--sp-2)}
+.u-page .endsc .seal{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--s-ink);color:var(--s-ink);font-size:26px;font-weight:600;animation:u-fade var(--t-med) var(--ease-out) both}
+.u-page .endsc .u-h1{margin:0}
+.u-page .endsc p{margin:0;color:var(--s-ink-2)}
+.u-page .endsc .acts{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+@keyframes u-fade{from{opacity:0}to{opacity:1}}
+
+/* ---- the parts on the sheet: the authored sections, flat on the sheet ---- */
+.u-page section.part{margin:0;scroll-margin-top:0}
+.u-page section.part > h2{font-size:var(--fs-h3);font-weight:600;line-height:1.3;margin:0 0 var(--sp-2);color:var(--s-ink)}
+.u-page section.part > h2:focus{outline:none}
+.u-page section.part > .why{margin:0 0 var(--sp-4);color:var(--s-ink-2);font-size:var(--fs-min);line-height:1.55}
+.u-page section.part .mount{display:block}
+.u-page section.part .opt{font-size:var(--fs-min);font-weight:400;color:var(--s-ink-2);border:var(--s-border);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+/* practice cards sit flat on the sheet: one surface, never a card in a card */
+.u-sheet .item{max-width:none;background:none;color:var(--s-ink);border-radius:0;padding:0;box-shadow:none}
+.u-sheet .item .ctx{font-size:var(--fs-body)}
+.u-sheet .item .meta{gap:var(--sp-2)}
+.u-sheet .item .stage{margin-left:0}
+.u-sheet .item .panels.two{grid-template-columns:1fr}
+.u-sheet .item.design .dz{grid-template-columns:1fr}
+.u-sheet .item.design .slider{background:var(--sheet)}
+.u-sheet .u-mirrored{display:none}
+.u-sheet .item input,.u-sheet .ask input{max-width:100%}
+.u-sheet .item .num-row,.u-sheet .ask .num-row{flex-wrap:wrap}
+.u-sheet .endcard{margin-top:var(--sp-4)}
+
+/* ---- the Watch on the sheet (the player, [data-lesson-root]): controls first, then the question or the recap ---- */
+.u-lesson{display:flex;flex-direction:column;gap:var(--sp-3)}
+.u-lesson > header{order:3;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-1) var(--sp-3);padding:0;border:0}
+.u-lesson > header h1,.u-lesson > header .tag,.u-lesson > header .back,.u-lesson > header .hkeys{display:none}
+.u-lesson > header .linkish,.u-lesson > header .keylink{min-height:var(--ctl-h);margin:0;padding:0 var(--sp-1);color:var(--s-ink);font-size:var(--fs-min);text-decoration:underline;text-underline-offset:3px}
+.u-lesson > header .keylink[hidden]{display:none}
+.u-lesson > .controls{order:1;position:static;display:flex;flex-direction:column;gap:var(--sp-3);padding:0;border:0;background:none;z-index:auto}
+.u-lesson > nav.chapters{order:4;display:flex;flex-wrap:wrap;gap:var(--sp-1);padding:0;min-height:0;overflow:visible}
+.u-lesson > nav.chapters::before{content:"Chapters";flex-basis:100%;font-size:var(--fs-min);color:var(--s-ink-2);margin-bottom:2px}
+.u-lesson > nav.chapters button{min-height:var(--ctl-h);padding:0 var(--sp-3);border:var(--s-border);background:var(--surface);color:var(--s-ink);font-size:var(--fs-min);border-radius:var(--r-pill);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.u-lesson > nav.chapters button[aria-current="true"]{background:var(--surface);color:var(--s-ink);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.u-lesson > #lesson-main{order:2;display:block;min-height:0;padding:0;gap:0}
+.u-lesson .track{order:-1;display:flex;gap:3px;height:var(--ctl-h);align-items:center;cursor:pointer}
+.u-lesson .track button{height:var(--ctl-h);min-width:4px;background:linear-gradient(var(--s-line),var(--s-line)) center/100% 4px no-repeat;border-radius:0}
+.u-lesson .track button.done{background:linear-gradient(var(--s-ink-3),var(--s-ink-3)) center/100% 4px no-repeat}
+.u-lesson .track button.now{background:linear-gradient(var(--accent),var(--accent)) center/100% 4px no-repeat}
+.u-lesson .row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.u-lesson .row > *{order:10}
+.u-lesson .row #prev{order:1}.u-lesson .row #play{order:2;flex:1 1 auto;min-width:8.5em}.u-lesson .row #next{order:3}
+.u-lesson .row .spacer{display:none}
+.u-lesson .row .count{order:4;display:inline;margin-left:auto;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--fs-min);color:var(--s-ink-2);padding-left:var(--sp-2)}
+.u-lesson .row label:has(#rate){order:5;flex-basis:auto}
+.u-lesson .row label:has(#cc){order:6}
+.u-lesson .row #again{order:7}
+.u-lesson .row label:has(#voice){order:8}
+.u-lesson .row label:has(#auto){order:9;display:inline-flex}
+.u-lesson .row .keys-hint{order:11;flex-basis:100%;display:block;font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-lesson .row #prev,.u-lesson .row #next{width:var(--ctl-h);padding:0;font-size:20px}
+.u-lesson .row #play{font-size:var(--fs-body)}
+.u-lesson .row #again{font-size:var(--fs-min)}
+.u-lesson .row label{min-height:var(--ctl-h);display:inline-flex;align-items:center;gap:6px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);font-size:var(--fs-min);color:var(--s-ink);cursor:pointer}
+.u-lesson .row label:has(input:checked:not(:disabled)){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.u-lesson .row label:has(input:disabled){opacity:.75;cursor:default}
+.u-lesson .row input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--s-ink)}
+.u-lesson .row select{min-height:32px;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);padding:0;cursor:pointer}
+.u-lesson .btn.pulse{box-shadow:0 0 0 3px var(--accent)}
+@media (max-width:599.98px){.u-lesson .row .keys-hint{display:none}}
+/* the question, the recap: on the sheet, one surface (no shadow, no second sheet) */
+.u-lesson .ask{max-width:none;width:100%;margin:0;padding:var(--sp-4);border-radius:var(--r-l);background:var(--surface);color:var(--s-ink);border:var(--s-border);box-shadow:none;position:static;max-height:none;overflow:visible}
+.u-lesson .ask h2{font-size:var(--fs-body);font-weight:600;line-height:1.45;margin:0 0 var(--sp-3)}
+.u-lesson .ask .choices button{font-family:var(--f-ui);font-size:var(--fs-body);line-height:1.4;padding:var(--sp-2) var(--sp-3)}
+.u-lesson .ask .row2{margin-top:var(--sp-3)}
+.u-lesson .ask .panels.two{grid-template-columns:1fr}
+.u-lesson .ask.dstack{max-height:none;overflow:visible}
+.u-lesson .ask .replay{display:none!important}
+.u-lesson .end{max-width:none;width:100%;color:var(--s-ink)}
+.u-lesson .end h2{font-size:var(--fs-h3);font-family:var(--f-ui);font-weight:600;margin:0 0 var(--sp-2)}
+.u-lesson .end ol{color:var(--s-ink-2);padding-left:1.3em}
+.u-lesson .end .transcript summary{min-height:var(--ctl-h);display:flex;align-items:center}
+/* panels (transcript, symbols) */
+.u-ph-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin:0 0 var(--sp-3)}
+.u-ph-row h2{margin:0;font-size:var(--fs-h3);font-weight:600}
+.u-ph-row h2:focus{outline:none}
+.u-pbody{color:var(--s-ink-2);line-height:1.6}
+.u-pbody h3{font-size:var(--fs-body);color:var(--s-ink);margin:var(--sp-5) 0 var(--sp-2)}
+.u-pbody .q{padding-left:var(--sp-3);border-left:2px solid var(--s-line)}
+.u-pbody .more,.u-pbody .srcs{color:var(--s-ink-3);font-size:var(--fs-min)}
+.u-pbody dl{display:grid;gap:var(--sp-1);margin:0;font-size:var(--fs-min)}
+.u-pbody dt{color:var(--s-ink);font-weight:600;margin-top:var(--sp-2)}
+.u-pbody dd{margin:0}
+
+/* ---- round-1 design review ---- */
+/* the caption plate grows to its text, up to three lines */
+.u-cap p{height:auto;max-height:calc(var(--capl) * 1lh)}
+/* practise feedback (§13 "Practise feedback states"): symbol and border weight only, never colour */
+.u-page .item .fb,.u-page .ask .fb{position:relative;padding:var(--sp-3) var(--sp-4) var(--sp-3) calc(var(--sp-4) + 1.4em);border-radius:var(--r-m);color:var(--s-ink);background:transparent;border:1px dashed var(--s-ink-3)}
+.u-page .item .fb::before,.u-page .ask .fb::before{position:absolute;left:var(--sp-4);top:var(--sp-3);content:"≈";font-weight:600;color:var(--s-ink)}
+.u-page .item .fb.ok,.u-page .ask .fb.ok{background:var(--tile);border:1px solid transparent}
+.u-page .item .fb.ok::before,.u-page .ask .fb.ok::before{content:"✓"}
+.u-page .item .fb.bad,.u-page .ask .fb.bad{border:2px solid var(--s-ink);background:transparent}
+.u-page .item .fb.bad::before,.u-page .ask .fb.bad::before{content:"✗"}
+.u-page .item .fb strong,.u-page .item .fb.bad strong,.u-page .ask .fb strong,.u-page .ask .fb.bad strong{color:var(--s-ink)}
+.u-page .item .solution{border-left:3px solid var(--s-ink-3);padding-left:var(--sp-4)}
+/* the accent marks what is selected, nothing else (§1) */
+.u-page .item .stage.s2{border-color:var(--s-ink-3);color:var(--s-ink)}
+.u-page .item .streak{color:var(--s-ink)}
+.u-page .item.design .rd.ok{box-shadow:inset 3px 0 0 var(--s-ink)}
+.u-page .item .intro{border-left-color:var(--s-ink-3);background:transparent}
+/* the design task's controls in the kit's shapes */
+.u-page .item input[type="range"]{accent-color:var(--s-ink);min-height:var(--ctl-h);width:100%}
+.u-page .item .nudge button,.u-page .item button.step,.u-page .item .steps button{border-radius:var(--r-pill);min-height:var(--ctl-h);min-width:var(--ctl-h)}
+/* Watch: the speed menu is a full-height control; each step on the track is a 44 px target with a thin mark */
+.u-lesson .row label:has(#rate) select{min-height:36px}
+.u-lesson .track{gap:0}
+.u-lesson .track button{flex:1 1 0;min-width:0;height:var(--ctl-h);border:0;padding:0;background-clip:content-box;padding-inline:1.5px;background-origin:content-box}
+.u-lesson > nav.chapters button[aria-current="true"]:focus-visible{box-shadow:var(--focus-ring)}
+/* peek: the part's title and its primary, nothing else (§5) */
+.u-peek{display:none}
+@media (max-width:599.98px){
+  .u-sheet[data-snap="peek"] .u-scroll{display:none}
+  .u-sheet[data-snap="peek"] .u-peek{display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-4) var(--sp-3)}
+  .u-peek-t{flex:1;min-width:0;font-weight:600;color:var(--s-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .u-peek .btn{flex:none}
+  .u-notes:empty{display:none}
+}
+/* one primary per state (§4): while a question is open on the Watch, its Check or Continue is the primary, not Play */
+.u-lesson:has(.ask:not([hidden])) .row #play{background:var(--surface);color:var(--s-ink);border:var(--s-border)}
+.u-novoice .u-lesson .row label:has(#voice){display:none}
+/* ---- round-2 design review ---- */
+/* the Captions toggle: pressed reads as the other pill toggles do */
+.u-lesson .u-toggle{font-size:var(--fs-min)}
+.u-lesson .u-toggle[aria-pressed="true"]{border:2px solid var(--accent);font-weight:600}
+.u-lesson .u-toggle:disabled,.u-lesson .u-toggle[aria-pressed="true"]:disabled{opacity:1;color:var(--s-ink-2);border:1px solid var(--s-line);font-weight:500;cursor:default}
+/* one "selected" look for pills: a 2 px accent border and bold (the parts control keeps its tab underline) */
+.u-lesson > nav.chapters button[aria-current="true"],.u-page .item .skillnav button[aria-current="true"]{background:var(--surface);color:var(--s-ink);border:2px solid var(--accent);box-shadow:none;font-weight:600}
+/* tools hide once the problem is answered (§13) */
+.u-page .item:has(> .go:not([hidden])) .row2{display:none}
+/* the stage caption: only the Do model's one-line summary is printed */
+body[data-route="do"]:not(.u-model) .u-stagecap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* the sticky parts control never covers what the sheet scrolls to */
+.u-sheet .u-part *{scroll-margin-top:72px}
+/* a panel is the sheet's width: it never covers the stage */
+@media (min-width:600px){.u-panel{width:var(--u-sheet-w)}}
+/* phone Watch: a two-line caption leaves the picture room */
+@media (max-width:599.98px){.u-lesson .keys-hint{display:none}}
+.u-page .u-handle,.u-sheet.dragging,.u-page.dragging .u-stage{user-select:none;-webkit-user-select:none}
+/* ---- round-3 design review ---- */
+/* captions: whole lines only, never a line faded or cut at the edge; the sentence being spoken in --ink, the rest --ink-2 */
+.u-cap p{-webkit-mask-image:none;mask-image:none}
+.u-cap .s{transition:color var(--t-fast) var(--ease-out)}
+/* the "In the hangar" and real-event card kicker: --ink-2, never the accent (§13 card anatomy; §1 accent rule) */
+.u-page .card .kick{color:var(--ink-2)}
+/* the Watch on the sheet: [‹ Play ›  n / N], the question, then one row of settings, one row of quiet links, the chapters */
+.u-lesson .row{flex-wrap:nowrap}
+.u-lesson .row #play{flex:1 1 auto;min-width:0}
+.u-opts{order:3;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.u-opts > label:has(#rate){min-height:var(--ctl-h);display:inline-flex;align-items:center;gap:6px;padding:0 var(--sp-2) 0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);font-size:var(--fs-min);color:var(--s-ink-2);cursor:pointer}
+.u-opts > label:has(#rate):hover{background:var(--tile)}
+.u-opts select{min-height:36px;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);font-weight:600;padding:0 2px;cursor:pointer;font-variant-numeric:tabular-nums}
+.u-opts .keys-hint{flex-basis:100%;font-size:var(--fs-min);color:var(--s-ink-3)}
+/* a switch: outline when off; when on, the selected look (a 2 px accent border) plus a ✓ and bold, never colour alone */
+.u-page .u-toggle{min-height:var(--ctl-h);padding:0 var(--sp-3);font-size:var(--fs-min);font-weight:500;color:var(--s-ink-2);gap:6px}
+.u-page .u-toggle::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--s-ink-3);box-sizing:border-box;flex:none}
+.u-page .u-toggle[aria-pressed="true"]{border:2px solid var(--accent);padding:0 calc(var(--sp-3) - 1px);color:var(--s-ink);font-weight:600}
+.u-page .u-toggle[aria-pressed="true"]::before{content:"✓";border:0;width:14px;height:14px;line-height:14px;text-align:center;font-size:13px;font-weight:700;color:var(--s-ink)}
+.u-page .u-toggle:disabled,.u-page .u-toggle[aria-pressed="true"]:disabled{opacity:1;color:var(--s-ink-3);border:var(--s-border);padding:0 var(--sp-3);font-weight:500;cursor:default}
+.u-page .u-toggle[aria-pressed="true"]:disabled::before{color:var(--s-ink-3)}
+.u-novoice .u-lesson #u-voice-t{display:none}
+/* the quiet links: Explain again, Transcript, Symbols */
+.u-lesson > header{order:4;gap:0 var(--sp-4)}
+.u-lesson > header .u-again{min-height:var(--ctl-h);margin:0;padding:0;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:var(--r-s)}
+.u-lesson > header .u-again:disabled{color:var(--s-ink-3);text-decoration:none;cursor:default}
+/* chapters: a list of rows, the current one marked as selected (accent bar, bold, aria-current) */
+.u-lesson > nav.chapters{order:5;display:grid;gap:0;border-top:var(--s-border);margin-top:var(--sp-2)}
+.u-lesson > nav.chapters::before{content:"Chapters";display:block;padding:var(--sp-3) 0 var(--sp-1);font-size:var(--fs-min);color:var(--s-ink-2)}
+.u-lesson > nav.chapters button,.u-lesson > nav.chapters button[aria-current="true"]{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:var(--ctl-h);max-width:none;margin:0;padding:0 var(--sp-3);border:0;border-bottom:var(--s-border);border-radius:0;background:none;box-shadow:none;color:var(--s-ink-2);font:inherit;font-size:var(--fs-body);font-weight:400;text-align:left;white-space:normal;cursor:pointer;position:relative}
+.u-lesson > nav.chapters button:hover{background:var(--tile);color:var(--s-ink)}
+.u-lesson > nav.chapters button[aria-current="true"]{color:var(--s-ink);font-weight:600}
+.u-lesson > nav.chapters button[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--accent)}
+.u-lesson > nav.chapters button:focus-visible{box-shadow:inset var(--focus-ring)}
+/* the part rows on the unit home: 56 px, and a done part's ✓ in full ink */
+.u-prow{min-height:56px;padding:4px var(--sp-1);line-height:1.35}
+.u-prow .t{gap:2px}
+.u-prow .n:not(:empty){font-variant-numeric:tabular-nums}
+.u-plist li:has(.vh) .u-prow .n{color:var(--s-ink);font-family:var(--f-ui);font-weight:700;font-size:var(--fs-body)}
+/* the sheet's handle: its focus ring inside its own box, never clipped at full height */
+.u-page .u-handle:focus-visible{box-shadow:inset var(--focus-ring)}
+/* the settings: a 2 × 2 grid of equal pills (speed, captions, voice, auto) */
+.u-opts{display:grid;grid-template-columns:1fr 1fr}
+.u-opts > label:has(#rate){justify-content:space-between}
+.u-opts .u-toggle{width:100%;justify-content:flex-start}
+/* a phone keeps the picture large: two caption lines with the voice on; with the voice off the caption is the lesson, four */
+@media (max-width:599.98px){.u-cap p{--capl:2}body:has(#voice:disabled) .u-cap p,body:has(#voice:not(:checked)) .u-cap p{--capl:4}}
+.u-opts .keys-hint{grid-column:1/-1}
+@media (max-width:599.98px){body:has(#voice:disabled) .u-cap p,body:has(#voice:not(:checked)) .u-cap p{--capl:3}}
+/* the design task's model: the speed slider on its own row, the four steppers under it with the value between them */
+.u-page .item.design .slider{display:grid;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"lab lab lab lab lab" "rng rng rng rng rng" "m10 m1 out p1 p10" "live live live live live";gap:var(--sp-2);align-items:center;margin-bottom:var(--sp-4);font-weight:600;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-l);border:var(--s-border);background:var(--surface)}
+.u-page .item.design .slider > label{grid-area:lab;font-size:var(--fs-min);color:var(--s-ink-2);font-weight:500}
+.u-page .item.design .slider > input[type=range]{grid-area:rng;order:0;width:100%;flex:none}
+.u-page .item.design .slider > [data-d="-10"]{grid-area:m10}.u-page .item.design .slider > [data-d="-1"]{grid-area:m1}
+.u-page .item.design .slider > [data-d="1"]{grid-area:p1}.u-page .item.design .slider > [data-d="10"]{grid-area:p10}
+.u-page .item.design .slider > output{grid-area:out;justify-self:center;text-align:center;min-width:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:var(--fs-body);color:var(--s-ink)}
+.u-page .item.design .slider > .live{grid-area:live;font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink);font-weight:500}
+.u-page .item.design .slider > .live:empty{display:none}
+.u-page .item .slider .mini{min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--sheet);color:var(--s-ink);font:inherit;font-family:var(--f-mono);font-size:var(--fs-min);font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:none}
+.u-page .item .slider .mini:hover{background:var(--tile)}
+/* the range: a thin track in the sheet's line colour, a 24 px ink thumb; the focus ring on the thumb's row only for keyboards */
+.u-page .item input[type=range]{-webkit-appearance:none;appearance:none;height:var(--ctl-h);background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:var(--r-pill)}
+.u-page .item input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--s-line)}
+.u-page .item input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--s-line)}
+.u-page .item input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--s-ink);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--s-ink)}
+.u-page .item input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--s-ink);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--s-ink)}
+.u-page .item input[type=range]:focus{box-shadow:none}
+.u-page .item input[type=range]:focus-visible{box-shadow:var(--focus-ring)}
+/* the readouts: a passing row is outlined in ink and keeps its ✓ in words; never the accent */
+.u-page .item.design .rd.ok{box-shadow:inset 0 0 0 1px var(--s-ink);font-weight:600}
+.u-page .item.design .rd.no{box-shadow:none}
+/* a saved prediction: its button steps back to a quiet, done look (the model is the next thing) */
+.u-page .item.design form.predict .btn.primary:disabled{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line);opacity:1}
+/* the phone's Do: the model's words are on the sheet; the stage keeps its room for the triangle (the caption is still read) */
+@media (max-width:599.98px){body[data-route="do"].u-model .u-stagecap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* skills: a list of rows, as the chapters are; the current one marked as selected (accent bar, bold, aria-current) */
+.u-page .item .skillnav{display:grid;gap:0;margin-top:var(--sp-5);border-top:var(--s-border)}
+.u-page .item .skillnav > span{display:block;padding:var(--sp-3) 0 var(--sp-1);font-size:var(--fs-min);color:var(--s-ink-2)}
+.u-page .item .skillnav button,.u-page .item .skillnav button[aria-current="true"]{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:var(--ctl-h);margin:0;padding:0 var(--sp-3);border:0;border-bottom:var(--s-border);border-radius:0;background:none;box-shadow:none;color:var(--s-ink-2);font:inherit;font-size:var(--fs-body);font-weight:400;text-align:left;white-space:normal;cursor:pointer;position:relative}
+.u-page .item .skillnav button:hover{background:var(--tile);color:var(--s-ink)}
+.u-page .item .skillnav button[aria-current="true"]{color:var(--s-ink);font-weight:600}
+.u-page .item .skillnav button[aria-current="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--accent)}
+.u-page .item .skillnav button:focus-visible{box-shadow:inset var(--focus-ring)}
+.u-page .item.design .slider{grid-template-areas:"lab lab out out out" "rng rng rng rng rng" "m10 m1 . p1 p10" "live live live live live"}
+.u-page .item.design .slider > output{justify-self:end;text-align:right}
+.u-page .item.design .slider > input[type=range]{height:36px}
+.u-sheet .u-part *{scroll-margin-top:84px}
+/* the resume card is the one primary while it shows (§4, §13): Play steps back */
+body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface);color:var(--s-ink);border:var(--s-border)}
+/* status tags ("Up next", "optional", a problem's stage) are words on a tile, square-cornered and borderless, so they never
+   read as pill buttons (§1: a pill is something to press) */
+.u-prow .nx,.u-page details.dis .opt,.u-page section.part .opt,.u-page .item .stage,.u-page .item .stage.s2{border:0;border-radius:var(--r-s);background:var(--tile);color:var(--s-ink-2);padding:1px var(--sp-2);font-weight:500;line-height:1.5;white-space:nowrap}
+.u-prow .nx{color:var(--s-ink)}
+/* the end screen's actions: the primary full width, as on the home */
+.u-page .endsc .acts{flex-direction:column;align-items:stretch;justify-self:stretch}
+.u-page .endsc .acts .btn{width:100%;justify-content:center}
+/* a triangle's relative velocity W is a quantity: --q-rel, never the accent (§1; m1 calc.js draws W₂ in the accent) */
+.u-fig svg .tri .w2{stroke:var(--q-rel);fill:var(--q-rel)}
+.u-page .item svg .tri .w2{stroke:var(--s-q-rel);fill:var(--s-q-rel)}
+
+/* the board on the stage: no glow band behind the equation (it read as a smear) */
+.u-watchstage .board{background:none}
+/* the resume card: the picture behind it steps back, so the card reads as the one thing to answer */
+.u-stage:has(#u-resume:not([hidden])) :is(.u-fig,.u-watchstage,.u-stagecap,.u-chap){opacity:.28;transition:opacity var(--mo-fast,.15s)}
+
+/* a clamped intro: its first lines, then "More" (unit.js clampText) */
+.u-clamp:not(.u-open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--u-lines,3);line-clamp:var(--u-lines,3);overflow:hidden}
+.u-clamp:not(.u-open){margin-bottom:0}
+.u-page .u-more{display:inline-flex;align-items:center;min-height:var(--ctl-h);margin:0 0 var(--sp-3);padding:0;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+
+/* ---- round-4 design review ---- */
+/* labels a small picture has no room for (unit.js declutter) */
+.u-stage svg .u-off{visibility:hidden!important}
+/* a step's card is on the sheet, under the controls, never over the stage (§13); while it carries the way on, Play steps back */
+.u-lesson > .card{order:1;width:100%;max-width:none;padding:var(--sp-4);border-radius:var(--r-l);background:var(--surface);border:var(--s-border);box-shadow:none;scroll-margin:84px 0 var(--sp-4)}
+.u-lesson > .card h2{font-family:var(--f-ui);font-size:var(--fs-h3);font-weight:600;line-height:1.3;margin:0 0 var(--sp-2);color:var(--s-ink)}
+.u-lesson > .card .kick{color:var(--s-ink-2)}
+.u-lesson > .card p{color:var(--s-ink-2)}
+.u-lesson > .card p:has(> a.btn){margin-top:var(--sp-4)}
+.u-page .u-lesson > .card a.btn.primary{width:100%;color:var(--sheet)}
+.u-lesson:has(> .card:not([hidden]) a.btn.primary) .row #play{background:var(--surface);color:var(--s-ink);border:var(--s-border)}
+/* Play changes its fill and its words together */
+.u-lesson .row #play{transition:transform var(--t-fast) var(--ease-out)}
+.u-lesson .row .count{white-space:nowrap;flex:none}
+/* a notice on the stage takes its own room: it never covers the picture */
+.u-snotes{position:static;flex:none;margin-bottom:var(--sp-2)}
+.u-snotes:empty{display:none}
+/* more of the caption below */
+.u-cap{position:relative}
+.u-cap:has(p.down)::after{content:"";position:absolute;right:10px;bottom:10px;width:7px;height:7px;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.u-cap:has(p.down){padding-right:var(--sp-6)}
+/* feedback: a note (rounding, a format) is dashed, not a miss (§13) */
+.u-page .item .fb,.u-page .ask .fb{scroll-margin:84px 0 var(--sp-4)}
+.u-page .item .fbw:empty{display:none}
+/* the design task: the model's controls scroll with the sheet (the stage shows the model all along), and its choices are the
+   questions' choices */
+.u-page .item.design .slider{position:static}
+.u-page .item .whyq .choices button{min-height:var(--ctl-h);text-align:left;padding:var(--sp-2) var(--sp-3);border:var(--s-border);border-radius:var(--r-m);font:inherit;font-size:var(--fs-body);line-height:1.4}
+.u-page .item .whyq .choices button.off{border-style:dashed}
+.u-page .item .whyq .choices button[aria-pressed="true"]{border:2px solid var(--accent);font-weight:600}
+/* one disabled look for a primary */
+.u-page .btn.primary:disabled{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line);opacity:1}
+/* the speed menu's own target, and the handle's whole focus ring */
+.u-opts select{min-height:var(--ctl-h)}
+.u-page .u-handle{position:relative;z-index:3}
+/* the triangles on the stage: quantity colours (§1) on vectors, arcs and labels alike */
+.u-fig svg.u-tri{--q:var(--ink)}
+.u-fig svg.u-tri [data-q="rel"],.u-fig svg.u-tri .tri :is(.w1,.w2){--q:var(--q-rel)}
+.u-fig svg.u-tri [data-q="swirl"]{--q:var(--q-swirl)}
+.u-fig svg.u-tri [data-q="axial"]{--q:var(--q-axial)}
+.u-fig svg.u-tri [data-q="blade"]{--q:var(--q-blade)}
+.u-fig svg.u-tri [data-q="ink"],.u-fig svg.u-tri .tri .c2:not([data-q]){--q:var(--ink)}
+.u-fig svg.u-tri :is(.tri,.jp-tri) line:not(.ax){stroke:var(--q);fill:var(--q);stroke-width:2.5}
+.u-fig svg.u-tri .tri .arc{stroke:var(--q);fill:none}
+.u-fig svg.u-tri :is(.tri,.jp-tri) text:is([data-q],.w1,.w2,.c2){fill:var(--q);stroke:none}
+@media (max-width:599.98px){.u-lesson > .card{scroll-margin-top:62px}}
+/* "More" sits right under the words it opens; a notice's link lines up with its words */
+.u-page .u-more{margin-top:-10px}
+.u-page .notice .link{padding:0}
+
+/* ---- round-5 design review ---- */
+/* a note that is not a verdict (a guess that missed): dashed, with an arrow to what happens */
+.u-page .ask .fb.info::before{content:"→"}
+.u-page .fb.u-own::before{content:none}
+.u-page .fb.u-own{padding-left:var(--sp-4)}
+/* the tools' small buttons, everywhere: the quiet secondary pill */
+.u-page .mini{min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:inherit;font-size:var(--fs-min);font-weight:500;cursor:pointer}
+.u-page .mini:hover{background:var(--tile)}
+.u-page .mini:disabled{color:var(--s-ink-3);cursor:default}
+.u-page .calc .chips{display:grid;gap:var(--sp-2)}
+.u-page .calc .chips .mini{font-family:var(--f-mono);text-align:left;white-space:normal;line-height:1.35;padding:var(--sp-1) var(--sp-3)}
+.u-page .item .chain .how{color:var(--s-ink);font-family:var(--f-ui)}
+.u-page .u-more{min-width:var(--ctl-h);justify-content:flex-start}
+/* a field that holds a miss: a 2 px ink border, inside and out of focus (§13) */
+.u-page input[aria-invalid="true"]{border:2px solid var(--s-ink);background:var(--tile)}
+/* a line is over: Next is the way on, so it takes the ink and Replay steps back; no accent ring (§1) */
+.u-lesson .row #next.pulse{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink);box-shadow:none;animation:none}
+.u-lesson .row #next.pulse:focus-visible{box-shadow:var(--focus-ring)}
+.u-lesson .row:has(#next.pulse) #play{background:var(--surface);color:var(--s-ink);border:var(--s-border)}
+/* the way on stays at the sheet's foot while its explanation is read: a full-width button, words end above it */
+.u-page :is(.ask,.item) > .go:not([hidden]){display:flex;width:100%;position:sticky;bottom:calc(var(--sp-3) - var(--sp-6));z-index:1;box-shadow:0 0 0 var(--sp-3) var(--go-bg,var(--sheet))}
+.u-page .ask{--go-bg:var(--surface)}
+.u-page :is(.ask,.item) > .go:not([hidden]):focus-visible{box-shadow:var(--focus-ring),0 0 0 var(--sp-3) var(--go-bg,var(--sheet))}
+/* the answer row does the same: at the sheet's foot while the problem above it is read, in its own place once it is reached */
+.u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
+/* the row covers the sheet to its last pixel */
+.u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){box-shadow:0 var(--sp-2) 0 var(--sheet)}
+.u-page .item > form.num-row.predict input{flex:1 1 5em;width:5em;min-width:0}
+.u-page .item > form.num-row.predict label{flex-basis:100%;font-size:var(--fs-min);line-height:1.4}
+.u-page .item.design form.predict .btn.primary:disabled{display:none}
+@media (max-width:599.98px){.u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4) var(--sp-3)}}
+/* labels on the stage read over the drawing's lines */
+.u-stage :is(.pic,.u-fig) svg text{paint-order:stroke;stroke:var(--halo);stroke-width:3px;stroke-linejoin:round}
+.u-stage{--halo:var(--stage)}
+/* a live model written for the sheet reads the sheet's tokens: on the stage they are the stage's */
+.u-fig{--s-ink:var(--ink);--s-ink-2:var(--ink-2);--s-ink-3:var(--ink-3);--s-line:var(--line);--tile:var(--stage-glow);--surface:var(--stage-raise);--sheet:var(--stage);--s-q-blade:var(--q-blade);--s-q-swirl:var(--q-swirl);--s-q-axial:var(--q-axial);--s-q-rel:var(--q-rel);--s-accent-text:var(--accent-text)}
+.u-fig svg.u-tri :is(.tri,.jp-tri) text:is([data-q],.w1,.w2,.c2,.k){stroke:var(--halo)}
+.u-fig svg.u-tri{overflow:visible}
+@media (min-width:600px){.u-fig svg.u-tri:has(.jp-tri){max-height:540px}}
+.u-cap p.u-fit{font-size:var(--fs-body)}
+/* the sheet's corners square off as it arrives at the bar; the peek header fades in */
+.u-sheet{transition:border-radius var(--t-sheet) var(--ease-io)}
+.u-sheet[data-snap="peek"] .u-peek{animation:u-fade var(--t-fast) var(--ease-out)}
+/* a worked chain's answer row sticks too: the chain and its open step give up their own boxes, so the row's range is the problem */
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)){display:contents}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li{list-style:none;margin:0 0 var(--sp-2);padding-left:1.4em;text-indent:-1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li > *{text-indent:0}
+.u-page .item:not(:has(.markall)) > .chain > li.blank:has(input:not(:disabled)){display:contents}
+.u-page .item:not(:has(.markall)) > .chain > li.blank > form.num-row:has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-3) var(--sp-5)}
+@media (max-width:599.98px){.u-page .item:not(:has(.markall)) > .chain > li.blank > form.num-row:has(input:not(:disabled)){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4)}}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(1) > .lab::before{content:"1. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(2) > .lab::before{content:"2. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(3) > .lab::before{content:"3. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(4) > .lab::before{content:"4. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(5) > .lab::before{content:"5. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(6) > .lab::before{content:"6. ";display:inline-block;width:1.4em}
+/* "More" sits at the end of the clamped intro's last line, so the part's work starts higher */
+.u-page section.part > .why.u-clamp:not(.u-open){margin-bottom:0;padding-right:56px}
+.u-page section.part > .why.u-clamp:not(.u-open) + .u-more{display:flex;width:max-content;margin:-33px 0 0 auto;justify-content:flex-end}
+/* the slider's steps read small to large on both sides, whatever a unit's step is */
+.u-page .item.design .slider > [data-d="-100"]{grid-area:m10}
+.u-page .item.design .slider > [data-d="100"]{grid-area:p10}
+.u-page .item.design .fbp:not(:empty){margin-top:var(--sp-3)}
+/* one disclosure mark, the + at the end: a unit's own marker steps out */
+.u-page details.dis > summary::before{content:none}
+/* a failing row in the design task weighs at least as much as a passing one: the miss's 2 px border */
+.u-page .item.design .rd.no{box-shadow:inset 0 0 0 2px var(--s-ink);font-weight:600}
+/* "Skill mastered": the next skill is the primary, the design task the way round it */
+/* both stick to the sheet's foot, one above the other, so both are in view */
+.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-3);position:sticky;bottom:calc(var(--sp-3) - var(--sp-6));z-index:1}
+.u-page .item:has(> .skipdo) > .go:not([hidden]){bottom:calc(var(--sp-3) - var(--sp-6) + var(--ctl-h) + var(--sp-3));box-shadow:0 0 0 var(--sp-3) var(--sheet),0 calc(var(--ctl-h) + var(--sp-3)) 0 var(--sp-3) var(--sheet)}
+/* back on an answered question on a phone: Continue comes after the explanation, never over the choices or the text */
+@media (max-width:599.98px){.u-page .ask.back > .go:not([hidden]){position:static}}
+/* one filled button at a time: once Continue shows, Check steps back */
+.u-page .ask:has(> .go:not([hidden])) form.num-row .btn.primary{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line)}
+
+/* the calculator is a tool: its "=" is quiet beside the one filled button */
+.u-page .calc .keys button.eqk{background:var(--tile);color:var(--s-ink);border-color:var(--s-ink)}

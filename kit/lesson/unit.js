@@ -1,0 +1,746 @@
+/* Jet Engine Academy · unit page shell, the "Stage" page (kit/DESIGN.md §13; plan finish-2026-12-20, lane P2).
+   tools/build-units.mjs builds each unit, modules/NN-name/lessons/<unit>/, into one self-contained page,
+   modules/NN-name/units/<unit>.html, and puts this file at the end of its <body>, after the unit's own markup and script.
+   It turns the unit's authored page (sections #check, #watch, #practise, #do, #deep, #gate, details #outcomes and #key)
+   into one routed document:
+     course bar (Back to the owning module's concept) · an always-dark stage (the picture) · one sheet (words and controls)
+     routes: (none) the unit home · #review (the unit's #check) · #watch · #practise · #do · #deep (exam depth, optional)
+   It reads, never changes, the unit's own logic: the parts still run through JetPractice exactly as on the authored page.
+
+   Contract with the build: window.JET_UNIT = { id, title, path, module: { key, short, href }, concept, skills, pre, deep, hub }
+   is set before this file runs. The narrated lesson (window.LESSON) is in the page; its voice is a JSON block,
+   <script type="application/json" id="u-voice">, parsed here after the first paint (the Watch's "Loading" state).
+
+   Unit-id contract and events for the course (lane P2b reads these; nothing here writes kit/course storage):
+     window.JetUnit = { id, path, module, concept, parts(), status() }   path is 'modules/NN-name/units/<id>.html'
+     window 'jet:complete' { detail: { unit: path, id, part: 'review'|'watch'|'practise'|'do'|'unit', from: null, at } }
+       fired once per part the first time this page sees it done (the shape of kit/course's own jet:complete, plus id and part) */
+(function () {
+'use strict';
+const U = window.JET_UNIT, L = window.LESSON, P = window.JetPractice;
+if (!U || !P) return;
+const D = document, $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const RM = () => (window.JetTheme ? JetTheme.reducedMotion() : matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (RM()) D.documentElement.classList.add('rm');
+const phone = () => matchMedia('(max-width:599.98px)').matches;   // --bp-phone (600 px)
+
+/* storage: every part still works without it; progress lasts for the open page (§13 "The storage-off notice") */
+const storageOK = (() => { try { const k = '__jet_probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; } })();
+const sget = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const sset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+/* ---------- the unit's own parts, read from its authored markup ---------- */
+const src = $('#main');   // the unit's <main class="wrap">, renamed a div by the build
+const SEC = { review: $('#check'), watch: $('#watch'), practise: $('#practise'), do: $('#do'), deep: $('#deep') };
+const NAMES = { review: 'Review', watch: 'Watch', practise: 'Practise', do: 'Do', deep: 'Exam depth' };
+const PARTS = ['review', 'watch', 'practise', 'do'].filter(k => SEC[k]);
+const ROUTES = [...PARTS, ...(SEC.deep ? ['deep'] : [])];
+const why = k => (SEC[k] && $('.why', SEC[k]) ? $('.why', SEC[k]).textContent : '');
+const minutes = k => { const m = /(?:about|About)\s+(\d+(?:\s*(?:to|–)\s*\d+)?)\s*min/.exec(why(k)) || /(\d+(?:\s*(?:to|–)\s*\d+)?)\s*min\b/.exec(why(k)); return m ? m[1].replace(/\s*–\s*/, ' to ') + ' min' : ''; };
+const doTitle = () => { const h = SEC.do && $('h2', SEC.do); const t = h ? h.textContent.replace(/^\s*\d+\s*·\s*/, '').replace(/^Do:\s*/i, '').trim() : ''; return t ? t[0].toUpperCase() + t.slice(1) : 'The design task'; };
+const preFrom = [...new Set((U.pre || []).map(id => id.split('.')[0]))].join(' and ');
+
+/* ---------- progress, from JetPractice (the unit's own rule: every skill mastered and the design task passed) ---------- */
+function status() {
+  const st = P.state(), done = st.done || {}, sk = U.skills || [];
+  const mastered = sk.filter(id => P.skill(id).mastered).length;
+  const tries = [...sk, ...(U.deep || [])].reduce((a, id) => a + (P.skill(id).tries || 0), 0);
+  const d = { review: !!done[U.id + '.check'], watch: !!done[U.id + '.watch'], practise: sk.length > 0 && mastered === sk.length, do: !!done[U.id + '.design'] };
+  const all = d.practise && d.do;
+  const faded = !all && !!done[U.id + '.mastered'] && sk.some(id => P.skill(id).last === 'faded');
+  const started = PARTS.some(k => d[k]) || tries > 0;
+  return { done: d, mastered, of: sk.length, all, faded, started, next: PARTS.find(k => !d[k]) || null };
+}
+/* when mastered skills come back, in words (the authored page's own phrasing): "tomorrow, 3 skills" */
+function nextReview() {
+  const ms = Object.values(P.state().skills).filter(s => s.mastered && s.due);
+  if (ms.some(s => s.due <= Date.now())) return '';   // one is already due: no "next review" line rather than a wrong one (§13)
+  const ds = ms.map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5)));
+  if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length;
+  return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`;
+}
+function partLine(k, s) {
+  const t = minutes(k), dot = t ? ' · ' + t : '';
+  if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} question${(U.pre || []).length === 1 ? '' : 's'}${preFrom ? ' from ' + preFrom : ''}${dot}`;
+  if (k === 'watch') return s.done.watch ? 'Watched' : `${L && L.chapters ? L.chapters.length + ' chapters' : 'The narrated lesson'}${dot}`;
+  if (k === 'practise') return s.mastered || s.started && s.done.watch ? `${s.mastered} of ${s.of} skills mastered` : `${s.of} skills${dot}`;
+  if (k === 'do') return s.done.do ? 'Passed' : doTitle() + dot;
+  return '';
+}
+
+/* ---------- the page frame ---------- */
+const body = D.body;
+body.classList.add('u-page');
+const backHref = U.module.href, backLabel = `Back to ${U.module.short}${U.concept ? ': ' + U.concept.name : ''}`;
+const hubHref = U.hub;
+const allA = $('.top a[data-unit-href]', src);   // the authored header's "All units" link: its header is not shown here, so the link lives in the ⋯ menu, on desktop too
+const bar = D.createElement('header');
+bar.className = 'cbar'; bar.id = 'u-bar';
+bar.innerHTML = `<a class="ic desk" id="u-hub" href="${esc(hubHref)}" aria-label="Course hub"><span aria-hidden="true">⌂</span></a>
+  <a class="cb-back" id="u-back" href="${esc(backHref)}" aria-label="${esc(backLabel)}"><span aria-hidden="true">‹</span><span class="cb-t">${esc(U.module.short)}</span></a>
+  <span class="cb-title" id="u-title"></span>
+  <button class="ic desk" type="button" id="u-theme" aria-label="Switch to the dark theme"><span aria-hidden="true">◐</span></button>
+  <span class="cb-more${allA ? '' : ' phone'}"><button class="ic" type="button" id="u-more" aria-haspopup="true" aria-expanded="false" aria-controls="u-menu" aria-label="More: course hub,${allA ? ' ' + esc(allA.textContent.trim().toLowerCase()) + ',' : ''} theme"><span aria-hidden="true">⋯</span></button>
+    <span class="cb-menu" id="u-menu" hidden><a href="${esc(hubHref)}">Course hub</a>${allA ? `<a id="u-all" href="${esc(allA.getAttribute('href'))}">${esc(allA.textContent.trim())}</a>` : ''}<button type="button" id="u-theme2">Dark theme</button></span></span>`;
+const main = D.createElement('main');
+main.className = 'u-main'; main.id = 'u-main';
+main.innerHTML = `<section class="u-stage" id="u-stage" aria-label="Picture">
+    <p class="u-chap" id="u-chap" hidden></p>
+    <div class="u-snotes" id="u-snotes"></div>
+    <div class="u-fig" id="u-fig"></div>
+    <div class="u-watchstage" id="u-ws" hidden></div>
+    <p class="u-stagecap" id="u-stagecap" aria-live="polite"></p>
+    <div class="u-resume" id="u-resume" role="group" aria-labelledby="u-resq" hidden></div>
+  </section>
+  <section class="u-sheet" id="u-sheet" aria-label="Unit ${esc(U.id)}">
+    <button class="u-handle" id="u-handle" type="button" aria-controls="u-sheet"><span aria-hidden="true"></span></button>
+    <div class="u-peek" id="u-peek"><span class="u-peek-t" id="u-peek-t"></span><button class="btn primary" id="u-peek-go" type="button"></button></div>
+    <div class="u-scroll" id="u-scroll">
+      <nav class="u-seg" id="u-seg" aria-label="Parts of the unit" hidden></nav>
+      <div class="u-notes" id="u-notes"></div>
+      <div class="u-home" id="u-home"></div>
+      <div class="u-parts-host" id="u-host"></div>
+    </div>
+  </section>
+  <section class="u-panel" id="u-panel" role="dialog" aria-modal="false" aria-labelledby="u-panel-h" hidden></section>`;
+body.prepend(main); body.prepend(bar);
+const skip = D.createElement('a'); skip.className = 'skip'; skip.href = '#u-sheet'; skip.textContent = 'Skip to the unit'; body.prepend(skip);
+skip.addEventListener('click', e => { e.preventDefault(); skipIn(); });   // never a route: #u-sheet in the address would open the home
+src.hidden = true; src.setAttribute('aria-hidden', 'true');
+const stage = $('#u-stage'), sheet = $('#u-sheet'), scroller = $('#u-scroll'), home = $('#u-home'), host = $('#u-host'), seg = $('#u-seg');
+
+/* the parts move from the authored page onto the sheet, one shown at a time */
+const holder = {};
+ROUTES.forEach(k => {
+  const h = D.createElement('div'); h.className = 'u-part'; h.dataset.part = k; h.hidden = true;
+  const sec = SEC[k]; h.appendChild(sec); host.appendChild(h); holder[k] = h;
+  const hd = $('h2', sec); if (hd) { hd.tabIndex = -1; hd.classList.add('u-ph'); }
+});
+/* the Watch: the player mounts on the sheet ([data-lesson-root]); its picture parts go onto the stage (jet:lesson-mount) */
+if (SEC.watch && L) {
+  const m = $('.mount', SEC.watch); m.innerHTML = ''; m.className = 'u-lesson'; m.setAttribute('data-lesson-root', '');
+  L.voiceLoading = !!(U.voice || $('#u-voice'));
+  L.back = backHref; L.backLabel = backLabel;
+  const local = h => (typeof h === 'string' ? h.replace(/^(?:\.\/)?index\.html(?=#|$)/, '').replace(/^(?:\.\/)?watch\.html$/, '#watch') || '#' : h);
+  if (L.keyHref) L.keyHref = local(L.keyHref);
+  if (L.next && L.next.href) L.next.href = local(L.next.href);
+  (L.steps || []).forEach(b => { if (b.card && b.card.cta) b.card.cta.href = local(b.card.cta.href); });
+}
+/* links the authored page writes to its own files: here watch.html is the #watch route and index.html this page. They are put
+   right whenever they are drawn (a part's end buttons come long after the start), before anyone can press them */
+const OWNF = /^(?:\.\/)?(watch|index)\.html(?:#(.*))?$/;
+const ownLinks = () => $$('a[href*="watch.html"], a[href*="index.html"]').forEach(a => { const m = OWNF.exec(a.getAttribute('href')); if (m) a.setAttribute('href', m[1] === 'watch' ? '#watch' + (m[2] ? '&' + m[2] : '') : '#' + (m[2] || '')); });
+ownLinks(); [sheet, $('#u-panel')].forEach(e => new MutationObserver(ownLinks).observe(e, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] }));
+
+/* ---------- theme ---------- */
+const themeSync = () => { const dark = window.JetTheme ? JetTheme.current() === 'dark' : false, t = `Switch to the ${dark ? 'light' : 'dark'} theme`;
+  $('#u-theme').setAttribute('aria-label', t); $('#u-theme').title = t; $('#u-theme2').textContent = dark ? 'Light theme' : 'Dark theme'; };
+const toggleTheme = () => { if (window.JetTheme) JetTheme.toggle(); themeSync(); };
+$('#u-theme').onclick = toggleTheme; $('#u-theme2').onclick = () => { toggleTheme(); closeMenu(); };
+if (window.JetTheme) JetTheme.subscribe(themeSync); themeSync();
+const menu = $('#u-menu'), more = $('#u-more');
+const closeMenu = (focus) => { menu.hidden = true; more.setAttribute('aria-expanded', 'false'); if (focus) more.focus(); };
+more.onclick = () => { const open = menu.hidden; menu.hidden = !open; more.setAttribute('aria-expanded', String(open)); if (open) $('a, button', menu).focus(); };
+menu.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(true); } });
+D.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.cb-more')) closeMenu(); });
+
+/* the travelling fragment (#jp=…&deck=…, kit/course) on the course links, refreshed when one is followed */
+const carry = a => { if (!window.JetCourse || !JetCourse.fragment) return; try { const base = a.getAttribute('href').split('#'); const own = base[1] ? Object.fromEntries(base[1].split('&').map(p => p.split('=')).filter(p => p[0] && p[0] !== 'jp' && p[0] !== 'deck').map(([k, v]) => [k, decodeURIComponent(v || '')])) : null; a.setAttribute('href', base[0] + JetCourse.fragment(own)); } catch (e) {} };
+[$('#u-back'), $('#u-hub'), $('a', menu)].forEach(a => { carry(a); a.addEventListener('pointerdown', () => carry(a)); a.addEventListener('keydown', e => { if (e.key === 'Enter') carry(a); }); });
+
+/* ---------- notices: one line, dismissible, never a modal (§8 pattern) ---------- */
+const shown = new Set(), dismissed = new Set(), WATCH_N = ['blocked', 'fallback', 'novoice'], pendingN = {};
+function notice(where, key, html, { once = true } = {}) {
+  /* a voice state belongs to the Watch: kept until the learner is on #watch, then shown there (and again on each return,
+     until dismissed) */
+  if (WATCH_N.includes(key)) { if (dismissed.has(key)) return; pendingN[key] = [where, html]; if (route() !== 'watch') return; }
+  else { if (once && shown.has(key)) return; shown.add(key); }
+  if (WATCH_N.includes(key) && $(`[data-n="${key}"]`)) return $(`[data-n="${key}"]`);
+  const box = where === 'stage' && !phone() ? $('#u-snotes') : $('#u-notes');   // "at the top of the stage or sheet" (§13): on a phone the sheet, so a notice never covers the picture
+  $$(`[data-n="${key}"]`, box).forEach(n => n.remove());
+  const n = D.createElement('div'); n.className = 'notice' + (box.id === 'u-snotes' ? ' stage' : ''); n.dataset.n = key; n.setAttribute('role', 'status');
+  n.innerHTML = `<p>${html}</p><button class="x" type="button" aria-label="Dismiss this notice">×</button>`;
+  $('.x', n).onclick = () => { const f = n.contains(D.activeElement); n.remove(); dismissed.add(key); delete pendingN[key]; if (f) (route() === 'watch' ? $('#play') : $('#u-seg a[aria-current], #u-home .btn.primary, #u-scroll a, #u-scroll button'))?.focus(); };
+  box.appendChild(n); return n;
+}
+const dropNotice = key => $$(`[data-n="${key}"]`).forEach(n => n.remove());
+if (!storageOK) notice('sheet', 'storage', 'Your progress can’t be saved in this browser, so it lasts until you close this page.');
+
+/* ---------- the stage: what it shows on each route ---------- */
+const fig = $('#u-fig'), ws = $('#u-ws'), cap = $('#u-stagecap');
+const hookSVG = L && L.steps && L.steps.find(b => b.pic) ? L.steps.find(b => b.pic).pic : '';
+/* the stage's copy of a picture has ids of its own. Two copies are in the page at once (the home's or a part's here, the Watch's
+   in #u-ws, a live model's in the sheet), and url(#id) takes the first in the page even when that one is hidden: a hidden
+   arrowhead, gradient or clip draws nothing. Written into the text, so attributes, links, ARIA and the picture's <style> agree */
+const ownIds = t => { t = String(t || ''); const ids = new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])), own = i => (ids.has(i) ? 'fig-' + i : i); if (!ids.size) return t;
+  return t.replace(/(\sid=")([^"]+)/g, (m, a, i) => a + own(i)).replace(/(url\((?:&quot;|["'])?#)([^)"'&]+)/g, (m, a, i) => a + own(i)).replace(/(href="#)([^"]+)/g, (m, a, i) => a + own(i))
+    .replace(/(\saria-(?:labelledby|describedby|controls)=")([^"]*)/g, (m, a, l) => a + l.split(/\s+/).map(own).join(' '))
+    .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))); };
+function showFigure(svgText, label) {
+  fig.hidden = false; ws.hidden = true;
+  if (fig.dataset.src !== svgText) {
+    fig.innerHTML = ownIds(svgText); fig.dataset.src = svgText || '';
+    const svg = $('svg', fig);
+    if (svg) $$('[data-at]', svg).forEach(e => e.classList.add('at'));
+  }
+  const svg = $('svg', fig);
+  if (svg) { dressTri(svg); settle(svg); }   // every time: a picture shown again after display:none starts its CSS animations over
+  cap.textContent = label || (svg && (svg.getAttribute('aria-label') || ($('title', svg) || {}).textContent)) || '';
+}
+/* a velocity triangle on the stage: each vector and its label in its quantity's colour (§1 "Quantity colours": U blade, Vθ
+   swirl, Cx axial, W relative; V stays ink), arrowheads small enough not to merge at a shared tip, V₂'s label by its vector */
+const QTY = t => (/^W/.test(t) ? 'rel' : /^Vθ/.test(t) ? 'swirl' : /^Cx/.test(t) ? 'axial' : /^U/.test(t) ? 'blade' : /^V/.test(t) ? 'ink' : '');
+function dressTri(svg) {
+  if (!svg || svg.dataset.tri) return; const g = $('.tri, .jp-tri', svg); if (!g) return; svg.dataset.tri = '1'; svg.classList.add('u-tri');
+  $$('marker', svg).forEach(m => { m.setAttribute('markerWidth', '5'); m.setAttribute('markerHeight', '5'); });
+  if (g.matches('.tri')) $$('line[marker-end]', g).forEach(l => { const t = l.nextElementSibling; if (!t || t.tagName !== 'text') return; const q = QTY(t.textContent.trim()); if (!q) return; l.dataset.q = q; t.dataset.q = q;
+    if (q === 'axial') t.setAttribute('y', +t.getAttribute('y') - 14); });   // clear of the axis line
+  if (g.matches('.tri')) {
+    /* β₁ outside W₁, where W₂ never runs through it; the labels right of U keep 20 units between their baselines */
+    const w1 = $$('line.w1', g)[0], b1 = $$('text.w1.al', g)[0], N = (e, a) => +e.getAttribute(a);
+    if (w1 && b1) { const an = Math.atan2(N(w1, 'y1') - N(w1, 'y2'), N(w1, 'x2') - N(w1, 'x1')) + .36; b1.setAttribute('x', N(w1, 'x1') + 46 * Math.cos(an)); b1.setAttribute('y', N(w1, 'y1') - 46 * Math.sin(an) + 5); b1.setAttribute('text-anchor', 'middle'); }
+    const cx = $$('text[data-q="axial"]', g)[0]; if (cx) { let y = N(cx, 'y'); $$('text', g).filter(t => t !== cx && N(t, 'x') === N(cx, 'x') && N(t, 'y') < y + 6).sort((p, q) => N(q, 'y') - N(p, 'y')).forEach(t => { y = Math.min(N(t, 'y'), y - 20); t.setAttribute('y', y); }); }
+  }
+  else { const t = $$('text', g).find(x => x.textContent === 'V₂'), l = t && $$('line.n', g).pop(), n = a => +l.getAttribute(a);
+    if (l) { t.setAttribute('x', (n('x1') + n('x2')) / 2 - 8); t.setAttribute('y', (n('y1') + n('y2')) / 2 + 20); t.setAttribute('text-anchor', 'end'); } }
+}
+/* a picture shown whole: cropped to what it draws, its builds and count-ups at their end. On the unit home its own loops
+   (moving air, a turning fan) run from the first frame; everywhere else, with reduced motion and in a hidden tab they are
+   paused where they are, and go on from there on the home */
+let floorReady = false;
+const homeLive = () => route() === 'home' && !RM() && D.visibilityState !== 'hidden';
+const loopsOf = svg => (svg && svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).filter(a => a.animationName && a.effect && a.effect.getTiming().iterations === Infinity);
+/* measured with its loops at their start: moving air never shifts a label or the frame */
+function atRest(svg, f) { const A = loopsOf(svg).filter(a => a.currentTime !== null).map(a => [a, a.currentTime]); A.forEach(([a]) => { a.currentTime = 0; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
+function runLoops(svg) { const on = homeLive(); loopsOf(svg).forEach(a => { if (on) a.play(); else a.pause(); });
+  if (svg.pauseAnimations) try { if (on && $('[repeatCount="indefinite"]', svg)) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch (e) {} }
+const figLoops = () => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) runLoops(svg); };
+D.addEventListener('visibilitychange', figLoops);
+/* the page's fonts arrive a frame or two after the first paint and change the labels' widths: measured again in that same frame */
+if (D.fonts) D.fonts.ready.then(() => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) settle(svg); });
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', figLoops);
+function settle(svg) {
+  const run = () => { if (!svg.isConnected) return;
+    void svg.getBoundingClientRect();
+    (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); } catch (e) {} });
+    /* until nothing changes, before this frame is painted: labels made larger to stay readable change the crop, and the crop their size */
+    const placed = () => [svg.getAttribute('viewBox'), ...$$('text', svg).map(t => t.style.transform + t.style.fontSize)].join('|');
+    for (let n = 0; n < 5; n++) { const was = placed(); if (window.LP && LP.crop) try { atRest(svg, () => LP.crop(svg)); } catch (e) {} if (floorReady) floorText(); if (placed() === was) break; }
+    runLoops(svg); };
+  run(); requestAnimationFrame(run);
+}
+/* #practise with no picture in the problem in view: the velocity triangle its problems use, labels only, no values (§13),
+   drawn by the kit (JetPics.triangle) from the first of the unit's skills whose problems carry a triangle (P.tri). A unit
+   with no such skill keeps its hook picture. */
+let triSVG;
+function practiseTri() {
+  if (triSVG !== undefined) return triSVG; triSVG = '';
+  const SK = window.JetSkills, JP = window.JetPics; if (!SK || !JP || !JP.triangle) return triSVG;
+  for (const id of [...(U.skills || []), ...(U.deep || [])]) { const S = SK[id]; if (!S || !S.gen) continue;
+    for (let i = 0; i < 12; i++) { let Q; try { Q = S.gen(Math.random, { solo: true }); } catch (e) { break; }
+      const t = Q && Q.tri; if (!t || !(t.U > 0) || !(t.Cx > 0)) continue;
+      const Vt = Math.min(Math.max(t.V2 || 0, 0), t.U * .8);
+      triSVG = JP.svg(JP.triangle({ U: t.U, Cx: t.Cx, Vt, exit: true }), { viewBox: '0 0 520 420', label: 'A velocity triangle with its symbols only: axial speed Cx, blade speed U, relative inlet W₁ at β₁, relative exit W₂ at β₂, swirl Vθ₂ and absolute exit V₂.' });
+      return triSVG; } }
+  return triSVG;
+}
+/* a model drawn for the sheet carries the sheet's colours on its root: on the stage it takes the stage's (unit.css) */
+const onStage = svg => { [...svg.style].filter(p => p.startsWith('--') || p === 'max-width').forEach(p => svg.style.removeProperty(p)); };
+/* the live model's frame: one viewBox that holds the drawing and its labels at every value of the slider, so nothing is cut
+   at the edge and the picture keeps its scale while the slider moves (worked out once for each stage size) */
+function modelFrame(el) {
+  const M = el.model; if (!M) return null; const key = fig.clientWidth + 'x' + fig.clientHeight; if (M.key === key) return M.vb;
+  let vb = null; const N = 6;
+  for (let pass = 0; pass < 2; pass++) { let u = null;
+    for (let i = 0; i <= N; i++) { fig.innerHTML = ownIds(M.at(M.min + (M.max - M.min) * i / N)); const svg = $('svg', fig); if (!svg) return null; onStage(svg); dressTri(svg); if (vb) svg.setAttribute('viewBox', vb); floorText(); const b = svg.getBBox();
+      u = u ? [Math.min(u[0], b.x), Math.min(u[1], b.y), Math.max(u[2], b.x + b.width), Math.max(u[3], b.y + b.height)] : [b.x, b.y, b.x + b.width, b.y + b.height]; }
+    vb = [u[0] - 8, u[1] - 8, u[2] - u[0] + 16, u[3] - u[1] + 16].map(v => v.toFixed(1)).join(' '); }
+  M.key = key; M.vb = vb; return vb;
+}
+/* a picture from the active part (the design task's live model, a problem's triangle) is shown large on the stage */
+let mirrorFrom = null, mirrorObs = null;
+function mirror(k) {
+  if (mirrorObs) { mirrorObs.disconnect(); mirrorObs = null; }
+  if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = null; body.classList.remove('u-model');
+  const part = holder[k]; if (!part || k === 'watch') return false;
+  const sync = () => {
+    /* #do: the live model from the start (§13); before the prediction it is drawn at its starting value and the sheet
+       keeps it hidden (practice.js design: the prediction comes first) */
+    const el = $$('.dpic, .item .pic', part).find(e => $('svg', e) && (!e.closest('[hidden]') || (k === 'do' && e.matches('.dpic'))));
+    body.classList.toggle('u-model', !!el && k === 'do');
+    if (el !== mirrorFrom) { if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = el || null; if (el) el.classList.add('u-mirrored'); }
+    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.classList.toggle('dpic', k === 'do'); const vb = k === 'do' && fig.clientWidth ? modelFrame(el) : null; fig.innerHTML = ownIds(el.innerHTML); $$('[id]', fig).filter(e => !e.closest('defs')).forEach(e => e.removeAttribute('id')); const svg = $('svg', fig);   /* a copy brings no second #track (the player's bar) into the page */ if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
+      if (svg) onStage(svg);
+      dressTri(svg); if (svg && vb) svg.setAttribute('viewBox', vb); floorText();   // at once: the labels never show a frame at another size or place
+      cap.textContent = k === 'do' ? (($('.sum', part) || {}).textContent || (svg && svg.getAttribute('aria-label')) || 'The live model.') : (svg && svg.getAttribute('aria-label')) || ''; }
+    else if (k === 'practise' && ($('.item', part) || {}).stagePic) showFigure($('.item', part).stagePic);   // the problem's own picture (skill.stage)
+    else if (k === 'practise' && practiseTri()) showFigure(triSVG);
+    else showFigure(hookSVG);
+  };
+  mirrorObs = new MutationObserver(() => requestAnimationFrame(sync));
+  mirrorObs.observe(part, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+  sync(); return true;
+}
+
+/* ---------- the Watch on the stage ---------- */
+let watchMounted = false;
+D.addEventListener('jet:lesson-mount', () => {
+  const root = $('[data-lesson-root]');
+  ['.board', '.scale', '.pic'].forEach(s => { const e = $(s, root); if (e) ws.appendChild(e); });   // a step's card stays on the sheet, under the controls (§13: never over the stage)
+  /* after .pic, a stand-in for the question's Continue: ".pic:has(~ .ask .go:not([hidden]))" (kit/lesson/pics.js), a picture's
+     answered look, still matches on the stage. It becomes an .ask only once the player has found its own (after start) */
+  const mi = D.createElement('div'); mi.id = 'u-mirror'; mi.hidden = true; mi.setAttribute('aria-hidden', 'true'); mi.innerHTML = '<button class="go" tabindex="-1" hidden></button>';
+  ws.appendChild(mi); queueMicrotask(() => { mi.classList.add('ask'); mirrorGo(); });
+  const c = $('.caption', root); if (c) { c.classList.add('u-cap'); ws.after(c); }
+  const ctl = $('.controls', root), row = $('.row', ctl), tr = $('.track', root);
+  if (ctl && tr) ctl.prepend(tr);
+  if (row) ['#prev', '#play', '#next', '#count'].forEach(q => { const e = $(q, row); if (e) row.appendChild(e); });
+  /* the settings (speed and the three switches) sit in their own row under the question, so a question opens right under
+     Play; "Explain again, slower" joins Transcript and Symbols as a quiet link row */
+  const opts = D.createElement('div'); opts.className = 'u-opts'; opts.id = 'u-opts';
+  if (row) ['label:has(#rate)', 'label:has(#cc)', 'label:has(#voice)', 'label:has(#auto)', '.keys-hint'].forEach(q => { const e = $(q, row); if (e) opts.appendChild(e); });
+  const hd = $(':scope > header', root), again = row && $('#again', row);
+  if (hd && again) { again.classList.remove('btn'); again.classList.add('linkish', 'u-again'); hd.prepend(again); }
+  ['#lesson-main'].forEach(q => { const e = $(':scope > ' + q, root); if (e) root.appendChild(e); });
+  root.appendChild(opts);
+  ['header', 'nav.chapters'].forEach(q => { const e = $(':scope > ' + q, root); if (e) root.appendChild(e); });
+  if (ctl) root.prepend(ctl);
+  setTimeout(() => fig.classList.add('pic'), 0);   // after the player has found its own .pic: the pictures' styles are written for ".pic svg"
+  { const card = $(':scope > .card', root) || $('.card', root); if (card && ctl) ctl.after(card); }
+  watchMounted = true;
+});
+/* Captions, Voice and Auto (§13 Controls): toggle buttons with aria-pressed and a ✓, in step with the player's checkboxes,
+   which stay the state */
+const TOGGLES = [['cc', 'u-cc', 'Captions'], ['voice', 'u-voice-t', 'Voice'], ['auto', 'u-auto', 'Auto']];
+function ccSync() {
+  TOGGLES.forEach(([c, b]) => { const cb = $('#' + c), bt = $('#' + b); if (!cb || !bt) return;
+    bt.setAttribute('aria-pressed', String(!!cb.checked)); bt.disabled = !!cb.disabled; });
+  const cb = $('#cc'), bt = $('#u-cc'); if (!cb || !bt) return;
+  bt.title = cb.disabled ? (body.classList.contains('u-novoice') ? 'With no voice, the captions are the narration' : 'With the voice off, the captions are the narration') : 'Show the words being spoken';
+  const vb = $('#u-voice-t'); if (vb) vb.title = vb.disabled ? 'The voice is off in this browser' : 'Read the lesson aloud';
+  const ab = $('#u-auto'); if (ab) ab.title = 'Move to the next step by itself';
+}
+D.addEventListener('jet:lesson-mount', () => {
+  TOGGLES.forEach(([c, id, text]) => { const cb = $('#' + c); if (!cb) return; const lab = cb.closest('label');
+    const bt = D.createElement('button'); bt.type = 'button'; bt.id = id; bt.className = 'btn u-toggle'; bt.textContent = text;
+    bt.onclick = () => { const f = c === 'cc' ? stageFirst() : null; if (!cb.disabled) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); } ccSync(); if (f) requestAnimationFrame(() => stagePlay(f)); };
+    lab.after(bt); lab.hidden = true;
+    cb.addEventListener('change', () => requestAnimationFrame(ccSync)); });
+  ccSync();
+});
+/* the stage picture glides (FLIP, transform only) to its new size when the captions take or give back room, instead of
+   jumping; under reduced motion it cuts (§13) */
+const stageSvg = () => $$('svg', stage).find(e => !e.closest('[hidden]') && e.getBoundingClientRect().width > 0);
+const stageBox = svg => { const r = svg.getBoundingClientRect(), v = svg.viewBox.baseVal; return { x: r.left + r.width / 2, y: r.top + r.height / 2, k: v && v.width && v.height ? Math.min(r.width / v.width, r.height / v.height) : r.width }; };   // the drawing's centre and scale: it never squashes, whatever shape its box takes
+function stageFirst() { const svg = stageSvg(); return svg && !RM() ? { svg, b: stageBox(svg) } : null; }
+function stagePlay(f) { if (!f.svg.isConnected) return; const b = stageBox(f.svg); if (!b.k || !f.b.k) return;
+  const s = f.b.k / b.k, dx = f.b.x - b.x, dy = f.b.y - b.y;
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(s - 1) < .01) return;
+  f.svg.animate([{ transformOrigin: '50% 50%', transform: `translate(${dx}px,${dy}px) scale(${s})` }, { transformOrigin: '50% 50%', transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,0,0,1)' }); }
+/* the 14 px floor on the stage (§1 --fs-min, SVG labels too): a picture drawn small on a phone gets its labels set up to
+   14 px on the screen; recomputed when the stage changes size or shows a new picture */
+const FLOOR = 14;
+/* while the player glides a picture's frame (its viewBox), the frame it glides to is in style.aspectRatio: labels are set
+   for that size, so quick steps never leave them sized for a frame that has gone */
+function glideZoom(svg) {
+  const a = (svg.style.aspectRatio || '').split('/').map(parseFloat), v = svg.viewBox.baseVal, w = svg.clientWidth, h = svg.clientHeight;
+  return a.length === 2 && a[0] > 0 && a[1] > 0 && v.width > 0 && v.height > 0 ? Math.min(w / a[0], h / a[1]) / Math.min(w / v.width, h / v.height) : 1;
+}
+/* labels that would print over each other, over the drawing or past the edge move to the nearest clear place, symbols and big
+   figures first, then the shorter words; one with no clear place within two lines steps out (its words are in the caption and the picture's text
+   alternative). The lines of one label go or stay together, and are spaced for their new size. */
+const seen = e => { let o = 1; for (let p = e; p && p !== stage && o > .05; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o > .05; };   // a label faded out ("?" once it is answered) takes no room
+function declutter(svg, zoom) {
+  $$('.u-off', svg).forEach(e => e.classList.remove('u-off'));
+  const T = $$('text', svg).filter(t => t.textContent.trim() && !t.closest('defs')); T.forEach(t => { if (t.dataset.uy) { t.style.removeProperty('transform'); delete t.dataset.uy; } });
+  if (zoom !== 1) return;   // still gliding: once it settles
+  const at = (t, k) => t.getAttribute(k), groups = [];
+  T.forEach(t => { if (t.closest('[data-at]:not(.at)') || getComputedStyle(t).visibility === 'hidden' || !t.getClientRects().length || !seen(t)) return;
+    const fs = parseFloat(getComputedStyle(t).fontSize), g = groups[groups.length - 1], p = g && g.t[g.t.length - 1], gap = p ? at(t, 'y') - at(p, 'y') : 0;
+    if (p && p === t.previousElementSibling && at(p, 'x') === at(t, 'x') && at(p, 'text-anchor') === at(t, 'text-anchor') && gap > 0 && gap < 1.7 * +t.dataset.fs0) { g.dy = Math.max(g.dy || 0, 1.12 * fs - gap); g.t.push(t); }
+    else groups.push({ t: [t], fs0: +t.dataset.fs0 || fs }); });
+  /* words side by side on one line are one label ("in: U₁Vθ₁ = 0"): they move together or not at all */
+  const rc = e => e.getBoundingClientRect(); for (let i = 1; i < groups.length; i++) { const p = groups[i - 1], g = groups[i]; if (g.t.length > 1 || p.t.length > 1 && !p.row) continue; const a = rc(p.t[p.t.length - 1]), b = rc(g.t[0]), gap = b.left - a.right, back = rc(p.t[0]).left - b.right;
+    if (at(p.t[p.t.length - 1], 'y') === at(g.t[0], 'y') && Math.abs(a.bottom - b.bottom) < .25 * a.height && (gap > -1 && gap < .6 * a.height || back > -1 && back < .6 * a.height)) { p.t.push(g.t[0]); p.row = true; p.dy = 0; groups.splice(i--, 1); } }
+  const move = (g, dx, dy) => g.t.forEach((t, i) => { const y = dy + (g.dy > .1 ? (i - (g.t.length - 1) / 2) * g.dy : 0); if (Math.abs(dx) < .05 && Math.abs(y) < .05) return; t.style.transform = `translate(${dx.toFixed(1)}px,${y.toFixed(1)}px)`; t.dataset.uy = '1'; });
+  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.fix = g.fly || g.t.some(t => t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });   // a label's lines spread from their middle
+  const box = e => { const r = e.getBoundingClientRect(), p = r.height * .1; return { l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; };
+  const kept = $$('foreignObject > div', svg).filter(d => !d.closest('[data-at]:not(.at)')).map(d => { const r = d.getBoundingClientRect(), f = parseFloat(getComputedStyle(d).fontSize) * (r.width / (d.offsetWidth || 1)), w = Math.min(r.width, f * .62 * 7.2); return { l: r.right - w, r: r.right, t: r.top + r.height * .1, b: r.bottom - r.height * .1 }; });
+  const pts = inkPoints(svg), R0 = svg.getBoundingClientRect(), F = getComputedStyle(svg).overflow === 'visible' ? svg.parentElement.getBoundingClientRect() : R0;
+  const cut = b => b.l < F.left - 1 || b.r > F.right + 1 || b.t < F.top - 1 || b.b > F.bottom + 1;
+  const over = b => kept.some(k => Math.min(b.r, k.r) - Math.max(b.l, k.l) > -3 && Math.min(b.b, k.b) - Math.max(b.t, k.t) > 1);
+  const near8 = (b, y) => kept.some(k => k.y !== y && Math.min(b.r, k.r) - Math.max(b.l, k.l) > -8 && Math.min(b.b, k.b) - Math.max(b.t, k.t) > .4 * (b.b - b.t));   // two labels on one line, under 8 px apart, read as one (words drawn on one baseline are meant to)
+  const live = !!svg.closest('.u-fig');   // a live model keeps every label
+  groups.forEach(g => { g.b = g.t.map(box); g.w = Math.max(...g.b.map(b => b.r - b.l)); });
+  groups.sort((a, b) => (b.fs0 > 30) - (a.fs0 > 30) || a.w - b.w).forEach(g => {
+    const m = g.t[0].getCTM(), k = m ? Math.hypot(m.a, m.b) : 0, h = g.b[0].b - g.b[0].t, bad = g.b.some(b => over(b) || cut(b)), near = pts.filter(p => p[0] > Math.min(...g.b.map(b => b.l)) - 2.4 * h && p[0] < Math.max(...g.b.map(b => b.r)) + 2.4 * h && p[1] > g.b[0].t - 2.2 * h && p[1] < g.b[g.b.length - 1].b + 2.2 * h);
+    const ink = (dx, dy) => near.reduce((n, p) => n + (g.b.some(b => p[0] > b.l + dx && p[0] < b.r + dx && p[1] > b.t + dy && p[1] < b.b + dy) ? p[2] : 0), 0);
+    const i0 = ink(0, 0), y0 = at(g.t[0], 'y'), tight = !g.row && g.b.some(b => near8(b, y0));
+    if (!g.fix && k && Math.abs(m.b) < .01 && (bad || tight || i0 >= 4 && !g.row)) {   // it prints over another label, is cut, or sits on the drawing: the nearest clear place, at most two lines away
+      const reach = !bad ? 1.3 : live || g.w < 4 * h ? 2.2 : 1.35; let best = bad ? null : { s: i0 * 2 + (tight ? 16 : 0), dx: 0, dy: 0 };
+      for (let y = -reach; y <= reach + .01; y += .22) for (let x = -reach; x <= reach + .01; x += .22) { const dx = x * h, dy = y * h, d = Math.hypot(dx, dy * 1.15), s0 = d * .4; if (best && s0 >= best.s) continue;
+        if (g.b.some(b => { const c = { l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }; return over(c) || cut(c); })) continue;
+        const s = s0 + ink(dx, dy) * 2 + (g.b.some(b => near8({ l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }, y0)) ? 16 : 0); if (!best || s < best.s) best = { s, dx, dy }; }
+      if (best && bad && !live && best.s - 16 * g.b.some(b => near8({ l: b.l + best.dx, r: b.r + best.dx, t: b.t + best.dy, b: b.b + best.dy }, y0)) > h * 2.4) best = null;   // only on top of the drawing: it steps out instead
+      if (best && (best.dx || best.dy)) { move(g, best.dx / k, best.dy / k); g.b = g.t.map(box); }
+    }
+    if (!live && !g.fly && g.b.some(over)) g.t.forEach(t => { t.classList.add('u-off'); const p = t.previousElementSibling; if (p && p.matches('line.ld, line.lead')) p.classList.add('u-off'); });
+    else kept.push(...g.b.map((b, i) => ({ ...b, y: at(g.t[i], 'y') }))); });
+}
+/* where a picture has ink: points every 4 px along its strokes and outlines, on the screen; [x, y, weight] */
+function inkPoints(svg) {
+  const out = [], op = new Map(), vis = e => { if (!e || e === svg) return true; if (op.has(e)) return op.get(e); const c = getComputedStyle(e), v = +c.opacity > .3 && c.visibility !== 'hidden' && c.display !== 'none' && vis(e.parentElement); op.set(e, v); return v; };
+  for (const e of $$('line,path,circle,ellipse,rect,polyline,polygon', svg)) { if (out.length > 9000) break;
+    if (e.closest('defs,marker,symbol,clipPath,mask,[data-at]:not(.at)') || !vis(e)) continue; const c = getComputedStyle(e); if (c.stroke === 'none' && c.fill === 'none') continue;
+    try { const L = e.getTotalLength(), m = e.getScreenCTM(), k = Math.hypot(m.a, m.b), n = Math.min(260, Math.ceil(L * k / 4)); if (n < 3) { if (k * L > 3) { const p = e.getPointAtLength(0); out.push([m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f, 1]); } continue; }
+      const w = c.strokeDasharray !== 'none' ? .5 : 1; for (let i = 0; i <= n; i++) { const p = e.getPointAtLength(L * i / n); out.push([m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f, w]); } } catch (x) {} }
+  for (const e of $$('use,image,foreignObject', svg)) { if (e.closest('defs,symbol,[data-at]:not(.at)') || !vis(e) || e.matches('foreignObject') && !$('img,svg,canvas', e)) continue; const r = e.getBoundingClientRect(); if (r.width > .6 * svg.clientWidth) continue;
+    for (let x = r.left + 2; x < r.right; x += 6) for (let y = r.top + 2; y < r.bottom; y += 6) if (out.length < 14000) out.push([x, y, 1]); }
+  return out;
+}
+/* getCTM: the picture's own scale (viewBox to layout px), which a glide's CSS transform does not touch */
+function floorText() {
+  $$('svg', stage).filter(e => !e.closest('[hidden]') && !e.parentNode.closest('svg') && e.clientWidth > 0).forEach(svg => {
+    if (floorRO && !svg.dataset.floor) { svg.dataset.floor = '1'; floorRO.observe(svg); }
+    const zoom = glideZoom(svg);
+    $$('text', svg).forEach(t => {
+      if (t.dataset.fs0 === undefined) { t.style.removeProperty('font-size'); t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; }
+      const m = t.getCTM(), k = m ? Math.hypot(m.a, m.b) * zoom : 0, fs0 = +t.dataset.fs0; if (!k || !fs0) return;
+      const want = FLOOR / k; if (want > fs0 + .05) t.style.setProperty('font-size', want.toFixed(2) + 'px', 'important'); else t.style.removeProperty('font-size'); });
+    atRest(svg, () => declutter(svg, zoom)); });   // important: a unit's picture may set its labels' size !important (m1 cascade.js)
+}
+floorReady = true;
+let floorT = 0, floorL = 0; const floorSoon = () => { cancelAnimationFrame(floorT); floorT = requestAnimationFrame(() => requestAnimationFrame(floorText)); clearTimeout(floorL); floorL = setTimeout(floorText, 900); };   // and once more when the fades are over
+const floorRO = window.ResizeObserver ? new ResizeObserver(floorSoon) : null;   // the stage, and each picture: captions shrink a picture, not the stage
+if (floorRO) floorRO.observe(stage);
+new MutationObserver(ms => { if (ms.some(m => m.type === 'childList' || m.attributeName === 'viewBox' || m.attributeName === 'style' && m.target.matches('svg') || m.attributeName === 'class' && /\bat\b/.test(m.oldValue || '') !== m.target.classList.contains('at'))) floorSoon(); })
+  .observe(stage, { subtree: true, childList: true, attributes: true, attributeFilter: ['viewBox', 'class', 'style'], attributeOldValue: true });
+/* reduced motion (§13): the part the voice is on gets a still dashed ring in the accent; the player marks it .lp-hi */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function rings() {
+  $$('.u-ring', ws).forEach(r => r.remove());
+  $$('.pic svg .lp-hi', ws).forEach(el => { try { const b = el.getBBox(); if (!b.width && !b.height) return; const p = 5, r = D.createElementNS(SVGNS, 'rect');
+    [['x', b.x - p], ['y', b.y - p], ['width', b.width + 2 * p], ['height', b.height + 2 * p], ['rx', 6]].forEach(([k, v]) => r.setAttribute(k, v));
+    r.setAttribute('class', 'u-ring'); r.setAttribute('aria-hidden', 'true'); const t = el.getAttribute('transform'); if (t) r.setAttribute('transform', t); el.after(r); } catch (e) {} });
+}
+if (RM()) new MutationObserver(ms => { if (ms.some(m => m.attributeName === 'class' && m.target.classList && (m.target.classList.contains('lp-hi') || /\blp-hi\b/.test(m.oldValue || '')))) rings(); })
+  .observe(ws, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+/* the mirror's Continue follows the real one, so a picture's answer styles still match on the stage */
+function mirrorGo() { const real = $('[data-lesson-root] .ask .go'), m = $('#u-mirror .go'); if (m) m.hidden = !real || real.hidden || !!real.closest('.ask[hidden]'); }
+new MutationObserver(mirrorGo).observe(host, { subtree: true, attributes: true, attributeFilter: ['hidden'], childList: true });
+
+/* the chapter label, the saved place and the end of the Watch */
+const PLACE = 'jet-lesson-place';
+const savedPlace = () => { try { const o = JSON.parse(sget(PLACE) || '{}'); return o && typeof o[U.id] === 'number' ? o[U.id] : null; } catch (e) { return null; } };
+const savePlace = i => { if (!storageOK) return; try { const o = JSON.parse(sget(PLACE) || '{}') || {}; o[U.id] = i; sset(PLACE, JSON.stringify(o)); } catch (e) {} };
+let stepAt = null;   // the step last shown: the player's first step on load, and a part opened again, are not a move
+if (L) L.onStep = (i, ended, n) => {
+  const at = ended ? n : i, moved = stepAt !== null && at !== stepAt; stepAt = at;
+  if (moved && route() === 'watch') { savePlace(at); hideResume(); }
+  const cnt = $('#count'); if (cnt) cnt.setAttribute('aria-label', ended ? `End of the lesson, ${n} steps` : `Step ${i + 1} of ${n}`);
+  $$('.u-lesson .track button').forEach(b => { b.tabIndex = -1; });
+  ccSync();
+  const ch = $('#u-chap'), b = L.steps[i];
+  if (ended || !b) ch.hidden = true;
+  else { ch.hidden = route() !== 'watch'; ch.textContent = `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`; }
+  const c = $('.u-cap'); if (c) c.hidden = !!ended;
+  if (route() === 'watch') { const card = $('.u-lesson .card:not([hidden])'); if (card && !ended) requestAnimationFrame(() => card.scrollIntoView({ block: phone() ? 'start' : 'nearest', behavior: RM() ? 'auto' : 'smooth' }));
+    if (!card && !ended && !b.ask) requestAnimationFrame(() => requestAnimationFrame(rowInView));
+    ws.hidden = !!ended && !$('.pic:not([hidden]) svg', ws); fig.hidden = !ws.hidden; if (!ws.hidden) cap.textContent = ''; else showFigure(hookSVG); }
+};
+/* a step without a question: Play and Next are the way on, so they are in view, whole, just under the parts control */
+function rowInView() { const row = $('.u-lesson .row'); if (!row || seg.hidden || row.closest('[hidden]')) return; const S = scroller.getBoundingClientRect(), r = row.getBoundingClientRect();
+  if (r.bottom + scroller.scrollTop <= S.bottom - 8) scroller.scrollTop = 0;   // the part's top and the row both fit: always the same place
+  else scroller.scrollBy({ top: r.top - S.top - seg.offsetHeight - 12, behavior: 'auto' }); }
+/* voice states (§13 "Watch states"): one line on the stage, dismissible */
+if (L) L.onVoice = k => {
+  if (k === 'blocked') { dismissed.delete('blocked'); notice('stage', 'blocked', 'Your browser paused the voice until you press Play.');
+    /* the player stopped: its picture settles whole (a count-up at its end), never frozen half built */
+    requestAnimationFrame(() => { if (window.__lesson && !__lesson.ended()) __lesson.go(__lesson.idx()); }); }   // drawn again as a step not playing: whole and still
+  else if (k === 'playing') { dropNotice('blocked'); delete pendingN.blocked; }
+  else if (k === 'failed') { const n = notice('stage', 'fallback', 'The recorded voice didn’t load, so your browser’s voice is reading instead. <button type="button" class="link" data-retry>Try the recording again</button>');
+    if (n && $('[data-retry]', n)) $('[data-retry]', n).onclick = retry(n); }
+  else if (k === 'browser') notice('stage', 'fallback', 'The recorded voice didn’t load, so your browser’s voice is reading instead.');
+};
+function retry(n) { return () => { n.remove(); delete pendingN.fallback; window.__lesson && __lesson.replay(); }; }
+function voiceLoaded() {
+  const el = $('#u-voice'); let v = null;
+  if (el) try { v = JSON.parse(el.textContent); } catch (e) { console.warn('VOICE_PARSE: the embedded voice did not parse; the browser voice reads instead', e); }
+  const meter = $('#u-meter'); if (meter) { meter.firstChild.style.width = '100%'; setTimeout(() => meter.remove(), 400); }
+  if (window.__lesson && __lesson.setVoice) __lesson.setVoice(v);
+  if (window.__lesson && __lesson.lineMode && __lesson.lineMode()) { notice('stage', 'novoice', 'This browser has no voice, so the captions carry the lesson.');
+    /* no voice at all: the Voice switch has nothing to switch, and the captions are the narration (§13 "No voice") */
+    body.classList.add('u-novoice'); ccSync(); const cc = $('#cc'); if (cc) cc.closest('label').title = 'With no voice, the captions are the narration'; }
+}
+
+/* the resume card: on arriving at #watch with a saved place that is not step 1 and not the end (§13); offered on every
+   arrival until the learner answers it or moves a step */
+let resumeDone = false; const stepLinked = +(/(?:^#|[&,;])step=(\d+)/.exec(location.hash) || [])[1] > 1;   // as the page opened: the player writes &step= once it starts
+function hideResume() { resumeDone = true; const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
+function maybeResume() {
+  if (resumeDone || !window.__lesson || !storageOK) return;
+  if (stepLinked) { resumeDone = true; return; }   // a link to a step goes there
+  const i = savedPlace(), n = L.steps.length;
+  if (i == null || i <= 0 || i >= n) return;
+  const b = L.steps[i], card = $('#u-resume');
+  card.innerHTML = `<p id="u-resq"><strong>Pick up where you left off?</strong><br><span class="mono">Step ${i + 1} of ${n}</span> · ${esc(L.chapters[b.ch])}</p><div class="u-row"><button class="btn primary" type="button" data-r="1">Resume</button><button class="btn" type="button" data-r="0">Start over</button></div>`;
+  card.hidden = false;
+  const close = go => { resumeDone = true; card.hidden = true; __lesson.go(go); $('#play').focus({ preventScroll: true }); };
+  $('[data-r="1"]', card).onclick = () => close(i); $('[data-r="0"]', card).onclick = () => { savePlace(0); close(0); };
+  card.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); card.hidden = true; $('#play').focus(); } });
+  setTimeout(() => $('[data-r="1"]', card).focus({ preventScroll: true }), 0);
+}
+
+/* ---------- panels: the transcript and the symbols, in the sheet's place (§5, "one sheet open at a time") ---------- */
+const panel = $('#u-panel');
+let panelOpener = null;
+function openPanel(title, html, opener) {
+  panelOpener = opener || D.activeElement;
+  panel.innerHTML = `<div class="u-ph-row"><h2 id="u-panel-h" tabindex="-1">${esc(title)}</h2><button class="btn" type="button" data-close>Close</button></div><div class="u-pbody">${html}</div>`;
+  panel.hidden = false; sheet.classList.add('u-under');
+  $('[data-close]', panel).onclick = closePanel;
+  $('#u-panel-h').focus();
+}
+function closePanel() { if (panel.hidden) return; panel.hidden = true; sheet.classList.remove('u-under'); const o = panelOpener; panelOpener = null; if (o && D.contains(o) && !o.closest('[hidden]')) o.focus(); else $('#u-seg a[aria-current]')?.focus(); }
+panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel(); } });
+const transcriptHTML = () => L.chapters.map((c, k) => `<h3>${k + 1} · ${esc(c)}</h3>${L.steps.filter(b => b.ch === k).map(b => `<p>${b.say}</p>${b.more ? `<p class="more"><strong>Explained again:</strong> ${b.more}</p>` : ''}${b.ask ? `<p class="q"><strong>Question.</strong> ${b.ask.q}${b.ask.choices ? ' (' + b.ask.choices.join(' / ') + ')' : ''}</p><p class="q"><strong>Answer.</strong> ${b.ask.why}</p>` : ''}`).join('')}`).join('') + ((L.sources || []).length ? `<p class="srcs"><strong>Sources.</strong> ${L.sources.join(' · ')}</p>` : '');
+const keyEl = $('#key');
+const openSymbols = opener => { if (keyEl) openPanel(($('summary', keyEl) || {}).textContent || 'Symbols', $$(':scope > :not(summary)', keyEl).map(e => e.outerHTML).join(''), opener); };
+D.addEventListener('click', e => {
+  const tx = e.target.closest('#tx'); if (tx && sheet.contains(tx)) { e.preventDefault(); e.stopImmediatePropagation(); openPanel('Transcript', transcriptHTML(), tx); return; }
+  const k = e.target.closest('a[href="#key"]'); if (k) { e.preventDefault(); openSymbols(k); }
+}, true);
+
+/* ---------- the parts control (on a route) and the unit home ---------- */
+function renderSeg(r, s) {
+  seg.innerHTML = PARTS.map((k, i) => { const done = s.done[k];
+    return `<a href="#${k}" data-part="${k}"${k === r ? ' aria-current="page"' : ''}${done ? ' class="done"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span>${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}</a>`; }).join('');
+  seg.hidden = false;
+}
+function primaryFor(s) {
+  if (!s.started) return { href: '#' + PARTS[0], label: 'Start the unit' };
+  if (s.next) return { href: '#' + s.next, label: `Continue: ${NAMES[s.next]}` };
+  return { href: '#' + PARTS[PARTS.length - 1], label: `Continue: ${NAMES[PARTS[PARTS.length - 1]]}` };
+}
+const lede = $('#lede'), gate = $('#gate'), due = $('#due');
+function renderHome() {
+  const s = status(), nr = nextReview(), dueN = P.due().length;
+  const res = gate ? $('.res', gate) : null;
+  let top;
+  if (s.all) {
+    top = `<div class="endsc"><div class="seal" aria-hidden="true">✓</div><h1 class="u-h1 serif" id="u-h">Unit mastered</h1>
+      <p>Each skill comes back for review after 1, 3, 10, 30 and 60 days.${nr && storageOK ? ` <strong>Next review: ${esc(nr)}.</strong>` : ''}</p>${res ? `<p class="u-res">${res.innerHTML}</p>` : ''}
+      <div class="acts"><a class="btn primary" href="${esc(backHref)}" data-course>Back to ${esc(U.module.short)}</a>${SEC.deep ? '<a class="btn" href="#deep">Exam depth (optional)</a>' : ''}</div></div>`;
+  } else {
+    /* faded (§13): "Review <n> skills" is the primary; n counts the faded skills and any that are due */
+    const fadeN = s.faded ? new Set([...(U.skills || []).filter(id => P.skill(id).last === 'faded'), ...P.due().filter(id => window.JetSkills[id])]).size : 0;   // only skills this page can practise
+    const pr = fadeN ? { href: '#practise', label: `Review ${fadeN} skill${fadeN > 1 ? 's' : ''}` } : primaryFor(s);
+    top = `<p class="u-eyebrow">Unit ${esc(U.id)} · ${esc(U.module.short)}</p><h1 class="u-h1 serif" id="u-h">${esc(U.title)}</h1>
+      ${s.faded ? '<p class="u-faded"><strong>Unit mastered earlier; some skills have faded.</strong></p>' : ''}
+      <p class="u-hook">${lede ? lede.innerHTML : ''}</p>
+      <a class="btn primary wide" id="u-primary" href="${esc(pr.href)}">${esc(pr.label)}</a>`;
+  }
+  const rows = PARTS.map((k, i) => { const done = s.done[k], nxt = !s.all && k === (s.started ? s.next : PARTS[0]);
+    return `<li><a class="u-prow" href="#${k}"${nxt ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span><span class="t"><span class="nm">${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}${nxt ? ' <span class="nx">Up next</span>' : ''}</span><span class="sl">${esc(partLine(k, s))}</span></span><span class="cv" aria-hidden="true">›</span></a></li>`; }).join('');
+  const dueRow = due && !due.hidden && storageOK && !(s.all && !dueN) && !s.faded ? `<p class="u-due"><a href="${esc(due.getAttribute('href'))}">${due.innerHTML}</a></p>` : '';
+  home.innerHTML = `${top}${dueRow}<h2 class="vh">Parts of the unit</h2><ol class="u-plist">${rows}</ol><div class="u-dis" id="u-dis"></div>`;
+  /* the closed disclosures: the authored page's own (outcomes, textbook map and notation; symbols), and its progress */
+  const dis = $('#u-dis');
+  [$('#outcomes'), keyEl].filter(Boolean).forEach(d => { d.classList.add('dis'); dis.appendChild(d); });
+  if (gate) { let g = $('#u-gate-d'); if (!g) { g = D.createElement('details'); g.id = 'u-gate-d'; g.className = 'dis'; g.innerHTML = '<summary>Your progress</summary>'; } g.appendChild(gate); dis.appendChild(g); }
+  $$('a[data-course]', home).forEach(carry);
+  if (!home.hidden) requestAnimationFrame(() => clampText($('.u-hook', home), 3));
+}
+
+/* ---------- routes: one document, four parts (§13) ---------- */
+const route = () => { const r = (location.hash.slice(1).split(/[&,;]/)[0] || '').trim(); const k = r === 'check' ? 'review' : r; return ROUTES.includes(k) ? k : 'home'; };   // #check is the authored page's name for Review; a unit without one opens the home
+let current = null, lastStatus = null;
+function skipIn() { if (phone() && snap === 'peek') setSnap('half', true);
+  const h = !panel.hidden ? $('#u-panel-h') : current === 'home' ? $('#u-h') : $('.u-ph', SEC[current]); if (!h) return;
+  if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
+/* a double click on Continue or Next: the step changes on the first click and the sheet lays out again, so the second one can
+   land on another control that is now under the pointer (a chapter, Play, an answer). That second click is dropped: only
+   after a step change made by a pointer on Continue or Next, only at the same spot, only on a different control, and only
+   for 400 ms (each dropped click starts them again). Next pressed twice moves twice; the keyboard, a click anywhere else and
+   any later click always work. Times are the events' own, so a slow frame does not let the second click through */
+{ const SPOT = 30, HOLD = 400, where = () => (window.__lesson ? __lesson.idx() + (__lesson.ended() ? '.end' : '') : ''); let pressed = null, armed = null;
+  addEventListener('click', e => { pressed = null; if (!e.detail) return;   // the keyboard, or a script
+    const c = e.target.closest('a,button,input,select,summary,label,[role="button"]');
+    if (armed) { if (e.timeStamp - armed.t >= HOLD || Math.hypot(e.clientX - armed.x, e.clientY - armed.y) > SPOT) armed = null;
+      else if (c && c.id !== 'next' || c && armed.go) { armed.t = e.timeStamp; e.preventDefault(); e.stopImmediatePropagation(); return; } }
+    if (c && c.matches('.u-lesson .ask .go, .u-lesson #next')) pressed = { x: e.clientX, y: e.clientY, t: e.timeStamp, go: c.id !== 'next', from: where() }; }, true);
+  addEventListener('click', () => { if (pressed && where() !== pressed.from) armed = pressed; pressed = null; }); }
+/* a long intro (the hook on the home, a part's "why" line) shows its first lines and a "More" button, so the part's one
+   action is in view at half height (§13: the hook at most 3 lines on a phone); the whole text stays for a screen reader */
+function clampText(el, lines) {
+  if (!el || el.dataset.clamp || (!phone() && el.matches('.u-hook'))) return;   // a desktop sheet has room for the whole hook
+  const lh = parseFloat(getComputedStyle(el).lineHeight) || 22; if (el.scrollHeight <= lh * (lines + 1) + 2) return;   // never a button to show one more line
+  el.dataset.clamp = '1'; el.classList.add('u-clamp'); el.style.setProperty('--u-lines', lines);
+  if (!el.id) el.id = 'u-cl-' + Math.random().toString(36).slice(2, 8);
+  const b = D.createElement('button'); b.type = 'button'; b.className = 'u-more'; b.textContent = 'More'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', el.id);
+  b.onclick = () => { const open = el.classList.toggle('u-open'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Less' : 'More'; };
+  el.after(b);
+}
+const stageKey = () => (ws.hidden ? fig.dataset.src || fig.innerHTML.length + '' : 'watch');
+function apply(fromNav) {
+  const r = route(), s = status(), key0 = stageKey();
+  /* from the hook picture to the Watch on the step that shows the same one: it carries on (its loops at the same moment, no
+     build from 0, gliding to its new size), so nothing jumps */
+  const carryOn = r === 'watch' && !fig.hidden && fig.dataset.src === hookSVG && window.__lesson && !__lesson.ended() && (L.steps[__lesson.idx()] || {}).pic === hookSVG && $('svg', fig);
+  const was = carryOn && { b: stageBox(carryOn), t: loopsOf(carryOn).map(a => a.currentTime), smil: carryOn.getCurrentTime ? carryOn.getCurrentTime() : 0 };
+  closePanel();
+  if (r !== 'watch' && window.__lesson && __lesson.pause) __lesson.pause();
+  ROUTES.forEach(k => { holder[k].hidden = k !== r; });
+  home.hidden = r !== 'home';
+  sheet.setAttribute('aria-label', r === 'home' ? `Unit ${U.id}: ${U.title}` : `${NAMES[r]} · unit ${U.id}`);
+  if (r === 'home') { seg.hidden = true; renderHome(); } else renderSeg(r, s);
+  /* the title: the unit's on the home; "<Part> · <unit id>" on a route (§13), and the document title follows */
+  $('#u-title').textContent = r === 'home' || phone() ? U.title : `${NAMES[r]} · ${U.id}`;
+  D.title = r === 'home' ? `${U.id} · ${U.title}` : `${NAMES[r]} · ${U.id} · ${U.title}`;
+  body.dataset.route = r;
+  /* the stage */
+  $('#u-resume').hidden = true;
+  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => atRest(wsvg, () => LP.crop(wsvg))); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
+    if (was && wsvg) {
+      wsvg.getAnimations({ subtree: true }).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); } catch (e) {} });
+      if (window.LP && LP.crop) atRest(wsvg, () => LP.crop(wsvg)); floorText();
+      if (__lesson.show) __lesson.show(); loopsOf(wsvg).forEach((a, i) => { if (was.t[i] != null) a.currentTime = was.t[i]; }); if (wsvg.setCurrentTime && was.smil) try { wsvg.setCurrentTime(was.smil); } catch (e) {}
+      if (!RM()) stagePlay({ svg: wsvg, b: was.b }); } }
+  else { $('#u-chap').hidden = true; if (!mirror(r)) showFigure(hookSVG); }
+  if (r !== 'watch') WATCH_N.forEach(dropNotice);
+  else WATCH_N.forEach(k => { if (pendingN[k]) { const n = notice(pendingN[k][0], k, pendingN[k][1]); if (k === 'fallback' && n && $('[data-retry]', n)) $('[data-retry]', n).onclick = retry(n); } });
+  /* a part that waits behind its start button (the authored page's "Start the check", "Open the design task") opens */
+  if (r !== 'home' && r !== 'watch') { const b = $('.mount > button.btn:only-child', SEC[r]); if (b) b.click(); }
+  /* focus and scroll: the part's heading, the top of the sheet (§13); after the part's own focus (a practice card puts focus
+     in its answer box on the next frame), so the learner starts at the top of the part */
+  scroller.scrollTop = 0;
+  const top = () => { scroller.scrollTop = 0; if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
+    if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+  top(); requestAnimationFrame(() => requestAnimationFrame(() => { if (current === r) top(); }));
+  if (r === 'watch') { maybeResume(); }
+  requestAnimationFrame(() => (r === 'home' ? [$('.u-hook', home)] : [$('.why', SEC[r])]).forEach(el => clampText(el, r === 'home' ? 3 : r === 'practise' && phone() ? 1 : 2)));
+  if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
+    if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
+  current = r; lastStatus = s;
+  if (phone() && fromNav && snap === 'peek') setSnap('half', true);
+}
+addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
+/* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
+addEventListener('hashchange', () => { if (location.hash === '#key') { history.replaceState(null, '', location.pathname + location.search + '#' + (current === 'home' ? '' : current)); openSymbols(); } }, true);
+
+/* Review (§13): a miss links to the lesson that teaches it; the finished check leads on to the next part */
+if (holder.review) {
+  const SKD = window.JetSkills || {};
+  const fixReview = () => {
+    const part = holder.review; if (part.hidden) return;
+    const meta = $('.item .meta', part), k = meta && /Check (\d+) of/.exec(meta.textContent), id = k && (U.pre || [])[+k[1] - 1], sk = id && SKD[id];
+    $$('.item .fb.bad', part).forEach(fb => { if (!sk || !sk.back || $('.u-teach', fb)) return;
+      const p = D.createElement('span'); p.className = 'u-teach'; p.innerHTML = ` Taught in unit ${esc(sk.unit || id.split('.')[0])}: <a href="${esc(sk.back)}">${esc(sk.title)}</a>.`; fb.appendChild(p);
+      requestAnimationFrame(() => { const f = $('form.final', fb.closest('.item')), S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), t = (f || fb).getBoundingClientRect(), dy = Math.min(Math.max(0, r.bottom - S.bottom + 16), t.top - S.top - seg.offsetHeight - 12);
+        if (r.bottom > S.bottom - 16 || t.top < S.top + seg.offsetHeight) scroller.scrollBy({ top: dy, behavior: 'auto' }); }); });   // the link too is in view, and the answer box with it
+    const dn = $('.doneall', part);
+    if (dn && !$('.btn.primary', dn)) { const s = status(), nx = PARTS.find(x => x !== 'review' && !s.done[x]);
+      const p = D.createElement('p'); p.innerHTML = nx ? `<a class="btn primary" href="#${nx}">Continue: ${NAMES[nx]}</a>` : `<a class="btn primary" href="#">Back to the unit</a>`; dn.appendChild(p); }
+  };
+  new MutationObserver(() => requestAnimationFrame(fixReview)).observe(holder.review, { subtree: true, childList: true });
+}
+
+/* a miss marks its field (aria-invalid, a heavier border: §13), in the design task too; the mark goes with the next input */
+sheet.addEventListener('input', e => { if (e.target.matches('input') && e.target.getAttribute('aria-invalid') === 'true') e.target.removeAttribute('aria-invalid'); });
+/* a practice answer is marked: Next problem sticks to the sheet's foot, so the verdict itself is brought into view above it */
+new MutationObserver(ms => { const m = ms.find(m => m.target.matches('.item > .go') && !m.target.hidden && m.target.offsetParent); if (!m) return; const go = m.target;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const fb = $$('.fb', go.closest('.item')).find(e => e.offsetParent && e.textContent.trim()); if (!fb) return;
+    const S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), lo = S.top + seg.offsetHeight + 12, hi = S.bottom - go.offsetHeight - 32, dy = r.bottom > hi ? Math.min(r.bottom - hi, r.top - lo) : r.top < lo ? r.top - lo : 0;
+    if (Math.abs(dy) > 1) scroller.scrollBy({ top: dy, behavior: RM() ? 'auto' : 'smooth' }); })); }).observe(sheet, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+if (holder.do) {
+  const own = f => (f.matches('.final') ? $('.fb', f.closest('.item')) : f.nextElementSibling && f.nextElementSibling.matches('[aria-live]') ? f.nextElementSibling : null);
+  holder.do.addEventListener('submit', e => { const f = e.target; setTimeout(() => {
+    if (f.matches('.predict')) { const m = f.nextElementSibling, i = $('input', f); if (m && m.matches('.fbp') && m.textContent.trim() && i && !i.disabled) { m.scrollIntoView({ block: 'end' }); scroller.scrollBy(0, 16); } return; }   // a prediction it could not take: the reason comes into view under the answer row
+    const fb = own(f), i = $('input', f); if (!fb || !i) return;
+    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
+  const look = () => $$('.item.design .fb', holder.do).forEach(fb => { const t = fb.textContent.trim(), ok = fb.classList.contains('good'); if (ok && !fb.classList.contains('ok')) fb.classList.add('ok'); fb.classList.toggle('u-own', /^[✓✗≈]/.test(t)); });
+  new MutationObserver(look).observe(holder.do, { subtree: true, childList: true });
+}
+/* the caption: a line that needs a little more than three rows on a wide stage is set at the body size, so it shows whole */
+D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'); if (!c) return;
+  new MutationObserver(() => { c.classList.remove('u-fit'); if (!phone() && c.scrollHeight > c.clientHeight + 1) c.classList.add('u-fit'); c.dispatchEvent(new Event('scroll')); }).observe(c, { childList: true }); });
+
+/* progress changes: the parts, the home and the course events */
+const fired = new Set();
+const atDate = () => new Date().toISOString().slice(0, 10);
+const fire = part => { if (fired.has(part)) return; fired.add(part); try { dispatchEvent(new CustomEvent('jet:complete', { detail: { unit: U.path, id: U.id, part, from: null, at: atDate() } })); } catch (e) {} };
+{ const s0 = status(); PARTS.forEach(k => { if (s0.done[k]) fired.add(k); }); if (s0.all) fired.add('unit'); }
+P.on(() => {
+  const s = status();
+  PARTS.forEach(k => { if (s.done[k]) fire(k); }); if (s.all) fire('unit');
+  if (current === 'home') renderHome(); else if (current) renderSeg(current, s);
+});
+
+/* ---------- the bottom sheet on a phone: peek, half, full (§5) ---------- */
+/* at peek the sheet keeps the part's title and its primary action: on the Watch, Play itself; elsewhere the part's own
+   primary, which raises the sheet to half and takes the learner to it */
+function peekBar() {
+  const r = current || 'home', t = $('#u-peek-t'), go = $('#u-peek-go');
+  t.textContent = r === 'home' ? U.title : (($('.u-ph', SEC[r]) || {}).textContent || NAMES[r] || '');
+  const real = r === 'watch' ? $('#play') : r === 'home' ? $('#u-primary') : $$('.btn.primary', holder[r]).find(b => !b.closest('[hidden]') && !b.disabled);
+  go.hidden = !real; if (!real) return;
+  go.textContent = real.textContent.trim(); go.disabled = !!real.disabled;
+  go.onclick = () => { if (r === 'watch') { real.click(); peekBar(); return; } setSnap('half', true); requestAnimationFrame(() => { const f = real.closest('form'); const i = f && $('input', f); (i || real).focus({ preventScroll: true }); (i || real).scrollIntoView({ block: 'center' }); }); };
+}
+new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
+const SNAPS = ['peek', 'half', 'full'];
+let snap = 'half', cycleUp = true;
+/* one sheet, moved by transform alone, never two (§5). Rising: it takes its new height at once and slides up over the
+   picture. Falling: it keeps its height and its content while it slides down, and takes the new height when it is there.
+   The stage keeps its half-height picture under a full sheet, so nothing behind the sheet blinks out or redraws; between
+   peek and half the picture glides to its new size. Reduced motion: at once. */
+let snapAnim = null;
+const root = D.documentElement;
+const stageH = h => root.style.setProperty('--u-stage-h', Math.min(h, snapPx('half')) + 'px');
+function setSnap(v, glide) {
+  const cur = innerHeight - sheet.getBoundingClientRect().top, h1 = snapPx(v), move = glide && phone() && !RM() && Math.abs(h1 - cur) > 1 && sheet.animate;
+  if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
+  snap = v; if (v === 'peek') peekBar();
+  $('#u-handle').setAttribute('aria-label', `Sheet at ${v === 'peek' ? 'peek' : v === 'half' ? 'half height' : 'full height'}. Press to change`);
+  const f = move ? stageFirst() : null; stageH(h1); if (f) stagePlay(f);
+  const settle = () => { sheet.dataset.snap = v; root.style.setProperty('--u-sheet-h', h1 + 'px'); };
+  if (!move) { settle(); return; }
+  const down = h1 < cur; if (down) root.style.setProperty('--u-sheet-h', cur + 'px'); else settle();
+  const t = parseFloat(getComputedStyle(root).getPropertyValue('--t-sheet')) || 420;
+  const a = snapAnim = sheet.animate([{ transform: `translateY(${down ? 0 : h1 - cur}px)` }, { transform: `translateY(${down ? cur - h1 : 0}px)` }], { duration: t, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'u-snap', fill: 'both' });
+  a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); };
+}
+const vh = () => innerHeight;
+const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
+const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(vh() * 0.5) : Math.round(vh() - barH());
+$('#u-handle').onclick = () => { const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
+$('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
+/* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
+{ const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
+  hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);   // a mouse drag ends in a click, a touch drag does not: the mark goes with the next press
+  hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
+  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
+  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return;
+    const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
+    const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
+    setSnap(pick, true); };
+  hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
+addEventListener('resize', () => setSnap(snap));
+setSnap('half');
+
+/* ---------- the unit-id contract ---------- */
+window.JetUnit = Object.freeze({ id: U.id, path: U.path, module: U.module.key, concept: U.concept ? U.concept.id : null, parts: () => PARTS.slice(), status });
+
+/* ---------- start ---------- */
+apply(false);
+/* the voice: parsed after the first paint, so the bar, the parts and the first picture never wait for it */
+if (L && (U.voice || $('#u-voice'))) {   // the voice block comes after this script in the page
+  const capEl = () => $('.u-cap');
+  const m = D.createElement('div'); m.className = 'u-meter'; m.id = 'u-meter'; m.setAttribute('role', 'progressbar'); m.setAttribute('aria-label', 'Loading the voice'); m.innerHTML = '<i></i>';
+  D.addEventListener('jet:lesson-mount', () => { const c = capEl(); if (c) c.after(m); });
+  const go = () => { requestAnimationFrame(() => { m.firstChild.style.width = '60%'; setTimeout(voiceLoaded, 30); }); };
+  if (D.readyState === 'complete') setTimeout(go, 0); else addEventListener('load', () => setTimeout(go, 0));
+} else if (L) addEventListener('load', () => setTimeout(voiceLoaded, 0));
+if (L) addEventListener('DOMContentLoaded', () => { if (current === 'watch') apply(false); });
+})();

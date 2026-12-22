@@ -55,7 +55,7 @@ A U-lane builds one lesson unit. It follows everything above, with these paths a
 - your unit folder, `modules/NN-name/lessons/<unit>/`: `lesson.js`, `calc.js`, `skills.js`, `pics/`, `index.html`, `watch.html`, `voice.js`, `test/`, the panel report and its clips (no symlinks: `LANE_SYMLINK`);
 - new voice clips in `docs/lessons/voice/cache/` (`<hash>.webm` and `<hash>.json`), add only: never change or delete one.
 
-**Forbidden paths:** the runtime (`docs/lessons/player/`: `player.js`, `player.css`, `practice.js`, `skills-runtime.js`), any other unit's folder or skills file (the v1 `docs/lessons/foundations/skills.js` included), `docs/lessons/check.mjs` and `check-m1c.mjs`, `docs/lessons/skill-ids.json` and `skill-migrations.json`, the review page, `kit/` (`kit/lesson/paths.js` included), `tools/`, the module's own page (`modules/NN-name/src/`, `index.html`, `page.json`) and `units/` (P2 build output). Need one of them changed? File a kit change request with the conductor.
+**Forbidden paths:** the runtime (`kit/lesson/`: `player.js`, `player.css`, `practice.js`, `skills-runtime.js`), any other unit's folder or skills file (the v1 `docs/lessons/foundations/skills.js` included), `docs/lessons/check.mjs` and `check-m1c.mjs`, `docs/lessons/skill-ids.json` and `skill-migrations.json`, the review page, `kit/` (`kit/lesson/paths.js` included), `tools/`, the module's own page (`modules/NN-name/src/`, `index.html`, `page.json`) and `units/` (P2 build output). Need one of them changed? File a kit change request with the conductor.
 
 **Unit rules:**
 

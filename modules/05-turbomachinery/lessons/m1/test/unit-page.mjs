@@ -40,7 +40,7 @@ ok((await pg.innerText('#gate .res')).includes('2 answers, 2 right in the end. O
 ok((await pg.innerText('#gate .skills li:first-child')).includes('1 of 1 clean'), 'Euler row shows 1 of 1 clean');
 
 // progress saved before the count began: no clean figure on its row, no error
-await pg.evaluate(() => { localStorage.setItem('jet-lessons-practice', JSON.stringify({ skills: { 'm1.tri': { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 4, tries: 5 } }, done: {} })); });
+await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('jet-lessons-practice',   /* a learner who has only this: the course store merges, so what the test did above is cleared first */ JSON.stringify({ skills: { 'm1.tri': { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 4, tries: 5 } }, done: {} })); });
 await pg.reload();
 ok((await pg.innerText('#gate .res')).trim() === 'Your results: 5 answers, 4 right in the end.', 'old progress: answers shown, no clean share');
 ok(!(await pg.innerText('#gate .skills li:nth-child(2)')).includes('clean ·') && !(await pg.innerText('#gate .skills li:nth-child(2)')).match(/\d+ of \d+ clean/), 'old progress: no clean figure on the row');

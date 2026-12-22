@@ -53,6 +53,9 @@
   .ask .go{margin-top:var(--sp-4)}
   .ask.wide{max-width:920px}
   .ask .fb.bad strong{color:var(--s-accent-text)}
+  /* a free note (nothing was counted): a dashed edge and ≈ */
+  .ask .fb.note,.item .fb.note{position:relative;padding:var(--sp-3) var(--sp-4) var(--sp-3) calc(var(--sp-4) + 1.4em);border:1px dashed var(--s-ink-3);border-radius:var(--r-m)}
+  .ask .fb.note::before,.item .fb.note::before{position:absolute;left:var(--sp-4);top:var(--sp-3);content:"≈";font-weight:600}
   .ask .row2{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-4)}
   .ask .tool{min-height:40px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-size:var(--fs-min)}
   .ask .tool[aria-expanded="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -314,7 +317,7 @@
 
 /* batch 14: the current skill keeps a visible focus ring; the locked box's dashed edge uses the card's own ink; the dots are labelled */
 .item .skillnav button[aria-current="true"]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
-.item .chain input:disabled{border:1.5px dashed var(--s-ink-3)}
+.item .chain input:disabled,.item form.num-row input:disabled{background:var(--tile);border:1.5px dashed var(--s-ink-3);color:var(--s-ink);cursor:not-allowed;opacity:1}
 .item .meta .streaklab{font-size:var(--fs-min);color:var(--s-ink-2)}
 /* batch 15: one focus ring for every skill button; the locked box's note readable */
 .item .skillnav button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
@@ -421,3 +424,10 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 @media (prefers-reduced-motion:reduce){.pic svg *{transition:none!important}}
 /* captions held on while the voice is off: the box reads ticked, not greyed into "off" */
 .controls input#cc:disabled{opacity:1;accent-color:var(--ink-2)}
+/* ṁ on the board: the serif m with a dot centred over it (Instrument Serif has no ṁ; a fallback face puts the dot off the m) */
+.mdot{position:relative;display:inline-block}
+.mdot::after{content:"˙";position:absolute;left:.06em;right:0;top:-.12em;text-align:center;line-height:1}
+/* the answer in a picture (class q1) is not rendered before the question is answered, so a screen reader cannot read it out
+   either; opacity alone would leave it in the accessibility tree. Every unit gets this, whatever its own reveal does */
+.pic svg .q1{visibility:hidden}
+.pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg .q1{visibility:visible}

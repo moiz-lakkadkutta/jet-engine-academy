@@ -26,7 +26,7 @@ try {
     ok(await tabTo(page, () => document.activeElement && (document.activeElement.id === 'next' || document.activeElement.matches('.ask .go:not([hidden])'))), `step ${i + 1}: Tab reaches the way on`);
     await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   }
-  ok(await page.evaluate(() => JSON.parse(localStorage.getItem('jet-lessons-practice') || '{}').done?.['c1.watch'] === true), 'Watch finished by keys: c1.watch recorded');
+  ok(await page.evaluate(() => JSON.parse(localStorage.getItem('jet-course-skills') || '{}').done?.['c1.watch'] === true), 'Watch finished by keys: c1.watch recorded');
   ok(!errors.length, 'no Watch page errors ' + errors.join('; '));
 
   // the design task, by keys

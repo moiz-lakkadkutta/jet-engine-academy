@@ -14,6 +14,8 @@
                                      entries and legacy pages, which keep their own build, are skipped)
      node tools/build.mjs --check    fail if any built page is out of date with its sources
      node tools/build.mjs <src> <out>  build one page
+   With no <src> <out>, it also builds (or with --check, checks) the unit pages, tools/pages.json "units", through
+   tools/build-units.mjs: one self-contained page per lesson unit, modules/NN-name/units/<unit>.html.
 
    JS bundles: a pages.json entry { "bundle": ["kit/physics/gas.js", "simulator/core/src/engine-sim.js"], "out": "..." }
    concatenates the files into one self-contained script. Every part but the last runs in a function
@@ -24,6 +26,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { run as runUnits } from './build-units.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const rel = p => relative(ROOT, p).split('\\').join('/');
@@ -90,6 +93,10 @@ function main(argv) {
       console.log(`${cur === html ? 'same ' : 'built'}  ${rel(resolve(p.out))}  ${(html.length / 1024).toFixed(0)} KB  (${used.length} inlined)`);
     }
   }
-  if (check && stale) { console.log(`${stale} page(s) out of date.`); process.exitCode = 1; }
+  /* the unit pages (tools/build-units.mjs: stale, over budget, a glyph missing, "runtime=", unregistered) */
+  const units = args.length === 2 ? 0 : runUnits(check ? ['--check'] : []);
+  if (check && stale) console.log(`${stale} page(s) out of date.`);
+  if (stale || units) process.exitCode = 1;
+  else if (check) console.log(`${pages.length} built pages and the unit pages are up to date`);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
