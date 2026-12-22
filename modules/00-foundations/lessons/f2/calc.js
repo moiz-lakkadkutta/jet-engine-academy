@@ -34,6 +34,7 @@ const b4 = burned(A_.READ), avg4 = b4 / A_.READ, share4 = left(A_.READ) / A_.FUE
 const ra = 20, rb = 60, La = left(ra), Lb = left(rb), dL = La - Lb;
 const P0 = 300;                                        // s into the climb: the moment the tangent is drawn at
 const chord = d => (climb(P0 + d) - climb(P0)) / d;    // kg/s: the average over the next d seconds
+const LENS = [900, 90];                                // s each side of that moment: the lens, then ten times closer
 const DS = [900, 300, 60], AV = DS.map(chord), wP = A_.A - 2 * c * P0;
 /* chapter 2: areas. n slices of the climb, each as tall as the flow at its start */
 const slices = n => { const h = A_.T_CL / n; let s = 0; for (let i = 0; i < n; i++) s += (A_.A - 2 * c * i * h) * h; return s; };
@@ -54,5 +55,5 @@ const Q = { TX, T_ANS, T_HALF: A_.READ / 60, noWind: latest(0, A_.RES), noRes: l
 Q.halfAbove = (tC + (Q.halfUsable - mTO - mCL) / Wcr) / 60; Q.swapped = latest(-A_.WIND, A_.RES);
 
 window.F2 = { A: A_, Wto, Wcr, M0, ALT, c, tC, flow, climb, burned, left, mTO, mCL, b4, avg4, share4, times, ra, rb, La, Lb, dL,
-  P0, chord, DS, AV, wP, slices, NS, SL, tCR, mCR, T0, V0, kgkm, Vout, Vhome, kmOut: 1000 * Wcr / Vout, kmHome: 1000 * Wcr / Vhome, trip, latest, Q };
+  P0, LENS, chord, DS, AV, wP, slices, NS, SL, tCR, mCR, T0, V0, kgkm, Vout, Vhome, kmOut: 1000 * Wcr / Vout, kmHome: 1000 * Wcr / Vhome, trip, latest, Q };
 })();

@@ -37,22 +37,24 @@ const plot = o => { const xl = o.xl || 0, yl = o.yl || 0, kx = o.w / (o.xm - xl)
     axes: `<path d="M${o.x0} ${r1(o.y0 - o.h - 8)}V${o.y0}H${r1(o.x0 + o.w + 8)}" class="ax"/>`,
     xt: (v, s, a = 'middle') => L(X(v), o.y0, X(v), o.y0 + 6, 'ax') + T(X(v), o.y0 + 25, s, 'k', a) }; };
 /* a round aircraft instrument: bezel, scale over 240°, a needle that turns to `--a` (degrees), a hub, and its name on the
-   face. o: x, y, r, min, max, major [[value, label]], minor (count between majors), title, value, cls (the needle's class) */
+   face. o: x, y, r, min, max, major [[value, label, degrees and px to move the label by]], minor (count between majors), title, value, cls (the needle's class) */
 const ang = (o, v) => -120 + 240 * (v - o.min) / (o.max - o.min);
 const dial = o => { const { x, y, r } = o, at = (a, rr) => [x + rr * Math.sin(a * Math.PI / 180), y - rr * Math.cos(a * Math.PI / 180)];
   const tick = (a, l, w) => { const [x1, y1] = at(a, r - 9), [x2, y2] = at(a, r - 9 - l); return `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" class="ax" style="stroke-width:${w}"/>`; };
   const n = (o.major.length - 1) * (o.minor || 1), minor = Array.from({ length: n + 1 }, (_, i) => tick(-120 + 240 * i / n, 7, 1.5)).join('');
-  const lab = o.major.map(([v, s]) => { const [lx, ly] = at(ang(o, v), r - 34); return tick(ang(o, v), 13, 3) + T(lx, ly + 7, s, 'n', 'middle'); }).join('');
-  return `<circle cx="${x}" cy="${y}" r="${r}" class="box" style="stroke-width:4"/><circle cx="${x}" cy="${y}" r="${r - 6}" class="ax" style="opacity:.5"/>${minor}${lab}${T(x, y + r * .62, o.title, 'k', 'middle')}
+  const lab = o.bare ? '' : o.major.map(([v, s, da = 0, dr = 0]) => { const [lx, ly] = at(ang(o, v) + da, r - 34 - dr); return tick(ang(o, v), 13, 3) + T(lx, ly + 7, s, 'n', 'middle'); }).join('');
+  return `<circle cx="${x}" cy="${y}" r="${r}" class="box" style="stroke-width:4"/><circle cx="${x}" cy="${y}" r="${r - 6}" class="ax" style="opacity:.5"/>${minor}${lab}${o.bare ? '' : T(x, y + r * (o.low || .62), o.title, 'k', 'middle')}
   ${o.value == null ? '' : `<g class="nd ${o.cls || ''}" style="--a:${r1(ang(o, o.value))}deg;transform-origin:${x}px ${y}px"><path d="M${x - 4} ${y + 12}L${x - 1.5} ${r1(y - r + 20)}L${x + 1.5} ${r1(y - r + 20)}L${x + 4} ${y + 12}Z" class="ink"/></g><circle cx="${x}" cy="${y}" r="7" class="ink"/>`}`; };
 /* ESN 011's tank gauge (value: the share left, 0 to 1) */
-const TANK = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 1, major: [[0, '0'], [.5, '½'], [1, 'full']], minor: 4, title: 'fuel left', value, cls });
+const TANK = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 1, major: [[0, '0'], [.5, '½', -26], [1, 'full', -8, 9]], minor: 4, low: .76, title: 'fuel left', value, cls });
 const DIALCSS = 'svg.f2p .nd{transform-box:view-box;transform:rotate(var(--a));transition:transform 1.8s cubic-bezier(.45,0,.2,1)}';
 /* a twin-engine airliner from the side, nose to the right, about 150 px long at s = 1; (x, y) its middle. o.fuel: the
    wing tank drawn in */
 const plane = (s = 1) => `<g transform="scale(${s})"><path d="M-70-7L-86-37C-87-40-84-41-81-41L-73-41L-48-12Z" class="body"/><path d="M-74 1C-64-9-54-12-42-12L46-12C60-12 70-6 76 1C70 7 58 10 44 10L-40 10C-56 10-68 6-74 1Z" class="body"/><path d="M58-7C64-5 68-3 71-1L57-1Z" class="ink"/>${Array.from({ length: 11 }, (_, i) => `<rect x="${-46 + i * 9}" y="-6" width="4" height="5" rx="1.5" class="ink" style="opacity:.6"/>`).join('')}<path d="M-76-1L-92-9L-83-9L-60-1Z" class="body"/><path d="M12 9L46 9C49 9 50 11 48 13L44 19C43 21 41 22 38 22L14 20C10 19 9 11 12 9Z" class="body"/><path d="M24 3L-6 3L-40 21L-29 21Z" class="body"/></g>`;
 /* data-label-done (o.done): what a screen reader hears once the question is answered. The frame holds the picture's size:
    the player crops a picture to what is drawn, and a moving part must not change that */
-const svg = (w, h, label, body, o = {}) => `<svg class="f2p" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}${o.stage ? ` data-stage="${o.stage}"` : ''}><defs>${J.ARROWM('f2ah')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" class="fr"/>${body}</svg>`;
+/* each picture gets its own arrowhead id: on the unit page a hidden picture's marker would win over a shown one's */
+let MK = 0;
+const svg = (w, h, label, body, o = {}) => { const id = 'f2ah' + (++MK); return `<svg class="f2p" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}${o.stage ? ` data-stage="${o.stage}"` : ''}><defs>${J.ARROWM(id)}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" class="fr"/>${body}</svg>`.replace(/url\(#f2ah\)/g, `url(#${id})`); };
 Object.assign(P, { T, L, G, mark, now, done, plot, dial, ang, TANK, DIALCSS, plane, svg, f, r1, STYLE });
 })();

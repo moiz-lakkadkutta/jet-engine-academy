@@ -1,0 +1,54 @@
+// f2's skills, in node: every generator swept (3,000 draws a skill). For each number problem: the last step is the answer; the
+// printed steps, worked again from the rounded numbers shown, give the step's value; no trap sits within twice the
+// tolerance of the answer; the sense line is true of the draw; answers stay in a real machine's range. For the formulas:
+// the answer agrees with a numerical slope or integral of the formula in the problem, and no trap equals the answer.
+//   node modules/00-foundations/lessons/f2/test/skills.mjs
+import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module';
+import { ROOT, RUNTIME_SCRIPTS } from '../../../../../kit/lesson/paths.mjs';
+const require = createRequire(import.meta.url), JetRef = require(ROOT + 'kit/reference/reference.js');
+const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
+for (const f of RUNTIME_SCRIPTS) if (/player\.js$|skills-runtime\.js$/.test(f)) vm.runInContext(readFileSync(ROOT + f, 'utf8'), ctx, { filename: f });
+vm.runInContext(readFileSync(new URL('../skills.js', import.meta.url), 'utf8'), ctx);
+let pass = 0, fail = 0; const said = new Set(), ok = (c, m, key = m) => { if (c) pass++; else { fail++; if (!said.has(key)) { said.add(key); console.log('FAIL ' + m); } } };
+const mul = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+/* a printed working line, as arithmetic: units and thousands commas out, signs to ASCII */
+const UNITS = /µm\/mm|µm\/K|µm\/s|µm|\b(?:rev\/min|rev\/s²|rev\/s|km\/min|K\/min|kg\/s³|kg\/s²|kg\/s|m\/s³|m\/s²|m\/s|m\/km|s\/min|rpm\/s³|rpm\/s²|rpm\/s|K\/km|K\/s|rpm|turns|min|kg|km|mm|m|s|L|h|K)(?![\w²³])|°C/g;
+const calc = show => { const e = show.replace(/(\d),(?=\d{3})/g, '$1').replace(UNITS, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, 'Math.PI').replace(/²/g, '**2').replace(/³/g, '**3'); if (!/^[\d\s.+*/()\-MathPI]+$/.test(e)) return NaN; try { return Function(`return (${e})`)(); } catch { return NaN; } };
+const RANGE = { 'f2.rate:kg/s': [0.05, 1.2], 'f2.rate:rpm/s': [3, 120000], 'f2.rate:K/s': [1, 170], 'f2.rate:m/s': [2, 23], 'f2.rate:L/h': [0.03, 0.5], 'f2.slope:kg/s': [0.1, 2.8], 'f2.slope:rpm': [100, 120000], 'f2.slope:m/s': [10, 105], 'f2.slope:rpm/s': [200, 9000],
+  'f2.area:kg': [5, 12000], 'f2.area:turns': [200, 60000], 'f2.area:m': [150, 6000], 'f2.integ:kg': [0.3, 12000], 'f2.integ:turns': [20, 3500], 'f2.integ:m': [30, 1500], 'f2.chain:kg/km': [0.2, 5.5], 'f2.chain:K/min': [0.7, 10.5], 'f2.chain:m/s²': [1, 300], 'f2.chain:mm': [0.01, 9] };
+const seen = {};
+for (const id of ['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) {
+  const kinds = {}, S = ctx.JetSkills[id];
+  for (let i = 0; i < 3000; i++) { const p = S.gen(mul(i + 1), i < 200 ? { first: true } : {}), k = p.kind, tag = `${id} ${k}`; kinds[k] = kinds[k] || { n: 0, long: 0 }; kinds[k].n++; if (!p.easy) kinds[k].long++;
+    ok(Math.abs(p.steps.at(-1).v - p.ans) < 1e-9 * Math.abs(p.ans), `${tag}: last step is not the answer`);
+    for (const s of p.steps) { const v = calc(s.show); ok(Number.isFinite(v), `${tag}: cannot read the working "${s.show}"`, tag + s.label); if (Number.isFinite(v)) ok(Math.abs(v - s.v) <= 0.004 * Math.abs(s.v), `${tag}: "${s.show}" gives ${v}, step says ${s.v}`, tag + s.label + 'v'); }
+    for (const [v, msg] of p.traps) ok(!(Math.abs(v - p.ans) <= 2 * p.tol), `${tag}: trap ${v} (${msg}) near the answer ${p.ans} · ${p.ctx}`, tag + msg);
+    p.steps.forEach(s => (s.traps || []).forEach(([v, msg]) => ok(Math.abs(v - s.v) > 0.02 * Math.abs(s.v), `${tag}: step trap ${v} (${msg}) near ${s.v} · ${p.ctx}`, tag + msg + 's')));
+    const R = RANGE[`${id}:${p.unit}`]; ok(R && p.ans >= R[0] && p.ans <= R[1], `${tag}: ${p.ans} ${p.unit} outside a real range ${R} · ${p.ctx}`, tag + 'r');
+    const g = Object.fromEntries(p.givens.map(x => [x[0], x[1]]));
+    /* the sense lines that make a claim about this draw */
+    if (id === 'f2.slope' && p.unit === 'kg/s') ok(p.ans < g['number in front of t'], `${tag}: sense`);
+    if (id === 'f2.slope' && p.unit === 'm/s') ok(p.ans <= 105, `${tag}: speed ${p.ans} beyond a take-off run`);
+    if (id === 'f2.area' && g['flow at the end']) ok(p.ans > g['flow at the end'] * g.time && p.ans < g['flow at the start'] * g.time, `${tag}: sense`);
+    if (id === 'f2.area' && p.unit === 'm') ok(p.ans < g['speed at the start'] * g.time && p.ans > g['speed at the start'] * g.time / 2, `${tag}: sense`);
+    if (id === 'f2.integ' && g['plain number']) { ok(p.ans < g['plain number'] * (g['later time'] - g['earlier time']), `${tag}: sense`); ok(g['plain number'] - g['number in front of t'] * g['later time'] > 0, `${tag}: the flow goes below zero · ${p.ctx}`); }
+    if (id === 'f2.integ' && p.unit === 'm') { const V = t => g['number in front of t'] * t - g['number in front of t²'] * t * t, a = g['earlier time'], b = g['later time']; ok(V(b) > V(a) && p.ans > V(a) * (b - a) && p.ans < V(b) * (b - a), `${tag}: sense, the speed must still rise · ${p.ctx}`); ok(V(b) < 100, `${tag}: ${V(b)} m/s at the end`); }
+    if (id === 'f2.slope' && p.unit === 'rpm/s') ok(p.ans > 0, `${tag}: falling`);
+  }
+  for (const [k, v] of Object.entries(kinds)) ok(v.long >= 2, `${id}: type ${k} has too few full problems`);
+  seen[id] = Object.keys(kinds).length;
+}
+/* formulas: the problem's own function (lhs of its first line), differentiated or integrated by numbers */
+const E = (x, v) => ctx.LP.calcEval(x, 0, v), SRC = { 'dV/dt =': ['a*t - b*t^2', 't'], 'ds/dt =': ['u*t + a*t^2/2', 't'], 'dm/dt =': ['k*t', 't'], 'dN/dt =': ['c + b*t^2 - k*t^3', 't'], 'dE/dV =': ['m*V^2/2', 'V'], 'dP/dN =': ['k*N^3', 'N'], 'dA/dr =': ['pi*r^2', 'r'] };
+const forms = new Map(), F = ctx.JetSkills['f2.derive']; for (let i = 0; i < 400; i++) { const p = F.gen(mul(i + 1)); forms.set(p.ctx, p); }
+const RATE = [[/pump delivers a steady/, 'k', v => 0], [/fuel m burned from/, 'a - b*t', () => 0], [/speed is V = u \+ at/, 'u + a*t', () => 0], [/grows as W = kt²/, 'k*t^2', () => 0], [/V = bt − ct²/, 'b*t - c*t^2', () => 0], [/Write the fuel left/, '-(a - b*t)', v => v.f], [/Metal at temperature/, 'a - b*t', v => v.c]];
+for (const p of forms.values()) { const r = mul(77), vars = () => Object.fromEntries(Object.entries(p.vars).map(([k, [lo, hi]]) => [k, lo + r() * (hi - lo)]));
+  for (let n = 0; n < 20; n++) { const v = vars(), got = E(p.expr, v); let want;
+    if (p.m === 'sub') { const [fn, x] = SRC[p.ask], h = v[x] * 1e-4; want = (E(fn, { ...v, [x]: v[x] + h }) - E(fn, { ...v, [x]: v[x] - h })) / (2 * h); }
+    else { const R = RATE.find(q => q[0].test(p.ctx)), q = R ? R[1] : 'k*t', lo = R ? 0 : v.b, c0 = R ? R[2](v) : 0; ok(R || /between time b/.test(p.ctx), `f2.derive: no rate known for "${p.ctx}"`); let s = 0; const N = 400, d = (v.t - lo) / N; for (let i = 0; i < N; i++) s += E(q, { ...v, t: lo + (i + 0.5) * d }) * d; want = c0 + s; }
+    ok(Math.abs(got - want) <= 1e-4 * Math.max(1e-9, Math.abs(want)) + 1e-9 , `f2.derive ${p.ask} ${p.expr}: ${got}, by numbers ${want}`);
+  }
+  for (const [t, msg] of p.traps) ok(!ctx.LP.formulaMatch || [1, 2, 3, 4].some(() => { const v = vars(); return Math.abs(E(t, v) - E(p.expr, v)) > 1e-3 * Math.abs(E(p.expr, v)); }), `f2.derive: trap ${t} equals the answer ${p.expr} (${msg})`);
+}
+ok(forms.size >= 12, `f2.derive: ${forms.size} formulas`);
+console.log(`f2 skills: ${pass} passed, ${fail} failed (types: ${JSON.stringify(seen)}, ${forms.size} formulas)`); process.exit(fail ? 1 : 0);

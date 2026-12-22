@@ -51,6 +51,7 @@
   .key th{color:var(--ink);font-weight:600}
   .gate .res{margin:var(--sp-3) 0}
   .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}}
   .facts{padding-left:1.3em;margin:var(--sp-2) 0;line-height:1.55}.facts li{margin-bottom:var(--sp-1)}
 </style>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
@@ -240,7 +241,7 @@
         const small = v < F.tC / 60, late = v >= Q.T_ANS + 1, t = small ? null : F.trip(v), over = t && t.land - A.RES, miss = -over;
         fb.innerHTML = '<strong>✗ Not yet.</strong> ' + (small ? `At ${f(v)} min the aircraft is still climbing. Give the time in minutes, such as 100, or as 1:40.`
           : late ? (t.land < 0 ? `Turning back at ${f(v)} min, the tank would run dry before home.${Math.abs(v - Q.T_HALF) < 1 ? ' Half the fuel does not bring it home: the wind is now against it, and the reserve must stay in the tank.' : ''} Turn back earlier.`
-            : `Turning back at ${f(v)} min, it would land with ${f(t.land)} kg: ${f(miss, miss < 10 ? 1 : 0)} kg short of the reserve. ${miss < 100 ? 'So close: turn back a little earlier.' : 'Turn back earlier.'}`)
+            : `Turning back at ${f(v)} min, it would land with ${f(t.land, miss < 10 ? 1 : 0)} kg: ${f(miss, miss < 10 ? 1 : 0)} kg short of the reserve. ${miss < 100 ? 'So close: turn back a little earlier.' : 'Turn back earlier.'}`)
           : `That is safe: it would land with ${f(t.land)} kg. But that is ${f(over)} kg more than the reserve, ${over < 200 ? 'enough to fly on a little longer.' : 'so it can fly on for longer.'}`); inp.focus(); return; }
       inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
       const off = pred - Q.T_ANS, half = Math.abs(pred - Q.T_HALF) <= 1, last = F.trip(Q.T_ANS), next = F.trip(Q.T_ANS + 1);

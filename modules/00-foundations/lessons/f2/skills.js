@@ -21,7 +21,7 @@ S['f2.rate'] = {
   gen(r, o) {
     const k = pv('f2.rate', ['fuel', 'spool', 'heat', 'climb', 'oil'], o);
     if (k === 'fuel') {
-      const m = an(r, o, [{ what: 'One engine of an airliner in cruise', lo: 0.45, hi: 1.1, q: 1, m0: [9000, 26000] }, { what: 'A turboprop engine in cruise', lo: 0.08, hi: 0.15, q: 0.5, m0: [900, 2400] }, { what: 'A helicopter engine in forward flight', lo: 0.06, hi: 0.14, q: 0.5, m0: [500, 1000] }, { what: 'A business-jet engine in cruise', lo: 0.07, hi: 0.2, q: 0.5, m0: [1200, 3000] }]);
+      const m = an(r, o, [{ what: 'One engine of an airliner in cruise', lo: 0.45, hi: 0.95, q: 1, m0: [9000, 26000] }, { what: 'A turboprop engine in cruise', lo: 0.08, hi: 0.15, q: 0.5, m0: [900, 2400] }, { what: 'A helicopter engine in forward flight', lo: 0.06, hi: 0.14, q: 0.5, m0: [500, 1000] }, { what: 'A business-jet engine in cruise', lo: 0.07, hi: 0.2, q: 0.5, m0: [1200, 3000] }]);
       const t1 = span(r, 5, 30, 1), dt = span(r, 20, 60, 1), t2 = t1 + dt, M1 = span(r, m.m0[0], m.m0[1], 5), dM = rnd(span(r, m.lo, m.hi, 0.001) * dt * 60, m.q), M2 = M1 - dM, s = dt * 60, w = dM / s;
       return { ctx: `${m.what}: its fuel gauge reads ${sig(M1, 5)} kg at ${t1} min and ${sig(M2, 5)} kg at ${t2} min. What is its average fuel flow in between, in kg/s?`,
         givens: [['first reading', M1, 'kg', `${sig(M1, 5)} kg`], ['second reading', M2, 'kg', `${sig(M2, 5)} kg`], ['earlier time', t1, 'min'], ['later time', t2, 'min']],
@@ -85,7 +85,7 @@ S['f2.slope'] = {
     const k = pv('f2.slope', ['burn', 'turns', 'runway', 'run-up'], o);
     if (k === 'burn') {
       const m = an(r, o, [{ what: 'An airliner engine in the climb', a: [1.8, 3], T: 1200 }, { what: 'A business-jet engine in the climb', a: [0.35, 0.6], T: 1000 }, { what: 'A fighter engine in a fast climb', a: [2, 3.2], T: 240 }]);
-      const a = span(r, m.a[0], m.a[1], 0.01), q = m.T < 500 ? 0.0001 : 0.00001, c = Math.max(3 * q, rnd(a * span(r, 0.18, 0.28, 0.01) / m.T, q)), t = span(r, 0.35 * m.T, 0.95 * m.T, 10), g = 2 * c * t, w = a - g;
+      const a = span(r, m.a[0], m.a[1], 0.01), q = m.T < 500 ? 0.0001 : 0.00001, c = Math.max(3 * q, rnd(a * span(r, 0.18, 0.28, 0.01) / m.T, q)), t = span(r, 0.35 * m.T, 0.8 * m.T, 10), g = 2 * c * t, w = a - g;
       return { ctx: `${m.what} has burned m = ${sig(a)}t − ${sig(c)}t² kilograms of fuel, with t in seconds. What is its fuel flow at t = ${sig(t)} s?`,
         givens: [['number in front of t', a, 'kg/s'], ['number in front of t²', c, 'kg/s²'], ['time t', t, 's']],
         steps: [{ label: 'Slope of the t² term', show: `2 × ${sig(c)} kg/s² × ${sig(t)} s`, v: g, unit: 'kg/s', tol: rel(g, 0.01), traps: [[c * t, 'The power 2 comes down in front: 2ct.'], [c * t * t, 'The power goes down by one: t² becomes 2t.']] },
@@ -118,7 +118,7 @@ S['f2.slope'] = {
         sense: 'Aircraft leave the ground at about 30 m/s (light aircraft) to 85 m/s (airliners), so a take-off run should give a speed up to about that.' };
     }
     const m = pick(r, [{ what: 'An airliner engine’s core accelerates', a: [6500, 8000], d: [3500, 5000], T: [6, 9], q: 10 }, { what: 'A small helicopter engine accelerates', a: [26000, 30000], d: [10000, 14000], T: [3, 6], q: 100 }, { what: 'A turboprop’s gas generator accelerates', a: [20000, 24000], d: [9000, 13000], T: [4, 7], q: 100 }]);
-    const N0 = span(r, m.a[0], m.a[1], m.q), T = span(r, m.T[0], m.T[1], 0.5), d = span(r, m.d[0], m.d[1], m.q), b = rnd(3 * d / T / T, 1), c = rnd(2 * b / (3 * T), 0.1), t = rnd(T * span(r, 0.3, 0.8, 0.05), 0.1), g1 = 2 * b * t, g2 = 3 * c * t * t, w = g1 - g2;
+    const N0 = span(r, m.a[0], m.a[1], m.q), T = span(r, m.T[0], m.T[1], 0.5), d = span(r, m.d[0], m.d[1], m.q), b = rnd(3 * d / T / T, 1), c = rnd(2 * b / (3 * T), 0.1), t = rnd(T * span(r, 0.25, 0.65, 0.05), 0.1), g1 = 2 * b * t, g2 = 3 * c * t * t, w = g1 - g2;
     return { ctx: `${m.what}. Its speed is N = ${sig(N0, 6)} + ${sig(b)}t² − ${sig(c)}t³ rpm, with t in seconds, for the first ${sig(T)} s. How fast is N rising at t = ${sig(t)} s?`,
       givens: [['speed at the start', N0, 'rpm', `${sig(N0, 6)} rpm`], ['number in front of t²', b, 'rpm/s²'], ['number in front of t³', c, 'rpm/s³'], ['time t', t, 's']],
       steps: [{ label: 'Slope of the t² term', show: `2 × ${sig(b)} rpm/s² × ${sig(t)} s`, v: g1, unit: 'rpm/s', traps: [[b * t, 'The power 2 comes down in front.']] }, { label: 'Slope of the t³ term', show: `3 × ${sig(c)} rpm/s³ × (${sig(t)} s)²`, v: g2, unit: 'rpm/s', traps: [[c * t * t, 'The power 3 comes down in front: 3t².'], [3 * c * t, 'The new power is 2: t³ becomes 3t².']] }, { label: 'Rise in N', show: `${sig(g1)} rpm/s − ${sig(g2)} rpm/s`, v: w, unit: 'rpm/s' }],
@@ -269,7 +269,7 @@ S['f2.chain'] = {
         hints: ['Tip speed = one lap (πD) × laps per second. One lap is fixed, so only the laps per second change.', 'rpm/s ÷ 60 gives laps per second, gained each second.'],
         sense: 'Free fall is about 10 m/s each second. Rotor tips can gain speed at a rate near that in a big slow rotor, and far above it in a small fast one.' };
     }
-    const m = pick(r, [{ what: 'A turbine disc and its blade', g: [6, 9, 0.1], w: [1, 4, 0.1], u: 'grow outwards' }, { what: 'A turbine casing', g: [7, 12, 0.1], w: [0.5, 2.5, 0.1], u: 'grows outwards' }, { what: 'A combustor liner', g: [4, 8, 0.1], w: [8, 25, 0.5], u: 'grows longer' }]);
+    const m = pick(r, [{ what: 'A turbine disc and its blade', g: [6, 9, 0.1], w: [1.3, 4, 0.1], u: 'grow outwards' }, { what: 'A turbine casing', g: [7, 12, 0.1], w: [1.3, 2.5, 0.1], u: 'grows outwards' }, { what: 'A combustor liner', g: [4, 8, 0.1], w: [8, 25, 0.5], u: 'grows longer' }]);
     const g = span(r, ...m.g), w = span(r, ...m.w), y = g * w, t = span(r, 5, 40, 1), T = y * t / 1000;
     return { ctx: `${m.what} ${m.u} by ${sig(g)} thousandths of a millimetre (µm) for each kelvin. ${m.u === 'grow outwards' ? 'They warm' : 'It warms'} at ${sig(w)} K/s for ${t} s. How much growth is that, in mm?`,
       givens: [['growth for each kelvin', g, 'µm/K'], ['warming rate', w, 'K/s'], ['time', t, 's'], ['1 mm', 1000, 'µm']],
