@@ -15,8 +15,10 @@ const RULES = [['text', 'font:18px var(--f-ui);stroke:none;paint-order:normal;fi
   ['.box', 'fill:var(--stage-raise,var(--tile));stroke:var(--tri-2,var(--ink-2));stroke-width:2'], ['.ink', 'fill:var(--tri-1,var(--ink));stroke:none'],
   ['.lp-hi text,text.lp-hi', 'fill:var(--tri-a,var(--accent-text))']];
 const sc = (s, d) => s.split(',').map(x => `svg.f3p ${x},.pic svg.f3p ${x}`).join(',') + `{${d}}`;
+const NARROW = P.NARROW = css => `@container f3-pic (max-width:480px){${css}}`;
 const STYLE = RULES.map(([s, d]) => sc(s, d)).join('') + J.revealCss('.f3p', 'f3swell')
-  + '@media (max-width:600px){' + sc('text', 'font-size:22.4px') + sc('text.m', 'font-size:22.4px') + '}';
+  /* labels grow when the picture's own column is narrow (a phone, or the Review column on a desktop), whatever the window's size */
+  + ':is(.pic,.dpic):has(>svg.f3p){container:f3-pic/inline-size}' + NARROW(sc('text', 'font-size:22.4px') + sc('text.m', 'font-size:22.4px'));
 const T = (x, y, s, cls = '', a = '', ex = '') => `<text x="${r1(x)}" y="${r1(y)}"${cls ? ` class="${cls}"` : ''}${a ? ` text-anchor="${a}"` : ''}${ex}>${s}</text>`;
 const L = (x1, y1, x2, y2, cls = 'gh', ex = '') => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" class="${cls}"${ex}/>`;
 /* an arrow from a point, by its parts in px */

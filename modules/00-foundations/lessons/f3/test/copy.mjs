@@ -21,7 +21,7 @@ try {
   U.forEach(([t, x]) => row('Unit page', t, x));
   await u.page.click('#do .mount button'); const D = await u.page.evaluate(() => document.querySelector('#do .mount').innerText); row('Unit page · Do', 'task text', D.split('\n').slice(0, 12).join(' '));
   const S = await u.page.evaluate(() => { const out = [], seen = new Set(), rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    for (const id of Object.keys(window.JetSkills).filter(k => k.startsWith('f3.'))) { const sk = window.JetSkills[id]; for (let i = 0; i < 40; i++) { const p = sk.gen(rng(i * 7919 + 1)); const key = id + ':' + (p.m || p.ask) + ':' + (p.ctx || '').slice(0, 40).replace(/[\d.,]+/g, '#'); if (seen.has(key)) continue; seen.add(key);
+    for (const id of Object.keys(window.JetSkills).filter(k => k.startsWith('f3.'))) { const sk = window.JetSkills[id]; for (let i = 0; i < 400; i++) { const p = sk.gen(rng(i * 7919 + 1)); const key = id + ':' + p.variant + ':' + (sk.kind === 'formula' ? '' : (p.ctx || '').replace(/[\d.,]+/g, '#') + (p.sense || '')); if (seen.has(key)) continue; seen.add(key);
       out.push({ id, title: sk.title, m: p.m, ctx: p.ctx, ask: p.ask, steps: (p.steps || []).map(s => [s.label, s.show, (s.traps || []).map(t => t[1])]), hints: p.hints, traps: (p.traps || []).map(t => t[1]), sense: p.sense, work: p.work, show: p.show }); } } return out; });
   const doneTitle = new Set();
   for (const p of S) { const w = `Practise · ${p.id}${p.m ? ' (' + p.m + ')' : ''}`; if (!doneTitle.has(p.id)) { doneTitle.add(p.id); row(`Practise · ${p.id}`, 'skill title', p.title); }

@@ -33,7 +33,7 @@ const ALL = [...MOVES.map(([k, v]) => [k, v, 'none']), ...N];
 const CSS = ALL.map(([k, v]) => `svg.f3p .f3-${k}{transform:${v}}`).join('')
   + `@media (prefers-reduced-motion:no-preference){${ALL.map(([k]) => `svg.f3p .f3-${k}{animation:f3${k} 7s infinite}`).join('')}svg.f3p .f3-lb{animation:f3lb 7s infinite}}`
   + ALL.map(([k, v, z]) => `@keyframes f3${k}{0%,8%{transform:${z};animation-timing-function:cubic-bezier(.45,0,.3,1)}38%,68%{transform:${v};animation-timing-function:cubic-bezier(.45,0,.4,1)}96%,100%{transform:${z}}}`).join('')
-  + '@media (max-width:600px){svg.f3p .f3-lb text,.pic svg.f3p .f3-lb text{font-size:24px}}'   /* this picture is the tallest, so it is scaled down most on a phone */
+  + P.NARROW('svg.f3p .f3-lb text,.pic svg.f3p .f3-lb text{font-size:24px}')   /* this picture is the tallest, so it is scaled down most */
   + '@keyframes f3lb{0%,34%{opacity:0}40%,67%{opacity:1}72%,100%{opacity:0}}';
 /* the readings show only while they are true: with the jack pressed */
 P.hook = svg(440, 304, `The end of the engine’s fan shaft in its bearing, held up by two struts. A jack presses it straight down with ${F.A.PUSH} kilonewtons. The shaft moves ${F.down[1]} micrometres down and also ${F.down[0]} micrometres across. The movement is drawn far larger than life.`,
