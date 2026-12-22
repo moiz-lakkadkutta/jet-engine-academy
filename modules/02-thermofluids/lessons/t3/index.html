@@ -118,7 +118,7 @@
     <p>cp and cv both climb with temperature, but their difference stays R. So γ falls as a gas gets hot.</p>
 
     <h3>Where the gas law stops working</h3>
-    <p>The law takes molecules as tiny points that do not pull on each other. Air at 40 bar and 900 K, as at a compressor’s exit, takes up about 1.5 % more room than the law says. Close to where a gas turns liquid the law fails badly. A spray can is an example: most of what is in it is liquid, so pV = mRT cannot tell you how much is left.</p>
+    <p>The law takes molecules as tiny points that do not pull on each other. Air at 40 bar and 900 K, as at a compressor’s exit, takes up about 1.3 to 1.5 % more room than the law says. Close to where a gas turns liquid the law fails badly. A spray can is an example: most of what is in it is liquid, so pV = mRT cannot tell you how much is left.</p>
 
     <h3>What later units add</h3>
     <p>Unit t4 uses density to find airspeed. Unit t5 uses it to find mass flow. Unit c2 uses γ to find how hot air gets when it is squeezed.</p>
@@ -254,7 +254,7 @@
         <div class="slider"><label for="dsl">Rows of tubes</label> <button type="button" class="mini" data-d="-1" aria-label="one row fewer">−1</button><input id="dsl" type="range" min="0" max="${HI}" step="1" value="0"><button type="button" class="mini" data-d="1" aria-label="one row more">+1</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum" aria-live="polite"></p>
-        <p class="peek"><button type="button" class="mini-link" id="dpeek">Only here for the story? Show the densities</button></p>
+        <p class="peek"><button type="button" class="mini-link" id="dpeek">Only here for the story? Show the densities (this does not pass the task)</button></p>
         <div class="hand"></div>
         <form class="num-row final" hidden><label for="dans">Rows that give the densest air =</label> <input id="dans" inputmode="numeric" aria-describedby="dfb"> <span>rows</span> <button class="btn primary" type="submit">Check</button></form>
         <p class="fb" id="dfb" hidden aria-live="polite"></p>
@@ -321,7 +321,7 @@
           const fw = w.querySelector('.fbw'); fw.tabIndex = -1;
           if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.focus(); return; }
           w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-          fw.innerHTML = `<strong>Yes.</strong> The first row takes away ${f(T.coolT(0) - T.coolT(1))} degrees. The fourth takes away only ${f(T.coolT(3) - T.coolT(4), 1)}. Each costs ${f(T.A.DP)} kPa. It is the same fight as at cruise: colder is denser only if the pressure holds.<br><br>The top is flat. With 2, 3 or 4 rows the density is the same to within 1 %. So an engineer might well choose 2 rows, and save the weight and the cost of the third.<br><br>One simplification: here each row costs the same pressure. In a real cooler the loss also depends on how fast the air flows between the tubes.`;
+          fw.innerHTML = `<strong>Yes.</strong> The first row takes away ${f(T.coolT(0) - T.coolT(1))} degrees. The fourth takes away only ${f(T.coolT(3) - T.coolT(4), 1)}. Each costs ${f(T.A.DP)} kPa. It is the same fight as at cruise: colder air is denser, unless its pressure falls by more. Here “by more” means by a larger share.<br><br>The top is flat. With 2, 3 or 4 rows the density is the same to within 1 %. So an engineer might well choose 2 rows, and save the weight and the cost of the third.<br><br>One simplification: here each row costs the same pressure. In a real cooler the loss also depends on how fast the air flows between the tubes.`;
           whyDone = true; if (handsDone) pass(); else { const p = document.createElement('p'); p.className = 'ctx'; p.innerHTML = '<strong>You found the best cooler.</strong> To pass the task, also do the two calculations above.'; fw.after(p); }
           fw.focus({ preventScroll: true }); fw.scrollIntoView({ block: 'start' });
         });

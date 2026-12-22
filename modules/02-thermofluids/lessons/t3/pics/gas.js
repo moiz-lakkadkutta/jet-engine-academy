@@ -34,10 +34,10 @@ const bag = (x, y, w, h) => `<path d="M${x} ${y}C${x + w * .22} ${y - h * .66} $
 const inBag = (x, y, w, h) => [[.2, 0], [.34, -.34], [.34, .34], [.5, 0], [.5, -.62], [.5, .62], [.66, -.34], [.66, .34], [.8, 0]].map(([a, b]) => `<circle cx="${(x + a * w).toFixed(1)}" cy="${(y + b * h * .5).toFixed(1)}" r="4.5" class="ink"/>`).join('');
 const push = (cx, y, h, L) => [-34, 0, 34].map(d => { const e = h * .5 * (d ? .84 : 1) + 7; return arrow(cx + d, y - e - L, cx + d, y - e) + arrow(cx + d, y + e + L, cx + d, y + e); }).join('');
 const La = 34, Lb = La * T.pcab / T.pslk, yb = 76, h1 = 52, h2 = h1 * T.grow;
-P.sealed = svg('sealed', 460, 208, `The same sealed bag twice, with the same air inside. On the ground the cabin air presses on it with ${f(T.pslk)} kilopascals. High up the cabin air presses with only ${f(T.pcab)}, and the bag is larger.`, `
+P.sealed = svg('sealed', 460, 208, `The same sealed bag twice, with the same air inside. On the ground the cabin air presses on it with ${f(T.pslk)} kilopascals. High up the cabin air presses with only ${f(T.pcab)}, and the bag is larger, as if its film could stretch freely. A dashed line shows its size on the ground.`, `
   ${at(0, `${bag(22, yb, 160, h1)}${inBag(22, yb, 160, h1)}`)}
   ${at(3, `${push(102, yb, h1, La)}${tx(102, 172, 'cabin, on the ground', 'k', 'middle')}${tx(102, 202, `${f(T.pslk)} kPa`, 'b', 'middle')}
-    ${bag(276, yb, 160, h2)}${inBag(276, yb, 160, h2)}${push(356, yb, h2, Lb)}${tx(356, 172, 'cabin, high up', 'k', 'middle')}${tx(356, 202, `${f(T.pcab)} kPa`, 'b', 'middle')}`)}`);
+    ${bag(276, yb, 160, h2)}<path d="M276 ${yb}C${276 + 160 * .22} ${yb - h1 * .66} ${276 + 160 * .78} ${yb - h1 * .66} 436 ${yb}C${276 + 160 * .78} ${yb + h1 * .66} ${276 + 160 * .22} ${yb + h1 * .66} 276 ${yb}Z" class="dash"/>${inBag(276, yb, 160, h1)}${tx(229, 24, 'dashed: before', 'k', 'middle')}${push(356, yb, h2, Lb)}${tx(356, 172, 'cabin, high up', 'k', 'middle')}${tx(356, 202, `${f(T.pcab)} kPa`, 'b', 'middle')}`)}`);
 
 /* RHO. The mass in one cubic metre. */
 P.rho = svg('rho', 460, 208, 'A box of gas with volume V, holding a mass m. Density is the mass in each cubic metre.', at(0, `${cube(60, 50, 120)}${gas(60, 50, 120, 120, 20)}${tx(120, 202, 'volume V', 'k', 'middle')}${tx(236, 84, 'mass m inside')}${tx(236, 122, 'ρ = m ÷ V', 'mid')}`));

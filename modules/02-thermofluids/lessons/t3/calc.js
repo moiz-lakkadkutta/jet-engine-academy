@@ -8,6 +8,7 @@ const A_ = {                         // declared assumptions (plan v2 rule 10)
   TSL: 288.15, PSL: 101325, LAPSE: 0.0065, G0: 9.80665,   // International Standard Atmosphere: sea level, fall per metre below 11 km, gravity
   HCAB: 2438.4,                      // m: 8,000 ft, the highest cabin altitude allowed in normal flight (14 CFR 25.841)
   CPC: 1003.3, CPH: 1120.8,          // J/(kg·K): cp of air at 288.15 K and at ESN 011's compressor exit, 899.6 K, from the course gas model (test/referee.mjs)
+  WX: 644.1,                         // kJ/kg: the exact work of that compression, with cp climbing all the way, from the course gas model (test/referee.mjs)
   TYRE: 230,                         // kPa: a car tyre's gauge reading, a usual value
   CURVE: [[288.15, 1003.3], [400, 1013], [500, 1029.3], [600, 1050.7], [700, 1074.5], [800, 1098.4], [899.6, 1120.8]],   // K, J/(kg·K): cp of air, course gas model
   CPHE: 5193, RHE: 2077,             // J/(kg·K): helium, cp and gas constant
@@ -41,5 +42,5 @@ const hand = n => { const p = coolP(n), T = gaugeT(n), d = rhoOf(p * 1000, T), q
   rho: { v: d, tol: d * 0.006, wrong: { kpa: d / 1000, celsius: rhoOf(p * 1000, T - K0), nocool: rhoOf(p * 1000, A_.TIN), nodrop: rhoOf(A_.PIN * 1000, T), outside: rhoOf(p * 1000, A_.TOUT), before: rho(0), flip: 1 / d } },
   ratio: { v: q, tol: q * 0.008, wrong: { flip: 1 / q, gain: q - 1, percent: 100 * (q - 1), diff: d - rho(0) } } }; };
 window.T3 = { A: A_, tyreAbs: A_.TYRE + A_.PSL / 1000, K0, R, cp, rhoOf, isaT, isaP, alt, altKm: alt / 1000, T0, p0, TcC: T0 - K0, drop: A_.TSL - T0, rho0, Tc, pc, rhoC, pr, cold, left, Wto, Wcr, share: Wcr / Wto, N, M, ram, ramN: ram * N,
-  pslk: A_.PSL / 1000, pcab, grow, cv, gam, cvHe, gamHe, T3, T3C: T3 - K0, cpc, cph, cpm, dT, w, w1, over: 100 * (w / w1 - 1), coolT, coolP, rho, rows, best, gain: rho(best) / rho(0), gaugeT, handAt, hand };
+  pslk: A_.PSL / 1000, pcab, grow, cv, gam, cvHe, gamHe, T3, T3C: T3 - K0, cpc, cph, cpm, dT, w, w1, over: 100 * (w / w1 - 1), climb: 100 * (A_.WX / w1 - 1), coolT, coolP, rho, rows, best, gain: rho(best) / rho(0), gaugeT, handAt, hand };
 })();

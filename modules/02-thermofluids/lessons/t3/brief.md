@@ -46,7 +46,7 @@ cp itself, h and cp ΔT come from t1 and get one recalling phrase only. Entropy 
 
 | Id | Kind | Skill | Machines (rule 7) |
 |---|---|---|---|
-| `t3.mass` | number | Count the gas in a space | tyre, workshop air tank, aircraft cabin, airship (helium), nitrogen bottle |
+| `t3.mass` | number | Count the gas in a space | tyre, workshop air tank, aircraft cabin, airship (helium), nearly empty nitrogen bottle |
 | `t3.state` | number | The same gas in a new state | crisp bag, weather balloon, tyre left in the cold, air tank partly emptied, **chained:** aircraft tyre after heavy braking |
 | `t3.rho` | number | Density from pressure and temperature | cruise altitude, hot high airport, compressor exit, helium-cooled duct, **wrong belief:** two altitudes compared |
 | `t3.gamma` | number | cp, cv, R and γ | air, helium, argon, hot combustion gas, an unknown gas in a sealed heater |
@@ -80,7 +80,7 @@ Two effects fight, the same two as at cruise: colder raises density, lower press
 3. **By hand:** the learner reads both gauges at their own prediction and works out the density. A typed sense check follows: how many times denser than with no cooler? If the prediction is 0 rows (the ratio is 1 by definition) or 3 rows (the hand sum would give the best away), the check moves to another row and says why in plain words. A test runs every possible prediction.
 4. The density reading opens. The learner finds the best: 3 rows, 17 % denser. The next best is 0.9 % lower, so there is one clear answer.
 
-The why: past the third row there is little heat left to remove, but each row still costs its 6 kPa. Colder is denser only if the pressure holds. The top is flat: rows 2, 3 and 4 lie within 1 %, so an engineer might well choose 2 rows and save the weight. The best stays 3.
+The why: past the third row there is little heat left to remove, but each row still costs its 6 kPa. Colder air is denser, unless its pressure falls by more (by a larger share). The top is flat: rows 2, 3 and 4 lie within 1 %, so an engineer might well choose 2 rows and save the weight. The best stays 3.
 
 **Deck:** none (the Engine Lab has no cooler between its compressors; the Do stays in the unit page).
 

@@ -29,7 +29,7 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 | °C + 273.15; litres to m³; kPa to Pa | all | unit f1; t3.mass intro |
 | p₁V₁/T₁ = p₂V₂/T₂ for a sealed gas | t3.state (all), t3.derive | Watch step 6 |
 | Same temperature: V₂ = V₁ × p₁/p₂ | t3.state bag | Watch step 6, on the board |
-| Rigid tank: p₂ = p₁ × T₂/T₁ | t3.state tyre, tank, brakes; t3.derive | Watch step 6 (leave out V) and t3.state intro |
+| Rigid tank: p₂ = p₁ × T₂/T₁ | t3.state tyre, tank, brakes; t3.derive | t3.state intro (also Watch step 6, "Explain again") |
 | ρ = p ÷ (RT) | t3.rho, the Do, t3.derive | Watch steps 7 and 9 |
 | Density ratio = pressure ratio × temperature ratio turned over | t3.rho two heights, t3.derive | Watch step 10 (the bars) |
 | cp − cv = R; cv for a rigid box | t3.gamma, t3.derive | Watch step 11 |
@@ -45,12 +45,18 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - The Do's hand steps now follow the shared pattern: a miss gets the boxed ✗ message, two misses offer "Show me this step".
 - The density row in the Do carries the shared pass/fail mark, against the learner's own prediction.
 
+## Referee round 1 (track-b/t3-referee.md): all 6 Medium and 11 Low fixed
+
+- M3 is fixed by drawing again, not by a soft message: no right 3-figure working is refused any more. Brakes: the tolerance went from 3 to 2.1 %, so that air's R (3.4 % away) is refused and named.
+- M1: nitrogen is out of t3.gamma. Half of the γ and cp problems are named gases, mostly carbon dioxide at 300 to 600 K (its cp climbs, so the problems differ), then helium and argon.
+- The exit question is Watch step 9: the air density at ESN 011's cruise altitude, 0.380 kg/m³. The Do's closing question ("why does the air get thinner after row 3?") has no other name.
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
 2. check.mjs's MODEL has no cruise entries, so the unit referees its numbers in test/referee.mjs.
 3. JetPractice.design() words its slider and prediction for a speed; this unit runs its own flow, like t1 and t2.
-4. The module page 02 says air at 40 bar and 900 K is within about 1 % of the gas law. The published table gives about 1.5 %.
+4. The module page 02 says air at 40 bar and 900 K is within about 1 % of the gas law. Published values give about 1.3 to 1.5 %.
 
 ## Player update (not built here)
 

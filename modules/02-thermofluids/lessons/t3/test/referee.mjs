@@ -33,6 +33,8 @@ const skills = readFileSync(new URL('../skills.js', import.meta.url), 'utf8'), t
 for (const [n, far] of [['AIR', 0], ['BURNT', 0.02]]) { const t = tab(n); let w = 0; for (const [K, c] of Object.entries(t)) if (+K > 200) w = Math.max(w, Math.abs(c / cpM(+K, far) - 1)); claim(`${n}: every cp in the table is the model’s`, w < 0.001, `worst ${(100 * w).toFixed(3)} %`); }
 const worst = (far, lo, hi) => { let w = 0; for (let a = lo[0]; a <= lo[1]; a += 5) for (let b = hi[0]; b <= hi[1]; b += 5) w = Math.max(w, Math.abs((cpM(a, far) + cpM(b, far)) / 2 / ((M.h(b, far) - M.h(a, far)) / (b - a)) - 1)); return w; };
 for (const [n, ...x] of [['compressor', 0, [285, 305], [760, 920]], ['air heater', 0, [290, 330], [720, 900]], ['turbine', 0.02, [950, 1050], [1480, 1650]], ['exhaust', 0.02, [420, 480], [800, 900]]]) { const w = worst(...x); claim(`${n}: "within 1 % of the exact value"`, w < 0.01, `worst ${(100 * w).toFixed(2)} %`); }
+row('exact work of that compression (kJ/kg)', T.A.WX, (M.h(T.T3, 0) - M.h(T.A.TSL, 0)) / 1000, 0.0002); claim('the climb in cp adds about 5 %, the average of the ends about 6 %', Math.round(T.climb) === 5 && Math.round(T.over) === 6, `${T.climb.toFixed(2)} and ${T.over.toFixed(2)} %`);
+for (const [n, lo, hi] of [['compressor', [285, 305], [760, 920]], ['air heater', [290, 330], [720, 900]]]) { let a = 9, b = 0; for (let x = lo[0]; x <= lo[1]; x += 5) for (let y = hi[0]; y <= hi[1]; y += 5) { const e = 100 * (1 - cpM(x) * (y - x) / (M.h(y, 0) - M.h(x, 0))); a = Math.min(a, e); b = Math.max(b, e); } claim(`${n}: the cold cp gives 3 to 5 % less than the exact value`, a > 2.5 && b < 5.5, `${a.toFixed(2)} to ${b.toFixed(2)} %`); }
 /* by hand: typed inputs, no calc.js */
 row('hand: 23,840 ÷ (287.05 × 218.8)', T.rhoC, 23840 / (287.05 * 218.8), 1e-6, 'hand'); row('hand: 101,325 ÷ (287.05 × 288.15)', T.rho0, 101325 / (287.05 * 288.15), 1e-6, 'hand');
 row('ISA table: density at sea level (kg/m³)', T.rho0, 1.225, 1e-4, 'table'); row('ISA: 0.3796 kg/m³ at 35,000 ft', T.rhoC, 0.3796, 0.001, 'table');
@@ -42,7 +44,7 @@ let best = -1, dens = 0; for (let n = 0; n <= 8; n++) { const d = (233 - 6 * n) 
 claim('Do: the scan’s best is 3 rows', best === 3 && T.best === 3, `${best} rows, ${dens.toFixed(4)} kg/m³`); row('Do: density at the best (kg/m³)', T.rho(3), dens, 1e-9, 'scan');
 claim('Do: rows 2, 3 and 4 are within 1 %', Math.min(T.rho(2), T.rho(4)) / T.rho(3) > 0.99, `${T.rho(2).toFixed(3)}, ${T.rho(3).toFixed(3)}, ${T.rho(4).toFixed(3)}`);
 /* real air, from the published table (Perry 6th ed. p. 3-162): Z at 40 bar, and at 10 and 20 bar near room temperature */
-claim('real air at 40 bar and 800-1,000 K takes about 1.5 % more room', [1.0157, 1.0142].every(z => Math.abs(z - 1.015) < 0.001), 'Z 1.0157 and 1.0142');
+claim('real air at 40 bar and 900 K takes about 1.3 to 1.5 % more room', [1.0134, 1.0157, 1.0142].every(z => z > 1.0125 && z < 1.016), 'Z 1.0134 at 900 K (CoolProp 8.1.0, by the referee); Perry 1.0157 at 800 K, 1.0142 at 1,000 K');
 claim('air vessels up to 2 MPa near 300 K are within 0.6 %', Math.max(1 - 0.995, 1 - 0.9974) < 0.006, 'Z 0.9974 and 0.9950');
 claim('nitrogen up to 2 MPa, 288-360 K, within 0.6 %; helium at up to 0.4 MPa within 0.3 %', 1 - 0.995182 < 0.006 && 0.00256 * 0.8 < 0.003, 'NIST WebBook: N₂ 0.9952 to 1.0037 at 2 MPa; He 1.0026 at 0.5 MPa');
 console.log(fails ? `referee: ${fails} failed of ${rows}` : `referee: all ${rows} passed`); process.exit(fails ? 1 : 0);

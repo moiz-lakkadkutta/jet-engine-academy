@@ -4,10 +4,10 @@
 const T = window.T3, f = window.LP.f, P = window.T3P, { tx, at, arrow, rect, svg, ANS, gas } = P;
 const heat = (x, y) => `<path d="M${x} ${y}q-7 -7 0 -14t0 -14M${x + 18} ${y}q-7 -7 0 -14t0 -14M${x - 18} ${y}q-7 -7 0 -14t0 -14" class="hs"/>`;
 /* LID. The same kilogram, warmed by one degree: in a rigid box, then under a lid that slides up. */
-P.lid = svg('lid', 460, 208, `One kilogram of air is warmed by one degree, twice. In a rigid box it takes ${f(T.cv)} joules, cv. Under a sliding lid the air also pushes the lid up, and it takes ${f(T.cp)} joules, cp.`, `
-  ${at(1, `<rect x="30" y="44" width="124" height="84" class="box"/><rect x="30" y="44" width="124" height="84" class="ln"/>${gas(30, 44, 124, 84, 12)}${heat(92, 164)}`)}${at(2, tx(92, 200, `cv = ${f(T.cv)} J`, 'b', 'middle'))}
+P.lid = svg('lid', 460, 208, `One kilogram of air is warmed by one degree, twice. In a rigid box it takes ${f(T.cv, 1)} joules, cv. Under a sliding lid the air also pushes the lid up, and it takes ${f(T.cp, 1)} joules, cp. The lid’s movement is not to scale: for one degree it is about a third of one percent.`, `
+  ${at(1, `<rect x="30" y="44" width="124" height="84" class="box"/><rect x="30" y="44" width="124" height="84" class="ln"/>${gas(30, 44, 124, 84, 12)}${heat(92, 164)}`)}${at(2, tx(92, 200, `cv = ${f(T.cv, 1)} J`, 'b', 'middle'))}
   ${at(3, `<rect x="288" y="44" width="124" height="84" class="box" style="stroke:none"/><path d="M288 4V128H412V4" class="ln"/>${gas(288, 44, 124, 84, 12)}<rect x="290" y="36" width="120" height="9" class="ink"/>${heat(350, 164)}`)}
-  ${at(4, `<path d="M290 18H410" class="dash"/>${arrow(430, 46, 430, 12)}`)}${at(5, tx(350, 200, `cp = ${f(T.cp)} J`, 'b', 'middle'))}`, { css: '.hs{stroke:var(--temp-3);stroke-width:3;fill:none}' });
+  ${at(4, `<path d="M290 18H410" class="dash"/>${arrow(430, 46, 430, 12)}${tx(276, 26, 'not to scale', 'k', 'end')}`)}${at(5, tx(350, 200, `cp = ${f(T.cp, 1)} J`, 'b', 'middle'))}`, { css: '.hs{stroke:var(--temp-3);stroke-width:3;fill:none}' });
 
 /* RATIO. cp, and the two parts it is made of, to one scale. */
 const kb = 330 / T.cp;
@@ -23,7 +23,7 @@ const C = T.A.CURVE, X = K => 14 + (K - C[0][0]) * 430 / (T.T3 - C[0][0]), Y = c
 const dot = (K, c) => `<circle cx="${X(K).toFixed(1)}" cy="${Y(c).toFixed(1)}" r="7" class="dot"/>`, my = Y(T.cpm).toFixed(1);
 const curve = `<path d="M8 180H456" class="ln2"/><path d="${path}" class="ln"/>`;
 const ends = `${dot(C[0][0], T.cpc)}${dot(T.T3, T.cph)}${tx(8, 140, f(T.cpc), 'b')}${tx(8, 206, `${f(T.A.TSL)} K`, 'k')}${tx(456, 34, f(T.cph), 'b', 'end')}${tx(456, 206, `${f(T.T3)} K`, 'k', 'end')}`;
-P.climb = svg('climb', 460, 208, `A curve: cp of air climbs from ${f(T.cpc)} at ${f(T.A.TSL)} kelvin to ${f(T.cph)} at ${f(T.T3)} kelvin. A dashed line marks the average of the two ends, ${f(T.cpm)}.`, `${at(0, `<path d="M8 180H456" class="ln2"/>${tx(8, 26, 'cp of air, J/(kg·K)', 'k')}`)}${at(2, `<path d="${path}" class="ln"/>`)}${at(3, ends)}
+P.climb = svg('climb', 460, 208, `A curve: cp of air climbs from ${f(T.cpc)} at ${f(T.A.TSL)} kelvin to ${f(T.cph)} at ${f(T.T3)} kelvin. The cp axis does not start at zero. A dashed line marks the average of the two ends, ${f(T.cpm)}.`, `${at(0, `<path d="M8 180H456" class="ln2"/>${tx(8, 26, 'cp of air, J/(kg·K)', 'k')}${tx(8, 54, 'axis does not start at 0', 'k')}`)}${at(2, `<path d="${path}" class="ln"/>`)}${at(3, ends)}
   ${at(4, `<path d="M8 ${my}H456" class="dash"/>${tx(14, +my - 10, `average: ${f(T.cpm)}`)}`)}`);
-P.work = svg('work', 460, 250, `One kilogram of air is squeezed from ${f(T.A.TSL, 2)} to ${f(T.T3, 1)} kelvin. cp is ${f(T.cpc)} at the cold end and ${f(T.cph)} at the hot end. The work is the unknown.`, at(0, `${curve}${ends}<g class="q">${tx(200, 240, 'work = ?', 'mid', 'middle')}</g><g class="q1">${tx(230, 240, `work = ${f(T.w)} kJ/kg`, 'mid', 'middle')}</g>`), { css: ANS, done: `With the average cp, the compressor puts ${f(T.w)} kilojoules into each kilogram of air.` });
+P.work = svg('work', 460, 250, `One kilogram of air is squeezed from ${f(T.A.TSL, 2)} to ${f(T.T3, 1)} kelvin. cp is ${f(T.cpc)} at the cold end and ${f(T.cph)} at the hot end. The cp axis does not start at zero. The work is the unknown.`, at(0, `${curve}${tx(8, 54, 'axis does not start at 0', 'k')}${ends}<g class="q">${tx(200, 240, 'work = ?', 'mid', 'middle')}</g><g class="q1">${tx(230, 240, `work = ${f(T.w)} kJ/kg`, 'mid', 'middle')}</g>`), { css: ANS, done: `With the average cp, the compressor puts ${f(T.w)} kilojoules into each kilogram of air.` });
 })();
