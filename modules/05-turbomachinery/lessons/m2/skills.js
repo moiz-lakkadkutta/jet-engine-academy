@@ -315,5 +315,99 @@ S['m2.derive'] = {
   }
 };
 
+/* ---------- Exam depth (optional, not counted for mastery) ----------
+   Soderberg's correlation for the loss of a turbine blade row, as in Dixon & Hall, ch. 4: ζ = 0.04 + 0.06(ε/100)², ε the turning
+   in degrees; ζ is a share of the kinetic energy that leaves the row. Blade aspect ratio and Reynolds number at their
+   standard values. The small change in temperature between the rows is ignored, and each problem says so. */
+const zeta = e => 0.04 + 0.06 * (e / 100) ** 2, CPH = K.LP.ref('const.cp_hot'), GH = K.LP.ref('const.gamma_hot'), pct = v => sigz(v, 3);
+/* one repeating turbine stage from its work (J/kg), blade speed, axial speed and swirl out (negative: against the rotation) */
+const turbine = (dh, U, Cx, V2) => {
+  const V1 = dh / U + V2, b1 = at((V1 - U) / Cx), b2 = at((U - V2) / Cx), a1 = at(V1 / Cx), a2 = at(V2 / Cx), zN = zeta(Math.abs(a1 - a2)), zR = zeta(Math.abs(b1 + b2)), eN = (Cx * Cx + V1 * V1) / 2, eR = (Cx * Cx + (U - V2) ** 2) / 2;
+  return { phi: Cx / U, psi: dh / (U * U), V1, R: 1 - (V1 + V2) / (2 * U), a1, a2, b1, b2, tN: a1 - a2, tR: b1 + b2, zN, zR, eN, eR, loss: zN * eN + zR * eR, eta: 100 * dh / (dh + zN * eN + zR * eR) };
+};
+const SOD = 'Soderberg’s correlation gives the loss of a blade row: ζ = 0.04 + 0.06(ε/100)². Here ε is how far the row turns the flow, in degrees. The loss is ζ × the kinetic energy of the flow that leaves the row, as that row sees it.', SMALL = 'Ignore the small change in temperature between the rows.';
+const ONE = 'Give the efficiency in percent: multiply by 100.';
+S['m2.eff'] = {
+  title: 'Stage efficiency from the losses', unit: 'm2', back: BACK, depth: true,
+  gen: problems('m2.eff', ['loss', 'corr', 'static'], (k, r, solo) => {
+    const U = span(r, 300, 430, 1), t = turbine(span(r, 1.3, 1.85, 0.01) * U * U, U, span(r, 0.46, 0.72, 0.01) * U, 0);
+    if (k === 'loss') {
+      const dh = fix(t.psi * U * U / 1000, 1), V1 = rnd(Math.sqrt(2 * t.eN)), W2 = rnd(Math.sqrt(2 * t.eR)), zN = fix(t.zN * 100 * span(r, 0.9, 1.15, 0.01), 1), zR = fix(t.zR * 100 * span(r, 0.9, 1.15, 0.01), 1);
+      const lN = zN / 100 * V1 * V1 / 2000, lR = zR / 100 * W2 * W2 / 2000, L = lN + lR, eta = 100 * dh / (dh + L);
+      return { m: 'loss', ctx: `A turbine stage takes ${sig(dh)} kJ out of each kilogram of gas. The gas leaves the still vanes at ${sig(V1)} m/s. It leaves the moving blades at ${sig(W2)} m/s, as the blades see it. The vanes lose ${sig(zN)} % of the kinetic energy that leaves them, and the moving blades lose ${sig(zR)} % of theirs. ${SMALL}${solo ? '' : ' The efficiency is the work, divided by the work plus the losses.'} What is the total-to-total efficiency?`,
+        givens: [['work Δh₀', dh, 'kJ/kg'], ['speed out of the vanes V₁', V1, 'm/s'], ['speed out of the blades W₂', W2, 'm/s'], ['loss in the vanes', zN, '%'], ['loss in the blades', zR, '%']],
+        steps: [{ label: 'Loss in the vanes', show: `${sig(zN / 100)} × (${sig(V1)} m/s)² ÷ 2 ÷ 1,000 J/kJ`, v: lN, unit: 'kJ/kg', traps: [[2 * lN, 'Kinetic energy is half of the speed squared.'], [1000 * lN, 'That is in J/kg. Divide by 1,000.']] },
+          { label: 'Loss in the moving blades', show: `${sig(zR / 100)} × (${sig(W2)} m/s)² ÷ 2 ÷ 1,000 J/kJ`, v: lR, unit: 'kJ/kg', traps: [[2 * lR, 'Kinetic energy is half of the speed squared.'], [1000 * lR, 'That is in J/kg. Divide by 1,000.']] },
+          { label: 'Efficiency', show: `${sig(dh)} kJ/kg ÷ (${sig(dh)} + ${sig(lN)} + ${sig(lR)}) kJ/kg × 100`, v: eta, unit: '%' }],
+        ask: 'Efficiency', ans: eta, unit: '%', tol: 0.5,
+        traps: [[eta / 100, ONE], [100 * dh / (dh + 2 * L), 'Kinetic energy is half of the speed squared.'], [100 * (dh - L) / dh, 'The work given is already what the stage delivers. A loss-free stage would do that work plus the losses, so those go below.'], [100 * dh / (dh + lN), 'You left out the loss in the moving blades.'], [100 * dh / (dh + lR), 'You left out the loss in the vanes.'], [100 - zN - zR, 'The two percentages belong to two different kinetic energies. Find each loss in kJ/kg first.']],
+        hints: ['Each loss is its percentage of ½ × speed², in J/kg.', 'A loss-free stage would do the real work plus both losses.', 'Divide the real work by that sum, in the same units.'],
+        sense: `The two losses add up to ${pct(L)} kJ/kg. Uncooled turbine stages lie near 85 to 93 % without the leak over the blade tips.` };
+    }
+    if (k === 'corr') {
+      const phi = fix(t.phi, 2), psi = fix(t.psi, 2), q = turbine(psi, 1, phi, 0), L = q.loss, dir = 'Angles are from the axial direction: φ goes below.';
+      const wrongV = q.zN * q.eN + q.zR * phi * phi / 2;
+      return { m: 'corr', ctx: `A repeating turbine stage has a flow coefficient of ${sig(phi)} and a loading of ${sig(psi)}. Assume that the gas enters the vanes and leaves the rotor without swirl. ${SOD} ${SMALL}${solo ? '' : ' Counted in blade speeds, the work is ψ and the axial speed is φ. The efficiency is ψ ÷ (ψ + the losses).'} What is the total-to-total efficiency?`,
+        givens: [['flow coefficient φ', phi, ''], ['loading ψ', psi, ''], ['swirl out Vθ₂', 0, 'm/s']],
+        steps: [{ label: 'Turning in the vanes', show: `tan⁻¹(${sig(psi)}/${sig(phi)})`, v: q.a1, unit: '°', tol: 0.4, traps: [[90 - q.a1, dir], [q.b1, 'That is the angle the moving blade sees. The vanes stand still.']] },
+          { label: 'Loss coefficient ζ of the vanes', show: `0.04 + 0.06 × (${sigz(q.a1, 4)}/100)²`, v: q.zN, unit: '', tol: rel(q.zN, 0.012), traps: [[0.04 + 0.06 * q.a1 / 100, 'Square ε/100.']] },
+          { label: 'Turning in the moving blades', show: `tan⁻¹((${sig(psi)} − 1)/${sig(phi)}) + tan⁻¹(1/${sig(phi)}) = ${sigz(q.b1, 4)}° + ${sigz(q.b2, 4)}°`, v: q.tR, unit: '°', tol: 1, traps: [[q.b2 - q.b1, 'The flow crosses the axis in a turbine rotor: add the two angles.']] },
+          { label: 'Loss coefficient ζ of the moving blades', show: `0.04 + 0.06 × (${sigz(q.tR, 4)}/100)²`, v: q.zR, unit: '', tol: rel(q.zR, 0.02), traps: [[0.04 + 0.06 * q.tR / 100, 'Square ε/100.']] },
+          { label: 'Both losses, divided by U²', show: `${sigz(q.zN)} × (${sig(phi)}² + ${sig(psi)}²)/2 + ${sigz(q.zR)} × (${sig(phi)}² + 1²)/2`, v: L, unit: '', tol: rel(L, 0.02), traps: [[2 * L, 'Kinetic energy is half of the speed squared.'], [wrongV, 'The moving blade sees more than the axial speed at its exit: the gas has no swirl, so the blade sees all of U.']] },
+          { label: 'Efficiency', show: `${sig(psi)} ÷ (${sig(psi)} + ${sig(L)}) × 100`, v: q.eta, unit: '%' }],
+        ask: 'Efficiency', ans: q.eta, unit: '%', tol: 0.5,
+        traps: [[q.eta / 100, ONE], [100 * psi / (psi + 2 * L), 'Kinetic energy is half of the speed squared.'], [100 * psi / (psi + L + phi * phi / 2), 'That also counts the speed the gas leaves with as lost: it is the total-to-static efficiency.'], [100 * psi / (psi + wrongV), 'The moving blade sees more than the axial speed at its exit: the gas has no swirl, so the blade sees all of U.'], [100 * psi / (psi + q.zN * q.eN), 'You left out the loss in the moving blades.']],
+        hints: ['Count every speed in blade speeds. The vanes give the gas a swirl of ψ, and the moving blade sees ψ − 1 of it.', 'At the exit the gas has no swirl, so the moving blade sees a swirl of 1. Its two angles lie on opposite sides of the axis.', 'Each loss is ζ × (φ² + swirl²)/2, with the swirl that row sees at its exit. Then η = ψ ÷ (ψ + losses).'],
+        sense: `The vanes turn the gas by ${pct(q.tN)}° and the moving blades by ${pct(q.tR)}°. Uncooled turbine stages lie near 85 to 93 % without the leak over the blade tips.` };
+    }
+    const dh = fix(t.psi * U * U / 1000, 1), C = rnd(t.phi * U), tt = fix(t.eta, 1), ideal = dh / (tt / 100), ke = C * C / 2000, eta = 100 * dh / (ideal + ke);
+    return { m: 'static', ctx: `The last stage of a turbine takes ${sig(dh)} kJ out of each kilogram of gas, with a total-to-total efficiency of ${sig(tt)} %. The gas leaves it at ${sig(C)} m/s, straight along the axis, and nothing uses that speed. ${SMALL}${solo ? '' : ' The total-to-static efficiency counts the kinetic energy that leaves as lost.'} What is the total-to-static efficiency?`,
+      givens: [['work Δh₀', dh, 'kJ/kg'], ['total-to-total efficiency', tt, '%'], ['speed out V₂', C, 'm/s']],
+      steps: [{ label: 'Work of a loss-free stage', show: `${sig(dh)} kJ/kg ÷ ${sig(tt / 100)}`, v: ideal, unit: 'kJ/kg', tol: rel(ideal, 0.006), traps: [[dh * tt / 100, 'A loss-free stage does more work, not less: divide by the efficiency.']] },
+        { label: 'Kinetic energy that leaves', show: `(${sig(C)} m/s)² ÷ 2 ÷ 1,000 J/kJ`, v: ke, unit: 'kJ/kg', traps: [[2 * ke, 'Kinetic energy is half of the speed squared.'], [1000 * ke, 'That is in J/kg. Divide by 1,000.']] },
+        { label: 'Total-to-static efficiency', show: `${sig(dh)} kJ/kg ÷ (${sig(ideal)} + ${sig(ke)}) kJ/kg × 100`, v: eta, unit: '%' }],
+      ask: 'Total-to-static efficiency', ans: eta, unit: '%', tol: 0.5,
+      traps: [[eta / 100, ONE], [100 * dh / (ideal + 2 * ke), 'Kinetic energy is half of the speed squared.'], [100 * dh / (dh + ke), 'The losses inside the stage count too. Start from the work of a loss-free stage.'], [100 * (dh - ke) / ideal, 'The stage still delivers all of its work. The kinetic energy goes below, with the work of a loss-free stage.'], [100 * dh / (dh * tt / 100 + ke), 'A loss-free stage does more work, not less: divide by the efficiency.']],
+      hints: ['Find the work a loss-free stage would do between the same total pressures.', 'The gas carries ½ × speed² away. A stage that wasted none of it could do that much more work.', 'Divide the real work by the sum of the two.'],
+      sense: `It is ${pct(tt - eta)} points below the total-to-total value. The gap grows with the square of the speed that leaves.` };
+  })
+};
+
+/* a full exam question: a generator's turbine with its own numbers, never ESN 011. Every result asked for has key: true */
+S['m2.exam'] = {
+  title: 'Exam question: turbine stage', unit: 'm2', depth: true, back: BACK,
+  gen: problems('m2.exam', ['axial', 'swirl'], (k, r) => {
+    const sw = k === 'swirl', rad = fix(span(r, 0.46, 0.7, 0.01), 2), N = rpmFor(span(r, 300, 370, 1), rad), U = 2 * PI * rad * N / 60, Cx = rnd(span(r, 0.48, 0.66, 0.01) * U), V2 = sw ? -rnd(span(r, 0.12, 0.22, 0.01) * U) : 0;
+    const n = 3, m = span(r, 60, 140, 1), P = fix(span(r, sw ? 1.55 : 1.35, sw ? 1.85 : 1.7, 0.01) * U * U * n * m / 1e6, 1), T = span(r, 1150, 1350, 5), dh = P * 1e6 / m / n, q = turbine(dh, U, Cx, V2), ex = GH / (GH - 1);
+    const ratio = (w, e) => Math.pow(1 - w / (e / 100 * CPH * T), -ex), PR = ratio(dh, q.eta), out = Math.abs(V2);
+    /* slips made early, carried through to every result asked for (the exam's boxes are marked together) */
+    const early = [[turbine(dh * n, U, Cx, V2), `The ${n} stages share the work. Divide it by ${n} first.`], [turbine(dh, U / 2, Cx, V2), 'Check the blade speed: one turn is 2π × the radius, not π × the radius.'],
+      ...(sw ? [[turbine(dh, U, Cx, 0), 'The gas leaves with swirl in this question: use the given Vθ₂.'], [turbine(dh, U, Cx, -V2), 'The swirl out is against the rotation, so Vθ₂ is negative.']] : [])];
+    const carried = f => early.map(([e, t]) => [f(e), t]).filter(([v]) => Number.isFinite(v) && Math.abs(v - f(q)) > 1e-6 * Math.abs(f(q)));   // a slip that does not touch this result is no slip here
+    const AX = 'Angles are from the axial direction: the axial speed goes below.', SEE = 'That is the angle seen from the still vanes. The moving blade sees the swirl minus U.';
+    return { multi: true, m: k, tri: { kind: 'angle' },
+      ctx: `<strong>Exam question.</strong> A gas turbine drives a generator. Its turbine has ${sig(n)} equal stages, which together give ${sig(P)} MW from ${sig(m)} kg/s of gas. The blades have a mean radius of ${sig(rad)} m and turn at ${sig(N)} rpm. The axial speed is ${sig(Cx)} m/s everywhere. Take the middle stage as a repeating stage: the gas reaches its vanes with the same velocity as it leaves its rotor. ${sw ? `Assume that the gas leaves the rotor with ${sig(out)} m/s of swirl, against the rotation.` : 'Assume that the gas leaves the rotor without swirl.'} The total temperature before the stage is ${sig(T)} K. Use cp = ${sig(CPH)} J/(kg·K) and γ = ${sig(GH)}. ${SOD} ${SMALL} Find φ, ψ and R, the angle α₁ at which the vanes send out the gas, and the rotor angles β₁ and β₂. Then find the total-to-total efficiency, and the total pressure ratio of the stage: before ÷ after.`,
+      givens: [['power of all stages', P, 'MW'], ['mass flow', m, 'kg/s'], ['stages', n, ''], ['mean radius r', rad, 'm'], ['shaft speed N', N, 'rpm'], ['axial speed Cx', Cx, 'm/s'], ['swirl out Vθ₂', V2, 'm/s'], ['total temperature before', T, 'K'], ['cp', CPH, 'J/(kg·K)'], ['γ', GH, '']],
+      steps: [{ label: 'Blade speed U', show: `2π × ${sig(rad)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U, unit: 'm/s', tol: rel(U, 0.012), traps: [[rad * N, RPM], [U * 60, 'The shaft speed is per minute. Divide by 60.'], [U / 2, 'One turn is 2π × the radius.']] },
+        { label: 'Work of one stage', show: `${sig(P * 1000, 6)} kW ÷ ${sig(m)} kg/s ÷ ${sig(n)}`, v: dh / 1000, unit: 'kJ/kg', traps: [[dh * n / 1000, `The ${n} stages share the work. Divide it by ${n}.`]] },
+        { label: 'Flow coefficient φ', show: `${sig(Cx)} m/s ÷ ${sig(U)} m/s`, v: q.phi, unit: '', key: true, tol: rel(q.phi, 0.012), traps: [[1 / q.phi, 'Inverted: the axial speed goes on top.'], [Cx / (rad * N), RPM], ...carried(e => e.phi)] },
+        { label: 'Loading ψ', show: `${sig(dh, 6)} J/kg ÷ (${sig(U)} m/s)²`, v: q.psi, unit: '', key: true, tol: rel(q.psi, 0.014), traps: [[2 * q.psi, 'This course divides by U², not by ½U².'], [q.psi / 1000, 'Use J/kg: multiply the kJ by 1,000.'], ...carried(e => e.psi)] },
+        { label: 'Swirl out of the vanes Vθ₁', show: `${sig(dh, 6)} J/kg ÷ ${sig(U)} m/s ${sw ? '− ' : '+ '}${sig(out)} m/s`, v: q.V1, unit: 'm/s', traps: carried(e => e.V1) },
+        { label: 'Reaction R', show: `1 − (${sig(q.V1)} ${sw ? '− ' : '+ '}${sig(out)}) m/s ÷ (2 × ${sig(U)} m/s)`, v: q.R, unit: '', key: true, tol: 0.012, traps: [[1 - q.R, 'That is the share of the vanes. The rotor has the rest.'], [1 - 2 * (1 - q.R), 'Use the average of the two swirls: divide their sum by 2U.'], ...carried(e => e.R)] },
+        { label: 'Angle out of the vanes α₁', show: `tan⁻¹(${sig(q.V1)}/${sig(Cx)})`, v: q.a1, unit: '°', key: true, tol: 0.5, traps: [[90 - q.a1, AX], [q.b1, 'That is the angle the moving blade sees. The vanes stand still: use the whole swirl.'], ...carried(e => e.a1)] },
+        { label: 'Angle into the rotor β₁', show: `tan⁻¹((${sig(q.V1)} − ${sig(U)})/${sig(Cx)})`, v: q.b1, unit: '°', key: true, tol: 1, traps: [[90 - q.b1, AX], [q.a1, SEE], [q.b2, 'That is the angle after the rotor.'], ...carried(e => e.b1)] },
+        { label: 'Angle out of the rotor β₂', show: `tan⁻¹((${sig(U)} + ${sig(out)})/${sig(Cx)})`, v: q.b2, unit: '°', key: true, tol: 0.5, traps: [[90 - q.b2, AX], [q.b1, 'That is the angle before the rotor.'], ...carried(e => e.b2)] },
+        { label: 'Loss coefficient ζ of the vanes', show: `0.04 + 0.06 × ((${sigz(q.a1, 4)} + ${sig(Math.abs(q.a2))})/100)²`, v: q.zN, unit: '', tol: rel(q.zN, 0.015), traps: [[0.04 + 0.06 * q.tN / 100, 'Square ε/100.'], ...(sw ? [[zeta(q.a1), 'The gas reaches the vanes with swirl against the rotation, so they turn it further: add that angle.']] : [])] },
+        { label: 'Loss coefficient ζ of the rotor', show: `0.04 + 0.06 × ((${sigz(q.b1, 4)} + ${sigz(q.b2, 4)})/100)²`, v: q.zR, unit: '', tol: rel(q.zR, 0.02), traps: [[0.04 + 0.06 * q.tR / 100, 'Square ε/100.'], [zeta(q.b2 - q.b1), 'The two rotor angles lie on opposite sides of the axis: add them.']] },
+        { label: 'Total-to-total efficiency', show: `${sig(dh / 1000)} ÷ (${sig(dh / 1000)} + ${sigz(q.zN)} × ${sig(q.eN / 1000)} + ${sigz(q.zR)} × ${sig(q.eR / 1000)}) × 100, each in kJ/kg`, v: q.eta, unit: '%', key: true, tol: 0.5, traps: [[q.eta / 100, ONE], [100 * dh / (dh + 2 * q.loss), 'Kinetic energy is half of the speed squared.'], [100 * dh / (dh + q.loss + (Cx * Cx + V2 * V2) / 2), 'That also counts the speed the gas leaves with as lost: it is the total-to-static efficiency.'], [100 * dh / (dh + q.zN * q.eN + q.zR * (Cx * Cx + V2 * V2) / 2), 'The rotor’s loss goes with the speed that the moving blade sees at its exit.']] },
+        { label: 'Total pressure ratio, before ÷ after', show: `(1 − ${sig(dh, 6)} J/kg ÷ (${sig(q.eta / 100)} × ${sig(CPH)} J/(kg·K) × ${sig(T)} K))^(−${sig(ex)})`, v: PR, unit: '', key: true }],
+      ask: 'Total pressure ratio', ans: PR, unit: RATIO, tol: rel(PR, 0.015),
+      traps: [[1 / PR, 'Inverted: the higher pressure, before the stage, goes on top.'], [ratio(dh, 100), 'You left out the efficiency. With losses, the same work needs a larger fall in pressure.'], [ratio(dh, 1e4 / q.eta), 'The efficiency is on the wrong side: divide the fall in temperature by it.'], [ratio(dh * n, q.eta), `The ${n} stages share the work. Divide it by ${n} first.`], [Math.pow(1 - dh / (q.eta / 100 * CPH * T), -1), 'Raise the temperature ratio to the power γ/(γ − 1).']].filter(([v]) => Number.isFinite(v)),
+      hints: ['Start with two numbers: the blade speed, from 2πrN/60, and the work of one stage, which is power ÷ mass flow ÷ stages.', 'Euler: U × (Vθ₁ − Vθ₂) is the work, with Vθ₂ negative when it is against the rotation. The moving blade sees the swirl minus U.', 'η is the work ÷ (the work + the losses): ζ × V₁²/2 for the vanes and ζ × W₂²/2 for the rotor. The fall in temperature without losses is Δh₀/(η × cp), and the pressure ratio is a temperature ratio to the power γ/(γ − 1).'],
+      judge: { q: 'In which row does more of the static enthalpy fall?', choices: ['In the still vanes', 'In the rotor'], ans: 0, hint: 'R is the rotor’s share. Compare your R with one half.' },
+      sense: `R is ${pct(q.R)}, so the vanes do ${pct((1 - q.R) * 100)} % of the static enthalpy change. The total temperature falls by ${pct(dh / CPH)} K. ${sw ? 'Swirl against the rotation at the exit raises the reaction, but the gas carries more kinetic energy away.' : 'With no swirl at the exit, the gas carries away as little kinetic energy as this axial speed allows.'}` };
+  })
+};
+
 K.add(S);
 })();
