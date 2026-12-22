@@ -447,13 +447,13 @@ function start() {
   const loose = (el, hit, out = []) => { for (const c of el.children) { if (QUIET.test(c.tagName) || hit.has(c)) continue; if ([...hit].some(h => c.contains(h))) loose(c, hit, out); else out.push(c); } return out; };
   /* A picture sets the morph INTO itself on its root <svg> (lane R1's hook; reduced motion never morphs, so ignores both):
        data-mo="ms"       the whole morph, from Next to the end state (default MO, 750). With data-mo, the new unmatched parts
-                          fade in over its last 30 %, so new labels arrive once the geometry has nearly settled.
+                          fade in from 61 % of it, so new labels arrive once the geometry has nearly settled; the old words stay until then.
        data-mo-hold="ms"  the old geometry (and the frame) holds still that long while the old parts fade, then the tween runs
                           over the rest of data-mo. */
   const moOf = svg => { const mo = Math.max(200, +svg.dataset.mo || MO), hold = Math.max(0, Math.min(+svg.dataset.moHold || 0, mo - 200)); return { mo, hold, set: !!+svg.dataset.mo }; };
   let morphAt = -1e9, morphLate = 0;   // a cued part that shows as its picture morphs in waits for the picture it annotates (cuePic)
   function morph(was, svg) {
-    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .7 : 300;
+    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .61 : 300;
     const nu = new Map(), ks = new Map();   // ks: old part -> new part, same data-k and tag
     svg.querySelectorAll('[data-k]').forEach(e => nu.set(e.dataset.k, e));
     was.querySelectorAll('[data-k]').forEach(e => { const n = nu.get(e.dataset.k); if (n && n.tagName === e.tagName) ks.set(e, n); });
@@ -464,7 +464,7 @@ function start() {
       const t0 = fn(o.getAttribute('transform')), t1 = fn(n.getAttribute('transform'));
       if (t0 && t1 && t0[1] === t1[1]) tween(n, 'transform', t0[2].trim(), t1[2].trim(), 'animateTransform', t0[1], mo, hold);
     });
-    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .3, delay: mo * .7, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
+    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .2, delay: mo * .61, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
     const oldHit = new Set(ks.keys()), twin = el => {   // the new picture's element in el's place: the same matched part, or as many levels above one
       if (el === was) return svg; if (ks.has(el)) return ks.get(el);
       const d = [...oldHit].find(h => el.contains(h)); let n = ks.get(d);
@@ -477,7 +477,8 @@ function start() {
       o.querySelectorAll('[data-at]:not(.at), .lp-mo').forEach(e => e.remove());
       [o, ...o.querySelectorAll('*')].forEach(e => ['id', 'data-k', 'data-at', 'data-hi'].forEach(a => e.removeAttribute(a)));
       o.style.pointerEvents = 'none'; host.insertBefore(o, host.firstChild);
-      o.animate([{ opacity: 0 }], { duration: 250, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // gone within 250 ms
+      const words = set && (o.matches('text') || o.querySelector('text'));   // a long morph (data-mo) keeps the old words until just before the new ones arrive, so the picture is never without labels
+      o.animate([{ opacity: 0 }], { duration: 250, delay: words ? Math.max(0, mo * .61 - 100) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
     });
     const v0 = was.getAttribute('viewBox'), v1 = svg.getAttribute('viewBox');   // LP.crop fits each picture: the frame glides, never jumps
     if (v0 && v1 && v0 !== v1) {
@@ -634,7 +635,7 @@ function start() {
   const SWELL = 600, SHAPE = /^(line|path|circle|ellipse|rect|polyline|polygon)$/, hiQ = new Set();
   const qPart = el => el.dataset.q || el.closest('[data-q]')?.dataset.q || el.querySelector('[data-q]')?.dataset.q || '';
   const qColor = (el, q) => { const cs = getComputedStyle(el), v = q && cs.getPropertyValue(`--q-${q}`).trim(); if (v) return v;
-    const s = [el, ...el.querySelectorAll('*')].map(e => getComputedStyle(e).stroke).find(x => x && x !== 'none'); return s || cs.getPropertyValue('--accent').trim() || 'currentColor'; };
+    const s = [el, ...el.querySelectorAll('*')].filter(e => !/^(text|tspan)$/.test(e.tagName)).map(e => getComputedStyle(e).stroke).find(x => x && x !== 'none'); return s || cs.getPropertyValue('--accent').trim() || 'currentColor'; };
   const pulse = (from, to) => [{ ...from, easing: 'cubic-bezier(.3,0,.2,1)' }, { ...to, offset: .4, easing: 'cubic-bezier(.65,0,.35,1)' }, from];
   function swell(el, q) {
     const c = qColor(el, q);
@@ -712,7 +713,7 @@ function start() {
   const reveal = (el, top) => requestAnimationFrame(() => {
     if (ROOT) {   // a unit page: the sheet scrolls, never the page. top (the question's words) wins over el when both don't fit, and never goes under the parts control
       const sc = ROOT.closest('.u-scroll'); if (!sc || ROOT.closest('[hidden]')) return;
-      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = (seg ? seg.getBoundingClientRect().height : 0) + S.top + 12, hi = S.bottom - 16, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
+      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = (seg ? seg.getBoundingClientRect().height : 0) + S.top + 12, foot = el.matches('.go') && top && getComputedStyle(el).position === 'sticky' ? el.offsetHeight + 24 : 0, hi = S.bottom - 16 - foot, r = (foot ? top : el).getBoundingClientRect(), t = (top || el).getBoundingClientRect();   // Continue is always in view (it sticks to the sheet's foot): the explanation is what comes into view above it
       let dy = r.bottom > hi ? r.bottom - hi : 0; if (Math.min(t.top, r.top) - dy < lo) dy = Math.min(t.top, r.top) - lo;
       if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' }); return; }
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.getBoundingClientRect().top : innerHeight, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
@@ -810,7 +811,7 @@ function start() {
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead, info) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
     const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(lowest(), fb); };
     const soft = msg => { fb.hidden = false; fb.classList.add('bad', 'note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
@@ -819,7 +820,7 @@ function start() {
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
       btn.setAttribute('aria-pressed', 'true');
       const j = +btn.dataset.j; st.pick = j;
-      if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`);
+      if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`, j !== a.ans);   // a guess that missed is a note, never a ✓ (§13)
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
       if (btn.getAttribute('aria-disabled') === 'true') return;
@@ -865,7 +866,7 @@ function start() {
     };
     go.onclick = () => { playing = true; syncPlay(); go_(i + 1); };
     if (st.done && st.fb) {   // back on an answered question: the answer, its explanation and Continue, as they were
-      fb.hidden = false; fb.innerHTML = st.fb; fb.classList.toggle('bad', !st.ok); fb.classList.toggle('ok', !!st.ok); go.hidden = false; replay.hidden = false;
+      fb.hidden = false; fb.innerHTML = st.fb; fb.classList.toggle('bad', !st.ok); fb.classList.toggle('ok', !!st.ok && !st.info); fb.classList.toggle('info', !!st.info); go.hidden = false; replay.hidden = false;
       askEl.querySelectorAll('.choices button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(+x.dataset.j === st.pick)); });
       if (numIn && st.typed !== undefined) numIn.value = st.typed;   // the answer you typed, back in its box
     }
@@ -946,7 +947,7 @@ function start() {
   $('#voice').addEventListener('change', liveCap); queueMicrotask(liveCap);
   /* player */
   let idx = 0, playing = false, ended = false, focusAsk = false;
-  const track = $('.track'), nav = $('nav.chapters');
+  const track = (ROOT || document).querySelector('.track'), nav = $('nav.chapters');
   track.innerHTML = B.map((b, i) => `<button aria-label="Step ${i + 1}: ${esc(CH[b.ch])}"></button>`).join('');
   nav.innerHTML = CH.map((c, i) => `<button data-c="${i}">${i + 1} · ${c}</button>`).join('');
   track.querySelectorAll('button').forEach((btn, i) => btn.onclick = () => go_(i));

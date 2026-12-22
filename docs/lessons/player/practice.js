@@ -466,7 +466,7 @@ function design(el, c) {
     $('.fbp').innerHTML = `<strong>Prediction saved: ${LP.f(v)} ${c.unit}.</strong> ${c.afterPredict || 'Now test it on the model.'}`;
     $('.model').hidden = false; draw(); focusIn(rng);
   };
-  rng.oninput = draw;
+  rng.oninput = draw; $('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (unit.js)
   try { $('.dpic').innerHTML = c.model(+rng.value).svg; } catch (e) { /* the model draws once the prediction is saved */ }   // a unit page's stage shows the model from the start (§13); on the sheet it stays hidden until the prediction
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = +rng.value + b.dataset.d * c.slider.step; draw(); });
   $('form.final').onsubmit = e => {

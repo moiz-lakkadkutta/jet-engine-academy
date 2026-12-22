@@ -123,7 +123,7 @@ const unrollCss = (mo, x) => `.cas .bk:has(> .lp-mo${x}){display:inline;animatio
 const UNROLLCSS = `.cas .bk,.cas .tipd{display:none}.cas .tipd{fill:var(--q-blade);stroke:none}.cas:has(.bk > .lp-mo) .gfrow{opacity:0}
 .cas .rim{display:none;fill:none;stroke:var(--ink-2);stroke-width:3px;vector-effect:non-scaling-stroke}
 @keyframes caszb{from{stroke-width:calc(1.5px / var(--unroll,1));fill-opacity:.35}}@keyframes caszd{60%{opacity:1}to{opacity:0}}@keyframes caszu{from{stroke-width:calc(3px / var(--unroll,1))}}
-@keyframes caszr{50%{opacity:1}to{opacity:0}}@keyframes caszi{0%,70%{opacity:0}}
+@keyframes caszr{50%{opacity:1}to{opacity:0}}@keyframes caszi{0%,52%{opacity:0}72%,to{opacity:1}}
 ${unrollCss(MOH, '')}${unrollCss(MO0, '[dur="750ms"]')}`;
 
 /* FS: one type size for steps 8-13, at least 14 px on a 390 px phone in every step (step 13 is the tightest: its long

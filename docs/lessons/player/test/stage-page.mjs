@@ -147,6 +147,73 @@ for (const u of units) {
     ok(q[0] >= q[1] && q[2] <= q[3], `${tag} Watch: a question reached with Next shows its words (${q})`); }
   await ctx.close();
 
+  /* ---- a wrong guess is never marked ✓: on answering, going away and back, and after a reload; its Continue is in view ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch'));
+  const gs = await pg.evaluate(() => LESSON.steps.map((s, i) => (s.ask && s.ask.guess ? [i, s.ask.choices.findIndex((c, j) => j !== s.ask.ans)] : null)).filter(Boolean));
+  const mark = () => pg.evaluate(() => { const fb = document.querySelector('[data-lesson-root] .ask .fb'), g = document.querySelector('[data-lesson-root] .ask .go'), t = !fb || fb.hidden ? '' : getComputedStyle(fb, '::before').content + ' ' + fb.textContent, r = g && !g.hidden && g.getBoundingClientRect();
+    return { t: t.slice(0, 90), shown: !!t, tick: /[✓✔]/.test(t), go: r ? [r.top, r.bottom, innerHeight].map(Math.round) : null, hit: r ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === g : false, seg: Math.round(document.querySelector('#u-seg').getBoundingClientRect().bottom), fb: fb && fb.getBoundingClientRect().top }; });
+  for (const [i, j] of gs) { await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(500); await pg.click(`.ask .choices button[data-j="${j}"]`); await pg.waitForTimeout(900);
+    const a = await mark(); ok(a.shown && !a.tick, `${tag} step ${i + 1}: a wrong guess has no ✓ (${a.t})`);
+    ok(a.go && a.go[1] <= a.go[2] && a.go[0] >= a.seg && a.hit && a.fb >= a.seg - 1 && a.fb < a.go[0], `${tag} step ${i + 1}: Continue and the start of the explanation are in view after a wrong guess (${JSON.stringify(a)})`);
+    await pg.evaluate(i => __lesson.go(i), i + 1); await pg.waitForTimeout(300); await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(500);
+    const b2 = await mark(); ok(b2.shown && !b2.tick, `${tag} step ${i + 1}: still no ✓ on coming back (${b2.t})`);
+    await pg.reload(); await pg.waitForTimeout(700); await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(400);
+    ok(!(await mark()).tick, `${tag} step ${i + 1}: no ✓ after a reload`); }
+  ok(gs.length > 0, `${tag} the lesson has a guess to check`);
+  await ctx.close();
+
+  /* ---- a line is over: one filled button, and it is Next ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch'));
+  const nx = await pg.evaluate(async () => { const i = LESSON.steps.findIndex((s, k) => k && !s.ask); __lesson.go(i); await new Promise(r => setTimeout(r, 900)); const n = document.querySelector('#next'), p = document.querySelector('#play'); n.classList.add('pulse'); await new Promise(r => setTimeout(r, 400));
+    const ink = getComputedStyle(document.querySelector('#u-sheet')).getPropertyValue('--s-ink').trim(), d = document.createElement('i'); d.style.background = ink; document.querySelector('#u-sheet').append(d); const full = getComputedStyle(d).backgroundColor; d.remove(); const r = n.getBoundingClientRect();
+    return { next: getComputedStyle(n).backgroundColor === full, play: getComputedStyle(p).backgroundColor === full, in: r.top >= document.querySelector('#u-seg').getBoundingClientRect().bottom && r.bottom <= innerHeight }; });
+  ok(nx.next && !nx.play && nx.in, `${tag} when a line ends Next is the one filled button, in view (${JSON.stringify(nx)})`);
+  await ctx.close();
+
+  /* ---- Practise and Do: the first button is above the fold and takes the tap; the browser's own controls appear nowhere ---- */
+  for (const r of ['practise', 'do']) { ({ ctx, pg, errs } = await open(u, '#' + r)); await pg.waitForTimeout(500);
+    const f = await pg.evaluate(r => { const b = [...document.querySelectorAll(`#${r} .btn.primary`)].find(x => x.offsetParent && !x.disabled); if (!b) return null; const q = b.getBoundingClientRect(); return { t: b.textContent.trim(), y: [q.top, q.bottom, innerHeight].map(Math.round), hit: b.contains(document.elementFromPoint(q.left + q.width / 2, q.bottom - 3)) && b.contains(document.elementFromPoint(q.left + q.width / 2, q.top + 3)) }; }, r);
+    ok(f && f.y[1] <= f.y[2] && f.hit, `${tag} ${r}: the first button is above the fold (${JSON.stringify(f)})`);
+    for (const t of ['pad', 'calc']) { const b = pg.locator(`#${r} [data-t="${t}"]:visible`).first(); if (await b.count()) await b.click(); }
+    const raw = await pg.evaluate(() => [...document.querySelectorAll('button,input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea')].filter(e => e.offsetParent).filter(e => { const c = getComputedStyle(e); return /outset|inset/.test(c.borderTopStyle) || /Arial|system-ui/.test(c.fontFamily.split(',')[0]) || c.backgroundColor === 'rgb(239, 239, 239)'; }).map(e => `${e.tagName}.${e.className} "${e.textContent.slice(0, 20)}"`));
+    ok(!raw.length, `${tag} ${r}: no control in the browser's own style (${raw.slice(0, 4).join('; ')})`); ok(!errs.length, `${tag} ${r}: no script errors on arrival (${errs[0] || ''})`);
+    await ctx.close(); }
+
+  /* ---- Do: a miss marks its field until the next input; the live model's labels stay whole and apart over the whole slider ---- */
+  ({ ctx, pg, errs } = await open(u, '#do')); await pg.waitForTimeout(400);
+  /* a prediction the task can take: the model's own middle value (t1 asks for a sense check of it first) */
+  const mid = await pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'); return Math.round((+g.min + +g.max) / 2); });
+  await pg.fill('#do form.predict input', ''); await pg.locator('#do form.predict button[type=submit]').click(); await pg.waitForTimeout(300);
+  const fbp = await pg.evaluate(() => { const m = document.querySelector('#do .fbp'), r = m.getBoundingClientRect(); return [m.textContent.slice(0, 30), Math.round(r.bottom), innerHeight, m.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2))]; });
+  ok(fbp[0] && fbp[1] <= fbp[2] && fbp[3], `${tag} Do: the note on a prediction it cannot take is in view (${fbp})`);
+  await pg.fill('#do form.predict input', String(mid)); await pg.locator('#do form.predict button[type=submit]').click(); await pg.waitForTimeout(500);
+  const fq = (await pg.locator('#do form.sense input:visible').count()) ? '#do form.sense' : '#do form.final';
+  { const inp = pg.locator(fq + ' input'), inv = () => inp.getAttribute('aria-invalid'), bw = () => inp.evaluate(e => parseFloat(getComputedStyle(e).borderTopWidth));
+    await inp.fill(fq.endsWith('sense') ? '1' : await pg.evaluate(() => document.querySelector('#do input[type=range]').max)); await pg.locator(fq + ' button[type=submit]').click(); await pg.waitForTimeout(300); const m1 = [await inv(), await bw()];
+    await inp.press('End'); await inp.pressSequentially('2'); await pg.waitForTimeout(100); const m2 = await inv();
+    ok(m1[0] === 'true' && m1[1] >= 2 && m2 !== 'true', `${tag} Do: a miss marks its field, the next input clears it (${m1}, ${m2})`); }
+  const dl = await pg.evaluate(async () => { const g = document.querySelector('#do input[type=range]'), bad = [], fig = document.querySelector('#u-fig'); if (!g || !document.querySelector('#do .dpic svg')) return ['no live model']; const lo = +g.min, hi = +g.max, st = +g.step || 1, S = document.querySelector('#u-stage').getBoundingClientRect(), sheet = document.querySelector('#u-sheet').getBoundingClientRect(), foot = innerWidth < 600 ? sheet.top : S.bottom; let vb = null;
+    for (let i = 0; i <= 12; i++) { g.value = Math.round((lo + (hi - lo) * i / 12) / st) * st; g.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 90));
+      const B = [...fig.querySelectorAll('svg text')].filter(t => t.textContent.trim() && !t.closest('defs')).map(t => { const r = t.getBoundingClientRect(), p = r.height * .12; return { s: t.textContent, off: getComputedStyle(t).visibility === 'hidden' || +getComputedStyle(t).opacity < .1, l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; });
+      B.forEach((a, k) => { if (a.off) bad.push(`${g.value}: "${a.s}" is hidden`); if (a.l < S.left || a.r > S.right || a.t < S.top || a.b > foot) bad.push(`${g.value}: "${a.s}" is cut off`); B.slice(k + 1).forEach(c => { if (Math.min(a.r, c.r) - Math.max(a.l, c.l) > 2 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 1) bad.push(`${g.value}: "${a.s}" on "${c.s}"`); }); });
+      const w = [...fig.querySelectorAll('line.w2')][0], b1 = [...fig.querySelectorAll('text.w1.al')][0]; if (w && b1) { const m = w.getScreenCTM(), P = k => [m.a * w[k + 1].baseVal.value + m.e, m.d * w[k + 2].baseVal.value + m.f]; const x1 = m.a * w.x1.baseVal.value + m.e, y1 = m.d * w.y1.baseVal.value + m.f, x2 = m.a * w.x2.baseVal.value + m.e, y2 = m.d * w.y2.baseVal.value + m.f, r = b1.getBoundingClientRect(); for (let q = 0; q <= 60; q++) { const x = x1 + (x2 - x1) * q / 60, y = y1 + (y2 - y1) * q / 60; if (x > r.left && x < r.right && y > r.top + r.height * .2 && y < r.bottom - r.height * .2) { bad.push(`${g.value}: W₂ runs through β₁`); break; } } } }
+    return bad; });
+  ok(!dl.length || dl[0] === 'no live model', `${tag} Do: every label whole and apart over the whole slider (${dl.slice(0, 5).join('; ')})`);
+  await ctx.close();
+
+  /* ---- the long morph (m1 step 7 to 8): the picture has words on it in every frame ---- */
+  if (id === 'm1') { ({ ctx, pg, errs } = await open(u, '#watch'));
+    const mo = await pg.evaluate(async () => { const op = e => { let o = 1; for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; }, wait = ms => new Promise(r => setTimeout(r, ms)); __lesson.go(6); await wait(1500); __lesson.go(7); let lo = 99, at = 0, dark = 0, last = performance.now(); const t0 = last;
+      while (performance.now() - t0 < 2500) { await new Promise(requestAnimationFrame); const now = performance.now(), n = [...document.querySelectorAll('#u-stage .pic svg text')].filter(t => t.textContent.trim() && !t.closest('defs,[data-at]:not(.at)') && getComputedStyle(t).visibility !== 'hidden' && op(t) > .3).length; if (n < lo) { lo = n; at = Math.round(now - t0); } if (!n) dark += now - last; last = now; } return { lo, at, dark: Math.round(dark) }; });
+    ok(mo.dark <= 220, `${tag} step 7 to 8: the picture is never without its words for longer than a hand-over (${JSON.stringify(mo)})`); await ctx.close(); }
+
+  /* ---- a change of part never shows an empty page: from the first frame the new part is at least half there ---- */
+  ({ ctx, pg, errs } = await open(u, '#practise')); await pg.waitForTimeout(500);
+  const bl = await pg.evaluate(async () => { const op = e => { let o = 1; for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; }, out = []; const vis = q => [...document.querySelectorAll(q)].filter(e => e.offsetParent || e.ownerSVGElement);
+    for (const r of ['watch', 'do', 'practise']) { location.hash = r; await new Promise(q => addEventListener('hashchange', q, { once: true })); let lo = 1; for (let i = 0; i < 14; i++) { const h = vis(`#u-sheet [data-part="${r}"].u-part .u-ph, #u-sheet [data-part="${r}"].u-part h2`)[0], s = document.querySelector('#u-stage svg'); lo = Math.min(lo, h ? op(h) : 0, s ? op(s) : 0); await new Promise(requestAnimationFrame); } out.push([r, +lo.toFixed(2)]); await new Promise(q => setTimeout(q, 300)); } return out; });
+  ok(bl.every(x => x[1] >= .5), `${tag} a change of part never blinks through an empty page (${JSON.stringify(bl)})`);
+  await ctx.close();
+
   /* ---- the bottom sheet moves as one surface: falling, it keeps its height until it is down; the stage keeps its picture ---- */
   if (W === '390') {
     ({ ctx, pg, errs } = await open(u, '#watch'));

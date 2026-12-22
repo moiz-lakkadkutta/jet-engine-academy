@@ -495,3 +495,67 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 /* "More" sits right under the words it opens; a notice's link lines up with its words */
 .u-page .u-more{margin-top:-10px}
 .u-page .notice .link{padding:0}
+
+/* ---- round-5 design review ---- */
+/* a note that is not a verdict (a guess that missed): dashed, with an arrow to what happens */
+.u-page .ask .fb.info::before{content:"→"}
+.u-page .fb.u-own::before{content:none}
+.u-page .fb.u-own{padding-left:var(--sp-4)}
+/* the tools' small buttons, everywhere: the quiet secondary pill */
+.u-page .mini{min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:inherit;font-size:var(--fs-min);font-weight:500;cursor:pointer}
+.u-page .mini:hover{background:var(--tile)}
+.u-page .mini:disabled{color:var(--s-ink-3);cursor:default}
+.u-page .calc .chips{display:grid;gap:var(--sp-2)}
+.u-page .calc .chips .mini{font-family:var(--f-mono);text-align:left;white-space:normal;line-height:1.35;padding:var(--sp-1) var(--sp-3)}
+.u-page .item .chain .how{color:var(--s-ink);font-family:var(--f-ui)}
+.u-page .u-more{min-width:var(--ctl-h);justify-content:flex-start}
+/* a field that holds a miss: a 2 px ink border, inside and out of focus (§13) */
+.u-page input[aria-invalid="true"]{border:2px solid var(--s-ink);background:var(--tile)}
+/* a line is over: Next is the way on, so it takes the ink and Replay steps back; no accent ring (§1) */
+.u-lesson .row #next.pulse{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink);box-shadow:none;animation:none}
+.u-lesson .row #next.pulse:focus-visible{box-shadow:var(--focus-ring)}
+.u-lesson .row:has(#next.pulse) #play{background:var(--surface);color:var(--s-ink);border:var(--s-border)}
+/* the way on stays at the sheet's foot while its explanation is read: a full-width button, words end above it */
+.u-page :is(.ask,.item) > .go:not([hidden]){display:flex;width:100%;position:sticky;bottom:calc(var(--sp-3) - var(--sp-6));z-index:1;box-shadow:0 0 0 var(--sp-3) var(--go-bg,var(--sheet))}
+.u-page .ask{--go-bg:var(--surface)}
+.u-page :is(.ask,.item) > .go:not([hidden]):focus-visible{box-shadow:var(--focus-ring),0 0 0 var(--sp-3) var(--go-bg,var(--sheet))}
+/* the answer row does the same: at the sheet's foot while the problem above it is read, in its own place once it is reached */
+.u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
+/* the row covers the sheet to its last pixel */
+.u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){box-shadow:0 var(--sp-2) 0 var(--sheet)}
+.u-page .item > form.num-row.predict input{flex:1 1 5em;width:5em;min-width:0}
+.u-page .item > form.num-row.predict label{flex-basis:100%;font-size:var(--fs-min);line-height:1.4}
+.u-page .item.design form.predict .btn.primary:disabled{display:none}
+@media (max-width:599.98px){.u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4) var(--sp-3)}}
+/* labels on the stage read over the drawing's lines */
+.u-stage :is(.pic,.u-fig) svg text{paint-order:stroke;stroke:var(--halo);stroke-width:3px;stroke-linejoin:round}
+.u-stage{--halo:var(--stage)}
+/* a live model written for the sheet reads the sheet's tokens: on the stage they are the stage's */
+.u-fig{--s-ink:var(--ink);--s-ink-2:var(--ink-2);--s-ink-3:var(--ink-3);--s-line:var(--line);--tile:var(--stage-glow);--surface:var(--stage-raise);--sheet:var(--stage);--s-q-blade:var(--q-blade);--s-q-swirl:var(--q-swirl);--s-q-axial:var(--q-axial);--s-q-rel:var(--q-rel);--s-accent-text:var(--accent-text)}
+.u-fig svg.u-tri :is(.tri,.jp-tri) text:is([data-q],.w1,.w2,.c2,.k){stroke:var(--halo)}
+.u-fig svg.u-tri{overflow:visible}
+@media (min-width:600px){.u-fig svg.u-tri:has(.jp-tri){max-height:540px}}
+.u-cap p.u-fit{font-size:var(--fs-body)}
+/* the sheet's corners square off as it arrives at the bar; the peek header fades in */
+.u-sheet{transition:border-radius var(--t-sheet) var(--ease-io)}
+.u-sheet[data-snap="peek"] .u-peek{animation:u-fade var(--t-fast) var(--ease-out)}
+/* a worked chain's answer row sticks too: the chain and its open step give up their own boxes, so the row's range is the problem */
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)){display:contents}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li{list-style:none;margin:0 0 var(--sp-2);padding-left:1.4em;text-indent:-1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li > *{text-indent:0}
+.u-page .item:not(:has(.markall)) > .chain > li.blank:has(input:not(:disabled)){display:contents}
+.u-page .item:not(:has(.markall)) > .chain > li.blank > form.num-row:has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-3) var(--sp-5)}
+@media (max-width:599.98px){.u-page .item:not(:has(.markall)) > .chain > li.blank > form.num-row:has(input:not(:disabled)){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4)}}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(1) > .lab::before{content:"1. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(2) > .lab::before{content:"2. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(3) > .lab::before{content:"3. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(4) > .lab::before{content:"4. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(5) > .lab::before{content:"5. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(6) > .lab::before{content:"6. ";display:inline-block;width:1.4em}
+/* "More" sits at the end of the clamped intro's last line, so the part's work starts higher */
+.u-page section.part > .why.u-clamp:not(.u-open){margin-bottom:0;padding-right:56px}
+.u-page section.part > .why.u-clamp:not(.u-open) + .u-more{display:flex;width:max-content;margin:-33px 0 0 auto;justify-content:flex-end}
+/* the slider's steps read small to large on both sides, whatever a unit's step is */
+.u-page .item.design .slider > [data-d="-100"]{grid-area:m10}
+.u-page .item.design .slider > [data-d="100"]{grid-area:p10}
+.u-page .item.design .fbp:not(:empty){margin-top:var(--sp-3)}

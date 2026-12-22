@@ -237,7 +237,7 @@
       pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} L.</strong> It is not marked: you compare it with the answer at the end. Now move the slider and watch the real mass against the plan. The −${f(100 * STEP)} and +${f(100 * STEP)} buttons move it fast; −${STEP} and +${STEP} step it exactly.`;
       q('.model').hidden = false; draw(); rng.focus(); };
-    rng.oninput = draw;
+    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAXL, Math.max(0, +rng.value + b.dataset.d * STEP)); draw(); });
     q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = num(inp.value); fb.hidden = false;
       if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; return; }
