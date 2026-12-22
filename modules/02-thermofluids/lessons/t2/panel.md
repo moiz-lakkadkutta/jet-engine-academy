@@ -348,7 +348,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 |---|---|---|
 | 1 | fixed | Step 10 is now two steps: the bars in words, then the formula with one worked line in round numbers (95 − 75 = 20). The step 12 card says what ln, cp and R are. |
 | 2 | kit: player batch 2 | Progress display, practice.js. |
-| 3 | fixed | In our boxes: our own rounding message took the 2-figure answer. It now replaces only a real miss, and a draw where another named mistake would take it is drawn again. The Do gives the reminder first too. 0 misses in every t2 box, by the page’s own judge (test/routes.mjs). The rest is kit: player batch 2. The Review skill t1.dT marks 1,445 of 6,600 boxes as a miss. |
+| 3 | fixed | In our boxes: our own rounding message took the 2-figure answer. It now replaces only a real miss, and a draw where another named mistake would take it is drawn again. The Do gives the reminder first too. 0 misses in every t2 box, by the page’s own judge (test/routes.mjs). The rest is kit: player batch 2. The Review skill t1.dT marks about 1 box in 4 as a miss (1,494 of 6,600 in the last run). |
 | 4 | kit: player batch 2 | Sheet height for Review and Practise, unit.js. |
 | 5 | kit: player batch 2 | Pinned answer row, unit.css. |
 | 6 | kit: player batch 2 | Step name in the pinned row, unit.css. |

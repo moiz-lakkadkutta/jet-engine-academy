@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /* t2 the way a learner reaches it: the built unit page, opened at its home, then only clicks (BRIEF, "Reach every part by
    clicking from the home" and "Hidden answers must be hidden from screen readers too"):
-     QA_VIEWPORT=390|1280 node modules/02-thermofluids/lessons/t2/test/home.mjs
+     QA_VIEWPORT=390|1280 node modules/02-thermofluids/lessons/t2/test/home.mjs [folder for frames of exam depth]
    1  home → Watch: every arrowhead, pattern and clip a drawn shape uses exists once and is rendered, at every step;
    2  a question's answer is not in Chrome's accessibility tree of the picture or the board before it is given;
    3  after a wrong answer, in the Watch and in the Do, the message is in view together with the answer box;
    4  home → Do and home → exam depth open their part with its own picture on the stage. */
 import { chromium, serve, UNIT } from './serve.mjs';
 import { buildUnit } from '../../../../../tools/build-units.mjs';
+import { mkdirSync } from 'node:fs';
+const OUT = process.argv[2]; if (OUT) mkdirSync(OUT, { recursive: true }); const shoot = (p, w, t) => OUT ? p.screenshot({ path: `${OUT}/${w}-${t}.png` }) : null;
 let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
 const PAGE = 'modules/02-thermofluids/units/t2.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
 const { srv, BASE } = await serve(), b = await chromium.launch(), W = '.u-lesson .ask ';
@@ -33,5 +35,14 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
   { const [p, ctx] = await fresh(); await p.locator('a[href="#do"]').filter({ visible: true }).first().click(); await p.waitForTimeout(900); if (await p.locator('#dpred').count() === 0) await p.locator('#do .mount button').first().click();
     await p.fill('#dpred', '600'); await p.keyboard.press('Enter'); await p.waitForTimeout(500); await p.fill('#dheat', '9'); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
     const v = await seen(p, '#dheatfb', '#dheat'); ok(v[0] && v[1], `3: the Do at ${width}: after a wrong hand step, message in view ${v[0]} (${v[2]}), box ${v[1]} (${v[3]}) of ${v[4]}`); const r = await refs(p); ok(!r.length, `4: home → Do at ${width}: ${r.join('; ')}`); await ctx.close(); }
+  { const [p, ctx] = await fresh(); await p.goto(BASE + PAGE + '?mute#gate'); await p.evaluate(() => { location.hash = ''; }); await p.waitForTimeout(500); await p.evaluate(() => { location.hash = '#deep'; }); await p.waitForTimeout(1000);
+    const t = await p.innerText('#deep'), at = q => t.indexOf(q); ok(/optional/.test(t) && at('not needed to master') >= 0 && at('turns over') >= 0, `4: exam depth at ${width}: says it is optional and defines the efficiency before the first problem`);
+    const st = () => p.evaluate(() => { const s = [...document.querySelectorAll('svg.t2')].find(e => e.getClientRects().length && /^Temperature against entropy/.test(e.getAttribute('aria-label'))); if (!s) return null; const T = [...s.querySelectorAll('text')].map(t => ({ t: t.textContent, px: parseFloat(getComputedStyle(t).fontSize) * Math.hypot(t.getCTM().a, t.getCTM().b), r: t.getBoundingClientRect() })), out = [];
+      T.forEach((x, i) => { if (x.px < 13.95) out.push(`"${x.t}" is ${x.px.toFixed(1)} px`); T.slice(i + 1).forEach(y => { if (Math.min(x.r.right, y.r.right) > Math.max(x.r.left, y.r.left) && Math.min(x.r.bottom, y.r.bottom) - Math.max(x.r.top, y.r.top) > 4) out.push(`"${x.t}" on "${y.t}"`); });
+        for (const e of s.querySelectorAll('path,circle')) { if (e.closest('defs')) continue; const n = e.getTotalLength(), m = e.getScreenCTM(); for (let k = 0; k <= 200; k++) { const q = e.getPointAtLength(n * k / 200), z = new DOMPoint(q.x, q.y).matrixTransform(m); if (z.x > x.r.left && z.x < x.r.right && z.y > x.r.top + x.r.height * .2 && z.y < x.r.bottom - x.r.height * .22) { out.push(`"${x.t}" on a line`); break; } } } });
+      return { n: T.length, out: [...new Set(out)] }; });
+    const g = await st(); ok(g && g.n <= 7 && !g.out.length, `4: exam depth at ${width}: the T-s diagram: ${g ? g.n + ' labels ' + g.out.join('; ') : 'not on the page'}`);
+    await shoot(p, width, 'deep'); if (!(await p.locator('#deep .item input').count())) await p.locator('#deep .mount button').first().click(); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('#deep .item').scrollIntoView()); ok(await p.locator('#deep .item input').count() > 0 && /Keep 4 figures/.test(await p.innerText('#deep')), `4: exam depth at ${width}: the first problem opens, with the 4-figure rule`); ok(!!(await st()), `4: exam depth at ${width}: the diagram stays with the problem`); await shoot(p, width, 'deep-worked');
+    const r = await refs(p); ok(!r.length, `4: exam depth at ${width}: ${r.join('; ')}`); await ctx.close(); }
 }
 await b.close(); srv.close(); console.log(fails ? `t2 home: ${fails} failed of ${n}` : `t2 home: all ${n} passed`); process.exit(fails ? 1 : 0);

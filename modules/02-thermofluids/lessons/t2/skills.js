@@ -48,7 +48,7 @@ const fit = (p, R) => {
     const g = k => 10 ** (Math.floor(Math.log10(Math.abs(v))) - k + 1), one = i ? 0.01 * Math.abs(v) : 0, own = T.filter(t => t[1] !== ROUND);
     const free = [...[1, 2, 3].map(k => Math.round(v / g(k)) * g(k)), ...[2, 3].map(k => Math.trunc(v / g(k)) * g(k)), ...(i ? [v + one, v - one] : [])].filter(x => Math.abs(x - v) > tol && !(t => t && Math.abs(x - t[0]) < Math.abs(x - v))(K.LP.nearestTrap(x, own, tol)));
     const steals = t => free.some(x => Math.abs(x - t) <= Math.max(tol, 0.01 * Math.abs(t)) && Math.abs(x - t) < Math.abs(x - v));
-    const put = (t, must) => { const d = Math.abs(t - v); if (d <= one) return; const x = d < 2.02 * one ? v + Math.sign(t - v) * 2.02 * one : t; if (steals(x) || Math.abs(x - t) > 0.0099 * Math.abs(x)) { if (must && ![2, 3].some(k => [Math.round(v / g(k)), Math.trunc(v / g(k))].some(y => Math.abs(y * g(k) - t) < 1e-9 * Math.abs(t)))) p.bad = true; return; } if (!T.some(([y, m]) => m === ROUND && Math.abs(y - x) < 1e-9 * Math.abs(x))) T.push([x, ROUND]); };
+    const put = (t, must) => { const d = Math.abs(t - v); if (d <= one) return; const x = d < 2.02 * one ? v + Math.sign(t - v) * 2.02 * one : t; if (steals(x) || Math.abs(x - t) > 0.0099 * Math.abs(x)) { if (must && !(String(t).replace(/^[-0.]+|\D/g, '').length > 1 && [2, 3].some(k => [Math.round(v / g(k)), Math.trunc(v / g(k))].some(y => Math.abs(y * g(k) - t) < 1e-9 * Math.abs(t))))) p.bad = true; return; } if (!T.some(([y, m]) => m === ROUND && Math.abs(y - x) < 1e-9 * Math.abs(x))) T.push([x, ROUND]); };
     miss.flatMap(t => [t, rd(t, 4), rd(t, 3)]).filter(t => Math.abs(t - v) > tol).forEach(t => put(t, true)); rough.forEach(t => put(t, false));   // as typed, to 4 or 3 figures
     s.tol = tol; if (last) p.tol = tol;
   });
@@ -59,6 +59,11 @@ const clear = make => { let p; for (let i = 0; i < 400; i++) { p = make(); if (!
 const pair = (a, b) => { const d = Math.max(0, Math.min(6, 4 - Math.floor(Math.log10(Math.max(Math.abs(a), Math.abs(b)))))), F = x => (x < 0 ? '−' : '') + Math.abs(x).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); return `${F(a)} − ${b < 0 ? `(${F(b)})` : F(b)}`; };
 const neg = v => v < 0 ? `(${sig(v)})` : sig(v);
 const KEEP = 'Keep 4 figures or more in every step, and round only the answer.', IDEAL = 'Treat every gas here as an ideal gas with constant cp.';
+
+/* how far constant cp is off, worked out for the drawn problems with air’s cp as a function of temperature (LOG.md) */
+const SENSE = { comp: 'About 5 to 22 kJ/kg is lost. In truth cp grows with temperature. That would change the efficiency by up to 1.5 points, and the entropy made by up to 13 %.',
+  turb: 'About 5 to 18 kJ/kg is lost: little, because the outside air is so much colder than the gas. In truth cp changes with temperature. That would change the efficiency by up to 1.5 points, and the entropy made by up to 13 %.',
+  fan: 'About 700 to 6,700 kW is lost. In truth cp changes with temperature. That would change the efficiency by less than 1 point, and the entropy made by up to 6 %.' };
 
 S['t2.ds'] = {
   title: 'Entropy change of a gas', unit: 't2',
@@ -335,6 +340,38 @@ S['t2.derive'] = {
         hints: ['Entropy made = the gain minus the loss.'], hints1: ['Write the cold kilogram’s gain first.'],
         work: ['Gain: cp ln(Tm/T1)', 'Loss: cp ln(T2/Tm)', 'Made = gain − loss: S = cp ln(Tm/T1) − cp ln(T2/Tm)'], show: 'S = cp ln(Tm/T1) − cp ln(T2/Tm)' }
     ], o);
+  }
+};
+
+/* EXAM DEPTH, optional: one test of a real machine, from the measured values to the lost work. It does not count toward mastery
+   (index.html, DEEP). T₀ is given in °C and always far from the inlet temperature, so neither stands in for the other. */
+S['t2.exam'] = {
+  title: 'Exam question: test of a real machine', unit: 't2', depth: true,
+  intro: `Isentropic efficiency compares a real machine with a perfect one between the same two pressures. For a compressor or a fan it is the perfect rise ÷ the real rise, (T₂s − T₁) ÷ (T₂ − T₁). For a turbine it turns over: the real fall ÷ the perfect fall, (T₁ − T₂) ÷ (T₁ − T₂s). T₂s is the perfect exit temperature. ${KEEP}`,
+  gen(r, o) { const k = pv('t2.exam', ['comp', 'turb', 'fan'], o); return clear(() => S['t2.exam'].make(r, k)); },
+  make(r, k) {
+    const tb = k === 'turb', fan = k === 'fan', c = tb ? CPH : cp, T1 = tb ? span(r, 1120, 1240, 5) : fan ? span(r, 240, 262, 1) : span(r, 320, 345, 1), t0 = fan ? span(r, -58, -48, 1) : span(r, 6, 25, 1), T0 = t0 + K0, m = fan ? span(r, 200, 600, 10) : 1;
+    const pr = tb ? span(r, 1.8, 2.6, 0.05) : fan ? span(r, 1.5, 1.8, 0.01) : span(r, 1.6, 2.4, 0.05), prT = pr.toFixed(2), P = tb ? 1 / pr : pr, ex = RG / c, Ts = T1 * P ** ex, e = tb ? span(r, 0.8, 0.9, 0.01) : span(r, 0.74, 0.87, 0.01);
+    const T2 = +(tb ? T1 - (T1 - Ts) * e : T1 + (Ts - T1) / e).toFixed(1), eta = 100 * (tb ? (T1 - T2) / (T1 - Ts) : (Ts - T1) / (T2 - T1)), a = c * ln(T2 / T1), b = RG * ln(P), ds = a - b, w = m * T0 * ds / 1000, unit = fan ? 'kW' : 'kJ/kg', last = fan ? 'Lost power' : 'Lost work, per kilogram';
+    const gas = tb ? `For this hot gas, cp = ${sig(CPH, 5)} ${JK} and R = ${sig(RG, 5)} ${JK}` : airTxt;
+    const what = tb ? `Hot gas enters a turbine on test at ${sig(T1)} K and leaves at ${T2.toFixed(1)} K. The pressure going in is ${prT} times the pressure coming out.` : fan ? `An aircraft’s fan is tested in flight. It passes ${sig(m)} kg of air every second. The air enters at ${sig(T1)} K and leaves at ${T2.toFixed(1)} K, with ${prT} times the pressure.` : `The second compressor of a factory’s air supply is tested. Air enters at ${sig(T1)} K and leaves at ${T2.toFixed(1)} K, with ${prT} times the pressure.`;
+    return fit({ multi: true, ctx: `${what} The air outside is at ${t0 < 0 ? '−' : ''}${Math.abs(t0)} °C. Find how good the machine is, and how much ${fan ? 'power' : 'work'} is lost for good. Ideal gas, constant cp, total values, no heat crosses the casing. ${gas}.`,
+      givens: [...(fan ? [['mass flow ṁ', m, 'kg/s']] : []), ['T₁ in', T1, 'K'], ['T₂ out', T2, 'K', T2.toFixed(1)], [tb ? 'p₁ ÷ p₂' : 'p₂ ÷ p₁', pr, '', prT], ['outside air T₀', t0, '°C'], ['cp', c, JK], ['R', RG, JK]],
+      steps: [
+        { label: 'Perfect exit temperature T₂s', show: `T₁ × (p₂/p₁)^(R/cp) = ${sig(T1)} × ${tb ? `(1 ÷ ${prT})` : prT}^(${sig(RG, 5)} ÷ ${sig(c, 5)})`, v: Ts, unit: 'K', tol: tc(Ts),
+          traps: [[T1 * P, 'Raise the pressure ratio to the power R/cp first.'], [T1 * P ** -ex, tb ? 'That is hotter than the gas going in. In a turbine the pressure falls, so p₂ ÷ p₁ is below 1.' : 'That is colder than the air going in. Here the pressure rises, so p₂ ÷ p₁ is above 1.'], ...(tb ? [[T1 * P ** (RG / cp), 'That used the cp of cold air. This gas is hot: use the cp in the question.']] : [])] },
+        { label: 'Isentropic efficiency', show: tb ? `(T₁ − T₂) ÷ (T₁ − T₂s) = (${sig(T1)} − ${T2.toFixed(1)}) ÷ (${sig(T1)} − ${Ts.toFixed(2)}) × 100` : `(T₂s − T₁) ÷ (T₂ − T₁) = (${Ts.toFixed(2)} − ${sig(T1)}) ÷ (${T2.toFixed(1)} − ${sig(T1)}) × 100`, v: eta, unit: '%', tol: rel(eta, 0.01),
+          traps: [[1e4 / eta, tb ? 'That is the compressor’s rule, perfect ÷ real. For a turbine it turns over: the real fall ÷ the perfect fall.' : 'That is the turbine’s rule, with the two rises swapped. For a compressor or a fan: the perfect rise ÷ the real rise.'], [100 * Ts / T2, `That compares the two exit temperatures. Compare the two ${tb ? 'falls' : 'rises'}, each measured from T₁.`], [100 * (tb ? T1 - T2 : Ts - T1) / T2, `That divides by the exit temperature. Divide by the ${tb ? 'perfect fall, T₁ − T₂s' : 'real rise, T₂ − T₁'}.`], [eta / 100, 'That is the share. Multiply by 100 for %.']] },
+        { label: 'Entropy made, per kilogram', show: `cp ln(T₂/T₁) − R ln(p₂/p₁) = ${pair(a, b)}`, v: ds, unit: JK, tol: Math.max(rel(ds, 0.015), 0.3),
+          traps: [[a + b, 'The pressure term has the wrong sign. Δs = cp ln(T₂/T₁) − R ln(p₂/p₁), both out over in.'], [a, 'You left out the pressure term.'], [ds * Math.LOG10E, LOG10], ...(tb ? [[cp * ln(T2 / T1) - b, 'That used the cp of cold air. This gas is hot: use the cp in the question.']] : [])] },
+        { label: last, show: `${fan ? `${sig(m)} kg/s × ` : ''}(${t0 < 0 ? '−' : ''}${Math.abs(t0)} + 273.15) K × ${sig(ds)} ÷ 1,000`, v: w, unit, tol: rel(w, 0.02) }],
+      ask: last, ans: w, unit, tol: rel(w, 0.02),
+      traps: [[m * t0 * ds / 1000, 'T₀ must be in kelvin: add 273.15.'], [m * T1 * ds / 1000, 'That used the temperature going in. Lost work uses the outside temperature T₀.'], [m * c * (T2 - Ts) / 1000, `That is the ${tb ? 'work missing beside a perfect turbine' : 'extra work beside a perfect machine'}. Part of it is still useful heat. The lost work is T₀ × the entropy made.`], [m * c * Math.abs(T2 - T1) / 1000, 'That is all the work of the machine. The lost work is T₀ × the entropy made.'], [m * ds, 'Multiply by the outside temperature as well.'], ...(fan ? [[w / m, 'That is for one kilogram. Multiply by the mass flow.']] : [])],
+      hints: [`T₂s = T₁ × (p₂/p₁)^(R/cp).${tb ? ' Here p₂ ÷ p₁ is 1 ÷ the ratio in the question.' : ''} Then compare the ${tb ? 'falls: real ÷ perfect' : 'rises: perfect ÷ real'}.`, 'No heat crosses, so all of Δs is entropy made: cp ln(T₂/T₁) − R ln(p₂/p₁). Lost work = T₀ × that, with T₀ in kelvin.'],
+      sense: `The real machine leaves the ${tb ? 'gas' : 'air'} hotter than the perfect one, so entropy was made. ${SENSE[k]}` },
+      q => { const p = [q(P ** q(ex)), q(Math.exp(q(q(ex) * q(ln(P)))))], Z = [...p.map(x => T1 * x), ...(tb ? [T1 / q(pr ** q(ex))] : [])], z = Z.map(q), B = q(RG * q(ln(P)));
+        const D = [q(c * q(ln(T2 / T1))) - B, q(c * q(ln(q(T2 / T1)))) - B, ...z.map(x => c * ln(T2 / x))], K = [T0, q(T0), q(t0 + 273)];   // the last way: 2s has the entropy of 1 and the pressure of 2
+        return [Z, z.map(x => 100 * (tb ? q(T1 - T2) / q(T1 - x) : q(x - T1) / q(T2 - T1))), D, D.map(q).flatMap(d => K.flatMap(t => [m * q(t * d / 1000), q(m * d) * t / 1000]))]; });
   }
 };
 

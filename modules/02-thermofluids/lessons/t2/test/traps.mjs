@@ -30,6 +30,7 @@ const second = {
   't2.ceiling:3': p => { const [q, h, c] = G(p); return q - q * (h - c) / h; }, 't2.ceiling:4': p => { const [, , h, c] = G(p); return 100 * (h - c) / h; },
   't2.lost:0': p => { const [m, s, t] = G(p); return m * s * t / 1e3; }, 't2.lost:1': p => { const [m, a, b, t, r] = G(p); return m * r * t * (Math.log(a) - Math.log(b)) / 1e3; },
   't2.lost:2': p => { const [q, h, c, t] = G(p); return q * t * (h - c) / (h * c); }, 't2.lost:3': p => { const [m, a, b, x, t, c] = G(p); return m * c * t * Math.log(x * x / (a * b)) / 1e3; } };
+for (const i of [0, 1, 2]) second['t2.exam:' + i] = p => { const g = G(p), m = i === 2 ? g.shift() : 1, [a, b, r, t, c, R] = g; return m * t * (c * Math.log(b) - c * Math.log(a) - (i === 1 ? -1 : 1) * R * Math.log(r)) / 1e3; };
 for (const i of [0, 1, 2, 3]) second['t2.heat:' + i] = p => { const [q, h, c] = G(p), W = p.givens[0][2] === 'kW' ? q * 1000 : q; return W * (h - c) / (h * c); };
 const stepTol = s => s.tol ? s.tol : s.tol4 ? 6e-4 : Math.max(Math.abs(s.v) * 0.01, 1e-9), num = s => +s.replace(/,/g, '');
 for (const [id, k] of Object.entries(ctx.JetSkills)) {

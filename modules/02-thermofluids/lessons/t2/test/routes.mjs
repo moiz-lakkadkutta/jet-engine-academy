@@ -36,7 +36,11 @@ const heat = (g, q) => { const [Q, h, l] = g; return { s: [[q(Q / h), q(Q / q(h)
 const work = (g, q) => { const [Q, h, l] = g, x = q(l / h), y = q(q(l) / q(h)); return { s: [[q(1 - x), q(1 - y), q((h - l) / h)]], a: { share: Q * q(1 - x), 'kelvin rounded': Q * q(1 - y), 'Q − Qc': Q - q(Q * x), '(Th − Tc)/Th': Q * q((h - l) / h) } }; };
 const least = (g, q) => { const [Q, h, l] = g, x = q(l / h); return { s: [[x, q(q(l) / q(h))]], a: { 'Q Tc/Th': Q * x, 'Q/Th × Tc': q(Q / h) * l, 'Q − W': Q - q(Q * q(1 - x)) } }; };
 const pct = (g, q) => { const [h, l] = g.slice(-2), x = q(l / h); return { s: [g.length === 4 ? [100 * q(g[1] / g[0])] : [100 * x]], a: { '1 − ratio': 100 * (1 - x), 'difference over hot': 100 * q((h - l) / h) } }; };
+const exam = i => (g, q) => { const m = i === 2 ? g[0] : 1, [T1, T2, pr, T0, c, R] = g.slice(i === 2 ? 1 : 0), P = i === 1 ? 1 / pr : pr, z = [q(T1 * q(P ** q(R / c))), q(T1 * q(Math.exp(q(q(R / c) * q(ln(P)))))), ...(i === 1 ? [q(T1 / q(pr ** q(R / c)))] : [])], B = q(R * q(ln(P)));
+  const n = z.map(x => i === 1 ? 100 * q(T1 - T2) / q(T1 - x) : 100 * q(x - T1) / q(T2 - T1)), d = [q(c * q(ln(T2 / T1))) - B, q(c * q(ln(q(T2 / T1)))) - B, ...z.map(x => c * ln(T2 / x))];
+  return { s: [z, n, d], a: Object.fromEntries(d.flatMap((x, j) => [[`Δs route ${j + 1}, per kg`, m * q(T0 * q(x) / 1e3)], [`Δs route ${j + 1}, flow first`, q(m * q(x)) * T0 / 1e3]])) }; };
 const ROUTES = {
+  't2.exam': [0, 1, 2].map(exam),
   't2.ds': [two, two, (g, q) => { const [a, b, , R] = g; return { s: [[q(ln(b / a)), q(ln(q(b / a)))]], a: { '−R ln(p₂/p₁)': -R * q(ln(b / a)), 'ratio first': R * q(ln(q(a / b))), 'inverse ratio first': -R * q(ln(q(b / a))) } }; },
     (g, q) => { const [a, b, cp] = g; return { s: [[q(ln(b / a)), q(ln(q(b / a)))]], a: { 'cp ln': -cp * q(ln(b / a)), 'ratio first': cp * q(ln(q(a / b))), inverse: -cp * q(ln(q(b / a))) } }; }, two],
   't2.perfect': [up, turbo, dn, dn, real], 't2.heat': [heat, heat, heat, heat], 't2.ceiling': [work, work, pct, least, pct],
