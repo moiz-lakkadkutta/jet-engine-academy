@@ -249,4 +249,14 @@ S['c1.derive'] = {
 for (const id of ['c1.two']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
 
 K.add(S);
+/* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Owner OK pending. One route per line, from the
+   problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
+   a free note and a named slip always come first. */
+const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
+const soft = (vs, ans, tol) => [...new Set(vs.flatMap(v => [v, f(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
+const WAYS = {
+  'c1.two': ([W, B, far, V0, Vb, Vc]) => { const c = f(W / (1 + B)), b = f(W - c), j = f(c * (1 + far)), wf = f(far * c), D = f(kN(W * V0));
+    return [f(kN(b * Vb + j * Vc)) - D, f(kN(b * Vb)) + f(kN(j * Vc)) - D, f(kN(f(W * B / (1 + B)) * Vb)) + f(kN(f(c + wf) * Vc)) - D, f(kN(b * (Vb - V0))) + f(kN(c * (Vc - V0))) + f(kN(wf * Vc)), f(kN(b * (Vb - V0))) + f(kN(j * Vc - c * V0))]; }
+};
+for (const id of new Set(Object.keys(WAYS).map(v => v.split(':')[0]))) { const s = window.JetSkills[id], gen = s.gen; s.gen = (r, o) => { const p = gen(r, o), way = WAYS[p.variant] || WAYS[id]; if (way) p.traps = [...p.traps, ...soft(way(p.givens.map(g => g[1]), p), p.ans, p.tol)]; return p; }; }
 })();
