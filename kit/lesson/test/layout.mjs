@@ -126,7 +126,23 @@ async function steps(u, w, h) {
   ok(!quiet.length, `${tag} L6: a caption with more to read shows a mark of 10 px or more (${longN} long; ${quiet.slice(0, 5).join('; ')})`);
   ok(!twice.size, `${tag} L6: no id is used twice (${[...twice].join('; ')})`); await ctx.close();
 }
-const W = 3, more = units.flatMap(u => [() => focus(u), () => focus(u, true), () => calculator(u), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
+/* L2: a picture in the phone's strip above the question has room for its labels; one that has not leaves the sheet at full height,
+   and the handle then shows it large. Every problem Practise and Review open with, and the first of each skill */
+async function strip(u) {
+  const tag = `${u.unit} 390x844:`, ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true }), pg = await ctx.newPage(), bad = [], seen = []; await ctx.route(/^(https?|wss?):/, r => r.abort());
+  const look = async at => { const r = await pg.evaluate(() => { const sh = document.querySelector('.u-sheet'), top = sh.getBoundingClientRect().top, s = document.querySelector('#u-stage .u-fig svg'), nopic = document.body.classList.contains('u-nopic'); if (!s || nopic) return { snap: sh.dataset.snap, own: false };
+      const T = [...s.querySelectorAll('text')].filter(t => t.textContent.trim() && t.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(t => { const r = t.getBoundingClientRect(); return { w: t.textContent.trim(), l: r.left + 1, r: r.right - 1, t: r.top + r.height * .22, b: r.bottom - r.height * .22 }; }), hit = new Set();
+      for (const e of s.querySelectorAll('line,path,polyline')) { if (e.closest('defs') || getComputedStyle(e).stroke === 'none' || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue; const n = e.getTotalLength(), m = e.getScreenCTM(); for (let d = 0; d <= n; d += Math.max(.5, n / 300)) { const p = e.getPointAtLength(d).matrixTransform(m), h = T.find(t => p.x > t.l && p.x < t.r && p.y > t.t && p.y < t.b); if (h) hit.add(h.w); } }
+      return { snap: sh.dataset.snap, own: true, top: Math.round(top), hit: [...hit] }; }); seen.push(`${at} ${r.snap}`); if (r.own && r.snap === 'half' && r.hit.length) bad.push(`${at}: ${r.hit.join(', ')}`); return r; };
+  let full = null;
+  for (const h of ['#practise', '#review']) { await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + h); await pg.waitForTimeout(450); const go = pg.locator('.u-part:not([hidden]) .mount > button'); if (await go.count() && await go.first().isVisible()) { await go.first().click(); await pg.waitForTimeout(350); } if (!await pg.locator(`.u-part[data-part="${h.slice(1)}"] .item`).count()) continue; const r = await look(h); if (r.own && r.snap === 'full') full = full || h;
+    if (h === '#practise') { const J = pg.locator('.u-part[data-part="practise"] button[data-s]'), n = await J.count(); ok(n > 1, `${tag} L2: every skill is looked at (${n})`); for (let i = 1; i < n; i++) { await J.nth(i).evaluate(e => e.click()); await pg.waitForTimeout(350); await look(`skill ${i + 1}`); } } }
+  if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-strip-review.png` });
+  ok(!bad.length, `${tag} L2: no label touches a line in the strip above a question (${bad.join('; ') || seen.join(', ')})`);
+  if (full) { await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + full); await pg.waitForTimeout(450); await pg.locator('#u-handle').click(); await pg.waitForTimeout(300); const r = await pg.evaluate(() => innerHeight - document.querySelector('.u-sheet').getBoundingClientRect().height); ok(Math.abs(r - 422) < 3, `${tag} L2: the handle then shows the picture at half the window (${Math.round(r)} px)`); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-strip-pulled.png` }); }
+  await ctx.close();
+}
+const W = 3, more = units.flatMap(u => [() => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
 await Promise.all(Array.from({ length: W }, async () => { while (jobs.length) await run(jobs.shift()); }));
 for (const u of units) more.push(() => keyboard(u));
 await Promise.all(Array.from({ length: W }, async () => { while (more.length) await more.shift()(); }));
