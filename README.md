@@ -6,6 +6,10 @@ Learn how jet engines work, from your first sum to PhD research, by following on
 
 It's free, runs in your browser and needs no account or install.
 
+[![Watch the 55-second film: go through a jet engine as the air](docs/film/poster.jpg)](https://moiz-lakkadkutta.github.io/jet-engine-academy/docs/film/breathe-in-16x9.mp4)
+
+**Watch the film** (55 seconds, sound on): [wide](https://moiz-lakkadkutta.github.io/jet-engine-academy/docs/film/breathe-in-16x9.mp4) · [vertical, for phones](https://moiz-lakkadkutta.github.io/jet-engine-academy/docs/film/breathe-in-9x16.mp4)
+
 ---
 
 ## Your first 10 minutes
