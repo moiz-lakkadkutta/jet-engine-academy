@@ -122,6 +122,13 @@ html.theme-dark .card,html:not(.theme-light) .card{}
 /* storage off: one dismissible line at the top of the lesson sheet (DESIGN.md) */
 .stoff{display:flex;align-items:center;gap:8px;flex:none;margin:0 0 10px;padding:0 0 0 14px;border-radius:12px;background:var(--tile);border:1px solid var(--s-line);font:500 14px/20px var(--f-ui);color:var(--s-ink-2);pointer-events:auto}
 .card>.stoff{margin:10px 12px 0}
+/* while it shows, the whole card scrolls under a pinned footer, so the line never pushes Next or the lesson out; the tuck button moves below it */
+#lesson:has(>.stoff){overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--s-line) transparent}
+#lesson:has(>.stoff)>.lbody{flex:1 0 auto;overflow:visible}
+#lesson:has(>.stoff)>.lfoot{position:sticky;bottom:0;z-index:2}
+@media (max-height:500px){#lesson:has(>.stoff)>.lfoot{position:static}}   /* landscape phone: the card is about 114 px high, so the footer scrolls too */
+#app.wide #lesson.trying:not(.tucked):has(>.stoff) .tuckBtn{top:68px}
+#lesson.tucked>.stoff{display:none}
 .stoff span{flex:1}
 .stoffX{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--s-ink-2)}
 .stoffX:hover{color:var(--s-ink)}
@@ -2728,7 +2735,7 @@ function storeNote() {
   n.innerHTML = `<span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" class="stoffX" aria-label="Dismiss"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   const put = () => { if (c.childElementCount && c.firstElementChild !== n) c.prepend(n); };
   const mo = new MutationObserver(put); mo.observe(c, { childList: true }); put();
-  n.querySelector('button').onclick = () => { mo.disconnect(); n.remove(); const f = [...c.querySelectorAll('.btn-p,button')].find(e => e.offsetParent && !e.disabled); if (f) f.focus(); };
+  n.querySelector('button').onclick = () => { mo.disconnect(); n.remove(); const f = [...c.querySelectorAll('.btn-p,button')].find(e => e.offsetParent && !e.disabled); c.scrollTop = 0; if (f) f.focus({ preventScroll: true }); };
 }
 const LABEL_SETS = {
   b2: [['flame', 'flame about 2,400 °C'], ['ngv', 'turbine entry 1,600 °C'], ['exit', 'vane metal melts about 1,300 °C']],
@@ -2811,7 +2818,7 @@ function openConcept(id, part) {
   $$('.tabs button', c).forEach((b, i) => { const on = b.dataset.p === part; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; b.classList.toggle('seen', ST.seen[id].includes(b.dataset.p) && !on); b.classList.toggle('nxt', i === pi + 1); b.classList.toggle('past', i < pi); });
   $('.tabs', c).style.setProperty('--prog', (pi / (B.PARTS.length - 1)).toFixed(3));
   fitTabs();
-  const body = $('.lbody', c); body.innerHTML = ''; body.scrollTop = 0; c.classList.remove('scrolled');
+  const body = $('.lbody', c); body.innerHTML = ''; body.scrollTop = c.scrollTop = 0; c.classList.remove('scrolled');
   if (!body.dataset.sc) { body.dataset.sc = 1; body.addEventListener('scroll', () => { if (B.layout === 'wide') return; const y = body.scrollTop; if (y > 48 && !c.classList.contains('scrolled')) c.classList.add('scrolled'); else if (y < 2 && c.classList.contains('scrolled')) c.classList.remove('scrolled'); }, { passive: true }); }
   closeBench();
   B.guard(() => PARTS_R[part](body, L), body, id + ' ' + part);

@@ -44,6 +44,12 @@
 /* storage off: one dismissible line at the top of the lesson sheet (DESIGN.md) */
 .stoff{display:flex;align-items:center;gap:8px;flex:none;margin:0 0 10px;padding:0 0 0 14px;border-radius:12px;background:var(--stage-raise);border:1px solid var(--line);font:500 14px/20px var(--f-ui);color:var(--ink-2);pointer-events:auto}
 .phone .stoff{margin:0 12px 8px}
+#top>.stoff{flex:0 1 624px;min-width:0;margin:0 16px}
+#top:has(>.stoff)>:not(.stoff){flex-shrink:0}
+.pane #top>.stoff{line-height:18px;gap:4px;padding-left:12px}
+.pane #cap:has(>.stoff){max-height:calc(62vh - 40px);pointer-events:none}
+.pane #cap:has(>.stoff)>*{pointer-events:auto}
+.pane #cap>.stoff{margin-right:64px}   /* clear of the Reset view and lever column */
 .stoff span{flex:1}
 .stoffX{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2)}
 .stoffX:hover{color:var(--ink)}
@@ -452,6 +458,7 @@ function benchOvf() { const B = $('#bench'), bb = $('#bb'); if (!B || !bb) retur
 function computeLayout() {
 const a = $('#app'), Wd = a.clientWidth || innerWidth, Hd = a.clientHeight || innerHeight; LAY.W = Wd; LAY.H = Hd;
 const cls = Wd < 600 ? 'phone' : Wd < 1100 ? 'pane' : 'wide'; if (cls !== LAY.cls || !a.classList.contains(cls)) { a.classList.remove('phone', 'pane', 'wide'); a.classList.add(cls); LAY.cls = cls; placeRail(); }
+const nt = $('.stoff'); if (nt) { const top = Wd >= 820, host = $(top ? '#top' : '#cap'); if (nt.parentNode !== host) host.insertBefore(nt, top ? $('.top-r', host) : $('#capscroll')); }
 S.layout = cls; const sheetOpen = !!S.sheet, bm = benchMode(), lev = leverOn(); a.classList.toggle('bench-on', !!bm); a.classList.toggle('see-eng', !!S.seeEngine); a.classList.toggle('lever-on', lev);
 const capR = $('#cap').getBoundingClientRect();
 let s;
@@ -594,7 +601,7 @@ const MAINACT = /^(Fire|Release the blade|Finish inspection|Build and test|Next 
 let pinMO = null;
 function pinToy() { const F = $('#capfb'); F.innerHTML = ''; if (!TOYCTX) return; const pin = () => { const st = TOYCTX && TOYCTX.strip; if (!st) return; const f = st.querySelector(':scope > .fb') || st.querySelector('.fb:not(details .fb)'); if (f && f.parentNode !== F) { F.innerHTML = ''; F.appendChild(f); } $$('.acts', st).forEach(a => { if ($$('button', a).some(b => MAINACT.test(b.textContent.trim()))) a.classList.add('pin'); }); };
 pin(); if (pinMO) pinMO.disconnect(); if ('MutationObserver' in W_) { pinMO = new MutationObserver(() => { clearTimeout(pinMO.t); pinMO.t = setTimeout(() => { pin(); capMore(); if (LAY.cls === 'phone') sizeSheet(); }, 30); }); pinMO.observe($('#capin'), { childList: true, subtree: true }); } }
-function sizeSheet() { if (LAY.cls !== 'phone') return; const a = $('#app'), cap = $('#cap'); let hh; if (S.stage === 'stop' && S.beat === 3) { const need = 22 + $('#capin').scrollHeight + 22 + $('#capfb').offsetHeight + $('#capnav').offsetHeight + 4; hh = Math.min(innerHeight * (benchMode() && benchMode() !== 'inset' ? .5 : .6), Math.max(innerHeight * .4, need)); } else if (S.stage !== 'stop' && !S.pg) { const need = 22 + $('#capin').scrollHeight + 22 + $('#railslot').offsetHeight + $('#capnav').offsetHeight + 8; hh = Math.min(innerHeight * .6, Math.max(innerHeight * .4, need)); } else hh = innerHeight * .6; cap.style.transition = 'none'; a.style.setProperty('--sheetH', Math.round(hh) + 'px'); void cap.offsetHeight; requestAnimationFrame(() => { cap.style.transition = ''; }); }
+function sizeSheet() { if (LAY.cls !== 'phone') return; const a = $('#app'), cap = $('#cap'); let hh; if (S.stage === 'stop' && S.beat === 3) { const need = 22 + $('#capin').scrollHeight + 22 + $('#capfb').offsetHeight + $('#capnav').offsetHeight + 4; hh = Math.min(innerHeight * (benchMode() && benchMode() !== 'inset' ? .5 : .6), Math.max(innerHeight * .4, need)); } else if (S.stage !== 'stop' && !S.pg) { const need = 22 + $('#capin').scrollHeight + 22 + $('#railslot').offsetHeight + $('#capnav').offsetHeight + 8; hh = Math.min(innerHeight * .6, Math.max(innerHeight * .4, need)); } else hh = innerHeight * .6; const nt = $('.stoff'); if (nt) hh += nt.offsetHeight + 8; cap.style.transition = 'none'; a.style.setProperty('--sheetH', Math.round(hh) + 'px'); void cap.offsetHeight; requestAnimationFrame(() => { cap.style.transition = ''; }); }
 function safetyBlock(c) { const s = c.safety || CMAP.o14.safety, d = h('div', { class: 'safety' }); d.innerHTML = `<h3>${ico('warn')}Before anything else</h3>` + s.map(l => l.startsWith('- ') ? `<li>${md(l.slice(2))}</li>` : `<p>${md(l)}</p>`).join('').replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>'); return d; }
 function jumpPart(k) { const g = S.pg; if (!g) return; const bi = S.pgDef.blocks.findIndex(x => x.pt === k); const pi = g.pages.findIndex(([a, b]) => bi >= a && bi < b); if (pi >= 0) showPage(pi); }
 function showPart(i) {
@@ -2047,7 +2054,7 @@ tryIt();
 function boot() {
 applyTheme(); const R = D_.documentElement; if (S.reducedMotion) R.classList.add('rm'); if (HASH.debug) R.classList.add('debug');
 if (matchMedia) { const mq = matchMedia('(prefers-reduced-motion: reduce)'); mq.addEventListener && mq.addEventListener('change', e => { S.reducedMotion = e.matches || !!HASH.rm; R.classList.toggle('rm', S.reducedMotion); }); }
-if (!store.ok) {   /* storage off: everything still works for this visit; say so once, at the top of the caption */
+if (!store.ok) {   /* storage off: everything still works for this visit; say so once, in the top bar, or at the top of the sheet on narrow screens (computeLayout places it) */
 const n = h('div', { class: 'stoff', role: 'status', html: `<span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" class="stoffX" aria-label="Dismiss">${ico('close')}</button>` });
 $('#cap').insertBefore(n, $('#capscroll')); n.querySelector('button').onclick = () => { n.remove(); computeLayout(); fillCaption(); const f = $('#prim') || $('#capin button'); if (f) f.focus(); };
 }

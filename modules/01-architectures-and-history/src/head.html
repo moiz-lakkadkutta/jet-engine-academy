@@ -718,8 +718,14 @@ mark{background:#ff4f0033;color:inherit;border-radius:3px;padding:0 2px}
 /* storage off: one dismissible line at the top of the lesson sheet (DESIGN.md) */
 .stoff{display:flex;align-items:center;gap:8px;flex:none;margin:0 0 10px;padding:0 0 0 14px;border-radius:12px;background:var(--stage-raise);border:1px solid var(--line);font:500 14px/20px var(--f-ui);color:var(--ink-2);pointer-events:auto}
 .phone .stoff{margin:0 12px 8px}
-/* the notice takes 56 px: on a short window the lesson scrolls under it, so the Try-it card never covers the step dots or Next */
-.wide #cap:has(>.stoff) .capbody,.pane #cap:has(>.stoff) .capbody{overflow:auto}
+/* it sits in the empty middle of the top bar, so it takes no room from the lesson; on narrow screens it heads the sheet, which grows by the same height */
+#top>.stoff{flex:0 1 624px;min-width:0;margin:0 16px}
+#top:has(>.stoff)>:not(.stoff){flex-shrink:0}
+.pane #top>.stoff{line-height:18px;gap:4px;padding-left:12px}
+.stoff[hidden]{display:none}
+.pane #cap:has(>.stoff:not([hidden])){max-height:calc(31vh + 56px)}
+.pane #cap.lescap:has(>.stoff:not([hidden])){max-height:calc(min(56vh,520px) + 56px)}
+.pane #cap:has(>.stoff) .capbody{overflow:auto}
 .stoff span{flex:1}
 .stoffX{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2)}
 .stoffX:hover{color:var(--ink)}

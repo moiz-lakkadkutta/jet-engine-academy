@@ -80,7 +80,13 @@ function capLesson() {
 }
 /* fit the caption without a scroll box: collapse the story first, then compact the numbers, then the title.
    The Try-it card is never hidden. On a phone the sheet may grow (up to 66% of the height) to keep it whole. */
+/* fit as if the storage-off notice were not there, so it never costs the lesson a line; then give it its room */
 function fitCaption() {
+  const nt = $('#cap>.stoff'); if (nt) nt.hidden = true;
+  fitCap();
+  if (nt) { nt.hidden = false; computeLayout(); positionCtx(); }
+}
+function fitCap() {
   const cap = $('#cap'), cb = $('#capbody'); if (!cap || !cb) return;
   const lv = ['f1', 'f2', 'f3', 'f4', 'f5'];
   cap.classList.remove(...lv);
@@ -94,10 +100,10 @@ function fitCaption() {
     for (let k = 0; k < 2 && over(); k++) { cap.classList.add(lv[k]); clampTest(); }
     if (over()) cap.classList.add('f3');
     let tries = 0;
-    while (over() && tries < 8) { tries++; APP.sheetGrow = Math.min(.7 * LAY.H, LAY.sheetH + (cb.scrollHeight - cb.clientHeight) + 6) - LAY.sheetBase; computeLayout(); if (LAY.sheetH >= .7 * LAY.H - 1) break; }
+    while (over() && tries < 8) { tries++; APP.sheetGrow = Math.min(LAY.sheetMax, LAY.sheetH + (cb.scrollHeight - cb.clientHeight) + 6) - LAY.sheetBase; computeLayout(); if (LAY.sheetH >= LAY.sheetMax - 1) break; }
     if (over()) {   /* f5 hides the story: shrink the sheet back to the smallest height that still holds the rest */
       cap.classList.add('f5'); APP.sheetGrow = 0; computeLayout(); tries = 0;
-      while (over() && tries < 8) { tries++; APP.sheetGrow = Math.min(.7 * LAY.H, LAY.sheetH + (cb.scrollHeight - cb.clientHeight) + 6) - LAY.sheetBase; computeLayout(); if (LAY.sheetH >= .7 * LAY.H - 1) break; }
+      while (over() && tries < 8) { tries++; APP.sheetGrow = Math.min(LAY.sheetMax, LAY.sheetH + (cb.scrollHeight - cb.clientHeight) + 6) - LAY.sheetBase; computeLayout(); if (LAY.sheetH >= LAY.sheetMax - 1) break; }
     }
     clampTest(); void cap.offsetHeight; cap.classList.remove('fitting');
     if (APP.sheetGrowLast !== APP.sheetGrow) { APP.sheetGrowLast = APP.sheetGrow; computeSafe(); }
@@ -192,6 +198,7 @@ function positionCtx() {
   let x = clamp(rail.left - app.left + hx, 90, LAY.W - 90);
   if (S.rail === 'time') x = LAY.cls === 'phone' ? (c.offsetWidth || 110) / 2 + 12 : LAY.W - (c.offsetWidth || 130) / 2 - 16;   /* round 2: a fixed home, clear of the handle's label */
   let y = rail.top - app.top - 44 - 4;
+  if (LAY.cls === 'phone' && $('#cap>.stoff')) y = LAY.H - LAY.sheetH - 30;   /* the notice sits between the sheet's edge and the rail: stay above the sheet */
   /* never over the peak label: step to its side, or above it */
   const pb = RAIL.pkBox, cw = c.offsetWidth || 160;
   if (pb && LAY.cls !== 'phone' && !$('#app').classList.contains('no-chart')) {
