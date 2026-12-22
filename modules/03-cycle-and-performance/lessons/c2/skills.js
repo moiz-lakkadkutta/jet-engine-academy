@@ -261,7 +261,7 @@ S['c2.derive'] = {
 /* Rounding along the way (the course's one rule): full and 4-figure in-between values are always accepted, by every taught route, and so
    is the result typed to 3 figures. 3-figure in-between values are accepted too, unless that would bring a trap inside 1.5 times the
    tolerance (where the runtime throws the problem away): then the tolerance stays and that miss gets its own message. */
-const KEEP = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', figs = n => v => v ? +v.toPrecision(n) : 0;
+const KEEP = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', figs = n => v => v ? +v.toPrecision(n) : 0;
 const least = o => Math.max(o.tol || Math.abs(o.ans ?? o.v) * 0.01, s3(o.ans ?? o.v) * 1.001);   // never tighter than 3 figures, in the answer and in every guided box
 const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [v, figs(4)(v), figs(3)(v), figs(3)(figs(4)(v))]), off = vs => Math.max(...vs.map(v => Math.abs(v - ans))) * 1.0001;
   const base = Math.max(least(o), off(typed(o.via(v => v))), off(typed(o.via(figs(4))))), v3 = typed(o.via(figs(3))), wide = Math.max(base, off(v3));

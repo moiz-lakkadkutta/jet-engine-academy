@@ -599,7 +599,7 @@ K.add(S);
 /* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the
    problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
    a free note and a named slip always come first. */
-const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
+const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
 const soft = (vs, ans, tol) => [...new Set(vs.flatMap(v => [v, f(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
 const WAYS = {
   'm1.pr': (g, p) => { const ex = g[g.length - 1], c = g[g.length - 2], eta = g[g.length - 3], meas = p.variant === 'm1.pr:1', ep = p.variant === 'm1.pr:2', T = meas ? g[0] : g[1], d = f(meas ? g[1] - g[0] : g[0] * 1000 / c), end = v => ep ? g[2] * f(v) : v, T2 = f(T + eta * d);
