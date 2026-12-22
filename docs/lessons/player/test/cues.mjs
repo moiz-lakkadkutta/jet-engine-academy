@@ -781,6 +781,14 @@ for (const n of [4, 7]) {
   for (const [ans, typed, traps, want] of [[57.4, '56', [[56.1, 'A slip.']], /A slip/], [173, '100', [], /Not yet/], [44.9, '46', [], /Not yet/], [0.8462, '0.8508', [[0.8508, 'A slip.']], /A slip/], [0.7068, '0.7000', [[0.69999, 'λ left out.']], /λ left out/]]) { await play(num(ans, { traps, tol: 1e-5 }), 2); const f = await say(typed); ok(`j2: ${typed} for ${ans} is still marked (${want.source})`, f.bad && want.test(f.t), f.t); }
   /* a right value that only lacks its zero costs nothing, however often */
   { await play({ ...num(0.54), steps: [{ label: 'First', show: 'x', v: 0.38004, unit: 'K' }, { label: 'Last', show: 'y', v: 0.54004, unit: 'kJ/kg' }], ans: 0.54004, tol: 0.002 }, 1); let f = await say('0.38', step(0)); ok('j2: 0.38 for 0.380 is the free reminder', few(f, 2), f.t); await say('0.380', step(0)); f = await say('0.54', step(1)); ok('j2: a second missing zero is still not counted', few(f, 2) && !/second close note/.test(f.t), f.t); f = await say('0.540', step(1)); ok('j2: and the answer is still clean', f.over && !/does not count as clean/.test(f.t) && /Clean/.test(f.t), f.t); }
+  /* J1: the formula box is filled with the question's own keys alone */
+  { await play({ ctx: 'Write the work using cp, T₂ and T₃.', ask: 'w =', expr: 'cp*(T3 - T2)', vars: { T3: [600, 900], cp: [900, 1200], T2: [250, 400] }, traps: [['cp*(T2 - T3)', 'Swapped.']], work: ['w = cp(T₃ − T₂)'] }, 2);
+    ok('j1: the keys are cp, T₂, T₃, then the signs', (await page.$$eval('.symkeys button', b => b.map(x => x.textContent).join(' '))) === 'cp T₂ T₃ π + − × ÷ ( ) ^ ² √');
+    ok('j1: every key has a spoken name, and T₂ is read as T 2', await page.$$eval('.symkeys button', b => b.every(x => x.getAttribute('aria-label')) && b[1].getAttribute('aria-label') === 'T 2'));
+    for (const k of ['cp', '×', '(', 'T₃', '−', 'T₂', ')']) await page.click(`.symkeys [data-sym="${k}"]`);
+    const typed = await page.inputValue('form.final input'); await page.click('form.final button[type=submit]'); await page.waitForTimeout(30); ok('j1: the answer typed with the keys alone is right', typed === 'cp×(T₃−T₂)' && /^Right/.test(await page.$eval('.item .fb', e => e.textContent.trim())), typed);
+    await play({ ctx: 'Write the work using cp, T₂ and T₃.', ask: 'w =', expr: 'cp*(T3 - T2)', vars: { T3: [600, 900], cp: [900, 1200], T2: [250, 400] }, traps: [['cp*(T2 - T3)', 'Swapped.']], work: ['w = cp(T₃ − T₂)'] }, 2);
+    let f = await say('cp*(t2 - t3)'); ok('j1: a slip in small letters is that slip', f.bad && /Swapped/.test(f.t), f.t); f = await say('cp*(t3 - t2)'); ok('j1: small t₂ and t₃ are read as T₂ and T₃', f.over && /^Right/.test(f.t), f.t); }
   ok('j: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close(); }
 
