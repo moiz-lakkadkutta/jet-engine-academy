@@ -12,7 +12,7 @@ Decisions beyond the brief:
 - Take-off and cruise TSFC are compared once, as the question whose right answer is “nothing about better or worse”. Practice repeats it beside a fair comparison.
 - The simple model gives 15.2 where ESN 011 reads 15.36. Step 11's answer, “Going further” and the sources say so and say why.
 - TSFC on the unit's boards is in g/(kN·s); the pound unit appears in one Watch step and two practice types.
-- The keep-4-figures message follows the new course rule (`fair`, `NEVER`, `blamed`, the same code as c2). No c4 problem needs the message today: 22,400 problems, 0 with it, 0 free notes lost before and after. With the message forced on for every problem, the old code lost 306 free notes; the new code loses 0, blames 0 on a slip, and of 173 3-figure misses tells 142 and leaves 31 untold (`test/marking.mjs`).
+- There is no “keep 4 figures” message. c4's tolerances take 3-figure working by every taught route, exam depth too, and a draw where they could not is drawn again. `test/routes.mjs` tries the routes; `test/marking.mjs` fails if any problem carries the message.
 - Merged lane/p2a 65daa5c (the final player of #67). The player hides unanswered answers itself, so c4 has no rule of its own; Chrome's raw tree holds none of the 7 before the answer and all 7 after it, on the built page at 390 and 1280 (`test/hidden.mjs`).
 - One phone drawing (`picNarrow`) is left, for step 3; the other steps have one drawing for every screen (panel #2).
 - Merged lane/p2a 5815e72 (the player moved to `kit/lesson/`); four paths in c4 changed. Gate counts for the final commit are in the build agent's report.
@@ -41,10 +41,10 @@ Panel round 1 on 30201f6 (0 Blocker, 4 High, 33 Medium, 24 Low). One line for ea
 - 3 (High) fixed: part 5, exam depth, optional, `c4.exam` (jet to trip fuel) and `c4.range` (Breguet). It does not count for mastery.
 - 4 (High) fixed: step 4 says the number turns grams per kilonewton second into pounds per pound of thrust per hour. By hand: 3,600 × 9.80665 ÷ 1,000,000 = 0.035304. The extra text, key and picture say the same; the referee has a second route.
 - 5 KCR-10. 6 fixed: a picture step of the wind left behind (step 10) comes before the formula (step 11). The Watch has 13 steps.
-- 7 player/judging a611eba. 8 fixed: the formula problems use TSFC, Fs, F, and a key of their letters. 9 as 4.
+- 7 fixed by the player update (V₀ key, no “Vt0”). 8 fixed: the formula problems use TSFC, Fs, F, and a key of their letters. 9 as 4.
 - 10 fixed: the end screen names the win and one small next step.
 - 11 fixed, KCR-21: 14.74 and 14.75 are refused with “a limit is rounded down”; 14.7 is right. The lowest propulsive efficiency is rounded up. The trip-limit problems follow the same rule.
-- 12 player/judging. 13 player/judging. 14 KCR-20.
+- 12 fixed by the player update, but for η (KCR-13). 13 fixed by the player update. 14 KCR-20.
 - 15 fixed: the key, recap 1 and “Going further” say that TSFC here is uninstalled.
 - 16 fixed after a check: at the same added speed for the aircraft the relative loss of thrust is about 1 ÷ jet speed, so ESN 011's kind (338 m/s) loses about twice as fast as the fighter-class engine (737 m/s). In step 9's reply and extra text.
 - 17 fixed: three air lines instead of one dash. 18 fixed in the design task, KCR-11 for the Watch. 19 KCR-12.
@@ -54,13 +54,20 @@ Panel round 1 on 30201f6 (0 Blocker, 4 High, 33 Medium, 24 Low). One line for ea
 - 23 as 4. 24 fixed: step 4 asks for the tonnes in one hour (4.43 t).
 - 25, 26, 27 fixed: SFC = f ÷ Fs, the full thrust equation and Breguet are in “Going further” and practised in part 5.
 - 28 KCR-13. 29 KCR-14, and units are written as words in c4's extra texts. 30 fixed in step 6 and the key.
-- 31 fixed: units and the engine's name in question and choices. 32 player/judging.
-- 33 fixed: every hand step has a Hint button with the formula. 34 as 1. 35 as 6. 36 KCR-15. 37 as 8. 38 player/judging. 39 as 17.
-- 40 player/judging. 41 fixed: 85 gets a free reminder to give 3 figures. 42 KCR-16. 43 as 1. 44 as 28.
+- 31 fixed: units and the engine's name in question and choices. 32 fixed by the player update.
+- 33 fixed: every hand step has a Hint button with the formula. 34 as 1. 35 as 6. 36 KCR-15. 37 as 8. 38 fixed by the player update. 39 as 17.
+- 40 fixed by the player update (the picture stands still on Review). 41 fixed: 85 gets a free reminder to give 3 figures. 42 KCR-16. 43 as 1. 44 as 28.
 - 45 fixed: step 5's reply names the air's temperature and pressure; speed is the larger effect. 46 KCR-20. 47 KCR-17.
 - 48 fixed: the runway question is replaced by a lower, slower reading beside another engine's cruise reading.
 - 49 fixed: choices of equal weight in steps 5 and 9. 50 fixed in the reply, KCR-18.
-- 51 player/judging. 52 fixed: ÷ and × 1,000 or 3,600 are part of the next box, with their own message; the worked example keeps the box. 53 player/judging.
-- 54 KCR-7 (already open). 55 as 45. 56 fixed: the five phrases are gone. 57 as 8. 58 as 54. 59, 60 player/judging.
+- 51 fixed by the player update, but for η. 52 fixed: ÷ and × 1,000 or 3,600 are part of the next box, with their own message; the worked example keeps the box. 53 fixed by the player update.
+- 54 KCR-7 (already open). 55 as 45. 56 fixed: the five phrases are gone. 57 as 8. 58 as 54. 59, 60 fixed by the player update.
 - 61 not changed: the text belongs to c1's skill, not to c4.
 - Decision: the types `pair` and `back` (TSFC), `thrust` (specific thrust), `time` (trip) and `eff` (link) are gone: the first is now a verdict on the TSFC problem, the second is one form of the unit problem, the others repeated a rearrangement that the formula skill has.
+
+Merged main 1b58a89 (the player update, PR #79):
+- The keep-4 message, `fair`, `NEVER`, `blamed` and `leaks` are removed. The formula problems use the real ranges of the efficiencies, because the check now draws each letter in its own range.
+- The opening picture has one layout for every screen. In a column of 420 px or less its labels are larger, by a container query. Beside Review and Practise it shows only 35 tonnes, 0 h, 8 h and “1 % less = ?”.
+- Reduced motion: the fans, the tank levels and the bar have a resting place of their own.
+- Every picture has its own SVG ids (`own` in `pics/common.js`).
+- `key: true` stands on the four results of `c4.exam`, the only problem that asks for several.

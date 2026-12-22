@@ -193,8 +193,7 @@ S['c4.link'] = {
 S['c4.derive'] = {
   title: 'Rearrange and derive (formulas)', unit: 'c4', kind: 'formula',
   gen(r, o) {
-    /* efficiencies stay low in their ranges: the runtime's formula check draws its test values modulo 1 (kit change request) */
-    const n = [0.3, 0.45], V0 = [100, 600], H = [40, 50], Fs = [80, 700], F = [5, 300], TSFC = [8, 35], mf = [1, 9], m = [20, 900], key = t => ` <br>${t}`;
+    const n = [0.25, 0.45], p = [0.55, 0.95], k = [0.35, 0.55], V0 = [100, 600], H = [40, 50], Fs = [80, 700], F = [5, 300], TSFC = [8, 35], mf = [1, 9], m = [20, 900], key = t => ` <br>${t}`;
     /* m is the method: solve (one plain rearrangement), sub (put one definition into another), eff (from the efficiencies). The names are
        the lesson's own, and each question ends with a key of its letters. The runtime opens a formula skill with { first: false } and no
        solo or proof: that first pair is always two plain rearrangements. */
@@ -227,13 +226,13 @@ S['c4.derive'] = {
       { m: 'eff', ctx: `Fuel brings the power mf × H, and the push has the power F × V₀. The overall efficiency n is the second divided by the first. Write the fuel flow mf.${key(`${KT}. ${KV}. ${KH}.`)}`, ask: 'mf =', expr: 'F*V0/(n*H)', vars: { F, V0, n, H },
         traps: [['n*F*V0/H', 'A better engine burns less: n goes below the line.'], ['F*V0/H', 'That is a perfect engine. Divide by n too.'], ['F*V0/n*H', 'Brackets: divide by both n and H.'], ['n*H/(F*V0)', 'Inverted: more thrust needs more fuel.'], ['F*V0/n', 'That is the power in the fuel. Divide it by H to get kilograms.']], hints: ['n × mf × H = F × V₀.'],
         work: ['n = F × V₀ ÷ (mf × H)', 'Multiply by mf × H: n × mf × H = F × V₀', 'mf = F × V₀/(n × H)'], show: 'mf = F × V₀/(n × H)' },
-      { m: 'eff', ctx: `For one jet, the propulsive efficiency is p = 2/(2 + Fs/V₀). Write the specific thrust Fs using p and V₀.${key(KV + '.')}`, ask: 'Fs =', expr: 'V0*(2/p - 2)', vars: { V0, p: n },
+      { m: 'eff', ctx: `For one jet, the propulsive efficiency is p = 2/(2 + Fs/V₀). Write the specific thrust Fs using p and V₀.${key(KV + '.')}`, ask: 'Fs =', expr: 'V0*(2/p - 2)', vars: { V0, p },
         traps: [['V0*(2/p + 2)', 'Move the 2 across: Fs/V₀ = 2/p − 2.'], ['2/p - 2', 'That is Fs/V₀. Multiply it by V₀.'], ['(2/p - 2)/V0', 'Multiply by V₀, do not divide.'], ['V0*(1/p - 1)', 'Keep both twos: Fs/V₀ = 2/p − 2.'], ['V0*2/p - 2', 'Brackets: multiply the whole of 2/p − 2 by V₀.']], hints: ['Turn both sides over: 1/p = (2 + Fs/V₀)/2.', 'So 2/p = 2 + Fs/V₀.'],
         work: ['p = 2/(2 + Fs/V₀)', 'So 2 + Fs/V₀ = 2/p, and Fs/V₀ = 2/p − 2', 'Fs = V₀(2/p − 2)'], show: 'Fs = V₀(2/p − 2): you use this in the design task.' },
-      { m: 'eff', ctx: `TSFC is V₀ divided by k × p × H. A fuel limit sets the TSFC. Write the propulsive efficiency p the engine needs.${key(`k: thermal efficiency. ${KV}. ${KH}.`)}`, ask: 'p =', expr: 'V0/(TSFC*k*H)', vars: { V0, TSFC, k: n, H },
+      { m: 'eff', ctx: `TSFC is V₀ divided by k × p × H. A fuel limit sets the TSFC. Write the propulsive efficiency p the engine needs.${key(`k: thermal efficiency. ${KV}. ${KH}.`)}`, ask: 'p =', expr: 'V0/(TSFC*k*H)', vars: { V0, TSFC, k, H },
         traps: [['V0*k/(TSFC*H)', 'A better thermal efficiency needs less from the fan: k goes below the line.'], ['TSFC*k*H/V0', 'Inverted: that is more than 1.'], ['V0/(TSFC*H)', 'That is the overall efficiency. Divide it by k.'], ['V0/TSFC*k*H', 'Brackets: TSFC, k and H all go below the line.']], hints: ['TSFC × k × p × H = V₀.'],
         work: ['TSFC = V₀/(k × p × H)', 'Multiply by p: TSFC × p = V₀/(k × H)', 'Divide by TSFC: p = V₀/(TSFC × k × H)'], show: 'p = V₀/(TSFC × k × H)' },
-      { m: 'eff', ctx: `TSFC is V₀/(k × p × H). For one jet the propulsive efficiency is p = 2V₀/(2V₀ + Fs). Put p in and simplify: write the TSFC with V₀, Fs, k and H.${key(`k: thermal efficiency. Fs: specific thrust. ${KV}. ${KH}.`)}`, ask: 'TSFC =', expr: '(V0 + Fs/2)/(k*H)', vars: { V0, Fs, k: n, H },
+      { m: 'eff', ctx: `TSFC is V₀/(k × p × H). For one jet the propulsive efficiency is p = 2V₀/(2V₀ + Fs). Put p in and simplify: write the TSFC with V₀, Fs, k and H.${key(`k: thermal efficiency. Fs: specific thrust. ${KV}. ${KH}.`)}`, ask: 'TSFC =', expr: '(V0 + Fs/2)/(k*H)', vars: { V0, Fs, k, H },
         traps: [['V0/(k*H)', 'That leaves out p: some of the moving air’s energy is left behind as wind.'], ['(V0 + Fs)/(k*H)', 'Half of Fs: (2V₀ + Fs)/2 is V₀ + Fs/2.'], ['(2*V0 + Fs)/(k*H)', 'The 2 of 2V₀ stays below the line: divide by 2.'], ['V0*(2*V0 + Fs)/(k*H)', 'V₀ cancels, and a 2 stays below the line.'], ['(V0 + Fs/2)*k/H', 'A better core burns less: k goes below the line.']], hints: ['1/p = (2V₀ + Fs)/(2V₀).', 'V₀ × (2V₀ + Fs)/(2V₀): V₀ cancels.'],
         work: ['TSFC = V₀/(k × H) × 1/p, and 1/p = (2V₀ + Fs)/(2V₀)', 'V₀ cancels: TSFC = (2V₀ + Fs)/(2 × k × H)', 'TSFC = (V₀ + Fs/2)/(k × H)'], show: 'TSFC = (V₀ + Fs/2)/(k × H): this is the straight line of the trade.' }
     ];
@@ -316,40 +315,21 @@ S['c4.range'] = {
   }
 };
 
-/* Rounding along the way (the course's one rule; c2 has the same code): full and 4-figure in-between values are always accepted, by every
-   taught route, and so is the result typed to 3 figures. 3-figure in-between values are accepted too, unless that would bring a trap
-   inside 1.5 times the tolerance (where the runtime throws the problem away): then the tolerance stays and that miss gets its own message.
-   `via: c => [...]` lists the answer by every taught route, with c rounding each in-between value. */
-const KEEP = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', figs = n => v => v ? +v.toPrecision(n) : 0;
+/* Rounding along the way (the course's one rule): full, 4-figure and 3-figure in-between values are all accepted, by every taught route, and
+   so is the result typed to 3 figures. `via: c => [...]` lists the answer by every taught route, with c rounding each in-between value.
+   A few draws would need so wide a tolerance that a named mistake comes within 1.5 times of it (where the runtime throws the problem away):
+   such a problem is drawn again, so no 3-figure working is ever a miss here and c4 needs no message about it. */
+const figs = n => v => v ? +v.toPrecision(n) : 0;
 const least = o => Math.max(o.tol || Math.abs(o.ans ?? o.v) * 0.01, s3(o.ans ?? o.v) * 1.001);
-const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [v, figs(4)(v), figs(3)(v), figs(3)(figs(4)(v))]), off = vs => Math.max(...vs.map(v => Math.abs(v - ans))) * 1.0001;
-  const base = Math.max(least(o), off(typed(o.via(v => v))), off(typed(o.via(figs(4))))), v3 = typed(o.via(figs(3))), wide = Math.max(base, off(v3));
-  const trapped = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * wide || Math.abs(figs(3)(x) - ans) <= 1.21 * wide);
-  o.tol = trapped ? base : wide; o.keep = trapped ? [...new Set(v3.map(figs(12)))].filter(v => Math.abs(v - ans) > base).map(v => [v, KEEP]) : []; delete o.via; };
-/* the message only replaces a miss (the course's rule; c2 has the same code): a value the page answers with a free note keeps that note.
-   Free are the answer rounded to 1 to 3 figures or cut off at 2 or 3 and, in a box with boxes above it (`chain`), every value within
-   1 % of the answer, unless a slip claims it. A trap claims what lies within 1 % of it, so a value that would claim a free one is left out.
-   The problem's own traps serve the answer typed alone and the last box alike, and only the box gives that wider free note. So the list
-   is made for the answer alone, and the box before the last carries the message at a value nobody types (NEVER): the page does not
-   repeat a message a box above has, so the last box keeps its free notes (c4-KCR-5 asks for a trap that is checked after them). */
-const NEVER = -1e9;
-const claimed = (v, ans, tol, traps) => { const t = K.LP.nearestTrap(v, traps, tol); return !!t && Math.abs(v - t[0]) < Math.abs(v - ans); };
-const fair = (keep, ans, tol, traps, chain) => { const q = n => 10 ** (Math.floor(Math.log10(Math.abs(ans))) - n + 1), near = chain ? [...Array(203).keys()].map(k => (Math.round(ans / q(4)) + k - 101) * q(4)).filter(x => Math.abs(x - ans) <= Math.abs(ans) * 0.01) : [];
-  const free = [...[1, 2, 3].map(n => Math.round(ans / q(n)) * q(n)), ...[2, 3].map(n => Math.trunc(ans / q(n)) * q(n)), ...near, ...(chain ? keep.map(k => k[0]).filter(x => Math.abs(x - ans) <= Math.abs(ans) * 0.01) : [])].filter(x => Math.abs(x - ans) > tol && !claimed(x, ans, tol, traps));
-  return keep.filter(([v]) => !free.some(x => Math.abs(x - v) <= Math.max(tol, Math.abs(v) * 0.01) && Math.abs(x - v) < Math.abs(x - ans))); };
-/* a value held back must not fall to a slip instead: the learner would be told of a mistake they did not make. Such a problem is drawn again */
-const blamed = p => [p, ...(p.steps || [])].some((o, i) => { if (!o.keep || !o.keep.length) return false; const a = o.ans ?? o.v, t = o.traps || [], k = fair(o.keep, a, o.tol, t, i > 1), all = [...t, ...k];
-  return o.keep.some(([v]) => { const n = K.LP.nearestTrap(v, all, o.tol); return !!n && n[1] !== KEEP && Math.abs(v - n[0]) < Math.abs(v - a); }); });
+const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [v, figs(4)(v), figs(3)(v), figs(3)(figs(4)(v))]);
+  o.tol = Math.max(least(o), ...[v => v, figs(4), figs(3)].flatMap(c => typed(o.via(c))).map(v => Math.abs(v - ans) * 1.0001)); delete o.via;
+  o.tight = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * o.tol || Math.abs(figs(3)(x) - ans) <= 1.21 * o.tol); };
 /* no draw where a wrong method gives the right answer: the runtime drops such a trap without a word, so the problem is drawn again here, for the
-   answer and for every guided box. `raw` is this output, before the runtime touches it (the tests count on it) */
-const leaks = p => [p, ...(p.steps || [])].some(o => { const a = o.ans ?? o.v; return a !== undefined && (o.traps || []).some(([t]) => Math.abs(t - a) <= least(o) || (o.keep || []).some(([v]) => Math.abs(v - t) < 1e-6 * Math.abs(a)) || (o === p && Math.abs(figs(3)(t) - a) <= least(o))); });
+   answer and for every guided box (the last box also reads the answer's own traps). `raw` is this output, before the runtime touches it (the tests count on it) */
+const again = p => [p, ...(p.steps || [])].some((o, i, all) => { const a = o.ans ?? o.v; return o.tight || a !== undefined && [...(o.traps || []), ...(i && i === all.length - 1 ? p.traps || [] : [])].some(([t]) => Math.abs(t - a) <= least(o) || (o === p && Math.abs(figs(3)(t) - a) <= least(o))); });
 Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0(r, o); if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); else x.tol = least(x); }); return p; };
-  s.gen = s.raw = (r, o) => { let p = one(r, o); const again = q => leaks(q) || blamed(q); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
+  s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
 K.add(S);
-/* where the unit's pictures are loaded, a number problem shows its own figure, symbols only (`tri` is the runtime's switch for `pic`).
-   The "keep 4 figures" messages go on last: the runtime redraws a problem whose traps sit this close to the answer */
-Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen, sym = () => window.C4P && window.C4P.sym && window.C4P.sym[id.slice(3)]; s.pic = sym; s.gen = (r, o) => { const p = g1(r, o); if (sym()) p.tri = true; const st = p.steps || [], last = st.length - 1;
-  [p, ...st].forEach((x, i) => { if (!x.keep) return; if (x.keep.length) { x.keepAt = x.keep.map(k => k[0]); /* for the tests */ if (i < 1 || i <= last) x.traps = [...(x.traps || []), ...fair(x.keep, x.ans ?? x.v, x.tol, x.traps || [], i > 1)]; } delete x.keep; });
-  if (last > 0 && p.keepAt) st[last - 1].traps = [...(st[last - 1].traps || []), [NEVER, KEEP]];
-  return p; }; });
+/* where the unit's pictures are loaded, a number problem shows its own figure, symbols only (`tri` is the runtime's switch for `pic`) */
+Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen, sym = () => window.C4P && window.C4P.sym && window.C4P.sym[id.slice(3)]; s.pic = sym; s.gen = (r, o) => { const p = g1(r, o); if (sym()) p.tri = true; [p, ...(p.steps || [])].forEach(x => { delete x.tight; }); return p; }; });
 })();

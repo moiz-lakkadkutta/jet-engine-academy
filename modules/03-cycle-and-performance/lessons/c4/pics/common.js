@@ -31,7 +31,11 @@ svg.c4.c4 .air{fill:none;stroke:${INK};stroke-opacity:.8;stroke-width:2.5;stroke
 ${J.revealCss('svg.c4.c4', 'c4swell')}`;
 const cue = (at, h, hi) => `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
 const txt = (x, y, s, cls = '', anchor) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
-const svg = (w, h, label, body, o = {}) => `<svg class="c4" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROW('c4-ah').replace(/^<defs>|<\/defs>$/g, '')}${J.ARROW('c4-th', 3.2).replace(/^<defs>|<\/defs>$/g, '')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none" aria-hidden="true"/>${body}</svg>`;
+/* every picture has its own ids (arrow heads, gradients, clips): a number made from the picture itself is added to each, so a hidden picture
+   can never take the colour or the shape away from one on show */
+const own = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; const k = '-' + h.toString(36);
+  return s.replace(/(\bid="|url\(#|href="#)(c4[\w-]*)/g, (_, a, id) => a + id + k); };
+const svg = (w, h, label, body, o = {}) => own(`<svg class="c4" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROW('c4-ah').replace(/^<defs>|<\/defs>$/g, '')}${J.ARROW('c4-th', 3.2).replace(/^<defs>|<\/defs>$/g, '')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none" aria-hidden="true"/>${body}</svg>`);
 const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ln" marker-end="url(#c4-ah)"/>`;
 const thrust = (x1, x2, y) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="thr" marker-end="url(#c4-th)"/>`;
 const bar = (x, y, w, share, h = 22, cls = 'solid') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="soft"/><rect x="${x}" y="${y}" width="${(w * share).toFixed(1)}" height="${h}" class="${cls}"/>`;
