@@ -23,3 +23,8 @@ What to know for the next unit:
 - Independent design check: polish 7. C1 to C4 done; not scored again. The phone drawings of steps 11 and 12 (picNarrow) need the player of 4f213de or later to show.
 - Hidden answers: Chrome's raw accessibility tree listed 6 of 6 before; 0 after (KCR 13).
 - The opening picture is redrawn in the VISUALS.md style. No tester or reviewer has seen it.
+
+## After merging lane/p2a at 65daa5c
+- The keep-4 message only replaces a miss: test/marking.mjs judges with the page's own marking. Before: 2,384 free notes lost in 9,600 problems, in 8 variants. After: 0 in 57,600. In `marking.mjs 300 --all`, 4,268 of 4,956 three-figure misses on the single answer are told to keep 4 figures; the other 688 get the page's general feedback (KCR 14).
+- c2's own rule for hidden answers is gone; the shared one does it.
+- Steps 8, 11 and 12 looked at in the new player at 390 and 1280.
