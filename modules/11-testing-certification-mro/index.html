@@ -535,7 +535,7 @@ function unmountToy(){if(TOYCTX){TOYCTX.cleanup.forEach(f=>{try{f();}catch(e){}}
 function navButtons(primLabel,primFn,opts={}){
 const N=$('#capnav');N.innerHTML='';
 if(opts.prev!==false)N.appendChild(h('button',{class:'ib',type:'button','aria-label':'Previous',onclick:prev,html:ico('chevL')}));
-if(primLabel){const sh=LAY.cls==='phone'&&primLabel.length>28?primLabel.slice(0,26).replace(/\s+\S*$/,'')+'\u2026':primLabel;N.appendChild(h('button',{class:'btn-p',id:'prim',type:'button',onclick:primFn,'aria-label':primLabel,html:esc(sh)+ico('chev')}));}
+if(primLabel){const sh=LAY.cls==='phone'&&primLabel.length>28?primLabel.slice(0,26).replace(/\s+\S*$/,'')+'\u2026':primLabel;const p=h('button',{class:'btn-p',id:'prim',type:'button','aria-label':primLabel,html:esc(sh)+ico('chev')});p.onclick=primFn;N.appendChild(p);}
 if(opts.links&&opts.links.length)N.appendChild(h('div',{class:'skip'+(opts.keep?' keep':'')},opts.links.map(([t,f])=>h('button',{class:'lnk',type:'button',onclick:f},t))));
 }
 function renderCaption(animate=true){
@@ -1982,6 +1982,10 @@ if(S.webgl&&W.engineBox&&LAY.cls==='wide'&&B.classList.contains('on')&&!B.classL
 const lv=getComputedStyle($('#lever')).display!=='none';if(lv!==leverOn())lev.push(id+'.'+b);}catch(e){capO.push(id+'.'+b+' error '+e.message);}}});
 try{finish();const lv=getComputedStyle($('#lever')).display;const pr=$$('#cap .btn-p').filter(e=>e.offsetWidth&&!e.closest('#capnav'));const clipped=$$('#capin a, #capin button').filter(e=>e.offsetWidth&&e.scrollWidth>e.clientWidth+2);add('finish card: one primary action, nothing cut, no lever or gauges',pr.length===1&&!clipped.length&&lv==='none'&&!GA.on,`primary ${pr.length}, cut ${clipped.length}, lever ${lv}, gauges ${GA.on}`);}catch(e){add('finish card',false,e.message);}
 [1,2,3,4].forEach(st=>{try{S.stage='intro';S.id=null;introStep(st);const sc=$('#capscroll'),pages=S.pg?S.pg.pages.length:1;for(let k=0;k<pages;k++){if(S.pg)showPage(k);if(sc.scrollHeight>sc.clientHeight+2)capO.push(`intro ${st}${pages>1?' p'+(k+1):''} +${sc.scrollHeight-sc.clientHeight}px`);}}catch(e){capO.push('intro '+st+' '+e.message);}});
+const rd=[],walk=(name,at,done)=>{const n=S.pg?S.pg.pages.length:1;for(let k=0;k<n;k++){if(!at()||(S.pg?S.pg.i:0)!==k){rd.push(`${name} p${k+1} of ${n}`);return;}$('#prim').click();}if(!done())rd.push(name+' end');};
+LIFE.forEach(id=>{for(let b=0;b<3;b++){go(id,b,{focus:false});walk(id+'.'+b,()=>S.id===id&&S.beat===b,()=>S.id===id&&S.beat===b+1);}});
+S.stage='intro';S.id=null;introStep(3);walk('intro 3',()=>S.introStep===3,()=>S.introStep===4);introStep(4);walk('intro 4',()=>S.stage==='intro'&&S.introStep===4,()=>S.stage==='stop'&&S.id==='o1'&&S.beat===0);
+add('Read on shows every page of every beat once, in order',!rd.length,rd.slice(0,8).join('; ')||LAY.cls);
 S.reducedMotion=rm0;
 add('captions fit on intro steps and beats 0-2 at this size (no hidden text)',!capO.length,capO.slice(0,8).join('; ')||LAY.cls);
 add('on Try it: first control, main action, feedback and primary button in view',!b3.length,b3.slice(0,8).join('; ')||LAY.cls);
