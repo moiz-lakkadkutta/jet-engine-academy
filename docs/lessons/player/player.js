@@ -103,9 +103,12 @@ LP.calcEval = calcEval;
 /* a drawing's viewBox cropped to what is drawn (plus a margin): the same picture, larger labels */
 LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox(); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) { /* not rendered */ } };
 /* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
+/* "≈ 31", "about 31", "approx. 31": the number after the word (K3) */
+LP.approx = t => String(t).trim().replace(/^(?:[≈~∼]|about|approx(?:\.|imately)?|roughly|around)\s*/i, '').trim();
 LP.nums = t => {   // every sensible reading of a typed number; "Vθ₂ = 110.6" reads as 110.6
-  let x = String(t).split('=').pop().trim().replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
-  const m = x.match(/^[-+]?[\d.,]+/); if (!m) return [];
+  let x = LP.approx(String(t).split(/[=≈]/).pop()).replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
+  const m = x.match(/^([-+]?[\d.,]+)(?:[eE]([-+]?\d+))?/); if (!m) return [];
+  if (m[2] !== undefined) return LP.nums(m[1]).map(v => +(v * 10 ** +m[2]).toPrecision(15));   // 1e3 and 9.5e2 are numbers: the mantissa read as usual, times the power of ten
   x = m[0];
   const out = new Set(), add = y => { const v = parseFloat(y); if (Number.isFinite(v)) out.add(v); };
   if (x.includes(',') && x.includes('.')) add(x.lastIndexOf(',') < x.lastIndexOf('.') ? x.replace(/,/g, '') : x.replace(/\./g, '').replace(',', '.'));
@@ -120,6 +123,55 @@ LP.nums = t => {   // every sensible reading of a typed number; "Vθ₂ = 110.6"
   }
   return [...out];
 };
+/* ---------- a unit typed after the number (K3): "31.04 N" where kN is asked is that unit, never ignored ----------
+   LP.typedUnit(raw) is the text after the number ('' for a bare number, which stays allowed). LP.unitCheck(raw, want)
+   returns null when there is no unit or it is the one asked for (any spelling of it: kn, J/kg for m²/s², J/(kg K));
+   { wrong } for another unit, named; { ask } for text that is not a unit (a free note). want '' or '(…)' means no unit. */
+const UPRE = { k: 1e3, M: 1e6, G: 1e9, m: 1e-3, c: 1e-2, 'μ': 1e-6, 'µ': 1e-6 };
+const UBASE = { m: [1, { m: 1 }], g: [1e-3, { kg: 1 }], s: [1, { s: 1 }], N: [1, { kg: 1, m: 1, s: -2 }], J: [1, { kg: 1, m: 2, s: -2 }], W: [1, { kg: 1, m: 2, s: -3 }], Pa: [1, { kg: 1, m: -1, s: -2 }], L: [1e-3, { m: 3 }], Hz: [1, { s: -1 }] };
+const UATOM = Object.assign({}, ...Object.entries(UBASE).flatMap(([b, v]) => [{ [b]: v }, ...Object.entries(UPRE).map(([p, k]) => ({ [p + b]: [v[0] * k, v[1]] }))]),
+  { K: [1, { K: 1 }], '°C': [1, { degC: 1 }], '°F': [1, { degF: 1 }], '°': [1, { deg: 1 }], rad: [1, { rad: 1 }], rev: [1, { rev: 1 }], rpm: [1 / 60, { rev: 1, s: -1 }], '%': [1, { pct: 1 }], bar: [1e5, { kg: 1, m: -1, s: -2 }], min: [60, { s: 1 }], h: [3600, { s: 1 }], lbf: [4.4482216152605, { kg: 1, m: 1, s: -2 }], lb: [0.45359237, { kg: 1 }], ft: [0.3048, { m: 1 }], kt: [0.514444, { m: 1, s: -1 }] });
+const UNAMES = Object.keys(UATOM).sort((a, b) => b.length - a.length);
+const UWORDS = [[/\bkilo-?newtons?\b/gi, 'kN'], [/\bnewtons?\b/gi, 'N'], [/\bkelvins?\b/gi, 'K'], [/\bper ?cent\b/gi, '%'], [/\bdeg(?:rees?)?\s*C\b/g, '°C'], [/\bdeg(?:rees?)?\b/gi, '°'],
+  [/\bkilo-?joules?\b/gi, 'kJ'], [/\bjoules?\b/gi, 'J'], [/\bmega-?watts?\b/gi, 'MW'], [/\bkilo-?watts?\b/gi, 'kW'], [/\bwatts?\b/gi, 'W'], [/\bkilo-?pascals?\b/gi, 'kPa'], [/\bpascals?\b/gi, 'Pa'],
+  [/\bkilo-?grams?\b/gi, 'kg'], [/\bkilo-?metres?\b|\bkilo-?meters?\b/gi, 'km'], [/\bmetres?\b|\bmeters?\b/gi, 'm'], [/\bseconds?\b|\bsecs?\b/gi, 's'],
+  [/\blbs\b|\bpounds?\b/gi, 'lb'], [/\bkgs\b/gi, 'kg'], [/\bmins\b|\bminutes?\b/gi, 'min'], [/\bhrs?\b|\bhours?\b/gi, 'h'], [/\bkts\b|\bknots?\b/gi, 'kt'], [/\bfeet\b|\bfoot\b|\bfts\b/gi, 'ft'],
+  [/\bbars\b/gi, 'bar'], [/\brevs\b/gi, 'rev'], [/\brads\b/gi, 'rad'], [/\bdegs\b/gi, '°'], [/\blitres?\b|\bliters?\b/gi, 'L'], [/\bRPM\b/g, 'rpm'], [/\bper\b/gi, '/'], [/[º˚]/g, '°'], [/°\s+([CF])\b/g, '°$1']];
+const unitDims = u => {
+  let s = UWORDS.reduce((x, [a, b]) => x.replace(a, b), String(u)).replace(/\s*\/\s*/g, '/').trim(), scale = 1, below = false; const d = {};
+  if (!s) return null;
+  while (s.length) {
+    const c = s[0];
+    if (/[\s·⋅*.()]/.test(c)) { s = s.slice(1); continue; }   // a product, or brackets round the bottom of J/(kg·K)
+    if (c === '/') { below = true; s = s.slice(1); continue; }   // everything after the first / is below the line: J/kg/K and J/kgK are J/(kg·K)
+    const a = UNAMES.find(n => s.startsWith(n)); if (!a) return null;
+    s = s.slice(a.length);
+    const p = s.match(/^(?:\^\s*\(?\s*([-−]?\d)\s*\)?|([⁻]?[¹²³])|(\d))/); let e = 1;
+    if (p) { s = s.slice(p[0].length); e = p[1] ? +p[1].replace('−', '-') : p[2] ? ('¹²³'.indexOf(p[2].slice(-1)) + 1) * (p[2][0] === '⁻' ? -1 : 1) : +p[3]; }
+    if (below) e = -e;
+    const [k, dims] = UATOM[a]; scale *= k ** e; for (const [q, n] of Object.entries(dims)) d[q] = (d[q] || 0) + n * e;
+  }
+  Object.keys(d).forEach(q => { if (!d[q]) delete d[q]; });
+  return { scale, d };
+};
+LP.unitDims = unitDims;
+LP.typedUnit = t => { const x = LP.approx(String(t).split(/[=≈]/).pop()).replace(/[\s  ]+(?=\d)/g, ''), m = x.match(/^\(?\s*[-+−–]?[\d.,]+(?:[eE][-+−]?\d+)?\s*\)?/); return m ? x.slice(m[0].length).trim().replace(/\.$/, '').trim() : ''; };
+LP.unitCheck = (raw, want) => {
+  const typed = LP.typedUnit(raw); if (!typed) return null;
+  const w = String(want ?? '').trim(), none = !w || w.startsWith('('), sq = x => x.replace(/\s+/g, ''), shown = esc(typed);
+  if (!none && sq(typed) === sq(w)) return null;
+  if (!none && sq(typed).toLowerCase() === sq(w).toLowerCase() && !UATOM[sq(typed)]) return null;   // kn, KN, kpa: the unit asked for; mW is not MW
+  const a = unitDims(typed);
+  if (!a) return { ask: `“${shown}” is not a unit I can read. Type the number alone${none ? '' : `, in ${esc(w)}`}.` };
+  if (none) return { wrong: `That is in ${shown}, but this answer has no unit: type the number alone.` };
+  const b = unitDims(w), key = x => JSON.stringify(Object.entries(x.d).sort()), same = b && key(a) === key(b), temp = x => /^\[\["(K|degC|degF)",1\]\]$/.test(key(x));
+  if (same && Math.abs(a.scale / b.scale - 1) < 1e-9) return null;   // the same unit spelled another way
+  return { wrong: `That is in ${shown}, but the answer is in ${esc(w)}. ${same || (b && temp(a) && temp(b)) ? `Convert it to ${esc(w)}.` : 'Check which quantity you worked out.'}` };
+};
+/* significant figures typed: after a decimal point (or a decimal comma) trailing zeros count (9.50 has 3); in a whole number they only hold the place (9500 has 2) */
+LP.sigFigs = raw => { const x = LP.approx(String(raw).split(/[=≈]/).pop()).replace(/[\s  ]+(?=\d)/g, ''), t = (x.match(/[\d.,]+/) || [''])[0];
+  const dec = t.includes('.') || (/^\d*,\d+$/.test(t) && !/^\d{1,3},\d{3}$/.test(t)), dg = t.replace(/[^\d]/g, '').replace(/^0+/, '');
+  return (dec ? dg : dg.replace(/0+$/, '')).length || 1; };
 /* the reading closest to the expected answer (ratio), so 0,749 and 2.280 and 1,162 all mean what the learner meant */
 LP.num = (t, expect) => { const c = LP.nums(t); if (!c.length) return NaN; if (expect === undefined || c.length === 1) return c[0]; const d = v => Math.abs(Math.log(Math.abs(v) + 1e-12) - Math.log(Math.abs(expect) + 1e-12)); return c.sort((a, b) => d(a) - d(b))[0]; };
 /* a rounded form of the answer: 2 or 3 significant figures, or 1 when that is within 5 % (cutting 173 to 100 is not rounding) */
@@ -184,7 +236,19 @@ LP.vTip = (src, vars) => { const said = LP.vTip.said || (LP.vTip.said = new Set(
 LP.bracketNote = src => { const bal = (src.match(/\(/g) || []).length - (src.match(/\)/g) || []).length, open = []; [...src].forEach((c, k) => { if (c === '(') open.push(k); else if (c === ')') open.pop(); }); const w = /sqrt/.test(src) ? 'sqrt' : '√', rt = open.some(k => /(?:√|sqrt)\s*$/.test(src.slice(0, k)));
   return bal > 0 ? `${bal === 1 ? 'One ( is' : bal + ' ( are'} not closed: close every bracket you open${rt ? `, also the one after ${w}` : ''}.` : bal < 0 ? `There ${bal === -1 ? 'is one )' : 'are ' + -bal + ' )'} more than (: remove ${bal === -1 ? 'it' : 'them'}, or add the ( ${bal === -1 ? 'it closes' : 'they close'}.` : ''; };
 LP.LOOSE = 'Tip: write ÷(2U) with brackets. A calculator reads /2U as ÷2 then ×U. Accepted with no penalty.';
-LP.formulaHint = src => /ṁ|mdot|\bm\b/.test(String(src).split('=').pop()) ? 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.' : null;
+/* a note for a formula that does not read, from the question being answered only (K3: m1's P/ṁ note was shown in every unit).
+   ask: { text, vars, formulaHint }. formulaHint is the question's (or skill's) own: a function of what was typed, returning
+   a note or nothing. Then two built-in notes: a letter o typed for a zero (Vo for V₀), and P/ṁ, only where the question asks
+   for P/ṁ and ṁ is not one of its symbols. Without ask there is no note. */
+LP.formulaHint = (src, ask) => {
+  if (!ask) return null;
+  const own = typeof ask.formulaHint === 'function' ? ask.formulaHint(src) : null; if (own) return own;
+  const vars = ask.vars || {}, rhs = String(src).split('=').pop();
+  const oh = Object.keys(vars).find(v => /0$/.test(v) && new RegExp(`(?<![A-Za-z0-9])${v.slice(0, -1).replace(/[^\w]/g, '\\$&')}_?[oO](?![A-Za-z0-9_₀-₉])`).test(rhs));
+  if (oh) return `${LP.prettyVar(oh)} ends in a zero, not the letter o: type ${oh}.`;
+  if (/P\s*\/\s*ṁ/.test(ask.text || '') && !('m' in vars) && /ṁ|mdot|\bm\b/.test(rhs)) return 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.';
+  return null;
+};
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */
 LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= Math.max(tol, Math.abs(t[0]) * 0.01) && d < bd) { best = t; bd = d; } } return best; };
 const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
@@ -720,7 +784,7 @@ function start() {
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead) => { st.done = true; replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
     const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(lowest(), fb); };
     const soft = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
@@ -741,7 +805,7 @@ function start() {
       const src = numIn.value.trim();
       if (!src) return soft('Type a formula first.');
       let ok = false;
-      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return nudge(LP.formulaHint(src) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)); }
+      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return nudge(LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)); }
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
@@ -753,14 +817,18 @@ function start() {
       e.preventDefault();
       const rd = LP.read(numIn.value, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
       if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
-      const v = a.absOK ? Math.abs(rd.v) : rd.v;
-      if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(numIn.value) || /√|sqrt|[()]/.test(numIn.value)) return soft('Type the number, not the calculation: work it out on the scratch pad first. Not counted as wrong.');
+      const v = a.absOK ? Math.abs(rd.v) : rd.v, raw = numIn.value, tail = LP.typedUnit(raw), numPart = tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw;   /* the number without a readable unit: J/(kg·K) is not a calculation */
+      if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(numPart) || /√|sqrt|[()]/.test(numPart)) return soft('Type the number, not the calculation: work it out on the scratch pad first. Not counted as wrong.');
       if (!Number.isFinite(v)) return soft('Type a number first.');
-      const sfN = String(numIn.value).replace(/[^\d.]/g, '').replace(/^[0.]+/, '').replace(/\./, '').replace(/0+$/, '').length || 1;   /* figures typed */
-      if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && LP.isRounding(v, a.num)) { numIn.removeAttribute('aria-invalid'); return soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); }
+      const uc = LP.unitCheck(raw, a.unit);   /* a typed unit is read: another unit is a mistake, named; text that is no unit is a free note */
+      if (uc && uc.ask) return soft(uc.ask + ' Not counted as wrong.');
+      if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
+      const sfN = LP.sigFigs(raw);   /* figures typed: 9.50 has 3 */
+      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); fb.tabIndex = -1; fb.focus({ preventScroll: true }); };   /* focus goes to the note, so a screen reader reads it and a second Enter does not type on */
+      if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && LP.isRounding(v, a.num)) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
-      if (!trap && LP.isRounding(v, a.num)) { numIn.removeAttribute('aria-invalid'); return soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); }
+      if (!trap && LP.isRounding(v, a.num)) return close();
       numIn.setAttribute('aria-invalid', 'true');
       const key = trap ? 'T:' + trap[1] : 'N:' + v, near = !trap && st.lastV != null && Math.abs(v - st.lastV) <= 0.005 * Math.abs(st.lastV);
       if (st.lastKey === key || near) return nudge(`<strong>${trap ? 'Same mistake as before' : 'Same value as before'}.</strong> ${trap ? trap[1] : 'Check your working on the scratch pad.'} Not counted again: change it, then check.`);
@@ -943,8 +1011,19 @@ function start() {
     go_(idx + 1);
   };
   $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say; /* the hint first: it is what a stuck learner needs */ speak(t, () => {}, 0.85); };   // question steps add their first hint
+  /* the arrow keys on a question step (K3): in the question card (not in a box, the scratch pad or the calculator) ← and →
+     work as in the rest of the lesson once the question is answered; before that → says why it waits, on screen and to a
+     screen reader, instead of doing nothing */
+  const keyGate = () => { let h = askEl.querySelector('.keyhint'); if (!h) { h = document.createElement('p'); h.className = 'keyhint'; h.setAttribute('role', 'status'); askEl.querySelector('h2').after(h); }
+    h.textContent = ''; requestAnimationFrame(() => { h.textContent = 'Answer the question to go on. To skip it, use › in the bar.'; }); };   /* emptied first: the same words are said again on a second press */
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea,.ask,summary,[contenteditable]')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest('.ask') && !e.target.closest('input,select,textarea,summary,[contenteditable],.panel,canvas')) {
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') return go_(ended ? idx : idx - 1);
+      return answered() ? go_(idx + 1) : keyGate();
+    }
+    if (e.target.closest('input,select,textarea,.ask,summary,[contenteditable]')) return;
     if (e.key === 'p' || e.key === 'P') $('#play').click();
     else if (e.key === 'ArrowRight') $('#next').click();
     else if (e.key === 'ArrowLeft') go_(ended ? idx : idx - 1);

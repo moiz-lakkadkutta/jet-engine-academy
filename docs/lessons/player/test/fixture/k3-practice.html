@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Runtime fixes fixture (Practise)</title>
+<link rel="stylesheet" href="../../../../../kit/ui/tokens.css">
+<link rel="stylesheet" href="../../player.css">
+<style>.due{display:block}</style>
+</head>
+<body>
+<a class="due" id="due" hidden>Next review: .</a>
+<main><div id="p"></div></main>
+<script src="../../../../../kit/reference/reference.js"></script>
+<script src="../../player.js"></script>
+<script src="../../skills-runtime.js"></script>
+<script src="k3-skills.js"></script>
+<script src="../../practice.js"></script>
+<script>
+/* ?skill=<id> runs one item of that skill on your own (JetPractice.check), as the review and the prerequisite check do */
+localStorage.removeItem('jet-lessons-practice');
+const q = new URLSearchParams(location.search), id = q.get('skill') || 'k3.thrust';
+/* ?design: a Do task (JetPractice.design) whose answer is in rpm */
+if (q.has('design')) JetPractice.design(document.getElementById('p'), { key: 'k3-design', brief: 'Find the fan speed.', unit: 'rpm', ask: 'Fan speed',
+  slider: { label: 'Fan speed', min: 1000, max: 5000, step: 10, value: 3000, unit: 'rpm' }, model: x => ({ svg: '<svg viewBox="0 0 10 10"></svg>', rows: [['Speed', x, 'rpm']], summary: 'fine', short: '' }),
+  lo: 3400, hi: 3500, answer: 3450, low: 'Too slow.', high: 'Too fast.', explain: { q: 'Why?', choices: ['A', 'B'], ans: 0 }, why: 'Because.' });
+else JetPractice.check(document.getElementById('p'), [id]);
+</script>
+</body>
+</html>

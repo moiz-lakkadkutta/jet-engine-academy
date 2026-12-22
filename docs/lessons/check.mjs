@@ -78,6 +78,8 @@ const FIX = {
   SKILL_VERIFY: 'the independent check (verify) and the generator disagree: one of them is wrong',
   SKILL_ANS_NOT_POSITIVE: 'answers are positive; a skill whose answer is signed lists itself in its unit\'s check-allow.json with the reason',
   SKILL_NO_TRAPS: 'a numeric skill names at least one mistake (traps) in its problems',
+  RUNTIME_READER: 'the runtime reads an answer wrongly (docs/lessons/player/player.js): fix the reader, never the case',
+  SKILL_TYPE_ALL_EASY: 'every type of problem (each m:, or each variant when there is no m:) needs at least one problem that is not easy: the runtime never lets a short (easy) problem finish a type, so the skill could never be mastered',
   LINK_UNRESOLVED: 'correct the path: a relative src/href is relative to the page, a unit address (data-unit-href, loadUnit, back) is from the site root, a runtime file is in LESSON_RUNTIME',
   PATHS_MISSING: `a unit page includes <script src="${PATHS_TAG}"></script>`,
   RUNTIME_DIRECT: 'load runtime files with JetLessonPaths.loadRuntime(...), never by a direct path',
@@ -96,7 +98,7 @@ const FIX = {
 const ALLOW = {}, usedWaivers = new Set();
 /* platform codes: never waived, whatever a check-allow.json says */
 /* correctness codes too: a wrong answer, a broken value or a trap on the answer is never a design choice */
-const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
+const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_TYPE_ALL_EASY', 'RUNTIME_READER', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
 function fail(code, w, what, value, tried) {
   if (!FIX[code]) throw new Error('check.mjs: unknown code ' + code);
   const reason = !NO_WAIVE.includes(code) && w.dir && w.id && typeof ALLOW[w.dir]?.[code]?.[w.id] === 'string' && ALLOW[w.dir][code][w.id];
@@ -380,7 +382,7 @@ for (const [dir, al] of Object.entries(ALLOW)) {
   for (const [id, k, ctx, f, line] of skillCtx) {
     const dir = dirOf(f), w = { dir, unit: unitName(dir), file: f, line, id };
     let shown = 0;
-    const sample = [];
+    const sample = [], hard = new Map();   // each type of problem, as the runtime counts types (practice.js mustKinds: solo problems, never kind 'one'): has it a problem that is not easy?
     for (let i = 1; i <= 300; i++) {
       problems++;
       const p = k.gen(rng(i * 7919)), seed = `seed ${i}`;
@@ -403,9 +405,38 @@ for (const [dir, al] of Object.entries(ALLOW)) {
       shown += p.traps.length;
     }
     if (k.kind !== 'formula' && shown === 0) fail('SKILL_NO_TRAPS', w, 'never offers a named-mistake reply', 0, '300 seeds');
+    for (let i = 1; i <= 300; i++) { const q = k.gen(rng(i * 7919), { solo: true }); if (q && q.kind && q.kind !== 'one') hard.set(q.kind, hard.get(q.kind) || !q.easy); }
+    for (const [kind, ok] of hard) if (!ok) fail('SKILL_TYPE_ALL_EASY', w, `type "${kind}" has only easy problems, so it can never be done and the skill can never be mastered`, kind, '300 seeds');
     /* m1's panel failure classes, for skills that live with a unit page (the v1 f1 skills wait for the f1 re-cut) */
     if (existsSync(root + dir + 'index.html')) for (const [code, what, value, tried] of skillClasses(id, k, sample, ctx, { keyText: keyOf(src(dir + 'index.html')) })) fail(code, w, what, value, tried);
   }
+}
+/* the runtime's answer readers (K3): cases the pilot units' panels found read wrongly, pinned in node.
+   A typed unit is read (31.04 N is not 31.04 kN); 9.50 has 3 significant figures; a formula note comes only from the
+   question being answered (m1's P/ṁ note never shows in another unit) */
+{
+  const L = context().LP, w = { unit: 'runtime', file: RUNTIME_SCRIPTS[0] }, P = 'Your expression for P/ṁ', has = (x, k) => !!x && k in x;
+  const cases = [
+    ['31.04 N where kN is asked is a wrong unit, named', () => has(L.unitCheck('31.04 N', 'kN'), 'wrong') && /in N\b.*kN/.test(L.unitCheck('31.04 N', 'kN').wrong)],
+    ['31040 N where kN is asked is a wrong unit', () => has(L.unitCheck('31040 N', 'kN'), 'wrong')],
+    ['a bare number is allowed', () => L.unitCheck('31.04', 'kN') === null],
+    ['the unit asked for is allowed, in any case or spelling', () => ['31.04 kN', '31.04 kn', '31.04 KN', 'F = 31.04 kN'].every(x => L.unitCheck(x, 'kN') === null) && L.unitCheck('300 J/kgK', 'J/(kg·K)') === null && L.unitCheck('5 m²/s²', 'J/kg') === null],
+    ['mW is not MW', () => has(L.unitCheck('2 mW', 'MW'), 'wrong')],
+    ['a unit on an answer with no unit is wrong', () => has(L.unitCheck('1.2 kN', '(ratio, no unit)'), 'wrong') && has(L.unitCheck('45 %', ''), 'wrong')],
+    ['text that is not a unit is asked about, not marked', () => has(L.unitCheck('31 thrust', 'kN'), 'ask')],
+    ['a plural unit is that unit, not a unit times seconds (a real s, as in m/s and kg/s, stays)', () => [['5 lbs/h', 'lb/h'], ['5 kgs', 'kg'], ['5 mins', 'min'], ['5 kts', 'kt'], ['5 hrs', 'h'], ['5 hr', 'h'], ['5 bars', 'bar'], ['5 revs', 'rev']].every(([x, u]) => L.unitCheck(x, u) === null)
+      && ['m/s', 'kg/s', 'N·s', 'm²/s²'].every(u => L.unitCheck('5 ' + u, u) === null) && has(L.unitCheck('5 kg/s', 'kg'), 'wrong') && has(L.unitCheck('5 m/s', 'm'), 'wrong')],
+    ['a plural unit of another size is a conversion, not another quantity', () => /Convert it to kg/.test(L.unitCheck('5 lbs', 'kg')?.wrong || '') && /Convert it to s/.test(L.unitCheck('5 mins', 's')?.wrong || '')],
+    ['≈ and about before the number: the unit is still read', () => has(L.unitCheck('≈ 31 N', 'kN'), 'wrong') && has(L.unitCheck('about 31 N', 'kN'), 'wrong') && has(L.unitCheck('F ≈ 31 N', 'kN'), 'wrong') && L.unitCheck('≈ 31 kN', 'kN') === null && L.nums('about 31 N')[0] === 31],
+    ['1e3 and 9.5e2 are numbers, not a unit', () => L.unitCheck('1e3', 'kN') === null && L.unitCheck('9.5e2', 'kN') === null && L.nums('1e3')[0] === 1000 && L.nums('9.5e2')[0] === 950 && has(L.unitCheck('9.5e2 N', 'kN'), 'wrong')],
+    ['9.50 and 0.950 have 3 significant figures', () => L.sigFigs('9.50') === 3 && L.sigFigs('0.950') === 3 && L.sigFigs('9,50') === 3],
+    ['9500 and 9.5 have 2 significant figures', () => L.sigFigs('9500') === 2 && L.sigFigs('9.5') === 2],
+    ['the P/ṁ note never shows without its question', () => !L.formulaHint('m*(Vj - V0)') && !L.formulaHint('m*(Vj - Vo)', { text: 'Write the net thrust F.', vars: { m: [1, 2], Vj: [1, 2], V0: [1, 2] } })?.startsWith(P)],
+    ['the P/ṁ note shows on the P/ṁ question', () => (L.formulaHint('m*w*(r2*V2 - r1*V1)', { text: 'Write the power per kilogram, P/ṁ, using ω, r₁, r₂, Vθ₁ and Vθ₂.', vars: { w: [1, 2], r1: [1, 2], r2: [1, 2], V1: [1, 2], V2: [1, 2] } }) || '').startsWith(P)],
+    ['a letter o typed for a zero is named', () => /V₀ ends in a zero/.test(L.formulaHint('m*(Vj - Vo)', { text: 'Write F.', vars: { m: [1, 2], Vj: [1, 2], V0: [1, 2] } }) || '')],
+    ['a question\'s own formula note comes first', () => L.formulaHint('x', { text: 'P/ṁ', vars: {}, formulaHint: () => 'own note' }) === 'own note']
+  ];
+  for (const [what, ok] of cases) { let r = false; try { r = ok(); } catch (e) { r = false; } if (!r) fail('RUNTIME_READER', w, what, '', 'docs/lessons/check.mjs runtime readers'); }
 }
 /* symlinks: a unit folder or the voice cache holds real files only (a link would get round RUNTIME_DIRECT and lane-diff) */
 {
