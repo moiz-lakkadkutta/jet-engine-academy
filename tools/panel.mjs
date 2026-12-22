@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The persona panel and the learning gate for one lesson unit (docs/lessons/testing/personas.md, "Running the panel"):
-     node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--resume] [--dry-run]
+     node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--jobs N] [--resume] [--dry-run]
      node tools/panel.mjs --self-test
    The panel is the fixed core (P1 P2 P4 P5 P6) plus the extras: --personas, else the ids in the unit's brief.md
    ("## Personas" or "## Panel"); at least 2. The learning gate is a fresh novice (P1, no prior context) playing the unit
@@ -27,16 +27,17 @@ export const NOVICE = 'novice';                       // the learning-gate agent
 export const SEVERITIES = ['Blocker', 'High', 'Medium', 'Low'];
 export const CAP = 3, MAX_RETRIES = 2, MODELS = ['opus', 'sonnet'];
 const SCORES = ['clarity', 'depth', 'engagement', 'come back', 'trust'];
+export const JOBS = 1, MAX_JOBS = 8;                  // testers at once (--jobs)
 const BASE_URL = 'http://127.0.0.1:8765';             // the local server personas.md says is already running
 
 /* coded errors: exit 2 is usage (nothing ran), 1 is a refusal or failure after the inputs were understood */
 export class PanelError extends Error { constructor(code, what, fix, exit = 2) { super(`PANEL_${code}: ${what} · ${fix}`); Object.assign(this, { code, exit }); } }
-const usage = (what, fix = 'node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--resume] [--dry-run]') => new PanelError('USAGE', what, fix);
+const usage = (what, fix = 'node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--jobs N] [--resume] [--dry-run]') => new PanelError('USAGE', what, fix);
 const sha12 = s => createHash('sha256').update(s).digest('hex').slice(0, 12);
 const isFable = m => /fable/i.test(String(m ?? ''));
 
 export function parseArgs(argv) {
-  const o = { model: 'opus', personas: null, round: null, resume: false, dryRun: false, unit: null, baseUrl: BASE_URL };
+  const o = { model: 'opus', personas: null, round: null, resume: false, dryRun: false, unit: null, baseUrl: BASE_URL, jobs: JOBS };
   for (let i = 0; i < argv.length; i++) {
     let [k, v] = argv[i].includes('=') ? [argv[i].slice(0, argv[i].indexOf('=')), argv[i].slice(argv[i].indexOf('=') + 1)] : [argv[i], undefined];
     const val = () => { if (v === undefined) { v = argv[++i]; if (v === undefined || v.startsWith('--')) throw usage(`${k} needs a value`); } return v; };
@@ -44,6 +45,7 @@ export function parseArgs(argv) {
     else if (k === '--model') o.model = val();
     else if (k === '--personas') o.personas = val().split(/[,\s]+/).filter(Boolean).map(s => s.toUpperCase());
     else if (k === '--round') { o.round = Number(val()); if (!Number.isInteger(o.round) || o.round < 1) throw usage(`--round ${v} is not a round number`, '--round 1, 2 or 3'); }
+    else if (k === '--jobs') { const v2 = val(); if (!/^[1-9]\d*$/.test(v2) || +v2 > MAX_JOBS) throw usage(`--jobs ${v2} is not a whole number from 1 to ${MAX_JOBS}`); o.jobs = +v2; }
     else if (k === '--base-url') o.baseUrl = val().replace(/\/+$/, '');
     else if (k === '--resume') o.resume = true;
     else if (k === '--dry-run') o.dryRun = true;
@@ -241,19 +243,28 @@ export async function main(argv, deps = {}) {
     if (round !== R.next) throw new PanelError('ROUND', `--round ${round}, but ${P.report} says the next round is ${R.next} (${R.counted} counted)`, `--round ${R.next}, or leave --round out`);
     const sdir = `${root}${P.stateDir}round-${round}/`;
     if (!o.resume) rmSync(sdir, { recursive: true, force: true });
-    const results = [];
-    for (const p of P.personas) {
+    /* testers run o.jobs at a time; results keep the panel's order, whatever order they finish in */
+    const one = async p => {
       const stateFile = `${sdir}${p.id}.json`;
       if (o.resume && existsSync(stateFile)) {
         const s = JSON.parse(readFileSync(stateFile, 'utf8'));
-        if (s.ok && s.hash === p.hash && s.model === o.model) { log(`  ${p.id}: resumed from ${P.stateDir}round-${round}/${p.id}.json`); results.push({ ...s, text: undefined, cost: 0, attempts: 0, reused: true }); continue; }
+        if (s.ok && s.hash === p.hash && s.model === o.model) { log(`  ${p.id}: resumed from ${P.stateDir}round-${round}/${p.id}.json`); return { ...s, text: undefined, cost: 0, attempts: 0, reused: true }; }
         log(`  ${p.id}: saved result is for another ${s.hash !== p.hash ? `prompt (${s.hash})` : `model (${s.model || 'unknown'})`}, running again`);
       }
       log(`  ${p.id}: running on ${o.model}`);
       const r = await runPersona(p, { runAgent, model: o.model, stateFile });
       log(`  ${p.id}: ${r.ok ? `complete (${r.attempts} attempt${r.attempts > 1 ? 's' : ''}, ${usd(r.cost)})` : `INCOMPLETE: ${r.cause}`}`);
-      results.push(r);
-    }
+      return r;
+    };
+    const results = new Array(P.personas.length);
+    let nextUp = 0, stop = null;                       // a void round starts no further tester; those running finish first
+    await Promise.all(Array.from({ length: Math.min(o.jobs, P.personas.length) }, async () => {
+      while (!stop && nextUp < P.personas.length) {
+        const i = nextUp++;
+        try { results[i] = await one(P.personas[i]); } catch (e) { stop ??= e; }
+      }
+    }));
+    if (stop) throw stop;
     const novice = results.find(r => r.id === NOVICE);
     const findings = results.filter(r => r.ok).flatMap(r => r.result.findings);
     if (novice?.ok && novice.result.exit === 'no')
