@@ -6409,8 +6409,8 @@ const HOOK = (o = {}) => {
   const fan = both('M', [84, 26], 'Q', [77, 52], [81, 76], 'L', [105, 76], 'Q', [103, 50], [100, 26], 'Z');
   const ogv = both('M', [OGV, lerp([[108, 45], [160, 55], [232, 55]], OGV) + .5], 'L', [OGV - 2, lerp(Rn, OGV) - .5], 'L', [OGV + 4, lerp(Rn, OGV) - .5], 'L', [OGV + 7, lerp([[108, 45], [160, 55], [232, 55]], OGV + 7) + .5], 'Z');
   const comb = [1, -1].map(s => `<rect x="207" y="${r1(s > 0 ? ax - 36.5 : ax + 25.5)}" width="21" height="11" rx="5.5" class="cb"/><ellipse cx="219" cy="${ax - s * 31}" rx="7" ry="2.6" class="fl"/>`).join('');
-  const blades = Array.from({ length: 18 }, (_, i) => { const y = ax - 100 + i * 11;   // they slide down 88 px a cycle, taken modulo their 11 px spacing, so none pokes far outside the fan (LP.crop fits the drawn box, clipped or not)
-    return `<line x1="74" y1="${y}" x2="110" y2="${y + 13}"/>`; }).join('');
+  const blades = Array.from({ length: 18 }, (_, i) => { const y = ax - 100 + i * 11;   // front edge low, rear edge high: moving down the page, they push the air back. They slide down 88 px a cycle, taken modulo their 11 px spacing, so none pokes far outside the fan (LP.crop fits the drawn box, clipped or not)
+    return `<line x1="74" y1="${y + 13}" x2="110" y2="${y}"/>`; }).join('');
   /* reduced motion: a speed streak behind every dot on the straight streamlines (in and out), and the fan tip's speed */
   const tail = (x, y, k) => `<line x1="${r1(x - 4 - k)}" y1="${r1(y)}" x2="${r1(x - 4)}" y2="${r1(y)}"/>`;
   const streaks = [1, -1].map(s => BYP.map(r => [1, 2, 3, 4].map(k => tail(4 + k * LAMB, ax - s * r, 6)).join('')
