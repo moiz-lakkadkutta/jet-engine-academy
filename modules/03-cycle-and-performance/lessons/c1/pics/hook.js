@@ -47,7 +47,7 @@ ${bar(XR, xG, y1, SOLID)}${t(xG + 32, y1 + 7, GROSS, 'on')}</g><g data-at="3" da
 /* the same moment on a phone's short, wide Watch stage (lesson.js picNarrow): the engine on the left, the forces beside it */
 { const F = 1.42, XR = 400, xG = XR - N.Fg * F, xN = XR - N.Fn * F, y1 = 46, y2 = 74;
 P.hookN = pic(404, 162, ' nar', `<g transform="translate(62 90) scale(.4)">${SCENE}</g>
-<g data-at="0"><g transform="translate(0 12) scale(.6)">${ahead(4, 0)}</g>${t(42, 18, MACH, 'k')}${t(4, 156, 'air in')}</g><g data-at="1">${t(198, 156, 'jets out', '', 'end')}
+<g data-at="0"><g transform="translate(0 12) scale(.6)">${ahead(4, 0)}</g>${t(42, 18, MACH, 'k')}${t(4, 156, 'air in')}</g><path d="M84 38L103 45" stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"/>${t(40, 42, 'pylon')}<g data-at="1">${t(198, 156, 'jets out', '', 'end')}
 ${bar(XR, xG, y1, SOLID, 9, 10)}${t(XR + 2, 26, GROSS, '', 'end')}</g><g data-at="3" data-hi="3">${bar(xG, xN, y2, GAP, 9, 10)}${t(xG, 106, WHY)}</g>
 <g data-at="2">${bar(XR, xN, y2, SOLID, 9, 10)}${t(XR + 2, 134, NET, '', 'end')}</g>`); }
 })();
