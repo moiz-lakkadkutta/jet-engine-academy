@@ -53,5 +53,6 @@ const dots = L => ({ p2: dot('p2', 0, L.T2), p3: dot('p3', 0, L.T3), p4: dot('p4
 /* areas: under the burning line (heat in), under the cooling line (heat thrown away), and the loop itself (work) */
 const area = { in: L => d([[X(0), Y(0)], ...iso(L.T3, L.ds), [X(L.ds), Y(0)]]) + 'Z', out: L => d([[X(0), Y(0)], ...iso(L.T2, L.ds), [X(L.ds), Y(0)]]) + 'Z', work: L => d([...iso(L.T3, L.ds), ...iso(L.T2, L.ds).reverse()]) + 'Z' };
 const axes = `<path class="ax" d="M${G.X0 - 26} ${G.Y0}H${X(C.L.ds) + 40}"/>${txt(X(C.L.ds) + 44, G.Y0 + 26, 'entropy s →', 'k', 'end')}${txt(8, 26, 'temperature T ↑', 'k')}`;
-Object.assign(P, { STYLE, cue, txt, svg, G, X, Y, iso, d, heatGrad, hatchDef, legs, dots, area, axes, f });
+const axesBare = `<path class="ax" d="M${G.X0 - 26} ${G.Y0}H${X(C.L.ds) + 40}"/>${txt(8, 26, 'temperature T ↑', 'k')}`;   // the entropy label gives way to "thrown away"
+Object.assign(P, { axesBare, STYLE, cue, txt, svg, G, X, Y, iso, d, heatGrad, hatchDef, legs, dots, area, axes, f });
 })();

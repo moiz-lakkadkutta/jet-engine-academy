@@ -17,25 +17,27 @@ P.loop = svg(LW, LH, `A loop on a temperature against entropy diagram. Squeeze: 
   ${cue(1, `${g.up}${p.p3}${name.up}`)}${cue(2, `${g.burn}${p.p4}${name.burn}${lab.t4}`)}${cue(3, `${g.down}${p.p9}${name.down}`)}${cue(4, `${g.sky}${name.sky}`)}`, O);
 
 P.squeeze = svg(LW, LH, `The same loop. The squeeze starts at ${f(L.T2, 2)} K and ends at an unknown temperature, T₃.`,
-  `${axes}${all}${lab.t2}${name.up}${lab.t4}${name.burn}${name.down}${name.sky}<g class="q0">${txt(G.X0 - 14, Y(L.T3) + 2, 'T₃ = ?', 'b', 'end')}</g><g class="q1">${txt(G.X0 - 14, Y(L.T3) + 2, `${f(L.T3)} K`, 'b', 'end')}</g>`,
+  `${axes}${all}${lab.t2}${name.up}<g class="q0">${txt(G.X0 - 14, Y(L.T3) + 2, 'T₃ = ?', 'b', 'end')}</g><g class="q1">${txt(G.X0 - 14, Y(L.T3) + 2, `${f(L.T3)} K`, 'b', 'end')}</g>`,
   { ...O, done: `The squeeze takes the air from ${f(L.T2, 2)} K to ${f(L.T3)} K.` });
 
 const wx = X(mid * 1.12), wy = Y((tMid(L.T3) + tMid(L.T2)) / 2);
 const areas = { in: `<path d="${area.in(L)}" class="heat"/>`, out: `<path d="${area.out(L)}" fill="url(#c2h)"/>`, work: `<path d="${area.work(L)}" class="work"/>` };
 P.books = svg(LW, LH, `The loop with its heat as areas. Under the burning line: ${f(L.qin)} kJ of heat in for each kilogram. Under the cooling line: ${f(L.qout)} kJ thrown away. The loop between them: ${f(L.w)} kJ of work.`,
-  `${cue(1, areas.in)}${cue(2, areas.out)}${cue(3, areas.work)}${axes}${all}${lab.t2}${lab.t3}${lab.t4}${lab.t9}
+  `${cue(1, areas.in)}${cue(2, areas.out)}${cue(3, areas.work)}${P.axesBare}${all}${lab.t2}${lab.t3}${lab.t4}${lab.t9}
   ${cue(1, `${txt(G.X0 + 4, 74, 'heat in', 'b')}${txt(G.X0 + 4, 100, `${f(L.qin)} kJ`, 'b')}`)}
-  ${cue(2, txt(X(mid), G.Y0 - 14, `thrown away ${f(L.qout)} kJ`, 'b', 'middle'))}
+  ${cue(2, txt(G.X0 - 20, G.Y0 + 26, `thrown away ${f(L.qout)} kJ`, 'b'))}
   ${cue(3, `${txt(wx, wy - 6, 'work', 'b', 'middle')}${txt(wx, wy + 20, `${f(L.w)} kJ`, 'b', 'middle')}`)}`, O);
 
 const sym = { t2: txt(G.X0 - 14, Y(L.T2) + 8, 'T₂', 'b', 'end'), t3: txt(G.X0 - 14, Y(L.T3) + 2, 'T₃', 'b', 'end'), t4: txt(XR + 14, Y(L.T4) + 2, 'T₄', 'b'), t9: txt(XR + 14, Y(L.T9) + 14, 'T₉', 'b') };
 P.eff = svg(LW, LH, 'The loop with its four temperatures: T₂ before the squeeze, T₃ after it, T₄ after the burning, T₉ after the expansion. Heat goes in from T₃ to T₄ and is thrown away from T₉ to T₂.',
-  `${areas.in}${areas.out}${areas.work}${axes}${all}${sym.t2}${sym.t3}${sym.t4}${sym.t9}
-  ${txt(G.X0 + 4, 92, 'heat in', 'b')}${txt(X(mid), G.Y0 - 14, 'thrown away', 'b', 'middle')}${txt(wx, wy + 8, 'work', 'b', 'middle')}`, O);
+  `${areas.in}${areas.out}${areas.work}${P.axesBare}${all}${sym.t2}${sym.t3}${sym.t4}${sym.t9}
+  ${txt(G.X0 + 4, 92, 'heat in', 'b')}${txt(G.X0 - 20, G.Y0 + 26, 'thrown away', 'b')}${txt(wx, wy + 8, 'work', 'b', 'middle')}`, O);
 
-P.cancel = svg(LW, LH, `The loop again. On the left the squeeze multiplies the temperature by ${f(L.tau, 2)}. On the right the expansion divides it by the same ${f(L.tau, 2)}. So only the left side is needed for the efficiency.`,
-  `${axes}${cue(null, `${g.up}${p.p2}${p.p3}`, 3)}${g.burn}${g.down}${g.sky}${p.p4}${p.p9}${sym.t2}${sym.t3}${sym.t4}${sym.t9}
-  ${cue(1, `${txt(G.X0 - 14, (Y(L.T2) + Y(L.T3)) / 2 + 8, `× ${f(L.tau, 2)}`, 'big', 'end')}${txt(XR + 14, (Y(L.T4) + Y(L.T9)) / 2 + 8, `÷ ${f(L.tau, 2)}`, 'big')}`)}`, O);
+const pair = `${txt(G.X0 - 14, (Y(L.T2) + Y(L.T3)) / 2 + 8, `× ${f(L.tau, 2)}`, 'big', 'end')}`, pair2 = `${txt(XR + 14, (Y(L.T4) + Y(L.T9)) / 2 + 8, `÷ ${f(L.tau, 2)}`, 'big')}`;
+P.same = svg(LW, LH, `The loop again. On the left the squeeze multiplies the temperature by ${f(L.tau, 2)}. On the right the expansion divides it by the same ${f(L.tau, 2)}.`,
+  `${axes}${all}${sym.t2}${sym.t3}${sym.t4}${sym.t9}${cue(0, pair)}${cue(1, pair2)}`, O);
+P.cancel = svg(LW, LH, `The loop again, with only the squeeze side marked: from T₂ up to T₃, times ${f(L.tau, 2)}. That side alone sets the efficiency.`,
+  `${axes}${cue(null, `${g.up}${p.p2}${p.p3}`, 2)}${g.burn}${g.down}${g.sky}${p.p4}${p.p9}${sym.t2}${sym.t3}${pair}`, O);
 
 {
   const gh = `<path class="ghost" d="${P.d([...P.iso(L.T3, H.ds), [X(H.ds), Y(H.T9)]])}"/><path class="ghost" d="${P.d(P.iso(L.T2, H.ds).slice(-4))}"/>`;

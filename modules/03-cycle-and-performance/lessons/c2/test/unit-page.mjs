@@ -28,11 +28,13 @@ ok((await pg.innerText('#do .mount')).length > 40, 'the design task opens');
 
 // a prediction outside the model is refused in words; a wrong hand check names the mistake; the model waits for the right ones
 const say = async (sel, v) => { await pg.fill(sel, String(v)); await pg.press(sel, 'Enter'); await pg.waitForTimeout(80); };
+await pg.click('#do .tool[data-t="calc"]'); ok(await pg.isVisible('#do .panel.calc'), 'the design task has a calculator'); await pg.click('#do .tool[data-t="calc"]');
 await say('#dpred', '0.5'); ok(/no squeeze/.test(await pg.innerText('#dfbp')) && await pg.isEnabled('#dpred'), 'a ratio below 1 is not saved');
 await say('#dpred', '10');
 const T = await pg.evaluate(() => ({ T3: C2.loop(10).T3, goal: C2.T3goal, r: C2.rGoal, T2: C2.T2 }));
 await say('#dhand0', (T.T3 - 273.15).toFixed(0)); ok(/°C/.test(await pg.innerText('#dhand0f')), 'hand check 1: a °C answer is named');
 await say('#dhand0', (T.T2 * 10).toFixed(0)); ok(/power/.test(await pg.innerText('#dhand0f')), 'hand check 1: the pressure ratio used as the temperature ratio is named');
+ok(await pg.isVisible('#dhand0f .show'), 'after two misses a worked step is offered'); await pg.click('#dhand0f .show'); ok(/Worked:/.test(await pg.innerText('#dhand0f')), 'the worked step shows');
 await say('#dhand0', T.T3.toFixed(1)); ok(await pg.isVisible('#dhand1') && !(await pg.isVisible('#do .model')), 'hand check 1 right: the target check opens, the model still waits');
 await say('#dhand1', (T.T2 / 0.6).toFixed(0)); ok(/1 − η/.test(await pg.innerText('#dhand1f')), 'hand check 2: η used for 1 − η is named');
 await say('#dhand1', T.goal.toFixed(0)); await say('#dhand2', '2.5'); ok(/temperature ratio/.test(await pg.innerText('#dhand2f')), 'hand check 3: the temperature ratio is named');
@@ -44,6 +46,14 @@ await say('#dans', '25'); ok(await pg.locator('.whyq button').count() === 3, '25
 await pg.click('.whyq button[data-k="0"]'); ok(!(await pg.evaluate(() => JetPractice.state().done['c2.design'])), 'a wrong reason does not pass');
 await pg.click('.whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['c2.design'] === true), 'the right reason passes the design task');
 ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page is no wider than the screen');
+
+// a predicted ratio that falls just short is never called enough (24.2 gives 59.8 %)
+await pg.reload(); await pg.click('#do .mount button'); await say('#dpred', '24.2'); await say('#dhand0', (await pg.evaluate(() => C2.loop(24.2).T3)).toFixed(1));
+ok(/short of 60 %/.test(await pg.innerText('#dhand0f')), '24.2 is called short of the target');
+
+// the formula box: the question's own symbols, small letters read, true short forms answered as true
+const fm = await pg.evaluate(() => ({ keys: LP.formulaHelp({ T2: [1, 2], T9: [1, 2] }).match(/data-sym="[^"]+"/g).join(), low: LP.formulaMatch('1 - (t9 - t₂)/(t4 - T3)', '1 - (T9 - T2)/(T4 - T3)', { T2: [220, 310], T3: [500, 950], T4: [1300, 2000], T9: [400, 900] }), other: LP.formulaMatch('t/T2', 't/T2', { t: [1, 2], T2: [3, 4] }) }));
+ok(/"T₂".*"T₉"/.test(fm.keys) && !/ω/.test(fm.keys), 'the symbol keys are the question’s own'); ok(!!fm.low && !!fm.other, 'a small t2 is read as T₂, and t stays t');
 
 // the key opens from #key
 await pg.goto(page + '#key');

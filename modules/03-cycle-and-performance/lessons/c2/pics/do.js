@@ -4,7 +4,7 @@
 'use strict';
 const C = window.C2, P = window.C2P, { txt, svg, X, Y, heatGrad, hatchDef, f } = P;
 P.doModel = r => {
-  const l = C.loop(r), g = P.legs(l, 'c2Td'), ok = l.eta >= C.A.GOAL, pct = Math.floor(1000 * l.eta) / 10;   // rounded down: never 60.0 % for a miss
+  const l = C.loop(r), g = P.legs(l, 'c2Td'), ok = l.eta >= C.A.GOAL, pct = 100 * l.eta;
   const BX = 20, BW = 440, by = 352, gx = BX + BW * C.A.GOAL, XR = X(l.ds);
   return svg(480, 424, `The loop at pressure ratio ${f(r)}: the squeeze ends at ${f(l.T3)} K, and ${f(pct, 1)} percent of the heat becomes work, ${ok ? 'enough' : 'not enough'} for the ${f(100 * C.A.GOAL)} percent target.`,
     `<path d="${P.area.out(l)}" fill="url(#c2hd)"/><path d="${P.area.work(l)}" class="work"/><path class="ax" d="M126 ${P.G.Y0}H470"/>${g.up}${g.burn}${g.down}${g.sky}
