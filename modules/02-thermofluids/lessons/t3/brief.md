@@ -1,0 +1,132 @@
+# t3 · brief: "Where did the air go?"
+
+Unit id `t3` · module `02-thermofluids` · exit level **L2**. Topic bank row t3 (narrated-lessons §9): ideal gas and gas properties.
+
+## Story
+
+- **Chapter:** Ch 3 · Thermofluids · *One Duct* · role **Flow physicist** (`design/story.md` §5).
+- **Act beat:** Act II, *Learn its language*. ESN 011 asks: "What does air do when you squeeze it, push it and heat it?" t1 gave energy, t2 gave entropy. t3 gives the gas itself: how many kilograms are in the space, and how much energy each one takes per degree.
+- **Callbacks:** t1 left a debt: "hot air takes a little more energy per degree … A later unit on gas properties puts that in." The learner pays it here. Forward links: t4 (airspeed needs density), t5 (mass flow), c2 (γ sets the squeeze).
+
+## Hook
+
+A sealed bag of crisps swells in the cabin as the aircraft climbs. No air got in. Outside the window, air has done the same, with no bag to stop it. ESN 011's fan took in 1,060 kg every second at take-off. At cruise it takes in 395 kg, 37 % as much, yet the fan is the same size and still turns at 84 % of its take-off speed. Where did the air go? The calculation answers it: each cubic metre out there holds 0.380 kg, 31 % of a runway cubic metre.
+
+**Why not the plan's spray can.** Its gas does little of the cooling: the liquid propellant boils, and boiling takes heat. Explaining that needs evaporation, which this unit does not teach and the exit question does not use. Of the two choices I was given, I take the gas-only case: the bag holds one fixed mass of gas, so it *is* pV = mRT. The module page already uses the football on a frosty pitch, so I don't repeat that. The spray can returns once, on the unit page, as a limit of the law: most of its contents are liquid, so pV = mRT cannot count them.
+
+**The wrong belief the learner tests:** "Cold air is denser, so the air at cruise is denser." The first half is true at equal pressure. At cruise the cold alone would make air 1.32 times denser, but the pressure is only 0.235 of sea level, and pressure wins. It is asked before the lesson gives it away (step 7), and again in Practise with a number the learner doesn't need.
+
+## Watch (≤ 4 min to listen, about 10 with the questions)
+
+At most 545 spoken words, at most two new symbols per step.
+
+| Step | Ch | What happens | Method it teaches | New symbols |
+|---|---|---|---|---|
+| 1 | 0 · A third of the air | The crisp bag swells and settles (moving opening picture) | – | – |
+| 2 | 0 | ESN 011: 1,060 kg/s at take-off, 395 kg/s at cruise, same fan | – | – |
+| 3 | 0 | Guess where the air went (never marked) | – | – |
+| 4 | 1 · Count the gas | Pressure is molecules hitting a wall: more of them, less space or faster ones all raise it | Pressure counted from empty space; a tyre gauge reads only the part above the outside air | p, V |
+| 5 | 1 | pV = mRT, with one worked line: a cubic metre on the runway holds 1.225 kg | Mass from p, V and T, in pascals and kelvin | m, R |
+| 6 | 1 | The learner **derives** density (formula) | ρ = m/V = p/(RT) | ρ |
+| 7 | 2 · Up there | Air at cruise is 73 degrees colder than on the runway. Denser or thinner? (choice) | Compare by ratios: pressure ratio × temperature ratio, turned over | – |
+| 8 | 2 | **Exit question:** the density at ESN 011's cruise altitude (number) | ρ = p/(RT) with kPa turned into Pa | – |
+| 9 | 2 | Two effects as bars: 0.235 × 1.32 = 0.31. Why the engine gets 37 % and not 31 % | Sense check by ratios | – |
+| 10 | 3 · What a degree costs | One kilogram warmed by one degree: in a rigid box, then under a sliding lid that must be pushed up | cv for fixed volume, cp for fixed pressure; the lid's work is R, so cp − cv = R | cv |
+| 11 | 3 | γ = cp ÷ cv, one worked line for air, then the learner does helium (number) | γ, and cv from cp and R | γ |
+| 12 | 3 | Hot molecules also vibrate, so cp climbs: 1,003 at 15 °C, 1,121 at 626 °C. The learner redoes t1's work per kilogram (number) | Mean cp = average of the two end values, then t1's cp ΔT | – |
+| 13 | end | Recap, Practise, then the cooler | – | – |
+
+cp itself, h and cp ΔT come from t1 and get one recalling phrase only. Entropy is not used.
+
+## Skills (6)
+
+| Id | Kind | Skill | Machines (rule 7) |
+|---|---|---|---|
+| `t3.mass` | number | Count the gas in a space | tyre, workshop air tank, aircraft cabin, airship (helium), nitrogen bottle |
+| `t3.state` | number | The same gas in a new state | crisp bag, weather balloon, tyre left in the cold, air tank partly emptied, **chained:** aircraft tyre after heavy braking |
+| `t3.rho` | number | Density from pressure and temperature | cruise altitude, hot high airport, compressor exit, gas pipeline, **wrong belief:** two altitudes compared |
+| `t3.gamma` | number | cp, cv, R and γ | air, helium, argon, hot combustion gas, an unknown gas in a sealed heater |
+| `t3.meancp` | number | Heating a gas whose cp climbs | compressor, combustor test heater, turbine, recuperator |
+| `t3.derive` | formula | Rearrange the gas law | mass, temperature, new pressure, density ratio, cp from γ and R |
+
+**Traps, by skill.** All: °C for kelvin.
+
+- `t3.mass`: gauge pressure used as absolute; kPa or bar for Pa; the wrong gas's R; litres for cubic metres.
+- `t3.state`: ratio upside down; gauge ratio; the gauge reading not turned back at the end; fixed volume assumed for a balloon.
+- `t3.rho`: sea-level pressure kept; sea-level temperature kept; the cold counted but not the pressure; p × R × T; kPa.
+- `t3.gamma`: cv ÷ cp; cp + R; air's R for another gas; cp used in a sealed box.
+- `t3.meancp`: the cold cp all the way; the hot-end cp all the way; the mean *temperature* in place of the rise.
+
+**The chained exam problem** (in `t3.state`, no separate exam part). An aircraft main tyre is filled with nitrogen: volume, gauge pressure and temperature given. Find the mass. Hard braking warms it at fixed volume: find the new gauge pressure. Ground crew bleed it back to its first gauge pressure while hot: find the mass let out. The sense line adds the real lesson: it is then under-filled once cold.
+
+Pressures stay at or below 2 MPa in drawn vessels, so ideal-gas error stays small. The build checks this against published compressibility data before any "less than" is written.
+
+## Do: design task "How much cooler is too much?"
+
+A ground version of ESN 011 gets an air cooler between its booster and its high-pressure compressor. Denser air means a smaller compressor for the same kilograms. Air arrives at 378 K and 233 kPa. Each row of cooling tubes removes half of what is left between the air and the 288.15 K outside air, and costs 6 kPa. **Goal: the number of rows that gives the densest air.**
+
+Two effects fight, the same two as at cruise: colder raises density, lower pressure cuts it.
+
+| Rows | 0 | 1 | 2 | **3** | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Density (kg/m³) | 2.147 | 2.374 | 2.479 | **2.502** | 2.478 | 2.431 | 2.370 |
+
+1. **Predict** the number of rows.
+2. **The live model opens at once:** a slider for rows, a thermometer, a pressure gauge and the air. The density reading stays covered.
+3. **By hand:** the learner reads both gauges at their own prediction and works out the density. A typed sense check follows: how many times denser than with no cooler?
+4. The density reading opens. The learner finds the best: 3 rows, 17 % denser. The next best is 0.9 % lower, so there is one clear answer.
+
+The why: past the third row there is almost no heat left to remove, but each row still costs its 6 kPa. "Colder is denser" fails here too.
+
+**Deck:** none (the Engine Lab has no cooler between its compressors; the Do stays in the unit page).
+
+## Exit level
+
+L2: find a density and a mass by hand, with units and a sense check, then use density in one trade-off.
+
+**Exit question:** the air density at ESN 011's cruise altitude, 10,668 m: 23.84 kPa and 218.8 K give 0.380 kg/m³.
+
+## Review
+
+`f1.units`, `t1.work`
+
+## Personas
+
+Core P1, P2, P4, P5, P6, plus:
+
+- **P3** second-year aerospace undergraduate: rigour of cp, cv and γ, and whether the chained problem resembles an exam.
+- **P13** curious aviation enthusiast (phone): does the crisp bag carry the idea of density without the maths.
+
+## Pictures
+
+- `bag.js`: the crisp bag on the tray table by the window, swelling and settling as the view outside changes (gentle loop; the label changes with it).
+- `gas.js`: molecules in a box; the cubic metre on the runway and at cruise; the two effects as bars.
+- `heat.js`: rigid box and sliding lid; cp climbing with temperature.
+- `do.js`: the cooler, its gauges and the air behind it.
+
+**New pics primitives:** none
+
+## Numbers and honesty
+
+Recomputed on 2026-12-22 with `knowledge-tree/src/physics-model.js`. Gap = the learner's method against the model.
+
+| Value | Learner's method | Engine model | Gap |
+|---|---|---|---|
+| Outside air at cruise | 218.81 K, 23.84 kPa (standard atmosphere) | 218.81 K, 23.84 kPa | 0.00 % |
+| Density at cruise | 0.3796 kg/m³ | 0.3796 | 0.00 % |
+| Density at sea level | 1.2250 kg/m³ | 1.2250 | 0.00 % |
+| Density ratio | 0.3099 | 0.3099 | 0.00 % |
+| cp of air at 288.15 K and 899.6 K | 1,003 and 1,121 J/(kg·K) | given from the model | – |
+| Mean cp, average of the two ends | 1,062 J/(kg·K) | 1,053 | +0.8 % |
+| Core compression work, take-off | 649 kJ/kg | 644 | +0.8 % |
+| The same with cold cp (t1) | 614 kJ/kg | 644 | −4.6 % |
+
+- **Density match:** the model's atmosphere uses the same law, so this gap shows no slip in arithmetic. It is not independent proof. The referee also needs a hand calculation.
+- **Correction to the direction:** the fan does not run at the same speed at cruise. JetRef gives N1 2,185 rpm against 2,600, so 84 %.
+- **Why 37 % and not 31 %:** flight packs the air together before the fan. Brought to rest at Mach 0.8, it is 42 % as dense as on the runway. Times 84 % speed gives 35 %. The last 2 points are how hard the fan pulls at its new working point. The lesson says "flying fast packs some of it back", and leaves the rest to "Explain again".
+- **Averaging the two end values of cp** is at most 0.9 % off for air, tested from 280 to 1,000 K with rises of at least 100 K. Wider ranges and burnt gas get their own test before use.
+- **Bag:** at a cabin altitude of 8,000 ft (75.3 kPa) free gas would take 1.35 times the space. A real bag's film goes tight first, so the lesson says "swells", not "grows by 35 %".
+- **Cooler:** 378 K and 233 kPa are ESN 011's booster exit at take-off, rounded (model: 377.6 K, 233.4 kPa). Halving per row and 6 kPa per row are declared assumptions for the task.
+- **Ideal gas:** the law fails near boiling points and at very high pressure.
+
+**Sources:** JetRef (`kit/reference/`); the International Standard Atmosphere; Çengel & Boles, *Thermodynamics: An Engineering Approach* (properties, ideal gases, specific heats). Chapter numbers, the cabin-altitude limit and real tyre pressures are to be checked at their source during the build.
