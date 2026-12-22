@@ -10,13 +10,13 @@ P.hm = hm;
 /* fuel on landing: whole kilograms, with a decimal when it is within 10 kg of the reserve (one precision in the picture, the table and the feedback) */
 P.kg = land => f(land, Math.abs(land - A.RES) < 10 ? 1 : 0);
 P.route = min => { const t = F.trip(min), dry = t.land < 0, ok = t.land >= A.RES, xt = xk(t.D), pt = s => [p.X(s), p.Y(Math.max(0, A.FUEL - F.burned(s)))];
-  /* how far from home the tank runs dry, km */
-  const left = dry ? (t.end - t.dry) * F.Vhome : 0, xd = xk(left), endS = dry ? t.dry : t.end, [ex, ey] = pt(endS), [tx, ty] = pt(t.t);
+  /* how far from home the tank runs dry, km; the star is never drawn closer than 20 units, so it can't look like home (its label gives the true distance) */
+  const left = dry ? (t.end - t.dry) * F.Vhome : 0, xd = Math.max(54, xk(left)), endS = dry ? t.dry : t.end, [ex, ey] = pt(endS), [tx, ty] = pt(t.t);
   const windY = 24, wind = [150, 250, 350].map(x => `<path d="M${x} ${windY}h46" class="ln" marker-end="url(#f2ah)"/>`).join('');
   const body = `${T(4, 30, 'wind', 'k')}<path d="M60 ${windY}h46" class="ln" marker-end="url(#f2ah)"/>${wind}
-    <rect x="21" y="60" width="13" height="28" rx="2" class="ink"/>${T(4, 122, 'home', 'n b')}
+    <rect x="21" y="60" width="13" height="28" rx="2" class="ink post"/>${T(4, 122, 'home', 'n b')}
     <path d="M34 64H${r1(xt)}" class="cv" style="stroke-width:3"/><path d="M${r1(xt)} 64a10 10 0 0 1 0 20" class="cv" style="stroke-width:3"/><path d="M${r1(xt)} 84H${r1(dry ? xd : 44)}" class="cv" style="stroke-width:3"${dry ? '' : ' marker-end="url(#f2ah)"'}/>
-    ${dry ? `<path d="M${r1(xd)} 77v14m-6-10.5l12 7m0-7l-12 7" class="tg"/>` : ''}
+    ${dry ? `<path d="M${r1(xd)} 77v14m-6-10.5l12 7m0-7l-12 7" class="tg star"/>` : ''}
     <g transform="translate(${r1(xt)} 60)">${plane(.42)}</g>
     ${T(W2(xt), 122, `${f(t.D / 1000)} km out`, 'n', 'end')}
     ${p.axes}${T(4, 152, 'fuel left', 'k')}${p.xt(4 * 3600, '4 h')}${p.xt(8 * 3600, '8 h')}

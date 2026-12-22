@@ -57,7 +57,7 @@ The take-off and cruise flows are the reference engine's (JetRef). The climb's l
 4. **One label size** through the morphs, 14 px at 390. The end card is a cut; its labels are larger.
 
 5. **No line through a word.** `stage.mjs` now measures the ink of each word, not its line box, and counts the width of the line. That found "kg/s" on the step 15 axis, and seven more labels in steps 3 to 7; all moved.
-6. **Each reading by its own point** (step 4), and in the Do home is a post, with the dry point drawn to scale, not exaggerated, and its distance printed: "dry 205 km from home".
+6. **Each reading by its own point** (step 4), and in the Do home is a post, with the true distance printed at the dry point: "dry 205 km from home". **The drawing exaggerates small gaps:** the dry point is never drawn closer than 253 km, so it can't look like home. That affects minutes 233 to 241 (true gaps 6 to 234 km); from 242 on it is to scale.
 7. **From the home by clicks.** Every arrowhead is drawn, a hidden answer is not in Chrome's accessibility tree, and the message after a wrong answer is on the screen.
 8. **Reduced motion.** Every cued sentence has a drawn part that gets the ring. Step 1's first and step 5's second had none.
 
