@@ -17,7 +17,7 @@ const M = window.M3, P = window.M3P, { txt, arr, cue, svg, f, r1, q1, q0, pair, 
    sides. 7: ψ, the difference. 8: the limit. */
 { const s = 268, x = 70, y = 250, p = pair(x, y, s, A.PHI, A.PSI), X = p.X;
   P.limit = svg(460, 316, `The air’s speed as the moving blade sees it, going in, W₁, and coming out, W₂, both counted in blade speeds and drawn from one point. Along the shaft both have φ. The other side is half of 1 plus ψ going in and half of 1 minus ψ coming out. W₂ is ${f(A.DH_MIN * 100)} percent of W₁ here: the limit.`,
-    `${cue(1, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(x + 40, y - 122, 'W₁', 'b', { q: 'rel', anchor: 'end' })}${txt(x + 104, y - 27, 'W₂', 'b', { q: 'rel' })}`)}
+    `${cue(1, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(x + 40, y - 122, 'W₁', 'b', { q: 'rel', anchor: 'end' })}${txt(x + 112, y - 24, 'W₂', 'b', { q: 'rel' })}`)}
      ${cue(4, `${arr(x, y, X, y, { q: 'axial' })}${txt((x + X) / 2, y + 34, 'φ', 'b', { q: 'axial', anchor: 'middle' })}`)}
      ${cue(6, `<path d="M${r1(X + 16)} ${r1(p.a)}V${y}M${r1(X + 10)} ${r1(p.a)}h12M${r1(X + 10)} ${y}h12" class="ln2"/>${txt(X + 32, p.a + 26, 'in: (1 + ψ)/2')}<path d="M${r1(X + 32)} ${r1(p.b)}V${y}M${r1(X + 26)} ${r1(p.b)}h12M${r1(X + 26)} ${y}h12" class="ln2"/>${txt(X + 48, (p.b + y) / 2 + 8, 'out: (1 − ψ)/2')}`)}
      ${cue(8, txt(X + 32, p.a + 70, `W₂/W₁ = ${f(A.DH_MIN, 2)}`, 'b'))}`, { cls: 'fr' }); }
