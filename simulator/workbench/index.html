@@ -882,7 +882,14 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
       page: 'modules/00-foundations/lessons/f1/index.html' }),
     m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 50, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
-      page: 'modules/05-turbomachinery/lessons/m1/index.html' })
+      page: 'modules/05-turbomachinery/lessons/m1/index.html' }),
+    /* c1 (#53) and t1 (#51): title is each unit's signed h1; minutes the top of the "About 25 to 35 min" its page states */
+    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
+      deep: Object.freeze([]), gate: Object.freeze([]),
+      page: 'modules/03-cycle-and-performance/lessons/c1/index.html' }),
+    t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
+      deep: Object.freeze([]), gate: Object.freeze([]),
+      page: 'modules/02-thermofluids/lessons/t1/index.html' })
   });
   /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
   const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));

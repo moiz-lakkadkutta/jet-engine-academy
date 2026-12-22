@@ -224,6 +224,14 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     T.ok('f1 v2 id: f1.spin counts toward f1 (in progress, 1 of 4 mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === 4 && st.due === 1, st);
     T.ok('f1 v2 id: f1.spin is in the review queue under f1', c.reviewQueue().total === 1 && c.reviewQueue().units[0].unit === 'f1'); }
 
+  T.ok('units: c1 owns its 5 frozen ids on its page', J.UNITS.c1.skills.join() === 'c1.net,c1.ram,c1.two,c1.pres,c1.derive' && J.UNITS.c1.deep.length === 0 && J.UNITS.c1.page === 'modules/03-cycle-and-performance/lessons/c1/index.html');
+  T.ok('units: t1 owns its 5 frozen ids on its page', J.UNITS.t1.skills.join() === 't1.work,t1.dT,t1.power,t1.sfee,t1.derive' && J.UNITS.t1.deep.length === 0 && J.UNITS.t1.page === 'modules/02-thermofluids/lessons/t1/index.html');
+  for (const [u, sk] of [['c1', 'c1.ram'], ['t1', 't1.sfee']]) {
+    const s = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: { [sk]: { unit: u, stage: 2, streak: 3, mastered: true, box: 1, due: NOW - 1, right: 3, tries: 3 } }, done: {} }) }), c = mk(s), st = c.unitStatus(u);
+    T.ok(u + ': a mastered, due ' + sk + ' counts toward ' + u + ' (in progress, 1 of 5 mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === 5 && st.due === 1, st);
+    T.ok(u + ': ' + sk + ' is in the review queue under ' + u, c.reviewQueue().total === 1 && c.reviewQueue().units[0].unit === u);
+  }
+
   /* fixture: empty store */
   { const s = seeded('empty'), c = mk(s), m = c.migrate();
     T.ok('empty: nothing to migrate, nothing written', m.status === 'empty' && s.getItem(K.skills) === null && s.getItem(K.migrated) === null);
