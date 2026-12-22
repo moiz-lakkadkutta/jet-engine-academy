@@ -265,28 +265,39 @@ const fit = (o, ans) => { const typed = a => a.flatMap(v => [v, figs(4)(v), figs
   o.tol = tight ? base : wide; o.keep = tight ? [...new Set(v3.map(figs(12)))].filter(v => Math.abs(v - ans) > base).map(v => [v, KEEP]) : []; delete o.via; };
 /* the message only replaces a miss (the course's rule; c2 and t1 carry the same): a value the page answers with a free note keeps that note.
    Free are the answer rounded to 1 to 3 figures or cut off at 2 or 3 and, in a box with boxes above it (`chain`), every value within
-   1 % of the answer, unless a slip claims it. A trap claims what lies within 1 % of it, so a value that would claim a free one is left out.
-   The problem's own traps serve the answer typed alone and the last box alike, and only the box gives that wider free note. So the list
-   is made for the answer alone, and the box before the last carries the message at a value nobody types (NEVER): the page does not
-   repeat a message a box above has, so the last box keeps its free notes (KCR 8 asks for a trap that is checked after them). */
-const NEVER = -1e9;
-const claimed = (v, ans, tol, traps) => { const t = K.LP.nearestTrap(v, traps, tol); return !!t && Math.abs(v - t[0]) < Math.abs(v - ans); };
-const fair = (keep, ans, tol, traps, chain) => { const q = n => 10 ** (Math.floor(Math.log10(Math.abs(ans))) - n + 1), near = chain ? [...Array(203).keys()].map(k => (Math.round(ans / q(4)) + k - 101) * q(4)).filter(x => Math.abs(x - ans) <= Math.abs(ans) * 0.01) : [];
-  const free = [...[1, 2, 3].map(n => Math.round(ans / q(n)) * q(n)), ...[2, 3].map(n => Math.trunc(ans / q(n)) * q(n)), ...near, ...(chain ? keep.map(k => k[0]).filter(x => Math.abs(x - ans) <= Math.abs(ans) * 0.01) : [])].filter(x => Math.abs(x - ans) > tol && !claimed(x, ans, tol, traps));
-  return keep.filter(([v]) => !free.some(x => Math.abs(x - v) <= Math.max(tol, Math.abs(v) * 0.01) && Math.abs(x - v) < Math.abs(x - ans))); };
-/* a value held back must not fall to a slip instead: the learner would be told of a mistake they did not make. Such a problem is drawn again */
-const blamed = p => [p, ...(p.steps || [])].some((o, i) => { if (!o.keep || !o.keep.length) return false; const a = o.ans ?? o.v, t = o.traps || [], k = fair(o.keep, a, o.tol, t, i > 1), all = [...t, ...k];
-  return o.keep.some(([v]) => { const n = K.LP.nearestTrap(v, all, o.tol); return !!n && n[1] !== KEEP && Math.abs(v - n[0]) < Math.abs(v - a); }); });
+   1 % of the answer, unless a slip claims it. A trap claims what lies within 1 % of it and nearer to it than to the answer. So each
+   message is put (`place`) at its value, or as near to it as lets it claim that value and no free one, nor a slip typed to 3 figures.
+   The last box shows the problem's own traps too, and there more is free: the box before it carries the problem's message at a value
+   nobody types (NEVER), since the page does not repeat a message a box above has, and the last box has its own message, KEEPBOX. It
+   needs one: c3 subtracts two rounded numbers there, so a 3-figure value from the box above can end 2 to 4 % off (KCR 8). */
+const NEVER = -1e9, KEEPBOX = 'That is what a 3-figure value from the box above gives. Keep at least 4 figures until the last step.';
+const takes = (t, x, ans, tol) => Math.abs(x - t) <= Math.max(tol, Math.abs(t) * 0.01) && Math.abs(x - t) < Math.abs(x - ans);
+const place = (keep, ans, tol, traps, chain, avoid = []) => { const q = n => 10 ** (Math.floor(Math.log10(Math.abs(ans))) - n + 1), one = x => Math.abs(x - ans) <= Math.abs(ans) * 0.01, vs = keep.map(k => k[0]), claimed = x => { const t = K.LP.nearestTrap(x, traps, tol); return !!t && Math.abs(x - t[0]) < Math.abs(x - ans); };
+  const near = chain ? [...[...Array(203).keys()].map(k => (Math.round(ans / q(4)) + k - 101) * q(4)), ...vs].filter(one) : [];
+  const free = [...[1, 2, 3].map(n => Math.round(ans / q(n)) * q(n)), ...[2, 3].map(n => Math.trunc(ans / q(n)) * q(n)), ...near].filter(x => Math.abs(x - ans) > tol && !claimed(x));
+  const clear = t => Math.abs(t - ans) > 1.02 * tol && !free.some(x => takes(t, x, ans, tol)) && !avoid.some(x => Math.abs(x - t) <= tol * 1.01) && !traps.some(([x]) => Math.abs(figs(3)(x) - t) <= Math.abs(figs(3)(x) - x));
+  const off = vs.filter(v => Math.abs(v - ans) > tol && !(chain && one(v))), miss = off.filter(v => !free.some(x => Math.abs(x - v) < 1e-9 * Math.abs(v))), at = [];
+  for (const v of miss) for (let j = 0; j < 40; j++) { const t = v * (1 + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.0005); if (takes(t, v, ans, tol) && clear(t)) { at.push(t); break; } }
+  return { at: [...new Set(at)], untold: off.filter(v => !at.some(t => takes(t, v, ans, tol))) }; };
+/* lays the messages out for a problem; false where a guided box would leave a 3-figure miss without its message (or
+   with only the free "cut off" note, which would hide the reason), or where a value with 3-figure working would be told of a slip the
+   learner did not make: such a problem is drawn again */
+const lay = p => { const st = p.steps || [], last = st.length - 1; let ok = true, own = [];
+  [p, ...st].forEach((o, i) => { delete o.lay; if (!o.keep || !o.keep.length) return; const end = i > 1 && i === last + 1, a = o.ans ?? o.v, t = [...(o.traps || []), ...(end ? p.traps || [] : [])], r = place(o.keep, a, o.tol, t, i > 1, end ? own : []), all = [...t, ...r.at.map(v => [v, KEEP])];
+    if (!i) own = r.at; o.lay = r.at.map(v => [v, end ? KEEPBOX : KEEP]); if (i && r.untold.length) ok = false;
+    if (o.keep.some(([v]) => { const n = K.LP.nearestTrap(v, all, o.tol); return !!n && n[1] !== KEEP && Math.abs(v - n[0]) < Math.abs(v - a); })) ok = false; });
+  return ok; };
 /* no draw where a wrong method gives the right answer: the problem is drawn again here, for the answer and for every guided box; so is
    one where 3-figure working lands on another mistake's value. `raw` is this output, before the runtime touches it (the tests count on it) */
 const leaks = p => [p, ...(p.steps || [])].some(o => { const a = o.ans ?? o.v; return a !== undefined && (o.traps || []).some(([t]) => Math.abs(t - a) <= 1.5 * least(o) || (o.keep || []).some(([v]) => Math.abs(v - t) < 1e-6 * Math.abs(a)) || Math.abs(figs(3)(t) - a) <= least(o)); });
 Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0(r, o); if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); else x.tol = least(x); }); return p; };
-  s.gen = s.raw = (r, o) => { let p = one(r, o); const again = q => leaks(q) || blamed(q); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
+  s.gen = s.raw = (r, o) => { let p = one(r, o); const again = q => leaks(q) || !lay(q) || Math.abs(q.ans - 3600) <= 2 * s3(3600);   /* 3,600 s in an hour stands in the hints: never the answer */
+    if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
 K.add(S);
 /* where the unit's pictures are loaded, a problem shows one jet with its symbols, no values (`tri` is the runtime's switch for `pic`).
    The "keep 4 figures" messages go on last: the runtime redraws a problem whose traps sit this close to the answer */
 Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = () => window.C3P.oneStill; s.gen = (r, o) => { const p = g1(r, o); if (window.C3P && window.C3P.one) p.tri = true; const st = p.steps || [], last = st.length - 1;
-  [p, ...st].forEach((x, i) => { if (!x.keep) return; if (x.keep.length) { x.keepAt = x.keep.map(k => k[0]); /* for the tests */ if (i < 1 || i <= last) x.traps = [...(x.traps || []), ...fair(x.keep, x.ans ?? x.v, x.tol, x.traps || [], i > 1)]; } delete x.keep; });
+  [p, ...st].forEach(x => { if (!x.keep) return; if (x.keep.length) x.keepAt = x.keep.map(k => k[0]); /* for the tests */ if (x.lay && x.lay.length) x.traps = [...(x.traps || []), ...x.lay]; delete x.keep; delete x.lay; });
   if (last > 0 && p.keepAt) st[last - 1].traps = [...(st[last - 1].traps || []), [NEVER, KEEP]];
   return p; }; });
 })();

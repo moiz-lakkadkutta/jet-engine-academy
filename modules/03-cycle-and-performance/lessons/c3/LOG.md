@@ -7,6 +7,7 @@
 | Fixes from the frames and tests | 6 min | boards shortened, Practise figure made visible, the guess's picture now resolves |
 | Gates, copy table, built page | about 35 min, mostly waiting for a browser slot | one glyph outside the embedded fonts and unreadable Practise labels in light mode found and fixed; all gates pass |
 | Marking fix, hidden answers, player merges (65daa5c, 5815e72), phone pictures | about 80 min, mostly waiting | free notes lost 6,664 → 0; hidden answers out of Chrome's accessibility tree; phone versions of 4 pictures |
+| Last guided box (44297c6 failed the lessons gate, 3 variants) | about 25 min | c3 subtracts two rounded numbers there, so 3-figure slips land 2 to 4 % off; the box now has its own message. Guided-box misses not told why: 792 → 0 |
 
 Decisions beyond the brief:
 - The bypass jet's effective speed is derived, not declared: (net thrust + ram drag − core push) ÷ bypass flow.
