@@ -41,7 +41,7 @@ const SCSS = `.hook .hkp{fill:none;stroke-linecap:round;stroke-dashoffset:var(--
   .hook .i{stroke:${g(69)};stroke-width:3.4;stroke-opacity:.75}.hook .o{stroke:var(--tri-1,var(--ink));stroke-width:5.6}.hook .ci{stroke:${g(95)};stroke-width:3.8}.hook .ch{stroke:var(--temp-4);stroke-width:4.8}
   .hook .hkh{fill:none;stroke:var(--q-swirl);stroke-width:2.6;stroke-opacity:.55}.hook .hkh.g{stroke-width:1.2;stroke-opacity:.38}.hook .hkh.f{stroke-width:1.2;stroke-opacity:.2}
   .hook .hkq{fill:none;stroke:var(--q-swirl);stroke-linecap:round;stroke-dasharray:.01 ${r1(LH)}}.hook .hkq use{--b:calc(var(--a) - ${r1(LH) * KB}px);stroke-dashoffset:var(--a);animation:hkp 2.4s linear infinite}.hook .hkq.n{stroke-width:6}.hook .hkq.g{stroke-width:2.8;stroke-opacity:.45}.hook .hkq.f{stroke-width:3;stroke-opacity:.45}
-  .hook .rm{display:none}.hook .tl{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2;stroke-opacity:.7}@media (prefers-reduced-motion:reduce){.hook .rm{display:inline}}html.rm .hook .rm{display:inline}html.rm .hook *{animation:none!important}
+  .hook .ld{stroke:var(--tri-2,var(--ink-2));stroke-width:1.5}.hook .rm{display:none}.hook .tl{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2;stroke-opacity:.7}@media (prefers-reduced-motion:reduce){.hook .rm{display:inline}}html.rm .hook .rm{display:inline}html.rm .hook *{animation:none!important}
   ${e.css}`;
 /* END (step 14, P.end): the payoff. Back to step 1's engine, its power now explained: the fan and its 40.5 MW, and under
    it the three things the one equation set, one after another while sentence 0 says them: the swirl (a small front ring,
@@ -93,7 +93,7 @@ const END = (() => {
   /* the cars: one per CAR_KW, in tiles of ten: each tile is one car big enough to read as a car (a second, fainter car behind it says
      "a stack"); the last tile is the rest, a car cut to rest/10 of its length over a faint whole one. They land in three waves, one
      animation per tile.
-     Two arrangements, chosen by the stage's shape (the player's dock query, player.css, and not in the narrow column a page marks .u-nopic): as drawn, under the engine, COLS tiles a row;
+     Two arrangements, chosen by the stage's shape (the player's dock query, player.css, and 640 px in the picture's own column, where its 804 units keep 14 px labels): as drawn, under the engine, COLS tiles a row;
      on a wide stage beside it, WC tiles a row. The wide places are CSS translates (.hkw: --wx, --wy) from the drawn ones, so the cues,
      the count and the landing are the same elements in both. LP.crop fits the frame of whichever is shown (.hknf, .hkwf); nothing
      moves outside it, so the crop holds still. */
@@ -106,7 +106,7 @@ const END = (() => {
   ${JP.counterProps('hk')}${JP.counterCss({ prefix: 'hk', decimals: 1, unit: 'MW', font: '700 36px/44px var(--f-ui)', align: 'center', sep: '\n  ' })}
   .hook .cars.at>use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
   .hook .at text.q{animation:hkask 1.6s ease-in-out .2s 2}@keyframes hkask{50%{opacity:.35}}.hook .hkwf{display:none}
-  @media (min-width:1024px) and (min-height:521px){body:not(.u-nopic) .hook .hkw{translate:var(--wx) var(--wy)}body:not(.u-nopic) .hook .hknf{display:none}body:not(.u-nopic) .hook .hkwf{display:inline}}`;
+  .pic:has(.hook){container:hook-pic/inline-size}@media (min-width:1024px) and (min-height:521px){@container hook-pic (min-width:640px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hknf{display:none}.hook .hkwf{display:inline}}}`;
   const LABEL = `ESN 011 cut open from the side, drawn, not to scale. Air pours in straight. Past the fan it corkscrews round the core, swirling, brighter than before; vanes behind the fan straighten it and the bypass air leaves bright. The fan puts ${f(MW, 1)} megawatts into the bypass air, the power of about ${f(M.cars)} car engines, drawn as tiles of ten cars. A question mark sits where the bypass air leaves: where does that power go?`;
   const DEFS = `<defs>${SDEFS}<linearGradient id="hkcg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(100)}"/><stop offset=".5" stop-color="${g(73)}"/><stop offset="1" stop-color="${g(37)}"/></linearGradient>
 <g id="hkcar"><path d="M.5 11V7.6Q.5 6.1 2.1 5.8L6.6 5.1Q9 1.2 11 1.2H18Q20 1.2 22.8 5.1L26.6 5.7Q28.4 6 28.4 7.9V11Z" fill="url(#hkcg)"/><path d="M11.2 2.5H14.3V5.2H8.8ZM15.5 2.5H17.8Q19 2.5 20.8 5.2H15.5Z" fill="${g(8)}"/><path d="M27 7H28.3V8.5H27Z" fill="var(--temp-5)"/><g fill="${g(8)}" stroke="${g(58)}" stroke-width=".9"><circle cx="7" cy="11.2" r="2.7"/><circle cx="22" cy="11.2" r="2.7"/></g></g>
@@ -127,7 +127,7 @@ const END = (() => {
   /* the same moment on a phone's short, wide Watch stage (lesson.js picNarrow): the numbers beside the engine, the cars in rows of NC */
   const NC = 14, small = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3); return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1((i % NC) * 36)}" y="${Math.floor(i / NC) * 22}" style="--d:${w * 650 + (i - w0) * 35}"/>`; }).join('');
   P.hookN = pic(400, 232, ' nar', `<rect width="400" height="232" fill="none"/>${scene(42, 74, .47)}${T(2, 17, 'ESN 011 · TAKE-OFF', '', 'k hd')}
-  <g data-at="0"><path d="M49 112L42 124" stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"/>${T(38, 137, 'fan', 'middle')}${T(60, 137, RPM, '', 'k rm')}${T(230, 80, 'core', 'end')}${T(322, 96, BPR, 'middle', 'k')}${T(322, 115, 'the core for every', 'middle', 'k')}${T(322, 134, '1 kg in it', 'middle', 'k')}</g>
+  <g data-at="0"><path d="M49 112L42 124" stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"/>${T(38, 137, 'fan', 'middle')}${T(60, 137, RPM, '', 'k rm')}${T(222, 89, 'core', 'end')}${T(322, 96, BPR, 'middle', 'k')}${T(322, 115, 'the core for every', 'middle', 'k')}${T(322, 134, '1 kg in it', 'middle', 'k')}</g>
   <g data-at="2">${T(214, 52, '?', 'middle', 'q')}</g>
   <g data-at="0">${count(322, 42)}${T(312, 67, 'into the bypass air alone', 'middle')}</g>
   <g data-at="1">${T(200, 158, CARS, 'middle', 'k')}${T(200, 177, EACH, 'middle', 'k')}</g><g transform="translate(6 188) scale(.77)"><g class="cars" data-at="1">${small}</g></g>`);
