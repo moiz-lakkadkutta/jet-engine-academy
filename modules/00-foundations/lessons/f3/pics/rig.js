@@ -17,15 +17,17 @@ const strut = (i, soft) => { const [x, y] = PINS[i], a = an(PINS[i], C), len = M
   return `<g class="f3-tb${i}" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y}) rotate(${a.toFixed(2)})"><rect x="0" y="${-w - 1}" width="66" height="${2 * w + 2}" rx="4" fill="url(#f3-dk)"/><rect x="58" y="${-w - 3}" width="9" height="${2 * w + 6}" rx="2" fill="url(#f3-me)"/></g></g>
   <g class="f3-sh"><g class="f3-rd${i}" style="transform-origin:${C[0]}px ${C[1]}px"><g transform="translate(${C[0]} ${C[1]}) rotate(${(a + 180).toFixed(2)})"><rect x="30" y="${-w / 2}" width="${(len - 30 - 34).toFixed(1)}" height="${w}" fill="url(#f3-me)"/></g></g></g>
   <circle cx="${x}" cy="${y}" r="9" fill="url(#f3-sh)"/>`; };
-const gauge = (x, y, r, cls) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#f3-me)"/><circle cx="${x}" cy="${y}" r="${r - 5}" fill="#11151b"/>${Array.from({ length: 11 }, (_, i) => { const a = (-135 + 27 * i) * Math.PI / 180; return `<line x1="${(x + (r - 8) * Math.sin(a)).toFixed(1)}" y1="${(y - (r - 8) * Math.cos(a)).toFixed(1)}" x2="${(x + (r - 13) * Math.sin(a)).toFixed(1)}" y2="${(y - (r - 13) * Math.cos(a)).toFixed(1)}" stroke="#c9c7c2" stroke-width="1.5"/>`; }).join('')}
-  <g class="${cls}" style="transform-origin:${x}px ${y}px"><path d="M${x - 2.5} ${y + 7}L${x} ${y - r + 11}L${x + 2.5} ${y + 7}Z" fill="#f4f1ea"/></g><circle cx="${x}" cy="${y}" r="4" fill="#f4f1ea"/>`;
+const gauge = (x, y, r, cls, o) => `<g data-obj="${o}"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#f3-me)"/><circle cx="${x}" cy="${y}" r="${r - 5}" fill="#11151b"/>${Array.from({ length: 11 }, (_, i) => { const a = (-135 + 27 * i) * Math.PI / 180; return `<line x1="${(x + (r - 8) * Math.sin(a)).toFixed(1)}" y1="${(y - (r - 8) * Math.cos(a)).toFixed(1)}" x2="${(x + (r - 13) * Math.sin(a)).toFixed(1)}" y2="${(y - (r - 13) * Math.cos(a)).toFixed(1)}" stroke="#c9c7c2" stroke-width="1.5"/>`; }).join('')}
+  <g class="${cls}" style="transform-origin:${x}px ${y}px"><path d="M${x - 2.5} ${y + 7}L${x} ${y - r + 11}L${x + 2.5} ${y + 7}Z" fill="#f4f1ea"/></g><circle cx="${x}" cy="${y}" r="4" fill="#f4f1ea"/></g>`;
+/* data-obj names an object, data-by the object a label stands beside: the player then leaves the label there (layout.mjs L10) */
+const by = o => ` data-by="${o}"`;
 const rig = `<rect x="20" y="258" width="400" height="8" rx="3" fill="url(#f3-dk)"/><path d="M78 258L90 240L102 258ZM278 258L290 240L302 258Z" fill="url(#f3-me)"/>
   ${strut(0, false)}${strut(1, true)}
   <g class="f3-px"><rect x="222" y="146" width="66" height="7" fill="url(#f3-me)"/></g><g class="f3-py"><rect x="186.500" y="182" width="7" height="44" fill="#a5a9ae"/></g>
-  ${gauge(326, 150, 40, 'f3-nx')}${gauge(190, 238, 30, 'f3-ny')}
-  <rect x="130" y="6" width="120" height="14" rx="3" fill="url(#f3-dk)"/><rect x="170" y="18" width="40" height="44" rx="4" fill="url(#f3-me)"/>
-  <g class="f3-ram"><rect x="180" y="40" width="20" height="70" fill="url(#f3-me)"/><rect x="172" y="107" width="36" height="8" rx="2" fill="#d9d8d3"/></g>
-  <g class="f3-sh"><rect x="155" y="115" width="70" height="70" rx="8" fill="url(#f3-dk)" stroke="#8c9198" stroke-width="1.5"/><circle cx="190" cy="150" r="27" fill="url(#f3-sh)"/><circle cx="190" cy="150" r="9" fill="#20252d"/></g>`;
+  ${gauge(326, 150, 40, 'f3-nx', 'gauge-across')}${gauge(190, 238, 30, 'f3-ny', 'gauge-down')}
+  <g data-obj="jack"><rect x="130" y="6" width="120" height="14" rx="3" fill="url(#f3-dk)"/><rect x="170" y="18" width="40" height="44" rx="4" fill="url(#f3-me)"/>
+  <g class="f3-ram"><rect x="180" y="40" width="20" height="70" fill="url(#f3-me)"/><rect x="172" y="107" width="36" height="8" rx="2" fill="#d9d8d3"/></g></g>
+  <g class="f3-sh" data-obj="bearing"><rect x="155" y="115" width="70" height="70" rx="8" fill="url(#f3-dk)" stroke="#8c9198" stroke-width="1.5"/><circle cx="190" cy="150" r="27" fill="url(#f3-sh)"/><circle cx="190" cy="150" r="9" fill="#20252d"/></g>`;
 const MOVES = [['sh', `translate(${DX}px,${DY}px)`], ['ram', `translateY(${DY}px)`], ['px', `translateX(${DX}px)`], ['py', `translateY(${DY}px)`],
   ['tb0', `rotate(${turn[0].toFixed(2)}deg)`], ['tb1', `rotate(${turn[1].toFixed(2)}deg)`], ['rd0', `rotate(${turn[0].toFixed(2)}deg)`], ['rd1', `rotate(${turn[1].toFixed(2)}deg)`]];
 const N = [['nx', F.down[0]], ['ny', F.down[1]]].map(([k, v]) => [k, `rotate(${(-135 + NEED * v / 50).toFixed(1)}deg)`, 'rotate(-135deg)']);
@@ -37,7 +39,7 @@ const CSS = ALL.map(([k, v]) => `svg.f3p .f3-${k}{transform:${v}}`).join('')
   + '@keyframes f3lb{0%,34%{opacity:0}40%,67%{opacity:1}72%,100%{opacity:0}}';
 /* the readings show only while they are true: with the jack pressed */
 P.hook = svg(440, 304, `The end of the engine’s fan shaft in its bearing, held up by two struts. A jack presses it straight down with ${F.A.PUSH} kilonewtons. The shaft moves ${F.down[1]} micrometres down and also ${F.down[0]} micrometres across. The movement is drawn far larger than life.`,
-  `${G(rig, 0, 0)}<g class="f3-lb">${G(T(116, 48, `${F.A.PUSH} kN`, 'n b', 'end'), 0, 1)}${G(T(190, 292, `${F.down[1]} µm down`, 'n b', 'middle'), 0, 2)}${G(T(354, 218, `${F.down[0]} µm across`, 'n b', 'middle'), 0, 3)}</g>`, { defs: DEFS, css: CSS });
+  `${G(rig, 0, 0)}<g class="f3-lb">${G(T(116, 48, `${F.A.PUSH} kN`, 'n b', 'end', by('jack')), 0, 1)}${G(T(190, 292, `${F.down[1]} µm down`, 'n b', 'middle', by('gauge-down')), 0, 2)}${G(T(354, 218, `${F.down[0]} µm across`, 'n b', 'middle', by('gauge-across')), 0, 3)}</g>`, { defs: DEFS, css: CSS });
 
 /* the guess, and its answer: the two pushes and movements as arrows */
 P.guess = svg(440, 230, 'The push points straight down. The movement points down and a little across. Why?',

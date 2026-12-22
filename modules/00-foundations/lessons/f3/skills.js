@@ -199,7 +199,12 @@ S['f3.eig'] = {
 
 /* ---------- 6 · the same rules in letters ---------- */
 const V = o => Object.fromEntries(Object.entries(o)), W1 = [1, 9], W2 = [0.5, 4];
-const F6 = (m, ctx, ask, expr, vars, traps, hints, work, extra) => ({ m, ctx, ask: ask + ' =', expr, vars: V(vars), traps, hints, work, show: work[work.length - 1], ...extra });
+/* each method's own lines: method (shown when the method is new to the learner) and methodMiss (after a miss that has no name). The player reads both from its next update */
+const HOW = {
+  sub: { method: 'Method: write the part across and the part down first. The square of a size is one part squared plus the other part squared.', methodMiss: 'Check it on the scratch pad: draw the arrow, write its part across and its part down, then use them.' },
+  alg: { method: 'Method: multiply the matching parts, then add. A matrix row and a push work the same way: first × across, plus second × down.', methodMiss: 'Check it on the scratch pad: write each product of matching parts on its own line, then add them.' },
+  solve: { method: 'Method: do the same thing to both sides until the letter asked for stands alone. If there are two equations, add or subtract them first, so that one letter goes away.', methodMiss: 'Check it on the scratch pad: write the equation, then do one thing to both sides at a time.' } };
+const F6 = (m, ctx, ask, expr, vars, traps, hints, work, extra) => ({ m, ...HOW[m], ctx, ask: ask + ' =', expr, vars: V(vars), traps, hints, work, show: work[work.length - 1], ...extra });
 S['f3.derive'] = {
   title: 'Work with arrows in letters', unit: 'f3', back: BACK, kind: 'formula',
   gen() { return cycle('f3.derive', [

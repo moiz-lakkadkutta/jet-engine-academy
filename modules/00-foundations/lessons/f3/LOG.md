@@ -59,8 +59,8 @@ the unit needs another title. Working title: "Push it down, it moves to the side
 
 ## Kit change requests
 
-1. `practice.js` METHOD: a skill needs its own method lines. For f3.derive "factorise or collect terms" (alg) does not fit: none of
-   its 5 formulas has anything to factorise. "Sub" and "solve" read correctly.
+1. Settled (player commit 013149d): f3.derive gives its own `method` and `methodMiss`, one pair for each of its 3 methods (sub, alg,
+   solve). They show from the next player update; copy.md lists them.
 2. The formula reader takes a typed `x` as × and shows `w` as ω, so neither can be a letter in a problem.
 3. The unit template loads f1's old skills file and names `f1.units`, which does not exist.
 4. `exam-stage.mjs` passes with 0 checks when no problem has `multi`, and it cannot find test values for tolerances above about 0.67 %.
