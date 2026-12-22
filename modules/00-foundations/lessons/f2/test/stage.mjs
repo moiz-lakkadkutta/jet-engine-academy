@@ -47,6 +47,11 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
     if (typeof a[0] === 'string') { await page.fill('.u-lesson .ask input', a[0]); await page.keyboard.press('Enter'); } else await page.locator('.u-lesson .ask .choices button').nth(a[0]).click();
     const d = await check(s, 'after'); ok(!/\?/.test(d.board + d.pic) && !/=\s*$/.test(d.board), `1: step ${s} at ${width}: a "?" is left: ${d.board} / ${d.pic}`); ok(a[1].test(d.pic), `1: step ${s} at ${width}: the answer is not in the picture: ${d.pic}`); }
   { const v = sizes.map(x => x[1]); ok(Math.max(...v) / Math.min(...v) <= 1.15, `4: label size differs between steps at ${width}: ${sizes.map(([s, p]) => `${s}: ${p.toFixed(1)}`).join(', ')}`); }
+  /* 2, while the line is spoken: labels come and go with it. A fault counts when it is still there a second later */
+  for (const s of [1, 3, 5, 6, 7, 8, 12, 13]) { await page.evaluate(i => __lesson.go(i), s - 1); await page.waitForTimeout(500); await page.click('#play'); let last = [], pics = new Set(), k = 0;
+    for (let i = 0; i < 45; i++) { await page.waitForTimeout(900); const r = await read(page); r.out.filter(m => last.includes(m)).forEach(m => ok(false, `2: step ${s} at ${width}, playing: ${m}`)); last = r.out; if (!pics.has(r.pic)) { pics.add(r.pic); await snap(`p${String(s).padStart(2, '0')}-${++k}`); }
+      if (!/Pause/.test(await page.innerText('#play'))) break; }
+    ok(pics.size > 1, `2: step ${s} at ${width} builds with the voice (${pics.size} states)`); }
   /* 4: steps 10, 11 and 12 share one graph: every label, frame by frame, through each change */
   for (const s of [10, 11]) { await page.evaluate(i => __lesson.go(i), s - 1); await page.waitForTimeout(2600);
     const seen = await page.evaluate(i => new Promise(res => { const o = {}, t0 = performance.now(); __lesson.go(i); const f = () => { document.querySelectorAll('.pic:not([hidden]) svg text').forEach(t => { if (!t.getClientRects().length || t.closest('.q1')) return; const m = t.getScreenCTM(); (o[t.textContent] = o[t.textContent] || []).push(parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b)); }); performance.now() - t0 < 2200 ? requestAnimationFrame(f) : res(o); }; requestAnimationFrame(f); }), s);

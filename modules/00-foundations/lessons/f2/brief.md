@@ -78,3 +78,6 @@ Core P1, P2, P4, P5, P6, plus:
 - **The slices** are 4, 12 and 60: 1,905, 1,795, 1,751 kg, against 1,740 kg exactly.
 - **Skills:** oil use in `f2.rate`, heat growth in `f2.chain`, 15 formulas in `f2.derive`.
 - **The Do** lists its facts in the text, so the problem can be worked out on paper before the model opens.
+- **The opening picture** has its own loop: the aircraft rides gently, cloud streaks drift past, and fuel runs through a pipe from the tank to a flow meter with no needle, so the loop gives no flow away. The dials carry fewer words after step 1.
+- **The board never asks "= ?" on a question step:** the player can't change a board after an answer, so it states the relation, and the picture's "?" turns into the answer.
+- **Step 13's table** has two parts, 2,049 kg and 8,048 kg, as the voice says them.
