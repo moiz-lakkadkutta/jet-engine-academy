@@ -37,7 +37,7 @@ const CSS = ALL.map(([k, v]) => `svg.f3p .f3-${k}{transform:${v}}`).join('')
   + '@keyframes f3lb{0%,34%{opacity:0}40%,67%{opacity:1}72%,100%{opacity:0}}';
 /* the readings show only while they are true: with the jack pressed */
 P.hook = svg(440, 304, `The end of the engine’s fan shaft in its bearing, held up by two struts. A jack presses it straight down with ${F.A.PUSH} kilonewtons. The shaft moves ${F.down[1]} micrometres down and also ${F.down[0]} micrometres across. The movement is drawn far larger than life.`,
-  `${G(rig, 0, 0)}<g class="f3-lb">${G(T(116, 48, `${F.A.PUSH} kN`, 'n b', 'end'), 0, 1)}${G(T(190, 292, `${F.down[1]} µm down`, 'n b', 'middle'), 0, 2)}${G(T(342, 218, `${F.down[0]} µm across`, 'n b', 'middle'), 0, 3)}</g>`, { defs: DEFS, css: CSS });
+  `${G(rig, 0, 0)}<g class="f3-lb">${G(T(116, 48, `${F.A.PUSH} kN`, 'n b', 'end'), 0, 1)}${G(T(190, 292, `${F.down[1]} µm down`, 'n b', 'middle'), 0, 2)}${G(T(354, 218, `${F.down[0]} µm across`, 'n b', 'middle'), 0, 3)}</g>`, { defs: DEFS, css: CSS });
 
 /* the guess, and its answer: the two pushes and movements as arrows */
 P.guess = svg(440, 230, 'The push points straight down. The movement points down and a little across. Why?',

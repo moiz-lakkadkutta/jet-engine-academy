@@ -19,7 +19,7 @@ const sound = p => (p.rough || []).every(x => Math.abs(three(x) - p.ans) <= p.to
 const num = t => +String(t).replace(/,/g, '').replace('−', '-'), gives = (x, v) => { const t = sig(v), d = (t.split('.')[1] || '').length; return Math.abs(x - num(t)) <= 0.5001 * 10 ** -d; };
 const written = s => { if (typeof s.show !== 'function') return true; const { show, work } = s; let n = 4; while (n < 7 && !gives(work(v => num(sig(v, n))), s.v)) n++; s.show = show(v => sig(v, n)); delete s.work; return n < 7; };
 const FOUR = ' Keep at least 4 figures until the last step.';
-const drawn = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 500; n++) { p = make(k, r, o); if (p.steps.map(written).every(Boolean) && sound(p)) break; } if (p.steps.length > 1) p.ctx += FOUR; return p; };
+const drawn = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 500; n++) { p = make(k, r, o); if (p.steps.map(written).every(Boolean) && sound(p)) break; } if (p.steps.length > 1) { p.ctx += FOUR; p.multi = true; } return p; };   // multi: on their own the learner sees one box, and a miss brings the named steps back (kit/lesson/practice.js)
 const an = (r, o, list) => (o && o.first ? list[0] : pick(r, list));
 const cos = d => Math.cos(d * PI / 180), sin = d => Math.sin(d * PI / 180), hyp = Math.hypot, g = v => sig(v, 6);
 const sizeStep = (label, a, b, v, unit) => ({ label, show: q => `√(${q(Math.abs(a))}² + ${q(Math.abs(b))}²)`, work: q => hyp(q(a), q(b)), v, unit });
