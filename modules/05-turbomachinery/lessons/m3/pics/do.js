@@ -1,0 +1,26 @@
+/* m3 pictures · the design task's live picture (index.html, part 4): the row of stages, the first rotor's two relative speeds
+   and a bar for each limit. Blades get shorter as φ rises (the same mass flow needs less area), and the row gets shorter as
+   stages go. The blade heights follow the lesson's eleven stages (calc.js). Also P.tri, the sketch beside a de Haller problem.
+   Loaded by index.html only. */
+(function () {
+'use strict';
+const M = window.M3, P = window.M3P, A = M.A, { txt, arr, svg, f, r1, pair, end } = P;
+/* drawn on the sheet: the root carries the sheet's colours (a built unit page swaps in the stage's: unit.css) */
+const ROOT = P.ROOT = ` style="--stage:var(--surface);--q-blade:var(--s-q-blade);--q-axial:var(--s-q-axial);--q-rel:var(--s-q-rel)"`;
+/* blade height of stage i of n: read along the lesson's eleven, and scaled by φ */
+const height = (i, n, phi) => { const x = i * (M.N - 1) / (n - 1), k = Math.min(Math.floor(x), M.N - 2), a = M.stages[k].h, b = M.stages[k + 1].h; return (a + (b - a) * (x - k)) * A.PHI / phi; };
+/* one limit as a bar: v on a scale from lo to hi, the limit as a line, the allowed side shaded */
+const bar = (x, y, w, v, lo, hi, lim, above, name, word) => { const X = q => x + (Math.min(Math.max(q, lo), hi) - lo) / (hi - lo) * w, l = X(lim);
+  return `${txt(x, y - 12, name)}${txt(x + w, y - 12, word, 'b', end)}<rect x="${r1(above ? l : x)}" y="${y}" width="${r1(above ? x + w - l : l - x)}" height="16" class="soft"/><path d="M${x} ${y + 16}H${x + w}M${r1(l)} ${y - 3}v26" class="ln"/><circle cx="${r1(X(v))}" cy="${y + 8}" r="8" class="pt"/>`; };
+P.doModel = (n, p, shown = true) => {
+  const phi = (p || 100 * A.PHI) / 100, s = M.stage(n || M.N, phi), S = 440, y = 52, Y = 272, k = 196, x = 26, pw = 33, t = n ? pair(x, Y, k, phi, s.psi) : null;
+  const blades = n ? Array.from({ length: n }, (_, i) => { const h = height(i, n, phi) * S; return `<rect x="${r1(16 + i * pw)}" y="${r1(y - h / 2)}" width="15" height="${r1(h)}" class="soft"/>`; }).join('') : '';
+  return svg(460, 316, n ? `${f(n)} stages in a row, the blades shorter towards the back. Below, the first rotor’s two relative speeds at a flow coefficient of ${f(phi, 2)}. W₂ is ${s.okD ? 'within' : 'below'} de Haller’s limit${shown ? `: the ratio is ${f(s.d, 3)}` : ''}. The Mach number is ${f(s.M, 3)}, ${s.okM ? 'within' : 'over'} the limit of ${f(A.M_MAX, 2)}.` : 'The picture of your compressor appears when the model opens: its stages, its speeds and its two limits.',
+    n ? `${blades}<path d="M10 ${y}H450" class="dash"/>${t.h}${txt(x + 6, t.a + 22, 'W₁', 'b', { q: 'rel' })}${txt(t.X + 12, (t.b + Y) / 2, 'W₂', 'b', { q: 'rel' })}${txt((x + t.X) / 2, Y + 32, `φ ${f(phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}
+      ${bar(232, 172, 206, s.d, 0.62, 0.82, A.DH_MIN, true, 'W₂/W₁', s.okD ? '✓' : '✗ low')}${bar(232, 254, 206, s.M, 0.7, 1.05, A.M_MAX, false, `Mach ${f(s.M, 3)}`, s.okM ? '✓' : '✗ high')}` : txt(230, 160, 'Predict first', 'k', { anchor: 'middle' }), { root: ROOT });
+};
+/* beside a de Haller problem: which side is which, in one fixed shape whatever the numbers are */
+P.tri = t => { const t0 = pair(46, 236, 196, 0.6, 0.4);
+  return svg(460, 280, `A sketch of the two relative speeds, in blade speeds. Along the shaft both have φ, here ${f(t.phi, 2)}. The other sides are different, and you find them from ψ. The drawing is not to scale.`,
+    `${t0.h}${txt(64, t0.a + 34, 'W₁', 'b', { q: 'rel' })}${txt(t0.X + 14, (t0.b + 236) / 2 + 8, 'W₂', 'b', { q: 'rel' })}${txt((46 + t0.X) / 2, 270, `φ = ${f(t.phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}${txt(236, t0.a + 20, 'W₁ goes in', 'k')}${txt(236, t0.a + 52, 'W₂ comes out', 'k')}`, { root: ROOT }); };
+})();

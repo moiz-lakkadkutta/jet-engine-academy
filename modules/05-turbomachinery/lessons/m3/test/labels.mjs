@@ -4,7 +4,6 @@
 //   --rest: only the resting and answered pictures and the Do (fast); without it every step is also played with captions on
 // Boxes are the letters' ink, in screen pixels. Two labels on one row need 8 px between them, or they read as one; one above
 // the other 2 px; a label and a line 1 px, a label and an arrow 3 px. No label is under 13 px.
-// Proven on commit 932e120, where the design review found labels touching in steps 3, 4, 5, 6, 7 and 13: it reports all six.
 import { chromium } from './serve.mjs';
 const opt = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const W = +opt('--width', 390), REST = process.argv.includes('--rest'), PAGE = opt('--page', new URL('../../../units/m3.html', import.meta.url).pathname);
@@ -32,12 +31,11 @@ for (let i = 0; i < B.length; i++) { const PIC = '.pic svg', st = `step ${i + 1}
   await look(st + ', at rest', PIC); const a = B[i];
   if (a) { await p.evaluate(i => window.__lesson.go(i), i); await p.waitForTimeout(700); if (a.expr || a.num !== undefined) { await p.fill('.ask form input', a.expr || String(+a.num.toPrecision(4))); await p.evaluate(() => document.querySelector('.ask form button[type=submit]').click()); } else await p.evaluate(k => document.querySelector(`.ask .choices button[data-j="${k}"]`).click(), a.ans); await p.waitForTimeout(2600); await look(st + ', answered', PIC); } }
 await p.goto(U + '#do'); await p.reload(); await p.waitForTimeout(1200); await p.evaluate(() => { const g = document.querySelector('#do .mount button'); if (g && !document.querySelector('#dpn')) g.click(); }); await p.waitForTimeout(300);
-await p.fill('#dpn', '2'); await p.fill('#dpr', '400'); await p.evaluate(() => document.querySelector('#do form.predict button[type=submit]').click()); await p.waitForTimeout(800);
-const root = await p.evaluate(() => [...document.querySelectorAll('svg.m3')].filter(s => s.getBoundingClientRect().width > 50 && s.querySelector('.ok90')).map(s => { s.parentNode.id ||= 'lab-do'; return `#${s.parentNode.id} > svg.m3`; })[0]);
-for (const n of [1, 2, 3]) for (const r of [370, 383, 400, 410, 425, 436, 450, 465, 480]) { await p.evaluate(([n, r]) => { document.querySelector(`#do .stg button[data-n="${n}"]`).click(); const s = document.querySelector('#dsl'); s.value = r; s.dispatchEvent(new Event('input', { bubbles: true })); }, [n, r]); await p.waitForTimeout(60); await look(`Do ${n} × ${r} mm`, root); }
-/* the practice sketches, each in the Do's place */
-{ const U = 400; for (const [n, t] of Object.entries({ 'compressor swirl': { kind: 'swirl', comp: true, U, V1: 60, V2: 260 }, 'turbine swirl': { kind: 'swirl', U, V1: 760, V2: -60 }, 'impulse swirl': { kind: 'swirl', U, V1: null, V2: -12 }, 'no swirl': { kind: 'swirl', comp: true, U, V1: 0, V2: 140 }, 'compressor rotor': { kind: 'angle', comp: true }, 'turbine rotor': { kind: 'angle' }, 'compressor vane': { kind: 'angle', comp: true, vane: true }, 'turbine vane': { kind: 'angle', vane: true } })) {
-  await p.evaluate(([root, t]) => { document.querySelector(root).outerHTML = window.M2P.tri(t); }, [root, t]); await p.waitForTimeout(300); await look(`sketch, ${n}`, root); } }
+await p.fill('#dpn', '10'); await p.evaluate(() => document.querySelector('#do form.predict button[type=submit]').click()); await p.waitForTimeout(800);
+const root = await p.evaluate(() => [...document.querySelectorAll('svg.m3')].filter(s => s.getBoundingClientRect().width > 50 && s.querySelector('circle.pt') && !s.closest('.pic')).map(s => { s.parentNode.id ||= 'lab-do'; return `#${s.parentNode.id} > svg.m3`; })[0]); if (!root) errs.push('the Do picture was not found');
+for (const n of [8, 9, 10, 11, 12, 13]) for (const v of [40, 46, 54, 58, 64, 70]) { await p.evaluate(([n, v]) => { document.querySelector(`#do .stg button[data-n="${n}"]`).click(); const s = document.querySelector('#dsl'); s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); }, [n, v]); await p.waitForTimeout(60); await look(`Do ${n} stages φ ${v}`, root); }
+/* the practice sketch, in the Do's place */
+for (const phi of [0.42, 0.55, 0.75]) { await p.evaluate(([root, t]) => { document.querySelector(root).outerHTML = window.M3P.tri(t); }, [root, { phi }]); await p.waitForTimeout(300); await look(`sketch, φ ${phi}`, root); }
 /* a fresh load of each question: no label that waits for the answer is in Chrome's accessibility tree */
 { await p.goto(U + '#watch'); await p.reload(); await p.waitForFunction(() => window.__lesson); const cdp = await p.context().newCDPSession(p); let hid = 0;
   for (let i = 0; i < B.length; i++) { if (!B[i]) continue; await p.evaluate(i => window.__lesson.go(i), i); await p.waitForTimeout(600); const q = await p.evaluate(() => [...document.querySelectorAll('.pic svg .q1 text')].map(t => t.textContent)); hid += q.length;

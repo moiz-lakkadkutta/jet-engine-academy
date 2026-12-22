@@ -43,8 +43,8 @@ const first = stages[0], last = stages[N - 1], total = stages.reduce((a, s) => a
 /* the worked example of the "backwards" step, and the same rule on ESN 011's own compressor: too hot, because hot air's cp is higher */
 const rise = (T, p, e) => T * (Math.pow(p, 1 / (EX * e)) - 1), ex = { T: A_.EX_T, pr: A_.EX_PR, eta: A_.EX_ETA, rise: rise(A_.EX_T, A_.EX_PR, A_.EX_ETA) }; ex.out = ex.T + ex.rise; ex.pow = 1 / (EX * ex.eta); ex.ratio = ex.out / ex.T;
 const cold3 = A_.T25 + rise(A_.T25, PR, eta);
-/* the Do: φ in hundredths, 8 to 14 stages. The fewest stages that pass at any φ, and the φ's that pass with them */
-const LO = 40, HI = 70, NMIN = 8, NMAX = 14, passes = n => { const o = []; for (let p = LO; p <= HI; p++) if (stage(n, p / 100).ok) o.push(p); return o; };
+/* the Do: φ in hundredths, 8 to 13 stages. The fewest stages that pass at any φ, and the φ's that pass with them */
+const LO = 40, HI = 70, NMIN = 8, NMAX = 13, passes = n => { const o = []; for (let p = LO; p <= HI; p++) if (stage(n, p / 100).ok) o.push(p); return o; };
 let bestN = NMIN; while (!passes(bestN).length) bestN++;
 const win = passes(bestN), needs = n => { for (let p = LO; p <= HI; p++) if (stage(n, p / 100).okD) return p; return null; };   // the lowest φ that keeps the flow attached
 /* the Do's hand calculation, for the φ the learner chose: each number with the values named mistakes give */
