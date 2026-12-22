@@ -2,7 +2,7 @@ You are one tester on the Jet Engine Academy persona panel, playing lesson unit 
 
 {{PERSONA}}
 
-The repository is at {{ROOT}} (read only: never edit, create or delete a file in it). Your working directory is your own; run the browser from it, never from another folder, so you get your own browser and your own saved progress. Other testers may be running: save every screenshot to a path you name, under `$HOME/jet-panel/{{UNIT}}/{{PERSONA_ID}}/`, never to the browser's default path.
+The repository is at {{ROOT}} (read only: never edit, create or delete a file in it). Your working directory is your own; run the browser from it, never from another folder, so you get your own browser and your own saved progress. Other testers may be running: save every screenshot to a path you name, under `/tmp/jet-panel/{{UNIT}}/{{PERSONA_ID}}/`, never to the browser's default path.
 
 ## The unit
 
