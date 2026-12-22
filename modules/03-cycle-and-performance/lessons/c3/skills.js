@@ -344,7 +344,7 @@ S['c3.split'] = {
 /* Rounding along the way (the course's one rule; c2's helper): full and 4-figure in-between values are always accepted, by every taught
    route, and so is the result typed to 3 figures. 3-figure in-between values are accepted too, unless that would bring a trap inside 1.5
    times the tolerance, or widen it past 1.2 %: then the tolerance stays and that miss gets its own message. */
-const KEEP = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.';
+const KEEP = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.';
 const least = o => Math.max(o.tol || Math.abs(o.ans ?? o.v) * 0.005, s3(o.ans ?? o.v) * 1.001);
 /* a value that lies exactly between two roundings may go either way, on a calculator or in the head: try both, in every mix over the first four values */
 const ways = (o, n) => Array.from({ length: 16 }, (_, p) => { let i = 0; return o.via(v => figs(n)(v * (p >> (i++ % 4) & 1 ? 1 + 1e-9 : 1 - 1e-9))); }).flat();
@@ -369,5 +369,5 @@ Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0
     if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return soften(p); }; });
 K.add(S);
 /* where the unit's pictures are loaded, a problem shows one jet with its symbols, no values (`tri` is the runtime's switch for `pic`) */
-Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = () => s.depth ? window.C3P.twoStill : window.C3P.oneStill; s.gen = (r, o) => { const p = g1(r, o); if (window.C3P && window.C3P.one) p.tri = true; return p; }; });
+Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = () => s.depth ? window.C3P.twoStill : window.C3P[matchMedia('(max-width:599px)').matches ? 'oneStillS' : 'oneStill']; s.gen = (r, o) => { const p = g1(r, o); if (window.C3P && window.C3P.one) p.tri = true; return p; }; });
 })();

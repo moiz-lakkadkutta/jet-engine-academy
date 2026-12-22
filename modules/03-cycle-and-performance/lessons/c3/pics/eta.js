@@ -21,10 +21,6 @@ P.fan = fan;
     return cue([0, 3, 4][i], `${fan(c, base - r, r)}${txt(c, base + 32, pc(e), 'b', 'middle')}${txt(c, base + 62, `${f(D, 1)} m`, 'k', 'middle')}`); }).join('');
   P.limit = svg(480, 316, `Three fans drawn to one scale, all making the same thrust. ${all.map(a => `${f(a.d, 1)} metres for ${pc(a.e)}`).join(', ')}. Each extra step needs a much bigger fan.`,
     `<path class="ax" d="M4 ${base + 2}H476"/>${txt(8, 30, 'the same thrust from bigger fans')}${cue(5, txt(8, 62, 'heavier, more drag, nearer the runway', 'k'))}${one}`);
-  /* on a phone: lower, the words over the two smaller fans */
-  const T = 23, b2 = 142, at = [66, 232, 402];
-  P.limitN = svg(480, 200, P.limit.match(/aria-label="([^"]*)"/)[1],
-    `<path class="ax" d="M4 ${b2 + 2}H476"/>${txt(4, 20, 'the same thrust from bigger fans')}${cue(5, txt(4, 47, 'heavier, more drag', 'k'))}${all.map(({ e, d: D }, i) => cue([0, 3, 4][i], `${fan(at[i], b2 - D * T / 2, D * T / 2)}${txt(at[i], b2 + 28, pc(e), 'b', 'middle')}${txt(at[i], b2 + 54, `${f(D, 1)} m`, 'k', 'middle')}`)).join('')}`);
 }
 {
   /* kept to 226 high: beside the end card a phone gives the picture about 148 px, and its text must stay at 14 px or more */

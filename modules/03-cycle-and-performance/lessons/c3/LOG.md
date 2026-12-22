@@ -10,6 +10,7 @@
 | Last guided box (44297c6 failed the lessons gate, 3 variants) | about 25 min | c3 subtracts two rounded numbers there, so 3-figure slips land 2 to 4 % off; the box now has its own message. Guided-box misses not told why: 792 → 0 |
 | Referee's 3 Medium and 7 Low, c4's panel points, exam depth (part 5), label check | not timed; much of it waiting for a slot | all 10 findings fixed; `c3.exam` and `c3.split` added; the last box now uses the answer's tolerance, as the page does; 2 labels hidden and 1 overlap at 640 × 400 → see `test/labels.mjs` |
 | Player update (PR #79): soft keep-4 message, formula keys, opening picture by its column, own picture ids | not timed | the same 28,800 problems, with and without the message: named slips hidden by it 5,055 → 0, free notes 0 → 0; answer alone, 3-figure misses not told why 188 → 0. The message needs no placement code any more |
+| Short phones (375 × 667, 360 × 640, 320 × 640), merge of main at a63d9ec, exam stage | not timed; much of it waiting for a slot | before: 118 of 156 views had a label hidden, moved or overlapping, all on the short phones → low drawings in `pics/short.js`, labels pinned |
 
 Decisions beyond the brief:
 - The bypass jet's effective speed is derived, not declared: (net thrust + ram drag − core push) ÷ bypass flow.
@@ -22,3 +23,5 @@ Decisions beyond the brief:
 - Leaving out the fuel's mass moves the exam answers by about half a percent, inside or near the tolerance, so no message names that slip.
 - A problem is still drawn again where 3-figure working lands on a slip's value, or is right to 3 figures and wrong in full. That is about the numbers drawn, not about where the message goes.
 - The opening picture has one low frame for every place; only its label size changes, in a column under 400 px.
+- On a phone whose window is under 840 px high, every Watch picture but the last has its own low drawing; steps 6, 7 and 11 use it on every phone. A taller phone keeps the larger picture elsewhere.
+- The label check also fails a label moved by more than a third of its height, and looks at Do's live model at both ends of its slider.

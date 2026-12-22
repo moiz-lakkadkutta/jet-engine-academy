@@ -57,5 +57,5 @@ const hook = svg(480, 298, `ESN 011 at cruise, cut open. Fuel runs down a pipe i
   `<g transform="translate(0 -14)">${ENGINE}${cue(0, txt(288, 36, `fuel ${f(C.Wf, 2)} kg/s`))}
   <g transform="translate(0 -8)">${cue(1, `${txt(16, 278, `fuel ${f(C.fuel, 1)} MW`, 'b')}<rect x="16" y="290" width="448" height="26" rx="3" class="fuelbar"/>`)}${cue(3, `<g class="q0">${txt(464, 278, 'to push: ?', 'b', 'end')}</g>`)}<g class="q1">${txt(464, 278, `${f(C.push, 1)} MW pushes`, 'b', 'end')}<rect x="${(16 + BW).toFixed(1)}" y="288" width="${(449 - BW).toFixed(1)}" height="30" style="fill:var(--stage,var(--surface))"/><rect x="${(16 + BW).toFixed(1)}" y="291" width="${(447 - BW).toFixed(1)}" height="24" fill="url(#c3k)" class="ln2" style="fill:url(#c3k)"/></g></g></g>`,
   { cls: 'c3hook', defs: DEFS + hatchDef('c3k'), css: CSS, done: `Of the fuel’s ${f(C.fuel, 1)} megawatts, ${f(C.push, 1)} push the aircraft. The other ${f(C.rest)} do not.` });
-P.hook = hook;
+P.hook = hook; P.hookParts = { ENGINE, DEFS, CSS };
 })();
