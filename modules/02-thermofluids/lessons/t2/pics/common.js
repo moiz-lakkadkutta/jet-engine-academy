@@ -1,0 +1,26 @@
+/* t2 pictures · common: the shared style and the small parts every t2 picture uses.
+   Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each file adds to window.T2P.
+   Colours: ink and ink-2 for drawing; hot and cold only from the kit's JetTemp tokens, always with a word or a number;
+   the accent is never drawn in: it is the player's highlight of the part the voice is on (DESIGN §13).
+   Entropy is always the same thing in every picture: a dot. Heat carries dots; work carries none.
+   Labels are at least 21 px in a 460-wide picture, so at least 15 px on a 390 px phone. A label with class q1 stays hidden
+   until the step's question is answered; class q goes then. */
+(function () {
+'use strict';
+const J = window.JetPics, P = window.T2P = window.T2P || {};
+const ST = [['text', 'font:22px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round;fill:var(--tri-1,var(--ink))'],
+  ['text.k', 'fill:var(--tri-2,var(--ink-2))'], ['text.b', 'font-weight:600'], ['text.sm', 'font-size:21px'], ['text.mid', 'font:600 25px var(--f-mono,var(--f-ui))'], ['text.big', 'font:600 36px var(--f-mono,var(--f-ui))'],
+  ['.ln', 'stroke:var(--tri-1,var(--ink));stroke-width:3;fill:none'], ['.ln2', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none'], ['.a', 'stroke:var(--tri-1,var(--ink));stroke-width:5;fill:none'],
+  ['.dash', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none;stroke-dasharray:6 5'], ['.box', 'fill:var(--stage-raise,var(--tile));stroke:var(--tri-2,var(--ink-2));stroke-width:2'],
+  ['.ink', 'fill:var(--tri-1,var(--ink))'], ['.ink2', 'fill:var(--tri-2,var(--ink-2))'], ['.hot', 'fill:var(--temp-3)'], ['.cold', 'fill:var(--temp-1)'], ['.dot', 'fill:var(--tri-1,var(--ink));stroke:var(--stage,var(--surface));stroke-width:2'],
+  ['.jp-thermo .k', 'stroke:var(--tri-2,var(--ink-2))'], ['.jp-thermo path.k', 'fill:none'], ['.jp-thermo circle.k', 'fill:none']];
+const STYLE = ST.map(([s, d]) => `svg.t2 ${s},.pic svg.t2 ${s}{${d}}`).join('');
+const ANS = '.q1{display:none}main:has(.ask .go:not([hidden])) .q1{display:inline}main:has(.ask .go:not([hidden])) .q{display:none}';
+const tx = (x, y, t, cls = '', anchor = '') => `<text x="${x}" y="${y}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${t}</text>`;
+const at = (n, h) => `<g data-at="${n}">${h}</g>`;
+const arrow = (x1, y1, x2, y2, cls = 'ln') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" marker-end="url(#t2ah)"/>`;
+const dots = pts => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" class="dot"/>`).join('');
+const rect = (x, y, w, h, cls, ex = '') => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" class="${cls}"${ex}/>`;
+const svg = (w, h, label, body, o = {}) => `<svg class="t2" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROWM('t2ah')}<pattern id="t2hat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" style="stroke:var(--tri-2,var(--ink-2));stroke-width:3"/></pattern>${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style>${body}</svg>`;
+Object.assign(P, { ANS, tx, at, arrow, dots, rect, svg });
+})();

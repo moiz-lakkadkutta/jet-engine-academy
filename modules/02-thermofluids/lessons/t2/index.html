@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>t2 · Why can’t we have it all back? · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--ink-3);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓"}
+  ol.parts a.next{border:2px solid var(--ink)}ol.parts a.next b::before{content:"Up next · ";font-weight:400;color:var(--ink-2)}
+  /* the Do on the sheet: status by glyph and word, never the accent (DESIGN §1, §13); kit-styled steppers; the bar scrolls with the model on desktop */
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
+  .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
+  .item.design input[type=range]{accent-color:var(--s-ink)}
+  @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);width:100%;align-self:stretch;box-sizing:border-box}
+  ol.parts{width:100%;align-self:stretch;box-sizing:border-box}   /* one left edge for every block on the home (design review) */
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style><script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js'); JetLessonPaths.loadUnit('modules/02-thermofluids/lessons/t1/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script>
+<script src="pics/do.js"></script>
+</head>
+<body>
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">t2</span> · Why can’t we have it all back?</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Two questions from earlier units, on your own: the temperature rise from the work (t1), and converting units (f1). About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 12 with the questions. You find the limit on every heat engine yourself, then use it on ESN 011.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Why can’t we have it all back?</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 35 to 50 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: win back the exhaust</h2><p class="why">Choose the best boiler temperature for a second engine that runs on hot exhaust. Predict first, check it by hand, then test it on a live model. About 8 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find how much a gas’s entropy changes in a compressor, turbine, valve or cooler, Δs = cp ln(T₂/T₁) − R ln(p₂/p₁). <span class="opt">Entropy change of a gas</span></li>
+      <li>Find the exit temperature of a machine that makes no entropy, and compare a real machine with it. <span class="opt">Exit temperature of a perfect machine</span></li>
+      <li>Find the entropy made when heat flows from hot to cold, Q/Tc − Q/Th. <span class="opt">Entropy made when heat flows from hot to cold</span></li>
+      <li>Find the most work any heat engine can get from its heat, and test a claim against it. <span class="opt">The heat-engine ceiling</span></li>
+      <li>Find the work lost for good, T₀ times the entropy made. <span class="opt">Lost work from the entropy made</span></li>
+      <li>Derive these formulas from the two laws. <span class="opt">Derive the second-law formulas</span></li>
+      <li>Use both laws together to choose a boiler temperature that wins the most work from a hot exhaust. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Çengel &amp; Boles, <i>Thermodynamics: An Engineering Approach</i>, 9th ed.</th><th scope="col">Saravanamuttoo et al., <i>Gas Turbine Theory</i>, 7th ed.</th></tr></thead>
+      <tbody>
+        <tr><td>Second law, heat engines, the Carnot limit</td><td>ch. 6</td><td>ch. 2</td></tr>
+        <tr><td>Entropy, entropy change of an ideal gas, isentropic processes</td><td>ch. 7</td><td>ch. 2</td></tr>
+        <tr><td>Lost work (exergy destroyed)</td><td>ch. 8</td><td>not covered</td></tr>
+        <tr><td>A second engine on a gas turbine’s exhaust (combined cycle)</td><td>ch. 10</td><td>ch. 2</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The same quantity in each book</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">This course</th><th scope="col">Çengel &amp; Boles</th></tr></thead>
+      <tbody>
+        <tr><td>Heat in from the hot side, heat out to the cold side</td><td>Qh, Qc</td><td>Q<sub>H</sub>, Q<sub>L</sub></td></tr>
+        <tr><td>Hot and cold temperatures</td><td>Th, Tc</td><td>T<sub>H</sub>, T<sub>L</sub></td></tr>
+        <tr><td>Entropy made</td><td>S, or Δs per kilogram</td><td>S<sub>gen</sub>, s<sub>gen</sub></td></tr>
+        <tr><td>Lost work</td><td>T₀ × S</td><td>X<sub>destroyed</sub></td></tr>
+        <tr><td>Outside temperature</td><td>T₀</td><td>T₀</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s numbers come from the course reference engine, JetRef (cruise: fuel flow, thrust, Mach number, altitude, T4; take-off: fan pressure ratio, mass flow, bypass ratio; the fan’s design efficiency). They are computed from it, never typed in.</li>
+      <li>They are checked against the course engine model. The fan’s entropy rise agrees to 1 %. The same cold-air formula over the whole compressor would come out about a third too small, because air’s cp grows as it gets hot. So the lesson uses the fan.</li>
+      <li>The ceiling uses ESN 011’s peak gas temperature, T4, as the hot side. Most of the heat goes in while the gas is cooler, so the engine’s true limit is lower.</li>
+      <li>The design task’s exhaust (<span id="srcex"></span>) and its perfect second engine are assumptions for the task, not ESN 011 data.</li>
+      <li>Y. A. Çengel, M. A. Boles and M. Kanoğlu, <i>Thermodynamics: An Engineering Approach</i>, 9th ed., McGraw-Hill, 2019.</li>
+      <li>H. I. H. Saravanamuttoo, G. F. C. Rogers, H. Cohen, P. V. Straznicky and A. C. Nix, <i>Gas Turbine Theory</i>, 7th ed., Pearson, 2017.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>First law</dt><dd>energy is conserved: never made or destroyed, only moved or changed in form.</dd>
+      <dt>Second law</dt><dd>the total entropy never falls. One part’s entropy can fall, if another part gains at least as much.</dd>
+      <dt>Entropy, S</dt><dd>heat moved ÷ the temperature it moves at, J/K. For a steady flow of heat in watts it is W/K. A measure of how far energy has spread out.</dd>
+      <dt>Entropy made</dt><dd>the rise in the total entropy, everything counted. Zero in a perfect machine, above zero in a real one.</dd>
+      <dt>Δs</dt><dd>the entropy change of one kilogram of gas, out minus in, J/(kg·K). Δ (delta) means “change in”.</dd>
+      <dt>Q, Qh, Qc</dt><dd>heat, J, or a heat flow, W, kW or MW. Qh goes into an engine from the hot side; Qc leaves to the cold side.</dd>
+      <dt>W</dt><dd>work out of the engine, in the same unit as Qh. As a unit after a number, W is the watt.</dd>
+      <dt>T, Th, Tc, Tm</dt><dd>temperature, always in kelvin (K) in these formulas: hot side, cold side, and a mixture. K = °C + 273.15.</dd>
+      <dt>T₁, T₂, p₁, p₂</dt><dd>temperature (K) and pressure (kPa) of the gas going in (1) and coming out (2). Type them as T1, T2, p1, p2. A ratio such as p₂/p₁ has no unit.</dd>
+      <dt>T₀, T0</dt><dd>the temperature outside, K: the air that takes the waste heat.</dd>
+      <dt>cp, R</dt><dd>properties of the gas, J/(kg·K). cp is the energy to warm one kilogram by one kelvin at constant pressure; R is the gas constant. Cold air: cp = 1,004.5, R = 287.05.</dd>
+      <dt>ln</dt><dd>the natural logarithm, the “ln” key on a calculator (not “log”).</dd>
+      <dt>^</dt><dd>“to the power of”, for example 1.55^0.286.</dd>
+      <dt>Ceiling</dt><dd>the largest share of the heat that can become work, 1 − Tc/Th. Also called the Carnot efficiency.</dd>
+      <dt>Lost work</dt><dd>work that could have been done and now never can be: T₀ × the entropy made. Also called exergy destroyed.</dd>
+      <dt>Heat engine</dt><dd>any machine that takes in heat and gives out work, again and again.</dd>
+      <dt>T4</dt><dd>the gas temperature at the turbine inlet, the hottest in the engine.</dd>
+      <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
+      <dt>Core, bypass</dt><dd>the core is the inner stream through the compressors, combustor and turbines. The bypass air goes through the fan and then around the core.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
+      <dt>ISA</dt><dd>International Standard Atmosphere: 288.15 K (15 °C) at sea level, about 219 K at 35,000 ft.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, T = window.T2, LP = window.LP, f = LP.f, PIC = window.T2P;
+  const PRE = ['t1.dT', 'f1.units'], SKILLS = ['t2.ds', 't2.perfect', 't2.heat', 't2.ceiling', 't2.lost', 't2.derive'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `At cruise, ESN 011 burns fuel worth ${f(T.fuel, 1)} MW, and its thrust does ${f(T.thrust, 1)} MW of work. The other ${f(T.rest)} MW still exist, in the air behind it. The second law of thermodynamics says why the engine can never have them all back, and how much is out of reach. Work through the four parts in order.`;
+  $('#srcex').textContent = `${f(T.A.TEXH)} K`;
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [['check', 'Check', st.done['t2.check'], st.done['t2.check'] ? 'done' : 'earlier skills, 4 min'], ['watch', 'Watch', st.done['t2.watch'], st.done['t2.watch'] ? 'watched' : '≈ 12 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['t2.design'], st.done['t2.design'] ? 'passed' : 'design task, 8 min']];
+    const nextId = (parts.find(p => !p[2]) || [])[0];
+    /* one primary action: only the part that is up next keeps a filled button (DESIGN §4, §13) */
+    document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : id === nextId ? 'next' : ''}"${!ok && id === nextId ? ' aria-current="step"' : ''}><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = !due && !nr ? '' : due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['t2.design'];
+    if (all && !st.done['t2.mastered']) P.mark('t2.mastered');
+    const faded = st.done['t2.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['t2.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      ${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  P.on(status); status();
+
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  startBtn('#check', st0['t2.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 't2.check', next: { href: 'watch.html', label: 'Next: the Watch ›' } }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['t2.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  P.on(() => { const a = document.querySelector('#practise .doneall a.btn[href="#do"]'); if (a && P.state().done['t2.design']) a.parentElement.innerHTML = '<a class="btn primary" href="#gate">Unit mastered: see your progress ›</a>'; });
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  /* 4 · Do: the design task. The runtime's JetPractice.design() words its slider and prediction for a speed, so this task
+     runs its own flow with the same classes and states, like t1's (kit change request). Predict → two hand steps from the
+     learner's own prediction (the sense check, graded) → the model opens at that prediction → answer → explain. */
+  const STEP = 10, LO = 330, HI = 780, ANS = T.Tbest, TX = T.A.TEXH, TO = T.A.TOUT, K0 = T.K0;
+  const model = t => ({ svg: PIC.doModel(t), summary: `the boiler catches ${f(T.caught(t))} kJ/kg, and ${f(100 * T.share(t), 1)} % of it can be work: ${f(T.won(t), 1)} kJ/kg.`,
+    rows: [['Heat caught', f(T.caught(t), 1), 'kJ/kg'], ['Share kept, 1 − T₀/Tb', f(100 * T.share(t), 1), '%'], ['Work won back', f(T.won(t), 1), 'kJ/kg']] });
+  const brief = `A power station on the ground runs a gas turbine. Its exhaust leaves at <strong>${f(TX)} K</strong>, and the air outside is at <strong>${f(TO, 2)} K</strong>. (Both are assumptions for this task.) The station wants a second engine that runs on this exhaust.</p><p class="ctx">The exhaust flows past a boiler and gives it heat. The boiler sits at one steady temperature, Tb, and the exhaust can cool only as far as Tb. So each kilogram of exhaust gives <strong>cp(${f(TX)} − Tb)</strong> of heat, with cp = ${f(T.cph)} J/(kg·K) for hot gas. A perfect engine then turns that heat into as much work as the second law allows, giving its waste heat to the outside air.</p><p class="ctx"><strong>Which boiler temperature Tb wins back the most work?</strong></p><p class="ctx">Predict first. Then check your prediction by hand, and test it on the live model, which moves in ${STEP} K steps.`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
+  let doEnd = null;
+  const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  const design = el => {
+    doEnd = endHTML;
+    el.innerHTML = `<div class="item design">
+      <p class="ctx">${brief}</p>
+      <form class="num-row predict"><label for="dpred">Your prediction of the best Tb =</label> <input id="dpred" inputmode="decimal" aria-describedby="dfbp"> <span>K</span> <button class="btn primary" type="submit">Save my prediction</button></form>
+      <div class="fbp" id="dfbp" aria-live="polite"></div>
+      <div class="model" hidden>
+        <div class="slider"><label for="dsl">Boiler temperature Tb</label> <button type="button" class="mini" data-d="-50" aria-label="50 K cooler">−50</button><button type="button" class="mini" data-d="-10" aria-label="10 K cooler">−10</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="${STEP}" value="${LO}"><button type="button" class="mini" data-d="10" aria-label="10 K hotter">+10</button><button type="button" class="mini" data-d="50" aria-label="50 K hotter">+50</button> <output for="dsl"></output></div>
+        <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+        <p class="sum" aria-live="polite"></p>
+        <form class="num-row final"><label for="dans">Best boiler temperature Tb =</label> <input id="dans" inputmode="decimal" aria-describedby="dfb"> <span>K</span> <button class="btn primary" type="submit">Check</button></form>
+        <p class="fb" id="dfb" hidden aria-live="polite"></p>
+        <div class="whyq" hidden></div>
+      </div></div>`;
+    const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb'), clamp = x => Math.min(HI, Math.max(LO, x));
+    let pred = null, sumT = 0;
+    const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+    const draw = () => { const x = +rng.value, m = model(x);
+      out.textContent = `${f(x)} K · ${f(T.won(x), 1)} kJ/kg of work`; rng.setAttribute('aria-valuetext', `${f(x)} K: ${m.summary}`);
+      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u]) => `<div class="rd"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
+      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `At ${f(x)} K, ${m.summary}`; }, 600); };
+    rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = clamp(+rng.value + (e.key === 'PageUp' ? 50 : -50)); draw(); });
+    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = clamp(+rng.value + +b.dataset.d); draw(); });
+    /* one graded hand step: a labelled box, the right value, the named mistakes, and what to do next */
+    const hand = o => { const fm = document.createElement('form'); fm.className = 'num-row ' + o.id; fm.innerHTML = `<label for="${o.id}">${o.label}</label> <input id="${o.id}" inputmode="decimal" aria-describedby="${o.id}fb"> <span>${o.unit}</span> <button class="btn primary" type="submit">Check</button>`;
+      const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); q('.fbp').append(fm, p);
+      fm.onsubmit = e => { e.preventDefault(); const x = read(fm.querySelector('input').value), near = v => Math.abs(x - v) <= o.tol;
+        if (!Number.isFinite(x)) { p.textContent = `Type a number in ${o.unit} first.`; return; }
+        if (near(o.v)) { lock(fm); p.innerHTML = `<strong>Right.</strong> ${o.good}`; o.next(); return; }
+        const tr = o.traps.find(([v]) => near(v)); p.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : o.hint}`; fm.querySelector('input').select(); };
+      fm.querySelector('input').focus(); };
+    q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw), no = h => { q('.fbp').innerHTML = h; };
+      if (!Number.isFinite(v)) return no('Type a number first: your best estimate is fine.');
+      if (v <= TO + 10) return no(`“${esc(raw.trim())}” reads as ${f(v)} K. ${v > 15 && v < TO - 1 ? 'If you meant °C, add 273.15. ' : ''}The boiler must be clearly hotter than the outside air, ${f(TO, 2)} K, or the engine has nothing to work with. Predict again.`);
+      if (v >= TX - 10) return no(`The exhaust is at ${f(TX)} K and must be clearly hotter than the boiler, or no heat flows. Predict again.`);
+      pred = v; lock(q('form.predict'));
+      const c = T.caught(v), w = T.won(v);
+      no(`<p><strong>Prediction saved: ${f(v)} K.</strong> Now check it by hand: how much work would it win?</p>`);
+      hand({ id: 'dheat', label: `<strong>First, the heat.</strong> With the boiler at ${f(v)} K, how much heat does each kilogram of exhaust give it?`, unit: 'kJ/kg', v: c, tol: Math.max(c * 0.006, 0.06),
+        traps: [[c * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.'], [T.cph * v / 1000, `Use the exhaust’s fall in temperature, ${f(TX)} − Tb, not the boiler’s temperature.`], [T.cph * (v - TO) / 1000, `That is from the boiler down to the outside air. The exhaust cools from ${f(TX)} K to the boiler’s temperature.`], [T.cph * (TX - TO) / 1000, 'That is all the way down to the outside air. The exhaust can cool only as far as the boiler.'], [T.cp * (TX - v) / 1000, `That used cold air’s cp. Hot exhaust has cp = ${f(T.cph)} J/(kg·K).`], [TX - v, 'That is the fall in temperature. Multiply it by cp.']],
+        hint: `Heat = cp(${f(TX)} − Tb), then ÷ 1,000 for kJ/kg.`, good: `Each kilogram gives ${f(c, 1)} kJ.`,
+        next: () => hand({ id: 'dwork', label: '<strong>Then, the work.</strong> At most, how much of that heat can the second engine turn into work?', unit: 'kJ/kg', v: w, tol: Math.max(w * 0.01, 0.1),
+          traps: [[c - w, 'That is the heat that must leave. The rest is the work.'], [c * (1 - TO / TX), `The engine takes its heat in at the boiler’s temperature, not at ${f(TX)} K. Use Tb as the hot side.`], [c * (1 - (TO - K0) / (v - K0)), 'That used °C. The ceiling needs kelvin.'], [100 * T.share(v), 'That is the share, in %. Multiply it by the heat.'], [T.share(v), 'That is the share. Multiply it by the heat.'], [w * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.'], [c * (v / TO - 1), 'Divide by the hot temperature: the share is 1 − Tc/Th.']],
+          hint: `Work = heat × (1 − Tc/Th). The hot side is the boiler, ${f(v)} K; the cold side is the outside air, ${f(TO, 2)} K.`,
+          good: `Your boiler wins ${f(w, 1)} kJ/kg, less than the heat it takes in, as the second law demands. Is there a better temperature? The model starts near your prediction: move the boiler and watch the work.`,
+          next: () => { q('.model').hidden = false; rng.value = clamp(Math.round(v / STEP) * STEP); draw(); rng.focus(); } }) }); };
+    q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw), bad = h => { fb.classList.add('bad'); fb.innerHTML = h; };
+      fb.hidden = false; fb.classList.remove('good', 'bad');
+      if (!Number.isFinite(v)) bad('Type a number first.');
+      else if (Math.abs(v - ANS) <= 2) {
+        const off = Math.round(pred - ANS), mid = (TX + TO) / 2, exact = Math.abs(v - T.Topt) < 0.5 && v !== ANS;
+        const why = Math.abs(pred - mid) <= 6 ? ' That is the middle of the two temperatures. The best point is a little cooler, because the share falls faster and faster as the boiler cools.' : pred >= 650 ? ' A hot boiler turns a big share of its heat into work, but it catches little heat.' : pred <= 380 ? ' A cool boiler catches a lot of heat, but it can turn only a small share into work.' : '';
+        const note = Math.abs(off) <= 2 ? `Your prediction, ${f(pred)} K, was right on it.` : `Your prediction was ${f(pred)} K, ${f(Math.abs(off))} K too ${off > 0 ? 'hot' : 'cool'}: it would have won ${f(T.won(pred), 1)} kJ/kg.${why}`;
+        fb.innerHTML = `<strong>Right: ${f(ANS)} K wins ${f(T.wBest, 1)} kJ/kg.</strong> ${note}`; fb.classList.add('good'); rng.value = ANS; draw(); lock(q('form.final'));
+        const w = q('.whyq'); w.hidden = false;
+        const ex = { q: 'A hotter boiler turns a bigger share of its heat into work. So why is hotter than this not better?', ans: 2, choices: ['The second law forbids a boiler that hot', 'A hotter boiler loses more heat through its walls', 'The exhaust can cool only to the boiler’s temperature, so a hotter boiler catches less heat'],
+          whyNot: ['It allows it, and even gives a better share. Look at the width of the rectangle instead: what happens to the heat?', 'Real ones do, but this model has no wall losses, and it still has a best point. Look at the width of the rectangle.', ''] };
+        w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
+        w.querySelectorAll('button').forEach(b => b.onclick = () => {
+          if (b.getAttribute('aria-disabled') === 'true') return;
+          if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; const fw = w.querySelector('.fbw'); fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.tabIndex = -1; fw.focus(); return; }
+          w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
+          w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> A hotter boiler gets a better share of less heat. A cooler one gets a poorer share of more heat. The best point is where the two balance: Tb = √(${f(TX)} × ${f(TO, 2)}) = ${f(T.Topt, 1)} K.${exact ? ' You found it exactly.' : ''}<br><br>It wins ${f(T.wBest, 1)} of the ${f(T.all, 1)} kJ/kg of heat that the exhaust carries above the outside air. One boiler at one temperature wastes some of the chance: hot exhaust gives heat to a much cooler boiler, and that makes entropy. Several boilers, each a little cooler than the one before, would do better. The second law’s limit for this exhaust is ${f(T.wMany, 1)} kJ/kg. This is why real power stations of this kind boil water at two or three different pressures.<br><br>One simplification: the second engine here is perfect. A real one wins less at every boiler temperature.`;
+          P.mark('t2.design');
+          const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a = e2.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
+        });
+        w.querySelector('button').focus();
+      } else if (v < 0 || (v > 100 && Math.abs(v - T.wBest) < 1)) bad(`<strong>Not yet.</strong> That is the work, in kJ/kg. The question asks for the boiler temperature, in K.`);
+      else if (Math.abs(v - (ANS - K0)) < 3) bad('<strong>Not yet.</strong> That looks like °C. Give the temperature in kelvin.');
+      else if (v < LO || v > HI) bad(`<strong>Not yet.</strong> The model runs from ${f(LO)} to ${f(HI)} K. Find where the work is largest.`);
+      else if (Math.abs(v - ANS) <= 15) bad('<strong>Very close.</strong> The work changes little here: compare it to one decimal, one step at a time.');
+      else bad(`<strong>Not yet.</strong> At ${f(v)} K the boiler ${v < ANS ? 'catches a lot of heat, but it is too close to the outside air: only a small share becomes work. Try hotter.' : 'turns a big share into work, but it catches too little heat. Try cooler.'}`);
+      requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
+    };
+    q('#dpred').focus();
+  };
+  startBtn('#do', st0['t2.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', design);
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>
