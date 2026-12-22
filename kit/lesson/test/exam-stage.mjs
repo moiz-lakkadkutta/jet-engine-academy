@@ -6,6 +6,7 @@
      4  a note that costs nothing (too few figures, nothing typed) brings no steps back
      4b a value within 1 % is a free note once: a second one with a different value brings the steps back and is not clean; the same
         value typed again costs nothing
+     4c a correct rounding with too few figures never counts, before or after a near value, and does not use up the free near note
      5  the calculator opened before a miss still writes into the box
      6  a problem with several results (steps marked key) keeps all its boxes, and still prints no other step
      7  progress saved in the middle of such a skill, also by the page before this change, still loads
@@ -97,9 +98,12 @@ async function near(u, k, w) {
   const run = async (what, pick, after) => { const x = await open(u, k.id, k.kind, w), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
     const vals = await pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR));
     if (vals.length < 3) ok(false, `${tag} ${what}: three near values to type (${vals.join(', ')})`);
-    else { const typedIn = pick(vals), at = []; let s; for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
+    else { const typedIn = pick(vals, await pg.evaluate(one => { const P = window.__practice.P; return eval(one)(P.ans, P.tol); }, String(ONE))), at = []; let s; for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
     ok(!x.errs.length, `${tag} ${what}: no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close(); };
   await run('two near values', v => [v[0], v[1], v[2]], (s, at, mid, v) => ok(at.length === 2 && at[0] === 1 && at[1] === mid.n && !mid.bad && s.over && !s.clean && s.streak < 2, `${tag} a first near value is free, a second one brings the ${mid.n} steps back and is not clean (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak}; "${mid.fb.slice(-120)}")`));
+  for (const [what, pick] of [['a near value, then a rounding', (v, few) => [v[0], few]], ['a rounding, a near value, the rounding again', (v, few) => [few, v[0], few]]])
+    await run(what, pick, (s, at, mid, v) => ok(at.every(n => n === 1) && !/second close note/.test(mid.fb) && s.over && s.clean === 1 && s.streak === 2, `${tag} ${what}: the rounding costs nothing (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak}; "${mid.fb.slice(-120)}")`));
+  await run('a rounding between two near values', (v, few) => [v[0], few, v[1]], (s, at, mid, v) => ok(at.join() === `1,1,${mid.n}` && s.over && !s.clean, `${tag} a rounding between two near values: the second near value still brings the steps back (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then clean ${s.clean})`));
   await run('one near value, typed again', v => [v[0], v[0], v[0] + (v[0].includes('.') ? '0' : '.0')], (s, at, mid, v) => ok(at.join() === '1,1,1' && s.over && s.clean === 1 && s.streak === 2, `${tag} the same near value again costs nothing (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak})`));
 }
 
