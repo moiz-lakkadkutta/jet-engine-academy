@@ -28,7 +28,8 @@ svg.c2.c2 .shell{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2.5;str
 svg.c2.c2 .blade{stroke:var(--stage,var(--surface));stroke-width:2.5}
 @media (prefers-reduced-motion:no-preference){svg.c2.c2 .at .draw{stroke-dasharray:1;animation:c2draw 1.1s ease-out both}svg.c2.c2 .at.rise,svg.c2.c2 .at .rise{animation:c2rise .7s ease-out both}}
 @keyframes c2draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes c2rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-${J.revealCss('svg.c2.c2', 'c2swell')}`;
+${J.revealCss('svg.c2.c2', 'c2swell')}
+svg.c2.c2 .q1{visibility:hidden}${J.ANSWERED} svg.c2.c2 .q1{visibility:visible}`;   // Chrome keeps display:none SVG text in its accessibility tree; visibility takes an unanswered answer out of it
 const cue = (at, h, hi) => `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
 const txt = (x, y, s, cls = '', anchor) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
 const svg = (w, h, label, body, o = {}) => `<svg class="c2" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROW('c2-ah').replace(/^<defs>|<\/defs>$/g, '')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none" aria-hidden="true"/>${body}</svg>`;

@@ -277,5 +277,5 @@ Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0
 K.add(S);
 /* where the unit's pictures are loaded, a problem shows the loop with its symbols, no values (`tri` is the runtime's switch for `pic`) */
 /* the "keep 4 figures" messages go on last: the runtime redraws a problem whose traps sit this close to the answer */
-Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = () => window.C2P.eff; s.gen = (r, o) => { const p = g1(r, o); if (window.C2P && window.C2P.eff) p.tri = true; [p, ...(p.steps || [])].forEach(x => { if (x.keep) { if (x.keep.length) x.traps = [...(x.traps || []), ...x.keep]; delete x.keep; } }); return p; }; });
+Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = p => window.C2P.symbols(/helium/i.test(p.ctx || ''), id === 'c2.peak'); s.gen = (r, o) => { const p = g1(r, o); if (window.C2P && window.C2P.eff) p.tri = true; [p, ...(p.steps || [])].forEach(x => { if (x.keep) { if (x.keep.length) x.traps = [...(x.traps || []), ...x.keep]; delete x.keep; } }); return p; }; });
 })();

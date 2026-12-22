@@ -17,3 +17,9 @@ What to know for the next unit:
 - Count traps on the generator's own output: the runtime drops a trap that equals the answer without a word.
 - The player moves labels off drawn lines, so strike a label out with text-decoration, not with a line.
 - `P.tri = true` with a skill's `pic` puts the unit's own figure on the stage in Practise.
+
+## After the MERGE verdict on bd14706
+- Independent review r3: MERGE, no Blocker, High or Medium. Its four small points are done: the Do picture no longer shows the verdict before it is answered; the practice loop says "heating" for helium and draws T3 level with T9 in skill 4; copy.md now also lists wording that only some draws show.
+- Independent design check: polish 7. C1 to C4 done; not scored again. The phone drawings of steps 11 and 12 (picNarrow) need the player of 4f213de or later to show.
+- Hidden answers: Chrome's raw accessibility tree listed 6 of 6 before; 0 after (KCR 13).
+- The opening picture is redrawn in the VISUALS.md style. No tester or reviewer has seen it.

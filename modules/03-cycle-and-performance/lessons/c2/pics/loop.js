@@ -33,13 +33,22 @@ P.eff = svg(LW, LH, 'The loop with its four temperatures: T₂ before the squeez
   `${areas.in}${areas.out}${areas.work}${P.axesBare}${all}${sym.t2}${sym.t3}${sym.t4}${sym.t9}
   ${txt(G.X0 + 4, 92, 'heat in', 'b')}${txt(G.X0 - 20, G.Y0 + 26, 'thrown away', 'b')}${txt(wx, wy + 8, 'work', 'b', 'middle')}`, O);
 
+/* the same loop for a practice problem, symbols only: "burning" for air and "heating" for a heater's gas; at the ratio that gives
+   the most work T₃ and T₉ stand level, as they do there */
+P.symbols = (heated, peak) => { if (!heated && !peak) return P.eff;
+  const l = peak ? C.loop(C.PK.r) : L, q = dots(l), xr = X(l.ds), h = legs(l), m = l.ds / 2, wy2 = (Y(l.T3 * Math.exp(m / C.cp)) + Y(l.T2 * Math.exp(m / C.cp))) / 2;
+  return svg(LW, LH, `The loop with its four temperatures: T₂ before the squeeze, T₃ after it, T₄ after the ${heated ? 'heating' : 'burning'}, T₉ after the expansion. Heat goes in from T₃ to T₄ and is thrown away from T₉ to T₂.${peak ? ' T₃ and T₉ stand level.' : ''}`,
+    `<path d="${area.in(l)}" class="heat"/><path d="${area.out(l)}" fill="url(#c2h)"/><path d="${area.work(l)}" class="work"/>${P.axesBare}${h.up}${h.burn}${h.down}${h.sky}${q.p2}${q.p3}${q.p4}${q.p9}
+    ${sym.t2}${txt(G.X0 - 14, Y(l.T3) + 2, 'T₃', 'b', 'end')}${txt(xr + 14, Y(l.T4) + 2, 'T₄', 'b')}${txt(xr + 14, Y(l.T9) + 8, 'T₉', 'b')}
+    ${txt(G.X0 + 4, 92, 'heat in', 'b')}${txt(G.X0 - 20, G.Y0 + 26, 'thrown away', 'b')}${txt(X(m * 1.12), wy2 + 8, 'work', 'b', 'middle')}`, O); };
+
 const pair = `${txt(G.X0 - 14, (Y(L.T2) + Y(L.T3)) / 2 + 8, `× ${f(L.tau, 2)}`, 'big', 'end')}`, pair2 = `${txt(XR + 14, (Y(L.T4) + Y(L.T9)) / 2 + 8, `÷ ${f(L.tau, 2)}`, 'big')}`;
 P.same = svg(LW, LH, `The loop again. On the left the squeeze multiplies the temperature by ${f(L.tau, 2)}. On the right the expansion divides it by the same ${f(L.tau, 2)}.`,
   `${axes}${all}${sym.t2}${sym.t3}${sym.t4}${sym.t9}${cue(0, pair)}${cue(1, pair2)}`, O);
 P.cancel = svg(LW, LH, `The loop again, with the squeeze side marked: from T₂ up to T₃, times ${f(L.tau, 2)}. T₄ and T₉ are struck out: the squeeze side alone sets the efficiency.`,
   `${axes}${g.burn}${g.down}${g.sky}${cue(null, g.up, 2)}${p.p2}${p.p3}${p.p4}${p.p9}${sym.t2}${sym.t3}${pair}
-  <g class="gone">${sym.t4}${sym.t9}</g>${cue(1, txt(XR + 14, (Y(L.T4) + Y(L.T9)) / 2 + 6, 'cancelled', 'k'))}`,
-  { ...O, css: 'svg.c2.c2 .gone{transition:opacity .6s}svg.c2.c2:has(.at[data-at="1"]) .gone{opacity:.6}svg.c2.c2:has(.at[data-at="1"]) .gone text{stroke:none;text-decoration:line-through;text-decoration-thickness:2px}' });   // the hot side's two temperatures are struck out as the voice says they cancel
+  <g class="gone">${(sym.t4 + sym.t9).replace(/>T/g, '><tspan class="no">T</tspan>')}</g>${cue(1, txt(XR + 14, (Y(L.T4) + Y(L.T9)) / 2 + 6, 'cancelled', 'k'))}`,
+  { ...O, css: 'svg.c2.c2 .gone{transition:opacity .6s}svg.c2.c2:has(.at[data-at="1"]) .gone{opacity:.6}svg.c2.c2:has(.at[data-at="1"]) .gone text{stroke:none}svg.c2.c2:has(.at[data-at="1"]) .gone .no{text-decoration:line-through;text-decoration-thickness:2px}' });   // the hot side's two temperatures are struck out as the voice says they cancel
 
 {
   const gh = `<path class="ghost" d="${P.d([...P.iso(L.T3, H.ds), [X(H.ds), Y(H.T9)]])}"/><path class="ghost" d="${P.d(P.iso(L.T2, H.ds).slice(-4))}"/>`;
