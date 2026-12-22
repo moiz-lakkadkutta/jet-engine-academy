@@ -70,7 +70,7 @@ Each page's `page.json` holds its `routes` (every concept, step and view) and a 
 - **Layout rules**: text at least 14 px, controls at least 44 px, at most one sheet open. Report only for legacy pages.
 - **Reduced motion**: with `prefers-reduced-motion: reduce`, the page must be still after it settles. Report only for legacy pages.
 - **Storage-disabled pass**: `localStorage` throws `SecurityError`. The page must render with no uncaught error. Report only.
-- **Loop probe**: live time, motion allowed, 300 frames per probe route, stopping at the first failure (`lib/probe.cjs`). It fails when the same callback runs twice with one frame timestamp, or when the callbacks per frame grow above the steady count from the first 30 frames. Known offenders are listed in `loop-baseline.json`, which may only shrink.
+- **Loop probe**: live time, motion allowed, 300 frames per probe route, stopping at the first failure (`lib/probe.cjs`). It fails when the same callback runs while a second request of it is still pending (a loop queued twice; one chain whose frames share a timestamp passes), or when the callbacks per frame grow above the steady count from the first 30 frames. Known offenders are listed in `loop-baseline.json`, which may only shrink.
 - **Frame-rate floor**: a page fails when its median frame time is more than 3× that of `fixtures/reference-scene.html` in the same run. Known offenders are listed in `frame-baseline.json`, which may only shrink. Each entry records the factor it was measured at, and a listed page still fails when its factor grows past 1.5× that figure. 3D pages also get a 4× CPU-throttled pass (report only).
 
 ## Tier 2 (conductor, merge gate; headed Chrome, real GPU)

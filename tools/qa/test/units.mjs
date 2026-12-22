@@ -84,7 +84,8 @@ function fakeWin() { return { performance: { now: () => 123 }, Date, Math: {}, s
 function fakeBrowser() {
   let q = [], t = 0, seq = 0;
   const w = { requestAnimationFrame: cb => { q.push(cb); return ++seq; } };
-  w.tick = () => { t += 16; const run = q; q = []; for (const cb of run) cb(t); return run.length; };
+  /* repeat: run this frame with the previous frame's timestamp (headless Chrome does this during load) */
+  w.tick = repeat => { if (!repeat) t += 16; const run = q; q = []; for (const cb of run) cb(t); return run.length; };
   w.run = (n, every) => { for (let i = 0; i < n; i++) { if (every) every(i); w.tick(); } };
   return w;
 }
@@ -103,6 +104,13 @@ function probeRun(setup, frames = 320, opts = {}) {
   /* module 07 before a5d3627: kick() from inside loop() while rafId is 0 queues `loop` a second time */
   const dup = probeRun(w => { let rafId = 0, n = 0; const kick = () => { if (!rafId) rafId = w.requestAnimationFrame(loop); }; function loop() { rafId = 0; if (++n === 10) kick(); rafId = w.requestAnimationFrame(loop); } kick(); });
   ok('probe: same function twice in one frame fails "dup"', dup.fail && dup.fail.kind === 'dup' && dup.fail.frame === 11, dup.fail);
+  /* two independent chains of the same function: both requests are pending at once, every frame */
+  const twin = probeRun(w => { const loop = () => w.requestAnimationFrame(loop); w.requestAnimationFrame(loop); w.requestAnimationFrame(loop); });
+  ok('probe: two chains of one function fail "dup"', twin.fail && twin.fail.kind === 'dup' && twin.fail.frame === 1, twin.fail);
+  /* one chain whose successive frames share a timestamp (module 01 in headless Chrome: two load frames both at
+     t=49.998): each request is made inside the previous run, so the function is never pending twice */
+  const rep = probeRun(w => { const loop = () => w.requestAnimationFrame(loop); w.requestAnimationFrame(loop); w.tick(); w.tick(true); w.tick(true); });
+  ok('probe: one chain with a repeated frame timestamp passes', !rep.fail && rep.done, rep.fail);
   const fork = probeRun(w => { let f = 0; const loop = () => { f++; w.requestAnimationFrame(() => loop()); if (f >= 40) w.requestAnimationFrame(() => loop()); }; w.requestAnimationFrame(() => loop()); });
   ok('probe: closure fork after the warm-up fails "growth"', fork.fail && fork.fail.kind === 'growth' && fork.frames < 60, fork.fail);
   const fork0 = probeRun(w => { const loop = () => { w.requestAnimationFrame(() => loop()); w.requestAnimationFrame(() => loop()); }; w.requestAnimationFrame(() => loop()); });
