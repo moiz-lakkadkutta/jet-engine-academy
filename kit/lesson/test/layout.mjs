@@ -9,6 +9,7 @@
      L4  whatever takes the keyboard's focus shows it, in Windows' high contrast (forced colours) too
      L5  the open calculator leaves the question and its box in view; after a miss the old text is selected
      L6  no picture label is cut at the edge once answered; a caption with more to read says so; no id twice
+     L8  no two labels of the stage's picture lie on one another, on the home, in Review, Practise and Do
      SHOTS=<folder> saves a picture of every state. */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -142,7 +143,20 @@ async function strip(u) {
   if (full) { await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + full); await pg.waitForTimeout(450); await pg.locator('#u-handle').click(); await pg.waitForTimeout(300); const r = await pg.evaluate(() => innerHeight - document.querySelector('.u-sheet').getBoundingClientRect().height); ok(Math.abs(r - 422) < 3, `${tag} L2: the handle then shows the picture at half the window (${Math.round(r)} px)`); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-strip-pulled.png` }); }
   await ctx.close();
 }
-const W = 3, more = units.flatMap(u => [() => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
+/* L8: the labels of the picture on the stage never lie on one another, whatever width its column has: on the home, in Review and
+   Practise as they open, and in Do before the prediction and at both ends and the middle of its slider */
+async function labels(u, w, h) {
+  const tag = `${u.unit} ${w}x${h}:`, ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(), bad = [], n = []; await ctx.route(/^(https?|wss?):/, r => r.abort());
+  const look = async at => { const r = await pg.evaluate(() => { const st = document.querySelector('#u-stage'); if (getComputedStyle(st).visibility === 'hidden') return null; const s = [...st.querySelectorAll('.pic svg, .u-fig svg')].find(e => e.getClientRects().length && !e.parentElement.closest('svg')); if (!s) return null;
+      const seen = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }), T = [...s.querySelectorAll('text, foreignObject *')].filter(e => (e.matches('text') || [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())) && e.textContent.trim() && !e.closest('defs') && seen(e)).map(e => { const q = e.getBoundingClientRect(); return { e, t: e.textContent.trim().replace(/\s+/g, ' ').slice(0, 30), l: q.left + 1, r: q.right - 1, u: q.top + q.height * .2, d: q.bottom - q.height * .2 }; }).filter(q => q.r > q.l && q.d > q.u);
+      const hit = []; T.forEach((a, i) => T.slice(i + 1).forEach(c => { if (a.e.contains(c.e) || c.e.contains(a.e)) return; if (Math.min(a.r, c.r) > Math.max(a.l, c.l) && Math.min(a.d, c.d) > Math.max(a.u, c.u)) hit.push(`"${a.t}" on "${c.t}"`); })); return { n: T.length, hit }; }); n.push(`${at} ${r ? r.n : 'none'}`); if (r && r.hit.length) bad.push(`${at}: ${r.hit.join(', ')}`); };
+  for (const r of ['', '#review', '#practise', '#do']) { await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + r); await pg.waitForTimeout(450); if (r && !await pg.evaluate(p => { const e = document.querySelector(`.u-part[data-part="${p}"]`); return !!e && !e.hidden; }, r.slice(1))) continue;
+    await look(r.slice(1) || 'home'); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-labels-${r.slice(1) || 'home'}.png` });
+    if (r === '#do') for (const k of [0, .5, 1]) { const on = await pg.evaluate(k => { const m = document.querySelector('#do .model'), g = m && m.querySelector('input[type=range]'); if (!g) return false; m.hidden = false; g.value = +g.min + k * (g.max - g.min); g.dispatchEvent(new Event('input', { bubbles: true })); return true; }, k); if (!on) break; await pg.waitForTimeout(150); await look(`do at ${k * 100} %`); } }
+  await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out); await pg.waitForTimeout(350); for (const r of ['#review', '#watch', '']) { await pg.evaluate(h => { location.hash = h; }, r); await pg.waitForTimeout(450); await look(`${r.slice(1) || 'home'}, from inside the page`); }
+  ok(!bad.length, `${tag} L8: no two labels of the stage's picture lie on one another (${bad.join('; ') || n.join(', ')})`); await ctx.close();
+}
+const W = 3, more = units.flatMap(u => [() => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), ...[[390, 844], [1024, 768], [1280, 800], [1366, 768]].map(([w, h]) => () => labels(u, w, h)), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
 await Promise.all(Array.from({ length: W }, async () => { while (jobs.length) await run(jobs.shift()); }));
 for (const u of units) more.push(() => keyboard(u));
 await Promise.all(Array.from({ length: W }, async () => { while (more.length) await more.shift()(); }));

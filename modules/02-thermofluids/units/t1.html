@@ -3153,8 +3153,9 @@ LP.num = (t, expect) => { const c = LP.nums(t); if (!c.length) return NaN; if (e
 LP.isCut = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 6; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.round(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans))) return false; }   /* a correct rounding at any precision is never "cut off" */ for (let k = 2; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.trunc(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(v - Math.round(ans / p) * p) > 1e-9) return true; } return false; };
 LP.isRounding = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1), e = 1e-9 * Math.max(1, Math.abs(ans)); if (Math.abs(v - Math.round(ans / p) * p) < e && (k > 1 || Math.abs(v - ans) <= 0.05 * Math.abs(ans))) return true; } return false; };
 /* the answer rounded correctly to the figures typed: how many (1 to 3), or 0 when it is not (173 as 100, 37.17 as 37.1). A half
-   may go either way (−0.135 as −0.14 or −0.13). Zeros at the end of a whole number hold the place: 190 for 188.2 has 2 */
-LP.roundedTo = (raw, v, ans) => { const n = LP.sigFigs(raw); if (!v || !ans || n > 3) return 0; const p = 10 ** (Math.floor(Math.log10(Math.abs(v)) + 1e-9) - n + 1), e = 1e-9 * Math.max(Math.abs(ans), p); return Math.abs(v / p - Math.round(v / p)) < 1e-6 && Math.abs(v - ans) <= p / 2 + e ? n : 0; };
+   may go either way (−0.135 as −0.14 or −0.13). Zeros at the end of a whole number hold the place: 190 for 188.2 has 2.
+   The place is the answer's, not the typed number's: 1000 is no rounding of 594. One that carries up has a figure more: 10.0 for 9.96 */
+LP.roundedTo = (raw, v, ans) => { const n = LP.sigFigs(raw); if (!v || !ans || n > 3) return 0; const dec = x => Math.floor(Math.log10(Math.abs(x)) + 1e-9), up = n > 1 && dec(v) > dec(ans) ? 1 : 0, p = 10 ** (dec(ans) - n + 1 + up), e = 1e-9 * Math.max(Math.abs(ans), p); return Math.abs(v / p - Math.round(v / p)) < 1e-6 && Math.abs(v - ans) <= p / 2 + e ? n : 0; };
 /* the free reminder for fewer than 3 figures, which the practice page promises: the note for a correct rounding with 1 or 2
    figures, else null. It comes before any named slip, in every box; a unit's own box (its Do) can ask for it too */
 LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n || n > 2 || Math.abs(v - ans) <= 1e-9 * Math.abs(ans)) return null;   /* 0.24 for 0.3 × 0.8 is exact */
@@ -4490,6 +4491,14 @@ S['t1.derive'] = {
 for (const id of ['t1.work', 't1.dT', 't1.power', 't1.sfee']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
 
 K.add(S);
+/* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the
+   problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
+   a free note and a named slip always come first. */
+const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
+const soft = (vs, ans, tol) => [...new Set(vs.flatMap(v => [v, f(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
+/* only where it helps: in t1.work, t1.dT, t1.power and the other t1.sfee types a rounded value is right, or a slip fits it too */
+const WAYS = { 't1.sfee:0': ([T, d, c]) => [Math.sqrt(2 * f(c * d)), Math.sqrt(f(2 * c * d)), Math.sqrt(2000 * (f(c * T / 1000) - f(c * (T - d) / 1000))), f(Math.sqrt(2 * c)) * Math.sqrt(d)] };
+for (const id of new Set(Object.keys(WAYS).map(v => v.split(':')[0]))) { const s = window.JetSkills[id], gen = s.gen; s.gen = (r, o) => { const p = gen(r, o), way = WAYS[p.variant] || WAYS[id]; if (way) p.traps = [...p.traps, ...soft(way(p.givens.map(g => g[1]), p), p.ans, p.tol)]; return p; }; }
 /* the problem's machine for a unit page's stage (practice.js skill.stage; drawn in pics/do.js), read from the problem's own words */
 const machine = P => { const c = P.ctx; return /nozzle/i.test(c) ? 'noz' : /heater|dryer/i.test(c) ? 'heat' : /enters a turbine|^A turbine/i.test(c) ? 'turb' : /casing loses|cooled compressor/i.test(c) ? 'cooled' : 'comp'; };
 for (const id of Object.keys(S)) if (/^t1\./.test(id)) S[id].stage = P => (window.T1P && window.T1P.flowPic ? window.T1P.flowPic(machine(P)) : '');
@@ -4724,7 +4733,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (t) return { msg: t[1], trap: true };
     if (LP.isRounding(vv, ans)) return rounded();
     if (chain && P.steps && P.steps.length && P.steps[0].v !== ans && Math.abs(vv - ans) <= Math.abs(ans) * 0.01) return { msg: 'Close, but not a rounding of the answer. If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result); otherwise check this step.', close: true };
-    { const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); if (s) return tr ? { msg: tr[1], trap: true } : { msg: s[1] }; }   /* a soft message only takes the place of the two plain misses below; a named slip that fits too comes first. It is no slip (trap), so later boxes do not "follow from" it */
+    { const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); if (s) return { msg: s[1] }; }   /* a soft message only takes the place of the two plain misses below, and changes nothing else: a slip nearer than the answer was named above, and one farther away is not named without it either. It is no slip (trap), so later boxes do not "follow from" it */
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };   /* the unit is printed beside the box */
   };
@@ -6500,7 +6509,7 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
   const STEP = 1, LO = 600, HI = 720, ANS = T.wBest, LIM = T.A.T3MAX;
   const model = wk => { const ts = T.exitT(wk, T.T2), th = T.exitT(wk, T.A.THOT), okS = ts <= LIM + 1e-9, okH = th <= LIM + 1e-9;
     return { svg: PIC.doModel(wk), ok: okS && okH, short: okS && okH ? '✓ both days under the limit' : okS ? `✗ the ${f(T.hotC)} °C day is over the limit` : '✗ both days over the limit',
-      summary: `standard day ${f(ts - T.K0)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${f(th - T.K0)} °C, ${okH ? 'under' : 'over'} the limit.`,
+      summary: `standard day ${f(Math.floor((ts - T.K0) * 10) / 10, 1)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${f(Math.floor((th - T.K0) * 10) / 10, 1)} °C, ${okH ? 'under' : 'over'} the limit.`,
       rows: [['Work per kg w', f(wk), 'kJ/kg'], ['Rise ΔT = w ÷ cp', f(Math.floor(wk * 1e4 / T.cp) / 10, 1), 'K'], [`Exit, ${f(T.T2C)} °C day`, f(Math.floor((ts - T.K0) * 10) / 10, 1), okS ? '°C ✓ under' : '°C ✗ over', okS], [`Exit, ${f(T.hotC)} °C day`, f(Math.floor((th - T.K0) * 10) / 10, 1), okH ? '°C ✓ under' : '°C ✗ over', okH], ['Shaft power ṁ × w, today’s ṁ', f(T.mc * wk / 1000, 1), 'MW']] }; };
   const brief = `Today ESN 011’s core compression puts <strong>${f(T.w / 1000, 1)} kJ/kg</strong> into the air at take-off, and it leaves at ${f(T.T3C)} °C.</p><p class="ctx">A future version will need more pressure, so its compressor must put more work into each kilogram. The last compressor disc’s alloy allows air up to <strong>${f(T.limC)} °C</strong> (an assumption for this task). The engine must take off on a standard ${f(T.T2C)} °C day <em>and</em> on a ${f(T.hotC)} °C day. On both, the compressor puts the same work into each kilogram.</p><p class="ctx"><strong>What is the most work per kilogram that keeps the compressor exit at or under ${f(T.limC)} °C on both days?</strong></p><p class="ctx">Predict first: estimate it on paper from w = cp ΔT, with cp = ${f(T.cp, 1)} J/(kg·K). Then test your prediction on the live model, which moves in ${STEP} kJ/kg steps: give the most work that passes, in whole kJ/kg.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
