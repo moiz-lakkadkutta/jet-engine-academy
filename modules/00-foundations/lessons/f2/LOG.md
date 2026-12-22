@@ -31,16 +31,17 @@ Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not liste
 
 | Type | What it needs | Step |
 |---|---|---|
-| `f2.rate` fuel, spool-up, warming, climb, oil | change ÷ time between two readings | 3, 4 |
-| `f2.slope` fuel flow, runway | slope of at and of ct² | 8, 9 |
-| `f2.slope` turns | slope of t², then rpm | 8, 9 (rpm: Review) |
-| `f2.slope` run-up | slope of t³; a plain number has slope 0 | 8 (picture; **added**) |
-| `f2.slope` average printed (**new**) | the average is not the rate now | 2, 6, 9 |
-| `f2.area` falling flow, braking | average height × time | 11 (**now spoken**) |
+| `f2.rate` fuel, spool-up, oil (3) | change ÷ time between two readings | 3, 4 |
+| `f2.slope` fuel flow | slope of at and of ct² | 8, 9 |
+| `f2.slope` average printed | the average is not the rate now | 2, 6, 9 |
+| `f2.slope` run-up | slope of t³; a plain number has slope 0 | 8 (picture) |
+| `f2.slope` graph (**new**) | slope of the line that touches the curve; then L/s × kg/L | 3, 6 (units: 16) |
+| `f2.area` falling flow | average height × time | 11 |
 | `f2.area` two steady flows | rectangles, added | 10, 15 |
 | `f2.area` shut-down | average height, when the line ends at zero | 11 |
+| `f2.area` graph (**new**) | a rectangle and a sloping part, added; then L × kg/L | 10, 11, 15 |
 | `f2.integ` all four | power rule backwards; later total − earlier total | 13, 14 (**new steps**) |
-| `f2.chain` fuel per km | divide so that a unit cancels | 16 |
+| `f2.chain` fuel per km | divide so that a unit cancels, then × 1,000 m/km | 16 (unit factor: Review) |
 | `f2.chain` cooling, tip speed, growth | multiply so that a unit cancels | 16 (**now spoken, and on the board**) |
 | `f2.derive` slopes in t | power rule, term by term | 8, 9 |
 | `f2.derive` slopes in V, N, r | the same with another letter | 8, 9; **simplified:** the problem now says which letter plays the part of t |
@@ -53,7 +54,7 @@ Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not liste
 
 `test/routes.mjs` works every problem from its printed numbers by every taught route, with in-between values in full, to 4 and to 3 figures, and types the result in full and to 3 figures. It reads the generators before the runtime filters their traps, and covers the step boxes, `f2.derive`, the Watch questions and the Do.
 
-- **Tolerances:** 1.5 % in every number skill. 2 % in the three types that subtract two large numbers: `f2.slope` run-up, `f2.integ` falling flow and take-off run. In-between step boxes in `f2.integ`: 1.5 %; other step boxes keep the page's 1 %.
+- **Tolerances:** 4 % in the two graph types, 1.5 % in every other number type. 2 % in the three types that subtract two large numbers: `f2.slope` run-up, `f2.integ` falling flow and take-off run. In-between step boxes in `f2.integ`: 1.5 %; other step boxes keep the page's 1 %.
 - **No type refuses 3-figure values,** so no type needs a message about it. Every problem with more than one step says to keep at least 4 figures before the first answer.
 - **No slip counts as right.** The generator redraws when a trap equals its target or lies within twice the tolerance. Before: 2.7 % (turbocharger turns), 1.7 % (rpm × s) and 0.5 % (fuel per km) of draws.
 - **The Do had the same fault:** see the 260 km note in `brief.md`.
@@ -92,17 +93,47 @@ The opening picture loops on the unit home by itself: cloud streaks, a gentle ri
 
 ## Kit change requests
 
-- **f2-KCR-1** `practice.js`, METHOD: lines for differentiating and integrating. Today `f2.derive` has to label them `sub` and `alg`.
+- **f2-KCR-1** `practice.js`, METHOD: lines for differentiating and integrating. **Answered** in the conductor's `013149d`, not on main yet. `f2.derive` now carries `method` and `methodMiss`; until that lands, the page shows the shared "solve" line.
 - **f2-KCR-2** `docs/lessons/check.mjs`: fail when a unit page's PRE or SKILLS names a skill that its scripts don't load.
 - **f2-KCR-3** `tools/pages.json`: register the f2 unit page (conductor).
 - **f2-KCR-4** `player.js`: a board that can change once the step's question is answered.
 - **f2-KCR-5** `skills-runtime.js`: `clash()` skips a trap that equals the answer exactly, and `wrap()` then drops it, so the slip is marked right. **Answered** in `6291c2d` (player/judging): the shared runtime redraws. f2 keeps its own check, which is stricter (twice the tolerance).
 - **f2-KCR-6** `player.js`, `LP.formulaHelp`: build the keys from the question's variables, with + and − (same as c2-KCR-2). **Answered** in `6291c2d`: the shared player builds the keys, and f2's `formula.js` is gone. `test/keys.mjs` now tests the shared keys. There is no ³ key; `^` and a typed 3 works.
 
+New after tester round 1. Each was checked to come from the kit, not from f2:
+
+- **f2-KCR-7** `player.js`, trap matching: a trap's window is the answer's tolerance, so a tiny slip beside a large answer catches 0 to 10 (#5). **Answered** in `013149d`, not on main yet.
+- **f2-KCR-8** `practice.js`: "first step shown" stands over a formula problem that shows no step (#16).
+- **f2-KCR-9** `unit.js`: a level-1 heading for each part, and headings for each skill and question (#22).
+- **f2-KCR-10** `player.js`, `LP.read`: an answer 1,000 times too small and typed with a point ("1.021") should say that a point is a decimal point (#31).
+- **f2-KCR-11** `unit.css`: captions on a phone are cut to three lines (#45, #65).
+- **f2-KCR-12** `unit.css`, the pinned prediction row: it covers the end of the task text before it has been read (#47).
+- **f2-KCR-13** `practice.js`: the note under the box ("Give 3 significant figures; keep full precision") and the problem's "Keep at least 4 figures" say the same thing in two ways (#49).
+- **f2-KCR-14** `unit.css`: at 640 × 400 the two panes stay side by side (#52).
+- **f2-KCR-15** `unit.js`: a pause control for a looping opening picture (#53).
+- **f2-KCR-16** `player.js`: a formula question in the Watch names its box only "Your formula"; let the step give a label such as "dm/dt =" (#54).
+- **f2-KCR-17** `player.js`: Tab never reaches the step dots (#55).
+- **f2-KCR-18** `unit.css`: the tab numbers have a contrast of 4.25 : 1 in the light theme (#57).
+- **f2-KCR-19** f1's `skills.js`: explain "dripsticks" (#62).
+- **f2-KCR-20** `unit.js`, `fitSheet`: on a phone the full-height sheet covers a problem's own picture when its labels are too tight for the small strip. A graph that must be read is then out of sight. f2 keeps its graph in the problem as well, by one rule in `index.html`; other units with a graph need the same.
+- **f2-KCR-21** `unit.js`, the Do's submit handler: it brings the task's first `.fb` into view, not the one that belongs to the form. f2 takes `fb` off its hand steps' messages before the slider opens.
+- **f2-KCR-22** `docs/lessons/check-m1c.mjs`, M1C-05: two problems whose words are the same but whose graphs differ count as one. f2's graph problems now also give a fuel density in words, so they pass; a graph's readings belong in that key.
+
+## After tester round 1: decisions
+
+- **Time.** 44 problems is a count: `test/ladder.mjs` plays a learner who gets each one right first time (44 or 45). The time is an estimate, not a measurement: 1.5 to 2.5 minutes a problem gives 66 to 110 minutes. Slips add problems. The page says "about 1 to 2 hours".
+- **Which types went:** `f2.rate` metal temperature and climb (the same step as fuel and oil), `f2.slope` turns and runway, `f2.area` braking. Each skill keeps one type that differs in kind.
+- **The graph uses `skill.pic`, not `skill.stage`.** The rule for `stage` is "never a value the learner must find", and the review page has no stage. `pic` is drawn inside the problem, as in c2. **To confirm:** its text alternative gives the points' readings, not the slope or the area. Without them a learner who can't see the graph can't do the problem.
+- **Tolerance for a graph: 4 %.** One height misread by a tenth of a square still passes; every slip named stays outside.
+- **The graphs count litres,** as a fuel meter does, and each problem gives the fuel's density.
+- **#36, a second typed formula in step 13: kept.** The exit level is L2 with letters, and choices would let the learner pick by shape. The question now has its own flow, so it is no repeat.
+- **#58, the "Why?" question: kept.** The number it asks for, kg per km home, is now the third hand step.
+- **#59, computing an average in step 6: not added.** The Watch is at its limit (599 of 600 words, 4 minutes), and step 4 already asks for a rate from two readings.
+- **#50:** 214.6 is accepted because it is the exact time; the note says why the answer is 214.
+
 ## Open doubts
 
 - The owner has not signed any wording yet (`copy.md`). The file now lists every wording: the first version missed 16 Practise texts, the given labels and the Do after its first screen. `test/copy-complete.mjs` checks it.
-- `index.html` still holds "Click again to wipe all progress", which no learner sees: the shared player asks with its own button. Remove it at the next page change.
 - The Watch is at its limit: 599 of 600 words. A new sentence means cutting one.
 - The flight is a declared scenario: 20,200 kg, a straight-line climb flow, 25 m/s of wind, a 1,500 kg reserve, constant cruise flow.
 - The panel should test the imagined fuel log, and whether steps 13 and 14 go too fast.

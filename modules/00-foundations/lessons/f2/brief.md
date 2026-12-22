@@ -27,9 +27,9 @@ Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 
 
 | Id | Kind | Skill | Machines (rule 7) |
 |---|---|---|---|
-| `f2.rate` | number | Average rate from two readings | fuel tanks, oil tank, spool-up rpm, metal temperature, climb |
-| `f2.slope` | number | Slope at an instant with the power rule | fuel burned in a climb, rotor angle to rpm, runway distance to speed, rpm run-up |
-| `f2.area` | number | Add up a rate as an area | fuel-flow traces (rectangle, triangle, trapezium), speed to distance, coolant flow |
+| `f2.rate` | number | Average rate from two readings | fuel tanks, oil tank, spool-up rpm |
+| `f2.slope` | number | Slope at an instant with the power rule | fuel burned in a climb, runway distance to speed, rpm run-up, a fuel graph with its tangent |
+| `f2.area` | number | Add up a rate as an area | fuel-flow traces (rectangle, triangle, trapezium), a rotor's turns, a flow graph |
 | `f2.integ` | number | Integrate a curve between two times | flow curves, spool-up revolutions, a pump running up |
 | `f2.chain` | number | Chain two rates | kg/s and m/s to kg/km, climb rate and lapse rate to K/min, rpm and tip speed |
 | `f2.derive` | formula | Differentiate and integrate letters | power rule both ways, constants of integration |
@@ -68,6 +68,7 @@ Core P1, P2, P4, P5, P6, plus:
 - `curve.js`: fuel against time, the chord shrinking onto the tangent.
 - `area.js`: flow against time, the rectangle, the trapezium, the slices, the running total filling the tank gauge.
 - `route.js`: the route out and home with the wind, for the Do.
+- The practice graphs are drawn in `skills.js`, because the shared review page loads only that file.
 
 **New pics primitives:** none
 
@@ -75,16 +76,16 @@ Core P1, P2, P4, P5, P6, plus:
 
 - **The chord** starts 5 min into the climb and reaches forward 15, 5, then 1 min: 1.313, 1.588, 1.698, tangent 1.725 kg/s. A lens then moves ten times closer (± 15 min, then ± 90 s): the bend is gone.
 - **The take-off flow** comes from two readings of an imagined perfect fuel log (20 s and 60 s), because a real gauge can't show 100 kg in 20,000. The narration and the simplifications say it is imagined.
-- **The slices** are 4, 12 and 60: 1,905, 1,795, 1,751 kg, against 1,740 kg exactly.
+- **The slices** (step 12) cut an imagined flow that falls in a curve from 2.0 to 0.9 kg/s: 4, 12 and 60 give 1,699, 1,577 and 1,531 kg, against 1,520 kg exactly.
 - **Skills:** oil use in `f2.rate`, heat growth in `f2.chain`, 15 formulas in `f2.derive`.
-- **The Do** lists its facts in the text, so the problem can be worked out on paper before the model opens.
+- **The Do** lists its facts in the text. After the prediction it asks for three values by hand, and only then opens the model. A worked solution and a sense check follow.
 - **The opening picture** has its own loop: the aircraft rides gently, cloud streaks drift past, and fuel runs through a pipe from the tank to a flow meter with no needle, so the loop gives no flow away. The dials carry fewer words after step 1.
 - **The board never asks "= ?" on a question step:** the player can't change a board after an answer, so it states the relation, and the picture's "?" turns into the answer.
 - **Step 13's table** has two parts, 2,049 kg and 8,048 kg, as the voice says them.
-- **Two new steps before the tank comes back** (the c2 mistake: Practise asked for what Watch had not taught). Step 13 teaches the power rule backwards, and the learner integrates the climb's flow back into the formula they differentiated in step 9. Step 14 takes the total to the later time minus the total to the earlier. Step 15 puts the starting value in once: set aside minus burned.
+- **Two new steps before the tank comes back** (the c2 mistake: Practise asked for what Watch had not taught). Step 13 teaches the power rule backwards, and the learner integrates a rising flow, b + kt. Step 14 takes the total to the later time minus the total to the earlier. Step 15 puts the starting value in once: set aside minus burned.
 - **Also moved from "more" or a hint into the Watch:** the slopes of t, t³ and a plain number (step 8), the average height (step 11), and multiplying two rates (step 16).
 - **The climb ends 260 km from home,** not 250. At 250 the exact answer was 214.96, and a right method with 4-figure values gave 215.00.
-- **The average again:** `f2.slope` has a fifth type that prints the average so far, which the learner doesn't need.
+- **The average again:** one type of `f2.slope` prints the average so far, which the learner doesn't need.
 - **Printed working adds up,** and every range in a sense check covers its machines' draws. `test/skills.mjs` checks both.
-- **One rounding rule:** tolerance 1.5 %, and 2 % where two large numbers are subtracted. 3-figure values along the way pass.
+- **One rounding rule:** tolerance 1.5 % (4 % for values read from a graph), and 2 % where two large numbers are subtracted. 3-figure values along the way pass.
 - **Formula keys** come from the shared player, made from the question's own letters.

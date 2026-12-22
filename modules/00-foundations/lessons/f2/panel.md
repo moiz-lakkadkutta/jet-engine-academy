@@ -140,3 +140,51 @@ Written by `node tools/panel.mjs --unit f2` (docs/lessons/testing/personas.md, "
 | P7 | 7 | 8 | 8 | 7 | 7 | complete | 1 | $1.04 | `98222f3e291f` |
 | P13 | 7 | 8 | 8 | 6 | 8 | complete | 1 | $0.83 | `45b2ecd5bb70` |
 | novice | 7 | 8 | 7 | 5 | 8 | complete | 1 | $1.54 | `e3ec37f07b0a` |
+
+### What happened to each finding (written by the builder, 2026-12-23)
+
+**F** fixed in f2 · **P** partly · **K** shared player or kit: a kit change request in `LOG.md` · **D** decided against, reason in `LOG.md`
+
+| # | Outcome | What was done |
+|---|---|---|
+| 1, 9, 17 | P | 24 types are now 21: `f2.rate` has 3 (was 5), `f2.slope` 4 (was 5). A learner who gets everything right does 44 or 45 problems (`test/ladder.mjs`). The page says "about 1 to 2 hours", that progress is saved after every problem, and to stop after any one. The rule that every type comes before mastery is shared and stays |
+| 2, 3, 7, 10, 64 | F | The Do asks for three values by hand, with units, before the slider opens: fuel left when the climb ends, kg per km out, kg per km home. The verdict then stands beside the slider. A worked solution with a sense check always follows |
+| 4, 41 | F | One type in `f2.slope` and one in `f2.area` are read from a graph. The words give none of the readings |
+| 5 | F, K | The message is now true for any small number typed, and says that a point is a decimal point. The window itself is shared: f2-KCR-7. Every other small slip beside a large tolerance was checked, and 6 more messages were reworded |
+| 6, 15, 25, 33, 37 | F | Step 8: t² first, with the corner shrinking away; then the rule; then ct², at and a sum. The step is Δt, not h. Step 9 shows a and c with their values before the question |
+| 14 | F | Step 9 says what a and c are, with their values, in the voice, the picture and the question |
+| 8, 11 | F | At the prediction: "Show me a first step", scratch pad and calculator |
+| 12, 23, 27, 35, 38, 69 | F, K | `f2.derive` has its own method lines for differentiating and integrating, and names the opposite operation and the unchanged formula. They show once the shared player reads them (conductor's `013149d`) |
+| 13, 18 | F | "About half is gone: 10,097 kilograms" |
+| 16 | K | f2-KCR-8 |
+| 19, 28, 39, 46 | F | Step 12 has its own flow, which falls in a curve. It says "The flow falls, so the total is too big"; the slower text gives the rising case |
+| 20 | F | The instant turn is in the simplifications, with about 74 kg for a two-minute turn |
+| 21, 40, 44 | F | Steps 6, 9 and 14 say "min into the climb". Step 14 shows both substitutions, step 15 the cruise multiplication |
+| 22 | K, P | f2-KCR-9. The Do's stages now have headings of their own |
+| 24, 63 | F | The route and the wind are the Do's picture from the start, with no turn, landing or answer |
+| 26 | F | Step 13 integrates a new flow, b + kt |
+| 29 | F | The worked example divides the rates, as the Watch does, then × 1,000 m/km |
+| 30 | F | Predictions of 238 (no wind), 240 (half a tank) and the no-reserve minute are named |
+| 31 | K | f2-KCR-10 |
+| 32 | F | Captions read "a × t" and "c × t squared" |
+| 34 | F | Step 12 says that the sign is a stretched S for sum, and that W is the flow |
+| 36 | D | |
+| 42 | F | The minutes answer, 29, is named |
+| 43, 48, 70 | F | kg/s heads the column in step 6 |
+| 45, 65 | K | f2-KCR-11 |
+| 47 | K | f2-KCR-12 |
+| 49 | K | f2-KCR-13 |
+| 50 | F | 214.6 passes, with a note that the last whole minute is 214 |
+| 51 | F | 0.6 km each minute |
+| 52 | K | f2-KCR-14 |
+| 53 | K | f2-KCR-15 |
+| 54 | K | f2-KCR-16 |
+| 55 | K | f2-KCR-17 |
+| 56 | F | One mark; `test/stage.mjs` counts it |
+| 57 | K | f2-KCR-18 |
+| 58, 59 | D | |
+| 60 | F | Steps 6 and 11 say "kilograms per second" |
+| 61 | F | "Use fuel burned instead"; "Run the power rule backwards"; "On the way out it has a tailwind of 25 m/s" |
+| 62 | K | The word is in f1's skill text: f2-KCR-19 |
+| 66 | F | "fuel left" stays on the dashed curve |
+| 67, 68 | F | "Engine ESN 011" at first use, on the unit page and in step 1 |
