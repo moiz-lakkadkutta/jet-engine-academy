@@ -79,9 +79,14 @@ const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms ||
    page the sheet scrolls, its parts control covers the top of it, and the buttons that stick to its foot cover the bottom. The
    answer row sticks there too until it is reached, so it is measured where it belongs */
 const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
-  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box : fb, p0 = at.style.position;
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box.closest('li.blank') || box : fb, p0 = at.style.position;
   at.style.position = 'static'; const b = at.getBoundingClientRect(); at.style.position = p0; const foot = [...(it ? it.querySelectorAll(':scope > :is(.go, .skipdo)') : [])].filter(e => e.offsetParent).reduce((h, e) => h + e.offsetHeight + 12, 0);
   let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
+/* a short window (a phone with its keyboard open, 200 % zoom; unit.js sets u-short): a new problem opens at its question, which
+   takes the focus too, so the focus is never on a box out of view. The box is the next Tab, or a tap */
+const toQuestion = el => { const q = document.documentElement.classList.contains('u-short') && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
+  sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
@@ -113,7 +118,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const given = formula && stage < 2 && !restate && P.work ? P.work[0].split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
   const HINTS = (formula && stage < 2 && !restate && P.hints1 ? P.hints1 : P.hints || []).map(h => given.length ? h.split(/(?<=\.)\s+/).filter(t => !given.every(g => nf(t).includes(g))).join(' ') : h).filter(h => h.trim());   /* a sentence that only repeats the given first line is dropped; the rest of the hint stays */
   const back = opts.same ? 'Same type again' : 'Back to an earlier type', stageName = opts.repeat ? `${back}: on your own` : opts.owed ? (formula ? `${back}: ${fl}` : `${back}: guided`) : formula && opts.newKind ? `New type of problem: ${fl}` : formula ? ['Formula · worked example first', `Formula · ${fl}`, 'Formula · on your own'][Math.min(stage, 2)] : keyOnly ? 'Exam: the results only, marked together' : multi ? 'Exam: every step, on your own' : opts.newKind ? 'New type of problem: guided first' : STAGE[Math.min(stage, 2)];
-  el.innerHTML = `<div class="item">
+  el.innerHTML = `<div class="item${multi && n > 1 ? ' many' : ''}">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${METHOD[ex.m] || METHOD.solve}</p></div><p class="kick">Your turn</p>` : ''}
@@ -327,6 +332,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', `q-${id.replace(/\W/g, '')}`));   // each box is read with its question
+  if (toQuestion(el)) return go;
   const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
   return go;
 }
@@ -522,7 +528,7 @@ function design(el, c) {
   focusIn($('form.predict input'));
 }
 
-window.JetPractice = {
+window.JetPractice = { toQuestion,
   ladder, review, check, design,
   state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },

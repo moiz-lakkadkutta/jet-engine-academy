@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/* The unit page's layout in small windows (player batch 2, lane L): node kit/lesson/test/layout.mjs [unit ...]
+   Opens each built unit's Practise at the worked example, a guided problem and the exam stage, and its Review, in the windows
+   the testers failed in, and reads the page as a learner sees it (elementFromPoint, never a class name):
+     L1  at most one answer row stands over the words under it; it carries its step's name; it never covers another box, its
+         Check, or the question; in a short window, and when several rows are open, none does
+     L2  a phone opens with the question readable, with the keyboard open too
+     SHOTS=<folder> saves a picture of every state. */
+import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), want = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const units = (JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8')).units || []).filter(u => !want.length || want.includes(u.unit));
+const SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+const WINDOWS = [[390, 844], [390, 460, 'keyboard'], [640, 400], [640, 360], [1280, 800], [1366, 768]];
+let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
+const b = await chromium.launch();
+
+/* what the sheet shows now: read at the scroll position the page chose, then at every position down to its end */
+const LOOK = () => {
+  const sc = document.querySelector('#u-scroll'), seg = document.querySelector('#u-seg'), it = [...document.querySelectorAll('.u-part:not([hidden]) .item')].find(e => e.offsetParent); if (!it) return null;
+  const S = sc.getBoundingClientRect(), lo = S.top + (seg.offsetParent ? seg.offsetHeight : 0), hi = Math.min(S.bottom, innerHeight);
+  const lines = el => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter(q => q.width > 4 && q.height > 6); };
+  const seen = q => { const y = q.top + q.height / 2; if (y < lo || y > hi) return false; return [.1, .5, .9].every(k => { const e = document.elementFromPoint(q.left + q.width * k, y); return !!e && (it.contains(e) || e.contains(it)) && !(e.closest('form') || e.closest('li.blank')); }); };
+  const ctx = it.querySelector(':scope > .ctx'), L = lines(ctx), rows = [...it.querySelectorAll('form.num-row')].filter(f => f.offsetParent && f.querySelector('input:not(:disabled)'));
+  const natural = f => { const p = f.style.position; f.style.position = 'static'; const t = f.getBoundingClientRect(); f.style.position = p; return t; };
+  const box = f => { const li = f.closest('li.blank'); return li && getComputedStyle(li).position === 'sticky' ? li : f; };   // what is pinned: the row, or its whole step
+  const pinned = rows.filter(f => { const e = box(f); return getComputedStyle(e).position === 'sticky' && Math.abs(natural(e).top - e.getBoundingClientRect().top) > 1; });
+  const step = f => { const li = f.closest('li'); return (li ? li.querySelector('.lab').firstChild.textContent : (f.querySelector('label') || {}).textContent || '').trim(); };
+  const named = f => { const want = step(f), F = box(f).getBoundingClientRect(); return !want || [...box(f).querySelectorAll('label, .lab')].some(e => { const r = e.getBoundingClientRect(); return e.textContent.includes(want) && r.width > 8 && r.height > 8 && r.top >= F.top - 1 && r.bottom <= F.bottom + 1; }); };
+  const cover = pinned.flatMap(f => { const F = box(f).getBoundingClientRect(), hit = e => { const r = e.getBoundingClientRect(); return e.offsetParent && !f.contains(e) && r.bottom > F.top + 4 && r.top < F.bottom - 4 && r.right > F.left && r.left < F.right; }; return [...it.querySelectorAll('form.num-row input:not(:disabled), form.num-row .btn.primary')].filter(hit).map(e => e.tagName + ' of ' + step(e.closest('form'))); });
+  return { ctxSeen: L.filter(seen).length, ctxLines: L.length, pinned: pinned.map(step), unnamed: pinned.filter(f => !named(f)).map(step), cover, rows: rows.length, top: sc.scrollTop, max: sc.scrollHeight - sc.clientHeight, snap: document.querySelector('#u-sheet') ? document.querySelector('#u-sheet').dataset.snap : '' };
+};
+
+const jobs = [];
+for (const u of units) for (const [w, h, kb] of WINDOWS) jobs.push([u, w, h, kb]);
+async function run([u, w, h, kb]) {
+  const id = u.unit, at = `${w}x${h}${kb ? ' (keyboard open)' : ''}`, phone = w < 600, short = h <= 520 && !phone;
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: phone });
+  await ctx.route(/^(https?|wss?):/, r => r.abort());
+  const pg = await ctx.newPage(); await pg.goto('file://' + ROOT + u.out + '#theme=light'); await pg.waitForTimeout(200);
+  const pick = await pg.evaluate(() => { const ids = window.JET_UNIT.skills, S = window.JetSkills; return { num: ids.find(i => S[i].kind !== 'formula'), all: ids, pre: (window.JET_UNIT.pre || []).length }; });
+  const states = [['worked', pick.num, 0], ['guided', pick.num, 1], ['alone', pick.num, 2], ['exam', pick.num, 2], ...(pick.pre ? [['review', null, 0]] : [])];
+  for (const [name, sk, stage] of states) {
+    const seed = sk ? { v: 1, skills: Object.fromEntries(pick.all.map(i => [i, i === sk ? { stage, streak: stage > 1 ? 1 : 0, right: stage, tries: stage, guided: stage ? 1 : 0, mastered: false, seen: [] } : { stage: 2, streak: 3, right: 3, tries: 3, mastered: true, box: 3, due: Date.now() + 9e9, seen: [] }])), done: {} } : null;
+    await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + '#theme=light');
+    await pg.evaluate(s => { localStorage.clear(); if (s) localStorage.setItem('jet-course-skills', JSON.stringify(s)); }, seed);
+    await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + (sk && name !== 'exam' ? '#practise' : sk ? '' : '#review')); await pg.waitForTimeout(250);
+    /* every step open at once, as a unit's exam stage asks it (P.multi): the same problem in each unit's own skill */
+    if (name === 'exam') { await pg.evaluate(i => { const S = window.JetSkills[i], g = S.gen; S.gen = (...a) => { let p; for (let k = 0; k < 60; k++) { p = g.apply(S, a); if (p.steps.length > 1) break; } p.multi = true; p.steps.forEach(x => { delete x.key; }); return p; }; location.hash = '#practise'; }, sk); await pg.waitForTimeout(350); }
+    const start = pg.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) { await start.first().click(); await pg.waitForTimeout(250); }
+    const tag = `${id} ${at} ${name}:`, v = await pg.evaluate(LOOK); if (!v) { ok(false, `${tag} no problem on the page`); continue; }
+    if (name === 'exam') ok(v.rows > 1, `${tag} every step is open at once (${v.rows})`);
+    if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${id}-${w}x${h}-${name}.png` });
+    ok(v.ctxSeen === v.ctxLines || (v.ctxSeen >= 5 && h < 520), `${tag} L2: the question can be read as the problem opens (${v.ctxSeen} of ${v.ctxLines} lines; sheet ${v.snap})`);
+    const seen = [v]; for (let y = 0; y <= v.max; y += Math.max(40, Math.round(h / 8))) { await pg.evaluate(t => { document.querySelector('#u-scroll').scrollTop = t; }, y); seen.push(await pg.evaluate(LOOK)); }
+    const most = Math.max(...seen.map(x => x.pinned.length)), un = [...new Set(seen.flatMap(x => x.unnamed))], cov = [...new Set(seen.flatMap(x => x.cover))];
+    ok(most <= (short || kb || v.rows > 1 ? 0 : 1), `${tag} L1: ${short || kb ? 'no row is pinned in a short window' : v.rows > 1 ? 'no row is pinned while several are open' : 'at most one row is pinned'} (${most}, ${v.rows} open)`);
+    ok(!un.length, `${tag} L1: the pinned row carries its step's name (${un.join('; ')})`);
+    ok(!cov.length, `${tag} L1: the pinned row covers no other box or Check (${cov.join('; ')})`);
+  }
+  await ctx.close();
+}
+/* an iPhone's keyboard lies over the page and only visualViewport says so: the box being typed in stays above it */
+async function keyboard(u) {
+  const id = u.unit, tag = `${id} 390x844 with an iPhone's keyboard:`, KB = 336, ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true });
+  await ctx.route(/^(https?|wss?):/, r => r.abort());
+  await ctx.addInitScript(() => { const v = new EventTarget(); Object.assign(v, { width: innerWidth, height: innerHeight, offsetTop: 0, offsetLeft: 0, scale: 1 }); Object.defineProperty(window, 'visualViewport', { value: v }); window.__kb = h => { v.height = innerHeight - h; v.dispatchEvent(new Event('resize')); }; });
+  const pg = await ctx.newPage(); await pg.goto('file://' + ROOT + u.out + '#practise'); await pg.waitForTimeout(400);
+  const i = pg.locator('.u-part[data-part="practise"] .item input:not(:disabled)').first(); await i.focus(); await pg.evaluate(k => __kb(k), KB); await pg.waitForTimeout(200);
+  if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${id}-iphone-keyboard.png` });
+  const r = await i.evaluate((e, k) => { const q = e.getBoundingClientRect(), t = document.elementFromPoint(q.left + 8, q.top + q.height / 2), s = document.querySelector('#u-scroll').getBoundingClientRect(); return { top: q.top, bottom: q.bottom, edge: innerHeight - k, hit: t === e, foot: s.bottom }; }, KB);
+  ok(r.hit && r.bottom <= r.edge - 4 && r.foot <= r.edge + 1, `${tag} L2: the box being typed in is above the keyboard (${JSON.stringify(r)})`);
+  await pg.evaluate(() => __kb(0)); await pg.waitForTimeout(150); const back = await pg.evaluate(() => innerHeight - document.querySelector('#u-scroll').getBoundingClientRect().bottom);
+  ok(Math.abs(back) <= 1, `${tag} L2: the sheet is back at the foot of the window when the keyboard goes (${back})`);
+  await ctx.close();
+}
+const W = 3; await Promise.all(Array.from({ length: W }, async () => { while (jobs.length) await run(jobs.shift()); }));
+for (const u of units) await keyboard(u);
+await b.close();
+console.log(`layout: ${units.length} unit(s): ${passes} passed, ${fails} failed`); process.exitCode = fails ? 1 : 0;
