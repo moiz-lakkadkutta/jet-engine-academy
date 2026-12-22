@@ -8,23 +8,23 @@ const M = window.M3, P = window.M3P, { txt, arr, cue, svg, f, r1, q1, q0, pair, 
 { const y0 = 196, layer = d => `<path d="M20 ${y0}${d}V${y0}Z" class="slow"/>`;
   P.hill = svg(460, 330, 'The passage between two compressor blades, drawn straight. It gets wider, so the air slows down and its pressure rises. A thin layer of slow air lies along the blade. When the pressure rises too steeply, that layer stops and turns back, and the flow breaks away from the blade.',
     `${cue(0, `<path d="M20 92L440 26V10H20Z" class="soft"/><rect x="20" y="${y0}" width="420" height="16" class="soft"/>`)}
-     ${cue(1, `${arr(30, 128, 146, 124, { q: 'rel' })}${arr(186, 116, 268, 109, { q: 'rel' })}${arr(318, 100, 374, 94, { q: 'rel' })}${txt(28, 118, 'fast', '', { q: 'rel' })}${txt(382, 84, 'slow', '', { q: 'rel' })}<path d="M20 312L440 244V318H20Z" class="soft"/>${txt(28, 284, 'pressure rises', ink)}`)}
+     ${cue(1, `${arr(30, 128, 146, 124, { q: 'rel' })}${arr(186, 116, 268, 109, { q: 'rel' })}${arr(318, 100, 374, 94, { q: 'rel' })}${txt(28, 118, 'fast', '', { q: 'rel' })}${txt(390, 74, 'slow', '', { q: 'rel' })}<path d="M20 312L440 244V318H20Z" class="soft"/>${txt(28, 266, 'pressure rises', ink)}`)}
      ${cue(3, `<g class="held">${layer(`L20 ${y0 - 6}C160 ${y0 - 9} 300 ${y0 - 14} 440 ${y0 - 22}`)}</g>`)}
      ${cue(4, `<g class="lift">${layer(`L20 ${y0 - 6}C150 ${y0 - 9} 210 ${y0 - 16} 260 ${y0 - 40}S380 ${y0 - 74} 440 ${y0 - 84}`)}${arr(414, y0 - 22, 318, y0 - 14)}</g>`)}
-     ${cue(5, `<g class="lift">${txt(28, y0 - 24, 'breaks away', 'b')}</g>`)}`,
+     ${cue(5, `<g class="lift">${txt(28, y0 - 34, 'breaks away', 'b')}</g>`)}`,
     { css: 'svg:has([data-at="4"].at) .held{display:none}@media (prefers-reduced-motion:no-preference){svg:has([data-at="4"].at) .lift{animation:m3in .8s ease-out both}}@keyframes m3in{from{opacity:0}to{opacity:1}}' }); }
 /* LIMIT. The two speeds of the design at φ 0.55 and the loading allowed there, to scale. 1: W. 2: the rule. 4: φ. 6: the other
    sides. 7: ψ, the difference. 8: the limit. */
 { const s = 268, x = 70, y = 250, p = pair(x, y, s, A.PHI, A.PSI), X = p.X;
   P.limit = svg(460, 316, `The air’s speed as the moving blade sees it, going in, W₁, and coming out, W₂, both counted in blade speeds and drawn from one point. Along the shaft both have φ. The other side is half of 1 plus ψ going in and half of 1 minus ψ coming out. W₂ is ${f(A.DH_MIN * 100)} percent of W₁ here: the limit.`,
-    `${cue(1, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(x + 40, y - 122, 'W₁ in', 'b', { q: 'rel', anchor: 'end' })}${txt(x + 92, y - 18, 'W₂ out', 'b', { q: 'rel' })}`)}
+    `${cue(1, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(x + 40, y - 122, 'W₁', 'b', { q: 'rel', anchor: 'end' })}${txt(x + 104, y - 27, 'W₂', 'b', { q: 'rel' })}`)}
      ${cue(4, `${arr(x, y, X, y, { q: 'axial' })}${txt((x + X) / 2, y + 34, 'φ', 'b', { q: 'axial', anchor: 'middle' })}`)}
      ${cue(6, `<path d="M${r1(X + 16)} ${r1(p.a)}V${y}M${r1(X + 10)} ${r1(p.a)}h12M${r1(X + 10)} ${y}h12" class="ln2"/>${txt(X + 32, p.a + 26, 'in: (1 + ψ)/2')}<path d="M${r1(X + 32)} ${r1(p.b)}V${y}M${r1(X + 26)} ${r1(p.b)}h12M${r1(X + 26)} ${y}h12" class="ln2"/>${txt(X + 48, (p.b + y) / 2 + 8, 'out: (1 − ψ)/2')}`)}
-     ${cue(8, txt(X + 32, p.a + 62, `W₂/W₁ = ${f(A.DH_MIN, 2)}`, 'b'))}`, { cls: 'fr' }); }
+     ${cue(8, txt(X + 32, p.a + 70, `W₂/W₁ = ${f(A.DH_MIN, 2)}`, 'b'))}`, { cls: 'fr' }); }
 /* TRADE. The same loading at a low and at a high φ, one scale. 0: both. 1: the change is the same, W₂/W₁ is not. 3: Mach. */
-{ const s = 196, y = 186, one = (x, phi, t) => `${pair(x, y, s, phi, A.PSI).h}${txt(x + phi * s / 2, y + 32, `φ = ${f(phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}`, xa = 56, xb = 268, ca = xa + A.LOW * s / 2, cb = xb + A.HIGH * s / 2, d = p => M.deH(p, A.PSI), m = p => M.mach(p, A.PSI), v = b => b ? '✓' : '✗';
+{ const s = 196, y = 186, one = (x, phi, t) => `${pair(x, y, s, phi, A.PSI).h}${txt(x + phi * s / 2, y + 38, `φ = ${f(phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}`, xa = 56, xb = 268, ca = xa + A.LOW * s / 2, cb = xb + A.HIGH * s / 2, d = p => M.deH(p, A.PSI), m = p => M.mach(p, A.PSI), v = b => b ? '✓' : '✗';
   P.trade = svg(460, 306, `The same loading at two flow coefficients. At φ ${f(A.LOW, 2)} the speed ratio is ${f(d(A.LOW), 2)}, below the limit of ${f(A.DH_MIN, 2)}, and the Mach number is ${f(m(A.LOW), 2)}. At φ ${f(A.HIGH, 2)} the arrows are longer, the ratio is ${f(d(A.HIGH), 2)}, but the Mach number is ${f(m(A.HIGH), 2)}, above ${f(A.M_MAX, 1)}.`,
-    `${cue(0, one(xa, A.LOW) + one(xb, A.HIGH))}${cue(1, `${txt(ca, 254, `W₂/W₁ ${f(d(A.LOW), 2)} ${v(d(A.LOW) >= A.DH_MIN)}`, '', mid)}${txt(cb, 254, `W₂/W₁ ${f(d(A.HIGH), 2)} ${v(d(A.HIGH) >= A.DH_MIN)}`, '', mid)}`)}${cue(3, `${txt(ca, 292, `Mach ${f(m(A.LOW), 2)} ${v(m(A.LOW) <= A.M_MAX)}`, '', mid)}${txt(cb, 292, `Mach ${f(m(A.HIGH), 2)} ${v(m(A.HIGH) <= A.M_MAX)}`, '', mid)}`)}`); }
+    `${cue(0, one(xa, A.LOW) + one(xb, A.HIGH))}${cue(1, `${txt(ca, 260, `W₂/W₁ ${f(d(A.LOW), 2)} ${v(d(A.LOW) >= A.DH_MIN)}`, '', mid)}${txt(cb, 260, `W₂/W₁ ${f(d(A.HIGH), 2)} ${v(d(A.HIGH) >= A.DH_MIN)}`, '', mid)}`)}${cue(3, `${txt(ca, 296, `Mach ${f(m(A.LOW), 2)} ${v(m(A.LOW) <= A.M_MAX)}`, '', mid)}${txt(cb, 296, `Mach ${f(m(A.HIGH), 2)} ${v(m(A.HIGH) <= A.M_MAX)}`, '', mid)}`)}`); }
 /* the energy staircase: height is work for each kilogram, e px per kJ; n equal steps of h kJ up from (x, y), each w wide */
 const e = 0.4, H = K(A.HPC_DH) * e, stairs = (x, y, w, n, h) => `<path d="M${x} ${y}${Array.from({ length: n }, () => `v${r1(-h * e)}h${w}`).join('')}V${y}Z" class="soft"/>`;
 P.step = svg(460, 236, `One step of a staircase: the work one stage may do. The blade speed is ${f(M.U, 1)} m/s and the loading ${f(A.PSI, 2)}. The height of the step is the unknown.`,
@@ -32,7 +32,7 @@ P.step = svg(460, 236, `One step of a staircase: the work one stage may do. The 
    ${cue(0, txt(296, 124, `ψ = ${f(A.PSI, 2)}`))}${cue(1, txt(296, 164, `U = ${f(M.U, 1)}`, '', { q: 'blade' }))}${txt(165, 226, 'one stage', 'k', mid)}`, { cls: 'ans', done: `One step of a staircase: one stage may do ${f(K(M.one), 1)} kJ for each kilogram.` });
 P.stair = svg(460, 300, 'A staircase with n equal steps. The whole height is the total work Δh₀. Every step is the work of one stage. The number of steps n is the unknown.',
   `${cue(0, `<path d="M96 34V266M88 34h16M88 266h16" class="ln2"/>${txt(82, 158, 'Δh₀', 'b', end)}`)}
-   ${cue(1, `<path d="M120 266v-58h70v-58h70v-58h70v-58h70v232Z" class="soft"/>${txt(212, 252, 'each: ψ and U', '')}`)}${q0(txt(120, 60, 'n = ?', 'b'))}${q1(txt(120, 60, 'n = Δh₀/(ψU²)', 'b'))}`, { cls: 'fr ans', done: 'A staircase with n equal steps. The number of steps is the total work over the work of one stage: n = Δh₀/(ψU²).' });
+   ${cue(1, `<path d="M120 266v-58h70v-58h70v-58h70v-58h70v232Z" class="soft"/>${txt(250, 240, 'ψ and U', '')}`)}${q0(txt(120, 60, 'n = ?', 'b'))}${q1(txt(120, 60, 'n = Δh₀/(ψU²)', 'b'))}`, { cls: 'fr ans', done: 'A staircase with n equal steps. The number of steps is the total work over the work of one stage: n = Δh₀/(ψU²).' });
 { const y = 276, w = 24, x = 110, h = K(M.one);
   P.count = svg(460, 320, `The compressor’s total work, ${f(K(A.HPC_DH), 1)} kJ for each kilogram, as a height. Two steps of ${f(h, 1)} kJ are drawn. How many are needed is the unknown.`,
     `${cue(0, `<path d="M60 ${y}H440M${x} ${r1(y - H)}H440" class="ln2"/><path d="M84 ${r1(y - H)}V${y}" class="ln2"/>${txt(x, y - H - 12, `${f(K(A.HPC_DH), 1)} kJ/kg`, 'b')}`)}
@@ -57,7 +57,7 @@ P.stair = svg(460, 300, 'A staircase with n equal steps. The whole height is the
 /* BACK. The invented compressor. 0: pressure ratio known. 2: temperatures. */
 { const E = M.ex, s = 0.26, y = 226, col = (x, T, c) => `<rect x="${x}" y="${r1(y - T * s)}" width="72" height="${r1(T * s)}" fill="var(--temp-${c})"/>${txt(x + 36, y - T * s - 14, `${f(T)} K`, 'b', mid)}`;
   P.back = svg(460, 266, `A small compressor. Air comes in at ${f(E.T)} K, the pressure ratio is ${f(E.pr)}, and the air leaves at ${f(E.out)} K.`,
-    `<path d="M20 ${y}H440" class="ln2"/>${cue(0, `${col(50, E.T, 1)}${txt(86, y + 32, 'in', 'k', mid)}${arr(150, 150, 306, 150)}${txt(228, 132, `pressure × ${f(E.pr)}`, '', mid)}`)}${cue(3, `${col(330, E.out, 2)}${txt(366, y + 32, 'out', 'k', mid)}`)}`, { cls: 'fr' }); }
+    `<path d="M20 ${y}H440" class="ln2"/>${cue(0, `${col(50, E.T, 1)}${txt(86, y + 32, 'in', 'k', mid)}${arr(150, 150, 306, 150)}${txt(228, 122, `pressure × ${f(E.pr)}`, '', mid)}`)}${cue(3, `${col(330, E.out, 2)}${txt(366, y + 32, 'out', 'k', mid)}`)}`, { cls: 'fr' }); }
 /* BLADES. The compressor from the side, heights and radius to one scale. 0: the ring the air fills. 1: denser. 3: the heights. */
 { const s = 460, y = 118, X = 24, w = 412, h = i => M.stages[i].h, px = i => X + i * w / 11 + w / 11 * .33, wall = k => 'M' + M.stages.map((o, i) => `${r1(px(i))} ${r1(y + k * o.h * s / 2)}`).join('L');
   const dots = M.stages.flatMap((o, i) => { const n = Math.min(14, Math.round(2.2 * o.rho)), hh = o.h * s, c = Math.max(1, Math.floor(hh / 7)); return Array.from({ length: n }, (_, j) => `<circle cx="${r1(px(i) + 14 + (Math.floor(j / c) % 3) * 6)}" cy="${r1(y - hh / 2 + (j % c + .5) * hh / c)}" r="2.2" class="pt"/>`); }).join('');

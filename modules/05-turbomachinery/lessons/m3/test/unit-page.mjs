@@ -56,6 +56,9 @@ ok(await pg.locator('#do .model').isHidden() && await pg.locator('#do .dpic svg'
 const predict = async n => { await pg.fill('#dpn', n); await pg.click('#do form.predict button[type=submit]'); };
 await predict('9.5'); ok((await pg.innerText('#do .fbp')).includes('whole number'), 'half a stage is named, not saved');
 await predict('10'); ok(await pg.locator('#do .model').isVisible(), 'the live model opens after the prediction');
+{ const b = await pg.evaluate(() => [...document.querySelectorAll('#do .slider [data-d]')].map(e => { const r = e.getBoundingClientRect(); return { d: +e.dataset.d, x: r.left, y: r.top, w: r.width }; }));
+  const row = [...b].sort((p, q) => p.x - q.x), wide = Math.max(...b.map(e => e.w)), thin = Math.min(...b.map(e => e.w));
+  ok(row.map(e => e.d).join() === '-5,-1,1,5' && wide < 2 * thin, `the slider's buttons stand in order, about the same width (${row.map(e => `${e.d}: ${Math.round(e.w)} px`).join(', ')})`); }
 const scan = await pg.evaluate(() => { const out = [], rng = document.querySelector('#dsl');
   for (let n = M3.NMIN; n <= M3.NMAX; n++) { document.querySelector(`#do .stg button[data-n="${n}"]`).click(); for (let v = +rng.min; v <= +rng.max; v++) { rng.value = v; rng.dispatchEvent(new Event('input', { bubbles: true }));
     const rd = [...document.querySelectorAll('#do .dread .rd')], g = k => rd.find(r => r.textContent.startsWith(k)), s = M3.stage(n, v / 100);
