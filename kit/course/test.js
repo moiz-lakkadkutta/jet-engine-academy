@@ -226,7 +226,12 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
 
   T.ok('units: c1 owns its 5 frozen ids on its page', J.UNITS.c1.skills.join() === 'c1.net,c1.ram,c1.two,c1.pres,c1.derive' && J.UNITS.c1.deep.length === 0 && J.UNITS.c1.page === 'modules/03-cycle-and-performance/lessons/c1/index.html');
   T.ok('units: t1 owns its 5 frozen ids on its page', J.UNITS.t1.skills.join() === 't1.work,t1.dT,t1.power,t1.sfee,t1.derive' && J.UNITS.t1.deep.length === 0 && J.UNITS.t1.page === 'modules/02-thermofluids/lessons/t1/index.html');
-  for (const [u, sk] of [['c1', 'c1.ram'], ['t1', 't1.sfee']]) {
+  T.ok('units: c2 owns its 5 frozen ids on its page, with its design task as the gate', J.UNITS.c2.skills.join() === 'c2.squeeze,c2.books,c2.eff,c2.peak,c2.derive' && J.UNITS.c2.deep.length === 0 && J.UNITS.c2.gate.join() === 'c2.design' && J.UNITS.c2.page === 'modules/03-cycle-and-performance/lessons/c2/index.html');
+  { const rec = { unit: 'c2', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.c2.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('c2'), a = at({}), z = at({ 'c2.design': true });
+    T.ok('c2: all 5 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 5 && a.of === 5, a);
+    T.ok('c2: all 5 skills mastered and the design task done is done', z.state === 'done' && z.mastered === 5, z); }
+  for (const [u, sk] of [['c1', 'c1.ram'], ['t1', 't1.sfee'], ['c2', 'c2.eff']]) {
     const s = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: { [sk]: { unit: u, stage: 2, streak: 3, mastered: true, box: 1, due: NOW - 1, right: 3, tries: 3 } }, done: {} }) }), c = mk(s), st = c.unitStatus(u);
     T.ok(u + ': a mastered, due ' + sk + ' counts toward ' + u + ' (in progress, 1 of 5 mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === 5 && st.due === 1, st);
     T.ok(u + ': ' + sk + ' is in the review queue under ' + u, c.reviewQueue().total === 1 && c.reviewQueue().units[0].unit === u);
