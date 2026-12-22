@@ -25,7 +25,9 @@ window.C4Do = function (el, c) {
       <p class="fb" id="dfb" hidden aria-live="polite"></p>
       <div class="whyq" hidden></div>
     </div></div>`;
-  const q = s => el.querySelector(s), rng = q('#dsl'), fb = q('.fb'); let pred = null, sumT = 0;
+  const q = s => el.querySelector(s), rng = q('#dsl'), fb = q('#dfb');
+  const say = (p, k, h) => { p.className = 'fbs fb' + (k ? ' ' + k : ''); p.innerHTML = h; };   // a hand step's reply in the same box as everywhere: ✓ ok, ✗ bad, ≈ a free note
+  let pred = null, sumT = 0;
   const set = v => { rng.value = Math.min(c.slider.max, Math.max(c.slider.min, v)); draw(); };
   const draw = () => { const x = +rng.value, m = c.model(x), t = `${f(x)}${c.slider.unit ? ' ' + c.slider.unit : ''}`;
     q('output').textContent = t; rng.setAttribute('aria-valuetext', `${t}: ${m.summary}`); q('.live').textContent = m.short;
@@ -46,8 +48,8 @@ window.C4Do = function (el, c) {
   const pick = (list, i) => { const s = list[i], h = document.createElement('h3'), w = document.createElement('div'), p = document.createElement('p'); h.className = 'dh'; h.id = 'dhand' + i; h.textContent = s.q; w.className = 'choices judge'; w.setAttribute('role', 'group'); w.setAttribute('aria-labelledby', h.id); p.className = 'fbs'; p.id = h.id + 'f'; p.setAttribute('aria-live', 'polite');
     w.innerHTML = s.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join(''); q('.hand').append(h, w, p);
     w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
-      if (+b.dataset.k !== s.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; p.innerHTML = `<strong>Not that one.</strong> ${s.whyNot[+b.dataset.k]}`; w.querySelector('button:not([aria-disabled])')?.focus(); return; }
-      w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); z.tabIndex = -1; }); b.classList.add('chosen'); p.innerHTML = `<strong>Yes.</strong> ${s.right}`; hands(list, i + 1); }; });
+      if (+b.dataset.k !== s.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; say(p, 'bad', `<strong>Not that one.</strong> ${s.whyNot[+b.dataset.k]}`); w.querySelector('button:not([aria-disabled])')?.focus(); return; }
+      w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); z.tabIndex = -1; }); b.classList.add('chosen'); say(p, 'ok', `<strong>Yes.</strong> ${s.right}`); hands(list, i + 1); }; });
     w.querySelector('button').focus({ preventScroll: true }); w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   /* the graded hand checks, one after another; the model opens after the last */
   const hands = (list, i = 0) => { if (i >= list.length) { open(); return; } ask(pred, i);
@@ -57,12 +59,12 @@ window.C4Do = function (el, c) {
     fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button>`;
     q('.hand').append(h, fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
     fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, v = read(raw);
-      if (!Number.isFinite(v)) { p.textContent = 'Type a number first.'; return; }
-      const uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null; if (uc) { p.innerHTML = uc.ask ? uc.ask + ' Not counted as wrong.' : `<strong>Not yet.</strong> ${uc.wrong}`; return; }
-      if (Math.abs(v - s.ans) <= s.tol) { lock(fm); p.innerHTML = `<strong>Right.</strong> ${s.right}`; hands(list, i + 1); return; }
+      if (!Number.isFinite(v)) { say(p, '', 'Type a number first.'); return; }
+      const uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null; if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? uc.ask + ' Not counted as wrong.' : `<strong>Not yet.</strong> ${uc.wrong}`); return; }
+      if (Math.abs(v - s.ans) <= s.tol) { lock(fm); say(p, 'ok', `<strong>Right.</strong> ${s.right}`); hands(list, i + 1); return; }
       const tr = s.traps.filter(([t]) => Math.abs(v - t) <= Math.max(s.tol, Math.abs(t) * 0.006)).sort((a, b) => Math.abs(v - a[0]) - Math.abs(v - b[0]))[0];
-      miss++; p.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : s.help}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`; inp.select();
-      const b = p.querySelector('.show'); if (b) b.onclick = () => { p.innerHTML = `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`; inp.focus(); inp.select(); }; };
+      miss++; say(p, 'bad', `<strong>Not yet.</strong> ${tr ? tr[1] : s.help}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus(); inp.select(); }; };
     inp.focus(); fm.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw);
     if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; return; }
