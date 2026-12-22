@@ -155,6 +155,11 @@ export async function selfTest() {
       rmSync(root + UNIT + 'panel.md');
       const bad = slow(fake({ P1: [{ ok: false, fatal: 'FABLE', error: 'x' }] }), p => p === 'P1' ? 1 : 40), rb = await run(root, ['--unit', 't1', '--jobs', '3'], bad);
       t('a void round lets the running testers finish, starts no other and writes no report', rb.code === 1 && /^PANEL_/.test(rb.err) && bad.calls.length === 3 && rb.md === null, JSON.stringify({ code: rb.code, err: rb.err, calls: bad.calls.length }));
+      const rt = slow(fake({ P1: [{ ok: false, fatal: 'FABLE', error: 'x' }], P2: [{ ok: false, error: 'e' }], P4: [{ ok: false, error: 'e' }] }), p => p === 'P1' ? 1 : 20), rr = await run(root, ['--unit', 't1', '--jobs', '3'], rt);
+      t('a void round retries nobody', rr.code === 1 && rt.calls.length === 3, rt.calls.map(c => c.persona).join(','));
+      const both = slow(fake({ P1: ['throw'], P2: [{ ok: false, fatal: 'FABLE', error: 'x' }] }), p => p === 'P1' ? 1 : 20), re = await run(root, ['--unit', 't1', '--jobs', '2'], both);
+      t('a void round is reported even after a crash', /^PANEL_FABLE/.test(re.err), re.err);
+      t('no tester inherits a shared browser', !('BROWSE_STATE_FILE' in agentEnv({ BROWSE_STATE_FILE: 'x', BROWSE_PORT: '1', HOME: 'h' })) && agentEnv({ HOME: 'h' }).HOME === 'h');
       for (const v of ['0', '9', '2.5', 'x']) { const f = fake(), r = await run(root, ['--unit', 't1', '--jobs', v], f); t(`--jobs ${v} is refused`, r.code === 2 && f.calls.length === 0, r.err); }
     }],
     ['INCOMPLETE rounds do not count toward the cap; round 4 → PANEL_CAP', async root => {

@@ -205,9 +205,10 @@ export function renderRound({ round, attempt, date, model, hash, status, results
 
 /* one persona: up to 1 + MAX_RETRIES attempts. A thrown error (the runner itself broke) is not a failed attempt: it ends
    the run before panel.md is touched. */
-async function runPersona(p, { runAgent, model, stateFile }) {   // the saved state records the model, so --resume never mixes models
+async function runPersona(p, { runAgent, model, stateFile, stopped }) {   // the saved state records the model, so --resume never mixes models
   let cost = 0, cause = 'not run', attempts = 0;
   for (; attempts < 1 + MAX_RETRIES;) {
+    if (attempts && stopped()) break;                  // the round is void: no retry
     attempts++;
     if (isFable(model)) throw new PanelError('FABLE', 'refusing to start an agent on Fable', '--model opus or sonnet');
     const r = await runAgent({ persona: p.id, prompt: p.prompt, model });
@@ -243,6 +244,7 @@ export async function main(argv, deps = {}) {
     if (round !== R.next) throw new PanelError('ROUND', `--round ${round}, but ${P.report} says the next round is ${R.next} (${R.counted} counted)`, `--round ${R.next}, or leave --round out`);
     const sdir = `${root}${P.stateDir}round-${round}/`;
     if (!o.resume) rmSync(sdir, { recursive: true, force: true });
+    let nextUp = 0, stop = null;                       // a void round starts no further agent; those running finish first
     /* testers run o.jobs at a time; results keep the panel's order, whatever order they finish in */
     const one = async p => {
       const stateFile = `${sdir}${p.id}.json`;
@@ -252,16 +254,15 @@ export async function main(argv, deps = {}) {
         log(`  ${p.id}: saved result is for another ${s.hash !== p.hash ? `prompt (${s.hash})` : `model (${s.model || 'unknown'})`}, running again`);
       }
       log(`  ${p.id}: running on ${o.model}`);
-      const r = await runPersona(p, { runAgent, model: o.model, stateFile });
+      const r = await runPersona(p, { runAgent, model: o.model, stateFile, stopped: () => !!stop });
       log(`  ${p.id}: ${r.ok ? `complete (${r.attempts} attempt${r.attempts > 1 ? 's' : ''}, ${usd(r.cost)})` : `INCOMPLETE: ${r.cause}`}`);
       return r;
     };
     const results = new Array(P.personas.length);
-    let nextUp = 0, stop = null;                       // a void round starts no further tester; those running finish first
     await Promise.all(Array.from({ length: Math.min(o.jobs, P.personas.length) }, async () => {
       while (!stop && nextUp < P.personas.length) {
         const i = nextUp++;
-        try { results[i] = await one(P.personas[i]); } catch (e) { stop ??= e; }
+        try { results[i] = await one(P.personas[i]); } catch (e) { if (!(stop instanceof PanelError)) stop = e; }   // a void round outranks a crash, which offers --resume
       }
     }));
     if (stop) throw stop;
@@ -287,8 +288,9 @@ export async function main(argv, deps = {}) {
 
 /* the real runner: one headless Claude Code agent per persona, in its own empty working directory (its own browser and
    saved progress), the repository readable through --add-dir. Never throws: every failure is { ok: false, error }. */
-/* the agent's environment, without the variables that remap a model alias (a remap could put "opus" on Fable) */
-export const agentEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(?:ANTHROPIC_MODEL|ANTHROPIC_DEFAULT_[A-Z_]*_MODEL|ANTHROPIC_SMALL_FAST_MODEL|CLAUDE_CODE_SUBAGENT_MODEL)$/.test(k)));
+/* the agent's environment, without the variables that remap a model alias (a remap could put "opus" on Fable) or point
+   every tester at one shared browser */
+export const agentEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(?:ANTHROPIC_MODEL|ANTHROPIC_DEFAULT_[A-Z_]*_MODEL|ANTHROPIC_SMALL_FAST_MODEL|CLAUDE_CODE_SUBAGENT_MODEL|BROWSE_[A-Z_]*)$/.test(k)));
 export function claudeAgent({ persona, prompt, model }) {
   if (isFable(model) || !MODELS.includes(model)) return Promise.resolve({ ok: false, error: `model ${model} refused`, costUSD: 0 });
   const cwd = join(tmpdir(), `jet-panel-${persona}-${process.pid}-${Date.now()}`), minutes = Number(process.env.PANEL_TIMEOUT_MIN) || 45;
