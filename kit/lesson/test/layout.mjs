@@ -12,6 +12,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), want = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const units = (JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8')).units || []).filter(u => !want.length || want.includes(u.unit));
+if (!units.length) { console.error(`layout: no built unit ${want.join(', ') || 'at all'} in tools/pages.json "units"`); process.exit(1); }
 const SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const WINDOWS = [[390, 844], [390, 460, 'keyboard'], [640, 400], [640, 360], [1280, 800], [1366, 768]];
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
