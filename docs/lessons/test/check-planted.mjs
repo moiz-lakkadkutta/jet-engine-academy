@@ -36,6 +36,21 @@ try {
   }
   restore(M1 + 'skills.js', M1 + 'check-allow.json');
 
+  // 2. a board that still asks "?" after the answer, and an answered board that asks
+  edit(M1 + 'lesson.js', s => s.replace(/, eqDone: \[\['b2\|β₂\|v'\], \[`q\|\$\{f\(T\.b2, 1\)\}°\|n`\]\]/, ''));
+  r = check(); t(r.code === 1 && has(r, 'EQDONE_MISSING'), '2. a question whose board asks "?" without eqDone fails EQDONE_MISSING');
+  restore(M1 + 'lesson.js');
+  edit(M1 + 'lesson.js', s => s.replace('`q|${f(T.b2, 1)}°|n`', "'q|?|o'"));
+  r = check(); t(r.code === 1 && has(r, 'EQDONE_BOARD'), '2. an eqDone that still asks "?" fails EQDONE_BOARD');
+  restore(M1 + 'lesson.js');
+
+  edit(M1 + 'lesson.js', s => s.replace('picNarrow: P.cas9n,', 'picNarrow: P.nope,'));
+  r = check(); t(r.code === 1 && has(r, 'PIC_NARROW'), '2. a misspelt phone picture fails PIC_NARROW');
+  restore(M1 + 'lesson.js');
+  edit(M1 + 'lesson.js', s => s.replace('picNarrow: P.cas10n, eq: [[\'b2|β₂|v\'], [\'q|?|o\']]', 'picNarrow: P.cas10n.replace(/β₂\\?/, "β₂ " + LP.f(M.T.b2, 1) + "°"), eq: [[\'b2|β₂|v\'], [\'q|?|o\']]'));
+  r = check(); t(r.code === 1 && /phone picture/.test(r.out), '2. a phone picture that shows the answer first fails M1C');
+  restore(M1 + 'lesson.js');
+
   // 3. a symlink in a unit folder (here to the runtime) and in the voice cache
   symlinkSync(root + 'docs/lessons/player/practice.js', root + M1 + 'extra.js');
   r = check(); t(r.code === 1 && has(r, 'SYMLINK') && r.out.includes('docs/lessons/player/practice.js'), '3. a symlink in a unit folder fails SYMLINK, naming its target');

@@ -458,7 +458,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
 
 /* batch 14: the current skill keeps a visible focus ring; the locked box's dashed edge uses the card's own ink; the dots are labelled */
 .item .skillnav button[aria-current="true"]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
-.item .chain input:disabled{border:1.5px dashed var(--s-ink-3)}
+.item .chain input:disabled,.item form.num-row input:disabled{background:var(--tile);border:1.5px dashed var(--s-ink-3);color:var(--s-ink);cursor:not-allowed;opacity:1}
 .item .meta .streaklab{font-size:var(--fs-min);color:var(--s-ink-2)}
 /* batch 15: one focus ring for every skill button; the locked box's note readable */
 .item .skillnav button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
@@ -568,6 +568,10 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 /* ṁ on the board: the serif m with a dot centred over it (Instrument Serif has no ṁ; a fallback face puts the dot off the m) */
 .mdot{position:relative;display:inline-block}
 .mdot::after{content:"˙";position:absolute;left:.06em;right:0;top:-.12em;text-align:center;line-height:1}
+/* the answer in a picture (class q1) is not rendered before the question is answered, so a screen reader cannot read it out
+   either; opacity alone would leave it in the accessibility tree. Every unit gets this, whatever its own reveal does */
+.pic svg .q1{visibility:hidden}
+.pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg .q1{visibility:visible}
 </style>
 <style data-src="modules/03-cycle-and-performance/lessons/c1/index.html">
   body{display:block}
@@ -2742,6 +2746,11 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
      ch      chapter index
      eq      [leftItems, rightItems]   item: "key|text|class" (class v=variable, o=operator, u=unit, n=number) or LP.fr(num, den)
      hl, st  keys to highlight / cross out
+     picNarrow  the same moment drawn for a phone (under 600 px, unit pages only): short and wide, only what the line is about; same data-stage, data-k and
+             data-at contract as pic. Leave it out when pic already reads well there.
+     eqDone  the board once the step's question is answered (right, or with the worked solution): "β₂ = ?" becomes "β₂ = 57.5°".
+             It is never drawn, nor put in the page for a screen reader, before the answer; it is there again when the learner
+             comes back to the answered step. A question step whose eq asks "?" must have one (check.mjs EQDONE_MISSING).
      scale   tilt in degrees for the balance picture (with pans: [left, right]); omit to hide it
      pic     SVG markup for the picture slot (omit to hide it)
      card    { kick, title, big, body, src } a real-event or headline card
@@ -3109,12 +3118,13 @@ function start() {
   /* step.eqAt = { n: eq }: while the step's own narration plays, the board is eqAt[k] for the largest k <= the sentence
      (reduced motion too: the board changes with the voice, without moving); not playing, done, answer feedback or
      "Explain again": step.eq, the final state */
-  const eqFor = (b, on) => { if (!b.eqAt || on < 0) return b.eq; const k = Object.keys(b.eqAt).map(Number).filter(n => n <= on).sort((x, y) => y - x)[0]; return k === undefined ? b.eq : b.eqAt[k]; };
+  const eqEnd = b => { const st = work[B.indexOf(b)]; return b.eqDone && b.ask && st && st.done ? b.eqDone : b.eq; };   // the final board: the answer on it once it is given
+  const eqFor = (b, on) => { if (!b.eqAt || on < 0) return eqEnd(b); const ks = Object.keys(b.eqAt).map(Number).sort((x, y) => y - x), k = ks.find(n => n <= on); return k === undefined || k === ks[0] ? (eqEnd(b) === b.eqDone ? b.eqDone : k === undefined ? b.eq : b.eqAt[k]) : b.eqAt[k]; };
   let eqShown = null;
   const BGO = 200, BMO = 750;   // the board's beats: old terms out, then the kept terms slide
   function renderEq(b, e = eqFor(b, playing ? 0 : -1)) {   // a step that starts playing opens on its sentence-0 board
     eqShown = e;
-    if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; return; }
+    if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; eqEl.removeAttribute('aria-label'); return; }
     boardEl.classList.remove('off');
     const board = ghostEl.getBoundingClientRect(), old = new Map();
     ghostEl.style.fontSize = getComputedStyle(eqEl).fontSize;   // the old terms fade at the size they were drawn (a long board shrinks to fit)
@@ -3188,7 +3198,7 @@ function start() {
   const moOf = svg => { const mo = Math.max(200, +svg.dataset.mo || MO), hold = Math.max(0, Math.min(+svg.dataset.moHold || 0, mo - 200)); return { mo, hold, set: !!+svg.dataset.mo }; };
   let morphAt = -1e9, morphLate = 0;   // a cued part that shows as its picture morphs in waits for the picture it annotates (cuePic)
   function morph(was, svg) {
-    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .66 : 300;
+    const { mo, hold, set } = moOf(svg), run = mo - hold, small = ROOT && matchMedia(NARROW).matches; morphAt = performance.now(); morphLate = set ? mo * .66 : 300;   // small: on a phone the words keep one size on the screen while the frame zooms (below), old and new
     const nu = new Map(), ks = new Map();   // ks: old part -> new part, same data-k and tag
     svg.querySelectorAll('[data-k]').forEach(e => nu.set(e.dataset.k, e));
     was.querySelectorAll('[data-k]').forEach(e => { const n = nu.get(e.dataset.k); if (n && n.tagName === e.tagName) ks.set(e, n); });
@@ -3199,7 +3209,7 @@ function start() {
       const t0 = fn(o.getAttribute('transform')), t1 = fn(n.getAttribute('transform'));
       if (t0 && t1 && t0[1] === t1[1]) tween(n, 'transform', t0[2].trim(), t1[2].trim(), 'animateTransform', t0[1], mo, hold);
     });
-    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .2, delay: mo * .66, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
+    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? small && (e.matches('text') || e.querySelector('text')) ? { duration: 110, delay: mo * .68, easing: 'ease-out', fill: 'backwards' } : { duration: mo * .2, delay: mo * .66, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
     const oldHit = new Set(ks.keys()), twin = el => {   // the new picture's element in el's place: the same matched part, or as many levels above one
       if (el === was) return svg; if (ks.has(el)) return ks.get(el);
       const d = [...oldHit].find(h => el.contains(h)); let n = ks.get(d);
@@ -3213,14 +3223,17 @@ function start() {
       [o, ...o.querySelectorAll('*')].forEach(e => ['id', 'data-k', 'data-at', 'data-hi'].forEach(a => e.removeAttribute(a)));
       o.style.pointerEvents = 'none'; host.insertBefore(o, host.firstChild);
       const words = set && (o.matches('text') || o.querySelector('text'));   // a long morph (data-mo) keeps the old words until just before the new ones arrive, so the picture is never without labels
-      o.animate([{ opacity: 0 }], { duration: 250, delay: words ? Math.max(0, mo * .66 - 130) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
+      if (small && set) [o, ...o.querySelectorAll('text')].filter(e => e.matches('text')).forEach(e => { e.classList.add('mo-was'); e.animate([{ opacity: 0 }], { duration: 90, delay: mo * .42, easing: 'ease-out', fill: 'forwards' }); });
+      o.animate([{ opacity: 0 }], small && set ? { duration: 180, delay: mo * .5, easing: 'ease-out', fill: 'forwards' } : { duration: 250, delay: words ? Math.max(0, mo * .66 - 130) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
     });
     const v0 = was.getAttribute('viewBox'), v1 = svg.getAttribute('viewBox');   // LP.crop fits each picture: the frame glides, never jumps
     if (v0 && v1 && v0 !== v1) {
       const a = v0.split(/[\s,]+/).map(Number), z = v1.split(/[\s,]+/).map(Number), t0 = performance.now();
-      const step = t => { if (!svg.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - hold) / run)), e = ease(p); svg.setAttribute('viewBox', p < 1 ? a.map((v, i) => (v + (z[i] - v) * e).toFixed(1)).join(' ') : v1); if (p < 1) requestAnimationFrame(step); else svg.style.aspectRatio = ''; };
+      const texts = small && set ? [...svg.querySelectorAll('text')].filter(e => !e.closest('defs')) : [], bx = svg.getBoundingClientRect(), k = v => Math.min(bx.width / v[2], bx.height / v[3]) || 1;
+      const even = v => texts.forEach(e => { e.style.transformBox = 'fill-box'; e.style.transformOrigin = '50% 50%'; e.style.scale = v ? (k(e.classList.contains('mo-was') ? a : z) / k(v)).toFixed(3) : ''; if (!v) e.style.transformBox = e.style.transformOrigin = ''; });
+      const step = t => { if (!svg.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - hold) / run)), e = ease(p); const v = a.map((v, i) => v + (z[i] - v) * e); svg.setAttribute('viewBox', p < 1 ? v.map(n => n.toFixed(1)).join(' ') : v1); even(p < 1 ? v : null); if (p < 1) requestAnimationFrame(step); else svg.style.aspectRatio = ''; };
       svg.style.aspectRatio = `${z[2]} / ${z[3]}`;   // the box takes its final shape at once (the frame glides inside it): nothing below it moves during the glide
-      svg.setAttribute('viewBox', v0); requestAnimationFrame(step);
+      svg.setAttribute('viewBox', v0); even(a); requestAnimationFrame(step);
     }
     setTimeout(() => svg.querySelectorAll('.lp-mo').forEach(a => a.remove()), mo + 100);   // frozen at the end, then gone: the attributes already hold the end state
   }
@@ -3255,14 +3268,15 @@ function start() {
     if (talking() && !saidLast) return;   // the caption redrawn mid-line (Captions or Voice ticked): the line goes on
     speaking = false; idle();
   };
-  let lastPic = null, lastAt = -1;
+  let lastPic = null, lastAt = -1; const NARROW = '(max-width:599.98px)';
   function renderPic(b) {
     const near = Math.abs(idx - lastAt) === 1; lastAt = idx;
-    if (!b.pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
+    const pic = ROOT && matchMedia(NARROW).matches && b.picNarrow || b.pic;   // picNarrow: the same moment drawn for a phone's short, wide stage
+    if (!pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
     picEl.hidden = false;
-    if (b.pic !== lastPic) {
+    if (pic !== lastPic) {
       const was = picEl.querySelector('svg');
-      picEl.innerHTML = b.pic; lastPic = b.pic;
+      picEl.innerHTML = pic; lastPic = pic;
       const svg = picEl.querySelector('svg'); LP.crop(svg);
       if (!reduce && near && was && svg && was.dataset.stage && was.dataset.stage === svg.dataset.stage) morph(was, svg);
       else if (!reduce) picEl.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 400 });
@@ -3286,7 +3300,7 @@ function start() {
   /* the caption window fades at an edge with hidden text beyond it (player.css): on every scroll, and on every redraw */
   const capEdge = () => { const more = cap.scrollHeight > cap.clientHeight + 1; cap.classList.toggle('up', more && cap.scrollTop > 1); cap.classList.toggle('down', more && cap.scrollTop + cap.clientHeight < cap.scrollHeight - 1); };
   cap.addEventListener('scroll', capEdge, { passive: true });
-  const cueEq = (text, on) => { const b = B[idx]; if (!b) return; const e = text === b.say ? eqFor(b, on) : b.eq; if (e !== eqShown) renderEq(b, e); };
+  const cueEq = (text, on) => { const b = B[idx]; if (!b) return; const e = text === b.say ? eqFor(b, on) : eqEnd(b); if (e !== eqShown) renderEq(b, e); };
 
   /* Picture cues: the one written contract (owner, 2026-12-18; docs/plans/m1-visuals-2026-12-18.md, decision D8).
      Pictures are SVG strings a lesson builds (m1: turbo/m1/pics/*.js). The player owns all timing; a picture only marks
@@ -3523,6 +3537,7 @@ function start() {
   function renderAsk(b, i) {
     askReveal = null; askEl.classList.remove('dstack'); askEl.style.removeProperty('--doneroom'); askEl.scrollTop = 0;
     if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
+    askEl.classList.toggle('back', !!(work[i] && work[i].done));   // back on an answered question: Continue waits after the explanation (unit.css)
     const a = b.ask, st = work[i] || (work[i] = { strokes: [], text: '', calc: '', tries: 0, hints: 0 });
     askEl.hidden = false;
     const numeric = a.num !== undefined || a.expr !== undefined;
@@ -3542,14 +3557,15 @@ function start() {
        this brings it into view and plays it again from the start (a fresh copy: its answer animations run again) */
     replay.onclick = () => { lastPic = null; lastAt = -1; renderPic(b); renderCaption(b.say); picAlt();
       requestAnimationFrame(() => requestAnimationFrame(() => picEl.scrollIntoView({ block: 'start', behavior: 'auto' }))); };   // after the focus reveal of the button itself
+    if (ROOT && a.expr) askEl.querySelector('form').after(fb);   // under the box it is about, as in Practise: below the key pad it would land off a phone's screen
     fb.id = 'askfb' + i; if (numIn) numIn.setAttribute('aria-describedby', 'askq askfb' + i);   // the feedback is read with the box
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead, info) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(lowest(), fb); };
-    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
+    const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
+    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -4334,6 +4350,13 @@ const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...
   return best || ok2 || ok3 || any; };   /* never a recent one while another is left */
 const LASTK = {};   /* the type of the problem just answered, per skill */
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
+/* the feedback and its answer box, both on screen: the message whole when it fits under the box, else its first lines. On a unit
+   page the sheet scrolls, its parts control covers the top of it, and the buttons that stick to its foot cover the bottom. The
+   answer row sticks there too until it is reached, so it is measured where it belongs */
+const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box : fb, p0 = at.style.position;
+  at.style.position = 'static'; const b = at.getBoundingClientRect(); at.style.position = p0; const foot = [...(it ? it.querySelectorAll(':scope > :is(.go, .skipdo)') : [])].filter(e => e.offsetParent).reduce((h, e) => h + e.offsetHeight + 12, 0);
+  let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
@@ -4385,6 +4408,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     <div class="solution" hidden></div>
   </div>`;
   LP.crop(el.querySelector('.item > .pic svg, .pic svg'));
+  /* skill.stage(P): the problem's own picture for a unit page's stage, symbols only, never a value the learner must find */
+  { let sp = ''; try { sp = S.stage ? S.stage(P) || '' : ''; } catch (e) { /* a page without the unit's pictures */ } el.querySelector('.item').stagePic = sp; }
   const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go');
   if (formula) LP.bindSymkeys(el, $('form.final input'));
   // feedback goes beside the box it is about, so the message and the focused box are on one screen (200 % zoom)
@@ -4396,7 +4421,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     else if (box) { (box.matches('li') ? box : box.parentElement).insertBefore(fb, box.matches('li') ? null : box.nextSibling); fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); a.setAttribute('aria-describedby', `${(a.getAttribute('aria-describedby') || '').replace(/\s*fb\w+/g, '')} ${fb.id}`.trim()); }
     fb.hidden = false; fb.classList.toggle('bad', !!bad); fb.classList.toggle('ok', !bad && /^<strong>(Right|Skill mastered|Clean)/.test(html)); fb.classList.toggle('note', !bad && !fb.classList.contains('ok')); fb.innerHTML = html;
     if ((bad || keep) && a && !a.disabled) a.focus({ preventScroll: true });   /* a miss, or an entry that could not be read: the field stays focused (§13) */
-    requestAnimationFrame(() => { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    showFb(fb, a && (a.closest('form') || a));
   };
   const solution = () => {
     const box = $('.solution'); box.hidden = false;
@@ -4414,6 +4439,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (stage === 1) { const z = ST.skills[id]; if (z) z.guided = (z.guided || 0) + 1; }
     const note = done({ ok, closes: st.closes || 0, clean: ok && st.hints === 0 && st.wrong === 0 && !st.sol && (st.closes || 0) < 2, stage: Math.min(stage, 2), sol: st.sol, retries: st.wrong, hints: st.hints, intro: !!opts.newKind, shown: restate, owed: !!opts.owed, variant: P.variant, kind: P.kind, easy: !!P.easy });
     go.before(fb);   /* the verdict on the whole problem goes after the last step, beside Next */
+    if (st.sol) go.before($('.solution'));   /* "Worked solution below.", then the solution, then the one Next: an open scratch pad or calculator comes after them */
     if (note) fb.insertAdjacentHTML('beforeend', ` <span class="note">${note}</span>`);
     fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); go.setAttribute('aria-describedby', fb.id);   /* Next is read with the verdict */
     go.focus({ preventScroll: true }); requestAnimationFrame(() => go.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
@@ -4566,7 +4592,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.querySelectorAll('.tool').forEach(t => t.onclick = () => {
     const k = t.dataset.t;
     if (k === 'hint') { st.hints++; hintsEl.hidden = false; hintsEl.innerHTML = HINTS.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); t.textContent = st.hints >= HINTS.length ? 'No more hints' : `Hint ${st.hints + 1} of ${HINTS.length}`; if (st.hints >= HINTS.length) { t.disabled = true; const li = hintsEl.lastElementChild; li.tabIndex = -1; li.focus({ preventScroll: true }); }   /* focus never falls to the page */ requestAnimationFrame(() => hintsEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
-    if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const sb = $('.solution'); if (sb && !sb.querySelector('.go2')) { sb.insertAdjacentHTML('beforeend', '<p><button type="button" class="btn primary go2">Next ›</button></p>'); sb.querySelector('.go2').onclick = () => go.click(); }   /* Next also after the solution, where Tab goes next */ const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
+    if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
     if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); focusIn(p.querySelector(k === 'calc' ? 'input' : 'textarea')); }
@@ -4640,7 +4666,10 @@ function ladder(el, ids, opts = {}) {
       if (r.kind && r.kind !== 'one' && extraId !== id && (r.intro || r.stage >= 1 || (formula && r.stage === 0 && r.clean))) {   /* a formula's “Your turn” has its first line given, as a guided one */ const zs = sk(id); zs.seen = zs.seen || []; zs.owed = zs.owed || []; zs.cleanK = zs.cleanK || []; if (!r.intro || r.clean) { if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); }
         if (r.clean && !r.easy) { r.newDone = !zs.cleanK.includes(r.kind); if (r.newDone) zs.cleanK.push(r.kind); zs.owed = zs.owed.filter(k => k !== r.kind); }
         else if (!r.clean) { zs.missV = [...(zs.missV || []).filter(v => v !== r.variant), r.variant].slice(-6); r.kept = r.ok && r.retries + r.hints <= 1 && !r.sol && zs.cleanK.includes(r.kind); r.undone = !r.kept && zs.cleanK.includes(r.kind); if (!r.kept) { if (!zs.owed.includes(r.kind)) zs.owed.push(r.kind); zs.cleanK = zs.cleanK.filter(k => k !== r.kind); } } }   // one rule for a type: a clean answer, guided or on your own, completes it; any other answer makes it owed, except a second try on a type already done
-      const note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id), sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.textContent = t; td.hidden = !t; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
+      const had = sk(id).mastered, note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id);
+      if (z.mastered && !had) { const nx = ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered), g = el.querySelector('.item > .go');   /* mastered: what comes next, by name (kit/DESIGN.md §13) */
+        if (nx) { g.textContent = `Next skill: ${SK[nx].short || SK[nx].title.replace(/ \(.*\)$/, '')}`; if (!SK[ids[0]].depth && document.getElementById('do')) g.insertAdjacentHTML('afterend', '<a class="btn skipdo" href="#do">Skip to the design task</a>'); } }
+      const sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.textContent = t; td.hidden = !t; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
     addNav(id);
     go.onclick = run;
   };
@@ -4762,7 +4791,7 @@ function design(el, c) {
         if (c.end) { const e = document.createElement('div'); e.className = 'endcard'; e.innerHTML = c.end(); w.after(e); const a = e.querySelector('a, button'); if (a) setTimeout(() => { a.focus({ preventScroll: true }); const f = w.querySelector('.fbw'), top = f.getBoundingClientRect().top, bot = e.getBoundingClientRect().bottom; if (bot - top <= innerHeight - 16) scrollBy(0, (top + bot) / 2 - innerHeight / 2); else f.scrollIntoView({ block: 'start', behavior: 'auto' }); }, 50);   /* “Yes.” and the end card together, read from the top */ else b.focus({ preventScroll: true }); } else b.focus({ preventScroll: true });   // focus follows the answer: to what comes next   // what next, and when to come back
       });
       focusIn(w.querySelector('button'));
-    } else { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${v < c.lo ? c.low : c.high}`; }
+    } else { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${v < c.lo ? c.low : c.high}`; rng.value = Math.min(+rng.max, Math.max(+rng.min, v)); draw(); }   // the picture shows the number the text is about
     requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));   // the answer, right or not, never lands below the window
   };
   focusIn($('form.predict input'));
@@ -4980,8 +5009,15 @@ const XR = 440;                 // the forces start at the right and the thrust 
   const yG = 266, yR = 296, yN = 336, xG = XR - C.Fg / 1000 * FS, xN = XR - C.Fn / 1000 * FS;
   const inlet = [112, 150, 188].map(y => arr(10, y, 10 + C.V0 * VS, y, 'air')).join('');
   const jets = arr(G.BYX + 4, 112, G.BYX + 4 + C.A.V19 * VS, 112, 'air') + arr(G.BYX + 4, 188, G.BYX + 4 + C.A.V19 * VS, 188, 'air') + arr(G.COREX + 26, G.AX, G.COREX + 26 + C.A.V9 * VS, G.AX, 'air');
+  /* the air itself: dots that run in at V₀ and out at V₁₉ (bypass) and V₉ (core), each covering its own arrow's length in a
+     second, so the ones leaving are faster than the ones coming in. They pass between the arrows and behind the core; the
+     arrows and numbers hold still. Each dot also has a resting place on its lane (reduced motion). */
+  const lane = (name, y0, y1, xIn, xOut, vOut, xEnd) => { const X0 = -4, dt = .02, pts = [], v = x => VS * (x <= xIn ? C.V0 : x >= xOut ? vOut : C.V0 + (vOut - C.V0) * (x - xIn) / (xOut - xIn));
+    let t = 0, x = X0; while (x < xEnd) { pts.push([t, x]); x += v(x) * dt; t += dt; } const D = t, at = u => { const q = pts[Math.min(pts.length - 1, Math.max(0, Math.round(u * D / dt)))][1]; return `translate(${q.toFixed(1)}px,${(y0 + (y1 - y0) * Math.min(1, Math.max(0, (q - 60) / 70))).toFixed(1)}px)`; };
+    const K = 24, n = Math.round(D); return `<style>@keyframes c1${name}{${Array.from({ length: K + 1 }, (_, i) => `${(100 * i / K).toFixed(1)}%{transform:${at(i / K)};opacity:${i === 0 || i === K ? 0 : .85}}`).join('')}}</style>${Array.from({ length: n }, (_, i) => `<circle r="3.5" class="dot" style="transform:${at((i + .5) / n)};animation-name:c1${name};animation-duration:${D.toFixed(2)}s;animation-delay:${(-D * (i + .5) / n).toFixed(2)}s"/>`).join('')}`; };
+  const flow = `<style>svg.c1.c1 .dot{fill:var(--q-axial,var(--ink-2));stroke:none;opacity:.85;animation:c1a 6s linear infinite}@media (prefers-reduced-motion:reduce){svg.c1.c1 .dot{animation:none!important}}</style><g class="flow">${lane('a', 97, 98, 226, 266, C.A.V19, 410)}${lane('b', 203, 202, 226, 266, C.A.V19, 410)}${lane('c', 131, 136, 150, 318, C.A.V9, 470)}${lane('d', 169, 164, 150, 318, C.A.V9, 470)}</g>`;
   P.hook = P.svg(`ESN 011 at cruise, flying left at Mach ${f(C.M0, 1)}. Air comes in at ${f(C.V0, 1)} m/s; the bypass jets leave at ${f(C.A.V19, 1)} m/s and the core jet at ${f(C.A.V9, 1)} m/s. Below, three forces added tip to tail: the nozzles push forward with ${kN(C.Fg)} kN (gross thrust), something pulls back ${kN(C.ram)} kN, and the pylon feels ${kN(C.Fn)} kN forward (net thrust).`,
-    `${cue(0, null, `${arr(150, 30, 70, 30, 'dir')}${txt(160, 38, `flying at Mach ${f(C.M0, 1)}`, 'k')}${inlet}${txt(10, 76, 'air in', 'air sm')}`)}
+    `${flow}${cue(0, null, `${arr(150, 30, 70, 30, 'dir')}${txt(160, 38, `flying at Mach ${f(C.M0, 1)}`, 'k')}${inlet}${txt(10, 76, 'air in', 'air sm')}`)}
     ${engine()}
     ${cue(1, null, `${jets}${txt(G.BYX + 6, 80, 'jets out', 'air sm')}${arr(XR, yG, xG, yG, 'fwd')}${txt(xG, yG - 16, `jets give (gross): ${kN(C.Fg)} kN`, 'fwd')}`)}
     ${cue(3, 3, `${arr(xG, yR, xN, yR, 'drag')}${txt(xG + 4, yR + 26, `${kN(C.ram)} kN back: why?`, 'drag')}`)}
@@ -5028,7 +5064,7 @@ const XR = 440;                 // the forces start at the right and the thrust 
     h = `${txt(8, y - 22, `${lab} ${F > 0 ? '+' : '−'}${kN(Math.abs(F))}`, cls === 'drag' ? 'k' : 'n')}${bar(x, x2, y, cls)}${x2 > LABX ? `<line x1="${x2.toFixed(1)}" y1="${y + PITCH - H / 2 - 14}" x2="${x2.toFixed(1)}" y2="${y + PITCH - H / 2 - 4}" class="ax"/>` : ''}`; x = x2; return cue(i + 1, null, h); });
   const yN = P0 + 26 + 4 * PITCH;
   P.sum = P.svg(`ESN 011's net thrust at cruise, added up as bars tip to tail at one scale, in kN: bypass jet ${kN(C.mom19)} forward, core jet ${kN(C.mom9)} forward, pressure term ${kN(C.Fp)} forward, ram drag ${kN(C.ram)} back. What is left is the net thrust.`,
-    `${txt(8, 22, 'Forces in kN (forward is to the left)', 'k sm')}${parts.join('')}${cue(5, null, `${txt(8, yN - 22, 'net thrust = ?', 'n')}${bar(XR0, x, yN, 'net', H + 12)}`)}`,
+    `${txt(8, 22, 'Forces in kN (forward is to the left)', 'k sm')}${parts.join('')}${cue(5, null, `<style>.netans{display:none}main:has(.ask .go:not([hidden])) .netans{display:inline}main:has(.ask .go:not([hidden])) .netq{display:none}</style><g class="netq">${txt(8, yN - 22, 'net thrust = ?', 'n')}</g><g class="netans q1">${txt(8, yN - 22, `net thrust = ${kN(C.Fn)}`, 'n')}</g>${bar(XR0, x, yN, 'net', H + 12)}`)}`,
     { h: yN + 28, done: `ESN 011's net thrust at cruise, added up: ${kN(C.mom19)} + ${kN(C.mom9)} + ${kN(C.Fp)} − ${kN(C.ram)} = ${kN(C.Fn)} kN.` });
 }
 })();
@@ -5066,7 +5102,7 @@ const B = [
   say: 'Ride along with the engine, and draw a box around it. Each second, ṁ kilograms of air enter the box at the flight speed, V₀. The same air leaves at the jet speed, Vj, much faster. Speeding that air up takes a force, and the air pushes back on the engine just as hard.',
   more: 'This is Newton’s second law in its momentum form: force equals the momentum added each second. Momentum is mass times speed. In one second, ṁ kilograms arrive carrying ṁV₀ of momentum and leave carrying ṁVj. The difference is the force on the air, backwards. By Newton’s third law the air pushes the engine forward just as hard. We ride with the engine, so the air arrives at V₀, the flight speed.' },
 { ch: 1, pic: P.boxYou,
-  eq: [['F|F|v', 'e|=|o', 'q|?|o']],
+  eq: [['F|F|v', 'e|=|o', 'q|?|o']], eqDone: [['F|F|v', 'e|=|o', 'm|ṁ|v', 'p1|(|o', 'Vj|Vj|v', 'mi|−|o', 'V0|V₀|v', 'p2|)|o']],
   more: 'Momentum per second out of the box is ṁVj. Momentum per second into it is ṁV₀. The force is the change: out minus in. Type it with m for ṁ.',
   ask: { q: 'Each second, ṁ kilograms of air arrive at V₀ and leave at Vj. Type the net force F on the engine. Use m for ṁ.', expr: 'm*(Vj - V0)', placeholder: 'e.g. m × (…)', vars: { m: [10, 1000], Vj: [300, 1500], V0: [0, 280] },
     hints: ['Force = momentum out each second minus momentum in each second.', 'Out: ṁVj. In: ṁV₀. Subtract, and keep ṁ outside a bracket.'],
@@ -5084,14 +5120,14 @@ const B = [
   eqAt: { 0: [['r|ṁ₀V₀|v']], 1: [['b|ṁ₁₉V₁₉|v', 'mi|−|o', 'r|ṁ₀V₀|v']], 2: [['b|ṁ₁₉V₁₉|v', 'p|+|o', 'c|ṁ₉V₉|v', 'mi|−|o', 'r|ṁ₀V₀|v']], 3: [['F|F|v', 'e|=|o', 'b|ṁ₁₉V₁₉|v', 'p|+|o', 'c|ṁ₉V₉|v', 'mi|−|o', 'r|ṁ₀V₀|v']] },
   say: `ESN 011 takes in ${f(C.W2, 1)} kilograms of air each second, at ${f(C.V0, 1)} metres per second. Of that, ${f(C.Wb, 1)} kilograms go round the core and leave the bypass nozzle at ${f(C.A.V19, 1)} metres per second. The core’s ${f(C.Wc, 1)} kilograms, plus ${f(C.Wf, 2)} kilograms of fuel, leave the core nozzle at ${f(C.A.V9, 1)}. So each jet gets its own gross term.`,
   more: `Station numbers: 0 is the air far ahead, 19 the bypass nozzle exit, 9 the core nozzle exit. The core air is the total divided by one plus the bypass ratio: ${f(C.W2, 1)} ÷ (1 + ${f(C.BPR, 2)}) = ${f(C.Wc, 1)} kg/s. The fuel, ${f(C.Wf, 2)} kg/s, is carried on board, so it arrives with no speed relative to the engine. It adds to the momentum out, not to the ram drag.` },
-{ ch: 2, pic: P.streams, eq: [['b|ṁ₁₉V₁₉|v', 'e|=|o', 'q|?|o']],
+{ ch: 2, pic: P.streams, eq: [['b|ṁ₁₉V₁₉|v', 'e|=|o', 'q|?|o']], eqDone: [['b|ṁ₁₉V₁₉|v', 'e|=|o', `q|${kN(C.mom19)}|n`, 'u|kN|u']],
   ask: { q: `The bypass nozzle throws ${f(C.Wb, 1)} kg/s of air at ${f(C.A.V19, 1)} m/s. What push does that jet give, ṁ₁₉V₁₉, in kN?`, num: C.mom19 / 1000, tol: 0.15, unit: 'kN',
     vals: [['ṁ₁₉', C.Wb, 'kg/s'], ['V₁₉', C.A.V19, 'm/s']],
     hints: ['A jet’s gross thrust is its mass flow times its speed.', 'kg/s × m/s = N. Divide by 1,000 for kN.'],
     traps: [[C.mom19, 'That is in newtons. Divide by 1,000 for kilonewtons.'], [C.Wb * (C.A.V19 - C.V0) / 1000, 'That already takes off the ram drag. Here we want the jet’s push alone: ṁ₁₉V₁₉.'], [C.W2 * C.A.V19 / 1000, `Only the bypass air leaves this nozzle: use ${f(C.Wb, 1)} kg/s, not all ${f(C.W2, 1)}.`], [C.Wb / C.A.V19, 'Multiply mass flow by speed, do not divide.']],
     why: `${f(C.Wb, 1)} kg/s × ${f(C.A.V19, 1)} m/s = ${kN(C.mom19)} kN. The core jet carries ${f(C.Wc, 1)} kg/s of air plus ${f(C.Wf, 2)} kg/s of fuel, ${f(C.W9, 1)} kg/s in all, so it adds ${f(C.W9, 1)} × ${f(C.A.V9, 1)} = ${kN(C.mom9)} kN more.` },
   say: 'Your turn: the push of the bypass jet.' },
-{ ch: 2, pic: P.streams, eq: [['r|ṁ₀V₀|v', 'e|=|o', 'q|?|o']],
+{ ch: 2, pic: P.streams, eq: [['r|ṁ₀V₀|v', 'e|=|o', 'q|?|o']], eqDone: [['r|ṁ₀V₀|v', 'e|=|o', `q|${kN(C.ram)}|n`, 'u|kN|u']],
   ask: { q: `All ${f(C.W2, 1)} kg/s of air arrive at the flight speed, ${f(C.V0, 1)} m/s. What is the ram drag, ṁ₀V₀, in kN?`, num: C.ram / 1000, tol: 0.1, unit: 'kN',
     vals: [['ṁ₀', C.W2, 'kg/s'], ['V₀', C.V0, 'm/s']],
     hints: ['Ram drag is the momentum the air brings in each second.', 'All the air arrives at flight speed: ṁ₀ × V₀, then ÷ 1,000 for kN.'],
@@ -5105,14 +5141,14 @@ const B = [
   tone: ['thoughtful'],
   say: `One more term. The bypass nozzle is choked: its jet leaves at the speed of sound and cannot go faster. So the air leaves still squeezed, at ${f(C.A.PS19 / 1000, 1)} kilopascals, against ${f(C.P0 / 1000, 1)} outside. That extra pressure, over the exit area of ${f(C.A.A19, 2)} square metres, is a push too.`,
   more: 'A simple narrowing nozzle can speed a jet up only to the speed of sound, Mach 1, at its exit. The bypass air arrives with more pressure than it needs to get there. The nozzle cannot use the rest to speed the jet up, so the jet leaves above the outside pressure and spreads out only after it has left. The term (Ps₁₉ − P₀)A₁₉ counts that leftover push on the engine. The core nozzle is not choked: its jet expands all the way to the outside pressure, so its pressure term is zero. The pressure term is not free thrust: a longer, flared nozzle that expanded the bypass jet fully would give slightly more in total. A simple nozzle is shorter and lighter, so the small loss is accepted. And the box is drawn far enough out that the outside air presses on every face at P₀; only where a jet leaves above P₀ is there a pressure force left over.' },
-{ ch: 3, pic: P.pres, eq: [['Fp|pressure term|v', 'e|=|o', 'q|?|o']],
+{ ch: 3, pic: P.pres, eq: [['Fp|pressure term|v', 'e|=|o', 'q|?|o']], eqDone: [['Fp|pressure term|v', 'e|=|o', `q|${kN(C.Fp)}|n`, 'u|kN|u']],
   ask: { q: `In the bypass exit, Ps₁₉ = ${f(C.A.PS19 / 1000, 2)} kPa. Outside, P₀ = ${f(C.P0 / 1000, 2)} kPa. The exit area A₁₉ = ${f(C.A.A19, 2)} m². What is the pressure term (Ps₁₉ − P₀)A₁₉, in kN?`, num: C.Fp / 1000, tol: 0.08, unit: 'kN',
     vals: [['Ps₁₉', C.A.PS19 / 1000, 'kPa'], ['P₀', C.P0 / 1000, 'kPa'], ['A₁₉', C.A.A19, 'm²']],
     hints: ['Force = pressure × area. Only the extra pressure, above the outside air, pushes.', 'kPa × m² = kN.'],
     traps: [[C.A.PS19 / 1000, 'That is the whole exit pressure, in kPa. Only the extra over the outside pressure pushes: subtract P₀, then multiply by the exit area.'], [(C.A.PS19 - C.P0) / 1000, 'That is the extra pressure, in kPa. Multiply it by the exit area: kPa × m² = kN.'], [C.A.PS19 * C.A.A19 / 1000, 'That is the jet’s whole pressure times the area. Only the extra over the outside pressure pushes: subtract P₀ first.'], [C.Fp, 'That is in newtons: Pa × m² = N. With kPa you get kN directly.'], [(C.A.PS19 - C.P0) / C.A.A19 / 1000, 'Multiply by the area: pressure is force per area, so force = pressure × area.'], [(C.A.PS19 + C.P0) * C.A.A19 / 1000, 'Subtract the outside pressure, do not add it.']],
     why: `(${f(C.A.PS19 / 1000, 2)} − ${f(C.P0 / 1000, 2)}) kPa × ${f(C.A.A19, 2)} m² = ${kN(C.Fp)} kN. Nearly a quarter of the net thrust comes from this one term: too big to leave out.` },
   say: 'Work out that push: the pressure term.' },
-{ ch: 3, pic: P.sum, eq: [['F|F|v', 'e|=|o', 'q|?|o', 'u|kN|u']],
+{ ch: 3, pic: P.sum, eq: [['F|F|v', 'e|=|o', 'q|?|o', 'u|kN|u']], eqDone: [['F|F|v', 'e|=|o', `q|${kN(C.Fn)}|n`, 'u|kN|u']],
   ask: { q: `Bypass jet ${kN(C.mom19)} kN, core jet ${kN(C.mom9)} kN and pressure term ${kN(C.Fp)} kN push forward. Ram drag ${kN(C.ram)} kN pulls back. What is ESN 011’s net thrust at cruise, in kN?`, num: C.Fn / 1000, tol: 0.15, unit: 'kN',
     vals: [['ṁ₁₉V₁₉', C.mom19 / 1000, 'kN'], ['ṁ₉V₉', C.mom9 / 1000, 'kN'], ['pressure', C.Fp / 1000, 'kN'], ['ṁ₀V₀', C.ram / 1000, 'kN']],
     hints: ['Add the three forward pushes, then subtract the ram drag.', 'F = ṁ₁₉V₁₉ + ṁ₉V₉ + (Ps₁₉ − P₀)A₁₉ − ṁ₀V₀.'],
@@ -5702,6 +5738,19 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-page .item.design .fbp:not(:empty){margin-top:var(--sp-3)}
 /* one disclosure mark, the + at the end: a unit's own marker steps out */
 .u-page details.dis > summary::before{content:none}
+/* a failing row in the design task weighs at least as much as a passing one: the miss's 2 px border */
+.u-page .item.design .rd.no{box-shadow:inset 0 0 0 2px var(--s-ink);font-weight:600}
+/* "Skill mastered": the next skill is the primary, the design task the way round it */
+/* both stick to the sheet's foot, one above the other, so both are in view */
+.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-3);position:sticky;bottom:calc(var(--sp-3) - var(--sp-6));z-index:1}
+.u-page .item:has(> .skipdo) > .go:not([hidden]){bottom:calc(var(--sp-3) - var(--sp-6) + var(--ctl-h) + var(--sp-3));box-shadow:0 0 0 var(--sp-3) var(--sheet),0 calc(var(--ctl-h) + var(--sp-3)) 0 var(--sp-3) var(--sheet)}
+/* back on an answered question on a phone: Continue comes after the explanation, never over the choices or the text */
+@media (max-width:599.98px){.u-page .ask.back > .go:not([hidden]){position:static}}
+/* one filled button at a time: once Continue shows, Check steps back */
+.u-page .ask:has(> .go:not([hidden])) form.num-row .btn.primary{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line)}
+
+/* the calculator is a tool: its "=" is quiet beside the one filled button */
+.u-page .calc .keys button.eqk{background:var(--tile);color:var(--s-ink);border-color:var(--s-ink)}
 </style>
 </head>
 <body>
@@ -6045,10 +6094,17 @@ if (!storageOK) notice('sheet', 'storage', 'Your progress can’t be saved in th
 /* ---------- the stage: what it shows on each route ---------- */
 const fig = $('#u-fig'), ws = $('#u-ws'), cap = $('#u-stagecap');
 const hookSVG = L && L.steps && L.steps.find(b => b.pic) ? L.steps.find(b => b.pic).pic : '';
+/* the stage's copy of a picture has ids of its own. Two copies are in the page at once (the home's or a part's here, the Watch's
+   in #u-ws, a live model's in the sheet), and url(#id) takes the first in the page even when that one is hidden: a hidden
+   arrowhead, gradient or clip draws nothing. Written into the text, so attributes, links, ARIA and the picture's <style> agree */
+const ownIds = t => { t = String(t || ''); const ids = new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])), own = i => (ids.has(i) ? 'fig-' + i : i); if (!ids.size) return t;
+  return t.replace(/(\sid=")([^"]+)/g, (m, a, i) => a + own(i)).replace(/(url\((?:&quot;|["'])?#)([^)"'&]+)/g, (m, a, i) => a + own(i)).replace(/(href="#)([^"]+)/g, (m, a, i) => a + own(i))
+    .replace(/(\saria-(?:labelledby|describedby|controls)=")([^"]*)/g, (m, a, l) => a + l.split(/\s+/).map(own).join(' '))
+    .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))); };
 function showFigure(svgText, label) {
   fig.hidden = false; ws.hidden = true;
   if (fig.dataset.src !== svgText) {
-    fig.innerHTML = svgText || ''; fig.dataset.src = svgText || '';
+    fig.innerHTML = ownIds(svgText); fig.dataset.src = svgText || '';
     const svg = $('svg', fig);
     if (svg) $$('[data-at]', svg).forEach(e => e.classList.add('at'));
   }
@@ -6121,7 +6177,7 @@ function modelFrame(el) {
   const M = el.model; if (!M) return null; const key = fig.clientWidth + 'x' + fig.clientHeight; if (M.key === key) return M.vb;
   let vb = null; const N = 6;
   for (let pass = 0; pass < 2; pass++) { let u = null;
-    for (let i = 0; i <= N; i++) { fig.innerHTML = M.at(M.min + (M.max - M.min) * i / N); const svg = $('svg', fig); if (!svg) return null; onStage(svg); dressTri(svg); if (vb) svg.setAttribute('viewBox', vb); floorText(); const b = svg.getBBox();
+    for (let i = 0; i <= N; i++) { fig.innerHTML = ownIds(M.at(M.min + (M.max - M.min) * i / N)); const svg = $('svg', fig); if (!svg) return null; onStage(svg); dressTri(svg); if (vb) svg.setAttribute('viewBox', vb); floorText(); const b = svg.getBBox();
       u = u ? [Math.min(u[0], b.x), Math.min(u[1], b.y), Math.max(u[2], b.x + b.width), Math.max(u[3], b.y + b.height)] : [b.x, b.y, b.x + b.width, b.y + b.height]; }
     vb = [u[0] - 8, u[1] - 8, u[2] - u[0] + 16, u[3] - u[1] + 16].map(v => v.toFixed(1)).join(' '); }
   M.key = key; M.vb = vb; return vb;
@@ -6138,10 +6194,11 @@ function mirror(k) {
     const el = $$('.dpic, .item .pic', part).find(e => $('svg', e) && (!e.closest('[hidden]') || (k === 'do' && e.matches('.dpic'))));
     body.classList.toggle('u-model', !!el && k === 'do');
     if (el !== mirrorFrom) { if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = el || null; if (el) el.classList.add('u-mirrored'); }
-    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.classList.toggle('dpic', k === 'do'); const vb = k === 'do' && fig.clientWidth ? modelFrame(el) : null; fig.innerHTML = el.innerHTML; $$('[id]', fig).filter(e => !e.closest('defs')).forEach(e => e.removeAttribute('id')); const svg = $('svg', fig);   // a copy brings no second #track (the player's bar) into the page if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
+    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.classList.toggle('dpic', k === 'do'); const vb = k === 'do' && fig.clientWidth ? modelFrame(el) : null; fig.innerHTML = ownIds(el.innerHTML); $$('[id]', fig).filter(e => !e.closest('defs')).forEach(e => e.removeAttribute('id')); const svg = $('svg', fig);   /* a copy brings no second #track (the player's bar) into the page */ if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
       if (svg) onStage(svg);
       dressTri(svg); if (svg && vb) svg.setAttribute('viewBox', vb); floorText();   // at once: the labels never show a frame at another size or place
       cap.textContent = k === 'do' ? (($('.sum', part) || {}).textContent || (svg && svg.getAttribute('aria-label')) || 'The live model.') : (svg && svg.getAttribute('aria-label')) || ''; }
+    else if (k === 'practise' && ($('.item', part) || {}).stagePic) showFigure($('.item', part).stagePic);   // the problem's own picture (skill.stage)
     else if (k === 'practise' && practiseTri()) showFigure(triSVG);
     else showFigure(hookSVG);
   };
@@ -6504,7 +6561,8 @@ if (holder.review) {
     const meta = $('.item .meta', part), k = meta && /Check (\d+) of/.exec(meta.textContent), id = k && (U.pre || [])[+k[1] - 1], sk = id && SKD[id];
     $$('.item .fb.bad', part).forEach(fb => { if (!sk || !sk.back || $('.u-teach', fb)) return;
       const p = D.createElement('span'); p.className = 'u-teach'; p.innerHTML = ` Taught in unit ${esc(sk.unit || id.split('.')[0])}: <a href="${esc(sk.back)}">${esc(sk.title)}</a>.`; fb.appendChild(p);
-      requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' })); });   // the link too is in view
+      requestAnimationFrame(() => { const f = $('form.final', fb.closest('.item')), S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), t = (f || fb).getBoundingClientRect(), dy = Math.min(Math.max(0, r.bottom - S.bottom + 16), t.top - S.top - seg.offsetHeight - 12);
+        if (r.bottom > S.bottom - 16 || t.top < S.top + seg.offsetHeight) scroller.scrollBy({ top: dy, behavior: 'auto' }); }); });   // the link too is in view, and the answer box with it
     const dn = $('.doneall', part);
     if (dn && !$('.btn.primary', dn)) { const s = status(), nx = PARTS.find(x => x !== 'review' && !s.done[x]);
       const p = D.createElement('p'); p.innerHTML = nx ? `<a class="btn primary" href="#${nx}">Continue: ${NAMES[nx]}</a>` : `<a class="btn primary" href="#">Back to the unit</a>`; dn.appendChild(p); }
