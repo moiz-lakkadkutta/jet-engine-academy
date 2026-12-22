@@ -10,6 +10,7 @@
      L5  the open calculator leaves the question and its box in view; after a miss the old text is selected
      L6  no picture label is cut at the edge once answered; a caption with more to read says so; no id twice
      L8  no two labels of the stage's picture lie on one another, on the home, in Review, Practise and Do
+     L9  the stage's picture is framed again when the window is resized: the same frame as a page opened at that size
      SHOTS=<folder> saves a picture of every state. */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -156,7 +157,18 @@ async function labels(u, w, h) {
   await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out); await pg.waitForTimeout(350); for (const r of ['#review', '#watch', '']) { await pg.evaluate(h => { location.hash = h; }, r); await pg.waitForTimeout(450); await look(`${r.slice(1) || 'home'}, from inside the page`); }
   ok(!bad.length, `${tag} L8: no two labels of the stage's picture lie on one another (${bad.join('; ') || n.join(', ')})`); await ctx.close();
 }
-const W = 3, more = units.flatMap(u => [() => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), ...[[390, 844], [1024, 768], [1280, 800], [1366, 768]].map(([w, h]) => () => labels(u, w, h)), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
+/* L9: a picture may arrange itself another way in another width (m1's opening picture), so its frame must follow a resize, on the
+   home, in Review and in the Watch: wide past every switch, back, narrow, back */
+async function resized(u) {
+  const box = pg => pg.evaluate(() => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length); return s ? s.getAttribute('viewBox') : 'none'; }), bad = []; let n = 0;
+  const at = async (r, w, h) => { const pg = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await pg.goto('file://' + ROOT + u.out + r); await pg.waitForTimeout(600); return pg; };
+  for (const r of ['', '#review', '#watch']) { const pg = await at(r, 1280, 800);
+    for (const [w, h] of [[2300, 1000], [1280, 800], [960, 800], [1280, 800], [1280, 500]]) { await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(1100); const q = await at(r, w, h), [x, y] = [await box(pg), await box(q)]; await q.close(); n++;
+      const X = x.split(' ').map(Number), Y = y.split(' ').map(Number); if (X.length !== Y.length || X.some((v, i) => Math.abs(v - Y[i]) > 6)) bad.push(`${r || 'home'} at ${w}x${h}: ${x}, opened there ${y}`); }
+    await pg.close(); }
+  ok(!bad.length, `${u.unit} L9: the picture is framed again when the window is resized (${bad.join('; ') || n + ' sizes'})`);
+}
+const W = 3, more = units.flatMap(u => [() => resized(u), () => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), ...[[390, 844], [1024, 768], [1280, 800], [1366, 768]].map(([w, h]) => () => labels(u, w, h)), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
 await Promise.all(Array.from({ length: W }, async () => { while (jobs.length) await run(jobs.shift()); }));
 for (const u of units) more.push(() => keyboard(u));
 await Promise.all(Array.from({ length: W }, async () => { while (more.length) await more.shift()(); }));

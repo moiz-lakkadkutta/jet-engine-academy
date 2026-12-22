@@ -6930,6 +6930,11 @@ D.addEventListener('visibilitychange', figLoops);
 /* the page's fonts arrive a frame or two after the first paint and change the labels' widths: measured again in that same frame */
 if (D.fonts) D.fonts.ready.then(() => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) settle(svg); });
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', figLoops);
+/* a resize may change the column's width and, with it, how a picture arranges itself (m1's opening picture): framed again when either
+   does. The Watch's picture is the player's (player.js, DOCK) */
+let figT = 0, figKey = '';
+addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAnimationFrame(() => { const svg = $('svg', fig); if (!svg || fig.hidden || !fig.dataset.src || !fig.clientWidth) return;
+  const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; settle(svg); } }); });
 function settle(svg) {
   const run = () => { if (!svg.isConnected) return;
     void svg.getBoundingClientRect();
