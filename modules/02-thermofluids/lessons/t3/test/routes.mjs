@@ -84,7 +84,7 @@ const SLIPS = {
 /* (i) referee M3: airship and brakes, with each value on the way rounded to 3 figures or kept in full, in every mix; the pressure
    is rounded with the temperature (the airship's misses came from there: 100.5 kPa read as 101) */
 for (const [id, v] of [['t3.mass', 't3.mass:2'], ['t3.state', 't3.state:4']]) for (let n = 0; n < 20000; n++) { const p = c.JetSkills[id].gen(rnd(n * 3571 + 5), {}); if (p.variant !== v) continue; const g = p.givens.map(x => x[1]);
-  for (let b = 0; b < 8; b++) for (const k of [273.15, 273]) { const [qT, qRT, qX] = [1, 2, 4].map(m => b & m ? F(3) : x => x); let xs;
+  for (let b = 0; b < 8; b++) for (const k of [273.15, 273.2, 273]) { const [qT, qRT, qX] = [1, 2, 4].map(m => b & m ? F(3) : x => x); let xs;
     if (id === 't3.mass') { const [V, p0, t, R] = g, P = qT(p0), RT = qRT(R * qT(t + k)); xs = { 'pressure ÷ (RT) first': qX(P * 1000 / RT) * V, 'pV first': qX(P * 1000 * V) / RT }; }
     else { const [V, G, o, c1, c2, R] = g, m = t => qX(qT(G + o) * 1000 * V / qRT(R * qT(t + k))); xs = { 'two masses': m(c1) - m(c2) }; }
     for (const [nm, x] of Object.entries(xs)) for (const y of [x, F(3)(x)]) ok(Math.abs(y - p.ans) <= p.tol, `${v} · mix · ${nm}: right 3-figure working is refused`); } }

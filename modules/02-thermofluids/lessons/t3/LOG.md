@@ -47,9 +47,42 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 
 ## Referee round 1 (track-b/t3-referee.md): all 6 Medium and 11 Low fixed
 
-- M3 is fixed by drawing again, not by a soft message: none of the 3-figure routes in test/routes.mjs is refused any more. Brakes: the tolerance went from 3 to 2.1 %, so that air's R (3.4 % away) is refused and named.
+- M3 is fixed by drawing again, not by a soft message: none of the 3-figure routes in test/routes.mjs is refused any more. Brakes: the tolerance went from 3 to 1.5 %, so that air's R (3.4 % away) is refused and named.
 - M1: nitrogen is out of t3.gamma. Half of the γ and cp problems are named gases, mostly carbon dioxide at 300 to 900 K (its cp climbs, so the problems differ; NIST WebBook, Shomate coefficients checked 2026-12-23), then helium and argon.
 - The exit question is Watch step 9: the air density at ESN 011's cruise altitude, 0.380 kg/m³. The Do's closing question ("why does the air get thinner after row 3?") has no other name.
+
+## Tolerances against 3-figure working (track-b/t3-tolerance.mjs, 2026-12-23)
+
+12,000 draws of each skill. "Used" is the worst right answer as a part of the tolerance: above 1 it is refused. "Mixed" puts full, 4-figure and 3-figure values in one sum. "Slip" is the nearest named slip, in tolerances: above 1 it is outside.
+
+| Type | Tolerance, % of the answer (median / most) | Used, 3 figures | Used, mixed | Slip | Note |
+|---|---|---|---|---|---|
+| t3.gamma:0 | 0.70 / 0.70 | 0.96 | 0.96 | 14.80 |  |
+| t3.gamma:1 | 1.00 / 1.00 | 0.55 | 0.55 | 15.32 |  |
+| t3.gamma:2 | 1.00 / 1.00 | 0.39 | 0.39 | 5.96 |  |
+| t3.gamma:3 | 1.00 / 1.00 | 0.83 | 0.83 | 39.38 |  |
+| t3.mass:0 | 1.00 / 1.00 | 0.76 | 0.76 | 9.05 |  |
+| t3.mass:1 | 1.00 / 1.00 | 0.69 | 0.81 | 99.90 |  |
+| t3.mass:2 | 1.00 / 1.00 | 0.84 | 0.84 | 99.90 |  |
+| t3.mass:3 | 1.00 / 1.00 | 0.66 | 0.66 | 1.58 |  |
+| t3.mass:4 | 1.00 / 1.00 | 0.86 | 0.86 | 27.74 |  |
+| t3.meancp:0 | 1.00 / 1.00 | 0.90 | 0.90 | 1.55 | was 1.1 % |
+| t3.meancp:1 | 1.00 / 1.00 | 0.60 | 0.60 | 1.56 | was 1.1 % |
+| t3.meancp:2 | 1.00 / 1.00 | 0.49 | 0.49 | 2.66 | was 1.1 % |
+| t3.meancp:3 | 1.00 / 1.00 | 0.75 | 0.75 | 3.44 | was 1.1 % |
+| t3.rho:0 | 1.00 / 1.00 | 0.55 | 0.55 | 19.12 |  |
+| t3.rho:1 | 1.00 / 1.00 | 0.55 | 0.55 | 1.57 |  |
+| t3.rho:2 | 1.00 / 1.00 | 0.78 | 0.78 | 42.38 |  |
+| t3.rho:3 | 1.00 / 1.00 | 0.62 | 0.62 | 99.90 |  |
+| t3.rho:4 | 1.00 / 1.00 | 0.58 | 0.58 | 8.36 |  |
+| t3.state:0 | 1.00 / 1.00 | 0.83 | 0.83 | 16.33 |  |
+| t3.state:1 | 1.00 / 1.00 | 0.95 | 0.95 | 25.93 |  |
+| t3.state:2 | 1.10 / 1.10 | 0.98 | 0.99 | 2.98 | 1.1 % (was 1.3 %; the answer is a difference) |
+| t3.state:3 | 2.65 / 4.22 | 0.99 | 0.99 | 1.55 | 1.5 °C (was 2.2 °C; as kelvin it is about 0.5 %) |
+| t3.state:4 | 1.50 / 1.50 | 1.00 | 1.38 | 1.93 | 1.5 % (was 3 %, then 2.1 %; a small difference of two masses) |
+
+- Brakes, mixed: a few draws in a thousand still miss when one sum holds 3-figure, 4-figure and full values together. Working kept to 3 figures, or to 4, always passes.
+- Four types draw again where 3-figure working would miss: airship, cold tyre, tank in the sun, brakes.
 
 ## Kit change requests
 
