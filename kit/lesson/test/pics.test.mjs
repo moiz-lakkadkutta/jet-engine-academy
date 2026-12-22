@@ -114,7 +114,7 @@ ok(fills(JP0.thermometer({ T: 900, JetTemp: JT })).every(c => c === JT.css(900))
 /* the q1 contract */
 ok(JP.REVEAL === 'q1' && JP.ASKED === 'q0' && JP.ANSWERED === '.pic:has(~ .ask .go:not([hidden]))', 'q1 contract: REVEAL q1, ASKED q0, the player\'s answered selector');
 ok(JP.revealed('X') === '<g class="q1">X</g>' && JP.asked('X') === '<g class="q0">X</g>', 'revealed / asked wrap a part in .q1 / .q0');
-const player = readFileSync(root + 'docs/lessons/player/player.js', 'utf8');
+const player = readFileSync(root + 'kit/lesson/player.js', 'utf8');
 ok(player.includes(JP.ANSWERED), 'the answered selector is the one player.js documents');
 const rc = JP.revealCss('.x');
 ok(rc.startsWith('.x .q1{display:none}') && rc.includes(`${JP.ANSWERED} .x .q1{display:inline}`) && rc.includes(`${JP.ANSWERED} .x .q0{display:none}`) && rc.includes('prefers-reduced-motion:no-preference'), 'revealCss: q1 hidden until answered, q0 gone after, the swell only without reduced motion');
