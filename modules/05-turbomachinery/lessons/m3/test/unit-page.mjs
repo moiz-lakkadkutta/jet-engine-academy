@@ -91,7 +91,8 @@ ok(await pg.locator('#do .whyq').isHidden() && await pg.evaluate(() => document.
   ok(await pg.locator('#do .whyq').isVisible() && /Loading/.test(rd) && /0\.7\d\d/.test(rd), 'all four right to 3 figures: the read-out shows ψ and W₂/W₁, and the closing question opens'); }
 await pg.click('#do .whyq button[data-k="0"]'); ok((await pg.innerText('#do .fbw')).includes('Not that one'), 'explain: a wrong reason is named');
 await pg.click('#do .whyq button[data-k="2"]'); ok(await pg.evaluate(() => JetPractice.state().done['m3.design'] === true), 'the design task is recorded as passed');
-{ const go = pg.locator('#do .endcard a.btn'); await go.click(); await pg.waitForTimeout(300); ok(await pg.evaluate(() => location.hash === '#practise' && (r => r.top < innerHeight && r.bottom > 0)(document.querySelector('#practise').getBoundingClientRect())), 'the end button leads to Practise, and Practise is on the screen'); }
+{ const go = pg.locator('#do .endcard a.btn'), to = await go.getAttribute('href'); await pg.waitForFunction(() => document.activeElement.matches('#do .endcard a.btn')); /* it takes the focus as it appears */ await go.click(); await pg.waitForTimeout(300); const z = await pg.evaluate(() => { const r = document.querySelector('#practise').getBoundingClientRect(); return [location.hash, Math.round(r.top), Math.round(r.bottom), innerHeight]; });
+  ok(to === '#practise' && z[0] === to && z[1] < z[3] && z[2] > 0, `the end button leads to Practise, and Practise is on the screen (${to}; ${z})`); }
 ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
 ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page is no wider than the screen');
 
