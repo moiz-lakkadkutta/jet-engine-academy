@@ -1,9 +1,10 @@
 // The rounding rule, tried in every variant of the four number skills (unit-page.mjs calls this in the page, so the lessons gate does too).
 // A learner sees only the printed givens. Every taught route is worked with its in-between values in full, to 4 figures and to 3, and
 // typed in full and to 3 figures. Full and 4 figures must be accepted. 3 figures must be accepted, or answered by the message that says
-// to keep 4. Every trap must be refused, in full and typed to 3 figures. The routes are written here again, not read from skills.js.
+// to keep 4; that message is held back (counted) where it would take over a value the page answers with a free note, and in a box
+// below another the page itself gives a free note within 1 % (counted; marking.mjs checks both with the page's own marking). Every trap must be refused, in full and typed to 3 figures. The routes are written here again, not read from skills.js.
 export const routes = n => {
-  let s = 20261222; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, sf = (v, k) => v ? +v.toPrecision(k) : 0, bad = {}, vs = {}, c = { problems: 0, routes: 0, steps: 0, traps: 0, three: 0, told: 0 };
+  let s = 20261222; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, sf = (v, k) => v ? +v.toPrecision(k) : 0, bad = {}, vs = {}, c = { problems: 0, routes: 0, steps: 0, traps: 0, three: 0, told: 0, held: 0, close: 0 };
   const note = (k, x) => { (bad[k] = bad[k] || []).push(x); }, IDS = ['c3.thermal', 'c3.propulsive', 'c3.overall', 'c3.size'];
   /* q: the printed givens in SI (W, N, kg/s, m/s, J/kg; efficiencies as fractions) */
   const K = [[/^(flight|boat) speed/, 'v', 1], [/^jet speed/, 'j', 1], [/^(air|water) flow/, 'm', 1], [/^core flow/, 'mc', 1], [/^core jet/, 'jc', 1], [/^bypass flow/, 'mb', 1], [/^bypass jet/, 'jb', 1], [/^thrust F/, 'F', 1e3], [/^fuel flow/, 'w', 1], [/^heating/, 'H', 1e6], [/^power added/, 'P', 1e6],
@@ -23,10 +24,10 @@ export const routes = n => {
   for (const id of IDS) for (let i = 0; i < n; i++) {
     const p = JetSkills[id].gen(r, { solo: true }), q = {}, nm = `${id} ${p.m} ${p.variant}`, key = `${id} ${p.m}`; c.problems++; vs[p.variant] = 1;
     p.givens.forEach(([l, v]) => { const k = K.find(([re]) => re.test(l)); if (k) q[k[1]] = sf(v, 4) * k[2]; });
-    const said = (v, traps, tol) => (LP.nearestTrap(v, traps, tol) || [0, ''])[1], U = UNIT[p.unit] || 1;
-    for (const f of [0, 4, 3]) for (const [w, v0] of Object.entries(ROUTE[key](f ? y => sf(y, f) : y => y, q))) for (const t of [v0 * U, sf(v0 * U, 3)]) { c.routes++; if (f === 3) c.three++; if (Math.abs(t - p.ans) <= p.tol) continue; if (f === 3 && keep.test(said(t, p.traps, p.tol))) c.told++; else note(`${nm}: ${w}, ${f || 'all'} figures`, `${t} for ${p.ans} ± ${p.tol}, got "${said(t, p.traps, p.tol)}"`); }
+    const said = (v, traps, tol, a = p.ans) => { const t = LP.nearestTrap(v, traps, tol); return t && Math.abs(v - t[0]) < Math.abs(v - a) ? t[1] : ''; }, /* as the page does: a slip is named only when it lies nearer than the answer */ U = UNIT[p.unit] || 1;
+    for (const f of [0, 4, 3]) for (const [w, v0] of Object.entries(ROUTE[key](f ? y => sf(y, f) : y => y, q))) for (const t of [v0 * U, sf(v0 * U, 3)]) { c.routes++; if (f === 3) c.three++; if (Math.abs(t - p.ans) <= p.tol) continue; if (f === 3 && keep.test(said(t, p.traps, p.tol))) c.told++; else if (f === 3 && !said(t, p.traps, p.tol) && (p.keepAt || []).some(x => Math.abs(x - v0 * U) < 1e-9 * Math.abs(x) || Math.abs(x - t) < 1e-9 * Math.abs(x))) c.held++; else note(`${nm}: ${w}, ${f || 'all'} figures`, `${t} for ${p.ans} ± ${p.tol}, got "${said(t, p.traps, p.tol)}"`); }
     p.steps.forEach((e, k) => { if (Math.abs(sf(e.v, 3) - e.v) > tolOf(e, e.v)) note(`${nm}: box ${k + 1}, right to 3 figures`, `${sf(e.v, 3)} for ${e.v}`); });
-    for (const f of [4, 3]) { const b = p.steps.map(e => sf(e.v, f)); BOX[key].forEach((fn, k) => { if (!fn) return; c.steps++; const e = p.steps[k], v = fn(b, q); if (Math.abs(v - e.v) > tolOf(e, e.v) && !(f === 3 && keep.test(said(v, e.traps, tolOf(e, e.v))))) note(`${nm}: box ${k + 1}, ${f} figures before it`, `${v} for ${e.v}`); }); }
+    for (const f of [4, 3]) { const b = p.steps.map(e => sf(e.v, f)); BOX[key].forEach((fn, k) => { if (!fn) return; c.steps++; const e = p.steps[k], v = fn(b, q); if (Math.abs(v - e.v) > tolOf(e, e.v) && !(f === 3 && keep.test(said(v, e.traps, tolOf(e, e.v), e.v)))) if (f === 3 && k > 0 && Math.abs(v - e.v) <= Math.abs(e.v) * 0.01 && !said(v, e.traps, tolOf(e, e.v), e.v)) c.close++; else note(`${nm}: box ${k + 1}, ${f} figures before it`, `${v} for ${e.v}`); }); }
     for (const [who, e, a] of [['answer', p, p.ans], ...p.steps.map((e, k) => [`box ${k + 1}`, e, e.v])]) for (const [t, m] of e.traps || []) for (const v of [t, sf(t, 3)]) { if (keep.test(m)) continue; c.traps++; if (Math.abs(v - a) <= tolOf(e, a)) note(`${nm}: ${who}, trap let through`, `${v} for ${a}: ${m.slice(0, 50)}`); }
   }
   /* the generator's own output, before the runtime filters it: a trap inside the tolerance would be marked right */

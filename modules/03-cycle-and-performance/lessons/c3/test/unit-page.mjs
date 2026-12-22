@@ -2,6 +2,7 @@
 //   node modules/03-cycle-and-performance/lessons/c3/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit c3)
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 import { routes } from './routes.mjs';
+import { marking } from './marking.mjs';
 const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 // the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS
@@ -68,8 +69,10 @@ const fs = await pg.evaluate(() => { const S = JetSkills['c3.derive'], seen = {}
   for (let i = 0; i < 60; i++) open.add(S.gen(r, { first: false, solo: false, proof: false }).m); return { n: Object.keys(seen).length, bad, open: [...open].join() }; });
 ok(fs.n === 12 && !fs.bad.length, `12 formulas, each right answer accepted and every trap told apart (${fs.n}${fs.bad.length ? ': ' + fs.bad.join('; ') : ''})`); ok(fs.open === 'solve', 'the formula skill opens with plain rearrangements');
 // every taught route is accepted and every trap refused, in every variant (test/routes.mjs)
-const rt = await pg.evaluate(routes, 2000); console.log(`     ${rt.problems} problems in ${rt.variants} variants: ${rt.routes} routes typed (${rt.three} from 3-figure values, ${rt.told} of them told to keep 4), ${rt.steps} guided boxes, ${rt.traps} traps, ${rt.raw} problems as generated`);
+const rt = await pg.evaluate(routes, 2000); console.log(`     ${rt.problems} problems in ${rt.variants} variants: ${rt.routes} routes typed (${rt.three} from 3-figure values, ${rt.told} of them told to keep 4, ${rt.held} not told because that would take a free note away; ${rt.close} boxes get the free close note), ${rt.steps} guided boxes, ${rt.traps} traps, ${rt.raw} problems as generated`);
 ok(rt.variants === 34, 'every variant was drawn'); ok(!rt.bad.length, 'every taught route is accepted and every trap refused' + (rt.bad.length ? ` (${rt.bad.length}): ` + rt.bad.join('; ') : ''));
+// the keep-4 message only replaces a miss: judged by the page's own marking, with and without it (test/marking.mjs)
+{ const m = marking(100); ok(Object.keys(m.variants).length === 34 && !m.lost && !m.blamed, `the keep-4 message takes no free note away: ${m.lost} of ${m.typed} typed values, ${m.problems} problems, want 0; 3-figure working told of a slip it did not make: ${m.blamed}, want 0`); }
 
 // two-jet problems, worked again as the sum of the two wakes; the verdict keeps its right answer in any order; unneeded numbers are there
 const tw = await pg.evaluate(() => { const S = JetSkills['c3.propulsive']; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, n = { two: 0, bad: 0, j: 0, jBad: 0, extra: 0 };
