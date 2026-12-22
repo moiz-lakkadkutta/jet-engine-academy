@@ -425,8 +425,9 @@ for (const u of units) {
     const fps = await pg.evaluate(() => new Promise(res => { const d = []; let p = performance.now(); const f = t => { const n = performance.now(); d.push(n - p); p = n; if (d.length < 120) requestAnimationFrame(f); else res(d.slice(5).sort((a, b) => a - b)); }; requestAnimationFrame(f); }));
     const mid = fps[fps.length >> 1], slow = fps.filter(x => x > 34).length; ok(mid <= 18, `${tag} home: about 60 frames a second (median ${mid.toFixed(1)} ms, ${slow} of ${fps.length} frames over 34 ms)`);
     /* another part, a hidden tab: paused; back: on again */
-    await pg.evaluate(() => { location.hash = 'review'; }); await pg.waitForTimeout(400); const r1 = await film(), rv = await pics(400);
-    ok(parts.includes('review') && r1.run === 0 && !rv, `${tag} Review: the same picture is still (${JSON.stringify(r1)})`);
+    const still = parts.includes('review') ? 'review' : 'practise'; if (still !== 'review') skip('the picture still on Review', 'the unit has no Review part, so #review opens its home, where the picture moves; checked on Practise instead');
+    await pg.evaluate(h => { location.hash = h; }, still); await pg.waitForTimeout(400); const at = await pg.evaluate(() => document.body.dataset.route), r1 = await film(), rv = await pics(400);
+    ok(at === still && r1.run === 0 && !rv, `${tag} ${still === 'review' ? 'Review' : 'Practise'}: the same picture is still (${JSON.stringify(r1)})`);
     await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300); const h3 = await film(); ok(h3.run === h3.loops, `${tag} back on the home, it moves again (${JSON.stringify(h3)})`);
     const hide = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     await hide('hidden'); const v1 = await film(); await hide('visible'); const v2 = await film(); ok(v1.run === 0 && v2.run === v2.loops, `${tag} a hidden tab pauses the picture, and it goes on when the tab is back (${v1.run}, ${v2.run})`); }
