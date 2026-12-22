@@ -45,11 +45,11 @@ const wMany = cph * ((A_.TEXH - A_.TOUT) - A_.TOUT * Math.log(A_.TEXH / A_.TOUT)
    tolerance to spare, and handAt() moves the check to the nearest boiler 20, 40… K away where none does. test/hand.mjs sweeps them. */
 const handBoiler = v => { const c = caught(v), w = won(v), TX = A_.TEXH, TO = A_.TOUT; return { v,
   heat: { v: c, tol: Math.max(c * 0.006, 0.06), wrong: { joules: c * 1000, boiler: cph * v / 1000, outside: cph * (v - TO) / 1000, all: cph * (TX - TO) / 1000, coldcp: cp * (TX - v) / 1000, fall: TX - v } },
-  work: { v: w, tol: Math.max(w * 0.01, 0.1), wrong: { rejected: c - w, exhaust: c * (1 - TO / TX), celsius: c * (1 - (TO - K0) / (v - K0)), percent: 100 * share(v), share: share(v), joules: w * 1000, coldside: c * (v / TO - 1) } } }; };
+  work: { v: w, tol: Math.max(w * 0.015, 0.1), wrong: { rejected: c - w, exhaust: c * (1 - TO / TX), celsius: c * (1 - (TO - K0) / (v - K0)), percent: 100 * share(v), share: share(v), joules: w * 1000, coldside: c * (v / TO - 1) } } }; };
 const clash = v => { const h = handBoiler(v); return [h.heat, h.work].some(q => Object.values(q.wrong).some(x => Math.abs(x - q.v) <= 1.5 * q.tol || Math.abs(+x.toPrecision(3) - q.v) <= q.tol)); };
 const LOW = A_.TOUT + 10, HIGH = A_.TEXH - 10;                    // K: a prediction must lie between these
 const handAt = v => { for (let d = 0; d <= 200; d += 20) for (const x of d ? [v + d, v - d] : [v]) if (x > LOW && x < HIGH && !clash(x)) return x; return v; };
 window.T2 = { A: A_, HI: 340, K0, cp, R, cph, Tc, TcC: Tc - K0, V, fuel, thrust, rest, Th, ceil, ceilPc: 100 * ceil, Sin, least, most, other, sharePc: 100 * thrust / fuel,
-  sTea, sRoom, sMade, T1, T2, T2p, extra: T2 - T2p, rise: T2 - T1, FPR, sWarm, sSqueeze, ds, mb, lostKg, lost, fanMW, lostPc: 100 * lost / fanMW,
+  sTea, sRoom, sMade, T1, T2, T2p, extra: T2 - T2p, rise: T2 - T1, FPR, sWarm, sSqueeze, ds, mb, lostKg, lost, fanMW, extraMW: mb * cp * (T2 - T2p) / 1e6, lostPc: 100 * lost / fanMW,
   caught, share, won, Topt, STEP, Tbest, wBest: won(Tbest), all, wMany, handBoiler, clash, handAt, LOW, HIGH };
 })();

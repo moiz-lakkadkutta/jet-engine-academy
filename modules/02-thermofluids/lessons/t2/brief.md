@@ -35,7 +35,7 @@ Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 
 | `t2.heat` | number | Entropy made when heat flows from hot to cold | house wall, turbine casing, oil cooler, steam pipe |
 | `t2.ceiling` | number | The heat-engine ceiling | jet engine, steam power station, geothermal plant, waste-heat engine, an inventor's claim |
 | `t2.lost` | number | Lost work from entropy made | throttle valve, compressor, heat exchanger, mixing streams |
-| `t2.derive` | formula | Rearrange and derive | ceiling, entropy of a gas, heat flow, lost work |
+| `t2.derive` | formula | Rearrange the formulas | ceiling, entropy of a gas, heat flow, lost work |
 
 ## Do: design task "Win back the exhaust"
 

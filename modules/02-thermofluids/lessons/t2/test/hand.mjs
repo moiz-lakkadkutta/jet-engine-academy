@@ -10,7 +10,7 @@ const JetRef = createRequire(import.meta.url)(ROOT + 'kit/reference/reference.js
 vm.runInContext(readFileSync(new URL('../calc.js', import.meta.url), 'utf8'), ctx);
 const T = ctx.T2; let n = 0, moved = 0, fails = 0; const bad = m => { if (fails++ < 10) console.log('FAIL ' + m); }, spans = [];
 /* the wrong methods, written out here a second time, from typed inputs */
-const wrong = v => { const c = 1.148 * (800 - v), s = 1 - 288.15 / v; return { heat: [c, Math.max(c * 0.006, 0.06), [1.148 * v, 1.148 * (v - 288.15), 1.148 * 511.85, 1.0045 * (800 - v), 800 - v, c * 1000]], work: [c * s, Math.max(c * s * 0.01, 0.1), [c * 288.15 / v, c * (1 - 288.15 / 800), c * (1 - 15 / (v - 273.15)), 100 * s, s, c * s * 1000, c * (v / 288.15 - 1)]] }; };
+const wrong = v => { const c = 1.148 * (800 - v), s = 1 - 288.15 / v; return { heat: [c, Math.max(c * 0.006, 0.06), [1.148 * v, 1.148 * (v - 288.15), 1.148 * 511.85, 1.0045 * (800 - v), 800 - v, c * 1000]], work: [c * s, Math.max(c * s * 0.015, 0.1), [c * 288.15 / v, c * (1 - 288.15 / 800), c * (1 - 15 / (v - 273.15)), 100 * s, s, c * s * 1000, c * (v / 288.15 - 1)]] }; };
 for (let i = Math.ceil(T.LOW * 10); i < T.HIGH * 10; i++) { const v = i / 10; if (v <= T.LOW) continue; n++; const h = T.handAt(v);
   if (h !== v) { moved++; const s = spans[spans.length - 1]; if (s && v - s[1] < 0.15) s[1] = v; else spans.push([v, v]); if (Math.abs(Math.abs(h - v) - 20) > 1e-9) bad(`${v} K: the check moved to ${h} K, not 20 K away`); }
   if (!(h > T.LOW && h < T.HIGH)) bad(`${v} K: the check is outside the range, at ${h} K`);

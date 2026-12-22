@@ -7,8 +7,11 @@
 | Unit checks and frame review | 13:52 | 13:54 | Fixed after looking at the frames: arrowhead over the hatched stream, a dot outside its band, the step 11 equation at the screen edge, the closing picture's small text. |
 | #67 picture rules, checked on the built page | 14:10 or later | 14:31 | The built page showed faults the authored page hid: a "?" left after the guess, parts missing after an early answer, labels inside shapes, label sizes changing between steps. New test/stage.mjs holds the four rules. |
 | Referee’s ten findings, moving opening picture, merge of lane/p2a | not recorded | 15:26 | Sources read before citing: EnBW (46 %), the Çengel contents list; two unsupported claims removed. New test/hand.mjs and test/loop.mjs. |
+| Panel round 1: fixes, rounding rule, generator redraws | not recorded | not recorded | 66 findings, statuses in panel.md. New test/routes.mjs: every correct route in every box, and the generator’s raw output. |
 
 Referee L5 (ΔT ÷ mean temperature accepted in place of ln in many t2.ds problems) stays as it is, as the lead ruled: it is a close approximation, not a wrong idea, and the first step’s 0.2 % tolerance checks the logarithm itself.
+
+Practice time (60 to 90 min) and the first sitting (about 15 min) are estimates. Nobody has timed them.
 
 ## Where each practised method is taught (16:05 rule: never test what Watch hasn't taught)
 
@@ -26,7 +29,7 @@ Referee L5 (ΔT ÷ mean temperature accepted in place of ln in many t2.ds proble
 | Is a claim above the ceiling? | t2.ceiling claim | Watch steps 7 and 9 |
 | Lost work = T₀ × entropy made | t2.lost (all), t2.derive | Watch step 13 |
 | Mixing: gain of the cold kilogram − loss of the hot one | t2.lost mixing, t2.derive | t2.lost intro (the adding-up is Watch step 4); the t2.derive problem states both terms |
-| Log rules: ln 1, turning over, power, undoing | t2.derive | t2.derive intro; the power rule also in Watch step 12 |
+| Log rules: ln 1, turning over, power, undoing | t2.derive | Power and undoing: t2.derive intro, the power rule also in Watch step 12. ln 1 = 0: t2.ds intro. Turning over: never needed (both forms are accepted); shown in the hint |
 | Heat caught = cp × (T exhaust − Tb) | Do | The Do's own brief; unit t1 |
 | Share of that heat kept, 1 − T₀/Tb | Do | Watch step 7 |
 

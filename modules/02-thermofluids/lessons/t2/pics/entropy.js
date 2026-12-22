@@ -8,7 +8,7 @@ const T = window.T2, f = window.LP.f, P = window.T2P, { tx, at, arrow, dots, rec
    4: what is left over, the entropy made. Bars to scale. The rule itself is on the board. */
 const k = 14, b0 = 134;
 P.split = svg(460, 208, `One thousand joules of heat leave the tea at ${f(T.A.TEA)} kelvin and enter the room at ${f(T.A.ROOM)} kelvin. The tea loses ${f(T.sTea, 2)} joules per kelvin of entropy; the room gains ${f(T.sRoom, 2)}. The total rises by ${f(T.sMade, 2)}.`, `
-  ${at(0, `${tx(66, 20, 'tea', '', 'middle')}${tx(66, 46, `${f(T.A.TEA)} K`, 'k', 'middle')}${tx(394, 20, 'room', '', 'middle')}${tx(394, 46, `${f(T.A.ROOM)} K`, 'k', 'middle')}
+  ${at(0, `${tx(66, 20, `tea, ${f(T.A.TEA - T.K0)} °C`, '', 'middle')}${tx(66, 46, `${f(T.A.TEA)} K`, 'k', 'middle')}${tx(394, 20, `room, ${f(T.A.ROOM - T.K0)} °C`, '', 'middle')}${tx(394, 46, `${f(T.A.ROOM)} K`, 'k', 'middle')}
     ${arrow(116, 38, 340, 38, 'a')}${tx(228, 20, `${f(T.A.QTEA)} J`, '', 'middle')}`)}
   ${at(2, `<line x1="2" y1="${b0}" x2="458" y2="${b0}" class="ln2"/>${rect(42, b0, 48, T.sTea * k, 'ink2')}${tx(66, 200, `−${f(T.sTea, 2)}`, '', 'middle')}`)}
   ${at(3, `${rect(370, b0 - T.sRoom * k, 48, T.sRoom * k, 'ink')}${tx(394, 162, `+${f(T.sRoom, 2)}`, '', 'middle')}`)}

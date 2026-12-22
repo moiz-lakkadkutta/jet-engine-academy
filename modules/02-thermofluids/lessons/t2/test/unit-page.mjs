@@ -52,7 +52,7 @@ try {
   let last = 0, best = 0; for (let t = 500; t >= 430; t -= 10) { const w = +(await txt('#do .live')).match(/^([\d.]+) kJ/)[1]; if (w > last) { last = w; best = t; } await pg.keyboard.press('ArrowLeft'); }
   ok(best === T.best && String(last) === T.wBest, `design task: the readout peaks once, at ${best} K with ${last} kJ/kg`);
   await pg.focus('#dans'); await type(490); ok((await txt('#dfb')).startsWith('Very close.'), 'design task: one step away is "Very close", not passed');
-  await pg.fill('#dans', ''); await type(700); ok((await txt('#dfb')).includes('Try cooler'), 'design task: too hot is told why');
+  await pg.fill('#dans', ''); await type(700); { const t = await txt('#dfb'); ok(/too hot/.test(t) && /cooler/.test(t) && !/catches|share/.test(t), 'design task: too hot is told which way to go, without giving away the reason asked for next'); }
   await pg.fill('#dans', ''); await type(T.best); ok((await txt('#dfb')).startsWith('Right'), 'design task: the answer is accepted');
   ok(await pg.evaluate(() => document.activeElement.closest('.whyq') !== null), 'design task: focus moves to the explain question');
   await pg.keyboard.press('Tab'); await pg.keyboard.press('Tab'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
@@ -80,7 +80,7 @@ try {
   await shot(w, 'watch'); await c2.close();
 } catch (e) { fails++; console.log('FAIL (the test threw) ' + String(e.message).split('\n')[0]); }
 await b.close();
-/* the built look (stage.mjs), the opening picture's loop (loop.mjs) and the design task's hand check (hand.mjs) */
-for (const [name, file] of [['built look', 'stage'], ['opening loop', 'loop'], ['hand check', 'hand']]) { const r = spawnSync(process.execPath, [fileURLToPath(new URL(`./${file}.mjs`, import.meta.url))], { encoding: 'utf8', env: { ...process.env, QA_VIEWPORT: process.env.QA_VIEWPORT || '1280' } });
+/* the built look (stage.mjs), the opening picture's loop (loop.mjs) the design task's hand check (hand.mjs), and the rounding rule (routes.mjs) */
+for (const [name, file] of [['built look', 'stage'], ['opening loop', 'loop'], ['hand check', 'hand'], ['rounding and routes', 'routes']]) { const r = spawnSync(process.execPath, [fileURLToPath(new URL(`./${file}.mjs`, import.meta.url))], { encoding: 'utf8', env: { ...process.env, QA_VIEWPORT: process.env.QA_VIEWPORT || '1280' } });
   if (r.status !== 0 || /PENDING/.test(r.stdout)) console.log(r.stdout + r.stderr); ok(r.status === 0, `${name}: ` + (r.stdout.trim().split('\n').pop() || 'no output')); }
 console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);
