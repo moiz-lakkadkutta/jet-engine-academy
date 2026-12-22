@@ -223,7 +223,7 @@ svg{display:block}
 .wrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .seg2{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:0 2px;gap:2px;flex-wrap:wrap}
 /* 44 px target, 40 px pill: 2 px of transparent border above and below */
-.seg2 button{min-height:44px;border:solid transparent;border-width:2px 0;background-clip:padding-box;padding:0 12px;border-radius:999px;font:600 14px/18px var(--f-ui);color:var(--ink-2)}
+.seg2 button{min-height:44px;border:solid transparent;border-width:2px 0;background-clip:padding-box;padding:0 12px;border-radius:20px/22px;font:600 14px/18px var(--f-ui);color:var(--ink-2)}
 .seg2 button[aria-pressed=true]{background-color:var(--ink);color:var(--stage)}
 .ind{display:flex;align-items:center;gap:8px;font:400 14px/20px var(--f-ui);color:var(--ink-2)}
 .ind b{color:var(--ink);font:500 14px/20px var(--f-mono)}
@@ -707,8 +707,10 @@ mark{background:#ff4f0033;color:inherit;border-radius:3px;padding:0 2px}
 .navrow .nextb{flex:1 1 auto;justify-content:space-between}
 .navrow.hasdots .dots{margin:0;flex:none;flex-wrap:nowrap}
 .dots button{width:44px;height:44px}
-.navrow.dotrow{flex-wrap:wrap}
-.navrow.dotrow .dots{order:-1;flex:0 0 100%;margin:0 0 0 -18px}
+/* the dot row reaches up into the empty gap above the nav row, so it costs the caption 24 px, not 52 */
+.navrow.dotrow{flex-wrap:wrap;row-gap:0}
+.navrow.dotrow .dots{order:-1;flex:0 0 100%;margin:-20px 0 0 -18px}
+#cap:has(.deeper .lnk) .navrow.dotrow .dots{margin-top:-10px}   /* a link's 44 px target ends the caption here: stay clear of it */
 .navrow.hasdots .nextb span{white-space:nowrap}
 .btn-o.nextb{border-color:#f4f1ea4d}
 /* chrome arrives lesson by lesson */

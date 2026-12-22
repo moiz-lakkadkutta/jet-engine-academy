@@ -62,7 +62,7 @@ svg{display:block}
 #labels line{stroke:#f4f1ea99;stroke-width:1}
 #labels circle{fill:#f4f1ea}
 /* a stage label is a 44 px target: 8 px of transparent border above and below the 28 px pill (the pill's edge is an inset shadow; the placement in 50_gl.js works on the pill) */
-.slbl{position:absolute;left:0;top:0;margin-top:-8px;font:500 14px/18px var(--f-mono);color:var(--ink);background:#0c0f14cc;border:solid transparent;border-width:8px 0;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);padding:5px 10px;border-radius:999px;white-space:nowrap;transition:opacity var(--t-med);pointer-events:auto;cursor:pointer}
+.slbl{position:absolute;left:0;top:0;margin-top:-8px;font:500 14px/18px var(--f-mono);color:var(--ink);background:#0c0f14cc;border:solid transparent;border-width:8px 0;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);padding:5px 10px;border-radius:14px/22px;white-space:nowrap;transition:opacity var(--t-med);pointer-events:auto;cursor:pointer}
 .slbl.acc{box-shadow:inset 0 0 0 1px var(--accent);color:#fff}
 .slbl.hide{opacity:0;pointer-events:none}
 #labels svg{transition:opacity .2s}
