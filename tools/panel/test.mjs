@@ -149,7 +149,7 @@ export async function selfTest() {
       t('no built page: refused before any tester starts', rn.code === 2 && /^PANEL_NOT_BUILT/.test(rn.err) && none.calls.length === 0 && rn.md === null, rn.err);
       mkdirSync(pageDir, { recursive: true }); writeFileSync(page, '<!DOCTYPE html>\n'); utimesSync(page, new Date(2020, 0), new Date(2020, 0));
       const old = fake(), ro = await run(root, ['--unit', 't1', '--built'], old);
-      t('older than its sources: refused', ro.code === 2 && /^PANEL_STALE_PAGE/.test(ro.err) && old.calls.length === 0, ro.err);
+      t('older than its sources: refused', ro.code === 2 && /^PANEL_STALE_PAGE.* rm \S+t1\.html && node tools\/build-units/.test(ro.err) && old.calls.length === 0, ro.err);
       utimesSync(page, new Date(2100, 0), new Date(2100, 0));
       const f = fake(), r = await run(root, ['--unit', 't1', '--built'], f), U = urls(f), at = UNIT.replace(/lessons\/[^/]+\/$/, 'units/t1.html');
       t('every tester gets the built page, muted, and no authored page', r.code === 0 && f.calls.length === 8 && U.length === 2 && U.every(u => u.includes(at + '?mute=1')) && U.some(u => u.endsWith('#watch')), U.join(' '));

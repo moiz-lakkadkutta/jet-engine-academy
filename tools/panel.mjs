@@ -103,7 +103,7 @@ const newest = dir => existsSync(dir) ? readdirSync(dir, { withFileTypes: true }
 export function builtPage(root, dir, unit) {
   const page = dir.replace(/lessons\/[^/]+\/$/, `units/${unit}.html`), fix = 'node tools/build-units.mjs, then run the panel again';
   if (page === dir || !existsSync(root + page)) throw new PanelError('NOT_BUILT', `--built: ${unit} has no built page (${page})`, fix);
-  if (Math.max(newest(root + dir), newest(root + 'docs/lessons/player/'), newest(root + 'kit/')) > statSync(root + page).mtimeMs) throw new PanelError('STALE_PAGE', `--built: ${page} is older than its sources`, fix);
+  if (Math.max(newest(root + dir), newest(root + 'docs/lessons/player/'), newest(root + 'kit/')) > statSync(root + page).mtimeMs) throw new PanelError('STALE_PAGE', `--built: ${page} is older than its sources`, `rm ${page} && ${fix}`);   // rm first: the build leaves an identical page as it is, old time and all
   return page;
 }
 
