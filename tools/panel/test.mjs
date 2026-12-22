@@ -7,7 +7,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chmodSync } from 'node:fs';
+import { chmodSync, utimesSync } from 'node:fs';
 import { main, parseReply, readRounds, ROOT, CORE, NOVICE, claudeAgent, agentEnv } from '../panel.mjs';
 
 const UNIT = 'modules/05-test/lessons/t1/';
@@ -142,6 +142,20 @@ export async function selfTest() {
       const g = fake(), r2 = await run(root, ['--unit', 't1', '--resume'], g);
       t('resume after crash runs P6 onward only', g.calls.map(c => c.persona).join(',') === ['P6', 'P8', 'P13', NOVICE].join(','), g.calls.map(c => c.persona).join(','));
       t('round 2 written', r2.code === 0 && /^## Round 2 · attempt 1 · PASS$/m.test(r2.md || ''));
+    }],
+    ['--built: testers get the built page, muted; a missing or old page is refused', async root => {
+      const urls = f => [...new Set(f.calls.flatMap(c => c.prompt.match(/http:\/\/127[^\s)`]*modules[^\s)`]*/g) || []))], pageDir = root + UNIT.replace(/lessons\/[^/]+\/$/, 'units/'), page = pageDir + 't1.html';
+      const none = fake(), rn = await run(root, ['--unit', 't1', '--built'], none);
+      t('no built page: refused before any tester starts', rn.code === 2 && /^PANEL_NOT_BUILT/.test(rn.err) && none.calls.length === 0 && rn.md === null, rn.err);
+      mkdirSync(pageDir, { recursive: true }); writeFileSync(page, '<!DOCTYPE html>\n'); utimesSync(page, new Date(2020, 0), new Date(2020, 0));
+      const old = fake(), ro = await run(root, ['--unit', 't1', '--built'], old);
+      t('older than its sources: refused', ro.code === 2 && /^PANEL_STALE_PAGE/.test(ro.err) && old.calls.length === 0, ro.err);
+      utimesSync(page, new Date(2100, 0), new Date(2100, 0));
+      const f = fake(), r = await run(root, ['--unit', 't1', '--built'], f), U = urls(f), at = UNIT.replace(/lessons\/[^/]+\/$/, 'units/t1.html');
+      t('every tester gets the built page, muted, and no authored page', r.code === 0 && f.calls.length === 8 && U.length === 2 && U.every(u => u.includes(at + '?mute=1')) && U.some(u => u.endsWith('#watch')), U.join(' '));
+      rmSync(root + UNIT + 'panel.md');
+      const a = fake(); await run(root, ['--unit', 't1'], a);
+      t('without --built: the authored page, as before', urls(a).some(u => u.includes(UNIT + 'watch.html?mute=1')) && !urls(a).some(u => u.includes('/units/')), urls(a).join(' '));
     }],
     ['--jobs: testers side by side, same report, and a void round starts nobody new', async root => {
       const slow = (f, ms) => { let now = 0, peak = 0; return { calls: f.calls, peak: () => peak, runAgent: async a => { peak = Math.max(peak, ++now); try { await new Promise(r => setTimeout(r, ms(a.persona))); return await f.runAgent(a); } finally { now--; } } }; };

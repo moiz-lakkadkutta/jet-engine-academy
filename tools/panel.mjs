@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The persona panel and the learning gate for one lesson unit (docs/lessons/testing/personas.md, "Running the panel"):
-     node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--jobs N] [--resume] [--dry-run]
+     node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--jobs N] [--built] [--resume] [--dry-run]
      node tools/panel.mjs --self-test
    The panel is the fixed core (P1 P2 P4 P5 P6) plus the extras: --personas, else the ids in the unit's brief.md
    ("## Personas" or "## Panel"); at least 2. The learning gate is a fresh novice (P1, no prior context) playing the unit
@@ -16,7 +16,7 @@
    Exit 0 PASS, 1 FAIL, INCOMPLETE, PANEL_CAP or a crash, 2 usage. Errors are one line: PANEL_<CODE>: what · fix. */
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,12 +32,12 @@ const BASE_URL = 'http://127.0.0.1:8765';             // the local server person
 
 /* coded errors: exit 2 is usage (nothing ran), 1 is a refusal or failure after the inputs were understood */
 export class PanelError extends Error { constructor(code, what, fix, exit = 2) { super(`PANEL_${code}: ${what} · ${fix}`); Object.assign(this, { code, exit }); } }
-const usage = (what, fix = 'node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--jobs N] [--resume] [--dry-run]') => new PanelError('USAGE', what, fix);
+const usage = (what, fix = 'node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--jobs N] [--built] [--resume] [--dry-run]') => new PanelError('USAGE', what, fix);
 const sha12 = s => createHash('sha256').update(s).digest('hex').slice(0, 12);
 const isFable = m => /fable/i.test(String(m ?? ''));
 
 export function parseArgs(argv) {
-  const o = { model: 'opus', personas: null, round: null, resume: false, dryRun: false, unit: null, baseUrl: BASE_URL, jobs: JOBS };
+  const o = { model: 'opus', personas: null, round: null, resume: false, dryRun: false, unit: null, baseUrl: BASE_URL, jobs: JOBS, built: false };
   for (let i = 0; i < argv.length; i++) {
     let [k, v] = argv[i].includes('=') ? [argv[i].slice(0, argv[i].indexOf('=')), argv[i].slice(argv[i].indexOf('=') + 1)] : [argv[i], undefined];
     const val = () => { if (v === undefined) { v = argv[++i]; if (v === undefined || v.startsWith('--')) throw usage(`${k} needs a value`); } return v; };
@@ -47,6 +47,7 @@ export function parseArgs(argv) {
     else if (k === '--round') { o.round = Number(val()); if (!Number.isInteger(o.round) || o.round < 1) throw usage(`--round ${v} is not a round number`, '--round 1, 2 or 3'); }
     else if (k === '--jobs') { const v2 = val(); if (!/^[1-9]\d*$/.test(v2) || +v2 > MAX_JOBS) throw usage(`--jobs ${v2} is not a whole number from 1 to ${MAX_JOBS}`); o.jobs = +v2; }
     else if (k === '--base-url') o.baseUrl = val().replace(/\/+$/, '');
+    else if (k === '--built') o.built = true;
     else if (k === '--resume') o.resume = true;
     else if (k === '--dry-run') o.dryRun = true;
     else throw usage(`unknown option ${argv[i]}`);
@@ -95,6 +96,17 @@ export function readBrief(dir) {
 }
 
 /* the panel for this run: core + extras (+ the novice), each with its rendered prompt and that prompt's hash */
+/* --built: the page learners get, modules/NN-name/units/<unit>.html, in place of the authored page. Refused when it is missing
+   or older than what it is built from, so a round is never spent on an old page. ?mute keeps every tester silent. */
+const SOURCE = /\.(?:js|css|html)$/;
+const newest = dir => existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).reduce((t, e) => Math.max(t, e.isDirectory() ? (/^(?:test|panel-state|frames|node_modules)$/.test(e.name) ? 0 : newest(`${dir}${e.name}/`)) : SOURCE.test(e.name) ? statSync(dir + e.name).mtimeMs : 0), 0) : 0;
+export function builtPage(root, dir, unit) {
+  const page = dir.replace(/lessons\/[^/]+\/$/, `units/${unit}.html`), fix = 'node tools/build-units.mjs, then run the panel again';
+  if (page === dir || !existsSync(root + page)) throw new PanelError('NOT_BUILT', `--built: ${unit} has no built page (${page})`, fix);
+  if (Math.max(newest(root + dir), newest(root + 'docs/lessons/player/'), newest(root + 'kit/')) > statSync(root + page).mtimeMs) throw new PanelError('STALE_PAGE', `--built: ${page} is older than its sources`, fix);
+  return page;
+}
+
 export function plan(root, o) {
   const dir = resolveUnit(root, o.unit), unit = o.unit, brief = readBrief(root + dir), { map, rules } = readPersonas(root);
   const extras = o.personas || brief.ids.filter(id => !CORE.includes(id));
@@ -105,11 +117,12 @@ export function plan(root, o) {
     if (!map[id] && !brief.inline[id]) throw new PanelError('UNKNOWN_PERSONA', `${id} is not in docs/lessons/testing/personas.md or defined in ${dir}brief.md`, `define it in the brief ("- ${id}: who they are, device, what they stress") or pick one from personas.md`);
   }
   if (new Set(extras).size !== extras.length || extras.length < 2) throw new PanelError('NO_EXTRAS', `the panel is the core plus 2 extras; got ${extras.length === 1 ? 'only ' : ''}${[...new Set(extras)].join(' ')}${new Set(extras).size !== extras.length ? ' (a repeat)' : ''}`, 'name 2 different extras: --personas P8,P13');
+  const page = o.built ? builtPage(root, dir, unit) : null;
   const tpl = readFileSync(root + 'tools/panel/prompt.md', 'utf8');
   const briefLines = [brief.found ? `- Brief: ${dir}brief.md` : null, brief.exit ? `- Exit task (from the brief): ${brief.exit.replace(/\s+/g, ' ')}` : '- Exit task: the unit page\'s Do task.'].filter(Boolean).join('\n');
   const render = (id, novice) => {
     const vars = { UNIT: unit, PERSONA_ID: novice ? NOVICE : id, PERSONA: novice ? `A fresh novice: ${map.P1}` : (map[id] || brief.inline[id]),
-      ROOT: root.replace(/\/$/, ''), UNIT_DIR: dir, UNIT_URL: `${o.baseUrl}/${dir}`, WATCH_URL: `${o.baseUrl}/${dir}watch.html?mute=1`, BASE_URL: o.baseUrl, RULES: rules, BRIEF: briefLines };
+      ROOT: root.replace(/\/$/, ''), UNIT_DIR: dir, UNIT_URL: page ? `${o.baseUrl}/${page}?mute=1` : `${o.baseUrl}/${dir}`, WATCH_URL: page ? `${o.baseUrl}/${page}?mute=1#watch` : `${o.baseUrl}/${dir}watch.html?mute=1`, BASE_URL: o.baseUrl, RULES: rules, BRIEF: briefLines };
     const text = tpl.replace(/\{\{#(novice|tester)\}\}([\s\S]*?)\{\{\/\1\}\}\n?/g, (_, k, body) => (k === 'novice') === novice ? body : '')
       .replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => { if (!(k in vars)) throw new PanelError('PROMPT', `tools/panel/prompt.md uses an unknown {{${k}}}`, `one of ${Object.keys(vars).join(' ')}`); return vars[k]; });
     return { id: novice ? NOVICE : id, novice, prompt: text, hash: sha12(text) };
