@@ -72,6 +72,7 @@
 <script src="../../../../kit/ui/temp.js"></script>
 <script src="../../../../kit/lesson/pics.js"></script>
 <script src="pics/common.js"></script>
+<script src="pics/loop.js"></script>
 <script src="pics/curves.js"></script>
 <script src="pics/do.js"></script>
 <script src="do.js"></script>
@@ -87,7 +88,7 @@
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
   <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 12 with the questions. You follow one kilogram of air round the engine’s loop, work out how hot the squeeze makes it, and derive the efficiency yourself.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Squeeze first, then burn</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">5 skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it. Expect about 8 problems for each skill: one or two skills a day is plenty. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">5 skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once. Expect about 8 problems for each skill: one or two skills a day is plenty. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: Design the gentlest squeeze</h2><p class="why">Predict the gentlest squeeze that does the job, check it by hand, then test it on a live loop. About 8 minutes.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
@@ -97,7 +98,7 @@
       <li>Find how hot a gas gets when it is squeezed, or how much it cools when it expands, from the pressure ratio. <span class="opt">Temperature from pressure ratio</span></li>
       <li>Work out the heat in, the heat thrown away, the work and the efficiency of a perfect loop from its four temperatures. <span class="opt">Heat, work and efficiency of a loop</span></li>
       <li>Find the efficiency from the pressure ratio, and the pressure ratio an efficiency needs. <span class="opt">Efficiency from pressure ratio</span></li>
-      <li>Find the squeeze that gives the most work from each kilogram, and say why designers go past it. <span class="opt">Pressure ratio for the most work</span></li>
+      <li>Find the squeeze that gives the most work from each kilogram, and say why designers go past it. <span class="opt">The squeeze that gives the most work</span></li>
       <li>Rearrange and derive the loop’s formulas yourself. <span class="opt">Rearrange and derive</span></li>
       <li>Use them together: choose the gentlest squeeze that meets an efficiency target. <span class="opt">Design task</span></li>
     </ol>
@@ -138,7 +139,7 @@
 
     <h3>Sources</h3>
     <ul>
-      <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
+      <li>ESN 011’s numbers on this page and in the lesson are computed from the course reference engine, JetRef.</li>
       <li>The perfect loop is this unit’s own calculation: no losses, no cooling air, the fuel’s own mass ignored, and air with cp = 1.0045 kJ/(kg·K) and γ = 1.4 all the way round. The engine stands still at take-off, so the air goes in at the outside temperature; in flight the intake squeezes it first. Real engines lose some in every part, and hot gas has a higher cp: units c5 and c6.</li>
       <li>The textbooks in the table above.</li>
     </ul>
@@ -161,6 +162,8 @@
       <dt>Q, W, H</dt><dd>in the formula problems: heat each second in MW, work each second in MW, and the heat in 1 kg of fuel in MJ.</dd>
       <dt>η (eta)</dt><dd>efficiency: the share of the heat in that becomes work.</dd>
       <dt>s, entropy</dt><dd>the bottom axis of the loop diagram. It grows when heat goes in, and stays the same in a perfect squeeze or expansion. On this diagram the area under a line, down to 0 K, is heat.</dd>
+      <dt>The squeeze</dt><dd>compression. Engineers call the machine that does it the compressor.</dd>
+      <dt>Carnot’s limit</dt><dd>1 − T₂/T₄: the most any engine could get if all its heat went in at T₄ and left at T₂.</dd>
       <dt>Ideal Brayton cycle</dt><dd>the loop squeeze, burn, expand, cool, with perfect parts. “The perfect loop” in this unit.</dd>
       <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
       <dt>ISA</dt><dd>International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
@@ -234,7 +237,7 @@
           traps: [[1 / (1 - M.A.GOAL), 'That is the temperature ratio. Undo the power to get the pressure ratio.'], [Math.pow(1 / (1 - M.A.GOAL), M.k), 'To undo a power, raise to 1 ÷ the exponent.'], [1 / (1 - M.A.GOAL) / M.k, 'The exponent is a power: undo it with another power, not a division.']], right: `About ${f(M.rGoal, 1)}. Now find the lowest whole number that does it on the live loop.` });
       return l; },
     slider: { label: 'Pressure ratio', min: M.A.R_LO, max: M.A.R_HI, step: 1, value: 10, unit: '' },
-    model: r => { const l = M.loop(r), ok = l.eta >= M.A.GOAL; return { svg: C2P.doModel(r), short: `${f(pct(r), 1)} %: ${ok ? '✓ enough' : '✗ not enough'}`,
+    model: (r, known) => { const l = M.loop(r), ok = l.eta >= M.A.GOAL; return { svg: C2P.doModel(r, known), short: `${f(pct(r), 1)} %: ${ok ? '✓ enough' : '✗ not enough'}`,
       summary: `${f(pct(r), 1)} percent of the heat becomes work, ${ok ? 'enough' : 'not enough'}. Each kilogram makes ${f(l.w)} kilojoules.`,
       rows: [row('Heat into work', f(pct(r), 1), '%', ok), row('Work from each kilogram', f(l.w), 'kJ/kg'), row('Air after the squeeze, T₃', f(l.T3), 'K'), row('Exhaust, T₉', f(l.T9), 'K')] }; },
     ask: 'Lowest whole-number pressure ratio', answer: ANS,

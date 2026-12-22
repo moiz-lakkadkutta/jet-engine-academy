@@ -61,13 +61,13 @@ S['c2.squeeze'] = {
       ask: 'Temperature after the squeeze T₃', ans: T3, unit: 'K', tol: rel(T3, 0.006),
       traps: [[tau, 'That is how many times hotter the gas gets. Multiply T₂ by it.'], ...(gm ? [[T2 * Math.pow(pr, gm), 'The exponent is (γ − 1)/γ, not γ.'], [T2 * Math.pow(pr, 1 / gm), 'The exponent is (γ − 1)/γ, not 1/γ.'], [T2 * Math.pow(pr, gm - 1), 'Divide γ − 1 by γ to get the exponent.']] : []), [T2 * pr, `The pressure rises ${sig(pr)} times, but the temperature rises much less: raise r to the power ${g.k} first.`], [T2 * pr * g.k, `${g.k} is a power, not a multiplier.`], [T3 - T2, 'That is only the rise. Give the temperature after the squeeze.'], [T3 - 273.15, 'That is in °C. The question asks for kelvin.'], [(T2 - 273.15) * tau, 'Use kelvin: a temperature ratio only works from absolute zero.'], [T2 / tau, 'Squeezing heats the gas: multiply by the ratio.']],
       slips: k => T2 * Math.pow(pr, k), g, via: c => [T2 * c(Math.pow(pr, gm ? c((gm - 1) / gm) : g.k))], hints: [gm ? 'T₃ = T₂ × r^exponent, and the exponent is (γ − 1)/γ.' : 'T₃ = T₂ × r^exponent.', 'Work out the power first, then multiply by T₂.'],
-      sense: `The squeeze alone adds ${sig(T3 - T2, 3)} K, with no fuel burned. A real compressor, with losses, delivers it hotter still, by a tenth of that rise or more.` };
+      sense: `The squeeze alone adds ${sig(T3 - T2, 3)} K, with no fuel burned. ${m === 'shop' ? 'A real workshop compressor is cooled as it squeezes, so its air can leave cooler than this.' : 'A real compressor, with losses, delivers it hotter still, by a tenth of that rise or more.'}` };
   }
 };
 
 /* `via: c => [...]` lists the answer by every taught route, with c rounding each in-between value (used by `fit`, below).
-   net: the work per kilogram by its three taught routes */
-const net = (c, cp, T2, T3, T4, T9) => { const q = c(cp * (T4 - T3)), out = c(cp * (T9 - T2)), w = [q - out, c(cp * (T4 - T9)) - c(cp * (T3 - T2)), cp * ((T4 - T3) - (T9 - T2)), q * c(1 - c(T2 / T3))]; return [...w, ...w.map(c)]; };
+   net: the work per kilogram by its taught routes */
+const net = (c, cp, T2, T3, T4, T9) => { const q = c(cp * (T4 - T3)), out = c(cp * (T9 - T2)), w = [q - out, c(cp * (T4 - T9)) - c(cp * (T3 - T2)), cp * c(c(T4 - T3) - c(T9 - T2)), cp * (c(T4 - T3) - c(T9 - T2)), q * c(1 - c(T2 / T3))]; return [...w, ...w.map(c)]; };
 /* one consistent loop. T₃ and T₉ are printed to 0.1 K: at whole kelvin the taught short route, cp(T₄ − T₃)(1 − T₂/T₃), missed the tolerance (test/routes.mjs) */
 const LOOPS = {
   core: { name: 'An airliner’s engine core', g: AIR, T2: [250, 300], T4: [1500, 1850], pr: [25, 45], md: [30, 110] },
@@ -87,7 +87,7 @@ S['c2.books'] = {
   gen(r, o) {
     const v = pv('c2.books', ['work:core', 'eff:power', 'power:heli', 'work:he', 'eff:micro', 'power:power', 'work:micro', 'eff:core', 'power:he', 'cycle:core', 'cycle:heli'], o), [m, key] = v.split(':');
     const l = draw(r, key), c = l.g.cp, w = l.qin - l.qout, cpt = sig(c, 5);
-    const sIn = { label: 'Heat in, cp(T₄ − T₃)', show: `${cpt} × (${sig(l.T4)} − ${sig(l.T3)}) K`, v: l.qin, unit: 'kJ/kg', tol: tc(l.qin), traps: [tcp(l.g, l.qin, 'the heat'), [c * (l.T4 - l.T2), 'The air is already hot after the squeeze: the fire only heats it from T₃ to T₄.']] };
+    const sIn = { label: 'Heat in, cp(T₄ − T₃)', show: `${cpt} × (${sig(l.T4)} − ${sig(l.T3)}) K`, v: l.qin, unit: 'kJ/kg', tol: tc(l.qin), traps: [tcp(l.g, l.qin, 'the heat'), [c * (l.T4 - l.T2), l.g.gas === 'air' ? 'The air is already hot after the squeeze: the fire only heats it from T₃ to T₄.' : 'The helium is already hot after the squeeze: the heater only takes it from T₃ to T₄.']] };
     const sOut = { label: 'Heat thrown away, cp(T₉ − T₂)', show: `${cpt} × (${sig(l.T9)} − ${sig(l.T2)}) K`, v: l.qout, unit: 'kJ/kg', tol: tc(l.qout), traps: [tcp(l.g, l.qout, 'the heat')] };
     const sW = { label: 'Work = in − out', show: `${sig(l.qin)} − ${sig(l.qout)} kJ/kg`, v: w, unit: 'kJ/kg', tol: tc(w), via: c => [c(l.qin) - c(l.qout)], traps: [[l.qin + l.qout, 'The heat thrown away is lost: subtract it.']] };
     if (m === 'eff') { const e = 100 * w / l.qin;
@@ -100,7 +100,7 @@ S['c2.books'] = {
         sense: `Check it the short way: 1 − T₂ ÷ T₃ = 1 − ${sig(l.T2)} ÷ ${sig(l.T3)} = ${sig(100 * (1 - l.T2 / l.T3), 3)} %, the same apart from rounding.` }; }
     if (m === 'work') return { m: 'work', ctx: `${loopTxt(l)} Take cp = ${cpt} kJ/(kg·K). How much work does each kilogram of ${l.g.gas} make?`, givens: [...temps(l), ['cp', c, 'kJ/(kg·K)']],
       steps: [sIn, sOut, sW], ask: 'Work per kilogram', ans: w, unit: 'kJ/kg', tol: tc(w), via: k => net(k, c, l.T2, l.T3, l.T4, l.T9),
-      traps: [[l.qin, 'That is the heat in. Take away the heat thrown out in the exhaust.'], [w / c, l.g.cp > 2 ? 'That is in kelvin: multiply by cp.' : `Use the cp given, ${cpt} kJ/(kg·K): taking it as 1 is 0.45 % off.`], [c * (l.T4 - l.T9), 'That is all the work the expansion gives. The squeeze must be paid for out of it.'], [l.qin + l.qout, 'The heat thrown away is lost: subtract it.'], [c * (l.T4 - l.T2) - l.qout, 'The fire only heats the gas from T₃ to T₄: the squeeze did the rest.']],
+      traps: [[l.qin, `That is the heat in. Take away the heat thrown out in the ${l.g.gas === 'air' ? 'exhaust' : 'cooler'}.`], [w / c, l.g.cp > 2 ? 'That is in kelvin: multiply by cp.' : `Use the cp given, ${cpt} kJ/(kg·K): taking it as 1 is 0.45 % off.`], [c * (l.T4 - l.T9), 'That is all the work the expansion gives. The squeeze must be paid for out of it.'], [l.qin + l.qout, 'The heat thrown away is lost: subtract it.'], [c * (l.T4 - l.T2) - l.qout, `The ${l.g.gas === 'air' ? 'fire' : 'heater'} only heats the gas from T₃ to T₄: the squeeze did the rest.`]],
       hints: ['Heat in: cp(T₄ − T₃). Heat thrown away: cp(T₉ − T₂).', 'Work is the difference between the two.'],
       sense: `Check it as machines: expansion work ${sig(c * (l.T4 - l.T9), 4)} minus squeezing work ${sig(c * (l.T3 - l.T2), 4)} gives the same work, apart from rounding.` };
     if (m === 'cycle') {   // the exam question: two temperatures, the pressure ratio and the gas, nothing else
@@ -146,7 +146,7 @@ S['c2.eff'] = {
       ask: 'Efficiency η', ans: e, unit: '%', tol: rel(e, 0.007),
       traps: [...(T4 ? [[100 * (1 - T2 / T4), 'That uses the flame temperature, and it is Carnot’s limit. In this loop T₄ cancels: only the pressure ratio sets the share.']] : []), [100 / tau, 'That is the share thrown away. Take it from 100 %.'], [e / 100, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * (1 - 1 / pr), `Raise the pressure ratio to the power ${k} before you divide.`], [100 * (1 - 1 / (pr * k)), `${k} is a power, not a multiplier.`]],
       slips: k => 100 * (1 - Math.pow(pr, -k)), g, via: c => { const t = c(Math.pow(pr, k)); return [100 * (1 - c(1 / t)), 100 * (1 - 1 / t)]; }, hints: ['η = 1 − 1/r^exponent.', 'Work out the power, take 1 over it, take that from 1, then × 100.'],
-      sense: key === 'first' ? 'Even perfect parts would stay under 35 %, and real parts did much worse: the first jets were thirsty.' : key === 'he' ? 'Helium heats up more for the same squeeze, so a small pressure ratio already gives a useful share.' : 'This is the perfect limit. A real engine gets less, because its compressors and turbines lose some.' };
+      sense: key === 'first' ? 'Even perfect parts would stay under 35 %, and real parts did much worse: the first jets burned a lot of fuel.' : key === 'he' ? 'Helium heats up more for the same squeeze, so a small pressure ratio already gives a useful share.' : 'This is the perfect limit. A real engine gets less, because its compressors and turbines lose some.' };
     const Q = key === 'power' ? span(r, 300, 900, 10) : key === 'core' ? span(r, 70, 130, 1) : r4(key === 'heli' ? span(r, 3, 12, 0.1) : span(r, 0.6, 3, 0.05));
     if (m === 'target') { const W = +(Q * e / 100).toPrecision(3), n = W / Q, th = 1 / (1 - n), ans = Math.pow(th, 1 / k);
       return { m: 'target', ctx: `${who} burns fuel that gives ${sig(Q)} MW of heat and should make ${sig(W)} MW of work. ${air}If every part were perfect, what pressure ratio would that need? The exponent is ${k}.`,
@@ -190,7 +190,7 @@ S['c2.peak'] = {
       slips: k => Math.pow(tau, 1 / k), g, via: c => { const a = c(Math.sqrt(c(T2 * T4))), t = c(a / T2), h = c(T4 / T2); return [Math.pow(t, 1 / g.k), Math.pow(t, c(1 / g.k)), Math.pow(h, 1 / (2 * g.k)), Math.pow(h, c(1 / (2 * g.k)))]; }, hints: ['First find T₃ = √(T₂T₄).', 'Then r = (T₃ ÷ T₂)^(1 ÷ exponent).'],
       sense: key === 'core' ? 'The curve is flat near its top, so airliner designers go well past this ratio: they lose little work and save fuel.' : 'The curve is flat near its top, so a designer can move some way from this ratio and lose little work.' };
     return { m: 'most', ctx: `${base} Squeezed for the most work, how much work does each kilogram make? Take cp = ${sig(g.cp, 5)} kJ/(kg·K).`, givens: [['T₂ in', T2, 'K'], ['T₄ at its hottest', T4, 'K'], ['cp', g.cp, 'kJ/(kg·K)']],
-      steps: [s1, { label: 'Heat in, cp(T₄ − T₃)', show: `${sig(g.cp, 5)} × (${sig(T4)} − ${sig(T3)})`, v: g.cp * (T4 - T3), unit: 'kJ/kg', tol: Math.max(tc(g.cp * (T4 - T3)), g.cp * 0.6), traps: [[g.cp * (T4 - T2), 'The squeeze already heated the gas to T₃: the fire only heats it from there.']] },
+      steps: [s1, { label: 'Heat in, cp(T₄ − T₃)', show: `${sig(g.cp, 5)} × (${sig(T4)} − ${sig(T3)})`, v: g.cp * (T4 - T3), unit: 'kJ/kg', tol: Math.max(tc(g.cp * (T4 - T3)), g.cp * 0.6), traps: [[g.cp * (T4 - T2), `The squeeze already heated the gas to T₃: the ${g.gas === 'air' ? 'fire' : 'heater'} only heats it from there.`]] },
         { label: 'Heat thrown away, cp(T₃ − T₂): the exhaust is as hot as T₃', show: `${sig(g.cp, 5)} × (${sig(T3)} − ${sig(T2)})`, v: g.cp * (T3 - T2), unit: 'kJ/kg', tol: Math.max(tc(g.cp * (T3 - T2)), g.cp * 0.6) },
         { label: 'Work = in − out', show: `${sig(g.cp * (T4 - T3))} − ${sig(g.cp * (T3 - T2))}`, v: w, unit: 'kJ/kg', tol: Math.max(tc(w), g.cp * 1.1), via: c => [c(g.cp * (T4 - T3)) - c(g.cp * (T3 - T2))] }],
       ask: 'Work per kilogram', ans: w, unit: 'kJ/kg', tol: Math.max(tc(w), g.cp * 1.1), via: c => { const a = c(Math.sqrt(c(T2 * T4))); return net(c, g.cp, T2, a, T4, a); },
@@ -237,10 +237,10 @@ S['c2.derive'] = {
       { m: 'alg', ctx: 'A perfect loop turns the share 1 − T₂/T₃ of its heat into work. The heat in is cp(T₄ − T₃). Write the work per kilogram using only cp, T₂, T₃ and T₄. Type cp as c.', ask: 'w =', expr: 'c*(T4 - T3)*(1 - T2/T3)', vars: { c: [0.9, 5.3], T2: vT.T2, T3: vT.T3, T4: vT.T4 },
         traps: [['c*(T4 - T3)*T2/T3', 'That is the heat thrown away. The work is the share 1 − T₂/T₃.'], ['c*(T4 - T3)', 'That is the heat in. Multiply by the share that becomes work.'], ['c*(T4 - T3)/(1 - T2/T3)', 'Work is a share of the heat: multiply by it, do not divide.']], hints: ['Work = heat in × efficiency.'],
         work: ['Heat in: cp(T₄ − T₃)', 'Share that becomes work: 1 − T₂/T₃', 'w = cp(T₄ − T₃)(1 − T₂/T₃)'], show: 'w = cp(T₄ − T₃)(1 − T₂/T₃)' },
-      { m: 'power', ctx: 'At the most work, the squeezed air and the exhaust are equally hot: T₉ = T₃. In a perfect loop T₃ × T₉ = T₂ × T₄. Write T₃ at the peak.', ask: 'T₃ =', expr: '(T2*T4)^(1/2)', vars: { T2: vT.T2, T4: vT.T4 },
+      { m: 'power', ctx: 'At the squeeze that gives the most work, the squeezed air and the exhaust are equally hot: T₉ = T₃. In a perfect loop T₃ × T₉ = T₂ × T₄. Write T₃ at the peak.', ask: 'T₃ =', expr: '(T2*T4)^(1/2)', vars: { T2: vT.T2, T4: vT.T4 },
         traps: [['T2*T4', 'That is T₃². Take the square root.'], ['(T4/T2)^(1/2)', 'That is T₃/T₂ at the peak. Multiply it by T₂.'], ['(T2 + T4)/2', 'That is the average. Put T₃ in place of T₉: T₃ × T₃ = T₂ × T₄.']], hints: ['Put T₃ in place of T₉.'],
         work: ['T₃ × T₉ = T₂ × T₄, and T₉ = T₃', 'So T₃² = T₂T₄', 'T₃ = √(T₂T₄)'], show: 'T₃ = √(T₂T₄): the squeezed air and the exhaust are equally hot.' },
-      { m: 'power', ctx: 'At the most work per kilogram, T₃² = T₂T₄, and T₃ = T₂ × r^k. Write the pressure ratio r at the peak using T₂, T₄ and k.', ask: 'r =', expr: '(T4/T2)^(1/(2*k))', vars: { T2: vT.T2, T4: vT.T4, k: [0.25, 0.4] },
+      { m: 'power', ctx: 'At the squeeze that gives the most work per kilogram, T₃² = T₂T₄, and T₃ = T₂ × r^k. Write the pressure ratio r at the peak using T₂, T₄ and k.', ask: 'r =', expr: '(T4/T2)^(1/(2*k))', vars: { T2: vT.T2, T4: vT.T4, k: [0.25, 0.4] },
         traps: [['(T4/T2)^(1/k)', 'That squeezes the air all the way to T₄. The peak is at the square root of T₄/T₂: halve the power.'], ['(T4/T2)^(2/k)', 'A square root halves the power: 1/(2k).'], ['(T4/T2)^(k/2)', 'To undo the power k, use 1/k: the power is 1/(2k).']], hints: ['T₃/T₂ = √(T₄/T₂) = (T₄/T₂)^(1/2). Then undo the power k.'],
         work: ['T₃² = T₂T₄, so (T₃/T₂)² = T₄/T₂', 'T₃/T₂ = r^k, so r^(2k) = T₄/T₂', 'r = (T₄/T₂)^(1/(2k))'], show: 'r = (T₄/T₂)^(1/(2k))' },
       { m: 'sub', ctx: 'The turbines must first pay for the squeeze. The squeeze takes the share (T₃ − T₂)/(T₄ − T₉) of the expansion work. In a perfect loop T₉ = T₄T₂/T₃. Put that in and simplify: write the share with only two temperatures.', ask: 'Share =', expr: 'T3/T4', vars: vT,
@@ -262,7 +262,7 @@ S['c2.derive'] = {
    is the result typed to 3 figures. 3-figure in-between values are accepted too, unless that would bring a trap inside 1.5 times the
    tolerance (where the runtime throws the problem away): then the tolerance stays and that miss gets its own message. */
 const KEEP = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', figs = n => v => v ? +v.toPrecision(n) : 0;
-const least = o => Math.max(o.tol || Math.abs(o.ans ?? o.v) * 0.01, o.ans === undefined ? 0 : s3(o.ans) * 1.001);   // the runtime's own floors
+const least = o => Math.max(o.tol || Math.abs(o.ans ?? o.v) * 0.01, s3(o.ans ?? o.v) * 1.001);   // never tighter than 3 figures, in the answer and in every guided box
 const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [v, figs(4)(v), figs(3)(v), figs(3)(figs(4)(v))]), off = vs => Math.max(...vs.map(v => Math.abs(v - ans))) * 1.0001;
   const base = Math.max(least(o), off(typed(o.via(v => v))), off(typed(o.via(figs(4))))), v3 = typed(o.via(figs(3))), wide = Math.max(base, off(v3));
   const trapped = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * wide || Math.abs(figs(3)(x) - ans) <= 1.21 * wide);
@@ -272,9 +272,10 @@ const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [v, figs(4)(v), fi
    for the answer and for every guided box; so is one where 3-figure working lands on another mistake's value. `raw` is this output, before the runtime touches it (the tests count on it) */
 const leaks = p => [p, ...(p.steps || [])].some(o => { const a = o.ans ?? o.v; return a !== undefined && (o.traps || []).some(([t]) => Math.abs(t - a) <= least(o) || (o.keep || []).some(([v]) => Math.abs(v - t) < 1e-6 * Math.abs(a)) || (o === p && Math.abs(figs(3)(t) - a) <= least(o))); });
 Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0(r, o); if (p.slips) p.traps = [...p.traps, ...slipK(p.g || AIR, p.ans, p.tol, p.slips)]; delete p.slips; delete p.g;
-  if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); }); return p; };
+  if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); else x.tol = least(x); }); return p; };
   s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && leaks(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && leaks(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
 K.add(S);
+/* where the unit's pictures are loaded, a problem shows the loop with its symbols, no values (`tri` is the runtime's switch for `pic`) */
 /* the "keep 4 figures" messages go on last: the runtime redraws a problem whose traps sit this close to the answer */
-Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.gen = (r, o) => { const p = g1(r, o); [p, ...(p.steps || [])].forEach(x => { if (x.keep) { if (x.keep.length) x.traps = [...(x.traps || []), ...x.keep]; delete x.keep; } }); return p; }; });
+Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = () => window.C2P.eff; s.gen = (r, o) => { const p = g1(r, o); if (window.C2P && window.C2P.eff) p.tri = true; [p, ...(p.steps || [])].forEach(x => { if (x.keep) { if (x.keep.length) x.traps = [...(x.traps || []), ...x.keep]; delete x.keep; } }); return p; }; });
 })();

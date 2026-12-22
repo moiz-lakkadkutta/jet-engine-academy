@@ -5,7 +5,7 @@
 export const routes = n => {
   let s = 20261222; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, sf = (v, k) => v ? +v.toPrecision(k) : 0, bad = {}, vs = {}, c = { problems: 0, routes: 0, steps: 0, traps: 0, three: 0, told: 0 };
   const note = (k, x) => { (bad[k] = bad[k] || []).push(x); };
-  const work = (R, q, a, b) => { const inn = R(q.cp * (q.T4 - a)), out = R(q.cp * (b - q.T2)); return { 'in minus out': inn - out, 'expansion minus squeeze': R(q.cp * (q.T4 - b)) - R(q.cp * (a - q.T2)), 'heat in × share': inn * R(1 - R(q.T2 / a)) }; };
+  const work = (R, q, a, b) => { const inn = R(q.cp * (q.T4 - a)), out = R(q.cp * (b - q.T2)); return { 'in minus out': inn - out, 'expansion minus squeeze': R(q.cp * (q.T4 - b)) - R(q.cp * (a - q.T2)), 'cp × (heating − cooling)': q.cp * (R(q.T4 - a) - R(b - q.T2)), 'cp × rounded difference': q.cp * R(R(q.T4 - a) - R(b - q.T2)), 'heat in × share': inn * R(1 - R(q.T2 / a)) }; };
   const x = (o, m) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, m(v)]));
   const R_ = { up: (R, q) => ({ power: q.T2 * R(q.pr ** (q.g ? R((q.g - 1) / q.g) : q.k)) }), down: (R, q) => ({ power: q.T4 / R(q.pr ** q.k) }),
     ratio: (R, q) => q.T3 ? { undo: R(q.T3 / q.T2) ** (1 / q.k) } : { 'through T₃': R(R(Math.sqrt(R(q.T2 * q.T4))) / q.T2) ** (1 / q.k), 'half power': R(q.T4 / q.T2) ** (1 / (2 * q.k)) },
@@ -19,6 +19,8 @@ export const routes = n => {
     p.givens.forEach(([l, v]) => { const k = K.find(([re]) => re.test(l)); if (k) q[k[1]] = sf(v, k[1] === 'cp' ? 5 : 4); });
     const said = (v, traps) => (LP.nearestTrap(v, traps, p.tol) || [0, ''])[1];
     for (const f of [0, 4, 3]) for (const [w, v] of Object.entries(R_[p.m](f ? y => sf(y, f) : y => y, q, p.unit))) for (const t of [v, sf(v, 3)]) { c.routes++; if (f === 3) c.three++; if (Math.abs(t - p.ans) <= p.tol) continue; if (f === 3 && /at least 4 figures/.test(said(t, p.traps))) c.told++; else note(`${nm}: ${w}, ${f || 'all'} figures`, `${t} for ${p.ans}, got "${said(t, p.traps)}"`); }
+    /* the page asks for 3 figures, so every box takes its own right value typed to 3 */
+    p.steps.forEach((e, k) => { if (Math.abs(sf(e.v, 3) - e.v) > (e.tol || Math.abs(e.v) * 0.01)) note(`${nm}: box ${k + 1}, right to 3 figures`, `${sf(e.v, 3)} for ${e.v}`); });
     /* the guided boxes: each value worked from the ones before it, as printed (4 figures) or kept to 3 */
     const st = p.steps, B = (k, v, f) => { c.steps++; const e = st[k], tol = Math.max(e.tol || 0, e.tol ? 0 : Math.abs(e.v) * 0.01); if (Math.abs(v - e.v) > tol && !(f === 3 && /at least 4 figures/.test((LP.nearestTrap(v, e.traps, tol) || [0, ''])[1]))) note(`${nm}: box ${k + 1}, ${f} figures before it`, `${v} for ${e.v}`); };
     for (const f of [4, 3]) { const R = y => sf(y, f), u = p.unit === 'MW' ? 1000 : 1;

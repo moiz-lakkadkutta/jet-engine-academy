@@ -32,8 +32,8 @@ P.hook = svg(480, 330, `The same ${Qf} megawatt fire twice. In the open air it m
   const K2 = core(14, 120), w = BW * C.L.eta;
   P.eta = svg(480, 236, `ESN 011’s core and its ${Qf} megawatts of heat as a bar. The share that a perfect core turns into work is the question.`,
     `${K2.h}${txt(116, 200, `pressure ratio ${f(C.OPR)}`, 'k', 'middle')}
-    ${txt(BX, 60, `${Qf} MW of heat`)}<g class="q0">${heatBar(76)}${txt(BX, 134, 'work: ?', 'b')}</g>
-    <g class="q1">${heatBar(76, `<rect x="${BX}" y="76" width="${w.toFixed(1)}" height="26" class="solid"/><rect x="${(BX + w).toFixed(1)}" y="76" width="${(BW - w).toFixed(1)}" height="26" fill="url(#c2h0)"/>`)}${txt(BX, 134, `work: ${f(C.Qwork, 1)} MW`, 'b')}${txt(BX, 164, `thrown away: ${f(C.Qlost, 1)} MW`, 'k')}</g>`,
-    { defs: K2.g + P.hatchDef('c2h0'), css: MOVE, done: `A perfect core at pressure ratio ${f(C.OPR)} turns ${f(C.Qwork, 1)} of the ${Qf} megawatts into work and throws ${f(C.Qlost, 1)} away.` });
+    ${txt(BX, 60, `${Qf} MW of heat`)}<g class="q0">${heatBar(76)}${txt(BX, 134, 'work: ? %', 'b')}</g>
+    <g class="q1">${heatBar(76, `<rect x="${BX}" y="76" width="${w.toFixed(1)}" height="26" class="solid"/><rect x="${(BX + w).toFixed(1)}" y="76" width="${(BW - w).toFixed(1)}" height="26" fill="url(#c2h0)"/>`)}${txt(BX, 134, `work: ${f(C.etaPct, 1)} %`, 'b')}${txt(BX, 162, `that is ${f(C.Qwork, 1)} MW`)}${txt(BX, 194, `thrown away: ${f(C.Qlost, 1)} MW`, 'k')}</g>`,
+    { defs: K2.g + P.hatchDef('c2h0'), css: MOVE, done: `A perfect core at pressure ratio ${f(C.OPR)} turns ${f(C.etaPct, 1)} percent of the heat, ${f(C.Qwork, 1)} of the ${Qf} megawatts, into work and throws ${f(C.Qlost, 1)} away.` });
 }
 })();

@@ -2,7 +2,7 @@
    explain. The runtime's JetPractice.design words its feedback for a speed ("too fast", "within 50"), and it has no graded
    hand step (t1's panel asked for one), so c2 brings its own, with the same markup and classes. Everything a unit says comes in cfg:
      brief, unit, predict {label, check(v, raw) → message or ''}, hand(pred) → [{head, label, unit, ans, tol, traps, right} or a verdict {q, choices, ans, whyNot, right}],
-     slider {label, min, max, step, value, unit}, model(x) → {svg, short, summary, rows}, ask, answer, wrong(v), predNote(pred),
+     slider {label, min, max, step, value, unit}, model(x, known) → {svg, short, summary, rows} (known: how many hand steps are done, so the picture never shows a number before the learner has found it), ask, answer, wrong(v), predNote(pred),
      explain {q, choices, ans, whyNot, why}, end() → html, done() */
 (function () {
 'use strict';
@@ -33,10 +33,11 @@ window.C2Do = function (el, c) {
     clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${t}: ${m.summary}`; }, 600); };   // the slider already speaks its own value text
   rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); set(+rng.value + (e.key === 'PageUp' ? 10 : -10) * c.slider.step); });
   rng.oninput = draw; q('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
-  try { q('.dpic').innerHTML = c.model(+rng.value).svg; } catch (e) { /* the model draws once the prediction is saved */ }
+  const ask = (x, known) => { q('.dpic').innerHTML = c.model(x, known).svg; };   // the picture follows the prediction, and each hand step fills in its number
+  ask(+rng.value, 0);
   el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });
   const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-  const open = () => { q('.model').hidden = false; draw(); rng.focus({ preventScroll: true }); q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };   // the heading at the top, so the slider and the picture show together
+  const open = () => { q('.model').hidden = false; set(Math.round(pred)); rng.focus({ preventScroll: true }); q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };   // the heading at the top, so the slider and the picture show together
   const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k); LP.escClose(el);
   const answerIn = () => el.querySelector('.hand form:last-of-type input:not(:disabled), form.predict input:not(:disabled), form.final input:not(:disabled)');
   el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
@@ -49,7 +50,7 @@ window.C2Do = function (el, c) {
       w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); z.tabIndex = -1; }); b.classList.add('chosen'); p.innerHTML = `<strong>Yes.</strong> ${s.right}`; hands(list, i + 1); }; });
     w.querySelector('button').focus({ preventScroll: true }); w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   /* the graded hand checks, one after another; the model opens after the last */
-  const hands = (list, i = 0) => { if (i >= list.length) { open(); return; }
+  const hands = (list, i = 0) => { if (i >= list.length) { open(); return; } ask(pred, i);
     if (list[i].choices) return pick(list, i);
     const s = list[i], fm = document.createElement('form'), p = document.createElement('p'), id = 'dhand' + i; fm.className = 'num-row hand-row'; let miss = 0;
     const h = document.createElement('h3'); h.className = 'dh'; h.textContent = s.head; p.className = 'fbs'; p.id = id + 'f'; p.setAttribute('aria-live', 'polite');

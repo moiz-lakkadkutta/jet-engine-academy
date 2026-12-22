@@ -13,8 +13,8 @@ const all = `${g.up}${g.burn}${g.down}${g.sky}${p.p2}${p.p3}${p.p4}${p.p9}`;
 const LW = 480, LH = 352;
 
 P.loop = svg(LW, LH, `A loop on a temperature against entropy diagram. Squeeze: straight up from ${f(L.T2)} K. Burn: up and to the right, to ${f(L.T4)} K. Expand: straight down. Then the exhaust cools back to the start.`,
-  `${axes}${cue(0, `${p.p2}${lab.t2}`)}
-  ${cue(1, `${g.up}${p.p3}${name.up}`)}${cue(2, `${g.burn}${p.p4}${name.burn}${lab.t4}`)}${cue(3, `${g.down}${p.p9}${name.down}`)}${cue(4, `${g.sky}${name.sky}`)}`, O);
+  `${axes}${cue(0, lab.t2)}
+  ${cue(4, `${g.sky}${name.sky}`)}${cue(3, `${g.down}${name.down}`)}${cue(2, `${g.burn}${name.burn}${lab.t4}`)}${cue(1, `${g.up}${name.up}`)}${cue(0, p.p2)}${cue(1, p.p3)}${cue(2, p.p4)}${cue(3, p.p9)}`, O);   // the points last, so no line runs over a ring
 
 P.squeeze = svg(LW, LH, `The same loop. The squeeze starts at ${f(L.T2, 2)} K and ends at an unknown temperature, T₃.`,
   `${axes}${all}${lab.t2}${name.up}<g class="q0">${txt(G.X0 - 14, Y(L.T3) + 2, 'T₃ = ?', 'b', 'end')}</g><g class="q1">${txt(G.X0 - 14, Y(L.T3) + 2, `${f(L.T3)} K`, 'b', 'end')}</g>`,
@@ -36,13 +36,15 @@ P.eff = svg(LW, LH, 'The loop with its four temperatures: T₂ before the squeez
 const pair = `${txt(G.X0 - 14, (Y(L.T2) + Y(L.T3)) / 2 + 8, `× ${f(L.tau, 2)}`, 'big', 'end')}`, pair2 = `${txt(XR + 14, (Y(L.T4) + Y(L.T9)) / 2 + 8, `÷ ${f(L.tau, 2)}`, 'big')}`;
 P.same = svg(LW, LH, `The loop again. On the left the squeeze multiplies the temperature by ${f(L.tau, 2)}. On the right the expansion divides it by the same ${f(L.tau, 2)}.`,
   `${axes}${all}${sym.t2}${sym.t3}${sym.t4}${sym.t9}${cue(0, pair)}${cue(1, pair2)}`, O);
-P.cancel = svg(LW, LH, `The loop again, with only the squeeze side marked: from T₂ up to T₃, times ${f(L.tau, 2)}. That side alone sets the efficiency.`,
-  `${axes}${cue(null, `${g.up}${p.p2}${p.p3}`, 2)}${g.burn}${g.down}${g.sky}${p.p4}${p.p9}${sym.t2}${sym.t3}${pair}`, O);
+P.cancel = svg(LW, LH, `The loop again, with the squeeze side marked: from T₂ up to T₃, times ${f(L.tau, 2)}. T₄ and T₉ are struck out: the squeeze side alone sets the efficiency.`,
+  `${axes}${g.burn}${g.down}${g.sky}${cue(null, g.up, 2)}${p.p2}${p.p3}${p.p4}${p.p9}${sym.t2}${sym.t3}${pair}
+  <g class="gone">${sym.t4}${sym.t9}</g>${cue(1, txt(XR + 14, (Y(L.T4) + Y(L.T9)) / 2 + 6, 'cancelled', 'k'))}`,
+  { ...O, css: 'svg.c2.c2 .gone{transition:opacity .6s}svg.c2.c2:has(.at[data-at="1"]) .gone{opacity:.6}svg.c2.c2:has(.at[data-at="1"]) .gone text{text-decoration:line-through;text-decoration-thickness:2px}' });   // the hot side's two temperatures are struck out as the voice says they cancel
 
 {
   const gh = `<path class="ghost" d="${P.d([...P.iso(L.T3, H.ds), [X(H.ds), Y(H.T9)]])}"/><path class="ghost" d="${P.d(P.iso(L.T2, H.ds).slice(-4))}"/>`;
   P.hotter = svg(LW, LH, `The loop, and a dashed one with the same squeeze and a flame ${f(C.A.HOTTER)} K hotter. Does the hotter one turn a bigger share of its heat into work?`,
-    `${axes}${cue(0, `${gh}${txt(X(mid) + 6, 78, `${f(C.A.HOTTER)} K hotter`, 'b', 'end')}`)}${all}${lab.t2}${lab.t3}
+    `${axes}${cue(0, `${gh}${txt(X(H.ds) - 14, Y(H.T4) - 4, `${f(C.A.HOTTER)} K hotter`, 'b', 'end')}`)}${all}${lab.t2}${lab.t3}
     <g class="q0">${txt(wx, wy + 8, 'share?', 'b', 'middle')}</g><g class="q1">${txt(wx, wy - 4, `${f(C.etaPct, 1)} %`, 'big', 'middle')}${txt(wx, wy + 24, 'both loops', '', 'middle')}</g>`,
     { ...O, done: `Both loops turn ${f(C.etaPct, 1)} percent of their heat into work. The hotter one makes more work from each kilogram: ${f(H.w)} kJ instead of ${f(L.w)} kJ.` });
 }
