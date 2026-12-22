@@ -18,14 +18,12 @@ const num = t => +(/\d+(?:\.\d+)?/.exec(String(t).replace(/(\d),(?=\d{3})/g, '$1
 const integral = (F, terms, W, v, q) => { const [x, y] = v.slice(-2), o = { 'two ends': q(F(y)) - q(F(x)), 'two ends, each term rounded': q(terms(y).reduce((a, b) => a + q(b), 0)) - q(terms(x).reduce((a, b) => a + q(b), 0)), 'term by term': terms(y).reduce((a, b, i) => a + q(b - terms(x)[i]), 0) }; if (W) o['average height (a straight line)'] = q((q(W(x)) + q(W(y))) / 2) * (y - x); return o; };
 const ROUTES = {
   'f2.rate:0': (v, q) => ({ 'kg, then s': q(v[0] - v[1]) / q((v[3] - v[2]) * 60), 'per minute, then ÷ 60': q(q(v[0] - v[1]) / (v[3] - v[2])) / 60 }),
-  'f2.rate:1': (v, q) => ({ 'change ÷ time': q(v[1] - v[0]) / v[2] }), 'f2.rate:2': (v, q) => ({ 'change ÷ time': q(v[1] - v[0]) / v[2] }),
-  'f2.rate:3': (v, q) => ({ 'm, then s': q(v[1] - v[0]) / q(v[2] * 60), 'per minute, then ÷ 60': q(q(v[1] - v[0]) / v[2]) / 60 }),
-  'f2.rate:4': (v, q) => ({ 'change ÷ time': q(v[0] - v[1]) / v[2] }),
+  'f2.rate:1': (v, q) => ({ 'change ÷ time': q(v[1] - v[0]) / v[2] }), 'f2.rate:2': (v, q) => ({ 'change ÷ time': q(v[0] - v[1]) / v[2] }),
   'f2.slope:0': (v, q) => ({ 'power rule': v[0] - q(2 * v[1] * v[2]), '2c first': v[0] - q(q(2 * v[1]) * v[2]) }),
-  'f2.slope:1': (v, q) => ({ 'power rule': q(2 * v[0] * v[1]) * 60, '2b first': q(q(2 * v[0]) * v[1]) * 60 }),
-  'f2.slope:2': (v, q) => ({ 'power rule': v[0] + q(2 * v[1] * v[2]), '2b first': v[0] + q(q(2 * v[1]) * v[2]) }),
-  'f2.slope:3': (v, q) => ({ 'power rule': q(2 * v[1] * v[3]) - q(3 * v[2] * v[3] ** 2), 't² rounded first': q(2 * v[1] * v[3]) - q(q(3 * v[2]) * q(v[3] ** 2)) }),
-  'f2.slope:4': (v, q, p) => { const g = p.unit === 'kg/s' ? -1 : 1; return { 'power rule': v[0] + g * q(2 * v[1] * v[2]), '2c first': v[0] + g * q(q(2 * v[1]) * v[2]) }; },
+  'f2.slope:1': (v, q, p) => { const g = p.unit === 'kg/s' ? -1 : 1; return { 'power rule': v[0] + g * q(2 * v[1] * v[2]), '2c first': v[0] + g * q(q(2 * v[1]) * v[2]) }; },
+  'f2.slope:2': (v, q) => ({ 'power rule': q(2 * v[1] * v[3]) - q(3 * v[2] * v[3] ** 2), 't² rounded first': q(2 * v[1] * v[3]) - q(q(3 * v[2]) * q(v[3] ** 2)) }),
+  /* read off the graph: exactly, or one height a tenth of a square off */
+  'f2.slope:3': (_, q, { graph: g }) => { const [a, b, x, y] = g.read, k = (a, b) => q(b - a) / (y - x); return { 'read exactly': k(a, b), 'upper circle read high': k(a, b + g.y / 10), 'upper circle read low': k(a, b - g.y / 10) }; },
   'f2.area:0': (v, q) => ({ 'average height': q((v[0] + v[1]) / 2) * v[2], 'rectangle + triangle': q(v[1] * v[2]) + q((v[0] - v[1]) / 2 * v[2]) }),
   'f2.area:1': (v, q) => ({ 'two rectangles': q(v[0] * v[1]) + q(v[2] * q(v[3] * 60)) }),
   'f2.area:2': (v, q) => ({ triangle: q(v[0] / 60) * v[1] / 2, 'average speed': q(q(v[0] / 2) / 60) * v[1], 'whole rectangle, then half': q(q(v[0] / 60) * v[1]) / 2 }),
@@ -38,11 +36,11 @@ const ROUTES = {
   'f2.chain:2': (v, q) => ({ 'πD × rev/s²': q(PI * v[0]) * q(v[1] / 60), 'π = 3.14': q(3.14 * v[0]) * q(v[1] / 60), 'πD × rpm/s, then ÷ 60': q(q(PI * v[0]) * v[1]) / 60, 'ωr': q(q(2 * PI / 60 * v[1]) * v[0] / 2) }),
   'f2.chain:3': (v, q) => ({ 'growth rate first': q(v[0] * v[1]) * v[2] / 1000, 'warming first': q(v[1] * v[2]) * v[0] / 1000 })
 };
-ROUTES['f2.area:3'] = ROUTES['f2.area:0'];
+ROUTES['f2.area:3'] = (_, q, { graph: g }) => { const [A, B, x, y] = g.read, e = g.y / 10, k = (A, B) => q(A * x) + q(q((A + B) / 2) * (y - x)); return { 'read exactly': k(A, B), 'rectangle to the end, minus the corner': q(A * y) - q((A - B) / 2 * (y - x)), 'first height read high': k(A + e, B), 'first height read low': k(A - e, B), 'last height read high': k(A, B + e) }; };
 const Q = { 'in full': x => x, 'to 4 figures': s(4), 'to 3 figures': s(3) }, TYPED = { 'in full': x => x, 'to 3 figures': s(3) };
 let checks = 0, traps = 0, fails = 0; const seen = {}, said = new Set(), bad = (key, m) => { fails++; if (!said.has(key)) { said.add(key); console.log(`FAIL ${key}\n     ${m}`); } };
 /* a printed working line as arithmetic, each product rounded by q (a printed number is never rounded) */
-const UNITS = /µm\/mm|µm\/K|µm\/s|µm|\b(?:rev\/min|rev\/s²|rev\/s|km\/min|K\/min|kg\/s³|kg\/s²|kg\/s|m\/s³|m\/s²|m\/s|m\/km|s\/min|rpm\/s³|rpm\/s²|rpm\/s|K\/km|K\/s|rpm|turns|min|kg|km|mm|m|s|L|h|K)(?![\w²³])|°C/g;
+const UNITS = /µm\/mm|µm\/K|µm\/s|µm|\b(?:rev\/min|rev\/s²|rev\/s|km\/min|K\/min|kg\/s³|kg\/s²|kg\/s|kg\/m|m\/s³|m\/s²|m\/s|m\/km|s\/min|rpm\/s³|rpm\/s²|rpm\/s|K\/km|K\/s|rpm|turns|min|kg|km|mm|m|s|L|h|K)(?![\w²³])|°C/g;
 const line = (show, q) => { const e = show.replace(/(\d),(?=\d{3})/g, '$1').replace(UNITS, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, 'Math.PI').replace(/²/g, '**2').replace(/³/g, '**3'), f = x => Function(`return (${x.replace(/−/g, '-')})`)(); if (/\(.*−/.test(e) || !/[−+]/.test(e.replace(/\([^)]*\)/g, ''))) return f(e); const [first, ...rest] = e.split(/(?=[−+])/), part = t => /[*\/]/.test(t) ? q(f(t)) : f(t); return rest.reduce((a, t) => a + part(t), part(first)); };
 const LONG = { max: {}, trap: {} };
 for (const id of ['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) {
@@ -67,7 +65,7 @@ for (const id of ['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) {
   for (const k of kinds) if (!(got[k] > 50)) bad(`${k} does not reach the learner on their own as a type of its own`, JSON.stringify(got));
 }
 /* the belief "the average is the rate now": its own variant, with the average printed and a trap that names it */
-{ let n = 0; for (let i = 0; i < 2000; i++) { const p = served.JetSkills['f2.slope'].gen(r, { solo: true }); if (p.kind !== 'f2.slope:4') continue; n++; const av = num(p.givens.find(g => g[0] === 'average so far')[3]), h = own.LP.nearestTrap(av, p.traps, p.tol); if (!p.ctx.includes('an average of') || !/average so far, not the rate at this moment/.test(h && h[1])) bad('the average so far is printed and named as a slip', p.ctx); } checks += n; if (n < 200) bad('the average-is-the-rate case reaches own work', `${n} of 2000`); }
+{ let n = 0; for (let i = 0; i < 2000; i++) { const p = served.JetSkills['f2.slope'].gen(r, { solo: true }); if (p.kind !== 'f2.slope:1') continue; n++; const av = num(p.givens.find(g => g[0] === 'average so far')[3]), h = own.LP.nearestTrap(av, p.traps, p.tol); if (!p.ctx.includes('an average of') || !/average so far, not the rate at this moment/.test(h && h[1])) bad('the average so far is printed and named as a slip', p.ctx); } checks += n; if (n < 200) bad('the average-is-the-rate case reaches own work', `${n} of 2000`); }
 
 /* the Watch's number questions, from the values printed in the question */
 for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js']) vm.runInContext(readFileSync(ROOT + f, 'utf8'), own);
@@ -82,11 +80,20 @@ for (const { ask } of asks) { const R = WR.find(w => w[0].test(ask.q)); if (!R) 
 { const F = own.F2, A = F.A, f = (x, d = 0) => +x.toFixed(d), W = f(F.Wcr, 4), Vo = f(F.Vout, 1), Vh = f(F.Vhome, 1), used = f(F.mTO + F.mCL), t0 = f(F.tC / 60), D = A.D_CL * 1000;
   for (const [qn, q] of Object.entries(Q)) { const have = q(q(A.FUEL - A.RES) - used), home0 = q(W * q(D / Vh)), perMin = q(W * 60), km = q(1000 * W / Vh);
     const R = { 'seconds, by the ratio of the speeds': t0 + q(have - home0) / q(W * q(1 + q(Vo / Vh))) / 60, 'kg for each minute out and home': t0 + q(have - home0) / q(perMin + q(perMin * q(Vo / Vh))), 'kg for each kilometre home': t0 + q(have - q(km * A.D_CL)) / q(perMin + q(km * q(Vo * 60 / 1000))) };
+    R['the three hand steps, as the page works it'] = (() => { const L = q(A.FUEL - used), o = q(1000 * W / Vo), h = q(1000 * W / Vh); return t0 + q(q(q(L - A.RES) - q(A.D_CL * h)) / q(o + h)) * 1000 / Vo / 60; })();
     for (const [rn, x] of Object.entries(R)) { checks++; if (Math.floor(x) !== F.Q.T_ANS) bad(`Do, right answer refused: ${rn} · in between ${qn}`, `${x} for ${F.Q.T_ANS} (${F.Q.TX})`); if (MEASURE) console.log(`Do · ${rn} · ${qn}: ${x.toFixed(2)}`); } } }
+
+/* the Do's hand steps: right by each route to 3 figures or more, and every named slip refused and named (the values in the page: calc.js H) */
+{ const F = own.F2, A = F.A, H = F.H, f = (x, d = 0) => +x.toFixed(d), W = f(F.Wcr, 4), Vo = f(F.Vout, 1), Vh = f(F.Vhome, 1), used = f(H.used);
+  const STEP = [[H.left, H.left * 0.005, q => [A.FUEL - used], [H.used, H.left - A.RES, A.FUEL, A.FUEL + H.used]], [H.kmOut, H.kmOut * 0.01, q => [q(W / Vo) * 1000, W * q(1000 / Vo)], [H.kmHome, F.kgkm, H.kmOut / 1000, F.Vout / F.Wcr, F.Wcr * F.Vout, F.Vout / F.Wcr / 1000]], [H.kmHome, H.kmHome * 0.01, q => [q(W / Vh) * 1000, W * q(1000 / Vh)], [H.kmOut, F.kgkm, H.kmHome / 1000, F.Vhome / F.Wcr, F.Wcr * F.Vhome, F.Vhome / F.Wcr / 1000]]];
+  const page = readFileSync(U + 'index.html', 'utf8'); if ((page.match(/head: '\d of 3/g) || []).length !== STEP.length || !/tol: H\.left \* 0\.005/.test(page) || !/tol: H\.kmOut \* 0\.01/.test(page) || !/tol: H\.kmHome \* 0\.01/.test(page)) bad('the Do has the hand steps this test works', '');
+  STEP.forEach(([ans, tol, routes, slips], i) => { for (const [qn, q] of Object.entries(Q)) for (const x of routes(q)) for (const y of Object.values(TYPED)) { checks++; if (!(Math.abs(y(x) - ans) <= tol)) bad(`Do, hand step ${i + 1} refused · in between ${qn}`, `${y(x)} for ${ans} ± ${tol}`); }
+    for (const t of slips) for (const y of Object.values(TYPED)) { traps++; if (Math.abs(y(t) - ans) <= 1.5 * tol) bad(`Do, hand step ${i + 1} takes a slip`, `${y(t)} for ${ans}`); } });
+  if (Math.abs(H.min + F.tC / 60 - F.Q.TX) > 1e-9) bad('the worked solution reaches the answer', `${H.min}`); }
 
 /* the formulas: other right ways to write each answer are right, no trap is */
 { const F = served.JetSkills['f2.derive'], forms = new Map(); for (let i = 0; i < 600; i++) { const p = F.gen(r, {}); forms.set(p.variant, p); } const all = [...forms.values(), ...own.LESSON.steps.filter(b => b.ask && b.ask.expr).map(b => ({ ...b.ask, ctx: b.ask.q }))], right = (x, p) => { try { return !!own.LP.formulaMatch(x, p.expr, p.vars); } catch (e) { return false; } };
-  const ALT = { 'a - 2*b*t': ['a − 2bt', '-2bt + a', 'a - b*t*2'], k: ['k*1', 'kt/t'], 'u + a*t': ['at + u', 'u + 2at/2'], '2*b*t - 3*k*t^2': ['t(2b - 3kt)', '-3kt^2 + 2bt'], 'm*V': ['Vm', '2mV/2'], '3*k*N^2': ['3kN²', 'k*3*N*N'], '2*pi*r': ['2πr', 'π*2r'], 'a*t - b*t^2/2': ['(a - bt/2)t', 't(a + (a - bt))/2', 'at - 0.5bt²'], 'k*t': ['tk', 'kt'], 'u*t + a*t^2/2': ['(u + (u + at))/2*t', 'ut + 0.5at²'], 'k*t^3/3': ['kt^3/3', '(k/3)t^3'], 'b*t^2/2 - c*t^3/3': ['t^2(b/2 - ct/3)', 'bt²/2 - ct^3/3'], 'f - a*t + b*t^2/2': ['f - (at - bt²/2)', 'f - t(a - bt/2)'], 'c + a*t - b*t^2/2': ['at - bt²/2 + c', 'c + (a - 0.5bt)t'], 'k*(t^2 - b^2)/2': ['kt²/2 - kb²/2', '(kb + kt)/2*(t - b)', 'k(t-b)(t+b)/2'], 'a - 2*c*t': ['a − 2ct', '-2ct + a'], 'a*t - c*t^2': ['t(a - ct)', 'at - 2ct²/2', 't(a + (a - 2ct))/2'] };
+  const ALT = { 'a - 2*b*t': ['a − 2bt', '-2bt + a', 'a - b*t*2'], k: ['k*1', 'kt/t'], 'u + a*t': ['at + u', 'u + 2at/2'], '2*b*t - 3*k*t^2': ['t(2b - 3kt)', '-3kt^2 + 2bt'], 'm*V': ['Vm', '2mV/2'], '3*k*N^2': ['3kN²', 'k*3*N*N'], '2*pi*r': ['2πr', 'π*2r'], 'a*t - b*t^2/2': ['(a - bt/2)t', 't(a + (a - bt))/2', 'at - 0.5bt²'], 'k*t': ['tk', 'kt'], 'u*t + a*t^2/2': ['(u + (u + at))/2*t', 'ut + 0.5at²'], 'k*t^3/3': ['kt^3/3', '(k/3)t^3'], 'b*t^2/2 - c*t^3/3': ['t^2(b/2 - ct/3)', 'bt²/2 - ct^3/3'], 'f - a*t + b*t^2/2': ['f - (at - bt²/2)', 'f - t(a - bt/2)'], 'c + a*t - b*t^2/2': ['at - bt²/2 + c', 'c + (a - 0.5bt)t'], 'k*(t^2 - b^2)/2': ['kt²/2 - kb²/2', '(kb + kt)/2*(t - b)', 'k(t-b)(t+b)/2'], 'a - 2*c*t': ['a − 2ct', '-2ct + a'], 'b*t + k*t^2/2': ['t(b + kt/2)', 'bt + 0.5kt²', 't(b + (b + kt))/2'] };
   if (forms.size !== 15) bad('15 formulas', `${forms.size}`);
   for (const p of all) { if (!ALT[p.expr]) bad('no other forms listed for ' + p.expr, ''); for (const x of [p.expr, ...ALT[p.expr] || []]) { checks++; if (!right(x, p)) bad(`right formula refused: ${x} for ${p.expr}`, p.ctx); } for (const [x, m] of p.traps) { traps++; if (right(x, p)) bad(`wrong formula accepted: ${x} for ${p.expr} · ${m}`, p.ctx); } } }
 

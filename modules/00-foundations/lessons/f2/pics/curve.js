@@ -27,17 +27,17 @@ const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${
     + G(`${L(a[0], a[1], a[0], b[1], 'gh')}${L(a[0], b[1], b[0], b[1], 'gh')}${now(T(a[0] + 8, b[1] - 8, '? kg', 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, '? s', 'n b', 'middle'))}${done(T(a[0] + 8, b[1] - 8, `${f(F.dL, 2)} kg`, 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, `${F.rb - F.ra} s`, 'n b', 'middle'))}`, 2),
     { done: `Between the two readings the fuel falls ${f(F.dL, 2)} kg in ${F.rb - F.ra} s: ${f(F.Wto, 3)} kg/s.` }); }
 
-/* step 5 · the curve turned over: fuel left falls, fuel burned rises as steeply. 2: it turns. 4: the straight take-off.
-   5: the bending climb. */
+/* step 5 · the curve turned over: fuel left falls, fuel burned rises as steeply. 1: it turns. 2: the straight take-off.
+   3: the bending climb. */
 { const p = plot({ x0: 34, y0: 210, w: 392, h: 176, xm: F.tC, ym: F.burned(F.tC) }), mid = r1(p.Y(F.burned(F.tC) / 2)), xt = p.X(F.A.T_TO);
   const line = `<path d="${p.path(F.burned, 0, F.A.T_TO, 2)}${p.path(F.burned, F.A.T_TO, F.tC, 60).replace(/^M/, 'L')}"`;
   P.flip = svg(W, 248, `Fuel left falls through take-off and climb. Turned over, the same curve is fuel burned, rising from 0 to ${f(F.burned(F.tC))} kg: a straight line in the take-off run, then a curve that bends over in the climb.`,
-    `${mark(4, 5)}${p.axes}${p.xt(F.tC, `${F.tC / 60} min`, 'end')}
-    <g class="gl">${line} class="gh" transform="translate(0 ${2 * mid}) scale(1 -1)"/>${T(146, 172, 'fuel left', 'k')}</g>
-    <g class="turn">${line} class="cv"/></g>${G(`<g class="nm">${T(252, 58, 'fuel burned', 'n b', 'end')}</g>`, 2, 2, ' class="s2"')}`
-    + G(`<path d="${p.path(F.burned, 0, F.A.T_TO, 2)}" class="cv" style="stroke-width:7"/><g class="w4">${T(xt + 16, 199, 'take-off: straight', 'n')}</g>`, 4)
-    + G(`<path d="${p.path(F.burned, F.A.T_TO, F.tC, 60)}" class="cv" style="stroke-width:6"/>${T(290, 112, 'climb: it bends', 'n')}`, 5),
-    { css: `svg.f2p .turn{transform-box:view-box;transform-origin:0 ${mid}px;transform:scaleY(-1);transition:transform 1.6s cubic-bezier(.5,0,.2,1)}svg.f2p:has(.s2.at) .turn{transform:none}svg.f2p .nm{opacity:0}svg.f2p:has(.s2.at) .nm{opacity:1;transition:opacity .4s 1.2s}svg.f2p .gl{opacity:0}svg.f2p:has(.s2.at) .gl{opacity:.75}svg.f2p:has(.s4.at) .gl text,svg.f2p:has(.s5.at) .w4{opacity:0;transition:opacity .4s}` }); }
+    `${mark(1, 2, 3)}${p.axes}${p.xt(F.tC, `${F.tC / 60} min`, 'end')}
+    <g class="gl">${line} class="gh" transform="translate(0 ${2 * mid}) scale(1 -1)"/></g><g data-hi="0">${T(146, 172, 'fuel left', 'k')}</g>
+    <g class="turn">${line} class="cv"/></g>${G(`<g class="nm">${T(252, 58, 'fuel burned', 'n b', 'end')}</g>`, 1, 1)}`
+    + G(`<path d="${p.path(F.burned, 0, F.A.T_TO, 2)}" class="cv" style="stroke-width:7"/><g class="w4">${T(xt + 16, 199, 'take-off: straight', 'n')}</g>`, 2)
+    + G(`<path d="${p.path(F.burned, F.A.T_TO, F.tC, 60)}" class="cv" style="stroke-width:6"/>${T(290, 112, 'climb: it bends', 'n')}`, 3),
+    { css: `svg.f2p .turn{transform-box:view-box;transform-origin:0 ${mid}px;transform:scaleY(-1);transition:transform 1.6s cubic-bezier(.5,0,.2,1)}svg.f2p:has(.s1.at) .turn{transform:none}svg.f2p .nm{opacity:0}svg.f2p:has(.s1.at) .nm{opacity:1;transition:opacity .4s 1.2s}svg.f2p .gl{opacity:0}svg.f2p:has(.s1.at) .gl{opacity:.75}svg.f2p:has(.s3.at) .w4{opacity:0;transition:opacity .4s}` }); }
 
 /* step 6 · the heart of the unit: the average over a shorter and shorter interval, and the line that settles on the tangent.
    One number drives it all: --d, the seconds between the two points. The second point rides the true curve
@@ -47,12 +47,12 @@ const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${
   const back = 190 * p.kx, fwd = 900 * p.kx, end = avg => [px + fwd, py - avg * 900 * p.ky], trace = (d, n) => { const [x, y] = end(F.chord(d)); return `<g data-at="${n}">${L(px, py, x, y, 'ch', ' style="opacity:.45"')}</g>`; };
   const row = (i, a, v, at) => G(`${T(264, 26 + 27 * i, a, 'k')}${T(436, 26 + 27 * i, v, 'm', 'end')}`, at, at), min = s => `${s / 60} min`;
   P.chord = svg(W, 226, `Fuel burned in the climb, with a line through the point at ${t0 / 60} minutes and a later point. As the time between them shrinks from ${d1 / 60} minutes to ${d2 / 60} and then ${d3 / 60}, the average rises from ${f(F.AV[0], 3)} to ${f(F.AV[1], 3)} and ${f(F.AV[2], 3)} kg/s, and the line settles on the tangent, slope ${f(F.wP, 3)} kg/s.`,
-    `${mark(1, 2, 3, 5)}${p.axes}${p.xt(t0, `${t0 / 60} min`)}${T(22, 16, 'kg burned', 'k')}
+    `${mark(1, 2, 3, 5)}${p.axes}${L(px, 196, px, 202, 'ax')}${T(px - 40, 222, `${t0 / 60} min into the climb`, 'k')}${T(22, 16, 'kg burned', 'k')}
     <path d="${p.path(F.climb, 0, 1240, 80)}" class="cv" style="stroke:var(--tri-2,var(--ink-2));stroke-width:5"/>`
     + trace(d1, 2) + trace(d2, 3) + trace(d3, 5)
     + `<g class="sec"><g class="ang"><line x1="${r1(px - back)}" y1="${py}" x2="${r1(px + fwd)}" y2="${py}" class="tg" vector-effect="non-scaling-stroke"/></g>${`<g class="Q">${dot(px, py, 7)}</g>`}</g>`
     + G(dot(px, py, 7), 0, 0)
-    + G(T(264, 26, 'averaged over', 'k'), 1, null)
+    + G(T(264, 26, 'over', 'k') + T(436, 26, 'kg/s', 'k', 'end'), 1, null)
     + row(1, min(d1), f(F.AV[0], 3), 1) + row(2, min(d2), f(F.AV[1], 3), 2) + row(3, min(d3), f(F.AV[2], 3), 3)
     + G(`${T(264, 146, `at ${t0 / 60} min`, 'n b')}${T(436, 146, f(F.wP, 3), 'm b', 'end')}${T(146, 180, 'the tangent', 'n b')}<path d="M140 172L${r1(px + 40)} ${r1(py - 40 * F.wP * p.ky / p.kx + 8)}" class="ln" marker-end="url(#f2ah)"/>`, 5),
     { css: `@property --f2d{syntax:'&lt;number>';inherits:true;initial-value:0}svg.f2p .sec{--f2d:${d1};opacity:0;transition:--f2d 1.7s cubic-bezier(.5,0,.2,1),opacity .4s}svg.f2p:has(.s1.at) .sec{opacity:1}svg.f2p:has(.s2.at) .sec{--f2d:${d2}}svg.f2p:has(.s3.at) .sec{--f2d:${d3}}svg.f2p:has(.s5.at) .sec{--f2d:0}
@@ -70,23 +70,26 @@ svg.f2p .Q{transform:translate(calc(var(--f2d) * ${p.kx.toFixed(5)}px),calc(-${p
     + G(`${T(220, 92, '× 10', 'n b', 'middle')}<path d="M200 108H240" class="ln" marker-end="url(#f2ah)"/>${lens(342, F.LENS[1], 'f2l2')}${T(342, 236, `± ${F.LENS[1]} s`, 'k', 'middle')}`, 1, 2)
     + G(`${L(342, 108, 380, 108, 'gh')}${L(380, 108, 380, 70, 'gh')}${T(367, 133, 'dt', 'n b', 'middle')}${T(386, 98, 'dm', 'n b')}`, 4)); }
 
-/* step 8 · why the slope of t² is 2t: a square t by t grows by h on two sides. 1: the square. 2: t grows by h: two strips
-   and a corner. 4: over h, two sides of length t are left. 5: the slopes the practice needs: t², t³, t itself, a plain number. */
-{ const s = 150, h = 26, x = 40, y = 52;
-  P.square = svg(W, 270, 'A square with sides t. When t grows by a small h, the square gains two strips, each t by h, and a tiny corner, h by h. Divided by h, that is 2t + h; as h shrinks, 2t is left. In the same way the slope of t³ is 3t², the slope of t is 1, and the slope of a plain number is 0.',
+/* step 8 · why the slope of t² is 2t: a square t by t grows by a small step Δt on two sides. 1: the square. 2, 3: two strips and a
+   corner. 4: divided by the step, two sides of length t are left and the corner goes. 5: the rule. 6, 7: a number in front, and
+   at. 8: added up, the two terms the next step asks for. */
+{ const s = 150, h = 26, x = 40, y = 52, row = (i, a, v, at) => G(`${T(244, 62 + 36 * i, a, 'n')}${T(330, 62 + 36 * i, '→ ' + v, 'n b')}`, at, at);
+  P.square = svg(W, 270, 'A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Divided by the step, that is 2t plus the step itself; as the step shrinks, 2t is left. In the same way the slope of t³ is 3t². A number in front stays: the slope of ct² is 2ct, and the slope of at is a. A plain number never changes, so its slope is 0.',
     G(`<rect x="${x}" y="${y + h}" width="${s}" height="${s}" class="box"/>${T(x + s / 2, y + h + s / 2 + 7, 't × t', 'n', 'middle')}${T(x + s / 2, y + h + s + 26, 't', 'n b', 'middle')}${T(x - 12, y + h + s / 2 + 6, 't', 'n b', 'end')}`, 1)
-    + G(`<rect x="${x}" y="${y - 4}" width="${s}" height="${h}" class="ar"/><rect x="${x + s + 4}" y="${y + h}" width="${h}" height="${s}" class="ar"/><rect x="${x + s + 4}" y="${y - 4}" width="${h}" height="${h}" class="ar2"/>${T(x + s + 4 + h / 2, y + h + s + 26, 'h', 'n b', 'middle')}`, 2)
-    + `${mark(5)}<g class="w3">` + G(`${T(244, 62, 'it gains', 'k')}${T(244, 90, 'th + th + h²', 'n')}`, 3)
-    + G(`${T(244, 132, 'divided by h', 'k')}${T(244, 160, '2t + h → 2t', 'n b')}`, 4) + '</g>'
-    + G(['t² → 2t', 't³ → 3t²', 't → 1', 'a number → 0'].map((s, i) => T(244, 98 + 36 * i, s, 'n b')).join(''), 5), { css: 'svg.f2p:has(.s5.at) .w3{opacity:0;transition:opacity .4s}' }); }
+    + G(T(x + s + 4 + h / 2, y + h + s + 26, 'Δt', 'n b', 'middle'), 2) + G(`<rect x="${x}" y="${y - 4}" width="${s}" height="${h}" class="ar"/><rect x="${x + s + 4}" y="${y + h}" width="${h}" height="${s}" class="ar"/><g class="cor"><rect x="${x + s + 4}" y="${y - 4}" width="${h}" height="${h}" class="ar2"/></g>`, 3)
+    + `${mark(4, 5)}<g class="w3">` + G(`${T(244, 62, 'it gains', 'k')}${T(244, 90, '2 strips, t × Δt', 'n')}`, 3)
+    + G(`${T(244, 132, 'divided by Δt', 'k')}${T(244, 160, '2t + Δt → 2t', 'n b')}`, 4) + '</g>'
+    + row(0, 't²', '2t', 5) + row(1, 't³', '3t²', 5) + row(2, 'ct²', '2ct', 6) + row(3, 'at', 'a', 7) + row(4, 'number', '0', 8),
+    { css: 'svg.f2p:has(.s5.at) .w3{opacity:0;transition:opacity .4s}svg.f2p .cor{transform-box:fill-box;transform-origin:0 100%;transition:transform 1.2s,opacity 1.2s}svg.f2p:has(.s4.at) .cor{transform:scale(.15);opacity:0}' }); }
 
 /* step 9 · the climb's formula: a t would be a steady flow, a straight line; c t² is what the falling flow takes off.
    Answered: the slope at 5 minutes, the number the chords closed in on. */
 { const p = plot({ x0: 30, y0: 222, w: 396, h: 200, xm: 1240, ym: 2480 }), t = 1100, x = p.X(t), px = p.X(F.P0), py = p.Y(F.climb(F.P0)), g = 230;
-  P.law = svg(W, 260, 'Fuel burned in the climb is a times t, a straight line, minus c times t squared, the growing gap below it. What is its slope?',
-    `${p.axes}${p.xt(F.P0, `${F.P0 / 60} min`)}${p.xt(1200, '20 min')}`
+  P.law = svg(W, 260, 'Fuel burned in the climb is a times t, a straight line, minus c times t squared, the growing gap below it. a is ' + f(F.A.A, 1) + ' kg/s and c is ' + f(F.c, 6) + ' kg/s². Time counts from the start of the climb. What is the slope?',
+    `${p.axes}${p.xt(F.P0, `${F.P0 / 60} min`)}${p.xt(1200, '20 min into the climb', 'end')}`
     + G(`<path d="${p.path(F.climb, 0, 1240, 80)}" class="cv"/>`, 0)
+    + G(`${T(436, 168, `a = ${f(F.A.A, 1)} kg/s`, 'n', 'end')}${T(436, 196, `c = ${f(F.c, 6)} kg/s²`, 'n', 'end')}`, 1)
     + G(`${L(p.X(0), p.Y(0), p.X(1240), p.Y(F.A.A * 1240), 'gh')}${T(250, 78, 'at', 'n b')}${L(x, p.Y(F.A.A * t) + 4, x, p.Y(F.climb(t)) - 5, 'ln', ' marker-start="url(#f2ah)" marker-end="url(#f2ah)"')}${T(x + 10, 76, 'ct²', 'n b')}`, 0)
-    + done(`${L(px - g * p.kx, py + g * F.wP * p.ky, px + g * p.kx, py - g * F.wP * p.ky, 'tg', ' style="stroke-width:6"')}${dot(px, py)}${T(p.X(560), 176, 'dm/dt = a − 2ct', 'n b')}`),
+    + done(`${L(px - g * p.kx, py + g * F.wP * p.ky, px + g * p.kx, py - g * F.wP * p.ky, 'tg', ' style="stroke-width:6"')}${dot(px, py)}${T(p.X(0) + 14, 40, 'dm/dt = a − 2ct', 'n b')}`),
     { done: `The slope of m = at − ct² is a − 2ct: at 5 minutes, ${f(F.wP, 3)} kg/s, the tangent's slope.` }); }
 })();

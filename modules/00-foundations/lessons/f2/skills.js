@@ -4,8 +4,7 @@
    Every draw is built from rounded givens, so the working shown reproduces its result; test/skills.mjs works each one by every
    taught route, from the numbers as printed; ESN 011 is one machine of many.
    gen(r, o): o.first gives the Watch-like problem, used for the worked and guided items.
-   f2.derive: m 'sub' = differentiate, m 'alg' = integrate. The shared method lines exist only for solve / sub / alg
-   (kit/lesson/practice.js); LOG.md asks for lines of their own (f2-KCR-1). */
+   f2.derive: m 'diff' = differentiate, m 'int' = integrate, each with its own method lines (method, methodMiss: kit/lesson/practice.js). */
 (function () {
 'use strict';
 const K = window.JetSkillsRT;
@@ -20,7 +19,8 @@ const rnd = (v, q) => Math.round(v / q) * q;
 const fig3 = v => 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2), clear = (traps, v, tol) => (traps || []).every(([t]) => Math.abs(t - v) > 2 * tol && Math.abs(+t.toPrecision(3) - v) > 1.5 * tol);
 /* Rounding on the way is never punished: three products kept to 3 figures move an answer by at most 1.5 % (TOL). A variant that
    subtracts two large numbers can lose more: TOL2, and a draw whose own 3-figure working (rough) would still miss is redrawn. */
-const TOL = 0.015, TOL2 = 0.02, three = v => +v.toPrecision(3);
+/* TOLG: values read off a graph. The points to read stand where grid lines cross, the two on a sloping line at least three squares apart in height; misreading a height by a tenth of a square still passes. */
+const TOL = 0.015, TOL2 = 0.02, TOLG = 0.04, three = v => +v.toPrecision(3);
 const sound = p => (!p.within || (p.ans >= p.within[0] && p.ans <= p.within[1])) && (p.rough || []).every(x => Math.abs(x - p.ans) <= p.tol && Math.abs(three(x) - p.ans) <= p.tol) && clear(p.traps, p.ans, Math.max(p.tol, fig3(p.ans))) && p.steps.slice(0, -1).every(s => clear(s.traps, s.v, s.tol || 0.01 * Math.abs(s.v)));
 /* The working a learner reads must give the result it shows. A line that uses an in-between value has show and work as functions of
    q, the way that value is written: 4 figures, or as many more as the line needs for its own printed result, at most 6; a draw that needs more is redrawn. */
@@ -33,7 +33,7 @@ const an = (r, o, list) => (o && o.first ? list[0] : pick(r, list));
 /* ---------- 1 · average rate from two readings ---------- */
 S['f2.rate'] = {
   title: 'Average rate from two readings', unit: 'f2', back: BACK,
-  gen: drawn('f2.rate', ['fuel', 'spool', 'heat', 'climb', 'oil'], (k, r, o) => {
+  gen: drawn('f2.rate', ['fuel', 'spool', 'oil'], (k, r, o) => {
     if (k === 'fuel') {
       const m = an(r, o, [{ what: 'One engine of an airliner in cruise', lo: 0.48, hi: 0.95, q: 1, m0: [9000, 26000] }, { what: 'A turboprop engine in cruise', lo: 0.08, hi: 0.15, q: 0.5, m0: [900, 2400] }, { what: 'A helicopter engine in forward flight', lo: 0.06, hi: 0.14, q: 0.5, m0: [500, 1000] }, { what: 'A business-jet engine in cruise', lo: 0.07, hi: 0.2, q: 0.5, m0: [1200, 3000] }]);
       const t1 = span(r, 5, 30, 1), dt = span(r, 20, 60, 1), t2 = t1 + dt, M1 = span(r, m.m0[0], m.m0[1], 5), dM = rnd(span(r, m.lo, m.hi, 0.001) * dt * 60, m.q), M2 = M1 - dM, s = dt * 60, w = dM / s;
@@ -54,31 +54,9 @@ S['f2.rate'] = {
         givens: [['first speed', N1, 'rpm', sig(N1, 6)], ['last speed', N2, 'rpm', sig(N2, 6)], ['time', dt, 's']],
         steps: [{ label: 'Speed gained', show: `${sig(N2, 6)} rpm − ${sig(N1, 6)} rpm`, v: dN, unit: 'rpm' }, { label: 'Average rate', show: `${sig(dN)} rpm ÷ ${sig(dt)} s`, v: a, unit: 'rpm/s', traps: [[dN * dt, 'Divide by the time: rpm ÷ s = rpm/s.']] }],
         ask: 'Average rate', ans: a, unit: 'rpm/s', tol: rel(a, TOL),
-        traps: [[N2 / dt, 'It was already turning: use the speed gained, not the last speed.'], [dN * dt, 'Divide by the time: rpm ÷ s = rpm/s.'], [dt / dN, 'Wrong way up: rpm on top, seconds underneath.'], [dN / dt / 60, 'No factor of 60 here: the speed stays in rpm and the time is in seconds.']],
+        traps: [[N2 / dt, 'It was already turning: use the speed gained, not the last speed.'], [dN * dt, 'Divide by the time: rpm ÷ s = rpm/s.'], [dt / dN, 'Far too small. rpm goes on top, seconds underneath: rpm ÷ s.'], [dN / dt / 60, 'No factor of 60 here: the speed stays in rpm and the time is in seconds.']],
         hints: ['Rate = change in speed ÷ time taken.', 'rpm ÷ s = rpm/s: the speed gained each second.'],
         sense: 'An airliner engine’s core gains about 375 to 1,250 rpm each second, and small rotors gain 1,500 or more. A big power-station rotor gains only about 3 to 12.' };
-    }
-    if (k === 'heat') {
-      const m = pick(r, [{ what: 'A turbine blade during engine start', a: [20, 60], d: [380, 620], t: [15, 45] }, { what: 'A turbine disc’s rim after take-off power is set', a: [250, 320], d: [180, 310], t: [60, 180] }, { what: 'A combustor liner when the fuel lights', a: [80, 200], d: [400, 650], t: [4, 12] }, { what: 'A car’s brake disc in a hard stop', a: [30, 90], d: [180, 350], t: [3, 7] }]);
-      const A = span(r, m.a[0], m.a[1], 1), d = span(r, m.d[0], m.d[1], 1), B = A + d, dt = span(r, m.t[0], m.t[1], m.t[1] < 20 ? 0.1 : 1), w = d / dt;
-      return { ctx: `${m.what}: the metal goes from ${A} °C to ${B} °C in ${sig(dt)} s. How fast does it warm up, on average, in K/s? (A rise of 1 °C is a rise of 1 K.)`,
-        givens: [['first temperature', A, '°C'], ['last temperature', B, '°C'], ['time', dt, 's']],
-        steps: [{ label: 'Temperature rise', show: `${B} °C − ${A} °C`, v: d, unit: 'K' }, { label: 'Average rate', show: `${sig(d)} K ÷ ${sig(dt)} s`, v: w, unit: 'K/s', traps: [[d * dt, 'Divide by the time: K ÷ s = K/s.']] }],
-        ask: 'Warming rate', ans: w, unit: 'K/s', tol: rel(w, TOL),
-        traps: [[B / dt, 'It was already warm: use the rise, not the last temperature.'], [(d + 273.15) / dt, 'A rise is the same number in K and in °C. Do not add 273.'], [d * dt, 'Divide by the time: K ÷ s = K/s.'], [dt / d, 'Wrong way up: kelvin on top, seconds underneath.']],
-        hints: ['Rate = temperature rise ÷ time taken.', 'A rise of 1 °C is a rise of 1 K, so the answer is in K/s.'],
-        sense: 'A turbine disc’s rim warms by about 1 to 5 K each second; a blade, a liner or a brake disc by about 8 to 160. In an engine, fast warming uses up the metal’s life.' };
-    }
-    if (k === 'climb') {
-      const m = pick(r, [{ what: 'An airliner', a: [600, 2400], v: [9.1, 15.9], s: '9 to 16' }, { what: 'A light propeller aircraft', a: [150, 900], v: [2.6, 4.9], s: '2.5 to 5' }, { what: 'A business jet', a: [900, 3000], v: [14.1, 21.9], s: '14 to 22' }, { what: 'A helicopter', a: [100, 600], v: [4.1, 7.9], s: '4 to 8' }]);
-      const h1 = span(r, m.a[0], m.a[1], 10), dt = span(r, 2, 9, 0.5), d = rnd(span(r, m.v[0], m.v[1], 0.1) * dt * 60, 10), h2 = h1 + d, s = dt * 60, w = d / s;
-      return { ctx: `${m.what} climbs from ${sig(h1, 5)} m to ${sig(h2, 5)} m in ${sig(dt)} min. What is its average climb rate, in m/s?`,
-        givens: [['first height', h1, 'm', sig(h1, 5)], ['last height', h2, 'm', sig(h2, 5)], ['time', dt, 'min']],
-        steps: [{ label: 'Height gained', show: `${sig(h2, 5)} m − ${sig(h1, 5)} m`, v: d, unit: 'm' }, { label: 'Time', show: `${sig(dt)} min × 60 s/min`, v: s, unit: 's' }, { label: 'Climb rate', show: `${sig(d)} m ÷ ${sig(s)} s`, v: w, unit: 'm/s' }],
-        ask: 'Climb rate', ans: w, unit: 'm/s', tol: rel(w, TOL),
-        traps: [[d / dt, 'That is metres per minute. Divide by the time in seconds.'], [h2 / s, 'It did not start from the ground: use the height gained.'], [s / d, 'Wrong way up: metres on top, seconds underneath.']],
-        hints: ['Rate = height gained ÷ time taken.', 'Turn the minutes into seconds first: × 60 s/min.'],
-        sense: `${m.what} climbs at about ${m.s} m/s.` };
     }
     const m = pick(r, [{ what: 'An airliner engine', a: [16, 24], w: [0.1, 0.35], t: [5, 13] }, { what: 'A turboprop engine', a: [9, 14], w: [0.08, 0.3], t: [4, 9] }, { what: 'A business-jet engine', a: [7, 11], w: [0.05, 0.25], t: [4, 8] }]);
     const A = span(r, m.a[0], m.a[1], 0.1), dt = span(r, m.t[0], m.t[1], 0.5), d = Math.max(0.3, rnd(span(r, m.w[0], m.w[1], 0.01) * dt, 0.1)), B = A - d, w = d / dt;
@@ -95,7 +73,7 @@ S['f2.rate'] = {
 /* ---------- 2 · slope at an instant ---------- */
 S['f2.slope'] = {
   title: 'Slope at an instant with the power rule', unit: 'f2', back: BACK,
-  gen: drawn('f2.slope', ['burn', 'turns', 'runway', 'run-up', 'now'], (k, r, o) => {
+  gen: drawn('f2.slope', ['burn', 'now', 'run-up', 'graph'], (k, r, o) => {
     if (k === 'burn') {
       const m = an(r, o, [{ what: 'An airliner engine in the climb', a: [1.8, 3], T: 1200 }, { what: 'A business-jet engine in the climb', a: [0.35, 0.6], T: 1000 }, { what: 'A fighter engine in a fast climb', a: [2, 3.2], T: 240 }]);
       const a = span(r, m.a[0], m.a[1], 0.01), q = m.T < 500 ? 0.0001 : 0.00001, c = Math.max(3 * q, rnd(a * span(r, 0.18, 0.28, 0.01) / m.T, q)), t = span(r, 0.35 * m.T, 0.8 * m.T, 10), g = 2 * c * t, w = a - g;
@@ -108,28 +86,6 @@ S['f2.slope'] = {
         hints: ['Flow = slope of m. Take the terms one at a time.', 'The slope of t is 1, and the slope of t² is 2t.'],
         sense: `The flow at this moment must be less than ${sig(a)} kg/s, the flow at the start, because the second term takes away.` };
     }
-    if (k === 'turns') {
-      const m = pick(r, [{ what: 'An engine’s core rotor', b: [2, 5], t: [10, 25], q: 0.1 }, { what: 'A turbocharger wheel', b: [250, 600], t: [0.6, 1.6], q: 10 }, { what: 'A helicopter’s main rotor', b: [0.05, 0.12], t: [18, 35], q: 0.005 }, { what: 'A big fan on a test stand', b: [0.8, 2], t: [8, 18], q: 0.05 }]);
-      const b = span(r, m.b[0], m.b[1], m.q), t = span(r, m.t[0], m.t[1], m.t[1] < 3 ? 0.05 : 0.5), n = 2 * b * t, N = n * 60;
-      return { ctx: `${m.what} starts from rest. After t seconds it has made ${sig(b)}t² turns. How fast is it turning at t = ${sig(t)} s, in rpm?`,
-        givens: [['number in front of t²', b, 'rev/s²'], ['time t', t, 's']],
-        steps: [{ label: 'Turns each second', show: `2 × ${sig(b)} rev/s² × ${sig(t)} s`, v: n, unit: 'rev/s', traps: [[b * t, 'The power 2 comes down in front: 2bt.'], [b * t * t, 'That is the number of turns so far. The speed is its slope.']] }, { label: 'Speed', show: q => `${q(n)} rev/s × 60 s/min`, work: q => q(n) * 60, v: N, unit: 'rpm', traps: [[n / 60, 'Multiply: a minute holds 60 seconds, so there are more turns in it.']] }],
-        ask: 'Speed', ans: N, unit: 'rpm', tol: rel(N, TOL),
-        traps: [[n, 'That is turns per second. Multiply by 60 for rpm.'], [N / 2, 'The slope of t² is 2t: the power 2 comes down in front.'], [b * t * t, 'That is the number of turns so far. The speed is its slope.'], [b * t * t * 60, 'Take the slope first: t² becomes 2t.']],
-        hints: ['Turns each second = slope of the turns. The slope of t² is 2t.', 'Then × 60 s/min gives rpm.'],
-        sense: 'Starting from rest with a steady push, the speed now is twice the average speed so far.' };
-    }
-    if (k === 'runway') {
-      const m = pick(r, [{ what: 'An airliner', b: [0.8, 1.2], u: [3, 9], t: [12, 28] }, { what: 'A business jet', b: [1.3, 1.9], u: [3, 9], t: [8, 18] }, { what: 'A light propeller aircraft', b: [0.8, 1.2], u: [2, 5], t: [6, 12] }, { what: 'A fighter with its afterburner lit', b: [2.5, 3.7], u: [4, 10], t: [6, 10] }]);
-      const b = span(r, m.b[0], m.b[1], 0.01), u = span(r, m.u[0], m.u[1], 0.5), t = span(r, m.t[0], m.t[1], 0.5), g = 2 * b * t, v = u + g;
-      return { ctx: `${m.what} rolls on to the runway and accelerates. After t seconds it has covered s = ${sig(u)}t + ${sig(b)}t² metres. How fast is it going at t = ${sig(t)} s?`,
-        givens: [['number in front of t', u, 'm/s'], ['number in front of t²', b, 'm/s²'], ['time t', t, 's']],
-        steps: [{ label: 'Slope of the t² term', show: `2 × ${sig(b)} m/s² × ${sig(t)} s`, v: g, unit: 'm/s', traps: [[b * t, 'The power 2 comes down in front: 2bt.']] }, { label: 'Speed', show: q => `${sig(u)} m/s + ${q(g)} m/s`, work: q => u + q(g), v, unit: 'm/s' }],
-        ask: 'Speed', ans: v, unit: 'm/s', tol: rel(v, TOL),
-        traps: [[u + b * t, 'That is the average speed so far, or a missing 2: the slope of t² is 2t.'], [u * t + b * t * t, 'That is the distance covered. The speed is its slope.'], [g, 'It was already rolling: add the slope of the first term.'], [u * t + g, 'The slope of the first term is only the number in front of t.']],
-        hints: ['Speed = slope of the distance. Take the terms one at a time.', 'The slope of t is 1, and the slope of t² is 2t.'],
-        sense: 'Aircraft leave the ground at about 30 m/s (light aircraft) to 85 m/s (airliners), so a take-off run should give a speed up to about that.' };
-    }
     if (k === 'now') {   // the wrong belief again: the average so far is printed, and is not the rate at this moment
       const m = pick(r, [{ what: 'An airliner engine in the climb', a: [1.8, 3], T: 1200, fuel: 1 }, { what: 'A business-jet engine in the climb', a: [0.35, 0.6], T: 1000, fuel: 1 }, { what: 'An airliner on the runway', a: [3, 9], b: [0.8, 1.2], t: [14, 28] }, { what: 'A light propeller aircraft on the runway', a: [2, 5], b: [0.8, 1.2], t: [6, 12] }]);
       const u = m.fuel ? 'kg/s' : 'm/s', U = m.fuel ? 'kg' : 'm', sg = m.fuel ? -1 : 1, a = span(r, m.a[0], m.a[1], m.fuel ? 0.01 : 0.5), c = m.fuel ? Math.max(0.00003, rnd(a * span(r, 0.2, 0.3, 0.01) / m.T, 0.00001)) : span(r, m.b[0], m.b[1], 0.01), t = m.fuel ? span(r, 0.4 * m.T, 0.8 * m.T, 10) : span(r, m.t[0], m.t[1], 0.5);
@@ -141,6 +97,22 @@ S['f2.slope'] = {
         traps: [[av, 'That is the average so far, not the rate at this moment. Take the slope at t: the slope of t² is 2t, not t.'], [M, `That is the total so far, in ${m.fuel ? 'kilograms' : 'metres'}. The rate is its slope.`], [a - sg * g, `Keep the sign of the second term: it ${m.fuel ? 'takes away' : 'adds'}.`], [g, 'Keep the first term too: its slope is the number in front of t.']],
         hints: ['The question asks for one moment, so you need the slope there. Do you need every number given?', 'The slope of t is 1, and the slope of t² is 2t.'],
         sense: m.fuel ? 'The flow keeps falling, so the flow now is below the average so far.' : 'It keeps speeding up, so its speed now is above the average so far.' };
+    }
+    if (k === 'graph') {
+      /* the line that touches the curve goes through two crossings of the grid, circled: its slope is read, not given. The curve is that line
+         minus (or plus) b((t − t0)/t0)², so it starts at zero and touches the line at t0 */
+      const m = pick(r, [{ what: 'an airliner engine has burned since its climb began', of: 'fuel', y: 400, x: 200, u: 'kg', name: 'fuel burned', ask: 'fuel flow', lo: 0.7, hi: 2.4 }, { what: 'a business-jet engine has burned since its climb began', of: 'fuel', y: 50, x: 100, u: 'kg', name: 'fuel burned', ask: 'fuel flow', lo: 0.2, hi: 0.6 }, { what: 'an airliner has covered on the runway', of: 'distance', y: 200, x: 5, u: 'm', name: 'distance', ask: 'speed', lo: 25, hi: 85, up: 1 }, { what: 'a light aircraft has covered on the runway', of: 'distance', y: 50, x: 2, u: 'm', name: 'distance', ask: 'speed', lo: 10, hi: 32, up: 1 }]);
+      const all = []; for (let i1 = 0; i1 < 4; i1++) for (let i2 = i1 + 2; i2 <= 6; i2++) for (let j1 = 0; j1 < 4; j1++) for (let j2 = j1 + 3; j2 <= 6; j2++) for (let i0 = 2; i0 <= 4; i0++) { const g = (j2 - j1) / (i2 - i1), b = j1 - g * i1, w = g * m.y / m.x, end = g - 2 * b * (6 - i0) / i0 / i0, first = g + 2 * b / i0, top = g * 6 + b - b * ((6 - i0) / i0) ** 2;
+        if (i0 !== i1 && i0 !== i2 && w >= m.lo && w <= m.hi && (m.up ? b < 0 : b > 0) && Math.abs(b) / i0 > 0.18 * g && Math.abs(j2 / i2 - g) > 0.12 * g && Math.abs(b) >= 0.5 && end > 0.1 * g && first >= 0 && top <= 6.6) all.push([i1, i2, j1, j2, i0, b]); }
+      const [i1, i2, j1, j2, i0, b] = pick(r, all), y1 = j1 * m.y, y2 = j2 * m.y, x1 = i1 * m.x, x2 = i2 * m.x, t0 = i0 * m.x, dy = y2 - y1, dx = x2 - x1, w = dy / dx, so = ((j2 - j1) / (i2 - i1) * i0 + b) * m.y, av = so / t0, U = `${m.u}/s`;
+      return { tri: true, graph: { kind: 'slope', x: m.x, y: m.y, unit: m.u, name: m.name, i1, i2, j1, j2, i0, b, read: [y1, y2, x1, x2], says: `The ${m.of} ${m.what}, in ${m.u}, against time in seconds. Grid lines stand every ${m.y} ${m.u} and every ${m.x} s. The curve starts at zero and ${m.up ? 'gets steeper' : 'gets less steep'}. A straight line touches it at ${t0} s. Two circles mark points on that straight line: ${sig(y1)} ${m.u} at ${x1} s, and ${sig(y2)} ${m.u} at ${x2} s.` },
+        ctx: `The curve shows the ${m.of} ${m.what}. The straight line touches it at t = ${t0} s. What is the ${m.ask} at that moment? The two circles stand on the straight line, where grid lines cross.`,
+        givens: [['the moment asked for', t0, 's']],
+        steps: [{ label: 'Rise between the circles', show: `${sig(y2)} ${m.u} − ${sig(y1)} ${m.u}`, v: dy, unit: m.u, tol: rel(dy, TOLG) }, { label: 'Time between the circles', show: `${x2} s − ${x1} s`, v: dx, unit: 's', tol: rel(dx, TOLG) }, { label: m.up ? 'Speed' : 'Fuel flow', show: `${sig(dy)} ${m.u} ÷ ${dx} s`, v: w, unit: U, tol: rel(w, TOLG) }],
+        ask: m.up ? 'Speed' : 'Fuel flow', ans: w, unit: U, tol: rel(w, TOLG),
+        traps: [[av, 'That is the average so far: the curve’s height ÷ the time. For the rate at this moment, use the slope of the straight line that touches it.'], [y2 / x2, 'That divides one reading by its time. Use the rise between the two circles, and the time between them.'], [dx / dy, m.up ? 'Far too small. Metres go on top, seconds underneath: m ÷ s.' : 'Wrong way up: kilograms go on top, seconds underneath.'], [dy, `That is only the rise, in ${m.up ? 'metres' : 'kilograms'}. Divide by the time between the circles.`]],
+        hints: ['The rate at one moment is the slope of the straight line that touches the curve there.', 'Read both circles. Slope = the rise between them ÷ the time between them.'],
+        sense: m.up ? 'The curve gets steeper, so the speed at this moment must be more than the average speed since the start.' : 'The curve gets less steep, so the flow at this moment must be less than the average flow since the start.' };
     }
     const m = pick(r, [{ what: 'An airliner engine’s core accelerates', a: [6500, 8000], d: [3500, 5000], T: [6, 9], q: 10 }, { what: 'A small helicopter engine accelerates', a: [26000, 30000], d: [10000, 14000], T: [3, 6], q: 100 }, { what: 'A turboprop’s gas generator accelerates', a: [20000, 24000], d: [9000, 13000], T: [4, 7], q: 100 }]);
     const N0 = span(r, m.a[0], m.a[1], m.q), T = span(r, m.T[0], m.T[1], 0.5), d = span(r, m.d[0], m.d[1], m.q), b = rnd(3 * d / T / T, 1), c = rnd(2 * b / (3 * T), 2 * b / (3 * T) < 999 ? 0.1 : 1), t = rnd(T * span(r, 0.25, 0.65, 0.05), 0.1), g1 = 2 * b * t, g2 = 3 * c * t * t, w = g1 - g2;
@@ -157,7 +129,7 @@ S['f2.slope'] = {
 /* ---------- 3 · a rate added up as an area ---------- */
 S['f2.area'] = {
   title: 'Add up a rate as an area', unit: 'f2', back: BACK,
-  gen: drawn('f2.area', ['slope', 'steps', 'stop', 'speed'], (k, r, o) => {
+  gen: drawn('f2.area', ['slope', 'steps', 'stop', 'graph'], (k, r, o) => {
     if (k === 'slope') {
       const m = an(r, o, [{ what: 'An airliner engine in the climb: its fuel flow', a: [1.8, 3], f: [0.4, 0.6], t: [900, 1500], q: 0.05, qt: 10, of: 'fuel' }, { what: 'A test-bed engine being throttled back: its fuel flow', a: [0.8, 2.8], f: [0.2, 0.6], t: [20, 90], q: 0.05, qt: 1, of: 'fuel' }, { what: 'A turbine’s cooling air as the engine slows down: its flow', a: [4, 12], f: [0.4, 0.7], t: [8, 40], q: 0.1, qt: 1, of: 'air' }, { what: 'A cooling-water pump being shut down slowly: its flow', a: [20, 90], f: [0.2, 0.6], t: [30, 120], q: 1, qt: 1, of: 'water' }]);
       const A = span(r, m.a[0], m.a[1], m.q), B = Math.max(m.q, rnd(A * span(r, m.f[0], m.f[1], 0.01), m.q)), t = span(r, m.t[0], m.t[1], m.qt), h = (A + B) / 2, M = h * t;
@@ -165,7 +137,7 @@ S['f2.area'] = {
         givens: [['flow at the start', A, 'kg/s'], ['flow at the end', B, 'kg/s'], ['time', t, 's']],
         steps: [{ label: 'Average flow', show: `(${sig(A)} + ${sig(B)}) kg/s ÷ 2`, v: h, unit: 'kg/s', traps: [[A + B, 'Halve the sum: the average is halfway between.']] }, { label: 'Mass', show: q => `${q(h)} kg/s × ${sig(t)} s`, work: q => q(h) * t, v: M, unit: 'kg' }],
         ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, TOL),
-        traps: [[A * t, 'That holds the starting flow all the way. Use the average height.'], [B * t, 'That uses the lowest flow all the way. Use the average height.'], [(A + B) * t, 'Halve it: the average height is the sum of the two ends ÷ 2.'], [(A - B) / 2 * t, 'That is only the triangle on top. Add the rectangle under it.'], [h, 'That is the average flow. Multiply by the time.']],
+        traps: [[A * t, 'That holds the starting flow all the way. Use the average height.'], [B * t, 'That uses the lowest flow all the way. Use the average height.'], [(A + B) * t, 'Halve it: the average height is the sum of the two ends ÷ 2.'], [(A - B) / 2 * t, 'That is only the triangle on top. Add the rectangle under it.'], [h, 'Far too small for a total. The average flow still has to be multiplied by the time.']],
         hints: ['The mass is the area under the flow line. The top slopes in a straight line, so use the average height.', 'Average height = (start + end) ÷ 2. Then kg/s × s = kg.'],
         sense: `The answer lies between two rectangles: ${sig(B)} kg/s all the way (too little) and ${sig(A)} kg/s all the way (too much).` };
     }
@@ -191,15 +163,17 @@ S['f2.area'] = {
         hints: ['Turns = the area under the speed line, which is a triangle.', 'rpm ÷ 60 = turns each second. Then height × time ÷ 2.'],
         sense: 'The answer is half the turns it would make if it kept its full speed for the same time.' };
     }
-    const m = pick(r, [{ what: 'An airliner brakes on the runway', a: [60, 75], b: [8, 15], d: [1.5, 2.6] }, { what: 'A business jet brakes on the runway', a: [48, 60], b: [6, 12], d: [1.8, 3] }, { what: 'A high-speed train slows down', a: [70, 85], b: [25, 45], d: [0.55, 0.9] }, { what: 'A light aircraft brakes on the runway', a: [26, 32], b: [4, 9], d: [1.2, 1.9] }]);
-    const A = span(r, m.a[0], m.a[1], 1), B = span(r, m.b[0], m.b[1], 1), t = Math.round((A - B) / span(r, m.d[0], m.d[1], 0.05)), h = (A + B) / 2, D = h * t;
-    return { ctx: `${m.what}. Its speed falls in a straight line from ${A} m/s to ${B} m/s in ${t} s. How far does it travel in that time?`,
-      givens: [['speed at the start', A, 'm/s'], ['speed at the end', B, 'm/s'], ['time', t, 's']],
-      steps: [{ label: 'Average speed', show: `(${A} + ${B}) m/s ÷ 2`, v: h, unit: 'm/s' }, { label: 'Distance', show: `${sig(h)} m/s × ${t} s`, v: D, unit: 'm' }],
-      ask: 'Distance', ans: D, unit: 'm', tol: rel(D, TOL),
-      traps: [[A * t, 'That holds the starting speed all the way. Use the average speed.'], [(A - B) / 2 * t, 'That is only the triangle on top. Add the rectangle under it.'], [(A + B) * t, 'Halve it: the average is the sum of the two ends ÷ 2.'], [A * t / 2, 'It does not stop: the line ends above zero, so the area is more than a triangle.']],
-      hints: ['Distance = the area under the speed line. The top is straight, so use the average height.', 'Average speed = (start + end) ÷ 2. Then m/s × s = m.'],
-      sense: `At ${A} m/s all the way it would cover ${sig(A * t)} m, so the answer must be less than that and more than half of it.` };
+    /* a level line, then a straight fall, every corner where grid lines cross: the learner reads three heights and times off the graph */
+    const m = pick(r, [{ what: 'a jet engine on a test stand', of: 'fuel', y: 0.5, x: 10 }, { what: 'a business-jet engine on a test stand', of: 'fuel', y: 0.1, x: 20 }, { what: 'a cooling-water pump', of: 'water', y: 10, x: 5 }, { what: 'a fuel truck’s pump', of: 'fuel', y: 5, x: 20 }]);
+    const j1 = span(r, 4, 6, 1), j2 = span(r, 1, j1 - 2, 1), i1 = span(r, 1, 3, 1), i2 = span(r, i1 + 2, 6, 1), A = rnd(j1 * m.y, 0.01), B = rnd(j2 * m.y, 0.01), t1 = i1 * m.x, t2 = i2 * m.x, dt = t2 - t1, m1 = A * t1, m2 = (A + B) / 2 * dt, M = m1 + m2;
+    return { tri: true, graph: { kind: 'area', x: m.x, y: m.y, unit: 'kg/s', name: 'flow', i1, i2, j1, j2, read: [A, B, t1, t2], says: `The flow of ${m.of} from ${m.what}, in kg/s, against time in seconds. Grid lines stand every ${sig(m.y)} kg/s and every ${m.x} s. The line is level at ${sig(A)} kg/s from 0 to ${t1} s. Then it falls in a straight line to ${sig(B)} kg/s at ${t2} s, where the graph ends.` },
+      ctx: `The graph shows the flow of ${m.of} from ${m.what}: level at first, then falling in a straight line. Read the graph at its corners. How much ${m.of} flows in the whole time shown?`,
+      givens: [],
+      steps: [{ label: 'Level part', show: `${sig(A)} kg/s × ${t1} s`, v: m1, unit: 'kg', tol: rel(m1, TOLG) }, { label: 'Falling part', show: `(${sig(A)} + ${sig(B)}) kg/s ÷ 2 × ${dt} s`, v: m2, unit: 'kg', tol: rel(m2, TOLG), traps: [[(A + B) / 2 * t2, 'The fall starts at the end of the level part. Use only the time the fall takes.'], [(A + B) * dt, 'Halve the sum: the average is halfway between.']] }, { label: 'Mass', show: q => `${q(m1)} kg + ${q(m2)} kg`, work: q => q(m1) + q(m2), v: M, unit: 'kg', tol: rel(M, TOLG) }],
+      ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, TOLG),
+      traps: [[A * t2, 'That holds the first flow all the way. The flow falls in the second part: use its average height there.'], [(A + B) / 2 * t2, 'The average height fits only the falling part. The level part is a rectangle of its own.'], [m1, 'That is the level part only. Add the area under the falling part.'], [m2, 'That is the falling part only. Add the rectangle under the level part.'], [m1 + (A + B) / 2 * t2, 'The fall starts at the end of the level part. Use only the time the fall takes.'], [m1 + (A - B) / 2 * dt, 'Under the falling line there is a rectangle too, down to zero flow. Use the average height of the two ends.']],
+      hints: ['Mass = area under the line. Cut it at the corner: a rectangle, then a shape with a sloping top.', 'Read the height and the time at each corner. For the sloping part: average height × the time it takes.'],
+      sense: `The answer must be less than the first height held for the whole time, and more than the last height held for the whole time.` };
   })
 };
 
@@ -261,13 +235,13 @@ S['f2.chain'] = {
   gen: drawn('f2.chain', ['km', 'air', 'tip', 'grow'], (k, r, o) => {
     if (k === 'km') {
       const m = an(r, o, [{ what: 'An airliner engine in cruise', w: [0.5, 1.1], v: [225, 252], q: 0.001 }, { what: 'A turboprop engine in cruise', w: [0.08, 0.16], v: [125, 170], q: 0.001 }, { what: 'A helicopter engine in forward flight', w: [0.06, 0.14], v: [55, 80], q: 0.001 }, { what: 'A business-jet engine in cruise', w: [0.07, 0.2], v: [200, 245], q: 0.001 }]);
-      const w = span(r, m.w[0], m.w[1], m.q), v = span(r, m.v[0], m.v[1], 1), s = 1000 / v, y = w * s;
+      const w = span(r, m.w[0], m.w[1], m.q), v = span(r, m.v[0], m.v[1], 1), y = w * (1000 / v);
       return { ctx: `${m.what} burns ${sig(w)} kg/s, and the aircraft flies at ${v} m/s. How much fuel does that engine burn for each kilometre?`,
         givens: [['fuel flow', w, 'kg/s'], ['speed', v, 'm/s'], ['1 km', 1000, 'm']],
-        steps: [{ label: 'Time for 1 km', show: `1,000 m ÷ ${v} m/s`, v: s, unit: 's', traps: [[v / 1000, 'Wrong way up: metres ÷ (m/s) = seconds.']] }, { label: 'Fuel for 1 km', show: q => `${sig(w)} kg/s × ${q(s)} s`, work: q => w * q(s), v: y, unit: 'kg' }],
+        steps: [{ label: 'Fuel for 1 m', show: `${sig(w)} kg/s ÷ ${v} m/s`, v: w / v, unit: 'kg/m', traps: [[v / w, 'Wrong way up: kg/s goes on top, so that the seconds cancel and kg/m is left.'], [w * v, 'Divide by the speed, so that the seconds cancel.']] }, { label: 'Fuel for 1 km', show: q => `${q(w / v)} kg/m × 1,000 m/km`, work: q => q(w / v) * 1000, v: y, unit: 'kg' }],
         ask: 'Fuel per kilometre', ans: y, unit: 'kg/km', tol: rel(y, TOL),
-        traps: [[w / v, 'That is for one metre. Multiply by 1,000 m/km.'], [v / w, 'Wrong way up: that is metres for each kilogram.'], [w * v, 'Divide by the speed, so that the seconds cancel.'], [v / w / 1000, 'Wrong way up: that is kilometres for each kilogram.']],
-        hints: ['kg/s ÷ m/s = kg/m: the seconds cancel. Or find the time for one kilometre first.', 'Then 1 km is 1,000 m.'],
+        traps: [[w / v, 'Far too small for a kilometre. kg/s ÷ m/s gives the fuel for one metre: multiply by 1,000 m/km.'], [v / w, 'Wrong way up: that is metres for each kilogram.'], [w * v, 'Divide by the speed, so that the seconds cancel.'], [v / w / 1000, 'Wrong way up: that is kilometres for each kilogram.']],
+        hints: ['kg/s ÷ m/s = kg/m: the seconds cancel.', 'Then 1 km is 1,000 m.'],
         sense: 'One airliner engine burns about 2 to 5 kg for each kilometre. A small engine burns about 0.3 to 2.5 kg.' };
     }
     if (k === 'air') {
@@ -296,84 +270,103 @@ S['f2.chain'] = {
     const g = span(r, ...m.g), w = span(r, ...m.w), y = g * w, t = span(r, 5, 40, 1), T = y * t / 1000;
     return { ctx: `${m.what} ${m.u} by ${sig(g)} thousandths of a millimetre (µm) for each kelvin. ${m.u === 'grow outwards' ? 'They warm' : 'It warms'} at ${sig(w)} K/s for ${t} s. How much growth is that, in mm?`,
       givens: [['growth for each kelvin', g, 'µm/K'], ['warming rate', w, 'K/s'], ['time', t, 's'], ['1 mm', 1000, 'µm']],
-      steps: [{ label: 'Growth rate', show: `${sig(g)} µm/K × ${sig(w)} K/s`, v: y, unit: 'µm/s', traps: [[g / w, 'Multiply: µm/K × K/s, so the kelvins cancel.']] }, { label: 'Growth', show: q => `${q(y)} µm/s × ${t} s ÷ 1,000 µm/mm`, work: q => q(y) * t / 1000, v: T, unit: 'mm', traps: [[y * t, 'That is in µm. Divide by 1,000 for mm.']] }],
+      steps: [{ label: 'Growth rate', show: `${sig(g)} µm/K × ${sig(w)} K/s`, v: y, unit: 'µm/s', traps: [[g / w, 'Too small. Multiply: µm/K × K/s, so the kelvins cancel.']] }, { label: 'Growth', show: q => `${q(y)} µm/s × ${t} s ÷ 1,000 µm/mm`, work: q => q(y) * t / 1000, v: T, unit: 'mm', traps: [[y * t, 'That is in µm. Divide by 1,000 for mm.']] }],
       ask: 'Growth', ans: T, unit: 'mm', within: [0.1, 4], tol: rel(T, TOL),
-      traps: [[y * t, 'That is in µm. Divide by 1,000 for mm.'], [y / 1000, 'That is the growth in one second. Multiply by the time.'], [g / w * t / 1000, 'Multiply the two rates, so that the kelvins cancel.']],
+      traps: [[y * t, 'That is in µm. Divide by 1,000 for mm.'], [y / 1000, 'That is the growth in one second. Multiply by the time.'], [g / w * t / 1000, 'Too small. Multiply the two rates, so that the kelvins cancel.']],
       hints: ['µm per kelvin × kelvin per second = µm per second.', 'Then × the seconds, and ÷ 1,000 for millimetres.'],
       sense: 'Hot parts grow by tenths of a millimetre up to a few millimetres. The gap at a blade tip is about half a millimetre, so this growth matters.' };
   })
 };
 
 /* ---------- 6 · letters: the power rule both ways ---------- */
+/* the two methods, each with its own m: the line shown with it (method) and the line after a miss that has no name (methodMiss) */
+const DIFF = { m: 'diff', method: 'Method: take the terms one at a time. The power comes down in front, and the new power is one less. A plain number has slope 0.', methodMiss: 'Check it line by line on the scratch pad: write each term, bring its power down in front, and make the new power one less.' };
+const INT = { m: 'int', method: 'Method: take the terms one at a time. The power goes up by one, and you divide by the new power. Then put in the starting value, if there is one.', methodMiss: 'Check it line by line on the scratch pad: write each term, raise its power by one, and divide by the new power. Then ask: is there a starting value?' };
 S['f2.derive'] = {
   title: 'Differentiate and integrate letters', unit: 'f2', kind: 'formula', back: BACK,
   gen(r, o) {
     const t = [5, 60], tip = 'Type t^2 for t², t^3 for t³.';
     return pv('f2.derive', [
-      { m: 'sub', ctx: 'A truck has pumped V = at − bt² litres into a tank after t seconds. Write the flow dV/dt.', ask: 'dV/dt =', expr: 'a - 2*b*t', vars: { a: [20, 60], b: [0.01, 0.1], t },
-        traps: [['a - b*t', 'The power 2 comes down in front: the slope of t² is 2t.'], ['a*t - 2*b*t', 'The slope of at is just a.'], ['a - 2*b*t^2', 'The power goes down by one: t² becomes 2t.'], ['a + 2*b*t', 'Keep the minus sign in front of the b term.'], ['-2*b*t', 'Keep the a: the slope of at is a, not zero.'], ['a - 2*b', 'The slope of t² still has a t in it: 2t.']],
+      { ...DIFF, ctx: 'A truck has pumped V = at − bt² litres into a tank after t seconds. Write the flow dV/dt.', ask: 'dV/dt =', expr: 'a - 2*b*t', vars: { a: [20, 60], b: [0.01, 0.1], t },
+        traps: [['a*t - b*t^2', 'That is the formula you started from. Take its slope: each power goes down by one.'], ['a*t^2/2 - b*t^3/3', 'That goes the other way: it adds up. Here you need the slope, so each power goes down by one.'], ['a - b*t', 'The power 2 comes down in front: the slope of t² is 2t.'], ['a*t - 2*b*t', 'The slope of at is just a.'], ['a - 2*b*t^2', 'The power goes down by one: t² becomes 2t.'], ['a + 2*b*t', 'Keep the minus sign in front of the b term.'], ['-2*b*t', 'Keep the a: the slope of at is a, not zero.'], ['a - 2*b', 'The slope of t² still has a t in it: 2t.']],
         hints: ['Take the terms one at a time. The letters a and b stay in front.'], hints1: ['The slope of at is a. The slope of t² is 2t.'],
         work: ['V = at − bt²', 'Slope of at: a', 'Slope of bt²: b × 2t', 'dV/dt = a − 2bt'], show: 'dV/dt = a − 2bt' },
-      { m: 'sub', easy: true, ctx: 'In steady cruise an engine has burned m = kt kilograms after t seconds. Write the fuel flow dm/dt.', ask: 'dm/dt =', expr: 'k', vars: { k: [0.2, 3], t },
+      { ...DIFF, easy: true, ctx: 'In steady cruise an engine has burned m = kt kilograms after t seconds. Write the fuel flow dm/dt.', ask: 'dm/dt =', expr: 'k', vars: { k: [0.2, 3], t },
         traps: [['k*t', 'That is the fuel burned. Its slope is the number in front of t.'], ['t', 'The slope of t is 1, and the k stays in front.']],
         hints: ['A straight line has one slope: the number in front of t.'], hints1: ['The slope of t is 1. The k stays in front.'],
         work: ['m = kt', 'Slope of t: 1', 'dm/dt = k'], show: 'dm/dt = k' },
-      { m: 'sub', ctx: 'An aircraft already rolling at speed u accelerates along the runway: s = ut + at²/2. Write its speed ds/dt.', ask: 'ds/dt =', expr: 'u + a*t', vars: { u: [2, 12], a: [1.5, 4], t },
-        traps: [['u + a*t/2', 'The slope of t² is 2t, and half of 2t is t.'], ['u + 2*a*t', 'Keep the ÷ 2: a × 2t ÷ 2 = at.'], ['a*t', 'Keep the u: it was already rolling.'], ['u*t + a*t', 'The slope of ut is just u.'], ['u + a', 'The slope of t² is 2t: a t is left.']],
+      { ...DIFF, ctx: 'An aircraft already rolling at speed u accelerates along the runway: s = ut + at²/2. Write its speed ds/dt.', ask: 'ds/dt =', expr: 'u + a*t', vars: { u: [2, 12], a: [1.5, 4], t },
+        traps: [['u*t + a*t^2/2', 'That is the formula you started from. Take its slope: each power goes down by one.'], ['u*t^2/2 + a*t^3/6', 'That goes the other way: it adds up. Here you need the slope, so each power goes down by one.'], ['u + a*t/2', 'The slope of t² is 2t, and half of 2t is t.'], ['u + 2*a*t', 'Keep the ÷ 2: a × 2t ÷ 2 = at.'], ['a*t', 'Keep the u: it was already rolling.'], ['u*t + a*t', 'The slope of ut is just u.'], ['u + a', 'The slope of t² is 2t: a t is left.']],
         hints: ['Take the terms one at a time. The slope of t² is 2t.'], hints1: ['The slope of ut is u. The slope of at²/2 is a × 2t ÷ 2.'],
         work: ['s = ut + at²/2', 'Slope of ut: u', 'Slope of at²/2: a × 2t ÷ 2 = at', 'ds/dt = u + at'], show: 'ds/dt = u + at' },
-      { m: 'sub', ctx: `An engine accelerates: N = c + bt² − kt³, where c is its speed at the start. Write how fast it speeds up, dN/dt. ${tip}`, ask: 'dN/dt =', expr: '2*b*t - 3*k*t^2', vars: { c: [2000, 9000], b: [100, 500], k: [0.5, 5], t: [1, 9] },
-        traps: [['c + 2*b*t - 3*k*t^2', 'The start speed c never changes, so its slope is 0.'], ['b*t - k*t^2', 'The powers come down in front: 2 for t², 3 for t³.'], ['2*b*t - 3*k*t', 'The new power is 2: t³ becomes 3t².'], ['2*b*t + 3*k*t^2', 'Keep the minus sign in front of the k term.'], ['2*b*t - 2*k*t^2', 'For t³ the power that comes down is 3.'], ['2*b*t^2 - 3*k*t^3', 'Each power goes down by one.']],
+      { ...DIFF, ctx: `An engine accelerates: N = c + bt² − kt³, where c is its speed at the start. Write how fast it speeds up, dN/dt. ${tip}`, ask: 'dN/dt =', expr: '2*b*t - 3*k*t^2', vars: { c: [2000, 9000], b: [100, 500], k: [0.5, 5], t: [1, 9] },
+        traps: [['c + b*t^2 - k*t^3', 'That is the formula you started from. Take its slope: each power goes down by one.'], ['c*t + b*t^3/3 - k*t^4/4', 'That goes the other way: it adds up. Here you need the slope, so each power goes down by one.'], ['c + 2*b*t - 3*k*t^2', 'The start speed c never changes, so its slope is 0.'], ['b*t - k*t^2', 'The powers come down in front: 2 for t², 3 for t³.'], ['2*b*t - 3*k*t', 'The new power is 2: t³ becomes 3t².'], ['2*b*t + 3*k*t^2', 'Keep the minus sign in front of the k term.'], ['2*b*t - 2*k*t^2', 'For t³ the power that comes down is 3.'], ['2*b*t^2 - 3*k*t^3', 'Each power goes down by one.']],
         hints: ['A plain number has slope 0. The slope of t³ is 3t².'], hints1: ['Slope of c: 0. Slope of bt²: 2bt. Slope of kt³: 3kt².'],
         work: ['N = c + bt² − kt³', 'Slope of c: 0', 'Slope of bt²: 2bt', 'Slope of kt³: 3kt²', 'dN/dt = 2bt − 3kt²'], show: 'dN/dt = 2bt − 3kt²' },
-      { m: 'sub', ctx: 'The kinetic energy of an aircraft is E = mV²/2, with mass m and speed V. How much energy does each extra m/s cost? Write dE/dV. Here V plays the part that t had.', ask: 'dE/dV =', expr: 'm*V', vars: { m: [1000, 90000], V: [20, 250] },
-        traps: [['m*V/2', 'The slope of V² is 2V, and half of 2V is V.'], ['2*m*V', 'Keep the ÷ 2: m × 2V ÷ 2 = mV.'], ['m*V^2', 'The power goes down by one: V² becomes 2V.'], ['m', 'The slope of V² is 2V: a V is left.']],
+      { ...DIFF, ctx: 'The kinetic energy of an aircraft is E = mV²/2, with mass m and speed V. How much energy does each extra m/s cost? Write dE/dV. Here V plays the part that t had.', ask: 'dE/dV =', expr: 'm*V', vars: { m: [1000, 90000], V: [20, 250] },
+        traps: [['m*V^2/2', 'That is the formula you started from. Take its slope: each power goes down by one.'], ['m*V^3/6', 'That goes the other way: it adds up. Here you need the slope, so each power goes down by one.'], ['m*V/2', 'The slope of V² is 2V, and half of 2V is V.'], ['2*m*V', 'Keep the ÷ 2: m × 2V ÷ 2 = mV.'], ['m*V^2', 'The power goes down by one: V² becomes 2V.'], ['m', 'The slope of V² is 2V: a V is left.']],
         hints: ['m/2 is a number in front: it stays. The slope of V² is 2V.'], hints1: ['m/2 stays in front: m/2 × 2V.'],
         work: ['E = mV²/2', 'Slope of V²: 2V', 'dE/dV = m × 2V ÷ 2', 'dE/dV = mV'], show: 'dE/dV = mV' },
-      { m: 'sub', ctx: 'The power a fan needs grows with the cube of its speed: P = kN³. Write dP/dN, the extra power for each extra rpm. Here N plays the part that t had. Type N^2 for N².', ask: 'dP/dN =', expr: '3*k*N^2', vars: { k: [0.0001, 0.01], N: [500, 3000] },
-        traps: [['k*N^2', 'The power 3 comes down in front.'], ['3*k*N^3', 'The power goes down by one: N³ becomes 3N².'], ['3*k*N', 'The new power is 2: 3N².'], ['2*k*N^2', 'The power that comes down is 3.'], ['3*N^2', 'The k stays in front.']],
+      { ...DIFF, ctx: 'The power a fan needs grows with the cube of its speed: P = kN³. Write dP/dN, the extra power for each extra rpm. Here N plays the part that t had. Type N^2 for N².', ask: 'dP/dN =', expr: '3*k*N^2', vars: { k: [0.0001, 0.01], N: [500, 3000] },
+        traps: [['k*N^3', 'That is the formula you started from. Take its slope: each power goes down by one.'], ['k*N^4/4', 'That goes the other way: it adds up. Here you need the slope, so each power goes down by one.'], ['k*N^2', 'The power 3 comes down in front.'], ['3*k*N^3', 'The power goes down by one: N³ becomes 3N².'], ['3*k*N', 'The new power is 2: 3N².'], ['2*k*N^2', 'The power that comes down is 3.'], ['3*N^2', 'The k stays in front.']],
         hints: ['The slope of t³ is 3t², so the slope of N³ is 3N².'], hints1: ['k stays in front: k × 3N².'],
         work: ['P = kN³', 'Slope of N³: 3N²', 'dP/dN = 3kN²'], show: 'dP/dN = 3kN²' },
-      { m: 'sub', ctx: 'A round duct of radius r has area A = πr². Write dA/dr, the extra area for each extra bit of radius. Here r plays the part that t had.', ask: 'dA/dr =', expr: '2*pi*r', vars: { r: [0.1, 2] },
-        traps: [['pi*r', 'The power 2 comes down in front: 2πr.'], ['2*pi*r^2', 'The power goes down by one: r² becomes 2r.'], ['pi*r^2', 'That is the area itself. Take its slope.'], ['2*r', 'The π stays in front.'], ['2*pi', 'The slope of r² is 2r: an r is left.']],
+      { ...DIFF, ctx: 'A round duct of radius r has area A = πr². Write dA/dr, the extra area for each extra bit of radius. Here r plays the part that t had.', ask: 'dA/dr =', expr: '2*pi*r', vars: { r: [0.1, 2] },
+        traps: [['pi*r^3/3', 'That goes the other way: it adds up. Here you need the slope, so each power goes down by one.'], ['pi*r', 'The power 2 comes down in front: 2πr.'], ['2*pi*r^2', 'The power goes down by one: r² becomes 2r.'], ['pi*r^2', 'That is the area itself. Take its slope.'], ['2*r', 'The π stays in front.'], ['2*pi', 'The slope of r² is 2r: an r is left.']],
         hints: ['π is a number in front: it stays. The slope of r² is 2r.'], hints1: ['π stays in front: π × 2r.'],
         work: ['A = πr²', 'Slope of r²: 2r', 'dA/dr = 2πr'], show: 'dA/dr = 2πr' },
 
-      { m: 'alg', ctx: `In a climb the fuel flow falls: W = a − bt. Write the fuel m burned from time 0 to time t. ${tip}`, ask: 'm =', expr: 'a*t - b*t^2/2', vars: { a: [1, 4], b: [0.0002, 0.01], t: [50, 300] },
-        traps: [['a*t - b*t^2', 'Divide by the new power: the integral of t is t²/2.'], ['a - b*t^2/2', 'The integral of a plain number a is at.'], ['-b', 'That is the slope of W. Here you add W up: integrate.'], ['a*t - 2*b*t^2', 'Divide by the new power, do not multiply.'], ['a*t - b*t/2', 'The power goes up by one: t becomes t²/2.'], ['a*t + b*t^2/2', 'Keep the minus sign in front of the b term.'], ['(a - b*t)*t', 'That holds the last flow all the way. The flow was higher before: integrate each term.']],
+      { ...INT, ctx: `In a climb the fuel flow falls: W = a − bt. Write the fuel m burned from time 0 to time t. ${tip}`, ask: 'm =', expr: 'a*t - b*t^2/2', vars: { a: [1, 4], b: [0.0002, 0.01], t: [50, 300] },
+        traps: [['a - b*t', 'That is the rate itself. Add it up: raise each power by one, and divide by the new power.'], ['a*t - b*t^2', 'Divide by the new power: the integral of t is t²/2.'], ['a - b*t^2/2', 'The integral of a plain number a is at.'], ['-b', 'That is the slope of W. Here you add W up: integrate.'], ['a*t - 2*b*t^2', 'Divide by the new power, do not multiply.'], ['a*t - b*t/2', 'The power goes up by one: t becomes t²/2.'], ['a*t + b*t^2/2', 'Keep the minus sign in front of the b term.'], ['(a - b*t)*t', 'That holds the last flow all the way. The flow was higher before: integrate each term.']],
         hints: ['Add up each term: the power goes up by one, and you divide by the new power.'], hints1: ['The integral of a is at. The integral of t is t²/2.'],
         work: ['W = a − bt', 'Integral of a: at', 'Integral of bt: bt²/2', 'm = at − bt²/2'], show: 'm = at − bt²/2' },
-      { m: 'alg', easy: true, ctx: 'A fuel pump delivers a steady flow of k kilograms per second. Write the mass m delivered from time 0 to time t.', ask: 'm =', expr: 'k*t', vars: { k: [0.1, 5], t },
+      { ...INT, easy: true, ctx: 'A fuel pump delivers a steady flow of k kilograms per second. Write the mass m delivered from time 0 to time t.', ask: 'm =', expr: 'k*t', vars: { k: [0.1, 5], t },
         traps: [['k/t', 'Multiply: kg/s × s = kg.'], ['k', 'That is the flow. Add it up over the time.'], ['k*t^2/2', 'The flow is steady, so the area is a rectangle: k × t.']],
         hints: ['A steady flow makes a rectangle: height × width.'], hints1: ['The integral of a plain number k is kt.'],
         work: ['W = k', 'Integral of k: kt', 'm = kt'], show: 'm = kt' },
-      { m: 'alg', ctx: `An aircraft’s speed is V = u + at. Write the distance s it covers from time 0 to time t. ${tip}`, ask: 's =', expr: 'u*t + a*t^2/2', vars: { u: [2, 40], a: [1, 4], t },
-        traps: [['u*t + a*t^2', 'Divide by the new power: the integral of t is t²/2.'], ['a', 'That is the slope of V. The distance adds V up: integrate.'], ['(u + a*t)*t', 'That holds the last speed all the way. It was slower before: integrate each term.'], ['u + a*t^2/2', 'The integral of a plain number u is ut.'], ['a*t^2/2', 'Keep the u: its integral is ut.']],
+      { ...INT, ctx: `An aircraft’s speed is V = u + at. Write the distance s it covers from time 0 to time t. ${tip}`, ask: 's =', expr: 'u*t + a*t^2/2', vars: { u: [2, 40], a: [1, 4], t },
+        traps: [['u + a*t', 'That is the rate itself. Add it up: raise each power by one, and divide by the new power.'], ['u*t + a*t^2', 'Divide by the new power: the integral of t is t²/2.'], ['a', 'That is the slope of V. The distance adds V up: integrate.'], ['(u + a*t)*t', 'That holds the last speed all the way. It was slower before: integrate each term.'], ['u + a*t^2/2', 'The integral of a plain number u is ut.'], ['a*t^2/2', 'Keep the u: its integral is ut.']],
         hints: ['Distance is the area under the speed. Integrate each term.'], hints1: ['The integral of u is ut. The integral of t is t²/2.'],
         work: ['V = u + at', 'Integral of u: ut', 'Integral of at: at²/2', 's = ut + at²/2'], show: 's = ut + at²/2' },
-      { m: 'alg', ctx: `A pump runs up, and its flow grows as W = kt². Write the mass m it delivers from time 0 to time t. ${tip}`, ask: 'm =', expr: 'k*t^3/3', vars: { k: [0.01, 3], t: [2, 20] },
-        traps: [['k*t^3', 'Divide by the new power, 3.'], ['k*t^3/2', 'The new power is 3, so divide by 3.'], ['2*k*t', 'That is the slope of W. Here you add W up: integrate.'], ['k*t^2/3', 'The power goes up by one: t² becomes t³/3.'], ['3*k*t^3', 'Divide by the new power, do not multiply.']],
+      { ...INT, ctx: `A pump runs up, and its flow grows as W = kt². Write the mass m it delivers from time 0 to time t. ${tip}`, ask: 'm =', expr: 'k*t^3/3', vars: { k: [0.01, 3], t: [2, 20] },
+        traps: [['k*t^2', 'That is the rate itself. Add it up: raise each power by one, and divide by the new power.'], ['k*t^3', 'Divide by the new power, 3.'], ['k*t^3/2', 'The new power is 3, so divide by 3.'], ['2*k*t', 'That is the slope of W. Here you add W up: integrate.'], ['k*t^2/3', 'The power goes up by one: t² becomes t³/3.'], ['3*k*t^3', 'Divide by the new power, do not multiply.']],
         hints: ['The power goes up by one, and you divide by the new power.'], hints1: ['The integral of t² is t³/3. The k stays in front.'],
         work: ['W = kt²', 'Integral of t²: t³/3', 'm = kt³/3'], show: 'm = kt³/3' },
-      { m: 'alg', ctx: `On its take-off run an aircraft’s speed is V = bt − ct², because the push fades. Write the distance s from time 0 to time t. ${tip}`, ask: 's =', expr: 'b*t^2/2 - c*t^3/3', vars: { b: [2, 4], c: [0.01, 0.05], t: [5, 30] },
-        traps: [['b*t^2 - c*t^3', 'Divide each term by its new power: 2 and 3.'], ['b - 2*c*t', 'That is the slope of V. The distance adds V up: integrate.'], ['b*t^2/2 - c*t^3/2', 'The second term’s new power is 3, so divide by 3.'], ['b*t^2/2 + c*t^3/3', 'Keep the minus sign in front of the c term.'], ['b*t/2 - c*t^2/3', 'Each power goes up by one.']],
+      { ...INT, ctx: `On its take-off run an aircraft’s speed is V = bt − ct², because the push fades. Write the distance s from time 0 to time t. ${tip}`, ask: 's =', expr: 'b*t^2/2 - c*t^3/3', vars: { b: [2, 4], c: [0.01, 0.05], t: [5, 30] },
+        traps: [['b*t - c*t^2', 'That is the rate itself. Add it up: raise each power by one, and divide by the new power.'], ['b*t^2 - c*t^3', 'Divide each term by its new power: 2 and 3.'], ['b - 2*c*t', 'That is the slope of V. The distance adds V up: integrate.'], ['b*t^2/2 - c*t^3/2', 'The second term’s new power is 3, so divide by 3.'], ['b*t^2/2 + c*t^3/3', 'Keep the minus sign in front of the c term.'], ['b*t/2 - c*t^2/3', 'Each power goes up by one.']],
         hints: ['Integrate each term: the power goes up by one, then divide by the new power.'], hints1: ['The integral of t is t²/2. The integral of t² is t³/3.'],
         work: ['V = bt − ct²', 'Integral of bt: bt²/2', 'Integral of ct²: ct³/3', 's = bt²/2 − ct³/3'], show: 's = bt²/2 − ct³/3' },
-      { m: 'alg', ctx: `A tank holds f kilograms at time 0. The engine burns W = a − bt each second. Write the fuel left, m, at time t. ${tip}`, ask: 'm =', expr: 'f - a*t + b*t^2/2', vars: { f: [5000, 20000], a: [1, 4], b: [0.001, 0.01], t: [50, 300] },
+      { ...INT, ctx: `A tank holds f kilograms at time 0. The engine burns W = a − bt each second. Write the fuel left, m, at time t. ${tip}`, ask: 'm =', expr: 'f - a*t + b*t^2/2', vars: { f: [5000, 20000], a: [1, 4], b: [0.001, 0.01], t: [50, 300] },
         traps: [['f - a*t - b*t^2/2', 'Take away the whole integral: minus a minus is a plus.'], ['a*t - b*t^2/2', 'That is the fuel burned. The fuel left is f minus that.'], ['f + a*t - b*t^2/2', 'The engine burns fuel, so take the integral away from f.'], ['f - a*t + b*t^2', 'Divide by the new power: the integral of t is t²/2.'], ['-a*t + b*t^2/2', 'Start from what the tank held at time 0: f.']],
         hints: ['Find the fuel burned first. Then take it away from what the tank held at the start.'], hints1: ['Burned: at − bt²/2. Left: f minus all of that.'],
         work: ['Left = f − burned', 'Burned: integral of a − bt = at − bt²/2', 'm = f − (at − bt²/2)', 'm = f − at + bt²/2'], show: 'm = f − at + bt²/2' },
-      { m: 'alg', ctx: `Metal at temperature c warms at a rate that fades: a − bt kelvin each second. Write its temperature T at time t. ${tip}`, ask: 'T =', expr: 'c + a*t - b*t^2/2', vars: { c: [280, 600], a: [5, 20], b: [0.05, 0.5], t: [2, 20] },
+      { ...INT, ctx: `Metal at temperature c warms at a rate that fades: a − bt kelvin each second. Write its temperature T at time t. ${tip}`, ask: 'T =', expr: 'c + a*t - b*t^2/2', vars: { c: [280, 600], a: [5, 20], b: [0.05, 0.5], t: [2, 20] },
         traps: [['a*t - b*t^2/2', 'That is the rise only. Add the temperature it started at, c.'], ['c + a - b*t', 'That adds the rate, not its integral.'], ['c + a*t - b*t^2', 'Divide by the new power: the integral of t is t²/2.'], ['c*t + a*t - b*t^2/2', 'The start temperature c is added once. It is not a rate, so no t.'], ['c - a*t + b*t^2/2', 'The metal warms, so add the rise.']],
         hints: ['The integral of the rate gives the rise. What was the temperature before it rose?'], hints1: ['Rise: at − bt²/2. Then add the start temperature c.'],
         work: ['T = start + rise', 'Rise: integral of a − bt = at − bt²/2', 'T = c + at − bt²/2'], show: 'T = c + at − bt²/2' },
-      { m: 'alg', ctx: `A rotor speeds up from rest: n = kt turns per second. Write the number of turns R it makes between time b and a later time t. ${tip}`, ask: 'R =', expr: 'k*(t^2 - b^2)/2', vars: { k: [1, 9], b: [2, 10], t: [15, 40] },
-        traps: [['k*t^2/2', 'That counts from time 0. Take away the turns made before time b.'], ['k*(t - b)^2/2', 'Square each time first, then subtract.'], ['k*(t^2 - b^2)', 'Divide by the new power: the integral of t is t²/2.'], ['k*(t - b)', 'That is the gain in speed. The turns are its integral.'], ['k*(b^2 - t^2)/2', 'Order: the later time first.']],
+      { ...INT, ctx: `A rotor speeds up from rest: n = kt turns per second. Write the number of turns R it makes between time b and a later time t. ${tip}`, ask: 'R =', expr: 'k*(t^2 - b^2)/2', vars: { k: [1, 9], b: [2, 10], t: [15, 40] },
+        traps: [['k*t', 'That is the rate itself. Add it up: raise each power by one, and divide by the new power.'], ['k*t^2/2', 'That counts from time 0. Take away the turns made before time b.'], ['k*(t - b)^2/2', 'Square each time first, then subtract.'], ['k*(t^2 - b^2)', 'Divide by the new power: the integral of t is t²/2.'], ['k*(t - b)', 'That is the gain in speed. The turns are its integral.'], ['k*(b^2 - t^2)/2', 'Order: the later time first.']],
         hints: ['Integrate, put in the later time, put in the earlier time, and subtract.'], hints1: ['Up to t: kt²/2. Up to b: kb²/2.'],
         work: ['n = kt', 'Integral of kt: kt²/2', 'Up to t: kt²/2. Up to b: kb²/2', 'R = k(t² − b²)/2'], show: 'R = k(t² − b²)/2' }
     ], o);
   }
 };
+
+/* ---------- the graph a problem is read from ----------
+   practice.js draws skill.pic(P) inside the problem whenever P.tri is set, and a unit page shows it on its stage. It is drawn here, not in pics/,
+   because the shared review page loads only this file. Everything to read is on a crossing of the grid; the numbers themselves are only
+   in the description for a reader who can't see the graph. */
+const GW = 440, GH = 330, OX = 80, OY = 272, SX = 54, SY = 38;
+const CSS = 'svg.f2g{display:block;width:100%;height:auto}svg.f2g text{font:18px var(--f-ui);stroke:none;fill:var(--tri-1,var(--ink))}svg.f2g .g{stroke:var(--tri-2,var(--ink-2));stroke-width:1;opacity:.45}svg.f2g .a{stroke:var(--tri-1,var(--ink));stroke-width:2;fill:none}svg.f2g .c{stroke:var(--tri-1,var(--ink));stroke-width:4;fill:none;stroke-linejoin:round;stroke-linecap:round}svg.f2g .t{stroke:var(--tri-1,var(--ink));stroke-width:2.5;stroke-dasharray:9 5;fill:none}svg.f2g .o{fill:var(--stage,var(--surface));stroke:var(--tri-1,var(--ink));stroke-width:3}svg.f2g .d{fill:var(--tri-1,var(--ink));stroke:none}'
+  + ':is(.pic,.u-fig):has(>svg.f2g){container:f2-g/inline-size}@container f2-g (max-width:480px){svg.f2g text{font-size:22.4px}}';
+const graph = P => { const g = P.graph; if (!g) return ''; const X = i => +(OX + i * SX).toFixed(1), Y = j => +(OY - j * SY).toFixed(1), ln = (a, b, c, d, k) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${k}"/>`, t = (x, y, s, a) => `<text x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''}>${s}</text>`, n = v => sig(rnd(v, 0.01), 5);
+  const net = [0, 1, 2, 3, 4, 5, 6].map(i => ln(X(i), Y(0), X(i), Y(6), i ? 'g' : 'a') + ln(X(0), Y(i), X(6), Y(i), i ? 'g' : 'a') + (i % 2 ? '' : t(X(i), OY + 26, n(i * g.x), 'middle')) + (i && i % 2 ? '' : t(OX - 14, Y(i) + 7, n(i * g.y), 'end'))).join('');
+  let body = '';
+  if (g.kind === 'area') body = `<path d="M${X(0)} ${Y(g.j1)}H${X(g.i1)}L${X(g.i2)} ${Y(g.j2)}" class="c"/>${[[0, g.j1], [g.i1, g.j1], [g.i2, g.j2]].map(([i, j]) => `<circle cx="${X(i)}" cy="${Y(j)}" r="6" class="d"/>`).join('')}`;
+  else { const k = (g.j2 - g.j1) / (g.i2 - g.i1), line = i => g.b + k * i, at = Array.from({ length: 61 }, (_, i) => i / 10).map(i => [i, line(i) - g.b * ((i - g.i0) / g.i0) ** 2]).filter(q => q[1] <= 6.3 && q[1] >= -0.001), lo = Math.max(0, -g.b / k), hi = Math.min(6, (6.2 - g.b) / k);
+    body = `<path d="M${at.map(([i, j]) => `${X(i)} ${Y(j)}`).join('L')}" class="c"/>${ln(X(lo), Y(line(lo)), X(hi), Y(line(hi)), 't')}<circle cx="${X(g.i0)}" cy="${Y(line(g.i0))}" r="6" class="d"/>${[[g.i1, g.j1], [g.i2, g.j2]].map(([i, j]) => `<circle cx="${X(i)}" cy="${Y(j)}" r="8" class="o"/>`).join('')}`; }
+  return `<svg class="f2g" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${g.says}"><style>${CSS}</style>${net}${body}${t(6, 26, `${g.name}, ${g.unit}`)}${t(X(6), OY + 52, 'time, s', 'end')}</svg>`; };
+S['f2.slope'].pic = S['f2.area'].pic = graph;
 
 K.add(S);
 })();

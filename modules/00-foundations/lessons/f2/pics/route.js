@@ -25,5 +25,16 @@ P.route = min => { const t = F.trip(min), dry = t.land < 0, ok = t.land >= A.RES
     <circle cx="${r1(tx)}" cy="${r1(ty)}" r="6" class="dot"/><circle cx="${r1(ex)}" cy="${r1(ey)}" r="6" class="dot"/>
     ${T(tx + 10, ty - 8, 'turn', 'n')}${T(428, 182, dry ? `✗ dry ${f(left / 1000)} km from home` : `${ok ? '✓' : '✗'} lands with ${P.kg(t.land)} kg`, 'n b', 'end')}`;
   return svg(440, 348, `Turning back at minute ${min}, ${f(t.D / 1000)} km out with ${f(t.atTurn)} kg left. ${dry ? `The tank runs dry ${f(left / 1000)} km before home.` : `It lands with ${P.kg(t.land)} kg, ${ok ? 'at least' : 'less than'} the ${f(A.RES)} kg reserve.`}`, body); };
+/* before the prediction: the route, the wind and what the task itself tells, with no turn and no landing. The same frame, so nothing
+   jumps when the live flight takes its place */
+P.routeStart = () => { const x = xk(A.D_CL * 1000), [ex, ey] = [p.X(F.tC), p.Y(F.left(F.tC))];
+  return svg(440, 348, `The flight before it turns back. The aircraft flies out over the ocean, and a wind of ${A.WIND} m/s blows the same way. At ${f(F.tC / 60)} min it is ${f(A.D_CL)} km from home. Coming home, it must fly against the wind and land with the ${f(A.RES)} kg reserve. When must it turn?`,
+    `${T(4, 30, 'wind', 'k')}${[60, 150, 250, 350].map(x => `<path d="M${x} 24h46" class="ln" marker-end="url(#f2ah)"/>`).join('')}
+    <rect x="21" y="60" width="13" height="28" rx="2" class="ink post"/>${T(4, 122, 'home', 'n b')}
+    <path d="M34 64H${r1(x)}" class="cv" style="stroke-width:3"/><g transform="translate(${r1(x + 22)} 60)">${plane(.42)}</g><path d="M${r1(x + 62)} 64H384a10 10 0 0 1 0 20H48" class="gh" marker-end="url(#f2ah)"/>
+    ${T(436, 122, 'turn back: when?', 'n b', 'end')}
+    ${p.axes}${T(4, 152, 'fuel left', 'k')}${p.xt(4 * 3600, '4 h')}${p.xt(8 * 3600, '8 h')}
+    ${L(p.X(0), p.Y(A.RES), p.X(11 * 3600), p.Y(A.RES), 'gh')}${T(428, p.Y(A.RES) - 8, 'reserve', 'k', 'end')}
+    <path d="${p.path(s => A.FUEL - F.burned(s), 0, F.tC, 40)}" class="cv"/><circle cx="${r1(ex)}" cy="${r1(ey)}" r="6" class="dot"/>${T(ex + 12, ey + 2, 'climb ends', 'n')}`); };
 function W2(x) { return Math.min(436, Math.max(x + 44, 200)); }
 })();

@@ -37,9 +37,12 @@ const chord = d => (climb(P0 + d) - climb(P0)) / d;    // kg/s: the average over
 const T1 = 300, T2 = 900;                              // s into the climb: the two times of "between two times"
 const LENS = [900, 90];                                // s each side of that moment: the lens, then ten times closer
 const DS = [900, 300, 60], AV = DS.map(chord), wP = A_.A - 2 * c * P0;
-/* chapter 2: areas. n slices of the climb, each as tall as the flow at its start */
-const slices = n => { const h = A_.T_CL / n; let s = 0; for (let i = 0; i < n; i++) s += (A_.A - 2 * c * i * h) * h; return s; };
-const NS = [4, 12, 60], SL = NS.map(slices), tCR = A_.READ - tC, mCR = Wcr * tCR;
+/* chapter 2: areas */
+/* step 12: suppose the flow fell from A to W_END along a curve, steep at first and level at the end (imagined: the climb's own
+   line is straight). Its slices, and the exact area: T × (W_END + (A − W_END)/3) */
+const curve = t => A_.W_END + (A_.A - A_.W_END) * (1 - t / A_.T_CL) ** 2, cut = n => { const h = A_.T_CL / n; let s = 0; for (let i = 0; i < n; i++) s += curve(i * h) * h; return s; };
+const mCV = A_.T_CL * (A_.W_END + (A_.A - A_.W_END) / 3);
+const NS = [4, 12, 60], SL = NS.map(cut), tCR = A_.READ - tC, mCR = Wcr * tCR;
 /* chapter 3: cruise speed (ISA at the cruise altitude) and fuel for each kilometre */
 const T0 = A_.T_SL - A_.LAPSE * ALT, V0 = M0 * Math.sqrt(R('const.gamma_cold') * R('const.R') * T0), kgkm = 1000 * Wcr / V0;
 
@@ -54,7 +57,11 @@ const Q = { TX, T_ANS, T_HALF: A_.READ / 60, noWind: latest(0, A_.RES), noRes: l
   halfUsable: (A_.FUEL - A_.RES) / 2, min: 60, max: 300, start: A_.READ / 60 };
 /* two more slips, as minutes: turning when half of what is above the reserve is gone; the wind on the wrong legs */
 Q.halfAbove = (tC + (Q.halfUsable - mTO - mCL) / Wcr) / 60; Q.swapped = latest(-A_.WIND, A_.RES);
+/* the hand steps before the live model, and the worked solution after it: what is left when the climb ends, what a kilometre out and
+   a kilometre home cost, what is free to burn on going further, and how far and how long that takes */
+const kmOut = 1000 * Wcr / Vout, kmHome = 1000 * Wcr / Vhome, H = { left: left(tC), used: mTO + mCL, kmOut, kmHome, both: kmOut + kmHome, home0: A_.D_CL * kmHome };
+H.free = H.left - A_.RES - H.home0; H.km = H.free / H.both; H.min = H.km * 1000 / Vout / 60;   // H.min + tC / 60 = Q.TX
 
 window.F2 = { A: A_, Wto, Wcr, M0, ALT, c, tC, flow, climb, burned, left, mTO, mCL, b4, avg4, share4, times, ra, rb, La, Lb, dL,
-  P0, T1, T2, LENS, chord, DS, AV, wP, slices, NS, SL, tCR, mCR, T0, V0, kgkm, Vout, Vhome, kmOut: 1000 * Wcr / Vout, kmHome: 1000 * Wcr / Vhome, trip, latest, Q };
+  P0, T1, T2, LENS, chord, DS, AV, wP, curve, cut, mCV, NS, SL, H, tCR, mCR, T0, V0, kgkm, Vout, Vhome, kmOut, kmHome, trip, latest, Q };
 })();

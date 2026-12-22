@@ -19,9 +19,13 @@ export function pairs() {
   const total = W.reduce((a, w, i) => a + w * (i && i < n ? 1 : 0.5), 0) / n * F.A.T_CL;
   /* the four-hour burn added up second by second, not by the learner's three areas */
   let s = 0; for (let t = 0; t < F.A.READ; t++) s += F.flow(t + 0.5);
+  let early = 0; for (let t = 0; t < F.tC; t++) early += F.flow(t + 0.5);
+  let bow = 0; for (let i = 0; i < 12000; i++) bow += F.curve((i + 0.5) / 10) / 10;
   return [['take-off fuel flow', F.Wto, to.Wf, 0.002], ['cruise fuel flow', F.Wcr, cr.Wf, 0.002], ['cruise speed', F.V0, cr.V0, 0.002],
     ['fuel for each kilometre in cruise', F.kgkm, 1000 * cr.Wf / cr.V0, 0.002], ['climb total (declared line)', F.mCL, total, 0.03],
-    ['climb flow at the start (declared)', F.A.A, W[0], 0.08], ['climb flow at the end (declared)', F.A.W_END, W[n], 0.12], ['four-hour burn, second by second', F.b4, s, 1e-6]];
+    ['climb flow at the start (declared)', F.A.A, W[0], 0.08], ['climb flow at the end (declared)', F.A.W_END, W[n], 0.12], ['four-hour burn, second by second', F.b4, s, 1e-6],
+    /* the Do's hand values, from the engine model's own cruise point and a tank emptied second by second; the curved flow of step 12, by thin strips */
+    ['fuel left when the climb ends', F.H.left, F.A.FUEL - early, 1e-4], ['fuel for a kilometre out', F.H.kmOut, 1000 * cr.Wf / (cr.V0 + F.A.WIND), 0.002], ['fuel for a kilometre home', F.H.kmHome, 1000 * cr.Wf / (cr.V0 - F.A.WIND), 0.002], ['area under the curved flow', F.mCV, bow, 1e-6]];
 }
 /* the last safe minute, flown in one-second steps with no formula: out at V + wind, home at V − wind, cruise flow */
 export function flown(F) {

@@ -22,29 +22,31 @@ P.trap = svg(W, 252, `The climb under the flow line: ${F.A.T_CL} seconds wide, $
   + G(`${L(XT, p.Y((F.A.A + F.A.W_END) / 2), XE, p.Y((F.A.A + F.A.W_END) / 2), 'gh')}${T(XT + 12, p.Y((F.A.A + F.A.W_END) / 2) + 24, 'average height', 'n')}`, 1)
   + G(`${now(T((XT + XE) / 2, 186, '? kg', 'big', 'middle'))}${done(T((XT + XE) / 2, 186, KG(F.mCL), 'big', 'middle'))}`, 2), { stage: 'f2area', done: `The area under the climb's flow line is ${KG(F.mCL)}.` });
 
-/* step 12 · slices. 1: four rectangles, each as tall as the flow at its start. 3: twelve. 4: sixty. 5: the exact area. */
-const cut = n => { const h = F.A.T_CL / n; return Array.from({ length: n }, (_, i) => { const x = p.X(F.A.T_TO + i * h), y = p.Y(F.A.A - 2 * F.c * i * h); return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(h * p.kx).toFixed(2)}" height="${(Y0 - y).toFixed(1)}" class="ar"${n > 20 ? ' style="stroke-width:.6"' : ''}/>`; }).join(''); };
+/* step 12 · slices under a flow that falls in a curve (calc.js curve). 1: four rectangles, each as tall as the flow at its start.
+   3: twelve. 4: sixty. 5: the exact area. */
+const bow = `<path d="M${r1(p.X(0))} ${r1(p.Y(F.Wto))}L${r1(XT)} ${r1(p.Y(F.Wto))}${p.path(t => F.curve(t - F.A.T_TO), F.A.T_TO, F.tC, 60).replace(/^M/, 'L')}" class="cv"/>`;
+const cut = n => { const h = F.A.T_CL / n; return Array.from({ length: n }, (_, i) => { const x = p.X(F.A.T_TO + i * h), y = p.Y(F.curve(i * h)); return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(h * p.kx).toFixed(2)}" height="${(Y0 - y).toFixed(1)}" class="ar"${n > 20 ? ' style="stroke-width:.6"' : ''}/>`; }).join(''); };
 const srow = (i, a, v, at, b = '') => G(`${T(236, 22 + 26 * i, a, b ? 'n b' : 'k')}${T(W - 4, 22 + 26 * i, v, 'm' + b, 'end')}`, at, at);
-P.slices = svg(W, 252, `The climb's area cut into slices, each a rectangle. ${F.NS[0]} slices add to ${KG(F.SL[0])}, ${F.NS[1]} to ${KG(F.SL[1])}, ${F.NS[2]} to ${KG(F.SL[2])}. The exact area is ${KG(F.mCL)}.`,
-  `${mark(3, 4)}${base}<g class="c4">${G(cut(F.NS[0]), 1, 2)}</g><g class="c12">${G(cut(F.NS[1]), 3, null)}</g>${G(cut(F.NS[2]), 4, null)}${top}`
-  + srow(0, `${F.NS[0]} slices`, KG(F.SL[0]), 1) + `<g class="c12">${srow(1, `${F.NS[1]} slices`, KG(F.SL[1]), 3)}</g>` + srow(1, `${F.NS[2]} slices`, KG(F.SL[2]), 4) + srow(2, 'exact', KG(F.mCL), 5, ' b'),
-  { stage: 'f2area', css: 'svg.f2p .c4,svg.f2p .c12{transition:opacity .5s}svg.f2p:has(.s3.at) .c4,svg.f2p:has(.s4.at) .c12{opacity:0}' });
+P.slices = svg(W, 252, `Suppose the flow fell from ${f(F.A.A, 1)} to ${f(F.A.W_END, 1)} kg/s in a curve. The area under it is cut into slices, each a rectangle. ${F.NS[0]} slices add to ${KG(F.SL[0])}, ${F.NS[1]} to ${KG(F.SL[1])}, ${F.NS[2]} to ${KG(F.SL[2])}. The exact area is ${KG(F.mCV)}.`,
+  `${mark(3, 4)}${base}<g class="c4">${G(cut(F.NS[0]), 1, 2)}</g><g class="c12">${G(cut(F.NS[1]), 3, null)}</g>${G(cut(F.NS[2]), 4, null)}${bow}`
+  + srow(0, `${F.NS[0]} slices`, KG(F.SL[0]), 1) + `<g class="c12">${srow(1, `${F.NS[1]} slices`, KG(F.SL[1]), 3)}</g>` + srow(1, `${F.NS[2]} slices`, KG(F.SL[2]), 4) + srow(2, 'exact', KG(F.mCV), 5, ' b'),
+  { css: 'svg.f2p .c4,svg.f2p .c12{transition:opacity .5s}svg.f2p:has(.s3.at) .c4,svg.f2p:has(.s4.at) .c12{opacity:0}' });
 
 /* step 13 · the power rule backwards. The area under the rate W = t is half of the square that step 8 grew: t²/2.
-   0: the rate t, inside its square. 2: the area under it. 3: a plain number. 4: the climb's own flow. */
+   0: the rate t, inside its square. 2: the area under it. 3: a plain number. 4: a flow that rises. */
 { const s = 158, x = 40, y = 34, row = (i, a, v, at) => G(`${T(236, 62 + 36 * i, a, 'n', '')}${T(284, 62 + 36 * i, '→ ' + v, 'n b')}`, at, at);
-  P.back = svg(W, 252, 'The rate W = t, a line inside a square with sides t. The area under it is half the square: t²/2. In the same way t² becomes t³/3, and a plain number a becomes at. What does the climb’s flow, a − 2ct, become?',
+  P.back = svg(W, 252, 'The rate W = t, a line inside a square with sides t. The area under it is half the square: t²/2. In the same way t² becomes t³/3, and a plain number b becomes bt. What does the rising flow, b + kt, become?',
     `<rect x="${x}" y="${y}" width="${s}" height="${s}" class="gh"/>` + G(`<path d="M${x} ${y + s}L${x + s} ${y}" class="cv"/>${T(x + s / 2, y + s + 28, 't', 'n b', 'middle')}${T(x - 12, y + s / 2 + 6, 't', 'n b', 'end')}`, 0, 0)
     + G(`<path d="M${x} ${y + s}L${x + s} ${y}V${y + s}Z" class="ar"/>${T(x + s * .7, y + s * .8, 't²/2', 'n b', 'middle')}`, 2)
-    + row(0, 't', 't²/2', 2) + row(1, 't²', 't³/3', 2) + row(2, 'a', 'at', 3) + G(L(236, 152, 432, 152, 'ax') + `${T(236, 186, 'a − 2ct', 'n')}${now(T(236, 220, '→ ?', 'n b'))}${done(T(236, 220, '→ at − ct²', 'n b'))}`, 4),
-    { done: 'The climb’s flow, a − 2ct, becomes at − ct²: the formula whose slope it was.' }); }
+    + row(0, 't', 't²/2', 2) + row(1, 't²', 't³/3', 2) + row(2, 'b', 'bt', 3) + G(L(236, 152, 432, 152, 'ax') + `${T(236, 186, 'b + kt', 'n')}${now(T(236, 220, '→ ?', 'n b'))}${done(T(236, 220, '→ bt + kt²/2', 'n b'))}`, 4),
+    { done: 'The rising flow, b + kt, becomes bt + kt²/2.' }); }
 
 /* step 14 · between two times: the area up to the later one, minus the area up to the earlier one. */
 { const q = plot({ x0: 40, y0: 216, w: 388, h: 170, xm: F.A.T_CL, ym: 2.7 }), fl = t => F.A.A - 2 * F.c * t, y0 = q.Y(0), up = (a, b, cls) => `<path d="M${r1(q.X(a))} ${r1(y0)}L${r1(q.X(a))} ${r1(q.Y(fl(a)))}L${r1(q.X(b))} ${r1(q.Y(fl(b)))}V${r1(y0)}Z" class="${cls}"/>`;
-  const row = (i, a, v, at, b = '') => G(`${T(206, 22 + 26 * i, a, b ? 'n b' : 'k')}${T(W - 4, 22 + 26 * i, v, 'm' + b, 'end')}`, at, at), m1 = F.climb(F.T1), m2 = F.climb(F.T2);
-  P.between = svg(W, 252, `The climb’s flow against time. The area up to ${F.T2 / 60} minutes is ${KG(m2)}. Take away the area up to ${F.T1 / 60} minutes, ${KG(m1)}, and ${KG(m2 - m1)} is left: the fuel burned in between.`,
-    `${mark(2)}${q.axes}${T(4, 26, 'kg/s', 'k')}${q.xt(F.T1, `${F.T1 / 60} min`)}${q.xt(F.T2, `${F.T2 / 60} min`)}` + G(up(0, F.T2, 'ar cut1'), 1) + G(`${up(F.T1, F.T2, 'ar2')}${L(q.X(F.T1), y0, q.X(F.T1), q.Y(fl(F.T1)), 'ln')}`, 2)
-    + `<path d="${q.path(fl, 0, F.A.T_CL, 2)}" class="cv"/>` + row(0, `to ${F.T2 / 60} min`, KG(m2), 1) + row(1, `to ${F.T1 / 60} min`, `− ${KG(m1)}`, 2) + row(2, 'in between', KG(m2 - m1), 2, ' b'),
+  const row = (i, a, v, at, b = '') => G(`${T(70, 22 + 26 * i, a, b ? 'n b' : 'k')}${T(W - 4, 22 + 26 * i, v, 'm' + b, 'end')}`, at, at), m1 = F.climb(F.T1), m2 = F.climb(F.T2);
+  P.between = svg(W, 252, `The climb’s flow against time. Time counts from the start of the climb. The area up to ${F.T2 / 60} minutes is ${f(F.A.A * F.T2)} − ${f(F.c * F.T2 ** 2)} = ${KG(m2)}. Take away the area up to ${F.T1 / 60} minutes, ${f(F.A.A * F.T1)} − ${f(F.c * F.T1 ** 2)} = ${KG(m1)}, and ${KG(m2 - m1)} is left: the fuel burned in between.`,
+    `${mark(2)}${q.axes}${T(4, 26, 'kg/s', 'k')}${q.xt(F.T1, `${F.T1 / 60} min`)}${T(436, 240, `${F.T2 / 60} min into the climb`, 'k', 'end')}` + G(up(0, F.T2, 'ar cut1'), 1) + G(`${up(F.T1, F.T2, 'ar2')}${L(q.X(F.T1), y0, q.X(F.T1), q.Y(fl(F.T1)), 'ln')}`, 2)
+    + `<path d="${q.path(fl, 0, F.A.T_CL, 2)}" class="cv"/>` + row(0, `to ${F.T2 / 60} min`, `${f(F.A.A * F.T2)} − ${f(F.c * F.T2 ** 2)} = ${f(m2)}`, 1) + row(1, `to ${F.T1 / 60} min`, `${f(F.A.A * F.T1)} − ${f(F.c * F.T1 ** 2)} = ${f(m1)}`, 2) + row(2, 'between', `${f(m2)} − ${f(m1)} = ${KG(m2 - m1)}`, 2, ' b'),
     { css: 'svg.f2p .cut1{transition:fill-opacity .5s}svg.f2p:has(.s2.at) .cut1{fill-opacity:.1}' }); }
 
 /* step 15 · the whole flight: every kilogram on one graph, and the tank gauge falling as each area is
@@ -55,7 +57,7 @@ P.slices = svg(W, 252, `The climb's area cut into slices, each a rectangle. ${F.
     `${mark(1, 2, 3)}${q.axes}${T(4, 16, 'kg/s', 'k')}${q.xt(F.A.READ, '4 h', 'end')}`
     + G(`<rect x="${r1(q.X(0))}" y="${r1(q.Y(F.Wto))}" width="${r1(a - q.X(0))}" height="${r1(y0 - q.Y(F.Wto))}" class="ar2"/><path d="M${r1(a)} ${r1(y0)}L${r1(a)} ${r1(q.Y(F.A.A))}L${r1(b)} ${r1(q.Y(F.A.W_END))}L${r1(b)} ${r1(y0)}Z" class="ar"/>`, 0, 0)
     + G(`<rect x="${r1(b)}" y="${r1(q.Y(F.Wcr))}" width="${r1(e - b)}" height="${r1(y0 - q.Y(F.Wcr))}" class="ar"/>`, 1)
-    + dial(d) + '<g class="sum1">' + line(0, 'take-off, climb', F.mTO + F.mCL, 0) + line(1, 'cruise', F.mCR, 1) + G(L(150, 186, W - 6, 186, 'ax'), 2, null) + G(`${T(150, 212, 'burned', 'n b')}${T(W - 6, 212, KG(F.b4), 'm b', 'end')}`, 2) + '</g>'
+    + G(T(e, q.Y(F.Wcr) - 12, `${f(F.Wcr, 4)} kg/s × ${f(F.tCR)} s`, 'n', 'end'), 1, null) + dial(d) + '<g class="sum1">' + line(0, 'take-off, climb', F.mTO + F.mCL, 0) + line(1, 'cruise', F.mCR, 1) + G(L(150, 186, W - 6, 186, 'ax'), 2, null) + G(`${T(150, 212, 'burned', 'n b')}${T(W - 6, 212, KG(F.b4), 'm b', 'end')}`, 2) + '</g>'
     + line(0, 'set aside', F.A.FUEL, 3) + line(1, 'burned', F.b4, 3, '− ') + G(L(150, 186, W - 6, 186, 'ax'), 3, null) + G(`${T(150, 212, 'left', 'n b')}${T(W - 6, 212, KG(F.left(F.A.READ)), 'm b', 'end')}`, 4)
     + G(`<circle cx="66" cy="190" r="62" class="tg"/>`, 4),
     { css: `${DIALCSS}svg.f2p .sum1{transition:opacity .4s}svg.f2p:has(.s3.at) .sum1{opacity:0}svg.f2p .nd.tk{--a:${A(F.tC)} !important}svg.f2p:has(.s1.at) .nd.tk{--a:${A(F.A.READ)} !important}` }); }
