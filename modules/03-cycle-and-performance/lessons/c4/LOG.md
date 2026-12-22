@@ -70,4 +70,5 @@ Merged main 1b58a89 (the player update, PR #79):
 - The opening picture has one layout for every screen. In a column of 420 px or less its labels are larger, by a container query. Beside Review and Practise it shows only 35 tonnes, 0 h, 8 h and “1 % less = ?”.
 - Reduced motion: the fans, the tank levels and the bar have a resting place of their own.
 - Every picture has its own SVG ids (`own` in `pics/common.js`).
+- The first TSFC problem (worked) and the one after it have no second question, so the first right answer is followed by “Right” and Next problem (Stage check).
 - `key: true` stands on the four results of `c4.exam`, the only problem that asks for several.
