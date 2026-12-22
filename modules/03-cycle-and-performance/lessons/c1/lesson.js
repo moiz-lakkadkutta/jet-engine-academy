@@ -81,7 +81,7 @@ const B = [
     vals: [['ṁ₁₉V₁₉', C.mom19 / 1000, 'kN'], ['ṁ₉V₉', C.mom9 / 1000, 'kN'], ['pressure', C.Fp / 1000, 'kN'], ['ṁ₀V₀', C.ram / 1000, 'kN']],
     hints: ['Add the three forward pushes, then subtract the ram drag.', 'F = ṁ₁₉V₁₉ + ṁ₉V₉ + (Ps₁₉ − P₀)A₁₉ − ṁ₀V₀.'],
     traps: [[C.Fg / 1000, 'That is the gross thrust. Subtract the ram drag to get the net.'], [(C.Fn - C.Fp) / 1000, 'You left out the pressure term.'], [(C.Fg + C.ram) / 1000, 'Ram drag pulls back: subtract it, do not add it.'], [(C.Fn - C.mom9) / 1000, 'You left out the core jet.'], [C.Fn, 'That is in newtons. The terms are already in kN.']],
-    why: `${kN(C.mom19)} + ${kN(C.mom9)} + ${kN(C.Fp)} − ${kN(C.ram)} = ${kN(C.Fn)} kN. The engine model gives ${kN(C.FnRef)} kN: the same, to rounding. And the opening question is answered: the missing ${kN(C.ram)} kN pays for taking the air on board.` },
+    why: `${kN(C.mom19)} + ${kN(C.mom9)} + ${kN(C.Fp)} − ${kN(C.ram)} = ${kN(C.Fn)} kN. The engine model gives ${kN(C.FnRef)} kN: the same. And the opening question is answered: the missing ${kN(C.ram)} kN pays for taking the air on board.` },
   say: 'Now add it all up, as arrows tip to tail. The bypass jet pushes forward. So does the core jet. So does the pressure term. The ram drag pulls back. Your turn: what net thrust is left?' },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then design', body: 'Net thrust for turbojets, turbofans, rockets and fire hoses, with fresh numbers each time. Then throw ESN 011’s air as gently as you can.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly',

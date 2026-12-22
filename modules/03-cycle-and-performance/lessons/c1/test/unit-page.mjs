@@ -77,6 +77,8 @@ await pg.click('#do .whyq button[data-k="1"]');
 ok((await pg.innerText('#do .fbw')).includes('Not that one'), 'explain: the ram-drag choice is named as wrong');
 await pg.click('#do .whyq button[data-k="0"]');
 ok(await pg.evaluate(() => JetPractice.state().done['c1.design'] === true), 'design task recorded as passed');
+{ const why = await pg.innerText('#do');
+  ok(why.includes(`${NEED} kN × 1,000 N/kN ÷`) && !/40,0\d\d/.test(why), `Do: the worked answer gives the thrust as ${NEED} kN, as everywhere else`); }
 ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join('; ') : ''));
 if (fails && process.env.QA_ARTIFACTS) { const shot = process.env.QA_ARTIFACTS + '/c1-unit-page.png'; await pg.screenshot({ path: shot, fullPage: true }); console.log('screenshot: ' + shot); }
