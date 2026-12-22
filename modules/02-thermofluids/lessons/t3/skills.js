@@ -38,7 +38,7 @@ S['t3.mass'] = {
       bottle: `A mechanic wheels out a nitrogen bottle of ${sig(V)} m³ to fill aircraft tyres. It is partly used: its gauge reads ${sig(p)} kPa above the outside air, which is at ${PA} kPa. The bottle is at ${sig(c)} °C. How many kilograms of nitrogen are left in it? ${Rt}.`,
       tyre: `A car tyre holds ${sig(V)} litres of air. Its gauge reads ${sig(p)} kPa above the outside air, which is at ${PA} kPa. The air inside is at ${sig(c)} °C. How many kilograms of air are in the tyre? ${Rt}.` }[k];
     const sense = { tank: 'About 1 to 7 kg. A cubic metre of outside air is about 1.2 kg, and this air is squeezed 7 to 11 times.',
-      cabin: 'About 130 to 880 kg. The air in a big cabin weighs as much as a small car.',
+      cabin: 'About 130 to 880 kg. The air in a big cabin can weigh nearly as much as a small car.',
       airship: 'About 770 to 1,440 kg. Air in the same space would weigh about 7 times as much: that difference is the lift.',
       bottle: 'About 0.28 to 1.2 kg. Real nitrogen at these pressures is within about 0.6 % of the gas law.',
       tyre: 'About 0.09 to 0.2 kg. The air in a car tyre weighs about as much as an apple.' }[k];
@@ -57,7 +57,7 @@ S['t3.state'] = {
   make(r, k) {
     const UP = 'The ratio is turned over.';
     if (k === 'bag') {
-      const V = span(r, 0.6, 1.4, 0.05), a = span(r, 98, 102, 0.5), b = span(r, 75, 82, 0.5), v = V * a / b, q = a / b;
+      let V = span(r, 0.6, 1.4, 0.05); if (V === 1) V = 1.05; const a = span(r, 98, 102, 0.5), b = span(r, 75, 82, 0.5), v = V * a / b, q = a / b;
       return { ctx: `A soft, sealed bag holds ${sig(V)} litres of air on the ground, where the pressure is ${sig(a)} kPa. In flight the cabin’s pressure falls to ${sig(b)} kPa. The bag stays loose, so the air inside has the same pressure as the cabin, and it stays at the same temperature. What is its volume now, in litres?`,
         givens: [['volume V₁', V, 'L'], ['p₁, ground', a, 'kPa'], ['p₂, cabin', b, 'kPa']],
         steps: [{ label: 'Pressure ratio', show: `p₁ ÷ p₂ = ${sig(a)} ÷ ${sig(b)}`, v: q, unit: '', tol: tl(q, 0.006), traps: [[1 / q, `${UP} The pressure falls, so the volume must grow.`]] }, { label: 'New volume', show: `V₂ = V₁ × p₁ ÷ p₂ = ${sig(V)} L × ${sig(q)}`, v, unit: 'L', tol: tl(v) }],
@@ -102,7 +102,7 @@ S['t3.state'] = {
       steps: [kelvin(c1, 'T₁ in kelvin'), { label: 'Pressure ratio', show: `p₂ ÷ p₁ = (${sig(lim)} + ${PA}) ÷ (${sig(g)} + ${PA})`, v: P2 / P, unit: '', tol: 0.0076, traps: [[P / P2, UP], [lim / g, GAUGE]].filter(([t]) => Math.abs(t - P2 / P) > 0.0118) }, { label: 'Temperature', show: `${n5(A)} K × ${sig(P2 / P)} − 273.15`, v, unit: '°C', tol: 2.2 }],
       ask: 'Temperature', ans: v, unit: '°C', tol: 2.2, multi: true,
       traps: [[B, 'That is in kelvin. The question asks for °C.'], [c1 * P2 / P, CELS], [B - A, 'That is the rise. Add it to the temperature now.'], [A * lim / g - K0, GAUGE]],
-      hints: ['Same volume, same mass: T₂ = T₁ × p₂ ÷ p₁, from empty space and in kelvin.', 'Add the outside pressure to both gauge readings.'], sense: 'About 34 to 77 °C. Dark steel in strong sun can get that hot, and this is one reason tanks have safety valves.' };
+      hints: ['Same volume, same mass: T₂ = T₁ × p₂ ÷ p₁, from empty space and in kelvin.', 'Add the outside pressure to both gauge readings.'], sense: 'About 34 to 77 °C. Strong sun can make dark steel very hot. This is one reason tanks have safety valves.' };
   }
 };
 

@@ -4,7 +4,7 @@
 |---|---|---|
 | Brief | before 21:05 | Approved by the track lead with eight changes; all in brief.md. |
 | Skeleton | about 21:05 | Factory, `--force` because brief.md was there. |
-| Build and unit checks | from 21:05, end not recorded | Numbers, 6 skills, 16 Watch steps, 14 pictures, own design-task flow, tests. The split was not timed. |
+| Build and unit checks | from 21:05, end not recorded | Numbers, 6 skills, 16 Watch steps, 16 pictures with the model, own design-task flow, tests. The split was not timed. |
 
 Listening time is an estimate: 528 spoken words at about 138 words a minute is just under 4 minutes. No voice was made. The 12 min for the Watch, 15 min a skill and 8 min for the Do are estimates too; nobody has timed them.
 
