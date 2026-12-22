@@ -49,6 +49,6 @@ P.bills = svg(460, 250, `ESN 011 at cruise. The fuel’s ${f(T.fuel, 1)} megawat
   <rect x="2" y="${y}" width="456" height="${h}" class="ln2"/>
   ${at(0, `${rect(2 + wT + wO, y, wL, h, 'ink2')}<path d="M${(2 + wT + wO + wL / 2).toFixed(1)} ${y + h}v20" class="ln2"/>${tx(458, 206, `must go: ${f(T.least, 1)} MW`, 'b', 'end')}`)}
   ${at(2, `${rect(2, y, wT, h, 'ink')}${tx(2, 50, 'thrust', 'k')}${tx(2, 78, `${f(T.thrust, 1)} MW`)}`)}
-  ${at(3, `<rect x="${(2 + wT).toFixed(1)}" y="${y}" width="${wO.toFixed(1)}" height="${h}" fill="url(#t2hat)"/>${tx((8 + wT).toFixed(1), 78, `${f(T.other)} MW more`)}`)}
+  ${at(3, `<rect x="${(2 + wT).toFixed(1)}" y="${y}" width="${wO.toFixed(1)}" height="${h}" fill="url(#t2-hat)"/>${tx((8 + wT).toFixed(1), 78, `${f(T.other)} MW more`)}`)}
   ${at(4, tx((8 + wT).toFixed(1), 50, 'wake, hot exhaust, losses', 'k'))}`);
 })();

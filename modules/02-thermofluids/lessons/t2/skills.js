@@ -41,8 +41,15 @@ const fit = (p, R) => {
     /* the answer rounded to 2 figures is a free reminder, never a miss (panel round 2, #3): the rounding message steps aside there,
        and a draw where any other named mistake would take it is drawn again */
     const v2 = rd(v, 2), takes = a => Math.abs(v2 - v) > tol && (t => t && Math.abs(v2 - t[0]) < Math.abs(v2 - v))(K.LP.nearestTrap(v2, a, tol));
-    if (takes(T) || takes(miss.map(t => [t, ROUND]))) p.bad = true;
-    [...miss, ...rough.filter(t => !takes([[t, ROUND]]))].forEach(t => { if (!T.some(([x, m]) => m === ROUND && Math.abs(x - t) < 1e-9 * Math.abs(t))) T.push([t, ROUND]); });
+    if (takes(T)) p.bad = true;
+    /* it only replaces a real miss (BRIEF, 18:35): a value the page answers with a free note keeps that note. Free are the answer
+       rounded to 1 to 3 figures or cut off at 2 or 3, and, below the first box, every value within 1 % of it. A trap claims 1 % on each side, so for a
+       value 1 to 2 % off the message is set a little further out, where it claims that value and nothing free */
+    const g = k => 10 ** (Math.floor(Math.log10(Math.abs(v))) - k + 1), one = i ? 0.01 * Math.abs(v) : 0, own = T.filter(t => t[1] !== ROUND);
+    const free = [...[1, 2, 3].map(k => Math.round(v / g(k)) * g(k)), ...[2, 3].map(k => Math.trunc(v / g(k)) * g(k)), ...(i ? [v + one, v - one] : [])].filter(x => Math.abs(x - v) > tol && !(t => t && Math.abs(x - t[0]) < Math.abs(x - v))(K.LP.nearestTrap(x, own, tol)));
+    const steals = t => free.some(x => Math.abs(x - t) <= Math.max(tol, 0.01 * Math.abs(t)) && Math.abs(x - t) < Math.abs(x - v));
+    const put = (t, must) => { const d = Math.abs(t - v); if (d <= one) return; const x = d < 2.02 * one ? v + Math.sign(t - v) * 2.02 * one : t; if (steals(x) || Math.abs(x - t) > 0.0099 * Math.abs(x)) { if (must && ![2, 3].some(k => [Math.round(v / g(k)), Math.trunc(v / g(k))].some(y => Math.abs(y * g(k) - t) < 1e-9 * Math.abs(t)))) p.bad = true; return; } if (!T.some(([y, m]) => m === ROUND && Math.abs(y - x) < 1e-9 * Math.abs(x))) T.push([x, ROUND]); };
+    miss.flatMap(t => [t, rd(t, 4), rd(t, 3)]).filter(t => Math.abs(t - v) > tol).forEach(t => put(t, true)); rough.forEach(t => put(t, false));   // as typed, to 4 or 3 figures
     s.tol = tol; if (last) p.tol = tol;
   });
   return p;
@@ -240,19 +247,18 @@ S['t2.ceiling'] = {
 S['t2.lost'] = {
   title: 'Lost work from the entropy made', unit: 't2',
   intro: `Lost work = outside temperature × entropy made, from the Watch. So find the entropy made first: everything gained, minus everything lost. Heat carries Q ÷ T, and a gas follows Δs = cp ln(T₂/T₁) − R ln(p₂/p₁). In a mixture, follow one kilogram of each stream. ${IDEAL} ${KEEP}`,
-  gen(r, o) { const k = pv('t2.lost', ['valve', 'exchanger', 'mix', 'test'], o); return clear(() => S['t2.lost'].make(r, k)); },
+  gen(r, o) { const k = pv('t2.lost', ['comp', 'valve', 'exchanger', 'mix'], o); return clear(() => S['t2.lost'].make(r, k)); },
   make(r, k) {
     const T0 = span(r, 278, 303, 1), HL = 'Lost work = outside temperature × entropy made, T₀ × S.';
     const w1000 = v => [v * 1000, 'That is in watts. Divide by 1,000 for kW.'];
-    if (k === 'test') {
-      const fan = r() < 0.5, m = span(r, 5, 60, 0.5), T1 = span(r, 284, 302, 1), pr = fan ? span(r, 1.4, 1.8, 0.01) : span(r, 2.5, 4, 0.1), T2 = round(T1 + T1 * (pr ** (RG / cp) - 1) / span(r, 0.7, 0.82, 0.01), 0.1), prT = pr.toFixed(fan ? 2 : 1), a = cp * ln(T2 / T1), b = RG * ln(pr), ds = a - b, v = m * T0 * ds / 1000;
-      return fit({ ctx: `A ${fan ? 'fan' : 'compressor'} is tested. It passes ${sig(m)} kg of air every second. Measured: ${sig(T1)} K going in, ${sig(T2)} K coming out, and ${prT} times the pressure. No heat crosses its casing. The air outside is at ${sig(T0)} K. How much power is lost for good? ${airTxt}.`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['T₁ in', T1, 'K'], ['T₂ out', T2, 'K'], ['p₂ ÷ p₁', pr, '', prT], ['outside air T₀', T0, 'K'], ['cp', cp, JK], ['R', RG, JK]],
-        steps: [{ label: 'For one kilogram', show: `cp ln(T₂/T₁) − R ln(p₂/p₁) = ${pair(a, b)}`, v: ds, unit: JK, tol: Math.max(rel(ds, 0.015), 0.3), traps: [[a + b, 'You added the two terms. Δs is the temperature term minus the pressure term.'], [a, 'You left out the pressure term.'], [ds * Math.LOG10E, LOG10]] },
-                { label: 'For the whole flow', show: `${sig(m)} kg/s × ${sig(T0)} K × ${sig(ds)} ÷ 1,000`, v, unit: 'kW', tol: rel(v, 0.02) }],
-        ask: 'Lost power', ans: v, unit: 'kW', tol: rel(v, 0.02), multi: true, traps: [w1000(v), [T0 * ds / 1000, 'That is for one kilogram. Multiply by the mass flow.'], [m * ds, 'Multiply by the outside temperature as well.'], [m * ds * (T0 - K0) / 1000, 'T₀ must be in kelvin.'], [m * T0 * a / 1000, 'You left out the pressure term of Δs.'], [m * T0 * (a + b) / 1000, 'You added the two terms of Δs. Take the pressure term away.'], [m * cp * (T2 - T1) / 1000, 'That is the power that drives the machine. The lost power is T₀ × the entropy made.']],
-        hints: ['No heat crosses, so all of the air’s Δs is entropy made. Find Δs from the three measurements.', HL + ' Then × the mass flow, and ÷ 1,000 for kW.'], sense: 'About 6 to 38 kJ for each kilogram. The energy is still in the air, as warmth, but this much can never be work again.' },
-        q => { const A = [q(cp * q(ln(T2 / T1))), q(cp * q(ln(q(T2 / T1))))], B = q(RG * q(ln(pr))), D = A.map(x => q(x - B)); return [[...A.map(x => x - B), cp * ln(T2 / T1) - B], [...D.map(d => m * q(T0 * d / 1000)), ...D.map(d => q(m * d) * T0 / 1000)]]; });
+    if (k === 'comp') {
+      const m = span(r, 2, 60, 0.5), ds = span(r, 25, 90, 0.5), wk = T0 * ds / 1000, v = m * wk;
+      return fit({ ctx: `A compressor passes ${sig(m)} kg of air every second. No heat crosses its casing, so the rise in the air’s entropy is all entropy made: Δs = ${sig(ds)} ${JK} for each kilogram. The air outside is at ${sig(T0)} K. How much power is lost for good?`,
+        givens: [['mass flow ṁ', m, 'kg/s'], ['entropy made per kg', ds, JK], ['outside air T₀', T0, 'K']],
+        steps: [{ label: 'Per kilogram', show: `T₀ × entropy made = ${sig(T0)} K × ${sig(ds)} ${JK} ÷ 1,000 J/kJ`, v: wk, unit: 'kJ/kg', tol: tc(wk) }, { label: 'Lost power', show: `${sig(m)} kg/s × ${sig(wk)} kJ/kg`, v, unit: 'kW', tol: rel(v, 0.006) }],
+        ask: 'Lost power', ans: v, unit: 'kW', tol: rel(v, 0.006), traps: [w1000(v), [wk, 'That is for one kilogram. Multiply by the mass flow.'], [m * ds, 'Multiply by the outside temperature as well.'], [m * ds * (T0 - K0) / 1000, 'T₀ must be in kelvin.'], [m * ds / T0, 'Multiply by the outside temperature, do not divide.']],
+        hints: [HL, 'Per kilogram: T₀ × Δs in J/kg. Then × the mass flow, and ÷ 1,000 for kW.'], sense: 'About 7 to 27 kJ for each kilogram: the energy is still in the air, as warmth, but this much can never be work again.' },
+        q => [[q(wk)], [m * q(wk), q(m * ds) * T0 / 1000]]);
     }
     if (k === 'valve') {
       const m = span(r, 0.5, 6, 0.1), p2 = span(r, 100, 300, 10), p1 = round(p2 * span(r, 1.8, 4, 0.1), 10), l = ln(p1 / p2), ds = RG * l, wk = T0 * ds / 1000, v = m * wk;

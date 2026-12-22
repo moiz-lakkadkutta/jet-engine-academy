@@ -13,7 +13,7 @@ P.formula = svg(460, 208, `A worked example. The gas gets ${f(E.tr, 1)} times as
   ${at(1, `${tx(2, 26, `temperature × ${f(E.tr, 1)}`, 'k')}${tx(458, 26, `${f(E.cp)} × ln ${f(E.tr, 1)} = ${f(E.a)}`, '', 'end')}${rect(2, 38, E.a * kE, 18, 'ink')}`)}
   ${at(4, `${tx(2, 94, `pressure × ${f(E.pr, 1)}`, 'k')}${tx(458, 94, `${f(E.R)} × ln ${f(E.pr, 1)} = ${f(E.b)}`, '', 'end')}${rect(2, 106, E.b * kE, 18, 'ink2')}`)}
   ${at(6, `${tx(2, 164, 'left over', 'k')}${tx(458, 164, `${f(E.a)} − ${f(E.b)} = ${f(E.v)}`, 'b', 'end')}${rect(2 + E.b * kE, 176, E.v * kE, 18, 'xtra')}`)}`,
-  { css: '.xtra{fill:url(#t2hat);stroke:var(--tri-1,var(--ink));stroke-width:2.5}' });
+  { css: '.xtra{fill:url(#t2-hat);stroke:var(--tri-1,var(--ink));stroke-width:2.5}' });
 
 /* SQUEEZE. 0: one kilogram goes through the fan, the same air in less room. 2: warming, a bar up. 3: squeezing, a bar
    down. 4: in a perfect fan they are equal (the dashed line). 5: a real fan warms the air more. 6: the extra is entropy
@@ -25,7 +25,7 @@ P.squeeze = svg(460, 208, 'One kilogram of air passes through a fan. Warming rai
   ${at(4, '<path d="M228 48H300" class="dash"/>')}
   ${at(5, rect(238, 22, 52, 24, 'xtra'))}
   ${at(6, `${rect(404, 88, 44, 24, 'xtra')}${tx(458, 76, 'made', 'b', 'end')}`)}`,
-  { css: '.xtra{fill:url(#t2hat);stroke:var(--tri-1,var(--ink));stroke-width:2.5}' + '@media(max-width:600px){main:has(.pic:not([hidden]) svg[aria-label^="One kilogram of air passes"]) .board :is(#eq,#ghosts){font-size:21px!important}}' });
+  { css: '.xtra{fill:url(#t2-hat);stroke:var(--tri-1,var(--ink));stroke-width:2.5}' + '@media(max-width:600px){main:has(.pic:not([hidden]) svg[aria-label^="One kilogram of air passes"]) .board :is(#eq,#ghosts){font-size:21px!important}}' });
 
 /* FAN. The air's temperatures in and out, the pressure ratio, and the unknown. */
 P.fan = svg(460, 208, `ESN 011’s fan at take-off: air in at ${f(T.T1, 2)} kelvin, out at ${f(T.T2, 2)} kelvin with ${f(T.FPR, 2)} times the pressure. The entropy made in each kilogram is the unknown.`, at(0, `
@@ -38,9 +38,9 @@ P.fan = svg(460, 208, `ESN 011’s fan at take-off: air in at ${f(T.T1, 2)} kelv
 /* PERFECT. Two thermometers behind two fans with the same pressure ratio: ESN 011's, and a perfect one (hidden). */
 const th = (x, K, id) => J.thermometer({ x, y: 8, h: 98, w: 16, T: K, min: T.T1, max: T.HI, unit: 'K', ticks: [T.T1], text: '', id }).replace(/>([\d,.]+ K)<\/text>/, '>in: $1</text>');   // the scale starts at the air going in
 P.perfect = svg(460, 208, `Two fans with the same pressure ratio, at take-off. Behind ESN 011’s fan the air is at ${f(T.T2, 1)} kelvin. Behind a perfect fan: warmer or cooler?`, at(0, `
-  ${th(100, T.T2, 't2ta')}${tx(108, 172, 'ESN 011', '', 'middle')}${tx(108, 200, `${f(T.T2, 1)} K`, 'b', 'middle')}${tx(328, 172, 'perfect', '', 'middle')}
+  ${th(100, T.T2, 't2-ta')}${tx(108, 172, 'ESN 011', '', 'middle')}${tx(108, 200, `${f(T.T2, 1)} K`, 'b', 'middle')}${tx(328, 172, 'perfect', '', 'middle')}
   <g class="q"><rect x="320" y="8" width="16" height="112" rx="8" class="ln2"/>${tx(328, 200, '? K', 'b', 'middle')}</g>
-  <g class="q1">${th(320, T.T2p, 't2tb')}${tx(328, 200, `${f(T.T2p, 1)} K`, 'b', 'middle')}${tx(221, 64, `${f(T.extra, 1)} K extra`, 'b', 'middle')}</g>`),
+  <g class="q1">${th(320, T.T2p, 't2-tb')}${tx(328, 200, `${f(T.T2p, 1)} K`, 'b', 'middle')}${tx(221, 64, `${f(T.extra, 1)} K extra`, 'b', 'middle')}</g>`),
   { css: ANS + 'svg.t2 .jp-thermo text.k,.pic svg.t2 .jp-thermo text.k{stroke:var(--stage,var(--surface))}', done: `Same pressure: ESN 011’s fan leaves the air at ${f(T.T2, 1)} kelvin, a perfect fan at ${f(T.T2p, 1)}. The extra ${f(T.extra, 1)} kelvin marks the losses.` });
 
 /* LOST. The fan's power as one bar, to scale. 2: the slice that is lost for good. 3: it is still there, as slightly warmer
@@ -49,7 +49,7 @@ const s = 456 / T.fanMW, wl = T.lost * s;
 P.lost = svg(460, 208, `The fan’s ${f(T.fanMW, 1)} megawatts at take-off as one bar. A slice of ${f(T.lost, 1)} megawatts is lost for good: the outside temperature times the entropy made. The energy is still there, in warmer air.`, `
   ${at(0, `${rect(2, 70, 456, 66, 'box')}${tx(2, 54, `fan: ${f(T.fanMW, 1)} MW`)}`)}
   ${at(2, `${rect(458 - wl, 70, wl, 66, 'ink')}${tx(458, 54, `lost: ${f(T.lost, 1)} MW`, 'b', 'end')}`)}
-  ${at(3, `<path d="M${(458 - wl / 2).toFixed(1)} 142v24" class="ln2" marker-end="url(#t2ah)"/>${tx(458, 196, 'warmer air', '', 'end')}`)}`);
+  ${at(3, `<path d="M${(458 - wl / 2).toFixed(1)} 142v24" class="ln2" marker-end="url(#t2-ah)"/>${tx(458, 196, 'warmer air', '', 'end')}`)}`);
 
 /* END. The two laws in a line each. It sits under a card on the authored page, so it is short. */
 P.end = svg(460, 186, 'Summary. First law: energy is never lost. Second law: it never all comes back as work. Next: win back work from a hot exhaust.', `

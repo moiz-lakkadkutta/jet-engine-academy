@@ -347,16 +347,16 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | # | Status | Note |
 |---|---|---|
 | 1 | fixed | Step 10 is now two steps: the bars in words, then the formula with one worked line in round numbers (95 − 75 = 20). The step 12 card says what ln, cp and R are. |
-| 2 | kit | Progress display, practice.js. |
-| 3 | fixed | In our boxes: our own rounding message took the 2-figure answer. It now steps aside, and a draw where another named mistake would take it is drawn again. The Do gives the reminder first too. 0 misses in every t2 box over 15,000 problems, by the page’s own judge (test/routes.mjs). Left for unit t1: the Review skill t1.dT marks 1,445 of 6,600 boxes as a miss. |
-| 4 | kit | Sheet height for Review and Practise, unit.js. |
-| 5 | kit | Pinned answer row, unit.css. |
-| 6 | kit | Step name in the pinned row, unit.css. |
-| 7 | kit | unit.css line 395 removes the focus ring from .slider .mini. |
-| 8 | kit | The exam stage prints the steps, practice.js. Our new lost-work test uses neutral names ("For one kilogram", "For the whole flow"). |
-| 9 | kit | As #5 and #6. |
-| 10 | kit | As #5 and #6. |
-| 11 | fixed | The simplest lost-work problem is now a chained fan or compressor test: three measurements, then Δs, then the lost power. The unit page says T-s diagrams come in c2 and isentropic efficiency in c5, as the plan has it. No new skill and no T-s diagram, as the lead decided. The printed exam steps are #8. |
+| 2 | kit: player batch 2 | Progress display, practice.js. |
+| 3 | fixed | In our boxes: our own rounding message took the 2-figure answer. It now replaces only a real miss, and a draw where another named mistake would take it is drawn again. The Do gives the reminder first too. 0 misses in every t2 box, by the page’s own judge (test/routes.mjs). The rest is kit: player batch 2. The Review skill t1.dT marks 1,445 of 6,600 boxes as a miss. |
+| 4 | kit: player batch 2 | Sheet height for Review and Practise, unit.js. |
+| 5 | kit: player batch 2 | Pinned answer row, unit.css. |
+| 6 | kit: player batch 2 | Step name in the pinned row, unit.css. |
+| 7 | kit: player batch 2 | unit.css line 395 removes the focus ring from .slider .mini. |
+| 8 | kit: waiting for the owner | The exam stage prints the steps, practice.js. |
+| 9 | kit: player batch 2 | As #5 and #6. |
+| 10 | kit: player batch 2 | As #5 and #6. |
+| 11 | fixed | An optional exam depth part, in its own commit: the skill t2.exam (a compressor, a turbine and a fan test, each from measured values to lost work), a T-s diagram, and a definition of isentropic efficiency. It does not count toward mastery. The unit page says c5 teaches isentropic efficiency in full. The chained problem first added to t2.lost is out again. |
 | 12 | fixed | As #1. The step 12 card says it can be skipped. |
 | 13 | fixed | The model opens straight after the prediction. The two hand calculations sit under it and are still needed to pass. The page says to skip the numbers if you want only the story. |
 | 14 | fixed | "Explain again" is shorter than the step and has no symbols (step 10) or only the worked line (step 11). |
