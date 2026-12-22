@@ -34,7 +34,7 @@ window.C2Do = function (el, c) {
     q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, un, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${un}${ok === undefined ? '' : ok ? ' ✓' : ' ✗'}</div>`).join('');
     clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${t}: ${m.summary}`; }, 600); };   // the slider already speaks its own value text
   rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); set(+rng.value + (e.key === 'PageUp' ? 10 : -10) * c.slider.step); });
-  rng.oninput = draw; q('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+  rng.oninput = draw; q('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
   const ask = (x, known) => { q('.dpic').innerHTML = c.model(x, known).svg; };   // the picture follows the prediction, and each hand step fills in its number
   ask(+rng.value, 0);
   el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });

@@ -1,5 +1,5 @@
 /* Jet Engine Academy · unit c2 skills (plan v2 §3): the ideal Brayton cycle. Loaded after the runtime
-   (docs/lessons/player/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen once merged.
+   (kit/lesson/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen once merged.
    Every problem is one perfect loop: T₃ = T₂·r^k up, T₉ = T₄/r^k down, k = (γ − 1)/γ given as "the exponent". Air uses the
    course's cold-air cp and γ (JetRef const.*); helium (γ = 5/3) gives its own exponent and cp.
    gen(r, o): o.first gives the Watch-like machine (an airliner core), used for the worked and first guided items. */
