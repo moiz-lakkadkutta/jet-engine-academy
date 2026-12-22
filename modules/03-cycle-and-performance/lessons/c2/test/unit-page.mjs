@@ -1,6 +1,7 @@
 // The c2 unit page. The checks every unit page passes, then c2's own: the design task's graded hand checks and its messages.
 //   node modules/03-cycle-and-performance/lessons/c2/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit c2)
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
+import { routes } from './routes.mjs';
 const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 // the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS
@@ -67,10 +68,14 @@ const fs = await pg.evaluate(() => { const S = JetSkills['c2.derive'], seen = {}
 ok(fs.n === 14 && !fs.bad.length, `14 formulas, each right answer accepted and every trap told apart (${fs.n}${fs.bad.length ? ': ' + fs.bad.join('; ') : ''})`); ok(fs.open === 'solve', 'the formula skill opens with plain rearrangements');
 const cy = await pg.evaluate(() => { const S = JetSkills['c2.books']; let s = 11, n = 0, bad = 0; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 600; i++) { const p = S.gen(r, { solo: true }); if (p.m !== 'cycle') continue; n++; const g = Object.fromEntries(p.givens.map(x => [x[0].split(' ')[0], x[1]])), t = Math.pow(p.givens[1][1], 0.4 / 1.4), w = g.cp * (g['T₄'] * (1 - 1 / t) - g['T₂'] * (t - 1)); if (Math.abs(w * p.givens[5][1] / 1000 / p.ans - 1) > 0.001) bad++; } return { n, bad }; });
 ok(cy.n > 50 && !cy.bad, `whole-loop problems: ${cy.n} checked as expansion work minus squeezing work, ${cy.bad} wrong`);
+// every taught route is accepted and every trap refused, in every variant (test/routes.mjs)
+const rt = await pg.evaluate(routes, 2000); console.log(`     ${rt.problems} problems in ${rt.variants} variants: ${rt.routes} routes typed (${rt.three} from 3-figure values, ${rt.told} of them told to keep 4), ${rt.steps} guided boxes, ${rt.traps} traps, ${rt.raw} problems as generated`);
+ok(rt.variants === 36, 'every variant was drawn'); ok(!rt.bad.length, 'every taught route is accepted and every trap refused' + (rt.bad.length ? ` (${rt.bad.length}): ` + rt.bad.join('; ') : ''));
+
 // the panel's slips are named, and the hotter-flame question has its right answer wherever it sits
 const sl = await pg.evaluate(() => { let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, n = { he: 0, heT: 0, air: 0, airT: 0, j: 0, jBad: 0, t4: 0, t4T: 0 };
   for (const id of ['c2.squeeze', 'c2.eff', 'c2.peak']) for (let i = 0; i < 300; i++) { const p = JetSkills[id].gen(r, { solo: true }), T = p.traps.map(t => t[1]).join(' '); if (/helium/i.test(p.ctx)) { if (/r\^|xponent|γ/.test(p.ctx)) { n.he++; if (/exponent for air/.test(T)) n.heT++; } } else if (/xponent/.test(p.ctx) && !/turbocharger/.test(p.ctx)) { n.air++; if (/not 0.29/.test(T)) n.airT++; }
-    if (p.judge && /hotter/.test(p.judge.q)) { n.j++; if (p.judge.choices[p.judge.ans] !== 'It stays the same') n.jBad++; } if (p.judge && /Why/.test(p.judge.q) && !/T₃ \+ T₉/.test(p.judge.choices[p.judge.ans])) n.jBad++; if (/flame takes it to/.test(p.ctx) && id === 'c2.eff') { n.t4++; if (/T₄ cancels/.test(T)) n.t4T++; } } return n; });
+    if (p.judge && /hotter/.test(p.judge.q)) { n.j++; if (p.judge.choices[p.judge.ans] !== 'It stays the same') n.jBad++; } if (p.judge && /Why/.test(p.judge.q) && !/T₃ \+ T₉/.test(p.judge.choices[p.judge.ans])) n.jBad++; if (/flame takes it to/.test(p.ctx) && id === 'c2.eff') { n.t4++; if (/T₄ cancels|T₄ is not needed/.test(T)) n.t4T++; } } return n; });
 console.log('     slips: ' + JSON.stringify(sl)); ok(sl.he > 20 && sl.he === sl.heT, 'air’s exponent used on helium is named every time'); ok(sl.airT > 0.6 * sl.air, 'an exponent cut to 0.29 is named wherever it misses the answer'); ok(sl.j > 20 && !sl.jBad, 'the verdict questions keep their right answer in any order'); ok(sl.t4 > 10 && sl.t4 === sl.t4T, 'an unneeded flame temperature has its trap');
 ok(await pg.locator('#fam svg').count() === 1, 'the curves for three flame temperatures are drawn');
 await pg.evaluate(() => { document.querySelector('#reset').click(); }); await pg.focus('#reset'); await pg.locator('#reset').blur(); ok(/^Reset/.test(await pg.innerText('#reset')), 'leaving the reset button disarms it');

@@ -27,7 +27,7 @@ P.hook = svg(480, 330, `The same ${Qf} megawatt fire twice. In the open air it m
   ${cue(1, `${heatBar(54)}${txt(BX, 106, `${Qf} MW of heat`, 'b')}`)}
   ${cue(2, `${txt(104, 28, 'in the open', 'k', 'middle')}${txt(BX, 136, 'work: 0', 'b')}`)}
   ${cue(3, `<path class="ax" d="M10 168H470"/>${K.h}${txt(116, 324, 'in ESN 011’s core', 'k', 'middle')}${heatBar(222)}${txt(BX, 212, 'the same heat')}`)}
-  ${cue(4, txt(BX, 276, 'work: how much?', 'b'))}`, { defs: K.g, css: MOVE });
+  ${cue(4, txt(BX, 276, 'part becomes work', 'b'))}`, { defs: K.g, css: MOVE });
 {
   const K2 = core(14, 120), w = BW * C.L.eta;
   P.eta = svg(480, 236, `ESN 011’s core and its ${Qf} megawatts of heat as a bar. The share that a perfect core turns into work is the question.`,

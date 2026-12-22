@@ -445,3 +445,23 @@ The unit failed its third and last round. These fixes were made afterwards. A fu
 - **The shared player's or template's Mediums:** rows 7, 9, 10, 11, 14, 17, 18, 19, 20, 22, 26, 32, 33.
 - **Not done, because no tester would see the new content:** rows 25 (a question on the work peak), 27 (back-work ratio as a number), 28 (deriving T₃/T₂ = r^k). Row 30 (fan power) belongs to unit c3.
 - **Declined:** row 24 (ask for the exact ratio in one box first): the prediction is that unaided box, and a learner who predicts 24.7 skips the two guided steps. Row 13 (a shorter route to mastery): the number of clean answers is a course rule.
+
+### After round 3: the independent review of 7157b7f (BLOCK), and what was changed
+
+No tester has seen these changes.
+
+- **A right answer was marked wrong.** T₃ and T₉ were printed to whole kelvin, so w = cp(T₄ − T₃)(1 − T₂/T₃) missed the tolerance in 253 of 1,635 work and power problems (the reviewer's count). They are now printed to 0.1 K.
+- **Rounding along the way.** Each tolerance is now fitted to the taught routes. Full and 4-figure in-between values are always accepted. 3-figure ones are too, unless a trap would fall inside the wider tolerance; that miss then says to keep 4 figures. `test/routes.mjs` tries this on 8,000 problems in all 36 variants: 96,006 typed answers and 27,274 guided boxes, none wrongly refused. 1,179 of the 32,002 answers from 3-figure values get the keep-4 message.
+- **No draw where a wrong method gives the right answer.** Counted on the generators' own output, 6,000 draws a skill. Before: a trap inside the answer's tolerance in 65 draws of c2.eff, and inside a guided box in 313 of c2.books and 11 of c2.eff; none equalled the answer exactly. Now: 0 in all four skills.
+- **The unneeded flame temperature** is now in every waste and target problem as well as one share problem, each with its own trap, so it comes up on the learner's own.
+- **The referee's two Mediums:** the step 12 board says "at the peak", and cp taken as 1 is refused in every draw.
+- **Smaller:** the hook picture says "part becomes work"; whole-loop problems name the 0.29 slip; the sense line gives a size for real losses; "work" stands clear of a thin loop in Do.
+
+### Round 3's layout Mediums on the built page
+
+The panel opened the authored page; learners get the built one. Checked there at 1280 × 800, 390 × 844 and 640 × 400 (200 % zoom).
+
+- **Not on the built page:** 7 (the formula stays in view with the first hint open), 18 (the equation fits after a reload), 20 (focus goes to the Practise heading), 33 (the Hint button is in view on steps 6 and 7).
+- **Partly:** 19 (the bar is one line, 52 px; the picture is still small).
+- **Still there:** 14 (long captions scroll in a three-line box on a phone), 17 (Enter twice resets everything).
+- **Not checked there:** 9 (the page on return) and 21 (the readings beside the last Do question).
