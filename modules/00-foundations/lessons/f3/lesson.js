@@ -1,38 +1,73 @@
-/* f3 · Watch: "Push it down, it moves sideways". SKELETON (tools/new-unit.mjs, 2026-12-22): every line that says Placeholder is replaced
-   by the lane. Plan v2: at most 4 minutes to listen, the learner computes or derives, every number computed.
-   Numbers: calc.js (JetRef + declared assumptions). check.mjs enforces calc/lit, asserts, the referee and the M1C classes. */
+/* f3 · Watch: "Push it down, it moves to the side". Plan v2: at most 4 minutes to listen; the learner finds the wind at a blade,
+   puts a push through the support's table, and shows why [1, 1] is not turned. Every number computed: calc.js.
+   Which step teaches which problem type: LOG.md. check.mjs enforces calc/lit, asserts, the referee and the M1C classes. */
 (function () {
 'use strict';
-const LP = window.LP, M = window.F3, f = LP.f, P = window.F3P;   // P: the pictures, built in pics/*.js
-const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off mass flow',
-  'Placeholder: the textbook chapters this unit follows'];
-
+const LP = window.LP, F = window.F3, A = F.A, f = LP.f, P = window.F3P, S = A.SUP;
+const SRC = ['ESN 011 numbers: JetRef (kit/reference/), fan diameter, hub-to-tip ratio, take-off N1 and mass flow',
+  'Assumptions: ISA sea level, standing still; the axial speed by continuity, as in units m1 and f1',
+  'The support’s table is illustrative: no public source gives a real bearing support’s movement for each kN',
+  'Gilbert Strang, Introduction to Linear Algebra: matrices, dot products, eigenvectors', 'Checked against the course engine model’s fan triangles'];
 const B = [
-{ ch: 0, pic: P.hook,
-  say: `Placeholder hook. At take-off, our engine takes in ${f(M.W)} kilograms of air every second. What question does that number raise?` },
-{ ch: 0, pic: P.hook, ask: { guess: true, q: 'Placeholder guess. Where does most of that air go after the fan?', choices: ['Round the core, through the bypass duct', 'Through the core', 'Out through the side of the engine'], ans: 0,
-    whyNot: ['', 'Placeholder: why this choice is wrong.', 'Placeholder: why this choice is wrong.'],
-    why: 'Placeholder: the explanation after the guess.' },
-  say: 'Guess first. Where does most of the air go?' },
-{ ch: 1, pic: P.hook,
-  ask: { q: `Placeholder question. The engine takes in ${f(M.W)} kg/s. How many kilograms of air pass through it in one minute?`, num: M.perMin, tol: M.perMin * 0.005, unit: 'kg',
-    vals: [['mass flow', M.W, 'kg/s'], ['time', M.A.MIN, 's']],
-    hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
-    traps: [[M.W / M.A.MIN, 'Multiply, do not divide: kg/s × s = kg.'], [M.W * M.A.MIN * M.A.MIN, 'One minute is 60 seconds, not an hour.']],
-    why: `${f(M.W)} kg/s × ${f(M.A.MIN)} s = ${f(M.perMin)} kg.` },
-  tone: 'encouraging', say: 'Your turn. Work out the mass of air in one minute.' },
-{ ch: 1, pic: P.hook, card: { kick: 'Next', title: 'Practise, then the design task', body: 'Placeholder: what the learner does next.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
-  tone: 'warmly', say: 'Placeholder ending. Now practise it, then try the design task.' }
+{ ch: 0, pic: P.hook, tone: ['calm', null, null, 'curious'],
+  say: `Our engine stands still, and a jack tests its fan shaft. It pushes straight down with ${A.PUSH} kilonewtons. The shaft moves ${F.down[1]} micrometres down. It also moves ${F.down[0]} micrometres across, and nobody pushed it that way.`,
+  more: `A micrometre is a thousandth of a millimetre, so the picture draws the movement far larger than life. The shaft sits in a bearing, and two struts hold the bearing up. Dial gauges touch the bearing: one reads the movement down, the other the movement across.` },
+{ ch: 0, pic: P.guess,
+  ask: { guess: true, q: 'Where does the movement across come from?', choices: ['The jack leans a little', 'One strut is softer than the other', 'The gauge is wrong'], ans: 1,
+    whyNot: ['The jack is exactly upright. The movement across is still there.', '', 'Both gauges are right. The shaft really moves across.'], why: 'One strut is softer. It gives more, so the shaft moves towards it. By the end you will know which way to push so that it moves straight.' },
+  tone: 'curious', say: 'The push points straight down. The movement does not. Take a guess: why?' },
+{ ch: 1, pic: P.parts,
+  say: 'An arrow has a size and a direction. It is also two parts: one across, one down. Measure the angle from straight across. The part across is the size times the cosine. The part down is the size times the sine.',
+  more: 'In f1 the tangent joined the two short sides of a right triangle. Here the long side is the arrow itself. Cosine is the side next to the angle over the long side; sine is the side opposite over the long side. Multiply by the long side and you get the two parts.' },
+{ ch: 1, pic: P.add,
+  say: 'To add two arrows, start the second where the first ends. The parts add: across to across, down to down. For the size, square both parts, add them, and take the root.',
+  more: 'Three across plus one across is four across. One down plus two down is three down. The two parts are the short sides of a right triangle, so the size is the long side: Pythagoras. The sizes themselves do not add, unless both arrows point the same way.' },
+{ ch: 1, pic: P.wind,
+  ask: { q: `Half-way up a fan blade, the air moves ${f(F.Cx, 1)} m/s along the axis. The blade moves ${f(F.U, 1)} m/s across it. How fast is the wind the blade feels?`, num: F.Wrel, tol: 0.006 * F.Wrel, unit: 'm/s', placeholder: 'e.g. 200',
+    vals: [['air', F.Cx, 'm/s'], ['blade', F.U, 'm/s']], hints: ['Air minus blade: one part is the air’s speed, the other is the blade’s speed, backwards.', 'Square both parts, add them, and take the root.'],
+    traps: [[F.Cx + F.U, 'The two arrows are at right angles, so their sizes do not add. Square, add, take the root.'], [F.U - F.Cx, 'Subtract the parts, not the sizes. The two arrows point along different lines.'], [Math.sqrt(F.U ** 2 - F.Cx ** 2), 'Taking an arrow away turns it round. Its square still adds.']],
+    why: `Air minus blade has the parts ${f(F.Cx, 1)} and −${f(F.U, 1)}. The size is √(${f(F.Cx, 1)}² + ${f(F.U, 1)}²) = ${f(F.Wrel, 1)} m/s.` },
+  say: 'Now sit on a moving blade. The wind you feel is the air’s arrow minus the blade’s arrow. Subtract part by part, just as you added. The angle comes from the two parts, as in f1. At take-off, how fast is this wind?' },
+{ ch: 2, pic: P.dot,
+  say: 'How much of one arrow lies along another? Multiply across by across and down by down, then add. This is the dot product. It is also size times size times the cosine of the angle between them.',
+  more: 'Both ways give the same number. Use the parts when you know the parts, and the sizes when you know the angle. At right angles the cosine is zero, so nothing of one arrow lies along the other.' },
+{ ch: 2, pic: P.power,
+  say: `Only the force along the motion does work. So power is force dot velocity. Here that is 80 plus 30: ${F.power} kilowatts. Drag points against the motion, so its power has a minus sign. It takes power away.`,
+  more: 'Kilonewtons times metres per second are kilowatts. Drag points against the flight, so its dot product with the velocity is negative: it takes power from the aircraft.' },
+{ ch: 2, pic: P.table,
+  say: `Back to the support. Each gauge has a row of two numbers. The first counts the push across, the second the push down. So each gauge reads a dot product: its row with the push. The ${S[1]} in the top row moves the shaft across.`,
+  more: `The table is called a matrix. The numbers are micrometres for each kilonewton. Across: ${S[0]} × 0 + ${S[1]} × ${A.PUSH} = ${F.down[0]}. Down: ${S[2]} × 0 + ${S[3]} × ${A.PUSH} = ${F.down[1]}. With two equal struts the ${S[1]} would be zero.` },
+{ ch: 2, pic: P.mix,
+  ask: { q: `The table is ${S[0]}, ${S[1]} over ${S[2]}, ${S[3]}, in µm for each kN. The jack pushes ${A.MIX[0]} kN across and ${A.MIX[1]} kN down. What does the down gauge read?`, num: F.mix[1], tol: 0.5, unit: 'µm', placeholder: 'e.g. 30',
+    vals: [['across', A.MIX[0], 'kN'], ['down', A.MIX[1], 'kN']], hints: ['The down gauge uses the second row.', `First number × push across, plus second number × push down.`],
+    traps: [[F.mix[0], 'That is the across gauge, or the two pushes swapped. Use the second row: its first number goes with the push across.'], [S[3] * A.MIX[1], 'That counts only the push down. The push across moves this gauge too.']],
+    why: `${S[2]} × ${A.MIX[0]} + ${S[3]} × ${A.MIX[1]} = ${F.mix[1]} µm.` },
+  say: 'Now push down and across together. What does the down gauge read?' },
+{ ch: 3, pic: P.turn,
+  say: 'Keep the push the same size, and turn it. The movement draws an ellipse. Mostly the two arrows point different ways. But along two lines they point the same way. There, divide the movement by the push, and you have the factor.',
+  more: 'On those two lines the support does not turn the push. It only makes it larger or smaller. Every other push is turned towards the soft strut.' },
+{ ch: 3, pic: P.ones,
+  ask: { q: 'The table is a, b over b, a. The push is [1, 1]. Write one part of what comes out, using a and b.', expr: 'a + b', placeholder: 'e.g. a - 2*b', vars: { a: [1, 9], b: [0.5, 4] },
+    hints: ['Take the top row: first number × 1, plus second number × 1.'], traps: [['a*b', 'Multiply each number by its part of the push, then add.'], ['a - b', 'Both parts of this push are plus one, so nothing is taken away.'], ['2*a + 2*b', 'One part only: one row, not both.'], ['a', 'The second number counts too: the push down is not zero.']],
+    why: 'Top row: a × 1 + b × 1 = a + b. The second row gives b + a, the same. So [1, 1] comes out as itself, a + b times.' },
+  say: 'Try one. Push equally across and down. What comes out?' },
+{ ch: 3, pic: P.two, tone: [null, null, null, 'warmly'],
+  say: `So one, one comes out as itself, a plus b times. One, minus one comes out a minus b times. Here that is ${F.sup.big} and ${F.sup.small}. A direction that is not turned is an eigenvector, and its factor is the eigenvalue.`,
+  more: `Minus means up instead of down. For any direction you can test it: put it through the table and divide each part by what went in. If both parts give the same factor, the direction is not turned. The opposite arrow works too, with the same factor. Rows a, b and b, a always have these two directions.` },
+{ ch: 3, pic: P.fix,
+  say: `So tilt the jack to 45 degrees, along the soft strut. The shaft now moves exactly the way you push it. It moves ${F.sup.big} micrometres for each kilonewton: the biggest factor is the softest direction.`,
+  more: `Along the other strut it moves only ${F.sup.small} micrometres for each kilonewton. That is ${f(F.kStiff)} kN for each millimetre, against ${f(F.kSoft)} for the soft one. This is for slow pushes and small movements. Later chapters use the same directions for spinning shafts and vibrating blades.` },
+{ ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then place a sensor', body: 'Fresh numbers on many machines each time. Then find the softest direction of a new support.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
+  tone: 'warmly', say: 'The support was never stubborn. You only had to find its own directions. Now practise.' }
 ];
-
 window.LESSON = {
-  id: 'f3-watch', v: 2, title: 'Push it down, it moves sideways', tag: 'f3 · Watch · 4 min to listen',
-  chapters: ['The question', 'Your turn'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
-  recap: ['Placeholder: the first thing to remember.', 'Placeholder: the second thing to remember.'],
+  id: 'f3-watch', v: 2, title: 'Push it down, it moves to the side', tag: 'f3 · Watch · about 4 min to listen, about 10 with the questions',
+  chapters: ['The stubborn shaft', 'Arrows', 'A machine for arrows', 'Favourite directions'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  recap: ['An arrow is its two parts: size × cos across, size × sin down.', 'Add and subtract arrows part by part; the size is the root of the squares added.', 'The dot product multiplies matching parts and adds them. Force dot velocity is power.', 'A matrix is one row for each output: each row is a dot product.', 'An eigenvector is a direction the matrix does not turn; its factor is the eigenvalue.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
-  calc: { W: M.W, MIN: M.A.MIN, perMin: M.perMin },
-  lit: [0, 1, 2],
-  asserts: [['placeholder: one minute is 60 seconds', M.A.MIN === 60]],
-  referee: []
+  calc: { PUSH: A.PUSH, dx: F.down[0], dy: F.down[1], a: S[0], b: S[1], big: F.sup.big, small: F.sup.small, at: F.sup.at, m0: A.MIX[0], m1: A.MIX[1], r0: F.mix[0], r1: F.mix[1], power: F.power, p1: A.F[0] * A.V[0], p2: A.F[1] * A.V[1], F0: A.F[0], F1: A.F[1], V0: A.V[0], V1: A.V[1], Cx: F.Cx, U: F.U, Wrel: F.Wrel, kSoft: F.kSoft, kStiff: F.kStiff, sum: F.size([4, 3]) },
+  lit: [0, 1, 2, 3, 4, 11, 30, 200],
+  asserts: [['nobody pushed across, but it moves across', F.down[0] > 0], ['[3, 1] + [1, 2] has size 5', F.size([4, 3]) === 5], ['the soft direction is at 45°', Math.abs(F.sup.at - 45) < 1e-9], ['[1, 1] is not turned', F.mul(S, [1, 1])[0] === F.sup.big && F.mul(S, [1, 1])[1] === F.sup.big], ['[1, −1] is not turned', F.mul(S, [1, -1])[0] === F.sup.small && F.mul(S, [1, -1])[1] === -F.sup.small]],
+  referee: [['Cx', 'fan.Cx', 0.01]]
 };
 })();

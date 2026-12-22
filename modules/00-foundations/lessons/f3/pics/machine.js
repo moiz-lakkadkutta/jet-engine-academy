@@ -1,0 +1,26 @@
+/* f3 pictures · the machine: the support as a table of two rows, the push turned round its circle, the two directions. */
+(function () {
+'use strict';
+const F = window.F3, P = window.F3P, { T, L, A, G, now, done, svg, f, r1 } = P, S = F.A.SUP;
+const table = (x, y, m) => `<path d="M${x + 10} ${y}H${x}V${y + 92}H${x + 10}M${x + 104} ${y}H${x + 114}V${y + 92}H${x + 104}" class="cv"/>${T(x + 34, y + 36, m[0], 'n b', 'middle')}${T(x + 82, y + 36, m[1], 'n b', 'middle')}${T(x + 34, y + 78, m[2], 'n b', 'middle')}${T(x + 82, y + 78, m[3], 'n b', 'middle')}`;
+const col = (x, y, v) => `<path d="M${x + 10} ${y}H${x}V${y + 92}H${x + 10}M${x + 46} ${y}H${x + 56}V${y + 92}H${x + 46}" class="cv"/>${T(x + 28, y + 36, v[0], 'n b', 'middle')}${T(x + 28, y + 78, v[1], 'n b', 'middle')}`;
+P.table = svg(440, 250, `The support as a table. The across gauge has the row ${S[0]}, ${S[1]}; the down gauge has the row ${S[2]}, ${S[3]}. A push of 0 across and ${F.A.PUSH} down gives ${F.down[0]} across and ${F.down[1]} down.`,
+  G(T(8, 94, 'across', 'k') + T(8, 136, 'down', 'k') + table(84, 58, S), 1, 1) + G(A(106, 34, [26, 0], 'w2') + A(166, 20, [0, 26], 'w2') + T(141, 186, 'push across, push down', 'k', 'middle'), 2, 2)
+  + G(col(214, 58, [0, F.A.PUSH]) + T(242, 40, 'push', 'k', 'middle'), 3, 3) + G(T(296, 110, '=', 'n b', 'middle') + col(320, 58, F.down) + T(348, 40, 'moves', 'k', 'middle') + T(386, 110, 'µm', 'k'), 4, 4));
+P.mix = svg(440, 210, `The same table with a push of ${F.A.MIX[0]} across and ${F.A.MIX[1]} down. What does the down gauge read?`,
+  G(table(30, 50, S) + col(160, 50, F.A.MIX) + T(188, 32, 'push', 'k', 'middle'), 0, 0) + G(T(244, 102, '=', 'n b', 'middle') + col(270, 50, [F.mix[0], '']) + T(340, 86, 'across', 'k') + T(340, 128, 'down', 'k') + now(T(298, 128, '?', 'n b', 'middle')) + done(T(298, 128, F.mix[1], 'n b', 'middle')), 0, 1),
+  { done: `The down gauge reads ${F.mix[1]} micrometres.` });
+/* the push's circle and the movement's ellipse. 1 kN = 40 px, 1 µm = 17 px */
+const cx = 180, cy = 142, kp = 40, km = 17, pair = d => { const p = F.dir(d), m = F.mul(S, p); return [p.map(v => v * kp), m.map(v => v * km)]; };
+const shape = (fn, n = 72) => Array.from({ length: n }, (_, i) => { const [x, y] = fn(i * 360 / n); return `${i ? 'L' : 'M'}${r1(cx + x)} ${r1(cy + y)}`; }).join('') + 'Z';
+const both = d => { const [p, m] = pair(d); return A(cx, cy, m, 'w2') + A(cx, cy, p, 'v2'); };
+P.turn = svg(440, 284, 'The push turns round a circle, always the same size. The movement traces an ellipse. Mostly the two arrows point different ways; along two lines, at 45 degrees each way, they point the same way.',
+  G(`<path d="${shape(d => pair(d)[0])}" class="ax"/>` + T(8, 30, 'push: circle', 'n'), 0, 0) + G(`<path d="${shape(d => pair(d)[1])}" class="cv"/>` + T(300, 30, 'movement:', 'n') + T(300, 56, 'ellipse', 'n'), 1, 1)
+  + G(both(90) + both(0), 2, 2) + G(L(cx - 92, cy - 92, cx + 118, cy + 118) + L(cx - 62, cy + 62, cx + 62, cy - 62) + T(310, 262, 'same way', 'n b'), 3, 3));
+P.ones = svg(440, 190, 'A table with a on both corners of one diagonal and b on the other two, times the push 1, 1. What is each part?',
+  G(table(40, 50, ['a', 'b', 'b', 'a']) + col(170, 50, [1, 1]) + T(198, 32, 'push', 'k', 'middle'), 0, 0) + G(T(252, 102, '=', 'n b', 'middle') + `<path d="M284 50H274V142H284M374 50H384V142H374" class="cv"/>` + now(T(329, 86, '?', 'n b', 'middle') + T(329, 128, '?', 'n b', 'middle')) + done(T(329, 86, 'a + b', 'n b', 'middle') + T(329, 128, 'a + b', 'n b', 'middle')), 0, 1),
+  { done: 'Each part is a plus b, so the push 1, 1 comes out as itself, a plus b times.' });
+P.two = svg(440, 270, `Along the direction 1, 1 the push comes out ${F.sup.big} times as large. Along 1, minus 1 it comes out ${F.sup.small} times as large.`,
+  G(A(50, 60, [130, 130]) + T(108, 232, '[1, 1]', 'n m', 'middle') + T(108, 260, `× ${F.sup.big}`, 'n b', 'middle'), 0, 0) + G(A(250, 170, [90, -90]) + T(312, 232, '[1, −1]', 'n m', 'middle') + T(312, 260, `× ${F.sup.small}`, 'n b', 'middle'), 1, 1)
+  + G(T(220, 28, 'eigenvectors', 'n b', 'middle'), 3, 3));
+})();
