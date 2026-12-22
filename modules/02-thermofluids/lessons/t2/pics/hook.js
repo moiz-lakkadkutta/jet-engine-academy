@@ -7,13 +7,13 @@ const T = window.T2, f = window.LP.f, P = window.T2P, { tx, at, arrow, rect, svg
 /* BILL. One stream, 4 px for each MW, so the widths are to scale. 0: fuel power flows into the engine. 1: the thrust's
    share leaves. 2: nothing is lost. 3: the rest leaves too, as warm, stirred air. 4: the question. */
 const S = 4, hF = T.fuel * S, hT = T.thrust * S, hR = T.rest * S, y0 = 72;
-P.bill = svg(460, 262, `ESN 011’s power at cruise, drawn as a stream. Fuel worth ${f(T.fuel, 1)} megawatts goes into the engine. ${f(T.thrust, 1)} megawatts come out as thrust. The other ${f(T.rest)} megawatts still exist, in the air behind.`, `
+P.bill = svg(460, 270, `ESN 011’s power at cruise, drawn as a stream. Fuel worth ${f(T.fuel, 1)} megawatts goes into the engine. ${f(T.thrust, 1)} megawatts come out as thrust. The other ${f(T.rest)} megawatts still exist, in the air behind.`, `
   ${at(0, `${rect(0, y0, 150, hF, 'ink2 flow')}${tx(0, 30, 'fuel', 'k')}${tx(0, 58, `${f(T.fuel, 1)} MW`, 'mid')}`)}
-  <path d="M150 ${y0 - 14}h70q22 4 30 14v${hF.toFixed(1)}q-8 10 -30 14h-70z" class="box"/>${tx(160, y0 + hF / 2 + 8, 'engine', 'k')}
-  ${at(1, `<path d="M250 ${y0}H410V${y0 - 12}L446 ${y0 + hT / 2}L410 ${(y0 + hT + 12).toFixed(1)}V${(y0 + hT).toFixed(1)}H250Z" class="ink"/>${tx(256, 30, 'thrust', 'k')}${tx(256, 58, `${f(T.thrust, 1)} MW`, 'mid')}`)}
-  ${at(2, tx(0, 244, 'nothing is lost', 'k'))}
-  ${at(3, `<path d="M250 ${(y0 + hT + 3).toFixed(1)}H452V${(y0 + hF).toFixed(1)}H250Z" fill="url(#t2hat)" class="rest"/>${tx(256, 212, 'still exists', 'k')}${tx(256, 242, `${f(T.rest)} MW`, 'mid')}`)}
-  ${at(4, tx(412, 246, '?', 'big'))}`,
+  <path d="M150 ${y0 - 14}h70q22 4 30 14v${(hF + 16).toFixed(1)}q-8 10 -30 14h-70z" class="box"/>${tx(160, y0 + hF / 2 + 8, 'engine', 'k')}
+  ${at(1, `<path d="M250 ${y0}H416V${y0 - 10}L452 ${(y0 + hT / 2).toFixed(1)}L416 ${(y0 + hT + 10).toFixed(1)}V${(y0 + hT).toFixed(1)}H250Z" class="ink"/>${tx(256, 30, 'thrust', 'k')}${tx(256, 58, `${f(T.thrust, 1)} MW`, 'mid')}`)}
+  ${at(2, tx(0, 228, 'nothing is lost', 'k'))}
+  ${at(3, `<path d="M250 ${(y0 + hT + 16).toFixed(1)}H452V${(y0 + hF + 16).toFixed(1)}H250Z" fill="url(#t2hat)" class="rest"/>${tx(256, 228, 'still exists', 'k')}${tx(256, 258, `${f(T.rest)} MW`, 'mid')}`)}
+  ${at(4, tx(412, 260, '?', 'big'))}`,
   { css: '.rest{stroke:var(--tri-2,var(--ink-2));stroke-width:2}' });
 
 /* FILM. Two film strips of the same cup. 0: a hot cup (steam). 1: the steam thins as the heat leaves. 2: the strip run

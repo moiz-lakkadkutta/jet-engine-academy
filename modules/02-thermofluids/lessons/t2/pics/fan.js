@@ -25,7 +25,8 @@ P.fan = svg(460, 240, `ESN 011’s fan at take-off: air in at ${f(T.T1, 2)} kelv
   ${at(0, `<path d="M2 58H458M2 158H458" class="ln2"/>${air(30, 74, 68)}${arrow(106, 108, 176, 108)}${blades(200, 64, 152)}${arrow(248, 108, 318, 108)}${air(336, 84, 48)}
     ${tx(2, 40, `${f(T.T1, 2)} K`)}${tx(458, 40, `${f(T.T2, 2)} K`, '', 'end')}${tx(230, 40, 'fan', 'k', 'middle')}${tx(458, 186, `${f(T.FPR, 2)} × pressure`, 'k', 'end')}`)}
   ${at(1, `<g class="q">${tx(2, 226, 'Δs = ?', 'mid')}</g><g class="q1">${tx(2, 226, `Δs = ${f(T.ds, 1)} J/(kg·K)`, 'mid')}</g>`)}`,
-  { css: ANS, done: `ESN 011’s fan makes ${f(T.ds, 1)} joules per kilogram per kelvin of entropy at take-off.` });
+  { css: ANS + '@media(min-width:900px){main:has(>.ask:not([hidden]))>.board :is(#eq,#ghosts){font-size:clamp(26px,3.4vw,44px)!important}}',   /* the longest equation, beside a question */
+    done: `ESN 011’s fan makes ${f(T.ds, 1)} joules per kilogram per kelvin of entropy at take-off.` });
 
 /* PERFECT. Two thermometers behind two fans with the same pressure ratio: ESN 011's, and a perfect one (hidden). */
 const th = (x, K, id) => J.thermometer({ x, y: 44, h: 128, w: 16, T: K, min: T.T1, max: T.HI, unit: 'K', ticks: [NaN], text: '', id });
@@ -46,10 +47,10 @@ P.lost = svg(460, 250, `The fan’s ${f(T.fanMW, 1)} megawatts as one bar. A sli
   ${at(4, tx(2, 184, 'the energy stays', ''))}
   ${at(5, tx(2, 226, 'the chance to use it goes', 'b'))}`);
 
-/* END. The two laws in a line each, the machines of the practice, and the exhaust of the design task. */
-P.end = svg(460, 250, 'Summary. First law: energy is never lost. Second law: heat never all comes back as work. Next: practise on valves, coolers and power stations, then win back work from a hot exhaust.', `
-  ${at(0, `${tx(2, 34, '1', 'big')}${tx(40, 32, 'energy: never lost')}`)}
-  ${at(1, `${tx(2, 86, '2', 'big')}${tx(40, 84, 'as work: never all back')}`)}
-  ${at(2, tx(2, 138, 'valves, coolers, power stations', 'k'))}
-  ${at(3, `<path d="M2 172H150V232H2" class="ln2"/>${rect(2, 176, 146, 52, 'hot')}${tx(14, 209, 'exhaust')}${arrow(156, 202, 226, 202, 'a')}<circle cx="272" cy="202" r="38" class="box"/>${tx(272, 209, '2nd', 'k', 'middle')}${arrow(314, 202, 366, 202, 'a')}${tx(376, 209, 'work?')}`)}`);
+/* END. The two laws in a line each, and the exhaust of the design task. It sits under a card, so it is short and its text large. */
+P.end = svg(460, 176, 'Summary. First law: energy is never lost. Second law: it never all comes back as work. Next: win back work from a hot exhaust.', `
+  ${at(0, tx(2, 30, '1 · energy: never lost'))}
+  ${at(1, tx(2, 74, '2 · as work: never all back'))}
+  ${at(3, `${rect(2, 104, 146, 62, 'box')}${tx(75, 145, 'exhaust', '', 'middle')}${arrow(156, 135, 232, 135, 'a')}<circle cx="272" cy="135" r="31" class="box"/>${tx(272, 145, '?', '', 'middle')}${arrow(312, 135, 372, 135, 'a')}${tx(382, 145, 'work')}`)}`,
+  { css: 'svg.t2 text,.pic svg.t2 text{font-size:30px}' });
 })();

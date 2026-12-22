@@ -1,9 +1,10 @@
-// t2 gate frames: node modules/02-thermofluids/lessons/t2/test/frames.mjs  → test/frames/*.png
+// t2 gate frames: node modules/02-thermofluids/lessons/t2/test/frames.mjs [folder]   (default: a new temporary folder; a dozen are kept in ../frames/)
 // The unit page and Watch steps at 390 and 1280 px, light and dark; a step under reduced motion (the build held at its
 // sentence); answered questions; the design task's hand steps, model and pass.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { chromium, serve, open, UNIT } from './serve.mjs';
-const OUT = new URL('./frames/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const OUT = (process.argv[2] || mkdtempSync(tmpdir() + "/t2-frames-")).replace(/\/$/, "") + "/"; mkdirSync(OUT, { recursive: true }); console.log("frames in " + OUT);
 const { srv, BASE } = await serve(), b = await chromium.launch();
 const shot = async (name, url, o, act) => { const { page, ctx, errors } = await open(b, BASE, url, o); await page.waitForTimeout(800); if (act) await act(page); await page.waitForTimeout(o.wait || 600);
   await page.screenshot({ path: OUT + name + '.png', fullPage: !!o.full }); if (errors.length) console.log('errors on', name, errors.slice(0, 2)); await ctx.close(); console.log('shot', name); };

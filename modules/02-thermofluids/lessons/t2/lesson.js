@@ -45,7 +45,7 @@ const B = [
     why: 'W/Qh = 1 − Tc/Th. No heat engine working between these two temperatures can do better. Engineers call it the Carnot efficiency. It has no room for skill or money: only two temperatures.' },
   tone: 'encouraging', say: 'Your turn. The best engine makes no entropy of its own: what comes in goes out. What share of the heat becomes work?',
   more: 'Two lines are enough. Energy: W = Qh − Qc. Entropy: Qh/Th = Qc/Tc, so Qc/Qh = Tc/Th. Put the second into the first. A real engine makes extra entropy, so it must throw away more heat than this.' },
-{ ch: 2, pic: P.least, eq: [['w|W/Qh|v', 'eq|=|o', 'o|1|n', 'm|−|o', 'c|Tc|v', 'd|/|o', 'h|Th|v']],
+{ ch: 2, pic: P.least, eq: [['w|W/Qh|v', 'eq|=|o', 'o|1|v', 'm|−|o', 'c|Tc|v', 'd|/|o', 'h|Th|v']],
   ask: { q: `At cruise, ESN 011 burns ${f(T.fuel, 1)} MW of fuel. Its gas is never hotter than ${f(T.Th)} K, and the air outside is at ${f(T.Tc, 1)} K. At the very least, how much heat must leave?`, num: T.least, tol: T.least * 0.012, unit: 'MW',
     vals: [['heat in', T.fuel, 'MW'], ['Th', T.Th, 'K'], ['Tc', T.Tc, 'K']],
     hints: ['The share that becomes work is 1 − Tc/Th. So the share that must leave is Tc/Th.', 'Multiply that share by the heat that comes in.'],
@@ -76,7 +76,7 @@ const B = [
   more: 'A perfect squeeze still warms the air: you saw that in the last unit. The question is how much. The formula for no entropy made is T₂ = T₁ × (p₂/p₁)^(R/cp). You will use it in practice.' },
 { ch: 3, pic: P.lost, tone: [null, null, null, 'thoughtful'],
   say: `What does that entropy cost? Multiply it by the temperature outside, and you get the work that is lost for good. For this fan it is ${f(T.lost, 1)} of its ${f(T.fanMW, 1)} megawatts. That energy is still there, in slightly warmer air. Energy is never used up. The chance to use it is.`,
-  more: `For each kilogram: ${f(T.T1, 2)} K × ${f(T.ds, 1)} ${JK} = ${f(T.lostKg, 2)} kJ. The fan pushes ${f(T.mb)} kg of air round the core every second, so about ${f(T.lost, 1)} MW is lost. Why the outside temperature? To get rid of extra entropy you must throw heat into the outside air, and that is the temperature it leaves at. Every loss in the engine sends this same kind of bill: friction, mixing, leaks, and above all burning fuel in cooler air.` },
+  more: `For each kilogram: ${f(T.T1, 2)} K × ${f(T.ds, 1)} ${JK} = ${f(T.lostKg, 2)} kJ. The fan pushes ${f(T.mb)} kg of air round the core every second, so about ${f(T.lost, 1)} MW is lost. Both power numbers are for that air alone. Why the outside temperature? To get rid of extra entropy you must throw heat into the outside air, and that is the temperature it leaves at. Every loss in the engine sends this same kind of bill: friction, mixing, leaks, and above all burning fuel in cooler air.` },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then design', body: 'Valves, coolers, power stations and an inventor’s claim, with fresh numbers each time. Then win back work from a hot exhaust.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly', say: 'So the first law says you can’t lose energy. The second says you can’t have it all back as work. Now practise both on other machines. Then see how much you can win back from a hot exhaust.' }
 ];

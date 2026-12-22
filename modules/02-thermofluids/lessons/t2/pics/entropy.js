@@ -28,9 +28,9 @@ P.cooler = svg(460, 262, 'A cooler. Hot air flows through and leaves cooler; its
    band out is thinner but holds the same five dots: less heat carries the same entropy because it leaves colder. */
 const heat = o => { const c = o.cue, A = (n, h) => c ? at(n, h) : at(0, h), five = [0, 1, 2, 3, 4];
   return `${A(0, `<circle cx="230" cy="150" r="46" class="box"/>${tx(230, 157, 'engine', 'k', 'middle')}`)}
-  ${A(1, `${rect(2, 96, 74, 108, 'hot', ' rx="8"')}<path d="M80 122h${o.wide ? 96 : 96}v56h-96z" class="band"/><g class="${c ? 'fl' : ''}">${dots(five.map(i => [92 + i * 18, i % 2 ? 162 : 138]))}</g>${tx(2, 84, o.hot)}${tx(2, 232, o.qh)}`)}
-  ${A(2, `${arrow(230, 100, 230, 40, 'a')}${tx(244, 60, o.w)}${c ? tx(244, 86, 'no dots', 'k') : ''}`)}
-  ${A(c ? 4 : 0, `${rect(384, 96, 74, 108, 'cold', ' rx="8"')}<path d="M284 142h96v16h-96z" class="band"/><g class="${c ? 'fl' : ''}">${dots(five.map(i => [294 + i * 18, 150]))}</g>${tx(458, 84, o.cold, '', 'end')}${o.qc}`)}
+  ${A(1, `${rect(2, 96, 74, 108, 'hot', ' rx="8"')}<path d="M80 122h${o.wide ? 96 : 96}v56h-96z" class="band"/><g class="${c ? 'fl' : ''}">${dots(five.map(i => [94 + i * 15, i % 2 ? 162 : 138]))}</g>${tx(2, 84, o.hot)}${tx(2, 232, o.qh)}`)}
+  ${A(2, `${arrow(230, 100, 230, 40, 'a')}${tx(252, 60, o.w)}${c ? tx(252, 86, 'no dots', 'k') : ''}`)}
+  ${A(c ? 4 : 0, `${rect(384, 96, 74, 108, 'cold', ' rx="8"')}<path d="M284 142h96v16h-96z" class="band"/><g class="${c ? 'fl' : ''}">${dots(five.map(i => [298 + i * 16, 150]))}</g>${tx(458, 84, o.cold, '', 'end')}${o.qc}`)}
   ${c ? at(1, `${dots([[10, 22]])}${tx(24, 29, 'entropy', 'k')}`) + at(5, tx(230, 258, 'some heat must always go', 'k', 'middle')) : o.foot}`; };
 const HCSS = '.band{fill:var(--tri-3,var(--ink-3));fill-opacity:.45}.fl{animation:t2fl 1.6s linear 5}@keyframes t2fl{from{transform:translateX(-10px)}to{transform:translateX(8px)}}';
 P.engine = svg(460, 268, 'A heat engine. Heat flows in from hot gas, carrying entropy, drawn as five dots. Work leaves by a shaft and carries no dots. The same five dots leave with a thinner stream of heat, into the cold air.',
