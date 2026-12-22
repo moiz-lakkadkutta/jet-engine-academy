@@ -13,6 +13,8 @@
 <style>
 /* ===== tokens (design/spec.md 3.1, DESIGN.md 10) ===== */
 :root{
+  /* kit/DESIGN.md floors: --fs-min 14 px text, --ctl-h 44 px targets */
+  --fs-min:14px;--ctl-h:44px;
   --stage:#0c0f14;--stage-glow:#262d38;--stage-raise:#171b22;--ink:#f4f1ea;--ink-2:#f4f1eab8;--ink-3:#f4f1ea80;--line:#f4f1ea29;
   --accent:#ff4f00;--accent-hover:#ff6a26;--accent-text:#ff7a3d;--on-accent:#1a0b03;--warn-stage:#ffb14a;
   --ease-out:cubic-bezier(.16,1,.3,1);--ease-in-out:cubic-bezier(.65,0,.35,1);--t-fast:150ms;--t-med:250ms;--t-sheet:420ms;
@@ -50,7 +52,7 @@ svg.i.s20{width:20px;height:20px}
 #sl-back:hover{color:var(--ink)}
 .brand{font-weight:600;font-size:16px;white-space:nowrap;margin-right:8px;display:flex;align-items:center;gap:8px}
 #sl-tabs{display:flex;gap:4px;margin:0 auto;padding:4px;border-radius:14px;background:#171b2299;border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.tab{height:36px;padding:0 14px;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap;color:var(--ink-2);transition:background var(--t-fast),color var(--t-fast)}
+.tab{height:var(--ctl-h);padding:0 14px;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap;color:var(--ink-2);transition:background var(--t-fast),color var(--t-fast)}
 .tab:hover{color:var(--ink)}
 .tab[aria-selected="true"]{background:var(--ink);color:#16181d}
 .acts{display:flex;align-items:center;gap:4px}
@@ -58,9 +60,10 @@ svg.i.s20{width:20px;height:20px}
 .ib:hover{background:#262d38cc}
 .ib:disabled{opacity:.4;cursor:default}
 .ib.plain{background:transparent;border-color:transparent;backdrop-filter:none}
-.pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#171b2299;font-size:14px;font-weight:500;white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:var(--ctl-h);padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#171b2299;font-size:14px;font-weight:500;white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .pill-a{font-family:var(--f-mono);border-style:dashed;padding-right:4px}
-.pill-a .ib{width:28px;height:28px;border:0;background:transparent}
+.pill-a{gap:0;padding-left:10px} /* with the 44 px close target the pill stays as wide as it was with the 28 px one */
+.pill-a .ib{width:var(--ctl-h);height:var(--ctl-h);border:0;background:transparent}
 
 /* ===== caption ===== */
 #sl-caption{position:absolute;left:24px;top:72px;max-width:420px;z-index:10;pointer-events:none}
@@ -79,15 +82,20 @@ svg.i.s20{width:20px;height:20px}
 .sheet .link,.pop .link{color:var(--s-accent-text)}
 .outlined{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:600;white-space:nowrap}
 .sheet .outlined,.pop .outlined{border-color:var(--s-line);color:var(--s-ink)}
-.levelpill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--ink-2);text-transform:none;letter-spacing:0}
+.levelpill{display:inline-flex;align-items:center;gap:8px;height:var(--ctl-h);padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--ink-2);text-transform:none;letter-spacing:0}
 .dots{display:inline-flex;gap:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:currentColor}
 .sheet .levelpill,.pop .levelpill{border-color:var(--s-line);color:var(--s-ink-2)}
+/* caption: the level pill keeps its 30 px look and place; its 44 px target reaches 7 px above and below into the caption's white space */
+#sl-caption-eyebrow .levelpill{position:relative;z-index:0;border-color:transparent;margin:-7px 0}
+#sl-caption-eyebrow .levelpill::before{content:"";position:absolute;left:0;right:0;top:7px;bottom:7px;z-index:-1;border:1px solid var(--line);border-radius:999px;pointer-events:none}
 .flatnote{margin-top:10px;font-size:14px;color:var(--ink-2)}
 
 /* mission card in the caption */
 #sl-mission{margin-top:4px}
 .m-goal{margin:6px 0 0;font-size:16px;line-height:24px}
 .m-prog{margin-top:14px}
+/* the short word keeps its place; its 44 px target reaches into the gap beside it */
+#sl-hint{padding:0 8px;margin:0 -8px}
 .m-prog-text{font-family:var(--f-mono);font-size:14px;line-height:20px;color:var(--ink-2)}
 .m-bar{margin-top:8px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;max-width:360px}
 .m-bar i{display:block;height:100%;background:var(--ink);width:0;transition:width var(--t-med) var(--ease-out)}
@@ -130,17 +138,26 @@ svg.i.s20{width:20px;height:20px}
 #sl-app[data-layout="dock"] #sl-cond{order:1}
 #sl-app[data-layout="dock"] #sl-model-engine{order:3;display:inline-block;max-width:min(260px,100%);overflow:hidden;text-overflow:ellipsis;line-height:24px}
 #sl-app[data-layout="dock"] #sl-model-engine .amber{display:inline-block;margin-left:6px;vertical-align:middle}
-#sl-app[data-layout="dock"] #sl-numbers-link{order:4;min-height:28px}
+#sl-app[data-layout="dock"] #sl-numbers-link{order:4;min-height:var(--ctl-h);padding-top:0;padding-bottom:16px;margin-bottom:-16px;box-sizing:border-box}
+/* dock: the readout cluster keeps its visual sizes (pills 36, model chip 26, link 28) so its two rows never rise over the strip labels.
+   Each target still measures 44 px: the visual is a ::before, and the extra height reaches down into the row gap or the stage's bottom margin, never into a neighbour */
+#sl-app[data-layout="dock"] .er-right>.pill,#sl-app[data-layout="dock"] #sl-model-engine{position:relative;z-index:0;border-color:transparent;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#sl-app[data-layout="dock"] .er-right>.pill::before,#sl-app[data-layout="dock"] #sl-model-engine::before{content:"";position:absolute;left:0;right:0;z-index:-1;border:1px solid var(--line);border-radius:999px;pointer-events:none}
+#sl-app[data-layout="dock"] .er-right>.pill{padding-bottom:8px;margin-bottom:-8px}
+#sl-app[data-layout="dock"] .er-right>.pill::before{top:0;bottom:8px;background:#171b2299;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#sl-app[data-layout="dock"] #sl-model-engine{height:var(--ctl-h);padding-top:2px;padding-bottom:16px;margin-top:-2px;margin-bottom:-16px}
+#sl-app[data-layout="dock"] #sl-model-engine::before{top:2px;bottom:16px}
 #sl-warn{color:var(--warn-stage)}
 #sl-warn .n{font-family:var(--f-mono)}
 #sl-engine-readout{position:relative}
 #sl-why{position:absolute;right:0;top:-150px}
 #sl-app[data-layout="sheet"] #sl-warn{position:absolute;right:0;bottom:calc(100% + 0px)}
 #sl-app[data-layout="sheet"].has-warn #sl-strip-wrap{margin-right:52px}
+#sl-app[data-layout="sheet"].has-warn.warn-wide #sl-strip-wrap{margin-right:62px}
 #sl-app[data-layout="sheet"] #sl-why{top:auto;right:auto;left:0;bottom:100%;margin-bottom:68px}
 .why{color:var(--accent-text);font-weight:500;font-size:14px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 .why:hover{text-decoration:underline}
-.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500;white-space:nowrap;color:var(--ink-2);position:relative}
+.chip{display:inline-flex;align-items:center;gap:6px;height:var(--ctl-h);padding:0 10px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:500;white-space:nowrap;color:var(--ink-2);position:relative}
 .chip .amber{width:8px;height:8px;border-radius:50%;background:var(--warn-stage)}
 .sheet .chip{border-color:var(--s-line);color:var(--s-ink-2)}
 .sheet .chip .amber{background:var(--warn)}
@@ -154,14 +171,21 @@ svg.i.s20{width:20px;height:20px}
 #sl-dock-top .ib:hover{background:var(--tile)}
 #sl-dock-head{display:flex;align-items:center;gap:8px;padding:12px 16px;min-height:64px}
 .seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--tile);flex:1;min-width:0}
-.seg button{flex:1;height:38px;border-radius:9px;font-size:14px;font-weight:500;color:var(--s-ink-2);white-space:nowrap;padding:0 8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.seg button{flex:1;height:var(--ctl-h);border-radius:9px;font-size:14px;font-weight:500;color:var(--s-ink-2);white-space:nowrap;padding:0 8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .seg button[aria-checked="true"],.seg button[aria-selected="true"]{background:var(--surface);color:var(--s-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .seg button:disabled{opacity:.45;cursor:default}
-#sl-part button{flex:1 1 auto;padding:0 6px}
+#sl-part button{flex:1 1 auto;padding:0 6px;min-width:var(--ctl-h)}
 .menu-btn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--s-line);font-size:14px;font-weight:500;white-space:nowrap;color:var(--s-ink)}
 .menu-btn:hover{background:var(--tile)}
 #sl-sheet-tabs{display:none}
 #sl-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+/* storage-off notice (kit/DESIGN.md: one line at the top of the sheet, dismissible, never a modal) */
+.store-note{display:flex;align-items:center;gap:8px;margin:12px 16px 0;padding:2px 2px 2px 12px;border:1px solid var(--s-line);border-radius:12px;background:var(--surface);font-size:14px;line-height:20px;color:var(--s-ink-2)}
+.store-note p{margin:0;flex:1}
+.store-note button{flex:none;width:var(--ctl-h);height:var(--ctl-h);display:grid;place-items:center;border-radius:10px;color:var(--s-ink-3)}
+.store-note button:hover{color:var(--s-ink)}
+#sl-app[data-layout="sheet"] #sl-store-note:not([hidden]){order:1;flex:none;margin:0 12px 8px;position:relative;z-index:2}
+#sl-app[data-layout="sheet"] #sl-dock:has(#sl-store-note:not([hidden])) .grabber{margin-bottom:-24px}
 #sl-controls{padding:0 16px 8px}
 .cgroup-h{display:flex;align-items:center;justify-content:space-between;margin:14px 0 2px;font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--s-ink-2);min-height:28px}
 .row{padding:8px 0 6px;border-radius:12px;position:relative}
@@ -169,7 +193,7 @@ svg.i.s20{width:20px;height:20px}
 .row-label{flex:1;min-width:0;font-size:15px;line-height:20px;font-weight:500;display:flex;align-items:center;gap:8px}
 .row-label .lvl{font-size:14px;color:var(--s-ink-3);font-weight:500}
 .tag{font-size:14px;line-height:16px;padding:1px 8px;border-radius:999px;border:1px dashed var(--s-line);color:var(--s-ink-2);font-weight:500;white-space:nowrap}
-.val{font:500 15px/20px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--s-ink);padding:4px 6px;border-radius:8px;min-height:32px;white-space:nowrap}
+.val{font:500 15px/20px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--s-ink);padding:4px 6px;border-radius:8px;min-height:var(--ctl-h);min-width:var(--ctl-h);white-space:nowrap}
 .val:hover{background:var(--tile)}
 .val-input{width:92px;font:500 15px var(--f-mono);padding:4px 6px;border:1px solid var(--s-line);border-radius:8px;background:var(--surface);color:var(--s-ink);text-align:right}
 .info{width:44px;height:44px;margin:-8px -10px -8px -6px;display:grid;place-items:center;color:var(--s-ink-3);border-radius:12px}
@@ -180,8 +204,14 @@ svg.i.s20{width:20px;height:20px}
 .row.disabled .row-label,.row.disabled .val{opacity:.55}
 .row.shake{animation:shake 300ms}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.track{position:relative;height:28px;display:flex;align-items:center}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;--fill:50%}
+.track{position:relative;height:var(--ctl-h);display:flex;align-items:center}
+/* compact rows: the label row lays out at 32 px while its value and info targets stay 44 px, reaching 6 px into the row's top padding;
+   the 44 px slider starts 6 px lower and reaches 8 px into the bottom padding. No two targets overlap (checked at 390, 820 and 1280) */
+:is(#sl-controls,#sl-more-controls) .row-1{height:32px}
+:is(#sl-controls,#sl-more-controls) .row .track{margin-top:6px;margin-bottom:-8px}
+#sl-peek .row-1{height:32px}
+#sl-peek .row .track{margin-top:6px;margin-bottom:-8px} /* the slider's box reaches into the hint's top white space, so the sheet tabs sit where they did */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--ctl-h);background:transparent;margin:0;--fill:50%}
 input[type=range]:focus-visible{outline:2px solid var(--focus-sheet);outline-offset:2px;border-radius:8px}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--s-ink) 0,var(--s-ink) var(--fill),var(--s-line) var(--fill))}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--s-line)}
@@ -196,7 +226,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 @media (pointer:coarse){input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px}}
 input[type=range]:disabled{opacity:.5}
 .atick{position:absolute;top:9px;width:2px;height:10px;background:var(--s-ink-2);border-radius:1px;pointer-events:none}
-.atick-btn{position:absolute;top:0;width:24px;height:28px;margin-left:-12px;pointer-events:auto}
+.atick-btn{position:absolute;top:0;width:var(--ctl-h);height:var(--ctl-h);margin-left:calc(var(--ctl-h) / -2);pointer-events:auto}
 .seg-row .seg{margin-top:6px}
 select.sel{width:100%;height:44px;margin-top:6px;border-radius:12px;border:1px solid var(--s-line);background:var(--surface);color:var(--s-ink);padding:0 12px;font-size:15px}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
@@ -207,7 +237,7 @@ select.sel{width:100%;height:44px;margin-top:6px;border-radius:12px;border:1px s
 .sect-btn svg{transition:transform var(--t-fast)}
 .sect-btn[aria-expanded="true"] svg{transform:rotate(90deg)}
 .note{font-size:14px;line-height:20px;color:var(--s-ink-2);padding:10px 12px;border-radius:12px;background:var(--tile);margin:8px 0}
-.relink{color:var(--s-accent-text);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;min-height:28px;text-transform:none;letter-spacing:0}
+.relink{color:var(--s-accent-text);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;min-height:var(--ctl-h);text-transform:none;letter-spacing:0}
 
 #sl-local{padding:12px 16px 12px;border-top:1px solid var(--s-line);flex:none}
 .local-h{display:flex;align-items:center;justify-content:space-between;min-height:32px}
@@ -229,13 +259,13 @@ select.sel{width:100%;height:44px;margin-top:6px;border-radius:12px;border:1px s
 #sl-chart{padding:8px 16px 12px;border-top:1px solid var(--s-line);flex:none}
 #sl-chart-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 #sl-chart-tabs::-webkit-scrollbar{display:none}
-.ctab{height:36px;padding:0 10px;border-radius:9px;font-size:14px;font-weight:500;color:var(--s-ink-2);white-space:nowrap}
+.ctab{height:var(--ctl-h);padding:0 10px;border-radius:9px;font-size:14px;font-weight:500;color:var(--s-ink-2);white-space:nowrap}
 .ctab[aria-selected="true"]{background:var(--tile);color:var(--s-ink);font-weight:600}
 .chart-box{position:relative;margin-top:6px}
 #sl-chart-canvas{width:100%;height:200px;display:block;touch-action:none}
 .chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
 .chart-sum{font-size:14px;line-height:20px;color:var(--s-ink-2);margin-top:4px}
-.chart-foot .link{font-size:14px;min-height:36px}
+.chart-foot .link{font-size:14px;min-height:var(--ctl-h)}
 #sl-chart-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 #sl-chart-table th,#sl-chart-table td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--s-line);font-variant-numeric:tabular-nums}
 #sl-chart-table th:first-child,#sl-chart-table td:first-child{text-align:left}
@@ -275,7 +305,7 @@ select.sel{width:100%;height:44px;margin-top:6px;border-radius:12px;border:1px s
 .pop .menu .sep{height:1px;background:var(--s-line);margin:6px 8px}
 .pop .menu button[aria-checked="true"]{font-weight:600}
 .pop .chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.pop .chiprow button{height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--s-line);font-size:14px;font-weight:500}
+.pop .chiprow button{height:var(--ctl-h);padding:0 12px;border-radius:999px;border:1px solid var(--s-line);font-size:14px;font-weight:500}
 .pop .chiprow button[aria-pressed="true"]{background:var(--s-ink);color:var(--surface);border-color:var(--s-ink)}
 .mlist{display:flex;flex-direction:column}
 .mitem{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px;text-align:left;width:100%}
@@ -298,7 +328,7 @@ select.sel{width:100%;height:44px;margin-top:6px;border-radius:12px;border:1px s
 .cmp .acts2{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 #sl-toast{position:absolute;left:50%;bottom:170px;transform:translate(-50%,8px);z-index:70;background:var(--stage-raise);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;font-size:15px;max-width:min(560px,calc(100% - 24px));opacity:0;pointer-events:none;transition:opacity var(--t-med),transform var(--t-med) var(--ease-out)}
 #sl-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#sl-toast .link{min-height:36px}
+#sl-toast .link{min-height:var(--ctl-h)}
 .placeholder-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--ink-3);font-size:14px}
 
 /* ===== intro dimming (desktop dock) ===== */
@@ -335,11 +365,19 @@ select.sel{width:100%;height:44px;margin-top:6px;border-radius:12px;border:1px s
 #sl-app[data-layout="sheet"] #sl-compare{top:auto;height:min(752px,calc(100dvh - 92px));width:auto;left:0;border-radius:20px 20px 0 0;transform:translateY(102%)}
 #sl-app[data-layout="sheet"] #sl-compare.on{transform:none}
 .grabber{display:none}
-#sl-app[data-layout="sheet"] .grabber{display:block;height:20px;width:100%;position:relative;flex:none;touch-action:none;cursor:grab}
+#sl-app[data-layout="sheet"] .grabber{display:block;height:var(--ctl-h);margin-bottom:-24px;z-index:1;width:100%;position:relative;flex:none;touch-action:none;cursor:grab}
+/* the 44 px grabber overlaps the peek row by 24 px: the row's own controls sit above it so they keep their whole target */
+#sl-app[data-layout="sheet"] #sl-peek :is(button,input,select,[role=button],[tabindex]){position:relative;z-index:2}
 #sl-app[data-layout="sheet"] .grabber::after{content:"";position:absolute;left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--s-line)}
+/* half and full: the tabs come next, so the grabber overlaps only their 6 px top padding, never a tab */
+#sl-app[data-layout="sheet"]:not([data-detent="peek"]) .grabber{margin-bottom:-6px}
+/* the keyboard ring goes round the handle, not the whole 44 px strip, so it never crosses the row below */
+#sl-app[data-layout="sheet"] .grabber:focus-visible{outline:none}
+#sl-app[data-layout="sheet"] .grabber:focus-visible::after{outline:2px solid var(--focus-sheet);outline-offset:4px}
+html[data-input="pointer"] #sl-app[data-layout="sheet"] .grabber:focus-visible::after{outline:none}
 #sl-app[data-layout="sheet"] #sl-sheet-tabs{display:flex;align-items:center;gap:8px;padding:6px 12px 10px;flex:none;order:3}
 #sl-app[data-layout="sheet"] #sl-sheet-tabs .seg{flex:1}
-#sl-app[data-layout="sheet"] #sl-sheet-tabs .seg button{height:38px}
+#sl-app[data-layout="sheet"] #sl-sheet-tabs .seg button{height:var(--ctl-h)}
 #sl-app[data-layout="sheet"] #sl-dock{display:flex;flex-direction:column}
 #sl-app[data-layout="sheet"] #sl-peek{order:2}
 #sl-app[data-layout="sheet"] #sl-scroll{order:4}
@@ -396,7 +434,9 @@ html[data-input="pointer"] input[type=range]:focus-visible{outline:none}
 .pop::after{content:"";display:block;position:sticky;bottom:-16px;height:24px;margin:0 -20px -16px;background:linear-gradient(rgba(0,0,0,0),var(--surface));pointer-events:none;clear:both}
 /* 23: compare pill shrinks to an "A" badge on narrow screens and while the drawer is open; toast never sits on a sheet */
 .pill-a .pa-short{display:none}
-@media (max-width:479px){.pill-a .pa-long{display:none}.pill-a .pa-short{display:inline}.pill-a{padding-left:12px}}
+@media (max-width:479px){.pill-a .pa-long{display:none}.pill-a .pa-short{display:inline}.pill-a{padding:0;gap:0}}
+/* 44 px targets on a 390 px top bar: tighter gaps so the pinned pill, Missions and More still fit */
+@media (max-width:479px){#sl-app[data-layout="sheet"] #sl-topbar{gap:4px;padding-right:2px}#sl-app[data-layout="sheet"] .brand{margin-right:0}#sl-app[data-layout="sheet"] .acts{gap:0;margin-left:auto}#sl-app[data-layout="sheet"] #sl-back{padding-right:4px}}
 #sl-app:has(#sl-compare.on) .pill-a .pa-long{display:none}
 #sl-app:has(#sl-compare.on) .pill-a .pa-short{display:inline}
 #sl-app:has(#sl-compare.on) #sl-a-pill{visibility:hidden}
@@ -480,6 +520,7 @@ html[data-input="pointer"] input[type=range]:focus-visible{outline:none}
     <div id="sl-peek"></div>
     <div id="sl-sheet-tabs"></div>
     <div id="sl-scroll">
+      <div class="store-note" id="sl-store-note" role="status" hidden><p>Your progress can't be saved in this browser, so it lasts until you close this page.</p><button type="button" aria-label="Dismiss"><svg class="i s20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="pane pane-shape">
         <div id="sl-dock-head"><div id="sl-part" class="seg" role="radiogroup" aria-label="Part"></div><button id="sl-preset" class="menu-btn" aria-haspopup="menu">Presets<svg class="i s20" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
         <div id="sl-controls"></div>

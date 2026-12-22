@@ -12,7 +12,9 @@
  --stage:#0c0f14;--raise:#151920;--panel:#12161ccc;--panel-solid:#14181f;--ink:#f4f1ea;--ink2:#f4f1eab8;--ink3:#f4f1ea85;--line:#f4f1ea24;--line2:#f4f1ea3d;
  --accent:#ff4f00;--accent2:#ff7a3d;--on-accent:#1a0b03;--cold:#5aa9ff;--ok:#5ed39a;--warn:#ffc24a;--bad:#ff5a4f;
  --f-ui:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-serif:"Instrument Serif",Georgia,serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
- --ease:cubic-bezier(.16,1,.3,1);--r:14px}
+ --ease:cubic-bezier(.16,1,.3,1);--r:14px;
+ /* kit/DESIGN.md floors: --fs-min 14 px text, --ctl-h 44 px targets */
+ --fs-min:14px;--ctl-h:44px}
 :root[data-theme=light]{color-scheme:light;--stage:#e9e6df;--raise:#fff;--panel:#fbfaf7e6;--panel-solid:#fbfaf7;--ink:#16181d;--ink2:#16181dc4;--ink3:#16181d8f;--line:#16181d1f;--line2:#16181d33;--accent2:#b93a00;--cold:#1f6fe0;--ok:#16884f;--warn:#a26400;--bad:#d1281d}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--stage:#e9e6df;--raise:#fff;--panel:#fbfaf7e6;--panel-solid:#fbfaf7;--ink:#16181d;--ink2:#16181dc4;--ink3:#16181d8f;--line:#16181d1f;--line2:#16181d33;--accent2:#b93a00;--cold:#1f6fe0;--ok:#16884f;--warn:#a26400;--bad:#d1281d}}
 *{box-sizing:border-box;min-width:0}
@@ -29,18 +31,19 @@ h1,h2,h3{margin:0;font-weight:600}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #flat{position:absolute;inset:0;width:100%;height:100%;display:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lab{position:absolute;transform:translate(-50%,-100%);font-size:13px;line-height:1.2;white-space:nowrap;padding:4px 8px;border-radius:8px;background:var(--panel-solid);border:1px solid var(--line);color:var(--ink);box-shadow:0 4px 16px #0004;transition:opacity .2s}
+.lab{position:absolute;transform:translate(-50%,-100%);font-size:var(--fs-min);line-height:1.2;white-space:nowrap;padding:4px 8px;border-radius:8px;background:var(--panel-solid);border:1px solid var(--line);color:var(--ink);box-shadow:0 4px 16px #0004;transition:opacity .2s}
 .lab b{font-weight:600}.lab span{color:var(--ink3);margin-left:6px}
 .lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:var(--line2)}
+.lab.below::after{top:auto;bottom:100%}
 /* top bar */
 header{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;pointer-events:none}
 header>*{pointer-events:auto}
 .brand{display:flex;align-items:baseline;gap:10px;flex:none}
 .brand h1{font-family:var(--f-serif);font-weight:400;font-size:28px;letter-spacing:-.01em}
-.brand a{color:var(--ink3);font-size:13px;text-decoration:none}.brand a:hover{color:var(--ink)}
+.brand a{color:var(--ink3);font-size:var(--fs-min);text-decoration:none;min-height:var(--ctl-h);display:inline-flex;align-items:center}.brand a:hover{color:var(--ink)}
 .archs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;flex:1}
 .archs::-webkit-scrollbar{display:none}
-.pill{flex:none;border:1px solid var(--line2);background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;min-height:40px;display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
+.pill{flex:none;border:1px solid var(--line2);background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;min-height:var(--ctl-h);min-width:var(--ctl-h);justify-content:center;display:inline-flex;align-items:center;gap:8px;transition:background .15s,border-color .15s}
 .pill:hover{border-color:var(--ink3)}
 .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .pill.ghost{background:transparent}
@@ -53,69 +56,81 @@ header>*{pointer-events:auto}
 #fly.noab{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr)}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px}
 .phead h2{font-size:15px;letter-spacing:.01em}
+.phead .seg{margin:-7px 0} /* the 44 px toggle overhangs the head's own padding, so the head keeps its height */
 .pbody{overflow:auto;padding:0 16px 16px;flex:1;scrollbar-width:thin}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:2px;gap:2px}
-.seg button{border:0;background:none;border-radius:999px;padding:5px 10px;font-size:12.5px;white-space:nowrap;color:var(--ink2);min-height:30px}
+.seg button{border:0;background:none;border-radius:999px;padding:5px 10px;font-size:var(--fs-min);white-space:nowrap;color:var(--ink2);min-height:var(--ctl-h)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--stage)}
 /* sliders */
+/* storage-off notice (DESIGN.md: one line at the top of the sheet, dismissible, never a modal) */
+.store-note{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:2px 2px 2px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--raise);font-size:var(--fs-min);line-height:1.4;color:var(--ink2)}
+.store-note[hidden]{display:none}
+main>.store-note,#results>.store-note{margin:10px 12px;flex:none}
+.store-note p{margin:0;flex:1}
+.store-note button{flex:none;width:var(--ctl-h);height:var(--ctl-h);border:0;border-radius:8px;background:transparent;color:var(--ink3);font-size:20px;cursor:pointer}
+.store-note button:hover{color:var(--ink)}
 .ctl{padding:10px 0;border-bottom:1px solid var(--line)}
 .ctl:last-child{border-bottom:0}
 .ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .ctl label{font-size:14px;font-weight:500}
-.ctl output{font:500 13px var(--f-mono);color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ctl .help{font-size:13px;color:var(--ink3);margin:2px 0 4px;line-height:1.4}
-.ctl .lvl{font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:500;vertical-align:1px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+.ctl output{font:500 var(--fs-min) var(--f-mono);color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl .help{font-size:var(--fs-min);color:var(--ink3);margin:2px 0 4px;line-height:1.4}
+.ctl .lvl{font-size:var(--fs-min);color:var(--ink3);border:1px solid var(--line2);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:500;vertical-align:1px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--ctl-h);background:transparent;margin:0;cursor:pointer}
+.ctl input[type=range]{margin:-8px 0} /* a 44 px target in the old 28 px of row: the extra reaches into the row's own padding */
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--line2) var(--p,50%))}
 input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--line2) var(--p,50%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--accent);margin-top:-8px;box-shadow:0 1px 6px #0006}
 input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--accent)}
-.flyctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);gap:6px}
-.flyctl label b{color:var(--ink);font:500 13px var(--f-mono)}
-.throttle input[type=range]{height:36px}
+.flyctl label{display:flex;justify-content:space-between;font-size:var(--fs-min);color:var(--ink2);gap:6px}
+.flyctl label b{color:var(--ink);font:500 var(--fs-min) var(--f-mono)}
+.throttle input[type=range]{height:var(--ctl-h)}
 .throttle input[type=range]::-webkit-slider-thumb{width:28px;height:28px;margin-top:-12px;border-radius:8px}
 .throttle input[type=range]::-webkit-slider-runnable-track{height:6px}
 .abtog{display:flex;flex-direction:column;gap:4px;align-items:stretch}
-.toggle{border:1px solid var(--line2);background:transparent;border-radius:10px;padding:8px 12px;font-weight:600;min-height:44px;font-size:14px}
+.toggle{border:1px solid var(--line2);background:transparent;border-radius:10px;padding:8px 12px;font-weight:600;min-height:var(--ctl-h);font-size:14px}
 .toggle[aria-pressed=true]{background:linear-gradient(90deg,#ff4f00,#ffb020);color:#1a0b03;border-color:transparent;box-shadow:0 0 24px #ff4f0088}
 .toggle:disabled{opacity:.35;cursor:not-allowed}
 /* results */
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 16px 8px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px 6px;padding:2px 16px 8px} /* 6 px column gap: the 14 px fuel label fits one line at 820 px */
 .big{font-family:var(--f-serif);font-size:44px;line-height:1;letter-spacing:-.01em}
 .big small{font-family:var(--f-ui);font-size:15px;color:var(--ink3);margin-left:4px}
-.kv{font-size:13px;color:var(--ink3)}
+.kv{font-size:var(--fs-min);color:var(--ink3)}
 .kv b{display:block;color:var(--ink);font:500 15px var(--f-mono);font-variant-numeric:tabular-nums}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:0 16px 10px}
 .tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
-.tabs button{flex:none;border:0;background:none;padding:10px 8px;font-size:13.5px;color:var(--ink3);border-bottom:2px solid transparent;white-space:nowrap;min-height:40px}
+.tabs button{flex:none;border:0;background:none;padding:10px 8px;font-size:var(--fs-min);color:var(--ink3);border-bottom:2px solid transparent;white-space:nowrap;min-height:var(--ctl-h);min-width:var(--ctl-h)}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
 .limits{display:grid;gap:6px;margin:10px 0}
-.lim{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 10px;align-items:center;font-size:13px}
+.lim{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 10px;align-items:center;font-size:var(--fs-min)}
 .lim .bar{grid-column:1/-1;height:5px;border-radius:5px;background:var(--line);overflow:hidden;position:relative}
 .lim .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ok)}
 .lim.hot .bar i{background:var(--warn)}.lim.over .bar i{background:var(--bad)}
 .lim.bind span:first-child::after{content:" · sets max thrust";color:var(--accent2);font-weight:600}
-.lim span:last-child{text-align:right;font-family:var(--f-mono);font-size:12px;color:var(--ink2)}
-.warn{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13.5px;line-height:1.45;border:1px solid var(--line2)}
+.lim span:last-child{text-align:right;font-family:var(--f-mono);font-size:var(--fs-min);color:var(--ink2)}
+.warn{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:var(--fs-min);line-height:1.45;border:1px solid var(--line2)}
 .warn.danger{border-color:#ff5a4f80;background:#ff5a4f14}.warn.warn_{border-color:#ffc24a80;background:#ffc24a12}.warn.info{background:#5aa9ff10}
 svg text{font-family:var(--f-ui)}
 .chart{width:100%;display:block}
-table{border-collapse:collapse;width:100%;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:var(--fs-min)}
 th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal}
-th{font-weight:500;color:var(--ink3);font-size:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:6px 11px;font-size:13px;min-height:34px;text-align:left}
-.chip:hover{border-color:var(--accent);color:var(--accent2)}
-.btn{border:0;background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+th{font-weight:500;color:var(--ink3);font-size:var(--fs-min)}
+.chips{display:flex;flex-wrap:wrap;gap:10px 6px;margin:6px 0}
+/* the chip is a 44 px target but still looks 34 px: the outline is a ::before, and the -5 px margins give most of the
+   extra height back, so at 1280 the Design panel still shows two sliders (rows 44 px apart: the hit boxes touch, never overlap) */
+.chip{position:relative;border:0;background:transparent;border-radius:999px;padding:11px 12px;margin:-5px 0;font-size:var(--fs-min);min-height:var(--ctl-h);text-align:left}
+.chip::before{content:"";position:absolute;inset:5px 0;border:1px solid var(--line2);border-radius:999px;pointer-events:none}
+.chip:hover{color:var(--accent2)}.chip:hover::before{border-color:var(--accent)}
+.btn{border:0;background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 16px;font-weight:600;min-height:var(--ctl-h)}
 .btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line2)}
-.note{font-size:13px;color:var(--ink3);line-height:1.45}
+.note{font-size:var(--fs-min);color:var(--ink3);line-height:1.45}
 p{margin:6px 0}
 /* coach / toast */
 #coach{position:fixed;z-index:15;left:342px;bottom:150px;max-width:440px;padding:14px 16px;display:none}
 #coach.show{display:block;animation:pop .35s var(--ease)}
 #coach h3{font-family:var(--f-serif);font-weight:400;font-size:22px;line-height:1.15;margin-bottom:4px}
-#coach .x{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--ink3);font-size:20px;width:36px;height:36px}
+#coach .x{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--ink3);font-size:20px;width:var(--ctl-h);height:var(--ctl-h)}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #toast{position:fixed;z-index:30;left:50%;top:72px;transform:translateX(-50%);padding:10px 14px;font-size:14px;display:none;max-width:min(560px,92vw)}
 #toast.show{display:block;animation:pop .3s var(--ease)}
@@ -128,17 +143,19 @@ p{margin:6px 0}
 #intro .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
 #intro .grid button{border:1px solid var(--line2);background:transparent;border-radius:12px;padding:12px;text-align:left;min-height:84px}
 #intro .grid button:hover{border-color:var(--accent)}
-#intro .grid b{display:block;font-size:14.5px}#intro .grid span{font-size:12.5px;color:var(--ink3);line-height:1.35;display:block;margin-top:2px}
+#intro .grid b{display:block;font-size:14.5px}#intro .grid span{font-size:var(--fs-min);color:var(--ink3);line-height:1.35;display:block;margin-top:2px}
 /* sheet (compare, challenges) */
 #sheet{position:fixed;z-index:35;right:16px;top:72px;bottom:16px;width:min(560px,calc(100vw - 32px));display:none;flex-direction:column}
 #sheet.show{display:flex;animation:pop .3s var(--ease)}
-.cbar{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.cbar{display:grid;grid-template-columns:110px minmax(0,1fr) 112px;gap:8px;align-items:center;font-size:var(--fs-min);margin:4px 0}
+/* 14 px values (the fuel-per-thrust one is the longest) need 112 px to stay on one line */
+.cbar>:last-child{white-space:nowrap}
 .cbar .t{height:14px;border-radius:4px;background:var(--line)}
 .cbar .t i{display:block;height:100%;border-radius:4px}
 .chal{border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin:8px 0}
 .chal.done{border-color:var(--ok)}
 .chal h3{font-size:15px}
-.chal .st{font-size:12.5px;font-weight:600;color:var(--ink3)}.chal.done .st{color:var(--ok)}
+.chal .st{font-size:var(--fs-min);font-weight:600;color:var(--ink3)}.chal.done .st{color:var(--ok)}
 .swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .hide{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -163,11 +180,11 @@ p{margin:6px 0}
  .phone-tabs{display:flex;position:sticky;top:0;z-index:5;background:var(--panel-solid);border-bottom:1px solid var(--line)}
  .phone-tabs button{flex:1;border:0;background:none;padding:12px 4px;font-weight:600;font-size:14px;color:var(--ink3);border-bottom:2px solid transparent;min-height:46px}
  .phone-tabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
- .flyctl label,.flyctl label b{font-size:12px;white-space:nowrap}
+ .flyctl label,.flyctl label b{font-size:var(--fs-min);white-space:nowrap}
  #results .pbody{overflow:visible}
  #coach{left:10px;right:10px;bottom:10px;max-width:none;position:fixed}
  #sheet{left:0;right:0;top:0;bottom:0;width:auto;border-radius:0}
- .lab{font-size:12px;padding:3px 6px}
+ .lab{font-size:var(--fs-min);line-height:1.1;padding:2px 6px}
  #intro .grid{grid-template-columns:1fr 1fr}
 }
 @media (min-width:701px){.phone-tabs{display:none}}
@@ -207,10 +224,11 @@ p{margin:6px 0}
   <div class="phead"><h2 id="designTitle">Design</h2>
     <div class="seg" role="group" aria-label="Detail level"><button data-lv="1" aria-pressed="true">Essentials</button><button data-lv="3" aria-pressed="false">Engineer</button></div></div>
   <div class="pbody">
+    <div class="store-note" id="storeNote" role="status" hidden><p>Your progress can't be saved in this browser, so it lasts until you close this page.</p><button type="button" aria-label="Dismiss">×</button></div>
     <p class="note" id="archBlurb"></p>
     <div class="chips" id="whatif" aria-label="What if"></div>
     <div id="sliders"></div>
-    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:14px;padding:6px 0">Wear and damage</summary>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;font-size:14px;padding:6px 0;min-height:var(--ctl-h);display:flex;align-items:center">Wear and damage</summary>
       <p class="note">Engines lose efficiency as blades erode and seals open. The control has to burn more fuel and run hotter for the same thrust.</p>
       <div id="wear"></div>
     </details>
@@ -287,6 +305,18 @@ const PART_NAMES = { '0': 'Free stream', '2': 'Fan face', '13': 'Fan exit (bypas
 /* ---------------------------------------------------------------- state */
 const S = { kind: KINDS[0], spec: null, eng: null, res: null, lv: 1, tab: 'limits', mapKey: 'hpc', trail: [], pins: [], health: { hpc: 0, hpt: 0, fan: 0, leak: 0 }, op: { alt_m: 10668, mach: 0.78, dT_K: 0, pla: 0.85, ab: false }, done: {}, mission: null, transient: null, pt: 'fly' };
 const store = { get(k, d) { try { const v = localStorage.getItem('engine-lab-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('engine-lab-' + k, JSON.stringify(v)); } catch (e) {} } };
+// storage-off notice: shown once per page view when localStorage is blocked; progress then lasts for this page only
+(function storageNote() {
+  let ok = true;
+  try { localStorage.setItem('engine-lab-probe', '1'); localStorage.removeItem('engine-lab-probe'); } catch (e) { ok = false; }
+  const n = document.getElementById('storeNote'); if (ok || !n) return;
+  n.hidden = false;
+  /* the Design panel starts closed below 900 px, so the notice goes to the top of a surface that is open on load */
+  const home = n.parentNode, narrow = matchMedia('(max-width:900px)'), phone = matchMedia('(max-width:700px)');
+  const place = () => { const to = phone.matches ? document.querySelector('main') : narrow.matches ? document.getElementById('results') : home; to.insertBefore(n, to.firstChild); };
+  place(); narrow.addEventListener('change', place); phone.addEventListener('change', place);
+  n.querySelector('button').onclick = () => { n.hidden = true; const t = document.querySelector('#design .seg [aria-pressed=true]'); if (t) t.focus(); };
+})();
 
 /* ---------------------------------------------------------------- heat colours (cold air blue -> hot gas orange/red) */
 const HEAT = [[220, [0.16, 0.36, 1.0]], [300, [0.35, 0.66, 1.0]], [450, [0.78, 0.86, 0.95]], [700, [1.0, 0.78, 0.35]], [1000, [1.0, 0.45, 0.08]], [1400, [1.0, 0.31, 0.0]], [1800, [0.92, 0.12, 0.05]], [2300, [1.0, 0.85, 0.75]]];
@@ -578,7 +608,7 @@ function renderMission() {
   if (S.mission) {
     const m = S.mission, mx = Math.max(...m.points.map(p => p.fuel_kg));
     h += `<div style="margin:14px 0 6px" class="big num">${nf(m.fuel_kg)}<small>kg of fuel</small></div><p class="note">${nf(m.time_s / 60)} minutes${m.distance_m > 1000 ? `, ${nf(m.distance_m / 1852)} nautical miles` : ''}.</p>`;
-    h += m.points.map(p => { const r = p.result; const thr = S.spec.arch === 'turboshaft' ? `${nf(r.shaftPower_W / 1000)} kW` : `${nf(r.Fn_N / 1000, 1)} kN`; return `<div class="cbar"><span>${esc(p.segment)}</span><div class="t"><i style="width:${(p.fuel_kg / mx * 100).toFixed(1)}%;background:${r.converged ? 'var(--accent)' : 'var(--bad)'}"></i></div><span class="mono" style="font-size:12px;text-align:right">${r.converged ? `${nf(p.fuel_kg)} kg` : 'no solution'}<br><span style="color:var(--ink3)">${thr}</span></span></div>`; }).join('');
+    h += m.points.map(p => { const r = p.result; const thr = S.spec.arch === 'turboshaft' ? `${nf(r.shaftPower_W / 1000)} kW` : `${nf(r.Fn_N / 1000, 1)} kN`; return `<div class="cbar"><span>${esc(p.segment)}</span><div class="t"><i style="width:${(p.fuel_kg / mx * 100).toFixed(1)}%;background:${r.converged ? 'var(--accent)' : 'var(--bad)'}"></i></div><span class="mono" style="font-size:var(--fs-min);text-align:right">${r.converged ? `${nf(p.fuel_kg)} kg` : 'no solution'}<br><span style="color:var(--ink3)">${thr}</span></span></div>`; }).join('');
     h += `<p class="note">Try changing the design and flying it again, or pin it and compare missions side by side.</p>`;
   }
   $('#tabBody').innerHTML = h;
@@ -648,7 +678,7 @@ function renderCompare() {
   const rows = [cur].concat(S.pins);
   const metric = (lab, f, unit, d, lowerBetter) => {
     const vals = rows.map(r => (r.res && r.res.converged ? f(r.res) : NaN)), mx = Math.max(...vals.filter(Number.isFinite), 1e-9);
-    return `<h3 style="font-size:14px;margin:14px 0 4px">${esc(lab)}${lowerBetter ? ' <span class="note">(lower is better)</span>' : ''}</h3>` + rows.map((r, i) => `<div class="cbar"><span>${esc(r.name)}</span><div class="t"><i style="width:${Number.isFinite(vals[i]) ? (vals[i] / mx * 100).toFixed(1) : 0}%;background:${r.color}"></i></div><span class="mono" style="font-size:12px;text-align:right">${Number.isFinite(vals[i]) ? nf(vals[i], d) + ' ' + unit : '–'}</span></div>`).join('');
+    return `<h3 style="font-size:14px;margin:14px 0 4px">${esc(lab)}${lowerBetter ? ' <span class="note">(lower is better)</span>' : ''}</h3>` + rows.map((r, i) => `<div class="cbar"><span>${esc(r.name)}</span><div class="t"><i style="width:${Number.isFinite(vals[i]) ? (vals[i] / mx * 100).toFixed(1) : 0}%;background:${r.color}"></i></div><span class="mono" style="font-size:var(--fs-min);text-align:right">${Number.isFinite(vals[i]) ? nf(vals[i], d) + ' ' + unit : '–'}</span></div>`).join('');
   };
   let h = `<p class="note">All designs fly the same condition: ${nf(S.op.alt_m)} m, Mach ${nf(S.op.mach, 2)}, throttle ${nf(S.op.pla * 100)}%. Move the flight controls and the bars follow.</p>`;
   if (!S.pins.length) h += `<div class="warn info">Nothing pinned yet. Press <b>Pin for compare</b> under the design sliders, change something, and come back.</div>`;
@@ -691,7 +721,8 @@ function renderChal() {
   $('#sheetBody').innerHTML = `<p class="note">${n} of ${CHAL.length} done. Each one teaches one idea by making you do it. The engine type switches for you when you start one.</p>` + CHAL.map(c => `<div class="chal ${S.done['c_' + c.id] ? 'done' : ''}"><div class="st">${S.done['c_' + c.id] ? 'Done' : 'To do'} · ${esc((KINDS.find(k => k.id === c.kind || k.cls === c.kind) || { label: 'Any engine' }).label)}</div><h3>${esc(c.title)}</h3><p class="note" style="color:var(--ink2)">${esc(c.text)}</p><button class="btn sec" data-c="${c.id}">Start</button></div>`).join('');
   $$('[data-c]').forEach(b => b.onclick = () => { const c = CHAL.find(x => x.id === b.dataset.c); const k = KINDS.find(x => x.id === c.kind) || KINDS.find(x => x.cls === c.kind); if (k && k.cls !== S.kind.cls) loadKind(k.id); if (c.id === 'slam' || c.id === 'mission') { S.tab = c.id === 'slam' ? 'transient' : 'mission'; renderTab(); if (isPhone()) phoneTab('results'); } if (c.id === 'wear') { const d = $('#design details'); if (d) d.open = true; if (isPhone()) phoneTab('design'); } closeSheet(); coach(`<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>`); });
 }
-function openSheet(mode) { sheetMode = mode; $('#sheetTitle').textContent = mode === 'compare' ? 'Compare designs' : 'Challenges'; $('#sheet').classList.add('show'); mode === 'compare' ? renderCompare() : renderChal(); }
+/* one sheet open at a time (DESIGN.md): between 701 and 900 px the Design panel is an overlay too, so each closes the other */
+function openSheet(mode) { if (!isPhone()) $('#design').classList.remove('open'); sheetMode = mode; $('#sheetTitle').textContent = mode === 'compare' ? 'Compare designs' : 'Challenges'; $('#sheet').classList.add('show'); mode === 'compare' ? renderCompare() : renderChal(); }
 function closeSheet() { $('#sheet').classList.remove('show'); sheetMode = null; }
 $('#openCompare').onclick = () => sheetMode === 'compare' ? closeSheet() : openSheet('compare');
 $('#openChal').onclick = () => sheetMode === 'chal' ? closeSheet() : openSheet('chal');
@@ -699,7 +730,7 @@ $('#closeSheet').onclick = closeSheet;
 $('#pin').onclick = pinCurrent;
 $('#reset').onclick = () => { S.spec = presetSpec(S.kind); S.health = { hpc: 0, hpt: 0, fan: 0, leak: 0 }; store.set('spec-' + S.kind.id, null); redesign(true); buildSliders(); buildWear(); };
 $$('[data-lv]').forEach(b => b.onclick = () => { S.lv = +b.dataset.lv; $$('[data-lv]').forEach(x => x.setAttribute('aria-pressed', x === b)); buildSliders(); });
-$('#openDesign').onclick = () => { if (isPhone()) phoneTab('design'); else $('#design').classList.toggle('open'); };
+$('#openDesign').onclick = () => { if (isPhone()) phoneTab('design'); else if ($('#design').classList.toggle('open')) closeSheet(); };
 
 /* coach */
 function coach(html) { $('#coachBody').innerHTML = html; $('#coach').classList.add('show'); }
@@ -927,8 +958,14 @@ function labels3D() {
     const el = box.children[it.i], T = st[it.k] ? st[it.k].Tt : null;
     const txt = `<b>${it.t}</b>${T ? `<span>${nf(T - 273.15)} °C</span>` : ''}`; if (el.innerHTML !== txt) el.innerHTML = txt;
     const w = el.offsetWidth || 120, hgt = el.offsetHeight || 26;
-    for (const q of placed) if (Math.abs(q.x - it.x) < (w + q.w) / 2 + 6 && Math.abs(q.y - it.y) < hgt + 4) it.y = q.y - hgt - 6;
+    const y0 = it.y, hits = q => Math.abs(q.x - it.x) < (w + q.w) / 2 + 6 && Math.abs(q.y - it.y) < hgt + 4;
+    /* pull the label inside the edges before looking for a free spot: doing it after could slide it over a neighbour */
     if (it.ok && it.x > -w && it.x < W + w) it.x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, it.x));
+    for (let n = 0, q; n < placed.length && (q = placed.find(hits)); n++) it.y = q.y - hgt - 6;
+    /* no room above (the 14 px labels stack higher on a phone): hang it below its anchor rather than hide it */
+    const below = it.ok && it.y - hgt < 56;
+    if (below) { it.y = y0 + 36 + hgt; for (let n = 0, q; n < placed.length && (q = placed.find(hits)); n++) it.y = q.y + hgt + 6; }
+    el.classList.toggle('below', below);
     const ax = sr.left + it.x, ay = sr.top + it.y;
     const hidden = !it.ok || it.x < 0 || it.x > W || it.y - hgt < 56 || it.y > H || rects.some(r => ax + w / 2 > r.left && ax - w / 2 < r.right && ay > r.top && ay - hgt < r.bottom);
     placed.push({ x: it.x, y: it.y, w });

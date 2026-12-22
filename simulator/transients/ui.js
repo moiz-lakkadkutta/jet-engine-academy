@@ -75,8 +75,8 @@
       '<circle class="bug" r="3.6" cx="0" cy="0"/>' +
       '<line class="ndl" x1="60" y1="56" x2="60" y2="18"/>' +
       '<circle cx="60" cy="56" r="4.5" fill="var(--accent)"/>' +
-      '<text class="lbl" x="60" y="103" text-anchor="middle">' + o.label + '</text>' +
-      '<text x="60" y="86" text-anchor="middle"><tspan class="val">0</tspan><tspan class="unit" dx="2">' + o.unit + '</tspan></text></svg>';
+      '<text class="lbl" x="60" y="105" text-anchor="middle">' + o.label + '</text>' +
+      '<text x="60" y="84" text-anchor="middle"><tspan class="val">0</tspan><tspan class="unit" dx="1">' + o.unit + '</tspan></text></svg>';
     const g = { el, o, ang, val: $('.val', el), ndl: $('.ndl', el), arc: $('.arc', el), bug: $('.bug', el), red: $('.red', el), amb: $('.amb', el), last: null };
     g.setLimits = (amb, red) => {
       g.amb.setAttribute('d', amb != null ? arcPath(60, 56, 44, ang(amb), ang(red)) : '');
@@ -213,7 +213,7 @@
       catch (err) { S.busy = false; $('#busy').hidden = true; toast('Could not start this run: ' + err.message); console.error(err); return; }
       if (S.meta.free || !parsed.expects.length && !/\bend\b/.test(text.replace(/#.*$/gm, ''))) { sim.sc.end = Infinity; }
       S.sim = sim; S.replayT = null; S.actions = []; S.evSeen = 0; S.feed = []; S.results = null; S.doneHandled = false;
-      S.trail = []; S.schedTrail = []; S.lastFlash = -9; S.playing = true; paintPlay();
+      S.trail = []; S.schedTrail = []; S.lastFlash = -9; S.playing = !reduced; paintPlay();
       leverV = sim.pilot.tla; paintLever();
       $('#feed').innerHTML = ''; $('#replayBadge').hidden = true;
       S.busy = false; $('#busy').hidden = true;
@@ -282,6 +282,14 @@
     clearTimeout(flashTimer); flashTimer = setTimeout(() => el.classList.remove('on'), 1500);
   }
   let toastTimer = 0;
+  /* storage-off notice: shown once per page view when localStorage is blocked; progress then lasts for this page only */
+  (function storageNote() {
+    let ok = true;
+    try { localStorage.setItem('jt-probe', '1'); localStorage.removeItem('jt-probe'); } catch (e) { ok = false; }
+    const n = $('#storeNote'); if (ok || !n) return;
+    n.hidden = false;
+    n.querySelector('button').onclick = () => { n.hidden = true; const t = $('.tabs [aria-selected=true]'); if (t) t.focus(); };
+  })();
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600); }
 
   /* ------------------------------------------------------------------ coach: the first 30 seconds */
@@ -325,7 +333,8 @@
 
   /* ------------------------------------------------------------------ live / replay state */
   function liveEnd() { return S.sim.recN ? S.sim.rec.t[S.sim.recN - 1] : 0; }
-  function ensureLive() { if (S.replayT != null) takeOver(); }
+  /* reduced motion: a run waits paused until the learner acts (lever, command) or presses Play */
+  function ensureLive() { if (S.replayT != null) takeOver(); if (reduced && !S.playing) { S.playing = true; paintPlay(); } }
   function takeOver() {
     const t = S.replayT; if (t == null) return;
     Sim.seek(S.sim, t);
@@ -824,7 +833,7 @@
   ];
   function buildFaults() {
     const eng = S.engineId;
-    $('#faultGrid').innerHTML = FAULTS.filter(f => !f[5] || f[5] === eng).map(([id, ic, t, sub]) => '<button class="fault" data-f="' + id + '"><span class="ic" style="font:600 10px var(--f-mono);letter-spacing:.02em">' + ic + '</span><span><b>' + t + '</b><small>' + sub + '</small></span></button>').join('');
+    $('#faultGrid').innerHTML = FAULTS.filter(f => !f[5] || f[5] === eng).map(([id, ic, t, sub]) => '<button class="fault" data-f="' + id + '"><span class="ic" style="font:600 var(--fs-min) var(--f-mono);letter-spacing:.02em">' + ic + '</span><span><b>' + t + '</b><small>' + sub + '</small></span></button>').join('');
     $$('#faultGrid .fault').forEach(b => b.onclick = () => {
       const f = FAULTS.find(x => x[0] === b.dataset.f); run(f[4]);
       b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 1200);
@@ -943,7 +952,7 @@
     for (const l of list) {
       if (l.group !== grp) { grp = l.group; html += '<div class="lib-group">' + esc(grp) + '</div>'; }
       const cur = S.meta && S.meta.lesson === l;
-      html += '<button class="lib-item' + (cur ? ' cur' : '') + '" data-id="' + l.id + '"><span class="ic" style="font:600 11px var(--f-mono)">' + (l.engine === 'fighter' ? 'F' : 'A') + l.level + '</span><span><b>' + esc(l.title) + (l.kind === 'challenge' ? '<span class="badge-ch">challenge</span>' : '') + '</b><span class="h">' + esc(l.hook) + '</span></span><span class="lv">' + (S.done[l.id] ? '<span class="done">✓</span>' : '') + '</span></button>';
+      html += '<button class="lib-item' + (cur ? ' cur' : '') + '" data-id="' + l.id + '"><span class="ic" style="font:600 var(--fs-min) var(--f-mono)">' + (l.engine === 'fighter' ? 'F' : 'A') + l.level + '</span><span><b>' + esc(l.title) + (l.kind === 'challenge' ? '<span class="badge-ch">challenge</span>' : '') + '</b><span class="h">' + esc(l.hook) + '</span></span><span class="lv">' + (S.done[l.id] ? '<span class="done">✓</span>' : '') + '</span></button>';
     }
     $('#lib').innerHTML = html;
     $$('#lib .lib-item').forEach(b => b.onclick = () => { loadLesson(b.dataset.id); if (innerWidth <= 860) $('.stage').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });

@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 :root{
+  /* kit/DESIGN.md floors: --fs-min 14 px text, --ctl-h 44 px targets */
+  --fs-min:14px;--ctl-h:44px;
   --stage:#0c0f14;--stage-2:#141922;--ink:#f4f1ea;--ink-2:#f4f1eac2;--ink-3:#f4f1ea8a;--line:#f4f1ea24;--line-2:#f4f1ea3d;
   --panel:#12161dd9;--panel-solid:#141920;--raise:#1b212b;--raise-2:#232a35;
   --accent:#ff4f00;--accent-hover:#ff6a26;--accent-text:#ff7a3d;--on-accent:#1a0b03;
@@ -38,6 +40,9 @@ button{cursor:pointer}
 a{color:var(--accent-text)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the skip link sits off screen until focused, then shows as a 44 px button */
+a.sr{left:-9999px;top:8px}
+a.sr:focus{left:8px;z-index:99;width:auto;height:auto;min-height:var(--ctl-h);clip:auto;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:var(--panel-solid);color:var(--ink);border:1px solid var(--line-2)}
 .mono{font-family:var(--f-mono);font-feature-settings:"tnum"}
 .serif{font-family:var(--f-serif);font-weight:400}
 
@@ -56,19 +61,19 @@ a{color:var(--accent-text)}
 #top{position:fixed;left:0;right:0;top:0;height:60px;display:flex;align-items:center;gap:14px;padding:0 18px;z-index:20;pointer-events:none}
 #top > *{pointer-events:auto}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand a.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink-2);font-size:14px;padding:7px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand a.back{display:inline-flex;align-items:center;justify-content:center;min-height:var(--ctl-h);min-width:var(--ctl-h);gap:6px;text-decoration:none;color:var(--ink-2);font-size:14px;padding:7px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px)}
 .brand a.back:hover{color:var(--ink)}
 .brand h1{margin:0;font:400 28px/1 var(--f-serif);letter-spacing:.2px;white-space:nowrap}
 .brand h1 small{font:500 14px var(--f-ui);color:var(--ink-3);margin-left:10px;letter-spacing:0}
 .spacer{flex:1}
 .seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(8px)}
-.seg button{border:0;background:transparent;padding:6px 12px;border-radius:999px;font-size:14px;color:var(--ink-2);white-space:nowrap}
+.seg button{border:0;background:transparent;padding:6px 12px;min-height:var(--ctl-h);min-width:var(--ctl-h);border-radius:999px;font-size:14px;color:var(--ink-2);white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--raise-2);color:var(--ink);font-weight:600}
-.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px;font-size:14px;color:var(--ink);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:var(--ctl-h);min-width:var(--ctl-h);border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);padding:7px 13px;border-radius:999px;font-size:14px;color:var(--ink);white-space:nowrap}
 .pill:hover{border-color:var(--line-2)}
 .pill.accent{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:600}
 .pill.accent:hover{background:var(--accent-hover)}
-.icon-btn{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);font-size:16px}
+.icon-btn{width:var(--ctl-h);height:var(--ctl-h);flex:none;border-radius:50%;display:inline-grid;place-items:center;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);font-size:16px}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--raise-2);font-size:14px;font-weight:600}
 
 /* ---------- panels ---------- */
@@ -89,13 +94,19 @@ a{color:var(--accent-text)}
 body[data-stab="build"] #build, body[data-stab="results"] #now{display:flex}
 body[data-stab="fly"] #dock{display:block;overflow:auto}
 #stackTabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
-#stackTabs button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:10px;font-size:14.5px;color:var(--ink-2)}
+/* storage-off notice (DESIGN.md: one line at the top of the sheet, dismissible, never a modal) */
+.store-note{display:flex;align-items:center;gap:8px;margin:8px 8px 2px;padding:2px 2px 2px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--raise);font-size:var(--fs-min);color:var(--ink-2);flex:none}
+.store-note[hidden]{display:none}
+.store-note p{margin:0;flex:1}
+.store-note button{flex:none;width:var(--ctl-h);height:var(--ctl-h);border:0;border-radius:8px;background:transparent;color:var(--ink-3);font-size:20px}
+.store-note button:hover{color:var(--ink)}
+#stackTabs button{flex:1;border:0;background:transparent;padding:9px 6px;min-height:var(--ctl-h);border-radius:10px;font-size:14.5px;color:var(--ink-2)}
 #stackTabs button[aria-selected="true"]{background:var(--raise-2);color:var(--ink);font-weight:600}
 #tlbar{position:fixed;left:16px;right:436px;bottom:16px;height:172px;z-index:11;display:flex}
 #tlbar #timeline{flex:1}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:6px 10px 8px;border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{border:0;background:transparent;color:var(--ink-2);padding:7px 2px;justify-content:center;border-radius:10px;font-size:14px;display:flex;align-items:center;gap:6px}
+.tabs button{border:0;background:transparent;color:var(--ink-2);padding:7px 2px;min-height:var(--ctl-h);min-width:var(--ctl-h);justify-content:center;border-radius:10px;font-size:14px;display:flex;align-items:center;gap:6px}
 .tabs button[aria-selected="true"]{background:var(--raise-2);color:var(--ink);font-weight:600}
 .tabs button .n{font:500 14px var(--f-mono);color:var(--ink-3)}
 #buildBody{padding:12px 16px 18px;flex:1}
@@ -107,7 +118,7 @@ body[data-stab="fly"] #dock{display:block;overflow:auto}
 .field .help{font-size:14px;color:var(--ink-3);margin-top:5px}
 .field .effect{font-size:14px;margin-top:6px;color:var(--ink-2);min-height:1em}
 .effect .up{color:var(--bad)} .effect .down{color:var(--good)}
-input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+input[type=range]{width:100%;accent-color:var(--accent);height:var(--ctl-h);margin:-8px 0;display:block}
 .cards{display:grid;gap:7px}
 .card{display:block;text-align:left;width:100%;border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 12px;transition:border-color var(--t-fast),background var(--t-fast)}
 .card:hover{border-color:var(--line-2);background:color-mix(in srgb,var(--raise) 50%,transparent)}
@@ -125,7 +136,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
 .analogy{font-size:14px;color:var(--ink-2);border-left:2px solid var(--accent);padding:2px 0 2px 10px;margin:0 0 14px}
 .analogy b{color:var(--ink)}
 .rowbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.mini{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:14px;color:var(--ink-2)}
+.mini{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;min-height:var(--ctl-h);font-size:14px;color:var(--ink-2)}
 .mini:hover{color:var(--ink);border-color:var(--line-2)}
 .mini.on{border-color:var(--accent);color:var(--ink)}
 
@@ -144,7 +155,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
 .verdict b{color:var(--ink)}
 .sec{margin:14px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sec h3{margin:0;font:600 14.5px var(--f-ui)}
-.sec .more{font-size:14px;border:0;background:transparent;color:var(--accent-text);padding:2px 0}
+.sec .more{font-size:14px;border:0;background:transparent;color:var(--accent-text);padding:2px 0;min-height:var(--ctl-h);min-width:var(--ctl-h);margin:-10px 0}
 .mech{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;width:100%;border:0;background:transparent;padding:7px 6px;border-radius:10px;text-align:left}
 .mech:hover{background:color-mix(in srgb,var(--raise) 60%,transparent)}
 .mech .sw{width:10px;height:10px;border-radius:3px}
@@ -164,10 +175,10 @@ svg text{font-family:var(--f-ui)}
 .chart .lblb{fill:var(--ink);font-size:14px;font-weight:600}
 
 /* dock */
-#fly{padding:8px 16px 16px;display:grid;grid-template-columns:1fr;gap:12px;align-content:start}
+#fly{padding:8px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
 #fly .span2{grid-column:1/-1}
 #fly .lab{font-size:14px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;white-space:nowrap}
-#fly .lab b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+#fly .lab b{color:var(--ink);font-weight:600;white-space:normal;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips .mini{padding:4px 10px}
 #timeline{position:relative;padding:10px 16px 8px 12px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
@@ -234,7 +245,7 @@ html[data-prof="new"] .lv-new{display:block}
 .task.done{border-color:color-mix(in srgb,var(--good) 55%,transparent)}
 .task .ok{color:var(--good);font-weight:600;font-size:14px}
 .opts{display:grid;gap:6px;margin:8px 0}
-.opt{border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 12px;text-align:left;font-size:14.5px}
+.opt{border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 12px;min-height:var(--ctl-h);text-align:left;font-size:14.5px}
 .opt:hover{border-color:var(--line-2)}
 .opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent)}
 .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
@@ -343,6 +354,7 @@ html[data-prof="new"] .lv-new{display:block}
 </div>
 
 <aside id="side" class="panel" aria-label="Controls and results">
+<div class="store-note" id="storeNote" role="status" hidden><p>Your progress can't be saved in this browser, so it lasts until you close this page.</p><button type="button" aria-label="Dismiss">×</button></div>
 <nav id="stackTabs" role="tablist" aria-label="Sections">
   <button role="tab" data-stab="build" aria-selected="false">Build</button>
   <button role="tab" data-stab="fly" aria-selected="false">Fly</button>
@@ -414,6 +426,14 @@ const store = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
 };
+// storage-off notice: shown once per page view when localStorage is blocked; progress then lasts for this page only
+(function storageNote() {
+  let ok = true;
+  try { localStorage.setItem('life-probe', '1'); localStorage.removeItem('life-probe'); } catch (e) { ok = false; }
+  const n = document.getElementById('storeNote'); if (ok || !n) return;
+  n.hidden = false;
+  n.querySelector('button').onclick = () => { n.hidden = true; const t = document.querySelector('#stackTabs [aria-selected=true]'); if (t) t.focus(); };
+})();
 const S = {
   design: LM.normalizeDesign({}), ops: LM.normalizeOps({}),
   prof: store.get('life-prof') || 'new', lens: 'heat', cam: 'blade', theme: store.get('life-theme') || 'dark',
