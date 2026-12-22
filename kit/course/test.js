@@ -213,6 +213,7 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   /* the unit table agrees with the frozen skill ids and the rename map */
   const ids = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-ids.json'), 'utf8')).ids;
   const owned = J.units().flatMap(u => J.UNITS[u].skills.concat(J.UNITS[u].deep));
+  T.ok('units: each unit has at least one skill', J.units().every(u => J.UNITS[u].skills.length > 0), J.units().filter(u => !J.UNITS[u].skills.length));
   T.ok('units: every frozen skill id belongs to exactly one unit', ids.every(id => J.unitOfSkill(id) === id.split('.')[0]) && new Set(owned).size === owned.length, ids.filter(id => !J.unitOfSkill(id)));
   T.ok('units: every unit skill is a frozen skill id', owned.every(id => ids.includes(id)), owned.filter(id => !ids.includes(id)));
   const ren = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-migrations.json'), 'utf8')).map;

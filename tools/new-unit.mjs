@@ -165,11 +165,15 @@ export function steps(root, id) {
   const skills = list('SKILLS'), deep = list('DEEP'), frozen = J('docs/lessons/skill-ids.json').ids, unfrozen = [...skills, ...deep].filter(x => !frozen.includes(x));
   const title = ((page.match(/<h1><span class="uid">[^<]*<\/span> · (.*?)<\/h1>/) || [])[1] || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/[\\']/g, '\\$&');
   const gate = new RegExp(`SKILLS\\.length && st\\.done\\['${id}\\.design'\\]`).test(page) ? [`${id}.design`] : [], min = +(page.match(/About \d+ to (\d+) min in total/) || [])[1] || 0;
+  /* what it cannot read must not look finished: an empty list has nothing left to freeze */
+  const no = [!title && 'the title (<h1><span class="uid">id</span> · Title</h1>)', !skills.length && "the skills (SKILLS = ['id.name', ...])"].filter(Boolean);
+  if (no.length) throw Object.assign(new Error(`cannot read ${no.join(' or ')} in ${dir}/index.html`), { code: 'NEW_UNIT_STEPS' });
+  const gateNote = !gate.length && page.includes(`${id}.design`) ? `; check the gate: the page mentions ${id}.design, but not where it counts the unit as mastered` : '';
   const reg = J('tools/pages.json'), pages = reg.pages.filter(p => p.page && existsSync(`${root}${p.page}/page.json`)).map(p => ({ page: p.page, ...J(p.page + '/page.json') })).filter(p => (p.deps || []).includes('kit/course/course.js'));
   return [
     { done: reg.units.some(u => u.unit === id), what: 'tools/pages.json: add this line to "units", before another unit\'s', lines: [`{ "unit": "${id}", "src": "${dir}", "out": "${out}", "hash": {} },`] },
     { done: !unfrozen.length, what: `freeze the skill ids (${unfrozen.join(', ') || 'all frozen'}); this freezes every unit's new ids, and cannot be undone`, lines: ['node docs/lessons/check.mjs --freeze-ids'] },
-    { done: new RegExp(`^ {4}${id}: Object\\.freeze\\(`, 'm').test(readFileSync(root + 'kit/course/course.js', 'utf8')), what: 'kit/course/course.js: add this entry to UNITS, after a comma' + (min ? '' : ' (minutes: the page states no total, so choose one; the test refuses 0)'),
+    { done: new RegExp(`^ {4}${id}: Object\\.freeze\\(`, 'm').test(readFileSync(root + 'kit/course/course.js', 'utf8')), what: 'kit/course/course.js: add this entry to UNITS, after a comma' + (min ? '' : ' (minutes: the page states no total, so choose one; the test refuses 0)') + gateNote,
       lines: [`${id}: Object.freeze({ id: '${id}', title: '${title}', minutes: ${min}, skills: Object.freeze([${q(skills)}]),`, `  deep: Object.freeze([${q(deep)}]), gate: Object.freeze([${q(gate)}]),`, `  page: '${dir}/index.html' })`] },
     { done: null, what: 'rebuild and re-hash every page that carries course.js, then test (a build that lacks a tool: see preflight in its page.json)', lines: [...pages.filter(p => p.legacy).map(p => p.build), 'node tools/build.mjs', 'node tools/build-units.mjs', `node tools/page-hash.mjs ${[...pages.map(p => p.page), ...reg.units.map(u => u.out).filter(o => o !== out), out].join(' ')}`, 'node kit/course/test.js'] }
   ];
@@ -220,7 +224,8 @@ export function main(argv, root = REPO, log = console.log, err = console.error) 
   if (bad) return usage(`unknown option ${bad}`, 'node tools/new-unit.mjs <unit-id> --brief <path> [--module NN-name] [--dry-run] [--force]');
   const id = argv.find((a, i) => !a.startsWith('--') && !['--brief', '--module'].includes(argv[i - 1]));
   if (!id) return usage('no unit id', 'node tools/new-unit.mjs <unit-id> --brief <path> [--module NN-name] [--dry-run] [--force]');
-  if (argv.includes('--steps')) return printSteps(root, id, log) ? 0 : usage(`no unit "${id}" under modules/*/lessons/`, 'write it first: node tools/new-unit.mjs <unit-id> --brief <path>');
+  if (argv.includes('--steps')) try { return printSteps(root, id, log) ? 0 : usage(`no unit "${id}" under modules/*/lessons/`, 'write it first: node tools/new-unit.mjs <unit-id> --brief <path>'); }
+    catch (e) { err(`${e.code || 'NEW_UNIT_STEPS'}: ${e.message} · fix: write the line as tools/unit-template/index.html does, then run --steps again`); return 1; }
   const brief = opt('--brief'), module = opt('--module');
   if (!brief || brief.startsWith('--')) return usage('no --brief <path>', 'write the brief from docs/lessons/brief.template.md and pass --brief <path>');
   if (argv.includes('--module') && (!module || module.startsWith('--'))) return usage('--module needs a folder name', 'e.g. --module 02-thermofluids');
@@ -332,6 +337,12 @@ async function selfTest() {
       const F = ['tools/pages.json', 'docs/lessons/skill-ids.json', 'kit/course/course.js', REVIEW_PAGE], text = () => F.map(f => readFileSync(root + f, 'utf8')).join('\0'), before = text();
       r = run(['m9', '--steps']); const S9 = steps(root, 'm9');
       t(r.code === 0 && text() === before && S9.map(x => x.done).join() === 'false,false,false,' && S9.every(x => x.lines.every(l => r.out.some(o => o.trim() === l.trim()))), '--steps prints three registrations to do and the rebuild, and changes nothing');
+      // a page it cannot read: an error or a warning, never an empty list that looks done (review of 2dccc98)
+      const ix = root + dir + 'index.html', was = readFileSync(ix, 'utf8'), as = (a, b) => { if (!was.includes(a)) throw new Error(`index.html: no "${a}"`); writeFileSync(ix, was.replaceAll(a, b)); const x = run(['m9', '--steps']); writeFileSync(ix, was); return x; };
+      r = as('SKILLS = [', 'SKILLS=['); t(r.code === 1 && /^NEW_UNIT_STEPS: .*skills/.test(r.er[0] || '') && !r.out.length, '--steps cannot read the skills: an error, no steps printed: ' + (r.er[0] || 'none'));
+      r = as('<span class="uid">m9</span> · ', '<span class="uid">m9</span>: '); t(r.code === 1 && /^NEW_UNIT_STEPS: .*title/.test(r.er[0] || '') && !r.out.length, '--steps cannot read the title: an error, no steps printed: ' + (r.er[0] || 'none'));
+      r = as("SKILLS.length && st.done['m9.design']", "SKILLS.length && !!st.done['m9.design']"); t(r.code === 0 && r.out.some(l => /check the gate/.test(l)), '--steps finds no gate on a page with m9.design: it says so');
+      r = run(['m9', '--steps']); t(r.code === 0 && !r.out.some(l => /check the gate/.test(l)), '--steps on the page as written: no warning');
       const put = (f, a, b) => { const s = readFileSync(root + f, 'utf8'); if (!s.includes(a)) throw new Error(`${f}: no "${a}"`); writeFileSync(root + f, s.replace(a, () => b)); };
       put(F[0], '    { "unit": "m1"', `    ${S9[0].lines[0]}\n    { "unit": "m1"`);
       t(!course().ok, 'half registered (tools/pages.json only): kit/course/test.js fails');
@@ -339,6 +350,8 @@ async function selfTest() {
       const C = readFileSync(root + F[2], 'utf8'), at = C.indexOf('\n  });', C.indexOf('const UNITS = '));
       const entry = m => writeFileSync(root + F[2], `${C.slice(0, at)},\n    ${S9[2].lines.join('\n    ').replace('minutes: 0', 'minutes: ' + m)}${C.slice(at)}`);
       entry(0); t(!course().ok, 'minutes left at 0: kit/course/test.js fails');
+      const L2 = S9[2].lines[0]; S9[2].lines[0] = L2.replace(/skills: Object\.freeze\(\[.*?\]\)/, 'skills: Object.freeze([])'); entry(30); S9[2].lines[0] = L2;
+      const c2 = course(); t(/FAIL  units: each unit has at least one skill \(m9\)/.test(c2.text), 'an entry with no skills: kit/course/test.js names the unit: ' + c2.text.slice(0, 160));
       entry(30); const c1 = course(); t(c1.ok, 'the three printed registrations made: kit/course/test.js passes: ' + c1.text);
       t(steps(root, 'm9').map(x => x.done).join() === 'true,true,true,', '--steps then shows all three done');
     }
