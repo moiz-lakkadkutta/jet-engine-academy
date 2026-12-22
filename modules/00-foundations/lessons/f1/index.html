@@ -199,14 +199,16 @@
   /* ---------- Do: refuel a 767 right, today. A unit-local design task (the shared design() words its slider for speeds).
      Fresh numbers (F.Q), not the Watch's 1983 ones, so the prediction is worked, not recalled. ---------- */
   const Q = F.Q, STEP = Q.STEP, MAXL = 26000, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const model = add => {
+  const model = (add, blank) => {   // blank: before the prediction, the plan only
     const L = Q.onL + add, kg = L * Q.rho, said = L * G.wrong, ok = kg >= Q.needKg, X0 = 20, XW = 300, x = v => X0 + XW * Math.min(v, 1.6 * Q.needKg) / (1.6 * Q.needKg);
-    const svg = `<svg class="tank" viewBox="0 0 360 170" role="img" aria-label="Fuel mass on board after adding ${f(add)} L: ${f(kg)} kg against the plan's ${f(Q.needKg)} kg; the 1983 method would call it ${f(said)} kg.">
+    const PX = x(Q.needKg);
+    const svg = `<svg class="tank" viewBox="0 0 360 262" role="img" aria-label="${blank ? `The tanks against the plan's ${f(Q.needKg)} kg.` : `Fuel mass on board after adding ${f(add)} L: ${f(kg)} kg against the plan's ${f(Q.needKg)} kg; the ${G.year} method would call it ${f(said)} kg.`}">
       <text x="${X0}" y="18" class="k">on board after the uplift, kg</text>
-      <rect x="${X0}" y="30" width="${x(Q.onKg) - X0}" height="34" rx="4" class="now"/><rect x="${x(Q.onKg)}" y="30" width="${Math.max(0, x(kg) - x(Q.onKg))}" height="34" rx="4" class="bar"/>
-      <text x="${X0}" y="84">real: ${f(kg)} kg</text>
-      <rect x="${X0}" y="100" width="${x(said) - X0}" height="20" rx="4" class="ghost"/><text x="${X0}" y="140" class="k">the ${G.year} method (× ${f(G.wrong, 2)}) would say ${f(said)} “kg”</text>
-      <line x1="${x(Q.needKg)}" y1="24" x2="${x(Q.needKg)}" y2="124" class="need"/><text x="${x(Q.needKg)}" y="160" text-anchor="middle">plan ${f(Q.needKg)} kg</text></svg>`;
+      ${blank ? `<rect x="${X0}" y="32" width="${PX - X0}" height="52" rx="4" class="ghost"/>` : `<rect x="${X0}" y="32" width="${x(Q.onKg) - X0}" height="52" rx="4" class="now"/><rect x="${x(Q.onKg)}" y="32" width="${Math.max(0, x(kg) - x(Q.onKg))}" height="52" rx="4" class="bar"/>
+      <text x="${X0}" y="108">real: ${f(kg)} kg</text>
+      <rect x="${X0}" y="162" width="${x(said) - X0}" height="36" rx="4" class="ghost"/><text x="${X0}" y="222" class="k">the ${G.year} method (× ${f(G.wrong, 2)})</text><text x="${X0}" y="246" class="k">would say ${f(said)} “kg”</text>
+      <line x1="${PX}" y1="152" x2="${PX}" y2="204" class="need"/>`}
+      <line x1="${PX}" y1="26" x2="${PX}" y2="116" class="need"/><text x="${PX}" y="136" text-anchor="middle">plan ${f(Q.needKg)} kg</text></svg>`;
     return { svg, ok, kg, rows: [['On board, litres', f(L), 'L'], ['Real mass, × ' + f(Q.rho, 3) + ' kg/L', f(kg), 'kg'], ['The plan needs', f(Q.needKg), 'kg'], [ok ? 'Meets the plan' : 'Short of the plan by', ok ? '✓' : f(Q.needKg - kg), ok ? 'passes' : 'kg', ok]] };
   };
   let doEnd = null;
@@ -218,7 +220,7 @@
       <form class="num-row predict"><label for="dpred">Your prediction of the litres to add =</label> <input id="dpred" inputmode="decimal" aria-describedby="dfbp"> <span>L</span> <button class="btn primary" type="submit">Save my prediction</button></form>
       <p class="fbp" id="dfbp" aria-live="polite"></p>
       <div class="model" hidden>
-        <div class="slider"><label for="dsl">Litres to add</label> <button type="button" class="mini" data-d="-100" aria-label="${f(100 * STEP)} litres less">−${f(100 * STEP)}</button><button type="button" class="mini" data-d="-1" aria-label="${STEP} litres less">−${STEP}</button><input id="dsl" type="range" min="0" max="${MAXL}" step="${STEP}" value="${Q.start}"><button type="button" class="mini" data-d="1" aria-label="${STEP} litres more">+${STEP}</button><button type="button" class="mini" data-d="100" aria-label="${f(100 * STEP)} litres more">+${f(100 * STEP)}</button> <output for="dsl"></output></div>
+        <div class="slider"><label for="dsl">Litres to add</label> <button type="button" class="mini" data-d="-100" aria-label="${f(100 * STEP)} litres less">−${f(100 * STEP)}</button><button type="button" class="mini" data-d="-1" aria-label="${STEP} litres less">−${STEP}</button><input id="dsl" type="range" min="0" max="${MAXL}" step="${STEP}" value="${Q.start}"><button type="button" class="mini" data-d="1" aria-label="${STEP} litres more">+${STEP}</button><button type="button" class="mini" data-d="100" aria-label="${f(100 * STEP)} litres more">+${f(100 * STEP)}</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <p class="ctx">The slider starts at what the ${G.year} method would add today, ${f(Q.wAddL)} L, rounded to its ${STEP} L steps: ${f(Q.start)} L.</p>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum" aria-live="polite"></p>
@@ -228,7 +230,8 @@
       </div></div>`;
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
     let pred = null, sumT = 0;
-    const draw = () => { const a = +rng.value, m = model(a), txt = `${f(a)} L`; out.textContent = txt; rng.setAttribute('aria-valuetext', `${txt}: ${f(m.kg)} kg on board, ${m.ok ? 'meets the plan' : 'short of the plan'}`);
+    const draw = (a = +rng.value) => { const m = model(a), txt = `${f(a)} L`; out.textContent = txt; rng.setAttribute('aria-valuetext', `${txt}: ${f(m.kg)} kg on board, ${m.ok ? 'meets the plan' : 'short of the plan'}`);
+      q('.live').textContent = m.ok ? '✓ meets the plan' : '✗ short of the plan';
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${txt}: ${f(m.kg)} kg on board, ${m.ok ? 'meets the plan' : 'short of the plan'}.`; }, 600); };
     const num = raw => { const r = window.LP.nums(raw); if (!r.length) return NaN; return /,\d{3}(?!\d)/.test(raw) && !/\./.test(raw) ? Math.max(...r) : r[0]; };
@@ -237,13 +240,14 @@
       pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} L.</strong> It is not marked: you compare it with the answer at the end. Now move the slider and watch the real mass against the plan. The −${f(100 * STEP)} and +${f(100 * STEP)} buttons move it fast; −${STEP} and +${STEP} step it exactly.`;
       q('.model').hidden = false; draw(); rng.focus(); };
-    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+    q('.dpic').innerHTML = model(+rng.value, true).svg;   // the stage shows the tanks from the start, no mass before the prediction
+    rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAXL, Math.max(0, +rng.value + b.dataset.d * STEP)); draw(); });
     q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = num(inp.value); fb.hidden = false;
       if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; return; }
       const lo = Q.addL, hi = Q.addFirst + STEP / 2;
       if (v < lo || v > hi) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
-        fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((Q.onL + v) * Q.rho, Q.needKg - (Q.onL + v) * Q.rho < 1 ? 1 : 0)} kg: ${f(Q.needKg - (Q.onL + v) * Q.rho, 1)} kg short of the plan’s ${f(Q.needKg)} kg. ${v > lo - STEP ? `So close: the truck meters in ${STEP} L steps, so round up to the next ${STEP} L.` : 'Add more.'}` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do.${Math.abs(v - Q.needKg / Q.rho) <= 50 ? ` That fills the plan from empty: the tanks already hold ${f(Q.onL)} L.` : ''} Find the least, to the nearest ${STEP} L above the exact sum.`; inp.focus(); return; }
+        fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((Q.onL + v) * Q.rho, Q.needKg - (Q.onL + v) * Q.rho < 1 ? 1 : 0)} kg: ${f(Q.needKg - (Q.onL + v) * Q.rho, 1)} kg short of the plan’s ${f(Q.needKg)} kg. ${v > lo - STEP ? `So close: the truck meters in ${STEP} L steps, so round up to the next ${STEP} L.` : 'Add more.'}` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do.${Math.abs(v - Q.needKg / Q.rho) <= 50 ? ` That fills the plan from empty: the tanks already hold ${f(Q.onL)} L.` : ''} Find the least, to the nearest ${STEP} L above the exact sum.`; { const a = Math.min(999999, Math.max(0, v)); rng.value = a; draw(a); } inp.focus(); return; }   // the picture shows the litres the text is about
       inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
       const off = pred - Q.addL, naive = Math.abs(pred - (Q.needKg - Q.onL)) <= 50, empty = Math.abs(pred - Q.needKg / Q.rho) <= 50;
       fb.innerHTML = `<strong>✓ Right.</strong> ${Math.abs(off) <= 50 ? `Your prediction, ${f(pred)} L, was within 50 L: well worked.` : `Your prediction was ${f(pred)} L, ${f(Math.abs(off))} L ${off > 0 ? 'too much' : 'too little'}.${naive ? ` That is ${f(Q.needKg)} kg − ${f(Q.onL)} L: kilograms minus litres. Turn the litres into kilograms first.` : empty ? ' That fills the plan from empty: take off what is on board first.' : ''}`}`;

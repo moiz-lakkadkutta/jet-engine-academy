@@ -15,7 +15,7 @@
 import { readFileSync, readdirSync, existsSync, statSync, writeFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
+import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, PICS_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
 import { lessonClasses, skillClasses, unitClasses, keyOf, M1C } from './check-m1c.mjs';
 const require = createRequire(import.meta.url);
 const JetRef = require(root + 'kit/reference/reference.js');
@@ -35,12 +35,15 @@ const FIX = {
   LESSON_NO_SOURCES: 'give LESSON a sources list',
   PIC_CUE_RANGE: 'data-at / data-hi count sentences of the step that first shows the picture, from 0: lower the cue or add the sentence',
   PIC_NOT_STRING: 'pic is an SVG string: check the P.<name> it names exists',
+  PIC_NARROW: 'picNarrow is an SVG string beside a pic with the same data-stage: check the P.<name> it names exists',
   PIC_DUP_K: 'data-k names one part per picture: rename one of them',
   PIC_Q_TOKEN: 'data-q takes a quantity colour from kit/ui/tokens.css (--q-*)',
   PIC_MORPH_CMDS: 'a path that keeps its data-k between neighbouring steps of one data-stage keeps its command letters (or give it a new data-k)',
   EQAT_RANGE: 'eqAt keys are sentence numbers of the step, from 0',
   EQAT_NO_ZERO: 'give eqAt a board for sentence 0',
   EQAT_BOARD: 'each eqAt value is a board: a non-empty list of non-empty rows',
+  EQDONE_BOARD: 'eqDone is a board (a non-empty list of non-empty rows) with the answer on it, no "?", on a step with a question',
+  EQDONE_MISSING: 'the board asks "?": give the step eqDone, the board with the answer, shown once the question is answered',
   STEP_CHAPTER: 'ch is an index into LESSON.chapters',
   STEP_SAY: 'every step has a say line, with no undefined or NaN in it',
   STEP_TONE: 'tone is one tag word, or one per sentence (null for none)',
@@ -78,7 +81,7 @@ const FIX = {
   SKILL_VERIFY: 'the independent check (verify) and the generator disagree: one of them is wrong',
   SKILL_ANS_NOT_POSITIVE: 'answers are positive; a skill whose answer is signed lists itself in its unit\'s check-allow.json with the reason',
   SKILL_NO_TRAPS: 'a numeric skill names at least one mistake (traps) in its problems',
-  RUNTIME_READER: 'the runtime reads an answer wrongly (docs/lessons/player/player.js): fix the reader, never the case',
+  RUNTIME_READER: 'the runtime reads an answer wrongly (kit/lesson/player.js): fix the reader, never the case',
   SKILL_VARIANT_UNSEEN: 'every variant of a skill comes up in its 300 sampled problems: a variant that never does is unchecked here and unseen by learners (look at the clash redraw, skills-runtime.js wrap)',
   CHECK_NOT_REPEATABLE: 'the checker gives the same result on every run: keep Math.random seeded in context() (docs/lessons/check.mjs)',
   SKILL_TYPE_ALL_EASY: 'every type of problem (each m:, or each variant when there is no m:) needs at least one problem that is not easy: the runtime never lets a short (easy) problem finish a type, so the skill could never be mastered',
@@ -165,11 +168,12 @@ for (const dir of UNITS) {
   if (!L.recap?.length) fail('LESSON_NO_RECAP', W(), 'no recap', L.recap, 'LESSON.recap');
   if (!L.sources?.length) fail('LESSON_NO_SOURCES', W(), 'no sources', L.sources, 'LESSON.sources');
   const nSent = s => ctx.LP.sentences(s.say || '').length;
+  const VIEWS = L.steps.some(s => s.picNarrow) ? [s => s.pic, s => s.picNarrow || s.pic] : [s => s.pic];   // a phone's own drawing (picNarrow) meets every rule pic does, next to its neighbours on a phone
   // voice-synced pictures: every data-at / data-hi cue names a sentence the step that first shows the picture actually says
-  L.steps.forEach((s, i) => {
-    if (!s.pic || typeof s.pic !== 'string' || (i > 0 && L.steps[i - 1].pic === s.pic)) return;
+  for (const view of VIEWS) L.steps.forEach((s, i) => {
+    const pic = view(s); if (!pic || typeof pic !== 'string' || (i > 0 && view(L.steps[i - 1]) === pic)) return;
     const n = nSent(s);
-    for (const m of s.pic.matchAll(/data-(at|hi)="(\d+)"/g)) if (+m[2] >= n) fail('PIC_CUE_RANGE', W(i), 'picture cue past the narration', `data-${m[1]}="${m[2]}"`, `${n} sentence${n === 1 ? '' : 's'} in the step`);
+    for (const m of pic.matchAll(/data-(at|hi)="(\d+)"/g)) if (+m[2] >= n) fail('PIC_CUE_RANGE', W(i), 'picture cue past the narration', `data-${m[1]}="${m[2]}"`, `${n} sentence${n === 1 ? '' : 's'} in the step`);
   });
   /* picture contract (player.js, the comment above cuePic), lane 0 of docs/plans/m1-visuals-2026-12-18.md:
      data-k names a part that carries over between steps, so it is unique within its picture; data-q names a quantity
@@ -180,14 +184,15 @@ for (const dir of UNITS) {
   const pathsByK = pic => { const m = new Map(); for (const x of (pic || '').matchAll(/<path\b[^>]*>/g)) { const k = (/data-k="([^"]*)"/.exec(x[0]) || [])[1], d = (/\bd="([^"]*)"/.exec(x[0]) || [])[1]; if (k && d) m.set(k, d.replace(/[^A-Za-z]/g, '')); } return m; };
   L.steps.forEach((s, i) => {
     if ('pic' in s && typeof s.pic !== 'string') { fail('PIC_NOT_STRING', W(i), 'pic is not an SVG string', s.pic === undefined ? 'undefined' : typeof s.pic, 'a misspelt P.<name>?'); return; }
-    if (s.pic) {
-      const ks = attrs(s.pic, 'data-k').map(m => m[2]), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
+    if ('picNarrow' in s && (typeof s.picNarrow !== 'string' || !s.pic || stageOf(s.picNarrow) !== stageOf(s.pic))) { fail('PIC_NARROW', W(i), 'picNarrow is not an SVG string beside a pic of the same data-stage', typeof s.picNarrow, 'pic'); return; }
+    if (s.pic) for (const view of VIEWS) { const pic = view(s);
+      const ks = attrs(pic, 'data-k').map(m => m[2]), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
       if (dup.length) fail('PIC_DUP_K', W(i), 'data-k used twice in one picture', [...new Set(dup)].join(', '), 'data-k in the step\'s pic');
-      for (const m of attrs(s.pic, 'data-q')) if (!QTOK.has(m[2])) fail('PIC_Q_TOKEN', W(i), 'unknown quantity colour', `data-q="${m[2]}"`, `kit/ui/tokens.css: ${[...QTOK].join(', ')}`);
-      const prev = i > 0 && L.steps[i - 1].pic;
-      if (prev && prev !== s.pic && stageOf(prev) && stageOf(prev) === stageOf(s.pic)) {
-        const a = pathsByK(prev), b = pathsByK(s.pic);
-        for (const [k, cmd] of b) if (a.has(k) && a.get(k) !== cmd) fail('PIC_MORPH_CMDS', W(i), `path data-k="${k}" morphs from step ${i} but its commands change`, `${a.get(k)} → ${cmd}`, `data-stage="${stageOf(s.pic)}"`);
+      for (const m of attrs(pic, 'data-q')) if (!QTOK.has(m[2])) fail('PIC_Q_TOKEN', W(i), 'unknown quantity colour', `data-q="${m[2]}"`, `kit/ui/tokens.css: ${[...QTOK].join(', ')}`);
+      const prev = i > 0 && view(L.steps[i - 1]);
+      if (prev && prev !== pic && stageOf(prev) && stageOf(prev) === stageOf(pic)) {
+        const a = pathsByK(prev), b = pathsByK(pic);
+        for (const [k, cmd] of b) if (a.has(k) && a.get(k) !== cmd) fail('PIC_MORPH_CMDS', W(i), `path data-k="${k}" morphs from step ${i} but its commands change`, `${a.get(k)} → ${cmd}`, `data-stage="${stageOf(pic)}"`);
       }
     }
     if (s.eqAt) {
@@ -196,6 +201,10 @@ for (const dir of UNITS) {
       if (!s.eqAt[0]) fail('EQAT_NO_ZERO', W(i), 'eqAt has no sentence 0, so the board would open on the final equation', Object.keys(s.eqAt).join(', '), 'eqAt[0]');
       Object.entries(s.eqAt).forEach(([k, v]) => { if (!Array.isArray(v) || !v.length || !v.every(r => Array.isArray(r) && r.length)) fail('EQAT_BOARD', W(i), 'eqAt value is not a board', `eqAt["${k}"]`, 'a list of non-empty rows'); });
     }
+    const asksQ = b => /\|[^|"]*\?/.test(JSON.stringify(b));
+    if (s.eqDone) { if (!s.ask || !Array.isArray(s.eqDone) || !s.eqDone.length || !s.eqDone.every(r => Array.isArray(r) && r.length) || asksQ(s.eqDone)) fail('EQDONE_BOARD', W(i), 'eqDone is not the answered board', JSON.stringify(s.eqDone).slice(0, 80), s.ask ? 'a list of non-empty rows, no "?"' : 'the step has no question');
+      else { const ks = s.eqDone.flat().flatMap(keysOf), dup = ks.filter((k, j) => ks.indexOf(k) !== j); if (dup.length) fail('BOARD_DUP_KEY', W(i), 'duplicate keys on the board', dup.join(', '), 'eqDone'); if (/undefined|NaN/.test(JSON.stringify(s.eqDone))) fail('BROKEN_VALUE', W(i), 'broken value on the board', JSON.stringify(s.eqDone), 'eqDone'); } }
+    else if (L.v === 2 && s.ask && !s.ask.guess && s.eq && asksQ(s.eq)) fail('EQDONE_MISSING', W(i), 'the board still asks "?" after the answer', JSON.stringify(s.eq).slice(0, 80), 'eqDone');
   });
   const shown = [...L.chapters];
   let sinceAsk = 0;
@@ -218,11 +227,12 @@ for (const dir of UNITS) {
       [...(b.hl || []), ...(b.st || [])].forEach(k => { if (!ks.includes(k)) fail('BOARD_KEY_MISSING', w, 'highlight/cross-out key not on the board', k, 'eq keys: ' + ks.join(', ')); });
       if (/undefined|NaN/.test(JSON.stringify(b.eq))) fail('BROKEN_VALUE', w, 'broken value on the board', JSON.stringify(b.eq), 'eq');
       shown.push(...b.eq.flat().flatMap(textOf));
+      if (b.eqDone) shown.push(...b.eqDone.flat().flatMap(textOf));
     }
     if (b.card) { if (/undefined|NaN/.test(JSON.stringify(b.card))) fail('BROKEN_VALUE', w, 'broken value in card', JSON.stringify(b.card), 'card'); shown.push(b.card.kick || '', b.card.title || '', b.card.big || '', b.card.body || ''); }
-    if (b.pic && !(i > 0 && L.steps[i - 1].pic === b.pic)) {   // a picture's words and its spoken label are shown numbers too
-      if (/undefined|NaN/.test(b.pic)) fail('BROKEN_VALUE', w, 'broken value in picture', (b.pic.match(/.{0,40}(?:undefined|NaN).{0,20}/) || [''])[0], 'pic');
-      shown.push(...[...b.pic.matchAll(/<text[^>]*>([^<]*)<\/text>|aria-label="([^"]*)"/g)].map(m => m[1] ?? m[2]));
+    for (const view of VIEWS) { const pic = view(b); if (!pic || i > 0 && view(L.steps[i - 1]) === pic || view !== VIEWS[0] && pic === b.pic) continue;   // a picture's words and its spoken label are shown numbers too
+      if (/undefined|NaN/.test(pic)) fail('BROKEN_VALUE', w, 'broken value in picture', (pic.match(/.{0,40}(?:undefined|NaN).{0,20}/) || [''])[0], 'pic');
+      shown.push(...[...pic.matchAll(/<text[^>]*>([^<]*)<\/text>|aria-label="([^"]*)"/g)].map(m => m[1] ?? m[2]));
     }
     if (b.card?.kick && /\b\d{4}\b/.test(b.card.kick) && !b.card.src) fail('EVENT_NO_SOURCE', w, 'a real event needs its source', b.card.kick, 'card.src');
     sinceAsk += (b.say || '').split(/\s+/).length;
@@ -343,11 +353,12 @@ for (const [dir, al] of Object.entries(ALLOW)) {
   const exists = p => { try { return statSync(p).isFile(); } catch { return false; } };
   const htmlIn = dir => readdirSync(root + dir).filter(f => f.endsWith('.html')).map(f => dir + f);
   const pages = [...new Set([...UNITS.flatMap(htmlIn), ...htmlIn('docs/lessons/'), ...htmlIn('docs/lessons/review/'),
-    ...readdirSync(root + 'docs/lessons').filter(a => statSync(root + 'docs/lessons/' + a).isDirectory() && !['player', 'testing', 'voice', 'review'].includes(a))
+    ...readdirSync(root + 'docs/lessons').filter(a => statSync(root + 'docs/lessons/' + a).isDirectory() && !['testing', 'voice', 'review'].includes(a))
       .flatMap(a => readdirSync(root + 'docs/lessons/' + a).filter(u => statSync(root + `docs/lessons/${a}/${u}`).isDirectory()).flatMap(u => htmlIn(`docs/lessons/${a}/${u}/`)))])];
   const rel = (from, v) => new URL(v, 'file://' + root + from).pathname;
   const local = v => v && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\$\{)/i.test(v);
-  const inRuntime = p => p.startsWith(root + LESSON_RUNTIME);
+  /* the runtime's folder also holds the resolver and the pictures library, which a unit page does load by a fixed path */
+  const FIXED = ['kit/lesson/paths.js', ...PICS_SCRIPTS].map(f => root + f), inRuntime = p => p.startsWith(root + LESSON_RUNTIME) && !FIXED.includes(p);
   for (const f of pages) {
     const text = src(f), unit = f.split('/').slice(-2)[0], dir = dirOf(f), inModules = f.startsWith('modules/');
     const w = i => ({ dir, unit, file: f, line: lineOf(text, i) });
@@ -442,6 +453,14 @@ for (const [dir, al] of Object.entries(ALLOW)) {
     ['≈ and about before the number: the unit is still read', () => has(L.unitCheck('≈ 31 N', 'kN'), 'wrong') && has(L.unitCheck('about 31 N', 'kN'), 'wrong') && has(L.unitCheck('F ≈ 31 N', 'kN'), 'wrong') && L.unitCheck('≈ 31 kN', 'kN') === null && L.nums('about 31 N')[0] === 31],
     ['1e3 and 9.5e2 are numbers, not a unit', () => L.unitCheck('1e3', 'kN') === null && L.unitCheck('9.5e2', 'kN') === null && L.nums('1e3')[0] === 1000 && L.nums('9.5e2')[0] === 950 && has(L.unitCheck('9.5e2 N', 'kN'), 'wrong')],
     ['9.50 and 0.950 have 3 significant figures', () => L.sigFigs('9.50') === 3 && L.sigFigs('0.950') === 3 && L.sigFigs('9,50') === 3],
+    ['a correct rounding to 1 or 2 figures gets the free reminder; a cut-off, a wrong number and an exact one do not', () => [['57', 57.4], ['0.85', 0.8462], ['-0.23', -0.2314], ['-0.14', -0.135], ['190', 188.2], ['2 kN', 1.53], ['0,85', 0.8462]].every(([t, a]) => /^Close: /.test(L.fewFigures(t, parseFloat(t.replace(',', '.')), a) || '')) && [['100', 173], ['37', 37.9], ['57.4', 57.38], ['0.24', 0.24], ['46', 44.9]].every(([t, a]) => L.fewFigures(t, +t, a) === null)],
+    ['a power of ten far from the answer is not a rounding of it', () => [['1000', 593.66], ['1000', 504], ['10', 5.985], ['1', 0.55], ['100', 52.19], ['0.1', 0.055], ['10.0', 9.6]].every(([t, a]) => L.roundedTo(t, +t, a) === 0 && L.fewFigures(t, +t, a) === null)],
+    ['a rounding that carries up to the next power of ten is one', () => [['1000', 996], ['1000', 950.5], ['10', 9.96], ['1.0', 0.97], ['-10', -9.96]].every(([t, a]) => /^Close: /.test(L.fewFigures(t, +t, a) || '')) && L.roundedTo('10.0', 10, 9.96) === 3 && L.roundedTo('1.00', 1, 0.996) === 3],
+    ['the formula keys are the question\'s own variables, in its order, then the signs', () => { const keys = (v, t) => [...L.formulaHelp(Object.fromEntries(v.map(x => [x, [1, 2]])), t).matchAll(/data-sym="([^"]*)"/g)].map(m => m[1]).join(' '), S = ' π + − × ÷ ( ) ^ ² √';
+      return keys(['T3', 'cp', 'T2'], 'Write the work using cp, T₂ and T₃.') === 'cp T₂ T₃' + S && keys(['t1', 'phi', 'psi'], 'Write <strong>tan β₂</strong> using ψ, φ and tan β₁.') === 'ψ φ tan β₁' + S && keys(['cp', 'T1', 'T2'], 'Write cp ln(T2/T1).') === 'cp T₂ T₁ ln' + S && /too: <code>V0<\/code> <code>Vt1<\/code>/.test(L.formulaHelp({ V1: [1, 2], V0: [1, 2] }, 'using V₀ and Vθ₁')); }],
+    ['J6: a formula is tested inside each variable\'s own range', () => { const vars = { a: [0.2, 0.3], b: [900, 1700] }, V = L.testValues(vars, 6); return V.length === 6 && V.every(v => v.a >= 0.2 && v.a <= 0.3 && v.b >= 900 && v.b <= 1700) && Math.max(...V.map(v => v.b)) - Math.min(...V.map(v => v.b)) > 200; }],
+    ['J6: the board\'s spoken name has no markup', () => L.boardText('q<sub>out</sub>') === 'q out' && L.boardText('r<sup>power</sup>') === 'r to the power power' && L.boardText('Δh₀') === 'Δh₀' && L.boardText('a < b') === 'a < b'],
+    ['a small t2 is T₂ where the question has T₂, and never where it has tan β₂', () => { const T = { cp: [900, 1200], T1: [250, 400], T2: [450, 950] }, B = { U: [200, 400], Cx: [100, 200], t2: [0.2, 1] }; return ['cp*(t2 - t1)', 'cp(t₂ − t₁)', 'cp*(t_2-T1)'].every(x => L.formulaMatch(x, 'cp*(T2 - T1)', T) === true) && L.sameFormula('cp*(t1 - t2)', 'cp*(T1 - T2)', T) && L.formulaMatch('U - Cx*t2', 'U - Cx*t2', B) === true && L.formulaMatch('U − Cx tan β₂', 'U - Cx*t2', B) === true; }],
     ['9500 and 9.5 have 2 significant figures', () => L.sigFigs('9500') === 2 && L.sigFigs('9.5') === 2],
     ['the P/ṁ note never shows without its question', () => !L.formulaHint('m*(Vj - V0)') && !L.formulaHint('m*(Vj - Vo)', { text: 'Write the net thrust F.', vars: { m: [1, 2], Vj: [1, 2], V0: [1, 2] } })?.startsWith(P)],
     ['the P/ṁ note shows on the P/ṁ question', () => (L.formulaHint('m*w*(r2*V2 - r1*V1)', { text: 'Write the power per kilogram, P/ṁ, using ω, r₁, r₂, Vθ₁ and Vθ₂.', vars: { w: [1, 2], r1: [1, 2], r2: [1, 2], V1: [1, 2], V2: [1, 2] } }) || '').startsWith(P)],

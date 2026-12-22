@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Browser test of the picture cue contract (player.js, the comment above cuePic): node docs/lessons/player/test/cues.mjs
+/* Browser test of the picture cue contract (player.js, the comment above cuePic): node kit/lesson/test/cues.mjs
    Serves the repo, opens fixture/watch.html (and m1, f1-1) in headless Chromium with ?mute, so the silent caption timer
    paces the sentences (at least 1.4 s each); the test waits on the caption's current sentence (#cap .s.on).
    Exits non-zero on any failure and prints "cues: N passed, M failed". */
@@ -7,9 +7,9 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from '../../../../tools/qa/node_modules/playwright/index.mjs';
+import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const srv = await new Promise(res => { const s = http.createServer((req, rsp) => {
   let f = path.join(ROOT, decodeURIComponent(req.url.split(/[?#]/)[0]));
@@ -17,7 +17,7 @@ const srv = await new Promise(res => { const s = http.createServer((req, rsp) =>
   rsp.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(rsp);
 }).listen(0, '127.0.0.1', () => res(s)); });
 const BASE = `http://127.0.0.1:${srv.address().port}/`;
-const FIX = 'docs/lessons/player/test/fixture/watch.html?mute';
+const FIX = 'kit/lesson/test/fixture/watch.html?mute';
 
 let pass = 0, fail = 0;
 const ok = (name, cond, info = '') => { if (cond) pass++; else { fail++; console.log(`FAIL ${name}${info ? ': ' + info : ''}`); } };
@@ -696,7 +696,7 @@ for (const n of [4, 7]) {
   await ctx.close(); }
 
 /* (k3) the shared runtime fixes found by the f1, t1 and c1 panels (lane K3), on fixture/k3-watch.html and k3-practice.html */
-{ const { page, ctx, errors } = await open('docs/lessons/player/test/fixture/k3-watch.html?mute');
+{ const { page, ctx, errors } = await open('kit/lesson/test/fixture/k3-watch.html?mute');
   const submit = async v => { await page.fill('#numIn', v); await page.click('.ask form button[type=submit]'); await page.waitForTimeout(150); };
   const fb = () => page.$eval('.ask .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad'), hidden: e.hidden }));
   // 1. a typed unit is read: 9.504 N where kN is asked is a named mistake, never right
@@ -732,7 +732,7 @@ for (const n of [4, 7]) {
   ok('k3 4: a picture\'s own <style> wins over player.css', ps[0][0] === '22px' && ps[1][0] === '31px' && ps[1][1] === 'rgb(1, 2, 3)' && /monospace/.test(ps[1][2]), JSON.stringify(ps));
   ok('k3: Watch fixture, no page or console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close(); }
-{ const PR = 'docs/lessons/player/test/fixture/k3-practice.html';
+{ const PR = 'kit/lesson/test/fixture/k3-practice.html';
   const openP = async q => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + PR + q); await page.waitForSelector('form.final input', { state: 'attached' }); return { page, ctx, errors }; };
   const submit = async (page, v) => { await page.fill('form.final input', v); await page.click('form.final button[type=submit]'); await page.waitForTimeout(150); };
   const fbp = page => page.$eval('.item .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad') }));
@@ -761,6 +761,95 @@ for (const n of [4, 7]) {
   await submit(page, 'm*(Vj - Vo)');
   f = await fbp(page);
   ok('k3 3: Practise, a thrust formula never gets m1\'s P/ṁ note, and "Vo" for V₀ is named', !/P\/ṁ/.test(f.t) && /V₀ ends in a zero, not the letter o/.test(f.t), f.t);
+  await ctx.close(); }
+
+/* (j) judging and mastery (player batch 2, lane J), through the real practice forms on fixture/j-practice.html */
+{ const { page, ctx, errors } = await (async () => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + 'kit/lesson/test/fixture/j-practice.html'); return { page, ctx, errors }; })();
+  const say = async (v, form = 'form.final') => { await page.fill(`${form} input`, v); await page.click(`${form} button[type=submit]`); await page.waitForTimeout(30); return page.evaluate(() => { const f = document.querySelector('.item .fb'), go = document.querySelector('.item > .go'); return { t: f.hidden ? '' : f.textContent.trim(), bad: f.classList.contains('bad'), over: !go.hidden }; }); };
+  const step = i => `.chain li[data-i="${i}"] form`, num = (ans, x = {}) => ({ steps: [{ label: 'First', show: 'x', v: 85.2, unit: 'K' }, { label: 'Last', show: 'y', v: ans, unit: x.unit ?? 'kJ/kg' }], ask: 'w', ans, unit: 'kJ/kg', tol: Math.abs(ans) * 0.002, traps: [], ...x });
+  const play = (P, stage, more) => page.evaluate(([P, s, m]) => window.play(P, s, m), [P, stage, more]);
+  const few = (f, n) => !f.bad && !f.over && /^Close: /.test(f.t) && f.t.includes(`${n} significant figure`) && /Not counted as wrong/.test(f.t);
+  /* J2: a correct rounding with too few figures gets the free reminder in every box, before any slip message or miss */
+  for (const [ans, typed, n, traps, why] of [[-0.2314, '-0.23', 2, [[-0.2296, 'A slip.']], ''], [0.8462, '0.85', 2, [[0.8508, 'A slip.']], ''], [57.4, '57', 2, [[57.1, 'You used cp = 1.']], ''], [44.9, '45', 2, [[45.04, 'You used cp = 1.']], ' (never "You used cp = 1")'], [188.2, '190', 2, [[189.1, 'Divide, do not multiply.']], ''], [0.649352, '0.6', 1, [], ''], [2177.66, '2000', 1, [[1990, 'You took litres from kilograms.']], ''], [-0.135, '-0.14', 2, [], ' (a half, below zero)']]) {
+    await play(num(ans, { traps }), 2); let f = await say(typed); ok(`j2: on your own, ${typed} for ${ans} is a free reminder${why}`, few(f, n), f.t);
+    f = await say(String(+ans.toPrecision(3))); ok(`j2: then ${ans} to 3 figures is right, and still clean`, f.over && /near answer was not counted as wrong/.test(f.t), f.t);
+    await play(num(ans, { traps: [], steps: [{ label: 'First', show: 'x', v: ans, unit: 'kJ/kg', traps }, { label: 'Last', show: 'y', v: 10, unit: 'K' }], ans: 10, unit: 'K' }), 1); f = await say(typed, step(0)); const within = Math.abs(+typed - ans) <= Math.abs(ans) * 0.01;
+    ok(`j2: in a guided step, ${typed} for ${ans} too`, few(f, n) || within && !f.bad, f.t);
+    await page.evaluate(P => window.check(P), num(ans, { traps })); f = await say(typed); ok(`j2: in a check or a review, ${typed} for ${ans} too`, few(f, n), f.t); }
+  { await play(num(9.876, { steps: [{ label: 'Ratio', show: 'x', v: 1.04716, unit: '', tol4: true, traps: [[1.0509, 'You left out η.']] }, { label: 'Last', show: 'y', v: 9.876, unit: 'K' }] }), 1); const f = await say('1.05', step(0)); ok('j2: 1.05 where the box needs 4 decimals is a free note, not the slip near it', !f.bad && /^Close: that is the answer rounded/.test(f.t), f.t); }
+  /* and nothing that is not a correct rounding gets it: a slip stays that slip, a wrong number a miss */
+  for (const [ans, typed, traps, want] of [[57.4, '56', [[56.1, 'A slip.']], /A slip/], [173, '100', [], /Not yet/], [44.9, '46', [], /Not yet/], [0.8462, '0.8508', [[0.8508, 'A slip.']], /A slip/], [0.7068, '0.7000', [[0.69999, 'λ left out.']], /λ left out/]]) { await play(num(ans, { traps, tol: 1e-5 }), 2); const f = await say(typed); ok(`j2: ${typed} for ${ans} is still marked (${want.source})`, f.bad && want.test(f.t), f.t); }
+  /* a right value that only lacks its zero costs nothing, however often */
+  { await play({ ...num(0.54), steps: [{ label: 'First', show: 'x', v: 0.38004, unit: 'K' }, { label: 'Last', show: 'y', v: 0.54004, unit: 'kJ/kg' }], ans: 0.54004, tol: 0.002 }, 1); let f = await say('0.38', step(0)); ok('j2: 0.38 for 0.380 is the free reminder', few(f, 2), f.t); await say('0.380', step(0)); f = await say('0.54', step(1)); ok('j2: a second missing zero is still not counted', few(f, 2) && !/second close note/.test(f.t), f.t); f = await say('0.540', step(1)); ok('j2: and the answer is still clean', f.over && !/does not count as clean/.test(f.t) && /Clean/.test(f.t), f.t); }
+  /* J1: the formula box is filled with the question's own keys alone */
+  { await play({ ctx: 'Write the work using cp, T₂ and T₃.', ask: 'w =', expr: 'cp*(T3 - T2)', vars: { T3: [600, 900], cp: [900, 1200], T2: [250, 400] }, traps: [['cp*(T2 - T3)', 'Swapped.']], work: ['w = cp(T₃ − T₂)'] }, 2);
+    ok('j1: the keys are cp, T₂, T₃, then the signs', (await page.$$eval('.symkeys button', b => b.map(x => x.textContent).join(' '))) === 'cp T₂ T₃ π + − × ÷ ( ) ^ ² √');
+    ok('j1: every key has a spoken name, and T₂ is read as T 2', await page.$$eval('.symkeys button', b => b.every(x => x.getAttribute('aria-label')) && b[1].getAttribute('aria-label') === 'T 2'));
+    for (const k of ['cp', '×', '(', 'T₃', '−', 'T₂', ')']) await page.click(`.symkeys [data-sym="${k}"]`);
+    const typed = await page.inputValue('form.final input'); await page.click('form.final button[type=submit]'); await page.waitForTimeout(30); ok('j1: the answer typed with the keys alone is right', typed === 'cp×(T₃−T₂)' && /^Right/.test(await page.$eval('.item .fb', e => e.textContent.trim())), typed);
+    await play({ ctx: 'Write the work using cp, T₂ and T₃.', ask: 'w =', expr: 'cp*(T3 - T2)', vars: { T3: [600, 900], cp: [900, 1200], T2: [250, 400] }, traps: [['cp*(T2 - T3)', 'Swapped.']], work: ['w = cp(T₃ − T₂)'] }, 2);
+    let f = await say('cp*(t2 - t3)'); ok('j1: a slip in small letters is that slip', f.bad && /Swapped/.test(f.t), f.t); f = await say('cp*(t3 - t2)'); ok('j1: small t₂ and t₃ are read as T₂ and T₃', f.over && /^Right/.test(f.t), f.t); }
+  /* J5: progress. Two types of problem (kinds), numbers fresh on every draw */
+  { const two = `(() => { let n = 0; return r => { const k = JetSkillsRT.cycle('j.two', ['a', 'b']), v = 20 + Math.floor(r() * 900) / 10; return { m: k, steps: [{ label: 'First', show: 'x', v: v / 2 + 3, unit: 'K' }, { label: 'Last', show: 'y', v, unit: 'kJ/kg' }], ask: 'w', ans: v, unit: 'kJ/kg', tol: v * 0.002, traps: [[v * 1.5, 'A slip.']], ctx: 'Type ' + k + '.' }; }; })()`;
+    const start = more => page.evaluate(([src, m]) => window.play(eval(src), 2, m), [two, more]), P = () => page.evaluate(() => ({ kind: __practice.P.kind, variant: __practice.P.variant, ans: __practice.P.ans, s0: __practice.P.steps[0].v, stage: __practice.stage })), rec = () => page.evaluate(() => JSON.parse(JSON.stringify(JetPractice.skill('j.num')))), done = () => page.evaluate(() => JetPractice.types('j.num').done), solved = () => page.$eval('.item .solved', e => e.textContent).catch(() => null);
+    await start({ streak: 1, seen: ['m:a', 'm:b'], cleanK: ['m:a', 'm:b'], tries: 5 }); let p = await P(); ok('j5: the finished problems are counted beside the circles', (await solved()) === 'Problems finished: 5', await solved());
+    await say('3.33'); await say('4.44'); await page.click('.item [data-t=hint]'); let f = await say(String(p.ans)); ok('j5: a type that is done stays done after a right answer, with two misses and a hint', f.over && (await done()) === 2 && !/no longer done/.test(f.t), `${await done()} · ${f.t}`);
+    ok('j5: every finished problem moves the count, a clean one or not', (await solved()) === 'Problems finished: 6', await solved());
+    await page.click('.item > .go'); p = await P(); await say('3.33'); await say('4.44'); await page.click('.item [data-t=sol]'); ok('j5: a worked solution still takes the type back', (await done()) === 1, String(await done()));
+    ok('j5: and it counts as finished too', (await solved()) === 'Problems finished: 7', await solved());
+    await start({ streak: 1, seen: ['m:a', 'm:b'], cleanK: ['m:a', 'm:b'], tries: 5, missV: ['j.two:0', 'j.two:1'] }); p = await P(); f = await say(String(p.ans)); ok('j5: fresh numbers are never "this problem before", and a clean answer adds one', !/missed this problem/.test(f.t) && (await rec()).streak === 2, f.t);
+    await start({ streak: 0, stage: 1, guided: 1, seen: ['m:a'], cleanK: [], tries: 2 }); p = await P(); f = await say(String(+p.ans.toPrecision(4)), step(0)); ok('j5: the right final answer in a step box is a free note', !f.bad && !f.over && /last step/.test(f.t) && /Not counted as wrong/.test(f.t), f.t);
+    await say(String(p.s0), step(0)); f = await say(String(p.ans), step(1)); ok('j5: and the problem is still clean', f.over && /Right on the first try/.test(f.t), f.t);
+    await start({ streak: 0, stage: 1, guided: 1, seen: ['m:a'], cleanK: [], tries: 2 }); p = await P(); f = await say(String(p.ans * 1.5), step(0)); ok('j5: another number in a step box is still a miss', f.bad, f.t); }
+  /* a formula is the same problem again: getting it right the second time is recall, so that rule stays */
+  { await play({ ctx: 'Write w using a.', ask: 'w =', expr: '2*b', vars: { b: [1, 9] }, traps: [], work: ['w = 2b'] }, 2, { missV: ['one'] }); const f = await say('2*b'); ok('j5: a formula missed before still says so', /missed this problem before/.test(f.t), f.t); }
+  /* a review: right with help takes the skill back to practice, but its types stay done */
+  { await page.evaluate(() => { const P = r => { const k = JetSkillsRT.cycle('j.rv', ['a', 'b']), v = 57.4; return { m: k, steps: [{ label: 'Last', show: 'y', v, unit: 'K' }], ask: 'T', ans: v, unit: 'K', tol: 0.1, traps: [] }; }; window.play(P, 2, { mastered: true, streak: 3, box: 1, due: Date.now() - 1e6, seen: ['m:a', 'm:b'], cleanK: ['m:a', 'm:b'], tries: 9 }); JetPractice.review(document.getElementById('p')); });
+    await page.click('.item [data-t=hint]'); const f = await say('57.4'), z = await page.evaluate(() => [JetPractice.types('j.num').done, JetPractice.skill('j.num').mastered, JetPractice.skill('j.num').owed.length]); ok('j5: a review answered right with a hint: relearned from its type, no type lost', f.over && z[0] === 2 && z[1] === false && z[2] === 1, JSON.stringify(z) + f.t); }
+  /* J4: a step's own slips are named in that step, whatever words they use; a draw where a slip gives the right answer is drawn again */
+  { const own = (msg, first = [], key) => ({ steps: [{ label: 'First', show: 'x', v: 85.2, unit: 'K', traps: first, ...(key ? { key: true } : {}) }, { label: 'Second', show: 'y', v: 40.3, unit: 'K', traps: [[55.5, msg]] }, { label: 'Last', show: 'z', v: 12.3, unit: 'K' }], ask: 'T', ans: 12.3, unit: 'K', tol: 0.05, traps: [] });
+    for (const [msg, first, why] of [['That is per minute. An hour is 3,600 s.', [], 'words like "per minute"'], ['A smaller radius means a slower blade.', [], 'the word radius'], ['That is in newtons.', [[70.1, 'That is in newtons.']], 'the same words as the step above']]) { await play(own(msg, first), 1); await say('85.2', step(0)); const f = await say('55.5', step(1)); ok(`j4: a step's own slip is named: ${why}`, f.bad && f.t.includes(msg), f.t); }
+    await play({ ...own('x'), traps: [[29.9, 'Adds.']], steps: [{ label: 'First', show: 'x', v: 85.2, unit: 'K', traps: [[70.1, 'Adds.']] }, { label: 'Last', show: 'z', v: 12.3, unit: 'K', traps: [[29.9, 'Add the rise, not the work.']] }] }, 1); await say('85.2', step(0)); let f = await say('29.9', step(1)); ok('j4: the last step names its own slip where a slip of the problem has the same value', f.bad && /Add the rise, not the work/.test(f.t), f.t);
+    await play(own('Check U first.', [[70.1, 'Check U first.']], true), 1); await say('85.2', step(0)); f = await say('55.5', step(1)); ok('j4: an exam shown step by step does not blame a box that is already right', f.bad && !/Check U first/.test(f.t), f.t);
+    const r = await page.evaluate(() => { const served = (make, N = 300) => { let draws = 0, bad = 0; const S = { ['j.t' + Math.random()]: { title: 't', unit: 'j', gen: r => { draws++; return Object.assign({ ctx: '', hints: [], sense: '' }, make(r)); } } }; JetSkillsRT.add(S); const k = Object.values(S)[0]; for (let i = 0; i < N; i++) { const p = k.gen(Math.random, { solo: true }); if (p.hit) bad++; } return [bad, draws < N * 20]; };
+      const hit = r => r() < 0.3, base = { ask: 'x', unit: 'K', tol: 0.1 };
+      return { final: served(r => { const h = hit(r); return { ...base, hit: h, ans: 50, steps: [{ label: 'a', show: '', v: 50, unit: 'K' }], traps: [[h ? 50 : 60, 'A slip.']] }; }), guided: served(r => { const h = hit(r); return { ...base, hit: h, ans: 50, steps: [{ label: 'a', show: '', v: 20, unit: 'K', traps: [[h ? 20 : 30, 'A slip.']] }, { label: 'b', show: '', v: 50, unit: 'K' }], traps: [] }; }), inside: served(r => { const h = hit(r); return { ...base, hit: h, ans: 50, steps: [{ label: 'a', show: '', v: 20, unit: 'K', traps: [[h ? 20.15 : 30, 'A slip.']] }, { label: 'b', show: '', v: 50, unit: 'K' }], traps: [] }; }) }; });
+    const last = await page.evaluate(() => { let draws = 0; const S = { 'j.last': { title: 't', unit: 'j', gen: () => { draws++; return { ctx: '', hints: [], sense: '', ask: 'x', unit: 'K', tol: 0.1, ans: 50, steps: [{ label: 'a', show: '', v: 50, unit: 'K', traps: [[50.4, 'A slip.']] }], traps: [[50.4, 'A slip.']] }; } } }; JetSkillsRT.add(S); S['j.last'].gen(Math.random, {}); return draws; });
+    ok('j4: the last box is tested with the tolerance it is marked with: a slip outside it needs no redraw', last === 1, String(last));
+    for (const [k, v] of Object.entries(r)) ok(`j4: no problem is served where a slip is marked right (${k === 'final' ? 'equal to the answer' : k === 'guided' ? 'equal to a guided step' : 'inside a guided step’s tolerance'})`, v[0] === 0 && v[1], JSON.stringify(v)); }
+  for (const [ans, typed, free] of [[593.66, '1000', false], [504, '1000', false], [5.985, '10', false], [0.55, '1', false], [996, '1000', true], [9.96, '10', true]]) { await play({ steps: [{ label: 'Last', show: 'y', v: ans, unit: 'K' }], ask: 'T', ans, unit: 'K', tol: ans * 0.002, traps: [] }); const f = await say(typed); ok(`j2: ${typed} for ${ans} is ${free ? 'a rounding: a free note' : 'no rounding: a miss'}`, free ? !f.bad && !f.over && /Not counted as wrong/.test(f.t) : f.bad && !/rounded/.test(f.t), f.t); }
+  /* J3: a message flagged soft only takes the place of a plain miss: a right answer, a free note and a named slip come first */
+  { const K = 'Keep at least 4 figures until the last step.', P = (traps, steps) => ({ steps: steps || [{ label: 'Last', show: 'y', v: 51.64, unit: 'K' }], ask: 'T', ans: 51.64, unit: 'K', tol: 0.1, traps }), soft = v => [v, K, { soft: true }];
+    await play(P([soft(52.6)])); let f = await say('52.6'); ok('j3: a soft message takes the place of "Near, but not a rounding"', f.bad && f.t.includes(K), f.t);
+    await play(P([soft(56.2)])); f = await say('56.2'); ok('j3: and of a plain "Check your working"', f.bad && f.t.includes(K), f.t);
+    await play(P([soft(52.0)])); f = await say('52'); ok('j3: never of the few-figures reminder', !f.bad && !f.t.includes(K) && /Not counted as wrong/.test(f.t), f.t);
+    await play({ ...P([soft(51.6)], [{ label: 'Last', show: 'y', v: 51.68, unit: 'K' }]), ans: 51.68, tol: 0.05 }); f = await say('51.6'); ok('j3: never of the free note about a cut answer', !f.bad && !f.t.includes(K) && /cut off/.test(f.t), f.t);
+    await play(P([soft(56.2), [56.3, 'A named slip.']])); f = await say('56.2'); ok('j3: a named slip comes before it', f.bad && /A named slip/.test(f.t), f.t);
+    await play(P([soft(51.7)])); f = await say('51.7'); ok('j3: a right answer stays right', f.over, f.t);
+    const two = [{ label: 'First', show: 'x', v: 85.2, unit: 'K' }, { label: 'Last', show: 'y', v: 51.64, unit: 'K' }];
+    await play(P([soft(52.0), soft(51.95)], two), 1); await say('85.2', step(0)); f = await say('51.95', step(1)); ok('j3: never of the free note for a value close to the step', !f.bad && !f.t.includes(K), f.t);
+    await play({ ...P([soft(62.2), [61.9, 'A named slip.']]), ans: 60, tol: 0.1, steps: [{ label: 'Last', show: 'y', v: 60, unit: 'K' }] }); f = await say('62.2'); ok('j3: a value that fits both a named slip and a soft message is the slip, even when the soft one is nearer', f.bad && /A named slip/.test(f.t) && !f.t.includes(K), f.t);
+    await play({ ...P([soft(60.75), [61.2, 'A named slip.']]), ans: 60, tol: 0.1, steps: [{ label: 'Last', show: 'y', v: 60, unit: 'K' }] }); f = await say('60.61'); ok('j3: a slip that is named without the message is named with it: 60.61 is nearer 61.2 than the answer', f.bad && /A named slip/.test(f.t) && !f.t.includes(K), f.t);
+    f = await say('60.59'); ok('j3: a slip that is not named without the message is not named because of it: 60.59 is nearer the answer', f.bad && !/A named slip/.test(f.t) && f.t.includes(K), f.t);
+    /* the rule itself: the same values judged with and without soft messages, alone, in guided boxes and in boxes marked together; only a plain miss may change, and only into the message */
+    { const res = await page.evaluate(K => { const S = v => [v, K, { soft: true }], N = (v, m) => [v, m], wrong = [], n = { seen: 0, soft: 0, slip: 0, free: 0, right: 0 };
+        const cases = [[60, 0.1, [N(61.2, 'Slip A.'), N(57.5, 'Slip B.')], [60.75, 60.4, 61.5, 57.9, 59.2, 66]], [51.68, 0.05, [N(52.1, 'Slip A.'), N(103.36, 'Slip B.')], [51.6, 52, 51.95, 52.6, 50.9, 103]], [0.8462, 0.0005, [N(0.853, 'Slip A.')], [0.85, 0.849, 0.84, 0.856, 0.9]]];
+        const submit = (f, v) => { f.querySelector('input').value = v; f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); };
+        const judged = (ans, tol, traps, mode, v) => { const first = { label: 'First', show: 'x', v: 85.2, unit: 'K', key: mode === 'together' }, last = { label: 'Last', show: 'y', v: ans, unit: 'K', key: mode === 'together' };
+          window.play({ steps: mode === 'alone' ? [last] : [first, last], multi: mode === 'together', ask: 'T', ans, unit: 'K', tol, traps }, mode === 'guided' ? 1 : 2);
+          const q = s => document.querySelector(s), fb = q('.item .fb');
+          if (mode === 'alone') submit(q('form.final'), v); else { submit(q('.chain li[data-i="0"] form'), '85.2'); if (mode === 'together') { q('.chain li[data-i="0"] input') && (q('.chain li[data-i="0"] input').value = '85.2'); q('.chain li[data-i="1"] input').value = v; q('.markall').click(); } else submit(q('.chain li[data-i="1"] form'), v); }
+          return !q('.item > .go').hidden ? 'right' : (fb.classList.contains('bad') ? 'miss: ' : 'free: ') + fb.textContent.trim(); };
+        for (const [ans, tol, slips, softs] of cases) for (const mode of ['alone', 'guided', 'together']) { const vals = new Set([...slips.map(t => t[0]), ...softs].flatMap(x => [String(x), x.toPrecision(3)])); for (let k = -15; k <= 15; k++) for (const d of [3, 4]) vals.add((ans * (1 + k / 500)).toPrecision(d)); for (const d of [1, 2]) vals.add(String(+ans.toPrecision(d)));
+          for (const v of vals) { const was = judged(ans, tol, slips, mode, v), now = judged(ans, tol, [...slips, ...softs.map(S)], mode, v); n.seen++; if (was === 'right') n.right++; else if (/^free/.test(was)) n.free++; else if (/Slip [AB]/.test(was)) n.slip++;
+            const plain = /^miss/.test(was) && !/Slip [AB]/.test(was) && /Near, but not|Check your working|Check this step/.test(was); if (now === was) continue; if (plain && now.includes(K) && !/Slip [AB]/.test(now)) n.soft++; else wrong.push(`${mode}, ${v} for ${ans}: "${was.slice(0, 70)}" became "${now.slice(0, 70)}"`); } }
+        return { wrong, n }; }, K);
+      ok('j3: with soft messages, the only change is a plain miss that becomes the message', !res.wrong.length && res.n.soft > 20 && res.n.slip > 20 && res.n.free > 20 && res.n.right > 10, `${JSON.stringify(res.n)}; ${res.wrong.length} other changes; ${res.wrong.slice(0, 3).join(' | ')}`); }
+    await play({ ...P([soft(56.2)]), steps: [{ label: 'First', show: 'x', v: 85.2, unit: 'K', traps: [soft(93.3)] }, { label: 'Last', show: 'y', v: 51.64, unit: 'K' }] }, 1); await say('85.2', step(0)); f = await say('56.2', step(1)); ok('j3: a soft message in an earlier box does not count as named above', f.bad && f.t.includes(K), f.t);
+    { await play({ multi: true, ask: 'Fill in every box', ans: 51.64, unit: 'K', tol: 0.1, traps: [], steps: [{ label: 'First', show: 'x', v: 85.2, unit: 'K', key: true, traps: [soft(93.3)] }, { label: 'Second', show: 'z', v: 40.3, unit: 'K', key: true, traps: [soft(44.4)] }, { label: 'Last', show: 'y', v: 51.64, unit: 'K', key: true }] });
+      const boxes = await page.$$('.chain li.blank input'), vals = ['93.3', '44.4', '60.1']; for (let i = 0; i < boxes.length; i++) await boxes[i].fill(vals[i]); if (await page.$('.markall')) await page.click('.markall'); const notes = await page.$$eval('.stepfb', e => e.map(x => x.textContent)); ok('j3: boxes marked together: a soft message is not a named mistake that later boxes follow from', notes.length === 3 && notes[0].includes(K) && notes[1].includes(K) && !/follow/.test(notes.join(' ')), JSON.stringify(notes)); }
+    const n = await page.evaluate(() => { let draws = 0; const S = { 'j.soft': { title: 't', unit: 'j', gen: () => { draws++; return { ctx: '', hints: [], sense: '', ask: 'x', unit: 'K', tol: 0.1, ans: 50, steps: [{ label: 'a', show: '', v: 50, unit: 'K' }], traps: [[50.05, 'soft', { soft: true }]] }; } } }; JetSkillsRT.add(S); S['j.soft'].gen(Math.random, {}); return draws; }); ok('j3: a soft message never causes a redraw', n === 1, String(n)); }
+  ok('j: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close(); }
 
 /* (i) real lessons load clean and step through every step */

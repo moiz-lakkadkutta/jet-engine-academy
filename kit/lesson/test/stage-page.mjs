@@ -1,14 +1,14 @@
 // The built unit page, the "Stage" page (kit/DESIGN.md §13), in Chromium: every unit page in tools/pages.json "units".
-//   node docs/lessons/player/test/stage-page.mjs [unit ...]      (QA_VIEWPORT=390|1280, default 1280)
+//   node kit/lesson/test/stage-page.mjs [unit ...]      (QA_VIEWPORT=390|1280, default 1280)
 // Run by the lessons gate (node tools/qa/qa.mjs lessons --unit <id> --viewport 390|1280) for each unit that has a page.
 // Checks: nothing loads from the network; the course bar (Back to the module concept, the hub, the theme); home (one
 // primary action, a row per part); the routes (#review #watch #practise #do, unknown -> home, a history entry each,
 // the title, aria-current); the stage stays dark in the light theme; the Watch (caption on the stage, the voice loads,
 // voice-off and reduced-motion states); the jet:complete hook; 44 px targets at 390.
-import { chromium } from '../../../../tools/qa/node_modules/playwright/index.mjs';
-import { readFileSync } from 'node:fs';
+import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const reg = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8'));
 const want = process.argv.slice(2);
 const units = (reg.units || []).filter(u => !want.length || want.includes(u.unit));
@@ -34,6 +34,117 @@ for (const u of units) {
   let { ctx, pg, errs, net } = await open(u, '#theme=light');
   const J = await pg.evaluate(() => window.JET_UNIT);
   const parts = await pg.evaluate(() => JetUnit.parts());
+  const asks = await pg.evaluate(() => LESSON.steps.map((s, i) => s.ask && { i, ans: s.ask.ans, v: s.ask.expr ?? s.ask.num, done: !!s.eqDone }).filter(Boolean));
+  const answer = async a => { if (a.ans !== undefined) await pg.locator('.ask .choices button').nth(a.ans).click(); else { await pg.fill('#numIn', String(a.v)); await pg.keyboard.press('Enter'); } await pg.locator('[data-lesson-root] .ask .go').waitFor({ state: 'visible' }); await pg.waitForTimeout(600); };
+  /* what this unit has: a check that does not apply is named with its reason, never passed over in silence */
+  const skip = (what, why) => console.log(`NOTE ${tag} skipped: ${what} (${why})`);
+  const recorded = existsSync(ROOT + u.src + '/voice.js');   // read from the unit's folder, so a page built without its voice fails
+  ok(recorded === await pg.evaluate(() => !!(window.JET_UNIT.voice || document.querySelector('#u-voice'))), `${tag} the page carries a recorded voice when its unit has one (${recorded})`);
+  /* a form with more than one box (m2: stages and radius): the last one is the slider's own, the others take the middle of the model's other choices */
+  const fillAll = async (form, v) => { const B = pg.locator(form + ' input'), n = await B.count(); if (n > 1) { const g = pg.locator('#do .stg button'), m = Math.ceil(await g.count() / 2) || 1; for (let k = 0; k < n - 1; k++) await B.nth(k).fill(String(fillAll.other || m)); } await B.nth(n - 1).fill(String(v)); return B.nth(n - 1); };
+  /* hand steps between Do's prediction and its live model (.hand: numbers and verdicts, one after another). Each number is missed twice,
+     then the step's own "Show me this step" gives the result to type; a verdict is tried choice by choice. Returns [steps done, model open?] */
+  const HAND = '#do .hand form:has(input:not(:disabled)):visible', VERDICT = '#do .hand .choices button:not([aria-disabled="true"]):visible';
+  const hands = async () => { let n = 0; const open = () => pg.locator('#do form.final input').last().isVisible();
+    for (; n < 12 && !await open(); n++) { const f = pg.locator(HAND).first();
+      if (await f.count()) { const inp = f.locator('input'); for (let k = 0; k < 2; k++) { await inp.fill('0.0123'); await inp.press('Enter'); await pg.waitForTimeout(80); } const b = pg.locator('#do .hand .show:visible'); if (!await b.count()) return [n, false, 'no "Show me this step" after two misses']; await b.first().click();
+        const v = await pg.evaluate(() => { const t = [...document.querySelectorAll('#do .hand .fbs')].filter(e => e.offsetParent && e.textContent.trim()).pop().textContent.replace(/Type the result.*$/, ''), m = t.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(\.\d+)?/g); return m && m.pop(); }); if (!v) return [n, false, 'the worked step ends in no number'];
+        const was = await pg.locator('#do .hand > *').count(); await inp.fill(v); await inp.press('Enter'); await pg.waitForTimeout(120); if (!await open() && await pg.locator('#do .hand > *').count() === was) return [n, false, `the worked step's own result, ${v}, is not taken`]; }
+      else if (await pg.locator(VERDICT).count()) { for (let k = 0; k < 6; k++) { const left = pg.locator(VERDICT), was = await pg.locator('#do .hand > *').count(); if (!await left.count()) break; await left.first().click(); await pg.waitForTimeout(120); if (await open() || await pg.locator('#do .hand > *').count() > was) break; } }
+      else return [n, await open(), 'no step to answer']; }
+    return [n, await open(), '']; };
+  /* the design list on its own (STAGE_ONLY=design, for work on it); the gate runs everything */
+  const design = async () => {
+  /* ---- the final design list (D1 to D13) ---- */
+  const stageNow = () => pg.evaluate(() => { const eq = document.querySelector('#eq'), svg = [...document.querySelectorAll('#u-ws .pic svg')].find(e => e.getClientRects().length), vis = e => { for (let p = e; p && p.nodeType === 1; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; };
+    return { board: eq ? eq.textContent : '', aria: eq ? eq.getAttribute('aria-label') || '' : '', q1: svg ? [...svg.querySelectorAll('.q1')].filter(vis).length : 0, there: svg ? [...svg.querySelectorAll('.q1')].filter(e => [e, ...e.querySelectorAll('text')].some(x => x.checkVisibility({ visibilityProperty: true }))).length : 0, says: svg ? [...svg.querySelectorAll('.q1 text, text.q1')].map(e => e.textContent.trim()).filter((t, i, A) => /\d/.test(t) && ![...svg.querySelectorAll('text')].some(e => !e.closest('.q1') && e.textContent.trim() === t)) : [],   /* a word the picture also shows elsewhere (a scale's ends) gives nothing away */
+      q1all: svg ? svg.querySelectorAll('.q1').length : 0, q0: svg ? [...svg.querySelectorAll('.q0')].filter(vis).length : 0 }; });
+  /* D1: an asking board and picture hold back the answer, give it once right, still after going back, and not after a reload */
+  { ({ ctx, pg, errs } = await open(u, '#watch', { rm: true })); const bad = []; let seenN = 0, told = 0, boards = 0; const cdp = await ctx.newCDPSession(pg);
+    const spoken = async () => (await cdp.send('Accessibility.getFullAXTree')).nodes.filter(n => !n.ignored && n.name && n.name.value).map(n => n.name.value);
+    for (const a of asks) { await pg.evaluate(i => __lesson.go(i), a.i); await pg.waitForTimeout(450); const before = await stageNow(); if (before.q1 || before.there) bad.push(`${a.i + 1}: the picture shows its answer first`); if (before.says.length) { const tree = await spoken(); told++; for (const w of before.says) { const n = tree.find(x => x.includes(w)); if (n) bad.push(`${a.i + 1}: a screen reader is given "${w}" before the answer ("${n.slice(0, 80)}")`); } } if (!/\?/.test(before.board + before.aria) && !before.q1all && !a.done) continue; seenN++;
+      await answer(a); await pg.waitForTimeout(500); const after = await stageNow(); if (/\?/.test(after.board) || /\?/.test(after.aria) || after.q0 || before.q1all && !after.q1) bad.push(`${a.i + 1}: still asks after the right answer (${JSON.stringify(after)})`);
+      if (a.done) { boards++; const want = await pg.evaluate(i => { const side = r => { const out = [], take = x => { if (typeof x === 'string') { const f = x.split('|'); if (f.length > 1) out.push(f[1]); else if (/^[=+−×÷()]$/.test(x)) out.push(x); } else if (x && typeof x === 'object') Object.values(x).forEach(take); }; take(r); return out.join(''); }; return LESSON.steps[i].eqDone.map(side).join('='); }, a.i)   /* the player sets an = between a board's sides */, flat = t => t.normalize('NFKD').replace(/[\p{M}\s]/gu, '');   /* the board sets ṁ₁₉ as an m with a dot and a <sub> */ if (flat(after.board) !== flat(want)) bad.push(`${a.i + 1}: the board is "${after.board}", not its eqDone "${want}"`); }
+      await pg.evaluate(i => __lesson.go(i - 1), a.i); await pg.waitForTimeout(250); await pg.evaluate(i => __lesson.go(i), a.i); await pg.waitForTimeout(400); const back = await stageNow(); if (back.board !== after.board || back.aria !== after.aria || back.q1 !== after.q1) bad.push(`${a.i + 1}: the answer is gone after going back (${JSON.stringify([after, back])})`);
+      if (seenN === 1) { await pg.reload(); await pg.waitForTimeout(500); await pg.evaluate(i => __lesson.go(i), a.i); await pg.waitForTimeout(400); const re = await stageNow(); if (re.q1 || re.board !== before.board && re.board !== after.board) bad.push(`${a.i + 1}: after a reload the stage does not match the question (${re.board})`); } }
+    ok(seenN && !bad.length, `${tag} D1: the stage resolves after a right answer, never before, on screen or in the accessibility tree (${seenN} asking steps, ${told} with an answer in the picture, ${boards} with an answered board${bad.length ? '; ' + bad.join('; ') : ''})`); await ctx.close(); }
+  /* D2: a phone's own drawing (picNarrow), captions on: no label on another label, an arrow, a blade, the dots or the gauge, none left out */
+  if (W >= 600) skip('D2, D10', 'they are about a phone'); else { ({ ctx, pg, errs } = await open(u, '#watch', { rm: true })); const N = await pg.evaluate(() => LESSON.steps.map((s, i) => s.picNarrow ? i : -1).filter(i => i >= 0)), hits = [];
+    if (N.length) await pg.evaluate(() => { const c = document.querySelector('#cc'); if (c && !c.checked && !c.disabled) document.querySelector('#u-cc').click(); });
+    if (id === 'm1') ok(N.length === 5, `${tag} D2: steps 8 to 12 have a phone drawing (${N.map(i => i + 1)})`);
+    for (const i of N) { await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(1300);
+      hits.push(...await pg.evaluate(n => { const s = [...document.querySelectorAll('#u-ws .pic svg')].find(e => e.getClientRects().length), vis = e => { for (let p = e; p && p !== s.parentElement; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .1) return false; } return true; }, out = [];
+        const T = [...s.querySelectorAll('text')].filter(t => !t.closest('defs') && t.textContent.trim() && vis(t)).map(t => { const r = t.getBoundingClientRect(), p = r.height * .2; return { w: t.textContent, l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; });
+        s.querySelectorAll('.u-off').forEach(e => out.push(`${n}: "${e.textContent}" left out`)); T.forEach((a, i) => T.slice(i + 1).forEach(b => { if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0) out.push(`${n}: "${a.w}" on "${b.w}"`); }));
+        for (const e of s.querySelectorAll('line,path,circle')) { if (e.closest('defs,marker,pattern,clipPath') || !vis(e) || e.matches('.ax,.lead')) continue; const c = getComputedStyle(e); if (c.stroke === 'none' && c.fill === 'none') continue; const L = e.getTotalLength(), m = e.getScreenCTM(); for (let k = 0; k <= 60; k++) { const p = e.getPointAtLength(L * k / 60), x = m.a * p.x + m.c * p.y + m.e, y = m.b * p.x + m.d * p.y + m.f, h = T.find(t => x > t.l && x < t.r && y > t.t && y < t.b); if (h) { out.push(`${n}: "${h.w}" on ${e.dataset.k || e.getAttribute('class')}`); break; } } }
+        for (const e of s.querySelectorAll('rect[fill^="url(#cd"]')) { if (!vis(e)) continue; const r = e.getBoundingClientRect(), h = T.find(t => Math.min(t.r, r.right) - Math.max(t.l, r.left) > 1 && Math.min(t.b, r.bottom) - Math.max(t.t, r.top) > 1); if (h) out.push(`${n}: "${h.w}" on the dots`); } return out; }, i + 1)); }
+    if (!N.length) skip('D2', 'no step has a drawing of its own for a phone'); else ok(!hits.length, `${tag} D2: every label of the phone drawings is clear (${hits.join('; ')})`); await ctx.close(); }
+  /* a message under its answer box on the sheet: [whole, or at least two lines where box and message do not both fit; what was measured] */
+  const msgSeen = (box, sel) => pg.evaluate(([b, q]) => { const S = document.querySelector('#u-scroll').getBoundingClientRect(), lo = S.top + document.querySelector('#u-seg').offsetHeight, f = [...document.querySelectorAll(q)].find(e => e.offsetParent && e.textContent.trim()), i = document.querySelector(b); if (!f || !i) return [false, 'no message']; const r = f.getBoundingClientRect(), t = i.getBoundingClientRect(), c = getComputedStyle(f), lh = parseFloat(c.lineHeight) || 22, seen = Math.min(r.bottom, S.bottom) - Math.max(r.top, lo), fits = r.bottom - Math.min(t.top, r.top) <= S.bottom - lo - 28;
+    const hit = document.elementFromPoint(r.left + r.width / 2, Math.max(r.top, lo) + parseFloat(c.paddingTop) + lh / 2); return [(fits ? seen >= r.height - 1 : seen >= 2 * lh + parseFloat(c.paddingTop)) && !!hit && f.contains(hit), `${Math.round(seen)} of ${Math.round(r.height)} px seen`]; }, [box, sel]);
+  /* D3, D4, D6: two misses, then the solution, with the scratch pad and the calculator open */
+  ({ ctx, pg, errs } = await open(u, '#practise', { rm: true })); await pg.waitForTimeout(300);
+  { const h = '.u-part[data-part="practise"] ', inp = pg.locator(h + '.item form:has(input:not(:disabled)) input').first(), away = [];
+    const at = () => pg.evaluate(() => { const S = document.querySelector('#u-scroll').getBoundingClientRect(), top = S.top + document.querySelector('#u-seg').offsetHeight, vis = e => e.offsetParent, it = document.querySelector('.u-part[data-part="practise"] .item'), i = it.querySelector('form input:not(:disabled)'), f = [...it.querySelectorAll('.fb')].find(vis); return { i: i && i.getBoundingClientRect().top - top, ib: i && S.bottom - i.getBoundingClientRect().bottom, f: f && f.getBoundingClientRect().top - top }; });
+    for (const v of ['13', '700000', '0.001', '88']) { if (await pg.locator(h + '[data-t=sol]').isVisible()) break; await inp.fill(v); await inp.press('Enter'); await pg.waitForTimeout(450); const r = await at(); if (!(r.i >= -1 && r.ib >= -1)) away.push(JSON.stringify(r)); const m = await msgSeen(h + '.item form input:not(:disabled)', h + '.item .fb'); if (!m[0]) away.push(`"${v}": the message is not in view (${m[1]})`); }
+    ok(!away.length, `${tag} D6: a miss keeps the answer box and its message on screen, below the tabs (${away})`);
+    for (const t of ['pad', 'calc']) { const e = pg.locator(`${h}[data-t=${t}]`); if (await e.count() && await e.first().isVisible()) await e.first().click(); }
+    await pg.click(h + '[data-t=sol]'); await pg.waitForTimeout(400);
+    const o = await pg.evaluate(() => { const it = document.querySelector('.u-part[data-part="practise"] .item'), vis = e => e && e.offsetParent, f = [...it.querySelectorAll(':scope > .fb')].find(vis), n = f && f.nextElementSibling; return { next: n && n.className, gap: n && Math.round(n.getBoundingClientRect().top - f.getBoundingClientRect().bottom), filled: [...it.querySelectorAll('.btn.primary')].filter(e => vis(e) && !e.disabled).length }; });
+    ok(/solution/.test(o.next || '') && o.gap < 40, `${tag} D3: the worked solution comes directly under "Worked solution below." (${JSON.stringify(o)})`); ok(o.filled === 1, `${tag} D4: one filled button after a worked solution (${o.filled})`); }
+  await ctx.close();
+  /* D6 in the Watch: a miss, a second miss and a note leave the answer box on screen, under the tabs */
+  { ({ ctx, pg, errs } = await open(u, '#watch', { rm: true })); const away = []; let n = 0;
+    for (const a of asks.filter(a => a.ans === undefined)) { await pg.evaluate(i => __lesson.go(i), a.i); await pg.waitForTimeout(300); n++;
+      for (const v of typeof a.v === 'string' ? ['q+1', '1', '2'] : ['', '123456', '0.0123']) { if (!await pg.isEnabled('#numIn')) break; await pg.fill('#numIn', v); await pg.press('#numIn', 'Enter'); await pg.waitForTimeout(500);
+        const r = await pg.evaluate(() => { const S = document.querySelector('#u-scroll').getBoundingClientRect(), t = S.top + document.querySelector('#u-seg').offsetHeight, i = document.querySelector('#numIn').getBoundingClientRect(); return [Math.round(i.top - t), Math.round(S.bottom - i.bottom)]; }); if (r[0] < -1 || r[1] < -1) away.push(`step ${a.i + 1} "${v}": ${r}`); const m = await msgSeen('#numIn', '[data-lesson-root] .ask .fb'); if (!m[0]) away.push(`step ${a.i + 1} "${v}": the message is not in view (${m[1]})`); } }
+    ok(!away.length, `${tag} D6: in the Watch a miss keeps the answer box and its message on screen (${n} questions; ${away.join('; ')})`); await ctx.close(); }
+  /* D11: a skill just mastered offers the next one by name, and the design task */
+  { const J2 = J.skills, first = J2[0]; ({ ctx, pg, errs } = await open(u, '#practise', { rm: true, init: `try { if (!localStorage.getItem('jet-course-skills')) localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: { ${JSON.stringify(first)}: { stage: 2, streak: 2, right: 2, tries: 2, counted: 2, clean: 2, mastered: false, seen: [] } }, done: {} })) } catch (e) {}` }));
+    const h = '.u-part[data-part="practise"] '; let got = null; { const s = pg.locator(h + '.mount > button'); if (await s.count() && await s.first().isVisible()) await s.first().click(); await pg.waitForTimeout(300); }
+    await pg.evaluate(i => { const k = new Set(); for (let n = 0; n < 300; n++) k.add(JetSkills[i].gen(Math.random, { solo: true }).kind); JetPractice.skill(i).cleanK = [...k].filter(Boolean); }, first);   // every type done clean already: the next clean answer masters it
+    for (let k = 0; k < 14 && !got; k++) { const P = await pg.evaluate(() => ({ v: String(__practice.P.expr ?? __practice.P.ans), judge: [].concat(__practice.P.judge || []).map(q => q.ans) })); const f = pg.locator(h + 'form.final input:not(:disabled)'); if (!await f.count()) break; await f.fill(P.v); await f.press('Enter'); await pg.waitForTimeout(80);
+      for (const [n, j] of P.judge.entries()) await pg.locator(`${h}.jq[data-n="${n}"] button`).nth(j).click(); await pg.waitForTimeout(80);
+      if (await pg.evaluate(i => (JetPractice.skill(i) || {}).mastered, first)) { await pg.waitForTimeout(500); got = await pg.evaluate(() => { const it = document.querySelector('.u-part[data-part="practise"] .item'), g = it.querySelector(':scope > .go'), s = it.querySelector('.skipdo'); const S = document.querySelector('#u-scroll').getBoundingClientRect(), lo = S.top + document.querySelector('#u-seg').offsetHeight, inV = e => { if (!e) return false; const r = e.getBoundingClientRect(), k = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= lo && r.bottom <= S.bottom + 1 && e.contains(k); }; return [g.textContent, s && s.textContent, s && s.getAttribute('href'), inV(g), inV(s)]; }); } else await pg.click(h + '.item > .go'); }
+    ok(got && /^Next skill: \S/.test(got[0]) && got[1] === 'Skip to the design task' && got[2] === '#do', `${tag} D11: a mastered skill offers the next one and the design task (${JSON.stringify(got)})`); ok(got && got[3] && got[4], `${tag} D11: both buttons are in view (${got && got.slice(3)})`); await ctx.close(); }
+  /* N1: every arrowhead, gradient and clip a shown picture uses is drawn. url(#id) takes the first such id in the page, and one inside a
+     hidden picture draws nothing. From the home by a click, step by step, against the page opened at #watch; then every other part and the home again */
+  { const marks = () => pg.evaluate(() => { const out = [], lost = []; for (const s of document.querySelectorAll('svg')) { if (!s.getClientRects().length || s.parentElement.closest('svg')) continue; for (const e of [s, ...s.querySelectorAll('*')]) { if (e.closest('defs')) continue; const c = getComputedStyle(e); for (const k of ['markerStart', 'markerMid', 'markerEnd', 'fill', 'stroke', 'clipPath', 'mask', 'filter']) { const m = /url\("?#([^")]+)"?\)/.exec(c[k] || ''); if (!m) continue; const t = document.getElementById(m[1]), o = t && t.ownerSVGElement; if (s.closest('#u-stage')) out.push(k + ' ' + m[1].replace(/^fig-/, '')); if (!o || !o.getClientRects().length) lost.push(`${k} #${m[1]}`); } } } return { out: out.join(), lost: [...new Set(lost)] }; });
+    const walk = async () => { const all = [], n = await pg.evaluate(() => LESSON.steps.length); for (let i = 0; i < n; i++) { await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(90); all.push(await marks()); } return all; };
+    ({ ctx, pg, errs } = await open(u, '#watch', { rm: true })); const direct = await walk(); await ctx.close();
+    ({ ctx, pg, errs } = await open(u, '', { rm: true })); const bad = [], h0 = await marks(); if (h0.lost.length) bad.push(`home: ${h0.lost}`); await pg.click('.u-prow[href="#watch"]'); await pg.waitForTimeout(400); const from = await walk(); let used = 0;
+    from.forEach((m, i) => { used += m.out ? m.out.split(',').length : 0; if (m.lost.length) bad.push(`step ${i + 1}: ${m.lost}`); if (m.out !== direct[i].out) bad.push(`step ${i + 1}: not what #watch shows when opened directly`); });
+    for (const r of parts.filter(p => p !== 'watch').concat('')) { await pg.evaluate(h => { location.hash = h; }, r); await pg.waitForTimeout(400); const m = await marks(); if (m.lost.length) bad.push(`${r || 'home again'}: ${m.lost}`); }
+    ok(used && !bad.length, `${tag} N1: every arrowhead, gradient and clip is drawn after a visit to the home (${used} uses in ${from.length} steps${bad.length ? '; ' + bad.slice(0, 6).join('; ') : ''})`); await ctx.close(); }
+  /* D10: back on an answered question on a phone, Continue covers nothing */
+  if (W < 600 && asks.length) { ({ ctx, pg, errs } = await open(u, '#watch', { rm: true })); const a = asks[0]; await pg.evaluate(i => __lesson.go(i), a.i); await pg.waitForTimeout(400); await answer(a);
+    { await pg.click('#next'); await pg.waitForTimeout(250); await pg.click('#prev'); await pg.waitForTimeout(350); const pos = await pg.evaluate(() => { const g = document.querySelector('[data-lesson-root] .ask > .go'), f = document.querySelector('[data-lesson-root] .ask .fb'); return [getComputedStyle(g).position, Math.round(g.getBoundingClientRect().top - f.getBoundingClientRect().bottom)]; }); ok(pos[0] === 'static' && pos[1] >= 0, `${tag} D10: back on an answered question, Continue comes after the explanation (${pos})`); }
+    await ctx.close(); }
+  /* D12, D13, D8: the design task */
+  if (parts.includes('do')) { ({ ctx, pg, errs } = await open(u, '#do', { rm: true })); await pg.waitForTimeout(300); const h = '.u-part[data-part="do"] ', R = await pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'); return [+g.min, +g.max, +g.value]; });
+    const early = await pg.evaluate(() => { const s = document.querySelector('.u-fig svg, #u-fig svg'); return s ? [...s.querySelectorAll('text')].map(e => e.textContent).join(' ') : ''; }); const early0 = await pg.evaluate(() => { const s = document.querySelector('.u-fig svg, #u-fig svg'); return s ? s.getAttribute('aria-label') || '' : ''; });
+    for (const v of [R[1] * .95, R[2] * .8]) if (await pg.isEnabled(h + 'form.predict input >> nth=-1')) { await (await fillAll(h + 'form.predict', Math.round(v))).press('Enter'); await pg.waitForTimeout(250); }
+    const lk = await pg.evaluate(() => { const i = document.querySelector('.u-part[data-part="do"] form.predict input'), c = getComputedStyle(i); return [i.disabled, c.borderTopStyle, c.cursor]; }); ok(lk[0] && lk[1] === 'dashed' && lk[2] === 'not-allowed', `${tag} D13: a saved field looks locked (${lk})`);
+    if (await pg.locator(h + 'form.sense').count()) { await pg.fill(h + 'form.sense input', '500'); await pg.press(h + 'form.sense input', 'Enter'); await pg.waitForTimeout(200); const f = await pg.evaluate(() => { const e = document.querySelector('#do .fbs'), c = getComputedStyle(e); return [e.className, parseFloat(c.borderTopWidth), getComputedStyle(e, '::before').content]; }); ok(/\bfb\b.*\bbad\b/.test(f[0]) && f[1] >= 1 && /✗|✕|×/.test(f[2]), `${tag} D7: a hand step's miss has the boxed feedback and its ✗ (${f})`); }
+    else if (await pg.locator(HAND).count()) { const i = pg.locator(HAND).first().locator('input'); await i.fill('0.0123'); await i.press('Enter'); await pg.waitForTimeout(200); const f = await pg.evaluate(() => { const e = [...document.querySelectorAll('#do .hand .fbs')].find(e => e.offsetParent && e.textContent.trim()), c = getComputedStyle(e); return [e.className, parseFloat(c.borderTopWidth), getComputedStyle(e, '::before').content]; }); ok(/\bfb\b.*\bbad\b/.test(f[0]) && f[1] >= 1 && /✗|✕|×/.test(f[2]), `${tag} D7: a hand step's miss has the boxed feedback and its ✗ (${f})`);
+      const g = await hands(); ok(g[0] && g[1], `${tag} Do: every hand step can be answered, and the last opens the live model (${g})`); }
+    else skip('D7', 'the design task has no hand steps');
+    /* t1's own hand steps, answered, so that its model and final box open for D8 */
+    if (await pg.locator(h + 'form.sense').count()) { const T = await pg.evaluate(() => ({ hot: T1.hotC, cp: T1.cp, best: T1.wMax, w: +document.querySelector('.u-part[data-part="do"] form.predict input').value })), put = async (q, v) => { await pg.fill(h + q, String(v)); await pg.press(h + q, 'Enter'); await pg.waitForTimeout(250); }; await put('form.sense input', (T.hot + T.w * 1000 / T.cp).toFixed(1)); if (await pg.locator(h + '#dfix:visible').count()) await put('#dfix', T.best); }
+    /* D5: no number of the read-out (the task's own numbers and the slider's apart), and no verdict, in the picture or its description before the prediction */
+    if (id === 'm1') skip('D5 in Do', "m1's model has always shown its triangle before the prediction");
+    else { const told = await pg.evaluate(([v0, was]) => { const g = document.querySelector('#do input[type=range]'), num = t => (t.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []); g.value = v0; g.dispatchEvent(new Event('input', { bubbles: true })); const given = new Set([...num([...document.querySelectorAll('#do .item > .ctx')].map(e => e.textContent).join(' ')), String(v0)]), res = [...document.querySelectorAll('#do .dread .rd strong')].flatMap(e => num(e.textContent)).filter(n => !given.has(n)), W = num(was); return { res, told: res.filter(n => W.includes(n)), verdict: /[✓✗]|\benough\b|over the limit|under the limit|meets|short of/.test(was) }; }, [R[2], early + ' ' + early0]);
+      ok(told.res.length && !told.told.length && !told.verdict, `${tag} D5: the model shows no result before the prediction (${JSON.stringify(told)})`); }
+    ok(await pg.isVisible(h + 'form.final input >> nth=-1'), `${tag} D8: the final answer box is open`);
+    if (await pg.isVisible(h + 'form.final input >> nth=-1')) { const miss = Math.round(R[0] + (R[1] - R[0]) * .11); await (await fillAll(h + 'form.final', miss)).press('Enter'); await pg.waitForTimeout(250);
+      const g = await pg.evaluate(() => { const r = document.querySelector('#do input[type=range]'), l = document.querySelector('#do .slider .live'); return [+r.value, +r.step || 1, l ? l.textContent.trim() : '']; }); ok(Math.abs(g[0] - miss) <= g[1] && /[✓✗]/.test(g[2]), `${tag} D8: after a miss the picture shows the number typed, pass or fail beside the slider (typed ${miss}, ${g})`); }
+    const w = await pg.evaluate(() => { document.querySelector('#do .model').hidden = false; const d = document.querySelector('#do .dread'); d.innerHTML = '<div class="rd ok">a</div><div class="rd no">b</div>'; const [a, b] = [...d.children].map(e => { const c = getComputedStyle(e); return [parseFloat((c.boxShadow.match(/(\d+(?:\.\d+)?)px inset/) || [0, 0])[1]), +c.fontWeight]; }); return [a, b]; }); ok(w[1][0] >= w[0][0] && w[1][1] >= w[0][1] && w[1][0] > 0, `${tag} D12: a failing row weighs at least as much as a passing one (${JSON.stringify(w)})`);
+    await ctx.close(); }
+  /* D5: Practise's stage is the problem's own picture where the skill has one */
+  { ({ ctx, pg, errs } = await open(u, '#practise', { rm: true })); await pg.waitForTimeout(300); if (id !== 't1') skip('D5 in Practise', "t1's own machine pictures"); const p5 = await pg.evaluate(() => { const S = JetSkills[JetUnit.skills ? JetUnit.skills[0] : Object.keys(JetSkills)[0]], s = document.querySelector('.u-fig svg, #u-fig svg'); return { t: s ? [...s.querySelectorAll('text')].map(e => e.textContent).join(' ') : '', own: !!(document.querySelector('.u-part[data-part="practise"] .item') || {}).stagePic }; });
+    if (/t1\.html$/.test(u.out)) ok(p5.own && /work w/.test(p5.t) && !/\d/.test(p5.t), `${tag} D5: Practise shows the problem's machine, labels only (${JSON.stringify(p5)})`); await ctx.close(); }
+  };
+  if (process.env.STAGE_ONLY === 'design') { await ctx.close(); await design(); continue; }
   ok(net.length === 0, `${tag} nothing from the network (${net.slice(0, 3).join(', ')})`);
   ok(await pg.evaluate(() => [...document.styleSheets].every(s => !s.href) && !document.querySelector('link[href*="googleapis"]')), `${tag} no stylesheet links: the fonts are embedded`);
   ok(await pg.evaluate(async () => { await document.fonts.ready; return ['400 16px "Inter Tight"', '400 16px "Instrument Serif"', '400 16px "JetBrains Mono"'].every(f => document.fonts.check(f)); }), `${tag} the three faces load from data: URLs`);
@@ -128,10 +239,12 @@ for (const u of units) {
   await ctx.close();
 
   /* ---- the loading state: Play waits, with a meter on the stage ---- */
+  if (!recorded) { skip('the voice loading state', 'the unit has no recorded voice'); ({ ctx, pg, errs } = await open(u, '#watch')); const nl = await pg.evaluate(() => ({ play: document.querySelector('#play').textContent, dis: document.querySelector('#play').disabled, meter: !!document.querySelector('#u-meter') })); ok(!nl.dis && !nl.meter && /Play|Continue|Next line/.test(nl.play), `${tag} no recorded voice: Play is ready at once, with no meter (${JSON.stringify(nl)})`); await ctx.close(); }
+  else {
   ({ ctx, pg, errs } = await open(u, '#watch', { init: () => { const st = window.setTimeout; window.setTimeout = (f, t, ...a) => st(f, f && f.name === 'voiceLoaded' ? 1e6 : t, ...a); } }));
   const ld = await pg.evaluate(() => { const m = document.querySelector('#u-stage #u-meter'); return { play: document.querySelector('#play').textContent, dis: document.querySelector('#play').disabled, w: m ? m.getBoundingClientRect().width : 0 }; });
   ok(/Loading the voice/.test(ld.play) && ld.dis && ld.w > 100, `${tag} loading: Play is disabled and a meter shows (${JSON.stringify(ld)})`);
-  await ctx.close();
+  await ctx.close(); }
 
   /* ---- captions on, every step: no two labels of the stage picture print over each other, none under 14 px; a question
           reached with Next shows its words clear of the parts control ---- */
@@ -182,7 +295,13 @@ for (const u of units) {
 
   /* ---- Practise: a right answer's verdict is in view above Next problem ---- */
   ({ ctx, pg, errs } = await open(u, '#practise')); await pg.waitForTimeout(500);
-  const rv = await pg.evaluate(() => { const li = [...document.querySelectorAll('#practise .chain li')].pop(), k = li.textContent.split('=').pop().replace(/,/g, '').match(/\d+(\.\d+)?|[×÷−+]| - /g); let x = +k[0]; for (let i = 1; i < k.length - 1; i += 2) { const n = +k[i + 1], o = k[i].trim(); x = o === '×' ? x * n : o === '÷' ? x / n : o === '+' ? x + n : x - n; } return String(+x.toPrecision(5)); });   // the worked example shows its last step's sum: work it out
+  /* the first step's own line gives its answer: read it as a learner does (after its last "=", numbers and signs, units left out), work it out and type that */
+  const rp = await pg.evaluate(() => { const P = __practice.P, li = document.querySelector('#practise .item li.blank:has(input:not(:disabled))') || [...document.querySelectorAll('#practise .item .chain li')].pop(), sh = li && li.querySelector('.sh'), t = (sh || li || { textContent: '' }).textContent.split('=').pop().trim(), v = P.steps && li && li.dataset.i ? P.steps[+li.dataset.i].v : P.expr ?? P.ans;
+    const k = t.replace(/,/g, '').match(/\d+(?:\.\d+)?|[×÷−+]| - /g) || []; let sum = null; if (k.length > 2 && k.length % 2 && k.every((x, n) => /\d/.test(x) === !(n % 2)) && !/\(\s*[\d.]|√|\^/.test(t)) { sum = +k[0]; for (let i = 1; i < k.length - 1; i += 2) { const n = +k[i + 1], o = k[i].trim(); sum = o === '×' ? sum * n : o === '÷' ? sum / n : o === '+' ? sum + n : sum - n; } }
+    return { t, sum, v: typeof v === 'number' ? String(+v.toPrecision(6)) : String(v) }; });
+  if (rp.sum === null) skip('the sum shown on the first step', `its line holds no plain sum: "${rp.t}"; the problem's own answer is typed instead`);
+  else ok(Math.abs(rp.sum / +rp.v - 1) < .006, `${tag} Practise: the sum shown on the first step gives its answer (${rp.t} = ${+rp.sum.toPrecision(5)}, ${rp.v})`);
+  const rv = rp.sum === null ? rp.v : String(+rp.sum.toPrecision(5));
   { const i = pg.locator('#practise .item form input:visible:not([disabled])').first(); await i.fill(rv); await i.press('Enter'); await pg.waitForTimeout(1100); }
   const rg = await pg.evaluate(() => { const fb = [...document.querySelectorAll('#practise .item .fb')].find(e => e.offsetParent && e.textContent.trim()), g = document.querySelector('#practise .item > .go'); if (!fb || !g) return null; const a = fb.getBoundingClientRect(), b = g.getBoundingClientRect(); return { t: fb.textContent.slice(0, 20), top: Math.round(a.top), go: Math.round(b.top), end: Math.round(b.bottom), seg: Math.round(document.querySelector('#u-seg').getBoundingClientRect().bottom) }; });
   ok(rg && /Right/.test(rg.t) && rg.top >= rg.seg && rg.top + 40 < rg.go && rg.end <= VP.height, `${tag} Practise: the verdict on a right answer is in view, with Next problem (${JSON.stringify(rg)})`);
@@ -192,15 +311,16 @@ for (const u of units) {
   ({ ctx, pg, errs } = await open(u, '#do')); await pg.waitForTimeout(400);
   /* a prediction the task can take: the model's own middle value (t1 asks for a sense check of it first) */
   const mid = await pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'); return Math.round((+g.min + +g.max) / 2); });
-  await pg.fill('#do form.predict input', ''); await pg.locator('#do form.predict button[type=submit]').click(); await pg.waitForTimeout(300);
+  for (const e of await pg.locator('#do form.predict input').all()) await e.fill(''); await pg.locator('#do form.predict button[type=submit]').click(); await pg.waitForTimeout(300);
   const fbp = await pg.evaluate(() => { const m = document.querySelector('#do .fbp'), r = m.getBoundingClientRect(); return [m.textContent.slice(0, 30), Math.round(r.bottom), innerHeight, m.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2))]; });
   ok(fbp[0] && fbp[1] <= fbp[2] && fbp[3], `${tag} Do: the note on a prediction it cannot take is in view (${fbp})`);
-  await pg.fill('#do form.predict input', String(mid)); await pg.locator('#do form.predict button[type=submit]').click(); await pg.waitForTimeout(500);
-  const fq = (await pg.locator('#do form.sense input:visible').count()) ? '#do form.sense' : '#do form.final';
-  { const inp = pg.locator(fq + ' input'), inv = () => inp.getAttribute('aria-invalid'), bw = () => inp.evaluate(e => parseFloat(getComputedStyle(e).borderTopWidth));
-    await inp.fill(fq.endsWith('sense') ? '1' : await pg.evaluate(() => document.querySelector('#do input[type=range]').max)); await pg.locator(fq + ' button[type=submit]').click(); await pg.waitForTimeout(300); const m1 = [await inv(), await bw()];
+  await fillAll('#do form.predict', mid); await pg.locator('#do form.predict button[type=submit]').click(); await pg.waitForTimeout(500);
+  const steps = await pg.locator(HAND).count(), fq = (await pg.locator('#do form.sense input:visible').count()) ? '#do form.sense' : steps ? '#do .hand form' : '#do form.final'; if (!steps && !fq.endsWith('sense')) skip('hand steps', 'the design task goes from the prediction to its live model');
+  { const inp = pg.locator(fq + ' input').last(), inv = () => inp.getAttribute('aria-invalid'), bw = () => inp.evaluate(e => parseFloat(getComputedStyle(e).borderTopWidth));
+    await fillAll(fq, fq.endsWith('sense') || steps ? '1' : await pg.evaluate(() => document.querySelector('#do input[type=range]').max)); await pg.locator(fq + ' button[type=submit]').click(); await pg.waitForTimeout(300); const m1 = [await inv(), await bw()];
     await inp.press('End'); await inp.pressSequentially('2'); await pg.waitForTimeout(100); const m2 = await inv();
     ok(m1[0] === 'true' && m1[1] >= 2 && m2 !== 'true', `${tag} Do: a miss marks its field, the next input clears it (${m1}, ${m2})`); }
+  if (steps) { const g = await hands(); ok(g[0] && g[1], `${tag} Do: the hand steps, answered, open the live model (${g})`); }
   const dl = await pg.evaluate(async () => { const g = document.querySelector('#do input[type=range]'), bad = [], fig = document.querySelector('#u-fig'); if (!g || !document.querySelector('#do .dpic svg')) return ['no live model']; const lo = +g.min, hi = +g.max, st = +g.step || 1, S = document.querySelector('#u-stage').getBoundingClientRect(), sheet = document.querySelector('#u-sheet').getBoundingClientRect(), foot = innerWidth < 600 ? sheet.top : S.bottom; let vb = null;
     for (let i = 0; i <= 12; i++) { g.value = Math.round((lo + (hi - lo) * i / 12) / st) * st; g.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 90));
       const B = [...fig.querySelectorAll('svg text')].filter(t => t.textContent.trim() && !t.closest('defs')).map(t => { const r = t.getBoundingClientRect(), p = r.height * .12; return { s: t.textContent, off: getComputedStyle(t).visibility === 'hidden' || +getComputedStyle(t).opacity < .1, l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; });
@@ -220,7 +340,7 @@ for (const u of units) {
   await ctx.close();
 
   /* ---- the long morph (m1 step 7 to 8): the picture has words on it in every frame ---- */
-  if (id === 'm1') { ({ ctx, pg, errs } = await open(u, '#watch'));
+  if (id !== 'm1') skip('the long morph', 'm1 steps 7 to 8 only'); else { ({ ctx, pg, errs } = await open(u, '#watch'));
     const mo = await pg.evaluate(async () => { const op = e => { let o = 1; for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; }, wait = ms => new Promise(r => setTimeout(r, ms)); __lesson.go(6); await wait(1500); __lesson.go(7); let lo = 99, at = 0, dark = 0, last = performance.now(); const t0 = last;
       while (performance.now() - t0 < 2500) { await new Promise(requestAnimationFrame); const now = performance.now(), n = [...document.querySelectorAll('#u-stage .pic svg text')].filter(t => t.textContent.trim() && !t.closest('defs,[data-at]:not(.at)') && getComputedStyle(t).visibility !== 'hidden' && op(t) > .3).length; if (n < lo) { lo = n; at = Math.round(now - t0); } if (!n) dark += now - last; last = now; } return { lo, at, dark: Math.round(dark) }; });
     ok(mo.dark <= 220, `${tag} step 7 to 8: the picture is never without its words for longer than a hand-over (${JSON.stringify(mo)})`); await ctx.close(); }
@@ -246,9 +366,7 @@ for (const u of units) {
   const at = () => pg.evaluate(() => __lesson.idx() + (__lesson.ended() ? 1 : 0));
   const spot = async sel => { const q = await pg.locator(sel).first().boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
   ({ ctx, pg, errs } = await open(u, '#home'));
-  const asks = await pg.evaluate(() => LESSON.steps.map((s, i) => s.ask && { i, ans: s.ask.ans, v: s.ask.expr ?? s.ask.num }).filter(Boolean));
   await ctx.close();
-  const answer = async a => { if (a.ans !== undefined) await pg.locator('.ask .choices button').nth(a.ans).click(); else { await pg.fill('#numIn', String(a.v)); await pg.keyboard.press('Enter'); } await pg.locator('[data-lesson-root] .ask .go').waitFor({ state: 'visible' }); await pg.waitForTimeout(600); };
   const dbl = [];
   for (const [k, a] of asks.entries()) { ({ ctx, pg, errs } = await open(u, `#watch&step=${a.i + 1}`)); await answer(a);
     const [x, y] = await spot('[data-lesson-root] .ask .go'), next = asks.find(n => n.i === a.i + 1);
@@ -328,19 +446,21 @@ for (const u of units) {
   const h1 = await film(), first = await pg.evaluate(() => window.__first);
   ok(first.length && first.every(n => n === 0) && h1.building === 0, `${tag} home: the picture is whole from the first frame, nothing counts up or builds (${first.slice(0, 6)})`);
   { await pg.waitForTimeout(1000); const put = await pg.evaluate(() => window.__put), n = put.findIndex(p => p !== put[put.length - 1]) < 0 ? 0 : put.filter(p => p !== put[put.length - 1]).length; ok(put.length > 10 && n === 0, `${tag} home: the frame and every label are in place from the first frame with the page's fonts in (${n} of ${put.length} frames differ from the settled one)`); }
-  if (id === 'm1') ok(h1.loops > 0, `${tag} home: m1's picture has its loop`);
-  if (!h1.loops) { console.log(`NOTE ${tag} home: this unit's hook picture has no loop of its own, so it is still`); ok(!await pics(600), `${tag} home: a picture without a loop stays still`); }
-  else {
+  ok(h1.loops > 0, `${tag} home: the opening picture has a gentle loop of its own (kit/DESIGN.md §13)`);   // every unit, by the owner's change of requirement of 2026-12-22: f1, t1 and c1 were still before
+  if (h1.loops) {
     ok(h1.run === h1.loops && await pics(350), `${tag} home: the picture moves from the start (${JSON.stringify(h1)})`);
     await pg.waitForTimeout(4600); const h2 = await film(); ok(h2.run === h2.loops, `${tag} home: it goes on moving (${JSON.stringify(h2)})`);
     const fps = await pg.evaluate(() => new Promise(res => { const d = []; let p = performance.now(); const f = t => { const n = performance.now(); d.push(n - p); p = n; if (d.length < 120) requestAnimationFrame(f); else res(d.slice(5).sort((a, b) => a - b)); }; requestAnimationFrame(f); }));
     const mid = fps[fps.length >> 1], slow = fps.filter(x => x > 34).length; ok(mid <= 18, `${tag} home: about 60 frames a second (median ${mid.toFixed(1)} ms, ${slow} of ${fps.length} frames over 34 ms)`);
     /* another part, a hidden tab: paused; back: on again */
-    await pg.evaluate(() => { location.hash = 'review'; }); await pg.waitForTimeout(400); const r1 = await film(), rv = await pics(400);
-    ok(parts.includes('review') && r1.run === 0 && !rv, `${tag} Review: the same picture is still (${JSON.stringify(r1)})`);
+    const still = parts.includes('review') ? 'review' : 'practise'; if (still !== 'review') skip('the picture still on Review', 'the unit has no Review part, so #review opens its home, where the picture moves; checked on Practise instead');
+    await pg.evaluate(h => { location.hash = h; }, still); await pg.waitForTimeout(400); const at = await pg.evaluate(() => document.body.dataset.route), r1 = await film(), rv = await pics(400);
+    ok(at === still && r1.run === 0 && !rv, `${tag} ${still === 'review' ? 'Review' : 'Practise'}: the same picture is still (${JSON.stringify(r1)})`);
     await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300); const h3 = await film(); ok(h3.run === h3.loops, `${tag} back on the home, it moves again (${JSON.stringify(h3)})`);
     const hide = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     await hide('hidden'); const v1 = await film(); await hide('visible'); const v2 = await film(); ok(v1.run === 0 && v2.run === v2.loops, `${tag} a hidden tab pauses the picture, and it goes on when the tab is back (${v1.run}, ${v2.run})`); }
+  if (id !== 'm1') skip('the fan blades', "m1's opening picture only"); else { const bl = await pg.evaluate(async () => { const g = [...document.querySelectorAll('#u-fig .hook .bl')][0], L = [...g.querySelectorAll('line')], m = L[0].getScreenCTM(), y = [], up = L.filter(l => (l.x2.baseVal.value - l.x1.baseVal.value) * (l.y2.baseVal.value - l.y1.baseVal.value) * m.a * m.d < 0).length; for (let i = 0; i < 40; i++) { y.push(g.getScreenCTM().f); await new Promise(requestAnimationFrame); } const d = y.slice(1).map((v, i) => v - y[i]).filter(v => Math.abs(v) > .01); return { n: L.length, up, down: d.filter(v => v > 0).length, back: d.filter(v => v < 0).length }; });
+    ok(bl.n > 0 && bl.up === bl.n && bl.down > 3 * bl.back, `${tag} home: the fan blades move down the page with their rear edge higher than the front, so they push the air back (${JSON.stringify(bl)})`); }
   /* into the Watch: the same picture carries on from where it was, frame by frame */
   const cut = await pg.evaluate(() => new Promise(res => { const out = [], read = () => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length), r = s.getBoundingClientRect(), v = s.viewBox.baseVal, inf = s.getAnimations({ subtree: true }).find(a => a.animationName && a.effect.getTiming().iterations === Infinity);
       let o = 1; for (let p = s; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; out.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, k: Math.min(r.width / v.width, r.height / v.height), t: inf ? inf.currentTime : null, o, at: performance.now(), w: !!s.closest('#u-ws'), b: s.getAnimations({ subtree: true }).filter(a => a.animationName && Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState === 'running').length }); };
@@ -372,13 +492,15 @@ for (const u of units) {
       await pg.fill(`${host} form.final input`, P.v); await pg.press(`${host} form.final input`, 'Enter'); for (const [n, j] of P.judge.entries()) await pg.locator(`${host} .jq[data-n="${n}"] button`).nth(j).click();
       await pg.click(`${host} .item > .go`); await pg.waitForTimeout(150); }
     if (r === 'do') {   // the task's own end, drawn by the page: the answer that passes is found on its own model
-      const send = async (f, v) => { await pg.fill(`${host} ${f} input`, String(v)); await pg.press(`${host} ${f} input`, 'Enter'); await pg.waitForTimeout(150); };
+      const send = async (f, v) => { await (await fillAll(`${host} ${f}`, v)).press('Enter'); await pg.waitForTimeout(150); };
       const [lo, hi, step] = await pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'); return [+g.min, +g.max, +g.step || 1]; }); await send('form.predict', Math.round((lo + hi) / 2));
       const near = async (sel, a, z, d, ok) => { for (let v = a; v <= z; v += d) { await send(sel, +v.toFixed(2)); if (await ok()) return true; } return false; };
       if (await pg.locator(`${host} form.sense`).count()) { const T = await pg.evaluate(() => ({ hot: T1.hotC, cp: T1.cp, best: T1.wMax })).catch(() => null); if (T) { await send('form.sense', (T.hot + (lo + hi) / 2 * 1000 / T.cp).toFixed(1)); if (await pg.locator(`${host} #dfix:visible`).count()) { await pg.fill(`${host} #dfix`, String(T.best)); await pg.press(`${host} #dfix`, 'Enter'); await pg.waitForTimeout(200); } } }
-      const flip = await pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'), out = [], s = +g.step || 1, seen = () => [...document.querySelectorAll('#do .dread .rd')].map(e => (e.classList.contains('ok') ? 'y' : e.classList.contains('no') ? 'n' : '')).join(''); let was = null; for (let v = +g.min; v <= +g.max; v += s) { g.value = v; g.dispatchEvent(new Event('input', { bubbles: true })); const n = seen(); if (was !== null && n !== was) out.push(v - s, v); was = n; } return out; });
+      if (await pg.locator(HAND).count()) { const g = await hands(); if (!g[1]) { dead.push(`do: the hand steps do not open the model (${g})`); await ctx.close(); continue; } }
+      const flips = () => pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'), out = [], s = +g.step || 1, seen = () => [...document.querySelectorAll('#do .dread .rd')].map(e => (e.classList.contains('ok') ? 'y' : e.classList.contains('no') ? 'n' : '')).join(''); let was = null; for (let v = +g.min; v <= +g.max; v += s) { g.value = v; g.dispatchEvent(new Event('input', { bubbles: true })); const n = seen(); if (was !== null && n !== was) out.push(v - s, v); was = n; } return out; });
       const passed = () => pg.locator(`${host} .whyq button, ${host} .endcard a`).first().isVisible();
-      for (const v of flip) { if (await passed()) break; await send('form.final', v); }
+      const alt = await pg.locator('#do .stg button').count(), flip = [];   // the model's other choice, when the answer has two boxes: each in turn
+      for (let k = 1; k <= Math.max(1, alt) && !await passed(); k++) { if (alt) { await pg.locator('#do .stg button').nth(k - 1).click(); fillAll.other = k; } const F = await flips(); flip.push(...F); for (const v of F) { if (await passed()) break; await send('form.final', v); } } fillAll.other = 0;
       if (!await passed()) { dead.push(`do: the task did not pass (tried ${flip})`); await ctx.close(); continue; }
       for (let k = 0; k < 8 && !await pg.locator(`${host} .endcard a`).count(); k++) { const q = pg.locator(`${host} .whyq button:not([aria-disabled="true"]):visible`); if (await q.count()) await q.first().click(); await pg.waitForTimeout(200); } }
     const ends = await pg.locator(`${host} .doneall a.btn, ${host} .endcard a`).evaluateAll(A => A.filter(a => a.offsetParent).map(a => [a.textContent.trim(), a.getAttribute('href')]));
@@ -391,6 +513,8 @@ for (const u of units) {
       await pg.evaluate(h => { location.hash = h; }, r); await pg.waitForTimeout(300); }
     await ctx.close(); }
   ok(!dead.length && went.length >= parts.length - 1, `${tag} every end button lands (${went.join(', ')}${dead.length ? '; DEAD: ' + dead.join('; ') : ''})`);
+
+  await design();
 
   /* ---- the authored Watch page: a question passed over gets the note's dashed edge there too ---- */
   { const c = await b.newContext({ viewport: VP }); await c.route(/^https?:/, r => r.abort()); const p = await c.newPage(); await p.goto('file://' + ROOT + u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/watch.html') + `#step=${asks[0].i + 1}`); await p.waitForTimeout(600); await p.click('#next'); await p.waitForTimeout(200);

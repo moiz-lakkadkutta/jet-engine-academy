@@ -1,6 +1,6 @@
 /* Jet Engine Academy · legacy v1 skills of unit f1 (f1.tip, f1.rpm, f1.units, f1.rel), split out of the old shared
-   docs/lessons/player/skills.js (P1a). Ids and back links are kept, so stored progress (jet-lessons-practice) carries over.
-   They stay here until the f1 re-cut. Loaded after the runtime, docs/lessons/player/skills-runtime.js.
+   kit/lesson/skills.js (P1a). Ids and back links are kept, so stored progress (jet-lessons-practice) carries over.
+   They stay here until the f1 re-cut. Loaded after the runtime, kit/lesson/skills-runtime.js.
    back: a unit address from the site root; the runtime resolves it through kit/lesson/paths.js. */
 (function () {
 'use strict';

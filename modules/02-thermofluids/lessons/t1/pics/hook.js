@@ -5,22 +5,23 @@
 'use strict';
 const LP = window.LP, T = window.T1, f = LP.f, P = window.T1P;
 
-/* PUMP. Sentence 0: the handle strokes, the air under the piston is squeezed (the dots crowd to the bottom). Sentence 1:
+/* PUMP. A slow stroke that repeats (the home's opening picture and step 1): down, the air under the piston is squeezed and the
+   glow at the bottom grows just behind it; up, the air spreads and the glow eases. The words hold still. Sentence 0: the handle strokes, the air under the piston is squeezed (the dots crowd to the bottom). Sentence 1:
    the bottom of the barrel glows warm. Sentence 2: the question, and "no flame". Reduced motion: the piston rests half
    way down, the dots still. */
 P.pump = P.svg(460, 300, 'A bicycle pump connected to a tyre. The piston pushes down; the air under it is squeezed into the bottom of the barrel, which glows warm. No flame anywhere.', `
   <line x1="120" y1="262" x2="276" y2="262" class="ln"/><rect x="170" y="70" width="56" height="186" rx="4" class="ln"/>
   <path d="M226 238C268 250 300 262 328 232" class="ln2"/><circle cx="378" cy="190" r="52" class="ln2"/><circle cx="378" cy="190" r="34" class="ln2"/>
   <g data-at="0"><g class="pst"><line x1="146" y1="40" x2="250" y2="40" class="ln" stroke-linecap="round"/><line x1="198" y1="40" x2="198" y2="110" class="ln"/><rect x="173" y="108" width="50" height="9" class="metal"/></g>
-    <g class="air">${[[186, 140], [208, 160], [190, 185], [212, 205], [184, 225], [204, 240], [196, 128]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" class="cold"/>`).join('')}</g>
+    <g class="air">${[[186, 140], [208, 160], [190, 185], [212, 205], [184, 225], [204, 240], [196, 128]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" class="cold" style="--sq:${((252 - y) * .55).toFixed(1)}px"/>`).join('')}</g>
     <text x="246" y="150" class="k">push</text><line x1="252" y1="160" x2="252" y2="206" class="ln2" marker-end="url(#t1ah)"/></g>
-  <g data-at="1"><rect x="173" y="196" width="50" height="58" fill="url(#t1glow)"/>
+  <g data-at="1"><rect x="173" y="196" width="50" height="58" fill="url(#t1glow)" class="glo"/>
     <path d="M152 222q-8-12 0-24t0-24M244 222q8-12 0-24t0-24" class="hot" style="fill:none;stroke:var(--temp-3);stroke-width:2.5"/><text x="96" y="236" class="hot">hot</text></g>
   <g data-at="2"><text x="300" y="72" class="big">?</text><text x="282" y="104" class="k">no flame</text></g>`,
   { defs: '<linearGradient id="t1glow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--temp-3)"/><stop offset="1" style="stop-color:var(--temp-3);stop-opacity:0"/></linearGradient>',
-    css: `.pst{animation:t1pst 1.2s ease-in-out 4.5 both}.air{transform-box:view-box;transform-origin:198px 252px;animation:t1air 1.2s ease-in-out 4.5 both}
-  @keyframes t1pst{0%,100%{transform:translateY(0)}50%{transform:translateY(74px)}}@keyframes t1air{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
-  @media (prefers-reduced-motion:reduce){.pst{transform:translateY(37px)}}` });
+    css: `.pst{animation:t1pst 3.6s ease-in-out infinite}.air circle{animation:t1air 3.6s ease-in-out infinite}.glo{animation:t1glo 3.6s ease-in-out infinite}
+  @keyframes t1pst{0%,100%{transform:translateY(0)}50%{transform:translateY(74px)}}@keyframes t1air{0%,100%{transform:none}50%{transform:translateY(var(--sq))}}@keyframes t1glo{0%,8%,100%{opacity:.6}56%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.pst,.air circle,.glo{animation:none}.pst{transform:translateY(37px)}.air circle{transform:translateY(calc(var(--sq) / 2))}}html.rm .pst{transform:translateY(37px)}html.rm .air circle{transform:translateY(calc(var(--sq) / 2))}` });
 
 /* ENGINE. ESN 011's core, cut along its axis (upper half: the passage the core air takes), not to scale. Sentence 0: the
    compressor, combustor and turbine. 1: the test stand, at take-off power. 2: the probe behind the last compressor blade.

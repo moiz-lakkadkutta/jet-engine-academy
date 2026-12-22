@@ -4,11 +4,11 @@
    docs/lessons/<area>/<unit>/), so a new unit is checked without registering it. For the unit(s) it runs:
      1. node docs/lessons/check.mjs            every unit's lessons, links, skills and the M1C classes (node)
      2. <unit>/test/svg-golden.mjs             the unit's recorded drawings, when it has them (node)
-     3. docs/lessons/player/test/cues.mjs      the player's picture-cue contract in Chromium (browser)
+     3. kit/lesson/test/cues.mjs        the player's picture-cue contract in Chromium (browser)
      4. <unit>/test/unit-page.mjs              the unit page in Chromium (browser; required for units under modules/)
-     5. docs/lessons/player/test/stage-page.mjs the built unit page, modules/NN/units/<unit>.html (kit/DESIGN.md §13), for
+     5. kit/lesson/test/stage-page.mjs  the built unit page, modules/NN/units/<unit>.html (kit/DESIGN.md §13), for
                                                each unit with an entry in tools/pages.json "units" (browser)
-     6. docs/lessons/player/test/progress.mjs  stored progress for each built unit: the unit pages, the review page and the
+     6. kit/lesson/test/progress.mjs    stored progress for each built unit: the unit pages, the review page and the
                                                hub share one store (JetCourse.skills) (browser)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
    artefact folder (QA_ARTIFACTS: a test may write its trace and screenshots there). The viewport reaches the browser
@@ -67,7 +67,7 @@ export async function run(ARG = {}) {
   console.log(`lessons job: ${units.map(name).join(', ')} · viewport ${vp}`);
   job('check.mjs (all units, links, skills, M1C)', 'docs/lessons/check.mjs');
   for (const d of units) if (fs.existsSync(path.join(ROOT, d, 'test/svg-golden.mjs'))) job(`${name(d)} goldens`, d + 'test/svg-golden.mjs');
-  job('cues.mjs (player picture cues)', 'docs/lessons/player/test/cues.mjs', { browser: true });
+  job('cues.mjs (player picture cues)', 'kit/lesson/test/cues.mjs', { browser: true });
   for (const d of units) {
     if (fs.existsSync(path.join(ROOT, d, 'test/unit-page.mjs'))) job(`${name(d)} unit page`, d + 'test/unit-page.mjs', { browser: true });
     else if (d.startsWith('modules/')) { fail++; console.log(`FAIL  ${(name(d) + ' unit page').padEnd(44)} QA_NO_UNIT_TEST: ${d}test/unit-page.mjs is missing. Fix: add the unit-page test (m1's is the template)`); }
@@ -76,8 +76,9 @@ export async function run(ARG = {}) {
   const GJ = await import('./golden-journey-config.mjs');
   if (GJ.IN_GATE) job('golden journey', 'tools/qa/golden-journey.mjs', { browser: true });
   const built = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units || [];
-  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} built unit page (Stage)`, 'docs/lessons/player/test/stage-page.mjs', { browser: true, args: [name(d)] });
-  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} stored progress`, 'docs/lessons/player/test/progress.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} built unit page (Stage)`, 'kit/lesson/test/stage-page.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} layout in small windows`, 'kit/lesson/test/layout.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} stored progress`, 'kit/lesson/test/progress.mjs', { browser: true, args: [name(d)] });
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
   console.log(`\nlessons: ${pass} passed, ${fail} failed`);

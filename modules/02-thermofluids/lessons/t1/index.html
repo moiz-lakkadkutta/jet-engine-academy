@@ -203,7 +203,7 @@
   const STEP = 1, LO = 600, HI = 720, ANS = T.wBest, LIM = T.A.T3MAX;
   const model = wk => { const ts = T.exitT(wk, T.T2), th = T.exitT(wk, T.A.THOT), okS = ts <= LIM + 1e-9, okH = th <= LIM + 1e-9;
     return { svg: PIC.doModel(wk), ok: okS && okH, short: okS && okH ? '✓ both days under the limit' : okS ? `✗ the ${f(T.hotC)} °C day is over the limit` : '✗ both days over the limit',
-      summary: `standard day ${f(ts - T.K0)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${f(th - T.K0)} °C, ${okH ? 'under' : 'over'} the limit.`,
+      summary: `standard day ${f(Math.floor((ts - T.K0) * 10) / 10, 1)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${f(Math.floor((th - T.K0) * 10) / 10, 1)} °C, ${okH ? 'under' : 'over'} the limit.`,
       rows: [['Work per kg w', f(wk), 'kJ/kg'], ['Rise ΔT = w ÷ cp', f(Math.floor(wk * 1e4 / T.cp) / 10, 1), 'K'], [`Exit, ${f(T.T2C)} °C day`, f(Math.floor((ts - T.K0) * 10) / 10, 1), okS ? '°C ✓ under' : '°C ✗ over', okS], [`Exit, ${f(T.hotC)} °C day`, f(Math.floor((th - T.K0) * 10) / 10, 1), okH ? '°C ✓ under' : '°C ✗ over', okH], ['Shaft power ṁ × w, today’s ṁ', f(T.mc * wk / 1000, 1), 'MW']] }; };
   const brief = `Today ESN 011’s core compression puts <strong>${f(T.w / 1000, 1)} kJ/kg</strong> into the air at take-off, and it leaves at ${f(T.T3C)} °C.</p><p class="ctx">A future version will need more pressure, so its compressor must put more work into each kilogram. The last compressor disc’s alloy allows air up to <strong>${f(T.limC)} °C</strong> (an assumption for this task). The engine must take off on a standard ${f(T.T2C)} °C day <em>and</em> on a ${f(T.hotC)} °C day. On both, the compressor puts the same work into each kilogram.</p><p class="ctx"><strong>What is the most work per kilogram that keeps the compressor exit at or under ${f(T.limC)} °C on both days?</strong></p><p class="ctx">Predict first: estimate it on paper from w = cp ΔT, with cp = ${f(T.cp, 1)} J/(kg·K). Then test your prediction on the live model, which moves in ${STEP} kJ/kg steps: give the most work that passes, in whole kJ/kg.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -233,7 +233,8 @@
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${txt}: ${m.summary}`; }, 600); };
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = Math.min(HI, Math.max(LO, +rng.value + (e.key === 'PageUp' ? 10 : -10))); draw(); });
-    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+    q('.dpic').innerHTML = PIC.doModel(+rng.value, true);   // the stage shows the model from the start, symbols only: no temperature before the prediction
+    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(HI, Math.max(LO, +rng.value + +b.dataset.d)); draw(); });
     q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw);
       if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; return; }
@@ -248,6 +249,7 @@
       q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v)} kJ/kg.</strong></p><form class="num-row sense"><label for="dsc"><strong>Sense check first.</strong> With your prediction, what is the compressor exit on the ${f(T.hotC)} °C day? Work it out by hand, to the nearest 0.5 °C.</label> <input id="dsc" inputmode="decimal" aria-describedby="dfbs"> <span>°C</span> <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="dfbs" aria-live="polite"></p>`;
       const open = () => { q('.model').hidden = false; draw(); rng.focus(); };
       /* step 2 of the hand check: the degrees spare (or over) become the most work, by hand; only then does the model open */
+      const box = (e, k) => { e.className = e.className.split(' ')[0] + ' fb' + (k ? ' ' + k : ''); };   /* the same boxed feedback as everywhere: ✓, ✗ or ≈ */
       const fixStep = () => { const gap = LIM - T.K0 - hotX, wm = T.wMax;
         const ft = [[T.wMaxStd, `That is what the ${f(T.T2C)} °C day alone allows. The hot day starts warmer, so it sets the limit.`], [v + (v - wm), gap >= 0 ? 'Under the limit there is room for more work: add the spare degrees × cp, do not subtract.' : 'Over the limit means less work, not more: subtract.'],
           [T.limC - T.hotC, 'You used cp = 1 kJ/(kg·K): close, but at a limit it matters. Use cp = 1,004.5 J/(kg·K).'], [T.cp * T.A.T3MAX / 1000, 'That is cp × the limit alone. The work goes with the rise, from 30 °C up to the limit.'], [v + gap, 'Degrees are not kJ/kg: multiply the degrees by cp, then ÷ 1,000.']];
@@ -256,21 +258,21 @@
         const fbx = document.createElement('p'); fbx.className = 'fbx'; fbx.id = 'dfbx'; fbx.setAttribute('aria-live', 'polite');
         q('.fbp').append(fx, fbx);
         fx.onsubmit = ev => { ev.preventDefault(); const xr = q('#dfix').value, x = read(xr);
-          if (!Number.isFinite(x)) { fbx.textContent = 'Type the work in kJ/kg first.'; return; }
+          if (!Number.isFinite(x)) { box(fbx, ''); fbx.textContent = 'Type the work in kJ/kg first.'; return; }
           if (Math.abs(x - wm) <= 1) { fx.querySelectorAll('input, button').forEach(z => { z.disabled = true; });
-            fbx.innerHTML = `<strong>Right.</strong> Each degree costs cp ≈ 1 kJ/kg. Now find the most that passes on the live model, in whole kJ/kg: the −10 and +10 buttons move fast; −1 and +1 step exactly.`; open(); return; }
+            box(fbx, 'ok'); fbx.innerHTML = `<strong>Right.</strong> Each degree costs cp ≈ 1 kJ/kg. Now find the most that passes on the live model, in whole kJ/kg: the −10 and +10 buttons move fast; −1 and +1 step exactly.`; open(); return; }
           const tr = ft.find(([t]) => Math.abs(x - t) <= 1);
-          fbx.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Start from your ${f(v)} kJ/kg and ${gap >= 0 ? 'add' : 'take away'} the degrees × cp ÷ 1,000.`}`; q('#dfix').select(); };
+          box(fbx, 'bad'); fbx.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Start from your ${f(v)} kJ/kg and ${gap >= 0 ? 'add' : 'take away'} the degrees × cp ÷ 1,000.`}`; q('#dfix').select(); };
         q('#dfix').focus(); };
       q('.fbp form.sense').onsubmit = ev => { ev.preventDefault(); const sraw = q('#dsc').value, x = read(sraw), fs = q('.fbp .fbs');
-        if (!Number.isFinite(x)) { fs.textContent = 'Type a temperature in °C first.'; return; }
+        if (!Number.isFinite(x)) { box(fs, ''); fs.textContent = 'Type a temperature in °C first.'; return; }
         if (Math.abs(x - hotX) <= 0.6) {
           q('.fbp form.sense').querySelectorAll('input, button').forEach(z => { z.disabled = true; });
           const over = hotX > LIM - T.K0 + 1e-9;
-          fs.innerHTML = `<strong>Right: about ${f(hotX, 1)} °C</strong>, ${over ? `over the ${f(T.limC)} °C limit: your prediction is too much.` : `${Math.abs(LIM - T.K0 - hotX) < 0.05 ? 'right at' : 'under'} the ${f(T.limC)} °C limit.`}`;
+          box(fs, 'ok'); fs.innerHTML = `<strong>Right: about ${f(hotX, 1)} °C</strong>, ${over ? `over the ${f(T.limC)} °C limit: your prediction is too much.` : `${Math.abs(LIM - T.K0 - hotX) < 0.05 ? 'right at' : 'under'} the ${f(T.limC)} °C limit.`}`;
           fixStep(); return; }
         const tr = st.find(([t]) => Math.abs(x - t) <= 0.6);
-        fs.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Exit = inlet + rise, and the rise is w ÷ cp with w in J/kg. Give it to the nearest 0.5 °C.`}`; q('#dsc').select(); };
+        box(fs, 'bad'); fs.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Exit = inlet + rise, and the rise is w ÷ cp with w in J/kg. Give it to the nearest 0.5 °C.`}`; q('#dsc').select(); };
       q('#dsc').focus(); };
     q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw);
       fb.hidden = false; fb.classList.remove('good', 'bad');
@@ -298,7 +300,7 @@
           const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a = e2.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
         });
         w.querySelector('button').focus();
-      } else if (wv < ANS) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> That passes on both days, but there is room for more. Find the most work, in whole kJ/kg, that keeps both exits at or under ${f(T.limC)} °C.`; }
+      } else if (rng.value = Math.min(HI, Math.max(LO, Math.round(wv))), draw(), wv < ANS) { fb.classList.add('bad');   /* the picture shows the work the text is about */ fb.innerHTML = `<strong>Not yet.</strong> That passes on both days, but there is room for more. Find the most work, in whole kJ/kg, that keeps both exits at or under ${f(T.limC)} °C.`; }
       else { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> At that work the ${T.exitT(wv, T.T2) > LIM ? 'exit is over the limit on both days' : `${f(T.hotC)} °C day’s exit is over ${f(T.limC)} °C`}. Use less work.`; }
       requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
     };

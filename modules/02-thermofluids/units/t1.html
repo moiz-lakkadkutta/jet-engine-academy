@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/02-thermofluids/lessons/t1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, docs/lessons/player/player.css, kit/ui/temp.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, docs/lessons/player/player.js, docs/lessons/player/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t1/skills.js, docs/lessons/player/practice.js, modules/02-thermofluids/lessons/t1/calc.js, kit/lesson/pics.js, modules/02-thermofluids/lessons/t1/pics/common.js, modules/02-thermofluids/lessons/t1/pics/do.js, modules/02-thermofluids/lessons/t1/pics/books.js, modules/02-thermofluids/lessons/t1/pics/hook.js, modules/02-thermofluids/lessons/t1/pics/scale.js, modules/02-thermofluids/lessons/t1/lesson.js, kit/ui/theme.js, docs/lessons/player/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/02-thermofluids/lessons/t1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/ui/temp.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t1/skills.js, kit/lesson/practice.js, modules/02-thermofluids/lessons/t1/calc.js, kit/lesson/pics.js, modules/02-thermofluids/lessons/t1/pics/common.js, modules/02-thermofluids/lessons/t1/pics/do.js, modules/02-thermofluids/lessons/t1/pics/books.js, modules/02-thermofluids/lessons/t1/pics/hook.js, modules/02-thermofluids/lessons/t1/pics/scale.js, modules/02-thermofluids/lessons/t1/lesson.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -138,7 +138,7 @@ html.theme-dark{--s-temp-0:#6192db;--s-temp-1:#3f9cff;--s-temp-2:#8fd0ff;--s-tem
 html.theme-light{--s-q-blade:#0068a8;--s-q-swirl:#a8407f;--s-q-axial:#00704f;--s-q-rel:#716400;}
 html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-q-rel:#f0e442;}
 </style>
-<style data-src="docs/lessons/player/player.css">
+<style data-src="kit/lesson/player.css">
 *{box-sizing:border-box}
   [hidden]{display:none!important}   /* K3: hidden always wins over a display rule, so a hidden line ("Next review: .") never shows */
   html{height:100%}
@@ -458,7 +458,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
 
 /* batch 14: the current skill keeps a visible focus ring; the locked box's dashed edge uses the card's own ink; the dots are labelled */
 .item .skillnav button[aria-current="true"]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
-.item .chain input:disabled{border:1.5px dashed var(--s-ink-3)}
+.item .chain input:disabled,.item form:is(.num-row,.predict,.final) input:disabled{background:var(--tile);border:1.5px dashed var(--s-ink-3);color:var(--s-ink);cursor:not-allowed;opacity:1}
 .item .meta .streaklab{font-size:var(--fs-min);color:var(--s-ink-2)}
 /* batch 15: one focus ring for every skill button; the locked box's note readable */
 .item .skillnav button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
@@ -568,6 +568,12 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 /* ṁ on the board: the serif m with a dot centred over it (Instrument Serif has no ṁ; a fallback face puts the dot off the m) */
 .mdot{position:relative;display:inline-block}
 .mdot::after{content:"˙";position:absolute;left:.06em;right:0;top:-.12em;text-align:center;line-height:1}
+/* the answer in a picture (class q1) is not rendered before the question is answered, so a screen reader cannot read it out
+   either; opacity alone would leave it in the accessibility tree. Every unit gets this, whatever its own reveal does */
+.pic svg .q1{visibility:hidden}
+.pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg .q1{visibility:visible}
+/* Windows high contrast (forced colours) drops box-shadows, and every focus ring here is one: an outline takes its place */
+@media (forced-colors:active){:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}
 </style>
 <style data-src="modules/02-thermofluids/lessons/t1/index.html">
   body{display:block}
@@ -2959,7 +2965,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
   return Object.freeze(api);
 });
 </script>
-<script data-src="docs/lessons/player/player.js">
+<script data-src="kit/lesson/player.js">
 /* Jet Engine Academy · narrated lesson player (wave 1; moves to kit/lesson/ once the owner decides plan §7).
    A lesson page loads, in order: kit/ui/tokens.css, kit/reference/reference.js, player.css, player.js, then its lesson.js.
    lesson.js sets window.LESSON = { id, title, tag, chapters, steps, sources, recap, next, back } using the helpers in window.LP.
@@ -2969,6 +2975,11 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
      ch      chapter index
      eq      [leftItems, rightItems]   item: "key|text|class" (class v=variable, o=operator, u=unit, n=number) or LP.fr(num, den)
      hl, st  keys to highlight / cross out
+     picNarrow  the same moment drawn for a phone (under 600 px, unit pages only): short and wide, only what the line is about; same data-stage, data-k and
+             data-at contract as pic. Leave it out when pic already reads well there.
+     eqDone  the board once the step's question is answered (right, or with the worked solution): "β₂ = ?" becomes "β₂ = 57.5°".
+             It is never drawn, nor put in the page for a screen reader, before the answer; it is there again when the learner
+             comes back to the answered step. A question step whose eq asks "?" must have one (check.mjs EQDONE_MISSING).
      scale   tilt in degrees for the balance picture (with pans: [left, right]); omit to hide it
      pic     SVG markup for the picture slot (omit to hide it)
      card    { kick, title, big, body, src } a real-event or headline card
@@ -3004,6 +3015,8 @@ const SPEAK = [
 ];
 const spoken = t => SPEAK.reduce((s, [a, b]) => s.replace(a, b), t);
 const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map(x => x.trim()).filter(Boolean);
+/* a board term as a screen reader says it: no markup */
+LP.boardText = t => t.replace(/<sup>(.*?)<\/sup>/g, ' to the power $1').replace(/<sub>(.*?)<\/sub>/g, ' $1').replace(/<\/?[a-z][^>]*>/gi, '');
 LP.spoken = spoken; LP.sentences = sentences;   // check.mjs counts a step's sentences against its picture cues; docs/lessons/voice/build-voice.mjs makes one clip per spoken sentence
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -3139,6 +3152,15 @@ LP.num = (t, expect) => { const c = LP.nums(t); if (!c.length) return NaN; if (e
 /* a rounded form of the answer: 2 or 3 significant figures, or 1 when that is within 5 % (cutting 173 to 100 is not rounding) */
 LP.isCut = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 6; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.round(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans))) return false; }   /* a correct rounding at any precision is never "cut off" */ for (let k = 2; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.trunc(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(v - Math.round(ans / p) * p) > 1e-9) return true; } return false; };
 LP.isRounding = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1), e = 1e-9 * Math.max(1, Math.abs(ans)); if (Math.abs(v - Math.round(ans / p) * p) < e && (k > 1 || Math.abs(v - ans) <= 0.05 * Math.abs(ans))) return true; } return false; };
+/* the answer rounded correctly to the figures typed: how many (1 to 3), or 0 when it is not (173 as 100, 37.17 as 37.1). A half
+   may go either way (−0.135 as −0.14 or −0.13). Zeros at the end of a whole number hold the place: 190 for 188.2 has 2.
+   The place is the answer's, not the typed number's: 1000 is no rounding of 594. One that carries up has a figure more: 10.0 for 9.96 */
+LP.roundedTo = (raw, v, ans) => { const n = LP.sigFigs(raw); if (!v || !ans || n > 3) return 0; const dec = x => Math.floor(Math.log10(Math.abs(x)) + 1e-9), up = n > 1 && dec(v) > dec(ans) ? 1 : 0, p = 10 ** (dec(ans) - n + 1 + up), e = 1e-9 * Math.max(Math.abs(ans), p); return Math.abs(v / p - Math.round(v / p)) < 1e-6 && Math.abs(v - ans) <= p / 2 + e ? n : 0; };
+/* the free reminder for fewer than 3 figures, which the practice page promises: the note for a correct rounding with 1 or 2
+   figures, else null. It comes before any named slip, in every box; a unit's own box (its Do) can ask for it too */
+LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n || n > 2 || Math.abs(v - ans) <= 1e-9 * Math.abs(ans)) return null;   /* 0.24 for 0.3 × 0.8 is exact */
+  const t = String(raw).trim(), z = /[.,]/.test(t) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
+  return z ? `Close: ${esc(t)} is the answer rounded to ${n} significant figure${s}: the ${z.length > 1 ? 'zeros only hold' : 'zero only holds'} the place. Give at least 3, rounded from your working.` : `Close: ${esc(t)} gives only ${n} significant figure${s}. Give at least 3, rounded from your working, and keep full precision until the last step.`; };
 /* how a typed number is read: a point is always a decimal point, "1,234" is a thousands comma, "33,7" a decimal comma.
    When the usual reading is wrong but another reading is right: if the usual reading is a known slip, ask (no guessing either way);
    otherwise take the reading the learner meant. Returns { v } or { ask } */
@@ -3163,22 +3185,27 @@ const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/:/g, 
   .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/(?<![A-Za-z])Vt(\d)(?!\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2');
 const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', t3: 'tan β₃', ta1: 'tan α₁', ta2: 'tan α₂', Wt1: 'Wθ₁', Wt2: 'Wθ₂', Wt3: 'Wθ₃', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
 LP.prettyVar = v => PRETTY[v] || String(v).replace(/(\d)$/, d => SUB[+d]);   // W1 → W₁
-/* the formula answer box: names to use, and keys for symbols a keyboard lacks */
-const SYMN = { 'ω': 'omega', 'θ': 'theta', 'β': 'beta', 'α': 'alpha', 'φ': 'phi', '₁': 'subscript 1', '₂': 'subscript 2', '₃': 'subscript 3', 'Δh₀': 'delta h zero', '×': 'times', '÷': 'divide by', '(': 'open bracket', ')': 'close bracket', '^': 'to the power of', '²': 'squared', '√': 'square root', 'π': 'pi' };
+/* the formula answer box: names to use, and keys for them. The keys are the question's own variables, in the order the question
+   names them ("using φ, tan β₁ and tan β₂"), then the signs a formula needs; ln only where the question has it */
+const SIGNS = { 'π': 'pi', '+': 'plus', '−': 'minus', '×': 'times', '÷': 'divide by', '(': 'open bracket', ')': 'close bracket', '^': 'to the power of', '²': 'squared', '√': 'square root' };
+const keyVars = (vars, text) => { const flat = x => String(x).replace(/<[^>]+>/g, '').replace(/[₀-₉]/g, c => String(SUB.indexOf(c))), all = flat(text || ''), k = all.lastIndexOf(' using '), t = k < 0 ? all : all.slice(k);
+  const at = v => { if (k < 0 && /^a$/i.test(v)) return 1e9;   /* "a" and "A" are words too: only the list after "using" is sure */ const n = [flat(LP.prettyVar(v)), v, ...(v === 'm' ? ['ṁ'] : v === 'rho' ? ['ρ'] : [])].map(x => t.search(new RegExp(`(?<![A-Za-zθṁ])${x.replace(/[^\p{L}\p{N} ]/gu, '\\$&')}(?![A-Za-zθ0-9])`, 'u'))).filter(x => x >= 0); return n.length ? Math.min(...n) : 1e9; };
+  return Object.keys(vars).map((v, n) => [at(v), n, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); };
 LP.andList = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
-LP.formulaHelp = vars => `<div class="symkeys" role="group" aria-label="Symbol keys">${['ω', 'θ', 'α', 'β', 'φ', 'π', '₁', '₂', '₃', 'Δh₀', '×', '÷', '(', ')', '^', '²', '√'].map(k => `<button type="button" class="mini" data-sym="${k}" aria-label="${SYMN[k]}">${k}</button>`).join('')}</div><p class="vars">Use ${LP.andList(Object.keys(vars).map(v => `<code>${LP.prettyVar(v)}</code>`))}, with π (or pi) and numbers. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? `Plain letters work too: ${Object.keys(vars).map(v => `<code>${/^V\d$/.test(v) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`;   // Vt2 for Vθ₂: V2 would read as the absolute speed V₂
+LP.formulaHelp = (vars, text) => `<div class="symkeys" role="group" aria-label="Symbol keys">${[...keyVars(vars, text).map(v => LP.prettyVar(v)).filter(v => !/^pi$/i.test(v)).map(v => [v, spoken(v).trim()]), ...(/\bln\b/.test(text || '') ? [['ln', 'natural log']] : []), ...Object.entries(SIGNS)].map(([k, say]) => `<button type="button" class="mini" data-sym="${esc(k)}" aria-label="${esc(say)}">${esc(k)}</button>`).join('')}</div><p class="vars">Use ${LP.andList(keyVars(vars, text).map(v => `<code>${LP.prettyVar(v)}</code>`))}, with π (or pi) and numbers. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? `Plain letters work too: ${keyVars(vars, text).map(v => `<code>${/^Vθ/.test(LP.prettyVar(v)) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`;   // Vt2 for Vθ₂: V2 would read as the absolute speed V₂
 LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
   const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
   input.value = input.value.slice(0, a) + t + input.value.slice(z); input.setSelectionRange(a + t.length, a + t.length); input.focus();
 });
 LP.normFormula = normFormula;
+/* a small t2, t₂ or t_2 is the temperature T₂ where the question has temperatures T₁, T₂ … and no tan β of its own (phones type small letters here); a typed tan β₂ stays itself */
+const bigT = (src, vars) => { const n = Object.keys(vars || {}); return n.some(v => /^T\d$/.test(v)) && !n.some(v => /^t\d$/.test(v)) ? String(src).replace(/(?<![A-Za-z])t_?([0-9₀-₉])(?![0-9₀-₉])/g, 'T$1') : src; };
+/* the points a formula is tested at: each variable spread over its own range [lo, hi] */
+LP.testValues = (vars, n) => [...Array(n).keys()].map(i => Object.fromEntries(Object.entries(vars).map(([k, [lo, hi]], j) => [k, lo + (hi - lo) * (((Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1)])));
 function sameFormula(a, b, vars) {
   a = String(a).includes('=') ? String(a).split('=').pop() : a;   // "Vθ₂ = …": compare the right-hand side
-  a = normFormula(a); b = normFormula(b);
-  const names = Object.keys(vars);
-
-  for (let i = 0; i < 6; i++) {
-    const v = {}; names.forEach((n, j) => { const [lo, hi] = vars[n]; v[n] = lo + (hi - lo) * ((Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1; });
+  a = normFormula(bigT(a, vars)); b = normFormula(b);
+  for (const v of LP.testValues(vars, 6)) {
     const x = calcEval(a, 0, v), y = calcEval(b, 0, v);
     if (!Number.isFinite(x) || Math.abs(x - y) > 1e-6 * Math.max(1, Math.abs(y))) return false;
   }
@@ -3212,6 +3239,8 @@ LP.formulaHint = (src, ask) => {
   return null;
 };
 /* trap matching: the nearest trap within max(tol, 1 %) of its value */
+/* [value, message, { soft: true }]: a message that is not a mistake's name ("keep 4 figures"); practice.js only gives it instead of a plain miss */
+LP.isSoft = t => !!(t[2] && t[2].soft);
 LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= Math.max(tol, Math.abs(t[0]) * 0.01) && d < bd) { best = t; bd = d; } } return best; };
 const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
 
@@ -3306,7 +3335,7 @@ function start() {
   const L = window.LESSON;
   if (!L) return;   // a practice page loads the player for its helpers only
   /* a unit page (kit/DESIGN.md §13; built by tools/build-units.mjs) gives the player a root, [data-lesson-root], on its sheet:
-     the Watch mounts there, never over the whole page, and docs/lessons/player/unit.js moves the picture parts onto the stage
+     the Watch mounts there, never over the whole page, and kit/lesson/unit.js moves the picture parts onto the stage
      on "jet:lesson-mount". A Watch page of its own (watch.html) still takes the body. */
   const ROOT = document.querySelector('[data-lesson-root]');
   if (ROOT) ROOT.innerHTML = SKELETON.replace(/<a class="skip"[^>]*>[^<]*<\/a>/, '').replace('<main id="lesson-main"', '<div id="lesson-main"').replace('</main>', '</div>');
@@ -3332,16 +3361,17 @@ function start() {
     const v = f.filter(x => QOF[x] && x !== 'ω'); return v.length === 1 ? QOF[v[0]] : !v.length && f.includes('ω') && f.includes('r') ? 'blade' : ''; };
   const tok = s => { const [k, t, c = ''] = s.split('|'), q = c === 'v' && qOf(t); return `<span class="tk ${c}" data-k="${k}"${q ? ` data-q="${q}"` : ''}>${subs(t)}</span>`; };
   const item = it => typeof it === 'string' ? tok(it) : `<span class="frac"><span class="num">${it.f[0].map(item).join('')}</span><span class="den">${it.f[1].map(item).join('')}</span></span>`;
-  const plain = it => typeof it === 'string' ? it.split('|')[1] : `(${it.f[0].map(plain).join(' ')}) / (${it.f[1].map(plain).join(' ')})`;
+  const plain = it => typeof it === 'string' ? LP.boardText(it.split('|')[1]) : `(${it.f[0].map(plain).join(' ')}) / (${it.f[1].map(plain).join(' ')})`;
   /* step.eqAt = { n: eq }: while the step's own narration plays, the board is eqAt[k] for the largest k <= the sentence
      (reduced motion too: the board changes with the voice, without moving); not playing, done, answer feedback or
      "Explain again": step.eq, the final state */
-  const eqFor = (b, on) => { if (!b.eqAt || on < 0) return b.eq; const k = Object.keys(b.eqAt).map(Number).filter(n => n <= on).sort((x, y) => y - x)[0]; return k === undefined ? b.eq : b.eqAt[k]; };
+  const eqEnd = b => { const st = work[B.indexOf(b)]; return b.eqDone && b.ask && st && st.done ? b.eqDone : b.eq; };   // the final board: the answer on it once it is given
+  const eqFor = (b, on) => { if (!b.eqAt || on < 0) return eqEnd(b); const ks = Object.keys(b.eqAt).map(Number).sort((x, y) => y - x), k = ks.find(n => n <= on); return k === undefined || k === ks[0] ? (eqEnd(b) === b.eqDone ? b.eqDone : k === undefined ? b.eq : b.eqAt[k]) : b.eqAt[k]; };
   let eqShown = null;
   const BGO = 200, BMO = 750;   // the board's beats: old terms out, then the kept terms slide
   function renderEq(b, e = eqFor(b, playing ? 0 : -1)) {   // a step that starts playing opens on its sentence-0 board
     eqShown = e;
-    if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; return; }
+    if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; eqEl.removeAttribute('aria-label'); return; }
     boardEl.classList.remove('off');
     const board = ghostEl.getBoundingClientRect(), old = new Map();
     ghostEl.style.fontSize = getComputedStyle(eqEl).fontSize;   // the old terms fade at the size they were drawn (a long board shrinks to fit)
@@ -3415,7 +3445,7 @@ function start() {
   const moOf = svg => { const mo = Math.max(200, +svg.dataset.mo || MO), hold = Math.max(0, Math.min(+svg.dataset.moHold || 0, mo - 200)); return { mo, hold, set: !!+svg.dataset.mo }; };
   let morphAt = -1e9, morphLate = 0;   // a cued part that shows as its picture morphs in waits for the picture it annotates (cuePic)
   function morph(was, svg) {
-    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .66 : 300;
+    const { mo, hold, set } = moOf(svg), run = mo - hold, small = ROOT && matchMedia(NARROW).matches; morphAt = performance.now(); morphLate = set ? mo * .66 : 300;   // small: on a phone the words keep one size on the screen while the frame zooms (below), old and new
     const nu = new Map(), ks = new Map();   // ks: old part -> new part, same data-k and tag
     svg.querySelectorAll('[data-k]').forEach(e => nu.set(e.dataset.k, e));
     was.querySelectorAll('[data-k]').forEach(e => { const n = nu.get(e.dataset.k); if (n && n.tagName === e.tagName) ks.set(e, n); });
@@ -3426,7 +3456,7 @@ function start() {
       const t0 = fn(o.getAttribute('transform')), t1 = fn(n.getAttribute('transform'));
       if (t0 && t1 && t0[1] === t1[1]) tween(n, 'transform', t0[2].trim(), t1[2].trim(), 'animateTransform', t0[1], mo, hold);
     });
-    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .2, delay: mo * .66, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
+    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? small && (e.matches('text') || e.querySelector('text')) ? { duration: 110, delay: mo * .68, easing: 'ease-out', fill: 'backwards' } : { duration: mo * .2, delay: mo * .66, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
     const oldHit = new Set(ks.keys()), twin = el => {   // the new picture's element in el's place: the same matched part, or as many levels above one
       if (el === was) return svg; if (ks.has(el)) return ks.get(el);
       const d = [...oldHit].find(h => el.contains(h)); let n = ks.get(d);
@@ -3440,14 +3470,17 @@ function start() {
       [o, ...o.querySelectorAll('*')].forEach(e => ['id', 'data-k', 'data-at', 'data-hi'].forEach(a => e.removeAttribute(a)));
       o.style.pointerEvents = 'none'; host.insertBefore(o, host.firstChild);
       const words = set && (o.matches('text') || o.querySelector('text'));   // a long morph (data-mo) keeps the old words until just before the new ones arrive, so the picture is never without labels
-      o.animate([{ opacity: 0 }], { duration: 250, delay: words ? Math.max(0, mo * .66 - 130) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
+      if (small && set) [o, ...o.querySelectorAll('text')].filter(e => e.matches('text')).forEach(e => { e.classList.add('mo-was'); e.animate([{ opacity: 0 }], { duration: 90, delay: mo * .42, easing: 'ease-out', fill: 'forwards' }); });
+      o.animate([{ opacity: 0 }], small && set ? { duration: 180, delay: mo * .5, easing: 'ease-out', fill: 'forwards' } : { duration: 250, delay: words ? Math.max(0, mo * .66 - 130) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
     });
     const v0 = was.getAttribute('viewBox'), v1 = svg.getAttribute('viewBox');   // LP.crop fits each picture: the frame glides, never jumps
     if (v0 && v1 && v0 !== v1) {
       const a = v0.split(/[\s,]+/).map(Number), z = v1.split(/[\s,]+/).map(Number), t0 = performance.now();
-      const step = t => { if (!svg.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - hold) / run)), e = ease(p); svg.setAttribute('viewBox', p < 1 ? a.map((v, i) => (v + (z[i] - v) * e).toFixed(1)).join(' ') : v1); if (p < 1) requestAnimationFrame(step); else svg.style.aspectRatio = ''; };
+      const texts = small && set ? [...svg.querySelectorAll('text')].filter(e => !e.closest('defs')) : [], bx = svg.getBoundingClientRect(), k = v => Math.min(bx.width / v[2], bx.height / v[3]) || 1;
+      const even = v => texts.forEach(e => { e.style.transformBox = 'fill-box'; e.style.transformOrigin = '50% 50%'; e.style.scale = v ? (k(e.classList.contains('mo-was') ? a : z) / k(v)).toFixed(3) : ''; if (!v) e.style.transformBox = e.style.transformOrigin = ''; });
+      const step = t => { if (!svg.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - hold) / run)), e = ease(p); const v = a.map((v, i) => v + (z[i] - v) * e); svg.setAttribute('viewBox', p < 1 ? v.map(n => n.toFixed(1)).join(' ') : v1); even(p < 1 ? v : null); if (p < 1) requestAnimationFrame(step); else svg.style.aspectRatio = ''; };
       svg.style.aspectRatio = `${z[2]} / ${z[3]}`;   // the box takes its final shape at once (the frame glides inside it): nothing below it moves during the glide
-      svg.setAttribute('viewBox', v0); requestAnimationFrame(step);
+      svg.setAttribute('viewBox', v0); even(a); requestAnimationFrame(step);
     }
     setTimeout(() => svg.querySelectorAll('.lp-mo').forEach(a => a.remove()), mo + 100);   // frozen at the end, then gone: the attributes already hold the end state
   }
@@ -3482,14 +3515,15 @@ function start() {
     if (talking() && !saidLast) return;   // the caption redrawn mid-line (Captions or Voice ticked): the line goes on
     speaking = false; idle();
   };
-  let lastPic = null, lastAt = -1;
+  let lastPic = null, lastAt = -1; const NARROW = '(max-width:599.98px)';
   function renderPic(b) {
     const near = Math.abs(idx - lastAt) === 1; lastAt = idx;
-    if (!b.pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
+    const pic = ROOT && matchMedia(NARROW).matches && b.picNarrow || b.pic;   // picNarrow: the same moment drawn for a phone's short, wide stage
+    if (!pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
     picEl.hidden = false;
-    if (b.pic !== lastPic) {
+    if (pic !== lastPic) {
       const was = picEl.querySelector('svg');
-      picEl.innerHTML = b.pic; lastPic = b.pic;
+      picEl.innerHTML = pic; lastPic = pic;
       const svg = picEl.querySelector('svg'); LP.crop(svg);
       if (!reduce && near && was && svg && was.dataset.stage && was.dataset.stage === svg.dataset.stage) morph(was, svg);
       else if (!reduce) picEl.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 400 });
@@ -3513,7 +3547,7 @@ function start() {
   /* the caption window fades at an edge with hidden text beyond it (player.css): on every scroll, and on every redraw */
   const capEdge = () => { const more = cap.scrollHeight > cap.clientHeight + 1; cap.classList.toggle('up', more && cap.scrollTop > 1); cap.classList.toggle('down', more && cap.scrollTop + cap.clientHeight < cap.scrollHeight - 1); };
   cap.addEventListener('scroll', capEdge, { passive: true });
-  const cueEq = (text, on) => { const b = B[idx]; if (!b) return; const e = text === b.say ? eqFor(b, on) : b.eq; if (e !== eqShown) renderEq(b, e); };
+  const cueEq = (text, on) => { const b = B[idx]; if (!b) return; const e = text === b.say ? eqFor(b, on) : eqEnd(b); if (e !== eqShown) renderEq(b, e); };
 
   /* Picture cues: the one written contract (owner, 2026-12-18; docs/plans/m1-visuals-2026-12-18.md, decision D8).
      Pictures are SVG strings a lesson builds (m1: turbo/m1/pics/*.js). The player owns all timing; a picture only marks
@@ -3750,13 +3784,14 @@ function start() {
   function renderAsk(b, i) {
     askReveal = null; askEl.classList.remove('dstack'); askEl.style.removeProperty('--doneroom'); askEl.scrollTop = 0;
     if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
+    askEl.classList.toggle('back', !!(work[i] && work[i].done));   // back on an answered question: Continue waits after the explanation (unit.css)
     const a = b.ask, st = work[i] || (work[i] = { strokes: [], text: '', calc: '', tries: 0, hints: 0 });
     askEl.hidden = false;
     const numeric = a.num !== undefined || a.expr !== undefined;
     const body = a.choices
       ? `<div class="choices${a.lines ? ' lines' : ''}" role="group" aria-labelledby="askq">${a.choices.map((c, j) => `<button data-j="${j}" aria-pressed="false">${c}</button>`).join('')}</div>`
       : a.expr
-        ? `<form class="num-row formula"><input id="numIn" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="askq" aria-label="Your formula" placeholder="${esc(a.placeholder || 'type a formula')}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(a.vars)}`
+        ? `<form class="num-row formula"><input id="numIn" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="askq" aria-label="Your formula" placeholder="${esc(a.placeholder || 'type a formula')}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(a.vars, a.q)}`
         : `<form class="num-row"><input id="numIn" inputmode="decimal" aria-describedby="askq" aria-label="Your answer in ${esc(a.unit)}" placeholder="${esc(a.placeholder || '')}"> <span>${a.unit}</span> <button class="btn primary" type="submit">Check</button></form>`;
     const worktools = numeric || a.tools;   // a choice question with hints gets the Hint button alone
     const tools = worktools || a.hints
@@ -3769,14 +3804,16 @@ function start() {
        this brings it into view and plays it again from the start (a fresh copy: its answer animations run again) */
     replay.onclick = () => { lastPic = null; lastAt = -1; renderPic(b); renderCaption(b.say); picAlt();
       requestAnimationFrame(() => requestAnimationFrame(() => picEl.scrollIntoView({ block: 'start', behavior: 'auto' }))); };   // after the focus reveal of the button itself
+    if (ROOT && a.expr) askEl.querySelector('form').after(fb);   // under the box it is about, as in Practise: below the key pad it would land off a phone's screen
     fb.id = 'askfb' + i; if (numIn) numIn.setAttribute('aria-describedby', 'askq askfb' + i);   // the feedback is read with the box
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead, info) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(lowest(), fb); };
-    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
+    const nudge = msg => { if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
+    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -3814,7 +3851,7 @@ function start() {
       if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
       const sfN = LP.sigFigs(raw);   /* figures typed: 9.50 has 3 */
       const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); fb.tabIndex = -1; fb.focus({ preventScroll: true }); };   /* focus goes to the note, so a screen reader reads it and a second Enter does not type on */
-      if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && LP.isRounding(v, a.num)) return close();
+      if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && (LP.isRounding(v, a.num) || LP.fewFigures(raw, v, a.num))) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
       if (!trap && LP.isRounding(v, a.num)) return close();
@@ -4052,13 +4089,14 @@ function start() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
 })();
 </script>
-<script data-src="docs/lessons/player/skills-runtime.js">
+<script data-src="kit/lesson/skills-runtime.js">
 /* Jet Engine Academy · skill runtime (plan v2 §3). Loaded after player.js and before any skills file; sets window.JetSkills
    (every skill, by id) and window.JetSkillsRT (the frozen helper API the skills files use).
    Each unit keeps its skills in its own folder (modules/NN/lessons/<unit>/skills.js; the v1 f1 skills in
    docs/lessons/foundations/skills.js) and registers them with JetSkillsRT.add(S).
    One generator per skill. gen(r) takes a seeded random source and returns a problem:
      { ctx, givens: [[label, value, unit]], steps: [{ label, show, v, unit }], ask, ans, unit, tol, traps: [[value, message]], hints, sense }
+     (a trap [value, message, { soft: true }] only takes the place of a plain miss: never of a right answer, a free note or a named slip)
    or, for a formula skill, { ctx, ask, expr, vars, traps: [[formula, message]], hints, show }.
    Rules: fresh numbers every time, many machines (rule 7), units on every factor (rule 4), the last step equals ans.
    Skill ids are frozen (stored progress in jet-lessons-practice is keyed by them): a renamed id needs an entry in the
@@ -4088,11 +4126,12 @@ const sf3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) 
 /* every generator: a wrong method that lands on the right answer would be marked right, in the final box or in any marked box: draw again (same form, new numbers) */
 const stepTolOf = s => s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);
 const clash = p => {
-  const near = (t, v, tol) => Math.abs(t - v) <= 1.2 * tol && Math.abs(t - v) > 1e-9 * Math.abs(v);
-  if (p.ans !== undefined && p.traps && p.traps.some(([t]) => near(t, p.ans, 1.25 * Math.max(p.tol, sf3(p.ans))) || near(+t.toPrecision(3), p.ans, p.tol))) return true;
+  const hard = ts => ts.filter(t => !LP.isSoft(t));   /* a soft message names no mistake: it never causes a redraw */
+  const near = (t, v, tol) => Math.abs(t - v) <= 1.2 * tol;   /* also a slip that gives the answer exactly */
+  if (p.ans !== undefined && p.traps && hard(p.traps).some(([t]) => near(t, p.ans, 1.25 * Math.max(p.tol, sf3(p.ans))) || near(+t.toPrecision(3), p.ans, p.tol))) return true;
   const twins = (traps, v) => traps.some(([a, ma], i) => traps.some(([b, mb], j) => j > i && ma !== mb && Math.abs(a - b) < 2 * sf3(v) && Math.abs(a - v) > sf3(v)));   // which mistake was it? both read the same
-  if (p.multi && p.steps && p.steps.some(st => st.key && st.traps && twins(st.traps, st.v))) return true;
-  return !!(p.multi && p.steps && p.steps.some(st => st.traps && st.traps.some(([t]) => near(t, st.v, stepTolOf(st)) || near(+t.toPrecision(3), st.v, stepTolOf(st)))));   // a slip typed to 3 figures, as the page asks, must not land inside either   // every step: a slip inside a step's tolerance would be marked right
+  if (p.multi && p.steps && p.steps.some(st => st.key && st.traps && twins(hard(st.traps), st.v))) return true;
+  return !!(p.steps && p.steps.some((st, i) => { const tol = i === p.steps.length - 1 && p.tol ? p.tol : stepTolOf(st); return st.traps && hard(st.traps).some(([t]) => near(t, st.v, tol) || near(+t.toPrecision(3), st.v, tol)); }));   // every step, guided ones too: a slip inside a step's tolerance would be marked right, also typed to 3 figures, as the page asks
 };
 /* a clashing draw puts its variant back, to be drawn again with new numbers; the 150th is served as it is, so its variant is
    used up like any other (put back, it would come up on every later problem and the other variants never would). A worked or first guided item (o.first) takes variant 0 without drawing
@@ -4117,8 +4156,8 @@ window.JetSkillsRT = Object.freeze({
 </script>
 <script data-src="docs/lessons/foundations/skills.js">
 /* Jet Engine Academy · legacy v1 skills of unit f1 (f1.tip, f1.rpm, f1.units, f1.rel), split out of the old shared
-   docs/lessons/player/skills.js (P1a). Ids and back links are kept, so stored progress (jet-lessons-practice) carries over.
-   They stay here until the f1 re-cut. Loaded after the runtime, docs/lessons/player/skills-runtime.js.
+   kit/lesson/skills.js (P1a). Ids and back links are kept, so stored progress (jet-lessons-practice) carries over.
+   They stay here until the f1 re-cut. Loaded after the runtime, kit/lesson/skills-runtime.js.
    back: a unit address from the site root; the runtime resolves it through kit/lesson/paths.js. */
 (function () {
 'use strict';
@@ -4234,7 +4273,7 @@ K.add(S);
 </script>
 <script data-src="modules/02-thermofluids/lessons/t1/skills.js">
 /* Jet Engine Academy · unit t1 skills (plan v2 §3): the first law for a flowing gas.
-   Loaded after the runtime, docs/lessons/player/skills-runtime.js, which documents the problem format and the rules.
+   Loaded after the runtime, kit/lesson/skills-runtime.js, which documents the problem format and the rules.
    Skill ids are frozen once learners have progress on them: a renamed id needs an entry in the migration map.
    Every problem is steady flow: one kilogram through a machine, w = cp ΔT (no heat through the casing) unless the problem
    says otherwise. Air uses the course's cold-air cp (JetRef const.cp_cold); other gases give their own cp. */
@@ -4328,7 +4367,7 @@ S['t1.dT'] = {
     return { ctx, givens: [['work', w, 'kJ/kg'], ['in', Tin, u], ['cp', c, 'J/(kg·K)']],
       steps: [{ label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w)} × 1,000 J/kJ ÷ ${sig(c, 5)} J/(kg·K)`, v: dT, unit: 'K', tol: tc(dT), traps: [[w / c, 'Convert the work to J/kg first (× 1,000).'], ...(gas ? [] : [[w, CP1]])] },
               { label: 'Exit temperature', show: `${sig(Tin)} ${u} + ${sig(dT)} K`, v: Tout, unit: u, tol: tc(Tout), ...(gas ? {} : { traps: [[Tin + w, 'That adds the work’s number, as if cp were 1. Add the rise from the box above.']] }) }],
-      ask: 'Exit temperature', ans: Tout, unit: u, tol: rel(Tout, 0.0015), traps,
+      ask: 'Exit temperature', ans: Tout, unit: u, tol: rel(Tout, k === 'turbo' ? 0.0025 : 0.0015), traps,   // turbo: room for a rise kept to 4 figures; the cp = 1 slip is 0.4 % off
       hints: ['First law, no heat: w = cp × ΔT, so ΔT = w ÷ cp.', 'Use the work in J/kg. Then add the rise to the inlet temperature (a rise in K is the same in °C).'],
       sense: core ? 'About 1 K of rise for each kJ/kg of work: an airliner’s core compressor delivers air at roughly 750 to 970 K.' : gas ? 'Natural gas has about twice air’s cp, so the same work warms it about half as much.' : 'A hard-working turbocharger’s air reaches about 170 to 280 °C, which is why engines have intercoolers.' };
   }
@@ -4401,7 +4440,7 @@ S['t1.sfee'] = {
     return { ctx: `Hot gas enters a turbine at ${sig(Tin)} K. The turbine takes ${sig(w)} kJ of work out of each kilogram, with no heat loss. For the hot gas, cp = ${sig(CPH)} J/(kg·K). Exit temperature, in K?`,
       givens: [['in', Tin, 'K'], ['work out', w, 'kJ/kg'], ['cp (hot gas)', CPH, 'J/(kg·K)']],
       steps: [{ label: 'Temperature fall', show: `ΔT = ${sig(w)} × 1,000 ÷ ${sig(CPH)}`, v: w * 1000 / CPH, unit: 'K', traps: [[w, 'You used cp = 1 kJ/(kg·K). Hot gas has the larger cp given.'], [w * 1000 / cp, 'That used cold air’s cp. Use the hot-gas cp given.']] }, { label: 'Exit', show: `${sig(Tin)} − ${sig(w * 1000 / CPH)}`, v: Tout, unit: 'K' }],
-      ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.003),
+      ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.008),   // room for a fall rounded to 3 figures; the nearest slip (cp = 1) is over 2 % off
       traps: [[Tin + w * 1000 / CPH, 'Work leaves the gas in a turbine: the temperature falls.'], [Tin - w * 1000 / cp, 'That used cold air’s cp. Hot combustion gas has the larger cp given.'], [w * 1000 / CPH, 'That is the temperature fall. Subtract it from the inlet temperature.']],
       hints: ['A turbine is a compressor run backwards: work comes out, so h₂ = h₁ − w.', 'ΔT = w ÷ cp with the hot-gas cp, then subtract.'], sense: 'Each turbine takes a few hundred kelvin out of the gas: that fall in temperature is the shaft’s work.' };
   }
@@ -4448,10 +4487,24 @@ S['t1.derive'] = {
   }
 };
 
+/* where rounding on the way costs marks, the problem says so before the first answer (owner's wording, 2026-12-22) */
+for (const id of ['t1.work', 't1.dT', 't1.power', 't1.sfee']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
+
 K.add(S);
+/* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the
+   problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
+   a free note and a named slip always come first. */
+const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
+const soft = (vs, ans, tol) => [...new Set(vs.flatMap(v => [v, f(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
+/* only where it helps: in t1.work, t1.dT, t1.power and the other t1.sfee types a rounded value is right, or a slip fits it too */
+const WAYS = { 't1.sfee:0': ([T, d, c]) => [Math.sqrt(2 * f(c * d)), Math.sqrt(f(2 * c * d)), Math.sqrt(2000 * (f(c * T / 1000) - f(c * (T - d) / 1000))), f(Math.sqrt(2 * c)) * Math.sqrt(d)] };
+for (const id of new Set(Object.keys(WAYS).map(v => v.split(':')[0]))) { const s = window.JetSkills[id], gen = s.gen; s.gen = (r, o) => { const p = gen(r, o), way = WAYS[p.variant] || WAYS[id]; if (way) p.traps = [...p.traps, ...soft(way(p.givens.map(g => g[1]), p), p.ans, p.tol)]; return p; }; }
+/* the problem's machine for a unit page's stage (practice.js skill.stage; drawn in pics/do.js), read from the problem's own words */
+const machine = P => { const c = P.ctx; return /nozzle/i.test(c) ? 'noz' : /heater|dryer/i.test(c) ? 'heat' : /enters a turbine|^A turbine/i.test(c) ? 'turb' : /casing loses|cooled compressor/i.test(c) ? 'cooled' : 'comp'; };
+for (const id of Object.keys(S)) if (/^t1\./.test(id)) S[id].stage = P => (window.T1P && window.T1P.flowPic ? window.T1P.flowPic(machine(P)) : '');
 })();
 </script>
-<script data-src="docs/lessons/player/practice.js">
+<script data-src="kit/lesson/practice.js">
 /* Jet Engine Academy · practice engine (plan v2 §3 to §5). Loaded after player.js and skills.js.
    JetPractice.ladder(el, ids, opts)   worked → guided → alone; mastered after 3 clean answers alone
    JetPractice.review(el, opts)        every mastered skill that is due, mixed; spaced 1, 3, 10, 30, 60 days
@@ -4493,6 +4546,7 @@ const mustKinds = id => ALLK[id] || (ALLK[id] = (() => { const k = new Set(), S 
   return [...k]; })());
 const kindsAll = (id, s) => [...new Set([...mustKinds(id), ...(s.seen || []), ...(s.owed || [])])].filter(k => k !== 'one');
 const todoText = (id, s) => { const all = kindsAll(id, s).length, left = stillToDo(id, s).length; return all > 1 && !s.mastered ? `Types of problem done: ${all - left} of ${all}` : ''; };
+const solvedText = s => `Problems finished: ${s.tries || 0}`;   /* moves after every problem, clean or not: the circles and the types can stand still for a long time */
 const stillToDo = (id, s) => [...new Set([...mustKinds(id), ...(s.seen || []), ...(s.owed || [])])].filter(k => k !== 'one' && !(s.cleanK || []).includes(k));
 const seed = () => (Math.random() * 2 ** 31) | 0;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -4529,6 +4583,21 @@ const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...
   return best || ok2 || ok3 || any; };   /* never a recent one while another is left */
 const LASTK = {};   /* the type of the problem just answered, per skill */
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
+/* the feedback and its answer box, both on screen: the message whole when it fits under the box, else its first lines. On a unit
+   page the sheet scrolls, its parts control covers the top of it, and the buttons that stick to its foot cover the bottom. The
+   answer row sticks there too until it is reached, so it is measured where it belongs */
+const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box.closest('li.blank') || box : fb, p0 = at.style.position;
+  at.style.position = 'static'; const b = at.getBoundingClientRect(); at.style.position = p0; const foot = [...(it ? it.querySelectorAll(':scope > :is(.go, .skipdo)') : [])].filter(e => e.offsetParent).reduce((h, e) => h + e.offsetHeight + 12, 0);
+  let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
+/* a short window (a phone with its keyboard open, 200 % zoom; unit.js sets u-short): a new problem opens at its question, which
+   takes the focus too, so the focus is never on a box out of view. The box is the next Tab, or a tap */
+const toQuestion = el => { const q = document.documentElement.classList.contains('u-short') && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
+  sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
+/* the question from its first line, when it and the box being answered fit the sheet together */
+const seeAll = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
+  if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
@@ -4560,7 +4629,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const given = formula && stage < 2 && !restate && P.work ? P.work[0].split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
   const HINTS = (formula && stage < 2 && !restate && P.hints1 ? P.hints1 : P.hints || []).map(h => given.length ? h.split(/(?<=\.)\s+/).filter(t => !given.every(g => nf(t).includes(g))).join(' ') : h).filter(h => h.trim());   /* a sentence that only repeats the given first line is dropped; the rest of the hint stays */
   const back = opts.same ? 'Same type again' : 'Back to an earlier type', stageName = opts.repeat ? `${back}: on your own` : opts.owed ? (formula ? `${back}: ${fl}` : `${back}: guided`) : formula && opts.newKind ? `New type of problem: ${fl}` : formula ? ['Formula · worked example first', `Formula · ${fl}`, 'Formula · on your own'][Math.min(stage, 2)] : keyOnly ? 'Exam: the results only, marked together' : multi ? 'Exam: every step, on your own' : opts.newKind ? 'New type of problem: guided first' : STAGE[Math.min(stage, 2)];
-  el.innerHTML = `<div class="item">
+  el.innerHTML = `<div class="item${multi && n > 1 ? ' many' : ''}">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${METHOD[ex.m] || METHOD.solve}</p></div><p class="kick">Your turn</p>` : ''}
@@ -4568,7 +4637,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${P.steps.map(stepRow).join('')}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
-      : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars)}`
+      : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
     ${formula ? '' : '<p class="prec">Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.</p>'}
     <div class="judge" hidden></div>
@@ -4580,6 +4649,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     <div class="solution" hidden></div>
   </div>`;
   LP.crop(el.querySelector('.item > .pic svg, .pic svg'));
+  /* skill.stage(P): the problem's own picture for a unit page's stage, symbols only, never a value the learner must find */
+  { let sp = ''; try { sp = S.stage ? S.stage(P) || '' : ''; } catch (e) { /* a page without the unit's pictures */ } el.querySelector('.item').stagePic = sp; }
   const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go');
   if (formula) LP.bindSymkeys(el, $('form.final input'));
   // feedback goes beside the box it is about, so the message and the focused box are on one screen (200 % zoom)
@@ -4590,8 +4661,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (jb) jb.after(fb);
     else if (box) { (box.matches('li') ? box : box.parentElement).insertBefore(fb, box.matches('li') ? null : box.nextSibling); fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); a.setAttribute('aria-describedby', `${(a.getAttribute('aria-describedby') || '').replace(/\s*fb\w+/g, '')} ${fb.id}`.trim()); }
     fb.hidden = false; fb.classList.toggle('bad', !!bad); fb.classList.toggle('ok', !bad && /^<strong>(Right|Skill mastered|Clean)/.test(html)); fb.classList.toggle('note', !bad && !fb.classList.contains('ok')); fb.innerHTML = html;
-    if ((bad || keep) && a && !a.disabled) a.focus({ preventScroll: true });   /* a miss, or an entry that could not be read: the field stays focused (§13) */
-    requestAnimationFrame(() => { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    if ((bad || keep) && a && !a.disabled) { a.focus({ preventScroll: true }); if (bad) a.select(); }   /* a miss, or an entry that could not be read: the field stays focused (§13) */
+    showFb(fb, a && (a.closest('form') || a));
   };
   const solution = () => {
     const box = $('.solution'); box.hidden = false;
@@ -4609,6 +4680,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (stage === 1) { const z = ST.skills[id]; if (z) z.guided = (z.guided || 0) + 1; }
     const note = done({ ok, closes: st.closes || 0, clean: ok && st.hints === 0 && st.wrong === 0 && !st.sol && (st.closes || 0) < 2, stage: Math.min(stage, 2), sol: st.sol, retries: st.wrong, hints: st.hints, intro: !!opts.newKind, shown: restate, owed: !!opts.owed, variant: P.variant, kind: P.kind, easy: !!P.easy });
     go.before(fb);   /* the verdict on the whole problem goes after the last step, beside Next */
+    if (st.sol) go.before($('.solution'));   /* "Worked solution below.", then the solution, then the one Next: an open scratch pad or calculator comes after them */
     if (note) fb.insertAdjacentHTML('beforeend', ` <span class="note">${note}</span>`);
     fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); go.setAttribute('aria-describedby', fb.id);   /* Next is read with the verdict */
     go.focus({ preventScroll: true }); requestAnimationFrame(() => go.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
@@ -4630,7 +4702,7 @@ function item(el, id, stage, done, meta, opts = {}) {
       if (uc && uc.ask) return { msg: uc.ask + ' Not counted as wrong.', empty: true };
       if (uc && uc.wrong) return { msg: uc.wrong, unit: true }; }
     const ok = x => Math.abs(x - ans) <= tol;
-    const own = (traps || []).filter(([x]) => Math.abs(x - ans) > tol), gen = COMMON(ans, unit, ctxStr ?? P.ctx).filter(([x]) => Math.abs(x - ans) > tol);
+    const own = (traps || []).filter(t => !LP.isSoft(t) && Math.abs(t[0] - ans) > tol), gen = COMMON(ans, unit, ctxStr ?? P.ctx).filter(([x]) => Math.abs(x - ans) > tol);
     const slip = x => LP.nearestTrap(x, own, tol) || LP.nearestTrap(x, gen, tol);
     // a point is a decimal point; "43.051" for 43,051 is asked about, never guessed
     const rd = LP.read(raw, ans, tol, x => slip((final && P.absOK) ? Math.abs(x) : x));
@@ -4643,26 +4715,30 @@ function item(el, id, stage, done, meta, opts = {}) {
     const cutHere = () => { if (sfTyped < 2 || !ans) return 0; for (let k = sfTyped; k >= 2; k--) if (/^0*$/.test(digs.slice(k)) && cutAt(k)) return k; return 0; };   // 220.0 for 220.998 and 51.0 for 51.64: the answer cut off, written with zeros
     const sf3 = Math.abs(ans) ? 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(ans))) - 2) : 0;
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
-    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped), close: true };   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
+    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped), close: true, free: Math.abs(vv - +ans.toPrecision(3)) <= 1e-9 * Math.abs(ans) };   /* free: 0.38 for 0.380 only lacks its zero, so it is not one of the two close notes */   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
+    // how many figures this box needs: the fewest decimals whose rounding passes
+    const needDp = () => { for (let d = 0; d <= 6; d++) if (Math.abs(+ans.toFixed(d) - ans) <= tol) return d; return 6; };
+    const rounded = () => { const d = needDp(), r3 = Math.abs(+ans.toPrecision(3) - ans) <= tol;
+      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true }; };
+    /* a correct rounding with too few figures is never a slip or a miss, whatever else it is near: 57 for 57.4, 45 for 44.9, −0.23, and 1.05 where the box needs 4 decimals */
+    if (!ok(vv)) { const few = LP.fewFigures(raw, vv, ans); if (few) return { msg: few, close: true }; if (LP.roundedTo(raw, vv, ans) === 3) return rounded(); }
     { const tr0 = slip(vv); if (tr0 && !ok(vv) && Math.abs(vv - tr0[0]) < Math.abs(vv - ans)) return { msg: tr0[1], trap: true }; }   /* 0.7000 for the λ slip 0.69999 is that slip, not a rounding */
     { const pad = [...Array(Math.max(0, sfTyped - 1)).keys()].map(k => k + 1).find(k => k < 3 && /^0+$/.test(digs.slice(k)) && Math.abs(vv - +ans.toPrecision(k)) < 1e-9 * Math.max(1, Math.abs(ans))); if (pad && !ok(vv) && Math.abs(vv - ans) > sf3 * 1.001) { const tz = (String(raw).trim().match(/0+$/) || [''])[0].length, dec = /[.,]\d*0$/.test(String(raw).trim()); return { msg: `Close: ${String(raw).trim()} is the answer rounded to ${pad} significant figure${pad > 1 ? 's' : ''}${dec ? `, with ${tz > 1 ? 'zeros' : 'a zero'} added` : `: the ${tz > 1 ? 'zeros only hold' : 'zero only holds'} the place`}. Give at least 3, rounded from your working.`, close: true }; } }   // 52.0 for 51.64
     const cutMsg = () => { const n = Math.max(3, cutHere()), fx = k => { const t = ans.toPrecision(k); return /e/.test(t) ? String(+t) : t; }, e = Math.floor(Math.log10(Math.abs(ans))), cut = k => { const p = 10 ** (e - k + 1); return (Math.trunc(ans / p) * p).toFixed(Math.max(0, k - 1 - e)); }; return cutHere() < 3 ? 'Close: that is the answer cut off (truncated) at 2 figures, not rounded. Give 3 significant figures, rounded: when the next digit is 5 or more, add 1 to the last digit you keep.' : 'Close: that is the answer cut off (truncated), not rounded: when the next digit is 5 or more, add 1 to the last digit you keep.'; };
     if (ok(vv)) return null;
-    // how many figures this box needs: the fewest decimals whose rounding passes
-    const needDp = () => { for (let d = 0; d <= 6; d++) if (Math.abs(+ans.toFixed(d) - ans) <= tol) return d; return 6; };
     const tr = slip(vv);   // a named mistake that sits nearer the typed value than the answer does is that mistake, not a rounding
     if (tr && Math.abs(vv - tr[0]) < Math.abs(vv - ans)) return { msg: tr[1], trap: true };
     if (cutHere()) return { msg: cutMsg(), close: true, cut: true };
     const t = LP.isRounding(vv, ans) ? null : (tr && Math.abs(vv - tr[0]) <= Math.abs(vv - ans) ? tr : null);
     if (t) return { msg: t[1], trap: true };
-    if (LP.isRounding(vv, ans)) { const d = needDp(), r3 = Math.abs(+ans.toPrecision(3) - ans) <= tol;
-      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true }; }
+    if (LP.isRounding(vv, ans)) return rounded();
     if (chain && P.steps && P.steps.length && P.steps[0].v !== ans && Math.abs(vv - ans) <= Math.abs(ans) * 0.01) return { msg: 'Close, but not a rounding of the answer. If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result); otherwise check this step.', close: true };
+    { const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); if (s) return { msg: s[1] }; }   /* a soft message only takes the place of the two plain misses below, and changes nothing else: a slip nearer than the answer was named above, and one farther away is not named without it either. It is no slip (trap), so later boxes do not "follow from" it */
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };   /* the unit is printed beside the box */
   };
   const miss = (m, val, box = 'f') => { if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
-  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (st.closes = (st.closes || 0) + (m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val, say(`${m.msg} ${st.closes === 2 && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);   /* a close note takes the focus (K3), so a screen reader reads it and a second Enter does not type on */   /* close notes cannot be walked to a clean answer */
+  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (st.closes = (st.closes || 0) + (m.free || m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val, say(`${m.msg} ${st.closes === 2 && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);   /* a close note takes the focus (K3), so a screen reader reads it and a second Enter does not type on */   /* close notes cannot be walked to a clean answer */
   // after the number, a verdict (pass or fail): a wrong verdict costs a retry
   const verdictThen = () => {
     fb.hidden = true; const mk = el.querySelector('.markall'); if (mk) mk.hidden = true;
@@ -4719,10 +4795,11 @@ function item(el, id, stage, done, meta, opts = {}) {
   const checkStep = (f, quiet) => {
     const li = f.closest('li'), i = +li.dataset.i, s = P.steps[i], inp = f.querySelector('input');
     const last = i === n - 1;
-    const upNamed = multi ? new Set() : new Set(P.steps.slice(0, i).flatMap(x => (x.traps || []).map(t => t[1])));   // guided: the boxes above are right, so a mistake named there is not this one
-    const tl = stepTol(s, i), pool = [...(s.traps || []).filter(t => multi || !slipUses(t[1]) || USES[slipUses(t[1])].test(`${s.label} ${s.show}`)), ...(last ? P.traps || [] : [])];   /* the problem's own slips at the last box: its value is the problem's answer */
-    const gone = pool.filter(t => upNamed.has(t[1])).map(t => t[0]);   /* a slip already named above, and any other slip with the same value: never named again under another name */
-    const m = judgeNum(inp.value, s.v, tl, pool.filter(t => !upNamed.has(t[1]) && !gone.some(g => Math.abs(g - t[0]) <= tl)), s.unit ?? P.unit, last, multi ? undefined : `${s.label} ${s.show}`);   /* guided: rpm and diameter slips only where this step uses them */   // a step with no unit ('') does not borrow the problem's unit
+    const upNamed = multi ? new Set() : new Set(P.steps.slice(0, i).flatMap(x => (x.traps || []).filter(t => !LP.isSoft(t)).map(t => t[1])));   // guided: the boxes above are right, so a mistake named there is not this one
+    const tl = stepTol(s, i), own = (s.traps || []).filter(t => !upNamed.has(t[1]) || !P.steps.some(x => x.key)), more = last ? P.traps || [] : [];   /* a step's own slips are always named (an exam's boxes repeat an earlier box's slip, for marking them together: not where the boxes above are already right); the problem's own slips join at the last box: its value is the problem's answer */
+    const gone = more.filter(t => upNamed.has(t[1])).map(t => t[0]);   /* a problem slip already named above, and any other one with the same value: never named again under another name */
+    const m = judgeNum(inp.value, s.v, tl, [...own, ...more.filter(t => !upNamed.has(t[1]) && !gone.some(g => Math.abs(g - t[0]) <= tl))], s.unit ?? P.unit, last, multi ? undefined : `${s.label} ${s.show}`);   /* guided: the common rpm and diameter slips only where this step uses them */   // a step with no unit ('') does not borrow the problem's unit
+    if (m && !m.empty && !m.close && !last && !keyOnly && judgeNum(inp.value, P.ans, P.tol, [], P.unit, true) === null) { inp.removeAttribute('aria-invalid'); const fin = { msg: 'That is the right answer to the last step. Type this step’s own result here. Not counted as wrong.', empty: true }; miss(fin, inp.value, i); return fin; }   /* the final answer, worked out ahead */
     if (m) { if (!quiet) miss(m, inp.value, i); if (!m.close && !m.empty) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); return m; }   /* a free note is not an invalid entry */
     inp.removeAttribute('aria-invalid');
     li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; f.outerHTML = `<span class="val">= ${vu(s)}</span>`;
@@ -4736,7 +4813,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (first >= 0) { const named = new Set(); bad.forEach(([, m]) => { if (!m.trap) return; if (named.has(m.msg)) m.msg = 'This follows from the mistake above: correct that box first, then calculate this one again.'; else named.add(m.msg); }); bad.forEach(([, m], j) => { if (j > first && !m.trap && !m.close && !m.unit) m.msg = 'This may follow from the mistake above: correct that box first, then calculate this one again.'; }); }   /* a box after a named slip, with no slip of its own: most likely carried on */   // only a box whose value is that same mistake carried on
     forms.forEach((f, j) => { const m = res[j][1]; if (m && !m.empty) { const n = document.createElement('p'); n.className = 'stepfb'; n.id = 'sf' + j + Math.random().toString(36).slice(2, 6); n.textContent = m.msg.replace(/<[^>]+>/g, ''); f.after(n); f.querySelector('input').setAttribute('aria-describedby', n.id); } });   // each message also sits under its own box
     if (empty.length && !bad.length) return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, false, true);
-    if (bad.length) { if (bad.every(([, m]) => m.close)) { st.closes = (st.closes || 0) + 1; say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); } else { const sig = forms.map((f, j) => { const m = res[j][1], v = parseFloat(String(f.querySelector('input').value).replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : f.querySelector('input').value); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
+    if (bad.length) { if (bad.every(([, m]) => m.close)) { st.closes = (st.closes || 0) + (bad.every(([, m]) => m.free) ? 0 : 1); say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); } else { const sig = forms.map((f, j) => { const m = res[j][1], v = parseFloat(String(f.querySelector('input').value).replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : f.querySelector('input').value); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
     if (!el.querySelector('.chain li.blank')) verdictThen();
   };
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
@@ -4761,16 +4838,17 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.querySelectorAll('.tool').forEach(t => t.onclick = () => {
     const k = t.dataset.t;
     if (k === 'hint') { st.hints++; hintsEl.hidden = false; hintsEl.innerHTML = HINTS.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); t.textContent = st.hints >= HINTS.length ? 'No more hints' : `Hint ${st.hints + 1} of ${HINTS.length}`; if (st.hints >= HINTS.length) { t.disabled = true; const li = hintsEl.lastElementChild; li.tabIndex = -1; li.focus({ preventScroll: true }); }   /* focus never falls to the page */ requestAnimationFrame(() => hintsEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
-    if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const sb = $('.solution'); if (sb && !sb.querySelector('.go2')) { sb.insertAdjacentHTML('beforeend', '<p><button type="button" class="btn primary go2">Next ›</button></p>'); sb.querySelector('.go2').onclick = () => go.click(); }   /* Next also after the solution, where Tab goes next */ const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
+    if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); focusIn(p.querySelector(k === 'calc' ? 'input' : 'textarea')); }
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
   // a new item: its top comes into view and focus goes to the first answer box
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', `q-${id.replace(/\W/g, '')}`));   // each box is read with its question
+  if (toQuestion(el)) return go;
   const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
   return go;
 }
@@ -4791,7 +4869,7 @@ function grade(id, r, inReview) {
   if (inReview) {
     if (r.clean) { s.recheck = null; s.box = Math.min(s.box + 1, GAPS.length - 1); note = `Still mastered. Next review in ${days(GAPS[s.box])}.`; s.last = 'held'; }
     else if (r.ok && r.retries <= 1 && !r.hints && !r.sol) { s.box = 0; s.recheck = r.kind && r.kind !== 'one' ? r.kind : null; note = `On the second try: still mastered, and it comes back tomorrow${s.recheck ? ', with the same type of problem,' : ''} to check again.`; s.last = 'helped'; }
-    else { s.box = 0; s.stage = 1; s.streak = 0; s.mastered = false; s.last = 'faded'; s.recheck = null; if (r.kind && r.kind !== 'one') { s.cleanK = (s.cleanK || []).filter(k => k !== r.kind); s.owed = s.owed || []; if (!s.owed.includes(r.kind)) s.owed.push(r.kind); } note = faded(); }
+    else { s.box = 0; s.stage = 1; s.streak = 0; s.mastered = false; s.last = 'faded'; s.recheck = null; if (r.kind && r.kind !== 'one') { if (!r.ok) s.cleanK = (s.cleanK || []).filter(k => k !== r.kind);   /* right in the end: relearning starts on it, but it stays done */ s.owed = s.owed || []; if (!s.owed.includes(r.kind)) s.owed.push(r.kind); } note = faded(); }
     s.due = now() + GAPS[Math.max(0, s.box)] * DAY;
   } else if (r.intro) {
     if (r.clean && !r.owed && r.kind && !r.easy) { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); }   // a new type answered clean at its first appearance is done
@@ -4825,17 +4903,20 @@ function ladder(el, ids, opts = {}) {
     if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
     cur = id;
     const s = sk(id), k = ids.indexOf(id);
-    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong>${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
+    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong>${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
     // each skill's first on-your-own problem on a new machine is shown guided first
     const S = SK[id], formula = S.kind === 'formula';
     let P0 = null, newKind = false;
     if (s.stage === 1 && (s.owed || []).length) P0 = pickKind(S, id, Q => s.owed.includes(Q.kind), { proof: true });   // relearning starts on the method that faded, on a problem not seen lately
     if (s.stage >= 2) { P0 = fresh(S, id, { solo: true }); const miss = stillToDo(id, s); if (miss.length && s.streak >= 1 && !miss.includes(P0.kind)) P0 = pickKind(S, id, Q => miss.includes(Q.kind), { solo: true }) || P0; /* the promise "the next problem is that type" is kept */ s.seen = s.seen || []; if (P0.kind !== 'one' && !s.seen.includes(P0.kind) && (s.seen.length || formula)) newKind = true; }   /* an owed type met before comes on your own, not guided again */
-    const go = item(el, id, newKind ? 1 : s.stage, r => { LASTK[id] = r.kind; { const zq = sk(id); r.wasMissed = r.stage >= 2 && (zq.missV || []).includes(r.variant); if (r.clean) zq.missV = (zq.missV || []).filter(v => v !== r.variant); else if (extraId === id && r.variant) zq.missV = [...(zq.missV || []).filter(v => v !== r.variant), r.variant].slice(-6); }   /* a problem missed before, now right: practice, not proof */ if (r.kind && r.kind !== 'one' && extraId !== id && formula && r.stage === 0) { const z0 = sk(id); z0.seen = z0.seen || []; if (!z0.seen.includes(r.kind)) z0.seen.push(r.kind); }   /* a “Your turn” meets its type, clean or not */
+    const go = item(el, id, newKind ? 1 : s.stage, r => { LASTK[id] = r.kind; { const zq = sk(id); r.wasMissed = formula && r.stage >= 2 && (zq.missV || []).includes(r.variant); if (r.clean) zq.missV = (zq.missV || []).filter(v => v !== r.variant); else if (extraId === id && r.variant) zq.missV = [...(zq.missV || []).filter(v => v !== r.variant), r.variant].slice(-6); }   /* a formula missed before, now right: practice, not proof. A number problem has fresh numbers every time, so it is never the same one */ if (r.kind && r.kind !== 'one' && extraId !== id && formula && r.stage === 0) { const z0 = sk(id); z0.seen = z0.seen || []; if (!z0.seen.includes(r.kind)) z0.seen.push(r.kind); }   /* a “Your turn” meets its type, clean or not */
       if (r.kind && r.kind !== 'one' && extraId !== id && (r.intro || r.stage >= 1 || (formula && r.stage === 0 && r.clean))) {   /* a formula's “Your turn” has its first line given, as a guided one */ const zs = sk(id); zs.seen = zs.seen || []; zs.owed = zs.owed || []; zs.cleanK = zs.cleanK || []; if (!r.intro || r.clean) { if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); }
         if (r.clean && !r.easy) { r.newDone = !zs.cleanK.includes(r.kind); if (r.newDone) zs.cleanK.push(r.kind); zs.owed = zs.owed.filter(k => k !== r.kind); }
-        else if (!r.clean) { zs.missV = [...(zs.missV || []).filter(v => v !== r.variant), r.variant].slice(-6); r.kept = r.ok && r.retries + r.hints <= 1 && !r.sol && zs.cleanK.includes(r.kind); r.undone = !r.kept && zs.cleanK.includes(r.kind); if (!r.kept) { if (!zs.owed.includes(r.kind)) zs.owed.push(r.kind); zs.cleanK = zs.cleanK.filter(k => k !== r.kind); } } }   // one rule for a type: a clean answer, guided or on your own, completes it; any other answer makes it owed, except a second try on a type already done
-      const note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id), sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.textContent = t; td.hidden = !t; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
+        else if (!r.clean) { zs.missV = [...(zs.missV || []).filter(v => v !== r.variant), r.variant].slice(-6); r.kept = r.ok && zs.cleanK.includes(r.kind); r.undone = !r.kept && zs.cleanK.includes(r.kind); if (!r.kept) { if (!zs.owed.includes(r.kind)) zs.owed.push(r.kind); zs.cleanK = zs.cleanK.filter(k => k !== r.kind); } } }   // one rule for a type: a clean answer, guided or on your own, completes it; any other answer makes it owed; a type already done is only taken back by an answer that was not right in the end
+      const had = sk(id).mastered, note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id);
+      if (z.mastered && !had) { const nx = ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered), g = el.querySelector('.item > .go');   /* mastered: what comes next, by name (kit/DESIGN.md §13) */
+        if (nx) { g.textContent = `Next skill: ${SK[nx].short || SK[nx].title.replace(/ \(.*\)$/, '')}`; if (!SK[ids[0]].depth && document.getElementById('do')) g.insertAdjacentHTML('afterend', '<a class="btn skipdo" href="#do">Skip to the design task</a>'); } }
+      const sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.textContent = t; td.hidden = !t; } const sv = el.querySelector('.solved'); if (sv) { sv.textContent = solvedText(z); sv.hidden = false; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
     addNav(id);
     go.onclick = run;
   };
@@ -4930,7 +5011,7 @@ function design(el, c) {
     $('.model').hidden = false; draw(); focusIn(rng);
   };
   rng.oninput = draw; $('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (unit.js)
-  try { $('.dpic').innerHTML = c.model(+rng.value).svg; } catch (e) { /* the model draws once the prediction is saved */ }   // a unit page's stage shows the model from the start (§13); on the sheet it stays hidden until the prediction
+  try { $('.dpic').innerHTML = c.model(+rng.value, true).svg; } catch (e) { /* the model draws once the prediction is saved */ }   // a unit page's stage shows the model from the start (§13); on the sheet it stays hidden until the prediction
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = +rng.value + b.dataset.d * c.slider.step; draw(); });
   $('form.final').onsubmit = e => {
     e.preventDefault(); const raw = $('form.final input').value, v = usual(raw);
@@ -4957,17 +5038,34 @@ function design(el, c) {
         if (c.end) { const e = document.createElement('div'); e.className = 'endcard'; e.innerHTML = c.end(); w.after(e); const a = e.querySelector('a, button'); if (a) setTimeout(() => { a.focus({ preventScroll: true }); const f = w.querySelector('.fbw'), top = f.getBoundingClientRect().top, bot = e.getBoundingClientRect().bottom; if (bot - top <= innerHeight - 16) scrollBy(0, (top + bot) / 2 - innerHeight / 2); else f.scrollIntoView({ block: 'start', behavior: 'auto' }); }, 50);   /* “Yes.” and the end card together, read from the top */ else b.focus({ preventScroll: true }); } else b.focus({ preventScroll: true });   // focus follows the answer: to what comes next   // what next, and when to come back
       });
       focusIn(w.querySelector('button'));
-    } else { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${v < c.lo ? c.low : c.high}`; }
+    } else { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${v < c.lo ? c.low : c.high}`; rng.value = Math.min(+rng.max, Math.max(+rng.min, v)); draw(); }   // the picture shows the number the text is about
     requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));   // the answer, right or not, never lands below the window
   };
   focusIn($('form.predict input'));
 }
 
-window.JetPractice = {
+/* "Reset my progress for all units" (#reset, drawn by each unit's page). The first press only opens a separate confirm button
+   after it, so Enter twice, a held Enter or a double click never wipes anything; when focus leaves the two, the confirm button
+   goes. Handled here, before the page's own click handler, so every unit has it without a change of its own. */
+const resetAll = () => { ST = { skills: {}, done: {} }; changed({ replace: true }); };   // replace: a save merges, and a merge would bring everything back
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#reset'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (document.getElementById('reset-yes')) return;
+  const y = document.createElement('button'); y.type = 'button'; y.id = 'reset-yes'; y.className = b.className; y.textContent = 'Wipe all progress';
+  b.after(' ', y); b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-controls', y.id); b.focus({ preventScroll: true });   // Safari does not focus a clicked button
+  const put = () => { b.removeEventListener('focusout', left); y.removeEventListener('focusout', left); y.remove(); b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-controls'); };
+  const left = ev => { if (ev.relatedTarget !== b && ev.relatedTarget !== y) put(); };
+  b.addEventListener('focusout', left); y.addEventListener('focusout', left);
+  y.addEventListener('mousedown', ev => ev.preventDefault());   // pressing it moves no focus, so it is still there for the click
+  y.onclick = () => { resetAll(); location.reload(); };
+}, true);
+
+window.JetPractice = { toQuestion,
   ladder, review, check, design,
   state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
-  reset: () => { ST = { skills: {}, done: {} }; changed({ replace: true }); }   // replace: a save merges, and a merge would bring everything back
+  reset: resetAll
 };
 })();
 </script>
@@ -5020,7 +5118,7 @@ window.T1 = { A: A_, K0, cp, cv, g, T2, T3, T2C: T2 - K0, T3C: T3 - K0, dT, w, W
      and every temperature fill comes from JetTemp (kit/ui/temp.js, DESIGN.md §3) at call time.
    - No DOM at load or at call: it runs in node vm contexts (docs/lessons/check.mjs, the voice tools, the unit tests).
 
-   The revealed label (q1), a contract with the player (docs/lessons/player/player.js, "The answer reward"):
+   The revealed label (q1), a contract with the player (kit/lesson/player.js, "The answer reward"):
      an element with class REVEAL ('q1') inside a picture is hidden until the step's question is answered, then shows
      (swelling in, unless reduced motion); an element with class ASKED ('q0') shows until then and goes. The picture's
      root carries a scope class and its <style> holds revealCss(scope). The trigger is the player's selector ANSWERED
@@ -5357,17 +5455,28 @@ const fc = K => f(Math.floor((K - T.K0) * 10) / 10, 1);
    JetTemp tokens. .dpic svg.t1 outranks the stage rules (svg.t1 …) and player.css's .pic svg text. */
 const SHEET = [['text', 'fill:var(--s-ink);stroke:var(--surface);stroke-width:5px;paint-order:stroke;font-size:17px'], ['text.k', 'fill:var(--s-ink-2)'], ['text.a', 'fill:var(--s-ink);font-weight:600'], ['text.hot', 'fill:var(--s-ink)'], ['text.cold', 'fill:var(--s-ink)'],
   ['.dash', 'stroke:var(--s-ink-2)'], ['.metal', 'fill:var(--tile);stroke:var(--s-ink-3)'], ['.tube', 'fill:var(--stage);stroke:var(--s-ink-3);stroke-width:2'], ['.ln', 'stroke:var(--s-ink)'], ['.ln2', 'stroke:var(--s-ink-2)']].map(([x, d]) => `.dpic svg.t1 ${x}{${d}}`).join('') + '@media (max-width:600px){.dpic svg.t1 text{font-size:23px}}';   /* 430 wide at about 0.72 on a phone: ≥ 16 px on screen */
-P.doModel = wk => {
+P.doModel = (wk, blank) => {   // blank: before the prediction, the limit and the two days only, no exit temperature
   const ts = T.exitT(wk, T.T2), th = T.exitT(wk, T.A.THOT), lim = T.A.T3MAX, y0 = 250, k = 200 / 800, Y = K => (y0 - (K - T.K0) * k).toFixed(1);
   const okS = ts <= lim + 1e-9, okH = th <= lim + 1e-9;
   const col = (x, Tin, Tout, ok, lab) => `<rect x="${x - 8}" y="${Y(T.K0 + 800)}" width="16" height="200" rx="8" class="tube"/>
-    <rect x="${x - 4}" y="${Y(Tout)}" width="8" height="${((Tout - T.K0) * k).toFixed(1)}" style="fill:${JetTemp.css(Tout)}"/><rect x="${x - 4}" y="${Y(Tin)}" width="8" height="${((Tin - T.K0) * k).toFixed(1)}" style="fill:${JetTemp.css(Tin)}"/>
-    <text x="${x}" y="${y0 + 30}" text-anchor="middle" class="sm">${lab}</text><text x="${x + 16}" y="${(Math.abs(+Y(Tout) - +Y(lim)) < 22 ? +Y(lim) + 26 : +Y(Tout) + 6).toFixed(1)}" class="sm${ok ? '' : ' a'}">${fc(Tout)} °C ${ok ? '✓' : '✗'}</text>`;
-  return P.svg(430, 290, `Compressor exit at ${f(wk)} kJ/kg: standard day ${fc(ts)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${fc(th)} °C, ${okH ? 'under' : 'over'} the limit of ${f(lim - T.K0)} °C.`,
+    ${blank ? '' : `<rect x="${x - 4}" y="${Y(Tout)}" width="8" height="${((Tout - T.K0) * k).toFixed(1)}" style="fill:${JetTemp.css(Tout)}"/>`}<rect x="${x - 4}" y="${Y(Tin)}" width="8" height="${((Tin - T.K0) * k).toFixed(1)}" style="fill:${JetTemp.css(Tin)}"/>
+    <text x="${x}" y="${y0 + 30}" text-anchor="middle" class="sm">${lab}</text>${blank ? '' : `<text x="${x + 16}" y="${(Math.abs(+Y(Tout) - +Y(lim)) < 22 ? +Y(lim) + 26 : +Y(Tout) + 6).toFixed(1)}" class="sm${ok ? '' : ' a'}">${fc(Tout)} °C ${ok ? '✓' : '✗'}</text>`}`;
+  return P.svg(430, 290, blank ? `Two days, ${f(T.T2C)} °C and ${f(T.hotC)} °C, against the disc limit of ${f(lim - T.K0)} °C.` : `Compressor exit at ${f(wk)} kJ/kg: standard day ${fc(ts)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${fc(th)} °C, ${okH ? 'under' : 'over'} the limit of ${f(lim - T.K0)} °C.`,
     `<line x1="4" y1="${Y(lim)}" x2="426" y2="${Y(lim)}" class="dash"/><text x="4" y="${(+Y(lim) - 10).toFixed(1)}" class="k sm">disc limit</text><text x="4" y="${(+Y(lim) + 22).toFixed(1)}" class="k sm">${f(lim - T.K0)} °C</text>
     ${col(170, T.T2, ts, okS, `${f(T.T2C)} °C day`)}${col(300, T.A.THOT, th, okH, `${f(T.hotC)} °C day`)}`,
-    { css: SHEET });
+    { css: SHEET }).replace(/<marker id="t1ah".*?<\/marker>/, '');   // no arrow here: the Watch's pictures keep the id to themselves
 };
+/* Practise: the problem's machine on the stage, symbols only (skill.stage, skills.js). comp: work in; cooled: work in, heat
+   out; turb: work out; heat: heat in, no work; noz: the speed the air gains */
+const WAVE = (x, y, up) => `<path d="M${x} ${y}q-8-8 0-14t0-14 0-14 0-8" class="ln2" style="stroke-width:3" ${up ? 'marker-end' : 'marker-start'}="url(#t1ah)"/>`;
+const FLOW = {
+  comp: ['A compressor: air in at T₁, out at T₂, the shaft’s work w going in.', 'M110 50L270 84L270 156L110 190Z', `<line x1="190" y1="4" x2="190" y2="62" class="a" marker-end="url(#t1ah)"/><text x="202" y="28" class="a lg">work w</text>`],
+  cooled: ['A compressor that loses heat: air in at T₁, out at T₂, the shaft’s work w going in, heat q going out.', 'M110 50L270 84L270 156L110 190Z', `<line x1="190" y1="4" x2="190" y2="62" class="a" marker-end="url(#t1ah)"/><text x="202" y="28" class="a lg">work w</text>${WAVE(190, 232, false)}<text x="206" y="222" class="k lg">heat q</text>`],
+  turb: ['A turbine: hot gas in at T₁, out at T₂, the shaft’s work w coming out.', 'M110 84L270 50L270 190L110 156Z', `<line x1="190" y1="62" x2="190" y2="4" class="a" marker-end="url(#t1ah)"/><text x="202" y="28" class="a lg">work w</text>`],
+  heat: ['A heater: air in at T₁, out at T₂, heat q going in, no work.', 'M110 70L270 70L270 170L110 170Z', `${WAVE(190, 226, true)}<text x="206" y="216" class="k lg">heat q</text>`],
+  noz: ['A nozzle: air in slowly at T₁, out at T₂ and speed V, with no work and no heat.', 'M110 50L270 90L270 150L110 190Z', `<text x="284" y="152" class="lg">V</text>`] };
+P.flowPic = k => { const [label, d, extra] = FLOW[k] || FLOW.comp;
+  return P.svg(380, 240, label, `<path d="${d}" class="ln" style="fill:var(--stage-raise,var(--tile))"/><line x1="24" y1="120" x2="104" y2="120" class="ln" marker-end="url(#t1ah)"/><line x1="276" y1="120" x2="356" y2="120" class="ln" marker-end="url(#t1ah)"/><text x="40" y="106" class="lg">T₁</text><text x="${k === 'noz' ? 300 : 306}" y="106" class="lg">T₂</text>${extra}`); };
 })();
 </script>
 <script data-src="modules/02-thermofluids/lessons/t1/pics/books.js">
@@ -5446,10 +5555,10 @@ P.full = P.svg(380, 276, 'The full energy books for one kilogram in steady flow:
    2: the air leaves much faster. The exit thermometer (colder) shows only once the question is answered. */
 P.nozzle = P.svg(380, 260, 'A nozzle: slow, warm air comes in; there is no shaft and no heater; the air leaves much faster. Is it warmer or colder?', `
   <g data-at="0"><path d="M50 50L300 95L300 165L50 210Z" class="ln" style="fill:var(--stage-raise,var(--tile))"/><line x1="4" y1="130" x2="44" y2="130" class="ln" marker-end="url(#t1ah)"/>
-    ${P.thermo(110, 175, 90, 340, { max: T.thWarm, ends: true })}<text x="50" y="250" class="lg">slow, warm</text></g>
+    ${P.thermo(74, 175, 90, 340, { max: T.thWarm, ends: true })}<text x="50" y="250" class="lg">slow, warm</text></g>
   <g data-at="1"><text x="110" y="34" class="k lg">no shaft · no heater</text></g>
   <g data-at="2"><line x1="304" y1="130" x2="376" y2="130" class="a spd" style="stroke-width:5" marker-end="url(#t1ah)"/><text x="250" y="250" class="lg">fast</text></g>
-  <g class="ans q1">${P.thermo(255, 160, 50, 305, { max: T.thWarm, ends: true })}<text x="300" y="250" class="lg">, colder</text></g>`,
+  <g class="ans q1">${P.thermo(188, 160, 50, 305, { max: T.thWarm, ends: true })}<text x="287" y="250" class="lg">, colder</text></g>`,
   { done: 'A nozzle: slow, warm air comes in; with no shaft and no heater, the air leaves much faster and colder. The enthalpy it gives up becomes speed.',
     css: `.spd{animation:t1spd .9s linear 6 both}@keyframes t1spd{from{transform:translateX(-6px)}to{transform:translateX(6px)}}.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}` });
 })();
@@ -5462,22 +5571,23 @@ P.nozzle = P.svg(380, 260, 'A nozzle: slow, warm air comes in; there is no shaft
 'use strict';
 const LP = window.LP, T = window.T1, f = LP.f, P = window.T1P;
 
-/* PUMP. Sentence 0: the handle strokes, the air under the piston is squeezed (the dots crowd to the bottom). Sentence 1:
+/* PUMP. A slow stroke that repeats (the home's opening picture and step 1): down, the air under the piston is squeezed and the
+   glow at the bottom grows just behind it; up, the air spreads and the glow eases. The words hold still. Sentence 0: the handle strokes, the air under the piston is squeezed (the dots crowd to the bottom). Sentence 1:
    the bottom of the barrel glows warm. Sentence 2: the question, and "no flame". Reduced motion: the piston rests half
    way down, the dots still. */
 P.pump = P.svg(460, 300, 'A bicycle pump connected to a tyre. The piston pushes down; the air under it is squeezed into the bottom of the barrel, which glows warm. No flame anywhere.', `
   <line x1="120" y1="262" x2="276" y2="262" class="ln"/><rect x="170" y="70" width="56" height="186" rx="4" class="ln"/>
   <path d="M226 238C268 250 300 262 328 232" class="ln2"/><circle cx="378" cy="190" r="52" class="ln2"/><circle cx="378" cy="190" r="34" class="ln2"/>
   <g data-at="0"><g class="pst"><line x1="146" y1="40" x2="250" y2="40" class="ln" stroke-linecap="round"/><line x1="198" y1="40" x2="198" y2="110" class="ln"/><rect x="173" y="108" width="50" height="9" class="metal"/></g>
-    <g class="air">${[[186, 140], [208, 160], [190, 185], [212, 205], [184, 225], [204, 240], [196, 128]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" class="cold"/>`).join('')}</g>
+    <g class="air">${[[186, 140], [208, 160], [190, 185], [212, 205], [184, 225], [204, 240], [196, 128]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" class="cold" style="--sq:${((252 - y) * .55).toFixed(1)}px"/>`).join('')}</g>
     <text x="246" y="150" class="k">push</text><line x1="252" y1="160" x2="252" y2="206" class="ln2" marker-end="url(#t1ah)"/></g>
-  <g data-at="1"><rect x="173" y="196" width="50" height="58" fill="url(#t1glow)"/>
+  <g data-at="1"><rect x="173" y="196" width="50" height="58" fill="url(#t1glow)" class="glo"/>
     <path d="M152 222q-8-12 0-24t0-24M244 222q8-12 0-24t0-24" class="hot" style="fill:none;stroke:var(--temp-3);stroke-width:2.5"/><text x="96" y="236" class="hot">hot</text></g>
   <g data-at="2"><text x="300" y="72" class="big">?</text><text x="282" y="104" class="k">no flame</text></g>`,
   { defs: '<linearGradient id="t1glow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--temp-3)"/><stop offset="1" style="stop-color:var(--temp-3);stop-opacity:0"/></linearGradient>',
-    css: `.pst{animation:t1pst 1.2s ease-in-out 4.5 both}.air{transform-box:view-box;transform-origin:198px 252px;animation:t1air 1.2s ease-in-out 4.5 both}
-  @keyframes t1pst{0%,100%{transform:translateY(0)}50%{transform:translateY(74px)}}@keyframes t1air{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
-  @media (prefers-reduced-motion:reduce){.pst{transform:translateY(37px)}}` });
+    css: `.pst{animation:t1pst 3.6s ease-in-out infinite}.air circle{animation:t1air 3.6s ease-in-out infinite}.glo{animation:t1glo 3.6s ease-in-out infinite}
+  @keyframes t1pst{0%,100%{transform:translateY(0)}50%{transform:translateY(74px)}}@keyframes t1air{0%,100%{transform:none}50%{transform:translateY(var(--sq))}}@keyframes t1glo{0%,8%,100%{opacity:.6}56%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.pst,.air circle,.glo{animation:none}.pst{transform:translateY(37px)}.air circle{transform:translateY(calc(var(--sq) / 2))}}html.rm .pst{transform:translateY(37px)}html.rm .air circle{transform:translateY(calc(var(--sq) / 2))}` });
 
 /* ENGINE. ESN 011's core, cut along its axis (upper half: the passage the core air takes), not to scale. Sentence 0: the
    compressor, combustor and turbine. 1: the test stand, at take-off power. 2: the probe behind the last compressor blade.
@@ -5628,7 +5738,7 @@ const B = [
     why: 'w = cp(T₂ − T₁). You just wrote the first law for a compressor.' },
   tone: 'encouraging', say: 'Your turn. Energy in equals energy out. Write the work per kilogram from the two temperatures.',
   more: 'h₁ + w = h₂, so w = h₂ − h₁ = cp(T₂ − T₁). Here T₁ and T₂ are the temperatures in and out. Strictly they are total temperatures: what a probe reads when it brings the air to rest. They count the air’s speed too, so the books balance even when the speed changes.' },
-{ ch: 2, pic: P.comp2, eq: [['w|w|v', 'eq|=|o', 'cp|cp|v', 'p1|(|o', 'T2|T₂|v', 'mi|−|o', 'T1|T₁|v', 'p2|)|o']],
+{ ch: 2, pic: P.comp2, eq: [['w|w|v', 'eq|=|o', 'cp|cp|v', 'p1|(|o', 'T2|T₂|v', 'mi|−|o', 'T1|T₁|v', 'p2|)|o']], eqDone: [['w|w|v', 'eq|=|o', `n|${f(KJ, 1)}|n`, 'nu|kJ/kg|u']],
   ask: { q: `ESN 011’s core air enters at T₁ = ${f(T.T2, 2)} K (${f(T.T2C)} °C) and leaves the compressor at T₂ = ${f(T.T3, 1)} K (${f(T.T3C)} °C). With cp = ${f(T.cp, 1)} J/(kg·K), how much work does the compression put into each kilogram?`, num: KJ, tol: KJ * 0.002, unit: 'kJ/kg',
     vals: [['cp', T.cp, 'J/(kg·K)'], ['T₁', T.T2, 'K'], ['T₂', T.T3, 'K']],
     hints: ['w = cp × (T₂ − T₁). Find the rise first.', 'The rise is the same in K and in °C. J/kg ÷ 1,000 gives kJ/kg.'],
@@ -5636,7 +5746,7 @@ const B = [
     why: `w = ${f(T.cp, 1)} J/(kg·K) × (${f(T.T3, 1)} − ${f(T.T2, 2)}) K = ${f(KJ, 1)} kJ/kg. Sense check: a rise of ${f(T.dT)} degrees, about one kilojoule per kilogram per degree.` },
   say: `Now ESN 011. The air enters at ${f(T.T2C)} degrees and leaves the compressor at ${f(T.T3C)}. Work out the work per kilogram.` },
 
-{ ch: 3, pic: P.power, eq: [['P|P|v', 'eq|=|o', 'm|ṁ|v', 'x|×|o', 'w|w|v']],
+{ ch: 3, pic: P.power, eq: [['P|P|v', 'eq|=|o', 'm|ṁ|v', 'x|×|o', 'w|w|v']], eqDone: [['P|P|v', 'eq|=|o', `n|${f(T.MW, 1)}|n`, 'nu|MW|u']],
   ask: { q: `Of the ${f(T.W)} kg/s entering the fan, ${f(T.mc)} kg/s go through the core. Each kilogram takes ${f(KJ, 1)} kJ of work. How much power does the squeezing take?`, num: T.MW, tol: T.MW * 0.002, unit: 'MW',
     vals: [['core flow', T.mc, 'kg/s'], ['work', KJ, 'kJ/kg']],
     hints: ['Power = mass flow × work per kilogram.', 'kg/s × kJ/kg = kJ/s = kW. Divide by 1,000 for MW.'],
@@ -5670,8 +5780,8 @@ window.LESSON = {
 })();
 </script>
 <script data-src="modules/02-thermofluids/lessons/t1/watch.html">window.LESSON.onEnd = () => window.JetPractice.mark('t1.watch');</script>
-<style data-src="docs/lessons/player/unit.css">
-/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; docs/lessons/player/unit.js builds the frame).
+<style data-src="kit/lesson/unit.css">
+/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; kit/lesson/unit.js builds the frame).
    Loaded after player.css. Tokens only. The stage is always dark; the sheet, the course bar and panels follow the theme.
    player.css was written for a dark page: inside the sheet its ink tokens are remapped to the sheet's, so the Watch
    controls, the questions and the practice cards follow the light or dark theme without a second set of rules. */
@@ -6136,8 +6246,8 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-snotes:empty{display:none}
 /* more of the caption below */
 .u-cap{position:relative}
-.u-cap:has(p.down)::after{content:"";position:absolute;right:10px;bottom:10px;width:7px;height:7px;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.u-cap:has(p.down){padding-right:var(--sp-6)}
+.u-cap:has(p.down)::after{content:"";position:absolute;right:12px;bottom:14px;width:11px;height:11px;box-sizing:border-box;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.u-cap:has(p.down){padding-right:calc(var(--sp-6) + var(--sp-2))}
 /* feedback: a note (rounding, a format) is dashed, not a miss (§13) */
 .u-page .item .fb,.u-page .ask .fb{scroll-margin:84px 0 var(--sp-4)}
 .u-page .item .fbw:empty{display:none}
@@ -6191,7 +6301,7 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-page .ask{--go-bg:var(--surface)}
 .u-page :is(.ask,.item) > .go:not([hidden]):focus-visible{box-shadow:var(--focus-ring),0 0 0 var(--sp-3) var(--go-bg,var(--sheet))}
 /* the answer row does the same: at the sheet's foot while the problem above it is read, in its own place once it is reached */
-.u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
+html:not(.u-short) .u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
 /* the row covers the sheet to its last pixel */
 .u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){box-shadow:0 var(--sp-2) 0 var(--sheet)}
 .u-page .item > form.num-row.predict input{flex:1 1 5em;width:5em;min-width:0}
@@ -6210,19 +6320,20 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 /* the sheet's corners square off as it arrives at the bar; the peek header fades in */
 .u-sheet{transition:border-radius var(--t-sheet) var(--ease-io)}
 .u-sheet[data-snap="peek"] .u-peek{animation:u-fade var(--t-fast) var(--ease-out)}
-/* a worked chain's answer row sticks too: the chain and its open step give up their own boxes, so the row's range is the problem */
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)){display:contents}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li{list-style:none;margin:0 0 var(--sp-2);padding-left:1.4em;text-indent:-1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li > *{text-indent:0}
-.u-page .item:not(:has(.markall)) > .chain > li.blank:has(input:not(:disabled)){display:contents}
-.u-page .item:not(:has(.markall)) > .chain > li.blank > form.num-row:has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-3) var(--sp-5)}
-@media (max-width:599.98px){.u-page .item:not(:has(.markall)) > .chain > li.blank > form.num-row:has(input:not(:disabled)){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4)}}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(1) > .lab::before{content:"1. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(2) > .lab::before{content:"2. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(3) > .lab::before{content:"3. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(4) > .lab::before{content:"4. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(5) > .lab::before{content:"5. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(6) > .lab::before{content:"6. ";display:inline-block;width:1.4em}
+/* a chain's open step sticks too, whole: its name, its working and its box, so the box is never without its name. The chain gives
+   up its own box, so the step's range is the problem. One step at most is pinned: not when every step is open (.many), not in a
+   short window (unit.js, u-short), and not once it has a message, which is read with it in its own place */
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)){display:contents}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li{list-style:none;margin:0 0 var(--sp-2);padding-left:1.4em;text-indent:-1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li > *{text-indent:0}
+html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-2) var(--sp-5) var(--sp-3) calc(var(--sp-5) + 1.4em)}
+@media (max-width:599.98px){html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4) var(--sp-2) calc(var(--sp-4) + 1.4em)}}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(1) > .lab::before{content:"1. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(2) > .lab::before{content:"2. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(3) > .lab::before{content:"3. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(4) > .lab::before{content:"4. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(5) > .lab::before{content:"5. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(6) > .lab::before{content:"6. ";display:inline-block;width:1.4em}
 /* "More" sits at the end of the clamped intro's last line, so the part's work starts higher */
 .u-page section.part > .why.u-clamp:not(.u-open){margin-bottom:0;padding-right:56px}
 .u-page section.part > .why.u-clamp:not(.u-open) + .u-more{display:flex;width:max-content;margin:-33px 0 0 auto;justify-content:flex-end}
@@ -6232,6 +6343,39 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-page .item.design .fbp:not(:empty){margin-top:var(--sp-3)}
 /* one disclosure mark, the + at the end: a unit's own marker steps out */
 .u-page details.dis > summary::before{content:none}
+/* a failing row in the design task weighs at least as much as a passing one: the miss's 2 px border */
+.u-page .item.design .rd.no{box-shadow:inset 0 0 0 2px var(--s-ink);font-weight:600}
+/* "Skill mastered": the next skill is the primary, the design task the way round it */
+/* both stick to the sheet's foot, one above the other, so both are in view */
+.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-3);position:sticky;bottom:calc(var(--sp-3) - var(--sp-6));z-index:1}
+.u-page .item:has(> .skipdo) > .go:not([hidden]){bottom:calc(var(--sp-3) - var(--sp-6) + var(--ctl-h) + var(--sp-3));box-shadow:0 0 0 var(--sp-3) var(--sheet),0 calc(var(--ctl-h) + var(--sp-3)) 0 var(--sp-3) var(--sheet)}
+/* back on an answered question on a phone: Continue comes after the explanation, never over the choices or the text */
+@media (max-width:599.98px){.u-page .ask.back > .go:not([hidden]){position:static}}
+/* one filled button at a time: once Continue shows, Check steps back */
+.u-page .ask:has(> .go:not([hidden])) form.num-row .btn.primary{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line)}
+
+/* the calculator is a tool: its "=" is quiet beside the one filled button */
+.u-page .calc .keys button.eqk{background:var(--tile);color:var(--s-ink);border-color:var(--s-ink)}
+/* the question takes the focus as a problem opens in a short window: text, so no ring round it */
+.u-page .item > .ctx:focus{outline:none;box-shadow:none}
+/* Practise and Review with no picture of the problem's own: the unit's hook steps back to a third, the problem takes the room */
+@media (min-width:600px){body.u-page.u-nopic{--u-sheet-w:max(66vw,var(--side-min))}
+  .u-nopic .u-scroll > .u-part{max-width:720px;margin-inline:auto}}
+/* a third of a small window is too narrow to read the picture's own labels: it waits on the home and in the Watch */
+@media (min-width:600px) and (max-width:899.98px){body.u-page.u-nopic{--u-sheet-w:100vw}.u-nopic .u-stage{visibility:hidden}}
+/* the slider's buttons show the focus: their own box-shadow:none came after the page's ring */
+.u-page .item .slider .mini:focus-visible{box-shadow:var(--focus-ring)}
+/* the open calculator on a wide window stands on the stage beside the sheet, so the question, its box and what is typed stay in
+   view; the picture makes room for it. A narrow or low window keeps it in the sheet */
+@media (min-width:1100px) and (min-height:640px){
+  .u-sheet .panels > .calc:not([hidden]){position:fixed;right:calc(var(--u-sheet-w) + var(--sp-4));bottom:var(--sp-4);width:340px;max-height:calc(100dvh - var(--bar-h) - 2*var(--sp-4));overflow-y:auto;overscroll-behavior:contain;z-index:var(--z-panel);margin:0;box-shadow:var(--shadow-pop)}
+  body:has(.u-part:not([hidden]) .panels > .calc:not([hidden])) .u-stage{padding-right:calc(340px + 2*var(--sp-4))}
+  body.u-nopic:has(.u-part:not([hidden]) .panels > .calc:not([hidden])) .u-fig{visibility:hidden}
+}
+/* a small window's stage gives its margins to the picture */
+@media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
+/* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it */
+.u-watchstage .pic svg{overflow:visible}
 </style>
 </head>
 <body>
@@ -6365,7 +6509,7 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
   const STEP = 1, LO = 600, HI = 720, ANS = T.wBest, LIM = T.A.T3MAX;
   const model = wk => { const ts = T.exitT(wk, T.T2), th = T.exitT(wk, T.A.THOT), okS = ts <= LIM + 1e-9, okH = th <= LIM + 1e-9;
     return { svg: PIC.doModel(wk), ok: okS && okH, short: okS && okH ? '✓ both days under the limit' : okS ? `✗ the ${f(T.hotC)} °C day is over the limit` : '✗ both days over the limit',
-      summary: `standard day ${f(ts - T.K0)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${f(th - T.K0)} °C, ${okH ? 'under' : 'over'} the limit.`,
+      summary: `standard day ${f(Math.floor((ts - T.K0) * 10) / 10, 1)} °C, ${okS ? 'under' : 'over'} the limit; hot day ${f(Math.floor((th - T.K0) * 10) / 10, 1)} °C, ${okH ? 'under' : 'over'} the limit.`,
       rows: [['Work per kg w', f(wk), 'kJ/kg'], ['Rise ΔT = w ÷ cp', f(Math.floor(wk * 1e4 / T.cp) / 10, 1), 'K'], [`Exit, ${f(T.T2C)} °C day`, f(Math.floor((ts - T.K0) * 10) / 10, 1), okS ? '°C ✓ under' : '°C ✗ over', okS], [`Exit, ${f(T.hotC)} °C day`, f(Math.floor((th - T.K0) * 10) / 10, 1), okH ? '°C ✓ under' : '°C ✗ over', okH], ['Shaft power ṁ × w, today’s ṁ', f(T.mc * wk / 1000, 1), 'MW']] }; };
   const brief = `Today ESN 011’s core compression puts <strong>${f(T.w / 1000, 1)} kJ/kg</strong> into the air at take-off, and it leaves at ${f(T.T3C)} °C.</p><p class="ctx">A future version will need more pressure, so its compressor must put more work into each kilogram. The last compressor disc’s alloy allows air up to <strong>${f(T.limC)} °C</strong> (an assumption for this task). The engine must take off on a standard ${f(T.T2C)} °C day <em>and</em> on a ${f(T.hotC)} °C day. On both, the compressor puts the same work into each kilogram.</p><p class="ctx"><strong>What is the most work per kilogram that keeps the compressor exit at or under ${f(T.limC)} °C on both days?</strong></p><p class="ctx">Predict first: estimate it on paper from w = cp ΔT, with cp = ${f(T.cp, 1)} J/(kg·K). Then test your prediction on the live model, which moves in ${STEP} kJ/kg steps: give the most work that passes, in whole kJ/kg.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -6395,7 +6539,8 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${txt}: ${m.summary}`; }, 600); };
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = Math.min(HI, Math.max(LO, +rng.value + (e.key === 'PageUp' ? 10 : -10))); draw(); });
-    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+    q('.dpic').innerHTML = PIC.doModel(+rng.value, true);   // the stage shows the model from the start, symbols only: no temperature before the prediction
+    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(HI, Math.max(LO, +rng.value + +b.dataset.d)); draw(); });
     q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw);
       if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; return; }
@@ -6410,6 +6555,7 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
       q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v)} kJ/kg.</strong></p><form class="num-row sense"><label for="dsc"><strong>Sense check first.</strong> With your prediction, what is the compressor exit on the ${f(T.hotC)} °C day? Work it out by hand, to the nearest 0.5 °C.</label> <input id="dsc" inputmode="decimal" aria-describedby="dfbs"> <span>°C</span> <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="dfbs" aria-live="polite"></p>`;
       const open = () => { q('.model').hidden = false; draw(); rng.focus(); };
       /* step 2 of the hand check: the degrees spare (or over) become the most work, by hand; only then does the model open */
+      const box = (e, k) => { e.className = e.className.split(' ')[0] + ' fb' + (k ? ' ' + k : ''); };   /* the same boxed feedback as everywhere: ✓, ✗ or ≈ */
       const fixStep = () => { const gap = LIM - T.K0 - hotX, wm = T.wMax;
         const ft = [[T.wMaxStd, `That is what the ${f(T.T2C)} °C day alone allows. The hot day starts warmer, so it sets the limit.`], [v + (v - wm), gap >= 0 ? 'Under the limit there is room for more work: add the spare degrees × cp, do not subtract.' : 'Over the limit means less work, not more: subtract.'],
           [T.limC - T.hotC, 'You used cp = 1 kJ/(kg·K): close, but at a limit it matters. Use cp = 1,004.5 J/(kg·K).'], [T.cp * T.A.T3MAX / 1000, 'That is cp × the limit alone. The work goes with the rise, from 30 °C up to the limit.'], [v + gap, 'Degrees are not kJ/kg: multiply the degrees by cp, then ÷ 1,000.']];
@@ -6418,21 +6564,21 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
         const fbx = document.createElement('p'); fbx.className = 'fbx'; fbx.id = 'dfbx'; fbx.setAttribute('aria-live', 'polite');
         q('.fbp').append(fx, fbx);
         fx.onsubmit = ev => { ev.preventDefault(); const xr = q('#dfix').value, x = read(xr);
-          if (!Number.isFinite(x)) { fbx.textContent = 'Type the work in kJ/kg first.'; return; }
+          if (!Number.isFinite(x)) { box(fbx, ''); fbx.textContent = 'Type the work in kJ/kg first.'; return; }
           if (Math.abs(x - wm) <= 1) { fx.querySelectorAll('input, button').forEach(z => { z.disabled = true; });
-            fbx.innerHTML = `<strong>Right.</strong> Each degree costs cp ≈ 1 kJ/kg. Now find the most that passes on the live model, in whole kJ/kg: the −10 and +10 buttons move fast; −1 and +1 step exactly.`; open(); return; }
+            box(fbx, 'ok'); fbx.innerHTML = `<strong>Right.</strong> Each degree costs cp ≈ 1 kJ/kg. Now find the most that passes on the live model, in whole kJ/kg: the −10 and +10 buttons move fast; −1 and +1 step exactly.`; open(); return; }
           const tr = ft.find(([t]) => Math.abs(x - t) <= 1);
-          fbx.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Start from your ${f(v)} kJ/kg and ${gap >= 0 ? 'add' : 'take away'} the degrees × cp ÷ 1,000.`}`; q('#dfix').select(); };
+          box(fbx, 'bad'); fbx.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Start from your ${f(v)} kJ/kg and ${gap >= 0 ? 'add' : 'take away'} the degrees × cp ÷ 1,000.`}`; q('#dfix').select(); };
         q('#dfix').focus(); };
       q('.fbp form.sense').onsubmit = ev => { ev.preventDefault(); const sraw = q('#dsc').value, x = read(sraw), fs = q('.fbp .fbs');
-        if (!Number.isFinite(x)) { fs.textContent = 'Type a temperature in °C first.'; return; }
+        if (!Number.isFinite(x)) { box(fs, ''); fs.textContent = 'Type a temperature in °C first.'; return; }
         if (Math.abs(x - hotX) <= 0.6) {
           q('.fbp form.sense').querySelectorAll('input, button').forEach(z => { z.disabled = true; });
           const over = hotX > LIM - T.K0 + 1e-9;
-          fs.innerHTML = `<strong>Right: about ${f(hotX, 1)} °C</strong>, ${over ? `over the ${f(T.limC)} °C limit: your prediction is too much.` : `${Math.abs(LIM - T.K0 - hotX) < 0.05 ? 'right at' : 'under'} the ${f(T.limC)} °C limit.`}`;
+          box(fs, 'ok'); fs.innerHTML = `<strong>Right: about ${f(hotX, 1)} °C</strong>, ${over ? `over the ${f(T.limC)} °C limit: your prediction is too much.` : `${Math.abs(LIM - T.K0 - hotX) < 0.05 ? 'right at' : 'under'} the ${f(T.limC)} °C limit.`}`;
           fixStep(); return; }
         const tr = st.find(([t]) => Math.abs(x - t) <= 0.6);
-        fs.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Exit = inlet + rise, and the rise is w ÷ cp with w in J/kg. Give it to the nearest 0.5 °C.`}`; q('#dsc').select(); };
+        box(fs, 'bad'); fs.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : `Exit = inlet + rise, and the rise is w ÷ cp with w in J/kg. Give it to the nearest 0.5 °C.`}`; q('#dsc').select(); };
       q('#dsc').focus(); };
     q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw);
       fb.hidden = false; fb.classList.remove('good', 'bad');
@@ -6460,7 +6606,7 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
           const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a = e2.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
         });
         w.querySelector('button').focus();
-      } else if (wv < ANS) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> That passes on both days, but there is room for more. Find the most work, in whole kJ/kg, that keeps both exits at or under ${f(T.limC)} °C.`; }
+      } else if (rng.value = Math.min(HI, Math.max(LO, Math.round(wv))), draw(), wv < ANS) { fb.classList.add('bad');   /* the picture shows the work the text is about */ fb.innerHTML = `<strong>Not yet.</strong> That passes on both days, but there is room for more. Find the most work, in whole kJ/kg, that keeps both exits at or under ${f(T.limC)} °C.`; }
       else { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> At that work the ${T.exitT(wv, T.T2) > LIM ? 'exit is over the limit on both days' : `${f(T.hotC)} °C day’s exit is over ${f(T.limC)} °C`}. Use less work.`; }
       requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
     };
@@ -6470,7 +6616,7 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();
 </script>
-<script data-src="docs/lessons/player/unit.js">
+<script data-src="kit/lesson/unit.js">
 /* Jet Engine Academy · unit page shell, the "Stage" page (kit/DESIGN.md §13; plan finish-2026-12-20, lane P2).
    tools/build-units.mjs builds each unit, modules/NN-name/lessons/<unit>/, into one self-contained page,
    modules/NN-name/units/<unit>.html, and puts this file at the end of its <body>, after the unit's own markup and script.
@@ -6643,10 +6789,19 @@ if (!storageOK) notice('sheet', 'storage', 'Your progress can’t be saved in th
 /* ---------- the stage: what it shows on each route ---------- */
 const fig = $('#u-fig'), ws = $('#u-ws'), cap = $('#u-stagecap');
 const hookSVG = L && L.steps && L.steps.find(b => b.pic) ? L.steps.find(b => b.pic).pic : '';
+/* the stage's copy of a picture has ids of its own. Two copies are in the page at once (the home's or a part's here, the Watch's
+   in #u-ws, a live model's in the sheet), and url(#id) takes the first in the page even when that one is hidden: a hidden
+   arrowhead, gradient or clip draws nothing. Written into the text, so attributes, links, ARIA and the picture's <style> agree */
+const ownIds = t => { t = String(t || ''); const ids = new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])), own = i => (ids.has(i) ? 'fig-' + i : i); if (!ids.size) return t;
+  return t.replace(/(\sid=")([^"]+)/g, (m, a, i) => a + own(i)).replace(/(url\((?:&quot;|["'])?#)([^)"'&]+)/g, (m, a, i) => a + own(i)).replace(/(href="#)([^"]+)/g, (m, a, i) => a + own(i))
+    .replace(/(\saria-(?:labelledby|describedby|controls)=")([^"]*)/g, (m, a, l) => a + l.split(/\s+/).map(own).join(' '))
+    .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))
+      /* a rule that names an id holds for this copy alone: a picture's <style> reaches the whole page, and the Watch's own copy of it, hidden, would point this one at a gradient that is not drawn */
+      .replace(/([^{};]+)(\{[^{}]*url\(["']?#fig-[^{}]*\})/g, (r, sel, d) => sel.split(',').map(x => '.u-fig ' + x.trim()).join(',') + d)); };
 function showFigure(svgText, label) {
   fig.hidden = false; ws.hidden = true;
   if (fig.dataset.src !== svgText) {
-    fig.innerHTML = svgText || ''; fig.dataset.src = svgText || '';
+    fig.innerHTML = ownIds(svgText); fig.dataset.src = svgText || '';
     const svg = $('svg', fig);
     if (svg) $$('[data-at]', svg).forEach(e => e.classList.add('at'));
   }
@@ -6719,7 +6874,7 @@ function modelFrame(el) {
   const M = el.model; if (!M) return null; const key = fig.clientWidth + 'x' + fig.clientHeight; if (M.key === key) return M.vb;
   let vb = null; const N = 6;
   for (let pass = 0; pass < 2; pass++) { let u = null;
-    for (let i = 0; i <= N; i++) { fig.innerHTML = M.at(M.min + (M.max - M.min) * i / N); const svg = $('svg', fig); if (!svg) return null; onStage(svg); dressTri(svg); if (vb) svg.setAttribute('viewBox', vb); floorText(); const b = svg.getBBox();
+    for (let i = 0; i <= N; i++) { fig.innerHTML = ownIds(M.at(M.min + (M.max - M.min) * i / N)); const svg = $('svg', fig); if (!svg) return null; onStage(svg); dressTri(svg); if (vb) svg.setAttribute('viewBox', vb); floorText(); const b = svg.getBBox();
       u = u ? [Math.min(u[0], b.x), Math.min(u[1], b.y), Math.max(u[2], b.x + b.width), Math.max(u[3], b.y + b.height)] : [b.x, b.y, b.x + b.width, b.y + b.height]; }
     vb = [u[0] - 8, u[1] - 8, u[2] - u[0] + 16, u[3] - u[1] + 16].map(v => v.toFixed(1)).join(' '); }
   M.key = key; M.vb = vb; return vb;
@@ -6736,12 +6891,14 @@ function mirror(k) {
     const el = $$('.dpic, .item .pic', part).find(e => $('svg', e) && (!e.closest('[hidden]') || (k === 'do' && e.matches('.dpic'))));
     body.classList.toggle('u-model', !!el && k === 'do');
     if (el !== mirrorFrom) { if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = el || null; if (el) el.classList.add('u-mirrored'); }
-    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.classList.toggle('dpic', k === 'do'); const vb = k === 'do' && fig.clientWidth ? modelFrame(el) : null; fig.innerHTML = el.innerHTML; $$('[id]', fig).filter(e => !e.closest('defs')).forEach(e => e.removeAttribute('id')); const svg = $('svg', fig);   // a copy brings no second #track (the player's bar) into the page if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
+    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.classList.toggle('dpic', k === 'do'); const vb = k === 'do' && fig.clientWidth ? modelFrame(el) : null; fig.innerHTML = ownIds(el.innerHTML); $$('[id]', fig).filter(e => !e.closest('defs')).forEach(e => e.removeAttribute('id')); const svg = $('svg', fig);   /* a copy brings no second #track (the player's bar) into the page */ if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
       if (svg) onStage(svg);
       dressTri(svg); if (svg && vb) svg.setAttribute('viewBox', vb); floorText();   // at once: the labels never show a frame at another size or place
       cap.textContent = k === 'do' ? (($('.sum', part) || {}).textContent || (svg && svg.getAttribute('aria-label')) || 'The live model.') : (svg && svg.getAttribute('aria-label')) || ''; }
+    else if (k === 'practise' && ($('.item', part) || {}).stagePic) showFigure($('.item', part).stagePic);   // the problem's own picture (skill.stage)
     else if (k === 'practise' && practiseTri()) showFigure(triSVG);
     else showFigure(hookSVG);
+    ownPic = fig.dataset.src !== hookSVG; fitSheet();
   };
   mirrorObs = new MutationObserver(() => requestAnimationFrame(sync));
   mirrorObs.observe(part, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
@@ -7081,6 +7238,7 @@ function apply(fromNav) {
      in its answer box on the next frame), so the learner starts at the top of the part */
   scroller.scrollTop = 0;
   const top = () => { scroller.scrollTop = 0; if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
+    if ((r === 'practise' || r === 'review') && P.toQuestion(SEC[r])) return;   // a short window opens at the question
     if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); } };
   top(); requestAnimationFrame(() => requestAnimationFrame(() => { if (current === r) top(); }));
   if (r === 'watch') { maybeResume(); }
@@ -7088,7 +7246,8 @@ function apply(fromNav) {
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
     if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
   current = r; lastStatus = s;
-  if (phone() && fromNav && snap === 'peek') setSnap('half', true);
+  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet
+  fitSheet();   // at once: a new part is there from the first frame, never a slide
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
@@ -7102,7 +7261,8 @@ if (holder.review) {
     const meta = $('.item .meta', part), k = meta && /Check (\d+) of/.exec(meta.textContent), id = k && (U.pre || [])[+k[1] - 1], sk = id && SKD[id];
     $$('.item .fb.bad', part).forEach(fb => { if (!sk || !sk.back || $('.u-teach', fb)) return;
       const p = D.createElement('span'); p.className = 'u-teach'; p.innerHTML = ` Taught in unit ${esc(sk.unit || id.split('.')[0])}: <a href="${esc(sk.back)}">${esc(sk.title)}</a>.`; fb.appendChild(p);
-      requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' })); });   // the link too is in view
+      requestAnimationFrame(() => { const f = $('form.final', fb.closest('.item')), S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), t = (f || fb).getBoundingClientRect(), dy = Math.min(Math.max(0, r.bottom - S.bottom + 16), t.top - S.top - seg.offsetHeight - 12);
+        if (r.bottom > S.bottom - 16 || t.top < S.top + seg.offsetHeight) scroller.scrollBy({ top: dy, behavior: 'auto' }); }); });   // the link too is in view, and the answer box with it
     const dn = $('.doneall', part);
     if (dn && !$('.btn.primary', dn)) { const s = status(), nx = PARTS.find(x => x !== 'review' && !s.done[x]);
       const p = D.createElement('p'); p.innerHTML = nx ? `<a class="btn primary" href="#${nx}">Continue: ${NAMES[nx]}</a>` : `<a class="btn primary" href="#">Back to the unit</a>`; dn.appendChild(p); }
@@ -7122,7 +7282,7 @@ if (holder.do) {
   holder.do.addEventListener('submit', e => { const f = e.target; setTimeout(() => {
     if (f.matches('.predict')) { const m = f.nextElementSibling, i = $('input', f); if (m && m.matches('.fbp') && m.textContent.trim() && i && !i.disabled) { m.scrollIntoView({ block: 'end' }); scroller.scrollBy(0, 16); } return; }   // a prediction it could not take: the reason comes into view under the answer row
     const fb = own(f), i = $('input', f); if (!fb || !i) return;
-    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
+    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); i.select(); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
   const look = () => $$('.item.design .fb', holder.do).forEach(fb => { const t = fb.textContent.trim(), ok = fb.classList.contains('good'); if (ok && !fb.classList.contains('ok')) fb.classList.add('ok'); fb.classList.toggle('u-own', /^[✓✗≈]/.test(t)); });
   new MutationObserver(look).observe(holder.do, { subtree: true, childList: true });
 }
@@ -7154,7 +7314,7 @@ function peekBar() {
 }
 new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
-let snap = 'half', cycleUp = true;
+let snap = 'half', cycleUp = true, openSnap = false, ownPic = false;
 /* one sheet, moved by transform alone, never two (§5). Rising: it takes its new height at once and slides up over the
    picture. Falling: it keeps its height and its content while it slides down, and takes the new height when it is there.
    The stage keeps its half-height picture under a full sheet, so nothing behind the sheet blinks out or redraws; between
@@ -7175,23 +7335,57 @@ function setSnap(v, glide) {
   const a = snapAnim = sheet.animate([{ transform: `translateY(${down ? 0 : h1 - cur}px)` }, { transform: `translateY(${down ? cur - h1 : 0}px)` }], { duration: t, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'u-snap', fill: 'both' });
   a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); };
 }
-const vh = () => innerHeight;
+/* the room there is: the window, less an on-screen keyboard that lies over the page (iPhone, and Android by default) */
+const vv = window.visualViewport;
+const kb = () => !!vv && phone() && Math.abs(vv.scale - 1) < .05 && innerHeight - vv.height > 120;
+const vh = () => (kb() ? vv.height + Math.min(vv.offsetTop, barH()) : innerHeight);
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
-const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(vh() * 0.5) : Math.round(vh() - barH());
-$('#u-handle').onclick = () => { const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
+const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
+$('#u-handle').onclick = () => { openSnap = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 /* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
   hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);   // a mouse drag ends in a click, a touch drag does not: the mark goes with the next press
   hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
   hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
-  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return;
+  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return; openSnap = false;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
     setSnap(pick, true); };
   hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
-addEventListener('resize', () => setSnap(snap));
-setSnap('half');
+/* Practise and Review on a phone open so the question can be read: under a small picture when the problem has one of its own,
+   else (the unit's hook, or no room for both) at full height. The handle still sets any height, until the next part opens */
+const PICH = () => Math.round(Math.min(180, vh() * .2));
+const work = () => { const r = current || route(); return r === 'practise' || r === 'review'; };
+const small = () => work() && ownPic && !tight && !kb();
+/* a picture whose labels would touch its lines in that strip (m1's angles) is not shown there: the sheet opens at full height, and
+   the handle brings the picture at half the window. Measured on the page in the strip's size, once for each picture and window */
+let tight = false, tightKey = '';
+function touches(svg) {
+  const T = $$('text', svg).filter(t => t.textContent.trim() && !t.closest('defs') && seen(t)).map(t => { const r = t.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + r.height * .18, b: r.bottom - r.height * .18 }; });
+  return $$('line,path,polyline', svg).some(e => { if (e.closest('defs') || getComputedStyle(e).stroke === 'none' || !seen(e)) return false; const n = e.getTotalLength(), m = e.getScreenCTM(); if (!m) return false;
+    for (let d = 0; d <= n; d += Math.max(.5, n / 200)) { const p = e.getPointAtLength(d).matrixTransform(m); if (T.some(t => p.x > t.l && p.x < t.r && p.y > t.t && p.y < t.b)) return true; } return false; });
+}
+function fitPicture() {
+  if (!phone() || !work() || !ownPic || kb() || vh() < 600) { if (!ownPic) { tight = false; tightKey = ''; } return; }
+  const svg = $('svg', fig); if (!svg) return; const key = [svg.getAttribute('aria-label'), svg.textContent, innerWidth, innerHeight, D.fonts ? D.fonts.status : ''].join('|'); if (key === tightKey) return; tightKey = key;
+  const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
+}
+if (D.fonts) D.fonts.ready.then(() => fitSheet());   // the labels' widths change with the page's fonts
+function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
+/* the keyboard: the sheet fills what is left above it and the box being typed in stays in view; when it goes, so does this */
+let hadKb = false;
+function onRoom() {
+  root.classList.toggle('u-short', vh() <= 520); const k = kb();
+  sheet.style.bottom = k ? Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px' : '';
+  if (k) { root.style.setProperty('--u-sheet-h', snapPx('full') + 'px'); sheet.style.borderRadius = '0';
+    const i = D.activeElement, row = i && i.matches('input') && sheet.contains(i) && (i.closest('li.blank') || i.closest('form') || i); if (row) { const S = scroller.getBoundingClientRect(), b = row.getBoundingClientRect(), it = i.closest('.item'), q = it && $(':scope > .ctx', it), lo = S.top + (seg.hidden ? 0 : seg.offsetHeight) + 8, over = b.bottom - S.bottom + 12;
+      const dy = q ? Math.max(over, q.getBoundingClientRect().top - lo) : over; if (over > 0 || (q && q.getBoundingClientRect().top < lo && b.bottom - (q.getBoundingClientRect().top - lo) < S.bottom)) scroller.scrollBy({ top: dy, behavior: 'auto' }); } }   // the whole question too when both fit
+  else { sheet.style.borderRadius = ''; if (hadKb) setSnap(snap); }
+  hadKb = k; }
+if (vv) { vv.addEventListener('resize', onRoom); vv.addEventListener('scroll', () => { if (hadKb || kb()) onRoom(); }); }
+addEventListener('resize', () => { onRoom(); setSnap(snap); fitSheet(); });
+onRoom(); setSnap('half'); fitSheet();
 
 /* ---------- the unit-id contract ---------- */
 window.JetUnit = Object.freeze({ id: U.id, path: U.path, module: U.module.key, concept: U.concept ? U.concept.id : null, parts: () => PARTS.slice(), status });

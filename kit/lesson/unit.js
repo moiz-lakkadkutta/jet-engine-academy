@@ -170,10 +170,19 @@ if (!storageOK) notice('sheet', 'storage', 'Your progress can’t be saved in th
 /* ---------- the stage: what it shows on each route ---------- */
 const fig = $('#u-fig'), ws = $('#u-ws'), cap = $('#u-stagecap');
 const hookSVG = L && L.steps && L.steps.find(b => b.pic) ? L.steps.find(b => b.pic).pic : '';
+/* the stage's copy of a picture has ids of its own. Two copies are in the page at once (the home's or a part's here, the Watch's
+   in #u-ws, a live model's in the sheet), and url(#id) takes the first in the page even when that one is hidden: a hidden
+   arrowhead, gradient or clip draws nothing. Written into the text, so attributes, links, ARIA and the picture's <style> agree */
+const ownIds = t => { t = String(t || ''); const ids = new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])), own = i => (ids.has(i) ? 'fig-' + i : i); if (!ids.size) return t;
+  return t.replace(/(\sid=")([^"]+)/g, (m, a, i) => a + own(i)).replace(/(url\((?:&quot;|["'])?#)([^)"'&]+)/g, (m, a, i) => a + own(i)).replace(/(href="#)([^"]+)/g, (m, a, i) => a + own(i))
+    .replace(/(\saria-(?:labelledby|describedby|controls)=")([^"]*)/g, (m, a, l) => a + l.split(/\s+/).map(own).join(' '))
+    .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))
+      /* a rule that names an id holds for this copy alone: a picture's <style> reaches the whole page, and the Watch's own copy of it, hidden, would point this one at a gradient that is not drawn */
+      .replace(/([^{};]+)(\{[^{}]*url\(["']?#fig-[^{}]*\})/g, (r, sel, d) => sel.split(',').map(x => '.u-fig ' + x.trim()).join(',') + d)); };
 function showFigure(svgText, label) {
   fig.hidden = false; ws.hidden = true;
   if (fig.dataset.src !== svgText) {
-    fig.innerHTML = svgText || ''; fig.dataset.src = svgText || '';
+    fig.innerHTML = ownIds(svgText); fig.dataset.src = svgText || '';
     const svg = $('svg', fig);
     if (svg) $$('[data-at]', svg).forEach(e => e.classList.add('at'));
   }
@@ -246,7 +255,7 @@ function modelFrame(el) {
   const M = el.model; if (!M) return null; const key = fig.clientWidth + 'x' + fig.clientHeight; if (M.key === key) return M.vb;
   let vb = null; const N = 6;
   for (let pass = 0; pass < 2; pass++) { let u = null;
-    for (let i = 0; i <= N; i++) { fig.innerHTML = M.at(M.min + (M.max - M.min) * i / N); const svg = $('svg', fig); if (!svg) return null; onStage(svg); dressTri(svg); if (vb) svg.setAttribute('viewBox', vb); floorText(); const b = svg.getBBox();
+    for (let i = 0; i <= N; i++) { fig.innerHTML = ownIds(M.at(M.min + (M.max - M.min) * i / N)); const svg = $('svg', fig); if (!svg) return null; onStage(svg); dressTri(svg); if (vb) svg.setAttribute('viewBox', vb); floorText(); const b = svg.getBBox();
       u = u ? [Math.min(u[0], b.x), Math.min(u[1], b.y), Math.max(u[2], b.x + b.width), Math.max(u[3], b.y + b.height)] : [b.x, b.y, b.x + b.width, b.y + b.height]; }
     vb = [u[0] - 8, u[1] - 8, u[2] - u[0] + 16, u[3] - u[1] + 16].map(v => v.toFixed(1)).join(' '); }
   M.key = key; M.vb = vb; return vb;
@@ -263,12 +272,14 @@ function mirror(k) {
     const el = $$('.dpic, .item .pic', part).find(e => $('svg', e) && (!e.closest('[hidden]') || (k === 'do' && e.matches('.dpic'))));
     body.classList.toggle('u-model', !!el && k === 'do');
     if (el !== mirrorFrom) { if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = el || null; if (el) el.classList.add('u-mirrored'); }
-    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.classList.toggle('dpic', k === 'do'); const vb = k === 'do' && fig.clientWidth ? modelFrame(el) : null; fig.innerHTML = el.innerHTML; $$('[id]', fig).filter(e => !e.closest('defs')).forEach(e => e.removeAttribute('id')); const svg = $('svg', fig);   // a copy brings no second #track (the player's bar) into the page if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
+    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.classList.toggle('dpic', k === 'do'); const vb = k === 'do' && fig.clientWidth ? modelFrame(el) : null; fig.innerHTML = ownIds(el.innerHTML); $$('[id]', fig).filter(e => !e.closest('defs')).forEach(e => e.removeAttribute('id')); const svg = $('svg', fig);   /* a copy brings no second #track (the player's bar) into the page */ if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
       if (svg) onStage(svg);
       dressTri(svg); if (svg && vb) svg.setAttribute('viewBox', vb); floorText();   // at once: the labels never show a frame at another size or place
       cap.textContent = k === 'do' ? (($('.sum', part) || {}).textContent || (svg && svg.getAttribute('aria-label')) || 'The live model.') : (svg && svg.getAttribute('aria-label')) || ''; }
+    else if (k === 'practise' && ($('.item', part) || {}).stagePic) showFigure($('.item', part).stagePic);   // the problem's own picture (skill.stage)
     else if (k === 'practise' && practiseTri()) showFigure(triSVG);
     else showFigure(hookSVG);
+    ownPic = fig.dataset.src !== hookSVG; fitSheet();
   };
   mirrorObs = new MutationObserver(() => requestAnimationFrame(sync));
   mirrorObs.observe(part, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
@@ -608,6 +619,7 @@ function apply(fromNav) {
      in its answer box on the next frame), so the learner starts at the top of the part */
   scroller.scrollTop = 0;
   const top = () => { scroller.scrollTop = 0; if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
+    if ((r === 'practise' || r === 'review') && P.toQuestion(SEC[r])) return;   // a short window opens at the question
     if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); } };
   top(); requestAnimationFrame(() => requestAnimationFrame(() => { if (current === r) top(); }));
   if (r === 'watch') { maybeResume(); }
@@ -615,7 +627,8 @@ function apply(fromNav) {
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
     if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
   current = r; lastStatus = s;
-  if (phone() && fromNav && snap === 'peek') setSnap('half', true);
+  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet
+  fitSheet();   // at once: a new part is there from the first frame, never a slide
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
@@ -629,7 +642,8 @@ if (holder.review) {
     const meta = $('.item .meta', part), k = meta && /Check (\d+) of/.exec(meta.textContent), id = k && (U.pre || [])[+k[1] - 1], sk = id && SKD[id];
     $$('.item .fb.bad', part).forEach(fb => { if (!sk || !sk.back || $('.u-teach', fb)) return;
       const p = D.createElement('span'); p.className = 'u-teach'; p.innerHTML = ` Taught in unit ${esc(sk.unit || id.split('.')[0])}: <a href="${esc(sk.back)}">${esc(sk.title)}</a>.`; fb.appendChild(p);
-      requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' })); });   // the link too is in view
+      requestAnimationFrame(() => { const f = $('form.final', fb.closest('.item')), S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), t = (f || fb).getBoundingClientRect(), dy = Math.min(Math.max(0, r.bottom - S.bottom + 16), t.top - S.top - seg.offsetHeight - 12);
+        if (r.bottom > S.bottom - 16 || t.top < S.top + seg.offsetHeight) scroller.scrollBy({ top: dy, behavior: 'auto' }); }); });   // the link too is in view, and the answer box with it
     const dn = $('.doneall', part);
     if (dn && !$('.btn.primary', dn)) { const s = status(), nx = PARTS.find(x => x !== 'review' && !s.done[x]);
       const p = D.createElement('p'); p.innerHTML = nx ? `<a class="btn primary" href="#${nx}">Continue: ${NAMES[nx]}</a>` : `<a class="btn primary" href="#">Back to the unit</a>`; dn.appendChild(p); }
@@ -649,7 +663,7 @@ if (holder.do) {
   holder.do.addEventListener('submit', e => { const f = e.target; setTimeout(() => {
     if (f.matches('.predict')) { const m = f.nextElementSibling, i = $('input', f); if (m && m.matches('.fbp') && m.textContent.trim() && i && !i.disabled) { m.scrollIntoView({ block: 'end' }); scroller.scrollBy(0, 16); } return; }   // a prediction it could not take: the reason comes into view under the answer row
     const fb = own(f), i = $('input', f); if (!fb || !i) return;
-    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
+    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); i.select(); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
   const look = () => $$('.item.design .fb', holder.do).forEach(fb => { const t = fb.textContent.trim(), ok = fb.classList.contains('good'); if (ok && !fb.classList.contains('ok')) fb.classList.add('ok'); fb.classList.toggle('u-own', /^[✓✗≈]/.test(t)); });
   new MutationObserver(look).observe(holder.do, { subtree: true, childList: true });
 }
@@ -681,7 +695,7 @@ function peekBar() {
 }
 new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
-let snap = 'half', cycleUp = true;
+let snap = 'half', cycleUp = true, openSnap = false, ownPic = false;
 /* one sheet, moved by transform alone, never two (§5). Rising: it takes its new height at once and slides up over the
    picture. Falling: it keeps its height and its content while it slides down, and takes the new height when it is there.
    The stage keeps its half-height picture under a full sheet, so nothing behind the sheet blinks out or redraws; between
@@ -702,23 +716,57 @@ function setSnap(v, glide) {
   const a = snapAnim = sheet.animate([{ transform: `translateY(${down ? 0 : h1 - cur}px)` }, { transform: `translateY(${down ? cur - h1 : 0}px)` }], { duration: t, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'u-snap', fill: 'both' });
   a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); };
 }
-const vh = () => innerHeight;
+/* the room there is: the window, less an on-screen keyboard that lies over the page (iPhone, and Android by default) */
+const vv = window.visualViewport;
+const kb = () => !!vv && phone() && Math.abs(vv.scale - 1) < .05 && innerHeight - vv.height > 120;
+const vh = () => (kb() ? vv.height + Math.min(vv.offsetTop, barH()) : innerHeight);
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
-const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(vh() * 0.5) : Math.round(vh() - barH());
-$('#u-handle').onclick = () => { const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
+const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
+$('#u-handle').onclick = () => { openSnap = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 /* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
   hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);   // a mouse drag ends in a click, a touch drag does not: the mark goes with the next press
   hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
   hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
-  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return;
+  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return; openSnap = false;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
     setSnap(pick, true); };
   hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
-addEventListener('resize', () => setSnap(snap));
-setSnap('half');
+/* Practise and Review on a phone open so the question can be read: under a small picture when the problem has one of its own,
+   else (the unit's hook, or no room for both) at full height. The handle still sets any height, until the next part opens */
+const PICH = () => Math.round(Math.min(180, vh() * .2));
+const work = () => { const r = current || route(); return r === 'practise' || r === 'review'; };
+const small = () => work() && ownPic && !tight && !kb();
+/* a picture whose labels would touch its lines in that strip (m1's angles) is not shown there: the sheet opens at full height, and
+   the handle brings the picture at half the window. Measured on the page in the strip's size, once for each picture and window */
+let tight = false, tightKey = '';
+function touches(svg) {
+  const T = $$('text', svg).filter(t => t.textContent.trim() && !t.closest('defs') && seen(t)).map(t => { const r = t.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + r.height * .18, b: r.bottom - r.height * .18 }; });
+  return $$('line,path,polyline', svg).some(e => { if (e.closest('defs') || getComputedStyle(e).stroke === 'none' || !seen(e)) return false; const n = e.getTotalLength(), m = e.getScreenCTM(); if (!m) return false;
+    for (let d = 0; d <= n; d += Math.max(.5, n / 200)) { const p = e.getPointAtLength(d).matrixTransform(m); if (T.some(t => p.x > t.l && p.x < t.r && p.y > t.t && p.y < t.b)) return true; } return false; });
+}
+function fitPicture() {
+  if (!phone() || !work() || !ownPic || kb() || vh() < 600) { if (!ownPic) { tight = false; tightKey = ''; } return; }
+  const svg = $('svg', fig); if (!svg) return; const key = [svg.getAttribute('aria-label'), svg.textContent, innerWidth, innerHeight, D.fonts ? D.fonts.status : ''].join('|'); if (key === tightKey) return; tightKey = key;
+  const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
+}
+if (D.fonts) D.fonts.ready.then(() => fitSheet());   // the labels' widths change with the page's fonts
+function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
+/* the keyboard: the sheet fills what is left above it and the box being typed in stays in view; when it goes, so does this */
+let hadKb = false;
+function onRoom() {
+  root.classList.toggle('u-short', vh() <= 520); const k = kb();
+  sheet.style.bottom = k ? Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px' : '';
+  if (k) { root.style.setProperty('--u-sheet-h', snapPx('full') + 'px'); sheet.style.borderRadius = '0';
+    const i = D.activeElement, row = i && i.matches('input') && sheet.contains(i) && (i.closest('li.blank') || i.closest('form') || i); if (row) { const S = scroller.getBoundingClientRect(), b = row.getBoundingClientRect(), it = i.closest('.item'), q = it && $(':scope > .ctx', it), lo = S.top + (seg.hidden ? 0 : seg.offsetHeight) + 8, over = b.bottom - S.bottom + 12;
+      const dy = q ? Math.max(over, q.getBoundingClientRect().top - lo) : over; if (over > 0 || (q && q.getBoundingClientRect().top < lo && b.bottom - (q.getBoundingClientRect().top - lo) < S.bottom)) scroller.scrollBy({ top: dy, behavior: 'auto' }); } }   // the whole question too when both fit
+  else { sheet.style.borderRadius = ''; if (hadKb) setSnap(snap); }
+  hadKb = k; }
+if (vv) { vv.addEventListener('resize', onRoom); vv.addEventListener('scroll', () => { if (hadKb || kb()) onRoom(); }); }
+addEventListener('resize', () => { onRoom(); setSnap(snap); fitSheet(); });
+onRoom(); setSnap('half'); fitSheet();
 
 /* ---------- the unit-id contract ---------- */
 window.JetUnit = Object.freeze({ id: U.id, path: U.path, module: U.module.key, concept: U.concept ? U.concept.id : null, parts: () => PARTS.slice(), status });

@@ -1,5 +1,5 @@
 /* Jet Engine Academy · unit t1 skills (plan v2 §3): the first law for a flowing gas.
-   Loaded after the runtime, docs/lessons/player/skills-runtime.js, which documents the problem format and the rules.
+   Loaded after the runtime, kit/lesson/skills-runtime.js, which documents the problem format and the rules.
    Skill ids are frozen once learners have progress on them: a renamed id needs an entry in the migration map.
    Every problem is steady flow: one kilogram through a machine, w = cp ΔT (no heat through the casing) unless the problem
    says otherwise. Air uses the course's cold-air cp (JetRef const.cp_cold); other gases give their own cp. */
@@ -93,7 +93,7 @@ S['t1.dT'] = {
     return { ctx, givens: [['work', w, 'kJ/kg'], ['in', Tin, u], ['cp', c, 'J/(kg·K)']],
       steps: [{ label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w)} × 1,000 J/kJ ÷ ${sig(c, 5)} J/(kg·K)`, v: dT, unit: 'K', tol: tc(dT), traps: [[w / c, 'Convert the work to J/kg first (× 1,000).'], ...(gas ? [] : [[w, CP1]])] },
               { label: 'Exit temperature', show: `${sig(Tin)} ${u} + ${sig(dT)} K`, v: Tout, unit: u, tol: tc(Tout), ...(gas ? {} : { traps: [[Tin + w, 'That adds the work’s number, as if cp were 1. Add the rise from the box above.']] }) }],
-      ask: 'Exit temperature', ans: Tout, unit: u, tol: rel(Tout, 0.0015), traps,
+      ask: 'Exit temperature', ans: Tout, unit: u, tol: rel(Tout, k === 'turbo' ? 0.0025 : 0.0015), traps,   // turbo: room for a rise kept to 4 figures; the cp = 1 slip is 0.4 % off
       hints: ['First law, no heat: w = cp × ΔT, so ΔT = w ÷ cp.', 'Use the work in J/kg. Then add the rise to the inlet temperature (a rise in K is the same in °C).'],
       sense: core ? 'About 1 K of rise for each kJ/kg of work: an airliner’s core compressor delivers air at roughly 750 to 970 K.' : gas ? 'Natural gas has about twice air’s cp, so the same work warms it about half as much.' : 'A hard-working turbocharger’s air reaches about 170 to 280 °C, which is why engines have intercoolers.' };
   }
@@ -166,7 +166,7 @@ S['t1.sfee'] = {
     return { ctx: `Hot gas enters a turbine at ${sig(Tin)} K. The turbine takes ${sig(w)} kJ of work out of each kilogram, with no heat loss. For the hot gas, cp = ${sig(CPH)} J/(kg·K). Exit temperature, in K?`,
       givens: [['in', Tin, 'K'], ['work out', w, 'kJ/kg'], ['cp (hot gas)', CPH, 'J/(kg·K)']],
       steps: [{ label: 'Temperature fall', show: `ΔT = ${sig(w)} × 1,000 ÷ ${sig(CPH)}`, v: w * 1000 / CPH, unit: 'K', traps: [[w, 'You used cp = 1 kJ/(kg·K). Hot gas has the larger cp given.'], [w * 1000 / cp, 'That used cold air’s cp. Use the hot-gas cp given.']] }, { label: 'Exit', show: `${sig(Tin)} − ${sig(w * 1000 / CPH)}`, v: Tout, unit: 'K' }],
-      ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.003),
+      ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.008),   // room for a fall rounded to 3 figures; the nearest slip (cp = 1) is over 2 % off
       traps: [[Tin + w * 1000 / CPH, 'Work leaves the gas in a turbine: the temperature falls.'], [Tin - w * 1000 / cp, 'That used cold air’s cp. Hot combustion gas has the larger cp given.'], [w * 1000 / CPH, 'That is the temperature fall. Subtract it from the inlet temperature.']],
       hints: ['A turbine is a compressor run backwards: work comes out, so h₂ = h₁ − w.', 'ΔT = w ÷ cp with the hot-gas cp, then subtract.'], sense: 'Each turbine takes a few hundred kelvin out of the gas: that fall in temperature is the shaft’s work.' };
   }
@@ -213,5 +213,19 @@ S['t1.derive'] = {
   }
 };
 
+/* where rounding on the way costs marks, the problem says so before the first answer (owner's wording, 2026-12-22) */
+for (const id of ['t1.work', 't1.dT', 't1.power', 't1.sfee']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
+
 K.add(S);
+/* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the
+   problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
+   a free note and a named slip always come first. */
+const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
+const soft = (vs, ans, tol) => [...new Set(vs.flatMap(v => [v, f(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
+/* only where it helps: in t1.work, t1.dT, t1.power and the other t1.sfee types a rounded value is right, or a slip fits it too */
+const WAYS = { 't1.sfee:0': ([T, d, c]) => [Math.sqrt(2 * f(c * d)), Math.sqrt(f(2 * c * d)), Math.sqrt(2000 * (f(c * T / 1000) - f(c * (T - d) / 1000))), f(Math.sqrt(2 * c)) * Math.sqrt(d)] };
+for (const id of new Set(Object.keys(WAYS).map(v => v.split(':')[0]))) { const s = window.JetSkills[id], gen = s.gen; s.gen = (r, o) => { const p = gen(r, o), way = WAYS[p.variant] || WAYS[id]; if (way) p.traps = [...p.traps, ...soft(way(p.givens.map(g => g[1]), p), p.ans, p.tol)]; return p; }; }
+/* the problem's machine for a unit page's stage (practice.js skill.stage; drawn in pics/do.js), read from the problem's own words */
+const machine = P => { const c = P.ctx; return /nozzle/i.test(c) ? 'noz' : /heater|dryer/i.test(c) ? 'heat' : /enters a turbine|^A turbine/i.test(c) ? 'turb' : /casing loses|cooled compressor/i.test(c) ? 'cooled' : 'comp'; };
+for (const id of Object.keys(S)) if (/^t1\./.test(id)) S[id].stage = P => (window.T1P && window.T1P.flowPic ? window.T1P.flowPic(machine(P)) : '');
 })();

@@ -1,13 +1,13 @@
 /* Stored progress on the lesson pages (plan P2, hook 2): practice.js reads and writes through JetCourse.skills, so a unit's
    built page, its authored page, the review page and the hub all share one store.
-     node docs/lessons/player/test/progress.mjs <unit>        QA_VIEWPORT 390 | 1280 (default 1280)
+     node kit/lesson/test/progress.mjs <unit>        QA_VIEWPORT 390 | 1280 (default 1280)
    Checks: a learner with only the old jet-lessons-practice; another unit's skill (t1.dT) due; the hub's "N to review" equal
    to the number on the unit page, the authored page and the lessons list; reset; two tabs, a review answered in both
    among them; storage off.
    Last line: "progress <unit> @<vp>: N passed, M failed". */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..'), require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), require = createRequire(import.meta.url);
 const J = require(path.join(ROOT, 'kit/course/course.js')), F = require(path.join(ROOT, 'kit/course/fixtures/progress.js'));
 const { chromium } = await import(pathToFileURL(path.join(ROOT, 'tools/qa/node_modules/playwright/index.mjs')).href);
 const id = process.argv[2], W = process.env.QA_VIEWPORT === '390' ? 390 : 1280, tag = `${id} @${W}`;
@@ -81,6 +81,28 @@ try {
     await reply(p, first === 'right'); const one = (await stored(p)).skills[OWN]; await reply(t2, first !== 'right'); const two = (await stored(p)).skills[OWN];
     ok(one.mastered === (first === 'right') && two.mastered === one.mastered && two.box === one.box && two.due === one.due && two.tries === one.tries + 1, `two tabs: a review answered ${first} in one stands when the other, opened before it, answers too`, { one: [one.mastered, one.box, one.tries], two: [two.mastered, two.box, two.tries] });
     await t2.close(); }
+
+  /* 5a. "Reset my progress for all units" on the page: the second press of the same button never confirms it (Enter twice, a held
+     Enter, a double click), and leaving the button puts the question away. Only the separate confirm button resets */
+  for (const [page, what] of [[BUILT, 'the built page'], [AUTHORED, 'the authored page']]) {
+    await go(p, page); await p.evaluate(() => { let e = document.querySelector('#reset'); for (; e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true; });
+    const R = p.locator('#reset'), YES = p.locator('#reset-yes'), kept = async () => Object.keys((await stored(p)).skills).length > 0, word = (await R.innerText()).trim();
+    await R.focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
+    ok(await kept(), `${what}: Enter twice on the reset button keeps the progress`);
+    if (!(await kept())) continue;
+    ok(await YES.count() === 1 && await YES.isVisible() && await R.getAttribute('aria-expanded') === 'true' && await R.evaluate(e => e === document.activeElement), `${what}: a separate confirm button shows, and focus stays where it was`);
+    await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(50);
+    ok(await YES.count() === 0 && (await R.innerText()).trim() === word && await R.getAttribute('aria-expanded') === 'false', `${what}: leaving the button puts the confirm button away`);
+    await R.dblclick(); await p.waitForTimeout(250); ok(await kept(), `${what}: a double click keeps the progress`);
+    await p.evaluate(() => document.activeElement.blur()); ok(await YES.count() === 0, `${what}: the confirm button goes when focus goes`);
+  }
+  /* by keyboard, then (on a store filled again) by mouse: the confirm button does reset */
+  for (const how of ['keyboard', 'mouse']) {
+    await p.evaluate(([k, t]) => localStorage.setItem(k, t), [K.skills, JSON.stringify({ skills: { [OWN]: due }, done: {} })]); await go(p, BUILT);
+    await p.evaluate(() => { let e = document.querySelector('#reset'); for (; e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true; });
+    if (how === 'mouse') { await p.click('#reset'); await p.click('#reset-yes', { timeout: 2000 }).catch(() => {}); } else { await p.focus('#reset'); for (const k of ['Enter', 'Tab', 'Enter']) await p.keyboard.press(k); }
+    await p.waitForTimeout(400); st = await stored(p); ok(st && !Object.keys(st.skills).length, `the confirm button resets, by ${how}`, st && Object.keys(st.skills));
+  }
 
   /* 5. reset: everything goes, and the old store does not bring it back */
   await p.evaluate(() => JetPractice.reset());

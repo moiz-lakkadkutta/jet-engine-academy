@@ -73,10 +73,10 @@ P.full = P.svg(380, 276, 'The full energy books for one kilogram in steady flow:
    2: the air leaves much faster. The exit thermometer (colder) shows only once the question is answered. */
 P.nozzle = P.svg(380, 260, 'A nozzle: slow, warm air comes in; there is no shaft and no heater; the air leaves much faster. Is it warmer or colder?', `
   <g data-at="0"><path d="M50 50L300 95L300 165L50 210Z" class="ln" style="fill:var(--stage-raise,var(--tile))"/><line x1="4" y1="130" x2="44" y2="130" class="ln" marker-end="url(#t1ah)"/>
-    ${P.thermo(110, 175, 90, 340, { max: T.thWarm, ends: true })}<text x="50" y="250" class="lg">slow, warm</text></g>
+    ${P.thermo(74, 175, 90, 340, { max: T.thWarm, ends: true })}<text x="50" y="250" class="lg">slow, warm</text></g>
   <g data-at="1"><text x="110" y="34" class="k lg">no shaft · no heater</text></g>
   <g data-at="2"><line x1="304" y1="130" x2="376" y2="130" class="a spd" style="stroke-width:5" marker-end="url(#t1ah)"/><text x="250" y="250" class="lg">fast</text></g>
-  <g class="ans q1">${P.thermo(255, 160, 50, 305, { max: T.thWarm, ends: true })}<text x="300" y="250" class="lg">, colder</text></g>`,
+  <g class="ans q1">${P.thermo(188, 160, 50, 305, { max: T.thWarm, ends: true })}<text x="287" y="250" class="lg">, colder</text></g>`,
   { done: 'A nozzle: slow, warm air comes in; with no shaft and no heater, the air leaves much faster and colder. The enthalpy it gives up becomes speed.',
     css: `.spd{animation:t1spd .9s linear 6 both}@keyframes t1spd{from{transform:translateX(-6px)}to{transform:translateX(6px)}}.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}` });
 })();

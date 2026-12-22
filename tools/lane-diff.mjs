@@ -54,7 +54,7 @@ if (SELF_TEST) {
   t('deleted voice clip refused', codes([`D docs/lessons/voice/cache/${H}.json`]).includes('LANE_VOICE_CACHE'));
   t('odd file in the cache refused', codes(['A docs/lessons/voice/cache/notes.txt']).includes('LANE_OUTSIDE'));
   t('units/ output refused', codes([`A ${U}a.js`, 'M modules/05-turbomachinery/units/t1.html']).includes('LANE_UNITS_OUTPUT'));
-  t('shared runtime refused', codes([`A ${U}a.js`, 'M docs/lessons/player/player.js']).includes('LANE_OUTSIDE'));
+  t('shared runtime refused', codes([`A ${U}a.js`, 'M kit/lesson/player.js']).includes('LANE_OUTSIDE'));
   t('frozen skill ids refused', codes([`A ${U}a.js`, 'M docs/lessons/skill-ids.json']).includes('LANE_OUTSIDE'));
   t('kit refused', codes([`A ${U}a.js`, 'M kit/lesson/paths.js']).includes('LANE_OUTSIDE'));
   t('two unit folders refused', codes([`A ${U}a.js`, 'A modules/03-x/lessons/c1/a.js']).includes('LANE_TWO_UNITS'));

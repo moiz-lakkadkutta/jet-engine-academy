@@ -118,8 +118,8 @@ const HOOK = (o = {}) => {
   const fan = both('M', [84, 26], 'Q', [77, 52], [81, 76], 'L', [105, 76], 'Q', [103, 50], [100, 26], 'Z');
   const ogv = both('M', [OGV, lerp([[108, 45], [160, 55], [232, 55]], OGV) + .5], 'L', [OGV - 2, lerp(Rn, OGV) - .5], 'L', [OGV + 4, lerp(Rn, OGV) - .5], 'L', [OGV + 7, lerp([[108, 45], [160, 55], [232, 55]], OGV + 7) + .5], 'Z');
   const comb = [1, -1].map(s => `<rect x="207" y="${r1(s > 0 ? ax - 36.5 : ax + 25.5)}" width="21" height="11" rx="5.5" class="cb"/><ellipse cx="219" cy="${ax - s * 31}" rx="7" ry="2.6" class="fl"/>`).join('');
-  const blades = Array.from({ length: 18 }, (_, i) => { const y = ax - 100 + i * 11;   // they slide down 88 px a cycle, taken modulo their 11 px spacing, so none pokes far outside the fan (LP.crop fits the drawn box, clipped or not)
-    return `<line x1="74" y1="${y}" x2="110" y2="${y + 13}"/>`; }).join('');
+  const blades = Array.from({ length: 18 }, (_, i) => { const y = ax - 100 + i * 11;   // front edge low, rear edge high: moving down the page, they push the air back. They slide down 88 px a cycle, taken modulo their 11 px spacing, so none pokes far outside the fan (LP.crop fits the drawn box, clipped or not)
+    return `<line x1="74" y1="${y + 13}" x2="110" y2="${y}"/>`; }).join('');
   /* reduced motion: a speed streak behind every dot on the straight streamlines (in and out), and the fan tip's speed */
   const tail = (x, y, k) => `<line x1="${r1(x - 4 - k)}" y1="${r1(y)}" x2="${r1(x - 4)}" y2="${r1(y)}"/>`;
   const streaks = [1, -1].map(s => BYP.map(r => [1, 2, 3, 4].map(k => tail(4 + k * LAMB, ax - s * r, 6)).join('')
@@ -165,7 +165,8 @@ const HOOK = (o = {}) => {
   ${JP.counterCss({ prefix: 'hk', decimals: 1, unit: 'MW', sep: '\n  ' })}
   .hkcb{fill:var(--tri-2,var(--ink-2))}.hkcw{fill:var(--stage,var(--surface))}.hkwh{fill:var(--tri-1,var(--ink))}.hkbk{opacity:.3}.hook .cars.at>use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
   .hook .at text.q{animation:hkq 1.6s ease-in-out .2s 2}@keyframes hkq{50%{opacity:.35}}.hook .hkwf{display:none}
-  @media (min-width:1024px) and (min-height:521px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hkc{text-anchor:middle;translate:-89px 0}.hkmw{text-align:center}.hook .hknf{display:none}.hook .hkwf{display:inline}}${o.end ? END.css : ''}</style>
+  /* side by side needs the room in the picture's own column, not only in the window: at 540 px its 775 units still give 14 px labels */
+  .pic:has(.hook){container:hook-pic/inline-size}@media (min-width:1024px) and (min-height:521px){@container hook-pic (min-width:540px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hkc{text-anchor:middle;translate:-89px 0}.hkmw{text-align:center}.hook .hknf{display:none}.hook .hkwf{display:inline}}}${o.end ? END.css : ''}</style>
   <g class="hook">${o.end ? `<rect x="0" y="0" width="${END.W}" height="${END.H}" fill="none"/><g transform="${END.eng}">` : `<rect x="0" y="0" width="400" height="${H}" fill="none" class="hknf"/><rect x="0" y="0" width="${r1(PX + PW)}" height="${HW}" fill="none" class="hkwf"/>
   <text x="6" y="20" class="hd">ESN 011 · TAKE-OFF</text>`}
   <ellipse cx="200" cy="${ax}" rx="200" ry="120" fill="url(#hkglow)"/>
