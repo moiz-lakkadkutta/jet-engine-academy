@@ -8,6 +8,8 @@ const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, W =
 let pass = 0, fail = 0; const ok = (n, c, info = '') => { if (c) pass++; else { fail++; console.log(`FAIL ${n}${info ? ': ' + info : ''}`); } };
 const browser = await chromium.launch({ headless: true });
 const sentence = (page, n) => page.waitForFunction(n => [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on')) === n, n, { timeout: 20000 });
+/* on to step n; an unanswered question keeps Next on itself, so after a question the step is opened by the player */
+const fwd = (page, n) => asked.has(n - 1) ? page.evaluate(i => window.__lesson.go(i), n - 1) : page.click('#next'); const asked = new Set();
 try {
   /* (a) per step whose picture is new: play, and at each sentence the parts cued up to it are in, the later ones out */
   { const { page, ctx } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson);
@@ -30,7 +32,7 @@ try {
     })); }
 
   /* (l) question steps */
-  const asks = await (async () => { const { page, ctx } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson); const a = await page.evaluate(() => window.__lesson.B.map((b, i) => b.ask ? i + 1 : 0).filter(Boolean)); await ctx.close(); return a; })();
+  const asks = await (async () => { const { page, ctx } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson); const a = await page.evaluate(() => window.__lesson.B.map((b, i) => b.ask ? i + 1 : 0).filter(Boolean)); await ctx.close(); a.forEach(n => asked.add(n)); return a; })();
   const onScreen = page => page.evaluate(() => {
     const bar = document.querySelector('.controls').getBoundingClientRect().top, bad = [];
     const box = (sel, name) => { const e = document.querySelector(sel); if (!e || e.closest('[hidden], .off')) return; const r = e.getBoundingClientRect();
@@ -39,13 +41,13 @@ try {
   await Promise.all(asks.map(async n => {
     for (const how of ['next', 'open']) {
       const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${how === 'next' ? n - 1 : n}`), { height: 800 }); await page.waitForFunction(() => window.__lesson);
-      if (how === 'next') await page.click('#next');
+      if (how === 'next') await fwd(page, n);
       await page.waitForTimeout(1200);
       const bad = await onScreen(page);
       ok(`l: step ${n} at 1280×800 (${how}): picture, board and question on screen`, bad.length === 0, bad.join('; '));
       await ctx.close();
       const ph = await open(browser, BASE, W.replace('?mute', `?mute#step=${how === 'next' ? n - 1 : n}`), { width: 390, height: 844 }); await ph.page.waitForFunction(() => window.__lesson);
-      if (how === 'next') await ph.page.click('#next');
+      if (how === 'next') await fwd(ph.page, n);
       await ph.page.waitForTimeout(1200);
       const q = await ph.page.evaluate(() => { const r = document.querySelector('.ask h2').getBoundingClientRect(), bar = document.querySelector('.controls').getBoundingClientRect().top; return r.top >= 0 && r.bottom <= bar ? '' : `heading ${Math.round(r.top)}-${Math.round(r.bottom)}, bar ${Math.round(bar)}`; });
       ok(`l: step ${n} at 390 (${how}): the question heading on screen`, !q, q);
@@ -68,9 +70,9 @@ try {
     await ctx.close(); }
 
   /* (p) keyboard: Tab from the question reaches the answer (the guess, the formula and a number step) */
-  for (const [n, w] of [[2, 390], [4, 390], [6, 1280], [7, 390], [4, 1280]]) {
+  for (const [n, w] of [[2, 390], [3, 390], [6, 1280], [8, 390], [11, 1280]]) {
     const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${n - 1}`), { width: w, height: w < 1024 ? 844 : 800 }); await page.waitForFunction(() => window.__lesson);
-    await page.click('#next'); await page.waitForTimeout(1200); await page.focus('#askq');
+    await fwd(page, n); await page.waitForTimeout(1200); await page.focus('#askq');
     const seq = [];
     for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); seq.push(await page.evaluate(() => { const e = document.activeElement; return e.id === 'numIn' ? 'input' : e.matches('.ask form button[type=submit]') ? 'check' : e.matches('.ask .choices button') ? 'choice' + e.dataset.j : e.matches('.ask input') ? 'input' : e.id || e.tagName; })); }
     ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, n === 2 ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());

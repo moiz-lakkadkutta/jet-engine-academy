@@ -249,7 +249,7 @@
     explain: { q: `You went from ESN 011’s ${f(M.fs)} m/s down to ${ANS}, and the flight saves ${f(M.HERE.t - M.one(ANS).t, 1)} tonnes of fuel. What does that cost?`, ans: 1,
       choices: ['Less thrust from each engine', 'A bigger, heavier fan with more drag', 'A lower thermal efficiency'],
       whyNot: [`Every engine here makes ${f(M.F, 2)} kN. What changed to give the same thrust with less from each kilogram?`, '', `The thermal efficiency stayed at ${f(100 * A.ETA_TH)} % in this task. Look at the fan.`],
-      why: `The same thrust from less speed needs more air: ${f(M.one(ANS).w)} kg/s instead of ${f(M.W2)}, so the fan grows from ${f(M.D, 2)} m to ${f(M.one(ANS).d, 2)} m. A bigger fan and its casing are heavier and have more drag, so the aircraft needs a little more thrust. That takes back part of the saving, and at some size all of it. The engine must also fit under the wing. This simple model does not count weight or drag, so an engine maker does not just build the biggest fan.` },
+      why: `The same thrust from less speed needs more air: ${f(M.one(ANS).w)} kg/s instead of ${f(M.W2)}, so the fan grows from ${f(M.D, 2)} m to ${f(M.one(ANS).d, 2)} m. A bigger fan and its casing are heavier and have more drag, so the aircraft needs a little more thrust. That takes back part of the saving, and at some size all of it. The engine must also fit under the wing. The simple model leaves out weight and drag, so on its own it would always choose the biggest fan. An engine maker cannot.` },
     end: endHTML, done: () => P.mark('c4.design')
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();

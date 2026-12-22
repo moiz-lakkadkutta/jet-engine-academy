@@ -29,7 +29,7 @@ const draw = (r, key) => { const d = M[key], V = span(r, ...d.V, 1), Fs0 = span(
   const F = p4(W * Fs0 / 1000), C0 = (V + Fs0 / 2) / (th * H), wf = p4(C0 * F / 1000), C = p4(C0); return { ...d, key, V, Fs0: p4(Fs0), W, th, H, F, wf, C }; };
 const who = e => `${e.name} ${e.at}`;
 /* a true line about where this machine's TSFC sits */
-const place = { long: 'Large airliner engines at cruise read about 15 to 16.', single: 'Airliner engines at cruise read about 15 to 18.', biz: 'Small engines with less bypass air read higher than large airliner engines at cruise.', old: 'A turbojet sends all its air through the core and throws it hard, so it burns much more than a modern turbofan at the same speed.', fighter: 'Standing still, a large airliner engine reads about 8. A fighter’s engine throws less air, much harder.', stand: 'Standing still, a large airliner engine reads about 8. An old turbojet throws a little air very hard.', sst: 'It flies more than twice as fast as other airliners, and TSFC grows with flight speed.' };
+const place = { long: 'Airliner engines at cruise read about 14 to 19.', single: 'Airliner engines at cruise read about 14 to 19.', biz: 'Small engines with less bypass air read higher than large airliner engines at cruise.', old: 'A turbojet sends all its air through the core and throws it hard, so it burns much more than a modern turbofan at the same speed.', fighter: 'Standing still, a large airliner engine reads about 8. A fighter’s engine throws less air, much harder.', stand: 'Standing still, a large airliner engine reads about 8. An old turbojet throws a little air very hard.', sst: 'It flies more than twice as fast as other airliners, and TSFC grows with flight speed.' };
 
 /* ---------- c4.tsfc ---------- */
 S['c4.tsfc'] = {
@@ -50,7 +50,7 @@ S['c4.tsfc'] = {
         givens: [['fuel flow', e.wf, 'kg/s'], ['net thrust F', e.F, 'kN'], [`1 ${TU}`, LB, LU]],
         steps: [{ label: 'TSFC in grams', show: `${sig(1000 * e.wf)} g/s ÷ ${sig(e.F)} kN`, v: c, unit: TU, traps: [[c / 1000, 'That is in kilograms. Use grams: × 1,000.']] },
           { label: 'In the American unit', show: `${sig(c)} × ${LB}`, v: ans, unit: LU, via: k => [k(c) * LB], traps: [[c / LB, 'Multiply: one gram for each kN and second is only a small part of a pound for each lbf and hour.']] }],
-        ask: 'TSFC', ans, unit: LU, tol: rel(ans, 0.006), via: k => [k(c) * LB, k(1000 * e.wf) / e.F * LB],
+        ask: 'TSFC', ans, unit: LU, tol: rel(ans, 0.006), via: k => [k(c) * LB, k(1000 * e.wf) / e.F * LB, k(k(1000 * e.wf) / e.F) * LB],
         traps: [[c, `That is in ${TU}. Multiply it by ${LB}.`], [c / LB, `Multiply by ${LB}, do not divide.`], [ans / 1000, 'The fuel flow is in kg/s: use grams, × 1,000.'], [e.F / e.wf * LB, 'Put the fuel on top.'], [e.F / e.wf / 1000 * LB, 'Put the fuel on top and the thrust below.']],
         hints: ['First TSFC in grams: fuel each second ÷ net thrust.', `Then × ${LB}.`],
         sense: `In this unit, jet engines without afterburners read from about 0.3 to 1.3. ${e.V ? '' : 'This engine stands still, so do not compare it with one in flight.'}`.trim() }; }
@@ -65,7 +65,7 @@ S['c4.tsfc'] = {
         sense: place[key] }; }
     const c = 1000 * e.wf / e.F, step = [{ label: 'Fuel in grams each second', show: `${sig(e.wf)} kg/s × 1,000`, v: 1000 * e.wf, unit: 'g/s' }, { label: 'TSFC = fuel each second ÷ net thrust', show: `${sig(1000 * e.wf)} g/s ÷ ${sig(e.F)} kN`, v: c, unit: TU, traps: [[e.F / e.wf / 1000, 'Inverted: put the fuel on top.']] }];
     const traps = [[c / 1000, 'That is kilograms for each kilonewton. The question asks for grams: × 1,000.'], [e.F / e.wf, 'Inverted: that is thrust for each kg/s of fuel.'], [e.F / e.wf / 1000, 'Inverted: put the fuel on top and the thrust below.'], [1000 * e.wf / e.W, 'That divides by the air. TSFC divides by the thrust.'], [c * LB, `That is in ${LU}. The question asks for grams.`], [e.wf * e.F, 'Divide the fuel by the thrust, do not multiply.']];
-    const base = { givens: [['fuel flow', e.wf, 'kg/s'], ['net thrust F', e.F, 'kN'], ['air flow ṁ', e.W, 'kg/s']], steps: step, ask: 'TSFC', ans: c, unit: TU, tol: rel(c, 0.006), via: k => [1000 * k(e.wf / e.F)], traps, hints: ['TSFC = fuel each second ÷ net thrust.', 'Turn kg/s into g/s first. The air flow is not needed.'] };
+    const base = { givens: [['fuel flow', e.wf, 'kg/s'], ['net thrust F', e.F, 'kN'], ['air flow ṁ', e.W, 'kg/s']], steps: step, ask: 'TSFC', ans: c, unit: TU, tol: rel(c, 0.006), via: k => [1000 * k(e.wf / e.F), k(1000 * e.wf) / e.F], traps, hints: ['TSFC = fuel each second ÷ net thrust.', 'Turn kg/s into g/s first. The air flow is not needed.'] };
     if (m === 'pair') { const same = r() < 0.5, c2 = p3(same ? c * (r() < 0.5 ? span(r, 0.9, 0.96, 0.01) : span(r, 1.04, 1.1, 0.01)) : span(r, 7.8, 9.4, 0.1)), low = c2 < c;
       return { ...base, m: 'pair', ctx: `${who(e)} burns ${sig(e.wf)} kg/s of fuel, takes in ${sig(e.W)} kg/s of air and makes ${sig(e.F)} kN of net thrust. What is its TSFC, in ${TU}?`,
         judge: same ? { q: `A second engine reads ${sig(c2)} at the same height and flight speed. Which one burns less fuel for the same thrust?`, choices: ['This one', 'The second one', 'You cannot compare them'], ans: low ? 1 : 0, hint: 'Same height, same speed: the comparison is fair. Lower means less fuel.' }
@@ -81,14 +81,14 @@ S['c4.specific'] = {
   title: 'Specific thrust and air flow', unit: 'c4',
   gen(r, o) {
     const v = pv('c4.specific', ['fs:long', 'air:fighter', 'jet:old', 'thrust:biz', 'fs:stand', 'air:long', 'jet:sst', 'fs:biz', 'thrust:single', 'jet:long', 'air:old', 'thrust:fighter', 'fs:sst'], o), [m, key] = v.split(':'), e = draw(r, key), fs = 1000 * e.F / e.W;
-    if (m === 'air') { const x = e.Fs0, ans = 1000 * e.F / x, x2 = p3(x * span(r, 0.6, 0.8, 0.05));
+    if (m === 'air') { const x = e.Fs0, ans = 1000 * e.F / x, low = r() < 0.5, x2 = p3(x * (low ? span(r, 0.6, 0.8, 0.05) : span(r, 1.25, 1.5, 0.05)));
       return { m: 'air', ctx: `${who(e)} has a specific thrust of ${sig(x)} ${FU} and burns ${sig(e.wf)} kg/s of fuel. It must make ${sig(e.F)} kN of net thrust. How much air must it take in each second?`,
         givens: [['net thrust F', e.F, 'kN'], ['specific thrust', x, FU], ['fuel flow', e.wf, 'kg/s']],
         steps: [{ label: 'Thrust in newtons', show: `${sig(e.F)} kN × 1,000`, v: 1000 * e.F, unit: 'N' }, { label: 'Air flow = thrust ÷ specific thrust', show: `${sig(1000 * e.F, 5)} N ÷ ${sig(x)} ${FU}`, v: ans, unit: 'kg/s', traps: [[x / (1000 * e.F), 'Inverted: put the thrust on top.'], [ans / 1000, 'Use newtons, not kilonewtons.']] }],
         ask: 'Air flow ṁ', ans, unit: 'kg/s', tol: rel(ans, 0.006), via: c => [1000 * c(e.F / x)],
         traps: [[ans / 1000, 'Specific thrust is in newtons: turn kilonewtons into newtons, × 1,000.'], [e.F * x, 'Divide the thrust by the specific thrust, do not multiply.'], [x / e.F, 'Inverted: put the thrust on top.'], [1000 * e.F / e.wf, 'That divides by the fuel. Divide by the specific thrust.']],
         hints: ['Each kg/s of air gives so many newtons. How many kg/s does the whole thrust need?', 'Air flow = net thrust in newtons ÷ specific thrust. The fuel flow is not needed.'],
-        judge: { q: `A new engine for the same thrust has a specific thrust of ${sig(x2)} ${FU}. What happens to its fan?`, choices: ['It gets bigger: it needs more air', 'It gets smaller: it needs less air', 'It stays the same size: the thrust is the same'], ans: 0, hint: 'Less thrust from each kilogram, the same thrust in total: more kilograms or fewer?' },
+        judge: { q: `A new engine for the same thrust has a specific thrust of ${sig(x2)} ${FU}. What happens to its fan?`, choices: ['It gets bigger: it needs more air', 'It gets smaller: it needs less air', 'It stays the same size: the thrust is the same'], ans: low ? 0 : 1, hint: 'The thrust in total stays the same. Each kilogram now gives ' + (low ? 'less' : 'more') + ': does the engine need more kilograms, or fewer?' },
         sense: kind[key] }; }
     if (m === 'thrust') { const x = e.Fs0, ans = e.W * x / 1000;
       return { m: 'thrust', ctx: `${who(e)} takes in ${sig(e.W)} kg/s of air and burns ${sig(e.wf)} kg/s of fuel. Its specific thrust is ${sig(x)} ${FU}. What net thrust does it make, in kN?`,
@@ -103,7 +103,7 @@ S['c4.specific'] = {
         steps: [{ label: 'Specific thrust = the speed added', show: `${sig(1000 * e.F, 5)} N ÷ ${sig(e.W)} kg/s`, v: fs, unit: 'm/s', traps: [[e.F / e.W, 'Use newtons: × 1,000.']] }, { label: 'Jet speed = flight speed + speed added', show: `${sig(e.V)} + ${sig(fs)} m/s`, v: ans, unit: 'm/s', via: c => [e.V + c(fs)], traps: [[Math.abs(fs - e.V), 'The engine adds this speed to the air: add it to the flight speed.']] }],
         ask: 'Jet speed Vj', ans, unit: 'm/s', tol: rel(ans, 0.005), via: c => [e.V + c(fs), e.V + 1000 * c(e.F / e.W)],
         traps: [[fs, 'That is the speed the engine adds. The air already came in at the flight speed: add it.'], [Math.abs(fs - e.V), 'Add the flight speed, do not subtract it.'], [e.V + e.F / e.W, 'Turn kilonewtons into newtons first.']],
-        hints: ['For one jet, specific thrust is jet speed minus flight speed.', 'So jet speed = flight speed + net thrust ÷ air flow.'], sense: `The engine makes the air ${sig(ans / e.V, 3)} times as fast as it came in.` }; }
+        hints: ['For one jet, specific thrust is jet speed minus flight speed.', 'So jet speed = flight speed + net thrust ÷ air flow.'], sense: `The air leaves ${sig(ans / e.V, 3)} times as fast as it came in.` }; }
     return { m: 'fs', ctx: `${who(e)} takes in ${sig(e.W)} kg/s of air, burns ${sig(e.wf)} kg/s of fuel and makes ${sig(e.F)} kN of net thrust. What is its specific thrust, in ${FU}?`,
       givens: [['net thrust F', e.F, 'kN'], ['air flow ṁ', e.W, 'kg/s'], ['fuel flow', e.wf, 'kg/s']],
       steps: [{ label: 'Thrust in newtons', show: `${sig(e.F)} kN × 1,000`, v: 1000 * e.F, unit: 'N' }, { label: 'Specific thrust = net thrust ÷ air flow', show: `${sig(1000 * e.F, 5)} N ÷ ${sig(e.W)} kg/s`, v: fs, unit: FU, traps: [[e.W / e.F, 'Inverted: put the thrust on top.']] }],
@@ -127,7 +127,7 @@ S['c4.trip'] = {
     const v = pv('c4.trip', ['trip:twin', 'save:four', 'limit:short', 'time:jet', 'trip:jet', 'save:twin', 'limit:four', 'time:twin', 'trip:short', 'save:short', 'limit:twin', 'trip:four', 'time:four'], o), [m, key] = v.split(':'), d = PL[key];
     const F = p4(span(r, ...d.F, key === 'jet' ? 0.05 : 0.1)), h = span(r, ...d.h, 0.5), C = p4(span(r, ...d.C, 0.05)), n = d.n, sec = h * 3600, kgs = n * C * F / 1000, t = kgs * sec / 1000;
     const plane = `${d.name} has ${NUM[n]} engines`, each = `Each engine makes ${sig(F)} kN of net thrust at cruise`, note = 'Climb and descent are not counted.';
-    const s1 = { label: `Fuel each second, all ${NUM[n]} engines`, show: `${n} × ${sig(C)} ${TU} × ${sig(F)} kN ÷ 1,000`, v: kgs, unit: 'kg/s', via: c => [n * c(C * F) / 1000, n * c(C * F / 1000)], traps: [[kgs / n, `That is one engine. The aircraft has ${NUM[n]}.`], [kgs * 1000, 'That is in grams each second. Divide by 1,000.']] };
+    const s1 = { label: `Fuel each second, ${n === 2 ? 'both' : 'all four'} engines`, show: `${n} × ${sig(C)} ${TU} × ${sig(F)} kN ÷ 1,000`, v: kgs, unit: 'kg/s', via: c => [n * c(C * F) / 1000, n * c(C * F / 1000)], traps: [[kgs / n, `That is one engine. The aircraft has ${NUM[n]}.`], [kgs * 1000, 'That is in grams each second. Divide by 1,000.']] };
     const s2 = { label: 'Seconds in the cruise', show: `${sig(h)} h × 3,600`, v: sec, unit: 's', tol: 1, traps: [[h * 60, 'That is minutes. An hour has 3,600 seconds.']] };
     if (m === 'save') { const pc = span(r, 1, 9, 0.5), ans = 10 * t * pc;
       return { m: 'save', ctx: `${plane} and cruises for ${sig(h)} hours. ${each}, at a TSFC of ${sig(C)} ${TU}. New engines have a TSFC ${sig(pc)} % lower. How many kilograms of fuel does each flight save? ${note}`,
@@ -139,9 +139,9 @@ S['c4.trip'] = {
     if (m === 'limit') { const T = p3(t), ans = T * 1e6 / (n * F * sec);
       return { m: 'limit', ctx: `${plane} and must cruise for ${sig(h)} hours on at most ${sig(T)} tonnes of fuel. ${each}. What is the highest TSFC its engines may have, in ${TU}? ${note}`,
         givens: [['fuel limit', T, 't'], ['engines', n, ''], ['net thrust, each', F, 'kN'], ['time', h, 'h']],
-        steps: [{ label: 'Fuel each second, one engine', show: `${sig(T)} t × 1,000,000 ÷ (${n} × ${sig(sec, 6)} s)`, v: T * 1e6 / (n * sec), unit: 'g/s', via: c => [c(T * 1e6 / sec) / n, c(T * 1e6 / n) / sec], traps: [[T * 1e6 / sec, `That is for all ${NUM[n]} engines. Divide by ${n}.`], [T * 1e3 / (n * sec), 'That is in kg/s. This box asks for g/s.']] },
+        steps: [{ label: 'Fuel each second, one engine', show: `${sig(T)} t × 1,000,000 ÷ (${n} × ${sig(sec, 6)} s)`, v: T * 1e6 / (n * sec), unit: 'g/s', via: c => [c(T * 1e6 / sec) / n, c(T * 1e6 / n) / sec], traps: [[T * 1e6 / sec, `That is for ${n === 2 ? 'both' : 'all four'} engines. Divide by ${n}.`], [T * 1e3 / (n * sec), 'That is in kg/s. This box asks for g/s.']] },
           { label: 'TSFC = fuel each second ÷ net thrust', show: `${sig(T * 1e6 / (n * sec))} g/s ÷ ${sig(F)} kN`, v: ans, unit: TU, via: c => [c(T * 1e6 / (n * sec)) / F] }],
-        ask: 'Highest TSFC', ans, unit: TU, tol: rel(ans, 0.006), via: c => [c(T * 1e6 / (n * sec)) / F, c(T * 1e6 / sec) / c(n * F), 1e6 * T / c(n * F * sec), 1000 * c(1000 * T / (n * sec)) / F],
+        ask: 'Highest TSFC', ans, unit: TU, tol: rel(ans, 0.006), via: c => [c(T * 1e6 / (n * sec)) / F, c(T * 1e6 / sec) / c(n * F), c(c(T * 1e6 / sec) / n) / F, 1e6 * T / c(n * F * sec), 1000 * c(1000 * T / (n * sec)) / F],
         traps: [[ans * n, `That treats the aircraft as if it had one engine. It has ${NUM[n]}: divide by ${n}.`], [ans * 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.'], [ans * 60, 'That uses minutes. An hour has 3,600 seconds.'], [ans / 1000, 'That is in kilograms. The question asks for grams: × 1,000.'], [ans * F, 'That is the fuel each second for one engine, in grams. Divide it by the thrust.']],
         hints: ['Turn it round: TSFC = fuel ÷ (thrust × engines × seconds).', '1 tonne is 1,000,000 g. Hours × 3,600 gives seconds.'], sense: 'An airline can turn its fuel limit into a number the engine maker must meet.' }; }
     if (m === 'time') { const T = p3(t), ans = T * 1000 / kgs / 3600;
@@ -154,9 +154,9 @@ S['c4.trip'] = {
     return { m: 'trip', ctx: `${plane} and cruises for ${sig(h)} hours. ${each}, at a TSFC of ${sig(C)} ${TU}. How many tonnes of fuel does it burn at cruise? ${note}`,
       givens: [['engines', n, ''], ['net thrust, each', F, 'kN'], ['TSFC', C, TU], ['time', h, 'h']],
       steps: [s1, s2, { label: 'Fuel for the flight, in tonnes', show: `${sig(kgs)} kg/s × ${sig(sec, 6)} s ÷ 1,000`, v: t, unit: 't', via: c => [c(kgs) * sec / 1000] }],
-      ask: 'Fuel at cruise', ans: t, unit: 't', tol: rel(t, 0.006), via: c => [c(kgs) * sec / 1000, n * c(C * F) * sec / 1e6, n * c(c(C * F) * sec) / 1e6, n * c(c(C * F) * 3.6) * h / 1000],
+      ask: 'Fuel at cruise', ans: t, unit: 't', tol: rel(t, 0.006), via: c => [c(kgs) * sec / 1000, n * c(C * F) * sec / 1e6, n * c(c(C * F) * sec) / 1e6, n * c(c(C * F) * 3.6) * h / 1000, c(c(kgs) * 3600) * h / 1000, c(c(C * F) * n / 1000) * sec / 1000],
       traps: [[t / n, `That is one engine. The aircraft has ${NUM[n]}.`], [t / 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.'], [t / 60, 'That uses minutes. An hour has 3,600 seconds.'], [t * 1000, 'That is in kilograms. The question asks for tonnes: ÷ 1,000.'], [kgs, 'That is the fuel each second. Multiply by the seconds of cruise.']],
-      hints: ['Fuel = TSFC × thrust × engines × seconds.', 'That gives grams. 1 tonne is 1,000,000 g.'], sense: `That is ${sig(kgs, 3)} kg every second from all ${NUM[n]} engines.` };
+      hints: ['Fuel = TSFC × thrust × engines × seconds.', 'That gives grams. 1 tonne is 1,000,000 g.'], sense: `That is ${sig(kgs, 3)} kg every second from ${n === 2 ? 'both' : 'all four'} engines.` };
   }
 };
 

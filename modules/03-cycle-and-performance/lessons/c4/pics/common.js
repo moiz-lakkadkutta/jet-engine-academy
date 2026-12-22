@@ -7,7 +7,9 @@
 const LP = window.LP, J = window.JetPics, C = window.C4, f = LP.f, P = window.C4P = window.C4P || {};
 const INK = 'var(--tri-1,var(--ink))', INK2 = 'var(--tri-2,var(--ink-2))', STAGE = 'var(--stage,var(--surface))';
 /* every rule is scoped to c4's own pictures; the doubled class outranks the player's .pic svg text */
-const STYLE = `svg.c4.c4 text{font:22px var(--f-ui);paint-order:stroke;stroke:${STAGE};stroke-width:5px;stroke-linejoin:round;fill:${INK}}
+/* on the light answer sheet (Practise and Do) the halo and the engine bodies take the sheet's colour, not the dark stage's */
+const STYLE = `.item svg.c4.c4{--stage:var(--surface)}
+svg.c4.c4 text{font:22px var(--f-ui);paint-order:stroke;stroke:${STAGE};stroke-width:5px;stroke-linejoin:round;fill:${INK}}
 svg.c4.c4 text.k{fill:${INK2}}
 svg.c4.c4 text.b{font-weight:600}
 svg.c4.c4 text.big{font-size:28px;font-weight:600}
