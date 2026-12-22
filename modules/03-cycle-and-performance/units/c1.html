@@ -4296,7 +4296,7 @@ S['c1.derive'] = {
 for (const id of ['c1.two']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
 
 K.add(S);
-/* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Owner OK pending. One route per line, from the
+/* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the
    problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
    a free note and a named slip always come first. */
 const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
