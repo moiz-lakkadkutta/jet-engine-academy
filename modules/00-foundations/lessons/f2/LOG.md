@@ -1,6 +1,6 @@
 # f2 · build log
 
-Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/lane/p2a` merged at `5815e72` and the local branch player/judging at `6291c2d`.
+Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/main` merged at `1b58a89` (the player update).
 
 ## Checks on the final state
 
@@ -61,6 +61,7 @@ Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not liste
 
 - **Every printed line gives its printed result.** In-between values are printed to 4 figures, or up to 6 where the line needs it (`9,600 kg − 2,642.5 kg = 6,958 kg`; before, `− 2,643 kg` gave 6,957). Answers and tolerances are unchanged.
 - **Every range in a sense check covers its draws.** The referee found three that did not; the new test found six more. The changed sentences are at the top of `copy.md`. Some draws were trimmed instead: airliner cruise flow, climb rates, fighter take-off (to 84 m/s), heat growth (0.1 to 4 mm), disc rim, light-aircraft braking, train, helicopter rotor.
+- **Pictures size their labels by their own column** (`pics/common.js`, a container query), never by the window: beside Review and Practise on a desktop the opening picture has 284 to 400 px. `test/stage.mjs` 8 checks it.
 - **Givens printed their unit twice** ("21,345 kg kg") in the Practise chips. Fixed, with a check in `test/skills.mjs`.
 - **The generator sweep had a hole:** its neighbouring seeds nearly always picked each type's first machine. Fixed; it now also draws the corners of every range.
 

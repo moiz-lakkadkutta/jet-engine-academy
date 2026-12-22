@@ -22,9 +22,11 @@ const RULES = [['text', 'font:18px var(--f-ui);stroke:none;paint-order:normal;fi
 const sc = (s, d) => s.split(',').map(x => `svg.f2p ${x},.pic svg.f2p ${x}`).join(',') + `{${d}}`;
 const STYLE = RULES.map(([s, d]) => sc(s, d)).join('') + '.item svg.f2p .body{fill:var(--surface)}'   /* on the light sheet of the source page the stage's dark fill would hide the drawing */
   + J.revealCss('.f2p', 'f2swell')
-  /* phone: a 440-wide picture renders at about 0.77 scale, so its labels grow to stay above 14 px on screen (DESIGN §13) */
-  + '@media (max-width:600px){' + [['text', 22.4], ['text.mid', 22.4], ['text.big', 25]].map(([s, z]) => sc(s, `font-size:${z}px`)).join('') + '}'
-  + '@media (max-width:600px){svg.f2p text.m,.pic svg.f2p text.m{font-size:22.4px}}'   /* at the unit page's 14 px floor from the first frame, so a label never jumps when the page sets its floor */;
+  /* a narrow column (a phone, or the 284 to 400 px beside Review and Practise on a desktop): a 440-wide picture renders at about
+     0.65 to 0.9 scale there, so its labels grow to stay above 14 px on screen (DESIGN §13). Chosen by the picture's own column, never
+     by the window. text.m starts at that size too, so a label never jumps when the unit page sets its 14 px floor */
+  + ':is(.pic,.u-fig,.dpic):has(>svg.f2p){container:f2-pic/inline-size}'
+  + '@container f2-pic (max-width:480px){' + [['text', 22.4], ['text.mid', 22.4], ['text.big', 25], ['text.m', 22.4]].map(([s, z]) => sc(s, `font-size:${z}px`)).join('') + '}';
 /* a <text>; x, y, words, class, anchor, more attributes */
 const T = (x, y, s, cls = '', a = '', ex = '') => `<text x="${r1(x)}" y="${r1(y)}"${cls ? ` class="${cls}"` : ''}${a ? ` text-anchor="${a}"` : ''}${ex}>${s}</text>`;
 const L = (x1, y1, x2, y2, cls = 'ln', ex = '') => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" class="${cls}"${ex}/>`;

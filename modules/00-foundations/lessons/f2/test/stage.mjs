@@ -9,13 +9,16 @@
    5  the opening picture's loop runs without a seam, and stands still and whole under reduced motion;
    6  reached by clicks from the home, every arrowhead is drawn; an answer is not in Chrome's accessibility tree before it is
       given; the message after a wrong answer is on the screen, in the Watch and in the Do;
-   7  under reduced motion every cued sentence has a drawn part that gets the ring. */
-import { mkdirSync } from 'node:fs';
+   7  under reduced motion every cued sentence has a drawn part that gets the ring;
+   8  the opening picture picks its label size by its own column, never by the window: beside Review, Practise and the Do no label
+      is under 14 px or cut, and it shows no reading but the ones the unit's first page gives. */
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { chromium, serve, pool, UNIT } from './serve.mjs';
 import { buildUnit } from '../../../../../tools/build-units.mjs';
 const OUT = process.argv[2] ? process.argv[2].replace(/\/$/, '') + '/' : ''; if (OUT) mkdirSync(OUT, { recursive: true });
 let fails = 0, n = 0; const said = new Set(), ok = (c, m) => { n++; if (!c) { fails++; if (!said.has(m)) { said.add(m); console.log('FAIL ' + m); } } };
 const PAGE = 'modules/00-foundations/units/f2.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
+for (const f of readdirSync(new URL('../pics/', import.meta.url))) ok(!/@media[^{]*(?:width|height)/.test(readFileSync(new URL('../pics/' + f, import.meta.url), 'utf8')), `8: pics/${f} asks for the window's size: use the column (common.js)`);
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
 /* step: [the answer given, what must show afterwards, what must not show before] */
 const ASK = { 2: [2, /over 3 ×/, /over 3/], 4: ['2.576', /103\.04 kg.*40 s/, /103\.04|2\.576|\b40 s/], 9: ['a - 2*c*t', /a − 2ct/, /2ct|1\.725/], 11: ['1740', /1,740 kg/, /1,740/], 13: ['a*t - c*t^2', /at − ct²/, /at − ct²/], 16: ['2.594', /2\.594 kg/, /2\.59/] };
@@ -42,6 +45,14 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
   ok(loops.length === 6 && loops[0].running === 6, `5: at ${width} the opening picture loops on the unit home by itself: ${JSON.stringify(loops[0])}`);
   ok(loops.length === 6 && loops.every(l => l.seam < .01), `5: at ${width} the loop has a seam or a part does not run: ${JSON.stringify(loops)}`);
   for (const t of [0, 2300, 5100, 9700]) { await page.evaluate(t => __A.forEach(a => { a.currentTime = t; }), t); await page.waitForTimeout(80); await snap(`loop-${String(t).padStart(5, '0')}`); }
+  /* 8: the opening picture beside the questions, and at 1024 too, where its column is narrowest */
+  for (const w of width > 600 ? [width, 1024] : [width]) { await page.setViewportSize({ width: w, height: w === 1024 ? 768 : height });
+    for (const r of ['', '#review', '#practise', '#do']) { await page.goto('about:blank'); await page.goto(BASE + PAGE + '?mute=1' + r); await page.waitForTimeout(700);
+      const v = await page.evaluate(() => { const s = [...document.querySelectorAll('.u-fig svg')].find(e => e.getClientRects().length), S = document.querySelector('#u-stage').getBoundingClientRect(), k = s.getScreenCTM().a, T = [...s.querySelectorAll('text')].filter(t => t.textContent.trim() && t.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+        return { col: Math.round(s.parentElement.clientWidth), own: Math.min(...T.map(t => parseFloat(getComputedStyle(t).fontSize))), px: Math.min(...T.map(t => parseFloat(getComputedStyle(t).fontSize) * k)), cut: T.filter(t => { const q = t.getBoundingClientRect(); return q.left < S.left || q.right > S.right || q.top < S.top || q.bottom > S.bottom; }).map(t => t.textContent), words: T.map(t => t.textContent.trim()).sort().join(' | ') }; }), at = `8: ${r.slice(1) || 'home'} at ${w}, a column of ${v.col} px`;
+      ok(v.px >= 13.95 && !v.cut.length && (v.col <= 480 ? v.own > 20 : v.own < 20), `${at}: the labels fit their own column: ${JSON.stringify(v)}`);
+      ok(v.words === '0 | 4 hours later | ? | flow at take-off | fuel left | full | ½', `${at}: the picture shows only what the first page tells: ${v.words}`); } }
+  await page.setViewportSize({ width, height });
   /* the Watch: every step whole, each question before and after its answer */
   await page.goto(BASE + PAGE + '?mute=1'); await page.waitForTimeout(700); await page.click('.u-prow[href="#watch"]'); await page.waitForFunction(() => window.__lesson); await page.waitForTimeout(900);
   const cdp = await ctx.newCDPSession(page), spoken = async () => (await cdp.send('Accessibility.getFullAXTree')).nodes.filter(n => !n.ignored && n.name && n.name.value).map(n => n.name.value);
