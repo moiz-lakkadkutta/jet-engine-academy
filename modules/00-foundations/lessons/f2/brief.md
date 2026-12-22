@@ -1,0 +1,72 @@
+# f2 · brief: "Two dials, one tank"
+
+Unit id `f2` · module `00-foundations` · exit level **L2**. Re-cut of the topic bank row f2 (narrated-lessons §9): Calculus. Knowledge tree `f2`, prerequisite f1.
+
+## Story
+
+- **Chapter:** Ch 1 · Foundations · *The Engine Asks* · role **Apprentice** (`design/story.md` §5).
+- **Act beat:** Act I, the second of ESN 011's thirteen questions: "My tank gauge says how much is left. How fast am I drinking right now?" The second tool in the kit after f1's units.
+- **Callbacks:** f1 ended with every number carrying its unit. Here the units do the work: kg per s is a slope, and kg/s × s is an area. The module's own f2 page uses the same flight (take-off 120 s, a climb of 1,200 s with the flow falling from 2.0 to 0.9 kg/s, then cruise), so the numbers agree.
+
+## Hook
+
+ESN 011 leaves the runway with 20,200 kg of fuel set aside for it. Four hours later its gauge reads half. How fast was it drinking at the moment of take-off? The gauge's two readings give only the average, about 0.70 kg/s. The true take-off flow is 2.576 kg/s, more than three times that. The calculation answers it: the flow is the slope of the gauge's curve at that moment. Then it runs backwards: the area under the flow curve gives back the half tank.
+
+## Watch (≤ 4 min to listen, about 10 with the questions)
+
+| Ch | Steps | What happens |
+|---|---|---|
+| 0 · Half a tank | hook, guess | The gauge over four hours; guess the flow at take-off (never marked) |
+| 1 · The slope | 4 | Two readings give an average (number ask, over a short interval at take-off); shrink the interval in the climb, where the flow keeps changing; the chord settles on the tangent; the learner derives the slope of m = at − ct² (formula ask); the power rule |
+| 2 · The area | 4 | Flow × time is an area; take-off is a rectangle, the climb a trapezium (number ask: climb fuel); thin slices, the integral; add the cruise and the gauge reads half again: the loop closes |
+| 3 · Chain the rates | 2 | kg per second ÷ metres per second = kg per metre (number ask: kg per km in cruise); recap, Practise and the turn-back problem |
+
+Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 20 words, `data-at` / `data-hi` cues on every picture.
+
+## Skills (6)
+
+| Id | Kind | Skill | Machines (rule 7) |
+|---|---|---|---|
+| `f2.rate` | number | Average rate from two readings | fuel tanks, oil tank, spool-up rpm, metal temperature, climb |
+| `f2.slope` | number | Slope at an instant with the power rule | fuel burned in a climb, rotor angle to rpm, runway distance to speed, rpm run-up |
+| `f2.area` | number | Add up a rate as an area | fuel-flow traces (rectangle, triangle, trapezium), speed to distance, coolant flow |
+| `f2.integ` | number | Integrate a curve between two times | flow curves, spool-up revolutions, a pump running up |
+| `f2.chain` | number | Chain two rates | kg/s and m/s to kg/km, climb rate and lapse rate to K/min, rpm and tip speed |
+| `f2.derive` | formula | Differentiate and integrate letters | power rule both ways, constants of integration |
+
+## Do: design task "The last safe turn-back"
+
+Predict, then test on a live model: the latest minute of the flight at which ESN 011's aircraft can still turn round, fly home and land with its reserve (1,500 kg for this engine). There is a 25 m/s tailwind on the way out, so it is a headwind on the way home. A slider for the turn-back time (1 min steps), the fuel-against-time picture (burned going out, needed going home, reserve), and the fuel left on landing. The answer is about 3 h 34 min: before the gauge reads half. The why: home costs more fuel per kilometre, because the same kg per second covers fewer kilometres per second over the ground. This is a real planning number, the point of safe return.
+
+**Deck:** none (no simulator flies a route with wind).
+
+## Exit level
+
+L2: find a rate from a curve and a total from a rate, by hand, with units and a sense check, then use both against one constraint (the reserve).
+
+## Review
+
+`f1.units`, `f1.solve`, `f1.factor`
+
+## Personas
+
+Core P1, P2, P4, P5, P6, plus:
+
+- **P7** engineer who is not a native English speaker: symbols (dm/dt, ∫), the spoken form of the notation.
+- **P13** aviation enthusiast on a phone, no maths beyond school: does the gauge story carry the first minute, and does the turn-back problem grip?
+
+## Numbers (declared assumptions, beyond JetRef's take-off and cruise Wf)
+
+- Flight profile: take-off flow for 120 s; climb 1,200 s, flow falling in a straight line from 2.0 to 0.9 kg/s; cruise at `esn011.cruise.Wf` after that. Module 00's f2 page uses the same profile. The engine model's climb detent gives 1.88 kg/s at Mach 0.25 near the ground and 1.01 kg/s at cruise height, so the line is a fair fit: a unit test pins the climb total to the model within a stated tolerance.
+- Fuel loaded for ESN 011 20,200 kg; reserve 1,500 kg; wind 25 m/s; ground covered by the end of the climb 250 km.
+- Simplifications to state on the page: the cruise flow is held constant (in reality it falls as the aircraft gets lighter); the way home is flown at cruise flow all the way (the descent burns less, so this is on the safe side); real planning also covers engine failure and loss of cabin pressure.
+- Checked in the brief: 4 h burn 10,097 kg, 50.0 % left; average 0.701 kg/s; cruise 237.2 m/s and 2.594 kg/km; last safe whole minute 214; turning at 4 h would leave the reserve and about 570 kg more missing.
+
+## Pictures
+
+- `dials.js`: ESN 011's tank gauge and flow gauge side by side, with the aircraft small above them.
+- `curve.js`: fuel against time, the chord shrinking onto the tangent.
+- `area.js`: flow against time, the rectangle, the trapezium, the slices, the running total filling the tank gauge.
+- `route.js`: the route out and home with the wind, for the Do.
+
+**New pics primitives:** none
