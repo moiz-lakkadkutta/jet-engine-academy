@@ -93,7 +93,7 @@ const END = (() => {
   /* the cars: one per CAR_KW, in tiles of ten: each tile is one car big enough to read as a car (a second, fainter car behind it says
      "a stack"); the last tile is the rest, a car cut to rest/10 of its length over a faint whole one. They land in three waves, one
      animation per tile.
-     Two arrangements, chosen by the stage's shape (the player's dock query, player.css): as drawn, under the engine, COLS tiles a row;
+     Two arrangements, chosen by the stage's shape (the player's dock query, player.css, and not in the narrow column a page marks .u-nopic): as drawn, under the engine, COLS tiles a row;
      on a wide stage beside it, WC tiles a row. The wide places are CSS translates (.hkw: --wx, --wy) from the drawn ones, so the cues,
      the count and the landing are the same elements in both. LP.crop fits the frame of whichever is shown (.hknf, .hkwf); nothing
      moves outside it, so the crop holds still. */
@@ -106,7 +106,7 @@ const END = (() => {
   ${JP.counterProps('hk')}${JP.counterCss({ prefix: 'hk', decimals: 1, unit: 'MW', font: '700 36px/44px var(--f-ui)', align: 'center', sep: '\n  ' })}
   .hook .cars.at>use{animation:hkland .5s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--d) * 1ms)}@keyframes hkland{from{opacity:0;transform:translateY(-26px)}}
   .hook .at text.q{animation:hkask 1.6s ease-in-out .2s 2}@keyframes hkask{50%{opacity:.35}}.hook .hkwf{display:none}
-  @media (min-width:1024px) and (min-height:521px){.hook .hkw{translate:var(--wx) var(--wy)}.hook .hknf{display:none}.hook .hkwf{display:inline}}`;
+  @media (min-width:1024px) and (min-height:521px){body:not(.u-nopic) .hook .hkw{translate:var(--wx) var(--wy)}body:not(.u-nopic) .hook .hknf{display:none}body:not(.u-nopic) .hook .hkwf{display:inline}}`;
   const LABEL = `ESN 011 cut open from the side, drawn, not to scale. Air pours in straight. Past the fan it corkscrews round the core, swirling, brighter than before; vanes behind the fan straighten it and the bypass air leaves bright. The fan puts ${f(MW, 1)} megawatts into the bypass air, the power of about ${f(M.cars)} car engines, drawn as tiles of ten cars. A question mark sits where the bypass air leaves: where does that power go?`;
   const DEFS = `<defs>${SDEFS}<linearGradient id="hkcg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(100)}"/><stop offset=".5" stop-color="${g(73)}"/><stop offset="1" stop-color="${g(37)}"/></linearGradient>
 <g id="hkcar"><path d="M.5 11V7.6Q.5 6.1 2.1 5.8L6.6 5.1Q9 1.2 11 1.2H18Q20 1.2 22.8 5.1L26.6 5.7Q28.4 6 28.4 7.9V11Z" fill="url(#hkcg)"/><path d="M11.2 2.5H14.3V5.2H8.8ZM15.5 2.5H17.8Q19 2.5 20.8 5.2H15.5Z" fill="${g(8)}"/><path d="M27 7H28.3V8.5H27Z" fill="var(--temp-5)"/><g fill="${g(8)}" stroke="${g(58)}" stroke-width=".9"><circle cx="7" cy="11.2" r="2.7"/><circle cx="22" cy="11.2" r="2.7"/></g></g>
