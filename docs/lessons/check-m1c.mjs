@@ -80,7 +80,7 @@ export function lessonClasses(L, ctx, u = {}) {
     for (const t of shown) for (const [w, hit] of banned(t)) F('M1C-12', i, `banned word "${w}"`, hit, 'say, more, ask, card');
     if (a && a.num !== undefined) {
       const forms = [...new Set([0, 1, 2].map(k => LP.f(a.num, k)).filter(t => t.replace(/\D/g, '').length >= 2))];
-      const where = { picture: picWords(beforeAnswer(s.pic)), 'previous picture': i ? picWords(beforeAnswer(L.steps[i - 1].pic)) : '', board: JSON.stringify(s.eq || ''), 'eqAt board': JSON.stringify(s.eqAt || ''), say: s.say, question: a.q, hints: (a.hints || []).join(' '), more: s.more || '' };
+      const where = { picture: picWords(beforeAnswer(s.pic)), 'phone picture': picWords(beforeAnswer(s.picNarrow)), 'previous phone picture': i ? picWords(beforeAnswer(L.steps[i - 1].picNarrow)) : '', 'previous picture': i ? picWords(beforeAnswer(L.steps[i - 1].pic)) : '', board: JSON.stringify(s.eq || ''), 'eqAt board': JSON.stringify(s.eqAt || ''), say: s.say, question: a.q, hints: (a.hints || []).join(' '), more: s.more || '' };
       for (const [w, t] of Object.entries(where)) for (const fm of forms) if (new RegExp(`(?<![\\d.,])${esc(fm)}(?![\\d])`).test(t)) F('M1C-01', i, `the answer is shown in the ${w} before it is asked`, fm, `LP.f(ask.num, 0..2) in ${w}`);
     }
     if (a && a.choices) {
