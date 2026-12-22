@@ -227,7 +227,7 @@ export function renderRound({ round, attempt, date, model, hash, status, results
 
 /* one persona: up to 1 + MAX_RETRIES attempts. A thrown error (the runner itself broke) is not a failed attempt: it ends
    the run before panel.md is touched. */
-async function runPersona(p, { runAgent, model, stateFile, stopped }) {   // the saved state records the model, so --resume never mixes models
+async function runPersona(p, { runAgent, model, page, stateFile, stopped }) {   // the saved state records the model, so --resume never mixes models
   let cost = 0, cause = 'not run', attempts = 0;
   for (; attempts < 1 + MAX_RETRIES;) {
     if (attempts && stopped()) break;                  // the round is void: no retry
@@ -241,7 +241,7 @@ async function runPersona(p, { runAgent, model, stateFile, stopped }) {   // the
     if (!r?.ok) { cause = `agent failed: ${r?.error || 'no reason given'}`; continue; }
     const parsed = parseReply(r.text, p.id, p.novice);
     if (!parsed.ok) { cause = `unusable reply: ${parsed.cause}`; continue; }
-    const out = { id: p.id, ok: true, result: parsed.result, attempts, cost, hash: p.hash, model };
+    const out = { id: p.id, ok: true, result: parsed.result, attempts, cost, hash: p.hash, model, page };
     writeAtomic(stateFile, JSON.stringify({ ...out, text: r.text }, null, 1) + '\n');
     return out;
   }
@@ -273,11 +273,11 @@ export async function main(argv, deps = {}) {
       const stateFile = `${sdir}${p.id}.json`;
       if (o.resume && existsSync(stateFile)) {
         const s = JSON.parse(readFileSync(stateFile, 'utf8'));
-        if (s.ok && s.hash === p.hash && s.model === o.model) { log(`  ${p.id}: resumed from ${P.stateDir}round-${round}/${p.id}.json`); return { ...s, text: undefined, cost: 0, attempts: 0, reused: true }; }
-        log(`  ${p.id}: saved result is for another ${s.hash !== p.hash ? `prompt (${s.hash})` : `model (${s.model || 'unknown'})`}, running again`);
+        if (s.ok && s.hash === p.hash && s.model === o.model && (s.page ?? null) === pageHash) { log(`  ${p.id}: resumed from ${P.stateDir}round-${round}/${p.id}.json`); return { ...s, text: undefined, cost: 0, attempts: 0, reused: true }; }
+        log(`  ${p.id}: saved result is for another ${s.hash !== p.hash ? `prompt (${s.hash})` : s.model !== o.model ? `model (${s.model || 'unknown'})` : `version of the page (${s.page || 'unknown'})`}, running again`);
       }
       log(`  ${p.id}: running on ${o.model}`);
-      const r = await runPersona(p, { runAgent, model: o.model, stateFile, stopped: () => !!stop });
+      const r = await runPersona(p, { runAgent, model: o.model, page: pageHash, stateFile, stopped: () => !!stop });
       log(`  ${p.id}: ${r.ok ? `complete (${r.attempts} attempt${r.attempts > 1 ? 's' : ''}, ${usd(r.cost)})` : `INCOMPLETE: ${r.cause}`}`);
       return r;
     };

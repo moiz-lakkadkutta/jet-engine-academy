@@ -160,6 +160,9 @@ export async function selfTest() {
       t('the --resume advice keeps the flags', /--unit t1 --model sonnet --jobs 2 --built --resume/.test(r.err) && /--model sonnet --jobs 2 --built --resume/.test(r.md || ''), r.err);
       const g = fake(), r2 = await go(g, { build, fetchPage: serve }, ['--model', 'sonnet', '--resume']);
       t('that --resume reruns only the missing tester', r2.code === 0 && g.calls.map(c => c.persona).join() === 'P4', g.calls.map(c => c.persona).join());
+      const h = fake({ P4: [{ ok: false, error: 'e' }] }); await go(h, { build, fetchPage: serve });
+      const build2 = r => { build(r); writeFileSync(r + at, '<!DOCTYPE html>newer\n'); return null; }, k = fake(), rk = await go(k, { build: build2, fetchPage: serve }, ['--resume']);
+      t('--resume after the page changed reruns everyone', rk.code === 0 && k.calls.length === 8 && /another version of the page/.test(rk.out), `${k.calls.length}`);
       rmSync(root + UNIT + 'panel.md');
       const a = fake(), ra = await run(root, ['--unit', 't1'], a);
       t('without --built: the authored page, as before', urls(a).some(u => u.includes(UNIT + 'watch.html?mute=1')) && !urls(a).some(u => u.includes('/units/')) && a.calls.every(c => /\(Check, Watch, Practise, Do, Going further\)/.test(c.prompt)) && /^- Page: authored/m.test(ra.md), urls(a).join(' '));
