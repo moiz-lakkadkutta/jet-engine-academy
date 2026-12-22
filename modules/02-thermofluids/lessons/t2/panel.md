@@ -342,7 +342,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 
 ### Status of round 2’s findings
 
-32 fixed · 7 gone with the new player · 35 kit change requests (shared code or another unit) · 1 waiting for the owner · 2 kept. The wording still needs the owner’s sign-off.
+32 fixed · 7 gone with the new player · 35 kit change requests (shared code or another unit) · 1 approved change on its way · 2 kept. The wording still needs the owner’s sign-off.
 
 | # | Status | Note |
 |---|---|---|
@@ -353,7 +353,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 5 | gone | At 640×400 and 640×360 no answer row is pinned over the question, and the picture steps back. |
 | 6 | gone | The step’s name stays with its box at 640×400 and 640×360. |
 | 7 | gone | All four slider buttons show the 3 px focus ring at 390, 1366 and 640 wide. |
-| 8 | known, waiting for the owner | The exam stage still prints the steps. |
+| 8 | known, approved change on its way | The exam stage still prints the steps. It is being built in the player. |
 | 9 | gone | At 1366×768 with every step open, no row is pinned: each box has its name and its Check in view. |
 | 10 | gone | As #9. |
 | 11 | fixed | An optional exam depth part, in its own commit: the skill t2.exam (a compressor, a turbine and a fan test, each from measured values to lost work), a T-s diagram, and a definition of isentropic efficiency. It does not count toward mastery. The unit page says c5 teaches isentropic efficiency in full. The chained problem first added to t2.lost is out again. |
