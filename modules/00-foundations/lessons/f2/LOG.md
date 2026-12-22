@@ -1,55 +1,77 @@
 # f2 · build log
 
-Built 2026-12-22, started about 13:17, on `unit/f2` (from `origin/lane/p2a`).
+Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/lane/p2a` merged at `7f2aa81`.
 
 ## Checks on the final state
 
-Run again after merging `origin/lane/p2a` (0811388); results from before the merge are replaced.
+@@TABLE@@
 
-| Check | Result |
-|---|---|
-| `docs/lessons/check.mjs` | 0 failures |
-| `test/skills.mjs` | 194,335 passed, 0 failed |
-| `test/referee.mjs` | all match: the flight flown second by second lands with 1,579.6 kg at minute 214 and 1,497.1 kg at 215; climb fuel 1,740 kg against the engine model's 1,701 kg |
-| `test/unit-page.mjs` at 390 and 1280 | all passed |
-| `test/keyboard.mjs` at 390 and 1280 | all passed: Watch, Review, one Practise problem, the Do |
-| `test/cues.mjs` | 109 passed, 0 failed |
-| `test/frames.mjs` | no page errors; Watch steps, unit page and Do looked at, 390 and 1280 |
-| `test/stage.mjs` (the built look, 390 and 1280, captions on) | 134 passed, 0 failed |
-| `tools/build-units.mjs f2` | 1 built, 0 failed; its Watch and Do looked at, 390 and 1280 |
-| `tools/qa/qa.mjs lessons --unit f2` at 390 | 4 passed, 0 failed (golden journey 33 passed, 2 pending) |
-| the same at 1280 | 4 passed, 0 failed (golden journey 33 passed, 2 pending) |
-| `tools/lane-diff.mjs --base origin/lane/p2a --unit f2` | 22 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
-| `tools/test.mjs` | 43 checks ok, 0 failed |
+Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not listened to: no voice was made).
 
-Watch: 566 spoken words, about 3.8 min at 150 words a minute (counted, not listened to: no voice was made).
+## Every skill type against the Watch
 
-## Found and fixed
+"Step" is the Watch step whose voice or picture teaches it. Text in "more" and hints does not count. Unit factors, turning a formula round and rpm come from f1 and are asked in Review.
 
-- **Review stopped after question 1.** The template loads f1's old skills file, which has no `f1.solve` or `f1.factor`. The page now loads f1's current file. The keyboard test runs the whole Review, and the unit-page test checks that every skill named is loaded.
-- On the built page at 390, labels in five pictures were hidden or pushed together. The pictures are now shorter and wider.
-- Arrowheads were missing on the built page: several pictures shared one marker id. Each picture now has its own.
+| Type | What it needs | Step |
+|---|---|---|
+| `f2.rate` fuel, spool-up, warming, climb, oil | change ÷ time between two readings | 3, 4 |
+| `f2.slope` fuel flow, runway | slope of at and of ct² | 8, 9 |
+| `f2.slope` turns | slope of t², then rpm | 8, 9 (rpm: Review) |
+| `f2.slope` run-up | slope of t³; a plain number has slope 0 | 8 (picture; **added**) |
+| `f2.slope` average printed (**new**) | the average is not the rate now | 2, 6, 9 |
+| `f2.area` falling flow, braking | average height × time | 11 (**now spoken**) |
+| `f2.area` two steady flows | rectangles, added | 10, 15 |
+| `f2.area` shut-down | average height, when the line ends at zero | 11 |
+| `f2.integ` all four | power rule backwards; later total − earlier total | 13, 14 (**new steps**) |
+| `f2.chain` fuel per km | divide so that a unit cancels | 16 |
+| `f2.chain` cooling, tip speed, growth | multiply so that a unit cancels | 16 (**now spoken, and on the board**) |
+| `f2.derive` slopes in t | power rule, term by term | 8, 9 |
+| `f2.derive` slopes in V, N, r | the same with another letter | 8, 9; **simplified:** the problem now says which letter plays the part of t |
+| `f2.derive` integrals from 0 | power rule backwards | 13 |
+| `f2.derive` fuel left, metal temperature | the starting value goes in once | 15 |
+| `f2.derive` turns from b to t | later total − earlier total | 14 |
+| The Do | flow × time, two rates chained, start minus burned | 10, 15, 16 |
+
+## A right answer is never marked wrong
+
+`test/routes.mjs` works every problem from its printed numbers by every taught route, with in-between values in full, to 4 and to 3 figures, and types the result in full and to 3 figures. It reads the generators before the runtime filters their traps, and covers the step boxes, `f2.derive`, the Watch questions and the Do.
+
+- **Tolerances:** 1.5 % in every number skill. 2 % in the three types that subtract two large numbers: `f2.slope` run-up, `f2.integ` falling flow and take-off run. In-between step boxes in `f2.integ`: 1.5 %; other step boxes keep the page's 1 %.
+- **No type refuses 3-figure values,** so no type needs a message about it. Every problem with more than one step says to keep at least 4 figures before the first answer.
+- **No slip counts as right.** The generator redraws when a trap equals its target or lies within twice the tolerance. Before: 2.7 % (turbocharger turns), 1.7 % (rpm × s) and 0.5 % (fuel per km) of draws.
+- **The Do had the same fault:** see the 260 km note in `brief.md`.
+
+## Which model a number comes from
+
+The take-off and cruise flows are the reference engine's (JetRef). The climb's line from 2.0 to 0.9 kg/s is an assumption, and the engine model only checks its total. Step 11's "more" says so, and says why the flow steps down after take-off: the crew reduce power.
 
 ## The picture rules from #67's design review
 
-1. **The stage resolves.** Question steps have no "= ?" on the board: the player can't change a board after an answer, so it states the relation. The "?" in the picture becomes the answer. The opening picture keeps its "?", because the whole unit answers it.
-2. **Fewer labels.** Labels leave when the voice moves on (steps 3, 5, 8, 12). At rest a picture has 3 to 10 labels; the 15, 5 and 1 min table in step 6 has 12, because its three averages closing in are the point.
+1. **The stage resolves.** A question's "?" in the picture becomes the answer. The player can't change a board after an answer, so the board states the relation.
+2. **Fewer labels.** Labels leave when the voice moves on (steps 3, 5, 8, 12, 15). At rest a picture has 3 to 12: step 6 has 12 (three averages closing in) and step 13 has 11 (the rule's three cases).
 3. **The Do.** ✓ or ✗ stands under the slider and in the picture. A wrong answer moves the model to the flight the feedback is about.
-4. **One label size.** 14 px at 390 from the first frame, through steps 10 to 12. The end card is a cut, not a morph; its labels are larger.
+4. **One label size** through the morphs, 14 px at 390. The end card is a cut; its labels are larger.
 
-The opening picture loops: cloud streaks, a gentle ride, fuel running through the pipe. No seam; still and whole under reduced motion.
+The opening picture loops on the unit home by itself: cloud streaks, a gentle ride, fuel running through the pipe. No seam; still and whole under reduced motion.
 
-**Fixed by the merge:** no f2 failure was a player bug; all f2 checks passed before it. **f2's own, found by the new test and fixed:** table numbers jumped from 12.8 to 14 px on opening step 12; steps 2 and 15 had larger labels; the end picture fell to 11.1 px on the source page after a first try at that.
+## Found and fixed earlier
+
+- Review stopped after question 1: the template loads f1's old skills file. The page loads f1's current one.
+- Labels hidden or cramped, and arrowheads missing, on the built page at 390.
+- No failure in f2 was fixed by merging lane/p2a; all were f2's own.
 
 ## Kit change requests
 
-- **f2-KCR-1** `practice.js`, METHOD: lines for differentiating and integrating. Today it has solve, substitute and algebra only, so `f2.derive` labels them `sub` and `alg`.
-- **f2-KCR-2** `docs/lessons/check.mjs`: fail when a unit page's PRE or SKILLS names a skill that its scripts don't load. The check passed while Review was broken.
+- **f2-KCR-1** `practice.js`, METHOD: lines for differentiating and integrating. Today `f2.derive` has to label them `sub` and `alg`.
+- **f2-KCR-2** `docs/lessons/check.mjs`: fail when a unit page's PRE or SKILLS names a skill that its scripts don't load.
 - **f2-KCR-3** `tools/pages.json`: register the f2 unit page (conductor).
-- **f2-KCR-4** `player.js`: a board that can change once the step's question is answered (`eqDone`, say), so "rate = ?" can become "rate = 2.576 kg/s".
+- **f2-KCR-4** `player.js`: a board that can change once the step's question is answered.
+- **f2-KCR-5** `skills-runtime.js`: `clash()` skips a trap that equals the answer exactly, and `wrap()` then drops it, so the slip is marked right. Accepted for a later player batch.
+- **f2-KCR-6** `player.js`, `LP.formulaHelp`: build the keys from the question's variables, with + and − (same as c2-KCR-2). `formula.js` in this folder goes when that lands.
 
 ## Open doubts
 
 - The owner has not signed any wording yet (`copy.md`).
+- The Watch is at its limit: 599 of 600 words. A new sentence means cutting one.
 - The flight is a declared scenario: 20,200 kg, a straight-line climb flow, 25 m/s of wind, a 1,500 kg reserve, constant cruise flow.
-- A learner may ask why the lesson needs a perfect fuel log. The page answers it, but the persona panel should test it.
+- The panel should test the imagined fuel log, and whether steps 13 and 14 go too fast.

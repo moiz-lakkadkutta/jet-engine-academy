@@ -18,7 +18,7 @@ ESN 011 leaves the runway with 20,200 kg of fuel set aside for it. Four hours la
 |---|---|---|
 | 0 · Half a tank | hook, guess | The gauge over four hours; guess the flow at take-off (never marked) |
 | 1 · The slope | 4 | Two readings give an average (number ask, over a short interval at take-off); shrink the interval in the climb, where the flow keeps changing; the chord settles on the tangent; the learner derives the slope of m = at − ct² (formula ask); the power rule |
-| 2 · The area | 4 | Flow × time is an area; take-off is a rectangle, the climb a trapezium (number ask: climb fuel); thin slices, the integral; add the cruise and the gauge reads half again: the loop closes |
+| 2 · The area | 6 | Flow × time is an area; take-off is a rectangle, the climb a trapezium (number ask: climb fuel); thin slices, the integral; add the cruise and the gauge reads half again: the loop closes |
 | 3 · Chain the rates | 2 | kg per second ÷ metres per second = kg per metre (number ask: kg per km in cruise); recap, Practise and the turn-back problem |
 
 Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 20 words, `data-at` / `data-hi` cues on every picture.
@@ -58,9 +58,9 @@ Core P1, P2, P4, P5, P6, plus:
 ## Numbers (declared assumptions, beyond JetRef's take-off and cruise Wf)
 
 - Flight profile: take-off flow for 120 s; climb 1,200 s, flow falling in a straight line from 2.0 to 0.9 kg/s; cruise at `esn011.cruise.Wf` after that. Module 00's f2 page uses the same profile. The engine model's climb detent gives 1.88 kg/s at Mach 0.25 near the ground and 1.01 kg/s at cruise height, so the line is a fair fit: a unit test pins the climb total to the model within a stated tolerance.
-- Fuel loaded for ESN 011 20,200 kg; reserve 1,500 kg; wind 25 m/s; ground covered by the end of the climb 250 km.
+- Fuel loaded for ESN 011 20,200 kg; reserve 1,500 kg; wind 25 m/s; ground covered by the end of the climb 260 km.
 - Simplifications to state on the page: the cruise flow is held constant (in reality it falls as the aircraft gets lighter); the way home is flown at cruise flow all the way (the descent burns less, so this is on the safe side); real planning also covers engine failure and loss of cabin pressure.
-- Checked in the brief: 4 h burn 10,097 kg, 50.0 % left; average 0.701 kg/s; cruise 237.2 m/s and 2.594 kg/km; last safe whole minute 214; turning at 4 h would leave the reserve and about 570 kg more missing.
+- Checked in the brief: 4 h burn 10,097 kg, 50.0 % left; average 0.701 kg/s; cruise 237.2 m/s and 2.594 kg/km; last safe whole minute 214; the exact time is 214.6 min, so rounding on the way can't move it to 215.
 
 ## Pictures
 
@@ -81,3 +81,9 @@ Core P1, P2, P4, P5, P6, plus:
 - **The opening picture** has its own loop: the aircraft rides gently, cloud streaks drift past, and fuel runs through a pipe from the tank to a flow meter with no needle, so the loop gives no flow away. The dials carry fewer words after step 1.
 - **The board never asks "= ?" on a question step:** the player can't change a board after an answer, so it states the relation, and the picture's "?" turns into the answer.
 - **Step 13's table** has two parts, 2,049 kg and 8,048 kg, as the voice says them.
+- **Two new steps before the tank comes back** (the c2 mistake: Practise asked for what Watch had not taught). Step 13 teaches the power rule backwards, and the learner integrates the climb's flow back into the formula they differentiated in step 9. Step 14 takes the total to the later time minus the total to the earlier. Step 15 puts the starting value in once: set aside minus burned.
+- **Also moved from "more" or a hint into the Watch:** the slopes of t, t³ and a plain number (step 8), the average height (step 11), and multiplying two rates (step 16).
+- **The climb ends 260 km from home,** not 250. At 250 the exact answer was 214.96, and a right method with 4-figure values gave 215.00.
+- **The average again:** `f2.slope` has a fifth type that prints the average so far, which the learner doesn't need.
+- **One rounding rule:** tolerance 1.5 %, and 2 % where two large numbers are subtracted. 3-figure values along the way pass.
+- **`formula.js`:** symbol keys made from the question's own letters, until the shared player builds them.

@@ -19,7 +19,7 @@ P.rect = svg(W, 252, `Fuel flow against time. In the take-off run the flow is a 
 /* step 11 · the climb: a rectangle with a sloping top. 1: its average height, halfway between the ends. */
 P.trap = svg(W, 252, `The climb under the flow line: ${F.A.T_CL} seconds wide, ${f(F.A.A, 1)} kg/s tall at the start and ${f(F.A.W_END, 1)} kg/s at the end. How much fuel is that area?`,
   `${base}${rect('ar')}${top}` + G(trap, 0, 0) + G(`${T(XT + 10, p.Y(F.A.A) - 14, f(F.A.A, 1), 'mid')}${T(XE, p.Y(F.A.W_END) - 14, f(F.A.W_END, 1), 'mid', 'end')}`, 0)
-  + G(`${L(XT, p.Y((F.A.A + F.A.W_END) / 2), XE, p.Y((F.A.A + F.A.W_END) / 2), 'gh')}${T(XE, p.Y(F.A.A) - 4, 'average height', 'k', 'end')}`, 1)
+  + G(`${L(XT, p.Y((F.A.A + F.A.W_END) / 2), XE, p.Y((F.A.A + F.A.W_END) / 2), 'gh')}${T(XT + 12, p.Y((F.A.A + F.A.W_END) / 2) + 24, 'average height', 'n')}`, 1)
   + G(`${now(T((XT + XE) / 2, 186, '? kg', 'big', 'middle'))}${done(T((XT + XE) / 2, 186, KG(F.mCL), 'big', 'middle'))}`, 2), { stage: 'f2area', done: `The area under the climb's flow line is ${KG(F.mCL)}.` });
 
 /* step 12 · slices. 1: four rectangles, each as tall as the flow at its start. 3: twelve. 4: sixty. 5: the exact area. */
