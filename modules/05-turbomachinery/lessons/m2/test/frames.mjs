@@ -10,7 +10,7 @@ const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`;
 const browser = await chromium.launch({ headless: true }); const errs = [];
 const answer = async (page, i) => { const a = await page.evaluate(i => { const a = window.__lesson.B[i - 1].ask; return a && { ans: a.ans, num: a.num, expr: a.expr }; }, i); if (!a) return false;
   if (a.expr || a.num !== undefined) { await page.fill('.ask form input', a.expr || String(+a.num.toPrecision(4))); await page.click('.ask form button[type=submit]'); } else await page.click(`.ask .choices button[data-j="${a.ans}"]`);
-  await page.waitForTimeout(1200); await page.evaluate(() => scrollTo(0, 0)); return true; };
+  await page.waitForTimeout(1200); return true; };   // no scrolling: the frame shows what the player shows after an answer
 try {
   for (const [w, h] of [[390, 844], [1280, 800]]) for (const dark of [false, true]) {
     const tag = `${w}-${dark ? 'dark' : 'light'}`;

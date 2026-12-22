@@ -30,8 +30,8 @@ const B = [
   say: 'Here is our fan tip beside a slow test fan, with a quarter of its blade speed. Divide every arrow by the blade speed, U. Now both triangles are the same. Size and rpm are gone, and two numbers are left: the swirl change and the axial speed, in blade speeds.',
   more: `The fan tip moves at ${f(F.U)} m/s and the test fan’s at ${f(F.U * M.A.RIG)} m/s, so its arrows are all a quarter as long. The angles are equal, so the blades can have the same shape. A division like this makes a number without units: metres per second over metres per second. It lets you compare a toy fan with an airliner’s fan, or a compressor with a turbine.` },
 { ch: 1, pic: P.load,
-  eq: [['s|ψ|v', 'e|=|o', 'q|?|o']],   // the board joins two lists with “=”: one list here
-  eqAt: { 0: [psiDef], 1: [['w|Δh₀|v', 'e|=|o', 'z|U(Vθ₂ − Vθ₁)|v']], 2: [['s|ψ|v', 'e|=|o', 'q|?|o']] },
+  eq: [psiDef],   // the board can’t change after an answer: it states the definition, and the picture’s “ψ = ?” resolves
+  eqAt: { 0: [psiDef], 1: [['w|Δh₀|v', 'e|=|o', 'z|U(Vθ₂ − Vθ₁)|v']], 2: [psiDef] },
   more: 'The rotor is a row of moving blades. Station 1 is just before it and station 2 just after it. Vθ is the swirl: the part of the air’s speed that points the way the blades move. Put Euler’s work into the definition of ψ, and see what cancels.',
   ask: { q: 'The loading is ψ = Δh₀/U². Euler’s equation says Δh₀ = U(Vθ₂ − Vθ₁). Type ψ using only the two swirls and U.', expr: '(V2 - V1)/U', placeholder: 'e.g. (…) ÷ …', vars: { V1: [0, 100], V2: [120, 400], U: [200, 500] },
     hints: ['Put Euler’s work in place of Δh₀.', 'You then have one U above the line and U² below it. One U cancels.'],
@@ -87,7 +87,7 @@ const B = [
   eq: [['a|(φ, ψ)|v', 'r|→|o', 'e|efficiency|v']],
   say: `Put φ across and ψ up, and every stage has an address on one chart. In 1965, Smith plotted measured turbine stages this way. Our lines are computed: each one joins stages of equal efficiency. In a turbine like ours, more loading costs efficiency. Our stage lands just inside the ${f(M.A.ETA_MIN * 100)} percent line.`,
   more: `Stage efficiency is the work you get, divided by the most the same fall in pressure could give. The lines come from Soderberg’s correlation, a rule for the loss in each blade row from how far it turns the flow. It leaves out cooling air and the leak over the blade tips, so a real cooled stage does worse than the ${f(H.eta * 100, 1)} % shown here. Smith’s chart from measurements has the same shape. The chart is drawn for stages whose gas leaves without swirl.` },
-{ ch: 3, pic: P.move, eq: [['u|U|v', 'a|↑|o', 'r|→|o', 'q|ψ ?|v', 'p|φ ?|v']],
+{ ch: 3, pic: P.move, eq: [['u|U|v', 'e|=|o', 'w|ω|v', 'r|r|v']],
   ask: { q: 'Keep the rpm, the work and the axial speed. Move the turbine blades out to a larger radius. Which way does the point move on the chart?', choices: ['Straight down: only ψ falls', 'Down and to the left: ψ and φ both fall', 'Up and to the right: ψ and φ both rise'], ans: 1,
     whyNot: ['ψ does fall. But U is below the line in φ = Cx/U too, so φ also changes.', '', 'A larger radius makes the blades faster. U is below the line in both formulas, so both numbers fall.'],
     hints: ['At the same rpm, a larger radius means a larger blade speed, U.', 'U is below the line in both formulas.'],
