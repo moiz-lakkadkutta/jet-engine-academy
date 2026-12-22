@@ -19,8 +19,8 @@ Run again after merging `origin/lane/p2a` (0811388); results from before the mer
 | `tools/build-units.mjs f2` | 1 built, 0 failed; its Watch and Do looked at, 390 and 1280 |
 | `tools/qa/qa.mjs lessons --unit f2` at 390 | 4 passed, 0 failed (golden journey 33 passed, 2 pending) |
 | the same at 1280 | 4 passed, 0 failed (golden journey 33 passed, 2 pending) |
-| `tools/lane-diff.mjs --base origin/lane/p2a --unit f2` | 20 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
-| `tools/test.mjs` | 30 checks ok, 0 failed |
+| `tools/lane-diff.mjs --base origin/lane/p2a --unit f2` | 22 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
+| `tools/test.mjs` | 43 checks ok, 0 failed |
 
 Watch: 566 spoken words, about 3.8 min at 150 words a minute (counted, not listened to: no voice was made).
 
