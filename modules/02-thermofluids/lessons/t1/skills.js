@@ -150,7 +150,7 @@ S['t1.sfee'] = {
         givens: [['heat q', q, 'kJ/kg'], ['in', Tin, 'K'], ['cp', cp, 'J/(kg·K)']],
         steps: [{ label: 'Rise', show: `ΔT = q ÷ cp = ${sig(q)} × 1,000 ÷ ${sig(cp, 5)}`, v: q * 1000 / cp, unit: 'K', tol: tc(q * 1000 / cp), traps: [[q, CP1]] }, { label: 'Exit', show: `${sig(Tin)} K + ${sig(q * 1000 / cp)} K`, v: Tout, unit: 'K' }],
         ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.0012),
-        traps: [[Tin + q, CP1], [Tin - q * 1000 / cp, 'Heat goes in, so the temperature rises: add.'], [q * 1000 / cp, 'That is the rise. Add it to the inlet temperature.'], [Tin + q * 1000 / CV, 'That used cv. Flowing air takes cp.']],
+        traps: [[Tin + q, CP1], [Tin - q * 1000 / cp, 'Heat goes in, so the temperature rises: add.', { diff: true }], [q * 1000 / cp, 'That is the rise. Add it to the inlet temperature.'], [Tin + q * 1000 / CV, 'That used cv. Flowing air takes cp.']],
         hints: ['Heat in, no work: q = h₂ − h₁ = cp ΔT. The same books as for work.', 'ΔT = q ÷ cp (q in J/kg), then add it to T₁.'], sense: 'About 1 K for each kJ/kg, whether the energy arrives as heat or as work.' };
     }
     if (k === 'cooled') {

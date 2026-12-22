@@ -1,0 +1,36 @@
+/* A named slip and the values it answers for: LP.nearestTrap.
+     node kit/lesson/test/slips.mjs [unit ...]     no browser
+   1. a wide answer tolerance does not widen a slip: a slip answers for 20 % of its own value at most, never for the answer's whole tolerance
+   2. every slip of every unit is still found at its own value, also typed to 4 and to 3 figures
+   3. a slip marked { diff: true } (a small difference of two large numbers: 3-figure working can miss it by more than its own size) keeps the
+      whole tolerance. DIFFS names the slips that need it, found by working every slip of the units again with each operation rounded to 3 figures
+   Last line: "slips: N passed, M failed". */
+import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { RUNTIME_SCRIPTS } from '../paths.mjs';
+const ROOT = new URL('../../../', import.meta.url).pathname, require = createRequire(import.meta.url), read = f => readFileSync(ROOT + f, 'utf8');
+let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
+const units = (JSON.parse(read('tools/pages.json')).units || []).filter(u => (!process.argv[2] || process.argv.slice(2).includes(u.unit)) && existsSync(`${ROOT}${u.src}/skills.js`));
+const world = u => { const ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext('{ let s = 20261222; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', ctx);
+  for (const f of [...RUNTIME_SCRIPTS.filter(f => /player\.js$|skills-runtime\.js$/.test(f)), ...(u ? ['calc.js', 'skills.js'].map(f => `${u.src}/${f}`).filter(f => existsSync(ROOT + f)) : [])]) vm.runInContext(read(f), ctx, { filename: f });
+  return ctx; };
+
+{ const { LP } = world(), at = (v, t, tol) => !!LP.nearestTrap(v, [t], tol), T = [1.45, 'the average flow'];   // 1,740 kg ± 8.7 kg, and the average flow, 1.45 kg/s
+  for (const v of [0, 1, 1.74, 5, 9, 10]) ok(!at(v, T, 8.7), `1,740 ± 8.7: ${v} is not the slip that gives 1.45`);
+  for (const v of [1.45, 1.4, 1.5, 1.449]) ok(at(v, T, 8.7), `1,740 ± 8.7: ${v} is the slip that gives 1.45`);
+  ok(at(100.9, [100, ''], .5) && !at(101.1, [100, ''], .5) && at(104, [100, ''], 5) && !at(106, [100, ''], 5), 'inside 20 % the window is what it was: the tolerance, and at least 1 %');
+  ok(at(-1.5, [-1.45, ''], 8.7) && !at(1.45, [-1.45, ''], 8.7) && at(0, [0, ''], 5), 'a negative slip, and a slip of exactly 0');
+  ok(at(9, [1.45, '', { diff: true }], 8.7) && !at(11, [1.45, '', { diff: true }], 8.7), 'a slip marked diff keeps the whole tolerance'); }
+
+const DIFFS = { f1: [/1983 mistake/, 1, .339], t1: [/^Heat goes in, so the temperature rises/, 1, 1.286], c1: [/^Gross is bigger than net/, 1, 1.8], c2: [/is a power, not a multiplier/, 'm:share', -1.2146], m1: [/^Check U first: you left out π/, 'm1.exam:0', .03032] };
+for (const u of units) { const ctx = world(u), { LP, JetSkills: S } = ctx, rnd = vm.runInContext('Math.random', ctx), typed = (x, n) => +x.toPrecision(n), wide = {}, lost = {}, need = DIFFS[u.unit]; let n = 0, small = 0, kept = 0;
+  for (const id of Object.keys(S).filter(i => S[i].unit === u.unit && S[i].kind !== 'formula')) for (let k = 0; k < 800; k++) { const p = S[id].gen(rnd, { solo: k % 2 === 0 }); if (!p.steps) continue;
+    for (const [traps, tol] of [[p.traps, p.tol], ...p.steps.map((s, i) => [s.traps, i === p.steps.length - 1 ? p.tol : s.tol || (s.tol4 ? 6e-4 : s.unit === '°' ? .2 : Math.abs(s.v) * .01)])]) for (const t of traps || []) { if (LP.isSoft(t) || !Number.isFinite(t[0])) continue; n++; const m = t[1].replace(/[\d.,]+/g, '#').slice(0, 70), a = Math.abs(t[0]), diff = !!(t[2] && t[2].diff);
+      for (const f of [15, 4, 3]) if (!LP.nearestTrap(typed(t[0], f), [t], tol)) lost[m] = (lost[m] || 0) + 1;
+      if (a > 0 && tol > .25 * a && !diff && LP.nearestTrap(t[0] + .25 * a, [t], tol)) wide[m] = (wide[m] || 0) + 1;
+      if (need && need[0].test(t[1]) && (need[1] === 1 || p.kind === need[1]) && a < 5 * tol) { small++; if (LP.nearestTrap(t[0] + .99 * tol, [t], tol)) kept++; } } }
+  const say = o => Object.entries(o).slice(0, 3).map(([m, c]) => `${c} × "${m}"`).join('; ');
+  ok(n > 0 && !Object.keys(wide).length, `${u.unit}: no slip answers for a value 25 % away from it (${n} slips; ${say(wide)})`);
+  ok(n > 0 && !Object.keys(lost).length, `${u.unit}: every slip is found at its value, in full and to 4 and 3 figures (${n} slips; ${say(lost)})`);
+  if (need) ok(small > 0 && kept === small, `${u.unit}: ${need[0]} is a small difference of large numbers, so it keeps the whole tolerance ({ diff: true }): ${kept} of ${small}`); }
+
+console.log(`slips: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);

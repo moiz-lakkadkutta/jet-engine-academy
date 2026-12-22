@@ -116,7 +116,7 @@ S['c1.ram'] = {
         steps: [{ label: 'Ram drag ṁ₀V₀', show: `${sig(m)} kg/s × ${sig(V0)} m/s ÷ 1,000 N/kN`, v: kN(Fr), unit: 'kN' },
                 { label: 'Gross = net + ram drag', show: `${sig(Fn)} + ${sig(kN(Fr))} kN`, v: G, unit: 'kN' }],
         ask: 'Gross thrust', ans: G, unit: 'kN', tol: rel(G, 0.006),
-        traps: [[Fn - kN(Fr), 'Gross is bigger than net: add the ram drag back.'], [Fn + Fr, 'Units: the ram drag is in N. Divide by 1,000 before adding.']],
+        traps: [[Fn - kN(Fr), 'Gross is bigger than net: add the ram drag back.', { diff: true }], [Fn + Fr, 'Units: the ram drag is in N. Divide by 1,000 before adding.']],
         hints: ['Net = gross − ram drag, so gross = net + ram drag.', 'Ram drag = ṁ₀V₀, ÷ 1,000 for kN.'],
         sense: `The gross thrust is ${sig(G / Fn, 2)} times the net thrust the aircraft gets.` };
     }
