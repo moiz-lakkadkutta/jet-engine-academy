@@ -108,8 +108,11 @@ for (const u of units) {
   const nv = await pg.evaluate(() => ({ play: document.querySelector('#play').textContent, note: [...document.querySelectorAll('.notice')].map(n => n.textContent).join(' '), cc: [document.querySelector('#cc').checked, document.querySelector('#cc').disabled] }));
   ok(await pg.evaluate(() => { const b = document.querySelector('#u-cc'); return b && b.getAttribute('aria-pressed') === 'true' && b.disabled && /no voice/.test(b.title); }), `${tag} no voice: the Captions toggle is pressed, disabled, titled for no voice`);
   ok(/Next line/.test(nv.play) && /no voice, so the captions carry the lesson/.test(nv.note) && nv.cc[0] && nv.cc[1], `${tag} no voice: "▶ Next line", the notice, captions on and locked (${JSON.stringify(nv)})`);
-  const i0 = await pg.evaluate(() => __lesson.idx()); await pg.click('#play'); await pg.waitForTimeout(200);
-  ok(await pg.evaluate(() => __lesson.idx()) === i0 + 1, `${tag} no voice: "Next line" moves one step`);
+  /* "Next line" shows every line of the caption before it moves: the end of the caption is seen, then exactly one step */
+  const nl = () => pg.evaluate(() => { const c = document.querySelector('#cap'); return { i: __lesson.idx(), end: c.scrollTop + c.clientHeight >= c.scrollHeight - 4 }; });
+  const i0 = await nl(); let last = i0, now = i0;
+  for (let k = 0; k < 6 && now.i === i0.i; k++) { last = now; await pg.click('#play'); await pg.waitForTimeout(700); now = await nl(); }
+  ok(now.i === i0.i + 1 && last.end, `${tag} no voice: "Next line" shows the whole caption, then moves one step (${JSON.stringify([i0, last, now])})`);
   ok(!errs.length, `${tag} no voice: no page errors (${errs.slice(0, 2).join(' | ')})`);
   await ctx.close();
 
@@ -122,6 +125,36 @@ for (const u of units) {
   ok(await pg.evaluate(() => JetTheme.reducedMotion()), `${tag} reduced motion is read through JetTheme`);
   ok(!errs.length, `${tag} reduced motion: no page errors (${errs.slice(0, 2).join(' | ')})`);
   await ctx.close();
+
+  /* ---- the loading state: Play waits, with a meter on the stage ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch', { init: () => { const st = window.setTimeout; window.setTimeout = (f, t, ...a) => st(f, f && f.name === 'voiceLoaded' ? 1e6 : t, ...a); } }));
+  const ld = await pg.evaluate(() => { const m = document.querySelector('#u-stage #u-meter'); return { play: document.querySelector('#play').textContent, dis: document.querySelector('#play').disabled, w: m ? m.getBoundingClientRect().width : 0 }; });
+  ok(/Loading the voice/.test(ld.play) && ld.dis && ld.w > 100, `${tag} loading: Play is disabled and a meter shows (${JSON.stringify(ld)})`);
+  await ctx.close();
+
+  /* ---- captions on, every step: no two labels of the stage picture print over each other, none under 14 px; a question
+          reached with Next shows its words clear of the parts control ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch'));
+  const lab = await pg.evaluate(async () => { const op = e => { let o = 1; for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; }; const bad = [], n = LESSON.steps.length, wait = ms => new Promise(r => setTimeout(r, ms));
+    for (let i = 0; i < n; i++) { __lesson.go(i); await wait(1450);
+      const B = [...document.querySelectorAll('#u-stage .pic svg text')].filter(t => t.textContent.trim() && !t.closest('defs,[hidden],[data-at]:not(.at)') && getComputedStyle(t).visibility !== 'hidden' && t.getClientRects().length && op(t) > .05).map(t => { const r = t.getBoundingClientRect(), p = r.height * .16, m = t.getScreenCTM(); return { s: t.textContent.trim(), l: r.left, r: r.right, t: r.top + p, b: r.bottom - p, px: parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b) }; });
+      B.forEach((a, k) => { if (a.px < 13.9) bad.push(`step ${i + 1}: "${a.s}" ${a.px.toFixed(1)} px`); B.slice(k + 1).forEach(c => { if (Math.min(a.r, c.r) - Math.max(a.l, c.l) > 4 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 2) bad.push(`step ${i + 1}: "${a.s}" over "${c.s}"`); }); }); }
+    return bad; });
+  ok(!lab.length, `${tag} Watch, captions on: labels at least 14 px and never over each other (${lab.slice(0, 5).join('; ')})`);
+  const qi = await pg.evaluate(() => LESSON.steps.findIndex((s, i) => i && s.ask && !LESSON.steps[i - 1].ask));
+  if (qi > 0) { await pg.evaluate(i => __lesson.go(i), qi - 1); await pg.waitForTimeout(300); await pg.click('#next'); await pg.waitForTimeout(1300);
+    const q = await pg.evaluate(() => { const h = document.querySelector('.ask h2').getBoundingClientRect(), g = document.querySelector('#u-seg').getBoundingClientRect(); return [h.top, g.bottom, h.bottom, innerHeight].map(Math.round); });
+    ok(q[0] >= q[1] && q[2] <= q[3], `${tag} Watch: a question reached with Next shows its words (${q})`); }
+  await ctx.close();
+
+  /* ---- the bottom sheet moves as one surface: falling, it keeps its height until it is down; the stage keeps its picture ---- */
+  if (W === '390') {
+    ({ ctx, pg, errs } = await open(u, '#watch'));
+    const sn = await pg.evaluate(async () => { const s = document.querySelector('#u-sheet'), h = document.querySelector('#u-handle'), pic = () => document.querySelector('#u-stage svg').clientHeight, p0 = pic(), wait = ms => new Promise(r => setTimeout(r, ms));
+      h.click(); const up = pic(); await wait(700); const full = s.offsetHeight; h.click(); const down = s.offsetHeight, body = document.querySelector('#u-scroll').clientHeight; await wait(700); return { p0, up, full, down, body, half: s.offsetHeight, snap: s.dataset.snap }; });
+    ok(sn.up === sn.p0 && sn.down === sn.full && sn.body > sn.half && sn.snap === 'half' && sn.half < sn.full, `${tag} the sheet moves as one surface (${JSON.stringify(sn)})`);
+    await ctx.close();
+  }
 }
 await b.close();
 console.log(`stage page: ${units.length} unit(s) at ${W}: ${passes} passed, ${fails} failed`);

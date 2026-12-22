@@ -451,8 +451,9 @@ function start() {
        data-mo-hold="ms"  the old geometry (and the frame) holds still that long while the old parts fade, then the tween runs
                           over the rest of data-mo. */
   const moOf = svg => { const mo = Math.max(200, +svg.dataset.mo || MO), hold = Math.max(0, Math.min(+svg.dataset.moHold || 0, mo - 200)); return { mo, hold, set: !!+svg.dataset.mo }; };
+  let morphAt = -1e9, morphLate = 0;   // a cued part that shows as its picture morphs in waits for the picture it annotates (cuePic)
   function morph(was, svg) {
-    const { mo, hold, set } = moOf(svg), run = mo - hold;
+    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .7 : 300;
     const nu = new Map(), ks = new Map();   // ks: old part -> new part, same data-k and tag
     svg.querySelectorAll('[data-k]').forEach(e => nu.set(e.dataset.k, e));
     was.querySelectorAll('[data-k]').forEach(e => { const n = nu.get(e.dataset.k); if (n && n.tagName === e.tagName) ks.set(e, n); });
@@ -603,15 +604,17 @@ function start() {
     svg.querySelectorAll('[data-at]').forEach(el => {
       if (el.classList.contains('at') || !(now || +el.dataset.at <= on)) return;
       el.classList.add('at');
+      const late = !reduce && !kept.has(el) && performance.now() - morphAt < 120 ? morphLate : 0;
+      if (now && late) el.animate([{ opacity: 0, offset: 0 }], { duration: 350, delay: late, easing: 'ease-out', fill: 'backwards' });
       if (now || reduce) return;
-      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, delay: late, easing: 'ease-out', fill: 'backwards' });
       const ease = 'cubic-bezier(.65,0,.35,1)';
       el.querySelectorAll('line, path').forEach(p => {
         if (getComputedStyle(p).strokeDasharray !== 'none') return;   // dashed guides just fade in
         if (p.tagName === 'line') {   // an arrow grows out of its tail, its head travelling with it
           p.style.transformBox = 'view-box'; p.style.transformOrigin = `${p.x1.baseVal.value}px ${p.y1.baseVal.value}px`;
-          p.animate([{ transform: 'scale(0.001)' }, { transform: 'scale(1)' }], { duration: 700, easing: ease });
-        } else { const n = p.getTotalLength(); if (n) p.animate([{ strokeDasharray: `${n} ${n}`, strokeDashoffset: n }, { strokeDasharray: `${n} ${n}`, strokeDashoffset: 0 }], { duration: 700, easing: ease }); }
+          p.animate([{ transform: 'scale(0.001)' }, { transform: 'scale(1)' }], { duration: 700, delay: late, fill: 'backwards', easing: ease });
+        } else { const n = p.getTotalLength(); if (n) p.animate([{ strokeDasharray: `${n} ${n}`, strokeDashoffset: n }, { strokeDasharray: `${n} ${n}`, strokeDashoffset: 0 }], { duration: 700, delay: late, fill: 'backwards', easing: ease }); }
       });
     });
     if (now) return;
@@ -707,7 +710,11 @@ function start() {
 
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */
   const reveal = (el, top) => requestAnimationFrame(() => {
-    if (ROOT) { if (!ROOT.closest('[hidden]')) (top || el).scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); if (top && top !== el) el.scrollIntoView({ block: 'nearest', behavior: 'auto' }); return; }   // a unit page: the sheet scrolls, never the page
+    if (ROOT) {   // a unit page: the sheet scrolls, never the page. top (the question's words) wins over el when both don't fit, and never goes under the parts control
+      const sc = ROOT.closest('.u-scroll'); if (!sc || ROOT.closest('[hidden]')) return;
+      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = (seg ? seg.getBoundingClientRect().height : 0) + S.top + 12, hi = S.bottom - 16, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
+      let dy = r.bottom > hi ? r.bottom - hi : 0; if (Math.min(t.top, r.top) - dy < lo) dy = Math.min(t.top, r.top) - lo;
+      if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' }); return; }
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.getBoundingClientRect().top : innerHeight, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
     if (dstack() && el !== askEl && askEl.contains(el)) return cardTo(el, top || (el.matches('.go') && askEl.querySelector('.fb:not([hidden])')) || el);   // Continue focused: the feedback's first line still first   // a phone's answered card: inside it, the page holds still
     if (docked() && el !== askEl && askEl.contains(el)) {   // the docked question card scrolls inside itself: the picture and the board never move
@@ -803,10 +810,10 @@ function start() {
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    const nudge = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(lowest(), fb); };
-    const soft = msg => { fb.hidden = false; fb.classList.add('bad'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
+    const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(lowest(), fb); };
+    const soft = msg => { fb.hidden = false; fb.classList.add('bad', 'note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -858,7 +865,7 @@ function start() {
     };
     go.onclick = () => { playing = true; syncPlay(); go_(i + 1); };
     if (st.done && st.fb) {   // back on an answered question: the answer, its explanation and Continue, as they were
-      fb.hidden = false; fb.innerHTML = st.fb; fb.classList.toggle('bad', !st.ok); go.hidden = false; replay.hidden = false;
+      fb.hidden = false; fb.innerHTML = st.fb; fb.classList.toggle('bad', !st.ok); fb.classList.toggle('ok', !!st.ok); go.hidden = false; replay.hidden = false;
       askEl.querySelectorAll('.choices button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(+x.dataset.j === st.pick)); });
       if (numIn && st.typed !== undefined) numIn.value = st.typed;   // the answer you typed, back in its box
     }
@@ -1012,6 +1019,8 @@ function start() {
     }); };
   $('#play').onclick = () => {
     if (voiceWait) return;
+    if (lineMode() && !ended && cap.scrollTop + cap.clientHeight < cap.scrollHeight - 4) {   // more of this caption below: show it first, so no words are ever skipped
+      const lh = parseFloat(getComputedStyle(cap).lineHeight) || 24; cap.scrollTo({ top: cap.scrollTop + Math.max(1, Math.floor(cap.clientHeight / lh + .01)) * lh, behavior: reduce ? 'auto' : 'smooth' }); playing = false; syncPlay(); return; }
     if (lineMode() && !ended) { playing = false; $('#next').click(); return; }   // no voice: the next line, read from the caption
     if (ended) { playing = true; go_(0); return; }
     if (!playing && answered()) { playing = true; go_(idx + 1); return; }   // answered: Play goes on, as Continue

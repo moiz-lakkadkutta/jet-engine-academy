@@ -69,7 +69,7 @@ body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--
 /* ---- layout: phone (below 600 px; --bp-phone): the stage under the bar, the bottom sheet at half by default ---- */
 @media (max-width:599.98px){
   .u-main{display:block}
-  .u-stage{position:fixed;top:var(--bar-h);left:0;right:0;bottom:calc(var(--u-sheet-h,50vh) - var(--r-l));padding:var(--sp-3) var(--sp-4) calc(var(--r-l) + var(--sp-3))}
+  .u-stage{position:fixed;top:var(--bar-h);left:0;right:0;bottom:calc(var(--u-stage-h,50vh) - var(--r-l));padding:var(--sp-3) var(--sp-4) calc(var(--r-l) + var(--sp-3))}
   .u-sheet{position:fixed;left:0;right:0;bottom:0;height:var(--u-sheet-h,50vh);max-height:calc(100dvh - var(--bar-h));border-left:0;border-top:var(--s-border);border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.35),0 50vh 0 0 var(--sheet)}
   .u-sheet.u-drag{transition:none}
   .u-handle{display:grid;place-items:center;flex:none;width:var(--ctl-h);height:var(--ctl-h);margin:-4px auto -8px;border:0;background:none;cursor:grab;touch-action:none;border-radius:var(--r-s)}
@@ -443,3 +443,55 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-clamp:not(.u-open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--u-lines,3);line-clamp:var(--u-lines,3);overflow:hidden}
 .u-clamp:not(.u-open){margin-bottom:0}
 .u-page .u-more{display:inline-flex;align-items:center;min-height:var(--ctl-h);margin:0 0 var(--sp-3);padding:0;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+
+/* ---- round-4 design review ---- */
+/* labels a small picture has no room for (unit.js declutter) */
+.u-stage svg .u-off{visibility:hidden!important}
+/* a step's card is on the sheet, under the controls, never over the stage (§13); while it carries the way on, Play steps back */
+.u-lesson > .card{order:1;width:100%;max-width:none;padding:var(--sp-4);border-radius:var(--r-l);background:var(--surface);border:var(--s-border);box-shadow:none;scroll-margin:84px 0 var(--sp-4)}
+.u-lesson > .card h2{font-family:var(--f-ui);font-size:var(--fs-h3);font-weight:600;line-height:1.3;margin:0 0 var(--sp-2);color:var(--s-ink)}
+.u-lesson > .card .kick{color:var(--s-ink-2)}
+.u-lesson > .card p{color:var(--s-ink-2)}
+.u-lesson > .card p:has(> a.btn){margin-top:var(--sp-4)}
+.u-page .u-lesson > .card a.btn.primary{width:100%;color:var(--sheet)}
+.u-lesson:has(> .card:not([hidden]) a.btn.primary) .row #play{background:var(--surface);color:var(--s-ink);border:var(--s-border)}
+/* Play changes its fill and its words together */
+.u-lesson .row #play{transition:transform var(--t-fast) var(--ease-out)}
+.u-lesson .row .count{white-space:nowrap;flex:none}
+/* a notice on the stage takes its own room: it never covers the picture */
+.u-snotes{position:static;flex:none;margin-bottom:var(--sp-2)}
+.u-snotes:empty{display:none}
+/* more of the caption below */
+.u-cap{position:relative}
+.u-cap:has(p.down)::after{content:"";position:absolute;right:10px;bottom:10px;width:7px;height:7px;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.u-cap:has(p.down){padding-right:var(--sp-6)}
+/* feedback: a note (rounding, a format) is dashed, not a miss (§13) */
+.u-page .item .fb,.u-page .ask .fb{scroll-margin:84px 0 var(--sp-4)}
+.u-page .ask .fb.bad.note{border:1px dashed var(--s-ink-3)}
+.u-page .ask .fb.bad.note::before{content:"≈"}
+.u-page .item .fbw:empty{display:none}
+/* the design task: the model's controls scroll with the sheet (the stage shows the model all along), and its choices are the
+   questions' choices */
+.u-page .item.design .slider{position:static}
+.u-page .item .whyq .choices button{min-height:var(--ctl-h);text-align:left;padding:var(--sp-2) var(--sp-3);border:var(--s-border);border-radius:var(--r-m);font:inherit;font-size:var(--fs-body);line-height:1.4}
+.u-page .item .whyq .choices button.off{border-style:dashed}
+.u-page .item .whyq .choices button[aria-pressed="true"]{border:2px solid var(--accent);font-weight:600}
+/* one disabled look for a primary */
+.u-page .btn.primary:disabled{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line);opacity:1}
+/* the speed menu's own target, and the handle's whole focus ring */
+.u-opts select{min-height:var(--ctl-h)}
+.u-page .u-handle{position:relative;z-index:3}
+/* the triangles on the stage: quantity colours (§1) on vectors, arcs and labels alike */
+.u-fig svg.u-tri{--q:var(--ink)}
+.u-fig svg.u-tri [data-q="rel"],.u-fig svg.u-tri .tri :is(.w1,.w2){--q:var(--q-rel)}
+.u-fig svg.u-tri [data-q="swirl"]{--q:var(--q-swirl)}
+.u-fig svg.u-tri [data-q="axial"]{--q:var(--q-axial)}
+.u-fig svg.u-tri [data-q="blade"]{--q:var(--q-blade)}
+.u-fig svg.u-tri [data-q="ink"],.u-fig svg.u-tri .tri .c2:not([data-q]){--q:var(--ink)}
+.u-fig svg.u-tri :is(.tri,.jp-tri) line:not(.ax){stroke:var(--q);fill:var(--q);stroke-width:2.5}
+.u-fig svg.u-tri .tri .arc{stroke:var(--q);fill:none}
+.u-fig svg.u-tri :is(.tri,.jp-tri) text:is([data-q],.w1,.w2,.c2){fill:var(--q);stroke:none}
+@media (max-width:599.98px){.u-lesson > .card{scroll-margin-top:62px}}
+/* "More" sits right under the words it opens; a notice's link lines up with its words */
+.u-page .u-more{margin-top:-10px}
+.u-page .notice .link{padding:0}
