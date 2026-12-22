@@ -41,7 +41,7 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 
 ## Found by the shared Stage check, fixed in the unit
 
-- Every problem was marked `multi`, so the last stage still showed every step. No problem is now: the player's exam stage (main, 2068ef4) shows one box and brings the steps back after a miss. No question in t3 asks for more than one result, so no step is marked `key`: the tyre problem asks only for the mass let out, and its masses and hot gauge reading are steps on the way.
+- On the old player `multi` showed every step in the last stage, and the flag was taken off. On the player of 2068ef4 `multi` means one answer box, with the named steps back after a miss, so all eleven multi-step problems carry it again. No question in t3 asks for more than one result, so no step is marked `key`: the tyre problem asks only for the mass let out, and its masses and hot gauge reading are steps on the way.
 - The Do's hand steps now follow the shared pattern: a miss gets the boxed ✗ message, two misses offer "Show me this step".
 - The density row in the Do carries the shared pass/fail mark, against the learner's own prediction.
 
