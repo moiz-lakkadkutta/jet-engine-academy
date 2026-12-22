@@ -39,6 +39,7 @@
   .item.design .fm{white-space:nowrap}.item.design .fm sub{font-size:.86em;line-height:0;vertical-align:-.28em}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  .item.design .hand .show:not([hidden]){display:block;margin-top:10px}
   .item.design .mini-link{color:var(--s-ink-2);padding:0;text-align:left}.item.design .fbw{line-height:1.5}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
   section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);width:100%;align-self:stretch;box-sizing:border-box}
@@ -254,7 +255,7 @@
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum" aria-live="polite"></p>
         <p class="peek"><button type="button" class="mini-link" id="dpeek">Only here for the story? Show the densities</button></p>
-        <div class="hands"></div>
+        <div class="hand"></div>
         <form class="num-row final" hidden><label for="dans">Rows that give the densest air =</label> <input id="dans" inputmode="numeric" aria-describedby="dfb"> <span>rows</span> <button class="btn primary" type="submit">Check</button></form>
         <p class="fb" id="dfb" hidden aria-live="polite"></p>
         <div class="whyq" hidden></div>
@@ -276,15 +277,17 @@
     LP.escClose(el);
     /* one graded hand step: a labelled box, the right value, the named mistakes, and what to do next */
     const hand = o => { const fm = document.createElement('form'); fm.className = 'num-row ' + o.id; fm.innerHTML = `<label for="${o.id}">${o.label}</label> <input id="${o.id}" inputmode="decimal" aria-describedby="${o.id}fb"> <span>${o.unit}</span> <button class="btn primary" type="submit">Check</button>`;
-      const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); const hd = document.createElement('h4'); hd.textContent = o.title; q('.hands').append(hd, fm, p, calc);
+      const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); const hd = document.createElement('h4'); hd.textContent = o.title; const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'tool show'; sb.textContent = 'Show me this step'; sb.hidden = true; let misses = 0; q('.hand').append(hd, fm, p, sb, calc);
+      const say_ = (c, h) => { p.className = 'fbs fb' + c; p.innerHTML = h; }; sb.onclick = () => { sb.hidden = true; say_('', `${o.work} Type the result.`); fm.querySelector('input').focus(); see(); };
       const cp_ = calc.querySelector('.calc'), cb = calc.querySelector('.tool'), show = on => { cp_.hidden = !on; cb.setAttribute('aria-expanded', String(on)); if (on) LP.calcPanel(cp_, calcSt, { vals: o.vals }, fm.querySelector('input')); };   // the player's calculator, filled for this box
       calc.hidden = false; show(!cp_.hidden); cb.onclick = () => { show(cp_.hidden); if (!cp_.hidden) cp_.querySelector('input').focus(); };
-      const see = () => requestAnimationFrame(() => { if (document.activeElement === fm.querySelector('input')) p.scrollIntoView({ block: 'nearest' }); });   // the message comes into view with its box
+      const see = () => requestAnimationFrame(() => { if (document.activeElement === fm.querySelector('input')) (sb.hidden ? p : sb).scrollIntoView({ block: 'nearest' }), p.scrollIntoView({ block: 'nearest' }); });   // the message comes into view with its box
       fm.onsubmit = e => { e.preventDefault(); see(); const raw = fm.querySelector('input').value, x = read(raw), figs = (raw.match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '').length, near = v => Math.abs(x - v) <= o.tol;
-        if (!Number.isFinite(x)) { p.textContent = `Type a number first.`; return; }
-        if (LP.isRounding(x, o.v) && (figs < 3 || !near(o.v)) && Math.abs(x - o.v) > 1e-9 * o.v) { p.textContent = 'Close: that is the answer rounded. Give 3 figures. Not counted as wrong.'; return; }   // the same rule as Watch and Practise, before any named mistake
-        if (near(o.v)) { lock(fm); p.innerHTML = `<strong>Right.</strong> ${o.good}`; o.next(); return; }
-        const tr = o.traps.find(([v]) => near(v)); p.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : Math.abs(x - o.v) <= 0.03 * o.v ? 'Close: you rounded too early along the way. Keep 4 figures in every step, then round the answer.' : o.hint}`; fm.querySelector('input').select(); };
+        if (!Number.isFinite(x)) { say_('', 'Type a number first.'); return; }
+        if (LP.isRounding(x, o.v) && (figs < 3 || !near(o.v)) && Math.abs(x - o.v) > 1e-9 * o.v) { say_('', 'Close: that is the answer rounded. Give 3 figures. Not counted as wrong.'); return; }   // the same rule as Watch and Practise, before any named mistake
+        if (near(o.v)) { lock(fm); sb.hidden = true; fm.querySelector('input').removeAttribute('aria-invalid'); say_(' good', `<strong>Right.</strong> ${o.good}`); o.next(); return; }
+        const tr = o.traps.find(([v]) => near(v)); fm.querySelector('input').setAttribute('aria-invalid', 'true'); if (++misses > 1) sb.hidden = false; say_(' bad', `<strong>Not yet.</strong> ${tr ? tr[1] : Math.abs(x - o.v) <= 0.03 * o.v ? 'Close: you rounded too early along the way. Keep 4 figures in every step, then round the answer.' : o.hint}`); fm.querySelector('input').select(); };
+      fm.querySelector('input').oninput = e => e.target.removeAttribute('aria-invalid');
       if (o.focus) fm.querySelector('input').focus(); };
     q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw), no = h => { q('.fbp').innerHTML = h; };
       if (!Number.isFinite(v)) return no('Type a number first: your best guess is fine.');
@@ -293,13 +296,13 @@
       pred = v; lock(q('form.predict')); handAt = T.handAt(v); const h = handAt, H = T.hand(h), say = (q, m) => Object.entries(q.wrong).map(([k, x]) => [x, m[k]]);
       const why = v === h ? `Work out your own cooler, with ${rw(h)}.` : v === 0 ? 'With no rows, nothing changes, so there is nothing to work out. Check a cooler with 1 row instead.' : v > h ? `After ${rw(h)} the air is almost as cold as the outside air, so your sum would look much the same. Check ${rw(h)} instead.` : `Check ${rw(h)}, one fewer than you chose. Then the model can show you if your last row was worth adding.`;
       no(`<p><strong>Prediction saved: ${rw(v)}.</strong> The model starts there. Move the slider and watch the temperature and the pressure.</p>`);
-      q('.hands').innerHTML = `<h3>To pass: check one cooler by hand</h3><p class="ctx">${why} Set the slider to ${rw(h)} to read the air’s temperature and pressure. The densities open when you are done.</p>`;
+      q('.hand').innerHTML = `<h3>To pass: check one cooler by hand</h3><p class="ctx">${why} Set the slider to ${rw(h)} to read the air’s temperature and pressure. The densities open when you are done.</p>`;
       hand({ id: 'dens', title: 'First, the density', label: `With ${rw(h)} the air leaves at ${f(H.T, 1)} K and ${f(H.p)} kPa. For air, R = ${f(R, 2)} J/(kg·K). How dense is it? Keep 4 figures.`, unit: 'kg/m³', v: H.rho.v, tol: H.rho.tol, vals: [['p', H.p, 'kPa'], ['R', R, 'J/(kg·K)'], ['T', H.T, 'K']],
         traps: say(H.rho, { kpa: 'The pressure is in kPa. Multiply by 1,000 for Pa.', celsius: 'That used °C. The gas law needs kelvin, and this temperature is in kelvin already.', nocool: `That used the temperature going in. Use the one coming out, ${f(H.T, 1)} K.`, nodrop: `That used the pressure going in. Each row costs some: use ${f(H.p)} kPa.`, outside: `That used the outside air’s temperature. The air leaves the cooler at ${f(H.T, 1)} K.`, before: 'That is the air going in. Use the temperature and pressure coming out.', flip: 'Turned over: ρ = p ÷ (RT).' }),
-        hint: 'ρ = p ÷ (RT), with p in Pa and T in kelvin.', good: `Each cubic metre holds ${f(H.rho.v, 3)} kg.`,
+        hint: 'ρ = p ÷ (RT), with p in Pa and T in kelvin.', work: `ρ = p ÷ (RT) = ${f(H.p * 1000)} ÷ (${f(R, 2)} × ${f(H.T, 1)}) = ${f(H.rho.v, 3)} kg/m³.`, good: `Each cubic metre holds ${f(H.rho.v, 3)} kg.`,
         next: () => hand({ id: 'dratio', focus: true, title: 'Then, a sense check', label: `With no cooler the air has ${f(r0, 3)} kg/m³. How many times as dense is it with ${rw(h)}? Give 3 figures.`, unit: 'times', v: H.ratio.v, tol: H.ratio.tol, vals: [['with rows', +H.rho.v.toPrecision(4), 'kg/m³'], ['no cooler', +r0.toPrecision(4), 'kg/m³']],
           traps: say(H.ratio, { flip: 'Turned over: divide the density with the cooler by the density without it.', gain: 'That is only the gain. How many times as dense is it, in all?', percent: 'That is the gain in percent. How many times as dense is it?', diff: 'That is the difference. Divide the two densities.' }),
-          hint: 'Divide the density with the cooler by the density without it.', good: `That is a little above 1, which makes sense: the air got ${f(100 * (1 - H.T / TIN))} % colder and lost only ${f(100 * (1 - H.p / PIN))} % of its pressure.`,
+          hint: 'Divide the density with the cooler by the density without it.', work: `${f(H.rho.v, 3)} ÷ ${f(r0, 3)} = ${f(H.ratio.v, 2)}.`, good: `That is a little above 1, which makes sense: the air got ${f(100 * (1 - H.T / TIN))} % colder and lost only ${f(100 * (1 - H.p / PIN))} % of its pressure.`,
           next: () => { handsDone = true; reveal(); const p = q('#dratiofb'); if (!whyDone) p.insertAdjacentHTML('beforeend', ' <strong>The densities are open.</strong> Find the best number of rows with the model above, and type it below.'); else pass(); p.tabIndex = -1; p.focus(); } }) });
       q('.model').hidden = false; rng.value = v; draw(); rng.focus(); };
     const pass = () => { P.mark('t3.design'); const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); q('.whyq').after(e2); };
