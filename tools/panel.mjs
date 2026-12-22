@@ -14,9 +14,9 @@
    for --resume. PASS: every persona and the novice complete, no Blocker or High left (a novice who does not finish the exit
    task is a High). Only PASS and FAIL rounds count toward the cap of 3; a fourth is refused (PANEL_CAP: the owner decides).
    Exit 0 PASS, 1 FAIL, INCOMPLETE, PANEL_CAP or a crash, 2 usage. Errors are one line: PANEL_<CODE>: what · fix. */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -96,16 +96,24 @@ export function readBrief(dir) {
 }
 
 /* the panel for this run: core + extras (+ the novice), each with its rendered prompt and that prompt's hash */
-/* --built: the page learners get, modules/NN-name/units/<unit>.html, in place of the authored page. Refused when it is missing
-   or older than what it is built from, so a round is never spent on an old page. ?mute keeps every tester silent. */
-const SOURCE = /\.(?:js|css|html)$/;
-const newest = dir => existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).reduce((t, e) => Math.max(t, e.isDirectory() ? (/^(?:test|panel-state|frames|node_modules)$/.test(e.name) ? 0 : newest(`${dir}${e.name}/`)) : SOURCE.test(e.name) ? statSync(dir + e.name).mtimeMs : 0), 0) : 0;
-export function builtPage(root, dir, unit) {
-  const page = dir.replace(/lessons\/[^/]+\/$/, `units/${unit}.html`), fix = 'node tools/build-units.mjs, then run the panel again';
-  if (page === dir || !existsSync(root + page)) throw new PanelError('NOT_BUILT', `--built: ${unit} has no built page (${page})`, fix);
-  if (Math.max(newest(root + dir), newest(root + 'docs/lessons/player/'), newest(root + 'kit/')) > statSync(root + page).mtimeMs) throw new PanelError('STALE_PAGE', `--built: ${page} is older than its sources`, `rm ${page} && ${fix}`);   // rm first: the build leaves an identical page as it is, old time and all
-  return page;
+/* --built: the page learners get, modules/NN-name/units/<unit>.html, in place of the authored page. The panel builds it first,
+   so it can't be out of date (build-units --check would skip a unit that isn't registered yet), then checks that the server
+   at --base-url serves that very page: every worktree has its own copy. ?mute keeps every tester silent. */
+const builtPath = (dir, unit) => { const page = dir.replace(/lessons\/[^/]+\/$/, `units/${unit}.html`); if (page === dir) throw new PanelError('NOT_BUILT', `--built: ${unit} is not a module unit (${dir})`, 'leave --built out'); return page; };
+function buildUnit(root, unit) {
+  const r = spawnSync(process.execPath, ['tools/build-units.mjs', unit], { cwd: root, encoding: 'utf8' });
+  return r.status === 0 ? null : `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').slice(0, 4).join(' / ') || `exit ${r.status}`;
 }
+async function readPage(url) { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); }
+async function readyPage(root, P, o, { build, fetchPage }) {
+  const why = build(root, P.unit);
+  if (why || !existsSync(root + P.page)) throw new PanelError('NOT_BUILT', `--built: ${P.page} did not build (${why || 'no file'})`, `node tools/build-units.mjs ${P.unit}`);
+  let served; try { served = await fetchPage(P.pageUrl); } catch (e) { throw new PanelError('NOT_SERVED', `--built: ${P.pageUrl} can't be read (${e.message})`, `serve ${root} at ${o.baseUrl}, or pass --base-url`); }
+  if (sha12(served) !== sha12(readFileSync(root + P.page, 'utf8'))) throw new PanelError('WRONG_SERVER', `--built: ${o.baseUrl} serves another copy of ${P.page}`, `serve ${root}, or pass its --base-url`);
+  return sha12(served);
+}
+/* the command that finishes a round: the same flags, or the testers would play another page or model */
+const again = o => `node tools/panel.mjs --unit ${o.unit}${o.model === 'opus' ? '' : ` --model ${o.model}`}${o.personas ? ` --personas ${o.personas.join(',')}` : ''}${o.jobs === JOBS ? '' : ` --jobs ${o.jobs}`}${o.baseUrl === BASE_URL ? '' : ` --base-url ${o.baseUrl}`}${o.built ? ' --built' : ''} --resume`;
 
 export function plan(root, o) {
   const dir = resolveUnit(root, o.unit), unit = o.unit, brief = readBrief(root + dir), { map, rules } = readPersonas(root);
@@ -117,18 +125,18 @@ export function plan(root, o) {
     if (!map[id] && !brief.inline[id]) throw new PanelError('UNKNOWN_PERSONA', `${id} is not in docs/lessons/testing/personas.md or defined in ${dir}brief.md`, `define it in the brief ("- ${id}: who they are, device, what they stress") or pick one from personas.md`);
   }
   if (new Set(extras).size !== extras.length || extras.length < 2) throw new PanelError('NO_EXTRAS', `the panel is the core plus 2 extras; got ${extras.length === 1 ? 'only ' : ''}${[...new Set(extras)].join(' ')}${new Set(extras).size !== extras.length ? ' (a repeat)' : ''}`, 'name 2 different extras: --personas P8,P13');
-  const page = o.built ? builtPage(root, dir, unit) : null;
+  const page = o.built ? builtPath(dir, unit) : null, pageUrl = page && `${o.baseUrl}/${page}?mute=1`;
   const tpl = readFileSync(root + 'tools/panel/prompt.md', 'utf8');
   const briefLines = [brief.found ? `- Brief: ${dir}brief.md` : null, brief.exit ? `- Exit task (from the brief): ${brief.exit.replace(/\s+/g, ' ')}` : '- Exit task: the unit page\'s Do task.'].filter(Boolean).join('\n');
   const render = (id, novice) => {
     const vars = { UNIT: unit, PERSONA_ID: novice ? NOVICE : id, PERSONA: novice ? `A fresh novice: ${map.P1}` : (map[id] || brief.inline[id]),
-      ROOT: root.replace(/\/$/, ''), UNIT_DIR: dir, UNIT_URL: page ? `${o.baseUrl}/${page}?mute=1` : `${o.baseUrl}/${dir}`, WATCH_URL: page ? `${o.baseUrl}/${page}?mute=1#watch` : `${o.baseUrl}/${dir}watch.html?mute=1`, BASE_URL: o.baseUrl, RULES: rules, BRIEF: briefLines };
+      ROOT: root.replace(/\/$/, ''), UNIT_DIR: dir, UNIT_URL: pageUrl || `${o.baseUrl}/${dir}`, CHECK: page ? 'Review (if the unit has one)' : 'Check', DEEP: page ? 'Exam depth' : 'Going further', WATCH_URL: page ? `${pageUrl}#watch` : `${o.baseUrl}/${dir}watch.html?mute=1`, BASE_URL: o.baseUrl, RULES: rules, BRIEF: briefLines };
     const text = tpl.replace(/\{\{#(novice|tester)\}\}([\s\S]*?)\{\{\/\1\}\}\n?/g, (_, k, body) => (k === 'novice') === novice ? body : '')
       .replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => { if (!(k in vars)) throw new PanelError('PROMPT', `tools/panel/prompt.md uses an unknown {{${k}}}`, `one of ${Object.keys(vars).join(' ')}`); return vars[k]; });
     return { id: novice ? NOVICE : id, novice, prompt: text, hash: sha12(text) };
   };
   const personas = [...CORE, ...extras].map(id => render(id, false)).concat(render('P1', true));
-  return { dir, unit, personas, hash: sha12(personas.map(p => p.prompt).join('\n\0\n')), report: dir + 'panel.md', stateDir: dir + 'panel-state/' };
+  return { dir, unit, personas, hash: sha12(personas.map(p => p.prompt).join('\n\0\n')), page, pageUrl, report: dir + 'panel.md', stateDir: dir + 'panel-state/' };
 }
 
 /* the result block: the last "=== PANEL RESULT ===" … "=== END PANEL RESULT ===" in the reply; any defect is a cause */
@@ -194,13 +202,14 @@ export function readRounds(text) {
 
 const cell = s => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 const usd = n => `$${(n || 0).toFixed(2)}`;
-export function renderRound({ round, attempt, date, model, hash, status, results, novice, findings, unit }) {
+export function renderRound({ round, attempt, date, model, hash, status, results, novice, findings, unit, page, resume }) {
   const L = [`## Round ${round} · attempt ${attempt} · ${status}`, '',
     `- Date: ${date} · model: ${model} · prompt hash: \`${hash}\` · cost this run: ${usd(results.reduce((a, r) => a + r.cost, 0))}`,
     `- Panel: ${results.filter(r => r.id !== NOVICE).map(r => r.id).join(' ')}, and the learning gate (novice: P1, cold)`,
+    `- Page: ${page || 'authored (index.html and watch.html)'}`,
     `- Counts toward the ${CAP}-round cap: ${status === 'INCOMPLETE' ? 'no (INCOMPLETE)' : 'yes'}`, ''];
   const bad = results.filter(r => !r.ok);
-  if (bad.length) L.push('### Incomplete', '', ...bad.map(r => `- ${r.id}: ${r.cause} (${r.attempts} attempts). Fix: \`node tools/panel.mjs --unit ${unit} --resume\``), '');
+  if (bad.length) L.push('### Incomplete', '', ...bad.map(r => `- ${r.id}: ${r.cause} (${r.attempts} attempts). Fix: \`${resume || `node tools/panel.mjs --unit ${unit} --resume`}\``), '');
   L.push('### Findings (one row per finding, most severe first)', '');
   if (findings.length) L.push('| # | Severity | Persona | Step | What | Fix |', '|---|---|---|---|---|---|', ...findings.map((f, i) => `| ${i + 1} | ${f.severity} | ${f.persona} | ${cell(f.step)} | ${cell(f.what)} | ${cell(f.fix)} |`));
   else L.push('None.');
@@ -255,6 +264,7 @@ export async function main(argv, deps = {}) {
     }
     if (round > CAP) throw new PanelError('CAP', `${R.counted} counted rounds are done and round ${round} is over the cap of ${CAP}`, 'the owner decides: stop here or agree a further round', 1);
     if (round !== R.next) throw new PanelError('ROUND', `--round ${round}, but ${P.report} says the next round is ${R.next} (${R.counted} counted)`, `--round ${R.next}, or leave --round out`);
+    const pageHash = o.built ? await readyPage(root, P, o, { build: deps.build || buildUnit, fetchPage: deps.fetchPage || readPage }) : null;
     const sdir = `${root}${P.stateDir}round-${round}/`;
     if (!o.resume) rmSync(sdir, { recursive: true, force: true });
     let nextUp = 0, stop = null;                       // a void round starts no further agent; those running finish first
@@ -286,15 +296,15 @@ export async function main(argv, deps = {}) {
     findings.sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity));
     const status = results.some(r => !r.ok) ? 'INCOMPLETE' : findings.some(f => f.severity === 'Blocker' || f.severity === 'High') ? 'FAIL' : 'PASS';
     const head = before ?? `# ${P.unit} persona panel\n\nWritten by \`node tools/panel.mjs --unit ${P.unit}\` (docs/lessons/testing/personas.md, "Running the panel"). Rounds append, newest last. Only PASS and FAIL rounds count toward the ${CAP}-round cap; an INCOMPLETE round does not.\n`;
-    const section = renderRound({ round, attempt: R.attempt, date: now().toISOString().slice(0, 10), model: o.model, hash: P.hash, status, results, novice, findings, unit: P.unit });
+    const section = renderRound({ round, attempt: R.attempt, date: now().toISOString().slice(0, 10), model: o.model, hash: P.hash, status, results, novice, findings, unit: P.unit, page: pageHash && `built, ${P.page} (${pageHash})`, resume: again(o) });
     writeAtomic(file, head.replace(/\n*$/, '\n\n') + section);
     const total = results.reduce((a, r) => a + r.cost, 0), bad = results.filter(r => !r.ok);
-    if (status === 'INCOMPLETE') for (const r of bad) err(`PANEL_INCOMPLETE: ${r.id} failed ${r.attempts} times (${r.cause}) · rerun the missing personas: node tools/panel.mjs --unit ${P.unit} --resume`);
+    if (status === 'INCOMPLETE') for (const r of bad) err(`PANEL_INCOMPLETE: ${r.id} failed ${r.attempts} times (${r.cause}) · rerun the missing personas: ${again(o)}`);
     log(`panel ${P.unit} round ${round} attempt ${R.attempt}: ${status} · ${findings.length} finding${findings.length === 1 ? '' : 's'} (${SEVERITIES.map(s => `${findings.filter(f => f.severity === s).length} ${s}`).join(', ')}) · ${usd(total)} · prompt ${P.hash} · ${P.report}`);
     return status === 'PASS' ? 0 : 1;
   } catch (e) {
     if (e instanceof PanelError) { err(e.message); return e.exit; }
-    err(`PANEL_CRASH: the run stopped mid-round (${(e && e.message) || e}); panel.md is unchanged and finished personas are saved · rerun with --resume`);
+    err(`PANEL_CRASH: the run stopped mid-round (${(e && e.message) || e}); panel.md is unchanged and finished personas are saved · rerun with the same flags and --resume`);
     return 1;
   }
 }

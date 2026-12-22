@@ -7,7 +7,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chmodSync, utimesSync } from 'node:fs';
+import { chmodSync } from 'node:fs';
 import { main, parseReply, readRounds, ROOT, CORE, NOVICE, claudeAgent, agentEnv } from '../panel.mjs';
 
 const UNIT = 'modules/05-test/lessons/t1/';
@@ -47,7 +47,7 @@ function fake(script = {}) {
 
 async function run(root, argv, f) {
   const out = [], err = [];
-  const code = await main(argv, { root, runAgent: f.runAgent, log: s => out.push(s), err: s => err.push(s), now: () => new Date('2026-12-20T10:00:00Z') });
+  const code = await main(argv, { root, runAgent: f.runAgent, build: f.build, fetchPage: f.fetchPage, log: s => out.push(s), err: s => err.push(s), now: () => new Date('2026-12-20T10:00:00Z') });
   return { code, out: out.join('\n'), err: err.join('\n'), md: existsSync(root + UNIT + 'panel.md') ? readFileSync(root + UNIT + 'panel.md', 'utf8') : null };
 }
 
@@ -143,19 +143,26 @@ export async function selfTest() {
       t('resume after crash runs P6 onward only', g.calls.map(c => c.persona).join(',') === ['P6', 'P8', 'P13', NOVICE].join(','), g.calls.map(c => c.persona).join(','));
       t('round 2 written', r2.code === 0 && /^## Round 2 · attempt 1 · PASS$/m.test(r2.md || ''));
     }],
-    ['--built: testers get the built page, muted; a missing or old page is refused', async root => {
-      const urls = f => [...new Set(f.calls.flatMap(c => c.prompt.match(/http:\/\/127[^\s)`]*modules[^\s)`]*/g) || []))], pageDir = root + UNIT.replace(/lessons\/[^/]+\/$/, 'units/'), page = pageDir + 't1.html';
-      const none = fake(), rn = await run(root, ['--unit', 't1', '--built'], none);
-      t('no built page: refused before any tester starts', rn.code === 2 && /^PANEL_NOT_BUILT/.test(rn.err) && none.calls.length === 0 && rn.md === null, rn.err);
-      mkdirSync(pageDir, { recursive: true }); writeFileSync(page, '<!DOCTYPE html>\n'); utimesSync(page, new Date(2020, 0), new Date(2020, 0));
-      const old = fake(), ro = await run(root, ['--unit', 't1', '--built'], old);
-      t('older than its sources: refused', ro.code === 2 && /^PANEL_STALE_PAGE.* rm \S+t1\.html && node tools\/build-units/.test(ro.err) && old.calls.length === 0, ro.err);
-      utimesSync(page, new Date(2100, 0), new Date(2100, 0));
-      const f = fake(), r = await run(root, ['--unit', 't1', '--built'], f), U = urls(f), at = UNIT.replace(/lessons\/[^/]+\/$/, 'units/t1.html');
-      t('every tester gets the built page, muted, and no authored page', r.code === 0 && f.calls.length === 8 && U.length === 2 && U.every(u => u.includes(at + '?mute=1')) && U.some(u => u.endsWith('#watch')), U.join(' '));
+    ['--built: the panel builds the page, checks the server and sends every tester there, muted', async root => {
+      const at = UNIT.replace(/lessons\/[^/]+\/$/, 'units/t1.html'), page = root + at, urls = f => [...new Set(f.calls.flatMap(c => c.prompt.match(/http:\/\/127[^\s)`]*modules[^\s)`]*/g) || []))];
+      const build = r => { mkdirSync(r + at.replace(/[^/]+$/, ''), { recursive: true }); writeFileSync(r + at, '<!DOCTYPE html>new\n'); return null; }, serve = async () => readFileSync(page, 'utf8');
+      const go = (f, d, more = []) => { f.build = d.build; f.fetchPage = d.fetchPage; return run(root, ['--unit', 't1', '--built', ...more], f); };
+      const n = fake(), rn = await go(n, { build: () => 'UNIT_X: broken', fetchPage: serve });
+      t('a page that does not build stops the round', rn.code !== 0 && /^PANEL_NOT_BUILT.*UNIT_X: broken/.test(rn.err) && !n.calls.length && rn.md === null, rn.err);
+      const w = fake(), rw = await go(w, { build, fetchPage: async () => '<!DOCTYPE html>old\n' });
+      t('a server with another copy stops the round', rw.code !== 0 && /^PANEL_WRONG_SERVER/.test(rw.err) && !w.calls.length, rw.err);
+      const d = fake(), rd = await go(d, { build, fetchPage: async () => { throw new Error('refused'); } });
+      t('no server stops the round', rd.code !== 0 && /^PANEL_NOT_SERVED/.test(rd.err) && !d.calls.length, rd.err);
+      const f = fake({ P4: [{ ok: false, error: 'e' }] }), r = await go(f, { build, fetchPage: serve }, ['--model', 'sonnet', '--jobs', '2']), U = urls(f);
+      t('every tester gets the built page, muted, and no authored page', U.length === 2 && U.every(u => u.includes(at + '?mute=1')) && U.some(u => u.endsWith('#watch')), U.join(' '));
+      t('the built page\'s own names for its parts', f.calls.every(c => /Review \(if the unit has one\), Watch/.test(c.prompt) && !/Going further|\{\{/.test(c.prompt)));
+      t('the report names the page', /^- Page: built, modules\/\S+units\/t1\.html \([0-9a-f]{12}\)$/m.test(r.md || ''));
+      t('the --resume advice keeps the flags', /--unit t1 --model sonnet --jobs 2 --built --resume/.test(r.err) && /--model sonnet --jobs 2 --built --resume/.test(r.md || ''), r.err);
+      const g = fake(), r2 = await go(g, { build, fetchPage: serve }, ['--model', 'sonnet', '--resume']);
+      t('that --resume reruns only the missing tester', r2.code === 0 && g.calls.map(c => c.persona).join() === 'P4', g.calls.map(c => c.persona).join());
       rmSync(root + UNIT + 'panel.md');
-      const a = fake(); await run(root, ['--unit', 't1'], a);
-      t('without --built: the authored page, as before', urls(a).some(u => u.includes(UNIT + 'watch.html?mute=1')) && !urls(a).some(u => u.includes('/units/')), urls(a).join(' '));
+      const a = fake(), ra = await run(root, ['--unit', 't1'], a);
+      t('without --built: the authored page, as before', urls(a).some(u => u.includes(UNIT + 'watch.html?mute=1')) && !urls(a).some(u => u.includes('/units/')) && a.calls.every(c => /\(Check, Watch, Practise, Do, Going further\)/.test(c.prompt)) && /^- Page: authored/m.test(ra.md), urls(a).join(' '));
     }],
     ['--jobs: testers side by side, same report, and a void round starts nobody new', async root => {
       const slow = (f, ms) => { let now = 0, peak = 0; return { calls: f.calls, peak: () => peak, runAgent: async a => { peak = Math.max(peak, ++now); try { await new Promise(r => setTimeout(r, ms(a.persona))); return await f.runAgent(a); } finally { now--; } } }; };
