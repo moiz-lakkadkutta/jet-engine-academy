@@ -53,6 +53,7 @@
   .gate .res{margin:var(--sp-3) 0}
   .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
   .item.design .dh{font:600 var(--fs-body) var(--f-ui);margin:var(--sp-4) 0 var(--sp-2);line-height:1.35}
+  .item.design label.dh{display:block}
   .item.design .fbs:empty{display:none}
   .item.design .choices.judge{display:grid;gap:var(--sp-2)}.item.design .choices.judge button{text-align:left;padding:var(--sp-2) var(--sp-4);line-height:1.4}   /* room above and below a choice of two lines */
   .item.design .mini.show{display:block;margin-top:var(--sp-2)}
@@ -88,21 +89,24 @@
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 11 with the questions. You work out the two numbers that describe an engine, write the link between fuel and efficiency yourself, and see why the engine that burns least is not always the best one.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: The number airlines buy</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">5 skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once. Expect about 8 problems for each skill: one or two skills a day is plenty. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 12 with the questions. You work out the two numbers that describe an engine, write the link between fuel and efficiency yourself, and see why the engine that burns least is not always the best one.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: The number airlines buy</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why"><strong>One skill is enough for today.</strong> Stop after it, or at any point: your progress is saved on this device. There are 5 skills, each with about 6 problems. A skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: Win the airline’s contract</h2><p class="why">Predict the smallest engine that meets an airline’s fuel limit, check it by hand, then test it on a live model. About 8 minutes.</p><div class="mount"></div></section>
+
+  <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students. A full exam question from jet data to trip fuel, with the fuel’s mass and the pressure term counted, and the Breguet range equation. Not needed to master the unit. About 20 to 30 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
     <h3>When you master this unit, you can</h3>
     <ol>
       <li>Find an engine’s TSFC from its fuel flow and thrust, find the fuel flow from the TSFC, and change between g/(kN·s) and lb/(lbf·h). <span class="opt">TSFC from fuel flow and thrust</span></li>
-      <li>Find the specific thrust, and use it to find the air flow, the thrust or the jet speed. <span class="opt">Specific thrust and air flow</span></li>
+      <li>Find the specific thrust, and use it to find the air flow or the jet speed. <span class="opt">Specific thrust and air flow</span></li>
       <li>Work out the fuel for a cruise, what a better engine saves, and the TSFC a fuel limit allows. <span class="opt">Fuel for a flight</span></li>
-      <li>Go from thermal, propulsive and overall efficiency to TSFC, and back. <span class="opt">TSFC, flight speed and overall efficiency</span></li>
+      <li>Go from thermal, propulsive and overall efficiency to TSFC, and find the efficiency that a TSFC target needs. <span class="opt">TSFC, flight speed and overall efficiency</span></li>
       <li>Rearrange and derive these formulas yourself. <span class="opt">Rearrange and derive</span></li>
       <li>Use them together: find the smallest engine that meets a fuel limit. <span class="opt">Design task</span></li>
     </ol>
+    <p>Part 5 (optional) adds the full thrust equation with fuel mass and pressure thrust, SFC from the fuel–air ratio, and the Breguet range equation.</p>
     <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
 
     <h3>Where this is in the textbooks</h3>
@@ -131,7 +135,9 @@
     <h3>Going further</h3>
     <ul>
       <li>TSFC falls when the flight speed falls, yet a slower flight takes longer. Per kilometre, for the same thrust and overall efficiency, the speed cancels: the fuel for a distance depends on thrust ÷ (overall efficiency × H). You derive this in Practise.</li>
-      <li>A real aircraft gets lighter as it burns fuel, so it needs less thrust. The Breguet range equation counts this: range = V₀ ÷ (g × TSFC) × (lift ÷ drag) × ln(starting mass ÷ final mass). Here TSFC must be in kg/(N·s): divide g/(kN·s) by a million. So 1 % less TSFC saves a little more than 1 % of the fuel: the aircraft also starts with less fuel to carry.</li>
+      <li>A real aircraft gets lighter as it burns fuel, so it needs less thrust. The Breguet range equation counts this: range = V₀ ÷ (g × TSFC) × (lift ÷ drag) × ln(starting mass ÷ final mass). Here TSFC must be in kg/(N·s): divide g/(kN·s) by a million. So 1 % less TSFC saves a little more than 1 % of the fuel: the aircraft also starts with less fuel to carry. You practise this in part 5.</li>
+      <li>This unit leaves out two terms of the thrust. The fuel’s mass leaves with the jet, and a jet above the outside pressure pushes on its nozzle area A. In full: Fs = (1 + f) × Vj − V₀ + (pj − p₀) × A ÷ ṁ, where f is the fuel–air ratio, fuel flow ÷ air flow. Textbooks then write SFC = f ÷ Fs. You practise this in part 5.</li>
+      <li>TSFC here is uninstalled: the engine alone. An airline also looks at the installed value, which takes the drag of the engine’s casing off the thrust. It is always higher, and most of all for a big fan.</li>
       <li>ESN 011 has two jets. Once fully expanded, the core’s moves at about <span id="v9"></span> m/s and the bypass air’s at about <span id="v19"></span> m/s. One even jet with the same thrust would leave a little less wind behind. That is the whole gap between the simple model’s <span id="cone"></span> and the real <span id="creal"></span>.</li>
       <li>In the simple model, TSFC = (V₀ + Fs/2) ÷ (thermal efficiency × H): a straight line in Fs. Standing still, only Fs/2 is left. That is why take-off reads so low.</li>
       <li>A propeller has a very low specific thrust, so it burns even less at low speed. Near the speed of sound its blade tips lose their efficiency.</li>
@@ -149,11 +155,11 @@
   </details>
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
-      <dt>TSFC</dt><dd>thrust specific fuel consumption: fuel burned each second ÷ net thrust. C in the formula problems.</dd>
-      <dt>Specific</dt><dd>in engineering: for each unit of something. TSFC is for each unit of thrust. Specific thrust is for each kilogram a second of air.</dd>
-      <dt>Specific thrust, Fs</dt><dd>net thrust ÷ air flow, in newtons for each kg/s. For one jet it is the speed the engine adds to the air. S in the formula problems.</dd>
+      <dt>TSFC</dt><dd>thrust specific fuel consumption: fuel burned each second ÷ net thrust. Here it is the uninstalled value: the engine alone, without the drag of its casing.</dd>
+      <dt>Specific</dt><dd>in engineering: for each unit of something. TSFC is for each unit of thrust. Specific thrust is for each kilogram of air that enters every second.</dd>
+      <dt>Specific thrust, Fs</dt><dd>net thrust ÷ air flow, in newtons for each kg/s. For one jet it is the speed the engine adds to the air.</dd>
       <dt>g/(kN·s)</dt><dd>grams of fuel, for each kilonewton of thrust, every second.</dd>
-      <dt>lb/(lbf·h)</dt><dd>pounds of fuel, for each pound of thrust, in one hour. 1 g/(kN·s) is 0.0353 of these.</dd>
+      <dt>lb/(lbf·h)</dt><dd>pounds of fuel, for each pound of thrust, in one hour. To change g/(kN·s) into this whole unit, multiply by 0.0353. (Grams into pounds alone is a different number.)</dd>
       <dt>lb, lbf</dt><dd>the pound as a mass, and the pound as a force.</dd>
       <dt>N·s/kg</dt><dd>newtons for each kg/s of air. The same as m/s.</dd>
       <dt>F</dt><dd>net thrust of one engine: the push left for the aircraft, in kN (unit c1).</dd>
@@ -166,10 +172,13 @@
       <dt>Thermal efficiency</dt><dd>the share of the fuel’s heat that becomes energy of the moving air. k in the formula problems.</dd>
       <dt>Propulsive efficiency</dt><dd>the share of the moving air’s energy that pushes the aircraft: 2/(2 + Fs/V₀) for one jet. p in the formula problems. The rest is left behind as wind.</dd>
       <dt>One jet</dt><dd>the simple model: all the engine’s air leaves at one speed, at the outside pressure.</dd>
-      <dt>B, C, S</dt><dd>in the formula problems: fuel flow, TSFC and specific thrust.</dd>
-      <dt>M, E, t, D</dt><dd>in the formula problems: the fuel for a flight, the number of engines, the time and the distance.</dd>
+      <dt>mf</dt><dd>in the formula problems: fuel flow.</dd>
+      <dt>M, t, d</dt><dd>in the formula problems: the fuel for a flight, the time and the distance.</dd>
       <dt>k, p</dt><dd>in the formula problems: thermal efficiency and propulsive efficiency.</dd>
-      <dt>g, ln</dt><dd>in “Going further”: gravity, 9.81 m/s², and the natural logarithm.</dd>
+      <dt>f</dt><dd>in part 5: the fuel–air ratio, fuel flow ÷ air flow.</dd>
+      <dt>pj, p₀, A</dt><dd>in part 5: the jet’s pressure at the nozzle, the outside pressure, and the nozzle’s area.</dd>
+      <dt>L/D, m₁, m₂</dt><dd>in part 5: lift ÷ drag of the aircraft, and its mass at the start and at the end of the cruise.</dd>
+      <dt>g, ln</dt><dd>in part 5: gravity, 9.81 m/s², and the natural logarithm.</dd>
       <dt>Cruise</dt><dd>the long level part of a flight. For ESN 011: 35,000 ft and Mach 0.80.</dd>
       <dt>Afterburner</dt><dd>a second fire behind the turbines. It adds thrust and burns a lot of fuel. Every engine in this unit has it off, or has none.</dd>
       <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
@@ -180,7 +189,7 @@
 <script>
 (function () {
   const P = window.JetPractice, SK = window.JetSkills, M = window.C4, f = window.LP.f;
-  const PRE = ['c1.net','f1.units'], SKILLS = ['c4.tsfc','c4.specific','c4.trip','c4.link','c4.derive'];
+  const PRE = ['c1.net','f1.units'], SKILLS = ['c4.tsfc','c4.specific','c4.trip','c4.link','c4.derive'], DEEP = ['c4.exam', 'c4.range'];
   const $ = s => document.querySelector(s);
   $('#lede').textContent = `On an ${f(M.A.HOURS)}-hour flight, two engines like ESN 011, this course’s example engine, burn about ${f(M.t)} tonnes of fuel at cruise. One number tells an airline how much an engine will burn, and another tells its designer how big it must be. Work through the parts in order.`;
 
@@ -188,7 +197,7 @@
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
   // the learner's record, in numbers; the clean share leaves out worked examples (their steps are shown)
   const results = () => {
-    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const ss = [...SKILLS, ...DEEP].map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
     const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
     if (!t) return '';
     return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
@@ -202,9 +211,10 @@
     const all = m === SKILLS.length && st.done['c4.design'];
     if (all && !st.done['c4.mastered']) P.mark('c4.mastered');
     $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
-      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['c4.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['c4.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      <p>Exam depth (optional): ${DEEP.filter(id => P.skill(id).mastered).length} of ${DEEP.length} mastered.</p>${results()}
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
-    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); C4Do.forget(); location.reload(); } };
   };
   // two clicks to reset, no browser dialog
   let armed = false; const confirmReset = () => { if (armed) return true; armed = true; const b = $('#reset'), t = b.textContent; b.setAttribute('aria-live', 'polite'); b.textContent = 'Click again to wipe all progress'; b.addEventListener('blur', () => { armed = false; b.textContent = t; }, { once: true }); return false; };   // leaving the button disarms it
@@ -215,9 +225,10 @@
   const st0 = P.state().done;
   if (PRE.length) startBtn('#check', st0['c4.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'c4.check' }));
   const mm = SKILLS.filter(id => P.skill(id).mastered).length;
-  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['c4.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['c4.design'] ? [{ href: '#gate', label: 'Unit mastered: see your progress ›' }, { href: '#deep', label: 'Exam depth (optional) ›' }] : { href: '#do', label: 'Next: the design task ›' } }));
+  startBtn('#deep', 'Start exam depth', m => P.ladder(m, DEEP, { name: 'exam depth' }));
   // a link to a part puts focus in it: its first live control, so the next Tab is there
-  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  addEventListener('hashchange', () => { if (!/^#(practise|deep|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
   // the Symbols link in the lesson header opens the key
   const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
   addEventListener('hashchange', openKey); openKey();
@@ -225,20 +236,21 @@
   /* the design task (do.js): the highest whole specific thrust whose flight stays within the fuel limit */
   const A = M.A, ANS = M.ANS, L = f(A.LIMIT), row = (k, v, u, ok) => [k, v, u, ok], nf = v => f(v, v % 1 ? 1 : 0), t2 = s => f(M.one(s).t, 2);
   const exact = v => Math.abs(v - M.xLim) < 0.06;
-  const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `Still to master in Practise: ${SKILLS.length - n} of ${SKILLS.length} skills.`}</p><p><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓ You won the contract.</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `You used the whole unit in one design. ${n ? `${n} of ${SKILLS.length} skills mastered.` : ''} A small next step: ${n ? 'one more' : 'one'} skill, about 6 problems, now or tomorrow. Your progress is saved.`}</p><p><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Practise one skill ›'}</a>${all ? ' <a class="btn" href="#deep">Exam depth (optional) ›</a>' : ''}</p>`; };
+  const down = (v, n) => Math.floor(v * 10 ** n) / 10 ** n, up = (v, n) => Math.ceil(v * 10 ** n) / 10 ** n;   // a maximum is rounded down, a minimum up
   startBtn('#do', st0['c4.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => C4Do(m, {
     heading: 'Test it on the live model',
     brief: `An airline will buy your engine if ${f(A.ENGINES)} of them burn at most <strong>${L} tonnes</strong> of fuel in ${f(A.HOURS)} hours at cruise. Each must make ${f(M.F, 2)} kN of net thrust at ${f(M.V0, 1)} m/s. Its thermal efficiency is ${f(100 * A.ETA_TH)} %, and its fuel gives ${f(M.LHV, 1)} MJ/kg. Use the simple model: all the air leaves as one jet. At ESN 011’s specific thrust, ${f(M.fs, 1)} m/s, this model burns ${f(M.HERE.t, 2)} tonnes: too much.</p><p class="ctx"><strong>What is the highest whole-number specific thrust, so the smallest engine, that meets the limit?</strong></p><p class="ctx">Predict first.`,
     unit: 'm/s', vals: [['net thrust', M.F, 'kN'], ['V₀', M.V0, 'm/s'], ['thermal efficiency', A.ETA_TH, ''], ['H', M.LHV, 'MJ/kg'], ['fuel limit', A.LIMIT, 't']],
     predict: { label: 'Your prediction of the specific thrust', check: (v, raw) => v < A.S_LO ? `The model starts at ${A.S_LO} m/s: below that the fan would be more than ${f(M.one(A.S_LO).d, 1)} metres wide. The job allows more. Predict a bigger number.` : v > A.S_HI ? `The model stops at ${A.S_HI} m/s, and ESN 011’s ${f(M.fs, 1)} already burns too much. Predict a smaller number.` : '' },
-    hand: v => { const W = 1000 * M.F / v, c = M.cLim, p = M.pLim, x = M.xLim, gs = A.LIMIT * 1e6 / (A.ENGINES * M.sec);
+    hand: v => { const W = 1000 * M.F / v, c = M.cLim, p = M.pLim, x = M.xLim, cd = f(down(c, 3), 3), pu = up(100 * p, 2), gs = A.LIMIT * 1e6 / (A.ENGINES * M.sec);
       const l = [{ head: 'How big is your engine?', work: `${f(M.F, 2)} kN is ${f(1000 * M.F)} N, and ${f(1000 * M.F)} ÷ ${nf(v)} = ${f(W, 1)} kg/s.`, label: `At your specific thrust of ${nf(v)} m/s, how much air must each engine take in? Air flow =`, unit: 'kg/s', ans: W, tol: Math.max(0.6, W * 0.006), help: 'Air flow = net thrust in newtons ÷ specific thrust.',
         traps: [[W / 1000, 'Use newtons: 1 kN = 1,000 N.'], [v / (1000 * M.F), 'Inverted: put the thrust on top.'], [M.F * v, 'Divide the thrust by the specific thrust, do not multiply.']], right: `${f(W)} kg/s. ESN 011 takes in ${f(M.W2)}, so your fan is ${Math.abs(W - M.W2) < 1 ? 'the same size' : W > M.W2 ? 'bigger' : 'smaller'}: ${f(M.one(v).d, 2)} m across.` }];
       if (exact(v)) return l;   // the prediction is the exact answer already: the next steps would only find it again
-      l.push({ head: 'Now start from the limit', work: `${L},000,000 g ÷ (${f(A.ENGINES)} engines × ${f(M.sec)} s) = ${f(gs, 1)} g/s for one engine, and ${f(gs, 1)} ÷ ${f(M.F, 2)} kN = ${f(c, 2)}.`, label: `What is the highest TSFC that keeps ${f(A.ENGINES)} engines within ${L} tonnes in ${f(A.HOURS)} hours? TSFC =`, unit: 'g/(kN·s)', ans: c, tol: 0.05, help: 'TSFC = fuel ÷ (thrust × engines × seconds). 1 tonne is 1,000,000 g.',
-          traps: [[c * A.ENGINES, `That is for one engine. The aircraft has ${f(A.ENGINES)}.`], [c / 1000, 'That is in kilograms. Give it in grams.'], [c * A.SH, 'Turn the hours into seconds: × 3,600.'], [c * 60, 'An hour has 3,600 seconds, not 60.'], [gs, 'That is the fuel each second for one engine, in grams. Divide it by the thrust.']], right: `${f(c, 2)} g/(kN·s). Keep 4 figures for the next step.` },
-        { head: 'What must the engine turn into push?', work: `Overall = ${f(M.V0, 1)} ÷ (${f(c, 2)} × ${f(M.LHV, 1)}) = ${f(p * A.ETA_TH, 4)}, and ${f(p * A.ETA_TH, 4)} ÷ ${f(A.ETA_TH, 2)} = ${f(p, 4)}, so ${f(100 * p, 2)} %.`, label: 'What propulsive efficiency does that TSFC need? Propulsive efficiency =', unit: '%', ans: 100 * p, tol: 0.35, help: 'Overall efficiency = V₀ ÷ (TSFC × H). Then divide by the thermal efficiency.',
-          traps: [[100 * p * A.ETA_TH, 'That is the overall efficiency. Divide it by the thermal efficiency.'], [p, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * p * A.ETA_TH * A.ETA_TH, 'Divide by the thermal efficiency, do not multiply.'], [100 * (1 - p), 'That is the share left behind as wind. Take it from 100 %.']], right: `${f(100 * p, 2)} %. ESN 011 as one jet reaches ${f(100 * M.HERE.p, 1)} %.` },
+      l.push({ head: 'Now start from the limit', work: `${L},000,000 g ÷ (${f(A.ENGINES)} engines × ${f(M.sec)} s) = ${f(gs, 1)} g/s for one engine, and ${f(gs, 1)} ÷ ${f(M.F, 2)} kN is the limit. Rounded down, it is ${cd}.`, label: `What is the highest TSFC that keeps ${f(A.ENGINES)} engines within ${L} tonnes in ${f(A.HOURS)} hours? TSFC =`, unit: 'g/(kN·s)', ans: c, tol: 0.05, refuse: v => v > c && v <= c + 0.05 ? `That is just over the limit: with ${f(v, 2)} the flight burns more than ${L} tonnes. A limit is rounded down.` : '', help: 'TSFC = fuel ÷ (thrust × engines × seconds). 1 tonne is 1,000,000 g.',
+          traps: [[c * A.ENGINES, `That is for one engine. The aircraft has ${f(A.ENGINES)}.`], [c / 1000, 'That is in kilograms. Give it in grams.'], [c * A.SH, 'Turn the hours into seconds: × 3,600.'], [c * 60, 'An hour has 3,600 seconds, not 60.'], [gs, 'That is the fuel each second for one engine, in grams. Divide it by the thrust.']], right: `At most ${cd} g/(kN·s): a limit is rounded down. Use this number in the next step.` },
+        { head: 'What must the engine turn into push?', work: `Overall = ${f(M.V0, 1)} ÷ (${cd} × ${f(M.LHV, 1)}) = ${f(p * A.ETA_TH, 4)}. Divide by ${f(A.ETA_TH, 2)}. In percent, rounded up, that is ${f(pu, 2)}.`, label: 'What is the lowest propulsive efficiency that gives that TSFC? Propulsive efficiency =', unit: '%', ans: 100 * p, tol: 0.35, refuse: v => v < 100 * p && v >= 100 * p - 0.35 ? `That is just under what the engine needs: with ${f(v, 2)} % the flight burns more than ${L} tonnes. A lowest value is rounded up.` : '', help: 'Overall efficiency = V₀ ÷ (TSFC × H). Then divide by the thermal efficiency.',
+          traps: [[100 * p * A.ETA_TH, 'That is the overall efficiency. Divide it by the thermal efficiency.'], [p, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * p * A.ETA_TH * A.ETA_TH, 'Divide by the thermal efficiency, do not multiply.'], [100 * (1 - p), 'That is the share left behind as wind. Take it from 100 %.']], right: `At least ${f(pu, 2)} %: a lowest value is rounded up. ESN 011 as one jet reaches ${f(100 * M.HERE.p, 1)} %.` },
         { head: 'From that efficiency to the specific thrust', work: `2 ÷ ${f(p, 4)} = ${f(2 / p, 4)}. Take away 2: the ratio is ${f(2 / p - 2, 4)}. × ${f(M.V0, 1)} m/s = ${f(x, 1)}.`, label: 'Which specific thrust gives that efficiency exactly? Specific thrust =', unit: 'm/s', ans: x, tol: 1.6, help: 'Turn 2/(2 + Fs/V₀) round: the ratio Fs/V₀ is 2 ÷ efficiency, minus 2.',
           traps: [[2 / p - 2, 'That is the ratio. Multiply it by the flight speed.'], [M.V0 * (1 / p - 1), 'Keep both twos: the ratio is 2 ÷ efficiency, minus 2.'], [M.V0 * 2 / p, 'Take away 2 before you multiply by the flight speed.'], [M.V0 * (1 - p), 'The efficiency goes below the line: 2 ÷ efficiency, minus 2.']], right: `About ${f(x, 1)} m/s. Now find the highest whole number that meets the limit on the live model.` });
       return l; },
@@ -249,10 +261,10 @@
     ask: 'Highest whole-number specific thrust', answer: ANS,
     wrong: v => v % 1 && exact(v) ? `${f(v, 1)} is the exact limit. The task asks for a whole number that still meets it: ${ANS + 1} burns ${t2(ANS + 1)} tonnes, so round down.` : v <= 0 ? 'A specific thrust is more than 0.' : v % 1 ? 'Give a whole number.' : v > M.xLim ? `At ${f(v)} the flight burns ${t2(v)} tonnes: over the limit. Go lower.` : `At ${f(v)} the flight burns ${t2(v)} tonnes. That meets the limit, but a smaller engine does too. Go higher.`,
     predNote: p => { const o = Math.round((p - ANS) * 10) / 10; return `At ${ANS} the flight burns ${t2(ANS)} tonnes; at ${ANS + 1} it burns ${t2(ANS + 1)}, just over. ${!o || exact(p) ? 'Your prediction was right.' : `Your prediction, ${nf(p)}, was ${f(Math.abs(o), o % 1 ? 1 : 0)} too ${o > 0 ? 'high' : 'low'}.`}`; },
-    explain: { q: `You went from ESN 011’s ${f(M.fs)} m/s down to ${ANS}, and the flight saves ${f(M.HERE.t - M.one(ANS).t, 1)} tonnes of fuel. What does that cost?`, ans: 1,
+    explain: { write: 'First, in your own words: the flight now burns less fuel. What did the engine have to give up, and why? One or two sentences.', q: `You went from ESN 011’s ${f(M.fs)} m/s down to ${ANS}, and the flight saves ${f(M.HERE.t - M.one(ANS).t, 1)} tonnes of fuel. What does that cost?`, ans: 1,
       choices: ['Less thrust from each engine', 'A bigger, heavier fan with more drag', 'A lower thermal efficiency'],
-      whyNot: [`Every engine here makes ${f(M.F, 2)} kN. What changed to give the same thrust with less from each kilogram?`, '', `The thermal efficiency stayed at ${f(100 * A.ETA_TH)} % in this task. Look at the fan.`],
-      why: `The same thrust from less speed needs more air: ${f(M.one(ANS).w)} kg/s instead of ${f(M.W2)}, so the fan grows from ${f(M.D, 2)} m to ${f(M.one(ANS).d, 2)} m. A bigger fan and its casing are heavier and have more drag, so the aircraft needs a little more thrust. That takes back part of the saving, and at some size all of it. The engine must also fit under the wing. The simple model leaves out weight, drag and the losses in the fan’s duct, which count for more when the fan adds less speed. So on its own it would always choose the biggest fan. A real engine with two jets would also burn a little more than this model says.` },
+      whyNot: [`Every engine here makes ${f(M.F, 2)} kN. What changed to give the same thrust with less from each kilogram of air?`, '', `The thermal efficiency stayed at ${f(100 * A.ETA_TH)} % in this task. Look at the fan.`],
+      why: `The same thrust from less speed needs more air: ${f(M.one(ANS).w)} kg/s instead of ${f(M.W2)}, so the fan grows from ${f(M.D, 2)} m to ${f(M.one(ANS).d, 2)} m. A bigger fan and its casing are heavier and have more drag, so the aircraft needs a little more thrust. That cancels part of the saving, and at some size all of it. The engine must also fit under the wing. The simple model leaves out weight, drag and the losses in the fan’s duct, which count for more when the fan adds less speed. So on its own it would always choose the biggest fan. A real engine with two jets would also burn a little more than this model says.` },
     end: endHTML, done: () => P.mark('c4.design')
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();

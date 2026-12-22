@@ -32,6 +32,6 @@ const one = x => { const p = 2 / (2 + x / V0), o = A_.ETA_TH * p, c = V0 / (o * 
 const HERE = one(fs), FAST = one(A_.FS_FAST);
 /* the design task: the highest whole specific thrust whose flight stays within LIMIT */
 const cLim = A_.LIMIT * 1e6 / (A_.ENGINES * F * sec), pLim = V0 / (A_.ETA_TH * LHV * cLim), xLim = V0 * (2 / pLim - 2), ANS = Math.floor(xLim);
-window.C4 = { A: A_, V9: A_.V9, V19: A_.V19, M0, ALT, F, Wf, W2, D, LHV, FTO, WfTO, W2TO, V0, LB, tsfc, tsfcTO, fs, fsTO: 1000 * FTO / W2TO, tsfcLb: tsfc * LB, tsfcTOLb: tsfcTO * LB, sec, trip, t: trip(tsfc), save: 10 * trip(tsfc),
+window.C4 = { A: A_, V9: A_.V9, V19: A_.V19, M0, ALT, F, Wf, W2, D, LHV, FTO, WfTO, W2TO, V0, LB, tsfc, tsfcTO, fs, fsTO: 1000 * FTO / W2TO, tsfcLb: tsfc * LB, tsfcTOLb: tsfcTO * LB, sec, trip, t: trip(tsfc), tph: trip(tsfc) / A_.HOURS, save: 10 * trip(tsfc),
   fuelMW, thrustMW, etaO, one, HERE, FAST, cLim, pLim, xLim, ANS };
 })();

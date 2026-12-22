@@ -6,7 +6,7 @@
 | First full build: Watch, pictures, skills, design task, unit page | cd6758e |
 
 Decisions beyond the brief:
-- The Watch has 12 steps: the brief's plan plus the trip calculation (in the units step) and a number question on the trade line.
+- The Watch has 13 steps (12 before the panel): the brief's plan plus the trip calculation (in the units step) and a number question on the trade line.
 - The fuel limit is 34 t. The exact answer is 84.5 m/s and the task's answer is 84 (33.97 t); 85 gives 34.03 t. Fuel is always shown to 2 decimals, so a miss never reads as 34. c3's task ends near the same fan (about 3.10 m): both use ESN 011's cruise point.
 - The fighter-class engine is an example at the same cruise point and thermal efficiency, specific thrust 500 m/s. The page says it is not a named engine.
 - Take-off and cruise TSFC are compared once, as the question whose right answer is “nothing about better or worse”. Practice repeats it beside a fair comparison.
@@ -14,7 +14,7 @@ Decisions beyond the brief:
 - TSFC on the unit's boards is in g/(kN·s); the pound unit appears in one Watch step and two practice types.
 - The keep-4-figures message follows the new course rule (`fair`, `NEVER`, `blamed`, the same code as c2). No c4 problem needs the message today: 22,400 problems, 0 with it, 0 free notes lost before and after. With the message forced on for every problem, the old code lost 306 free notes; the new code loses 0, blames 0 on a slip, and of 173 3-figure misses tells 142 and leaves 31 untold (`test/marking.mjs`).
 - Merged lane/p2a 65daa5c (the final player of #67). The player hides unanswered answers itself, so c4 has no rule of its own; Chrome's raw tree holds none of the 7 before the answer and all 7 after it, on the built page at 390 and 1280 (`test/hidden.mjs`).
-- Phone drawings (`picNarrow`) for steps 3, 4, 6, 7, 8, 10 and 11. Their words are the wide drawings' words, except that step 11 leaves out the TSFC on the line.
+- One phone drawing (`picNarrow`) is left, for step 3; the other steps have one drawing for every screen (panel #2).
 - Merged lane/p2a 5815e72 (the player moved to `kit/lesson/`); four paths in c4 changed. Gate counts for the final commit are in the build agent's report.
 
 Referee report on e0f34a0 (all numbers match; 5 Medium, 11 Low):
@@ -34,3 +34,33 @@ Referee report on e0f34a0 (all numbers match; 5 Medium, 11 Low):
 - L9 fixed: recap 1 adds a similar throttle setting.
 - L10 fixed: one closing sentence in the design task; the answer stays 84.
 - L11 fixed: the lorry is on the road; the Breguet line says which unit TSFC needs.
+
+Panel round 1 on 30201f6 (0 Blocker, 4 High, 33 Medium, 24 Low). One line for each finding. KCR = asked for in `KCR.md`, the player's part.
+- 1 (High) fixed in part, KCR-9: each number skill has 3 types instead of 4 or 5 (about 6 problems, not 8); the line above Practise says one skill is enough for today and progress is saved.
+- 2 (High) fixed, KCR-8: steps 4 and 6 to 12 redrawn, one drawing for every screen; `test/labels.mjs` finds 0 hidden labels in every step at 640 × 400, 390 × 844 and 1280 × 800, before and after the answer.
+- 3 (High) fixed: part 5, exam depth, optional, `c4.exam` (jet to trip fuel) and `c4.range` (Breguet). It does not count for mastery.
+- 4 (High) fixed: step 4 says the number turns grams per kilonewton second into pounds per pound of thrust per hour. By hand: 3,600 × 9.80665 ÷ 1,000,000 = 0.035304. The extra text, key and picture say the same; the referee has a second route.
+- 5 KCR-10. 6 fixed: a picture step of the wind left behind (step 10) comes before the formula (step 11). The Watch has 13 steps.
+- 7 player/judging a611eba. 8 fixed: the formula problems use TSFC, Fs, F, and a key of their letters. 9 as 4.
+- 10 fixed: the end screen names the win and one small next step.
+- 11 fixed, KCR-21: 14.74 and 14.75 are refused with “a limit is rounded down”; 14.7 is right. The lowest propulsive efficiency is rounded up. The trip-limit problems follow the same rule.
+- 12 player/judging. 13 player/judging. 14 KCR-20.
+- 15 fixed: the key, recap 1 and “Going further” say that TSFC here is uninstalled.
+- 16 fixed after a check: at the same added speed for the aircraft the relative loss of thrust is about 1 ÷ jet speed, so ESN 011's kind (338 m/s) loses about twice as fast as the fighter-class engine (737 m/s). In step 9's reply and extra text.
+- 17 fixed: three air lines instead of one dash. 18 fixed in the design task, KCR-11 for the Watch. 19 KCR-12.
+- 20 fixed in c4: the design task keeps the prediction and finished steps in the browser tab, and offers “Start again”.
+- 21 fixed: the learner writes an explanation first, then chooses, then compares it with the full answer. Step 13 no longer gives the whole answer.
+- 22 fixed in part, KCR-19: two unit questions (kg/(N·h); N·s/kg is m/s).
+- 23 as 4. 24 fixed: step 4 asks for the tonnes in one hour (4.43 t).
+- 25, 26, 27 fixed: SFC = f ÷ Fs, the full thrust equation and Breguet are in “Going further” and practised in part 5.
+- 28 KCR-13. 29 KCR-14, and units are written as words in c4's extra texts. 30 fixed in step 6 and the key.
+- 31 fixed: units and the engine's name in question and choices. 32 player/judging.
+- 33 fixed: every hand step has a Hint button with the formula. 34 as 1. 35 as 6. 36 KCR-15. 37 as 8. 38 player/judging. 39 as 17.
+- 40 player/judging. 41 fixed: 85 gets a free reminder to give 3 figures. 42 KCR-16. 43 as 1. 44 as 28.
+- 45 fixed: step 5's reply names the air's temperature and pressure; speed is the larger effect. 46 KCR-20. 47 KCR-17.
+- 48 fixed: the runway question is replaced by a lower, slower reading beside another engine's cruise reading.
+- 49 fixed: choices of equal weight in steps 5 and 9. 50 fixed in the reply, KCR-18.
+- 51 player/judging. 52 fixed: ÷ and × 1,000 or 3,600 are part of the next box, with their own message; the worked example keeps the box. 53 player/judging.
+- 54 KCR-7 (already open). 55 as 45. 56 fixed: the five phrases are gone. 57 as 8. 58 as 54. 59, 60 player/judging.
+- 61 not changed: the text belongs to c1's skill, not to c4.
+- Decision: the types `pair` and `back` (TSFC), `thrust` (specific thrust), `time` (trip) and `eff` (link) are gone: the first is now a verdict on the TSFC problem, the second is one form of the unit problem, the others repeated a rearrangement that the formula skill has.

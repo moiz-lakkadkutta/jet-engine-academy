@@ -1,7 +1,8 @@
 // c4 referee (plan rule 11): the cruise values calc.js computes the learner's way, against the course engine model's cruise point
 // (knowledge-tree/src/physics-model.js, the point JetRef's esn011.cruise.* come from). It pins the declared values (thermal
 // efficiency, the two jet speeds) to the model. The simple one-jet model is checked by a route that shares no formula with
-// calc.js: the energy each kilogram gains and the energy the push uses, and a search over whole specific thrusts for the task.
+// calc.js: the energy each kilogram gains and the energy the push uses, and a search over whole specific thrusts for the task. Exam depth: the
+// full thrust equation is checked on the whole engine in newtons, the range by flying the cruise in small steps of time.
 //   node modules/03-cycle-and-performance/lessons/c4/test/referee.mjs
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -20,5 +21,17 @@ const out = [['flight speed', C.V0, p.V0, 0.002], ['TSFC at cruise', C.tsfc, p.t
   ['one jet: TSFC at ESN 011’s specific thrust', C.HERE.c, L.c, 1e-9], ['one jet: propulsive efficiency', C.HERE.p, L.p, 1e-9], ['one jet: fuel for the flight', C.HERE.t, L.t, 1e-9], ['fighter-class: TSFC', C.FAST.c, X.c, 1e-9],
   ['the model’s propulsive efficiency is lower (two jets)', p.etaProp < C.HERE.p ? 1 : 0, 1, 0], ['the gap to the real TSFC is all in it', C.HERE.c * C.HERE.p / p.etaProp, C.tsfc, 0.002],
   ['design task: highest whole specific thrust', C.ANS, best, 0], ['JetRef TSFC at cruise', C.tsfc, ctx.JetRef.val ? ctx.JetRef.val('esn011.cruise.TSFC') : ctx.LP.ref('esn011.cruise.TSFC'), 0.001], ['JetRef TSFC at take-off', C.tsfcTO, ctx.LP.ref('esn011.takeoff.TSFC'), 0.001]];
+{ /* the unit change by hand: 1 lbf is 0.45359237 kg × 9.80665 m/s² */
+  const lb = 0.45359237, lbf = lb * 9.80665; out.push(['1 g/(kN·s) in lb/(lbf·h)', C.LB, (0.001 / lb) / (1000 / lbf) * 3600, 1e-9], ['fuel each hour, both engines, t', C.tph, 2 * p.tsfc * C.F * 3600 / 1e6, 0.002], ['the wind behind the fighter-class engine: share that pushes', C.FAST.p, X.p, 1e-9]); }
+{ /* exam depth: every problem's printed numbers, worked another way */
+  ctx.JetSkills = undefined; for (const f of RUNTIME_SCRIPTS) if (/skills-runtime\.js$/.test(f)) vm.runInContext(readFileSync(root + f, 'utf8'), ctx); vm.runInContext(readFileSync(here + '../skills.js', 'utf8'), ctx);
+  let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; let worst = [0, 0, 0, 0], n = [0, 0], air = 0;
+  for (let i = 0; i < 600; i++) { const q = ctx.JetSkills['c4.exam'].gen(r, { solo: true }), [V, W, wf, Vj, A, pj, p0, D, h] = q.givens.map(g => g[1]), N = (W + wf) * Vj - W * V + 1000 * (pj - p0) * A, fuel = wf / N * 1000 * D * 3600 * h / 1000; n[0]++;
+    worst[0] = Math.max(worst[0], Math.abs(q.steps[1].v * W / N - 1)); worst[1] = Math.max(worst[1], Math.abs(q.ans / fuel - 1));
+    const T = Vj * Vj / (1.333 * 287), rho = 1000 * pj / (287 * T); air = Math.max(air, Math.abs(rho * Vj * A / (W * 1.013) - 1)); }   // the jet is at the speed of sound, and its density × speed × area carries the flow
+  for (let i = 0; i < 600; i++) { const q = ctx.JetSkills['c4.range'].gen(r, { solo: true }), [V, c, LD, m1, x] = q.givens.map(g => g[1]), dt = 2; let m = m1 * 1000, d = 0, k = c * 1e-6 * 9.81 / LD * dt; n[1]++;
+    if (q.m === 'range') { while (m > x * 1000) { const mid = m * (1 - k / 2); m -= mid * k; d += V * dt; } worst[2] = Math.max(worst[2], Math.abs(d / 1000 / q.ans - 1)); }
+    else { while (d < x * 1000) { const mid = m * (1 - k / 2); m -= mid * k; d += V * dt; } worst[3] = Math.max(worst[3], Math.abs((m1 - m / 1000) / q.ans - 1)); } }
+  out.push([`exam question: specific thrust from the whole engine, ${n[0]} problems, largest gap + 1`, 1 + worst[0], 1, 1e-9], ['exam question: trip fuel from fuel flow ÷ thrust', 1 + worst[1], 1, 1e-9], ['exam question: the jet carries the air and fuel flow given', 1 + air, 1, 0.012], [`Breguet range flown in 2-second steps, ${n[1]} problems`, 1 + worst[2], 1, 0.001], ['Breguet fuel flown in 2-second steps', 1 + worst[3], 1, 0.001]); }
 let bad = 0; for (const [k, a, b, tol] of out) { const ok = Math.abs(a - b) <= tol * Math.abs(b) + 1e-12; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${k}: calc ${+a.toPrecision(6)}, second route ${+b.toPrecision(6)} (allowed ${+(tol * 100).toPrecision(2)} %)`); }
 console.log(bad ? `c4 referee: ${bad} failed` : `c4 referee: all ${out.length} match`); process.exitCode = bad ? 1 : 0;
