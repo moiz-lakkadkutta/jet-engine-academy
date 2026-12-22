@@ -127,8 +127,11 @@ if (SEC.watch && L) {
   if (L.next && L.next.href) L.next.href = local(L.next.href);
   (L.steps || []).forEach(b => { if (b.card && b.card.cta) b.card.cta.href = local(b.card.cta.href); });
 }
-/* links the authored page wrote to its own files: watch.html is the #watch route now */
-$$('a[href="watch.html"]').forEach(a => a.setAttribute('href', '#watch'));
+/* links the authored page writes to its own files: here watch.html is the #watch route and index.html this page. They are put
+   right whenever they are drawn (a part's end buttons come long after the start), before anyone can press them */
+const OWNF = /^(?:\.\/)?(watch|index)\.html(?:#(.*))?$/;
+const ownLinks = () => $$('a[href*="watch.html"], a[href*="index.html"]').forEach(a => { const m = OWNF.exec(a.getAttribute('href')); if (m) a.setAttribute('href', m[1] === 'watch' ? '#watch' + (m[2] ? '&' + m[2] : '') : '#' + (m[2] || '')); });
+ownLinks(); [sheet, $('#u-panel')].forEach(e => new MutationObserver(ownLinks).observe(e, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] }));
 
 /* ---------- theme ---------- */
 const themeSync = () => { const dark = window.JetTheme ? JetTheme.current() === 'dark' : false, t = `Switch to the ${dark ? 'light' : 'dark'} theme`;
@@ -195,12 +198,29 @@ function dressTri(svg) {
   else { const t = $$('text', g).find(x => x.textContent === 'V₂'), l = t && $$('line.n', g).pop(), n = a => +l.getAttribute(a);
     if (l) { t.setAttribute('x', (n('x1') + n('x2')) / 2 - 8); t.setAttribute('y', (n('y1') + n('y2')) / 2 + 20); t.setAttribute('text-anchor', 'end'); } }
 }
-/* a picture shown still: built whole, cropped to what it draws, its count-ups at their end and its loops paused */
+/* a picture shown whole: cropped to what it draws, its builds and count-ups at their end. On the unit home its own loops
+   (moving air, a turning fan) run from the first frame; everywhere else, with reduced motion and in a hidden tab they are
+   paused where they are, and go on from there on the home */
+let floorReady = false;
+const homeLive = () => route() === 'home' && !RM() && D.visibilityState !== 'hidden';
+const loopsOf = svg => (svg && svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).filter(a => a.animationName && a.effect && a.effect.getTiming().iterations === Infinity);
+/* measured with its loops at their start: moving air never shifts a label or the frame */
+function atRest(svg, f) { const A = loopsOf(svg).filter(a => a.currentTime !== null).map(a => [a, a.currentTime]); A.forEach(([a]) => { a.currentTime = 0; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
+function runLoops(svg) { const on = homeLive(); loopsOf(svg).forEach(a => { if (on) a.play(); else a.pause(); });
+  if (svg.pauseAnimations) try { if (on && $('[repeatCount="indefinite"]', svg)) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch (e) {} }
+const figLoops = () => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) runLoops(svg); };
+D.addEventListener('visibilitychange', figLoops);
+/* the page's fonts arrive a frame or two after the first paint and change the labels' widths: measured again in that same frame */
+if (D.fonts) D.fonts.ready.then(() => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) settle(svg); });
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', figLoops);
 function settle(svg) {
-  const run = () => { if (!svg.isConnected) return; if (window.LP && LP.crop) try { LP.crop(svg); } catch (e) {}
+  const run = () => { if (!svg.isConnected) return;
     void svg.getBoundingClientRect();
-    (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); else a.pause(); } catch (e) {} });
-    if (svg.pauseAnimations) try { svg.pauseAnimations(); } catch (e) {} };
+    (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); } catch (e) {} });
+    /* until nothing changes, before this frame is painted: labels made larger to stay readable change the crop, and the crop their size */
+    const placed = () => [svg.getAttribute('viewBox'), ...$$('text', svg).map(t => t.style.transform + t.style.fontSize)].join('|');
+    for (let n = 0; n < 5; n++) { const was = placed(); if (window.LP && LP.crop) try { atRest(svg, () => LP.crop(svg)); } catch (e) {} if (floorReady) floorText(); if (placed() === was) break; }
+    runLoops(svg); };
   run(); requestAnimationFrame(run);
 }
 /* #practise with no picture in the problem in view: the velocity triangle its problems use, labels only, no values (§13),
@@ -380,8 +400,9 @@ function floorText() {
       if (t.dataset.fs0 === undefined) { t.style.removeProperty('font-size'); t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; }
       const m = t.getCTM(), k = m ? Math.hypot(m.a, m.b) * zoom : 0, fs0 = +t.dataset.fs0; if (!k || !fs0) return;
       const want = FLOOR / k; if (want > fs0 + .05) t.style.setProperty('font-size', want.toFixed(2) + 'px', 'important'); else t.style.removeProperty('font-size'); });
-    declutter(svg, zoom); });   // important: a unit's picture may set its labels' size !important (m1 cascade.js)
+    atRest(svg, () => declutter(svg, zoom)); });   // important: a unit's picture may set its labels' size !important (m1 cascade.js)
 }
+floorReady = true;
 let floorT = 0, floorL = 0; const floorSoon = () => { cancelAnimationFrame(floorT); floorT = requestAnimationFrame(() => requestAnimationFrame(floorText)); clearTimeout(floorL); floorL = setTimeout(floorText, 900); };   // and once more when the fades are over
 const floorRO = window.ResizeObserver ? new ResizeObserver(floorSoon) : null;   // the stage, and each picture: captions shrink a picture, not the stage
 if (floorRO) floorRO.observe(stage);
@@ -445,18 +466,19 @@ function voiceLoaded() {
     body.classList.add('u-novoice'); ccSync(); const cc = $('#cc'); if (cc) cc.closest('label').title = 'With no voice, the captions are the narration'; }
 }
 
-/* the resume card: on arriving at #watch with a saved place that is not step 1 and not the end (§13) */
-let resumeAsked = false, stepLinked = /(?:^#|[&,;])step=\d+/.test(location.hash);   // as the page opened: the player writes &step= once it starts
-function hideResume() { const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
+/* the resume card: on arriving at #watch with a saved place that is not step 1 and not the end (§13); offered on every
+   arrival until the learner answers it or moves a step */
+let resumeDone = false; const stepLinked = +(/(?:^#|[&,;])step=(\d+)/.exec(location.hash) || [])[1] > 1;   // as the page opened: the player writes &step= once it starts
+function hideResume() { resumeDone = true; const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
 function maybeResume() {
-  if (resumeAsked || !window.__lesson || !storageOK) return; resumeAsked = true;
-  if (stepLinked) return;   // a link to a step goes there
+  if (resumeDone || !window.__lesson || !storageOK) return;
+  if (stepLinked) { resumeDone = true; return; }   // a link to a step goes there
   const i = savedPlace(), n = L.steps.length;
   if (i == null || i <= 0 || i >= n) return;
   const b = L.steps[i], card = $('#u-resume');
   card.innerHTML = `<p id="u-resq"><strong>Pick up where you left off?</strong><br><span class="mono">Step ${i + 1} of ${n}</span> · ${esc(L.chapters[b.ch])}</p><div class="u-row"><button class="btn primary" type="button" data-r="1">Resume</button><button class="btn" type="button" data-r="0">Start over</button></div>`;
   card.hidden = false;
-  const close = go => { card.hidden = true; __lesson.go(go); $('#play').focus({ preventScroll: true }); };
+  const close = go => { resumeDone = true; card.hidden = true; __lesson.go(go); $('#play').focus({ preventScroll: true }); };
   $('[data-r="1"]', card).onclick = () => close(i); $('[data-r="0"]', card).onclick = () => { savePlace(0); close(0); };
   card.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); card.hidden = true; $('#play').focus(); } });
   setTimeout(() => $('[data-r="1"]', card).focus({ preventScroll: true }), 0);
@@ -555,6 +577,10 @@ function clampText(el, lines) {
 const stageKey = () => (ws.hidden ? fig.dataset.src || fig.innerHTML.length + '' : 'watch');
 function apply(fromNav) {
   const r = route(), s = status(), key0 = stageKey();
+  /* from the hook picture to the Watch on the step that shows the same one: it carries on (its loops at the same moment, no
+     build from 0, gliding to its new size), so nothing jumps */
+  const carryOn = r === 'watch' && !fig.hidden && fig.dataset.src === hookSVG && window.__lesson && !__lesson.ended() && (L.steps[__lesson.idx()] || {}).pic === hookSVG && $('svg', fig);
+  const was = carryOn && { b: stageBox(carryOn), t: loopsOf(carryOn).map(a => a.currentTime), smil: carryOn.getCurrentTime ? carryOn.getCurrentTime() : 0 };
   closePanel();
   if (r !== 'watch' && window.__lesson && __lesson.pause) __lesson.pause();
   ROUTES.forEach(k => { holder[k].hidden = k !== r; });
@@ -567,7 +593,12 @@ function apply(fromNav) {
   body.dataset.route = r;
   /* the stage */
   $('#u-resume').hidden = true;
-  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => LP.crop(wsvg)); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length); }
+  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => atRest(wsvg, () => LP.crop(wsvg))); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
+    if (was && wsvg) {
+      wsvg.getAnimations({ subtree: true }).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); } catch (e) {} });
+      if (window.LP && LP.crop) atRest(wsvg, () => LP.crop(wsvg)); floorText();
+      if (__lesson.show) __lesson.show(); loopsOf(wsvg).forEach((a, i) => { if (was.t[i] != null) a.currentTime = was.t[i]; }); if (wsvg.setCurrentTime && was.smil) try { wsvg.setCurrentTime(was.smil); } catch (e) {}
+      if (!RM()) stagePlay({ svg: wsvg, b: was.b }); } }
   else { $('#u-chap').hidden = true; if (!mirror(r)) showFigure(hookSVG); }
   if (r !== 'watch') WATCH_N.forEach(dropNotice);
   else WATCH_N.forEach(k => { if (pendingN[k]) { const n = notice(pendingN[k][0], k, pendingN[k][1]); if (k === 'fallback' && n && $('[data-retry]', n)) $('[data-retry]', n).onclick = retry(n); } });
@@ -582,11 +613,11 @@ function apply(fromNav) {
   if (r === 'watch') { maybeResume(); }
   requestAnimationFrame(() => (r === 'home' ? [$('.u-hook', home)] : [$('.why', SEC[r])]).forEach(el => clampText(el, r === 'home' ? 3 : r === 'practise' && phone() ? 1 : 2)));
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
-    if (stageKey() !== key0) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
+    if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
   current = r; lastStatus = s;
   if (phone() && fromNav && snap === 'peek') setSnap('half', true);
 }
-addEventListener('hashchange', () => { const r = route(); if (r !== current) stepLinked = /[&,;]step=\d+/.test(location.hash); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
+addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
 addEventListener('hashchange', () => { if (location.hash === '#key') { history.replaceState(null, '', location.pathname + location.search + '#' + (current === 'home' ? '' : current)); openSymbols(); } }, true);
 
