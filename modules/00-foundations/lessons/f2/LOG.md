@@ -59,6 +59,10 @@ Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not liste
 
 - **Three figures are enough in every number box.** The page asks for 3, so the test types each right answer to 3 figures through the page's own reader: Practise finals and steps, the Review's f1 skills, the Watch and the Do. No box needs more, so no label asks for more.
 
+- **Every printed line gives its printed result.** In-between values are printed to 4 figures, or up to 6 where the line needs it (`9,600 kg − 2,642.5 kg = 6,958 kg`; before, `− 2,643 kg` gave 6,957). Answers and tolerances are unchanged.
+- **Every range in a sense check covers its draws.** The referee found three that did not; the new test found six more. The changed sentences are at the top of `copy.md`. Some draws were trimmed instead: airliner cruise flow, climb rates, fighter take-off (to 84 m/s), heat growth (0.1 to 4 mm), disc rim, light-aircraft braking, train, helicopter rotor.
+- **The generator sweep had a hole:** its neighbouring seeds nearly always picked each type's first machine. Fixed; it now also draws the corners of every range.
+
 ## Which model a number comes from
 
 The take-off and cruise flows are the reference engine's (JetRef). The climb's line from 2.0 to 0.9 kg/s is an assumption, and the engine model only checks its total. Step 11's "more" says so, and says why the flow steps down after take-off: the crew reduce power.

@@ -10,12 +10,24 @@ const ctx = { JetRef, console, document: { readyState: 'loading', addEventListen
 for (const f of RUNTIME_SCRIPTS) if (/player\.js$|skills-runtime\.js$/.test(f)) vm.runInContext(readFileSync(ROOT + f, 'utf8'), ctx, { filename: f });
 vm.runInContext(readFileSync(new URL('../skills.js', import.meta.url), 'utf8'), ctx);
 let pass = 0, fail = 0; const said = new Set(), ok = (c, m, key = m) => { if (c) pass++; else { fail++; if (!said.has(key)) { said.add(key); console.log('FAIL ' + m); } } };
-const mul = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const mul = s => { const f = () => (s = (s * 16807) % 2147483647) / 2147483647; f(); f(); f(); return f; };   // the first numbers of neighbouring seeds are alike, and picked the same machine every time
 /* a printed working line, as arithmetic: units and thousands commas out, signs to ASCII */
 const UNITS = /µm\/mm|µm\/K|µm\/s|µm|\b(?:rev\/min|rev\/s²|rev\/s|km\/min|K\/min|kg\/s³|kg\/s²|kg\/s|m\/s³|m\/s²|m\/s|m\/km|s\/min|rpm\/s³|rpm\/s²|rpm\/s|K\/km|K\/s|rpm|turns|min|kg|km|mm|m|s|L|h|K)(?![\w²³])|°C/g;
 const calc = show => { const e = show.replace(/(\d),(?=\d{3})/g, '$1').replace(UNITS, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, 'Math.PI').replace(/²/g, '**2').replace(/³/g, '**3'); if (!/^[\d\s.+*/()\-MathPI]+$/.test(e)) return NaN; try { return Function(`return (${e})`)(); } catch { return NaN; } };
 const RANGE = { 'f2.rate:kg/s': [0.05, 1.2], 'f2.rate:rpm/s': [3, 120000], 'f2.rate:K/s': [1, 170], 'f2.rate:m/s': [2, 23], 'f2.rate:L/h': [0.03, 0.5], 'f2.slope:kg/s': [0.1, 2.8], 'f2.slope:rpm': [100, 120000], 'f2.slope:m/s': [10, 105], 'f2.slope:rpm/s': [200, 9000],
   'f2.area:kg': [5, 12000], 'f2.area:turns': [200, 60000], 'f2.area:m': [150, 6000], 'f2.integ:kg': [0.3, 12000], 'f2.integ:turns': [20, 3500], 'f2.integ:m': [30, 1500], 'f2.chain:kg/km': [0.2, 5.5], 'f2.chain:K/min': [0.7, 10.5], 'f2.chain:m/s²': [1, 300], 'f2.chain:mm': [0.01, 9] };
+/* the page's own way to write a step's result (practice.js sigk) */
+const PR = readFileSync(ROOT + 'kit/lesson/practice.js', 'utf8'), sigk = Function(`return ${/const sigk = (.*?\}; *)(?:\/\*.*)?$/m.exec(PR)[1].trim().replace(/;$/, '')}`)();
+/* sense checks that give numbers: [skill, the machine in the problem, unit, from, to, the numbers as the sentence prints them]. A draw may pass
+   an end by 5 %, because the sentences say "about" */
+const SENSE = [['f2.rate', /airliner in cruise/, 'kg/s', 0.5, 1, 'half a kilogram to a kilogram'], ['f2.rate', /turboprop engine in cruise|helicopter engine in|business-jet engine in/, 'kg/s', 0.06, 0.2, '0.06 to 0.2'], ['f2.rate', /airliner engine’s core/, 'rpm/s', 375, 1250, '375 to 1,250'], ['f2.rate', /gas generator|turbocharger/, 'rpm/s', 1500, Infinity, '1,500 or more'], ['f2.rate', /power-station/, 'rpm/s', 3, 12, '3 to 12'],
+  ['f2.rate', /disc’s rim/, 'K/s', 1, 5, '1 to 5'], ['f2.rate', /blade|liner|brake disc/, 'K/s', 8, 160, '8 to 160'], ['f2.rate', /light propeller/, 'm/s', 2.5, 5, '2.5 to 5'], ['f2.rate', /helicopter/, 'm/s', 4, 8, '4 to 8'], ['f2.rate', /airliner/, 'm/s', 9, 16, '9 to 16'], ['f2.rate', /business jet/, 'm/s', 14, 22, '14 to 22'], ['f2.rate', /oil/, 'L/h', 0, 0.5, 'under half a litre'],
+  ['f2.slope', /rolls on to the runway/, 'm/s', 0, 85, '85 m/s'], ['f2.chain', /airliner engine/, 'kg/km', 2, 5, '2 to 5'], ['f2.chain', /turboprop|helicopter|business-jet/, 'kg/km', 0.3, 2.5, '0.3 to 2.5'], ['f2.chain', /light propeller|balloon/, 'K/min', 0.8, 3, '0.8 to 3'], ['f2.chain', /airliner|business jet/, 'K/min', 2.5, 10, '2.5 to 10'],
+  ['f2.chain', /helicopter/, 'm/s²', 2, 10, '2 to 10'], ['f2.chain', /fan|wheel|core rotor/, 'm/s²', 13, 280, '13 to 280'], ['f2.chain', /thousandths/, 'mm', 0.1, 4, 'tenths of a millimetre up to a few']], used = new Set();
+const sense = (id, p, tag) => { const h = SENSE.find(x => x[0] === id && x[2] === p.unit && x[1].test(p.ctx)); if (h) { used.add(h); ok(p.sense.includes(h[5]), `${tag}: the sense check no longer says "${h[5]}": ${p.sense}`, tag + h[5]); const e = p.ans < h[3] ? h[3] / p.ans : p.ans / h[4]; ok(e <= 1.05, `${tag}: ${p.ans} ${p.unit} is outside the sense check's ${h[5]} · ${p.ctx}`, tag + h[5] + 'v'); }
+  else { const rest = p.sense; ok(!/\d/.test(rest) || /The flow at this moment|The rise is quickest|lies between two rectangles|all the way it would|always below/.test(rest), `${tag}: a sense check gives numbers no test reads: ${p.sense}`, tag + 'n'); } };
+/* a printed line, worked from its printed numbers, gives the result printed beside it, to half of its last digit */
+const printed = (p, tag) => p.steps.forEach(s => { const v = calc(s.show); const t = sigk(s.v), n = +t.replace(/,/g, ''), half = 0.5001 * 10 ** -(t.split('.')[1] || '').length; ok(Math.abs(v - n) <= half, `${tag}: "${s.show}" gives ${v}, the page prints ${sigk(s.v)}`, tag + s.label + 'p'); long = Math.max(long, ...(s.show.match(/\d[\d,.]*/g) || []).map(x => x.replace(/[,.]/g, '').replace(/^0+/, '').length)); }); let long = 0;
 const seen = {};
 for (const id of ['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) {
   const kinds = {}, S = ctx.JetSkills[id];
@@ -24,6 +36,7 @@ for (const id of ['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) {
     for (const s of p.steps) { const v = calc(s.show); ok(Number.isFinite(v), `${tag}: cannot read the working "${s.show}"`, tag + s.label); if (Number.isFinite(v)) ok(Math.abs(v - s.v) <= 0.004 * Math.abs(s.v), `${tag}: "${s.show}" gives ${v}, step says ${s.v}`, tag + s.label + 'v'); }
     for (const [v, msg] of p.traps) ok(!(Math.abs(v - p.ans) <= 2 * p.tol), `${tag}: trap ${v} (${msg}) near the answer ${p.ans} · ${p.ctx}`, tag + msg);
     p.steps.forEach(s => (s.traps || []).forEach(([v, msg]) => ok(Math.abs(v - s.v) > 0.02 * Math.abs(s.v), `${tag}: step trap ${v} (${msg}) near ${s.v} · ${p.ctx}`, tag + msg + 's')));
+    sense(id, p, tag); printed(p, tag);
     const R = RANGE[`${id}:${p.unit}`]; ok(R && p.ans >= R[0] && p.ans <= R[1], `${tag}: ${p.ans} ${p.unit} outside a real range ${R} · ${p.ctx}`, tag + 'r');
     const g = Object.fromEntries(p.givens.map(x => [x[0], x[1]]));
     /* the sense lines that make a claim about this draw */
@@ -35,6 +48,8 @@ for (const id of ['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) {
     if (id === 'f2.integ' && p.unit === 'm') { const V = t => g['number in front of t'] * t - g['number in front of t²'] * t * t, a = g['earlier time'], b = g['later time']; ok(V(b) > V(a) && p.ans > V(a) * (b - a) && p.ans < V(b) * (b - a), `${tag}: sense, the speed must still rise · ${p.ctx}`); ok(V(b) < 100, `${tag}: ${V(b)} m/s at the end`); }
     if (id === 'f2.slope' && p.unit === 'rpm/s') ok(p.ans > 0, `${tag}: falling`);
   }
+  /* the corners: random numbers mostly at the ends of their ranges */
+  for (let i = 0; i < 3000; i++) { const q = mul(i + 7001), p = S.gen(() => { const x = q(); return x < .35 ? 1e-9 : x < .7 ? 1 - 1e-9 : q(); }, {}); sense(id, p, `${id} ${p.kind}`); printed(p, `${id} ${p.kind}`); }
   for (const [k, v] of Object.entries(kinds)) ok(v.long >= 2, `${id}: type ${k} has too few full problems`);
   seen[id] = Object.keys(kinds).length;
 }
@@ -50,5 +65,6 @@ for (const p of forms.values()) { const r = mul(77), vars = () => Object.fromEnt
   }
   for (const [t, msg] of p.traps) ok(!ctx.LP.formulaMatch || [1, 2, 3, 4].some(() => { const v = vars(); return Math.abs(E(t, v) - E(p.expr, v)) > 1e-3 * Math.abs(E(p.expr, v)); }), `f2.derive: trap ${t} equals the answer ${p.expr} (${msg})`);
 }
+ok(used.size === SENSE.length, `sense checks never met: ${SENSE.filter(x => !used.has(x)).map(x => x[5])}`); ok(long <= 7, `a printed number has ${long} figures`);
 ok(forms.size >= 12, `f2.derive: ${forms.size} formulas`);
-console.log(`f2 skills: ${pass} passed, ${fail} failed (types: ${JSON.stringify(seen)}, ${forms.size} formulas)`); process.exit(fail ? 1 : 0);
+console.log(`f2 skills: ${pass} passed, ${fail} failed (types: ${JSON.stringify(seen)}, ${forms.size} formulas; longest printed number ${long} figures)`); process.exit(fail ? 1 : 0);

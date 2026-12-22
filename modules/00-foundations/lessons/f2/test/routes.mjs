@@ -52,7 +52,7 @@ for (const id of ['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) {
     for (const [qn, q] of Object.entries(Q)) for (const [rn, x] of Object.entries(ROUTES[key](v, q, p))) for (const [tn, y] of Object.entries(TYPED)) { checks++; const e = Math.abs(y(x) - p.ans); if (MEASURE) { const k = `${key} ${qn}`; LONG.max[k] = Math.max(LONG.max[k] || 0, 100 * e / Math.abs(p.ans)); } if (e > tol * (1 + 1e-9)) bad(`right answer refused: ${key} · ${rn} · in between ${qn} · typed ${tn}`, `${y(x)} for ${p.ans} ± ${tol} · ${p.ctx}`); }
     /* the step boxes: from the values shown above them, or the learner's own 3-figure ones */
     p.steps.forEach((st, j) => { const last = j === p.steps.length - 1, tl = last ? tol : st.tol || Math.max(0.01 * Math.abs(st.v), 1e-9);
-      const lines = [st.show, p.steps.slice(0, j).reduce((t, b) => t.replace(sig(b.v), String(s(3)(b.v))), st.show)];
+      const lines = [st.show, p.steps.slice(0, j).reduce((t, b) => [8, 7, 6, 5, 4].reduce((u, n) => u !== t ? u : u.replace(sig(b.v, n), String(s(3)(b.v))), t), st.show)];
       for (const [qn, q] of Object.entries(Q)) for (const l of lines) for (const y of Object.values(TYPED)) { checks++; const x = y(line(l, q)); if (!(Math.abs(x - st.v) <= tl * (1 + 1e-9))) bad(`right step refused: ${key} · ${st.label} · in between ${qn}`, `${l} gives ${x} for ${st.v} ± ${tl} · ${p.ctx}`); }
       if (!last) for (const [t, m] of st.traps || []) for (const y of Object.values(TYPED)) { traps++; if (Math.abs(y(t) - st.v) <= tl) bad(`wrong step accepted: ${key} · ${st.label} · ${m}`, `${t} for ${st.v} · ${p.ctx}`); } });
     for (const [t, m] of p.traps) { if (MEASURE) { const k = `${key} · ${m}`; LONG.trap[k] = Math.min(LONG.trap[k] ?? 1e9, 100 * Math.abs(t - p.ans) / Math.abs(p.ans)); }

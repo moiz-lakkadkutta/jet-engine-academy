@@ -85,5 +85,6 @@ Core P1, P2, P4, P5, P6, plus:
 - **Also moved from "more" or a hint into the Watch:** the slopes of t, t³ and a plain number (step 8), the average height (step 11), and multiplying two rates (step 16).
 - **The climb ends 260 km from home,** not 250. At 250 the exact answer was 214.96, and a right method with 4-figure values gave 215.00.
 - **The average again:** `f2.slope` has a fifth type that prints the average so far, which the learner doesn't need.
+- **Printed working adds up,** and every range in a sense check covers its machines' draws. `test/skills.mjs` checks both.
 - **One rounding rule:** tolerance 1.5 %, and 2 % where two large numbers are subtracted. 3-figure values along the way pass.
 - **`formula.js`:** symbol keys made from the question's own letters, until the shared player builds them.

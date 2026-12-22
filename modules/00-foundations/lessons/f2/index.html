@@ -237,7 +237,7 @@
       pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} min.</strong> It is not marked: you compare it with the answer at the end. Now move the turn-back time and watch the fuel on landing.`;
       q('.model').hidden = false; draw(); rng.focus(); };
-    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: Q.min, max: Q.max };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: Q.min, max: Q.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(Q.max, Math.max(Q.min, +rng.value + +b.dataset.d)); draw(); });
     q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = mins(inp.value); fb.hidden = false;
       if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number of minutes first.'; return; }
