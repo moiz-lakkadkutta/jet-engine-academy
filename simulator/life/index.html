@@ -118,7 +118,7 @@ body[data-stab="fly"] #dock{display:block;overflow:auto}
 .field .help{font-size:14px;color:var(--ink-3);margin-top:5px}
 .field .effect{font-size:14px;margin-top:6px;color:var(--ink-2);min-height:1em}
 .effect .up{color:var(--bad)} .effect .down{color:var(--good)}
-input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+input[type=range]{width:100%;accent-color:var(--accent);height:var(--ctl-h);margin:-8px 0;display:block}
 .cards{display:grid;gap:7px}
 .card{display:block;text-align:left;width:100%;border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 12px;transition:border-color var(--t-fast),background var(--t-fast)}
 .card:hover{border-color:var(--line-2);background:color-mix(in srgb,var(--raise) 50%,transparent)}
@@ -155,7 +155,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
 .verdict b{color:var(--ink)}
 .sec{margin:14px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .sec h3{margin:0;font:600 14.5px var(--f-ui)}
-.sec .more{font-size:14px;border:0;background:transparent;color:var(--accent-text);padding:2px 0}
+.sec .more{font-size:14px;border:0;background:transparent;color:var(--accent-text);padding:2px 0;min-height:var(--ctl-h);min-width:var(--ctl-h);margin:-10px 0}
 .mech{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;width:100%;border:0;background:transparent;padding:7px 6px;border-radius:10px;text-align:left}
 .mech:hover{background:color-mix(in srgb,var(--raise) 60%,transparent)}
 .mech .sw{width:10px;height:10px;border-radius:3px}
@@ -175,10 +175,10 @@ svg text{font-family:var(--f-ui)}
 .chart .lblb{fill:var(--ink);font-size:14px;font-weight:600}
 
 /* dock */
-#fly{padding:8px 16px 16px;display:grid;grid-template-columns:1fr;gap:12px;align-content:start}
+#fly{padding:8px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
 #fly .span2{grid-column:1/-1}
 #fly .lab{font-size:14px;color:var(--ink-3);display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;white-space:nowrap}
-#fly .lab b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+#fly .lab b{color:var(--ink);font-weight:600;white-space:normal;text-align:right}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips .mini{padding:4px 10px}
 #timeline{position:relative;padding:10px 16px 8px 12px;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
