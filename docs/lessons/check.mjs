@@ -411,7 +411,11 @@ for (const [dir, al] of Object.entries(ALLOW)) {
       if (p.ans <= 0 && fail('SKILL_ANS_NOT_POSITIVE', w, 'answer not positive', p.ans, seed)) break;
       shown += p.traps.length;
     }
-    for (const [key, [n, got]] of seen) if (got.size < n) fail('SKILL_VARIANT_UNSEEN', w, `only ${got.size} of the ${n} variants of "${key}" ever come up`, [...got].join(', '), '300 seeds');
+    if (sample.length >= 300) for (const [key, [n, got]] of seen) if (got.size < n) fail('SKILL_VARIANT_UNSEEN', w, `only ${got.size} of the ${n} variants of "${key}" ever come up`, [...got].join(', '), '300 seeds');
+    /* a learner's path: a worked and a first guided item (o.first), then on their own. Every variant comes up within two rounds */
+    if (sample.length >= 300) { for (const i of [1, 2]) k.gen(rng(i * 7919), { first: true });
+      const next = new Map(); for (let i = 3, n = 1; i < 3 + 2 * n; i++) { const p = k.gen(rng(i * 7919)); if (!p.variant || p.variant === 'one') break; n = Math.max(n, p.nForms); const [key, v] = p.variant.split(':'), e = next.get(key) || next.set(key, [p.nForms, new Set()]).get(key); e[1].add(v); }
+      for (const [key, [n, got]] of next) if (got.size < n) fail('SKILL_VARIANT_UNSEEN', w, `after the worked and first guided items, only ${got.size} of the ${n} variants of "${key}" come up in ${2 * n} problems`, [...got].join(', '), 'first, first, then plain'); }
     if (k.kind !== 'formula' && shown === 0) fail('SKILL_NO_TRAPS', w, 'never offers a named-mistake reply', 0, '300 seeds');
     for (let i = 1; i <= 300; i++) { const q = k.gen(rng(i * 7919), { solo: true }); if (q && q.kind && q.kind !== 'one') hard.set(q.kind, hard.get(q.kind) || !q.easy); }
     for (const [kind, ok] of hard) if (!ok) fail('SKILL_TYPE_ALL_EASY', w, `type "${kind}" has only easy problems, so it can never be done and the skill can never be mastered`, kind, '300 seeds');
