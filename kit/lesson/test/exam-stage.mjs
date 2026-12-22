@@ -4,6 +4,8 @@
      3  a miss brings every labelled step back, keeps what was typed and its message at the last box, and is not clean afterwards;
         a right last box then finishes the problem, whatever the other boxes hold
      4  a note that costs nothing (too few figures, nothing typed) brings no steps back
+     4b a value within 1 % is a free note once: a second one with a different value brings the steps back and is not clean; the same
+        value typed again costs nothing
      5  the calculator opened before a miss still writes into the box
      6  a problem with several results (steps marked key) keeps all its boxes, and still prints no other step
      7  progress saved in the middle of such a skill, also by the page before this change, still loads
@@ -87,8 +89,21 @@ async function one(u, k, w, first) {
   if (first) { const y = await open(u, k.id, k.kind, w, true), t = await y.pg.evaluate(SEE); ok(t.id === k.id && t.boxes === 1 && t.streak === 1 && t.tries === 6 && !y.errs.length, `${tag} progress saved in the middle of the skill loads (${t.id}, ${t.boxes} box, streak ${t.streak}, ${t.tries} tries; ${y.errs.join(' | ')})`); await y.ctx.close(); }
 }
 
+/* 4b: the near notes, each case on a page of its own */
+async function near(u, k, w) {
+  const tag = `${u.unit} ${w} ${k.id} ${k.kind}:`, P = '.u-part:not([hidden]) ';
+  const run = async (what, pick, after) => { const x = await open(u, k.id, k.kind, w), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
+    /* values within 1 %, outside the tolerance, that no named slip claims */
+    const vals = await pg.evaluate(() => { const P = window.__practice.P, T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => !(t[2] && t[2].soft)).map(t => t[0]); return [.9902, .993, .9958, 1.0042, 1.0071, 1.0097].map(f => +(P.ans * f).toPrecision(6)).filter(v => Math.abs(v - P.ans) > 1.05 * P.tol && !T.some(t => Math.abs(v - t) <= Math.abs(v - P.ans))).map(String); });
+    if (vals.length < 3) ok(false, `${tag} ${what}: three near values to type (${vals.join(', ')})`);
+    else { const typedIn = pick(vals), at = []; let s; for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
+    ok(!x.errs.length, `${tag} ${what}: no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close(); };
+  await run('two near values', v => [v[0], v[1], v[2]], (s, at, mid, v) => ok(at.length === 2 && at[0] === 1 && at[1] === mid.n && !mid.bad && s.over && !s.clean && s.streak < 2, `${tag} a first near value is free, a second one brings the ${mid.n} steps back and is not clean (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak}; "${mid.fb.slice(-120)}")`));
+  await run('one near value, typed again', v => [v[0], v[0], v[0] + (v[0].includes('.') ? '0' : '.0')], (s, at, mid, v) => ok(at.join() === '1,1,1' && s.over && s.clean === 1 && s.streak === 2, `${tag} the same near value again costs nothing (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak})`));
+}
+
 const jobs = [], list = [];
-for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps'})`).join(', ') : 'none'}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) jobs.push(() => one(u, k, w, first)); } }
+for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps'})`).join(', ') : 'none'}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) { jobs.push(() => one(u, k, w, first)); if (!k.keys) jobs.push(() => near(u, k, w)); } } }
 console.log('problems with several steps, on your own\n  ' + list.join('\n  '));
 await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) { try { await jobs.shift()(); } catch (e) { ok(false, String(e.message).split('\n')[0]); } } }));
 await b.close();

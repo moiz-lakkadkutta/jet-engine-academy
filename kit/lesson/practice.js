@@ -8,7 +8,7 @@
 
    Stages. Numbers: 0 worked (all but the last step done), 1 guided (the step labels are the plan; each step's
    working is behind "Show how", which counts as a hint), 2 on your own (one answer; a problem marked multi
-   has several steps: it asks for the final answer alone and brings the steps back, by name, after a miss. Steps marked key are
+   has several steps: it asks for the final answer alone and brings the steps back, by name, after a miss or a second near value. Steps marked key are
    results the question asks for: each keeps its box, and they are marked together). Formulas: 0 a different formula worked line by line,
    then yours with its first line given; 1 first line given; 2 on your own.
    Feedback. Every step is checked against its own slips and the common ones (×1,000, ×60, sign, ×2).
@@ -235,7 +235,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };   /* the unit is printed beside the box */
   };
   const miss = (m, val, box = 'f') => { if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
-  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (st.closes = (st.closes || 0) + (m.free || m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val, say(`${m.msg} ${st.closes === 2 && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);   /* a close note takes the focus (K3), so a screen reader reads it and a second Enter does not type on */   /* close notes cannot be walked to a clean answer */
+  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (st.closes = (st.closes || 0) + (m.free || (m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val, say(`${m.msg} ${st.closes === 2 && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);   /* a close note takes the focus (K3), so a screen reader reads it and a second Enter does not type on */   /* close notes cannot be walked to a clean answer */
   // after the number, a verdict (pass or fail): a wrong verdict costs a retry
   const verdictThen = () => {
     fb.hidden = true; const mk = el.querySelector('.markall'); if (mk) mk.hidden = true;
@@ -286,7 +286,9 @@ function item(el, id, stage, done, meta, opts = {}) {
     const inp = $('form.final input'), raw = inp.value, seen = new Set((P.traps || []).map(t => t[1])), m = judgeNum(raw, P.ans, P.tol, lone ? [...(P.traps || []), ...(P.steps[n - 1].traps || []).filter(t => !seen.has(t[1]))] : P.traps, P.unit, true);
     if (!m) return verdictThen();
     /* within 1 % after several steps: values rounded on the way, a free note as in the last step's own box */
-    if (lone && !m.empty && !m.close && !m.trap && !m.unit && LP.nums(raw).some(v => Math.abs((P.absOK ? Math.abs(v) : v) - P.ans) <= Math.abs(P.ans) * 0.01)) m.close = true;
+    if (lone && !m.empty && !m.close && !m.trap && !m.unit && LP.nums(raw).some(v => Math.abs((P.absOK ? Math.abs(v) : v) - P.ans) <= Math.abs(P.ans) * 0.01)) {
+      /* once: a second one with another value counts, though its text is the same, so the answer cannot be walked to; the same value again does not */
+      const vs = LP.nums(raw), was = st.nears || []; m.close = true; m.near = vs.some(v => was.includes(v)) ? 'same' : 'new'; st.nears = [...was, ...vs]; }
     miss(m, raw, lone ? n - 1 : 'f');
     if (lone && (st.wrong || (st.closes || 0) >= 2)) stepsBack();   // a miss, or notes that can no longer end clean
   };
