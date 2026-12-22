@@ -9,37 +9,44 @@ const bar = (y, a, rotorFirst) => { const c = X + W * a; return `<rect x="${X}" 
 /* REACT. 0: the stage's change, with the rotor's share R. 1: the condition. 2: how the swirl gives it. */
 P.react = svg(460, 250, 'One bar stands for the whole static enthalpy change in a stage. The rotor’s share of it is the reaction R; the still vanes make the rest, 1 − R.',
   `${cue(0, `${txt(X, 34, 'one stage: change in static enthalpy', 'k')}${bar(60, 0.6, true)}${txt(X + W * 0.3, 140, 'rotor: R', 'b', { anchor: 'middle' })}${txt(X + W * 0.8, 140, 'vanes: 1 − R', '', { anchor: 'middle' })}`)}
-   ${cue(1, txt(X, 190, 'speed out of the stage = speed in', 'k'))}${cue(2, txt(X, 226, 'more swirl, less reaction', 'b'))}`);
-/* FAN R. 0: no swirl in. 1: R = 1 − ψ/2. 2: the fan's shares. */
-P.fanR = svg(460, 250, `The fan tip’s bar: the rotor makes ${pct(F.R)} of the static enthalpy rise, the vanes behind it ${pct(1 - F.R)}.`,
-  `${cue(0, txt(X, 34, 'fan tip: no swirl in', 'k'))}${cue(1, txt(X, 220, 'R = 1 − ψ/2', 'b'))}
-   ${cue(2, `${bar(60, F.R, true)}${txt(X + W * F.R / 2, 140, `rotor ${pct(F.R)}`, 'b', { anchor: 'middle' })}${txt(X + W, 140, `vanes ${pct(1 - F.R)}`, '', { anchor: 'end' })}`)}`);
+   ${cue(1, txt(X, 190, 'speed out of the stage = speed in', 'k'))}${cue(2, txt(X, 226, 'more swirl, less reaction', 'b'))}`, { cls: 'fr' });
+/* FAN R. 0: no swirl in, and the whole rise as one bar. 1: said, and on the board. 2: the bar is cut into the fan's shares. */
+P.fanR = svg(460, 170, `The fan tip’s bar: the rotor makes ${pct(F.R)} of the static enthalpy rise, the vanes behind it ${pct(1 - F.R)}.`,
+  `${cue(0, `${txt(X, 34, 'fan tip: no swirl in', 'k')}<g class="uncut"><rect x="${X}" y="60" width="${W}" height="46" class="soft"/>${txt(X + W / 2, 140, 'the whole rise', '', { anchor: 'middle' })}</g>`)}
+   ${cue(2, `${bar(60, F.R, true)}${txt(X + W * F.R / 2, 140, `rotor ${pct(F.R)}`, 'b', { anchor: 'middle' })}${txt(X + W, 140, `vanes ${pct(1 - F.R)}`, '', { anchor: 'end' })}`)}`, { cls: 'fr', css: 'svg:has([data-at="2"].at) .uncut{display:none}' });
 /* HPT R, a question: the cut between nozzle vanes and rotor shows after the answer. */
-P.hptR = svg(460, 250, 'The turbine stage’s bar. The gas goes through the nozzle vanes first, then the rotor, and leaves without swirl. The rotor’s share R is the unknown.',
+P.hptR = svg(460, 170, 'The turbine stage’s bar. The gas goes through the nozzle vanes first, then the rotor, and leaves without swirl. The rotor’s share R is the unknown.',
   `${cue(1, txt(X, 34, 'turbine stage: no swirl out', 'k'))}${q0(`<rect x="${X}" y="60" width="${W}" height="46" class="dash"/>${txt(X + W / 2, 91, 'vanes ? rotor', 'b', { anchor: 'middle' })}`)}
-   ${q1(`${bar(60, 1 - H.R, false)}${txt(X + W * (1 - H.R) / 2, 140, `vanes ${pct(1 - H.R)}`, '', { anchor: 'middle' })}${txt(X + W, 140, `rotor ${pct(H.R)}`, 'b', { anchor: 'end' })}`)}${cue(2, txt(X, 220, 'R = 1 − ψ/2', 'b'))}`,
+   ${q1(`${bar(60, 1 - H.R, false)}${txt(X + W * (1 - H.R) / 2, 140, `vanes ${pct(1 - H.R)}`, '', { anchor: 'middle' })}${txt(X + W, 140, `rotor ${pct(H.R)}`, 'b', { anchor: 'end' })}`)}`,
   { done: `The turbine stage’s bar: the nozzle vanes make ${pct(1 - H.R)} of the fall in static enthalpy, the rotor ${pct(H.R)}.` });
 
-/* TURN. The two rotor blades with the flow as each blade sees it, at the computed angles. 0: the numbers fix the triangle.
-   1: the fan tip's blade. 2: the turbine blade. */
+/* TURN. The two rotor blades with the flow as each blade sees it, at the computed angles. 0: both blades. 1: the fan tip's
+   flow and angle. 2: the turbine's. */
 {
   const one = (x, y, c, a0, a1, th, L) => { const b = blade(x, y, c, a0, a1, th), r = d => d / 57.29578, ux = Math.cos(r(a0)) * L, uy = -Math.sin(r(a0)) * L, vx = Math.cos(r(a1)) * L, vy = -Math.sin(r(a1)) * L;
-    return `<path d="${b.d}" class="blade"/>${arr(x - ux * 1.12, y - uy * 1.12, x - ux * .12, y - uy * .12, { q: 'rel' })}${arr(b.te[0] + vx * .1, b.te[1] + vy * .1, b.te[0] + vx * 1.1, b.te[1] + vy * 1.1, { q: 'rel' })}`; };
-  P.turn = svg(460, 340, `Two rotor blades and the flow as each blade sees it. The fan tip turns its air by ${f(F.turn)} degrees, almost straight. The turbine blade turns its gas by ${f(H.turn)} degrees, like a bucket.`,
-    `${cue(0, `${txt(6, 30, 'fan tip', 'b')}${txt(250, 30, 'turbine stage', 'b')}<path d="M226 14V326" class="ax"/>`)}
-     ${cue(1, `${one(78, 226, 54, F.b1, F.b2, 5, 74)}${txt(6, 326, `turns ${f(F.turn)}°`, 'b')}`)}
-     ${cue(2, `${one(308, 166, 78, -H.b1, H.b2, 13, 72)}${txt(250, 326, `turns ${f(H.turn)}°`, 'b')}`)}`);
+    return { b: `<path d="${b.d}" class="blade"/>`, w: `${arr(x - ux * 1.12, y - uy * 1.12, x - ux * .12, y - uy * .12, { q: 'rel' })}${arr(b.te[0] + vx * .1, b.te[1] + vy * .1, b.te[0] + vx * 1.1, b.te[1] + vy * 1.1, { q: 'rel' })}` }; },
+    fan = one(78, 212, 54, F.b1, F.b2, 5, 74), tur = one(308, 166, 78, -H.b1, H.b2, 13, 72);
+  P.turn = svg(460, 340, `Two rotor blades and the flow as each blade sees it. The fan tip turns its air by ${f(F.turn)} degrees, almost straight. The turbine blade turns its gas by ${f(H.turn)} degrees: it is strongly curved.`,
+    `${cue(0, `${txt(6, 30, 'fan tip', 'b')}${txt(250, 30, 'turbine stage', 'b')}<path d="M226 14V326" class="ax"/>${fan.b}${tur.b}`)}
+     ${cue(1, `${fan.w}${txt(48, 236, 'W', '', { q: 'rel', anchor: 'end' })}${txt(6, 326, `turns ${f(F.turn)}°`, 'b')}`)}
+     ${cue(2, `${tur.w}${txt(250, 326, `turns ${f(H.turn)}°`, 'b')}`)}`);
 }
 
-/* GRAD. Static pressure along the flow, not to scale. 0: the fan: up through both rows. 1: pushed back. 2: (too much: it
-   separates). 3: the turbine: down through both rows. 4: pushed along. */
+/* GRAD. Above: static pressure along the flow, not to scale. Below: a piece of a blade's surface with its thin layer of slow
+   air. 0: the fan's pressure goes up through both rows. 1: it pushes back on the slow layer. 2: too much: the layer lifts off
+   the surface, and the flow under it runs backwards. 3: the turbine's pressure goes down through both rows. 4: it pushes the
+   gas along: the layer stays thin and attached. The rotor is the lighter band in both, as the rotor's part is in the bars. */
 {
-  const panel = (x, up, a, b) => { const y = v => up ? 220 - v * 120 : 100 + v * 120, x1 = x + 24, x2 = x + 84, x3 = x + 108, x4 = x + 168;
-    return `<rect x="${x1}" y="70" width="60" height="170" class="rowb"/><rect x="${x3}" y="70" width="60" height="170" class="rowb"/><path d="M${x} ${y(0)}H${x1}L${x2} ${y(a).toFixed(1)}H${x3}L${x4} ${y(b)}H${x4 + 20}" class="ln"/>`; };
-  P.grad = svg(460, 330, 'Static pressure along the flow. In the fan it rises through the rotor and the vanes and pushes back on the slow air at the blade surface. In the turbine it falls through the vanes and the rotor and pushes the gas along.',
-    `${cue(0, `${txt(14, 30, 'fan: pressure', 'b')}${panel(14, true, F.R, 1)}`)}${cue(1, `${arr(170, 300, 60, 300, {})}${txt(18, 324, 'pushed back', 'sm')}`)}
-     ${cue(3, `${txt(250, 30, 'turbine: pressure', 'b')}${panel(250, false, 1 - H.R, 1)}`)}${cue(4, `${arr(290, 300, 400, 300, {})}${txt(290, 324, 'pushed along', 'sm')}`)}`,
-    { css: 'svg.m2.m2 .rowb{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}' });
+  const ys = 268, panel = (x, up, a, b) => { const y = v => up ? 138 - v * 80 : 58 + v * 80, x1 = x + 12, x2 = x + 72, x3 = x + 108, x4 = x + 168, band = (bx, rot) => `<rect x="${bx}" y="44" width="60" height="110" class="${rot ? 'rowr' : 'rowb'}"/>${txt(bx + 30, 178, rot ? 'rotor' : 'vanes', 'k sm', { anchor: 'middle' })}`;
+    return `${band(x1, up)}${band(x3, !up)}<path d="M${x} ${y(0)}H${x1}L${x2} ${y(a).toFixed(1)}H${x3}L${x4} ${y(b)}H${x4 + 20}" class="ln"/>`; };
+  const wall = x => `<rect x="${x}" y="${ys}" width="188" height="9" class="solid"/>`, layer = (x, d) => `<path d="M${x} ${ys - 5}${d}V${ys}H${x}Z" class="soft"/>`;
+  P.grad = svg(460, 352, 'Above, the static pressure along the flow; below, the thin layer of slow air on a blade’s surface. In the fan the pressure rises through the rotor and the vanes and pushes back on that layer. When it rises too much, the layer stops and lifts off the surface. In the turbine the pressure falls through the vanes and the rotor and pushes the gas along, so the layer stays thin and attached.',
+    `${cue(0, `${txt(14, 28, 'fan: pressure', 'b')}${panel(14, true, F.R, 1)}`)}
+     ${cue(1, `${wall(14)}<g class="held">${layer(14, `C74 ${ys - 7} 134 ${ys - 12} 202 ${ys - 20}`)}</g>${arr(170, 296, 46, 296, {})}${txt(108, 336, 'pushed back', 'sm', { anchor: 'middle' })}`)}
+     ${cue(2, `<g class="lift">${layer(14, `C64 ${ys - 7} 84 ${ys - 12} 106 ${ys - 28}C132 ${ys - 48} 166 ${ys - 56} 202 ${ys - 60}`)}${arr(190, ys - 14, 134, ys - 14, {})}</g>`)}
+     ${cue(3, `${txt(250, 28, 'turbine: pressure', 'b')}${panel(250, false, 1 - H.R, 1)}`)}
+     ${cue(4, `${wall(250)}${layer(250, `C310 ${ys - 7} 370 ${ys - 8} 438 ${ys - 9}`)}${arr(282, 296, 406, 296, {})}${txt(344, 336, 'pushed along', 'sm', { anchor: 'middle' })}`)}`,
+    { css: `svg.m2.m2 .rowb{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}svg.m2.m2 .rowr{fill:var(--tri-2,var(--ink-2));fill-opacity:.42;stroke:none}svg:has([data-at="2"].at) .held{display:none}.lift{transform-origin:14px ${ys}px}@media (prefers-reduced-motion:no-preference){svg:has([data-at="2"].at) .lift{animation:m2lift 1.4s cubic-bezier(.3,0,.3,1) both}}@keyframes m2lift{from{transform:scaleY(.3)}to{transform:none}}` });
 }
 
 /* END. Against the mean radius, both to one scale from zero (1 = ESN 011's own radius): 0: loading falls with U². 1: disc stress rises with U². 2: the window between. */
@@ -50,6 +57,6 @@ P.hptR = svg(460, 250, 'The turbine stage’s bar. The gas goes through the nozz
     `<path d="M${X0} 20V262H${X1}" class="ln2"/>${txt(X1, 304, 'larger radius →', 'k', { anchor: 'end' })}
      ${cue(0, `<path d="${curve(r => (k / r) ** 2)}" class="ln"/>${txt(X0 + 14, 46, 'loading', 'b')}`)}${cue(1, `<path d="${curve(r => (r / k) ** 2)}" class="ln dash2"/>${txt(X1 - 8, 46, 'disc stress', 'b', { anchor: 'end' })}`)}
      ${cue(2, `<rect x="${Xr(M.bestR / 1000).toFixed(1)}" y="70" width="${(Xr(M.maxR / 1000) - Xr(M.bestR / 1000)).toFixed(1)}" height="190" class="win"/>${txt((Xr(M.bestR / 1000) + Xr(M.maxR / 1000)) / 2, 240, 'your choice', '', { anchor: 'middle' })}`)}`,
-    { css: 'svg.m2.m2.end text{font-size:35px}svg.m2.m2 .win{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}svg.m2.m2 .dash2{stroke-dasharray:10 7}', cls: 'end' });
+    { css: 'svg.m2.m2.end text{font-size:25px}svg.m2.m2 .win{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}svg.m2.m2 .dash2{stroke-dasharray:10 7}', cls: 'end' });
 }
 })();

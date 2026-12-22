@@ -15,7 +15,11 @@ svg.m2.m2 .ln{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:3}svg.m2.m2 
 svg.m2.m2 .dash{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2;stroke-dasharray:6 5}
 svg.m2.m2 .solid{fill:var(--tri-1,var(--ink));stroke:none}svg.m2.m2 .soft{fill:var(--tri-2,var(--ink-2));fill-opacity:.35;stroke:var(--tri-2,var(--ink-2));stroke-width:2}
 svg.m2.m2 .blade{fill:var(--tri-2,var(--ink-2));fill-opacity:.4;stroke:var(--tri-1,var(--ink));stroke-width:2;stroke-linejoin:round}
-svg.m2.m2 line.v{stroke-width:3}`;
+svg.m2.m2 line.v{stroke-width:3}svg.m2.m2 .still{animation:none!important}@media (max-width:600px){svg.m2.m2.ans .q1 text{font-size:31px}}
+.u-watchstage:has(svg.m2.fr) .board:not(.off){min-height:calc(2.5 * clamp(24px,3.2vw,44px))}.u-watchstage:has(svg.m2.row) .board:not(.off){min-height:calc(1.6 * clamp(24px,3.2vw,44px))}`;
+/* .ans: on a phone the shell enlarges small labels, but not one that an answer has just revealed (m2-KCR-14).
+   The last rule: a step whose board changes keeps one board height, so its picture never resizes while the voice speaks
+   (o.cls 'fr': the board becomes a fraction; 'row': numbers and units). The unit page drops the player's own reserve: m2-KCR-12 */
 const txt = (x, y, s, cls = '', o = {}) => J.label(x, y, s, { cls: cls || undefined, anchor: o.anchor, q: o.q });
 const arr = (x1, y1, x2, y2, o = {}) => J.vec([x1, y1], [x2, y2], { q: o.q, cls: `v ${o.cls || (o.q ? '' : 'ln')}`.trim(), marker: 'm2ah' });
 const cue = (at, h, hi) => J.cue(h, { at, hi });
