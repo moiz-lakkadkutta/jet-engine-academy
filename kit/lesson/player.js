@@ -270,13 +270,13 @@ LP.formulaHint = (src, ask) => {
   if (/P\s*\/\s*ṁ/.test(ask.text || '') && !('m' in vars) && /ṁ|mdot|\bm\b/.test(rhs)) return 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.';
   return null;
 };
-/* trap matching: the nearest trap whose window holds the value. The window is the answer's tolerance, but at least 1 % and at most 20 % of
+/* trap matching: the nearest trap whose window holds the value. The window is the answer's tolerance, but at least 1 % and at most 18 % of
    the trap's own value: the slip 1.45 beside an answer of 1,740 ± 8.7 does not answer for everything from 0 to 10.
    [value, message, { diff: true }]: the slip is a small difference of two large numbers, which 3-figure working can miss by more than its
    own size: it keeps the whole tolerance. kit/lesson/test/slips.mjs */
 /* [value, message, { soft: true }]: a message that is not a mistake's name ("keep 4 figures"); practice.js only gives it instead of a plain miss */
 LP.isSoft = t => !!(t[2] && t[2].soft);
-LP.trapWindow = (t, tol) => { const a = Math.abs(t[0]); return Math.max(a * 0.01, t[2] && t[2].diff ? tol : Math.min(tol, Math.max(a * 0.2, 1e-9))); };
+LP.trapWindow = (t, tol) => { const a = Math.abs(t[0]); return Math.max(a * 0.01, t[2] && t[2].diff ? tol : Math.min(tol, Math.max(a * 0.18, 1e-9))); };
 LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= LP.trapWindow(t, tol) && d < bd) { best = t; bd = d; } } return best; };
 const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
 

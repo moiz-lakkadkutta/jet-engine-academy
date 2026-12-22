@@ -360,12 +360,12 @@ S['m1.stage'] = {
     if (k === 'psi') return { ctx: `Exam style. A compressor rotor has flow coefficient φ = ${sig(ph, 3)}. The relative flow enters at β₁ = ${sig(b1, 3)}° and leaves at β₂ = ${sig(b2, 3)}°, both from the axis. Constant Cx. The relative swirl is Wθ = Cx tan β, so the swirl change is Cx(tan β₁ − tan β₂). Find the loading ψ = Δh₀/U².`,
       givens: base.givens, steps: [...base.stepsT, { label: 'Loading', show: `ψ = φ(tan β₁ − tan β₂) = ${sig(ph, 3)} × (${sig(t1)} − ${sig(t2)})`, v: psi, unit: '' }],
       ask: 'Loading ψ', ans: psi, unit: '(ratio, no unit)', tol: 0.004,
-      traps: [[t1 - t2, 'Multiply by φ: ψ = ΔVθ/U = (Cx/U)(tan β₁ − tan β₂).'], [ph * (t2 - t1), 'Sign: the blade turns the flow towards the axis, so tan β₁ > tan β₂ and ψ is positive.'], [ph * (Math.tan(b1) - Math.tan(b2)), 'Your calculator was in radians. Use degrees.']],
+      traps: [[t1 - t2, 'Multiply by φ: ψ = ΔVθ/U = (Cx/U)(tan β₁ − tan β₂).'], [ph * (t2 - t1), 'Sign: the blade turns the flow towards the axis, so tan β₁ > tan β₂ and ψ is positive.'], [ph * (Math.tan(b1) - Math.tan(b2)), 'Your calculator was in radians. Use degrees.', { diff: true }]],
       hints: ['ψ = ΔVθ/U, and ΔVθ = Cx(tan β₁ − tan β₂).', 'Divide by U: ψ = φ(tan β₁ − tan β₂).'], sense: `ψ = ${sigz(psi)}: ${+sigz(psi) < 0.3 ? 'a little below the usual range of about 0.3 to 0.5: a lightly loaded stage' : 'in the usual range of about 0.3 to 0.5 for a compressor stage'}.` };
     return { ctx: `Exam style. A repeating compressor stage has flow coefficient φ = ${sig(ph, 3)}. The rotor’s relative flow enters at β₁ = ${sig(b1, 3)}° and leaves at β₂ = ${sig(b2, 3)}°, from the axis. Constant Cx. Find the degree of reaction R.`,
       givens: base.givens, steps: [...base.stepsT, { label: 'Reaction', show: `R = (${sig(ph, 3)} ÷ 2) × (${sig(t1)} + ${sig(t2)})`, v: R, unit: '' }],
       ask: 'Reaction R', ans: R, unit: '(ratio, no unit)', tol: 0.004,
-      traps: [[ph * (t1 + t2), 'Halve it: R = (φ/2)(tan β₁ + tan β₂).'], [1 - R, 'That is the stator’s share, 1 − R.'], [ph / 2 * (Math.tan(b1) + Math.tan(b2)), 'Your calculator was in radians. Use degrees.']],
+      traps: [[ph * (t1 + t2), 'Halve it: R = (φ/2)(tan β₁ + tan β₂).'], [1 - R, 'That is the stator’s share, 1 − R.'], [ph / 2 * (Math.tan(b1) + Math.tan(b2)), 'Your calculator was in radians. Use degrees.', { diff: true }]],
       hints: ['Start from R = 1 − (Vθ₁ + Vθ₂)/(2U) and put Vθ = U − Cx tan β.', 'The U terms cancel the 1, leaving (Cx/2U)(tan β₁ + tan β₂) = (φ/2)(tan β₁ + tan β₂).'], sense: `R = ${sigz(R, 3)}: compressor stages usually have 0.5 to 0.7. At R = 0.5 the stage is symmetric: α₁ = β₂ and α₂ = β₁.` };
   }
 };

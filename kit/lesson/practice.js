@@ -60,7 +60,7 @@ const COMMON = (v, unit, ctx) => {
   if (/J|W|N\b|kN|lbf|Pa/.test(u)) out.push([v * 1000, '1,000 times too big: check the k (kilo) prefixes, for example kJ against J.'], [v / 1000, '1,000 times too small: check the k (kilo) prefixes, for example kJ against J.']);
   if (/rpm|rev\/s|rad\/s|m\/s/.test(u) && USES.rpm.test(ctx)) out.push([v * 60, '60 times too big: rpm is per minute; divide by 60 s/min.'], [v / 60, '60 times too small: rpm is per minute; rev/s is per second.'], [v * 2 * Math.PI, '2π times too big: check rad/s against rev/s (one revolution is 2π radians).'], [v / (2 * Math.PI), '2π times too small: check rev/s against rad/s (one revolution is 2π radians).']);
   if (USES.dia.test(ctx) && /m\/s|rpm|m²|m\b/.test(u)) out.push([v * 2, 'Twice the right value: check the diameter against the radius.'], [v / 2, 'Half the right value: check the diameter against the radius.']);
-  if (v !== 0) out.push([-v, 'Right size, wrong sign: check the direction each quantity is counted in.'], [v * 10, '10 times too big: check the decimal point.'], [v / 10, '10 times too small: check the decimal point.']);
+  if (v !== 0) out.push([-v, 'Right size, wrong sign: check the direction each quantity is counted in.'], [v * 10, '10 times too big: check the decimal point.'], [v / 10, '10 times too small: check the decimal point.', { diff: true }]);
   return out;
 };
 
