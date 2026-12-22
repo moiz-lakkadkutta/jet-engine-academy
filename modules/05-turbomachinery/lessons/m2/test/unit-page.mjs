@@ -54,7 +54,22 @@ const predict = async (n, r) => { await pg.fill('#dpn', n); await pg.fill('#dpr'
 await predict('2', '0.4'); ok((await pg.innerText('#do .fbp')).includes('millimetres'), 'a radius typed in metres is named, not saved');
 ok(await pg.evaluate(() => { const r = document.querySelector('#do .fbp').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'that note is on the screen');
 await predict('1.5', '400'); ok((await pg.innerText('#do .fbp')).includes('whole number'), 'half a stage is named, not saved');
-await predict('1', '430'); ok(await pg.locator('#do .model').isVisible(), 'the live model opens after the prediction');
+await predict('1', '430'); ok(await pg.locator('#do .model').isHidden(), 'after the prediction the model stays closed: the hand work comes first');
+/* the hand work: six numbers, one after another */
+const H = await pg.evaluate(() => M2.hand.map(h => ({ k: h.k, v: h.v, unit: h.unit, traps: h.traps, work: h.work }))), put = async (h, v) => { await pg.fill(`#dh-${h.k}`, String(v)); await pg.press(`#dh-${h.k}`, 'Enter'); await pg.waitForTimeout(40); return pg.innerText(`#dh-${h.k}f`); }, r4 = v => +v.toPrecision(4);
+ok(H.length === 6 && await pg.evaluate(() => document.activeElement.id === 'dh-one'), 'focus moves to the first of six numbers');
+{ const miss = [], marks = [], few = [], work = []; let said = '';
+  for (const [i, h] of H.entries()) { ok(await pg.locator('#do .hand form').count() === i + 1, `number ${i + 1} (${h.k}) opens after the one before it`);
+    for (const [t, m] of h.traps) if (!(await put(h, r4(t))).includes(m)) miss.push(`${h.k} ${r4(t)}: ${await pg.innerText(`#dh-${h.k}f`)}`);
+    marks.push(await pg.evaluate(k => document.activeElement.id === `dh-${k}` && document.querySelector(`#dh-${k}`).getAttribute('aria-invalid') === 'true', h.k));
+    { const o = await put(h, +h.v.toPrecision(h.v < 1 ? 1 : 2)); few.push(/gives only [12] significant figure|rounded to [12] significant/.test(o) && await pg.evaluate(k => document.querySelector(`#dh-${k}`).getAttribute('aria-invalid') !== 'true', h.k)); }
+    await put(h, 7.77); await pg.click(`#dh-${h.k}f .show`); const w = await pg.innerText(`#dh-${h.k}f`), last = +w.replace(/Type the result.*$/s, '').replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(\.\d+)?/g).pop(); if (Math.abs(last - h.v) > Math.abs(h.v) * 6e-4) work.push(`${h.k}: ${last}, not ${h.v}`);
+    said += await pg.innerText('#do .hand');
+    if (i === 2) { await pg.reload(); await pg.click('#do .mount button'); await pg.waitForTimeout(150); ok(await pg.locator('#do .hand form').count() === 3 && await pg.inputValue('#dpr') === '430' && await pg.locator('#dh-U').isDisabled() && await pg.evaluate(() => document.activeElement.id === 'dh-phi'), 'after a reload half-way, the prediction and the numbers already found are back, and the next one is open'); }
+    const right = await put(h, h.v.toPrecision(3)); ok(/Right\./.test(right) && await pg.locator(`#dh-${h.k}`).isDisabled(), `number ${i + 1}: the right value to 3 figures is accepted`); }
+  ok(!miss.length, `hand work: every named slip gets its own reply ${miss.join('; ')}`); ok(marks.every(Boolean), 'a miss marks its box and keeps the focus there'); ok(few.every(Boolean), 'too few figures: a free reminder, not marked wrong'); ok(!work.length, `after two misses "Show me this step" ends in the right number ${work.join('; ')}`);
+  ok(!said.includes(String(await pg.evaluate(() => M2.bestR))), 'the hand work never prints the final radius'); }
+ok(await pg.locator('#do .model').isVisible() && await pg.evaluate(() => document.activeElement.matches('#do .stg button[aria-pressed="true"]')) && await pg.inputValue('#dsl') === '430', 'the live model opens after the last number, at the learner’s prediction, with the focus on the stage count');
 const scan = await pg.evaluate(() => { const out = [], rng = document.querySelector('#dsl');
   for (const n of [1, 2, 3]) { document.querySelector(`#do .stg button[data-n="${n}"]`).click(); for (let v = +rng.min; v <= +rng.max; v++) { rng.value = v; rng.dispatchEvent(new Event('input', { bubbles: true }));
     const rd = [...document.querySelectorAll('#do .dread .rd')], g = k => rd.find(r => r.textContent.startsWith(k)), val = k => +g(k).querySelector('strong').textContent.replace('−', '-');
@@ -68,7 +83,7 @@ ok(scan.length === 3 * 111, `the model was read at all ${scan.length} settings`)
 ok(scan.every(s => s.eok === (s.e >= 90) && s.uok === (s.u <= 480) && s.rok === (s.r >= 0)), 'every ✓ and ✗ agrees with the number shown beside it');
 ok(scan.every(s => s.out.includes('✓') === (s.eok && s.uok && s.rok) && s.pic.includes(`${s.v} mm`)), 'the verdict line and the picture agree with the read-out');
 ok(scan.every(s => s.line.startsWith(`${s.n} stage${s.n > 1 ? 's' : ''}, ${s.v} mm: `) && s.line.includes(`efficiency ${s.e.toFixed(1)} percent`)), 'the summary under the chart follows every setting at once');
-ok(!scan.some(s => /Loading|Flow coefficient/.test(s.keys) || /\d/.test(s.rtext) || /φ|ψ|loading \d|flow coefficient|reaction [\d−]/.test(s.alt)), 'before the hand calculation, no setting gives away φ, ψ or R, on screen or to a screen reader');
+ok(scan.every(s => /Loading/.test(s.keys) && /Flow coefficient/.test(s.keys) && /\d/.test(s.rtext)), 'the read-out shows φ, ψ and R at every setting');
 { await pg.focus('#dsl'); await pg.keyboard.press('ArrowRight'); const a = await pg.evaluate(() => [document.querySelector('#dsl').value, document.querySelector('#do .sum').textContent, document.querySelector('#do .say').textContent]); await pg.waitForTimeout(800); const say = await pg.innerText('#do .say');
   ok(a[1].includes(`${a[0]} mm`) && say === a[2], `with focus on the slider the summary follows it (${a[0]} mm), and only the slider's own value is spoken`); }
 ok(!scan.some(s => s.n === 1 && s.out.includes('✓')), 'one stage never passes');
@@ -82,20 +97,9 @@ for (const [n, r, re, m] of [[1, 430, /One stage cannot/, 'one stage'], [3, 400,
   const want = n < bestN ? maxR : r, got = await pg.evaluate(() => [document.querySelector('#do output').textContent, document.querySelector('#do .dpic svg').textContent]);
   if (want >= 1) ok(got.every(t => t.includes(`${want} mm`)), `answer ${m}: the read-out and the picture go to ${want} mm, the number in the feedback`); }
 ok((await answer(bestN, bestR)).startsWith(`Right: ${bestN} stages at ${bestR} mm`), `${bestN} stages at ${bestR} mm is right`);
-/* the numbers worked by hand */
-ok(!/ 1 mm at a time/.test(await pg.innerText('#do')) && await pg.locator('#do .whyq').isHidden(), 'the closing question waits for the hand calculation');
-await pg.waitForTimeout(60); ok(await pg.evaluate(() => document.activeElement.id === 'dh-phi'), 'focus moves to the first number to work out');
-{ const H = await pg.evaluate(() => M2.hand.map(h => ({ k: h.k, v: h.v, traps: h.traps }))), put = async o => { for (const [k, v] of Object.entries(o)) if (await pg.locator(`#dh-${k}`).isEnabled()) await pg.fill(`#dh-${k}`, String(v)); await pg.click('#do form.hand button[type=submit]'); await pg.waitForTimeout(40); return pg.innerText('#dfh'); };
-  let miss = []; for (let i = 0; i < Math.max(...H.map(h => h.traps.length)); i++) { const o = Object.fromEntries(H.map(h => [h.k, +(h.traps[i] || h.traps[0])[0].toPrecision(4)])), t = await put(o); H.forEach(h => { if (!t.includes((h.traps[i] || h.traps[0])[1])) miss.push(`${h.k} ${o[h.k]}`); }); }
-  ok(!miss.length, `hand calculation: every named slip gets its own reply ${miss.join('; ')}`);
-  const inv = await pg.evaluate(() => [document.activeElement.id, document.querySelectorAll('#do form.hand [aria-invalid="true"]').length]); ok(inv.join() === `dh-phi,${H.length}`, `the wrong boxes are marked, the first has focus (${inv})`);
-  { const out = await put(Object.fromEntries(H.map(h => [h.k, +h.v.toPrecision(h.v < 1 ? 1 : 2)]))), marked = await pg.locator('#do form.hand [aria-invalid="true"]').count(), open5 = await pg.locator('#do form.hand input:enabled').count();
-    ok((out.match(/gives only [12] significant figure|rounded to [12] significant/g) || []).length === H.length && !marked && open5 === H.length, `too few figures: a free reminder in each of the ${H.length} boxes, none marked wrong (${marked} marked, ${open5} open) ${out.slice(0, 200)}`); }
-  await put({ phi: +H[0].v.toPrecision(3) }); ok(await pg.locator('#dh-phi').isDisabled() && await pg.locator('#dh-psi').isEnabled() && await pg.locator('#do .whyq').isHidden(), 'a right number is kept, the rest stay open');
-  await pg.reload(); await pg.click('#do .mount button'); await pg.waitForTimeout(150);
-  ok(await pg.inputValue('#dpr') === '430' && await pg.inputValue('#dar') === String(bestR) && await pg.locator('#do form.hand').isVisible(), 'after a reload the prediction and the design that passed are back');
-  await put(Object.fromEntries(H.map(h => [h.k, +h.v.toPrecision(3)]))); const rd = await pg.innerText('#do .dread');
-  ok(await pg.locator('#do .whyq').isVisible() && /Loading/.test(rd) && /Flow coefficient/.test(rd), 'all five right to 3 figures: the read-out shows φ, ψ and R, and the closing question opens'); }
+ok(await pg.locator('#do .whyq').isVisible(), 'the closing question opens after the right design');
+await pg.reload(); await pg.click('#do .mount button'); await pg.waitForTimeout(150);
+ok(await pg.inputValue('#dar') === String(bestR) && await pg.locator('#do .whyq').isVisible(), 'after a reload the design that passed is back, with the closing question');
 await pg.click('#do .whyq button[data-k="0"]'); ok((await pg.innerText('#do .fbw')).includes('Not that one'), 'explain: a wrong reason is named');
 await pg.click('#do .whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['m2.design'] === true), 'the design task is recorded as passed');
 ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');

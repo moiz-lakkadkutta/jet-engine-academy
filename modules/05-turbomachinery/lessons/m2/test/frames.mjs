@@ -29,9 +29,9 @@ try {
     await u.page.screenshot({ path: `${OUT}unit-${tag}-home.png`, fullPage: true });
     await u.page.click('#do .mount button'); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-predict.png` });
     await u.page.fill('#dpn', '2'); await u.page.fill('#dpr', '400'); await u.page.click('#do form.predict button[type=submit]');
-    await u.page.waitForTimeout(400); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-one-stage.png` });
+    for (const [i, [k, v]] of (await u.page.evaluate(() => M2.hand.map(h => [h.k, String(+h.v.toPrecision(4))]))).entries()) { if (i === 1) { await u.page.waitForTimeout(300); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-hand.png` }); } await u.page.fill(`#dh-${k}`, v); await u.page.press(`#dh-${k}`, 'Enter'); }
+    await u.page.waitForTimeout(400); await u.page.click('#do .stg button[data-n="1"]'); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-one-stage.png` });
     await u.page.click('#do .stg button[data-n="2"]'); await u.page.fill('#dan', '2'); await u.page.fill('#dar', String(await u.page.evaluate(() => M2.bestR))); await u.page.click('#do form.final button[type=submit]');
-    await u.page.waitForTimeout(300); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-hand.png` }); for (const h of await u.page.evaluate(() => M2.hand.map(h => [h.k, String(+h.v.toPrecision(4))]))) await u.page.fill(`#dh-${h[0]}`, h[1]); await u.page.click('#do form.hand button[type=submit]');
     await u.page.click('#do .whyq button[data-k="1"]'); await u.page.waitForTimeout(400); await u.page.locator('#do').screenshot({ path: `${OUT}unit-${tag}-do-passed.png` });
     await u.page.click('#practise .mount button'); await u.page.waitForTimeout(300); await u.page.locator('#practise').screenshot({ path: `${OUT}unit-${tag}-practise.png` });
     await u.page.click('#check .mount button'); await u.page.waitForTimeout(300); await u.page.locator('#check').screenshot({ path: `${OUT}unit-${tag}-check.png` });

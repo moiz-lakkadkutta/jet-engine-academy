@@ -31,7 +31,7 @@ const fan = (() => { const psi = fdh / (fU * fU), phi = Cx / fU, b1 = atan(1 / p
   return { N: N1, r: rt, U: fU, Cx, dh: fdh, Vt: fdh / fU, phi, psi, R: 1 - psi / 2, b1, b2, turn: b1 - b2 }; })();
 /* a turbine stage from its work, blade speed and axial speed, the gas leaving without swirl: Vθ₁ = ψU, Vθ₂ = 0 */
 const N2 = REF('esn011.takeoff.N2'), om = 2 * PI * N2 / 60;
-/* Soderberg's correlation (Dixon & Hall ch. 4; the same rule as modules/05-turbomachinery/src/20-physics.js soderberg):
+/* Soderberg's correlation (the numbers and their range: Problema 3.2 of the course Turbomáquinas, UC3M, linked in index.html; the same rule as modules/05-turbomachinery/src/20-physics.js soderberg):
    each row loses ζ = 0.04 + 0.06(ε/100)² of its exit kinetic energy, ε the turning in degrees. Total-to-total stage
    efficiency; no cooling, no tip gap; blade aspect ratio 3, Reynolds number 10⁵ */
 const eta = (phi, psi, R = 1 - psi / 2) => {
@@ -51,28 +51,34 @@ const LO = 370, HI = 480;            // mm, the slider
 const first = n => { for (let m = LO; m <= HI; m++) if (stage(n, m / 1000).ok) return m; return null; };
 const last = n => { for (let m = HI; m >= LO; m--) if (stage(n, m / 1000).ok) return m; return null; };
 const bestN = [1, 2, 3].find(n => first(n) !== null), bestR = first(bestN), maxR = last(bestN);
-/* the Do's last part: the five numbers the learner works out for the design that passed, from the printed inputs, each with the
-   value a named slip gives. With no swirl at the exit, R + ψ/2 = 1, so some slips meet in one number: those share one reply.
-   Tolerances take working with 3 figures (test/routes.mjs). Angles are sizes: a minus sign is not a mistake. */
-const best = stage(bestN, bestR / 1000), hand = (() => {
-  const { U, dh, Cx: c, phi, psi, R, b1, b2, a1 } = best, rpm = bestR / 1000 * N2, tot = A_.HPT_DH, rad = v => v / DEG;
-  const RPM = 'The shaft speed is in rev/min. Multiply it by 2π and divide by 60 to get ω, then U = ωr.', MIN = 'The blade speed is per minute here. Divide by 60.';
-  const RADS = 'That is the angle in radians. Set the calculator to degrees.', AX = 'Angles are from the axial direction: the axial part, φ, goes below.';
+/* the Do's hand work, before the live model opens: six numbers, one after another, each with the value a named slip gives. One
+   stage at the speed limit is loaded too hard, so two share the work; the loading limit then gives their blade speed, and that
+   the flow coefficient, the reaction and the two rotor angles. The radius is never printed: the learner finds it from U = ωr.
+   Each `work` line ends in the step's own result. Tolerances take working with 3 figures (test/routes.mjs). Angles are sizes: a
+   minus sign is not a mistake. */
+const best = stage(bestN, bestR / 1000), psiLim = +best.psi.toFixed(2), hand = (() => {
+  const f = LP.f, tot = A_.HPT_DH, dh = tot / bestN, lim = A_.U_MAX, c = A_.HPT_CX, one = tot / (lim * lim), U = Math.sqrt(dh / psiLim), phi = c / U, R = 1 - psiLim / 2;
+  const s1 = psiLim / 2 - R, s2 = psiLim / 2 + R, b1 = atan(s1 / phi), b2 = atan(s2 / phi), a1 = atan(psiLim / phi), rad = v => v / DEG, L = f(psiLim, 2), F = v => f(+v.toPrecision(4), 4 - String(Math.trunc(Math.abs(v))).replace(/^0$/, '').length);
+  const RADS = 'That is the angle in radians. Set the calculator to degrees.', AX = 'Angles are from the axial direction: the axial part, φ, goes below.', KJ = 'Use J/kg, not kJ/kg: multiply by 1,000.';
   return [
-    { k: 'phi', label: 'Flow coefficient φ', v: phi, unit: '', tol: phi * 0.012, hint: 'Find the blade speed first: U = 2πrN/60, with r in metres. Then φ = Cx/U.',
-      traps: [[U / c, 'Inverted: the axial speed goes on top.'], [c / rpm, RPM], [c / (U * 60), MIN], [2 * phi, 'One turn is 2π × the radius. You used π.']] },
-    { k: 'psi', label: 'Loading ψ of one stage', v: psi, unit: '', tol: psi * 0.012, hint: 'Share the work between the stages, in J/kg. Then divide by U².',
-      traps: [[tot / (U * U), `That is twice the loading of one stage. The ${bestN} stages share the work, and this course divides by U², not by ½U².`], [psi / 1000, 'Use J/kg, not kJ/kg: multiply by 1,000.'], [dh / U, 'Square the blade speed before you divide.'], [1 / psi, 'Inverted: the work goes on top.'], [dh / (rpm * rpm), RPM]] },
-    { k: 'R', label: 'Reaction R', v: R, unit: '', tol: 0.006, signed: true, hint: 'The gas leaves without swirl, so the average swirl is half the loading of one stage, counted in blade speeds.',
-      traps: [[1 - psi, 'Use half of the loading of one stage: with no swirl out, the average swirl is ψ/2.'], [psi / 2, 'That is the share of the still vanes. The rotor has the rest: take it from 1.'], [1 + psi / 2, 'Subtract: more swirl means less reaction.']] },
-    { k: 'b1', label: 'Angle into the rotor β₁', v: b1, unit: '°', tol: 0.6, hint: 'Before a turbine’s rotor, the blade sees a swirl of ψ/2 − R. Divide it by φ for the tangent.',
-      traps: [[b2, 'That is the angle after the rotor. Before it, the blade sees ψ/2 − R.'], [a1, 'That is the angle the still vanes send the gas at. The moving blade sees ψ/2 − R.'], [90 - b1, AX], [rad(b1), RADS]] },
-    { k: 'b2', label: 'Angle out of the rotor β₂', v: b2, unit: '°', tol: 0.6, hint: 'After a turbine’s rotor, the blade sees a swirl of ψ/2 + R. Divide it by φ for the tangent.',
-      traps: [[b1, 'That is the angle before the rotor. After it, the blade sees ψ/2 + R.'], [90 - b2, AX], [rad(b2), RADS]] }]; })();
+    { k: 'one', head: `One stage does all the work, with its blades at the limit of ${f(lim)} m/s. How hard is it loaded?`, label: 'Loading ψ', v: one, unit: '', tol: one * 0.012, hint: 'ψ = Δh₀/U², with the work in J/kg.',
+      traps: [[one / 1000, KJ], [tot / lim, 'Square the blade speed before you divide.'], [1 / one, 'Inverted: the work goes on top.'], [2 * one, 'This course divides by U², not by ½U².'], [one / 2, 'Here one stage does all the work. Do not divide it.']],
+      right: `That is over ${L}, so one stage cannot reach ${f(A_.ETA_MIN * 100)} %. A slower blade would raise the loading further. The speed limit rules out one stage.`, work: `ψ = Δh₀/U² = ${f(tot)} ÷ ${f(lim)}² = ${F(one)}.` },
+    { k: 'U', head: `Let ${bestN === 2 ? 'two' : bestN} stages share the work equally. Which blade speed gives each a loading of ${L}?`, label: 'Blade speed U', v: U, unit: 'm/s', tol: U * 0.006, hint: 'Take the work of one stage, in J/kg. Rearrange ψ = Δh₀/U² for U.',
+      traps: [[Math.sqrt(tot / psiLim), `That is for one stage with all of the work. Divide the work by ${bestN} first.`], [dh / psiLim, 'That is U². Take the square root.'], [Math.sqrt(dh / 1000 / psiLim), KJ], [Math.sqrt(dh * psiLim), 'Divide the work by the loading, then take the square root.']],
+      right: 'A slower blade would be loaded too hard. Keep this number: at the end, you turn it into a radius.', work: `U = √(Δh₀/ψ) = √(${f(dh)} ÷ ${L}) = ${F(U)}.` },
+    { k: 'phi', head: `The axial speed is ${f(c, 1)} m/s. What is the flow coefficient at that blade speed?`, label: 'Flow coefficient φ', v: phi, unit: '', tol: phi * 0.012, hint: 'φ = Cx/U, with the blade speed you just found.',
+      traps: [[1 / phi, 'Inverted: the axial speed goes on top.'], [c / lim, `Use the blade speed you just found, not the limit of ${f(lim)} m/s.`]], right: 'That is where your design lies across the chart.', work: `φ = Cx/U = ${f(c, 1)} ÷ ${F(U)} = ${F(phi)}.` },
+    { k: 'R', head: `Each stage has a loading of ${L}, and its gas leaves without swirl. What share does the rotor have?`, label: 'Reaction R', v: R, unit: '', tol: 0.006, hint: 'The gas leaves without swirl, so the average swirl is half the loading of one stage, counted in blade speeds.',
+      traps: [[1 - psiLim, 'Use half of the loading of one stage: with no swirl out, the average swirl is ψ/2.'], [psiLim / 2, 'That is the share of the still vanes. The rotor has the rest: take it from 1.'], [1 + psiLim / 2, 'Subtract: more swirl means less reaction.'], [1 - one / 2, `That uses the loading of the single stage. Each of your ${bestN} stages has ${L}.`]], right: 'It is positive, so the pressure still falls through the rotor.', work: `R = 1 − ψ/2 = 1 − ${L} ÷ 2 = ${f(R, 3)}.` },
+    { k: 'b1', head: 'At what angle from the axis does the gas meet the moving blades?', label: 'Angle into the rotor β₁', v: b1, unit: '°', tol: 0.6, hint: 'Before a turbine’s rotor, the blade sees a swirl of ψ/2 − R. Divide it by φ for the tangent.',
+      traps: [[b2, 'That is the angle after the rotor. Before it, the blade sees ψ/2 − R.'], [a1, 'That is the angle the still vanes send the gas at. The moving blade sees ψ/2 − R.'], [90 - b1, AX], [rad(b1), RADS]], right: 'One angle is left.', work: `tan β₁ = (ψ/2 − R)/φ = (${f(psiLim / 2, 3)} − ${f(R, 3)}) ÷ ${F(phi)}, so β₁ = ${F(b1)}.` },
+    { k: 'b2', head: 'And at what angle does it leave them, as the blades see it?', label: 'Angle out of the rotor β₂', v: b2, unit: '°', tol: 0.6, hint: 'After a turbine’s rotor, the blade sees a swirl of ψ/2 + R. Divide it by φ for the tangent.',
+      traps: [[b1, 'That is the angle before the rotor. After it, the blade sees ψ/2 + R.'], [90 - b2, AX], [rad(b2), RADS]], right: `The gas crosses the axis, so the rotor turns it by the sum of the two angles: ${f(b1 + b2)}°.`, work: `tan β₂ = (ψ/2 + R)/φ = (${f(psiLim / 2, 3)} + ${f(R, 3)}) ÷ ${F(phi)}, so β₂ = ${F(b2)}.` }]; })();
 /* one typed value against one of them: '' when right, else what to change */
-const judge = (h, raw) => { const c = LP.nums(raw); if (!c.length) return 'Type a number.'; const x = h.unit === '°' ? Math.abs(c[0]) : c[0];
+const judge = (h, raw) => { const c = LP.nums(raw); if (!c.length) return 'Type a number first.'; const x = h.unit === '°' ? Math.abs(c[0]) : c[0];
   if (Math.abs(x - h.v) <= h.tol) return ''; const t = LP.nearestTrap(x, h.traps, h.tol); return t ? t[1] : h.hint; };
 const top1 = stage(1, maxR / 1000);  // one stage at the fastest blade allowed
-window.M2 = { A: A_, fan, hpt, om, N2, eta, loss, stage, LO, HI, bestN, bestR, maxR, best, hand, judge, first, top1,
+window.M2 = { A: A_, fan, hpt, om, N2, eta, loss, stage, LO, HI, bestN, bestR, maxR, best, psiLim, hand, judge, first, top1,
   ratio: hpt.dh / fan.dh, ratU2: (hpt.U / fan.U) ** 2, ratPsi: hpt.psi / fan.psi, top1R0: eta(top1.phi, top1.psi, 0) };
 })();

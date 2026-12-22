@@ -37,8 +37,8 @@
   .item.design .stg button{min-width:64px}.item.design .stg button[aria-pressed=true]{background:var(--s-ink);border-color:var(--s-ink);color:var(--surface)}
   .item.design form.two{display:grid;grid-template-columns:auto auto minmax(max-content,1fr);gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-3) 0}.item.design form.two input{width:6em}.item.design form.two .btn{grid-column:1/-1;justify-self:start}
   .deep h3{font-size:var(--fs-body);font-weight:600;margin:var(--sp-5) 0 var(--sp-2)}.deep p,.deep li{line-height:1.55;margin:0 0 var(--sp-3)}.deep .eqn{overflow-x:auto;font-weight:600;padding-left:var(--sp-4)}
-  .deep .hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--sp-4);margin:0 0 var(--sp-3)}.deep figure{margin:0}.deep figcaption{font-weight:600;margin-bottom:var(--sp-2)}.deep svg{width:100%;height:auto;--tri-1:var(--s-ink);--tri-2:var(--s-ink-2)}
-  .item.design form.hand{grid-template-columns:minmax(0,1fr) auto 2.5em}.item.design form.two .hq{grid-column:1/-1;margin:0}.item.design #dfh p{margin:0 0 var(--sp-2)}
+  .deep .hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--sp-4);margin:0 0 var(--sp-3)}.deep figure{margin:0;background:var(--surface);color:var(--s-ink);padding:var(--sp-3);border-radius:var(--r-m)}.deep figcaption{font-weight:600;margin-bottom:var(--sp-2)}.deep svg{width:100%;height:auto;--tri-1:var(--s-ink);--tri-2:var(--s-ink-2)}
+  .item.design .dh{font-size:var(--fs-body);font-weight:600;line-height:1.4;margin:var(--sp-5) 0 var(--sp-2)}.item.design .hand .fbs:empty{display:none}.item.design .tools{margin:var(--sp-3) 0 0}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   .item.design .slider{position:static;background:transparent}
   @media (max-width:600px){.item.design .stg .lab{flex-basis:100%}.item.design form.two{gap:var(--sp-2)}}
@@ -96,7 +96,7 @@
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions, on your own: work from Euler’s equation and the exit triangle (unit m1), and the speed of a blade tip (unit f1). About 5 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
   <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 10 min with the questions, 4 of them listening. You derive the loading yourself, then judge one stage of ESN 011’s turbine with it.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Three numbers judge any stage</a></div></section>
   <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time: fans, compressors, turbines, pumps and turbochargers. About 35 to 50 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: place the turbine on the chart</h2><p class="why">Choose the stages and the radius of ESN 011’s high-pressure turbine, then work out its three numbers and its rotor angles by hand. About 12 min.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: place the turbine on the chart</h2><p class="why">Choose the stages and the radius of ESN 011’s high-pressure turbine. Predict them, work out six numbers by hand, then test your design on the chart. About 15 min.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students: where the reaction formula comes from, both stages on an h-s diagram, and how the chart’s efficiency is worked out. About 8 min to read. Two optional skills follow: about 10 min for a first problem in each. Nothing here counts towards mastery.</p><div class="deep"></div>
     <div class="deep"><h3>4. What comes later</h3><p>How much loading can a compressor blade take before the flow breaks away from it? You practise the two usual limits, the de Haller number and the diffusion factor, in the <a data-unit-href="modules/05-turbomachinery/lessons/m1/index.html#deep">exam depth of unit m1</a>. Unit m3 is about compressors with many stages. Unit m6 goes further into turbines.</p>
@@ -112,7 +112,7 @@
       <li>Turn φ, ψ and R into the flow angles at the rotor and the vanes, for a compressor and for a turbine. <span class="opt">Flow angles from φ, ψ and R</span></li>
       <li>Choose the blade speed, the radius or the number of stages that keeps the loading at a target. <span class="opt">Blade speed or stage count for a target loading</span></li>
       <li>Derive the loading from Euler’s equation, and rearrange all three numbers. <span class="opt">Derive and rearrange the three numbers</span></li>
-      <li>Choose a turbine’s stage count and radius within two limits, efficiency and blade speed, then work out its φ, ψ, R and rotor angles by hand. <span class="opt">Design task</span></li>
+      <li>Choose a turbine’s stage count and radius within two limits, efficiency and blade speed. Work out its loading, blade speed, φ, R and rotor angles by hand first. <span class="opt">Design task</span></li>
     </ol>
     <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
 
@@ -121,7 +121,7 @@
       <thead><tr><th scope="col">Topic</th><th scope="col">Dixon &amp; Hall, <i>Fluid Mechanics and Thermodynamics of Turbomachinery</i>, 7th ed.</th><th scope="col">Saravanamuttoo et al., <i>Gas Turbine Theory</i>, 7th ed.</th></tr></thead>
       <tbody>
         <tr><td>Euler’s work equation</td><td>ch. 1</td><td>ch. 5</td></tr>
-        <tr><td>Turbine stage: φ, ψ, R, the Smith chart, Soderberg’s correlation</td><td>ch. 4</td><td>ch. 7 (φ, ψ and reaction)</td></tr>
+        <tr><td>Turbine stage: φ, ψ, R and the Smith chart</td><td>ch. 4</td><td>ch. 7 (φ, ψ and reaction)</td></tr>
         <tr><td>Compressor stage: φ, ψ, R</td><td>ch. 5</td><td>ch. 5</td></tr>
       </tbody>
     </table></div>
@@ -256,21 +256,22 @@
       <li>Rotor: the gas turns through β₁ + β₂ = ${f(L.eR, 1)}°, so ζ = ${f(L.zR, 4)}. The energy term is ${g(h.phi)}² + 1 = ${g(L.kR)}.</li>
       <li>η = 1 ÷ (1 + (${f(L.zN, 4)} × ${g(L.kN)} + ${f(L.zR, 4)} × ${g(L.kR)}) ÷ (2 × ${g(h.psi)})) = <strong>${f(L.eta * 100, 1)} %</strong>.</li></ul>
       <p>The <strong>total-to-static</strong> efficiency also counts the speed the gas leaves with as lost. It adds φ² inside the square brackets and gives ${f(L.etaTS * 100, 1)} %. Use it when that speed is wasted, as behind a last stage with no nozzle.</p>
-      <p>What the rule leaves out: cooling air, the leak over the blade tips and the effect of Reynolds number and blade height. It also treats the small change in temperature between the rows as if it did not matter. It shows little of the fall in efficiency that Smith measured at a high φ.</p>`; }
+      <p>The rule’s constants are for blades 3 times as tall as their axial width, at a Reynolds number of 100,000. When a row turns the flow by less than 120° and the flow meets the blades at their design angle, its errors are below 3 %. Source: <a href="https://ocw.uc3m.es/pluginfile.php/2261/mod_page/content/12/EP2_Turbina_axial_Soderberg.pdf" lang="es">Problema 3.2, Rendimiento de una turbina axial</a> (in Spanish), A. Lecuona and J. I. Nogueira, Universidad Carlos III de Madrid.</p>
+      <p>What the chart leaves out: cooling air, the leak over the blade tips, and other blade heights and Reynolds numbers. It also treats the small change in temperature between the rows as if it did not matter. It shows little of the fall in efficiency that Smith measured at a high φ.</p>`; }
 
   /* 4 · Do: the design task. The runtime's JetPractice.design() has one slider and speaks of speeds, so this task runs its own
      copy of that flow (as t1 does) with the same classes and states, and a second control for the stage count (m2-KCR-3). */
-  const LIMPSI = f(M.best.psi, 2), LO = M.LO, HI = M.HI, LIM = M.A, ownMM = Math.round(LIM.HPT_R * 1000);
+  const LIMPSI = f(M.psiLim, 2), LO = M.LO, HI = M.HI, LIM = M.A, ownMM = Math.round(LIM.HPT_R * 1000);
   /* shown values never contradict their verdict: the efficiency is cut, not rounded, to one decimal (89.99 reads 89.9) */
   const pc = e => f(Math.floor(e * 1000 + 1e-9) / 10, 1);
   const NEG = 'A loading above 2 without swirl at the exit means a negative reaction: the pressure would rise through the rotor. The model still works out the efficiency for no exit swirl, but it does not pass the stage.';
-  const model = (n, mm, shown = true) => { const s = M.stage(n, mm / 1000), okR = s.R >= 0, bad = [!s.okE && 'efficiency too low', !s.okU && 'blade too fast', !okR && 'negative reaction'].filter(Boolean);
-    return { s, ok: s.ok, svg: PIC.doModel(n, mm, shown), short: s.ok ? '✓ within both limits' : `✗ ${bad[0]}`,
-      summary: `${shown ? `loading ${f(s.psi, 2)}, flow coefficient ${f(s.phi, 2)}, reaction ${f(s.R, 2).replace('-', '−')}, ` : ''}efficiency ${pc(s.eta)} percent, ${s.okE ? 'enough' : 'too low'}; blade speed ${f(s.U, 1)} metres per second, ${s.okU ? 'within the limit' : 'over the limit'}${okR ? '' : `; negative reaction. ${NEG}`}`,
-      rows: [...(shown ? [['Loading ψ', f(s.psi, 2), ''], ['Flow coefficient φ', f(s.phi, 2), '']] : []), ['Reaction R', shown ? f(s.R, 2).replace('-', '−') : '', okR ? '✓ positive' : '✗ negative', okR], [`Efficiency, at least ${f(LIM.ETA_MIN * 100)} %`, pc(s.eta), s.okE ? '% ✓' : '% ✗ too low', s.okE], [`Blade speed U, at most ${f(LIM.U_MAX)}`, f(s.U, 1), s.okU ? 'm/s ✓' : 'm/s ✗ too fast', s.okU]] }; };
+  const model = (n, mm) => { const s = M.stage(n, mm / 1000), okR = s.R >= 0, bad = [!s.okE && 'efficiency too low', !s.okU && 'blade too fast', !okR && 'negative reaction'].filter(Boolean), R = f(s.R, 2).replace('-', '−');
+    return { s, ok: s.ok, svg: PIC.doModel(n, mm), short: s.ok ? '✓ within both limits' : `✗ ${bad[0]}`,
+      summary: `loading ${f(s.psi, 2)}, flow coefficient ${f(s.phi, 2)}, reaction ${R}, efficiency ${pc(s.eta)} percent, ${s.okE ? 'enough' : 'too low'}; blade speed ${f(s.U, 1)} metres per second, ${s.okU ? 'within the limit' : 'over the limit'}${okR ? '' : `; negative reaction. ${NEG}`}`,
+      rows: [['Loading ψ', f(s.psi, 2), ''], ['Flow coefficient φ', f(s.phi, 2), ''], ['Reaction R', R, okR ? '✓ positive' : '✗ negative', okR], [`Efficiency, at least ${f(LIM.ETA_MIN * 100)} %`, pc(s.eta), s.okE ? '% ✓' : '% ✗ too low', s.okE], [`Blade speed U, at most ${f(LIM.U_MAX)}`, f(s.U, 1), s.okU ? 'm/s ✓' : 'm/s ✗ too fast', s.okU]] }; };
   /* short, so that on a phone the first button is on the screen when the task opens; the rest is under the form */
   const brief = `Take <strong>${f(LIM.HPT_DH / 1000, 1)} kJ</strong> from each kilogram of gas at <strong>${f(M.N2)} rpm</strong>. Limits: efficiency at least <strong>${f(LIM.ETA_MIN * 100)} %</strong> (loading up to about ${LIMPSI}), blade speed at most <strong>${f(LIM.U_MAX)} m/s</strong>. Find the fewest stages, then the smallest radius.`;
-  const more = `Predict on paper, with at least 4 figures: ψ gives U, and U = ωr gives r. The stages share the work equally, and the gas leaves each stage without swirl. Both limits are assumptions for this task.`;
+  const more = `Predict first: an estimate is fine. Next you work out six numbers by hand, then you test the design on the chart. The stages share the work equally, and the gas leaves each stage without swirl. Both limits are assumptions for this task.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
   /* a stage count and a radius as typed: whole stages 1 to 9; a radius in metres or centimetres is named, not guessed */
@@ -288,20 +289,20 @@
       <form class="predict two num-row"><label for="dpn">Fewest stages =</label> <input id="dpn" inputmode="numeric" aria-describedby="dfbp"> <span>stages</span><label for="dpr">Smallest mean radius =</label> <input id="dpr" inputmode="decimal" aria-describedby="dfbp"> <span>mm</span><button class="btn primary" type="submit">Save my prediction</button></form>
       <p class="ctx more">${more}</p>
       <div class="fbp" id="dfbp" aria-live="polite"></div>
-      <div class="model" hidden>
+      <div class="tools" hidden><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
+      <div class="hand"></div>
+      <div class="model" hidden><h3 class="dh">Test it on the chart</h3><p class="ctx">The chart shows your prediction first. Set the design you worked out, then find the smallest whole millimetre that passes.</p>
         <div class="stg" role="group" aria-labelledby="dstl"><span class="lab" id="dstl">Number of stages</span>${[1, 2, 3].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === 1}">${n}</button>`).join('')}</div>
         <div class="slider top"><label for="dsl">Mean radius</label> <button type="button" class="mini" data-d="-10" aria-label="10 mm smaller">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 mm smaller">−1</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="1" value="${ownMM}"><button type="button" class="mini" data-d="1" aria-label="1 mm larger">+1</button><button type="button" class="mini" data-d="10" aria-label="10 mm larger">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum"></p><p class="vh say" aria-live="polite"></p>
         <form class="final two"><label for="dan">Fewest stages =</label> <input id="dan" inputmode="numeric" aria-describedby="dfb"> <span>stages</span><label for="dar">Smallest mean radius =</label> <input id="dar" inputmode="decimal" aria-describedby="dfb"> <span>mm</span><button class="btn primary" type="submit">Check</button></form>
         <p class="fb" id="dfb" hidden aria-live="polite"></p>
-        <form class="hand two" hidden></form>
-        <div class="fbp" id="dfh" aria-live="polite"></div>
         <div class="whyq" hidden></div>
       </div></div>`;
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
-    let pred = null, sumT = 0, n = 1, shown = false;
-    const draw = () => { const x = +rng.value, m = model(n, x, shown), txt = `${f(x)} mm`, head = `${n} ${n > 1 ? 'stages' : 'stage'}, ${txt}`;
+    let pred = null, sumT = 0, n = 1;
+    const draw = () => { const x = +rng.value, m = model(n, x), txt = `${f(x)} mm`, head = `${n} ${n > 1 ? 'stages' : 'stage'}, ${txt}`;
       out.textContent = txt; q('.live').textContent = m.short;   /* the value beside the label, the verdict on its own line, as in JetPractice.design() */
       rng.setAttribute('aria-valuetext', `${head}: ${m.summary}`);
       el.querySelectorAll('.stg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
@@ -310,15 +311,38 @@
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.say').textContent = line; }, 600); };
     const move = d => { rng.value = Math.min(HI, Math.max(LO, +rng.value + d)); draw(); };
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); move(e.key === 'PageUp' ? 10 : -10); });
-    rng.oninput = draw; q('.dpic').model = { at: x => model(n, x, shown).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
-    q('.dpic').innerHTML = PIC.doModel(0);   // the chart alone until the prediction is saved
+    rng.oninput = draw; q('.dpic').model = { at: x => model(n, x).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
+    q('.dpic').innerHTML = PIC.doModel(0);   // the chart alone until the hand work is done
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => move(+b.dataset.d));
     el.querySelectorAll('.stg button').forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
     q('form.predict').onsubmit = e => { e.preventDefault(); const rr = q('#dpr').value, a = read(q('#dpn').value), r = read(rr), msg = badN(a) || badR(rr, r);
       if (msg) { q('.fbp').innerHTML = msg; (badN(a) ? q('#dpn') : q('#dpr')).focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       pred = { n: a, r }; if (!(saved() || {}).passed) saved({ pred }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} ${a > 1 ? 'stages' : 'stage'}, ${f(r)} mm.</strong> Now test it. Start with 1 stage: can any radius make it pass?</p>`;
-      q('.model').hidden = false; draw(); q('.stg button').focus(); };
+      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} ${a > 1 ? 'stages' : 'stage'}, ${f(r)} mm.</strong> Now work the design out by hand. Keep at least 4 figures.</p>`;
+      q('.tools').hidden = false; hands(0); };
+    /* the scratch pad and the calculator, for the hand work and the last answer */
+    const pad = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k), vals = [['work, both stages', LIM.HPT_DH, 'J/kg'], ['axial speed Cx', LIM.HPT_CX, 'm/s'], ['shaft speed N', M.N2, 'rpm']];
+    const boxNow = () => [...el.querySelectorAll('.hand input:not(:disabled), #dar:not(:disabled)')].find(x => x.offsetParent), calc = () => LP.calcPanel(box('calc'), pad, { vals }, boxNow());
+    LP.escClose(el);
+    el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
+      if (on) { if (k === 'pad') LP.padPanel(p, pad); else calc(); p.querySelector(k === 'calc' ? 'input' : 'textarea').focus(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }; });
+    /* the hand work, one number after another; the live model opens after the last. Each right number is kept as it was typed */
+    const open = () => { q('.model').hidden = false; n = Math.min(3, Math.max(1, pred.n)); rng.value = Math.min(HI, Math.max(LO, Math.round(pred.r))); draw(); if (!box('calc').hidden) calc();
+      q('.stg button[aria-pressed="true"]').focus({ preventScroll: true }); requestAnimationFrame(() => q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' })); };
+    const typed = [], hands = i => { if (i >= M.hand.length) return open();
+      const h = M.hand[i], id = `dh-${h.k}`, w = document.createElement('div'); let miss = 0;
+      w.innerHTML = `<h3 class="dh">${i + 1}. ${h.head}</h3><form class="num-row"><label for="${id}">${h.label} =</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${h.unit ? ` <span>${h.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="${id}f" aria-live="polite"></p>`;
+      q('.hand').append(w); const fm = w.querySelector('form'), inp = w.querySelector('input'), p = w.querySelector('.fbs'), say = (k, t) => { p.className = `fbs fb ${k}`; p.innerHTML = t; };
+      inp.oninput = () => inp.removeAttribute('aria-invalid');
+      fm.onsubmit = e => { e.preventDefault(); inp.removeAttribute('aria-invalid'); const raw = inp.value.trim(), v = LP.nums(raw)[0], uc = LP.unitCheck(raw, h.unit), few = v === undefined ? null : LP.fewFigures(raw, h.unit === '°' ? Math.abs(v) : v, h.v);
+        if (v === undefined) return say('', 'Type a number first.');
+        if (uc && uc.ask) return say('', `${uc.ask} Not counted as wrong.`);
+        if (few && !uc) return say('', few);   // a free reminder, not a miss
+        const t = uc ? uc.wrong : M.judge(h, raw);
+        if (!t) { fm.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); inp.removeAttribute('aria-invalid'); say('ok', `<strong>Right.</strong> ${h.right}`); typed[i] = raw; if (!(saved() || {}).passed) saved({ pred, hand: typed }); return hands(i + 1); }
+        miss++; say('bad', `<strong>Not yet.</strong> ${t}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); inp.select();
+        const b = p.querySelector('.show'); if (b) b.onclick = () => { say('', `<strong>Worked:</strong> ${h.work} Type the result in the box to go on.`); inp.focus(); inp.select(); }; };
+      if (!box('calc').hidden) calc(); inp.focus({ preventScroll: true }); requestAnimationFrame(() => w.scrollIntoView({ block: 'nearest', behavior: 'auto' })); };
     const top = M.top1, BN = M.bestN, BR = M.bestR;
     q('form.final').onsubmit = e => { e.preventDefault(); const rr = q('#dar').value, a = read(q('#dan').value), r0 = read(rr), msg = badN(a) || badR(rr, r0);
       fb.hidden = false; fb.classList.remove('good', 'bad');
@@ -341,18 +365,7 @@
       n = BN; rng.value = BR; draw();
       [q('#dan'), q('#dar')].forEach(x => x.removeAttribute('aria-invalid'));
       q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      if (!(saved() || {}).hand) saved({ pred, passed: true }); byHand(); };
-    /* the design is right: now its three numbers and its rotor angles, worked by hand; then the read-out shows them */
-    const byHand = () => { const F = q('form.hand'), fh = q('#dfh'), done = {};
-      F.hidden = false; F.innerHTML = `<p class="ctx hq"><strong>Now work out your design by hand.</strong> ${f(BN)} stages at ${f(BR)} mm, axial speed ${f(LIM.HPT_CX, 1)} m/s. Keep at least 4 figures until the end. Angles are from the axis.</p>${M.hand.map(h => `<label for="dh-${h.k}">${h.label}</label> <input id="dh-${h.k}" inputmode="decimal" autocomplete="off" aria-describedby="dfh"> <span>${h.unit}</span>`).join('')}<button class="btn primary" type="submit">Check my numbers</button>`;
-      F.onsubmit = e => { e.preventDefault(); const bad = [], notes = [];
-        M.hand.forEach(h => { if (done[h.k]) return; const box = q(`#dh-${h.k}`), raw = box.value.trim(), v = LP.nums(raw)[0], few = v === undefined ? null : LP.fewFigures(raw, h.unit === '°' ? Math.abs(v) : v, h.v), msg = M.judge(h, raw);
-          if (few) { box.removeAttribute('aria-invalid'); notes.push([h, few]); return; }   // a free reminder, not a miss
-          if (!msg) { done[h.k] = true; box.disabled = true; box.removeAttribute('aria-invalid'); box.nextElementSibling.textContent = `${h.unit} ✓`; } else bad.push([h, msg]); });
-        if (bad.length || notes.length) { const all = [...bad, ...notes]; fh.innerHTML = all.map(([h, t]) => `<p><strong>${h.label}:</strong> ${t}</p>`).join(''); setTimeout(() => { notes.forEach(([h]) => q(`#dh-${h.k}`).removeAttribute('aria-invalid')); bad.forEach(([h]) => q(`#dh-${h.k}`).setAttribute('aria-invalid', 'true')); q(`#dh-${all[0][0].k}`).focus({ preventScroll: true }); }, 0); requestAnimationFrame(() => fh.scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
-        F.querySelector('button').disabled = true; fh.innerHTML = '<p><strong>All five are right.</strong> The read-out now shows φ, ψ and R at every setting.</p>';
-        saved({ pred, passed: true, hand: true }); shown = true; draw(); why(); };
-      setTimeout(() => q('#dh-phi').focus({ preventScroll: true }), 0); requestAnimationFrame(() => F.scrollIntoView({ block: 'nearest', behavior: 'auto' })); };
+      saved({ pred, hand: typed, passed: true }); why(); };
     const why = () => {
       const w = q('.whyq'); w.hidden = false;
       const ex = { q: 'A larger radius lowers the loading and raises the efficiency. Why not make the radius much larger?', ans: 1,
@@ -364,18 +377,18 @@
         if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; const fw = w.querySelector('.fbw'); fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.tabIndex = -1; fw.focus(); return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
         const at = M.stage(BN, BR / 1000), up = (LIM.HPT_R * 1000 / BR) ** 2;
-        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> At ${f(BR)} mm the loading is ${f(at.psi, 2)} and the efficiency only just reaches ${f(LIM.ETA_MIN * 100)} %. At ${f(M.maxR)} mm the blade speed reaches its limit. Any radius between them passes. So the speed limit does not set your answer: it only closes the upper end. ESN 011’s own turbine has ${f(LIM.HPT_N)} stages at ${f(ownMM)} mm. It is a little more efficient than your design, but its disc stress is ${f((up - 1) * 100)} % higher.<br><br>Your reaction, ${f(at.R, 2)}, is low for a real design. It is the value at the mean radius. Nearer the blade’s root the reaction is lower, and it can fall below zero there. Designers keep it well above zero at the mean radius.<br><br>One stage would have a loading of ${f(top.psi, 1)} or more. With a loading above 2, gas can leave without swirl only if the reaction is negative: the pressure would then rise through the rotor. If the gas may leave with swirl instead, at zero reaction, the same rule gives only about ${f(M.top1R0 * 100)} %. Real engines with a single-stage high-pressure turbine exist. They ask less work of it, run it faster and accept a lower efficiency.<br><br>One simplification: the chart leaves out cooling air and the leak over the blade tips, so a real stage does worse than these numbers. A third stage would need still more cooling air.`;
+        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> At ${f(BR)} mm the loading is ${f(at.psi, 2)} and the efficiency only just reaches ${f(LIM.ETA_MIN * 100)} %. At ${f(M.maxR)} mm the blade speed reaches its limit. Any radius between them passes. So the speed limit rules out one stage, and the efficiency sets your radius. ESN 011’s own turbine has ${f(LIM.HPT_N)} stages at ${f(ownMM)} mm. It is a little more efficient than your design, but its disc stress is ${f((up - 1) * 100)} % higher.<br><br>Your reaction, ${f(at.R, 2)}, is low for a real design. It is the value at the mean radius. Nearer the blade’s root the reaction is lower, and it can fall below zero there. Designers keep it well above zero at the mean radius.<br><br>With a loading above 2, as in your single stage, gas can leave without swirl only if the reaction is negative: the pressure would then rise through the rotor. If the gas may leave with swirl instead, at zero reaction, the same rule gives only about ${f(M.top1R0 * 100)} %. Real engines with a single-stage high-pressure turbine exist. They ask less work of it, run it faster and accept a lower efficiency.<br><br>One simplification: the chart leaves out cooling air and the leak over the blade tips, so a real stage does worse than these numbers. A third stage would need still more cooling air.`;
         P.mark('m2.design'); saved(null);
         const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a2 = e2.querySelector('a'); if (a2) setTimeout(() => a2.focus(), 50);
       });
       w.querySelector('button').focus();
       requestAnimationFrame(() => w.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
     };
-    /* back after a break: the saved prediction, then the design that passed, then the numbers worked by hand */
+    /* back after a break: the saved prediction, each number already worked out, then the design that passed */
     const old = saved();
     if (old && old.pred) { q('#dpn').value = old.pred.n; q('#dpr').value = old.pred.r; q('form.predict').requestSubmit();
-      if (old.passed) { q('#dan').value = BN; q('#dar').value = BR; q('form.final').requestSubmit();
-        if (old.hand) { M.hand.forEach(h => { q(`#dh-${h.k}`).value = +h.v.toPrecision(4); }); q('form.hand').requestSubmit(); } } }
+      if (Array.isArray(old.hand)) old.hand.forEach((v, i) => { const x = M.hand[i] && q(`#dh-${M.hand[i].k}`); if (x && !x.disabled) { x.value = v; x.form.requestSubmit(); } });
+      if (old.passed && !q('.model').hidden) { q('#dan').value = BN; q('#dar').value = BR; q('form.final').requestSubmit(); } }
     else q('#dpn').focus();
   };
 

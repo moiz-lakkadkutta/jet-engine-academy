@@ -38,8 +38,9 @@ try {
   ok(await on(page, '#dpn'), 'focus lands in the first prediction box');
   await page.keyboard.type('2'); await page.keyboard.press('Tab'); ok(await on(page, '#dpr'), 'Tab goes to the radius');
   await page.keyboard.type('395'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-  ok(await on(page, '#do .stg button[data-n="1"]'), 'focus moves to the stage count');
-  await page.keyboard.press('Tab'); await page.keyboard.press('Space');
+  for (const [k, v] of await page.evaluate(() => M2.hand.map(h => [h.k, String(+h.v.toPrecision(4))]))) { ok(await on(page, `#dh-${k}`), `focus is in the hand work's box ${k}`); await page.keyboard.type(v); await page.keyboard.press('Enter'); await page.waitForTimeout(80); }
+  await page.waitForTimeout(120); ok(await on(page, '#do .stg button[data-n="2"]'), 'focus moves to the stage count, at the predicted 2');
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Space'); ok(await page.evaluate(() => document.querySelector('#do .stg button[data-n="1"]').getAttribute('aria-pressed') === 'true'), 'Space chooses 1 stage'); await page.keyboard.press('Tab'); await page.keyboard.press('Space');
   ok(await page.evaluate(() => document.querySelector('#do .stg button[data-n="2"]').getAttribute('aria-pressed') === 'true'), 'Space chooses 2 stages');
   ok(await tabTo(page, () => document.activeElement.matches('#dsl'), null, 6), 'Tab reaches the slider');
   const target = await page.evaluate(() => M2.bestR), val = () => page.evaluate(() => +document.querySelector('#dsl').value), v0 = await val();
@@ -49,8 +50,6 @@ try {
   ok(/2 stages, 383 mm: .*enough/.test(await page.getAttribute('#dsl', 'aria-valuetext')), 'the slider says the stages, the radius and the verdict');
   ok(await tabTo(page, () => document.activeElement.matches('#dan')), 'Tab reaches the answer boxes');
   await page.keyboard.type('2'); await page.keyboard.press('Tab'); await page.keyboard.type(String(target)); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-  ok(await on(page, '#dh-phi'), 'focus moves to the first number worked by hand');
-  for (const v of await page.evaluate(() => M2.hand.map(h => String(+h.v.toPrecision(4))))) { await page.keyboard.type(v); await page.keyboard.press('Tab'); } await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   ok(await on(page, '#do .whyq button'), 'focus moves to the explain question');
   await page.keyboard.press('Enter'); await page.waitForTimeout(150); ok(await on(page, '#do .fbw'), 'a wrong reason: focus moves to its feedback');
   await page.keyboard.press('Shift+Tab'); ok(await tabTo(page, () => document.activeElement.matches('#do .whyq button[data-k="1"]'), null, 60), 'the right reason is reachable by keys');

@@ -17,7 +17,7 @@ const watchAsk = await p.evaluate(() => window.LESSON.steps.findIndex(s => s.ask
 const enter = async (root, expr, where) => {
   const shown = await p.evaluate(r => [...document.querySelectorAll(r + ' .symkeys [data-sym]')].map(k => { const c = k.getBoundingClientRect(); return { t: k.textContent, w: c.width, h: c.height, say: k.getAttribute('aria-label') }; }), root), labels = shown.map(k => k.t);
   const want = ANSWERS[expr]; if (!want) return ok(false, `${where}: no answer listed for ${expr}`); const toks = want.split(' ').map(t => t.replace('_', ' ')), need = toks.filter(t => !/^\d$/.test(t)), lack = need.filter(t => !labels.includes(t));
-  const names = await p.evaluate(([r]) => [...document.querySelector(r + ' .vars').querySelectorAll('code')].map(c => c.textContent), [root]), off = labels.filter(l => /[A-Za-zΑ-ωψφ]/.test(l) && !names.includes(l)), small = W < 1024 ? shown.filter(k => k.w < 44 || k.h < 44).map(k => k.t) : [];
+  const names = await p.evaluate(([r]) => [...document.querySelector(r + ' .vars').querySelectorAll('code')].map(c => c.textContent), [root]), off = labels.filter(l => /[A-Za-zΑ-ωψφ]/.test(l) && l !== 'π' && !names.includes(l))   /* π is one of the player's sign keys, like √: allowed, and nothing else is (conductor, 2026-12-22) */, small = W < 1024 ? shown.filter(k => k.w < 44 || k.h < 44).map(k => k.t) : [];
   if (process.env.SHOT && where === 'formula 3') await p.screenshot({ path: `${process.env.SHOT}-${W}.png` });
   if (lack.length) return ok(false, `${where}: no key for ${lack.join(', ')} (keys: ${labels.join(' ')})`);
   const box = p.locator(`${root} form.formula input`).first(); await box.click(); await box.fill('');

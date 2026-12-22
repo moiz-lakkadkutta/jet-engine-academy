@@ -8,7 +8,7 @@
 //   5. a temperature the learner does not need is in every "swirl" problem of m2.psi, whose reply names it.
 //   6. m2.derive: other correct ways to write each formula are accepted, every trap formula is refused.
 //   7. the Watch's number questions and the Do: no mistake gives the accepted answer.
-//   8. the Do's five numbers worked by hand: every route from the printed inputs is accepted, every slip gets its reply; the
+//   8. the Do's six numbers worked by hand: every route from the printed inputs is accepted, every slip gets its reply; the
 //      loading printed in the brief gives the radius that passes.
 //   The seeds are fixed: every run gives the same result.
 //   node modules/05-turbomachinery/lessons/m2/test/routes.mjs [draws per skill, default 3000]
@@ -127,16 +127,17 @@ for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'chart', 
      setting. The learner reads each setting's verdict on both limits from the model, so nothing is marked right unseen */
   const KNOWN = 'the efficiency goal alone', best = `${M2.bestN} × ${M2.bestR} mm`, slips = { 'the efficiency goal alone': least(s => s.okE), 'the blade speed limit alone': least(s => s.okU), 'the largest radius': `${M2.bestN} × ${M2.maxR} mm`, 'one stage more': `${M2.bestN + 1} × ${M2.first(M2.bestN + 1)} mm` };
   ok(least(s => s.ok) === best && Object.entries(slips).every(([k, x]) => k === KNOWN || x !== best), `Do: only ${best} is accepted; ${Object.entries(slips).map(([k, x]) => `${k} gives ${x}`).join(', ')}`); }
-/* the Do's numbers worked by hand: from the printed inputs only, by every taught route, with full, 4- and 3-figure working */
-{ const n = M2.bestN, r = M2.bestR / 1000, N2 = sf(M2.N2, 6), w = +(M2.A.HPT_DH / 1000).toFixed(1), Cx = +M2.A.HPT_CX.toFixed(1), wrong = []; let tries = 0, tr = 0;
+/* the Do's six numbers worked by hand: from the printed inputs only, by every taught route, with full, 4- and 3-figure working */
+{ const n = M2.bestN, N2 = sf(M2.N2, 6), w = +(M2.A.HPT_DH / 1000).toFixed(1), Cx = +M2.A.HPT_CX.toFixed(1), L = +M2.psiLim.toFixed(2), lim = M2.A.U_MAX, wrong = []; let tries = 0, tr = 0;
   const H = Object.fromEntries(M2.hand.map(h => [h.k, h])), say = (k, x, how) => { for (const y of [x, sf(x, 3)]) { tries++; const m = M2.judge(H[k], String(y).replace('-', '−')); if (m) wrong.push(`${k} ${how}: ${y} refused (${m})`); } };
-  for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) for (const [way, U0] of [['ω first', c(2 * PI * N2 / 60) * r], ['2πrN/60', c(2 * PI * r) * N2 / 60], ['turns a second', c(N2 / 60) * c(2 * PI * r)]]) {
-    const U = c(U0), phi = Cx / U, psi = c(w / n) * 1000 / c(U * U), p = c(psi), R = 1 - c(p / 2), f3 = c(phi), how = `${name}, ${way}`;
-    say('phi', phi, how); say('psi', psi, how); say('R', R, how); say('b1', at(c(c(p / 2) - c(R)) / f3), how); say('b2', at((c(p / 2) + c(R)) / f3), how); say('b1', -at((p - 1) / f3), `${how}, with a minus sign`); say('b1', at(c((w / n * 1000 / U - U) / Cx)), `${how}, from the swirl`); say('b2', at(c(U / Cx)), `${how}, from U/Cx`); }
+  for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) for (const [way, U0] of [['U² first', c(Math.sqrt(c(c(w / n) * 1000 / L)))], ['one root', c(Math.sqrt(w / n * 1000 / L))]]) {
+    const phi = c(Cx / U0), R = 1 - c(L / 2), how = `${name}, ${way}`;
+    say('one', c(w) * 1000 / c(lim * lim), how); say('U', U0, how); say('phi', phi, how); say('R', R, how); say('b1', at(c(c(L / 2) - c(R)) / phi), how); say('b2', at((c(L / 2) + c(R)) / phi), how); say('b1', -at((L - 1) / phi), `${how}, with a minus sign`); say('b1', at(c((L * U0 - U0) / Cx)), `${how}, from the swirl`); say('b2', at(c(U0 / Cx)), `${how}, from U/Cx`); }
   for (const h of M2.hand) for (const [t, m] of h.traps) for (const x of [t, sf(t, 3), sf(t, 4)]) { tr++; if (M2.judge(h, String(x)) !== m) wrong.push(`${h.k}: ${x} should say "${m}"`); if (Math.abs(x - h.v) <= 1.5 * h.tol) wrong.push(`${h.k}: slip ${x} lies at the answer`); }
   ok(!wrong.length, `Do by hand: ${M2.hand.length} numbers, ${tries} worked values accepted, ${tr} slips each get their own reply${list(wrong.slice(0, 12))}`);
-  /* the brief's loading, as printed, leads to the radius that passes */
-  const L = +M2.best.psi.toFixed(2), rad = c => Math.ceil(+(c(Math.sqrt(c(c(w * 1000 / n) / L))) / c(2 * PI * N2 / 60) * 1000).toFixed(1)); const got = [full, v => sf(v, 4)].map(rad), g3 = rad(v => sf(v, 3)); ok(got.every(x => x === M2.bestR), `Do: a loading of ${L} by hand, with the 4 figures the brief asks for, gives ${got.join(', ')} mm (3 figures: ${g3} mm); ${M2.bestR} mm passes`); }
+  /* the blade speed found by hand, as U = ωr, leads to the radius that passes; and the first number rules one stage out */
+  const rad = (U, c) => Math.ceil(+(U / c(2 * PI * N2 / 60) * 1000).toFixed(1)), got = [H.U.v, sf(H.U.v, 4)].map(U => rad(U, U === H.U.v ? full : v => sf(v, 4))), g3 = rad(sf(H.U.v, 3), v => sf(v, 3)); ok(got.every(x => x === M2.bestR), `Do: the blade speed worked by hand, with the 4 figures the task asks for, gives ${got.join(', ')} mm (3 figures: ${g3} mm); ${M2.bestR} mm passes`);
+  ok(H.one.v > L && !M2.stage(1, lim / M2.om).okE && Math.abs(M2.stage(1, lim / M2.om).psi - H.one.v) < 1e-9, `Do: one stage at ${lim} m/s has a loading of ${sf(H.one.v, 4)}, over ${L}, and fails the efficiency goal`); }
 /* the learner's own problems print no relation: it is in the hints; the worked and the guided ones print it */
 { const REL = /tan β|ψ\/2|[φψR] = [^0-9]|Cx\/U|Δh₀\/U|ωr/, wrong = []; let own = 0, led = 0, pics = 0;
   for (const id of IDS) for (let i = 0; i < 200; i++) { const p = SK[id].gen(rng(i * 31 + 5), { solo: true }); own++; if (REL.test(p.ctx)) wrong.push(`printed: ${p.ctx}`);
