@@ -13,9 +13,12 @@ const meter = (y, title, val, unit, at) => G(`<rect x="8" y="${y}" width="206" h
 /* a side view of a twin-engine airliner, nose to the right, about 190 px long; its engine pod lit (running) */
 const plane = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><path d="M-72 0C-72-7-64-10-54-10L48-10C62-10 72-5 78 0C72 4 62 6 48 6L-54 6C-64 6-72 4-72 0Z" class="box"/><path d="M-62-10L-76-38L-62-38L-42-10Z" class="box"/><path d="M-14 0L22 0L4 12L-22 12Z" class="box"/>${[...Array(9)].map((_, i) => `<circle cx="${-40 + i * 10}" cy="-3" r="1.6" fill="var(--tri-2,var(--ink-2))"/>`).join('')}<rect x="0" y="9" width="26" height="11" rx="5" fill="var(--tri-1,var(--ink))"/></g>`;
 const pod = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><rect x="0" y="9" width="26" height="11" rx="5" fill="var(--stage)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 2"/></g>`;
+/* a fuel line under a gauge, the fuel running through it from left to right (a loop; still with reduced motion) */
+const line = (y, at) => G(`<path d="M12 ${y - 6}H210M12 ${y + 6}H210" class="ln" style="stroke-width:1.5;opacity:.6"/><line x1="16" y1="${y}" x2="208" y2="${y}" class="fuel"/>`, at);
+const FLOW = '<style>.fuel{stroke:var(--tri-1,var(--ink));stroke-width:5;stroke-linecap:round;stroke-dasharray:0 16;opacity:.85;animation:f1fuel 1s linear infinite}@keyframes f1fuel{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.fuel{animation:none}}</style>';
 const PX = 336, PY = 96;
 P.hook = svg(W, H, `ESN 011's fuel meter reads ${f(F.Wf, 3)} kg/s; a fuel truck counts litres, a flight plan pounds. Flight 143, a Boeing 767 at ${f(G0.alt)} ft: both engines stopped, the tanks empty, and it glides down.`,
-  meter(14, 'ESN 011 fuel meter', f(F.Wf, 3), 'kg/s', 0) + meter(98, 'fuel truck', '', 'litres, L', 1) + meter(182, 'flight plan', '', 'pounds, lb', 1)
+  FLOW + line(87, 0) + line(171, 1) + meter(14, 'ESN 011 fuel meter', f(F.Wf, 3), 'kg/s', 0) + meter(98, 'fuel truck', '', 'litres, L', 1) + meter(182, 'flight plan', '', 'pounds, lb', 1)
   + G(`${T(236, 26, `Flight ${G0.flight} · ${G0.year}`, 'k sm')}${T(236, 160, `${f(G0.alt)} ft`, 'big')}${plane(PX, PY)}${T(236, 190, 'both engines stopped', 'a')}`, 2)
   + G(`${pod(PX, PY)}<path d="M${PX + 112} ${PY + 8}Q${PX + 118} ${PY + 80} ${PX + 120} ${PY + 140}" class="ax" fill="none" stroke-dasharray="6 6"/><line x1="400" y1="240" x2="440" y2="240" class="ln"/>${T(236, 222, 'the tanks were empty', 'n')}`, 3));
 
@@ -55,7 +58,7 @@ P.right = svg(W, H, `${f(G0.onL)} L × ${f(G0.rho, 3)} kg/L = ${f(G0.onKg)} kg o
   + G(chain(chain(20, 64, [{ n: f(G0.onL), u: 'L' }, '×', { t: [f(G0.rho, 3), 'kg'], b: ['1', 'L'] }, '=']).x, 64, [{ n: f(G0.onKg), u: 'kg' }]).h, 2)
   + need(0)
   + G(`<rect x="${BX}" y="130" width="${bx(G0.onKg) - BX}" height="30" rx="4" class="bar"/>${T(BX, 186, `on board ${f(G0.onKg)} kg`, 'n sm')}`, 2)
-  + G(`<rect x="${bx(G0.onKg)}" y="130" width="${bx(G0.needKg) - bx(G0.onKg)}" height="30" rx="4" class="ghost"/><g class="unrev">${T(bx(G0.onKg) + 10, 210, 'still needed: ? L', 'a sm')}</g><g class="rev">${T(bx(G0.onKg) + 10, 210, `${f(G0.moreKg)} kg more`, 'a sm')}</g>`, 3));
+  + G(`<rect x="${bx(G0.onKg)}" y="130" width="${bx(G0.needKg) - bx(G0.onKg)}" height="30" rx="4" class="ghost"/><g class="unrev">${T(bx(G0.onKg) + 10, 210, 'still needed: ? L', 'a sm')}</g><g class="rev q1">${T(bx(G0.onKg) + 10, 210, `${f(G0.moreKg)} kg = ${f(G0.addL)} L`, 'a sm')}</g>`, 3));
 
 /* step 6 · the 1983 sum. 1: the factor 1.77. 2: its real unit, lb/L: the line says pounds. 3: what they really had.
    4: the glide to Gimli. */
@@ -75,5 +78,5 @@ P.esn = svg(W, H, `ESN 011 burns ${f(F.Wf, 3)} kg/s at take-off. × 3,600 s/h ×
   + G(chain(14, 110, [{ t: [f(F.Wf, 3), 'kg'], b: ['1', 's'], cut: { t: 3, b: 3 } }]).h, 1)
   + G(T(W - 6, 30, 'the planner wants lb/h', 'k sm', 'end'), 2)
   + G(`<g class="unrev">${chain(111, 110, ['×', { t: ['?', 's'], b: ['?', 'h'], cut: { t: 3 } }, '×', { t: ['?', 'lb'], b: ['?', 'kg'], cut: { b: 3 } }, '=']).h}</g><g class="rev">${chain(111, 110, ['×', { t: [f(F.A.S_PER_H), 's'], b: ['1', 'h'], cut: { t: 3 } }, '×', { t: [f(LB, 4), 'lb'], b: ['1', 'kg'], cut: { b: 3 } }, '=']).h}</g>`, 3)
-  + G(`<g class="unrev">${T(EQX, 116, '?', 'big')}</g><g class="rev">${T(200, 186, '= lb/h', 'big a')}</g>`, 3));
+  + G(`<g class="unrev">${T(EQX, 116, '?', 'big')}</g><g class="rev q1">${T(200, 186, `= ${f(F.WfLb)} lb/h`, 'big a')}</g>`, 3));
 })();
