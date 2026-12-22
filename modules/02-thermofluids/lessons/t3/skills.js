@@ -15,7 +15,7 @@ const s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) -
 const tl = (v, p = 0.01) => Math.max(Math.abs(v) * p, s3(v) * 1.001);
 /* a named mistake inside 1.5 tolerances of a right value, typed in full or to 3 figures: draw again */
 const fair = make => { for (let i = 0; i < 500; i++) { const p = make(), hit = (v, tol, T) => (T || []).some(([t]) => Math.min(Math.abs(t - v), Math.abs(r3(t) - v)) <= 1.55 * tol);
-  if (!hit(p.ans, p.tol, p.traps) && !p.steps.some(s => hit(s.v, s.tol, s.traps))) return p; } throw new Error('t3 skills: no fair draw'); };
+  if (!p.redraw && !hit(p.ans, p.tol, p.traps) && !p.steps.some(s => hit(s.v, s.tol, s.traps))) return p; } throw new Error('t3 skills: no fair draw'); };
 const KEEP = 'Keep 4 figures in every step, and round only the answer to 3.';
 const CELS = 'That used °C. The gas law needs kelvin: add 273.15 first.', GAUGE = 'That used the gauge reading. A gauge reads only the part above the outside air: add the outside pressure first.';
 const KPA = 'The pressure is in kPa. Multiply by 1,000 for Pa.', WRONGR = 'That used air’s gas constant. This gas has its own R, given in the problem.';
@@ -96,7 +96,8 @@ S['t3.state'] = {
         hints: ['Same volume, same mass: p₂ = p₁ × T₂ ÷ T₁, from empty space and in kelvin.', 'Add the outside pressure, multiply, and take it off again.'], sense: 'About 160 to 240 kPa: a loss of roughly 10 kPa for each 8 to 10 degrees. No air escaped.' };
     }
     const v0 = span(r, 1.06, 1.16, 0.005), A = c1 + K0, P = g + PA, lim = rnd(P * v0 - PA, 5), P2 = lim + PA, B = A * P2 / P, v = B - K0;
-    return { ctx: `A sealed steel air tank stands in the sun. At ${sig(c1)} °C its gauge reads ${sig(g)} kPa above the outside air (${PA} kPa). Its safety valve opens when the gauge reads ${sig(lim)} kPa. The tank keeps its volume. At what air temperature, in °C, does the valve open?`,
+    const q3 = r3(r3(P2) / r3(P));   // a draw where 3-figure pressures miss the ratio is drawn again
+    return { redraw: Math.abs(q3 - P2 / P) > 0.0055 || Math.abs(r3(r3(A) * q3) - K0 - v) > 1.9, ctx: `A sealed steel air tank stands in the sun. At ${sig(c1)} °C its gauge reads ${sig(g)} kPa above the outside air (${PA} kPa). Its safety valve opens when the gauge reads ${sig(lim)} kPa. The tank keeps its volume. At what air temperature, in °C, does the valve open?`,
       givens: [['temperature now', c1, '°C'], ['gauge now', g, 'kPa'], ['valve opens at', lim, 'kPa'], ['outside', PA, 'kPa']],
       steps: [kelvin(c1, 'T₁ in kelvin'), { label: 'Pressure ratio', show: `p₂ ÷ p₁ = (${sig(lim)} + ${PA}) ÷ (${sig(g)} + ${PA})`, v: P2 / P, unit: '', tol: 0.0076, traps: [[P / P2, UP], [lim / g, GAUGE]].filter(([t]) => Math.abs(t - P2 / P) > 0.0118) }, { label: 'Temperature', show: `${n5(A)} K × ${sig(P2 / P)} − 273.15`, v, unit: '°C', tol: 2.2 }],
       ask: 'Temperature', ans: v, unit: '°C', tol: 2.2, multi: true,
@@ -193,8 +194,8 @@ S['t3.meancp'] = {
     const div = m ? 1e6 : 1e3, mm = m || 1, E = x => mm * x * d / div;
     return { ctx, givens: [...(m ? [['mass flow ṁ', m, 'kg/s']] : []), ['T, cold end', lo, 'K'], ['T, hot end', hi, 'K'], ['cp, cold end', a, JK], ['cp, hot end', b, JK]],
       steps: [{ label: 'Mean cp', show: `(${sig(a)} + ${sig(b)}) ÷ 2`, v: c, unit: JK, tol: tl(c, 0.004), traps: [[a + b, 'That is the sum. Divide by 2 for the average.'], [(b - a) / 2, 'Add the two, then divide by 2.']] }, ...(m ? [{ label: 'Energy per kg', show: `mean cp × ΔT = ${n5(c)} × ${sig(d)} ÷ 1,000`, v: q, unit: 'kJ/kg', tol: tl(q, 0.006), traps: [[a * d / 1000, 'That used the cold cp all the way.'], [b * d / 1000, 'That used the hot cp all the way.'], [c * hi / 1000, 'Use the change in temperature, not one end.']] }] : []),
-        { label: m ? 'Power' : k === 'turbine' ? 'Work' : 'Heat', show: m ? `ṁ × energy per kg = ${sig(m)} × ${sig(q)} ÷ 1,000` : `mean cp × ΔT = ${n5(c)} × ${sig(d)} ÷ 1,000`, v, unit: u, tol: tl(v, 0.009) }],
-      ask: m ? 'Power' : k === 'turbine' ? 'Work' : 'Heat', ans: v, unit: u, tol: tl(v, 0.009), multi: true,
+        { label: m ? 'Power' : k === 'turbine' ? 'Work' : 'Heat', show: m ? `ṁ × energy per kg = ${sig(m)} × ${sig(q)} ÷ 1,000` : `mean cp × ΔT = ${n5(c)} × ${sig(d)} ÷ 1,000`, v, unit: u, tol: tl(v, 0.011) }],
+      ask: m ? 'Power' : k === 'turbine' ? 'Work' : 'Heat', ans: v, unit: u, tol: tl(v, 0.011), multi: true,
       traps: [[E(a), 'That used the cold cp all the way. cp climbs as the gas heats: use the average.'], [E(b), 'That used the hot cp all the way. Use the average of the two.'], [E(a + b), 'You added the two cp values. Divide by 2 for the average.'], [mm * c * hi / div, 'Use the change in temperature, not the hot end alone.'], [mm * c * (hi + lo) / 2 / div, 'You averaged the temperatures too. Average cp, but take the change in temperature.'], ...(m ? [[v * 1000, 'That is in kW. Divide by 1,000 for MW.']] : [[v * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.']])],
       hints: ['Mean cp = (cp cold + cp hot) ÷ 2.', m ? 'Then power = ṁ × mean cp × ΔT.' : 'Then energy per kilogram = mean cp × ΔT.'], sense };
   }

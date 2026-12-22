@@ -1,12 +1,26 @@
-/* t3 pictures · common. SKELETON (tools/new-unit.mjs, 2026-12-22). Built from the shared library, kit/lesson/pics.js
-   (window.JetPics: the arrowhead, the picture style, the primitives). Classes: .k label ink-2, .n neutral ink, .a the
-   accent: only what the voice is on now. A label with class q1 stays hidden until the step's question is answered.
-   Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each file adds to window.T3P. */
+/* t3 pictures · common: the shared style and the small parts every t3 picture uses (same style as t2's).
+   Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each file adds to window.T3P.
+   Colours: ink and ink-2 for drawing; hot and cold only from the kit's JetTemp tokens, always with a word or a number.
+   A gas is always the same thing in every picture: a box with dots. The number of dots is to scale within one picture.
+   One frame: every picture is 460 wide, 250 high (208 under an equation), with an unseen rect that fills it, because the player
+   crops a picture to what is drawn. Answers: q1 stays hidden until the question is answered; q goes then. */
 (function () {
 'use strict';
-const LP = window.LP, J = window.JetPics, M = window.T3, f = LP.f, P = window.T3P = window.T3P || {};
-/* placeholder picture: the air going in, labelled with its mass flow; data-at="1" draws the label in on the second sentence */
-P.hook = `<svg viewBox="0 0 400 160" role="img" aria-label="Placeholder picture: air flows into the engine at ${f(M.W)} kilograms per second."><style>${J.PICSTYLE}</style>${J.ARROW('t3-ah')}
-  <line class="a" x1="40" y1="80" x2="300" y2="80" stroke-width="${J.ASTROKE}" marker-end="url(#t3-ah)"/>
-  <g data-at="1"><text class="k" x="40" y="60">air in: ${f(M.W)} kg/s</text></g></svg>`;
+const J = window.JetPics, P = window.T3P = window.T3P || {};
+const ST = [['text', 'font:22px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round;fill:var(--tri-1,var(--ink))'],
+  ['text.k', 'fill:var(--tri-2,var(--ink-2))'], ['text.b', 'font-weight:600'], ['text.sm', 'font-size:21px'], ['text.mid', 'font:600 25px var(--f-mono,var(--f-ui))'], ['text.big', 'font:600 36px var(--f-mono,var(--f-ui))'],
+  ['.ln', 'stroke:var(--tri-1,var(--ink));stroke-width:3;fill:none'], ['.ln2', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none'], ['.a', 'stroke:var(--tri-1,var(--ink));stroke-width:5;fill:none'],
+  ['.dash', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none;stroke-dasharray:6 5'], ['.box', 'fill:var(--stage-raise,var(--tile));stroke:var(--tri-2,var(--ink-2));stroke-width:2'],
+  ['.ink', 'fill:var(--tri-1,var(--ink))'], ['.ink2', 'fill:var(--tri-2,var(--ink-2))'], ['.hot', 'fill:var(--temp-3)'], ['.cold', 'fill:var(--temp-1)'], ['.dot', 'fill:var(--tri-1,var(--ink));stroke:var(--stage,var(--surface));stroke-width:2'],
+  ['.jp-thermo .k', 'stroke:var(--tri-2,var(--ink-2))'], ['.jp-thermo path.k', 'fill:none'], ['.jp-thermo circle.k', 'fill:none']];
+const STYLE = ST.map(([s, d]) => `svg.t3 ${s},.pic svg.t3 ${s}{${d}}`).join('');
+const DONE = 'main:has(.ask .go:not([hidden]))', ANS = `.q1{display:none}${DONE} .q1{display:inline}${DONE} .q{display:none}${DONE} #eq .q{display:inline-block;position:absolute;visibility:hidden}`;
+const boardAns = (id, text) => `#eq .${id}::after{content:"${text}"}`;
+const tx = (x, y, t, cls = '', anchor = '') => `<text x="${x}" y="${y}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${t}</text>`;
+const at = (n, h) => `<g data-at="${n}">${h}</g>`;
+const arrow = (x1, y1, x2, y2, cls = 'ln') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" marker-end="url(#t3-ah)"/>`;
+const dots = pts => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" class="dot"/>`).join('');
+const rect = (x, y, w, h, cls, ex = '') => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" class="${cls}"${ex}/>`;
+const svg = (w, h, label, body, o = {}) => `<svg class="t3" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROWM('t3-ah')}<pattern id="t3-hat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" style="stroke:var(--tri-2,var(--ink-2));stroke-width:3"/></pattern>${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect width="${w}" height="${h}" fill="none"/>${body}</svg>`;
+Object.assign(P, { ANS, boardAns, tx, at, arrow, dots, rect, svg });
 })();
