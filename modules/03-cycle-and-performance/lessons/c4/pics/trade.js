@@ -27,7 +27,7 @@ P.sizes = svg(480, 330, L.sizes,
 P.swap = svg(480, 330, `The same two engines, with the same net thrust. The fighter-class engine burns ${f(X.c, 1)} grams for each kilonewton and second, ESN 011’s kind ${f(H.c, 1)}. Is the lower number the better engine for a fighter?`,
   `${big}${small}${txt(118, 28, 'ESN 011', 'b', 'middle')}${txt(360, 28, 'fighter-class', 'b', 'middle')}
   ${cue(0, `<rect x="24" y="226" width="${(H.c * 7.4).toFixed(1)}" height="22" class="solid"/>${txt(24, 280, f(H.c, 1), 'b')}<rect x="266" y="226" width="${(X.c * 7.4).toFixed(1)}" height="22" class="solid"/>${txt(266, 280, f(X.c, 1), 'b')}${txt(24, 314, 'TSFC, g/(kN·s)', 'k')}`)}
-  <g class="q1">${txt(306, 280, `: small and light`)}</g>`, { stage: 'fans', done: `For the same thrust the fighter-class engine burns more fuel, ${f(X.c, 1)} against ${f(H.c, 1)}, but its fan is ${f(X.d, 2)} metres across instead of ${f(H.d, 2)}: small and light.` });
+  <g class="q1">${txt(266, 314, 'small and light', 'b')}</g>`, { stage: 'fans', done: `For the same thrust the fighter-class engine burns more fuel, ${f(X.c, 1)} against ${f(H.c, 1)}, but its fan is ${f(X.d, 2)} metres across instead of ${f(H.d, 2)}: small and light.` });
 
 /* the trade: TSFC against specific thrust at ESN 011's flight speed and thermal efficiency (the simple model): a straight line */
 const x = s => 62 + 388 * s / 600, y = c => 262 - 214 * c / 30, dot = (o, r = 7) => `<circle cx="${x(o.x).toFixed(1)}" cy="${y(o.c).toFixed(1)}" r="${r}" class="pt"/>`;
@@ -72,7 +72,7 @@ P.tradeNarrow = svg(480, 236, L.trade,
   `${ax}${cue(3, ln)}${cue(4, `${dot(H)}${txt(x(H.x) + 12, y(H.c) + 36, 'big fan, less fuel', 'b')}`)}${cue(5, `${dot(X)}${txt(458, 100, 'small, more fuel', 'b', 'end')}`)}`, { stage: 'trade' });
 P.propNarrow = svg(480, 236, L.prop,
   `${ax}${ln}<path class="dash" d="M${x(H.x).toFixed(1)} 172V${(y(H.c) + 8).toFixed(1)}"/>${dot(H)}${cue(0, txt(x(H.x) + 14, 163, `ESN 011: ${f(C.fs, 1)}`, 'b'))}
-  <g class="q0">${txt(180, 116, 'propulsive efficiency = ?', 'b')}</g><g class="q1">${txt(180, 112, `propulsive efficiency ${f(100 * H.p, 1)} %`, 'b')}${txt(180, 137, `TSFC on this line: ${f(H.c, 1)}`)}</g>`,
+  <g class="q0">${txt(180, 116, 'propulsive efficiency = ?', 'b')}</g><g class="q1">${txt(180, 116, `propulsive efficiency ${f(100 * H.p, 1)} %`, 'b')}</g>`,
   { stage: 'trade', done: D.prop }); }
 
 /* Practise: the figure of each skill, symbols only */

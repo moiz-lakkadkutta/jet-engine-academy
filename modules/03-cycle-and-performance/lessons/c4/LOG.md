@@ -12,5 +12,6 @@ Decisions beyond the brief:
 - Take-off and cruise TSFC are compared once, as the question whose right answer is “nothing about better or worse”. Practice repeats it beside a fair comparison.
 - The simple model gives 15.2 where ESN 011 reads 15.36. Step 11's answer, “Going further” and the sources say so and say why.
 - TSFC on the unit's boards is in g/(kN·s); the pound unit appears in one Watch step and two practice types.
-- The keep-4-figures message follows the new course rule (`fair`, `NEVER`, as in c2). In c4 no problem needs it today: 22,400 problems, 0 with the message, 0 free notes lost before and after. With the message forced on, the old code lost 306 free notes and the new code 0 (`test/marking.mjs`).
-- Hidden answers are out of Chrome's raw accessibility tree until they are given (`test/hidden.mjs`).
+- The keep-4-figures message follows the new course rule (`fair`, `NEVER`, `blamed`, the same code as c2). No c4 problem needs the message today: 22,400 problems, 0 with it, 0 free notes lost before and after. With the message forced on for every problem, the old code lost 306 free notes; the new code loses 0, blames 0 on a slip, and of 173 3-figure misses tells 142 and leaves 31 untold (`test/marking.mjs`).
+- Merged lane/p2a 65daa5c (the final player of #67). The player hides unanswered answers itself, so c4 has no rule of its own; Chrome's raw tree holds none of the 7 before the answer and all 7 after it, on the built page at 390 and 1280 (`test/hidden.mjs`).
+- Phone drawings (`picNarrow`) for steps 3, 4, 6, 7, 8, 10 and 11. Their words are the wide drawings' words, except that step 11 leaves out the TSFC on the line.
