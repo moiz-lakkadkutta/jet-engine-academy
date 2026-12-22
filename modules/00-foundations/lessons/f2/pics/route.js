@@ -1,0 +1,27 @@
+/* f2 pictures · the Do's live model: the route out and home with the wind, and one line of fuel left against time.
+   The flow is the same both ways, so the fuel line keeps one slope from the end of the climb to the landing: turning back
+   later moves the landing further along it. P.route(T) draws the flight that turns at minute T (calc.js trip). */
+(function () {
+'use strict';
+const F = window.F2, P = window.F2P, { T, L, plot, plane, svg, f, r1 } = P;
+const A = F.A, Q = F.Q, DMAX = 4800, hm = s => { const m = Math.floor(s / 60 + 1e-9); return `${Math.floor(m / 60)} h ${m % 60} min`; };
+const p = plot({ x0: 44, y0: 318, w: 384, h: 150, xm: 11 * 3600, ym: A.FUEL }), xk = d => 34 + d / 1000 / DMAX * 380;
+P.hm = hm;
+P.route = min => { const t = F.trip(min), dry = t.land < 0, ok = t.land >= A.RES, xt = xk(t.D), pt = s => [p.X(s), p.Y(Math.max(0, A.FUEL - F.burned(s)))];
+  /* how far from home the tank runs dry, km */
+  const left = dry ? (t.end - t.dry) * F.Vhome : 0, xd = xk(left), endS = dry ? t.dry : t.end, [ex, ey] = pt(endS), [tx, ty] = pt(t.t);
+  const windY = 24, wind = [150, 250, 350].map(x => `<path d="M${x} ${windY}h46" class="ln" marker-end="url(#f2ah)"/>`).join('');
+  const body = `${T(4, 30, 'wind', 'k')}<path d="M60 ${windY}h46" class="ln" marker-end="url(#f2ah)"/>${wind}
+    <circle cx="34" cy="74" r="7" class="ink"/>${T(4, 128, 'home', 'n b')}
+    <path d="M34 64H${r1(xt)}" class="cv" style="stroke-width:3"/><path d="M${r1(xt)} 64a10 10 0 0 1 0 20" class="cv" style="stroke-width:3"/><path d="M${r1(xt)} 84H${r1(dry ? xd : 44)}" class="cv" style="stroke-width:3" marker-end="url(#f2ah)"/>
+    ${dry ? `<path d="M${r1(xd)} 74v20m-9-15l18 10m0-10l-18 10" class="tg"/>` : ''}
+    <g transform="translate(${r1(xt)} 60)">${plane(.42)}</g>
+    ${T(W2(xt), 128, `${f(t.D / 1000)} km out`, 'n', 'end')}
+    ${p.axes}${T(4, 160, 'fuel left, kg', 'k')}${p.xt(0, '0')}${p.xt(4 * 3600, '4 h')}${p.xt(8 * 3600, '8 h')}
+    ${L(p.X(0), p.Y(A.RES), p.X(11 * 3600), p.Y(A.RES), 'gh')}${T(428, p.Y(A.RES) - 8, 'reserve', 'k', 'end')}
+    <path d="${p.path(s => A.FUEL - F.burned(s), 0, t.t, 60)}" class="cv"/><path d="M${r1(tx)} ${r1(ty)}L${r1(ex)} ${r1(ey)}" class="cv" style="stroke:var(--tri-2,var(--ink-2))"/>
+    <circle cx="${r1(tx)}" cy="${r1(ty)}" r="6" class="dot"/><circle cx="${r1(ex)}" cy="${r1(ey)}" r="6" class="dot"/>
+    ${T(tx + 12, ty - 8, `turn: ${f(t.atTurn)} kg`, 'n')}${T(Math.min(428, Math.max(ex + 60, 300)), 206, dry ? 'dry before home' : `lands with ${f(t.land)} kg`, 'n b', 'end')}`;
+  return svg(440, 348, `Turning back at minute ${min}, ${f(t.D / 1000)} km out with ${f(t.atTurn)} kg left. ${dry ? `The tank runs dry ${f(left / 1000)} km before home.` : `It lands with ${f(t.land)} kg, ${ok ? 'at least' : 'less than'} the ${f(A.RES)} kg reserve.`}`, body); };
+function W2(x) { return Math.min(436, Math.max(x + 44, 200)); }
+})();

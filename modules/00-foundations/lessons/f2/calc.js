@@ -1,13 +1,58 @@
-/* f2 · the numbers. SKELETON (tools/new-unit.mjs, 2026-12-22): replace the placeholder quantity with the unit's own.
-   Every number the unit shows is computed here from JetRef (kit/reference/) or a declared assumption (plan v2 rule 10).
-   Used by lesson.js (Watch), pics/ and index.html (Do). */
+/* f2 · every number the unit shows, computed the way the learner computes it.
+   ESN 011: JetRef (take-off and cruise fuel flow, cruise Mach and altitude). The flight itself (climb profile, fuel loaded,
+   reserve, wind, distance in the climb) is a declared scenario, below. test/referee.mjs checks the values against the
+   engine model (knowledge-tree/src/physics-model.js), the climb total included.
+   Used by lesson.js and pics/*.js (Watch) and index.html (Do). */
 (function () {
 'use strict';
 const LP = window.LP, R = LP.ref;
-const A_ = {                         // declared assumptions (plan v2 rule 10)
-  MIN: 60                            // placeholder: seconds in one minute
+const A_ = {                          // declared assumptions (plan v2 rule 10)
+  /* the flight: the profile of module 00's own f2 page (modules/00-foundations/src/js/10-sims.js), so the numbers agree */
+  T_TO: 120, T_CL: 1200,              // s: take-off flow held, then the climb
+  A: 2.0, W_END: 0.9,                 // kg/s: the climb's flow falls in a straight line from A to W_END
+  FUEL: 20200,                        // kg set aside for ESN 011 (one engine of two)
+  READ: 4 * 3600,                     // s: when the gauge is read again
+  /* International Standard Atmosphere, troposphere (ISO 2533) */
+  T_SL: 288.15, LAPSE: 0.0065,
+  /* the Do */
+  RES: 1500,                          // kg: the reserve that must still be there on landing
+  WIND: 25,                           // m/s: a tailwind out, so a headwind home
+  D_CL: 250                           // km over the ground by the end of the climb
 };
-const W = R('esn011.takeoff.W2');    // placeholder input: ESN 011's take-off mass flow, kg/s (JetRef)
-const perMin = W * A_.MIN;           // placeholder result: kilograms of air in one minute
-window.F2 = { A: A_, W, perMin };
+const Wto = R('esn011.takeoff.Wf'), Wcr = R('esn011.cruise.Wf'), M0 = R('esn011.cruise.M'), ALT = R('esn011.cruise.alt');
+const c = (A_.A - A_.W_END) / (2 * A_.T_CL);          // kg/s²: fuel burned in the climb, m = A t − c t²
+const tC = A_.T_TO + A_.T_CL;                         // s: the climb ends
+/* fuel flow and fuel burned at time t (s) since the start of the take-off run */
+const flow = t => t < A_.T_TO ? Wto : t < tC ? A_.A - 2 * c * (t - A_.T_TO) : Wcr;
+const climb = t => A_.A * t - c * t * t;              // kg burned t seconds into the climb
+const mTO = Wto * A_.T_TO, mCL = (A_.A + A_.W_END) / 2 * A_.T_CL;
+const burned = t => t <= A_.T_TO ? Wto * t : t <= tC ? mTO + climb(t - A_.T_TO) : mTO + mCL + Wcr * (t - tC);
+const left = t => A_.FUEL - burned(t);
+/* chapter 0: two readings, four hours apart */
+const b4 = burned(A_.READ), avg4 = b4 / A_.READ, share4 = left(A_.READ) / A_.FUEL, times = Wto / avg4;
+/* chapter 1: two readings close together in the take-off run, then the climb: the average over a shorter and shorter interval */
+const ra = 20, rb = 60, La = left(ra), Lb = left(rb), dL = La - Lb;
+const P0 = 300;                                        // s into the climb: the moment the tangent is drawn at
+const chord = d => (climb(P0 + d) - climb(P0)) / d;    // kg/s: the average over the next d seconds
+const DS = [900, 300, 60], AV = DS.map(chord), wP = A_.A - 2 * c * P0;
+/* chapter 2: areas. n slices of the climb, each as tall as the flow at its start */
+const slices = n => { const h = A_.T_CL / n; let s = 0; for (let i = 0; i < n; i++) s += (A_.A - 2 * c * i * h) * h; return s; };
+const NS = [4, 12, 60], SL = NS.map(slices), tCR = A_.READ - tC, mCR = Wcr * tCR;
+/* chapter 3: cruise speed (ISA at the cruise altitude) and fuel for each kilometre */
+const T0 = A_.T_SL - A_.LAPSE * ALT, V0 = M0 * Math.sqrt(R('const.gamma_cold') * R('const.R') * T0), kgkm = 1000 * Wcr / V0;
+
+/* The Do: turn back at T minutes, fly home at cruise flow, land with the reserve. */
+const Vout = V0 + A_.WIND, Vhome = V0 - A_.WIND;       // m/s over the ground
+const trip = (T, wind = A_.WIND) => { const t = T * 60, D = A_.D_CL * 1000 + (V0 + wind) * (t - tC), th = D / (V0 - wind), out = burned(t), home = Wcr * th;
+  return { T, t, D, th, out, home, atTurn: A_.FUEL - out, land: A_.FUEL - out - home, dry: t + (A_.FUEL - out) / Wcr, end: t + th }; };
+/* the latest turn (minutes, exact) for a wind and a reserve: fuel out + fuel home = fuel set aside − reserve */
+const latest = (wind, res) => { const k = Wcr * (1 + (V0 + wind) / (V0 - wind)); return (tC + (A_.FUEL - res - mTO - mCL - Wcr * A_.D_CL * 1000 / (V0 - wind)) / k) / 60; };
+const TX = latest(A_.WIND, A_.RES), T_ANS = Math.floor(TX);
+const Q = { TX, T_ANS, T_HALF: A_.READ / 60, noWind: latest(0, A_.RES), noRes: latest(A_.WIND, 0), neither: latest(0, 0),
+  halfUsable: (A_.FUEL - A_.RES) / 2, min: 60, max: 300, start: A_.READ / 60 };
+/* two more slips, as minutes: turning when half of what is above the reserve is gone; the wind on the wrong legs */
+Q.halfAbove = (tC + (Q.halfUsable - mTO - mCL) / Wcr) / 60; Q.swapped = latest(-A_.WIND, A_.RES);
+
+window.F2 = { A: A_, Wto, Wcr, M0, ALT, c, tC, flow, climb, burned, left, mTO, mCL, b4, avg4, share4, times, ra, rb, La, Lb, dL,
+  P0, chord, DS, AV, wP, slices, NS, SL, tCR, mCR, T0, V0, kgkm, Vout, Vhome, kmOut: 1000 * Wcr / Vout, kmHome: 1000 * Wcr / Vhome, trip, latest, Q };
 })();
