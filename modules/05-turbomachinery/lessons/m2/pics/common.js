@@ -1,12 +1,31 @@
-/* m2 pictures · common. SKELETON (tools/new-unit.mjs, 2026-12-22). Built from the shared library, kit/lesson/pics.js
-   (window.JetPics: the arrowhead, the picture style, the primitives). Classes: .k label ink-2, .n neutral ink, .a the
-   accent: only what the voice is on now. A label with class q1 stays hidden until the step's question is answered.
-   Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each file adds to window.M2P. */
+/* m2 pictures · common: the style and the small parts every m2 picture shares, built on the kit's library (JetPics).
+   Colours: the course's quantity colours by data-q (U blade, Vθ swirl, Cx axial, W rel); everything else is ink. The accent
+   is never drawn in: the player adds it to the part the voice is on. A label with class q1 shows only after the answer.
+   In every picture the flow goes to the right and the blade moves DOWN the page, as in m1.
+   Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each adds to window.M2P. */
 (function () {
 'use strict';
-const LP = window.LP, J = window.JetPics, M = window.M2, f = LP.f, P = window.M2P = window.M2P || {};
-/* placeholder picture: the air going in, labelled with its mass flow; data-at="1" draws the label in on the second sentence */
-P.hook = `<svg viewBox="0 0 400 160" role="img" aria-label="Placeholder picture: air flows into the engine at ${f(M.W)} kilograms per second."><style>${J.PICSTYLE}</style>${J.ARROW('m2-ah')}
-  <line class="a" x1="40" y1="80" x2="300" y2="80" stroke-width="${J.ASTROKE}" marker-end="url(#m2-ah)"/>
-  <g data-at="1"><text class="k" x="40" y="60">air in: ${f(M.W)} kg/s</text></g></svg>`;
+const LP = window.LP, J = window.JetPics, P = window.M2P = window.M2P || {};
+const f = (v, d = 0) => LP.f(v, d).replace(/^-/, '−');
+const STYLE = `${J.PICSTYLE}${J.PARTSTYLE}
+svg.m2.m2 text{font:22px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round;fill:var(--tri-1,var(--ink))}
+svg.m2.m2 text.k{fill:var(--tri-2,var(--ink-2))}svg.m2.m2 text.sm{font-size:20px}svg.m2.m2 text.b{font-weight:600}svg.m2.m2 text.big{font-size:30px;font-weight:600}
+svg.m2.m2 text[data-q],svg.m2.m2 [data-q] text{fill:var(--q)}
+svg.m2.m2 .ln{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:3}svg.m2.m2 .ln2{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2}
+svg.m2.m2 .dash{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2;stroke-dasharray:6 5}
+svg.m2.m2 .solid{fill:var(--tri-1,var(--ink));stroke:none}svg.m2.m2 .soft{fill:var(--tri-2,var(--ink-2));fill-opacity:.35;stroke:var(--tri-2,var(--ink-2));stroke-width:2}
+svg.m2.m2 .blade{fill:var(--tri-2,var(--ink-2));fill-opacity:.4;stroke:var(--tri-1,var(--ink));stroke-width:2;stroke-linejoin:round}
+svg.m2.m2 line.v{stroke-width:3}`;
+const txt = (x, y, s, cls = '', o = {}) => J.label(x, y, s, { cls: cls || undefined, anchor: o.anchor, q: o.q });
+const arr = (x1, y1, x2, y2, o = {}) => J.vec([x1, y1], [x2, y2], { q: o.q, cls: `v ${o.cls || (o.q ? '' : 'ln')}`.trim(), marker: 'm2ah' });
+const cue = (at, h, hi) => J.cue(h, { at, hi });
+const svg = (w, h, label, body, o = {}) => `<svg class="m2${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 ${w} ${h}" role="img"${o.root || ''} aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}>${J.ARROW('m2ah')}<style>${STYLE}${J.revealCss('.m2', 'm2swell')}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none"/>${body}</svg>`;
+/* a blade section from its inlet and exit flow angles (degrees from the axis, positive up the page): a camber line that
+   starts along the one and ends along the other, with a rounded nose and a thin tail. (x, y) is the leading edge */
+const blade = (x, y, c, a0, a1, th) => { const t0 = Math.tan(a0 / 57.29578), t1 = Math.tan(a1 / 57.29578), C = [x + c / 2, y - t0 * c / 2], E = [x + c, C[1] - t1 * c / 2], up = [], dn = [];
+  for (let i = 0; i <= 24; i++) { const s = i / 24, q = 1 - s, px = q * q * x + 2 * q * s * C[0] + s * s * E[0], py = q * q * y + 2 * q * s * C[1] + s * s * E[1];
+    const dx = q * (C[0] - x) + s * (E[0] - C[0]), dy = q * (C[1] - y) + s * (E[1] - C[1]), L = Math.hypot(dx, dy), h = th * 1.5 * (Math.sqrt(s) - s) * 2 + 1.2 * s;
+    up.push([px + dy / L * h, py - dx / L * h]); dn.unshift([px - dy / L * h, py + dx / L * h]); }
+  return { d: `M${[...up, ...dn].map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}Z`, te: E }; };
+Object.assign(P, { f, STYLE, txt, arr, cue, svg, blade, q1: J.revealed, q0: J.asked });
 })();
