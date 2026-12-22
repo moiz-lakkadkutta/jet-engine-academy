@@ -131,6 +131,8 @@ async function steps(u, w, h) {
   ok(!quiet.length, `${tag} L6: a caption with more to read shows a mark of 10 px or more (${longN} long; ${quiet.slice(0, 5).join('; ')})`);
   ok(!twice.size, `${tag} L6: no id is used twice (${[...twice].join('; ')})`); await ctx.close();
 }
+/* until the sheet has stood still for 12 frames (at the wanted height's name, when one is given); whatever it does, the check that follows measures it */
+const still = (pg, snap) => pg.waitForFunction(s => { const e = document.querySelector('.u-sheet'), h = Math.round(e.getBoundingClientRect().top * 2), w = window.__still || (window.__still = { h, n: 0 }); w.n = w.h === h && (!s || e.dataset.snap === s) ? w.n + 1 : 0; w.h = h; if (w.n < 12) return false; window.__still = null; return true; }, snap, { polling: 'raf', timeout: 8000 }).catch(() => {});
 /* L2: a picture in the phone's strip above the question has room for its labels; one that has not leaves the sheet at full height,
    and the handle then shows it large. Every problem Practise and Review open with, and the first of each skill */
 async function strip(u) {
@@ -144,7 +146,7 @@ async function strip(u) {
     if (h === '#practise') { const J = pg.locator('.u-part[data-part="practise"] button[data-s]'), n = await J.count(); ok(n > 1, `${tag} L2: every skill is looked at (${n})`); for (let i = 1; i < n; i++) { await J.nth(i).evaluate(e => e.click()); await pg.waitForTimeout(350); await look(`skill ${i + 1}`); } } }
   if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-strip-review.png` });
   ok(!bad.length, `${tag} L2: no label touches a line in the strip above a question (${bad.join('; ') || seen.join(', ')})`);
-  if (full) { await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + full); await pg.waitForTimeout(450); await pg.locator('#u-handle').click(); await pg.waitForTimeout(300); const r = await pg.evaluate(() => innerHeight - document.querySelector('.u-sheet').getBoundingClientRect().height); ok(Math.abs(r - 422) < 3, `${tag} L2: the handle then shows the picture at half the window (${Math.round(r)} px)`); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-strip-pulled.png` }); }
+  if (full) { await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + full); await still(pg, 'full'); await pg.locator('#u-handle').click(); await still(pg); const r = await pg.evaluate(() => innerHeight - document.querySelector('.u-sheet').getBoundingClientRect().height); ok(Math.abs(r - 422) < 3, `${tag} L2: the handle then shows the picture at half the window (${Math.round(r)} px)`); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-strip-pulled.png` }); }
   await ctx.close();
 }
 const W = 3, more = units.flatMap(u => [() => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
