@@ -299,3 +299,136 @@ Written by `node tools/panel.mjs --unit c2` (docs/lessons/testing/personas.md, "
 - **The shared player's or template's Mediums, sent to the conductor:** rows 3, 4, 5, 7, 8, 9, 10, 16, 18, 24, 35.
 - **Declined, with a reason:** row 23 (ask for the hotter-flame guess before the derivation). The player always shows the answer after a guess, which would give away the result the learner is about to derive. It needs a guess that stays open until later (c2-KCR-9).
 - **Lows fixed:** rows 41, 44, 50, 52, 53, 56, 57, 59; row 43 in part (0 K is marked), row 42 in the design task's picture only.
+
+## Round 3 · attempt 1 · FAIL
+
+- Date: 2026-12-22 · model: opus · prompt hash: `7ec90281b7fd` · cost this run: $19.87
+- Panel: P1 P2 P4 P5 P6 P3 P8, and the learning gate (novice: P1, cold)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Practise, skill 5 Rearrange and derive | The first solo problem asked for dw/dT₃, a calculus derivative that Watch never teaches; the rule is only in hint 2, which stops the answer counting, and it came up twice in eight problems | Move the slope problem to Going further or make it optional, or teach slope in a guided step before it can appear solo |
+| 2 | High | P1 | Practise, progress counters | A correct answer with hints dropped Types of problem done from 1 of 4 to 0 of 4 with the message "no longer done", and seven correct answers in skill 1 still showed no dots | Never lower a counter after a correct answer; queue the type for another go quietly and show a visible count of problems solved |
+| 3 | High | P6 | Watch steps 8 and 10, and Practise | The hotter-flame misconception is asked two steps after the narration says "The flame temperature has cancelled out", so it tests recall; Practise never tests it again and efficiency problems never include a flame temperature as a distractor | Ask for an unmarked prediction before the derivation and return to it at step 10; add practice items that give an unneeded T4 or change only T4 |
+| 4 | High | novice | Practise, skill 5 (Rearrange and derive) | The third problem asks for the slope dw/dT₃, which is calculus never taught in Watch; the method line and the wrong-answer message give algebra advice that does not fit, and only hint 2 gives the rule | Teach slope with a short worked example first, or make this type optional, and give it its own method line and feedback |
+| 5 | Medium | P1 | Practise, skill 1 Temperature from pressure ratio | After a slip, "Same type again: guided" gave γ instead of the exponent and added a new (γ − 1)/γ step, which Watch gives only in Explain again and the symbols list | Keep the retry in the same form, and introduce the γ form with its own worked example and one spoken line in Watch |
+| 6 | Medium | P1 | Practise, skill 1, helium problem | Using air's exponent 0.2857 for helium, the most natural slip, got only "Check your working" | Add a trap for the air exponent: that is air's exponent, work out helium's from its γ |
+| 7 | Medium | P1 | Watch, step 7 | Opening a hint scrolls the question and the long formula being shortened out of the card at 1280×800 | Pin the formula to shorten above the card or in the equation area so it stays visible with hints open |
+| 8 | Medium | P1 | Watch, step 12 | The claim that the sum is least when the two temperatures are equal comes with no reason, and the 2 × 8 against 4 × 4 example is hidden in Explain again | Put the number example in the main narration and split the step in two |
+| 9 | Medium | P1 | Unit page on return | The first large button is "Check done ✓ · take it again" while Continue practising is below the fold, so the next action is unclear | Show one Continue where you left off button at the top and make finished parts' buttons secondary |
+| 10 | Medium | P1 | Check, end card | The page promises a link for each missed question, but "Work per kilogram from a temperature rise" is plain text because the t1.work skill has no back link | Add the back link to unit t1 for t1.work |
+| 11 | Medium | P2 | Practise, all number skills (seen in Efficiency from pressure ratio, guided) | The page promises "a free reminder, not a miss" for too few figures, but correct answers 0.38 (0.380) and 62 (62.0) in one problem gave "this answer will not count as clean" and an extra guided problem | Never remove clean status when the value is right and only trailing zeros are missing, or state the two-reminder limit in the printed rule |
+| 12 | Medium | P2 | Practise, Temperature from pressure ratio, on your own | Rounding the exponent to 0.29 gave 572 K against 566 K and was marked a miss with only "look for a small mistake in the calculation" | Add a trap for a 2-figure exponent: "Keep 4 figures in the exponent: 0.2857, not 0.29" |
+| 13 | Medium | P2 | Practise, overall length | About 8 problems for each of 5 skills is about 40, slips on new types add guided rounds, and after passing the Do task it still says 5 of 5 skills to master, so an impatient learner stops | Offer a short route, such as one clean problem per skill before the Do task, with full mastery spread over later reviews |
+| 14 | Medium | P2 | Watch on a phone, long captions and Explain again (steps 5 and 12) | Muted, the caption is the lesson, but long text sits in a small grey four-line scrolling box under a large empty area | Let the caption box grow into the empty space on phones when paused or when Explain again is open |
+| 15 | Medium | P4 | Watch step 12, Explain again | "In real air the peak sits near 36, so ESN 011 gives up even less" holds only for perfect parts; with about 90 % polytropic efficiencies the peak falls to about 23 and ESN 011 gives up about 3 %, more than the 1.5 % quoted | Say the 36 is for perfect parts only and that real losses pull the peak well below 40, or drop the sentence and leave it to c5 |
+| 16 | Medium | P4 | Do, final explanation | Marks "less work from each kilogram" correct for 25 to 40, then quotes perfect parts in real air (about 35 for 60 %), a model in which work rises slightly from 25 to 40 (about 775 to 782 kJ/kg) | State that the work comparison is for the cold-air loop, and add that losses in a real engine also make work fall past the peak |
+| 17 | Medium | P5 | Unit page, Your progress | Pressing Enter twice on "Reset my progress for all units" wipes every unit's progress with no undo, because the confirmation is the same focused button | Move the confirmation to a separate button with Cancel focused first, ignore repeated key presses, or offer Undo |
+| 18 | Medium | P5 | Watch step 6, opened or reloaded directly at 200% zoom | The equation "η = work ÷ heat in" is cut at both ends (318 px wide in a 290 px box), so η is unreadable; it fits when reached from another step | Refit the equation after the web fonts load and on resize, and keep its left edge reachable |
+| 19 | Medium | P5 | Watch, all steps at 200% zoom | The title wraps to four lines, the header takes 129 px, the loop picture is only about 287 px of 720 px wide, and formula questions scroll most of the picture off screen | Use a one-line compact header at narrow widths, enlarge the picture, and keep it visible with the question |
+| 20 | Medium | P5 | Watch end card to Practise | "Start practising" opens the first problem but focus stays on the page body with no visible ring until Tab is pressed | Move focus to the first answer box or the problem heading when the page opens at #practise |
+| 21 | Medium | P5 | Do, final explain question | Feedback says to look at the readings at 25 and at 40, but the slider and readings are off screen above and need 15 slider steps | Show the readings at 25 and 40 side by side next to the question |
+| 22 | Medium | P6 | Practise, mastery rule in c2.books, c2.eff and c2.peak | A clean guided answer completes a problem type for good, so I mastered c2.books without solving the full-loop problem alone, c2.eff without a target problem alone and c2.peak without a most-work problem alone | Require one clean unaided answer on the hardest type of each skill, at least the full loop and the target inversion, before showing mastered |
+| 23 | Medium | P6 | Practise, c2.derive slope problem dw/dT3 | The scaffold says to put in the definitions then factorise or collect terms, but the problem needs differentiation; it is grouped with easy algebra and has no calculus warning | Give it its own type with a differentiate term by term method line, and mark it as optional or needing calculus |
+| 24 | Medium | P6 | Do, hand steps after the prediction | The page splits the inversion into labelled T3 and r boxes and confirms about 24.7, so the learner does arithmetic but not the strategy, and the live loop only confirms rounding up | Ask for the exact ratio in one unaided box first, and open the two-step scaffold only after a miss or on request |
+| 25 | Medium | P6 | Watch steps 11 and 12 | The work peak and the equal-temperature argument are the hardest ideas in Watch, but both are narrated with no question | Add one ask, such as predicting what happens to work per kilogram as r keeps rising, or choosing which pair with a fixed product has the smallest sum |
+| 26 | Medium | P3 | Practise, skill c2.books | The skill was marked mastered after three solo problems that all gave the four temperatures; the exam-format full cycle (only T2, r, T4, gamma, cp and mass flow given) was met once, guided with every step named, and that counted as the type being done | Require one clean unguided full-cycle problem before c2.books can be mastered, or schedule the cycle type among the three solo problems |
+| 27 | Medium | P3 | Practise, skills c2.books and c2.derive | Back-work ratio, a standard part of a Brayton exam question, appears only as one algebra item (T3/T4) and no problem asks for it as a number | Add a numeric problem type or a follow-on part asking what share of the expansion work the squeeze takes, with a sense check |
+| 28 | Medium | P3 | Watch step 4 and Going further | The relation T3/T2 = r^k is given without proof; its derivation is one line in a closed section and is never practised, though the rest of the unit depends on it | Add a short derivation from cp dT = v dP with the integration shown, and one formula problem in c2.derive that uses it |
+| 29 | Medium | P8 | Do task debrief | "ESN 011 was built to 40" is justified by cruise hours, but 40 is the take-off pressure ratio; the course reference has 32.2 at its cruise point plus about 1.52 from the intake, so the evidence shown is for the wrong operating point | Say 40 is the take-off value and add one line on cruise: about 32 in the engine times about 1.5 from the intake, so the share is still about two thirds and the argument holds |
+| 30 | Medium | P8 | Watch step 9 and Going further | The 72.3 MW is never followed to the fan in the main path; core flow and bypass air appear only inside a closed panel, and fan power has no number | After 72.3 MW add one line and a small bar: 106 kg/s times 685 kJ/kg is about 72 MW, most of it for the fan that moves the other 954 kg/s, with a computed fan power and a pointer to c3 and c6 |
+| 31 | Medium | novice | Practise, skill 1 (helium with γ given) | The problem gives γ = 1.667 but not how to get the exponent, and in Watch that formula is only in the optional slower explanation; using air's 0.2857 gets only "Check your working" | Show exponent = (γ − 1)/γ in the main Watch step and add feedback for using air's exponent on helium |
+| 32 | Medium | novice | Practise, mastery count | A right first-try answer on fresh numbers did not count because I had missed that problem before, and a later miss dropped types done from 3 of 3 to 2 of 3; it feels like going backwards | Count the clean answer, or say before the problem that it is a repair round, and do not visibly take back finished types |
+| 33 | Medium | novice | Watch steps 6 and 7 | At 1280×800 the Hint, Scratch pad and Calculator buttons start below the card's edge with no scroll cue, on the two hardest steps | Make the card taller or the keypad smaller so the Hint button shows at once |
+| 34 | Medium | novice | Watch step 12 | The fixed product and least sum idea goes by in one dense caption with no picture of the sum and no question; the helpful 2 × 8 and 4 × 4 example is only in the optional text | Put the small number example on screen in the main step |
+| 35 | Low | P1 | Do, final feedback | "Design task passed ✓" sits below a seven-sentence paragraph that also says the answer of 25 becomes about 35 in real air | Show the pass message first, keep two sentences of why, and fold the real-air caveat into a More line |
+| 36 | Low | P2 | Calculator value buttons, Watch and Practise | The button reads "exponent = 0.286" while the question says 0.2857, and it inserts 0.2857 | Show the given value with the same figures as the question |
+| 37 | Low | P2 | Watch step 6, efficiency formula | Typing w/qin returns Unknown symbol "ω", a letter the learner did not type | Echo the symbol as typed and suggest using the four temperatures |
+| 38 | Low | P2 | Watch step 7, shorten the formula | 1-1/tau is correct so far but is refused as an unknown symbol, although the question has just introduced tau | Reply "Right so far: now write tau as T3/T2" |
+| 39 | Low | P2 | Watch step 4, calculator on a phone | Opening the calculator pushes the question and the diagram off screen | Keep a one-line copy of the question above the calculator |
+| 40 | Low | P2 | Do, prediction box | "20 K" is accepted as a pressure ratio with no comment | Say that a pressure ratio has no unit, without counting it as wrong |
+| 41 | Low | P4 | Watch step 4 feedback and c2.squeeze sense check | The gap from 827 K to 899.6 K is put down wholly to losses, but perfect compression of real air gives about 802 K, so the loss is understated; "a little hotter" also undersells it | Add that part of the difference is the cold-air cp, and replace "a little hotter" with a typical size |
+| 42 | Low | P4 | Do brief | "ESN 011's core takes air in at 288.15 K" is the fan-face temperature; core air has already passed the fan root, which the ratio of 40 includes | Say "Air enters ESN 011 at 288.15 K" and note that the ratio of 40 includes the fan root |
+| 43 | Low | P4 | Unit page, Sources | The assumptions list leaves out "fuel mass ignored", which the Watch sources do declare; fuel is about 2.4 % of core flow | Add "the fuel's own mass is ignored" to the unit page's list |
+| 44 | Low | P4 | Watch step 5 picture | Heat and work on the T-s diagram are labelled in kJ (1,051, 685, 366) although they are per kilogram | Label them kJ/kg, or add "for 1 kg of air" to the picture |
+| 45 | Low | P5 | Practise skill 1, helium problem | Using air's exponent 0.2857 for helium gets only "Check your working" | Add a trap that says 0.2857 is for air and to work out (γ − 1)/γ for this gas |
+| 46 | Low | P5 | Do, brief | The formula 1 − 1/r with a superscript 0.2857 has no spoken "to the power", unlike the labelled Watch equations | Give the formula the same spoken label as the Watch equations |
+| 47 | Low | P5 | Watch, Explain again | The longer text overflows its caption box, which cannot be reached with Tab or scrolled with the Down arrow | Let the box grow to fit the text, or make it focusable and scrollable by keyboard |
+| 48 | Low | P6 | Practise, c2.peak verdict question | "Why is the work most there?" appeared three times with identical choices in the same order, so it can be answered by position | Shuffle the choices and rotate two or three different why questions |
+| 49 | Low | P6 | Watch step 4 and Practise c2.squeeze | Typing 554 C or 899 C returns "C is not a unit I can read" instead of explaining that the answer is in Celsius | Recognise C and reply that this is Celsius and the question asks for kelvin |
+| 50 | Low | P6 | Watch step 2 guess | Choosing "Nearly all of it" shows only the general explanation, although a specific reply for each wrong choice is written in the lesson | Show the reply for the chosen option before the general explanation |
+| 51 | Low | P3 | Do task | The hand steps lead to about 24.7 before the live loop opens, so the loop only confirms rounding up, and the trade-off with work per kilogram is only a final multiple-choice question | Add a second condition the learner must check by hand, such as a minimum work per kilogram or a maximum T3 |
+| 52 | Low | P3 | Practise, skill c2.derive | The label says "New type of problem: first step shown" on the r = (T3/T2)^(1/k) problem, but only a generic method line appears and no first step | Show the first step (divide by T2) or change the label when no step is shown |
+| 53 | Low | P3 | Watch step 11, curves picture | The efficiency and work curves have a visible corner at low pressure ratio, which looks like coarse plotting | Sample the curves more finely between pressure ratios 1 and 5 |
+| 54 | Low | P8 | Watch step 9 feedback | The gap from ideal to real is only "Real parts lose more (unit c5)", so an engineer cannot tell how far 65 % is from a real core | Give one approximate real core efficiency computed from the engine model beside the 65 % and 62 % |
+| 55 | Low | P8 | Watch step 4 | Typing 900 K, close to ESN 011's real compressor exit temperature of 899.6 K, gets only "Check your working on the scratch pad" | Add a trap near 899.6 K saying that is the real compressor with losses and the question asks for the perfect squeeze |
+| 56 | Low | novice | Practise, skill 3 (pressure ratio from heat and work) | Typing the efficiency as 63.6 instead of 0.636 counts as a miss with only "Check this step's calculation", though other problems ask for a percentage | Accept the percentage or give a free reminder to type a fraction |
+| 57 | Low | novice | Watch step 4 | Opening the calculator scrolls the question and picture out of view, and its button says exponent = 0.286 while the question says 0.2857 | Keep the question visible and label the button 0.2857 |
+| 58 | Low | novice | Do task, choice questions | The first option, which is wrong both times, gets a thick focus ring and looks already chosen | Put focus on the question text instead of the first option |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Check 1, kN to lbf \| right \| 57000
+  - Check 2, work per kilogram \| wrong \| 510286, in J/kg instead of kJ/kg
+  - Watch step 2, guess the best share \| wrong \| about a third
+  - Watch step 4, T₃ after the squeeze \| wrong \| 3293, multiplied by 0.2857 instead of using it as a power
+  - Watch step 6, efficiency formula \| wrong \| (T9-T2)/(T4-T3), the share thrown away
+  - Watch step 7, shorter formula \| wrong \| 1-T3/T2, upside down
+  - Watch step 9, ESN 011 efficiency \| right \| 65.1 %
+  - Watch step 10, hotter flame \| wrong \| it rises
+  - Skill 1 worked example, T₃ \| right \| 773 K
+  - Skill 1 guided, T₃ \| right \| 2.68 then 745 K
+  - Skill 1 guided, pressure ratio from temperatures \| wrong \| ratio 2.784 right, then 1.34 from using the power again
+  - Skill 1 on my own, turbocharger T₃ \| right \| 371.5 K
+  - Skill 1 guided, helium pressure ratio \| right \| 1.584 then 3.16
+  - Skill 1 guided, expansion T₉ \| right \| 2.858 then 588 K
+  - Skill 1 on my own, pressure ratio \| right \| 32.9
+  - Skill 1 on my own, helium T₃ from γ \| wrong \| 374 K, used air's exponent
+  - Skill 1 on my own, workshop compressor T₃ from γ \| right \| 536 K
+  - Skill 1 on my own, helium pressure ratio \| right \| 2.40
+  - Skill 2 worked example, work \| right \| 678 kJ/kg
+  - Skill 2 guided, work \| right \| 959, 330, then 629 kJ/kg
+  - Skill 2 guided, efficiency from temperatures \| wrong \| 708 and 455 right, then 64.3 %, the share thrown away
+  - Skill 3 worked example, efficiency \| right \| 62.0 %
+  - Skill 3 guided, efficiency \| right \| 2.729, 0.366, then 63.4 %
+  - Skill 3 on my own, helium efficiency \| right \| 33.1 %
+  - Skill 3 guided, pressure ratio from heat and work \| wrong \| 63.6 instead of 0.636 in the first step
+  - Skill 3 guided again, pressure ratio from heat and work \| right \| 0.592, 2.452, then 23.1
+  - Skill 3 guided, heat thrown away \| right \| 1.715, 0.583, then 0.991 MW
+  - Skill 4 worked example, best T₃ \| right \| 673 K
+  - Skill 4 worked example, why the work is most there \| wrong \| the exhaust is as cold as it can be
+  - Skill 4 guided, best T₃ \| right \| 442430 then 665 K
+  - Skill 5, fuel flow formula \| wrong \| W/n*H without brackets; the page did not count it as a miss
+  - Skill 5, exhaust temperature formula \| wrong \| T3*T4/T2
+  - Skill 5, slope dw/dT₃ \| wrong \| -c, a guess
+  - Do, prediction \| right \| 25
+  - Do, T₃ at 25 \| right \| 723 K
+  - Do, efficiency at 25 \| right \| 60.1 %
+  - Do, what the number tells you \| right \| enough, a gentler squeeze might do
+  - Do, T₃ needed for 60 % \| wrong \| 480 K, divided by 0.6 instead of 0.4
+  - Do, exact pressure ratio \| right \| 24.7
+  - Do, lowest whole number \| right \| 25
+  - Do, what 40 buys and costs \| right \| bigger share, less work from each kilogram
+- Stuck points:
+  - Watch step 6 \| Did not know how to start the formula and the Hint button was out of sight; the wrong-answer message and two hints got me through
+  - Watch step 7 \| Could not do the cancelling on my own; both hints together nearly give the answer, and I followed them
+  - Practise skill 1, helium with γ \| Did not know how γ becomes the exponent; hint 1 gave the formula
+  - Practise skill 5, slope dw/dT₃ \| Did not know what a slope of a formula is; guessed, then used both hints to build the answer without really understanding it
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 9 | 7 | 6 | 8 | complete | 1 | $2.58 | `726d5b2c2231` |
+| P2 | 8 | 8 | 6 | 6 | 8 | complete | 1 | $2.89 | `9e1998baecb5` |
+| P4 | 9 | 8 | 8 | 8 | 8 | complete | 1 | $1.96 | `837f772d3e01` |
+| P5 | 8 | 8 | 7 | 8 | 8 | complete | 1 | $2.42 | `32df9dc00ca4` |
+| P6 | 8 | 9 | 7 | 8 | 8 | complete | 1 | $1.82 | `4fcced66722b` |
+| P3 | 8 | 7 | 8 | 8 | 9 | complete | 1 | $2.87 | `a92772542622` |
+| P8 | 9 | 8 | 8 | 8 | 8 | complete | 1 | $2.30 | `071678e66ae9` |
+| novice | 7 | 9 | 7 | 7 | 9 | complete | 1 | $3.03 | `09a3c6d94a75` |
