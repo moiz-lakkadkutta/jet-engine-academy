@@ -101,7 +101,8 @@ The opening picture loops on the unit home by itself: cloud streaks, a gentle ri
 
 ## Open doubts
 
-- The owner has not signed any wording yet (`copy.md`).
+- The owner has not signed any wording yet (`copy.md`). The file now lists every wording: the first version missed 16 Practise texts, the given labels and the Do after its first screen. `test/copy-complete.mjs` checks it.
+- `index.html` still holds "Click again to wipe all progress", which no learner sees: the shared player asks with its own button. Remove it at the next page change.
 - The Watch is at its limit: 599 of 600 words. A new sentence means cutting one.
 - The flight is a declared scenario: 20,200 kg, a straight-line climb flow, 25 m/s of wind, a 1,500 kg reserve, constant cruise flow.
 - The panel should test the imagined fuel log, and whether steps 13 and 14 go too fast.
