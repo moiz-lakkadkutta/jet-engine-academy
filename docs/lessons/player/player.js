@@ -814,7 +814,7 @@ function start() {
     const finish = (ok, lead, info) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
     const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(lowest(), fb); };
-    const soft = msg => { fb.hidden = false; fb.classList.add('bad', 'note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
+    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -832,7 +832,7 @@ function start() {
       const src = numIn.value.trim();
       if (!src) return soft('Type a formula first.');
       let ok = false;
-      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return nudge(LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)); }
+      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }   /* it could not be read: a free note, as in practice */
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
@@ -1041,7 +1041,7 @@ function start() {
     const b = B[idx], st = work[idx];
     if (b && b.ask && !(st && (st.done || st.tries))) if (!(st && st.skipWarned)) {
       (work[idx] = st || { strokes: [], text: '', calc: '', tries: 0, hints: 0 }).skipWarned = true;
-      const fb = askEl.querySelector('.fb'); fb.hidden = false; fb.classList.add('bad');
+      const fb = askEl.querySelector('.fb'); fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note');
       fb.innerHTML = '<strong>Try to answer first.</strong> Answering helps you remember. Press › again to skip it.';
       reveal(fb, askEl.querySelector('h2')); (askEl.querySelector('.choices button, #numIn') || $('#next')).focus({ preventScroll: true }); return;
     }
