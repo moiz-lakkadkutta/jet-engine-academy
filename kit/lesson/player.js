@@ -7,7 +7,7 @@
      ch      chapter index
      eq      [leftItems, rightItems]   item: "key|text|class" (class v=variable, o=operator, u=unit, n=number) or LP.fr(num, den)
      hl, st  keys to highlight / cross out
-     picNarrow  the same moment drawn for a phone (under 600 px, unit pages only): short and wide, only what the line is about; same data-stage, data-k and
+     picNarrow  the same moment drawn for a phone (under 600 px, or a window under 440 px high; unit pages only): short and wide, only what the line is about; same data-stage, data-k and
              data-at contract as pic. Leave it out when pic already reads well there.
      eqDone  the board once the step's question is answered (right, or with the worked solution): "β₂ = ?" becomes "β₂ = 57.5°".
              It is never drawn, nor put in the page for a screen reader, before the answer; it is there again when the learner
@@ -547,10 +547,10 @@ function start() {
     if (talking() && !saidLast) return;   // the caption redrawn mid-line (Captions or Voice ticked): the line goes on
     speaking = false; idle();
   };
-  let lastPic = null, lastAt = -1; const NARROW = '(max-width:599.98px)';
+  let lastPic = null, lastAt = -1; const NARROW = '(max-width:599.98px)', SHORT = NARROW + ',(max-height:439.98px)';   // SHORT: a phone, upright or on its side
   function renderPic(b) {
     const near = Math.abs(idx - lastAt) === 1; lastAt = idx;
-    const pic = ROOT && matchMedia(NARROW).matches && b.picNarrow || b.pic;   // picNarrow: the same moment drawn for a phone's short, wide stage
+    const pic = ROOT && matchMedia(SHORT).matches && b.picNarrow || b.pic;   // picNarrow: the same moment drawn for a phone's short, wide stage
     if (!pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
     picEl.hidden = false;
     if (pic !== lastPic) {

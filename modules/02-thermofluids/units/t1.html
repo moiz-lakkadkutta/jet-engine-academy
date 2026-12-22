@@ -3515,10 +3515,10 @@ function start() {
     if (talking() && !saidLast) return;
     speaking = false; idle();
   };
-  let lastPic = null, lastAt = -1; const NARROW = '(max-width:599.98px)';
+  let lastPic = null, lastAt = -1; const NARROW = '(max-width:599.98px)', SHORT = NARROW + ',(max-height:439.98px)';
   function renderPic(b) {
     const near = Math.abs(idx - lastAt) === 1; lastAt = idx;
-    const pic = ROOT && matchMedia(NARROW).matches && b.picNarrow || b.pic;
+    const pic = ROOT && matchMedia(SHORT).matches && b.picNarrow || b.pic;
     if (!pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
     picEl.hidden = false;
     if (pic !== lastPic) {
