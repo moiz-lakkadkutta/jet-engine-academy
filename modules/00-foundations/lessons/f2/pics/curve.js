@@ -71,14 +71,14 @@ svg.f2p .Q{transform:translate(calc(var(--f2d) * ${p.kx.toFixed(5)}px),calc(-${p
     + G(`${L(342, 108, 386, 108, 'gh')}${L(386, 108, 386, 64, 'gh')}${T(366, 130, 'dt', 'n b', 'middle')}${T(392, 94, 'dm', 'n b')}`, 4)); }
 
 /* step 8 · why the slope of t² is 2t: a square t by t grows by h on two sides. 1: the square. 2: t grows by h: two strips
-   and a corner. 4: over h, two sides of length t are left. 5: the rule for any power. */
+   and a corner. 4: over h, two sides of length t are left. 5: the slopes the practice needs: t², t³, t itself, a plain number. */
 { const s = 150, h = 26, x = 40, y = 52;
-  P.square = svg(W, 270, 'A square with sides t. When t grows by a small h, the square gains two strips, each t by h, and a tiny corner, h by h. Divided by h, that is 2t + h; as h shrinks, 2t is left.',
+  P.square = svg(W, 270, 'A square with sides t. When t grows by a small h, the square gains two strips, each t by h, and a tiny corner, h by h. Divided by h, that is 2t + h; as h shrinks, 2t is left. In the same way the slope of t³ is 3t², the slope of t is 1, and the slope of a plain number is 0.',
     G(`<rect x="${x}" y="${y + h}" width="${s}" height="${s}" class="box"/>${T(x + s / 2, y + h + s / 2 + 7, 't × t', 'n', 'middle')}${T(x + s / 2, y + h + s + 26, 't', 'n b', 'middle')}${T(x - 12, y + h + s / 2 + 6, 't', 'n b', 'end')}`, 1)
     + G(`<rect x="${x}" y="${y - 4}" width="${s}" height="${h}" class="ar"/><rect x="${x + s + 4}" y="${y + h}" width="${h}" height="${s}" class="ar"/><rect x="${x + s + 4}" y="${y - 4}" width="${h}" height="${h}" class="ar2"/>${T(x + s + 4 + h / 2, y + h + s + 26, 'h', 'n b', 'middle')}`, 2)
-    + `${mark(5)}<g class="w3">` + G(`${T(244, 62, 'it gains', 'k')}${T(244, 90, 'th + th + h²', 'n')}`, 3) + '</g>'
-    + G(`${T(244, 132, 'divided by h', 'k')}${T(244, 160, '2t + h → 2t', 'n b')}`, 4)
-    + G(`${T(244, 208, 'any power n', 'k')}${T(244, 236, 'tⁿ → n tⁿ⁻¹', 'n b')}`, 5), { css: 'svg.f2p:has(.s5.at) .w3{opacity:0;transition:opacity .4s}' }); }
+    + `${mark(5)}<g class="w3">` + G(`${T(244, 62, 'it gains', 'k')}${T(244, 90, 'th + th + h²', 'n')}`, 3)
+    + G(`${T(244, 132, 'divided by h', 'k')}${T(244, 160, '2t + h → 2t', 'n b')}`, 4) + '</g>'
+    + G(['t² → 2t', 't³ → 3t²', 't → 1', 'a number → 0'].map((s, i) => T(244, 98 + 36 * i, s, 'n b')).join(''), 5), { css: 'svg.f2p:has(.s5.at) .w3{opacity:0;transition:opacity .4s}' }); }
 
 /* step 9 · the climb's formula: a t would be a steady flow, a straight line; c t² is what the falling flow takes off.
    Answered: the slope at 5 minutes, the number the chords closed in on. */

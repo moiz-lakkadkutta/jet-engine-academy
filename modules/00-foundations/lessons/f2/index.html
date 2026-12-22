@@ -59,6 +59,7 @@
 <script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('modules/00-foundations/lessons/f1/skills.js');</script>
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="formula.js"></script>
 <script src="calc.js"></script>
 <script src="../../../../kit/ui/temp.js"></script><script src="../../../../kit/lesson/pics.js"></script>
 <script src="pics/common.js"></script><script src="pics/route.js"></script>
@@ -72,7 +73,7 @@
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Three questions from f1, on your own: unit factors, turning a formula round, and tip speed from rpm. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 12 with the questions. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Two dials, one tank</a></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 13 with the questions. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Two dials, one tank</a></div></section>
   <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 35 to 45 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: the last safe turn-back</h2><p class="why">When must the crew turn round to get home with their reserve? Predict first, then fly it on a live model. About 8 min.</p><div class="mount"></div></section>
 
@@ -114,7 +115,7 @@
     <ul>
       <li>The cruise flow is held constant. In a real flight it falls a little every hour, because the aircraft gets lighter as it burns fuel.</li>
       <li>The fuel log in the Watch is imagined. A real gauge can’t show a hundredth of a kilogram. Real engines measure the flow directly, with a flow meter.</li>
-      <li>The climb’s flow falls in a straight line. The course engine model gives a slightly bent one, and the total fuel agrees within 3 %.</li>
+      <li>The climb’s flow is an assumption: a straight line from 2.0 to 0.9 kg/s. It starts below the take-off flow because the crew reduce power for the climb. The course engine model is only a check: its line is slightly bent, and its total fuel agrees within 3 %.</li>
       <li>In the design task the way home is flown at cruise flow all the way. A real descent burns less, so the answer here is on the safe side.</li>
       <li>Real flight planning also covers an engine failure and a loss of cabin pressure, which can make the last safe point earlier.</li>
     </ul>
@@ -138,6 +139,8 @@
       <dt>Limit</dt><dd>the number that a list of averages, or of sums, closes in on.</dd>
       <dt>∫ (integral sign)</dt><dd>a stretched S, for sum. ∫ W dt means: add up W times a tiny bit of time, from start to end. It is the area under W.</dd>
       <dt>Power rule</dt><dd>the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1.</dd>
+      <dt>Total between two times</dt><dd>the total up to the later time, minus the total up to the earlier time.</dd>
+      <dt>Starting value</dt><dd>what was already there at time 0. An integral gives only the change, so the starting value is put in once.</dd>
       <dt>Letters in the formulas</dt><dd>a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed, s a distance, n and N a rotor’s speed.</dd>
       <dt>π (pi)</dt><dd>3.1416: a circle’s length around, divided by its diameter.</dd>
       <dt>Reserve</dt><dd>fuel that must still be in the tank on landing.</dd>
@@ -212,7 +215,7 @@
         <li>Speed over the ground: ${f(F.Vout, 1)} m/s out, ${f(F.Vhome, 1)} m/s home.</li>
       </ul>
       <p class="ctx"><strong>What is the last whole minute of the flight at which it can turn back safely?</strong></p>
-      <p class="ctx">Predict first: work it out, or give your best estimate. Then fly it on the model.</p>
+      <p class="ctx">Predict first: work it out, keeping at least 4 figures in every step, or give your best estimate. Then fly it on the model.</p>
       <form class="num-row predict"><label for="dpred">Your prediction: turn back at minute</label> <input id="dpred" inputmode="text" autocomplete="off" aria-describedby="dfbp"> <span>min</span> <button class="btn primary" type="submit">Save my prediction</button></form>
       <p class="fbp" id="dfbp" aria-live="polite"></p>
       <div class="model" hidden>
@@ -243,7 +246,7 @@
         if (!small) { rng.value = w; draw(); }   // the picture and the verdict show the flight the feedback is about
         fb.innerHTML = '<strong>✗ Not yet.</strong> ' + (small ? `At ${f(v)} min the aircraft is still climbing. Give the time in minutes, such as 100, or as 1:40.`
           : late ? (t.land < 0 ? `${at}, the tank would run dry before home.${Math.abs(v - Q.T_HALF) < 1 ? ' Half the fuel does not bring it home: the wind is now against it, and the reserve must stay in the tank.' : ''} Turn back earlier.`
-            : `${at}, it would land with ${f(t.land, miss < 10 ? 1 : 0)} kg: ${f(miss, miss < 10 ? 1 : 0)} kg short of the reserve. ${miss < 100 ? 'So close: turn back a little earlier.' : 'Turn back earlier.'}`)
+            : `${at}, it would land with ${f(t.land, miss < 10 ? 1 : 0)} kg: ${f(miss, miss < 10 ? 1 : 0)} kg short of the reserve. ${miss < 100 ? 'So close: turn back a little earlier. If you worked it out, keep at least 4 figures in every step.' : 'Turn back earlier.'}`)
           : `${w === Math.floor(v) ? `Turning back at ${f(w)} min is safe` : `${at}, turning back is safe`}: it would land with ${f(t.land)} kg. But that is ${f(over)} kg more than the reserve, ${over < 200 ? 'enough to fly on a little longer.' : 'so it can fly on for longer.'}`); inp.focus(); return; }
       inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
       const off = pred - Q.T_ANS, half = Math.abs(pred - Q.T_HALF) <= 1, last = F.trip(Q.T_ANS), next = F.trip(Q.T_ANS + 1);

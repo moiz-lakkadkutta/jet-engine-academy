@@ -52,7 +52,7 @@ ok(scan.every(x => x.inside), 'Do: every label stays inside the picture ' + scan
 const ANS = await pg.evaluate(() => F2.Q.T_ANS); ok(scan.filter(x => x.ok).at(-1).v === ANS, `Do: the last minute the model passes is the answer, ${ANS}`);
 const answer = async v => { await pg.fill('#do form.final input', String(v)); await pg.click('#do form.final button'); return pg.innerText('#do .fb'); };
 ok(/Not yet.*dry before home.*Half the fuel/.test(await answer(240)), 'half a tank is named as too late');
-ok(/Not yet.*1,497\.1 kg: 2\.9 kg short.*So close/.test(await answer(ANS + 1)), 'one minute late: says how little it misses by');
+ok(/Not yet.*1,4\d\d kg: \d\d kg short.*So close.*keep at least 4 figures/.test(await answer(ANS + 1)), 'one minute late: says how little it misses by');
 ok(/Not yet.*safe.*more than the reserve/.test(await answer(ANS - 30)), 'too early: safe, but not the last');
 ok(/still climbing/.test(await answer(3)), 'an answer in hours is caught');
 ok(/^✓ Right/.test(await answer('3:34')), 'the right minute passes, typed as 3:34');

@@ -17,7 +17,7 @@ const A_ = {                          // declared assumptions (plan v2 rule 10)
   /* the Do */
   RES: 1500,                          // kg: the reserve that must still be there on landing
   WIND: 25,                           // m/s: a tailwind out, so a headwind home
-  D_CL: 250                           // km over the ground by the end of the climb
+  D_CL: 260                           // km over the ground by the end of the climb
 };
 const Wto = R('esn011.takeoff.Wf'), Wcr = R('esn011.cruise.Wf'), M0 = R('esn011.cruise.M'), ALT = R('esn011.cruise.alt');
 const c = (A_.A - A_.W_END) / (2 * A_.T_CL);          // kg/s²: fuel burned in the climb, m = A t − c t²
@@ -34,6 +34,7 @@ const b4 = burned(A_.READ), avg4 = b4 / A_.READ, share4 = left(A_.READ) / A_.FUE
 const ra = 20, rb = 60, La = left(ra), Lb = left(rb), dL = La - Lb;
 const P0 = 300;                                        // s into the climb: the moment the tangent is drawn at
 const chord = d => (climb(P0 + d) - climb(P0)) / d;    // kg/s: the average over the next d seconds
+const T1 = 300, T2 = 900;                              // s into the climb: the two times of "between two times"
 const LENS = [900, 90];                                // s each side of that moment: the lens, then ten times closer
 const DS = [900, 300, 60], AV = DS.map(chord), wP = A_.A - 2 * c * P0;
 /* chapter 2: areas. n slices of the climb, each as tall as the flow at its start */
@@ -55,5 +56,5 @@ const Q = { TX, T_ANS, T_HALF: A_.READ / 60, noWind: latest(0, A_.RES), noRes: l
 Q.halfAbove = (tC + (Q.halfUsable - mTO - mCL) / Wcr) / 60; Q.swapped = latest(-A_.WIND, A_.RES);
 
 window.F2 = { A: A_, Wto, Wcr, M0, ALT, c, tC, flow, climb, burned, left, mTO, mCL, b4, avg4, share4, times, ra, rb, La, Lb, dL,
-  P0, LENS, chord, DS, AV, wP, slices, NS, SL, tCR, mCR, T0, V0, kgkm, Vout, Vhome, kmOut: 1000 * Wcr / Vout, kmHome: 1000 * Wcr / Vhome, trip, latest, Q };
+  P0, T1, T2, LENS, chord, DS, AV, wP, slices, NS, SL, tCR, mCR, T0, V0, kgkm, Vout, Vhome, kmOut: 1000 * Wcr / Vout, kmHome: 1000 * Wcr / Vhome, trip, latest, Q };
 })();

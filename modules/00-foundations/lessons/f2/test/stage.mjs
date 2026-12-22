@@ -15,7 +15,7 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log
 const BASE = 'http://127.0.0.1:8771/', PAGE = 'modules/00-foundations/units/f2.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
 const srv = await serve(), b = await chromium.launch();
 /* step: [the answer given, what must show afterwards, what must not show before] */
-const ASK = { 2: [2, /over 3 ×/, /over 3/], 4: ['2.576', /103\.04 kg.*40 s/, /103\.04|2\.576|\b40 s/], 9: ['a - 2*c*t', /a − 2ct/, /2ct|1\.725/], 11: ['1740', /1,740 kg/, /1,740/], 14: ['2.594', /2\.594 kg/, /2\.59/] };
+const ASK = { 2: [2, /over 3 ×/, /over 3/], 4: ['2.576', /103\.04 kg.*40 s/, /103\.04|2\.576|\b40 s/], 9: ['a - 2*c*t', /a − 2ct/, /2ct|1\.725/], 11: ['1740', /1,740 kg/, /1,740/], 13: ['a*t - c*t^2', /at − ct²/, /at − ct²/], 16: ['2.594', /2\.594 kg/, /2\.59/] };
 const read = p => p.evaluate(() => { const svg = document.querySelector('.pic:not([hidden]) svg'), eq = document.querySelector('#eq');
   const vis = e => { for (let q = e; q && q !== document.body; q = q.parentElement) { const c = getComputedStyle(q); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .3) return false; } return e.getClientRects().length > 0; };
   const T = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && !t.closest('defs')), out = [];
@@ -30,26 +30,27 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
   const make = async reducedMotion => { const ctx = await b.newContext({ viewport: { width, height }, reducedMotion }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); await ctx.route(u => u.href.startsWith(BASE + PAGE), r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html })); return ctx; };
   const ctx = await make('no-preference'), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
   const snap = async (t, p = page) => { if (OUT) await p.screenshot({ path: `${OUT}${width}-${t}.png` }); };
-  /* 5: the loop, on the unit home (its picture is paused there today, so the test starts it) */
+  /* 5: the loop, on the unit home (the page plays it: it must be running by itself, then the test steps it) */
   await page.goto(BASE + PAGE + '?mute=1'); await page.waitForTimeout(1500);
-  const loops = await page.evaluate(() => { const A = document.querySelector('.u-fig svg, #u-stage svg').getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations === Infinity); window.__A = A;
+  const loops = await page.evaluate(() => { const A = document.querySelector('.u-fig svg, #u-stage svg').getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations === Infinity); window.__A = A; const running = A.filter(a => a.playState === 'running').length;
     return A.map(a => { const d = a.effect.getTiming().duration, e = a.effect.target, s = getComputedStyle(e), v = t => { a.currentTime = t; return a.animationName === 'f2ride' ? new DOMMatrix(s.transform).f : parseFloat(s.strokeDashoffset); }, x = v(0), y = v(d - .001); a.pause();
-      const p = s.strokeDasharray.split(',').reduce((t, z) => t + parseFloat(z), 0); return { name: a.animationName, seam: a.animationName === 'f2ride' ? Math.abs(y - x) : Math.abs((y - x) / p - Math.round((y - x) / p)) }; }); });
+      const p = s.strokeDasharray.split(',').reduce((t, z) => t + parseFloat(z), 0); return { name: a.animationName, seam: a.animationName === 'f2ride' ? Math.abs(y - x) : Math.abs((y - x) / p - Math.round((y - x) / p)) }; }).map(l => ({ ...l, running })); });
+  ok(loops.length === 6 && loops[0].running === 6, `5: at ${width} the opening picture loops on the unit home by itself: ${JSON.stringify(loops[0])}`);
   ok(loops.length === 6 && loops.every(l => l.seam < .01), `5: at ${width} the loop has a seam or a part does not run: ${JSON.stringify(loops)}`);
   for (const t of [0, 2300, 5100, 9700]) { await page.evaluate(t => __A.forEach(a => { a.currentTime = t; }), t); await page.waitForTimeout(80); await snap(`loop-${String(t).padStart(5, '0')}`); }
   /* the Watch: every step whole, each question before and after its answer */
   await page.goto(BASE + PAGE + '?mute=1#watch'); await page.reload(); await page.waitForFunction(() => window.__lesson); await page.waitForTimeout(900);
   ok(await page.getAttribute('#u-cc', 'aria-pressed').catch(() => null) === 'true', `captions are on at ${width}`);
   const sizes = [], check = async (s, when) => { await page.waitForTimeout(2600); const r = await read(page); r.out.forEach(m => ok(false, `2: step ${s} at ${width}, ${when}: ${m}`)); sizes.push([s, r.px]); console.log(`     ${width} step ${s} ${when}: ${r.n} labels, ${r.px.toFixed(1)} px: ${r.board} / ${r.pic}`); await snap(`s${String(s).padStart(2, '0')}${when === 'whole' ? '' : '-' + when}`); return r; };
-  for (let s = 1; s <= 15; s++) { await page.evaluate(i => __lesson.go(i), s - 1); const a = ASK[s];
+  for (let s = 1; s <= 17; s++) { await page.evaluate(i => __lesson.go(i), s - 1); const a = ASK[s];
     if (!a) { const r = await check(s, 'whole'); ok(s === 1 || !/\?/.test(r.board + r.pic), `1: step ${s} at ${width} asks nothing but shows a "?": ${r.board} / ${r.pic}`); continue; }
     const q = await check(s, 'before'); ok(!a[2].test(`${q.board} ${q.pic} ${q.alt}`), `1: step ${s} at ${width}: the answer shows before it is given: ${q.board} / ${q.pic}`);
     if (typeof a[0] === 'string') { await page.fill('.u-lesson .ask input', a[0]); await page.keyboard.press('Enter'); } else await page.locator('.u-lesson .ask .choices button').nth(a[0]).click();
     const d = await check(s, 'after'); ok(!/\?/.test(d.board + d.pic) && !/=\s*$/.test(d.board), `1: step ${s} at ${width}: a "?" is left: ${d.board} / ${d.pic}`); ok(a[1].test(d.pic), `1: step ${s} at ${width}: the answer is not in the picture: ${d.pic}`); }
-  { const v = sizes.filter(([s]) => s < 15).map(x => x[1]);   /* step 15 is the end card: a cut, not a morph, and a small picture that must stay readable beside its card */
+  { const v = sizes.filter(([s]) => s < 17).map(x => x[1]);   /* step 17 is the end card: a cut, not a morph, and a small picture that must stay readable beside its card */
     ok(Math.max(...v) / Math.min(...v) <= 1.15, `4: label size differs between steps at ${width}: ${sizes.map(([s, p]) => `${s}: ${p.toFixed(1)}`).join(', ')}`); }
   /* 2, while the line is spoken: labels come and go with it. A fault counts when it is still there a second later */
-  for (const s of [1, 3, 5, 6, 7, 8, 12, 13]) { await page.evaluate(i => __lesson.go(i), s - 1); await page.waitForTimeout(500); await page.click('#play'); let last = [], pics = new Set(), k = 0;
+  for (const s of [1, 3, 5, 6, 7, 8, 12, 13, 14, 15]) { await page.evaluate(i => __lesson.go(i), s - 1); await page.waitForTimeout(500); await page.click('#play'); let last = [], pics = new Set(), k = 0;
     for (let i = 0; i < 45; i++) { await page.waitForTimeout(900); const r = await read(page); r.out.filter(m => last.includes(m)).forEach(m => ok(false, `2: step ${s} at ${width}, playing: ${m}`)); last = r.out; if (!pics.has(r.pic)) { pics.add(r.pic); await snap(`p${String(s).padStart(2, '0')}-${++k}`); }
       if (!/Pause/.test(await page.innerText('#play'))) break; }
     ok(pics.size > 1, `2: step ${s} at ${width} builds with the voice (${pics.size} states)`); }
@@ -62,7 +63,7 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
   await page.fill('#dpred', '240'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
   const state = () => page.evaluate(() => ({ live: document.querySelector('#do .live').innerText, gap: document.querySelector('#do .live').getBoundingClientRect().top - document.querySelector('#dsl').getBoundingClientRect().bottom, out: document.querySelector('#do output').innerText, fb: document.querySelector('#dfb').innerText, pic: [...document.querySelectorAll('.u-fig svg')].filter(s => s.getClientRects().length).map(s => s.getAttribute('aria-label') + ' ' + [...s.querySelectorAll('text')].map(t => t.textContent).join(' | ')).join(' ') }));
   { const r = await state(); ok(/^✗/.test(r.live) && r.gap >= 0 && r.gap < 90, `3: at ${width} the verdict stands by the slider: ${JSON.stringify(r)}`); await snap('do-start'); }
-  for (const [typed, shown, mark, says] of [['400', 300, '✗', /at 300 min.*dry/], ['230', 230, '✗', /at 230 min.*short/], ['215', 215, '✗', /1,497\.1 kg: 2\.9 kg short/], ['180.5', 180, '✓', /at 180 min is safe/], ['40', 60, '✓', /at 60 min, turning back is safe/], ['214', 214, '✓', /Right: 214 min/]]) {
+  for (const [typed, shown, mark, says] of [['400', 300, '✗', /at 300 min.*dry/], ['230', 230, '✗', /at 230 min.*short/], ['215', 215, '✗', /it would land with 1,4\d\d kg: \d\d kg short of the reserve\. So close.*keep at least 4 figures/], ['180.5', 180, '✓', /at 180 min is safe/], ['40', 60, '✓', /at 60 min, turning back is safe/], ['214', 214, '✓', /Right: 214 min/]]) {
     await page.fill('#dans', typed); await page.press('#dans', 'Enter'); await page.waitForTimeout(700); const r = await state();
     ok(r.live.startsWith(mark) && r.out.startsWith(`${shown} min`) && r.pic.includes(`minute ${shown},`) && r.pic.includes(mark) && says.test(r.fb), `3: at ${width}, answer ${typed}: slider, verdict, picture and feedback must agree on ${shown} min: ${JSON.stringify(r)}`);
     if (['215', '40', '214', '400'].includes(typed)) await snap(`do-${typed}`); }
