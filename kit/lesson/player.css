@@ -317,7 +317,7 @@
 
 /* batch 14: the current skill keeps a visible focus ring; the locked box's dashed edge uses the card's own ink; the dots are labelled */
 .item .skillnav button[aria-current="true"]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
-.item .chain input:disabled,.item form.num-row input:disabled{background:var(--tile);border:1.5px dashed var(--s-ink-3);color:var(--s-ink);cursor:not-allowed;opacity:1}
+.item .chain input:disabled,.item form:is(.num-row,.predict,.final) input:disabled{background:var(--tile);border:1.5px dashed var(--s-ink-3);color:var(--s-ink);cursor:not-allowed;opacity:1}
 .item .meta .streaklab{font-size:var(--fs-min);color:var(--s-ink-2)}
 /* batch 15: one focus ring for every skill button; the locked box's note readable */
 .item .skillnav button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
@@ -431,3 +431,5 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
    either; opacity alone would leave it in the accessibility tree. Every unit gets this, whatever its own reveal does */
 .pic svg .q1{visibility:hidden}
 .pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg .q1{visibility:visible}
+/* Windows high contrast (forced colours) drops box-shadows, and every focus ring here is one: an outline takes its place */
+@media (forced-colors:active){:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}

@@ -4,6 +4,7 @@
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+{ const { spawnSync } = await import('node:child_process'), t = spawnSync(process.execPath, [new URL('skills.mjs', import.meta.url).pathname], { encoding: 'utf8' }); if (t.status) console.log(t.stdout + t.stderr); ok(t.status === 0, 'marking is fair (test/skills.mjs): ' + t.stdout.trim().split('\n').pop()); }
 // the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS
 const VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[process.env.QA_VIEWPORT || '1280'];
 const b = await chromium.launch(), pg = await b.newPage({ viewport: VP }), errs = [];
