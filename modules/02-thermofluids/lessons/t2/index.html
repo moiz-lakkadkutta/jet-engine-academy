@@ -70,7 +70,6 @@
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
 <script src="../../../../kit/reference/reference.js"></script>
 <script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js'); JetLessonPaths.loadUnit('modules/02-thermofluids/lessons/t1/skills.js');</script>
-<script src="formula.js"></script>
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
 <script src="calc.js"></script>
@@ -289,9 +288,9 @@
       const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); const hd = document.createElement('h4'); hd.textContent = o.title; q('.hands').append(hd, fm, p, calc);
       const cp_ = calc.querySelector('.calc'), cb = calc.querySelector('.tool'), show = on => { cp_.hidden = !on; cb.setAttribute('aria-expanded', String(on)); if (on) LP.calcPanel(cp_, calcSt, { vals: o.vals }, fm.querySelector('input')); };   // the player's calculator, filled for this box
       calc.hidden = false; show(!cp_.hidden); cb.onclick = () => { show(cp_.hidden); if (!cp_.hidden) cp_.querySelector('input').focus(); };
-      fm.onsubmit = e => { e.preventDefault(); const raw = fm.querySelector('input').value, x = read(raw), figs = (raw.match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '').length, near = v => Math.abs(x - v) <= o.tol;
+      fm.onsubmit = e => { e.preventDefault(); const raw = fm.querySelector('input').value, x = read(raw), near = v => Math.abs(x - v) <= o.tol;
         if (!Number.isFinite(x)) { p.textContent = `Type a number in ${o.unit} first.`; return; }
-        if (LP.isRounding(x, o.v) && (figs < 3 || !near(o.v)) && Math.abs(x - o.v) > 1e-9 * o.v) { p.textContent = 'Close: that is the answer rounded. Give 3 figures. Not counted as wrong.'; return; }   // the same rule as Watch and Practise, before any named mistake
+        const few = LP.fewFigures(raw, x, o.v); if (few) { p.textContent = few + ' Not counted as wrong.'; return; }   // the player’s own free reminder, before any named mistake
         if (near(o.v)) { lock(fm); p.innerHTML = `<strong>Right.</strong> ${o.good}`; o.next(); return; }
         const tr = o.traps.find(([v]) => near(v)); p.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : Math.abs(x - o.v) <= 0.03 * o.v ? 'Close: you rounded too early along the way. Keep 4 figures in every step, then round the answer.' : o.hint}`; fm.querySelector('input').select(); };
       if (o.focus) fm.querySelector('input').focus(); };

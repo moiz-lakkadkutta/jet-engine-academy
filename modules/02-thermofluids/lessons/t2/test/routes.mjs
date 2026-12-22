@@ -67,7 +67,7 @@ for (const [id, list] of Object.entries(ROUTES)) {
       const box = (name, v, ans, tol, traps, unit, final) => { checks++; const t = F(typed)(v), key = `${p.variant} ${mode}`; tally[key] = tally[key] || { n: 0, miss: 0 }; tally[key].n++;
         if (Math.abs(t - ans) <= tol) return; tally[key].miss++;
         if (!three) return bad(`${p.variant} · ${name} · ${mode}: a correct route is refused`);
-        const tr = LP.nearestTrap(t, traps, tol); if (!tr || !KEEP4.test(tr[1])) { const w = J(String(t), ans, tol, traps, unit, final); if (!tr && w && w.close) return; bad(`${p.variant} · ${name} · ${mode}: refused without the "Keep 4 figures" reply (${tr ? tr[1] : 'no reply'})`); } };
+        { const w = J(String(t), ans, tol, traps, unit, final), tr = w && [0, w.msg]; if (w && (w.close || KEEP4.test(w.msg))) return; bad(`${p.variant} · ${name} · ${mode}: refused without the "Keep 4 figures" reply (${tr ? tr[1] : 'no reply'})`); } };
       for (const [name, v] of Object.entries(r.a)) box(name, v, p.ans, p.tol, p.traps, p.unit, true);
       r.s.forEach((vs, j) => vs.forEach((v, m) => box(`box "${p.steps[j].label}", route ${m + 1}`, v, p.steps[j].v, stepTol(p.steps[j]), p.steps[j].traps || [], p.steps[j].unit, false)));
     }

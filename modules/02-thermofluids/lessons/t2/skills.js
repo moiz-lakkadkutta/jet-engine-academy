@@ -37,19 +37,12 @@ const fit = (p, R) => {
     devs(three[i]).sort((a, b) => a - b).forEach(d => { if (d > tol && d <= cap) tol = d; });
     const miss = three[i].filter(x => [x, rd(x, 4), rd(x, 3)].some(y => Math.abs(y - v) > tol));
     if (tol > 0.06 * Math.abs(v)) p.bad = true;   // no box takes an answer 6 % out: draw kinder numbers
-    if (miss.some(x => far(x) <= lim * tol)) p.bad = true;
-    /* the answer rounded to 2 figures is a free reminder, never a miss (panel round 2, #3): the rounding message steps aside there,
-       and a draw where any other named mistake would take it is drawn again */
-    const v2 = rd(v, 2), takes = a => Math.abs(v2 - v) > tol && (t => t && Math.abs(v2 - t[0]) < Math.abs(v2 - v))(K.LP.nearestTrap(v2, a, tol));
-    if (takes(T)) p.bad = true;
-    /* it only replaces a real miss (BRIEF, 18:35): a value the page answers with a free note keeps that note. Free are the answer
-       rounded to 1 to 3 figures or cut off at 2 or 3, and, below the first box, every value within 1 % of it. A trap claims 1 % on each side, so for a
-       value 1 to 2 % off the message is set a little further out, where it claims that value and nothing free */
-    const g = k => 10 ** (Math.floor(Math.log10(Math.abs(v))) - k + 1), one = i ? 0.01 * Math.abs(v) : 0, own = T.filter(t => t[1] !== ROUND);
-    const free = [...[1, 2, 3].map(k => Math.round(v / g(k)) * g(k)), ...[2, 3].map(k => Math.trunc(v / g(k)) * g(k)), ...(i ? [v + one, v - one] : [])].filter(x => Math.abs(x - v) > tol && !(t => t && Math.abs(x - t[0]) < Math.abs(x - v))(K.LP.nearestTrap(x, own, tol)));
-    const steals = t => free.some(x => Math.abs(x - t) <= Math.max(tol, 0.01 * Math.abs(t)) && Math.abs(x - t) < Math.abs(x - v));
-    const put = (t, must) => { const d = Math.abs(t - v); if (d <= one) return; const x = d < 2.02 * one ? v + Math.sign(t - v) * 2.02 * one : t; if (steals(x) || Math.abs(x - t) > 0.0099 * Math.abs(x)) { if (must && !(String(t).replace(/^[-0.]+|\D/g, '').length > 1 && [2, 3].some(k => [Math.round(v / g(k)), Math.trunc(v / g(k))].some(y => Math.abs(y * g(k) - t) < 1e-9 * Math.abs(t))))) p.bad = true; return; } if (!T.some(([y, m]) => m === ROUND && Math.abs(y - x) < 1e-9 * Math.abs(x))) T.push([x, ROUND]); };
-    miss.flatMap(t => [t, rd(t, 4), rd(t, 3)]).filter(t => Math.abs(t - v) > tol).forEach(t => put(t, true)); rough.forEach(t => put(t, false));   // as typed, to 4 or 3 figures
+    /* the message is soft (player.js, LP.isSoft): it only takes the place of a plain miss, never of a free note or a named mistake.
+       A draw where a named mistake would take a correct route is drawn again */
+    const typed = t => [t, rd(t, 4), rd(t, 3)].filter(x => Math.abs(x - v) > tol), own = T.slice();
+    if (miss.flatMap(typed).some(x => (t => t && Math.abs(x - t[0]) < Math.abs(x - v))(K.LP.nearestTrap(x, own, tol)))) p.bad = true;
+    [...miss, ...rough].flatMap(typed).forEach(t => { for (let k = 0; k < 9 && far(t) <= tol; k++) t += 0.1 * (t - v);   /* one that passes when typed to 3 figures: set a little further out, where it still claims the full value */
+      if (!T.some(([x, m]) => m === ROUND && Math.abs(x - t) < 1e-9 * Math.abs(t))) T.push([t, ROUND, { soft: true }]); });
     s.tol = tol; if (last) p.tol = tol;
   });
   return p;
@@ -61,7 +54,7 @@ const neg = v => v < 0 ? `(${sig(v)})` : sig(v);
 const KEEP = 'Keep 4 figures or more in every step, and round only the answer.', IDEAL = 'Treat every gas here as an ideal gas with constant cp.';
 
 /* how far constant cp is off, for the drawn problems, by the course’s own cp(T): test/cp.mjs */
-const SENSE = { comp: 'About 5 to 22 kJ/kg is lost. In truth cp grows with temperature. That would change the efficiency by up to 1 point, and the entropy made by up to 8 %.',
+const SENSE = { comp: 'About 5 to 23 kJ/kg is lost. In truth cp grows with temperature. That would change the efficiency by up to 1 point, and the entropy made by up to 8 %.',
   turb: 'About 5 to 18 kJ/kg is lost: little, because the outside air is so much colder than the gas. In truth cp changes with temperature. That would change the efficiency by up to 1.5 points, and the entropy made by up to 15 %.',
   fan: 'About 700 to 7,200 kW is lost. In truth cp changes with temperature. That would change the efficiency by up to 0.3 points, and the entropy made by up to 2 %.' };
 
@@ -294,10 +287,8 @@ S['t2.lost'] = {
 };
 
 /* brackets first: the player names an open one itself */
-const open = x => (x.match(/\(/g) || []).length !== (x.match(/\)/g) || []).length;
-const capT = src => !open(src) && /(?<![A-Za-z])t\s*_?[0-2hc₀₁₂](?![A-Za-z])/.test(src) ? 'Type temperatures with a capital T, for example T1 or Th.' : null;   // the reader takes a small t1 for tan β₁
 S['t2.derive'] = {
-  title: 'Rearrange the second-law formulas', unit: 't2', kind: 'formula', formulaHint: capT,
+  title: 'Rearrange the second-law formulas', unit: 't2', kind: 'formula',
   intro: 'Two moves do most of the work here. A number in front of ln becomes a power inside it: k ln x = ln(x^k). And if two ln are equal, the things inside them are equal: that is how you undo an ln.',
   gen(r, o) {
     const TT = { T1: [280, 320], T2: [350, 700] }, CR = { cp: [900, 1200], R: [280, 300] };

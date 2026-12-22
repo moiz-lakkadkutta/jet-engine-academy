@@ -11,8 +11,6 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/). Cruise: fuel flow, thrus
   'Checked against the course engine model: fuel power, thrust power, fan exit temperature and entropy rise (test/referee.mjs)',
   'Çengel & Boles, Thermodynamics: An Engineering Approach, 9th ed., ch. 6 (second law), 7 (entropy) and 8 (exergy)'];
 /* first the brackets, which the player names itself; then the capital T */
-const open = s => (s.match(/\(/g) || []).length !== (s.match(/\)/g) || []).length;
-const capT = src => !open(src) && /(?<![A-Za-z])t\s*_?[0-2hc₀₁₂](?![A-Za-z])/.test(src) ? 'Type temperatures with a capital T: Th and Tc.' : null;
 
 const B = [
 { ch: 0, pic: P.bill, tone: [null, null, null, null, 'curious'],
@@ -41,7 +39,7 @@ const B = [
   say: 'Now an engine that turns heat into work. The heat arrives carrying entropy. The work leaves by a turning shaft, and work carries none. But entropy can’t be destroyed, and in a steady engine it can’t pile up. It must go out with some heat, into the cold air. So no engine can turn all its heat into work.',
   more: 'Heat always carries entropy: the heat divided by the temperature it moves at. A turning shaft or a lifted weight has none, because all of its energy moves together. So picture entropy as luggage that arrives with the heat. The only door out is the cold side, and only heat can carry it through. Cold air helps: the colder it is, the less heat it takes to carry the same entropy.' },
 { ch: 2, pic: P.derive, eq: [['a|Qh|v q', 'd1|/|o q', 'b|Th|v q', 'eq7|=|o q', 'c7|Qc|v q', 'd2|/|o q', 'e|Tc|v q', 'r7||v q1 a7']],
-  ask: { q: 'Take the best engine possible: it makes no entropy of its own, so Qh/Th = Qc/Tc. Heat Qh comes in, Qc goes out, and the rest is work. What share of the heat, W/Qh, becomes work? Use Th (hot) and Tc (cold).', expr: '1 - Tc/Th', vars: { Th: [500, 1800], Tc: [200, 320] }, formulaHint: capT,
+  ask: { q: 'Take the best engine possible: it makes no entropy of its own, so Qh/Th = Qc/Tc. Heat Qh comes in, Qc goes out, and the rest is work. What share of the heat, W/Qh, becomes work? Use Th (hot) and Tc (cold).', expr: '1 - Tc/Th', vars: { Th: [500, 1800], Tc: [200, 320] },
     hints: ['Energy: W = Qh − Qc. So W/Qh = 1 − Qc/Qh.', 'From the entropy line, find Qc/Qh using only Tc and Th.'],
     traps: [['Tc/Th', 'That is the share that must leave as heat. The work is what is left: take it from 1.'], ['1 - Th/Tc', 'Turn the ratio over. Th is larger than Tc, so this would be negative.'], ['Th/Tc', 'A share cannot be more than 1. Start from W/Qh = 1 − Qc/Qh.'], ['(Th - Tc)/Tc', 'Divide by the hot temperature: the heat came in at Th.'], ['Th - Tc', 'A share has no units. Divide the difference by Th.']],
     why: 'W/Qh = 1 − Tc/Th. No heat engine working between these two temperatures can do better. Engineers call it the Carnot efficiency. It has no room for skill or money: only two temperatures.' },
