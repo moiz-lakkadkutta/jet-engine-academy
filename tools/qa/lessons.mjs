@@ -77,6 +77,8 @@ export async function run(ARG = {}) {
   if (GJ.IN_GATE) job('golden journey', 'tools/qa/golden-journey.mjs', { browser: true });
   const built = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units || [];
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} built unit page (Stage)`, 'kit/lesson/test/stage-page.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} several steps to one answer, on your own`, 'kit/lesson/test/exam-stage.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} layout in small windows`, 'kit/lesson/test/layout.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} stored progress`, 'kit/lesson/test/progress.mjs', { browser: true, args: [name(d)] });
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
