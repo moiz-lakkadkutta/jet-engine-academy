@@ -29,10 +29,10 @@ try {
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem('jet-course-skills') || '{}').done?.['f2.watch'] === true), 'Watch finished by keys: f2.watch recorded');
   ok(!errors.length, 'no Watch page errors ' + errors.join('; '));
 
-  // Review, then the first Practise problem, by keys. The test notes each problem as it is drawn, to know its answer.
+  // Review, then the first Practise problem, by keys. The test notes the problems drawn and finds the one on screen, to know its answer.
   await page.goto(BASE + UNIT + 'index.html'); await page.waitForTimeout(400);
-  await page.evaluate(() => { for (const k of Object.values(JetSkills)) { const g = k.gen; k.gen = (...a) => (window.__p = g(...a)); } });
-  const answer = async () => { const t = await page.evaluate(() => { const p = window.__p; return p.expr || String(+(+p.ans).toPrecision(5)); }); await page.keyboard.type(t); await page.keyboard.press('Enter'); await page.waitForTimeout(250); };
+  await page.evaluate(() => { for (const k of Object.values(JetSkills)) { const g = k.gen; k.gen = (...a) => { const p = g(...a); (window.__ps = window.__ps || []).push(p); return p; }; } });
+  const answer = async () => { const t = await page.evaluate(() => { const flat = t => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(), on = flat(document.activeElement.closest('.mount').textContent), p = window.__ps.findLast(q => on.includes(flat(q.ctx))); return p.expr || String(+(+p.ans).toPrecision(5)); }); await page.keyboard.type(t); await page.keyboard.press('Enter'); await page.waitForTimeout(250); };
   ok(await tabTo(page, () => document.activeElement.matches('#check .mount button')), 'Tab reaches "Start the check"'); await page.keyboard.press('Enter'); await page.waitForTimeout(250);
   for (let i = 0; i < 3; i++) { ok(await tabTo(page, () => document.activeElement.matches('#check .mount input:not(:disabled)')), `Review ${i + 1}: Tab reaches the answer box`); await answer();
     ok(await tabTo(page, () => document.activeElement.matches('#check .mount .go:not([hidden])')), `Review ${i + 1}: right, and Tab reaches the way on`); await page.keyboard.press('Enter'); await page.waitForTimeout(250); }

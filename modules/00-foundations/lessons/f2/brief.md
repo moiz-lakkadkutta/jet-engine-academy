@@ -46,7 +46,7 @@ L2: find a rate from a curve and a total from a rate, by hand, with units and a 
 
 ## Review
 
-`f1.units`, `f1.solve`, `f1.factor`
+`f1.factor`, `f1.solve`, `f1.spin` (changed: the old `f1.units` asks the same as `f1.factor`; f2 needs rpm and tip speed)
 
 ## Personas
 
@@ -70,3 +70,11 @@ Core P1, P2, P4, P5, P6, plus:
 - `route.js`: the route out and home with the wind, for the Do.
 
 **New pics primitives:** none
+
+## Design changes made while building
+
+- **The chord** starts 5 min into the climb and reaches forward 15, 5, then 1 min: 1.313, 1.588, 1.698, tangent 1.725 kg/s. A lens then moves ten times closer (± 15 min, then ± 90 s): the bend is gone.
+- **The take-off flow** comes from two readings of an imagined perfect fuel log (20 s and 60 s), because a real gauge can't show 100 kg in 20,000. The narration and the simplifications say it is imagined.
+- **The slices** are 4, 12 and 60: 1,905, 1,795, 1,751 kg, against 1,740 kg exactly.
+- **Skills:** oil use in `f2.rate`, heat growth in `f2.chain`, 15 formulas in `f2.derive`.
+- **The Do** lists its facts in the text, so the problem can be worked out on paper before the model opens.

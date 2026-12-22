@@ -20,7 +20,8 @@ const RULES = [['text', 'font:18px var(--f-ui);stroke:none;paint-order:normal;fi
   ['.box', 'fill:var(--stage-raise,var(--tile));stroke:var(--tri-2,var(--ink-2));stroke-width:2'], ['.body', 'fill:var(--stage-raise,var(--tile));stroke:var(--tri-1,var(--ink));stroke-width:2;stroke-linejoin:round'], ['.ink', 'fill:var(--tri-1,var(--ink));stroke:none'],
   ['.lp-hi text,text.lp-hi', 'fill:var(--tri-a,var(--accent-text))']];
 const sc = (s, d) => s.split(',').map(x => `svg.f2p ${x},.pic svg.f2p ${x}`).join(',') + `{${d}}`;
-const STYLE = RULES.map(([s, d]) => sc(s, d)).join('') + J.revealCss('.f2p', 'f2swell')
+const STYLE = RULES.map(([s, d]) => sc(s, d)).join('') + '.item svg.f2p .body{fill:var(--surface)}'   /* on the light sheet of the source page the stage's dark fill would hide the drawing */
+  + J.revealCss('.f2p', 'f2swell')
   /* phone: a 440-wide picture renders at about 0.77 scale, so its labels grow to stay above 14 px on screen (DESIGN §13) */
   + '@media (max-width:600px){' + [['text', 21], ['text.mid', 21], ['text.big', 25]].map(([s, z]) => sc(s, `font-size:${z}px`)).join('') + '}'
   + '@media (max-width:600px){svg.f2p text.m,.pic svg.f2p text.m{font-size:20px}}';
@@ -46,7 +47,7 @@ const dial = o => { const { x, y, r } = o, at = (a, rr) => [x + rr * Math.sin(a 
   return `<circle cx="${x}" cy="${y}" r="${r}" class="box" style="stroke-width:4"/><circle cx="${x}" cy="${y}" r="${r - 6}" class="ax" style="opacity:.5"/>${minor}${lab}${o.bare ? '' : T(x, y + r * (o.low || .62), o.title, 'k', 'middle')}
   ${o.value == null ? '' : `<g class="nd ${o.cls || ''}" style="--a:${r1(ang(o, o.value))}deg;transform-origin:${x}px ${y}px"><path d="M${x - 4} ${y + 12}L${x - 1.5} ${r1(y - r + 20)}L${x + 1.5} ${r1(y - r + 20)}L${x + 4} ${y + 12}Z" class="ink"/></g><circle cx="${x}" cy="${y}" r="7" class="ink"/>`}`; };
 /* ESN 011's tank gauge (value: the share left, 0 to 1) */
-const TANK = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 1, major: [[0, '0'], [.5, '½', -26], [1, 'full', -8, 9]], minor: 4, low: .76, title: 'fuel left', value, cls });
+const TANK = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 1, major: [[0, '0'], [.5, '½', -26], [1, 'full', -32, 5]], minor: 4, low: .76, title: 'fuel left', value, cls });
 const DIALCSS = 'svg.f2p .nd{transform-box:view-box;transform:rotate(var(--a));transition:transform 1.8s cubic-bezier(.45,0,.2,1)}';
 /* a twin-engine airliner from the side, nose to the right, about 150 px long at s = 1; (x, y) its middle. o.fuel: the
    wing tank drawn in */

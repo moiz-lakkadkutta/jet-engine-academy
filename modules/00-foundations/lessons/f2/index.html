@@ -56,7 +56,7 @@
 </style>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
 <script src="../../../../kit/reference/reference.js"></script>
-<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js');</script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('modules/00-foundations/lessons/f1/skills.js');</script>
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
 <script src="calc.js"></script>
@@ -71,7 +71,7 @@
   <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
   <ol class="parts" id="parts"></ol>
 
-  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Three questions from f1, on your own: unit factors, turning a formula round, and checking units. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Three questions from f1, on your own: unit factors, turning a formula round, and tip speed from rpm. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
   <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 12 with the questions. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Two dials, one tank</a></div></section>
   <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 35 to 45 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: the last safe turn-back</h2><p class="why">When must the crew turn round to get home with their reserve? Predict first, then fly it on a live model. About 8 min.</p><div class="mount"></div></section>
@@ -113,6 +113,7 @@
     <h3>What is simplified here</h3>
     <ul>
       <li>The cruise flow is held constant. In a real flight it falls a little every hour, because the aircraft gets lighter as it burns fuel.</li>
+      <li>The fuel log in the Watch is imagined. A real gauge can’t show a hundredth of a kilogram. Real engines measure the flow directly, with a flow meter.</li>
       <li>The climb’s flow falls in a straight line. The course engine model gives a slightly bent one, and the total fuel agrees within 3 %.</li>
       <li>In the design task the way home is flown at cruise flow all the way. A real descent burns less, so the answer here is on the safe side.</li>
       <li>Real flight planning also covers an engine failure and a loss of cabin pressure, which can make the last safe point earlier.</li>
@@ -150,7 +151,7 @@
 <script>
 (function () {
   const P = window.JetPractice, SK = window.JetSkills, F = window.F2, PIC = window.F2P, f = window.LP.f;
-  const PRE = ['f1.units','f1.solve','f1.factor'], SKILLS = ['f2.rate','f2.slope','f2.area','f2.integ','f2.chain','f2.derive'];
+  const PRE = ['f1.factor','f1.solve','f1.spin'], SKILLS = ['f2.rate','f2.slope','f2.area','f2.integ','f2.chain','f2.derive'];
   const $ = s => document.querySelector(s);
   $('#lede').textContent = `ESN 011 leaves with ${f(F.A.FUEL)} kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total.`;
 

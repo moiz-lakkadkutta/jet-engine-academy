@@ -22,8 +22,12 @@ ok(await pg.locator('#gate .res').count() === 0, 'no results line before any ans
 ok(await pg.getAttribute('#watch a.btn', 'href') === 'watch.html', 'the Watch button opens watch.html');
 ok(/20,200/.test(await pg.textContent('#lede')), 'the hook line carries the computed fuel');
 
+// every skill the page names is loaded: a missing one stops the Review after the question before it
+const named = [...(await pg.content()).matchAll(/(?:PRE|SKILLS) = \[([^\]]*)\]/g)].flatMap(m => m[1].match(/[a-z]\d\.\w+/g));
+ok(named.length === 9 && !(await pg.evaluate(ids => ids.filter(id => !JetSkills[id]), named)).length, `all ${named.length} skills named on the page are loaded`);
+
 // Practise: the worked example does not count; the guided one, clean, does
-const rate = async () => { const t = await pg.innerText('#practise .mount'), M1 = n(t, /reads ([\d,]+) kg/), t1 = n(t, /kg at (\d+) min/), M2 = n(t, /min and ([\d,]+) kg/), t2 = n(t, /and [\d,]+ kg at (\d+) min/); return [M1 - M2, (t2 - t1) * 60, (M1 - M2) / ((t2 - t1) * 60)]; };
+const rate = async () => { const t = await pg.innerText('#practise .mount'), M1 = n(t, /reads ([\d,.]+) kg/), t1 = n(t, /kg at (\d+) min/), M2 = n(t, /min and ([\d,.]+) kg/), t2 = n(t, /and [\d,.]+ kg at (\d+) min/); return [M1 - M2, (t2 - t1) * 60, (M1 - M2) / ((t2 - t1) * 60)]; };
 await pg.click('#practise .mount button');
 await pg.locator('#practise .mount input').last().fill((await rate())[2].toPrecision(4)); await pg.locator('#practise button:has-text("Check")').last().click();
 let s = await pg.evaluate(() => JetPractice.skill('f2.rate'));
