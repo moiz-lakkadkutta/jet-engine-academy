@@ -1,9 +1,10 @@
-/* A named slip and the values it answers for: LP.nearestTrap.
+/* A named slip and the values it answers for: LP.nearestTrap, and the method text a unit may give (practice.js).
      node kit/lesson/test/slips.mjs [unit ...]     no browser
    1. a wide answer tolerance does not widen a slip: a slip answers for 20 % of its own value at most, never for the answer's whole tolerance
    2. every slip of every unit is still found at its own value, also typed to 4 and to 3 figures
    3. a slip marked { diff: true } (a small difference of two large numbers: 3-figure working can miss it by more than its own size) keeps the
       whole tolerance. DIFFS names the slips that need it, found by working every slip of the units again with each operation rounded to 3 figures
+   4. a problem's or a skill's own method text takes the place of the built-in line; without one the three built-in lines are as they were
    Last line: "slips: N passed, M failed". */
 import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { RUNTIME_SCRIPTS } from '../paths.mjs';
 const ROOT = new URL('../../../', import.meta.url).pathname, require = createRequire(import.meta.url), read = f => readFileSync(ROOT + f, 'utf8');
@@ -33,4 +34,12 @@ for (const u of units) { const ctx = world(u), { LP, JetSkills: S } = ctx, rnd =
   ok(n > 0 && !Object.keys(lost).length, `${u.unit}: every slip is found at its value, in full and to 4 and 3 figures (${n} slips; ${say(lost)})`);
   if (need) ok(small > 0 && kept === small, `${u.unit}: ${need[0]} is a small difference of large numbers, so it keeps the whole tolerance ({ diff: true }): ${kept} of ${small}`); }
 
+{ const src = read('kit/lesson/practice.js'), a = src.indexOf('const METHOD ='), b = src.indexOf('\nconst esc', a), ctx = vm.createContext({}); let f = {}; try { f = vm.runInContext(`${src.slice(a, b)}; ({ METHOD, how: typeof howLine === 'function' ? howLine : null, miss: typeof lineMiss === 'function' ? lineMiss : null })`, ctx); } catch (e) { ok(false, 'practice.js: the method lines can be read (' + e.message + ')'); }
+  const NOW = { solve: 'Method: write what you know as an equation, then do the same thing to both sides until the quantity asked for stands alone.', sub: 'Method: start from the definition, replace each symbol with what it equals, then simplify (cancel anything that appears above and below the line).', alg: 'Method: put in the definitions, then factorise or collect terms and simplify, one line at a time.' };
+  const MISS = { sub: 'Check it line by line on the scratch pad: write the definition, replace each symbol with what it equals, then simplify.', solve: 'Check it line by line on the scratch pad: write the first line, then do one thing to both sides at a time.' };
+  ok(!!f.how && !!f.miss, 'a problem or a skill can give its own method text (howLine, lineMiss)');
+  if (f.how && f.miss) { for (const m of ['solve', 'sub', 'alg', undefined, 'other']) { ok(f.how({ m }, {}) === (NOW[m] || NOW.solve), `no text of its own, m ${m}: today's method line`); ok(f.miss({ m }, {}) === (m === 'sub' ? MISS.sub : MISS.solve), `no text of its own, m ${m}: today's line after a miss`); }
+    ok(f.how({ m: 'sub', method: 'P' }, { method: 'S' }) === 'P' && f.how({ m: 'sub' }, { method: 'S' }) === 'S', "the problem's method text first, then the skill's");
+    ok(f.miss({ m: 'sub', methodMiss: 'P' }, { methodMiss: 'S' }) === 'P' && f.miss({ m: 'sub' }, { methodMiss: 'S' }) === 'S', "the problem's line after a miss first, then the skill's"); }
+  const rest = src.slice(0, a) + src.slice(b); ok(!/METHOD[.[]|Check it line by line/.test(rest), 'every place that shows a method line, or the line after a miss, takes it from howLine or lineMiss'); }
 console.log(`slips: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);

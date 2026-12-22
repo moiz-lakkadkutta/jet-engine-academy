@@ -18,6 +18,10 @@
 const LP = window.LP, SK = window.JetSkills;
 const KEY = 'jet-lessons-practice', GAPS = [1, 3, 10, 30, 60], NEED = 3, DAY = 864e5;
 const METHOD = { solve: 'Method: write what you know as an equation, then do the same thing to both sides until the quantity asked for stands alone.', sub: 'Method: start from the definition, replace each symbol with what it equals, then simplify (cancel anything that appears above and below the line).', alg: 'Method: put in the definitions, then factorise or collect terms and simplify, one line at a time.' };
+/* a unit's own text for a method these lines do not fit (differentiating, say): method, the whole line, and methodMiss, the line after a miss
+   that has no name. On the problem, or on the skill for all its problems. Give each method its own m: the line is shown when m is new to the learner */
+const howLine = (P, S) => P.method || S.method || METHOD[P.m] || METHOD.solve;
+const lineMiss = (P, S) => P.methodMiss || S.methodMiss || (P.m === 'sub' ? 'Check it line by line on the scratch pad: write the definition, replace each symbol with what it equals, then simplify.' : 'Check it line by line on the scratch pad: write the first line, then do one thing to both sides at a time.');
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: d }); };
 const now = () => Date.now() + (+(location.hash.match(/days=(-?\d+)/) || [])[1] || 0) * DAY;
@@ -120,7 +124,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   let ex = null; if (formula && stage === 0) for (let i = 0; i < 30; i++) { ex = fresh(S, id, {}, [P.variant]); if (!P.m || ex.m === P.m) break; }   // a different formula, worked by the same method (rearranging, or substituting)
   if (ex) { remember(id, ex.variant); if (ST.skills[id]) ST.skills[id].wx = ex.variant; }
   const restate = !!P.work?.[0] && P.ctx.includes(P.work[0]);   /* a first line that only repeats the question is no help: the method line instead */
-  const start = formula && stage < 2 && P.work ? `${stage > 0 && (opts.newKind || restate || (stage === 1 && P.m !== (ST.skills[id] || {}).wm)) ? `<p class="how">${METHOD[P.m] || METHOD.solve}</p>` : ''}${restate ? '' : `<p class="start">Start from: ${P.work[0]}</p>`}` : '';   /* the method line whenever the method is new to the learner here */
+  const start = formula && stage < 2 && P.work ? `${stage > 0 && (opts.newKind || restate || (stage === 1 && P.m !== (ST.skills[id] || {}).wm)) ? `<p class="how">${howLine(P, S)}</p>` : ''}${restate ? '' : `<p class="start">Start from: ${P.work[0]}</p>`}` : '';   /* the method line whenever the method is new to the learner here */
   const fl = 'first step shown';   /* the label never promises a line that is not there */
   const nf = x => x.replace(/[^A-Za-z0-9θα-ωΔ₀-₉²³=+\-−×÷/*^()√]/g, '').replace(/and/g, '');   /* formulas only: words, spaces and punctuation out */
   const given = formula && stage < 2 && !restate && P.work ? P.work[0].split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
@@ -129,7 +133,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.innerHTML = `<div class="item${keyOnly && n > 1 ? ' many' : ''}">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
-    ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${METHOD[ex.m] || METHOD.solve}</p></div><p class="kick">Your turn</p>` : ''}
+    ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
     <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
@@ -286,7 +290,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (seg) return say(`<strong>Brackets are missing: put ${esc(seg)} in brackets.</strong> The rest is right. Not counted as wrong.`, false);
     if (t && /^Brackets:/.test(t[1])) return say(`<strong>${t[1]}</strong> Not counted as wrong: add the brackets and check again.`, false);   /* notation, like the other bracket nudges */
     const fk = 'F|' + LP.normFormula(src).replace(/[−–]/g, '-').replace(/[\s*]/g, '').toLowerCase(); if (st.lastWrong === fk) return say(`<strong>Same formula as before.</strong> ${st.lastWhy || ''} Not counted again: change it, then check.`, true); st.lastWrong = fk; st.lastWhy = t ? t[1] : '';
-    wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : P.m === 'sub' ? 'Check it line by line on the scratch pad: write the definition, replace each symbol with what it equals, then simplify.' : 'Check it line by line on the scratch pad: write the first line, then do one thing to both sides at a time.');
+    wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : lineMiss(P, S));
   };
   else if (solo) $('form.final').onsubmit = e => {
     e.preventDefault();
