@@ -13,7 +13,7 @@ P.formula = svg(460, 208, `A worked example. The gas gets ${f(E.tr, 1)} times as
   ${at(1, `${tx(2, 26, `temperature × ${f(E.tr, 1)}`, 'k')}${tx(458, 26, `${f(E.cp)} × ln ${f(E.tr, 1)} = ${f(E.a)}`, '', 'end')}${rect(2, 38, E.a * kE, 18, 'ink')}`)}
   ${at(4, `${tx(2, 94, `pressure × ${f(E.pr, 1)}`, 'k')}${tx(458, 94, `${f(E.R)} × ln ${f(E.pr, 1)} = ${f(E.b)}`, '', 'end')}${rect(2, 106, E.b * kE, 18, 'ink2')}`)}
   ${at(6, `${tx(2, 164, 'left over', 'k')}${tx(458, 164, `${f(E.a)} − ${f(E.b)} = ${f(E.v)}`, 'b', 'end')}${rect(2 + E.b * kE, 176, E.v * kE, 18, 'xtra')}`)}`,
-  { css: '.xtra{fill:url(#t2-hat);stroke:var(--tri-1,var(--ink));stroke-width:2.5}' });
+  { css: '.xtra{stroke:var(--tri-1,var(--ink));stroke-width:2.5}' });
 
 /* SQUEEZE. 0: one kilogram goes through the fan, the same air in less room. 2: warming, a bar up. 3: squeezing, a bar
    down. 4: in a perfect fan they are equal (the dashed line). 5: a real fan warms the air more. 6: the extra is entropy
@@ -25,7 +25,7 @@ P.squeeze = svg(460, 208, 'One kilogram of air passes through a fan. Warming rai
   ${at(4, '<path d="M228 48H300" class="dash"/>')}
   ${at(5, rect(238, 22, 52, 24, 'xtra'))}
   ${at(6, `${rect(404, 88, 44, 24, 'xtra')}${tx(458, 76, 'made', 'b', 'end')}`)}`,
-  { css: '.xtra{fill:url(#t2-hat);stroke:var(--tri-1,var(--ink));stroke-width:2.5}' + '@media(max-width:600px){main:has(.pic:not([hidden]) svg[aria-label^="One kilogram of air passes"]) .board :is(#eq,#ghosts){font-size:21px!important}}' });
+  { css: '.xtra{stroke:var(--tri-1,var(--ink));stroke-width:2.5}' + '@media(max-width:600px){main:has(.pic:not([hidden]) svg[aria-label^="One kilogram of air passes"]) .board :is(#eq,#ghosts){font-size:21px!important}}' });
 
 /* FAN. The air's temperatures in and out, the pressure ratio, and the unknown. */
 P.fan = svg(460, 208, `ESN 011’s fan at take-off: air in at ${f(T.T1, 2)} kelvin, out at ${f(T.T2, 2)} kelvin with ${f(T.FPR, 2)} times the pressure. The entropy made in each kilogram is the unknown.`, at(0, `

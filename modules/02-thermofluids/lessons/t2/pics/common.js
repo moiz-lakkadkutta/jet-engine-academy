@@ -27,6 +27,10 @@ const at = (n, h) => `<g data-at="${n}">${h}</g>`;
 const arrow = (x1, y1, x2, y2, cls = 'ln') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" marker-end="url(#t2-ah)"/>`;
 const dots = pts => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" class="dot"/>`).join('');
 const rect = (x, y, w, h, cls, ex = '') => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" class="${cls}"${ex}/>`;
-const svg = (w, h, label, body, o = {}) => `<svg class="t2" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROWM('t2-ah')}<pattern id="t2-hat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" style="stroke:var(--tri-2,var(--ink-2));stroke-width:3"/></pattern>${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect width="${w}" height="${h}" fill="none"/>${body}</svg>`;
+/* every drawing names its own arrow and hatching (t2-ah1, t2-hat1, …): the built page holds several at once, and an id may stand only once.
+   A shared <style> must not name them, so .xtra gets its hatching here */
+let drawn = 0;
+const own = s => { const n = ++drawn, body = s.replace(/class="xtra"/g, 'class="xtra" style="fill:url(#t2-hat)"'); return body.replace(/\bt2-(ah|hat)\b/g, `t2-$1${n}`); };
+const svg = (w, h, label, body, o = {}) => own(`<svg class="t2" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROWM('t2-ah')}<pattern id="t2-hat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" style="stroke:var(--tri-2,var(--ink-2));stroke-width:3"/></pattern>${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect width="${w}" height="${h}" fill="none"/>${body}</svg>`);
 Object.assign(P, { ANS, boardAns, tx, at, arrow, dots, rect, svg });
 })();
