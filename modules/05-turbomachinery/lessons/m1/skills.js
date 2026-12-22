@@ -596,4 +596,25 @@ S['m1.exam'] = {
 for (const id of ['m1.pr', 'm1.inv', 'm1.exam']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
 
 K.add(S);
+/* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the
+   problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
+   a free note and a named slip always come first. */
+const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
+const soft = (vs, ans, tol) => [...new Set(vs.flatMap(v => [v, f(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
+const WAYS = {
+  'm1.pr': (g, p) => { const ex = g[g.length - 1], c = g[g.length - 2], eta = g[g.length - 3], meas = p.variant === 'm1.pr:1', ep = p.variant === 'm1.pr:2', T = meas ? g[0] : g[1], d = f(meas ? g[1] - g[0] : g[0] * 1000 / c), end = v => ep ? g[2] * f(v) : v, T2 = f(T + eta * d);
+    return [f(1 + eta * d / T), 1 + eta * d / T, f(T2 / T), T2 / T, 1 + f(eta * d) / T, 1 + f(eta * d / T)].map(b => end(Math.pow(b, ex))); },
+  'm1.inv:1': ([P, T, eta, c, ex]) => { const t = f(Math.pow(P, 1 / ex)), i = f(T * (t - 1)); return [c * f(i / eta) / 1000, c * f((f(T * t) - T) / eta) / 1000, f(c * i / 1000) / eta]; }
+};
+/* the exam: one chain, a value for every box */
+const at = x => deg(Math.atan(x)), H = Math.hypot;
+const BOXES = {
+  'm1.exam:0': ([D, N, C, m, V1, P, eta, T, lam, c, ex]) => { const u = f(PI * D * N / 60), t = f(T * (f(Math.pow(P, 1 / ex)) - 1) / eta), h = f(c * t / 1000), dV = f(h * 1000 / (lam * u)), v = f(V1 + dV), a = f(H(C, u - V1)), b = f(H(C, u - v));
+    return [u, t, h, m * h / 1000, dV, v, at((u - V1) / C), at((u - v) / C), at(v / C), H(C, V1) / H(C, v), a, b, b / a]; },
+  'm1.exam:1': ([D, N, C, m, p1, T, V1, P, eta, lam, sol, c, ex]) => { const Ts = f(T - (C * C + V1 * V1) / (2 * c)), rho = f(p1 * 1000 / (f(c / ex) * Ts)), u = f(PI * D * N / 60), w = f(c * T * (f(Math.pow(P, 1 / ex)) - 1) / eta / 1000), v = f(V1 + w * 1000 / (lam * u)), a = f(H(C, u - V1)), b = f(H(C, u - v));
+    return [Ts, rho, m / (rho * C * PI * D) * 1000, u, w, v, 1 - (V1 + v) / (2 * u), a, b, (v - V1) / (2 * a * (b / a - 0.4)), 1 - b / a + (v - V1) / (2 * sol * a)]; }
+};
+{ const s = window.JetSkills['m1.exam'], gen = s.gen; s.gen = (r, o) => { const p = gen(r, o), n = p.steps.length - 1; BOXES[p.variant](p.givens.map(g => g[1])).forEach((v, i) => { const st = p.steps[i];
+  if (i === n) p.traps = [...p.traps, ...soft([v], p.ans, p.tol)]; else if (st.key) { const tr = st.traps || [], e = 10 ** (Math.floor(Math.log10(Math.abs(st.v))) - 2); st.traps = [...tr, ...soft([v], st.v, st.tol || (st.unit === '°' ? 0.2 : Math.abs(st.v) * 0.01)).filter(([x]) => !tr.some(([t]) => Math.abs(t - x) < e))]; } }); return p; }; }   // not where a slip in that box reads the same to 3 figures (check-m1c.mjs, M1C-03)
+for (const id of new Set(Object.keys(WAYS).map(v => v.split(':')[0]))) { const s = window.JetSkills[id], gen = s.gen; s.gen = (r, o) => { const p = gen(r, o), way = WAYS[p.variant] || WAYS[id]; if (way) p.traps = [...p.traps, ...soft(way(p.givens.map(g => g[1]), p), p.ans, p.tol)]; return p; }; }
 })();
