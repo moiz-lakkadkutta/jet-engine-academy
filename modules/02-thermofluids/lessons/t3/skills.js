@@ -1,121 +1,230 @@
-/* Jet Engine Academy · unit t3 skills (plan v2 §3). SKELETON (tools/new-unit.mjs, 2026-12-22): each generator below is a
-   placeholder that passes the checks; replace it with the skill's own problems on many machines (rule 7).
+/* Jet Engine Academy · unit t3 skills (plan v2 §3): the ideal gas law and gas properties.
    Loaded after the runtime, kit/lesson/skills-runtime.js, which documents the problem format and the rules.
-   Skill ids are frozen once merged: a renamed id needs an entry in the migration map. */
+   Skill ids are frozen once learners have progress on them: a renamed id needs an entry in the migration map.
+   Almost every answer is a product or a ratio, so values kept to 3 figures on the way still pass: test/routes.mjs draws thousands of
+   problems and tries every taught route. fair() redraws a problem where a named mistake would land on, or near, a right value.
+   Real-gas error: closed vessels stay at or below 2 MPa absolute (nitrogen within 0.5 %, helium within 1 %, NIST WebBook; air within
+   0.6 %, Perry). test/referee.mjs holds the figures the sense lines quote. */
 (function () {
 'use strict';
-const K = window.JetSkillsRT;
-const { sig, span, cycle, rel } = K;
-const S = {};
+const K = window.JetSkillsRT, { cp, sig, span, cycle } = K;
+const S = {}, RG = K.LP.ref('const.R'), K0 = 273.15, PA = 101.3, JK = 'J/(kg·K)';
+const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+const rnd = (v, d) => +(Math.round(v / d) * d).toFixed(6), n5 = v => sig(v, 5);
+const s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2), r3 = v => +v.toPrecision(3);
+const tl = (v, p = 0.01) => Math.max(Math.abs(v) * p, s3(v) * 1.001);
+/* a named mistake inside 1.5 tolerances of a right value, typed in full or to 3 figures: draw again */
+const fair = make => { for (let i = 0; i < 500; i++) { const p = make(), hit = (v, tol, T) => (T || []).some(([t]) => Math.min(Math.abs(t - v), Math.abs(r3(t) - v)) <= 1.55 * tol);
+  if (!hit(p.ans, p.tol, p.traps) && !p.steps.some(s => hit(s.v, s.tol, s.traps))) return p; } throw new Error('t3 skills: no fair draw'); };
+const KEEP = 'Keep 4 figures in every step, and round only the answer to 3.';
+const CELS = 'That used °C. The gas law needs kelvin: add 273.15 first.', GAUGE = 'That used the gauge reading. A gauge reads only the part above the outside air: add the outside pressure first.';
+const KPA = 'The pressure is in kPa. Multiply by 1,000 for Pa.', WRONGR = 'That used air’s gas constant. This gas has its own R, given in the problem.';
+/* steps every vessel problem shares */
+const kelvin = (c, label = 'Temperature in kelvin') => ({ label, show: `${sig(c)} °C + 273.15`, v: c + K0, unit: 'K', tol: 0.51, traps: [[c, CELS]] });
+const absP = (g, label = 'Pressure from empty space') => ({ label, show: `${sig(g)} kPa + ${PA} kPa`, v: g + PA, unit: 'kPa', tol: tl(g + PA, 0.006), traps: [[g, GAUGE], [g - PA, 'The gauge leaves the outside pressure out: add it.']] });
 
 S['t3.mass'] = {
-  title: "Count the gas in a space", unit: 't3',
-  /* placeholder generator (mass = mass flow × time); replace with this skill's own problems */
-  gen(r) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t;
-    return { ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-      givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-      steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-      ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-      traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-      hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
-      sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' };
+  title: 'Count the gas in a space', unit: 't3',
+  intro: `Every problem here uses pV = mRT, so m = pV ÷ (RT). Three habits save you. Pressure in Pa, counted from empty space: a gauge reading needs the outside pressure added. Temperature in kelvin. Volume in cubic metres: 1,000 litres make 1 m³. ${KEEP}`,
+  gen(r, o) { const k = pv('t3.mass', ['tank', 'cabin', 'airship', 'bottle', 'tyre'], o); return fair(() => S['t3.mass'].make(r, k)); },
+  make(r, k) {
+    const he = k === 'airship', n2 = k === 'bottle', Rg = he ? 2077 : n2 ? 296.8 : RG, gas = he ? 'helium' : n2 ? 'nitrogen' : 'air', gauge = !he && k !== 'cabin';
+    const V = { tank: () => span(r, 0.15, 0.5, 0.01), cabin: () => span(r, 150, 900, 10), airship: () => span(r, 5000, 8200, 100), bottle: () => span(r, 0.02, 0.05, 0.001), tyre: () => span(r, 28, 45, 1) }[k]();
+    const p = { tank: () => span(r, 600, 1000, 10), cabin: () => span(r, 75, 82, 0.5), airship: () => span(r, 98, 102, 0.5), bottle: () => span(r, 1200, 1850, 10), tyre: () => span(r, 210, 260, 5) }[k]();
+    const c = k === 'cabin' ? span(r, 20, 25, 0.5) : span(r, 8, 32, 1), Vm = k === 'tyre' ? V / 1000 : V, P = gauge ? p + PA : p, T = c + K0, m = P * 1000 * Vm / (Rg * T), Rt = `For ${gas}, R = ${n5(Rg)} ${JK}`;
+    const ctx = { tank: `A workshop’s air tank has a volume of ${sig(V)} m³. Its gauge reads ${sig(p)} kPa above the outside air, which is at ${PA} kPa. The air inside is at ${sig(c)} °C. How many kilograms of air are in the tank? ${Rt}.`,
+      cabin: `An airliner’s cabin holds ${sig(V)} m³ of air. In flight the pressure in the cabin is ${sig(p)} kPa, counted from empty space, and the air is at ${sig(c)} °C. How many kilograms of air are in the cabin? ${Rt}.`,
+      airship: `An airship holds ${sig(V)} m³ of helium at ${sig(p)} kPa, counted from empty space, and ${sig(c)} °C. How many kilograms of helium is that? ${Rt}.`,
+      bottle: `A mechanic wheels out a nitrogen bottle of ${sig(V)} m³ to fill aircraft tyres. It is partly used: its gauge reads ${sig(p)} kPa above the outside air, which is at ${PA} kPa. The bottle is at ${sig(c)} °C. How many kilograms of nitrogen are left in it? ${Rt}.`,
+      tyre: `A car tyre holds ${sig(V)} litres of air. Its gauge reads ${sig(p)} kPa above the outside air, which is at ${PA} kPa. The air inside is at ${sig(c)} °C. How many kilograms of air are in the tyre? ${Rt}.` }[k];
+    const sense = { tank: 'About 1 to 7 kg. A cubic metre of outside air is about 1.2 kg, and this air is squeezed 7 to 11 times.',
+      cabin: 'About 130 to 880 kg. The air in a big cabin weighs as much as a small car.',
+      airship: 'About 770 to 1,440 kg. Air in the same space would weigh about 7 times as much: that difference is the lift.',
+      bottle: 'About 0.28 to 1.2 kg. Real nitrogen at these pressures is within about 0.6 % of the gas law.',
+      tyre: 'About 0.09 to 0.2 kg. The air in a car tyre weighs about as much as an apple.' }[k];
+    return { ctx, givens: [[k === 'tyre' ? 'volume, litres' : 'volume V', V, k === 'tyre' ? 'L' : 'm³'], [gauge ? 'gauge' : 'pressure p', p, 'kPa'], ...(gauge ? [['outside', PA, 'kPa']] : []), ['temperature', c, '°C'], ['R', Rg, JK]],
+      steps: [...(gauge ? [absP(p)] : []), kelvin(c), { label: 'Mass', show: `m = pV ÷ (RT) = ${sig(P)} × 1,000 Pa × ${sig(Vm)} m³ ÷ (${n5(Rg)} × ${n5(T)} K)`, v: m, unit: 'kg', tol: tl(m) }],
+      ask: 'Mass m', ans: m, unit: 'kg', tol: tl(m), multi: true,
+      traps: [[P * 1000 * Vm / (Rg * c), CELS], [m / 1000, KPA], ...(gauge ? [[p * 1000 * Vm / (Rg * T), GAUGE]] : []), ...(he ? [[m * Rg / RG, WRONGR]] : []), ...(k === 'tyre' ? [[m * 1000, 'The volume is in litres. Divide by 1,000 for cubic metres.']] : []), [1 / m, 'Turned over: m = pV ÷ (RT).']],
+      hints: [`m = pV ÷ (RT), with p in Pa, T in kelvin${k === 'tyre' ? ' and V in cubic metres' : ''}.`, gauge ? 'Add the outside pressure to the gauge reading first.' : 'This pressure is already counted from empty space: only change kPa into Pa.'], sense };
   }
 };
 
 S['t3.state'] = {
-  title: "The same gas in a new state", unit: 't3',
-  /* placeholder generator (mass = mass flow × time); replace with this skill's own problems */
-  gen(r) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t;
-    return { ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-      givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-      steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-      ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-      traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-      hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
-      sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' };
+  title: 'The same gas in a new state', unit: 't3',
+  intro: `If no gas gets in or out, m and R stay the same, so pV ÷ T stays the same: p₁V₁ ÷ T₁ = p₂V₂ ÷ T₂. Leave out what does not change. In a rigid tank V stays the same, so p₂ = p₁ × T₂ ÷ T₁. At one temperature, V₂ = V₁ × p₁ ÷ p₂. Pressures from empty space, temperatures in kelvin. ${KEEP}`,
+  gen(r, o) { const k = pv('t3.state', ['bag', 'balloon', 'cold', 'sun', 'brakes'], o); return fair(() => S['t3.state'].make(r, k)); },
+  make(r, k) {
+    const UP = 'The ratio is upside down.';
+    if (k === 'bag') {
+      const V = span(r, 0.6, 1.4, 0.05), a = span(r, 98, 102, 0.5), b = span(r, 75, 82, 0.5), v = V * a / b, q = a / b;
+      return { ctx: `A soft, sealed bag holds ${sig(V)} litres of air on the ground, where the pressure is ${sig(a)} kPa. In flight the cabin’s pressure falls to ${sig(b)} kPa. The bag stays loose, so the air inside has the same pressure as the cabin, and it stays at the same temperature. What is its volume now, in litres?`,
+        givens: [['volume V₁', V, 'L'], ['p₁, ground', a, 'kPa'], ['p₂, cabin', b, 'kPa']],
+        steps: [{ label: 'Pressure ratio', show: `p₁ ÷ p₂ = ${sig(a)} ÷ ${sig(b)}`, v: q, unit: '', tol: tl(q, 0.006), traps: [[1 / q, `${UP} The pressure falls, so the volume must grow.`]] }, { label: 'New volume', show: `V₂ = V₁ × p₁ ÷ p₂ = ${sig(V)} L × ${sig(q)}`, v, unit: 'L', tol: tl(v) }],
+        ask: 'Volume V₂', ans: v, unit: 'L', tol: tl(v), traps: [[V / q, `${UP} Lower pressure outside lets the air take more room.`], [v - V, 'That is the growth. The question asks for the new volume.'], [V, 'The pressure changed, so the volume must change too.']],
+        hints: ['m, R and T stay the same, so pV stays the same: p₁V₁ = p₂V₂.', 'V₂ = V₁ × p₁ ÷ p₂. The litres can stay: it is a ratio.'], sense: 'About 0.7 to 1.9 litres: 1.2 to 1.4 times as much room. The air is the same.' };
+    }
+    if (k === 'balloon') {
+      const V = span(r, 2, 5, 0.1), a = span(r, 98, 102, 0.5), b = span(r, 6, 20, 0.5), c1 = span(r, 8, 28, 1), c2 = span(r, -58, -50, 1), A = c1 + K0, B = c2 + K0, v = V * a / b * B / A;
+      return { ctx: `A weather balloon is let go with ${sig(V)} m³ of helium in it, at ${sig(a)} kPa and ${sig(c1)} °C. High up, the pressure is ${sig(b)} kPa and the helium is at ${sig(c2)} °C. The balloon’s skin is soft: take the pressure inside as equal to the pressure outside. What is its volume there?`,
+        givens: [['volume V₁', V, 'm³'], ['p₁', a, 'kPa'], ['T₁', c1, '°C'], ['p₂', b, 'kPa'], ['T₂', c2, '°C']],
+        steps: [kelvin(c1, 'T₁ in kelvin'), { ...kelvin(c2, 'T₂ in kelvin'), traps: [[c2, CELS], [K0 - c2, 'The temperature is below zero: −' + -c2 + ' + 273.15.']] }, { label: 'New volume', show: `V₂ = V₁ × (p₁ ÷ p₂) × (T₂ ÷ T₁) = ${sig(V)} × (${sig(a)} ÷ ${sig(b)}) × (${n5(B)} ÷ ${n5(A)})`, v, unit: 'm³', tol: tl(v) }],
+        ask: 'Volume V₂', ans: v, unit: 'm³', tol: tl(v), multi: true,
+        traps: [[V * a / b, 'You left out the cold. Colder gas takes less room: multiply by T₂ ÷ T₁.'], [V * a / b * A / B, 'The temperature ratio is upside down. Colder gas takes less room.'], [V * b / a * B / A, 'The pressure ratio is upside down. Lower pressure lets the gas take more room.'], [Math.abs(V * a / b * c2 / c1), CELS]],
+        hints: ['p₁V₁ ÷ T₁ = p₂V₂ ÷ T₂, with kelvin.', 'V₂ = V₁ × (p₁ ÷ p₂) × (T₂ ÷ T₁).'], sense: 'About 7 to 70 m³. The falling pressure wins over the cold by far, so balloons swell until they burst.' };
+    }
+    if (k === 'brakes') {
+      const V = span(r, 0.1, 0.4, 0.01), g = span(r, 1300, 1500, 10), c1 = span(r, 10, 30, 1), c2 = c1 + span(r, 60, 90, 1), Rg = 296.8, A = c1 + K0, B = c2 + K0, P = g + PA, m = P * 1000 * V / (Rg * A), P2 = P * B / A, g2 = P2 - PA, m2 = P * 1000 * V / (Rg * B), v = m - m2;
+      return { ctx: `An airliner’s main tyre holds ${sig(V)} m³ of nitrogen (R = ${sig(Rg)} ${JK}). At ${sig(c1)} °C its gauge reads ${sig(g)} kPa above the outside air, which is at ${PA} kPa. After hard braking the nitrogen is at ${sig(c2)} °C; the tyre keeps its volume. Someone then wrongly lets nitrogen out of the hot tyre until the gauge reads ${sig(g)} kPa again, still at ${sig(c2)} °C. How many kilograms of nitrogen were let out?`,
+        givens: [['volume V', V, 'm³'], ['gauge', g, 'kPa'], ['outside', PA, 'kPa'], ['cold', c1, '°C'], ['hot', c2, '°C'], ['R', Rg, JK]],
+        steps: [{ label: 'Mass in the cold tyre', show: `m₁ = pV ÷ (RT₁) = ${sig(P)} × 1,000 × ${sig(V)} ÷ (${sig(Rg)} × ${n5(A)})`, v: m, unit: 'kg', tol: tl(m, 0.006), traps: [[g * 1000 * V / (Rg * A), GAUGE], [P * 1000 * V / (Rg * c1), CELS], [m / 1000, KPA]] },
+          { label: 'Gauge reading when hot', show: `${sig(P)} × ${n5(B)} ÷ ${n5(A)} − ${PA}`, v: g2, unit: 'kPa', tol: tl(g2, 0.006), traps: [[P2, 'That is counted from empty space. The gauge shows it minus the outside pressure.'], [g * B / A, 'The ratio works only with pressure from empty space: add the outside pressure, multiply, then take it off again.']] },
+          { label: 'Mass left', show: `m₂ = ${sig(P)} × 1,000 × ${sig(V)} ÷ (${sig(Rg)} × ${n5(B)})`, v: m2, unit: 'kg', tol: tl(m2, 0.006), traps: [[m, 'That is the mass before. The nitrogen is hotter now, so less of it fills the tyre at this pressure.']] },
+          { label: 'Mass let out', show: `m₁ − m₂ = ${n5(m)} − ${n5(m2)}`, v, unit: 'kg', tol: tl(v, 0.03) }],
+        ask: 'Mass let out', ans: v, unit: 'kg', tol: tl(v, 0.03), multi: true,
+        traps: [[m2, 'That is the mass left in the tyre. Subtract it from the mass at the start.'], [m, 'That is the mass at the start. How much is left when the gauge is back?'], [m * (B / A - 1), 'That compares with the hot mass. The tyre started with m₁ and ended with m₁ × T₁ ÷ T₂.']],
+        hints: ['Find the mass twice with m = pV ÷ (RT): cold, and hot at the same gauge reading.', 'Same pressure and volume, but hotter: m₂ = m₁ × T₁ ÷ T₂.'], sense: 'About 0.2 to 1.7 kg, a sixth to a quarter of the gas. Once cold, that tyre is far too soft. So crews set the pressure cold.' };
+    }
+    const cold = k === 'cold', g = cold ? span(r, 220, 260, 5) : span(r, 600, 900, 10), c1 = span(r, 18, 28, 1);
+    if (cold) {
+      const c2 = span(r, -20, -4, 1), A = c1 + K0, B = c2 + K0, P = g + PA, P2 = P * B / A, v = P2 - PA;
+      return { ctx: `A car’s tyres are filled in a warm garage at ${sig(c1)} °C, to a gauge reading of ${sig(g)} kPa above the outside air (${PA} kPa). The car then stands outside all night at ${sig(c2)} °C. The tyres keep their volume and lose no air. What does the gauge read in the morning?`,
+        givens: [['gauge', g, 'kPa'], ['outside', PA, 'kPa'], ['garage', c1, '°C'], ['night', c2, '°C']],
+        steps: [absP(g, 'p₁ from empty space'), { label: 'p₂ from empty space', show: `p₂ = p₁ × T₂ ÷ T₁ = ${sig(P)} × ${n5(B)} ÷ ${n5(A)}`, v: P2, unit: 'kPa', tol: tl(P2, 0.008), traps: [[P * A / B, `${UP} Colder gas pushes less.`], [g * B / A, GAUGE]] }, { label: 'Gauge reading', show: `${sig(P2)} − ${PA}`, v, unit: 'kPa', tol: tl(v, 0.013) }],
+        ask: 'Gauge reading', ans: v, unit: 'kPa', tol: tl(v, 0.013), multi: true,
+        traps: [[P2, 'That is counted from empty space. A gauge shows it minus the outside pressure.'], [g * B / A, 'The ratio works only with pressure from empty space: add the outside pressure, multiply, then take it off again.'], [P * A / B - PA, `${UP} Colder gas pushes less.`], [g, 'The volume stays the same, but the air is colder, so its pressure falls.']],
+        hints: ['Same volume, same mass: p₂ = p₁ × T₂ ÷ T₁, from empty space and in kelvin.', 'Add the outside pressure, multiply, and take it off again.'], sense: 'About 160 to 240 kPa: a loss of roughly 10 kPa for each 8 to 10 degrees. No air escaped.' };
+    }
+    const v0 = span(r, 1.06, 1.16, 0.005), A = c1 + K0, P = g + PA, lim = rnd(P * v0 - PA, 5), P2 = lim + PA, B = A * P2 / P, v = B - K0;
+    return { ctx: `A sealed steel air tank stands in the sun. At ${sig(c1)} °C its gauge reads ${sig(g)} kPa above the outside air (${PA} kPa). Its safety valve opens when the gauge reads ${sig(lim)} kPa. The tank keeps its volume. At what air temperature, in °C, does the valve open?`,
+      givens: [['temperature now', c1, '°C'], ['gauge now', g, 'kPa'], ['valve opens at', lim, 'kPa'], ['outside', PA, 'kPa']],
+      steps: [kelvin(c1, 'T₁ in kelvin'), { label: 'Pressure ratio', show: `p₂ ÷ p₁ = (${sig(lim)} + ${PA}) ÷ (${sig(g)} + ${PA})`, v: P2 / P, unit: '', tol: 0.0076, traps: [[P / P2, UP], [lim / g, GAUGE]].filter(([t]) => Math.abs(t - P2 / P) > 0.0118) }, { label: 'Temperature', show: `${n5(A)} K × ${sig(P2 / P)} − 273.15`, v, unit: '°C', tol: 2.2 }],
+      ask: 'Temperature', ans: v, unit: '°C', tol: 2.2, multi: true,
+      traps: [[B, 'That is in kelvin. The question asks for °C.'], [c1 * P2 / P, CELS], [B - A, 'That is the rise. Add it to the temperature now.'], [A * lim / g - K0, GAUGE]],
+      hints: ['Same volume, same mass: T₂ = T₁ × p₂ ÷ p₁, from empty space and in kelvin.', 'Add the outside pressure to both gauge readings.'], sense: 'About 34 to 77 °C. Dark steel in strong sun can get that hot, and this is one reason tanks have safety valves.' };
   }
 };
 
 S['t3.rho'] = {
-  title: "Density from pressure and temperature", unit: 't3',
-  /* placeholder generator (mass = mass flow × time); replace with this skill's own problems */
-  gen(r) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t;
-    return { ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-      givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-      steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-      ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-      traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-      hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
-      sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' };
+  title: 'Density from pressure and temperature', unit: 't3',
+  intro: `Density is the mass in one cubic metre: ρ = p ÷ (RT), with p in Pa and T in kelvin. To compare two places, use ratios: more pressure packs the gas, and more heat spreads it. ${KEEP}`,
+  gen(r, o) { const k = pv('t3.rho', ['cruise', 'hot', 'exit', 'helium', 'two'], o); return fair(() => S['t3.rho'].make(r, k)); },
+  make(r, k) {
+    const isa = h => { const T = 288.15 - 0.0065 * h; return [T, 101.325 * (T / 288.15) ** (9.80665 / (0.0065 * RG))]; };
+    if (k === 'two') {
+      const h1 = span(r, 300, 1500, 100), h2 = span(r, 5000, 10000, 100), [Ta, pa] = isa(h1), [Tb, pb] = isa(h2), T1 = rnd(Ta, 0.1), T2 = rnd(Tb, 0.1), p1 = rnd(pa, 0.1), p2 = rnd(pb, 0.1), wind = span(r, 12, 45, 1), a = p2 / p1, b = T1 / T2, v = a * b;
+      return { ctx: `A pilot reads the outside air at two heights. At ${sig(h1)} m: ${sig(p1)} kPa and ${sig(T1)} K. At ${sig(h2)} m: ${sig(p2)} kPa and ${sig(T2)} K, with a wind of ${sig(wind)} m/s. How dense is the air at the top, as a share of the air at the bottom? Give a decimal: 0.5 means half as dense.`,
+        givens: [['p, bottom', p1, 'kPa'], ['T, bottom', T1, 'K'], ['p, top', p2, 'kPa'], ['T, top', T2, 'K'], ['wind', wind, 'm/s']],
+        steps: [{ label: 'Pressure’s share', show: `p top ÷ p bottom = ${sig(p2)} ÷ ${sig(p1)}`, v: a, unit: '', tol: tl(a, 0.006), traps: [[1 / a, 'Top over bottom: the share is below 1.']] }, { label: 'The cold’s share', show: `T bottom ÷ T top = ${sig(T1)} ÷ ${sig(T2)}`, v: b, unit: '', tol: tl(b, 0.006), traps: [[1 / b, 'Colder air is denser at equal pressure, so this one is above 1: turn it over.']] }, { label: 'Density, top ÷ bottom', show: `${sig(a)} × ${sig(b)}`, v, unit: '', tol: tl(v) }],
+        ask: 'Density ratio', ans: v, unit: '', tol: tl(v), multi: true,
+        traps: [[b, 'That is what the cold alone would do. Colder air is denser only if the pressure holds, and here it fell.'], [a, 'That is the pressure’s part. The cold packs the air a little: multiply by T bottom ÷ T top.'], [a / b, 'The temperature ratio is upside down: cold makes the air denser.'], [1 / v, 'That is bottom ÷ top. The question asks for top ÷ bottom.']],
+        hints: ['ρ = p ÷ (RT). R is the same at both heights, so it cancels.', 'Density ratio = pressure ratio × temperature ratio turned over. The wind plays no part.'], sense: 'About 0.35 to 0.7. It is colder at the top, yet the air is thinner: the fall in pressure wins.' };
+    }
+    const he = k === 'helium', Rg = he ? 2077 : RG; let p, T, c = null, ctx, sense;
+    if (k === 'cruise') { const h = span(r, 8500, 10900, 100), [Ta, pa] = isa(h); T = rnd(Ta, 0.1); p = rnd(pa, 0.01); ctx = `An airliner cruises at ${sig(h)} m, in air at ${sig(p)} kPa and ${sig(T)} K. How dense is the air outside? For air, R = ${n5(RG)} ${JK}.`; sense = 'About 0.36 to 0.5 kg/m³, well under half of the 1.2 kg/m³ on a runway at sea level.'; }
+    else if (k === 'hot') { p = span(r, 76, 88, 0.5); c = span(r, 26, 40, 1); T = c + K0; ctx = `An airport lies high in the mountains. On a hot afternoon the air is at ${sig(p)} kPa, counted from empty space, and ${sig(c)} °C. How dense is it? For air, R = ${n5(RG)} ${JK}.`; sense = 'About 0.84 to 1.03 kg/m³, up to a third less than at a cool airport by the sea. Engines and wings both have less air to work with, so the take-off run is longer.'; }
+    else if (k === 'exit') { p = span(r, 2000, 4200, 10); T = span(r, 760, 900, 1); ctx = `Air leaves an airliner’s compressor at ${sig(p)} kPa and ${sig(T)} K. How dense is it there? For air, R = ${n5(RG)} ${JK}.`; sense = 'About 7 to 20 kg/m³: 6 to 16 times as dense as outside, although it is very hot. That is why the last blades are so short. Real air here is up to about 2 % less dense than the gas law says.'; }
+    else { p = span(r, 150, 400, 5); c = span(r, 15, 35, 1); T = c + K0; ctx = `A test chamber for finding leaks is filled with helium at ${sig(p)} kPa, counted from empty space, and ${sig(c)} °C. How dense is the helium? For helium, R = ${sig(Rg)} ${JK}.`; sense = 'About 0.23 to 0.67 kg/m³. Air in the same chamber would be about 7 times as dense.'; }
+    const v = p * 1000 / (Rg * T);
+    return { ctx, givens: [['pressure p', p, 'kPa'], ['temperature', c === null ? T : c, c === null ? 'K' : '°C'], ['R', Rg, JK]],
+      steps: [c === null ? { label: 'Pressure in Pa', show: `${sig(p)} kPa × 1,000`, v: p * 1000, unit: 'Pa', tol: tl(p * 1000, 0.006), traps: [[p, KPA]] } : kelvin(c), { label: 'Density', show: `ρ = p ÷ (RT) = ${n5(p * 1000)} ÷ (${n5(Rg)} × ${n5(T)})`, v, unit: 'kg/m³', tol: tl(v) }],
+      ask: 'Density ρ', ans: v, unit: 'kg/m³', tol: tl(v), multi: true,
+      traps: [[v / 1000, KPA], [p * 1000 / (Rg * (c === null ? T - K0 : c)), CELS], [1 / v, 'Turned over: ρ = p ÷ (RT). What you found is the volume of one kilogram.'], ...(k === 'cruise' ? [[p * 1000 / (Rg * 288.15), 'That used sea-level temperature. Use the temperature up there.'], [101325 / (Rg * T), 'That counts the cold but keeps sea-level pressure. Use the pressure up there.']] : []), ...(he ? [[v * Rg / RG, WRONGR]] : [])],
+      hints: ['ρ = p ÷ (RT).', c === null ? 'Change kPa into Pa: × 1,000. The temperature is already in kelvin.' : 'Change kPa into Pa (× 1,000), and °C into kelvin (+ 273.15).'], sense };
   }
 };
 
+const GAS = [['nitrogen', 1040, 296.8], ['argon', 520.3, 208.1], ['methane', 2232, 518.3], ['carbon dioxide', 844, 188.9]];
 S['t3.gamma'] = {
-  title: "cp, cv, R and γ", unit: 't3',
-  /* placeholder generator (mass = mass flow × time); replace with this skill's own problems */
-  gen(r) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t;
-    return { ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-      givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-      steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-      ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-      traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-      hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
-      sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' };
+  title: 'cp, cv, R and γ', unit: 't3',
+  intro: `Two links join these four: cp − cv = R, and γ = cp ÷ cv. Put cv = cp ÷ γ into the first and you get cp = γR ÷ (γ − 1). In a rigid, sealed box one degree costs cv. When the gas can push its surroundings away, it costs cp. ${KEEP}`,
+  gen(r, o) { const k = pv('t3.gamma', ['cpR', 'gR', 'lab', 'box'], o); return fair(() => S['t3.gamma'].make(r, k)); },
+  make(r, k) {
+    const ADD = 'cv is smaller than cp: subtract R, do not add it.';
+    if (k === 'cpR') {
+      const [n, c, R] = GAS[Math.floor(r() * GAS.length)], cv = c - R, v = c / cv;
+      return { ctx: `At room temperature ${n} has cp = ${sig(c)} ${JK} and R = ${sig(R)} ${JK}. What is its γ?`, givens: [['cp', c, JK], ['R', R, JK]],
+        steps: [{ label: 'cv', show: `cp − R = ${sig(c)} − ${sig(R)}`, v: cv, unit: JK, tol: tl(cv, 0.006), traps: [[c + R, ADD]] }, { label: 'γ', show: `cp ÷ cv = ${sig(c)} ÷ ${sig(cv)}`, v, unit: '', tol: tl(v, 0.007) }],
+        ask: 'γ', ans: v, unit: '', tol: tl(v, 0.007), multi: true, traps: [[cv / c, 'Turned over: γ = cp ÷ cv, always above 1.'], [c / R, 'That is cp ÷ R. Find cv first, then take cp ÷ cv.'], [c / (c + R), ADD]],
+        hints: ['cv = cp − R.', 'γ = cp ÷ cv. It has no unit.'], sense: 'About 1.28 to 1.67. Single atoms, as in argon, give the most. Larger molecules store energy in more ways and give less.' };
+    }
+    if (k === 'gR') {
+      const hot = r() < 0.5, g = hot ? span(r, 1.3, 1.34, 0.005) : [1.667, 1.4, 1.289][Math.floor(r() * 3)], R = hot ? span(r, 286, 290, 0.5) : { 1.667: 2077, 1.4: 296.8, 1.289: 188.9 }[g], n = hot ? 'The hot gas behind a burner' : { 1.667: 'Helium', 1.4: 'Nitrogen', 1.289: 'Carbon dioxide' }[g], v = g * R / (g - 1);
+      return { ctx: `${n} has γ = ${sig(g)} and R = ${sig(R)} ${JK}. What is its cp?`, givens: [['γ', g, ''], ['R', R, JK]],
+        steps: [{ label: 'γ − 1', show: `${sig(g)} − 1`, v: g - 1, unit: '', tol: tl(g - 1, 0.002) }, { label: 'cp', show: `γR ÷ (γ − 1) = ${sig(g)} × ${sig(R)} ÷ ${sig(g - 1)}`, v, unit: JK, tol: tl(v) }],
+        ask: 'cp', ans: v, unit: JK, tol: tl(v), traps: [[R / (g - 1), 'That is cv. Multiply by γ for cp.'], [g * R, 'Divide by γ − 1 as well: cp = γR ÷ (γ − 1).'], [R * (g - 1) / g, 'Turned over: cp = γR ÷ (γ − 1).'], [g * R / (g + 1), 'It is γ − 1 below the line, not γ + 1.']],
+        hints: ['cp − cv = R, with cv = cp ÷ γ.', 'So cp(1 − 1/γ) = R, which gives cp = γR ÷ (γ − 1).'], sense: 'About 840 to 5,190 J/(kg·K). Helium is far above the rest: a kilogram of it holds many more molecules.' };
+    }
+    if (k === 'lab') {
+      const [n, c, R] = GAS[Math.floor(r() * GAS.length)], m = span(r, 0.2, 0.9, 0.01), d = span(r, 12, 30, 0.5), Q = rnd((c - R) * m * d / 1000, 0.01), cv = Q * 1000 / (m * d), v = cv + R;
+      return { ctx: `A lab warms ${sig(m)} kg of ${n} in a rigid, sealed steel box. ${sig(Q)} kJ of heat reaches the gas, and it warms by ${sig(d)} K. For ${n}, R = ${sig(R)} ${JK}. What is its cp?`, givens: [['mass', m, 'kg'], ['heat', Q, 'kJ'], ['rise', d, 'K'], ['R', R, JK]],
+        steps: [{ label: 'cv, from the rigid box', show: `heat ÷ (m × ΔT) = ${sig(Q)} × 1,000 J ÷ (${sig(m)} × ${sig(d)})`, v: cv, unit: JK, tol: tl(cv, 0.006), traps: [[cv / 1000, 'The heat is in kJ. Multiply by 1,000 for J.'], [cv * m, 'Divide by the mass too: cv is for one kilogram.']] }, { label: 'cp', show: `cv + R = ${sig(cv)} + ${sig(R)}`, v, unit: JK, tol: tl(v) }],
+        ask: 'cp', ans: v, unit: JK, tol: tl(v), multi: true, traps: [[cv, 'That is cv: the box is rigid. Add R for cp.'], [cv - R, 'cp is the larger one: add R.'], [cv * m + R, 'Divide by the mass too: cv is for one kilogram.']],
+        hints: ['A rigid box cannot move, so this heat gives cv.', 'Then cp = cv + R.'], sense: 'About 510 to 2,240 J/(kg·K). cp is always the larger of the two.' };
+    }
+    const V = span(r, 2, 20, 0.5), d = span(r, 10, 35, 1), m = rnd(V * span(r, 1.15, 1.25, 0.01), 0.1), cv = cp - RG, v = m * cv * d / 1000;
+    return { ctx: `A sealed, rigid instrument case in an aircraft holds ${sig(m)} kg of air. A heater warms the air by ${sig(d)} K. How much heat goes into the air? For air, cp = ${n5(cp)} ${JK} and R = ${n5(RG)} ${JK}.`, givens: [['mass', m, 'kg'], ['rise', d, 'K'], ['cp', cp, JK], ['R', RG, JK]],
+      steps: [{ label: 'The right one for a rigid box', show: `cv = cp − R = ${n5(cp)} − ${n5(RG)}`, v: cv, unit: JK, tol: tl(cv, 0.006), traps: [[cp, 'The case is rigid, so no work is done: use cv, not cp.'], [cp + RG, ADD]] }, { label: 'Heat', show: `m × cv × ΔT = ${sig(m)} × ${sig(cv)} × ${sig(d)} ÷ 1,000`, v, unit: 'kJ', tol: tl(v) }],
+      ask: 'Heat', ans: v, unit: 'kJ', tol: tl(v), multi: true, traps: [[m * cp * d / 1000, 'That used cp. The case is rigid, so the air pushes nothing away: use cv.'], [m * RG * d / 1000, 'That is only the work a sliding lid would take. The air’s own share is cv.'], [v * 1000, 'That is in J. Divide by 1,000 for kJ.'], [cv * d / 1000, 'That is for one kilogram. Multiply by the mass.']],
+      hints: ['Rigid and sealed: the volume stays the same, so one degree costs cv.', 'cv = cp − R. Then heat = m × cv × ΔT.'], sense: 'About 16 to 630 kJ. With a sliding lid it would take 1.4 times as much.' };
   }
 };
 
+/* cp of air and of burnt gas (fuel-air ratio 0.02) at the ends of each problem, J/(kg·K): the course gas model's values at 100 K
+   steps (test/referee.mjs compares them); a straight line between two of them is within 1 J/(kg·K) */
+const AIR = { 200: 1002, 300: 1003.9, 400: 1013, 500: 1029.3, 600: 1050.7, 700: 1074.5, 800: 1098.4, 900: 1120.9, 1000: 1141.2 };
+const BURNT = { 400: 1034.8, 500: 1054.7, 600: 1079, 700: 1105.2, 800: 1131.4, 900: 1156.1, 1000: 1178.5, 1100: 1198.3, 1200: 1215.9, 1300: 1231.3, 1400: 1245, 1500: 1257.1, 1600: 1268, 1700: 1277.7 };
+const at = (tab, T) => { const a = Math.floor(T / 100) * 100, f = (T - a) / 100; return f ? tab[a] * (1 - f) + tab[a + 100] * f : tab[a]; };
 S['t3.meancp'] = {
-  title: "Heating a gas whose cp climbs", unit: 't3',
-  /* placeholder generator (mass = mass flow × time); replace with this skill's own problems */
-  gen(r) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t;
-    return { ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-      givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-      steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-      ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-      traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-      hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
-      sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' };
+  title: 'Heating a gas whose cp climbs', unit: 't3',
+  intro: `cp grows as a gas gets hot. Take its value at both ends and use the average: mean cp = (cp cold + cp hot) ÷ 2. Then the energy for each kilogram is mean cp × ΔT, as in unit t1. The average is close, not exact: the sense line says how close. ${KEEP}`,
+  gen(r, o) { const k = pv('t3.meancp', ['comp', 'heater', 'turbine', 'exhaust'], o); return fair(() => S['t3.meancp'].make(r, k)); },
+  make(r, k) {
+    const burnt = k === 'turbine' || k === 'exhaust', tab = burnt ? BURNT : AIR;
+    const lo = { comp: () => span(r, 285, 305, 1), heater: () => span(r, 290, 330, 5), turbine: () => span(r, 950, 1050, 5), exhaust: () => span(r, 420, 480, 5) }[k](), hi = { comp: () => span(r, 760, 920, 1), heater: () => span(r, 720, 900, 5), turbine: () => span(r, 1480, 1650, 5), exhaust: () => span(r, 800, 900, 5) }[k]();
+    const a = Math.round(at(tab, lo)), b = Math.round(at(tab, hi)), c = (a + b) / 2, d = hi - lo, q = c * d / 1000, m = k === 'exhaust' ? span(r, 40, 90, 1) : k === 'comp' ? span(r, 40, 110, 1) : 0, v = m ? m * q / 1000 : q, u = m ? 'MW' : 'kJ/kg';
+    const cps = `cp is ${sig(a)} ${JK} at ${sig(lo)} K and ${sig(b)} ${JK} at ${sig(hi)} K`;
+    const ctx = { comp: `An engine’s core compressor takes in ${sig(m)} kg/s of air at ${sig(lo)} K and delivers it at ${sig(hi)} K, with no heat through the casing. For air, ${cps}. What power, in MW, goes into the air?`,
+      heater: `A test rig heats air from ${sig(lo)} K to ${sig(hi)} K before it reaches a trial combustor. No work is done. For air, ${cps}. How much heat does each kilogram take?`,
+      turbine: `Hot burnt gas enters an engine’s turbines at ${sig(hi)} K and leaves them at ${sig(lo)} K. No heat crosses the casing. For this gas, ${cps}. How much work does each kilogram give?`,
+      exhaust: `A power station cools ${sig(m)} kg/s of exhaust gas from ${sig(hi)} K to ${sig(lo)} K to make steam. For this gas, ${cps}. How much heat, in MW, does the gas give up?` }[k];
+    const sense = { comp: 'About 19 to 74 MW. With the cold cp all the way you would come out 4 to 6 % too low. The average is within 1 % of the exact value.', heater: 'About 400 to 650 kJ/kg. With the cold cp all the way you would come out 3 to 6 % too low. The average is within 1 % of the exact value.',
+      turbine: 'About 520 to 870 kJ/kg. The average is within 1 % of the exact value.', exhaust: 'About 14 to 47 MW. The average is within 1 % of the exact value.' }[k];
+    const div = m ? 1e6 : 1e3, mm = m || 1, E = x => mm * x * d / div;
+    return { ctx, givens: [...(m ? [['mass flow ṁ', m, 'kg/s']] : []), ['T, cold end', lo, 'K'], ['T, hot end', hi, 'K'], ['cp, cold end', a, JK], ['cp, hot end', b, JK]],
+      steps: [{ label: 'Mean cp', show: `(${sig(a)} + ${sig(b)}) ÷ 2`, v: c, unit: JK, tol: tl(c, 0.004), traps: [[a + b, 'That is the sum. Divide by 2 for the average.'], [(b - a) / 2, 'Add the two, then divide by 2.']] }, ...(m ? [{ label: 'Energy per kg', show: `mean cp × ΔT = ${n5(c)} × ${sig(d)} ÷ 1,000`, v: q, unit: 'kJ/kg', tol: tl(q, 0.006), traps: [[a * d / 1000, 'That used the cold cp all the way.'], [b * d / 1000, 'That used the hot cp all the way.'], [c * hi / 1000, 'Use the change in temperature, not one end.']] }] : []),
+        { label: m ? 'Power' : k === 'turbine' ? 'Work' : 'Heat', show: m ? `ṁ × energy per kg = ${sig(m)} × ${sig(q)} ÷ 1,000` : `mean cp × ΔT = ${n5(c)} × ${sig(d)} ÷ 1,000`, v, unit: u, tol: tl(v, 0.009) }],
+      ask: m ? 'Power' : k === 'turbine' ? 'Work' : 'Heat', ans: v, unit: u, tol: tl(v, 0.009), multi: true,
+      traps: [[E(a), 'That used the cold cp all the way. cp climbs as the gas heats: use the average.'], [E(b), 'That used the hot cp all the way. Use the average of the two.'], [E(a + b), 'You added the two cp values. Divide by 2 for the average.'], [mm * c * hi / div, 'Use the change in temperature, not the hot end alone.'], [mm * c * (hi + lo) / 2 / div, 'You averaged the temperatures too. Average cp, but take the change in temperature.'], ...(m ? [[v * 1000, 'That is in kW. Divide by 1,000 for MW.']] : [[v * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.']])],
+      hints: ['Mean cp = (cp cold + cp hot) ÷ 2.', m ? 'Then power = ṁ × mean cp × ΔT.' : 'Then energy per kilogram = mean cp × ΔT.'], sense };
   }
 };
 
+const open = s => (s.match(/\(/g) || []).length !== (s.match(/\)/g) || []).length;
 S['t3.derive'] = {
-  title: "Rearrange the gas law", unit: 't3', kind: 'formula',
-  /* placeholder pool: 8 rearrangements, one method; replace with this skill's own derivations */
-  gen() {
-    return cycle('t3.derive', [
-      { m: 'solve', ctx: 'Placeholder. Power is force times speed: P = FV. Write the speed V using P and F.', ask: 'V =', expr: 'P/F', vars: { P: [1000, 900000], F: [100, 90000] },
-        traps: [['F/P', 'Inverted: divide the power by the force.'], ['P*F', 'Divide, do not multiply.']], hints: ['Divide both sides of P = FV by F.'],
-        work: ['P = FV', 'Divide both sides by F:', 'V = P/F'], show: 'V = P/F' },
-      { m: 'solve', ctx: 'Placeholder. Power is force times speed: P = FV. Write the force F using P and V.', ask: 'F =', expr: 'P/V', vars: { P: [1000, 900000], V: [10, 900] },
-        traps: [['V/P', 'Inverted: divide the power by the speed.'], ['P*V', 'Divide, do not multiply.']], hints: ['Divide both sides of P = FV by V.'],
-        work: ['P = FV', 'Divide both sides by V:', 'F = P/V'], show: 'F = P/V' },
-      { m: 'solve', ctx: 'Placeholder. Volume flow is area times speed: Q = AV. Write the speed V using Q and A.', ask: 'V =', expr: 'Q/A', vars: { Q: [1, 900], A: [0.1, 9] },
-        traps: [['A/Q', 'Inverted: divide the volume flow by the area.'], ['Q*A', 'Divide, do not multiply.']], hints: ['Divide both sides of Q = AV by A.'],
-        work: ['Q = AV', 'Divide both sides by A:', 'V = Q/A'], show: 'V = Q/A' },
-      { m: 'solve', ctx: 'Placeholder. Volume flow is area times speed: Q = AV. Write the area A using Q and V.', ask: 'A =', expr: 'Q/V', vars: { Q: [1, 900], V: [10, 900] },
-        traps: [['V/Q', 'Inverted: divide the volume flow by the speed.'], ['Q*V', 'Divide, do not multiply.']], hints: ['Divide both sides of Q = AV by V.'],
-        work: ['Q = AV', 'Divide both sides by V:', 'A = Q/V'], show: 'A = Q/V' },
-      { m: 'solve', ctx: 'Placeholder. Distance is speed times time: s = vt. Write the time t using s and v.', ask: 't =', expr: 's/v', vars: { s: [100, 90000], v: [10, 900] },
-        traps: [['v/s', 'Inverted: divide the distance by the speed.'], ['s*v', 'Divide, do not multiply.']], hints: ['Divide both sides of s = vt by v.'],
-        work: ['s = vt', 'Divide both sides by v:', 't = s/v'], show: 't = s/v' },
-      { m: 'solve', ctx: 'Placeholder. Distance is speed times time: s = vt. Write the speed v using s and t.', ask: 'v =', expr: 's/t', vars: { s: [100, 90000], t: [1, 900] },
-        traps: [['t/s', 'Inverted: divide the distance by the time.'], ['s*t', 'Divide, do not multiply.']], hints: ['Divide both sides of s = vt by t.'],
-        work: ['s = vt', 'Divide both sides by t:', 'v = s/t'], show: 'v = s/t' },
-      { m: 'solve', ctx: 'Placeholder. Speed after a steady push: v = u + at. Write the push a using v, u and t.', ask: 'a =', expr: '(v - u)/t', vars: { v: [100, 900], u: [0, 90], t: [1, 90] },
-        traps: [['v - u/t', 'Brackets: the whole change v − u is divided by t.'], ['(u - v)/t', 'Order: the change is v − u.']], hints: ['Subtract u from both sides, then divide by t.'],
-        work: ['v = u + at', 'Subtract u from both sides: v − u = at', 'Divide both sides by t: a = (v − u)/t'], show: 'a = (v − u)/t' },
-      { m: 'solve', ctx: 'Placeholder. Speed after a steady push: v = u + at. Write the time t using v, u and a.', ask: 't =', expr: '(v - u)/a', vars: { v: [100, 900], u: [0, 90], a: [1, 90] },
-        traps: [['v - u/a', 'Brackets: the whole change v − u is divided by a.'], ['(u - v)/a', 'Order: the change is v − u.']], hints: ['Subtract u from both sides, then divide by a.'],
-        work: ['v = u + at', 'Subtract u from both sides: v − u = at', 'Divide both sides by a: t = (v − u)/a'], show: 't = (v − u)/a' }
-    ]);
+  title: 'Rearrange the gas law', unit: 't3', kind: 'formula',
+  intro: 'Every formula here comes from three lines of the Watch: pV = mRT, pV ÷ T staying the same in a sealed space, and cp − cv = R with γ = cp ÷ cv.',
+  formulaHint: src => !open(src) && /(?<![A-Za-z])t\s*_?[12₁₂](?![A-Za-z])/.test(src) ? 'Type temperatures with a capital T: T1 and T2.' : null,
+  gen(r, o) {
+    const T1 = [250, 330], T2 = [340, 450], p = [90000, 900000], V = [0.1, 90], R = [180, 2100], g = [1.25, 1.67];
+    return pv('t3.derive', [
+      { m: 'solve', ctx: 'A tank holds gas at pressure p in a volume V, at temperature T. The gas law is pV = mRT. Write the mass m.', ask: 'm =', expr: 'p*V/(R*T)', vars: { p, V, R, T: T1 },
+        traps: [['R*T/(p*V)', 'Turned over: divide pV by RT.'], ['p*V/R*T', 'Brackets: divide by the whole of RT.'], ['p*V*R*T', 'Divide by RT, do not multiply.']], hints: ['Divide both sides by RT.'], work: ['pV = mRT', 'Divide both sides by RT', 'm = pV ÷ (RT)'], show: 'm = pV ÷ (RT)' },
+      { m: 'solve', ctx: 'You know the pressure p, volume V and mass m of the gas in a tank. From pV = mRT, write its temperature T.', ask: 'T =', expr: 'p*V/(m*R)', vars: { p, V, m: [0.2, 80], R },
+        traps: [['m*R/(p*V)', 'Turned over: divide pV by mR.'], ['p*V/m*R', 'Brackets: divide by the whole of mR.'], ['p*V*m*R', 'Divide by mR, do not multiply.']], hints: ['Divide both sides by mR.'], work: ['pV = mRT', 'Divide both sides by mR', 'T = pV ÷ (mR)'], show: 'T = pV ÷ (mR)' },
+      { m: 'ratio', ctx: 'A sealed, rigid tank warms up from T₁ to T₂. Its pressure starts at p₁, counted from empty space. Write the new pressure p₂.', ask: 'p₂ =', expr: 'p1*T2/T1', vars: { p1: p, T1, T2 },
+        traps: [['p1*T1/T2', 'Upside down: hotter gas pushes harder, so p₂ must be larger than p₁.'], ['p1*(T2 - T1)', 'Use the ratio of the temperatures, not the difference.'], ['T2/T1', 'That is the ratio. Multiply by p₁.']], hints: ['V does not change, so p ÷ T stays the same.'], work: ['p₁V ÷ T₁ = p₂V ÷ T₂', 'V cancels: p₁ ÷ T₁ = p₂ ÷ T₂', 'Multiply by T₂: p₂ = p₁ × T₂ ÷ T₁'], show: 'p₂ = p₁ × T₂ ÷ T₁' },
+      { m: 'ratio', ctx: 'A soft balloon holds a volume A at p₁ and T₁. It rises to p₂ and T₂ and loses no gas. Write its new volume, using A for the first volume.', ask: 'New volume =', expr: 'A*p1*T2/(p2*T1)', vars: { A: V, p1: [90000, 102000], p2: [6000, 60000], T1: [280, 300], T2: [215, 260] },
+        traps: [['A*p2*T2/(p1*T1)', 'The pressure ratio is upside down: lower pressure lets the gas take more room.'], ['A*p1*T1/(p2*T2)', 'The temperature ratio is upside down: colder gas takes less room.'], ['A*p1/p2', 'You left out the temperatures: multiply by T₂ ÷ T₁.'], ['A*p2*T1/(p1*T2)', 'Both ratios are upside down.']], hints: ['pV ÷ T stays the same: p₁A ÷ T₁ = p₂ × new volume ÷ T₂.'], work: ['p₁A ÷ T₁ = p₂ × new volume ÷ T₂', 'Multiply both sides by T₂ and divide by p₂', 'New volume = A × p₁T₂ ÷ (p₂T₁)'], show: 'A × p₁T₂ ÷ (p₂T₁)' },
+      { m: 'ratio', ctx: 'Air is at p₁ and T₁ on a runway, and at p₂ and T₂ high above it. Density is ρ = p ÷ (RT). Write the density up there as a share of the runway’s, ρ₂ ÷ ρ₁.', ask: 'ρ₂ ÷ ρ₁ =', expr: 'p2*T1/(p1*T2)', vars: { p1: [90000, 102000], p2: [20000, 70000], T1: [280, 300], T2: [215, 260] },
+        traps: [['p2*T2/(p1*T1)', 'The temperature ratio is upside down: cold makes the air denser.'], ['T1/T2', 'That is the cold alone. The pressure changed too.'], ['p2/p1', 'That is the pressure alone. The temperature changed too.'], ['p1*T2/(p2*T1)', 'That is ρ₁ ÷ ρ₂. Turn it over.']], hints: ['Write p₂ ÷ (RT₂) and divide it by p₁ ÷ (RT₁). R cancels.'], work: ['ρ₂ ÷ ρ₁ = p₂ ÷ (RT₂) ÷ (p₁ ÷ (RT₁))', 'R cancels', 'ρ₂ ÷ ρ₁ = p₂T₁ ÷ (p₁T₂)'], show: 'ρ₂ ÷ ρ₁ = p₂T₁ ÷ (p₁T₂)' },
+      { m: 'gamma', ctx: 'For any ideal gas cp − cv = R, and γ = cp ÷ cv. Write cp using only γ and R. Type g for γ.', ask: 'cp =', expr: 'g*R/(g - 1)', vars: { g, R },
+        traps: [['R/(g - 1)', 'That is cv. Multiply by γ for cp.'], ['g*R', 'You still have to divide by γ − 1.'], ['g*R/g - 1', 'Brackets: divide by the whole of γ − 1.'], ['g*R/(1 - g)', 'Order: γ − 1, so that cp is above zero.']], hints: ['Put cv = cp ÷ γ into cp − cv = R, and take cp out as a factor.'], work: ['cp − cp ÷ γ = R', 'Multiply by γ: cp(γ − 1) = γR', 'Divide by γ − 1: cp = γR ÷ (γ − 1)'], show: 'cp = γR ÷ (γ − 1)' },
+      { m: 'gamma', ctx: 'For any ideal gas cp − cv = R, and γ = cp ÷ cv. Write γ using only cp and R.', ask: 'γ =', expr: 'cp/(cp - R)', vars: { cp: [2300, 5200], R },
+        traps: [['cp/R', 'Divide by cv, not R: cv = cp − R.'], ['(cp - R)/cp', 'Turned over: γ = cp ÷ cv, above 1.'], ['cp/(cp + R)', 'cv is smaller than cp: subtract R.'], ['cp/cp - R', 'Brackets: divide by the whole of cp − R.']], hints: ['First write cv using cp and R.'], work: ['cp − cv = R, so cv = cp − R', 'γ = cp ÷ cv', 'γ = cp ÷ (cp − R)'], show: 'γ = cp ÷ (cp − R)' }
+    ], o);
   }
 };
-
 
 K.add(S);
 })();

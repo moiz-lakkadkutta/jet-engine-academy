@@ -28,7 +28,7 @@ At most 545 spoken words, at most two new symbols per step.
 | 4 | 1 · Count the gas | Pressure is molecules hitting a wall: more of them, less space or faster ones all raise it | Pressure counted from empty space; a tyre gauge reads only the part above the outside air | p, V |
 | 5 | 1 | pV = mRT, with one worked line: a cubic metre on the runway holds 1.225 kg. Then the sealed bag: m and R stay the same, so pV/T stays the same | Mass from p, V and T, in pascals and kelvin; a sealed gas in a new state: p₁V₁/T₁ = p₂V₂/T₂, and at constant temperature V goes up as p goes down | m, R |
 | 6 | 1 | The learner **derives** density (formula) | ρ = m/V = p/(RT) | ρ |
-| 7 | 2 · Up there | Air at cruise is 73 degrees colder than on the runway. Denser or thinner? (choice) | Compare by ratios: pressure ratio × temperature ratio, turned over | – |
+| 7 | 2 · Up there | Air at cruise is 69 degrees colder than on the runway. Denser or thinner? (choice) | Compare by ratios: pressure ratio × temperature ratio, turned over | – |
 | 8 | 2 | **Exit question:** the density at ESN 011's cruise altitude (number) | ρ = p/(RT) with kPa turned into Pa | – |
 | 9 | 2 | Two effects as bars: 0.235 × 1.32 = 0.31. Why the engine gets 37 % and not 31 % | Sense check by ratios | – |
 | 10 | 3 · What a degree costs | One kilogram warmed by one degree: in a rigid box, then under a sliding lid that must be pushed up | cv for fixed volume, cp for fixed pressure; the lid's work is R, so cp − cv = R | cv |
