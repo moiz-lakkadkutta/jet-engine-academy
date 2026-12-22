@@ -30,7 +30,8 @@ const lane = (d, cls, t, del = 0) => `<path class="${cls}" style="animation-dura
 const air = [[.86, 1.05, 0], [.68, 1.05, .4], [.5, 1.05, .75]].map(([k, t, del]) => both(lane(`M4 ${(Y - R * k).toFixed(1)}H112C160 ${(Y - R * k).toFixed(1)} 214 ${(Y - 45 - (k - .5) * 58).toFixed(1)} 262 ${(Y - 42 - (k - .5) * 34).toFixed(1)}`, 'aw', t, del))).join('');
 const out = [[56, 0], [48, .3], [40, .55]].map(([h, del]) => both(lane(`M266 ${Y - h}H476`, 'aw go', .8, del))).join('');
 const FUEL = `M236 20V${Y - 58}C236 ${Y - 44} 219 ${Y - 48} 219 ${Y - 32}V${Y - 24}`;
-const CSS = `svg.c3.c3 .aw{fill:none;stroke:var(--temp-1);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:16 20;stroke-opacity:.85}svg.c3.c3 .go{stroke-width:3.4;stroke-dasharray:26 10}svg.c3.c3 .jet{fill:none;stroke:var(--temp-3);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:22 14;stroke-opacity:.9}
+const CSS = `:is(.pic,.u-fig):has(svg.c3hook){container:c3hook/inline-size}@container c3hook (max-width:399px){svg.c3.c3.c3hook text{font-size:25px}}
+svg.c3.c3 .aw{fill:none;stroke:var(--temp-1);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:16 20;stroke-opacity:.85}svg.c3.c3 .go{stroke-width:3.4;stroke-dasharray:26 10}svg.c3.c3 .jet{fill:none;stroke:var(--temp-3);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:22 14;stroke-opacity:.9}
 svg.c3.c3 .pipe{fill:none;stroke:#1a1e25;stroke-width:11;stroke-linecap:round}svg.c3.c3 .pipe2{fill:none;stroke:#8c9198;stroke-width:8;stroke-linecap:round}svg.c3.c3 .liq{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-dasharray:2 16}svg.c3.c3 .fuelbar{fill:var(--tri-1,var(--ink))}
 @media (prefers-reduced-motion:no-preference){svg.c3.c3 .aw,svg.c3.c3 .jet{animation:c3air 1s linear infinite}svg.c3.c3 .liq{animation:c3liq .9s linear infinite}svg.c3.c3 .fanb{animation:c3fan .5s linear infinite}svg.c3.c3 .turb{animation:c3tur .3s linear infinite}svg.c3.c3 .fire{transform-origin:219px ${Y}px;animation:c3fire 1.3s ease-in-out infinite alternate}svg.c3.c3 .plume{transform-origin:304px ${Y}px;animation:c3plume 1.7s ease-in-out infinite alternate}}
 html.rm svg.c3.c3 :is(.aw,.jet,.liq,.fanb,.turb,.fire,.plume){animation:none}
@@ -48,10 +49,13 @@ const ENGINE = `<ellipse cx="230" cy="${Y}" rx="236" ry="104" fill="url(#c3fl)"/
   <path d="M68 ${Y}C74 ${Y - 14} 84 ${Y - 22} 96 ${Y - 24}H113V${Y + 24}H96C84 ${Y + 22} 74 ${Y + 14} 68 ${Y}Z" fill="url(#c3co)"/>
   <path d="M196 ${Y - R - 22}L206 16H276L262 ${Y - 62}Z" fill="url(#c3lo)" opacity=".9"/><path d="${cowl}" fill="url(#c3me)"/><path d="${lower}" fill="url(#c3lo)"/>
   <path class="pipe" d="${FUEL}"/><path class="pipe2" d="${FUEL}"/><path class="liq" d="${FUEL}"/>`;
-/* dy: the bar moves up by this much and the frame closes round it. P.hookN is for a phone, where the stage is short (lesson.js picNarrow) */
-const hook = dy => svg(480, dy ? 330 - 14 - dy - 10 : 330, `ESN 011 at cruise, cut open. Fuel runs down a pipe into the combustor. Air streams in at the front, most of it round the core. Moving air and a hot jet leave behind. A bar shows the fuel’s ${f(C.fuel, 1)} megawatts. How much of it pushes the aircraft is the question.`,
-  `<g transform="translate(0 ${dy ? -14 : 0})">${ENGINE}${cue(0, txt(290, 34, `fuel ${f(C.Wf, 2)} kg/s`))}
-  <g transform="translate(0 ${-dy})">${cue(1, `${txt(16, 278, `fuel ${f(C.fuel, 1)} MW`, 'b')}<rect x="16" y="290" width="448" height="26" rx="3" class="fuelbar"/>`)}${cue(3, `<g class="q0">${txt(464, 278, 'to push: ?', 'b', 'end')}</g>`)}<g class="q1">${txt(464, 278, `${f(C.push, 1)} MW pushes`, 'b', 'end')}<rect x="${(16 + BW).toFixed(1)}" y="288" width="${(449 - BW).toFixed(1)}" height="30" style="fill:var(--stage,var(--surface))"/><rect x="${(16 + BW).toFixed(1)}" y="291" width="${(447 - BW).toFixed(1)}" height="24" fill="url(#c3k)" class="ln2" style="fill:url(#c3k)"/></g></g></g>`,
-  { defs: DEFS + hatchDef('c3k'), css: CSS, done: `Of the fuel’s ${f(C.fuel, 1)} megawatts, ${f(C.push, 1)} push the aircraft. The other ${f(C.rest)} do not.` });
-P.hook = hook(0); P.hookN = hook(8);
+/* One low frame for every place the picture stands: the home, the Watch's first steps, and beside the questions in Review, Practise
+   and Do, where a desktop's column is only 284 to 400 px wide. So the labels are sized by the picture's own column, never by the
+   window: in a column under 400 px they are drawn larger (at least 14 px on the screen). What pushes is asked, never told: the
+   answer is a .q1 part, which shows only once step 2 is answered */
+const hook = svg(480, 298, `ESN 011 at cruise, cut open. Fuel runs down a pipe into the combustor. Air streams in at the front, most of it round the core. Moving air and a hot jet leave behind. A bar shows the fuel’s ${f(C.fuel, 1)} megawatts. How much of it pushes the aircraft is the question.`,
+  `<g transform="translate(0 -14)">${ENGINE}${cue(0, txt(288, 36, `fuel ${f(C.Wf, 2)} kg/s`))}
+  <g transform="translate(0 -8)">${cue(1, `${txt(16, 278, `fuel ${f(C.fuel, 1)} MW`, 'b')}<rect x="16" y="290" width="448" height="26" rx="3" class="fuelbar"/>`)}${cue(3, `<g class="q0">${txt(464, 278, 'to push: ?', 'b', 'end')}</g>`)}<g class="q1">${txt(464, 278, `${f(C.push, 1)} MW pushes`, 'b', 'end')}<rect x="${(16 + BW).toFixed(1)}" y="288" width="${(449 - BW).toFixed(1)}" height="30" style="fill:var(--stage,var(--surface))"/><rect x="${(16 + BW).toFixed(1)}" y="291" width="${(447 - BW).toFixed(1)}" height="24" fill="url(#c3k)" class="ln2" style="fill:url(#c3k)"/></g></g></g>`,
+  { cls: 'c3hook', defs: DEFS + hatchDef('c3k'), css: CSS, done: `Of the fuel’s ${f(C.fuel, 1)} megawatts, ${f(C.push, 1)} push the aircraft. The other ${f(C.rest)} do not.` });
+P.hook = hook;
 })();

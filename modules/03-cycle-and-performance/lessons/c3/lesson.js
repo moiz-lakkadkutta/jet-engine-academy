@@ -10,11 +10,11 @@ const SRC = [`ESN 011 numbers: JetRef (kit/reference/), cruise: air flow, bypass
   'Saravanamuttoo et al., Gas Turbine Theory, ch. 3 (aircraft propulsion cycles); Cumpsty and Heyes, Jet Propulsion, ch. 3; Hill and Peterson, Mechanics and Thermodynamics of Propulsion, ch. 5; Walsh and Fletcher, Gas Turbine Performance'];
 
 const B = [
-{ ch: 0, pic: P.hook, picNarrow: P.hookN, tone: ['warmly', null, null, 'curious'],
+{ ch: 0, pic: P.hook, tone: ['warmly', null, null, 'curious'],
   eq: [['p|power|v', 'e|=|o', 'n|fuel flow × H|v']],
   say: `At cruise, ESN 011 burns ${f(C.Wf, 2)} kilograms of fuel every second. That fuel gives ${f(C.fuel, 1)} megawatts. The engine is there for one job: to push the aircraft along. How much of the power does that job?`,
   more: `Each kilogram of jet fuel gives ${f(C.LHV, 1)} megajoules when it burns. That number is its heating value, H. Multiply it by the fuel burned each second: ${f(C.Wf, 4)} kg/s × ${f(C.LHV, 1)} MJ/kg = ${f(C.fuel, 2)} MW. A megawatt is a million joules a second. This unit follows those megawatts through the engine, and finds each place where some of them leave.` },
-{ ch: 0, pic: P.hook, picNarrow: P.hookN,
+{ ch: 0, pic: P.hook,
   ask: { guess: true, q: `Of the fuel’s ${f(C.fuel, 1)} MW, how much ends up pushing the aircraft along?`, choices: ['About a third', 'About two thirds', 'Nearly all of it'], ans: 0,
     whyNot: ['', 'No engine flying today reaches that. A modern engine at cruise gets to about a third.', 'No engine that burns fuel comes close. The exhaust leaves hot, and the air behind is left moving.'],
     why: `About a third: ${f(C.push, 1)} MW. The other ${f(C.rest)} MW leave the engine without pushing the aircraft. Where they go, and how to lose less, is the rest of this lesson.` },
@@ -47,7 +47,7 @@ const B = [
   more: 'Try the rule with small numbers. 5 squared minus 3 squared is 25 − 9 = 16. The difference is 2, the sum is 8, and 2 × 8 = 16 too. Here the numbers are the jet speed, Vj, and the flight speed, V₀. This one jet is a simple model: all the air leaves at one speed, already spread out to the outside pressure, and the small mass of the fuel is ignored.' },
 { ch: 2, pic: P.one, picNarrow: P.oneN,
   eq: [['p|η<sub>p</sub>|v', 'e|=|o', 't|thrust power|v', 'd|÷|o', 'a|added|v']],
-  ask: { q: 'Propulsive efficiency is thrust power ÷ power added: ṁ(Vj − V₀)V₀ over ½ṁ(Vj² − V₀²). Cancel all you can. Type it using Vj and V0.', expr: '2*V0/(Vj+V0)', placeholder: 'your formula', vars: { V0: [200, 260], Vj: [300, 650] },
+  ask: { q: 'Propulsive efficiency is thrust power ÷ power added: ṁ(Vj − V₀)V₀ over ½ṁ(Vj² − V₀²). Cancel all you can. Type it using Vj and V₀.', expr: '2*V0/(Vj+V0)', placeholder: 'your formula', vars: { V0: [200, 260], Vj: [300, 650] },
     hints: ['Write Vj² − V₀² as (Vj − V₀)(Vj + V₀). Then ṁ and Vj − V₀ are both above and below the line.', 'What is left is V₀ over ½(Vj + V₀). Dividing by a half is the same as multiplying by 2.'],
     traps: [['V0/(Vj+V0)', 'Nearly. Dividing by ½ doubles the answer.'], ['V0/(2*(Vj+V0))', 'The ½ is under the line. Dividing by a half multiplies by 2.'], ['(Vj+V0)/(2*V0)', 'Inverted: thrust power goes on top.'], ['(Vj-V0)/(Vj+V0)', 'That is the share left in the wake. The share that pushes is 1 minus this.'], ['2*Vj/(Vj+V0)', 'Thrust power is force times the flight speed, V₀, not the jet speed.'], ['V0/Vj', 'Close, but the sum Vj + V₀ stays under the line.'], ['2*V0/(Vj-V0)', 'Vj − V₀ cancels. The sum, Vj + V₀, is what stays.'], ['2*V0/Vj+V0', 'Brackets: divide by the whole sum, (Vj + V₀).']],
     why: 'ηp = 2V₀/(Vj + V₀). Divide the top and the bottom by V₀ and it reads 2/(1 + Vj/V₀), the way most books print it. The mass flow has gone.' },

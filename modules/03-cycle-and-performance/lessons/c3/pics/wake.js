@@ -7,8 +7,8 @@ const O = { defs: hatchDef('c3w') }, t = v => (36 / (v * .085)).toFixed(2);   //
 const pc = v => `${f(100 * v)} %`, sp = v => `${f(v)} m/s`;
 P.one = svg(480, 312, 'One jet. Air arrives at the flight speed V₀ and leaves at the jet speed Vj. The power added is half the mass flow times Vj squared minus V₀ squared. The part that pushes is the mass flow times Vj minus V₀, times V₀. The rest is left in the wake.',
   `${cue(0, engine(150, 74, 40), 0)}${cue(1, `${txt(24, 34, 'V₀', 'b')}${arrow(16, 74, 84, 74)}${txt(300, 34, 'Vj', 'b')}${arrow(250, 74, 440, 74)}`)}
-  ${cue(2, `${txt(16, 158, 'added:')}${txt(128, 158, '½ṁ(Vj² − V₀²)', 'b')}<rect x="16" y="174" width="448" height="24" class="tint"/><rect x="16" y="174" width="448" height="24" class="ln2"/>`)}
-  ${cue(3, `${split(16, 252, 448, 24, .62, 'c3w')}${txt(16, 236, 'pushes:')}${txt(128, 236, 'ṁ(Vj − V₀)V₀', 'b')}${txt(464, 304, 'wake', 'k', 'end')}`)}`, O);
+  ${cue(2, `${txt(16, 158, 'added:')}${txt(144, 158, '½ṁ(Vj² − V₀²)', 'b')}<rect x="16" y="174" width="448" height="24" class="tint"/><rect x="16" y="174" width="448" height="24" class="ln2"/>`)}
+  ${cue(3, `${split(16, 252, 448, 24, .62, 'c3w')}${txt(16, 236, 'pushes:')}${txt(144, 236, 'ṁ(Vj − V₀)V₀', 'b')}${txt(464, 304, 'wake', 'k', 'end')}`)}`, O);
 /* the same for a phone's short stage (lesson.js picNarrow): the jet in one row, each formula on its bar */
 P.oneN = svg(480, 204, P.one.match(/aria-label="([^"]*)"/)[1],
   `${cue(0, engine(112, 34, 28), 0)}${cue(1, `${txt(16, 42, 'V₀', 'b')}${arrow(48, 34, 100, 34)}${arrow(188, 34, 410, 34)}${txt(424, 42, 'Vj', 'b')}`)}

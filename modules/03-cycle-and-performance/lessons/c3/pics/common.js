@@ -29,7 +29,11 @@ html.rm svg.c3.c3 .run{animation:none}
 ${J.revealCss('svg.c3.c3', 'c3swell')}`;
 const cue = (at, h, hi) => `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
 const txt = (x, y, s, cls = '', anchor) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
-const svg = (w, h, label, body, o = {}) => `<svg class="c3" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROW('c3-ah').replace(/^<defs>|<\/defs>$/g, '')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none" aria-hidden="true"/>${body}</svg>`;
+/* every picture has its own ids (gradients, hatches, clips, arrowheads): a number made from the picture itself is added to each, so a
+   hidden picture can never take the colour or the shape away from one on show */
+const own = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; const k = '-' + h.toString(36);
+  return s.replace(/(\bid="|url\(#|href="#)(c3[\w-]*)/g, (_, a, id) => a + id + k); };
+const svg = (w, h, label, body, o = {}) => own(`<svg class="c3${o.cls ? ` ${o.cls}` : ''}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROW('c3-ah').replace(/^<defs>|<\/defs>$/g, '')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none" aria-hidden="true"/>${body}</svg>`);
 const hatchDef = id => `<pattern id="${id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" class="hatch"/></pattern>`;
 const arrow = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ln" stroke-width="${J.ASTROKE}" marker-end="url(#c3-ah)"/>`;
 /* a small engine from the side, r px in radius at the fan, nose at x, axis at y: the same shape at every size */

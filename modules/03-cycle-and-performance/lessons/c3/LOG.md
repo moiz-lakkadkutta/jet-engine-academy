@@ -9,6 +9,7 @@
 | Marking fix, hidden answers, player merges (65daa5c, 5815e72), phone pictures | about 80 min, mostly waiting | free notes lost 6,664 → 0; hidden answers out of Chrome's accessibility tree; phone versions of 4 pictures |
 | Last guided box (44297c6 failed the lessons gate, 3 variants) | about 25 min | c3 subtracts two rounded numbers there, so 3-figure slips land 2 to 4 % off; the box now has its own message. Guided-box misses not told why: 792 → 0 |
 | Referee's 3 Medium and 7 Low, c4's panel points, exam depth (part 5), label check | not timed; much of it waiting for a slot | all 10 findings fixed; `c3.exam` and `c3.split` added; the last box now uses the answer's tolerance, as the page does; 2 labels hidden and 1 overlap at 640 × 400 → see `test/labels.mjs` |
+| Player update (PR #79): soft keep-4 message, formula keys, opening picture by its column, own picture ids | not timed | the same 28,800 problems, with and without the message: named slips hidden by it 5,055 → 0, free notes 0 → 0; answer alone, 3-figure misses not told why 188 → 0. The message needs no placement code any more |
 
 Decisions beyond the brief:
 - The bypass jet's effective speed is derived, not declared: (net thrust + ram drag − core push) ÷ bypass flow.
@@ -19,3 +20,5 @@ Decisions beyond the brief:
 - The design task asks for the exact jet speed and air flow of 85 %, not for a limit, so a rounded 321 m/s is a right answer; the answer itself takes only 311 cm.
 - Exam depth: `c3.exam` (from the data to three efficiencies, and back from the fuel to the air flow) and `c3.split` (the bypass jet is best at ηt times the core jet's speed). The best split is checked in `test/referee.mjs` by trying every share.
 - Leaving out the fuel's mass moves the exam answers by about half a percent, inside or near the tolerance, so no message names that slip.
+- A problem is still drawn again where 3-figure working lands on a slip's value, or is right to 3 figures and wrong in full. That is about the numbers drawn, not about where the message goes.
+- The opening picture has one low frame for every place; only its label size changes, in a column under 400 px.
