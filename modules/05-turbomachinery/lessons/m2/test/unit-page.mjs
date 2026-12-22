@@ -52,6 +52,7 @@ await pg.click('#do .mount button');
 ok(await pg.locator('#do .model').isHidden() && await pg.locator('#do .dpic svg').count() === 1, 'the model is hidden before the prediction (its chart is drawn for a unit page’s stage)');
 const predict = async (n, r) => { await pg.fill('#dpn', n); await pg.fill('#dpr', r); await pg.click('#do form.predict button[type=submit]'); };
 await predict('2', '0.4'); ok((await pg.innerText('#do .fbp')).includes('millimetres'), 'a radius typed in metres is named, not saved');
+ok(await pg.evaluate(() => { const r = document.querySelector('#do .fbp').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'that note is on the screen');
 await predict('1.5', '400'); ok((await pg.innerText('#do .fbp')).includes('whole number'), 'half a stage is named, not saved');
 await predict('1', '430'); ok(await pg.locator('#do .model').isVisible(), 'the live model opens after the prediction');
 const scan = await pg.evaluate(() => { const out = [], rng = document.querySelector('#dsl');

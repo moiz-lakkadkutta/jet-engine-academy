@@ -27,3 +27,5 @@
 | m2-KCR-23 | `docs/lessons/player/practice.js` | Part of #29: a guided formula problem shows the first line of the derivation, which can be most of the work. Let the unit choose that line. | m2's new Euler problem starts with a short first line. |
 | m2-KCR-24 | `docs/lessons/player/player.js` | #16: read vt1, vt2, u and cx in either case. | `formula.js`, part 3. |
 | m2-KCR-25 | `docs/lessons/player/player.js` | #35: say "÷" and "×" for a slash after a space or a bracket, and for symbols written side by side (ψU²). | m2 writes "÷" and "×" in everything it speaks. |
+| m2-KCR-26 | `docs/lessons/player/test/stage-page.mjs` | The Stage check fills one box in the Do's prediction and answer forms, then presses Enter. m2's Do has two boxes in each, then five numbers worked by hand, so the check stops with an error. Let a unit give the values that pass its Do. | None in the unit; the check cannot finish on m2 as it is. |
+| m2-KCR-27 | `docs/lessons/player/test/stage-page.mjs` | "loading: Play is disabled and a meter shows" fails for every unit without a recorded voice. Skip it for those. | None. |

@@ -310,7 +310,7 @@
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => move(+b.dataset.d));
     el.querySelectorAll('.stg button').forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
     q('form.predict').onsubmit = e => { e.preventDefault(); const rr = q('#dpr').value, a = read(q('#dpn').value), r = read(rr), msg = badN(a) || badR(rr, r);
-      if (msg) { q('.fbp').innerHTML = msg; (badN(a) ? q('#dpn') : q('#dpr')).focus(); return; }
+      if (msg) { q('.fbp').innerHTML = msg; (badN(a) ? q('#dpn') : q('#dpr')).focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       pred = { n: a, r }; if (!(saved() || {}).passed) saved({ pred }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} ${a > 1 ? 'stages' : 'stage'}, ${f(r)} mm.</strong> Now test it. Start with 1 stage: can any radius make it pass?</p>`;
       q('.model').hidden = false; draw(); q('.stg button').focus(); };
