@@ -522,10 +522,27 @@ function design(el, c) {
   focusIn($('form.predict input'));
 }
 
+/* "Reset my progress for all units" (#reset, drawn by each unit's page). The first press only opens a separate confirm button
+   after it, so Enter twice, a held Enter or a double click never wipes anything; when focus leaves the two, the confirm button
+   goes. Handled here, before the page's own click handler, so every unit has it without a change of its own. */
+const resetAll = () => { ST = { skills: {}, done: {} }; changed({ replace: true }); };   // replace: a save merges, and a merge would bring everything back
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#reset'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (document.getElementById('reset-yes')) return;
+  const y = document.createElement('button'); y.type = 'button'; y.id = 'reset-yes'; y.className = b.className; y.textContent = 'Wipe all progress';
+  b.after(' ', y); b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-controls', y.id); b.focus({ preventScroll: true });   // Safari does not focus a clicked button
+  const put = () => { b.removeEventListener('focusout', left); y.removeEventListener('focusout', left); y.remove(); b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-controls'); };
+  const left = ev => { if (ev.relatedTarget !== b && ev.relatedTarget !== y) put(); };
+  b.addEventListener('focusout', left); y.addEventListener('focusout', left);
+  y.addEventListener('mousedown', ev => ev.preventDefault());   // pressing it moves no focus, so it is still there for the click
+  y.onclick = () => { resetAll(); location.reload(); };
+}, true);
+
 window.JetPractice = {
   ladder, review, check, design,
   state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
-  reset: () => { ST = { skills: {}, done: {} }; changed({ replace: true }); }   // replace: a save merges, and a merge would bring everything back
+  reset: resetAll
 };
 })();
