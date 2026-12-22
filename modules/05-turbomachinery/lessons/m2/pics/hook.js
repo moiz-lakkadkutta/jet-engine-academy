@@ -28,10 +28,10 @@ const tri = (x, y, u, m, o = {}) => { const bx = x + m.phi * u, ty = y - u;
 {
   const u = 190, y = 262, xa = 50, xb = 288, bx = xa + F.phi * u, bx2 = xb + F.phi * u;
   P.norm = svg(460, 330, `Two velocity triangles: ESN 011’s fan tip with a blade speed of ${f(F.U)} m/s, and a slow test fan at ${f(F.U * M.A.RIG)} m/s. Divided by their blade speeds, both have a blade speed of 1 and the same shape.`,
-    `${cue(0, `${txt(xa - 40, 30, 'our fan tip', 'b')}${txt(xb - 40, 30, 'a slow test fan', 'b')}${tri(xa, y, u, F)}<g class="rig" style="transform-origin:${xb}px ${y}px">${tri(xb, y, u, F)}</g><g class="raw">${txt(bx + 28, y - 60, `U ${f(F.U)}`, '', { q: 'blade' })}${txt(bx2 + 6, y - 60, `U ${f(F.U * M.A.RIG)}`, '', { q: 'blade' })}${txt(xa - 40, y + 34, 'speeds in m/s', 'k')}</g>`)}
+    `${cue(0, `${txt(xa - 40, 30, 'our fan tip', 'b')}${txt(xb - 40, 30, 'a slow test fan', 'b')}${tri(xa, y, u, F)}<g class="rig" style="transform-origin:${xb}px ${y}px">${tri(xb, y, u, F)}</g><g class="raw">${txt(bx + 28, y - 60, `U ${f(F.U)}`, '', { q: 'blade' })}${txt(bx2 + 28, y - 60, `U ${f(F.U * M.A.RIG)}`, '', { q: 'blade' })}${txt(xa - 40, y + 34, 'speeds in m/s', 'k')}</g>`)}
      ${cue(1, `${txt(bx + 28, y - 60, 'U = 1', 'b', { q: 'blade' })}${txt(bx2 + 28, y - 60, 'U = 1', 'b', { q: 'blade' })}`)}
      ${cue(2, txt(230, y + 58, 'the same shape', 'b', { anchor: 'middle' }))}
-     ${cue(3, `${txt(bx + 28, y - 150, 'swirl', '', { q: 'swirl' })}${txt(xa + 4, y + 28, 'axial', '', { q: 'axial' })}${txt(bx2 + 28, y - 150, 'swirl', '', { q: 'swirl' })}${txt(xb + 4, y + 28, 'axial', '', { q: 'axial' })}`)}`,
+     ${cue(3, `${txt(bx + 28, y - 150, 'swirl', '', { q: 'swirl' })}${txt(xa + 4, y + 28, 'axial', '', { q: 'axial' })}`)}`,
     { css: `.rig{transform:scale(${M.A.RIG});transition:transform 1.4s cubic-bezier(.65,0,.35,1)}svg:has([data-at="1"].at) .rig{transform:none}svg:has([data-at="1"].at) .raw{display:none}@media (prefers-reduced-motion:reduce){.rig{transition:none}}` });
 }
 

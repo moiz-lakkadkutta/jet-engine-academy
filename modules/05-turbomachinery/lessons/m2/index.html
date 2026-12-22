@@ -271,6 +271,8 @@
       const no = t => { fb.classList.add('bad'); fb.innerHTML = t; requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' })); };
       if (msg) return no(msg);
       const r = Math.round(r0), s = M.stage(a, r / 1000);
+      // the picture and the read-out go to the numbers the feedback talks about: the answer, or one stage at its best radius
+      const show = a < BN ? M.maxR : r; if (a <= 3 && show >= LO && show <= HI) { n = a; rng.value = show; draw(); }
       if (a < BN) return no(`<strong>Not yet.</strong> One stage cannot do it. Even at ${f(M.maxR)} mm, the fastest blade allowed, its loading is ${f(top.psi, 2)} and its efficiency ${pc(top.eta)} %.`);
       if (a > BN) return no(`<strong>Not yet.</strong> ${s.ok ? 'That passes' : 'More stages lower the loading'}, but each extra stage is another disc and another set of blades to cool. Can you pass with fewer?`);
       if (!s.okU) return no(`<strong>Not yet.</strong> At ${f(r)} mm the blade moves at ${f(s.U, 1)} m/s, over the ${f(LIM.U_MAX)} m/s limit. Use a smaller radius.`);

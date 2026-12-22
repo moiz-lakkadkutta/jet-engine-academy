@@ -11,11 +11,12 @@ const line = e => { const pts = []; for (let i = 0; i <= 30; i++) { const p = F0
 const path = pts => 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
 const L90 = line(0.90), area90 = `${path(L90)}L${X1} ${Y0}L${X0} ${Y0}Z`;
 const LEVELS = [0.86, 0.88, 0.92];
-const frame = () => `<path d="M${X0} ${Y1}V${Y0}H${X1}" class="ln2"/>
-  ${[1, 2, 3].map(s => `<path d="M${X0 - 6} ${Y(s).toFixed(1)}h6" class="ln2"/>${txt(X0 - 12, Y(s) + 7, f(s), 'k sm', { anchor: 'end' })}`).join('')}
-  ${[0.4, 0.5, 0.6, 0.7].map(p => `<path d="M${X(p).toFixed(1)} ${Y0}v6" class="ln2"/>${txt(X(p), Y0 + 26, f(p, 1), 'k sm', { anchor: 'middle' })}`).join('')}
+/* The Do’s chart (full) has every number. The Watch’s charts are read on a phone: only the numbers its lines need. */
+const frame = (ys = [1, 2, 3], xs = [0.4, 0.5, 0.6, 0.7]) => `<path d="M${X0} ${Y1}V${Y0}H${X1}" class="ln2"/>
+  ${ys.map(s => `<path d="M${X0 - 6} ${Y(s).toFixed(1)}h6" class="ln2"/>${txt(X0 - 12, Y(s) + 7, f(s), 'k sm', { anchor: 'end' })}`).join('')}
+  ${xs.map(p => `<path d="M${X(p).toFixed(1)} ${Y0}v6" class="ln2"/>${txt(X(p), Y0 + 26, f(p, 1), 'k sm', { anchor: 'middle' })}`).join('')}
   ${txt(4, 22, 'ψ loading', 'b')}${txt(X1, Y0 + 52, 'φ flow coefficient', 'b', { anchor: 'end' })}`;
-const lines = () => `<path d="${area90}" class="ok90"/>${LEVELS.map(e => `<path d="${path(line(e))}" class="ln2 lev"/>${txt(X1 - 4, line(e)[30][1] + (e > 0.9 ? 24 : -6), `${f(e * 100)} %`, 'k sm', { anchor: 'end' })}`).join('')}
+const lines = (named = LEVELS) => `<path d="${area90}" class="ok90"/>${LEVELS.map(e => `<path d="${path(line(e))}" class="ln2 lev"/>${named.includes(e) ? txt(X1 - 4, line(e)[30][1] + (e > 0.9 ? 24 : -6), `${f(e * 100)} %`, 'k sm', { anchor: 'end' }) : ''}`).join('')}
   <path d="${path(L90)}" class="ln"/>${txt(X1 - 4, L90[30][1] - 6, `${f(90)} %`, 'b sm', { anchor: 'end' })}`;
 const CSS = 'svg.m2.m2 .ok90{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}svg.m2.m2 .lev{stroke-width:1.5}svg.m2.m2 .pt{fill:var(--tri-1,var(--ink));stroke:var(--stage,var(--surface));stroke-width:3}svg.m2.m2 .pt.no{fill:var(--stage,var(--surface));stroke:var(--tri-1,var(--ink));stroke-width:4}';
 const trail = (n, r0, r1) => { const p = []; for (let i = 0; i <= 20; i++) { const s = M.stage(n, r0 + (r1 - r0) * i / 20); p.push([X(s.phi), Y(s.psi)]); } return path(p); };
@@ -26,10 +27,10 @@ const h = M.hpt, px = X(h.phi), py = Y(h.psi);
    4: ESN 011's stage lands on it. */
 const dot = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9" class="pt"/>`;
 P.smith = svg(460, 360, `A chart with the flow coefficient φ across and the loading ψ up. Lines join stages of equal efficiency; efficiency falls as the loading rises. ESN 011’s turbine stage sits at φ ${f(h.phi, 2)} and ψ ${f(h.psi, 2)}, just inside the area of at least ${f(90)} percent.`,
-  `${cue(0, frame())}${cue(2, lines())}${cue(4, `<path d="M${X0} ${py.toFixed(1)}H${(px - 12).toFixed(1)}M${px.toFixed(1)} ${Y0}V${(py + 12).toFixed(1)}" class="dash"/>${dot}${txt(px + 16, py + 8, `our stage: ${f(h.eta * 100, 1)} %`, 'b')}`)}`, { css: CSS });
+  `${cue(0, frame([1, 2, 3], [0.4, 0.7]))}${cue(2, lines([0.86]))}${cue(4, `<path d="M${X0} ${py.toFixed(1)}H${(px - 12).toFixed(1)}M${px.toFixed(1)} ${Y0}V${(py + 12).toFixed(1)}" class="dash"/>${dot}${txt(px + 16, py + 8, `our stage: ${f(h.eta * 100, 1)} %`, 'b')}`)}`, { css: CSS });
 /* MOVE. The same chart as a question: which way does the point move at a larger radius? The trail shows after the answer. */
 const far = M.stage(M.A.HPT_N, M.HI / 1000), fx = X(far.phi), fy = Y(far.psi);
 P.move = svg(460, 360, 'The same chart, with ESN 011’s turbine stage marked. Which way does the point move when the blades sit at a larger radius?',
-  `${frame()}${lines()}${cue(undefined, `${dot}${txt(px + 16, py + 8, 'our stage', 'b')}`, 1)}${q1(`<path d="${trail(M.A.HPT_N, M.A.HPT_R, M.HI / 1000 - 0.006)}" class="ln" marker-end="url(#m2ah)"/>${txt(fx + 14, fy + 26, 'larger radius', 'b')}`)}`,
+  `${frame([], [])}${lines([0.86])}${cue(undefined, `${dot}${txt(px + 16, py + 8, 'our stage', 'b')}`, 1)}${q1(`<path d="${trail(M.A.HPT_N, M.A.HPT_R, M.HI / 1000 - 0.006)}" class="ln" marker-end="url(#m2ah)"/>${txt(fx + 14, fy + 26, 'larger radius', 'b')}`)}`,
   { css: CSS, done: 'The same chart. At a larger radius the point moves down and to the left: less loading, and a smaller flow coefficient.' });
 })();

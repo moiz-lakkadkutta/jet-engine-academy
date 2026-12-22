@@ -58,7 +58,9 @@ ok(!scan.some(s => s.n === 1 && s.out.includes('✓')), 'one stage never passes'
 const two = scan.filter(s => s.n === 2 && s.out.includes('✓')).map(s => s.v);
 ok(two[0] === bestR && two[two.length - 1] === maxR && two.length === maxR - bestR + 1 && two.includes(410), `two stages pass from ${bestR} to ${maxR} mm, with ESN 011's 410 mm inside`);
 const answer = async (n, r) => { await pg.fill('#dan', String(n)); await pg.fill('#dar', String(r)); await pg.click('#do form.final button[type=submit]'); return pg.innerText('#dfb'); };
-for (const [n, r, re, m] of [[1, 430, /One stage cannot/, 'one stage'], [3, 400, /fewer/, 'three stages'], [bestN, bestR - 1, /89\.9 %, below/, '1 mm too small'], [bestN, bestR + 1, /smaller radius does too/, '1 mm too large'], [bestN, maxR + 1, /over the 480/, 'too fast'], [bestN, 0.383, /millimetres/, 'metres']]) ok(re.test(await answer(n, r)), `answer ${m}: its own feedback`);
+for (const [n, r, re, m] of [[1, 430, /One stage cannot/, 'one stage'], [3, 400, /fewer/, 'three stages'], [bestN, bestR - 1, /89\.9 %, below/, '1 mm too small'], [bestN, bestR + 1, /smaller radius does too/, '1 mm too large'], [bestN, maxR + 1, /over the 480/, 'too fast'], [bestN, 0.383, /millimetres/, 'metres']]) { ok(re.test(await answer(n, r)), `answer ${m}: its own feedback`);
+  const want = n < bestN ? maxR : r, got = await pg.evaluate(() => [document.querySelector('#do output').textContent, document.querySelector('#do .dpic svg').textContent]);
+  if (want >= 1) ok(got.every(t => t.includes(`${want} mm`)), `answer ${m}: the read-out and the picture go to ${want} mm, the number in the feedback`); }
 ok((await answer(bestN, bestR)).startsWith(`Right: ${bestN} stages at ${bestR} mm`), `${bestN} stages at ${bestR} mm is right`);
 await pg.click('#do .whyq button[data-k="0"]'); ok((await pg.innerText('#do .fbw')).includes('Not that one'), 'explain: a wrong reason is named');
 await pg.click('#do .whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['m2.design'] === true), 'the design task is recorded as passed');

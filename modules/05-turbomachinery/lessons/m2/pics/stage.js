@@ -35,10 +35,10 @@ P.hptR = svg(460, 250, 'The turbine stage’s bar. The gas goes through the nozz
    separates). 3: the turbine: down through both rows. 4: pushed along. */
 {
   const panel = (x, up, a, b) => { const y = v => up ? 220 - v * 120 : 100 + v * 120, x1 = x + 24, x2 = x + 84, x3 = x + 108, x4 = x + 168;
-    return `<rect x="${x1}" y="70" width="60" height="170" class="rowb"/><rect x="${x3}" y="70" width="60" height="170" class="rowb"/>${txt(x1 + 30, 264, up ? 'rotor' : 'vanes', 'k sm', { anchor: 'middle' })}${txt(x3 + 30, 264, up ? 'vanes' : 'rotor', 'k sm', { anchor: 'middle' })}<path d="M${x} ${y(0)}H${x1}L${x2} ${y(a).toFixed(1)}H${x3}L${x4} ${y(b)}H${x4 + 20}" class="ln"/>`; };
+    return `<rect x="${x1}" y="70" width="60" height="170" class="rowb"/><rect x="${x3}" y="70" width="60" height="170" class="rowb"/><path d="M${x} ${y(0)}H${x1}L${x2} ${y(a).toFixed(1)}H${x3}L${x4} ${y(b)}H${x4 + 20}" class="ln"/>`; };
   P.grad = svg(460, 330, 'Static pressure along the flow. In the fan it rises through the rotor and the vanes and pushes back on the slow air at the blade surface. In the turbine it falls through the vanes and the rotor and pushes the gas along.',
-    `${cue(0, `${txt(14, 30, 'fan', 'b')}${txt(14, 58, 'pressure rises', 'k')}${panel(14, true, F.R, 1)}`)}${cue(1, `${arr(170, 300, 60, 300, {})}${txt(18, 324, 'pushed back', 'sm')}`)}
-     ${cue(3, `${txt(250, 30, 'turbine', 'b')}${txt(250, 58, 'pressure falls', 'k')}${panel(250, false, 1 - H.R, 1)}`)}${cue(4, `${arr(290, 300, 400, 300, {})}${txt(290, 324, 'pushed along', 'sm')}`)}`,
+    `${cue(0, `${txt(14, 30, 'fan: pressure', 'b')}${panel(14, true, F.R, 1)}`)}${cue(1, `${arr(170, 300, 60, 300, {})}${txt(18, 324, 'pushed back', 'sm')}`)}
+     ${cue(3, `${txt(250, 30, 'turbine: pressure', 'b')}${panel(250, false, 1 - H.R, 1)}`)}${cue(4, `${arr(290, 300, 400, 300, {})}${txt(290, 324, 'pushed along', 'sm')}`)}`,
     { css: 'svg.m2.m2 .rowb{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}' });
 }
 
