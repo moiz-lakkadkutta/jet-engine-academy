@@ -50,7 +50,7 @@ S['m3.count'] = {
       steps: [...(N ? [speedStep(D.rad, N, U)] : []),
         { label: 'Work of one stage', show: `${psi.toFixed(2)} × (${sig(U)} m/s)² ÷ 1,000 J/kJ`, v: one, unit: 'kJ/kg', tol: rel(one, N ? 0.018 : 0.01), traps: [[one * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.'], [psi * U, 'Square the blade speed.'], [one / 2, 'This course uses U², not ½U².']] },
         { label: 'Total work ÷ work of one stage', show: `${sig(tot)} kJ/kg ÷ ${sig(one)} kJ/kg`, v: x, unit: '', tol: rel(x, 0.015), traps: [[1 / x, 'Inverted: the total goes on top.']] },
-        { label: 'Whole stages, rounded up', show: `${sigk(x)} → ${n}`, v: n, unit: 'stages' }],
+        { label: 'Whole stages, rounded up', show: `${x.toPrecision(4)} → ${n}`, v: n, unit: 'stages' }],
       ask: 'Number of stages', ans: n, unit: 'stages', tol: 0.01,
       traps: [[Math.floor(x), 'Round up: with fewer stages, each one would be loaded above the limit.'], [fix(x, 1), 'The division is right. Now give the whole number of stages that keeps to the limit.'], [up(2 * x), 'This course’s loading uses U², not ½U². You have about twice as many stages as it needs.'], [up(x * psi), 'You left out the loading: one stage does ψ × U².'], ...(N ? [[up(4 * x), 'The blade speed used is half the true one: one turn is 2π × the radius.']] : [])],
       hints: ['How much work may one stage do at this loading and blade speed?', `One stage may do ψ × U², in J/kg. ${N ? 'Find U = 2πrN ÷ 60 first. ' : ''}Divide by 1,000 for kJ/kg.`, 'Divide the total by the work of one stage. Then round up to a whole stage.'],
