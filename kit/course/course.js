@@ -252,7 +252,7 @@
   /* where "N to review" leads: the spaced-review page, every due skill mixed (DESIGN.md §13: a unit's #review is
      its warm-up check, not spaced review). The one place to change when the review page moves. */
   const REVIEW_PAGE = 'docs/lessons/review/index.html';
-  const SKILL_RE = /^[a-z][a-z0-9]{0,7}\.[a-z][a-z0-9-]{0,31}$/;
+  const SKILL_RE = /^[a-z][a-z0-9]{0,7}\.[a-z][a-zA-Z0-9-]{0,31}$/;
   const DONE_RE = /^[a-z][a-z0-9.-]{0,40}$/;
   const SKILL_UNIT = Object.create(null);
   Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep).forEach(s => { SKILL_UNIT[s] = u; }); });

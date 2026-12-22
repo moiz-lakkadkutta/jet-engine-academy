@@ -364,6 +364,17 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     const s = new Mem(), c = mk(s);
     T.ok('private mode: on working storage the probe leaves nothing behind', c.store.ok === true && Object.keys(s.m).length === 0, Object.keys(s.m)); }
 
+  /* every frozen skill id, whatever its letters (t1.dT has a capital), survives migrate, load and save and reaches the queue */
+  { const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-ids.json'), 'utf8')).ids;
+    const rec = { stage: 2, streak: 3, mastered: true, box: 0, due: NOW - 1, right: 3, tries: 3 };
+    const lost = f => all.filter(id => !f(id));
+    const migrated = id => { const s = new Mem({ [K.practice]: JSON.stringify({ skills: { [id]: rec }, done: {} }) }), c = mk(s); c.migrate(); return !!newStore(s).skills[id] && c.reviewQueue().total === 1; };
+    const saved = id => { const s = new Mem(), c = mk(s); c.skills.save({ skills: { [id]: rec }, done: {} }); return !!newStore(s).skills[id] && !!c.skills.load().skills[id]; };
+    logs.length = 0;
+    T.ok('every frozen skill id migrates and reaches the review queue', all.length > 0 && lost(migrated).length === 0, lost(migrated));
+    T.ok('every frozen skill id survives save and load', lost(saved).length === 0, lost(saved));
+    T.ok('no frozen skill id is logged as corrupt', logs.length === 0, logs.slice()); }
+
   /* a save never overwrites newer progress written since its load (another tab) (review of PR #55) */
   { const s = seeded('prototype'), a = mk(s), b = mk(s);
     const stA = a.skills.load(), stB = b.skills.load();
