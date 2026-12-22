@@ -65,9 +65,9 @@ for (const [id, list] of Object.entries(ROUTES)) {
   }
 }
 /* formulas: other right ways to write each, by variant */
-const ALSO = [['(p*V)/(R*T)', 'p*V/R/T', 'pV/(RT)'], ['p*V/m/R', 'pV/(mR)'], ['p1*(T2/T1)', 'T2/T1*p1', 'p1/(T1/T2)'], ['A*(p1/p2)*(T2/T1)', '(p1*A/T1)*(T2/p2)'], ['(p2/p1)*(T1/T2)', '(p2/(287*T2))/(p1/(287*T1))'], ['R/(1-1/g)', 'g*(R/(g-1))', 'R/(g-1)+R'], ['1/(1-R/cp)', '1+R/(cp-R)']];
+const ALSO = [['(p*V)/(R*T)', 'p*V/R/T', 'pV/(RT)'], ['p*V/m/R', 'pV/(mR)'], ['mRT/p', 'm*(R*T/p)'], ['p1*(T2/T1)', 'T2/T1*p1', 'p1/(T1/T2)'], ['A*(p1/p2)*(T2/T1)', '(p1*A/T1)*(T2/p2)'], ['(p2/p1)*(T1/T2)', '(p2/(287*T2))/(p1/(287*T1))'], ['R/(1-1/g)', 'g*(R/(g-1))', 'R/(g-1)+R'], ['1/(1-R/cp)', '1+R/(cp-R)'], ['g*R/(g-1)-R', 'g*R/(g-1)/g']];
 const seen = new Set();
-for (let n = 0; n < 60; n++) { const p = c.JetSkills['t3.derive'].gen(rnd(n * 31 + 1), {}), i = +p.variant.split(':')[1]; seen.add(i);
+for (let n = 0; n < 90; n++) { const p = c.JetSkills['t3.derive'].gen(rnd(n * 31 + 1), {}), i = +p.variant.split(':')[1]; seen.add(i);
   p.traps.forEach(([t, m]) => ok(!LP.sameFormula(t, p.expr, p.vars), `t3.derive:${i}: "${m}" is the right formula`)); ALSO[i].forEach(a => { let r; try { r = LP.formulaMatch(a, p.expr, p.vars); } catch (e) { r = e.message; } ok(r === true, `t3.derive:${i}: ${a} is refused (${r})`); }); }
-ok(seen.size === 7, `t3.derive: ${seen.size} of 7 forms seen`);
+ok(seen.size === 9, `t3.derive: ${seen.size} of 9 forms seen`);
 const F_ = Object.entries(fails); console.log(`routes: ${checks} checks, ${F_.length} kinds of failure`); F_.forEach(([m, n]) => console.log(`FAIL ×${n} ${m}`)); process.exitCode = F_.length ? 1 : 0;

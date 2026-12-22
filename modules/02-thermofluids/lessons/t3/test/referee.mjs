@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+// t3 referee (plan v2 rule 11): every ESN 011 value the unit computes by the learner's method, against the course engine model, and
+// the main numbers again by hand from typed inputs.   node modules/02-thermofluids/lessons/t3/test/referee.mjs
+// The model's atmosphere uses the same gas law, so its density shows a slip in arithmetic, not independent proof: the hand rows and
+// the published table do that. check.mjs's MODEL has no cruise entries (kit change request), so this unit referees here.
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import vm from 'node:vm';
+import { ROOT } from '../../../../../kit/lesson/paths.mjs';
+const require = createRequire(import.meta.url);
+const JetRef = require(ROOT + 'kit/reference/reference.js'), M = require(ROOT + 'knowledge-tree/src/physics-model.js');
+const ctx = { JetRef, console }; ctx.window = ctx; ctx.LP = { ref: k => JetRef.get(k) }; vm.createContext(ctx);
+vm.runInContext(readFileSync(new URL('../calc.js', import.meta.url), 'utf8'), ctx);
+const T = ctx.T3, eng = M.design(), run = (c, l) => M.run(eng, M.CONDS[c], l, M.buildTable(eng, M.CONDS[c])), cr = run('cruise', 0.6), to = run('takeoff', 1);
+let fails = 0, rows = 0;
+const row = (name, a, b, tol, what = 'model') => { rows++; const e = (a - b) / b, ok = Math.abs(e) <= tol; if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: unit ${a.toPrecision(5)}, ${what} ${b.toPrecision(5)}, ${(100 * e).toFixed(2)} % (allowed ${+(100 * tol).toPrecision(3)} %)`); };
+const claim = (name, ok, info) => { rows++; if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FAIL'} claim: ${name} (${info})`); };
+const cpM = (t, f = 0) => M.h(t + 0.5, f) - M.h(t - 0.5, f), a0 = cr.st['0'];
+row('outside air at cruise (K)', T.T0, a0.T, 0.0005); row('outside pressure at cruise (Pa)', T.p0, a0.P, 0.001);
+row('density at cruise (kg/m³), from the learner’s rounded inputs', T.rhoC, a0.P / (M.R * a0.T), 0.001);
+row('air taken in at take-off (kg/s)', T.Wto, to.st['2'].W, 0.002); row('air taken in at cruise (kg/s)', T.Wcr, cr.st['2'].W, 0.002);
+const c2 = cr.st['2'], t2 = to.st['2'];
+row('density brought to rest at the fan, share of take-off', T.ram, (c2.P / c2.T) / (t2.P / t2.T), 0.02);
+row('cp at 288.15 K', T.cpc, cpM(288.15), 0.001); row('cp at the compressor exit', T.cph, cpM(T.T3), 0.001);
+for (const [K, c] of T.A.CURVE) row(`curve: cp at ${K} K`, c, cpM(K), 0.0005);
+row('core compression work (kJ/kg)', T.w, (M.h(T.T3, 0) - M.h(T.A.TSL, 0)) / 1000, 0.01);
+claim('"about 0.1 %" between the two cold values of cp', Math.abs(T.cpc / T.cp - 1) < 0.002, `${T.cpc} and ${T.cp}`);
+claim('the average of the ends is less than 1 % too high here', T.cpm > (M.h(T.T3, 0) - M.h(T.A.TSL, 0)) / T.dT && T.w / ((M.h(T.T3, 0) - M.h(T.A.TSL, 0)) / 1000) < 1.01, 'against the model');
+const st = Object.entries(to.st).filter(([, s]) => s.T && Math.abs(s.T - T.A.TIN) < 1).map(([k, s]) => `${k}: ${s.T.toFixed(1)} K, ${(s.P / 1000).toFixed(1)} kPa`);
+claim('the cooler’s air is ESN 011’s booster exit at take-off, rounded', st.some(x => /23[234]\.\d kPa/.test(x)), st.join('; '));
+/* mean cp skill: the average of two end values against the exact mean, over the ranges the problems draw */
+const skills = readFileSync(new URL('../skills.js', import.meta.url), 'utf8'), tab = n => eval('({' + skills.match(new RegExp(`const ${n} = \\{([^}]*)\\}`))[1] + '})');
+for (const [n, far] of [['AIR', 0], ['BURNT', 0.02]]) { const t = tab(n); let w = 0; for (const [K, c] of Object.entries(t)) if (+K > 200) w = Math.max(w, Math.abs(c / cpM(+K, far) - 1)); claim(`${n}: every cp in the table is the model’s`, w < 0.001, `worst ${(100 * w).toFixed(3)} %`); }
+const worst = (far, lo, hi) => { let w = 0; for (let a = lo[0]; a <= lo[1]; a += 5) for (let b = hi[0]; b <= hi[1]; b += 5) w = Math.max(w, Math.abs((cpM(a, far) + cpM(b, far)) / 2 / ((M.h(b, far) - M.h(a, far)) / (b - a)) - 1)); return w; };
+for (const [n, ...x] of [['compressor', 0, [285, 305], [760, 920]], ['air heater', 0, [290, 330], [720, 900]], ['turbine', 0.02, [950, 1050], [1480, 1650]], ['exhaust', 0.02, [420, 480], [800, 900]]]) { const w = worst(...x); claim(`${n}: "within 1 % of the exact value"`, w < 0.01, `worst ${(100 * w).toFixed(2)} %`); }
+/* by hand: typed inputs, no calc.js */
+row('hand: 23,840 ÷ (287.05 × 218.8)', T.rhoC, 23840 / (287.05 * 218.8), 1e-6, 'hand'); row('hand: 101,325 ÷ (287.05 × 288.15)', T.rho0, 101325 / (287.05 * 288.15), 1e-6, 'hand');
+row('ISA table: density at sea level (kg/m³)', T.rho0, 1.225, 1e-4, 'table'); row('ISA: 0.3796 kg/m³ at 35,000 ft', T.rhoC, 0.3796, 0.001, 'table');
+row('hand: helium, 5,193 ÷ 3,116', T.gamHe, 5193 / 3116, 1e-9, 'hand'); row('hand: 1,062 × (899.6 − 288.15) ÷ 1,000', T.w, 1062 * (899.6 - 288.15) / 1000, 0.0005, 'hand');
+row('hand: the bag, 101.325 ÷ 75.26', T.grow, 101.325 / 75.26, 0.001, 'hand');
+let best = -1, dens = 0; for (let n = 0; n <= 8; n++) { const d = (233 - 6 * n) * 1000 / (287.05 * (288.15 + 89.85 / 2 ** n)); if (d > dens) { dens = d; best = n; } }
+claim('Do: the scan’s best is 3 rows', best === 3 && T.best === 3, `${best} rows, ${dens.toFixed(4)} kg/m³`); row('Do: density at the best (kg/m³)', T.rho(3), dens, 1e-9, 'scan');
+claim('Do: rows 2, 3 and 4 are within 1 %', Math.min(T.rho(2), T.rho(4)) / T.rho(3) > 0.99, `${T.rho(2).toFixed(3)}, ${T.rho(3).toFixed(3)}, ${T.rho(4).toFixed(3)}`);
+/* real air, from the published table (Perry 6th ed. p. 3-162): Z at 40 bar, and at 10 and 20 bar near room temperature */
+claim('real air at 40 bar and 800-1,000 K takes about 1.5 % more room', [1.0157, 1.0142].every(z => Math.abs(z - 1.015) < 0.001), 'Z 1.0157 and 1.0142');
+claim('air vessels up to 2 MPa near 300 K are within 0.6 %', Math.max(1 - 0.995, 1 - 0.9974) < 0.006, 'Z 0.9974 and 0.9950');
+claim('nitrogen up to 2 MPa, 288-360 K, within 0.6 %; helium at up to 0.4 MPa within 0.3 %', 1 - 0.995182 < 0.006 && 0.00256 * 0.8 < 0.003, 'NIST WebBook: N₂ 0.9952 to 1.0037 at 2 MPa; He 1.0026 at 0.5 MPa');
+console.log(fails ? `referee: ${fails} failed of ${rows}` : `referee: all ${rows} passed`); process.exit(fails ? 1 : 0);

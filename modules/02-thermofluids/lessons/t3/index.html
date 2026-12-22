@@ -18,15 +18,30 @@
   .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
   .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
   .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
-  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--ink-3);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
   .due[hidden]{display:none}
   ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
   ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
   ol.parts a b{display:block;font-size:var(--fs-body)}
-  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
-  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓"}
+  ol.parts a.next{border:2px solid var(--ink)}ol.parts a.next b::before{content:"Up next · ";font-weight:400;color:var(--ink-2)}
+  /* the Do on the sheet: status by glyph and word, never the accent (DESIGN §1, §13); kit-styled steppers; the bar scrolls with the model on desktop */
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
+  .item.design ul.facts{margin:0 0 var(--sp-3);padding-left:1.2em;line-height:1.5}.item.design ul.facts li{margin-bottom:var(--sp-1)}
+  .item.design .slider .mini{white-space:nowrap}
+  .item.design details.calcd{margin:var(--sp-3) 0;font-size:var(--fs-body)}
+  .item.design details.calcd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+  .item.design h4{font-size:var(--fs-body);font-weight:600;line-height:1.4;margin:var(--sp-3) 0 var(--sp-2);color:var(--s-ink)}
+  .item.design h3{font-size:var(--fs-body);font-weight:600;line-height:1.4;margin:var(--sp-3) 0 var(--sp-2);color:var(--s-ink)}
+  .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
+  .item.design .fm{white-space:nowrap}.item.design .fm sub{font-size:.86em;line-height:0;vertical-align:-.28em}
+  .item.design input[type=range]{accent-color:var(--s-ink)}
+  @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
-  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);width:100%;align-self:stretch;box-sizing:border-box}
+  ol.parts{width:100%;align-self:stretch;box-sizing:border-box}   /* one left edge for every block on the home (design review) */
   section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
   section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
   .mount{display:flex;justify-content:center}
@@ -51,16 +66,19 @@
   .key th{color:var(--ink);font-weight:600}
   .gate .res{margin:var(--sp-3) 0}
   .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
-</style>
+</style><script src="../../../../kit/ui/temp.js"></script>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
 <script src="../../../../kit/reference/reference.js"></script>
-<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js');</script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js'); JetLessonPaths.loadUnit('modules/02-thermofluids/lessons/t1/skills.js');</script>
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
 <script src="calc.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script>
+<script src="pics/gas.js"></script>
+<script src="pics/do.js"></script>
 </head>
 <body>
-<!-- SKELETON (tools/new-unit.mjs, 2026-12-22): the unit page, made from the m1 template. Replace every Placeholder. -->
 <a class="skip" href="#parts">Skip to the unit’s parts</a>
 <main class="wrap" id="main">
   <div class="top"><h1><span class="uid">t3</span> · Where did the air go?</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
@@ -68,62 +86,109 @@
   <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
   <ol class="parts" id="parts"></ol>
 
-  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen. Placeholder: what the learner does in the Watch.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Where did the air go?</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">6 skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: How much cooler is too much?</h2><p class="why">Predict first, then test it on a live model. Placeholder: about how long.</p><div class="mount"></div></section>
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Two questions from earlier units, on your own: converting units (f1), and the work that squeezes air (t1). About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions, 4 of them listening. You write the formula for density yourself, then use it on the air where ESN 011 cruises.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Where did the air go?</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">There are six skills. All six take about 60 to 90 min, best over several days. <strong>A good first sitting is one skill:</strong> the first, Count the gas in a space, takes 15 min or so. Your progress saves, so stop whenever you like. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: how much cooler is too much?</h2><p class="why">Choose an air cooler for a ground version of ESN 011. Predict first, then explore a live model. To pass, also check one cooler by hand. About 8 min. Only here for the story? Explore the model, and skip the numbers.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
     <h3>When you master this unit, you can</h3>
     <ol>
-      <li>Placeholder outcome for this skill. <span class="opt">Count the gas in a space</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">The same gas in a new state</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Density from pressure and temperature</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">cp, cv, R and γ</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Heating a gas whose cp climbs</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Rearrange the gas law</span></li>
-      <li>Placeholder: use them together in the design task. <span class="opt">Design task</span></li>
+      <li>Find the mass of gas in a space from its pressure, volume and temperature, m = pV ÷ (RT). <span class="opt">Count the gas in a space</span></li>
+      <li>Find the new pressure, volume or temperature of a sealed gas, p₁V₁/T₁ = p₂V₂/T₂, also from gauge readings. <span class="opt">The same gas in a new state</span></li>
+      <li>Find the density of a gas, ρ = p ÷ (RT), and compare two places by ratios. <span class="opt">Density from pressure and temperature</span></li>
+      <li>Find cp, cv, R and γ from any two of them, and choose cv or cp for the job. <span class="opt">cp, cv, R and γ</span></li>
+      <li>Find the energy to heat a gas whose cp climbs, from the average of its end values. <span class="opt">Heating a gas whose cp climbs</span></li>
+      <li>Rearrange these formulas for the quantity you need. <span class="opt">Rearrange the gas law</span></li>
+      <li>Weigh cold against lost pressure to choose the cooler that gives the densest air. <span class="opt">Design task</span></li>
     </ol>
     <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
 
+    <h3>Where cp − cv = R comes from</h3>
+    <p>For one kilogram of an ideal gas, warmed by one kelvin at constant pressure.</p>
+    <ol>
+      <li>The energy inside the gas depends only on its temperature. So it rises by cv, however the gas is warmed.</li>
+      <li>The gas also grows. With v for the volume of one kilogram, it pushes its surroundings away and does work p × Δv.</li>
+      <li>From pv = RT at constant pressure, p × Δv = R × ΔT. For one kelvin, that is R.</li>
+      <li>So the heat needed is cp = cv + R.</li>
+    </ol>
+    <p>cp and cv both climb with temperature, but their difference stays R. So γ falls as a gas gets hot.</p>
+
+    <h3>Where the gas law stops working</h3>
+    <p>The law takes molecules as tiny points that do not pull on each other. Air at 40 bar and 900 K, as at a compressor’s exit, takes up about 1.5 % more room than the law says. Close to where a gas turns liquid the law fails badly. A spray can is an example: most of what is in it is liquid, so pV = mRT cannot tell you how much is left.</p>
+
+    <h3>What later units add</h3>
+    <p>Unit t4 uses density to find airspeed. Unit t5 uses it to find mass flow. Unit c2 uses γ to find how hot air gets when it is squeezed.</p>
+
     <h3>Where this is in the textbooks</h3>
     <div class="tw"><table>
-      <thead><tr><th scope="col">Topic</th><th scope="col">Placeholder textbook</th></tr></thead>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Look for this heading in Çengel, Boles &amp; Kanoğlu, <i>Thermodynamics: An Engineering Approach</i></th></tr></thead>
       <tbody>
-        <tr><td>Placeholder topic</td><td>Placeholder chapter</td></tr>
+        <tr><td>pV = mRT, gauge and absolute pressure</td><td>the ideal-gas equation of state; pressure</td></tr>
+        <tr><td>How far real gases are from the law</td><td>compressibility factor</td></tr>
+        <tr><td>cp, cv, R and γ; average cp</td><td>specific heats of ideal gases</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The same quantity in each book</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">This course</th><th scope="col">Çengel, Boles &amp; Kanoğlu</th></tr></thead>
+      <tbody>
+        <tr><td>Pressure</td><td>p</td><td>P</td></tr>
+        <tr><td>Pressure from empty space, and above the outside air</td><td>p, and the gauge reading</td><td>P<sub>abs</sub>, P<sub>gage</sub></td></tr>
+        <tr><td>Volume of one kilogram</td><td>1 ÷ ρ</td><td>v</td></tr>
+        <tr><td>cp ÷ cv</td><td>γ</td><td>k</td></tr>
+        <tr><td>Average cp</td><td>mean cp</td><td>c<sub>p,avg</sub></td></tr>
       </tbody>
     </table></div>
 
     <h3>Sources</h3>
     <ul>
-      <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
-      <li>Placeholder: the textbooks this unit follows.</li>
+      <li>ESN 011’s numbers come from the course reference engine, JetRef (take-off and cruise: air taken in, fan speed; cruise altitude and Mach number; take-off compressor exit temperature). They are computed from it, never typed in.</li>
+      <li>Outside air: the International Standard Atmosphere. The density at cruise agrees with the course engine model.</li>
+      <li>cp of hot air and of burnt gas: the course engine model. The average of the two end values is within 1 % of the exact mean over the ranges used here.</li>
+      <li>Real air against the gas law: <i>Perry’s Chemical Engineers’ Handbook</i>, 6th ed., p. 3-162, as given in Wikipedia, “Compressibility factor”. Nitrogen and helium: NIST Chemistry WebBook. Both read 22 December 2026.</li>
+      <li>Cabin pressure: US rule 14 CFR 25.841(a) allows a cabin altitude of at most 8,000 ft in normal flight. Aircraft tyres are set cold: Bridgestone, <i>Aircraft tires: care and maintenance</i>. Both read 22 December 2026.</li>
+      <li>The design task’s air is ESN 011’s at the exit of its booster at take-off, rounded: <span id="srcex"></span>. What each row of tubes does is an assumption for the task.</li>
     </ul>
   </details>
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
+      <dt>Pressure, p</dt><dd>push per square metre, Pa. 1 kPa = 1,000 Pa; 1 bar = 100 kPa; 1 MPa = 1,000 kPa. In the gas law it is always counted from empty space (absolute pressure).</dd>
+      <dt>Gauge reading</dt><dd>pressure above the outside air. Add the outside pressure, about 101.3 kPa at sea level, before you use the gas law.</dd>
+      <dt>Volume, V</dt><dd>the space the gas fills, m³. 1,000 litres (L) = 1 m³.</dd>
+      <dt>Temperature, T</dt><dd>always in kelvin (K) in these formulas. K = °C + 273.15.</dd>
+      <dt>Mass, m</dt><dd>kilograms of gas. It stays the same in a sealed space. After a number, m is also the metre.</dd>
+      <dt>Gas constant, R</dt><dd>one number for each gas, J/(kg·K). Air 287.05, nitrogen 296.8, helium 2,077.</dd>
+      <dt>Density, ρ (rho)</dt><dd>the mass in each cubic metre, kg/m³.</dd>
+      <dt>Ideal gas</dt><dd>a gas that follows pV = mRT. Air is very close to one in most of an engine.</dd>
+      <dt>1, 2</dt><dd>before and after, or one place and another: p₁, V₁, T₁ and p₂, V₂, T₂. Type them as p1, T1, p2, T2.</dd>
+      <dt>cv</dt><dd>energy to warm one kilogram by one kelvin when its volume cannot change, J/(kg·K).</dd>
+      <dt>cp</dt><dd>energy to warm one kilogram by one kelvin when its pressure stays the same, J/(kg·K). Always larger than cv, by R.</dd>
+      <dt>γ (gamma)</dt><dd>cp ÷ cv, no unit. About 1.4 for cold air. Type it as g.</dd>
+      <dt>Mean cp</dt><dd>the average of cp at the cold end and at the hot end.</dd>
+      <dt>ΔT (delta T)</dt><dd>change in temperature, K. A change is the same number in °C.</dd>
       <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
-      <dt>t</dt><dd>time, s.</dd>
-      <dt>P, F, V</dt><dd>placeholder: power (W), force (N) and speed (m/s); P = FV.</dd>
-      <dt>Q, A</dt><dd>placeholder: volume flow (m³/s) and area (m²); Q = AV.</dd>
-      <dt>s, v, u, a</dt><dd>placeholder: distance (m), speed (m/s), starting speed (m/s) and steady push, as acceleration (m/s²).</dd>
+      <dt>w</dt><dd>work for each kilogram, kJ/kg.</dd>
+      <dt>Booster</dt><dd>the small compressor right behind the fan. The high-pressure compressor follows it.</dd>
+      <dt>Core compressors</dt><dd>all the compressor stages that squeeze the air on its way to the burner.</dd>
       <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
-      <dt>ISA</dt><dd>International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
+      <dt>ISA</dt><dd>International Standard Atmosphere: 288.15 K (15 °C) and 101.325 kPa at sea level, about 219 K and 24 kPa at 35,000 ft.</dd>
     </dl>
   </details>
 
 </main>
 <script>
 (function () {
-  const P = window.JetPractice, SK = window.JetSkills, M = window.T3, f = window.LP.f;
-  const PRE = ['f1.units','t1.work'], SKILLS = ['t3.mass','t3.state','t3.rho','t3.gamma','t3.meancp','t3.derive'];
+  const P = window.JetPractice, SK = window.JetSkills, T = window.T3, LP = window.LP, f = LP.f, PIC = window.T3P;
+  const PRE = ['f1.units', 't1.work'], SKILLS = ['t3.mass', 't3.state', 't3.rho', 't3.gamma', 't3.meancp', 't3.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `Placeholder lede. At take-off, ESN 011 takes in ${f(M.W)} kg of air every second. Work through the parts in order.`;
+  $('#lede').textContent = `At take-off the jet engine ESN 011 takes in ${f(T.Wto)} kg of air every second. At cruise it gets only ${f(T.Wcr)} kg, with the same fan. The gas law tells you where the rest went, and how many kilograms are in any space. Then you find what it costs to heat them. Work through the four parts in order.`;
+  $('#srcex').textContent = `${f(T.A.TIN)} K and ${f(T.A.PIN)} kPa`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
-  // the learner's record, in numbers; the clean share leaves out worked examples (their steps are shown)
   const results = () => {
     const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
     const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
@@ -132,14 +197,19 @@
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [...(PRE.length ? [['check', 'Check', st.done['t3.check'], st.done['t3.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['t3.watch'], st.done['t3.watch'] ? 'watched' : '≈ 4 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['t3.design'], st.done['t3.design'] ? 'passed' : 'design task']];
-    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const parts = [['check', 'Check', st.done['t3.check'], st.done['t3.check'] ? 'done' : 'earlier skills, 4 min'], ['watch', 'Watch', st.done['t3.watch'], st.done['t3.watch'] ? 'watched' : 'about 12 min with questions'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered, 15 min per skill`], ['do', 'Do', st.done['t3.design'], st.done['t3.design'] ? 'passed' : 'design task, 8 min']];
+    const nextId = (parts.find(p => !p[2]) || [])[0];
+    /* one primary action: only the part that is up next keeps a filled button (DESIGN §4, §13) */
+    document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : id === nextId ? 'next' : ''}"${!ok && id === nextId ? ' aria-current="step"' : ''}><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
-    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = !due && !nr ? '' : due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
     const all = m === SKILLS.length && st.done['t3.design'];
     if (all && !st.done['t3.mastered']) P.mark('t3.mastered');
-    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
-      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['t3.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
+    const faded = st.done['t3.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['t3.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      ${results()}
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
     $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
   };
@@ -147,42 +217,118 @@
   let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
   P.on(status); status();
 
-  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
   const st0 = P.state().done;
-  if (PRE.length) startBtn('#check', st0['t3.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 't3.check' }));
+  startBtn('#check', st0['t3.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 't3.check', next: { href: 'watch.html', label: 'Next: the Watch ›' } }));
   const mm = SKILLS.filter(id => P.skill(id).mastered).length;
   startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['t3.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  P.on(() => { const a = document.querySelector('#practise .doneall a.btn[href="#do"]'); if (a && P.state().done['t3.design']) a.parentElement.innerHTML = '<a class="btn primary" href="#gate">Unit mastered: see your progress ›</a>'; });
   // a link to a part puts focus in it: its first live control, so the next Tab is there
   addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
-  // the Symbols link in the lesson header opens the key
   const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
   addEventListener('hashchange', openKey); openKey();
 
-  /* placeholder design task: the minutes of take-off air that fill a target mass; replace with the brief's design task */
-  const row = (k, v, u, ok) => [k, v, u, ok];
-  const GOAL = M.perMin * 5;   // placeholder target: five minutes of air
-  startBtn('#do', st0['t3.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => P.design(m, {
-    key: 't3.design',
-    end: () => '<p role="status"><strong>Design task passed ✓</strong></p><p><a class="btn primary" href="#gate">See your progress ›</a></p>',
-    brief: `Placeholder brief. ESN 011 takes in ${f(M.W)} kg/s at take-off.</p><p class="ctx"><strong>How many whole minutes until at least ${f(GOAL)} kg of air has passed?</strong></p><p class="ctx">Predict first, then test your prediction on the live model.`,
-    predict: 'Your prediction, in minutes',
-    maxPredict: 60,
-    tooHigh: 'Placeholder: that is more than the slider allows. Predict a smaller number of minutes.',
-    afterPredict: 'Now move the time and watch the mass.',
-    predictLow: 'Placeholder: why fewer minutes fall short.',
-    predictHigh: 'Placeholder: why more minutes than that are not needed.',
-    answer: 5,
-    slider: { label: 'Time', min: 1, max: 10, step: 1, value: 1, unit: 'min' },
-    model: n => { const kg = M.perMin * n, ok = kg >= GOAL; return { svg: '',
-      short: `${f(kg)} kg: ${ok ? '✓ enough' : '✗ not yet'}`,
-      summary: `${f(kg)} kg of air after ${f(n)} min, ${ok ? 'enough' : 'not enough'}.`, rows: [row('Mass of air', f(kg), 'kg', ok)] }; },
-    ask: 'Whole minutes', unit: 'min', lo: 5, hi: 5,
-    low: 'Placeholder: not enough air yet. Go longer.',
-    high: 'Placeholder: that is enough, but you can stop sooner.',
-    why: 'Placeholder: the explanation after the design task.',
-    explain: { q: 'Placeholder: why does the mass grow in equal steps?', ans: 0, choices: ['The mass flow is steady', 'The air gets denser', 'The engine speeds up'],
-      whyNot: ['', 'Placeholder: why this choice is wrong.', 'Placeholder: why this choice is wrong.'] }
-  }));
+  /* 4 · Do: the design task. The runtime's JetPractice.design() words its slider and prediction for a speed, so this task runs its
+     own flow with the same classes and states, like t1's and t2's (kit change request). Predict → the model opens at that prediction,
+     its density covered → two hand steps open the densities → find the best → explain. The story view opens them without passing. */
+  const HI = T.A.NMAX, ANS = T.best, TIN = T.A.TIN, PIN = T.A.PIN, TO = T.A.TOUT, R = T.R, r0 = T.rho(0);
+  const rw = n => `${f(n)} row${n === 1 ? '' : 's'}`;
+  const model = (n, ask) => ({ svg: PIC.doModel(n, ask), summary: `the air leaves at ${f(T.gaugeT(n), 1)} K and ${f(T.coolP(n))} kPa. ${ask ? 'Its density is covered.' : `Its density is ${f(T.rho(n), 3)} kg/m³.`}`,
+    rows: [['Temperature out', f(T.gaugeT(n), 1), 'K'], ['Pressure out', f(T.coolP(n)), 'kPa'], ['Density out', ask ? 'covered' : f(T.rho(n), 3), ask ? '' : 'kg/m³']] });
+  const brief = `<h3>How many rows of cold tubes give the densest air?</h3><p class="ctx">A power station runs a ground version of ESN 011. An air cooler sits between its booster and its high-pressure compressor. Denser air needs a smaller compressor for the same kilograms.</p><ul class="facts"><li>The air reaches the cooler at <strong>${f(TIN)} K</strong> and <strong>${f(PIN)} kPa</strong>. The outside air that cools the tubes is at <strong>${f(TO, 2)} K</strong>.</li><li>Each row of tubes takes away <strong>half</strong> of the heat still left above the outside air’s temperature.</li><li>Each row also costs <strong>${f(T.A.DP)} kPa</strong>, because the air must squeeze between the tubes.</li></ul><p class="ctx">Predict first. Then explore the live model.</p>`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
+  let doEnd = null;
+  const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  const design = el => {
+    doEnd = endHTML;
+    el.innerHTML = `<div class="item design">
+      ${brief}
+      <form class="num-row predict"><label for="dpred">Your prediction, from 0 to ${HI} =</label> <input id="dpred" inputmode="numeric" aria-describedby="dfbp"> <span>rows</span> <button class="btn primary" type="submit">Save my prediction</button></form>
+      <div class="fbp" id="dfbp" aria-live="polite"></div>
+      <div class="model" hidden>
+        <h3>Explore the model</h3>
+        <div class="slider"><label for="dsl">Rows of tubes</label> <button type="button" class="mini" data-d="-1" aria-label="one row fewer">−1</button><input id="dsl" type="range" min="0" max="${HI}" step="1" value="0"><button type="button" class="mini" data-d="1" aria-label="one row more">+1</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+        <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+        <p class="sum" aria-live="polite"></p>
+        <p class="peek"><button type="button" class="mini-link" id="dpeek">Only here for the story? Show the densities</button></p>
+        <div class="hands"></div>
+        <form class="num-row final" hidden><label for="dans">Rows that give the densest air =</label> <input id="dans" inputmode="numeric" aria-describedby="dfb"> <span>rows</span> <button class="btn primary" type="submit">Check</button></form>
+        <p class="fb" id="dfb" hidden aria-live="polite"></p>
+        <div class="whyq" hidden></div>
+      </div></div>`;
+    const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb'), clamp = x => Math.min(HI, Math.max(0, x));
+    let pred = null, sumT = 0, handAt = NaN, handsDone = false, whyDone = false, peek = false;
+    const secret = x => !handsDone && (!peek || x === handAt);   // covered until the hand check is done; the story view opens all but the row the learner works out
+    const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+    const draw = () => { const x = +rng.value, ask = secret(x), m = model(x, ask), v1 = Math.round(1000 * T.rho(x)) - Math.round(1000 * T.rho(pred));
+      const vs = ask || secret(pred) ? '' : `${v1 > 0 ? '✓ denser than' : v1 < 0 ? '✗ less dense than' : 'the same as'} your prediction`;
+      out.textContent = rw(x); q('.live').textContent = ask ? 'density covered' : `${f(T.rho(x), 3)} kg/m³${vs ? ': ' + vs : ''}`; rng.setAttribute('aria-valuetext', `${rw(x)}: ${m.summary}${vs ? ` That is ${vs.replace(/^. (?=denser|less)/, '')}.` : ''}`);
+      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u]) => `<div class="rd"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
+      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `With ${rw(x)}, ${m.summary}`; }, 600); };
+    const reveal = () => { q('.peek').hidden = true; q('form.final').hidden = false; draw(); };
+    rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: 0, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = clamp(+rng.value + +b.dataset.d); draw(); });
+    q('#dpeek').onclick = () => { peek = true; reveal(); rng.focus(); };
+    const calc = document.createElement('div'), calcSt = {}; calc.innerHTML = '<div class="row2"><button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel calc" hidden></div></div>';
+    LP.escClose(el);
+    /* one graded hand step: a labelled box, the right value, the named mistakes, and what to do next */
+    const hand = o => { const fm = document.createElement('form'); fm.className = 'num-row ' + o.id; fm.innerHTML = `<label for="${o.id}">${o.label}</label> <input id="${o.id}" inputmode="decimal" aria-describedby="${o.id}fb"> <span>${o.unit}</span> <button class="btn primary" type="submit">Check</button>`;
+      const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); const hd = document.createElement('h4'); hd.textContent = o.title; q('.hands').append(hd, fm, p, calc);
+      const cp_ = calc.querySelector('.calc'), cb = calc.querySelector('.tool'), show = on => { cp_.hidden = !on; cb.setAttribute('aria-expanded', String(on)); if (on) LP.calcPanel(cp_, calcSt, { vals: o.vals }, fm.querySelector('input')); };   // the player's calculator, filled for this box
+      calc.hidden = false; show(!cp_.hidden); cb.onclick = () => { show(cp_.hidden); if (!cp_.hidden) cp_.querySelector('input').focus(); };
+      fm.onsubmit = e => { e.preventDefault(); const raw = fm.querySelector('input').value, x = read(raw), figs = (raw.match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '').length, near = v => Math.abs(x - v) <= o.tol;
+        if (!Number.isFinite(x)) { p.textContent = `Type a number first.`; return; }
+        if (LP.isRounding(x, o.v) && (figs < 3 || !near(o.v)) && Math.abs(x - o.v) > 1e-9 * o.v) { p.textContent = 'Close: that is the answer rounded. Give 3 figures. Not counted as wrong.'; return; }   // the same rule as Watch and Practise, before any named mistake
+        if (near(o.v)) { lock(fm); p.innerHTML = `<strong>Right.</strong> ${o.good}`; o.next(); return; }
+        const tr = o.traps.find(([v]) => near(v)); p.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : Math.abs(x - o.v) <= 0.03 * o.v ? 'Close: you rounded too early along the way. Keep 4 figures in every step, then round the answer.' : o.hint}`; fm.querySelector('input').select(); };
+      if (o.focus) fm.querySelector('input').focus(); };
+    q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw), no = h => { q('.fbp').innerHTML = h; };
+      if (!Number.isFinite(v)) return no('Type a number first: your best guess is fine.');
+      if (v !== Math.round(v)) return no('Tubes come in whole rows: type a whole number.');
+      if (v < 0 || v > HI) return no(`The cooler has room for 0 to ${HI} rows. Predict again.`);
+      pred = v; lock(q('form.predict')); handAt = T.handAt(v); const h = handAt, H = T.hand(h), say = (q, m) => Object.entries(q.wrong).map(([k, x]) => [x, m[k]]);
+      const why = v === h ? `Work out your own cooler, with ${rw(h)}.` : v === 0 ? 'With no rows, nothing changes, so there is nothing to work out. Check a cooler with 1 row instead.' : v > h ? `After ${rw(h)} the air is almost as cold as the outside air, so your sum would look much the same. Check ${rw(h)} instead.` : `Check ${rw(h)}, one fewer than you chose. Then the model can show you if your last row was worth adding.`;
+      no(`<p><strong>Prediction saved: ${rw(v)}.</strong> The model starts there. Move the slider and watch the temperature and the pressure.</p>`);
+      q('.hands').innerHTML = `<h3>To pass: check one cooler by hand</h3><p class="ctx">${why} Set the slider to ${rw(h)} to read the air’s temperature and pressure. The densities open when you are done.</p>`;
+      hand({ id: 'dens', title: 'First, the density', label: `With ${rw(h)} the air leaves at ${f(H.T, 1)} K and ${f(H.p)} kPa. For air, R = ${f(R, 2)} J/(kg·K). How dense is it? Keep 4 figures.`, unit: 'kg/m³', v: H.rho.v, tol: H.rho.tol, vals: [['p', H.p, 'kPa'], ['R', R, 'J/(kg·K)'], ['T', H.T, 'K']],
+        traps: say(H.rho, { kpa: 'The pressure is in kPa. Multiply by 1,000 for Pa.', celsius: 'That used °C. The gas law needs kelvin, and this temperature is in kelvin already.', nocool: `That used the temperature going in. Use the one coming out, ${f(H.T, 1)} K.`, nodrop: `That used the pressure going in. Each row costs some: use ${f(H.p)} kPa.`, outside: `That used the outside air’s temperature. The air leaves the cooler at ${f(H.T, 1)} K.`, before: 'That is the air going in. Use the temperature and pressure coming out.', flip: 'Turned over: ρ = p ÷ (RT).' }),
+        hint: 'ρ = p ÷ (RT), with p in Pa and T in kelvin.', good: `Each cubic metre holds ${f(H.rho.v, 3)} kg.`,
+        next: () => hand({ id: 'dratio', focus: true, title: 'Then, a sense check', label: `With no cooler the air has ${f(r0, 3)} kg/m³. How many times as dense is it with ${rw(h)}? Give 3 figures.`, unit: 'times', v: H.ratio.v, tol: H.ratio.tol, vals: [['with rows', +H.rho.v.toPrecision(4), 'kg/m³'], ['no cooler', +r0.toPrecision(4), 'kg/m³']],
+          traps: say(H.ratio, { flip: 'Turned over: divide the density with the cooler by the density without it.', gain: 'That is only the gain. How many times as dense is it, in all?', percent: 'That is the gain in percent. How many times as dense is it?', diff: 'That is the difference. Divide the two densities.' }),
+          hint: 'Divide the density with the cooler by the density without it.', good: `That is a little above 1, which makes sense: the air got ${f(100 * (1 - H.T / TIN))} % colder and lost only ${f(100 * (1 - H.p / PIN))} % of its pressure.`,
+          next: () => { handsDone = true; reveal(); const p = q('#dratiofb'); if (!whyDone) p.insertAdjacentHTML('beforeend', ' <strong>The densities are open.</strong> Find the best number of rows with the model above, and type it below.'); else pass(); p.tabIndex = -1; p.focus(); } }) });
+      q('.model').hidden = false; rng.value = v; draw(); rng.focus(); };
+    const pass = () => { P.mark('t3.design'); const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); q('.whyq').after(e2); };
+    q('form.final').onsubmit = e => { e.preventDefault(); const v = read(q('#dans').value), bad = h => { fb.classList.add('bad'); fb.innerHTML = h; };
+      fb.hidden = false; fb.classList.remove('good', 'bad');
+      if (!Number.isFinite(v)) bad('Type a number first.');
+      else if (v === ANS) {
+        const note = pred === ANS ? 'You predicted it.' : `You predicted ${rw(pred)}${secret(pred) ? '.' : `: ${f(T.rho(pred), 3)} kg/m³.`}`;
+        fb.innerHTML = `<strong>Right: ${rw(ANS)} give ${f(T.rho(ANS), 3)} kg/m³, ${f(100 * (T.gain - 1))} % denser than with no cooler.</strong> ${note}`; fb.classList.add('good'); rng.value = ANS; draw(); lock(q('form.final'));
+        const w = q('.whyq'); w.hidden = false;
+        const ex = { q: `After row ${f(ANS)} the air gets thinner again, although it is still getting colder. Why?`, ans: 1, choices: ['Cold air is less dense than warm air', 'There is little heat left to take away, but each row still costs the same pressure', 'The tubes start to warm the air again'],
+          whyNot: ['At the same pressure, colder air is denser. Look at what else changes with each row.', '', `The tubes are never warmer than the air: it only comes closer to ${f(TO, 2)} K.`] };
+        w.innerHTML = `<h3 id="whyq">${ex.q}</h3><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
+        w.querySelectorAll('button').forEach(b => b.onclick = () => {
+          if (b.getAttribute('aria-disabled') === 'true') return;
+          const fw = w.querySelector('.fbw'); fw.tabIndex = -1;
+          if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.focus(); return; }
+          w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
+          fw.innerHTML = `<strong>Yes.</strong> The first row takes away ${f(T.coolT(0) - T.coolT(1))} degrees. The fourth takes away only ${f(T.coolT(3) - T.coolT(4), 1)}. Each costs ${f(T.A.DP)} kPa. It is the same fight as at cruise: colder is denser only if the pressure holds.<br><br>The top is flat. With 2, 3 or 4 rows the density is the same to within 1 %. So an engineer might well choose 2 rows, and save the weight and the cost of the third.<br><br>One simplification: here each row costs the same pressure. In a real cooler the loss also depends on how fast the air flows between the tubes.`;
+          whyDone = true; if (handsDone) pass(); else { const p = document.createElement('p'); p.className = 'ctx'; p.innerHTML = '<strong>You found the best cooler.</strong> To pass the task, also do the two calculations above.'; fw.after(p); }
+          fw.focus({ preventScroll: true }); fw.scrollIntoView({ block: 'start' });
+        });
+        w.querySelector('button').focus();
+      } else if (v !== Math.round(v) || v < 0 || v > HI) bad(`<strong>Not yet.</strong> Give a whole number of rows, from 0 to ${HI}.`);
+      else { rng.value = v; draw(); bad(secret(v) ? '<strong>Not yet.</strong> Compare the densities on both sides of this row.' : `<strong>Not yet.</strong> With ${rw(v)} the density is ${f(T.rho(v), 3)} kg/m³. ${v < ANS ? 'One more row still makes it denser.' : 'One row fewer makes it denser.'}`); }
+      requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
+    };
+    q('#dpred').focus();
+  };
+  startBtn('#do', st0['t3.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', design);
+  status();   // the buttons exist now: only the part that is up next keeps the filled one
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();
 </script>
