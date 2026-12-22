@@ -42,6 +42,6 @@ await pg.goto(new URL('../watch.html', import.meta.url).href + '?mute#step=3'); 
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join('; ') : ''));
 if (fails && process.env.QA_ARTIFACTS) { const shot = process.env.QA_ARTIFACTS + '/t3-unit-page.png'; await pg.screenshot({ path: shot, fullPage: true }); console.log('screenshot: ' + shot); }
 await b.close();
-for (const f of ['stage', 'home', 'loop', 'do', 'routes', 'referee']) { const r = spawnSync(process.execPath, [fileURLToPath(new URL(`./${f}.mjs`, import.meta.url))], { encoding: 'utf8', env: { ...process.env, QA_VIEWPORT: process.env.QA_VIEWPORT || '1280' } });
+for (const f of ['ids', 'stage', 'home', 'loop', 'do', 'routes', 'referee']) { const r = spawnSync(process.execPath, [fileURLToPath(new URL(`./${f}.mjs`, import.meta.url))], { encoding: 'utf8', env: { ...process.env, QA_VIEWPORT: process.env.QA_VIEWPORT || '1280' } });
   if (r.status !== 0 || /PENDING/.test(r.stdout)) console.log(r.stdout + r.stderr); ok(r.status === 0, `${f}: ` + (r.stdout.trim().split('\n').pop() || 'no output')); }
 console.log(fails ? `unit page: ${fails} failed` : 'unit page: all passed'); process.exit(fails ? 1 : 0);

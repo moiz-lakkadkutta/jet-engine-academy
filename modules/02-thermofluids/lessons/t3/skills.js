@@ -81,7 +81,7 @@ S['t3.state'] = {
           { label: 'Gauge reading when hot', show: `${sig(P)} × ${n5(B)} ÷ ${n5(A)} − ${PA}`, v: g2, unit: 'kPa', tol: tl(g2, 0.006), traps: [[P2, 'That is counted from empty space. The gauge shows it minus the outside pressure.'], [g * B / A, 'The ratio works only with pressure from empty space: add the outside pressure, multiply, then take it off again.']] },
           { label: 'Mass left', show: `m₂ = ${sig(P)} × 1,000 × ${sig(V)} ÷ (${sig(Rg)} × ${n5(B)})`, v: m2, unit: 'kg', tol: tl(m2, 0.006), traps: [[m, 'That is the mass before. The nitrogen is hotter now, so less of it fills the tyre at this pressure.']] },
           { label: 'Mass let out', show: `m₁ − m₂ = ${n5(m)} − ${n5(m2)}`, v, unit: 'kg', tol: tl(v, 0.03) }],
-        ask: 'Mass let out', ans: v, unit: 'kg', tol: tl(v, 0.03), multi: true,
+        ask: 'Mass let out', ans: v, unit: 'kg', tol: tl(v, 0.03),
         traps: [[m2, 'That is the mass left in the tyre. Subtract it from the mass at the start.'], [m, 'That is the mass at the start. How much is left when the gauge is back?'], [m * (B / A - 1), 'That compares with the hot mass. The tyre started with m₁ and ended with m₁ × T₁ ÷ T₂.']],
         hints: ['Find the mass twice with m = pV ÷ (RT): cold, and hot at the same gauge reading.', 'Same pressure and volume, but hotter: m₂ = m₁ × T₁ ÷ T₂.'], sense: 'About 0.2 to 1.8 kg, a sixth to a quarter of the gas. Once cold, that tyre is far too soft. So crews set the pressure cold.' };
     }

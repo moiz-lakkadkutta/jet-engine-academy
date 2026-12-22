@@ -282,9 +282,9 @@
       const cp_ = calc.querySelector('.calc'), cb = calc.querySelector('.tool'), show = on => { cp_.hidden = !on; cb.setAttribute('aria-expanded', String(on)); if (on) LP.calcPanel(cp_, calcSt, { vals: o.vals }, fm.querySelector('input')); };   // the player's calculator, filled for this box
       calc.hidden = false; show(!cp_.hidden); cb.onclick = () => { show(cp_.hidden); if (!cp_.hidden) cp_.querySelector('input').focus(); };
       const see = () => requestAnimationFrame(() => { if (document.activeElement === fm.querySelector('input')) (sb.hidden ? p : sb).scrollIntoView({ block: 'nearest' }), p.scrollIntoView({ block: 'nearest' }); });   // the message comes into view with its box
-      fm.onsubmit = e => { e.preventDefault(); see(); const raw = fm.querySelector('input').value, x = read(raw), figs = (raw.match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '').length, near = v => Math.abs(x - v) <= o.tol;
+      fm.onsubmit = e => { e.preventDefault(); see(); const raw = fm.querySelector('input').value, x = read(raw), near = v => Math.abs(x - v) <= o.tol;
         if (!Number.isFinite(x)) { say_('', 'Type a number first.'); return; }
-        if (LP.isRounding(x, o.v) && (figs < 3 || !near(o.v)) && Math.abs(x - o.v) > 1e-9 * o.v) { say_('', 'Close: that is the answer rounded. Give 3 figures. Not counted as wrong.'); return; }   // the same rule as Watch and Practise, before any named mistake
+        const few = LP.fewFigures(raw, x, o.v); if (few) { say_('', few); return; }   // the player's own free reminder, before any named mistake
         if (near(o.v)) { lock(fm); sb.hidden = true; fm.querySelector('input').removeAttribute('aria-invalid'); say_(' good', `<strong>Right.</strong> ${o.good}`); o.next(); return; }
         const tr = o.traps.find(([v]) => near(v)); fm.querySelector('input').setAttribute('aria-invalid', 'true'); if (++misses > 1) sb.hidden = false; say_(' bad', `<strong>Not yet.</strong> ${tr ? tr[1] : Math.abs(x - o.v) <= 0.03 * o.v ? 'Close: you rounded too early along the way. Keep 4 figures in every step, then round the answer.' : o.hint}`); fm.querySelector('input').select(); };
       fm.querySelector('input').oninput = e => e.target.removeAttribute('aria-invalid');

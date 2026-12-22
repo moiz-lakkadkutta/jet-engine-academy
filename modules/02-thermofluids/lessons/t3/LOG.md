@@ -41,7 +41,7 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 
 ## Found by the shared Stage check, fixed in the unit
 
-- Every problem was marked `multi`, so the last stage still showed every step. Now only the chained brakes problem does, as in t1.
+- Every problem was marked `multi`, so the last stage still showed every step. No problem is now: the player's exam stage (main, 2068ef4) shows one box and brings the steps back after a miss. No question in t3 asks for more than one result, so no step is marked `key`: the tyre problem asks only for the mass let out, and its masses and hot gauge reading are steps on the way.
 - The Do's hand steps now follow the shared pattern: a miss gets the boxed ✗ message, two misses offer "Show me this step".
 - The density row in the Do carries the shared pass/fail mark, against the learner's own prediction.
 
@@ -54,7 +54,7 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 
 ## Player update (not built here)
 
-- Step 7's formula keys show ω, θ, α and others that the question doesn't use, and no key for ρ or γ.
+- Merged at 2068ef4. The formula keys now come from the question, and the Do's hand steps use the player's reminder for too few figures instead of our own.
 - A miss caused by early rounding has no message of its own in Practise. Every taught route passes with 3 figures on the way (test/routes.mjs), so no "Keep 4 figures" trap was needed.
 
 ## Not verified
