@@ -316,7 +316,7 @@ S['m2.derive'] = {
 };
 
 /* ---------- Exam depth (optional, not counted for mastery) ----------
-   Soderberg's correlation for the loss of a turbine blade row, as in Dixon & Hall, ch. 4: ζ = 0.04 + 0.06(ε/100)², ε the turning
+   Soderberg's correlation for the loss of a turbine blade row, from the problem sheet linked in Exam depth (UC3M, Problema 3.2): ζ = 0.04 + 0.06(ε/100)², ε the turning
    in degrees; ζ is a share of the kinetic energy that leaves the row. Blade aspect ratio and Reynolds number at their
    standard values. The small change in temperature between the rows is ignored, and each problem says so. */
 const zeta = e => 0.04 + 0.06 * (e / 100) ** 2, CPH = K.LP.ref('const.cp_hot'), GH = K.LP.ref('const.gamma_hot'), pct = v => sigz(v, 3);
@@ -330,7 +330,7 @@ const ONE = 'Give the efficiency in percent: multiply by 100.';
 S['m2.eff'] = {
   title: 'Stage efficiency from the losses', unit: 'm2', back: BACK, depth: true,
   gen: problems('m2.eff', ['loss', 'corr', 'static'], (k, r, solo) => {
-    const U = span(r, 300, 430, 1), t = turbine(span(r, 1.3, 1.85, 0.01) * U * U, U, span(r, 0.46, 0.72, 0.01) * U, 0);
+    const U = span(r, 300, k === 'static' ? 370 : 430, 1), t = turbine(span(r, 1.3, 1.85, 0.01) * U * U, U, span(r, 0.46, 0.72, 0.01) * U, 0);
     if (k === 'loss') {
       const dh = fix(t.psi * U * U / 1000, 1), V1 = rnd(Math.sqrt(2 * t.eN)), W2 = rnd(Math.sqrt(2 * t.eR)), zN = fix(t.zN * 100 * span(r, 0.9, 1.15, 0.01), 1), zR = fix(t.zR * 100 * span(r, 0.9, 1.15, 0.01), 1);
       const lN = zN / 100 * V1 * V1 / 2000, lR = zR / 100 * W2 * W2 / 2000, L = lN + lR, eta = 100 * dh / (dh + L);
@@ -386,7 +386,7 @@ S['m2.exam'] = {
     const carried = f => early.map(([e, t]) => [f(e), t]).filter(([v]) => Number.isFinite(v) && Math.abs(v - f(q)) > 1e-6 * Math.abs(f(q)));   // a slip that does not touch this result is no slip here
     const AX = 'Angles are from the axial direction: the axial speed goes below.', SEE = 'That is the angle seen from the still vanes. The moving blade sees the swirl minus U.';
     return { multi: true, m: k, tri: { kind: 'angle' },
-      ctx: `<strong>Exam question.</strong> A gas turbine drives a generator. Its turbine has ${sig(n)} equal stages, which together give ${sig(P)} MW from ${sig(m)} kg/s of gas. The blades have a mean radius of ${sig(rad)} m and turn at ${sig(N)} rpm. The axial speed is ${sig(Cx)} m/s everywhere. Take the middle stage as a repeating stage: the gas reaches its vanes with the same velocity as it leaves its rotor. ${sw ? `Assume that the gas leaves the rotor with ${sig(out)} m/s of swirl, against the rotation.` : 'Assume that the gas leaves the rotor without swirl.'} The total temperature before the stage is ${sig(T)} K. Use cp = ${sig(CPH)} J/(kg·K) and γ = ${sig(GH)}. ${SOD} ${SMALL} Find φ, ψ and R, the angle α₁ at which the vanes send out the gas, and the rotor angles β₁ and β₂. Then find the total-to-total efficiency, and the total pressure ratio of the stage: before ÷ after.`,
+      ctx: `<strong>Exam question.</strong> A gas turbine drives a generator. Its turbine has ${sig(n)} equal stages, which together give ${sig(P)} MW from ${sig(m)} kg/s of gas. The blades have a mean radius of ${sig(rad)} m and turn at ${sig(N)} rpm. The axial speed is ${sig(Cx)} m/s everywhere. Take the middle stage as a repeating stage: the gas reaches its vanes with the same velocity as it leaves its rotor. ${sw ? `Assume that the gas leaves the rotor with ${sig(out)} m/s of swirl, against the rotation.` : 'Assume that the gas leaves the rotor without swirl.'} The total temperature before the stage is ${sig(T)} K. Use cp = ${sig(CPH)} J/(kg·K) and γ = ${sig(GH)}. ${SOD} ${SMALL} Find φ, ψ and R, the angle α₁ at which the vanes send out the gas, and the rotor angles β₁ and β₂. Then find the total-to-total efficiency, and the total pressure ratio of the stage: before ÷ after. Give each angle from the axial direction, as a positive number.`,
       givens: [['power of all stages', P, 'MW'], ['mass flow', m, 'kg/s'], ['stages', n, ''], ['mean radius r', rad, 'm'], ['shaft speed N', N, 'rpm'], ['axial speed Cx', Cx, 'm/s'], ['swirl out Vθ₂', V2, 'm/s'], ['total temperature before', T, 'K'], ['cp', CPH, 'J/(kg·K)'], ['γ', GH, '']],
       steps: [{ label: 'Blade speed U', show: `2π × ${sig(rad)} m × ${sig(N)} rev/min ÷ 60 s/min`, v: U, unit: 'm/s', tol: rel(U, 0.012), traps: [[rad * N, RPM], [U * 60, 'The shaft speed is per minute. Divide by 60.'], [U / 2, 'One turn is 2π × the radius.']] },
         { label: 'Work of one stage', show: `${sig(P * 1000, 6)} kW ÷ ${sig(m)} kg/s ÷ ${sig(n)}`, v: dh / 1000, unit: 'kJ/kg', traps: [[dh * n / 1000, `The ${n} stages share the work. Divide it by ${n}.`]] },
@@ -411,7 +411,7 @@ S['m2.exam'] = {
 
 /* the exam's pressure ratio is a temperature ratio to the power 4, so 3-figure values along the way can miss it: say so. Soft: the
    player gives it only in place of a plain miss (as m1's exam does, whose approved words these are) */
-const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.';
+const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.';
 const threes = g => { const f = v => v ? +v.toPrecision(3) : 0, z = e => f(0.04 + 0.06 * f(e / 100) ** 2), [P, m, n, rad, N, C, V2, T, c, gam] = g.map(x => x[1]), out = [];
   for (const u of [f(f(2 * PI * rad) * N / 60), f(f(2 * PI * N / 60) * rad), f(f(N / 60) * f(2 * PI * rad))]) { const J = f(P * 1000 / m / n) * 1000, V1 = f(J / u + V2), a = (p, q) => f(at(f(p / q))), loss = f(z(f(a(V1, C) + a(-V2, C))) * f(C * C + V1 * V1) / 2) + f(z(f(a(V1 - u, C) + a(u - V2, C))) * f(C * C + (u - V2) ** 2) / 2), eta = f(J / f(J + loss)), x = f(gam / (gam - 1));
     for (const t of [f(J / f(eta * c)), f(J / (eta * c))]) out.push(f(T / f(T - t)) ** x, (1 / f(1 - f(t / T))) ** x, (1 / f((T - t) / T)) ** x); }

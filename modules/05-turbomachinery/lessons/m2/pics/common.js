@@ -20,7 +20,7 @@ svg.m2.m2 line.v{stroke-width:3}svg.m2.m2 .still{animation:none!important}@media
 /* .ans: on a phone the shell enlarges small labels, but not one that an answer has just revealed (m2-KCR-14).
    The last rule: a step whose board changes keeps one board height, so its picture never resizes while the voice speaks
    (o.cls 'fr': the board becomes a fraction; 'row': numbers and units). The unit page drops the player's own reserve: m2-KCR-12 */
-const txt = (x, y, s, cls = '', o = {}) => J.label(x, y, s, { cls: cls || undefined, anchor: o.anchor, q: o.q });
+const txt = (x, y, s, cls = '', o = {}) => J.label(x, y, s, { cls: cls || undefined, anchor: o.anchor, q: o.q, ex: o.on ? ` data-on="${o.on}"` : o.by ? ` data-by="${o.by}"` : '' });
 const arr = (x1, y1, x2, y2, o = {}) => J.vec([x1, y1], [x2, y2], { q: o.q, cls: `v ${o.cls || (o.q ? '' : 'ln')}`.trim(), marker: 'm2ah' });
 const cue = (at, h, hi) => J.cue(h, { at, hi });
 /* every picture has an arrowhead of its own: url(#id) takes the first one in the page, and draws nothing when that one is hidden */
