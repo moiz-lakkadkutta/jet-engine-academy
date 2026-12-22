@@ -34,6 +34,7 @@ h1,h2,h3{margin:0;font-weight:600}
 .lab{position:absolute;transform:translate(-50%,-100%);font-size:var(--fs-min);line-height:1.2;white-space:nowrap;padding:4px 8px;border-radius:8px;background:var(--panel-solid);border:1px solid var(--line);color:var(--ink);box-shadow:0 4px 16px #0004;transition:opacity .2s}
 .lab b{font-weight:600}.lab span{color:var(--ink3);margin-left:6px}
 .lab::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:var(--line2)}
+.lab.below::after{top:auto;bottom:100%}
 /* top bar */
 header{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;pointer-events:none}
 header>*{pointer-events:auto}
@@ -55,6 +56,7 @@ header>*{pointer-events:auto}
 #fly.noab{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr)}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px}
 .phead h2{font-size:15px;letter-spacing:.01em}
+.phead .seg{margin:-7px 0} /* the 44 px toggle overhangs the head's own padding, so the head keeps its height */
 .pbody{overflow:auto;padding:0 16px 16px;flex:1;scrollbar-width:thin}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:2px;gap:2px}
 .seg button{border:0;background:none;border-radius:999px;padding:5px 10px;font-size:var(--fs-min);white-space:nowrap;color:var(--ink2);min-height:var(--ctl-h)}
@@ -74,6 +76,7 @@ header>*{pointer-events:auto}
 .ctl .help{font-size:var(--fs-min);color:var(--ink3);margin:2px 0 4px;line-height:1.4}
 .ctl .lvl{font-size:var(--fs-min);color:var(--ink3);border:1px solid var(--line2);border-radius:6px;padding:0 5px;margin-left:6px;font-weight:500;vertical-align:1px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:var(--ctl-h);background:transparent;margin:0;cursor:pointer}
+.ctl input[type=range]{margin:-8px 0} /* a 44 px target in the old 28 px of row: the extra reaches into the row's own padding */
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--line2) var(--p,50%))}
 input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,50%),var(--line2) var(--p,50%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--accent);margin-top:-8px;box-shadow:0 1px 6px #0006}
@@ -112,9 +115,12 @@ table{border-collapse:collapse;width:100%;font-size:var(--fs-min)}
 th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal}
 th{font-weight:500;color:var(--ink3);font-size:var(--fs-min)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chip{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:6px 11px;font-size:var(--fs-min);min-height:var(--ctl-h);text-align:left}
-.chip:hover{border-color:var(--accent);color:var(--accent2)}
+.chips{display:flex;flex-wrap:wrap;gap:10px 6px;margin:6px 0}
+/* the chip is a 44 px target but still looks 34 px: the outline is a ::before, and the -5 px margins give most of the
+   extra height back, so at 1280 the Design panel still shows two sliders (rows 44 px apart: the hit boxes touch, never overlap) */
+.chip{position:relative;border:0;background:transparent;border-radius:999px;padding:11px 12px;margin:-5px 0;font-size:var(--fs-min);min-height:var(--ctl-h);text-align:left}
+.chip::before{content:"";position:absolute;inset:5px 0;border:1px solid var(--line2);border-radius:999px;pointer-events:none}
+.chip:hover{color:var(--accent2)}.chip:hover::before{border-color:var(--accent)}
 .btn{border:0;background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 16px;font-weight:600;min-height:var(--ctl-h)}
 .btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line2)}
 .note{font-size:var(--fs-min);color:var(--ink3);line-height:1.45}
@@ -177,7 +183,7 @@ p{margin:6px 0}
  #results .pbody{overflow:visible}
  #coach{left:10px;right:10px;bottom:10px;max-width:none;position:fixed}
  #sheet{left:0;right:0;top:0;bottom:0;width:auto;border-radius:0}
- .lab{font-size:var(--fs-min);padding:3px 6px}
+ .lab{font-size:var(--fs-min);line-height:1.1;padding:2px 6px}
  #intro .grid{grid-template-columns:1fr 1fr}
 }
 @media (min-width:701px){.phone-tabs{display:none}}
@@ -947,7 +953,12 @@ function labels3D() {
     const el = box.children[it.i], T = st[it.k] ? st[it.k].Tt : null;
     const txt = `<b>${it.t}</b>${T ? `<span>${nf(T - 273.15)} °C</span>` : ''}`; if (el.innerHTML !== txt) el.innerHTML = txt;
     const w = el.offsetWidth || 120, hgt = el.offsetHeight || 26;
-    for (const q of placed) if (Math.abs(q.x - it.x) < (w + q.w) / 2 + 6 && Math.abs(q.y - it.y) < hgt + 4) it.y = q.y - hgt - 6;
+    const y0 = it.y, hits = q => Math.abs(q.x - it.x) < (w + q.w) / 2 + 6 && Math.abs(q.y - it.y) < hgt + 4;
+    for (const q of placed) if (hits(q)) it.y = q.y - hgt - 6;
+    /* no room above (the 14 px labels stack higher on a phone): hang it below its anchor rather than hide it */
+    const below = it.ok && it.y - hgt < 56;
+    if (below) { it.y = y0 + 36 + hgt; for (let n = 0, q; n < placed.length && (q = placed.find(hits)); n++) it.y = q.y + hgt + 6; }
+    el.classList.toggle('below', below);
     if (it.ok && it.x > -w && it.x < W + w) it.x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, it.x));
     const ax = sr.left + it.x, ay = sr.top + it.y;
     const hidden = !it.ok || it.x < 0 || it.x > W || it.y - hgt < 56 || it.y > H || rects.some(r => ax + w / 2 > r.left && ax - w / 2 < r.right && ay > r.top && ay - hgt < r.bottom);
