@@ -1,4 +1,4 @@
-/* c3 pictures · jets and their wakes. P.one (the derivation, and the picture of Practise): one jet with its symbols. P.two (the usual belief): the
+/* c3 pictures · jets and their wakes. P.one (the derivation; P.oneStill is Practise's copy): one jet with its symbols. P.two (the usual belief): the
    same thrust from a wide, slow jet and from a thin, fast one. Dash speeds are to one scale within a picture. */
 (function () {
 'use strict';
@@ -9,6 +9,8 @@ P.one = svg(480, 312, 'One jet. Air arrives at the flight speed V₀ and leaves 
   `${cue(0, engine(150, 74, 40), 0)}${cue(1, `${txt(24, 34, 'V₀', 'b')}${arrow(16, 74, 84, 74)}${txt(300, 34, 'Vj', 'b')}${arrow(250, 74, 440, 74)}`)}
   ${cue(2, `${txt(16, 158, 'added:')}${txt(110, 158, '½ṁ(Vj² − V₀²)', 'b')}<rect x="16" y="174" width="448" height="24" class="tint"/><rect x="16" y="174" width="448" height="24" class="ln2"/>`)}
   ${cue(3, `${split(16, 252, 448, 24, .62, 'c3w')}${txt(16, 236, 'pushes:')}${txt(110, 236, 'ṁ(Vj − V₀)V₀', 'b')}${txt(464, 304, 'wake', 'k', 'end')}`)}`, O);
+/* the same picture with every part shown, for Practise (which has no spoken sentences to follow) */
+P.oneStill = P.one.replace(/ data-(at|hi)="\d+"/g, '');
 {
   const B = (y, j) => `${split(262, y, 200 * j.add / C.tj.add, 28, j.eta, 'c3w')}`;
   P.two = svg(480, 312, `The same thrust at the same flight speed, made two ways. A wide fan throws ${f(C.one.m)} kilograms a second at ${sp(C.one.Vj)}. A narrow engine throws ${f(C.tj.m)} kilograms a second at ${sp(C.A.VTJ)}. Which needs more fuel is the question.`,

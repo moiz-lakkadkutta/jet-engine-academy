@@ -1,0 +1,15 @@
+# c3 lane log
+
+| Step | Time | Result |
+|---|---|---|
+| Reading list, physics check against the engine model | not timed | effective bypass speed worked out from the net thrust; balance matches the model within 0.1 % |
+| calc.js, pictures, lesson, skills, design task, page, first run of the tests | 18 min | check.mjs 0 failed; 4 rounding cases and wide phone boards found |
+| Fixes from the frames and tests | 6 min | boards shortened, Practise figure made visible, the guess's picture now resolves |
+| Gates, copy table, built page | see the hand-over | |
+
+Decisions beyond the brief:
+- The bypass jet's effective speed is derived, not declared: (net thrust + ram drag − core push) ÷ bypass flow.
+- The wake (2.16 MW) and heat (14.86 MW) shown are differences of the shown figures, so the stream adds up on screen. The model's wake is 2.155 MW.
+- The early turbojet is one declared jet at 600 m/s.
+- The Watch's "why not a giant fan" picture shows 90 % and 95 %, not 85 %: that is the design task's answer.
+- The one-jet share of ESN 011's own air (82.4 %) is given in the design brief, beside a note on the real two jets (81.5 %).

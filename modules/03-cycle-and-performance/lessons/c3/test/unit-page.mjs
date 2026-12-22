@@ -21,6 +21,7 @@ ok(await pg.getAttribute('#watch a.btn', 'href') === 'watch.html', 'the Watch bu
 await pg.click('#practise .mount button');
 ok(await pg.locator('#practise .mount input').count() > 0, 'Practise shows an answer box');
 const s = await pg.evaluate(() => JetPractice.skill('c3.thermal'));
+await pg.waitForTimeout(400); ok(await pg.evaluate(() => { const t = [...document.querySelectorAll('#practise svg.c3 text')]; return t.length > 5 && t.every(e => { for (let x = e; x && x.id !== 'practise'; x = x.parentElement) if (getComputedStyle(x).opacity === '0' || getComputedStyle(x).display === 'none') return false; return true; }); }), 'Practise shows the jet’s figure, every part of it');
 ok(s && s.stage === 0, 'the first skill starts as a worked example');
 
 // the design task opens and shows its brief
@@ -34,7 +35,7 @@ await say('#dpred', '3.1'); ok(/metres/.test(await pg.innerText('#dfbp')) && awa
 await say('#dpred', '900'); ok(/stops at 400/.test(await pg.innerText('#dfbp')) && await pg.isEnabled('#dpred'), 'a prediction past the slider is not saved');
 await say('#dpred', '300');
 const T = await pg.evaluate(() => ({ m: C3.fanOf(300).m, W2: C3.W2, V: C3.VjGoal, g: C3.mGoal, F: C3.F, V0: C3.V0 }));
-const pic = () => pg.innerHTML('#do .dpic'); ok(/300 cm/.test(await pic()) && /air: \? kg\/s/.test(await pic()) && !/✗|✓/.test(await pic()), 'the picture shows the predicted fan, and none of its numbers yet');
+const pic = () => pg.innerHTML('#do .dpic'); ok(/300 cm/.test(await pic()) && />\? kg\/s/.test(await pic()) && !/✗|✓/.test(await pic()), 'the picture shows the predicted fan, and none of its numbers yet');
 await say('#dhand0', (T.W2 * 300 / 282).toFixed(0)); ok(/diameter squared/.test(await pg.innerText('#dhand0f')), 'hand check 1: flow scaled with the diameter is named');
 await say('#dhand0', '1.13'); ok(/how many times/.test(await pg.innerText('#dhand0f')), 'hand check 1: the bare ratio is named');
 ok(await pg.isVisible('#dhand0f .show'), 'after two misses a worked step is offered'); await pg.click('#dhand0f .show'); ok(/Worked:/.test(await pg.innerText('#dhand0f')), 'the worked step shows');

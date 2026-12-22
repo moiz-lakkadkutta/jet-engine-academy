@@ -1,11 +1,11 @@
 /* c3 pictures · P.hook, the opening (steps 1 and 2, and the unit home): ESN 011 at cruise, cut open along its axis, in the
    style of the swarm's VISUALS.md. Fuel runs down a pipe into the combustor; cold air streams in, most of it round the core;
-   moving air and a hot jet leave behind. One bar beside it: the fuel's power, not split, because the split is the question.
+   moving air and a hot jet leave behind. One bar beside it: the fuel's power, not split until the guess is made, because the split is the question.
    Not to scale. Metal is neutral grey, lit from the upper left; temperatures are the kit's --temp tokens only. Everything
    loops by CSS and ends each loop where it began. Reduced motion: the same picture, whole and still. */
 (function () {
 'use strict';
-const C = window.C3, P = window.C3P, { cue, txt, svg, f } = P;
+const C = window.C3, P = window.C3P, { cue, txt, svg, hatchDef, f } = P, BW = 448 * C.ov;
 const Y = 140, R = 74;   // axis height, fan radius
 const both = h => `${h}<g transform="matrix(1 0 0 -1 0 ${2 * Y})">${h}</g>`;
 const stops = a => a.map(([o, c, k]) => `<stop offset="${o}" stop-color="${c}"${k == null ? '' : ` stop-opacity="${k}"`}/>`).join('');
@@ -50,5 +50,6 @@ const ENGINE = `<ellipse cx="230" cy="${Y}" rx="236" ry="118" fill="url(#c3fl)"/
   <path class="pipe" d="${FUEL}"/><path class="pipe2" d="${FUEL}"/><path class="liq" d="${FUEL}"/>`;
 P.hook = svg(480, 330, `ESN 011 at cruise, cut open. Fuel runs down a pipe into the combustor. Air streams in at the front, most of it round the core. Moving air and a hot jet leave behind. A bar shows the fuel’s ${f(C.fuel, 1)} megawatts. How much of it pushes the aircraft is the question.`,
   `${ENGINE}${cue(0, txt(290, 34, `fuel ${f(C.Wf, 2)} kg/s`))}
-  ${cue(1, `${txt(16, 278, `${f(C.fuel, 1)} MW from the fuel`, 'b')}<rect x="16" y="290" width="448" height="26" rx="3" class="fuelbar"/>`)}${cue(3, txt(464, 278, 'to push: ?', 'b', 'end'))}`, { defs: DEFS, css: CSS });
+  ${cue(1, `${txt(16, 278, `${f(C.fuel, 1)} MW from the fuel`, 'b')}<rect x="16" y="290" width="448" height="26" rx="3" class="fuelbar"/>`)}${cue(3, `<g class="q0">${txt(464, 278, 'to push: ?', 'b', 'end')}</g>`)}<g class="q1">${txt(464, 278, `${f(C.push, 1)} MW pushes`, 'b', 'end')}<rect x="${(16 + BW).toFixed(1)}" y="288" width="${(449 - BW).toFixed(1)}" height="30" style="fill:var(--stage,var(--surface))"/><rect x="${(16 + BW).toFixed(1)}" y="291" width="${(447 - BW).toFixed(1)}" height="24" fill="url(#c3k)" class="ln2" style="fill:url(#c3k)"/></g>`,
+  { defs: DEFS + hatchDef('c3k'), css: CSS, done: `Of the fuel’s ${f(C.fuel, 1)} megawatts, ${f(C.push, 1)} push the aircraft. The other ${f(C.rest)} do not.` });
 })();

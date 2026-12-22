@@ -15,10 +15,10 @@ const C = window.C3, P = window.C3P, { cue, txt, svg, hatchDef, split, d, f } = 
 const fan = (cx, cy, r, cls = '') => { const h = r * .3; return `<g class="${cls}"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" class="body"/>${Array.from({ length: 18 }, (_, i) => { const a = i * Math.PI / 9, b = a + .3; return `<path class="ln2" d="M${(cx + h * Math.cos(a)).toFixed(1)} ${(cy + h * Math.sin(a)).toFixed(1)}Q${(cx + .7 * r * Math.cos(a + .06)).toFixed(1)} ${(cy + .7 * r * Math.sin(a + .06)).toFixed(1)} ${(cx + (r - 2) * Math.cos(b)).toFixed(1)} ${(cy + (r - 2) * Math.sin(b)).toFixed(1)}"/>`; }).join('')}<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${h.toFixed(1)}" class="solid"/></g>`; };
 P.fan = fan;
 {
-  const S = 24, base = 214, all = [{ e: C.one.eta, d: C.D0 / 100 }, ...C.steps]; let x = 6;
-  const one = all.map(({ e, d: D }, i) => { const r = D * S / 2, cx = x + r, w = Math.max(2 * r, 78); x += w + 34; const c = cx + (w - 2 * r) / 2;
+  const S = 28, base = 240, all = [{ e: C.one.eta, d: C.D0 / 100 }, ...C.steps]; let x = 6;
+  const one = all.map(({ e, d: D }, i) => { const r = D * S / 2, cx = x + r, w = Math.max(2 * r, 78); x += w + 48; const c = cx + (w - 2 * r) / 2;
     return cue([0, 3, 4][i], `${fan(c, base - r, r)}${txt(c, base + 32, pc(e), 'b', 'middle')}${txt(c, base + 62, `${f(D, 1)} m`, 'k', 'middle')}`); }).join('');
-  P.limit = svg(480, 290, `Three fans drawn to one scale, all making the same thrust. ${all.map(a => `${f(a.d, 1)} metres for ${pc(a.e)}`).join(', ')}. Each extra step needs a much bigger fan.`,
+  P.limit = svg(480, 316, `Three fans drawn to one scale, all making the same thrust. ${all.map(a => `${f(a.d, 1)} metres for ${pc(a.e)}`).join(', ')}. Each extra step needs a much bigger fan.`,
     `<path class="ax" d="M4 ${base + 2}H476"/>${txt(8, 30, 'the same thrust from bigger fans')}${cue(5, txt(8, 62, 'heavier, more drag, nearer the runway', 'k'))}${one}`);
 }
 {

@@ -64,6 +64,9 @@ try {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 1) small.push(`step ${i}: the page is ${wide} px wider than the screen`);
       small.push(...(await page.$$eval('.pic svg text', (ts, i) => ts.filter(t => t.textContent.trim() && t.getBBox().width > 0).map(t => { const m = t.getScreenCTM(), px = parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b); return px < 14 ? `step ${i} "${t.textContent.trim().slice(0, 24)}" ${px.toFixed(1)} px` : null; }).filter(Boolean), i)));
     }
+    /* the boards that show only while a sentence is spoken fit a phone too */
+    const boards = await page.evaluate(() => window.__lesson.B.map(b => Object.values(b.eqAt || {})));
+    for (let i = 0; i < boards.length; i++) for (const e of boards[i]) { await page.evaluate(([i, e]) => { const b = window.__lesson.B[i]; b.eq = e; b.eqAt = null; window.__lesson.go(i ? 0 : 1); window.__lesson.go(i); }, [i, e]); await page.waitForTimeout(600); const w = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (w > 1) small.push(`step ${i + 1}: a board is ${w} px too wide: ${e.map(x => x[1]).join(' ')}`); }
     ok('m: every c3 picture text is at least 14 px at 390 px, and no step is wider than the screen', !small.length, small.join('; '));
     await ctx.close(); }
 

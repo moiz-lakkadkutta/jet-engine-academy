@@ -29,7 +29,7 @@ const draw = (r, k) => { const d = MACH[k], boat = k === 'boat', V0 = span(r, ..
   return { ...d, ...med(k), key: k, V0, Vj, m, big: k !== 'boat' && k !== 'prop', eta: 2 * V0 / (Vj + V0), F: m * (Vj - V0) }; };
 const HV = r => span(r, 42.8, 43.4, 0.1);
 /* the power a jet is given, W, by each taught route: out − in, squares first, or the difference times the sum */
-const adds = (c, m, Vj, V0) => [c(m * Vj * Vj / 2) - c(m * V0 * V0 / 2), m * c(c(Vj * Vj) - c(V0 * V0)) / 2, c(m * (Vj - V0)) * (Vj + V0) / 2];
+const adds = (c, m, Vj, V0) => [c(m * Vj * Vj / 2) - c(m * V0 * V0 / 2), m * c(c(Vj * Vj) - c(V0 * V0)) / 2, c(m * c(Vj - V0)) * c(Vj + V0) / 2];
 const both = (c, a) => [...a, ...a.map(c)];
 const vs = q => [[q.go + ' V₀', q.V0, 'm/s'], ['jet speed Vj', q.Vj, 'm/s']];
 
@@ -257,8 +257,10 @@ S['c3.derive'] = {
    times the tolerance, or widen it past 1.2 %: then the tolerance stays and that miss gets its own message. */
 const KEEP = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.';
 const least = o => Math.max(o.tol || Math.abs(o.ans ?? o.v) * 0.005, s3(o.ans ?? o.v) * 1.001);
-const fit = (o, ans) => { const typed = a => a.flatMap(v => [v, figs(4)(v), figs(3)(v), figs(3)(figs(4)(v))]), off = a => Math.max(...a.map(v => Math.abs(v - ans))) * 1.0001;
-  const base = Math.max(least(o), off(typed(o.via(v => v))), off(typed(o.via(figs(4))))), v3 = typed(o.via(figs(3))), wide = Math.max(base, off(v3));
+/* a value that lies exactly between two roundings may go either way, on a calculator or in the head: try both, in every mix over the first four values */
+const ways = (o, n) => Array.from({ length: 16 }, (_, p) => { let i = 0; return o.via(v => figs(n)(v * (p >> (i++ % 4) & 1 ? 1 + 1e-9 : 1 - 1e-9))); }).flat();
+const fit = (o, ans) => { const typed = a => a.flatMap(v => [v, figs(4)(v), figs(3)(v * (1 + 1e-9)), figs(3)(v * (1 - 1e-9)), figs(3)(figs(4)(v))]), off = a => Math.max(...a.map(v => Math.abs(v - ans))) * 1.0001;
+  const base = Math.max(least(o), off(typed(o.via(v => v))), off(typed(ways(o, 4)))), v3 = typed(ways(o, 3)), wide = Math.max(base, off(v3));
   const tight = wide > Math.max(base, Math.abs(ans) * 0.012) || (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * wide || Math.abs(figs(3)(x) - ans) <= 1.21 * wide);
   o.tol = tight ? base : wide; o.keep = tight ? [...new Set(v3.map(figs(12)))].filter(v => Math.abs(v - ans) > base).map(v => [v, KEEP]) : []; delete o.via; };
 /* no draw where a wrong method gives the right answer: the problem is drawn again here, for the answer and for every guided box; so is
@@ -269,5 +271,5 @@ Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0
 K.add(S);
 /* where the unit's pictures are loaded, a problem shows one jet with its symbols, no values (`tri` is the runtime's switch for `pic`).
    The "keep 4 figures" messages go on last: the runtime redraws a problem whose traps sit this close to the answer */
-Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = () => window.C3P.one; s.gen = (r, o) => { const p = g1(r, o); if (window.C3P && window.C3P.one) p.tri = true; [p, ...(p.steps || [])].forEach(x => { if (x.keep) { if (x.keep.length) x.traps = [...(x.traps || []), ...x.keep]; delete x.keep; } }); return p; }; });
+Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = () => window.C3P.oneStill; s.gen = (r, o) => { const p = g1(r, o); if (window.C3P && window.C3P.one) p.tri = true; [p, ...(p.steps || [])].forEach(x => { if (x.keep) { if (x.keep.length) x.traps = [...(x.traps || []), ...x.keep]; delete x.keep; } }); return p; }; });
 })();

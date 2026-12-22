@@ -5,12 +5,12 @@
 const C = window.C3, P = window.C3P, { txt, svg, hatchDef, fan, split, f } = P;
 /* known: how many hand steps the learner has done. 0: only the fan. 1: its air flow. 4: all of it (the live model). */
 P.doModel = (dia, known = 4) => {
-  const q = C.fanOf(dia), ok = q.eta >= C.A.GOAL, S = .5, base = 232, r = dia * S / 2, r0 = C.D0 * S / 2, all = known > 3;
-  const x0 = 6 + r0, x1 = 6 + 2 * r0 + 22 + r, BX = 20, BW = 440, by = 324, gx = BX + BW * C.A.GOAL, w = f(dia, dia % 1 ? 1 : 0), pct = `${f(100 * q.eta, 2)} %`;
-  return svg(480, 412, all ? `A fan ${w} centimetres across beside ESN 011’s own ${f(C.DD)}. It takes in ${f(q.m)} kilograms of air a second, and its jet leaves at ${f(q.Vj)} metres per second. ${f(100 * q.eta, 2)} percent of the added power pushes, ${ok ? 'enough' : 'not enough'} for the ${f(100 * C.A.GOAL)} percent target.` : `A fan ${w} centimetres across beside ESN 011’s own ${f(C.DD)}.${known ? ` It takes in ${f(q.m)} kilograms of air a second.` : ''} The share that pushes is for you to work out.`,
+  const q = C.fanOf(dia), ok = q.eta >= C.A.GOAL, S = .5, base = 210, r = dia * S / 2, r0 = C.D0 * S / 2, all = known > 3;
+  const x0 = 6 + r0, x1 = 6 + 2 * r0 + 22 + r, BX = 20, BW = 440, by = 300, gx = BX + BW * C.A.GOAL, w = f(dia, dia % 1 ? 1 : 0), pct = `${f(100 * q.eta, 2)} %`;
+  return svg(480, 376, all ? `A fan ${w} centimetres across beside ESN 011’s own ${f(C.DD)}. It takes in ${f(q.m)} kilograms of air a second, and its jet leaves at ${f(q.Vj)} metres per second. ${f(100 * q.eta, 2)} percent of the added power pushes, ${ok ? 'enough' : 'not enough'} for the ${f(100 * C.A.GOAL)} percent target.` : `A fan ${w} centimetres across beside ESN 011’s own ${f(C.DD)}.${known ? ` It takes in ${f(q.m)} kilograms of air a second.` : ''} The share that pushes is for you to work out.`,
     `<path class="ax" d="M4 ${base + 2}H476"/><g opacity=".5">${fan(x0, base - r0, r0)}</g>${fan(x1, base - r, r)}
     ${txt(x0, base + 30, 'ESN 011', 'k', 'middle')}${txt(x1, base + 30, `${w} cm`, 'b', 'middle')}
-    ${txt(474, 24, known ? `${f(q.m)} kg/s` : 'air: ? kg/s', 'b', 'end')}${txt(BX, by - 14, all ? `jet ${f(q.Vj)} m/s` : 'jet: ? m/s')}
+    ${txt(474, base - 76, 'air flow', 'k', 'end')}${txt(474, base - 46, known ? `${f(q.m)} kg/s` : '? kg/s', 'b', 'end')}${txt(BX, by - 14, all ? `jet ${f(q.Vj)} m/s` : 'jet: ? m/s')}
     ${all ? split(BX, by, BW, 24, q.eta, 'c3d') : `<rect x="${BX}" y="${by}" width="${BW}" height="24" class="tint"/><rect x="${BX}" y="${by}" width="${BW}" height="24" class="ln2"/>`}
     <path class="ln" d="M${gx} ${by - 10}V${by + 34}"/>${txt(gx, by + 60, `target ${f(100 * C.A.GOAL)} %`, '', 'middle')}${txt(BX, by + 60, all ? `${pct} ${ok ? '✓' : '✗'}` : 'pushes: ?', 'b')}`,
     { defs: hatchDef('c3d'), css: DOCSS });
