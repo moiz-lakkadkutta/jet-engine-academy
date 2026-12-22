@@ -35,7 +35,7 @@ const B = [
   eqAt: { 0: [['p|p|v', 'v|V|v', 'eq|=|o', 'm|m|v', 'r|R|v', 't|T|v']], 2: [['a|p₁V₁/T₁|v', 'eq|=|o', 'b|p₂V₂/T₂|v']], 5: [['v2|V₂|v', 'eq|=|o', 'v1|V₁|v', 'x|×|o', 'pp|p₁/p₂|v']] },
   say: 'Back to the bag. It is sealed, so m and R stay the same. Then pV over T stays the same too. As the aircraft climbs, the cabin’s pressure falls. The temperature hardly changes. So as p goes down, V goes up. That is the swelling.',
   more: `1 is before, 2 is after. In normal flight the cabin’s pressure may fall to about ${f(T.pcab)} kPa, from ${f(T.pslk)} on the ground. This is the pressure inside the cabin, not that of the thin air outside. With nothing to hold it, the air in the bag would take ${f(T.pslk, 1)} ÷ ${f(T.pcab, 1)} = ${f(T.grow, 2)} times the room. The bag goes tight before that. In a steel tank V cannot change. Then p over T stays the same: heat the tank, and its pressure rises.` },
-{ ch: 1, pic: P.rho, eq: [['r|ρ|v', 'eq7|=|o', 'q|?|o']], eqDone: [['r|ρ|v', 'eq7|=|o', 'a|p/(RT)|v']],
+{ ch: 1, pic: P.rho, eq: [['r|ρ|v', 'eq7|=|o', 'q|?|o']], eqDone: [['r|ρ|v', 'eq7|=|o', 'q|p/(RT)|v']],
   ask: { q: 'Density, ρ, is the mass in each cubic metre: ρ = m ÷ V. Start from pV = mRT. Write ρ using only p, R and T.', expr: 'p/(R*T)', vars: { p: [20000, 400000], R: [180, 2100], T: [215, 900] }, formulaHint: capT,
     hints: ['You want m ÷ V on one side. Divide both sides of pV = mRT by V.', 'Now p = (m ÷ V) × RT = ρRT. Divide by RT.'],
     traps: [['R*T/p', 'Turned over: that is the room one kilogram takes. Density is p ÷ (RT).'], ['p/R*T', 'Brackets: divide by the whole of RT.'], ['p*R*T', 'Divide by RT, do not multiply.'], ['p/T', 'R is still there: divide by R too.']],

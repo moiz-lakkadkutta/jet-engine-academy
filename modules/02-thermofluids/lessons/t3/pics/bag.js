@@ -1,6 +1,6 @@
 /* t3 pictures · bag: the opening picture. A sealed crisp bag on a tray table by the window swells while the aircraft climbs, and
    settles on the way down. One loop: ground (0 %) → climb → high up (42-56 %) → descent. Transform and opacity only. Reduced motion:
-   the still at the top of the climb. The words change with the view, so no label is ever wrong. */
+   the still at the top of the climb. The words change with the view, so no label is ever wrong. The bag's own word is drawn, not text: the page moves text that lies on a shape. */
 (function () {
 'use strict';
 const P = window.T3P;
@@ -18,7 +18,7 @@ P.bag = `<svg class="t3 t3b" viewBox="0 0 460 250" role="img" aria-label="A seal
 <linearGradient id="t3-seal" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9e7e0"/><stop offset="1" stop-color="#7b828d"/></linearGradient>
 <radialGradient id="t3-shade"><stop offset="0" stop-color="#10141b" stop-opacity=".75"/><stop offset="1" stop-color="#10141b" stop-opacity="0"/></radialGradient>
 <clipPath id="t3-pane"><rect x="329" y="29" width="92" height="124" rx="40"/></clipPath><clipPath id="t3-room"><rect width="460" height="250" rx="14"/></clipPath></defs>
-<style>.t3b text{font:600 21px var(--f-ui);fill:#f4f1ea}.t3b .print{font-size:27px;letter-spacing:3px;fill:#2b313b}
+<style>.t3b text{font:600 22px var(--f-ui);fill:#f4f1ea}
 .t3b :is(.body,.seal,.crease,.land,.deck,.hi,.lo,.up,.sh){animation:${D} ease-in-out infinite}
 .t3b .body{transform-origin:176px 206px;animation-name:t3-body}.t3b .seal{animation-name:t3-seal}.t3b .crease{animation-name:t3-crease}.t3b .sh{transform-origin:176px 208px;animation-name:t3-sh}
 .t3b .land{animation-name:t3-land}.t3b .deck{animation-name:t3-deck}.t3b .hi{animation-name:t3-hi}.t3b .lo{animation-name:t3-lo}.t3b .up{animation-name:t3-up}
@@ -27,12 +27,12 @@ P.bag = `<svg class="t3 t3b" viewBox="0 0 460 250" role="img" aria-label="A seal
 @keyframes t3-crease{0%,4%{opacity:.9}36%,64%{opacity:.12}96%,100%{opacity:.9}}
 @keyframes t3-sh{0%,4%{transform:none}42%,58%{transform:scaleX(.92)}96%,100%{transform:none}}
 @keyframes t3-land{0%,4%{transform:none}34%,66%{transform:translateY(96px)}96%,100%{transform:none}}
-@keyframes t3-deck{0%,6%{transform:translateY(-150px)}42%,58%{transform:none}94%,100%{transform:translateY(-150px)}}
+@keyframes t3-deck{0%,6%{transform:translateY(-95px)}42%,58%{transform:none}94%,100%{transform:translateY(-95px)}}
 @keyframes t3-hi{0%,8%{opacity:0}42%,58%{opacity:1}92%,100%{opacity:0}}
 @keyframes t3-lo{0%,7%{opacity:1}11%,89%{opacity:0}93%,100%{opacity:1}}@keyframes t3-up{0%,30%{opacity:0}36%,64%{opacity:1}70%,100%{opacity:0}}
 html.rm .t3b *{animation:none!important}html.rm .t3b .lo{opacity:0}html.rm .t3b .land{transform:translateY(96px)}html.rm .t3b .crease{opacity:.12}
 @media(prefers-reduced-motion:reduce){.t3b *{animation:none!important}.t3b .lo{opacity:0}.t3b .land{transform:translateY(96px)}.t3b .crease{opacity:.12}}</style>
-<g clip-path="url(#t3-room)"><rect width="460" height="250" fill="url(#t3-wall)"/><path d="M0 172H460" stroke="#1c2027" stroke-width="2" opacity=".6"/><path d="M0 174H460" stroke="#6b727e" stroke-width="1" opacity=".5"/>
+<g clip-path="url(#t3-room)"><rect class="backdrop" width="460" height="250" fill="url(#t3-wall)"/><path d="M0 172H460" stroke="#1c2027" stroke-width="2" opacity=".6"/><path d="M0 174H460" stroke="#6b727e" stroke-width="1" opacity=".5"/>
 <rect x="315" y="15" width="120" height="152" rx="54" fill="url(#t3-frame)"/><rect x="324" y="24" width="102" height="134" rx="45" fill="#2b313b"/>
 <g clip-path="url(#t3-pane)"><rect x="329" y="29" width="92" height="124" fill="url(#t3-sky)"/><rect class="hi" x="329" y="29" width="92" height="124" fill="url(#t3-high)"/>
 <g class="land"><rect x="320" y="104" width="110" height="60" fill="url(#t3-land)"/><path d="M371 104h6l34 50h-76z" fill="#3a414b"/><path d="M374 110v7M374 123v9M374 139v12" stroke="#f4f1ea" stroke-width="2"/><path d="M320 104q22-9 40-3t34-2 36 5z" fill="#6d757c"/></g>
@@ -44,6 +44,6 @@ html.rm .t3b *{animation:none!important}html.rm .t3b .lo{opacity:0}html.rm .t3b 
 <g class="body"><path d="M70 140C104 96 142 92 176 92S248 96 282 140C287 156 287 166 282 180C250 204 214 207 176 207S102 204 70 180C65 166 65 156 70 140Z" fill="url(#t3-foil)"/>
 <path d="M96 124c24-18 50-23 82-23s40 3 56 11c-34-4-88-4-138 12z" fill="#fff" opacity=".6"/><path d="M80 186c30 16 60 19 96 19s70-4 98-20c-40 9-150 11-194 1z" fill="#1c2027" opacity=".28"/>
 <g class="crease" fill="none" stroke="#4d5562" stroke-width="2"><path d="M74 146q26 4 42-10M74 160q30 0 50 8M75 174q24-4 40 8M278 146q-24 5-42-8M278 160q-28 1-46 9M277 174q-22-3-38 8M150 97q10 12 34 6"/></g>
-<rect x="112" y="138" width="128" height="42" rx="8" fill="#f4f1ea" opacity=".88"/><text class="print" x="177" y="169" text-anchor="middle">CRISPS</text></g>
+<rect x="112" y="138" width="128" height="42" rx="8" fill="#f4f1ea" opacity=".88"/><g fill="none" stroke="#2b313b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3Q10 0 6.5 0Q0 0 0 11T6.5 22Q10 22 13 19" transform="translate(122 148)"/><path d="M0 22V0H6Q12 0 12 6T6 12H0M6 12L12 22" transform="translate(141 148)"/><path d="M6 0V22" transform="translate(160 148)"/><path d="M12 3Q10 0 6 0Q0 0 0 5.5T6 11T12 16.5T6 22Q2 22 0 19" transform="translate(179 148)"/><path d="M0 22V0H6Q12 0 12 6T6 12H0" transform="translate(198 148)"/><path d="M12 3Q10 0 6 0Q0 0 0 5.5T6 11T12 16.5T6 22Q2 22 0 19" transform="translate(217 148)"/></g></g>
 <text x="24" y="38">sealed: no air gets in</text><text class="lo" x="375" y="196" text-anchor="middle" >on the ground</text><text class="up" x="375" y="196" text-anchor="middle">high up</text></g></svg>`;
 })();

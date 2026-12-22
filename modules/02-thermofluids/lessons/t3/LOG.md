@@ -1,0 +1,57 @@
+# t3 · log
+
+| Step | When (2026-12-22, CET) | Notes |
+|---|---|---|
+| Brief | before 21:05 | Approved by the track lead with eight changes; all in brief.md. |
+| Skeleton | about 21:05 | Factory, `--force` because brief.md was there. |
+| Build and unit checks | from 21:05, end not recorded | Numbers, 6 skills, 16 Watch steps, 14 pictures, own design-task flow, tests. The split was not timed. |
+
+Listening time is an estimate: 528 spoken words at about 138 words a minute is just under 4 minutes. No voice was made. The 12 min for the Watch, 15 min a skill and 8 min for the Do are estimates too; nobody has timed them.
+
+## Changes from the approved brief
+
+- The Watch has 16 steps, not 13: the gas law and the sealed bag are two steps, and so are γ and helium, and the climb in cp and its question. No new ideas; the words stay under 545.
+- t3.state: the tank that is partly emptied became a tank in the sun with a safety valve. The chained problem already lets gas out.
+- t3.state, chained problem: Bridgestone says to set tyre pressure only when tyres are cold. So the problem says someone "wrongly" lets nitrogen out of the hot tyre.
+- t3.rho: the "helium-cooled duct" is a leak-test chamber filled with helium. A plain, common use.
+- t3.meancp: the recuperator became a steam boiler on a power station's exhaust, as in t2's Do.
+- t3.derive has nine forms, not five: check.mjs asks for at least eight.
+- The Do has a small link, "Only here for the story? Show the densities". It opens the densities without passing the task; the row to be checked stays covered.
+
+## Where each practised method is taught (Practise and the Do never test what Watch hasn't shown)
+
+"Intro" is the text above the skill's worked example.
+
+| Method | Used in | Taught on screen in |
+|---|---|---|
+| m = pV ÷ (RT), in Pa, m³ and K | t3.mass (all), t3.state brakes, t3.derive | Watch step 5, with a worked line |
+| Gauge reading + outside pressure | t3.mass, t3.state | Watch step 4 (the column) |
+| °C + 273.15; litres to m³; kPa to Pa | all | unit f1; t3.mass intro |
+| p₁V₁/T₁ = p₂V₂/T₂ for a sealed gas | t3.state (all), t3.derive | Watch step 6 |
+| Same temperature: V₂ = V₁ × p₁/p₂ | t3.state bag | Watch step 6, on the board |
+| Rigid tank: p₂ = p₁ × T₂/T₁ | t3.state tyre, tank, brakes; t3.derive | Watch step 6 (leave out V) and t3.state intro |
+| ρ = p ÷ (RT) | t3.rho, the Do, t3.derive | Watch steps 7 and 9 |
+| Density ratio = pressure ratio × temperature ratio turned over | t3.rho two heights, t3.derive | Watch step 10 (the bars) |
+| cp − cv = R; cv for a rigid box | t3.gamma, t3.derive | Watch step 11 |
+| γ = cp ÷ cv | t3.gamma, t3.derive | Watch steps 12 (worked line) and 13 |
+| cp = γR ÷ (γ − 1) | t3.gamma, t3.derive | Watch step 12, on the board |
+| Heat = m × cp (or cv) × ΔT; power = ṁ × cp ΔT | t3.gamma, t3.meancp | unit t1; t3.meancp intro |
+| Mean cp = average of the two ends | t3.meancp | Watch steps 14 and 15 |
+| How many times as dense: divide two densities | Do | Watch step 10 |
+
+## Kit change requests
+
+1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
+2. check.mjs's MODEL has no cruise entries, so the unit referees its numbers in test/referee.mjs.
+3. JetPractice.design() words its slider and prediction for a speed; this unit runs its own flow, like t1 and t2.
+4. The module page 02 says air at 40 bar and 900 K is within about 1 % of the gas law. The published table gives about 1.5 %.
+
+## Player update (not built here)
+
+- Step 7's formula keys show ω, θ, α and others that the question doesn't use, and no key for ρ or γ.
+- A miss caused by early rounding has no message of its own in Practise. Every taught route passes with 3 figures on the way (test/routes.mjs), so no "Keep 4 figures" trap was needed.
+
+## Not verified
+
+- Textbook chapter numbers (Çengel, Boles & Kanoğlu): not confirmed, so the page names headings only.
+- Bottle, tank and airship sizes are typical values, not taken from one source.
