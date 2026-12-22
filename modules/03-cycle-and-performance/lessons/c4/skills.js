@@ -1,5 +1,5 @@
 /* Jet Engine Academy · unit c4 skills (plan v2 §3): TSFC, specific thrust, trip fuel, and the link to the efficiencies.
-   Loaded after the runtime (docs/lessons/player/skills-runtime.js, which documents the problem format and the rules).
+   Loaded after the runtime (kit/lesson/skills-runtime.js, which documents the problem format and the rules).
    Skill ids are frozen once merged.
    Every number problem is one consistent machine: flight speed V₀, air flow W, specific thrust Fs and thermal efficiency give
      F = W·Fs, TSFC = (V₀ + Fs/2)/(thermal × H), fuel flow = TSFC·F, overall = V₀/(TSFC·H)   (one fully expanded jet).
