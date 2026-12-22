@@ -267,6 +267,7 @@ function mirror(k) {
       if (svg) onStage(svg);
       dressTri(svg); if (svg && vb) svg.setAttribute('viewBox', vb); floorText();   // at once: the labels never show a frame at another size or place
       cap.textContent = k === 'do' ? (($('.sum', part) || {}).textContent || (svg && svg.getAttribute('aria-label')) || 'The live model.') : (svg && svg.getAttribute('aria-label')) || ''; }
+    else if (k === 'practise' && ($('.item', part) || {}).stagePic) showFigure($('.item', part).stagePic);   // the problem's own picture (skill.stage)
     else if (k === 'practise' && practiseTri()) showFigure(triSVG);
     else showFigure(hookSVG);
   };
@@ -629,7 +630,8 @@ if (holder.review) {
     const meta = $('.item .meta', part), k = meta && /Check (\d+) of/.exec(meta.textContent), id = k && (U.pre || [])[+k[1] - 1], sk = id && SKD[id];
     $$('.item .fb.bad', part).forEach(fb => { if (!sk || !sk.back || $('.u-teach', fb)) return;
       const p = D.createElement('span'); p.className = 'u-teach'; p.innerHTML = ` Taught in unit ${esc(sk.unit || id.split('.')[0])}: <a href="${esc(sk.back)}">${esc(sk.title)}</a>.`; fb.appendChild(p);
-      requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' })); });   // the link too is in view
+      requestAnimationFrame(() => { const f = $('form.final', fb.closest('.item')), S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), t = (f || fb).getBoundingClientRect(), dy = Math.min(Math.max(0, r.bottom - S.bottom + 16), t.top - S.top - seg.offsetHeight - 12);
+        if (r.bottom > S.bottom - 16 || t.top < S.top + seg.offsetHeight) scroller.scrollBy({ top: dy, behavior: 'auto' }); }); });   // the link too is in view, and the answer box with it
     const dn = $('.doneall', part);
     if (dn && !$('.btn.primary', dn)) { const s = status(), nx = PARTS.find(x => x !== 'review' && !s.done[x]);
       const p = D.createElement('p'); p.innerHTML = nx ? `<a class="btn primary" href="#${nx}">Continue: ${NAMES[nx]}</a>` : `<a class="btn primary" href="#">Back to the unit</a>`; dn.appendChild(p); }

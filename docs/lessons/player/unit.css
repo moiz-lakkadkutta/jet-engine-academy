@@ -559,3 +559,11 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-page .item.design .fbp:not(:empty){margin-top:var(--sp-3)}
 /* one disclosure mark, the + at the end: a unit's own marker steps out */
 .u-page details.dis > summary::before{content:none}
+/* a failing row in the design task weighs at least as much as a passing one: the miss's 2 px border */
+.u-page .item.design .rd.no{box-shadow:inset 0 0 0 2px var(--s-ink);font-weight:600}
+/* "Skill mastered": the next skill is the primary, the design task the way round it */
+.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-5)}
+/* back on an answered question on a phone: Continue comes after the explanation, never over the choices or the text */
+@media (max-width:599.98px){.u-page .ask.back > .go:not([hidden]){position:static}}
+/* one filled button at a time: once Continue shows, Check steps back */
+.u-page .ask:has(> .go:not([hidden])) form.num-row .btn.primary{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line)}

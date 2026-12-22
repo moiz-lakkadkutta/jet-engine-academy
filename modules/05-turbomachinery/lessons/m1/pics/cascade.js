@@ -279,10 +279,10 @@ const SEP = (() => { const i = 9, p0 = BB.up[i], b = (T.b1 + (T.b2 - T.b1) * i /
   const p = (t, o) => pt([p0[0] + t * d[0] + o * nm[0], p0[1] + t * d[1] + o * nm[1]]);   // t along the blade, o off its surface into the passage
   return `M${pt(p0)}C${p(12, 1)} ${p(26, 5)} ${p(42, 13)}M${p(14, 2)}C${p(24, 1)} ${p(28, 8)} ${p(21, 8)}C${p(15, 8)} ${p(17, 3)} ${p(22, 4)}`; })();
 const SEPL = (cls, lines, wcls = '', W = PS) => `<g class="${cls}"><path class="sep" d="${SEP}"/><g class="${wcls}"><line class="lead sepl" x1="${n1(W[0] - 4)}" y1="${n1(W[1] - 12)}" x2="${pt(BB.up[9]).replace(' ', '" y2="')}"/>${lines.map((t, i) => `<text x="${n1(W[0])}" y="${n1(W[1] + 24 * i)}" class="warn">${t}</text>`).join('')}</g></g>`;
-const W12 = (() => { const a = tf(G.qu, LE), b = tf(TE, G.h), sh = L => `scaleX(${n1(L - HEAD + 4)})`, hd = L => `translateX(${n1(L)}px)`;
+const w12 = (p0, p1, q0, q1) => { const a = tf(p0, p1), b = tf(q0, q1), sh = L => `scaleX(${n1(L - HEAD + 4)})`, hd = L => `translateX(${n1(L)}px)`;
   return `@keyframes c12g{0%,15%{transform:${a.g};opacity:1}85%{transform:${b.g};opacity:1}100%{transform:${b.g};opacity:0}}@keyframes c12s{0%,15%{transform:${sh(a.L)}}85%,100%{transform:${sh(b.L)}}}@keyframes c12h{0%,15%{transform:${hd(a.L)}}85%,100%{transform:${hd(b.L)}}}
 .cas .at > .wm{animation:c12g 2.6s ease-in-out both}.cas .at > .wm .wms{animation:c12s 2.6s ease-in-out both}.cas .at > .wm .wmh{animation:c12h 2.6s ease-in-out both}
-@media (prefers-reduced-motion:no-preference){.cas .at > .ghost{animation:casgh 3.2s both}}@keyframes casgh{0%,75%{opacity:0}}`; })();
+@media (prefers-reduced-motion:no-preference){.cas .at > .ghost{animation:casgh 3.2s both}}@keyframes casgh{0%,75%{opacity:0}}`; }, W12 = w12(G.qu, LE, TE, G.h);
 const STYLE12 = `<style>.cas .wif .sep{stroke-dasharray:5 5}.cas .wif .sep,.cas .s2w,.cas .s3w{transition:opacity .6s}.cas:has(.rd.at) .wif .sep{opacity:.3}
 .cas:has(.s3.at) .s2w,.cas:has(.s4.at) .s3w{opacity:0}@media (prefers-reduced-motion:reduce){.cas .wif .sep,.cas .s2w,.cas .s3w{transition:none}}
 .pic svg.cas.c12 text{font-size:${FS12}px!important}.cas .old > line,.cas .old > [data-k=u1g] > line,.cas .old > path:not(.ubr){opacity:.4;animation:casdim .8s ease-out both}@keyframes casdim{from{opacity:1}}
@@ -351,5 +351,47 @@ P.cas13 = PASSAGE({ cap: 'Same work, slower shaft', prs: false,
   @media (prefers-reduced-motion: reduce){${rm13}${DONE} .c13r0{opacity:0}${DONE} .c13r1{opacity:1!important}${DONE} .sep13{opacity:1!important}}</style>`,
   alt: [`The same passage, gauge and stator, with a bar for the shaft speed N1. Answer the question, and the picture shows what happens to the triangles and the gauge when the shaft slows but does the same work.`,
     `The shaft slows to the slowest speed that still does the same work: U shrinks, so the swirl Vθ₂ must grow, W₂ swings round and shrinks faster than W₁, and the gauge needle falls from ${f(T.DH, 2)} to de Haller's rule-of-thumb limit, ${f(M.A.DH_MIN, 2)}: at the limit, where the flow is at risk of separating from the blade.`] });
+
+/* ---- steps 8-12 on a phone (lesson.js picNarrow): the stage under the board and over the captions is short and wide, so
+   each step draws only what its line is about, at the same scale and from the same parts, spread sideways: the inlet at
+   the front edges (8), the blade and its swirl (9), the two triangles side by side (10-11), the passage with the gauge on
+   its left and the stator on its right (12). No label sits on an arrow, a blade, the dots, the gauge or another label. */
+const NFS = 17, NFS12 = 26;
+const NMO = 500;   // ms: a phone's unroll, short, with no hold; its words keep their final size while the frame lands (player.js morph())
+const nstyle = fs => `<style>${unrollCss(`${NMO / 1000}s ${EASE}`, `[dur="${NMO}ms"]`).replace('caszi', 'caszj')}@keyframes caszj{0%,66%{opacity:0}88%,to{opacity:1}}.pic svg.cas.nar text{font-size:${fs}px!important}</style>`;
+const NAR = (label, frame4, fs, body, ex = '', mo = 0) => `<svg viewBox="0 0 392 346" data-stage="fan"${mo ? ` data-mo="${mo}"` : ''} class="cas nar${ex}" role="img" aria-label="${label}">${DEFS}${STYLE}${ex ? STYLE12 : ''}${nstyle(fs)}<rect data-k="frm" x="${frame4[0]}" y="${frame4[1]}" width="${frame4[2]}" height="${frame4[3]}" fill="none"/>${body}</svg>`;
+const lab8 = P.cas8.match(/aria-label="([^"]*)"/)[1], lab9 = P.cas9.match(/aria-label="([^"]*)"/)[1], lab10 = P.cas10.match(/aria-label="([^"]*)"/)[1], lab12 = P.cas12.match(/aria-label="([^"]*)"/)[1];
+const end = ' text-anchor="end"';
+{ const row = [ROW[0], 146, ROW[2], 178], up = [-14, 158, 138, 28], ql = G.q[0] - 10, rx = 212;
+  P.cas8n = NAR(lab8, [-58, 128, 400, 198], NFS, `
+  <g class="gf"><g class="gfrow">${rect('rowg', row, 'cblg')}</g>${cue({ at: { Cx: 1 } }, 'Cx', rect('upg', up, 'cdg') + `<text x="-22" y="182" data-q="axial"${end}>air</text>`)}
+    <text x="-58" y="144" class="cap">Seen from the ground</text></g>${UNROLL.replace(/cunr/g, 'cunrn').replace(/y="[^"]*" width="4000" height="[^"]*"/, `y="${row[1]}" width="4000" height="${row[3]}"`)}
+  <g class="bf" data-at="2">${rect('row', row, 'cbl')}${rect('up', up, 'cdb')}${tx('air1', 'rel', -22, 182, 'air', end)}${tx('cap', '', -58, 144, CAP, ' class="cap"')}</g>
+  <g data-at="1">${ln('cx1', 'axial', G.q, LE)}${tx('cx1t', 'axial', ql, 210, `Cx ${F(Cx)}`, end)}</g>
+  <g data-at="0">${U1}${tx('u1b', 'blade', ql, 240, 'blade', end)}${tx('u1t', 'blade', ql, 262, `U ${F(T.U)}`, end)}${tx('u1d', 'blade', ql, 284, 'm/s ↓', end)}</g>
+  <g data-at="2">${ln('w1', 'rel', G.qu, LE)}${arc('b1a', 'rel', LE, 26, 180, 180 - T.b1, 'β₁', [LE[0] - 38, LE[1] + 26])}${tx('w1s', 'rel', 107, 300, 'W₁')}${tx('w1t', 'rel', rx, 226, `W₁ ${F(T.W1)} m/s`)}${tx('w1u', 'rel', rx, 250, `at β₁ ${F(T.b1)}°`)}${tx('mach', 'rel', rx, 280, `relative Mach ${f(T.Mrel, 2)}`)}</g>`, '', NMO); }
+{ const y0 = TE[1] - 10, dx = 6;   // step 9: one blade, its speed on the left, the swirl it must leave at its trailing edge
+  P.cas9n = NAR(lab9, [-20, y0 - 22, 330, 132], NFS, `<path data-k="b2" class="bl" d="${B0.d}"/>
+  <text data-k="cap" x="-20" y="${n1(y0 - 6)}" class="cap">${CAP}</text>
+  <g data-k="u1g" transform="rotate(0 ${pt(G.q)})">${ln('u1', 'blade', [G.q[0] + dx, y0 + 4], [G.q[0] + dx, y0 + 4 + T.U * s])}</g>${tx('u1b', 'blade', 84, y0 + 42, 'blade', end)}${tx('u1t', 'blade', 84, y0 + 64, `U ${F(T.U)}`, end)}${tx('u1d', 'blade', 84, y0 + 86, 'm/s ↓', end)}
+  ${ASK}`); }
+{ const dx = -34, dy = TE[1] - T.Wt * s - LE[1], mv = ([x, y]) => [x + dx, y + dy], q = mv(G.q), le = mv(LE), qu = mv(G.qu), y = G.h[1];   // steps 10-11: the inlet triangle beside the exit's, their U's level
+  P.cas10n = NAR(lab10, [-24, y - 26, 380, 148], NFS, `${tx('cap', '', -24, y - 14, CAP, ' class="cap"')}
+  <g data-hi="0">${ln('u1', 'blade', q, qu)}${tx('u1t', 'blade', q[0] - 9, (q[1] + qu[1]) / 2 + 6, `U ${F(T.U)}`, end)}</g>
+  ${ln('cx1', 'axial', q, le)}${tx('cx1t', 'axial', q[0] - 9, q[1] + 8, 'Cx', end)}${ln('w1', 'rel', qu, le)}${arc('b1a', 'rel', le, 26, 180, 180 - T.b1, '')}${tx('w1t', 'rel', q[0] + 32, qu[1] - 12, 'W₁')}
+  <g data-at="1"><line class="ax" x1="${n1(TE[0] - 4)}" y1="${n1(TE[1])}" x2="${n1(G.ex + 14)}" y2="${n1(TE[1])}"/>${ln('w2', 'rel', TE, G.h)}${arc('b2a', 'rel', TE, 24, 0, -T.b2, '')}<text class="q0" data-q="rel" x="${n1(TE[0] + 2)}" y="${n1(TE[1] - 36)}"${end}>β₂?</text><text class="q1" data-q="rel" x="${n1(TE[0] + 14)}" y="${n1(TE[1] - 40)}"${end}>β₂ ${F(T.b2)}°</text>
+  ${ln('wt2', 'rel', [G.ex, TE[1]], G.h)}${UBR()}${ln('vt2x', 'swirl', [G.ex, TE[1]], G.k)}
+  ${tx('w2t', 'rel', LX, y + 8, 'W₂')}${tx('wt2t', 'rel', LX, y + 40, `Wθ₂ ${F(T.Wt)}`)}${tx('uet', 'blade', LX, y + 72, `U ${F(T.U)}`)}${tx('vt2xt', 'swirl', LX, G.k[1], `Vθ₂ ${F(T.Vt)}`)}</g>`); }
+{ const te = BB.te, h = [te[0] + G.h[0] - TE[0], te[1] + G.h[1] - TE[1]], k = [te[0] + G.k[0] - TE[0], te[1] + G.k[1] - TE[1]], gh = along(te, T.b2, T.W1 * s), gc = [-40, 211], L = 262, sl = [LE[0] - 16, LE[1] - 28], sx = 430;
+  P.cas12n = NAR(lab12, [-150, 76, 640, 242], NFS12, `<style>${w12(G.qu, LE, te, h)}</style><g class="bf">${rect('row', [ROW12[0], 102, ROW12[2], 206], 'cbl')}${tx('cap', '', -150, 95, CAP, ' class="cap"')}</g>
+  <g class="pp" data-at="2"><path data-k="pass" class="pass" d="${PASS}"/><path data-k="pline" class="pline" d="${PASS}"/>${wbar('wbi', WBI, T.b1, pitch * Math.cos(T.b1 * R))}${wbar('wbo', WBO, T.b2 + 180, pitch * Math.cos(T.b2 * R))}${tx('passt', '', L - 48, 284, 'pressure ↑', ' class="prs"')}</g>
+  <g data-hi="1">${ln('w1', 'rel', G.qu, LE)}${tx('w1t', 'rel', 98, 264, 'W₁', end)}</g>${tx('mach', 'rel', -150, 313, `relative Mach ${f(T.Mrel, 2)}`)}
+  <g data-hi="1">${ln('w2', 'rel', te, h)}${tx('w2t', 'rel', L, h[1] + 24, 'W₂')}</g>
+  <g data-at="1">${TA('wm', 'rel', G.qu, LE)}<g class="ghost"><line data-q="rel" class="gh" x1="${n1(te[0])}" y1="${n1(te[1])}" x2="${n1(gh[0])}" y2="${n1(gh[1])}"/>${tx('slow', 'rel', gh[0] + 12, gh[1] + 8, 'slowed')}</g>
+    <line class="shk" x1="${n1(SHK[0][0])}" y1="${n1(SHK[0][1])}" x2="${n1(SHK[1][0])}" y2="${n1(SHK[1][1])}"/><line class="lead" x1="${n1(sl[0] + 3)}" y1="${n1(sl[1] - 2)}" x2="${n1(mid(SHK[0], SHK[1])[0])}" y2="${n1(mid(SHK[0], SHK[1])[1])}"/>${tx('shkt', '', sl[0], sl[1], 'shock', end)}</g>
+  ${JP.gauge({ at: 3, readAt: 5, limAt: 3, hi: 5, c: gc, r: GR, min: GMIN, max: GMAX, ticks: [0.7, 0.8, 0.9], value: T.DH, limit: M.A.DH_MIN, readPos: [gc[0], gc[1] + 34], readText: `W₂/W₁ = ${f(T.DH, 2)}`, text: ['rule of thumb', `≈ ${f(M.A.DH_MIN, 2)}`], limitX: -150 })}
+  <g data-at="3" class="s3"><g class="wif"><path class="sep" d="${SEP}"/><g class="s3w">${tx('sept', '', L - 48, 314, 'tends to separate', ' class="warn"')}</g></g></g>
+  <g data-at="4" class="s4">${ln('v2', '', te, k, ' class="v"')}${arc('a2a', '', te, 26, 0, G.a2, '')}${tx('v2t', '', L, k[1] + 8, `V₂ at α₂ ${F(G.a2)}°`)}
+    ${[128, 196].map((y, i) => `<path data-k="st${i}" class="bl" d="${blade({ b1: -G.a2, b2: 0 }, sx, y, 40).d}"/>`).join('')}${tx('stt', '', 490, 286, 'stator (OGV)', ' class="cap"' + end)}${tx('stt2', '', 490, 314, 'fixed vanes', ' class="cap"' + end)}</g>`, ' c12'); }
 })();
 

@@ -35,12 +35,15 @@ const FIX = {
   LESSON_NO_SOURCES: 'give LESSON a sources list',
   PIC_CUE_RANGE: 'data-at / data-hi count sentences of the step that first shows the picture, from 0: lower the cue or add the sentence',
   PIC_NOT_STRING: 'pic is an SVG string: check the P.<name> it names exists',
+  PIC_NARROW: 'picNarrow is an SVG string beside a pic with the same data-stage: check the P.<name> it names exists',
   PIC_DUP_K: 'data-k names one part per picture: rename one of them',
   PIC_Q_TOKEN: 'data-q takes a quantity colour from kit/ui/tokens.css (--q-*)',
   PIC_MORPH_CMDS: 'a path that keeps its data-k between neighbouring steps of one data-stage keeps its command letters (or give it a new data-k)',
   EQAT_RANGE: 'eqAt keys are sentence numbers of the step, from 0',
   EQAT_NO_ZERO: 'give eqAt a board for sentence 0',
   EQAT_BOARD: 'each eqAt value is a board: a non-empty list of non-empty rows',
+  EQDONE_BOARD: 'eqDone is a board (a non-empty list of non-empty rows) with the answer on it, no "?", on a step with a question',
+  EQDONE_MISSING: 'the board asks "?": give the step eqDone, the board with the answer, shown once the question is answered',
   STEP_CHAPTER: 'ch is an index into LESSON.chapters',
   STEP_SAY: 'every step has a say line, with no undefined or NaN in it',
   STEP_TONE: 'tone is one tag word, or one per sentence (null for none)',
@@ -165,11 +168,12 @@ for (const dir of UNITS) {
   if (!L.recap?.length) fail('LESSON_NO_RECAP', W(), 'no recap', L.recap, 'LESSON.recap');
   if (!L.sources?.length) fail('LESSON_NO_SOURCES', W(), 'no sources', L.sources, 'LESSON.sources');
   const nSent = s => ctx.LP.sentences(s.say || '').length;
+  const VIEWS = L.steps.some(s => s.picNarrow) ? [s => s.pic, s => s.picNarrow || s.pic] : [s => s.pic];   // a phone's own drawing (picNarrow) meets every rule pic does, next to its neighbours on a phone
   // voice-synced pictures: every data-at / data-hi cue names a sentence the step that first shows the picture actually says
-  L.steps.forEach((s, i) => {
-    if (!s.pic || typeof s.pic !== 'string' || (i > 0 && L.steps[i - 1].pic === s.pic)) return;
+  for (const view of VIEWS) L.steps.forEach((s, i) => {
+    const pic = view(s); if (!pic || typeof pic !== 'string' || (i > 0 && view(L.steps[i - 1]) === pic)) return;
     const n = nSent(s);
-    for (const m of s.pic.matchAll(/data-(at|hi)="(\d+)"/g)) if (+m[2] >= n) fail('PIC_CUE_RANGE', W(i), 'picture cue past the narration', `data-${m[1]}="${m[2]}"`, `${n} sentence${n === 1 ? '' : 's'} in the step`);
+    for (const m of pic.matchAll(/data-(at|hi)="(\d+)"/g)) if (+m[2] >= n) fail('PIC_CUE_RANGE', W(i), 'picture cue past the narration', `data-${m[1]}="${m[2]}"`, `${n} sentence${n === 1 ? '' : 's'} in the step`);
   });
   /* picture contract (player.js, the comment above cuePic), lane 0 of docs/plans/m1-visuals-2026-12-18.md:
      data-k names a part that carries over between steps, so it is unique within its picture; data-q names a quantity
@@ -180,14 +184,15 @@ for (const dir of UNITS) {
   const pathsByK = pic => { const m = new Map(); for (const x of (pic || '').matchAll(/<path\b[^>]*>/g)) { const k = (/data-k="([^"]*)"/.exec(x[0]) || [])[1], d = (/\bd="([^"]*)"/.exec(x[0]) || [])[1]; if (k && d) m.set(k, d.replace(/[^A-Za-z]/g, '')); } return m; };
   L.steps.forEach((s, i) => {
     if ('pic' in s && typeof s.pic !== 'string') { fail('PIC_NOT_STRING', W(i), 'pic is not an SVG string', s.pic === undefined ? 'undefined' : typeof s.pic, 'a misspelt P.<name>?'); return; }
-    if (s.pic) {
-      const ks = attrs(s.pic, 'data-k').map(m => m[2]), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
+    if ('picNarrow' in s && (typeof s.picNarrow !== 'string' || !s.pic || stageOf(s.picNarrow) !== stageOf(s.pic))) { fail('PIC_NARROW', W(i), 'picNarrow is not an SVG string beside a pic of the same data-stage', typeof s.picNarrow, 'pic'); return; }
+    if (s.pic) for (const view of VIEWS) { const pic = view(s);
+      const ks = attrs(pic, 'data-k').map(m => m[2]), dup = ks.filter((k, j) => ks.indexOf(k) !== j);
       if (dup.length) fail('PIC_DUP_K', W(i), 'data-k used twice in one picture', [...new Set(dup)].join(', '), 'data-k in the step\'s pic');
-      for (const m of attrs(s.pic, 'data-q')) if (!QTOK.has(m[2])) fail('PIC_Q_TOKEN', W(i), 'unknown quantity colour', `data-q="${m[2]}"`, `kit/ui/tokens.css: ${[...QTOK].join(', ')}`);
-      const prev = i > 0 && L.steps[i - 1].pic;
-      if (prev && prev !== s.pic && stageOf(prev) && stageOf(prev) === stageOf(s.pic)) {
-        const a = pathsByK(prev), b = pathsByK(s.pic);
-        for (const [k, cmd] of b) if (a.has(k) && a.get(k) !== cmd) fail('PIC_MORPH_CMDS', W(i), `path data-k="${k}" morphs from step ${i} but its commands change`, `${a.get(k)} → ${cmd}`, `data-stage="${stageOf(s.pic)}"`);
+      for (const m of attrs(pic, 'data-q')) if (!QTOK.has(m[2])) fail('PIC_Q_TOKEN', W(i), 'unknown quantity colour', `data-q="${m[2]}"`, `kit/ui/tokens.css: ${[...QTOK].join(', ')}`);
+      const prev = i > 0 && view(L.steps[i - 1]);
+      if (prev && prev !== pic && stageOf(prev) && stageOf(prev) === stageOf(pic)) {
+        const a = pathsByK(prev), b = pathsByK(pic);
+        for (const [k, cmd] of b) if (a.has(k) && a.get(k) !== cmd) fail('PIC_MORPH_CMDS', W(i), `path data-k="${k}" morphs from step ${i} but its commands change`, `${a.get(k)} → ${cmd}`, `data-stage="${stageOf(pic)}"`);
       }
     }
     if (s.eqAt) {
@@ -196,6 +201,10 @@ for (const dir of UNITS) {
       if (!s.eqAt[0]) fail('EQAT_NO_ZERO', W(i), 'eqAt has no sentence 0, so the board would open on the final equation', Object.keys(s.eqAt).join(', '), 'eqAt[0]');
       Object.entries(s.eqAt).forEach(([k, v]) => { if (!Array.isArray(v) || !v.length || !v.every(r => Array.isArray(r) && r.length)) fail('EQAT_BOARD', W(i), 'eqAt value is not a board', `eqAt["${k}"]`, 'a list of non-empty rows'); });
     }
+    const asksQ = b => /\|[^|"]*\?/.test(JSON.stringify(b));
+    if (s.eqDone) { if (!s.ask || !Array.isArray(s.eqDone) || !s.eqDone.length || !s.eqDone.every(r => Array.isArray(r) && r.length) || asksQ(s.eqDone)) fail('EQDONE_BOARD', W(i), 'eqDone is not the answered board', JSON.stringify(s.eqDone).slice(0, 80), s.ask ? 'a list of non-empty rows, no "?"' : 'the step has no question');
+      else { const ks = s.eqDone.flat().flatMap(keysOf), dup = ks.filter((k, j) => ks.indexOf(k) !== j); if (dup.length) fail('BOARD_DUP_KEY', W(i), 'duplicate keys on the board', dup.join(', '), 'eqDone'); if (/undefined|NaN/.test(JSON.stringify(s.eqDone))) fail('BROKEN_VALUE', W(i), 'broken value on the board', JSON.stringify(s.eqDone), 'eqDone'); } }
+    else if (L.v === 2 && s.ask && !s.ask.guess && s.eq && asksQ(s.eq)) fail('EQDONE_MISSING', W(i), 'the board still asks "?" after the answer', JSON.stringify(s.eq).slice(0, 80), 'eqDone');
   });
   const shown = [...L.chapters];
   let sinceAsk = 0;
@@ -218,11 +227,12 @@ for (const dir of UNITS) {
       [...(b.hl || []), ...(b.st || [])].forEach(k => { if (!ks.includes(k)) fail('BOARD_KEY_MISSING', w, 'highlight/cross-out key not on the board', k, 'eq keys: ' + ks.join(', ')); });
       if (/undefined|NaN/.test(JSON.stringify(b.eq))) fail('BROKEN_VALUE', w, 'broken value on the board', JSON.stringify(b.eq), 'eq');
       shown.push(...b.eq.flat().flatMap(textOf));
+      if (b.eqDone) shown.push(...b.eqDone.flat().flatMap(textOf));
     }
     if (b.card) { if (/undefined|NaN/.test(JSON.stringify(b.card))) fail('BROKEN_VALUE', w, 'broken value in card', JSON.stringify(b.card), 'card'); shown.push(b.card.kick || '', b.card.title || '', b.card.big || '', b.card.body || ''); }
-    if (b.pic && !(i > 0 && L.steps[i - 1].pic === b.pic)) {   // a picture's words and its spoken label are shown numbers too
-      if (/undefined|NaN/.test(b.pic)) fail('BROKEN_VALUE', w, 'broken value in picture', (b.pic.match(/.{0,40}(?:undefined|NaN).{0,20}/) || [''])[0], 'pic');
-      shown.push(...[...b.pic.matchAll(/<text[^>]*>([^<]*)<\/text>|aria-label="([^"]*)"/g)].map(m => m[1] ?? m[2]));
+    for (const view of VIEWS) { const pic = view(b); if (!pic || i > 0 && view(L.steps[i - 1]) === pic || view !== VIEWS[0] && pic === b.pic) continue;   // a picture's words and its spoken label are shown numbers too
+      if (/undefined|NaN/.test(pic)) fail('BROKEN_VALUE', w, 'broken value in picture', (pic.match(/.{0,40}(?:undefined|NaN).{0,20}/) || [''])[0], 'pic');
+      shown.push(...[...pic.matchAll(/<text[^>]*>([^<]*)<\/text>|aria-label="([^"]*)"/g)].map(m => m[1] ?? m[2]));
     }
     if (b.card?.kick && /\b\d{4}\b/.test(b.card.kick) && !b.card.src) fail('EVENT_NO_SOURCE', w, 'a real event needs its source', b.card.kick, 'card.src');
     sinceAsk += (b.say || '').split(/\s+/).length;
