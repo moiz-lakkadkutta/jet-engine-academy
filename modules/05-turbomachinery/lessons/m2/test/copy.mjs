@@ -25,6 +25,7 @@ try {
   await u.page.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
   const U = await u.page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, main th, main td, main dt, main dd, main summary, header p, header h1')].filter(e => !e.closest('.mount, #do .mount, table td table') && e.innerText.trim() && !e.querySelector('p, li')).map(e => [e.tagName.toLowerCase(), e.innerText]));
   U.forEach(([t, x]) => row('Unit page', t, x));
+  for (const t of await u.page.evaluate(() => [...document.querySelectorAll('main .mount > button')].map(e => e.textContent.trim()))) row('Unit page', 'start button', t);
   await u.page.click('#do .mount button'); const D = await u.page.evaluate(() => document.querySelector('#do .mount').innerText); row('Unit page · Do', 'task text', D);
   { const pg = u.page, DO = 'Unit page · Do', T = s => pg.evaluate(s => { const e = document.querySelector('#do ' + s); return e && !e.hidden ? e.innerText : ''; }, s), said = new Set(), once = (what, t) => { if (t && !said.has(t)) { said.add(t); row(DO, what, t); } };
     const send = async (f, a, v1, c, v2) => { await pg.fill(a, v1); await pg.fill(c, v2); await pg.click(`#do form.${f} button[type=submit]`); };
