@@ -72,7 +72,7 @@ const B = [
     traps: [[T.A.CPHE / T.A.RHE, 'That is cp ÷ R. Find cv = cp − R first.'], [1 / T.gamHe, 'Turned over: γ = cp ÷ cv, always above 1.'], [T.A.CPHE / (T.A.CPHE + T.A.RHE), 'cv is smaller than cp: subtract R.'], [T.gam, 'That is air’s γ. Helium has its own.'], [T.A.CPHE / (T.A.CPHE - T.R), 'That used air’s R. Helium has its own R.']],
     why: `cv = ${f(T.A.CPHE)} − ${f(T.A.RHE)} = ${f(T.cvHe)}. γ = ${f(T.A.CPHE)} ÷ ${f(T.cvHe)} = ${f(T.gamHe, 3)}. That is higher than air’s ${f(T.gam, 1)}: helium flies as single atoms, which have fewer ways to store energy.` },
   tone: 'encouraging', say: 'Your turn, with helium. What is its gamma?' },
-{ ch: 3, pic: P.climb, eq: [['m|mean cp|v', 'eq|=|o', 'a|(cp cold + cp hot) ÷ 2|v']], eqAt: { 0: [['c|cp|v']], 4: [['m|mean cp|v', 'eq|=|o', 'a|(cp cold + cp hot) ÷ 2|v']] },
+{ ch: 3, pic: P.climb, eq: [['m|mean cp|v', 'eq|=|o', 'a|(cold + hot) ÷ 2|v']], eqAt: { 0: [['c|cp|v']], 4: [['m|mean cp|v', 'eq|=|o', 'a|(cold + hot) ÷ 2|v']] },
   say: `In unit t1 we used one cp at every temperature. But hot molecules also vibrate, and that takes energy too. So cp climbs. From our compressor’s inlet to its exit, it goes from ${f(T.cpc)} to ${f(T.cph)}. So take the average of the two ends.`,
   more: `${f(T.cpc)} + ${f(T.cph)} = ${f(T.cpc + T.cph)}, and half of that is ${f(T.cpm)} ${JK}. In t1, cp for cold air was ${f(T.cp, 1)}: the usual textbook value. Here it is ${f(T.cpc)} at 15 °C, from the course’s own gas model. The two differ by about 0.1 %, which does not matter. The climb to ${f(T.cph)} does. The average of the ends is close, not exact: over this range it is less than 1 % too high.` },
 { ch: 3, pic: P.work, eq: [['w|w|v', 'eq|=|o', 'a|mean cp|v', 'x|×|o', 'd|ΔT|v']],

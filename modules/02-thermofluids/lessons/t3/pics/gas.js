@@ -33,7 +33,7 @@ P.law = svg(460, 208, `One cubic metre of air on the runway, at ${f(T.A.PSL)} pa
 const bag = (x, y, w, h) => `<path d="M${x} ${y}C${x + w * .22} ${y - h * .66} ${x + w * .78} ${y - h * .66} ${x + w} ${y}C${x + w * .78} ${y + h * .66} ${x + w * .22} ${y + h * .66} ${x} ${y}Z" class="box"/><path d="M${x} ${y - 11}v22M${x + w} ${y - 11}v22" class="ln"/>`;
 const inBag = (x, y, w, h) => [[.2, 0], [.34, -.34], [.34, .34], [.5, 0], [.5, -.62], [.5, .62], [.66, -.34], [.66, .34], [.8, 0]].map(([a, b]) => `<circle cx="${(x + a * w).toFixed(1)}" cy="${(y + b * h * .5).toFixed(1)}" r="4.5" class="ink"/>`).join('');
 const push = (cx, y, h, L) => [-34, 0, 34].map(d => { const e = h * .5 * (d ? .84 : 1) + 7; return arrow(cx + d, y - e - L, cx + d, y - e) + arrow(cx + d, y + e + L, cx + d, y + e); }).join('');
-const La = 34, Lb = La * T.pcab / T.pslk, yb = 90, h1 = 52, h2 = h1 * T.grow;
+const La = 34, Lb = La * T.pcab / T.pslk, yb = 76, h1 = 52, h2 = h1 * T.grow;
 P.sealed = svg(460, 208, `The same sealed bag twice, with the same air inside. On the ground the cabin air presses on it with ${f(T.pslk)} kilopascals. High up the cabin air presses with only ${f(T.pcab)}, and the bag is larger.`, `
   ${at(0, `${bag(22, yb, 160, h1)}${inBag(22, yb, 160, h1)}`)}
   ${at(3, `${push(102, yb, h1, La)}${tx(102, 172, 'cabin, on the ground', 'k', 'middle')}${tx(102, 202, `${f(T.pslk)} kPa`, 'b', 'middle')}

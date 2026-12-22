@@ -143,27 +143,27 @@ S['t3.gamma'] = {
   make(r, k) {
     const ADD = 'cv is smaller than cp: subtract R, do not add it.';
     if (k === 'cpR') {
-      const hot = r() < 0.7, [n, c, R] = hot ? ['the hot gas behind a burner', span(r, 1130, 1270, 1), span(r, 286, 290, 0.1)] : GAS[Math.floor(r() * GAS.length)], cv = c - R, v = c / cv;
+      const hot = r() < 0.96, [n, c, R] = hot ? ['the hot gas behind a burner', span(r, 1130, 1270, 1), span(r, 286, 290, 0.1)] : GAS[Math.floor(r() * GAS.length)], cv = c - R, v = c / cv;
       return { ctx: `${hot ? 'At one temperature,' : 'At room temperature,'} ${n} has cp = ${sig(c)} ${JK} and R = ${sig(R)} ${JK}. What is its γ?`, givens: [['cp', c, JK], ['R', R, JK]],
         steps: [{ label: 'cv', show: `cp − R = ${sig(c)} − ${sig(R)}`, v: cv, unit: JK, tol: tl(cv, 0.006), traps: [[c + R, ADD]] }, { label: 'γ', show: `cp ÷ cv = ${sig(c)} ÷ ${sig(cv)}`, v, unit: '', tol: tl(v, 0.007) }],
         ask: 'γ', ans: v, unit: '(ratio, no unit)', tol: tl(v, 0.007), multi: true, traps: [[cv / c, 'Turned over: γ = cp ÷ cv, always above 1.'], [c / R, 'That is cp ÷ R. Find cv first, then take cp ÷ cv.'], [c / (c + R), ADD]],
         hints: ['cv = cp − R.', 'γ = cp ÷ cv. It has no unit.'], sense: 'About 1.28 to 1.67. Single atoms, as in argon, give the most. Larger molecules store energy in more ways and give less.' };
     }
     if (k === 'gR') {
-      const hot = r() < 0.75, g = hot ? span(r, 1.29, 1.34, 0.001) : [1.667, 1.4, 1.289][Math.floor(r() * 3)], R = hot ? span(r, 286, 290, 0.1) : { 1.667: 2077, 1.4: 296.8, 1.289: 188.9 }[g], n = hot ? 'The hot gas behind a burner' : { 1.667: 'Helium', 1.4: 'Nitrogen', 1.289: 'Carbon dioxide' }[g], v = g * R / (g - 1);
+      const hot = r() < 0.96, g = hot ? span(r, 1.29, 1.34, 0.001) : [1.667, 1.4, 1.289][Math.floor(r() * 3)], R = hot ? span(r, 286, 290, 0.1) : { 1.667: 2077, 1.4: 296.8, 1.289: 188.9 }[g], n = hot ? 'The hot gas behind a burner' : { 1.667: 'Helium', 1.4: 'Nitrogen', 1.289: 'Carbon dioxide' }[g], v = g * R / (g - 1);
       return { ctx: `${n} has γ = ${sig(g)} and R = ${sig(R)} ${JK}. What is its cp?`, givens: [['γ', g, ''], ['R', R, JK]],
         steps: [{ label: 'γ − 1', show: `${sig(g)} − 1`, v: g - 1, unit: '', tol: tl(g - 1, 0.002) }, { label: 'cp', show: `γR ÷ (γ − 1) = ${sig(g)} × ${sig(R)} ÷ ${sig(g - 1)}`, v, unit: JK, tol: tl(v) }],
         ask: 'cp', ans: v, unit: JK, tol: tl(v), traps: [[R / (g - 1), 'That is cv. Multiply by γ for cp.'], [g * R, 'Divide by γ − 1 as well: cp = γR ÷ (γ − 1).'], [R * (g - 1) / g, 'Turned over: cp = γR ÷ (γ − 1).'], [g * R / (g + 1), 'It is γ − 1 below the line, not γ + 1.']],
         hints: ['cp − cv = R, with cv = cp ÷ γ.', 'So cp(1 − 1/γ) = R, which gives cp = γR ÷ (γ − 1).'], sense: 'About 840 to 5,190 J/(kg·K). Helium is far above the rest: a kilogram of it holds many more molecules.' };
     }
     if (k === 'lab') {
-      const [n, c, R] = GAS[Math.floor(r() * GAS.length)], m = span(r, 0.2, 0.9, 0.01), d = span(r, 12, 30, 0.5), Q = rnd((c - R) * m * d / 1000, 0.01), cv = Q * 1000 / (m * d), v = cv + R;
+      const L = [...GAS, ['helium', 5193, 2077]], [n, c, R] = L[Math.floor(r() * L.length)], m = span(r, 0.2, 0.9, 0.01), d = span(r, 12, 30, 0.5), Q = rnd((c - R) * m * d / 1000, 0.01), cv = Q * 1000 / (m * d), v = cv + R;
       return { ctx: `A lab warms ${sig(m)} kg of ${n} in a rigid, sealed steel box. ${sig(Q)} kJ of heat reaches the gas, and it warms by ${sig(d)} K. For ${n}, R = ${sig(R)} ${JK}. What is its cp?`, givens: [['mass', m, 'kg'], ['heat', Q, 'kJ'], ['rise', d, 'K'], ['R', R, JK]],
         steps: [{ label: 'cv, from the rigid box', show: `heat ÷ (m × ΔT) = ${sig(Q)} × 1,000 J ÷ (${sig(m)} × ${sig(d)})`, v: cv, unit: JK, tol: tl(cv, 0.006), traps: [[cv / 1000, 'The heat is in kJ. Multiply by 1,000 for J.'], [cv * m, 'Divide by the mass too: cv is for one kilogram.']] }, { label: 'cp', show: `cv + R = ${sig(cv)} + ${sig(R)}`, v, unit: JK, tol: tl(v) }],
         ask: 'cp', ans: v, unit: JK, tol: tl(v), multi: true, traps: [[cv, 'That is cv: the box is rigid. Add R for cp.'], [cv - R, 'cp is the larger one: add R.'], [cv * m + R, 'Divide by the mass too: cv is for one kilogram.']],
-        hints: ['A rigid box cannot move, so this heat gives cv.', 'Then cp = cv + R.'], sense: 'About 510 to 2,240 J/(kg·K). cp is always the larger of the two.' };
+        hints: ['A rigid box cannot move, so this heat gives cv.', 'Then cp = cv + R.'], sense: 'About 510 to 5,250 J/(kg·K). cp is always the larger of the two.' };
     }
-    const V = span(r, 2, 20, 0.5), d = span(r, 10, 35, 1), m = rnd(V * span(r, 1.15, 1.25, 0.01), 0.1), cv = cp - RG, v = m * cv * d / 1000;
+    const d = span(r, 10, 35, 0.5), m = span(r, 2.3, 25, 0.1), cv = cp - RG, v = m * cv * d / 1000;
     return { ctx: `A sealed, rigid instrument case in an aircraft holds ${sig(m)} kg of air. A heater warms the air by ${sig(d)} K. How much heat goes into the air? For air, cp = ${n5(cp)} ${JK} and R = ${n5(RG)} ${JK}.`, givens: [['mass', m, 'kg'], ['rise', d, 'K'], ['cp', cp, JK], ['R', RG, JK]],
       steps: [{ label: 'The right one for a rigid box', show: `cv = cp − R = ${n5(cp)} − ${n5(RG)}`, v: cv, unit: JK, tol: tl(cv, 0.006), traps: [[cp, 'The case is rigid, so no work is done: use cv, not cp.'], [cp + RG, ADD]] }, { label: 'Heat', show: `m × cv × ΔT = ${sig(m)} × ${sig(cv)} × ${sig(d)} ÷ 1,000`, v, unit: 'kJ', tol: tl(v) }],
       ask: 'Heat', ans: v, unit: 'kJ', tol: tl(v), multi: true, traps: [[m * cp * d / 1000, 'That used cp. The case is rigid, so the air pushes nothing away: use cv.'], [m * RG * d / 1000, 'That is only the work a sliding lid would take. The air’s own share is cv.'], [v * 1000, 'That is in J. Divide by 1,000 for kJ.'], [cv * d / 1000, 'That is for one kilogram. Multiply by the mass.']],
