@@ -2,7 +2,8 @@
    built page, its authored page, the review page and the hub all share one store.
      node docs/lessons/player/test/progress.mjs <unit>        QA_VIEWPORT 390 | 1280 (default 1280)
    Checks: a learner with only the old jet-lessons-practice; another unit's skill (t1.dT) due; the hub's "N to review" equal
-   to the number on the unit page, the authored page and the lessons list; reset; two tabs; storage off.
+   to the number on the unit page, the authored page and the lessons list; reset; two tabs, a review answered in both
+   among them; storage off.
    Last line: "progress <unit> @<vp>: N passed, M failed". */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -67,6 +68,19 @@ try {
   await q.evaluate(() => { const s = JetPractice.skill('t1.dT'); s.tries += 5; s.due = Date.now() + 9 * 864e5; JetPractice.mark('m1.check'); });
   await p.evaluate(() => JetPractice.mark('m1.check'));
   st = await stored(p); ok(st && st.skills['t1.dT'].tries === 9, 'two tabs: the later answer is kept', st && st.skills['t1.dT']); await q.close();
+
+  /* 4b. one review, answered in two tabs. The second page was opened before the first one answered: whatever it answers, the
+     first result stands (both have one new answer, so the number of answers alone cannot tell them apart) */
+  for (const first of ['right', 'wrong']) {
+    await go(p, BUILT); await p.evaluate(([i, d]) => { const s = JetPractice.skill(i); Object.assign(s, { stage: 2, streak: 3, mastered: true, box: 1, due: Date.now() - d, tries: (s.tries || 0) + 1 }); Object.entries(JetPractice.state().skills).forEach(([k, z]) => { if (k !== i) { z.due = Date.now() + 9 * d; z.tries = (z.tries || 0) + 1; } }); JetPractice.mark('m1.check'); }, [OWN, F.DAY]);
+    const t2 = await c.newPage(); await go(p, J.REVIEW_PAGE); await go(t2, J.REVIEW_PAGE);
+    const reply = async (pg, right) => { const P = await pg.evaluate(() => ({ expr: __practice.P.expr, ans: __practice.P.ans, judge: [].concat(__practice.P.judge || []).map(q => q.ans) })), box = pg.locator('.item form.final input'), send = async v => { await box.fill(v); await box.press('Enter'); await pg.waitForTimeout(150); };
+      if (right) { await send(String(P.expr ?? P.ans)); for (const [n, k] of P.judge.entries()) await pg.locator(`.jq[data-n="${n}"] button`).nth(k).click(); }
+      else { for (const v of P.expr ? ['1', '2'] : ['987654', '123456']) await send(v); await pg.click('.item [data-t=sol]'); }
+      await pg.locator('.item > .go').waitFor({ state: 'visible' }); };
+    await reply(p, first === 'right'); const one = (await stored(p)).skills[OWN]; await reply(t2, first !== 'right'); const two = (await stored(p)).skills[OWN];
+    ok(one.mastered === (first === 'right') && two.mastered === one.mastered && two.box === one.box && two.due === one.due && two.tries === one.tries + 1, `two tabs: a review answered ${first} in one stands when the other, opened before it, answers too`, { one: [one.mastered, one.box, one.tries], two: [two.mastered, two.box, two.tries] });
+    await t2.close(); }
 
   /* 5. reset: everything goes, and the old store does not bring it back */
   await p.evaluate(() => JetPractice.reset());

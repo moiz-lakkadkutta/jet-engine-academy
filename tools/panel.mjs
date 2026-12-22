@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The persona panel and the learning gate for one lesson unit (docs/lessons/testing/personas.md, "Running the panel"):
-     node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--resume] [--dry-run]
+     node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--jobs N] [--resume] [--dry-run]
      node tools/panel.mjs --self-test
    The panel is the fixed core (P1 P2 P4 P5 P6) plus the extras: --personas, else the ids in the unit's brief.md
    ("## Personas" or "## Panel"); at least 2. The learning gate is a fresh novice (P1, no prior context) playing the unit
@@ -27,16 +27,17 @@ export const NOVICE = 'novice';                       // the learning-gate agent
 export const SEVERITIES = ['Blocker', 'High', 'Medium', 'Low'];
 export const CAP = 3, MAX_RETRIES = 2, MODELS = ['opus', 'sonnet'];
 const SCORES = ['clarity', 'depth', 'engagement', 'come back', 'trust'];
+export const JOBS = 1, MAX_JOBS = 8;                  // testers at once (--jobs)
 const BASE_URL = 'http://127.0.0.1:8765';             // the local server personas.md says is already running
 
 /* coded errors: exit 2 is usage (nothing ran), 1 is a refusal or failure after the inputs were understood */
 export class PanelError extends Error { constructor(code, what, fix, exit = 2) { super(`PANEL_${code}: ${what} · ${fix}`); Object.assign(this, { code, exit }); } }
-const usage = (what, fix = 'node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--resume] [--dry-run]') => new PanelError('USAGE', what, fix);
+const usage = (what, fix = 'node tools/panel.mjs --unit <id> [--model opus|sonnet] [--personas P8,P13] [--round N] [--jobs N] [--resume] [--dry-run]') => new PanelError('USAGE', what, fix);
 const sha12 = s => createHash('sha256').update(s).digest('hex').slice(0, 12);
 const isFable = m => /fable/i.test(String(m ?? ''));
 
 export function parseArgs(argv) {
-  const o = { model: 'opus', personas: null, round: null, resume: false, dryRun: false, unit: null, baseUrl: BASE_URL };
+  const o = { model: 'opus', personas: null, round: null, resume: false, dryRun: false, unit: null, baseUrl: BASE_URL, jobs: JOBS };
   for (let i = 0; i < argv.length; i++) {
     let [k, v] = argv[i].includes('=') ? [argv[i].slice(0, argv[i].indexOf('=')), argv[i].slice(argv[i].indexOf('=') + 1)] : [argv[i], undefined];
     const val = () => { if (v === undefined) { v = argv[++i]; if (v === undefined || v.startsWith('--')) throw usage(`${k} needs a value`); } return v; };
@@ -44,6 +45,7 @@ export function parseArgs(argv) {
     else if (k === '--model') o.model = val();
     else if (k === '--personas') o.personas = val().split(/[,\s]+/).filter(Boolean).map(s => s.toUpperCase());
     else if (k === '--round') { o.round = Number(val()); if (!Number.isInteger(o.round) || o.round < 1) throw usage(`--round ${v} is not a round number`, '--round 1, 2 or 3'); }
+    else if (k === '--jobs') { const v2 = val(); if (!/^[1-9]\d*$/.test(v2) || +v2 > MAX_JOBS) throw usage(`--jobs ${v2} is not a whole number from 1 to ${MAX_JOBS}`); o.jobs = +v2; }
     else if (k === '--base-url') o.baseUrl = val().replace(/\/+$/, '');
     else if (k === '--resume') o.resume = true;
     else if (k === '--dry-run') o.dryRun = true;
@@ -203,9 +205,10 @@ export function renderRound({ round, attempt, date, model, hash, status, results
 
 /* one persona: up to 1 + MAX_RETRIES attempts. A thrown error (the runner itself broke) is not a failed attempt: it ends
    the run before panel.md is touched. */
-async function runPersona(p, { runAgent, model, stateFile }) {   // the saved state records the model, so --resume never mixes models
+async function runPersona(p, { runAgent, model, stateFile, stopped }) {   // the saved state records the model, so --resume never mixes models
   let cost = 0, cause = 'not run', attempts = 0;
   for (; attempts < 1 + MAX_RETRIES;) {
+    if (attempts && stopped()) break;                  // the round is void: no retry
     attempts++;
     if (isFable(model)) throw new PanelError('FABLE', 'refusing to start an agent on Fable', '--model opus or sonnet');
     const r = await runAgent({ persona: p.id, prompt: p.prompt, model });
@@ -241,19 +244,28 @@ export async function main(argv, deps = {}) {
     if (round !== R.next) throw new PanelError('ROUND', `--round ${round}, but ${P.report} says the next round is ${R.next} (${R.counted} counted)`, `--round ${R.next}, or leave --round out`);
     const sdir = `${root}${P.stateDir}round-${round}/`;
     if (!o.resume) rmSync(sdir, { recursive: true, force: true });
-    const results = [];
-    for (const p of P.personas) {
+    let nextUp = 0, stop = null;                       // a void round starts no further agent; those running finish first
+    /* testers run o.jobs at a time; results keep the panel's order, whatever order they finish in */
+    const one = async p => {
       const stateFile = `${sdir}${p.id}.json`;
       if (o.resume && existsSync(stateFile)) {
         const s = JSON.parse(readFileSync(stateFile, 'utf8'));
-        if (s.ok && s.hash === p.hash && s.model === o.model) { log(`  ${p.id}: resumed from ${P.stateDir}round-${round}/${p.id}.json`); results.push({ ...s, text: undefined, cost: 0, attempts: 0, reused: true }); continue; }
+        if (s.ok && s.hash === p.hash && s.model === o.model) { log(`  ${p.id}: resumed from ${P.stateDir}round-${round}/${p.id}.json`); return { ...s, text: undefined, cost: 0, attempts: 0, reused: true }; }
         log(`  ${p.id}: saved result is for another ${s.hash !== p.hash ? `prompt (${s.hash})` : `model (${s.model || 'unknown'})`}, running again`);
       }
       log(`  ${p.id}: running on ${o.model}`);
-      const r = await runPersona(p, { runAgent, model: o.model, stateFile });
+      const r = await runPersona(p, { runAgent, model: o.model, stateFile, stopped: () => !!stop });
       log(`  ${p.id}: ${r.ok ? `complete (${r.attempts} attempt${r.attempts > 1 ? 's' : ''}, ${usd(r.cost)})` : `INCOMPLETE: ${r.cause}`}`);
-      results.push(r);
-    }
+      return r;
+    };
+    const results = new Array(P.personas.length);
+    await Promise.all(Array.from({ length: Math.min(o.jobs, P.personas.length) }, async () => {
+      while (!stop && nextUp < P.personas.length) {
+        const i = nextUp++;
+        try { results[i] = await one(P.personas[i]); } catch (e) { if (!(stop instanceof PanelError)) stop = e; }   // a void round outranks a crash, which offers --resume
+      }
+    }));
+    if (stop) throw stop;
     const novice = results.find(r => r.id === NOVICE);
     const findings = results.filter(r => r.ok).flatMap(r => r.result.findings);
     if (novice?.ok && novice.result.exit === 'no')
@@ -276,8 +288,9 @@ export async function main(argv, deps = {}) {
 
 /* the real runner: one headless Claude Code agent per persona, in its own empty working directory (its own browser and
    saved progress), the repository readable through --add-dir. Never throws: every failure is { ok: false, error }. */
-/* the agent's environment, without the variables that remap a model alias (a remap could put "opus" on Fable) */
-export const agentEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(?:ANTHROPIC_MODEL|ANTHROPIC_DEFAULT_[A-Z_]*_MODEL|ANTHROPIC_SMALL_FAST_MODEL|CLAUDE_CODE_SUBAGENT_MODEL)$/.test(k)));
+/* the agent's environment, without the variables that remap a model alias (a remap could put "opus" on Fable) or point
+   every tester at one shared browser */
+export const agentEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^(?:ANTHROPIC_MODEL|ANTHROPIC_DEFAULT_[A-Z_]*_MODEL|ANTHROPIC_SMALL_FAST_MODEL|CLAUDE_CODE_SUBAGENT_MODEL|BROWSE_[A-Z_]*)$/.test(k)));
 export function claudeAgent({ persona, prompt, model }) {
   if (isFable(model) || !MODELS.includes(model)) return Promise.resolve({ ok: false, error: `model ${model} refused`, costUSD: 0 });
   const cwd = join(tmpdir(), `jet-panel-${persona}-${process.pid}-${Date.now()}`), minutes = Number(process.env.PANEL_TIMEOUT_MIN) || 45;

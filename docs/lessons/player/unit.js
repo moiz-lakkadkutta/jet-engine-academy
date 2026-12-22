@@ -62,7 +62,7 @@ function nextReview() {
 }
 function partLine(k, s) {
   const t = minutes(k), dot = t ? ' · ' + t : '';
-  if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} questions${preFrom ? ' from ' + preFrom : ''}${dot}`;
+  if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} question${(U.pre || []).length === 1 ? '' : 's'}${preFrom ? ' from ' + preFrom : ''}${dot}`;
   if (k === 'watch') return s.done.watch ? 'Watched' : `${L && L.chapters ? L.chapters.length + ' chapters' : 'The narrated lesson'}${dot}`;
   if (k === 'practise') return s.mastered || s.started && s.done.watch ? `${s.mastered} of ${s.of} skills mastered` : `${s.of} skills${dot}`;
   if (k === 'do') return s.done.do ? 'Passed' : doTitle() + dot;
@@ -74,14 +74,15 @@ const body = D.body;
 body.classList.add('u-page');
 const backHref = U.module.href, backLabel = `Back to ${U.module.short}${U.concept ? ': ' + U.concept.name : ''}`;
 const hubHref = U.hub;
+const allA = $('.top a[data-unit-href]', src);   // the authored header's "All units" link: its header is not shown here, so the link lives in the ⋯ menu, on desktop too
 const bar = D.createElement('header');
 bar.className = 'cbar'; bar.id = 'u-bar';
 bar.innerHTML = `<a class="ic desk" id="u-hub" href="${esc(hubHref)}" aria-label="Course hub"><span aria-hidden="true">⌂</span></a>
   <a class="cb-back" id="u-back" href="${esc(backHref)}" aria-label="${esc(backLabel)}"><span aria-hidden="true">‹</span><span class="cb-t">${esc(U.module.short)}</span></a>
   <span class="cb-title" id="u-title"></span>
   <button class="ic desk" type="button" id="u-theme" aria-label="Switch to the dark theme"><span aria-hidden="true">◐</span></button>
-  <span class="cb-more phone"><button class="ic" type="button" id="u-more" aria-haspopup="true" aria-expanded="false" aria-controls="u-menu" aria-label="More: course hub, theme"><span aria-hidden="true">⋯</span></button>
-    <span class="cb-menu" id="u-menu" hidden><a href="${esc(hubHref)}">Course hub</a><button type="button" id="u-theme2">Dark theme</button></span></span>`;
+  <span class="cb-more${allA ? '' : ' phone'}"><button class="ic" type="button" id="u-more" aria-haspopup="true" aria-expanded="false" aria-controls="u-menu" aria-label="More: course hub,${allA ? ' ' + esc(allA.textContent.trim().toLowerCase()) + ',' : ''} theme"><span aria-hidden="true">⋯</span></button>
+    <span class="cb-menu" id="u-menu" hidden><a href="${esc(hubHref)}">Course hub</a>${allA ? `<a id="u-all" href="${esc(allA.getAttribute('href'))}">${esc(allA.textContent.trim())}</a>` : ''}<button type="button" id="u-theme2">Dark theme</button></span></span>`;
 const main = D.createElement('main');
 main.className = 'u-main'; main.id = 'u-main';
 main.innerHTML = `<section class="u-stage" id="u-stage" aria-label="Picture">
@@ -105,6 +106,7 @@ main.innerHTML = `<section class="u-stage" id="u-stage" aria-label="Picture">
   <section class="u-panel" id="u-panel" role="dialog" aria-modal="false" aria-labelledby="u-panel-h" hidden></section>`;
 body.prepend(main); body.prepend(bar);
 const skip = D.createElement('a'); skip.className = 'skip'; skip.href = '#u-sheet'; skip.textContent = 'Skip to the unit'; body.prepend(skip);
+skip.addEventListener('click', e => { e.preventDefault(); skipIn(); });   // never a route: #u-sheet in the address would open the home
 src.hidden = true; src.setAttribute('aria-hidden', 'true');
 const stage = $('#u-stage'), sheet = $('#u-sheet'), scroller = $('#u-scroll'), home = $('#u-home'), host = $('#u-host'), seg = $('#u-seg');
 
@@ -403,13 +405,16 @@ new MutationObserver(mirrorGo).observe(host, { subtree: true, attributes: true, 
 const PLACE = 'jet-lesson-place';
 const savedPlace = () => { try { const o = JSON.parse(sget(PLACE) || '{}'); return o && typeof o[U.id] === 'number' ? o[U.id] : null; } catch (e) { return null; } };
 const savePlace = i => { if (!storageOK) return; try { const o = JSON.parse(sget(PLACE) || '{}') || {}; o[U.id] = i; sset(PLACE, JSON.stringify(o)); } catch (e) {} };
+let stepAt = null;   // the step last shown: the player's first step on load, and a part opened again, are not a move
 if (L) L.onStep = (i, ended, n) => {
+  const at = ended ? n : i, moved = stepAt !== null && at !== stepAt; stepAt = at;
+  if (moved && route() === 'watch') { savePlace(at); hideResume(); }
   const cnt = $('#count'); if (cnt) cnt.setAttribute('aria-label', ended ? `End of the lesson, ${n} steps` : `Step ${i + 1} of ${n}`);
   $$('.u-lesson .track button').forEach(b => { b.tabIndex = -1; });
   ccSync();
   const ch = $('#u-chap'), b = L.steps[i];
-  if (ended || !b) { ch.hidden = true; savePlace(n); }
-  else { ch.hidden = route() !== 'watch'; ch.textContent = `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`; savePlace(i); }
+  if (ended || !b) ch.hidden = true;
+  else { ch.hidden = route() !== 'watch'; ch.textContent = `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`; }
   const c = $('.u-cap'); if (c) c.hidden = !!ended;
   if (route() === 'watch') { const card = $('.u-lesson .card:not([hidden])'); if (card && !ended) requestAnimationFrame(() => card.scrollIntoView({ block: phone() ? 'start' : 'nearest', behavior: RM() ? 'auto' : 'smooth' }));
     if (!card && !ended && !b.ask) requestAnimationFrame(() => requestAnimationFrame(rowInView));
@@ -441,17 +446,18 @@ function voiceLoaded() {
 }
 
 /* the resume card: on arriving at #watch with a saved place that is not step 1 and not the end (§13) */
-let resumeAsked = false; const placeAtLoad = savedPlace(), stepLinked = /(?:^#|[&,;])step=\d+/.test(location.hash);   // as the page opened: the player writes &step= once it starts
+let resumeAsked = false, stepLinked = /(?:^#|[&,;])step=\d+/.test(location.hash);   // as the page opened: the player writes &step= once it starts
+function hideResume() { const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
 function maybeResume() {
   if (resumeAsked || !window.__lesson || !storageOK) return; resumeAsked = true;
   if (stepLinked) return;   // a link to a step goes there
-  const i = placeAtLoad, n = L.steps.length;
+  const i = savedPlace(), n = L.steps.length;
   if (i == null || i <= 0 || i >= n) return;
   const b = L.steps[i], card = $('#u-resume');
   card.innerHTML = `<p id="u-resq"><strong>Pick up where you left off?</strong><br><span class="mono">Step ${i + 1} of ${n}</span> · ${esc(L.chapters[b.ch])}</p><div class="u-row"><button class="btn primary" type="button" data-r="1">Resume</button><button class="btn" type="button" data-r="0">Start over</button></div>`;
   card.hidden = false;
   const close = go => { card.hidden = true; __lesson.go(go); $('#play').focus({ preventScroll: true }); };
-  $('[data-r="1"]', card).onclick = () => close(i); $('[data-r="0"]', card).onclick = () => close(0);
+  $('[data-r="1"]', card).onclick = () => close(i); $('[data-r="0"]', card).onclick = () => { savePlace(0); close(0); };
   card.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); card.hidden = true; $('#play').focus(); } });
   setTimeout(() => $('[data-r="1"]', card).focus({ preventScroll: true }), 0);
 }
@@ -518,8 +524,23 @@ function renderHome() {
 }
 
 /* ---------- routes: one document, four parts (§13) ---------- */
-const route = () => { const r = (location.hash.slice(1).split(/[&,;]/)[0] || '').trim(); return r === 'check' ? 'review' : ROUTES.includes(r) ? r : 'home'; };
+const route = () => { const r = (location.hash.slice(1).split(/[&,;]/)[0] || '').trim(); const k = r === 'check' ? 'review' : r; return ROUTES.includes(k) ? k : 'home'; };   // #check is the authored page's name for Review; a unit without one opens the home
 let current = null, lastStatus = null;
+function skipIn() { if (phone() && snap === 'peek') setSnap('half', true);
+  const h = !panel.hidden ? $('#u-panel-h') : current === 'home' ? $('#u-h') : $('.u-ph', SEC[current]); if (!h) return;
+  if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
+/* a double click on Continue or Next: the step changes on the first click and the sheet lays out again, so the second one can
+   land on another control that is now under the pointer (a chapter, Play, an answer). That second click is dropped: only
+   after a step change made by a pointer on Continue or Next, only at the same spot, only on a different control, and only
+   for 400 ms (each dropped click starts them again). Next pressed twice moves twice; the keyboard, a click anywhere else and
+   any later click always work. Times are the events' own, so a slow frame does not let the second click through */
+{ const SPOT = 30, HOLD = 400, where = () => (window.__lesson ? __lesson.idx() + (__lesson.ended() ? '.end' : '') : ''); let pressed = null, armed = null;
+  addEventListener('click', e => { pressed = null; if (!e.detail) return;   // the keyboard, or a script
+    const c = e.target.closest('a,button,input,select,summary,label,[role="button"]');
+    if (armed) { if (e.timeStamp - armed.t >= HOLD || Math.hypot(e.clientX - armed.x, e.clientY - armed.y) > SPOT) armed = null;
+      else if (c && c.id !== 'next' || c && armed.go) { armed.t = e.timeStamp; e.preventDefault(); e.stopImmediatePropagation(); return; } }
+    if (c && c.matches('.u-lesson .ask .go, .u-lesson #next')) pressed = { x: e.clientX, y: e.clientY, t: e.timeStamp, go: c.id !== 'next', from: where() }; }, true);
+  addEventListener('click', () => { if (pressed && where() !== pressed.from) armed = pressed; pressed = null; }); }
 /* a long intro (the hook on the home, a part's "why" line) shows its first lines and a "More" button, so the part's one
    action is in view at half height (§13: the hook at most 3 lines on a phone); the whole text stays for a screen reader */
 function clampText(el, lines) {
@@ -565,7 +586,7 @@ function apply(fromNav) {
   current = r; lastStatus = s;
   if (phone() && fromNav && snap === 'peek') setSnap('half', true);
 }
-addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
+addEventListener('hashchange', () => { const r = route(); if (r !== current) stepLinked = /[&,;]step=\d+/.test(location.hash); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
 addEventListener('hashchange', () => { if (location.hash === '#key') { history.replaceState(null, '', location.pathname + location.search + '#' + (current === 'home' ? '' : current)); openSymbols(); } }, true);
 
@@ -657,12 +678,13 @@ $('#u-handle').onclick = () => { const i = SNAPS.indexOf(snap); let n; if (cycle
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 /* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
-  hd.addEventListener('pointerdown', e => { if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); moved = false; hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
+  hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);   // a mouse drag ends in a click, a touch drag does not: the mark goes with the next press
+  hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
   hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
   const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
-    setSnap(pick, true); hd.addEventListener('click', ev => ev.stopImmediatePropagation(), { once: true, capture: true }); };
+    setSnap(pick, true); };
   hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
 addEventListener('resize', () => setSnap(snap));
 setSnap('half');
