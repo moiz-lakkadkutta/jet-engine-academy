@@ -90,37 +90,37 @@ S['f3.rel'] = {
   })
 };
 
-/* ---------- 3 · the dot product ---------- */
+/* ---------- 3 · the part along an arrow (size × cos) and the dot product (that × the other size) ---------- */
 S['f3.dot'] = {
-  title: 'How much of one arrow lies along another', unit: 'f3', back: BACK,
+  title: 'The part along an arrow, the dot product and power', unit: 'f3', back: BACK,
   gen: drawn('f3.dot', ['parts', 'angle', 'blade', 'along'], (k, r, o) => {
     if (k === 'parts') {
       const m = an(r, o, [{ w: 'A truck pulls an engine stand down a ramp', f: [2, 12], v: [1, 6], q: 0.1 }, { w: 'A jet’s engine pushes it in a shallow descent', f: [10, 60], v: [20, 120], q: 1 }, { w: 'A winch pulls a load down a slope', f: [1, 9], v: [0.5, 3], q: 0.1 }]), a = span(r, ...m.f, m.q), b = span(r, ...m.f, m.q), c = span(r, ...m.v, m.q), d = span(r, ...m.v, m.q), x = a * c, y = b * d, v = x + y;
       return { ctx: `${m.w}. The force is [${g(a)}, ${g(b)}] kN and the velocity is [${g(c)}, ${g(d)}] m/s, both written [across, down]. What power does the force give?`, givens: [['force across', a, 'kN'], ['force down', b, 'kN'], ['velocity across', c, 'm/s'], ['velocity down', d, 'm/s']],
         steps: [{ label: 'Across × across', show: `${g(a)} kN × ${g(c)} m/s`, v: x, unit: 'kW' }, { label: 'Down × down', show: `${g(b)} kN × ${g(d)} m/s`, v: y, unit: 'kW' }, { label: 'Power', show: q => `${q(x)} kW + ${q(y)} kW`, work: q => q(x) + q(y), v, unit: 'kW' }],
         ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL), rough: [three(x) + three(y)],
-        traps: [[a * d + b * c, 'Multiply matching parts: across with across, down with down.'], [hyp(a, b) * hyp(c, d), 'Size times size is right only when both arrows point the same way.'], [(a + b) * (c + d), 'Multiply the matching parts first, then add.'], [x, 'That is the across parts only. Add down × down.'], [y, 'That is the down parts only. Add across × across.']],
+        traps: [[a * d + b * c, 'Multiply matching parts: across with across, down with down.'], [hyp(a, b) * hyp(c, d), 'Size times size is right only when both arrows point the same way.'], [(a + b) * (c + d), 'Multiply the matching parts first, then add.'], [x, 'That is the across parts only. Add down × down.'], [y, 'That is the down parts only. Add across × across.'], [v / hyp(c, d), 'That is how much of the force lies along the motion. Multiply it by the speed to get the power.']],
         hints: ['Power = force dot velocity.', 'Across × across, plus down × down. kN × m/s = kW.'], sense: 'The power can’t be more than the two sizes multiplied.' };
     }
     if (k === 'angle') {
       const m = an(r, o, [{ w: 'A tug pulls a ship', f: [150, 500], v: [1, 4], q: 5 }, { w: 'A truck pulls an aircraft along a taxiway', f: [15, 60], v: [1, 3], q: 1 }, { w: 'A glider’s tow rope pulls it', f: [0.5, 2], v: [20, 35], q: 0.05 }]), F = span(r, ...m.f, m.q), u = span(r, ...m.v, 0.1), a = span(r, 20, 60, 1), v = F * u * cos(a);
       return { ctx: `${m.w} with ${g(F)} kN. The rope points ${a}° away from the motion, and the speed is ${g(u)} m/s. What power does the pull give?`, givens: [['pull', F, 'kN'], ['speed', u, 'm/s'], ['angle between them', a, '°']],
-        steps: [{ label: 'Power', show: `${g(F)} kN × ${g(u)} m/s × cos ${a}°`, v, unit: 'kW' }], ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL), rough: [three(F * u) * three(cos(a)), three(F * cos(a)) * u],
-        traps: [[F * u, 'Only the part of the pull along the motion gives power. Multiply by the cosine too.'], [F * u * sin(a), 'The sine gives the part at right angles to the motion, which gives no power.'], [Math.abs(F * u * Math.cos(a)), 'Your calculator is in radians. Set it to degrees.']],
-        hints: ['Dot product = size × size × cosine of the angle between.', 'kN × m/s = kW.'], sense: 'A pull straight along the motion would give the most power. At a right angle it would give none.' };
+        steps: [{ label: 'Pull along the motion', show: `${g(F)} kN × cos ${a}°`, v: F * cos(a), unit: 'kN' }, { label: 'Power', show: q => `${q(F * cos(a))} kN × ${g(u)} m/s`, work: q => q(F * cos(a)) * u, v, unit: 'kW' }], ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL), rough: [three(F * u) * three(cos(a)), three(F * cos(a)) * u],
+        traps: [[F * cos(a), 'That is how much of the pull lies along the motion, in kN. Multiply it by the speed to get the power.'], [F * u, 'Only the part of the pull along the motion gives power. Multiply by the cosine too.'], [F * u * sin(a), 'The sine gives the part at right angles to the motion, which gives no power.'], [Math.abs(F * u * Math.cos(a)), 'Your calculator is in radians. Set it to degrees.']],
+        hints: ['First find how much of the pull lies along the motion: size × cosine.', 'Then multiply by the speed: that is force dot velocity. kN × m/s = kW.'], sense: 'A pull straight along the motion would give the most power. At a right angle it would give none.' };
     }
     if (k === 'blade') {
       const m = an(r, o, [{ w: 'Gas pushes a turbine blade', f: [0.8, 4], q: 0.01, u: [250, 420] }, { w: 'Steam pushes a turbine blade', f: [0.3, 2], q: 0.01, u: [150, 300] }, { w: 'Wind pushes a wind-turbine blade', f: [10, 60], q: 0.1, u: [20, 60] }]), a = span(r, ...m.f, m.q), b = span(r, ...m.f, m.q), u = span(r, ...m.u, 1), v = b * u;
       return { ctx: `${m.w} with two parts: ${g(a)} kN along the axis, and ${g(b)} kN the way the blade moves. The blade moves at ${u} m/s, at right angles to the axis. What power does the blade take?`, givens: [['force along the axis', a, 'kN'], ['force the way the blade moves', b, 'kN'], ['blade speed', u, 'm/s']],
         steps: [{ label: 'Power', show: `${g(b)} kN × ${u} m/s`, v, unit: 'kW' }], ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL),
-        traps: [[hyp(a, b) * u, 'Only the force along the motion gives power, not the whole force.'], [a * u, 'The blade does not move along the axis, so that part gives no power.'], [(a + b) * u, 'The part along the axis gives no power: the blade does not move that way.']],
+        traps: [[b, 'That is the force along the motion, in kN. Multiply it by the speed to get the power.'], [hyp(a, b) * u, 'Only the force along the motion gives power, not the whole force.'], [a * u, 'The blade does not move along the axis, so that part gives no power.'], [(a + b) * u, 'The part along the axis gives no power: the blade does not move that way.']],
         hints: ['Force dot velocity. What is the blade’s velocity along the axis?', 'The part along the axis is multiplied by zero.'], sense: 'The push along the axis is real, but it gives no power, because nothing moves that way.' };
     }
     const m = an(r, o, [{ w: 'An airliner glides down', q: 1, f: [400, 900] }, { w: 'A glider flies down a steady path', q: 0.1, f: [3, 7] }, { w: 'A business jet glides down', q: 1, f: [60, 160] }]), W = span(r, ...m.f, m.q), a = span(r, 60, 86, 1), v = W * cos(a);
     return { ctx: `${m.w}. Its weight is ${g(W)} kN, and the angle between the weight and the flight path is ${a}°. How much of the weight pulls along the path?`, givens: [['weight', W, 'kN'], ['angle between them', a, '°']],
       steps: [{ label: 'Weight along the path', show: `${g(W)} kN × cos ${a}°`, v, unit: 'kN' }], ask: 'Weight along the path', ans: v, unit: 'kN', tol: rel(v, TOL),
       traps: [[W * sin(a), 'That is the part at right angles to the path. The part along it uses the cosine of the angle between.'], [W, 'That is the whole weight. Only a part lies along the path.'], [Math.abs(W * Math.cos(a)), 'Your calculator is in radians. Set it to degrees.']],
-      hints: ['How much of one arrow lies along another: size × cosine of the angle between.', 'The angle is already the one between the two arrows.'], sense: 'The path is nearly level and the weight points straight down, so only a small part lies along the path.' };
+      hints: ['The part of the weight along the path is its size × the cosine of the angle between.', 'The angle is already the one between the two arrows.'], sense: 'The path is nearly level and the weight points straight down, so only a small part lies along the path.' };
   })
 };
 

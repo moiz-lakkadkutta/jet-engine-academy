@@ -4,6 +4,7 @@
      node modules/00-foundations/lessons/f3/test/stage.mjs [folder for frames]
    1  a question's answer is not on the board or in the picture before it is given; afterwards no "?" is left and it shows;
    2  no label is hidden by the page for want of room, is under 14 px, or prints over another label or on the drawing;
+   8  in the Do both arrows can be seen at every angle, also when they lie on one line;
    3  in the Do the verdict stands beside the slider, and the picture shows the push the feedback is about;
    4  the labels keep one size while a picture changes into the next, and from step to step (the end card apart);
    5  the opening picture's loop runs without a seam, and stands still and whole under reduced motion;
@@ -11,7 +12,9 @@
       given; the message after a wrong answer is on the screen, in the Watch and in the Do;
    7  under reduced motion every cued sentence has a drawn part that gets the ring. */
 import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { chromium, serve, pool, UNIT } from './serve.mjs';
+const { PNG } = createRequire(import.meta.url)('../../../../../tools/qa/node_modules/pngjs');
 import { buildUnit } from '../../../../../tools/build-units.mjs';
 const OUT = process.argv[2] ? process.argv[2].replace(/\/$/, '') + '/' : ''; if (OUT) mkdirSync(OUT, { recursive: true });
 let fails = 0, n = 0; const said = new Set(), ok = (c, m) => { n++; if (!c) { fails++; if (!said.has(m)) { said.add(m); console.log('FAIL ' + m); } } };
@@ -69,10 +72,14 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
   await page.fill('#dpred', '90'); await page.keyboard.press('Enter'); await page.waitForTimeout(700);
   const state = () => page.evaluate(() => ({ live: document.querySelector('#do .live').innerText, gap: document.querySelector('#do .live').getBoundingClientRect().top - document.querySelector('#dsl').getBoundingClientRect().bottom, out: document.querySelector('#do output').innerText, fb: document.querySelector('#dfb').innerText, pic: [...document.querySelectorAll('.u-fig svg')].filter(s => s.getClientRects().length).map(s => s.getAttribute('aria-label')).join(' ') }));
   { const r = await state(); ok(/^✗/.test(r.live) && r.gap >= 0 && r.gap < 90, `3: at ${width} the verdict stands by the slider: ${JSON.stringify(r)}`); await snap('do-start'); await heads('the Do'); }
-  for (const [typed, shown, mark, says] of [['90', 90, '✗', /At 90°.*away from the push/], ['117', 117, '✗', /stiffest/], ['63', 63, '✗', /measure from straight down/i], ['30', 30, '✗', /So close/], ['27', 27, '✓', /Right: 27°/]]) {
+  /* 8: both arrows can be seen at every kind of angle, also on one line: take each away in turn and count the pixels that change */
+  const pic = page.locator('svg:visible', { has: page.locator('.f3-move') }).first(), shot = async () => PNG.sync.read(await pic.screenshot({ animations: 'disabled' })), diff = (a, b) => { let n = 0; for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) > 90) n++; return n; };
+  const arrows = async w => { const hide = c => page.evaluate(c => document.querySelectorAll('.f3-move, .f3-push').forEach(e => { e.style.visibility = e.classList.contains(c) ? 'hidden' : ''; }), c), all = await shot(); await hide('f3-move'); const m = diff(all, await shot()); await hide('f3-push'); const p = diff(all, await shot()); await hide(''); console.log(`     8: ${w} at ${width}: movement ${m} px, push ${p} px`); ok(m >= 80 && p >= 80, `8: ${w} at ${width}: both arrows show: movement ${m} px, push ${p} px`); };
+  for (const d of [0, 26, 27, 45, 90, 116, 117, 118, 179]) { await page.evaluate(d => { const r = document.querySelector('#dsl'); r.value = d; r.dispatchEvent(new Event('input', { bubbles: true })); }, d); await page.waitForTimeout(80); await arrows(`push at ${d}°`); }
+  for (const [typed, shown, mark, says] of [['90', 90, '✗', /At 90°.*away from the push/], ['117', 117, '✗', /stiffest/], ['63', 63, '✗', /measure from straight down/i], ['30', 30, '✗', /So close/], ['207', 27, '✓', /Right: 27°/]]) {
     await page.fill('#dans', typed); await page.press('#dans', 'Enter'); await page.waitForTimeout(700); const r = await state();
     ok(r.live.startsWith(mark) && r.out === `${shown}°` && r.pic.includes(`points ${shown} degrees`) && says.test(r.fb), `3: at ${width}, answer ${typed}: slider, verdict, picture and feedback must agree on ${shown}°: ${JSON.stringify(r)}`);
-    if (mark === '✗') await seen('#dfb', `the Do, ${typed}`); if (['117', '27'].includes(typed)) await snap(`do-${typed}`); }
+    if (mark === '✗') await seen('#dfb', `the Do, ${typed}`); if (['117', '207'].includes(typed)) { await arrows(`answer ${typed}`); await snap(`do-${typed}`); } }
   ok(!errors.length, `page errors at ${width}: ${errors.join('; ')}`); await ctx.close();
   { const c2 = await make('reduce'), p = await c2.newPage(); await p.goto(BASE + PAGE + '?mute=1'); await p.waitForTimeout(1200); ok(await p.evaluate(() => !document.querySelector('.u-fig svg').getAnimations({ subtree: true }).some(a => a.playState === 'running')), `5: at ${width} nothing moves under reduced motion`); await snap('loop-reduced', p);
     /* 7: under reduced motion the part the voice is on gets a ring; every cued sentence of every step has a drawn part to ring */

@@ -15,7 +15,8 @@ From f1, asked in Review: angles from two sides, turning a formula round, units.
 | `f3.rel` fan at mid-span, propeller, wind turbine, turbine blade | wind seen = air − blade, then the size | 4, 5 |
 | `f3.rel` cyclist in rain | the same subtraction, then the angle (f1) | 5 |
 | `f3.dot` power from force and velocity, in parts | across × across + down × down | 6, 7 |
-| `f3.dot` drag along the flight path, blade force along its motion | size × size × cos of the angle between | 6, 7 |
+| `f3.dot` weight along the flight path | the part along: size × cos | 6 |
+| `f3.dot` power of a pull at an angle, power of a blade | the part along the motion × the speed | 6, 7 |
 | `f3.mat` bearing support, sheared panel | each row is a dot product with the push | 8, 9 |
 | `f3.mat` "it moves the way you push it" (wrong belief) | the row for the other gauge is not zero | 2, 8 |
 | `f3.eig` equal-diagonal table: support, two coupled blades, stretched panel | (1, 1) gives a + b, (1, −1) gives a − b | 11, 12 |
@@ -34,6 +35,8 @@ All right: 10 kN down gives 20 µm across and 50 µm down; factors 7 and 3 (143 
 
 - **26° and 27° can't be told apart by the movement** (6.9997 and 6.9998 µm per kN). The Do accepts answers within 1° of 26.57°,
   and the same line pushed the other way (207°).
+- **The brief calls the dot product "how much of one arrow lies along another". That is wrong** and was in the Watch until the lead
+  found it. The part of a along b is a × cos; the dot product is that times the size of b. The Watch, skill, key and recap now say so.
 - **The support's numbers are illustrative.** The unit says so.
 
 ## Title

@@ -25,13 +25,14 @@ P.two = svg(440, 270, `Along the direction 1, 1 the push comes out ${F.sup.big} 
   + G(T(220, 28, 'eigenvectors', 'n b', 'middle'), 3, 3));
 })();
 /* the Do: the push turned to angle d (from straight across, towards straight down) on the design task's support, and the movement it gives.
-   1 kN = 40 px, 1 µm = 17 px */
+   1 kN = 56 px, 1 µm = 20 px. The movement is a wide open arrow and the push a thin solid one on top, so both show on one line */
 (function () {
 'use strict';
-const F = window.F3, P = window.F3P, { T, L, A, svg, f, r1 } = P, cx = 170, cy = 142, kp = 40, km = 17;
+const F = window.F3, P = window.F3P, { T, L, A, svg, f, r1 } = P, cx = 170, cy = 142, kp = 56, km = 20;
+const open = (x, y, [dx, dy]) => { const n = Math.hypot(dx, dy), h = 17, p = (u, v) => `${r1(x + (dx * u - dy * v) / n)} ${r1(y + (dy * u + dx * v) / n)}`; return `<path d="M${p(0, -7)}L${p(n - h, -7)}L${p(n - h, -14)}L${p(n, 0)}L${p(n - h, 14)}L${p(n - h, 7)}L${p(0, 7)}Z" class="cv"/>`; };
 const ring = (fn, n = 72) => Array.from({ length: n }, (_, i) => { const [x, y] = fn(i * 360 / n); return `${i ? 'L' : 'M'}${r1(cx + x)} ${r1(cy + y)}`; }).join('') + 'Z';
 P.sweep = d => { const { push, m, size, turn } = F.move(d), s = f(size, 2);
   return svg(440, 284, `The push points ${f(d)} degrees from straight across, towards down. The shaft moves ${s} micrometres for each kilonewton, ${f(Math.abs(turn), 1)} degrees away from the push.`,
     `${L(cx - 150, cy, cx + 150, cy)}${L(cx, cy - 104, cx, cy + 104)}<path d="${ring(a => F.dir(a).map(v => v * kp))}" class="ax"/><path d="${ring(a => F.move(a).m.map(v => v * km))}" class="cv"/>`
-    + A(cx, cy, m.map(v => v * km), 'w') + A(cx, cy, push.map(v => v * kp), 'v') + T(334, 60, 'push', 'n b') + L(334, 70, 400, 70, 'v') + T(334, 112, 'movement', 'k') + L(334, 122, 400, 122, 'w') + T(334, 216, s, 'n b') + T(334, 244, 'µm / kN', 'k')); };
+    + `<g class="f3-move">${open(cx, cy, m.map(v => v * km))}</g><g class="f3-push">${A(cx, cy, push.map(v => v * kp), 'v')}</g>` + T(334, 60, 'push', 'n b') + A(334, 80, [66, 0], 'v') + T(334, 120, 'movement', 'k') + open(334, 142, [66, 0]) + T(334, 216, s, 'n b') + T(334, 244, 'µm / kN', 'k')); };
 })();
