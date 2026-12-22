@@ -268,14 +268,31 @@ const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [v, figs(4)(v), fi
   const trapped = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * wide || Math.abs(figs(3)(x) - ans) <= 1.21 * wide);
   o.tol = trapped ? base : wide; o.keep = trapped ? [...new Set(v3.map(figs(12)))].filter(v => Math.abs(v - ans) > base).map(v => [v, KEEP]) : []; delete o.via; };
 /* `slips` (above) becomes one more trap, on the final answer; then the tolerances are fitted */
+/* the message only replaces a miss (the course's rule; t1 carries the same): a value the page answers with a free note keeps that note.
+   Free are the answer rounded to 1 to 3 figures or cut off at 2 or 3 and, in a box with boxes above it (`chain`), every value within
+   1 % of the answer, unless a slip claims it. A trap claims what lies within 1 % of it, so a value that would claim a free one is left out.
+   The problem's own traps serve the answer typed alone and the last box alike, and only the box gives that wider free note. So the list
+   is made for the answer alone, and the box before the last carries the message at a value nobody types (NEVER): the page does not
+   repeat a message a box above has, so the last box keeps its free notes (KCR 14 asks for a trap that is checked after them). */
+const NEVER = -1e9;
+const claimed = (v, ans, tol, traps) => { const t = K.LP.nearestTrap(v, traps, tol); return !!t && Math.abs(v - t[0]) < Math.abs(v - ans); };
+const fair = (keep, ans, tol, traps, chain) => { const q = n => 10 ** (Math.floor(Math.log10(Math.abs(ans))) - n + 1), near = chain ? [...Array(203).keys()].map(k => (Math.round(ans / q(4)) + k - 101) * q(4)).filter(x => Math.abs(x - ans) <= Math.abs(ans) * 0.01) : [];
+  const free = [...[1, 2, 3].map(n => Math.round(ans / q(n)) * q(n)), ...[2, 3].map(n => Math.trunc(ans / q(n)) * q(n)), ...near, ...(chain ? keep.map(k => k[0]).filter(x => Math.abs(x - ans) <= Math.abs(ans) * 0.01) : [])].filter(x => Math.abs(x - ans) > tol && !claimed(x, ans, tol, traps));
+  return keep.filter(([v]) => !free.some(x => Math.abs(x - v) <= Math.max(tol, Math.abs(v) * 0.01) && Math.abs(x - v) < Math.abs(x - ans))); };
+/* a value held back must not fall to a slip instead: the learner would be told of a mistake they did not make. Such a problem is drawn again */
+const blamed = p => [p, ...(p.steps || [])].some((o, i) => { if (!o.keep || !o.keep.length) return false; const a = o.ans ?? o.v, t = o.traps || [], k = fair(o.keep, a, o.tol, t, i > 1), all = [...t, ...k];
+  return o.keep.some(([v]) => { const n = K.LP.nearestTrap(v, all, o.tol); return !!n && n[1] !== KEEP && Math.abs(v - n[0]) < Math.abs(v - a); }); });
 /* no draw where a wrong method gives the right answer: the runtime drops such a trap without a word, so the problem is drawn again here,
    for the answer and for every guided box; so is one where 3-figure working lands on another mistake's value. `raw` is this output, before the runtime touches it (the tests count on it) */
 const leaks = p => [p, ...(p.steps || [])].some(o => { const a = o.ans ?? o.v; return a !== undefined && (o.traps || []).some(([t]) => Math.abs(t - a) <= least(o) || (o.keep || []).some(([v]) => Math.abs(v - t) < 1e-6 * Math.abs(a)) || (o === p && Math.abs(figs(3)(t) - a) <= least(o))); });
 Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0(r, o); if (p.slips) p.traps = [...p.traps, ...slipK(p.g || AIR, p.ans, p.tol, p.slips)]; delete p.slips; delete p.g;
   if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); else x.tol = least(x); }); return p; };
-  s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && leaks(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && leaks(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
+  s.gen = s.raw = (r, o) => { let p = one(r, o); const again = q => leaks(q) || blamed(q); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
 K.add(S);
 /* where the unit's pictures are loaded, a problem shows the loop with its symbols, no values (`tri` is the runtime's switch for `pic`) */
 /* the "keep 4 figures" messages go on last: the runtime redraws a problem whose traps sit this close to the answer */
-Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = p => window.C2P.symbols(/helium/i.test(p.ctx || ''), id === 'c2.peak'); s.gen = (r, o) => { const p = g1(r, o); if (window.C2P && window.C2P.eff) p.tri = true; [p, ...(p.steps || [])].forEach(x => { if (x.keep) { if (x.keep.length) x.traps = [...(x.traps || []), ...x.keep]; delete x.keep; } }); return p; }; });
+Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = p => window.C2P.symbols(/helium/i.test(p.ctx || ''), id === 'c2.peak'); s.gen = (r, o) => { const p = g1(r, o); if (window.C2P && window.C2P.eff) p.tri = true; const st = p.steps || [], last = st.length - 1;
+  [p, ...st].forEach((x, i) => { if (!x.keep) return; if (x.keep.length) { x.keepAt = x.keep.map(k => k[0]); /* for the tests */ if (i < 1 || i <= last) x.traps = [...(x.traps || []), ...fair(x.keep, x.ans ?? x.v, x.tol, x.traps || [], i > 1)]; } delete x.keep; });
+  if (last > 0 && p.keepAt) st[last - 1].traps = [...(st[last - 1].traps || []), [NEVER, KEEP]];
+  return p; }; });
 })();

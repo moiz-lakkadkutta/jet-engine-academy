@@ -2,6 +2,7 @@
 //   node modules/03-cycle-and-performance/lessons/c2/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit c2)
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 import { routes } from './routes.mjs';
+import { marking } from './marking.mjs';
 const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 // the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS
@@ -69,8 +70,10 @@ ok(fs.n === 14 && !fs.bad.length, `14 formulas, each right answer accepted and e
 const cy = await pg.evaluate(() => { const S = JetSkills['c2.books']; let s = 11, n = 0, bad = 0; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 600; i++) { const p = S.gen(r, { solo: true }); if (p.m !== 'cycle') continue; n++; const g = Object.fromEntries(p.givens.map(x => [x[0].split(' ')[0], x[1]])), t = Math.pow(p.givens[1][1], 0.4 / 1.4), w = g.cp * (g['T₄'] * (1 - 1 / t) - g['T₂'] * (t - 1)); if (Math.abs(w * p.givens[5][1] / 1000 / p.ans - 1) > 0.001) bad++; } return { n, bad }; });
 ok(cy.n > 50 && !cy.bad, `whole-loop problems: ${cy.n} checked as expansion work minus squeezing work, ${cy.bad} wrong`);
 // every taught route is accepted and every trap refused, in every variant (test/routes.mjs)
-const rt = await pg.evaluate(routes, 2000); console.log(`     ${rt.problems} problems in ${rt.variants} variants: ${rt.routes} routes typed (${rt.three} from 3-figure values, ${rt.told} of them told to keep 4), ${rt.steps} guided boxes, ${rt.traps} traps, ${rt.raw} problems as generated`);
+const rt = await pg.evaluate(routes, 2000); console.log(`     ${rt.problems} problems in ${rt.variants} variants: ${rt.routes} routes typed (${rt.three} from 3-figure values, ${rt.told} of them told to keep 4, ${rt.held} not told because that would take a free note away; ${rt.close} boxes get the free close note), ${rt.steps} guided boxes, ${rt.traps} traps, ${rt.raw} problems as generated`);
 ok(rt.variants === 36, 'every variant was drawn'); ok(!rt.bad.length, 'every taught route is accepted and every trap refused' + (rt.bad.length ? ` (${rt.bad.length}): ` + rt.bad.join('; ') : ''));
+// the keep-4 message only replaces a miss: judged by the page's own marking, with and without it (test/marking.mjs)
+{ const m = marking(100); ok(Object.keys(m.variants).length === 36 && !m.lost && !m.blamed, `the keep-4 message takes no free note away: ${m.lost} of ${m.typed} typed values, ${m.problems} problems, want 0; 3-figure working told of a slip it did not make: ${m.blamed}, want 0`); }
 
 // the panel's slips are named, and the hotter-flame question has its right answer wherever it sits
 const sl = await pg.evaluate(() => { let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, n = { he: 0, heT: 0, air: 0, airT: 0, j: 0, jBad: 0, t4: 0, t4T: 0 };
