@@ -15,7 +15,7 @@
 import { readFileSync, readdirSync, existsSync, statSync, writeFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
+import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, PICS_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
 import { lessonClasses, skillClasses, unitClasses, keyOf, M1C } from './check-m1c.mjs';
 const require = createRequire(import.meta.url);
 const JetRef = require(root + 'kit/reference/reference.js');
@@ -81,7 +81,7 @@ const FIX = {
   SKILL_VERIFY: 'the independent check (verify) and the generator disagree: one of them is wrong',
   SKILL_ANS_NOT_POSITIVE: 'answers are positive; a skill whose answer is signed lists itself in its unit\'s check-allow.json with the reason',
   SKILL_NO_TRAPS: 'a numeric skill names at least one mistake (traps) in its problems',
-  RUNTIME_READER: 'the runtime reads an answer wrongly (docs/lessons/player/player.js): fix the reader, never the case',
+  RUNTIME_READER: 'the runtime reads an answer wrongly (kit/lesson/player.js): fix the reader, never the case',
   SKILL_VARIANT_UNSEEN: 'every variant of a skill comes up in its 300 sampled problems: a variant that never does is unchecked here and unseen by learners (look at the clash redraw, skills-runtime.js wrap)',
   CHECK_NOT_REPEATABLE: 'the checker gives the same result on every run: keep Math.random seeded in context() (docs/lessons/check.mjs)',
   SKILL_TYPE_ALL_EASY: 'every type of problem (each m:, or each variant when there is no m:) needs at least one problem that is not easy: the runtime never lets a short (easy) problem finish a type, so the skill could never be mastered',
@@ -353,11 +353,12 @@ for (const [dir, al] of Object.entries(ALLOW)) {
   const exists = p => { try { return statSync(p).isFile(); } catch { return false; } };
   const htmlIn = dir => readdirSync(root + dir).filter(f => f.endsWith('.html')).map(f => dir + f);
   const pages = [...new Set([...UNITS.flatMap(htmlIn), ...htmlIn('docs/lessons/'), ...htmlIn('docs/lessons/review/'),
-    ...readdirSync(root + 'docs/lessons').filter(a => statSync(root + 'docs/lessons/' + a).isDirectory() && !['player', 'testing', 'voice', 'review'].includes(a))
+    ...readdirSync(root + 'docs/lessons').filter(a => statSync(root + 'docs/lessons/' + a).isDirectory() && !['testing', 'voice', 'review'].includes(a))
       .flatMap(a => readdirSync(root + 'docs/lessons/' + a).filter(u => statSync(root + `docs/lessons/${a}/${u}`).isDirectory()).flatMap(u => htmlIn(`docs/lessons/${a}/${u}/`)))])];
   const rel = (from, v) => new URL(v, 'file://' + root + from).pathname;
   const local = v => v && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\$\{)/i.test(v);
-  const inRuntime = p => p.startsWith(root + LESSON_RUNTIME);
+  /* the runtime's folder also holds the resolver and the pictures library, which a unit page does load by a fixed path */
+  const FIXED = ['kit/lesson/paths.js', ...PICS_SCRIPTS].map(f => root + f), inRuntime = p => p.startsWith(root + LESSON_RUNTIME) && !FIXED.includes(p);
   for (const f of pages) {
     const text = src(f), unit = f.split('/').slice(-2)[0], dir = dirOf(f), inModules = f.startsWith('modules/');
     const w = i => ({ dir, unit, file: f, line: lineOf(text, i) });

@@ -13,7 +13,7 @@
      and every temperature fill comes from JetTemp (kit/ui/temp.js, DESIGN.md §3) at call time.
    - No DOM at load or at call: it runs in node vm contexts (docs/lessons/check.mjs, the voice tools, the unit tests).
 
-   The revealed label (q1), a contract with the player (docs/lessons/player/player.js, "The answer reward"):
+   The revealed label (q1), a contract with the player (kit/lesson/player.js, "The answer reward"):
      an element with class REVEAL ('q1') inside a picture is hidden until the step's question is answered, then shows
      (swelling in, unless reduced motion); an element with class ASKED ('q0') shows until then and goes. The picture's
      root carries a scope class and its <style> holds revealCss(scope). The trigger is the player's selector ANSWERED

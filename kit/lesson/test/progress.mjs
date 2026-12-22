@@ -1,13 +1,13 @@
 /* Stored progress on the lesson pages (plan P2, hook 2): practice.js reads and writes through JetCourse.skills, so a unit's
    built page, its authored page, the review page and the hub all share one store.
-     node docs/lessons/player/test/progress.mjs <unit>        QA_VIEWPORT 390 | 1280 (default 1280)
+     node kit/lesson/test/progress.mjs <unit>        QA_VIEWPORT 390 | 1280 (default 1280)
    Checks: a learner with only the old jet-lessons-practice; another unit's skill (t1.dT) due; the hub's "N to review" equal
    to the number on the unit page, the authored page and the lessons list; reset; two tabs, a review answered in both
    among them; storage off.
    Last line: "progress <unit> @<vp>: N passed, M failed". */
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
 import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..'), require = createRequire(import.meta.url);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), require = createRequire(import.meta.url);
 const J = require(path.join(ROOT, 'kit/course/course.js')), F = require(path.join(ROOT, 'kit/course/fixtures/progress.js'));
 const { chromium } = await import(pathToFileURL(path.join(ROOT, 'tools/qa/node_modules/playwright/index.mjs')).href);
 const id = process.argv[2], W = process.env.QA_VIEWPORT === '390' ? 390 : 1280, tag = `${id} @${W}`;

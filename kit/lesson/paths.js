@@ -3,7 +3,7 @@
    and every link to another unit and every load of the lesson runtime goes through it, so moving the runtime or the
    units means editing this one file and no unit folder.
      LESSON_RUNTIME  where the lesson runtime lives (player.js, player.css, skills-runtime.js, practice.js).
-                     Until P2 lands it is docs/lessons/player/; P2 re-points it to kit/lesson/.
+                     It is this folder, kit/lesson/ (docs/lessons/player/ until PR #67 moved it).
      UNIT_BASE       the site root that unit addresses are written from: a unit address is a path from the root, such as
                      modules/05-turbomachinery/lessons/m1/index.html or docs/lessons/foundations/f1-1/index.html.
                      The P2 build rewrites it for the units/ depth.
@@ -21,7 +21,7 @@
 const self = document.currentScript;
 if (!self || !self.src) throw new Error('kit/lesson/paths.js must be loaded by a plain <script src> tag');
 const ROOT = new URL('../../', self.src).href;
-const LESSON_RUNTIME = new URL('docs/lessons/player/', ROOT).href;
+const LESSON_RUNTIME = new URL('kit/lesson/', ROOT).href;
 const UNIT_BASE = ROOT;
 
 const href = address => new URL(address, UNIT_BASE).href;

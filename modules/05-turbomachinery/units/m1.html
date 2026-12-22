@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/05-turbomachinery/lessons/m1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, docs/lessons/player/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, docs/lessons/player/player.js, docs/lessons/player/skills-runtime.js, docs/lessons/foundations/skills.js, modules/05-turbomachinery/lessons/m1/skills.js, docs/lessons/player/practice.js, modules/05-turbomachinery/lessons/m1/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/05-turbomachinery/lessons/m1/pics/common.js, modules/05-turbomachinery/lessons/m1/pics/cascade.js, modules/05-turbomachinery/lessons/m1/pics/fan.js, modules/05-turbomachinery/lessons/m1/pics/hook.js, modules/05-turbomachinery/lessons/m1/pics/side.js, modules/05-turbomachinery/lessons/m1/lesson.js, kit/ui/theme.js, docs/lessons/player/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/05-turbomachinery/lessons/m1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/05-turbomachinery/lessons/m1/skills.js, kit/lesson/practice.js, modules/05-turbomachinery/lessons/m1/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/05-turbomachinery/lessons/m1/pics/common.js, modules/05-turbomachinery/lessons/m1/pics/cascade.js, modules/05-turbomachinery/lessons/m1/pics/fan.js, modules/05-turbomachinery/lessons/m1/pics/hook.js, modules/05-turbomachinery/lessons/m1/pics/side.js, modules/05-turbomachinery/lessons/m1/lesson.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -138,7 +138,7 @@ html.theme-dark{--s-temp-0:#6192db;--s-temp-1:#3f9cff;--s-temp-2:#8fd0ff;--s-tem
 html.theme-light{--s-q-blade:#0068a8;--s-q-swirl:#a8407f;--s-q-axial:#00704f;--s-q-rel:#716400;}
 html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-q-rel:#f0e442;}
 </style>
-<style data-src="docs/lessons/player/player.css">
+<style data-src="kit/lesson/player.css">
 *{box-sizing:border-box}
   [hidden]{display:none!important}   /* K3: hidden always wins over a display rule, so a hidden line ("Next review: .") never shows */
   html{height:100%}
@@ -458,7 +458,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
 
 /* batch 14: the current skill keeps a visible focus ring; the locked box's dashed edge uses the card's own ink; the dots are labelled */
 .item .skillnav button[aria-current="true"]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
-.item .chain input:disabled,.item form.num-row input:disabled{background:var(--tile);border:1.5px dashed var(--s-ink-3);color:var(--s-ink);cursor:not-allowed;opacity:1}
+.item .chain input:disabled,.item form:is(.num-row,.predict,.final) input:disabled{background:var(--tile);border:1.5px dashed var(--s-ink-3);color:var(--s-ink);cursor:not-allowed;opacity:1}
 .item .meta .streaklab{font-size:var(--fs-min);color:var(--s-ink-2)}
 /* batch 15: one focus ring for every skill button; the locked box's note readable */
 .item .skillnav button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
@@ -572,6 +572,8 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
    either; opacity alone would leave it in the accessibility tree. Every unit gets this, whatever its own reveal does */
 .pic svg .q1{visibility:hidden}
 .pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg .q1{visibility:visible}
+/* Windows high contrast (forced colours) drops box-shadows, and every focus ring here is one: an outline takes its place */
+@media (forced-colors:active){:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}
 </style>
 <style data-src="modules/05-turbomachinery/lessons/m1/index.html">
   body{display:block}
@@ -2735,7 +2737,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
   return Object.freeze(api);
 });
 </script>
-<script data-src="docs/lessons/player/player.js">
+<script data-src="kit/lesson/player.js">
 /* Jet Engine Academy · narrated lesson player (wave 1; moves to kit/lesson/ once the owner decides plan §7).
    A lesson page loads, in order: kit/ui/tokens.css, kit/reference/reference.js, player.css, player.js, then its lesson.js.
    lesson.js sets window.LESSON = { id, title, tag, chapters, steps, sources, recap, next, back } using the helpers in window.LP.
@@ -3104,7 +3106,7 @@ function start() {
   const L = window.LESSON;
   if (!L) return;   // a practice page loads the player for its helpers only
   /* a unit page (kit/DESIGN.md §13; built by tools/build-units.mjs) gives the player a root, [data-lesson-root], on its sheet:
-     the Watch mounts there, never over the whole page, and docs/lessons/player/unit.js moves the picture parts onto the stage
+     the Watch mounts there, never over the whole page, and kit/lesson/unit.js moves the picture parts onto the stage
      on "jet:lesson-mount". A Watch page of its own (watch.html) still takes the body. */
   const ROOT = document.querySelector('[data-lesson-root]');
   if (ROOT) ROOT.innerHTML = SKELETON.replace(/<a class="skip"[^>]*>[^<]*<\/a>/, '').replace('<main id="lesson-main"', '<div id="lesson-main"').replace('</main>', '</div>');
@@ -3580,7 +3582,8 @@ function start() {
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
+    const nudge = msg => { if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
     const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
@@ -3857,7 +3860,7 @@ function start() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
 })();
 </script>
-<script data-src="docs/lessons/player/skills-runtime.js">
+<script data-src="kit/lesson/skills-runtime.js">
 /* Jet Engine Academy · skill runtime (plan v2 §3). Loaded after player.js and before any skills file; sets window.JetSkills
    (every skill, by id) and window.JetSkillsRT (the frozen helper API the skills files use).
    Each unit keeps its skills in its own folder (modules/NN/lessons/<unit>/skills.js; the v1 f1 skills in
@@ -3924,8 +3927,8 @@ window.JetSkillsRT = Object.freeze({
 </script>
 <script data-src="docs/lessons/foundations/skills.js">
 /* Jet Engine Academy · legacy v1 skills of unit f1 (f1.tip, f1.rpm, f1.units, f1.rel), split out of the old shared
-   docs/lessons/player/skills.js (P1a). Ids and back links are kept, so stored progress (jet-lessons-practice) carries over.
-   They stay here until the f1 re-cut. Loaded after the runtime, docs/lessons/player/skills-runtime.js.
+   kit/lesson/skills.js (P1a). Ids and back links are kept, so stored progress (jet-lessons-practice) carries over.
+   They stay here until the f1 re-cut. Loaded after the runtime, kit/lesson/skills-runtime.js.
    back: a unit address from the site root; the runtime resolves it through kit/lesson/paths.js. */
 (function () {
 'use strict';
@@ -4040,8 +4043,8 @@ K.add(S);
 })();
 </script>
 <script data-src="modules/05-turbomachinery/lessons/m1/skills.js">
-/* Jet Engine Academy · unit m1 skills (plan v2 §3), split out of the old shared docs/lessons/player/skills.js (P1a).
-   Loaded after the runtime, docs/lessons/player/skills-runtime.js, which documents the problem format and the rules.
+/* Jet Engine Academy · unit m1 skills (plan v2 §3), split out of the old shared kit/lesson/skills.js (P1a).
+   Loaded after the runtime, kit/lesson/skills-runtime.js, which documents the problem format and the rules.
    Skill ids are frozen: a renamed id needs an entry in the migration map. */
 (function () {
 'use strict';
@@ -4637,7 +4640,7 @@ S['m1.exam'] = {
 K.add(S);
 })();
 </script>
-<script data-src="docs/lessons/player/practice.js">
+<script data-src="kit/lesson/practice.js">
 /* Jet Engine Academy · practice engine (plan v2 §3 to §5). Loaded after player.js and skills.js.
    JetPractice.ladder(el, ids, opts)   worked → guided → alone; mastered after 3 clean answers alone
    JetPractice.review(el, opts)        every mastered skill that is due, mixed; spaced 1, 3, 10, 30, 60 days
@@ -4720,9 +4723,17 @@ const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms ||
    page the sheet scrolls, its parts control covers the top of it, and the buttons that stick to its foot cover the bottom. The
    answer row sticks there too until it is reached, so it is measured where it belongs */
 const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
-  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box : fb, p0 = at.style.position;
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box.closest('li.blank') || box : fb, p0 = at.style.position;
   at.style.position = 'static'; const b = at.getBoundingClientRect(); at.style.position = p0; const foot = [...(it ? it.querySelectorAll(':scope > :is(.go, .skipdo)') : [])].filter(e => e.offsetParent).reduce((h, e) => h + e.offsetHeight + 12, 0);
   let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
+/* a short window (a phone with its keyboard open, 200 % zoom; unit.js sets u-short): a new problem opens at its question, which
+   takes the focus too, so the focus is never on a box out of view. The box is the next Tab, or a tap */
+const toQuestion = el => { const q = document.documentElement.classList.contains('u-short') && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
+  sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
+/* the question from its first line, when it and the box being answered fit the sheet together */
+const seeAll = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
+  if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
@@ -4754,7 +4765,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const given = formula && stage < 2 && !restate && P.work ? P.work[0].split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
   const HINTS = (formula && stage < 2 && !restate && P.hints1 ? P.hints1 : P.hints || []).map(h => given.length ? h.split(/(?<=\.)\s+/).filter(t => !given.every(g => nf(t).includes(g))).join(' ') : h).filter(h => h.trim());   /* a sentence that only repeats the given first line is dropped; the rest of the hint stays */
   const back = opts.same ? 'Same type again' : 'Back to an earlier type', stageName = opts.repeat ? `${back}: on your own` : opts.owed ? (formula ? `${back}: ${fl}` : `${back}: guided`) : formula && opts.newKind ? `New type of problem: ${fl}` : formula ? ['Formula · worked example first', `Formula · ${fl}`, 'Formula · on your own'][Math.min(stage, 2)] : keyOnly ? 'Exam: the results only, marked together' : multi ? 'Exam: every step, on your own' : opts.newKind ? 'New type of problem: guided first' : STAGE[Math.min(stage, 2)];
-  el.innerHTML = `<div class="item">
+  el.innerHTML = `<div class="item${multi && n > 1 ? ' many' : ''}">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${METHOD[ex.m] || METHOD.solve}</p></div><p class="kick">Your turn</p>` : ''}
@@ -4786,7 +4797,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (jb) jb.after(fb);
     else if (box) { (box.matches('li') ? box : box.parentElement).insertBefore(fb, box.matches('li') ? null : box.nextSibling); fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); a.setAttribute('aria-describedby', `${(a.getAttribute('aria-describedby') || '').replace(/\s*fb\w+/g, '')} ${fb.id}`.trim()); }
     fb.hidden = false; fb.classList.toggle('bad', !!bad); fb.classList.toggle('ok', !bad && /^<strong>(Right|Skill mastered|Clean)/.test(html)); fb.classList.toggle('note', !bad && !fb.classList.contains('ok')); fb.innerHTML = html;
-    if ((bad || keep) && a && !a.disabled) a.focus({ preventScroll: true });   /* a miss, or an entry that could not be read: the field stays focused (§13) */
+    if ((bad || keep) && a && !a.disabled) { a.focus({ preventScroll: true }); if (bad) a.select(); }   /* a miss, or an entry that could not be read: the field stays focused (§13) */
     showFb(fb, a && (a.closest('form') || a));
   };
   const solution = () => {
@@ -4966,13 +4977,14 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); focusIn(p.querySelector(k === 'calc' ? 'input' : 'textarea')); }
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
   // a new item: its top comes into view and focus goes to the first answer box
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', `q-${id.replace(/\W/g, '')}`));   // each box is read with its question
+  if (toQuestion(el)) return go;
   const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
   return go;
 }
@@ -5135,7 +5147,7 @@ function design(el, c) {
     $('.model').hidden = false; draw(); focusIn(rng);
   };
   rng.oninput = draw; $('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (unit.js)
-  try { $('.dpic').innerHTML = c.model(+rng.value).svg; } catch (e) { /* the model draws once the prediction is saved */ }   // a unit page's stage shows the model from the start (§13); on the sheet it stays hidden until the prediction
+  try { $('.dpic').innerHTML = c.model(+rng.value, true).svg; } catch (e) { /* the model draws once the prediction is saved */ }   // a unit page's stage shows the model from the start (§13); on the sheet it stays hidden until the prediction
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = +rng.value + b.dataset.d * c.slider.step; draw(); });
   $('form.final').onsubmit = e => {
     e.preventDefault(); const raw = $('form.final input').value, v = usual(raw);
@@ -5185,7 +5197,7 @@ document.addEventListener('click', e => {
   y.onclick = () => { resetAll(); location.reload(); };
 }, true);
 
-window.JetPractice = {
+window.JetPractice = { toQuestion,
   ladder, review, check, design,
   state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
@@ -5493,7 +5505,7 @@ window.M1 = { Nfirst, A: A_, HT, D, N1, W, BPR, FPR, eFan, cp, g, Rg, rt, rh, ar
      and every temperature fill comes from JetTemp (kit/ui/temp.js, DESIGN.md §3) at call time.
    - No DOM at load or at call: it runs in node vm contexts (docs/lessons/check.mjs, the voice tools, the unit tests).
 
-   The revealed label (q1), a contract with the player (docs/lessons/player/player.js, "The answer reward"):
+   The revealed label (q1), a contract with the player (kit/lesson/player.js, "The answer reward"):
      an element with class REVEAL ('q1') inside a picture is hidden until the step's question is answered, then shows
      (swelling in, unless reduced motion); an element with class ASKED ('q0') shows until then and goes. The picture's
      root carries a scope class and its <style> holds revealCss(scope). The trigger is the player's selector ANSWERED
@@ -6167,7 +6179,7 @@ const end = ' text-anchor="end"';
   <g data-at="0">${U1}${tx('u1b', 'blade', ql, 240, 'blade', end)}${tx('u1t', 'blade', ql, 262, `U ${F(T.U)}`, end)}${tx('u1d', 'blade', ql, 284, 'm/s ↓', end)}</g>
   <g data-at="2">${ln('w1', 'rel', G.qu, LE)}${arc('b1a', 'rel', LE, 26, 180, 180 - T.b1, 'β₁', [LE[0] - 38, LE[1] + 26])}${tx('w1s', 'rel', 107, 300, 'W₁')}${tx('w1t', 'rel', rx, 226, `W₁ ${F(T.W1)} m/s`)}${tx('w1u', 'rel', rx, 250, `at β₁ ${F(T.b1)}°`)}${tx('mach', 'rel', rx, 280, `relative Mach ${f(T.Mrel, 2)}`)}</g>`, '', NMO); }
 { const y0 = TE[1] - 10, dx = 6;   // step 9: one blade, its speed on the left, the swirl it must leave at its trailing edge
-  P.cas9n = NAR(lab9, [-20, y0 - 22, 330, 132], NFS, `<path data-k="b2" class="bl" d="${B0.d}"/>
+  P.cas9n = NAR(lab9, [-20, y0 - 22, 364, 132], NFS, `<path data-k="b2" class="bl" d="${B0.d}"/>
   <text data-k="cap" x="-20" y="${n1(y0 - 6)}" class="cap">${CAP}</text>
   <g data-k="u1g" transform="rotate(0 ${pt(G.q)})">${ln('u1', 'blade', [G.q[0] + dx, y0 + 4], [G.q[0] + dx, y0 + 4 + T.U * s])}</g>${tx('u1b', 'blade', 84, y0 + 42, 'blade', end)}${tx('u1t', 'blade', 84, y0 + 64, `U ${F(T.U)}`, end)}${tx('u1d', 'blade', 84, y0 + 86, 'm/s ↓', end)}
   ${ASK}`); }
@@ -6740,8 +6752,8 @@ window.LESSON = {
 })();
 </script>
 <script data-src="modules/05-turbomachinery/lessons/m1/watch.html">window.LESSON.onEnd = () => window.JetPractice.mark('m1.watch');</script>
-<style data-src="docs/lessons/player/unit.css">
-/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; docs/lessons/player/unit.js builds the frame).
+<style data-src="kit/lesson/unit.css">
+/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; kit/lesson/unit.js builds the frame).
    Loaded after player.css. Tokens only. The stage is always dark; the sheet, the course bar and panels follow the theme.
    player.css was written for a dark page: inside the sheet its ink tokens are remapped to the sheet's, so the Watch
    controls, the questions and the practice cards follow the light or dark theme without a second set of rules. */
@@ -7206,8 +7218,8 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-snotes:empty{display:none}
 /* more of the caption below */
 .u-cap{position:relative}
-.u-cap:has(p.down)::after{content:"";position:absolute;right:10px;bottom:10px;width:7px;height:7px;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.u-cap:has(p.down){padding-right:var(--sp-6)}
+.u-cap:has(p.down)::after{content:"";position:absolute;right:12px;bottom:14px;width:11px;height:11px;box-sizing:border-box;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.u-cap:has(p.down){padding-right:calc(var(--sp-6) + var(--sp-2))}
 /* feedback: a note (rounding, a format) is dashed, not a miss (§13) */
 .u-page .item .fb,.u-page .ask .fb{scroll-margin:84px 0 var(--sp-4)}
 .u-page .item .fbw:empty{display:none}
@@ -7261,7 +7273,7 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-page .ask{--go-bg:var(--surface)}
 .u-page :is(.ask,.item) > .go:not([hidden]):focus-visible{box-shadow:var(--focus-ring),0 0 0 var(--sp-3) var(--go-bg,var(--sheet))}
 /* the answer row does the same: at the sheet's foot while the problem above it is read, in its own place once it is reached */
-.u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
+html:not(.u-short) .u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
 /* the row covers the sheet to its last pixel */
 .u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){box-shadow:0 var(--sp-2) 0 var(--sheet)}
 .u-page .item > form.num-row.predict input{flex:1 1 5em;width:5em;min-width:0}
@@ -7280,19 +7292,20 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 /* the sheet's corners square off as it arrives at the bar; the peek header fades in */
 .u-sheet{transition:border-radius var(--t-sheet) var(--ease-io)}
 .u-sheet[data-snap="peek"] .u-peek{animation:u-fade var(--t-fast) var(--ease-out)}
-/* a worked chain's answer row sticks too: the chain and its open step give up their own boxes, so the row's range is the problem */
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)){display:contents}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li{list-style:none;margin:0 0 var(--sp-2);padding-left:1.4em;text-indent:-1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li > *{text-indent:0}
-.u-page .item:not(:has(.markall)) > .chain > li.blank:has(input:not(:disabled)){display:contents}
-.u-page .item:not(:has(.markall)) > .chain > li.blank > form.num-row:has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-3) var(--sp-5)}
-@media (max-width:599.98px){.u-page .item:not(:has(.markall)) > .chain > li.blank > form.num-row:has(input:not(:disabled)){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4)}}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(1) > .lab::before{content:"1. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(2) > .lab::before{content:"2. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(3) > .lab::before{content:"3. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(4) > .lab::before{content:"4. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(5) > .lab::before{content:"5. ";display:inline-block;width:1.4em}
-.u-page .item:not(:has(.markall)) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(6) > .lab::before{content:"6. ";display:inline-block;width:1.4em}
+/* a chain's open step sticks too, whole: its name, its working and its box, so the box is never without its name. The chain gives
+   up its own box, so the step's range is the problem. One step at most is pinned: not when every step is open (.many), not in a
+   short window (unit.js, u-short), and not once it has a message, which is read with it in its own place */
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)){display:contents}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li{list-style:none;margin:0 0 var(--sp-2);padding-left:1.4em;text-indent:-1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li > *{text-indent:0}
+html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-2) var(--sp-5) var(--sp-3) calc(var(--sp-5) + 1.4em)}
+@media (max-width:599.98px){html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4) var(--sp-2) calc(var(--sp-4) + 1.4em)}}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(1) > .lab::before{content:"1. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(2) > .lab::before{content:"2. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(3) > .lab::before{content:"3. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(4) > .lab::before{content:"4. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(5) > .lab::before{content:"5. ";display:inline-block;width:1.4em}
+.u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(6) > .lab::before{content:"6. ";display:inline-block;width:1.4em}
 /* "More" sits at the end of the clamped intro's last line, so the part's work starts higher */
 .u-page section.part > .why.u-clamp:not(.u-open){margin-bottom:0;padding-right:56px}
 .u-page section.part > .why.u-clamp:not(.u-open) + .u-more{display:flex;width:max-content;margin:-33px 0 0 auto;justify-content:flex-end}
@@ -7315,6 +7328,26 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 
 /* the calculator is a tool: its "=" is quiet beside the one filled button */
 .u-page .calc .keys button.eqk{background:var(--tile);color:var(--s-ink);border-color:var(--s-ink)}
+/* the question takes the focus as a problem opens in a short window: text, so no ring round it */
+.u-page .item > .ctx:focus{outline:none;box-shadow:none}
+/* Practise and Review with no picture of the problem's own: the unit's hook steps back to a third, the problem takes the room */
+@media (min-width:600px){body.u-page.u-nopic{--u-sheet-w:max(66vw,var(--side-min))}
+  .u-nopic .u-scroll > .u-part{max-width:720px;margin-inline:auto}}
+/* a third of a small window is too narrow to read the picture's own labels: it waits on the home and in the Watch */
+@media (min-width:600px) and (max-width:899.98px){body.u-page.u-nopic{--u-sheet-w:100vw}.u-nopic .u-stage{visibility:hidden}}
+/* the slider's buttons show the focus: their own box-shadow:none came after the page's ring */
+.u-page .item .slider .mini:focus-visible{box-shadow:var(--focus-ring)}
+/* the open calculator on a wide window stands on the stage beside the sheet, so the question, its box and what is typed stay in
+   view; the picture makes room for it. A narrow or low window keeps it in the sheet */
+@media (min-width:1100px) and (min-height:640px){
+  .u-sheet .panels > .calc:not([hidden]){position:fixed;right:calc(var(--u-sheet-w) + var(--sp-4));bottom:var(--sp-4);width:340px;max-height:calc(100dvh - var(--bar-h) - 2*var(--sp-4));overflow-y:auto;overscroll-behavior:contain;z-index:var(--z-panel);margin:0;box-shadow:var(--shadow-pop)}
+  body:has(.u-part:not([hidden]) .panels > .calc:not([hidden])) .u-stage{padding-right:calc(340px + 2*var(--sp-4))}
+  body.u-nopic:has(.u-part:not([hidden]) .panels > .calc:not([hidden])) .u-fig{visibility:hidden}
+}
+/* a small window's stage gives its margins to the picture */
+@media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
+/* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it */
+.u-watchstage .pic svg{overflow:visible}
 </style>
 </head>
 <body>
@@ -7502,7 +7535,7 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();
 </script>
-<script data-src="docs/lessons/player/unit.js">
+<script data-src="kit/lesson/unit.js">
 /* Jet Engine Academy · unit page shell, the "Stage" page (kit/DESIGN.md §13; plan finish-2026-12-20, lane P2).
    tools/build-units.mjs builds each unit, modules/NN-name/lessons/<unit>/, into one self-contained page,
    modules/NN-name/units/<unit>.html, and puts this file at the end of its <body>, after the unit's own markup and script.
@@ -7681,7 +7714,9 @@ const hookSVG = L && L.steps && L.steps.find(b => b.pic) ? L.steps.find(b => b.p
 const ownIds = t => { t = String(t || ''); const ids = new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])), own = i => (ids.has(i) ? 'fig-' + i : i); if (!ids.size) return t;
   return t.replace(/(\sid=")([^"]+)/g, (m, a, i) => a + own(i)).replace(/(url\((?:&quot;|["'])?#)([^)"'&]+)/g, (m, a, i) => a + own(i)).replace(/(href="#)([^"]+)/g, (m, a, i) => a + own(i))
     .replace(/(\saria-(?:labelledby|describedby|controls)=")([^"]*)/g, (m, a, l) => a + l.split(/\s+/).map(own).join(' '))
-    .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))); };
+    .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))
+      /* a rule that names an id holds for this copy alone: a picture's <style> reaches the whole page, and the Watch's own copy of it, hidden, would point this one at a gradient that is not drawn */
+      .replace(/([^{};]+)(\{[^{}]*url\(["']?#fig-[^{}]*\})/g, (r, sel, d) => sel.split(',').map(x => '.u-fig ' + x.trim()).join(',') + d)); };
 function showFigure(svgText, label) {
   fig.hidden = false; ws.hidden = true;
   if (fig.dataset.src !== svgText) {
@@ -7782,6 +7817,7 @@ function mirror(k) {
     else if (k === 'practise' && ($('.item', part) || {}).stagePic) showFigure($('.item', part).stagePic);   // the problem's own picture (skill.stage)
     else if (k === 'practise' && practiseTri()) showFigure(triSVG);
     else showFigure(hookSVG);
+    ownPic = fig.dataset.src !== hookSVG; fitSheet();
   };
   mirrorObs = new MutationObserver(() => requestAnimationFrame(sync));
   mirrorObs.observe(part, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
@@ -8121,6 +8157,7 @@ function apply(fromNav) {
      in its answer box on the next frame), so the learner starts at the top of the part */
   scroller.scrollTop = 0;
   const top = () => { scroller.scrollTop = 0; if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
+    if ((r === 'practise' || r === 'review') && P.toQuestion(SEC[r])) return;   // a short window opens at the question
     if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); } };
   top(); requestAnimationFrame(() => requestAnimationFrame(() => { if (current === r) top(); }));
   if (r === 'watch') { maybeResume(); }
@@ -8128,7 +8165,8 @@ function apply(fromNav) {
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
     if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
   current = r; lastStatus = s;
-  if (phone() && fromNav && snap === 'peek') setSnap('half', true);
+  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet
+  fitSheet();   // at once: a new part is there from the first frame, never a slide
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
@@ -8163,7 +8201,7 @@ if (holder.do) {
   holder.do.addEventListener('submit', e => { const f = e.target; setTimeout(() => {
     if (f.matches('.predict')) { const m = f.nextElementSibling, i = $('input', f); if (m && m.matches('.fbp') && m.textContent.trim() && i && !i.disabled) { m.scrollIntoView({ block: 'end' }); scroller.scrollBy(0, 16); } return; }   // a prediction it could not take: the reason comes into view under the answer row
     const fb = own(f), i = $('input', f); if (!fb || !i) return;
-    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
+    const miss = !i.disabled && !fb.hidden && /^\s*(✗\s*)?Not yet/.test(fb.textContent); if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus({ preventScroll: true }); i.select(); } else i.removeAttribute('aria-invalid'); const r = fb.getBoundingClientRect(), S = scroller.getBoundingClientRect(); if (!fb.hidden && r.bottom > S.bottom - 12) scroller.scrollBy({ top: Math.min(r.bottom - S.bottom + 16, i.getBoundingClientRect().top - S.top - seg.offsetHeight - 12), behavior: RM() ? 'auto' : 'smooth' });   /* what it says is in view, its field too */ }, 0); }, true);
   const look = () => $$('.item.design .fb', holder.do).forEach(fb => { const t = fb.textContent.trim(), ok = fb.classList.contains('good'); if (ok && !fb.classList.contains('ok')) fb.classList.add('ok'); fb.classList.toggle('u-own', /^[✓✗≈]/.test(t)); });
   new MutationObserver(look).observe(holder.do, { subtree: true, childList: true });
 }
@@ -8195,7 +8233,7 @@ function peekBar() {
 }
 new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
-let snap = 'half', cycleUp = true;
+let snap = 'half', cycleUp = true, openSnap = false, ownPic = false;
 /* one sheet, moved by transform alone, never two (§5). Rising: it takes its new height at once and slides up over the
    picture. Falling: it keeps its height and its content while it slides down, and takes the new height when it is there.
    The stage keeps its half-height picture under a full sheet, so nothing behind the sheet blinks out or redraws; between
@@ -8216,23 +8254,43 @@ function setSnap(v, glide) {
   const a = snapAnim = sheet.animate([{ transform: `translateY(${down ? 0 : h1 - cur}px)` }, { transform: `translateY(${down ? cur - h1 : 0}px)` }], { duration: t, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'u-snap', fill: 'both' });
   a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); };
 }
-const vh = () => innerHeight;
+/* the room there is: the window, less an on-screen keyboard that lies over the page (iPhone, and Android by default) */
+const vv = window.visualViewport;
+const kb = () => !!vv && phone() && Math.abs(vv.scale - 1) < .05 && innerHeight - vv.height > 120;
+const vh = () => (kb() ? vv.height + Math.min(vv.offsetTop, barH()) : innerHeight);
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
-const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(vh() * 0.5) : Math.round(vh() - barH());
-$('#u-handle').onclick = () => { const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
+const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
+$('#u-handle').onclick = () => { openSnap = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 /* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
   hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);   // a mouse drag ends in a click, a touch drag does not: the mark goes with the next press
   hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
   hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
-  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return;
+  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return; openSnap = false;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
     setSnap(pick, true); };
   hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
-addEventListener('resize', () => setSnap(snap));
-setSnap('half');
+/* Practise and Review on a phone open so the question can be read: under a small picture when the problem has one of its own,
+   else (the unit's hook, or no room for both) at full height. The handle still sets any height, until the next part opens */
+const PICH = () => Math.round(Math.min(180, vh() * .2));
+const work = () => { const r = current || route(); return r === 'practise' || r === 'review'; };
+const small = () => work() && ownPic && !kb();
+function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
+/* the keyboard: the sheet fills what is left above it and the box being typed in stays in view; when it goes, so does this */
+let hadKb = false;
+function onRoom() {
+  root.classList.toggle('u-short', vh() <= 520); const k = kb();
+  sheet.style.bottom = k ? Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px' : '';
+  if (k) { root.style.setProperty('--u-sheet-h', snapPx('full') + 'px'); sheet.style.borderRadius = '0';
+    const i = D.activeElement, row = i && i.matches('input') && sheet.contains(i) && (i.closest('li.blank') || i.closest('form') || i); if (row) { const S = scroller.getBoundingClientRect(), b = row.getBoundingClientRect(), it = i.closest('.item'), q = it && $(':scope > .ctx', it), lo = S.top + (seg.hidden ? 0 : seg.offsetHeight) + 8, over = b.bottom - S.bottom + 12;
+      const dy = q ? Math.max(over, q.getBoundingClientRect().top - lo) : over; if (over > 0 || (q && q.getBoundingClientRect().top < lo && b.bottom - (q.getBoundingClientRect().top - lo) < S.bottom)) scroller.scrollBy({ top: dy, behavior: 'auto' }); } }   // the whole question too when both fit
+  else { sheet.style.borderRadius = ''; if (hadKb) setSnap(snap); }
+  hadKb = k; }
+if (vv) { vv.addEventListener('resize', onRoom); vv.addEventListener('scroll', () => { if (hadKb || kb()) onRoom(); }); }
+addEventListener('resize', () => { onRoom(); setSnap(snap); fitSheet(); });
+onRoom(); setSnap('half'); fitSheet();
 
 /* ---------- the unit-id contract ---------- */
 window.JetUnit = Object.freeze({ id: U.id, path: U.path, module: U.module.key, concept: U.concept ? U.concept.id : null, parts: () => PARTS.slice(), status });

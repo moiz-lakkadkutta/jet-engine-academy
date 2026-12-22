@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Browser test of the picture cue contract (player.js, the comment above cuePic): node docs/lessons/player/test/cues.mjs
+/* Browser test of the picture cue contract (player.js, the comment above cuePic): node kit/lesson/test/cues.mjs
    Serves the repo, opens fixture/watch.html (and m1, f1-1) in headless Chromium with ?mute, so the silent caption timer
    paces the sentences (at least 1.4 s each); the test waits on the caption's current sentence (#cap .s.on).
    Exits non-zero on any failure and prints "cues: N passed, M failed". */
@@ -7,9 +7,9 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from '../../../../tools/qa/node_modules/playwright/index.mjs';
+import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const srv = await new Promise(res => { const s = http.createServer((req, rsp) => {
   let f = path.join(ROOT, decodeURIComponent(req.url.split(/[?#]/)[0]));
@@ -17,7 +17,7 @@ const srv = await new Promise(res => { const s = http.createServer((req, rsp) =>
   rsp.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(rsp);
 }).listen(0, '127.0.0.1', () => res(s)); });
 const BASE = `http://127.0.0.1:${srv.address().port}/`;
-const FIX = 'docs/lessons/player/test/fixture/watch.html?mute';
+const FIX = 'kit/lesson/test/fixture/watch.html?mute';
 
 let pass = 0, fail = 0;
 const ok = (name, cond, info = '') => { if (cond) pass++; else { fail++; console.log(`FAIL ${name}${info ? ': ' + info : ''}`); } };
@@ -696,7 +696,7 @@ for (const n of [4, 7]) {
   await ctx.close(); }
 
 /* (k3) the shared runtime fixes found by the f1, t1 and c1 panels (lane K3), on fixture/k3-watch.html and k3-practice.html */
-{ const { page, ctx, errors } = await open('docs/lessons/player/test/fixture/k3-watch.html?mute');
+{ const { page, ctx, errors } = await open('kit/lesson/test/fixture/k3-watch.html?mute');
   const submit = async v => { await page.fill('#numIn', v); await page.click('.ask form button[type=submit]'); await page.waitForTimeout(150); };
   const fb = () => page.$eval('.ask .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad'), hidden: e.hidden }));
   // 1. a typed unit is read: 9.504 N where kN is asked is a named mistake, never right
@@ -732,7 +732,7 @@ for (const n of [4, 7]) {
   ok('k3 4: a picture\'s own <style> wins over player.css', ps[0][0] === '22px' && ps[1][0] === '31px' && ps[1][1] === 'rgb(1, 2, 3)' && /monospace/.test(ps[1][2]), JSON.stringify(ps));
   ok('k3: Watch fixture, no page or console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close(); }
-{ const PR = 'docs/lessons/player/test/fixture/k3-practice.html';
+{ const PR = 'kit/lesson/test/fixture/k3-practice.html';
   const openP = async q => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + PR + q); await page.waitForSelector('form.final input', { state: 'attached' }); return { page, ctx, errors }; };
   const submit = async (page, v) => { await page.fill('form.final input', v); await page.click('form.final button[type=submit]'); await page.waitForTimeout(150); };
   const fbp = page => page.$eval('.item .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad') }));
@@ -764,7 +764,7 @@ for (const n of [4, 7]) {
   await ctx.close(); }
 
 /* (j) judging and mastery (player batch 2, lane J), through the real practice forms on fixture/j-practice.html */
-{ const { page, ctx, errors } = await (async () => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + 'docs/lessons/player/test/fixture/j-practice.html'); return { page, ctx, errors }; })();
+{ const { page, ctx, errors } = await (async () => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + 'kit/lesson/test/fixture/j-practice.html'); return { page, ctx, errors }; })();
   const say = async (v, form = 'form.final') => { await page.fill(`${form} input`, v); await page.click(`${form} button[type=submit]`); await page.waitForTimeout(30); return page.evaluate(() => { const f = document.querySelector('.item .fb'), go = document.querySelector('.item > .go'); return { t: f.hidden ? '' : f.textContent.trim(), bad: f.classList.contains('bad'), over: !go.hidden }; }); };
   const step = i => `.chain li[data-i="${i}"] form`, num = (ans, x = {}) => ({ steps: [{ label: 'First', show: 'x', v: 85.2, unit: 'K' }, { label: 'Last', show: 'y', v: ans, unit: x.unit ?? 'kJ/kg' }], ask: 'w', ans, unit: 'kJ/kg', tol: Math.abs(ans) * 0.002, traps: [], ...x });
   const play = (P, stage, more) => page.evaluate(([P, s, m]) => window.play(P, s, m), [P, stage, more]);
