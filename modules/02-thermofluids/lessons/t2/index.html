@@ -296,6 +296,7 @@
     q('#dpred').focus();
   };
   startBtn('#do', st0['t2.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', design);
+  status();   // the buttons exist now: only the part that is up next keeps the filled one
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();
 </script>
