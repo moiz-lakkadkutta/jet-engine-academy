@@ -1,7 +1,7 @@
 // f1's pictures follow the voice: for every step with a picture, Play (muted, so the silent caption timer paces the
 // sentences) and check at each sentence that exactly the parts cued up to it are drawn (data-at), and that each
 // sentence's data-hi parts are highlighted while it is on. Also: reduced motion still builds sentence by sentence.
-// Adapted from docs/lessons/player/test/cues.mjs for this unit.
+// Adapted from kit/lesson/test/cues.mjs for this unit.
 //   node modules/00-foundations/lessons/f1/test/cues.mjs [base URL, default http://127.0.0.1:8791/]
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const BASE = process.argv[2] || 'http://127.0.0.1:8791/', U = BASE + 'modules/00-foundations/lessons/f1/watch.html?mute';

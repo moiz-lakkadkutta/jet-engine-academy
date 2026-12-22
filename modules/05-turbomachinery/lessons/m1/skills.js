@@ -1,5 +1,5 @@
-/* Jet Engine Academy · unit m1 skills (plan v2 §3), split out of the old shared docs/lessons/player/skills.js (P1a).
-   Loaded after the runtime, docs/lessons/player/skills-runtime.js, which documents the problem format and the rules.
+/* Jet Engine Academy · unit m1 skills (plan v2 §3), split out of the old shared kit/lesson/skills.js (P1a).
+   Loaded after the runtime, kit/lesson/skills-runtime.js, which documents the problem format and the rules.
    Skill ids are frozen: a renamed id needs an entry in the migration map. */
 (function () {
 'use strict';

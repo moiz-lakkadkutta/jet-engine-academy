@@ -294,7 +294,9 @@ const STYLE12 = `<style>.cas .wif .sep{stroke-dasharray:5 5}.cas .wif .sep,.cas 
 ${W12}</style>`;
 /* o.alt: [before, after] the ask is answered, when the picture would otherwise give the answer away. The svg is then a
    group holding two labelled images, one shown at a time (the DONE hook), and the drawing, hidden from screen readers. */
-const PASSAGE = o => `<svg viewBox="0 0 392 346" data-stage="fan" class="cas c12" ${o.alt ? 'role="group"' : `role="img" aria-label="${o.label}"`}>${o.alt ? `<g class="q0" role="img" aria-label="${o.alt[0]}"></g><g class="q1" role="img" aria-label="${o.alt[1]}"></g>` : ''}${DEFS}${STYLE}${STYLE12}<defs><linearGradient id="cpg" gradientUnits="userSpaceOnUse" x1="${pt(PIN).replace(' ', '" y1="')}" x2="${pt(POUT).replace(' ', '" y2="')}"><stop offset="0" style="stop-color:var(--cas-p);stop-opacity:.04"/><stop offset="1" style="stop-color:var(--cas-p);stop-opacity:.38"/></linearGradient></defs>${FRAME12}<g${o.alt ? ' aria-hidden="true"' : ''}>
+/* step 12's pressure gradient along the passage, for the full drawing and the phone's */
+const CPG = `<defs><linearGradient id="cpg" gradientUnits="userSpaceOnUse" x1="${pt(PIN).replace(' ', '" y1="')}" x2="${pt(POUT).replace(' ', '" y2="')}"><stop offset="0" style="stop-color:var(--cas-p);stop-opacity:.04"/><stop offset="1" style="stop-color:var(--cas-p);stop-opacity:.38"/></linearGradient></defs>`;
+const PASSAGE = o => `<svg viewBox="0 0 392 346" data-stage="fan" class="cas c12" ${o.alt ? 'role="group"' : `role="img" aria-label="${o.label}"`}>${o.alt ? `<g class="q0" role="img" aria-label="${o.alt[0]}"></g><g class="q1" role="img" aria-label="${o.alt[1]}"></g>` : ''}${DEFS}${STYLE}${STYLE12}${CPG}${FRAME12}<g${o.alt ? ' aria-hidden="true"' : ''}>
   <g class="bf">${rect('row', ROW12, 'cbl')}${tx('cap', '', CAP12[0], CAP12[1], o.cap, ' class="cap"')}</g>
   <g class="pp"${o.pass == null ? '' : ` data-at="${o.pass}"`}><path data-k="pass" class="pass" d="${PASS}"/>${o.pass == null ? '' : `<path data-k="pline" class="pline" d="${PASS}"/>${wbar('wbi', WBI, T.b1, pitch * Math.cos(T.b1 * R))}${wbar('wbo', WBO, T.b2 + 180, pitch * Math.cos(T.b2 * R))}
     <g class="s2w">${tx('pwt', '', PS[0], PS[1], 'widens', ' class="cap"')}</g>`}${o.prs === false ? '' : tx('passt', '', PL[0], PL[1], 'pressure ↑', ' class="prs"')}</g>
@@ -359,7 +361,7 @@ P.cas13 = PASSAGE({ cap: 'Same work, slower shaft', prs: false,
 const NFS = 17, NFS12 = 26;
 const NMO = 500;   // ms: a phone's unroll, short, with no hold; its words keep their final size while the frame lands (player.js morph())
 const nstyle = fs => `<style>${unrollCss(`${NMO / 1000}s ${EASE}`, `[dur="${NMO}ms"]`).replace('caszi', 'caszj')}@keyframes caszj{0%,66%{opacity:0}88%,to{opacity:1}}.pic svg.cas.nar text{font-size:${fs}px!important}</style>`;
-const NAR = (label, frame4, fs, body, ex = '', mo = 0) => `<svg viewBox="0 0 392 346" data-stage="fan"${mo ? ` data-mo="${mo}"` : ''} class="cas nar${ex}" role="img" aria-label="${label}">${DEFS}${STYLE}${ex ? STYLE12 : ''}${nstyle(fs)}<rect data-k="frm" x="${frame4[0]}" y="${frame4[1]}" width="${frame4[2]}" height="${frame4[3]}" fill="none"/>${body}</svg>`;
+const NAR = (label, frame4, fs, body, ex = '', mo = 0) => `<svg viewBox="0 0 392 346" data-stage="fan"${mo ? ` data-mo="${mo}"` : ''} class="cas nar${ex}" role="img" aria-label="${label}">${DEFS}${STYLE}${ex ? STYLE12 + CPG : ''}${nstyle(fs)}<rect data-k="frm" x="${frame4[0]}" y="${frame4[1]}" width="${frame4[2]}" height="${frame4[3]}" fill="none"/>${body}</svg>`;
 const lab8 = P.cas8.match(/aria-label="([^"]*)"/)[1], lab9 = P.cas9.match(/aria-label="([^"]*)"/)[1], lab10 = P.cas10.match(/aria-label="([^"]*)"/)[1], lab12 = P.cas12.match(/aria-label="([^"]*)"/)[1];
 const end = ' text-anchor="end"';
 { const row = [ROW[0], 146, ROW[2], 178], up = [-14, 158, 138, 28], ql = G.q[0] - 10, rx = 212;

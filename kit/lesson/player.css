@@ -427,3 +427,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 /* ṁ on the board: the serif m with a dot centred over it (Instrument Serif has no ṁ; a fallback face puts the dot off the m) */
 .mdot{position:relative;display:inline-block}
 .mdot::after{content:"˙";position:absolute;left:.06em;right:0;top:-.12em;text-align:center;line-height:1}
+/* the answer in a picture (class q1) is not rendered before the question is answered, so a screen reader cannot read it out
+   either; opacity alone would leave it in the accessibility tree. Every unit gets this, whatever its own reveal does */
+.pic svg .q1{visibility:hidden}
+.pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg .q1{visibility:visible}

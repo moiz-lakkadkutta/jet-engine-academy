@@ -1,4 +1,4 @@
-/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; docs/lessons/player/unit.js builds the frame).
+/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; kit/lesson/unit.js builds the frame).
    Loaded after player.css. Tokens only. The stage is always dark; the sheet, the course bar and panels follow the theme.
    player.css was written for a dark page: inside the sheet its ink tokens are remapped to the sheet's, so the Watch
    controls, the questions and the practice cards follow the light or dark theme without a second set of rules. */
@@ -562,8 +562,13 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 /* a failing row in the design task weighs at least as much as a passing one: the miss's 2 px border */
 .u-page .item.design .rd.no{box-shadow:inset 0 0 0 2px var(--s-ink);font-weight:600}
 /* "Skill mastered": the next skill is the primary, the design task the way round it */
-.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-5)}
+/* both stick to the sheet's foot, one above the other, so both are in view */
+.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-3);position:sticky;bottom:calc(var(--sp-3) - var(--sp-6));z-index:1}
+.u-page .item:has(> .skipdo) > .go:not([hidden]){bottom:calc(var(--sp-3) - var(--sp-6) + var(--ctl-h) + var(--sp-3));box-shadow:0 0 0 var(--sp-3) var(--sheet),0 calc(var(--ctl-h) + var(--sp-3)) 0 var(--sp-3) var(--sheet)}
 /* back on an answered question on a phone: Continue comes after the explanation, never over the choices or the text */
 @media (max-width:599.98px){.u-page .ask.back > .go:not([hidden]){position:static}}
 /* one filled button at a time: once Continue shows, Check steps back */
 .u-page .ask:has(> .go:not([hidden])) form.num-row .btn.primary{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line)}
+
+/* the calculator is a tool: its "=" is quiet beside the one filled button */
+.u-page .calc .keys button.eqk{background:var(--tile);color:var(--s-ink);border-color:var(--s-ink)}
