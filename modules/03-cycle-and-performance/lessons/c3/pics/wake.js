@@ -9,6 +9,11 @@ P.one = svg(480, 312, 'One jet. Air arrives at the flight speed V₀ and leaves 
   `${cue(0, engine(150, 74, 40), 0)}${cue(1, `${txt(24, 34, 'V₀', 'b')}${arrow(16, 74, 84, 74)}${txt(300, 34, 'Vj', 'b')}${arrow(250, 74, 440, 74)}`)}
   ${cue(2, `${txt(16, 158, 'added:')}${txt(110, 158, '½ṁ(Vj² − V₀²)', 'b')}<rect x="16" y="174" width="448" height="24" class="tint"/><rect x="16" y="174" width="448" height="24" class="ln2"/>`)}
   ${cue(3, `${split(16, 252, 448, 24, .62, 'c3w')}${txt(16, 236, 'pushes:')}${txt(110, 236, 'ṁ(Vj − V₀)V₀', 'b')}${txt(464, 304, 'wake', 'k', 'end')}`)}`, O);
+/* the same for a phone's short stage (lesson.js picNarrow): the jet in one row, each formula on its bar */
+P.oneN = svg(480, 204, P.one.match(/aria-label="([^"]*)"/)[1],
+  `${cue(0, engine(112, 34, 28), 0)}${cue(1, `${txt(16, 42, 'V₀', 'b')}${arrow(48, 34, 100, 34)}${arrow(188, 34, 410, 34)}${txt(424, 42, 'Vj', 'b')}`)}
+  ${cue(2, `${txt(16, 98, 'added:')}${txt(118, 98, '½ṁ(Vj² − V₀²)', 'b')}<rect x="16" y="108" width="448" height="20" class="tint"/><rect x="16" y="108" width="448" height="20" class="ln2"/>`)}
+  ${cue(3, `${split(16, 180, 448, 20, .62, 'c3w')}${txt(16, 170, 'pushes:')}${txt(118, 170, 'ṁ(Vj − V₀)V₀', 'b')}${txt(464, 170, 'wake', 'k', 'end')}`)}`, O);
 /* the same picture with every part shown, for Practise (which has no spoken sentences to follow) */
 P.oneStill = P.one.replace(/ data-(at|hi)="\d+"/g, '');
 {
