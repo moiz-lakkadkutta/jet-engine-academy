@@ -28,6 +28,27 @@ async function open(u, hash = '', opts = {}) {
   return { ctx, pg, errs, net };
 }
 
+/* the fan of an engine cut open from the side, measured on the screen for 40 frames. A blade (<use>, or a plain <line>) is taken at
+   mid-height, at its front edge (left, where the air comes in) and its rear edge. n: blades drawn; least: the fewest in any frame that
+   are visible with the rear edge at least 1 px higher; wrong: sightings with it at least 1 px lower; down, back: moves down and up the page.
+   fault plants one first: 'slant' (each blade slanted the other way), 'up' (the fan runs backwards), 'none' (no blades) */
+const blades = (pg, fault = '') => pg.evaluate(async fault => {
+  const all = () => [...document.querySelectorAll('#u-fig .bl use, #u-fig .bl line')], frame = () => new Promise(requestAnimationFrame);
+  if (fault === 'none') all().forEach(e => e.remove());
+  if (fault === 'slant') all().forEach(e => { if (e.tagName === 'line') { const y = e.getAttribute('y1'); e.setAttribute('y1', e.getAttribute('y2')); e.setAttribute('y2', y); } else for (const k of ['--a', '--c']) e.style.setProperty(k, -parseFloat(e.style.getPropertyValue(k)) + 'deg'); });
+  if (fault === 'up') { const g = document.querySelector('#u-fig .bl'); document.querySelector('#u-fig').getAnimations({ subtree: true }).filter(a => a.effect.target.contains(g) || g.contains(a.effect.target)).forEach(a => { a.playbackRate = -1; }); }
+  await frame(); await frame();
+  const L = all(), ends = L.map(e => { if (e.tagName === 'line') return ['1', '2'].map(k => [e['x' + k].baseVal.value, e['y' + k].baseVal.value]); const b = e.getBBox(); return [[b.x, b.y + b.height / 2], [b.x + b.width, b.y + b.height / 2]]; });
+  const seen = e => { let o = 1; for (let p = e; p && p.nodeType === 1; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o >= .5; };
+  const r = { n: L.length, least: L.length, wrong: 0, down: 0, back: 0 }; let was = null;
+  for (let i = 0; i < 40; i++) {
+    const now = L.map((e, j) => { const m = e.getScreenCTM(), [f, k] = ends[j].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]).sort((a, b) => a[0] - b[0]); return { rise: f[1] - k[1], y: (f[1] + k[1]) / 2, seen: seen(e) }; });
+    r.least = Math.min(r.least, now.filter(q => q.seen && q.rise >= 1).length); r.wrong += now.filter(q => q.seen && q.rise <= -1).length;
+    if (was) now.forEach((q, j) => { const d = q.y - was[j].y; if (q.seen && was[j].seen && Math.abs(d) > .01) d > 0 ? r.down++ : r.back++; });
+    was = now; await frame(); }
+  return r; }, fault);
+const bladesRight = r => r.n > 0 && r.least >= 5 && r.wrong === 0 && r.down > 3 * r.back;
+
 for (const u of units) {
   const id = u.unit, tag = `${id} @${W}:`;
   /* ---- home ---- */
@@ -453,8 +474,10 @@ for (const u of units) {
     await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300); const h3 = await film(); ok(h3.run === h3.loops, `${tag} back on the home, it moves again (${JSON.stringify(h3)})`);
     const hide = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     await hide('hidden'); const v1 = await film(); await hide('visible'); const v2 = await film(); ok(v1.run === 0 && v2.run === v2.loops, `${tag} a hidden tab pauses the picture, and it goes on when the tab is back (${v1.run}, ${v2.run})`); }
-  if (id !== 'm1') skip('the fan blades', "m1's opening picture only"); else { const bl = await pg.evaluate(async () => { const g = [...document.querySelectorAll('#u-fig .hook .bl')][0], L = [...g.querySelectorAll('line')], m = L[0].getScreenCTM(), y = [], up = L.filter(l => (l.x2.baseVal.value - l.x1.baseVal.value) * (l.y2.baseVal.value - l.y1.baseVal.value) * m.a * m.d < 0).length; for (let i = 0; i < 40; i++) { y.push(g.getScreenCTM().f); await new Promise(requestAnimationFrame); } const d = y.slice(1).map((v, i) => v - y[i]).filter(v => Math.abs(v) > .01); return { n: L.length, up, down: d.filter(v => v > 0).length, back: d.filter(v => v < 0).length }; });
-    ok(bl.n > 0 && bl.up === bl.n && bl.down > 3 * bl.back, `${tag} home: the fan blades move down the page with their rear edge higher than the front, so they push the air back (${JSON.stringify(bl)})`); }
+  if (!['m1', 'c1'].includes(id)) skip('the fan blades', 'its opening picture has no engine cut open'); else {
+    const bl = await blades(pg); ok(bladesRight(bl), `${tag} home: the fan blades move down the page with their rear edge higher than the front, so they push the air back (${JSON.stringify(bl)})`);
+    /* the check itself, on a page of its own per planted fault: each must be caught */
+    for (const fault of ['slant', 'up', 'none']) { const q = await open(u), r = await blades(q.pg, fault); ok(!bladesRight(r), `${tag} the blade check catches a planted fault, ${fault} (${JSON.stringify(r)})`); await q.ctx.close(); } }
   /* into the Watch: the same picture carries on from where it was, frame by frame */
   const cut = await pg.evaluate(() => new Promise(res => { const out = [], read = () => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length), r = s.getBoundingClientRect(), v = s.viewBox.baseVal, inf = s.getAnimations({ subtree: true }).find(a => a.animationName && a.effect.getTiming().iterations === Infinity);
       let o = 1; for (let p = s; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; out.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, k: Math.min(r.width / v.width, r.height / v.height), t: inf ? inf.currentTime : null, o, at: performance.now(), w: !!s.closest('#u-ws'), b: s.getAnimations({ subtree: true }).filter(a => a.animationName && Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState === 'running').length }); };
