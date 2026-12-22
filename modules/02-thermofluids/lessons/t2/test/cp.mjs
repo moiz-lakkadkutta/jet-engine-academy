@@ -9,7 +9,7 @@ import { ROOT } from '../../../../../kit/lesson/paths.mjs';
 const req = createRequire(import.meta.url), JetRef = req(ROOT + 'kit/reference/reference.js'), { phi, h, TofPhi } = req(ROOT + 'knowledge-tree/src/physics-model.js'), R = JetRef.get('const.R');
 const c = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; c.window = c; vm.createContext(c);
 for (const f of ['kit/lesson/player.js', 'kit/lesson/skills-runtime.js', 'modules/02-thermofluids/lessons/t2/skills.js']) vm.runInContext(readFileSync(ROOT + f, 'utf8'), c);
-const FAR = [0.018, 0.025], got = {}; let fails = 0; const top = (k, v) => { got[k] = Math.max(got[k] ?? -Infinity, v); }, low = {};   // the hot gas: air with 1.8 to 2.5 kg of fuel burned in 100 kg of it; 1.8 is ESN 011's turbine exit at cruise
+const FAR = [0.0156, 0.018, 0.025], got = {}; let fails = 0; const top = (k, v) => { got[k] = Math.max(got[k] ?? -Infinity, v); }, low = {};   // the hot gas: air with 1.56 to 2.5 kg of fuel burned in 100 kg of it (the leanest is furthest off); 1.8 is ESN 011's turbine exit at cruise
 const perfect = (T1, P, f) => TofPhi(phi(T1, f) + R * Math.log(P), f);
 for (let n = 0; n < 9000; n++) {
   const p = c.JetSkills['t2.perfect'].gen(Math.random, {}); if (p.variant === 't2.perfect:0') { const [T1, r] = p.givens.map(g => g[1]), d = 100 * (p.ans / perfect(T1, r, 0) - 1); top('perfect', d); low.perfect = Math.min(low.perfect ?? 9, d); got.s0 = p.sense; }

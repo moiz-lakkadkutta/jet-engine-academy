@@ -38,7 +38,7 @@ for (const [id, k] of Object.entries(ctx.JetSkills)) {
   for (let n = 0; n < N; n++) {
     const p = k.gen(rnd(n * 7919 + 13), {}), v = V[p.variant] = V[p.variant] || { n: 0, lo: Infinity, hi: -Infinity, traps: 0, few: 0, msgs: new Set() };
     v.n++; if (k.kind === 'formula') continue;
-    v.lo = Math.min(v.lo, p.ans); v.hi = Math.max(v.hi, p.ans); v.unit = p.unit; v.sense = p.sense; p.traps.forEach(t => v.msgs.add(t[1])); (v.sets = v.sets || []).push(p.traps.filter(t => !/^You rounded too early/.test(t[1])).length);   // the rounding message is there only when 3 figures cannot pass: test/routes.mjs checks it
+    v.lo = Math.min(v.lo, p.ans); v.hi = Math.max(v.hi, p.ans); v.unit = p.unit; v.sense = p.sense; p.traps.forEach(t => v.msgs.add(t[1])); (v.sets = v.sets || []).push(p.traps.filter(t => !/^That is what 3-figure values along the way can give/.test(t[1])).length);   // the rounding message is there only when 3 figures cannot pass: test/routes.mjs checks it
     for (const [t, m] of p.traps) if (Math.abs(t - p.ans) <= p.tol || Math.abs(+t.toPrecision(3) - p.ans) <= p.tol) bad(`${id} ${p.variant}: "${m}" accepted (${t} for ${p.ans} ± ${p.tol})`);
     p.steps.forEach(s => (s.traps || []).forEach(([t, m]) => { if (Math.abs(t - s.v) <= stepTol(s) || Math.abs(+t.toPrecision(3) - s.v) <= stepTol(s)) bad(`${id} ${p.variant} step ${s.label}: "${m}" accepted (${t} for ${s.v})`); }));
     const want = second[p.variant](p); if (Math.abs(want - p.ans) > 1e-6 * Math.abs(want)) bad(`${id} ${p.variant}: second formula ${want}, generator ${p.ans}`);

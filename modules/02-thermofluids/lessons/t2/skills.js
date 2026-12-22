@@ -24,7 +24,7 @@ const CELS = 'That used °C. Entropy needs temperatures in kelvin: add 273.15 fi
    4 figures on the way always pass; 3 figures pass too, unless a named mistake (or 2-figure rounding) would then fit, and in that
    case the miss is named ROUND. A draw where a named mistake lands on the right answer, or too near it, is marked bad and clear()
    draws again, so the runtime's own filter never has to drop a trap. test/routes.mjs checks all of it from the outside. */
-const ROUND = 'You rounded too early along the way. Keep 4 figures in every step, then round the answer.';
+const ROUND = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.';
 const rd = (v, n) => v === 0 || !Number.isFinite(v) ? v : +v.toPrecision(n);
 const fit = (p, R) => {
   const [four, three, two] = [4, 3, 2].map(n => R(x => rd(x, n))), n = p.steps.length;
@@ -57,7 +57,7 @@ const KEEP = 'Keep 4 figures or more in every step, and round only the answer.',
 
 /* how far constant cp is off, for the drawn problems, by the course’s own cp(T): test/cp.mjs */
 const SENSE = { comp: 'About 5 to 23 kJ/kg is lost. In truth cp grows with temperature. That would change the efficiency by up to 1 point, and the entropy made by up to 8 %.',
-  turb: 'About 5 to 18 kJ/kg is lost. That is only about 33 to 41 % of the work missing beside a perfect turbine: the rest is still in the hot gas. In truth cp changes with temperature. For burnt gas with up to 2.5 kg of fuel in 100 kg of air, that would change the efficiency by up to 1.5 points, and the entropy made by up to 15 %.',
+  turb: 'About 5 to 18 kJ/kg is lost. That is only about 33 to 41 % of the work missing beside a perfect turbine: the rest is still in the hot gas. In truth cp changes with temperature. For burnt gas with about 1.6 kg of fuel in 100 kg of air, that would change the efficiency by up to 1.5 points, and the entropy made by up to 15 %.',
   fan: 'About 600 to 5,000 kW is lost. In truth cp changes with temperature. That would change the efficiency by up to 0.3 points, and the entropy made by up to 3 %.' };
 
 S['t2.ds'] = {
@@ -184,13 +184,13 @@ S['t2.heat'] = {
     else { C = true; Qs = span(r, 3, 12, 0.1); Q = Qs * 1000; Qu = 'kW'; Th = span(r, 140, 220, 1); Tc = span(r, 12, 28, 1);
       ctx = `A bare steam pipe at ${sig(Th)} °C loses ${sig(Qs)} kW of heat to a boiler room at ${sig(Tc)} °C. How much entropy does this make every second, in W/K?`;
       sense = 'About 2.4 to 18 W/K. Wrapping the pipe cuts the heat flow, and the entropy with it.'; }
-    const h = C ? Th + K0 : Th, c = C ? Tc + K0 : Tc, a = Q / h, b = Q / c, v = b - a, u = C ? '°C' : 'K';
+    const h = C ? Th + K0 : Th, c = C ? Tc + K0 : Tc, a = Q / h, b = Q / c, v = b - a, u = C ? '°C' : 'K', near = k === 'casing' ? 0.01 : 0.02;   // the casing's two terms differ most, so 3-figure working stays within 1 %
     const traps = [[b, 'That is what the cold side gains. Subtract what the hot side loses.'], [a + b, 'The hot side loses entropy: subtract, do not add.'], [Q / (h - c), 'Divide the heat by each temperature on its own, then subtract. Do not divide by the difference.'], [Q * (h - c) / (h * h), 'Check the two divisions: heat over the cold temperature, minus heat over the hot one.']];
     if (C) traps.push([Q / Tc - Q / Th, CELS]);
     if (Qu === 'kW') traps.push([v / 1000, 'The heat was in kW: × 1,000 for watts, so the answer comes out in W/K.']);
     return fit({ ctx, givens: [['heat flow', Qs, Qu], ['hot side', Th, u], ['cold side', Tc, u]],
-      steps: [{ label: 'At the hot side', show: `${sig(Q)} W ÷ ${sig(h, 5)} K`, v: a, unit: 'W/K', tol: tc(a), ...(C ? { traps: [[Q / Th, CELS]] } : {}) }, { label: 'At the cold side', show: `${sig(Q)} W ÷ ${sig(c, 5)} K`, v: b, unit: 'W/K', tol: tc(b), ...(C ? { traps: [[Q / Tc, CELS]] } : {}) }, { label: 'Entropy made', show: pair(b, a), v, unit: 'W/K', tol: rel(v, 0.02) }],
-      ask: 'Entropy made', ans: v, unit: 'W/K', tol: rel(v, 0.02), multi: true, traps,
+      steps: [{ label: 'At the hot side', show: `${sig(Q)} W ÷ ${sig(h, 5)} K`, v: a, unit: 'W/K', tol: tc(a), ...(C ? { traps: [[Q / Th, CELS]] } : {}) }, { label: 'At the cold side', show: `${sig(Q)} W ÷ ${sig(c, 5)} K`, v: b, unit: 'W/K', tol: tc(b), ...(C ? { traps: [[Q / Tc, CELS]] } : {}) }, { label: 'Entropy made', show: pair(b, a), v, unit: 'W/K', tol: rel(v, near) }],
+      ask: 'Entropy made', ans: v, unit: 'W/K', tol: rel(v, near), multi: true, traps,
       hints: ['Entropy moved = heat ÷ temperature, in kelvin. The hot side loses Q ÷ Th; the cold side gains Q ÷ Tc.', 'The entropy made is the gain minus the loss.'], sense },
       q => { const H = q(h), L = q(c); return [[q(Q / H), q(Q / h)], [q(Q / L), q(Q / c)], [q(Q / c) - q(Q / h), q(Q / L) - q(Q / H), Q * (q(1 / c) - q(1 / h)), Q * q(h - c) / q(h * c)]]; });
   },

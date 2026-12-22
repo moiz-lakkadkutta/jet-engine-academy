@@ -10,7 +10,6 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/). Cruise: fuel flow, thrus
   'Assumptions: standard atmosphere (218.8 K outside at 35,000 ft; 288.15 K at sea level); tea at 80 °C in a room at 20 °C',
   'Checked against the course engine model: fuel power, thrust power, fan exit temperature and entropy rise (test/referee.mjs)',
   'Çengel & Boles, Thermodynamics: An Engineering Approach, 9th ed., ch. 6 (second law), 7 (entropy) and 8 (exergy)'];
-/* first the brackets, which the player names itself; then the capital T */
 
 const B = [
 { ch: 0, pic: P.bill, tone: [null, null, null, null, 'curious'],

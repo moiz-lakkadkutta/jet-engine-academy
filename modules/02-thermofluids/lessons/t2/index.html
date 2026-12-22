@@ -28,6 +28,7 @@
   ol.parts a.next{border:2px solid var(--ink)}ol.parts a.next b::before{content:"Up next · ";font-weight:400;color:var(--ink-2)}
   /* the Do on the sheet: status by glyph and word, never the accent (DESIGN §1, §13); kit-styled steppers; the bar scrolls with the model on desktop */
   .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
+  .item.design .hand .show:not([hidden]){display:block;margin-top:10px}
   @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
   .item.design ul.facts{margin:0 0 var(--sp-3);padding-left:1.2em;line-height:1.5}.item.design ul.facts li{margin-bottom:var(--sp-1)}
   .item.design .slider .mini{white-space:nowrap}
@@ -266,7 +267,7 @@
         <form class="num-row final"><label for="dans">Best boiler temperature Tb =</label> <input id="dans" inputmode="decimal" aria-describedby="dfb"> <span>K</span> <button class="btn primary" type="submit">Check</button></form>
         <p class="fb" id="dfb" hidden aria-live="polite"></p>
         <div class="whyq" hidden></div>
-        <div class="hands"></div>
+        <div class="hand"></div>
       </div></div>`;
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb'), clamp = x => Math.min(HI, Math.max(LO, x));
     let pred = null, sumT = 0, handAt = NaN, handsDone = false, whyDone = false;
@@ -285,14 +286,17 @@
     LP.escClose(el);
     /* one graded hand step: a labelled box, the right value, the named mistakes, and what to do next */
     const hand = o => { const fm = document.createElement('form'); fm.className = 'num-row ' + o.id; fm.innerHTML = `<label for="${o.id}">${o.label}</label> <input id="${o.id}" inputmode="decimal" aria-describedby="${o.id}fb"> <span>${o.unit}</span> <button class="btn primary" type="submit">Check</button>`;
-      const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); const hd = document.createElement('h4'); hd.textContent = o.title; q('.hands').append(hd, fm, p, calc);
+      const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); const hd = document.createElement('h4'); hd.textContent = o.title; const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'tool show'; sb.textContent = 'Show me this step'; sb.hidden = true; let misses = 0; q('.hand').append(hd, fm, p, sb, calc);
+      const see = () => requestAnimationFrame(() => { if (document.activeElement === fm.querySelector('input')) (sb.hidden ? p : sb).scrollIntoView({ block: 'nearest' }), p.scrollIntoView({ block: 'nearest' }); });   // the message comes into view with its box
+      const say_ = (c, h) => { p.className = 'fbs fb' + c; p.innerHTML = h; see(); }; sb.onclick = () => { sb.hidden = true; say_('', `${o.work} Type the result.`); fm.querySelector('input').focus(); };
+      fm.querySelector('input').oninput = e => e.target.removeAttribute('aria-invalid');
       const cp_ = calc.querySelector('.calc'), cb = calc.querySelector('.tool'), show = on => { cp_.hidden = !on; cb.setAttribute('aria-expanded', String(on)); if (on) LP.calcPanel(cp_, calcSt, { vals: o.vals }, fm.querySelector('input')); };   // the player's calculator, filled for this box
       calc.hidden = false; show(!cp_.hidden); cb.onclick = () => { show(cp_.hidden); if (!cp_.hidden) cp_.querySelector('input').focus(); };
       fm.onsubmit = e => { e.preventDefault(); const raw = fm.querySelector('input').value, x = read(raw), near = v => Math.abs(x - v) <= o.tol;
-        if (!Number.isFinite(x)) { p.textContent = `Type a number in ${o.unit} first.`; return; }
-        const few = LP.fewFigures(raw, x, o.v); if (few) { p.textContent = few + ' Not counted as wrong.'; return; }   // the player’s own free reminder, before any named mistake
-        if (near(o.v)) { lock(fm); p.innerHTML = `<strong>Right.</strong> ${o.good}`; o.next(); return; }
-        const tr = o.traps.find(([v]) => near(v)); p.innerHTML = `<strong>Not yet.</strong> ${tr ? tr[1] : Math.abs(x - o.v) <= 0.03 * o.v ? 'Close: you rounded too early along the way. Keep 4 figures in every step, then round the answer.' : o.hint}`; fm.querySelector('input').select(); };
+        if (!Number.isFinite(x)) { say_('', `Type a number in ${o.unit} first.`); return; }
+        const few = LP.fewFigures(raw, x, o.v); if (few) { say_('', esc(few) + ' Not counted as wrong.'); return; }   // the player’s own free reminder, before any named mistake
+        if (near(o.v)) { lock(fm); sb.hidden = true; fm.querySelector('input').removeAttribute('aria-invalid'); say_(' good', `<strong>Right.</strong> ${o.good}`); o.next(); return; }
+        const tr = o.traps.find(([v]) => near(v)); fm.querySelector('input').setAttribute('aria-invalid', 'true'); if (++misses > 1) sb.hidden = false; say_(' bad', `<strong>Not yet.</strong> ${tr ? tr[1] : Math.abs(x - o.v) <= 0.03 * o.v ? 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.' : o.hint}`); fm.querySelector('input').select(); };
       if (o.focus) fm.querySelector('input').focus(); };
     q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw), no = h => { q('.fbp').innerHTML = h; };
       if (!Number.isFinite(v)) return no('Type a number first: your best estimate is fine.');
@@ -300,20 +304,21 @@
       if (v >= T.HIGH) return no(`The exhaust is at ${f(TX)} K and must be clearly hotter than the boiler, or no heat flows. Predict again.`);
       pred = v; lock(q('form.predict'));
       const own = Math.abs(v - ANS) < STEP, h = T.handAt(own ? v + 2 * STEP : v), H = T.handBoiler(h), c = H.heat.v, w = H.work.v, moved = h !== v;   // calc.js: at some temperatures a wrong method gives the right number, so the check moves to a boiler where none does
+      const s4 = x => f(x, Math.max(0, 3 - Math.floor(Math.log10(x))));   // 4 figures: the worked line's result, typed as it stands, is right
       const say = (q, m) => Object.entries(q.wrong).map(([k, x]) => [x, m[k]]);
       handAt = h;
       no(`<p><strong>Prediction saved: ${f(v)} K.</strong> The model starts there. Move the boiler and watch the area: it is the work. Only here for the story? Explore, and skip the numbers.</p>`);
-      q('.hands').innerHTML = `<h3>To pass: check one boiler by hand</h3><p class="ctx">${own ? `The model shows the work near your ${f(v)} K, so work out a boiler at ${f(h)} K instead.` : moved ? `At ${f(v)} K, a right and a wrong method happen to give the same number. So work out a boiler at ${f(h)} K instead.` : `Work out your own boiler, at ${f(h)} K.`} The model keeps its numbers for ${f(h)} K hidden until you have them.</p>`;
+      q('.hand').innerHTML = `<h3>To pass: check one boiler by hand</h3><p class="ctx">${own ? `The model shows the work near your ${f(v)} K, so work out a boiler at ${f(h)} K instead.` : moved ? `At ${f(v)} K, a right and a wrong method happen to give the same number. So work out a boiler at ${f(h)} K instead.` : `Work out your own boiler, at ${f(h)} K.`} The model keeps its numbers for ${f(h)} K hidden until you have them.</p>`;
       hand({ id: 'dheat', title: 'First, the heat', label: `With the boiler at ${f(h)} K, how much heat does each kilogram of exhaust give it? The exhaust starts at ${f(TX)} K, and cp = ${f(T.cph)} J/(kg·K). Give 3 figures.`, unit: 'kJ/kg', v: c, tol: H.heat.tol, vals: [['cp', T.cph, 'J/(kg·K)'], ['exhaust', TX, 'K'], ['Tb', h, 'K']],
         traps: say(H.heat, { joules: 'That is in J/kg. Divide by 1,000 for kJ/kg.', boiler: `Use the exhaust’s fall in temperature, ${f(TX)} − Tb, not the boiler’s temperature.`, outside: `That is from the boiler down to the outside air. The exhaust cools from ${f(TX)} K to the boiler’s temperature.`, all: 'That is all the way down to the outside air. The exhaust can cool only as far as the boiler.', coldcp: `That used cold air’s cp. Hot exhaust has cp = ${f(T.cph)} J/(kg·K).`, fall: 'That is the fall in temperature. Multiply it by cp.' }),
-        hint: `Heat = cp(${f(TX)} − Tb), then ÷ 1,000 for kJ/kg.`, good: `Each kilogram gives ${f(c, 1)} kJ.`,
+        hint: `Heat = cp(${f(TX)} − Tb), then ÷ 1,000 for kJ/kg.`, work: `Heat = ${f(T.cph)} × (${f(TX)} − ${f(h)}) ÷ 1,000 = ${s4(c)} kJ/kg.`, good: `Each kilogram gives ${f(c, 1)} kJ.`,
         next: () => hand({ id: 'dwork', focus: true, title: 'Then, the work', label: `At most, how much of that heat can the second engine turn into work? The outside air is at ${f(TO, 2)} K. Give 3 figures.`, unit: 'kJ/kg', v: w, tol: H.work.tol, vals: [['heat', +c.toPrecision(4), 'kJ/kg'], ['Tb', h, 'K'], ['outside', TO, 'K']],
           traps: say(H.work, { rejected: 'That is the heat that must leave. The rest is the work.', exhaust: `The engine takes its heat in at the boiler’s temperature, not at ${f(TX)} K. Use Tb as the hot side.`, celsius: 'That used °C. The ceiling needs kelvin.', percent: 'That is the share, in %. Multiply it by the heat.', share: 'That is the share. Multiply it by the heat.', joules: 'That is in J/kg. Divide by 1,000 for kJ/kg.', coldside: 'Divide by the hot temperature: the share is 1 − Tc/Th.' }),
-          hint: `Work = heat × (1 − Tc/Th). The hot side is the boiler, ${f(h)} K; the cold side is the outside air, ${f(TO, 2)} K.`,
+          hint: `Work = heat × (1 − Tc/Th). The hot side is the boiler, ${f(h)} K; the cold side is the outside air, ${f(TO, 2)} K.`, work: `Work = ${s4(c)} × (1 − ${f(TO, 2)} ÷ ${f(h)}) = ${s4(w)} kJ/kg.`,
           good: `The boiler at ${f(h)} K wins ${f(w, 1)} kJ/kg, less than the heat it takes in, as the second law demands.`,
           next: () => { handsDone = true; draw(); const p = q('#dworkfb'); if (!whyDone) p.insertAdjacentHTML('beforeend', ' Is there a better temperature? Find the best one with the model above.'); else pass(); p.tabIndex = -1; p.focus(); } }) });
       q('.model').hidden = false; rng.value = clamp(Math.round(v / STEP) * STEP); draw(); rng.focus(); };
-    const pass = () => { P.mark('t2.design'); const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); q('.hands').after(e2); };
+    const pass = () => { P.mark('t2.design'); const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); q('.hand').after(e2); };
     q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw), bad = h => { fb.classList.add('bad'); fb.innerHTML = h; };
       fb.hidden = false; fb.classList.remove('good', 'bad');
       if (!Number.isFinite(v)) bad('Type a number first.');
