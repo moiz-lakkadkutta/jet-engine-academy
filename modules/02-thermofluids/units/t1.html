@@ -5672,10 +5672,10 @@ P.pump = `<svg class="t1p" viewBox="0 0 460 300" role="img" aria-label="A bicycl
 <g clip-path="url(#t1pin)"><rect x="110" y="131" width="60" height="137" fill="${g(3)}"/><rect class="gas" x="110" y="146" width="60" height="122"/>${mol}</g>
 <g data-at="0"><g class="pst"><rect x="136.500" y="24" width="7" height="116" fill="url(#t1pme)"/><g><rect x="110.500" y="136" width="59" height="10" rx="2" fill="url(#t1pme)"/><rect x="110" y="139.500" width="60" height="3" fill="${g(8)}"/></g>
 <rect x="96" y="17" width="88" height="8" rx="4" fill="url(#t1pmv)"/><rect x="84" y="14" width="34" height="14" rx="7" fill="url(#t1pru)" stroke="${g(45)}" stroke-width=".8"/><rect x="162" y="14" width="34" height="14" rx="7" fill="url(#t1pru)" stroke="${g(45)}" stroke-width=".8"/></g></g>
-<rect x="107" y="131" width="66" height="138" rx="4" fill="url(#t1pgl)" stroke="${g(100)}" stroke-opacity=".55" stroke-width="1.500"/><rect x="113" y="136" width="4" height="126" rx="2" fill="${g(100)}" opacity=".2"/>
+<rect x="107" y="131" width="66" height="138" rx="4" data-obj="barrel" fill="url(#t1pgl)" stroke="${g(100)}" stroke-opacity=".55" stroke-width="1.500"/><rect x="113" y="136" width="4" height="126" rx="2" fill="${g(100)}" opacity=".2"/>
 <rect x="102" y="123" width="76" height="11" rx="3" fill="url(#t1pme)"/><rect x="102" y="265" width="76" height="11" rx="3" fill="url(#t1pme)"/><path d="M84 284q2-9 18-9h76q16 0 18 9z" fill="url(#t1pmv)"/>
-<g data-at="0"><text x="24" y="44" class="k">push</text><line class="arr" x1="46" y1="56" x2="46" y2="104" stroke="var(--ink)" stroke-width="3" marker-end="url(#t1par)"/></g>
-<g data-at="1"><text x="86" y="250" text-anchor="end" class="wc">cold</text><text x="86" y="250" text-anchor="end" class="hot wh">hot</text></g>
+<g data-at="0"><text x="24" y="44" class="k" data-by="stroke">push</text><line class="arr" data-obj="stroke" x1="46" y1="56" x2="46" y2="104" stroke="var(--ink)" stroke-width="3" marker-end="url(#t1par)"/></g>
+<g data-at="1"><text x="86" y="250" text-anchor="end" class="wc" data-by="barrel">cold</text><text x="86" y="250" text-anchor="end" class="hot wh" data-by="barrel">hot</text></g>
 <g data-at="2"><text x="246" y="64" class="big">?</text><text x="280" y="59" class="k">no flame</text></g></svg>`; }
 
 /* ENGINE. ESN 011's core, cut along its axis (upper half: the passage the core air takes), not to scale. Sentence 0: the
@@ -6887,8 +6887,9 @@ const ownIds = t => { t = String(t || ''); const ids = new Set([...t.matchAll(/\
     .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))
       /* a rule that names an id holds for this copy alone: a picture's <style> reaches the whole page, and the Watch's own copy of it, hidden, would point this one at a gradient that is not drawn */
       .replace(/([^{};]+)(\{[^{}]*url\(["']?#fig-[^{}]*\})/g, (r, sel, d) => sel.split(',').map(x => '.u-fig ' + x.trim()).join(',') + d)); };
+let figKey = '';   // the size the picture was last framed at (see the resize below)
 function showFigure(svgText, label) {
-  fig.hidden = false; ws.hidden = true;
+  fig.hidden = false; ws.hidden = true; figKey = '';
   if (fig.dataset.src !== svgText) {
     fig.innerHTML = ownIds(svgText); fig.dataset.src = svgText || '';
     const svg = $('svg', fig);
@@ -6932,7 +6933,7 @@ if (D.fonts) D.fonts.ready.then(() => { const svg = $('svg', fig); if (svg && !f
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', figLoops);
 /* a resize may change the column's width and, with it, how a picture arranges itself (m1's opening picture): framed again when either
    does. The Watch's picture is the player's (player.js, DOCK) */
-let figT = 0, figKey = '';
+let figT = 0;
 addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAnimationFrame(() => { const svg = $('svg', fig); if (!svg || fig.hidden || !fig.dataset.src || !fig.clientWidth) return;
   const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; settle(svg); } }); });
 function settle(svg) {
@@ -7080,7 +7081,7 @@ function declutter(svg, zoom) {
   const rc = e => e.getBoundingClientRect(); for (let i = 1; i < groups.length; i++) { const p = groups[i - 1], g = groups[i]; if (g.t.length > 1 || p.t.length > 1 && !p.row) continue; const a = rc(p.t[p.t.length - 1]), b = rc(g.t[0]), gap = b.left - a.right, back = rc(p.t[0]).left - b.right;
     if (at(p.t[p.t.length - 1], 'y') === at(g.t[0], 'y') && Math.abs(a.bottom - b.bottom) < .25 * a.height && (gap > -1 && gap < .6 * a.height || back > -1 && back < .6 * a.height)) { p.t.push(g.t[0]); p.row = true; p.dy = 0; groups.splice(i--, 1); } }
   const move = (g, dx, dy) => g.t.forEach((t, i) => { const y = dy + (g.dy > .1 ? (i - (g.t.length - 1) / 2) * g.dy : 0); if (Math.abs(dx) < .05 && Math.abs(y) < .05) return; t.style.transform = `translate(${dx.toFixed(1)}px,${y.toFixed(1)}px)`; t.dataset.uy = '1'; });
-  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.fix = g.fly || g.t.some(t => t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });   // a label's lines spread from their middle
+  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.fix = g.fly || g.t.some(t => t.dataset.on || t.dataset.by || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });   // a label's lines spread from their middle; one tagged with its object (data-on, data-by) stays where it is drawn
   const box = e => { const r = e.getBoundingClientRect(), p = r.height * .1; return { l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; };
   const kept = $$('foreignObject > div', svg).filter(d => !d.closest('[data-at]:not(.at)')).map(d => { const r = d.getBoundingClientRect(), f = parseFloat(getComputedStyle(d).fontSize) * (r.width / (d.offsetWidth || 1)), w = Math.min(r.width, f * .62 * 7.2); return { l: r.right - w, r: r.right, t: r.top + r.height * .1, b: r.bottom - r.height * .1 }; });
   const pts = inkPoints(svg), R0 = svg.getBoundingClientRect(), F = getComputedStyle(svg).overflow === 'visible' ? svg.parentElement.getBoundingClientRect() : R0;

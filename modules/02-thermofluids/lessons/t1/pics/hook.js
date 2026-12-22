@@ -46,10 +46,10 @@ P.pump = `<svg class="t1p" viewBox="0 0 460 300" role="img" aria-label="A bicycl
 <g clip-path="url(#t1pin)"><rect x="110" y="131" width="60" height="137" fill="${g(3)}"/><rect class="gas" x="110" y="146" width="60" height="122"/>${mol}</g>
 <g data-at="0"><g class="pst"><rect x="136.500" y="24" width="7" height="116" fill="url(#t1pme)"/><g><rect x="110.500" y="136" width="59" height="10" rx="2" fill="url(#t1pme)"/><rect x="110" y="139.500" width="60" height="3" fill="${g(8)}"/></g>
 <rect x="96" y="17" width="88" height="8" rx="4" fill="url(#t1pmv)"/><rect x="84" y="14" width="34" height="14" rx="7" fill="url(#t1pru)" stroke="${g(45)}" stroke-width=".8"/><rect x="162" y="14" width="34" height="14" rx="7" fill="url(#t1pru)" stroke="${g(45)}" stroke-width=".8"/></g></g>
-<rect x="107" y="131" width="66" height="138" rx="4" fill="url(#t1pgl)" stroke="${g(100)}" stroke-opacity=".55" stroke-width="1.500"/><rect x="113" y="136" width="4" height="126" rx="2" fill="${g(100)}" opacity=".2"/>
+<rect x="107" y="131" width="66" height="138" rx="4" data-obj="barrel" fill="url(#t1pgl)" stroke="${g(100)}" stroke-opacity=".55" stroke-width="1.500"/><rect x="113" y="136" width="4" height="126" rx="2" fill="${g(100)}" opacity=".2"/>
 <rect x="102" y="123" width="76" height="11" rx="3" fill="url(#t1pme)"/><rect x="102" y="265" width="76" height="11" rx="3" fill="url(#t1pme)"/><path d="M84 284q2-9 18-9h76q16 0 18 9z" fill="url(#t1pmv)"/>
-<g data-at="0"><text x="24" y="44" class="k">push</text><line class="arr" x1="46" y1="56" x2="46" y2="104" stroke="var(--ink)" stroke-width="3" marker-end="url(#t1par)"/></g>
-<g data-at="1"><text x="86" y="250" text-anchor="end" class="wc">cold</text><text x="86" y="250" text-anchor="end" class="hot wh">hot</text></g>
+<g data-at="0"><text x="24" y="44" class="k" data-by="stroke">push</text><line class="arr" data-obj="stroke" x1="46" y1="56" x2="46" y2="104" stroke="var(--ink)" stroke-width="3" marker-end="url(#t1par)"/></g>
+<g data-at="1"><text x="86" y="250" text-anchor="end" class="wc" data-by="barrel">cold</text><text x="86" y="250" text-anchor="end" class="hot wh" data-by="barrel">hot</text></g>
 <g data-at="2"><text x="246" y="64" class="big">?</text><text x="280" y="59" class="k">no flame</text></g></svg>`; }
 
 /* ENGINE. ESN 011's core, cut along its axis (upper half: the passage the core air takes), not to scale. Sentence 0: the
