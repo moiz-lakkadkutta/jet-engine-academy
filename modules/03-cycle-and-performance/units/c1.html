@@ -6741,13 +6741,15 @@ let snap = 'half', cycleUp = true, openSnap = false, ownPic = false;
    The stage keeps its half-height picture under a full sheet, so nothing behind the sheet blinks out or redraws; between
    peek and half the picture glides to its new size. Reduced motion: at once. */
 let snapAnim = null;
+/* what the handle says; in the small strip's case the sheet is taller than half, so it says what is seen (owner, 2026-12-22) */
+const sayHandle = () => $('#u-handle').setAttribute('aria-label', `Sheet ${snap === 'half' && small() ? 'below the picture' : `at ${snap === 'peek' ? 'peek' : snap === 'half' ? 'half height' : 'full height'}`}. Press to change`);
 const root = D.documentElement;
 const stageH = h => root.style.setProperty('--u-stage-h', Math.min(h, snapPx('half')) + 'px');
 function setSnap(v, glide) {
   const cur = innerHeight - sheet.getBoundingClientRect().top, h1 = snapPx(v), move = glide && phone() && !RM() && Math.abs(h1 - cur) > 1 && sheet.animate;
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
   snap = v; if (v === 'peek') peekBar();
-  $('#u-handle').setAttribute('aria-label', `Sheet at ${v === 'peek' ? 'peek' : v === 'half' ? 'half height' : 'full height'}. Press to change`);
+  sayHandle();
   const f = move ? stageFirst() : null; stageH(h1); if (f) stagePlay(f);
   const settle = () => { sheet.dataset.snap = v; root.style.setProperty('--u-sheet-h', h1 + 'px'); };
   if (!move) { settle(); return; }
@@ -6793,7 +6795,7 @@ function fitPicture() {
   const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
 }
 if (D.fonts) D.fonts.ready.then(() => fitSheet());   // the labels' widths change with the page's fonts
-function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
+function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); sayHandle(); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
 /* the keyboard: the sheet fills what is left above it and the box being typed in stays in view; when it goes, so does this */
 let hadKb = false;
 function onRoom() {
