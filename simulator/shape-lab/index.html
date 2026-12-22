@@ -94,6 +94,8 @@ svg.i.s20{width:20px;height:20px}
 #sl-mission{margin-top:4px}
 .m-goal{margin:6px 0 0;font-size:16px;line-height:24px}
 .m-prog{margin-top:14px}
+/* the short word keeps its place; its 44 px target reaches into the gap beside it */
+#sl-hint{padding:0 8px;margin:0 -8px}
 .m-prog-text{font-family:var(--f-mono);font-size:14px;line-height:20px;color:var(--ink-2)}
 .m-bar{margin-top:8px;height:4px;border-radius:2px;background:var(--line);overflow:hidden;max-width:360px}
 .m-bar i{display:block;height:100%;background:var(--ink);width:0;transition:width var(--t-med) var(--ease-out)}
@@ -151,6 +153,7 @@ svg.i.s20{width:20px;height:20px}
 #sl-why{position:absolute;right:0;top:-150px}
 #sl-app[data-layout="sheet"] #sl-warn{position:absolute;right:0;bottom:calc(100% + 0px)}
 #sl-app[data-layout="sheet"].has-warn #sl-strip-wrap{margin-right:52px}
+#sl-app[data-layout="sheet"].has-warn.warn-wide #sl-strip-wrap{margin-right:62px}
 #sl-app[data-layout="sheet"] #sl-why{top:auto;right:auto;left:0;bottom:100%;margin-bottom:68px}
 .why{color:var(--accent-text);font-weight:500;font-size:14px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 .why:hover{text-decoration:underline}
@@ -171,7 +174,7 @@ svg.i.s20{width:20px;height:20px}
 .seg button{flex:1;height:var(--ctl-h);border-radius:9px;font-size:14px;font-weight:500;color:var(--s-ink-2);white-space:nowrap;padding:0 8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .seg button[aria-checked="true"],.seg button[aria-selected="true"]{background:var(--surface);color:var(--s-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .seg button:disabled{opacity:.45;cursor:default}
-#sl-part button{flex:1 1 auto;padding:0 6px}
+#sl-part button{flex:1 1 auto;padding:0 6px;min-width:var(--ctl-h)}
 .menu-btn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--s-line);font-size:14px;font-weight:500;white-space:nowrap;color:var(--s-ink)}
 .menu-btn:hover{background:var(--tile)}
 #sl-sheet-tabs{display:none}
@@ -181,6 +184,8 @@ svg.i.s20{width:20px;height:20px}
 .store-note p{margin:0;flex:1}
 .store-note button{flex:none;width:var(--ctl-h);height:var(--ctl-h);display:grid;place-items:center;border-radius:10px;color:var(--s-ink-3)}
 .store-note button:hover{color:var(--s-ink)}
+#sl-app[data-layout="sheet"] #sl-store-note:not([hidden]){order:1;flex:none;margin:0 12px 8px;position:relative;z-index:2}
+#sl-app[data-layout="sheet"] #sl-dock:has(#sl-store-note:not([hidden])) .grabber{margin-bottom:-24px}
 #sl-controls{padding:0 16px 8px}
 .cgroup-h{display:flex;align-items:center;justify-content:space-between;margin:14px 0 2px;font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--s-ink-2);min-height:28px}
 .row{padding:8px 0 6px;border-radius:12px;position:relative}
