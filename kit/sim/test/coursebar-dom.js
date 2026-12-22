@@ -51,7 +51,7 @@ function mountBar({ href, page = 'lab', storage } = {}) {
   Object.defineProperty(doc, 'activeElement', { get: () => doc.body });
   const u = new URL(href), events = [];
   const win = { document: doc, localStorage: st, location: { href: u.href, hash: u.hash, hostname: u.hostname, protocol: u.protocol, pathname: u.pathname, search: u.search },
-    URL, TextEncoder, TextDecoder, console, events, dispatchEvent: e => { events.push(e); return true; } };
+    URL, TextEncoder, TextDecoder, btoa, atob, console, events, dispatchEvent: e => { events.push(e); return true; } };
   win.CustomEvent = class { constructor(type, o) { this.type = type; this.detail = o && o.detail; } };
   win.window = win; win.globalThis = win;
   const ctx = vm.createContext(win);

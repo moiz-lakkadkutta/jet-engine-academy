@@ -20,6 +20,11 @@
      v1          version (a newer one is refused with a message; nothing changes)
      <K><hex>    one tree module key K (JetConcepts) with a bitmask of its concepts in tree order (bit 0 = first)
      E1          the finale line (jet-story-own-engine) is signed
+   The pasted code may be version 2:  v2.F1fff.T3.E1.p<check><practice>
+     p<check>    8 hex digits, the fingerprint of all the text before p plus the practice text: a code cut short or
+                 changed on the way is refused whole
+     <practice>  base64url of JSON { s: skill records, d: done flags, u: simulator tasks } (packPractice)
+   Only a code the learner pastes can be v2 (applyCode). Links stay v1: they never carry or change practice.
    Parsing is data only, at most 8 KB, keys whitelisted against JetConcepts, merged into null-prototype objects,
    and __proto__ / constructor / prototype are refused. A crafted link can only add learned concepts.
 
@@ -55,6 +60,7 @@
   const LIMIT = 8192;                       // bytes of #jp= text (and of a pasted code) parsed at most
   const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
   const VERSION = 1;
+  const FULL_LIMIT = 65536;                 // characters of a pasted v2 code (concepts and practice) read at most
 
   /* ---------------------------------------------------------------- concepts (whitelist) */
   const MODULE = Object.create(null);       // key -> [ids]
@@ -273,6 +279,83 @@
     return (h >>> 0).toString(16).padStart(8, '0') + '-' + s.length.toString(36);
   }
 
+  /* ---------------------------------------------------------------- the full code (v2): concepts and lesson practice */
+  /* short names for the fields practice.js writes; a field not listed travels under its own name */
+  const FIELD = Object.freeze({ stage: 'a', streak: 'b', mastered: 'c', box: 'd', due: 'e', right: 'f', tries: 'g', counted: 'h', clean: 'i', guided: 'j', last: 'k', recheck: 'l', seen: 'm', owed: 'n', cleanK: 'o', missV: 'p', recent: 'q' });
+  const FIELD_NAME = Object.freeze(Object.keys(FIELD).reduce((o, k) => { o[FIELD[k]] = k; return o; }, Object.create(null)));
+  /* what the player can draw and count with: whole numbers in range, and lists where it expects lists */
+  const RANGE = Object.freeze({ stage: [0, 2], streak: [0, 3], box: [-1, 20], due: [0, 8.64e15], right: [0, 1e6], tries: [0, 1e6], counted: [0, 1e6], clean: [0, 1e6], guided: [0, 1e6] });
+  const LISTS = new Set(['seen', 'owed', 'cleanK', 'missV', 'recent']);
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  const scalar = v => v === null || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 400);
+  const list = v => Array.isArray(v) && v.length <= 100 && v.every(scalar);
+  function goodField(k, v) {
+    if (RANGE[k]) return (Number.isInteger(v) || (k === 'due' && Number.isFinite(v))) && v >= RANGE[k][0] && v <= RANGE[k][1];
+    if (LISTS.has(k)) return list(v);
+    return k === 'mastered' ? typeof v === 'boolean' : scalar(v) || list(v);
+  }
+  const toText = o => { let b = ''; new TextEncoder().encode(JSON.stringify(o)).forEach(c => { b += String.fromCharCode(c); }); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const fromText = t => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+  const check = text => fingerprint(text).slice(0, 8);
+
+  /* { skills, done, tasks } -> the practice text, '' when there is none. unit is left out: the reader works it out. */
+  function packPractice(p) {
+    const s = {}, u = {}, d = Object.keys(p.done);
+    for (const id of Object.keys(p.skills)) {
+      const r = p.skills[id], out = {};
+      for (const k of Object.keys(r)) if (k !== 'unit' && !FORBIDDEN.has(k) && goodField(k, r[k])) out[FIELD[k] || k] = r[k];
+      s[id] = out;
+    }
+    for (const k of Object.keys(p.tasks)) u[k] = [p.tasks[k].at, p.tasks[k].from];
+    return Object.keys(s).length || d.length || Object.keys(u).length ? toText({ s, d, u }) : '';
+  }
+  /* the practice text -> { skills, done, tasks }, or null when any part of it is not what packPractice writes */
+  function unpackPractice(text) {
+    let j;
+    try { j = fromText(text); } catch (e) { return null; }
+    if (!isObj(j)) return null;
+    const s = j.s === undefined ? {} : j.s, d = j.d === undefined ? [] : j.d, u = j.u === undefined ? {} : j.u;
+    if (!isObj(s) || !Array.isArray(d) || !isObj(u)) return null;
+    const out = { skills: Object.create(null), done: Object.create(null), tasks: Object.create(null) };
+    for (const id of Object.keys(s)) {
+      if (!SKILL_RE.test(id) || !isObj(s[id])) return null;
+      const r = {};
+      for (const k of Object.keys(s[id])) {
+        const name = FIELD_NAME[k] || k;
+        if (FORBIDDEN.has(name) || !/^[A-Za-z][A-Za-z0-9]{0,31}$/.test(name) || !goodField(name, s[id][k])) return null;
+        r[name] = s[id][k];
+      }
+      const to = SKILL_RENAMES[id] || id;
+      r.unit = unitOfSkill(to);
+      out.skills[to] = r;
+    }
+    for (const k of d) { if (typeof k !== 'string' || !DONE_RE.test(k)) return null; out.done[k] = true; }
+    for (const k of Object.keys(u)) {
+      const v = u[k];
+      if (!UNIT_RE.test(k) || !Array.isArray(v) || !DATE_RE.test(v[0])) return null;
+      out.tasks[k] = { at: v[0], from: typeof v[1] === 'string' && BY_ID[v[1]] ? v[1] : null };
+    }
+    return out;
+  }
+  function encodeFull(learned, ownEngine, practice) {
+    const v1 = encode(learned, ownEngine), body = packPractice(practice);
+    if (!body) return v1;
+    const head = 'v2.' + (v1 ? v1.slice(3) + '.' : '');
+    return head + 'p' + check(head + body) + body;
+  }
+  /* a pasted v2 code -> { ok, ids, ownEngine, practice } or { ok: false, error } */
+  function parseFull(text) {
+    const bad = error => ({ ok: false, error });
+    if (text.length > FULL_LIMIT) return bad('The progress code is too long (over 64 KB).');
+    const m = /^(v2\.(?:[A-Z][0-9a-f]{1,4}\.)*)p([0-9a-f]{8})([A-Za-z0-9_-]+)$/.exec(text);
+    if (!m || check(m[1] + m[3]) !== m[2]) return bad('The progress code is incomplete or changed. Copy all of it again.');
+    const concepts = m[1].slice(3, -1), p = concepts ? parse('v1.' + concepts) : { ok: true, ids: [], ownEngine: false };
+    if (!p.ok) return p;
+    const practice = unpackPractice(m[3]);
+    return practice ? { ok: true, ids: p.ids, ownEngine: p.ownEngine, practice } : bad('The progress code has a practice part it cannot read.');
+  }
+
   /* ---------------------------------------------------------------- an instance: storage, merge, links */
   function create(opts) {
     const o = opts || {};
@@ -319,13 +402,22 @@
       if (p.ownEngine && !ownEngine()) { store.set(KEYS.ownEngine, '1'); eng = true; }
       return { added: add.length, ownEngine: eng };
     }
+    /* a pasted code, v1 or v2. added: concepts; practice: skills whose record came from the code; steps: done flags
+       and simulator tasks added; saved: false when this browser could not store it (it lasts for this page only) */
     function applyCode(text) {
-      const p = readCode(text);
+      const t = typeof text === 'string' ? text.trim() : '';
+      const p = /^v2\./.test(t) ? parseFull(t.replace(/\s+/g, '')) : readCode(text);   // mail apps break long lines
       if (!p.ok) return { ok: false, added: 0, error: p.error };
-      const r = merge(p);
-      return { ok: true, added: r.added, ownEngine: r.ownEngine };
+      const r = merge(p), q = p.practice ? mergePractice(p.practice) : { practice: 0, steps: 0 };
+      return { ok: true, added: r.added, ownEngine: r.ownEngine, practice: q.practice, steps: q.steps, saved: store.ok };
     }
+    /* code: concepts and the finale, short, for links (#jp=). fullCode: practice too, for copy and paste. */
     const code = () => encode(learned(), ownEngine());
+    function fullCode() {
+      migrate();
+      const st = skillState();
+      return encodeFull(learned(), ownEngine(), { skills: st.skills, done: st.done, tasks: completions() });
+    }
 
     /* the engine deck travels as opaque text; kit/sim/deck.js decodes and checks it. A link's deck wins over the
        stored one, which is kept as the previous engine. */
@@ -586,6 +678,26 @@
          keeps it in memory but it will not outlast the page. With storage off altogether, memory is the store: true. */
       return wrote || !store.readable;
     }
+    /* a pasted code's practice joins this browser's. Per skill: a skill ever mastered (box 0 or more, also after it
+       faded in review) beats one never mastered; then more answers win; on a tie this browser's record stays. Done
+       flags are a union, and a simulator task keeps its earlier date. */
+    function mergePractice(p) {
+      migrate();
+      const cur = readSkills();
+      if (!cur.ok) quarantine(KEYS.skills, cur.raw);
+      const st = cur.ok ? cur.state : blank(), ever = r => (r.mastered === true || r.box >= 0 ? 1 : 0);
+      let practice = 0, flags = 0, tasks = 0;
+      for (const id of Object.keys(p.skills)) {
+        const r = p.skills[id], have = st.skills[id];
+        if (!have || ever(r) > ever(have) || (ever(r) === ever(have) && (r.tries || 0) > (have.tries || 0))) { st.skills[id] = r; practice++; }
+      }
+      for (const k of Object.keys(p.done)) if (!st.done[k]) { st.done[k] = true; flags++; }
+      if (practice || flags) store.set(KEYS.skills, JSON.stringify(plain(st, cur.ok ? cur.junk : null)));
+      const done = completions();
+      for (const k of Object.keys(p.tasks)) if (!done[k] || p.tasks[k].at < done[k].at) { done[k] = p.tasks[k]; tasks++; }
+      if (tasks) store.set(KEYS.done, JSON.stringify(done));
+      return { practice, steps: flags + tasks };
+    }
     const skillState = () => { const r = readState(store.get(KEYS.skills)); return r.ok ? r.state : blank(); };
 
     /* one unit: { unit, title, concept, minutes, state: 'not-started' | 'in-progress' | 'done', mastered, of, due, nextDue } (null for an unknown unit).
@@ -631,7 +743,7 @@
     }
 
     return {
-      store, learned, ownEngine, merge, completions, completed, complete, applyCode, code, takeDeck, deck, arrive,
+      store, learned, ownEngine, merge, completions, completed, complete, applyCode, code, fullCode, takeDeck, deck, arrive,
       get arrival() { return arrival; },
       mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct,
       migrate, unitStatus, reviewQueue, unitHref, reviewHref, skills: Object.freeze({ load: skillsLoad, save: skillsSave })

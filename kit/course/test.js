@@ -411,6 +411,109 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     T.ok('unitHref: unknown unit is null', c.unitHref('zz', 'hub') === null); }
 }
 
+/* ---------------------------------------------------------------- the full progress code (v2): concepts and lesson practice */
+{
+  const NOW = Date.UTC(2026, 11, 22), DAY = 864e5, K = J.KEYS;
+  const mk = (s, o) => J.create(Object.assign({ storage: s, location: { hash: '', protocol: 'https:', hostname: 'moiz-lakkadkutta.github.io' }, now: () => NOW, console: { warn() {} } }, o || {}));
+  const skillsIn = s => JSON.parse(s.getItem(K.skills) || '{"skills":{},"done":{}}');
+  const rec = o => Object.assign({ stage: 1, streak: 0, mastered: false, box: -1, due: 0, right: 1, tries: 2 }, o);
+  const full = { stage: 2, streak: 3, mastered: true, box: 1, due: NOW + 3 * DAY + 123, right: 7, tries: 9, counted: 8, clean: 6, guided: 1, last: 'held', recheck: null, seen: ['β₂', 'work'], owed: [], cleanK: ['β₂', 'work'], missV: ['a|1'], recent: ['b"2'], w0: 'x', unit: 'm1' };
+  const UNIT = 'modules/05-turbomachinery/units/m1.html';
+  const from = (skills, done, more) => new Mem(Object.assign({ [K.skills]: JSON.stringify({ v: 1, skills, done: done || {} }) }, more || {}));
+  const codeOf = (skills, done, more) => mk(from(skills, done, more)).fullCode();
+  /* a well-formed v2 code around any payload: what a crafted code could carry */
+  const craft = (payload, head) => { const h = (head || 'v2') + '.', b = Buffer.from(typeof payload === 'string' ? payload : JSON.stringify(payload)).toString('base64url'); return h + 'p' + J.fingerprint(h + b).slice(0, 8) + b; };
+
+  T.ok('full code: no practice stays a v1 code', mk(new Mem({ 'jet-tree-learned': '["f1"]' })).fullCode() === 'v1.F1');
+  T.ok('full code: nothing at all is the empty string', mk(new Mem()).fullCode() === '');
+  const src = from({ 'm1.euler': full }, { 'm1.watch': true }, { 'jet-tree-learned': '["t1","t3"]', 'jet-story-own-engine': '1', [K.done]: JSON.stringify({ [UNIT]: { at: '2026-12-20', from: 'lab' } }) });
+  const code = mk(src).fullCode();
+  T.ok('full code: v2, the concepts readable, one line of link-safe characters', /^v2\.T5\.E1\.p[0-9a-f]{8}[A-Za-z0-9_-]+$/.test(code), code);
+  T.ok('links keep the short v1 code', mk(src).code() === 'v1.T5.E1' && mk(src).fragment() === '#jp=v1.T5.E1');
+  { const s = new Mem(), c = mk(s), r = c.applyCode(code);
+    T.ok('v2 on a new browser: concepts, finale and practice are added', r.ok && r.added === 2 && r.ownEngine === true && r.practice === 1 && r.steps === 2, r);
+    T.ok('v2 round trip: every field of a skill record arrives unchanged', JSON.stringify(Object.entries(skillsIn(s).skills['m1.euler'] || {}).sort()) === JSON.stringify(Object.entries(full).sort()), skillsIn(s));
+    T.ok('v2 round trip: a practice done flag', skillsIn(s).done['m1.watch'] === true);
+    T.ok('v2 round trip: a simulator task keeps its date and simulator', JSON.stringify(c.completed(UNIT)) === '{"at":"2026-12-20","from":"lab"}');
+    const again = c.applyCode(code);
+    T.ok('v2 twice: nothing new the second time', again.ok && again.added === 0 && again.practice === 0 && again.steps === 0 && again.ownEngine === false, again);
+    T.ok('the new browser gives the same code back', c.fullCode() === code); }
+  T.ok('v2: spaces and line breaks a mail app put in are ignored', mk(new Mem()).applyCode('  ' + code.replace(/(.{40})/g, '$1\r\n ')).practice === 1);
+  { const old = new Mem({ [K.practice]: JSON.stringify({ skills: { 'm1.tri': rec({}) }, done: {} }) });
+    T.ok('full code: practice still in the prototype store is included', mk(new Mem()).applyCode(mk(old).fullCode()).practice === 1); }
+
+  /* merge: pasting never loses progress */
+  const mergeOf = (here, there) => { const s = from({ 'm1.euler': rec(here) }), r = mk(s).applyCode(codeOf({ 'm1.euler': rec(there) })); return { r, k: skillsIn(s).skills['m1.euler'] }; };
+  { const m = mergeOf({ tries: 5 }, { tries: 9 }); T.ok('v2 merge: the record with more answers wins', m.k.tries === 9 && m.r.practice === 1); }
+  { const m = mergeOf({ tries: 9 }, { tries: 5 }); T.ok('v2 merge: a record with fewer answers changes nothing', m.k.tries === 9 && m.r.practice === 0); }
+  { const m = mergeOf({ tries: 5, stage: 2 }, { tries: 5, stage: 1 }); T.ok('v2 merge: on a tie this browser\'s record stays', m.k.stage === 2 && m.r.practice === 0); }
+  const won = { stage: 2, streak: 3, mastered: true, box: 0, due: NOW + DAY };
+  { const m = mergeOf(Object.assign({ tries: 4 }, won), { tries: 12 }); T.ok('v2 merge: a mastered skill is not undone by a longer unmastered one', m.k.mastered === true && m.k.tries === 4); }
+  { const m = mergeOf({ tries: 12 }, Object.assign({ tries: 4 }, won)); T.ok('v2 merge: mastery arrives even with fewer answers', m.k.mastered === true && m.r.practice === 1); }
+  { const m = mergeOf(Object.assign({ tries: 4 }, won), { tries: 6, box: 0 }); T.ok('v2 merge: a skill that faded in a later review arrives as faded', m.k.mastered === false && m.k.box === 0 && m.k.tries === 6); }
+  { const s = from({ 'm1.tri': rec({}) }, { 'm1.check': true }); mk(s).applyCode(code); const n = skillsIn(s);
+    T.ok('v2 merge: skills and flags only this browser has stay', !!n.skills['m1.tri'] && !!n.skills['m1.euler'] && n.done['m1.check'] && n.done['m1.watch']); }
+  { const s = new Mem({ [K.done]: JSON.stringify({ [UNIT]: { at: '2026-12-01', from: 'lab' } }) }), c = mk(s); c.applyCode(code);
+    T.ok('v2 merge: the first completion date of a simulator task stays', c.completed(UNIT).at === '2026-12-01'); }
+  { const s = new Mem({ [K.skills]: '{broken' }); mk(s).applyCode(code);
+    T.ok('v2 onto a corrupt store: its text is kept in quarantine and the practice arrives', !!skillsIn(s).skills['m1.euler'] && (s.getItem(K.quarantine) || '').includes('{broken')); }
+  { const s = from({ 'zz.new': rec({}) }), t = new Mem(); mk(t).applyCode(mk(s).fullCode());
+    T.ok('v2: a skill of a unit this page does not know yet is kept', skillsIn(t).skills['zz.new'] && skillsIn(t).skills['zz.new'].unit === null); }
+  { const s = new Mem(), c = mk(s); s.setItem = () => { throw new Error('QuotaExceededError'); };
+    T.ok('v2: a browser that cannot save says so', c.applyCode(code).saved === false && mk(new Mem()).applyCode(code).saved === true); }
+
+  /* damage and crafted codes: one named error, and nothing changes */
+  const no = (label, text, re) => { const s = new Mem(), r = mk(s).applyCode(text); T.ok('v2 rejects ' + label, r.ok === false && re.test(r.error) && Object.keys(s.m).filter(k => k !== 'jet-course-probe').length === 0, r); };
+  no('a code cut short', code.slice(0, -9), /incomplete or changed/);
+  no('one changed character', code.slice(0, -5) + (code.slice(-5, -4) === 'A' ? 'B' : 'A') + code.slice(-4), /incomplete or changed/);
+  no('a changed concept part', code.replace('T5', 'T7'), /incomplete or changed/);
+  no('a code cut before its practice part', 'v2.T5', /incomplete or changed/);
+  no('a code over 64 KB', 'v2.p' + 'a'.repeat(70000), /64 KB/);
+  no('a payload that is not JSON', craft('{nope'), /cannot read/);
+  no('a payload that is a list', craft([]), /cannot read/);
+  no('an unknown chapter', craft({ s: {} }, 'v2.Z1'), /does not have \(Z\)/);
+  no('a streak the page cannot draw', craft({ s: { 'm1.euler': rec({ streak: 1e9 }) } }), /cannot read/);
+  no('a negative count', craft({ s: { 'm1.euler': rec({ tries: -1 }) } }), /cannot read/);
+  no('text where a number belongs', craft({ s: { 'm1.euler': rec({ clean: '<img src=x>' }) } }), /cannot read/);
+  no('text where a list belongs', craft({ s: { 'm1.euler': rec({ seen: 'x' }) } }), /cannot read/);
+  no('an object inside a record', craft({ s: { 'm1.euler': rec({ w0: { a: 1 } }) } }), /cannot read/);
+  no('a bad skill id', craft({ s: { '<b>': rec({}) } }), /cannot read/);
+  no('__proto__ as a skill', craft('{"s":{"__proto__":{"tries":1}}}'), /cannot read/);
+  no('__proto__ in a record', craft('{"s":{"m1.euler":{"tries":1,"__proto__":{"x":1}}}}'), /cannot read/);
+  no('a bad done key', craft({ s: {}, d: ['<b>'] }), /cannot read/);
+  no('a bad simulator task', craft({ s: {}, u: { '../x': ['2026-12-20', 'lab'] } }), /cannot read/);
+  { const s = new Mem(), r = mk(s).arrive('#jp=' + code);
+    T.ok('a link cannot carry practice: #jp= takes v1 only', /newer version/.test(r.error) && s.getItem(K.skills) === null); }
+
+  /* size: every skill of today, with long records, stays easy to paste */
+  { const sk = {}; J.units().forEach(u => J.UNITS[u].skills.concat(J.UNITS[u].deep).forEach(id => { sk[id] = full; }));
+    const n = codeOf(sk).length; T.ok('full code: every skill of the course under half the limit', n < 32768, n); }
+}
+
+/* ---------------------------------------------------------------- the dialog copies and pastes the full code */
+{
+  const { mountBar, memStorage } = require('../sim/test/coursebar-dom.js');
+  const URL0 = 'https://moiz-lakkadkutta.github.io/jet-engine-academy/index.html';
+  const open = st => { const m = mountBar({ href: URL0, page: 'hub', storage: st }); m.win.JetCourseBar.openProgressCode(); const d = m.doc.querySelector('.jcb-dialog'); return { m, d, field: n => d.querySelectorAll('input')[n], button: t => d.querySelectorAll('button').find(b => b.textContent === t), says: () => d.querySelectorAll('.jcb-msg').slice(-1)[0].textContent }; };
+  const paste = (o, text) => { o.d.querySelector('[aria-label="Paste a progress code"]').value = text; o.button('Add progress').listeners.click[0](); return o.says(); };
+  const one = { stage: 1, streak: 0, mastered: false, box: -1, due: 0, right: 1, tries: 2 };
+  const src = memStorage({ [J.KEYS.skills]: JSON.stringify({ v: 1, skills: { 'm1.euler': one, 'm1.tri': one }, done: { 'm1.watch': true } }) });
+  const a = open(src), code = a.d.querySelector('[aria-label="Your progress code"]').getAttribute('value');
+  T.ok('dialog: practice alone gives a code to copy', /^v2\.p/.test(code), code);
+  const st = memStorage(), b = open(st);
+  const msg = paste(b, code);
+  T.ok('dialog: says what practice was added', msg === 'Added practice for 2 skills and 1 completed step.', msg);
+  T.ok('dialog: the page is told, so the hub draws the new progress', b.m.win.events.some(e => e.type === 'jet:progress'));
+  T.ok('dialog: the same code again is nothing new', paste(b, code) === 'Nothing new: this browser already has all of it.', b.says());
+  T.ok('dialog: a v1 code still reads as before', paste(b, 'v1.F3') === 'Added 2 concepts.', b.says());
+  const mixed = memStorage({ [J.KEYS.learned]: '["f1"]', [J.KEYS.skills]: JSON.stringify({ v: 1, skills: { 'm1.euler': one }, done: {} }) });
+  const both = paste(open(memStorage()), open(mixed).d.querySelector('[aria-label="Your progress code"]').getAttribute('value'));
+  T.ok('dialog: concepts and practice in one line', both === 'Added 1 concept and practice for 1 skill.', both);
+  const full = memStorage(); full.setItem = () => { throw new Error('QuotaExceededError'); };
+  const lost = paste(open(full), code);
+  T.ok('dialog: a browser that cannot save says so', /cannot save/.test(lost), lost);
+}
+
 const r = T.done(false);
 r.fail.forEach(x => console.log('FAIL  ' + x));
 console.log(`JetCourse: ${r.passed} passed, ${r.failed} failed`);
