@@ -4339,7 +4339,7 @@ S['t1.dT'] = {
     return { ctx, givens: [['work', w, 'kJ/kg'], ['in', Tin, u], ['cp', c, 'J/(kg·K)']],
       steps: [{ label: 'Rise', show: `ΔT = w ÷ cp = ${sig(w)} × 1,000 J/kJ ÷ ${sig(c, 5)} J/(kg·K)`, v: dT, unit: 'K', tol: tc(dT), traps: [[w / c, 'Convert the work to J/kg first (× 1,000).'], ...(gas ? [] : [[w, CP1]])] },
               { label: 'Exit temperature', show: `${sig(Tin)} ${u} + ${sig(dT)} K`, v: Tout, unit: u, tol: tc(Tout), ...(gas ? {} : { traps: [[Tin + w, 'That adds the work’s number, as if cp were 1. Add the rise from the box above.']] }) }],
-      ask: 'Exit temperature', ans: Tout, unit: u, tol: rel(Tout, 0.0015), traps,
+      ask: 'Exit temperature', ans: Tout, unit: u, tol: rel(Tout, k === 'turbo' ? 0.0025 : 0.0015), traps,   // turbo: room for a rise kept to 4 figures; the cp = 1 slip is 0.4 % off
       hints: ['First law, no heat: w = cp × ΔT, so ΔT = w ÷ cp.', 'Use the work in J/kg. Then add the rise to the inlet temperature (a rise in K is the same in °C).'],
       sense: core ? 'About 1 K of rise for each kJ/kg of work: an airliner’s core compressor delivers air at roughly 750 to 970 K.' : gas ? 'Natural gas has about twice air’s cp, so the same work warms it about half as much.' : 'A hard-working turbocharger’s air reaches about 170 to 280 °C, which is why engines have intercoolers.' };
   }
@@ -4412,7 +4412,7 @@ S['t1.sfee'] = {
     return { ctx: `Hot gas enters a turbine at ${sig(Tin)} K. The turbine takes ${sig(w)} kJ of work out of each kilogram, with no heat loss. For the hot gas, cp = ${sig(CPH)} J/(kg·K). Exit temperature, in K?`,
       givens: [['in', Tin, 'K'], ['work out', w, 'kJ/kg'], ['cp (hot gas)', CPH, 'J/(kg·K)']],
       steps: [{ label: 'Temperature fall', show: `ΔT = ${sig(w)} × 1,000 ÷ ${sig(CPH)}`, v: w * 1000 / CPH, unit: 'K', traps: [[w, 'You used cp = 1 kJ/(kg·K). Hot gas has the larger cp given.'], [w * 1000 / cp, 'That used cold air’s cp. Use the hot-gas cp given.']] }, { label: 'Exit', show: `${sig(Tin)} − ${sig(w * 1000 / CPH)}`, v: Tout, unit: 'K' }],
-      ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.003),
+      ask: 'Exit temperature', ans: Tout, unit: 'K', tol: rel(Tout, 0.008),   // room for a fall rounded to 3 figures; the nearest slip (cp = 1) is over 2 % off
       traps: [[Tin + w * 1000 / CPH, 'Work leaves the gas in a turbine: the temperature falls.'], [Tin - w * 1000 / cp, 'That used cold air’s cp. Hot combustion gas has the larger cp given.'], [w * 1000 / CPH, 'That is the temperature fall. Subtract it from the inlet temperature.']],
       hints: ['A turbine is a compressor run backwards: work comes out, so h₂ = h₁ − w.', 'ΔT = w ÷ cp with the hot-gas cp, then subtract.'], sense: 'Each turbine takes a few hundred kelvin out of the gas: that fall in temperature is the shaft’s work.' };
   }
@@ -4458,6 +4458,9 @@ S['t1.derive'] = {
     ], o);
   }
 };
+
+/* where rounding on the way costs marks, the problem says so before the first answer (owner's wording, 2026-12-22) */
+for (const id of ['t1.work', 't1.dT', 't1.power', 't1.sfee']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
 
 K.add(S);
 /* the problem's machine for a unit page's stage (practice.js skill.stage; drawn in pics/do.js), read from the problem's own words */
