@@ -108,7 +108,7 @@ S['t1.power'] = {
       return { ctx: `A test-cell air heater delivers ${sig(P)} kW to a steady flow of air and warms it by ${sig(dT)} K. No work is done on the air. What mass flow of air is it heating? ${cpTxt}.`,
         givens: [['heat input', P, 'kW'], ['rise ΔT', dT, 'K'], ['cp', cp, 'J/(kg·K)']],
         steps: [{ label: 'Per kg', show: `cp × ΔT = ${sig(cp, 5)} × ${sig(dT)}`, v: cp * dT, unit: 'J/kg', tol: tc(cp * dT), traps: [[1000 * dT, CP1]] }, { label: 'Mass flow', show: `ṁ = ${sig(P)} × 1,000 W ÷ ${sig(cp * dT)} J/kg`, v: m, unit: 'kg/s', tol: tc(m) }],
-        ask: 'Mass flow ṁ', ans: m, unit: 'kg/s', tol: rel(m, 0.002),
+        ask: 'Mass flow ṁ', ans: m, unit: 'kg/s', tol: tc(m),
         traps: [[P / dT, CP1], [P / (cp * dT), 'The heat input was in kW: × 1,000 for watts.'], [P * 1000 * cp * dT, 'Divide the power by cp × ΔT, do not multiply.'], [P * 1000 / (CV * dT), 'That used cv. Flowing air takes cp.']],
         hints: ['Heat in = ṁ × cp × ΔT, the same first law as for work.', 'ṁ = P ÷ (cp × ΔT), with P in watts.'], sense: 'Each kilogram per second warmed by 100 K takes about 100 kW.' };
     }
@@ -125,7 +125,7 @@ S['t1.power'] = {
     const dT = Tout - Tin, Pw = m * cp * dT, div = unitP === 'MW' ? 1e6 : 1e3, ans = Pw / div, u = inC ? '°C' : 'K';
     return { ctx, givens: [['mass flow ṁ', m, 'kg/s'], ['in', Tin, u], ['out', Tout, u], ['cp', cp, 'J/(kg·K)']],
       steps: [{ label: 'Rise', show: `ΔT = ${sig(Tout)} − ${sig(Tin)}`, v: dT, unit: 'K' }, { label: 'Power', show: `P = ṁ × cp × ΔT = ${sig(m)} × ${sig(cp, 5)} × ${sig(dT)} ÷ ${unitP === 'MW' ? '10⁶ W/MW' : '1,000 W/kW'}`, v: ans, unit: unitP, tol: tc(ans) }],
-      ask: 'Power P', ans, unit: unitP, tol: rel(ans, 0.002),
+      ask: 'Power P', ans, unit: unitP, tol: tc(ans),
       traps: [[m * dT / (div / 1000), CP1], [ans * 1000, unitP === 'MW' ? 'That is in kW. Divide by 1,000 for MW.' : 'That is in W. Divide by 1,000 for kW.'], ...(unitP === 'MW' ? [[ans * 1e6, 'That is in W. Divide by 10⁶ for MW.']] : []), [m * cp * (Tout + (inC ? K0 : 0)) / div, 'That used the exit temperature alone. Power goes with the rise, out minus in.'], [m * CV * dT / div, 'That used cv. Flowing air takes cp.'], [cp * dT / div, 'That is the work for one kilogram. Multiply by the mass flow.']],
       hints: ['Power = mass flow × work per kilogram = ṁ × cp × ΔT.', `kg/s × J/(kg·K) × K = W. Then convert to ${unitP}.`], sense };
   }
@@ -217,6 +217,14 @@ S['t1.derive'] = {
 for (const id of ['t1.work', 't1.dT', 't1.power', 't1.sfee']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
 
 K.add(S);
+/* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the
+   problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
+   a free note and a named slip always come first. */
+const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
+const soft = (vs, ans, tol) => [...new Set(vs.flatMap(v => [v, f(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
+/* only where it helps: in t1.work, t1.dT, t1.power and the other t1.sfee types a rounded value is right, or a slip fits it too */
+const WAYS = { 't1.sfee:0': ([T, d, c]) => [Math.sqrt(2 * f(c * d)), Math.sqrt(f(2 * c * d)), Math.sqrt(2000 * (f(c * T / 1000) - f(c * (T - d) / 1000))), f(Math.sqrt(2 * c)) * Math.sqrt(d)] };
+for (const id of new Set(Object.keys(WAYS).map(v => v.split(':')[0]))) { const s = window.JetSkills[id], gen = s.gen; s.gen = (r, o) => { const p = gen(r, o), way = WAYS[p.variant] || WAYS[id]; if (way) p.traps = [...p.traps, ...soft(way(p.givens.map(g => g[1]), p), p.ans, p.tol)]; return p; }; }
 /* the problem's machine for a unit page's stage (practice.js skill.stage; drawn in pics/do.js), read from the problem's own words */
 const machine = P => { const c = P.ctx; return /nozzle/i.test(c) ? 'noz' : /heater|dryer/i.test(c) ? 'heat' : /enters a turbine|^A turbine/i.test(c) ? 'turb' : /casing loses|cooled compressor/i.test(c) ? 'cooled' : 'comp'; };
 for (const id of Object.keys(S)) if (/^t1\./.test(id)) S[id].stage = P => (window.T1P && window.T1P.flowPic ? window.T1P.flowPic(machine(P)) : '');
