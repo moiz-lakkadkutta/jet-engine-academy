@@ -49,6 +49,9 @@
   ],
   "units_about": "Unit pages: one self-contained page per lesson unit (kit/DESIGN.md §13), built by tools/build-units.mjs from src (the unit folder) into out. hash: sources (every file in src), out (the built page) and deps (every file outside src the build inlines), recorded with node tools/page-hash.mjs <out>.",
   "units": [
-    { "unit": "m1", "src": "modules/05-turbomachinery/lessons/m1", "out": "modules/05-turbomachinery/units/m1.html", "hash": {"sources": "f535a3491e29dd31bb39e2eb007b2091992ef4ed5e6a00d39af74a8334e8a59d", "out": "0f3574140f3e13572bfda612b1dadaf8c3bce9c1797ea6c56cee848666412bcf", "deps": "c81d70e61fd82701590f419f5d164d1c0b5417b1427bf3be7b398b6a9752e244"} }
+    { "unit": "f1", "src": "modules/00-foundations/lessons/f1", "out": "modules/00-foundations/units/f1.html", "hash": {"sources": "992e7038f3f4c4940a003ce19581c3cb16f4a9e0b8fd1c35ca154b5ab7a1425d", "out": "57285b9ad4fb1c0c16850751352d65e582b1b95025e20c4135b25c9ebf460b05", "deps": "dfc0f4b8d80d00f8d8a305353013c298ce81931524b4719a120e7a6dcb5ac325"} },
+    { "unit": "t1", "src": "modules/02-thermofluids/lessons/t1", "out": "modules/02-thermofluids/units/t1.html", "hash": {"sources": "773c43ccece648f5fd59ca6e0878dc9bcb598f85d482ff517fad3a3d185b3ab8", "out": "60b9fadea03b6a83274b864741a38d8017634ff1829280a0f99cc5bb7a8513b0", "deps": "ea84935eb2e0055f73e5496ae265ea6dbc499b00b8c5ab875990aeabfc6ca0d9"} },
+    { "unit": "c1", "src": "modules/03-cycle-and-performance/lessons/c1", "out": "modules/03-cycle-and-performance/units/c1.html", "hash": {"sources": "d3744739a5ff6e4c30481bc376f8691ea97e051de85004f61f1b5c1aea68803c", "out": "1bf1c921e411f5ccfc0c9f5d67d1ee2f8ec661a4fe885549dc6d23dae95e9994", "deps": "dfc0f4b8d80d00f8d8a305353013c298ce81931524b4719a120e7a6dcb5ac325"} },
+    { "unit": "m1", "src": "modules/05-turbomachinery/lessons/m1", "out": "modules/05-turbomachinery/units/m1.html", "hash": {"sources": "f535a3491e29dd31bb39e2eb007b2091992ef4ed5e6a00d39af74a8334e8a59d", "out": "b5bb86c8c16f97e4019a6f1f02643c6a9957e20e62885f942d826ed91f161751", "deps": "ea84935eb2e0055f73e5496ae265ea6dbc499b00b8c5ab875990aeabfc6ca0d9"} }
   ]
 }

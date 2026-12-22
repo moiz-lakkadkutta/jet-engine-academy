@@ -21,7 +21,7 @@ OUT = os.path.join(HERE, '..', '..', 'kit', 'fonts')
 # Latin-1, then the Greek letters, sub- and superscripts, maths, arrows and marks the course's units and runtime use
 # (gathered from every unit's sources and the lesson runtime, 2026-12-20). A glyph a source font lacks is skipped.
 EXTRA = ('ćĝğĵńˉ˙̀̂̇̈ΑΓΔΘΛΞΠΣΦΨΩαβγδεζηθικλμνξπρστυφχψωϕᵀᵢṁṙẋẍ ‑–—‘’“”…′″‹›‾⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ₀₁₂₃₄₅₆₇₈₉ₐₑₓₖₚ⃗ℤ⅓'
-         '←↑→↓↔↗↘↙↺↻⇌⇒∂∇∈∑−∗√∝∞∣∫∮≈≠≡≤≥≪≫⊥⋅⋯⌫ⓘ│■▲▶▸▼▾◂◆○◎●★☆⚡✎✓✔✕✗✘❚⟨⟩⌂◐↻·×÷±°µ')
+         '←↑→↓↔↗↘↙↺↻⇌⇒∂∇∈∑−∗√∝∞∣∫∮≈≠≡≤≥≪≫⊥⋅⋯⌫ⓘ│■▲▶▸▼▾◂◆○◎●★☆⚡✎✓✔✕✗✘❚⟨⟩⌂◐↻·×÷±°µ∼˚')
 UNICODES = sorted(set(list(range(0x20, 0x7f)) + list(range(0xa0, 0x100)) + [ord(c) for c in EXTRA]))
 
 # face, source file, family, CSS weight (a range for a variable face), instance (axis limits) or None
