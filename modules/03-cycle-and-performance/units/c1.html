@@ -5780,7 +5780,7 @@ const LABEL = `ESN 011 cut open at cruise, flying left at Mach ${f(C.M0, 1)}, ha
 
 const COL = `.pic:has(> svg.c1n){container:c1-pic/inline-size}@media (min-width:600px){@container c1-pic (max-width:360px){svg.c1n .lo{display:inline}svg.c1n:not(.nar) .wi{display:none}svg.c1n .mv{transform:var(--c)}}}@media (min-width:600px) and (max-height:439.98px){@container c1-pic (max-width:479.98px){svg.c1n .lo{display:inline}svg.c1n:not(.nar) .wi{display:none}svg.c1n .mv{transform:var(--c)}}
 /* .st: the phone drawing as a strip, for Watch in a low, wide window (548 x 83 px under the equation) (--s) */
-@container c1-pic (min-width:480px){svg.c1n.nar .wi{display:none}svg.c1n.nar .st{display:inline}svg.c1n.nar .sv{transform:var(--s)}svg.c1n.c1n.nar .st text{font-size:17.2px}}}`;
+@container c1-pic (max-width:479.98px){svg.c1n.nar .wi{display:none}svg.c1n.nar .xs{display:inline}svg.c1n.nar .sv{transform:var(--x)}}@container c1-pic (min-width:480px){svg.c1n.nar .wi{display:none}svg.c1n.nar .st{display:inline}svg.c1n.nar .sv{transform:var(--s)}svg.c1n.c1n.nar .st text{font-size:17.2px}}}`;
 const pic = (w, h, cls, body) => `<svg class="c1n${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${LABEL}">${DEFS}<style>${CSS}${COL}</style>${body}</svg>`, frame = (w, h, a = '') => `<rect width="${w}" height="${h}" fill="none"${a}/>`;
 const t = (x, y, s, cls, a, on = '') => `<text x="${r1(x)}" y="${y}"${a ? ` text-anchor="${a}"` : ''}${cls ? ` class="${cls}"` : ''}${on}>${s}</text>`, ahead = (x, y) => `<path d="M${x + 56} ${y}H${x + 10}" stroke="var(--tri-1,var(--ink))" stroke-width="3"/><path d="M${x} ${y}l13-7v14z" fill="var(--tri-1,var(--ink))"/>`;
 const on = o => ` data-on="${o}"`, by = o => ` data-by="${o}"`, obj = o => ` data-obj="${o}"`, LO = 'class="lo" display="none"', WI = 'class="wi"';
@@ -5799,10 +5799,11 @@ P.hook = pic(480, 388, '', `${frame(480, 388, ' ' + WI)}${frame(298, 358, ' ' + 
   `${bar(XR, xG, y1, SOLID + obj('gross'), h, h + 1)}${inBar ? t(xG + 20, y1 + 6, GROSS, 'on', '', on('gross')) : t(XR + 2, 26, GROSS, '', 'end', by('gross'))}`,
   `${bar(xG, xN, y2, GAP + obj('gap'), h, h + 1)}${inBar ? t(xG + 9, y2 + 6, WHY, 'hl', '', on('gap')) : t(xG, 102, WHY, '', '', by('gap'))}`,
   `${bar(XR, xN, y2, SOLID + obj('net'), h, h + 1)}${t(XR + 2, inBar ? y2 + 29 : 134, NET, '', 'end', inBar ? by('net') : '')}`]; };
-const a = force(1.42, 400, 46, 74, 9), b = force(2.2, 640, 13, 39, 11, true), st = (x, y) => `<g ${WI}>${x}</g><g class="st" display="none">${y}</g>`, LINE = 'stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"';
-P.hookN = pic(404, 162, ' nar', `${frame(404, 162, ' ' + WI)}${frame(642, 78, ' class="st" display="none"')}<g transform="translate(62 90) scale(.4)" class="sv" style="--s:translate(163px,46px) scale(.28)"${obj('engine')}>${SCENE}</g>
-<g data-at="0">${st(`<g transform="translate(0 12) scale(.6)">${ahead(4, 0)}</g>${t(42, 18, MACH, 'k')}${t(4, 156, 'air in')}`, `<g transform="translate(0 9) scale(.6)">${ahead(4, 0)}</g><text x="44" y="14" class="k">flying at <tspan x="44" dy="17">Mach ${f(C.M0, 1)}</tspan></text>${t(116, 60, 'air in', '', 'end', by('engine'))}`)}</g>${st(`<path d="M84 38L103 45" ${LINE}/>${t(40, 42, 'pylon')}`, `<path d="M263 13L198 19" ${LINE}/>${t(266, 16, 'pylon', '', '', by('pylon'))}`)}<g data-at="1">${st(t(198, 156, 'jets out', '', 'end'), t(268, 56, 'jets out', '', '', by('engine')))}
-${st(a[0], b[0])}</g><g data-at="3" data-hi="3">${st(a[1], b[1])}</g><g data-at="2">${st(a[2], b[2])}</g>`); }
+const a = force(1.42, 400, 46, 74, 9), b = force(2.2, 640, 13, 39, 11, true), st = (x, y, z) => `<g ${WI}>${x}</g><g class="st" display="none">${y}</g><g class="xs" display="none">${z}</g>`,
+   XS = { gross: 382 - N.Fg * 1.6, net: 382 - N.Fn * 1.6 }, LINE = 'stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"';
+P.hookN = pic(404, 162, ' nar', `${frame(404, 162, ' ' + WI)}${frame(642, 78, ' class="st" display="none"')}${frame(384, 108, ' class="xs" display="none"')}<g transform="translate(62 90) scale(.4)" class="sv" style="--s:translate(163px,46px) scale(.28);--x:translate(37px,42px) scale(.255)"${obj('engine')}>${SCENE}</g>
+<g data-at="0">${st(`<g transform="translate(0 12) scale(.6)">${ahead(4, 0)}</g>${t(42, 18, MACH, 'k')}${t(4, 156, 'air in')}`, `<g transform="translate(0 9) scale(.6)">${ahead(4, 0)}</g><text x="44" y="14" class="k">flying at <tspan x="44" dy="17">Mach ${f(C.M0, 1)}</tspan></text>${t(116, 60, 'air in', '', 'end', by('engine'))}`, `<g transform="translate(0 99) scale(.6)">${ahead(4, 0)}</g>${t(42, 105, MACH, 'k')}${t(0, 85, 'air in', '', '', by('engine'))}`)}</g>${st(`<path d="M84 38L103 45" ${LINE}/>${t(40, 42, 'pylon')}`, `<path d="M263 13L198 19" ${LINE}/>${t(266, 16, 'pylon', '', '', by('pylon'))}`, `<path d="M36 14L50 19" ${LINE}/>${t(-8, 12, 'pylon', '', '', by('pylon'))}`)}<g data-at="1">${st(t(198, 156, 'jets out', '', 'end'), t(268, 56, 'jets out', '', '', by('engine')), t(134, 85, 'jets out', '', 'end', by('engine')))}
+${st(a[0], b[0], `${bar(382, XS.gross, 26, SOLID + obj('gross'), 7, 8)}${t(384, 14, GROSS, '', 'end', by('gross'))}`)}</g><g data-at="3" data-hi="3">${st(a[1], b[1], `${bar(XS.gross, XS.net, 43, GAP + obj('gap'), 7, 8)}${t(XS.gross, 67, WHY, '', '', by('gap'))}`)}</g><g data-at="2">${st(a[2], b[2], `${bar(382, XS.net, 43, SOLID + obj('net'), 7, 8)}${t(384, 87, NET, '', 'end')}`)}</g>`); }
 })();
 </script>
 <script data-src="modules/03-cycle-and-performance/lessons/c1/lesson.js">
@@ -6908,7 +6909,10 @@ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', figLoo
 
 let figT = 0;
 addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAnimationFrame(() => { const svg = $('svg', fig); if (!svg || fig.hidden || !fig.dataset.src || !fig.clientWidth) return;
-  const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; settle(svg); } }); });
+  const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; bare(svg); settle(svg); } }); });
+
+
+const bare = svg => $$('text', svg).forEach(t => { t.style.removeProperty('font-size'); delete t.dataset.fs0; if (t.dataset.uy) { t.style.removeProperty('transform'); delete t.dataset.uy; } });
 function settle(svg) {
   const run = () => { if (!svg.isConnected) return;
     void svg.getBoundingClientRect();
@@ -7054,7 +7058,7 @@ function declutter(svg, zoom) {
   const rc = e => e.getBoundingClientRect(); for (let i = 1; i < groups.length; i++) { const p = groups[i - 1], g = groups[i]; if (g.t.length > 1 || p.t.length > 1 && !p.row) continue; const a = rc(p.t[p.t.length - 1]), b = rc(g.t[0]), gap = b.left - a.right, back = rc(p.t[0]).left - b.right;
     if (at(p.t[p.t.length - 1], 'y') === at(g.t[0], 'y') && Math.abs(a.bottom - b.bottom) < .25 * a.height && (gap > -1 && gap < .6 * a.height || back > -1 && back < .6 * a.height)) { p.t.push(g.t[0]); p.row = true; p.dy = 0; groups.splice(i--, 1); } }
   const move = (g, dx, dy) => g.t.forEach((t, i) => { const y = dy + (g.dy > .1 ? (i - (g.t.length - 1) / 2) * g.dy : 0); if (Math.abs(dx) < .05 && Math.abs(y) < .05) return; t.style.transform = `translate(${dx.toFixed(1)}px,${y.toFixed(1)}px)`; t.dataset.uy = '1'; });
-  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.fix = g.fly || g.t.some(t => t.dataset.on || t.dataset.by || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });
+  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.by = g.t.some(t => t.dataset.by); g.fix = g.fly || g.t.some(t => t.dataset.on || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });
   const box = e => { const r = e.getBoundingClientRect(), p = r.height * .1; return { l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; };
   const kept = $$('foreignObject > div', svg).filter(d => !d.closest('[data-at]:not(.at)')).map(d => { const r = d.getBoundingClientRect(), f = parseFloat(getComputedStyle(d).fontSize) * (r.width / (d.offsetWidth || 1)), w = Math.min(r.width, f * .62 * 7.2); return { l: r.right - w, r: r.right, t: r.top + r.height * .1, b: r.bottom - r.height * .1 }; });
   const pts = inkPoints(svg), R0 = svg.getBoundingClientRect(), F = getComputedStyle(svg).overflow === 'visible' ? svg.parentElement.getBoundingClientRect() : R0;
@@ -7067,7 +7071,7 @@ function declutter(svg, zoom) {
     const m = g.t[0].getCTM(), k = m ? Math.hypot(m.a, m.b) : 0, h = g.b[0].b - g.b[0].t, bad = g.b.some(b => over(b) || cut(b)), near = pts.filter(p => p[0] > Math.min(...g.b.map(b => b.l)) - 2.4 * h && p[0] < Math.max(...g.b.map(b => b.r)) + 2.4 * h && p[1] > g.b[0].t - 2.2 * h && p[1] < g.b[g.b.length - 1].b + 2.2 * h);
     const ink = (dx, dy) => near.reduce((n, p) => n + (g.b.some(b => p[0] > b.l + dx && p[0] < b.r + dx && p[1] > b.t + dy && p[1] < b.b + dy) ? p[2] : 0), 0);
     const i0 = ink(0, 0), y0 = at(g.t[0], 'y'), tight = !g.row && g.b.some(b => near8(b, y0));
-    if (!g.fix && k && Math.abs(m.b) < .01 && (bad || tight || i0 >= 4 && !g.row)) {
+    if (!g.fix && (!g.by || bad && !live && zoom === 1 && g.t.some(t => t.style.fontSize)) && k && Math.abs(m.b) < .01 && (bad || tight || i0 >= 4 && !g.row)) {
       const reach = !bad ? 1.3 : live || g.w < 4 * h ? 2.2 : 1.35; let best = bad ? null : { s: i0 * 2 + (tight ? 16 : 0), dx: 0, dy: 0 };
       for (let y = -reach; y <= reach + .01; y += .22) for (let x = -reach; x <= reach + .01; x += .22) { const dx = x * h, dy = y * h, d = Math.hypot(dx, dy * 1.15), s0 = d * .4; if (best && s0 >= best.s) continue;
         if (g.b.some(b => { const c = { l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }; return over(c) || cut(c); })) continue;
@@ -7291,10 +7295,10 @@ function apply(fromNav) {
   body.dataset.route = r;
 
   $('#u-resume').hidden = true;
-  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => atRest(wsvg, () => LP.crop(wsvg))); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
+  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => { bare(wsvg); atRest(wsvg, () => LP.crop(wsvg)); floorText(); }); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
     if (was && wsvg) {
       wsvg.getAnimations({ subtree: true }).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); } catch (e) {} });
-      if (window.LP && LP.crop) atRest(wsvg, () => LP.crop(wsvg)); floorText();
+      bare(wsvg); if (window.LP && LP.crop) atRest(wsvg, () => LP.crop(wsvg)); floorText();
       if (__lesson.show) __lesson.show(); loopsOf(wsvg).forEach((a, i) => { if (was.t[i] != null) a.currentTime = was.t[i]; }); if (wsvg.setCurrentTime && was.smil) try { wsvg.setCurrentTime(was.smil); } catch (e) {}
       if (!RM()) stagePlay({ svg: wsvg, b: was.b }); } }
   else { $('#u-chap').hidden = true; if (!mirror(r)) showFigure(hookSVG); }

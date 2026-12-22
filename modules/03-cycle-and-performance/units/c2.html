@@ -6150,8 +6150,8 @@ const PAN = lin('c2-pan', 'x1="0" y1="0" x2="1" y2="0"', [[0, mt(48)], [.22, mt(
 const tongue = 'M0 0C-17 -4 -20 -22 -11 -38C-8 -46 -4 -52 -5 -66C6 -54 16 -40 16 -22C16 -8 9 -1 0 0Z';
 const fire = (x, y) => `<g transform="translate(${x} ${y})"><ellipse class="glow" cx="0" cy="-38" rx="84" ry="56" fill="url(#c2-fg)"/>
   <ellipse cx="0" cy="0" rx="50" ry="8" fill="${mt(16)}"/><g fill="url(#c2-fo)"><path d="${tongue}" transform="translate(-23 1) scale(.86 .82)"/><path d="${tongue}" transform="translate(24 1) scale(-.86 .76)"/></g>
-  <g class="flick"><path d="${tongue}" transform="translate(0 4) scale(1.32 1.24)" fill="url(#c2-fo)"/><path d="${tongue}" transform="translate(1 3) scale(.68 .6)" fill="url(#c2-fi)"/></g>
-  <path d="M-52 0A52 9 0 0 0 52 0L45 14Q0 25 -45 14Z" fill="url(#c2-pan)"/><path d="M-52 0A52 9 0 0 0 52 0" fill="none" stroke="${mt(92)}" stroke-width="2"/></g>`;
+  <g class="flick" data-obj="fire"><path d="${tongue}" transform="translate(0 4) scale(1.32 1.24)" fill="url(#c2-fo)"/><path d="${tongue}" transform="translate(1 3) scale(.68 .6)" fill="url(#c2-fi)"/></g>
+  <path d="M-52 0A52 9 0 0 0 52 0L45 14Q0 25 -45 14Z" fill="url(#c2-pan)" data-obj="fire"/><path d="M-52 0A52 9 0 0 0 52 0" fill="none" stroke="${mt(92)}" stroke-width="2"/></g>`;
 
 
 const Ro = [[0, 43], [78, 31], [86, 43], [138, 43], [146, 32], [190, 42], [206, 39]], CR = 51, DR = 20;
@@ -6165,15 +6165,17 @@ const coreDefs = FLAME + DEFS + lin('c2-gas', US(0, 0, 206, 0), [[0, C.L.T2], [.
 const core = (x, y, more = '') => {
   const blade = (v, i, hot) => `<path d="${both(s => at(s, [[v, DR], [v + .5, lerp(v + .5)], [v + 2.3, lerp(v + 2.3)], [v + 2.8, DR]]) + 'Z')}" fill="${mt((i + hot) % 2 ? 42 : 86)}"/>`;
   const rows = [4, 11.5, 19, 26.5, 34, 41.5, 49, 56.5, 64, 71.5].map((v, i) => blade(v, i, 0)).join('') + [149, 157, 165, 173, 181].map((v, i) => blade(v, i, 1)).join('');
-  const gas = both(s => { const d = `${at(s, Ro)}L206 ${s * DR}H0Z`; return `<path d="${d}" fill="${mt(9)}"/><path d="${d}" fill="url(#c2-gas)" opacity=".3"/>`; });
+  const gas = both(s => { const d = `${at(s, Ro)}L206 ${s * DR}H0Z`; return `<path d="${d}" fill="${mt(9)}" data-obj="core"/><path d="${d}" fill="url(#c2-gas)" opacity=".3"/>`; });
 
   const air = both(s => `<g transform="translate(-14 ${s * 33}) rotate(${s * -4.5})"><use href="#c2-s" class="air"/><use href="#c2-s" class="air a2"/></g>`);
-  const wall = both(s => `<path d="${at(s, [[-2, CR - 4], [0, CR], [206, CR], ...[...Ro].reverse()])}Z" fill="url(#${s < 0 ? 'c2-wt' : 'c2-wb'})"/><path d="${at(s, [[26, 46.5], [180, 46.5], [146, 37], [140, 45.5], [84, 45.5], [78, 36]])}Z" fill="${mt(8)}" opacity=".6"/>`);
+  const wall = both(s => `<path d="${at(s, [[-2, CR - 4], [0, CR], [206, CR], ...[...Ro].reverse()])}Z" fill="url(#${s < 0 ? 'c2-wt' : 'c2-wb'})" data-obj="core"/><path d="${at(s, [[26, 46.5], [180, 46.5], [146, 37], [140, 45.5], [84, 45.5], [78, 36]])}Z" fill="${mt(8)}" opacity=".6"/>`);
   const burn = both(s => `<ellipse class="glow" cx="116" cy="${s * 31.5}" rx="34" ry="15" fill="url(#c2-bg)"/><path d="M142 ${s * 23}H94Q86 ${s * 23} 86 ${s * 32}Q86 ${s * 41} 94 ${s * 41}H138" fill="${mt(12)}" stroke="${mt(74)}" stroke-width="1.3" stroke-linecap="round"/>
 <g class="flick3"><path d="${tongue}" transform="translate(88 ${s * 32}) rotate(90) scale(.5 .8)" fill="url(#c2-fo)"/><path d="${tongue}" transform="translate(89 ${s * 32}) rotate(90) scale(.28 .46)" fill="url(#c2-fi)"/></g>`);
   const drum = `<path d="M-9 0Q-7 -15 0 -${DR}H206Q219 -11 226 0Q219 11 206 ${DR}H0Q-7 15 -9 0Z" fill="url(#c2-drum)"/><path class="spin" d="M40 -${DR}V${DR}M82 -${DR}V${DR}M142 -${DR}V${DR}M206 -${DR}V${DR}"/>`;
   return `<g transform="translate(${x} ${y})">${gas}${air}${burn}${more}${rows}${drum}${wall}</g>`; };
-const heatBar = (y, inner = '') => `<rect x="${BX}" y="${y}" width="${BW}" height="26" class="heat"/>${inner}<rect x="${BX}" y="${y}" width="${BW}" height="26" class="ln2"/>`;
+
+const on = (o, h) => h.replace('<text ', `<text data-on="${o}" `), by = (o, h) => h.replace('<text ', `<text data-by="${o}" `);
+const heatBar = (y, inner = '', o = 'heat') => `<rect x="${BX}" y="${y}" width="${BW}" height="26" class="heat" data-obj="${o}"/>${inner}<rect x="${BX}" y="${y}" width="${BW}" height="26" class="ln2"/>`;
 
 
 const flow = (k, n = 4) => `<g class="fl ${k}">${`<use href="#c2-s"/>`.repeat(n)}</g>`;
@@ -6187,7 +6189,7 @@ const FLOW = both(s => key(s < 0 ? 'c2fa' : 'c2fb', [[142, 86 + s * 7, -18, 0, F
   + key(s < 0 ? 'c2ca' : 'c2cb', [[128, 238 + s * 32, 0, 0, F2], [152, 238 + s * 29, s * -7, 1, F2], [166, 238 + s * 28.5, s * 1, 1, F2], [184, 238 + s * 30, s * 6, 1, F2], [206, 238 + s * 32, s * 5, 1, F2], [224, 238 + s * 31, s * -14, 1, F2], [252, 235 + s * 7, s * -30, 1, INK], ...end(235 + s * 6, INK)]));
 
 
-const ASK = `<rect class="c2-ask" x="${BX}" y="222" width="${BW}" height="26" fill="url(#c2-w)"/>${txt(BX + BW / 2, 243, '?', 'b', 'middle').replace('<text ', '<text transform="translate(0)" ')}`;
+const ASK = `<rect class="c2-ask" data-obj="heat2" x="${BX}" y="222" width="${BW}" height="26" fill="url(#c2-w)"/><g class="c2-q">${on('heat2', txt(BX + BW / 2, 243, '?', 'b', 'middle'))}</g>`;
 const MOVE = `svg.c2.c2 .spin{fill:none;stroke:var(--stage,var(--surface));stroke-width:1.2;opacity:.6}svg.c2.c2 .air{fill:${T.css(C.L.T2)};transform:translateX(30px)}svg.c2.c2 .a2{fill:${T.css(500)};transform:translateX(74px)}svg.c2.c2 :is(.flick,.flick3){transform-box:fill-box;transform-origin:50% 100%}svg.c2.c2 .flick3{transform-origin:0 50%}
 svg.c2.c2 .air{animation:c2air 2.4s linear infinite}svg.c2.c2 .a2{animation-delay:-1.2s}svg.c2.c2 .glow{animation:c2glow 2.2s ease-in-out infinite alternate}svg.c2.c2 g.flick{animation:c2flick 1.7s ease-in-out infinite alternate}svg.c2.c2 .flick3{animation:c2flick 1.3s ease-in-out infinite alternate-reverse}
 @media (prefers-reduced-motion:reduce){svg.c2.c2 *{animation-play-state:paused!important}}
@@ -6196,14 +6198,18 @@ const HEAT = `svg.c2.c2 .fl use{animation:3s linear infinite}${['fa', 'fb', 'ca'
 svg.c2.c2 .c2-ask{animation:c2ask 4s ease-in-out infinite}@keyframes c2ask{0%,40%,100%{opacity:1}70%{opacity:.2}}${FLOW}`;
 
 
-const NARROW = `:is(.pic,.u-fig):has(> svg.c2 .c2-lo){container:c2-pic/inline-size}@container c2-pic (max-width:300px){svg.c2.c2 .c2-up{translate:0 -14px}svg.c2.c2 .c2-dn{translate:0 6px}svg.c2.c2 .c2-dn2{translate:0 14px}svg.c2.c2 .c2-lo{translate:0 34px}svg.c2.c2 .c2-lup{translate:0 24px}svg.c2.c2 .c2-ldn{translate:-14px 46px}svg.c2.c2 .c2-lcap{translate:0 44px}}`;
+const NARROW = `:is(.pic,.u-fig):has(> svg.c2 .c2-lo){container:c2-pic/inline-size}@container c2-pic (max-width:300px){svg.c2.c2 .c2-up{translate:0 -14px}svg.c2.c2 .c2-dn{translate:0 6px}svg.c2.c2 .c2-dn2{translate:0 14px}svg.c2.c2 .c2-lo{translate:0 34px}svg.c2.c2 .c2-lup{translate:0 24px}svg.c2.c2 .c2-ldn{translate:-14px 46px}svg.c2.c2 .c2-lcap{translate:0 44px}svg.c2.c2 .c2-q{translate:0 2px}}`;
+
+const STRIP = `@media (min-width:600px) and (max-height:439.98px){@container c2-pic (min-width:480px){${[['>rect[aria-hidden]', 'width:592px;height:110px'], ['.c2-top', 'transform:translate(-12.2px,8px) scale(.62)'], ['.c2-lo', 'transform:translate(288.9px,-96px) scale(.62)'], ['.c2-ax', 'display:none'], ['.c2-v', 'display:inline'],
+  ['.c2-open', 'transform:translate(-51.8px,-8px)'], ['.c2-up', 'transform:translate(-107px,-7px)'], ['.c2-dn', 'transform:translate(-107px,-30px)'], ['.c2-w0', 'transform:translate(-107px,-40px)'],
+  ['.c2-lup', 'transform:translate(194px,-179px)'], ['.c2-ldn', 'transform:translate(194px,-196px)'], ['.c2-lcap', 'transform:translate(245px,-220px)'], ['text', 'font-size:16px'], ['.c2-q text', 'font-size:26px']].map(([k, v]) => `.u-watchstage svg.c2.c2${k[0] === '>' ? '' : ' '}${k}{${v}}`).join('')}}}`;
 const g = (k, h) => `<g class="${k}">${h}</g>`;
 const hook = svg(480, 330, `The same ${Qf} megawatt fire twice. In the open air it makes hot air and no work. Inside ESN 011’s core, between the compressor and the turbine, part of the heat becomes work. How much is the question.`,
-  `${cue(0, `${fire(104, 124)}${g('c2-up', txt(BX, 40, `${f(C.Wf, 2)} kg/s of fuel`))}`)}
-  ${cue(1, `${heatBar(54, flow('fa') + flow('fb'))}${g('c2-dn', txt(BX, 106, `${Qf} MW of heat`, 'b'))}`)}
-  ${cue(2, `${txt(104, 28, 'in the open', 'k', 'middle')}${g('c2-dn2', txt(BX, 136, 'work: 0', 'b'))}`)}
-  ${cue(3, `${g('c2-dn2', '<path class="ax" d="M10 168H470"/>')}${g('c2-lo', `${core(14, 238, `<g transform="translate(-14 -238)">${flow('ca')}${flow('cb')}</g>`)}${heatBar(222)}`)}${g('c2-lcap', txt(116, 324, 'in ESN 011’s core', 'k', 'middle'))}${g('c2-lup', txt(BX, 212, 'the same heat'))}`)}
-  ${cue(4, g('c2-lo', ASK) + g('c2-ldn', txt(BX, 276, 'part becomes work', 'b')))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT + NARROW });
+  `${cue(0, `${g('c2-top', fire(104, 124))}${g('c2-up', txt(BX, 40, `${f(C.Wf, 2)} kg/s of fuel`))}`)}
+  ${cue(1, `${g('c2-top', heatBar(54, flow('fa') + flow('fb'), 'heat1'))}${g('c2-dn', by('heat1', txt(BX, 106, `${Qf} MW of heat`, 'b')))}`)}
+  ${cue(2, `${g('c2-open', by('fire', txt(104, 28, 'in the open', 'k', 'middle')))}${g('c2-dn2 c2-w0', txt(BX, 136, 'work: 0', 'b'))}`)}
+  ${cue(3, `${g('c2-dn2 c2-ax', '<path class="ax" d="M10 168H470"/>')}<path class="ax c2-v" d="M283 6V104" display="none"/>${g('c2-lo', `${core(14, 238, `<g transform="translate(-14 -238)">${flow('ca')}${flow('cb')}</g>`)}${heatBar(222, '', 'heat2')}`)}${g('c2-lcap', by('core', txt(116, 324, 'in ESN 011’s core', 'k', 'middle')))}${g('c2-lup', by('heat2', txt(BX, 212, 'the same heat')))}`)}
+  ${cue(4, g('c2-lo', ASK) + g('c2-ldn', by('heat2', txt(BX, 270, 'part becomes work', 'b'))))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT + NARROW + STRIP });
 
 const w = BW * C.L.eta;
 const eta = svg(480, 236, `ESN 011’s core and its ${Qf} megawatts of heat as a bar. The share that a perfect core turns into work is the question.`,
@@ -7327,7 +7333,10 @@ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', figLoo
 
 let figT = 0;
 addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAnimationFrame(() => { const svg = $('svg', fig); if (!svg || fig.hidden || !fig.dataset.src || !fig.clientWidth) return;
-  const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; settle(svg); } }); });
+  const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; bare(svg); settle(svg); } }); });
+
+
+const bare = svg => $$('text', svg).forEach(t => { t.style.removeProperty('font-size'); delete t.dataset.fs0; if (t.dataset.uy) { t.style.removeProperty('transform'); delete t.dataset.uy; } });
 function settle(svg) {
   const run = () => { if (!svg.isConnected) return;
     void svg.getBoundingClientRect();
@@ -7473,7 +7482,7 @@ function declutter(svg, zoom) {
   const rc = e => e.getBoundingClientRect(); for (let i = 1; i < groups.length; i++) { const p = groups[i - 1], g = groups[i]; if (g.t.length > 1 || p.t.length > 1 && !p.row) continue; const a = rc(p.t[p.t.length - 1]), b = rc(g.t[0]), gap = b.left - a.right, back = rc(p.t[0]).left - b.right;
     if (at(p.t[p.t.length - 1], 'y') === at(g.t[0], 'y') && Math.abs(a.bottom - b.bottom) < .25 * a.height && (gap > -1 && gap < .6 * a.height || back > -1 && back < .6 * a.height)) { p.t.push(g.t[0]); p.row = true; p.dy = 0; groups.splice(i--, 1); } }
   const move = (g, dx, dy) => g.t.forEach((t, i) => { const y = dy + (g.dy > .1 ? (i - (g.t.length - 1) / 2) * g.dy : 0); if (Math.abs(dx) < .05 && Math.abs(y) < .05) return; t.style.transform = `translate(${dx.toFixed(1)}px,${y.toFixed(1)}px)`; t.dataset.uy = '1'; });
-  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.fix = g.fly || g.t.some(t => t.dataset.on || t.dataset.by || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });
+  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.by = g.t.some(t => t.dataset.by); g.fix = g.fly || g.t.some(t => t.dataset.on || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });
   const box = e => { const r = e.getBoundingClientRect(), p = r.height * .1; return { l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; };
   const kept = $$('foreignObject > div', svg).filter(d => !d.closest('[data-at]:not(.at)')).map(d => { const r = d.getBoundingClientRect(), f = parseFloat(getComputedStyle(d).fontSize) * (r.width / (d.offsetWidth || 1)), w = Math.min(r.width, f * .62 * 7.2); return { l: r.right - w, r: r.right, t: r.top + r.height * .1, b: r.bottom - r.height * .1 }; });
   const pts = inkPoints(svg), R0 = svg.getBoundingClientRect(), F = getComputedStyle(svg).overflow === 'visible' ? svg.parentElement.getBoundingClientRect() : R0;
@@ -7486,7 +7495,7 @@ function declutter(svg, zoom) {
     const m = g.t[0].getCTM(), k = m ? Math.hypot(m.a, m.b) : 0, h = g.b[0].b - g.b[0].t, bad = g.b.some(b => over(b) || cut(b)), near = pts.filter(p => p[0] > Math.min(...g.b.map(b => b.l)) - 2.4 * h && p[0] < Math.max(...g.b.map(b => b.r)) + 2.4 * h && p[1] > g.b[0].t - 2.2 * h && p[1] < g.b[g.b.length - 1].b + 2.2 * h);
     const ink = (dx, dy) => near.reduce((n, p) => n + (g.b.some(b => p[0] > b.l + dx && p[0] < b.r + dx && p[1] > b.t + dy && p[1] < b.b + dy) ? p[2] : 0), 0);
     const i0 = ink(0, 0), y0 = at(g.t[0], 'y'), tight = !g.row && g.b.some(b => near8(b, y0));
-    if (!g.fix && k && Math.abs(m.b) < .01 && (bad || tight || i0 >= 4 && !g.row)) {
+    if (!g.fix && (!g.by || bad && !live && zoom === 1 && g.t.some(t => t.style.fontSize)) && k && Math.abs(m.b) < .01 && (bad || tight || i0 >= 4 && !g.row)) {
       const reach = !bad ? 1.3 : live || g.w < 4 * h ? 2.2 : 1.35; let best = bad ? null : { s: i0 * 2 + (tight ? 16 : 0), dx: 0, dy: 0 };
       for (let y = -reach; y <= reach + .01; y += .22) for (let x = -reach; x <= reach + .01; x += .22) { const dx = x * h, dy = y * h, d = Math.hypot(dx, dy * 1.15), s0 = d * .4; if (best && s0 >= best.s) continue;
         if (g.b.some(b => { const c = { l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }; return over(c) || cut(c); })) continue;
@@ -7710,10 +7719,10 @@ function apply(fromNav) {
   body.dataset.route = r;
 
   $('#u-resume').hidden = true;
-  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => atRest(wsvg, () => LP.crop(wsvg))); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
+  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => { bare(wsvg); atRest(wsvg, () => LP.crop(wsvg)); floorText(); }); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
     if (was && wsvg) {
       wsvg.getAnimations({ subtree: true }).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); } catch (e) {} });
-      if (window.LP && LP.crop) atRest(wsvg, () => LP.crop(wsvg)); floorText();
+      bare(wsvg); if (window.LP && LP.crop) atRest(wsvg, () => LP.crop(wsvg)); floorText();
       if (__lesson.show) __lesson.show(); loopsOf(wsvg).forEach((a, i) => { if (was.t[i] != null) a.currentTime = was.t[i]; }); if (wsvg.setCurrentTime && was.smil) try { wsvg.setCurrentTime(was.smil); } catch (e) {}
       if (!RM()) stagePlay({ svg: wsvg, b: was.b }); } }
   else { $('#u-chap').hidden = true; if (!mirror(r)) showFigure(hookSVG); }
