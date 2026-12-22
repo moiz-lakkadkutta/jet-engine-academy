@@ -19,7 +19,7 @@ Before the first edit:
 1. Confirm the kit-freeze SHA the conductor gave you, and that your branch starts from it (or from a later `main` the conductor named).
 2. Confirm your page's `<page folder>/page.json`: `routes`, `legacy`, `build`, `sources`, `deps` and `hash`. If its `preflight` lists a missing build tool, get it before you start, or tell the conductor.
 3. Re-baseline the tier-1 screenshots and the control inventory for your page at your lane's start SHA, so your inventory diff shows only your own changes.
-4. Run `node tools/test.mjs` and tier 1 for your page. Both must be green before you edit anything. If they are not, stop and tell the conductor.
+4. Once per clone: `cd tools/qa && npm ci`. In a worktree, link `tools/qa/node_modules` from the main checkout. Then run `node tools/test.mjs` and tier 1 for your page. Both must be green before you edit anything. If they are not, stop and tell the conductor.
 
 ## Per-PR flow
 
