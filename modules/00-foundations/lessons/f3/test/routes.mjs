@@ -22,11 +22,22 @@ const ROUTES = {
 };
 const Q = { full: x => x, '4 figures': r3(4), '3 figures': r3(3) }, TY = [x => x, r3(3)], num = t => +(/\d+(?:\.\d+)?/.exec(String(t).replace(/(\d),(?=\d{3})/g, '$1')) || [NaN])[0];
 /* a printed working line as arithmetic */
-const line = s => { const e = s.replace(/(\d),(?=\d{3})/g, '$1').replace(/µm\/kN|µm\/N|\b(?:kN|kW|m\/s|kt|mm)\b|µm|\bN\b/g, '').replace(/(sin|cos) (\d+)°/g, (_, f, d) => `(Math.${f}(${d}*Math.PI/180))`).replace(/tan⁻¹\(([\d.]+)\)/g, '(Math.atan($1)*180/Math.PI)').replace(/√\(/g, 'Math.sqrt(').replace(/²/g, '**2').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); try { return Function(`return ${e}`)(); } catch { return NaN; } };
+const line = s => { const e = s.replace(/(\d),(?=\d{3})/g, '$1').replace(/µm\/kN|µm\/N|\b(?:kN|kW|m\/s|kt|mm)\b|µm|\bN\b/g, '').replace(/(sin|cos) (\d+(?:\.\d+)?)°/g, (_, f, d) => `(Math.${f}(${d}*Math.PI/180))`).replace(/tan⁻¹\(([\d.]+)\)/g, '(Math.atan($1)*180/Math.PI)').replace(/√\(/g, 'Math.sqrt(').replace(/²/g, '**2').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); try { return Function(`return ${e}`)(); } catch { return NaN; } };
+/* the numbers fit the machine they are given for: [what, true when it is so] */
+const deg = (y, x) => Math.atan2(y, x) / R, REAL = (key, w, v) => { const has = s => w.startsWith(s), near = (x, lo, hi) => x >= lo && x <= hi;
+  if (key === 'f3.dot:0') { const [a, b, c, d] = v, p = deg(d, c); return [`the path is ${p.toFixed(1)}° below level`, has('A truck') ? near(p, 4.5, 15.5) : has('The weight') ? near(p, 1.9, 5.1) && b > 5 * a : has('A winch') && near(p, 14, 31)]; }
+  if (key === 'f3.add:3') return ['wind across', v[0] * S(v[1]) <= (has('A light') ? 15 : has('A cargo') ? 25 : 30)];
+  if (key === 'f3.dot:1' && /glider/.test(w)) return ['the rope of a winch launch', /winch/.test(w) && near(v[2], 20, 60)];
+  if (key === 'f3.dot:2' && has('Wind')) return ['more push along the axis', v[0] >= 3 * v[1]];
+  if (key === 'f3.dot:3') return ['glide angle', near(90 - v[1], has('A glider') ? 1.5 : 3, has('A glider') ? 3 : 6)];
+  if (key === 'f3.mat:2') return ['how far out of square', v[1] <= (has('A rubber') ? 0.6 : 0.15)];
+  if (/^f3\.(mat|eig)/.test(key) && /blades/.test(w)) return ['coupled blades, softness', near(v[0], 0.1, 0.9)]; if (/^f3\.(mat|eig)/.test(key) && has('An engine mount')) return ['engine mount, softness', near(v[0], 10, 40)];
+  return ['', true]; };
 let checks = 0, slips = 0, fails = 0; const said = new Map(), bad = (k, m) => { fails++; said.set(k, (said.get(k) || 0) + 1); if (said.get(k) === 1) console.log(`FAIL ${k}\n     ${m}`); };
 for (const id of ['f3.add', 'f3.rel', 'f3.dot', 'f3.mat', 'f3.eig']) { const kinds = new Set();
   for (let n = 0; n < N; n++) { RT.LASTV = null; const p = raw[id].gen(r, {}), key = RT.LASTV, tol = Math.max(p.tol, 0.5005 * 10 ** (Math.floor(Math.log10(p.ans)) - 2)), v = p.givens.map(x => num(x[3] || sig(x[1], 5))); kinds.add(key);
     if (p.givens.some((x, i) => Math.abs(v[i] - x[1]) > 1e-9)) bad(`a given is printed rounded: ${key}`, JSON.stringify(p.givens));
+    { const [what, so] = REAL(key, p.ctx, v); checks++; if (!so) bad(`numbers that do not fit the machine: ${key} · ${what}`, p.ctx); }
     for (const [qn, q] of Object.entries(Q)) for (const [i, x] of ROUTES[key](v, q).entries()) for (const y of TY) { checks++; if (!(Math.abs(y(x) - p.ans) <= tol * (1 + 1e-9))) bad(`right answer refused: ${key} · route ${i + 1} · in between ${qn}`, `${y(x)} for ${p.ans} ± ${tol} · ${p.ctx}`); }
     p.steps.forEach((s, j) => { const x = line(s.show), t = sig(s.v), half = 0.5001 * 10 ** -(t.split('.')[1] || '').length; checks++; if (!(Math.abs(x - num(t)) <= half)) bad(`printed line does not give its result: ${key} · ${s.label}`, `${s.show} = ${x}, prints ${t}`);
       if (j < p.steps.length - 1) for (const [w, m] of s.traps || []) for (const y of TY) { slips++; if (Math.abs(y(w) - s.v) <= 0.01 * Math.abs(s.v)) bad(`wrong step accepted: ${key} · ${m}`, `${w} for ${s.v} · ${p.ctx}`); } });
@@ -38,6 +49,9 @@ for (const id of ['f3.add', 'f3.rel', 'f3.dot', 'f3.mat', 'f3.eig']) { const kin
 /* formulas: other right ways to write them pass, no trap does */
 { const ALT = { 'F*c': ['cF'], 'F*s': ['sF'], '(a + c)^2 + b^2': ['a^2 + 2ac + c^2 + b^2', '(c+a)² + b²'], 'u^2 + v^2': ['v² + u²', 'u*u + v*v'], 'u^2 + (k - v)^2': ['u² + (v - k)²', 'u^2 + k^2 - 2kv + v^2'], 'a*c + b*d': ['bd + ac'], 'b*v': ['vb', 'a*0 + bv'], 'c*p + d*q': ['qd + pc'], 'a - b': ['-b + a', 'a*1 + b*(-1)'], '2*a + b': ['b + 2a', 'a + a + b'], 'A/c': ['A*(1/c)'], 'g - a': ['-a + g'], '(g + h)/2': ['g/2 + h/2', '0.5(g + h)'], '(g - h)/2': ['g/2 - h/2', '0.5g - 0.5h'], '(m - b*q)/a': ['m/a - bq/a', '(m - qb)/a'], 'a + b': ['b + a', 'a*1 + b*1'] };
   for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js']) run(own, ROOT + f); for (const f of ['calc.js', 'pics/common.js', 'pics/rig.js', 'pics/arrows.js', 'pics/machine.js', 'lesson.js']) run(own, U + f);
+  /* the wind triangle is drawn to scale: the arrows' lengths and directions against the numbers beside them */
+  { const F = own.F3, l = [...own.F3P.wind.matchAll(/<line x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)" y2="([\d.-]+)" class="[vw]"/g)].map(m => [m[3] - m[1], m[4] - m[2]]), len = ([x, y]) => Math.hypot(x, y), [air, blade, wind] = l; checks += 3;
+    if (l.length !== 3 || Math.abs(len(air) / F.Cx / (len(blade) / F.U) - 1) > 0.01) bad('wind triangle: air and blade are not to one scale', JSON.stringify(l)); if (Math.abs(len(wind) / F.Wrel / (len(blade) / F.U) - 1) > 0.03) bad('wind triangle: the wind felt is not to scale', JSON.stringify(l)); if (Math.abs(deg(-wind[1], wind[0]) - F.beta) > 0.3) bad('wind triangle: wrong angle', `${deg(-wind[1], wind[0])} for ${F.beta}`); }
   const m = new Map(); for (let i = 0; i < 600; i++) { const p = served.JetSkills['f3.derive'].gen(r, {}); m.set(p.variant, p); } if (m.size < 12) bad('at least 12 formulas', `${m.size}`);
   const right = (x, p) => { try { return !!own.LP.formulaMatch(x, p.expr, p.vars); } catch { return false; } };
   for (const p of [...m.values(), ...own.LESSON.steps.filter(b => b.ask && b.ask.expr).map(b => b.ask)]) { if (!ALT[p.expr]) bad(`no other forms listed for ${p.expr}`, ''); for (const x of [p.expr, ...ALT[p.expr] || []]) { checks++; if (!right(x, p)) bad(`right formula refused: ${x} for ${p.expr}`, p.ctx || p.q); } for (const [x, w] of p.traps) { slips++; if (right(x, p)) bad(`wrong formula accepted: ${x} for ${p.expr}`, w); } }

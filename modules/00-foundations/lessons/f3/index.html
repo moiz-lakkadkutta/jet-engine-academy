@@ -238,12 +238,12 @@
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAX, Math.max(0, +rng.value + +b.dataset.d)); draw(); });
     q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = degrees(inp.value); fb.hidden = false;
       if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number of degrees first.'; return; }
-      const d = Math.min(MAX, Math.round(line(v)) % 180), m = model(d), at = `At ${d}°`, same = Math.abs(v - d) > 0.5 ? ` (${f(v, 1)}° is on the same line as ${d}°)` : '';
+      const d = Math.min(MAX, Math.round(line(v)) % 180), m = model(d), at = `At ${d}°`, typed = String(v).replace('-', '−'), same = Math.abs(v - d) > 0.5 ? ` (${typed}° is on the same line as ${d}°)` : '';
       rng.value = right(v) ? Q.ANS : d; draw();   // the picture and the verdict show the push the feedback is about
       if (!right(v)) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
         fb.innerHTML = '<strong>✗ Not yet.</strong> ' + (stiff(v) ? `${at}${same} the support hardly turns the push. But the shaft moves only ${f(m.size, 2)} µm for each kN: this is the stiffest direction. Look for the other one.`
           : off(v, 90 - Q.best) <= Q.TOL ? `${at}${same} the movement is ${f(Math.abs(m.turn), 1)}° away from the push. Did you measure from straight down? Measure from straight across.`
-          : off(v, -Q.best) <= Q.TOL ? `${at}${same} the push points across and up. Angles here turn towards straight down.`
+          : off(v, -Q.best) <= Q.TOL ? Math.sin(v * Math.PI / 180) < 0 ? `At ${typed}° the push points across and up. That is the same line as ${d}°. Angles here turn towards straight down.` : `${at}${same} the push points back and down. Start from straight across, and turn towards straight down by less than 90°.`
           : off(v, Q.best) <= 6 ? `So close. ${at}${same} the movement is still ${f(Math.abs(m.turn), 1)}° away from the push. Turn the push until the two arrows lie on one line.`
           : `${at}${same} the shaft moves ${f(m.size, 2)} µm for each kN, ${f(Math.abs(m.turn), 1)}° away from the push. Turn the push towards the movement, and it moves more.`); inp.focus(); return; }
       inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');

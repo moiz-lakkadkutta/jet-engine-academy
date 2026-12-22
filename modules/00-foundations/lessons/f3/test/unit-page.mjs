@@ -38,7 +38,7 @@ ok(scan.filter(x => x.ok).map(x => x.v).join() === '26,27', `Do: the model shows
 const answer = async v => { await pg.fill('#do form.final input', String(v)); await pg.click('#do form.final button'); return pg.innerText('#do .fb'); };
 ok(/Not yet.*stiffest direction/.test(await answer(117)), 'the other favourite direction is named as the stiffest');
 ok(/Not yet.*21\.8|Not yet.*33\.7|Not yet.*away from the push/.test(await answer(90)), 'straight down: says how far the movement is from the push');
-ok(/measure from straight down/.test(await answer(63)), '63°, measured from straight down, is named'); ok(/across and up/.test(await answer(-27)), '−27° is named as across and up');
+ok(/measure from straight down/.test(await answer(63)), '63°, measured from straight down, is named'); ok(/^✗ Not yet. At −27° the push points across and up/.test(await answer(-27)), '−27° is named as across and up'); { const t = await answer(153); ok(/Not yet. At 153° the push points back and down/.test(t) && !/across and up/.test(t), '153° is named as back and down: ' + t); }
 ok(/So close/.test(await answer(30)), '30° is called close'); ok(/Not yet/.test(await answer(45)), '45°, the Watch’s answer, is not the answer here');
 await pg.evaluate(() => { window.__fresh = document.querySelector('#do .mount').innerHTML.length; });
 ok(/^✓ Right: 27°.*other way/s.test(await answer(207)), '207°, the same line pushed the other way, passes');
