@@ -18,7 +18,7 @@ const PARTS = { review: 'Review', watch: 'Watch', practise: 'Practise', do: 'Do'
 const b = await chromium.launch();
 
 async function open(u, hash = '', opts = {}) {
-  const ctx = await b.newContext({ viewport: VP, reducedMotion: opts.rm ? 'reduce' : 'no-preference' });
+  const ctx = await b.newContext({ viewport: VP, reducedMotion: opts.rm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch });
   if (opts.init) await ctx.addInitScript(opts.init);
   const net = [];
   await ctx.route(/^(https?|wss?):/, r => { net.push(r.request().url()); r.abort(); });
@@ -230,6 +230,83 @@ for (const u of units) {
     ok(sn.up === sn.p0 && sn.down === sn.full && sn.body > sn.half && sn.snap === 'half' && sn.half < sn.full, `${tag} the sheet moves as one surface (${JSON.stringify(sn)})`);
     await ctx.close();
   }
+
+  /* ---- a double click on Continue goes on by one step: the second click never lands on what the new layout put there ---- */
+  const place = () => pg.evaluate(i => { try { return JSON.parse(localStorage.getItem('jet-lesson-place') || '{}')[i] ?? null; } catch (e) { return null; } }, id);
+  const at = () => pg.evaluate(() => __lesson.idx() + (__lesson.ended() ? 1 : 0));
+  const spot = async sel => { const q = await pg.locator(sel).first().boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
+  ({ ctx, pg, errs } = await open(u, '#home'));
+  const asks = await pg.evaluate(() => LESSON.steps.map((s, i) => s.ask && { i, ans: s.ask.ans, v: s.ask.expr ?? s.ask.num }).filter(Boolean));
+  await ctx.close();
+  const answer = async a => { if (a.ans !== undefined) await pg.locator('.ask .choices button').nth(a.ans).click(); else { await pg.fill('#numIn', String(a.v)); await pg.keyboard.press('Enter'); } await pg.locator('[data-lesson-root] .ask .go').waitFor({ state: 'visible' }); await pg.waitForTimeout(600); };
+  const dbl = [];
+  for (const [k, a] of asks.entries()) { ({ ctx, pg, errs } = await open(u, `#watch&step=${a.i + 1}`)); await answer(a);
+    const [x, y] = await spot('[data-lesson-root] .ask .go'), next = asks.find(n => n.i === a.i + 1);
+    await pg.mouse.click(x, y); await pg.waitForTimeout(120); await pg.mouse.click(x, y); if (k === 0) { await pg.waitForTimeout(250); await pg.mouse.click(x, y); }   // a third click, more than 400 ms after the first
+    await pg.waitForTimeout(400);
+    const z = await at(), hash = await pg.evaluate(() => location.hash), touched = next && await pg.locator('[data-lesson-root] .ask .go').isVisible();
+    if (z !== a.i + 1 || !hash.startsWith('#watch') || touched) dbl.push(`step ${a.i + 1} -> ${z + 1} ${hash}${touched ? ' answered' : ''}`);
+    if (k === 0) {   // after the guard's time, and at once by the keyboard or anywhere else, the step bar works
+      await pg.waitForTimeout(450); await pg.locator('.u-lesson nav.chapters button').last().click(); const last = await pg.evaluate(() => LESSON.steps.findIndex(s => s.ch === LESSON.chapters.length - 1));
+      ok(await at() === last, `${tag} after a double click on Continue, a later click on a chapter works (step ${await at() + 1})`);
+      await pg.evaluate(i => __lesson.go(i), a.i); await pg.waitForTimeout(300); const [cx, cy] = await spot('[data-lesson-root] .ask .go');
+      await pg.mouse.click(cx, cy); await pg.locator('.u-lesson nav.chapters button').last().focus(); await pg.keyboard.press('Enter');
+      ok(await at() === last, `${tag} straight after Continue, a chapter opened from the keyboard works (step ${await at() + 1})`); }
+    await ctx.close(); }
+  ok(!dbl.length, `${tag} a double click on Continue goes on by one step, at every question (${dbl.join('; ')})`);
+  ({ ctx, pg, errs } = await open(u, '#watch')); { const [x, y] = await spot('#next'), free = await pg.evaluate(() => LESSON.steps.slice(0, 3).every((s, i) => i === 0 || i === 2 || !s.ask) && !LESSON.steps[0].ask);
+    if (free) { await pg.mouse.click(x, y); const [x2, y2] = await spot('#next'); await pg.mouse.click(x2, y2); await pg.waitForTimeout(200); ok(await at() === 2, `${tag} Next clicked twice quickly moves two steps (${await at()})`); } }
+  await ctx.close();
+
+  /* ---- the Watch place: only a move on #watch changes it; opening the unit does not; the resume card goes with the first move ---- */
+  ({ ctx, pg, errs } = await open(u, '#watch')); const home0 = 'file://' + ROOT + u.out;
+  ok(await place() === null, `${tag} opening the Watch saves no place (${await place()})`);
+  for (let k = 0; k < 5 && await at() < 2; k++) { await pg.click('#next'); await pg.waitForTimeout(250); }
+  ok(await place() === 2, `${tag} the Watch place is saved as the learner moves (${await place()})`);
+  await pg.goto('about:blank'); await pg.goto(home0); await pg.waitForTimeout(700);
+  ok(await place() === 2, `${tag} opening the unit home keeps the saved place (${await place()})`);
+  await pg.click('.u-prow[href="#watch"]'); await pg.waitForTimeout(500);
+  ok(await pg.locator('#u-resume').isVisible() && /Step 3 of/.test(await pg.locator('#u-resume').innerText()), `${tag} the Watch opened from the home offers the saved place`);
+  await pg.click('#next'); await pg.waitForTimeout(300);
+  ok(!await pg.locator('#u-resume').isVisible() && await at() === 1 && await place() === 1, `${tag} Next takes the resume card away and moves on (step ${await at() + 1}, saved ${await place()})`);
+  ok(!errs.length, `${tag} the saved place: no page errors (${errs.slice(0, 2).join(' | ')})`);
+  await ctx.close();
+
+  /* ---- the skip link stays in the current part; #check without a Review opens the home ---- */
+  ({ ctx, pg, errs } = await open(u, '#practise'));
+  await pg.focus('a.skip'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
+  const sk = await pg.evaluate(() => ({ r: document.body.dataset.route, h: location.hash, f: document.activeElement.matches('.u-part[data-part="practise"] .u-ph') }));
+  ok(sk.r === 'practise' && sk.h === '#practise' && sk.f, `${tag} the skip link moves focus to the current part's heading (${JSON.stringify(sk)})`);
+  await ctx.close();
+  ({ ctx, pg, errs } = await open(u, '#check'));
+  const ck = await pg.evaluate(() => ({ r: document.body.dataset.route, text: document.querySelector('#u-scroll').innerText.trim().length }));
+  ok(ck.r === (parts.includes('review') ? 'review' : 'home') && ck.text > 80 && !errs.length, `${tag} #check opens ${parts.includes('review') ? 'the Review' : 'the home'} (${JSON.stringify(ck)} ${errs.slice(0, 1)})`);
+  await ctx.close();
+
+  /* ---- an empty box, a question passed over and an entry that cannot be read are notes (≈), never misses (✗) ---- */
+  const fbNote = sel => pg.evaluate(s => { const f = [...document.querySelectorAll(s)].find(e => e.offsetParent); return f ? { t: f.textContent.slice(0, 60), bad: f.classList.contains('bad'), m: getComputedStyle(f, '::before').content, teach: !!f.querySelector('.u-teach'), inv: !!f.closest('.item,.ask').querySelector('[aria-invalid="true"]') } : null; }, sel);
+  const free = n => n && !n.bad && !/✗/.test(n.m) && !n.teach && !n.inv;
+  for (const r of ['practise', 'review'].filter(r => parts.includes(r))) { ({ ctx, pg, errs } = await open(u, '#' + r)); await pg.waitForTimeout(300);
+    const host = `.u-part[data-part="${r}"]`, box = pg.locator(`${host} .item form.num-row:not(.formula) button[type="submit"]:enabled`).first();
+    if (await box.count()) { await box.click(); await pg.waitForTimeout(300); const n = await fbNote(`${host} .item .fb`); ok(free(n) && /Type a number first/.test(n.t), `${tag} ${r}: an empty box gets a note, not a miss (${JSON.stringify(n)})`);
+      ok(await pg.evaluate(() => document.activeElement.matches('.item input')), `${tag} ${r}: after the note, focus is in the answer box`); }
+    await ctx.close(); }
+  ({ ctx, pg, errs } = await open(u, `#watch&step=${asks[0].i + 1}`)); await pg.click('#next'); await pg.waitForTimeout(200);
+  { const n = await fbNote('[data-lesson-root] .ask .fb'); ok(free(n) && /Try to answer first/.test(n.t), `${tag} "Try to answer first" is a note, not a miss (${JSON.stringify(n)})`); } await ctx.close();
+  { const f = asks.find(a => a.ans === undefined && typeof a.v === 'string'); if (f) { ({ ctx, pg, errs } = await open(u, `#watch&step=${f.i + 1}`)); await pg.fill('#numIn', 'q+1'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(200);
+    const n = await fbNote('[data-lesson-root] .ask .fb'); ok(free(n) && /Unknown symbol/.test(n.t), `${tag} an unknown symbol is a note, not a miss (${JSON.stringify(n)})`); await ctx.close(); } }
+
+  /* ---- the authored page's "All units" link is in the ⋯ menu, on a phone and on a desktop ---- */
+  { const page0 = readFileSync(ROOT + u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/index.html'), 'utf8'), m = /class="top">[\s\S]*?<a data-unit-href="([^"]+)">([^<]+)<\/a>/.exec(page0);
+    if (m) { ({ ctx, pg, errs } = await open(u)); const vis = await pg.locator('#u-more').isVisible(); if (vis) await pg.click('#u-more');
+      const l = pg.locator('#u-menu a', { hasText: m[2] }), there = vis && await l.count() === 1 && await l.isVisible(), to = there && await l.evaluate(a => decodeURIComponent(new URL(a.href).pathname)), h = there && (await l.boundingBox()).height;
+      ok(there && to === ROOT + m[1] && h >= 44, `${tag} the ⋯ menu has "${m[2]}" (${there} ${to} ${h})`); await ctx.close(); } }
+
+  /* ---- after a touch drag on the sheet's handle, the next tap on it counts ---- */
+  if (W === '390') { ({ ctx, pg, errs } = await open(u, '#practise', { touch: true })); const [x, y] = await spot('#u-handle'), cdp = await ctx.newCDPSession(pg), T = (type, yy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: yy === undefined ? [] : [{ x, y: yy }] });
+    await T('touchStart', y); for (let k = 1; k <= 8; k++) { await T('touchMove', y - k * 42); await pg.waitForTimeout(30); } await T('touchEnd'); await pg.waitForTimeout(700);
+    const snap = () => pg.evaluate(() => document.querySelector('#u-sheet').dataset.snap), s1 = await snap(), [x2, y2] = await spot('#u-handle'); await pg.touchscreen.tap(x2, y2); await pg.waitForTimeout(700); const s2 = await snap();
+    ok(s1 === 'full' && s2 === 'half', `${tag} after a drag, one tap on the handle moves the sheet (${s1} -> ${s2})`); await ctx.close(); }
 }
 await b.close();
 console.log(`stage page: ${units.length} unit(s) at ${W}: ${passes} passed, ${fails} failed`);

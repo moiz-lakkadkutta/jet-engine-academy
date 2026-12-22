@@ -467,8 +467,6 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-cap:has(p.down){padding-right:var(--sp-6)}
 /* feedback: a note (rounding, a format) is dashed, not a miss (§13) */
 .u-page .item .fb,.u-page .ask .fb{scroll-margin:84px 0 var(--sp-4)}
-.u-page .ask .fb.bad.note{border:1px dashed var(--s-ink-3)}
-.u-page .ask .fb.bad.note::before{content:"≈"}
 .u-page .item .fbw:empty{display:none}
 /* the design task: the model's controls scroll with the sheet (the stage shows the model all along), and its choices are the
    questions' choices */
