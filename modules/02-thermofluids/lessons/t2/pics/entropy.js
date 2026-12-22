@@ -12,7 +12,8 @@ P.split = svg(460, 208, `One thousand joules of heat leave the tea at ${f(T.A.TE
     ${arrow(116, 38, 340, 38, 'a')}${tx(228, 20, `${f(T.A.QTEA)} J`, '', 'middle')}`)}
   ${at(2, `<line x1="2" y1="${b0}" x2="458" y2="${b0}" class="ln2"/>${rect(42, b0, 48, T.sTea * k, 'ink2')}${tx(66, 200, `−${f(T.sTea, 2)}`, '', 'middle')}`)}
   ${at(3, `${rect(370, b0 - T.sRoom * k, 48, T.sRoom * k, 'ink')}${tx(394, 162, `+${f(T.sRoom, 2)}`, '', 'middle')}`)}
-  ${at(4, `${rect(206, b0 - T.sMade * k, 48, T.sMade * k, 'ink')}${tx(230, 162, `made: +${f(T.sMade, 2)} J/K`, 'b', 'middle')}`)}`);
+  ${at(4, `${rect(206, b0 - T.sMade * k, 48, T.sMade * k, 'ink')}${tx(230, 162, `made: +${f(T.sMade, 2)} J/K`, 'b', 'middle')}`)}`,
+  { css: '@media(max-width:600px){main:has(.pic:not([hidden]) svg[aria-label^="One thousand joules"]) .board :is(#eq,#ghosts){font-size:21px!important}}' });   /* four words on one line: a phone needs them smaller */
 
 /* COOLER. Hot air crosses a cooler, its heat goes down into the water. The water's entropy bar shows once answered. */
 P.cooler = svg(460, 250, 'A cooler. Hot air flows through and leaves cooler; its heat goes down into cold water. The air’s entropy falls. What happens to the water’s?', at(0, `
