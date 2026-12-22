@@ -1,0 +1,19 @@
+# c2 lane log
+
+| Step | Result |
+|---|---|
+| Panel round 1 | FAIL: 0 Blocker, 11 High, 35 Medium, 20 Low |
+| Panel round 2 | FAIL: 0 Blocker, 2 High, 34 Medium, 24 Low |
+| Panel round 3 (the last) | FAIL: 0 Blocker, 4 High, 30 Medium, 24 Low |
+| Referee on 7157b7f | 0 Blocker, 0 High, 2 Medium, 6 Low; both Mediums fixed |
+| Independent review of 7157b7f | BLOCK; all listed items fixed in 4b965de |
+| Independent re-check of 4b965de | MERGE (reported by the conductor); its Low 1 fixed after it |
+| Copy review of 4b965de | 0 Blocker, 0 High, 5 Medium, 8 Low; all 13 fixed |
+| Design review round 1, on 4b965de | hierarchy 8, consistency 7, polish 7, states 7, motion 7; 5 Medium and 5 Low, all changed |
+| Design review round 2 (the last) | hierarchy 8, consistency 8, polish 7, states 8, motion 8. The bar of 8 is missed on polish. Its 2 Mediums and 1 Low were changed afterwards and not scored again. Left: on a phone, "60" on the graph's axis sits about 3 px above "20" and "40" |
+
+What to know for the next unit:
+- Print in-between values with enough figures for every taught route, and test every route at full, 4 and 3 figures (`test/routes.mjs`).
+- Count traps on the generator's own output: the runtime drops a trap that equals the answer without a word.
+- The player moves labels off drawn lines, so strike a label out with text-decoration, not with a line.
+- `P.tri = true` with a skill's `pic` puts the unit's own figure on the stage in Practise.

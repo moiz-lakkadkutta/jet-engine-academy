@@ -465,3 +465,10 @@ The panel opened the authored page; learners get the built one. Checked there at
 - **Partly:** 19 (the bar is one line, 52 px; the picture is still small).
 - **Still there:** 14 (long captions scroll in a three-line box on a phone), 17 (Enter twice resets everything).
 - **Not checked there:** 9 (the page on return) and 21 (the readings beside the last Do question).
+
+### After the re-check of 4b965de (MERGE): the last changes
+
+- **Every box takes 3 figures.** Guided efficiency problems refused 1,000 for 1,002.1 K (186 of 91,690 boxes drawn, all of that one kind). Now 0 of 91,690.
+- **The rounded-difference route.** cp[(T₄ − T₃) − (T₉ − T₂)] with its differences kept to 3 figures could be told "Use the cp given" (the reviewer's count: 339 of 50,778 answers). It is now in the fit and in `test/routes.mjs`.
+- **Copy review:** 5 Medium and 8 Low, all changed. **Design review:** see LOG.md for both rounds.
+- Finding 21 (the readings beside the last Do question) and finding 9 (the page on return) are still not checked on the built page.

@@ -39,7 +39,7 @@ P.same = svg(LW, LH, `The loop again. On the left the squeeze multiplies the tem
 P.cancel = svg(LW, LH, `The loop again, with the squeeze side marked: from T₂ up to T₃, times ${f(L.tau, 2)}. T₄ and T₉ are struck out: the squeeze side alone sets the efficiency.`,
   `${axes}${g.burn}${g.down}${g.sky}${cue(null, g.up, 2)}${p.p2}${p.p3}${p.p4}${p.p9}${sym.t2}${sym.t3}${pair}
   <g class="gone">${sym.t4}${sym.t9}</g>${cue(1, txt(XR + 14, (Y(L.T4) + Y(L.T9)) / 2 + 6, 'cancelled', 'k'))}`,
-  { ...O, css: 'svg.c2.c2 .gone{transition:opacity .6s}svg.c2.c2:has(.at[data-at="1"]) .gone{opacity:.6}svg.c2.c2:has(.at[data-at="1"]) .gone text{text-decoration:line-through;text-decoration-thickness:2px}' });   // the hot side's two temperatures are struck out as the voice says they cancel
+  { ...O, css: 'svg.c2.c2 .gone{transition:opacity .6s}svg.c2.c2:has(.at[data-at="1"]) .gone{opacity:.6}svg.c2.c2:has(.at[data-at="1"]) .gone text{stroke:none;text-decoration:line-through;text-decoration-thickness:2px}' });   // the hot side's two temperatures are struck out as the voice says they cancel
 
 {
   const gh = `<path class="ghost" d="${P.d([...P.iso(L.T3, H.ds), [X(H.ds), Y(H.T9)]])}"/><path class="ghost" d="${P.d(P.iso(L.T2, H.ds).slice(-4))}"/>`;
