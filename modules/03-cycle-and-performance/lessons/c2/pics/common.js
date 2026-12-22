@@ -31,7 +31,11 @@ svg.c2.c2 .blade{stroke:var(--stage,var(--surface));stroke-width:2.5}
 ${J.revealCss('svg.c2.c2', 'c2swell')}`;
 const cue = (at, h, hi) => `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
 const txt = (x, y, s, cls = '', anchor) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
-const svg = (w, h, label, body, o = {}) => `<svg class="c2" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROW('c2-ah').replace(/^<defs>|<\/defs>$/g, '')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none" aria-hidden="true"/>${body}</svg>`;
+/* every picture has its own ids (gradients, hatches, shapes): a number made from the picture itself is added to each, so a
+   hidden picture can never take the colour or the shape away from one on show */
+const own = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; const k = '-' + h.toString(36);
+  return s.replace(/(\bid="|url\(#|href="#)(c2[\w-]*)/g, (_, a, id) => a + id + k); };
+const svg = (w, h, label, body, o = {}) => own(`<svg class="c2" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.stage ? ` data-stage="${o.stage}"` : ''}${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none" aria-hidden="true"/>${body}</svg>`);
 
 /* the T–s frame: x is the entropy added (kJ per kg per K), y the temperature from 0 K, so an area under a line is heat */
 const G = { X0: 152, DX: 218 / C.L.ds, Y0: 318, KY: 0.135, W: 480, H: 352 };
