@@ -11,6 +11,7 @@
      L6  no picture label is cut at the edge once answered; a caption with more to read says so; no id twice
      L8  no two labels of the stage's picture lie on one another, on the home, in Review, Practise and Do
      L9  the stage's picture is framed again when the window is resized: the same frame as a page opened at that size
+     L10 a label stays with the thing it names in a narrow side column and a low window (data-obj, data-on, data-by): Review, Practise, Watch
      SHOTS=<folder> saves a picture of every state. */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -168,7 +169,43 @@ async function resized(u) {
     await pg.close(); }
   ok(!bad.length, `${u.unit} L9: the picture is framed again when the window is resized (${bad.join('; ') || n + ' sizes'})`);
 }
-const W = 3, more = units.flatMap(u => [() => resized(u), () => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), ...[[390, 844], [1024, 768], [1280, 800], [1366, 768]].map(([w, h]) => () => labels(u, w, h)), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
+/* L10: labels made larger to stay readable must not leave what they name. A picture tags an object with data-obj="name" and its labels
+   with data-on="name" (it stands on the object) or data-by="name" (beside it). On the screen, as painted: an "on" label lies on its
+   object with nine tenths of its letters' box; a "by" label is within 32 px of it, or twice its own height in a large picture, and not on it; and no label, tagged or not, lies on an object that is not its
+   own (one object inside another counts as both). An opening picture must carry tags. fault: true moves one tagged label away first */
+const strays = (pg, fault = false) => pg.evaluate(fault => {
+  const st = document.querySelector('#u-stage'); if (getComputedStyle(st).visibility === 'hidden') return { hidden: true, tags: 0, out: [] }; const svg = [...st.querySelectorAll('svg')].find(e => e.getClientRects().length && !e.parentElement.closest('svg')); if (!svg) return null;
+  const seen = e => e.getClientRects().length && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }), T = [...svg.querySelectorAll('text, foreignObject')].filter(e => !e.closest('defs') && e.textContent.trim() && seen(e)), O = [...svg.querySelectorAll('[data-obj]')].filter(seen), out = [];
+  const tagged = T.filter(e => e.dataset.on || e.dataset.by); if (fault && tagged[0]) tagged[0].style.translate = '0 400px';
+  const css = document.createElement('style'); css.textContent = '#u-stage,#u-stage *{pointer-events:none!important}#u-stage [data-obj],#u-stage [data-obj] *{pointer-events:visiblePainted!important}#u-stage text{pointer-events:none!important}'; document.head.append(css);
+  const box = e => { const q = e.getBoundingClientRect(), v = e.tagName === 'text' ? .22 : .1; return { l: q.left + 1, r: q.right - 1, t: q.top + q.height * v, b: q.bottom - q.height * v }; };
+  for (const e of T) { const b = box(e), name = e.textContent.trim().replace(/\s+/g, ' ').slice(0, 34), own = e.dataset.on || e.dataset.by, on = new Map(); let n = 0;
+    for (let i = 0; i <= 12; i++) for (let j = 0; j <= 4; j++) { n++; const at = new Set(document.elementsFromPoint(b.l + (b.r - b.l) * i / 12, b.t + (b.b - b.t) * j / 4).filter(x => svg.contains(x)).flatMap(x => { const a = []; for (let p = x.closest('[data-obj]'); p; p = p.parentElement.closest('[data-obj]')) a.push(p.dataset.obj); return a; })); at.forEach(o => on.set(o, (on.get(o) || 0) + 1)); }
+    if (own && !O.some(o => o.dataset.obj === own)) { out.push(`"${name}" names ${own}, which is not on the picture`); continue; }
+    if (e.dataset.on && (on.get(own) || 0) < .9 * n) out.push(`"${name}" is off its ${own} (${Math.round(100 * (on.get(own) || 0) / n)} % on it)`);
+    if (e.dataset.by) { const d = Math.min(...O.filter(o => o.dataset.obj === own).map(o => { const q = o.getBoundingClientRect(); return Math.hypot(Math.max(0, q.left - b.r, b.l - q.right), Math.max(0, q.top - b.b, b.t - q.bottom)); })); if (d > Math.max(32, 2 * (b.b - b.t) / .56)) out.push(`"${name}" is ${Math.round(d)} px from its ${own}`); }
+    if (e.dataset.by && (on.get(own) || 0) > .06 * n) out.push(`"${name}" lies on its own ${own} (${Math.round(100 * on.get(own) / n)} %), not beside it`);
+    const home = new Set([own]); O.filter(o => o.dataset.obj === own).forEach(o => { for (let p = o; p; p = p.parentElement && p.parentElement.closest('[data-obj]')) home.add(p.dataset.obj); }); for (let p = e.closest('[data-obj]'); p; p = p.parentElement.closest('[data-obj]')) home.add(p.dataset.obj);
+    on.forEach((k, o) => { if (!home.has(o) && k > .06 * n) out.push(`"${name}" lies on the ${o} (${Math.round(100 * k / n)} %)`); }); }
+  css.remove(); return { tags: tagged.length, out }; }, fault);
+async function belongs(u) {
+  const bad = [], n = []; let caught = null;
+  for (const [w, h] of [[900, 800], [930, 800], [960, 800], [1024, 800], [1100, 800], [1280, 800], [1024, 500], [620, 800]]) for (const r of ['#review', '#practise', '#watch']) { const pg = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await pg.goto('file://' + ROOT + u.out + r); await pg.waitForTimeout(500);
+    const hook = await pg.evaluate(() => document.body.classList.contains('u-nopic')), q = await strays(pg);
+    if (q && q.hidden) { await pg.close(); continue; }   // 600 to 899 px: the player hides the stage in Review and Practise
+    if (hook && !(q && q.tags)) bad.push(`${r} at ${w}x${h}: the opening picture carries no tags`); else if (q) { n.push(q.tags); if (q.out.length) bad.push(`${r} at ${w}x${h}: ${q.out.join(', ')}`); }
+    if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-belongs-${r.slice(1)}.png` });
+    if (hook && !caught && q && q.tags) caught = await strays(pg, true); await pg.close(); }
+  ok(!bad.length, `${u.unit} L10: in a narrow column and a low window every label stays with the thing it names (${bad.join('; ') || n.join(' ') + ' tagged labels'})`);
+  /* and the player never moves a tagged label, not even for a moment while Watch opens and starts to play (slowed, so the moment is seen) */
+  const moved = new Set(); for (let k = 0; k < 6; k++) { const pg = await b.newPage({ viewport: { width: 1100, height: 800 } }), cdp = await pg.context().newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate', { rate: k % 3 * 3 + 1 });
+    await pg.addInitScript(() => { window.MOVED = {}; const go = () => { document.querySelectorAll('#u-stage text[data-on], #u-stage text[data-by]').forEach(t => { if (t.dataset.uy && t.getClientRects().length) window.MOVED[t.textContent.trim()] = 1; }); requestAnimationFrame(go); }; requestAnimationFrame(go); });
+    await pg.goto('file://' + ROOT + u.out); await pg.waitForTimeout(600); await pg.evaluate(() => { location.hash = '#watch'; }); await pg.waitForTimeout(600); await pg.evaluate(() => { const p = [...document.querySelectorAll('button')].find(e => /Play/.test(e.textContent) && e.getClientRects().length); if (p) p.click(); }); await pg.waitForTimeout(2500);
+    (await pg.evaluate(() => Object.keys(window.MOVED))).forEach(t => moved.add(t)); await pg.close(); }
+  ok(!moved.size, `${u.unit} L10: the player leaves every tagged label where it is drawn (${[...moved].join(', ') || 'none moved'})`);
+  ok(caught && caught.out.length, `${u.unit} L10: the check catches a label moved off its object (${caught && caught.out[0]})`);
+}
+const W = 3, more = units.flatMap(u => [() => resized(u), () => belongs(u), () => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), ...[[390, 844], [1024, 768], [1280, 800], [1366, 768]].map(([w, h]) => () => labels(u, w, h)), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
 await Promise.all(Array.from({ length: W }, async () => { while (jobs.length) await run(jobs.shift()); }));
 for (const u of units) more.push(() => keyboard(u));
 await Promise.all(Array.from({ length: W }, async () => { while (more.length) await more.shift()(); }));
