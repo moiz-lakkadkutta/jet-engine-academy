@@ -1,15 +1,17 @@
 // Keyboard-only completion of m2: the Watch from step 1 to the end (every question answered by keys), then the unit page's
 // design task. Only Tab, Enter, Space, typing and the slider's keys; no mouse, no script focus.
-//   node modules/05-turbomachinery/lessons/m2/test/keyboard.mjs [--width 390]
+//   node modules/05-turbomachinery/lessons/m2/test/keyboard.mjs [--width 390] [--built]
+//   --built: the page learners get, units/m2.html (node tools/build-units.mjs m2), in place of the authored pages
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const wi = process.argv.indexOf('--width'), W = wi > 0 ? +process.argv[wi + 1] : 1280;
+const BUILT = process.argv.includes('--built'), PAGE = 'modules/05-turbomachinery/units/m2.html', WATCH = BUILT ? PAGE + '?mute=1#watch' : UNIT + 'watch.html?mute', HOME = BUILT ? PAGE + '?mute=1&do#do' : UNIT + 'index.html';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`;
 let fails = 0, n = 0; const ok = (c, m) => { n++; console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const browser = await chromium.launch({ headless: true });
 const tabTo = async (page, test, arg, max = 80) => { for (let i = 0; i <= max; i++) { if (await page.evaluate(test, arg)) return true; await page.keyboard.press('Tab'); } return false; };
 const on = (page, sel) => page.evaluate(s => document.activeElement.matches(s), sel);
 try {
-  const { page, errors } = await open(browser, BASE, UNIT + 'watch.html?mute', { width: W, height: W < 1024 ? 844 : 800 }); await page.waitForFunction(() => window.__lesson);
+  const { page, errors } = await open(browser, BASE, WATCH, { width: W, height: W < 1024 ? 844 : 800 }); await page.waitForFunction(() => window.__lesson);
   const B = await page.evaluate(() => window.__lesson.B.map(b => b.ask ? { ans: b.ask.ans, num: b.ask.num, expr: b.ask.expr } : null));
   for (let i = 0; i < B.length; i++) {
     const a = B[i];
@@ -30,7 +32,7 @@ try {
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem('jet-course-skills') || '{}').done?.['m2.watch'] === true), 'Watch finished by keys: m2.watch recorded');
   ok(!errors.length, 'no Watch page errors ' + errors.join('; '));
 
-  await page.goto(BASE + UNIT + 'index.html'); await page.waitForTimeout(400);
+  await page.goto(BASE + HOME); await page.waitForTimeout(400);
   ok(await tabTo(page, () => document.activeElement && document.activeElement.closest('#do') && document.activeElement.matches('button')), 'Tab reaches "Open the design task"');
   await page.keyboard.press('Enter'); await page.waitForTimeout(200);
   ok(await on(page, '#dpn'), 'focus lands in the first prediction box');
@@ -55,4 +57,4 @@ try {
   ok(await on(page, '#do .endcard a'), 'focus moves to the way on');
   ok(!errors.length, 'no page errors ' + errors.join('; '));
 } finally { await browser.close(); srv.close(); }
-console.log(fails ? `m2 keyboard (${W}): ${fails} of ${n} failed` : `m2 keyboard (${W}): all ${n} passed`); process.exit(fails ? 1 : 0);
+console.log(fails ? `m2 keyboard (${W}${BUILT ? ', built' : ''}): ${fails} of ${n} failed` : `m2 keyboard (${W}${BUILT ? ', built' : ''}): all ${n} passed`); process.exit(fails ? 1 : 0);

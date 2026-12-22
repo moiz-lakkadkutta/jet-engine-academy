@@ -8,7 +8,7 @@
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
 const cell = t => String(t ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
-const DRAFT = ['we assume it leaves with none', 'so its own reaction is lower', 'Unit m1 and many books call them 2 and 3', 'Flow angles from φ, ψ and R', 'measured as static enthalpy', 'Predict first, on paper.', 'An angle’s tangent is the swirl', 'Work the fan tip', 'split the work between more stages', 'rounded up to a whole stage', 'You did not need the'], drafted = new Set();
+const DRAFT = ['we assume it leaves with none', 'so its own reaction is lower', 'Unit m1 and many books call them 2 and 3', 'Flow angles from φ, ψ and R', 'measured as static enthalpy', 'Predict first, on paper.', 'An angle’s tangent is the swirl', 'Work the fan tip', 'split the work between more stages', 'rounded up to a whole stage', 'You did not need the', 'Keep at least 4 figures until the last step.', 'That uses the temperature. Euler'], drafted = new Set();
 const rows = []; const row = (where, what, text) => { const c = cell(text), d = DRAFT.filter(x => c.includes(x)); d.forEach(x => drafted.add(x)); if (c) rows.push(`| ${where} | ${what}${d.length ? ' **(draft, owner decides)**' : ''} | ${c} |`); };
 try {
   const { page } = await open(b, BASE, UNIT + 'watch.html?mute'); await page.waitForFunction(() => window.__lesson);
