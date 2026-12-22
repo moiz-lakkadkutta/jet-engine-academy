@@ -421,3 +421,6 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 @media (prefers-reduced-motion:reduce){.pic svg *{transition:none!important}}
 /* captions held on while the voice is off: the box reads ticked, not greyed into "off" */
 .controls input#cc:disabled{opacity:1;accent-color:var(--ink-2)}
+/* ṁ on the board: the serif m with a dot centred over it (Instrument Serif has no ṁ; a fallback face puts the dot off the m) */
+.mdot{position:relative;display:inline-block}
+.mdot::after{content:"˙";position:absolute;left:.06em;right:0;top:-.12em;text-align:center;line-height:1}

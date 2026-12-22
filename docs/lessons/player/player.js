@@ -360,7 +360,7 @@ function start() {
   $('#lesson-main').classList.toggle('asks', B.some(b => b.ask) && B.some(b => /data-stage=/.test(b.pic || '')));   // pictures that morph: a desktop keeps the question column on every step (player.css), a fixed stage
 
   /* board */
-  const subs = t => t.replace(/[₀-₉]/g, c => `<span class="sb">${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}</span>`);
+  const subs = t => t.replace(/[₀-₉]/g, c => `<span class="sb">${'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)}</span>`).replace(/ṁ/g, '<span class="mdot" role="img" aria-label="ṁ">m</span>');   // ṁ: the serif face has no ṁ, so its dot is drawn over the serif m (player.css .mdot)
   /* a board variable's quantity, by its text without subscripts (U₂ is U): the term is drawn in that quantity's colour (the
      picture's --q-*), and a picture part with the same data-q swells with it. A product of symbols takes the colour of its
      one velocity (r₂Vθ₂ is swirl; ωr is U, blade); anything else (Δh₀, ṁ, r, P/ṁ, U₂Vθ₂, a bracket) keeps the ink */
@@ -591,7 +591,9 @@ function start() {
   function cuePic(text, on) {
     const svg = picEl.querySelector('svg'), b = B[idx]; if (!svg || !b) return;
     if (reduce && svg.pauseAnimations) svg.pauseAnimations();   // SMIL motion (air through the fan) stops too
-    svg.querySelectorAll('.lp-hi').forEach(el => el.classList.remove('lp-hi'));
+    /* reduced motion: a sentence that names no part keeps the outline on the last part named (§13: the voice is still there) */
+    const keepHi = reduce && text === b.say && on > 0 && !svg.querySelector(`[data-hi="${on}"],[data-at="${on}"]`);
+    if (!keepHi) svg.querySelectorAll('.lp-hi').forEach(el => el.classList.remove('lp-hi'));
     if (text !== b.say && on >= 0) return;
     const now = on < 0 || (idx > 0 && B[idx - 1].pic === b.pic);   // reduced motion builds per sentence too, each part at once (below)
     if (!now && on === 0) {   // a part that arrived by morph is already shown
@@ -621,6 +623,8 @@ function start() {
       if (q) hiQ.add(q);
       swell(el, q);
     });
+    /* reduced motion (§13): the part this sentence draws in (data-at) is the part the voice is on, so it gets the outline too */
+    if (reduce) svg.querySelectorAll(`[data-at="${on}"]`).forEach(el => el.classList.add('lp-hi'));
   }
   /* Highlight: the part swells (stroke ×1.8 and back, 600 ms, eased) and glows in its own colour (data-q, else its stroke,
      else the accent); the board's term for the same quantity (QOF) swells with it. Never an opacity blink. */

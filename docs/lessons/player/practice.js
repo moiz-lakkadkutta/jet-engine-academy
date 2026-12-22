@@ -463,6 +463,7 @@ function design(el, c) {
     $('.model').hidden = false; draw(); focusIn(rng);
   };
   rng.oninput = draw;
+  try { $('.dpic').innerHTML = c.model(+rng.value).svg; } catch (e) { /* the model draws once the prediction is saved */ }   // a unit page's stage shows the model from the start (§13); on the sheet it stays hidden until the prediction
   el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = +rng.value + b.dataset.d * c.slider.step; draw(); });
   $('form.final').onsubmit = e => {
     e.preventDefault(); const raw = $('form.final input').value, v = usual(raw);

@@ -421,3 +421,25 @@ body[data-route="do"]:not(.u-model) .u-stagecap{position:absolute;width:1px;heig
 .u-page .item.design .slider > output{justify-self:end;text-align:right;white-space:nowrap}
 .u-page .item.design .slider > input[type=range]{height:36px}
 .u-sheet .u-part *{scroll-margin-top:84px}
+/* the resume card is the one primary while it shows (§4, §13): Play steps back */
+body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface);color:var(--s-ink);border:var(--s-border)}
+/* status tags ("Up next", "optional", a problem's stage) are words on a tile, square-cornered and borderless, so they never
+   read as pill buttons (§1: a pill is something to press) */
+.u-prow .nx,.u-page details.dis .opt,.u-page section.part .opt,.u-page .item .stage,.u-page .item .stage.s2{border:0;border-radius:var(--r-s);background:var(--tile);color:var(--s-ink-2);padding:1px var(--sp-2);font-weight:500;line-height:1.5;white-space:nowrap}
+.u-prow .nx{color:var(--s-ink)}
+/* the end screen's actions: the primary full width, as on the home */
+.u-page .endsc .acts{flex-direction:column;align-items:stretch;justify-self:stretch}
+.u-page .endsc .acts .btn{width:100%;justify-content:center}
+/* a triangle's relative velocity W is a quantity: --q-rel, never the accent (§1; m1 calc.js draws W₂ in the accent) */
+.u-fig svg .tri .w2{stroke:var(--q-rel);fill:var(--q-rel)}
+.u-page .item svg .tri .w2{stroke:var(--s-q-rel);fill:var(--s-q-rel)}
+
+/* the board on the stage: no glow band behind the equation (it read as a smear) */
+.u-watchstage .board{background:none}
+/* the resume card: the picture behind it steps back, so the card reads as the one thing to answer */
+.u-stage:has(#u-resume:not([hidden])) :is(.u-fig,.u-watchstage,.u-stagecap,.u-chap){opacity:.28;transition:opacity var(--mo-fast,.15s)}
+
+/* a clamped intro: its first lines, then "More" (unit.js clampText) */
+.u-clamp:not(.u-open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--u-lines,3);line-clamp:var(--u-lines,3);overflow:hidden}
+.u-clamp:not(.u-open){margin-bottom:0}
+.u-page .u-more{display:inline-flex;align-items:center;min-height:var(--ctl-h);margin:0 0 var(--sp-3);padding:0;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);font-weight:600;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}

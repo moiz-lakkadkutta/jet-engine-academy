@@ -54,7 +54,9 @@ function status() {
 }
 /* when mastered skills come back, in words (the authored page's own phrasing): "tomorrow, 3 skills" */
 function nextReview() {
-  const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5)));
+  const ms = Object.values(P.state().skills).filter(s => s.mastered && s.due);
+  if (ms.some(s => s.due <= Date.now())) return '';   // one is already due: no "next review" line rather than a wrong one (§13)
+  const ds = ms.map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5)));
   if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length;
   return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`;
 }
@@ -94,8 +96,8 @@ main.innerHTML = `<section class="u-stage" id="u-stage" aria-label="Picture">
     <button class="u-handle" id="u-handle" type="button" aria-controls="u-sheet"><span aria-hidden="true"></span></button>
     <div class="u-peek" id="u-peek"><span class="u-peek-t" id="u-peek-t"></span><button class="btn primary" id="u-peek-go" type="button"></button></div>
     <div class="u-scroll" id="u-scroll">
-      <div class="u-notes" id="u-notes"></div>
       <nav class="u-seg" id="u-seg" aria-label="Parts of the unit" hidden></nav>
+      <div class="u-notes" id="u-notes"></div>
       <div class="u-home" id="u-home"></div>
       <div class="u-parts-host" id="u-host"></div>
     </div>
@@ -150,7 +152,7 @@ function notice(where, key, html, { once = true } = {}) {
   if (WATCH_N.includes(key)) { if (dismissed.has(key)) return; pendingN[key] = [where, html]; if (route() !== 'watch') return; }
   else { if (once && shown.has(key)) return; shown.add(key); }
   if (WATCH_N.includes(key) && $(`[data-n="${key}"]`)) return $(`[data-n="${key}"]`);
-  const box = where === 'stage' && !phone() ? $('#u-snotes') : $('#u-notes');
+  const box = where === 'stage' ? $('#u-snotes') : $('#u-notes');   // the Watch's states sit on the stage at every width (§13)
   $$(`[data-n="${key}"]`, box).forEach(n => n.remove());
   const n = D.createElement('div'); n.className = 'notice' + (box.id === 'u-snotes' ? ' stage' : ''); n.dataset.n = key; n.setAttribute('role', 'status');
   n.innerHTML = `<p>${html}</p><button class="x" type="button" aria-label="Dismiss this notice">×</button>`;
@@ -182,6 +184,21 @@ function settle(svg) {
     if (svg.pauseAnimations) try { svg.pauseAnimations(); } catch (e) {} };
   run(); requestAnimationFrame(run);
 }
+/* #practise with no picture in the problem in view: the velocity triangle its problems use, labels only, no values (§13),
+   drawn by the kit (JetPics.triangle) from the first of the unit's skills whose problems carry a triangle (P.tri). A unit
+   with no such skill keeps its hook picture. */
+let triSVG;
+function practiseTri() {
+  if (triSVG !== undefined) return triSVG; triSVG = '';
+  const SK = window.JetSkills, JP = window.JetPics; if (!SK || !JP || !JP.triangle) return triSVG;
+  for (const id of [...(U.skills || []), ...(U.deep || [])]) { const S = SK[id]; if (!S || !S.gen) continue;
+    for (let i = 0; i < 12; i++) { let Q; try { Q = S.gen(Math.random, { solo: true }); } catch (e) { break; }
+      const t = Q && Q.tri; if (!t || !(t.U > 0) || !(t.Cx > 0)) continue;
+      const Vt = Math.min(Math.max(t.V2 || 0, 0), t.U * .8);
+      triSVG = JP.svg(JP.triangle({ U: t.U, Cx: t.Cx, Vt, exit: true }), { viewBox: '0 0 520 420', label: 'A velocity triangle with its symbols only: axial speed Cx, blade speed U, relative inlet W₁ at β₁, relative exit W₂ at β₂, swirl Vθ₂ and absolute exit V₂.' });
+      return triSVG; } }
+  return triSVG;
+}
 /* a picture from the active part (the design task's live model, a problem's triangle) is shown large on the stage */
 let mirrorFrom = null, mirrorObs = null;
 function mirror(k) {
@@ -189,11 +206,14 @@ function mirror(k) {
   if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = null; body.classList.remove('u-model');
   const part = holder[k]; if (!part || k === 'watch') return false;
   const sync = () => {
-    const el = $$('.dpic, .item .pic', part).find(e => $('svg', e) && !e.closest('[hidden]'));
+    /* #do: the live model from the start (§13); before the prediction it is drawn at its starting value and the sheet
+       keeps it hidden (practice.js design: the prediction comes first) */
+    const el = $$('.dpic, .item .pic', part).find(e => $('svg', e) && (!e.closest('[hidden]') || (k === 'do' && e.matches('.dpic'))));
     body.classList.toggle('u-model', !!el && k === 'do');
     if (el !== mirrorFrom) { if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = el || null; if (el) el.classList.add('u-mirrored'); }
     if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.innerHTML = el.innerHTML; const svg = $('svg', fig); if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
       cap.textContent = k === 'do' ? (($('.sum', part) || {}).textContent || (svg && svg.getAttribute('aria-label')) || 'The live model.') : (svg && svg.getAttribute('aria-label')) || ''; }
+    else if (k === 'practise' && practiseTri()) showFigure(triSVG);
     else showFigure(hookSVG);
   };
   mirrorObs = new MutationObserver(() => requestAnimationFrame(sync));
@@ -240,11 +260,35 @@ function ccSync() {
 D.addEventListener('jet:lesson-mount', () => {
   TOGGLES.forEach(([c, id, text]) => { const cb = $('#' + c); if (!cb) return; const lab = cb.closest('label');
     const bt = D.createElement('button'); bt.type = 'button'; bt.id = id; bt.className = 'btn u-toggle'; bt.textContent = text;
-    bt.onclick = () => { if (!cb.disabled) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); } ccSync(); };
+    bt.onclick = () => { const f = c === 'cc' ? stageFirst() : null; if (!cb.disabled) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); } ccSync(); if (f) requestAnimationFrame(() => stagePlay(f)); };
     lab.after(bt); lab.hidden = true;
     cb.addEventListener('change', () => requestAnimationFrame(ccSync)); });
   ccSync();
 });
+/* the stage picture glides (FLIP, transform only) to its new size when the captions take or give back room, instead of
+   jumping; under reduced motion it cuts (§13) */
+const stageSvg = () => $$('svg', stage).find(e => !e.closest('[hidden]') && e.getBoundingClientRect().width > 0);
+function stageFirst() { const svg = stageSvg(); return svg && !RM() ? { svg, r: svg.getBoundingClientRect() } : null; }
+function stagePlay(f) { if (!f.svg.isConnected) return; const r = f.svg.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const sx = f.r.width / r.width, sy = f.r.height / r.height, dx = f.r.left - r.left, dy = f.r.top - r.top;
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < .01 && Math.abs(sy - 1) < .01) return;
+  f.svg.animate([{ transformOrigin: '0 0', transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,0,0,1)' }); }
+/* the 14 px floor on the stage (§1 --fs-min, SVG labels too): a picture drawn small on a phone gets its labels set up to
+   14 px on the screen; recomputed when the stage changes size or shows a new picture */
+const FLOOR = 14;
+/* getCTM: the picture's own scale (viewBox to layout px), which a glide's CSS transform does not touch */
+function floorText() {
+  $$('svg', stage).filter(e => !e.closest('[hidden]') && !e.parentNode.closest('svg') && e.clientWidth > 0).forEach(svg => {
+    if (floorRO && !svg.dataset.floor) { svg.dataset.floor = '1'; floorRO.observe(svg); }
+    $$('text', svg).forEach(t => {
+      if (t.dataset.fs0 === undefined) { t.style.removeProperty('font-size'); t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; }
+      const m = t.getCTM(), k = m ? Math.hypot(m.a, m.b) : 0, fs0 = +t.dataset.fs0; if (!k || !fs0) return;
+      const want = FLOOR / k; if (want > fs0 + .05) t.style.setProperty('font-size', want.toFixed(2) + 'px', 'important'); else t.style.removeProperty('font-size'); }); });   // important: a unit's picture may set its labels' size !important (m1 cascade.js)
+}
+let floorT = 0; const floorSoon = () => { cancelAnimationFrame(floorT); floorT = requestAnimationFrame(() => requestAnimationFrame(floorText)); };
+const floorRO = window.ResizeObserver ? new ResizeObserver(floorSoon) : null;   // the stage, and each picture: captions shrink a picture, not the stage
+if (floorRO) floorRO.observe(stage);
+new MutationObserver(floorSoon).observe(stage, { subtree: true, childList: true });
 /* reduced motion (§13): the part the voice is on gets a still dashed ring in the accent; the player marks it .lp-hi */
 const SVGNS = 'http://www.w3.org/2000/svg';
 function rings() {
@@ -275,7 +319,9 @@ if (L) L.onStep = (i, ended, n) => {
 };
 /* voice states (§13 "Watch states"): one line on the stage, dismissible */
 if (L) L.onVoice = k => {
-  if (k === 'blocked') { dismissed.delete('blocked'); notice('stage', 'blocked', 'Your browser paused the voice until you press Play.'); }
+  if (k === 'blocked') { dismissed.delete('blocked'); notice('stage', 'blocked', 'Your browser paused the voice until you press Play.');
+    /* the player stopped: its picture settles whole (a count-up at its end), never frozen half built */
+    requestAnimationFrame(() => { if (window.__lesson && !__lesson.ended()) __lesson.go(__lesson.idx()); }); }   // drawn again as a step not playing: whole and still
   else if (k === 'playing') { dropNotice('blocked'); delete pendingN.blocked; }
   else if (k === 'failed') { const n = notice('stage', 'fallback', 'The recorded voice didn’t load, so your browser’s voice is reading instead. <button type="button" class="link" data-retry>Try the recording again</button>');
     if (n && $('[data-retry]', n)) $('[data-retry]', n).onclick = retry(n); }
@@ -349,7 +395,9 @@ function renderHome() {
       <p>Each skill comes back for review after 1, 3, 10, 30 and 60 days.${nr && storageOK ? ` <strong>Next review: ${esc(nr)}.</strong>` : ''}</p>${res ? `<p class="u-res">${res.innerHTML}</p>` : ''}
       <div class="acts"><a class="btn primary" href="${esc(backHref)}" data-course>Back to ${esc(U.module.short)}</a>${SEC.deep ? '<a class="btn" href="#deep">Exam depth (optional)</a>' : ''}</div></div>`;
   } else {
-    const pr = s.faded && dueN ? { href: due ? due.getAttribute('href') : '#practise', label: `Review ${dueN} skill${dueN > 1 ? 's' : ''}` } : primaryFor(s);
+    /* faded (§13): "Review <n> skills" is the primary; n counts the faded skills and any that are due */
+    const fadeN = s.faded ? new Set([...(U.skills || []).filter(id => P.skill(id).last === 'faded'), ...P.due()]).size : 0;
+    const pr = fadeN ? { href: '#practise', label: `Review ${fadeN} skill${fadeN > 1 ? 's' : ''}` } : primaryFor(s);
     top = `<p class="u-eyebrow">Unit ${esc(U.id)} · ${esc(U.module.short)}</p><h1 class="u-h1 serif" id="u-h">${esc(U.title)}</h1>
       ${s.faded ? '<p class="u-faded"><strong>Unit mastered earlier; some skills have faded.</strong></p>' : ''}
       <p class="u-hook">${lede ? lede.innerHTML : ''}</p>
@@ -357,18 +405,30 @@ function renderHome() {
   }
   const rows = PARTS.map((k, i) => { const done = s.done[k], nxt = !s.all && k === (s.started ? s.next : PARTS[0]);
     return `<li><a class="u-prow" href="#${k}"${nxt ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : String(i + 1).padStart(2, '0')}</span><span class="t"><span class="nm">${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}${nxt ? ' <span class="nx">Up next</span>' : ''}</span><span class="sl">${esc(partLine(k, s))}</span></span><span class="cv" aria-hidden="true">›</span></a></li>`; }).join('');
-  const dueRow = due && !due.hidden && storageOK && !(s.all && !dueN) && !(s.faded && dueN) ? `<p class="u-due"><a href="${esc(due.getAttribute('href'))}">${due.innerHTML}</a></p>` : '';
+  const dueRow = due && !due.hidden && storageOK && !(s.all && !dueN) && !s.faded ? `<p class="u-due"><a href="${esc(due.getAttribute('href'))}">${due.innerHTML}</a></p>` : '';
   home.innerHTML = `${top}${dueRow}<h2 class="vh">Parts of the unit</h2><ol class="u-plist">${rows}</ol><div class="u-dis" id="u-dis"></div>`;
   /* the closed disclosures: the authored page's own (outcomes, textbook map and notation; symbols), and its progress */
   const dis = $('#u-dis');
   [$('#outcomes'), keyEl].filter(Boolean).forEach(d => { d.classList.add('dis'); dis.appendChild(d); });
   if (gate) { let g = $('#u-gate-d'); if (!g) { g = D.createElement('details'); g.id = 'u-gate-d'; g.className = 'dis'; g.innerHTML = '<summary>Your progress</summary>'; } g.appendChild(gate); dis.appendChild(g); }
   $$('a[data-course]', home).forEach(carry);
+  if (!home.hidden) requestAnimationFrame(() => clampText($('.u-hook', home), 3));
 }
 
 /* ---------- routes: one document, four parts (§13) ---------- */
 const route = () => { const r = (location.hash.slice(1).split(/[&,;]/)[0] || '').trim(); return r === 'check' ? 'review' : ROUTES.includes(r) ? r : 'home'; };
 let current = null, lastStatus = null;
+/* a long intro (the hook on the home, a part's "why" line) shows its first lines and a "More" button, so the part's one
+   action is in view at half height (§13: the hook at most 3 lines on a phone); the whole text stays for a screen reader */
+function clampText(el, lines) {
+  if (!el || el.dataset.clamp) return;
+  const lh = parseFloat(getComputedStyle(el).lineHeight) || 22; if (el.scrollHeight <= lh * lines + 2) return;
+  el.dataset.clamp = '1'; el.classList.add('u-clamp'); el.style.setProperty('--u-lines', lines);
+  if (!el.id) el.id = 'u-cl-' + Math.random().toString(36).slice(2, 8);
+  const b = D.createElement('button'); b.type = 'button'; b.className = 'u-more'; b.textContent = 'More'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', el.id);
+  b.onclick = () => { const open = el.classList.toggle('u-open'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Less' : 'More'; };
+  el.after(b);
+}
 function apply(fromNav) {
   const r = route(), s = status();
   closePanel();
@@ -396,6 +456,7 @@ function apply(fromNav) {
     if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); } };
   top(); requestAnimationFrame(() => requestAnimationFrame(() => { if (current === r) top(); }));
   if (r === 'watch') { maybeResume(); }
+  requestAnimationFrame(() => (r === 'home' ? [$('.u-hook', home)] : [$('.why', SEC[r])]).forEach(el => clampText(el, r === 'home' ? 3 : 2)));
   current = r; lastStatus = s;
   if (phone() && fromNav && snap === 'peek') setSnap('half', true);
 }
