@@ -23,11 +23,14 @@ const b = await chromium.launch();
 
 /* one figure of the answer, when that is a rounding near it but not right: what check 4 types. In the page and here */
 const ONE = (ans, tol) => { const t = +ans.toPrecision(1), d = Math.abs(t - ans); return d > tol && d < .02 * Math.abs(ans) ? String(t) : ''; };
-/* values within 1 % of the answer, outside the tolerance, that no named slip claims: what check 4b types, three of them */
+/* values within 1 % of the answer, outside the tolerance, that no named slip claims: what check 4b types, two or more of them */
 const NEAR = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => !(t[2] && t[2].soft)).map(t => t[0]); return [.9902, .993, .9958, 1.0042, 1.0071, 1.0097].map(f => +(P.ans * f).toPrecision(6)).filter(v => Math.abs(v - P.ans) > 1.05 * P.tol && !T.some(t => Math.abs(v - t) <= Math.abs(v - P.ans))).map(String); };
-/* the page at one skill, on its own, serving only the wanted type of problem, and only problems that every check below can use:
-   an answer with such a rounding and three such near values, and a named mistake far from it. A check that a draw could skip would hide a fault */
-async function open(u, id, kind, w, old) {
+/* the page at one skill, on its own, serving only the wanted type of problem, and only problems the check can use (need: 'one' an answer
+   with such a rounding, 'near' two such near values, 'trap' a named mistake far from it). A check that a draw could skip would hide a fault.
+   What a type gives in fewer than 1 problem of 20 (an answer right to within 1 % has no near values) is not asked of it: kinds() finds that, the same in every run, and it is printed */
+const HAS = { one: p => !!ONE(p.ans, p.tol), near: p => NEAR(p).length >= 2, trap: p => (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)) };
+const LIB = `const ONE = ${ONE}, NEAR = ${NEAR}, HAS = { ${Object.entries(HAS).map(([k, f]) => `${k}: ${f}`).join(', ')} }; HAS`;
+async function open(u, id, kind, w, old, need = []) {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 600 ? 844 : 800 }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message)); await ctx.route(/^(https?|wss?):/, r => r.abort());
   await pg.goto('file://' + ROOT + u.out + '#theme=light');
@@ -35,7 +38,7 @@ async function open(u, id, kind, w, old) {
     const mine = old ? { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 4, tries: 6, guided: 2, counted: 5, clean: 2, seen: [kind], owed: [kind], cleanK: [], missV: [], recent: [] } : { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 1, tries: 1, guided: 1, seen: [kind], cleanK: [] };
     localStorage.clear(); localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? mine : done])), done: {} })); }, [id, kind, old]);
   await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + '#theme=light'); await pg.waitForTimeout(150);
-  await pg.evaluate(([id, kind, one, near]) => { const S = window.JetSkills[id], g = S.gen, ONE = eval(one), NEAR = eval(near), fit = p => p.kind === kind && (p.steps.some(s => s.key) || (ONE(p.ans, p.tol) && NEAR(p).length >= 3 && (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)))); S.gen = (...a) => { let p; for (let k = 0; k < 5000; k++) { p = g.apply(S, a); if (fit(p)) break; } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind, String(ONE), String(NEAR)]);
+  await pg.evaluate(([id, kind, need, lib]) => { const S = window.JetSkills[id], g = S.gen, HAS = eval(lib), fit = p => p.kind === kind && need.every(k => HAS[k](p)); S.gen = (...a) => { let p; for (let k = 0; k < 5000; k++) { p = g.apply(S, a); if (fit(p)) break; } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind, need, LIB]);
   await pg.waitForTimeout(300); const start = pg.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) { await start.first().click(); await pg.waitForTimeout(200); } const nav = pg.locator(`button[data-s="${id}"]`); if (await nav.count()) { await nav.first().evaluate(e => e.click()); await pg.waitForTimeout(150); }
   return { ctx, pg, errs };
 }
@@ -48,12 +51,13 @@ const typed = v => String(+(+v).toPrecision(7));
 
 async function kinds(u) {
   const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
-  const r = await pg.evaluate(() => { const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}; for (const id of own) for (let k = 0; k < 160; k++) { const p = window.JetSkills[id].gen(Math.random, { solo: true }); if (!p.steps) continue; out[`${id}|${p.kind}`] = { id, kind: p.kind, multi: !!p.multi && p.steps.length > 1, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out); });
+  const r = await pg.evaluate(lib => { const HAS = eval(lib); let z = 20261222; const rnd = () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };  Math.random = rnd;   // one fixed series, also for the order of the types, so that every run finds the same
+    const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}; for (const id of own) for (let k = 0; k < 1500; k++) { const p = window.JetSkills[id].gen(rnd, { solo: true }); if (!p.steps) continue; const was = out[`${id}|${p.kind}`]; out[`${id}|${p.kind}`] = { id, kind: p.kind, seen: (was ? was.seen : 0) + 1, has: Object.fromEntries(Object.keys(HAS).map(h => [h, (was ? was.has[h] : 0) + HAS[h](p)])), multi: !!p.multi && p.steps.length > 1, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out).map(k => ({ ...k, can: Object.keys(HAS).filter(h => k.has[h] >= .05 * k.seen) })); }, LIB);
   await ctx.close(); return r;
 }
 
 async function one(u, k, w, first) {
-  const tag = `${u.unit} ${w} ${k.kind}:`, x = await open(u, k.id, k.kind, w), pg = x.pg, see = () => pg.evaluate(SEE); let s = await see();
+  const tag = `${u.unit} ${w} ${k.kind}:`, x = await open(u, k.id, k.kind, w, false, k.keys ? [] : ['one', 'trap'].filter(h => k.can.includes(h))), pg = x.pg, see = () => pg.evaluate(SEE); let s = await see();
   const P = '.u-part:not([hidden]) ';
   if (s.kind !== k.kind || s.id !== k.id) { ok(false, `${tag} the page shows this type of problem (${s.id} ${s.kind})`); await x.ctx.close(); return; }
   if (k.keys) {   // several results: every one keeps its box, no other step is named
@@ -69,7 +73,7 @@ async function one(u, k, w, first) {
   const verdicts = async js => { for (let j = 0; j < js.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${js[j]}"]`).click(); return see(); };
   /* 4: nothing typed, then one figure too few */
   await box().press('Enter'); s = await see(); ok(s.boxes === 1 && !s.bad, `${tag} an empty box brings no steps back`);
-  const two = ONE(s.ans, s.tol); ok(!!two, `${tag} a problem with a 1-figure rounding near its answer was drawn (${s.ans})`);
+  const two = ONE(s.ans, s.tol); if (k.can.includes('one')) ok(!!two, `${tag} a problem with a 1-figure rounding near its answer was drawn (${s.ans})`);
   if (two) { s = await send(two); ok(s.boxes === 1 && !s.bad, `${tag} ${two} for ${s.ans}, a rounding, brings no steps back ("${s.fb.slice(0, 60)}")`); }
   /* 2 */
   s = await send(typed(s.ans)); if (s.judge.length) s = await verdicts(s.judge); ok(s.over && s.clean === 1 && s.streak === 2, `${tag} the right final answer finishes the problem, clean (over ${s.over}, clean ${s.clean}, streak ${s.streak}, "${s.fb.slice(0, 60)}")`);
@@ -80,7 +84,7 @@ async function one(u, k, w, first) {
   ok(fresh === 1 && s.boxes === s.n && s.labels.length === s.n && s.labels.every((l, i) => l === s.steps[i].label), `${tag} a miss brings all ${s.n} steps back by name (${s.boxes} boxes; ${s.labels.join(', ')})`);
   ok(s.bad && s.fbIn && s.last === typed(slip[0]) && s.focus, `${tag} what was typed and its message stay with the last box, which keeps the focus (in the box's step ${s.fbIn}, "${s.last}", focus ${s.focus}, "${s.fb.slice(0, 70)}")`);
   ok(s.shown >= 2, `${tag} the steps that came back are on screen above the message, with the calculator open too (${s.shown} of ${s.n})`);
-  ok(slip[1] && s.fb.includes(plain(slip[1]).slice(0, 25)), `${tag} the mistake is still named ("${s.fb.slice(0, 80)}")`);
+  if (k.can.includes('trap')) ok(slip[1] && s.fb.includes(plain(slip[1]).slice(0, 25)), `${tag} the mistake is still named ("${s.fb.slice(0, 80)}")`);
   if (SHOTS && first) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-3-missed.png` });
   { const c = pg.locator(P + '.panel.calc'); await c.locator('input').fill('6*7'); await c.locator('[data-k="="]').click(); await c.locator('[data-use]').click(); await pg.waitForTimeout(60); const v = await box().inputValue(); ok(v === '42', `${tag} the calculator opened before the miss still fills the answer box ("${v}")`); }
   { const f = pg.locator(P + '.chain li[data-i="0"] input'); await f.fill(typed(s.steps[0].v)); await f.press('Enter'); await pg.waitForTimeout(60); const t = await see(); ok(t.boxes === s.n - 1 && !t.over, `${tag} a step can be checked on its own (${t.boxes} boxes left)`); }
@@ -94,19 +98,19 @@ async function one(u, k, w, first) {
 /* 4b: the near notes, each case on a page of its own */
 async function near(u, k, w) {
   const tag = `${u.unit} ${w} ${k.id} ${k.kind}:`, P = '.u-part:not([hidden]) ';
-  const run = async (what, pick, after) => { const x = await open(u, k.id, k.kind, w), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
-    const vals = await pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR));
-    if (vals.length < 3) ok(false, `${tag} ${what}: three near values to type (${vals.join(', ')})`);
+  const run = async (what, pick, after) => { const x = await open(u, k.id, k.kind, w, false, ['near']), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
+    const vals = await pg.evaluate(near => eval(near)(window.__practice.P), `(${NEAR})`);
+    if (vals.length < 2) ok(false, `${tag} ${what}: two near values to type (${vals.join(', ')})`);
     else { const typedIn = pick(vals), at = []; let s; for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
     ok(!x.errs.length, `${tag} ${what}: no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close(); };
-  await run('two near values', v => [v[0], v[1], v[2]], (s, at, mid, v) => ok(at.length === 2 && at[0] === 1 && at[1] === mid.n && !mid.bad && s.over && !s.clean && s.streak < 2, `${tag} a first near value is free, a second one brings the ${mid.n} steps back and is not clean (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak}; "${mid.fb.slice(-120)}")`));
+  await run('two near values', v => v.slice(0, 3), (s, at, mid, v) => ok(at.length === 2 && at[0] === 1 && at[1] === mid.n && !mid.bad && s.over && !s.clean && s.streak < 2, `${tag} a first near value is free, a second one brings the ${mid.n} steps back and is not clean (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak}; "${mid.fb.slice(-120)}")`));
   await run('one near value, typed again', v => [v[0], v[0], v[0] + (v[0].includes('.') ? '0' : '.0')], (s, at, mid, v) => ok(at.join() === '1,1,1' && s.over && s.clean === 1 && s.streak === 2, `${tag} the same near value again costs nothing (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak})`));
 }
 
 const jobs = [], list = [];
-for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps'})`).join(', ') : 'none'}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) { jobs.push(() => one(u, k, w, first)); if (!k.keys) jobs.push(() => near(u, k, w)); } } }
+for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps' + (k.can.includes('one') ? '' : '; too few 1-figure roundings') + (k.can.includes('near') ? '' : '; too few near values') + (k.can.includes('trap') ? '' : '; too few named mistakes')})`).join(', ') : 'none'}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) { const add = f => jobs.push(() => f().catch(e => ok(false, `${u.unit} ${w} ${k.kind}: ${String(e.message).split('\n').slice(0, 4).join(' ')}`))); add(() => one(u, k, w, first)); if (!k.keys && k.can.includes('near')) add(() => near(u, k, w)); } } }
 console.log('problems with several steps, on your own\n  ' + list.join('\n  '));
-await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) { try { await jobs.shift()(); } catch (e) { ok(false, String(e.message).split('\n')[0]); } } }));
+await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) { await jobs.shift()(); } }));
 await b.close();
 console.log(`exam stage: ${units.length} unit(s): ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);
