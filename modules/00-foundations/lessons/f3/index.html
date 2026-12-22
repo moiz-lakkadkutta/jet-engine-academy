@@ -51,16 +51,19 @@
   .key th{color:var(--ink);font-weight:600}
   .gate .res{margin:var(--sp-3) 0}
   .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}.item.design .slider .live{grid-column:1/-1;order:7}}
+  .facts{padding-left:1.3em;margin:var(--sp-2) 0;line-height:1.55}.facts li{margin-bottom:var(--sp-1)}
 </style>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
 <script src="../../../../kit/reference/reference.js"></script>
-<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js');</script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('modules/00-foundations/lessons/f1/skills.js');</script>
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
 <script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script><script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script><script src="pics/machine.js"></script>
 </head>
 <body>
-<!-- SKELETON (tools/new-unit.mjs, 2026-12-22): the unit page, made from the m1 template. Replace every Placeholder. -->
 <a class="skip" href="#parts">Skip to the unit’s parts</a>
 <main class="wrap" id="main">
   <div class="top"><h1><span class="uid">f3</span> · Push it down, it moves to the side</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
@@ -68,46 +71,78 @@
   <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
   <ol class="parts" id="parts"></ol>
 
-  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen. Placeholder: what the learner does in the Watch.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Push it down, it moves to the side</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">6 skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: One sensor, one place</h2><p class="why">Predict first, then test it on a live model. Placeholder: about how long.</p><div class="mount"></div></section>
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Three questions from f1, on your own: an angle from two sides, turning a formula round, and unit factors. About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 10 with the questions. You find the wind at a fan blade, read a support’s table, and find the push that is not turned.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Push it down, it moves to the side</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: One sensor, one place</h2><p class="why">A new support, and one sensor. At which angle does the shaft move most? Predict first, then turn the push on a live model. About 6 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
     <h3>When you master this unit, you can</h3>
     <ol>
-      <li>Placeholder outcome for this skill. <span class="opt">Split arrows into parts and add them</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Velocity seen from a moving part</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">How much of one arrow lies along another</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Put an arrow through a 2 × 2 matrix</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Favourite directions and their factors</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Work with arrows in letters</span></li>
-      <li>Placeholder: use them together in the design task. <span class="opt">Design task</span></li>
+      <li>Split a force or a wind into two parts, and add arrows part by part. <span class="opt">Split arrows into parts and add them</span></li>
+      <li>Find the wind that a moving blade feels, and the angle of rain seen by a cyclist. <span class="opt">Velocity seen from a moving part</span></li>
+      <li>Find how much of one arrow lies along another, and the power that a force gives. <span class="opt">How much of one arrow lies along another</span></li>
+      <li>Put a push through a 2 × 2 matrix and read what comes out, one row at a time. <span class="opt">Put an arrow through a 2 × 2 matrix</span></li>
+      <li>Find the factor of a direction that a matrix does not turn. <span class="opt">Favourite directions and their factors</span></li>
+      <li>Write parts, dot products, rows and factors in letters. <span class="opt">Work with arrows in letters</span></li>
+      <li>Find the softest direction of a support, where one sensor sees the most movement. <span class="opt">Design task</span></li>
     </ol>
     <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
 
     <h3>Where this is in the textbooks</h3>
     <div class="tw"><table>
-      <thead><tr><th scope="col">Topic</th><th scope="col">Placeholder textbook</th></tr></thead>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Strang, <i>Introduction to Linear Algebra</i>, 5th ed.</th><th scope="col"><i>University Physics Volume 1</i>, OpenStax (free online)</th></tr></thead>
       <tbody>
-        <tr><td>Placeholder topic</td><td>Placeholder chapter</td></tr>
+        <tr><td>Arrows, parts, adding</td><td>ch. 1</td><td>ch. 2</td></tr>
+        <tr><td>Velocity seen from a moving part</td><td></td><td>ch. 4</td></tr>
+        <tr><td>Dot product; power</td><td>ch. 1</td><td>ch. 2 and 7</td></tr>
+        <tr><td>Matrix times arrow</td><td>ch. 1 and 2</td><td></td></tr>
+        <tr><td>Eigenvectors and eigenvalues</td><td>ch. 6</td><td></td></tr>
       </tbody>
     </table></div>
+
+    <h3>The same thing, written in different ways</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Idea</th><th scope="col">This course</th><th scope="col">You may also see</th></tr></thead>
+      <tbody>
+        <tr><td>An arrow</td><td>[across, down]</td><td>a vector: a bold letter, or a letter with an arrow over it</td></tr>
+        <tr><td>Down is positive</td><td>down counts as plus here, because the jack pushes down</td><td>many books count up as plus</td></tr>
+        <tr><td>Direction that is not turned</td><td>favourite direction, eigenvector</td><td>principal direction, mode</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What is simplified here</h3>
+    <ul>
+      <li>The supports’ numbers are made up for teaching. No public source gives a real bearing support’s movement for each kilonewton.</li>
+      <li>The pushes are slow, and the shaft does not turn. A spinning or vibrating shaft needs more than this.</li>
+      <li>The movements are small, so twice the push gives twice the movement. The pictures draw them far larger than life.</li>
+      <li>Everything is flat: across and down only. A real support also moves along the shaft.</li>
+      <li>Real sensor places also depend on access, heat and cables.</li>
+    </ul>
 
     <h3>Sources</h3>
     <ul>
       <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
-      <li>Placeholder: the textbooks this unit follows.</li>
+      <li>G. Strang, <i>Introduction to Linear Algebra</i>, 5th ed., Wellesley-Cambridge Press, 2016.</li>
+      <li><i>University Physics Volume 1</i>, OpenStax, 2016.</li>
     </ul>
   </details>
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
-      <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
-      <dt>t</dt><dd>time, s.</dd>
-      <dt>P, F, V</dt><dd>placeholder: power (W), force (N) and speed (m/s); P = FV.</dd>
-      <dt>Q, A</dt><dd>placeholder: volume flow (m³/s) and area (m²); Q = AV.</dd>
-      <dt>s, v, u, a</dt><dd>placeholder: distance (m), speed (m/s), starting speed (m/s) and steady push, as acceleration (m/s²).</dd>
+      <dt>Arrow (vector)</dt><dd>something with a size and a direction: a push, a speed, a movement. Written [across, down].</dd>
+      <dt>Part (component)</dt><dd>how much of an arrow points across, or down.</dd>
+      <dt>Minus sign in an arrow</dt><dd>the other way: [1, −1] is one across and one up.</dd>
+      <dt>Angle</dt><dd>measured from straight across, turning towards straight down, unless the question says something else.</dd>
+      <dt>cos, sin</dt><dd>in a right triangle: the side next to the angle, or opposite it, divided by the long side.</dd>
+      <dt>Dot product</dt><dd>across × across + down × down. Also size × size × cosine of the angle between.</dd>
+      <dt>Matrix</dt><dd>a table of numbers that turns one arrow into another. Each row gives one part of what comes out.</dd>
+      <dt>Eigenvector</dt><dd>a direction that the matrix does not turn. Here also: favourite direction.</dd>
+      <dt>Eigenvalue, factor</dt><dd>how many times larger an eigenvector comes out.</dd>
+      <dt>µm</dt><dd>micrometre: a thousandth of a millimetre.</dd>
+      <dt>µm/kN</dt><dd>how far a support moves for each kilonewton of push. A large number means a soft support.</dd>
+      <dt>Strut</dt><dd>a straight bar that holds something up.</dd>
+      <dt>Letters in the formulas</dt><dd>a, b, c, d are numbers in an arrow or a matrix; each problem says which. F is a force, P a power, Q a size squared, u and v speeds, p and q pushes, g and h factors.</dd>
       <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
       <dt>ISA</dt><dd>International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
     </dl>
@@ -116,10 +151,10 @@
 </main>
 <script>
 (function () {
-  const P = window.JetPractice, SK = window.JetSkills, M = window.F3, f = window.LP.f;
-  const PRE = ['f1.angle','f1.solve','f1.units'], SKILLS = ['f3.add','f3.rel','f3.dot','f3.mat','f3.eig','f3.derive'];
+  const P = window.JetPractice, SK = window.JetSkills, M = window.F3, PIC = window.F3P, f = window.LP.f;
+  const PRE = ['f1.angle','f1.solve','f1.factor'], SKILLS = ['f3.add','f3.rel','f3.dot','f3.mat','f3.eig','f3.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `Placeholder lede. At take-off, ESN 011 takes in ${f(M.W)} kg of air every second. Work through the parts in order.`;
+  $('#lede').textContent = `A jack pushes ESN 011’s fan shaft straight down with ${f(M.A.PUSH)} kN. The shaft moves ${f(M.down[1])} µm down, and also ${f(M.down[0])} µm across. Here you learn why, and how to find the push that moves it straight.`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -147,6 +182,7 @@
   let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
   P.on(status); status();
 
+  let doEnd = null;
   const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
   const st0 = P.state().done;
   if (PRE.length) startBtn('#check', st0['f3.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'f3.check' }));
@@ -158,31 +194,81 @@
   const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
   addEventListener('hashchange', openKey); openKey();
 
-  /* placeholder design task: the minutes of take-off air that fill a target mass; replace with the brief's design task */
-  const row = (k, v, u, ok) => [k, v, u, ok];
-  const GOAL = M.perMin * 5;   // placeholder target: five minutes of air
-  startBtn('#do', st0['f3.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => P.design(m, {
-    key: 'f3.design',
-    end: () => '<p role="status"><strong>Design task passed ✓</strong></p><p><a class="btn primary" href="#gate">See your progress ›</a></p>',
-    brief: `Placeholder brief. ESN 011 takes in ${f(M.W)} kg/s at take-off.</p><p class="ctx"><strong>How many whole minutes until at least ${f(GOAL)} kg of air has passed?</strong></p><p class="ctx">Predict first, then test your prediction on the live model.`,
-    predict: 'Your prediction, in minutes',
-    maxPredict: 60,
-    tooHigh: 'Placeholder: that is more than the slider allows. Predict a smaller number of minutes.',
-    afterPredict: 'Now move the time and watch the mass.',
-    predictLow: 'Placeholder: why fewer minutes fall short.',
-    predictHigh: 'Placeholder: why more minutes than that are not needed.',
-    answer: 5,
-    slider: { label: 'Time', min: 1, max: 10, step: 1, value: 1, unit: 'min' },
-    model: n => { const kg = M.perMin * n, ok = kg >= GOAL; return { svg: '',
-      short: `${f(kg)} kg: ${ok ? '✓ enough' : '✗ not yet'}`,
-      summary: `${f(kg)} kg of air after ${f(n)} min, ${ok ? 'enough' : 'not enough'}.`, rows: [row('Mass of air', f(kg), 'kg', ok)] }; },
-    ask: 'Whole minutes', unit: 'min', lo: 5, hi: 5,
-    low: 'Placeholder: not enough air yet. Go longer.',
-    high: 'Placeholder: that is enough, but you can stop sooner.',
-    why: 'Placeholder: the explanation after the design task.',
-    explain: { q: 'Placeholder: why does the mass grow in equal steps?', ans: 0, choices: ['The mass flow is steady', 'The air gets denser', 'The engine speeds up'],
-      whyNot: ['', 'Placeholder: why this choice is wrong.', 'Placeholder: why this choice is wrong.'] }
-  }));
+  /* ---------- Do: one sensor, one place. A unit-local design task (the shared design() words its feedback for speeds).
+     Right: within Q.TOL degrees of the softest direction, pushed either way along that line (calc.js). ---------- */
+  const Q = M.Q, S = M.A.DO, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const START = 90, MAX = 179, line = v => ((v % 180) + 180) % 180, off = (v, t) => { const d = Math.abs(line(v) - line(t)); return Math.min(d, 180 - d); };
+  const right = v => off(v, Q.best) <= Q.TOL, stiff = v => off(v, Q.best + 90) <= Q.TOL;
+  const model = d => { const { size, turn } = M.move(d), ok = right(d), gap = f(Math.abs(turn), 1);
+    return { size, turn, ok, svg: PIC.sweep(d), short: ok ? '✓ hardly turned, and softest' : stiff(d) ? '✗ hardly turned, but stiffest' : `✗ turned by ${gap}°`, says: `moves ${f(size, 2)} µm for each kN, ${gap}° away from the push`,
+      rows: [['Movement for each kN', f(size, 2), 'µm'], ['Angle between push and movement', gap, '°', ok]] }; };
+  const degrees = raw => { const m = String(raw).replace(/[−–]/g, '-').match(/-?\d+(?:[.,]\d+)?/); return m ? +m[0].replace(',', '.') : NaN; };
+  const doTask = el => {
+    el.innerHTML = `<div class="item design">
+      <p class="ctx">Another bearing on the test stand has a different support. You have one sensor, and one place to put it. It sees the most when it points along the direction in which the shaft moves most for the same push.</p>
+      <ul class="ctx facts">
+        <li>The support’s matrix, in µm for each kN: top row ${S[0]}, ${S[1]}; second row ${S[2]}, ${S[3]}.</li>
+        <li>The push always has the same size. You choose its angle.</li>
+        <li>Angles start at straight across (0°) and turn towards straight down (90°).</li>
+      </ul>
+      <p class="ctx"><strong>At which angle does the shaft move most, to the nearest whole degree?</strong></p>
+      <p class="ctx">Predict first: your best estimate is fine. Then turn the push on the model.</p>
+      <form class="num-row predict"><label for="dpred">Your prediction</label> <input id="dpred" inputmode="decimal" autocomplete="off" aria-describedby="dfbp"> <span>°</span> <button class="btn primary" type="submit">Save my prediction</button></form>
+      <p class="fbp" id="dfbp" aria-live="polite"></p>
+      <div class="model" hidden>
+        <div class="slider"><label for="dsl">Push at</label> <button type="button" class="mini" data-d="-10" aria-label="10 degrees less">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 degree less">−1</button><input id="dsl" type="range" min="0" max="${MAX}" step="1" value="${START}"><button type="button" class="mini" data-d="1" aria-label="1 degree more">+1</button><button type="button" class="mini" data-d="10" aria-label="10 degrees more">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+        <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+        <p class="sum" aria-live="polite"></p>
+        <form class="num-row final"><label for="dans">Softest angle =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb"> <span>°</span> <button class="btn primary" type="submit">Check</button></form>
+        <p class="fb" id="dfb" role="status" hidden></p>
+        <div class="whyq" hidden></div>
+      </div></div>`;
+    const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
+    let pred = null, sumT = 0;
+    const draw = () => { const d = +rng.value, m = model(d); out.textContent = `${d}°`; rng.setAttribute('aria-valuetext', `${d} degrees: ${m.says}`); q('.live').textContent = m.short;
+      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
+      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `Push at ${d}°: the shaft ${m.says}.`; }, 600); };
+    q('form.predict').onsubmit = e => { e.preventDefault(); const v = degrees(q('#dpred').value);
+      if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number of degrees first: your best estimate is fine.'; return; }
+      pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)}°.</strong> It is not marked: you compare it with the answer at the end. Now turn the push. Watch the size of the movement, and the angle between the two arrows.`;
+      q('.model').hidden = false; draw(); rng.focus(); };
+    rng.oninput = draw; q('.dpic').model = { at: PIC.sweep, min: 0, max: MAX };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAX, Math.max(0, +rng.value + +b.dataset.d)); draw(); });
+    q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = degrees(inp.value); fb.hidden = false;
+      if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number of degrees first.'; return; }
+      const d = Math.min(MAX, Math.round(line(v)) % 180), m = model(d), at = `At ${d}°`, same = Math.abs(v - d) > 0.5 ? ` (${f(v, 1)}° is on the same line as ${d}°)` : '';
+      rng.value = right(v) ? Q.ANS : d; draw();   // the picture and the verdict show the push the feedback is about
+      if (!right(v)) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
+        fb.innerHTML = '<strong>✗ Not yet.</strong> ' + (stiff(v) ? `${at}${same} the support hardly turns the push. But the shaft moves only ${f(m.size, 2)} µm for each kN: this is the stiffest direction. Look for the other one.`
+          : off(v, 90 - Q.best) <= Q.TOL ? `${at}${same} the movement is ${f(Math.abs(m.turn), 1)}° away from the push. Did you measure from straight down? Measure from straight across.`
+          : off(v, -Q.best) <= Q.TOL ? `${at}${same} the push points across and up. Angles here turn towards straight down.`
+          : off(v, Q.best) <= 6 ? `So close. ${at}${same} the movement is still ${f(Math.abs(m.turn), 1)}° away from the push. Turn the push until the two arrows lie on one line.`
+          : `${at}${same} the shaft moves ${f(m.size, 2)} µm for each kN, ${f(Math.abs(m.turn), 1)}° away from the push. Turn the push towards the movement, and it moves more.`); inp.focus(); return; }
+      inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
+      const miss = off(pred, Q.best);
+      fb.innerHTML = `<strong>✓ Right: ${Q.ANS}° to the nearest degree.</strong> The shaft moves ${f(Q.big, 2)} µm for each kN. ${Math.abs(line(v) - v) > 0.5 ? 'Your angle is the same line, pushed the other way. ' : ''}Check it with the push [2, 1]: the matrix gives [${M.mul(S, [2, 1]).join(', ')}], which is ${f(Q.big)} times [2, 1]. ${miss <= 3 ? `Your prediction, ${f(pred)}°, was within 3°: well judged.` : `Your prediction was ${f(pred)}°, ${f(miss)}° away.`}`;
+      q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      const ex = { q: 'Why do the two arrows lie on one line at the softest angle?', ans: 1,
+        choices: ['At that angle, the push is larger than at any other angle', 'It is an eigenvector: the matrix makes it larger but does not turn it', 'At that angle, the push goes straight down on to the shaft'],
+        whyNot: ['The push has the same size at every angle. Look at what the matrix does to its direction.', '', `Straight down is 90°. There the movement is ${f(Math.abs(M.move(90).turn), 1)}° away from the push.`] };
+      const w = q('.whyq'); w.hidden = false;
+      w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join('')}</div><p class="fbw" role="status"></p>`;
+      w.querySelectorAll('button').forEach(b => b.onclick = () => {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; return; }
+        w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
+        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> This support has two directions that it does not turn, at right angles. Their factors are ${f(Q.big)} and ${f(Q.small)} µm for each kN. The larger factor is the softest direction, so the sensor goes there.`;
+        P.mark('f3.design');
+        const ec = document.createElement('div'); ec.className = 'endcard'; ec.innerHTML = doEnd(); w.after(ec); const a = ec.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
+      });
+      w.querySelector('button').focus();
+    };
+    q('#dpred').focus();
+  };
+  doEnd = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  P.on(() => { const ec = $('#do .endcard'); if (ec && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  startBtn('#do', st0['f3.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', doTask);
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();
 </script>

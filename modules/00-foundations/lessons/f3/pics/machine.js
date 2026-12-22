@@ -24,3 +24,14 @@ P.two = svg(440, 270, `Along the direction 1, 1 the push comes out ${F.sup.big} 
   G(A(50, 60, [130, 130]) + T(108, 232, '[1, 1]', 'n m', 'middle') + T(108, 260, `× ${F.sup.big}`, 'n b', 'middle'), 0, 0) + G(A(250, 170, [90, -90]) + T(312, 232, '[1, −1]', 'n m', 'middle') + T(312, 260, `× ${F.sup.small}`, 'n b', 'middle'), 1, 1)
   + G(T(220, 28, 'eigenvectors', 'n b', 'middle'), 3, 3));
 })();
+/* the Do: the push turned to angle d (from straight across, towards straight down) on the design task's support, and the movement it gives.
+   1 kN = 40 px, 1 µm = 17 px */
+(function () {
+'use strict';
+const F = window.F3, P = window.F3P, { T, L, A, svg, f, r1 } = P, cx = 170, cy = 142, kp = 40, km = 17;
+const ring = (fn, n = 72) => Array.from({ length: n }, (_, i) => { const [x, y] = fn(i * 360 / n); return `${i ? 'L' : 'M'}${r1(cx + x)} ${r1(cy + y)}`; }).join('') + 'Z';
+P.sweep = d => { const { push, m, size, turn } = F.move(d), s = f(size, 2);
+  return svg(440, 284, `The push points ${f(d)} degrees from straight across, towards down. The shaft moves ${s} micrometres for each kilonewton, ${f(Math.abs(turn), 1)} degrees away from the push.`,
+    `${L(cx - 150, cy, cx + 150, cy)}${L(cx, cy - 104, cx, cy + 104)}<path d="${ring(a => F.dir(a).map(v => v * kp))}" class="ax"/><path d="${ring(a => F.move(a).m.map(v => v * km))}" class="cv"/>`
+    + A(cx, cy, m.map(v => v * km), 'w') + A(cx, cy, push.map(v => v * kp), 'v') + T(334, 60, 'push', 'n b') + L(334, 70, 400, 70, 'v') + T(334, 112, 'movement', 'k') + L(334, 122, 400, 122, 'w') + T(334, 216, s, 'n b') + T(334, 244, 'µm / kN', 'k')); };
+})();
