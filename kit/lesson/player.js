@@ -7,6 +7,11 @@
      ch      chapter index
      eq      [leftItems, rightItems]   item: "key|text|class" (class v=variable, o=operator, u=unit, n=number) or LP.fr(num, den)
      hl, st  keys to highlight / cross out
+     picNarrow  the same moment drawn for a phone (under 600 px, unit pages only): short and wide, only what the line is about; same data-stage, data-k and
+             data-at contract as pic. Leave it out when pic already reads well there.
+     eqDone  the board once the step's question is answered (right, or with the worked solution): "β₂ = ?" becomes "β₂ = 57.5°".
+             It is never drawn, nor put in the page for a screen reader, before the answer; it is there again when the learner
+             comes back to the answered step. A question step whose eq asks "?" must have one (check.mjs EQDONE_MISSING).
      scale   tilt in degrees for the balance picture (with pans: [left, right]); omit to hide it
      pic     SVG markup for the picture slot (omit to hide it)
      card    { kick, title, big, body, src } a real-event or headline card
@@ -344,7 +349,7 @@ function start() {
   const L = window.LESSON;
   if (!L) return;   // a practice page loads the player for its helpers only
   /* a unit page (kit/DESIGN.md §13; built by tools/build-units.mjs) gives the player a root, [data-lesson-root], on its sheet:
-     the Watch mounts there, never over the whole page, and docs/lessons/player/unit.js moves the picture parts onto the stage
+     the Watch mounts there, never over the whole page, and kit/lesson/unit.js moves the picture parts onto the stage
      on "jet:lesson-mount". A Watch page of its own (watch.html) still takes the body. */
   const ROOT = document.querySelector('[data-lesson-root]');
   if (ROOT) ROOT.innerHTML = SKELETON.replace(/<a class="skip"[^>]*>[^<]*<\/a>/, '').replace('<main id="lesson-main"', '<div id="lesson-main"').replace('</main>', '</div>');
@@ -374,12 +379,13 @@ function start() {
   /* step.eqAt = { n: eq }: while the step's own narration plays, the board is eqAt[k] for the largest k <= the sentence
      (reduced motion too: the board changes with the voice, without moving); not playing, done, answer feedback or
      "Explain again": step.eq, the final state */
-  const eqFor = (b, on) => { if (!b.eqAt || on < 0) return b.eq; const k = Object.keys(b.eqAt).map(Number).filter(n => n <= on).sort((x, y) => y - x)[0]; return k === undefined ? b.eq : b.eqAt[k]; };
+  const eqEnd = b => { const st = work[B.indexOf(b)]; return b.eqDone && b.ask && st && st.done ? b.eqDone : b.eq; };   // the final board: the answer on it once it is given
+  const eqFor = (b, on) => { if (!b.eqAt || on < 0) return eqEnd(b); const ks = Object.keys(b.eqAt).map(Number).sort((x, y) => y - x), k = ks.find(n => n <= on); return k === undefined || k === ks[0] ? (eqEnd(b) === b.eqDone ? b.eqDone : k === undefined ? b.eq : b.eqAt[k]) : b.eqAt[k]; };
   let eqShown = null;
   const BGO = 200, BMO = 750;   // the board's beats: old terms out, then the kept terms slide
   function renderEq(b, e = eqFor(b, playing ? 0 : -1)) {   // a step that starts playing opens on its sentence-0 board
     eqShown = e;
-    if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; return; }
+    if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; eqEl.removeAttribute('aria-label'); return; }
     boardEl.classList.remove('off');
     const board = ghostEl.getBoundingClientRect(), old = new Map();
     ghostEl.style.fontSize = getComputedStyle(eqEl).fontSize;   // the old terms fade at the size they were drawn (a long board shrinks to fit)
@@ -453,7 +459,7 @@ function start() {
   const moOf = svg => { const mo = Math.max(200, +svg.dataset.mo || MO), hold = Math.max(0, Math.min(+svg.dataset.moHold || 0, mo - 200)); return { mo, hold, set: !!+svg.dataset.mo }; };
   let morphAt = -1e9, morphLate = 0;   // a cued part that shows as its picture morphs in waits for the picture it annotates (cuePic)
   function morph(was, svg) {
-    const { mo, hold, set } = moOf(svg), run = mo - hold; morphAt = performance.now(); morphLate = set ? mo * .66 : 300;
+    const { mo, hold, set } = moOf(svg), run = mo - hold, small = ROOT && matchMedia(NARROW).matches; morphAt = performance.now(); morphLate = set ? mo * .66 : 300;   // small: on a phone the words keep one size on the screen while the frame zooms (below), old and new
     const nu = new Map(), ks = new Map();   // ks: old part -> new part, same data-k and tag
     svg.querySelectorAll('[data-k]').forEach(e => nu.set(e.dataset.k, e));
     was.querySelectorAll('[data-k]').forEach(e => { const n = nu.get(e.dataset.k); if (n && n.tagName === e.tagName) ks.set(e, n); });
@@ -464,7 +470,7 @@ function start() {
       const t0 = fn(o.getAttribute('transform')), t1 = fn(n.getAttribute('transform'));
       if (t0 && t1 && t0[1] === t1[1]) tween(n, 'transform', t0[2].trim(), t1[2].trim(), 'animateTransform', t0[1], mo, hold);
     });
-    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? { duration: mo * .2, delay: mo * .66, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
+    loose(svg, new Set(ks.values())).forEach(e => e.hasAttribute('data-at') || e.animate([{ opacity: 0, offset: 0 }], set ? small && (e.matches('text') || e.querySelector('text')) ? { duration: 110, delay: mo * .68, easing: 'ease-out', fill: 'backwards' } : { duration: mo * .2, delay: mo * .66, easing: 'ease-out', fill: 'backwards' } : { duration: 400, delay: 200, easing: 'ease-out', fill: 'backwards' }));   // new parts fade in once the old ones are mostly gone, so the two never overprint (cued parts build with the voice)
     const oldHit = new Set(ks.keys()), twin = el => {   // the new picture's element in el's place: the same matched part, or as many levels above one
       if (el === was) return svg; if (ks.has(el)) return ks.get(el);
       const d = [...oldHit].find(h => el.contains(h)); let n = ks.get(d);
@@ -478,14 +484,17 @@ function start() {
       [o, ...o.querySelectorAll('*')].forEach(e => ['id', 'data-k', 'data-at', 'data-hi'].forEach(a => e.removeAttribute(a)));
       o.style.pointerEvents = 'none'; host.insertBefore(o, host.firstChild);
       const words = set && (o.matches('text') || o.querySelector('text'));   // a long morph (data-mo) keeps the old words until just before the new ones arrive, so the picture is never without labels
-      o.animate([{ opacity: 0 }], { duration: 250, delay: words ? Math.max(0, mo * .66 - 130) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
+      if (small && set) [o, ...o.querySelectorAll('text')].filter(e => e.matches('text')).forEach(e => { e.classList.add('mo-was'); e.animate([{ opacity: 0 }], { duration: 90, delay: mo * .42, easing: 'ease-out', fill: 'forwards' }); });
+      o.animate([{ opacity: 0 }], small && set ? { duration: 180, delay: mo * .5, easing: 'ease-out', fill: 'forwards' } : { duration: 250, delay: words ? Math.max(0, mo * .66 - 130) : 0, easing: 'ease-out', fill: 'forwards' }).onfinish = () => o.remove();   // else gone within 250 ms
     });
     const v0 = was.getAttribute('viewBox'), v1 = svg.getAttribute('viewBox');   // LP.crop fits each picture: the frame glides, never jumps
     if (v0 && v1 && v0 !== v1) {
       const a = v0.split(/[\s,]+/).map(Number), z = v1.split(/[\s,]+/).map(Number), t0 = performance.now();
-      const step = t => { if (!svg.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - hold) / run)), e = ease(p); svg.setAttribute('viewBox', p < 1 ? a.map((v, i) => (v + (z[i] - v) * e).toFixed(1)).join(' ') : v1); if (p < 1) requestAnimationFrame(step); else svg.style.aspectRatio = ''; };
+      const texts = small && set ? [...svg.querySelectorAll('text')].filter(e => !e.closest('defs')) : [], bx = svg.getBoundingClientRect(), k = v => Math.min(bx.width / v[2], bx.height / v[3]) || 1;
+      const even = v => texts.forEach(e => { e.style.transformBox = 'fill-box'; e.style.transformOrigin = '50% 50%'; e.style.scale = v ? (k(e.classList.contains('mo-was') ? a : z) / k(v)).toFixed(3) : ''; if (!v) e.style.transformBox = e.style.transformOrigin = ''; });
+      const step = t => { if (!svg.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0 - hold) / run)), e = ease(p); const v = a.map((v, i) => v + (z[i] - v) * e); svg.setAttribute('viewBox', p < 1 ? v.map(n => n.toFixed(1)).join(' ') : v1); even(p < 1 ? v : null); if (p < 1) requestAnimationFrame(step); else svg.style.aspectRatio = ''; };
       svg.style.aspectRatio = `${z[2]} / ${z[3]}`;   // the box takes its final shape at once (the frame glides inside it): nothing below it moves during the glide
-      svg.setAttribute('viewBox', v0); requestAnimationFrame(step);
+      svg.setAttribute('viewBox', v0); even(a); requestAnimationFrame(step);
     }
     setTimeout(() => svg.querySelectorAll('.lp-mo').forEach(a => a.remove()), mo + 100);   // frozen at the end, then gone: the attributes already hold the end state
   }
@@ -520,14 +529,15 @@ function start() {
     if (talking() && !saidLast) return;   // the caption redrawn mid-line (Captions or Voice ticked): the line goes on
     speaking = false; idle();
   };
-  let lastPic = null, lastAt = -1;
+  let lastPic = null, lastAt = -1; const NARROW = '(max-width:599.98px)';
   function renderPic(b) {
     const near = Math.abs(idx - lastAt) === 1; lastAt = idx;
-    if (!b.pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
+    const pic = ROOT && matchMedia(NARROW).matches && b.picNarrow || b.pic;   // picNarrow: the same moment drawn for a phone's short, wide stage
+    if (!pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
     picEl.hidden = false;
-    if (b.pic !== lastPic) {
+    if (pic !== lastPic) {
       const was = picEl.querySelector('svg');
-      picEl.innerHTML = b.pic; lastPic = b.pic;
+      picEl.innerHTML = pic; lastPic = pic;
       const svg = picEl.querySelector('svg'); LP.crop(svg);
       if (!reduce && near && was && svg && was.dataset.stage && was.dataset.stage === svg.dataset.stage) morph(was, svg);
       else if (!reduce) picEl.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 400 });
@@ -551,7 +561,7 @@ function start() {
   /* the caption window fades at an edge with hidden text beyond it (player.css): on every scroll, and on every redraw */
   const capEdge = () => { const more = cap.scrollHeight > cap.clientHeight + 1; cap.classList.toggle('up', more && cap.scrollTop > 1); cap.classList.toggle('down', more && cap.scrollTop + cap.clientHeight < cap.scrollHeight - 1); };
   cap.addEventListener('scroll', capEdge, { passive: true });
-  const cueEq = (text, on) => { const b = B[idx]; if (!b) return; const e = text === b.say ? eqFor(b, on) : b.eq; if (e !== eqShown) renderEq(b, e); };
+  const cueEq = (text, on) => { const b = B[idx]; if (!b) return; const e = text === b.say ? eqFor(b, on) : eqEnd(b); if (e !== eqShown) renderEq(b, e); };
 
   /* Picture cues: the one written contract (owner, 2026-12-18; docs/plans/m1-visuals-2026-12-18.md, decision D8).
      Pictures are SVG strings a lesson builds (m1: turbo/m1/pics/*.js). The player owns all timing; a picture only marks
@@ -788,6 +798,7 @@ function start() {
   function renderAsk(b, i) {
     askReveal = null; askEl.classList.remove('dstack'); askEl.style.removeProperty('--doneroom'); askEl.scrollTop = 0;
     if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
+    askEl.classList.toggle('back', !!(work[i] && work[i].done));   // back on an answered question: Continue waits after the explanation (unit.css)
     const a = b.ask, st = work[i] || (work[i] = { strokes: [], text: '', calc: '', tries: 0, hints: 0 });
     askEl.hidden = false;
     const numeric = a.num !== undefined || a.expr !== undefined;
@@ -807,14 +818,15 @@ function start() {
        this brings it into view and plays it again from the start (a fresh copy: its answer animations run again) */
     replay.onclick = () => { lastPic = null; lastAt = -1; renderPic(b); renderCaption(b.say); picAlt();
       requestAnimationFrame(() => requestAnimationFrame(() => picEl.scrollIntoView({ block: 'start', behavior: 'auto' }))); };   // after the focus reveal of the button itself
+    if (ROOT && a.expr) askEl.querySelector('form').after(fb);   // under the box it is about, as in Practise: below the key pad it would land off a phone's screen
     fb.id = 'askfb' + i; if (numIn) numIn.setAttribute('aria-describedby', 'askq askfb' + i);   // the feedback is read with the box
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead, info) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(lowest(), fb); };
-    const soft = msg => { fb.hidden = false; fb.classList.add('bad', 'note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); show(); };
+    const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
+    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -832,7 +844,7 @@ function start() {
       const src = numIn.value.trim();
       if (!src) return soft('Type a formula first.');
       let ok = false;
-      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return nudge(LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)); }
+      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }   /* it could not be read: a free note, as in practice */
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
@@ -1041,7 +1053,7 @@ function start() {
     const b = B[idx], st = work[idx];
     if (b && b.ask && !(st && (st.done || st.tries))) if (!(st && st.skipWarned)) {
       (work[idx] = st || { strokes: [], text: '', calc: '', tries: 0, hints: 0 }).skipWarned = true;
-      const fb = askEl.querySelector('.fb'); fb.hidden = false; fb.classList.add('bad');
+      const fb = askEl.querySelector('.fb'); fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note');
       fb.innerHTML = '<strong>Try to answer first.</strong> Answering helps you remember. Press › again to skip it.';
       reveal(fb, askEl.querySelector('h2')); (askEl.querySelector('.choices button, #numIn') || $('#next')).focus({ preventScroll: true }); return;
     }
@@ -1083,7 +1095,9 @@ function start() {
        step again from its recording ("Try the recording again") */
     pause: () => { if (playing) { playing = false; hush(); renderCaption(B[idx] ? B[idx].say : ''); syncPlay(); } },
     setVoice: v => { VO = v; clips = playable(v); voiceWait = false; if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
-    replay: () => { playing = true; go_(idx); }, lineMode };
+    replay: () => { playing = true; go_(idx); }, lineMode,
+    /* the unit page shows the Watch: the picture's loops run as after any render, and stop a few seconds later unless Play is pressed */
+    show: () => { wake(picEl.querySelector('svg')); if (!talking()) idle(); } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
 })();

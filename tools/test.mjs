@@ -79,7 +79,7 @@ const steps = [
   /* narrated lessons (docs/lessons/check.mjs): every unit under modules/NN/lessons/ and docs/lessons/<area>/ loads, its
      shown numbers are bound, its links and runtime loads resolve through kit/lesson/paths.js, no unit folder is skipped
      (UNIT_NOT_SCANNED), no skill id is defined twice (DUP_SKILL_ID), and every skill generator passes 300 seeded problems.
-     The lessons' browser tests (docs/lessons/player/test/cues.mjs, each unit's test/unit-page.mjs) need Playwright and
+     The lessons' browser tests (kit/lesson/test/cues.mjs, each unit's test/unit-page.mjs) need Playwright and
      are not run here. */
   ['lessons: units, links, skills (check.mjs)', ['docs/lessons/check.mjs']],
   /* the U-lane allowlist (CREW.md "U-lane quick start") on fixed diffs; the merge gate runs it on the PR:

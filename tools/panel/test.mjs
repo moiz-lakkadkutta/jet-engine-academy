@@ -47,7 +47,7 @@ function fake(script = {}) {
 
 async function run(root, argv, f) {
   const out = [], err = [];
-  const code = await main(argv, { root, runAgent: f.runAgent, log: s => out.push(s), err: s => err.push(s), now: () => new Date('2026-12-20T10:00:00Z') });
+  const code = await main(argv, { root, runAgent: f.runAgent, build: f.build, fetchPage: f.fetchPage, log: s => out.push(s), err: s => err.push(s), now: () => new Date('2026-12-20T10:00:00Z') });
   return { code, out: out.join('\n'), err: err.join('\n'), md: existsSync(root + UNIT + 'panel.md') ? readFileSync(root + UNIT + 'panel.md', 'utf8') : null };
 }
 
@@ -142,6 +142,49 @@ export async function selfTest() {
       const g = fake(), r2 = await run(root, ['--unit', 't1', '--resume'], g);
       t('resume after crash runs P6 onward only', g.calls.map(c => c.persona).join(',') === ['P6', 'P8', 'P13', NOVICE].join(','), g.calls.map(c => c.persona).join(','));
       t('round 2 written', r2.code === 0 && /^## Round 2 · attempt 1 · PASS$/m.test(r2.md || ''));
+    }],
+    ['--built: the panel builds the page, checks the server and sends every tester there, muted', async root => {
+      const at = UNIT.replace(/lessons\/[^/]+\/$/, 'units/t1.html'), page = root + at, urls = f => [...new Set(f.calls.flatMap(c => c.prompt.match(/http:\/\/127[^\s)`]*modules[^\s)`]*/g) || []))];
+      const build = r => { mkdirSync(r + at.replace(/[^/]+$/, ''), { recursive: true }); writeFileSync(r + at, '<!DOCTYPE html>new\n'); return null; }, serve = async () => readFileSync(page, 'utf8');
+      const go = (f, d, more = []) => { f.build = d.build; f.fetchPage = d.fetchPage; return run(root, ['--unit', 't1', '--built', ...more], f); };
+      const n = fake(), rn = await go(n, { build: () => 'UNIT_X: broken', fetchPage: serve });
+      t('a page that does not build stops the round', rn.code !== 0 && /^PANEL_NOT_BUILT.*UNIT_X: broken/.test(rn.err) && !n.calls.length && rn.md === null, rn.err);
+      const w = fake(), rw = await go(w, { build, fetchPage: async () => '<!DOCTYPE html>old\n' });
+      t('a server with another copy stops the round', rw.code !== 0 && /^PANEL_WRONG_SERVER/.test(rw.err) && !w.calls.length, rw.err);
+      const d = fake(), rd = await go(d, { build, fetchPage: async () => { throw new Error('refused'); } });
+      t('no server stops the round', rd.code !== 0 && /^PANEL_NOT_SERVED/.test(rd.err) && !d.calls.length, rd.err);
+      const f = fake({ P4: [{ ok: false, error: 'e' }] }), r = await go(f, { build, fetchPage: serve }, ['--model', 'sonnet', '--jobs', '2']), U = urls(f);
+      t('every tester gets the built page, muted, and no authored page', U.length === 2 && U.every(u => u.includes(at + '?mute=1')) && U.some(u => u.endsWith('#watch')), U.join(' '));
+      t('the built page\'s own names for its parts', f.calls.every(c => /Review \(if the unit has one\), Watch/.test(c.prompt) && !/Going further|\{\{/.test(c.prompt)));
+      t('the report names the page', /^- Page: built, modules\/\S+units\/t1\.html \([0-9a-f]{12}\)$/m.test(r.md || ''));
+      t('the --resume advice keeps the flags', /--unit t1 --model sonnet --jobs 2 --built --resume/.test(r.err) && /--model sonnet --jobs 2 --built --resume/.test(r.md || ''), r.err);
+      const g = fake(), r2 = await go(g, { build, fetchPage: serve }, ['--model', 'sonnet', '--resume']);
+      t('that --resume reruns only the missing tester', r2.code === 0 && g.calls.map(c => c.persona).join() === 'P4', g.calls.map(c => c.persona).join());
+      const h = fake({ P4: [{ ok: false, error: 'e' }] }); await go(h, { build, fetchPage: serve });
+      const build2 = r => { build(r); writeFileSync(r + at, '<!DOCTYPE html>newer\n'); return null; }, k = fake(), rk = await go(k, { build: build2, fetchPage: serve }, ['--resume']);
+      t('--resume after the page changed reruns everyone', rk.code === 0 && k.calls.length === 8 && /another version of the page/.test(rk.out), `${k.calls.length}`);
+      rmSync(root + UNIT + 'panel.md');
+      const a = fake(), ra = await run(root, ['--unit', 't1'], a);
+      t('without --built: the authored page, as before', urls(a).some(u => u.includes(UNIT + 'watch.html?mute=1')) && !urls(a).some(u => u.includes('/units/')) && a.calls.every(c => /\(Check, Watch, Practise, Do, Going further\)/.test(c.prompt)) && /^- Page: authored/m.test(ra.md), urls(a).join(' '));
+    }],
+    ['--jobs: testers side by side, same report, and a void round starts nobody new', async root => {
+      const slow = (f, ms) => { let now = 0, peak = 0; return { calls: f.calls, peak: () => peak, runAgent: async a => { peak = Math.max(peak, ++now); try { await new Promise(r => setTimeout(r, ms(a.persona))); return await f.runAgent(a); } finally { now--; } } }; };
+      const strip = md => md.replace(/^## Round \d+ .*$/gm, '');
+      const one = slow(fake(), () => 1), r1 = await run(root, ['--unit', 't1'], one);
+      t('one at a time unless asked', r1.code === 0 && one.peak() === 1, String(one.peak()));
+      rmSync(root + UNIT + 'panel.md');
+      const four = slow(fake(), p => p === 'P1' ? 60 : 5), r4 = await run(root, ['--unit', 't1', '--jobs', '4'], four);
+      t('--jobs 4 runs four at once and everyone once', r4.code === 0 && four.peak() === 4 && four.calls.length === 8, `${four.peak()} ${four.calls.length}`);
+      t('the report keeps the panel order, whoever finishes first', strip(r4.md) === strip(r1.md));
+      rmSync(root + UNIT + 'panel.md');
+      const bad = slow(fake({ P1: [{ ok: false, fatal: 'FABLE', error: 'x' }] }), p => p === 'P1' ? 1 : 40), rb = await run(root, ['--unit', 't1', '--jobs', '3'], bad);
+      t('a void round lets the running testers finish, starts no other and writes no report', rb.code === 1 && /^PANEL_/.test(rb.err) && bad.calls.length === 3 && rb.md === null, JSON.stringify({ code: rb.code, err: rb.err, calls: bad.calls.length }));
+      const rt = slow(fake({ P1: [{ ok: false, fatal: 'FABLE', error: 'x' }], P2: [{ ok: false, error: 'e' }], P4: [{ ok: false, error: 'e' }] }), p => p === 'P1' ? 1 : 20), rr = await run(root, ['--unit', 't1', '--jobs', '3'], rt);
+      t('a void round retries nobody', rr.code === 1 && rt.calls.length === 3, rt.calls.map(c => c.persona).join(','));
+      const both = slow(fake({ P1: ['throw'], P2: [{ ok: false, fatal: 'FABLE', error: 'x' }] }), p => p === 'P1' ? 1 : 20), re = await run(root, ['--unit', 't1', '--jobs', '2'], both);
+      t('a void round is reported even after a crash', /^PANEL_FABLE/.test(re.err), re.err);
+      t('no tester inherits a shared browser', !('BROWSE_STATE_FILE' in agentEnv({ BROWSE_STATE_FILE: 'x', BROWSE_PORT: '1', HOME: 'h' })) && agentEnv({ HOME: 'h' }).HOME === 'h');
+      for (const v of ['0', '9', '2.5', 'x']) { const f = fake(), r = await run(root, ['--unit', 't1', '--jobs', v], f); t(`--jobs ${v} is refused`, r.code === 2 && f.calls.length === 0, r.err); }
     }],
     ['INCOMPLETE rounds do not count toward the cap; round 4 → PANEL_CAP', async root => {
       const hi = fake({ P4: [reply('P4', { findings: [['High', 's', 'w', 'f']] })] });

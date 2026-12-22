@@ -57,7 +57,7 @@ const B = [
     why: 'w = cp(T₂ − T₁). You just wrote the first law for a compressor.' },
   tone: 'encouraging', say: 'Your turn. Energy in equals energy out. Write the work per kilogram from the two temperatures.',
   more: 'h₁ + w = h₂, so w = h₂ − h₁ = cp(T₂ − T₁). Here T₁ and T₂ are the temperatures in and out. Strictly they are total temperatures: what a probe reads when it brings the air to rest. They count the air’s speed too, so the books balance even when the speed changes.' },
-{ ch: 2, pic: P.comp2, eq: [['w|w|v', 'eq|=|o', 'cp|cp|v', 'p1|(|o', 'T2|T₂|v', 'mi|−|o', 'T1|T₁|v', 'p2|)|o']],
+{ ch: 2, pic: P.comp2, eq: [['w|w|v', 'eq|=|o', 'cp|cp|v', 'p1|(|o', 'T2|T₂|v', 'mi|−|o', 'T1|T₁|v', 'p2|)|o']], eqDone: [['w|w|v', 'eq|=|o', `n|${f(KJ, 1)}|n`, 'nu|kJ/kg|u']],
   ask: { q: `ESN 011’s core air enters at T₁ = ${f(T.T2, 2)} K (${f(T.T2C)} °C) and leaves the compressor at T₂ = ${f(T.T3, 1)} K (${f(T.T3C)} °C). With cp = ${f(T.cp, 1)} J/(kg·K), how much work does the compression put into each kilogram?`, num: KJ, tol: KJ * 0.002, unit: 'kJ/kg',
     vals: [['cp', T.cp, 'J/(kg·K)'], ['T₁', T.T2, 'K'], ['T₂', T.T3, 'K']],
     hints: ['w = cp × (T₂ − T₁). Find the rise first.', 'The rise is the same in K and in °C. J/kg ÷ 1,000 gives kJ/kg.'],
@@ -65,7 +65,7 @@ const B = [
     why: `w = ${f(T.cp, 1)} J/(kg·K) × (${f(T.T3, 1)} − ${f(T.T2, 2)}) K = ${f(KJ, 1)} kJ/kg. Sense check: a rise of ${f(T.dT)} degrees, about one kilojoule per kilogram per degree.` },
   say: `Now ESN 011. The air enters at ${f(T.T2C)} degrees and leaves the compressor at ${f(T.T3C)}. Work out the work per kilogram.` },
 
-{ ch: 3, pic: P.power, eq: [['P|P|v', 'eq|=|o', 'm|ṁ|v', 'x|×|o', 'w|w|v']],
+{ ch: 3, pic: P.power, eq: [['P|P|v', 'eq|=|o', 'm|ṁ|v', 'x|×|o', 'w|w|v']], eqDone: [['P|P|v', 'eq|=|o', `n|${f(T.MW, 1)}|n`, 'nu|MW|u']],
   ask: { q: `Of the ${f(T.W)} kg/s entering the fan, ${f(T.mc)} kg/s go through the core. Each kilogram takes ${f(KJ, 1)} kJ of work. How much power does the squeezing take?`, num: T.MW, tol: T.MW * 0.002, unit: 'MW',
     vals: [['core flow', T.mc, 'kg/s'], ['work', KJ, 'kJ/kg']],
     hints: ['Power = mass flow × work per kilogram.', 'kg/s × kJ/kg = kJ/s = kW. Divide by 1,000 for MW.'],

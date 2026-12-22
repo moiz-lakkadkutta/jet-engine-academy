@@ -4,7 +4,7 @@
 
    fixtures(J, now) -> { <name>: { about, storage: { key: text } | null (storage off) } }
      J: kit/course/course.js (for the key names and the marker's fingerprint); now: the clock, in ms.
-   The prototype learner: m1 started in jet-lessons-practice (the store docs/lessons/player/practice.js writes):
+   The prototype learner: m1 started in jet-lessons-practice (the store kit/lesson/practice.js writes):
      m1.euler mastered and due a day ago, m1.tri mastered and due in 3 days, m1.derive guided, Watch done,
      f1.tip mastered and due now. So 2 skills are due: m1.euler and f1.tip. */
 'use strict';
