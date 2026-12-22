@@ -38,7 +38,7 @@ S['f2.rate'] = {
       const m = an(r, o, [{ what: 'One engine of an airliner in cruise', lo: 0.48, hi: 0.95, q: 1, m0: [9000, 26000] }, { what: 'A turboprop engine in cruise', lo: 0.08, hi: 0.15, q: 0.5, m0: [900, 2400] }, { what: 'A helicopter engine in forward flight', lo: 0.06, hi: 0.14, q: 0.5, m0: [500, 1000] }, { what: 'A business-jet engine in cruise', lo: 0.07, hi: 0.2, q: 0.5, m0: [1200, 3000] }]);
       const t1 = span(r, 5, 30, 1), dt = span(r, 20, 60, 1), t2 = t1 + dt, M1 = span(r, m.m0[0], m.m0[1], 5), dM = rnd(span(r, m.lo, m.hi, 0.001) * dt * 60, m.q), M2 = M1 - dM, s = dt * 60, w = dM / s;
       return { ctx: `${m.what}: its fuel gauge reads ${sig(M1, 5)} kg at ${t1} min and ${sig(M2, 5)} kg at ${t2} min. What is its average fuel flow in between, in kg/s?`,
-        givens: [['first reading', M1, 'kg', `${sig(M1, 5)} kg`], ['second reading', M2, 'kg', `${sig(M2, 5)} kg`], ['earlier time', t1, 'min'], ['later time', t2, 'min']],
+        givens: [['first reading', M1, 'kg', sig(M1, 5)], ['second reading', M2, 'kg', sig(M2, 5)], ['earlier time', t1, 'min'], ['later time', t2, 'min']],
         steps: [{ label: 'Fuel gone', show: `${sig(M1, 5)} kg − ${sig(M2, 5)} kg`, v: dM, unit: 'kg' },
                 { label: 'Time between', show: `(${t2} − ${t1}) min × 60 s/min`, v: s, unit: 's', traps: [[dt, 'That is in minutes. Multiply by 60 s/min.'], [t2 * 60, 'Use the time between the readings, not the clock time of the second one.']] },
                 { label: 'Average flow', show: `${sig(dM)} kg ÷ ${sig(s)} s`, v: w, unit: 'kg/s', traps: [[s / dM, 'Wrong way up: kilograms go on top.']] }],
@@ -51,7 +51,7 @@ S['f2.rate'] = {
       const m = pick(r, [{ what: 'An airliner engine’s core speeds up for a go-around', a: [6500, 8000], d: [3000, 5000], t: [4, 8], q: 10 }, { what: 'A helicopter engine’s gas generator speeds up', a: [25000, 30000], d: [9000, 14000], t: [2.5, 6], q: 50 }, { what: 'A turbocharger spools up', a: [30000, 60000], d: [40000, 90000], t: [0.8, 2.4], q: 100 }, { what: 'A power-station gas turbine is cranked up to speed', a: [600, 900], d: [1500, 2100], t: [180, 480], q: 10 }]);
       const N1 = span(r, m.a[0], m.a[1], m.q), dN = span(r, m.d[0], m.d[1], m.q), N2 = N1 + dN, dt = span(r, m.t[0], m.t[1], m.t[1] > 100 ? 5 : 0.1), a = dN / dt;
       return { ctx: `${m.what}: from ${sig(N1, 6)} rpm to ${sig(N2, 6)} rpm in ${sig(dt)} s. How fast does its speed rise, on average, in rpm per second?`,
-        givens: [['first speed', N1, 'rpm', `${sig(N1, 6)} rpm`], ['last speed', N2, 'rpm', `${sig(N2, 6)} rpm`], ['time', dt, 's']],
+        givens: [['first speed', N1, 'rpm', sig(N1, 6)], ['last speed', N2, 'rpm', sig(N2, 6)], ['time', dt, 's']],
         steps: [{ label: 'Speed gained', show: `${sig(N2, 6)} rpm − ${sig(N1, 6)} rpm`, v: dN, unit: 'rpm' }, { label: 'Average rate', show: `${sig(dN)} rpm ÷ ${sig(dt)} s`, v: a, unit: 'rpm/s', traps: [[dN * dt, 'Divide by the time: rpm ÷ s = rpm/s.']] }],
         ask: 'Average rate', ans: a, unit: 'rpm/s', tol: rel(a, TOL),
         traps: [[N2 / dt, 'It was already turning: use the speed gained, not the last speed.'], [dN * dt, 'Divide by the time: rpm ÷ s = rpm/s.'], [dt / dN, 'Wrong way up: rpm on top, seconds underneath.'], [dN / dt / 60, 'No factor of 60 here: the speed stays in rpm and the time is in seconds.']],
@@ -73,7 +73,7 @@ S['f2.rate'] = {
       const m = pick(r, [{ what: 'An airliner', a: [600, 2400], v: [9.1, 15.9], s: '9 to 16' }, { what: 'A light propeller aircraft', a: [150, 900], v: [2.6, 4.9], s: '2.5 to 5' }, { what: 'A business jet', a: [900, 3000], v: [14.1, 21.9], s: '14 to 22' }, { what: 'A helicopter', a: [100, 600], v: [4.1, 7.9], s: '4 to 8' }]);
       const h1 = span(r, m.a[0], m.a[1], 10), dt = span(r, 2, 9, 0.5), d = rnd(span(r, m.v[0], m.v[1], 0.1) * dt * 60, 10), h2 = h1 + d, s = dt * 60, w = d / s;
       return { ctx: `${m.what} climbs from ${sig(h1, 5)} m to ${sig(h2, 5)} m in ${sig(dt)} min. What is its average climb rate, in m/s?`,
-        givens: [['first height', h1, 'm', `${sig(h1, 5)} m`], ['last height', h2, 'm', `${sig(h2, 5)} m`], ['time', dt, 'min']],
+        givens: [['first height', h1, 'm', sig(h1, 5)], ['last height', h2, 'm', sig(h2, 5)], ['time', dt, 'min']],
         steps: [{ label: 'Height gained', show: `${sig(h2, 5)} m − ${sig(h1, 5)} m`, v: d, unit: 'm' }, { label: 'Time', show: `${sig(dt)} min × 60 s/min`, v: s, unit: 's' }, { label: 'Climb rate', show: `${sig(d)} m ÷ ${sig(s)} s`, v: w, unit: 'm/s' }],
         ask: 'Climb rate', ans: w, unit: 'm/s', tol: rel(w, TOL),
         traps: [[d / dt, 'That is metres per minute. Divide by the time in seconds.'], [h2 / s, 'It did not start from the ground: use the height gained.'], [s / d, 'Wrong way up: metres on top, seconds underneath.']],
@@ -145,7 +145,7 @@ S['f2.slope'] = {
     const m = pick(r, [{ what: 'An airliner engine’s core accelerates', a: [6500, 8000], d: [3500, 5000], T: [6, 9], q: 10 }, { what: 'A small helicopter engine accelerates', a: [26000, 30000], d: [10000, 14000], T: [3, 6], q: 100 }, { what: 'A turboprop’s gas generator accelerates', a: [20000, 24000], d: [9000, 13000], T: [4, 7], q: 100 }]);
     const N0 = span(r, m.a[0], m.a[1], m.q), T = span(r, m.T[0], m.T[1], 0.5), d = span(r, m.d[0], m.d[1], m.q), b = rnd(3 * d / T / T, 1), c = rnd(2 * b / (3 * T), 2 * b / (3 * T) < 999 ? 0.1 : 1), t = rnd(T * span(r, 0.25, 0.65, 0.05), 0.1), g1 = 2 * b * t, g2 = 3 * c * t * t, w = g1 - g2;
     return { ctx: `${m.what}. Its speed is N = ${sig(N0, 6)} + ${sig(b)}t² − ${sig(c)}t³ rpm, with t in seconds, for the first ${sig(T)} s. How fast is N rising at t = ${sig(t)} s?`,
-      givens: [['speed at the start', N0, 'rpm', `${sig(N0, 6)} rpm`], ['number in front of t²', b, 'rpm/s²'], ['number in front of t³', c, 'rpm/s³'], ['time t', t, 's']],
+      givens: [['speed at the start', N0, 'rpm', sig(N0, 6)], ['number in front of t²', b, 'rpm/s²'], ['number in front of t³', c, 'rpm/s³'], ['time t', t, 's']],
       steps: [{ label: 'Slope of the t² term', show: `2 × ${sig(b)} rpm/s² × ${sig(t)} s`, v: g1, unit: 'rpm/s', traps: [[b * t, 'The power 2 comes down in front.']] }, { label: 'Slope of the t³ term', show: `3 × ${sig(c)} rpm/s³ × (${sig(t)} s)²`, v: g2, unit: 'rpm/s', traps: [[c * t * t, 'The power 3 comes down in front: 3t².'], [3 * c * t, 'The new power is 2: t³ becomes 3t².']] }, { label: 'Rise in N', show: q => `${q(g1)} rpm/s − ${q(g2)} rpm/s`, work: q => q(g1) - q(g2), v: w, unit: 'rpm/s' }],
       ask: 'Rise in N', ans: w, unit: 'rpm/s', rough: [(q => q(g1) - q(q(3 * c) * q(t * t)))(three)], tol: rel(w, TOL2),
       traps: [[N0 + w, 'The start speed never changes, so its slope is 0.'], [N0 + b * t * t - c * t ** 3, 'That is the speed N itself. The question asks how fast it rises.'], [g1, 'The t³ term has a slope too: 3t² times its number.'], [g1 + g2, 'Keep the minus sign of the t³ term.'], [b * t - c * t * t, 'The powers come down in front: 2 for t², 3 for t³.']],
@@ -184,7 +184,7 @@ S['f2.area'] = {
       const m = pick(r, [{ what: 'An airliner engine’s core is shut down', N: [6000, 8000], t: [60, 150], q: 100 }, { what: 'A turbocharger loses its exhaust gas', N: [60000, 140000], t: [15, 45], q: 1000 }, { what: 'A power-station turbine is shut down', N: [3000, 3600], t: [600, 1500], q: 600 }, { what: 'A big fan is shut down', N: [600, 1000], t: [60, 140], q: 10 }]);
       const N = span(r, m.N[0], m.N[1], m.q), t = span(r, m.t[0], m.t[1], 5), n = N / 60, R = n * t / 2;
       return { ctx: `${m.what} at ${sig(N, 6)} rpm. Its speed falls in a straight line to zero in ${sig(t)} s. How many turns does it make before it stops?`,
-        givens: [['speed at the start', N, 'rpm', `${sig(N, 6)} rpm`], ['time to stop', t, 's']],
+        givens: [['speed at the start', N, 'rpm', sig(N, 6)], ['time to stop', t, 's']],
         steps: [{ label: 'Turns each second', show: `${sig(N, 6)} rpm ÷ 60 s/min`, v: n, unit: 'rev/s', traps: [[N * 60, 'Divide: a second is shorter than a minute, so it holds fewer turns.']] }, { label: 'Turns', show: q => `${q(n)} rev/s × ${sig(t)} s ÷ 2`, work: q => q(n) * t / 2, v: R, unit: 'turns', traps: [[n * t, 'The area is a triangle: halve it.']] }],
         ask: 'Turns', ans: R, unit: 'turns', tol: rel(R, TOL),
         traps: [[2 * R, 'That is the whole rectangle. The speed falls to zero, so the area is a triangle: halve it.'], [N * t / 2, 'rpm × s does not give turns. Turn rpm into turns per second first: ÷ 60.'], [N * t, 'Two things: ÷ 60 for turns per second, and ÷ 2 for a triangle.']],

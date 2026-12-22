@@ -38,6 +38,7 @@ for (const id of ['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) {
     p.steps.forEach(s => (s.traps || []).forEach(([v, msg]) => ok(Math.abs(v - s.v) > 0.02 * Math.abs(s.v), `${tag}: step trap ${v} (${msg}) near ${s.v} · ${p.ctx}`, tag + msg + 's')));
     sense(id, p, tag); printed(p, tag);
     const R = RANGE[`${id}:${p.unit}`]; ok(R && p.ans >= R[0] && p.ans <= R[1], `${tag}: ${p.ans} ${p.unit} outside a real range ${R} · ${p.ctx}`, tag + 'r');
+    for (const [n, , u, f] of p.givens) ok(f === undefined || /^[\d.,]+$/.test(f), `${tag}: the given "${n}" prints as "${f} ${u}": the page adds the unit`, tag + n);
     const g = Object.fromEntries(p.givens.map(x => [x[0], x[1]]));
     /* the sense lines that make a claim about this draw */
     if (id === 'f2.slope' && p.unit === 'kg/s') ok(p.ans < g['number in front of t'], `${tag}: sense`);
