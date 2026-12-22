@@ -5,7 +5,7 @@
 | Reading list, physics check against the engine model | not timed | effective bypass speed worked out from the net thrust; balance matches the model within 0.1 % |
 | calc.js, pictures, lesson, skills, design task, page, first run of the tests | 18 min | check.mjs 0 failed; 4 rounding cases and wide phone boards found |
 | Fixes from the frames and tests | 6 min | boards shortened, Practise figure made visible, the guess's picture now resolves |
-| Gates, copy table, built page | see the hand-over | |
+| Gates, copy table, built page | about 35 min, mostly waiting for a browser slot | one glyph outside the embedded fonts and unreadable Practise labels in light mode found and fixed; all gates pass |
 
 Decisions beyond the brief:
 - The bypass jet's effective speed is derived, not declared: (net thrust + ram drag − core push) ÷ bypass flow.

@@ -120,7 +120,7 @@
       <thead><tr><th scope="col">Here</th><th scope="col">In textbooks</th></tr></thead>
       <tbody>
         <tr><td>V₀, the flight speed</td><td>Cₐ in Saravanamuttoo, u in Hill and Peterson, V in Cumpsty and Heyes.</td></tr>
-        <tr><td>Vj, the jet speed once spread out</td><td>Cⱼ or uₑ: the same only when the jet leaves at the outside pressure. If it leaves with pressure to spend, books call our speed the effective or fully expanded jet speed.</td></tr>
+        <tr><td>Vj, the jet speed once spread out</td><td>C or u with a small j or e: the same only when the jet leaves at the outside pressure. If it leaves with pressure to spend, books call our speed the effective or fully expanded jet speed.</td></tr>
         <tr><td>Propulsive efficiency ηp</td><td>Froude efficiency.</td></tr>
         <tr><td>Thermal efficiency ηth</td><td>Saravanamuttoo calls it efficiency of energy conversion, ηe. Some books split it again, into core efficiency and transfer (or transmission) efficiency.</td></tr>
         <tr><td>Heating value H</td><td>LHV, LCV or Q: the lower (net) heating value.</td></tr>
@@ -178,7 +178,7 @@
   const P = window.JetPractice, SK = window.JetSkills, M = window.C3, f = window.LP.f;
   const PRE = ['c1.net','f1.units'], SKILLS = ['c3.thermal','c3.propulsive','c3.overall','c3.size','c3.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `At cruise, ESN 011, this course’s example engine, gets ${f(M.fuel, 1)} MW from its fuel. Only ${f(M.push, 1)} MW ends up pushing the aircraft along. Where do the other ${f(M.rest)} MW go, and how do you build an engine that wastes less? Work through the parts in order.`;
+  $('#lede').textContent = `At cruise, ESN 011, this course’s example engine, gets ${f(M.fuel, 1)} MW from its fuel. Only part of that ends up pushing the aircraft along. How much, where does the rest go, and how do you build an engine that wastes less? Work through the parts in order.`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };

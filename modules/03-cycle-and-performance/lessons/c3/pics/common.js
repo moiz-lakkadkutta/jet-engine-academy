@@ -22,6 +22,7 @@ svg.c3.c3 .solid{fill:var(--tri-1,var(--ink));stroke:none}
 svg.c3.c3 .hatch{stroke:var(--tri-2,var(--ink-2));stroke-width:1.8}
 svg.c3.c3 .body{fill:var(--stage-raise,var(--tile));stroke:var(--tri-1,var(--ink));stroke-width:2.5;stroke-linejoin:round}
 svg.c3.c3 .air{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:3;stroke-linecap:round}
+.item svg.c3.c3 text{stroke:var(--surface)}.item svg.c3.c3 .body{fill:var(--tile,var(--surface))}
 @media (prefers-reduced-motion:no-preference){svg.c3.c3 .at.rise,svg.c3.c3 .at .rise{animation:c3rise .7s ease-out both}svg.c3.c3 .at .draw{stroke-dasharray:1;animation:c3draw 1.1s ease-out both}svg.c3.c3 .run{animation:c3run var(--t,1.4s) linear infinite}}
 html.rm svg.c3.c3 .run{animation:none}
 @keyframes c3rise{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}@keyframes c3draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes c3run{to{stroke-dashoffset:calc(var(--p,36)*-1px)}}
