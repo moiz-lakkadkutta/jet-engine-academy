@@ -49,6 +49,25 @@ const blades = (pg, fault = '') => pg.evaluate(async fault => {
   return r; }, fault);
 const bladesRight = r => r.n > 0 && r.least >= 5 && r.wrong === 0 && r.down > 3 * r.back;
 
+/* where the picture's looping parts stand when their loops are off (reduced motion, and any part of the page without the animation): each
+   part's own style must place and colour it somewhere on its own loop. c2's heat streaks were placed only by their keyframes, so with
+   reduced motion they all lay in the picture's corner, black. Returns the number of looping parts and the ones that rest off their loop.
+   fault: true plants such a streak first */
+const resting = (pg, fault = false) => pg.evaluate(fault => {
+  const svg = [...document.querySelectorAll('#u-stage svg, body > svg')].find(e => e.getClientRects().length), N = 24;
+  if (fault) { const c = document.createElementNS(svg.namespaceURI, 'circle'); c.setAttribute('r', 4); svg.append(c); c.animate([{ transform: 'translate(90px,60px)', fill: 'rgb(255,160,0)' }, { transform: 'translate(180px,90px)', fill: 'rgb(255,60,0)' }], { duration: 1000, iterations: Infinity }); }
+  const A = svg.getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations === Infinity && !a.effect.pseudoElement), els = [...new Set(A.map(a => a.effect.target))].filter(e => e.getBBox && e.getClientRects().length);
+  const nums = v => (v.match(/-?[\d.]+(?:e-?\d+)?/g) || []).map(Number);
+  /* a part's corners in its parent's units, its opacity, and its colours */
+  const pose = e => { const b = e.getBBox(), m = e.parentNode.getScreenCTM().inverse().multiply(e.getScreenCTM()), c = getComputedStyle(e);
+    return { place: [[0, 0], [1, 0], [0, 1], [1, 1]].flatMap(([i, j]) => { const x = b.x + i * b.width, y = b.y + j * b.height; return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; }), opacity: [+c.opacity], fill: nums(c.fill), stroke: nums(c.stroke) }; };
+  A.forEach(a => a.pause());
+  const loop = Array.from({ length: N }, (_, i) => { A.forEach(a => { const t = a.effect.getComputedTiming(); a.currentTime = t.delay + t.duration * (Math.max(0, Math.ceil(-t.delay / t.duration)) + (i + .5) / N * (/alternate/.test(t.direction) ? 2 : 1)); }); return els.map(pose); });
+  A.forEach(a => a.cancel());
+  const slack = { place: 3, opacity: .1, fill: 3, stroke: 3 }, off = [];
+  els.forEach((e, j) => { const r = pose(e), bad = Object.keys(slack).filter(k => r[k].some((v, i) => { const L = loop.map(f => f[j][k][i]).filter(x => x !== undefined); return !L.length || v < Math.min(...L) - slack[k] || v > Math.max(...L) + slack[k]; })); if (bad.length) off.push(`${e.tagName}.${e.getAttribute('class') || ''}: ${bad.map(k => `${k} ${r[k].map(v => Math.round(v * 10) / 10)}`).join('; ')}`); });
+  return { parts: els.length, off }; }, fault);
+
 for (const u of units) {
   const id = u.unit, tag = `${id} @${W}:`;
   /* ---- home ---- */
@@ -478,6 +497,10 @@ for (const u of units) {
     const bl = await blades(pg); ok(bladesRight(bl), `${tag} home: the fan blades move down the page with their rear edge higher than the front, so they push the air back (${JSON.stringify(bl)})`);
     /* the check itself, on a page of its own per planted fault: each must be caught */
     for (const fault of ['slant', 'up', 'none']) { const q = await open(u), r = await blades(q.pg, fault); ok(!bladesRight(r), `${tag} the blade check catches a planted fault, ${fault} (${JSON.stringify(r)})`); await q.ctx.close(); } }
+  /* every looping part has a resting place and colour of its own, on the home and in the Watch's step 1 (on a phone, its narrow drawing) */
+  for (const [where, hash, fault] of [['home', '', false], ['Watch step 1', '#watch', false], ['home', '', true]]) { const q = await open(u, hash), r = await resting(q.pg, fault);
+    if (fault) ok(r.off.length === 1 && /^circle.*place.*fill/.test(r.off[0]), `${tag} the resting check catches a part that only its animation places and colours (${JSON.stringify(r)})`);
+    else ok(r.parts > 0 && !r.off.length, `${tag} ${where}: with its loops off, every moving part rests on its own loop, in its own colour (${r.parts} parts; ${r.off.length} off: ${r.off.slice(0, 4).join(' | ')})`); await q.ctx.close(); }
   /* into the Watch: the same picture carries on from where it was, frame by frame */
   const cut = await pg.evaluate(() => new Promise(res => { const out = [], read = () => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length), r = s.getBoundingClientRect(), v = s.viewBox.baseVal, inf = s.getAnimations({ subtree: true }).find(a => a.animationName && a.effect.getTiming().iterations === Infinity);
       let o = 1; for (let p = s; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; out.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, k: Math.min(r.width / v.width, r.height / v.height), t: inf ? inf.currentTime : null, o, at: performance.now(), w: !!s.closest('#u-ws'), b: s.getAnimations({ subtree: true }).filter(a => a.animationName && Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState === 'running').length }); };
