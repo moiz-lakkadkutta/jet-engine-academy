@@ -1047,7 +1047,12 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
       page: 'modules/03-cycle-and-performance/lessons/c1/index.html' }),
     t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
-      page: 'modules/02-thermofluids/lessons/t1/index.html' })
+      page: 'modules/02-thermofluids/lessons/t1/index.html' }),
+    /* c2: title is the unit's h1. Its page states no total, so minutes is an estimate, on c1's and t1's basis (the whole of
+       Practise): as few problems as c1 needs. Its page counts the unit as mastered only with the design task done: the gate */
+    c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 35, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
+      deep: Object.freeze([]), gate: Object.freeze(['c2.design']),
+      page: 'modules/03-cycle-and-performance/lessons/c2/index.html' })
   });
   /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
   const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
